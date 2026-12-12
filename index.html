@@ -399,15 +399,41 @@
   // ---- 읽어 주기 ----
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   if(!canSpeak) $('speakBtn').hidden = true;
-  $('speakBtn').addEventListener('click', function(){
-    var text = out.textContent || ''; if(!text || !canSpeak) return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
+
+  function findVoice(lang){
+    try{
+      var voices = window.speechSynthesis.getVoices() || [];
+      if(!voices.length) return undefined;          // 아직 목록이 안 왔을 때는 판단하지 않음
+      var want = lang.toLowerCase();
+      for(var i=0;i<voices.length;i++){
+        if(((voices[i].lang||'').toLowerCase().replace('_','-')) === want) return voices[i];
+      }
+      for(var j=0;j<voices.length;j++){
+        if(((voices[j].lang||'').toLowerCase()).indexOf(want.slice(0,2)) === 0) return voices[j];
+      }
+      return null;                                   // 목록은 있는데 해당 언어가 없음
+    }catch(e){ return undefined; }
+  }
+  if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
+
+  function speakOut(){
+    var text = out.textContent || '';
+    if(!text || !canSpeak) return;
     var code = (outLang.textContent === '한국어') ? 'ko' : tl;
-    u.lang = langInfo(code).speak || 'ko-KR';
+    var lang = langInfo(code).speak || 'ko-KR';
+    var voice = findVoice(lang);
+    if(voice === null && lang.slice(0,2) !== 'ko'){
+      toast(langInfo(code).name + ' 음성이 핸드폰에 없어요 · 설정 → 텍스트 음성 변환에서 설치');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(langInfo(code).code === 'th' ? text : text);
+    u.lang = lang;
+    if(voice && voice !== undefined) u.voice = voice;
     u.rate = 0.9;
     window.speechSynthesis.speak(u);
-  });
+  }
+  $('speakBtn').addEventListener('click', speakOut);
 
   // ---- 누르고 말하기 (진짜 마이크) ----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
