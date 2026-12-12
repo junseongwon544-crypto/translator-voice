@@ -386,7 +386,8 @@
 
   $('swapBtn').addEventListener('click', function(){
     if(sl === 'auto'){ sl = tl; tl = 'ko'; }
-    else { var a = sl; sl = tl; tl = (a === 'ko' ? 'en' : a); }
+    else { var a = sl; sl = tl; tl = a; }
+    if(sl === tl){ tl = 'ko'; }
     try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e){}
     paintLangs();
     if(last.text){ input.value = last.text; autoGrow(); }
@@ -646,12 +647,12 @@
       detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
       last.q = q; last.text = text;
       pushRecent(q, text);
-      if(!autoRead){ if(dialogOn) dialogStart(); return; }
+      if(!autoRead){ if(dialogOn){ flipListen(); dialogStart(); } return; }
       speaking = true;
       try{ if(recog) recog.abort(); }catch(e){}
       speakText(text, to, function(){
         speaking = false;
-        if(dialogOn) dialogStart();
+        if(dialogOn){ flipListen(); dialogStart(); }
       });
     }).catch(function(){
       out.textContent = q; errEl.hidden = false;
@@ -679,9 +680,13 @@
     setTimeout(dialogStart, 150);
   });
 
-  dialogSwitch.addEventListener('click', function(){
+  function flipListen(){
     listenLang = (listenLang === 'ko') ? tl : 'ko';
     dialogLabel();
+  }
+
+  dialogSwitch.addEventListener('click', function(){
+    flipListen();
     try{ if(recog) recog.abort(); }catch(e){}
     clearTimeout(restartTimer);
     restartTimer = setTimeout(dialogStart, 350);
