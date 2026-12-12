@@ -102,9 +102,10 @@
     font-family:inherit;font-size:13.5px;font-weight:600;padding:9px 13px;border-radius:999px;cursor:pointer}
   .chips button:active{border-color:var(--accent);color:var(--accent-ink);background:var(--soft)}
 
-  .recent div{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);
-    font-size:13.5px;line-height:1.4;cursor:pointer}
-  .recent div:last-child{border-bottom:0}
+  #recent{display:block;min-width:0}
+  #recent > div{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);
+    font-size:13.5px;line-height:1.4;cursor:pointer;min-width:0}
+  #recent > div:last-child{border-bottom:0}
   .recent .rq{color:var(--sub);flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .recent .rt{color:var(--ink);font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
