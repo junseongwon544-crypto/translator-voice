@@ -288,7 +288,7 @@
 
   var enReq = 0;
   function showEnglish(q, from, target, reqId){
-    if(target === 'en' || target === 'ko'){ roman.textContent = ''; return; }
+    if(target === 'en'){ roman.textContent = ''; return; }   // 이미 영어면 덧붙이지 않음
     translateQ(q, from, 'en').then(function(en){
       if(reqId !== enReq) return;            // 오래된 응답은 버린다
       roman.textContent = 'EN · ' + en;
