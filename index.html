@@ -610,7 +610,6 @@
     if(listening || speaking) return;
     try{
       recog = new SR();
-      gatherTxt = '';
       recog.lang = langInfo(listenLang).speak;
       recog.continuous = true;
       recog.interimResults = true;
@@ -709,6 +708,8 @@
     if(dialogOn){ stopDialog(); return; }
     dialogOn = true;
     listenLang = 'ko';
+    clearTimeout(gatherTimer);
+    gatherTxt = '';
     dialogLabel();
     toast('듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요');
     setTimeout(dialogStart, 150);
