@@ -36,6 +36,12 @@
   .swap{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:var(--accent);
     color:#fff;display:grid;place-items:center;cursor:pointer}
   .swap svg{width:19px;height:19px}
+  .dlgrow{display:flex;gap:8px;margin-top:10px}
+  .dlg{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:12px 10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .dlg.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .dlgswitch{flex:0 0 54px;border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);
+    border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
 
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;
     padding:14px 16px 8px;box-shadow:var(--shadow);position:relative}
@@ -131,6 +137,10 @@
       </button>
       <button class="lang" id="tgtBtn"><span id="tgtLabel">태국어</span><span class="caret">▾</span></button>
     </div>
+    <div class="dlgrow">
+      <button class="dlg" id="dialogBtn">🔁 자동 대화 모드</button>
+      <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
+    </div>
   </header>
 
   <section class="panel">
@@ -217,6 +227,7 @@
     tgtLabel.textContent = langInfo(tl).name;
     outLang.textContent = langInfo(tl).name;
     $('mic2Label').textContent = langInfo(tl).name + ' 듣기 (누르고 말하기)';
+    if(typeof dialogLabel === 'function'){ dialogLabel(); }
   }
 
   function toast(msg){
@@ -260,6 +271,11 @@
       if(/MYMEMORY WARNING/i.test(txt)) throw new Error('quota');
       return txt;
     });
+  }
+
+  function translateQ(q, from, to){
+    return mmTranslate(q, langInfo(from).mm, langInfo(to).mm)
+      .then(function(t){ return (t || '').trim() || q; });
   }
 
   function translate(){
@@ -416,22 +432,30 @@
   }
   if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
 
-  function speakOut(){
-    var text = out.textContent || '';
-    if(!text || !canSpeak) return;
-    var code = (outLang.textContent === '한국어') ? 'ko' : tl;
+  function speakText(text, code, onDone){
+    if(!canSpeak){ if(onDone) onDone(); return; }
     var lang = langInfo(code).speak || 'ko-KR';
     var voice = findVoice(lang);
     if(voice === null && lang.slice(0,2) !== 'ko'){
       toast(langInfo(code).name + ' 음성이 핸드폰에 없어요 · 설정 → 텍스트 음성 변환에서 설치');
+      if(onDone) onDone();
       return;
     }
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(langInfo(code).code === 'th' ? text : text);
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    var u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     if(voice && voice !== undefined) u.voice = voice;
     u.rate = 0.9;
+    u.onend = function(){ if(onDone) onDone(); };
+    u.onerror = function(){ if(onDone) onDone(); };
     window.speechSynthesis.speak(u);
+  }
+
+  function speakOut(){
+    var text = out.textContent || '';
+    if(!text || !canSpeak) return;
+    var code = (outLang.textContent === '한국어') ? 'ko' : tl;
+    speakText(text, code, null);
   }
   $('speakBtn').addEventListener('click', speakOut);
 
@@ -509,6 +533,7 @@
   function wireMic(btn, w){
     btn.addEventListener('pointerdown', function(e){
       e.preventDefault();
+      stopDialog();
       holdTimer = setTimeout(function(){ startListen(w); }, 120);
     });
     btn.addEventListener('pointerup', function(e){ e.preventDefault(); stopListen(); });
@@ -517,6 +542,128 @@
   }
   wireMic(micBtn, 'src');
   wireMic(mic2, 'tgt');
+
+  // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
+  var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
+  var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
+
+  function dialogLabel(){
+    dialogBtn.classList.toggle('on', dialogOn);
+    if(!dialogOn){
+      dialogBtn.textContent = '🔁 자동 대화 모드';
+      dialogSwitch.hidden = true;
+      return;
+    }
+    var from = langInfo(listenLang).name;
+    var to = langInfo(listenLang === 'ko' ? tl : 'ko').name;
+    dialogBtn.textContent = '🔁 듣는 중 · ' + from + ' → ' + to;
+    dialogSwitch.hidden = false;
+    dialogSwitch.textContent = langInfo(listenLang === 'ko' ? tl : 'ko').fl;
+  }
+
+  function dialogStart(){
+    if(!SR){
+      toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요');
+      dialogOn = false; dialogLabel(); return;
+    }
+    if(listening || speaking) return;
+    try{
+      recog = new SR();
+      recog.lang = langInfo(listenLang).speak;
+      recog.continuous = true;
+      recog.interimResults = true;
+      recog.maxAlternatives = 1;
+      recog.onstart = function(){ listening = true; };
+      recog.onresult = function(ev){
+        var finalTxt = '', interim = '';
+        for(var i = ev.resultIndex; i < ev.results.length; i++){
+          var r = ev.results[i];
+          if(r.isFinal){ finalTxt += r[0].transcript; }
+          else { interim += r[0].transcript; }
+        }
+        if(interim){ input.value = interim.trim(); autoGrow(); }
+        if(finalTxt.trim()){ dialogHandle(finalTxt.trim()); }
+      };
+      recog.onerror = function(ev){
+        listening = false;
+        var code = ev && ev.error;
+        if(code === 'not-allowed' || code === 'service-not-allowed'){
+          dialogOn = false; dialogLabel();
+          toast('마이크 권한을 허용해 주세요 (주소창 옆 자물쇠 → 마이크)');
+        }else if(code === 'no-speech' || code === 'aborted'){
+          /* 다시 듣기 */
+        }else{
+          toast('음성인식 오류: ' + code);
+        }
+      };
+      recog.onend = function(){
+        listening = false;
+        if(dialogOn && !speaking){
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(dialogStart, 400);
+        }
+      };
+      recog.start();
+    }catch(e){
+      dialogOn = false; dialogLabel();
+      toast('마이크를 열 수 없어요. 크롬에서 열었는지 확인해 주세요');
+    }
+  }
+
+  function dialogHandle(q){
+    var from = listenLang;
+    var to = (listenLang === 'ko') ? tl : 'ko';
+    input.value = q; autoGrow(); pristine = false;
+    out.classList.remove('empty');
+    out.textContent = '…';
+    roman.textContent = '';
+    errEl.hidden = true;
+    translateQ(q, from, to).then(function(text){
+      out.textContent = text;
+      outLang.textContent = langInfo(to).name;
+      detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
+      last.q = q; last.text = text;
+      pushRecent(q, text);
+      speaking = true;
+      try{ if(recog) recog.abort(); }catch(e){}
+      speakText(text, to, function(){
+        speaking = false;
+        if(dialogOn) dialogStart();
+      });
+    }).catch(function(){
+      out.textContent = q; errEl.hidden = false;
+      errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
+      if(dialogOn) dialogStart();
+    });
+  }
+
+  function stopDialog(){
+    if(!dialogOn) return;
+    dialogOn = false;
+    dialogLabel();
+    clearTimeout(restartTimer);
+    try{ if(recog) recog.stop(); }catch(e){}
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    speaking = false;
+  }
+
+  dialogBtn.addEventListener('click', function(){
+    if(dialogOn){ stopDialog(); return; }
+    dialogOn = true;
+    listenLang = 'ko';
+    dialogLabel();
+    toast('듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요');
+    setTimeout(dialogStart, 150);
+  });
+
+  dialogSwitch.addEventListener('click', function(){
+    listenLang = (listenLang === 'ko') ? tl : 'ko';
+    dialogLabel();
+    try{ if(recog) recog.abort(); }catch(e){}
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(dialogStart, 350);
+    toast(langInfo(listenLang).name + '로 듣기 시작');
+  });
 
   // ---- 자주 쓰는 말 ----
   var chipBox = $('phraseChips');
