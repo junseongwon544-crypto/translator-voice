@@ -46,6 +46,12 @@
     color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
     font-weight:700;cursor:pointer}
   .dlgauto.on{color:var(--accent-ink);border-color:var(--accent);border-style:solid}
+  .langpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:14px;box-shadow:var(--shadow);animation:pop .16s ease-out}
+  .langpanel[hidden]{display:none}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .langpanel h3{margin:0 0 12px;font-size:14.5px;font-weight:800}
+  .langpanel .close{margin-top:12px}
 
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;
     padding:14px 16px 8px;box-shadow:var(--shadow);position:relative}
@@ -146,6 +152,11 @@
       <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
     </div>
     <button class="dlgauto on" id="autoReadBtn">🔊 번역되면 자동으로 읽어 줌 · 켜짐</button>
+    <div class="langpanel" id="langPanel" hidden>
+      <h3 id="sheetTitle">언어 선택</h3>
+      <div class="langgrid" id="langGrid"></div>
+      <button class="close" id="sheetClose">닫기</button>
+    </div>
   </header>
 
   <section class="panel">
@@ -184,14 +195,6 @@
   <div class="pad"></div>
 </div>
 
-<div class="sheet" id="sheet" hidden>
-  <div class="sheet-bg" id="sheetBg"></div>
-  <div class="sheet-body">
-    <h3 id="sheetTitle">언어 선택</h3>
-    <div class="langgrid" id="langGrid"></div>
-    <button class="close" id="sheetClose">닫기</button>
-  </div>
-</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -217,7 +220,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var input=$('input'), out=$('out'), roman=$('roman'), errEl=$('err'),
       srcLabel=$('srcLabel'), tgtLabel=$('tgtLabel'), outLang=$('outLang'),
-      detectTag=$('detectTag'), sheet=$('sheet'), langGrid=$('langGrid'),
+      detectTag=$('detectTag'), langGrid=$('langGrid'),
       recentWrap=$('recentWrap'), recentEl=$('recent'), toastEl=$('toast');
 
   var sl='auto', tl='th', timer=null, last={q:'',text:''}, sheetFor='tgt', pristine=true;
@@ -377,14 +380,14 @@
       });
       langGrid.appendChild(b);
     });
-    sheet.hidden = false;
+    $('langPanel').hidden = false;
+    try{ $('langPanel').scrollIntoView({block:'nearest'}); }catch(e){}
   }
-  function closeSheet(){ sheet.hidden = true; }
+  function closeSheet(){ $('langPanel').hidden = true; }
 
   $('srcBtn').addEventListener('click', function(){ openSheet('src'); });
   $('tgtBtn').addEventListener('click', function(){ openSheet('tgt'); });
   $('sheetClose').addEventListener('click', closeSheet);
-  $('sheetBg').addEventListener('click', closeSheet);
 
   $('swapBtn').addEventListener('click', function(){
     if(sl === 'auto'){ sl = tl; tl = 'ko'; }
