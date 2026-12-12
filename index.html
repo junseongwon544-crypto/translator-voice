@@ -296,12 +296,12 @@
     }).catch(function(){});
   }
 
-  function translate(doSpeak){
+  function translate(doSpeak, forcedFrom, forcedTo){
     var q = input.value.trim();
     errEl.hidden = true;
     if(!q){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; return; }
-    var from = (sl === 'auto') ? detect(q) : sl;
-    var to = tl;
+    var from = forcedFrom || ((sl === 'auto') ? detect(q) : sl);
+    var to = forcedTo || tl;
     var flipped = false;
     if(from === to && to !== 'ko'){ to = 'ko'; flipped = true; }
 
@@ -538,7 +538,10 @@
       };
       recog.onend = function(){
         listening = false; stateOf(w,'idle');
-        if(input.value.trim()) translate(true);
+        if(!input.value.trim()) return;
+        // 상대 말 마이크는 방향을 고정한다: (상대 언어) -> 한국어
+        if(w === 'tgt') translate(true, tl, 'ko');
+        else translate(true);
       };
       recog.start();
       stateOf(w,'holding');
