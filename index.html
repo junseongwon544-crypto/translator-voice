@@ -286,6 +286,15 @@
       .then(function(t){ return (t || '').trim() || q; });
   }
 
+  var enReq = 0;
+  function showEnglish(q, from, target, reqId){
+    if(target === 'en' || target === 'ko'){ roman.textContent = ''; return; }
+    translateQ(q, from, 'en').then(function(en){
+      if(reqId !== enReq) return;            // 오래된 응답은 버린다
+      roman.textContent = 'EN · ' + en;
+    }).catch(function(){});
+  }
+
   function translate(doSpeak){
     var q = input.value.trim();
     errEl.hidden = true;
@@ -298,6 +307,7 @@
     out.classList.remove('empty');
     out.textContent = '…';
     roman.textContent = '';
+    enReq++;
 
     mmTranslate(q, langInfo(from).mm, langInfo(to).mm)
       .then(function(text){
@@ -309,6 +319,7 @@
           : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
         outLang.textContent = langInfo(to).name;
         pushRecent(q, text);
+        showEnglish(q, from, to, enReq);
         if(autoRead && doSpeak && !dialogOn){ speakText(text, to, null); }
       })
       .catch(function(e){
@@ -646,12 +657,14 @@
     out.textContent = '…';
     roman.textContent = '';
     errEl.hidden = true;
+    enReq++;
     translateQ(q, from, to).then(function(text){
       out.textContent = text;
       outLang.textContent = langInfo(to).name;
       detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
       last.q = q; last.text = text;
       pushRecent(q, text);
+      showEnglish(q, from, to, enReq);
       if(!autoRead){ if(dialogOn){ flipListen(); dialogStart(); } return; }
       speaking = true;
       try{ if(recog) recog.abort(); }catch(e){}
