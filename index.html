@@ -42,6 +42,10 @@
   .dlg.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .dlgswitch{flex:0 0 54px;border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);
     border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .dlgauto{width:100%;margin-top:8px;border:1px dashed var(--line);background:transparent;
+    color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
+    font-weight:700;cursor:pointer}
+  .dlgauto.on{color:var(--accent-ink);border-color:var(--accent);border-style:solid}
 
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;
     padding:14px 16px 8px;box-shadow:var(--shadow);position:relative}
@@ -141,6 +145,7 @@
       <button class="dlg" id="dialogBtn">🔁 자동 대화 모드</button>
       <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
     </div>
+    <button class="dlgauto on" id="autoReadBtn">🔊 번역되면 자동으로 읽어 줌 · 켜짐</button>
   </header>
 
   <section class="panel">
@@ -278,7 +283,7 @@
       .then(function(t){ return (t || '').trim() || q; });
   }
 
-  function translate(){
+  function translate(doSpeak){
     var q = input.value.trim();
     errEl.hidden = true;
     if(!q){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; return; }
@@ -301,6 +306,7 @@
           : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
         outLang.textContent = langInfo(to).name;
         pushRecent(q, text);
+        if(autoRead && doSpeak && !dialogOn){ speakText(text, to, null); }
       })
       .catch(function(e){
         out.textContent = q; errEl.hidden = false;
@@ -336,7 +342,7 @@
       row.addEventListener('click', function(){
         input.value = item.q; autoGrow();
         if(item.tl){ tl = item.tl; paintLangs(); }
-        translate();
+        translate(true);
       });
       recentEl.appendChild(row);
     });
@@ -514,7 +520,7 @@
       };
       recog.onend = function(){
         listening = false; stateOf(w,'idle');
-        if(input.value.trim()) translate();
+        if(input.value.trim()) translate(true);
       };
       recog.start();
       stateOf(w,'holding');
@@ -546,6 +552,22 @@
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
+  var autoRead = true;
+  try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
+  var autoReadBtn = $('autoReadBtn');
+
+  function paintAutoRead(){
+    autoReadBtn.classList.toggle('on', autoRead);
+    autoReadBtn.textContent = autoRead ? '🔊 번역되면 자동으로 읽어 줌 · 켜짐' : '🔇 자동 읽기 꺼짐';
+  }
+  autoReadBtn.addEventListener('click', function(){
+    autoRead = !autoRead;
+    try{ localStorage.setItem('autoread_v1', autoRead ? '1' : '0'); }catch(e){}
+    paintAutoRead();
+    if(!autoRead){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    toast(autoRead ? '번역되면 자동으로 읽어 줘요' : '자동 읽기를 껐어요');
+  });
+  paintAutoRead();
 
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
@@ -624,6 +646,7 @@
       detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
       last.q = q; last.text = text;
       pushRecent(q, text);
+      if(!autoRead){ if(dialogOn) dialogStart(); return; }
       speaking = true;
       try{ if(recog) recog.abort(); }catch(e){}
       speakText(text, to, function(){
@@ -670,7 +693,7 @@
   PHRASES.forEach(function(p){
     var b = document.createElement('button');
     b.type='button'; b.textContent = p;
-    b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(); });
+    b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
     chipBox.appendChild(b);
   });
 
