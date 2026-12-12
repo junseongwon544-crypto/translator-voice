@@ -457,14 +457,16 @@
     which = w;
     try{
       recog = new SR();
-      if(w === 'src'){
-        var srcCode = (sl === 'auto') ? 'ko' : sl;
-        recog.lang = langInfo(srcCode).speak;
-        baseText = pristine ? '' : input.value.trim();
-      }else{
-        recog.lang = langInfo(tl).speak;
-        baseText = '';
-      }
+      recog.lang = (w === 'src') ? langInfo((sl === 'auto') ? 'ko' : sl).speak : langInfo(tl).speak;
+      // 누를 때마다 이전 대화를 리셋하고 새로 시작한다
+      baseText = '';
+      input.value = '';
+      pristine = false;
+      autoGrow();
+      out.classList.add('empty');
+      out.textContent = '듣고 있어요…';
+      roman.textContent = '';
+      errEl.hidden = true;
       recog.interimResults = true;
       recog.continuous = false;
       recog.maxAlternatives = 1;
