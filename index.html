@@ -109,7 +109,7 @@
   .sheet-bg{position:absolute;inset:0;background:rgba(10,10,14,.5)}
   .sheet-body{position:relative;width:100%;max-width:560px;background:var(--card);
     border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+    box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:82vh;overflow-y:auto}
   .sheet-body h3{margin:0 0 14px;font-size:15px;font-weight:800}
   .langgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .langgrid button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
@@ -351,6 +351,8 @@
   // ---- 언어 선택 ----
   function openSheet(which){
     sheetFor = which;
+    // 키보드가 떠 있으면 시트가 가려질 수 있어 먼저 입력 포커스를 해제한다
+    try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
     $('sheetTitle').textContent = which === 'src' ? '어떤 말로 할까요?' : '어떤 말로 바꿀까요?';
     langGrid.innerHTML = '';
     if(which === 'src'){
