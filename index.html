@@ -569,6 +569,7 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
+  var gatherTxt = '', gatherTimer = null, GATHER_MS = 2000;   // 말이 끊겨도 2초 기다렸다가 번역
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
@@ -609,6 +610,7 @@
     if(listening || speaking) return;
     try{
       recog = new SR();
+      gatherTxt = '';
       recog.lang = langInfo(listenLang).speak;
       recog.continuous = true;
       recog.interimResults = true;
@@ -621,8 +623,19 @@
           if(r.isFinal){ finalTxt += r[0].transcript; }
           else { interim += r[0].transcript; }
         }
-        if(interim){ input.value = interim.trim(); autoGrow(); }
-        if(finalTxt.trim()){ dialogHandle(finalTxt.trim()); }
+        if(finalTxt.trim() || interim.trim()){
+          input.value = (gatherTxt + ' ' + finalTxt + ' ' + interim).replace(/\s+/g,' ').trim();
+          autoGrow();
+        }
+        if(finalTxt.trim()){
+          gatherTxt = (gatherTxt + ' ' + finalTxt).trim();
+          clearTimeout(gatherTimer);
+          gatherTimer = setTimeout(function(){
+            var t = gatherTxt.trim();
+            gatherTxt = '';
+            if(t) dialogHandle(t);
+          }, GATHER_MS);
+        }
       };
       recog.onerror = function(ev){
         listening = false;
@@ -685,6 +698,8 @@
     dialogOn = false;
     dialogLabel();
     clearTimeout(restartTimer);
+    clearTimeout(gatherTimer);
+    gatherTxt = '';
     try{ if(recog) recog.stop(); }catch(e){}
     try{ window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
