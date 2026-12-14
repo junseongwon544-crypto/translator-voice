@@ -518,9 +518,23 @@
       <li>✓ AI 여행 도우미 (메뉴 설명 · 바가지 체크)</li>
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
     </ul>
-    <a class="prodl" id="proDlLink" href="https://github.com/junseongwon544-crypto/translator-voice/releases/latest" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
+    <a class="prodl" id="proDlLink" href="https://junseongwon544-crypto.github.io/translator-voice/june-bee-pro.apk" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
     <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 Pro 기능(AI 도우미) 미리보기</button>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
+  </div>
+</div>
+
+<div class="promodal" id="packModal" hidden>
+  <div class="procard">
+    <h3>📥 오프라인 언어팩 다운로드</h3>
+    <p>미리 받아 두면 비행기 안이나 해외 유심·데이터가 없어도 바로 통역할 수 있어요.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+      <button type="button" id="mPackTranslate" style="border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:12px;cursor:pointer">📥 번역팩 받기 (현재 두 언어 + 한국어)</button>
+      <button type="button" id="mPackSpeech" style="border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:11px;cursor:pointer">🎙️ 음성인식 팩 설정</button>
+      <button type="button" id="mPackTts" style="border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:11px;cursor:pointer">🔊 음성읽기 팩 설치</button>
+    </div>
+    <div id="mPackNote" style="font-size:12.5px;font-weight:700;color:var(--accent-ink);min-height:18px;margin-bottom:10px;line-height:1.4"></div>
+    <button type="button" class="proclose" id="packModalCloseBtn">닫기</button>
   </div>
 </div>
 
@@ -2235,7 +2249,9 @@
         if($('helpProBtn')){
           $('helpProBtn').addEventListener('click', function(){
             if(helpModal) helpModal.hidden = true;
-            if(isProUser && $('offpack')){
+            if(isProUser && $('packModal')){
+              $('packModal').hidden = false;
+            } else if(isProUser && $('offpack')){
               $('offpack').hidden = false;
               $('offpack').scrollIntoView({behavior:'smooth', block:'center'});
             } else if($('proModal')){
@@ -2321,7 +2337,10 @@
       offpackBody.hidden = !packOpen;
       offpackToggle.textContent = packOpen ? '접기 ▴' : '열기 ▾';
     }
-    function packSay(msg){ packNote.textContent = msg || ''; }
+    function packSay(msg){
+      packNote.textContent = msg || '';
+      if($('mPackNote')) $('mPackNote').textContent = msg || '';
+    }
     offpack.hidden = false;
     paintPack();
     offpackToggle.addEventListener('click', function(){
@@ -2363,10 +2382,8 @@
         packSay(name + ' 팩 내려받는 중…');
         toast(name + ' 팩 내려받는 중…');
       }else if(d.state === 'ready'){
-        if(d.first){
-          packSay(name + ' 팩 준비 완료 · 인터넷 없이도 번역돼요');
-          toast(name + ' 팩 준비 완료');
-        }
+        packSay(name + ' 팩 준비 완료 · 인터넷 없이도 번역돼요');
+        if(d.first) toast(name + ' 팩 준비 완료');
       }else if(d.state === 'failed'){
         packSay(name + ' 팩을 못 받았어요 · 인터넷 번역으로 할게요');
         toast('오프라인 팩을 못 받았어요');
@@ -2418,6 +2435,41 @@
   if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
   var adSlot = $('adSlot');
   if(isProHead && adSlot){ adSlot.hidden = true; }
+  if($('packModal')){
+    if($('packModalCloseBtn')) $('packModalCloseBtn').addEventListener('click', function(){ $('packModal').hidden = true; });
+    $('packModal').addEventListener('click', function(e){ if(e.target === $('packModal')) $('packModal').hidden = true; });
+    if($('mPackTranslate')){
+      $('mPackTranslate').addEventListener('click', function(){
+        if(!AND){
+          if($('mPackNote')) $('mPackNote').textContent = '안드로이드 Pro 앱에서 바로 기기에 내려받을 수 있어요!';
+          toast('Pro 앱에서 내려받을 수 있어요');
+          return;
+        }
+        var btn = $('packTranslate');
+        if(btn) btn.click();
+      });
+    }
+    if($('mPackSpeech')){
+      $('mPackSpeech').addEventListener('click', function(){
+        if(!AND){
+          if($('mPackNote')) $('mPackNote').textContent = '안드로이드 Pro 앱에서 음성인식 팩 설정을 바로 열어요!';
+          return;
+        }
+        var btn = $('packSpeech');
+        if(btn) btn.click();
+      });
+    }
+    if($('mPackTts')){
+      $('mPackTts').addEventListener('click', function(){
+        if(!AND){
+          if($('mPackNote')) $('mPackNote').textContent = '안드로이드 Pro 앱에서 음성읽기 팩 설치를 바로 열어요!';
+          return;
+        }
+        var btn = $('packTts');
+        if(btn) btn.click();
+      });
+    }
+  }
   if(proBtn){
     if(isProHead){
       proBtn.textContent = '📥';
@@ -2425,7 +2477,9 @@
       proBtn.setAttribute('aria-label', '오프라인 언어팩 다운로드');
     }
     proBtn.addEventListener('click', function(){
-      if(isProHead && $('offpack')){
+      if(isProHead && $('packModal')){
+        $('packModal').hidden = false;
+      } else if(isProHead && $('offpack')){
         $('offpack').hidden = false;
         $('offpack').scrollIntoView({behavior:'smooth', block:'center'});
       } else if(proModal){
