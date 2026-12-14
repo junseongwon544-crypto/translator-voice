@@ -2474,6 +2474,20 @@
       }
       phraseClearBtn.hidden = (custom.length + visibleDef) === 0;
     }
+    // 이 분야에 아무 문구도 없을 때(예전에 '전체 삭제'를 놀렀던 경우) 기본 문구를 되살릴 수 있게
+    if(!chipBox.children.length){
+      var restore = document.createElement('button');
+      restore.type = 'button';
+      restore.style.cssText = 'border:1px dashed var(--accent);background:transparent;color:var(--accent-ink);border-radius:999px;padding:9px 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer';
+      restore.textContent = '↩️ 기본 문구 되살리기';
+      restore.addEventListener('click', function(){
+        setDefaultHidden(false);
+        try{ localStorage.removeItem('deleted_def_phrases_v1'); }catch(e){}
+        renderPhrases();
+        toast('기본 문구를 되살렸어요');
+      });
+      chipBox.appendChild(restore);
+    }
   }
 
   function readDeletedDefPhrases(){
