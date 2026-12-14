@@ -439,7 +439,11 @@
       <input id="aiInput" type="text" placeholder="AI에게 직접 물어보기" autocomplete="off">
       <button type="button" id="aiSendBtn">물어보기</button>
     </div>
-    <div class="aians" id="aiAns">위 버튼을 누르거나 질문을 적어 보세요.</div>
+    <div class="aians" id="aiAns">사진을 찍거나 올리면 음성으로 설명해 드려요.</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button type="button" class="proclose" id="aiSpeakBtn" style="flex:1;margin:0">🔊 다시 듣기</button>
+      <button type="button" class="proclose" id="aiStopBtn" style="flex:1;margin:0">🔇 멈추기</button>
+    </div>
     <div class="aikeyrow">
       <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
       <button type="button" id="aiKeySave">저장</button>
@@ -1954,9 +1958,23 @@
         });
 
     req.then(function(ans){
-      aiAns.textContent = ans ? ans.trim() : '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+      var cleanAns = ans ? ans.trim() : '';
+      aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+      if(cleanAns){ speakText(cleanAns, 'ko'); }
     }).catch(function(){
       aiAns.textContent = '연결에 실패했어요. 인터넷 상태나 API 키를 확인해 주세요.';
+    });
+  }
+  if($('aiSpeakBtn')){
+    $('aiSpeakBtn').addEventListener('click', function(){
+      var t = (aiAns && aiAns.textContent) ? aiAns.textContent.trim() : '';
+      if(t) speakText(t, 'ko');
+    });
+  }
+  if($('aiStopBtn')){
+    $('aiStopBtn').addEventListener('click', function(){
+      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      try{ if(AND && AND.stopTts) AND.stopTts(); }catch(e){}
     });
   }
 
@@ -1986,7 +2004,7 @@
       if(aiBtn) aiBtn.hidden = false;
       if(aiModal){
         var srcTxt = (input.value || '').trim();
-        aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '현재 문장을 바탕으로 메뉴 설명이나 바가지 체크를 해 드려요.';
+        aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '사진을 찍거나 올리면 음성으로 설명해 드려요.';
         aiModal.hidden = false;
       }
     });
