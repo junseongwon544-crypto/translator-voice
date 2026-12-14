@@ -986,10 +986,12 @@
   }
 
   var heard = false;
+  var lockTurn = false;      // 🔒 켜놓기로 시작한 차례인지 (끝나면 방향을 바꾼다)
   function startListen(w, isLocked, keepText){
     if(!SR){ toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'); clearMicLock(); return; }
     stopRecog();
     which = w;
+    lockTurn = !!isLocked;
     if(!keepText){ heard = false; baseText = ''; }
     else { baseText = input.value.trim(); }
     if(isLocked){
@@ -1059,8 +1061,11 @@
         // 아무 말도 안 들렸으면 남아 있는 이전 문장을 다시 번역하지 않는다
         if(!heard || !input.value.trim()) return;
         // 상대 말 마이크는 방향을 고정한다: (상대 언어) -> 한국어
-        if(w === 'tgt') translate(true, effectiveForeign(), 'ko');
-        else translate(true);
+        if(w === 'tgt'){ translate(true, effectiveForeign(), 'ko'); return; }
+        // 번역은 지금 방향으로 먼저 시작하고 (translate 안에서 from·to 가 이미 정해졌다)
+        translate(true);
+        // 🔒 켜놓기로 말한 차례면, 다음 차례는 상대 언어로 듣도록 방향을 바꾼다
+        if(lockTurn){ lockTurn = false; swapLangs(); }
       };
       r.start();
       stateOf(w,'holding');
@@ -1075,6 +1080,24 @@
     clearTimeout(holdTimer);
     if(recog && listening){ try{ recog.stop(); }catch(e){} }
     else if(which){ stateOf(which,'idle'); which = null; }
+  }
+
+  // 두 언어 자리 바꾸기 (🔒 켜놓기로 한 차례 마친 뒤 다음 사람 차례로)
+  function swapLangs(){
+    if(sl === 'auto' && tl === 'auto'){
+      var foreign = effectiveForeign();
+      sl = (foreign === 'ko') ? 'en' : foreign;
+      tl = 'ko';
+    }else if(sl === 'auto'){
+      sl = tl; tl = 'ko';
+    }else if(tl === 'auto'){
+      tl = sl; sl = 'auto';
+    }else{
+      var tmpLang = sl; sl = tl; tl = tmpLang;
+    }
+    if(sl === tl && sl !== 'auto'){ tl = (sl === 'ko') ? effectiveForeign() : 'ko'; }
+    try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e){}
+    paintLangs(true);
   }
 
   function wireMic(btn, w){
