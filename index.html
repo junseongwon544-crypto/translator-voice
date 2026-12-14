@@ -632,7 +632,7 @@
       if(dialogOn){
         listenLang = dialogOther(listenLang);
         dialogLabel();
-        clearTimeout(gatherTimer); gatherTxt = '';
+        clearTimeout(gatherTimer); gatherTxt = ''; interimBuf = '';
         stopRecog();
         clearTimeout(restartTimer);
         restartTimer = setTimeout(dialogStart, 350);
@@ -649,7 +649,7 @@
     if(dialogOn){
       listenLang = getDialogPair()[0];
       dialogLabel();
-      clearTimeout(gatherTimer); gatherTxt = '';
+      clearTimeout(gatherTimer); gatherTxt = ''; interimBuf = '';
       stopRecog();
       clearTimeout(restartTimer);
       restartTimer = setTimeout(dialogStart, 350);
@@ -752,10 +752,11 @@
   // ---- 누르고 말하기 (진짜 마이크) ----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micBtn=$('micBtn'), micLabel=$('micLabel'), mic2=$('micBtn2'), mic2Label=$('mic2Label'), micLockBtn=$('micLockBtn');
-  var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false;
+  var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false, lockSilenceTimer=null;
 
   function clearMicLock(){
     lockedListen = false;
+    clearTimeout(lockSilenceTimer);
     micLockBtn.classList.remove('on');
     micLockBtn.textContent = '🔒 켜놓기';
   }
@@ -814,6 +815,15 @@
           if(finals.trim()){ baseText = (baseText ? baseText + ' ' : '') + finals.trim(); heard = true; }
           if(interim.trim()) heard = true;
           input.value = (baseText + (interim.trim() ? (baseText ? ' ' : '') + interim.trim() : '')).trim();
+          if(heard && input.value.trim()){
+            clearTimeout(lockSilenceTimer);
+            lockSilenceTimer = setTimeout(function(){
+              if(lockedListen){
+                clearMicLock();
+                stopListen();
+              }
+            }, GATHER_MS);
+          }
         }else{
           var said = (finals + ' ' + interim).trim();
           input.value = (baseText ? baseText + ' ' : '') + said;
@@ -889,7 +899,7 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
-  var gatherTxt = '', gatherTimer = null, GATHER_MS = 500;    // 말이 끊겨도 0.5초 기다렸다가 번역
+  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500;    // 말이 끊겨도 0.5초 기다렸다가 번역
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
@@ -958,16 +968,19 @@
           if(res.isFinal){ finalTxt += res[0].transcript; }
           else { interim += res[0].transcript; }
         }
-        if(finalTxt.trim() || interim.trim()){
-          input.value = (gatherTxt + ' ' + finalTxt + ' ' + interim).replace(/\s+/g,' ').trim();
-          autoGrow();
-        }
         if(finalTxt.trim()){
           gatherTxt = (gatherTxt + ' ' + finalTxt).trim();
+          interimBuf = '';
+        }else if(interim.trim()){
+          interimBuf = interim.trim();
+        }
+        if(finalTxt.trim() || interim.trim()){
+          input.value = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+          autoGrow();
           clearTimeout(gatherTimer);
           gatherTimer = setTimeout(function(){
-            var t = gatherTxt.trim();
-            gatherTxt = '';
+            var t = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+            gatherTxt = ''; interimBuf = '';
             if(t) dialogHandle(t);
           }, GATHER_MS);
         }
@@ -988,9 +1001,16 @@
       r.onend = function(){
         if(recog !== r) return;
         listening = false;
+        var pending = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+        if(dialogOn && !speaking && pending){
+          clearTimeout(gatherTimer);
+          gatherTxt = ''; interimBuf = '';
+          dialogHandle(pending);
+          return;
+        }
         if(dialogOn && !speaking){
           clearTimeout(restartTimer);
-          restartTimer = setTimeout(dialogStart, 400);
+          restartTimer = setTimeout(dialogStart, 350);
         }
       };
       r.start();
@@ -1050,7 +1070,7 @@
     dialogLabel();
     clearTimeout(restartTimer);
     clearTimeout(gatherTimer);
-    gatherTxt = '';
+    gatherTxt = ''; interimBuf = '';
     stopRecog();
     try{ window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
@@ -1061,7 +1081,7 @@
     dialogOn = true;
     listenLang = getDialogPair()[0];
     clearTimeout(gatherTimer);
-    gatherTxt = '';
+    gatherTxt = ''; interimBuf = '';
     dialogLabel();
     toast('듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요');
     setTimeout(dialogStart, 150);
