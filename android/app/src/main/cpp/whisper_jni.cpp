@@ -114,6 +114,17 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
         }
     }
 
+    // ---- 인코더 창(audio_ctx) 계산: 말한 길이에 맞춘다 --------------------------
+    // audio_ctx 1 은 mel 2칸 = 20ms 다. 기본값 0 은 모델 기본(1500 = 30초)이라
+    // 3초짜리 말에도 30초를 통째로 인코딩해서 4~5초가 걸렸다.
+    // 여기서는 (말한 길이 + 1.5초 여유) 만큼만 인코딩한다 — 3초 말이면 225(4.5초).
+    // 너무 작으면 앞부분만 인코딩되어 뒷말이 잘리므로 최소 128(2.56초)을 보장한다.
+    const int max_audio_ctx = whisper_n_audio_ctx(ctx);          // 보통 1500
+    const double secs = (double) n / (double) WHISPER_SAMPLE_RATE;
+    int audio_ctx = (int) std::lround(((secs + 1.5) / 30.0) * (double) max_audio_ctx);
+    if (audio_ctx < 128)  audio_ctx = 128;
+    if (audio_ctx > max_audio_ctx) audio_ctx = max_audio_ctx;    // whisper_full 이 -5 로 거절하는 값 방지
+
     whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     p.print_progress   = false;
     p.print_realtime   = false;
@@ -122,9 +133,10 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
     p.translate        = false;                 // 인식만 (번역은 ML Kit/AI 가 한다)
     p.language         = lang.c_str();
     p.detect_language  = (lang == "auto");
-    p.n_threads        = n_threads > 0 ? n_threads : 4;
+    p.n_threads        = n_threads > 0 ? n_threads : 6;
+    p.audio_ctx        = audio_ctx;             // 위에서 계산한 인코더 창
     p.no_context       = true;                  // 이전 문장을 프롬프트로 쓰지 않는다
-    p.single_segment   = false;
+    p.single_segment   = true;                  // 짧은 발화는 한 덩어리로 (streaming)
     p.no_timestamps    = true;
     p.suppress_blank   = true;
     p.suppress_nst     = true;
@@ -133,13 +145,16 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
     p.no_speech_thold  = 0.6f;
     p.greedy.best_of   = 1;
 
+    LOGI("transcribe: %.2fs audio, lang=%s, threads=%d, audio_ctx=%d",
+         secs, p.language, p.n_threads, p.audio_ctx);
+
     const long long t0 = (long long) (clock() * 1000 / CLOCKS_PER_SEC);
     int rc = 0;
     {
         std::lock_guard<std::mutex> lock(g_ctx_mutex);
         rc = whisper_full(ctx, p, pcm.data(), (int) pcm.size());
         if (rc != 0) {
-            LOGE("whisper_full failed: %d", rc);
+            LOGE("whisper_full failed: %d (audio_ctx=%d, %.2fs)", rc, p.audio_ctx, secs);
             return env->NewStringUTF("");
         }
 

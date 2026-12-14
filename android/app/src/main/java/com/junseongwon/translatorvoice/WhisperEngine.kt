@@ -32,7 +32,8 @@ object WhisperEngine {
     @Volatile var lastError: String? = null
         private set
 
-    val threads: Int = minOf(4, Runtime.getRuntime().availableProcessors())
+    // 6스레드까지 쓴다 (요즘 폰은 8코어) — 인코더가 줄어든 만큼 스레드를 늘려 체감 지연을 더 줄인다
+    val threads: Int = minOf(6, Runtime.getRuntime().availableProcessors())
     private val activeCalls = java.util.concurrent.atomic.AtomicInteger(0)
 
     private external fun nativeLoad(path: String): Long

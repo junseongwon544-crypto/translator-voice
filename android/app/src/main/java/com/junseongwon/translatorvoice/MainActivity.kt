@@ -130,6 +130,31 @@ class MainActivity : Activity() {
     //  생명주기
     // =====================================================================
 
+    /**
+     * 화면이 상태바 아래까지 그려지는 기기(엣지투엣지)에서 위쪽 로고가 상태바에 가리지 않게
+     * 위쪽 여백을 준다. 이미 상태바 아래에서 시작하는 기기에서는 아무것도 하지 않는다.
+     */
+    private fun applyStatusBarInset() {
+        webView.post {
+            try {
+                val loc = IntArray(2)
+                webView.getLocationInWindow(loc)
+                if (loc[1] > 0) return@post          // 상태바 아래에서 시작 → 그대로
+                val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+                var top = if (resId > 0) resources.getDimensionPixelSize(resId) else 0
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val cut = window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
+                    if (cut > top) top = cut
+                }
+                if (top <= 0) top = (24 * resources.displayMetrics.density).toInt()
+                webView.setPadding(0, top, 0, 0)
+                Log.i(TAG, "status bar inset ${top}px")
+            } catch (t: Throwable) {
+                Log.w(TAG, "status bar inset 실패: ${t.message}")
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,6 +172,7 @@ class MainActivity : Activity() {
         s.javaScriptEnabled = true
         s.domStorageEnabled = true            // localStorage (최근 기록·언어 설정)
         s.databaseEnabled = true
+        applyStatusBarInset()
         s.allowFileAccess = false
         s.allowContentAccess = false
         s.mediaPlaybackRequiresUserGesture = false
