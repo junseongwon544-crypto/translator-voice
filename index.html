@@ -527,13 +527,23 @@
 <div class="promodal" id="packModal" hidden>
   <div class="procard">
     <h3>📥 오프라인 언어팩 다운로드</h3>
-    <p>미리 받아 두면 비행기 안이나 해외 유심·데이터가 없어도 바로 통역할 수 있어요.</p>
+    <p>원하는 나라 언어를 고르면 한국어와 함께 기기에 저장돼요. (언어당 약 30MB)</p>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <select id="mPackLangSel" aria-label="번역팩 언어 선택" style="flex:1;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:10px;outline:none"></select>
+    </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-      <button type="button" id="mPackTranslate" style="border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:12px;cursor:pointer">📥 번역팩 받기 (현재 두 언어 + 한국어)</button>
+      <button type="button" id="mPackTranslate" style="border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:12px;cursor:pointer">📥 선택한 언어 번역팩 받기</button>
       <button type="button" id="mPackSpeech" style="border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:11px;cursor:pointer">🎙️ 음성인식 팩 설정</button>
       <button type="button" id="mPackTts" style="border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:11px;cursor:pointer">🔊 음성읽기 팩 설치</button>
     </div>
-    <div id="mPackNote" style="font-size:12.5px;font-weight:700;color:var(--accent-ink);min-height:18px;margin-bottom:10px;line-height:1.4"></div>
+    <div id="mPackNote" style="font-size:12.5px;font-weight:700;color:var(--accent-ink);min-height:18px;margin-bottom:8px;line-height:1.4"></div>
+    <div id="mPackVoiceAsk" hidden style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px;margin-bottom:10px">
+      <div id="mPackVoiceTitle" style="font-size:12.5px;font-weight:900;color:var(--accent-ink);margin-bottom:6px">🎙️ 선택한 언어의 음성인식 · 음성읽기 팩도 함께 받을까요?</div>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="mPackAskSpeech" style="flex:1;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12px;font-weight:800;padding:8px 6px;cursor:pointer">🎙️ 음성인식 팩</button>
+        <button type="button" id="mPackAskTts" style="flex:1;border:1px solid var(--accent);border-radius:10px;background:#fff;color:var(--accent-ink);font-family:inherit;font-size:12px;font-weight:800;padding:8px 6px;cursor:pointer">🔊 음성읽기 팩</button>
+      </div>
+    </div>
     <button type="button" class="proclose" id="packModalCloseBtn">닫기</button>
   </div>
 </div>
@@ -2437,17 +2447,50 @@
   var adSlot = $('adSlot');
   if(isProHead && adSlot){ adSlot.hidden = true; }
   if($('packModal')){
+    var mPackLangSel = $('mPackLangSel');
+    function fillPackLangSel(){
+      if(!mPackLangSel) return;
+      var allP = LANGS.concat(ALL_LANGS), seenP = {};
+      mPackLangSel.innerHTML = '';
+      for(var ip=0; ip<allP.length; ip++){
+        var itP = allP[ip];
+        if(!itP || !itP.mm || itP.code === 'auto' || itP.code === 'ko' || seenP[itP.mm]) continue;
+        seenP[itP.mm] = true;
+        var optP = document.createElement('option');
+        optP.value = itP.mm;
+        optP.textContent = (itP.fl || '🌐') + ' ' + itP.name;
+        mPackLangSel.appendChild(optP);
+      }
+      var curForeign = (typeof tl !== 'undefined' && tl && tl !== 'auto' && tl !== 'ko') ? langInfo(tl).mm : ((typeof sl !== 'undefined' && sl && sl !== 'auto' && sl !== 'ko') ? langInfo(sl).mm : 'en');
+      if(curForeign) mPackLangSel.value = curForeign;
+    }
+    fillPackLangSel();
     if($('packModalCloseBtn')) $('packModalCloseBtn').addEventListener('click', function(){ $('packModal').hidden = true; });
     $('packModal').addEventListener('click', function(e){ if(e.target === $('packModal')) $('packModal').hidden = true; });
+    if($('mPackAskSpeech')) $('mPackAskSpeech').addEventListener('click', function(){ if($('mPackSpeech')) $('mPackSpeech').click(); });
+    if($('mPackAskTts')) $('mPackAskTts').addEventListener('click', function(){ if($('mPackTts')) $('mPackTts').click(); });
     if($('mPackTranslate')){
       $('mPackTranslate').addEventListener('click', function(){
+        var chosenMm = (mPackLangSel && mPackLangSel.value) || 'en';
+        var chosenName = chosenMm, allNm = LANGS.concat(ALL_LANGS);
+        for(var iNm=0; iNm<allNm.length; iNm++){
+          if(allNm[iNm].mm === chosenMm || allNm[iNm].code === chosenMm){ chosenName = allNm[iNm].name; break; }
+        }
+        if($('mPackVoiceTitle')) $('mPackVoiceTitle').textContent = '🎙️ ' + chosenName + ' 음성인식 · 음성읽기 팩도 함께 받을까요?';
         if(!AND){
-          if($('mPackNote')) $('mPackNote').textContent = '안드로이드 Pro 앱에서 바로 기기에 내려받을 수 있어요!';
+          if($('mPackNote')) $('mPackNote').textContent = '안드로이드 Pro 앱에서 🇰🇷 한국어 + ' + chosenName + ' 번역팩을 바로 내려받을 수 있어요!';
           toast('Pro 앱에서 내려받을 수 있어요');
           return;
         }
-        var btn = $('packTranslate');
-        if(btn) btn.click();
+        if(AND.downloadModel){
+          AND.downloadModel('ko');
+          if(chosenMm !== 'ko') AND.downloadModel(chosenMm);
+        }
+        var packMsg = '🇰🇷 한국어 + ' + chosenName + ' 번역팩 내려받는 중…';
+        if(typeof packSay === 'function'){ packSay(packMsg); }
+        else if($('mPackNote')){ $('mPackNote').textContent = packMsg; }
+        if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = false;
+        toast(chosenName + ' 번역팩 내려받는 중…');
       });
     }
     if($('mPackSpeech')){
@@ -2480,6 +2523,8 @@
     proBtn.addEventListener('click', function(){
       if(isProHead && $('packModal')){
         if($('mPackNote')) $('mPackNote').textContent = '';
+        if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = true;
+        if(typeof fillPackLangSel === 'function') fillPackLangSel();
         $('packModal').hidden = false;
       } else if(isProHead && $('offpack')){
         $('offpack').hidden = false;
