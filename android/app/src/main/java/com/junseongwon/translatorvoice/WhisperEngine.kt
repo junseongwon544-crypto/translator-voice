@@ -14,8 +14,15 @@ import java.io.File
 object WhisperEngine {
 
     private const val TAG = "WhisperEngine"
-    const val ASSET_MODEL = "models/ggml-base-q5_1.bin"
-    private const val MODEL_NAME = "ggml-base-q5_1.bin"
+
+    /** 모델은 GitHub Pages 에 올려 두고 첫 실행 때 한 번만 받는다 (APK 80MB 제한때문에 분리). */
+    const val MODEL_URL =
+        "https://junseongwon544-crypto.github.io/translator-voice/models/ggml-base-q5_1.bin"
+    const val EXPECTED_BYTES = 59_707_625L
+    const val MODEL_NAME = "ggml-base-q5_1.bin"
+
+    /** 예전처럼 APK assets 에 모델을 번들한 빌드도 그대로 쓸 수 있게 둔다. */
+    private const val ASSET_MODEL = "models/ggml-base-q5_1.bin"
     private const val MIN_MODEL_BYTES = 20L * 1024 * 1024      // 이보다 작으면 깨진 파일로 본다
 
     @Volatile private var libLoaded = false
@@ -60,14 +67,14 @@ object WhisperEngine {
     }
 
     /** 이 기기에서 Whisper 음성인식을 쓸 수 있는지 (모델 번들 확인 포함). */
-    fun available(context: Context): Boolean {
-        if (!loadLibrary()) return false
-        return try {
-            modelFile(context).let { it.exists() && it.length() >= MIN_MODEL_BYTES } ||
-                assetSize(context) >= MIN_MODEL_BYTES
-        } catch (t: Throwable) {
-            false
-        }
+    /** 음성인식 엔진을 쓸 수 있는 기기인지 (네이티브 라이브러리 로드 성공 여부). */
+    fun available(context: Context): Boolean = loadLibrary()
+
+    /** Whisper 모델 파일이 기기에 내려와 있는지. */
+    fun hasModel(context: Context): Boolean {
+        val f = modelFile(context)
+        if (f.exists() && f.length() >= MIN_MODEL_BYTES) return true
+        return assetSize(context) >= MIN_MODEL_BYTES
     }
 
     // ---------------------------------------------------------------- 모델 파일
@@ -85,43 +92,123 @@ object WhisperEngine {
      * assets → filesDir/models/ 복사 (이미 있으면 건너뛴다).
      * whisper.cpp 는 mmap 할 수 있는 실제 파일 경로를 필요로 한다.
      */
+    /**
+     * 모델 파일을 준비한다.
+     *  1) 이미 filesDir 에 있으면 그대로
+     *  2) APK 에 번들한 빌드면 assets → filesDir 복사
+     *  3) 아니면 GitHub Pages 에서 내려받는다 (첫 실행에 한 번, 57MB)
+     */
     fun ensureModel(context: Context): File? {
         val dst = modelFile(context)
         val want = assetSize(context)
-        if (dst.exists() && dst.length() >= MIN_MODEL_BYTES && (want <= 0 || dst.length() == want)) {
-            return dst
-        }
-        return try {
-            val dir = dst.parentFile
-            if (dir != null && !dir.exists()) dir.mkdirs()
-            val tmp = File(dir, "$MODEL_NAME.tmp")
-            if (tmp.exists()) tmp.delete()
-            val started = System.currentTimeMillis()
+        val good = dst.exists() && dst.length() >= MIN_MODEL_BYTES &&
+            ((want > 0 && dst.length() == want) || (want <= 0 && dst.length() == EXPECTED_BYTES))
+        if (good) return dst
+        if (dst.exists() && dst.length() < MIN_MODEL_BYTES) dst.delete()
+
+        val dir = dst.parentFile
+        if (dir != null && !dir.exists()) dir.mkdirs()
+        val tmp = File(dir, "$MODEL_NAME.tmp")
+        if (tmp.exists()) tmp.delete()
+        val started = System.currentTimeMillis()
+
+        val ok = if (want >= MIN_MODEL_BYTES) {
             copyAsset(context, tmp)
-            val size = tmp.length()
-            if (size < MIN_MODEL_BYTES) {
-                tmp.delete()
-                lastError = "model_copy_short:$size"
-                Log.w(TAG, "모델 복사 실패 (짧음): $size bytes")
-                return null
+        } else {
+            downloadModel(context, tmp)
+        }
+        if (!ok) {
+            tmp.delete()
+            if (lastError == null) lastError = "model_unavailable"
+            return null
+        }
+
+        val size = tmp.length()
+        if (size < MIN_MODEL_BYTES) {
+            tmp.delete()
+            lastError = "model_short:$size"
+            Log.w(TAG, "모델 준비 실패 (짧음): $size bytes")
+            return null
+        }
+        if (dst.exists()) dst.delete()
+        if (!tmp.renameTo(dst)) {
+            // rename 이 안 되는 파일 시스템이면 한 번 더 복사
+            tmp.copyTo(dst, overwrite = true)
+            tmp.delete()
+        }
+        Log.i(TAG, "모델 준비 완료 ${size / (1024 * 1024)}MB, ${System.currentTimeMillis() - started}ms")
+        return dst
+    }
+
+    /** GitHub Pages 에서 모델을 받아 tmp 에 쓴다. */
+    private fun downloadModel(context: Context, tmp: File): Boolean {
+        if (!isOnline(context)) {
+            lastError = "offline"
+            Log.i(TAG, "모델 다운로드 보류 — 인터넷 없음 (다음 실행에 다시 시도)")
+            return false
+        }
+        var conn: java.net.HttpURLConnection? = null
+        return try {
+            conn = (java.net.URL(MODEL_URL).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "JuneBee/1.0.3 (Android)")
             }
-            if (dst.exists()) dst.delete()
-            if (!tmp.renameTo(dst)) {
-                // rename 이 안 되는 파일 시스템이면 한 번 더 복사
-                tmp.copyTo(dst, overwrite = true)
-                tmp.delete()
+            val code = conn.responseCode
+            if (code != 200) {
+                lastError = "model_http_$code"
+                Log.w(TAG, "모델 다운로드 HTTP $code")
+                return false
             }
-            Log.i(TAG, "모델 준비 완료 ${size / (1024 * 1024)}MB, ${System.currentTimeMillis() - started}ms")
-            dst
+            var written = 0L
+            val buf = ByteArray(1 shl 16)
+            conn.inputStream.use { input ->
+                tmp.outputStream().use { out ->
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                        written += n
+                    }
+                }
+            }
+            Log.i(TAG, "모델 다운로드 $written bytes: $MODEL_URL")
+            if (written < EXPECTED_BYTES * 9 / 10) {
+                lastError = "model_download_short:$written"
+                return false
+            }
+            true
         } catch (t: Throwable) {
-            lastError = "model_copy:${t.message}"
-            Log.w(TAG, "모델 복사 실패: ${t.message}")
-            null
+            lastError = "model_download:${t.message}"
+            Log.w(TAG, "모델 다운로드 실패: ${t.message}")
+            false
+        } finally {
+            try {
+                conn?.disconnect()
+            } catch (t: Throwable) {
+                // 무시
+            }
+        }
+    }
+
+    private fun isOnline(context: Context): Boolean {
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            val active = cm?.activeNetwork
+            if (active == null) {
+                false
+            } else {
+                val caps = cm.getNetworkCapabilities(active)
+                caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
+            }
+        } catch (t: Throwable) {
+            true
         }
     }
 
     /** assets → 파일. noCompress 로 넣어 두었으므로 openFd 로 바로 스트림 복사한다. */
-    private fun copyAsset(context: Context, tmp: File) {
+    private fun copyAsset(context: Context, tmp: File): Boolean {
         try {
             context.assets.openFd(ASSET_MODEL).use { afd ->
                 java.io.FileInputStream(afd.fileDescriptor).use { input ->
@@ -141,10 +228,18 @@ object WhisperEngine {
                     }
                 }
             }
+            return true
         } catch (t: Throwable) {
             // 에셋이 압축돼 있으면 openFd 가 안 되니 일반 스트림으로
-            context.assets.open(ASSET_MODEL).use { input ->
-                tmp.outputStream().use { out -> input.copyTo(out, 1 shl 16) }
+            return try {
+                context.assets.open(ASSET_MODEL).use { input ->
+                    tmp.outputStream().use { out -> input.copyTo(out, 1 shl 16) }
+                }
+                true
+            } catch (t2: Throwable) {
+                lastError = "model_copy:${t2.message}"
+                Log.w(TAG, "모델 복사 실패: ${t2.message}")
+                false
             }
         }
     }

@@ -26,7 +26,6 @@ android/
    └─ src/main/
       ├─ AndroidManifest.xml   INTERNET·CAMERA·RECORD_AUDIO·BLUETOOTH_CONNECT (+ FileProvider)
       ├─ assets/index.html     ← 사이트의 index.html 복사본 (빌드 때 자동으로 다시 복사)
-      ├─ assets/models/ggml-base-q5_1.bin   Whisper base 양자화 모델 (59,707,625 bytes)
       ├─ cpp/CMakeLists.txt    whisper.cpp + ggml + JNI 한 겹 (libwhisper_jni.so)
       ├─ cpp/whisper_jni.cpp   nativeLoad / nativeTranscribe / nativeFree / nativeLangSupported
       ├─ cpp/whisper.cpp/      whisper.cpp v1.9.6 소스 (examples·tests·GPU 백엔드 폴더는 제외)
@@ -117,29 +116,38 @@ gradle assembleDebug        # 또는 Android Studio 의 gradlew
 | 항목 | 내용 |
 | --- | --- |
 | 엔진 | whisper.cpp v1.9.6 (arm64-v8a, CPU 4스레드) |
-| 모델 | `ggml-base-q5_1.bin` 59,707,625 bytes (약 57MB), APK `assets/models/` 에 번들 |
-| 첫 실행 | assets → `filesDir/models/` 로 한 번 복사 (openFd 로 바로 스트리밍, 1~2초) |
-| 이후 | mmap 한 파일이라 인터넷 없이 즉시 인식 |
-| 녹음 | `AudioRecord` 16kHz mono PCM16 + 소리 크기(VAD)로 문장 끝 감지 (650ms 무음) |
+| 모델 | `ggml-base-q5_1.bin` 59,707,625 bytes (약 57MB) — 저장소 `models/` 에 두고 Pages 로 배포 |
+| 첫 실행 | GitHub Pages 에서 모델을 내려받아 `filesDir/models/` 에 저장 (와이파이 권장) |
+| 이후 | mmap 한 파일이라 인터넷 없이 즉시 인식 — 100% 오프라인 |
+| 녹음 | `AudioRecord` 16kHz mono PCM16 + 소리 크기(VAD)로 문장 끝 감지 (650ms 무음, 최대 15초) |
 | 언어 | 페이지가 준 `ko-KR` → `ko` 두 글자로 변환, 모르는 언어는 `auto` |
 | 계약 | `srStart` / `srFinal(text)` / `srError(code)` / `srEnd` — 페이지 코드는 그대로 |
-| 대체 경로 | 모델·라이브러리를 못 쓰는 기기에서는 예전 `SpeechRecognizer` 로 자동 대체 |
+| 대체 경로 | 모델을 아직 못 받았거나 네이티브 라이브러리를 못 쓰는 기기에서는 예전 `SpeechRecognizer` 로 자동 대체 |
 
-APK 크기: **약 83MB** (모델 57MB + ML Kit 번역 16MB + 나머지). GitHub 100MB 파일 제한 안쪽이다.
-32비트(armeabi-v7a)는 빼고 **arm64-v8a 만** 넣었다(갤럭시 S21 등 요즘 폰은 모두 arm64).
+APK 크기: **약 12.5MB** (모델 제외 — `.so` 도 압축해 넣었다). 32비트(armeabi-v7a)는 빼고
+**arm64-v8a 만** 넣었다(갤럭시 S21 등 요즘 폰은 모두 arm64).
 
-### 로컬에서 빌드하려면 (모델·NDK 준비)
+모델을 APK 안에 번들하면 69.5MB 가 되는데, 이 저장소로 올릴 수 있는 파일 크기 한도(약 64MB)를
+넘어서 **모델은 `models/ggml-base-q5_1.bin` 로 따로 두고 첫 실행에 내려받는다.**
+(앱은 `assets/models/` 에 모델이 있으면 그걸 먼저 쓰므로, 번들 빌드도 그대로 동작한다.)
+
+### 로컬에서 빌드하려면 (NDK 준비)
 
 ```bash
-# 1) 모델 (APK 에 넣을 것과 같은 바이트, md5 746f0d70736b2fd77102228cedd6edde)
-curl -L -o android/app/src/main/assets/models/ggml-base-q5_1.bin \
-  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
-
-# 2) SDK 안에 CMake 3.22.1 + NDK 26.1.10909125 설치 (한 번만)
+# 1) SDK 안에 CMake 3.22.1 + NDK 26.1.10909125 설치 (한 번만)
 $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1" "ndk;26.1.10909125"
 
-# 3) 빌드 (네이티브 빌드 때문에 3~5분)
+# 2) 빌드 (네이티브 빌드 때문에 3~5분)
 cd android && gradle assembleDebug
+```
+
+모델을 APK 에 넣고 싶으면(권장하지 않음 — 69.5MB):
+
+```bash
+mkdir -p android/app/src/main/assets/models
+curl -L -o android/app/src/main/assets/models/ggml-base-q5_1.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
+# sha256 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
 ```
 
 ## 앱에서 오프라인으로 쓰기 (한 번만 받아 두면 됨)

@@ -541,10 +541,11 @@ class MainActivity : Activity() {
             false
         }
 
-        /** 지금 어떤 엔진으로 알아듣는지 (whisper | google | none) */
+        /** 지금 어떤 엔진으로 알아듣는지 (whisper | whisper-downloading | google | none) */
         @JavascriptInterface
         fun speechEngine(): String = when {
-            WhisperEngine.available(this@MainActivity) -> "whisper"
+            WhisperEngine.available(this@MainActivity) && WhisperEngine.hasModel(this@MainActivity) -> "whisper"
+            WhisperEngine.available(this@MainActivity) -> "whisper-downloading"
             try {
                 SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
             } catch (e: Exception) {
@@ -923,10 +924,13 @@ class MainActivity : Activity() {
         emit("srStart")
 
         // 1) whisper.cpp — Whisper base 모델로 기기 안에서만 인식한다
-        if (WhisperEngine.available(this)) {
+        if (WhisperEngine.hasModel(this)) {
             startWhisper(gen, langTag)
             return
         }
+
+        // 모델을 아직 안 받았으면(첫 실행) 받아 두고, 이번 한 번은 예전 인식기로
+        Thread({ WhisperEngine.preload(applicationContext) }, "whisper-model").start()
 
         // 2) whisper 모델·라이브러리를 못 쓰는 기기에서만 예전 구글 기기 내 인식기
         Log.w(TAG, "whisper 사용 불가 → SpeechRecognizer 로 대체 (${WhisperEngine.lastError}")

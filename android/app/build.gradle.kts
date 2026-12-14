@@ -61,6 +61,10 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            // .so 를 APK 안에서 압축해 둔다 (설치할 때 풀림) — APK 를 80MB 아래로 줄이기 위해
+            useLegacyPackaging = true
+        }
     }
 
     // 모델 파일(57MB)을 assets 에서 압축 없이 그대로 꺼내 쓴다
