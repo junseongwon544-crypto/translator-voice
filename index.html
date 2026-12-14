@@ -270,21 +270,57 @@
     return 'en';
   }
 
-  function gtxTranslate(q, from, to){
-    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
-              encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&dt=t&q=' + encodeURIComponent(q);
-    return fetch(url).then(function(r){
-      if(!r.ok) throw new Error('gtx_' + r.status);
-      return r.json();
-    }).then(function(d){
-      if(!Array.isArray(d) || !Array.isArray(d[0])) throw new Error('gtx_bad');
-      var outTxt = '';
-      for(var i=0;i<d[0].length;i++){
-        if(d[0][i] && d[0][i][0]) outTxt += d[0][i][0];
+  // 구글 번역 응답은 두 모양이 있다: ["문장","문장"] 또는 [[["번역","원문",...],...],...]
+  function gtxParse(d){
+    if(typeof d === 'string') return d.trim();
+    if(!Array.isArray(d)) return '';
+    var flat = d.length > 0;
+    for(var i=0;i<d.length;i++){ if(typeof d[i] !== 'string'){ flat = false; break; } }
+    if(flat) return d.join(' ').trim();
+    var outTxt = '';
+    for(var k=0;k<d.length;k++){
+      var seg = d[k];
+      if(!Array.isArray(seg)) continue;
+      if(seg.length && Array.isArray(seg[0])){
+        for(var j=0;j<seg.length;j++){
+          if(seg[j] && typeof seg[j][0] === 'string') outTxt += seg[j][0];
+        }
+      }else if(typeof seg[0] === 'string'){
+        outTxt += seg[0];
       }
-      if(!outTxt.trim()) throw new Error('gtx_empty');
-      return outTxt.trim();
+    }
+    return outTxt.trim();
+  }
+
+  function gtxFetch(url){
+    return fetch(url, {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('gtx_' + r.status);
+      return r.text();
+    }).then(function(raw){
+      var d;
+      try{ d = JSON.parse(raw); }catch(e){ throw new Error('gtx_bad'); }
+      var t = gtxParse(d);
+      if(!t || t === 'null') throw new Error('gtx_empty');
+      return t;
     });
+  }
+
+  // 1) clients5(확장 프로그램용, 빈 응답이 잦아 재시도 여지) → 2) clients5 single → 3) translateapis single
+  function gtxTranslate(q, from, to){
+    var text = String(q).replace(/\s*\n+\s*/g, ' ').trim();
+    var qs = '&sl=' + encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(text);
+    var chain = [
+      'https://clients5.google.com/translate_a/t?client=dict-chrome-ex' + qs,
+      'https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t' + qs,
+      'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' + qs
+    ];
+    var i = 0;
+    function next(){
+      if(i >= chain.length) return Promise.reject(new Error('gtx_fail'));
+      var url = chain[i++];
+      return gtxFetch(url).catch(function(){ return next(); });
+    }
+    return next();
   }
 
   function mmTranslate(q, from, to){
@@ -336,7 +372,7 @@
     detectTag.textContent = '번역 중…';
     enReq++;
 
-    mmTranslate(q, langInfo(from).mm, langInfo(to).mm)
+    translateQ(q, from, to)
       .then(function(text){
         text = (text || '').trim() || q;
         out.textContent = text;
