@@ -363,6 +363,9 @@
   </header>
 
   <section class="panel">
+    <div id="inPanelTop" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <span id="inTurnLang" style="font-size:12.5px;font-weight:900;color:var(--accent-ink);background:var(--soft);padding:3px 9px;border-radius:999px">🇰🇷 한국어</span>
+    </div>
     <textarea id="input" rows="2" placeholder="하고 싶은 말을 적으세요"></textarea>
     <div class="panel-foot">
       <span class="tag" id="detectTag"></span>
@@ -943,6 +946,11 @@
     if(el) el.textContent = baseMsg + (isAuto ? (' ' + (uiT('manualTag') || '(수동모드)')) : '');
     if(typeof input !== 'undefined' && input && typeof dialogOn !== 'undefined'){
       input.placeholder = isAuto ? baseMsg : uiT('inPh');
+    }
+    var topBadge = $('inTurnLang');
+    if(topBadge){
+      var fl = (typeof langInfo === 'function' && langInfo(code).fl) ? (langInfo(code).fl + ' ') : '';
+      topBadge.textContent = isAuto ? ('🎤 ' + fl + baseMsg) : (fl + name);
     }
     var el2 = $('mic2LangHint');
     var fName = langLabel(effectiveForeign()) || 'English';
