@@ -2060,7 +2060,13 @@
     ];
     for(var i=0;i<map.length;i++){
       var el = $(map[i][0]);
-      if(el) el.textContent = uiT(map[i][1]);
+      if(el){
+        if(el.id === 'proBtn' && (AND || location.search.indexOf('pro=1') !== -1)){
+          el.textContent = '📥';
+          continue;
+        }
+        el.textContent = uiT(map[i][1]);
+      }
     }
     if($('mapToggleBtn')){ $('mapToggleBtn').setAttribute('aria-label', uiT('map')); $('mapToggleBtn').title = uiT('map'); }
     if($('helpBtn')){ $('helpBtn').setAttribute('aria-label', uiT('help')); $('helpBtn').title = uiT('help'); }
@@ -2386,13 +2392,25 @@
       }
     });
   }
-  if(AND && proBtn){ proBtn.hidden = true; }
+  var isProHead = !!(AND || location.search.indexOf('pro=1') !== -1);
   if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
   var adSlot = $('adSlot');
-  if((AND || location.search.indexOf('pro=1') !== -1) && adSlot){ adSlot.hidden = true; }
-  if(proBtn && proModal){
-    proBtn.addEventListener('click', function(){ proModal.hidden = false; });
-    if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ proModal.hidden = false; });
+  if(isProHead && adSlot){ adSlot.hidden = true; }
+  if(proBtn){
+    if(isProHead){
+      proBtn.textContent = '📥';
+      proBtn.title = '오프라인 언어팩 다운로드';
+      proBtn.setAttribute('aria-label', '오프라인 언어팩 다운로드');
+    }
+    proBtn.addEventListener('click', function(){
+      if(isProHead && $('offpack')){
+        $('offpack').hidden = false;
+        $('offpack').scrollIntoView({behavior:'smooth', block:'center'});
+      } else if(proModal){
+        proModal.hidden = false;
+      }
+    });
+    if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ if(proModal) proModal.hidden = false; });
     proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
     proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
   }
