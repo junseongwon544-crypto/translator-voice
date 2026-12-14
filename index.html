@@ -652,7 +652,7 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
-  var gatherTxt = '', gatherTimer = null, GATHER_MS = 2000;   // 말이 끊겨도 2초 기다렸다가 번역
+  var gatherTxt = '', gatherTimer = null, GATHER_MS = 1000;   // 말이 끊겨도 1초 기다렸다가 번역
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
