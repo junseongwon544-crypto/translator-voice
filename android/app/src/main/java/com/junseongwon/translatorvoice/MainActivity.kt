@@ -290,6 +290,10 @@ class MainActivity : Activity() {
                 if (enabled) {
                     am.mode = AudioManager.MODE_IN_COMMUNICATION
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                            ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 2002) }
+                            return false
+                        }
                         val btDev = am.availableCommunicationDevices.firstOrNull {
                             it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                             it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
