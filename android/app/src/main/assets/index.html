@@ -682,7 +682,7 @@
       <button type="button" class="aiicon" id="aiCloseBtn" title="닫기" aria-label="닫기">✕</button>
     </div>
     <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
-    <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI를 쓰려면 먼저 쓸 AI와 API 키를 정해 주세요. 키를 저장하면 바로 카메라 · 앨범 · 라이브 화면으로 넘어가요.</div>
+    <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI를 쓰려면 먼저 쓸 AI와 API 키를 정해 주세요. 키를 저장하면 바로 연결을 확인해 드리고, 되면 카메라 · 앨범 · 라이브 화면으로 넘어가요.</div>
     <div id="aiMainBox">
       <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px">
         <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:11px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:11px 4px;cursor:pointer;white-space:nowrap">📷 카메라</button>
@@ -717,7 +717,7 @@
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
         <select id="aiProviderSel" aria-label="AI Model" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 10px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none">
-          <option value="gemini">✨ Gemini 2.0 Flash (Google · 무료 키 지원)</option>
+          <option value="gemini">✨ Gemini 3.5 Flash-Lite (Google · 무료 키)</option>
           <option value="openai">🤖 ChatGPT (OpenAI GPT-4o mini)</option>
           <option value="claude">🧠 Claude (Anthropic Haiku)</option>
         </select>
@@ -726,6 +726,7 @@
         <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
         <button type="button" id="aiKeySave">저장</button>
       </div>
+      <div id="aiConnStatus" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--card);border:1px solid var(--line);color:var(--ink)"></div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
         <span id="aiLangTitle" style="font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap">설명 언어</span>
         <select id="aiLangSel" aria-label="AI Language" style="flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 8px;font-family:inherit;font-size:12px;font-weight:800;outline:none"></select>
@@ -4416,6 +4417,47 @@
       aiShowMain();
     });
   }
+  // ---- AI 연결 상태 배지 + 키를 저장하자마자 한 번 확인 ----
+  var aiConnSeq = 0;
+  function aiProviderName(p){
+    return p === 'openai' ? 'ChatGPT' : (p === 'claude' ? 'Claude' : 'Gemini 3.5 Flash-Lite');
+  }
+  function aiSetConnStatus(text, state){
+    var el = $('aiConnStatus');
+    if(!el) return;
+    if(!text){
+      el.hidden = true; el.textContent = '';
+      el.style.borderColor = 'var(--line)'; el.style.background = 'var(--card)'; el.style.color = 'var(--ink)';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = text;
+    el.style.borderColor = state === 'ok' ? '#2FA36B' : (state === 'err' ? '#E24A3B' : 'var(--line)');
+    el.style.background = state === 'ok' ? 'rgba(47,163,107,.16)' : (state === 'err' ? 'rgba(226,74,59,.16)' : 'var(--card)');
+    el.style.color = state === 'ok' ? '#5BE0A0' : (state === 'err' ? '#FFB4A8' : 'var(--ink)');
+  }
+  function aiCheckConnection(){
+    var my = ++aiConnSeq;
+    var p = getAiProvider();
+    var nm = aiProviderName(p);
+    aiSetConnStatus('⏳ ' + nm + ' 연결 확인 중…', 'wait');
+    return callAiProvider('Reply only OK', null).then(function(txt){
+      if(my !== aiConnSeq) return;
+      var got = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      aiSetConnStatus('✅ 연결되었습니다! · ' + nm + (got ? (' 응답: ' + got) : ''), 'ok');
+      toast('✅ 연결되었습니다!');
+      // 배지를 보고 나갈 수 있게 잠시 뒤에 카메라·앨범 화면으로 넘어간다
+      setTimeout(function(){ if(my === aiConnSeq) aiShowMain(); }, 1400);
+      return true;
+    }).catch(function(err){
+      if(my !== aiConnSeq) return false;
+      var msg = aiErrorText(err);
+      aiSetConnStatus('❌ 연결 실패 · ' + msg, 'err');
+      toast('❌ 연결 실패 · ' + msg);
+      return false;
+    });
+  }
+
   if(aiKeySave){
     aiKeySave.addEventListener('click', function(){
       var p = getAiProvider();
@@ -4430,26 +4472,69 @@
         }
       }catch(e){}
       aiKeyShown = k;
-      toast(k ? 'AI 키를 저장했어요' : 'AI 키를 지웠어요');
-      // 저장하면 바로 카메라 · 앨범 · 라이브 화면으로 넘어간다
-      if(k){ aiShowMain(); }
+      if(!k){
+        aiSetConnStatus('', null);
+        toast('AI 키를 지웠어요');
+        return;
+      }
+      // 키를 저장하면 바로 실제로 한 번 물어 연결을 확인하고 결과를 그 자리에 보여 준다
+      aiCheckConnection();
     });
   }
 
   // 선택한 AI(gemini·openai·claude) 에 한 번 묻고 답 글만 돌려준다.
   // API 키도 AI_PROXY_URL 도 없으면 바로 실패하므로, 부르는 쪽이 구글 번역으로 넘어간다.
+  //
+  // Gemini 기본 모델은 Google 의 최신 고속·저비용 모델(gemini-3.5-flash-lite).
+  // 모델 이름이 바뀌거나 지원 종료(404·unsupported·deprecated)되면 아래 순서로 자동 재시도한다.
+  var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
+  function aiErrorText(err){
+    if(!err) return '알 수 없는 오류';
+    var m = String(err.apiMessage || err.message || '').trim();
+    if(!m) return '알 수 없는 오류';
+    if(m === 'no_key') return 'API 키가 비어 있어요';
+    if(m === 'no_ai') return 'AI 기능을 불러오지 못했어요';
+    if(m === 'ai_empty') return 'AI가 빈 답을 보냈어요';
+    if(/failed to fetch|load failed|networkerror|network request failed/i.test(m)){
+      return '네트워크 오류 · 인터넷 연결을 확인해 주세요';
+    }
+    return m;
+  }
   function callAiProvider(prompt, imageB64){
     var prov = getAiProvider();
     var key = getAiKey(prov);
     var img = imageB64 || '';
     if(!AI_PROXY_URL && !key) return Promise.reject(new Error('no_key'));
+    // 서버가 돌려준 오류를 그대로 보존한다 (키 오류·한도·모델 없음 등을 화면에 보여 주기 위해)
+    function readJson(r){
+      return r.text().then(function(raw){
+        var d = null;
+        try{ d = raw ? JSON.parse(raw) : null; }catch(e){ d = null; }
+        return { res: r, data: d, raw: raw || '' };
+      });
+    }
+    function apiError(res, data, raw, model){
+      var msg = '';
+      if(data && data.error){
+        msg = data.error.message || data.error.status || '';
+      }
+      if(!msg) msg = String(raw || '').slice(0, 180) || ('HTTP ' + res.status);
+      var err = new Error(msg);
+      err.apiMessage = msg;
+      err.status = res.status;
+      err.model = model || '';
+      return err;
+    }
     var req;
     if(AI_PROXY_URL){
       req = fetch(AI_PROXY_URL, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({provider: prov, prompt: prompt, imageBase64: img})
-      }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; });
+      }).then(readJson).then(function(o){
+        if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
+        return (o.data && (o.data.text || o.data.answer)) || '';
+      });
     }else if(prov === 'openai'){
       var oContent = [{type:'text', text: prompt}];
       if(img) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
@@ -4457,8 +4542,9 @@
         method:'POST',
         headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
         body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:500})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+      }).then(readJson).then(function(o){
+        if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
+        return (o.data && o.data.choices && o.data.choices[0] && o.data.choices[0].message && o.data.choices[0].message.content) || '';
       });
     }else if(prov === 'claude'){
       var cContent = [];
@@ -4468,18 +4554,49 @@
         method:'POST',
         headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
         body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:500, messages:[{role:'user', content: cContent}]})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.content && d.content[0] && d.content[0].text) || '';
+      }).then(readJson).then(function(o){
+        if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
+        return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
       });
     }else{
       var parts = [{text: prompt}];
       if(img){ parts.push({inlineData:{mimeType:'image/jpeg', data: img}}); }
-      req = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({contents:[{parts: parts}]})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
+      // 모델이 없거나 지원 종료면 다음 모델로 한 번 더 시도한다
+      function isModelGone(err){
+        if(!err) return false;
+        var s = (err.status || 0), m = String(err.apiMessage || '').toLowerCase();
+        if(s === 404) return true;
+        return m.indexOf('not found') >= 0 || m.indexOf('not supported') >= 0 ||
+               m.indexOf('unsupported') >= 0 || m.indexOf('deprecated') >= 0 ||
+               m.indexOf('no longer') >= 0 || m.indexOf('does not exist') >= 0 ||
+               m.indexOf('invalid model') >= 0;
+      }
+      function tryGemini(idx){
+        var model = GEMINI_MODELS[idx];
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+        return fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({contents:[{parts: parts}]})
+        }).then(readJson).then(function(o){
+          if(!o.res.ok || (o.data && o.data.error)){
+            var err = apiError(o.res, o.data, o.raw, model);
+            if(isModelGone(err) && idx + 1 < GEMINI_MODELS.length) return tryGemini(idx + 1);
+            throw err;
+          }
+          var d = o.data;
+          var txt = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text;
+          if(!txt && d && d.promptFeedback && d.promptFeedback.blockReason){
+            var be = new Error('요청이 차단되었어요 (' + d.promptFeedback.blockReason + ')');
+            be.apiMessage = be.message; be.model = model;
+            throw be;
+          }
+          return txt || '';
+        });
+      }
+      req = tryGemini(0).then(function(t){
+        // 세 모델 모두 없는 경우까지 왔는데 답도 비었으면 오류로 본다
+        return t;
       });
     }
     return req.then(function(t){ return String(t == null ? '' : t).trim(); });
@@ -4518,8 +4635,9 @@
       var cleanAns = ans ? ans.trim() : '';
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       if(cleanAns){ speakText(cleanAns, aiLang); }
-    }).catch(function(){
-      aiAns.textContent = '연결에 실패했어요. 인터넷 상태나 API 키를 확인해 주세요.';
+    }).catch(function(err){
+      // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
+      aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
     });
   }
   if($('aiSpeakBtn')){
