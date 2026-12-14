@@ -28,6 +28,10 @@
   .brand{font-family:Jua,Pretendard,sans-serif;font-size:15px;letter-spacing:.4px;
     color:var(--accent);display:flex;align-items:center;gap:7px;margin-bottom:12px}
   .brand i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+  .mapbtn{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 11px;font-family:Pretendard,sans-serif;font-size:12px;
+    font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px}
+  .mapbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .langbar{display:flex;align-items:center;gap:8px}
   .lang{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
     background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;
@@ -173,12 +177,25 @@
   .ratebtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);
     border-radius:9px;padding:6px 7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
   .ratebtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mapdrawer{position:fixed;left:0;right:0;bottom:0;height:50vh;min-height:280px;max-height:65vh;
+    background:var(--card);border-top:2px solid var(--accent);border-radius:18px 18px 0 0;
+    box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:80;display:flex;flex-direction:column;
+    padding-bottom:env(safe-area-inset-bottom)}
+  .mapdrawer[hidden]{display:none}
+  .maphead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .maphead input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:7px 10px;font-family:inherit;font-size:13px;outline:none}
+  .maphead button,.maphead a{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12px;font-weight:800;
+    cursor:pointer;text-decoration:none;white-space:nowrap}
+  .maphead .mapgo{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mapframe{flex:1;width:100%;border:0;background:var(--bg)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><i></i>통역 카드</div>
+    <div class="brand"><i></i>통역 카드<button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button></div>
     <div class="langbar">
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
       <button class="swap" id="swapBtn" aria-label="언어 바꾸기">
@@ -277,6 +294,17 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="mapdrawer" id="mapDrawer" hidden>
+  <div class="maphead">
+    <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
+    <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
+    <button type="button" id="mapLocBtn" title="내 위치">📍</button>
+    <a id="mapExtLink" href="https://maps.google.com" target="_blank" rel="noopener">↗</a>
+    <button type="button" id="mapCloseBtn">✕</button>
+  </div>
+  <iframe class="mapframe" id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
 
 <script>
 /* ------------------------------------------------------------------
@@ -1562,6 +1590,51 @@
       }
     });
   }
+
+  // ---- 반칸 구글 지도 ----
+  var mapToggleBtn = $('mapToggleBtn'), mapDrawer = $('mapDrawer'),
+      mapQuery = $('mapQuery'), mapFrame = $('mapFrame'), mapExtLink = $('mapExtLink');
+
+  function loadMap(q){
+    var query = (q || '').trim() || 'Seoul';
+    var embedUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&hl=ko&output=embed';
+    var openUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query);
+    mapFrame.src = embedUrl;
+    mapExtLink.href = openUrl;
+  }
+
+  function openMap(){
+    mapDrawer.hidden = false;
+    mapToggleBtn.classList.add('on');
+    if(!mapFrame.src){
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(function(pos){
+          var coord = pos.coords.latitude.toFixed(5) + ',' + pos.coords.longitude.toFixed(5);
+          loadMap(coord);
+        }, function(){ loadMap(mapQuery.value || '내 주변'); }, {timeout:4000});
+      }else{
+        loadMap(mapQuery.value || '내 주변');
+      }
+    }
+  }
+  function closeMap(){
+    mapDrawer.hidden = true;
+    mapToggleBtn.classList.remove('on');
+  }
+  mapToggleBtn.addEventListener('click', function(){
+    if(mapDrawer.hidden) openMap(); else closeMap();
+  });
+  $('mapCloseBtn').addEventListener('click', closeMap);
+  $('mapSearchBtn').addEventListener('click', function(){ loadMap(mapQuery.value); });
+  mapQuery.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); loadMap(mapQuery.value); } });
+  $('mapLocBtn').addEventListener('click', function(){
+    if(!navigator.geolocation){ toast('위치 기능을 쓸 수 없어요'); return; }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var coord = pos.coords.latitude.toFixed(5) + ',' + pos.coords.longitude.toFixed(5);
+      mapQuery.value = '';
+      loadMap(coord);
+    }, function(){ toast('위치 권한을 허용해 주세요'); }, {timeout:5000});
+  });
 
   paintLangs();
   paintRecent();
