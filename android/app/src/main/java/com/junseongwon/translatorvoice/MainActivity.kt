@@ -758,6 +758,69 @@ class MainActivity : Activity() {
             ui.post { ensurePack(code, true) }
         }
 
+        /**
+         *  📥 오프라인팩 설치 상태: 번역팩(ML Kit) · Whisper(음성인식) · TTS(음성읽기).
+         *  결과는 pack{reqId, lang, translate, whisper, tts} 이벤트로 돌려준다.
+         */
+        @JavascriptInterface
+        fun checkPackStatus(langCode: String?, reqId: String?) {
+            val lang = (langCode ?: "").trim().ifEmpty { "en" }
+            val req = reqId ?: ""
+            ui.post {
+                val whisper = try {
+                    when {
+                        !WhisperEngine.available(this@MainActivity) -> "unsupported"
+                        WhisperEngine.hasModel(this@MainActivity) -> "ready"
+                        else -> "missing"
+                    }
+                } catch (t: Throwable) { "unknown" }
+                val ttsState = ttsStateFor(lang)
+                fun reply(tr: String, err: String? = null) {
+                    emit(
+                        "pack",
+                        "reqId" to req, "lang" to lang,
+                        "translate" to tr, "whisper" to whisper, "tts" to ttsState,
+                        "error" to err
+                    )
+                }
+                try {
+                    val model = TranslateRemoteModel.Builder(lang).build()
+                    RemoteModelManager.getInstance().isModelDownloaded(model)
+                        .addOnSuccessListener { ok -> reply(if (ok) "ready" else "missing") }
+                        .addOnFailureListener { e -> reply("unknown", e.message ?: "failed") }
+                } catch (t: Throwable) {
+                    Log.w(TAG, "팩 상태 확인 실패: ${t.message}")
+                    reply("unknown", t.message ?: "failed")
+                }
+            }
+        }
+
+        /** 그 언어의 음성읽기(TTS) 데이터가 준비되었는지 */
+        private fun ttsStateFor(lang: String): String {
+            val t = tts ?: return "missing"
+            return try {
+                val tag = lang.replace('_', '-')
+                val loc = when (tag) {
+                    "zh" -> Locale.SIMPLIFIED_CHINESE
+                    "zh-TW" -> Locale.TRADITIONAL_CHINESE
+                    "pt" -> Locale("pt", "BR")
+                    else -> {
+                        val p = tag.split("-")
+                        if (p.size >= 2) Locale(p[0], p[1]) else Locale(p[0])
+                    }
+                }
+                when (t.isLanguageAvailable(loc)) {
+                    TextToSpeech.LANG_AVAILABLE,
+                    TextToSpeech.LANG_COUNTRY_AVAILABLE,
+                    TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE -> if (ttsReady) "ready" else "missing"
+                    TextToSpeech.LANG_MISSING_DATA -> "missing_data"
+                    else -> "missing"
+                }
+            } catch (e: Exception) {
+                "missing"
+            }
+        }
+
         /** 지금 번역 방향에 필요한 언어팩 두 개를 미리 받아 둔다 (이미 받았으면 조용히 넘어간다). */
         @JavascriptInterface
         fun prepareModel(from: String, to: String) {
