@@ -86,11 +86,12 @@ class MainActivity : Activity() {
     private val uttSeq = AtomicInteger(0)
 
     // ---- 음성인식 ----
-    // 1순위: whisper.cpp (Whisper base, 100% 기기 안) — WhisperSpeech
-    // 2순위: whisper 를 못 쓰는 기기에서만 예전 Android SpeechRecognizer
+    // 1순위: 구글 온라인 SpeechRecognizer (인터넷이 될 때 — 한국어·태국어 정확도)
+    // 2순위: whisper.cpp (Whisper base, 비행기 모드·오프라인) — WhisperSpeech
     private var speech: WhisperSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private var srGeneration = 0
+    private var srLangTag = "ko-KR"
     private var micAsked = false
     private var micDenied = false
 
@@ -1129,20 +1130,26 @@ class MainActivity : Activity() {
 
         srGeneration++
         val gen = srGeneration
+        srLangTag = if (langTag.isBlank()) "ko-KR" else langTag
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
 
-        // 1) whisper.cpp — Whisper base 모델로 기기 안에서만 인식한다
+        // 1) 인터넷이 되면 구글 온라인 인식기를 먼저 쓴다 — 한국어·태국어 받아쓰기는
+        //    기기 안 whisper 보다 구글 온라인 쪽이 훨씬 정확하다 (v109)
+        if (isNetworkAvailable() && SpeechRecognizer.isRecognitionAvailable(this)) {
+            listenWithRecognizer(gen, langTag, continuing, wantInterim)
+            return
+        }
+
+        // 2) 비행기 모드·인터넷 없음 → whisper.cpp 로 기기 안에서만 인식
         if (WhisperEngine.hasModel(this)) {
             startWhisper(gen, langTag)
             return
         }
 
-        // 모델을 아직 안 받았으면(첫 실행) 받아 두고, 이번 한 번은 예전 인식기로
+        // 모델을 아직 안 받았으면(첫 실행) 받아 두고, 이번 한 번은 구글 기기 내 인식기로
         Thread({ WhisperEngine.preload(applicationContext) }, "whisper-model").start()
-
-        // 2) whisper 모델·라이브러리를 못 쓰는 기기에서만 예전 구글 기기 내 인식기
-        Log.w(TAG, "whisper 사용 불가 → SpeechRecognizer 로 대체 (${WhisperEngine.lastError}")
+        Log.w(TAG, "whisper 모델 없음 → SpeechRecognizer 로 대체 (${WhisperEngine.lastError})")
         listenWithRecognizer(gen, langTag, continuing, wantInterim)
     }
 
@@ -1172,7 +1179,7 @@ class MainActivity : Activity() {
         })
     }
 
-    /** 예전 방식 — whisper 를 쓸 수 없을 때만 쓰는 대체 경로. */
+    /** 구글 인식기 — 인터넷이 될 때 1순위. 인터넷이 없으면 기기 내 오프라인 팩을 쓴다. */
     private fun listenWithRecognizer(
         gen: Int,
         langTag: String,
@@ -1251,6 +1258,19 @@ class MainActivity : Activity() {
 
         override fun onError(error: Int) {
             if (gen != srGeneration) return
+            // 인터넷이 잠깐 끊겼거나 구글 쪽이 막혔을 때 — whisper 모델이 있으면 그쪽으로 넘어간다
+            if ((error == SpeechRecognizer.ERROR_NETWORK ||
+                        error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ||
+                        error == SpeechRecognizer.ERROR_SERVER) &&
+                WhisperEngine.hasModel(this@MainActivity)
+            ) {
+                Log.w(TAG, "구글 온라인 인식 실패($error) → whisper 로 넘어감")
+                destroyRecognizer()
+                srGeneration++
+                val g2 = srGeneration
+                ui.postDelayed({ if (g2 == srGeneration) startWhisper(g2, srLangTag) }, 150)
+                return
+            }
             val code = when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH,
                 SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no-speech"

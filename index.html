@@ -1251,6 +1251,10 @@
     return (fromLang === 'ko') ? effectiveForeign() : 'ko';
   }
 
+  // 아래쪽(상대방) 마이크가 듣는 언어 — 위 카드에서 고른 상대 언어(tl) 그대로.
+  // 예: 태국어 ⇄ 한국어 로 맞춰 두면 아래 마이크는 한국어를 듣는다 (태국어가 아니라)
+  function bottomLang(){ return (tl === 'auto') ? effectiveForeign() : tl; }
+
   var _dnCache = {};
   function langDisplayName(code, targetLocale){
     if(!code || code === 'auto') return uiT('autoDet') || '자동 감지';
@@ -1290,8 +1294,8 @@
       topBadge.textContent = isAuto ? ('🎤 ' + fl + baseMsg) : (fl + name);
     }
     var el2 = $('mic2LangHint');
-    var fName = langLabel(effectiveForeign()) || 'English';
-    var fFlag = langInfo(effectiveForeign()).fl || '🌐';
+    var fName = langLabel(bottomLang()) || 'English';
+    var fFlag = langInfo(bottomLang()).fl || '🌐';
     if(el2) el2.textContent = fFlag + ' ' + ((uiLang === 'ko') ? (fName + '로 말씀하세요') : (fName + ' · ' + (uiT('speakSuf') || 'Speak')));
   }
 
@@ -1971,7 +1975,7 @@
     try{
       var r = new SR();
       recog = r;
-      r.lang = (w === 'src') ? langInfo((sl === 'auto') ? 'ko' : sl).speak : langInfo(effectiveForeign()).speak;
+      r.lang = (w === 'src') ? langInfo((sl === 'auto') ? 'ko' : sl).speak : langInfo(bottomLang()).speak;
       pristine = false;
       errEl.hidden = true;
       r.interimResults = true;
@@ -1991,7 +1995,7 @@
         var curTxt = (baseText + (interim.trim() ? (baseText ? ' ' : '') + interim.trim() : '')).trim();
         if(w === 'tgt'){
           tgtSpeechBuf = curTxt;
-          outLang.textContent = langInfo(effectiveForeign()).name;
+          outLang.textContent = langInfo(bottomLang()).name;
           out.textContent = curTxt || '듣는 중…';
           out.classList.remove('empty');
         }else{
@@ -2052,9 +2056,9 @@
     if(w === 'tgt'){
       var foreignSaid = (tgtSpeechBuf || '').trim();
       if(!heard || !foreignSaid) return;
-      var fCode = effectiveForeign();
-      var topLang = (sl === 'auto') ? 'ko' : sl;
-      if(topLang === fCode) topLang = 'ko';
+      var fCode = bottomLang();
+      var topLang = (sl === 'auto') ? (fCode === 'ko' ? effectiveForeign() : 'ko') : sl;
+      if(topLang === fCode) topLang = (fCode === 'ko') ? effectiveForeign() : 'ko';
       outLang.textContent = langInfo(fCode).name;
       out.textContent = foreignSaid;
       out.classList.remove('empty');
