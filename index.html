@@ -983,8 +983,9 @@
   paintRateBtns();
 
   function voiceLangCode(){
-    var c = (typeof last !== 'undefined' && last.to) ? last.to : effectiveForeign();
-    if(!c || c === 'auto') c = effectiveForeign();
+    // 언어를 바꿨을 때도 지금 상대 언어의 목소리 목록을 보여 준다
+    var c = effectiveForeign();
+    if(!c || c === 'auto' || c === 'ko') c = (lastForeign && lastForeign !== 'ko') ? lastForeign : 'en';
     return langInfo(c).speak || 'en-US';
   }
 
