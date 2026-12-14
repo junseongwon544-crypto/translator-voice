@@ -84,6 +84,8 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private val uttSeq = AtomicInteger(0)
+    // 멈추기 횟수 — speak 요청이 화면 스레드에 줄 서 있는 사이에 멈추기를 누르면 그 요청은 버린다
+    private val speakStopSeq = AtomicInteger(0)
 
     // ---- 음성인식 ----
     // 1순위: 구글 온라인 SpeechRecognizer (인터넷이 될 때 — 한국어·태국어 정확도)
@@ -889,12 +891,17 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun speak(text: String, langTag: String): String {
             val id = "u" + uttSeq.incrementAndGet()
-            ui.post { doSpeak(text, langTag, id) }
+            val stopAt = speakStopSeq.get()
+            ui.post {
+                // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
+                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id)
+            }
             return id
         }
 
         @JavascriptInterface
         fun stopSpeaking() {
+            speakStopSeq.incrementAndGet()
             ui.post {
                 try {
                     tts?.stop()

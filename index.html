@@ -329,14 +329,19 @@
     cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
   .photobtn[hidden]{display:none}
   .photobtn:active{background:var(--soft);border-color:var(--accent)}
-  .photostat{margin:6px 10px 0;font-size:12px;font-weight:700;color:var(--accent-ink);
-    background:var(--soft);border-radius:10px;padding:7px 10px;flex:0 0 auto}
+  /* 사진 번역 — 사진이 화면(100dvh·100vw)을 꽉 채우고, 위/아래 막대는 그 위에 떠 있다 */
+  .photostat{position:absolute;top:calc(74px + env(safe-area-inset-top));left:10px;right:10px;z-index:21;margin:0;
+    font-size:12px;font-weight:700;line-height:1.35;color:#fff;text-align:center;pointer-events:none;
+    background:rgba(13,15,20,.72);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 10px;
+    backdrop-filter:blur(6px)}
   .photostat[hidden]{display:none}
-  .photobox{position:fixed;inset:0;z-index:950;margin:0;border:0;border-radius:0;overflow:hidden;background:#0d0f14;display:flex;flex-direction:column}
+  .photobox{position:fixed;inset:0;z-index:950;margin:0;border:0;border-radius:0;overflow:hidden;background:#000;display:block}
   .photobox[hidden]{display:none}
-  .photobar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;font-weight:800;color:var(--ink);flex:0 0 auto}
-  .photobar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 9px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
-  .photostage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:4px;background:#0d0f14;
+  .photobar{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:7px;
+    padding:calc(8px + env(safe-area-inset-top)) 10px 24px;pointer-events:none;
+    background:linear-gradient(to bottom, rgba(13,15,20,.78), rgba(13,15,20,0));font-size:12px;font-weight:800;color:#fff}
+  .photobar>*{pointer-events:auto}
+  .photostage{position:relative;width:100%;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;background:#000;
     -webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}
   .photoloader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(13,15,20,.48);z-index:10;pointer-events:none}
   .photoloader[hidden]{display:none}
@@ -345,23 +350,39 @@
   .beefly{font-size:34px;line-height:1;animation:beeFly 1s ease-in-out infinite;z-index:1}
   .beepct{font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
   @keyframes beeFly{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-6px) rotate(7deg)}}
-  .photoview{position:relative;display:inline-block;max-width:100%;max-height:100%;line-height:0;touch-action:none;transform-origin:center center;will-change:transform;
+  .photoview{position:relative;display:inline-block;max-width:100vw;max-height:100dvh;line-height:0;touch-action:none;transform-origin:center center;will-change:transform;
     -webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}
-  .photoview img{max-width:100%;max-height:calc(100dvh - 215px);width:auto;height:auto;display:block;object-fit:contain;
+  .photoview img{max-width:100vw;max-height:100dvh;width:auto;height:auto;display:block;object-fit:contain;
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
   .photocv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .photolivecv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .photolivecv[hidden]{display:none}
   /* 한 손가락 길게 누르면 번역 오버레이를 잡시 숨기고 원본만 */
   .photoview.peek #photoCanvas,.photoview.peek #photoLiveCanvas{opacity:0}
-  .photolang{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:8px 8px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden}
-  .photolang .phswap{color:var(--accent);font-size:14px}
-  .photoback{flex:0 0 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:8px 12px;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
-  .phmodes{display:flex;gap:6px;padding:2px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}
-  .phmodes button{flex:1;border:0;border-radius:10px;background:transparent;color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:900;padding:9px 4px;cursor:pointer;white-space:nowrap}
+  .photolang{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;border-radius:12px;
+    padding:9px 10px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    backdrop-filter:blur(8px)}
+  .photolang .phswap{color:var(--accent);font-size:15px}
+  .photoback{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.14);color:#fff;border-radius:11px;
+    padding:0;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;line-height:1;backdrop-filter:blur(8px)}
+  .phmodes{display:flex;gap:6px;padding:3px;border-radius:13px;background:rgba(13,15,20,.55);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(8px)}
+  .phmodes button{flex:1;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.86);font-family:inherit;font-size:12.5px;font-weight:900;padding:9px 4px;cursor:pointer;white-space:nowrap}
   .phmodes button.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(255,106,24,.28)}
+  /* 사진 아래에 떠 있는 버튼 줄 — 사진을 가리지 않게 반투명 알약 모양 */
+  .photofoot{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;gap:8px;
+    padding:24px 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;
+    background:linear-gradient(to top, rgba(13,15,20,.82), rgba(13,15,20,0))}
+  .photofoot>*{pointer-events:auto}
+  .photofootrow{display:flex;gap:6px}
+  .photopill{flex:1;min-width:0;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;
+    border-radius:12px;padding:11px 5px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
+  .photopill.primary{background:var(--accent);border-color:rgba(255,255,255,.22);box-shadow:0 3px 10px rgba(255,106,24,.32)}
+  .photopill.ghost{background:rgba(13,15,20,.5)}
   .photoselbox{position:absolute;border:2px dashed #3b82f6;background:rgba(59,130,246,.12);border-radius:4px;pointer-events:none}
-  #photoLiveVideo{max-width:100%;max-height:calc(100dvh - 215px);width:auto;height:auto;display:block;background:#000}
+  #photoLiveVideo{max-width:100vw;max-height:100dvh;width:auto;height:auto;display:block;background:#000}
   #photoLiveVideo[hidden]{display:none}
   .photoov{position:absolute;background:rgba(20,22,28,.82);color:#fff;border:1px solid rgba(255,106,24,.85);
     border-radius:6px;padding:2px 5px;font-size:11.5px;font-weight:700;line-height:1.25;
@@ -495,7 +516,7 @@
       <input type="file" id="imgInput" accept="image/*" hidden>
     </div>
     <div class="photobox" id="photoBox" hidden>
-      <div class="photobar" style="display:flex;align-items:center;gap:7px;padding:8px">
+      <div class="photobar" id="photoBar">
         <button type="button" class="photoback" id="photoBackBtn" aria-label="되돌아가기">←</button>
         <button type="button" class="photolang" id="photoLangPair" title="번역 언어 바꾸기">
           <span id="photoSrcLbl">🇰🇷 한국어</span><span class="phswap">⇄</span><span id="photoTgtLbl">🇹🇭 태국어</span>
@@ -524,15 +545,16 @@
           <div class="photoselbox" id="photoSelBox" hidden></div>
         </div>
       </div>
-      <div class="photofoot" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);flex:0 0 auto">
+      <div class="photofoot" id="photoFoot">
         <div class="phmodes" id="photoModeBar">
           <button type="button" id="photoModeFull" class="on">전체번역</button>
           <button type="button" id="photoModeLive">실시간 번역</button>
           <button type="button" id="photoModePart">부분번역</button>
         </div>
-        <div style="display:flex;gap:8px">
-          <button type="button" id="photoOtherBtn" style="flex:1;border:0;background:var(--accent);color:#fff;border-radius:14px;padding:12px 10px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(255,106,24,.28)">🖼️ 다른 사진</button>
-          <button type="button" id="photoCloseBtn" style="flex:1;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 10px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer">← 돌아가기</button>
+        <div class="photofootrow">
+          <button type="button" id="photoAgainBtn" class="photopill primary">📷 다시 찍기</button>
+          <button type="button" id="photoOtherBtn" class="photopill">🖼️ 다른 사진 선택</button>
+          <button type="button" id="photoCloseBtn" class="photopill ghost">← 돌아가기</button>
         </div>
       </div>
     </div>
@@ -3647,15 +3669,25 @@
   if($('photoCloseBtn')) $('photoCloseBtn').addEventListener('click', closePhotoBox);
   if($('photoBackBtn')) $('photoBackBtn').addEventListener('click', closePhotoBox);
   var photoFromCam = false;
+  // 🖼️ 다른 사진 선택 — 늘 앨범에서 고른다
   if($('photoOtherBtn')){
     $('photoOtherBtn').addEventListener('click', function(){
       stopPhotoLive();
-      if(photoFromCam && camInput){
-        camInput.value = '';
-        camInput.click();
-      } else if(imgInput){
+      photoFromCam = false;
+      if(imgInput){
         imgInput.value = '';
         imgInput.click();
+      }
+    });
+  }
+  // 📷 다시 찍기 — 늘 카메라를 연다
+  if($('photoAgainBtn')){
+    $('photoAgainBtn').addEventListener('click', function(){
+      stopPhotoLive();
+      photoFromCam = true;
+      if(camInput){
+        camInput.value = '';
+        camInput.click();
       }
     });
   }
@@ -4340,7 +4372,6 @@
     camInput.addEventListener('change', function(){
       if(this.files && this.files[0]){
         photoFromCam = true;
-        if($('photoOtherBtn')) $('photoOtherBtn').textContent = '📷 다시 찍기';
         handlePhotoFile(this.files[0]);
       }
     });
@@ -4350,7 +4381,6 @@
     imgInput.addEventListener('change', function(){
       if(this.files && this.files[0]){
         photoFromCam = false;
-        if($('photoOtherBtn')) $('photoOtherBtn').textContent = '🖼️ 다른 사진';
         handlePhotoFile(this.files[0]);
       }
     });
@@ -4652,7 +4682,7 @@
   function askAi(question){
     var q = (question || '').trim();
     if(!q){ toast('질문을 입력해 주세요'); return; }
-    try{ window.speechSynthesis.cancel(); }catch(e){}
+    stopSpeak();                          // 앞 답변을 읽던 목소리(앱 TTS 포함)를 먼저 끊는다
     speaking = false;
     if(typeof captureAiLiveFrame === 'function' && typeof aiLiveStream !== 'undefined' && aiLiveStream){
       captureAiLiveFrame();
@@ -4681,7 +4711,7 @@
     callAiProvider(prompt, aiPhotoB64).then(function(ans){
       var cleanAns = ans ? ans.trim() : '';
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
-      if(cleanAns){ speakText(cleanAns, aiLang); }
+      if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang); }
     }).catch(function(err){
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
@@ -4691,13 +4721,15 @@
     $('aiSpeakBtn').addEventListener('click', function(){
       var t = (aiAns && aiAns.textContent) ? aiAns.textContent.trim() : '';
       var aiLang = ($('aiLangSel') && $('aiLangSel').value) || 'ko';
-      if(t) speakText(t, aiLang);
+      if(t){ stopSpeak(); speakText(t, aiLang); }   // 읽던 목소리를 끊고 처음부터
     });
   }
   if($('aiStopBtn')){
     $('aiStopBtn').addEventListener('click', function(){
-      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-      try{ if(AND && AND.stopTts) AND.stopTts(); }catch(e){}
+      // 앱(기기 안 TTS)과 웹(speechSynthesis) 목소리를 한 번에 끊는다.
+      // 예전에는 AND.stopTts() 를 불렀는데 그런 다리 함수가 없어서 앱에서는 목소리가 계속 나왔다.
+      stopSpeak();
+      toast('🔇 읽기를 멈췄어요');
     });
   }
 
@@ -4925,7 +4957,7 @@
   function closeAiModal(){
     stopAiLive();
     if(aiModal) aiModal.hidden = true;
-    try{ window.speechSynthesis.cancel(); }catch(e){}
+    stopSpeak();                          // 창을 닫으면 앱 TTS 목소리도 바로 끊는다
     speaking = false;
     aiPhotoB64 = '';
     if(aiThumb){ aiThumb.src = ''; aiThumb.hidden = true; }
