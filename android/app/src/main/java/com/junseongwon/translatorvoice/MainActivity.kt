@@ -407,6 +407,9 @@ class MainActivity : Activity() {
         }
         // 이어폰을 나중에 연결하고 돌아와도 이어폰 마이크·스피커로 잡히게
         applyBluetoothRoute()
+        // 폰 블루투스가 켜졌는지 꺼졌는지 돌아올 때마다 페이지에 알려 준다
+        registerBtReceiver()
+        emitBtState()
         // 다른 앱에서 돌아오면 페이지가 자동 대화 모드를 되살린다
         try {
             webView.evaluateJavascript("window.__onAppResume && window.__onAppResume()", null)
@@ -427,11 +430,13 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        unregisterBtReceiver()
         super.onPause()
     }
 
     override fun onDestroy() {
         srGeneration++
+        unregisterBtReceiver()
         try {
             speech?.cancel()
         } catch (e: Exception) {
@@ -562,6 +567,69 @@ class MainActivity : Activity() {
     }
 
     // =====================================================================
+    //  블루투스 상태 (페이지의 ÿ 아이콘 색을 폰 상태와 맞춘다)
+    // =====================================================================
+
+    private var btReceiver: android.content.BroadcastReceiver? = null
+
+    /** 폰의 블루투스가 실제로 켜져 있는지. 권한이 없거나 못 읽으면 false. */
+    private fun bluetoothEnabled(): Boolean {
+        return try {
+            val mgr = getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+            mgr?.adapter?.isEnabled == true
+        } catch (t: Throwable) {
+            Log.w(TAG, "블루투스 상태 확인 실패: ${t.message}")
+            false
+        }
+    }
+
+    /** 페이지에 지금 블루투스 상태를 알려 준다 → window.__onBtState(true/false) */
+    private fun emitBtState() {
+        val on = bluetoothEnabled()
+        try {
+            webView.post {
+                try {
+                    webView.evaluateJavascript("window.__onBtState && window.__onBtState($on)", null)
+                } catch (e: Exception) {
+                    // 무시
+                }
+            }
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
+    private fun registerBtReceiver() {
+        if (btReceiver != null) return
+        val filter = android.content.IntentFilter(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+        val r = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: android.content.Intent?) {
+                if (intent?.action == android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED) emitBtState()
+            }
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(r, filter)
+            }
+            btReceiver = r
+        } catch (t: Throwable) {
+            Log.w(TAG, "블루투스 리시버 등록 실패: ${t.message}")
+        }
+    }
+
+    private fun unregisterBtReceiver() {
+        val r = btReceiver ?: return
+        try {
+            unregisterReceiver(r)
+        } catch (e: Exception) {
+            // 무시
+        }
+        btReceiver = null
+    }
+
+    // =====================================================================
     //  페이지 → 앱 호출 (window.AndroidBridge)
     // =====================================================================
 
@@ -602,6 +670,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isOnline(): Boolean = isNetworkAvailable()
+
+        /** 폰의 블루투스가 지금 실제로 켜져 있는지 (상태바 ÿ 아이콘 색에 쓰기) */
+        @JavascriptInterface
+        fun isBluetoothEnabled(): Boolean = bluetoothEnabled()
 
         @JavascriptInterface
         fun hasMicPermission(): Boolean =

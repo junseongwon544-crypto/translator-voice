@@ -844,6 +844,10 @@
   Native.setBluetoothPreferred = function(on){
     try { return B.setBluetoothPreferred ? !!B.setBluetoothPreferred(!!on) : false; } catch(e){ return false; }
   };
+  // 폰 블루투스가 켜져 있는지 (앱이 없으면 false)
+  Native.isBluetoothEnabled = function(){
+    try { return !!(B.isBluetoothEnabled && B.isBluetoothEnabled()); } catch(e){ return false; }
+  };
   Native.openExternalUrl = function(url){
     try {
       if(B.openExternalUrl){ B.openExternalUrl(String(url)); return true; }
@@ -2856,25 +2860,46 @@
 
   // ---- Pro 오프라인 앱 모달 ----
   var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn'), footerUpgradeBtn = $('footerUpgradeBtn');
+  // ---- 블루투스 아이콘: 폰의 실제 블루투스 ON/OFF 를 따른다 ----
+  //  켜져 있으면 주황 바탕 + 흰 ᛒ, 꺼져 있으면 흰 바탕 (bt_pref_v1 은 "이어폰 우선" 설정으로 따로 기억)
   var btBtn = $('btBtn'), btOn = false;
+  var btPhoneOn = false;                 // 폰 블루투스 실제 상태
+  var btKnown = false;                   // 폰 상태를 알아냈는지 (웹은 모름)
   try{ btOn = localStorage.getItem('bt_pref_v1') === '1'; }catch(e){}
   function paintBt(){
     if(!btBtn) return;
-    btBtn.style.background = btOn ? 'var(--accent)' : 'var(--card)';
-    btBtn.style.color = btOn ? '#fff' : 'var(--ink)';
-    btBtn.style.borderColor = btOn ? 'var(--accent)' : 'var(--line)';
+    var on = btKnown ? btPhoneOn : btOn;
+    btBtn.style.background = on ? 'var(--accent)' : 'var(--card)';
+    btBtn.style.color = on ? '#fff' : 'var(--ink)';
+    btBtn.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+    btBtn.title = (btKnown ? (btPhoneOn ? '블루투스 켜짐' : '블루투스 꺼짐') : 'Bluetooth Audio') + ' · 눌러서 설정 열기';
+    btBtn.setAttribute('aria-label', btBtn.title);
   }
-  paintBt();
+  function readBtPhoneState(){
+    if(!(AND && typeof AND.isBluetoothEnabled === 'function')){ paintBt(); return; }
+    try{ btPhoneOn = !!AND.isBluetoothEnabled(); btKnown = true; }catch(e){}
+    paintBt();
+  }
+  window.__onBtState = function(enabled){
+    var was = btKnown ? btPhoneOn : null;
+    btPhoneOn = !!enabled;
+    btKnown = true;
+    paintBt();
+    if(was !== null && was !== btPhoneOn){
+      toast(btPhoneOn ? '🎧 블루투스가 켜졌어요 · 이어폰을 연결하면 소리가 이어폰으로 나가요' : '🔊 블루투스가 꺼졌어요 · 폰 스피커로 들려요');
+    }
+  };
+  readBtPhoneState();
   if(btBtn){
     btBtn.addEventListener('click', function(){
       // APK: 누르면 기기 블루투스 설정을 바로 열고, 이어폰 연결 뒤 마이크·스피커가 이어폰으로 잡히게 한다
       if(AND && AND.openBluetoothSettings){
         btOn = true;
         try{ localStorage.setItem('bt_pref_v1', '1'); }catch(e){}
-        paintBt();
         try{ AND.setBluetoothPreferred(true); }catch(e){}
         AND.openBluetoothSettings();
-        toast('블루투스 설정 · 이어폰을 연결하면 마이크와 소리가 이어폰으로 나가요');
+        toast(btPhoneOn ? '🎧 블루투스 설정 · 이어폰을 연결하면 마이크와 소리가 이어폰으로 나가요' : '블루투스 설정 · 블루투스를 켜고 이어폰을 연결해 주세요');
+        setTimeout(readBtPhoneState, 800);
         return;
       }
       btOn = !btOn;
