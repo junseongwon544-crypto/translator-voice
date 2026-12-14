@@ -45,7 +45,7 @@
   .dlgauto{width:100%;margin-top:8px;border:1px dashed var(--line);background:transparent;
     color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
     font-weight:700;cursor:pointer}
-  .dlgauto.on{color:var(--accent-ink);border-color:var(--accent);border-style:solid}
+  .dlgauto.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff}
   .langpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;padding:14px;box-shadow:var(--shadow);animation:pop .16s ease-out}
   .langpanel[hidden]{display:none}
@@ -322,9 +322,14 @@
       detectTag=$('detectTag'), langGrid=$('langGrid'),
       recentWrap=$('recentWrap'), recentEl=$('recent'), toastEl=$('toast');
 
-  var sl='auto', tl='th', timer=null, last={q:'',text:''}, sheetFor='tgt', pristine=true;
+  var sl='auto', tl='en', timer=null, last={q:'',text:''}, sheetFor='tgt', pristine=true;
 
   try{
+    if(!localStorage.getItem('v19_default')){
+      localStorage.setItem('sl_v1', 'auto');
+      localStorage.setItem('tl_v1', 'en');
+      localStorage.setItem('v19_default', '1');
+    }
     var savedTl = localStorage.getItem('tl_v1'); if(savedTl) tl = savedTl;
     var savedSl = localStorage.getItem('sl_v1'); if(savedSl) sl = savedSl;
   }catch(e){}
@@ -998,6 +1003,10 @@
     autoGrow();
     translate();
   }
+  dialogOn = true;
+  listenLang = getDialogPair()[0];
+  dialogLabel();
+  setTimeout(dialogStart, 250);
 })();
 </script>
 </body>
