@@ -135,24 +135,32 @@ class MainActivity : Activity() {
      * 위쪽 여백을 준다. 이미 상태바 아래에서 시작하는 기기에서는 아무것도 하지 않는다.
      */
     private fun applyStatusBarInset() {
-        webView.post {
-            try {
-                val loc = IntArray(2)
-                webView.getLocationInWindow(loc)
-                if (loc[1] > 0) return@post          // 상태바 아래에서 시작 → 그대로
-                val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
-                var top = if (resId > 0) resources.getDimensionPixelSize(resId) else 0
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val cut = window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
-                    if (cut > top) top = cut
+        // 첫 레이아웃이 끝난 뒤에 위치를 재야 정확하다 (그 전엔 항상 0,0 으로 보인다)
+        webView.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                try {
+                    webView.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                } catch (e: Exception) {
+                    // 무시
                 }
-                if (top <= 0) top = (24 * resources.displayMetrics.density).toInt()
-                webView.setPadding(0, top, 0, 0)
-                Log.i(TAG, "status bar inset ${top}px")
-            } catch (t: Throwable) {
-                Log.w(TAG, "status bar inset 실패: ${t.message}")
+                try {
+                    val loc = IntArray(2)
+                    webView.getLocationInWindow(loc)
+                    if (loc[1] > 0) return          // 상태바 아래에서 시작 → 그대로
+                    val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+                    var top = if (resId > 0) resources.getDimensionPixelSize(resId) else 0
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val cut = window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
+                        if (cut > top) top = cut
+                    }
+                    if (top <= 0) top = (24 * resources.displayMetrics.density).toInt()
+                    webView.setPadding(0, top, 0, 0)
+                    Log.i(TAG, "status bar inset ${top}px")
+                } catch (t: Throwable) {
+                    Log.w(TAG, "status bar inset 실패: ${t.message}")
+                }
             }
-        }
+        })
     }
 
     @SuppressLint("SetJavaScriptEnabled")
