@@ -386,9 +386,9 @@
       </div>
     </div>
     <div class="photorow">
+      <button type="button" class="photobtn" id="aiBtn" hidden>🤖 AI 도우미</button>
       <button type="button" class="photobtn" id="camBtn">📷 카메라 번역</button>
       <button type="button" class="photobtn" id="imgBtn">🖼️ 사진 올리기</button>
-      <button type="button" class="photobtn" id="aiBtn" hidden>🤖 AI 도우미</button>
       <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="imgInput" accept="image/*" hidden>
     </div>
@@ -529,9 +529,11 @@
     <h3 id="aiModalTitle">🤖 AI 여행 도우미</h3>
     <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
-      <button type="button" id="aiPhotoBtn" style="flex:1;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:11px 12px;cursor:pointer">📷 카메라 / 앨범</button>
-      <select id="aiLangSel" aria-label="AI Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:12px;font-weight:800;outline:none;max-width:115px"></select>
-      <input type="file" id="aiPhotoInput" accept="image/*" hidden>
+      <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:13px;font-weight:900;padding:10px 8px;cursor:pointer">📷 카메라</button>
+      <button type="button" id="aiAlbumBtn" style="flex:1;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;padding:10px 8px;cursor:pointer">🖼️ 앨범</button>
+      <select id="aiLangSel" aria-label="AI Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;max-width:96px"></select>
+      <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="aiAlbumInput" accept="image/*" hidden>
     </div>
     <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
     <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
@@ -550,7 +552,7 @@
       <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
       <button type="button" id="aiKeySave">저장</button>
     </div>
-    <button type="button" class="proclose" id="aiCloseBtn">닫기</button>
+    <button type="button" class="proclose" id="aiCloseBtn" style="border:1.5px solid var(--ink);font-weight:900">← 되돌아가기</button>
   </div>
 </div>
 
@@ -2789,9 +2791,13 @@
       askAi('Explain what is in this photo clearly for a traveler (food, price, ingredients, or tips).');
     }).catch(function(){ toast('사진을 읽지 못했어요'); });
   }
-  if($('aiPhotoBtn') && $('aiPhotoInput')){
-    $('aiPhotoBtn').addEventListener('click', function(){ $('aiPhotoInput').value=''; $('aiPhotoInput').click(); });
-    $('aiPhotoInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+  if($('aiCamBtn') && $('aiCamInput')){
+    $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
+    $('aiCamInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+  }
+  if($('aiAlbumBtn') && $('aiAlbumInput')){
+    $('aiAlbumBtn').addEventListener('click', function(){ $('aiAlbumInput').value=''; $('aiAlbumInput').click(); });
+    $('aiAlbumInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
   }
   if($('aiMicBtn')){
     var aiRecog = null;
@@ -2831,7 +2837,8 @@
     ko: {
       title: '🤖 AI 여행 도우미',
       desc: '사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.',
-      photoBtn: '📷 카메라 / 앨범',
+      camBtn: '📷 카메라',
+      albumBtn: '🖼️ 앨범',
       ansEmpty: '사진을 올리면 자동으로 설명이 나와요.',
       speak: '🔊 다시 듣기',
       stop: '🔇 멈추기',
@@ -2841,13 +2848,14 @@
       send: '질문',
       keyPh: 'Gemini 무료 API 키 (선택 · 추후 자동연결)',
       keySave: '저장',
-      close: '닫기',
+      close: '← 되돌아가기',
       thinking: '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'
     },
     en: {
       title: '🤖 AI Travel Guide',
       desc: 'Take a photo or choose from your album to hear an automatic voice explanation.',
-      photoBtn: '📷 Camera / Album',
+      camBtn: '📷 Camera',
+      albumBtn: '🖼️ Album',
       ansEmpty: 'Pick a photo and the AI explanation will appear and play automatically.',
       speak: '🔊 Replay',
       stop: '🔇 Stop',
@@ -2857,14 +2865,15 @@
       send: 'Ask',
       keyPh: 'Gemini free API key (optional)',
       keySave: 'Save',
-      close: 'Close',
+      close: '← Back',
       thinking: '🤖 AI is preparing your explanation…'
     }
   };
   function paintAiPack(p){
     if($('aiModalTitle')) $('aiModalTitle').textContent = p.title;
     if($('aiContext')) $('aiContext').textContent = p.desc;
-    if($('aiPhotoBtn')) $('aiPhotoBtn').textContent = p.photoBtn;
+    if($('aiCamBtn')) $('aiCamBtn').textContent = p.camBtn || '📷 Camera';
+    if($('aiAlbumBtn')) $('aiAlbumBtn').textContent = p.albumBtn || '🖼️ Album';
     if($('aiAns') && $('aiAns').dataset.empty !== '0') $('aiAns').textContent = p.ansEmpty;
     if($('aiSpeakBtn')) $('aiSpeakBtn').textContent = p.speak;
     if($('aiStopBtn')) $('aiStopBtn').textContent = p.stop;
@@ -2918,23 +2927,45 @@
 
   var PRO_PREVIEW = (location.search.indexOf('pro=1') !== -1);
   if((AND || PRO_PREVIEW) && aiBtn){ aiBtn.hidden = false; }
+  var wasDialogOnBeforeAi = false;
+  function openAiModal(){
+    wasDialogOnBeforeAi = !!dialogOn;
+    stopDialog();
+    stopRecog();
+    if(aiModal){
+      aiModal.hidden = false;
+      applyAiLangUi(uiLang || 'ko');
+    }
+  }
+  function closeAiModal(){
+    if(aiModal) aiModal.hidden = true;
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    speaking = false;
+    aiPhotoB64 = '';
+    if(aiThumb){ aiThumb.src = ''; aiThumb.hidden = true; }
+    if(aiInput) aiInput.value = '';
+    if($('aiAns')){
+      $('aiAns').dataset.empty = '1';
+      var cp = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.ko;
+      $('aiAns').textContent = cp.ansEmpty;
+    }
+    if(typeof resetTranslationState === 'function') resetTranslationState();
+    if(wasDialogOnBeforeAi){
+      wasDialogOnBeforeAi = false;
+      if(!dialogOn && dialogBtn) dialogBtn.click();
+    }
+  }
   if($('proPreviewBtn')){
     $('proPreviewBtn').addEventListener('click', function(){
       proModal.hidden = true;
       if(aiBtn) aiBtn.hidden = false;
-      if(aiModal){
-        aiModal.hidden = false;
-        applyAiLangUi(uiLang || 'ko');
-      }
+      openAiModal();
     });
   }
   if(aiBtn && aiModal){
-    aiBtn.addEventListener('click', function(){
-      aiModal.hidden = false;
-      applyAiLangUi(uiLang || 'ko');
-    });
-    aiCloseBtn.addEventListener('click', function(){ aiModal.hidden = true; });
-    aiModal.addEventListener('click', function(e){ if(e.target === aiModal) aiModal.hidden = true; });
+    aiBtn.addEventListener('click', openAiModal);
+    aiCloseBtn.addEventListener('click', closeAiModal);
+    aiModal.addEventListener('click', function(e){ if(e.target === aiModal) closeAiModal(); });
     aiSendBtn.addEventListener('click', function(){ askAi(aiInput.value); });
     aiInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); askAi(aiInput.value); } });
   }
