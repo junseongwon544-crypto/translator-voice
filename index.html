@@ -307,6 +307,9 @@
         </svg>
       </button>
       <button class="lang" id="tgtBtn"><span id="tgtLabel">태국어</span><span class="caret">▾</span></button>
+      <button type="button" class="btbtn" id="btBtn" aria-label="Bluetooth Audio" title="Bluetooth Audio" style="flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+      </button>
     </div>
     <div class="dlgrow">
       <button class="dlg" id="dialogBtn">🔁 자동 대화 모드</button>
@@ -2272,6 +2275,22 @@
 
   // ---- Pro 오프라인 앱 모달 ----
   var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn'), footerUpgradeBtn = $('footerUpgradeBtn');
+  var btBtn = $('btBtn'), btOn = false;
+  if(btBtn){
+    btBtn.addEventListener('click', function(){
+      btOn = !btOn;
+      btBtn.style.background = btOn ? 'var(--accent)' : 'var(--card)';
+      btBtn.style.color = btOn ? '#fff' : 'var(--ink)';
+      btBtn.style.borderColor = btOn ? 'var(--accent)' : 'var(--line)';
+      if(AND && typeof AND.setBluetoothPreferred === 'function'){
+        var ok = false;
+        try{ ok = AND.setBluetoothPreferred(btOn); }catch(e){}
+        toast(btOn ? (ok ? '🎧 블루투스 이어폰 연결됨' : '🎧 블루투스 이어폰을 먼저 연결해 주세요') : '🔊 기본 스피커로 전환됨');
+      } else {
+        toast(btOn ? '🎧 폰에 블루투스 이어폰 연결 시 이어폰으로 출력돼요' : '🔊 블루투스 우선 모드 꺼짐');
+      }
+    });
+  }
   if(AND && proBtn){ proBtn.hidden = true; }
   if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
   if(proBtn && proModal){

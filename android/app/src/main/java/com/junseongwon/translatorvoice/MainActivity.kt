@@ -9,6 +9,9 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -205,6 +208,20 @@ class MainActivity : Activity() {
         srGeneration++
         destroyRecognizer()
         try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                am?.clearCommunicationDevice()
+            } else {
+                @Suppress("DEPRECATION")
+                am?.stopBluetoothSco()
+                @Suppress("DEPRECATION")
+                am?.isBluetoothScoOn = false
+            }
+            am?.mode = AudioManager.MODE_NORMAL
+        } catch (e: Exception) {
+            // 무시
+        }
+        try {
             tts?.stop()
             tts?.shutdown()
         } catch (e: Exception) {
@@ -264,6 +281,42 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun requestMicPermission() {
             ui.post { askMicIfNeeded() }
+        }
+
+        @JavascriptInterface
+        fun setBluetoothPreferred(enabled: Boolean): Boolean {
+            return try {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+                if (enabled) {
+                    am.mode = AudioManager.MODE_IN_COMMUNICATION
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        val btDev = am.availableCommunicationDevices.firstOrNull {
+                            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                        }
+                        if (btDev != null) am.setCommunicationDevice(btDev) else false
+                    } else {
+                        @Suppress("DEPRECATION")
+                        am.isBluetoothScoOn = true
+                        @Suppress("DEPRECATION")
+                        am.startBluetoothSco()
+                        true
+                    }
+                } else {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        am.clearCommunicationDevice()
+                    } else {
+                        @Suppress("DEPRECATION")
+                        am.stopBluetoothSco()
+                        @Suppress("DEPRECATION")
+                        am.isBluetoothScoOn = false
+                    }
+                    am.mode = AudioManager.MODE_NORMAL
+                    true
+                }
+            } catch (e: Exception) {
+                false
+            }
         }
 
         /** 한 언어의 기기 안 번역 언어팩(약 30MB)을 받는다. 끝나면 'model' 이벤트로 알린다. */
