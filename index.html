@@ -116,10 +116,15 @@
     box-shadow:0 12px 26px rgba(255,106,24,.28);min-height:110px}
   .bubble-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .bubble-lang{font-size:11.5px;font-weight:800;letter-spacing:.5px;opacity:.9}
-  .acts{display:flex;gap:6px}
+  .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
   .acts button{border:0;border-radius:11px;background:rgba(255,255,255,.2);color:#fff;
-    font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 11px;cursor:pointer}
+    font-family:inherit;font-size:12px;font-weight:800;padding:6px 9px;cursor:pointer}
   .acts button:active{background:rgba(255,255,255,.34)}
+  .acts select{border:0;border-radius:11px;background:rgba(255,255,255,.22);color:#fff;
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 5px;outline:none;max-width:88px;cursor:pointer}
+  .acts select option{color:#16181D;background:#fff}
+  .waitmini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+    padding:11px 4px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;flex:0 0 auto;cursor:pointer}
   .out{font-size:var(--out-size, clamp(23px,7.2vw,32px));font-weight:800;line-height:1.36;letter-spacing:-.2px;
     white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.7em;-webkit-user-select:text;user-select:text}
   .out.empty{opacity:.55;font-size:16px;font-weight:600}
@@ -166,19 +171,6 @@
     font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
     transition:opacity .18s,transform .18s;z-index:60;white-space:nowrap;max-width:90vw}
   .toast.on{opacity:.96;transform:translateX(-50%) translateY(0)}
-  .waitrow{display:flex;align-items:center;gap:6px;margin-top:8px}
-  .waitlbl{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
-  .waitbtns{display:flex;flex:1;gap:5px}
-  .waitbtns button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:6px 4px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
-  .waitbtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .ttsrow{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
-  .voicesel{flex:1;min-width:120px;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:6px 8px;font-family:inherit;font-size:11.5px;font-weight:700;outline:none}
-  .ratebtns{display:flex;gap:4px}
-  .ratebtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:9px;padding:6px 7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
-  .ratebtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .mapdrawer{position:fixed;left:0;right:0;bottom:0;height:50vh;min-height:280px;max-height:65vh;
     background:var(--card);border-top:2px solid var(--accent);border-radius:18px 18px 0 0;
     box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:80;display:flex;flex-direction:column;
@@ -216,6 +208,12 @@
       </div>
     </div>
     <div class="langbar">
+      <select class="waitmini" id="waitSel" aria-label="말 끝난 뒤 대기">
+        <option value="500">⏱0.5초</option>
+        <option value="700">⏱0.7초</option>
+        <option value="1000">⏱1초</option>
+        <option value="2000">⏱2초</option>
+      </select>
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
       <button class="swap" id="swapBtn" aria-label="언어 바꾸기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -230,25 +228,6 @@
       <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
     </div>
     <button class="dlgauto on" id="autoReadBtn">🔊 번역되면 자동으로 읽어 줌 · 켜짐</button>
-    <div class="waitrow">
-      <span class="waitlbl">⏱ 대기</span>
-      <div class="waitbtns" id="waitBtns">
-        <button type="button" data-ms="500">0.5초</button>
-        <button type="button" data-ms="700">0.7초</button>
-        <button type="button" data-ms="1000">1초</button>
-        <button type="button" data-ms="2000">2초</button>
-      </div>
-    </div>
-    <div class="ttsrow">
-      <span class="waitlbl">🎙️ 목소리</span>
-      <select class="voicesel" id="voiceSel"><option value="">기본 목소리</option></select>
-      <div class="ratebtns" id="rateBtns">
-        <button type="button" data-rate="0.7">0.7x</button>
-        <button type="button" data-rate="0.9">0.9x</button>
-        <button type="button" data-rate="1.1">1.1x</button>
-        <button type="button" data-rate="1.3">1.3x</button>
-      </div>
-    </div>
     <div class="offpack" id="offpack" hidden>
       <div class="offpack-head">
         <span class="offpack-title">📥 오프라인 팩 관리</span>
@@ -291,6 +270,13 @@
         <button id="fontDown" aria-label="글씨 작게">가-</button>
         <button id="fontUp" aria-label="글씨 크게">가+</button>
         <button id="speakBtn">🔊 읽기</button>
+        <select id="voiceSel" aria-label="목소리"><option value="">🎙️기본</option></select>
+        <select id="rateSel" aria-label="읽기 속도">
+          <option value="0.7">0.7x</option>
+          <option value="0.9" selected>0.9x</option>
+          <option value="1.1">1.1x</option>
+          <option value="1.3">1.3x</option>
+        </select>
         <button id="copyBtn">복사</button>
       </div>
     </div>
@@ -992,7 +978,7 @@
   var canSpeak = (AND && AND.tts) || (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
   if(!canSpeak) $('speakBtn').hidden = true;
 
-  var voiceSel = $('voiceSel'), rateBtns = document.querySelectorAll('#rateBtns button');
+  var voiceSel = $('voiceSel'), rateSel = $('rateSel');
   var voicePref = {}, ttsRate = 0.9;
   try{
     voicePref = JSON.parse(localStorage.getItem('voice_pref_v1') || '{}') || {};
@@ -1000,21 +986,14 @@
     if(savedRate >= 0.6 && savedRate <= 1.5) ttsRate = savedRate;
   }catch(e){}
 
-  function paintRateBtns(){
-    for(var i=0;i<rateBtns.length;i++){
-      var b = rateBtns[i];
-      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-rate')) - ttsRate) < 0.05);
-    }
-  }
-  for(var ri=0;ri<rateBtns.length;ri++){
-    rateBtns[ri].addEventListener('click', function(){
-      ttsRate = parseFloat(this.getAttribute('data-rate')) || 0.9;
+  if(rateSel){
+    rateSel.value = String(ttsRate);
+    rateSel.addEventListener('change', function(){
+      ttsRate = parseFloat(rateSel.value) || 0.9;
       try{ localStorage.setItem('tts_rate_v1', String(ttsRate)); }catch(e){}
-      paintRateBtns();
       toast('읽기 속도 ' + ttsRate + '배속');
     });
   }
-  paintRateBtns();
 
   function voiceLangCode(){
     // 언어를 바꿨을 때도 지금 상대 언어의 목소리 목록을 보여 준다
@@ -1035,7 +1014,7 @@
     voiceSel.innerHTML = '';
     var defOpt = document.createElement('option');
     defOpt.value = '';
-    defOpt.textContent = list.length ? ('기본 목소리 (' + list.length + '개 가능)') : '기본 목소리';
+    defOpt.textContent = list.length ? ('🎙️기본(' + list.length + ')') : '🎙️기본';
     voiceSel.appendChild(defOpt);
     for(var j=0;j<list.length;j++){
       var o = document.createElement('option');
@@ -1301,22 +1280,15 @@
     var savedWait = parseInt(localStorage.getItem('gather_ms_v1'), 10);
     if(savedWait === 500 || savedWait === 700 || savedWait === 1000 || savedWait === 2000) GATHER_MS = savedWait;
   }catch(e){}
-  var waitBtns = document.querySelectorAll('#waitBtns button');
-  function paintWaitBtns(){
-    for(var i=0;i<waitBtns.length;i++){
-      var b = waitBtns[i];
-      b.classList.toggle('on', parseInt(b.getAttribute('data-ms'), 10) === GATHER_MS);
-    }
-  }
-  for(var wi=0;wi<waitBtns.length;wi++){
-    waitBtns[wi].addEventListener('click', function(){
-      GATHER_MS = parseInt(this.getAttribute('data-ms'), 10) || 500;
+  var waitSel = $('waitSel');
+  if(waitSel){
+    waitSel.value = String(GATHER_MS);
+    waitSel.addEventListener('change', function(){
+      GATHER_MS = parseInt(waitSel.value, 10) || 500;
       try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
-      paintWaitBtns();
       toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초');
     });
   }
-  paintWaitBtns();
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
