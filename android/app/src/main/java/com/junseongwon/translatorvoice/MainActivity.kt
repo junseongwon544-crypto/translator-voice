@@ -25,6 +25,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
+import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
@@ -82,6 +83,12 @@ class MainActivity : Activity() {
     // ---- 웹 페이지가 부르는 카메라·마이크 (getUserMedia) ----
     private var pendingMediaRequest: PermissionRequest? = null
 
+    // ---- 웹 페이지의 GPS (navigator.geolocation) — 오른쪽 언어를 현지 국가 언어로 맞출 때 ----
+    private var pendingGeoRequest: GeolocationPermissions.Callback? = null
+    private var pendingGeoOrigin: String? = null
+    private var locAsked = false
+    private var locDenied = false
+
     // ---- 웹 페이지의 <input type="file"> (📷 카메라 번역 · 🖼️ 사진) ----
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraOutputUri: Uri? = null
@@ -94,6 +101,7 @@ class MainActivity : Activity() {
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
         const val REQ_BT = 2002
+        const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
         const val TAG = "TranslatorVoice"
@@ -128,6 +136,14 @@ class MainActivity : Activity() {
         s.cacheMode = WebSettings.LOAD_DEFAULT
         s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         s.userAgentString = s.userAgentString + " TranslatorVoiceApp/1.0"
+
+        // 페이지의 navigator.geolocation 사용 (현지 국가 언어 자동 맞추기)
+        try {
+            @Suppress("DEPRECATION")
+            s.setGeolocationEnabled(true)
+        } catch (e: Exception) {
+            Log.w(TAG, "geolocation 설정: ${e.message}")
+        }
 
         // 핸드폰이 다크 모드면 페이지도 다크로 (index.html 의 prefers-color-scheme)
         try {
@@ -256,6 +272,45 @@ class MainActivity : Activity() {
                 }
             }
 
+            /**
+             * 페이지의 navigator.geolocation 요청.
+             * WebView 는 스스로 허용하지 않으므로 앱이 허용해 줘야 GPS 로 현지 국가 언어를 맞출 수 있다.
+             * 위치 권한이 아직 없으면 실행 중 권한을 물어보고, 답이 오면 그때 허용/거절을 알려 준다.
+             */
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String?,
+                callback: GeolocationPermissions.Callback?
+            ) {
+                if (callback == null) return
+                val host = try {
+                    Uri.parse(origin ?: "").host
+                } catch (e: Exception) {
+                    null
+                }
+                if (host != APP_HOST) {
+                    callback.invoke(origin, false, false)
+                    return
+                }
+                if (hasLocation()) {
+                    callback.invoke(origin, true, false)
+                    return
+                }
+                if (locDenied) {
+                    callback.invoke(origin, false, false)
+                    return
+                }
+                pendingGeoRequest?.invoke(pendingGeoOrigin, false, false)
+                pendingGeoRequest = callback
+                pendingGeoOrigin = origin
+                if (locAsked) return          // 이미 물어봤고 답을 기다리는 중
+                askLocationIfNeeded()
+            }
+
+            override fun onGeolocationPermissionsHidePrompt() {
+                pendingGeoRequest = null
+                pendingGeoOrigin = null
+            }
+
             /** 📷 카메라 번역 · 🖼️ 사진 버튼(<input type="file">)이 실제로 열리도록. */
             override fun onShowFileChooser(
                 view: WebView?,
@@ -302,9 +357,21 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        // 다른 앱에서 돌아오면 페이지가 자동 대화 모드를 되살린다
+        try {
+            webView.evaluateJavascript("window.__onAppResume && window.__onAppResume()", null)
+        } catch (e: Exception) {
+            // 무시
+        }
     }
 
     override fun onPause() {
+        // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
+        try {
+            webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
+        } catch (e: Exception) {
+            Log.w(TAG, "onPause cleanup: ${e.message}")
+        }
         try {
             webView.onPause()
         } catch (e: Exception) {
@@ -316,6 +383,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         srGeneration++
         destroyRecognizer()
+        pendingGeoRequest = null
+        pendingGeoOrigin = null
         try {
             pendingMediaRequest?.deny()
         } catch (e: Exception) {
@@ -954,6 +1023,27 @@ class MainActivity : Activity() {
     private fun hasMic(): Boolean =
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
+    private fun hasLocation(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** 위치 권한을 한 번 묻는다 (GPS 로 현지 국가 언어를 맞출 때 쓴다). */
+    private fun askLocationIfNeeded() {
+        if (hasLocation() || locAsked) return
+        locAsked = true
+        try {
+            requestPermissions(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
+                REQ_LOC
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "위치 권한 요청 실패: ${e.message}")
+        }
+    }
+
     private fun askMicIfNeeded() {
         if (hasMic()) {
             emit("mic", "granted" to true)
@@ -998,6 +1088,11 @@ class MainActivity : Activity() {
                 resolvePendingMedia()
             }
             REQ_MEDIA -> resolvePendingMedia()
+            REQ_LOC -> {
+                locDenied = !hasLocation()
+                emit("loc", "granted" to hasLocation())
+                resolvePendingGeo()
+            }
             else -> {
                 // 블루투스 연결 권한 등은 결과만 받고 넘긴다
             }
@@ -1025,6 +1120,19 @@ class MainActivity : Activity() {
             Log.w(TAG, "카메라/마이크 허용 처리 실패: ${e.message}")
         }
         emit("cam", "granted" to granted.isNotEmpty())
+    }
+
+    /** 위치 권한 답이 오면, 기다리던 페이지의 GPS 요청을 허용/거절로 마무리한다. */
+    private fun resolvePendingGeo() {
+        val cb = pendingGeoRequest ?: return
+        val origin = pendingGeoOrigin
+        pendingGeoRequest = null
+        pendingGeoOrigin = null
+        try {
+            cb.invoke(origin, hasLocation(), false)
+        } catch (e: Exception) {
+            Log.w(TAG, "GPS 허용 처리 실패: ${e.message}")
+        }
     }
 
     private fun isNetworkAvailable(): Boolean {

@@ -582,7 +582,7 @@
     </div>
     <div style="display:flex;gap:6px;margin-bottom:8px">
       <button type="button" class="proclose" id="aiSettingsBtn" style="flex:1;margin:0;font-size:12px">⚙️ AI 설정 (모델 · 키)</button>
-      <button type="button" class="proclose" id="aiCloseBtn" style="flex:1;margin:0;border:1.5px solid var(--ink);font-weight:900">← 되돌아가기</button>
+      <button type="button" class="proclose" id="aiCloseBtn" style="flex:1;margin:0;border:1.5px solid var(--ink);font-weight:900">닫기</button>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:8px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
@@ -949,6 +949,80 @@
     var savedLf = localStorage.getItem('lastForeign_v1'); if(savedLf) lastForeign = savedLf;
   }catch(e){}
 
+  // ---- 기본 언어 자동 설정 (v102) ----
+  // 왼쪽(출발 언어) = 앱 UI 언어, 오른쪽(번역될 언어) = GPS 로 알아낸 현지 국가 언어.
+  // 사용자가 언어를 직접 고른 쪽은 sl_manual_v1 / tl_manual_v1 로 표시해 두고 절대 건드리지 않는다.
+  var COUNTRY_LANG = {
+    KR:'ko', KP:'ko', JP:'ja', CN:'zh', HK:'zh-TW', TW:'zh-TW', MO:'zh-TW',
+    TH:'th', VN:'vi', LA:'lo', KH:'km', MM:'my', MY:'ms', SG:'en', ID:'id', PH:'tl', BN:'ms',
+    IN:'hi', PK:'ur', BD:'bn', NP:'ne', LK:'si', BT:'ne', MV:'en',
+    US:'en', GB:'en', AU:'en', NZ:'en', CA:'en', IE:'en', ZA:'en', NG:'en', GH:'en', KE:'sw', TZ:'sw', UG:'sw', ET:'am',
+    FR:'fr', BE:'fr', LU:'fr', MC:'fr', DE:'de', AT:'de', CH:'de', LI:'de', NL:'nl', SR:'nl',
+    ES:'es', MX:'es', AR:'es', CL:'es', CO:'es', PE:'es', VE:'es', UY:'es', EC:'es', BO:'es', PY:'es',
+    CR:'es', CU:'es', DO:'es', GT:'es', HN:'es', NI:'es', PA:'es', SV:'es', PR:'es',
+    IT:'it', SM:'it', VA:'it', MT:'mt', PT:'pt', BR:'pt', AO:'pt', MZ:'pt', CV:'pt', TL:'pt', GW:'pt',
+    RU:'ru', BY:'be', UA:'uk', KZ:'kk', UZ:'uz', KG:'ky', TJ:'tg', TM:'tk', AZ:'az', AM:'hy', GE:'ka', MD:'ro',
+    TR:'tr', IR:'fa', AF:'ps', IQ:'ar', SA:'ar', AE:'ar', QA:'ar', KW:'ar', BH:'ar', OM:'ar', JO:'ar',
+    LB:'ar', SY:'ar', YE:'ar', EG:'ar', DZ:'ar', MA:'ar', TN:'ar', LY:'ar', SD:'ar', PS:'ar', IL:'he',
+    GR:'el', CY:'el', BG:'bg', RO:'ro', HU:'hu', CZ:'cs', SK:'sk', PL:'pl', SI:'sl', HR:'hr',
+    BA:'bs', RS:'sr', ME:'sr', MK:'mk', AL:'sq', XK:'sq',
+    SE:'sv', NO:'no', DK:'da', FI:'fi', IS:'is', EE:'et', LV:'lv', LT:'lt', MN:'mn', MG:'mg'
+  };
+  function findLangCode(code){
+    if(!code) return null;
+    var c = String(code);
+    for(var li=0; li<LANGS.length; li++){ if(LANGS[li].code === c) return c; }
+    for(var lj=0; lj<ALL_LANGS.length; lj++){ if(ALL_LANGS[lj].code === c) return c; }
+    return null;
+  }
+  // 현지 언어가 왼쪽 언어와 같으면 둘 때 쓰는 기본 외국어
+  function defaultForeignCode(){ return (sl === 'en') ? 'ko' : 'en'; }
+
+  var manualSl = false, manualTl = false;
+  try{
+    manualSl = localStorage.getItem('sl_manual_v1') === '1';
+    manualTl = localStorage.getItem('tl_manual_v1') === '1';
+  }catch(e){}
+  if(!manualSl) sl = findLangCode(uiLang) || 'ko';
+  if(!manualTl) tl = defaultForeignCode();   // GPS 응답이 오기 전까지 쓰는 기본 외국어
+
+  function applyLocalLanguage(code){
+    if(manualTl) return;
+    var c = findLangCode(code);
+    if(!c) return;
+    if(c === sl) c = defaultForeignCode();
+    if(c === tl) return;
+    tl = c;
+    try{
+      paintLangs(false);
+      if(dialogOn){ listenLang = getDialogPair()[0]; dialogLabel(); }
+      if(typeof translate === 'function') translate();
+    }catch(e){}
+    try{
+      toast((uiLang === 'ko' ? '📍 현지 언어로 맞췄어요 · ' : '📍 Local language · ') + langLabel(tl));
+    }catch(e){}
+  }
+
+  // 좌표 -> 나라코드 -> 그 나라 언어 (CORS 열린 무료 역지오코딩)
+  function detectLocalLanguage(tries){
+    if(!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat)
+              + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=en';
+      fetch(url).then(function(r){ return r.json(); }).then(function(d){
+        var cc = '';
+        if(d){ cc = d.countryCode || (d.addressInfo && d.addressInfo.countryCode) || ''; }
+        var locLang = COUNTRY_LANG[String(cc || '').toUpperCase()] || '';
+        if(locLang) applyLocalLanguage(locLang);
+      }).catch(function(){});
+    }, function(){
+      // 위치 권한을 늦게 허용하는 경우가 있어 두 번까지 다시 시도한다
+      if((tries || 0) < 2) setTimeout(function(){ detectLocalLanguage((tries || 0) + 1); }, 3000);
+    }, {enableHighAccuracy:false, timeout:8000, maximumAge:600000});
+  }
+  if(!manualTl) setTimeout(function(){ detectLocalLanguage(0); }, 1200);
+
   function effectiveForeign(){
     if(tl !== 'auto' && tl !== 'ko') return tl;
     if(sl !== 'auto' && sl !== 'ko') return sl;
@@ -1108,9 +1182,64 @@
     });
   }
 
-  // 앱(안드로이드)에서는 기기 안 번역을 먼저 쓰고, 그 언어를 못 하면 인터넷 번역으로 넘어간다
-  function translateQ(q, from, to){
+  // Pro 모드(안드로이드 앱 또는 ?pro=1 미리보기)인지
+  function isProMode(){ return !!AND || location.search.indexOf('pro=1') !== -1; }
+
+  // Pro + 온라인: 선택한 AI(gemini·openai·claude)로 자연스럽게 번역한다.
+  // AI 키도 중계 서버도 없거나 호출이 실패하면 translateQ 가 구글 번역으로 넘어간다.
+  function aiTranslateQ(q, from, to){
+    if(typeof callAiProvider !== 'function') return Promise.reject(new Error('no_ai'));
+    var src = String(q == null ? '' : q).trim();
+    if(!src) return Promise.reject(new Error('empty_text'));
+    var toName = langDisplayName(to, 'en') || to;
+    var fromName = langDisplayName(from, 'en') || from;
+    var prompt = 'Translate the following spoken/written text naturally into ' + toName
+      + ' as a native speaker would say in everyday conversation. Output ONLY the translated text'
+      + ' without quotes, notes, or explanations.\n'
+      + '(Source language: ' + fromName + ')\n\n' + src;
+    return callAiProvider(prompt, '').then(function(txt){
+      var clean = String(txt || '').trim();
+      if(!clean) throw new Error('ai_empty');
+      // AI 가 따옴표로 감상는 경우가 있어 앞뒤 따옴표만 벗겨 준다
+      clean = clean.replace(/^["'“”‘’]+/, '').replace(/["'“”‘’]+$/, '').trim();
+      return clean;
+    });
+  }
+
+  // 번역 한 건.
+  //  · Pro + 오프라인 → 기기에 받아 둔 ML Kit 언어팩으로 번역
+  //  · Pro + 온라인  → 선택한 AI 로 자연스럽게, AI 가 안 되면 구글 번역(그다음 기기 안 번역)
+  //  · 그 밖(무료 웹)  → 기존 구글 번역
+  // allowAi 없는 호출(화면 문구·사용설명서 번역, 영어 덧붙임, 사진 글자 줄)은 AI 를 쓰지 않는다.
+  function translateQ(q, from, to, allowAi){
     var f = langInfo(from).mm, t = langInfo(to).mm;
+    if(isProMode()){
+      if(AND && AND.prepare) AND.prepare(f, t);   // 오프라인用 언어팩을 미리 받아 둔다
+      var online = (typeof navigator.onLine === 'boolean') ? navigator.onLine : true;
+      var deviceTranslate = (AND && AND.translateText)
+        ? function(){
+            return AND.translateText(q, f, t).then(function(txt){
+              if(!txt) throw new Error('device_empty');
+              return txt;
+            });
+          }
+        : null;
+      if(!online){
+        // 오프라인: ML Kit 언어팩 번역 (없으면 구글 번역으로)
+        if(deviceTranslate) return deviceTranslate().catch(function(){ return webTranslateQ(q, from, to); });
+        return webTranslateQ(q, from, to);
+      }
+      if(allowAi){
+        return aiTranslateQ(q, from, to).catch(function(){
+          // AI 키가 없거나 실패 → 구글 번역 → 그래도 안 되면 기기 안 번역
+          return webTranslateQ(q, from, to).catch(function(err){
+            if(deviceTranslate) return deviceTranslate();
+            throw err;
+          });
+        });
+      }
+      return webTranslateQ(q, from, to);
+    }
     if(AND){
       if(AND.prepare) AND.prepare(f, t);
       if(AND.translate && AND.translateText){
@@ -1158,7 +1287,7 @@
     detectTag.textContent = '번역 중…';
     enReq++;
 
-    translateQ(q, from, to)
+    translateQ(q, from, to, true)
       .then(function(text){
         if(mySeq !== seq) return;            // 사진 모드로 갔다 오면 늦게 온 번역은 버린다
         text = (text || '').trim() || q;
@@ -1217,6 +1346,8 @@
   var langSearch = $('langSearch'), langAllGrid = $('langAllGrid'), langAllTitle = $('langAllTitle');
 
   function pickLang(which, code){
+    // 직접 고른 언어는 자동 설정(기본 언어 맞추기)이 덮어쓰지 않도록 표시해 둔다
+    try{ localStorage.setItem(which === 'src' ? 'sl_manual_v1' : 'tl_manual_v1', '1'); }catch(e){}
     if(which === 'src'){
       sl = code;
       if(sl !== 'auto' && tl !== 'auto' && sl === tl){ tl = (sl === 'ko') ? effectiveForeign() : 'ko'; }
@@ -1609,7 +1740,7 @@
       outLang.textContent = langInfo(fCode).name;
       out.textContent = foreignSaid;
       out.classList.remove('empty');
-      translateQ(foreignSaid, fCode, topLang).then(function(topTxt){
+      translateQ(foreignSaid, fCode, topLang, true).then(function(topTxt){
         var cleanTop = (topTxt || '').trim();
         if(cleanTop){
           input.value = cleanTop;
@@ -1863,7 +1994,7 @@
     detectTag.textContent = '번역 중…';
     errEl.hidden = true;
     enReq++;
-    translateQ(q, from, to).then(function(text){
+    translateQ(q, from, to, true).then(function(text){
       out.textContent = text;
       outLang.textContent = langInfo(to).name;
       detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
@@ -2163,7 +2294,7 @@
     $('uiLangSel').addEventListener('change', function(){
       var chosen = this.value;
       sl = chosen;
-      try{ localStorage.setItem('sl_v1', sl); }catch(e){}
+      try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('sl_manual_v1', '1'); }catch(e){}
       if(tl === sl){
         tl = (sl === 'en') ? 'ko' : 'en';
         try{ localStorage.setItem('tl_v1', tl); }catch(e){}
@@ -2360,9 +2491,15 @@
       try{ localStorage.setItem('offpack_v1', packOpen ? '1' : '0'); }catch(e){}
     });
 
-    // 번역팩: 지금 대화 두 언어 + 한국어를 받아 둔다
+    // 번역팩: 위쪽 📥 아이콘과 똑같이 언어팩 화면(91개 언어 선택 + 음성팩 안내)을 연다
     $('packTranslate').addEventListener('click', function(){
       var pair = getDialogPair();
+      var curForeignMm = langInfo(pair[1]).mm;
+      if(typeof openPackModal === 'function' && openPackModal(curForeignMm)){
+        packSay('번역팩을 받을 언어를 고르고 📥 선택한 언어 번역팩 받기를 눌러 주세요.');
+        return;
+      }
+      // 언어팩 화면이 없는 옛 화면에서는 예전처럼 지금 대화 두 언어를 바로 받는다
       var want = ['ko', langInfo(pair[0]).mm, langInfo(pair[1]).mm];
       var seen = {};
       for(var i=0;i<want.length;i++){
@@ -2446,6 +2583,7 @@
   if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
   var adSlot = $('adSlot');
   if(isProHead && adSlot){ adSlot.hidden = true; }
+  var openPackModal = null;
   if($('packModal')){
     var mPackLangSel = $('mPackLangSel');
     function fillPackLangSel(){
@@ -2465,6 +2603,20 @@
       if(curForeign) mPackLangSel.value = curForeign;
     }
     fillPackLangSel();
+    // 위쪽 📥 아이콘과 아래쪽 '📥 오프라인 팩 관리 → 번역팩 받기' 가 같은 언어팩 화면(언어 선택 +
+    // 음성인식·음성읽기 팩 안내)을 열도록 한 곳으로 모아 둔다.
+    function openPackModalImpl(prefMm){
+      if(!$('packModal')) return false;
+      if($('mPackNote')) $('mPackNote').textContent = '';
+      if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = true;
+      fillPackLangSel();
+      if(prefMm && mPackLangSel){
+        try{ mPackLangSel.value = prefMm; }catch(e){}
+      }
+      $('packModal').hidden = false;
+      return true;
+    }
+    openPackModal = openPackModalImpl;
     if($('packModalCloseBtn')) $('packModalCloseBtn').addEventListener('click', function(){ $('packModal').hidden = true; });
     $('packModal').addEventListener('click', function(e){ if(e.target === $('packModal')) $('packModal').hidden = true; });
     if($('mPackAskSpeech')) $('mPackAskSpeech').addEventListener('click', function(){ if($('mPackSpeech')) $('mPackSpeech').click(); });
@@ -2522,6 +2674,7 @@
     }
     proBtn.addEventListener('click', function(){
       if(isProHead && $('packModal')){
+        if(typeof openPackModal === 'function' && openPackModal()) return;
         if($('mPackNote')) $('mPackNote').textContent = '';
         if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = true;
         if(typeof fillPackLangSel === 'function') fillPackLangSel();
@@ -2838,21 +2991,32 @@
       return (localStorage.getItem('ai_key_' + p) || (p === 'gemini' ? localStorage.getItem('gemini_key_v1') : '') || '').trim();
     }catch(e){ return ''; }
   }
-  function syncAiProviderUi(){
+  // 저장해 둔 API 키를 #aiKeyInput 에 채운다. AI 를 바꾸면 그 AI 에 저장해 둔 키가 바로 들어간다.
+  // (아직 저장하지 않고 치던 키를 언어만 바꿨다고 지우지 않도록, 채워 넣은 값은 따로 기억해 둔다)
+  var aiProvShown = null, aiKeyShown = '';
+  function syncAiProviderUi(force){
     var p = getAiProvider();
     if(aiProviderSel) aiProviderSel.value = p;
     if(aiKeyInput){
-      aiKeyInput.value = getAiKey(p);
+      var stored = getAiKey(p);
+      var typed = (aiKeyInput.value || '').trim();
+      if(force || aiProvShown !== p || !typed || typed === aiKeyShown){
+        aiKeyInput.value = stored;
+      }
       var ph = p === 'openai' ? 'OpenAI API 키 (sk-...)' : (p === 'claude' ? 'Anthropic Claude API 키 (sk-ant-...)' : 'Gemini 무료 API 키 (선택 · 추후 자동연결)');
       aiKeyInput.placeholder = ph;
+      aiProvShown = p;
+      aiKeyShown = (aiKeyInput.value || '').trim();
+    }else{
+      aiProvShown = p;
     }
   }
   if(aiProviderSel){
     try{ aiProviderSel.value = localStorage.getItem('ai_provider_v1') || 'gemini'; }catch(e){}
-    syncAiProviderUi();
+    syncAiProviderUi(true);
     aiProviderSel.addEventListener('change', function(){
       try{ localStorage.setItem('ai_provider_v1', this.value); }catch(e){}
-      syncAiProviderUi();
+      syncAiProviderUi(true);
     });
   }
   if($('aiSettingsBtn') && $('aiSettingsBox')){
@@ -2873,8 +3037,58 @@
           if(p === 'gemini') localStorage.removeItem('gemini_key_v1');
         }
       }catch(e){}
+      aiKeyShown = k;
       toast(k ? 'AI 키를 저장했어요' : 'AI 키를 지웠어요');
     });
+  }
+
+  // 선택한 AI(gemini·openai·claude) 에 한 번 묻고 답 글만 돌려준다.
+  // API 키도 AI_PROXY_URL 도 없으면 바로 실패하므로, 부르는 쪽이 구글 번역으로 넘어간다.
+  function callAiProvider(prompt, imageB64){
+    var prov = getAiProvider();
+    var key = getAiKey(prov);
+    var img = imageB64 || '';
+    if(!AI_PROXY_URL && !key) return Promise.reject(new Error('no_key'));
+    var req;
+    if(AI_PROXY_URL){
+      req = fetch(AI_PROXY_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({provider: prov, prompt: prompt, imageBase64: img})
+      }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; });
+    }else if(prov === 'openai'){
+      var oContent = [{type:'text', text: prompt}];
+      if(img) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
+      req = fetch('https://api.openai.com/v1/chat/completions', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
+        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:500})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+      });
+    }else if(prov === 'claude'){
+      var cContent = [];
+      if(img) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: img}});
+      cContent.push({type:'text', text: prompt});
+      req = fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:500, messages:[{role:'user', content: cContent}]})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.content && d.content[0] && d.content[0].text) || '';
+      });
+    }else{
+      var parts = [{text: prompt}];
+      if(img){ parts.push({inlineData:{mimeType:'image/jpeg', data: img}}); }
+      req = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({contents:[{parts: parts}]})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
+      });
+    }
+    return req.then(function(t){ return String(t == null ? '' : t).trim(); });
   }
 
   function askAi(question){
@@ -2906,47 +3120,7 @@
       + 'Translation: ' + (trTxt || '(none)') + '\n'
       + 'Question: ' + q;
 
-    var req;
-    if(AI_PROXY_URL){
-      req = fetch(AI_PROXY_URL, {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({provider: prov, prompt: prompt, imageBase64: aiPhotoB64 || ''})
-      }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; });
-    }else if(prov === 'openai'){
-      var oContent = [{type:'text', text: prompt}];
-      if(aiPhotoB64) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + aiPhotoB64}});
-      req = fetch('https://api.openai.com/v1/chat/completions', {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
-        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:500})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
-      });
-    }else if(prov === 'claude'){
-      var cContent = [];
-      if(aiPhotoB64) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: aiPhotoB64}});
-      cContent.push({type:'text', text: prompt});
-      req = fetch('https://api.anthropic.com/v1/messages', {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:500, messages:[{role:'user', content: cContent}]})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.content && d.content[0] && d.content[0].text) || '';
-      });
-    }else{
-      var parts = [{text: prompt}];
-      if(aiPhotoB64){ parts.push({inlineData:{mimeType:'image/jpeg', data: aiPhotoB64}}); }
-      req = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({contents:[{parts: parts}]})
-      }).then(function(r){ return r.json(); }).then(function(d){
-        return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
-      });
-    }
-
-    req.then(function(ans){
+    callAiProvider(prompt, aiPhotoB64).then(function(ans){
       var cleanAns = ans ? ans.trim() : '';
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       if(cleanAns){ speakText(cleanAns, aiLang); }
@@ -3084,7 +3258,7 @@
       send: '질문',
       keyPh: 'Gemini 무료 API 키 (선택 · 추후 자동연결)',
       keySave: '저장',
-      close: '← 되돌아가기',
+      close: '닫기',
       thinking: '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'
     },
     en: {
@@ -3101,7 +3275,7 @@
       send: 'Ask',
       keyPh: 'Gemini free API key (optional)',
       keySave: 'Save',
-      close: '← Back',
+      close: 'Close',
       thinking: '🤖 AI is preparing your explanation…'
     }
   };
@@ -3118,7 +3292,12 @@
     if($('aiSendBtn')) $('aiSendBtn').textContent = p.send;
     if($('aiKeyInput')) $('aiKeyInput').placeholder = p.keyPh;
     if($('aiKeySave')) $('aiKeySave').textContent = p.keySave;
-    if($('aiCloseBtn')) $('aiCloseBtn').textContent = p.close;
+    if($('aiCloseBtn')){
+      // 언어팩에 예전 문구('← 되돌아가기' / '← Back')가 남아 있어도 '닫기'·'Close' 로 보여 준다
+      var closeTxt = p.close || ((uiLang === 'ko') ? '닫기' : 'Close');
+      if(/되돌아가기|^←\s*Back$|^Back$|^←$/.test(closeTxt)) closeTxt = (uiLang === 'ko') ? '닫기' : 'Close';
+      $('aiCloseBtn').textContent = closeTxt;
+    }
     if(typeof syncAiProviderUi === 'function') syncAiProviderUi();
   }
   function applyAiLangUi(code){
@@ -3309,6 +3488,34 @@
       loadMap(coord);
     }, function(){ toast('위치 권한을 허용해 주세요'); }, {timeout:5000});
   });
+
+  // ---- 다른 앱으로 전환할 때 마이크·라이브 카메라 정리 (v102) ----
+  // 앱이 백그라운드로 가면 듣기·말하기·라이브 카메라를 모두 멈춰 다른 앱의 마이크·카메라와
+  // 부딪히지 않게 한다. 돌아오면 자동 대화 모드를 되살린다. (앱에서는 MainActivity.onPause 가 부른다)
+  var appPaused = false, wasDialogOnBeforePause = false;
+  function onAppPause(){
+    if(appPaused) return;
+    appPaused = true;
+    wasDialogOnBeforePause = !!dialogOn;
+    try{ stopDialog(); }catch(e){}
+    try{ stopRecog(); }catch(e){}
+    try{ stopAiLive(); }catch(e){}
+    try{ if($('aiLiveBox')) $('aiLiveBox').hidden = true; }catch(e){}
+  }
+  function onAppResume(){
+    if(!appPaused) return;
+    appPaused = false;
+    if(wasDialogOnBeforePause && !dialogOn){
+      wasDialogOnBeforePause = false;
+      try{ dialogBtn.click(); }catch(e){}
+    }
+  }
+  window.__onAppPause = onAppPause;
+  window.__onAppResume = onAppResume;
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) onAppPause(); else onAppResume();
+  });
+  window.addEventListener('pagehide', onAppPause);
 
   paintLangs();
   paintRecent();

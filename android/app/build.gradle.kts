@@ -11,8 +11,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 102
+        versionName = "1.0.2"
 
         // x86/x86_64 는 에뮬레이터용이라 뺀다 (APK 66MB -> 약 40MB)
         ndk {
