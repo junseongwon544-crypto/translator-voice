@@ -780,10 +780,11 @@
     var el = $('micLangHint');
     var code = (typeof dialogOn !== 'undefined' && dialogOn) ? listenLang : ((sl === 'auto') ? 'ko' : sl);
     var name = langInfo(code).name || '한국어';
-    var msg = name + '로 말씀하세요';
-    if(el) el.textContent = msg;
+    var baseMsg = name + '로 말씀하세요';
+    var isAuto = (typeof dialogOn !== 'undefined' && dialogOn);
+    if(el) el.textContent = baseMsg + (isAuto ? ' (수동모드)' : '');
     if(typeof input !== 'undefined' && input && typeof dialogOn !== 'undefined'){
-      input.placeholder = dialogOn ? msg : '여기에 말하거나 직접 쓰세요';
+      input.placeholder = isAuto ? baseMsg : '여기에 말하거나 직접 쓰세요';
     }
     var el2 = $('mic2LangHint');
     if(el2) el2.textContent = (langInfo(effectiveForeign()).name || '영어') + '로 말씀하세요';
