@@ -427,6 +427,10 @@
     <h2 id="recentHeading">방금 한 말</h2>
     <div id="recent"></div>
   </section>
+  <footer class="appfoot" id="appFooter" style="margin-top:22px;padding:16px 8px;text-align:center;border-top:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:10px">
+    <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.0</div>
+  </footer>
   <div class="pad"></div>
 </div>
 
@@ -2267,10 +2271,12 @@
   }
 
   // ---- Pro 오프라인 앱 모달 ----
-  var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn');
+  var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn'), footerUpgradeBtn = $('footerUpgradeBtn');
   if(AND && proBtn){ proBtn.hidden = true; }
+  if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
   if(proBtn && proModal){
     proBtn.addEventListener('click', function(){ proModal.hidden = false; });
+    if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ proModal.hidden = false; });
     proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
     proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
   }
