@@ -1081,7 +1081,7 @@
     }).then(function(res){ return (res || '').trim() || q; });
   }
 
-  var enReq = 0;
+  var enReq = 0, seq = 0;
   function showEnglish(q, from, target, reqId){
     if(target === 'en'){ roman.textContent = ''; return; }   // 이미 영어면 덧붙이지 않음
     translateQ(q, from, 'en').then(function(en){
@@ -1091,6 +1091,7 @@
   }
 
   function translate(doSpeak, forcedFrom, forcedTo){
+    var mySeq = ++seq;
     var q = input.value.trim();
     errEl.hidden = true;
     if(!q){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; return; }
@@ -1105,6 +1106,7 @@
 
     translateQ(q, from, to)
       .then(function(text){
+        if(mySeq !== seq) return;            // 사진 모드로 갔다 오면 늦게 온 번역은 버린다
         text = (text || '').trim() || q;
         out.textContent = text;
         last.q = q; last.text = text; last.to = to;
@@ -1117,6 +1119,7 @@
         if(autoRead && doSpeak && !dialogOn){ speakText(text, to, null); }
       })
       .catch(function(e){
+        if(mySeq !== seq) return;
         out.textContent = q; errEl.hidden = false;
         errEl.textContent = (e && e.message === 'quota')
           ? '오늘 무료 번역량을 다 썼어요. 내일 다시 되거나, 앱 안 번역기를 써 주세요.'
@@ -1265,9 +1268,22 @@
   });
 
   input.addEventListener('input', function(){ pristine=false; autoGrow(); schedule(); });
+  // 입력·번역 결과·영어 서브라인·감지 태그·대기 중인 번역을 한 번에 되돌린다
+  function resetTranslationState(){
+    seq++;
+    clearTimeout(timer);
+    input.value = '';
+    autoGrow();
+    last = {q:'', text:'', to:'en'};
+    pristine = true;
+    if($('outEn')){ $('outEn').hidden = true; $('outEn').textContent = ''; }
+    showEmpty((UI_I18N[uiLang] && UI_I18N[uiLang].outEmpty) || '번역이 여기에 나와요');
+    detectTag.textContent = '';
+    errEl.hidden = true;
+  }
   $('clearBtn').addEventListener('click', function(){
-    input.value=''; autoGrow(); showEmpty('번역이 여기에 나와요');
-    detectTag.textContent=''; errEl.hidden=true; input.focus();
+    resetTranslationState();
+    input.focus();
   });
 
   // ---- 복사 ----
@@ -2376,12 +2392,9 @@
       if(photoStat) photoStat.hidden = true;
       if($('outBubble')) $('outBubble').hidden = false;
       if(typeof dialogLabel === 'function') dialogLabel();
-      input.value = '';
-      autoGrow();
-      last = null;
-      showEmpty((UI_I18N[uiLang] && UI_I18N[uiLang].outEmpty) || '번역이 여기에 나와요');
-      detectTag.textContent = '';
-      errEl.hidden = true;
+      seq++;
+      photoSeq++;
+      resetTranslationState();
       if(typeof setPhotoZoom === 'function') setPhotoZoom(1);
       if(wasDialogOnBeforePhoto){
         wasDialogOnBeforePhoto = false;
@@ -2401,7 +2414,7 @@
       }
     });
   }
-  var lastPhotoFile = null, photoRotDeg = 0, photoZoom = 1;
+  var lastPhotoFile = null, photoRotDeg = 0, photoZoom = 1, photoSeq = 0;
   function setPhotoZoom(z){
     photoZoom = z;
     var pv = $('photoView'), zb = $('photoZoomBtn');
@@ -2538,7 +2551,9 @@
     photoOverlays.innerHTML = '';
     var langs = ocrLangs();
     var resized = null;
+    var myPhoto = ++photoSeq;
     resizePhoto(file, photoRotDeg).then(function(r){
+      if(myPhoto !== photoSeq) return null;
       resized = r;
       photoPreview.src = r.dataUrl;
       photoBox.hidden = false;
@@ -2547,10 +2562,11 @@
       if($('midTurnBtn')) $('midTurnBtn').hidden = true;
       return loadTesseract();
     }).then(function(T){
+      if(!T) return null;
       return T.recognize(resized.ocrUrl || resized.dataUrl, langs, {
         blocks: true,
         logger: function(m){
-          if(!m) return;
+          if(!m || myPhoto !== photoSeq) return;
           if(m.status === 'loading language traineddata' && typeof m.progress === 'number'){
             setPhotoProgress(10 + m.progress * 30);
             photoStat.textContent = '📷 글자 인식 데이터 준비 중…';
@@ -2561,6 +2577,7 @@
         }
       });
     }).then(function(res){
+      if(!res || myPhoto !== photoSeq) return;
       var data = (res && res.data) || {};
       var raw = data.text || '';
       var cleaned = raw.replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
@@ -2570,14 +2587,11 @@
       }
       setPhotoProgress(92);
       photoStat.textContent = '✨ 사진 위에 번역 붙이는 중…';
-      pristine = false;
-      input.value = cleaned;
-      autoGrow();
-      translate(true);
 
       var lines = collectLines(data).filter(function(ln){
         return ln && ln.text && ln.text.trim().length > 0 && ln.bbox;
       }).slice(0, 24);
+      if(myPhoto !== photoSeq) return;
       if(!lines.length){ hidePhotoProgress(); photoStat.hidden = true; return; }
 
       var fLang = (sl !== 'auto') ? sl : detect(cleaned);
@@ -2585,6 +2599,7 @@
       if(targetLang === fLang) targetLang = (fLang === 'ko') ? effectiveForeign() : 'ko';
 
       translateLines(lines, fLang, targetLang).then(function(items){
+        if(myPhoto !== photoSeq) return;
         photoOverlays.innerHTML = '';
         items.forEach(function(it){
           var b = it.bbox;
@@ -2599,10 +2614,12 @@
         hidePhotoProgress();
         photoStat.hidden = true;
       }).catch(function(){
+        if(myPhoto !== photoSeq) return;
         hidePhotoProgress();
         photoStat.textContent = '번역은 됐는데 사진 위에 못 붙였어요';
       });
     }).catch(function(){
+      if(myPhoto !== photoSeq) return;
       hidePhotoProgress();
       photoStat.textContent = '사진 인식을 못 했어요 · 인터넷 연결을 확인해 주세요';
     });
