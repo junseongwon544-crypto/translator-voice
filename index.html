@@ -112,8 +112,9 @@
   .microw{display:flex;gap:8px;align-items:stretch;margin:6px 0 4px}
   .microw .mic{flex:1;min-width:0;margin:0}
   .miclock{flex:0 0 auto;border:1.5px solid var(--accent);background:var(--card);color:var(--accent-ink);
-    border-radius:15px;padding:0 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+    border-radius:15px;padding:6px 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1.15}
+  .miclock .lockwait{font-size:10.5px;font-weight:700;opacity:.82}
   .miclock.on{background:var(--accent);color:#fff;animation:pulse 1.1s ease-in-out infinite}
   #micBtn, #micBtn2{flex-direction:column;gap:2px;padding:8px 14px}
   .miclang{font-size:11px;font-weight:800;letter-spacing:.2px;opacity:.85;line-height:1.1}
@@ -337,7 +338,7 @@
     </div>
     <div class="microw">
       <button class="mic" id="micBtn"><span class="miclang" id="micLangHint">한국어로</span><span class="micmain"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></span></button>
-      <button class="miclock" id="micLockBtn" title="한 번 누르면 계속 켜져 있어요">🔒 켜놓기</button>
+      <button class="miclock" id="micLockBtn" title="한 번 누르면 계속 켜져 있어요"><span id="micLockLabel">🔒 켜놓기</span><span class="lockwait" id="micLockWait">0.5초</span></button>
     </div>
     <div class="photorow">
       <button type="button" class="photobtn" id="camBtn">📷 카메라 번역</button>
@@ -1227,10 +1228,18 @@
   var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false, lockSilenceTimer=null;
   var pointerHolding = false;
 
+  function updateLockWaitLabel(){
+    var lw = $('micLockWait');
+    if(lw) lw.textContent = (GATHER_MS / 1000) + '초';
+  }
   function clearMicLock(){
     lockedListen = false;
     clearTimeout(lockSilenceTimer);
-    if(micLockBtn){ micLockBtn.classList.remove('on'); micLockBtn.textContent = '🔒 켜놓기'; }
+    if(micLockBtn){
+      micLockBtn.classList.remove('on');
+      if($('micLockLabel')) $('micLockLabel').textContent = '🔒 켜놓기';
+      else micLockBtn.textContent = '🔒 켜놓기';
+    }
     if(micLockBtn2){ micLockBtn2.classList.remove('on'); micLockBtn2.textContent = '🔒 켜놓기'; }
   }
 
@@ -1269,7 +1278,8 @@
       var targetLockBtn = (w === 'src') ? micLockBtn : micLockBtn2;
       if(targetLockBtn){
         targetLockBtn.classList.add('on');
-        targetLockBtn.textContent = '⏹ 멈추기';
+        if(targetLockBtn === micLockBtn && $('micLockLabel')) $('micLockLabel').textContent = '⏹ 멈추기';
+        else targetLockBtn.textContent = '⏹ 멈추기';
       }
     }
     try{
@@ -1457,9 +1467,11 @@
   var waitSel = $('waitSel');
   if(waitSel){
     waitSel.value = String(GATHER_MS);
+    updateLockWaitLabel();
     waitSel.addEventListener('change', function(){
       GATHER_MS = parseInt(waitSel.value, 10) || 500;
       try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
+      updateLockWaitLabel();
       toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초');
     });
   }
