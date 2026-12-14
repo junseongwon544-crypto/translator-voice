@@ -39,6 +39,9 @@ class WhisperSpeech(private val context: Context) {
         private const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
         private const val WARMUP_MS = 220L
+        /** 소음 바닥은 이보다 크게 잡지 않는다 — 워밍업이 말소리로 오염돼도 첫 문장을 놓치지 않게. */
+        private const val NOISE_FLOOR_MAX_DB = -50.0
+        private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
         private const val MIN_VOICED_MS = 300               // 이보다 짧으면 "못 들었어요" (숨소리·잡음을 발화로 안 친다)
         private const val VOICED_DB = -36.0                 // 이보다 조용하면 말소리 아님 (방 안 웅웅거림은 통과 못 한다)
         private const val NOISE_MARGIN_DB = 14.0            // 주변 소음보다 이만큼 커야 발화로 본다
@@ -172,14 +175,18 @@ class WhisperSpeech(private val context: Context) {
                 //    예전에는 -62dB 에서 시작해 첫 프레임의 작은 소리에도 곧바로 말로 잡혀
                 //    소음 측정이 얼어붙었고, 그 바람에 방 안 웅웅거림이 계속 "말하는 중"으로
                 //    남아 15초를 꽉 채운 뒤에야 Whisper 로 넘어갔다(대기속도 설정이 무의미해짐).
+                //    평균이 아니라 '가장 조용했던 순간'을 잡아서, 첫 프레임이 큰 소리여도 틀어지지 않게 한다.
                 if (!warmedUp) {
                     if (!noiseSeeded) {
                         noiseDb = db
                         noiseSeeded = true
-                    } else {
-                        noiseDb = noiseDb * 0.8 + db * 0.2
+                    } else if (db < noiseDb) {
+                        noiseDb = db
                     }
-                    if (elapsedMs >= WARMUP_MS) warmedUp = true
+                    if (elapsedMs >= WARMUP_MS) {
+                        warmedUp = true
+                        if (noiseDb > NOISE_FLOOR_MAX_DB) noiseDb = NOISE_FLOOR_MAX_DB
+                    }
                     if (cancelled || stopRequested) break
                     if (elapsedMs >= MAX_MS) break
                     continue
@@ -211,8 +218,13 @@ class WhisperSpeech(private val context: Context) {
                 } else {
                     voicedRun = 0
                     if (!speechFound) {
-                        // 말이 시작되기 전에는 바닥 소음을 천천히 따라간다
-                        noiseDb = noiseDb * 0.9 + db * 0.1
+                        // 말이 시작되기 전에는 바닥 소음을 따라간다.
+                        // 조용해지면 빨리, 커지면 천천히 (방 안 소음이 올라가도 말은 계속 잡히게).
+                        noiseDb = if (db < noiseDb) noiseDb * 0.6 + db * 0.4
+                                  else noiseDb * 0.95 + db * 0.05
+                        if (elapsedMs < NOISE_CLAMP_UNTIL_MS && noiseDb > NOISE_FLOOR_MAX_DB) {
+                            noiseDb = NOISE_FLOOR_MAX_DB
+                        }
                     }
                 }
 
