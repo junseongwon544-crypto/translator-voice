@@ -37,11 +37,15 @@ class WhisperSpeech(private val context: Context) {
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
         private const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
-        private const val MIN_VOICED_MS = 250               // 이보다 짧으면 "못 들었어요" (숨소리·잡음을 발화로 안 친다)
-        private const val VOICED_DB = -42.0                 // 이보다 조용하면 말소리 아님 (예전 -50dB 는 방 바닥 소음도 통과했다)
-        private const val NOISE_MARGIN_DB = 10.0            // 주변 소음보다 이만큼 커야 발화로 본다
+        /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
+        private const val WARMUP_MS = 220L
+        private const val MIN_VOICED_MS = 300               // 이보다 짧으면 "못 들었어요" (숨소리·잡음을 발화로 안 친다)
+        private const val VOICED_DB = -36.0                 // 이보다 조용하면 말소리 아님 (방 안 웅웅거림은 통과 못 한다)
+        private const val NOISE_MARGIN_DB = 14.0            // 주변 소음보다 이만큼 커야 발화로 본다
+        private const val VOICED_RUN_FRAMES = 5             // 20ms×5 = 100ms 연속돼야 말로 친다 (딸깍·팝 소리 무시)
+        private const val PEAK_MARGIN_DB = 16.0             // 실제 말소리는 잰 소음보다 이만큼은 커야 한다
         private const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
-        private const val TAIL_MS = 380
+        private const val TAIL_MS = 220
     }
 
     @Volatile private var stopRequested = false
@@ -124,8 +128,14 @@ class WhisperSpeech(private val context: Context) {
         }
 
         var noiseDb = -62.0
+        var noiseSeeded = false
+        var warmedUp = false
         var speechFound = false
         var speechStartMs = 0L
+        var voicedRun = 0
+        var voicedRunStartMs = 0L
+        var candPeakDb = -90.0
+        var peakDb = -90.0
         var lastVoicedMs = 0L
         var voicedMs = 0L
         var elapsedMs = 0L
@@ -154,18 +164,56 @@ class WhisperSpeech(private val context: Context) {
                 System.arraycopy(shorts, 0, copy, 0, n)
                 frames.add(copy)
 
-                elapsedMs += n * 1000L / SAMPLE_RATE
+                val frameMs = n * 1000L / SAMPLE_RATE
+                elapsedMs += frameMs
                 val db = frameDb(copy)
-                if (db > noiseDb + NOISE_MARGIN_DB && db > VOICED_DB) {
-                    if (!speechFound) {
-                        speechFound = true
-                        speechStartMs = max(0L, elapsedMs - 100L)
+
+                // ① 워밍업: 시작 직후(WARMUP_MS)에는 방 소음만 잰다.
+                //    예전에는 -62dB 에서 시작해 첫 프레임의 작은 소리에도 곧바로 말로 잡혀
+                //    소음 측정이 얼어붙었고, 그 바람에 방 안 웅웅거림이 계속 "말하는 중"으로
+                //    남아 15초를 꽉 채운 뒤에야 Whisper 로 넘어갔다(대기속도 설정이 무의미해짐).
+                if (!warmedUp) {
+                    if (!noiseSeeded) {
+                        noiseDb = db
+                        noiseSeeded = true
+                    } else {
+                        noiseDb = noiseDb * 0.8 + db * 0.2
+                    }
+                    if (elapsedMs >= WARMUP_MS) warmedUp = true
+                    if (cancelled || stopRequested) break
+                    if (elapsedMs >= MAX_MS) break
+                    continue
+                }
+
+                // ② 소음보다 확실히 큰 소리만 발화 후보로 본다.
+                val voicedFrame = db > noiseDb + NOISE_MARGIN_DB && db > VOICED_DB
+                if (voicedFrame) {
+                    voicedMs += frameMs
+                    if (speechFound) {
+                        if (db > peakDb) peakDb = db
+                    } else {
+                        if (voicedRun == 0) {
+                            voicedRunStartMs = max(0L, elapsedMs - frameMs)
+                            candPeakDb = db
+                        } else if (db > candPeakDb) {
+                            candPeakDb = db
+                        }
+                        voicedRun++
+                        // ③ 100ms(5프레임) 이상 연속돼야 진짜 말로 인정한다.
+                        if (voicedRun >= VOICED_RUN_FRAMES) {
+                            speechFound = true
+                            peakDb = candPeakDb
+                            speechStartMs = max(0L, voicedRunStartMs - 60L)
+                            Log.i(TAG, "말 시작 noise=" + noiseDb + " peak=" + peakDb)
+                        }
                     }
                     lastVoicedMs = elapsedMs
-                    voicedMs += n * 1000L / SAMPLE_RATE
-                } else if (!speechFound) {
-                    // 말이 시작되기 전에는 바닥 소음을 천천히 따라간다
-                    noiseDb = noiseDb * 0.95 + db * 0.05
+                } else {
+                    voicedRun = 0
+                    if (!speechFound) {
+                        // 말이 시작되기 전에는 바닥 소음을 천천히 따라간다
+                        noiseDb = noiseDb * 0.9 + db * 0.1
+                    }
                 }
 
                 if (cancelled || stopRequested) break
@@ -189,7 +237,16 @@ class WhisperSpeech(private val context: Context) {
         }
 
         if (!speechFound || voicedMs < MIN_VOICED_MS) {
-            Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms)")
+            Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms, noise=$noiseDb)")
+            callback.onNoSpeech()
+            callback.onEnd()
+            return
+        }
+
+        // ④ 소리 자체가 작았던 경우(숨소리·멀리서 나는 소리·잡음)는 Whisper 에 넣지 않는다.
+        //    Whisper 는 조용한 소리를 넣으면 지어내기 때문에, 여기서 먼저 막는다.
+        if (peakDb < noiseDb + PEAK_MARGIN_DB) {
+            Log.i(TAG, "말소리가 약함 (peak=$peakDb, noise=$noiseDb, voiced=${voicedMs}ms)")
             callback.onNoSpeech()
             callback.onEnd()
             return

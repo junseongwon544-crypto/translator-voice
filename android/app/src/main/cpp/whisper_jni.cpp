@@ -57,6 +57,18 @@ static bool is_noise_text(const std::string & t) {
             "다음 영상에서 만나요", "자막 제공", "자막제공", "한국어 자막", "MBC 뉴스", "KBS 뉴스",
             "Thank you.", "Thank you", "Thanks for watching.", "Thanks for watching!",
             "Thank you for watching.", "Please subscribe.", "Subtitles by the Amara.org community",
+            // 무음·잡음에서 Whisper 가 자주 지어내는 방송·유튜브 상투구 (v107)
+            "MBC", "KBS", "SBS", "YTN", "MBN", "JTBC", "EBS",
+            "MBC 뉴스", "KBS 뉴스", "SBS 뉴스", "YTN 뉴스", "MBN 뉴스", "JTBC 뉴스",
+            "MBC뉴스", "KBS뉴스", "SBS뉴스", "YTN뉴스", "MBN뉴스", "JTBC뉴스",
+            "구독", "구독과 좋아요", "좋아요와 구독", "구독 좋아요", "좋아요", "알림", "알림 설정",
+            "알림설정", "수고하셨습니다", "수고 하셨습니다", "영상", "자막", "방송", "시청",
+            "다음 영상에서 만나요", "다음 영상에서 만나요.", "오늘도 시청해 주셔서 감사합니다",
+            "영상 시청해 주셔서 감사합니다", "영상 시청해주셔서 감사합니다",
+            "구독과 좋아요 부탁드립니다.", "구독과 좋아요 눌러 주세요", "좋아요와 구독 부탁드립니다",
+            "MBC 뉴스 김성현입니다", "KBS 뉴스입니다", "SBS 뉴스입니다", "YTN입니다",
+            "Subscribe", "Like and subscribe", "Thanks for watching", "Please like and subscribe",
+            "Don't forget to subscribe", "See you in the next video", "Subtitles by",
     };
     const std::string n = norm_text(t);
     if (n.empty()) return true;
@@ -175,7 +187,7 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
     p.suppress_nst     = true;
     p.temperature      = 0.0f;                  // 가장 확률 높은 쪽으로만 (빠르게)
     p.temperature_inc  = 0.0f;                  // 실패 시 재시도(=큰 지연) 없음
-    p.no_speech_thold  = 0.6f;
+    p.no_speech_thold  = 0.50f;                 // '여기는 말소리가 아니다' 확률이 절반을 넘으면 버린다
     p.greedy.best_of   = 1;
 
     LOGI("transcribe: %.2fs audio, lang=%s, threads=%d, audio_ctx=%d",
@@ -197,7 +209,7 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
             // 무음·잡음 구간에서 Whisper 가 지어내는 문장(환각)을 버린다:
             // 모델이 스스로 "이 구간은 말소리가 아니다"라고 본 확률이 높으면 그 세그먼트는 건너뛴다.
             const float no_speech = whisper_full_get_segment_no_speech_prob(ctx, i);
-            if (no_speech > 0.60f) {
+            if (no_speech > 0.45f) {
                 LOGI("seg %d dropped: no_speech_prob=%.2f", i, no_speech);
                 continue;
             }
