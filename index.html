@@ -776,7 +776,7 @@
     var lab = (w === 'src') ? micLabel : mic2Label;
     btn.classList.remove('holding','listening');
     if(state === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; }
-    else if(state === 'listening'){ btn.classList.add('listening'); lab.textContent='듣고 있어요 · 떼면 멈춰요'; }
+    else if(state === 'listening'){ btn.classList.add('listening'); lab.textContent = (lockedListen && w === 'src') ? '계속 듣는 중…' : '듣고 있어요 · 떼면 멈춰요'; }
     else { lab.textContent = idleLabel(w); }
   }
 
