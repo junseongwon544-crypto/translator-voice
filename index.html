@@ -92,7 +92,7 @@
   .acts button{border:0;border-radius:11px;background:rgba(255,255,255,.2);color:#fff;
     font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 11px;cursor:pointer}
   .acts button:active{background:rgba(255,255,255,.34)}
-  .out{font-size:clamp(23px,7.2vw,32px);font-weight:800;line-height:1.36;letter-spacing:-.2px;
+  .out{font-size:var(--out-size, clamp(23px,7.2vw,32px));font-weight:800;line-height:1.36;letter-spacing:-.2px;
     white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.7em;-webkit-user-select:text;user-select:text}
   .out.empty{opacity:.55;font-size:16px;font-weight:600}
   .roman{margin-top:10px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.88);
@@ -183,6 +183,8 @@
     <div class="bubble-top">
       <span class="bubble-lang" id="outLang">태국어</span>
       <div class="acts">
+        <button id="fontDown" aria-label="글씨 작게">가-</button>
+        <button id="fontUp" aria-label="글씨 크게">가+</button>
         <button id="speakBtn">🔊 읽기</button>
         <button id="copyBtn">복사</button>
       </div>
@@ -673,6 +675,21 @@
     toast('번역을 길게 눌러 복사해 주세요');
   });
 
+  // ---- 글씨 크기 ----
+  var outSize = 26;
+  try{ var savedSz = parseInt(localStorage.getItem('outsize_v1'), 10); if(savedSz >= 18 && savedSz <= 52) outSize = savedSz; }catch(e){}
+  function applyOutSize(){
+    out.style.setProperty('--out-size', outSize + 'px');
+    try{ localStorage.setItem('outsize_v1', String(outSize)); }catch(e){}
+  }
+  applyOutSize();
+  $('fontDown').addEventListener('click', function(){
+    if(outSize > 18){ outSize = Math.max(18, outSize - 4); applyOutSize(); }
+  });
+  $('fontUp').addEventListener('click', function(){
+    if(outSize < 52){ outSize = Math.min(52, outSize + 4); applyOutSize(); }
+  });
+
   // ---- 읽어 주기 ----
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   if(!canSpeak) $('speakBtn').hidden = true;
@@ -818,7 +835,7 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
-  var gatherTxt = '', gatherTimer = null, GATHER_MS = 1000;   // 말이 끊겨도 1초 기다렸다가 번역
+  var gatherTxt = '', gatherTimer = null, GATHER_MS = 500;    // 말이 끊겨도 0.5초 기다렸다가 번역
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
