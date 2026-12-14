@@ -411,7 +411,7 @@
       listenLang = getDialogPair()[0];
       dialogLabel();
       clearTimeout(gatherTimer); gatherTxt = '';
-      try{ if(recog) recog.abort(); }catch(e){}
+      stopRecog();
       clearTimeout(restartTimer);
       restartTimer = setTimeout(dialogStart, 350);
       toast(langInfo(listenLang).name + '로 듣기 시작');
@@ -466,12 +466,14 @@
   if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
 
   function speakText(text, code, onDone){
-    if(!canSpeak){ if(onDone) onDone(); return; }
+    var finished = false;
+    function finish(){ if(finished) return; finished = true; if(onDone) onDone(); }
+    if(!canSpeak){ finish(); return; }
     var lang = langInfo(code).speak || 'ko-KR';
     var voice = findVoice(lang);
     if(voice === null && lang.slice(0,2) !== 'ko'){
       toast(langInfo(code).name + ' 음성이 핸드폰에 없어요 · 설정 → 텍스트 음성 변환에서 설치');
-      if(onDone) onDone();
+      finish();
       return;
     }
     try{ window.speechSynthesis.cancel(); }catch(e){}
@@ -479,8 +481,9 @@
     u.lang = lang;
     if(voice && voice !== undefined) u.voice = voice;
     u.rate = 0.9;
-    u.onend = function(){ if(onDone) onDone(); };
-    u.onerror = function(){ if(onDone) onDone(); };
+    var guard = setTimeout(finish, Math.max(4000, Math.min(15000, text.length * 250)));
+    u.onend = function(){ clearTimeout(guard); finish(); };
+    u.onerror = function(){ clearTimeout(guard); finish(); };
     window.speechSynthesis.speak(u);
   }
 
@@ -496,6 +499,14 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micBtn=$('micBtn'), micLabel=$('micLabel'), mic2=$('micBtn2'), mic2Label=$('mic2Label');
   var recog=null, listening=false, which=null, holdTimer=null, baseText='';
+
+  function stopRecog(){
+    if(recog){
+      var r = recog; recog = null;
+      try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; r.abort(); }catch(e){}
+    }
+    listening = false;
+  }
 
   function idleLabel(w){
     return w === 'src' ? '누르고 말하기' : (langInfo(tl).name + ' 듣기 (누르고 말하기)');
@@ -631,19 +642,22 @@
       dialogOn = false; dialogLabel(); return;
     }
     if(listening || speaking) return;
+    stopRecog();
     try{
-      recog = new SR();
-      recog.lang = langInfo(listenLang).speak;
-      recog.continuous = true;
-      recog.interimResults = true;
-      recog.maxAlternatives = 1;
-      recog.onstart = function(){ listening = true; };
-      recog.onresult = function(ev){
+      var r = new SR();
+      recog = r;
+      r.lang = langInfo(listenLang).speak;
+      r.continuous = true;
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+      r.onstart = function(){ if(recog !== r) return; listening = true; };
+      r.onresult = function(ev){
+        if(recog !== r) return;
         var finalTxt = '', interim = '';
         for(var i = ev.resultIndex; i < ev.results.length; i++){
-          var r = ev.results[i];
-          if(r.isFinal){ finalTxt += r[0].transcript; }
-          else { interim += r[0].transcript; }
+          var res = ev.results[i];
+          if(res.isFinal){ finalTxt += res[0].transcript; }
+          else { interim += res[0].transcript; }
         }
         if(finalTxt.trim() || interim.trim()){
           input.value = (gatherTxt + ' ' + finalTxt + ' ' + interim).replace(/\s+/g,' ').trim();
@@ -659,7 +673,8 @@
           }, GATHER_MS);
         }
       };
-      recog.onerror = function(ev){
+      r.onerror = function(ev){
+        if(recog !== r) return;
         listening = false;
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
@@ -671,14 +686,15 @@
           toast('음성인식 오류: ' + code);
         }
       };
-      recog.onend = function(){
+      r.onend = function(){
+        if(recog !== r) return;
         listening = false;
         if(dialogOn && !speaking){
           clearTimeout(restartTimer);
           restartTimer = setTimeout(dialogStart, 400);
         }
       };
-      recog.start();
+      r.start();
     }catch(e){
       dialogOn = false; dialogLabel();
       toast('마이크를 열 수 없어요. 크롬에서 열었는지 확인해 주세요');
@@ -688,6 +704,8 @@
   function dialogHandle(q){
     var from = listenLang;
     var to = dialogOther(listenLang);
+    stopRecog();
+    clearTimeout(restartTimer);
     input.value = q; autoGrow(); pristine = false;
     out.classList.remove('empty');
     detectTag.textContent = '번역 중…';
@@ -700,17 +718,30 @@
       last.q = q; last.text = text;
       pushRecent(q, text);
       showEnglish(q, from, to, enReq);
-      if(!autoRead){ if(dialogOn){ flipListen(); dialogStart(); } return; }
+      if(!autoRead){
+        if(dialogOn){
+          flipListen();
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(dialogStart, 350);
+        }
+        return;
+      }
       speaking = true;
-      try{ if(recog) recog.abort(); }catch(e){}
       speakText(text, to, function(){
         speaking = false;
-        if(dialogOn){ flipListen(); dialogStart(); }
+        if(dialogOn){
+          flipListen();
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(dialogStart, 350);
+        }
       });
     }).catch(function(){
       out.textContent = q; errEl.hidden = false;
       errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
-      if(dialogOn) dialogStart();
+      if(dialogOn){
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(dialogStart, 350);
+      }
     });
   }
 
@@ -721,7 +752,7 @@
     clearTimeout(restartTimer);
     clearTimeout(gatherTimer);
     gatherTxt = '';
-    try{ if(recog) recog.stop(); }catch(e){}
+    stopRecog();
     try{ window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
   }
@@ -744,7 +775,7 @@
 
   dialogSwitch.addEventListener('click', function(){
     flipListen();
-    try{ if(recog) recog.abort(); }catch(e){}
+    stopRecog();
     clearTimeout(restartTimer);
     restartTimer = setTimeout(dialogStart, 350);
     toast(langInfo(listenLang).name + '로 듣기 시작');
