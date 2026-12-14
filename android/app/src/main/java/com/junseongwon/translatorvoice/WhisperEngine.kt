@@ -89,13 +89,9 @@ object WhisperEngine {
     }
 
     /**
-     * assets → filesDir/models/ 복사 (이미 있으면 건너뛴다).
-     * whisper.cpp 는 mmap 할 수 있는 실제 파일 경로를 필요로 한다.
-     */
-    /**
      * 모델 파일을 준비한다.
      *  1) 이미 filesDir 에 있으면 그대로
-     *  2) APK 에 번들한 빌드면 assets → filesDir 복사
+     *  2) APK 에 번들한 빌드면 assets → filesDir 복사 (whisper.cpp 는 mmap 할 실제 파일 경로가 필요)
      *  3) 아니면 GitHub Pages 에서 내려받는다 (첫 실행에 한 번, 57MB)
      */
     fun ensureModel(context: Context): File? {
