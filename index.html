@@ -46,6 +46,22 @@
     color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
     font-weight:700;cursor:pointer}
   .dlgauto.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff}
+  /* 앱(안드로이드)에서만 보이는 오프라인 팩 관리 */
+  .offpack{margin-top:10px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:9px 11px}
+  .offpack[hidden]{display:none}
+  .offpack-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .offpack-title{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.2px}
+  .offpack-toggle{border:0;background:transparent;color:var(--sub);font-family:inherit;
+    font-size:11.5px;font-weight:700;padding:2px 4px;cursor:pointer}
+  .offpack-body{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .offpack-body[hidden]{display:none}
+  .offpack-btn{flex:1 1 auto;min-width:104px;border:1px solid var(--accent);background:var(--soft);
+    color:var(--accent-ink);border-radius:11px;padding:9px 8px;font-family:inherit;
+    font-size:12px;font-weight:800;cursor:pointer}
+  .offpack-btn:active{background:var(--accent);color:#fff}
+  .offpack-note{margin-top:7px;font-size:11px;line-height:1.45;color:var(--sub);font-weight:600}
+  .offpack-note:empty{display:none}
+
   .langpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;padding:14px;box-shadow:var(--shadow);animation:pop .16s ease-out}
   .langpanel[hidden]{display:none}
@@ -165,6 +181,18 @@
       <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
     </div>
     <button class="dlgauto on" id="autoReadBtn">🔊 번역되면 자동으로 읽어 줌 · 켜짐</button>
+    <div class="offpack" id="offpack" hidden>
+      <div class="offpack-head">
+        <span class="offpack-title">📥 오프라인 팩 관리</span>
+        <button class="offpack-toggle" id="offpackToggle">접기 ▴</button>
+      </div>
+      <div class="offpack-body" id="offpackBody">
+        <button class="offpack-btn" id="packTranslate">번역팩 받기</button>
+        <button class="offpack-btn" id="packSpeech">음성인식 팩 설정</button>
+        <button class="offpack-btn" id="packTts">음성읽기 팩 설치</button>
+      </div>
+      <div class="offpack-note" id="packNote"></div>
+    </div>
     <div class="langpanel" id="langPanel" hidden>
       <h3 id="sheetTitle">언어 선택</h3>
       <div class="langgrid" id="langGrid"></div>
@@ -217,6 +245,157 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------
+   안드로이드 앱 다리 (window.AndroidBridge 가 있을 때만 동작)
+   - 번역     : ML Kit 기기 안 번역 (언어팩을 한 번 받으면 인터넷 없이)
+   - 음성인식 : Android SpeechRecognizer (WebView 에는 webkitSpeechRecognition 이 없음)
+   - 읽어 주기: Android TextToSpeech
+   크롬·사파리처럼 브리지가 없는 곳에서는 이 블록이 아무 일도 하지 않고
+   기존 웹 방식(구글 번역 + Web Speech)을 그대로 쓴다.
+------------------------------------------------------------------ */
+(function(){
+  var B = window.AndroidBridge;
+  var Native = { ok:false, tts:false, sr:false, translate:false };
+  window.AndroidNative = Native;
+  if(!B) return;
+
+  var alive = false;
+  try { alive = (typeof B.ping === 'function') && (B.ping() === 'ok'); } catch(e){ alive = false; }
+  if(!alive) return;
+
+  Native.ok = true;
+  try { Native.tts = !!B.ttsAvailable(); } catch(e){}
+  try { Native.sr = !!B.speechAvailable(); } catch(e){}
+  try { Native.translate = !!B.translateAvailable(); } catch(e){}
+
+  var handlers = {};
+  function on(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); }
+  function dispatch(ev, d){
+    var list = handlers[ev];
+    if(list){ for(var i=0;i<list.length;i++){ try{ list[i](d||{}); }catch(e){} } }
+    try{ window.dispatchEvent(new CustomEvent('android:' + ev, { detail: d || {} })); }catch(e){}
+  }
+  window.__android = {
+    _emit: function(raw){
+      var d = null;
+      try { d = JSON.parse(raw); } catch(e){ return; }
+      if(!d || !d.event) return;
+      dispatch(d.event, d);
+    }
+  };
+
+  /* ---------- 번역 ---------- */
+  var reqSeq = 0, talk = {};
+  on('tr', function(d){
+    var w = talk[d.reqId];
+    if(!w) return;
+    delete talk[d.reqId];
+    if(d.error) w.fail(new Error(d.error));
+    else w.done(String(d.text === undefined ? '' : d.text));
+  });
+  Native.translateText = function(text, from, to){
+    return new Promise(function(done, fail){
+      var id = 'r' + (++reqSeq);
+      talk[id] = { done: done, fail: fail };
+      try { B.translate(String(text), String(from), String(to), id); }
+      catch(e){ delete talk[id]; fail(e); return; }
+      setTimeout(function(){
+        if(talk[id]){ delete talk[id]; fail(new Error('timeout')); }
+      }, 20000);
+    });
+  };
+  Native.prepare = function(from, to){
+    try { if(B.prepareModel) B.prepareModel(String(from), String(to)); } catch(e){}
+  };
+  Native.downloadModel = function(lang){
+    try { if(B.downloadModel) B.downloadModel(String(lang)); } catch(e){}
+  };
+  Native.openSpeechSettings = function(){
+    try { if(B.openOfflineSpeechSettings) B.openOfflineSpeechSettings(); } catch(e){}
+  };
+  Native.openTtsInstall = function(){
+    try { if(B.openTtsInstall) B.openTtsInstall(); } catch(e){}
+  };
+
+  /* ---------- 읽어 주기 ---------- */
+  var speakWait = {};
+  function finishSpeak(id, ok){
+    var f = speakWait[id];
+    if(!f) return;
+    delete speakWait[id];
+    f(ok);
+  }
+  on('ttsReady', function(){ Native.tts = true; });
+  on('ttsDone', function(d){ finishSpeak(d.id, true); });
+  on('ttsError', function(d){ finishSpeak(d.id, false); });
+
+  Native.speak = function(text, langTag, onDone){
+    var s = String(text == null ? '' : text);
+    var done = false;
+    function end(ok){
+      if(done) return;
+      done = true;
+      if(onDone) onDone(ok);
+    }
+    var guard = setTimeout(function(){ end(false); }, Math.max(4000, Math.min(20000, s.length * 260)));
+    var id = '';
+    try { id = B.speak(s, String(langTag || 'ko-KR')); } catch(e){ id = ''; }
+    if(!id){ clearTimeout(guard); end(false); return; }
+    speakWait[id] = function(ok){ clearTimeout(guard); end(ok); };
+  };
+  Native.stopSpeech = function(){ try { if(B.stopSpeaking) B.stopSpeaking(); } catch(e){} };
+
+  /* ---------- 음성인식 (Web Speech API 흉내) ---------- */
+  if(Native.sr){
+    function NSR(){
+      this.lang = 'ko-KR';
+      this.continuous = false;
+      this.interimResults = true;
+      this.maxAlternatives = 1;
+      this.onstart = null; this.onresult = null; this.onerror = null; this.onend = null;
+      this._live = false;
+    }
+    NSR.current = null;
+    NSR.prototype.start = function(){
+      NSR.current = this;
+      this._live = true;
+      try { B.startListening(String(this.lang || 'ko-KR'), !!this.continuous, true); }
+      catch(e){
+        this._live = false;
+        if(this.onerror) this.onerror({ error:'other', message:String(e) });
+        if(this.onend) this.onend();
+      }
+    };
+    NSR.prototype.stop = function(){ try { B.stopListening(); } catch(e){} };
+    NSR.prototype.abort = function(){
+      this._live = false;
+      try { B.cancelListening(); } catch(e){}
+    };
+    window.SpeechRecognition = NSR;
+    window.webkitSpeechRecognition = NSR;
+
+    function live(){
+      var s = NSR.current;
+      return (s && s._live) ? s : null;
+    }
+    function result(isFinal, text){
+      return { resultIndex:0, results:[ { isFinal: !!isFinal, 0:{ transcript: text || '' }, length:1 } ] };
+    }
+    on('srStart', function(){ var s = live(); if(s && s.onstart) s.onstart(); });
+    on('srPartial', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(false, d.text)); });
+    on('srFinal', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(true, d.text)); });
+    on('srError', function(d){ var s = live(); if(s && s.onerror) s.onerror({ error: d.code || 'other', message: d.message || '' }); });
+    on('srEnd', function(){
+      var s = live();
+      if(!s) return;
+      s._live = false;
+      if(s.onend) s.onend();
+    });
+  }
+})();
+</script>
 
 <script>
 (function(){
@@ -328,12 +507,14 @@
                  '사진 찍어 주세요','천천히 말해 주세요','계산서 주세요','도와주세요','물 한 병 주세요'];
 
   var $ = function(id){ return document.getElementById(id); };
+  // 안드로이드 앱 안에서만 값이 들어온다 (웹에서는 null → 기존 방식 그대로)
+  var AND = (window.AndroidNative && window.AndroidNative.ok) ? window.AndroidNative : null;
   var input=$('input'), out=$('out'), roman=$('roman'), errEl=$('err'),
       srcLabel=$('srcLabel'), tgtLabel=$('tgtLabel'), outLang=$('outLang'),
       detectTag=$('detectTag'), langGrid=$('langGrid'),
       recentWrap=$('recentWrap'), recentEl=$('recent'), toastEl=$('toast');
 
-  var sl='auto', tl='auto', lastForeign='en', timer=null, last={q:'',text:''}, sheetFor='tgt', pristine=true;
+  var sl='auto', tl='auto', lastForeign='en', timer=null, last={q:'',text:'',to:'en'}, sheetFor='tgt', pristine=true;
 
   try{
     if(!localStorage.getItem('v20_default')){
@@ -462,7 +643,20 @@
     });
   }
 
+  // 앱(안드로이드)에서는 기기 안 번역을 먼저 쓰고, 그 언어를 못 하면 인터넷 번역으로 넘어간다
   function translateQ(q, from, to){
+    var f = langInfo(from).mm, t = langInfo(to).mm;
+    if(AND){
+      if(AND.prepare) AND.prepare(f, t);
+      if(AND.translate && AND.translateText){
+        return AND.translateText(q, f, t).catch(function(){ return webTranslateQ(q, from, to); });
+      }
+    }
+    return webTranslateQ(q, from, to);
+  }
+
+  // 웹(크롬·사파리) 번역: 구글 → MyMemory 순서
+  function webTranslateQ(q, from, to){
     var f = langInfo(from).mm, t = langInfo(to).mm;
     return gtxTranslate(q, f, t).catch(function(){
       if(f !== 'en' && t !== 'en'){
@@ -502,7 +696,7 @@
       .then(function(text){
         text = (text || '').trim() || q;
         out.textContent = text;
-        last.q = q; last.text = text;
+        last.q = q; last.text = text; last.to = to;
         detectTag.textContent = flipped
           ? langInfo(from).name + ' → 한국어'
           : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
@@ -700,7 +894,7 @@
   });
 
   // ---- 읽어 주기 ----
-  var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var canSpeak = (AND && AND.tts) || (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
   if(!canSpeak) $('speakBtn').hidden = true;
 
   function findVoice(lang){
@@ -720,6 +914,11 @@
   if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
 
   function speakText(text, code, onDone){
+    // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
+    if(AND && AND.tts){
+      AND.speak(text, langInfo(code).speak || 'ko-KR', function(){ if(onDone) onDone(); });
+      return;
+    }
     var finished = false;
     function finish(){ if(finished) return; finished = true; if(onDone) onDone(); }
     if(!canSpeak){ finish(); return; }
@@ -744,7 +943,12 @@
   function speakOut(){
     var text = out.textContent || '';
     if(!text || !canSpeak) return;
-    var code = (outLang.textContent === '한국어') ? 'ko' : tl;
+    // 'auto' 를 넘기면 엉뚱한 목소리로 읽으니, 마지막으로 번역한 목표 언어를 쓴다
+    var code = last.to || ((outLang.textContent === '한국어') ? 'ko' : effectiveForeign());
+    if(!code || code === 'auto'){
+      code = (outLang.textContent === '한국어') ? 'ko' : effectiveForeign();
+    }
+    if(code === 'auto') code = 'en';
     speakText(text, code, null);
   }
   $('speakBtn').addEventListener('click', speakOut);
@@ -837,7 +1041,7 @@
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
           clearMicLock();
-          toast('마이크 권한을 허용해 주세요 (주소창 옆 자물쇠 → 마이크)');
+          toast('마이크 권한을 허용해 주세요');
         }else if(code === 'no-speech'){
           if(!lockedListen) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
         }else if(code !== 'aborted'){
@@ -991,7 +1195,7 @@
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
           dialogOn = false; dialogLabel();
-          toast('마이크 권한을 허용해 주세요 (주소창 옆 자물쇠 → 마이크)');
+          toast('마이크 권한을 허용해 주세요');
         }else if(code === 'no-speech' || code === 'aborted'){
           /* 다시 듣기 */
         }else{
@@ -1034,7 +1238,7 @@
       out.textContent = text;
       outLang.textContent = langInfo(to).name;
       detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
-      last.q = q; last.text = text;
+      last.q = q; last.text = text; last.to = to;
       pushRecent(q, text);
       showEnglish(q, from, to, enReq);
       if(!autoRead){
@@ -1115,6 +1319,99 @@
     b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
     chipBox.appendChild(b);
   });
+
+  // ---- 앱(안드로이드) 안에서만: 오프라인 팩 관리 + 기기 알림 ----
+  if(AND){
+    function langNameByMm(mm){
+      var all = LANGS.concat(ALL_LANGS);
+      for(var i=0;i<all.length;i++){
+        if(all[i].mm === mm || all[i].code === mm) return all[i].name;
+      }
+      return mm || '';
+    }
+
+    var offpack=$('offpack'), offpackBody=$('offpackBody'),
+        offpackToggle=$('offpackToggle'), packNote=$('packNote');
+    var packOpen = true;
+    try{ packOpen = localStorage.getItem('offpack_v1') !== '0'; }catch(e){}
+    function paintPack(){
+      offpackBody.hidden = !packOpen;
+      offpackToggle.textContent = packOpen ? '접기 ▴' : '열기 ▾';
+    }
+    function packSay(msg){ packNote.textContent = msg || ''; }
+    offpack.hidden = false;
+    paintPack();
+    offpackToggle.addEventListener('click', function(){
+      packOpen = !packOpen;
+      paintPack();
+      try{ localStorage.setItem('offpack_v1', packOpen ? '1' : '0'); }catch(e){}
+    });
+
+    // 번역팩: 지금 대화 두 언어 + 한국어를 받아 둔다
+    $('packTranslate').addEventListener('click', function(){
+      var pair = getDialogPair();
+      var want = ['ko', langInfo(pair[0]).mm, langInfo(pair[1]).mm];
+      var seen = {};
+      for(var i=0;i<want.length;i++){
+        if(!want[i] || seen[want[i]]) continue;
+        seen[want[i]] = 1;
+        if(AND.downloadModel) AND.downloadModel(want[i]);
+      }
+      packSay('번역팩을 내려받는 중… 처음 한 번만 받으면 인터넷 없이도 번역돼요.');
+      toast('번역팩 내려받는 중…');
+    });
+
+    // 음성인식 팩: 핸드폰 설정 화면을 열어 준다
+    $('packSpeech').addEventListener('click', function(){
+      if(AND.openSpeechSettings) AND.openSpeechSettings();
+      packSay('설정에서 음성인식 언어팩(오프라인 음성인식)을 받아 두면, 인터넷이 없어도 말한 걸 알아들어요.');
+    });
+
+    // 음성읽기 팩: TTS 음성 데이터 설치 화면을 열어 준다
+    $('packTts').addEventListener('click', function(){
+      if(AND.openTtsInstall) AND.openTtsInstall();
+      packSay('텍스트 음성 변환에서 쓰는 언어의 음성 데이터를 받아 두면, 인터넷이 없어도 읽어 줘요.');
+    });
+
+    window.addEventListener('android:model', function(e){
+      var d = (e && e.detail) || {};
+      var name = langNameByMm(d.lang || d.from);
+      if(d.state === 'start'){
+        packSay(name + ' 팩 내려받는 중…');
+        toast(name + ' 팩 내려받는 중…');
+      }else if(d.state === 'ready'){
+        if(d.first){
+          packSay(name + ' 팩 준비 완료 · 인터넷 없이도 번역돼요');
+          toast(name + ' 팩 준비 완료');
+        }
+      }else if(d.state === 'failed'){
+        packSay(name + ' 팩을 못 받았어요 · 인터넷 번역으로 할게요');
+        toast('오프라인 팩을 못 받았어요');
+      }
+    });
+
+    window.addEventListener('android:intent', function(e){
+      var d = (e && e.detail) || {};
+      if(d.ok === false) toast('설정 화면을 열지 못했어요 · 설정에서 직접 찾아 주세요');
+    });
+
+    window.addEventListener('android:ttsError', function(e){
+      var d = (e && e.detail) || {};
+      if(d.code === -2) toast('이 언어 음성이 핸드폰에 없어요 · 음성읽기 팩을 설치해 주세요');
+    });
+
+    window.addEventListener('android:ttsReady', function(){
+      if(!canSpeak){ canSpeak = true; $('speakBtn').hidden = false; }
+    });
+
+    window.addEventListener('android:mic', function(e){
+      var d = (e && e.detail) || {};
+      if(d.granted && dialogOn && !listening){
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(dialogStart, 200);
+      }
+    });
+  }
 
   paintLangs();
   paintRecent();

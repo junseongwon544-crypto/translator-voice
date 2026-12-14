@@ -1,0 +1,776 @@
+package com.junseongwon.translatorvoice
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewFeature
+import com.google.mlkit.common.model.DownloadConditions
+import com.google.mlkit.common.model.RemoteModelManager
+import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.TranslateRemoteModel
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.Translator
+import com.google.mlkit.nl.translate.TranslatorOptions
+import org.json.JSONObject
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * 통역 카드 — 웹 페이지(sites/translator-voice/index.html)를 그대로 띄우고,
+ * 웹에서 안 되는 세 가지를 기기 안에서 해 준다.
+ *
+ *  1) 번역      : Google ML Kit 기기 안 번역 (언어팩을 한 번 받으면 인터넷 없이 동작)
+ *  2) 음성인식  : WebView 에는 webkitSpeechRecognition 이 없어서 Android SpeechRecognizer 사용
+ *  3) 읽어 주기 : Android TextToSpeech (블루투스 이어폰으로도 출력)
+ *
+ * 웹 페이지는 window.AndroidBridge 가 있을 때만 이 기능을 쓰고,
+ * 없으면(그냥 크롬/사파리) 기존 인터넷 번역·Web Speech 그대로 동작한다.
+ */
+class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
+    private val ui = Handler(Looper.getMainLooper())
+
+    // ---- TTS ----
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private val uttSeq = AtomicInteger(0)
+
+    // ---- 음성인식 ----
+    private var recognizer: SpeechRecognizer? = null
+    private var srGeneration = 0
+    private var micAsked = false
+    private var micDenied = false
+
+    // ---- 번역 ----
+    private val translators = HashMap<String, Translator>()
+    private val packState = HashMap<String, String>()   // 언어코드 -> start | ready | failed
+
+    private companion object {
+        const val REQ_MIC = 1001
+        const val TAG = "TranslatorVoice"
+        const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
+    }
+
+    // =====================================================================
+    //  생명주기
+    // =====================================================================
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this)
+        setContentView(
+            webView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        val s = webView.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true            // localStorage (최근 기록·언어 설정)
+        s.databaseEnabled = true
+        s.allowFileAccess = false
+        s.allowContentAccess = false
+        s.mediaPlaybackRequiresUserGesture = false
+        s.cacheMode = WebSettings.LOAD_DEFAULT
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        s.userAgentString = s.userAgentString + " TranslatorVoiceApp/1.0"
+
+        // 핸드폰이 다크 모드면 페이지도 다크로 (index.html 의 prefers-color-scheme)
+        try {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, true)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "dark mode: ${e.message}")
+        }
+
+        try {
+            webView.setBackgroundColor(android.graphics.Color.parseColor("#F2ECE1"))
+        } catch (e: Exception) {
+            // 무시
+        }
+
+        // assets/index.html 을 https://appassets.androidplatform.net/assets/ 로 서빙
+        // (file:// 대신 https 오리진이라 localStorage·fetch 가 정상 동작한다)
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                if (request == null) return null
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
+
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                val url = request?.url ?: return false
+                if (url.host == "appassets.androidplatform.net") return false
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, url))
+                    true
+                } catch (e: Exception) {
+                    true
+                }
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                Log.d(TAG, "console: ${m.message()} @${m.lineNumber()}")
+                return true
+            }
+        }
+
+        webView.addJavascriptInterface(JsBridge(), "AndroidBridge")
+
+        initTts()
+        askMicIfNeeded()
+
+        // 페이지는 TTS 가 준비된 뒤에 띄운다 (페이지가 canSpeak 을 한 번만 판단하기 때문)
+        // 1.5초 안에 준비되지 않으면 그냥 띄운다.
+        loadPageWhenReady()
+    }
+
+    private fun loadPageWhenReady() {
+        val startedAt = System.currentTimeMillis()
+        fun tick() {
+            if (ttsReady || System.currentTimeMillis() - startedAt > 1500) {
+                webView.loadUrl(PAGE_URL)
+                return
+            }
+            ui.postDelayed({ tick() }, 100)
+        }
+        tick()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        try {
+            webView.onResume()
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
+    override fun onPause() {
+        try {
+            webView.onPause()
+        } catch (e: Exception) {
+            // 무시
+        }
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        srGeneration++
+        destroyRecognizer()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (e: Exception) {
+            // 무시
+        }
+        tts = null
+        ttsReady = false
+        for (t in translators.values) {
+            try {
+                t.close()
+            } catch (e: Exception) {
+                // 무시
+            }
+        }
+        translators.clear()
+        try {
+            webView.removeJavascriptInterface("AndroidBridge")
+            webView.destroy()
+        } catch (e: Exception) {
+            // 무시
+        }
+        super.onDestroy()
+    }
+
+    // =====================================================================
+    //  페이지 → 앱 호출 (window.AndroidBridge)
+    // =====================================================================
+
+    inner class JsBridge {
+
+        @JavascriptInterface
+        fun ping(): String = "ok"
+
+        @JavascriptInterface
+        fun version(): Int = 1
+
+        @JavascriptInterface
+        fun ttsAvailable(): Boolean = ttsReady
+
+        @JavascriptInterface
+        fun speechAvailable(): Boolean = try {
+            SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
+        } catch (e: Exception) {
+            false
+        }
+
+        @JavascriptInterface
+        fun translateAvailable(): Boolean = true
+
+        @JavascriptInterface
+        fun isOnline(): Boolean = isNetworkAvailable()
+
+        @JavascriptInterface
+        fun hasMicPermission(): Boolean =
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+        @JavascriptInterface
+        fun requestMicPermission() {
+            ui.post { askMicIfNeeded() }
+        }
+
+        /** 한 언어의 기기 안 번역 언어팩(약 30MB)을 받는다. 끝나면 'model' 이벤트로 알린다. */
+        @JavascriptInterface
+        fun downloadModel(langCode: String) {
+            val code = TranslateLanguage.fromLanguageTag(langCode)
+            if (code == null) {
+                emit("model", "state" to "failed", "lang" to langCode, "message" to "unsupported")
+                return
+            }
+            ui.post { ensurePack(code, true) }
+        }
+
+        /** 지금 번역 방향에 필요한 언어팩 두 개를 미리 받아 둔다 (이미 받았으면 조용히 넘어간다). */
+        @JavascriptInterface
+        fun prepareModel(from: String, to: String) {
+            val src = TranslateLanguage.fromLanguageTag(from)
+            val tgt = TranslateLanguage.fromLanguageTag(to)
+            ui.post {
+                if (src != null) ensurePack(src, false)
+                if (tgt != null && tgt != src) ensurePack(tgt, false)
+            }
+        }
+
+        /** 구글 오프라인 음성인식 팩을 받을 수 있는 설정 화면을 연다. */
+        @JavascriptInterface
+        fun openOfflineSpeechSettings() {
+            ui.post {
+                val list = listOf(
+                    Intent("com.google.android.voicesearch.VOICE_SEARCH_SETTINGS"),
+                    Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
+                    Intent(Settings.ACTION_INPUT_METHOD_SETTINGS),
+                    Intent(Settings.ACTION_SETTINGS)
+                )
+                openFirst(list, "speech")
+            }
+        }
+
+        /** 기기 안 읽어 주기(TTS) 음성 팩을 설치하는 화면을 연다. */
+        @JavascriptInterface
+        fun openTtsInstall() {
+            ui.post {
+                val list = listOf(
+                    Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+                    Intent("com.android.settings.TTS_SETTINGS"),
+                    Intent("com.android.settings.TTS_SETTINGS").setPackage("com.android.settings"),
+                    Intent(Settings.ACTION_SETTINGS)
+                )
+                openFirst(list, "tts")
+            }
+        }
+
+        /** 기기 안 번역. 성공하면 tr{reqId,text}, 실패하면 tr{reqId,error} 를 page 로 보낸다. */
+        @JavascriptInterface
+        fun translate(text: String, from: String, to: String, reqId: String) {
+            val src = TranslateLanguage.fromLanguageTag(from)
+            val tgt = TranslateLanguage.fromLanguageTag(to)
+            if (src == null || tgt == null) {
+                emit("tr", "reqId" to reqId, "error" to "unsupported")
+                return
+            }
+            if (src == tgt) {
+                emit("tr", "reqId" to reqId, "text" to text)
+                return
+            }
+            ui.post { runTranslate(text, src, tgt, reqId) }
+        }
+
+        /** 읽어 주기. 시작하면 utteranceId 를 돌려주고, 끝나면 ttsDone/ttsError 로 알린다. */
+        @JavascriptInterface
+        fun speak(text: String, langTag: String): String {
+            val id = "u" + uttSeq.incrementAndGet()
+            ui.post { doSpeak(text, langTag, id) }
+            return id
+        }
+
+        @JavascriptInterface
+        fun stopSpeaking() {
+            ui.post {
+                try {
+                    tts?.stop()
+                } catch (e: Exception) {
+                    // 무시
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun startListening(langTag: String, continuous: Boolean, interim: Boolean) {
+            ui.post { beginListen(langTag, continuing = continuous, wantInterim = interim) }
+        }
+
+        @JavascriptInterface
+        fun stopListening() {
+            ui.post {
+                try {
+                    recognizer?.stopListening()
+                } catch (e: Exception) {
+                    // 무시
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun cancelListening() {
+            ui.post {
+                srGeneration++
+                destroyRecognizer()
+            }
+        }
+    }
+
+    // =====================================================================
+    //  페이지로 보내는 이벤트
+    // =====================================================================
+
+    private fun emit(event: String, vararg data: Pair<String, Any?>) {
+        val o = JSONObject()
+        try {
+            o.put("event", event)
+            for (p in data) {
+                if (p.second != null) o.put(p.first, p.second)
+            }
+        } catch (e: Exception) {
+            return
+        }
+        val json = o.toString()
+        ui.post {
+            try {
+                webView.evaluateJavascript(
+                    "window.__android&&window.__android._emit(${JSONObject.quote(json)})",
+                    null
+                )
+            } catch (e: Exception) {
+                // 무시
+            }
+        }
+    }
+
+    // =====================================================================
+    //  기기 안 번역 (ML Kit)
+    // =====================================================================
+
+    private fun translatorFor(src: String, tgt: String): Translator {
+        val key = "$src->$tgt"
+        translators[key]?.let { return it }
+        val options = TranslatorOptions.Builder()
+            .setSourceLanguage(src)
+            .setTargetLanguage(tgt)
+            .build()
+        val t = Translation.getClient(options)
+        translators[key] = t
+        return t
+    }
+
+    private fun runTranslate(text: String, src: String, tgt: String, reqId: String) {
+        val tr = translatorFor(src, tgt)
+        tr.downloadModelIfNeeded(DownloadConditions.Builder().build())
+            .addOnSuccessListener {
+                tr.translate(text)
+                    .addOnSuccessListener { result ->
+                        emit("tr", "reqId" to reqId, "text" to result)
+                    }
+                    .addOnFailureListener { e ->
+                        emit("tr", "reqId" to reqId, "error" to (e.message ?: "translate_failed"))
+                    }
+            }
+            .addOnFailureListener { e ->
+                emit("tr", "reqId" to reqId, "error" to ("model:" + (e.message ?: "download_failed")))
+            }
+    }
+
+    /** 언어팩 하나를 받아 둔다. force=false 이면 이번 실행에서 이미 시작/완료한 언어는 건너뛴다. */
+    private fun ensurePack(code: String, force: Boolean) {
+        if (!force) {
+            val st = packState[code]
+            if (st == "start" || st == "ready") return
+        }
+        packState[code] = "start"
+        val model = TranslateRemoteModel.Builder(code).build()
+        val manager = RemoteModelManager.getInstance()
+
+        manager.isModelDownloaded(model)
+            .addOnSuccessListener { downloaded ->
+                if (downloaded == true) {
+                    packState[code] = "ready"
+                    emit("model", "state" to "ready", "lang" to code, "first" to false)
+                    return@addOnSuccessListener
+                }
+                emit("model", "state" to "start", "lang" to code)
+                manager.download(model, DownloadConditions.Builder().build())
+                    .addOnSuccessListener {
+                        packState[code] = "ready"
+                        emit("model", "state" to "ready", "lang" to code, "first" to true)
+                    }
+                    .addOnFailureListener { e ->
+                        packState[code] = "failed"
+                        emit(
+                            "model", "state" to "failed", "lang" to code,
+                            "message" to (e.message ?: "download_failed")
+                        )
+                    }
+            }
+            .addOnFailureListener { e ->
+                packState[code] = "failed"
+                emit(
+                    "model", "state" to "failed", "lang" to code,
+                    "message" to (e.message ?: "check_failed")
+                )
+            }
+    }
+
+    // =====================================================================
+    //  읽어 주기 (Android TTS)
+    // =====================================================================
+
+    private fun initTts() {
+        try {
+            tts = TextToSpeech(applicationContext) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    ttsReady = true
+                    emit("ttsReady")
+                    try {
+                        tts?.setSpeechRate(0.9f)
+                        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {
+                                // 시작 알림은 쓰지 않는다
+                            }
+
+                            override fun onDone(utteranceId: String?) {
+                                emit("ttsDone", "id" to utteranceId)
+                            }
+
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) {
+                                emit("ttsError", "id" to utteranceId, "code" to -1)
+                            }
+
+                            override fun onError(utteranceId: String?, errorCode: Int) {
+                                emit("ttsError", "id" to utteranceId, "code" to errorCode)
+                            }
+                        })
+                    } catch (e: Exception) {
+                        Log.w(TAG, "tts listener: ${e.message}")
+                    }
+                } else {
+                    ttsReady = false
+                    Log.w(TAG, "TTS 초기화 실패: $status")
+                }
+            }
+        } catch (e: Exception) {
+            ttsReady = false
+            Log.w(TAG, "TTS 생성 실패: ${e.message}")
+        }
+    }
+
+    private fun doSpeak(text: String, langTag: String, id: String) {
+        val engine = tts
+        if (engine == null || !ttsReady) {
+            emit("ttsError", "id" to id, "code" to -1)
+            return
+        }
+        val tag = if (langTag.isBlank()) "ko-KR" else langTag
+        val locale = try {
+            Locale.forLanguageTag(tag)
+        } catch (e: Exception) {
+            Locale.KOREAN
+        }
+        val res = try {
+            engine.setLanguage(locale)
+        } catch (e: Exception) {
+            TextToSpeech.LANG_NOT_SUPPORTED
+        }
+        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            emit("ttsError", "id" to id, "code" to -2, "lang" to tag)
+            return
+        }
+        try {
+            engine.setSpeechRate(0.9f)
+            val params = Bundle()
+            params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
+            val r = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
+            if (r != TextToSpeech.SUCCESS) {
+                emit("ttsError", "id" to id, "code" to -3)
+            }
+        } catch (e: Exception) {
+            emit("ttsError", "id" to id, "code" to -1)
+        }
+    }
+
+    // =====================================================================
+    //  음성인식 (Android SpeechRecognizer)
+    // =====================================================================
+
+    private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean) {
+        if (!hasMic()) {
+            askMicIfNeeded()
+            emit("srError", "code" to "not-allowed", "message" to "permission")
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+            return
+        }
+
+        srGeneration++
+        val gen = srGeneration
+        // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
+        emit("srStart")
+
+        val r = recognizer ?: createRecognizer()
+        if (r == null) {
+            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+            return
+        }
+        recognizer = r
+        r.setRecognitionListener(listenerFor(gen))
+
+        val tag = if (langTag.isBlank()) "ko-KR" else langTag
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            // 말이 끝난 걸 빨리 알아채도록 (구글 인식기가 지원하면 반영)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
+            putExtra(
+                RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 700L
+            )
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1000L)
+            // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
+            if (!isNetworkAvailable()) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
+        }
+
+        try {
+            r.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        ui.postDelayed({
+            if (gen != srGeneration) return@postDelayed
+            try {
+                r.startListening(intent)
+            } catch (e: Exception) {
+                emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
+            }
+        }, 90)
+    }
+
+    private fun createRecognizer(): SpeechRecognizer? = try {
+        SpeechRecognizer.createSpeechRecognizer(this)
+    } catch (e: Exception) {
+        Log.w(TAG, "SpeechRecognizer 생성 실패: ${e.message}")
+        null
+    }
+
+    private fun listenerFor(gen: Int): RecognitionListener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {
+            // 시작 알림은 beginListen 에서 이미 보냈다
+        }
+
+        override fun onBeginningOfSpeech() {}
+
+        override fun onRmsChanged(rmsdB: Float) {}
+
+        override fun onBufferReceived(buffer: ByteArray?) {}
+
+        override fun onEndOfSpeech() {}
+
+        override fun onError(error: Int) {
+            if (gen != srGeneration) return
+            val code = when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH,
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no-speech"
+
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "not-allowed"
+                SpeechRecognizer.ERROR_CLIENT,
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "aborted"
+
+                SpeechRecognizer.ERROR_NETWORK,
+                SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"
+
+                SpeechRecognizer.ERROR_AUDIO -> "audio-capture"
+                SpeechRecognizer.ERROR_SERVER -> "service-not-allowed"
+                else -> "other"
+            }
+            emit("srError", "code" to code, "raw" to error)
+            emit("srEnd")
+        }
+
+        override fun onResults(results: Bundle?) {
+            if (gen != srGeneration) return
+            val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull() ?: ""
+            if (text.isNotEmpty()) {
+                emit("srFinal", "text" to text)
+            } else {
+                emit("srError", "code" to "no-speech")
+            }
+            emit("srEnd")
+        }
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            if (gen != srGeneration) return
+            val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull() ?: ""
+            if (text.isNotEmpty()) emit("srPartial", "text" to text)
+        }
+
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+    }
+
+    private fun destroyRecognizer() {
+        val r = recognizer
+        recognizer = null
+        if (r == null) return
+        try {
+            r.setRecognitionListener(null)
+        } catch (e: Exception) {
+            // 무시
+        }
+        try {
+            r.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        try {
+            r.destroy()
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
+    // =====================================================================
+    //  권한 · 네트워크 · 인텐트 도우미
+    // =====================================================================
+
+    private fun hasMic(): Boolean =
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun askMicIfNeeded() {
+        if (hasMic()) {
+            emit("mic", "granted" to true)
+            return
+        }
+        if (micDenied) {
+            // 한 번 거절했으면 다시 못 묻는다. 앱 설정 화면을 열어 준다.
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (e: Exception) {
+                // 무시
+            }
+            return
+        }
+        if (micAsked) return
+        micAsked = true
+        try {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+        } catch (e: Exception) {
+            Log.w(TAG, "권한 요청 실패: ${e.message}")
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        val granted = grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        micDenied = !granted
+        emit("mic", "granted" to granted)
+    }
+
+    private fun isNetworkAvailable(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        return try {
+            val active = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(active) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (e: Exception) {
+            true
+        }
+    }
+
+    private fun openFirst(intents: List<Intent>, kind: String) {
+        for (raw in intents) {
+            val i = Intent(raw).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(i)
+                emit("intent", "kind" to kind, "ok" to true, "action" to (i.action ?: ""))
+                return
+            } catch (e: Exception) {
+                // 다음 후보로
+            }
+        }
+        emit("intent", "kind" to kind, "ok" to false)
+    }
+}
