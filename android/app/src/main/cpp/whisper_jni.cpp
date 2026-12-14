@@ -10,6 +10,7 @@
 #include <jni.h>
 #include <android/log.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cctype>
 #include <cstring>
@@ -89,6 +90,78 @@ static bool is_noise_text(const std::string & t) {
         }
     }
     return false;
+}
+
+// ---- decoder 되풀이(loop) 접기 ------------------------------------------------
+// Whisper 가 같은 말을 연달아 15번 뱉는 경우가 있다.
+//   "내가 하는 말 잘 들어. 내가 하는 말 잘 들어. …" → "내가 하는 말 잘 들어."
+// 문장 단위와 '같은 토막' 단위로, 붙어 있는 되풀이를 하나만 남긴다.
+static bool ends_sentence_at(const std::string & s, size_t i) {
+    const char c = s[i];
+    if (c == '.' || c == '!' || c == '?' || c == '\n' || c == '\r') return true;
+    // 。(E3 80 82) ！(EF BC 81) ？(EF BC 9F)
+    if (i >= 2) {
+        const unsigned char a = (unsigned char) s[i - 2];
+        const unsigned char b = (unsigned char) s[i - 1];
+        const unsigned char d = (unsigned char) s[i];
+        if (a == 0xE3 && b == 0x80 && d == 0x82) return true;
+        if (a == 0xEF && b == 0xBC && (d == 0x81 || d == 0x9F)) return true;
+    }
+    return false;
+}
+
+// 바로 앞과 같은 문장이 또 나오면 버린다 (문장 부호 포함 문장 단위)
+static std::string collapse_same_sentences(const std::string & in) {
+    std::vector<std::string> parts;
+    std::string cur;
+    for (size_t i = 0; i < in.size(); i++) {
+        cur += in[i];
+        if (ends_sentence_at(in, i)) { parts.push_back(cur); cur.clear(); }
+    }
+    if (!cur.empty()) parts.push_back(cur);
+
+    std::string out;
+    std::string prev_norm;
+    for (const std::string & part : parts) {
+        const std::string n = norm_text(part);
+        if (!prev_norm.empty() && n.size() >= 6 && n == prev_norm) continue;
+        out += part;
+        prev_norm = n;
+    }
+    return out;
+}
+
+// 6바이트 이상 같은 토막이 연달아 나오면 첫 번째만 남긴다 (문장 부호 없이 이어진 되풀이도 접힌다)
+static std::string collapse_same_phrases(const std::string & in) {
+    std::string s = in;
+    for (int guard = 0; guard < 32; guard++) {
+        bool changed = false;
+        const size_t n = s.size();
+        for (size_t len = n / 2; len >= 6; len--) {
+            for (size_t start = 0; start + len * 2 <= n; start++) {
+                size_t k = 1;
+                while (start + len * (k + 1) <= n &&
+                       s.compare(start, len, s, start + len * k, len) == 0) {
+                    k++;
+                }
+                if (k >= 2) {
+                    s.erase(start + len, len * (k - 1));   // 첫 번째만 남기고 나머지 되풀이를 지운다
+                    changed = true;
+                    break;
+                }
+            }
+            if (changed) break;
+        }
+        if (!changed) break;
+    }
+    return s;
+}
+
+static std::string dedupe_repeats(const std::string & in) {
+    std::string s = collapse_same_sentences(in);
+    s = collapse_same_phrases(s);
+    s = collapse_same_sentences(s);   // 접힌 뒤 다시 겹친 문장 정리
+    return trim_text(s);
 }
 
 extern "C" {
@@ -181,7 +254,10 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
     p.n_threads        = n_threads > 0 ? n_threads : 6;
     p.audio_ctx        = audio_ctx;             // 위에서 계산한 인코더 창
     p.no_context       = true;                  // 이전 문장을 프롬프트로 쓰지 않는다
-    p.single_segment   = true;                  // 짧은 발화는 한 덩어리로 (streaming)
+    p.single_segment   = false;                 // 한 덩어리로 몰면 문장 끝(EOT)을 못 내고 같은 말을 되풀이한다 → 여러 조각으로 끊게 둔다
+    p.max_tokens       = std::max(24, std::min(128, (int) (secs * 14.0) + 16));  // 2초 말은 최대 44토큰 — 되풀이로 200토큰까지 가는 것을 막는다
+    p.entropy_thold    = 2.4f;                  // 되풀이가 심한 출력은 버린다
+    p.logprob_thold    = -1.0f;
     p.no_timestamps    = true;
     p.suppress_blank   = true;
     p.suppress_nst     = true;
@@ -217,6 +293,12 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
             if (t != nullptr) out += t;
         }
         out = trim_text(out);
+        // decoder 되풀이("내가 하는 말 잘 들어. …" ×15) 를 하나로 접는다
+        const std::string folded = dedupe_repeats(out);
+        if (folded.size() != out.size()) {
+            LOGI("repeat folding: %zu -> %zu chars", out.size(), folded.size());
+            out = folded;
+        }
         LOGI("transcribe %d segs, %zu chars, %lld ms", segs, out.size(),
              (long long) (clock() * 1000 / CLOCKS_PER_SEC) - t0);
 
