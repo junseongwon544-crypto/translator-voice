@@ -274,7 +274,6 @@
         <button id="fontUp" aria-label="글씨 크게">가+</button>
         <span class="ttsgroup">
           <button id="speakBtn">🔊 읽기</button>
-          <select id="voiceSel" aria-label="목소리"><option value="">🎙️기본</option></select>
           <select id="rateSel" aria-label="읽기 속도">
             <option value="0.7">0.7x</option>
             <option value="0.9" selected>0.9x</option>
@@ -635,7 +634,6 @@
     if(!keepOut) outLang.textContent = tl==='auto' ? langInfo(effectiveForeign()).name : langInfo(tl).name;
     $('mic2Label').textContent = langInfo(effectiveForeign()).name + ' 듣기 (누르고 말하기)';
     if(typeof dialogLabel === 'function'){ dialogLabel(); }
-    if(typeof populateVoices === 'function'){ populateVoices(); }
   }
 
   function toast(msg){
@@ -988,10 +986,8 @@
   var canSpeak = (AND && AND.tts) || (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
   if(!canSpeak) $('speakBtn').hidden = true;
 
-  var voiceSel = $('voiceSel'), rateSel = $('rateSel');
-  var voicePref = {}, ttsRate = 0.9;
+  var rateSel = $('rateSel'), ttsRate = 0.9;
   try{
-    voicePref = JSON.parse(localStorage.getItem('voice_pref_v1') || '{}') || {};
     var savedRate = parseFloat(localStorage.getItem('tts_rate_v1'));
     if(savedRate >= 0.6 && savedRate <= 1.5) ttsRate = savedRate;
   }catch(e){}
@@ -1005,56 +1001,11 @@
     });
   }
 
-  function voiceLangCode(){
-    // 언어를 바꿨을 때도 지금 상대 언어의 목소리 목록을 보여 준다
-    var c = effectiveForeign();
-    if(!c || c === 'auto' || c === 'ko') c = (lastForeign && lastForeign !== 'ko') ? lastForeign : 'en';
-    return langInfo(c).speak || 'en-US';
-  }
-
-  function populateVoices(){
-    if(!voiceSel || !('speechSynthesis' in window)) return;
-    var voices = [];
-    try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){}
-    var want = voiceLangCode().toLowerCase().slice(0,2);
-    var list = [];
-    for(var i=0;i<voices.length;i++){
-      if(((voices[i].lang||'').toLowerCase()).indexOf(want) === 0) list.push(voices[i]);
-    }
-    voiceSel.innerHTML = '';
-    var defOpt = document.createElement('option');
-    defOpt.value = '';
-    defOpt.textContent = list.length ? ('🎙️기본(' + list.length + ')') : '🎙️기본';
-    voiceSel.appendChild(defOpt);
-    for(var j=0;j<list.length;j++){
-      var o = document.createElement('option');
-      o.value = list[j].name;
-      o.textContent = list[j].name.replace(/Microsoft |Google /g, '');
-      voiceSel.appendChild(o);
-    }
-    var saved = voicePref[want] || '';
-    if(saved){ voiceSel.value = saved; }
-  }
-  if(voiceSel){
-    voiceSel.addEventListener('change', function(){
-      var want = voiceLangCode().toLowerCase().slice(0,2);
-      voicePref[want] = voiceSel.value;
-      try{ localStorage.setItem('voice_pref_v1', JSON.stringify(voicePref)); }catch(e){}
-      toast(voiceSel.value ? '목소리 변경됨' : '기본 목소리로 설정');
-    });
-  }
-
   function findVoice(lang){
     try{
       var voices = window.speechSynthesis.getVoices() || [];
       if(!voices.length) return undefined;          // 아직 목록이 안 왔을 때는 판단하지 않음
       var want = lang.toLowerCase();
-      var chosen = voicePref[want.slice(0,2)];
-      if(chosen){
-        for(var c=0;c<voices.length;c++){
-          if(voices[c].name === chosen) return voices[c];
-        }
-      }
       for(var i=0;i<voices.length;i++){
         if(((voices[i].lang||'').toLowerCase().replace('_','-')) === want) return voices[i];
       }
@@ -1064,13 +1015,7 @@
       return null;                                   // 목록은 있는데 해당 언어가 없음
     }catch(e){ return undefined; }
   }
-  if('speechSynthesis' in window){
-    try{
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-      setTimeout(populateVoices, 300);
-    }catch(e){}
-  }
+  if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
 
   function speakText(text, code, onDone){
     // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
