@@ -11,6 +11,7 @@
 #include <android/log.h>
 
 #include <cmath>
+#include <cctype>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -35,13 +36,45 @@ static std::string trim_text(const std::string & in) {
 }
 
 // Whisper 가 무음에서 자주 뱉는 대표 문구들 — 실제 말이 아니므로 버린다
+static std::string norm_text(const std::string & in) {
+    std::string out;
+    for (char c : in) {
+        if (c == '.' || c == ',' || c == '!' || c == '?' || c == '"' || c == '\'' ||
+            c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '-')
+            continue;
+        out += (char) std::tolower((unsigned char) c);
+    }
+    return out;
+}
+
 static bool is_noise_text(const std::string & t) {
     static const char * noise[] = {
             "[BLANK_AUDIO]", "(silence)", "[silence]", "(무음)", "[음악]", "[Music]",
             "(music)", "[SOUND]", "(sound)", "...", "…", "[ Silence ]", "(Silence)",
+            // 무음 구간에서 되돌이로 나오던 대표 환각 문구 (한국어·영어)
+            "감사합니다", "고맙습니다", "감사합니다.", "고맙습니다.",
+            "시청해주셔서 감사합니다", "시청해 주셔서 감사합니다", "구독과 좋아요 부탁드립니다",
+            "다음 영상에서 만나요", "자막 제공", "자막제공", "한국어 자막", "MBC 뉴스", "KBS 뉴스",
+            "Thank you.", "Thank you", "Thanks for watching.", "Thanks for watching!",
+            "Thank you for watching.", "Please subscribe.", "Subtitles by the Amara.org community",
     };
-    for (const char * n : noise) {
-        if (t == n) return true;
+    const std::string n = norm_text(t);
+    if (n.empty()) return true;
+    for (const char * s : noise) {
+        if (t == s) return true;
+        if (n == norm_text(s)) return true;
+    }
+    // 같은 짧은 토막이 계속 반복되는 환각 ("감사합니다 감사합니다 감사합니다 …") 도 버린다
+    // 공백 없이 이어 붙인 글자가 같은 2~8글자 덩어리의 반복이면 환각으로 본다.
+    if (n.size() >= 6) {
+        for (size_t len = 2; len <= 8 && len * 2 <= n.size(); len++) {
+            if (n.size() % len != 0) continue;
+            bool same = true;
+            for (size_t i = len; i < n.size() && same; i++) {
+                if (n[i] != n[i % len]) same = false;
+            }
+            if (same) return true;
+        }
     }
     return false;
 }
@@ -161,6 +194,13 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
         std::string out;
         const int segs = whisper_full_n_segments(ctx);
         for (int i = 0; i < segs; i++) {
+            // 무음·잡음 구간에서 Whisper 가 지어내는 문장(환각)을 버린다:
+            // 모델이 스스로 "이 구간은 말소리가 아니다"라고 본 확률이 높으면 그 세그먼트는 건너뛴다.
+            const float no_speech = whisper_full_get_segment_no_speech_prob(ctx, i);
+            if (no_speech > 0.60f) {
+                LOGI("seg %d dropped: no_speech_prob=%.2f", i, no_speech);
+                continue;
+            }
             const char * t = whisper_full_get_segment_text(ctx, i);
             if (t != nullptr) out += t;
         }

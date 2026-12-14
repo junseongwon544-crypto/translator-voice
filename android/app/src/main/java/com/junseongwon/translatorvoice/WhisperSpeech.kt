@@ -37,7 +37,9 @@ class WhisperSpeech(private val context: Context) {
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
         private const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
-        private const val MIN_VOICED_MS = 200               // 이보다 짧으면 "못 들었어요"
+        private const val MIN_VOICED_MS = 250               // 이보다 짧으면 "못 들었어요" (숨소리·잡음을 발화로 안 친다)
+        private const val VOICED_DB = -42.0                 // 이보다 조용하면 말소리 아님 (예전 -50dB 는 방 바닥 소음도 통과했다)
+        private const val NOISE_MARGIN_DB = 10.0            // 주변 소음보다 이만큼 커야 발화로 본다
         private const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
         private const val TAIL_MS = 380
     }
@@ -154,7 +156,7 @@ class WhisperSpeech(private val context: Context) {
 
                 elapsedMs += n * 1000L / SAMPLE_RATE
                 val db = frameDb(copy)
-                if (db > noiseDb + 8.0 || db > -50.0) {
+                if (db > noiseDb + NOISE_MARGIN_DB && db > VOICED_DB) {
                     if (!speechFound) {
                         speechFound = true
                         speechStartMs = max(0L, elapsedMs - 100L)
