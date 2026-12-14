@@ -177,12 +177,12 @@
     box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:80;display:flex;flex-direction:column;
     padding-bottom:env(safe-area-inset-bottom)}
   .mapdrawer[hidden]{display:none}
-  .maphead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .maphead input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
-    border-radius:10px;padding:7px 10px;font-family:inherit;font-size:13px;outline:none}
-  .maphead button,.maphead a{border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12px;font-weight:800;
-    cursor:pointer;text-decoration:none;white-space:nowrap}
+  .maphead{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .maphead input{flex:1;min-width:80px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:7px 8px;font-family:inherit;font-size:12.5px;outline:none}
+  .maphead button,.maphead a,.maphead select{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:7px 7px;font-family:inherit;font-size:12px;font-weight:800;
+    cursor:pointer;text-decoration:none;white-space:nowrap;outline:none}
   .maphead .mapgo{background:var(--accent);border-color:var(--accent);color:#fff}
   .mapframe{flex:1;width:100%;border:0;background:var(--bg)}
   .promodal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;
@@ -306,10 +306,15 @@
 <div class="mapdrawer" id="mapDrawer" hidden>
   <div class="maphead">
     <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
+    <select id="mapVoiceLang" aria-label="지도 음성 언어">
+      <option value="ko-KR">한</option>
+      <option value="foreign">상대</option>
+      <option value="en-US">영</option>
+    </select>
     <button type="button" id="mapVoiceBtn" title="말로 검색">🎤</button>
     <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
     <button type="button" id="mapLocBtn" title="내 위치">📍</button>
-    <a id="mapExtLink" href="https://maps.google.com" target="_blank" rel="noopener">↗</a>
+    <a id="mapExtLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener" title="구글 지도 길찾기">🧭</a>
     <button type="button" id="mapCloseBtn">✕</button>
   </div>
   <iframe class="mapframe" id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -1617,7 +1622,7 @@
   function loadMap(q){
     var query = (q || '').trim() || 'Seoul';
     var embedUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&hl=ko&output=embed';
-    var openUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query);
+    var openUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query);
     mapFrame.src = embedUrl;
     mapExtLink.href = openUrl;
   }
@@ -1662,7 +1667,9 @@
       stopDialog();
       stopRecog();
       var mr = new SR();
-      mr.lang = 'ko-KR';
+      var mvl = $('mapVoiceLang');
+      var mvVal = mvl ? mvl.value : 'ko-KR';
+      mr.lang = (mvVal === 'foreign') ? (langInfo(effectiveForeign()).speak || 'en-US') : mvVal;
       mr.interimResults = true;
       mr.continuous = false;
       mapRecog = mr;
