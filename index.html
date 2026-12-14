@@ -281,6 +281,15 @@
   <header>
     <div class="brand"><i></i><span class="bname jblogo"><span class="jbw"><b>June</b><small>준</small></span><span class="jbw"><b>bee</b><small>비</small></span><span class="jbee">🐝</span><span class="jbtail">된 해외여행</span></span>
       <div class="topacts">
+        <select class="mapbtn" id="uiLangSel" aria-label="App Language" style="padding:5px 6px;font-size:11.5px;outline:none">
+          <option value="ko">🌐 한국어</option>
+          <option value="en">🌐 English</option>
+          <option value="th">🌐 ไทย</option>
+          <option value="ja">🌐 日本語</option>
+          <option value="zh">🌐 中文</option>
+          <option value="vi">🌐 Tiếng Việt</option>
+          <option value="ru">🌐 Русский</option>
+        </select>
         <button type="button" class="probtn" id="proBtn">💎 Pro 앱</button>
         <button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button>
       </div>
@@ -397,7 +406,7 @@
   </section>
 
   <section>
-    <h2>자주 쓰는 말 · 눌러서 바로</h2>
+    <h2 id="phraseHeading">자주 쓰는 말 · 눌러서 바로</h2>
     <div class="phraseadd">
       <input id="phraseInput" type="text" placeholder="직접 추가할 말 쓰기 (예: 고수 빼주세요)" autocomplete="off">
       <button type="button" id="phraseAddBtn">+ 저장</button>
@@ -407,7 +416,7 @@
   </section>
 
   <section class="recent" id="recentWrap" hidden>
-    <h2>방금 한 말</h2>
+    <h2 id="recentHeading">방금 한 말</h2>
     <div id="recent"></div>
   </section>
   <div class="pad"></div>
@@ -1509,7 +1518,8 @@
 
   function paintAutoRead(){
     autoReadBtn.classList.toggle('on', autoRead);
-    autoReadBtn.textContent = autoRead ? '🔊 번역되면 자동으로 읽어 줌 · 켜짐' : '🔇 자동 읽기 꺼짐';
+    if(typeof uiT === 'function') autoReadBtn.textContent = autoRead ? uiT('readOn') : uiT('readOff');
+    else autoReadBtn.textContent = autoRead ? '🔊 번역되면 자동으로 읽어 줌 · 켜짐' : '🔇 자동 읽기 꺼짐';
   }
   autoReadBtn.addEventListener('click', function(){
     autoRead = !autoRead;
@@ -1538,7 +1548,7 @@
     if($('waitSel2')) $('waitSel2').hidden = dialogOn;
     if($('midTurnBtn')) $('midTurnBtn').hidden = !dialogOn;
     if(!dialogOn){
-      dialogBtn.textContent = '🔁 자동 대화 모드 (꺼짐)';
+      dialogBtn.textContent = (typeof uiT === 'function') ? uiT('autoOff') : '🔁 자동 대화 모드 (꺼짐)';
       dialogSwitch.hidden = true;
       updateMicLangHint();
       return;
@@ -1546,7 +1556,7 @@
     var toCode = dialogOther(listenLang);
     var from = langInfo(listenLang).name;
     var to = langInfo(toCode).name;
-    dialogBtn.textContent = '🔁 자동모드(켜짐) 듣는중 · ' + from + ' → ' + to;
+    dialogBtn.textContent = ((typeof uiT === 'function') ? uiT('autoOn') : '🔁 자동모드(켜짐) 듣는중') + ' · ' + from + ' → ' + to;
     dialogSwitch.hidden = false;
     dialogSwitch.textContent = langInfo(toCode).fl;
     updateMicLangHint();
@@ -1811,6 +1821,101 @@
     });
   }
   renderPhrases();
+
+  // ---- 전체 앱 화면 언어 (다국어 UI) ----
+  var UI_I18N = {
+    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요'},
+    en: {pro:'💎 Pro App', map:'🗺️ Map', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here'},
+    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่'},
+    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください'},
+    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容'},
+    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây'},
+    ru: {pro:'💎 Pro', map:'🗺️ Карта', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст'}
+  };
+  var uiLang = 'ko';
+  try{
+    var savedUi = localStorage.getItem('ui_lang_v1');
+    if(savedUi) uiLang = savedUi;
+  }catch(e){}
+  (function fillUiLangSel(){
+    var s = $('uiLangSel'); if(!s) return;
+    var all = LANGS.concat(ALL_LANGS), seen = {};
+    s.innerHTML = '';
+    for(var i=0;i<all.length;i++){
+      var item = all[i];
+      if(!item || seen[item.code]) continue;
+      seen[item.code] = true;
+      var opt = document.createElement('option');
+      opt.value = item.code;
+      opt.textContent = '🌐 ' + item.name;
+      s.appendChild(opt);
+    }
+  })();
+  function uiT(k){ return (UI_I18N[uiLang] && UI_I18N[uiLang][k]) || UI_I18N.en[k] || UI_I18N.ko[k] || ''; }
+  function loadDynamicUiPack(code){
+    if(UI_I18N[code]) return Promise.resolve(UI_I18N[code]);
+    try{
+      var cached = JSON.parse(localStorage.getItem('ui_pack_' + code) || 'null');
+      if(cached && cached.hold){ UI_I18N[code] = cached; return Promise.resolve(cached); }
+    }catch(e){}
+    var keys = Object.keys(UI_I18N.en);
+    var joined = keys.map(function(k){ return UI_I18N.en[k]; }).join('\n');
+    toast('화면 언어를 준비하고 있어요…');
+    return translateQ(joined, 'en', code).then(function(res){
+      var lines = String(res || '').split('\n');
+      var pack = {};
+      for(var i=0;i<keys.length;i++){
+        pack[keys[i]] = (lines[i] && lines[i].trim()) ? lines[i].trim() : UI_I18N.en[keys[i]];
+      }
+      UI_I18N[code] = pack;
+      try{ localStorage.setItem('ui_pack_' + code, JSON.stringify(pack)); }catch(e){}
+      return pack;
+    }).catch(function(){ return UI_I18N.en; });
+  }
+  function applyUiLang(code){
+    if(code) uiLang = code;
+    try{ localStorage.setItem('ui_lang_v1', uiLang); }catch(e){}
+    if($('uiLangSel')) $('uiLangSel').value = uiLang;
+    if(!UI_I18N[uiLang]){
+      loadDynamicUiPack(uiLang).then(function(){ applyUiLang(uiLang); });
+      return;
+    }
+    var map = [
+      ['proBtn','pro'], ['mapToggleBtn','map'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
+      ['micLockLabel','lock'], ['micLockLabel2','lock'], ['camBtn','cam'], ['imgBtn','img'], ['aiBtn','ai'],
+      ['midTurnBtn','mid'], ['speakBtn','speak'], ['copyBtn','copy'], ['phraseHeading','phTitle'],
+      ['phraseAddBtn','phAdd'], ['phraseClearBtn','phClr'], ['recentHeading','recTitle']
+    ];
+    for(var i=0;i<map.length;i++){
+      var el = $(map[i][0]);
+      if(el) el.textContent = uiT(map[i][1]);
+    }
+    if($('phraseInput')) $('phraseInput').placeholder = uiT('phIn');
+    if($('out') && $('out').classList.contains('empty')) $('out').textContent = uiT('outEmpty');
+    if($('input') && (typeof dialogOn === 'undefined' || !dialogOn)) $('input').placeholder = uiT('inPh');
+    ['waitSel','waitSel2'].forEach(function(id){
+      var s = $(id); if(!s) return;
+      var vals = ['0.5s','0.7s','1s','2s'];
+      var koVals = ['0.5초','0.7초','1초','2초'];
+      for(var j=0;j<s.options.length;j++){
+        s.options[j].textContent = uiT('wait') + ' ' + (uiLang === 'ko' ? koVals[j] : vals[j]);
+      }
+    });
+    if($('rateSel')){
+      var rs = $('rateSel');
+      var rVals = ['0.7x','0.9x','1.1x','1.3x'];
+      for(var k=0;k<rs.options.length;k++){
+        rs.options[k].textContent = uiT('spd') + ' ' + rVals[k];
+      }
+    }
+    if(typeof paintAutoRead === 'function') paintAutoRead();
+    if(typeof dialogLabel === 'function') dialogLabel();
+  }
+  if($('uiLangSel')){
+    $('uiLangSel').value = uiLang;
+    $('uiLangSel').addEventListener('change', function(){ applyUiLang(this.value); });
+  }
+  applyUiLang(uiLang);
 
   // ---- 앱(안드로이드) 안에서만: 오프라인 팩 관리 + 기기 알림 ----
   if(AND){
