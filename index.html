@@ -296,6 +296,7 @@
         </select>
         <button type="button" class="probtn" id="proBtn">💎 Pro 앱</button>
         <button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button>
+        <button type="button" class="mapbtn" id="helpBtn">📖 사용법</button>
       </div>
     </div>
     <div class="langbar">
@@ -507,6 +508,26 @@
   </div>
 </div>
 
+<div class="modal" id="helpModal" hidden>
+  <div class="mbox" style="max-height:86vh;overflow:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <h3 id="helpTitle" style="margin:0">📖 June bee 🐝 사용설명서</h3>
+      <select id="helpLangSel" aria-label="Guide Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 7px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;max-width:130px"></select>
+    </div>
+    <div id="helpBody" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink);margin-bottom:12px"></div>
+    <div style="border-top:1px dashed var(--line);padding-top:10px;margin-bottom:10px">
+      <div id="fbTitle" style="font-size:13px;font-weight:800;margin-bottom:6px">✉️ 수정 건의 · 이메일 보내기</div>
+      <textarea id="fbInput" rows="3" placeholder="불편한 점이나 추가했으면 하는 기능을 적어 주세요" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;font-family:inherit;font-size:12.5px;outline:none;resize:vertical;margin-bottom:6px"></textarea>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="fbSendBtn" style="flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 10px;cursor:pointer">📩 이메일로 건의 보내기</button>
+        <button type="button" id="fbCopyBtn" class="proclose" style="flex:0 0 auto;width:auto;margin:0;padding:9px 10px">📋 이메일 복사</button>
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px;text-align:center">junseongwon544@gmail.com</div>
+    </div>
+    <button type="button" class="proclose" id="helpCloseBtn">닫기</button>
+  </div>
+</div>
+
 <script>
 /* ------------------------------------------------------------------
    안드로이드 앱 다리 (window.AndroidBridge 가 있을 때만 동작)
@@ -661,13 +682,13 @@
 <script>
 (function(){
   var UI_I18N = {
-    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)'},
-    en: {pro:'💎 Pro App', map:'🗺️ Map', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)'},
-    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)'},
-    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)'},
-    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)'},
-    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)'},
-    ru: {pro:'💎 Pro', map:'🗺️ Карта', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)'}
+    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', help:'📖 사용법', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)'},
+    en: {pro:'💎 Pro App', map:'🗺️ Map', help:'📖 Guide', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)'},
+    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', help:'📖 คู่มือ', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)'},
+    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', help:'📖 使い方', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)'},
+    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', help:'📖 使用说明', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)'},
+    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', help:'📖 Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)'},
+    ru: {pro:'💎 Pro', map:'🗺️ Карта', help:'📖 Гид', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)'}
   };
   var uiLang = 'ko';
   try{
@@ -1923,7 +1944,7 @@
       return;
     }
     var map = [
-      ['proBtn','pro'], ['mapToggleBtn','map'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
+      ['proBtn','pro'], ['mapToggleBtn','map'], ['helpBtn','help'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
       ['micLockLabel','lock'], ['micLockLabel2','lock'], ['camBtn','cam'], ['imgBtn','img'], ['aiBtn','ai'],
       ['midTurnBtn','mid'], ['speakBtn','speak'], ['copyBtn','copy'], ['phraseHeading','phTitle'],
       ['phraseAddBtn','phAdd'], ['phraseClearBtn','phClr'], ['recentHeading','recTitle']
@@ -1962,6 +1983,129 @@
     $('uiLangSel').addEventListener('change', function(){ applyUiLang(this.value); });
   }
   applyUiLang(uiLang);
+
+  // ---- 사용설명서 모달 + 수정 건의 이메일 ----
+  var HELP_PACKS = {
+    ko: {
+      title: '📖 June bee 🐝 사용설명서',
+      s1t: '1. 언어 선택 & 자동 대화 모드',
+      s1b: '위쪽에서 내 언어와 상대 언어를 고르세요. 🔁 자동 대화 모드를 켜면 내 말과 상대 말이 번갈아 자동 번역돼요. 가운데 🔄 턴 바꾸기 버튼으로 언제든 말할 사람을 바꿀 수 있어요.',
+      s2t: '2. 누르고 말하기 & 켜놓기',
+      s2b: '🎤 누르고 말하기는 손가락을 대고 있는 동안 끊기지 않고 계속 듣고, 손을 떼면 바로 번역돼요. 🔒 켜놓기를 누르면 손을 떼도 계속 들으며, 버튼 안의 대기속도(0.5초~2초)만큼 말이 멈추면 자동 번역돼요.',
+      s3t: '3. 사진 번역 & AI 여행 도우미',
+      s3b: '📷 카메라 번역이나 🖼️ 사진 올리기로 메뉴판·표지판을 찍으면 사진 위에 번역이 바로 떠요. Pro 앱의 🤖 AI 도우미는 사진을 올리면 음식·가격·주의점을 음성으로 바로 설명해 줘요.',
+      s4t: '4. 자주 쓰는 말 · 읽기 속도 · 지도',
+      s4b: '자주 쓰는 말을 직접 저장해 터치 한 번으로 말할 수 있어요. 🔊 읽기 옆에서 말하기 속도(0.7x~1.3x)를 고르고, 맨 위 🗺️ 지도를 누르면 화면 반칸에 구글 지도가 열려 음성으로 장소를 찾고 길찾기로 바로 연결돼요.',
+      fbTitle: '✉️ 수정 건의 · 이메일 보내기',
+      fbPh: '불편한 점이나 추가했으면 하는 기능을 적어 주세요',
+      fbSend: '📩 이메일로 건의 보내기',
+      fbCopy: '📋 이메일 복사',
+      close: '닫기'
+    },
+    en: {
+      title: '📖 June bee 🐝 User Guide',
+      s1t: '1. Languages & Auto Dialog Mode',
+      s1b: 'Pick your two languages at the top. Turn on 🔁 Auto Dialog to translate back-and-forth automatically, or tap 🔄 Switch Turn in the middle anytime.',
+      s2t: '2. Hold to Talk & Lock Mode',
+      s2b: 'Hold 🎤 Hold to Talk while speaking—it translates when you release. Tap 🔒 Lock for hands-free listening; it translates automatically after your chosen Wait delay (0.5s–2s) inside the button.',
+      s3t: '3. Photo Translation & AI Travel Guide',
+      s3b: 'Use 📷 Camera or 🖼️ Photo to translate signs and menus directly on the image. In the Pro app, 🤖 AI Guide explains dishes, prices, and tips out loud from any photo.',
+      s4t: '4. Quick Phrases · Speed · Map',
+      s4b: 'Save custom phrases to speak with one tap. Adjust voice speed (0.7x–1.3x) next to 🔊 Speak, and tap 🗺️ Map at the top for a half-screen Google Map with voice search and navigation.',
+      fbTitle: '✉️ Suggest an Edit · Email Feedback',
+      fbPh: 'Tell us what feels awkward or what feature you want added',
+      fbSend: '📩 Send Feedback by Email',
+      fbCopy: '📋 Copy Email',
+      close: 'Close'
+    }
+  };
+  (function initHelpModal(){
+    var helpBtn = $('helpBtn'), helpModal = $('helpModal'), helpCloseBtn = $('helpCloseBtn');
+    var helpLangSel = $('helpLangSel'), helpBody = $('helpBody');
+    var fbInput = $('fbInput'), fbSendBtn = $('fbSendBtn'), fbCopyBtn = $('fbCopyBtn');
+    if(!helpBtn || !helpModal) return;
+
+    if(helpLangSel){
+      var all = LANGS.concat(ALL_LANGS), seen = {};
+      helpLangSel.innerHTML = '';
+      for(var i=0;i<all.length;i++){
+        var item = all[i];
+        if(!item || seen[item.code]) continue;
+        seen[item.code] = true;
+        var opt = document.createElement('option');
+        opt.value = item.code;
+        opt.textContent = '🌐 ' + nativeLangName(item.code);
+        helpLangSel.appendChild(opt);
+      }
+    }
+
+    function paintHelpPack(p){
+      if($('helpTitle')) $('helpTitle').textContent = p.title;
+      if(helpBody){
+        helpBody.innerHTML =
+          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s1t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s1b+'</div></div>' +
+          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s2t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s2b+'</div></div>' +
+          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s3t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s3b+'</div></div>' +
+          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s4t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s4b+'</div></div>';
+      }
+      if($('fbTitle')) $('fbTitle').textContent = p.fbTitle;
+      if(fbInput) fbInput.placeholder = p.fbPh;
+      if(fbSendBtn) fbSendBtn.textContent = p.fbSend;
+      if(fbCopyBtn) fbCopyBtn.textContent = p.fbCopy;
+      if(helpCloseBtn) helpCloseBtn.textContent = p.close;
+    }
+
+    function renderHelpLang(code){
+      if(helpLangSel) helpLangSel.value = code;
+      if(HELP_PACKS[code]){ paintHelpPack(HELP_PACKS[code]); return; }
+      try{
+        var cached = JSON.parse(localStorage.getItem('help_pack_' + code) || 'null');
+        if(cached && cached.title && cached.s1t){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
+      }catch(e){}
+      paintHelpPack(HELP_PACKS.en);
+      toast('사용설명서 언어를 준비하고 있어요…');
+      var base = HELP_PACKS.en, keys = Object.keys(base), pack = {};
+      var chain = Promise.resolve();
+      keys.forEach(function(k){
+        chain = chain.then(function(){
+          return translateQ(base[k], 'en', code).then(function(res){
+            var t = String(res || '').trim();
+            pack[k] = t || base[k];
+          }).catch(function(){ pack[k] = base[k]; });
+        });
+      });
+      chain.then(function(){
+        HELP_PACKS[code] = pack;
+        try{ localStorage.setItem('help_pack_' + code, JSON.stringify(pack)); }catch(e){}
+        if(helpLangSel && helpLangSel.value === code) paintHelpPack(pack);
+      });
+    }
+
+    helpBtn.addEventListener('click', function(){
+      helpModal.hidden = false;
+      renderHelpLang(uiLang || 'ko');
+    });
+    if(helpCloseBtn) helpCloseBtn.addEventListener('click', function(){ helpModal.hidden = true; });
+    helpModal.addEventListener('click', function(e){ if(e.target === helpModal) helpModal.hidden = true; });
+    if(helpLangSel) helpLangSel.addEventListener('change', function(){ renderHelpLang(this.value); });
+
+    if(fbSendBtn) fbSendBtn.addEventListener('click', function(){
+      var msg = (fbInput ? fbInput.value : '').trim();
+      if(!msg){ toast('수정 건의 내용을 먼저 적어 주세요'); if(fbInput) fbInput.focus(); return; }
+      var subj = encodeURIComponent('[June bee] 수정 건의');
+      var body = encodeURIComponent(msg + '\n\n---\nApp UI Language: ' + (uiLang || 'ko'));
+      window.location.href = 'mailto:junseongwon544@gmail.com?subject=' + subj + '&body=' + body;
+    });
+    if(fbCopyBtn) fbCopyBtn.addEventListener('click', function(){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText('junseongwon544@gmail.com').then(function(){
+          toast('이메일 주소를 복사했어요: junseongwon544@gmail.com');
+        }).catch(function(){ toast('junseongwon544@gmail.com'); });
+      }else{
+        toast('junseongwon544@gmail.com');
+      }
+    });
+  })();
 
   // ---- 앱(안드로이드) 안에서만: 오프라인 팩 관리 + 기기 알림 ----
   if(AND){
