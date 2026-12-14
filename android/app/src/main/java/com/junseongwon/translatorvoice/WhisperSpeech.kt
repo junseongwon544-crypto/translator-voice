@@ -36,7 +36,7 @@ class WhisperSpeech(private val context: Context) {
         @Volatile var silenceEndMs: Int = 650
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
-        private const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
+        private const val MAX_MS = 10_000                   // 오프라인에서도 10초에서 끊는다 (15초는 너무 오래 기다리게 했다 — v110)
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
         private const val WARMUP_MS = 220L
         /** 소음 바닥은 이보다 크게 잡지 않는다 — 워밍업이 말소리로 오염돼도 첫 문장을 놓치지 않게. */

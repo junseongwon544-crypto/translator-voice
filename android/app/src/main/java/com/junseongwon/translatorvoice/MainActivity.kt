@@ -93,7 +93,12 @@ class MainActivity : Activity() {
     private var speech: WhisperSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private var srGeneration = 0
-    private var srLangTag = "ko-KR"
+    // 지금 듣기 설정 (이어 듣기 중 "말이 없음"일 때 구글 인식기를 다시 걸기 위해 기억해 둔다)
+    private var srLangTag: String = "ko-KR"
+    private var srContinuing = false
+    private var srWantInterim = false
+    // 페이지가 고른 대기속도(ms) — 구글 인식기 무음 판정에도 같이 쓴다 (v110)
+    @Volatile private var whisperSilenceMs = 650
     private var micAsked = false
     private var micDenied = false
 
@@ -749,7 +754,8 @@ class MainActivity : Activity() {
         /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초). */
         @JavascriptInterface
         fun setSilenceMs(ms: Int) {
-            WhisperSpeech.silenceEndMs = ms.coerceIn(300, 5000)
+            whisperSilenceMs = ms.coerceIn(300, 5000)
+            WhisperSpeech.silenceEndMs = whisperSilenceMs
         }
 
         /** 사진 글자 인식 (ML Kit). 결과는 ocr 이벤트로 블록별 글자·좌표 JSON 을 보낸다. */
@@ -1199,16 +1205,29 @@ class MainActivity : Activity() {
             return
         }
 
-        val r = recognizer ?: createRecognizer()
-        if (r == null) {
-            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
-            emit("srEnd")
-            return
+        val existing = recognizer
+        val r: SpeechRecognizer
+        var fresh = false
+        if (existing == null) {
+            val made = createRecognizer()
+            if (made == null) {
+                emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+                emit("srEnd")
+                return
+            }
+            r = made
+            fresh = true                 // 방금 만든 인식기 — 여기에 cancel() 을 걸면 MIUI/HyperOS 에서 ERROR_CLIENT 가 난다
+        } else {
+            r = existing
         }
         recognizer = r
+        srContinuing = continuing
+        srWantInterim = wantInterim
         r.setRecognitionListener(listenerFor(gen))
 
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
+        // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
+        val silenceMs = whisperSilenceMs.toLong().coerceIn(450L, 2000L)
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
@@ -1216,22 +1235,24 @@ class MainActivity : Activity() {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-            // 말이 끝난 걸 빨리 알아채도록 (구글 인식기가 지원하면 반영)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
             putExtra(
-                RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 700L
+                RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs
             )
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 600L)
             // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
             if (!isNetworkAvailable()) {
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             }
         }
 
-        try {
-            r.cancel()
-        } catch (e: Exception) {
-            // 무시
+        // 이미 쓰던 인식기만 정리한다 (방금 만든 것은 건드리지 않는다)
+        if (!fresh) {
+            try {
+                r.cancel()
+            } catch (e: Exception) {
+                // 무시
+            }
         }
         ui.postDelayed({
             if (gen != srGeneration) return@postDelayed
@@ -1240,7 +1261,7 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
             }
-        }, 90)
+        }, if (fresh) 0L else 90L)
     }
 
     private fun createRecognizer(): SpeechRecognizer? = try {
@@ -1265,13 +1286,20 @@ class MainActivity : Activity() {
 
         override fun onError(error: Int) {
             if (gen != srGeneration) return
-            // 인터넷이 잠깐 끊겼거나 구글 쪽이 막혔을 때 — whisper 모델이 있으면 그쪽으로 넘어간다
-            if ((error == SpeechRecognizer.ERROR_NETWORK ||
-                        error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ||
-                        error == SpeechRecognizer.ERROR_SERVER) &&
-                WhisperEngine.hasModel(this@MainActivity)
+            // 이어 듣기 중 "말이 없었음"은 오류가 아니라 다음 차례다.
+            // whisper 로 넘어가지 않고 구글 인식기를 조용히 다시 건다 (느린 whisper 에 갇히지 않게).
+            if (srContinuing &&
+                (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
             ) {
-                Log.w(TAG, "구글 온라인 인식 실패($error) → whisper 로 넘어감")
+                ui.postDelayed({
+                    if (gen == srGeneration) listenWithRecognizer(gen, srLangTag, true, srWantInterim)
+                }, 200)
+                return
+            }
+            // 정말 인터넷이 없을 때만 whisper 로 넘어간다.
+            // (온라인인데 SERVER/NETWORK 오류로 whisper 에 가면 느리고 같은 말을 되풀이했다 — v110)
+            if (!isNetworkAvailable() && WhisperEngine.hasModel(this@MainActivity)) {
+                Log.w(TAG, "오프라인 인식 실패($error) → whisper 로 넘어감")
                 destroyRecognizer()
                 srGeneration++
                 val g2 = srGeneration
