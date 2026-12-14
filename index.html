@@ -1276,7 +1276,7 @@
       pristine = false;
       errEl.hidden = true;
       r.interimResults = true;
-      r.continuous = !!isLocked;
+      r.continuous = true;
       r.maxAlternatives = 1;
       r.onstart = function(){ if(recog !== r) return; listening = true; stateOf(w,'listening'); };
       r.onresult = function(ev){
@@ -1287,39 +1287,25 @@
           if(res.isFinal) finals += res[0].transcript;
           else interim += res[0].transcript;
         }
-        if(isLocked){
-          if(finals.trim()){ baseText = (baseText ? baseText + ' ' : '') + finals.trim(); heard = true; }
-          if(interim.trim()) heard = true;
-          var curTxt = (baseText + (interim.trim() ? (baseText ? ' ' : '') + interim.trim() : '')).trim();
-          if(w === 'tgt'){
-            tgtSpeechBuf = curTxt;
-            outLang.textContent = langInfo(effectiveForeign()).name;
-            out.textContent = curTxt || '듣는 중…';
-            out.classList.remove('empty');
-          }else{
-            input.value = curTxt;
-          }
-          if(heard && curTxt){
-            clearTimeout(lockSilenceTimer);
-            lockSilenceTimer = setTimeout(function(){
-              if(lockedListen){
-                clearMicLock();
-                stopListen();
-              }
-            }, GATHER_MS);
-          }
+        if(finals.trim()){ baseText = (baseText ? baseText + ' ' : '') + finals.trim(); heard = true; }
+        if(interim.trim()) heard = true;
+        var curTxt = (baseText + (interim.trim() ? (baseText ? ' ' : '') + interim.trim() : '')).trim();
+        if(w === 'tgt'){
+          tgtSpeechBuf = curTxt;
+          outLang.textContent = langInfo(effectiveForeign()).name;
+          out.textContent = curTxt || '듣는 중…';
+          out.classList.remove('empty');
         }else{
-          var said = (finals + ' ' + interim).trim();
-          var fullSaid = (baseText ? baseText + ' ' : '') + said;
-          if(w === 'tgt'){
-            tgtSpeechBuf = fullSaid;
-            outLang.textContent = langInfo(effectiveForeign()).name;
-            out.textContent = fullSaid || '듣는 중…';
-            out.classList.remove('empty');
-          }else{
-            input.value = fullSaid;
-          }
-          if(said) heard = true;
+          input.value = curTxt;
+        }
+        if(isLocked && heard && curTxt){
+          clearTimeout(lockSilenceTimer);
+          lockSilenceTimer = setTimeout(function(){
+            if(lockedListen){
+              clearMicLock();
+              stopListen();
+            }
+          }, GATHER_MS);
         }
         pristine = false; autoGrow();
       };
@@ -1332,8 +1318,9 @@
           clearMicLock();
           toast('마이크 권한을 허용해 주세요');
         }else if(code === 'no-speech'){
-          if(!lockedListen) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
+          if(!lockedListen && !pointerHolding) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
         }else if(code !== 'aborted'){
+          pointerHolding = false;
           clearMicLock();
           toast('음성인식이 안 됐어요: ' + code);
         }
@@ -1349,31 +1336,7 @@
           setTimeout(function(){ if(pointerHolding) startListen(w || 'src', false, true); }, 150);
           return;
         }
-        // 상대 말 마이크: 아래(out)에 외국어 원문을 두고, 위(input)에 한국어 번역을 채운다
-        if(w === 'tgt'){
-          var foreignSaid = (tgtSpeechBuf || '').trim();
-          if(!heard || !foreignSaid) return;
-          var fCode = effectiveForeign();
-          outLang.textContent = langInfo(fCode).name;
-          out.textContent = foreignSaid;
-          out.classList.remove('empty');
-          translateQ(foreignSaid, fCode, 'ko').then(function(koTxt){
-            var cleanKo = (koTxt || '').trim();
-            if(cleanKo){
-              input.value = cleanKo;
-              pristine = false;
-              autoGrow();
-              if(autoRead) speakText(cleanKo, 'ko');
-            }
-          }).catch(function(){ toast('번역을 못 했어요'); });
-          return;
-        }
-        // 아무 말도 안 들렸으면 남아 있는 이전 문장을 다시 번역하지 않는다
-        if(!heard || !input.value.trim()) return;
-        // 번역은 지금 방향으로 먼저 시작하고 (translate 안에서 from·to 가 이미 정해졌다)
-        translate(true);
-        // 수동모드에서는 턴을 바꾸지 않고 누르는 쪽 언어를 그대로 유지한다
-        lockTurn = false;
+        finishListenTranslation(w);
       };
       r.start();
       stateOf(w,'holding');
@@ -1384,10 +1347,39 @@
     }
   }
 
+  function finishListenTranslation(w){
+    if(w === 'tgt'){
+      var foreignSaid = (tgtSpeechBuf || '').trim();
+      if(!heard || !foreignSaid) return;
+      var fCode = effectiveForeign();
+      outLang.textContent = langInfo(fCode).name;
+      out.textContent = foreignSaid;
+      out.classList.remove('empty');
+      translateQ(foreignSaid, fCode, 'ko').then(function(koTxt){
+        var cleanKo = (koTxt || '').trim();
+        if(cleanKo){
+          input.value = cleanKo;
+          pristine = false;
+          autoGrow();
+          if(autoRead) speakText(cleanKo, 'ko');
+        }
+      }).catch(function(){ toast('번역을 못 했어요'); });
+      return;
+    }
+    if(!heard || !input.value.trim()) return;
+    translate(true);
+    lockTurn = false;
+  }
+
   function stopListen(){
     clearTimeout(holdTimer);
     if(recog && listening){ try{ recog.stop(); }catch(e){} }
-    else if(which){ stateOf(which,'idle'); which = null; }
+    else if(which){
+      var prevW = which;
+      stateOf(prevW,'idle');
+      which = null;
+      if(!pointerHolding && !lockedListen) finishListenTranslation(prevW);
+    }
   }
 
   // 두 언어 자리 바꾸기 (🔒 켜놓기로 한 차례 마친 뒤 다음 사람 차례로)
