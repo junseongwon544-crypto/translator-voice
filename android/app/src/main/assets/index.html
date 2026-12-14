@@ -218,6 +218,13 @@
     font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .chipwrap button.chipdel{border:0;background:transparent;color:var(--accent-ink);opacity:.65;
     padding:7px 9px 7px 2px;font-size:12px;font-weight:800;cursor:pointer}
+  .photorow{display:flex;gap:8px;margin-top:8px}
+  .photobtn{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:12px;padding:9px 8px;font-family:inherit;font-size:12.5px;font-weight:800;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+  .photobtn:active{background:var(--soft);border-color:var(--accent)}
+  .photostat{margin-top:7px;font-size:12px;font-weight:700;color:var(--accent-ink);
+    background:var(--soft);border-radius:10px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -282,6 +289,13 @@
       <button class="mic" id="micBtn"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></button>
       <button class="miclock" id="micLockBtn" title="한 번 누르면 계속 켜져 있어요">🔒 켜놓기</button>
     </div>
+    <div class="photorow">
+      <button type="button" class="photobtn" id="camBtn">📷 카메라 번역</button>
+      <button type="button" class="photobtn" id="imgBtn">🖼️ 사진 올리기</button>
+      <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="imgInput" accept="image/*" hidden>
+    </div>
+    <div class="photostat" id="photoStat" hidden></div>
   </section>
   <div class="tail"></div>
 
@@ -1624,6 +1638,74 @@
     proBtn.addEventListener('click', function(){ proModal.hidden = false; });
     proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
     proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
+  }
+
+  // ---- 카메라 / 사진 글자 인식 번역 ----
+  var camBtn = $('camBtn'), imgBtn = $('imgBtn'),
+      camInput = $('camInput'), imgInput = $('imgInput'), photoStat = $('photoStat');
+  var tessLoading = null;
+
+  function loadTesseract(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    if(tessLoading) return tessLoading;
+    tessLoading = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = function(){ resolve(window.Tesseract); };
+      s.onerror = function(){ tessLoading = null; reject(new Error('ocr_load')); };
+      document.head.appendChild(s);
+    });
+    return tessLoading;
+  }
+
+  function ocrLangs(){
+    var f = effectiveForeign();
+    var map = {
+      'th':'tha+eng', 'ja':'jpn+eng', 'zh-CN':'chi_sim+eng', 'zh-TW':'chi_tra+eng',
+      'vi':'vie+eng', 'ru':'rus+eng', 'ko':'kor+eng', 'en':'eng+kor'
+    };
+    return map[f] || 'eng+kor';
+  }
+
+  function handlePhotoFile(file){
+    if(!file) return;
+    stopDialog();
+    stopRecog();
+    photoStat.hidden = false;
+    photoStat.textContent = '📷 사진에서 글자 읽는 중… (처음엔 잠깐 걸려요)';
+    var langs = ocrLangs();
+    loadTesseract().then(function(T){
+      return T.recognize(file, langs, {
+        logger: function(m){
+          if(m && m.status === 'recognizing text' && typeof m.progress === 'number'){
+            photoStat.textContent = '📷 글자 읽는 중… ' + Math.round(m.progress * 100) + '%';
+          }
+        }
+      });
+    }).then(function(res){
+      var raw = (res && res.data && res.data.text) ? res.data.text : '';
+      var cleaned = raw.replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      if(!cleaned){
+        photoStat.textContent = '글자를 못 찾았어요 · 글씨가 또렷하게 다시 찍어 주세요';
+        return;
+      }
+      photoStat.hidden = true;
+      pristine = false;
+      input.value = cleaned;
+      autoGrow();
+      translate(true);
+    }).catch(function(){
+      photoStat.textContent = '사진 인식을 못 했어요 · 인터넷 연결을 확인해 주세요';
+    });
+  }
+
+  if(camBtn && camInput){
+    camBtn.addEventListener('click', function(){ camInput.value = ''; camInput.click(); });
+    camInput.addEventListener('change', function(){ if(this.files && this.files[0]) handlePhotoFile(this.files[0]); });
+  }
+  if(imgBtn && imgInput){
+    imgBtn.addEventListener('click', function(){ imgInput.value = ''; imgInput.click(); });
+    imgInput.addEventListener('change', function(){ if(this.files && this.files[0]) handlePhotoFile(this.files[0]); });
   }
 
   // ---- 반칸 구글 지도 ----
