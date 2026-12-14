@@ -1980,7 +1980,20 @@
   }
   if($('uiLangSel')){
     $('uiLangSel').value = uiLang;
-    $('uiLangSel').addEventListener('change', function(){ applyUiLang(this.value); });
+    $('uiLangSel').addEventListener('change', function(){
+      var chosen = this.value;
+      sl = chosen;
+      try{ localStorage.setItem('sl_v1', sl); }catch(e){}
+      if(tl === sl){
+        tl = (sl === 'en') ? 'ko' : 'en';
+        try{ localStorage.setItem('tl_v1', tl); }catch(e){}
+      }
+      if(typeof dialogOn !== 'undefined' && dialogOn && typeof listenLang !== 'undefined'){
+        listenLang = sl;
+      }
+      applyUiLang(chosen);
+      paintLangs(false);
+    });
   }
   applyUiLang(uiLang);
 
