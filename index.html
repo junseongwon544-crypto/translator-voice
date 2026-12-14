@@ -1865,23 +1865,37 @@
   function uiT(k){ return (UI_I18N[uiLang] && UI_I18N[uiLang][k]) || UI_I18N.en[k] || UI_I18N.ko[k] || ''; }
   function loadDynamicUiPack(code){
     if(UI_I18N[code]) return Promise.resolve(UI_I18N[code]);
+    var keys = Object.keys(UI_I18N.en);
+    // 캐시는 모든 키가 짧은 문장으로 들어 있을 때만 믿는다 (예전에 깨져 저장된 팩은 버린다)
+    function packOk(p){
+      if(!p) return false;
+      for(var i=0;i<keys.length;i++){
+        var v = p[keys[i]];
+        if(typeof v !== 'string' || !v.trim() || v.length > 120) return false;
+      }
+      return true;
+    }
     try{
       var cached = JSON.parse(localStorage.getItem('ui_pack_' + code) || 'null');
-      if(cached && cached.hold){ UI_I18N[code] = cached; return Promise.resolve(cached); }
+      if(packOk(cached)){ UI_I18N[code] = cached; return Promise.resolve(cached); }
     }catch(e){}
-    var keys = Object.keys(UI_I18N.en);
-    var joined = keys.map(function(k){ return UI_I18N.en[k]; }).join('\n');
     toast('화면 언어를 준비하고 있어요…');
-    return translateQ(joined, 'en', code).then(function(res){
-      var lines = String(res || '').split('\n');
-      var pack = {};
-      for(var i=0;i<keys.length;i++){
-        pack[keys[i]] = (lines[i] && lines[i].trim()) ? lines[i].trim() : UI_I18N.en[keys[i]];
-      }
+    // 번역기는 줄바꿈을 지우므로, 문구를 하나씩 옮겨 붙인다 (한 번 옮기면 캐시에 남는다)
+    var pack = {};
+    var chain = Promise.resolve();
+    keys.forEach(function(k){
+      chain = chain.then(function(){
+        return translateQ(UI_I18N.en[k], 'en', code).then(function(res){
+          var line = String(res || '').split('\n')[0].trim();
+          pack[k] = (line && line.length <= 120) ? line : UI_I18N.en[k];
+        }).catch(function(){ pack[k] = UI_I18N.en[k]; });
+      });
+    });
+    return chain.then(function(){
       UI_I18N[code] = pack;
       try{ localStorage.setItem('ui_pack_' + code, JSON.stringify(pack)); }catch(e){}
       return pack;
-    }).catch(function(){ return UI_I18N.en; });
+    }).catch(function(){ UI_I18N[code] = UI_I18N.en; return UI_I18N.en; });
   }
   function applyUiLang(code){
     if(code) uiLang = code;
