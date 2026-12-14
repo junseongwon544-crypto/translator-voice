@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FF6A18">
-<title>june bee🐝된 해외여행 · 말하면 바로 번역</title>
+<title>June bee · 말하면 바로 번역</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23FF6A18'/%3E%3Cpath d='M44 44C32 28 18 34 23 48c4 9 15 8 21 2zM64 44c12-16 26-10 21 4-4 9-15 8-21 2z' fill='%23FFF8EB'/%3E%3Cpath d='M47 33q-5-10-10-9M61 33q5-10 10-9' stroke='%23231F20' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='37' cy='24' r='3' fill='%23231F20'/%3E%3Ccircle cx='71' cy='24' r='3' fill='%23231F20'/%3E%3Cpath d='M50 79l4 8 4-8z' fill='%23231F20'/%3E%3Cpath d='M54 32c12 0 20 10 20 24s-8 24-20 24-20-10-20-24 8-24 20-24z' fill='%23FFD426'/%3E%3Crect x='35' y='51' width='38' height='6' fill='%23231F20'/%3E%3Cpath d='M36 63h36l-2 6H38z' fill='%23231F20'/%3E%3Ccircle cx='47' cy='42' r='3' fill='%23231F20'/%3E%3Ccircle cx='61' cy='42' r='3' fill='%23231F20'/%3E%3Ccircle cx='42' cy='46' r='2.5' fill='%23FF8A4C'/%3E%3Ccircle cx='66' cy='46' r='2.5' fill='%23FF8A4C'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -225,24 +225,27 @@
   .photobtn:active{background:var(--soft);border-color:var(--accent)}
   .photostat{margin-top:7px;font-size:12px;font-weight:700;color:var(--accent-ink);
     background:var(--soft);border-radius:10px;padding:7px 10px}
+  .jblogo{display:inline-flex;align-items:flex-start;gap:5px;line-height:1.05}
+  .jbw{display:inline-flex;flex-direction:column;align-items:center}
+  .jbw b{font-weight:800;font-size:16.5px;color:var(--accent)}
+  .jbw small{font-size:9.5px;font-weight:800;color:var(--sub);margin-top:1px;letter-spacing:.5px}
+  .jbee{font-size:15px;line-height:1.1}
+  .panel-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+  .panel-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .waitsel{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;
+    padding:4px 7px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><i></i><span class="bname">june bee🐝된 해외여행</span>
+    <div class="brand"><i></i><span class="bname jblogo"><span class="jbw"><b>June</b><small>준</small></span><span class="jbw"><b>bee</b><small>비</small></span><span class="jbee">🐝</span></span>
       <div class="topacts">
         <button type="button" class="probtn" id="proBtn">💎 Pro 앱</button>
         <button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button>
       </div>
     </div>
     <div class="langbar">
-      <select class="waitmini" id="waitSel" aria-label="말 끝난 뒤 대기">
-        <option value="500">⏱0.5초</option>
-        <option value="700">⏱0.7초</option>
-        <option value="1000">⏱1초</option>
-        <option value="2000">⏱2초</option>
-      </select>
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
       <button class="swap" id="swapBtn" aria-label="언어 바꾸기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -283,7 +286,15 @@
     <textarea id="input" rows="2" placeholder="하고 싶은 말을 적으세요"></textarea>
     <div class="panel-foot">
       <span class="tag" id="detectTag"></span>
-      <button class="ghost" id="clearBtn">지우기</button>
+      <div class="panel-acts">
+        <select class="waitsel" id="waitSel" aria-label="대기속도">
+          <option value="500">대기속도 0.5초</option>
+          <option value="700">대기속도 0.7초</option>
+          <option value="1000">대기속도 1초</option>
+          <option value="2000">대기속도 2초</option>
+        </select>
+        <button class="ghost" id="clearBtn">지우기</button>
+      </div>
     </div>
     <div class="microw">
       <button class="mic" id="micBtn"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></button>
@@ -360,7 +371,7 @@
 
 <div class="promodal" id="proModal" hidden>
   <div class="procard">
-    <h3>💎 june bee🐝된 해외여행 Pro</h3>
+    <h3>💎 June bee Pro</h3>
     <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요.</p>
     <ul class="prolist">
       <li>✓ 인터넷 없이 오프라인 번역 (언어팩 저장)</li>
