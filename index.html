@@ -295,8 +295,8 @@
         <option value="vi">🌐 Tiếng Việt</option>
         <option value="ru">🌐 Русский</option>
       </select>
-      <button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button>
-      <button type="button" class="mapbtn" id="helpBtn">📖 사용법</button>
+      <button type="button" class="mapbtn" id="mapToggleBtn" aria-label="지도" title="지도">🗺️</button>
+      <button type="button" class="mapbtn" id="helpBtn" aria-label="사용법" title="사용법">📖</button>
     </div>
     <div class="langbar">
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
@@ -467,37 +467,25 @@
 
 <div class="promodal" id="aiModal" hidden>
   <div class="procard">
-    <h3>🤖 AI 여행 도우미</h3>
-    <p id="aiContext">사진을 찍거나 문장을 바탕으로 음식·약·바가지 등을 설명해 드려요.</p>
-    <div class="aiprompts" style="margin-bottom:8px;align-items:center">
-      <button type="button" id="aiCamBtn">📷 사진 찍어 설명</button>
-      <button type="button" id="aiImgBtn">🖼️ 사진 골라 설명</button>
-      <select id="aiLangSel" aria-label="AI 설명 언어" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 9px;font-family:inherit;font-size:12px;font-weight:800;outline:none">
-        <option value="ko" selected>🇰🇷 한국어</option>
-        <option value="en">🇺🇸 영어</option>
-        <option value="th">🇹🇭 태국어</option>
-        <option value="ja">🇯🇵 일본어</option>
-        <option value="zh">🇨🇳 중국어</option>
-        <option value="vi">🇻🇳 베트남어</option>
-        <option value="ru">🇷🇺 러시아어</option>
-      </select>
-      <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
-      <input type="file" id="aiImgInput" accept="image/*" hidden>
+    <h3 id="aiModalTitle">🤖 AI 여행 도우미</h3>
+    <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <button type="button" id="aiPhotoBtn" style="flex:1;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:11px 12px;cursor:pointer">📷 카메라 / 앨범</button>
+      <select id="aiLangSel" aria-label="AI Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:12px;font-weight:800;outline:none;max-width:115px"></select>
+      <input type="file" id="aiPhotoInput" accept="image/*" hidden>
     </div>
-    <img id="aiThumb" alt="AI 분석 사진" hidden style="width:100%;max-height:130px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
-    <div class="aiprompts" id="aiQuick">
-      <button type="button" data-q="이 문장이나 메뉴가 무슨 뜻인지 쉽게 설명해 줘">🍜 메뉴·뜻 설명</button>
-      <button type="button" data-q="여행자 바가지나 주의할 점이 있는지 알려 줘">💸 바가지 체크</button>
-      <button type="button" data-q="현지인에게 정중하고 자연스럽게 말하는 표현으로 바꿔 줘">🙏 정중하게</button>
-    </div>
-    <div class="aiask">
-      <input id="aiInput" type="text" placeholder="AI에게 직접 물어보기" autocomplete="off">
-      <button type="button" id="aiSendBtn">물어보기</button>
-    </div>
-    <div class="aians" id="aiAns">사진을 찍거나 올리면 음성으로 설명해 드려요.</div>
+    <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
+    <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
     <div style="display:flex;gap:6px;margin-bottom:10px">
       <button type="button" class="proclose" id="aiSpeakBtn" style="flex:1;margin:0">🔊 다시 듣기</button>
       <button type="button" class="proclose" id="aiStopBtn" style="flex:1;margin:0">🔇 멈추기</button>
+    </div>
+    <div style="margin-bottom:8px">
+      <button type="button" id="aiMicBtn" style="width:100%;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:13px;padding:10px 12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:6px">🎤 음성으로 추가 질문하기</button>
+      <div class="aiask" style="margin-bottom:0">
+        <input id="aiInput" type="text" placeholder="궁금한 점을 말하거나 적어 주세요" autocomplete="off">
+        <button type="button" id="aiSendBtn">질문</button>
+      </div>
     </div>
     <div class="aikeyrow">
       <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
@@ -681,13 +669,13 @@
 <script>
 (function(){
   var UI_I18N = {
-    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', help:'📖 사용법', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'해외여행'},
-    en: {pro:'💎 Pro App', map:'🗺️ Map', help:'📖 Guide', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Travel'},
-    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', help:'📖 คู่มือ', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยว'},
-    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', help:'📖 使い方', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'海外旅行'},
-    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', help:'📖 使用说明', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'出境游'},
-    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', help:'📖 Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch'},
-    ru: {pro:'💎 Pro', map:'🗺️ Карта', help:'📖 Гид', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Путешествия'}
+    ko: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'해외여행'},
+    en: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Travel'},
+    th: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยว'},
+    ja: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'海外旅行'},
+    zh: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'出境游'},
+    vi: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch'},
+    ru: {pro:'💎 Pro', map:'🗺️', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Путешествия'}
   };
   var uiLang = 'ko';
   try{
@@ -1985,7 +1973,7 @@
       return;
     }
     var map = [
-      ['proBtn','pro'], ['mapToggleBtn','map'], ['helpBtn','help'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
+      ['proBtn','pro'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
       ['micLockLabel','lock'], ['micLockLabel2','lock'], ['camBtn','cam'], ['imgBtn','img'], ['aiBtn','ai'],
       ['midTurnBtn','mid'], ['speakBtn','speak'], ['copyBtn','copy'], ['phraseHeading','phTitle'],
       ['phraseAddBtn','phAdd'], ['phraseClearBtn','phClr'], ['recentHeading','recTitle']
@@ -1994,6 +1982,8 @@
       var el = $(map[i][0]);
       if(el) el.textContent = uiT(map[i][1]);
     }
+    if($('mapToggleBtn')){ $('mapToggleBtn').setAttribute('aria-label', uiT('map')); $('mapToggleBtn').title = uiT('map'); }
+    if($('helpBtn')){ $('helpBtn').setAttribute('aria-label', uiT('help')); $('helpBtn').title = uiT('help'); }
     if($('phraseInput')) $('phraseInput').placeholder = uiT('phIn');
     if($('out') && $('out').classList.contains('empty')) $('out').textContent = uiT('outEmpty');
     if($('input') && (typeof dialogOn === 'undefined' || !dialogOn)) $('input').placeholder = uiT('inPh');
@@ -2059,8 +2049,8 @@
   var HELP_PACKS = {
     ko: {
       title: '📖 June bee 🐝 사용설명서',
-      s1t: '1. 언어 선택',
-      s1b: '위쪽에서 내 언어와 상대 언어를 고르세요. 맨 위 🌐에서 내 나라 언어를 고르면 앱 화면과 내 언어가 한 번에 맞춰져요.',
+      s1t: '1. 언어 선택 & 💎 Pro 유료버전',
+      s1b: '위쪽에서 내 언어와 상대 언어를 고르고, 맨 위 🌐에서 내 나라 언어를 고르면 화면 전체가 맞춰져요. (무료 웹은 인터넷 연결 시 사용, 💎 Pro 앱은 인터넷 없는 비행기·해외에서도 오프라인 번역과 🤖 AI 사진 음성 설명을 쓸 수 있어요!)',
       s2t: '2. 자동 대화 모드 (🔁)',
       s2b: '🔁 자동 대화 모드를 켜면 내 말과 상대 말이 번갈아 자동 번역돼요. 가운데 🔄 턴 바꾸기 버튼으로 언제든 말할 사람을 바꿀 수 있어요.',
       s3t: '3. 누르고 말하기 & 켜놓기',
@@ -2077,8 +2067,8 @@
     },
     en: {
       title: '📖 June bee 🐝 User Guide',
-      s1t: '1. Choose Languages',
-      s1b: 'Pick your two languages at the top. Selecting your language in 🌐 at the top-right also switches the whole app screen and your source language automatically.',
+      s1t: '1. Choose Languages & 💎 Pro App',
+      s1b: 'Pick your two languages at the top, or switch the whole app screen via 🌐 at top. (Free web works online anytime; 💎 Pro works offline without Wi-Fi/roaming and unlocks 🤖 AI photo voice guide!)',
       s2t: '2. Auto Dialog Mode (🔁)',
       s2b: 'Turn on 🔁 Auto Dialog to translate back-and-forth automatically, or tap 🔄 Switch Turn in the middle anytime to flip who speaks next.',
       s3t: '3. Hold to Talk & Lock Mode',
@@ -2500,13 +2490,15 @@
         + '(참고 문장: ' + (srcTxt || '없음') + ' → ' + (trTxt || '없음') + ')';
       return;
     }
-    aiAns.textContent = '🤖 AI가 생각하고 있어요…';
-    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || 'ko';
-    var aiLangName = langInfo(aiLang).name || '한국어';
-    var prompt = '당신은 친절한 해외여행 도우미입니다. 반드시 ' + aiLangName + '로 짧고 핵심만 답해 주세요.\n'
-      + '원문: ' + (srcTxt || '(없음)') + '\n'
-      + '번역: ' + (trTxt || '(없음)') + '\n'
-      + '질문: ' + q;
+    var curPack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
+    aiAns.dataset.empty = '0';
+    aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
+    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    var aiLangName = langDisplayName(aiLang, 'en') || 'English';
+    var prompt = 'You are a helpful travel guide. Answer concisely and clearly in ' + aiLangName + '.\n'
+      + 'Source text: ' + (srcTxt || '(none)') + '\n'
+      + 'Translation: ' + (trTxt || '(none)') + '\n'
+      + 'Question: ' + q;
 
     var parts = [{text: prompt}];
     if(aiPhotoB64){ parts.push({inlineData:{mimeType:'image/jpeg', data: aiPhotoB64}}); }
@@ -2553,16 +2545,134 @@
     resizePhoto(file).then(function(r){
       aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
       if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
-      askAi('이 사진이 무엇인지, 여행자가 알면 좋은 설명(음식·가격·주의점 등)을 쉽게 알려 줘');
+      askAi('Explain what is in this photo clearly for a traveler (food, price, ingredients, or tips).');
     }).catch(function(){ toast('사진을 읽지 못했어요'); });
   }
-  if($('aiCamBtn') && $('aiCamInput')){
-    $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
-    $('aiCamInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+  if($('aiPhotoBtn') && $('aiPhotoInput')){
+    $('aiPhotoBtn').addEventListener('click', function(){ $('aiPhotoInput').value=''; $('aiPhotoInput').click(); });
+    $('aiPhotoInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
   }
-  if($('aiImgBtn') && $('aiImgInput')){
-    $('aiImgBtn').addEventListener('click', function(){ $('aiImgInput').value=''; $('aiImgInput').click(); });
-    $('aiImgInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+  if($('aiMicBtn')){
+    var aiRecog = null;
+    $('aiMicBtn').addEventListener('click', function(){
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR){ toast('이 브라우저에서는 음성 질문을 못 써요'); return; }
+      if(aiRecog){ try{ aiRecog.stop(); }catch(e){} aiRecog = null; return; }
+      var c = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+      var p = AI_PACKS[c] || AI_PACKS.en;
+      var r = new SR();
+      r.lang = langInfo(c).speak || c;
+      r.interimResults = true;
+      r.continuous = false;
+      aiRecog = r;
+      $('aiMicBtn').textContent = p.micListen || '🎤 Listening…';
+      var got = '';
+      r.onresult = function(ev){
+        var txt = '';
+        for(var i=0;i<ev.results.length;i++){ txt += ev.results[i][0].transcript; }
+        got = txt.trim();
+        if($('aiInput') && got) $('aiInput').value = got;
+      };
+      r.onend = function(){
+        aiRecog = null;
+        $('aiMicBtn').textContent = p.micBtn || '🎤 Ask by Voice';
+        if(got) askAi(got);
+      };
+      r.onerror = function(){
+        aiRecog = null;
+        $('aiMicBtn').textContent = p.micBtn || '🎤 Ask by Voice';
+      };
+      try{ r.start(); }catch(e){ aiRecog = null; }
+    });
+  }
+
+  var AI_PACKS = {
+    ko: {
+      title: '🤖 AI 여행 도우미',
+      desc: '사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.',
+      photoBtn: '📷 카메라 / 앨범',
+      ansEmpty: '사진을 올리면 자동으로 설명이 나와요.',
+      speak: '🔊 다시 듣기',
+      stop: '🔇 멈추기',
+      micBtn: '🎤 음성으로 추가 질문하기',
+      micListen: '🎤 듣고 있어요… 말씀하세요',
+      inPh: '궁금한 점을 말하거나 적어 주세요',
+      send: '질문',
+      keyPh: 'Gemini 무료 API 키 (선택 · 추후 자동연결)',
+      keySave: '저장',
+      close: '닫기',
+      thinking: '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'
+    },
+    en: {
+      title: '🤖 AI Travel Guide',
+      desc: 'Take a photo or choose from your album to hear an automatic voice explanation.',
+      photoBtn: '📷 Camera / Album',
+      ansEmpty: 'Pick a photo and the AI explanation will appear and play automatically.',
+      speak: '🔊 Replay',
+      stop: '🔇 Stop',
+      micBtn: '🎤 Ask Follow-up by Voice',
+      micListen: '🎤 Listening… speak now',
+      inPh: 'Speak or type a follow-up question',
+      send: 'Ask',
+      keyPh: 'Gemini free API key (optional)',
+      keySave: 'Save',
+      close: 'Close',
+      thinking: '🤖 AI is preparing your explanation…'
+    }
+  };
+  function paintAiPack(p){
+    if($('aiModalTitle')) $('aiModalTitle').textContent = p.title;
+    if($('aiContext')) $('aiContext').textContent = p.desc;
+    if($('aiPhotoBtn')) $('aiPhotoBtn').textContent = p.photoBtn;
+    if($('aiAns') && $('aiAns').dataset.empty !== '0') $('aiAns').textContent = p.ansEmpty;
+    if($('aiSpeakBtn')) $('aiSpeakBtn').textContent = p.speak;
+    if($('aiStopBtn')) $('aiStopBtn').textContent = p.stop;
+    if($('aiMicBtn')) $('aiMicBtn').textContent = p.micBtn;
+    if($('aiInput')) $('aiInput').placeholder = p.inPh;
+    if($('aiSendBtn')) $('aiSendBtn').textContent = p.send;
+    if($('aiKeyInput')) $('aiKeyInput').placeholder = p.keyPh;
+    if($('aiKeySave')) $('aiKeySave').textContent = p.keySave;
+    if($('aiCloseBtn')) $('aiCloseBtn').textContent = p.close;
+  }
+  function applyAiLangUi(code){
+    var c = code || uiLang || 'ko';
+    if($('aiLangSel')) $('aiLangSel').value = c;
+    if(AI_PACKS[c]){ paintAiPack(AI_PACKS[c]); return; }
+    try{
+      var cached = JSON.parse(localStorage.getItem('ai_pack_' + c) || 'null');
+      if(cached && cached.title && cached.micBtn){ AI_PACKS[c] = cached; paintAiPack(cached); return; }
+    }catch(e){}
+    paintAiPack(AI_PACKS.en);
+    var base = AI_PACKS.en, keys = Object.keys(base), pack = {};
+    var chain = Promise.resolve();
+    keys.forEach(function(k){
+      chain = chain.then(function(){
+        return translateQ(base[k], 'en', c).then(function(res){
+          var t = String(res || '').split('\n')[0].trim();
+          pack[k] = t || base[k];
+        }).catch(function(){ pack[k] = base[k]; });
+      });
+    });
+    chain.then(function(){
+      AI_PACKS[c] = pack;
+      try{ localStorage.setItem('ai_pack_' + c, JSON.stringify(pack)); }catch(e){}
+      if(($('aiLangSel') && $('aiLangSel').value === c) || uiLang === c) paintAiPack(pack);
+    });
+  }
+  if($('aiLangSel')){
+    var allAi = LANGS.concat(ALL_LANGS), seenAi = {};
+    $('aiLangSel').innerHTML = '';
+    for(var ia=0; ia<allAi.length; ia++){
+      var it = allAi[ia];
+      if(!it || seenAi[it.code]) continue;
+      seenAi[it.code] = true;
+      var o = document.createElement('option');
+      o.value = it.code;
+      o.textContent = '🌐 ' + nativeLangName(it.code);
+      $('aiLangSel').appendChild(o);
+    }
+    $('aiLangSel').value = uiLang || 'ko';
+    $('aiLangSel').addEventListener('change', function(){ applyAiLangUi(this.value); });
   }
 
   var PRO_PREVIEW = (location.search.indexOf('pro=1') !== -1);
@@ -2572,26 +2682,20 @@
       proModal.hidden = true;
       if(aiBtn) aiBtn.hidden = false;
       if(aiModal){
-        var srcTxt = (input.value || '').trim();
-        aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '사진을 찍거나 올리면 음성으로 설명해 드려요.';
         aiModal.hidden = false;
+        applyAiLangUi(uiLang || 'ko');
       }
     });
   }
   if(aiBtn && aiModal){
     aiBtn.addEventListener('click', function(){
-      var srcTxt = (input.value || '').trim();
-      aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '현재 문장을 바탕으로 메뉴 설명이나 바가지 체크를 해 드려요.';
       aiModal.hidden = false;
+      applyAiLangUi(uiLang || 'ko');
     });
     aiCloseBtn.addEventListener('click', function(){ aiModal.hidden = true; });
     aiModal.addEventListener('click', function(e){ if(e.target === aiModal) aiModal.hidden = true; });
     aiSendBtn.addEventListener('click', function(){ askAi(aiInput.value); });
     aiInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); askAi(aiInput.value); } });
-    var qBtns = document.querySelectorAll('#aiQuick button');
-    for(var qi=0;qi<qBtns.length;qi++){
-      qBtns[qi].addEventListener('click', function(){ askAi(this.getAttribute('data-q')); });
-    }
   }
 
   // ---- 반칸 구글 지도 ----
