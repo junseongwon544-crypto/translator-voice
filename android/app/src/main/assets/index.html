@@ -2131,7 +2131,8 @@
       title: '📖 June bee 🐝 사용설명서',
       s1t: '1. 💎 Pro 유료버전 (인터넷 없이 오프라인 사용 가능!)',
       s1b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 언어팩만 미리 받아 두면 100% 오프라인으로 통역·음성읽기·사진 번역을 바로 쓸 수 있어요! 광고 없이 깔끔한 화면과 🤖 AI 사진 음성 설명까지 함께 제공돼요.',
-      proBtn: '💎 Pro 업그레이드 · 오프라인 앱 받기',
+      proBtn: '💎 Pro 유료버전 업그레이드',
+      packBtn: '📥 오프라인 언어팩 다운로드',
       s2t: '2. 언어 선택',
       s2b: '위쪽에서 내 언어와 상대 언어를 고르고, 맨 위 🌐에서 내 나라 언어를 고르면 앱 화면 전체와 내 언어가 한 번에 맞춰져요.',
       s3t: '3. 자동 대화 모드 (🔁)',
@@ -2152,7 +2153,8 @@
       title: '📖 June bee 🐝 User Guide',
       s1t: '1. 💎 Pro Version (Works Offline Without Internet!)',
       s1b: 'Even on airplanes or abroad without Wi-Fi/roaming, pre-downloaded language packs let you translate, speak, and scan photos 100% offline! Includes an ad-free screen and 🤖 AI photo voice explanations.',
-      proBtn: '💎 Upgrade to Pro · Get Offline App',
+      proBtn: '💎 Upgrade to Pro',
+      packBtn: '📥 Download Offline Language Packs',
       s2t: '2. Choose Languages',
       s2b: 'Pick your two languages at the top. Selecting your language in 🌐 at the top-right also switches the whole app screen and your source language automatically.',
       s3t: '3. Auto Dialog Mode (🔁)',
@@ -2193,8 +2195,10 @@
     function paintHelpPack(p){
       if($('helpTitle')) $('helpTitle').textContent = p.title;
       if(helpBody){
+        var isProUser = !!(AND || location.search.indexOf('pro=1') !== -1);
+        var btnTxt = isProUser ? (p.packBtn || '📥 오프라인 언어팩 다운로드') : (p.proBtn || '💎 Pro 유료버전 업그레이드');
         helpBody.innerHTML =
-          '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s1t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s1b+'</div><button type="button" id="helpProBtn" style="margin-top:8px;width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;cursor:pointer">'+(p.proBtn || '💎 Pro 업그레이드 · 오프라인 앱 받기')+'</button></div>' +
+          '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s1t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s1b+'</div><button type="button" id="helpProBtn" style="margin-top:8px;width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;cursor:pointer">'+btnTxt+'</button></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s2t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s2b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s3t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s3b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s4t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s4b+'</div></div>' +
@@ -2203,7 +2207,7 @@
         if($('helpProBtn')){
           $('helpProBtn').addEventListener('click', function(){
             if(helpModal) helpModal.hidden = true;
-            if(AND && $('offpack')){
+            if(isProUser && $('offpack')){
               $('offpack').hidden = false;
               $('offpack').scrollIntoView({behavior:'smooth', block:'center'});
             } else if($('proModal')){
@@ -2224,7 +2228,7 @@
       if(HELP_PACKS[code]){ paintHelpPack(HELP_PACKS[code]); return; }
       try{
         var cached = JSON.parse(localStorage.getItem('help_pack_' + code) || 'null');
-        if(cached && cached.title && cached.s1t && cached.s5t && cached.proBtn){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
+        if(cached && cached.title && cached.s1t && cached.s5t && cached.proBtn && cached.packBtn){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
       }catch(e){}
       paintHelpPack(HELP_PACKS.en);
       toast('사용설명서 언어를 준비하고 있어요…');
