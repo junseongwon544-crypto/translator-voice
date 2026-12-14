@@ -682,7 +682,7 @@
       <button type="button" class="aiicon" id="aiCloseBtn" title="닫기" aria-label="닫기">✕</button>
     </div>
     <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
-    <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI를 쓰려면 먼저 쓸 AI와 API 키를 정해 주세요. 키를 저장하면 바로 연결을 확인해 드리고, 되면 카메라 · 앨범 · 라이브 화면으로 넘어가요.</div>
+    <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI는 자동 연결되어 있어요. 그냥 카메라 · 앨범 · 라이브를 쓰면 돼요. 내 ChatGPT · Claude 키로 바꾸고 싶을 때만 아래에 키를 넣으세요.</div>
     <div id="aiMainBox">
       <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px">
         <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:11px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:11px 4px;cursor:pointer;white-space:nowrap">📷 카메라</button>
@@ -717,7 +717,7 @@
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
         <select id="aiProviderSel" aria-label="AI Model" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 10px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none">
-          <option value="gemini">✨ Gemini 3.5 Flash-Lite (Google · 무료 키)</option>
+          <option value="gemini">✨ Gemini 3.5 Flash-Lite (자동 연결 · 키 필요 없음)</option>
           <option value="openai">🤖 ChatGPT (OpenAI GPT-4o mini)</option>
           <option value="claude">🧠 Claude (Anthropic Haiku)</option>
         </select>
@@ -4344,7 +4344,9 @@
   var aiBtn = $('aiBtn'), aiModal = $('aiModal'), aiCloseBtn = $('aiCloseBtn'),
       aiInput = $('aiInput'), aiSendBtn = $('aiSendBtn'), aiAns = $('aiAns'),
       aiKeyInput = $('aiKeyInput'), aiKeySave = $('aiKeySave'), aiContext = $('aiContext');
-  var AI_PROXY_URL = ''; // 추후 Cloudflare Worker 자동연결 주소 넣는 자리
+  // Cloudflare Worker 중계 서버 — 사용자가 API 키를 하나도 넣지 않아도 Gemini 가 바로 답한다.
+  // (Gemini 키는 워커 쪽에만 있고, 앱·웹에는 들어가지 않는다. 주소를 비우면 예전처럼 각자 키를 넣어야 한다.)
+  var AI_PROXY_URL = 'https://june-bee-ai.junseongwon544.workers.dev';
 
   try{
     var savedAiKey = localStorage.getItem('gemini_key_v1') || '';
@@ -4373,13 +4375,14 @@
       if(force || aiProvShown !== p || !typed || typed === aiKeyShown){
         aiKeyInput.value = stored;
       }
-      var ph = p === 'openai' ? 'OpenAI API 키 (sk-...)' : (p === 'claude' ? 'Anthropic Claude API 키 (sk-ant-...)' : 'Gemini 무료 API 키 (선택 · 추후 자동연결)');
+      var ph = p === 'openai' ? 'OpenAI API 키 (sk-...)' : (p === 'claude' ? 'Anthropic Claude API 키 (sk-ant-...)' : aiGeminiKeyPh());
       aiKeyInput.placeholder = ph;
       aiProvShown = p;
       aiKeyShown = (aiKeyInput.value || '').trim();
     }else{
       aiProvShown = p;
     }
+    aiSyncAutoStatus();
   }
   if(aiProviderSel){
     try{ aiProviderSel.value = localStorage.getItem('ai_provider_v1') || 'gemini'; }catch(e){}
@@ -4396,12 +4399,34 @@
       box.hidden = !opening;
       if($('aiMainBox')) $('aiMainBox').hidden = opening;
       if($('aiSetupHint')) $('aiSetupHint').hidden = !opening;
-      if(!opening && !aiHasKey()){ /* 다시 입력 */ }
+      if(opening){ syncAiProviderUi(); aiSyncAutoStatus(); }
+      else if(!aiHasKey()){ /* 다시 입력 */ }
     });
   }
+  // 지금 답을 받을 수 있는 상태인가 — 자동 연결(AI_PROXY_URL)이 있으면 키 없이도 된다.
   function aiHasKey(){
     var p = getAiProvider();
-    return !!AI_PROXY_URL || !!getAiKey(p);
+    return aiUsingProxy(p) || !!getAiKey(p);
+  }
+  // 자동 연결로 답하는 상태인가 — Gemini 이거나, 이 AI 에 저장해 둔 키가 없을 때.
+  function aiUsingProxy(prov, key){
+    if(!AI_PROXY_URL) return false;
+    var p = prov || getAiProvider();
+    var k = (key == null) ? getAiKey(p) : key;
+    return p === 'gemini' || !k;
+  }
+  function aiGeminiKeyPh(){
+    return AI_PROXY_URL ? 'Gemini API 키 (지금은 자동 연결 · 비워 두면 돼요)' : 'Gemini 무료 API 키';
+  }
+  // 자동 연결 중이라는 걸 ⚙️ 설정 안에 초록색으로 알려 준다 (키를 넣지 않아도 된다는 안내)
+  function aiSyncAutoStatus(){
+    if(!aiUsingProxy()) return false;
+    var p = getAiProvider();
+    var txt = (p === 'gemini')
+      ? '✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)'
+      : '✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)';
+    aiSetConnStatus(txt, 'ok');
+    return true;
   }
   // ⚙️ 설정을 닫고 카메라 · 앨범 · 라이브 화면으로
   function aiShowMain(){
@@ -4478,7 +4503,7 @@
       aiKeyShown = k;
       if(!k){
         aiSetConnStatus('', null);
-        toast('AI 키를 지웠어요');
+        toast(aiSyncAutoStatus() ? 'AI 키를 지웠어요 · 자동 연결로 계속 써요' : 'AI 키를 지웠어요');
         return;
       }
       // 키를 저장하면 바로 실제로 한 번 물어 연결을 확인하고 결과를 그 자리에 보여 준다
@@ -4508,7 +4533,8 @@
     var prov = getAiProvider();
     var key = getAiKey(prov);
     var img = imageB64 || '';
-    if(!AI_PROXY_URL && !key) return Promise.reject(new Error('no_key'));
+    var useProxy = aiUsingProxy(prov, key);
+    if(!useProxy && !key) return Promise.reject(new Error('no_key'));
     // 서버가 돌려준 오류를 그대로 보존한다 (키 오류·한도·모델 없음 등을 화면에 보여 주기 위해)
     function readJson(r){
       return r.text().then(function(raw){
@@ -4530,11 +4556,12 @@
       return err;
     }
     var req;
-    if(AI_PROXY_URL){
+    if(useProxy){
+      // 중계 서버는 자기 키(Gemini)로 답한다. Gemini 를 고른 경우와, 고른 AI 의 키가 없을 때만 여기로 온다.
       req = fetch(AI_PROXY_URL, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({provider: prov, prompt: prompt, imageBase64: img})
+        body: JSON.stringify({provider: 'gemini', prompt: prompt, imageBase64: img})
       }).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && (o.data.text || o.data.answer)) || '';
@@ -4774,7 +4801,7 @@
       micListen: '🎤 듣고 있어요… 말씀하세요',
       inPh: '궁금한 점을 말하거나 적어 주세요',
       send: '질문',
-      keyPh: 'Gemini 무료 API 키 (선택 · 추후 자동연결)',
+      keyPh: 'Gemini API 키 (지금은 자동 연결 · 비워 두면 돼요)',
       keySave: '저장',
       close: '닫기',
       thinking: '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'
@@ -4791,7 +4818,7 @@
       micListen: '🎤 Listening… speak now',
       inPh: 'Speak or type a follow-up question',
       send: 'Ask',
-      keyPh: 'Gemini free API key (optional)',
+      keyPh: 'Gemini API key (auto-connected · leave it empty)',
       keySave: 'Save',
       close: 'Close',
       thinking: '🤖 AI is preparing your explanation…'
