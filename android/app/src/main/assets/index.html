@@ -298,6 +298,7 @@
 <div class="mapdrawer" id="mapDrawer" hidden>
   <div class="maphead">
     <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
+    <button type="button" id="mapVoiceBtn" title="말로 검색">🎤</button>
     <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
     <button type="button" id="mapLocBtn" title="내 위치">📍</button>
     <a id="mapExtLink" href="https://maps.google.com" target="_blank" rel="noopener">↗</a>
@@ -1628,6 +1629,61 @@
   $('mapCloseBtn').addEventListener('click', closeMap);
   $('mapSearchBtn').addEventListener('click', function(){ loadMap(mapQuery.value); });
   mapQuery.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); loadMap(mapQuery.value); } });
+
+  var mapVoiceBtn = $('mapVoiceBtn'), mapRecog = null;
+  if(mapVoiceBtn){
+    mapVoiceBtn.addEventListener('click', function(){
+      if(mapRecog){
+        try{ mapRecog.stop(); }catch(e){}
+        mapRecog = null;
+        mapVoiceBtn.textContent = '🎤';
+        mapVoiceBtn.classList.remove('mapgo');
+        return;
+      }
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR){ toast('이 브라우저에선 말로 검색을 못 써요'); return; }
+      stopDialog();
+      stopRecog();
+      var mr = new SR();
+      mr.lang = 'ko-KR';
+      mr.interimResults = true;
+      mr.continuous = false;
+      mapRecog = mr;
+      mapVoiceBtn.textContent = '🎙️';
+      mapVoiceBtn.classList.add('mapgo');
+      toast('찾을 장소를 말하세요');
+      var got = '';
+      mr.onresult = function(ev){
+        var txt = '';
+        for(var i=0;i<ev.results.length;i++){
+          txt += ev.results[i][0].transcript;
+        }
+        got = txt.trim();
+        if(got) mapQuery.value = got;
+      };
+      mr.onend = function(){
+        if(mapRecog === mr){
+          mapRecog = null;
+          mapVoiceBtn.textContent = '🎤';
+          mapVoiceBtn.classList.remove('mapgo');
+          if(got) loadMap(got);
+        }
+      };
+      mr.onerror = function(){
+        if(mapRecog === mr){
+          mapRecog = null;
+          mapVoiceBtn.textContent = '🎤';
+          mapVoiceBtn.classList.remove('mapgo');
+          toast('음성을 못 알아들었어요');
+        }
+      };
+      try{ mr.start(); }catch(e){
+        mapRecog = null;
+        mapVoiceBtn.textContent = '🎤';
+        mapVoiceBtn.classList.remove('mapgo');
+      }
+    });
+  }
   $('mapLocBtn').addEventListener('click', function(){
     if(!navigator.geolocation){ toast('위치 기능을 쓸 수 없어요'); return; }
     navigator.geolocation.getCurrentPosition(function(pos){
