@@ -423,9 +423,18 @@
   <div class="procard">
     <h3>🤖 AI 여행 도우미</h3>
     <p id="aiContext">사진을 찍거나 문장을 바탕으로 음식·약·바가지 등을 설명해 드려요.</p>
-    <div class="aiprompts" style="margin-bottom:8px">
+    <div class="aiprompts" style="margin-bottom:8px;align-items:center">
       <button type="button" id="aiCamBtn">📷 사진 찍어 설명</button>
       <button type="button" id="aiImgBtn">🖼️ 사진 골라 설명</button>
+      <select id="aiLangSel" aria-label="AI 설명 언어" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 9px;font-family:inherit;font-size:12px;font-weight:800;outline:none">
+        <option value="ko" selected>🇰🇷 한국어</option>
+        <option value="en">🇺🇸 영어</option>
+        <option value="th">🇹🇭 태국어</option>
+        <option value="ja">🇯🇵 일본어</option>
+        <option value="zh">🇨🇳 중국어</option>
+        <option value="vi">🇻🇳 베트남어</option>
+        <option value="ru">🇷🇺 러시아어</option>
+      </select>
       <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="aiImgInput" accept="image/*" hidden>
     </div>
@@ -1935,7 +1944,9 @@
       return;
     }
     aiAns.textContent = '🤖 AI가 생각하고 있어요…';
-    var prompt = '당신은 친절한 해외여행 도우미입니다. 한국어로 짧고 핵심만 답해 주세요.\n'
+    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || 'ko';
+    var aiLangName = langInfo(aiLang).name || '한국어';
+    var prompt = '당신은 친절한 해외여행 도우미입니다. 반드시 ' + aiLangName + '로 짧고 핵심만 답해 주세요.\n'
       + '원문: ' + (srcTxt || '(없음)') + '\n'
       + '번역: ' + (trTxt || '(없음)') + '\n'
       + '질문: ' + q;
@@ -1960,7 +1971,7 @@
     req.then(function(ans){
       var cleanAns = ans ? ans.trim() : '';
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
-      if(cleanAns){ speakText(cleanAns, 'ko'); }
+      if(cleanAns){ speakText(cleanAns, aiLang); }
     }).catch(function(){
       aiAns.textContent = '연결에 실패했어요. 인터넷 상태나 API 키를 확인해 주세요.';
     });
@@ -1968,7 +1979,8 @@
   if($('aiSpeakBtn')){
     $('aiSpeakBtn').addEventListener('click', function(){
       var t = (aiAns && aiAns.textContent) ? aiAns.textContent.trim() : '';
-      if(t) speakText(t, 'ko');
+      var aiLang = ($('aiLangSel') && $('aiLangSel').value) || 'ko';
+      if(t) speakText(t, aiLang);
     });
   }
   if($('aiStopBtn')){
