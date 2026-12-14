@@ -414,6 +414,7 @@
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
     </ul>
     <a class="prodl" id="proDlLink" href="https://github.com/junseongwon544-crypto/translator-voice/releases/latest" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
+    <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 Pro 기능(AI 도우미) 미리보기</button>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
   </div>
 </div>
@@ -1940,7 +1941,19 @@
     });
   }
 
-  if(AND && aiBtn){ aiBtn.hidden = false; }
+  var PRO_PREVIEW = (location.search.indexOf('pro=1') !== -1);
+  if((AND || PRO_PREVIEW) && aiBtn){ aiBtn.hidden = false; }
+  if($('proPreviewBtn')){
+    $('proPreviewBtn').addEventListener('click', function(){
+      proModal.hidden = true;
+      if(aiBtn) aiBtn.hidden = false;
+      if(aiModal){
+        var srcTxt = (input.value || '').trim();
+        aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '현재 문장을 바탕으로 메뉴 설명이나 바가지 체크를 해 드려요.';
+        aiModal.hidden = false;
+      }
+    });
+  }
   if(aiBtn && aiModal){
     aiBtn.addEventListener('click', function(){
       var srcTxt = (input.value || '').trim();
