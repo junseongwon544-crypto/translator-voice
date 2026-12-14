@@ -160,6 +160,12 @@
     font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
     transition:opacity .18s,transform .18s;z-index:60;white-space:nowrap;max-width:90vw}
   .toast.on{opacity:.96;transform:translateX(-50%) translateY(0)}
+  .waitrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .waitlbl{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .waitbtns{display:flex;flex:1;gap:5px}
+  .waitbtns button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:6px 4px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .waitbtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -181,6 +187,15 @@
       <button class="dlgswitch" id="dialogSwitch" hidden>⇄</button>
     </div>
     <button class="dlgauto on" id="autoReadBtn">🔊 번역되면 자동으로 읽어 줌 · 켜짐</button>
+    <div class="waitrow">
+      <span class="waitlbl">⏱ 대기</span>
+      <div class="waitbtns" id="waitBtns">
+        <button type="button" data-ms="500">0.5초</button>
+        <button type="button" data-ms="700">0.7초</button>
+        <button type="button" data-ms="1000">1초</button>
+        <button type="button" data-ms="2000">2초</button>
+      </div>
+    </div>
     <div class="offpack" id="offpack" hidden>
       <div class="offpack-head">
         <span class="offpack-title">📥 오프라인 팩 관리</span>
@@ -1126,7 +1141,27 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
-  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500;    // 말이 끊겨도 0.5초 기다렸다가 번역
+  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500;
+  try{
+    var savedWait = parseInt(localStorage.getItem('gather_ms_v1'), 10);
+    if(savedWait === 500 || savedWait === 700 || savedWait === 1000 || savedWait === 2000) GATHER_MS = savedWait;
+  }catch(e){}
+  var waitBtns = document.querySelectorAll('#waitBtns button');
+  function paintWaitBtns(){
+    for(var i=0;i<waitBtns.length;i++){
+      var b = waitBtns[i];
+      b.classList.toggle('on', parseInt(b.getAttribute('data-ms'), 10) === GATHER_MS);
+    }
+  }
+  for(var wi=0;wi<waitBtns.length;wi++){
+    waitBtns[wi].addEventListener('click', function(){
+      GATHER_MS = parseInt(this.getAttribute('data-ms'), 10) || 500;
+      try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
+      paintWaitBtns();
+      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초');
+    });
+  }
+  paintWaitBtns();
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
   var autoRead = true;
   try{ autoRead = localStorage.getItem('autoread_v1') !== '0'; }catch(e){}
