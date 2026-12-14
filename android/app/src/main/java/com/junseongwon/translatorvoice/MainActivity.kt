@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -25,6 +26,8 @@ import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -35,6 +38,7 @@ import android.widget.FrameLayout
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
+import androidx.core.content.FileProvider
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -43,6 +47,7 @@ import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
 import org.json.JSONObject
+import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -74,13 +79,25 @@ class MainActivity : Activity() {
     private var micAsked = false
     private var micDenied = false
 
+    // ---- 웹 페이지가 부르는 카메라·마이크 (getUserMedia) ----
+    private var pendingMediaRequest: PermissionRequest? = null
+
+    // ---- 웹 페이지의 <input type="file"> (📷 카메라 번역 · 🖼️ 사진) ----
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraOutputUri: Uri? = null
+
     // ---- 번역 ----
     private val translators = HashMap<String, Translator>()
     private val packState = HashMap<String, String>()   // 언어코드 -> start | ready | failed
 
     private companion object {
         const val REQ_MIC = 1001
+        const val REQ_MEDIA = 1002
+        const val REQ_BT = 2002
+        const val REQ_PICK_FILE = 3001
+        const val REQ_TAKE_PICTURE = 3002
         const val TAG = "TranslatorVoice"
+        const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
     }
 
@@ -162,6 +179,98 @@ class MainActivity : Activity() {
                 Log.d(TAG, "console: ${m.message()} @${m.lineNumber()}")
                 return true
             }
+
+            /**
+             * 페이지의 getUserMedia(라이브 카메라) 요청.
+             * WebView 는 스스로 허용하지 않는다. 앱이 매니페스트 권한과 실행 중 권한을
+             * 확인해서 grant / deny 해 줘야 카메라 화면이 열린다.
+             */
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                if (request == null) return
+                if (request.origin?.host != APP_HOST) {
+                    request.deny()
+                    return
+                }
+                val wanted = request.resources
+                if (wanted == null || wanted.isEmpty()) {
+                    request.deny()
+                    return
+                }
+                val grantable = ArrayList<String>(wanted.size)
+                val missing = LinkedHashSet<String>()
+                for (r in wanted) {
+                    when (r) {
+                        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> {
+                            grantable.add(r)
+                            if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                                missing.add(Manifest.permission.CAMERA)
+                            }
+                        }
+                        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> {
+                            grantable.add(r)
+                            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                missing.add(Manifest.permission.RECORD_AUDIO)
+                            }
+                        }
+                        else -> {
+                            // 화면 공유 같은 나머지 자원은 쓰지 않는다
+                        }
+                    }
+                }
+                if (grantable.isEmpty()) {
+                    request.deny()
+                    return
+                }
+                if (missing.isEmpty()) {
+                    try {
+                        request.grant(grantable.toTypedArray())
+                    } catch (e: Exception) {
+                        Log.w(TAG, "카메라/마이크 허용 실패: ${e.message}")
+                        try {
+                            request.deny()
+                        } catch (ignored: Exception) {
+                            // 이미 취소된 요청
+                        }
+                    }
+                    return
+                }
+                // 실행 중 권한부터 물어보고, 결과는 onRequestPermissionsResult 에서 처리한다
+                try {
+                    pendingMediaRequest?.deny()
+                } catch (e: Exception) {
+                    // 이전 요청이 이미 취소됨
+                }
+                pendingMediaRequest = request
+                try {
+                    requestPermissions(missing.toTypedArray(), REQ_MEDIA)
+                } catch (e: Exception) {
+                    Log.w(TAG, "카메라/마이크 권한 요청 실패: ${e.message}")
+                    pendingMediaRequest = null
+                    request.deny()
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest?) {
+                if (request != null && pendingMediaRequest === request) {
+                    pendingMediaRequest = null
+                }
+            }
+
+            /** 📷 카메라 번역 · 🖼️ 사진 버튼(<input type="file">)이 실제로 열리도록. */
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+                finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
+                if (callback == null) return false
+                filePathCallback = callback
+                return if (params?.isCaptureEnabled == true) {
+                    startCameraCapture()
+                } else {
+                    startPhotoPicker()
+                }
+            }
         }
 
         webView.addJavascriptInterface(JsBridge(), "AndroidBridge")
@@ -208,6 +317,13 @@ class MainActivity : Activity() {
         srGeneration++
         destroyRecognizer()
         try {
+            pendingMediaRequest?.deny()
+        } catch (e: Exception) {
+            // 이미 취소된 요청
+        }
+        pendingMediaRequest = null
+        finishFileChooser(null)
+        try {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 am?.clearCommunicationDevice()
@@ -244,6 +360,79 @@ class MainActivity : Activity() {
             // 무시
         }
         super.onDestroy()
+    }
+
+    // =====================================================================
+    //  웹 페이지의 카메라 · 파일 선택
+    // =====================================================================
+
+    /** 사용자가 고르거나 찍은 사진을 페이지로 넘긴다. 넘길 게 없으면 null. */
+    private fun finishFileChooser(uris: Array<Uri>?) {
+        val cb = filePathCallback
+        filePathCallback = null
+        try {
+            cb?.onReceiveValue(uris)
+        } catch (e: Exception) {
+            Log.w(TAG, "파일 선택 콜백 오류: ${e.message}")
+        }
+    }
+
+    /** 🖼️ 사진 올리기 · 앨범 — 저장소 권한 없이도 열리는 시스템 문서 선택기 */
+    private fun startPhotoPicker(): Boolean {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(pick, "사진 선택"), REQ_PICK_FILE)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "사진 선택기 열기 실패: ${e.message}")
+            finishFileChooser(null)
+            false
+        }
+    }
+
+    /** 📷 카메라 번역 — 카메라 앱으로 찍어서 그 파일을 페이지로 넘긴다. */
+    private fun startCameraCapture(): Boolean {
+        return try {
+            val dir = File(cacheDir, "cam")
+            if (!dir.exists()) dir.mkdirs()
+            val shot = File(dir, "shot_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", shot)
+            cameraOutputUri = uri
+            val take = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivityForResult(take, REQ_TAKE_PICTURE)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "카메라 열기 실패: ${e.message}")
+            cameraOutputUri = null
+            finishFileChooser(null)
+            false
+        }
+    }
+
+    @Deprecated("Activity 의 예전 결과 콜백 (startActivityForResult 와 짝)")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            REQ_TAKE_PICTURE -> {
+                val uri = cameraOutputUri
+                cameraOutputUri = null
+                val ok = resultCode == RESULT_OK && uri != null
+                finishFileChooser(if (ok) arrayOf(uri!!) else null)
+            }
+            REQ_PICK_FILE -> {
+                val uri = if (resultCode == RESULT_OK) data?.data else null
+                finishFileChooser(if (uri != null) arrayOf(uri) else null)
+            }
+            else -> {
+                // 나머지 요청은 여기서 할 일 없음
+            }
+        }
     }
 
     // =====================================================================
@@ -291,7 +480,7 @@ class MainActivity : Activity() {
                     am.mode = AudioManager.MODE_IN_COMMUNICATION
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                            ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 2002) }
+                            ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT) }
                             return false
                         }
                         val btDev = am.availableCommunicationDevices.firstOrNull {
@@ -799,11 +988,43 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQ_MIC) return
-        val granted = grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        micDenied = !granted
-        emit("mic", "granted" to granted)
+        when (requestCode) {
+            REQ_MIC -> {
+                val granted = grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                micDenied = !granted
+                emit("mic", "granted" to granted)
+                // getUserMedia(마이크) 요청이 이 결과를 기다리고 있었다면 정리한다
+                resolvePendingMedia()
+            }
+            REQ_MEDIA -> resolvePendingMedia()
+            else -> {
+                // 블루투스 연결 권한 등은 결과만 받고 넘긴다
+            }
+        }
+    }
+
+    /** 실행 중 권한을 물어본 뒤, 기다리던 getUserMedia 요청을 허용/거절로 마무리한다. */
+    private fun resolvePendingMedia() {
+        val req = pendingMediaRequest ?: return
+        pendingMediaRequest = null
+        val granted = ArrayList<String>(2)
+        for (r in req.resources ?: emptyArray()) {
+            val ok = when (r) {
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                    checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                    checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                else -> false
+            }
+            if (ok) granted.add(r)
+        }
+        try {
+            if (granted.isEmpty()) req.deny() else req.grant(granted.toTypedArray())
+        } catch (e: Exception) {
+            Log.w(TAG, "카메라/마이크 허용 처리 실패: ${e.message}")
+        }
+        emit("cam", "granted" to granted.isNotEmpty())
     }
 
     private fun isNetworkAvailable(): Boolean {

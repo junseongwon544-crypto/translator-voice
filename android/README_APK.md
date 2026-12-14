@@ -23,7 +23,7 @@ android/
    ├─ build.gradle.kts         minSdk 24 / target 34 / ML Kit translate 17.0.3
    ├─ proguard-rules.pro
    └─ src/main/
-      ├─ AndroidManifest.xml   RECORD_AUDIO·INTERNET·ACCESS_NETWORK_STATE
+      ├─ AndroidManifest.xml   INTERNET·CAMERA·RECORD_AUDIO·BLUETOOTH_CONNECT (+ FileProvider)
       ├─ assets/index.html     ← 사이트의 index.html 복사본 (빌드 때 자동으로 다시 복사)
       ├─ java/com/junseongwon/translatorvoice/MainActivity.kt
       │     WebView + AndroidBridge(번역·음성인식·TTS·오프라인팩)
@@ -141,6 +141,16 @@ gradle assembleDebug        # 또는 Android Studio 의 gradlew
 - 페이지 쪽에서는 `window.SpeechRecognition` 을 Android SpeechRecognizer 로 바꿔 끼우기 때문에,
   웹에서 쓰던 자동 대화 모드·누르고 말하기·켜놓기 코드가 앱에서도 그대로 돌아갑니다.
 - 알림은 `window.__android._emit(json)` 하나로 모아서 `android:<event>` CustomEvent 로도 같이 쏩니다.
+
+## 권한 · 카메라 (앱 안에서)
+
+| 쓰는 곳 | 앱이 하는 일 |
+| --- | --- |
+| 📷 카메라 번역 · 🖼️ 사진 (`<input type="file">`) | `onShowFileChooser` → 카메라 앱(ACTION_IMAGE_CAPTURE, FileProvider 로 캐시 `cam/` 폴더 공유) 또는 시스템 사진 선택기(ACTION_OPEN_DOCUMENT)를 열어 결과를 페이지로 넘깁니다. 저장소 권한은 필요 없습니다. |
+| 🤖 AI 도우미의 라이브 카메라 (`getUserMedia`) | `onPermissionRequest` 가 `RESOURCE_VIDEO_CAPTURE` / `RESOURCE_AUDIO_CAPTURE` 를 받아, 실행 중 권한(CAMERA·RECORD_AUDIO)이 없으면 먼저 물어보고 `onRequestPermissionsResult` 에서 grant/deny 로 마무리합니다. |
+| 마이크(음성인식) | 첫 실행 때 RECORD_AUDIO 를 한 번 묻고, 거절하면 앱 설정 화면을 열어 줍니다. |
+
+매니페스트에는 `CAMERA` · `RECORD_AUDIO` · `INTERNET` · `ACCESS_NETWORK_STATE` · `MODIFY_AUDIO_SETTINGS` · `BLUETOOTH(maxSdk 30)` · `BLUETOOTH_CONNECT` 가 들어 있고, 카메라·마이크는 `required="false"` 라서 없어도 설치됩니다.
 
 ## 주의
 

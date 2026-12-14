@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 카메라 앱에 넘겨줄 촬영 파일 위치 (앱 캐시 안의 cam/ 폴더만 연다) -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="cam"
+        path="cam/" />
+</paths>
