@@ -12,8 +12,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 34
-        versionCode = 103
-        versionName = "1.0.3"
+        versionCode = 104
+        versionName = "1.0.4"
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)
@@ -76,4 +76,9 @@ android {
 dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("com.google.mlkit:translate:17.0.3")
+    // 파파고식 사진 번역: 기기 안 글자 인식 (ML Kit Text Recognition)
+    implementation("com.google.mlkit:text-recognition:16.0.0")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.0")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.0")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
 }

@@ -28,15 +28,18 @@ class WhisperSpeech(private val context: Context) {
         fun onEnd()
     }
 
-    private companion object {
-        const val TAG = "WhisperSpeech"
-        const val SAMPLE_RATE = 16000
-        const val FRAME = 320                       // 20ms
-        const val SILENCE_END_MS = 650              // 말이 끝난 뒤 이만큼 조용하면 문장 끝
-        const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
-        const val MIN_VOICED_MS = 200               // 이보다 짧으면 "못 들었어요"
-        const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
-        const val TAIL_MS = 380
+    companion object {
+        private const val TAG = "WhisperSpeech"
+        private const val SAMPLE_RATE = 16000
+        private const val FRAME = 320                       // 20ms
+        /** 말이 끝난 뒤 이만큼 조용하면 문장 끝 — 페이지의 대기속도(#waitSel)와 맞춘다. */
+        @Volatile var silenceEndMs: Int = 650
+        /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
+        @Volatile var bluetoothMic: Boolean = false
+        private const val MAX_MS = 15_000                   // Whisper 한 창(30초) 안쪽, 길게 말해도 15초에서 끊는다
+        private const val MIN_VOICED_MS = 200               // 이보다 짧으면 "못 들었어요"
+        private const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
+        private const val TAIL_MS = 380
     }
 
     @Volatile private var stopRequested = false
@@ -91,7 +94,8 @@ class WhisperSpeech(private val context: Context) {
         val rec = try {
             @Suppress("MissingPermission")
             AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                if (bluetoothMic) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                else MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
@@ -164,7 +168,7 @@ class WhisperSpeech(private val context: Context) {
 
                 if (cancelled || stopRequested) break
                 if (!speechFound && elapsedMs >= MAX_MS) break            // 아무 말도 없음
-                if (speechFound && elapsedMs - lastVoicedMs >= SILENCE_END_MS) break
+                if (speechFound && elapsedMs - lastVoicedMs >= silenceEndMs) break
                 if (elapsedMs >= MAX_MS) break
             }
         } finally {

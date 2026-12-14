@@ -6,6 +6,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -22,6 +24,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Base64
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
@@ -47,6 +50,14 @@ import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
@@ -100,6 +111,9 @@ class MainActivity : Activity() {
     private val translators = HashMap<String, Translator>()
     private val packState = HashMap<String, String>()   // 언어코드 -> start | ready | failed
 
+    // ---- 블루투스 이어폰 우선 (기본 켜짐: 연결되어 있으면 마이크·스피커를 이어폰으로) ----
+    @Volatile private var btPreferred = true
+
     private companion object {
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
@@ -148,10 +162,10 @@ class MainActivity : Activity() {
             Log.w(TAG, "geolocation 설정: ${e.message}")
         }
 
-        // 핸드폰이 다크 모드면 페이지도 다크로 (index.html 의 prefers-color-scheme)
+        // 다크 모드는 페이지의 🌙 버튼이 직접 칠한다 (WebView 자동 반전은 끊다)
         try {
             if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, true)
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, false)
             }
         } catch (e: Exception) {
             Log.w(TAG, "dark mode: ${e.message}")
@@ -183,13 +197,14 @@ class MainActivity : Activity() {
                 request: WebResourceRequest?
             ): Boolean {
                 val url = request?.url ?: return false
-                if (url.host == "appassets.androidplatform.net") return false
-                return try {
-                    startActivity(Intent(Intent.ACTION_VIEW, url))
-                    true
-                } catch (e: Exception) {
-                    true
-                }
+                if (url.host == APP_HOST) return false
+                // 웹 페이지 안의 바깥 링크(구글 지도·메일·전화)는 기기 앱으로 넘긴다.
+                // target="_blank" 링크도 여기로 와서 새 창이 안 열리고 멈추는 문제를 막는다.
+                val scheme = (url.scheme ?: "").lowercase(Locale.ROOT)
+                if (scheme != "http" && scheme != "https" && scheme != "mailto" &&
+                    scheme != "tel" && scheme != "geo" && scheme != "intent"
+                ) return false
+                return openExternal(url)
             }
         }
 
@@ -364,6 +379,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        // 이어폰을 나중에 연결하고 돌아와도 이어폰 마이크·스피커로 잡히게
+        applyBluetoothRoute()
         // 다른 앱에서 돌아오면 페이지가 자동 대화 모드를 되살린다
         try {
             webView.evaluateJavascript("window.__onAppResume && window.__onAppResume()", null)
@@ -571,42 +588,65 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setBluetoothPreferred(enabled: Boolean): Boolean {
-            return try {
-                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-                if (enabled) {
-                    am.mode = AudioManager.MODE_IN_COMMUNICATION
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                            ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT) }
-                            return false
-                        }
-                        val btDev = am.availableCommunicationDevices.firstOrNull {
-                            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                        }
-                        if (btDev != null) am.setCommunicationDevice(btDev) else false
-                    } else {
-                        @Suppress("DEPRECATION")
-                        am.isBluetoothScoOn = true
-                        @Suppress("DEPRECATION")
-                        am.startBluetoothSco()
-                        true
-                    }
-                } else {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        am.clearCommunicationDevice()
-                    } else {
-                        @Suppress("DEPRECATION")
-                        am.stopBluetoothSco()
-                        @Suppress("DEPRECATION")
-                        am.isBluetoothScoOn = false
-                    }
-                    am.mode = AudioManager.MODE_NORMAL
-                    true
-                }
-            } catch (e: Exception) {
-                false
+            btPreferred = enabled
+            if (!enabled) {
+                ui.post { applyBluetoothRoute() }
+                return true
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+            ) {
+                ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT) }
+                return false
+            }
+            ui.post { applyBluetoothRoute() }
+            return true
+        }
+
+        /** 상단 ᛒ: 기기 블루투스 설정을 바로 열고, 연결되면 이어폰 마이크·스피커로 잡는다. */
+        @JavascriptInterface
+        fun openBluetoothSettings() {
+            btPreferred = true
+            ui.post {
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    emit("intent", "kind" to "bluetooth", "ok" to true)
+                } catch (e: Exception) {
+                    Log.w(TAG, "블루투스 설정 열기 실패: ${e.message}")
+                    emit("intent", "kind" to "bluetooth", "ok" to false)
+                }
+                applyBluetoothRoute()
+            }
+        }
+
+        /** 페이지에서 만든 바깥 링크(구글 지도 길찾기 등)를 기기 앱으로 연다. */
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            val u = try {
+                Uri.parse(url)
+            } catch (e: Exception) {
+                return
+            }
+            val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
+            if (scheme != "http" && scheme != "https" && scheme != "mailto" &&
+                scheme != "tel" && scheme != "geo" && scheme != "intent"
+            ) return
+            ui.post { openExternal(u) }
+        }
+
+        /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초). */
+        @JavascriptInterface
+        fun setSilenceMs(ms: Int) {
+            WhisperSpeech.silenceEndMs = ms.coerceIn(300, 5000)
+        }
+
+        /** 사진 글자 인식 (ML Kit). 결과는 ocr 이벤트로 블록별 글자·좌표 JSON 을 보낸다. */
+        @JavascriptInterface
+        fun recognizePhoto(dataUrl: String, langHint: String, reqId: String) {
+            ui.post { runOcr(dataUrl, langHint, reqId) }
         }
 
         /** 한 언어의 기기 안 번역 언어팩(약 30MB)을 받는다. 끝나면 'model' 이벤트로 알린다. */
@@ -1176,6 +1216,7 @@ class MainActivity : Activity() {
                 resolvePendingMedia()
             }
             REQ_MEDIA -> resolvePendingMedia()
+            REQ_BT -> applyBluetoothRoute()
             REQ_LOC -> {
                 locDenied = !hasLocation()
                 emit("loc", "granted" to hasLocation())
@@ -1232,6 +1273,145 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             true
         }
+    }
+
+    /** 페이지의 바깥 링크를 기기 앱으로 연다 (구글 지도 앱·메일·전화). */
+    private fun openExternal(uri: Uri): Boolean {
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "외부 링크 열기 실패 (${uri}): ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * 블루투스 이어폰이 연결돼 있고 우선 모드면 입력·출력을 이어폰으로 돌린다.
+     *  · API 31+ : setCommunicationDevice (SCO / BLE 헤드셋)
+     *  · API <31 : startBluetoothSco + isBluetoothScoOn
+     * WhisperSpeech 는 bluetoothMic 를 보고 AudioRecord 소스를 VOICE_COMMUNICATION 으로 바꾼다.
+     */
+    private fun applyBluetoothRoute() {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        if (!btPreferred) {
+            WhisperSpeech.bluetoothMic = false
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    am.clearCommunicationDevice()
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.stopBluetoothSco()
+                    @Suppress("DEPRECATION")
+                    am.isBluetoothScoOn = false
+                }
+                am.mode = AudioManager.MODE_NORMAL
+            } catch (e: Exception) {
+                // 무시
+            }
+            return
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    WhisperSpeech.bluetoothMic = false
+                    return
+                }
+                val dev = am.availableCommunicationDevices.firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                }
+                if (dev != null) {
+                    am.mode = AudioManager.MODE_IN_COMMUNICATION
+                    val ok = am.setCommunicationDevice(dev)
+                    WhisperSpeech.bluetoothMic = ok
+                    Log.i(TAG, "블루투스 라우팅: ${dev.productName} set=$ok")
+                } else {
+                    am.clearCommunicationDevice()
+                    am.mode = AudioManager.MODE_NORMAL
+                    WhisperSpeech.bluetoothMic = false
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                am.isBluetoothScoOn = true
+                @Suppress("DEPRECATION")
+                am.startBluetoothSco()
+                am.mode = AudioManager.MODE_IN_COMMUNICATION
+                WhisperSpeech.bluetoothMic = true
+            }
+        } catch (e: Exception) {
+            WhisperSpeech.bluetoothMic = false
+            Log.w(TAG, "블루투스 라우팅 실패: ${e.message}")
+        }
+    }
+
+    // =====================================================================
+    //  사진 글자 인식 (ML Kit Text Recognition)
+    // =====================================================================
+
+    private fun ocrRecognizer(langHint: String): TextRecognizer {
+        val h = langHint.lowercase(Locale.ROOT)
+        return when {
+            h.startsWith("ko") -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+            h.startsWith("ja") -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+            h.startsWith("zh") || h.startsWith("cn") ->
+                TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+            else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        }
+    }
+
+    /** data URL(base64) 사진을 읽어 줄 단위 글자 + 좌표(x,y,w,h) 를 JSON 으로 돌려준다. */
+    private fun runOcr(dataUrl: String, langHint: String, reqId: String) {
+        val b64 = if (dataUrl.contains("base64,")) dataUrl.substringAfter("base64,") else dataUrl
+        val bitmap: Bitmap? = try {
+            val bytes = Base64.decode(b64, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        } catch (e: Exception) {
+            Log.w(TAG, "OCR 이미지 디코드 실패: ${e.message}")
+            null
+        }
+        if (bitmap == null) {
+            emit("ocr", "reqId" to reqId, "error" to "decode")
+            return
+        }
+        val recognizer = ocrRecognizer(langHint)
+        val image = InputImage.fromBitmap(bitmap, 0)
+        recognizer.process(image)
+            .addOnSuccessListener { vision ->
+                try {
+                    val arr = JSONArray()
+                    for (block in vision.textBlocks) {
+                        for (line in block.lines) {
+                            val text = line.text?.trim() ?: continue
+                            if (text.isEmpty()) continue
+                            val r = line.boundingBox ?: continue
+                            val o = JSONObject()
+                            o.put("text", text)
+                            o.put("x", r.left)
+                            o.put("y", r.top)
+                            o.put("w", r.width())
+                            o.put("h", r.height())
+                            arr.put(o)
+                            if (arr.length() >= 80) break
+                        }
+                        if (arr.length() >= 80) break
+                    }
+                    val out = JSONObject()
+                    out.put("imgW", bitmap.width)
+                    out.put("imgH", bitmap.height)
+                    out.put("blocks", arr)
+                    emit("ocr", "reqId" to reqId, "json" to out.toString())
+                } catch (e: Exception) {
+                    emit("ocr", "reqId" to reqId, "error" to (e.message ?: "ocr_json"))
+                } finally {
+                    recognizer.close()
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w(TAG, "OCR 실패: ${e.message}")
+                emit("ocr", "reqId" to reqId, "error" to (e.message ?: "ocr_failed"))
+                recognizer.close()
+            }
     }
 
     private fun openFirst(intents: List<Intent>, kind: String) {
