@@ -806,6 +806,39 @@
 
   var PHRASES = ['화장실이 어디예요?','얼마예요?','이거 주세요','안 맵게 해주세요','감사합니다',
                  '사진 찍어 주세요','천천히 말해 주세요','계산서 주세요','도와주세요','물 한 병 주세요'];
+  var PHRASES_EN = ['Where is the restroom?','How much is this?','This one, please','Not spicy, please','Thank you',
+                    'Please take a photo','Please speak slowly','Check, please','Help me','A bottle of water, please'];
+  var PHRASES_PACKS = { ko: PHRASES, en: PHRASES_EN };
+  function activePhrases(){
+    if(PHRASES_PACKS[uiLang]) return PHRASES_PACKS[uiLang];
+    try{
+      var c = JSON.parse(localStorage.getItem('phrases_pack_' + uiLang) || 'null');
+      if(Array.isArray(c) && c.length === PHRASES_EN.length){ PHRASES_PACKS[uiLang] = c; return c; }
+    }catch(e){}
+    return PHRASES_EN;
+  }
+  function loadPhrasesPack(code){
+    if(PHRASES_PACKS[code]) return Promise.resolve(PHRASES_PACKS[code]);
+    try{
+      var c = JSON.parse(localStorage.getItem('phrases_pack_' + code) || 'null');
+      if(Array.isArray(c) && c.length === PHRASES_EN.length){ PHRASES_PACKS[code] = c; return Promise.resolve(c); }
+    }catch(e){}
+    var out = new Array(PHRASES_EN.length);
+    var chain = Promise.resolve();
+    PHRASES_EN.forEach(function(txt, i){
+      chain = chain.then(function(){
+        return translateQ(txt, 'en', code).then(function(res){
+          var t = String(res || '').split('\n')[0].trim();
+          out[i] = t || txt;
+        }).catch(function(){ out[i] = txt; });
+      });
+    });
+    return chain.then(function(){
+      PHRASES_PACKS[code] = out;
+      try{ localStorage.setItem('phrases_pack_' + code, JSON.stringify(out)); }catch(e){}
+      return out;
+    });
+  }
 
   var $ = function(id){ return document.getElementById(id); };
   // 안드로이드 앱 안에서만 값이 들어온다 (웹에서는 null → 기존 방식 그대로)
@@ -1837,17 +1870,19 @@
       w.appendChild(b); w.appendChild(x);
       chipBox.appendChild(w);
     });
+    var curDefPhrases = activePhrases();
     if(!isDefaultHidden()){
-      PHRASES.forEach(function(p, idx){
-        var w = document.createElement('span'); w.className = 'chipwrap' + (isDefDeleted(p) ? ' hidden' : '');
-        if(isDefDeleted(p)) return;
+      curDefPhrases.forEach(function(p, idx){
+        var baseKey = PHRASES[idx] || p;
+        var w = document.createElement('span'); w.className = 'chipwrap' + (isDefDeleted(baseKey) ? ' hidden' : '');
+        if(isDefDeleted(baseKey)) return;
         var b = document.createElement('button');
         b.type='button'; b.className='chipmain'; b.textContent = p;
         b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
         var x = document.createElement('button'); x.type='button'; x.className='chipdel'; x.textContent = '✕';
         x.setAttribute('aria-label', p + ' 삭제');
         x.addEventListener('click', function(){
-          delDefPhrase(p);
+          delDefPhrase(baseKey);
           renderPhrases();
           toast('삭제했어요');
         });
@@ -1856,7 +1891,7 @@
       });
     }
     if(phraseClearBtn){
-      var totalCount = custom.length + (isDefaultHidden() ? 0 : PHRASES.filter(function(p){ return !isDefDeleted(p); }).length);
+      var totalCount = custom.length + (isDefaultHidden() ? 0 : curDefPhrases.filter(function(p, idx){ return !isDefDeleted(PHRASES[idx] || p); }).length);
       phraseClearBtn.hidden = (totalCount === 0);
     }
   }
@@ -1994,6 +2029,18 @@
     if(typeof paintLangs === 'function') paintLangs(true);
     if(typeof paintAutoRead === 'function') paintAutoRead();
     if(typeof dialogLabel === 'function') dialogLabel();
+    if(typeof loadPhrasesPack === 'function'){
+      var targetUi = uiLang;
+      loadPhrasesPack(targetUi).then(function(list){
+        if(uiLang !== targetUi) return;
+        if(typeof renderPhrases === 'function') renderPhrases();
+        if(typeof pristine !== 'undefined' && pristine && typeof input !== 'undefined' && input && list && list[0]){
+          input.value = list[0];
+          if(typeof autoGrow === 'function') autoGrow();
+          if(typeof translate === 'function') translate();
+        }
+      });
+    }
   }
   if($('uiLangSel')){
     $('uiLangSel').value = uiLang;
@@ -2658,7 +2705,7 @@
   paintLangs();
   paintRecent();
   if(!input.value){
-    input.value = '화장실이 어디예요?';
+    input.value = activePhrases()[0];
     pristine = true;
     autoGrow();
     translate();
