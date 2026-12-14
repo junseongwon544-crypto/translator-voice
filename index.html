@@ -1826,7 +1826,7 @@
     stopSpeak();
     try{ stopRecog(); }catch(e){}
     try{ resetTranslationState(); }catch(e){}
-    if(typeof lastHeardRe !== 'undefined'){ lastHeardRe.text = ''; lastHeardRe.at = 0; }
+    if(typeof lastHeardRe !== 'undefined'){ lastHeardRe.text = ''; lastHeardRe.at = 0; lastHeardRe.n = 0; }
     paintStopBtns();
     toast('⏹️ 멈추고 리셋했어요');
     if(dialogOn){
@@ -2135,23 +2135,28 @@
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
   // 같은 말 반복 차단용 기억 (Whisper 무음 환각 대응)
-  var lastHeardRe = { text: '', at: 0 };
+  var lastHeardRe = { text: '', at: 0, n: 0 };
   var REPEAT_WINDOW_MS = 10000;
   function normHeard(t){
     return String(t || '').toLowerCase().replace(/[\s.,!?~…·'"“”‘’()\[\]{}:;\-–—]/g, '');
   }
+  // 같은 문장이 3번째부터 10초 안에 또 들어오면 무시한다 (한두 번은 진짜 반말일 수 있으니 통과)
   function isRepeatHeard(t){
     var n = normHeard(t);
-    if(!n || !lastHeardRe.text) return false;
+    if(!n || n.length < 3) return false;      // "네"·"예" 같은 짧은 대답은 막지 않는다
+    if(!lastHeardRe.text) return false;
     if(n !== lastHeardRe.text) return false;
-    return (Date.now() - lastHeardRe.at) < REPEAT_WINDOW_MS;
+    if((Date.now() - lastHeardRe.at) >= REPEAT_WINDOW_MS) return false;
+    return lastHeardRe.n >= 2;
   }
   function rememberHeard(t){
     var n = normHeard(t);
     if(!n) return;
-    // 같은 문장이 또 들어오면 시각을 밀어 두어 반복 창을 계속 잡고 있는다
+    var now = Date.now();
+    if(n === lastHeardRe.text && (now - lastHeardRe.at) < REPEAT_WINDOW_MS) lastHeardRe.n++;
+    else lastHeardRe.n = 1;
     lastHeardRe.text = n;
-    lastHeardRe.at = Date.now();
+    lastHeardRe.at = now;      // 반복이 계속되는 동안에는 기억 시각을 밀어 두어 창을 잡고 있는다
   }
   var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500, GATHER_MS_2 = 500;
   try{
@@ -2342,6 +2347,7 @@
     // 무음 속에서 Whisper 가 같은 문장을 지어내 수십 번 되풀이하던 문제:
     // 직전에 들은 문장과 같은 말이 짧은 시간(10초) 안에 또 들어오면 번역·읽기 없이 버리고 다시 듣기만 한다.
     if(isRepeatHeard(q)){
+      rememberHeard(q);               // 반복이 계속되는 동안 창을 계속 잡는다
       clearTimeout(restartTimer);
       if(dialogOn) restartTimer = setTimeout(dialogStart, 250);
       return;
