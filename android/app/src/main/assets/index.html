@@ -119,7 +119,12 @@
   .miclang{font-size:11px;font-weight:800;letter-spacing:.2px;opacity:.85;line-height:1.1}
   .micmain{display:flex;align-items:center;justify-content:center;gap:8px}
 
-  .tail{height:12px;position:relative}
+  .tail{min-height:12px;position:relative;display:flex;align-items:center;justify-content:center;padding:4px 0}
+  .midturn{border:1.5px solid var(--accent);background:var(--card);color:var(--accent-ink);
+    border-radius:999px;padding:5px 14px;font-family:inherit;font-size:12.5px;font-weight:800;
+    cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1);display:inline-flex;align-items:center;gap:5px}
+  .midturn[hidden]{display:none}
+  .midturn:active{transform:scale(.96);background:var(--soft)}
   .tail:after{content:"";position:absolute;left:32px;top:0;width:14px;height:14px;
     background:var(--accent);transform:rotate(45deg);border-radius:3px}
 
@@ -351,7 +356,9 @@
       </div>
     </div>
   </section>
-  <div class="tail"></div>
+  <div class="tail">
+    <button type="button" class="midturn" id="midTurnBtn" hidden>🔄 턴 바꾸기</button>
+  </div>
 
   <section class="bubble">
     <div class="bubble-top">
@@ -1488,6 +1495,7 @@
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
     if(tgtMicRow) tgtMicRow.hidden = dialogOn;
+    if($('midTurnBtn')) $('midTurnBtn').hidden = !dialogOn;
     if(!dialogOn){
       dialogBtn.textContent = '🔁 자동 대화 모드 (꺼짐)';
       dialogSwitch.hidden = true;
@@ -1657,13 +1665,15 @@
     paintLangs(true);
   }
 
-  dialogSwitch.addEventListener('click', function(){
+  function switchTurnNow(){
     flipListen();
     stopRecog();
     clearTimeout(restartTimer);
     restartTimer = setTimeout(dialogStart, 350);
     toast(langInfo(listenLang).name + '로 듣기 시작');
-  });
+  }
+  dialogSwitch.addEventListener('click', switchTurnNow);
+  if($('midTurnBtn')) $('midTurnBtn').addEventListener('click', switchTurnNow);
 
   // ---- 자주 쓰는 말 ----
   var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn');
