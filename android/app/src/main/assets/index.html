@@ -208,6 +208,19 @@
     cursor:pointer;text-decoration:none;white-space:nowrap;outline:none}
   .maphead .mapgo{background:var(--accent);border-color:var(--accent);color:#fff}
   .mapframe{flex:1;width:100%;border:0;background:var(--bg)}
+  /* 하단 광고·협찬 자리 (웹 무료판에만 노출) */
+  .adslot{width:100%;display:flex;align-items:center;gap:9px;padding:10px 12px;
+    border:1.5px dashed var(--line);border-radius:14px;background:var(--card);
+    color:var(--ink);text-decoration:none;text-align:left}
+  .adslot[hidden]{display:none}
+  .adslot .adtag{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.5px;
+    color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:2px 5px}
+  .adslot .adtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .adslot .adtxt b{font-size:12.5px;font-weight:800;line-height:1.25}
+  .adslot .adtxt span{font-size:10.5px;font-weight:600;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adslot .adgo{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:6px 9px;
+    border-radius:9px;background:var(--soft);color:var(--accent-ink)}
   .promodal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;
     align-items:center;justify-content:center;padding:20px}
   .promodal[hidden]{display:none}
@@ -431,6 +444,14 @@
     <div id="recent"></div>
   </section>
   <footer class="appfoot" id="appFooter" style="margin-top:22px;padding:16px 8px;text-align:center;border-top:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:10px">
+    <a class="adslot" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">
+      <span class="adtag">AD</span>
+      <span class="adtxt">
+        <b>이 자리, 여행·통역 광고 &amp; 협찬 받아요</b>
+        <span>배너·제휴 문의 · junseongwon544@gmail.com</span>
+      </span>
+      <span class="adgo">문의 →</span>
+    </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
     <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.0</div>
   </footer>
@@ -2293,6 +2314,8 @@
   }
   if(AND && proBtn){ proBtn.hidden = true; }
   if(AND && footerUpgradeBtn){ footerUpgradeBtn.hidden = true; }
+  var adSlot = $('adSlot');
+  if((AND || location.search.indexOf('pro=1') !== -1) && adSlot){ adSlot.hidden = true; }
   if(proBtn && proModal){
     proBtn.addEventListener('click', function(){ proModal.hidden = false; });
     if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ proModal.hidden = false; });
