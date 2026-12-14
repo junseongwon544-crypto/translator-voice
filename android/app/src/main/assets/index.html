@@ -28,9 +28,11 @@
   .brand{font-family:Jua,Pretendard,sans-serif;font-size:15px;letter-spacing:.4px;
     color:var(--accent);display:flex;align-items:center;gap:7px;margin-bottom:12px}
   .brand i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
-  .mapbtn{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:999px;padding:5px 11px;font-family:Pretendard,sans-serif;font-size:12px;
-    font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px}
+  .topacts{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .mapbtn,.probtn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 10px;font-family:Pretendard,sans-serif;font-size:12px;
+    font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .probtn{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
   .mapbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .langbar{display:flex;align-items:center;gap:8px}
   .lang{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
@@ -190,12 +192,29 @@
     cursor:pointer;text-decoration:none;white-space:nowrap}
   .maphead .mapgo{background:var(--accent);border-color:var(--accent);color:#fff}
   .mapframe{flex:1;width:100%;border:0;background:var(--bg)}
+  .promodal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;
+    align-items:center;justify-content:center;padding:20px}
+  .promodal[hidden]{display:none}
+  .procard{width:100%;max-width:380px;background:var(--card);border-radius:20px;padding:20px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line)}
+  .procard h3{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}
+  .procard p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--sub)}
+  .prolist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;font-size:13px;font-weight:600;color:var(--ink)}
+  .prodl{display:block;width:100%;text-align:center;background:var(--accent);color:#fff;text-decoration:none;
+    border-radius:14px;padding:13px;font-size:14px;font-weight:800;margin-bottom:8px}
+  .proclose{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:12px;padding:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><i></i>통역 카드<button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button></div>
+    <div class="brand"><i></i>통역 카드
+      <div class="topacts">
+        <button type="button" class="probtn" id="proBtn">💎 Pro 앱</button>
+        <button type="button" class="mapbtn" id="mapToggleBtn">🗺️ 지도</button>
+      </div>
+    </div>
     <div class="langbar">
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
       <button class="swap" id="swapBtn" aria-label="언어 바꾸기">
@@ -305,6 +324,20 @@
     <button type="button" id="mapCloseBtn">✕</button>
   </div>
   <iframe class="mapframe" id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+
+<div class="promodal" id="proModal" hidden>
+  <div class="procard">
+    <h3>💎 통역 카드 Pro (오프라인 앱)</h3>
+    <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요.</p>
+    <ul class="prolist">
+      <li>✓ 인터넷 없이 오프라인 번역 (언어팩 저장)</li>
+      <li>✓ 음성 인식 · 읽어주기 팩 내장 연동</li>
+      <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
+    </ul>
+    <a class="prodl" id="proDlLink" href="https://github.com/junseongwon544-crypto/translator-voice/releases/latest" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
+    <button type="button" class="proclose" id="proCloseBtn">닫기</button>
+  </div>
 </div>
 
 <script>
@@ -1591,6 +1624,15 @@
         restartTimer = setTimeout(dialogStart, 200);
       }
     });
+  }
+
+  // ---- Pro 오프라인 앱 모달 ----
+  var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn');
+  if(AND && proBtn){ proBtn.hidden = true; }
+  if(proBtn && proModal){
+    proBtn.addEventListener('click', function(){ proModal.hidden = false; });
+    proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
+    proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
   }
 
   // ---- 반칸 구글 지도 ----
