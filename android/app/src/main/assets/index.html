@@ -166,6 +166,13 @@
   .waitbtns button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
     border-radius:10px;padding:6px 4px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
   .waitbtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ttsrow{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .voicesel{flex:1;min-width:120px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:6px 8px;font-family:inherit;font-size:11.5px;font-weight:700;outline:none}
+  .ratebtns{display:flex;gap:4px}
+  .ratebtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:9px;padding:6px 7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
+  .ratebtns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -194,6 +201,16 @@
         <button type="button" data-ms="700">0.7초</button>
         <button type="button" data-ms="1000">1초</button>
         <button type="button" data-ms="2000">2초</button>
+      </div>
+    </div>
+    <div class="ttsrow">
+      <span class="waitlbl">🎙️ 목소리</span>
+      <select class="voicesel" id="voiceSel"><option value="">기본 목소리</option></select>
+      <div class="ratebtns" id="rateBtns">
+        <button type="button" data-rate="0.7">0.7x</button>
+        <button type="button" data-rate="0.9">0.9x</button>
+        <button type="button" data-rate="1.1">1.1x</button>
+        <button type="button" data-rate="1.3">1.3x</button>
       </div>
     </div>
     <div class="offpack" id="offpack" hidden>
@@ -560,6 +577,7 @@
     if(!keepOut) outLang.textContent = tl==='auto' ? langInfo(effectiveForeign()).name : langInfo(tl).name;
     $('mic2Label').textContent = langInfo(effectiveForeign()).name + ' 듣기 (누르고 말하기)';
     if(typeof dialogLabel === 'function'){ dialogLabel(); }
+    if(typeof populateVoices === 'function'){ populateVoices(); }
   }
 
   function toast(msg){
@@ -912,11 +930,79 @@
   var canSpeak = (AND && AND.tts) || (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
   if(!canSpeak) $('speakBtn').hidden = true;
 
+  var voiceSel = $('voiceSel'), rateBtns = document.querySelectorAll('#rateBtns button');
+  var voicePref = {}, ttsRate = 0.9;
+  try{
+    voicePref = JSON.parse(localStorage.getItem('voice_pref_v1') || '{}') || {};
+    var savedRate = parseFloat(localStorage.getItem('tts_rate_v1'));
+    if(savedRate >= 0.6 && savedRate <= 1.5) ttsRate = savedRate;
+  }catch(e){}
+
+  function paintRateBtns(){
+    for(var i=0;i<rateBtns.length;i++){
+      var b = rateBtns[i];
+      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-rate')) - ttsRate) < 0.05);
+    }
+  }
+  for(var ri=0;ri<rateBtns.length;ri++){
+    rateBtns[ri].addEventListener('click', function(){
+      ttsRate = parseFloat(this.getAttribute('data-rate')) || 0.9;
+      try{ localStorage.setItem('tts_rate_v1', String(ttsRate)); }catch(e){}
+      paintRateBtns();
+      toast('읽기 속도 ' + ttsRate + '배속');
+    });
+  }
+  paintRateBtns();
+
+  function voiceLangCode(){
+    var c = (typeof last !== 'undefined' && last.to) ? last.to : effectiveForeign();
+    if(!c || c === 'auto') c = effectiveForeign();
+    return langInfo(c).speak || 'en-US';
+  }
+
+  function populateVoices(){
+    if(!voiceSel || !('speechSynthesis' in window)) return;
+    var voices = [];
+    try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){}
+    var want = voiceLangCode().toLowerCase().slice(0,2);
+    var list = [];
+    for(var i=0;i<voices.length;i++){
+      if(((voices[i].lang||'').toLowerCase()).indexOf(want) === 0) list.push(voices[i]);
+    }
+    voiceSel.innerHTML = '';
+    var defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = list.length ? ('기본 목소리 (' + list.length + '개 가능)') : '기본 목소리';
+    voiceSel.appendChild(defOpt);
+    for(var j=0;j<list.length;j++){
+      var o = document.createElement('option');
+      o.value = list[j].name;
+      o.textContent = list[j].name.replace(/Microsoft |Google /g, '');
+      voiceSel.appendChild(o);
+    }
+    var saved = voicePref[want] || '';
+    if(saved){ voiceSel.value = saved; }
+  }
+  if(voiceSel){
+    voiceSel.addEventListener('change', function(){
+      var want = voiceLangCode().toLowerCase().slice(0,2);
+      voicePref[want] = voiceSel.value;
+      try{ localStorage.setItem('voice_pref_v1', JSON.stringify(voicePref)); }catch(e){}
+      toast(voiceSel.value ? '목소리 변경됨' : '기본 목소리로 설정');
+    });
+  }
+
   function findVoice(lang){
     try{
       var voices = window.speechSynthesis.getVoices() || [];
       if(!voices.length) return undefined;          // 아직 목록이 안 왔을 때는 판단하지 않음
       var want = lang.toLowerCase();
+      var chosen = voicePref[want.slice(0,2)];
+      if(chosen){
+        for(var c=0;c<voices.length;c++){
+          if(voices[c].name === chosen) return voices[c];
+        }
+      }
       for(var i=0;i<voices.length;i++){
         if(((voices[i].lang||'').toLowerCase().replace('_','-')) === want) return voices[i];
       }
@@ -926,7 +1012,13 @@
       return null;                                   // 목록은 있는데 해당 언어가 없음
     }catch(e){ return undefined; }
   }
-  if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
+  if('speechSynthesis' in window){
+    try{
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      setTimeout(populateVoices, 300);
+    }catch(e){}
+  }
 
   function speakText(text, code, onDone){
     // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
@@ -948,7 +1040,7 @@
     var u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     if(voice && voice !== undefined) u.voice = voice;
-    u.rate = 0.9;
+    u.rate = ttsRate;
     var guard = setTimeout(finish, Math.max(4000, Math.min(15000, text.length * 250)));
     u.onend = function(){ clearTimeout(guard); finish(); };
     u.onerror = function(){ clearTimeout(guard); finish(); };
