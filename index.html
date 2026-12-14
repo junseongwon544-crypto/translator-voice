@@ -273,7 +273,7 @@
   .beefly{font-size:34px;line-height:1;animation:beeFly 1s ease-in-out infinite;z-index:1}
   .beepct{font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
   @keyframes beeFly{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-6px) rotate(7deg)}}
-  .photoview{position:relative;display:inline-block;max-width:100%;max-height:100%;line-height:0}
+  .photoview{position:relative;display:inline-block;max-width:100%;max-height:100%;line-height:0;touch-action:pinch-zoom pan-x pan-y;transform-origin:center center;transition:transform .15s ease}
   .photoview img{max-width:100%;max-height:calc(100dvh - 96px);width:auto;height:auto;display:block;object-fit:contain}
   .photoov{position:absolute;background:rgba(20,22,28,.82);color:#fff;border:1px solid rgba(255,106,24,.85);
     border-radius:6px;padding:2px 5px;font-size:11.5px;font-weight:700;line-height:1.25;
@@ -390,9 +390,11 @@
       <input type="file" id="imgInput" accept="image/*" hidden>
     </div>
     <div class="photobox" id="photoBox" hidden>
-      <div class="photobar" style="display:flex;align-items:center;gap:8px;padding:8px">
-        <button type="button" id="photoCloseBtn" style="flex:1;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer">← 되돌아가기</button>
-        <button type="button" id="photoOtherBtn" style="flex:1;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(255,106,24,.28)">🖼️ 다른 사진 선택</button>
+      <div class="photobar" style="display:flex;align-items:center;gap:5px;padding:8px">
+        <button type="button" id="photoCloseBtn" style="flex:1;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 7px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap">← 되돌아가기</button>
+        <button type="button" id="photoRotateBtn" title="90° 회전" style="flex:0 0 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 9px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap">🔄</button>
+        <button type="button" id="photoZoomBtn" title="확대" style="flex:0 0 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 9px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap">🔍</button>
+        <button type="button" id="photoOtherBtn" style="flex:1;border:0;background:var(--accent);color:#fff;border-radius:11px;padding:9px 7px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(255,106,24,.28);white-space:nowrap">🖼️ 다른 사진</button>
       </div>
       <div class="photostat" id="photoStat" hidden></div>
       <div class="photostage">
@@ -2378,6 +2380,7 @@
       showEmpty((UI_I18N[uiLang] && UI_I18N[uiLang].outEmpty) || '번역이 여기에 나와요');
       detectTag.textContent = '';
       errEl.hidden = true;
+      if(typeof setPhotoZoom === 'function') setPhotoZoom(1);
       if(wasDialogOnBeforePhoto){
         wasDialogOnBeforePhoto = false;
         if(!dialogOn && dialogBtn) dialogBtn.click();
@@ -2388,6 +2391,34 @@
     $('photoOtherBtn').addEventListener('click', function(){
       imgInput.value = '';
       imgInput.click();
+    });
+  }
+  var lastPhotoFile = null, photoRotDeg = 0, photoZoom = 1;
+  function setPhotoZoom(z){
+    photoZoom = z;
+    var pv = $('photoView'), zb = $('photoZoomBtn');
+    if(pv){
+      pv.style.transform = (z === 1) ? '' : ('scale(' + z + ')');
+      pv.style.transformOrigin = 'top left';
+    }
+    if(zb){
+      zb.textContent = (z === 1) ? '🔍' : ('🔍 ' + z + 'x');
+      zb.style.borderColor = (z === 1) ? 'var(--line)' : 'var(--accent)';
+      zb.style.color = (z === 1) ? 'var(--ink)' : 'var(--accent-ink)';
+    }
+  }
+  if($('photoZoomBtn')){
+    $('photoZoomBtn').addEventListener('click', function(){
+      var next = (photoZoom === 1) ? 1.7 : (photoZoom === 1.7 ? 2.4 : 1);
+      setPhotoZoom(next);
+    });
+  }
+  if($('photoRotateBtn')){
+    $('photoRotateBtn').addEventListener('click', function(){
+      if(!lastPhotoFile) return;
+      setPhotoZoom(1);
+      photoRotDeg = (photoRotDeg + 90) % 360;
+      handlePhotoFile(lastPhotoFile, true);
     });
   }
 
@@ -2413,7 +2444,7 @@
     return map[f] || 'kor+eng';
   }
 
-  function resizePhoto(file){
+  function resizePhoto(file, rotDeg){
     return new Promise(function(resolve, reject){
       var url = URL.createObjectURL(file);
       var img = new Image();
@@ -2425,17 +2456,24 @@
           if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
           else{ w = Math.round(w * maxD / h); h = maxD; }
         }
+        var deg = (rotDeg || 0) % 360;
+        var cw = (deg === 90 || deg === 270) ? h : w;
+        var ch = (deg === 90 || deg === 270) ? w : h;
         var c = document.createElement('canvas');
-        c.width = w; c.height = h;
+        c.width = cw; c.height = ch;
         var ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        ctx.translate(cw / 2, ch / 2);
+        ctx.rotate(deg * Math.PI / 180);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
         var colorUrl = c.toDataURL('image/jpeg', 0.88);
         var c2 = document.createElement('canvas');
-        c2.width = w; c2.height = h;
+        c2.width = cw; c2.height = ch;
         var ctx2 = c2.getContext('2d');
         if('filter' in ctx2) ctx2.filter = 'grayscale(1) contrast(1.45) brightness(1.05)';
-        ctx2.drawImage(img, 0, 0, w, h);
-        resolve({ dataUrl: colorUrl, ocrUrl: c2.toDataURL('image/jpeg', 0.92), w: w, h: h });
+        ctx2.translate(cw / 2, ch / 2);
+        ctx2.rotate(deg * Math.PI / 180);
+        ctx2.drawImage(img, -w / 2, -h / 2, w, h);
+        resolve({ dataUrl: colorUrl, ocrUrl: c2.toDataURL('image/jpeg', 0.92), w: cw, h: ch });
       };
       img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('img_load')); };
       img.src = url;
@@ -2476,18 +2514,23 @@
     return run().then(function(){ return out.filter(Boolean); });
   }
 
-  function handlePhotoFile(file){
+  function handlePhotoFile(file, isRotate){
     if(!file) return;
-    wasDialogOnBeforePhoto = !!dialogOn;
+    if(!isRotate){
+      lastPhotoFile = file;
+      photoRotDeg = 0;
+      setPhotoZoom(1);
+      wasDialogOnBeforePhoto = !!dialogOn;
+    }
     stopDialog();
     stopRecog();
     photoStat.hidden = false;
     photoStat.textContent = '📷 사진 크기 정리하고 글자 읽는 중…';
-    photoBox.hidden = true;
+    if(!isRotate) photoBox.hidden = true;
     photoOverlays.innerHTML = '';
     var langs = ocrLangs();
     var resized = null;
-    resizePhoto(file).then(function(r){
+    resizePhoto(file, photoRotDeg).then(function(r){
       resized = r;
       photoPreview.src = r.dataUrl;
       photoBox.hidden = false;
