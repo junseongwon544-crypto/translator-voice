@@ -2250,6 +2250,7 @@
           $('helpProBtn').addEventListener('click', function(){
             if(helpModal) helpModal.hidden = true;
             if(isProUser && $('packModal')){
+              if($('mPackNote')) $('mPackNote').textContent = '';
               $('packModal').hidden = false;
             } else if(isProUser && $('offpack')){
               $('offpack').hidden = false;
@@ -2478,6 +2479,7 @@
     }
     proBtn.addEventListener('click', function(){
       if(isProHead && $('packModal')){
+        if($('mPackNote')) $('mPackNote').textContent = '';
         $('packModal').hidden = false;
       } else if(isProHead && $('offpack')){
         $('offpack').hidden = false;
