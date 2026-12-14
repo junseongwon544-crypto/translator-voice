@@ -528,12 +528,20 @@
   <div class="procard">
     <h3 id="aiModalTitle">🤖 AI 여행 도우미</h3>
     <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
-      <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:13px;font-weight:900;padding:10px 8px;cursor:pointer">📷 카메라</button>
-      <button type="button" id="aiAlbumBtn" style="flex:1;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;padding:10px 8px;cursor:pointer">🖼️ 앨범</button>
-      <select id="aiLangSel" aria-label="AI Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;max-width:96px"></select>
+    <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px">
+      <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:11px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:10px 6px;cursor:pointer;white-space:nowrap">📷 카메라</button>
+      <button type="button" id="aiAlbumBtn" style="flex:1;border:1.5px solid var(--accent);border-radius:11px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:900;padding:10px 6px;cursor:pointer;white-space:nowrap">🖼️ 앨범</button>
+      <button type="button" id="aiLiveBtn" style="flex:1;border:1.5px solid #3b82f6;border-radius:11px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:12.5px;font-weight:900;padding:10px 6px;cursor:pointer;white-space:nowrap">🎥 라이브</button>
+      <select id="aiLangSel" aria-label="AI Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:10px 5px;font-family:inherit;font-size:11px;font-weight:800;outline:none;max-width:86px"></select>
       <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="aiAlbumInput" accept="image/*" hidden>
+    </div>
+    <div id="aiLiveBox" hidden style="position:relative;margin-bottom:8px;border-radius:12px;overflow:hidden;background:#000">
+      <video id="aiLiveVideo" autoplay playsinline muted style="width:100%;max-height:190px;object-fit:cover;display:block"></video>
+      <div style="display:flex;gap:6px;padding:6px;background:rgba(13,15,20,.88)">
+        <button type="button" id="aiLiveExplainBtn" style="flex:1;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;cursor:pointer">👀 지금 화면 설명</button>
+        <button type="button" id="aiLiveStopBtn" style="flex:0 0 auto;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-family:inherit;font-size:12px;font-weight:800;padding:8px 10px;cursor:pointer">✕ 끄기</button>
+      </div>
     </div>
     <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
     <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
@@ -2773,6 +2781,9 @@
     if(!q){ toast('질문을 입력해 주세요'); return; }
     try{ window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
+    if(typeof captureAiLiveFrame === 'function' && typeof aiLiveStream !== 'undefined' && aiLiveStream){
+      captureAiLiveFrame();
+    }
     var srcTxt = (input.value || '').trim();
     var trTxt = (!out.classList.contains('empty') ? (out.textContent || '') : '').trim();
     var prov = getAiProvider();
@@ -2856,9 +2867,57 @@
     });
   }
 
-  var aiPhotoB64 = '', aiThumb = $('aiThumb');
+  var aiPhotoB64 = '', aiThumb = $('aiThumb'), aiLiveStream = null;
+  function stopAiLive(){
+    if(aiLiveStream){
+      try{ aiLiveStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      aiLiveStream = null;
+    }
+    var vid = $('aiLiveVideo'), box = $('aiLiveBox');
+    if(vid) vid.srcObject = null;
+    if(box) box.hidden = true;
+  }
+  function captureAiLiveFrame(){
+    var vid = $('aiLiveVideo');
+    if(!vid || !vid.videoWidth || !vid.videoHeight) return false;
+    var w = vid.videoWidth, h = vid.videoHeight, maxD = 1024;
+    if(w > maxD || h > maxD){
+      if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
+      else{ w = Math.round(w * maxD / h); h = maxD; }
+    }
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(vid, 0, 0, w, h);
+    aiPhotoB64 = (c.toDataURL('image/jpeg', 0.84) || '').split(',')[1] || '';
+    return !!aiPhotoB64;
+  }
+  function startAiLive(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast('이 브라우저에서는 라이브 카메라를 열 수 없어요');
+      return;
+    }
+    stopAiLive();
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false}).then(function(stream){
+      aiLiveStream = stream;
+      var vid = $('aiLiveVideo'), box = $('aiLiveBox');
+      if(aiThumb) aiThumb.hidden = true;
+      if(vid){ vid.srcObject = stream; vid.play().catch(function(){}); }
+      if(box) box.hidden = false;
+    }).catch(function(){
+      toast('카메라 권한을 허용해 주세요');
+    });
+  }
+  if($('aiLiveBtn')) $('aiLiveBtn').addEventListener('click', startAiLive);
+  if($('aiLiveStopBtn')) $('aiLiveStopBtn').addEventListener('click', stopAiLive);
+  if($('aiLiveExplainBtn')){
+    $('aiLiveExplainBtn').addEventListener('click', function(){
+      if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
+      askAi('Explain what is shown in this live camera view clearly and helpfully for a traveler.');
+    });
+  }
   function attachAiPhoto(file){
     if(!file) return;
+    stopAiLive();
     resizePhoto(file).then(function(r){
       aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
       if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
@@ -2959,6 +3018,7 @@
     if($('aiKeyInput')) $('aiKeyInput').placeholder = p.keyPh;
     if($('aiKeySave')) $('aiKeySave').textContent = p.keySave;
     if($('aiCloseBtn')) $('aiCloseBtn').textContent = p.close;
+    if(typeof syncAiProviderUi === 'function') syncAiProviderUi();
   }
   function applyAiLangUi(code){
     var c = code || uiLang || 'ko';
@@ -3014,6 +3074,7 @@
     }
   }
   function closeAiModal(){
+    stopAiLive();
     if(aiModal) aiModal.hidden = true;
     try{ window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
