@@ -2343,6 +2343,12 @@
       if(photoStat) photoStat.hidden = true;
       if($('outBubble')) $('outBubble').hidden = false;
       if(typeof dialogLabel === 'function') dialogLabel();
+      input.value = '';
+      autoGrow();
+      last = null;
+      showEmpty((UI_I18N[uiLang] && UI_I18N[uiLang].outEmpty) || '번역이 여기에 나와요');
+      detectTag.textContent = '';
+      errEl.hidden = true;
     });
   }
   if($('photoOtherBtn') && imgInput){
