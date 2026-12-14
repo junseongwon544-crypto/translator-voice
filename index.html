@@ -2121,8 +2121,8 @@
   var HELP_PACKS = {
     ko: {
       title: '📖 June bee 🐝 사용설명서',
-      s1t: '1. 언어 선택 & 💎 Pro 유료버전',
-      s1b: '위쪽에서 내 언어와 상대 언어를 고르고, 맨 위 🌐에서 내 나라 언어를 고르면 화면 전체가 맞춰져요. (무료 웹은 인터넷 연결 시 사용, 💎 Pro 앱은 광고 없이 오프라인 번역과 🤖 AI 사진 음성 설명을 쓸 수 있어요!)',
+      s1t: '1. 언어 선택',
+      s1b: '위쪽에서 내 언어와 상대 언어를 고르고, 맨 위 🌐에서 내 나라 언어를 고르면 앱 화면 전체와 내 언어가 한 번에 맞춰져요.',
       s2t: '2. 자동 대화 모드 (🔁)',
       s2b: '🔁 자동 대화 모드를 켜면 내 말과 상대 말이 번갈아 자동 번역돼요. 가운데 🔄 턴 바꾸기 버튼으로 언제든 말할 사람을 바꿀 수 있어요.',
       s3t: '3. 누르고 말하기 & 켜놓기',
@@ -2131,6 +2131,8 @@
       s4b: '📷 카메라 번역이나 🖼️ 사진 올리기로 메뉴판·표지판을 찍으면 사진 위에 번역이 바로 떠요. Pro 앱의 🤖 AI 도우미는 사진을 올리면 음식·가격·주의점을 음성으로 바로 설명해 줘요.',
       s5t: '5. 자주 쓰는 말 · 읽기 속도 · 지도',
       s5b: '자주 쓰는 말을 직접 저장해 터치 한 번으로 말할 수 있어요. 🔊 읽기 옆에서 말하기 속도(0.7x~1.3x)를 고르고, 맨 위 🗺️ 지도를 누르면 화면 반칸에 구글 지도가 열려 음성으로 장소를 찾고 길찾기로 바로 연결돼요.',
+      s6t: '6. 💎 Pro 유료버전 (인터넷 없이 오프라인 사용 가능!)',
+      s6b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 언어팩만 미리 받아 두면 100% 오프라인으로 통역·음성읽기·사진 번역을 바로 쓸 수 있어요! 광고 없이 깔끔한 화면과 🤖 AI 사진 음성 설명까지 함께 제공돼요.',
       fbTitle: '✉️ 수정 건의 · 이메일 보내기',
       fbPh: '불편한 점이나 추가했으면 하는 기능을 적어 주세요',
       fbSend: '📩 이메일로 건의 보내기',
@@ -2139,8 +2141,8 @@
     },
     en: {
       title: '📖 June bee 🐝 User Guide',
-      s1t: '1. Choose Languages & 💎 Pro App',
-      s1b: 'Pick your two languages at the top, or switch the whole app screen via 🌐 at top. (Free web works online anytime; 💎 Pro removes ads, works offline without Wi-Fi/roaming, and unlocks 🤖 AI photo voice guide!)',
+      s1t: '1. Choose Languages',
+      s1b: 'Pick your two languages at the top. Selecting your language in 🌐 at the top-right also switches the whole app screen and your source language automatically.',
       s2t: '2. Auto Dialog Mode (🔁)',
       s2b: 'Turn on 🔁 Auto Dialog to translate back-and-forth automatically, or tap 🔄 Switch Turn in the middle anytime to flip who speaks next.',
       s3t: '3. Hold to Talk & Lock Mode',
@@ -2149,6 +2151,8 @@
       s4b: 'Use 📷 Camera or 🖼️ Photo to translate signs and menus directly on the image. In the Pro app, 🤖 AI Guide explains dishes, prices, and tips out loud from any photo.',
       s5t: '5. Quick Phrases · Speed · Map',
       s5b: 'Save custom phrases to speak with one tap. Adjust voice speed (0.7x–1.3x) next to 🔊 Speak, and tap 🗺️ Map at the top for a half-screen Google Map with voice search and navigation.',
+      s6t: '6. 💎 Pro Version (Works Offline Without Internet!)',
+      s6b: 'Even on airplanes or abroad without Wi-Fi/roaming, pre-downloaded language packs let you translate, speak, and scan photos 100% offline! Includes an ad-free screen and 🤖 AI photo voice explanations.',
       fbTitle: '✉️ Suggest an Edit · Email Feedback',
       fbPh: 'Tell us what feels awkward or what feature you want added',
       fbSend: '📩 Send Feedback by Email',
@@ -2184,7 +2188,8 @@
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s2t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s2b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s3t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s3b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s4t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s4b+'</div></div>' +
-          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s5t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s5b+'</div></div>';
+          '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s5t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s5b+'</div></div>' +
+          (p.s6t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s6t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s6b+'</div></div>' : '');
       }
       if($('fbTitle')) $('fbTitle').textContent = p.fbTitle;
       if(fbInput) fbInput.placeholder = p.fbPh;
