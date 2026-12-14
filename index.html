@@ -50,7 +50,13 @@
     border-radius:18px;padding:14px;box-shadow:var(--shadow);animation:pop .16s ease-out}
   .langpanel[hidden]{display:none}
   @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .langpanel h3{margin:0 0 12px;font-size:14.5px;font-weight:800}
+  .langpanel h3{margin:0 0 10px;font-size:14.5px;font-weight:800}
+  .langsearch{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);
+    color:var(--ink);border-radius:11px;padding:9px 12px;font-family:inherit;font-size:13.5px;
+    outline:none;margin:10px 0 8px}
+  .langsearch:focus{border-color:var(--accent)}
+  .langsub{font-size:11.5px;font-weight:700;color:var(--sub);margin:6px 0 6px}
+  .langall{max-height:210px;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .langpanel .close{margin-top:12px}
 
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;
@@ -156,6 +162,9 @@
     <div class="langpanel" id="langPanel" hidden>
       <h3 id="sheetTitle">언어 선택</h3>
       <div class="langgrid" id="langGrid"></div>
+      <input class="langsearch" id="langSearch" type="search" placeholder="다른 나라 언어 검색 (예: 독일, 아랍, 포르투갈, 몽골...)" autocomplete="off">
+      <div class="langsub" id="langAllTitle">전체 언어</div>
+      <div class="langgrid langall" id="langAllGrid"></div>
       <button class="close" id="sheetClose">닫기</button>
     </div>
   </header>
@@ -201,18 +210,106 @@
 <script>
 (function(){
   var LANGS = [
-    {code:'ko', mm:'ko', name:'한국어', fl:'🇰🇷', speak:'ko-KR'},
-    {code:'en', mm:'en', name:'영어',   fl:'🇺🇸', speak:'en-US'},
-    {code:'th', mm:'th', name:'태국어', fl:'🇹🇭', speak:'th-TH'},
-    {code:'vi', mm:'vi', name:'베트남어', fl:'🇻🇳', speak:'vi-VN'},
-    {code:'ja', mm:'ja', name:'일본어', fl:'🇯🇵', speak:'ja-JP'},
-    {code:'zh', mm:'zh-CN', name:'중국어', fl:'🇨🇳', speak:'zh-CN'},
-    {code:'es', mm:'es', name:'스페인어', fl:'🇪🇸', speak:'es-ES'},
-    {code:'fr', mm:'fr', name:'프랑스어', fl:'🇫🇷', speak:'fr-FR'},
-    {code:'ru', mm:'ru', name:'러시아어', fl:'🇷🇺', speak:'ru-RU'}
+    {code:'ko', mm:'ko', name:'한국어', fl:'🇰🇷', speak:'ko-KR', kw:'korea'},
+    {code:'en', mm:'en', name:'영어',   fl:'🇺🇸', speak:'en-US', kw:'english 미국 영국'},
+    {code:'th', mm:'th', name:'태국어', fl:'🇹🇭', speak:'th-TH', kw:'thai 태국'},
+    {code:'vi', mm:'vi', name:'베트남어', fl:'🇻🇳', speak:'vi-VN', kw:'vietnam 베트남'},
+    {code:'ja', mm:'ja', name:'일본어', fl:'🇯🇵', speak:'ja-JP', kw:'japan 일본'},
+    {code:'zh', mm:'zh-CN', name:'중국어', fl:'🇨🇳', speak:'zh-CN', kw:'chinese 중국'},
+    {code:'es', mm:'es', name:'스페인어', fl:'🇪🇸', speak:'es-ES', kw:'spanish 스페인 남미'},
+    {code:'fr', mm:'fr', name:'프랑스어', fl:'🇫🇷', speak:'fr-FR', kw:'french 프랑스'},
+    {code:'ru', mm:'ru', name:'러시아어', fl:'🇷🇺', speak:'ru-RU', kw:'russian 러시아'}
   ];
+
+  var ALL_LANGS = [
+    {code:'de', mm:'de', name:'독일어', fl:'🇩🇪', speak:'de-DE', kw:'german 독일'},
+    {code:'it', mm:'it', name:'이탈리아어', fl:'🇮🇹', speak:'it-IT', kw:'italian 이탈리아'},
+    {code:'pt', mm:'pt', name:'포르투갈어', fl:'🇵🇹', speak:'pt-PT', kw:'portuguese 브라질 포르투갈'},
+    {code:'id', mm:'id', name:'인도네시아어', fl:'🇮🇩', speak:'id-ID', kw:'indonesian 발리 인도네시아'},
+    {code:'ms', mm:'ms', name:'말레이어', fl:'🇲🇾', speak:'ms-MY', kw:'malay 말레이시아'},
+    {code:'tl', mm:'tl', name:'필리핀어(타갈로그)', fl:'🇵🇭', speak:'fil-PH', kw:'tagalog filipino 필리핀 세부'},
+    {code:'zh-TW', mm:'zh-TW', name:'중국어(번체/대만)', fl:'🇹🇼', speak:'zh-TW', kw:'taiwan 홍콩 대만 번체'},
+    {code:'mn', mm:'mn', name:'몽골어', fl:'🇲🇳', speak:'mn-MN', kw:'mongolian 몽골'},
+    {code:'km', mm:'km', name:'크메르어(캄보디아)', fl:'🇰🇭', speak:'km-KH', kw:'khmer cambodia 캄보디아'},
+    {code:'lo', mm:'lo', name:'라오스어', fl:'🇱🇦', speak:'lo-LA', kw:'lao laos 라오스'},
+    {code:'my', mm:'my', name:'미얀마어', fl:'🇲🇲', speak:'my-MM', kw:'burmese myanmar 미얀마'},
+    {code:'hi', mm:'hi', name:'힌디어', fl:'🇮🇳', speak:'hi-IN', kw:'hindi india 인도'},
+    {code:'bn', mm:'bn', name:'벵골어', fl:'🇧🇩', speak:'bn-BD', kw:'bengali 방글라데시'},
+    {code:'ne', mm:'ne', name:'네팔어', fl:'🇳🇵', speak:'ne-NP', kw:'nepali 네팔'},
+    {code:'si', mm:'si', name:'싱할라어(스리랑카)', fl:'🇱🇰', speak:'si-LK', kw:'sinhala sri lanka 스리랑카'},
+    {code:'ur', mm:'ur', name:'우르두어', fl:'🇵🇰', speak:'ur-PK', kw:'urdu 파키스탄'},
+    {code:'ta', mm:'ta', name:'타밀어', fl:'🇮🇳', speak:'ta-IN', kw:'tamil'},
+    {code:'te', mm:'te', name:'텔루구어', fl:'🇮🇳', speak:'te-IN', kw:'telugu'},
+    {code:'mr', mm:'mr', name:'마라티어', fl:'🇮🇳', speak:'mr-IN', kw:'marathi'},
+    {code:'gu', mm:'gu', name:'구자라트어', fl:'🇮🇳', speak:'gu-IN', kw:'gujarati'},
+    {code:'kn', mm:'kn', name:'칸나다어', fl:'🇮🇳', speak:'kn-IN', kw:'kannada'},
+    {code:'ml', mm:'ml', name:'말라얄람어', fl:'🇮🇳', speak:'ml-IN', kw:'malayalam'},
+    {code:'pa', mm:'pa', name:'펀자브어', fl:'🇮🇳', speak:'pa-IN', kw:'punjabi'},
+    {code:'ar', mm:'ar', name:'아랍어', fl:'🇸🇦', speak:'ar-SA', kw:'arabic 두바이 사우디 이집트 아랍'},
+    {code:'tr', mm:'tr', name:'튀르키예어(터키)', fl:'🇹🇷', speak:'tr-TR', kw:'turkish 터키 튀르키예'},
+    {code:'fa', mm:'fa', name:'페르시아어(이란)', fl:'🇮🇷', speak:'fa-IR', kw:'persian farsi 이란'},
+    {code:'he', mm:'he', name:'히브리어', fl:'🇮🇱', speak:'he-IL', kw:'hebrew 이스라엘'},
+    {code:'nl', mm:'nl', name:'네덜란드어', fl:'🇳🇱', speak:'nl-NL', kw:'dutch 네덜란드 암스테르담'},
+    {code:'pl', mm:'pl', name:'폴란드어', fl:'🇵🇱', speak:'pl-PL', kw:'polish 폴란드'},
+    {code:'uk', mm:'uk', name:'우크라이나어', fl:'🇺🇦', speak:'uk-UA', kw:'ukrainian 우크라이나'},
+    {code:'cs', mm:'cs', name:'체코어', fl:'🇨🇿', speak:'cs-CZ', kw:'czech 프라하 체코'},
+    {code:'sk', mm:'sk', name:'슬로바키아어', fl:'🇸🇰', speak:'sk-SK', kw:'slovak 슬로바키아'},
+    {code:'hu', mm:'hu', name:'헝가리어', fl:'🇭🇺', speak:'hu-HU', kw:'hungarian 부다페스트 헝가리'},
+    {code:'ro', mm:'ro', name:'루마니아어', fl:'🇷🇴', speak:'ro-RO', kw:'romanian 루마니아'},
+    {code:'bg', mm:'bg', name:'불가리아어', fl:'🇧🇬', speak:'bg-BG', kw:'bulgarian 불가리아'},
+    {code:'el', mm:'el', name:'그리스어', fl:'🇬🇷', speak:'el-GR', kw:'greek 그리스 아테네'},
+    {code:'sv', mm:'sv', name:'스웨덴어', fl:'🇸🇪', speak:'sv-SE', kw:'swedish 스웨덴'},
+    {code:'no', mm:'no', name:'노르웨이어', fl:'🇳🇴', speak:'nb-NO', kw:'norwegian 노르웨이'},
+    {code:'da', mm:'da', name:'덴마크어', fl:'🇩🇰', speak:'da-DK', kw:'danish 덴마크'},
+    {code:'fi', mm:'fi', name:'핀란드어', fl:'🇫🇮', speak:'fi-FI', kw:'finnish 핀란드'},
+    {code:'is', mm:'is', name:'아이슬란드어', fl:'🇮🇸', speak:'is-IS', kw:'icelandic 아이슬란드'},
+    {code:'hr', mm:'hr', name:'크로아티아어', fl:'🇭🇷', speak:'hr-HR', kw:'croatian 크로아티아'},
+    {code:'sr', mm:'sr', name:'세르비아어', fl:'🇷🇸', speak:'sr-RS', kw:'serbian 세르비아'},
+    {code:'sl', mm:'sl', name:'슬로베니아어', fl:'🇸🇮', speak:'sl-SI', kw:'slovenian 슬로베니아'},
+    {code:'et', mm:'et', name:'에스토니아어', fl:'🇪🇪', speak:'et-EE', kw:'estonian 에스토니아'},
+    {code:'lv', mm:'lv', name:'라트비아어', fl:'🇱🇻', speak:'lv-LV', kw:'latvian 라트비아'},
+    {code:'lt', mm:'lt', name:'리투아니아어', fl:'🇱🇹', speak:'lt-LT', kw:'lithuanian 리투아니아'},
+    {code:'ca', mm:'ca', name:'카탈루냐어', fl:'🇪🇸', speak:'ca-ES', kw:'catalan 바르셀로나'},
+    {code:'eu', mm:'eu', name:'바스크어', fl:'🇪🇸', speak:'eu-ES', kw:'basque'},
+    {code:'gl', mm:'gl', name:'갈리시아어', fl:'🇪🇸', speak:'gl-ES', kw:'galician'},
+    {code:'ga', mm:'ga', name:'아일랜드어', fl:'🇮🇪', speak:'ga-IE', kw:'irish 아일랜드'},
+    {code:'cy', mm:'cy', name:'웨일스어', fl:'🏴', speak:'cy-GB', kw:'welsh'},
+    {code:'sq', mm:'sq', name:'알바니아어', fl:'🇦🇱', speak:'sq-AL', kw:'albanian 알바니아'},
+    {code:'mk', mm:'mk', name:'마케도니아어', fl:'🇲🇰', speak:'mk-MK', kw:'macedonian'},
+    {code:'bs', mm:'bs', name:'보스니아어', fl:'🇧🇦', speak:'bs-BA', kw:'bosnian'},
+    {code:'be', mm:'be', name:'벨라루스어', fl:'🇧🇾', speak:'be-BY', kw:'belarusian'},
+    {code:'mt', mm:'mt', name:'몰타어', fl:'🇲🇹', speak:'mt-MT', kw:'maltese 몰타'},
+    {code:'ka', mm:'ka', name:'조지아어', fl:'🇬🇪', speak:'ka-GE', kw:'georgian 조지아'},
+    {code:'hy', mm:'hy', name:'아르메니아어', fl:'🇦🇲', speak:'hy-AM', kw:'armenian 아르메니아'},
+    {code:'az', mm:'az', name:'아제르바이잔어', fl:'🇦🇿', speak:'az-AZ', kw:'azerbaijani'},
+    {code:'kk', mm:'kk', name:'카자흐어', fl:'🇰🇿', speak:'kk-KZ', kw:'kazakh 카자흐스탄'},
+    {code:'uz', mm:'uz', name:'우즈베크어', fl:'🇺🇿', speak:'uz-UZ', kw:'uzbek 우즈베키스탄'},
+    {code:'ky', mm:'ky', name:'키르기스어', fl:'🇰🇬', speak:'ky-KG', kw:'kyrgyz 키르기스스탄'},
+    {code:'tg', mm:'tg', name:'타지크어', fl:'🇹🇯', speak:'tg-TJ', kw:'tajik'},
+    {code:'tk', mm:'tk', name:'투르크멘어', fl:'🇹🇲', speak:'tk-TM', kw:'turkmen'},
+    {code:'ps', mm:'ps', name:'파슈토어', fl:'🇦🇫', speak:'ps-AF', kw:'pashto'},
+    {code:'ku', mm:'ku', name:'쿠르드어', fl:'🌐', speak:'ku', kw:'kurdish'},
+    {code:'sw', mm:'sw', name:'스와힐리어', fl:'🇰🇪', speak:'sw-KE', kw:'swahili 케냐 탄자니아'},
+    {code:'am', mm:'am', name:'암하라어(에티오피아)', fl:'🇪🇹', speak:'am-ET', kw:'amharic 에티오피아'},
+    {code:'af', mm:'af', name:'아프리칸스어', fl:'🇿🇦', speak:'af-ZA', kw:'afrikaans 남아공'},
+    {code:'zu', mm:'zu', name:'줄루어', fl:'🇿🇦', speak:'zu-ZA', kw:'zulu'},
+    {code:'yo', mm:'yo', name:'요루바어', fl:'🇳🇬', speak:'yo-NG', kw:'yoruba 나이지리아'},
+    {code:'ha', mm:'ha', name:'하우사어', fl:'🇳🇬', speak:'ha-NG', kw:'hausa'},
+    {code:'ig', mm:'ig', name:'이그보어', fl:'🇳🇬', speak:'ig-NG', kw:'igbo'},
+    {code:'so', mm:'so', name:'소말리어', fl:'🇸🇴', speak:'so-SO', kw:'somali'},
+    {code:'mg', mm:'mg', name:'말라가시어(마다가스카르)', fl:'🇲🇬', speak:'mg-MG', kw:'malagasy'},
+    {code:'jw', mm:'jw', name:'자바어', fl:'🇮🇩', speak:'jv-ID', kw:'javanese'},
+    {code:'su', mm:'su', name:'순다어', fl:'🇮🇩', speak:'su-ID', kw:'sundanese'},
+    {code:'ceb', mm:'ceb', name:'세부아노어', fl:'🇵🇭', speak:'ceb-PH', kw:'cebuano 세부'},
+    {code:'haw', mm:'haw', name:'하와이어', fl:'🇺🇸', speak:'haw-US', kw:'hawaiian 하와이'},
+    {code:'mi', mm:'mi', name:'마오리어', fl:'🇳🇿', speak:'mi-NZ', kw:'maori 뉴질랜드'},
+    {code:'sm', mm:'sm', name:'사모아어', fl:'🇼🇸', speak:'sm-WS', kw:'samoan'},
+    {code:'la', mm:'la', name:'라틴어', fl:'🏛️', speak:'la', kw:'latin'}
+  ];
+
   function langInfo(code){
     for(var i=0;i<LANGS.length;i++){ if(LANGS[i].code===code) return LANGS[i]; }
+    for(var j=0;j<ALL_LANGS.length;j++){ if(ALL_LANGS[j].code===code) return ALL_LANGS[j]; }
     return {code:code, mm:code, name:code, fl:'🌐', speak:code};
   }
 
@@ -232,10 +329,10 @@
     var savedSl = localStorage.getItem('sl_v1'); if(savedSl) sl = savedSl;
   }catch(e){}
 
-  function paintLangs(){
+  function paintLangs(keepOut){
     srcLabel.textContent = sl==='auto' ? '자동 감지' : langInfo(sl).name;
     tgtLabel.textContent = langInfo(tl).name;
-    outLang.textContent = langInfo(tl).name;
+    if(!keepOut) outLang.textContent = langInfo(tl).name;
     $('mic2Label').textContent = langInfo(tl).name + ' 듣기 (누르고 말하기)';
     if(typeof dialogLabel === 'function'){ dialogLabel(); }
   }
@@ -426,6 +523,51 @@
   }
 
   // ---- 언어 선택 ----
+  var langSearch = $('langSearch'), langAllGrid = $('langAllGrid'), langAllTitle = $('langAllTitle');
+
+  function pickLang(which, code){
+    if(which === 'src'){
+      sl = code;
+      if(sl !== 'auto' && sl === tl){ tl = (sl === 'ko') ? 'th' : 'ko'; }
+    }else{
+      tl = code;
+      if(sl !== 'auto' && sl === tl){ sl = (tl === 'ko') ? 'th' : 'ko'; }
+    }
+    try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e){}
+    paintLangs(); closeSheet(); translate();
+  }
+
+  function makeLangBtn(L, active){
+    var b = document.createElement('button');
+    b.className = active ? 'on' : '';
+    b.innerHTML = '<span class="fl">'+L.fl+'</span><span>'+L.name+'</span>';
+    b.addEventListener('click', function(){ pickLang(sheetFor, L.code); });
+    return b;
+  }
+
+  function renderAllLangs(filter){
+    var q = (filter || '').trim().toLowerCase();
+    langAllGrid.innerHTML = '';
+    var list = q ? LANGS.concat(ALL_LANGS) : ALL_LANGS;
+    var count = 0;
+    list.forEach(function(L){
+      var hay = (L.name + ' ' + L.code + ' ' + (L.kw || '')).toLowerCase();
+      if(q && hay.indexOf(q) === -1) return;
+      var cur = (sheetFor === 'src') ? sl : tl;
+      langAllGrid.appendChild(makeLangBtn(L, L.code === cur));
+      count++;
+    });
+    langAllTitle.textContent = q ? ('검색 결과 (' + count + ')') : ('전체 언어 (' + ALL_LANGS.length + ')');
+    if(count === 0){
+      var empty = document.createElement('div');
+      empty.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--sub);font-size:12.5px;padding:12px 0';
+      empty.textContent = '찾는 언어가 없어요';
+      langAllGrid.appendChild(empty);
+    }
+  }
+
+  langSearch.addEventListener('input', function(){ renderAllLangs(langSearch.value); });
+
   function openSheet(which){
     sheetFor = which;
     // 키보드가 떠 있으면 시트가 가려질 수 있어 먼저 입력 포커스를 해제한다
@@ -436,24 +578,15 @@
       var autoBtn = document.createElement('button');
       autoBtn.className = (sl==='auto' ? 'on' : '');
       autoBtn.innerHTML = '<span class="fl">✨</span><span>자동 감지</span>';
-      autoBtn.addEventListener('click', function(){
-        sl='auto'; try{localStorage.setItem('sl_v1','auto');}catch(e){}
-        paintLangs(); closeSheet(); translate();
-      });
+      autoBtn.addEventListener('click', function(){ pickLang('src', 'auto'); });
       langGrid.appendChild(autoBtn);
     }
     LANGS.forEach(function(L){
-      if(which === 'tgt' && L.code === 'ko') return;
-      var b = document.createElement('button');
-      b.className = (L.code === (which==='src'? sl : tl) ? 'on' : '');
-      b.innerHTML = '<span class="fl">'+L.fl+'</span><span>'+L.name+'</span>';
-      b.addEventListener('click', function(){
-        if(which === 'src'){ sl = L.code; try{ localStorage.setItem('sl_v1', sl); }catch(e){} }
-        else{ tl = L.code; try{ localStorage.setItem('tl_v1', tl); }catch(e){} }
-        paintLangs(); closeSheet(); translate();
-      });
-      langGrid.appendChild(b);
+      var cur = (which === 'src') ? sl : tl;
+      langGrid.appendChild(makeLangBtn(L, L.code === cur));
     });
+    langSearch.value = '';
+    renderAllLangs('');
     $('langPanel').hidden = false;
     try{ $('langPanel').scrollIntoView({block:'nearest'}); }catch(e){}
   }
@@ -831,8 +964,13 @@
   });
 
   function flipListen(){
-    listenLang = dialogOther(listenLang);
-    dialogLabel();
+    var next = dialogOther(listenLang);
+    var other = dialogOther(next);
+    listenLang = next;
+    sl = next;
+    tl = other;
+    try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e){}
+    paintLangs(true);
   }
 
   dialogSwitch.addEventListener('click', function(){
