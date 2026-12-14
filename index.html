@@ -2559,6 +2559,12 @@
         restartTimer = setTimeout(dialogStart, 200);
       }
     });
+
+    // 위치 권한을 허용한 직후 현지 국가 언어를 다시 맞춰 본다
+    window.addEventListener('android:loc', function(e){
+      var d = (e && e.detail) || {};
+      if(d.granted && !manualTl) setTimeout(function(){ detectLocalLanguage(2); }, 300);
+    });
   }
 
   // ---- Pro 오프라인 앱 모달 ----
