@@ -38,7 +38,13 @@
   .brand{font-family:Jua,Pretendard,sans-serif;font-size:12.5px;letter-spacing:.1px;
     color:var(--accent);display:flex;flex-direction:column;align-items:stretch;gap:7px;
     margin-bottom:10px;line-height:1.25}
-  .brandline{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;min-width:0}
+  .brandline{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;min-width:0;overflow:hidden}
+  /* 로고 옆 협찬 슬롯 (SPONSOR_SLOTS 로 이름·아이콘·링크 교체) */
+  .brandline .sponsors{margin-left:auto;display:flex;align-items:center;gap:4px;flex:0 0 auto;padding-left:6px}
+  .sponsors .sp-slot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:12px;line-height:1;
+    text-decoration:none;color:var(--ink);cursor:pointer;flex:0 0 auto}
+  .sponsors .sp-slot:active{border-color:var(--accent);background:var(--soft)}
   .brand::-webkit-scrollbar{display:none}
   .jplane{font-size:13.5px;line-height:1;flex:0 0 auto}
   .bname{white-space:nowrap;flex:1 1 auto;min-width:0}
@@ -371,6 +377,7 @@
     <div class="brand">
       <div class="brandline">
         <span class="bname jblogo"><span class="jbw"><b>June</b></span><span class="jbw"><b>bee</b></span><span class="jbee">🐝</span><span class="jbtail" id="jbTail">준비된 해외여행</span><span class="jplane">✈️</span></span>
+        <span class="sponsors" id="sponsorSlots"></span>
       </div>
       <div class="topacts">
         <button type="button" class="probtn" id="proBtn">💎 Upgrade</button>
@@ -2300,6 +2307,36 @@
   }
   dialogSwitch.addEventListener('click', switchTurnNow);
   if($('midTurnBtn')) $('midTurnBtn').addEventListener('click', switchTurnNow);
+
+  // ---- 상단 협찬 슬롯 (여기만 고치면 로고 옆 아이콘 3개가 바뀐다) ----
+  var SPONSOR_SLOTS = [
+    { name: '협찬 문의', icon: '🤝', url: 'mailto:junseongwon544@gmail.com?subject=June%20bee%20협찬%20문의' },
+    { name: '광고 문의', icon: '📣', url: 'mailto:junseongwon544@gmail.com?subject=June%20bee%20광고%20문의' },
+    { name: '제휴 문의', icon: '✉️', url: 'mailto:junseongwon544@gmail.com?subject=June%20bee%20제휴%20문의' }
+  ];
+  (function paintSponsors(){
+    var box = $('sponsorSlots');
+    if(!box) return;
+    box.innerHTML = '';
+    SPONSOR_SLOTS.forEach(function(s){
+      if(!s) return;
+      var a = document.createElement('a');
+      a.className = 'sp-slot';
+      a.href = s.url || '#';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = s.name || '협찬 문의';
+      a.setAttribute('aria-label', a.title);
+      a.textContent = s.icon || '✉️';
+      a.addEventListener('click', function(e){
+        var url = s.url || '';
+        if(!url) return;
+        // 앱(APK)에서는 기본 브라우저·메일앱으로 바로 열기, 웹은 새 창(_blank)
+        if(AND){ e.preventDefault(); if(!AND.openExternalUrl(url)) location.href = url; }
+      });
+      box.appendChild(a);
+    });
+  })();
 
   // ---- 자주 쓰는 말 (🏨 호텔 / 🍽️ 식당 / 🗺️ 여행지 / 💬 일상) ----
   var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn'),
