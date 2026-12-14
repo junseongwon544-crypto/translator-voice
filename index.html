@@ -407,6 +407,15 @@
     if(sl === tl){ tl = 'ko'; }
     try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e){}
     paintLangs();
+    if(dialogOn){
+      listenLang = getDialogPair()[0];
+      dialogLabel();
+      clearTimeout(gatherTimer); gatherTxt = '';
+      try{ if(recog) recog.abort(); }catch(e){}
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(dialogStart, 350);
+      toast(langInfo(listenLang).name + '로 듣기 시작');
+    }
     if(last.text){ input.value = last.text; autoGrow(); }
     translate();
   });
@@ -589,6 +598,18 @@
   });
   paintAutoRead();
 
+  function getDialogPair(){
+    var a = (sl === 'auto') ? 'ko' : sl;
+    var b = tl;
+    if(a === b){ b = (a === 'ko') ? 'th' : 'ko'; }
+    return [a, b];
+  }
+
+  function dialogOther(lang){
+    var pair = getDialogPair();
+    return (lang === pair[0]) ? pair[1] : pair[0];
+  }
+
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
     if(!dialogOn){
@@ -596,11 +617,12 @@
       dialogSwitch.hidden = true;
       return;
     }
+    var toCode = dialogOther(listenLang);
     var from = langInfo(listenLang).name;
-    var to = langInfo(listenLang === 'ko' ? tl : 'ko').name;
+    var to = langInfo(toCode).name;
     dialogBtn.textContent = '🔁 듣는 중 · ' + from + ' → ' + to;
     dialogSwitch.hidden = false;
-    dialogSwitch.textContent = langInfo(listenLang === 'ko' ? tl : 'ko').fl;
+    dialogSwitch.textContent = langInfo(toCode).fl;
   }
 
   function dialogStart(){
@@ -665,7 +687,7 @@
 
   function dialogHandle(q){
     var from = listenLang;
-    var to = (listenLang === 'ko') ? tl : 'ko';
+    var to = dialogOther(listenLang);
     input.value = q; autoGrow(); pristine = false;
     out.classList.remove('empty');
     detectTag.textContent = '번역 중…';
@@ -707,7 +729,7 @@
   dialogBtn.addEventListener('click', function(){
     if(dialogOn){ stopDialog(); return; }
     dialogOn = true;
-    listenLang = 'ko';
+    listenLang = getDialogPair()[0];
     clearTimeout(gatherTimer);
     gatherTxt = '';
     dialogLabel();
@@ -716,7 +738,7 @@
   });
 
   function flipListen(){
-    listenLang = (listenLang === 'ko') ? tl : 'ko';
+    listenLang = dialogOther(listenLang);
     dialogLabel();
   }
 
