@@ -1359,8 +1359,8 @@
         if(!heard || !input.value.trim()) return;
         // 번역은 지금 방향으로 먼저 시작하고 (translate 안에서 from·to 가 이미 정해졌다)
         translate(true);
-        // 🔒 켜놓기로 말한 차례면, 다음 차례는 상대 언어로 듣도록 방향을 바꾼다
-        if(lockTurn){ lockTurn = false; swapLangs(); }
+        // 수동모드에서는 턴을 바꾸지 않고 누르는 쪽 언어를 그대로 유지한다
+        lockTurn = false;
       };
       r.start();
       stateOf(w,'holding');
