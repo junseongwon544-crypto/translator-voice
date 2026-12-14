@@ -123,6 +123,7 @@ class WhisperSpeech(private val context: Context) {
         var lastVoicedMs = 0L
         var voicedMs = 0L
         var elapsedMs = 0L
+        var readErrors = 0
         val shorts = ShortArray(FRAME)
 
         try {
@@ -134,9 +135,15 @@ class WhisperSpeech(private val context: Context) {
                 }
                 if (n <= 0) {
                     if (stopRequested || cancelled) break
-                    Thread.yield()
+                    readErrors++
+                    if (readErrors > 25) {          // 마이크가 다른 앱에 잡혔거나 죽은 경우
+                        Log.w(TAG, "마이크 읽기 실패가 계속돼서 중단")
+                        break
+                    }
+                    Thread.sleep(20)
                     continue
                 }
+                readErrors = 0
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
                 frames.add(copy)
@@ -155,7 +162,7 @@ class WhisperSpeech(private val context: Context) {
                     noiseDb = noiseDb * 0.95 + db * 0.05
                 }
 
-                if (cancelled) break
+                if (cancelled || stopRequested) break
                 if (!speechFound && elapsedMs >= MAX_MS) break            // 아무 말도 없음
                 if (speechFound && elapsedMs - lastVoicedMs >= SILENCE_END_MS) break
                 if (elapsedMs >= MAX_MS) break
