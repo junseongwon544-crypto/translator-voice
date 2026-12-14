@@ -660,6 +660,20 @@
 
 <script>
 (function(){
+  var UI_I18N = {
+    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요'},
+    en: {pro:'💎 Pro App', map:'🗺️ Map', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here'},
+    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่'},
+    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください'},
+    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容'},
+    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây'},
+    ru: {pro:'💎 Pro', map:'🗺️ Карта', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст'}
+  };
+  var uiLang = 'ko';
+  try{
+    var savedUi = localStorage.getItem('ui_lang_v1');
+    if(savedUi) uiLang = savedUi;
+  }catch(e){}
   var LANGS = [
     {code:'ko', mm:'ko', name:'한국어', fl:'🇰🇷', speak:'ko-KR', kw:'korea'},
     {code:'en', mm:'en', name:'영어',   fl:'🇺🇸', speak:'en-US', kw:'english 미국 영국'},
@@ -1834,20 +1848,6 @@
   renderPhrases();
 
   // ---- 전체 앱 화면 언어 (다국어 UI) ----
-  var UI_I18N = {
-    ko: {pro:'💎 Pro 앱', map:'🗺️ 지도', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 올리기', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요'},
-    en: {pro:'💎 Pro App', map:'🗺️ Map', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here'},
-    th: {pro:'💎 Pro แอป', map:'🗺️ แผนที่', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ เลือกรูป', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่'},
-    ja: {pro:'💎 Proアプリ', map:'🗺️ 地図', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください'},
-    zh: {pro:'💎 Pro应用', map:'🗺️ 地图', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 相册', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容'},
-    vi: {pro:'💎 Ứng dụng Pro', map:'🗺️ Bản đồ', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây'},
-    ru: {pro:'💎 Pro', map:'🗺️ Карта', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст'}
-  };
-  var uiLang = 'ko';
-  try{
-    var savedUi = localStorage.getItem('ui_lang_v1');
-    if(savedUi) uiLang = savedUi;
-  }catch(e){}
   (function fillUiLangSel(){
     var s = $('uiLangSel'); if(!s) return;
     var all = LANGS.concat(ALL_LANGS), seen = {};
