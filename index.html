@@ -1378,16 +1378,18 @@
       var foreignSaid = (tgtSpeechBuf || '').trim();
       if(!heard || !foreignSaid) return;
       var fCode = effectiveForeign();
+      var topLang = (sl === 'auto') ? 'ko' : sl;
+      if(topLang === fCode) topLang = 'ko';
       outLang.textContent = langInfo(fCode).name;
       out.textContent = foreignSaid;
       out.classList.remove('empty');
-      translateQ(foreignSaid, fCode, 'ko').then(function(koTxt){
-        var cleanKo = (koTxt || '').trim();
-        if(cleanKo){
-          input.value = cleanKo;
+      translateQ(foreignSaid, fCode, topLang).then(function(topTxt){
+        var cleanTop = (topTxt || '').trim();
+        if(cleanTop){
+          input.value = cleanTop;
           pristine = false;
           autoGrow();
-          if(autoRead) speakText(cleanKo, 'ko');
+          if(autoRead) speakText(cleanTop, topLang);
         }
       }).catch(function(){ toast('번역을 못 했어요'); });
       return;
