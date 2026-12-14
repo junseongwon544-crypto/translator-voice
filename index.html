@@ -115,7 +115,7 @@
     border-radius:15px;padding:0 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
     display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
   .miclock.on{background:var(--accent);color:#fff;animation:pulse 1.1s ease-in-out infinite}
-  #micBtn{flex-direction:column;gap:2px;padding:8px 14px}
+  #micBtn, #micBtn2{flex-direction:column;gap:2px;padding:8px 14px}
   .miclang{font-size:11px;font-weight:800;letter-spacing:.2px;opacity:.85;line-height:1.1}
   .micmain{display:flex;align-items:center;justify-content:center;gap:8px}
 
@@ -384,7 +384,7 @@
     <div class="roman" id="roman"></div>
     <div class="err" id="err" hidden></div>
     <div class="microw microw2" id="tgtMicRow" hidden>
-      <button class="mic" id="micBtn2"><span class="ic">🎤</span><span id="mic2Label">상대 말 듣기 (누르고 말하기)</span></button>
+      <button class="mic" id="micBtn2"><span class="miclang" id="mic2LangHint">영어로 말씀하세요</span><span class="micmain"><span class="ic">🎤</span><span id="mic2Label">누르고 말하기</span></span></button>
       <button class="miclock" id="micLockBtn2" title="한 번 누르면 계속 켜져 있어요">🔒 켜놓기</button>
     </div>
   </section>
@@ -785,13 +785,15 @@
     if(typeof input !== 'undefined' && input && typeof dialogOn !== 'undefined'){
       input.placeholder = dialogOn ? msg : '여기에 말하거나 직접 쓰세요';
     }
+    var el2 = $('mic2LangHint');
+    if(el2) el2.textContent = (langInfo(effectiveForeign()).name || '영어') + '로 말씀하세요';
   }
 
   function paintLangs(keepOut){
     srcLabel.textContent = sl==='auto' ? '자동 감지' : langInfo(sl).name;
     tgtLabel.textContent = tl==='auto' ? '자동 감지' : langInfo(tl).name;
     if(!keepOut) outLang.textContent = tl==='auto' ? langInfo(effectiveForeign()).name : langInfo(tl).name;
-    if($('mic2Label')) $('mic2Label').textContent = langInfo(effectiveForeign()).name + ' 듣기 (누르고 말하기)';
+    if($('mic2Label')) $('mic2Label').textContent = '누르고 말하기';
     if(typeof dialogLabel === 'function'){ dialogLabel(); }
     updateMicLangHint();
   }
@@ -1240,7 +1242,7 @@
   }
 
   function idleLabel(w){
-    return w === 'src' ? '누르고 말하기' : (langInfo(effectiveForeign()).name + ' 듣기 (누르고 말하기)');
+    return '누르고 말하기';
   }
   function stateOf(w, state){
     var btn = (w === 'src') ? micBtn : mic2;
