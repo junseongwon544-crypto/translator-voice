@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>phone test</title>
+<style>body{margin:0;background:#222;display:flex;gap:10px;padding:10px;font:12px sans-serif;color:#fff}
+iframe{border:1px solid #666;background:#000}</style></head>
+<body>
+<iframe id="f" src="./?v=110&pro=1" width="360" height="780"></iframe>
+<iframe id="g" src="./?v=110&pro=1" width="393" height="851"></iframe>
+<script>
+function photo(w, h, label){
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d');
+  x.fillStyle = '#e9e9e9'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#d9d2c4'; x.fillRect(0, h * 0.62, w, h * 0.38);
+  x.fillStyle = '#1a1a1a'; x.textBaseline = 'top'; x.font = 'bold ' + Math.round(w * 0.045) + 'px sans-serif';
+  var lines = ['Exit 3 · Siam Station', 'Open Daily 10:00 - 22:00', 'Pad Thai 120 THB', 'No parking', 'Welcome ' + label];
+  for (var i = 0; i < lines.length; i++) x.fillText(lines[i], w * 0.06, h * (0.10 + i * 0.13));
+  return c.toDataURL('image/png');
+}
+var imgs = { f: photo(1080, 1440, 'photo123'), g: photo(1440, 1080, 'photo456') };
+['f', 'g'].forEach(function(id){
+  var fr = document.getElementById(id);
+  fr.addEventListener('load', function(){
+    setTimeout(function(){
+      try{
+        var d = fr.contentDocument;
+        d.getElementById('photoBox').hidden = false;
+        var img = d.getElementById('photoPreview');
+        img.src = imgs[id];
+        img.style.display = '';
+        var st = d.getElementById('photoStat');
+        if (st){ st.hidden = false; st.textContent = '🐝 사진 속 글자를 읽고 번역하는 중… 42%'; }
+        var ld = d.getElementById('photoLoader'); if (ld) ld.hidden = true;
+      } catch(e){ document.title = 'ERR ' + e.message; }
+    }, 1500);
+  });
+});
+</script>
+</body></html>
