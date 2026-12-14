@@ -377,6 +377,12 @@
             <option value="1.1">읽기속도 1.1x</option>
             <option value="1.3">읽기속도 1.3x</option>
           </select>
+          <select id="waitSel2" aria-label="대기속도" hidden>
+            <option value="500">대기속도 0.5초</option>
+            <option value="700">대기속도 0.7초</option>
+            <option value="1000">대기속도 1초</option>
+            <option value="2000">대기속도 2초</option>
+          </select>
         </span>
         <button id="copyBtn">복사</button>
       </div>
@@ -386,7 +392,7 @@
     <div class="err" id="err" hidden></div>
     <div class="microw microw2" id="tgtMicRow" hidden>
       <button class="mic" id="micBtn2"><span class="miclang" id="mic2LangHint">영어로 말씀하세요</span><span class="micmain"><span class="ic">🎤</span><span id="mic2Label">누르고 말하기</span></span></button>
-      <button class="miclock" id="micLockBtn2" title="한 번 누르면 계속 켜져 있어요">🔒 켜놓기</button>
+      <button class="miclock" id="micLockBtn2" title="한 번 누르면 계속 켜져 있어요"><span id="micLockLabel2">🔒 켜놓기</span><span class="lockwait" id="micLockWait2">0.5초</span></button>
     </div>
   </section>
 
@@ -1231,6 +1237,8 @@
   function updateLockWaitLabel(){
     var lw = $('micLockWait');
     if(lw) lw.textContent = (GATHER_MS / 1000) + '초';
+    var lw2 = $('micLockWait2');
+    if(lw2) lw2.textContent = (GATHER_MS_2 / 1000) + '초';
   }
   function clearMicLock(){
     lockedListen = false;
@@ -1240,7 +1248,11 @@
       if($('micLockLabel')) $('micLockLabel').textContent = '🔒 켜놓기';
       else micLockBtn.textContent = '🔒 켜놓기';
     }
-    if(micLockBtn2){ micLockBtn2.classList.remove('on'); micLockBtn2.textContent = '🔒 켜놓기'; }
+    if(micLockBtn2){
+      micLockBtn2.classList.remove('on');
+      if($('micLockLabel2')) $('micLockLabel2').textContent = '🔒 켜놓기';
+      else micLockBtn2.textContent = '🔒 켜놓기';
+    }
   }
 
   function stopRecog(){
@@ -1279,6 +1291,7 @@
       if(targetLockBtn){
         targetLockBtn.classList.add('on');
         if(targetLockBtn === micLockBtn && $('micLockLabel')) $('micLockLabel').textContent = '⏹ 멈추기';
+        else if(targetLockBtn === micLockBtn2 && $('micLockLabel2')) $('micLockLabel2').textContent = '⏹ 멈추기';
         else targetLockBtn.textContent = '⏹ 멈추기';
       }
     }
@@ -1318,7 +1331,7 @@
               clearMicLock();
               stopListen();
             }
-          }, GATHER_MS);
+          }, (w === 'tgt') ? GATHER_MS_2 : GATHER_MS);
         }
         pristine = false; autoGrow();
       };
@@ -1459,12 +1472,14 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
-  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500;
+  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 500, GATHER_MS_2 = 500;
   try{
     var savedWait = parseInt(localStorage.getItem('gather_ms_v1'), 10);
     if(savedWait === 500 || savedWait === 700 || savedWait === 1000 || savedWait === 2000) GATHER_MS = savedWait;
+    var savedWait2 = parseInt(localStorage.getItem('gather_ms2_v1'), 10);
+    if(savedWait2 === 500 || savedWait2 === 700 || savedWait2 === 1000 || savedWait2 === 2000) GATHER_MS_2 = savedWait2;
   }catch(e){}
-  var waitSel = $('waitSel');
+  var waitSel = $('waitSel'), waitSel2 = $('waitSel2');
   if(waitSel){
     waitSel.value = String(GATHER_MS);
     updateLockWaitLabel();
@@ -1473,6 +1488,16 @@
       try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
       updateLockWaitLabel();
       toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초');
+    });
+  }
+  if(waitSel2){
+    waitSel2.value = String(GATHER_MS_2);
+    updateLockWaitLabel();
+    waitSel2.addEventListener('change', function(){
+      GATHER_MS_2 = parseInt(waitSel2.value, 10) || 500;
+      try{ localStorage.setItem('gather_ms2_v1', String(GATHER_MS_2)); }catch(e){}
+      updateLockWaitLabel();
+      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초');
     });
   }
   var dialogBtn = $('dialogBtn'), dialogSwitch = $('dialogSwitch');
@@ -1508,6 +1533,7 @@
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
     if(tgtMicRow) tgtMicRow.hidden = dialogOn;
+    if($('waitSel2')) $('waitSel2').hidden = dialogOn;
     if($('midTurnBtn')) $('midTurnBtn').hidden = !dialogOn;
     if(!dialogOn){
       dialogBtn.textContent = '🔁 자동 대화 모드 (꺼짐)';
