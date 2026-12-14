@@ -2389,10 +2389,16 @@
       }
     });
   }
-  if($('photoOtherBtn') && imgInput){
+  var photoFromCam = false;
+  if($('photoOtherBtn')){
     $('photoOtherBtn').addEventListener('click', function(){
-      imgInput.value = '';
-      imgInput.click();
+      if(photoFromCam && camInput){
+        camInput.value = '';
+        camInput.click();
+      } else if(imgInput){
+        imgInput.value = '';
+        imgInput.click();
+      }
     });
   }
   var lastPhotoFile = null, photoRotDeg = 0, photoZoom = 1;
@@ -2604,11 +2610,23 @@
 
   if(camBtn && camInput){
     camBtn.addEventListener('click', function(){ camInput.value = ''; camInput.click(); });
-    camInput.addEventListener('change', function(){ if(this.files && this.files[0]) handlePhotoFile(this.files[0]); });
+    camInput.addEventListener('change', function(){
+      if(this.files && this.files[0]){
+        photoFromCam = true;
+        if($('photoOtherBtn')) $('photoOtherBtn').textContent = '📷 다시 찍기';
+        handlePhotoFile(this.files[0]);
+      }
+    });
   }
   if(imgBtn && imgInput){
     imgBtn.addEventListener('click', function(){ imgInput.value = ''; imgInput.click(); });
-    imgInput.addEventListener('change', function(){ if(this.files && this.files[0]) handlePhotoFile(this.files[0]); });
+    imgInput.addEventListener('change', function(){
+      if(this.files && this.files[0]){
+        photoFromCam = false;
+        if($('photoOtherBtn')) $('photoOtherBtn').textContent = '🖼️ 다른 사진 선택';
+        handlePhotoFile(this.files[0]);
+      }
+    });
   }
 
   // ---- AI 여행 도우미 ----
