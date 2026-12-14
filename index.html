@@ -270,6 +270,23 @@
     return 'en';
   }
 
+  function gtxTranslate(q, from, to){
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
+              encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&dt=t&q=' + encodeURIComponent(q);
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error('gtx_' + r.status);
+      return r.json();
+    }).then(function(d){
+      if(!Array.isArray(d) || !Array.isArray(d[0])) throw new Error('gtx_bad');
+      var outTxt = '';
+      for(var i=0;i<d[0].length;i++){
+        if(d[0][i] && d[0][i][0]) outTxt += d[0][i][0];
+      }
+      if(!outTxt.trim()) throw new Error('gtx_empty');
+      return outTxt.trim();
+    });
+  }
+
   function mmTranslate(q, from, to){
     var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) +
               '&langpair=' + encodeURIComponent(from + '|' + to);
@@ -279,13 +296,22 @@
         throw new Error('quota');
       }
       if(/MYMEMORY WARNING/i.test(txt)) throw new Error('quota');
-      return txt;
+      return txt.replace(/\t+/g, ' ').trim();
     });
   }
 
   function translateQ(q, from, to){
-    return mmTranslate(q, langInfo(from).mm, langInfo(to).mm)
-      .then(function(t){ return (t || '').trim() || q; });
+    var f = langInfo(from).mm, t = langInfo(to).mm;
+    return gtxTranslate(q, f, t).catch(function(){
+      if(f !== 'en' && t !== 'en'){
+        return mmTranslate(q, f, 'en').then(function(en){
+          return mmTranslate(en, 'en', t);
+        }).catch(function(){
+          return mmTranslate(q, f, t);
+        });
+      }
+      return mmTranslate(q, f, t);
+    }).then(function(res){ return (res || '').trim() || q; });
   }
 
   var enReq = 0;
