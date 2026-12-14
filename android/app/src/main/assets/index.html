@@ -1759,7 +1759,13 @@
         c.width = w; c.height = h;
         var ctx = c.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.88), w: w, h: h });
+        var colorUrl = c.toDataURL('image/jpeg', 0.88);
+        var c2 = document.createElement('canvas');
+        c2.width = w; c2.height = h;
+        var ctx2 = c2.getContext('2d');
+        if('filter' in ctx2) ctx2.filter = 'grayscale(1) contrast(1.45) brightness(1.05)';
+        ctx2.drawImage(img, 0, 0, w, h);
+        resolve({ dataUrl: colorUrl, ocrUrl: c2.toDataURL('image/jpeg', 0.92), w: w, h: h });
       };
       img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('img_load')); };
       img.src = url;
@@ -1816,10 +1822,13 @@
       photoBox.hidden = false;
       return loadTesseract();
     }).then(function(T){
-      return T.recognize(resized.dataUrl, langs, {
+      return T.recognize(resized.ocrUrl || resized.dataUrl, langs, {
         blocks: true,
         logger: function(m){
-          if(m && m.status === 'recognizing text' && typeof m.progress === 'number'){
+          if(!m) return;
+          if(m.status === 'loading language traineddata' && typeof m.progress === 'number'){
+            photoStat.textContent = '📷 글자 인식 데이터 받는 중… ' + Math.round(m.progress * 100) + '%';
+          }else if(m.status === 'recognizing text' && typeof m.progress === 'number'){
             photoStat.textContent = '📷 글자 읽는 중… ' + Math.round(m.progress * 100) + '%';
           }
         }
