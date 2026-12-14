@@ -1197,6 +1197,7 @@
   var micBtn=$('micBtn'), micLabel=$('micLabel'), mic2=$('micBtn2'), mic2Label=$('mic2Label'),
       micLockBtn=$('micLockBtn'), micLockBtn2=$('micLockBtn2'), tgtMicRow=$('tgtMicRow');
   var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false, lockSilenceTimer=null;
+  var pointerHolding = false;
 
   function clearMicLock(){
     lockedListen = false;
@@ -1302,6 +1303,10 @@
           setTimeout(function(){ if(lockedListen) startListen(w || 'src', true, true); }, 200);
           return;
         }
+        if(pointerHolding){
+          setTimeout(function(){ if(pointerHolding) startListen(w || 'src', false, true); }, 150);
+          return;
+        }
         // 아무 말도 안 들렸으면 남아 있는 이전 문장을 다시 번역하지 않는다
         if(!heard || !input.value.trim()) return;
         // 상대 말 마이크는 방향을 고정한다: (상대 언어) -> 한국어
@@ -1347,13 +1352,20 @@
   function wireMic(btn, w){
     btn.addEventListener('pointerdown', function(e){
       e.preventDefault();
+      pointerHolding = true;
       clearMicLock();
       stopDialog();
       holdTimer = setTimeout(function(){ startListen(w, false, false); }, 120);
     });
-    btn.addEventListener('pointerup', function(e){ e.preventDefault(); stopListen(); });
-    btn.addEventListener('pointercancel', stopListen);
-    btn.addEventListener('pointerleave', function(){ if(listening && !lockedListen) stopListen(); });
+    btn.addEventListener('pointerup', function(e){
+      e.preventDefault();
+      pointerHolding = false;
+      stopListen();
+    });
+    btn.addEventListener('pointercancel', function(){
+      pointerHolding = false;
+      stopListen();
+    });
   }
   wireMic(micBtn, 'src');
   if(mic2) wireMic(mic2, 'tgt');
