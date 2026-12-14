@@ -225,6 +225,21 @@
   .photobtn:active{background:var(--soft);border-color:var(--accent)}
   .photostat{margin-top:7px;font-size:12px;font-weight:700;color:var(--accent-ink);
     background:var(--soft);border-radius:10px;padding:7px 10px}
+  .aiprompts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .aiprompts button{border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);
+    border-radius:999px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .aiask{display:flex;gap:6px;margin-bottom:10px}
+  .aiask input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:12px;padding:8px 10px;font-family:inherit;font-size:13px;outline:none}
+  .aiask button{border:0;border-radius:12px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 12px;cursor:pointer;white-space:nowrap}
+  .aians{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;
+    font-size:13px;line-height:1.55;color:var(--ink);white-space:pre-wrap;max-height:200px;overflow:auto;margin-bottom:10px}
+  .aikeyrow{display:flex;gap:6px;align-items:center;margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--line)}
+  .aikeyrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:6px 8px;font-family:inherit;font-size:12px;outline:none}
+  .aikeyrow button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
   .jblogo{display:inline-flex;align-items:flex-start;gap:4px;line-height:1.05}
   .jbw{display:inline-flex;flex-direction:column;align-items:center}
   .jbw b{font-weight:800;font-size:16px;color:var(--accent)}
@@ -304,6 +319,7 @@
     <div class="photorow">
       <button type="button" class="photobtn" id="camBtn">📷 카메라 번역</button>
       <button type="button" class="photobtn" id="imgBtn">🖼️ 사진 올리기</button>
+      <button type="button" class="photobtn" id="aiBtn" hidden>🤖 AI 도우미</button>
       <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="imgInput" accept="image/*" hidden>
     </div>
@@ -377,10 +393,33 @@
     <ul class="prolist">
       <li>✓ 인터넷 없이 오프라인 번역 (언어팩 저장)</li>
       <li>✓ 음성 인식 · 읽어주기 팩 내장 연동</li>
+      <li>✓ AI 여행 도우미 (메뉴 설명 · 바가지 체크)</li>
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
     </ul>
     <a class="prodl" id="proDlLink" href="https://github.com/junseongwon544-crypto/translator-voice/releases/latest" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
+  </div>
+</div>
+
+<div class="promodal" id="aiModal" hidden>
+  <div class="procard">
+    <h3>🤖 AI 여행 도우미</h3>
+    <p id="aiContext">현재 문장을 바탕으로 메뉴 설명이나 바가지 체크를 해 드려요.</p>
+    <div class="aiprompts" id="aiQuick">
+      <button type="button" data-q="이 문장이나 메뉴가 무슨 뜻인지 쉽게 설명해 줘">🍜 메뉴·뜻 설명</button>
+      <button type="button" data-q="여행자 바가지나 주의할 점이 있는지 알려 줘">💸 바가지 체크</button>
+      <button type="button" data-q="현지인에게 정중하고 자연스럽게 말하는 표현으로 바꿔 줘">🙏 정중하게</button>
+    </div>
+    <div class="aiask">
+      <input id="aiInput" type="text" placeholder="AI에게 직접 물어보기" autocomplete="off">
+      <button type="button" id="aiSendBtn">물어보기</button>
+    </div>
+    <div class="aians" id="aiAns">위 버튼을 누르거나 질문을 적어 보세요.</div>
+    <div class="aikeyrow">
+      <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
+      <button type="button" id="aiKeySave">저장</button>
+    </div>
+    <button type="button" class="proclose" id="aiCloseBtn">닫기</button>
   </div>
 </div>
 
@@ -1718,6 +1757,87 @@
   if(imgBtn && imgInput){
     imgBtn.addEventListener('click', function(){ imgInput.value = ''; imgInput.click(); });
     imgInput.addEventListener('change', function(){ if(this.files && this.files[0]) handlePhotoFile(this.files[0]); });
+  }
+
+  // ---- AI 여행 도우미 ----
+  var aiBtn = $('aiBtn'), aiModal = $('aiModal'), aiCloseBtn = $('aiCloseBtn'),
+      aiInput = $('aiInput'), aiSendBtn = $('aiSendBtn'), aiAns = $('aiAns'),
+      aiKeyInput = $('aiKeyInput'), aiKeySave = $('aiKeySave'), aiContext = $('aiContext');
+  var AI_PROXY_URL = ''; // 추후 Cloudflare Worker 자동연결 주소 넣는 자리
+
+  try{
+    var savedAiKey = localStorage.getItem('gemini_key_v1') || '';
+    if(aiKeyInput && savedAiKey) aiKeyInput.value = savedAiKey;
+  }catch(e){}
+
+  if(aiKeySave){
+    aiKeySave.addEventListener('click', function(){
+      var k = (aiKeyInput.value || '').trim();
+      try{
+        if(k) localStorage.setItem('gemini_key_v1', k);
+        else localStorage.removeItem('gemini_key_v1');
+      }catch(e){}
+      toast(k ? 'AI 키를 저장했어요' : 'AI 키를 지웠어요');
+    });
+  }
+
+  function askAi(question){
+    var q = (question || '').trim();
+    if(!q){ toast('질문을 입력해 주세요'); return; }
+    var srcTxt = (input.value || '').trim();
+    var trTxt = (!out.classList.contains('empty') ? (out.textContent || '') : '').trim();
+    var key = '';
+    try{ key = (localStorage.getItem('gemini_key_v1') || '').trim(); }catch(e){}
+
+    if(!AI_PROXY_URL && !key){
+      aiAns.textContent = '아직 자동 연결 서버가 붙기 전이라 Gemini 무료 API 키가 필요해요.\n\n'
+        + '• 지금 테스트하려면 아래 칸에 Gemini 키를 넣어 주세요.\n'
+        + '• 나중에 자동 연결 서버를 붙이면 키 없이 바로 답해 줘요!\n\n'
+        + '(참고 문장: ' + (srcTxt || '없음') + ' → ' + (trTxt || '없음') + ')';
+      return;
+    }
+    aiAns.textContent = '🤖 AI가 생각하고 있어요…';
+    var prompt = '당신은 친절한 해외여행 도우미입니다. 한국어로 짧고 핵심만 답해 주세요.\n'
+      + '원문: ' + (srcTxt || '(없음)') + '\n'
+      + '번역: ' + (trTxt || '(없음)') + '\n'
+      + '질문: ' + q;
+
+    var req = AI_PROXY_URL
+      ? fetch(AI_PROXY_URL, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({prompt: prompt})
+        }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; })
+      : fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+        }).then(function(r){ return r.json(); }).then(function(d){
+          return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
+        });
+
+    req.then(function(ans){
+      aiAns.textContent = ans ? ans.trim() : '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+    }).catch(function(){
+      aiAns.textContent = '연결에 실패했어요. 인터넷 상태나 API 키를 확인해 주세요.';
+    });
+  }
+
+  if(AND && aiBtn){ aiBtn.hidden = false; }
+  if(aiBtn && aiModal){
+    aiBtn.addEventListener('click', function(){
+      var srcTxt = (input.value || '').trim();
+      aiContext.textContent = srcTxt ? ('선택 문장: "' + srcTxt.slice(0, 40) + (srcTxt.length > 40 ? '…' : '') + '"') : '현재 문장을 바탕으로 메뉴 설명이나 바가지 체크를 해 드려요.';
+      aiModal.hidden = false;
+    });
+    aiCloseBtn.addEventListener('click', function(){ aiModal.hidden = true; });
+    aiModal.addEventListener('click', function(e){ if(e.target === aiModal) aiModal.hidden = true; });
+    aiSendBtn.addEventListener('click', function(){ askAi(aiInput.value); });
+    aiInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); askAi(aiInput.value); } });
+    var qBtns = document.querySelectorAll('#aiQuick button');
+    for(var qi=0;qi<qBtns.length;qi++){
+      qBtns[qi].addEventListener('click', function(){ askAi(this.getAttribute('data-q')); });
+    }
   }
 
   // ---- 반칸 구글 지도 ----
