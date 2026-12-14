@@ -1874,7 +1874,12 @@
       code = (outLang.textContent === '한국어') ? 'ko' : effectiveForeign();
     }
     if(code === 'auto') code = 'en';
-    speakText(text, code, null);
+    speaking = true;                       // 읽는 동안은 ⏹️ 정지 버튼이 켜진다
+    paintStopBtns();
+    speakText(text, code, function(){
+      speaking = false;
+      paintStopBtns();
+    });
   }
   $('speakBtn').addEventListener('click', speakOut);
 
@@ -3453,12 +3458,28 @@
         }else{
           pvDragging = true;
           pvDragX = e.clientX; pvDragY = e.clientY;
+          // 마우스(PC 크롬)에서도 길게 누르면 원본을 볼 수 있게
+          if(e.pointerType === 'mouse' && !peekTimer){
+            peekStart = { x: e.clientX, y: e.clientY };
+            peekTimer = setTimeout(function(){
+              peekTimer = null;
+              if(!photoBox || photoBox.hidden) return;
+              if(pointerList().length !== 1 || partSelecting) return;
+              showPeek(true);
+            }, 150);
+          }
         }
       }
     }, { passive: true });
     photoStageEl.addEventListener('pointermove', function(e){
       if(!pvPointers[e.pointerId]) return;
       pvPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if(e.pointerType === 'mouse' && peekStart){
+        var mdx = e.clientX - peekStart.x, mdy = e.clientY - peekStart.y;
+        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+        if(peekTimer && mdist > 10) cancelPeekTimer();
+        if(peekOn && mdist > 22) showPeek(false);
+      }
       var p = pointerList();
       if(p.length >= 2 && pvPinchDist > 0){
         var d = pinchDistance();
