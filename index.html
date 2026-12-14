@@ -224,6 +224,8 @@
     border-radius:12px;padding:8px 11px;font-family:inherit;font-size:13px;outline:none}
   .phraseadd button{border:0;border-radius:12px;background:var(--accent);color:#fff;
     font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;white-space:nowrap}
+  .phraseadd button.phraseclear{background:transparent;border:1px solid var(--line);color:var(--sub)}
+  .phraseadd button.phraseclear:hover{color:var(--accent);border-color:var(--accent)}
   .chipwrap{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--soft);
     border-radius:999px;overflow:hidden}
   .chipwrap button.chipmain{border:0;background:transparent;color:var(--accent-ink);padding:7px 8px 7px 12px;
@@ -392,6 +394,7 @@
     <div class="phraseadd">
       <input id="phraseInput" type="text" placeholder="직접 추가할 말 쓰기 (예: 고수 빼주세요)" autocomplete="off">
       <button type="button" id="phraseAddBtn">+ 저장</button>
+      <button type="button" id="phraseClearBtn" class="phraseclear" title="자주 쓰는 말 전체 비우기">전체 삭제</button>
     </div>
     <div class="chips" id="phraseChips"></div>
   </section>
@@ -1679,12 +1682,21 @@
   if($('midTurnBtn')) $('midTurnBtn').addEventListener('click', switchTurnNow);
 
   // ---- 자주 쓰는 말 ----
-  var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn');
+  var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn'), phraseClearBtn = $('phraseClearBtn');
   function readCustomPhrases(){
     try{ return JSON.parse(localStorage.getItem('custom_phrases_v1') || '[]') || []; }catch(e){ return []; }
   }
   function saveCustomPhrases(list){
     try{ localStorage.setItem('custom_phrases_v1', JSON.stringify(list)); }catch(e){}
+  }
+  function isDefaultHidden(){
+    try{ return localStorage.getItem('hide_default_phrases_v1') === '1'; }catch(e){ return false; }
+  }
+  function setDefaultHidden(h){
+    try{
+      if(h) localStorage.setItem('hide_default_phrases_v1', '1');
+      else localStorage.removeItem('hide_default_phrases_v1');
+    }catch(e){}
   }
   function renderPhrases(){
     chipBox.innerHTML = '';
@@ -1705,12 +1717,40 @@
       w.appendChild(b); w.appendChild(x);
       chipBox.appendChild(w);
     });
-    PHRASES.forEach(function(p){
-      var b = document.createElement('button');
-      b.type='button'; b.textContent = p;
-      b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
-      chipBox.appendChild(b);
-    });
+    if(!isDefaultHidden()){
+      PHRASES.forEach(function(p, idx){
+        var w = document.createElement('span'); w.className = 'chipwrap' + (isDefDeleted(p) ? ' hidden' : '');
+        if(isDefDeleted(p)) return;
+        var b = document.createElement('button');
+        b.type='button'; b.className='chipmain'; b.textContent = p;
+        b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
+        var x = document.createElement('button'); x.type='button'; x.className='chipdel'; x.textContent = '✕';
+        x.setAttribute('aria-label', p + ' 삭제');
+        x.addEventListener('click', function(){
+          delDefPhrase(p);
+          renderPhrases();
+          toast('삭제했어요');
+        });
+        w.appendChild(b); w.appendChild(x);
+        chipBox.appendChild(w);
+      });
+    }
+    if(phraseClearBtn){
+      var totalCount = custom.length + (isDefaultHidden() ? 0 : PHRASES.filter(function(p){ return !isDefDeleted(p); }).length);
+      phraseClearBtn.hidden = (totalCount === 0);
+    }
+  }
+
+  function readDeletedDefPhrases(){
+    try{ return JSON.parse(localStorage.getItem('deleted_def_phrases_v1') || '[]') || []; }catch(e){ return []; }
+  }
+  function isDefDeleted(p){
+    return readDeletedDefPhrases().indexOf(p) !== -1;
+  }
+  function delDefPhrase(p){
+    var list = readDeletedDefPhrases();
+    if(list.indexOf(p) === -1){ list.push(p); }
+    try{ localStorage.setItem('deleted_def_phrases_v1', JSON.stringify(list)); }catch(e){}
   }
   function addCustomPhrase(){
     var v = (phraseInput.value || '').trim();
@@ -1725,6 +1765,15 @@
   if(phraseAddBtn){
     phraseAddBtn.addEventListener('click', addCustomPhrase);
     phraseInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addCustomPhrase(); } });
+  }
+  if(phraseClearBtn){
+    phraseClearBtn.addEventListener('click', function(){
+      saveCustomPhrases([]);
+      setDefaultHidden(true);
+      try{ localStorage.removeItem('deleted_def_phrases_v1'); }catch(e){}
+      renderPhrases();
+      toast('자주 쓰는 말을 모두 지웠어요');
+    });
   }
   renderPhrases();
 
