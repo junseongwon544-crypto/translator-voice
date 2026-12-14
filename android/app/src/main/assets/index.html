@@ -548,11 +548,23 @@
         <button type="button" id="aiSendBtn">질문</button>
       </div>
     </div>
-    <div class="aikeyrow">
-      <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
-      <button type="button" id="aiKeySave">저장</button>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button type="button" class="proclose" id="aiSettingsBtn" style="flex:1;margin:0;font-size:12px">⚙️ AI 설정 (모델 · 키)</button>
+      <button type="button" class="proclose" id="aiCloseBtn" style="flex:1;margin:0;border:1.5px solid var(--ink);font-weight:900">← 되돌아가기</button>
     </div>
-    <button type="button" class="proclose" id="aiCloseBtn" style="border:1.5px solid var(--ink);font-weight:900">← 되돌아가기</button>
+    <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:8px;margin-top:4px">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <select id="aiProviderSel" aria-label="AI Model" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none">
+          <option value="gemini">✨ Gemini 2.0 Flash (Google · 무료 키 지원)</option>
+          <option value="openai">🤖 ChatGPT (OpenAI GPT-4o mini)</option>
+          <option value="claude">🧠 Claude (Anthropic Haiku)</option>
+        </select>
+      </div>
+      <div class="aikeyrow" style="margin-bottom:0">
+        <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
+        <button type="button" id="aiKeySave">저장</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2707,12 +2719,50 @@
     if(aiKeyInput && savedAiKey) aiKeyInput.value = savedAiKey;
   }catch(e){}
 
+  var aiProviderSel = $('aiProviderSel');
+  function getAiProvider(){
+    try{ return (aiProviderSel && aiProviderSel.value) || localStorage.getItem('ai_provider_v1') || 'gemini'; }catch(e){ return 'gemini'; }
+  }
+  function getAiKey(prov){
+    var p = prov || getAiProvider();
+    try{
+      return (localStorage.getItem('ai_key_' + p) || (p === 'gemini' ? localStorage.getItem('gemini_key_v1') : '') || '').trim();
+    }catch(e){ return ''; }
+  }
+  function syncAiProviderUi(){
+    var p = getAiProvider();
+    if(aiProviderSel) aiProviderSel.value = p;
+    if(aiKeyInput){
+      aiKeyInput.value = getAiKey(p);
+      var ph = p === 'openai' ? 'OpenAI API 키 (sk-...)' : (p === 'claude' ? 'Anthropic Claude API 키 (sk-ant-...)' : 'Gemini 무료 API 키 (선택 · 추후 자동연결)');
+      aiKeyInput.placeholder = ph;
+    }
+  }
+  if(aiProviderSel){
+    try{ aiProviderSel.value = localStorage.getItem('ai_provider_v1') || 'gemini'; }catch(e){}
+    syncAiProviderUi();
+    aiProviderSel.addEventListener('change', function(){
+      try{ localStorage.setItem('ai_provider_v1', this.value); }catch(e){}
+      syncAiProviderUi();
+    });
+  }
+  if($('aiSettingsBtn') && $('aiSettingsBox')){
+    $('aiSettingsBtn').addEventListener('click', function(){
+      $('aiSettingsBox').hidden = !$('aiSettingsBox').hidden;
+    });
+  }
   if(aiKeySave){
     aiKeySave.addEventListener('click', function(){
+      var p = getAiProvider();
       var k = (aiKeyInput.value || '').trim();
       try{
-        if(k) localStorage.setItem('gemini_key_v1', k);
-        else localStorage.removeItem('gemini_key_v1');
+        if(k){
+          localStorage.setItem('ai_key_' + p, k);
+          if(p === 'gemini') localStorage.setItem('gemini_key_v1', k);
+        }else{
+          localStorage.removeItem('ai_key_' + p);
+          if(p === 'gemini') localStorage.removeItem('gemini_key_v1');
+        }
       }catch(e){}
       toast(k ? 'AI 키를 저장했어요' : 'AI 키를 지웠어요');
     });
@@ -2721,16 +2771,17 @@
   function askAi(question){
     var q = (question || '').trim();
     if(!q){ toast('질문을 입력해 주세요'); return; }
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    speaking = false;
     var srcTxt = (input.value || '').trim();
     var trTxt = (!out.classList.contains('empty') ? (out.textContent || '') : '').trim();
-    var key = '';
-    try{ key = (localStorage.getItem('gemini_key_v1') || '').trim(); }catch(e){}
+    var prov = getAiProvider();
+    var key = getAiKey(prov);
 
     if(!AI_PROXY_URL && !key){
-      aiAns.textContent = '아직 자동 연결 서버가 붙기 전이라 Gemini 무료 API 키가 필요해요.\n\n'
-        + '• 지금 테스트하려면 아래 칸에 Gemini 키를 넣어 주세요.\n'
-        + '• 나중에 자동 연결 서버를 붙이면 키 없이 바로 답해 줘요!\n\n'
-        + '(참고 문장: ' + (srcTxt || '없음') + ' → ' + (trTxt || '없음') + ')';
+      aiAns.textContent = '아직 자동 연결 서버가 붙기 전이라 선택한 AI(' + prov.toUpperCase() + ')의 API 키가 필요해요.\n\n'
+        + '• 지금 테스트하려면 아래 칸에 API 키를 넣어 주세요.\n'
+        + '• 나중에 자동 연결 서버를 붙이면 키 없이 바로 답해 줘요!';
       return;
     }
     var curPack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
@@ -2743,22 +2794,45 @@
       + 'Translation: ' + (trTxt || '(none)') + '\n'
       + 'Question: ' + q;
 
-    var parts = [{text: prompt}];
-    if(aiPhotoB64){ parts.push({inlineData:{mimeType:'image/jpeg', data: aiPhotoB64}}); }
-
-    var req = AI_PROXY_URL
-      ? fetch(AI_PROXY_URL, {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({prompt: prompt, imageBase64: aiPhotoB64 || ''})
-        }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; })
-      : fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({contents:[{parts: parts}]})
-        }).then(function(r){ return r.json(); }).then(function(d){
-          return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
-        });
+    var req;
+    if(AI_PROXY_URL){
+      req = fetch(AI_PROXY_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({provider: prov, prompt: prompt, imageBase64: aiPhotoB64 || ''})
+      }).then(function(r){ return r.json(); }).then(function(d){ return d.text || d.answer || ''; });
+    }else if(prov === 'openai'){
+      var oContent = [{type:'text', text: prompt}];
+      if(aiPhotoB64) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + aiPhotoB64}});
+      req = fetch('https://api.openai.com/v1/chat/completions', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
+        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:500})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+      });
+    }else if(prov === 'claude'){
+      var cContent = [];
+      if(aiPhotoB64) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: aiPhotoB64}});
+      cContent.push({type:'text', text: prompt});
+      req = fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:500, messages:[{role:'user', content: cContent}]})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.content && d.content[0] && d.content[0].text) || '';
+      });
+    }else{
+      var parts = [{text: prompt}];
+      if(aiPhotoB64){ parts.push({inlineData:{mimeType:'image/jpeg', data: aiPhotoB64}}); }
+      req = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({contents:[{parts: parts}]})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        return (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || '';
+      });
+    }
 
     req.then(function(ans){
       var cleanAns = ans ? ans.trim() : '';
@@ -2802,6 +2876,8 @@
   if($('aiMicBtn')){
     var aiRecog = null;
     $('aiMicBtn').addEventListener('click', function(){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      speaking = false;
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if(!SR){ toast('이 브라우저에서는 음성 질문을 못 써요'); return; }
       if(aiRecog){ try{ aiRecog.stop(); }catch(e){} aiRecog = null; return; }
