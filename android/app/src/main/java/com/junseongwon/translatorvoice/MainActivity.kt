@@ -1318,7 +1318,9 @@ class MainActivity : Activity() {
                 SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"
 
                 SpeechRecognizer.ERROR_AUDIO -> "audio-capture"
-                SpeechRecognizer.ERROR_SERVER -> "service-not-allowed"
+                // 서버 오류를 service-not-allowed 로 보내면 페이지가 "마이크 권한을 허용해 주세요" 로
+                // 잘못 알리고 자동 대화를 꺼 버린다 — 네트워크 오류로 알린다
+                SpeechRecognizer.ERROR_SERVER -> "network"
                 else -> "other"
             }
             emit("srError", "code" to code, "raw" to error)
