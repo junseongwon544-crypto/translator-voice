@@ -2363,6 +2363,7 @@
     if($('photoLoader')) $('photoLoader').hidden = true;
   }
 
+  var wasDialogOnBeforePhoto = false;
   if($('photoCloseBtn')){
     $('photoCloseBtn').addEventListener('click', function(){
       photoBox.hidden = true;
@@ -2377,6 +2378,10 @@
       showEmpty((UI_I18N[uiLang] && UI_I18N[uiLang].outEmpty) || '번역이 여기에 나와요');
       detectTag.textContent = '';
       errEl.hidden = true;
+      if(wasDialogOnBeforePhoto){
+        wasDialogOnBeforePhoto = false;
+        if(!dialogOn && dialogBtn) dialogBtn.click();
+      }
     });
   }
   if($('photoOtherBtn') && imgInput){
@@ -2473,6 +2478,7 @@
 
   function handlePhotoFile(file){
     if(!file) return;
+    wasDialogOnBeforePhoto = !!dialogOn;
     stopDialog();
     stopRecog();
     photoStat.hidden = false;
