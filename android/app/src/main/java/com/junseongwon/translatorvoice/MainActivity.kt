@@ -57,7 +57,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * 웹에서 안 되는 세 가지를 기기 안에서 해 준다.
  *
  *  1) 번역      : Google ML Kit 기기 안 번역 (언어팩을 한 번 받으면 인터넷 없이 동작)
- *  2) 음성인식  : WebView 에는 webkitSpeechRecognition 이 없어서 Android SpeechRecognizer 사용
+ *  2) 음성인식  : whisper.cpp (Whisper base) — 모델을 앱에 품고 있어서 인터넷 없이 100% 기기 안
  *  3) 읽어 주기 : Android TextToSpeech (블루투스 이어폰으로도 출력)
  *
  * 웹 페이지는 window.AndroidBridge 가 있을 때만 이 기능을 쓰고,
@@ -75,6 +75,9 @@ class MainActivity : Activity() {
     private val uttSeq = AtomicInteger(0)
 
     // ---- 음성인식 ----
+    // 1순위: whisper.cpp (Whisper base, 100% 기기 안) — WhisperSpeech
+    // 2순위: whisper 를 못 쓰는 기기에서만 예전 Android SpeechRecognizer
+    private var speech: WhisperSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private var srGeneration = 0
     private var micAsked = false
@@ -330,6 +333,10 @@ class MainActivity : Activity() {
 
         webView.addJavascriptInterface(JsBridge(), "AndroidBridge")
 
+        // whisper.cpp 모델(57MB)을 백그라운드에서 미리 열어 둔다 — 첫 인식이 빨라진다
+        speech = WhisperSpeech(this)
+        Thread({ WhisperEngine.preload(applicationContext) }, "whisper-warmup").start()
+
         initTts()
         askMicIfNeeded()
 
@@ -382,7 +389,14 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         srGeneration++
+        try {
+            speech?.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        speech = null
         destroyRecognizer()
+        WhisperEngine.release()
         pendingGeoRequest = null
         pendingGeoOrigin = null
         try {
@@ -514,16 +528,29 @@ class MainActivity : Activity() {
         fun ping(): String = "ok"
 
         @JavascriptInterface
-        fun version(): Int = 1
+        fun version(): Int = 2
 
         @JavascriptInterface
         fun ttsAvailable(): Boolean = ttsReady
 
         @JavascriptInterface
         fun speechAvailable(): Boolean = try {
-            SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
+            WhisperEngine.available(this@MainActivity) ||
+                SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
         } catch (e: Exception) {
             false
+        }
+
+        /** 지금 어떤 엔진으로 알아듣는지 (whisper | google | none) */
+        @JavascriptInterface
+        fun speechEngine(): String = when {
+            WhisperEngine.available(this@MainActivity) -> "whisper"
+            try {
+                SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
+            } catch (e: Exception) {
+                false
+            } -> "google"
+            else -> "none"
         }
 
         @JavascriptInterface
@@ -674,6 +701,11 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun stopListening() {
             ui.post {
+                val ws = speech
+                if (ws != null && ws.isRunning) {
+                    ws.stop()          // 지금까지 들은 것만으로 whisper 인식
+                    return@post
+                }
                 try {
                     recognizer?.stopListening()
                 } catch (e: Exception) {
@@ -686,6 +718,11 @@ class MainActivity : Activity() {
         fun cancelListening() {
             ui.post {
                 srGeneration++
+                try {
+                    speech?.cancel()
+                } catch (e: Exception) {
+                    // 무시
+                }
                 destroyRecognizer()
             }
         }
@@ -870,7 +907,7 @@ class MainActivity : Activity() {
     }
 
     // =====================================================================
-    //  음성인식 (Android SpeechRecognizer)
+    //  음성인식 — 1순위 whisper.cpp (기기 안 100%), 2순위 Android SpeechRecognizer
     // =====================================================================
 
     private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean) {
@@ -879,19 +916,66 @@ class MainActivity : Activity() {
             emit("srError", "code" to "not-allowed", "message" to "permission")
             return
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
-            return
-        }
 
         srGeneration++
         val gen = srGeneration
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
 
+        // 1) whisper.cpp — Whisper base 모델로 기기 안에서만 인식한다
+        if (WhisperEngine.available(this)) {
+            startWhisper(gen, langTag)
+            return
+        }
+
+        // 2) whisper 모델·라이브러리를 못 쓰는 기기에서만 예전 구글 기기 내 인식기
+        Log.w(TAG, "whisper 사용 불가 → SpeechRecognizer 로 대체 (${WhisperEngine.lastError}")
+        listenWithRecognizer(gen, langTag, continuing, wantInterim)
+    }
+
+    /** whisper.cpp 로 한 문장 듣는다 — 말이 끝난 건 소리 크기(VAD)로 스스로 안다. */
+    private fun startWhisper(gen: Int, langTag: String) {
+        val ws = speech ?: WhisperSpeech(this).also { speech = it }
+        ws.start(langTag, object : WhisperSpeech.Callback {
+            override fun onResult(text: String) {
+                if (gen != srGeneration) return
+                emit("srFinal", "text" to text)
+            }
+
+            override fun onNoSpeech() {
+                if (gen != srGeneration) return
+                emit("srError", "code" to "no-speech")
+            }
+
+            override fun onError(code: String, message: String) {
+                if (gen != srGeneration) return
+                emit("srError", "code" to code, "message" to message)
+            }
+
+            override fun onEnd() {
+                if (gen != srGeneration) return
+                emit("srEnd")
+            }
+        })
+    }
+
+    /** 예전 방식 — whisper 를 쓸 수 없을 때만 쓰는 대체 경로. */
+    private fun listenWithRecognizer(
+        gen: Int,
+        langTag: String,
+        continuing: Boolean,
+        wantInterim: Boolean
+    ) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+            emit("srEnd")
+            return
+        }
+
         val r = recognizer ?: createRecognizer()
         if (r == null) {
             emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+            emit("srEnd")
             return
         }
         recognizer = r

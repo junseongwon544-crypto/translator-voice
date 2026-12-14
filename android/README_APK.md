@@ -6,7 +6,7 @@
 | 기능 | 웹 (크롬) | 앱 (APK) |
 | --- | --- | --- |
 | 번역 | 구글 번역 → MyMemory (인터넷 필요) | **ML Kit 기기 안 번역 (언어팩 받으면 인터넷 없이)** |
-| 말하기 | Web Speech (`webkitSpeechRecognition`) | **Android SpeechRecognizer** (인터넷 없으면 오프라인 인식팩 사용) |
+| 말하기 | Web Speech (`webkitSpeechRecognition`) | **whisper.cpp (Whisper base) — 100% 기기 안 오프라인** |
 | 읽어 주기 | 브라우저 TTS | **Android TextToSpeech** (블루투스 이어폰으로도 출력) |
 
 웹 페이지는 `window.AndroidBridge` 가 있을 때만 앱 기능을 쓰고, 없으면 기존 방식 그대로입니다.
@@ -21,12 +21,19 @@ android/
 ├─ README_APK.md               (이 파일)
 └─ app/
    ├─ build.gradle.kts         minSdk 24 / target 34 / ML Kit translate 17.0.3
+   │                           versionCode 103, ndkVersion 26.1.10909125, abiFilters arm64-v8a
    ├─ proguard-rules.pro
    └─ src/main/
       ├─ AndroidManifest.xml   INTERNET·CAMERA·RECORD_AUDIO·BLUETOOTH_CONNECT (+ FileProvider)
       ├─ assets/index.html     ← 사이트의 index.html 복사본 (빌드 때 자동으로 다시 복사)
-      ├─ java/com/junseongwon/translatorvoice/MainActivity.kt
-      │     WebView + AndroidBridge(번역·음성인식·TTS·오프라인팩)
+      ├─ assets/models/ggml-base-q5_1.bin   Whisper base 양자화 모델 (59,707,625 bytes)
+      ├─ cpp/CMakeLists.txt    whisper.cpp + ggml + JNI 한 겹 (libwhisper_jni.so)
+      ├─ cpp/whisper_jni.cpp   nativeLoad / nativeTranscribe / nativeFree / nativeLangSupported
+      ├─ cpp/whisper.cpp/      whisper.cpp v1.9.6 소스 (examples·tests·GPU 백엔드 폴더는 제외)
+      ├─ java/com/junseongwon/translatorvoice/
+      │     MainActivity.kt    WebView + AndroidBridge(번역·음성인식·TTS·오프라인팩)
+      │     WhisperEngine.kt   모델 복사·컨텍스트 1회 로드·JNI 호출
+      │     WhisperSpeech.kt   AudioRecord 16kHz + VAD(무음 감지) → 한 문장씩 인식
       └─ res/values/strings.xml, res/drawable/ic_launcher.xml
 ```
 
@@ -101,6 +108,40 @@ gradle assembleDebug        # 또는 Android Studio 의 gradlew
 # 결과: app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## 음성인식 엔진: whisper.cpp (v103 부터)
+
+안드로이드 기본 `SpeechRecognizer`(구글 오프라인 팩)는 발음이 조금만 뭉개져도 엉뚱한 단어를
+받아 적었다. v103 부터는 **`whisper.cpp` + Whisper base(q5_1 양자화)** 로 바꿔서, 인터넷·구글 앱
+없이 기기 안에서만 받아 적는다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 엔진 | whisper.cpp v1.9.6 (arm64-v8a, CPU 4스레드) |
+| 모델 | `ggml-base-q5_1.bin` 59,707,625 bytes (약 57MB), APK `assets/models/` 에 번들 |
+| 첫 실행 | assets → `filesDir/models/` 로 한 번 복사 (openFd 로 바로 스트리밍, 1~2초) |
+| 이후 | mmap 한 파일이라 인터넷 없이 즉시 인식 |
+| 녹음 | `AudioRecord` 16kHz mono PCM16 + 소리 크기(VAD)로 문장 끝 감지 (650ms 무음) |
+| 언어 | 페이지가 준 `ko-KR` → `ko` 두 글자로 변환, 모르는 언어는 `auto` |
+| 계약 | `srStart` / `srFinal(text)` / `srError(code)` / `srEnd` — 페이지 코드는 그대로 |
+| 대체 경로 | 모델·라이브러리를 못 쓰는 기기에서는 예전 `SpeechRecognizer` 로 자동 대체 |
+
+APK 크기: **약 83MB** (모델 57MB + ML Kit 번역 16MB + 나머지). GitHub 100MB 파일 제한 안쪽이다.
+32비트(armeabi-v7a)는 빼고 **arm64-v8a 만** 넣었다(갤럭시 S21 등 요즘 폰은 모두 arm64).
+
+### 로컬에서 빌드하려면 (모델·NDK 준비)
+
+```bash
+# 1) 모델 (APK 에 넣을 것과 같은 바이트, md5 746f0d70736b2fd77102228cedd6edde)
+curl -L -o android/app/src/main/assets/models/ggml-base-q5_1.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
+
+# 2) SDK 안에 CMake 3.22.1 + NDK 26.1.10909125 설치 (한 번만)
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1" "ndk;26.1.10909125"
+
+# 3) 빌드 (네이티브 빌드 때문에 3~5분)
+cd android && gradle assembleDebug
+```
+
 ## 앱에서 오프라인으로 쓰기 (한 번만 받아 두면 됨)
 
 앱 화면 위쪽 **📥 오프라인 팩 관리** 에서 세 가지를 받아 둡니다.
@@ -114,8 +155,8 @@ gradle assembleDebug        # 또는 Android Studio 의 gradlew
 - **번역**: ML Kit 이 지원하는 59개 언어는 언어팩만 받으면 인터넷 없이 됩니다.
   (태국어·베트남어·영어·일본어·중국어 등 포함. 크메르어·라오어·미얀마어처럼 ML Kit 이
   지원하지 않는 언어는 자동으로 인터넷 번역으로 넘어갑니다.)
-- **음성인식**: `EXTRA_PREFER_OFFLINE` 을 인터넷이 없을 때 자동으로 켭니다. 구글 오프라인
-  음성인식 팩을 받아 두면 비행기 모드에서도 말한 걸 알아듣습니다.
+- **음성인식**: v103 부터 whisper.cpp 모델이 APK 안에 들어 있어서, 비행기 모드에서도 말한 걸 바로
+  알아듣는다(따로 받을 팩이 없다). 구글 오프라인 음성인식 팩 화면은 예전 기기용 대체 경로로만 남겨 두었다.
 - **읽어 주기**: TTS 음성 데이터를 받아 두면 인터넷 없이 읽어 줍니다.
 
 ## 동작 방식 (MainActivity.kt)
@@ -134,7 +175,7 @@ gradle assembleDebug        # 또는 Android Studio 의 gradlew
 | `openTtsInstall()` | TTS 음성 데이터 설치 화면 |
 | `speak(text, langTag)` → utteranceId | Android TTS → `ttsDone{id}` / `ttsError{id,code}` |
 | `stopSpeaking()` | 읽기 중지 |
-| `startListening(lang, continuous, interim)` | SpeechRecognizer 시작 → `srStart` / `srPartial` / `srFinal` / `srError` / `srEnd` |
+| `startListening(lang, continuous, interim)` | whisper.cpp 인식 시작 → `srStart` / `srFinal` / `srError` / `srEnd` (whisper 를 못 쓰는 기기만 예전 SpeechRecognizer) |
 | `stopListening()` `cancelListening()` | 듣기 종료/취소 |
 | `hasMicPermission()` `requestMicPermission()` | 마이크 권한 |
 
