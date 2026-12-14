@@ -274,11 +274,19 @@
   .modal[hidden]{display:none}
   .mbox{width:100%;max-width:420px;background:var(--card);border-radius:20px;padding:18px;
     box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line)}
-  .phraseadd{display:flex;gap:6px;margin-bottom:8px}
-  .phraseadd input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  .phraseadd{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .phraseadd input{flex:1 1 140px;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
     border-radius:12px;padding:8px 11px;font-family:inherit;font-size:13px;outline:none}
   .phraseadd button{border:0;border-radius:12px;background:var(--accent);color:#fff;
     font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;white-space:nowrap}
+  .phrasecatsel{flex:0 0 auto;border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);
+    border-radius:12px;padding:8px 6px;font-family:inherit;font-size:12px;font-weight:800;outline:none;cursor:pointer;max-width:44%}
+  /* 자주 쓰는 말 분야 탭 (🏨 호텔 · 🍽️ 식당 · 🗺️ 여행지 · 💬 일상) */
+  .phrasecats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+  .phrasecats .pcat{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:12px;
+    padding:8px 4px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .phrasecats .pcat.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(255,106,24,.25)}
   .phraseadd button.phraseclear{background:transparent;border:1px solid var(--line);color:var(--sub)}
   .phraseadd button.phraseclear:hover{color:var(--accent);border-color:var(--accent)}
   .chipwrap{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--soft);
@@ -534,8 +542,15 @@
 
   <section>
     <h2 id="phraseHeading">자주 쓰는 말 · 눌러서 바로</h2>
+    <div class="phrasecats" id="phraseCats"></div>
     <div class="phraseadd">
       <input id="phraseInput" type="text" placeholder="직접 추가할 말 쓰기 (예: 고수 빼주세요)" autocomplete="off">
+      <select id="phraseCatSel" class="phrasecatsel" aria-label="넣을 곳">
+        <option value="hotel">🏨 호텔</option>
+        <option value="food">🍽️ 식당</option>
+        <option value="travel">🗺️ 여행지</option>
+        <option value="daily">💬 일상</option>
+      </select>
       <button type="button" id="phraseAddBtn">+ 저장</button>
       <button type="button" id="phraseClearBtn" class="phraseclear" title="자주 쓰는 말 전체 비우기">전체 삭제</button>
     </div>
@@ -889,19 +904,19 @@
 <script>
 (function(){
   var UI_I18N = {
-    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩'
+    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구'
 },
-    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline'
+    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases'
 },
-    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์'
+    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน'
 },
-    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン'
+    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ'
 },
-    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包'
+    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语'
 },
-    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến'
+    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi'
 },
-    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн'
+    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
 }
   };
   var uiLang = 'ko';
@@ -1013,10 +1028,23 @@
     return {code:code, mm:code, name:code, fl:'🌐', speak:code};
   }
 
-  var PHRASES = ['화장실이 어디예요?','얼마예요?','이거 주세요','안 맵게 해주세요','감사합니다',
-                 '사진 찍어 주세요','천천히 말해 주세요','계산서 주세요','도와주세요','물 한 병 주세요'];
-  var PHRASES_EN = ['Where is the restroom?','How much is this?','This one, please','Not spicy, please','Thank you',
-                    'Please take a photo','Please speak slowly','Check, please','Help me','A bottle of water, please'];
+  // 자주 쓰는 말 4분야 — 🏨 호텔 / 🍽️ 식당 / 🗺️ 여행지 / 💬 일상 (각 5개, 앞에서부터 차례대로)
+  var PHRASES = ['체크인하고 싶어요','조식은 몇 시부터예요?','수건 더 주세요','와이파이 비밀번호가 뭐예요?','체크아웃은 몇 시예요?',
+                 '이거 주세요','안 맵게 해주세요','계산서 주세요','물 한 병 주세요','추천 메뉴가 뭐예요?',
+                 '화장실이 어디예요?','여기까지 어떻게 가요?','사진 찍어 주세요','표를 어디서 사요?','몇 시에 문을 닫아요?',
+                 '얼마예요?','감사합니다','천천히 말해 주세요','도와주세요','영어 할 줄 아세요?'];
+  var PHRASES_EN = ['I would like to check in','What time is breakfast?','Could I get more towels?','What is the Wi-Fi password?','What time is check-out?',
+                    'This one, please','Not spicy, please','Check, please','A bottle of water, please','What do you recommend?',
+                    'Where is the restroom?','How do I get here?','Please take a photo','Where can I buy tickets?','What time do you close?',
+                    'How much is this?','Thank you','Please speak slowly','Help me','Do you speak English?'];
+  // 카테고리: key(저장값) · icon · label(UI_I18N 키) · 기본 이름
+  var PHRASE_CATS = [
+    { key:'hotel',  icon:'🏨', label:'catHotel',  fallback:'호텔' },
+    { key:'food',   icon:'🍽️', label:'catFood',   fallback:'식당' },
+    { key:'travel', icon:'🗺️', label:'catTravel', fallback:'여행지' },
+    { key:'daily',  icon:'💬', label:'catDaily',  fallback:'일상' }
+  ];
+  var PHRASE_PER_CAT = 5;
   var PHRASES_PACKS = { ko: PHRASES, en: PHRASES_EN };
   function activePhrases(){
     if(PHRASES_PACKS[uiLang]) return PHRASES_PACKS[uiLang];
@@ -2269,13 +2297,51 @@
   dialogSwitch.addEventListener('click', switchTurnNow);
   if($('midTurnBtn')) $('midTurnBtn').addEventListener('click', switchTurnNow);
 
-  // ---- 자주 쓰는 말 ----
-  var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn'), phraseClearBtn = $('phraseClearBtn');
+  // ---- 자주 쓰는 말 (🏨 호텔 / 🍽️ 식당 / 🗺️ 여행지 / 💬 일상) ----
+  var chipBox = $('phraseChips'), phraseInput = $('phraseInput'), phraseAddBtn = $('phraseAddBtn'),
+      phraseClearBtn = $('phraseClearBtn'), phraseCatSel = $('phraseCatSel');
+  // 지금 보고 있는 분야 (기억해 둔다)
+  var phraseCat = 'hotel';
+  try{ var pcSaved = localStorage.getItem('phrase_cat_v1'); if(pcSaved) phraseCat = pcSaved; }catch(e){}
+  function phraseCatLabel(c){
+    var lbl = (typeof uiT === 'function' ? uiT(c.label) : '') || c.fallback;
+    // UI 문구에 아이콘이 같이 들어 있으면 한 번만 보이게 한다
+    if(lbl.indexOf(c.icon) === 0) lbl = lbl.slice(c.icon.length).trim();
+    return lbl || c.fallback;
+  }
+  // 직접 추가한 문구: 예전에는 문자열 배열이었다 → {t:문구, c:분야} 로 읽어 준다 (예전 문구는 모든 분야에 보임)
   function readCustomPhrases(){
-    try{ return JSON.parse(localStorage.getItem('custom_phrases_v1') || '[]') || []; }catch(e){ return []; }
+    var raw = [];
+    try{ raw = JSON.parse(localStorage.getItem('custom_phrases_v1') || '[]') || []; }catch(e){ raw = []; }
+    var out = [];
+    for(var i=0;i<raw.length;i++){
+      var it = raw[i];
+      if(typeof it === 'string'){ if(it.trim()) out.push({ t: it.trim(), c: 'all' }); }
+      else if(it && it.t){ out.push({ t: String(it.t), c: it.c || 'all' }); }
+    }
+    return out;
   }
   function saveCustomPhrases(list){
     try{ localStorage.setItem('custom_phrases_v1', JSON.stringify(list)); }catch(e){}
+  }
+  function paintPhraseCats(){
+    var box = $('phraseCats');
+    if(!box) return;
+    box.innerHTML = '';
+    PHRASE_CATS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pcat' + (phraseCat === c.key ? ' on' : '');
+      b.textContent = c.icon + ' ' + phraseCatLabel(c);
+      b.setAttribute('aria-label', c.icon + ' ' + phraseCatLabel(c));
+      b.addEventListener('click', function(){
+        phraseCat = c.key;
+        try{ localStorage.setItem('phrase_cat_v1', phraseCat); }catch(e){}
+        if(phraseCatSel) phraseCatSel.value = phraseCat;
+        renderPhrases();
+      });
+      box.appendChild(b);
+    });
   }
   function isDefaultHidden(){
     try{ return localStorage.getItem('hide_default_phrases_v1') === '1'; }catch(e){ return false; }
@@ -2286,48 +2352,55 @@
       else localStorage.removeItem('hide_default_phrases_v1');
     }catch(e){}
   }
+  function phraseChip(text, onDel){
+    var w = document.createElement('span'); w.className = 'chipwrap';
+    var b = document.createElement('button'); b.type='button'; b.className='chipmain'; b.textContent = text;
+    b.addEventListener('click', function(){ input.value = text; autoGrow(); translate(true); });
+    var x = document.createElement('button'); x.type='button'; x.className='chipdel'; x.textContent = '✕';
+    x.setAttribute('aria-label', text + ' 삭제');
+    x.addEventListener('click', onDel);
+    w.appendChild(b); w.appendChild(x);
+    return w;
+  }
   function renderPhrases(){
+    if(!chipBox) return;
+    paintPhraseCats();
+    if(phraseCatSel) phraseCatSel.value = phraseCat;
     chipBox.innerHTML = '';
+    // 1) 내가 직접 추가한 문구 — 지금 분야(또는 모든 분야) 것만
     var custom = readCustomPhrases();
-    custom.forEach(function(p, idx){
-      var w = document.createElement('span'); w.className = 'chipwrap';
-      var b = document.createElement('button'); b.type='button'; b.className='chipmain'; b.textContent = p;
-      b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
-      var x = document.createElement('button'); x.type='button'; x.className='chipdel'; x.textContent = '✕';
-      x.setAttribute('aria-label', p + ' 삭제');
-      x.addEventListener('click', function(){
+    custom.forEach(function(item, idx){
+      if(item.c !== 'all' && item.c !== phraseCat) return;
+      chipBox.appendChild(phraseChip(item.t, function(){
         var next = readCustomPhrases();
         next.splice(idx, 1);
         saveCustomPhrases(next);
         renderPhrases();
         toast('삭제했어요');
-      });
-      w.appendChild(b); w.appendChild(x);
-      chipBox.appendChild(w);
+      }));
     });
-    var curDefPhrases = activePhrases();
+    // 2) 기본 문구 — 지금 분야의 5개
+    var list = activePhrases();
+    if(!list || list.length < PHRASES_EN.length) list = PHRASES_EN;
+    var catIdx = 0;
+    for(var ci=0; ci<PHRASE_CATS.length; ci++){ if(PHRASE_CATS[ci].key === phraseCat) catIdx = ci; }
+    var from = catIdx * PHRASE_PER_CAT, to = Math.min(list.length, from + PHRASE_PER_CAT);
     if(!isDefaultHidden()){
-      curDefPhrases.forEach(function(p, idx){
+      for(var idx = from; idx < to; idx++){
+        var p = list[idx];
         var baseKey = PHRASES[idx] || p;
-        var w = document.createElement('span'); w.className = 'chipwrap' + (isDefDeleted(baseKey) ? ' hidden' : '');
-        if(isDefDeleted(baseKey)) return;
-        var b = document.createElement('button');
-        b.type='button'; b.className='chipmain'; b.textContent = p;
-        b.addEventListener('click', function(){ input.value = p; autoGrow(); translate(true); });
-        var x = document.createElement('button'); x.type='button'; x.className='chipdel'; x.textContent = '✕';
-        x.setAttribute('aria-label', p + ' 삭제');
-        x.addEventListener('click', function(){
-          delDefPhrase(baseKey);
-          renderPhrases();
-          toast('삭제했어요');
-        });
-        w.appendChild(b); w.appendChild(x);
-        chipBox.appendChild(w);
-      });
+        if(isDefDeleted(baseKey)) continue;
+        chipBox.appendChild(phraseChip(p, (function(key){
+          return function(){ delDefPhrase(key); renderPhrases(); toast('삭제했어요'); };
+        })(baseKey)));
+      }
     }
     if(phraseClearBtn){
-      var totalCount = custom.length + (isDefaultHidden() ? 0 : curDefPhrases.filter(function(p, idx){ return !isDefDeleted(PHRASES[idx] || p); }).length);
-      phraseClearBtn.hidden = (totalCount === 0);
+      var visibleDef = 0;
+      if(!isDefaultHidden()){
+        for(var k=0;k<PHRASES_EN.length;k++){ if(!isDefDeleted(PHRASES[k])) visibleDef++; }
+      }
+      phraseClearBtn.hidden = (custom.length + visibleDef) === 0;
     }
   }
 
@@ -2345,10 +2418,14 @@
   function addCustomPhrase(){
     var v = (phraseInput.value || '').trim();
     if(!v){ toast('저장할 말을 입력해 주세요'); return; }
-    var custom = readCustomPhrases().filter(function(x){ return x !== v; });
-    custom.unshift(v);
+    // 옆의 드롭다운에서 고른 분야에 저장한다 (기본값 = 지금 열려 있는 분야)
+    var cat = (phraseCatSel && phraseCatSel.value) || phraseCat || 'hotel';
+    var custom = readCustomPhrases().filter(function(x){ return x.t !== v; });
+    custom.unshift({ t: v, c: cat });
     saveCustomPhrases(custom);
     phraseInput.value = '';
+    phraseCat = cat;
+    try{ localStorage.setItem('phrase_cat_v1', phraseCat); }catch(e){}
     renderPhrases();
     toast('자주 쓰는 말에 저장했어요');
   }
@@ -2445,6 +2522,17 @@
       }
     }
     if($('mapToggleBtn')){ $('mapToggleBtn').textContent = uiT('map'); $('mapToggleBtn').setAttribute('aria-label', uiT('map')); $('mapToggleBtn').title = uiT('map'); }
+    // 자주 쓰는 말 분야 탭·드롭다운 이름도 화면 언어로
+    if($('phraseCatSel')){
+      var pcs = $('phraseCatSel');
+      for(var ci=0; ci<PHRASE_CATS.length; ci++){
+        var opt = pcs.options[ci];
+        if(!opt) continue;
+        opt.value = PHRASE_CATS[ci].key;
+        opt.textContent = PHRASE_CATS[ci].icon + ' ' + phraseCatLabel(PHRASE_CATS[ci]);
+      }
+    }
+    if(typeof renderPhrases === 'function') renderPhrases();
     if($('helpBtn')){ $('helpBtn').setAttribute('aria-label', uiT('help')); $('helpBtn').title = uiT('help'); }
     if($('phraseInput')) $('phraseInput').placeholder = uiT('phIn');
     if($('out') && $('out').classList.contains('empty')) $('out').textContent = uiT('outEmpty');
