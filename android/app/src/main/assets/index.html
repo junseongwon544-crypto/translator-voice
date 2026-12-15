@@ -13135,7 +13135,8 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function jbTripPaint(){
     var list = jbTripLoad();
-    if($('jbLedgerSum')) $('jbLedgerSum').textContent = jbTripSumLine(jbTripTotals(list));
+    // 빈 장부에서 합계 줄과 목록이 같은 안내를 두 번 하지 않게 — 합계는 '총 0건'만
+    if($('jbLedgerSum')) $('jbLedgerSum').textContent = list.length ? jbTripSumLine(jbTripTotals(list)) : '총 0건';
     var box = $('jbLedgerList');
     if(!box) return false;
     box.innerHTML = '';
