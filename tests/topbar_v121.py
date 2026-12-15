@@ -202,7 +202,8 @@ check('on_locked_after_later', a.get('locked_after_later') is True, '앱은 그�
 check('on_needed_has_key', b.get('needed_with_key') is False, '키가 있으면 안 띄운다')
 check('on_modal_stays_hidden', b.get('modal_with_key') is True)
 check('on_locked_has_key', b.get('locked_with_key') is False)
-check('on_chip_has_key', '켜짐' in (b.get('chip_with_key') or ''), repr(b.get('chip_with_key')))
+check('on_chip_has_key', '키 필요' not in (b.get('chip_with_key') or ''),
+      'v127: 키가 있으면 칩이 잠금 표시가 아니다 %r' % (b.get('chip_with_key'),))
 
 check('zoom_hidden_first', c.get('zoom_before') is True)
 check('zoom_opens', c.get('zoom_after') is False, '안내 이미지를 탭하면 크게')
@@ -225,7 +226,7 @@ check('src_guide_hint', 'id="aiConnectHint"' in html and '언제든 ⚙️' in h
 m = re.search(r'<div class="topacts">(.*?)\n      </div>', html, re.S)
 topacts = m.group(1) if m else ''
 ids = re.findall(r'id="([A-Za-z0-9_]+)"', topacts)
-want = ['proBtn', 'themeBtn', 'uiLangSel', 'mapToggleBtn', 'helpBtn', 'setBtn', 'aiCleanChip']
+want = ['proBtn', 'uiLangSel', 'mapToggleBtn', 'themeBtn', 'helpBtn', 'setBtn', 'aiCleanChip']   # v127: 다크 아이콘을 지도 오른쪽으로
 check('top_ids', ids == want, repr(ids))
 check('top_chip_moved', 'id="aiCleanChip"' in topacts
       and 'id="aiCleanChip"' not in html[html.index('id="inPanelTop"'):html.index('<textarea id="input"')],
@@ -365,8 +366,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 126' in gradle, 'v126 (versionCode 126)')
-check('src_ver_name', 'versionName = "1.2.6"' in gradle, 'versionName 1.2.6')
+check('src_ver_code', 'versionCode = 127' in gradle, 'v127 (versionCode 127)')
+check('src_ver_name', 'versionName = "1.2.7"' in gradle, 'versionName 1.2.7')
 
 print()
 if fails:

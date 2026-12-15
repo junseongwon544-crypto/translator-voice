@@ -6,6 +6,7 @@
      웹(무료)에서 키가 없으면 중계 서버를 쓰지 않고 **AI 기능만 잠금** (번역은 그대로).
   ② 첫 실행에 '🔗 무료 AI 연결' 화면 (키 없음 + 아직 안 누름). '나중에'를 눌러도 앱은 그대로 쓰고 AI만 잠긴다.
   ③ 메인 화면 '🤖 AI 보정' 칩 — ⚙️ 설정의 AI 보정 토글과 같은 저장 키(ai_clean_ai_v1).
+     v127: AI 말 보정은 기본 꺼짐 — 아래 ⑤·⑥ 은 '켜짐' 상태를 만들어 놓고 토글을 본다.
 
 index.html 안의 두 블록을 그대로 떼어 QuickJS 로 실행한다.
   1) v118 clean-settings : speechCleanOn / aiSpeechCleanOn / set... / paintCleanSettings
@@ -208,6 +209,8 @@ t('cf_ok_row', aiConnectRowPaint());             // '내 키로 연결 중'
 t('cf_ok_locked', aiLocked());
 
 /* ================= ⑤ AI 보정 칩 ↔ ⚙️ 설정 토글 (같은 저장 키) ================= */
+/* v127: 기본이 꺼짐이라 토글을 보기 전에 '켜짐' 상태를 만든다 */
+setAiSpeechCleanOn(true);
 t('chip_on_text', paintAiCleanChip());
 t('chip_off_ret', toggleAiCleanChip());
 t('chip_off_store', localStorage.getItem('ai_clean_ai_v1'));
@@ -235,6 +238,7 @@ t('fb_none', aiFallbackNeeded(0, ''));
 /* ================= ⑥ 앱(Pro) + 키 없음 ================= */
 clearStore();
 appMode();
+setAiSpeechCleanOn(false);                      // v127 기본값(꺼짐)에서 시작
 t('app_locked', aiLocked());
 t('app_chip', paintAiCleanChip());
 t('app_row', aiConnectRowPaint());
@@ -322,7 +326,8 @@ check('cf_ok_flag', got.get('cf_ok_flag') == '1', 'ai_onboard_done_v1 = 1')
 check('cf_ok_status', '연결' in (got.get('cf_ok_status') or ''), repr(got.get('cf_ok_status')))
 check('cf_ok_needed', got.get('cf_ok_needed') is False, '연결하면 다시 안 뜬다')
 check('cf_ok_closed', got.get('cf_ok_closed') is True, '모달이 닫힌다')
-check('cf_ok_chip', '켜짐' in (got.get('cf_ok_chip') or ''), repr(got.get('cf_ok_chip')))
+check('cf_ok_chip', '키 필요' not in (got.get('cf_ok_chip') or '') and '꺼짐' in (got.get('cf_ok_chip') or ''),
+      'v127: 키를 넣으면 칩이 잠금에서 벗어난다 (AI 보정 기본은 꺼짐) %r' % (got.get('cf_ok_chip'),))
 check('cf_ok_row', '내 키로 연결 중' in (got.get('cf_ok_row') or ''), repr(got.get('cf_ok_row')))
 check('cf_ok_locked', got.get('cf_ok_locked') is False)
 
@@ -334,7 +339,7 @@ check('chip_off_text', '꺼짐' in (got.get('chip_off_text') or ''), repr(got.ge
 check('chip_off_settings', '꺼짐' in (got.get('chip_off_settings') or ''), '설정 토글도 같이 꺼짐')
 check('chip_off_pref', got.get('chip_off_pref') is False)
 check('chip_on_ret2', got.get('chip_on_ret2') is True)
-check('chip_on_store2', got.get('chip_on_store2') is None, "켜면 키를 지운다 (기본값)")
+check('chip_on_store2', got.get('chip_on_store2') == '1', "v127: 켜면 '1' 로 저장")
 check('chip_on_text2', '켜짐' in (got.get('chip_on_text2') or ''))
 check('chip_on_settings2', '켜짐' in (got.get('chip_on_settings2') or ''))
 check('chip_sync_from_settings', '꺼짐' in (got.get('chip_sync_from_settings') or ''), '설정에서 끄면 칩도 따라간다')
@@ -350,11 +355,11 @@ check('fb_none', got.get('fb_none') is False, '네트워크 오류는 그대로 
 
 # ---------- ⑥ 앱(Pro) ----------
 check('app_locked', got.get('app_locked') is False, '앱은 키 없이도 AI 사용')
-check('app_chip', '켜짐' in (got.get('app_chip') or ''), repr(got.get('app_chip')))
+check('app_chip', '꺼짐' in (got.get('app_chip') or ''), 'v127: 앱도 기본은 꺼짐 %r' % (got.get('app_chip'),))
 check('app_row', '자동 연결' in (got.get('app_row') or ''), repr(got.get('app_row')))
 check('app_needed', got.get('app_needed') is True, '앱도 첫 실행엔 무료 키 안내')
-check('app_toggle_ret', got.get('app_toggle_ret') is False)
-check('app_toggle_store', got.get('app_toggle_store') == '0', '앱에서는 칩이 그대로 토글')
+check('app_toggle_ret', got.get('app_toggle_ret') is True, '꺼짐 → 누르면 켜짐')
+check('app_toggle_store', got.get('app_toggle_store') == '1', '앱에서는 칩이 그대로 토글')
 
 # ---------- 소스 확인 ----------
 check('src_proxy_branch', 'return !!(proxyUrl && isApp);' in html, '키 없으면 앱에서만 중계')
@@ -380,8 +385,8 @@ check('src_clip_kt', '@JavascriptInterface\n        fun readClipboard(): String'
 check('src_clip_import', 'import android.content.ClipboardManager' in kt)
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 126' in gradle, 'v126 (versionCode 126)')
-check('src_ver_name', 'versionName = "1.2.6"' in gradle, 'versionName 1.2.6')
+check('src_ver_code', 'versionCode = 127' in gradle, 'v127 (versionCode 127)')
+check('src_ver_name', 'versionName = "1.2.7"' in gradle, 'versionName 1.2.7')
 
 import hashlib
 root_html = open(DEFAULT, 'rb').read()

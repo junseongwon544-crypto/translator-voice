@@ -5,7 +5,8 @@
 그래서 번역 전에 두 단계로 다듬는다.
   · 기기 안 보정(기본 켜짐) : 군더더기·같은 말 두 번 지우기 + 자주 쓰는 말/최근 기록과
     비슷한 문장(유사도 0.82 이상) 맞추기 — 숫자·이름·뜻은 건드리지 않는다
-  · AI 보정(기본 켜짐)      : 번역 전에 AI 에 한 번 물어 한 문장으로 고친다 (2.5초·실패 시 원문)
+  · AI 보정(v127 기본 꺼짐)  : 번역 전에 AI 에 한 번 물어 한 문장으로 고친다 (2.5초·실패 시 원문)
+                              v127: AI 사용량이 들어서 기본은 꺼짐 — 켠 사람만 AI 를 부른다
 
 index.html 안의 두 블록을 그대로 떼어 QuickJS 로 실행한다.
   1) v118 speech-clean helpers : cleanNorm/cleanLev/cleanSim/cleanSpeech/cleanNearestSentence/
@@ -84,7 +85,7 @@ function t(name, got){ r[name] = got; }
 '''
 
 TESTS = r'''
-/* ================= ⑤-0 기본값: 기기 안 보정 켜짐 · AI 보정 켜짐 ================= */
+/* ================= ⑤-0 기본값: 기기 안 보정 켜짐 · AI 보정 꺼짐(v127) ================= */
 t('def_speech_on', speechCleanOn());
 t('def_ai_on', aiSpeechCleanOn());
 
@@ -223,9 +224,9 @@ def check(name, cond, detail=''):
 
 print('clean v118 검사 —', path)
 
-# ⑤-0 기본값 (준이 요청: AI 보정도 기본 켜짐)
+# ⑤-0 기본값 (v127: 기기 안 보정은 켜짐 · AI 보정은 꺼짐)
 check('def_speech_on', got.get('def_speech_on') is True, '말 보정 기본 켜짐')
-check('def_ai_on', got.get('def_ai_on') is True, 'AI 말 보정 기본 켜짐')
+check('def_ai_on', got.get('def_ai_on') is False, 'v127: AI 말 보정 기본 꺼짐 (켜면 켜짐)')
 
 # ① 군더더기
 check('f1', got.get('f1') == '오늘 날씨 좋네요', repr(got.get('f1')))
@@ -295,8 +296,8 @@ check('src_translate_guard', 'pendingSpeechClean' in translate_block and 'polish
 check('src_translate_split', 'function runTranslate(' in html, '번역 뒷부분이 runTranslate 로 분리')
 check('src_dialog_polish', 'polishSpeech(q' in dialog_block, '자동 대화 모드도 다듬는다')
 check('src_settings_keys', "localStorage.getItem('ai_clean_v1') !== '0'" in settings_block
-      and "localStorage.getItem('ai_clean_ai_v1') !== '0'" in settings_block,
-      '두 토글 기본 켜짐 (끈 값만 0)')
+      and "localStorage.getItem('ai_clean_ai_v1') === '1'" in settings_block,
+      '말 보정은 기본 켜짐(끈 값만 0) · AI 보정은 v127부터 1 일 때만 켜짐')
 check('src_settings_ui', 'id="setBtn"' in html and 'id="setModal"' in html
       and 'id="cleanSpeechBtn"' in html and 'id="aiCleanBtn"' in html,
       '⚙️ 설정에 두 토글')

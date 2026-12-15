@@ -33,7 +33,7 @@ class WhisperSpeech(private val context: Context) {
         private const val SAMPLE_RATE = 16000
         private const val FRAME = 320                       // 20ms
         /** 말이 끝난 뒤 이만큼 조용하면 문장 끝 — 페이지의 대기속도(#waitSel)와 맞춘다. */
-        @Volatile var silenceEndMs: Int = 650
+        @Volatile var silenceEndMs: Int = 1000
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
         /** 말이 끝나지 않아도 이만큼에서 끊는다 — 10·15초는 번역까지 너무 오래 기다리게 했다 (v111).

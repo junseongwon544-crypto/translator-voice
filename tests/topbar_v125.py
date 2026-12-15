@@ -132,7 +132,7 @@ def spaced(s, fs, ls):
 
 m = re.search(r'<div class="topacts">(.*?)\n      </div>', html, re.S)
 topacts = m.group(1) if m else ''
-want = ['proBtn', 'themeBtn', 'uiLangSel', 'mapToggleBtn', 'helpBtn', 'setBtn', 'aiCleanChip']
+want = ['proBtn', 'uiLangSel', 'mapToggleBtn', 'themeBtn', 'helpBtn', 'setBtn', 'aiCleanChip']   # v127: 다크 아이콘을 지도 오른쪽으로
 ids = re.findall(r'id="([A-Za-z0-9_]+)"', topacts)
 
 markup = {}
@@ -346,8 +346,8 @@ check('src_same_asset', h1 == h2, '%s / %s (%d bytes)' % (h1[:16], h2[:16], len(
 print('  index.html sha256 =', h1, '(%d bytes)' % len(root_html))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 126' in gradle, 'versionCode 125')
-check('src_ver_name', 'versionName = "1.2.6"' in gradle, 'versionName 1.2.6')
+check('src_ver_code', 'versionCode = 127' in gradle, 'versionCode 127')
+check('src_ver_name', 'versionName = "1.2.7"' in gradle, 'versionName 1.2.7')
 
 print()
 if fails:

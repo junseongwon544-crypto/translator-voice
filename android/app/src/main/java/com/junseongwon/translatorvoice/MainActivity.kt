@@ -106,7 +106,7 @@ class MainActivity : Activity() {
     @Volatile private var recognizerUnavailable = false
     private var recognizerFails = 0
     // 페이지가 고른 대기속도(ms) — 구글 인식기 무음 판정에도 같이 쓴다 (v110)
-    @Volatile private var whisperSilenceMs = 650
+    @Volatile private var whisperSilenceMs = 1000
     private var micAsked = false
     private var micDenied = false
 
