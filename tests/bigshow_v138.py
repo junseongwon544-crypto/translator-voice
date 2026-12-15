@@ -203,6 +203,7 @@ t('open_rot', __els['bigShowWrap'].attrs['data-rot']);
 t('open_tf', __els['bigShowWrap'].style.transform);
 t('open_w', __els['bigShowWrap'].style.width);
 t('open_h', __els['bigShowWrap'].style.height);
+t('open_maxh', __els['bigShowWrap'].style.maxHeight);
 t('open_font0', __els['bigShowText'].style.fontSize);
 
 /* ==================== ② 90° → 180° → 270° → 0° ==================== */
@@ -211,6 +212,7 @@ t('rot90', __els['bigShowWrap'].attrs['data-rot']);
 t('rot90_tf', __els['bigShowWrap'].style.transform);
 t('rot90_w', __els['bigShowWrap'].style.width);
 t('rot90_h', __els['bigShowWrap'].style.height);
+t('rot90_maxh', __els['bigShowWrap'].style.maxHeight);
 t('rot90_font', __els['bigShowText'].style.fontSize);
 t('rot90_btn_fixed', __els['bigRotateBtn'].style.transform === undefined);
 t('rot90_btn_attr', __els['bigRotateBtn'].attrs['data-rot']);
@@ -233,6 +235,7 @@ __els['bigRotateBtn'].click();
 t('rot_again90', __els['bigShowWrap'].attrs['data-rot']);
 __els['bigShowCloseBtn'].click();
 t('closed_rot', __els['bigShowWrap'].attrs['data-rot']);
+t('closed_maxh', __els['bigShowWrap'].style.maxHeight);
 __els['bigShowBtn'].click();
 t('reopen_rot', __els['bigShowWrap'].attrs['data-rot']);
 t('reopen_tf', __els['bigShowWrap'].style.transform);
@@ -382,6 +385,10 @@ check('calc_rot90', res['rot90'] == '90', '한 번 누르면 90°')
 check('calc_rot90_tf', res['rot90_tf'] == 'rotate(90deg)', '글씨 상자가 90° (%s)' % res['rot90_tf'])
 check('calc_rot90_swap', res['rot90_w'] == '600px' and res['rot90_h'] == '360px',
       '가로로 눕히면 폭·높이를 맞바꿔 화면을 꽉 (%s × %s)' % (res['rot90_w'], res['rot90_h']))
+check('calc_rot90_maxh', res['rot90_maxh'] == '360px',
+      'CSS max-height:100%% 에 막히지 않게 높이 상한도 px 로 (%s)' % res['rot90_maxh'])
+check('calc_rot0_maxh', res['open_maxh'] == '600px', '0° 에서도 상한을 화면 높이로')
+check('calc_reset_maxh', res['closed_maxh'] == '', '닫으면 높이 상한도 원래대로')
 check('calc_rot90_btn', res['rot90_btn_fixed'] is True, '🔄 버튼은 정방향 그대로')
 check('calc_rot90_attr', res['rot90_btn_attr'] == '90', '버튼에 지금 각도 표시')
 

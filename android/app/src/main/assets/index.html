@@ -9689,6 +9689,7 @@ window.addEventListener('unhandledrejection', function(e){
       wrap.style.width = w + 'px';
       wrap.style.maxWidth = w + 'px';
       wrap.style.height = h + 'px';
+      wrap.style.maxHeight = h + 'px';   // CSS max-height:100% 를 넘기려면 직접 px 로 (90° 에서 높이가 화면 폭보다 크다)
       wrap.style.transform = 'rotate(' + bsRot + 'deg)';
       try{ wrap.setAttribute('data-rot', String(bsRot)); }catch(e){}
       var rb = q('bigRotateBtn');
@@ -9713,6 +9714,7 @@ window.addEventListener('unhandledrejection', function(e){
         wrap.style.width = '';
         wrap.style.maxWidth = '';
         wrap.style.height = '';
+        wrap.style.maxHeight = '';
         try{ wrap.setAttribute('data-rot', '0'); }catch(e){}
       }
       var rb = q('bigRotateBtn');
