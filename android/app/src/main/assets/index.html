@@ -13303,6 +13303,7 @@ window.addEventListener('unhandledrejection', function(e){
     callAiProvider(v152ReceiptPrompt(langName), photo, { maxTokens: 400 }).then(function(raw){
       v152ReceiptBusy = false;
       if(typeof aiRingDone === 'function') aiRingDone('aiRing');
+      try{ window.__jbLastReceipt = String(raw == null ? '' : raw); }catch(e0){}   // 진단용 — 마지막 영수증 답 그대로
       var e = v152ParseExpense(raw);
       if($('aiAns')) $('aiAns').textContent = (e && e.amount > 0)
         ? '🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요'
