@@ -12,6 +12,9 @@
     <!-- GPS 로 지금 있는 나라를 알아내 오른쪽 번역 언어를 현지 언어로 자동 설정 -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- v158: Android 7~9(API 24~28)에서 사진첩(Pictures/JuneBee)에 직접 쓸 때만 필요하다.
+         Android 10 부터는 MediaStore 로 쓰므로 권한이 필요 없다 -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <uses-feature
         android:name="android.hardware.microphone"
@@ -40,6 +43,17 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <!-- v158: 🚕 택시 — 나라별 택시 앱이 깔려 있는지(getLaunchIntentForPackage) 확인하고
+             그 앱을 열 수 있어야 한다. Android 11+ 패키지 가시성에 이 패키지들을 적어 둔다. -->
+        <package android:name="com.grabtaxi.passenger" />
+        <package android:name="ee.mtakso.client" />
+        <package android:name="com.ubercab" />
+        <package android:name="com.dena.automotive.taxibell" />
+        <package android:name="tw.com.mtaxi.passenger" />
+        <package android:name="com.didiglobal.passenger" />
+        <package android:name="com.sdu.didi.psnger" />
+        <package android:name="com.kakao.taxi" />
+        <package android:name="com.lyft.android" />
     </queries>
 
     <application

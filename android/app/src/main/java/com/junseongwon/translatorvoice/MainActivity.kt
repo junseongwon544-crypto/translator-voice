@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -20,8 +21,10 @@ import android.media.ExifInterface
 import android.media.audiofx.LoudnessEnhancer
 import android.location.Address
 import android.location.Geocoder
+import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -69,6 +72,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -667,6 +671,18 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
+        // v157: 창을 닫거나 뒤로가기로 앱을 나갈 때도 읽던 AI 설명(TTS)이 남지 않게 여기서 바로 끊는다.
+        //   (웹 쪽 window.__onAppPause 가 늦게 돌거나 WebView 가 곧 사라지는 순간에도 확실히 멈추게 하는 안전 가드)
+        try {
+            speakStopSeq.incrementAndGet()
+        } catch (e: Exception) {
+            Log.w(TAG, "onPause stop seq: ${e.message}")
+        }
+        try {
+            if (tts != null) tts?.stop()
+        } catch (e: Exception) {
+            Log.w(TAG, "onPause tts stop: ${e.message}")
+        }
         try {
             webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
         } catch (e: Exception) {
@@ -1680,6 +1696,164 @@ class MainActivity : Activity() {
                 }
                 destroyRecognizer()
                 releaseBluetoothMic()
+            }
+        }
+
+        /**
+         * v158: 🚕 택시 — 그 나라에서 많이 쓰는 택시 앱이 이 폰에 깔려 있는지 확인한다.
+         *  Android 11+ 는 패키지 가시성 때문에 보이지 않는 앱의 실행 인텐트를 null 로 준다.
+         *  그래서 AndroidManifest 의 <queries> 에 택시 앱 패키지들을 적어 두었다.
+         *  화면은 이 값으로 앱 카드에 "✅ 설치됨" 을 붙인다.
+         */
+        @JavascriptInterface
+        fun isAppInstalled(pkg: String?): Boolean {
+            val p = (pkg ?: "").trim()
+            if (p.isEmpty()) return false
+            return try {
+                packageManager.getLaunchIntentForPackage(p) != null
+            } catch (t: Throwable) {
+                Log.w(TAG, "isAppInstalled 실패: $p ${t.message}")
+                false
+            }
+        }
+
+        /**
+         * v158: 🚕 택시 — 깔린 앱을 열고, 없으면 Play 스토어(또는 웹 스토어)로 보낸다.
+         *  ① deepLink(예: uber://) 가 있으면 먼저  ② 앱 실행 인텐트  ③ market://  ④ https 스토어 순서.
+         *  돌려주는 값 = "app"(앱을 열었다) · "store"(스토어·웹을 열었다) · "fail"
+         */
+        @JavascriptInterface
+        fun launchAppOrStore(pkg: String?, deepLink: String?): String {
+            val p = (pkg ?: "").trim()
+            val deep = (deepLink ?: "").trim()
+            if (p.isEmpty()) return "fail"
+            if (deep.isNotEmpty()) {
+                try {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(deep))
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                    return "app"
+                } catch (t: Throwable) {
+                    Log.w(TAG, "deepLink 열기 실패: $deep ${t.message}")
+                }
+            }
+            try {
+                val li = packageManager.getLaunchIntentForPackage(p)
+                if (li != null) {
+                    li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(li)
+                    return "app"
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "앱 열기 실패: $p ${t.message}")
+            }
+            try {
+                val m = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$p"))
+                m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(m)
+                return "store"
+            } catch (t: Throwable) {
+                Log.w(TAG, "market 열기 실패: $p ${t.message}")
+            }
+            return try {
+                val w = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$p"))
+                w.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(w)
+                "store"
+            } catch (t: Throwable) {
+                Log.w(TAG, "스토어 웹 열기 실패: $p ${t.message}")
+                "fail"
+            }
+        }
+
+        /**
+         * v158: 🖼️ 메뉴판·영수증 PNG 를 폰 사진첩 Pictures/JuneBee 에 저장한다.
+         *  · Android 10(Q, API 29) 이상 — MediaStore + RELATIVE_PATH, IS_PENDING 로 반쯤 쓰인 사진이 안 보이게
+         *  · Android 7~9(API 24~28) — Pictures/JuneBee 폴더에 직접 쓰고 MediaScanner 로 사진첩에 알린다
+         *  dataUrl 은 "data:image/png;base64,..." 앞머리가 있어도 없어도 된다.
+         *  돌려주는 값 = "ok:<uri 또는 경로>" · "err:<이유>"
+         */
+        @JavascriptInterface
+        fun savePngToGallery(dataUrl: String?, filename: String?): String {
+            val raw = (dataUrl ?: "").trim()
+            if (raw.isEmpty()) return "err:empty"
+            val comma = raw.indexOf(',')
+            val b64 = if (raw.startsWith("data:") && comma > 0) raw.substring(comma + 1) else raw
+            if (b64.isEmpty()) return "err:empty"
+            var name = (filename ?: "").trim()
+            if (name.isEmpty()) name = "june-bee"
+            name = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            if (name.length > 60) name = name.substring(0, 60)
+            if (!name.lowercase(Locale.ROOT).endsWith(".png")) name = "$name.png"
+            val bytes = try {
+                Base64.decode(b64, Base64.DEFAULT)
+            } catch (t: Throwable) {
+                return "err:base64"
+            }
+            if (bytes.isEmpty()) return "err:base64"
+            val bmp = try {
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            } catch (t: Throwable) {
+                null
+            } ?: return "err:decode"
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues()
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                    values.put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/JuneBee")
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1)
+                    val resolver = contentResolver
+                    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                        ?: return "err:insert"
+                    var wrote = false
+                    try {
+                        resolver.openOutputStream(uri)?.use { out ->
+                            wrote = bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+                        }
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "사진첩 쓰기 실패: ${t.message}")
+                    }
+                    if (!wrote) {
+                        try {
+                            resolver.delete(uri, null, null)
+                        } catch (t: Throwable) {
+                            // 무시
+                        }
+                        return "err:write"
+                    }
+                    val done = ContentValues()
+                    done.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    try {
+                        resolver.update(uri, done, null, null)
+                    } catch (t: Throwable) {
+                        // 무시
+                    }
+                    "ok:$uri"
+                } else {
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "JuneBee")
+                    if (!dir.exists() && !dir.mkdirs()) return "err:mkdir"
+                    var f = File(dir, name)
+                    var n = 1
+                    while (f.exists()) {
+                        f = File(dir, name.removeSuffix(".png") + "_" + n + ".png")
+                        n++
+                    }
+                    FileOutputStream(f).use { out ->
+                        if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) return "err:write"
+                    }
+                    try {
+                        MediaScannerConnection.scanFile(
+                            this@MainActivity, arrayOf(f.absolutePath), arrayOf("image/png"), null
+                        )
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "MediaScanner 실패: ${t.message}")
+                    }
+                    "ok:${f.absolutePath}"
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "사진첩 저장 실패: ${t.message}")
+                "err:" + (t.message ?: "fail")
             }
         }
     }
