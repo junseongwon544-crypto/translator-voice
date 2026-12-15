@@ -12,7 +12,7 @@
   ③ 여행 비서가 열린 채로 지출·바가지·긴급·날씨·팁·공항을 누르면 뒤에 열리던 문제 → z-index
   ④ 여행 허브를 Bento 격자로 (왼쪽 큰 🛫 공항 혼잡도 · 오른쪽 위 🌤️ 날씨 · 오른쪽 아래 💵 팁 | 💬 수다방)
   ⑤ 🆘 와 격자 사이에 여행자 소녀 SVG 애니메이션 3장면
-  ⑥ 격자 밑에 작은 버전 표기 \"June bee Version 1.6.4\"
+  ⑥ 격자 밑에 작은 버전 표기 \"June bee Version 1.6.5\"
   ⑦ 바가지 판독기 \"200~400밧\" 이 \"200400밧\" 으로 붙던 문제 (가격 범위의 ~ · - 보존)
   ⑧ 택시 예약 캡처 읽기에 초록 진행 링 + 인터넷이 끊겼을 때 안내(택시·공항·바가지)
 
@@ -158,7 +158,7 @@ var all = [r.mine, r.direct, r.auto, r.needcf, r.mic, r.michold, r.think, r.ver,
            r.hubtip, r.walk1, r.errf];
 r.hangul = all.filter(function(s){ return /[\uac00-\ud7a3]/.test(s); }).length;
 r.ok = [r.mine.indexOf('Gemini') >= 0, r.direct.indexOf('Gemini') >= 0,
-        r.ver === 'June bee Version 1.6.4', r.errf.indexOf('network') >= 0];
+        r.ver === 'June bee Version 1.6.5', r.errf.indexOf('network') >= 0];
 JSON.stringify(r);
 '''])
 res = json.loads(quickjs.Context().eval(JS))
@@ -259,7 +259,7 @@ check('css_order', AI_MK.find('id="hubAirportBtn"') < AI_MK.find('id="hubWeather
       < AI_MK.find('id="aiTripRow3b"'), '왼쪽 큰 칸 → 오른쪽 위 → 오른쪽 아래')
 check('mk_sub2', AI_MK.find('id="hubTipBtn"') > AI_MK.find('id="aiTripRow3b"')
       and AI_MK.find('id="hubChatBtn"') > AI_MK.find('id="hubTipBtn"'), '💵 팁 | 💬 수다방')
-check('mk_ver', 'id="aiTripVer"' in AI_MK and 'June bee Version 1.6.4' in AI_MK
+check('mk_ver', 'id="aiTripVer"' in AI_MK and 'June bee Version 1.6.5' in AI_MK
       and AI_MK.find('id="aiTripVer"') > AI_MK.find('id="aiTripRow3"'), '격자 밑 버전 표기')
 V_CSS = block('.aitripver{', '}')
 check('css_ver', 'font-size:11px' in V_CSS and 'text-align:center' in V_CSS, '11px · 가운데')
@@ -343,9 +343,9 @@ check('js_offline_7', off_body is not None and all((L + ':') in off_body.group(1
 # ⑨ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
-check('ver_code', 'versionCode = 164' in gradle, 'versionCode 164')
-check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.6.4')
-check('ver_footer', '<div class="footver">June bee Version 1.6.4</div>' in html, '푸터 1.6.4')
+check('ver_code', 'versionCode = 165' in gradle, 'versionCode 164')
+check('ver_name', 'versionName = "1.6.5"' in gradle, 'versionName 1.6.5')
+check('ver_footer', '<div class="footver">June bee Version 1.6.5</div>' in html, '푸터 1.6.5')
 check('ver_old', 'June bee Version 1.6.3' not in html and 'versionCode = 163' not in gradle, '예전 163 없음')
 same = False
 try:

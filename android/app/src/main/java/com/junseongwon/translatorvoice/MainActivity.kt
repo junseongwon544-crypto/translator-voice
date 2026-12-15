@@ -119,6 +119,13 @@ class MainActivity : Activity() {
     private var bridgeRepairs = 0           // 이 화면에서 다시 붙인 횟수 (무한 반복 방지)
     private var bridgeProbeToken = 0        // 늦게 도착한 확인 응답을 버리기 위한 번호
 
+    // ---- v165: 🐝 홈 화면 위젯 '빠른 번역' ----
+    //  준 요청(2026-12-16): "위젯 버튼 누르면 앱이 열리자마자 해당 언어 수동 모드 마이크가 바로 켜지게"
+    //  · 위젯 → EXTRA_WIDGET_MIC("left"|"right") → 페이지 부팅 뒤 window.jbWidgetStartMic(side)
+    //  · 앱이 이미 떠 있으면 onNewIntent 로 들어온다 (launchMode=singleTop)
+    private var pendingWidgetMic = ""        // 아직 페이지에 넘기지 못한 위젯 요청 ("left"/"right")
+    private var widgetMicSent = 0            // 늦게 도착한 예전 요청을 버리기 위한 번호
+
     // ---- TTS ----
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -297,6 +304,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // v165: 홈 화면 위젯에서 열렸으면 그쪽 수동 모드 마이크로 시작한다 (페이지가 뜨면 넘긴다)
+        widgetMicFromIntent(intent)
+
         webView = WebView(this)
         setContentView(
             webView,
@@ -381,6 +391,8 @@ class MainActivity : Activity() {
                 Log.i(TAG, "페이지 로드 완료: ${url}")
                 // 로드가 끝난 뒤 다리가 정말 붙었는지 한 번 본다 (안 붙었으면 다시 붙인다)
                 ui.postDelayed({ verifyBridge("page_finished") }, 700)
+                // v165: 위젯에서 넘어온 수동 모드 마이크 요청을 페이지에 전한다
+                ui.postDelayed({ deliverWidgetMic() }, 600)
             }
 
             /**
@@ -587,6 +599,55 @@ class MainActivity : Activity() {
             ui.postDelayed({ tick() }, 100)
         }
         tick()
+    }
+
+    // =====================================================================
+    //  v165: 🐝 홈 화면 위젯 — "앱을 열자마자 그쪽 수동 모드 마이크"
+    // =====================================================================
+
+    /** 위젯이 넘긴 EXTRA_WIDGET_MIC("left"|"right")을 적어 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun widgetMicFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val side = try { intent.getStringExtra(QuickTranslateWidget.EXTRA_WIDGET_MIC) } catch (e: Exception) { null }
+        if (side != "left" && side != "right") return
+        pendingWidgetMic = side
+        try {
+            intent.removeExtra(QuickTranslateWidget.EXTRA_WIDGET_MIC)      // 같은 Intent 로 또 켜지지 않게
+        } catch (e: Exception) {
+            // 무시
+        }
+        Log.i(TAG, "위젯 빠른 번역 요청: $side (pageLoaded=$pageLoaded)")
+        if (pageLoaded) deliverWidgetMic()
+    }
+
+    /** 페이지 부팅 뒤 window.jbWidgetStartMic(side) 를 부른다 (없으면 조금 뒤 한 번 더) */
+    private fun deliverWidgetMic() {
+        val side = pendingWidgetMic
+        if (side.isEmpty()) return
+        pendingWidgetMic = ""
+        val token = ++widgetMicSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jbWidgetStartMic === 'function'){ window.jbWidgetStartMic('$side'); return 'ok'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != widgetMicSent) return@evaluateJavascript
+                Log.i(TAG, "위젯 빠른 번역 전달($side): $r")
+                if (r != null && r.contains("no") && pendingWidgetMic.isEmpty()) {
+                    // 페이지 쪽 함수가 아직 없다 — 조금 뒤 한 번 더 (부트가 늦는 기기)
+                    pendingWidgetMic = side
+                    ui.postDelayed({ deliverWidgetMic() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "위젯 빠른 번역 전달 실패: ${t.message}")
+        }
+    }
+
+    /** 앱이 이미 떠 있는 상태에서 위젯을 누르면 여기로 들어온다 (singleTop) */
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
+        widgetMicFromIntent(intent)
     }
 
     // =====================================================================
@@ -1402,6 +1463,21 @@ class MainActivity : Activity() {
             item?.coerceToText(this@MainActivity)?.toString()?.trim() ?: ""
         } catch (e: Exception) {
             ""
+        }
+
+        /**
+         * v165: 🐝 홈 화면 위젯의 버튼 글자를 지금 언어로 바꾼다.
+         * 페이지가 언어를 바꿀 때마다 부른다 (v165WidgetSync → AND.updateWidgetLangs).
+         * 예: updateWidgetLangs("🇰🇷 한국어", "🇹🇭 태국어") → 위젯 카드 두 버튼이 바로 바뀐다.
+         */
+        @JavascriptInterface
+        fun updateWidgetLangs(leftLabel: String?, rightLabel: String?): Boolean = try {
+            // 위젯은 화면(메인 스레드)에서 그리는 것이 안전하다 — 다리 스레드에서 넘긴다
+            ui.post { QuickTranslateWidget.saveLangs(this@MainActivity, leftLabel, rightLabel) }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "updateWidgetLangs: ${e.message}")
+            false
         }
 
         @JavascriptInterface

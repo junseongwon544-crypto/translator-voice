@@ -119,9 +119,9 @@ check('mk_close', 'id="transitCloseTop"' in modal_head and 'aria-label="닫기"'
 check('mk_title', 'id="transitTitle"' in modal_head and '🚆' in modal_head, '제목 🚆')
 
 hint = html[html.index('id="swipeHintRight"') - 200:html.index('<!-- ==== /v132 swipe hints markup')]
-check('mk_hint_label', '>교통<' in hint, "오른쪽 힌트 라벨 '교통'")
-check('mk_hint_aria', 'aria-label="나라별 교통·예약"' in hint, 'aria-label="나라별 교통·예약"')
-check('mk_hint_title', '🚆 나라별 교통' in hint and '여행 비서' not in hint, '툴팁도 나라별 교통')
+check('mk_hint_label', '>비서<' in hint, "오른쪽 힌트 라벨 '비서' (v165: 여행 비서)")
+check('mk_hint_aria', 'aria-label="여행 비서"' in hint, 'aria-label="여행 비서" (v165)')
+check('mk_hint_title', '🧳 여행 비서' in hint, '툴팁도 🧳 여행 비서 (v165)')
 hint_l = html[html.index('id="swipeHintLeft"') - 200:html.index('id="swipeHintRight"')]
 check('mk_hint_left_kept', '>대화<' in hint_l and 'AI 음성 대화' in hint_l, '왼쪽 힌트 = 🎙️ AI 음성 대화 그대로')
 
@@ -367,30 +367,34 @@ WIRED = PRE + SWIPE + HINTS + TRANSIT + r'''
     R.modal_ids = aiSwipeModalIds();
     R.has_transit = R.modal_ids.indexOf('transitModal') >= 0;
     __el('transitModal').hidden = true;
+    /* v165: 오른쪽→왼쪽 스와이프는 🧳 여행 비서 — 대중교통은 왼쪽 › 대중교통 탭이 연다 */
     R.fire_left = aiSwipeFire('left');
-    R.left_opens_transit = R.fire_left === 'left' && __el('transitModal').hidden === false;
+    R.left_not_transit = R.fire_left === 'left' && __el('transitModal').hidden === true;
+    aiSwipeFired = false; aiSwipeArmed = false;
+    R.tap_transit = swipeHintTap('transit');
+    R.left_opens_transit = R.tap_transit === 'transit' && __el('transitModal').hidden === false;
     R.grid_after_swipe = __el('transitGrid').innerHTML.indexOf('data-cc="TH"') >= 0;
     R.transit_blocks_swipe = aiSwipeModalOpen() === true;
     __el('transitModal').hidden = true;
     R.tap_right = swipeHintTap('right');
-    R.tap_right_opens = R.tap_right === 'transit' && __el('transitModal').hidden === false;
+    R.tap_right_opens = R.tap_right === 'assistant';
     __el('transitModal').hidden = true;
     aiSwipeFired = false; aiSwipeArmed = false;
     R.fire_right = aiSwipeFire('right');
     R.right_still_voice = R.fire_right === 'right';
     R.fns = (typeof openTransitModal === 'function') && (typeof aiSwipeOpenTransit === 'function');
-    R.old_gone = (typeof aiSwipeOpenAssistant === 'undefined');
     JSON.stringify(R);
 '''
 wired = json.loads(quickjs.Context().eval(WIRED))
 check('wire_modal_ids', wired.get('has_transit') is True, '스와이프 모달 목록에 transitModal')
-check('wire_swipe_left', wired.get('left_opens_transit') is True, '오른쪽→왼쪽 스와이프 → 나라별 교통')
+check('wire_swipe_left', wired.get('left_opens_transit') is True, '왼쪽 › 대중교통 탭 → 나라별 교통 (v165: 스와이프는 여행 비서)')
+check('wire_swipe_left_ai', wired.get('left_not_transit') is True, '오른쪽→왼쪽 스와이프는 대중교통을 열지 않는다')
 check('wire_swipe_grid', wired.get('grid_after_swipe') is True, '스와이프로 열면 나라 카드가 바로 그려진다')
 check('wire_blocks', wired.get('transit_blocks_swipe') is True, '창이 열려 있으면 본문 스와이프는 무시')
-check('wire_tap_right', wired.get('tap_right_opens') is True, '오른쪽 힌트 탭 → 나라별 교통 (transit)')
+check('wire_tap_right', wired.get('tap_right_opens') is True, '오른쪽 힌트 탭 → 여행 비서 (assistant)')
 check('wire_swipe_right', wired.get('right_still_voice') is True, '왼쪽→오른쪽 스와이프는 🎙️ AI 음성 대화')
-check('wire_fns', wired.get('fns') is True and wired.get('old_gone') is True,
-      'openTransitModal · aiSwipeOpenTransit (옛 aiSwipeOpenAssistant 는 제거)')
+check('wire_fns', wired.get('fns') is True and 'function aiSwipeOpenAssistant(' in html,
+      'openTransitModal · aiSwipeOpenTransit · aiSwipeOpenAssistant (v165)')
 
 check('src_open_fn', 'function openTransitModal(' in TRANSIT and 'function closeTransitModal(' in TRANSIT,
       'openTransitModal / closeTransitModal')
@@ -427,9 +431,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 164' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 165' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.6.5"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.6.5' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

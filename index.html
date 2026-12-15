@@ -134,6 +134,40 @@ window.addEventListener('unhandledrejection', function(e){
   /* 가로로 눕힌 작은 화면에서는 자리를 비켜 준다 */
   @media (max-height:420px){ .swipehint{display:none} }
   /* ==== /v132 swipe hints css ==== */
+  /* ==== v165 왼쪽 탭 두 칸 · 오른쪽 비서 탭 · 여행 비서 슬라이드 · 첫 화면 peek ====
+     tests/v165_widget_and_swipe.py 가 이 블록을 그대로 확인한다.
+     준 요청(2026-12-16)
+       "번역 칸 안 🧳 여행 비서 버튼은 빼고, 왼쪽에 대중교통·대화 두 칸(위아래로 한 칸 띄워서),
+        오른쪽에 비서 — 오른쪽에서 밀면 여행 비서가 미끄러져 들어오고, 앱을 열면 오른쪽에서
+        살짝 들여다보며 '여기서 밀면 나와요'를 알려 줘"
+       · .swipehint.left(대화) = 31% 그대로 (v137 에서 준 님이 정해 준 자리 — 🎤 말하기 버튼과 떨어짐)
+       · .swipehint.left.lb = 그 아래 90px › 대중교통 (탭 높이 54 → 두 탭 사이 36px 틈)
+         위로 올리면 오프라인팩·언어 고르개 줄을 덮어 잘못 눌리므로 아래(본문 쪽)로 띄웠다
+       · .swipehint.left.lb 는 폭 36px · 라벨 7px — '대중교통'(4글자)·'Transit' 이 한 줄에 들어간다
+       · 이름표는 좁은 탭 안에서 두 줄까지 접힌다 (태국어·스페인어처럼 긴 말) */
+  .swipehint .shlabel{white-space:normal;word-break:break-word;text-align:center;max-width:100%;line-height:1.05}
+  .swipehint.left.lb{top:31%;margin-top:90px;width:36px}
+  .swipehint.left.lb .shlabel{font-size:7px;letter-spacing:-.3px}
+  .swipehint.left.lb .shcircle{font-size:15px}
+  /* 오른쪽 → 왼쪽으로 미끄러지며 열리는 여행 비서 (오른쪽 탭·스와이프·peek 모두 같은 동작) */
+  @keyframes v165AiSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  #aiModal.aiSlideIn{animation:v165AiSlideIn .28s cubic-bezier(.22,.72,.2,1) both}
+  /* 앱을 열면 여행 비서 페이지 오른쪽 가장자리 56px 이 살짝 나왔다가(peek) 0.8초 뒤 쏙 들어간다 */
+  #aiPeek{position:fixed;top:0;right:0;width:56px;height:100%;z-index:88;
+    transform:translateX(100%);transition:transform .26s cubic-bezier(.22,.72,.2,1);
+    background:var(--card);border-left:1.5px solid rgba(232,98,42,.55);border-radius:14px 0 0 14px;
+    box-shadow:-6px 0 18px rgba(0,0,0,.18);pointer-events:none;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--accent)}
+  #aiPeek.on{transform:translateX(0)}
+  #aiPeek[hidden]{display:none}
+  #aiPeek .pkbee{font-size:15px;line-height:1}
+  #aiPeek .pkarrow{font-size:20px;font-weight:900;line-height:1}
+  #aiPeek .pklab{font-size:9px;font-weight:900;color:var(--sub);letter-spacing:-.2px}
+  @media (prefers-reduced-motion: reduce){
+    #aiPeek{transition:none}
+    #aiModal.aiSlideIn{animation:none}
+  }
+  /* ==== /v165 swipe layout css ==== */
   /* v125: 글자 없이 이모지만 있는 버튼은 좌우 여백을 2px 로 (글자 버튼보다 2px 씩 좁게) */
   #themeBtn,#helpBtn,#setBtn{padding:0 2px;}
   /* v125: 언어 선택 폭을 '지금 고른 언어' 이름에 맞추려고 재는 자 — 화면 밖에 두고 폭만 잰다 */
@@ -1381,6 +1415,9 @@ window.addEventListener('unhandledrejection', function(e){
     font-weight:800;line-height:1;padding:7px 9px;border-radius:999px;cursor:pointer}
   .padtool:active{filter:brightness(.95)}
   .padtool.on{border-color:#FF6A18;background:#FFF2EA;color:#B23D00}
+  /* v165: ↩️ 이전 · ↪️ 앞으로 — 되돌릴 곳이 없으면 흐리게(disabled) */
+  .padtool.hist{min-width:34px}
+  .padtool[disabled]{opacity:.38;cursor:default;filter:none}
   .padink{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #DCD6CC;
     padding:0;cursor:pointer}
   .padink.on{box-shadow:0 0 0 2px #FF6A18}
@@ -1638,20 +1675,33 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v152 ✈️ 비행기 스플래시 ==== -->
 <!-- ==== v132 swipe hints markup — 화면 좌우 끝 둥근 사각 탭 안내 (밀지 않아도 탭하면 열린다) ====
-     · 왼쪽 끝 › = 🎙️ AI 음성 대화 · 오른쪽 끝 ‹ = 🚆 나라별 교통·예약 (v141: 여행 비서 → 나라별 교통)
-     · v137: 말하기 버튼과 떨어진 위쪽(31%)에 모서리 둥근 세로 탭으로 서 있다
+     v165(2026-12-16): 왼쪽에 두 칸(› 대중교통 · › 대화), 오른쪽 한 칸(‹ 비서 = 🧳 여행 비서)
+     · 왼쪽 위 = › 대화 (#swipeHintLeft) — 탭 · 왼쪽→오른쪽 스와이프 → 🎙️ AI 음성 대화 (31% · v137 자리)
+     · 왼쪽 아래 = › 대중교통 (#swipeHintTransit) — 탭하면 🚆 대중교통(#transitModal) (31% + 90px)
+     · 오른쪽 = ‹ 비서 (#swipeHintRight) — 탭 · 오른쪽→왼쪽 스와이프 → 🧳 여행 비서(#aiModal) 오른쪽에서 슬라이드
      · <button> 이 아니라 <div> 라서 손가락 스와이프를 막지 않는다 (AI_SWIPE_BLOCK_TAGS) -->
 <div class="swipehint left" id="swipeHintLeft" role="button" tabindex="0"
      aria-label="왼쪽에서 오른쪽으로 밀면 AI 음성 대화 · 눌러도 열려요"
      title="왼쪽에서 오른쪽으로 밀거나 눌러서 🎙️ AI 음성 대화">
   <span class="shcircle"><span class="sharrow">›</span></span><span class="shlabel">대화</span>
 </div>
+<div class="swipehint left lb" id="swipeHintTransit" role="button" tabindex="0"
+     aria-label="왼쪽에서 오른쪽으로 밀면 대중교통 · 눌러도 열려요"
+     title="왼쪽에서 오른쪽으로 밀거나 눌러서 🚆 대중교통">
+  <span class="shcircle"><span class="sharrow">›</span></span><span class="shlabel">대중교통</span>
+</div>
 <div class="swipehint right" id="swipeHintRight" role="button" tabindex="0"
-     aria-label="나라별 교통·예약"
-     title="오른쪽에서 왼쪽으로 밀거나 눌러서 🚆 나라별 교통·예약">
-  <span class="shcircle"><span class="sharrow">‹</span></span><span class="shlabel">교통</span>
+     aria-label="여행 비서"
+     title="오른쪽에서 왼쪽으로 밀거나 눌러서 🧳 여행 비서">
+  <span class="shcircle"><span class="sharrow">‹</span></span><span class="shlabel">비서</span>
 </div>
 <!-- ==== /v132 swipe hints markup ==== -->
+<!-- ==== v165 오른쪽 여행 비서 peek — 앱을 열면 여행 비서 페이지 오른쪽 가장자리가 56px 살짝 나왔다
+     (0.8초) 쏙 들어간다. 한 번만 — "오른쪽에서 밀면 여행 비서가 나오는구나"를 알려 준다.
+     pointer-events:none 이라 눌리지 않고 스와이프도 막지 않는다 (그냥 안내) -->
+<div id="aiPeek" hidden aria-hidden="true">
+  <span class="pkbee">🧳</span><span class="pkarrow">‹</span><span class="pklab" id="aiPeekLab">비서</span>
+</div>
 <div class="wrap">
   <header>
     <div class="brand">
@@ -1870,7 +1920,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.4' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4 로 올림) -->
+       · 'June bee Version 1.6.5' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1878,7 +1928,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.4</div>
+    <div class="footver">June bee Version 1.6.5</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2460,8 +2510,8 @@ window.addEventListener('unhandledrejection', function(e){
           <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
         </div>
       </div>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.4) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.6.4</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.5) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.6.5</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2815,6 +2865,9 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="padtool on" id="padW3" data-w="3">가는 펜</button>
       <button type="button" class="padtool" id="padW8" data-w="8">굵은 펜</button>
       <button type="button" class="padtool" id="padEraseBtn">🧽 지우개</button>
+      <!-- v165: ↩️ 이전 · ↪️ 앞으로 — 획을 그릴 때마다·전체 지우기마다 스냅샷을 쌓아 되돌린다 -->
+      <button type="button" class="padtool hist" id="padUndoBtn" disabled aria-label="이전 단계 (되돌리기)" title="이전 단계로 되돌리기">↩️ 이전</button>
+      <button type="button" class="padtool hist" id="padRedoBtn" disabled aria-label="앞으로 (다시 실행)" title="되돌린 것을 앞으로">↪️ 앞으로</button>
       <button type="button" class="padtool" id="padClearBtn">🗑️ 전체 지우기</button>
       <button type="button" class="padtool translate" id="padTrBtn">🔍 쓴 글씨 번역</button>
       <button type="button" class="padtool" id="padSaveBtn">📸 사진첩 저장</button>
@@ -3196,6 +3249,14 @@ window.addEventListener('unhandledrejection', function(e){
     try { if(B.copyText) return !!B.copyText(String(text == null ? '' : text)); } catch(e){}
     return false;
   };
+  // v165: 홈 화면 위젯 🐝 June bee 빠른 번역 — 앱에서 좌/우 언어 버튼 글자를 지금 언어로 바꿔 단다
+  Native.updateWidgetLangs = function(leftLabel, rightLabel){
+    try {
+      if(B.updateWidgetLangs) return !!B.updateWidgetLangs(String(leftLabel == null ? '' : leftLabel),
+                                                           String(rightLabel == null ? '' : rightLabel));
+    } catch(e){}
+    return false;
+  };
 
   /* ---------- 음성인식 (Web Speech API 흉내) ---------- */
   if(Native.sr){
@@ -3354,11 +3415,13 @@ window.addEventListener('unhandledrejection', function(e){
     taxiBtn:{ko:'🚕 택시', en:'🚕 Taxi', ja:'🚕 タクシー', zh:'🚕 出租车', th:'🚕 แท็กซี่', vi:'🚕 Taxi', es:'🚕 Taxi'},
     taxiBtnTitle:{ko:'🚕 택시 부르기 · 지금 나라 택시 앱을 바로 열어요', en:'🚕 Call a taxi · opens the taxi app for this country', ja:'🚕 タクシーを呼ぶ · 今の国のタクシーアプリを開きます', zh:'🚕 叫出租车 · 直接打开所在国家的打车应用', th:'🚕 เรียกแท็กซี่ · เปิดแอปแท็กซี่ของประเทศนี้ให้เลย', vi:'🚕 Gọi taxi · mở ngay ứng dụng taxi của nước này', es:'🚕 Pedir un taxi · abre la app de taxi de este país'},
     taxiBtnAria:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
+    shTransit:{ko:'대중교통', en:'Transit', ja:'公共交通', zh:'公共交通', th:'ขนส่ง', vi:'Đi lại', es:'Tránsito'},
+    shTransitAria:{ko:'왼쪽에서 오른쪽으로 밀면 대중교통 · 눌러도 열려요', en:'Swipe left to right for public transport · tap to open', ja:'左から右へスワイプで公共交通 · タップでも開きます', zh:'从左向右滑动进入公共交通 · 点一下也能打开', th:'ปัดซ้ายไปขวาเพื่อขนส่งสาธารณะ · แตะก็เปิดได้', vi:'Vuốt trái sang phải để mở giao thông công cộng · chạm cũng mở', es:'Desliza de izquierda a derecha para el transporte público · toca para abrir'},
     shLeft:{ko:'대화', en:'Talk', ja:'会話', zh:'对话', th:'สนทนา', vi:'Trò chuyện', es:'Hablar'},
     shLeftAria:{ko:'왼쪽에서 오른쪽으로 밀면 AI 음성 대화 · 눌러도 열려요', en:'Swipe left to right for AI voice talk · tap to open', ja:'左から右へスワイプで AI 音声会話 · タップでも開きます', zh:'从左向右滑动进入 AI 语音对话 · 点一下也能打开', th:'ปัดซ้ายไปขวาเพื่อคุยด้วยเสียง AI · แตะก็เปิดได้', vi:'Vuốt trái sang phải để trò chuyện bằng giọng nói AI · chạm cũng mở', es:'Desliza de izquierda a derecha para hablar con IA · toca para abrir'},
     shLeftTitle:{ko:'왼쪽에서 오른쪽으로 밀거나 눌러서 🎙️ AI 음성 대화', en:'Swipe or tap to open 🎙️ AI voice talk', ja:'スワイプかタップで 🎙️ AI 音声会話', zh:'滑动或点击打开 🎙️ AI 语音对话', th:'ปัดหรือแตะเพื่อเปิด 🎙️ คุยด้วยเสียง AI', vi:'Vuốt hoặc chạm để mở 🎙️ Trò chuyện giọng nói AI', es:'Desliza o toca para abrir 🎙️ Conversación por voz con IA'},
-    shRight:{ko:'교통', en:'Transport', ja:'交通', zh:'交通', th:'เดินทาง', vi:'Đi lại', es:'Transporte'},
-    shRightAria:{ko:'나라별 교통·예약', en:'Transport and booking by country', ja:'国ごとの交通・予約', zh:'各国交通与预订', th:'การเดินทาง·จองตามประเทศ', vi:'Đi lại và đặt chỗ theo nước', es:'Transporte y reservas por país'},
+    shRight:{ko:'비서', en:'Guide', ja:'助手', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Guía'},
+    shRightAria:{ko:'오른쪽에서 왼쪽으로 밀면 여행 비서 · 눌러도 열려요', en:'Swipe right to left for the travel assistant · tap to open', ja:'右から左へスワイプで旅行アシスタント · タップでも開きます', zh:'从右向左滑动进入旅行助手 · 点一下也能打开', th:'ปัดขวาไปซ้ายเพื่อผู้ช่วยท่องเที่ยว · แตะก็เปิดได้', vi:'Vuốt phải sang trái để mở trợ lý du lịch · chạm cũng mở', es:'Desliza de derecha a izquierda para el asistente de viaje · toca para abrir'},
     shRightTitle:{ko:'오른쪽에서 왼쪽으로 밀거나 눌러서 🚆 나라별 교통·예약', en:'Swipe or tap to open 🚆 transport and booking by country', ja:'スワイプかタップで 🚆 国ごとの交通・予約', zh:'滑动或点击打开 🚆 各国交通与预订', th:'ปัดหรือแตะเพื่อเปิด 🚆 การเดินทาง·จองตามประเทศ', vi:'Vuốt hoặc chạm để mở 🚆 Đi lại và đặt chỗ theo nước', es:'Desliza o toca para abrir 🚆 Transporte y reservas por país'},
     setTitle:{ko:'⚙️ 설정', en:'⚙️ Settings', ja:'⚙️ 設定', zh:'⚙️ 设置', th:'⚙️ ตั้งค่า', vi:'⚙️ Cài đặt', es:'⚙️ Ajustes'},
     setLead:{ko:'말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.', en:'It translates what it understood in clean words, not your exact sounds.', ja:'言ったとおりではなく、聞き取った内容を整えて翻訳します。', zh:'不是照字面，而是听清后整理再翻译。', th:'แปลจากสิ่งที่ฟังเข้าใจและเรียบเรียงให้ ไม่ใช่ตามเสียงที่พูดทุกคำ', vi:'Dịch theo điều đã nghe hiểu và sắp xếp lại, không phải từng âm đã nói', es:'Traduce lo que entendió, bien ordenado, y no las palabras exactas.'},
@@ -3554,6 +3617,10 @@ window.addEventListener('unhandledrejection', function(e){
     padThin:{ko:'가는 펜', en:'Thin pen', ja:'細いペン', zh:'细笔', th:'ปากกาเล็ก', vi:'Bút mảnh', es:'Pluma fina'},
     padThick:{ko:'굵은 펜', en:'Thick pen', ja:'太いペン', zh:'粗笔', th:'ปากกาใหญ่', vi:'Bút đậm', es:'Pluma gruesa'},
     padErase:{ko:'🧽 지우개', en:'🧽 Eraser', ja:'🧽 消しゴム', zh:'🧽 橡皮', th:'🧽 ยางลบ', vi:'🧽 Tẩy', es:'🧽 Goma'},
+    padUndo:{ko:'↩️ 이전', en:'↩️ Undo', ja:'↩️ 戻す', zh:'↩️ 撤销', th:'↩️ ย้อนกลับ', vi:'↩️ Hoàn tác', es:'↩️ Deshacer'},
+    padUndoAria:{ko:'바로 앞 단계로 되돌리기', en:'Go back one step', ja:'一つ前の状態に戻す', zh:'回到上一步', th:'ย้อนกลับหนึ่งขั้น', vi:'Quay lại một bước', es:'Volver un paso atrás'},
+    padRedo:{ko:'↪️ 앞으로', en:'↪️ Redo', ja:'↪️ やり直す', zh:'↪️ 重做', th:'↪️ ทำซ้ำ', vi:'↪️ Làm lại', es:'↪️ Rehacer'},
+    padRedoAria:{ko:'되돌린 것을 다시 앞으로', en:'Bring back the undone step', ja:'戻したものをやり直す', zh:'恢复撤销的步骤', th:'นำสิ่งที่ย้อนกลับมาทำซ้ำ', vi:'Làm lại bước vừa hoàn tác', es:'Recuperar el paso deshecho'},
     padClear:{ko:'🗑️ 전체 지우기', en:'🗑️ Clear all', ja:'🗑️ 全部消す', zh:'🗑️ 全部清除', th:'🗑️ ล้างทั้งหมด', vi:'🗑️ Xóa hết', es:'🗑️ Borrar todo'},
     padTr:{ko:'🔍 쓴 글씨 번역', en:'🔍 Translate the writing', ja:'🔍 書いた文字を翻訳', zh:'🔍 翻译写的字', th:'🔍 แปลลายมือที่เขียน', vi:'🔍 Dịch chữ đã viết', es:'🔍 Traducir lo escrito'},
     padSave:{ko:'📸 사진첩 저장', en:'📸 Save to gallery', ja:'📸 写真に保存', zh:'📸 保存到相册', th:'📸 บันทึกลงอัลบั้ม', vi:'📸 Lưu vào thư viện ảnh', es:'📸 Guardar en la galería'},
@@ -3761,7 +3828,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.6.4', en:'June bee Version 1.6.4', ja:'June bee Version 1.6.4', zh:'June bee Version 1.6.4', th:'June bee Version 1.6.4', vi:'June bee Version 1.6.4', es:'June bee Version 1.6.4'}
+    appVersion:{ko:'June bee Version 1.6.5', en:'June bee Version 1.6.5', ja:'June bee Version 1.6.5', zh:'June bee Version 1.6.5', th:'June bee Version 1.6.5', vi:'June bee Version 1.6.5', es:'June bee Version 1.6.5'}
 
   };
   var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
@@ -3812,10 +3879,14 @@ window.addEventListener('unhandledrejection', function(e){
     /* ---- ① 맨 위 헤더 · 양쪽 탭 ---- */
     tip('topTaxiBtn', 'taxiBtnAria');
     txt('topTaxiBtn', 'taxiBtn');
+    tip('swipeHintTransit', 'shTransitAria');
+    sub('swipeHintTransit', '.shlabel', 'shTransit');
     tip('swipeHintLeft', 'shLeftAria');
     sub('swipeHintLeft', '.shlabel', 'shLeft');
     tip('swipeHintRight', 'shRightAria');
     sub('swipeHintRight', '.shlabel', 'shRight');
+    tip('aiPeek', 'shRightAria');
+    txt('aiPeekLab', 'shRight');
 
     /* ---- ② 설정 창 (⚙️) ---- */
     txt('setTitle', 'setTitle');
@@ -4031,6 +4102,10 @@ window.addEventListener('unhandledrejection', function(e){
     txt('padW3', 'padThin');
     txt('padW8', 'padThick');
     txt('padEraseBtn', 'padErase');
+    txt('padUndoBtn', 'padUndo');
+    tip('padUndoBtn', 'padUndoAria');
+    txt('padRedoBtn', 'padRedo');
+    tip('padRedoBtn', 'padRedoAria');
     txt('padClearBtn', 'padClear');
     txt('padTrBtn', 'padTr');
     txt('padSaveBtn', 'padSave');
@@ -4525,6 +4600,8 @@ window.addEventListener('unhandledrejection', function(e){
     updateMicLangHint();
     if(typeof fillMapVoiceLang === 'function') fillMapVoiceLang();
     if(typeof paintPhotoLangPair === 'function') paintPhotoLangPair();
+    // v165: 홈 화면 위젯 버튼 이름표도 지금 언어를 따라간다
+    try{ if(typeof v165WidgetSync === 'function') v165WidgetSync(); }catch(e){}
   }
 
   function toast(msg){
@@ -11899,7 +11976,10 @@ window.addEventListener('unhandledrejection', function(e){
     for(var i = 0; i < btns.length; i++){ if(!btns[i].hidden) any = true; }
     row.hidden = !any;
   }
-  if((AND || PRO_PREVIEW) && aiBtn){ aiBtn.hidden = false; }
+  // v165: 번역 칸의 🧳 여행 비서 버튼은 화면에서 뺐다 — 메인 화면을 넓게 쓰고,
+  //       여행 비서는 오른쪽 ‹ 비서 탭 · 오른쪽→왼쪽 스와이프로 연다.
+  //       (#aiBtn 요소는 hidden 그대로 마크업에 남겨 둔다 — 옛 테스트가 ID 로 찾는다)
+  if(aiBtn){ try{ aiBtn.hidden = true; }catch(e){} }
   syncPhotoRow();
   var wasDialogOnBeforeAi = false;
   function openAiModal(){
@@ -11949,9 +12029,11 @@ window.addEventListener('unhandledrejection', function(e){
   if($('proPreviewBtn')){
     $('proPreviewBtn').addEventListener('click', function(){
       proModal.hidden = true;
-      if(aiBtn) aiBtn.hidden = false;
+      // v165: 번역 칸의 🧳 여행 비서 버튼은 다시 보이지 않는다 (미리보기는 바로 여행 비서를 연다)
+      if(aiBtn) aiBtn.hidden = true;
       syncPhotoRow();
       openAiModal();
+      try{ if(typeof v165AiSlideIn === 'function') v165AiSlideIn(); }catch(e){}
     });
   }
   if(aiBtn && aiModal){
@@ -12494,13 +12576,18 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(err){ aiSwipeArmed = false; return false; }
   }
   // 화면은 한 번만 연다 (touchmove 에서 먼저 열었으면 touchend 에서 또 열지 않는다)
+  // v165: 왼쪽→오른쪽 스와이프는 **언제나 › 대화** (v130 그대로 — 준 님이 쓰던 손버릇을 바꾸지 않는다).
+  //       › 대중교통 은 왼쪽 아래 탭을 눌러 연다 (스와이프로 두 창을 나눠 열면 대화가 안 열려 헷갈린다)
   function aiSwipeFire(dir){
     if(!dir || aiSwipeFired) return '';
     aiSwipeFired = true;
     aiSwipeArmed = false;
-    if(dir === 'left') aiSwipeOpenTransit();          // 오른쪽 → 왼쪽 = 🚆 나라별 교통·예약 (v141)
-    else if(dir === 'right') aiSwipeOpenVoice();      // 왼쪽 → 오른쪽 = 🎙️ AI 음성 대화
-    else return '';
+    // v165: 블록을 떼어 시험하는 하네스에서도 터지지 않게 typeof 로 확인하고 부른다
+    if(dir === 'left'){
+      if(typeof aiSwipeOpenAssistant === 'function') aiSwipeOpenAssistant();   // 오른쪽 → 왼쪽 = 🧳 여행 비서
+    }else if(dir === 'right'){
+      aiSwipeOpenVoice();                                                     // 왼쪽 → 오른쪽 = 🎙️ AI 음성 대화
+    }else return '';
     return dir;
   }
   // v131: touchmove — 마지막 좌표를 적어 두고, 이미 확실한 가로 스와이프면 그 자리에서 연다.
@@ -12546,14 +12633,18 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== v132 swipe hints js — tests/swipe_hint_v132.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-15): "오른쪽 왼쪽 양쪽화면 끝부분에 연하게 오른쪽 왼쪽으로 동그라미안에
      화살표 모양 아이콘 표시해줄래? Ai도우미랑 대화 기능 알려주는."
-       · 왼쪽 끝 › 동그라미(#swipeHintLeft)  — 탭하면 openAiVoiceModal (🎙️ AI 음성 대화)
-       · 오른쪽 끝 ‹ 동그라미(#swipeHintRight) — 탭하면 openTransitModal (🚆 나라별 교통·예약 · v141)
-       · 스와이프와 같은 두 기능을 알려 주는 안내라, 밀어도 되고 눌러도 된다
+     v165(2026-12-16) 준 요청: "번역 칸 안 여행 비서 버튼은 빼고, 왼쪽에 대중교통·대화 두 칸,
+       오른쪽에 비서 — 오른쪽에서 밀면 여행 비서가 미끄러져 들어오게"
+       · 왼쪽 위 › 대중교통(#swipeHintTransit) — 탭하면 openTransitModal (🚆 대중교통)
+       · 왼쪽 아래 › 대화(#swipeHintLeft)        — 탭하면 openAiVoiceModal (🎙️ AI 음성 대화)
+       · 오른쪽 ‹ 비서(#swipeHintRight)          — 탭하면 openAiModal (🧳 여행 비서 · 오른쪽에서 슬라이드)
+       · 스와이프와 같은 동작을 알려 주는 안내라, 밀어도 되고 눌러도 된다
        · 모달/시트가 하나라도 열려 있으면 hidden 으로 숨긴다 (겹쳐서 잘못 눌리지 않게)
        · 안내 요소는 <div> 라 AI_SWIPE_BLOCK_TAGS(button·select·…)에 걸리지 않는다 —
-         동그라미 위에서 시작한 손가락 스와이프도 그대로 동작한다 */
+         탭 위에서 시작한 손가락 스와이프도 그대로 동작한다 */
   function swipeHintEl(which){
-    try{ return (typeof $ === 'function') ? $(which === 'left' ? 'swipeHintLeft' : 'swipeHintRight') : null; }
+    var id = (which === 'transit') ? 'swipeHintTransit' : ((which === 'left') ? 'swipeHintLeft' : 'swipeHintRight');
+    try{ return (typeof $ === 'function') ? $(id) : null; }
     catch(e){ return null; }
   }
   // 모달·시트가 하나라도 열려 있나 (v130 스와이프 목록을 그대로 쓴다)
@@ -12570,23 +12661,29 @@ window.addEventListener('unhandledrejection', function(e){
   // 지금 상태를 반영한다 — 숨겼으면 true
   function paintSwipeHints(){
     var hide = swipeHintsHidden();
+    setSwipeHintHidden(swipeHintEl('transit'), hide);
     setSwipeHintHidden(swipeHintEl('left'), hide);
     setSwipeHintHidden(swipeHintEl('right'), hide);
     return hide;
   }
-  // 동그라미를 눌렀을 때 — 'voice' | 'transit' | '' (창이 열려 있으면 아무 것도 하지 않는다)
+  // 탭을 눌렀을 때 — 'transit' | 'voice' | 'assistant' | '' (창이 열려 있으면 아무 것도 하지 않는다)
   function swipeHintTap(which){
     if(paintSwipeHints()) return '';
     try{
+      if(which === 'transit'){
+        if(typeof aiSwipeOpenTransit === 'function') aiSwipeOpenTransit();
+        else if(typeof openTransitModal === 'function') openTransitModal();
+        return 'transit';
+      }
       if(which === 'left'){
         if(typeof aiSwipeOpenVoice === 'function') aiSwipeOpenVoice();
         else if(typeof openAiVoiceModal === 'function') openAiVoiceModal();
         return 'voice';
       }
       if(which === 'right'){
-        if(typeof aiSwipeOpenTransit === 'function') aiSwipeOpenTransit();
-        else if(typeof openTransitModal === 'function') openTransitModal();
-        return 'transit';
+        if(typeof aiSwipeOpenAssistant === 'function') aiSwipeOpenAssistant();
+        else if(typeof openAiModal === 'function') openAiModal();
+        return 'assistant';
       }
     }catch(e){}
     return '';
@@ -12602,15 +12699,17 @@ window.addEventListener('unhandledrejection', function(e){
     };
   }
   function wireSwipeHints(){
-    var l = swipeHintEl('left'), r = swipeHintEl('right');
+    var t = swipeHintEl('transit'), l = swipeHintEl('left'), r = swipeHintEl('right');
     if(typeof jbWireEl === 'function'){
+      jbWireEl(t, 'click', function(){ swipeHintTap('transit'); });
       jbWireEl(l, 'click', function(){ swipeHintTap('left'); });
       jbWireEl(r, 'click', function(){ swipeHintTap('right'); });
+      jbWireEl(t, 'keydown', swipeHintKey('transit'));
       jbWireEl(l, 'keydown', swipeHintKey('left'));
       jbWireEl(r, 'keydown', swipeHintKey('right'));
     }
     paintSwipeHints();
-    return !!(l || r);
+    return !!(t || l || r);
   }
   // 모달이 열리고 닫힐 때(hidden 속성 변화) 안내를 따라 숨기고 다시 보여 준다
   function watchSwipeHints(){
@@ -12626,6 +12725,111 @@ window.addEventListener('unhandledrejection', function(e){
   wireSwipeHints();
   watchSwipeHints();
   /* ==== /v132 swipe hints js ==== */
+
+  /* ==== v165 오른쪽 비서 슬라이드 · 첫 화면 peek · 홈 화면 위젯 수동모드 ====
+     tests/v165_widget_and_swipe.py 가 이 블록을 그대로 실행해 검사한다.
+     준 요청(2026-12-16)
+       ① "오른쪽 ‹ 비서를 누르거나 오른쪽→왼쪽 스와이프하면 여행 비서(#aiModal)가 오른쪽에서
+          왼쪽으로 부드럽게 슬라이드되면서 열려" → #aiModal.aiSlideIn (transform 100% → 0 · 0.28s)
+       ② "앱 처음 열 때 여행 비서 페이지 오른쪽 가장자리가 56px 살짝 나왔다가 0.8초 뒤 쏙 들어가는
+          애니메이션 1회" → #aiPeek · v165Peek() — 스플래시가 사라지면(jbSplashHide) 한 번만
+       ③ "홈 화면 위젯 🐝 June bee 빠른 번역의 🎤 내 말 / 🎤 상대 말을 누르면 앱이 열리자마자
+          그쪽 수동 모드 마이크가 바로 켜져" → window.jbWidgetStartMic('left'|'right')
+       · 위젯 버튼 글자는 앱의 지금 언어를 그대로 따른다 (v165WidgetSync → AND.updateWidgetLangs) */
+  var V165_PEEK_MS = 800;          // peek 가 나와 있는 시간 (끝나고 260ms 미끄러져 들어간다)
+  var V165_WIDGET_TRIES = 24;      // 앱이 페이지보다 먼저 부를 수 있다 — 250ms 씩 24번(6초) 기다린다
+  function v165El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  // 오른쪽 → 왼쪽으로 미끄러지며 여행 비서가 들어온다 (열 때마다 처음부터)
+  function v165AiSlideIn(){
+    var m = v165El('aiModal');
+    if(!m || !m.classList) return false;
+    try{
+      m.classList.remove('aiSlideIn');
+      void m.offsetWidth;                  // 애니메이션을 처음부터 다시 돌린다
+      m.classList.add('aiSlideIn');
+      return true;
+    }catch(e){ return false; }
+  }
+  // 오른쪽 탭·오른쪽→왼쪽 스와이프가 부른다 (열리지 않았으면 — 키가 없어 연결 창이 뜰 때 — 아무 것도 안 한다)
+  function aiSwipeOpenAssistant(){
+    try{
+      if(typeof openAiModal !== 'function') return false;
+      openAiModal();
+      var m = v165El('aiModal');
+      if(m && !m.hidden){
+        v165AiSlideIn();
+        if(typeof paintSwipeHints === 'function') paintSwipeHints();
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  // 첫 화면 힌트 — 오른쪽에서 56px 살짝 나왔다가 들어간다 (앱을 열 때마다 한 번)
+  var v165PeekDone = false;
+  function v165Peek(){
+    if(v165PeekDone) return false;
+    v165PeekDone = true;
+    var pk = v165El('aiPeek');
+    if(!pk || !pk.classList) return false;
+    try{ pk.hidden = false; }catch(e){ return false; }
+    // translateX(100%) → 0 이 보이려면 한 프레임 뒤에 .on 을 붙인다
+    var put = function(){ try{ if(pk) pk.classList.add('on'); }catch(e){} };
+    if(typeof requestAnimationFrame === 'function'){
+      try{ requestAnimationFrame(function(){ requestAnimationFrame(put); }); }catch(e){ put(); }
+    }else{ put(); }
+    setTimeout(function(){ try{ if(pk) pk.classList.remove('on'); }catch(e){} }, V165_PEEK_MS);
+    setTimeout(function(){ try{ if(pk) pk.hidden = true; }catch(e){} }, V165_PEEK_MS + 320);
+    return true;
+  }
+  // 위젯 버튼 이름표 — 지금 고른 언어(🇰🇷 한국어 · 🇹🇭 태국어)를 앱에 알려 준다
+  function v165WidgetLangName(code){
+    var c = String(code == null ? '' : code);
+    if(!c || c === 'auto') c = 'ko';
+    try{
+      var info = langInfo(c);
+      return String(info.fl || '🌐') + ' ' + String(info.name || c);
+    }catch(e){ return c; }
+  }
+  function v165WidgetSync(){
+    try{
+      if(typeof AND === 'undefined' || !AND || typeof AND.updateWidgetLangs !== 'function') return false;
+      var leftCode = (typeof sl !== 'undefined' && sl && sl !== 'auto') ? sl : 'ko';
+      var rightCode = (typeof bottomLang === 'function') ? bottomLang() : 'en';
+      AND.updateWidgetLangs(v165WidgetLangName(leftCode), v165WidgetLangName(rightCode));
+      return true;
+    }catch(e){ return false; }
+  }
+  // 위젯의 🎤 내 말(left) / 🎤 상대 말(right) → 앱이 열리자마자 그쪽 수동 모드 마이크가 켜진다
+  function v165WidgetMicSide(side){ return (String(side) === 'right') ? 'tgt' : 'src'; }
+  function v165WidgetStartMic(side, tries){
+    var s = (String(side) === 'right') ? 'right' : 'left';
+    var n = Number(tries);
+    if(!isFinite(n) || n < 0) n = 0;
+    var ready = (typeof startListen === 'function');
+    if(ready){ try{ ready = !!(window.SpeechRecognition || window.webkitSpeechRecognition); }catch(e){ ready = false; } }
+    if(!ready){                                        // 아직 부팅 중이다 — 잠깐 뒤 다시
+      if(n < V165_WIDGET_TRIES){
+        setTimeout(function(){ v165WidgetStartMic(s, n + 1); }, 250);
+        return 'wait';
+      }
+      return '';
+    }
+    try{ if(typeof jbSplashHide === 'function') jbSplashHide(); }catch(e0){}          // 스플래시를 기다리지 않는다
+    try{ if(typeof stopSpeak === 'function') stopSpeak(); }catch(e1){}                  // 읽던 소리를 먼저 끊는다
+    try{ if(typeof stopDialog === 'function' && typeof dialogOn !== 'undefined' && dialogOn) stopDialog(); }catch(e2){}   // 자동 대화 모드 끔
+    try{ if(typeof clearMicLock === 'function') clearMicLock(); }catch(e3){}             // 🔒 켜놓기도 끔 — 한 번만 듣는다
+    try{ if(typeof holdEnd === 'function') holdEnd('widget'); }catch(e4){}
+    try{ return startListen(v165WidgetMicSide(s), false, false) ? s : ''; }catch(e5){ return ''; }
+  }
+  try{
+    window.jbWidgetStartMic = function(side){
+      var s = (String(side) === 'right') ? 'right' : 'left';
+      window.__jbWidgetSide = s;
+      return v165WidgetStartMic(s, 0);
+    };
+  }catch(e){}
+  try{ setTimeout(function(){ v165WidgetSync(); }, 900); }catch(e){}     // 부팅 뒤 위젯 이름표 한 번 맞춰 둔다
+  /* ==== /v165 widget + swipe ==== */
 
   /* ==== v141 transit — tests/transit_v141.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-15): "AI 불러내는 오른쪽 버튼 다른 좋은 기능 넣을 거 없을까?" →
@@ -15378,6 +15582,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(!sp) return;
       sp.hidden = true;
       try{ sp.classList.remove('jb-splash-out'); }catch(e){}
+      // v165: 스플래시가 사라지면 오른쪽 여행 비서 peek 를 한 번 보여 준다
+      try{ if(typeof v165Peek === 'function') v165Peek(); }catch(e2){}
     }, JB_SPLASH_FADE_MS);
     return true;
   }
@@ -17423,6 +17629,8 @@ window.addEventListener('unhandledrejection', function(e){
       }
     }catch(e){}
     padLast = null;
+    // v165: 한 획이 끝났다 — ↩️ 이전으로 돌아갈 수 있게 스냅샷을 쌓는다
+    try{ if(typeof padHistPush === 'function') padHistPush(); }catch(e2){}
     return true;
   }
   function padSetInk(hex){
@@ -17475,6 +17683,8 @@ window.addEventListener('unhandledrejection', function(e){
     padHideResult();
     padDrawing = false;
     padLast = null;
+    // v165: 전체 지우기도 한 단계다 — ↩️ 로 지우기 직전으로 돌아간다
+    try{ if(typeof padHistPush === 'function') padHistPush(); }catch(e2){}
     return true;
   }
   function padResultShow(txt, isErr){
@@ -17634,6 +17844,8 @@ window.addEventListener('unhandledrejection', function(e){
     v159BodyClass('padOpen', true);
     padFit();
     padPaintTools();
+    // v165: 열자마자의 종이가 0번째 단계 — 여기서 ↩️ 히스토리를 새로 시작한다
+    try{ if(typeof padHistReset === 'function') padHistReset(); }catch(eH){}
     // translateY(100%) → 0 이 보이려면 한 프레임 뒤에 .on 을 붙여야 한다
     var put = function(){ try{ if(padOpenOn && m.classList) m.classList.add('on'); }catch(e){} };
     if(typeof requestAnimationFrame === 'function'){
@@ -18104,12 +18316,105 @@ window.addEventListener('unhandledrejection', function(e){
   try{
     window.jbPad = { open: padOpen, close: padClose, clear: padClear, state: padState,
                      setInk: padSetInk, setWidth: padSetWidth, erase: padEraseToggle,
-                     translate: padTranslate, save: padSave, fit: padFit };
+                     translate: padTranslate, save: padSave, fit: padFit,
+                     undo: padUndo, redo: padRedo, hist: padHistPaint };
     window.jbRec = { open: recOpen, close: recClose, toggle: recToggle, start: recStart, stop: recStop,
                      list: recItems, refresh: recRefresh, play: recPlay, stopPlay: recStopPlay,
                      remove: recDelete, isOpen: recOpenIsOpen };
   }catch(e){}
   /* ==== /v159 낙서장 + 녹음기 ==== */
+
+  /* ==== v165 낙서장 ↩️ 이전 · ↪️ 앞으로 — tests/v165_widget_and_swipe.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "낙서장 도구 줄에 이전(↩️ Undo)·앞으로(↪️ Redo) 버튼도 넣어 줘"
+       · 한 획을 그울 때마다(pointerdown~pointerup = padBegin~padEnd) · 전체 지우기(padClear)마다
+         캔버스 스냅샷(PNG dataURL)을 padHist 에 쌓는다 (깊이 PAD_HIST_MAX=30 — 메모리 보호)
+       · ↩️ = 직전 스냅샷으로 복원 · ↪️ = 되돌린 것을 다시 앞으로
+       · 되돌린 뒤 새로 그리면 앞으로 갈 가지(padHistIdx 뒤)는 버린다 (보통 그림판과 같다)
+       · 더 갈 곳이 없으면 버튼을 disabled + 흐리게 (누를 수 없다)
+       · 낙서장을 열 때(padOpen) 그 자리에서 padHistReset — 열자마자의 빈 종이가 0번째 단계다 */
+  var PAD_HIST_MAX = 20;
+  var padHist = [], padHistIdx = -1;
+  function padHistCanvas(){ return (typeof padCanvasEl === 'function') ? padCanvasEl() : null; }
+  function padHistCtx(){ return (typeof padCtxGet === 'function') ? padCtxGet() : null; }
+  // 지금 캔버스를 PNG 한 장으로 — 실패하면 빈 글자 (히스토리에 넣지 않는다)
+  function padHistSnap(){
+    var cv = padHistCanvas();
+    if(!cv || !cv.toDataURL) return '';
+    try{ return String(cv.toDataURL('image/png') || ''); }catch(e){ return ''; }
+  }
+  // 버튼 켜고 끄기 — 갈 곳이 없으면 disabled (CSS .padtool[disabled] 가 흐리게 그린다)
+  function padHistPaint(){
+    var u = (typeof v159El === 'function') ? v159El('padUndoBtn') : null;
+    var r = (typeof v159El === 'function') ? v159El('padRedoBtn') : null;
+    var canU = padHistIdx > 0;
+    var canR = (padHistIdx >= 0) && (padHistIdx < padHist.length - 1);
+    try{ if(u){ u.disabled = !canU; if(u.classList){ if(canU) u.classList.remove('off'); else u.classList.add('off'); } } }catch(e){}
+    try{ if(r){ r.disabled = !canR; if(r.classList){ if(canR) r.classList.remove('off'); else r.classList.add('off'); } } }catch(e){}
+    return { undo: canU, redo: canR, size: padHist.length, idx: padHistIdx };
+  }
+  function padHistPush(){
+    var url = padHistSnap();
+    if(!url) return false;
+    if(padHistIdx >= 0 && padHistIdx < padHist.length - 1) padHist = padHist.slice(0, padHistIdx + 1);
+    if(padHist.length && padHist[padHist.length - 1] === url){ padHistIdx = padHist.length - 1; padHistPaint(); return false; }
+    padHist.push(url);
+    while(padHist.length > PAD_HIST_MAX) padHist.shift();      // 30단계만 — 오래 써도 메모리를 먹지 않게
+    padHistIdx = padHist.length - 1;
+    padHistPaint();
+    return true;
+  }
+  function padHistReset(){
+    padHist = [];
+    padHistIdx = -1;
+    var url = padHistSnap();
+    if(url){ padHist.push(url); padHistIdx = 0; }
+    padHistPaint();
+    return padHist.length;
+  }
+  // 스냅샷을 캔버스에 그대로 복원 (DPR 변환을 잠시 벗다가 되돌린다)
+  function padHistDraw(url){
+    var cv = padHistCanvas(), ctx = padHistCtx();
+    if(!cv || !ctx || !url) return false;
+    try{
+      if(typeof Image === 'undefined') return false;
+      var im = new Image();
+      im.onload = function(){
+        try{
+          var dpr = (typeof padDpr === 'number' && padDpr > 0) ? padDpr : 1;
+          if(ctx.save) ctx.save();
+          if(ctx.setTransform) ctx.setTransform(1, 0, 0, 1, 0, 0);
+          if(ctx.clearRect) ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(im, 0, 0, cv.width, cv.height);
+          if(ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if(ctx.restore) ctx.restore();
+        }catch(e2){}
+      };
+      im.src = url;
+      return true;
+    }catch(e){ return false; }
+  }
+  function padUndo(){
+    if(padHistIdx <= 0) return false;
+    padHistIdx--;
+    padHistDraw(padHist[padHistIdx]);
+    padHistPaint();
+    return true;
+  }
+  function padRedo(){
+    if(padHistIdx < 0 || padHistIdx >= padHist.length - 1) return false;
+    padHistIdx++;
+    padHistDraw(padHist[padHistIdx]);
+    padHistPaint();
+    return true;
+  }
+  try{
+    if(typeof v159El === 'function'){
+      if(v159El('padUndoBtn')) v159El('padUndoBtn').addEventListener('click', function(){ padUndo(); });
+      if(v159El('padRedoBtn')) v159El('padRedoBtn').addEventListener('click', function(){ padRedo(); });
+    }
+  }catch(e){}
+  padHistPaint();
+  /* ==== /v165 pad undo/redo ==== */
 
   /* ==== v164 여행자 소녀 — tests/v164_polish_and_walker.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16): "카메라 끌고 아장아장 걷는 귀여운 여자아이 · 가끔 그림도 바뀌면 재밌겠다"

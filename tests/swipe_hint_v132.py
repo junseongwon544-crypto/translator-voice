@@ -158,9 +158,9 @@ check('html_not_button_tag', re.search(r'<button[^>]*id="swipeHint(Left|Right)"'
 check('html_arrow_left', '›' in markup_left, '왼쪽 동그라미 › (왼쪽→오른쪽)')
 check('html_arrow_right', '‹' in markup_right, '오른쪽 동그라미 ‹ (오른쪽→왼쪽)')
 check('html_label_left', '>대화<' in markup_left, "왼쪽 라벨 '대화'")
-check('html_label_right', '>교통<' in markup_right, "오른쪽 라벨 '교통' (v141)")
+check('html_label_right', '>비서<' in markup_right, "오른쪽 라벨 '비서' (v165 · 🧳 여행 비서)")
 check('html_aria_left', 'AI 음성 대화' in markup_left, '왼쪽 설명 = AI 음성 대화')
-check('html_aria_right', '나라별 교통' in markup_right, '오른쪽 설명 = 나라별 교통·예약 (v141)')
+check('html_aria_right', '여행 비서' in markup_right, '오른쪽 설명 = 여행 비서 (v165)')
 check('html_class', 'class="swipehint left"' in html and 'class="swipehint right"' in html, 'swipehint left/right')
 
 hint_css = grab('v132 swipe hints css')
@@ -209,6 +209,7 @@ function jbWireEl(el, ev, fn){
 function aiSwipeModalOpen(){ return __modalOpen; }
 function aiSwipeOpenVoice(){ __calls.voice++; __modalOpen = true; }
 function aiSwipeOpenTransit(){ __calls.transit++; __modalOpen = true; }
+function aiSwipeOpenAssistant(){ __calls.ai++; __modalOpen = true; return true; }   // v165: 오른쪽 = 🧳 여행 비서
 var document = { body: null, getElementById: function(id){ return __els[id] || null; } };
 function openAiModal(){ __calls.ai++; }
 function openTransitModal(){ __calls.transit++; }
@@ -226,15 +227,15 @@ R.wired = R.listener_l === 1 && R.listener_r === 1;
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0;
 R.tap_left = swipeHintTap('left') === 'voice' && __calls.voice === 1 && __calls.transit === 0;
 /* 오른쪽 동그라미 → AI 도우미 */
-__modalOpen = false; __calls.voice = 0; __calls.transit = 0;
-R.tap_right = swipeHintTap('right') === 'transit' && __calls.transit === 1 && __calls.voice === 0;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
+R.tap_right = swipeHintTap('right') === 'assistant' && __calls.ai === 1 && __calls.transit === 0 && __calls.voice === 0;
 /* 클릭 리스너로도 같은 일 (실제 탭 경로) */
-__modalOpen = false; __calls.voice = 0; __calls.transit = 0;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 __els['swipeHintLeft'].fire('click');
 R.click_left = __calls.voice === 1;
-__modalOpen = false;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 __els['swipeHintRight'].fire('click');
-R.click_right = __calls.transit === 1;
+R.click_right = __calls.ai === 1;
 /* 창이 열려 있으면 아무 것도 열지 않고, 두 동그라미를 숨긴다 */
 __modalOpen = true; __calls.voice = 0; __calls.transit = 0;
 R.tap_modal = swipeHintTap('right') === '' && __calls.transit === 0 && __calls.voice === 0;
@@ -264,7 +265,7 @@ check('js_wired', hint.get('wired') is True, '두 동그라미에 배선')
 check('js_listener', hint.get('listener_l') == 1 and hint.get('listener_r') == 1, 'click 하나씩')
 check('js_keylistener', hint.get('listener_key') == 1, 'keydown 하나')
 check('js_tap_left', hint.get('tap_left') is True, '왼쪽 탭 → openAiVoiceModal')
-check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → openTransitModal (v141)')
+check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → aiSwipeOpenAssistant (v165 · 여행 비서)')
 check('js_click', hint.get('click_left') is True and hint.get('click_right') is True, '클릭 이벤트 경로')
 check('js_modal_blocks', hint.get('tap_modal') is True, '창이 열려 있으면 열지 않는다')
 check('js_hidden', hint.get('hidden_l') is True and hint.get('hidden_r') is True, '창이 열리면 숨긴다')
@@ -312,8 +313,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 164' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 165' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.6.5"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

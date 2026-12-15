@@ -88,6 +88,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- v165 🐝 June bee 빠른 번역 — 홈 화면 수동 모드 위젯
+             · 🎤 내 말 / 🎤 상대 말을 누르면 MainActivity 가 EXTRA_WIDGET_MIC("left"|"right") 로 열려
+               페이지 부팅 뒤 window.jbWidgetStartMic(side) 가 그쪽 수동 모드 마이크를 바로 켠다 -->
+        <receiver
+            android:name=".QuickTranslateWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_translate_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

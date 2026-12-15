@@ -190,7 +190,7 @@ check('foot_brand', 'class="footmark"' in foot and 'class="foottag">Travel Voice
       '🐝 + TRAVEL VOICE 락업')
 check('foot_line', re.search(r'<p class="footline">[^<]{6,}</p>', foot) is not None,
       '한 줄 감성 문구')
-check('foot_ver', 'June bee Version 1.6.4' in foot, '푸터 버전 표기(기존 테스트 호환)')
+check('foot_ver', 'June bee Version 1.6.5' in foot, '푸터 버전 표기(기존 테스트 호환)')
 check('foot_ver_css', 'letter-spacing:.6px' in rule('.footver'), '버전은 자간 넓힌 작은 글씨')
 check('foot_pro', 'id="footerUpgradeBtn"' in foot and 'footpro' in foot,
       '💎 Pro 는 작은 알약 링크로 남는다')
@@ -220,8 +220,8 @@ check('foot_adslot_js', "var adSlot = $('adSlot');" in html and 'adSlot.hidden =
 # ======================================================================
 # ⑥ 버전 · 파일 동일 · JS 문법
 # ======================================================================
-check('ver_code', 'versionCode = 164' in gradle, 'versionCode 149')
-check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.4.9')
+check('ver_code', 'versionCode = 165' in gradle, 'versionCode 149')
+check('ver_name', 'versionName = "1.6.5"' in gradle, 'versionName 1.4.9')
 check('ver_code_old', 'versionCode = 148' not in gradle, '예전 148 아님')
 check('ver_name_old', 'versionName = "1.4.8"' not in gradle, '예전 1.4.8 아님')
 check('ver_footer_old', 'June bee Version 1.4.8' not in html, '예전 1.4.8 표기 없음')
