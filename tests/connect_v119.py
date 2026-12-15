@@ -364,8 +364,9 @@ check('app_toggle_store', got.get('app_toggle_store') == '1', '앱에서는 칩�
 # ---------- 소스 확인 ----------
 check('src_proxy_branch', 'return !!(proxyUrl && isApp);' in html, '키 없으면 앱에서만 중계')
 check('src_delegate', 'return aiUsingProxyOf(AI_PROXY_URL, p, k, aiIsApp());' in html)
+# v147: 폴백 호출은 proxyReq(0) 로 바뀌었고, 사진 요청이면 어떤 사유든 앱에서 한 번 중계로 넘어간다
 check('src_fallback', 'aiFallbackNeeded(err && err.status, err && (err.apiMessage || err.message))' in html
-      and 'return proxyReq();' in html, '키 오류·한도면 한 번만 중계로 폴백')
+      and ('return proxyReq(0);' in html or 'return proxyReq();' in html), '키 오류·한도면 한 번만 중계로 폴백')
 check('src_fallback_codes', 'status === 401 || status === 403 || status === 429' in html)
 check('src_fallback_key400', '/api[ _-]?key/i.test' in html, 'Gemini 400(키 오류)도 폴백')
 check('src_fallback_app_only', 'if(!useProxy && AI_PROXY_URL && aiIsApp())' in html,
@@ -385,8 +386,8 @@ check('src_clip_kt', '@JavascriptInterface\n        fun readClipboard(): String'
 check('src_clip_import', 'import android.content.ClipboardManager' in kt)
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 146' in gradle, 'v140 (versionCode 140)')
-check('src_ver_name', 'versionName = "1.4.6"' in gradle, 'versionName 1.3.8')
+check('src_ver_code', 'versionCode = 147' in gradle, 'v140 (versionCode 140)')
+check('src_ver_name', 'versionName = "1.4.7"' in gradle, 'versionName 1.3.8')
 
 import hashlib
 root_html = open(DEFAULT, 'rb').read()

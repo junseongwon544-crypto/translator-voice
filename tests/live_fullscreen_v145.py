@@ -68,6 +68,9 @@ MK_END = '<!-- ==== /v145 🎥 라이브 전체화면 ==== -->'
 
 CSS = html[html.index(CSS_START):html.index(CSS_END)]
 JSB = html[html.index(JS_START):html.index(JS_END)]
+# v147: 라이브 프레임 캡처가 쓰는 사진 축소·진행 동그라미 블록 (index.html 에서 v145 블록보다 먼저 정의된다)
+PHT = html[html.index('/* ==== v147 photo-fit'):html.index('/* ==== /v147 photo-fit ==== */')]
+RING = html[html.index('/* ==== v147 ai-ring'):html.index('/* ==== /v147 ai-ring ==== */')]
 MK = html[html.index(MK_START):html.index(MK_END)]
 AI_OPEN = html.index('<div class="promodal" id="aiModal" hidden>')
 
@@ -309,6 +312,8 @@ __gumFail = false;
 
 ctx = quickjs.Context()
 ctx.eval(HARNESS)
+ctx.eval(PHT)
+ctx.eval(RING)
 ctx.eval(JSB)
 ctx.eval(TESTS)
 res = json.loads(ctx.eval('JSON.stringify(r)'))
@@ -372,9 +377,9 @@ check('src_ask_err', "liveFullSetText('연결에 실패했어요 · ' + aiErrorT
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 146' in gradle, 'versionCode 145')
-check('ver_name', 'versionName = "1.4.6"' in gradle, 'versionName 1.4.5')
-check('ver_footer', 'June bee Version 1.4.6' in html, '하단 June bee Version 1.4.6')
+check('ver_code', 'versionCode = 147' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.4.7"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.4.7' in html, '하단 June bee Version 1.4.7')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

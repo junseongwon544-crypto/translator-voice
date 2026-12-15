@@ -88,6 +88,14 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
     private val ui = Handler(Looper.getMainLooper())
 
+    // ---- v147: API 키·AI 설정을 앱 기기에도 남긴다 ----
+    // 준 신고(2026-12-16): "업데이트할 때마다 key를 재설정해 줘야 하는 것 같은데 자동으로 설정 안 돼?"
+    //   앱을 업데이트(재설치)하면 WebView 의 localStorage 가 비워져 Gemini·Cloudflare 키가 사라졌다.
+    //   그래서 키·AI 설정은 SharedPreferences("jb_ai_prefs")에도 같이 적어 두고,
+    //   페이지가 부팅할 때 localStorage 가 비어 있으면 기기에서 그대로 되살린다
+    //   (JsBridge.savePref · loadAllPrefs · removePref).
+    private val aiPrefs by lazy { getSharedPreferences("jb_ai_prefs", Context.MODE_PRIVATE) }
+
     // ---- v128: 앱 다리(AndroidBridge) 자동 복구 ----
     // 카톡 같은 다른 앱에 갔다 오면 WebView 렌더러가 백그라운드에서 죽는 경우가 있다.
     // 그러면 화면은 그대로 남아 있는데 window.AndroidBridge 만 사라져서 무료(웹) 버전 화면이 된다.
@@ -1120,7 +1128,54 @@ class MainActivity : Activity() {
         fun ping(): String = "ok"
 
         @JavascriptInterface
-        fun version(): Int = 3
+        fun version(): Int = 4
+
+        /**
+         * v147: API 키·AI 설정 한 칸을 기기(SharedPreferences "jb_ai_prefs")에 적어 둔다.
+         * value 가 비어 있으면 그 칸을 지운다.
+         * 페이지는 키를 저장·삭제할 때마다 이걸 부른다 — 로컬 저장소가 비워져도 살아남게.
+         */
+        @JavascriptInterface
+        fun savePref(key: String?, value: String?) {
+            val k = (key ?: "").trim()
+            if (k.isEmpty()) return
+            try {
+                val e = aiPrefs.edit()
+                if (value == null || value.isEmpty()) e.remove(k) else e.putString(k, value)
+                e.apply()
+            } catch (t: Throwable) {
+                Log.w(TAG, "savePref 실패: ${t.message}")
+            }
+        }
+
+        /** v147: 기기에 적어 둔 API 키·AI 설정을 전부 JSON 한 덩어리로 돌려준다 (부팅 때 페이지가 채운다). */
+        @JavascriptInterface
+        fun loadAllPrefs(): String {
+            return try {
+                val o = JSONObject()
+                for (e in aiPrefs.all) {
+                    val k = e.key
+                    val v = e.value
+                    if (k != null && v is String && v.isNotEmpty()) o.put(k, v)
+                }
+                o.toString()
+            } catch (t: Throwable) {
+                Log.w(TAG, "loadAllPrefs 실패: ${t.message}")
+                "{}"
+            }
+        }
+
+        /** v147: 기기에 적어 둔 설정 한 칸을 지운다 (페이지에서 키를 지웠을 때). */
+        @JavascriptInterface
+        fun removePref(key: String?) {
+            val k = (key ?: "").trim()
+            if (k.isEmpty()) return
+            try {
+                aiPrefs.edit().remove(k).apply()
+            } catch (t: Throwable) {
+                Log.w(TAG, "removePref 실패: ${t.message}")
+            }
+        }
 
         /**
          * v119: 클립보드에 있는 글자(무료 Gemini 키)를 읽어 간다.

@@ -844,6 +844,24 @@ window.addEventListener('unhandledrejection', function(e){
     padding:16px 14px 20px;padding-bottom:max(56px, env(safe-area-inset-bottom) + 40px);
     overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
   /* ==== /v145 live fullscreen css ==== */
+
+  /* ==== v147 green ring css — 사진 AI 가 답을 기다리는 동안 초록 동그라미가 채워진다 ====
+     준 요청(2026-12-16): "카메라·앨범·라이브·메뉴 AI 인식할 때 진행 과정을 동그랗게 초록색으로 채워 가는 마크를 달아 줄래?"
+       · #aiResultBox(사진 설명) · #menuFullModal(메뉴판 읽기) · #liveFullModal(라이브 설명 대기) 세 곳에 같은 모양
+       · 색 = 초록(#16A34A · 라이브는 카메라 위라 밝은 #22C55E) · 채워지는 비율 + 퍼센트 숫자
+       · 답이 오면 100% 로 한 번 채운 뒤 조용히 사라지고, 오류 때는 바로 숨는다 */
+  .aiRing{display:flex;align-items:center;gap:9px;margin:0 0 10px;flex:0 0 auto}
+  .aiRing[hidden]{display:none}
+  .aiRing svg{width:40px;height:40px;flex:0 0 auto;transform:rotate(-90deg)}
+  .aiRing .rgBg{fill:none;stroke:rgba(22,163,74,.20);stroke-width:5}
+  .aiRing .rgFg{fill:none;stroke:#16A34A;stroke-width:5;stroke-linecap:round;
+    stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset .16s linear}
+  .aiRing .rgTx{font-size:12.5px;font-weight:900;color:#15803D;line-height:1.3}
+  .aiRing.rgLive .rgFg{stroke:#22C55E}
+  .aiRing.rgLive .rgBg{stroke:rgba(255,255,255,.22)}
+  .aiRing.rgLive .rgTx{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+  #menuFullRing{margin:2px 0 10px 2px}
+  /* ==== /v147 green ring css ==== */
 </style>
 </head>
 <body>
@@ -1085,7 +1103,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.6</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.7</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1295,6 +1313,12 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="menuFullTopClose">✕ 닫기</button>
   </div>
   <div id="menuFullScroll">
+    <!-- ==== v147 green ring — 메뉴판 사진을 읽는 동안 초록 동그라미가 채워진다 ==== -->
+    <div class="aiRing" id="menuFullRing" hidden aria-live="polite">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="menuFullRingFg" cx="22" cy="22" r="18"></circle></svg>
+      <span class="rgTx" id="menuFullRingTx">🍽️ 메뉴판을 읽고 있어요 · 0%</span>
+    </div>
+    <!-- ==== /v147 green ring ==== -->
     <div id="menuFullList"></div>
     <div id="menuFullOpts"></div>
     <div id="menuFullOptTx" hidden></div>
@@ -1329,6 +1353,12 @@ window.addEventListener('unhandledrejection', function(e){
 <div id="liveFullModal" hidden>
   <video id="liveFullVideo" autoplay playsinline muted></video>
   <div id="liveFullScroll">
+    <!-- ==== v147 green ring — 라이브 설명을 기다리는 동안 카메라 위에서 채워진다 ==== -->
+    <div class="aiRing rgLive" id="liveFullRing" hidden aria-live="polite">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="liveFullRingFg" cx="22" cy="22" r="18"></circle></svg>
+      <span class="rgTx" id="liveFullRingTx">👀 이 화면을 보고 있어요 · 0%</span>
+    </div>
+    <!-- ==== /v147 green ring ==== -->
     <p id="liveFullHint">👀 이 화면 설명을 누르면 지금 비추는 것을 말로 설명해 드려요</p>
     <p id="liveFullText" hidden></p>
   </div>
@@ -1386,6 +1416,12 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
       <div id="aiResultBox" hidden>
+        <!-- ==== v147 green ring — 사진을 AI 가 읽는 동안 초록 동그라미가 채워진다 ==== -->
+        <div class="aiRing" id="aiRing" hidden aria-live="polite">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="aiRingFg" cx="22" cy="22" r="18"></circle></svg>
+          <span class="rgTx" id="aiRingTx">📷 사진을 읽고 있어요 · 0%</span>
+        </div>
+        <!-- ==== /v147 green ring ==== -->
         <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
         <div id="aiMapRow" hidden style="margin-bottom:10px">
           <button type="button" id="aiMapBtn" style="width:100%;border:1.5px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:13px;font-weight:900;padding:10px 12px;cursor:pointer">🗺️ 지도에서 보기</button>
@@ -1552,6 +1588,60 @@ window.addEventListener('unhandledrejection', function(e){
   try { Native.tts = !!B.ttsAvailable(); } catch(e){}
   try { Native.sr = !!B.speechAvailable(); } catch(e){}
   try { Native.translate = !!B.translateAvailable(); } catch(e){}
+
+  /* ==== v147 prefs — tests/key_persist_photo_v147.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 신고(2026-12-16): "업데이트할 때마다 key를 재설정해 줘야 하는 것 같은데 자동으로 설정 안 돼?"
+       · 앱을 업데이트(재설치)하면 WebView 의 localStorage 가 비워져 Gemini·Cloudflare 키가 사라진다
+       · 그래서 키·AI 설정은 앱의 SharedPreferences(jb_ai_prefs)에도 같이 적어 두고,
+         페이지가 부팅할 때 localStorage 가 비어 있으면 기기에서 그대로 되살린다
+       · 이 블록은 2번 <script> 보다 먼저 도는 1번 블록에 있어서, AI 코드가 키를 읽기 전에 복원된다 */
+  var JB_PREF_KEYS = ['gemini_key_v1', 'ai_key_gemini', 'ai_key_cloudflare', 'ai_cf_account_v1',
+                      'ai_provider_v1', 'ai_onboard_shown_at', 'ai_onboard_done_v1',
+                      'ai_cf_license_v1', 'ai_clean_ai_v1'];
+  var jbPrefsReady = !!(B && B.savePref && B.loadAllPrefs);
+  // 한 칸을 기기에 적어 둔다 (빈 값이면 지운다)
+  function jbPrefSave(k, v){
+    var key = String(k == null ? '' : k);
+    if(!key) return false;
+    try{
+      if(jbPrefsReady) B.savePref(key, String(v == null ? '' : v));
+      return true;
+    }catch(e){ return false; }
+  }
+  function jbPrefRemove(k){
+    var key = String(k == null ? '' : k);
+    if(!key) return false;
+    try{
+      if(jbPrefsReady && B.removePref) B.removePref(key);
+      else if(jbPrefsReady) B.savePref(key, '');
+      return true;
+    }catch(e){ return false; }
+  }
+  // localStorage 가 비었을 때만 기기에 적어 둔 값으로 채운다 (지금 화면 값을 덮어쓰지 않는다)
+  function jbPrefRestore(){
+    if(!jbPrefsReady) return 0;
+    var raw = '';
+    try{ raw = B.loadAllPrefs() || '{}'; }catch(e){ return 0; }
+    var all = null;
+    try{ all = JSON.parse(raw); }catch(e){ return 0; }
+    if(!all || typeof all !== 'object') return 0;
+    var filled = 0;
+    for(var i = 0; i < JB_PREF_KEYS.length; i++){
+      var k = JB_PREF_KEYS[i];
+      var v = all[k];
+      if(typeof v !== 'string' || !v) continue;
+      try{
+        if(!localStorage.getItem(k)){ localStorage.setItem(k, v); filled++; }
+      }catch(e){}
+    }
+    return filled;
+  }
+  Native.savePref = jbPrefSave;
+  Native.removePref = jbPrefRemove;
+  Native.restorePrefs = jbPrefRestore;
+  Native.prefsReady = jbPrefsReady;
+  try{ if(jbPrefsReady) jbPrefRestore(); }catch(e){}   // AI 코드가 키를 읽기 전에 되살린다
+  /* ==== /v147 prefs ==== */
 
   var handlers = {};
   function on(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); }
@@ -3457,6 +3547,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       if(cleanSpeechPref) localStorage.removeItem('ai_clean_v1');
       else localStorage.setItem('ai_clean_v1', '0');
+      if(typeof aiPrefNative === 'function') aiPrefNative('ai_clean_v1', cleanSpeechPref ? '1' : '0');
     }catch(e){}
     paintCleanSettings();
   }
@@ -3465,6 +3556,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       localStorage.setItem('ai_clean_ai_v1', aiCleanPref ? '1' : '0');
       localStorage.setItem('ai_clean_off_v127', '1');   // 이행은 이미 했다 — 다시 기본값으로 되돌리지 않는다
+      if(typeof aiPrefNative === 'function') aiPrefNative('ai_clean_ai_v1', aiCleanPref ? '1' : '0');
     }catch(e){}
     paintCleanSettings();
   }
@@ -5710,14 +5802,17 @@ window.addEventListener('unhandledrejection', function(e){
     return map[code] || 'eng';
   }
 
-  function resizePhoto(file, rotDeg){
+  function resizePhoto(file, rotDeg, opt){
     return new Promise(function(resolve, reject){
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function(){
         URL.revokeObjectURL(url);
         var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-        var maxD = 1600;
+        // v147: AI 로 보내는 사진은 1024px · 0.82 로 작게 (사진 번역 OCR 은 예전처럼 1600px · 0.9)
+        var maxD = (opt && opt.maxDim) ? opt.maxDim : 1600;
+        var quality = (opt && opt.quality) ? opt.quality : 0.9;
+        var maxChars = (opt && opt.maxChars) ? opt.maxChars : 0;
         if(w > maxD || h > maxD){
           if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
           else{ w = Math.round(w * maxD / h); h = maxD; }
@@ -5731,12 +5826,44 @@ window.addEventListener('unhandledrejection', function(e){
         ctx.translate(cw / 2, ch / 2);
         ctx.rotate(deg * Math.PI / 180);
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
-        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.9), w: cw, h: ch });
+        resolve({ dataUrl: aiJpegFit(c, maxChars, quality), w: cw, h: ch });
       };
       img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('img_load')); };
       img.src = url;
     });
   }
+
+  /* ==== v147 photo-fit — tests/key_persist_photo_v147.py 가 이 블록을 그대로 실행해 검사한다 ====
+     사진 AI 가 안 되던 원인을 좀는 데 쓰는 두 가지
+       ① data URL("data:image/jpeg;base64,...") 통째로 들어와도 base64 만 쓰기
+       ② 너무 큰 사진은 다시 그려서 줄이기 — 2026-12-16 실측: 중계 서버에 base64 60만 자가 넘는
+          사진을 보내면 Gemini 503(high demand) 으로 떨어지는 일이 잦았고 100만 자는 매번 실패했다.
+          그래서 40만 자(약 300KB) 아래로 맞춘다 (작은 사진은 그대로 둔다) */
+  var AI_PHOTO_MAX_CHARS = 400000;
+  // 이미 그려 둔 canvas 를 필요하면 더 작게 다시 그려 JPEG data URL 로 돌려준다
+  function aiJpegFit(c, maxChars, quality){
+    var q = quality || 0.84;
+    var url = c.toDataURL('image/jpeg', q);
+    if(!maxChars || !url || url.length <= maxChars) return url;
+    var scales = [0.78, 0.62, 0.5, 0.42, 0.34];
+    for(var i = 0; i < scales.length; i++){
+      var s = scales[i];
+      var w = Math.max(1, Math.round(c.width * s)), h = Math.max(1, Math.round(c.height * s));
+      var c2 = document.createElement('canvas');
+      c2.width = w; c2.height = h;
+      c2.getContext('2d').drawImage(c, 0, 0, w, h);
+      url = c2.toDataURL('image/jpeg', Math.max(0.56, q - 0.06 * (i + 1)));
+      if(!url || url.length <= maxChars) return url;
+    }
+    return url;   // 끝까지 줄여도 크면 마지막 값으로 (그래도 안 되면 중계로 넘어간다)
+  }
+  // "data:image/jpeg;base64,AAAA" → "AAAA"  (이미 base64 만 있으면 그대로)
+  function aiB64Of(dataUrl){
+    var s = String(dataUrl == null ? '' : dataUrl);
+    var cut = s.indexOf(',');
+    return (cut >= 0) ? s.slice(cut + 1) : s;
+  }
+  /* ==== /v147 photo-fit ==== */
 
   // tesseract.js 5 는 data.lines 를 바로 주기도 하고, blocks 안에만 넣어 주기도 한다
   function collectLines(data){
@@ -6951,6 +7078,26 @@ window.addEventListener('unhandledrejection', function(e){
   // (Gemini 키는 워커 쪽에만 있고, 앱·웹에는 들어가지 않는다. 주소를 비우면 예전처럼 각자 키를 넣어야 한다.)
   var AI_PROXY_URL = 'https://june-bee-ai.junseongwon544.workers.dev';
 
+  /* ==== v147 ai-prefs — tests/key_persist_photo_v147.py 가 이 블록을 그대로 실행해 검사한다 ====
+     API 키·AI 설정은 localStorage 와 기기(SharedPreferences "jb_ai_prefs")에 **둘 다** 적는다.
+       · 앱을 업데이트하면 WebView 의 localStorage 가 비워지는데, 기기 쪽에 적어 둔 값은 남는다
+       · 부팅 복원은 1번 <script> 의 jbPrefRestore() — AI 코드가 키를 읽기 전에 채운다
+       · localStorage 쓰기는 부르는 쪽이 그대로 하고, 여기서는 기기 쪽만 같이 맞춰 준다
+         (이 함수가 없는 화면·시험 환경에서도 저장은 예전처럼 그대로 동작하게) */
+  function aiPrefNative(k, v){
+    var key = String(k == null ? '' : k), val = String(v == null ? '' : v);
+    if(!key || !val) return false;
+    try{ if(typeof AND !== 'undefined' && AND && AND.savePref) AND.savePref(key, val); }catch(e){}
+    return true;
+  }
+  function aiPrefNativeRemove(k){
+    var key = String(k == null ? '' : k);
+    if(!key) return false;
+    try{ if(typeof AND !== 'undefined' && AND && AND.removePref) AND.removePref(key); }catch(e){}
+    return true;
+  }
+  /* ==== /v147 ai-prefs ==== */
+
   try{
     var savedAiKey = localStorage.getItem('gemini_key_v1') || '';
     if(aiKeyInput && savedAiKey) aiKeyInput.value = savedAiKey;
@@ -7082,6 +7229,7 @@ window.addEventListener('unhandledrejection', function(e){
     syncAiProviderUi(true);
     aiProviderSel.addEventListener('change', function(){
       try{ localStorage.setItem('ai_provider_v1', this.value); }catch(e){}
+      try{ if(typeof aiPrefNative === 'function') aiPrefNative('ai_provider_v1', this.value); }catch(e){}
       syncAiProviderUi(true);
     });
   }
@@ -7220,6 +7368,19 @@ window.addEventListener('unhandledrejection', function(e){
           if(p === 'cloudflare') localStorage.removeItem('ai_cf_account_v1');
         }
       }catch(e){}
+      try{
+        if(typeof aiPrefNative === 'function'){
+          if(k){
+            aiPrefNative('ai_key_' + p, k);
+            if(p === 'gemini') aiPrefNative('gemini_key_v1', k);
+            if(p === 'cloudflare') aiPrefNative('ai_cf_account_v1', acc);
+          }else if(typeof aiPrefNativeRemove === 'function'){
+            aiPrefNativeRemove('ai_key_' + p);
+            if(p === 'gemini') aiPrefNativeRemove('gemini_key_v1');
+            if(p === 'cloudflare') aiPrefNativeRemove('ai_cf_account_v1');
+          }
+        }
+      }catch(e){}
       aiKeyShown = k;
       // v119: 설정에서 직접 저장해도 메인 화면 칩·🔗 AI 연결 줄이 같이 바뀌게
       try{ if(typeof paintAiCleanChip === 'function') paintAiCleanChip(); }catch(e){}
@@ -7243,6 +7404,13 @@ window.addEventListener('unhandledrejection', function(e){
         localStorage.removeItem('ai_key_' + p);
         if(p === 'gemini') localStorage.removeItem('gemini_key_v1');
         if(p === 'cloudflare') localStorage.removeItem('ai_cf_account_v1');
+      }catch(e){}
+      try{
+        if(typeof aiPrefNativeRemove === 'function'){
+          aiPrefNativeRemove('ai_key_' + p);
+          if(p === 'gemini') aiPrefNativeRemove('gemini_key_v1');
+          if(p === 'cloudflare') aiPrefNativeRemove('ai_cf_account_v1');
+        }
       }catch(e){}
       aiKeyShown = '';
       if(aiKeyInput) aiKeyInput.value = '';
@@ -7271,6 +7439,7 @@ window.addEventListener('unhandledrejection', function(e){
           body: JSON.stringify({prompt:'agree'})
         }).then(function(r){ return r.text(); }).then(function(){
           try{ localStorage.setItem('ai_cf_license_v1', '1'); }catch(e){}
+          try{ if(typeof aiPrefNative === 'function') aiPrefNative('ai_cf_license_v1', '1'); }catch(e){}
           aiCheckConnection();
         }, function(err){
           aiSetConnStatus('❌ 라이선스 동의 실패 · ' + aiErrorText(err), 'err');
@@ -7289,6 +7458,9 @@ window.addEventListener('unhandledrejection', function(e){
   // Gemini 기본 모델은 Google 의 최신 고속·저비용 모델(gemini-3.5-flash-lite).
   // 모델 이름이 바뀌거나 지원 종료(404·unsupported·deprecated)되면 아래 순서로 자동 재시도한다.
   var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
+  // v147: 사진(카메라·앨범·라이브·메뉴판)은 '사진을 받는' 모델을 먼저 본다.
+  //   글은 되는데 사진만 안 되던 원인 중 하나가 가벼운 lite 모델의 이미지 거절이었다 — 사진일 때는 순서를 바꿔 본다.
+  var GEMINI_VISION_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
   function aiErrorText(err){
     if(!err) return '알 수 없는 오류';
     var m = String(err.apiMessage || err.message || '').trim();
@@ -7311,7 +7483,11 @@ window.addEventListener('unhandledrejection', function(e){
     var maxTok = (opts && opts.maxTokens) ? opts.maxTokens : 900;
     var prov = getAiProvider();
     var key = getAiKey(prov);
-    var img = imageB64 || '';
+    // v147: 사진은 data URL("data:image/jpeg;base64,...") 통째로 들어올 수도 있다 — base64 부분만 쓴다
+    var img = String(imageB64 == null ? '' : imageB64).trim();
+    if(img.indexOf(',') >= 0 && img.slice(0, 5) === 'data:') img = img.slice(img.indexOf(',') + 1);
+    img = img.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+    var hasImg = !!img;
     var useProxy = aiUsingProxy(prov, key);
     if(!useProxy && !key) return Promise.reject(new Error('no_key'));
     // 서버가 돌려준 오류를 그대로 보존한다 (키 오류·한도·모델 없음 등을 화면에 보여 주기 위해)
@@ -7334,20 +7510,38 @@ window.addEventListener('unhandledrejection', function(e){
       err.model = model || '';
       return err;
     }
+    // 모델이 붐빌 때(429·5xx) 돌려주는 오류 — 다음 모델·중계로 넘어가 볼 만하다
+    function aiBusyStatus(status, msg){
+      var s = status || 0;
+      if(s === 429 || s === 500 || s === 502 || s === 503 || s === 504) return true;
+      var m = String(msg == null ? '' : msg).toLowerCase();
+      return m.indexOf('high demand') >= 0 || m.indexOf('overloaded') >= 0 ||
+             m.indexOf('unavailable') >= 0 || m.indexOf('try again later') >= 0;
+    }
     var req;
     // 중계 서버 — 자기 키(Gemini)로 답한다. 키를 넣지 않은 사람의 기본값이고, 내 키가 막혔을 때의 폴백이다.
-    function proxyReq(){
+    // v147: 중계 서버는 모델이 붐빌 때 502·503(high demand)을 돌려준다 — 한 번은 다시 시도한다
+    //       (전에는 한 번 실패하면 그대로 "연결에 실패했어요"가 떴다 — 사진 요청은 더 자주 실패했다)
+    function proxyReq(attempt){
+      var n = attempt || 0;
       return fetch(AI_PROXY_URL, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({provider: 'gemini', prompt: prompt, imageBase64: img})
       }).then(readJson).then(function(o){
-        if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
+        if(!o.res.ok || (o.data && o.data.error)){
+          var pe = apiError(o.res, o.data, o.raw);
+          if(n < 1 && aiBusyStatus(pe.status, pe.apiMessage)) return proxyReq(n + 1);
+          throw pe;
+        }
         return (o.data && (o.data.text || o.data.answer)) || '';
+      }, function(netErr){
+        if(n < 1) return proxyReq(n + 1);     // 네트워크가 잠깐 끊긴 것일 수 있다
+        throw netErr;
       });
     }
     if(useProxy){
-      req = proxyReq();
+      req = proxyReq(0);
     }else if(prov === 'cloudflare'){
       // v127: Cloudflare Workers AI — Account ID + API Token 으로 직접 부른다
       //   https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}
@@ -7398,6 +7592,7 @@ window.addEventListener('unhandledrejection', function(e){
         return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
       });
     }else{
+      var models = hasImg ? GEMINI_VISION_MODELS : GEMINI_MODELS;
       var parts = [{text: prompt}];
       if(img){ parts.push({inlineData:{mimeType:'image/jpeg', data: img}}); }
       // 모델이 없거나 지원 종료면 다음 모델로 한 번 더 시도한다
@@ -7410,8 +7605,20 @@ window.addEventListener('unhandledrejection', function(e){
                m.indexOf('no longer') >= 0 || m.indexOf('does not exist') >= 0 ||
                m.indexOf('invalid model') >= 0;
       }
+      // v147: 사진이 붙었을 때만 터지는 오류 — 글은 되는데 카메라·앨범·라이브·메뉴판이 안 되던 자리.
+      //   가벼운 lite 모델이 이미지를 거절하거나(400 INVALID_ARGUMENT · image/vision/media), 형식·크기 문제를
+      //   돌려주면 '모델이 없음'이 아니어도 다음(사진을 받는) 모델로 넘어가 본다.
+      function isImageTrouble(err){
+        if(!hasImg || !err) return false;
+        var s = (err.status || 0), m = String(err.apiMessage || err.message || '').toLowerCase();
+        if(s === 400 || s === 415 || s === 422 || s === 413) return true;
+        return m.indexOf('image') >= 0 || m.indexOf('vision') >= 0 || m.indexOf('media') >= 0 ||
+               m.indexOf('inline') >= 0 || m.indexOf('modality') >= 0 ||
+               m.indexOf('payload') >= 0 || m.indexOf('too large') >= 0 ||
+               m.indexOf('invalid argument') >= 0 || m.indexOf('unable to process') >= 0;
+      }
       function tryGemini(idx){
-        var model = GEMINI_MODELS[idx];
+        var model = models[idx];
         var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
         return fetch(url, {
           method:'POST',
@@ -7423,7 +7630,9 @@ window.addEventListener('unhandledrejection', function(e){
         }).then(readJson).then(function(o){
           if(!o.res.ok || (o.data && o.data.error)){
             var err = apiError(o.res, o.data, o.raw, model);
-            if(isModelGone(err) && idx + 1 < GEMINI_MODELS.length) return tryGemini(idx + 1);
+            err.imageRequest = hasImg;
+            var next = isModelGone(err) || isImageTrouble(err) || aiBusyStatus(err.status, err.apiMessage);
+            if(next && idx + 1 < models.length) return tryGemini(idx + 1);
             throw err;
           }
           var d = o.data;
@@ -7437,18 +7646,22 @@ window.addEventListener('unhandledrejection', function(e){
         });
       }
       req = tryGemini(0).then(function(t){
-        // 세 모델 모두 없는 경우까지 왔는데 답도 비었으면 오류로 본다
+        // 모든 모델을 다 돌아 봤는데 답도 비었으면 오류로 본다
         return t;
       });
     }
     // v119: 앱(Pro)에서 내 키가 401·403·429(키 오류·권한·한도)로 막히면 딱 한 번 중계 서버로 넘어간다
     //       (키가 틀렸거나 무료 한도를 다 써도 앱이 멈추지 않게).
     //       웹(무료)에서는 넘어가지 않는다 — 아무 키나 넣어 중계를 공짜로 쓰는 길을 막는다.
+    // v147: 사진 요청은 그 자체가 실패하면(모델이 이미지를 못 받거나 형식·크기 문제) 앱에서만 중계로 넘어간다.
+    //       중계 서버는 사진을 그대로 받아 답하는 것을 확인했다 — 카메라·앨범·라이브·메뉴판이 멈추지 않게.
     if(!useProxy && AI_PROXY_URL && aiIsApp()){
       req = req.catch(function(err){
-        if(!aiFallbackNeeded(err && err.status, err && (err.apiMessage || err.message))) throw err;
+        var fallback = aiFallbackNeeded(err && err.status, err && (err.apiMessage || err.message));
+        if(hasImg) fallback = true;          // 사진 요청은 어떤 사유든 한 번은 중계로 (앱에서만)
+        if(!fallback) throw err;
         aiNoteProxyFallback();
-        return proxyReq();
+        return proxyReq(0);
       });
     }
     return req.then(function(t){ return String(t == null ? '' : t).trim(); });
@@ -7530,6 +7743,10 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       localStorage.setItem(AI_ONBOARD_FLAG, '1');                                  // 예전 표시와 같이
       localStorage.setItem(AI_ONBOARD_AT, String(Date.now()));                     // v123: 지금 시각
+      if(typeof aiPrefNative === 'function'){                                     // v147: 기기에도 같이
+        aiPrefNative(AI_ONBOARD_FLAG, '1');
+        aiPrefNative(AI_ONBOARD_AT, String(Date.now()));
+      }
     }catch(e){}
   }
   // v123 준 요청(2026-12-15): "안내는 맨 처음 한 번, 그리고 1주일에 한 번씩"
@@ -7612,6 +7829,10 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       localStorage.setItem('gemini_key_v1', k);
       localStorage.setItem('ai_key_gemini', k);
+      if(typeof aiPrefNative === 'function'){                 // v147: 기기에도 같이 (업데이트해도 키가 남게)
+        aiPrefNative('gemini_key_v1', k);
+        aiPrefNative('ai_key_gemini', k);
+      }
     }catch(e){}
     aiOnboardMarked();
     try{ if(typeof aiKeyShown !== 'undefined') aiKeyShown = k; }catch(e){}
@@ -7627,6 +7848,10 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       localStorage.removeItem('gemini_key_v1');
       localStorage.removeItem('ai_key_gemini');
+      if(typeof aiPrefNativeRemove === 'function'){           // v147: 기기에 적어 둔 것도 지운다
+        aiPrefNativeRemove('gemini_key_v1');
+        aiPrefNativeRemove('ai_key_gemini');
+      }
     }catch(e){}
     aiOnboardMarked();
     try{ if(typeof aiKeyShown !== 'undefined') aiKeyShown = ''; }catch(e){}
@@ -8039,6 +8264,56 @@ window.addEventListener('unhandledrejection', function(e){
     return s;
   }
 
+  /* ==== v147 ai-ring — tests/key_persist_photo_v147.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "카메라 앨범 라이브 메뉴 AI 인식할 때 진행 과정을 동글랗게 초록색으로 채워 가는 마크를 달아 줄래?"
+       · 실제 진행률은 알 수 없으니 90% 까지 천천히 차오르고, 답이 오면 100% 로 채운 뒤 사라진다
+       · 오류·취소 때는 바로 숨는다 (AI 를 기다리는 세 화면이 같은 함수를 쓴다) */
+  var AI_RING_LEN = 113.1;                 // 반지름 18 원의 둘레 (CSS stroke-dasharray 와 같다)
+  var aiRingTimers = {};
+  function aiRingPaint(id, pct){
+    var p = Math.max(0, Math.min(100, Number(pct) || 0));
+    var fg = $(id + 'Fg');
+    if(fg) fg.setAttribute('style', 'stroke-dashoffset:' + (AI_RING_LEN * (1 - p / 100)).toFixed(1));
+    var tx = $(id + 'Tx');
+    if(tx){
+      var cap = tx.getAttribute('data-cap') || '';
+      tx.textContent = (cap ? cap + ' · ' : '') + Math.round(p) + '%';
+    }
+    return p;
+  }
+  function aiRingStop(id){
+    if(aiRingTimers[id]){ clearInterval(aiRingTimers[id]); delete aiRingTimers[id]; }
+  }
+  function aiRingStart(id){
+    aiRingStop(id);
+    var pct = 0;
+    aiRingPaint(id, 0);
+    aiRingTimers[id] = setInterval(function(){
+      pct = pct + Math.max(0.7, (90 - pct) * 0.09);
+      if(pct > 90) pct = 90;
+      aiRingPaint(id, pct);
+    }, 160);
+  }
+  function aiRingShow(id){
+    var box = $(id);
+    if(!box) return false;
+    box.hidden = false;
+    aiRingStart(id);
+    return true;
+  }
+  function aiRingDone(id){
+    aiRingStop(id);
+    aiRingPaint(id, 100);
+    setTimeout(function(){ aiRingHide(id); }, 260);
+  }
+  function aiRingHide(id){
+    aiRingStop(id);
+    var box = $(id);
+    if(box) box.hidden = true;
+    aiRingPaint(id, 0);
+  }
+  /* ==== /v147 ai-ring ==== */
+
   function askAi(question, opts){
     var q = (question || '').trim();
     var o = opts || {};
@@ -8064,6 +8339,8 @@ window.addEventListener('unhandledrejection', function(e){
     var curPack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
     aiAns.dataset.empty = '0';
     aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
+    // v147: 사진(카메라·앨범·라이브)이면 기다리는 동안 초록 동그라미가 채워진다
+    if(o.photo) aiRingShow('aiRing');
     // v145: 전체화면 라이브 창의 흰 글씨에도 같은 안내/답이 뜨게
     if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullThinking();
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
@@ -8083,12 +8360,14 @@ window.addEventListener('unhandledrejection', function(e){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
+      aiRingDone('aiRing');               // v147: 초록 동그라미를 100% 로 채운 뒤 사라진다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang); }
     }).catch(function(err){
       paintAiMapBtn('');
+      aiRingHide('aiRing');               // v147: 실패하면 동그라미는 바로 숨긴다
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
@@ -8126,6 +8405,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(tx){ tx.textContent = liveFullLast; tx.hidden = !liveFullLast; }
     if(hint) hint.hidden = !!liveFullLast;
     if(liveFullLast){ var s = $('liveFullScroll'); if(s) s.scrollTop = 0; }
+    if(typeof aiRingHide === 'function') aiRingHide('liveFullRing');   // v147: 답이 왔으니 기다리던 동그라미는 사라진다
   }
   function liveFullOpen(){
     var m = $('liveFullModal');
@@ -8140,6 +8420,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = $('liveFullModal');
     liveFullOn = false;
     liveFullLast = '';
+    if(typeof aiRingHide === 'function') aiRingHide('liveFullRing');   // v147: 창을 닫으면 기다리던 동그라미도 정리
     if(m) m.hidden = true;
     try{ document.body.classList.remove('liveFullOpen'); }catch(e){}
     var tx = $('liveFullText'), hint = $('liveFullHint'), s = $('liveFullScroll');
@@ -8153,6 +8434,7 @@ window.addEventListener('unhandledrejection', function(e){
     var pack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
     if(tx){ tx.textContent = pack.thinking || '🤖 AI가 생각하고 있어요…'; tx.hidden = false; }
     if(hint) hint.hidden = true;
+    if(typeof aiRingShow === 'function') aiRingShow('liveFullRing');   // v147: 카메라 위에서 기다리는 동안 초록 동그라미가 채워진다
   }
   function liveFullVisible(){
     var m = $('liveFullModal');
@@ -8204,7 +8486,8 @@ window.addEventListener('unhandledrejection', function(e){
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(vid, 0, 0, w, h);
-    aiPhotoB64 = (c.toDataURL('image/jpeg', 0.84) || '').split(',')[1] || '';
+    // v147: 한 장이 너무 크면 중계·모델이 거절한다 — 40만 자(≈300KB) 아래로 맞춘다
+    aiPhotoB64 = aiB64Of(aiJpegFit(c, AI_PHOTO_MAX_CHARS, 0.84)) || '';
     return !!aiPhotoB64;
   }
   function startAiLive(){
@@ -8270,8 +8553,9 @@ window.addEventListener('unhandledrejection', function(e){
     stopAiLive();
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     aiPhotoPlace(file).then(function(place){
-      return resizePhoto(file).then(function(r){
-        aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
+      // v147: 사진 AI 는 1024px · 0.82 · base64 40만 자 이하로 (글자 인식용 1600px 과 따로)
+      return resizePhoto(file, 0, { maxDim: 1024, quality: 0.82, maxChars: AI_PHOTO_MAX_CHARS }).then(function(r){
+        aiPhotoB64 = aiB64Of(r.dataUrl) || '';
         if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
         // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
         try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
@@ -11117,6 +11401,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('aiResultBox')) q('aiResultBox').hidden = true;
       menuFailText(txt('menuReading'));
       if(typeof menuFullBusy === 'function') menuFullBusy();   // v142: 읽는 동안부터 큰 창에 안내
+      if(typeof aiRingShow === 'function') aiRingShow('menuFullRing');   // v147: 초록 동그라미로 진행 표시
       var lang = menuLang();
       var langName = '', homeName = '';
       try{ langName = langDisplayName(lang, 'en') || 'Thai'; }catch(e){ langName = 'Thai'; }
@@ -11131,6 +11416,7 @@ window.addEventListener('unhandledrejection', function(e){
         + ' Keep the order of the menu. At most 40 items.';
       callAiProvider(prompt, photo, { maxTokens:1500 }).then(function(raw){
         menuBusy = false;
+        if(typeof aiRingDone === 'function') aiRingDone('menuFullRing');   // v147: 100% 로 채운 뒤 사라진다
         var items = JB136.menuParseJson(raw);
         if(!items.length){
           menuFailText(''); toast(txt('menuFail'));
@@ -11144,6 +11430,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(typeof menuFullOpen === 'function') menuFullOpen();   // v142: 작은 상자 대신 전체화면 메뉴 번역판
       }).catch(function(err){
         menuBusy = false;
+        if(typeof aiRingHide === 'function') aiRingHide('menuFullRing');   // v147: 실패하면 바로 숨긴다
         menuFailText('');
         if(typeof menuFullFail === 'function') menuFullFail();
         var reason = '';
