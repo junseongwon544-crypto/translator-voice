@@ -444,6 +444,7 @@
         </select>
         <button type="button" class="mapbtn" id="mapToggleBtn" aria-label="지도" title="지도">🗺️ 지도</button>
         <button type="button" class="mapbtn" id="helpBtn" aria-label="사용법" title="사용법">📖 설명</button>
+        <button type="button" class="mapbtn" id="setBtn" aria-label="설정" title="설정">⚙️</button>
       </div>
     </div>
     <div class="langbar">
@@ -697,6 +698,19 @@
       </div>
     </div>
     <button type="button" class="proclose" id="packModalCloseBtn">닫기</button>
+  </div>
+</div>
+
+<!-- v118: ⚙️ 설정 — 말(음성인식) 보정 토글 -->
+<div class="promodal" id="setModal" hidden>
+  <div class="procard">
+    <h3>⚙️ 설정</h3>
+    <p>말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.</p>
+    <button type="button" class="dlgauto on" id="cleanSpeechBtn" style="margin-bottom:8px">🩹 말 보정 · 켜짐</button>
+    <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 10px">음…·어…·그… 같은 군더더기와 같은 말 두 번을 지우고, 자주 쓰는 말과 비슷하게 들린 문장은 그 문장으로 맞춰요. 숫자·이름·뜻은 건드리지 않아요.</div>
+    <button type="button" class="dlgauto" id="aiCleanBtn" style="margin-bottom:6px">🤖 AI로 말 고쳐서 번역 · 켜짐</button>
+    <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.</div>
+    <button type="button" class="proclose" id="setCloseBtn">닫기</button>
   </div>
 </div>
 
@@ -1574,12 +1588,15 @@
     }).catch(function(){});
   }
 
+  // v118: 방금 음성인식이 입력칸을 채웠는지 — 참이면 번역 전에 다듬고, 사람이 친 글은 그대로 둔다
+  var pendingSpeechClean = false;
+
   function translate(doSpeak, forcedFrom, forcedTo){
     var mySeq = ++seq;
-    var q = input.value.trim();
+    var rawQ = input.value.trim();
     errEl.hidden = true;
-    if(!q){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; return; }
-    var from = forcedFrom || ((sl === 'auto') ? detect(q) : sl);
+    if(!rawQ){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; pendingSpeechClean = false; return; }
+    var from = forcedFrom || ((sl === 'auto') ? detect(rawQ) : sl);
     var to = forcedTo || resolvedTarget(from);
     var flipped = false;
     if(from === to && to !== 'ko'){ to = 'ko'; flipped = true; }
@@ -1588,6 +1605,23 @@
     detectTag.textContent = '번역 중…';
     enReq++;
 
+    var fromSpeech = pendingSpeechClean;
+    pendingSpeechClean = false;
+    if(!fromSpeech || typeof polishSpeech !== 'function'){
+      runTranslate(rawQ, from, to, flipped, doSpeak, mySeq);
+      return;
+    }
+    // v118: 음성 문장은 다듬은 뒤에 번역한다 (기기 안 보정 → 설정에서 켜면 AI 보정)
+    polishSpeech(rawQ, from, !lockedListen, function(cleanQ){
+      if(mySeq !== seq) return;            // 그사이 다른 번역이 시작됐으면 버린다
+      var q = String(cleanQ || '').trim() || rawQ;
+      if(q !== input.value){ input.value = q; pristine = false; autoGrow(); }
+      runTranslate(q, from, to, flipped, doSpeak, mySeq);
+    });
+  }
+
+  // 다듬기가 끝난 문장을 실제로 번역한다 (translate 의 뒷부분 그대로)
+  function runTranslate(q, from, to, flipped, doSpeak, mySeq){
     translateQ(q, from, to, true)
       .then(function(text){
         if(mySeq !== seq) return;            // 사진 모드로 갔다 오면 늦게 온 번역은 버린다
@@ -2187,6 +2221,282 @@
   }
   /* ==== /v117 lock helpers ==== */
 
+  /* ==== v118 speech-clean helpers — tests/clean_v118.py 가 이 블록을 그대로 실행해 검사한다 ==== */
+  // v118: 음성인식이 받아쓴 문장을 번역 전에 한 번 다듬는다. (순수 함수 — 화면·기기 없이도 돈다)
+  //   · 군더더기(음…·어…·그…)와 같은 말 두 번(the the)을 지운다
+  //   · 자주 쓰는 말·최근 기록과 비슷하게 들린 문장(유사도 0.82 이상)이면 그 문장으로 맞춘다
+  //   · 숫자·이름·문장 뜻은 건드리지 않는다 — 지우는 건 아래 목록의 군더더기뿐이고,
+  //     숫자가 달라지면 다듬기를 통째로 취소한다
+  var CLEAN_SIM_MIN = 0.82;                    // 비슷한 문장으로 볼 최소 유사도
+  var CLEAN_SIM_MIN_LEN = 4;                   // 이보다 짧은 문장은 맞추지 않는다 (네/예 같은 대답 보호)
+  var CLEAN_PAUSE_RE = /[,，、.。…]/;           // 뒤에 쉼표·말줄임표가 붙은 그·저기·뭐·like 만 군더더기
+  var CLEAN_SOFT_KO = ['음', '어', '으', '아', '엄'];        // 그냥 빼도 뜻이 안 바뀌는 감탄사
+  var CLEAN_HARD_KO = ['그', '저기', '뭐', '저'];             // 쉼표·말줄임표가 붙었을 때만 군더더기
+  var CLEAN_EN = ['uh', 'uhm', 'um', 'umm', 'erm', 'hmm', 'hm'];   // 어디에 있어도 군더더기
+  var CLEAN_EN_START = ['ah', 'oh'];                              // 문장 첫머리일 때만 ('oh no' 는 뜻이 있다)
+
+  // 비교용 정규화 — 소문자로 만들고 공백·문장부호를 지운다 (숫자는 남긴다)
+  function cleanNorm(t){
+    return String(t == null ? '' : t).toLowerCase()
+      .replace(/[\s.,!?~…·'"“”‘’()\[\]{}:;\/\\\-–—_]+/g, '');
+  }
+  // 어떤 문자로 쓰였는지 — 한국어/영어/그 밖. 서로 다른 문자끼리는 문장을 맞추지 않는다
+  function cleanScript(t){
+    if(/[가-힣]/.test(t)) return 'ko';
+    if(/[A-Za-z]/.test(t)) return 'en';
+    return 'other';
+  }
+  // 레벤슈타인 거리 (두 문장을 몇 글자나 고쳐야 같은지)
+  function cleanLev(a, b){
+    var n = a.length, m = b.length, i, j;
+    if(!n) return m;
+    if(!m) return n;
+    var prev = [], cur;
+    for(j = 0; j <= m; j++) prev[j] = j;
+    for(i = 1; i <= n; i++){
+      cur = [i];
+      for(j = 1; j <= m; j++){
+        var cost = (a.charAt(i - 1) === b.charAt(j - 1)) ? 0 : 1;
+        var v = prev[j] + 1;
+        if(cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+        if(prev[j - 1] + cost < v) v = prev[j - 1] + cost;
+        cur[j] = v;
+      }
+      prev = cur;
+    }
+    return prev[m];
+  }
+  // 정규화한 두 문장의 레벤슈타인 비율 — 1이면 같은 문장, 0.82 이상이면 '비슷하게 들린 문장'
+  function cleanSim(a, b){
+    var x = cleanNorm(a), y = cleanNorm(b);
+    if(!x && !y) return 1;
+    if(!x || !y) return 0;
+    return 1 - (cleanLev(x, y) / Math.max(x.length, y.length));
+  }
+  // 자주 쓰는 말(custom_phrases_v1)과 최근 기록(recent_v1)의 문장들 — 맞춰 볼 후보
+  function cleanKnownSentences(){
+    var out = [], seen = {};
+    function add(t){
+      var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+      if(!s || s.length > 80) return;                 // 너무 긴 문장은 맞추지 않는다
+      var k = cleanNorm(s);
+      if(!k || k.length < CLEAN_SIM_MIN_LEN || seen[k]) return;
+      seen[k] = 1;
+      out.push(s);
+    }
+    try{
+      var raw = JSON.parse(localStorage.getItem('custom_phrases_v1') || '[]') || [];
+      for(var i = 0; i < raw.length; i++){
+        var it = raw[i];
+        add(typeof it === 'string' ? it : (it && it.t));
+      }
+    }catch(e){}
+    try{
+      var rec = JSON.parse(localStorage.getItem('recent_v1') || '[]') || [];
+      for(var j = 0; j < rec.length; j++){ if(rec[j] && rec[j].q) add(rec[j].q); }
+    }catch(e){}
+    return out.slice(0, 60);
+  }
+  // 다듬은 문장과 가장 비슷한 후보 — 0.82 미만이거나 같은 문장이면 '' (그대로 둔다)
+  function cleanNearestSentence(text){
+    var n = cleanNorm(text);
+    if(n.length < CLEAN_SIM_MIN_LEN) return '';
+    var list = cleanKnownSentences();
+    if(!list.length) return '';
+    var script = cleanScript(text), best = '', bestR = 0;
+    for(var i = 0; i < list.length; i++){
+      if(cleanScript(list[i]) !== script) continue;    // 한국어 문장을 영어 발음에 맞추지 않는다
+      var r = cleanSim(text, list[i]);
+      if(r > bestR){ bestR = r; best = list[i]; }
+    }
+    return (bestR >= CLEAN_SIM_MIN && cleanNorm(best) !== n) ? best : '';
+  }
+  // 토큰의 앞뒤 문장부호를 뗀 알맹이
+  function cleanCore(tok){
+    return String(tok == null ? '' : tok).toLowerCase()
+      .replace(/^[\s,，、.。!?…]+/, '').replace(/[\s,，、.。!?…]+$/, '');
+  }
+  // 군더더기·같은 말 두 번 지우기 (뜻이 있는 말은 남긴다)
+  function cleanStripFillers(text, ko, en){
+    var toks = String(text || '').split(/\s+/), i, core;
+    var drop = [];
+    for(i = 0; i < toks.length; i++) drop[i] = 0;
+    // 1) 바로 앞에 남긴 토큰과 같은 말이 이어질 때 — 하나만 남긴다 (그 그 그 / the the). 숫자는 건드리지 않는다
+    var lastKept = '';
+    for(i = 0; i < toks.length; i++){
+      core = cleanCore(toks[i]);
+      if(!core || /\d/.test(core)){ lastKept = core; continue; }
+      if(lastKept && core === lastKept){ drop[i] = 1; continue; }
+      lastKept = core;
+    }
+    var remain = 0;
+    for(i = 0; i < toks.length; i++){ if(!drop[i] && toks[i]) remain++; }
+    // 2) 문장 앞·중간의 군더더기 (문장이 통째로 비지 않게 최소 한 토큰은 남긴다)
+    for(i = 0; i < toks.length; i++){
+      if(drop[i] || !toks[i]) continue;
+      core = cleanCore(toks[i]);
+      if(!core) continue;
+      var take = false;
+      if(ko){
+        if(CLEAN_SOFT_KO.indexOf(core) !== -1) take = true;
+        // 그·저기·뭐·저 는 쉼표·말줄임표가 붙었을 때만 군더더기 ('그 사람'·'저기 있어요'는 뜻이 있다)
+        else if(CLEAN_HARD_KO.indexOf(core) !== -1 && CLEAN_PAUSE_RE.test(toks[i])) take = true;
+      }
+      if(en){
+        if(CLEAN_EN.indexOf(core) !== -1) take = true;
+        else if(i === 0 && CLEAN_EN_START.indexOf(core) !== -1) take = true;
+        // like 는 문장 첫머리에 쉼표·말줄임표를 달고 있을 때만 ('like, you know') — 'like I said'는 뜻이 있다
+        else if(i === 0 && core === 'like' && CLEAN_PAUSE_RE.test(toks[i])) take = true;
+      }
+      if(take && remain > 1){ drop[i] = 1; remain--; }
+    }
+    var out = [];
+    for(i = 0; i < toks.length; i++){ if(!drop[i] && toks[i]) out.push(toks[i]); }
+    return out.join(' ');
+  }
+  // 공백·문장부호 정리 — 앞뒤 공백, 연속 공백, 말줄임표, 쉼표 앞 공백
+  function cleanTidy(s){
+    var t = String(s == null ? '' : s);
+    t = t.replace(/…{2,}/g, '…').replace(/\.{3,}/g, '…');
+    t = t.replace(/\s+/g, ' ').trim();
+    t = t.replace(/\s+([,，、.。!?！？])/g, '$1');        // 쉼표·마침표 앞 공백
+    t = t.replace(/^[\s,，、.。·…!?~]+/, '');            // 앞머리에 남은 부호
+    t = t.replace(/\s{2,}/g, ' ').trim();
+    return t;
+  }
+  // 숫자만 뽑는다 — 다듬은 뒤에 숫자가 달라졌으면 다듬기를 취소한다
+  function cleanDigits(t){ return String(t == null ? '' : t).replace(/[^0-9]/g, ''); }
+
+  // 음성인식 원문 → 번역 전에 다듬은 문장 (넣은 text·lang 만 보고 정한다)
+  function cleanSpeech(text, lang){
+    var raw = String(text == null ? '' : text);
+    var base = cleanTidy(raw);
+    if(!base) return '';
+    var code = String(lang || '').toLowerCase().slice(0, 2);
+    var ko = /[가-힣]/.test(base) || code === 'ko';
+    var en = /[A-Za-z]/.test(base) || code === 'en';
+    var out = cleanTidy(cleanStripFillers(base, ko, en));
+    if(!out) out = base;                                   // 다 지워졌으면 원문 그대로
+    if(cleanDigits(out) !== cleanDigits(base)) return base; // 숫자가 달라졌으면 손대지 않는다
+    var near = '';
+    try{ near = cleanNearestSentence(out); }catch(e){ near = ''; }
+    if(near) out = cleanTidy(near);
+    if(cleanDigits(out) !== cleanDigits(base)) return base; // 맞춘 문장이 숫자를 바꿨으면 취소
+    return out || base;
+  }
+
+  // AI 로 말 고쳐서 번역 (선택 · 기본 꺼짐) — 실패하면 조용히 원문 그대로 쓴다
+  var AI_CLEAN_MS = 2500;                                  // 이 시간 안에 답이 없으면 원문으로
+  var AI_CLEAN_MAX_TOKENS = 300;
+  function aiCleanPrompt(text, lang){
+    return '다음은 음성인식이 받아쓴 문장이다. 말한 사람의 의도는 그대로 두고, 잘못 들린 단어·오타·군더더기만 고쳐 자연스러운 한 문장으로 만들어라. 설명 없이 고친 문장만 출력. 언어: '
+      + String(lang || 'auto') + '\n' + String(text == null ? '' : text);
+  }
+  // AI 답에서 첫 줄만 — 따옴표·접두어(고친 문장:)를 떼고, 너무 길면 자른다
+  function aiCleanFirstLine(ans){
+    var s = String(ans == null ? '' : ans).replace(/\r/g, '');
+    var lines = s.split('\n');
+    for(var i = 0; i < lines.length; i++){
+      var t = lines[i].trim();
+      if(!t) continue;
+      t = t.replace(/^(고친\s*문장|수정된\s*문장|정리된\s*문장|Answer|Output)\s*[:：]\s*/i, '');
+      t = t.replace(/^[`'"“”‘’]+/, '').replace(/[`'"“”‘’]+$/, '').trim();
+      if(t) return t.slice(0, 300);
+      break;
+    }
+    return '';
+  }
+  // callAiProvider 로 한 번 물어보고 첫 줄만 — 2.5초 안에 답이 없거나 실패하면 ''
+  function aiCleanSpeech(text, lang, cb){
+    var finished = false;
+    function finish(v){
+      if(finished) return;
+      finished = true;
+      try{ clearTimeout(timer); }catch(e){}
+      try{ cb(v || ''); }catch(e){}
+    }
+    var timer = setTimeout(function(){ finish(''); }, AI_CLEAN_MS);
+    var p;
+    try{ p = callAiProvider(aiCleanPrompt(text, lang), '', { maxTokens: AI_CLEAN_MAX_TOKENS }); }
+    catch(e){ finish(''); return; }
+    if(!p || typeof p.then !== 'function'){ finish(''); return; }
+    p.then(function(ans){ finish(aiCleanFirstLine(ans)); }, function(){ finish(''); });
+  }
+  // 음성 원문 한 줄을 다듬는다: 기기 안 보정(기본) → (켜져 있으면) AI 보정 → done(최종 문장)
+  //   allowAi=false 면 AI 를 쓰지 않는다 (켜놓기로 다음 문장을 듣는 중일 때)
+  function polishSpeech(text, lang, allowAi, done){
+    var raw = String(text == null ? '' : text);
+    var base = raw;
+    try{
+      var on = (typeof speechCleanOn === 'function') ? speechCleanOn() : true;
+      if(on && typeof cleanSpeech === 'function') base = cleanSpeech(raw, lang) || raw;
+    }catch(e){ base = raw; }
+    var wantAi = !!allowAi && (typeof aiSpeechCleanOn === 'function') && aiSpeechCleanOn()
+      && (typeof aiReady !== 'function' || aiReady());
+    if(!wantAi || typeof aiCleanSpeech !== 'function'){ done(base); return; }
+    aiCleanSpeech(base, lang, function(fixed){
+      var f = String(fixed || '').trim();
+      done(f || base);
+    });
+  }
+  /* ==== /v118 speech-clean helpers ==== */
+
+  /* ==== v118 clean-settings — tests/clean_v118.py 가 이 블록도 실행해 토글을 확인한다 ==== */
+  // ai_clean_v1     : 말 보정(기기 안 · 무료·오프라인) — 기본 켜짐
+  // ai_clean_ai_v1  : AI 로 말 고쳐서 번역 — 기본 켜짐 (준이 2026-12-15 결정 · 끄면 '0' 으로 저장)
+  var cleanSpeechPref = true, aiCleanPref = true;
+  try{ cleanSpeechPref = localStorage.getItem('ai_clean_v1') !== '0'; }catch(e){}
+  try{ aiCleanPref = localStorage.getItem('ai_clean_ai_v1') !== '0'; }catch(e){}
+  function speechCleanOn(){ return cleanSpeechPref; }
+  function aiSpeechCleanOn(){ return aiCleanPref; }
+  function paintCleanSettings(){
+    if(typeof $ !== 'function') return;
+    var a = $('cleanSpeechBtn'), b = $('aiCleanBtn');
+    if(a){
+      a.classList.toggle('on', cleanSpeechPref);
+      a.textContent = '🩹 말 보정 · ' + (cleanSpeechPref ? '켜짐' : '꺼짐');
+    }
+    if(b){
+      b.classList.toggle('on', aiCleanPref);
+      b.textContent = '🤖 AI로 말 고쳐서 번역 · ' + (aiCleanPref ? '켜짐' : '꺼짐');
+    }
+  }
+  function setSpeechCleanOn(v){
+    cleanSpeechPref = !!v;
+    try{
+      if(cleanSpeechPref) localStorage.removeItem('ai_clean_v1');
+      else localStorage.setItem('ai_clean_v1', '0');
+    }catch(e){}
+    paintCleanSettings();
+  }
+  function setAiSpeechCleanOn(v){
+    aiCleanPref = !!v;
+    try{
+      if(aiCleanPref) localStorage.removeItem('ai_clean_ai_v1');
+      else localStorage.setItem('ai_clean_ai_v1', '0');
+    }catch(e){}
+    paintCleanSettings();
+  }
+  /* ==== /v118 clean-settings ==== */
+
+  // ⚙️ 설정 열기/닫기 + 두 토글 배선
+  (function wireCleanSettings(){
+    if(typeof $ !== 'function') return;
+    var open = $('setBtn'), modal = $('setModal');
+    if(open && modal) open.addEventListener('click', function(){ modal.hidden = false; paintCleanSettings(); });
+    if(modal && $('setCloseBtn')) $('setCloseBtn').addEventListener('click', function(){ modal.hidden = true; });
+    if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) modal.hidden = true; });
+    if($('cleanSpeechBtn')) $('cleanSpeechBtn').addEventListener('click', function(){
+      setSpeechCleanOn(!cleanSpeechPref);
+      toast(cleanSpeechPref ? '말 보정을 켰어요 · 알아들은 대로 다듬어 번역해요' : '말 보정을 껐어요 · 들은 그대로 번역해요');
+    });
+    if($('aiCleanBtn')) $('aiCleanBtn').addEventListener('click', function(){
+      setAiSpeechCleanOn(!aiCleanPref);
+      toast(aiCleanPref ? 'AI로 말을 고쳐서 번역해요 · AI 사용량이 들어요' : 'AI 말 보정을 껐어요 · 기기 안 보정만 해요');
+    });
+    paintCleanSettings();
+  })();
+
   function startListen(w, isLocked, keepText){
     if(!SR){ toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'); clearMicLock(); return; }
     stopRecog();
@@ -2297,19 +2607,28 @@
       outLang.textContent = langInfo(fCode).name;
       out.textContent = foreignSaid;
       out.classList.remove('empty');
-      translateQ(foreignSaid, fCode, topLang, true).then(function(topTxt){
-        var cleanTop = (topTxt || '').trim();
-        if(cleanTop){
-          input.value = cleanTop;
-          pristine = false;
-          autoGrow();
-          if(autoRead) speakText(cleanTop, topLang);
-        }
-      }).catch(function(){ toast('번역을 못 했어요'); });
+      // v118: 다듬은 상대 말을 화면 아래에 보이고, 그 문장을 위 언어로 번역한다
+      var turnToTop = function(said){
+        var q = String(said == null ? '' : said).trim() || foreignSaid;
+        out.textContent = q;
+        translateQ(q, fCode, topLang, true).then(function(topTxt){
+          var cleanTop = (topTxt || '').trim();
+          if(cleanTop){
+            input.value = cleanTop;
+            pristine = false;
+            autoGrow();
+            if(autoRead) speakText(cleanTop, topLang);
+          }
+        }).catch(function(){ toast('번역을 못 했어요'); });
+      };
+      if(typeof polishSpeech === 'function') polishSpeech(foreignSaid, fCode, !lockedListen, turnToTop);
+      else turnToTop(foreignSaid);
       return;
     }
     if(!heard || !input.value.trim()) return;
     if(isWhisperHallucination(input.value)) return;        // v117: Whisper 무음 환각은 번역하지 않고 버린다
+    // v118: 방금 음성인식이 채운 입력칸이면 translate 안에서 다듬어 번역한다 (사람이 친 글은 그대로)
+    pendingSpeechClean = true;
     translate(true);
     lockTurn = false;
   }
@@ -2652,45 +2971,51 @@
     rememberHeard(q);
     stopRecog();
     clearTimeout(restartTimer);
-    input.value = q; autoGrow(); pristine = false;
-    out.classList.remove('empty');
-    detectTag.textContent = '번역 중…';
-    errEl.hidden = true;
-    enReq++;
-    translateQ(q, from, to, true).then(function(text){
-      out.textContent = text;
-      outLang.textContent = langInfo(to).name;
-      detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
-      last.q = q; last.text = text; last.to = to;
-      pushRecent(q, text);
-      showEnglish(q, from, to, enReq);
-      if(!autoRead){
-        if(dialogOn){
-          if(autoTurn) flipListen();
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(dialogStart, 350);
+    // v118: 자동 대화 모드도 음성 문장을 다듬은 뒤 번역한다 (들린 그대로 넘기지 않는다)
+    var runTurn = function(said){
+      var say = String(said == null ? '' : said).trim() || q;
+      input.value = say; autoGrow(); pristine = false;
+      out.classList.remove('empty');
+      detectTag.textContent = '번역 중…';
+      errEl.hidden = true;
+      enReq++;
+      translateQ(say, from, to, true).then(function(text){
+        out.textContent = text;
+        outLang.textContent = langInfo(to).name;
+        detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
+        last.q = say; last.text = text; last.to = to;
+        pushRecent(say, text);
+        showEnglish(say, from, to, enReq);
+        if(!autoRead){
+          if(dialogOn){
+            if(autoTurn) flipListen();
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(dialogStart, 350);
+          }
+          return;
         }
-        return;
-      }
-      speaking = true;
-      paintStopBtns();
-      speakText(text, to, function(){
-        speaking = false;
+        speaking = true;
         paintStopBtns();
+        speakText(text, to, function(){
+          speaking = false;
+          paintStopBtns();
+          if(dialogOn){
+            if(autoTurn) flipListen();
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(dialogStart, 350);
+          }
+        });
+      }).catch(function(){
+        out.textContent = say; errEl.hidden = false;
+        errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
         if(dialogOn){
-          if(autoTurn) flipListen();
           clearTimeout(restartTimer);
           restartTimer = setTimeout(dialogStart, 350);
         }
       });
-    }).catch(function(){
-      out.textContent = q; errEl.hidden = false;
-      errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
-      if(dialogOn){
-        clearTimeout(restartTimer);
-        restartTimer = setTimeout(dialogStart, 350);
-      }
-    });
+    };
+    if(typeof polishSpeech === 'function') polishSpeech(q, from, true, runTurn);
+    else runTurn(q);
   }
 
   function stopDialog(){
@@ -5414,7 +5739,9 @@
     }
     return m;
   }
-  function callAiProvider(prompt, imageB64){
+  function callAiProvider(prompt, imageB64, opts){
+    // opts.maxTokens — 답 길이 상한 (v118 말 고치기는 300, 기본 900)
+    var maxTok = (opts && opts.maxTokens) ? opts.maxTokens : 900;
     var prov = getAiProvider();
     var key = getAiKey(prov);
     var img = imageB64 || '';
@@ -5457,7 +5784,7 @@
       req = fetch('https://api.openai.com/v1/chat/completions', {
         method:'POST',
         headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
-        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:900})
+        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens: maxTok})
       }).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.choices && o.data.choices[0] && o.data.choices[0].message && o.data.choices[0].message.content) || '';
@@ -5469,7 +5796,7 @@
       req = fetch('https://api.anthropic.com/v1/messages', {
         method:'POST',
         headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:900, messages:[{role:'user', content: cContent}]})
+        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens: maxTok, messages:[{role:'user', content: cContent}]})
       }).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
@@ -5493,7 +5820,10 @@
         return fetch(url, {
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({contents:[{parts: parts}]})
+          // 답 길이 상한을 부르는 쪽이 정했을 때만 건다 (사진 번역은 예전처럼 AI 기본값)
+          body: JSON.stringify((opts && opts.maxTokens)
+            ? {contents:[{parts: parts}], generationConfig:{maxOutputTokens: maxTok}}
+            : {contents:[{parts: parts}]})
         }).then(readJson).then(function(o){
           if(!o.res.ok || (o.data && o.data.error)){
             var err = apiError(o.res, o.data, o.raw, model);
