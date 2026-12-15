@@ -1263,6 +1263,13 @@ window.addEventListener('unhandledrejection', function(e){
     font-size:12.5px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;cursor:pointer}
   .taxicopybtn:active{filter:brightness(.95)}
+  /* 블랙 다크 모드에서도 초록 글자가 읽히게 */
+  html[data-theme="dark"] #taxiCopyBanner{background:rgba(34,197,94,.16);border-color:#22c55e;color:#86efac}
+  html[data-theme="dark"] .taxicopybtn{background:rgba(34,197,94,.14);border-color:#22c55e;color:#86efac}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) #taxiCopyBanner{background:rgba(34,197,94,.16);border-color:#22c55e;color:#86efac}
+    :root:not([data-theme="light"]) .taxicopybtn{background:rgba(34,197,94,.14);border-color:#22c55e;color:#86efac}
+  }
   /* ---- 🆘 긴급·대사관 ---- */
   #sosCard{padding:12px;border:1.5px solid #dc2626;border-radius:16px;background:var(--card);margin:0 0 10px}
   #sosCountryName{margin:0 0 8px;font-size:14px;font-weight:900;color:#b91c1c;line-height:1.3}
@@ -15987,7 +15994,7 @@ window.addEventListener('unhandledrejection', function(e){
     var txt = (kind === 'addr')
       ? v161CopyT('taxiCopyAddrDone', "📋 주소 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", { v:val })
       : v161CopyT('taxiCopyNameDone', "📋 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", { v:val });
-    return '<span class="v161ico">' + (ok ? '📋' : '⚠️') + '</span>'
+    return (ok ? '' : '<span class="v161ico">⚠️</span>')
          + '<span class="v161tx">' + v161CopyEsc(txt) + '</span>';
   }
   function taxiCopyPaintBanner(kind, val, ok){
