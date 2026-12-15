@@ -700,6 +700,58 @@ window.addEventListener('unhandledrejection', function(e){
   .trlink .trgo{flex:0 0 auto;font-size:11px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
   .trnote{margin:10px 0 0;font-size:10.5px;font-weight:700;line-height:1.45;color:var(--sub)}
   /* ==== /v141 transit css ==== */
+  /* ==== v142 menu fullscreen css ====
+     준 요청(2026-12-15 23:47): "메뉴 사진 찍으면 메뉴 번역판이 전체화면으로 보이면 좋을 것 같아 글씨가 넘 작아"
+       · #aiModal 의 작은 상자에 갇히지 않고 화면을 꽉 채운다 (100vw × 100dvh · 여백 최소 · 모서리 0)
+       · 한국어 메뉴 이름 20px 800 · 현지어 원문 15px · 가격 15px 900 (+ 모국 통화 어림값)
+       · 한 줄 터치 높이 56px · 체크박스 26px · 수량 −/+ 44px · 아래 고정 줄 세 버튼 56px
+       · 이 창이 떠 있는 동안(body.menuFullOpen) 📺 전체화면·주문표 카드는 이 창 위로 온다 */
+  #menuFullModal{position:fixed;inset:0;z-index:1300;display:flex;flex-direction:column;
+    width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;box-sizing:border-box;
+    background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
+  #menuFullModal[hidden]{display:none}
+  body.menuFullOpen #bigShowModal{z-index:1400}
+  body.menuFullOpen #orderCardModal{z-index:1350}
+  #menuFullHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
+    padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+  #menuFullHeadTx{flex:1 1 auto;min-width:0}
+  #menuFullTitle{margin:0;font-size:19px;font-weight:900;line-height:1.25;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #menuFullSub{margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.35;color:var(--sub)}
+  #menuFullCount{flex:0 0 auto;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+    padding:0 10px;box-sizing:border-box;border-radius:999px;background:var(--soft);color:var(--accent-ink);
+    font-size:15px;font-weight:900}
+  #menuFullScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 10px}
+  .mfrow{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .mfrow:last-child{border-bottom:0}
+  .mfrow .mfk{flex:0 0 auto;width:26px;height:26px;margin:0;accent-color:#16a34a}
+  .mfrow .mftxt{flex:1 1 auto;min-width:0}
+  .mfrow .mfko{display:block;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+  .mfrow .mfnat{display:block;margin-top:2px;font-size:15px;font-weight:700;line-height:1.35;color:var(--sub);overflow-wrap:anywhere}
+  .mfrow .mfpr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+  .mfrow .mfloc{font-size:15px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  .mfrow .mfhome{font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .mfqty{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+  .mfqty button{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+  .mfqty button:active{filter:brightness(.94)}
+  .mfqty .q{min-width:24px;text-align:center;font-size:16px;font-weight:900;color:var(--ink)}
+  #menuFullOpts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  #menuFullOpts button{min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:10px 14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  #menuFullOpts button.on{border-color:#16a34a;background:rgba(22,163,74,.14);color:#15803d}
+  #menuFullNote{margin:6px 0 0;font-size:12px;font-weight:700;line-height:1.4;color:var(--sub)}
+  .mfload{padding:34px 8px;text-align:center;font-size:18px;font-weight:800;line-height:1.45;color:var(--ink)}
+  #menuFullBar{flex:0 0 auto;display:flex;gap:8px;background:var(--card);border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  #menuFullBar button{flex:1 1 0;min-width:0;min-height:56px;padding:10px 6px;border-radius:14px;
+    border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;
+    font-size:15px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #menuFullBar button:active{filter:brightness(.94)}
+  #menuFullOrderBtn{flex:1.5 1 0;border-color:#16a34a;background:#16a34a;color:#fff}
+  #menuFullRetakeBtn{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  #menuFullCloseBtn{background:transparent}
+  /* ==== /v142 menu fullscreen css ==== */
 </style>
 </head>
 <body>
@@ -941,7 +993,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.1</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.2</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1137,6 +1189,30 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 <!-- ==== /v136 🔍 크게 ==== -->
+
+<!-- ==== v142 🍽️ 메뉴 번역판 전체화면 — 메뉴판 사진을 읽으면 작은 상자 대신 화면 꽉 차게 열린다 ====
+     위 = 제목·안내·읽은 메뉴 수 / 가운데 = 큰 글씨 체크리스트 · 옵션 (스크롤)
+     아래 고정 줄 = 📋 주문표 크게 보기 · 📷 다시 찍기 · ✕ 닫기 -->
+<div id="menuFullModal" hidden>
+  <div id="menuFullHead">
+    <div id="menuFullHeadTx">
+      <h3 id="menuFullTitle">🍽️ 메뉴 번역판</h3>
+      <p id="menuFullSub">체크하고 수량·옵션을 고르세요</p>
+    </div>
+    <span id="menuFullCount">0</span>
+  </div>
+  <div id="menuFullScroll">
+    <div id="menuFullList"></div>
+    <div id="menuFullOpts"></div>
+    <p id="menuFullNote"></p>
+  </div>
+  <div id="menuFullBar">
+    <button type="button" id="menuFullOrderBtn">📋 주문표 크게 보기</button>
+    <button type="button" id="menuFullRetakeBtn">📷 다시 찍기</button>
+    <button type="button" id="menuFullCloseBtn">✕ 닫기</button>
+  </div>
+</div>
+<!-- ==== /v142 🍽️ 메뉴 번역판 전체화면 ==== -->
 
 <div class="promodal" id="aiModal" hidden>
   <div class="procard">
@@ -10209,18 +10285,10 @@ window.addEventListener('unhandledrejection', function(e){
          · 말하는 중 조각(interim)이 오면 큰 화면 원문 자리에 "🎙️ …" 로 바로바로 적는다 (window.JB138.interim) */
     var bsRot = 0;                                  // 글씨 회전각 (0 → 90 → 180 → 270 → 0)
     // 글씨가 한눈에 다 들어오게 크기를 다시 맞춘다 (회전해서 눕히면 쓸 수 있는 폭이 넓어진다)
-    /* v140: 상한을 140px 로 올리고, 실제로 쓸 수 있는 높이(글씨 상자 높이에서 원문 자리와 여백 24px 를 뺀 만큼)에
-       들어오는 가장 큰 크기를 찾는다. 짧은 단어·짧은 문장일수록 화면을 꽉 채운다.
-       회전해서 눕히면 폭·높이가 맞바뀌므로 같은 방법으로 다시 계산한다. */
-    var BS_MAX_FONT = 140, BS_MIN_FONT = 20;
-    // 지금 글씨 크기로 상자 안에 다 들어오는가 (세로로 넘침 · 낱말 하나가 폭을 넘침)
-    function bsTextFits(size, box){
-      bsText.style.fontSize = size + 'px';
-      var sh = bsText.scrollHeight, sw = bsText.scrollWidth;
-      if(box.h > 0 && typeof sh === 'number' && sh > box.h + 2) return false;
-      if(box.w > 0 && typeof sw === 'number' && sw > box.w + 2) return false;
-      return true;
-    }
+    /* v142: 준 요청 "확대에서 전체화면 바뀐 글씨가 너무 커. 처음이 좋아"
+       → v140 이 올렸던 140px 왕큰 글씨를 되돌리고, 처음(v138/v139)처럼 글자 수·폭으로 고른
+         크기를 그대로 쓴다 (JB136.bigFontPx · 최대 64px). 회전해서 눕히면 넓어진 폭으로 다시 고른다. */
+    var BS_MAX_FONT = 64, BS_MIN_FONT = 20;
     // 쓸 수 있는 상자 — 폭은 글씨 자리, 높이는 #bigShowWrap 높이 − 원문(#bigShowSrc) 자리 − 여백 24px
     function bsTextBox(){
       var wrap = q('bigShowWrap');
@@ -10232,27 +10300,11 @@ window.addEventListener('unhandledrejection', function(e){
       if(availH > 0 && availH < 40) availH = 40;      // 아주 작은 화면에서도 두 줄은 보이게
       return { w:avail, h:availH };
     }
+    // v142: 처음 크기 그대로 — 글자 수와 화면 폭으로 고른다 (JB136.bigFontPx · 상한 64px · 하한 20px)
     function fitBigShowFont(){
       if(!bsText) return 0;
       var box = bsTextBox();
-      var size;
-      var sh = bsText.scrollHeight;
-      if(box.h > 0 && typeof sh === 'number'){
-        // 140px 부터 — 넘치면 반씩 줄여 들어가는 가장 큰 크기를 찾는다
-        if(bsTextFits(BS_MAX_FONT, box)){
-          size = BS_MAX_FONT;
-        }else{
-          var lo = BS_MIN_FONT, hi = BS_MAX_FONT;
-          while(hi - lo > 1){
-            var mid = Math.round((lo + hi) / 2);
-            if(bsTextFits(mid, box)) lo = mid; else hi = mid;
-          }
-          size = lo;
-        }
-      }else{
-        // 아직 잴 수 없을 때(그리기 전)는 글자 수·폭으로 어림한다
-        size = JB136.bigFontPx(bsText.textContent || '', box.w);
-      }
+      var size = JB136.bigFontPx(bsText.textContent || '', box.w);
       if(size > BS_MAX_FONT) size = BS_MAX_FONT;
       if(size < BS_MIN_FONT) size = BS_MIN_FONT;
       bsText.style.fontSize = size + 'px';
@@ -10598,10 +10650,12 @@ window.addEventListener('unhandledrejection', function(e){
             var EMO = { mild:'🌶️', cilantro:'🌿', ice:'🧊', takeout:'🛍️' };
             b.textContent = (EMO[o.key] ? EMO[o.key] + ' ' : '') + txt('opt' + o.key);
             b.className = (menuOptKeys.indexOf(o.key) >= 0) ? 'on' : '';
+            try{ b.dataset.mfuOpt = o.key; }catch(e){}   // v142: 전체화면 메뉴판의 같은 칩과 손을 맞춘다
             b.addEventListener('click', function(){
               var at = menuOptKeys.indexOf(o.key);
               if(at >= 0) menuOptKeys.splice(at, 1); else menuOptKeys.push(o.key);
               b.className = (menuOptKeys.indexOf(o.key) >= 0) ? 'on' : '';
+              if(typeof mfuOptSync === 'function') mfuOptSync(o.key, menuOptKeys.indexOf(o.key) >= 0);
             });
             opts.appendChild(b);
           })(JB136.MENU_OPTS[k]);
@@ -10610,6 +10664,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('aiMenuHead')) q('aiMenuHead').textContent = txt('menuHead');
       if(q('aiMenuMakeBtn')) q('aiMenuMakeBtn').textContent = txt('orderMake');
       if(q('aiMenuNote')) q('aiMenuNote').textContent = txt('menuNote');
+      if(typeof menuFullPaint === 'function') menuFullPaint();   // v142: 전체화면 메뉴 번역판도 같이 그린다
     }
     function menuFailText(msg){
       var list = q('aiMenuList');
@@ -10641,6 +10696,7 @@ window.addEventListener('unhandledrejection', function(e){
       var box = q('aiMenuBox'); if(box) box.hidden = false;
       if(q('aiResultBox')) q('aiResultBox').hidden = true;
       menuFailText(txt('menuReading'));
+      if(typeof menuFullBusy === 'function') menuFullBusy();   // v142: 읽는 동안부터 큰 창에 안내
       var lang = menuLang();
       var langName = '', homeName = '';
       try{ langName = langDisplayName(lang, 'en') || 'Thai'; }catch(e){ langName = 'Thai'; }
@@ -10658,15 +10714,18 @@ window.addEventListener('unhandledrejection', function(e){
         var items = JB136.menuParseJson(raw);
         if(!items.length){
           menuFailText(''); toast(txt('menuFail'));
+          if(typeof menuFullFail === 'function') menuFullFail();
           return;
         }
         menuItems = items;
         menuOptKeys = [];
         if(menuItems.length) menuItems[0].sel = true;
         menuPaint();
+        if(typeof menuFullOpen === 'function') menuFullOpen();   // v142: 작은 상자 대신 전체화면 메뉴 번역판
       }).catch(function(err){
         menuBusy = false;
         menuFailText('');
+        if(typeof menuFullFail === 'function') menuFullFail();
         var reason = '';
         try{ reason = aiErrorText(err); }catch(e){ reason = ''; }
         toast(txt('menuFail') + (reason ? ' · ' + reason : ''));
@@ -10757,6 +10816,194 @@ window.addEventListener('unhandledrejection', function(e){
     fxPaintFx();
     fxLoadRates(false);
     setTimeout(function(){ try{ fxDetectGeo(0); }catch(e){} }, 1800);
+
+    /* ==== v142 menu fullscreen — tests/menu_fullscreen_v142.py 가 이 블록을 그대로 실행해 검사한다 ====
+       준 요청(2026-12-15 23:47): "메뉴 사진 찍으면 메뉴 번역판이 전체화면으로 보이면 좋을 것 같아 글씨가 넘 작아"
+         · 메뉴 체크리스트를 #aiModal 의 작은 상자에 가두지 않고 100vw × 100dvh 전체화면(#menuFullModal)으로 연다
+         · 한국어 메뉴 이름 20px 800 · 현지어 원문 15px · 가격 15px 900 (+ 모국 통화 어림값)
+         · 줄 터치 높이 56px · 체크박스 26px · 수량 −/+ 44px
+         · 아래 고정 줄 = 📋 주문표 크게 보기(📺 전체화면 주문표로) · 📷 다시 찍기 · ✕ 닫기
+       모양(글씨 크기·전체화면)은 위 <style> 의 'v142 menu fullscreen css' 블록이 맡는다. */
+    var menuFullOn = false;
+    // 이 창에서 쓰는 글자 — 앱 언어(uiLang)에 맞춰
+    var MFU_L10N = {
+      ko:{ title:'🍽️ 메뉴 번역판', sub:'체크하고 수량·옵션을 고르세요', retake:'📷 다시 찍기' },
+      en:{ title:'🍽️ Menu', sub:'Tick the dishes, then set quantity and options', retake:'📷 Retake' },
+      ja:{ title:'🍽️ メニュー', sub:'チェックして数量・オプションを選ぶ', retake:'📷 撮り直す' },
+      zh:{ title:'🍽️ 菜单', sub:'勾选菜品后选择数量和选项', retake:'📷 重拍' },
+      th:{ title:'🍽️ เมนู', sub:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', retake:'📷 ถ่ายใหม่' },
+      vi:{ title:'🍽️ Thực đơn', sub:'Tích món rồi chọn số lượng·tuỳ chọn', retake:'📷 Chụp lại' },
+      ru:{ title:'🍽️ Меню', sub:'Отметьте блюда, количество и опции', retake:'📷 Переснять' }
+    };
+    function mfuTxt(key){
+      var p = MFU_L10N[uiLang] || MFU_L10N.ko;
+      return (p && p[key]) || MFU_L10N.ko[key] || key;
+    }
+    function mfuPicked(){
+      var picked = [];
+      for(var i = 0; i < menuItems.length; i++){ if(menuItems[i].sel) picked.push(menuItems[i]); }
+      return picked;
+    }
+    // 가격 — 메뉴판에 적힌 그대로 + 모국 통화 어림값 (환율을 모르면 적힌 값만)
+    function mfuPrice(it){
+      var raw = String((it && it.price) || '').trim();
+      if(!raw) return { local:'', home:'' };
+      var local = raw, home = '';
+      try{
+        var pr = JB136.fxParsePrice(raw, fxLocalCur());
+        if(pr && pr.amount > 0){
+          local = JB136.fxAmtLabel(pr.amount, pr.cur);
+          var hc = fxHomeCur();
+          if(String(pr.cur).toUpperCase() !== String(hc).toUpperCase()){
+            var cv = JB136.fxConvert(pr.amount, pr.cur, hc, fxRatesNow(), fxManualRate());
+            if(cv && cv.amount > 0) home = JB136.fxApproxMark(uiLang) + ' ' + JB136.fxMoney(cv.amount, hc, uiLang);
+          }
+        }
+      }catch(e){}
+      return { local:local, home:home };
+    }
+    // 옵션 칩은 큰 창과 작은 상자 두 곳에 그려진다 — 한쪽을 누르면 다른 쪽도 같이 켜지게 맞춘다
+    function mfuOptSync(key, on){
+      var boxes = [q('menuFullOpts'), q('aiMenuOpts')];
+      for(var b = 0; b < boxes.length; b++){
+        var box = boxes[b];
+        if(!box || !box.children) continue;
+        for(var i = 0; i < box.children.length; i++){
+          var el = box.children[i];
+          if(el && el.dataset && el.dataset.mfuOpt === key) el.className = on ? 'on' : '';
+        }
+      }
+    }
+    function mfuOptButton(o){
+      var EMO = { mild:'🌶️', cilantro:'🌿', ice:'🧊', takeout:'🛍️' };
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = (EMO[o.key] ? EMO[o.key] + ' ' : '') + txt('opt' + o.key);
+      b.className = (menuOptKeys.indexOf(o.key) >= 0) ? 'on' : '';
+      try{ b.dataset.mfuOpt = o.key; }catch(e){}
+      b.addEventListener('click', function(){
+        var at = menuOptKeys.indexOf(o.key);
+        if(at >= 0){ menuOptKeys.splice(at, 1); mfuOptSync(o.key, false); }
+        else { menuOptKeys.push(o.key); mfuOptSync(o.key, true); }
+      });
+      return b;
+    }
+    // 큰 창의 한 줄 — 체크 · 한국어 이름(20px 800) · 현지어 원문(15px) · 가격(+모국 통화) · 수량 −/+ (44px)
+    function mfuRow(it){
+      var row = document.createElement('div'); row.className = 'mfrow';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.className = 'mfk'; cb.checked = !!it.sel;
+      cb.addEventListener('change', function(){ it.sel = !!this.checked; });
+      var box = document.createElement('div'); box.className = 'mftxt';
+      var kk = document.createElement('span'); kk.className = 'mfko';
+      kk.textContent = it.ko || it.native || '';
+      box.appendChild(kk);
+      if(it.ko && it.native){
+        var nt = document.createElement('span'); nt.className = 'mfnat'; nt.textContent = it.native;
+        box.appendChild(nt);
+      }
+      var pr = document.createElement('div'); pr.className = 'mfpr';
+      var pp = mfuPrice(it);
+      var l1 = document.createElement('span'); l1.className = 'mfloc'; l1.textContent = pp.local || '';
+      pr.appendChild(l1);
+      if(pp.home){ var l2 = document.createElement('span'); l2.className = 'mfhome'; l2.textContent = pp.home; pr.appendChild(l2); }
+      var qb = document.createElement('div'); qb.className = 'mfqty';
+      var mi = document.createElement('button'); mi.type = 'button'; mi.textContent = '−';
+      var qv = document.createElement('span'); qv.className = 'q'; qv.textContent = String(it.qty || 1);
+      var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+';
+      mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); });
+      pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); });
+      qb.appendChild(mi); qb.appendChild(qv); qb.appendChild(pl);
+      row.appendChild(cb); row.appendChild(box); row.appendChild(pr); row.appendChild(qb);
+      return row;
+    }
+    function mfuPaintHead(){
+      if(q('menuFullTitle')) q('menuFullTitle').textContent = mfuTxt('title');
+      if(q('menuFullSub')) q('menuFullSub').textContent = mfuTxt('sub');
+      if(q('menuFullCount')) q('menuFullCount').textContent = String(menuItems.length);
+      if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').textContent = mfuTxt('retake');
+      if(q('menuFullOrderBtn')) q('menuFullOrderBtn').textContent = txt('orderMake');
+      if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = txt('close');
+      if(q('menuFullNote')) q('menuFullNote').textContent = txt('menuNote');
+    }
+    // 큰 창 그리기 — menuPaint 가 작은 상자와 함께 부른다
+    function menuFullPaint(){
+      var list = q('menuFullList');
+      if(list){
+        list.innerHTML = '';
+        for(var i = 0; i < menuItems.length; i++) list.appendChild(mfuRow(menuItems[i]));
+      }
+      var opts = q('menuFullOpts');
+      if(opts){
+        opts.innerHTML = '';
+        for(var k = 0; k < JB136.MENU_OPTS.length; k++) opts.appendChild(mfuOptButton(JB136.MENU_OPTS[k]));
+      }
+      mfuPaintHead();
+    }
+    // 메뉴를 읽는 동안 — 작은 상자 대신 큰 창에 "읽고 있어요"를 띄운다
+    function menuFullBusy(){
+      var list = q('menuFullList');
+      if(list){
+        list.innerHTML = '<div class="mfload">' + txt('menuReading') + '</div>';
+        if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
+      }
+      if(q('menuFullCount')) q('menuFullCount').textContent = '·';
+      menuFullOpen();
+    }
+    // 못 읽었을 때 — 큰 창을 닫지 않고 안내를 띄워 📷 다시 찍기로 바로 이어지게
+    function menuFullFail(){
+      var list = q('menuFullList');
+      if(list){
+        list.innerHTML = '<div class="mfload">' + txt('menuFail') + '</div>';
+        if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
+      }
+      if(q('menuFullCount')) q('menuFullCount').textContent = '0';
+      menuFullOpen();
+    }
+    function menuFullOpen(){
+      var m = q('menuFullModal');
+      if(!m) return false;
+      m.hidden = false;
+      menuFullOn = true;
+      try{ if(document.body && document.body.classList) document.body.classList.add('menuFullOpen'); }catch(e){}
+      return true;
+    }
+    // 닫기 — 창을 닫고 여행 비서 화면으로 자연스럽게 돌아간다
+    function menuFullClose(){
+      var m = q('menuFullModal');
+      if(m) m.hidden = true;
+      menuFullOn = false;
+      try{ if(document.body && document.body.classList) document.body.classList.remove('menuFullOpen'); }catch(e){}
+      var ai = q('aiModal');
+      if(ai && ai.hidden) ai.hidden = false;
+      return true;
+    }
+    // 📷 다시 찍기 — 사진·목록을 비우고 카메라를 다시 연다 (새 사진이 붙으면 곧바로 다시 읽는다)
+    function menuFullRetake(){
+      menuFullClose();
+      menuItems = []; menuOptKeys = [];
+      orderForeign = ''; orderHome = '';
+      try{ aiPhotoB64 = ''; }catch(e){}
+      var th = q('aiThumb'); if(th) th.hidden = true;
+      var sbox = q('aiMenuBox'); if(sbox) sbox.hidden = true;
+      var small = q('aiMenuList'); if(small) small.innerHTML = '';
+      var big = q('menuFullList'); if(big) big.innerHTML = '';
+      if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
+      menuRun();                       // 사진이 비었으니 카메라가 바로 열린다 (v138 원스텝)
+      return true;
+    }
+    // 📋 주문표 크게 보기 — 주문표 글을 만들고 📺 전체화면(#bigShowModal)으로 바로 넘긴다
+    function menuFullOrder(){
+      if(!mfuPicked().length){ toast(txt('menuPick')); return false; }
+      menuOrder();                     // 주문표 글(현지어 + 모국어) 만들기
+      var oc = q('orderCardModal'); if(oc) oc.hidden = true;   // 카드는 건너뛰고 바로 전체화면으로
+      if(!orderForeign) return false;
+      openBigShow(orderForeign, orderHome, orderLang, false);
+      return true;
+    }
+    if(q('menuFullOrderBtn')) q('menuFullOrderBtn').addEventListener('click', menuFullOrder);
+    if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').addEventListener('click', menuFullRetake);
+    if(q('menuFullCloseBtn')) q('menuFullCloseBtn').addEventListener('click', menuFullClose);
+    /* ==== /v142 menu fullscreen ==== */
   })();
   /* ==== /v136 travel killer wiring ==== */
 })();

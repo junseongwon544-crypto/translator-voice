@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v140 검사 — 📷 사진찍기 카메라 권한 크래시 수정 + 📺 전체화면 왕큰 글씨(최대 140px) + 라벨 이름
+"""v140 검사 — 📷 사진찍기 카메라 권한 크래시 수정 + 📺 전체화면 글씨 크기 + 라벨 이름
 
 준 신고(2026-12-15 밤)
   ① "메뉴 사진찍기 누르면 카메라가 뜨게. 근데 누르면 어플이 꺼져"
@@ -11,8 +11,10 @@
        · startCameraCapture 는 Throwable 까지 잡고, 카메라 앱이 없으면 사진 선택기로 넘어간다
   ② "확대가 전체화면으로 글씨가 변경이 안 됐어" (+ 정정) "글씨를 확대에서 전체화면으로 아이콘 글씨를 바꾸자고"
      → 버튼 이름을 🔍 크게 / 🔍 확대 에서 📺 전체화면 으로 (6개 언어 · 주문표 큰 화면 버튼까지)
-       · 글씨 크기는 140px 상한까지, #bigShowWrap 높이에서 원문 자리·여백 24px 를 뺀 만큼에
-         들어오는 가장 큰 크기를 골라 화면을 꽉 채운다
+
+  ★ v142 정정 — 준 요청(2026-12-15 23:47) "확대에서 전체화면 바뀐 글씨가 너무 커. 처음이 좋아"
+     · v140 이 올렸던 140px 상한은 되돌렸다. 다시 처음(v138/v139)처럼 글자 수·폭으로 고른다
+       (JB136.bigFontPx · 최대 64px · 최소 20px) · 📺 전체화면 라벨은 그대로
 
   python3 tests/cam_bigfont_v140.py [index.html 경로]
 """
@@ -230,11 +232,15 @@ function needH(el){
   return { need: el.scrollHeight, avail: (__els['bigShowWrap'].clientHeight - __srcH - 24) };
 }
 
-/* ==================== ① 짧은 말 = 왕큰 글씨 (140px 상한) ==================== */
-t('cap', (openWith('네', 'ครับ') === '140px'));
+/* ==================== ① 짧은 말 = 처음 크기 (v142: 글자 수·폭으로 고름 · 최대 64px) ==================== */
+openWith('네', 'ครับ');
 t('cap1char', fontPx(__els['bigShowText']));
-t('cap_over_old', fontPx(__els['bigShowText']) > 64);      // 예전 상한(64px·폭의 17%)을 넘는다
-t('cap_short3', (openWith('얼마예요', 'เท่าไหร่') === '140px'));
+t('cap_under_64', fontPx(__els['bigShowText']) <= 64);
+t('cap_gt_40', fontPx(__els['bigShowText']) > 40);
+t('cap_fits', needH(__els['bigShowText']).need <= needH(__els['bigShowText']).avail + 2);
+openWith('얼마예요', 'เท่าไหร่');
+t('cap_short3', fontPx(__els['bigShowText']));
+t('cap_short_under64', fontPx(__els['bigShowText']) <= 64);
 t('cap_short_fits', needH(__els['bigShowText']).need <= needH(__els['bigShowText']).avail + 2);
 
 /* ==================== ② 긴 문장 = 넘치지 않게 줄인다 ==================== */
@@ -257,8 +263,8 @@ t('rot_short_cap', (function(){
   __els['bigShowCloseBtn'].click();
   openWith('네', '');
   __els['bigRotateBtn'].click();
-  return __els['bigShowText'].style.fontSize;
-})() === '140px');
+  return fontPx(__els['bigShowText']);
+})());
 __els['bigShowCloseBtn'].click();
 
 /* ==================== ④ 원문(#bigShowSrc)이 있으면 그만큼 글씨를 줄인다 ==================== */
@@ -271,12 +277,12 @@ t('src_shrinks', fontPx(__els['bigShowText']) <= fontPx({ style: { fontSize: fNo
 t('src_in_box', needH(__els['bigShowText']).need <= needH(__els['bigShowText']).avail + 2);
 __els['bigShowCloseBtn'].click();
 
-/* ==================== ⑤ 다시 열면 0° · 140px 부터 ==================== */
+/* ==================== ⑤ 다시 열면 0° · 처음 크기 ==================== */
 out.textContent = '네';
 input.value = '';
 __els['bigShowBtn'].click();
 t('reopen_rot', __els['bigShowWrap'].attrs['data-rot']);
-t('reopen_font', __els['bigShowText'].style.fontSize);
+t('reopen_font', fontPx(__els['bigShowText']));
 '''
 
 ctx = quickjs.Context()
@@ -350,18 +356,19 @@ check('mk_paths_cam', 'name="cam"' in paths_xml and 'path="cam/"' in paths_xml a
       '<cache-path name="cam" path="cam/" />')
 
 # ======================================================================
-# ③ 글씨 크기 — 140px 상한 · 상자 높이로 계산
+# ③ 글씨 크기 — v142: 처음처럼 글자 수·폭으로 (JB136.bigFontPx · 최대 64px)
 # ======================================================================
-check('js_max_font', 'var BS_MAX_FONT = 140' in html, '최대 140px')
+check('js_max_font', 'var BS_MAX_FONT = 64' in html, '최대 64px (v142: 140px 왕큰 글씨를 되돌림)')
 check('js_min_font', 'BS_MIN_FONT = 20' in html, '최소 20px')
 check('js_avail_w', 'var avail = bsText.clientWidth || window.innerWidth || 360;' in html, '폭은 글씨 자리')
 check('js_avail_h', 'var availH = wrapH - srcH - 24;' in html,
       '높이 = #bigShowWrap 높이 − 원문 자리 − 여백 24px')
 check('js_src_h', 'var srcH = (bsSrc ? bsSrc.offsetHeight : 0) || 0;' in html, '원문 자리 실측(offsetHeight)')
 check('js_wrap_h', 'wrap.clientHeight' in html, '#bigShowWrap 의 실제 높이를 본다')
-check('js_fits_first', 'if(bsTextFits(BS_MAX_FONT, box)){' in html, '140px 부터 — 들어가면 그대로')
-check('js_shrink_search', 'while(hi - lo > 1){' in html, '넘치면 반씩 줄여 가장 큰 크기를 찾는다')
-check('js_fits_measure', 'bsText.scrollHeight' in html and 'bsText.scrollWidth' in html, '실측으로 넘침 확인')
+check('js_bigfontpx', "var size = JB136.bigFontPx(bsText.textContent || '', box.w);" in html,
+      '처음처럼 글자 수·폭으로 크기를 고른다')
+check('js_no_140_search', 'bsTextFits' not in html and 'while(hi - lo > 1){' not in html,
+      '140px 부터 줄여 찾던 계산은 없다 (v142 정정)')
 check('js_cap_clamp', 'if(size > BS_MAX_FONT) size = BS_MAX_FONT;' in html, '상한 재확인')
 check('js_fit_kept', 'function fitBigShowFont(' in html, 'fitBigShowFont 그대로')
 check('js_rot_fit', 'return fitBigShowFont();' in html, '회전·열 때 다시 계산')
@@ -385,30 +392,34 @@ check('js_order_btn_set', "q('orderCardBigBtn').textContent = txt('bigLabel');" 
 # ======================================================================
 # ⑤ 실제 계산 (quickjs)
 # ======================================================================
-check('calc_cap140', res['cap'] is True and res['cap1char'] == 140, '한 글자 = 140px (%s)' % res['cap1char'])
-check('calc_over_old', res['cap_over_old'] is True, '예전 64px 상한을 넘는다 (%s)' % res['cap1char'])
-check('calc_short3', res['cap_short3'] is True, '짧은 문장도 140px')
-check('calc_short_fits', res['cap_short_fits'] is True, '140px 이라도 상자 안에 들어온다')
-check('calc_long_smaller', res['long_smaller'] is True, '긴 문장은 줄인다 (%s)' % res['long_font'])
+check('calc_cap64', res['cap_under_64'] is True and res['cap_gt_40'] is True,
+      '한 글자도 64px 를 넘지 않는다 (%s)' % res['cap1char'])
+check('calc_cap_fits', res['cap_fits'] is True, '상자 안에 들어온다')
+check('calc_short3', res['cap_short3'] > 40 and res['cap_short_under64'] is True,
+      '짧은 문장도 64px 이하의 처음 크기 (%s)' % res['cap_short3'])
+check('calc_short_fits', res['cap_short_fits'] is True, '상자 안에 들어온다')
+check('calc_long_smaller', res['long_smaller'] is True, '긴 문장은 더 작게 (%s)' % res['long_font'])
 check('calc_long_in_box', res['long_in_box'] is True, '긴 문장도 넘치지 않는다')
 check('calc_long_min', res['long_not_tiny'] is True, '20px 아래로는 안 내려간다 (%s)' % res['long_font'])
 check('calc_rot_size', res['rot_wrap_w'] == '600px' and res['rot_wrap_h'] == '360px',
       '90° 는 600×360 (%s × %s)' % (res['rot_wrap_w'], res['rot_wrap_h']))
 check('calc_rot_font', res['rot_font'] > 0, '눕히면 글씨를 다시 계산 (%s)' % res['rot_font'])
 check('calc_rot_in_box', res['rot_in_box'] is True, '눕힌 상자 안에 들어온다')
-check('calc_rot_short', res['rot_short_cap'] is True, '눕혀도 짧은 말은 140px')
+check('calc_rot_short', res['rot_short_cap'] <= 64 and res['rot_short_cap'] > 40,
+      '눕혀도 짧은 말은 처음 크기 (%s)' % res['rot_short_cap'])
 check('calc_src_shrinks', res['src_shrinks'] is True,
-      '원문이 있으면 그만큼 줄인다 (%s → %s)' % (res['src_font_nosrc'], res['src_font']))
+      '원문이 있어도 글씨가 커지지 않는다 (%s → %s)' % (res['src_font_nosrc'], res['src_font']))
 check('calc_src_in_box', res['src_in_box'] is True, '원문이 있어도 넘치지 않는다')
-check('calc_reopen', res['reopen_rot'] == '0' and res['reopen_font'] == '140px', '다시 열면 0° · 140px')
+check('calc_reopen', res['reopen_rot'] == '0' and res['reopen_font'] <= 64 and res['reopen_font'] > 40,
+      '다시 열면 0° · 처음 크기 (%s)' % res['reopen_font'])
 
 # ======================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 141' in gradle, 'versionCode 140')
-check('ver_name', 'versionName = "1.4.1"' in gradle, 'versionName 1.4.1')
+check('ver_code', 'versionCode = 142' in gradle, 'versionCode 140')
+check('ver_name', 'versionName = "1.4.2"' in gradle, 'versionName 1.4.2')
 check('ver_code_not_old', 'versionCode = 139' not in gradle, '예전 139 아님')
-check('ver_footer', 'June bee Version 1.4.1' in html, '하단 June bee Version 1.4.1')
+check('ver_footer', 'June bee Version 1.4.2' in html, '하단 June bee Version 1.4.2')
 check('ver_footer_old', 'June bee Version 1.3.9' not in html, '예전 1.3.9 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

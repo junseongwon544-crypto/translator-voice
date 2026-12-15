@@ -18,7 +18,7 @@
   ⑤ 설명서 9번(새 항목): 🎧 블루투스 아이콘을 켜 두면 이어폰 연결 시 이어폰 마이크로 인식
   ⑥ #proModal 도 AI 혜택 대신 오프라인 팩 중심 (AI 도우미 · 말 보정은 무료 AI 키로)
   ⑦ 한국어 · 영어 팩 모두 반영 (다른 언어는 영어를 번역해 쓴다)
-  ⑧ 버전 140 / 1.4.1 · index.html = assets/index.html 바이트 동일 · esprima 문법
+  ⑧ 버전 142 / 1.4.2 · index.html = assets/index.html 바이트 동일 · esprima 문법
 
   python3 tests/help_v134.py [index.html 경로]
 """
@@ -327,8 +327,8 @@ check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 141' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.1"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 142' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.2"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
