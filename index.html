@@ -9356,6 +9356,7 @@ window.addEventListener('unhandledrejection', function(e){
   function photoFullRetake(){
     photoFullClose();
     try{ aiPhotoB64 = ''; }catch(e){}
+    try{ if(typeof aiPhotoFileStored !== 'undefined') aiPhotoFileStored = null; }catch(e){}   // v153: 원본도 버린다
     try{ v152ReceiptPending = false; }catch(e){}
     var th = $('aiThumb');
     if(th){ th.hidden = true; try{ th.src = ''; }catch(e){} }
@@ -13011,6 +13012,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function aiClearAll(){
       try{ aiPhotoB64 = ''; }catch(e){}
+      try{ if(typeof aiPhotoFileStored !== 'undefined') aiPhotoFileStored = null; }catch(e){}   // v153: 다시 줄일 원본도 버린다
       try{ v136MenuPending = false; }catch(e){}
       var th = q('aiThumb');
       if(th){ th.hidden = true; try{ th.src = ''; }catch(e){} }
