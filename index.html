@@ -871,13 +871,22 @@
 ------------------------------------------------------------------ */
 (function(){
   var B = window.AndroidBridge;
-  var Native = { ok:false, tts:false, sr:false, translate:false };
+  // v128: _diag — 앱 다리가 왜 안 붙었는지 남긴다 (앱에서 다리가 끊기면 화면에 원인이 보인다)
+  var Native = { ok:false, tts:false, sr:false, translate:false, _diag:'unknown' };
   window.AndroidNative = Native;
-  if(!B) return;
 
-  var alive = false;
-  try { alive = (typeof B.ping === 'function') && (B.ping() === 'ok'); } catch(e){ alive = false; }
-  if(!alive) return;
+  var diag = 'unknown';
+  try {
+    if(!B) diag = 'no_bridge';
+    else if(typeof B.ping !== 'function') diag = 'no_ping';
+    else {
+      var ret = B.ping();
+      if(ret !== 'ok') diag = 'ping_ret:' + ret;
+      else diag = 'ok';
+    }
+  } catch(e){ diag = 'ping_err:' + ((e && e.message) ? e.message : String(e)); }
+  Native._diag = diag;
+  if(diag !== 'ok') return;
 
   Native.ok = true;
   try { Native.tts = !!B.ttsAvailable(); } catch(e){}
@@ -1257,6 +1266,53 @@
   var $ = function(id){ return document.getElementById(id); };
   // 안드로이드 앱 안에서만 값이 들어온다 (웹에서는 null → 기존 방식 그대로)
   var AND = (window.AndroidNative && window.AndroidNative.ok) ? window.AndroidNative : null;
+
+  /* ==== v128 bridge diag — tests/bridge_v128.py 가 이 블록을 그대로 실행해 검사한다 ====
+     다리가 끊긴 것이 앱(WebView) 안인지부터 가린다. 웹 무료판
+     (junseongwon544-crypto.github.io) 은 hostname 도 UA 도 아니라서 진단이 절대 뜨지 않는다. */
+  function bridgeInAppShell(){
+    try {
+      if(location && location.hostname === 'appassets.androidplatform.net') return true;
+    } catch(e){}
+    try {
+      var ua = (navigator && navigator.userAgent) || '';
+      if(ua.indexOf('TranslatorVoiceApp') !== -1) return true;
+    } catch(e){}
+    return false;
+  }
+  /** 다리가 왜 끊겼는지 코드 (no_bridge · no_ping · ping_err:… · ping_ret:… · ok · unknown) */
+  function bridgeDiagCode(){
+    var n = window.AndroidNative;
+    return (n && n._diag) ? String(n._diag) : 'unknown';
+  }
+  // 앱 WebView 안인데 다리가 없으면 = 다리가 끊긴 것
+  function bridgeBrokenNow(){
+    var n = window.AndroidNative;
+    var ok = !!(AND || (n && n.ok));
+    return (!ok) && bridgeInAppShell();
+  }
+  /** 진단 코드를 토스트 + 화면 맨 아래에 작게 남긴다 (스크린샷만 찍으면 원인이 보인다) */
+  function showBridgeDiag(){
+    if(!bridgeBrokenNow()) return;
+    var code = bridgeDiagCode();
+    window.__bridgeDiag = code;
+    try { toast('⚠️ 앱 연결 점검 중 (' + code + ')'); } catch(e){}
+    try {
+      var old = document.getElementById('bridgeDiag');
+      if(old && old.parentNode) old.parentNode.removeChild(old);
+      var d = document.createElement('div');
+      d.id = 'bridgeDiag';
+      d.textContent = '⚠️ 앱 연결 끊김 (' + code + ')';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:4px;z-index:99999;' +
+        'font-family:monospace;font-size:10px;line-height:1.25;color:#E24A3B;' +
+        'background:rgba(255,255,255,.94);border:1px solid #E24A3B;border-radius:8px;' +
+        'padding:3px 6px;text-align:center;pointer-events:none';
+      document.body.appendChild(d);
+    } catch(e){}
+  }
+  try { window.__bridgeDiag = bridgeBrokenNow() ? bridgeDiagCode() : ''; } catch(e){}
+  if(bridgeBrokenNow()) setTimeout(showBridgeDiag, 900);
+  /* ==== /v128 bridge diag ==== */
   var input=$('input'), out=$('out'), roman=$('roman'), errEl=$('err'),
       srcLabel=$('srcLabel'), tgtLabel=$('tgtLabel'), outLang=$('outLang'),
       detectTag=$('detectTag'), langGrid=$('langGrid'),

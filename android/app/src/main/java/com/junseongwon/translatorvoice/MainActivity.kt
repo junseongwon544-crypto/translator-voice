@@ -35,6 +35,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -83,6 +84,14 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var assetLoader: WebViewAssetLoader
     private val ui = Handler(Looper.getMainLooper())
+
+    // ---- v128: 앱 다리(AndroidBridge) 자동 복구 ----
+    // 카톡 같은 다른 앱에 갔다 오면 WebView 렌더러가 백그라운드에서 죽는 경우가 있다.
+    // 그러면 화면은 그대로 남아 있는데 window.AndroidBridge 만 사라져서 무료(웹) 버전 화면이 된다.
+    // 화면으로 돌아올 때마다 다리가 살아 있는지 확인하고, 끊겼으면 다시 붙인다.
+    private var pageLoaded = false          // onPageFinished 에서 true
+    private var bridgeRepairs = 0           // 이 화면에서 다시 붙인 횟수 (무한 반복 방지)
+    private var bridgeProbeToken = 0        // 늦게 도착한 확인 응답을 버리기 위한 번호
 
     // ---- TTS ----
     private var tts: TextToSpeech? = null
@@ -141,6 +150,11 @@ class MainActivity : Activity() {
         const val TAG = "TranslatorVoice"
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
+        const val MAX_BRIDGE_REPAIRS = 2    // v128: 한 화면에서 다리를 다시 붙이는 최대 횟수
+        // v128: 페이지가 보는 다리가 진짜 살아 있는지 (bridge + page 쪽 표시까지) 한 번에 확인
+        const val BRIDGE_ALIVE_JS =
+            "(function(){ try { return !!(window.AndroidBridge && typeof window.AndroidBridge.ping === 'function' " +
+                "&& window.AndroidBridge.ping() === 'ok' && window.AndroidNative && window.AndroidNative.ok); } catch(e){ return false; } })()"
     }
 
     // =====================================================================
@@ -160,24 +174,38 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     // 무시
                 }
-                try {
-                    val loc = IntArray(2)
-                    webView.getLocationInWindow(loc)
-                    if (loc[1] > 0) return          // 상태바 아래에서 시작 → 그대로
-                    val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
-                    var top = if (resId > 0) resources.getDimensionPixelSize(resId) else 0
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        val cut = window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
-                        if (cut > top) top = cut
-                    }
-                    if (top <= 0) top = (24 * resources.displayMetrics.density).toInt()
-                    webView.setPadding(0, top, 0, 0)
-                    Log.i(TAG, "status bar inset ${top}px")
-                } catch (t: Throwable) {
-                    Log.w(TAG, "status bar inset 실패: ${t.message}")
-                }
+                applyStatusBarInsetNow()
             }
         })
+    }
+
+    /**
+     * v128: 화면으로 돌아올 때도 한 번 더 확인한다.
+     * 백그라운드에서 레이아웃이 다시 잡히면 위 여백이 0 이 되어 상단 로고가 상태바에 가릴 수 있다.
+     */
+    private fun reapplyStatusBarInset() {
+        ui.post { applyStatusBarInsetNow() }
+    }
+
+    /** 위쪽 여백(상태바·노치 높이)을 지금 위치에서 다시 재서 맞춘다. */
+    private fun applyStatusBarInsetNow() {
+        try {
+            val loc = IntArray(2)
+            webView.getLocationInWindow(loc)
+            if (loc[1] > 0) return              // 상태바 아래에서 시작 → 그대로 (여백 이미 있음)
+            val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+            var top = if (resId > 0) resources.getDimensionPixelSize(resId) else 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val cut = window?.decorView?.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0
+                if (cut > top) top = cut
+            }
+            if (top <= 0) top = (24 * resources.displayMetrics.density).toInt()
+            if (webView.paddingTop == top) return
+            webView.setPadding(0, top, 0, 0)
+            Log.i(TAG, "status bar inset ${top}px")
+        } catch (t: Throwable) {
+            Log.w(TAG, "status bar inset 실패: ${t.message}")
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -256,6 +284,45 @@ class MainActivity : Activity() {
                     scheme != "tel" && scheme != "geo" && scheme != "intent"
                 ) return false
                 return openExternal(url)
+            }
+
+            // ---- v128: 다리 자동 복구를 위한 페이지 로드 상태 ----
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                pageLoaded = false
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                pageLoaded = true
+                Log.i(TAG, "페이지 로드 완료: ${url}")
+                // 로드가 끝난 뒤 다리가 정말 붙었는지 한 번 본다 (안 붙었으면 다시 붙인다)
+                ui.postDelayed({ verifyBridge("page_finished") }, 700)
+            }
+
+            /**
+             * v128: 백그라운드에서 렌더러 프로세스가 죽으면(메모리 부족·크래시) 이 WebView 는 더 쓸 수 없다.
+             * 그대로 두면 화면만 남고 다리(AndroidBridge)가 사라져 무료(웹) 버전처럼 보인다 → 화면을 다시 만든다.
+             */
+            override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                val crashed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) detail?.didCrash() else null
+                Log.w(TAG, "렌더러 프로세스 종료 (crash=$crashed) — 화면을 다시 만든다")
+                pageLoaded = false
+                bridgeRepairs = 0                    // 새 화면이니 다시 붙여 볼 수 있다
+                try {
+                    (view?.parent as? ViewGroup)?.removeView(view)
+                } catch (e: Exception) {
+                    // 이미 빠져 있음
+                }
+                try {
+                    view?.destroy()
+                } catch (e: Exception) {
+                    // 무시
+                }
+                try {
+                    recreate()
+                } catch (e: Exception) {
+                    Log.w(TAG, "recreate 실패: ${e.message}")
+                }
+                return true                          // true 를 돌려줘야 앱이 죽지 않는다
             }
         }
 
@@ -423,8 +490,78 @@ class MainActivity : Activity() {
         tick()
     }
 
+    // =====================================================================
+    //  v128: 앱 다리(AndroidBridge) 살아 있는지 확인 → 끊겼으면 다시 붙인다
+    // =====================================================================
+
+    /**
+     * 페이지가 보는 다리(window.AndroidBridge · window.AndroidNative.ok)가 살아 있는지 확인한다.
+     * 살아 있지 않으면 다시 붙이고 페이지를 새로 띄운다.
+     */
+    private fun verifyBridge(reason: String) {
+        if (!pageLoaded) return
+        if (bridgeRepairs >= MAX_BRIDGE_REPAIRS) return
+        val token = ++bridgeProbeToken
+        var replied = false
+        try {
+            webView.evaluateJavascript(BRIDGE_ALIVE_JS) { r ->
+                if (token != bridgeProbeToken) return@evaluateJavascript
+                replied = true
+                val alive = (r == "true" || r == "\"true\"")
+                if (alive) {
+                    Log.i(TAG, "앱 다리 정상 ($reason)")
+                } else {
+                    Log.w(TAG, "앱 다리 끊김 ($reason) 응답=$r")
+                    repairBridge(reason)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "앱 다리 확인 실패 ($reason): ${t.message}")
+            repairBridge(reason)
+            return
+        }
+        // 렌더러가 죽어 있으면 콜백이 영영 안 온다 — 2초 뒤에도 응답이 없으면 끊긴 것으로 본다
+        // (긴 번역·사진 처리로 JS 가 잠깐 바쁜 것과 구별하려고 넉넉히 둔다)
+        ui.postDelayed({
+            if (token == bridgeProbeToken && !replied) {
+                Log.w(TAG, "앱 다리 응답 없음 ($reason) — 다시 붙인다")
+                repairBridge(reason + "_timeout")
+            }
+        }, 2000)
+    }
+
+    /** 다리를 떼었다 다시 붙이고 페이지를 새로 띄운다. 한 화면에서 최대 MAX_BRIDGE_REPAIRS 번까지. */
+    private fun repairBridge(reason: String) {
+        if (bridgeRepairs >= MAX_BRIDGE_REPAIRS) {
+            Log.w(TAG, "앱 다리 복구 한도 도달 (${MAX_BRIDGE_REPAIRS}회) — 페이지 진단 코드를 본다 ($reason)")
+            return
+        }
+        bridgeRepairs++
+        bridgeProbeToken++                      // 늦게 오는 확인 응답은 버린다
+        pageLoaded = false                      // 새로 로드가 끝날 때까지 기다린다
+        Log.i(TAG, "앱 다리 복구 #${bridgeRepairs} ($reason)")
+        try {
+            webView.removeJavascriptInterface("AndroidBridge")
+        } catch (e: Exception) {
+            // 무시
+        }
+        try {
+            webView.addJavascriptInterface(JsBridge(), "AndroidBridge")
+        } catch (e: Exception) {
+            Log.w(TAG, "다리 다시 붙이기 실패: ${e.message}")
+        }
+        try {
+            webView.loadUrl(PAGE_URL)
+        } catch (t: Throwable) {
+            Log.w(TAG, "페이지 다시 띄우기 실패: ${t.message}")
+            ui.postDelayed({ recreate() }, 200)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        // v128: 돌아왔을 때 상단 로고 여백을 다시 맞춘다 (백그라운드에서 여백이 0 이 될 수 있다)
+        reapplyStatusBarInset()
         // 앱으로 다시 돌아오면 구글 인식기를 한 번 더 믿어 본다 (whisper 만 쓰던 상태를 풀어 준다)
         recognizerUnavailable = false
         recognizerFails = 0
@@ -444,6 +581,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        // v128: 다른 앱(카톡 등)에 갔다 오면 다리가 끊겨 있을 수 있다 — 살아 있는지 확인하고 끊겼으면 다시 붙인다
+        ui.postDelayed({ verifyBridge("resume") }, 400)
     }
 
     override fun onPause() {
@@ -464,6 +603,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         srGeneration++
+        bridgeProbeToken++
+        pageLoaded = false
         unregisterBtReceiver()
         try {
             speech?.cancel()
