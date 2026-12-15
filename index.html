@@ -976,6 +976,23 @@ window.addEventListener('unhandledrejection', function(e){
     font-family:inherit;font-size:14px;outline:none}
   #photoFullInput::placeholder{color:rgba(255,255,255,.62)}
   #photoFullSendBtn{flex:0 0 auto;min-width:64px;border:0;background:var(--accent);color:#fff}
+  /* ==== v156 full question css — tests/ui_echo_map_v156.py 가 이 블록을 그대로 확인한다 ====
+     준 요청(2026-12-16): "라이브 화면인데 여기에서도 음성으로 질문하기랑 문자로 질문하기가 빠졌어. 맨 아래"
+       · #liveFullModal 맨 아래도 #photoFullModal 과 같은 UX — 🎤 음성 질문하기 · 글 질문칸 + 질문
+       · 🗺️ 지도에서 보기 — AI 답에 [MAP: …] 가 있으면 사진·라이브 화면에도 그 버튼이 나타난다
+       · 360dp 폭에서도 겹치지 않게 👀 이 화면 설명과 🎤 음성 질문하기를 한 줄에 반반으로 나눠 담는다 */
+  #liveFullAskTop{display:flex;gap:6px}
+  #liveFullAskTop #liveFullExplainBtn{flex:1 1 0;min-width:0}
+  #liveFullAskTop #liveFullAskBtn{flex:0 0 46%;min-width:0;border-color:var(--accent);
+    background:var(--accent);color:#fff;font-size:14px}
+  #liveFullAskRow{display:flex;gap:6px}
+  #liveFullInput{flex:1 1 auto;min-width:0;min-height:46px;padding:8px 12px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.42);color:#fff;
+    font-family:inherit;font-size:14px;outline:none}
+  #liveFullInput::placeholder{color:rgba(255,255,255,.62)}
+  #liveFullSendBtn{flex:0 0 auto;min-width:64px;border:0;background:var(--accent);color:#fff}
+  #liveFullMapBtn,#photoFullMapBtn{border:1.5px solid #3b82f6;background:rgba(59,130,246,.28);color:#fff}
+  #liveFullMapBtn[hidden],#photoFullMapBtn[hidden]{display:none}
   /* ---- ③ 영수증 확인 카드 · 지출 합산 장부 ---- */
   #aiReceiptBox{margin:0 0 10px;padding:10px;border:1.5px solid #7c3aed;border-radius:14px;
     background:rgba(124,58,237,.06)}
@@ -1329,7 +1346,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.5' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5 로 올림) -->
+       · 'June bee Version 1.5.6' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1337,7 +1354,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.5</div>
+    <div class="footver">June bee Version 1.5.6</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1609,11 +1626,22 @@ window.addEventListener('unhandledrejection', function(e){
     <p id="liveFullText" hidden></p>
   </div>
   <div id="liveFullBar">
-    <button type="button" id="liveFullExplainBtn">👀 이 화면 설명</button>
+    <!-- v156: 👀 이 화면 설명 · 🎤 음성 질문하기 (한 줄 반반 — 360dp 에서도 겹치지 않는다) -->
+    <div id="liveFullAskTop">
+      <button type="button" id="liveFullExplainBtn">👀 이 화면 설명</button>
+      <button type="button" id="liveFullAskBtn">🎤 음성 질문하기</button>
+    </div>
     <div id="liveFullRow">
       <button type="button" id="liveFullSpeakBtn">🔊 다시 듣기</button>
       <button type="button" id="liveFullStopBtn">🔇 멈추기</button>
       <button type="button" id="liveFullCloseBtn">✕ 끄기</button>
+    </div>
+    <!-- v156: AI 답에 [MAP: 장소] 가 있으면 여기에 🗺️ 지도에서 보기 (없으면 숨김) -->
+    <button type="button" id="liveFullMapBtn" hidden>🗺️ 지도에서 보기</button>
+    <!-- v156: 지금 라이브 화면(프레임)에 대해 글로 질문 — 답은 카메라 위 흰 글씨 + 음성 -->
+    <div id="liveFullAskRow">
+      <input id="liveFullInput" type="text" placeholder="이 화면에 대해 궁금한 점" autocomplete="off">
+      <button type="button" id="liveFullSendBtn">질문</button>
     </div>
   </div>
 </div>
@@ -1645,6 +1673,8 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" id="photoFullStopBtn">🔇 멈추기</button>
       <button type="button" id="photoFullAskBtn">🎤 추가 질문</button>
     </div>
+    <!-- v156: AI 답에 [MAP: 장소] 가 있으면 여기에 🗺️ 지도에서 보기 (없으면 숨김) -->
+    <button type="button" id="photoFullMapBtn" hidden>🗺️ 지도에서 보기</button>
     <div id="photoFullAskRow">
       <input id="photoFullInput" type="text" placeholder="이 사진에 대해 궁금한 점" autocomplete="off">
       <button type="button" id="photoFullSendBtn">질문</button>
@@ -3528,6 +3558,7 @@ window.addEventListener('unhandledrejection', function(e){
     text = plainForSpeech(text);
     if(!text){ if(onDone) onDone(); return; }
     // v151: 읽기 시작~끝까지 🔊 버튼이 두근두근 (자동 읽기·자동모드 읽기·손으로 누른 읽기가 모두 이 자리를 지난다)
+    if(typeof v156NoteSpoken === 'function') v156NoteSpoken(text);   // v156: 스피커 에코 판별용
     var beat = (typeof jbSpeakStart === 'function') ? jbSpeakStart() : 0;
     function beatDone(){ if(beat && typeof jbSpeakEnd === 'function') jbSpeakEnd(beat); if(onDone) onDone(); }
     // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
@@ -3607,7 +3638,17 @@ window.addEventListener('unhandledrejection', function(e){
       if($('micLockLabel2')) $('micLockLabel2').textContent = (typeof uiT === 'function') ? uiT('lock') : '🔒 켜놓기';
       else micLockBtn2.textContent = '🔒 켜놓기';
     }
+    if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 꺼지면 전체화면 언어 버튼도 주황 → 검정
     if(typeof paintHeartbeat === 'function') paintHeartbeat();   // v151: 🔒 라벨 두근두근도 끈다
+  }
+
+  // v156: 전체화면 언어 버튼 색을 지금 듣기 상태로 다시 칠한다 (안쪽 v136 블록이 내놓은 함수)
+  //   · 듣기가 끝나는 길이 여러 곳이라(확정·시간초과·오류·닫기) 한 곳에서 부르도록 얇게 감신다
+  function paintBigMicBtnsSafe(){
+    try{
+      if(typeof window !== 'undefined' && typeof window.jbBigMicPaint === 'function') return window.jbBigMicPaint();
+    }catch(e){}
+    return false;
   }
 
   function stopRecog(){
@@ -3616,6 +3657,7 @@ window.addEventListener('unhandledrejection', function(e){
       try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; r.abort(); }catch(e){}
     }
     listening = false;
+    if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 듣기를 끊으면 전체화면 언어 버튼도 검정으로
   }
 
   /* ==== v116 mic-paint helpers — tests/mic_v116.py 가 이 블록을 그대로 실행해 검사한다 ==== */
@@ -3657,6 +3699,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
     else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = '듣고 있어요 · 떼면 멈춰요'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
     else { lab.textContent = idleLabel(w); if(typeof jbBeat === 'function') jbBeat(lab, false); }
+    if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 듣기 표시가 바뀔 때마다 전체화면 색도 맞춘다
   }
   /* ==== /v116 mic-state ==== */
 
@@ -4213,6 +4256,9 @@ window.addEventListener('unhandledrejection', function(e){
 
   function startListen(w, isLocked, keepText){
     if(!SR){ toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'); clearMicLock(); return; }
+    // v156: 듣기를 열기 전에 읽던 소리를 먼저 끊는다 — 스피커 소리를 다시 받아 적는 에코 방지
+    if(typeof v156QuietForListen === 'function') v156QuietForListen();
+    if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();   // 손 뗀 꼬리 타이머가 새 듣기를 끊지 않게
     stopRecog();
     pcReset();                       // v150: 새 듣기 — 조각 기록(시각·글자·확정 표시)도 비운다
     which = w;
@@ -4238,6 +4284,7 @@ window.addEventListener('unhandledrejection', function(e){
         else targetLockBtn.textContent = '⏹ 멈추기';
       }
     }
+    if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 켜지면 전체화면 언어 버튼도 주황
     try{
       lockSessionInterim = false;      // v120: 이번 듣기에서 조각 결과가 오는지 본다
       var r = new SR();
@@ -4451,6 +4498,14 @@ window.addEventListener('unhandledrejection', function(e){
     var w = holdWhich;
     holdForget();
     if(!was) return false;
+    // v156: 손을 뗀 순간 바로 끊지 않는다 — 250ms 꼬리를 남겨 마지막 음절까지 받고,
+    //   그 뒤 마무리(srFinal)가 오면 바로 / 안 오면 450ms 상한에서 지금 모인 글로 번역한다
+    if(typeof v156HoldRelease === 'function' && !lockedListen && w && v156HoldTailReason(reason)){
+      if(v156HoldRelease(w)){
+        try{ stateOf(w, 'idle'); }catch(e){}
+        return true;
+      }
+    }
     // v150: 손을 뗀 순간이 곧 '말이 끝났다' — 구글 인식기의 마무리(srFinal)를 1.5~2.5초 기다리지 않고
     //   화면에 이미 적힌 그 글로 바로 번역한다 (받아 적은 말이 없을 때만 예전처럼 인식기 마무리를 기다린다)
     if(!lockedListen && w && pcCutNow(w)) return true;
@@ -4475,6 +4530,8 @@ window.addEventListener('unhandledrejection', function(e){
     stopDialog();
     holdGuardOn();
     clearTimeout(holdTimer);
+    // v156: 앞서 손을 뗀 꼬리 타이머가 이번 듣기를 끊지 않게 먼저 정리한다
+    if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();
     holdTimer = setTimeout(function(){ startListen(w, false, false); }, 120);
     return true;
   }
@@ -4519,6 +4576,115 @@ window.addEventListener('unhandledrejection', function(e){
   if(mic2) wireMic(mic2, 'tgt');
   wireHoldRelease();
   /* ==== /v124 hold release ==== */
+
+  /* ==== v156 echo guard + hold tail — tests/ui_echo_map_v156.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 신고(2026-12-16)
+       ① "방금 읽어 준 번역 음성(The translator is strange)이 스피커에서 나오는 도중·직후에
+          🔒 켜놓기 / 자동모드 마이크가 열려 있어 자기 스피커 소리를 다시 받아 적고 또 번역해 읽어."
+          · 듣기를 여는 모든 길(startListen · 🔒 켜놓기 · 자동모드)은 먼저 stopSpeak() 로 읽던 소리를 끊는다
+          · 번역을 읽어 준 뒤 다음 턴 마이크를 열 때는 읽기가 끝난 콜백에서 V156_SPEAK_GAP_MS(450ms)
+            이상 쉬고, speaking === true 인 동안에는 인식기를 아예 열지 않는다 (스피커 잔향 차단)
+       ② "누르고 말하기로 말하다가 손가락을 떼면 말이 잘려. / 다 써질 때까지 기다렸다 떼면 번역이 늦어."
+          · 손을 뗀 순간 바로 끊지 않고 V156_HOLD_TAIL_MS(250ms) 꼬리를 남겨 마지막 음절까지 받는다
+          · 그 뒤 인식기를 정상 정지시켜 마무리(srFinal)를 받고, 오면 대기 없이(0ms) 바로 번역
+          · 마무리가 안 오면 손 뗀 뒤 V156_HOLD_FINAL_MAX_MS(450ms) 상한에서 지금 모인 글로 번역
+            (꼬리 250 + 대기 450 = 손 뗀 시점부터 0.7초 상한) */
+  var V156_SPEAK_GAP_MS = 450;        // 읽기가 끝난 뒤 마이크를 다시 열기까지 쉬는 시간
+  var V156_HOLD_TAIL_MS = 250;        // 손을 뗀 뒤에도 마이크를 더 열어 두는 꼬리
+  var V156_HOLD_FINAL_MAX_MS = 450;   // 꼬리 뒤 마무리(srFinal)를 더 기다리는 상한
+  var holdTailTimer = null, holdFinalTimer = null, holdTailWhich = null;
+
+  // 읽는 중인가 — 이 동안은 인식기를 열지 않는다
+  function v156SpeakHold(){
+    try{ return (typeof speaking !== 'undefined') && !!speaking; }catch(e){ return false; }
+  }
+  // 듣기를 열기 전에 읽던 소리(앱 TTS·웹 음성)를 즉시 끊는다 — 스피커 에코로 같은 말을 두 번 읽지 않게
+  function v156QuietForListen(){
+    var was = v156SpeakHold();
+    if(was){ try{ stopSpeak(); }catch(e){} }     // stopSpeak 이 speaking = false 까지 내린다
+    try{ speaking = false; }catch(e){}
+    return was;
+  }
+  // 읽는 중이라 마이크를 못 열었다 — 읽기가 끝난 뒤 V156_SPEAK_GAP_MS 만큼 쉬었다가 다시 연다
+  function v156DeferDialog(keepText){
+    if(typeof dialogOn !== 'undefined' && !dialogOn) return false;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(function(){ dialogStart(keepText); }, V156_SPEAK_GAP_MS);
+    return true;
+  }
+  // 손을 뗀 꼬리·마무리 대기 타이머를 모두 정리한다 (새 듣기를 시작할 때도 부른다)
+  function v156HoldAbortTimers(){
+    if(holdTailTimer){ clearTimeout(holdTailTimer); holdTailTimer = null; }
+    if(holdFinalTimer){ clearTimeout(holdFinalTimer); holdFinalTimer = null; }
+    holdTailWhich = null;
+  }
+  // 진짜 '손을 뗀' 신호인가 (다른 곳을 눌렀거나 화면이 바뀐 경우는 바로 끊는다)
+  function v156HoldTailReason(reason){
+    var r = String(reason == null ? '' : reason);
+    return r === 'pointerup' || r === 'document' || r === 'touchend'
+        || r === 'lostpointercapture' || r === 'pointerleave';
+  }
+  // 손을 뗀 순간 — 250ms 꼬리를 남긴다 (이미 번역을 시작한 문장이면 더 끌지 않는다)
+  function v156HoldRelease(w){
+    var side = w || which || 'src';
+    v156HoldAbortTimers();
+    if(partialCommitted) return false;           // 이미 확정된 문장 — 그대로 끝낸다
+    holdTailWhich = side;
+    holdTailTimer = setTimeout(function(){
+      holdTailTimer = null;
+      v156HoldCut(holdTailWhich);
+    }, V156_HOLD_TAIL_MS);
+    return true;
+  }
+  // 꼬리 250ms 가 끝난 자리 — 인식기를 '정상' 정지시켜 마무리 결과를 받을 준비를 한다
+  function v156HoldCut(w){
+    if(partialCommitted){ v156HoldAbortTimers(); return false; }
+    if(!lastPartialAt){                          // 받아 적은 말이 없었다 — 예전처럼 마무리를 기다린다
+      v156HoldAbortTimers();
+      try{ stopListen(); }catch(e){}
+      return false;
+    }
+    try{ if(recog && typeof recog.stop === 'function') recog.stop(); }catch(e){}
+    clearTimeout(holdFinalTimer);
+    holdFinalTimer = setTimeout(function(){
+      holdFinalTimer = null;
+      v156HoldFinal(holdTailWhich);
+    }, V156_HOLD_FINAL_MAX_MS);
+    return true;
+  }
+  // 마무리가 끝내 안 왔다 — 지금까지 모인 글로 바로 번역한다
+  function v156HoldFinal(w){
+    if(partialCommitted) return false;           // 마무리(onend)로 이미 번역했다
+    if(!lastPartialAt) return false;
+    return pcCutNow(w || 'src');
+  }
+  /* ==== /v156 echo guard + hold tail ==== */
+  /* ==== v156 speaker echo filter ====
+     준 신고(2026-12-16): "방금 읽어 준 번역 음성(The translator is strange)을 자기 스피커 소리로 다시 받아 적고 또 번역해 읽어."
+       · 자동모드에서 방금 읽어 준 문장과 거의 같은 말(3초 안 · 유사도 0.82 이상)이 곧바로 들리면
+         그건 사람이 아니라 스피커 소리다 — 번역·읽기로 넘기지 않고 계속 듣기만 한다
+       · 화면에는 그 문장이 그대로 남아 있어 사용자가 놓치는 정보는 없다
+       · 사람이 정말 같은 문장을 다시 말하면 3초가 지난 뒤(또는 화면을 보고) 다시 말하면 정상 처리된다 */
+  var V156_ECHO_WINDOW_MS = 3000;
+  var V156_ECHO_SIM = 0.82;
+  var v156SpokeAt = 0, v156SpokeText = '';
+  // 읽어 준 문장을 기억한다 (모든 읽기가 이 자리를 지난다)
+  function v156NoteSpoken(t){
+    var s = String(t == null ? '' : t).trim();
+    if(!s) return false;
+    v156SpokeText = s; v156SpokeAt = Date.now();
+    return true;
+  }
+  // 방금 읽어 준 그 문장이 마이크로 되돌아온 것인가 (스피커 에코)
+  function v156IsSpeakerEcho(q){
+    var t = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!t || !v156SpokeText) return false;
+    if(Date.now() - v156SpokeAt > V156_ECHO_WINDOW_MS) return false;
+    var sim = 0;
+    try{ sim = (typeof cleanSim === 'function') ? cleanSim(t, v156SpokeText) : 0; }catch(e){ sim = 0; }
+    return sim >= V156_ECHO_SIM;
+  }
+  /* ==== /v156 speaker echo filter ==== */
 
   if(micLockBtn){
     micLockBtn.addEventListener('click', function(){
@@ -4847,7 +5013,13 @@ window.addEventListener('unhandledrejection', function(e){
       toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요');
       dialogOn = false; dialogLabel(); return;
     }
+    // v156: 읽는 중(스피커가 울리는 중)에는 마이크를 열지 않는다 — 읽기가 끝난 뒤로 미룬다 (에코 방지)
+    if(typeof v156SpeakHold === 'function' && v156SpeakHold()){
+      v156DeferDialog(keepText);
+      return;
+    }
     if(listening || speaking) return;
+    if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();   // 손 뗀 꼬리 타이머가 자동모드 듣기를 끊지 않게
     stopRecog();
     if(!keepText){
       // 새 문장 — 확정 대기 상태를 모두 비운다 (이어 듣기는 누적·타이머를 건드리지 않는다)
@@ -4957,6 +5129,12 @@ window.addEventListener('unhandledrejection', function(e){
   function dialogHandle(q){
     var from = listenLang;
     var to = dialogOther(listenLang);
+    // v156: 방금 읽어 준 번역문이 스피커에서 되돌아온 것뿐이면 번역·읽기 없이 계속 듣는다
+    if(typeof v156IsSpeakerEcho === 'function' && v156IsSpeakerEcho(q)){
+      clearTimeout(restartTimer);
+      if(dialogOn) restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
+      return;
+    }
     // 무음 속에서 Whisper 가 같은 문장을 지어내 수십 번 되풀이하던 문제:
     // 직전에 들은 문장과 같은 말이 짧은 시간(10초) 안에 또 들어오면 번역·읽기 없이 버리고 다시 듣기만 한다.
     if(isRepeatHeard(q)){
@@ -4987,7 +5165,7 @@ window.addEventListener('unhandledrejection', function(e){
           if(dialogOn){
             if(autoTurn) flipListen();
             clearTimeout(restartTimer);
-            restartTimer = setTimeout(dialogStart, 350);
+            restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);   // v156: 마이크를 열기 전 450ms 여유
           }
           return;
         }
@@ -4999,7 +5177,8 @@ window.addEventListener('unhandledrejection', function(e){
           if(dialogOn){
             if(autoTurn) flipListen();
             clearTimeout(restartTimer);
-            restartTimer = setTimeout(dialogStart, 350);
+            // v156: 읽기가 끝난 그 순간 바로 열지 않는다 — 스피커 잔향을 받아 적던 에코 방지(450ms)
+            restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
           }
         });
       }).catch(function(){
@@ -5007,7 +5186,7 @@ window.addEventListener('unhandledrejection', function(e){
         errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
         if(dialogOn){
           clearTimeout(restartTimer);
-          restartTimer = setTimeout(dialogStart, 350);
+          restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
         }
       });
     };
@@ -8987,17 +9166,19 @@ window.addEventListener('unhandledrejection', function(e){
       btn.title = aiMapQuery || '';
     }
   }
-  function aiOpenMap(q){
+  function aiOpenMap(q, zTop){
     var query = String(q || '').replace(/\s+/g, ' ').trim();
-    if(!query) return;
+    if(!query) return false;
     try{
       if($('mapQuery')) $('mapQuery').value = query;
       if(typeof loadMap === 'function') loadMap(query);            // mapFrame.src = 검색어
       if(typeof openMap === 'function') openMap();
       else if($('mapDrawer')) $('mapDrawer').hidden = false;
       // AI 창(z-index 90) 위로 올려야 지도가 가려지지 않는다
-      if($('mapDrawer')) $('mapDrawer').style.zIndex = '960';
-    }catch(e){}
+      // v156: 사진 전체화면(1360)·라이브 전체화면(1350)에서 연 지도는 그보다도 위로 (zTop = 1500)
+      if($('mapDrawer')) $('mapDrawer').style.zIndex = String(zTop || 960);
+      return true;
+    }catch(e){ return false; }
   }
   if($('aiMapBtn')){
     $('aiMapBtn').addEventListener('click', function(){ if(aiMapQuery) aiOpenMap(aiMapQuery); });
@@ -9122,6 +9303,8 @@ window.addEventListener('unhandledrejection', function(e){
       // v115: 사진·라이브 카메라는 여행 가이드 프롬프트로 자세히 설명한다
       // v155: 위치 없이 사진·장면만 (GPS 조회를 하지 않으므로 o.place · o.placeFrom 도 없다)
       prompt = aiTravelPhotoPrompt(o.kind || 'photo', aiLangName);
+      // v156: 사진·라이브에 글이나 말로 덧붙인 질문은 그 화면에 대한 질문으로 함께 보낸다
+      if(q) prompt += '\n\nThe traveler also asks about this same photo. Answer this first, in the same short style: ' + q;
     }else{
       prompt = 'You are a helpful travel guide. Answer concisely and clearly in ' + aiLangName + '.\n'
         + 'Source text: ' + (srcTxt || '(none)') + '\n'
@@ -9136,6 +9319,11 @@ window.addEventListener('unhandledrejection', function(e){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
+      // v156: 사진(1360)·라이브(1350) 전체화면에도 같은 장소로 🗺️ 지도에서 보기 버튼을 띄운다
+      //   (메뉴판·영수증은 지도와 무관 — 그 두 화면에는 건드리지 않는다)
+      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt'){
+        setFullMapQuery(o.kind === 'live' ? 'live' : 'photo', parsed.query);
+      }
       aiRingDone('aiRing');               // v147: 초록 동그라미를 100% 로 채운 뒤 사라진다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
@@ -9145,6 +9333,9 @@ window.addEventListener('unhandledrejection', function(e){
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }   // v148: 여행 비서 AI 설명 = 덕킹
     }).catch(function(err){
       paintAiMapBtn('');
+      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt'){
+        setFullMapQuery(o.kind === 'live' ? 'live' : 'photo', '');
+      }
       aiRingHide('aiRing');               // v147: 실패하면 동그라미는 바로 숨긴다
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
@@ -9190,6 +9381,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = $('liveFullModal');
     if(!m) return false;
     liveFullOn = true;
+    if(typeof setFullMapQuery === 'function') setFullMapQuery('live', '');   // v156: 지도 버튼은 새 설명부터
     liveFullSetText('');
     m.hidden = false;
     try{ document.body.classList.add('liveFullOpen'); }catch(e){}
@@ -9199,6 +9391,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = $('liveFullModal');
     liveFullOn = false;
     liveFullLast = '';
+    if(typeof setFullMapQuery === 'function') setFullMapQuery('live', '');   // v156: 창을 닫으면 지도 버튼도 정리
     if(typeof aiRingHide === 'function') aiRingHide('liveFullRing');   // v147: 창을 닫으면 기다리던 동그라미도 정리
     if(m) m.hidden = true;
     try{ document.body.classList.remove('liveFullOpen'); }catch(e){}
@@ -9341,6 +9534,7 @@ window.addEventListener('unhandledrejection', function(e){
     var img = $('photoFullImg');
     if(img && dataUrl){ img.src = String(dataUrl); img.hidden = false; }
     photoFullSourceLabel();            // v155: 카메라 = 📷 다시 찍기 / 앨범 = 🖼️ 다시 선택하기
+    if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', '');   // v156: 지도 버튼은 새 설명부터
     photoFullSetText('');
     var hint = $('photoFullHint'); if(hint) hint.hidden = false;
     m.hidden = false;
@@ -9351,6 +9545,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = $('photoFullModal');
     photoFullOn = false;
     photoFullLast = '';
+    if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', '');   // v156: 창을 닫으면 지도 버튼도 정리
     if(typeof aiRingHide === 'function') aiRingHide('photoFullRing');
     if(m) m.hidden = true;
     try{ document.body.classList.remove('photoFullOpen'); }catch(e){}
@@ -9432,9 +9627,12 @@ window.addEventListener('unhandledrejection', function(e){
     callAiProvider(photoFullAskPrompt(t, langName), photo, { maxTokens: AI_ASK_MAX_TOKENS }).then(function(ans){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
+      // v156: 답에 [MAP: 장소] 가 있으면 사진 전체화면에 🗺️ 지도에서 보기 버튼을 띄운다
+      if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', parsed.query);
       photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.');
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }
     }).catch(function(err){
+      if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', '');
       photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
     });
     return true;
@@ -9489,6 +9687,107 @@ window.addEventListener('unhandledrejection', function(e){
     if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} photoFullSend(); }
   });
   /* ==== /v152 photo fullscreen ==== */
+
+  /* ==== v156 full map + live ask — tests/ui_echo_map_v156.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16)
+       ① "라이브 화면인데 여기에서도 음성으로 질문하기랑 문자로 질문하기가 빠졌어. 맨 아래"
+          · #liveFullModal 맨 아래 = 🎤 음성 질문하기 + 글 질문칸(질문)
+          · 물을 때 지금 라이브 카메라가 비추는 프레임(captureAiLiveFrame)을 함께 실어
+            askAi(q, { photo:true, kind:'live' }) 로 보내고, 답은 카메라 위 흰 글씨 + 음성
+       ② "지도에서 찾기 버튼 있잖아. 사진에서 어디인지 AI가 알 수 있으면 지도에 나타나게도 할 수 있는 거야?"
+          · AI 답의 [MAP: 장소명] 을 사진·라이브 전체화면에서도 읽어 🗺️ 지도에서 보기 · 장소명 으로 보여 준다
+          · 누르면 전체화면을 닫고 앱 안 지도(#mapDrawer)를 그 위(z-index 1500)에 띄운다 */
+  var photoFullMapQ = '', liveFullMapQ = '';
+  var FULL_MAP_Z = 1500;                 // #photoFullModal(1360)·#liveFullModal(1350) 보다도 위
+  function fullMapText(q){
+    var s = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!s) return '';
+    var label = (uiLang === 'ko') ? '🗺️ 지도에서 보기' : '🗺️ Show on Map';
+    return label + ' · ' + s;
+  }
+  // 사진·라이브 전체화면의 지도 버튼 — [MAP: …] 가 있을 때만 보이고, 없으면 숨긴다
+  function paintFullMapBtn(id, query){
+    var b = $(id);
+    var s = String(query == null ? '' : query).replace(/\s+/g, ' ').trim();
+    if(b){
+      b.textContent = fullMapText(s) || ((uiLang === 'ko') ? '🗺️ 지도에서 보기' : '🗺️ Show on Map');
+      b.title = s;
+      b.hidden = !s;
+    }
+    return !!s;
+  }
+  function setFullMapQuery(which, query){
+    var s = String(query == null ? '' : query).replace(/\s+/g, ' ').trim();
+    if(which === 'live'){ liveFullMapQ = s; paintFullMapBtn('liveFullMapBtn', s); }
+    else { photoFullMapQ = s; paintFullMapBtn('photoFullMapBtn', s); }
+    return s;
+  }
+  // 🗺️ 지도에서 보기 — 전체화면을 닫고 앱 안 지도를 바로 연다
+  function fullMapOpen(which){
+    var q = (which === 'live') ? liveFullMapQ : photoFullMapQ;
+    if(!q) return false;
+    try{
+      if(which === 'live'){ if(typeof stopAiLive === 'function') stopAiLive(); }
+      else if(typeof photoFullClose === 'function') photoFullClose();
+    }catch(e){}
+    return !!(typeof aiOpenMap === 'function' && aiOpenMap(q, FULL_MAP_Z));
+  }
+  // 🎤 음성 질문하기 (라이브) — 말로 묻는 것도 지금 카메라 프레임과 함께 보낸다
+  function liveFullAskText(q){
+    var t = String(q == null ? '' : q).trim();
+    if(!t){ toast('질문을 적어 주세요'); return false; }
+    if(!liveFullVisible()) return false;
+    if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return false; }
+    liveFullThinking();
+    askAi(t, { photo: true, kind: 'live' });     // 프레임은 captureAiLiveFrame 이 aiPhotoB64 에 넣는다
+    return true;
+  }
+  function liveFullVoiceAsk(){
+    var inp = $('liveFullInput'), btn = $('liveFullAskBtn');
+    var SRx = null;
+    try{ SRx = window.SpeechRecognition || window.webkitSpeechRecognition; }catch(e){ SRx = null; }
+    if(!SRx){
+      if(inp && inp.focus) inp.focus();
+      toast('이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요');
+      return false;
+    }
+    stopSpeak();                          // v156: 읽던 설명을 끊고 묻는다 (스피커 에코 방지)
+    var c = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    var r = new SRx();
+    try{ r.lang = langInfo(c).speak || c; }catch(e){}
+    r.interimResults = true;
+    r.continuous = false;
+    if(btn) btn.textContent = '🎤 듣는 중…';
+    var got = '';
+    r.onresult = function(ev){
+      var txt = '';
+      for(var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      got = String(txt || '').trim();
+      if(inp && got) inp.value = got;
+    };
+    r.onend = function(){
+      if(btn) btn.textContent = '🎤 음성 질문하기';
+      if(got) liveFullAskText(got);
+    };
+    r.onerror = function(){ if(btn) btn.textContent = '🎤 음성 질문하기'; };
+    try{ r.start(); }catch(e){ if(btn) btn.textContent = '🎤 음성 질문하기'; }
+    return true;
+  }
+  function liveFullSend(){
+    var inp = $('liveFullInput');
+    var q = inp ? String(inp.value || '').trim() : '';
+    if(!q){ toast('질문을 적어 주세요'); if(inp && inp.focus) inp.focus(); return false; }
+    if(inp) inp.value = '';
+    return liveFullAskText(q);
+  }
+  if($('liveFullAskBtn')) $('liveFullAskBtn').addEventListener('click', liveFullVoiceAsk);
+  if($('liveFullSendBtn')) $('liveFullSendBtn').addEventListener('click', liveFullSend);
+  if($('liveFullInput')) $('liveFullInput').addEventListener('keydown', function(ev){
+    if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} liveFullSend(); }
+  });
+  if($('liveFullMapBtn')) $('liveFullMapBtn').addEventListener('click', function(){ fullMapOpen('live'); });
+  if($('photoFullMapBtn')) $('photoFullMapBtn').addEventListener('click', function(){ fullMapOpen('photo'); });
+  /* ==== /v156 full map + live ask ==== */
 
   function readFileBytes(file){
     return new Promise(function(resolve){
@@ -11947,6 +12246,23 @@ window.addEventListener('unhandledrejection', function(e){
     function bsLockSide(w){
       try{ return (typeof lockedListen !== 'undefined') && !!lockedListen && which === w; }catch(e){ return false; }
     }
+    /* v156: 전체화면 언어 버튼 색을 '지금 이 방향 마이크가 열려 있는가'로만 정한다
+       준 신고(2026-12-16): "전체화면에서 한국어 누르고 주황색으로 변했다가 색상이 검정색으로 돌아가야 되는데
+         주황색 그대로야 계속 켜져 있는 것처럼 보여. 태국어 버튼도 마찬가지고."
+       원인: bsSyncLock 이 버튼을 눌렀을 때·열 때·닫을 때만 돌아서, 한 문장을 듣고 켜놓기가 스스로 꺼지는
+         길(finishLockedTurn → clearMicLock · stopRecog · 시간초과)에서는 주황(.on)이 그대로 남았다.
+       고침: paintBigMicBtns() 하나로 색을 맞추고, 듣기가 끝나는 모든 길에서 부른다.
+         · 바깥(2번 script)의 clearMicLock · stopRecog · stateOf · startListen · dialogStart 가
+           window.jbBigMicPaint 로 이 함수를 부른다 (이 블록은 안쪽 IIFE 라 밖에서 직접 못 본다) */
+    function paintBigMicBtns(){
+      var sb = q('bigSrcMicBtn'), tb = q('bigTgtMicBtn');
+      if(!sb && !tb) return false;
+      var onSrc = bsLockSide('src'), onTgt = bsLockSide('tgt');
+      if(sb){ var cs = onSrc ? 'on' : ''; if(sb.className !== cs) sb.className = cs; }
+      if(tb){ var ct = onTgt ? 'on' : ''; if(tb.className !== ct) tb.className = ct; }
+      return !!(onSrc || onTgt);
+    }
+    try{ window.jbBigMicPaint = paintBigMicBtns; }catch(e){}
     function bsSyncLock(){
       var pair = bsPairCodes();
       var sb = q('bigSrcMicBtn'), tb = q('bigTgtMicBtn');
@@ -11955,15 +12271,14 @@ window.addEventListener('unhandledrejection', function(e){
           sb.dataset.v136lang = pair.from;
           sb.textContent = langLabel(pair.from);
         }
-        sb.className = bsLockSide('src') ? 'on' : '';
       }
       if(tb){
         if(!tb.dataset.v136lang || tb.dataset.v136lang !== pair.to){
           tb.dataset.v136lang = pair.to;
           tb.textContent = langLabel(pair.to);
         }
-        tb.className = bsLockSide('tgt') ? 'on' : '';
       }
+      paintBigMicBtns();          // v156: 색은 따로 한 곳에서 (듣기가 끝나면 검정으로)
     }
     function bsMicClick(w){
       var was = bsLockSide(w);

@@ -183,6 +183,8 @@ var sl = 'ko', tl = 'en', autoRead = false, dialogOn = false, pristine = true;
 var recog = null, listening = false, which = null, holdTimer = null;
 var baseText = '', lockedListen = false, lockSilenceTimer = null, pointerHolding = false;
 var heard = false, tgtSpeechBuf = '', lockTurn = false;
+var speaking = false, speakStops = 0;              /* v156: 읽기 상태·stopSpeak 횟수 */
+function stopSpeak(){ speaking = false; speakStops++; }
 var pendingSpeechClean = false;
 var AND = null;
 function appBridge(){
@@ -239,7 +241,7 @@ function t(name, got){ r[name] = got; }
 '''
 
 TESTS = r'''
-/* =============== ① 앱: 조각만 오고 마무리가 안 와도 손 떼면 즉시 번역 =============== */
+/* =============== ① v156: 손을 뗀 뒤 250ms 꼬리 → 마무리가 오면 0ms 번역 =============== */
 useApp();
 resetListen();
 var tr0 = translateCalls.length, fin0 = finishCalls;
@@ -249,19 +251,48 @@ feed('오른쪽으로 가서', false);                  /* 조각(srPartial)만 
 t('a_shown', input.value);                      /* 화면에는 이미 다 적혀 있다 */
 t('a_timers', pendingDelays());                 /* 누르고 있는 동안은 대기 타이머를 걸지 않는다 */
 t('a_tr_before', translateCalls.length - tr0);  /* 아직 번역 없음 */
-micBtn.fire('pointerup');                       /* 손을 뗀다 = 말이 끝났다 */
-t('a_finish', finishCalls - fin0);              /* 네이티브 인식기를 그 자리에서 닫는다 */
-t('a_tr', translateCalls.length - tr0);         /* advance 없이 바로 번역 */
-t('a_advance0', __now);                         /* 시간이 흐르지 않았다 (기다림 0초) */
+micBtn.fire('pointerup');                       /* 손을 뗀다 */
+t('a_release_tr', translateCalls.length - tr0); /* 바로 끊지 않는다 — 번역 0 */
+t('a_release_stop', !!(lastSR().stopped));      /* 아직 마이크는 열려 있다 (꼬리) */
+t('a_tail_armed', pendingDelays().indexOf(250) >= 0);   /* 250ms 꼬리 타이머 */
+advance(250);                                   /* 꼬리가 끝난 자리 */
+t('a_tail_stop', !!(lastSR().stopped));         /* 이제 정상 정지 (마무리를 받을 준비) */
+t('a_tail_finish', finishCalls - fin0);         /* finishPartialNow 로 버리지 않는다 */
+t('a_tail_tr', translateCalls.length - tr0);    /* 마무리 전에는 번역 없음 */
+feed('오른쪽으로 가서요', true);                 /* 마지막 음절까지 담긴 마무리(srFinal) */
+t('a_final_text', input.value);
+endSR();                                        /* onend — 그 자리에서 번역 */
+t('a_final_tr', translateCalls.length - tr0);   /* 1회 */
+t('a_final_now', __now);                        /* 370ms — 마무리 뒤 기다림 0초 */
 t('a_text', translateCalls.length > tr0 ? input.value : null);
-t('a_timers_after', pendingDelays());
-t('a_handlers_off', !lastSR().onresult && !lastSR().onend);
+advance(1000);                                  /* 상한 타이머(700ms)가 또 번역하지 않는다 */
+t('a_once', translateCalls.length - tr0);
+t('a_tail_gone', pendingDelays().length === 0);
 t('a_late_guard', pcLateFinal());
 
 /* 늦게 도착한 중복 마무리 — 예전에 잡아 둔 핸들러가 불려도 두 번 번역하지 않는다 */
 var savedEnd = srInstances[srInstances.length - 1];
 if(savedEnd.onend) savedEnd.onend();
 t('a_tr_after_late', translateCalls.length - tr0);   /* 그대로 1 */
+
+/* =============== ①-b v156: 마무리가 끝내 안 오면 450ms 상한에서 지금 글로 번역 =============== */
+useApp();
+resetListen();
+tr0 = translateCalls.length; fin0 = finishCalls;
+press();
+advance(120);
+feed('물 주세요', false);
+micBtn.fire('pointerup');
+t('f_release_tr', translateCalls.length - tr0);
+advance(250 + 449);                             /* 꼬리 250 + 449ms — 아직 상한 전 */
+t('f_before_max', translateCalls.length - tr0);
+advance(1);                                     /* 손 뗀 지 700ms = 꼬리 250 + 상한 450 */
+t('f_at_max', translateCalls.length - tr0);     /* 1회 */
+t('f_text', translateCalls.length - tr0 ? input.value : null);
+t('f_closed', !!(lastSR().aborted || lastSR().stopped || finishCalls - fin0 > 0));
+var savedEnd2 = srInstances[srInstances.length - 1];
+if(savedEnd2 && savedEnd2.onend) savedEnd2.onend();
+t('f_once', translateCalls.length - tr0);
 
 /* =============== ② 받아 적은 말이 없으면 예전처럼 인식기 마무리를 기다린다 =============== */
 useApp();
@@ -270,6 +301,9 @@ tr0 = translateCalls.length; fin0 = finishCalls;
 press();
 advance(120);
 micBtn.fire('pointerup');                       /* 아직 아무 말도 없었다 */
+advance(249);
+t('b_tail_open', !!!lastSR().stopped);          /* 꼬리 동안은 아직 듣는다 */
+advance(1);
 t('b_no_cut', finishCalls - fin0);              /* 조각이 없으면 조각 확정을 하지 않는다 */
 t('b_stopped', !!(lastSR().stopped));           /* 예전 경로 — recog.stop() */
 t('b_tr_before', translateCalls.length - tr0);
@@ -285,6 +319,7 @@ press();
 advance(120);
 feed('왼쪽', false);
 micBtn.fire('pointerup');
+advance(250 + 450);
 t('c_aborted', !!(lastSR().aborted || lastSR().stopped));
 t('c_tr', translateCalls.length - tr0);
 
@@ -296,6 +331,7 @@ press();
 advance(120);
 feed('웹에서 말함', false);
 micBtn.fire('pointerup');
+advance(250 + 450);
 t('d_aborted', !!(lastSR().aborted || lastSR().stopped));
 t('d_tr', translateCalls.length - tr0);
 
@@ -327,6 +363,7 @@ WIRING = '\n'.join([
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
     grab('v124 hold release'),
+    grab('v156 echo guard + hold tail'),
     grab('v116 mic-paint helpers'),
     grab('v116 mic-state'),
 ])
@@ -354,18 +391,33 @@ else:
 # ======================================================================
 check('a_shown', got.get('a_shown') == '오른쪽으로 가서', '조각이 화면에 그대로 적힌다 (%r)' % (got.get('a_shown'),))
 check('a_tr_before', got.get('a_tr_before') == 0, '마무리 전에는 번역하지 않는다')
-check('a_finish', got.get('a_finish') == 1, '앱 인식기를 finishPartialNow 로 닫는다 (%r회)' % (got.get('a_finish'),))
-check('a_tr', got.get('a_tr') == 1, '손을 떼면 곧바로 번역 (%r회)' % (got.get('a_tr'),))
-check('a_advance0', got.get('a_advance0') == 120, '기다린 시간 0초 (시계 %rms — 듣기 시작한 그대로)' % (got.get('a_advance0'),))
-check('a_text', got.get('a_text') == '오른쪽으로 가서', '받아 적힌 그 글로 번역 (%r)' % (got.get('a_text'),))
-check('a_timers_after', got.get('a_timers_after') == [], '기다리는 타이머가 남지 않는다 (%r)' % (got.get('a_timers_after'),))
-check('a_handlers_off', got.get('a_handlers_off') is True, '닫은 세션의 결과는 받지 않는다')
+check('a_release_tr', got.get('a_release_tr') == 0, 'v156: 손을 뗀 순간 바로 끊지 않는다 (번역 %r회)' % (got.get('a_release_tr'),))
+check('a_release_stop', got.get('a_release_stop') is False, 'v156: 꼬리 동안 마이크는 열려 있다')
+check('a_tail_armed', got.get('a_tail_armed') is True, 'v156: 250ms 꼬리 타이머가 걸린다')
+check('a_tail_stop', got.get('a_tail_stop') is True, 'v156: 250ms 뒤 정상 정지 (recog.stop)')
+check('a_tail_finish', got.get('a_tail_finish') == 0, 'v156: 꼬리에서는 인식기를 버리지 않는다')
+check('a_tail_tr', got.get('a_tail_tr') == 0, 'v156: 마무리 전에는 번역 없음')
+check('a_final_text', got.get('a_final_text') == '오른쪽으로 가서요', '마지막 음절까지 담긴 마무리를 받는다 (%r)' % (got.get('a_final_text'),))
+check('a_final_tr', got.get('a_final_tr') == 1, 'v156: 마무리가 오면 그 자리에서 번역 (%r회)' % (got.get('a_final_tr'),))
+check('a_final_now', got.get('a_final_now') == 370, 'v156: 마무리 뒤 기다림 0초 (시계 %rms)' % (got.get('a_final_now'),))
+check('a_text', got.get('a_text') == '오른쪽으로 가서요', '받아 적힌 그 글로 번역 (%r)' % (got.get('a_text'),))
+check('a_once', got.get('a_once') == 1, 'v156: 상한 타이머가 또 번역하지 않는다 (%r회)' % (got.get('a_once'),))
+check('a_tail_gone', got.get('a_tail_gone') is True, 'v156: 남은 타이머가 없다')
 check('a_late_guard', got.get('a_late_guard') is True, 'partialCommitted 가드가 서 있다')
 check('a_tr_after_late', got.get('a_tr_after_late') == 1, '늦게 온 중복 마무리로 두 번 번역하지 않는다 (%r회)' % (got.get('a_tr_after_late'),))
+
+# ①-b 마무리가 안 오면 450ms 상한에서 번역
+check('f_release_tr', got.get('f_release_tr') == 0, 'v156: 손 떼도 바로 번역하지 않는다')
+check('f_before_max', got.get('f_before_max') == 0, 'v156: 꼬리 250 + 449ms 에는 아직 (%r회)' % (got.get('f_before_max'),))
+check('f_at_max', got.get('f_at_max') == 1, 'v156: 손 뗀 뒤 700ms(250+450) 상한에서 번역 (%r회)' % (got.get('f_at_max'),))
+check('f_text', got.get('f_text') == '물 주세요', '지금 모인 글로 번역 (%r)' % (got.get('f_text'),))
+check('f_closed', got.get('f_closed') is True, '인식기는 닫혀 있다')
+check('f_once', got.get('f_once') == 1, '늦은 마무리로 두 번 번역하지 않는다')
 
 # ======================================================================
 # ② 받아 적은 말이 없으면 예전처럼 마무리를 기다린다 (짧은 말 보호)
 # ======================================================================
+check('b_tail_open', got.get('b_tail_open') is True, 'v156: 꼬리 동안은 아직 듣는다')
 check('b_no_cut', got.get('b_no_cut') == 0, '조각이 없으면 조각 확정을 하지 않는다')
 check('b_stopped', got.get('b_stopped') is True, '예전 경로(recog.stop)로 마무리를 기다린다')
 check('b_tr_before', got.get('b_tr_before') == 0, '마무리 전에는 번역 없음')
@@ -523,11 +575,11 @@ check('kt_calls_from_js', 'AND.finishPartialNow()' in html, '화면이 이 함�
 # ======================================================================
 # ⑩ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 155' in gradle, 'versionCode 150')
-check('ver_name', 'versionName = "1.5.5"' in gradle, 'versionName 1.5.0')
+check('ver_code', 'versionCode = 156' in gradle, 'versionCode 150')
+check('ver_name', 'versionName = "1.5.6"' in gradle, 'versionName 1.5.0')
 check('ver_code_old', 'versionCode = 149' not in gradle, '예전 149 아님')
 check('ver_name_old', 'versionName = "1.4.9"' not in gradle, '예전 1.4.9 아님')
-check('js_footer', 'June bee Version 1.5.5' in html, '하단 June bee Version 1.5.0')
+check('js_footer', 'June bee Version 1.5.6' in html, '하단 June bee Version 1.5.0')
 check('js_footer_old', 'June bee Version 1.4.9' not in html, '예전 1.4.9 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
