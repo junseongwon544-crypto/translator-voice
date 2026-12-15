@@ -1832,7 +1832,8 @@
     if(dialogOn){
       listenLang = getDialogPair()[0];
       dialogLabel();
-      clearTimeout(gatherTimer); gatherTxt = ''; interimBuf = '';
+      clearDialogSilence(); dialogFinalizing = false;
+      gatherTxt = ''; interimBuf = '';
       stopRecog();
       clearTimeout(restartTimer);
       restartTimer = setTimeout(dialogStart, 350);
@@ -1950,7 +1951,8 @@
   }
   function stopAndReset(){
     clearTimeout(restartTimer);
-    clearTimeout(gatherTimer);
+    clearDialogSilence();
+    dialogFinalizing = false;
     gatherTxt = ''; interimBuf = '';
     stopSpeak();
     try{ stopRecog(); }catch(e){}
@@ -2949,17 +2951,63 @@
   function dialogSilenceMs(){
     return dialogWaitMs(String(listenLang) === String(getDialogPair()[0]), GATHER_MS, GATHER_MS_2);
   }
-  // 문장이 끝난 것으로 보고 번역을 시작한다 (타이머를 다시 걸 때도 같은 자리를 쓴다)
+  /* ==== v122 dialog silence — tests/dialog_v122.py 가 이 블록을 그대로 실행해 검사한다 ==== */
+  // 자동 대화 모드에서도 화면의 대기속도(#waitSel / #waitSel2)만큼 조용해야 이번 문장을 확정한다.
+  //   · 인식기의 onend 는 "말이 끊겼다"는 신호일 뿐 번역 신호가 아니다 — 곧바로 번역하지 않고 대기 타이머를 건다
+  //     (v122 전에는 onend 에서 바로 dialogHandle 을 불러, 대기속도를 골라도 번역이 바로 나갔다)
+  //   · 대기 중에 다시 말하면 받아 적기만 하고(누적 유지) 타이머는 마지막 발화 기준으로 다시 건다
+  //   · 앱(Whisper)은 네이티브 VAD 가 이미 대기속도만큼 조용한 뒤 srFinal/srEnd 를 준다 —
+  //     조각 결과 없이 마무리만 온 세션은 기다리지 않고 바로 확정해 대기시간을 두 번 세지 않는다
+  var dialogSessionInterim = false;   // 이번 듣기에서 조각 결과(interim)가 왔는지
+  var dialogPendingText = '';         // 확정을 기다리는 문장 (누적 텍스트가 비었을 때의 대비)
+  var dialogFinalizing = false;       // 같은 문장이 두 번 처리되지 않게 (확정 처리 중 표시)
+  function dialogNativeVad(){
+    return !!(typeof AND !== 'undefined' && AND && AND.sr);   // 앱의 Whisper·안드로이드 인식기에서만 true
+  }
+  function dialogNativeFinalOnly(){
+    return dialogNativeVad() && !dialogSessionInterim;
+  }
+  // 지금까지 받아 적은 문장 (확정된 조각 + 말하는 중인 조각)
+  function dialogSpokenText(){
+    return (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+  }
+  // 말이 끊긴 뒤 delayMs 만큼 더 조용해야 이번 문장을 확정한다 (타이머는 gatherTimer 하나만 쓴다)
+  function armDialogSilence(delayMs, text){
+    clearTimeout(gatherTimer);
+    dialogPendingText = String(text == null ? '' : text).trim() || dialogSpokenText();
+    var ms = (delayMs == null) ? dialogSilenceMs() : delayMs;
+    gatherTimer = setTimeout(dialogSentenceEnd, ms);
+  }
+  // 확정 대기만 정리한다 (누적 텍스트는 그대로 — 이어 듣기에서 쓴다)
+  function clearDialogSilence(){
+    clearTimeout(gatherTimer);
+    gatherTimer = null;
+    dialogPendingText = '';
+  }
+  // 확정 대기 없이 지금 문장을 처리한다 (Whisper 처럼 네이티브가 이미 대기시간을 센 경우)
+  function dialogFinalizeNow(text){
+    clearDialogSilence();
+    dialogCommit(text);
+  }
+  // 이번 문장 하나만 번역·읽기로 넘긴다 (두 번 넘어가지 않게 표시를 세운다)
+  function dialogCommit(text){
+    if(!dialogOn || dialogFinalizing) return;
+    var t = String(text == null ? '' : text).trim();
+    if(!t) return;
+    dialogFinalizing = true;
+    gatherTxt = ''; interimBuf = ''; dialogPendingText = '';
+    dialogHandle(t);
+  }
+  /* ==== /v122 dialog silence ==== */
+  // 문장이 끝난 것으로 보고 번역을 시작한다 (대기 타이머가 만료되면 여기로 온다)
   function dialogSentenceEnd(){
     gatherTimer = null;
-    var t = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
-    gatherTxt = ''; interimBuf = '';
-    if(t) dialogHandle(t);
+    if(!dialogOn) return;
+    dialogCommit(dialogSpokenText() || dialogPendingText);
   }
   // 말이 멈춘 뒤 지금 대기속도만큼 기다렸다가 문장을 마감한다
   function armGatherTimer(){
-    clearTimeout(gatherTimer);
-    gatherTimer = setTimeout(dialogSentenceEnd, dialogSilenceMs());
+    armDialogSilence(dialogSilenceMs(), dialogSpokenText());
   }
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
@@ -2982,14 +3030,22 @@
     updateMicLangHint();
   }
 
-  function dialogStart(){
+  // keepText = true 면 지금까지 받아 적은 문장과 대기 타이머를 그대로 두고 이어서 듣는다 (v122: 대기 중 이어 말하기)
+  function dialogStart(keepText){
     if(!SR){
       toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요');
       dialogOn = false; dialogLabel(); return;
     }
     if(listening || speaking) return;
     stopRecog();
+    if(!keepText){
+      // 새 문장 — 확정 대기 상태를 모두 비운다 (이어 듣기는 누적·타이머를 건드리지 않는다)
+      clearDialogSilence();
+      gatherTxt = ''; interimBuf = '';
+      dialogFinalizing = false;
+    }
     try{
+      dialogSessionInterim = false;      // v122: 이번 듣기에서 조각 결과가 오는지 본다
       var r = new SR();
       recog = r;
       r.lang = langInfo(listenLang).speak;
@@ -3010,13 +3066,13 @@
           interimBuf = '';
         }else if(interim.trim()){
           interimBuf = interim.trim();
+          dialogSessionInterim = true;     // v122: 조각 결과가 왔다 — 대기시간은 우리가 센다
         }
         if(finalTxt.trim() || interim.trim()){
           srNotAllowedRetry = 0;
-          input.value = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+          input.value = dialogSpokenText();
           autoGrow();
-          clearTimeout(gatherTimer);
-          armGatherTimer();
+          armGatherTimer();                // v122: 마지막 발화 기준으로 대기 타이머를 다시 건다 (clear 는 arm 이 한다)
         }
       };
       r.onerror = function(ev){
@@ -3045,11 +3101,22 @@
       r.onend = function(){
         if(recog !== r) return;
         listening = false;
-        var pending = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+        if(dialogFinalizing) return;              // v122: 확정 처리 중 — 그 문장은 dialogHandle 이 맡는다
+        // v122: 끝난 인식기의 조각도 이번 문장으로 넘긴다 — 다음 듣기의 조각이 덮어쓰지 않게
+        if(interimBuf){ gatherTxt = (gatherTxt + ' ' + interimBuf).trim(); interimBuf = ''; }
+        var pending = dialogSpokenText();
         if(dialogOn && !speaking && pending){
-          clearTimeout(gatherTimer);
-          gatherTxt = ''; interimBuf = '';
-          dialogHandle(pending);
+          // v122: onend 는 "말이 끊겼다"는 신호일 뿐 — 화면의 대기속도만큼 조용해야 그 문장을 확정한다
+          if(dialogNativeFinalOnly()){
+            // 앱(Whisper): 네이티브 VAD 가 이미 대기속도만큼 조용했다 — 두 번 기다리지 않는다
+            dialogFinalizeNow(pending);
+            return;
+          }
+          if(!gatherTimer) armGatherTimer();       // 이미 걸린 타이머는 그대로 (말이 끊긴 시점부터 센다)
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(function(){
+            if(dialogOn && !speaking) dialogStart(true);   // 이어지는 말을 계속 받아 적는다 (누적 유지)
+          }, 200);
           return;
         }
         if(dialogOn && !speaking){
@@ -3133,7 +3200,8 @@
     dialogOn = false;
     dialogLabel();
     clearTimeout(restartTimer);
-    clearTimeout(gatherTimer);
+    clearDialogSilence();               // v122: 확정 대기 타이머도 함께 정리 (유령 호출 없음)
+    dialogFinalizing = false;
     gatherTxt = ''; interimBuf = '';
     stopRecog();
     try{ window.speechSynthesis.cancel(); }catch(e){}
@@ -3146,7 +3214,8 @@
     dialogOn = true;
     srNotAllowedRetry = 0;
     listenLang = getDialogPair()[0];
-    clearTimeout(gatherTimer);
+    clearDialogSilence();
+    dialogFinalizing = false;
     gatherTxt = ''; interimBuf = '';
     dialogLabel();
     toast('듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요');
@@ -3157,6 +3226,7 @@
     var next = dialogOther(listenLang);
     var other = dialogOther(next);
     listenLang = next;
+    clearDialogSilence();               // v122: 말하는 사람이 바뀌면 이전 문장 확정 대기는 버린다
     // v116: 듣는 쪽이 바뀌면 그 패널의 대기속도로 바로 바꾼다
     if(typeof AND !== 'undefined' && AND && AND.setSilenceMs) AND.setSilenceMs(dialogSilenceMs());
     if(!(sl === 'auto' && tl === 'auto')){

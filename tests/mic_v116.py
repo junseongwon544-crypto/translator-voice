@@ -32,6 +32,14 @@ def grab(tag):
     return html[start:end]
 
 
+def grab122():
+    # v122 블록(자동 대화 모드 문장 확정 대기) — dialogStart 가 이 블록의 함수·변수를 쓴다
+    start = html.index('/* ==== v122 dialog silence')
+    end = html.index('/* ==== /v122 dialog silence')
+    end = html.index('*/', end) + 2
+    return html[start:end]
+
+
 def func_src(src, name):
     i = src.index('function ' + name + '(')
     k = src.index('{', i)
@@ -195,6 +203,7 @@ WIRING = '\n'.join([
     func_src(html, 'getDialogPair'),
     func_src(html, 'dialogOther'),
     func_src(html, 'dialogSilenceMs'),
+    grab122(),                        # v122: armDialogSilence / clearDialogSilence / dialogCommit ...
     func_src(html, 'dialogSentenceEnd'),
     func_src(html, 'armGatherTimer'),
     func_src(html, 'dialogStart'),
@@ -267,7 +276,7 @@ check('d_top_ms', got.get('d_top_ms') == 2000, repr(got.get('d_top_ms')))
 
 # ---------------------------------------------------------------- 정적 검사
 def dialog_block():
-    start = html.index('function dialogStart()')
+    start = html.index('function dialogStart(')     # v122: dialogStart(keepText)
     end = html.index('function dialogHandle(', start)
     return html[start:end]
 
