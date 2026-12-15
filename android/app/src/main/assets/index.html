@@ -8044,20 +8044,25 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v130 ai-voice-chat ==== */
 
   /* ==== v130 swipe gesture — tests/swipe_voice_v130.py 가 이 블록을 그대로 실행해 검사한다 ====
+     (v131: 실기기에서 손날 스와이프가 안 되던 문제 — 입력칸 위 허용·기준 완화·touchcancel 처리)
      본문을 손날로 가로질러 넘기면 두 화면이 열린다.
-       · 오른쪽 → 왼쪽 (dx < -75) : 🤖 AI 도우미 (openAiModal)
-       · 왼쪽 → 오른쪽 (dx > +75) : 🎙️ AI 음성 대화 (openAiVoiceModal)
+       · 오른쪽 → 왼쪽 (dx <= -50) : 🤖 AI 도우미 (openAiModal)
+       · 왼쪽 → 오른쪽 (dx >= +50) : 🎙️ AI 음성 대화 (openAiVoiceModal)
      안전 장치
-       · 화면 맨 좌우 끝 28px 에서 시작한 터치는 무시한다 (안드로이드 뒤로가기·시스템 제스처 자리)
-       · |dx| >= 75px · |dx| > |dy| * 1.5 · 800ms 이내의 빠른 가로 제스처만 인정한다 (세로 스크롤·느린 끌기 제외)
-       · .topacts(상단 버튼줄)·.langgrid(언어 격자)·.recent(방금 한 말) 와 input/textarea/select/button 위에서
-         시작한 터치는 무시한다 (가로 스크롤·선택·버튼 오작동 방지)
-       · 모달/시트(#aiModal · #aiVoiceModal · #setModal · #langPanel · #mapModal · #photoBox …)가 하나라도 열려 있으면 무시한다 */
-  var AI_SWIPE_MIN_X = 75;            // 가로로 최소 이만큼(px) 움직여야 한다
-  var AI_SWIPE_RATIO = 1.5;           // |dx| > |dy| * 1.5 — 가로가 세로보다 확실히 길어야 한다
-  var AI_SWIPE_MAX_MS = 800;          // 터치를 뗄 때까지 최대 시간
-  var AI_SWIPE_EDGE = 28;             // 화면 맨 좌우 끝 이 폭(px)에서는 시작해도 무시
-  var AI_SWIPE_BLOCK_TAGS = { INPUT:1, TEXTAREA:1, SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
+       · 화면 맨 좌우 끝 16px 에서 시작한 터치는 무시한다 (안드로이드 뒤로가기·시스템 제스처 자리)
+       · |dx| >= 50px · |dx| > |dy| * 1.35 · 1000ms 이내의 가로 제스처만 인정한다 (세로 스크롤·느린 끌기 제외)
+       · .topacts(상단 버튼줄)·.langgrid(언어 격자)·.langall·.langpanel·.langsearch·.recent·.chips 와
+         select/button/video/iframe 위에서 시작한 터치는 무시한다 (가로 스크롤·선택·버튼 오작동 방지)
+         v131: 화면 가운데 흰 입력칸(textarea#input) 위에서도 손날로 넘길 수 있게 textarea·input 은 막지 않는다
+       · 모달/시트(#aiModal · #aiVoiceModal · #setModal · #langPanel · #mapModal · #photoBox …)가 하나라도 열려 있으면 무시한다
+       · 손날로 밀면 touchend 대신 touchcancel 이 오는 기기가 있어, touchmove·touchcancel 에서도
+         마지막 좌표로 같은 판정을 한다 (확실해지는 순간 바로 열어 손을 떼지 않아도 되게) */
+  var AI_SWIPE_MIN_X = 50;            // 가로로 최소 이만큼(px) 움직여야 한다 (v131: 75 → 50)
+  var AI_SWIPE_RATIO = 1.35;          // |dx| > |dy| * 1.35 — 가로가 세로보다 확실히 길어야 한다 (v131: 1.5 → 1.35)
+  var AI_SWIPE_MAX_MS = 1000;         // 터치를 뗄 때까지 최대 시간 (v131: 800 → 1000)
+  var AI_SWIPE_EDGE = 16;             // 화면 맨 좌우 끝 이 폭(px)에서는 시작해도 무시 (v131: 28 → 16)
+  // v131: TEXTAREA·INPUT 을 뺐다 — 가운데 흰 입력칸 위에서 손날로 밀어도 열리게
+  var AI_SWIPE_BLOCK_TAGS = { SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
   var AI_SWIPE_BLOCK_CLASSES = ['topacts', 'langgrid', 'langall', 'langpanel', 'langsearch', 'recent', 'chips'];
   function aiSwipeModalIds(){
     return ['aiModal', 'aiVoiceModal', 'setModal', 'helpModal', 'langPanel', 'mapDrawer', 'mapModal',
@@ -8087,7 +8092,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return false;
   }
-  // 화면 맨 좌우 끝 28px 에서 시작했으면 무시 (width 를 모르면 오른쪽 끝은 보지 않는다)
+  // 화면 맨 좌우 끝 16px 에서 시작했으면 무시 (width 를 모르면 오른쪽 끝은 보지 않는다)
   function aiSwipeEdgeBlocked(x, width){
     var px = Number(x);
     if(!isFinite(px) || px < 0) return true;
@@ -8126,11 +8131,25 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof openAiVoiceModal === 'function'){ openAiVoiceModal(); return true; } }catch(e){}
     return false;
   }
-  var aiSwipeArmed = false, aiSwipeStartX = 0, aiSwipeStartY = 0, aiSwipeStartMs = 0;
+  var aiSwipeArmed = false, aiSwipeFired = false;
+  var aiSwipeStartX = 0, aiSwipeStartY = 0, aiSwipeStartMs = 0;
+  var aiSwipeLastX = 0, aiSwipeLastY = 0;   // v131: touchmove 로 마지막 좌표를 계속 적어 둔다
+  // 터치 점 하나를 꺼낸다 (changedTouches → touches 순서, 없으면 null)
+  function aiSwipeTouchPoint(ev){
+    try{
+      if(ev && ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0];
+      if(ev && ev.touches && ev.touches.length) return ev.touches[0];
+    }catch(e){}
+    return null;
+  }
+  // v131: 손날 터치는 순간적으로 두 점이 잡힐 수 있어 1~2점까지 허용한다 (3손가락 이상 핀치만 제외).
+  //       좌표는 언제나 첫 터치(touches[0]) 기준.
   function aiSwipeBegin(ev){
     aiSwipeArmed = false;
+    aiSwipeFired = false;
     try{
-      if(!ev || !ev.touches || ev.touches.length !== 1) return false;
+      if(!ev || !ev.touches) return false;
+      if(ev.touches.length < 1 || ev.touches.length > 2) return false;
       var t = ev.touches[0];
       if(!t) return false;
       if(aiSwipeBlockedByTarget(ev.target)) return false;
@@ -8140,28 +8159,60 @@ window.addEventListener('unhandledrejection', function(e){
       if(aiSwipeModalOpen()) return false;
       aiSwipeStartX = Number(t.clientX) || 0;
       aiSwipeStartY = Number(t.clientY) || 0;
+      aiSwipeLastX = aiSwipeStartX;
+      aiSwipeLastY = aiSwipeStartY;
       aiSwipeStartMs = (new Date()).getTime();
       aiSwipeArmed = true;
       return true;
     }catch(err){ aiSwipeArmed = false; return false; }
   }
+  // 화면은 한 번만 연다 (touchmove 에서 먼저 열었으면 touchend 에서 또 열지 않는다)
+  function aiSwipeFire(dir){
+    if(!dir || aiSwipeFired) return '';
+    aiSwipeFired = true;
+    aiSwipeArmed = false;
+    if(dir === 'left') aiSwipeOpenAssistant();        // 오른쪽 → 왼쪽 = 🤖 AI 도우미
+    else if(dir === 'right') aiSwipeOpenVoice();      // 왼쪽 → 오른쪽 = 🎙️ AI 음성 대화
+    else return '';
+    return dir;
+  }
+  // v131: touchmove — 마지막 좌표를 적어 두고, 이미 확실한 가로 스와이프면 그 자리에서 연다.
+  function aiSwipeMove(ev){
+    if(!aiSwipeArmed) return '';
+    try{
+      var t = aiSwipeTouchPoint(ev);
+      if(t){
+        var mx = Number(t.clientX), my = Number(t.clientY);
+        if(isFinite(mx)) aiSwipeLastX = mx;
+        if(isFinite(my)) aiSwipeLastY = my;
+      }
+      var ms = (new Date()).getTime() - aiSwipeStartMs;
+      if(!aiSwipeTimeOk(ms)){ aiSwipeArmed = false; return ''; }   // 너무 느린 끌기는 제스처가 아니다
+      return aiSwipeFire(aiSwipeDirection(aiSwipeLastX - aiSwipeStartX, aiSwipeLastY - aiSwipeStartY));
+    }catch(e){ return ''; }
+  }
+  // touchend · touchcancel 공통 — 마지막 좌표(바뀐 터치가 있으면 그것)로 최종 판정
   function aiSwipeEnd(ev){
     if(!aiSwipeArmed) return '';
-    aiSwipeArmed = false;
     try{
-      var t = (ev && ev.changedTouches) ? ev.changedTouches[0] : null;
-      if(!t) return '';
-      if(!aiSwipeTimeOk((new Date()).getTime() - aiSwipeStartMs)) return '';
-      var dir = aiSwipeDirection((Number(t.clientX) || 0) - aiSwipeStartX, (Number(t.clientY) || 0) - aiSwipeStartY);
-      if(dir === 'left') aiSwipeOpenAssistant();        // 오른쪽 → 왼쪽 = 🤖 AI 도우미
-      else if(dir === 'right') aiSwipeOpenVoice();      // 왼쪽 → 오른쪽 = 🎙️ AI 음성 대화
-      return dir;
-    }catch(err2){ return ''; }
+      var x = aiSwipeLastX, y = aiSwipeLastY;
+      var t = aiSwipeTouchPoint(ev);
+      if(t){
+        var ex = Number(t.clientX), ey = Number(t.clientY);
+        if(isFinite(ex)) x = ex;
+        if(isFinite(ey)) y = ey;
+      }
+      if(!aiSwipeTimeOk((new Date()).getTime() - aiSwipeStartMs)){ aiSwipeArmed = false; return ''; }
+      var dir = aiSwipeDirection(x - aiSwipeStartX, y - aiSwipeStartY);
+      aiSwipeArmed = false;
+      return aiSwipeFire(dir);
+    }catch(err2){ aiSwipeArmed = false; return ''; }
   }
   try{
     document.addEventListener('touchstart', aiSwipeBegin, { passive: true });
+    document.addEventListener('touchmove', aiSwipeMove, { passive: true });    // v131: 손을 떼기 전에도 판정
     document.addEventListener('touchend', aiSwipeEnd, { passive: true });
-    document.addEventListener('touchcancel', function(){ aiSwipeArmed = false; }, { passive: true });
+    document.addEventListener('touchcancel', aiSwipeEnd, { passive: true });   // v131: 손날 터치 취소도 인정
   }catch(e){}
   /* ==== /v130 swipe gesture ==== */
 

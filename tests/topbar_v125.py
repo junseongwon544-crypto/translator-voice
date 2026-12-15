@@ -346,8 +346,8 @@ check('src_same_asset', h1 == h2, '%s / %s (%d bytes)' % (h1[:16], h2[:16], len(
 print('  index.html sha256 =', h1, '(%d bytes)' % len(root_html))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 130' in gradle, 'versionCode 130')
-check('src_ver_name', 'versionName = "1.3.0"' in gradle, 'versionName 1.3.0')
+check('src_ver_code', 'versionCode = 131' in gradle, 'versionCode 131')
+check('src_ver_name', 'versionName = "1.3.1"' in gradle, 'versionName 1.3.1')
 
 print()
 if fails:

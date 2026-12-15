@@ -385,8 +385,8 @@ check('src_clip_kt', '@JavascriptInterface\n        fun readClipboard(): String'
 check('src_clip_import', 'import android.content.ClipboardManager' in kt)
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 130' in gradle, 'v130 (versionCode 130)')
-check('src_ver_name', 'versionName = "1.3.0"' in gradle, 'versionName 1.3.0')
+check('src_ver_code', 'versionCode = 131' in gradle, 'v131 (versionCode 131)')
+check('src_ver_name', 'versionName = "1.3.1"' in gradle, 'versionName 1.3.1')
 
 import hashlib
 root_html = open(DEFAULT, 'rb').read()

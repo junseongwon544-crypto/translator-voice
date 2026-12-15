@@ -59,6 +59,15 @@ class WhisperSpeech(private val context: Context) {
     private var record: AudioRecord? = null
     private var worker: Thread? = null
 
+    /**
+     * v131: cancel() 은 워커 스레드가 아직 read() 를 붙잡고 있을 때도 AudioRecord 를 놓는다.
+     * 그러면 워커의 finally 와 cancel() 이 같은 레코더를 두 번 release 하며 IOException·
+     * IllegalStateException(드물게 네이티브 크래시)로 이어질 수 있어, 레코더마다 한 번만 놓게 적어 둔다.
+     */
+    private val closedRecorders = java.util.Collections.newSetFromMap(
+        java.util.WeakHashMap<AudioRecord, Boolean>()
+    )
+
     val isRunning: Boolean get() = worker?.isAlive == true
 
     /** 녹음을 시작한다. 결과는 콜백으로 (백그라운드 스레드에서) 온다. */
@@ -91,6 +100,8 @@ class WhisperSpeech(private val context: Context) {
                 // 무시
             }
         }
+        // v131: 워커가 아직 read() 를 붙잡고 있어도 같은 레코더를 두 번 놓지 않는다 (closeRecorder 가 한 번만).
+        //       시작 실패·이미 끝난 세션의 레코더가 남아 있으면 여기서 정리한다.
         releaseRecorder()
     }
 
@@ -245,12 +256,7 @@ class WhisperSpeech(private val context: Context) {
                 if (elapsedMs >= MAX_MS) break
             }
         } finally {
-            try {
-                rec.stop()
-            } catch (t: Throwable) {
-                // 무시
-            }
-            rec.release()
+            closeRecorder(rec)
             if (record === rec) record = null
         }
 
@@ -337,17 +343,25 @@ class WhisperSpeech(private val context: Context) {
     private fun releaseRecorder() {
         val rec = record
         record = null
-        if (rec != null) {
-            try {
-                rec.stop()
-            } catch (t: Throwable) {
-                // 무시
-            }
-            try {
-                rec.release()
-            } catch (t: Throwable) {
-                // 무시
-            }
+        closeRecorder(rec)
+    }
+
+    /** 레코더 하나를 한 번만 멈추고 놓는다 (워커 스레드·cancel() 이 동시에 불러도 안전). */
+    private fun closeRecorder(rec: AudioRecord?) {
+        if (rec == null) return
+        synchronized(closedRecorders) {
+            if (closedRecorders.contains(rec)) return
+            closedRecorders.add(rec)
+        }
+        try {
+            rec.stop()
+        } catch (t: Throwable) {
+            // 무시
+        }
+        try {
+            rec.release()
+        } catch (t: Throwable) {
+            // 무시
         }
     }
 }

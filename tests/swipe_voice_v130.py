@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v130 검사 — 손날(가로) 스와이프 + 🎙️ AI 음성 대화 모드.
+"""v130 검사 (v131 갱신) — 손날(가로) 스와이프 + 🎙️ AI 음성 대화 모드.
 
 준 요청(2026-12-15):
   ① "어플에서 화면을 오른쪽에서 왼쪽으로 넘기면 ai도우미로 넘어가고,
@@ -7,12 +7,15 @@
   ② "손날로 넘길 때 나올 수 있게. 글 말고 대화 모드가 뜨게 할 순 없어?"
 
 검사 항목
-  ① 스와이프 판정 — 방향·최소거리·가로우세(|dx| > |dy|*1.5)·시간(800ms)·화면 끝 28px·모달 열림
-  ② 제외 대상 — .topacts·.langgrid·.recent, input/textarea/select/button 위에서 시작한 터치
+  ① 스와이프 판정 — 방향·최소거리(50px)·가로우세(|dx| > |dy|*1.35)·시간(1000ms)·화면 끝 16px·모달 열림
+  ② 제외 대상 — .topacts·.langgrid·.langsearch·.chips·.recent, select/button 위에서 시작한 터치
+     (v131: 화면 가운데 흰 입력칸 textarea#input·input 위에서도 손날로 넘길 수 있게 막지 않는다)
+  ②' v131 실기기 대응 — touchmove 에서 마지막 좌표 추적·확실해지면 그 자리에서 열기,
+     touchend 대신 오는 touchcancel 도 같은 판정, 손날 터치 2점 허용(3손가락 핀치만 제외)
   ③ 두 방향 동작 — 오른쪽→왼쪽 = AI 도우미(openAiModal), 왼쪽→오른쪽 = 음성 대화(openAiVoiceModal)
   ④ 음성 대화 — 잠금이면 안 시작 · 시작하면 듣기 · 들은 말은 aiVoiceHandleUserSpeech 로만
      · 프롬프트(최근 6턴·1~3문장 구어체) · 기호 제거 · TTS 후 다시 듣기 · 닫기/일시정지 시 정리
-  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 130 / 1.3.0
+  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 131 / 1.3.1
 
   python3 tests/swipe_voice_v130.py [index.html 경로]
 """
@@ -83,34 +86,46 @@ var window = { innerWidth: 360 };
 SWIPE_TEST = r"""
 function t(name, a, b, c){ __out[name] = arguments.length > 2 ? c : b; }
 __out = {};
-// 방향
+// 방향 — v131: 50px 부터 인정
 __out.min_left = aiSwipeDirection(-100, 5) == 'left';
 __out.min_right = aiSwipeDirection(100, -5) == 'right';
-__out.short = aiSwipeDirection(-60, 0) == '';
+__out.min_50 = aiSwipeDirection(-50, 5) == 'left';
+__out.min_51 = aiSwipeDirection(51, 0) == 'right';
+__out.short = aiSwipeDirection(-49, 0) == '';
+__out.short_60 = aiSwipeDirection(-60, 0) == 'left';          // v130 에서는 75px 미만이라 안 열렸다
 __out.diagonal = aiSwipeDirection(-100, -100) == '';
 __out.diagonal2 = aiSwipeDirection(90, 70) == '';
+__out.ratio_ok = aiSwipeDirection(-100, 70) == 'left';        // 100 > 70 * 1.35 = 94.5
+__out.ratio_no = aiSwipeDirection(-100, 80) == '';            // 100 <= 108 (세로가 커서 제외)
 __out.wide_ok = aiSwipeDirection(-120, 40) == 'left';
 __out.zero = aiSwipeDirection(0, 0) == '';
-// 화면 끝 28px
+// 화면 끝 16px (v131: 28 → 16)
 __out.edge_l = aiSwipeEdgeBlocked(10, 360) === true;
-__out.edge_l2 = aiSwipeEdgeBlocked(27, 360) === true;
+__out.edge_l15 = aiSwipeEdgeBlocked(15, 360) === true;
+__out.edge_l16 = aiSwipeEdgeBlocked(16, 360) === false;
 __out.edge_r = aiSwipeEdgeBlocked(350, 360) === true;
+__out.edge_r16 = aiSwipeEdgeBlocked(343, 360) === false;
 __out.edge_mid = aiSwipeEdgeBlocked(100, 360) === false;
 __out.edge_nan = aiSwipeEdgeBlocked('x', 360) === true;
-// 시간
+// 시간 — 1000ms 까지 (v131: 800 → 1000)
 __out.time_ok = aiSwipeTimeOk(700) === true;
-__out.time_max = aiSwipeTimeOk(800) === true;
-__out.time_slow = aiSwipeTimeOk(801) === false;
-// 제외 대상
+__out.time_max = aiSwipeTimeOk(1000) === true;
+__out.time_slow = aiSwipeTimeOk(1001) === false;
+// 제외 대상 — v131: textarea·input 은 더 이상 막지 않는다
 function node(tag, cls, parent){
   return { nodeName: tag, className: cls || '', parentNode: parent || null };
 }
 __out.tg_button = aiSwipeBlockedByTarget(node('BUTTON')) === true;
-__out.tg_input = aiSwipeBlockedByTarget(node('INPUT')) === true;
-__out.tg_textarea = aiSwipeBlockedByTarget(node('TEXTAREA')) === true;
+__out.tg_input = aiSwipeBlockedByTarget(node('INPUT')) === false;
+__out.tg_textarea = aiSwipeBlockedByTarget(node('TEXTAREA')) === false;
+__out.tg_textarea_chain = aiSwipeBlockedByTarget(node('TEXTAREA', '', node('SECTION', 'panel', node('BODY')))) === false;
+__out.tg_input_ok = aiSwipeBlockedByTarget(node('INPUT', '', node('DIV', 'mapbar'))) === false;
 __out.tg_select = aiSwipeBlockedByTarget(node('SELECT')) === true;
+__out.tg_option = aiSwipeBlockedByTarget(node('OPTION')) === true;
 __out.tg_topacts = aiSwipeBlockedByTarget(node('DIV', 'topacts')) === true;
 __out.tg_langgrid = aiSwipeBlockedByTarget(node('DIV', 'langgrid langall')) === true;
+__out.tg_langsearch = aiSwipeBlockedByTarget(node('INPUT', 'langsearch')) === true;   // input 이라도 언어검색은 막는다
+__out.tg_chips = aiSwipeBlockedByTarget(node('DIV', 'chips')) === true;
 __out.tg_recent = aiSwipeBlockedByTarget(node('DIV', 'recent')) === true;
 __out.tg_child = aiSwipeBlockedByTarget(node('SPAN', 'chip', node('DIV', 'recent'))) === true;
 __out.tg_ok = aiSwipeBlockedByTarget(node('DIV', 'panel', node('DIV', 'wrap'))) === false;
@@ -120,44 +135,83 @@ __out.modal_closed = aiSwipeModalOpen() === false;
 __els['aiModal'] = __mk('aiModal'); __els['aiModal'].hidden = false;
 __out.modal_open = aiSwipeModalOpen() === true;
 __els['aiModal'].hidden = true;
-// 두 방향 동작 (진짜 터치 흉내)
-function ev(target, x, y, end){
-  if(end) return { changedTouches: [{ clientX:x, clientY:y }], target: target };
-  return { touches: [{ clientX:x, clientY:y }], target: target };
+// 진짜 터치 흉내 (touches = 지금 닿아 있는 점, changedTouches = 바뀐 점)
+function ev(target, x, y){
+  return { touches: [{ clientX:x, clientY:y }], changedTouches: [{ clientX:x, clientY:y }], target: target };
+}
+function upEv(target, x, y){
+  return { touches: [], changedTouches: [{ clientX:x, clientY:y }], target: target };
 }
 var panel = node('DIV', 'panel', node('DIV', 'wrap'));
-aiSwipeBegin(ev(panel, 300, 400, false));
-aiSwipeEnd(ev(panel, 100, 405, true));
+aiSwipeBegin(ev(panel, 300, 400));
+__out.begin_ok = aiSwipeArmed === true;
+aiSwipeEnd(upEv(panel, 100, 405));
 __out.call_left = __calls.ai === 1 && __calls.voice === 0;      // 오른쪽 → 왼쪽 = AI 도우미
-aiSwipeBegin(ev(panel, 60, 400, false));
-aiSwipeEnd(ev(panel, 260, 397, true));
+aiSwipeBegin(ev(panel, 60, 400));
+aiSwipeEnd(upEv(panel, 260, 397));
 __out.call_right = __calls.voice === 1;                         // 왼쪽 → 오른쪽 = 음성 대화
+// v131: 60px 만 밀어도 열린다
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeEnd(upEv(panel, 238, 402));
+__out.call_60 = __calls.ai === 2;
+// v131: 손날 터치는 touchend 대신 touchcancel 로 끝난다
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeEnd({ touches: [], changedTouches: [{ clientX:238, clientY:402 }], target: panel });
+__out.call_cancel = __calls.ai === 3;
+// touchcancel 에 좌표가 없으면 touchmove 로 적어 둔 마지막 좌표로 판정 (여기선 15px 라 안 열린다)
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeMove({ touches: [], changedTouches: [{ clientX:315, clientY:401 }], target: panel });
+var aiMid = __calls.ai;
+aiSwipeEnd({ touches: [], changedTouches: [], target: panel });
+__out.cancel_last = __calls.ai === aiMid && aiSwipeArmed === false;
+// v131: touchmove 에서 이미 확실하면 손을 떼기 전에 바로 열린다 (그리고 한 번만)
+var aiBefore = __calls.ai, voiceBefore = __calls.voice;
+aiSwipeBegin(ev(panel, 300, 400));
+var midDir = aiSwipeMove({ touches: [{ clientX:240, clientY:402 }], changedTouches: [{ clientX:240, clientY:402 }] });
+__out.move_fire = midDir === 'left' && __calls.ai === aiBefore + 1 && aiSwipeArmed === false;
+aiSwipeEnd(upEv(panel, 100, 400));
+__out.move_once = __calls.ai === aiBefore + 1 && __calls.voice === voiceBefore;   // 떼도 두 번 열지 않는다
+// 손날 터치로 순간 2점이 잡혀도 된다 (3손가락 이상만 제외)
+aiSwipeBegin({ touches: [{ clientX:300, clientY:400 }, { clientX:292, clientY:406 }], target: panel });
+__out.begin_two = aiSwipeArmed === true;
+aiSwipeEnd(upEv(panel, 240, 402));
+__out.call_two = __calls.ai === aiBefore + 2;
+aiSwipeBegin({ touches: [{ clientX:300, clientY:400 }, { clientX:292, clientY:406 }, { clientX:310, clientY:395 }], target: panel });
+__out.begin_three = aiSwipeArmed === false;
 // 제외되는 제스처는 아무 것도 열지 않는다
-aiSwipeBegin(ev(node('BUTTON', '', panel), 300, 400, false));
-aiSwipeEnd(ev(node('BUTTON', '', panel), 100, 400, true));
-__out.call_button = __calls.ai === 1 && __calls.voice === 1;
-aiSwipeBegin(ev(panel, 10, 400, false));
-aiSwipeEnd(ev(panel, 200, 400, true));
-__out.call_edge = __calls.ai === 1 && __calls.voice === 1;
-aiSwipeBegin(ev(node('DIV', 'topacts'), 300, 400, false));
-aiSwipeEnd(ev(node('DIV', 'topacts'), 100, 400, true));
-__out.call_topacts = __calls.ai === 1 && __calls.voice === 1;
+var aiNow = __calls.ai, voiceNow = __calls.voice;
+aiSwipeBegin(ev(node('BUTTON', '', panel), 300, 400));
+aiSwipeEnd(upEv(node('BUTTON', '', panel), 100, 400));
+__out.call_button = __calls.ai === aiNow && __calls.voice === voiceNow;
+aiSwipeBegin(ev(panel, 10, 400));
+aiSwipeEnd(upEv(panel, 200, 400));
+__out.call_edge = __calls.ai === aiNow && __calls.voice === voiceNow;
+aiSwipeBegin(ev(node('DIV', 'topacts'), 300, 400));
+aiSwipeEnd(upEv(node('DIV', 'topacts'), 100, 400));
+__out.call_topacts = __calls.ai === aiNow && __calls.voice === voiceNow;
 __els['aiModal'].hidden = false;
-aiSwipeBegin(ev(panel, 300, 400, false));
-aiSwipeEnd(ev(panel, 100, 400, true));
-__out.call_modal = __calls.ai === 1 && __calls.voice === 1;
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeEnd(upEv(panel, 100, 400));
+__out.call_modal = __calls.ai === aiNow && __calls.voice === voiceNow;
 __els['aiModal'].hidden = true;
-// 느린 끌기는 제스처가 아니다
-aiSwipeBegin(ev(panel, 300, 400, false));
+// 느린 끌기는 제스처가 아니다 (touchmove 에서도 접힌다)
+aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeStartMs = aiSwipeStartMs - 2000;
-aiSwipeEnd(ev(panel, 100, 400, true));
-__out.call_slow = __calls.ai === 1 && __calls.voice === 1;
+aiSwipeEnd(upEv(panel, 100, 400));
+__out.call_slow = __calls.ai === aiNow && __calls.voice === voiceNow;
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeStartMs = aiSwipeStartMs - 2000;
+aiSwipeMove({ touches: [{ clientX:240, clientY:400 }], changedTouches: [{ clientX:240, clientY:400 }] });
+__out.slow_move_off = aiSwipeArmed === false && __calls.ai === aiNow;
 // 세로로 밀기(스크롤)는 제스처가 아니다
-aiSwipeBegin(ev(panel, 300, 400, false));
-aiSwipeEnd(ev(panel, 290, 100, true));
-__out.call_vertical = __calls.ai === 1 && __calls.voice === 1;
-JSON.stringify(__out);
-"""
+aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeEnd(upEv(panel, 290, 100));
+__out.call_vertical = __calls.ai === aiNow && __calls.voice === voiceNow;
+// v131: 가운데 흰 입력칸(textarea#input) 위에서도 손날로 넘기면 열린다
+aiSwipeBegin(ev(node('TEXTAREA', '', node('SECTION', 'panel', node('BODY'))), 300, 400));
+aiSwipeEnd(upEv(panel, 240, 402));
+__out.call_textarea = __calls.ai === aiNow + 1;
+JSON.stringify(__out);"""
 
 ctx = quickjs.Context()
 ctx.eval(SWIPE_PRE)
@@ -168,7 +222,7 @@ except Exception as e:      # noqa: BLE001
     swipe_got = {}
     print('  (swipe eval 실패: %s)' % e)
 
-print('swipe / voice v130 검사 —', path)
+print('swipe / voice v130(+v131) 검사 —', path)
 
 
 def ok(name, key, detail=''):
@@ -177,47 +231,75 @@ def ok(name, key, detail=''):
 
 ok('dir_left', 'min_left', '오른쪽→왼쪽 = left')
 ok('dir_right', 'min_right', '왼쪽→오른쪽 = right')
-ok('dir_short', 'short', '75px 미만은 제스처 아님')
-ok('dir_diagonal', 'diagonal', '|dx| <= |dy|*1.5 는 제스처 아님')
+ok('dir_50', 'min_50', '50px 도 제스처 (v131)')
+ok('dir_51', 'min_51')
+ok('dir_short', 'short', '49px 는 제스처 아님')
+ok('dir_60', 'short_60', 'v130 에서 막히던 60px 이 이제 열린다')
+ok('dir_diagonal', 'diagonal', '|dx| <= |dy|*1.35 는 제스처 아님')
 ok('dir_diagonal2', 'diagonal2', '90/70 은 대각선이라 제외')
+ok('dir_ratio', 'ratio_ok', '100/70 은 가로 (100 > 94.5)')
+ok('dir_ratio_no', 'ratio_no', '100/80 은 제외')
 ok('dir_wide', 'wide_ok', '|dx|=120, |dy|=40 은 가로 제스처')
 ok('dir_zero', 'zero')
-ok('edge_left', 'edge_l', '화면 왼쪽 끝 28px 무시')
-ok('edge_left2', 'edge_l2')
-ok('edge_right', 'edge_r', '화면 오른쪽 끝 28px 무시')
+ok('edge_left', 'edge_l', '화면 왼쪽 끝 16px 무시')
+ok('edge_left2', 'edge_l15')
+ok('edge_left3', 'edge_l16', '16px 부터는 시작 가능 (v131)')
+ok('edge_right', 'edge_r', '화면 오른쪽 끝 16px 무시')
+ok('edge_right3', 'edge_r16')
 ok('edge_middle', 'edge_mid')
 ok('edge_nan', 'edge_nan')
 ok('time_ok', 'time_ok')
-ok('time_max', 'time_max', '800ms 까지 인정')
-ok('time_slow', 'time_slow', '801ms 는 제외')
+ok('time_max', 'time_max', '1000ms 까지 인정 (v131)')
+ok('time_slow', 'time_slow', '1001ms 는 제외')
 ok('skip_button', 'tg_button')
-ok('skip_input', 'tg_input')
-ok('skip_textarea', 'tg_textarea')
+ok('allow_input', 'tg_input', 'input 위에서도 손날 스와이프 (v131)')
+ok('allow_textarea', 'tg_textarea', 'textarea 위에서도 (v131)')
+ok('allow_textarea2', 'tg_textarea_chain', '부모에 막는 클래스가 없으면 통과')
+ok('allow_input2', 'tg_input_ok')
 ok('skip_select', 'tg_select')
+ok('skip_option', 'tg_option')
 ok('skip_topacts', 'tg_topacts', '.topacts 위에서는 무시')
 ok('skip_langgrid', 'tg_langgrid', '.langgrid 위에서는 무시')
+ok('skip_langsearch', 'tg_langsearch', '언어 검색 input 은 여전히 제외')
+ok('skip_chips', 'tg_chips')
 ok('skip_recent', 'tg_recent', '.recent 위에서는 무시')
 ok('skip_child', 'tg_child', '자식 요소에서 시작해도 부모로 올라가 판정')
 ok('allow_body', 'tg_ok', '본문 위에서는 제스처 인정')
 ok('allow_body2', 'tg_body')
 ok('modal_closed', 'modal_closed')
 ok('modal_open', 'modal_open', '모달이 열려 있으면 무시')
+ok('begin_armed', 'begin_ok', '터치를 받아 둔다')
 ok('open_assistant', 'call_left', '오른쪽→왼쪽 = openAiModal')
 ok('open_voice', 'call_right', '왼쪽→오른쪽 = openAiVoiceModal')
+ok('open_60px', 'call_60', '60px 만 밀어도 연다 (v131)')
+ok('open_cancel', 'call_cancel', 'touchend 없이 touchcancel 로 끝나도 연다 (v131)')
+ok('cancel_last_xy', 'cancel_last', 'cancel 에 좌표가 없으면 마지막 좌표로 판정')
+ok('move_fires', 'move_fire', '확실해지면 touchmove 에서 바로 연다 (v131)')
+ok('move_once', 'move_once', '한 제스처에 한 번만 연다')
+ok('begin_two_touch', 'begin_two', '손날 터치 2점까지 허용 (v131)')
+ok('open_two_touch', 'call_two')
+ok('begin_three_touch', 'begin_three', '3손가락 핀치는 제외')
 ok('no_call_button', 'call_button', '버튼 위 제스처는 아무 것도 열지 않음')
 ok('no_call_edge', 'call_edge')
 ok('no_call_topacts', 'call_topacts')
 ok('no_call_modal', 'call_modal')
 ok('no_call_slow', 'call_slow')
+ok('slow_move_off', 'slow_move_off', '느린 끌기는 touchmove 에서 접힌다')
 ok('no_call_vertical', 'call_vertical', '세로 스크롤은 제스처 아님')
+ok('open_textarea', 'call_textarea', '가운데 입력칸 위에서 손날로 넘기면 열린다 (v131)')
 
-check('swipe_min_75', 'AI_SWIPE_MIN_X = 75' in SWIPE and 'AI_SWIPE_RATIO = 1.5' in SWIPE
-      and 'AI_SWIPE_MAX_MS = 800' in SWIPE and 'AI_SWIPE_EDGE = 28' in SWIPE, '상수 75/1.5/800/28')
+check('swipe_min_50', 'AI_SWIPE_MIN_X = 50' in SWIPE and 'AI_SWIPE_RATIO = 1.35' in SWIPE
+      and 'AI_SWIPE_MAX_MS = 1000' in SWIPE and 'AI_SWIPE_EDGE = 16' in SWIPE, '상수 50/1.35/1000/16')
+check('swipe_allow_typing', 'TEXTAREA:1' not in SWIPE and 'INPUT:1' not in SWIPE
+      and 'SELECT:1' in SWIPE and 'BUTTON:1' in SWIPE, 'BLOCK_TAGS 에서 textarea·input 제외')
+check('swipe_last_xy', 'aiSwipeLastX' in SWIPE and 'aiSwipeLastY' in SWIPE, 'touchmove 좌표 추적')
 check('swipe_modal_ids', all(('#' + i) in SWIPE or ("'" + i + "'") in SWIPE for i in
                             ['aiModal', 'aiVoiceModal', 'setModal', 'helpModal', 'langPanel', 'mapModal', 'onboardModal']),
       '모달 목록에 aiModal·aiVoiceModal·setModal·helpModal·langPanel·mapModal·onboardModal')
 check('swipe_wired', "document.addEventListener('touchstart', aiSwipeBegin" in SWIPE
       and "document.addEventListener('touchend', aiSwipeEnd" in SWIPE, 'touchstart/touchend 배선')
+check('swipe_move_wired', "document.addEventListener('touchmove', aiSwipeMove" in SWIPE
+      and "document.addEventListener('touchcancel', aiSwipeEnd" in SWIPE, 'touchmove/touchcancel 배선 (v131)')
 check('swipe_passive', SWIPE.count('{ passive: true }') >= 3, '스크롤을 막지 않는다 (passive)')
 
 # =====================================================================
@@ -515,8 +597,8 @@ for i, b in enumerate(blocks):
 check('esprima', syntax_ok, 'script %d개' % len(blocks))
 
 gradle = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('ver_code', 'versionCode = 130' in gradle, 'versionCode 130')
-check('ver_name', 'versionName = "1.3.0"' in gradle, 'versionName 1.3.0')
+check('ver_code', 'versionCode = 131' in gradle, 'versionCode 131')
+check('ver_name', 'versionName = "1.3.1"' in gradle, 'versionName 1.3.1')
 
 if os.path.exists(ASSETS):
     h1 = hashlib.sha256(open(path, 'rb').read()).hexdigest()

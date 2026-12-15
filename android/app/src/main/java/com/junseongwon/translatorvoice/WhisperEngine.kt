@@ -36,6 +36,14 @@ object WhisperEngine {
     val threads: Int = minOf(6, Runtime.getRuntime().availableProcessors())
     private val activeCalls = java.util.concurrent.atomic.AtomicInteger(0)
 
+    /**
+     * v131: whisper_context 하나(mmap 된 모델·상태)에 두 스레드가 동시에 들어가면 whisper.cpp 안에서
+     * SIGSEGV 가 나 앱이 그냥 꺼진다. 오프라인에서는 인식이 겹치기 쉽다(취소 직후 새 녹음 시작,
+     * 켜놓기·자동 대화의 연속 듣기, 모델을 새로 여는 순간). 그래서 nativeTranscribe 호출 전체를
+     * 이 잠금으로 한 줄로 세운다. 잠금을 잡은 채로 부르므로 두 호출이 같은 ctx 를 동시에 쓰지 않는다.
+     */
+    private val transcribeLock = Any()
+
     private external fun nativeLoad(path: String): Long
     private external fun nativeFree(ctx: Long)
     private external fun nativeTranscribe(ctx: Long, pcm: FloatArray, lang: String, threads: Int): String
@@ -344,7 +352,11 @@ object WhisperEngine {
         if (c == 0L || pcm.isEmpty()) return ""
         activeCalls.incrementAndGet()
         return try {
-            nativeTranscribe(c, pcm, whisperLang(langTag), threads)
+            synchronized(transcribeLock) {          // v131: 동시 인식 금지 (SIGSEGV 방지)
+                val live = ctx                       // 기다리는 사이 정리됐을 수 있다
+                if (live == 0L) ""
+                else nativeTranscribe(live, pcm, whisperLang(langTag), threads)
+            }
         } catch (t: Throwable) {
             Log.w(TAG, "인식 실패: ${t.message}")
             ""
