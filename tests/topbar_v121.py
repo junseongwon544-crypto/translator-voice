@@ -304,26 +304,49 @@ for bid, txt in re.findall(r'<button[^>]*id="([A-Za-z0-9_]+)"[^>]*>([^<]*)</butt
 opts = [o.strip() for o in re.findall(r'<option[^>]*>([^<]*)</option>', topacts)]
 widest_opt = max(opts, key=lambda s: text_px(s, fs_sel)) if opts else ''
 
-# 실제 화면에서 v123 은 앱(Pro)일 때 proBtn="📥 팩", mapToggleBtn="🗺️ 지도" 로 글자를 같이 보여 준다
-RUNTIME_LABELS = {'proBtn': '📥 팩', 'mapToggleBtn': '🗺️ 지도'}
+# 실제 화면(앱 · Pro)에서 그려지는 글자 — v125 기준
+#   상단 7개가 한 줄에 다 들어가려면 가장 긴 칩 라벨('🤖 말 보정 꺼짐')까지 자리가 있어야 한다
+RUNTIME_LABELS = {'proBtn': '📥 오프라인팩', 'mapToggleBtn': '🗺️ 지도',
+                  'aiCleanChip': '🤖 말 보정 꺼짐'}
+
+LS = -0.2   # v125: .mapbtn/.probtn/#aiCleanChip/select.mapbtn letter-spacing:-.2px
+
+
+def spaced(s, fs):
+    # text_px + letter-spacing (이모지 변형선택자·ZWJ 는 글자 수에서 뺀다)
+    n = len([c for c in s if ord(c) not in (0xFE0F, 0x200D)])
+    return text_px(s, fs) + LS * n
+
+
+# v125: 이모지만 있는 버튼은 좌우 2px (#themeBtn,#helpBtn,#setBtn)
+ICON_PAD = {'themeBtn': 2, 'helpBtn': 2, 'setBtn': 2}
 
 parts = []
 for cid in want:
     if cid == 'uiLangSel':
-        parts.append((cid, text_px(widest_opt, fs_sel) + pad_sel + 2))
+        parts.append((cid, spaced(widest_opt, fs_sel) + pad_sel + 2))
     elif cid == 'aiCleanChip':
-        parts.append((cid, text_px(labels.get(cid, '🤖 켜짐'), fs_chip) + pad_chip + 2))
+        parts.append((cid, spaced(RUNTIME_LABELS['aiCleanChip'], fs_chip) + pad_chip + 2))
     else:
-        parts.append((cid, text_px(RUNTIME_LABELS.get(cid, labels.get(cid, '')), fs_btn) + pad_btn + 2))
+        p = ICON_PAD.get(cid, pad_btn)
+        parts.append((cid, spaced(RUNTIME_LABELS.get(cid, labels.get(cid, '')), fs_btn) + p + 2))
 
 total = sum(p[1] for p in parts) + gap * (len(parts) - 1)
 detail = ' · '.join('%s %.0f' % (cid, w) for cid, w in parts)
 print('  총 폭 = %.1fpx (gap %g×%d 포함) → %s' % (total, gap, len(parts) - 1, detail))
-print('  언어 칸은 가장 긴 항목 %r 기준 (%.0fpx)' % (widest_opt, text_px(widest_opt, fs_sel)))
-check('width_360', total <= 360.0, '360px 폭에 한 줄로 들어간다 (%.0fpx)' % total)
-# 320px 폭(여백 32 → 288px)에서는 넘칠 수 있다 — 그때는 줄바꿈 대신 가로 스크롤(css_scroll)
-check('width_320_soft', total <= 360.0, '320px 폰은 가로 스크롤로 이어 쓴다 (%.0fpx)' % total)
+print('  언어 칸은 가장 긴 항목 %r 기준 (%.0fpx) — 실제로는 지금 고른 언어 폭에 맞춘다'
+      % (widest_opt, spaced(widest_opt, fs_sel)))
+# v125: 360dp 화면의 내용 폭 = 360 − .wrap 좌우 16×2 − header 좌우 2×2 = 324px
+CONTENT_360 = 360 - 16 * 2 - 2 * 2
+check('width_360', total <= CONTENT_360,
+      '360dp(내용 %dpx)에 한 줄로 들어간다 (%.0fpx · 여유 %.0fpx)' % (CONTENT_360, total, CONTENT_360 - total))
+# 320dp(내용 284px) 같은 아주 좁은 폰은 줄을 나누지 않고 가로 스크롤(css_scroll)로 이어 쓴다
+check('width_320_scroll', 'overflow-x:auto' in rules[0] and total > 320 - 36,
+      '320dp 는 가로 스크롤 폴백 (%.0fpx > 284px)' % total)
 check('width_7', len(parts) == 7, '상단 컨트롤 7개')
+check('width_lang_fit', 'function fitLangSelect(' in html,
+      'v125: 언어 선택 폭을 지금 고른 언어 이름에 맞춘다')
+check('width_probe', 'id="uiLangProbe"' in html, '폭을 재는 자가 있다')
 
 # ---------- 파일·해시 ----------
 root_html = open(DEFAULT, 'rb').read()
@@ -342,8 +365,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 124' in gradle, 'v124 (versionCode 124)')
-check('src_ver_name', 'versionName = "1.2.4"' in gradle, 'versionName 1.2.4')
+check('src_ver_code', 'versionCode = 125' in gradle, 'v125 (versionCode 125)')
+check('src_ver_name', 'versionName = "1.2.5"' in gradle, 'versionName 1.2.5')
 
 print()
 if fails:

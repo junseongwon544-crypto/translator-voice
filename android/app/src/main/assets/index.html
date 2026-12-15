@@ -53,8 +53,10 @@
   .jplane{font-size:13.5px;line-height:1;flex:0 0 auto}
   .bname{white-space:nowrap;flex:0 1 auto;min-width:0}
   /* v121: 상단 컨트롤 한 줄 — 아이콘 위주 컴팩트(여백 최소) · 넘치면 가로 스크롤
-     v123: 여백을 한 번 더 줄이고(좌우 패딩 4px, gap 3px) 📥 는 '팩', 🗺️ 는 '지도' 글자를 같이 보여 준다 */
-  .topacts{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;width:100%;
+     v123: 여백을 한 번 더 줄이고(좌우 패딩 4px, gap 3px) 📥 는 '팩', 🗺️ 는 '지도' 글자를 같이 보여 준다
+     v125: 360dp(내용 폭 324px)에서 7개가 스크롤 없이 한 줄 — 좌우 패딩 3px, gap 2px, 라벨 10px,
+           언어 선택은 지구 아이콘을 빼고 이름만. 320dp 같은 아주 좁은 폰만 가로 스크롤 폴백. */
+  .topacts{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:100%;
     overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     scrollbar-width:none;-ms-overflow-style:none;padding:0}
   .topacts::-webkit-scrollbar{display:none}
@@ -63,10 +65,15 @@
     .jbw b{font-size:12px}
   }
   .mapbtn,.probtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:0 4px;height:34px;min-height:34px;font-family:Pretendard,sans-serif;
-    font-size:10.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;
+    border-radius:10px;padding:0 3px;height:34px;min-height:34px;font-family:Pretendard,sans-serif;
+    font-size:10px;letter-spacing:-.2px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;
     justify-content:center;gap:2px;text-align:center;line-height:1;white-space:nowrap;overflow:hidden}
-  select.mapbtn{appearance:none;-webkit-appearance:none;display:inline-block;padding:0 4px;text-align-last:center;font-size:10.5px;line-height:32px}
+  select.mapbtn{appearance:none;-webkit-appearance:none;display:inline-block;padding:0 3px;text-align-last:center;font-size:10px;letter-spacing:-.2px;line-height:32px}
+  /* v125: 글자 없이 이모지만 있는 버튼은 좌우 여백을 2px 로 (글자 버튼보다 2px 씩 좁게) */
+  #themeBtn,#helpBtn,#setBtn{padding:0 2px;}
+  /* v125: 언어 선택 폭을 '지금 고른 언어' 이름에 맞추려고 재는 자 — 화면 밖에 두고 폭만 잰다 */
+  #uiLangProbe{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;
+    white-space:nowrap;font-family:Pretendard,sans-serif;font-size:10px;letter-spacing:-.2px;font-weight:800}
   .probtn{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
   .mapbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .langbar{display:flex;align-items:center;gap:8px}
@@ -94,7 +101,7 @@
   /* v119: 메인 화면 AI 보정 칩 — 켜져 있으면 색으로 표시 (끄면 회색)
      v121: 상단 한 줄에 들어가게 아이콘 + 짧은 상태만 (전체 설명은 title·aria-label) */
   #aiCleanChip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--sub);
-    border-radius:10px;padding:0 4px;height:34px;min-height:34px;font-family:inherit;font-size:10.5px;
+    border-radius:10px;padding:0 3px;height:34px;min-height:34px;font-family:inherit;font-size:10px;letter-spacing:-.2px;
     font-weight:900;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;
     justify-content:center;gap:2px;line-height:1;transition:all .15s}
   #aiCleanChip.on{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
@@ -437,13 +444,13 @@
         <button type="button" class="probtn" id="proBtn" title="Upgrade" aria-label="Upgrade">💎</button>
         <button type="button" class="mapbtn" id="themeBtn" aria-label="다크모드" title="다크모드">🌙</button>
         <select class="mapbtn" id="uiLangSel" aria-label="App Language">
-          <option value="ko">🌐 한국어</option>
-          <option value="en">🌐 English</option>
-          <option value="th">🌐 ไทย</option>
-          <option value="ja">🌐 日本語</option>
-          <option value="zh">🌐 中文</option>
-          <option value="vi">🌐 Tiếng Việt</option>
-          <option value="ru">🌐 Русский</option>
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="th">ไทย</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="ru">Русский</option>
         </select>
         <button type="button" class="mapbtn" id="mapToggleBtn" aria-label="지도" title="지도">🗺️</button>
         <button type="button" class="mapbtn" id="helpBtn" aria-label="사용법" title="사용법">📖</button>
@@ -451,6 +458,8 @@
         <!-- v121: 메인 화면 AI 보정 칩 — ⚙️ 설정의 AI 보정 토글과 같은 저장 키(ai_clean_ai_v1) -->
         <button type="button" id="aiCleanChip" title="AI 로 말을 고쳐서 번역해요 · 눌러서 끄기" aria-label="AI 보정">🤖 켜짐</button>
       </div>
+      <!-- v125: 언어 선택 폭을 재는 자 (화면에는 보이지 않는다) -->
+      <span id="uiLangProbe" aria-hidden="true"></span>
     </div>
     <div class="langbar">
       <button class="lang" id="srcBtn"><span id="srcLabel">자동 감지</span><span class="caret">▾</span></button>
@@ -3637,10 +3646,40 @@
   }
   /* ==== /v124 top labels ==== */
 
+  /* ==== v125 top fit — tests/topbar_v125.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-15): 360dp(갤럭시 S21)에서 상단 7개가 스크롤 없이 한 줄.
+       · 여백을 줄이고(좌우 3px, 이모지 버튼 2px, gap 2px) 라벨을 10px 로
+       · 언어 선택은 지구 아이콘을 빼고 이름만 — 게다가 폭을 '가장 긴 항목'이 아니라
+         '지금 고른 언어' 이름에 맞춘다 (한국어 ≈ 39px, 가장 긴 Tiếng Việt ≈ 63px)
+       · 아주 좁은 폰(≤340dp)에서는 지금처럼 가로 스크롤 (줄을 나누지는 않는다) */
+  function fitLangSelect(){
+    var s = null, probe = null;
+    try{ s = (typeof $ === 'function') ? $('uiLangSel') : null; }catch(e){ s = null; }
+    try{ probe = (typeof $ === 'function') ? $('uiLangProbe') : null; }catch(e){ probe = null; }
+    if(!s || !probe || !s.options || !s.options.length) return 0;
+    var opt = s.options[s.selectedIndex] || s.options[0];
+    var txt = (opt && opt.textContent) ? String(opt.textContent) : '';
+    if(!txt){
+      try{ s.style.width = ''; }catch(e){}
+      return 0;
+    }
+    probe.textContent = txt;
+    var w = probe.offsetWidth || 0;          // 글자 폭 (테두리·여백 없음)
+    if(!w){                                  // 잴 수 없으면 그대로 (가장 긴 항목에 맞춘 폭)
+      try{ s.style.width = ''; }catch(e){}
+      return 0;
+    }
+    // 좌우 여백 3px×2 + 테두리 1px×2 + 2px 여유 (글자가 잘리지 않게)
+    try{ s.style.width = (Math.ceil(w) + 10) + 'px'; }catch(e){}
+    return w;
+  }
+  /* ==== /v125 top fit ==== */
+
   function applyUiLang(code){
     if(code) uiLang = code;
     try{ localStorage.setItem('ui_lang_v1', uiLang); }catch(e){}
     if($('uiLangSel')) $('uiLangSel').value = uiLang;
+    if(typeof fitLangSelect === 'function'){ try{ fitLangSelect(); }catch(e){} }  // v125: 지금 고른 언어 이름 폭에 맞춘다
     if(!UI_I18N[uiLang]){
       loadDynamicUiPack(uiLang).then(function(){ applyUiLang(uiLang); });
       return;

@@ -459,16 +459,16 @@ check('on_later_8d', got_b.get('k_after_25h') is True, '8일 뒤 다시 표시')
 check('src_pack_label', "'📥 ' + (word || '오프라인팩')" in html, "v124: 오프라인팩은 '📥 오프라인팩'")
 check('src_map_label', "uiT('map') || '🗺️ 지도'" in html, "지도는 '🗺️ 지도'")
 gap = re.search(r'\.topacts\{([^}]*)\}', html).group(1)
-check('css_gap_3_4', (lambda g: g is not None and 3 <= float(g.group(1)) <= 4)(re.search(r'gap:\s*([0-9.]+)px', gap)),
-      'gap %s' % re.search(r'gap:\s*([0-9.]+)px', gap).group(1))
+check('css_gap_tight', (lambda g: g is not None and 2 <= float(g.group(1)) <= 4)(re.search(r'gap:\s*([0-9.]+)px', gap)),
+      'gap %s (v125: 2px)' % re.search(r'gap:\s*([0-9.]+)px', gap).group(1))
 btn_rule = re.search(r'\.mapbtn,\.probtn\{([^}]*)\}', html).group(1)
 pad_btn = re.search(r'padding:\s*0\s+([0-9.]+)px', btn_rule)
-check('css_btn_pad', pad_btn is not None and 4 <= float(pad_btn.group(1)) <= 6,
-      '버튼 좌우 패딩 %s' % (pad_btn.group(1) if pad_btn else '?'))
+check('css_btn_pad', pad_btn is not None and 3 <= float(pad_btn.group(1)) <= 6,
+      '버튼 좌우 패딩 %s (v125: 3px)' % (pad_btn.group(1) if pad_btn else '?'))
 chip_rule = re.search(r'#aiCleanChip\{([^}]*)\}', html).group(1)
 pad_chip = re.search(r'padding:\s*0\s+([0-9.]+)px', chip_rule)
-check('css_chip_pad', pad_chip is not None and 4 <= float(pad_chip.group(1)) <= 6,
-      'AI 칩 좌우 패딩 %s' % (pad_chip.group(1) if pad_chip else '?'))
+check('css_chip_pad', pad_chip is not None and 3 <= float(pad_chip.group(1)) <= 6,
+      'AI 칩 좌우 패딩 %s (v125: 3px)' % (pad_chip.group(1) if pad_chip else '?'))
 
 # ④ 자동모드 줄 정지 버튼 제거 / 결과 패널 정지 버튼은 읽기 바로 오른쪽
 dlgrow = re.search(r'<div class="dlgrow">(.*?)</div>', html, re.S).group(1)
@@ -518,8 +518,8 @@ check('src_album_btn_native', "if(aiNativeAlbumReady()){ aiAttachAlbumNative(); 
       '앨범 버튼이 앱에선 네이티브로')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 124' in gradle, 'v124 (versionCode 124)')
-check('src_ver_name', 'versionName = "1.2.4"' in gradle, 'versionName 1.2.4')
+check('src_ver_code', 'versionCode = 125' in gradle, 'v125 (versionCode 125)')
+check('src_ver_name', 'versionName = "1.2.5"' in gradle, 'versionName 1.2.5')
 
 print()
 if fails:

@@ -88,13 +88,13 @@ t('pack_en', packTopLabel());
 uiLang = 'ko';
 
 /* ============ ② 칩 라벨 — 여백이 남으면 긴 글자 ============ */
-setBar(324, 306);                     /* 360px 화면: 줄이 넘치지 않는다 */
+setBar(324, 295);                     /* v125 360dp(내용 324px): 실제 폭 295px — 넘치지 않는다 */
 t('fit_on_fits', fitAiChip(true));
 t('fit_off_fits', fitAiChip(false));
 t('chip_text_after_fit', chip.textContent);
 
 /* ============ ③ 좁아서 넘치면 짧은 라벨 + 가로 스크롤 ============ */
-setBar(324, 344);                     /* 긴 라벨을 넣으면 20px 넘친다 */
+setBar(284, 330);                     /* v125 320dp(내용 284px): 긴 라벨이면 넘친다 · 가로 스크롤 */
 t('fit_on_tight', fitAiChip(true));
 t('fit_off_tight', fitAiChip(false));
 t('chip_text_tight', chip.textContent);
