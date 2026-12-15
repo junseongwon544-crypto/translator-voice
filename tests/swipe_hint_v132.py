@@ -19,10 +19,18 @@
   ① 호이스팅 안전 — AI_CHIP_LONG_KO/EN 초기화가 아직 안 끝난 상태로 aiChipLabels 를 불러도
      터지지 않고 기본 라벨을 돌려준다 (v131 이면 TypeError)
   ② 순서 — v124 라벨 블록이 부트 초기화(wireCleanSettings)보다 위에 있다
-  ③ 힌트 — 마크업(id·role·화살표·라벨) · CSS(연함·z-index 30) · 탭하면 음성 대화/도우미 ·
+  ③ 힌트 — 마크업(id·role·화살표·라벨) · CSS(z-index 30 · v137 디자인) · 탭하면 음성 대화/도우미 ·
      창이 열려 있으면 숨김 · Enter/Space 도 동작
+
+v137 재디자인(2026-12-15) — 준 요청
+  \"Ai불러내는 오른쪽 왼쪽 버튼이 너무 안보이고 옆에 말하기 버튼이 눌릴거 같은데 위치를 조금만
+   위로 올리고 사각형 모서리 라운드 모양으로 바꿔보자\"
+  → 위치 top 50% → 31% (🎤 누르고 말하기 · 🔒 켜놓기 와 떨어짐) · 동그라미(radius 50%, opacity .42)
+    → 모서리 둥근 세로 탭(radius 12px · 32×54 · padding 6px 2px · 주황 테두리 1.5px · 흰 바탕 .92
+    · opacity .82 · 다크 모드 대응). 동작(탭·스와이프·모달 열리면 숨김)은 v132 그대로.
+    ③의 CSS 검사를 새 디자인 값으로 갱신했다.
   ④ 상단 줄 — .topacts 가 좌우로 꽉 찬다 (space-between + 각 버튼 flex:1 0 auto)
-  ⑤ index.html = assets/index.html · esprima · 버전 136 / 1.3.6
+  ⑤ index.html = assets/index.html · esprima · 버전 137 / 1.3.7
 
   python3 tests/swipe_hint_v132.py [index.html 경로]
 """
@@ -157,10 +165,26 @@ check('html_class', 'class="swipehint left"' in html and 'class="swipehint right
 
 hint_css = grab('v132 swipe hints css')
 check('css_fixed', 'position:fixed' in hint_css, '화면에 고정')
-check('css_center', 'top:50%' in hint_css and 'translateY(-50%)' in hint_css, '화면 세로 가운데')
+# v137 준 요청: "위치를 조금만 위로 올리고 사각형 모서리 라운드 모양으로" — 50%(말하기 버튼 옆) → 31%
+check('css_top_31', 'top:31%' in hint_css and 'top:50%' not in hint_css,
+      '화면 위쪽 31% (말하기 버튼과 떨어짐)')
+check('css_center_y', 'translateY(-50%)' in hint_css, '31% 지점이 탭의 세로 가운데')
 check('css_sides', '.swipehint.left{left:' in hint_css and '.swipehint.right{right:' in hint_css, '좌우 끝')
-check('css_faint', re.search(r'opacity:\s*\.4\d*', hint_css) is not None, '연하게 (opacity .4x)')
-check('css_circle', 'border-radius:50%' in hint_css, '동그라미')
+check('css_visible', re.search(r'opacity:\s*\.8\d*', hint_css) is not None
+      and re.search(r'opacity:\s*\.(?:4|5)\d*', hint_css) is None, '또렷하게 (opacity .82)')
+check('css_radius_12', 'border-radius:12px' in hint_css and 'border-radius:50%' not in hint_css,
+      '모서리 둥근 사각형 12px (동그라미 아님)')
+check('css_size', re.search(r'width:\s*32px', hint_css) is not None
+      and re.search(r'min-height:\s*54px', hint_css) is not None
+      and 'padding:6px 2px' in hint_css, '세로로 살짝 긴 탭 32×54 · padding 6px 2px')
+check('css_border_accent', 'border:1.5px solid rgba(232,98,42,.45)' in hint_css, '주황 테두리 1.5px 45%')
+check('css_bg_white', 'background:rgba(255,255,255,.92)' in hint_css, '은은한 흰 바탕 .92')
+check('css_dark_mode', 'prefers-color-scheme: dark' in hint_css and 'html[data-theme="dark"] .swipehint' in hint_css,
+      '다크 모드 바탕·테두리')
+check('css_circle_flat', re.search(r'\.swipehint \.shcircle\{[^}]*border:0[^}]*background:transparent', hint_css) is not None,
+      'shcircle 은 테두리·배경 없는 화살표 자리')
+check('css_tap_anywhere', 'cursor:pointer' in hint_css and 'box-sizing:border-box' in hint_css,
+      '탭 전체가 눌리는 둥근 사각형')
 check('css_hidden', '.swipehint[hidden]{display:none}' in hint_css, '숨김 처리')
 check('css_z', re.search(r'z-index:\s*30', hint_css) is not None
       and '.promodal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90' in html,
@@ -287,8 +311,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 136' in gradle, 'versionCode 136')
-check('ver_name', 'versionName = "1.3.6"' in gradle, 'versionName 1.3.6')
+check('ver_code', 'versionCode = 137' in gradle, 'versionCode 137')
+check('ver_name', 'versionName = "1.3.7"' in gradle, 'versionName 1.3.7')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

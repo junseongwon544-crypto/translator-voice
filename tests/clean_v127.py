@@ -473,8 +473,8 @@ check('top_scroll_kept', 'overflow-x:auto' in topacts_rule and 'flex-wrap:nowrap
       '넘치면 그대로 가로 스크롤')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 136' in gradle, 'v136 (versionCode 136)')
-check('src_ver_name', 'versionName = "1.3.6"' in gradle, 'versionName 1.3.6')
+check('src_ver_code', 'versionCode = 137' in gradle, 'v137 (versionCode 137)')
+check('src_ver_name', 'versionName = "1.3.7"' in gradle, 'versionName 1.3.7')
 
 asset = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
 h1 = hashlib.sha256(open(DEFAULT, 'rb').read()).hexdigest()
