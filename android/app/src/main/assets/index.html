@@ -3717,7 +3717,7 @@
     });
   }
 
-  var lastPhotoFile = null, photoRotDeg = 0, photoSeq = 0, photoBase = null;
+  var lastPhotoFile = null, photoRotDeg = 0, photoSeq = 0, photoBase = null, photoAutoDeg = 0;
   if($('photoRotateBtn')){
     $('photoRotateBtn').addEventListener('click', function(){
       if(!lastPhotoFile) return;
@@ -3804,6 +3804,14 @@
   var PHOTO_LINE_GAP = 0.62;       // 세로 간격(줄 높이 대비) — 이 이하면 같은 문단으로 본다
   var PHOTO_PARA_BASE = 0.86;      // 번역 글자 크기 기준 = 원문 줄 높이 × 이 값
   var PHOTO_PARA_MIN = 0.5;        // 글자를 줄일 수 있는 최소 크기 = 기준 × 이 값
+  // v114: 짧은 문단을 키우던 배율(1.45배)이 너무 커서 "Main Contents" 같은 목록이 40px 넘게
+  //       자라 페이지를 덮었다. 키우는 배율을 낮추고 상한도 48 → 34 로 내린다.
+  var PHOTO_GROW_SHORT = 1.15;     // 짧은 문단(제목·목록) 글자 크기 배율 (v113: 1.45)
+  var PHOTO_GROW_BODY = 1.05;      // 본문 글자 크기 배율 (v113: 1.12)
+  var PHOTO_SIZE_MAX = 34;         // 번역 글자 크기 상한 px (v113: 48)
+  // 사진 자동 회전: OCR 줄 박스가 세로로 길면(h > w × 1.3) 사진이 90° 돌아가 찍힌 것으로 본다
+  var PHOTO_TALL_K = 1.3;          // 세로로 선 줄로 볼 가로/세로 비
+  var PHOTO_TALL_RATIO = 0.6;      // 세로 줄이 이 비율 이상이면 사진이 돌아가 있다
   var PHOTO_TR_CONC = 4;           // 한꺼번에 보내는 번역 수 (구글 번역이 너무 많으면 막아서 4개)
   var photoFontFamily = 'system-ui,"Noto Sans KR","Noto Sans Thai",sans-serif';
   var photoOcrCache = null;
@@ -3841,6 +3849,59 @@
     var pp = (para.pitchCalc > 0) ? para.pitchCalc : para.pitch;
     if(pp > 0 && pp < avgH) avgH = pp;
     return { h: avgH, gap: gapSum };
+  }
+
+  // ---------- ⓪ 사진 바로 세우기 ----------
+  //  폰을 세워 들고 찍어도 기기에 따라 페이지가 90° 누워 저장된다. 그대로 OCR 하면
+  //  글자 줄이 세로로 잡혀(줄 박스 h > w) 번역 상자가 세로 띠(기둥)가 되고 글자가 거대해진다.
+  //  → OCR 줄 박스의 방향을 보고 사진 자체를 돌려 세운 뒤 다시 읽는다(최대 2번 더).
+  function photoOrientStats(blocks){
+    var n = 0, tall = 0, wide = 0, i;
+    for(i = 0; i < (blocks || []).length; i++){
+      var b = blocks[i] || {};
+      var w = +b.w || 0, h = +b.h || 0;
+      if(w < 2 || h < 2) continue;
+      n++;
+      if(h > w * PHOTO_TALL_K) tall++;   // 세로로 선 줄 — 사진이 돌아가 있을 때
+      else if(w >= h) wide++;            // 가로로 누운 줄 — 정상
+    }
+    return { n: n, tall: tall, wide: wide,
+             tallRatio: n ? tall / n : 0, wideRatio: n ? wide / n : 0 };
+  }
+
+  // 이 사진이 돌아가 있는가? 세로 줄이 60% 이상이면 그렇다.
+  //  줄이 4개 미만이면 판단하지 않는다 (OCR 조각 몇 개로 사진을 돌리면 오히려 망가진다).
+  function photoLooksSideways(blocks){
+    var s = photoOrientStats(blocks);
+    return s.n >= 4 && s.tallRatio >= PHOTO_TALL_RATIO;
+  }
+
+  // 각도별로 읽어 본 결과의 점수. "가로 줄 수"가 1순위, 글자 수가 동점일 때의 2순위.
+  //  (거꾸로(180°) 선 사진은 글자가 거의 안 읽혀 글자 수가 줄어든다 → 같은 가로 줄 수라도 가린다)
+  function photoReadScore(blocks){
+    var s = photoOrientStats(blocks), chars = 0, i;
+    for(i = 0; i < (blocks || []).length; i++) chars += String((blocks[i] || {}).text || '').replace(/\s+/g, '').length;
+    return { wide: s.wide, n: s.n, chars: chars, score: s.wide * 1000 + Math.min(999, chars) };
+  }
+
+  // 각도별로 읽어 본 결과 중 "가로 줄이 가장 많은" 방향을 고른다.
+  //  cands: [{ deg: 누적 회전 각도, blocks: OCR 줄 }]
+  //  점수가 같으면 먼저 넣은 후보(덜 돌린 쪽)를 그대로 둔다.
+  function photoUprightChoice(cands){
+    var best = null, bestScore = -1;
+    for(var i = 0; i < (cands || []).length; i++){
+      var c = cands[i];
+      if(!c || !c.blocks || !c.blocks.length) continue;
+      var sc = photoReadScore(c.blocks).score;
+      if(sc > bestScore){ best = c; bestScore = sc; }
+    }
+    if(!best && cands && cands.length) best = cands[0];
+    return best;
+  }
+
+  // OCR 결과 캐시 열쇠 — 자동 회전값(photoAutoDeg)까지 넣어야 180° 돌린 결과와 섞이지 않는다
+  function photoOcrKey(myPhoto, from){
+    return myPhoto + '|' + from + '|' + (photoBase ? (photoBase.w + 'x' + photoBase.h) : '') + '|' + photoRotDeg + '|' + photoAutoDeg;
   }
 
   // ---------- ① 줄 → 문단 ----------
@@ -4180,12 +4241,14 @@
     var tw = Math.max(8, w - pad * 2);
     var hMax = Math.max(6, b.bottom - b.top);
     var st = photoLineStats(item);
-    var base = Math.max(8, Math.min(44, st.h * PHOTO_PARA_BASE));
-    // 짧은 문단(제목·소제목)은 박스를 채우게 키우고, 본문은 원문 크기 근처로 둔다
-    var grow = String(text).length <= 60 ? 1.45 : 1.12;
+    var base = Math.max(8, Math.min(44, st.h * PHOTO_PARA_BASE));   // 원문이 아주 작아도 8px 은 보장
+    // 짧은 문단(제목·소제목)은 박스를 채우게 조금 키우고, 본문은 원문 크기 근처로 둔다
+    //  (v114: 1.45 / 1.12 → 1.15 / 1.05 로 낮춤 — 목록·제목이 페이지를 덮던 문제)
+    var isShort = String(text).length <= 60;
+    var grow = isShort ? PHOTO_GROW_SHORT : PHOTO_GROW_BODY;
     var minSize = Math.max(6.5, base * PHOTO_PARA_MIN);
-    var weight = String(text).length <= 60 ? 800 : 600;
-    var sizeMax = Math.min(48, base * grow);
+    var weight = isShort ? 800 : 600;
+    var sizeMax = Math.min(PHOTO_SIZE_MAX, base * grow);            // 상한 48 → 34
     // 짧은 문단이라도 번역문이 제 상자 안에 다 안 들어가면 글자를 키우지 않는다
     //  (키우면 아래로 길게 늘어나 큰 흰 덩어리가 된다)
     var rectH = (+b.h > 0) ? +b.h : hMax;
@@ -4555,6 +4618,84 @@
     return Math.abs(ac - bc) <= Math.min(a.h, b.h) * 0.8;
   }
 
+  // ---------- 사진 자동 회전: 돌아간 사진을 바로 세운다 ----------
+  //  OCR 을 한 번 돌려 줄 박스 방향을 보고, 세로 줄이 많으면 사진 자체를 돌려 다시 읽는다.
+  //  고른 방향을 photoBase 로 삼키므로 다시 그리기·부분번역·회전 버튼이 모두 같은 사진을 본다.
+  function photoRotateBase(base, deg){
+    return new Promise(function(resolve, reject){
+      var d = ((Math.round((deg || 0) / 90) * 90) % 360 + 360) % 360;
+      if(!base || !base.dataUrl || !d) return resolve(base);
+      var im = new Image();
+      im.onload = function(){
+        try{
+          var w = base.w, h = base.h;
+          var cw = (d === 90 || d === 270) ? h : w;
+          var ch = (d === 90 || d === 270) ? w : h;
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.translate(cw / 2, ch / 2);
+          ctx.rotate(d * Math.PI / 180);
+          ctx.drawImage(im, -w / 2, -h / 2, w, h);
+          resolve({ dataUrl: c.toDataURL('image/jpeg', 0.9), w: cw, h: ch });
+        }catch(e){ reject(e); }
+      };
+      im.onerror = function(){ reject(new Error('rot_load')); };
+      im.src = base.dataUrl;
+    });
+  }
+
+  // 사진 바로 세우기: 0° 로 한 번 읽고, 세로 줄이 많으면 -90° 와 +90° 도 읽어 본다 (추가 OCR 최대 2번).
+  //  두 방향을 다 보는 까닭: 한 방향으로 돌린 결과가 180° 거꾸로 설 수 있어서, 한 번 돌렸다고 바로 정하면 안 된다.
+  function photoUpright(myPhoto, base){
+    return new Promise(function(resolve){
+      var from = photoFromLang();
+      var cands = [];
+      function readAt(b){
+        return ocrPhotoBlocks(b.dataUrl, b.w, b.h, from).catch(function(){ return { blocks: [], w: b.w, h: b.h }; });
+      }
+      function finish(){
+        if(myPhoto !== photoSeq) return resolve(null);
+        var best = photoUprightChoice(cands) || cands[0];
+        if(best && best.deg){
+          photoBase = best.base;
+          photoAutoDeg = best.deg;
+          photoRotDeg = best.deg;          // 회전 버튼이 지금 보이는 방향에서 90°씩 돌게 맞춰 둔다
+          if(photoPreview) photoPreview.src = best.base.dataUrl;
+          resetPhotoView();
+        }
+        if(best && best.r && best.r.blocks && best.r.blocks.length){
+          // 고른 방향의 OCR 결과를 캐시에 넣어 둔다 → 전체번역이 글자를 다시 읽지 않는다
+          photoOcrCache = { key: photoOcrKey(myPhoto, from), r: best.r };
+        }
+        resolve(best ? best.base : base);
+      }
+      readAt(base).then(function(r0){
+        if(myPhoto !== photoSeq) return resolve(null);
+        cands.push({ deg: 0, base: base, r: r0, blocks: (r0 && r0.blocks) || [] });
+        if(!photoLooksSideways(r0.blocks)) return finish();          // 반듯한 사진 — 그대로 쓴다
+        if(photoStat) photoStat.textContent = '🔄 사진이 돌아가 있어 바로 세우는 중…';
+        // 90° 누워 있다 → -90° 로 세워 보고, +90° 로도 세워 본다.
+        //  한 방향이 180° 거꾸로 설 수도 있어서 양쪽을 읽어 보고 가로 줄이 많은 쪽을 쓴다.
+        photoRotateBase(base, -90).then(function(b1){
+          if(myPhoto !== photoSeq) return resolve(null);
+          readAt(b1).then(function(r1){
+            if(myPhoto !== photoSeq) return resolve(null);
+            cands.push({ deg: 270, base: b1, r: r1, blocks: (r1 && r1.blocks) || [] });
+            photoRotateBase(base, 90).then(function(b2){
+              if(myPhoto !== photoSeq) return resolve(null);
+              readAt(b2).then(function(r2){
+                if(myPhoto !== photoSeq) return resolve(null);
+                cands.push({ deg: 90, base: b2, r: r2, blocks: (r2 && r2.blocks) || [] });
+                finish();
+              });
+            }).catch(function(){ finish(); });
+          });
+        }).catch(function(){ finish(); });
+      });
+    });
+  }
+
   function runFullPhotoTranslate(myPhoto){
     if(!photoBase) return;
     var from = photoFromLang(), to = photoToLang(from);
@@ -4564,7 +4705,7 @@
     setPhotoProgress(10);
     if(photoStat){ photoStat.hidden = false; photoStat.textContent = useAi ? '🤖 AI가 사진 속 글자를 읽고 번역하는 중…' : '📷 사진 글자 읽는 중…'; }
     function deviceRead(){
-      var key = myPhoto + '|' + from + '|' + photoBase.w + 'x' + photoBase.h + '|' + photoRotDeg;
+      var key = photoOcrKey(myPhoto, from);
       if(photoOcrCache && photoOcrCache.key === key) return Promise.resolve(photoOcrCache.r);
       return ocrPhotoBlocks(photoBase.dataUrl, photoBase.w, photoBase.h, from).then(function(r){
         if(!r || !r.blocks.length) throw new Error('no_text');
@@ -4793,9 +4934,14 @@
     photoOverlays.innerHTML = '';
     if(photoCanvas){ photoCanvas.width = 0; photoCanvas.height = 0; }
     var myPhoto = ++photoSeq;
+    // 자동 회전은 새 사진일 때만 한다 — 회전 버튼으로 들어온 경우엔 사용자가 돌리는 대로 둔다.
+    //  웹(Tesseract)에서 AI 가 먼저 읽는 경우에는 기기 OCR 을 한 번 더 돌리면 오히려 느려서 건너뛴다.
+    var aiFirst = (typeof aiReady === 'function') && aiReady();
+    var autoUpright = !isRotate && (!aiFirst || !!(AND && AND.recognizePhoto));
     resizePhoto(file, photoRotDeg).then(function(r){
       if(myPhoto !== photoSeq) return null;
       photoBase = r;
+      photoAutoDeg = 0;
       photoPreview.src = r.dataUrl;
       photoPreview.style.display = '';
       photoBox.hidden = false;
@@ -4806,6 +4952,10 @@
       resetPhotoView();
       setPhotoProgress(6);
       photoWarmModel(photoFromLang(), photoToLang(photoFromLang()));   // 언어팩을 미리 받아 둔다
+      if(!autoUpright) return null;
+      return photoUpright(myPhoto, r);                                  // 돌아간 사진이면 바로 세운다
+    }).then(function(){
+      if(myPhoto !== photoSeq) return;
       runFullPhotoTranslate(myPhoto);
     }).catch(function(){
       if(myPhoto !== photoSeq) return;
