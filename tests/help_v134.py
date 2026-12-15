@@ -18,7 +18,7 @@
   ⑤ 설명서 9번(새 항목): 🎧 블루투스 아이콘을 켜 두면 이어폰 연결 시 이어폰 마이크로 인식
   ⑥ #proModal 도 AI 혜택 대신 오프라인 팩 중심 (AI 도우미 · 말 보정은 무료 AI 키로)
   ⑦ 한국어 · 영어 팩 모두 반영 (다른 언어는 영어를 번역해 쓴다)
-  ⑧ 버전 140 / 1.4.0 · index.html = assets/index.html 바이트 동일 · esprima 문법
+  ⑧ 버전 140 / 1.4.1 · index.html = assets/index.html 바이트 동일 · esprima 문법
 
   python3 tests/help_v134.py [index.html 경로]
 """
@@ -229,17 +229,18 @@ ko7t = got.get('ko_s7t') or ''
 ko7b = got.get('ko_s7b') or ''
 check('ko_s7t_finger', '손가락' in ko7t and '손날' not in ko7t, ko7t)
 check('ko_s7b_finger', '손가락으로' in ko7b, '손가락으로 밀기')
-check('ko_s7b_left', '오른쪽에서 왼쪽' in ko7b and '여행 비서' in ko7b, '오른쪽→왼쪽 = 🧳 여행 비서')
+check('ko_s7b_left', '오른쪽에서 왼쪽' in ko7b and '나라별 교통' in ko7b,
+      '오른쪽→왼쪽 = 🚆 나라별 교통·예약 (v141)')
 check('ko_s7b_right', '왼쪽에서 오른쪽' in ko7b and 'AI 음성 대화' in ko7b, '왼쪽→오른쪽 = 🎙️ AI 음성 대화')
-check('ko_s7b_arrows', '동그라미 화살표' in ko7b, '양쪽 끝 동그라미 화살표도 눌러서')
+check('ko_s7b_arrows', '둥근 탭' in ko7b and '교통' in ko7b, '양쪽 끝 둥근 탭(왼쪽 대화 · 오른쪽 교통)도 눌러서')
 check('js_body_finger', got.get('body_has_btn7') is True, '본문에 7번 항목')
 check('js_body_no_sonnal', got.get('body_no_sonnal') is True, '본문에 "손날" 없음')
 en7t = got.get('en_s7t') or ''
 en7b = got.get('en_s7b') or ''
 check('en_s7t_finger', 'Finger' in en7t, en7t)
 check('en_s7b_no_hand', 'Side of Your Hand' not in en7b, '"side of your hand" 제거')
-check('en_s7b_dirs', 'right to left' in en7b and 'AI Guide' in en7b
-      and 'left to right' in en7b and 'AI Voice Chat' in en7b, '방향 · 대상')
+check('en_s7b_dirs', 'right to left' in en7b and 'Country Transit' in en7b
+      and 'left to right' in en7b and 'AI Voice Chat' in en7b, '방향 · 대상 (v141)')
 check('js_body_en_finger', got.get('en_body_has_finger') is True, '영어 본문도 손가락')
 check('js_body_en_no_hand', got.get('en_body_no_hand') is True, '영어 본문에 손날 표현 없음')
 
@@ -326,8 +327,8 @@ check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 140' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.0"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 141' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.1"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

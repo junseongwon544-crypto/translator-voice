@@ -277,12 +277,12 @@ ai_head = html[html.index('<div class="promodal" id="aiModal"'):html.index('<div
 check('mk_ai_title', '<h3 id="aiModalTitle">🧳 여행 비서</h3>' in html, '#aiModalTitle = 🧳 여행 비서')
 check('mk_ai_btn', '<button type="button" class="photobtn" id="aiBtn" hidden>🧳 여행 비서</button>' in html,
       '#aiBtn 라벨 (ID 는 그대로)')
-check('mk_swipe_hint', '🧳 여행 비서' in html[html.index('id="swipeHintRight"'):html.index('<!-- ==== /v132 swipe hints markup')],
-      '오른쪽 끝 힌트 탭 툴팁·aria')
+check('mk_swipe_hint', '나라별 교통' in html[html.index('id="swipeHintRight"'):html.index('<!-- ==== /v132 swipe hints markup')],
+      '오른쪽 끝 힌트 탭 툴팁·aria (v141: 🚆 나라별 교통·예약)')
 check('mk_no_old_ai_word', 'AI 도우미' not in html and 'AI 여행 도우미' not in html and '여행 도우미' not in html,
       'AI 도우미 · AI 여행 도우미 · 여행 도우미 문구 없음')
 check('mk_ai_pack_title', "title: '🧳 여행 비서'" in html, 'AI_PACKS 부트 값도 여행 비서')
-check('mk_ai_in_help', '🧳 여행 비서(사진 설명)' in html and '5. 🧳 여행 비서' in html,
+check('mk_ai_in_help', '🧳 여행 비서에서' in html and '5. 🧳 여행 비서' in html,
       '사용설명서 5번 = 여행 비서')
 check('mk_ai_in_pro', '여행 비서 미리보기' in html, 'Pro 안내도 여행 비서')
 
@@ -392,10 +392,10 @@ check('calc_hook_label', res['hook_place_label'] == '대전 중구', '알고 있
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 140' in gradle, 'versionCode 139')
-check('ver_name', 'versionName = "1.4.0"' in gradle, 'versionName 1.3.9')
+check('ver_code', 'versionCode = 141' in gradle, 'versionCode 139')
+check('ver_name', 'versionName = "1.4.1"' in gradle, 'versionName 1.3.9')
 check('ver_code_old', 'versionCode = 138' not in gradle, '예전 138 아님')
-check('js_footer_version', 'June bee Version 1.4.0' in html, '하단 June bee Version 1.3.9')
+check('js_footer_version', 'June bee Version 1.4.1' in html, '하단 June bee Version 1.3.9')
 check('footer_version_old', 'June bee Version 1.3.8' not in html, '예전 1.3.8 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

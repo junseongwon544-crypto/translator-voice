@@ -19,7 +19,7 @@
   ① 호이스팅 안전 — AI_CHIP_LONG_KO/EN 초기화가 아직 안 끝난 상태로 aiChipLabels 를 불러도
      터지지 않고 기본 라벨을 돌려준다 (v131 이면 TypeError)
   ② 순서 — v124 라벨 블록이 부트 초기화(wireCleanSettings)보다 위에 있다
-  ③ 힌트 — 마크업(id·role·화살표·라벨) · CSS(z-index 30 · v137 디자인) · 탭하면 음성 대화/도우미 ·
+  ③ 힌트 — 마크업(id·role·화살표·라벨) · CSS(z-index 30 · v137 디자인) · 탭하면 음성 대화/🚆 나라별 교통 ·
      창이 열려 있으면 숨김 · Enter/Space 도 동작
 
 v137 재디자인(2026-12-15) — 준 요청
@@ -30,7 +30,7 @@ v137 재디자인(2026-12-15) — 준 요청
     · opacity .82 · 다크 모드 대응). 동작(탭·스와이프·모달 열리면 숨김)은 v132 그대로.
     ③의 CSS 검사를 새 디자인 값으로 갱신했다.
   ④ 상단 줄 — .topacts 가 좌우로 꽉 찬다 (space-between + 각 버튼 flex:1 0 auto)
-  ⑤ index.html = assets/index.html · esprima · 버전 140 / 1.4.0
+  ⑤ index.html = assets/index.html · esprima · 버전 140 / 1.4.1
 
   python3 tests/swipe_hint_v132.py [index.html 경로]
 """
@@ -158,9 +158,9 @@ check('html_not_button_tag', re.search(r'<button[^>]*id="swipeHint(Left|Right)"'
 check('html_arrow_left', '›' in markup_left, '왼쪽 동그라미 › (왼쪽→오른쪽)')
 check('html_arrow_right', '‹' in markup_right, '오른쪽 동그라미 ‹ (오른쪽→왼쪽)')
 check('html_label_left', '>대화<' in markup_left, "왼쪽 라벨 '대화'")
-check('html_label_right', '>AI<' in markup_right, "오른쪽 라벨 'AI'")
+check('html_label_right', '>교통<' in markup_right, "오른쪽 라벨 '교통' (v141)")
 check('html_aria_left', 'AI 음성 대화' in markup_left, '왼쪽 설명 = AI 음성 대화')
-check('html_aria_right', '여행 비서' in markup_right, '오른쪽 설명 = 여행 비서')
+check('html_aria_right', '나라별 교통' in markup_right, '오른쪽 설명 = 나라별 교통·예약 (v141)')
 check('html_class', 'class="swipehint left"' in html and 'class="swipehint right"' in html, 'swipehint left/right')
 
 hint_css = grab('v132 swipe hints css')
@@ -194,7 +194,7 @@ check('css_z', re.search(r'z-index:\s*30', hint_css) is not None
 # ③' 힌트 동작 — 탭하면 열린다 · 창이 열려 있으면 숨는다
 # =====================================================================
 HINT_PRE = r'''
-var __els = {}, __calls = { voice: 0, ai: 0 }, __modalOpen = false, __notes = [];
+var __els = {}, __calls = { voice: 0, ai: 0, transit: 0 }, __modalOpen = false, __notes = [];
 function __mk(id){
   return { id: id, hidden: false, textContent: '', nodeName: 'DIV', style: {},
            _h: {},
@@ -208,9 +208,10 @@ function jbWireEl(el, ev, fn){
 }
 function aiSwipeModalOpen(){ return __modalOpen; }
 function aiSwipeOpenVoice(){ __calls.voice++; __modalOpen = true; }
-function aiSwipeOpenAssistant(){ __calls.ai++; __modalOpen = true; }
+function aiSwipeOpenTransit(){ __calls.transit++; __modalOpen = true; }
 var document = { body: null, getElementById: function(id){ return __els[id] || null; } };
 function openAiModal(){ __calls.ai++; }
+function openTransitModal(){ __calls.transit++; }
 function openAiVoiceModal(){ __calls.voice++; }
 var R = {};
 '''
@@ -222,21 +223,21 @@ R.listener_key = (__els['swipeHintLeft']._h['keydown'] || []).length;
 R.wired = R.listener_l === 1 && R.listener_r === 1;
 
 /* 왼쪽 동그라미 → 음성 대화 */
-__modalOpen = false; __calls.voice = 0; __calls.ai = 0;
-R.tap_left = swipeHintTap('left') === 'voice' && __calls.voice === 1 && __calls.ai === 0;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0;
+R.tap_left = swipeHintTap('left') === 'voice' && __calls.voice === 1 && __calls.transit === 0;
 /* 오른쪽 동그라미 → AI 도우미 */
-__modalOpen = false; __calls.voice = 0; __calls.ai = 0;
-R.tap_right = swipeHintTap('right') === 'ai' && __calls.ai === 1 && __calls.voice === 0;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0;
+R.tap_right = swipeHintTap('right') === 'transit' && __calls.transit === 1 && __calls.voice === 0;
 /* 클릭 리스너로도 같은 일 (실제 탭 경로) */
-__modalOpen = false; __calls.voice = 0; __calls.ai = 0;
+__modalOpen = false; __calls.voice = 0; __calls.transit = 0;
 __els['swipeHintLeft'].fire('click');
 R.click_left = __calls.voice === 1;
 __modalOpen = false;
 __els['swipeHintRight'].fire('click');
-R.click_right = __calls.ai === 1;
+R.click_right = __calls.transit === 1;
 /* 창이 열려 있으면 아무 것도 열지 않고, 두 동그라미를 숨긴다 */
-__modalOpen = true; __calls.voice = 0; __calls.ai = 0;
-R.tap_modal = swipeHintTap('right') === '' && __calls.ai === 0 && __calls.voice === 0;
+__modalOpen = true; __calls.voice = 0; __calls.transit = 0;
+R.tap_modal = swipeHintTap('right') === '' && __calls.transit === 0 && __calls.voice === 0;
 R.hidden_l = __els['swipeHintLeft'].hidden === true;
 R.hidden_r = __els['swipeHintRight'].hidden === true;
 /* 창을 닫으면 다시 보인다 */
@@ -263,7 +264,7 @@ check('js_wired', hint.get('wired') is True, '두 동그라미에 배선')
 check('js_listener', hint.get('listener_l') == 1 and hint.get('listener_r') == 1, 'click 하나씩')
 check('js_keylistener', hint.get('listener_key') == 1, 'keydown 하나')
 check('js_tap_left', hint.get('tap_left') is True, '왼쪽 탭 → openAiVoiceModal')
-check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → openAiModal')
+check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → openTransitModal (v141)')
 check('js_click', hint.get('click_left') is True and hint.get('click_right') is True, '클릭 이벤트 경로')
 check('js_modal_blocks', hint.get('tap_modal') is True, '창이 열려 있으면 열지 않는다')
 check('js_hidden', hint.get('hidden_l') is True and hint.get('hidden_r') is True, '창이 열리면 숨긴다')
@@ -272,8 +273,8 @@ check('js_no_loop', hint.get('same_no_write') is True and hint.get('diff_writes'
       '같은 값이면 hidden 을 다시 쓰지 않는다')
 check('js_key', hint.get('key_enter') is True and hint.get('key_other') is True, 'Enter 는 열고 다른 키는 무시')
 
-check('src_uses_swipe_helpers', 'aiSwipeOpenVoice' in HINTS and 'aiSwipeOpenAssistant' in HINTS,
-      '스와이프와 같은 두 동작을 쓴다')
+check('src_uses_swipe_helpers', 'aiSwipeOpenVoice' in HINTS and 'aiSwipeOpenTransit' in HINTS,
+      '스와이프와 같은 두 동작을 쓴다 (v141: 오른쪽 = 나라별 교통)')
 check('src_mutation_watch', 'MutationObserver' in HINTS and "attributeFilter: ['hidden']" in HINTS,
       '모달 hidden 변화를 따라 숨김')
 check('src_not_blocked', "'swipehint'" not in html[html.index('var AI_SWIPE_BLOCK_CLASSES'):html.index('var AI_SWIPE_BLOCK_CLASSES') + 200],
@@ -311,8 +312,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 140' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.0"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 141' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.1"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()
