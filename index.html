@@ -4480,13 +4480,24 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return true;
   }
+  function proSubPayMsg(p){
+    var tail = (p.key === 'life')
+      ? '한 번 결제로 평생 · 결제는 곧 열릴 예정이에요 · 문의: junseongwon544@gmail.com'
+      : PRO_SUB_PAY_MSG;
+    return p.name + ' ' + p.priceText + ' · ' + tail;
+  }
   function proSubPay(){
     var p = proPlanByKey(proPlanSaved());
-    var note = p.name + ' ' + p.priceText + ' · ' + PRO_SUB_PAY_MSG;
-    if($('proPayNote')) $('proPayNote').textContent = note;
+    var note = proSubPayMsg(p);
+    proPayNoteText(note);
     var msg = '💎 ' + note;
     if(typeof toast === 'function') toast(msg);
     return msg;
+  }
+  function proPayNoteText(txt){
+    var n = $('proPayNote');
+    if(n) n.textContent = txt;
+    return !!n;
   }
   function proPlanWire(){
     for(var i = 0; i < PRO_SUB_PLANS.length; i++){
