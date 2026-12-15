@@ -326,6 +326,17 @@ check('parse_json', 'JSON.parse(j[0])' in LEDGER, 'JSON 읽기')
 check('receipt_prompt', 'final total actually paid' in LEDGER, '총액을 읽으라고 시킨다')
 check('delete', 'function jbTripDelete(' in LEDGER and '🗑' in LEDGER, '항목별 삭제')
 check('total_line', "'총 ' + x.count + '건'" in LEDGER, '총 건수 + 합계')
+# v136 여행 비서 블록 **바깥**이라 fxHomeCur·JB136 등은 직접 보이지 않는다 — window.jbFx 로 받아 써야 한다
+for bad in ('fxHomeCur()', 'fxLocalCur()', 'fxRatesNow()', 'fxManualRate()', 'JB136.'):
+    check('scope_' + bad.replace('(', '').replace(')', '').replace('.', ''),
+          bad not in LEDGER, '장부는 %s 를 직접 쓰지 않는다' % bad)
+check('scope_bridge', 'window.jbFx' in LEDGER and 'function jbFxConvert(amount, from, to)' in LEDGER, 'window.jbFx 로 환율 함수를 받는다')
+check('scope_export', 'window.jbFx = { home: fxHomeCur, local: fxLocalCur, rates: fxRatesNow, manual: fxManualRate };' in html,
+      'v136 이 fx 함수를 window.jbFx 로 넘긴다')
+check('splash_before_ledger', html.find('/* ==== v152 splash') < html.find('/* ==== v152 trip ledger'),
+      '스플래시 블록이 먼저 (뒤에서 오류가 나도 스플래시는 사라진다)')
+check('load_guarded', 'try{ jbSplashStart(); }catch(e){}' in html and 'try{ jbTripPaint(); }catch(e){}' in html,
+      '시작 호출은 try 로 감싼다')
 
 LEDGER_HARNESS = r'''
 var __store = {};
@@ -337,17 +348,22 @@ var localStorage = {
 var toasts = [];
 function toast(m){ toasts.push(String(m)); return String(m); }
 var uiLang = 'ko';
-function fxHomeCur(){ return 'KRW'; }
-function fxLocalCur(){ return 'THB'; }
-function fxRatesNow(){ return { THB: 38 }; }
-function fxManualRate(){ return 0; }
-var JB136 = {
-  fxConvert: function(a, from, to, rates, manual){
-    if(String(from).toUpperCase() === String(to).toUpperCase()) return { amount: a, rate: 1 };
-    if(String(from).toUpperCase() === 'THB' && String(to).toUpperCase() === 'KRW') return { amount: a * 38.2, rate: 38.2 };
-    return null;
+/* v152: 장부는 v136 블록 바깥이라 window.jbFx · window.JB136 으로만 환율을 본다 */
+var window = {
+  jbFx: {
+    home: function(){ return 'KRW'; },
+    local: function(){ return 'THB'; },
+    rates: function(){ return { THB: 38 }; },
+    manual: function(){ return 0; }
   },
-  fxAmtLabel: function(a, c){ return String(c || '') + ' ' + (Math.round(a * 100) / 100); }
+  JB136: {
+    fxConvert: function(a, from, to, rates, manual){
+      if(String(from).toUpperCase() === String(to).toUpperCase()) return { amount: a, rate: 1 };
+      if(String(from).toUpperCase() === 'THB' && String(to).toUpperCase() === 'KRW') return { amount: a * 38.2, rate: 38.2 };
+      return null;
+    },
+    fxAmtLabel: function(a, c){ return String(c || '') + ' ' + (Math.round(a * 100) / 100); }
+  }
 };
 function el(id){
   var e = { id: id, hidden: false, value: '', textContent: '', title: '', children: [],
@@ -377,7 +393,6 @@ function aiErrorText(err){ return String((err && err.message) || err || ''); }
 function langDisplayName(c, d){ return 'Korean'; }
 function callAiProvider(p, img, o){ __calls.push({ p: p, img: img }); return { then: function(){ return this; }, catch: function(){ return this; } }; }
 var __calls = [];
-var window = {};
 var r = {};
 function t(k, v){ r[k] = v; }
 '''

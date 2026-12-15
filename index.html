@@ -12944,6 +12944,10 @@ window.addEventListener('unhandledrejection', function(e){
     }
     if(q('aiClearBtn')) q('aiClearBtn').addEventListener('click', aiClearAll);
     try{ window.jbAiClearPaint = aiClearPaint; }catch(e){}
+    // v152: 지출 장부는 이 블록 **바깥**에 있다 — 환율·통화 함수를 넘겨 준다 (안 넘기면 장부가 죽는다)
+    try{
+      window.jbFx = { home: fxHomeCur, local: fxLocalCur, rates: fxRatesNow, manual: fxManualRate };
+    }catch(e){}
     aiClearPaint();
     if(q('menuFullTax')) q('menuFullTax').value = String(mcTax);
     if(q('menuFullTip')) q('menuFullTip').value = String(mcTip);
@@ -12953,6 +12957,35 @@ window.addEventListener('unhandledrejection', function(e){
   })();
   /* ==== /v136 travel killer wiring ==== */
 
+  /* ==== v152 splash — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     · 첫 화면에서 여객기가 화면 위 1/3 지점에 scale(0.25) 로 작게 있다가 scale(1.22) 로 쑥 날아온다 (0.9s)
+     · 총 1.2초 뒤 0.3초 페이드아웃 — 길게 붙잡지 않는다
+     · 화면을 한 번 탭하면 기다리지 않고 바로 넘어간다 */
+  var JB_SPLASH_MS = 1200, JB_SPLASH_FADE_MS = 300;
+  function jbSplashHide(){
+    var sp = $('jbSplash');
+    if(!sp || sp.hidden) return false;
+    try{ sp.classList.add('jb-splash-out'); }catch(e){}
+    setTimeout(function(){
+      if(!sp) return;
+      sp.hidden = true;
+      try{ sp.classList.remove('jb-splash-out'); }catch(e){}
+    }, JB_SPLASH_FADE_MS);
+    return true;
+  }
+  function jbSplashStart(){
+    var sp = $('jbSplash');
+    if(!sp) return false;
+    var done = false;
+    function skip(){ if(done) return; done = true; jbSplashHide(); }
+    try{ sp.addEventListener('click', skip); }catch(e){}
+    try{ sp.addEventListener('touchstart', skip, { passive: true }); }catch(e){}
+    setTimeout(function(){ skip(); }, JB_SPLASH_MS);
+    return true;
+  }
+  try{ jbSplashStart(); }catch(e){}
+  /* ==== /v152 splash ==== */
+
   /* ==== v152 trip ledger — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16): "메뉴 계산한 거 저장하고, 영수증 사진 찍으면 지출이 합산되는 장부 만들어 줘"
        · 저장 자리 = localStorage['jb_trip_expenses_v1']
@@ -12961,6 +12994,39 @@ window.addEventListener('unhandledrejection', function(e){
        · 영수증은 AI 가 JSON 또는 [EXPENSE: 가게명 | 통화코드 | 금액 | 품목요약] 으로 읽는다
        · 환율을 몰라 환산이 안 되면 지어내지 않고 0 으로 둔다 (JB136 환율 그대로) */
   var JB_TRIP_KEY = 'jb_trip_expenses_v1';
+  /* 이 블록은 v136 여행 비서 블록 **바깥**이라 fxHomeCur·fxLocalCur·fxRatesNow·fxManualRate·JB136 이 직접 보이지 않는다.
+     v136 이 window.jbFx · window.JB136 으로 넘겨 준 것만 쓴다 (없으면 안전한 기본값 — 절대 throw 하지 않는다). */
+  function jbFxApi(){
+    try{ return (typeof window !== 'undefined' && window.jbFx) ? window.jbFx : null; }catch(e){ return null; }
+  }
+  function jbFxCall(name){
+    var f = jbFxApi();
+    try{ if(f && typeof f[name] === 'function') return f[name](); }catch(e){}
+    return null;
+  }
+  function jbHomeCur(){ return String(jbFxCall('home') || 'KRW').toUpperCase(); }
+  function jbLocalCur(){ return String(jbFxCall('local') || '').toUpperCase(); }
+  function jbFxRates(){ return jbFxCall('rates'); }
+  function jbFxManual(){ return jbFxCall('manual'); }
+  function jbFxJ(){
+    try{ return (typeof window !== 'undefined' && window.JB136) ? window.JB136 : null; }catch(e){ return null; }
+  }
+  // 내 통화 환산 — 환율을 모르면 null (지어내지 않는다)
+  function jbFxConvert(amount, from, to){
+    var J = jbFxJ();
+    try{
+      if(J && typeof J.fxConvert === 'function') return J.fxConvert(amount, from, to, jbFxRates(), jbFxManual());
+    }catch(e){}
+    return null;
+  }
+  // 통화 표기 — 환율 도구가 없으면 "THB 129" 처럼
+  function jbFxMoney(amount, cur){
+    var J = jbFxJ();
+    try{
+      if(J && typeof J.fxAmtLabel === 'function') return J.fxAmtLabel(jbTripNum(amount), String(cur || '').toUpperCase());
+    }catch(e){}
+    return String(cur || '') + ' ' + jbTripNum(amount);
+  }
   function jbTripNum(v){
     var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
     return (isFinite(n) && n > 0) ? n : 0;
@@ -12990,19 +13056,17 @@ window.addEventListener('unhandledrejection', function(e){
   function jbTripHomeOf(amount, cur){
     var a = jbTripNum(amount), c = String(cur == null ? '' : cur).toUpperCase();
     if(!(a > 0)) return 0;
-    var hc = String(fxHomeCur() || 'KRW').toUpperCase();
+    var hc = jbHomeCur();
     if(!c || c === hc) return a;
-    try{
-      var v = JB136.fxConvert(a, c, hc, fxRatesNow(), fxManualRate());
-      return (v && v.amount > 0) ? v.amount : 0;
-    }catch(e){ return 0; }
+    var v = jbFxConvert(a, c, hc);
+    return (v && v.amount > 0) ? v.amount : 0;
   }
   function jbTripAdd(entry){
     var e = entry || {};
     var amount = jbTripNum(e.amount);
     if(!(amount > 0)) return false;                       // 금액이 없으면 장부에 넣지 않는다
     var cur = String(e.cur == null ? '' : e.cur).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
-    if(!cur){ try{ cur = String(fxLocalCur() || '').toUpperCase(); }catch(err){ cur = ''; } }
+    if(!cur){ try{ cur = jbLocalCur(); }catch(err){ cur = ''; } }
     var home = jbTripNum(e.home);
     if(!(home > 0)) home = jbTripHomeOf(amount, cur);
     var from = String(e.from || 'receipt');
@@ -13017,7 +13081,7 @@ window.addEventListener('unhandledrejection', function(e){
       amount: amount,
       items: String(e.items == null ? '' : e.items).trim(),
       home: home,
-      homeCur: String(e.homeCur || fxHomeCur() || 'KRW').toUpperCase()
+      homeCur: String(e.homeCur || jbHomeCur() || 'KRW').toUpperCase()
     });
     jbTripSaveList(list);
     jbTripPaint();
@@ -13037,7 +13101,7 @@ window.addEventListener('unhandledrejection', function(e){
   // 합계 — 건수 · 통화별 합 · 내 통화 환산 합 (옛 줄이 다른 통화로 적혀 있으면 지금 통화로 다시 환산)
   function jbTripTotals(list){
     var arr = list || jbTripLoad();
-    var count = arr.length, by = {}, home = 0, homeCur = String(fxHomeCur() || 'KRW').toUpperCase();
+    var count = arr.length, by = {}, home = 0, homeCur = jbHomeCur();
     for(var i = 0; i < arr.length; i++){
       var e = arr[i] || {};
       var cur = String(e.cur || '').toUpperCase() || '?';
@@ -13052,7 +13116,7 @@ window.addEventListener('unhandledrejection', function(e){
     return { count: count, byCur: by, home: home, homeCur: homeCur };
   }
   function jbTripMoney(amount, cur){
-    try{ return JB136.fxAmtLabel(jbTripNum(amount), String(cur || '').toUpperCase()); }
+    try{ return jbFxMoney(jbTripNum(amount), String(cur || '').toUpperCase()); }
     catch(e){ return String(cur || '') + ' ' + jbTripNum(amount); }
   }
   function jbTripSumLine(t){
@@ -13103,7 +13167,7 @@ window.addEventListener('unhandledrejection', function(e){
         var hv = jbTripNum(e.home);
         if(hv > 0){
           var hm = document.createElement('span'); hm.className = 'jbledgerhome';
-          hm.textContent = jbTripMoney(hv, e.homeCur || fxHomeCur());
+          hm.textContent = jbTripMoney(hv, e.homeCur || jbHomeCur());
           am.appendChild(hm);
         }
         var del = document.createElement('button'); del.type = 'button'; del.className = 'jbledgerdel';
@@ -13180,14 +13244,14 @@ window.addEventListener('unhandledrejection', function(e){
     if(!out) return '';
     if(!(amt > 0)){ out.textContent = ''; return ''; }
     var hv = jbTripHomeOf(amt, cur);
-    var hc = String(fxHomeCur() || 'KRW').toUpperCase();
+    var hc = jbHomeCur();
     out.textContent = hv > 0 ? ('내 통화 ' + jbTripMoney(hv, hc)) : '환율을 몰라 내 통화로는 계산하지 못했어요';
     return out.textContent;
   }
   function v152ReceiptShow(e){
     var x = e || {};
     var cur = String(x.cur || '').toUpperCase();
-    if(!cur){ try{ cur = String(fxLocalCur() || '').toUpperCase(); }catch(err){ cur = ''; } }
+    if(!cur){ try{ cur = jbLocalCur(); }catch(err){ cur = ''; } }
     if($('aircShop')) $('aircShop').value = String(x.shop || '');
     if($('aircCur')) $('aircCur').value = cur;
     if($('aircAmt')) $('aircAmt').value = (jbTripNum(x.amount) > 0) ? String(jbTripNum(x.amount)) : '';
@@ -13290,37 +13354,10 @@ window.addEventListener('unhandledrejection', function(e){
       receiptRun: v152ReceiptRun, receiptShow: v152ReceiptShow, receiptSave: v152ReceiptSave
     };
   }catch(e){}
-  jbTripPaint();
+  try{ jbTripPaint(); }catch(e){}          // 첫 그리기 — 실패해도 페이지 나머지가 멈추지 않게
   /* ==== /v152 trip ledger ==== */
 
-  /* ==== v152 splash — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
-     · 첫 화면에서 여객기가 화면 위 1/3 지점에 scale(0.25) 로 작게 있다가 scale(1.22) 로 쑥 날아온다 (0.9s)
-     · 총 1.2초 뒤 0.3초 페이드아웃 — 길게 붙잡지 않는다
-     · 화면을 한 번 탭하면 기다리지 않고 바로 넘어간다 */
-  var JB_SPLASH_MS = 1200, JB_SPLASH_FADE_MS = 300;
-  function jbSplashHide(){
-    var sp = $('jbSplash');
-    if(!sp || sp.hidden) return false;
-    try{ sp.classList.add('jb-splash-out'); }catch(e){}
-    setTimeout(function(){
-      if(!sp) return;
-      sp.hidden = true;
-      try{ sp.classList.remove('jb-splash-out'); }catch(e){}
-    }, JB_SPLASH_FADE_MS);
-    return true;
-  }
-  function jbSplashStart(){
-    var sp = $('jbSplash');
-    if(!sp) return false;
-    var done = false;
-    function skip(){ if(done) return; done = true; jbSplashHide(); }
-    try{ sp.addEventListener('click', skip); }catch(e){}
-    try{ sp.addEventListener('touchstart', skip, { passive: true }); }catch(e){}
-    setTimeout(function(){ skip(); }, JB_SPLASH_MS);
-    return true;
-  }
-  jbSplashStart();
-  /* ==== /v152 splash ==== */
+
 })();
 </script>
 </body>
