@@ -171,7 +171,7 @@ var out = { textContent: '', classList: cls() };
 var outLang = { textContent: '' };
 var errEl = { hidden: true, textContent: '' };
 var silenceCalls = [], translateCalls = [], toasts = [], handled = [];
-var srInstances = [], stopCount = 0;
+var srInstances = [], stopCount = 0, abortCount = 0;
 var GATHER_MS = 2000, GATHER_MS_2 = 2000;
 var sl = 'ko', tl = 'en', autoRead = false, dialogOn = false, pristine = true;
 var recog = null, listening = false, which = null, holdTimer = null;
@@ -207,7 +207,7 @@ function SR(){
   this.started = false; this.aborted = false; this.stopped = false;
   this.start = function(){ self.started = true; srInstances.push(self); if(self.onstart) self.onstart(); };
   this.stop = function(){ self.stopped = true; stopCount++; };
-  this.abort = function(){ self.aborted = true; };
+  this.abort = function(){ self.aborted = true; abortCount++; };
 }
 function lastSR(){ return srInstances[srInstances.length - 1]; }
 function feed(text, isFinal){
@@ -227,13 +227,13 @@ function resetHold(){
   lockedListen = false; listening = false; recog = null; which = null;
   heard = false; baseText = ''; input.value = ''; holdTimer = null;
   translateCalls.length = 0; silenceCalls.length = 0; toasts.length = 0;
-  srInstances.length = 0; stopCount = 0;
+  srInstances.length = 0; stopCount = 0; abortCount = 0;
   micLabel.textContent = '누르고 말하기'; mic2Label.textContent = '누르고 말하기';
   micBtn.captured.length = 0; micBtn.released.length = 0;
 }
 function resetDialog(){
   timers.length = 0; __now = 0;
-  handled.length = 0; srInstances.length = 0; stopCount = 0;
+  handled.length = 0; srInstances.length = 0; stopCount = 0; abortCount = 0;
   dialogOn = true; listenLang = 'ko'; sl = 'ko'; tl = 'en'; speaking = false; listening = false; recog = null;
   gatherTxt = ''; interimBuf = ''; gatherTimer = null; restartTimer = null; srNotAllowedRetry = 0;
   dialogFinalizing = false; dialogSessionInterim = false; dialogPendingText = ''; dialogLastSpeechAt = -1;
@@ -258,13 +258,13 @@ feed('첫 말', true);                              /* 말을 하고 손을 뗀�
 micBtn.fire('pointerup', { pointerId: 7 });
 t('a_holding', pointerHolding);
 t('a_active', holdActive);
-t('a_stop', stopCount);
+t('a_stop', stopCount + abortCount);            /* v150: 인식기를 닫는다 (stop 또는 abort) */
 t('a_label', micLabel.textContent);
 t('a_guard', holdGuardTimer === null);
 t('a_released', micBtn.released.join(','));
 micBtn.fire('pointerup', { pointerId: 7 });      /* 두 번 와도 */
 fireDoc('pointerup', {});                        /* document 위임도 */
-t('a_stop_again', stopCount);                    /* 그대로 1 */
+t('a_stop_again', stopCount + abortCount);       /* 그대로 1 */
 endSR();
 t('a_tr', translateCalls.length);
 
@@ -400,6 +400,7 @@ WIRING = '\n'.join([
     func_src(html, 'stopRecog'),
     grab('v117 lock helpers'),
     grab('v120 lock silence'),
+    grab('v150 partial commit'),      # v150: 인식기 마무리를 기다리지 않고 조각으로 바로 번역
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
@@ -446,11 +447,11 @@ check('a_label_hold', ('듣고 있어요' in (got.get('a_label_hold') or '')) or
       '듣는 중 표시 (%r)' % (got.get('a_label_hold'),))
 check('a_holding', got.get('a_holding') is False, 'pointerup 이 holding 을 끝낸다')
 check('a_active', got.get('a_active') is False)
-check('a_stop', got.get('a_stop') == 1, 'stopListen %r회' % (got.get('a_stop'),))
+check('a_stop', got.get('a_stop') == 1, '인식기를 닫은 횟수 %r회 (stop+abort)' % (got.get('a_stop'),))
 check('a_label', got.get('a_label') == '누르고 말하기', "'듣고 있어요' 가 남지 않는다 (%r)" % (got.get('a_label'),))
 check('a_guard', got.get('a_guard') is True, '15초 안전장치도 함께 정리')
 check('a_released', got.get('a_released') == '7', 'releasePointerCapture(%r)' % (got.get('a_released'),))
-check('a_stop_again', got.get('a_stop_again') == 1, '두 번 불러도 stopListen 한 번')
+check('a_stop_again', got.get('a_stop_again') == 1, '두 번 불러도 인식기를 한 번만 닫는다')
 check('a_tr', got.get('a_tr') == 1, '뗀 뒤 onend → 번역 한 번')
 
 check('b_holding', got.get('b_holding') is False, 'document 로만 온 pointerup 도 끝낸다')

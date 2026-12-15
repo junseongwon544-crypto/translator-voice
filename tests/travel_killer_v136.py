@@ -485,10 +485,10 @@ check('calc_order_pick_closed', res['order_pick_keeps_closed'] is True, '빈 주
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 149' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.9"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 150' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.5.0"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 135' not in gradle, '예전 135 아님')
-check('js_footer_version', 'June bee Version 1.4.9' in html, '하단 June bee Version 1.4.3')
+check('js_footer_version', 'June bee Version 1.5.0' in html, '하단 June bee Version 1.4.3')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

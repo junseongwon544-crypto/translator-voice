@@ -389,6 +389,7 @@ WIRING = '\n'.join([
     func_src(html, 'stopRecog'),
     lock_block,
     lock120_block,
+    grab124('v150 partial commit'),   # v150: 인식기 마무리를 기다리지 않고 조각으로 바로 번역
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),

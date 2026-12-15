@@ -12,7 +12,7 @@
     · gtxTranslate — 직렬 체인(느린 서버를 2.2초씩 기다림) → 병렬 경주(gtxRace).
       1순위를 GTX_FIRST_WAIT_MS(500ms)만 기다려 보고 안 오면 나머지 끝점을 동시에 출발,
       가장 먼저 온 유효 번역을 즉시 채택하고 나머지는 AbortController 로 끊는다 (Promise.any 미사용).
-    · raceSlowDevice — 웹 번역이 0.9초 안에 안 끝나면 기기 안 번역(ML Kit)도 같이 달리게 해 먼저 온 쪽을 쓴다.
+    · raceSlowDevice — 웹 번역이 GTX_DEVICE_LANE_MS(당시 0.9초 · v150 에서 0.35초) 안에 안 끝나면 기기 안 번역(ML Kit)도 같이 달리게 해 먼저 온 쪽을 쓴다.
     · speakText(text, code, onDone, opts) — opts.duck 이면 AndroidBridge.speak(text, lang, true).
       askAi · 🔊 다시 듣기 · liveFullModal 다시 듣기만 { duck:true } 를 넘긴다.
   MainActivity.kt
@@ -125,8 +125,8 @@ check('js_first_wait_500', bool(m) and int(m.group(1)) == 500,
 mt = re.search(r'var GTX_TIMEOUT_MS = (\d+);', html)
 check('js_timeout_kept', bool(mt) and int(mt.group(1)) == 2200, '한 요청 타임아웃 2200ms 유지')
 md = re.search(r'var GTX_DEVICE_LANE_MS = (\d+);', html)
-check('js_device_lane', bool(md) and 500 <= int(md.group(1)) <= 1200,
-      '기기 안 번역 병렬 출발 %sms' % (md.group(1) if md else '?'))
+check('js_device_lane', bool(md) and 250 <= int(md.group(1)) <= 1200,
+      '기기 안 번역 병렬 출발 %sms (v150: 0.9초 → 0.35초)' % (md.group(1) if md else '?'))
 check('js_no_promise_any', 'Promise.any' not in html, 'Promise.any 미사용 (구형 웹뷰 호환)')
 check('js_race_counter', 'alive' in gtx_race and 'launchNext' in gtx_race,
       '직접 센 숫자(alive·next)로 경주를 짠다')
@@ -300,7 +300,7 @@ try:
     check('run_all_fail_once_each', ctx.eval('requested.length') == 3,
           '세 곳을 한 번씩만 시도 (요청 %s개)' % ctx.eval('requested.length'))
 
-    # ②-7 기기 안 번역 lane — 웹이 빠르면 부르지 않고, 늦으면 0.9초에 함께 달린다
+    # ②-7 기기 안 번역 lane — 웹이 빠르면 부르지 않고, 늦으면 GTX_DEVICE_LANE_MS(v150: 0.35초)에 함께 달린다
     ctx = new_ctx()
     ctx.eval('var called = 0, out = null;'
              'var webP = new Promise(function(res, rej){ setTimeout(function(){ res("웹번역"); }, 100); });'
@@ -317,10 +317,13 @@ try:
              'raceSlowDevice(webP, function(){ called++; return Promise.resolve("기기번역"); })'
              '.then(function(t){ out = t; }, function(e){ out = "ERR:" + e.message; });')
     drain(ctx)
-    pump(ctx, 899)
-    check('lane_wait_899', ctx.eval('called') == 0 and ctx.eval('out') is None, '0.9초 전에는 아직 기다린다')
+    # v150: lane 출발 시각이 0.9초 → 0.35초로 당겨졌다
+    PREFIRE = int(md.group(1)) - 1 if md else 349
+    pump(ctx, PREFIRE)
+    check('lane_wait_prefire', ctx.eval('called') == 0 and ctx.eval('out') is None,
+          '%dms 전에는 아직 기다린다' % PREFIRE)
     pump(ctx, 1)
-    check('lane_start_900', ctx.eval('called') == 1, '0.9초에 기기 안 번역도 출발')
+    check('lane_start_at', ctx.eval('called') == 1, '%sms 에 기기 안 번역도 출발' % (md.group(1) if md else '350'))
     pump(ctx, 40)
     check('lane_device_wins', ctx.eval('out') == '기기번역',
           '기기 안 번역이 먼저 오면 그 값을 쓴다 (%s)' % ctx.eval('out'))
@@ -472,11 +475,11 @@ except Exception as e:                          # noqa: BLE001
 # ======================================================================
 # ⑦ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 149' in gradle, 'versionCode 148')
-check('ver_name', 'versionName = "1.4.9"' in gradle, 'versionName 1.4.8')
+check('ver_code', 'versionCode = 150' in gradle, 'versionCode 148')
+check('ver_name', 'versionName = "1.5.0"' in gradle, 'versionName 1.4.8')
 check('ver_code_old', 'versionCode = 147' not in gradle, '예전 147 아님')
 check('ver_name_old', 'versionName = "1.4.7"' not in gradle, '예전 1.4.7 아님')
-check('js_footer', 'June bee Version 1.4.9' in html, '하단 June bee Version 1.4.9')
+check('js_footer', 'June bee Version 1.5.0' in html, '하단 June bee Version 1.5.0')
 check('js_footer_old', 'June bee Version 1.4.7' not in html, '예전 1.4.7 표기 없음')
 check('js_help_music', '번역하는 동안에도 음악은 멈추지 않아요' in html, '설명서: 번역 중 음악 유지')
 check('js_help_boost', '번역기 목소리는 음악보다 크게' in html, '설명서: 목소리 증폭')

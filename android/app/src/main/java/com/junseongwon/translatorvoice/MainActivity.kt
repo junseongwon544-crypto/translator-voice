@@ -1564,6 +1564,27 @@ class MainActivity : Activity() {
                 releaseBluetoothMic()
             }
         }
+
+        /**
+         * v150: 화면이 "대기시간이 지났다 — 지금 받아 적은 글로 바로 번역한다" 고 판단했을 때 부른다.
+         *  구글 인식기는 onPartialResults 로 글자를 다 적어 주고도 onResults 는 1.5~2.5초 늦게 준다.
+         *  화면이 그 마무리를 기다리지 않고 번역을 시작하므로, 인식기는 여기서 그 자리에서 닫는다.
+         *  generation 을 올리고 인식기를 파기하기 때문에 늦게 도착하는 onResults/onPartialResults 는
+         *  모두 버려진다 (같은 문장이 두 번 번역되지 않는다).
+         */
+        @JavascriptInterface
+        fun finishPartialNow() {
+            ui.post {
+                srGeneration++
+                try {
+                    speech?.cancel()
+                } catch (e: Exception) {
+                    // 무시
+                }
+                destroyRecognizer()
+                releaseBluetoothMic()
+            }
+        }
     }
 
     // =====================================================================

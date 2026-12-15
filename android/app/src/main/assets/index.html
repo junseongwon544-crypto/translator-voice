@@ -342,13 +342,21 @@ window.addEventListener('unhandledrejection', function(e){
     box-shadow:0 -10px 30px rgba(0,0,0,.18);z-index:80;display:flex;flex-direction:column;
     padding-bottom:env(safe-area-inset-bottom)}
   .mapdrawer[hidden]{display:none}
-  .maphead{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
-  .maphead input{flex:1;min-width:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  /* v150: 지도 드로어 첫 줄에 검색창·🎤·검색·📍·🧭·✕ 일곱 개를 한 줄에 밀어 넣어 360dp 폰에서
+     오른쪽 📍(내 위치)·🧭(길찾기)가 화면 밖으로 잘리거나 눌리지 않던 문제 — 두 줄로 나눠 담는다.
+       1줄: 검색창 + 검색 + ✕   2줄: 음성 언어 + 🎤 + 📍 내 위치 + 🧭 길찾기
+     (더 좁은 화면에서도 flex-wrap 이 한 번 더 접어 준다 — 어떤 폭에서도 버튼이 사라지지 않는다) */
+  .maphead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .maphead .maprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 100%;min-width:0}
+  .maphead input{flex:1 1 96px;min-width:60px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
     border-radius:10px;padding:7px 8px;font-family:inherit;font-size:12.5px;outline:none}
   .maphead button,.maphead a,.maphead select{border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:10px;padding:7px 7px;font-family:inherit;font-size:12px;font-weight:800;
-    cursor:pointer;text-decoration:none;white-space:nowrap;outline:none}
+    border-radius:10px;padding:7px 9px;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;
+    cursor:pointer;text-decoration:none;white-space:nowrap;outline:none;flex:0 0 auto}
+  .maphead select{flex:0 1 auto;max-width:112px;min-width:0;padding:6px 6px}
   .maphead .mapgo{background:var(--accent);border-color:var(--accent);color:#fff}
+  .maphead .maploc{display:inline-flex;align-items:center;gap:4px;background:var(--accent);border-color:var(--accent);color:#fff}
+  .maphead .maproute{display:inline-flex;align-items:center;gap:4px}
   .mapframe{flex:1;width:100%;border:0;background:var(--bg)}
   /* v139 🗺️ 오늘 동선 — 지도 드로어 첫 줄 (구글 지도 경로 버튼 · 기록 수 · 지우기) */
   .triproute{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line)}
@@ -1116,7 +1124,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.4.9' 문구는 기존 테스트가 찾으므로 그대로 둔다 -->
+       · 'June bee Version 1.5.0' 문구는 기존 테스트가 찾으므로 그대로 둔다 -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1124,7 +1132,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.4.9</div>
+    <div class="footver">June bee Version 1.5.0</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1133,12 +1141,17 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="mapdrawer" id="mapDrawer" hidden>
   <div class="maphead">
-    <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
-    <select id="mapVoiceLang" aria-label="지도 음성 언어"></select>
-    <button type="button" id="mapVoiceBtn" title="말로 검색">🎤</button>
-    <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
-    <button type="button" id="mapLocBtn" title="내 위치">📍</button>
-    <a id="mapExtLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener" title="구글 지도 길찾기">🧭</a>    <button type="button" id="mapCloseBtn">✕</button>
+    <div class="maprow maprow1">
+      <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
+      <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
+      <button type="button" id="mapCloseBtn" title="지도 닫기" aria-label="지도 닫기">✕</button>
+    </div>
+    <div class="maprow maprow2">
+      <select id="mapVoiceLang" aria-label="지도 음성 언어"></select>
+      <button type="button" id="mapVoiceBtn" title="말로 검색" aria-label="말로 검색">🎤</button>
+      <button type="button" class="maploc" id="mapLocBtn" title="내 위치로 이동">📍 내 위치</button>
+      <a class="maproute" id="mapExtLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener" title="구글 지도 길찾기">🧭 길찾기</a>
+    </div>
   </div>
   <!-- v139 🗺️ 오늘 동선 — 앱을 쓰는 동안 GPS 로 남긴 오늘 지점들을 구글 지도 경로로 한 번에 -->
   <div class="triproute">
@@ -2436,7 +2449,7 @@ window.addEventListener('unhandledrejection', function(e){
   //   가장 먼저 유효한 번역을 준 쪽을 바로 채택하고 나머지 요청은 AbortController 로 끊는다.
   var GTX_TIMEOUT_MS = 2200;        // 한 요청이 이만큼 응답이 없으면 끊는다
   var GTX_FIRST_WAIT_MS = 500;      // 1순위만 이만큼 기다려 보고, 안 오면 나머지도 함께 출발
-  var GTX_DEVICE_LANE_MS = 900;     // 웹이 이만큼 조용하면 기기 안 번역(ML Kit)도 같이 달린다 (앱)
+  var GTX_DEVICE_LANE_MS = 350;     // 웹이 이만큼 조용하면 기기 안 번역(ML Kit)도 같이 달린다 (앱)
   function gtxFetch(url, timeoutMs, onAbort){
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var opt = {cache:'no-store'};
@@ -2575,8 +2588,11 @@ window.addEventListener('unhandledrejection', function(e){
     return !!(typeof getAiKey === 'function' && getAiKey(p));
   }
 
-  // v148: 웹 번역이 GTX_DEVICE_LANE_MS(0.9초) 안에 안 끝나면 기기 안 번역(ML Kit — 언어팩은 받아 둔 상태라
+  // v148: 웹 번역이 GTX_DEVICE_LANE_MS 안에 안 끝나면 기기 안 번역(ML Kit — 언어팩은 받아 둔 상태라
   //   보통 수십 ms)도 같이 달리게 해 '먼저 온 쪽'을 쓴다. 웹이 정상 속도면 예전처럼 웹 번역만 쓴다(품질 유지).
+  // v150: 기다리는 시간을 0.9초 → 0.35초로 좁혔다. 인식이 끝난 뒤 번역이 뜨기까지 걸리던 체감 지연을
+  //   줄이려는 준 요청(2026-12-16) — 웹이 0.35초 안에 안 오면 기기 안 번역이 즉시 먼저 뜨고,
+  //   웹 번역이 더 빨리 오면 예전처럼 웹 번역을 쓴다.
   //   · 웹이 그 전에 실패하면 기다리지 않고 바로 알린다 (상위 체인이 기기 안 번역으로 넘어간다)
   //   · 웹과 기기 번역이 둘 다 실패했을 때만 실패
   function raceSlowDevice(webP, deviceFactory){
@@ -3699,9 +3715,76 @@ window.addEventListener('unhandledrejection', function(e){
     paintCleanSettings();
   })();
 
+  /* ==== v150 partial commit — tests/fast_cutoff_v150.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 신고(2026-12-16): "전 버전에는 대기 시간을 짧게 하면 빨리 떴는데 · 한쪽은 받아 적는데
+                          번역이 뜨기까지가 시간이 걸려"
+     원인: 구글 SpeechRecognizer 는 onPartialResults(srPartial)로 화면에 글자를 다 적어 놓고도
+           onResults(srFinal)를 1.5~2.5초 늦게 준다. 화면(JS)은 그 마무리와 onend 를 기다렸다가 번역해서
+           대기속도를 0.5초로 줄여도 체감은 그대로 느렸다.
+     고침: 조각(srPartial)이 들어올 때마다 그 시각(lastPartialAt)과 글자(partialText)를 적어 두고,
+           '말이 끝났다'는 신호가 오는 순간 인식기를 더 기다리지 않고 지금 적힌 글로 바로 번역한다.
+             · 손을 떼는 순간(누르고 말하기) = 곧 '말이 끝났다' — 인식기 마무리를 기다리지 않는다
+             · 켜놓기·자동 대화는 대기속도만큼 조용해진 순간(각자의 무음 타이머)이 그 신호다
+           인식기는 그 자리에서 닫고(앱은 네이티브 finishPartialNow), 늦게 오는 srFinal·srEnd 는
+           generation(네이티브)·partialCommitted(화면) 가드로 버려 같은 문장을 두 번 번역하지 않는다. */
+  var lastPartialAt = 0;        // 마지막 조각(srPartial)이 들어온 시각 (Date.now) — 0 이면 아직 조각이 없다
+  var partialText = '';         // 그때까지 받아 적힌 말 (조각 기준 — 화면에 보이는 그 글자)
+  var partialCommitted = false; // 이번 문장은 이미 조각으로 번역을 시작했다 — 늦은 마무리는 버린다
+  function pcReset(){
+    lastPartialAt = 0; partialText = ''; partialCommitted = false;
+  }
+  // 조각 결과가 올 때마다 시각과 글자를 적어 둔다
+  function pcNote(text){
+    var t = String(text == null ? '' : text).trim();
+    if(!t) return;
+    partialText = t; lastPartialAt = Date.now();
+  }
+  // 이미 조각으로 확정한 문장인가 — 늦게 오는 마무리(srFinal)를 걸러 내는 가드
+  function pcLateFinal(){ return !!partialCommitted; }
+  // 지금 듣고 있는 인식기를 그 자리에서 닫는다 (마무리 결과를 기다리지 않는다)
+  //   · 앱: 네이티브 finishPartialNow() — generation 을 올리고 인식기를 파기하므로 늦은 srFinal/srEnd 가 오지 않는다
+  //   · 웹: abort() — 이벤트 핸들러를 떼어 두어 늦은 결과를 받지 않는다
+  function pcCloseRecognizer(w){
+    var native = false;
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.finishPartialNow === 'function'){
+        AND.finishPartialNow(); native = true;
+      }
+    }catch(e){ native = false; }
+    if(native){
+      var r = recog; recog = null;
+      if(r){
+        try{
+          r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null;
+          r._live = false;             // 앱 인식기(NSR) 표시 — 늦은 이벤트는 live() 에서 걸러진다
+        }catch(e){}
+      }
+      listening = false;
+    }else{
+      try{ stopRecog(); }catch(e){}    // 웹: abort 로 세션을 끊는다 (핸들러를 떼어 늦은 결과를 받지 않는다)
+    }
+    if(w){ try{ stateOf(w, 'idle'); }catch(e){} }
+  }
+  // 손을 뗀 순간 = 말이 끝났다 — 받아 적힌 말이 있으면 인식기 마무리를 기다리지 않고 바로 번역한다
+  //   (받아 적은 말이 없으면 예전처럼 인식기 마무리·onend 를 기다린다 — 짧은 말을 놓치지 않게)
+  function pcCutNow(w){
+    if(partialCommitted) return false;
+    if(!lastPartialAt) return false;           // 이번 듣기에서 받아 적은 말이 없으면 마무리를 기다린다
+    var t = (w === 'tgt') ? String(tgtSpeechBuf || '').trim() : String(input.value || '').trim();
+    if(!heard || !t) return false;
+    partialCommitted = true;
+    partialText = t;
+    pcCloseRecognizer(w);            // 인식기를 지금 닫는다 — 늦게 오는 srFinal 은 버린다
+    which = null; lockTurn = false;
+    finishListenTranslation(w);      // 지금 적힌 그 글로 즉시 번역 (translate(true) 포함)
+    return true;
+  }
+  /* ==== /v150 partial commit ==== */
+
   function startListen(w, isLocked, keepText){
     if(!SR){ toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'); clearMicLock(); return; }
     stopRecog();
+    pcReset();                       // v150: 새 듣기 — 조각 기록(시각·글자·확정 표시)도 비운다
     which = w;
     lockTurn = !!isLocked;
     if(!keepText){ heard = false; baseText = ''; if(w === 'tgt') tgtSpeechBuf = ''; }
@@ -3757,6 +3840,7 @@ window.addEventListener('unhandledrejection', function(e){
         }
         // v138: 말하는 중 조각(interim)이 오면 🔍 크게 화면의 원문 자리에 "🎙️ …" 로 바로 적는다
         try{ if(window.JB138 && window.JB138.interim) window.JB138.interim(w, curTxt); }catch(e){}
+        pcNote(curTxt);                // v150: 조각의 시각·글자를 적어 둔다 (손 뗄 때 바로 번역할 재료)
         if(isLocked && heard && curTxt){
           // v117: 켜놓기를 끄지 않는다 — 대기속도만큼 조용하면 이번 문장만 확정한다
           // v120: 앱에서 조각 없이 마무리 결과만 온 세션은 네이티브가 이미 무음을 셌다 — 다시 세지 않는다
@@ -3802,6 +3886,8 @@ window.addEventListener('unhandledrejection', function(e){
           setTimeout(function(){ if(pointerHolding) startListen(w || 'src', false, true); }, 50);
           return;
         }
+        // v150: 이미 조각으로 번역을 시작했으면 늦게 온 마무리로 같은 문장을 두 번 번역하지 않는다
+        if(pcLateFinal()){ which = null; return; }
         finishListenTranslation(w);
       };
       // 앱(Whisper)은 무음이 이만큼 이어지면 문장 끝으로 본다 — 화면의 대기속도를 그때그때 넘긴다
@@ -3821,6 +3907,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
 
   function finishListenTranslation(w){
+    partialCommitted = true;         // v150: 이 문장은 여기서 확정됐다 — 늦은 조각·마무리로 또 번역하지 않는다
     if(w === 'tgt'){
       var foreignSaid = (tgtSpeechBuf || '').trim();
       if(!heard || !foreignSaid) return;
@@ -3934,6 +4021,9 @@ window.addEventListener('unhandledrejection', function(e){
     var w = holdWhich;
     holdForget();
     if(!was) return false;
+    // v150: 손을 뗀 순간이 곧 '말이 끝났다' — 구글 인식기의 마무리(srFinal)를 1.5~2.5초 기다리지 않고
+    //   화면에 이미 적힌 그 글로 바로 번역한다 (받아 적은 말이 없을 때만 예전처럼 인식기 마무리를 기다린다)
+    if(!lockedListen && w && pcCutNow(w)) return true;
     try{ stopListen(); }catch(e){}          // recog.stop() → onend 가 지금까지의 말을 번역한다
     // 손을 뗀 뒤 '듣고 있어요 · 떼면 멈춰요'가 남지 않게 버튼을 기본 모양으로 돌린다
     if(!lockedListen){

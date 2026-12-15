@@ -228,7 +228,7 @@ t('b_accum', input.value);
 var tr1 = translateCalls.length;
 micBtn.fire('pointerup');
 t('c_holding_off', pointerHolding);
-t('c_stopped', lastSR().stopped);              /* recog.stop() — 네이티브가 지금까지를 확정 */
+t('c_stopped', !!(lastSR().stopped || lastSR().aborted));   /* v150: 인식기를 그 자리에서 닫는다 */
 endSR();                                       /* srFinal → srEnd */
 t('c_tr', translateCalls.length - tr1);        /* 1 */
 t('c_tr_text', translateCalls.length > tr1 ? translateCalls[tr1][0] : null);
@@ -256,6 +256,7 @@ WIRING = '\n'.join([
     func_src(html, 'stopRecog'),
     lock_block,
     lock120_block,
+    grab('v150 partial commit'),      # v150: 인식기 마무리를 기다리지 않고 조각으로 바로 번역
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
@@ -310,7 +311,7 @@ check('b_accum', got.get('b_accum') == '첫 말 이어서 말함', repr(got.get(
 
 # ③
 check('c_holding_off', got.get('c_holding_off') is False, 'pointerup 이 holding 을 끝낸다')
-check('c_stopped', got.get('c_stopped') is True, 'recog.stop() 으로 지금까지를 확정')
+check('c_stopped', got.get('c_stopped') is True, 'v150: 손을 떼면 인식기를 닫고 지금까지의 말로 번역')
 check('c_tr', got.get('c_tr') == 1, '떼면 바로 한 번 번역')
 check('c_tr_text', got.get('c_tr_text') is True, repr(got.get('c_tr_text')))
 check('c_timers', got.get('c_timers') == [], '기다리는 타이머 없음 — 대기시간을 기다리지 않는다')
