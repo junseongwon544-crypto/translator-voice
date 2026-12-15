@@ -373,8 +373,12 @@ window.addEventListener('unhandledrejection', function(e){
   .proplan.on .pphint{color:var(--accent-ink)}
   .proplan .ppbadge{position:absolute;top:-8px;right:7px;background:var(--accent);color:#fff;
     font-size:9.5px;font-weight:900;letter-spacing:-.2px;padding:2px 6px;border-radius:8px}
-  /* 평생 이용권은 두 칸을 다 쓴다 (구독 두 가지 아래 · 한 번 결제) */
-  #proPlanLife{grid-column:1 / -1}
+  /* 평생 이용권은 두 칸을 다 쓰고, 가격을 오른쪽에 크게 둔다 */
+  #proPlanLife{grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;align-items:center}
+  #proPlanLife .ppname{grid-column:1;grid-row:1}
+  #proPlanLife .ppterm{grid-column:1;grid-row:2}
+  #proPlanLife .ppprice{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:17px}
+  #proPlanLife .ppcheck{grid-column:1 / -1;grid-row:3}
   /* 요금제 세 가지로 길어진 Pro 창 — 작은 화면에서도 다 보이게 안에서 민다 */
   .procard-scroll{max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .propay{width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;
@@ -4472,7 +4476,7 @@ window.addEventListener('unhandledrejection', function(e){
     proPlanPaint(proPlanSaved());
     m.hidden = false;
     if(reason === 'pack' && typeof toast === 'function'){
-      toast('📥 오프라인 팩은 Pro 전용이에요 · 아래에서 구독 기간을 골라 주세요');
+      toast('📥 오프라인 팩은 Pro 전용이에요 · 아래에서 Pro 요금제를 골라 주세요');
     }
     return true;
   }
