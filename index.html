@@ -153,7 +153,8 @@
   .mic:disabled{opacity:.45}
   .microw{display:flex;gap:8px;align-items:stretch;margin:6px 0 4px}
   .microw .mic{flex:1;min-width:0;margin:0}
-  .miclockbox{flex:0 0 auto;border:1.5px solid var(--accent);background:var(--card);color:var(--accent-ink);
+  /* v116: 켜놓기 박스를 마이크 버튼 위(z-index)에 두어 탭이 겹쳐 마이크까지 눌리지 않게 한다 */
+  .miclockbox{flex:0 0 auto;position:relative;z-index:2;border:1.5px solid var(--accent);background:var(--card);color:var(--accent-ink);
     border-radius:15px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
   .miclock{border:0;background:transparent;color:inherit;padding:2px 4px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
     display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1.15;width:100%}
@@ -2053,18 +2054,46 @@
     listening = false;
   }
 
+  /* ==== v116 mic-paint helpers — tests/mic_v116.py 가 이 블록을 그대로 실행해 검사한다 ==== */
+  // 마이크 버튼을 어떤 모양으로 칠할지 정한다.
+  //   'lock'      = 🔒 켜놓기로 듣는 중 → 마이크 버튼은 눌린 티를 내지 않는다 (듣는 중 표시는 🔒 박스가 맡는다)
+  //   'holding'   = 손가락으로 누르고 있는 중
+  //   'listening' = 누르고 있어서 듣는 중
+  //   'idle'      = 그 밖(기본 모양)
+  function micPaintMode(locked, state){
+    if(locked) return 'lock';
+    if(state === 'holding') return 'holding';
+    if(state === 'listening') return 'listening';
+    return 'idle';
+  }
+  // 자동 대화 모드의 무음 대기시간 — 지금 듣는 쪽 패널의 값 (위 패널 topMs / 아래 패널 bottomMs)
+  function dialogWaitMs(isTopSide, topMs, bottomMs){
+    var ms = isTopSide ? topMs : bottomMs;
+    return (ms > 0) ? ms : 500;
+  }
+  /* ==== /v116 mic-paint helpers ==== */
+
+  /* ==== v116 mic-state — tests/mic_v116.py 가 이 블록을 그대로 실행해 검사한다 (micBtn·micLabel 등은 바깥에서 준비) ==== */
   function idleLabel(w){
-    return '누르고 말하기';
+    var t = (typeof uiT === 'function') ? (uiT('hold') || '') : '';
+    return String(t || '').trim() || '누르고 말하기';
   }
   function stateOf(w, state){
     var btn = (w === 'src') ? micBtn : mic2;
     var lab = (w === 'src') ? micLabel : mic2Label;
     if(!btn || !lab) return;
     btn.classList.remove('holding','listening');
-    if(state === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; }
-    else if(state === 'listening'){ btn.classList.add('listening'); lab.textContent = (lockedListen) ? '계속 듣는 중…' : '듣고 있어요 · 떼면 멈춰요'; }
+    var mode = micPaintMode(lockedListen, state);
+    if(mode === 'lock'){
+      // v116: 🔒 켜놓기로 듣는 중에는 마이크 버튼이 같이 눌린 것처럼 보이지 않게 기본 모양·기본 글자로 둔다
+      lab.textContent = idleLabel(w);
+      return;
+    }
+    if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; }
+    else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = '듣고 있어요 · 떼면 멈춰요'; }
     else { lab.textContent = idleLabel(w); }
   }
+  /* ==== /v116 mic-state ==== */
 
   var heard = false, tgtSpeechBuf = '';
   var lockTurn = false;      // 🔒 켜놓기로 시작한 차례인지 (끝나면 방향을 바꾼다)
@@ -2226,6 +2255,8 @@
 
   function wireMic(btn, w){
     btn.addEventListener('pointerdown', function(e){
+      // v116: 🔒 켜놓기 박스(버튼·대기속도 고르기)를 누른 것이면 마이크는 건드리지 않는다
+      if(e.target && e.target.closest && e.target.closest('.miclockbox')) return;
       e.preventDefault();
       pointerHolding = true;
       clearMicLock();
@@ -2311,8 +2342,8 @@
       GATHER_MS = parseInt(waitSel.value, 10) || 500;
       try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
       updateLockWaitLabel();
-      if(AND && AND.setSilenceMs) AND.setSilenceMs(GATHER_MS);
-      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초');
+      syncWaitNow();
+      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초 · 자동 대화 모드에도 적용');
     });
   }
   if(waitSel2){
@@ -2322,9 +2353,18 @@
       GATHER_MS_2 = parseInt(waitSel2.value, 10) || 500;
       try{ localStorage.setItem('gather_ms2_v1', String(GATHER_MS_2)); }catch(e){}
       updateLockWaitLabel();
-      if(AND && AND.setSilenceMs) AND.setSilenceMs(GATHER_MS_2);
-      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초');
+      syncWaitNow();
+      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초 · 자동 대화 모드에도 적용');
     });
+  }
+  // v116: 대기속도를 바꾸면 자동 대화 모드에도 그 자리에서 반영한다(다시 시작하지 않아도)
+  //   - 앱(Whisper)의 무음 종료 시간을 지금 듣는 쪽 패널의 값으로 바꾸고
+  //   - 문장 마감을 기다리는 타이머가 걸려 있으면 새 대기시간으로 다시 건다
+  function syncWaitNow(){
+    var ms = dialogOn ? dialogSilenceMs()
+           : (lockedListen ? ((which === 'tgt') ? GATHER_MS_2 : GATHER_MS) : GATHER_MS);
+    if(typeof AND !== 'undefined' && AND && AND.setSilenceMs) AND.setSilenceMs(ms);
+    if(dialogOn && gatherTimer && (gatherTxt || interimBuf)) armGatherTimer();
   }
   // 앱을 열 때도 지금 고른 대기속도를 Whisper 무음 종료 시간에 맞춰 둔다
   if(AND && AND.setSilenceMs) AND.setSilenceMs(GATHER_MS);
@@ -2383,6 +2423,23 @@
     return (lang === pair[0]) ? pair[1] : pair[0];
   }
 
+  // v116: 자동 대화 모드도 화면의 대기속도를 쓴다 — 지금 듣는 쪽 패널의 값
+  //   위 패널( pair[0] )로 들을 때는 #waitSel, 아래 패널로 들을 때는 #waitSel2
+  function dialogSilenceMs(){
+    return dialogWaitMs(String(listenLang) === String(getDialogPair()[0]), GATHER_MS, GATHER_MS_2);
+  }
+  // 문장이 끝난 것으로 보고 번역을 시작한다 (타이머를 다시 걸 때도 같은 자리를 쓴다)
+  function dialogSentenceEnd(){
+    gatherTimer = null;
+    var t = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
+    gatherTxt = ''; interimBuf = '';
+    if(t) dialogHandle(t);
+  }
+  // 말이 멈춘 뒤 지금 대기속도만큼 기다렸다가 문장을 마감한다
+  function armGatherTimer(){
+    clearTimeout(gatherTimer);
+    gatherTimer = setTimeout(dialogSentenceEnd, dialogSilenceMs());
+  }
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
     if(tgtMicRow) tgtMicRow.hidden = dialogOn;
@@ -2438,11 +2495,7 @@
           input.value = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
           autoGrow();
           clearTimeout(gatherTimer);
-          gatherTimer = setTimeout(function(){
-            var t = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
-            gatherTxt = ''; interimBuf = '';
-            if(t) dialogHandle(t);
-          }, GATHER_MS);
+          armGatherTimer();
         }
       };
       r.onerror = function(ev){
@@ -2484,7 +2537,8 @@
         }
       };
       // 듣기 시작 직전에 지금 고른 대기속도를 Whisper 무음 종료 시간으로 넘긴다 (설정이 묻히지 않게)
-      if(AND && AND.setSilenceMs) AND.setSilenceMs(GATHER_MS);
+      // v116: 자동 모드도 위·아래 패널의 대기속도(#waitSel / #waitSel2)를 그대로 쓴다
+      if(AND && AND.setSilenceMs) AND.setSilenceMs(dialogSilenceMs());
       r.start();
     }catch(e){
       dialogOn = false; dialogLabel();
@@ -2576,6 +2630,8 @@
     var next = dialogOther(listenLang);
     var other = dialogOther(next);
     listenLang = next;
+    // v116: 듣는 쪽이 바뀌면 그 패널의 대기속도로 바로 바꾼다
+    if(typeof AND !== 'undefined' && AND && AND.setSilenceMs) AND.setSilenceMs(dialogSilenceMs());
     if(!(sl === 'auto' && tl === 'auto')){
       sl = next;
       tl = other;
