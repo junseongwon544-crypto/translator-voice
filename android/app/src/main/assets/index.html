@@ -2041,7 +2041,9 @@
         if(code === 'not-allowed' || code === 'service-not-allowed'){
           pointerHolding = false;
           clearMicLock();
-          toast('마이크 권한을 허용해 주세요');
+          // 앱(Pro)에서 마이크 권한이 이미 허용돼 있으면 '권한 허용'이 아니라 다시 눌러 보라고 알린다 (v111)
+          var permOk = !!(AND && AND.hasMicPermission && AND.hasMicPermission());
+          toast(permOk ? '음성인식을 시작하지 못했어요. 다시 눌러 주세요' : '마이크 권한을 허용해 주세요');
         }else if(code === 'no-speech'){
           if(!lockedListen && !pointerHolding) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
         }else if(code !== 'aborted'){
@@ -2175,6 +2177,8 @@
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
+  // 앱(Pro)에서 마이크 권한은 있는데 인식기 서비스가 안 잡혀 'service-not-allowed' 가 온 횟수 (v111)
+  var srNotAllowedRetry = 0;
   // 같은 말 반복 차단용 기억 (Whisper 무음 환각 대응)
   var lastHeardRe = { text: '', at: 0, n: 0 };
   var REPEAT_WINDOW_MS = 10000;
@@ -2337,6 +2341,7 @@
           interimBuf = interim.trim();
         }
         if(finalTxt.trim() || interim.trim()){
+          srNotAllowedRetry = 0;
           input.value = (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
           autoGrow();
           clearTimeout(gatherTimer);
@@ -2352,8 +2357,18 @@
         listening = false;
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
+          // 앱(Pro)에서 마이크 권한은 이미 허용돼 있는데 인식기 서비스가 안 잡힌 경우 —
+          // '권한 허용' 안내로 자동 대화를 꺼 버리지 않고 두 번까지 다시 건다 (v111)
+          var permOk = !!(AND && AND.hasMicPermission && AND.hasMicPermission());
+          if(permOk && srNotAllowedRetry < 2){
+            srNotAllowedRetry++;
+            toast('음성인식을 다시 연결하고 있어요');
+            clearTimeout(restartTimer);
+            if(dialogOn) restartTimer = setTimeout(dialogStart, 400);
+            return;
+          }
           dialogOn = false; dialogLabel();
-          toast('마이크 권한을 허용해 주세요');
+          toast(permOk ? '음성인식 서비스를 시작하지 못했어요. 앱을 다시 열어 주세요' : '마이크 권한을 허용해 주세요');
         }else if(code === 'no-speech' || code === 'aborted'){
           /* 다시 듣기 */
         }else{
@@ -2455,6 +2470,7 @@
   dialogBtn.addEventListener('click', function(){
     if(dialogOn){ stopDialog(); return; }
     dialogOn = true;
+    srNotAllowedRetry = 0;
     listenLang = getDialogPair()[0];
     clearTimeout(gatherTimer);
     gatherTxt = ''; interimBuf = '';

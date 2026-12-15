@@ -36,7 +36,7 @@ class WhisperSpeech(private val context: Context) {
         @Volatile var silenceEndMs: Int = 650
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
-        private const val MAX_MS = 10_000                   // 오프라인에서도 10초에서 끊는다 (15초는 너무 오래 기다리게 했다 — v110)
+        private const val MAX_MS = 8_000                    // 말이 끝나지 않아도 8초에서 끊는다 — 10·15초는 번역까지 너무 오래 기다리게 했다 (v111)
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
         private const val WARMUP_MS = 220L
         /** 소음 바닥은 이보다 크게 잡지 않는다 — 워밍업이 말소리로 오염돼도 첫 문장을 놓치지 않게. */
@@ -47,6 +47,7 @@ class WhisperSpeech(private val context: Context) {
         private const val NOISE_MARGIN_DB = 10.0            // 주변 소음보다 이만큼 커야 발화로 본다
         private const val VOICED_RUN_FRAMES = 3             // 20ms×3 = 60ms 연속돼야 말로 친다 (말 첫소리·짧은 음절을 놓치지 않게)
         private const val PEAK_MARGIN_DB = 16.0             // 실제 말소리는 잰 소음보다 이만큼은 커야 한다
+        private const val NOISE_RISE_MAX_DB = 6.0           // 말이 시작된 뒤 주변음이 커져도 이만큼(+6dB)까지만 따라간다
         private const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
         private const val TAIL_MS = 220
     }
@@ -142,6 +143,7 @@ class WhisperSpeech(private val context: Context) {
         var lastVoicedMs = 0L
         var voicedMs = 0L
         var elapsedMs = 0L
+        var speechNoiseCapDb = -90.0
         var readErrors = 0
         val shorts = ShortArray(FRAME)
 
@@ -211,6 +213,7 @@ class WhisperSpeech(private val context: Context) {
                             speechFound = true
                             peakDb = candPeakDb
                             speechStartMs = max(0L, voicedRunStartMs - 60L)
+                            speechNoiseCapDb = noiseDb + NOISE_RISE_MAX_DB
                             Log.i(TAG, "말 시작 noise=" + noiseDb + " peak=" + peakDb)
                         }
                     }
@@ -225,6 +228,12 @@ class WhisperSpeech(private val context: Context) {
                         if (elapsedMs < NOISE_CLAMP_UNTIL_MS && noiseDb > NOISE_FLOOR_MAX_DB) {
                             noiseDb = NOISE_FLOOR_MAX_DB
                         }
+                    } else if (db < noiseDb + NOISE_MARGIN_DB && db < VOICED_DB && noiseDb < speechNoiseCapDb) {
+                        // 말이 시작된 뒤에도 '말소리로 안 칠 만큼' 조용한 순간에는 주변 소음을 따라간다.
+                        // 시끄러운 거리에서는 주변음이 계속 임계값을 넘어 말이 끝난 걸 못 알아채고
+                        // 8초를 꽉 채운 뒤에야 번역했으니, 주변음이 올라가면 최대 +6dB 까지만 따라 올린다.
+                        noiseDb = noiseDb * 0.95 + db * 0.05
+                        if (noiseDb > speechNoiseCapDb) noiseDb = speechNoiseCapDb
                     }
                 }
 

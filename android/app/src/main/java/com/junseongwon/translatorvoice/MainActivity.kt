@@ -97,6 +97,10 @@ class MainActivity : Activity() {
     private var srLangTag: String = "ko-KR"
     private var srContinuing = false
     private var srWantInterim = false
+    // v111: 마이크 권한이 있는데도 구글 인식기가 안 잡히거나(service-not-allowed) 권한·서버·네트워크·
+    // MIUI ERROR_CLIENT 로 실패하면, 이번 세션은 whisper 로 듣는다 (매 턴 인식기 실패를 기다리지 않게).
+    @Volatile private var recognizerUnavailable = false
+    private var recognizerFails = 0
     // 페이지가 고른 대기속도(ms) — 구글 인식기 무음 판정에도 같이 쓴다 (v110)
     @Volatile private var whisperSilenceMs = 650
     private var micAsked = false
@@ -416,6 +420,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // 앱으로 다시 돌아오면 구글 인식기를 한 번 더 믿어 본다 (whisper 만 쓰던 상태를 풀어 준다)
+        recognizerUnavailable = false
+        recognizerFails = 0
         try {
             webView.onResume()
         } catch (e: Exception) {
@@ -1147,15 +1154,16 @@ class MainActivity : Activity() {
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
 
-        // 1) 인터넷이 되면 구글 온라인 인식기를 먼저 쓴다 — 한국어·태국어 받아쓰기는
+        // 1) 인터넷이 되고 구글 인식기를 쓸 수 있으면 먼저 쓴다 — 한국어·태국어 받아쓰기는
         //    기기 안 whisper 보다 구글 온라인 쪽이 훨씬 정확하다 (v109)
-        if (isNetworkAvailable() && SpeechRecognizer.isRecognitionAvailable(this)) {
+        //    (v111: 이 기기에서 인식기가 계속 실패한 세션이면 처음부터 whisper 로 간다)
+        if (!recognizerUnavailable && isNetworkAvailable() && isRecognizerAvailable()) {
             listenWithRecognizer(gen, langTag, continuing, wantInterim)
             return
         }
 
-        // 2) 비행기 모드·인터넷 없음 → whisper.cpp 로 기기 안에서만 인식
-        if (WhisperEngine.hasModel(this)) {
+        // 2) 비행기 모드·인터넷 없음, 또는 이 기기에서 구글 인식기가 안 잡힘 → whisper.cpp
+        if (whisperReady()) {
             startWhisper(gen, langTag)
             return
         }
@@ -1199,7 +1207,14 @@ class MainActivity : Activity() {
         continuing: Boolean,
         wantInterim: Boolean
     ) {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        if (!isRecognizerAvailable()) {
+            // v111: 마이크 권한은 있는데 구글 인식기 서비스가 없으면 '권한 허용'이 아니다 —
+            //       페이지가 자동 대화를 꺼 버리지 않도록 whisper 로 이어서 듣는다
+            if (hasMic() && whisperReady()) {
+                recognizerUnavailable = true
+                fallbackToWhisper("no_recognizer")
+                return
+            }
             emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
             emit("srEnd")
             return
@@ -1211,6 +1226,11 @@ class MainActivity : Activity() {
         if (existing == null) {
             val made = createRecognizer()
             if (made == null) {
+                if (hasMic() && whisperReady()) {
+                    recognizerUnavailable = true
+                    fallbackToWhisper("create_failed")
+                    return
+                }
                 emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
                 emit("srEnd")
                 return
@@ -1271,6 +1291,39 @@ class MainActivity : Activity() {
         null
     }
 
+    /** 이 기기에 구글 음성인식 서비스가 있는지 (없으면 service-not-allowed) */
+    private fun isRecognizerAvailable(): Boolean = try {
+        SpeechRecognizer.isRecognitionAvailable(this)
+    } catch (e: Exception) {
+        Log.w(TAG, "SpeechRecognizer 확인 실패: ${e.message}")
+        false
+    }
+
+    /** whisper.cpp 로 지금 바로 들을 수 있는지 (모델 + 네이티브 라이브러리) */
+    private fun whisperReady(): Boolean = WhisperEngine.hasModel(this) && WhisperEngine.available(this)
+
+    /**
+     * 구글 인식기를 포기하고 이번 턴부터 whisper 로 듣는다 (v111).
+     * 페이지는 beginListen 에서 이미 srStart 를 받아 '듣는 중' 이므로 여기서 또 보내지 않는다.
+     */
+    private fun fallbackToWhisper(reason: String) {
+        Log.w(TAG, "구글 인식기($reason) → whisper 로 이어서 듣는다")
+        destroyRecognizer()
+        srGeneration++
+        val g = srGeneration
+        ui.postDelayed({ if (g == srGeneration) startWhisper(g, srLangTag) }, 120)
+    }
+
+    /** 구글 인식기를 다시 걸어도 소용없는 오류 — whisper 로 넘어갈 신호 */
+    private fun isFatalRecognizerError(error: Int): Boolean = when (error) {
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS,
+        SpeechRecognizer.ERROR_SERVER,
+        SpeechRecognizer.ERROR_NETWORK,
+        SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
+        SpeechRecognizer.ERROR_CLIENT -> true
+        else -> false
+    }
+
     private fun listenerFor(gen: Int): RecognitionListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
             // 시작 알림은 beginListen 에서 이미 보냈다
@@ -1296,14 +1349,13 @@ class MainActivity : Activity() {
                 }, 200)
                 return
             }
-            // 정말 인터넷이 없을 때만 whisper 로 넘어간다.
-            // (온라인인데 SERVER/NETWORK 오류로 whisper 에 가면 느리고 같은 말을 되풀이했다 — v110)
-            if (!isNetworkAvailable() && WhisperEngine.hasModel(this@MainActivity)) {
-                Log.w(TAG, "오프라인 인식 실패($error) → whisper 로 넘어감")
-                destroyRecognizer()
-                srGeneration++
-                val g2 = srGeneration
-                ui.postDelayed({ if (g2 == srGeneration) startWhisper(g2, srLangTag) }, 150)
+            // v111: 마이크 권한은 있는데 구글 인식기가 실패하는 경우(서비스 없음·권한 오류·
+            // 서버/네트워크 오류·MIUI ERROR_CLIENT)에는 '권한을 허용해 주세요'로 자동 대화를
+            // 꺼 버리지 않고 whisper 로 이어서 듣는다. 두 번 실패하면 이번 세션은 whisper 만 쓴다.
+            if (hasMic() && whisperReady() && isFatalRecognizerError(error)) {
+                recognizerFails++
+                if (recognizerFails >= 2) recognizerUnavailable = true
+                fallbackToWhisper(if (!isNetworkAvailable()) "offline" else "error_$error")
                 return
             }
             val code = when (error) {
@@ -1329,6 +1381,7 @@ class MainActivity : Activity() {
 
         override fun onResults(results: Bundle?) {
             if (gen != srGeneration) return
+            recognizerFails = 0                 // 인식기가 살아 있다 — whisper 로 넘어가지 않는다
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull() ?: ""
             if (text.isNotEmpty()) {
@@ -1343,7 +1396,10 @@ class MainActivity : Activity() {
             if (gen != srGeneration) return
             val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull() ?: ""
-            if (text.isNotEmpty()) emit("srPartial", "text" to text)
+            if (text.isNotEmpty()) {
+                recognizerFails = 0
+                emit("srPartial", "text" to text)
+            }
         }
 
         override fun onEvent(eventType: Int, params: Bundle?) {}

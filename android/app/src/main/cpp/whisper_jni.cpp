@@ -16,6 +16,7 @@
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "whisper.h"
@@ -131,36 +132,115 @@ static std::string collapse_same_sentences(const std::string & in) {
     return out;
 }
 
-// 6바이트 이상 같은 토막이 연달아 나오면 첫 번째만 남긴다 (문장 부호 없이 이어진 되풀이도 접힌다)
-static std::string collapse_same_phrases(const std::string & in) {
-    std::string s = in;
+// ---- UTF-8 도우미 (한국어·태국어·중국어는 한 글자가 2~4바이트라 글자 단위로 세야 한다) ----
+static size_t utf8_char_len(unsigned char c) {
+    if ((c & 0x80) == 0) return 1;
+    if ((c & 0xE0) == 0xC0) return 2;
+    if ((c & 0xF0) == 0xE0) return 3;
+    if ((c & 0xF8) == 0xF0) return 4;
+    return 1;
+}
+
+static std::vector<std::string> utf8_split(const std::string & s) {
+    std::vector<std::string> out;
+    size_t i = 0;
+    while (i < s.size()) {
+        size_t l = utf8_char_len((unsigned char) s[i]);
+        if (l < 1 || i + l > s.size()) l = 1;
+        out.push_back(s.substr(i, l));
+        i += l;
+    }
+    return out;
+}
+
+// 4글자(UTF-8 글자) 이상 같은 토막이 연달아 2번 이상 나오면 첫 번째만 남긴다.
+//   "말 잘 들어 말 잘 들어 말 잘 들어" → "말 잘 들어"
+//   "สวัสดีครับสวัสดีครับ" → "สวัสดีครับ" (띄어쓰기가 없는 태국어도 접힌다)
+static std::string collapse_char_repeats(const std::string & in, size_t min_chars) {
+    std::vector<std::string> ch = utf8_split(in);
+    if (ch.size() < min_chars * 2) return in;
     for (int guard = 0; guard < 32; guard++) {
         bool changed = false;
-        const size_t n = s.size();
-        for (size_t len = n / 2; len >= 6; len--) {
+        const size_t n = ch.size();
+        for (size_t len = n / 2; len >= min_chars && !changed; len--) {
             for (size_t start = 0; start + len * 2 <= n; start++) {
                 size_t k = 1;
-                while (start + len * (k + 1) <= n &&
-                       s.compare(start, len, s, start + len * k, len) == 0) {
+                while (start + len * (k + 1) <= n) {
+                    bool same = true;
+                    for (size_t j = 0; j < len && same; j++) {
+                        if (ch[start + j] != ch[start + len * k + j]) same = false;
+                    }
+                    if (!same) break;
                     k++;
                 }
                 if (k >= 2) {
-                    s.erase(start + len, len * (k - 1));   // 첫 번째만 남기고 나머지 되풀이를 지운다
+                    ch.erase(ch.begin() + start + len, ch.begin() + start + len * k);
                     changed = true;
                     break;
                 }
             }
-            if (changed) break;
         }
         if (!changed) break;
     }
-    return s;
+    std::string out;
+    for (const std::string & c : ch) out += c;
+    return out;
+}
+
+// 2단어 이상 같은 토막이 연달아 2번 이상 나오면 첫 번째만 남긴다.
+//   "I love you I love you I love you" → "I love you"
+static std::string collapse_word_repeats(const std::string & in, size_t min_words) {
+    std::vector<std::string> w;
+    std::string cur;
+    for (char c : in) {
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+            if (!cur.empty()) { w.push_back(cur); cur.clear(); }
+        } else {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) w.push_back(cur);
+    if (w.size() < min_words * 2) return in;
+
+    for (int guard = 0; guard < 32; guard++) {
+        bool changed = false;
+        const size_t n = w.size();
+        for (size_t len = n / 2; len >= min_words && !changed; len--) {
+            for (size_t start = 0; start + len * 2 <= n; start++) {
+                size_t k = 1;
+                while (start + len * (k + 1) <= n) {
+                    bool same = true;
+                    for (size_t j = 0; j < len && same; j++) {
+                        if (w[start + j] != w[start + len * k + j]) same = false;
+                    }
+                    if (!same) break;
+                    k++;
+                }
+                if (k >= 2) {
+                    w.erase(w.begin() + start + len, w.begin() + start + len * k);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (!changed) break;
+    }
+    std::string out;
+    for (size_t i = 0; i < w.size(); i++) {
+        if (i > 0) out += ' ';
+        out += w[i];
+    }
+    return out;
 }
 
 static std::string dedupe_repeats(const std::string & in) {
     std::string s = collapse_same_sentences(in);
-    s = collapse_same_phrases(s);
-    s = collapse_same_sentences(s);   // 접힌 뒤 다시 겹친 문장 정리
+    s = collapse_word_repeats(s, 2);          // 2단어 이상 되풀이
+    s = collapse_char_repeats(s, 4);          // 4글자 이상 되풀이 (띄어쓰기 없는 언어)
+    // 접힌 뒤 다시 붙어 생긴 되풀이를 한 번 더 정리
+    s = collapse_same_sentences(s);
+    s = collapse_word_repeats(s, 2);
+    s = collapse_char_repeats(s, 4);
     return trim_text(s);
 }
 
@@ -234,14 +314,20 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
 
     // ---- 인코더 창(audio_ctx) 계산: 말한 길이에 맞춘다 --------------------------
     // audio_ctx 1 은 mel 2칸 = 20ms 다. 기본값 0 은 모델 기본(1500 = 30초)이라
-    // 3초짜리 말에도 30초를 통째로 인코딩해서 4~5초가 걸렸다.
-    // 여기서는 (말한 길이 + 1.5초 여유) 만큼만 인코딩한다 — 3초 말이면 225(4.5초).
-    // 너무 작으면 앞부분만 인코딩되어 뒷말이 잘리므로 최소 128(2.56초)을 보장한다.
+    // 3초짜리 말에도 30초를 통째로 인코딩해서 4~5초가 걸렸다 (v111 에서 더 줄였다).
     const int max_audio_ctx = whisper_n_audio_ctx(ctx);          // 보통 1500
     const double secs = (double) n / (double) WHISPER_SAMPLE_RATE;
-    int audio_ctx = (int) std::lround(((secs + 1.5) / 30.0) * (double) max_audio_ctx);
-    if (audio_ctx < 128)  audio_ctx = 128;
+    // 말한 길이 + 1초만 인코딩한다 (audio_ctx 1 = mel 2칸 = 20ms).
+    // 30초를 통째로 인코딩하던 기본값(0)에서는 3~5초가 걸렸다 — 2초 말이면 150(3초)만 쓴다.
+    int audio_ctx = (int) std::lround((secs + 1.0) * 50.0);
+    if (audio_ctx < 128)  audio_ctx = 128;                       // 최소 2.56초 (첫말이 잘리지 않게)
     if (audio_ctx > max_audio_ctx) audio_ctx = max_audio_ctx;    // whisper_full 이 -5 로 거절하는 값 방지
+
+    // 스레드는 2~6개로 묶는다 (코어가 적은 폰에서 스레드 경합으로 더 느려지지 않게)
+    int hw = (int) std::thread::hardware_concurrency();
+    if (hw <= 0) hw = 4;
+    const int want_threads = n_threads > 0 ? (int) n_threads : hw;
+    const int use_threads = std::min(6, std::max(2, want_threads));
 
     whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     p.print_progress   = false;
@@ -251,20 +337,21 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
     p.translate        = false;                 // 인식만 (번역은 ML Kit/AI 가 한다)
     p.language         = lang.c_str();
     p.detect_language  = (lang == "auto");
-    p.n_threads        = n_threads > 0 ? n_threads : 6;
+    p.n_threads        = use_threads;
     p.audio_ctx        = audio_ctx;             // 위에서 계산한 인코더 창
     p.no_context       = true;                  // 이전 문장을 프롬프트로 쓰지 않는다
     p.single_segment   = false;                 // 한 덩어리로 몰면 문장 끝(EOT)을 못 내고 같은 말을 되풀이한다 → 여러 조각으로 끊게 둔다
     p.max_tokens       = std::max(24, std::min(128, (int) (secs * 14.0) + 16));  // 2초 말은 최대 44토큰 — 되풀이로 200토큰까지 가는 것을 막는다
-    p.entropy_thold    = 2.4f;                  // 되풀이가 심한 출력은 버린다
-    p.logprob_thold    = -1.0f;
+    p.entropy_thold    = 2.2f;                  // 되풀이가 심한 출력은 버린다 (낮출수록 엄격)
+    p.logprob_thold    = -0.8f;
     p.no_timestamps    = true;
     p.suppress_blank   = true;
     p.suppress_nst     = true;
     p.temperature      = 0.0f;                  // 가장 확률 높은 쪽으로만 (빠르게)
-    p.temperature_inc  = 0.0f;                  // 실패 시 재시도(=큰 지연) 없음
-    p.no_speech_thold  = 0.50f;                 // '여기는 말소리가 아니다' 확률이 절반을 넘으면 버린다
+    p.temperature_inc  = 0.0f;                  // 실패 시 재시도(=큰 지연·환각 되풀이) 없음
+    p.no_speech_thold  = 0.55f;                 // '여기는 말소리가 아니다' 확률이 이보다 높으면 버린다
     p.greedy.best_of   = 1;
+    p.beam_search.beam_size = 1;                // (GREEDY 라 쓰지 않지만 명시)
 
     LOGI("transcribe: %.2fs audio, lang=%s, threads=%d, audio_ctx=%d",
          secs, p.language, p.n_threads, p.audio_ctx);
@@ -280,6 +367,7 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
         }
 
         std::string out;
+        std::string acc_norm;               // 세그먼트를 넘나드는 되풀이를 잡으려고 정규화한 글자를 모아 둔다
         const int segs = whisper_full_n_segments(ctx);
         for (int i = 0; i < segs; i++) {
             // 무음·잡음 구간에서 Whisper 가 지어내는 문장(환각)을 버린다:
@@ -290,7 +378,20 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
                 continue;
             }
             const char * t = whisper_full_get_segment_text(ctx, i);
-            if (t != nullptr) out += t;
+            if (t == nullptr) continue;
+            const std::string seg = t;
+            const std::string seg_norm = norm_text(seg);
+            if (seg_norm.empty()) continue;
+            // 바로 앞 세그먼트와 같은 말(또는 이미 들은 말의 뒷부분)이 또 나오면 버린다:
+            //   "내가 하는 말 잘 들어. / 내가 하는 말 잘 들어. …" 가 세그먼트마다 되풀이되던 것 (v111)
+            if (acc_norm.size() >= seg_norm.size() &&
+                acc_norm.compare(acc_norm.size() - seg_norm.size(), seg_norm.size(), seg_norm) == 0) {
+                LOGI("seg %d dropped: repeat of previous segment", i);
+                continue;
+            }
+            acc_norm += seg_norm;
+            if (acc_norm.size() > 1024) acc_norm.erase(0, acc_norm.size() - 1024);
+            out += seg;
         }
         out = trim_text(out);
         // decoder 되풀이("내가 하는 말 잘 들어. …" ×15) 를 하나로 접는다
