@@ -312,7 +312,7 @@ bar_mod = html[html.index('<div id="bigShowModal" hidden>'):html.index('<!-- ===
 
 check('mk_modal_full_w', 'width:100vw' in big_css, '폭 100vw — 화면 꽉')
 check('mk_modal_full_h', 'height:100dvh' in big_css, '높이 100dvh — 주소창까지 꽉')
-check('mk_modal_pad', 'padding:10px' in big_css, '안쪽 여백 10px 만')
+check('mk_modal_pad', 'padding:12px' in big_css, '안쪽 여백 12px 만')
 check('mk_modal_radius', 'border-radius:0' in big_css, '카드 모서리 없이 (전체화면)')
 check('mk_stage_nopad', '#bigShowStage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;\n    padding:0;' in html,
       '가운데 단 여백 0')
