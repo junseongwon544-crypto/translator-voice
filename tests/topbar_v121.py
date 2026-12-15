@@ -1,0 +1,346 @@
+# -*- coding: utf-8 -*-
+"""v121 검사 — 준 요청 3건 (2026-12-15)
+
+  ① 키를 안 넣으면 앱을 켤 때마다 '🔗 무료 AI 연결' 안내를 띄운다
+     (예전 완료 표시 ai_onboard_done_v1 은 무시 · 키가 있으면 안 띄운다)
+  ② 무료 키 만들기 설명서 이미지(gemini-key-guide.png)를 안내 화면 안에 넣는다
+     (탭하면 크게 보기 · 파일이 없으면 onerror 로 숨김)
+  ③ 상단 컨트롤 7개(📥/💎 · 🌙 · 🌐언어 · 🗺️ · 📖 · ⚙️ · 🤖)를 한 줄에 — 아이콘 위주 컴팩트
+     (좌우 패딩·gap 최소 · 넘치면 가로 스크롤 · 계산된 총 폭 ≤ 360px)
+
+  index.html 안의 v119 ai-connect 블록을 그대로 떼어 QuickJS 로 실행한다.
+  python3 tests/topbar_v121.py [index.html 경로]
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+import quickjs
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
+DEFAULT = os.path.join(ROOT, 'index.html')
+path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+html = open(path, encoding='utf-8').read()
+
+
+def grab(tag):
+    start = html.index('/* ==== ' + tag)
+    end = html.index('/* ==== /' + tag)
+    end = html.index('*/', end) + 2
+    return html[start:end]
+
+
+connect_block = grab('v119 ai-connect')
+
+HARNESS = r'''
+/* ---------------- 가짜 localStorage ---------------- */
+var __store = {};
+var localStorage = {
+  getItem: function(k){ return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
+  setItem: function(k, v){ __store[k] = String(v); },
+  removeItem: function(k){ delete __store[k]; }
+};
+function seed(k, v){ __store[k] = v; }
+function clearStore(){ for(var k in __store){ delete __store[k]; } }
+
+/* ---------------- 가짜 화면 ---------------- */
+function El(id){
+  var self = this;
+  this.id = id;
+  this.hidden = false;
+  this.textContent = '';
+  this.value = '';
+  this.title = '';
+  this.placeholder = '';
+  this.style = {};
+  this._attrs = {};
+  this._ev = {};
+  this.classList = {
+    _s: {},
+    add: function(c){ self.classList._s[c] = true; },
+    remove: function(c){ delete self.classList._s[c]; },
+    toggle: function(c, on){
+      if(on === undefined) on = !self.classList._s[c];
+      if(on) self.classList._s[c] = true; else delete self.classList._s[c];
+      return !!on;
+    },
+    contains: function(c){ return !!self.classList._s[c]; }
+  };
+}
+El.prototype.addEventListener = function(ev, fn){ (this._ev[ev] = this._ev[ev] || []).push(fn); };
+El.prototype.fire = function(ev, arg){ var l = this._ev[ev] || []; for(var i = 0; i < l.length; i++){ l[i](arg || { target: this }); } };
+El.prototype.setAttribute = function(k, v){ this._attrs[k] = String(v); if(k === 'aria-label') this.ariaLabel = String(v); };
+El.prototype.getAttribute = function(k){ return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; };
+El.prototype.focus = function(){};
+var els = {};
+function $(id){
+  if(!els[id]){
+    var e = new El(id);
+    if(/Modal$/.test(id) || id === 'aiConnectStatus' || id === 'aiConnectClearBtn' || id === 'aiGuideZoom') e.hidden = true;
+    els[id] = e;
+  }
+  return els[id];
+}
+
+/* ---------------- 가짜 타이머 ---------------- */
+var timers = [];
+function setTimeout(fn, ms){ var id = timers.length + 1; timers.push({ id:id, fn:fn, ms:(ms === undefined ? 0 : ms) }); return id; }
+function clearTimeout(id){ for(var i = timers.length - 1; i >= 0; i--){ if(timers[i].id === id) timers.splice(i, 1); } }
+function delays(){ var a = []; for(var i = 0; i < timers.length; i++) a.push(timers[i].ms); return a; }
+function runTimers(){ var n = 0; while(timers.length && n < 20){ var j = timers.shift(); try{ j.fn(); }catch(e){} n++; } return n; }
+
+/* ---------------- 가짜 알림·상태·AI ---------------- */
+var toasts = [];
+function toast(m){ toasts.push(String(m)); }
+function aiSetConnStatus(t){ return t || ''; }
+var provider = 'gemini';
+function getAiProvider(){ return provider; }
+function getAiKey(p){
+  var q = p || provider;
+  var k = localStorage.getItem('ai_key_' + q) || (q === 'gemini' ? localStorage.getItem('gemini_key_v1') : '') || '';
+  return String(k).trim();
+}
+
+/* ---------------- 웹/앱 구분 ---------------- */
+var AND = null;
+var AI_PROXY_URL = 'https://june-bee-ai.example.workers.dev';
+function webMode(){ AND = null; }
+function appMode(){ AND = { ok: true }; }
+
+var r = {};
+function t(name, got){ r[name] = got; }
+'''
+
+
+def run_javascript(body):
+    ctx = quickjs.Context()
+    return json.loads(ctx.eval(HARNESS + '\n' + connect_block + '\n' + body))
+
+
+# ---------- ① 키 없음 + 예전 완료 표시가 있어도 매번 띄운다 ----------
+a = run_javascript(r'''
+webMode();
+clearStore();
+seed('ai_onboard_done_v1', '1');          /* 예전에 '나중에'를 눌러 남은 표시 */
+t('needed_nokey_flag', aiOnboardNeeded());
+t('chip_locked', paintAiCleanChip());
+t('timer_delays', delays());
+t('modal_before', $('aiConnectModal').hidden);
+runTimers();
+t('modal_after', $('aiConnectModal').hidden);
+t('key_input_empty', $('aiConnectKeyInput').value);
+t('hint', $('aiConnectHint').textContent);
+t('note', $('aiConnectNote').textContent);
+$('aiConnectLaterBtn').fire('click');
+t('closed_after_later', $('aiConnectModal').hidden);
+t('needed_after_later', aiOnboardNeeded());
+t('later_flag', localStorage.getItem('ai_onboard_done_v1'));
+t('locked_after_later', aiLocked());
+JSON.stringify(r);
+''')
+
+# ---------- ② 키가 있으면 안 띄운다 ----------
+b = run_javascript(r'''
+webMode();
+clearStore();
+seed('gemini_key_v1', 'AIzaTESTKEY1234567890');
+seed('ai_key_gemini', 'AIzaTESTKEY1234567890');
+seed('ai_onboard_done_v1', '1');
+t('needed_with_key', aiOnboardNeeded());
+t('timer_delays_with_key', delays());
+runTimers();
+t('modal_with_key', $('aiConnectModal').hidden);
+t('locked_with_key', aiLocked());
+t('chip_with_key', paintAiCleanChip());
+JSON.stringify(r);
+''')
+
+# ---------- ②-b 안내 이미지 탭 → 크게 보기 ----------
+c = run_javascript(r'''
+webMode();
+clearStore();
+t('zoom_before', $('aiGuideZoom').hidden);
+$('aiConnectGuideImg').fire('click');
+t('zoom_after', $('aiGuideZoom').hidden);
+$('aiGuideZoomClose').fire('click');
+t('zoom_closed', $('aiGuideZoom').hidden);
+JSON.stringify(r);
+''')
+
+fails = []
+checks = [0]
+
+
+def check(name, cond, detail=''):
+    checks[0] += 1
+    if cond:
+        print('  OK   %-26s %s' % (name, detail))
+    else:
+        fails.append(name)
+        print('  FAIL %-26s %s' % (name, detail))
+
+
+print('topbar v121 검사 —', path)
+
+check('on_needed_no_key', a.get('needed_nokey_flag') is True, '키 없음 + 완료표시 → 그래도 띄운다')
+check('on_chip_locked', '키 필요' in (a.get('chip_locked') or ''), repr(a.get('chip_locked')))
+check('on_timer_1500', 1500 in (a.get('timer_delays') or []), repr(a.get('timer_delays')))
+check('on_modal_hidden_before', a.get('modal_before') is True)
+check('on_modal_shown', a.get('modal_after') is False, '1.5초 뒤 안내가 열린다')
+check('on_key_input_empty', a.get('key_input_empty') == '')
+check('on_hint', '언제든' in (a.get('hint') or '') and '⚙️' in (a.get('hint') or ''), repr(a.get('hint')))
+check('on_note', '키 없이도' in (a.get('note') or ''), repr(a.get('note')))
+check('on_later_closed', a.get('closed_after_later') is True)
+check('on_needed_after_later', a.get('needed_after_later') is True, "'나중에' 뒤에도 다시 뜬다")
+check('on_locked_after_later', a.get('locked_after_later') is True, '앱은 그대로, AI 만 잠금')
+
+check('on_needed_has_key', b.get('needed_with_key') is False, '키가 있으면 안 띄운다')
+check('on_modal_stays_hidden', b.get('modal_with_key') is True)
+check('on_locked_has_key', b.get('locked_with_key') is False)
+check('on_chip_has_key', '켜짐' in (b.get('chip_with_key') or ''), repr(b.get('chip_with_key')))
+
+check('zoom_hidden_first', c.get('zoom_before') is True)
+check('zoom_opens', c.get('zoom_after') is False, '안내 이미지를 탭하면 크게')
+check('zoom_closes', c.get('zoom_closed') is True)
+
+# ---------- ②-c 소스: 안내 이미지 ----------
+check('src_guide_img', 'id="aiConnectGuideImg"' in html and 'src="gemini-key-guide.png"' in html,
+      '웹·앱 공통 상대경로')
+check('src_guide_zoom', 'id="aiGuideZoom"' in html and 'id="aiGuideZoomImg"' in html)
+check('src_guide_onerror', 'onerror=' in html.split('id="aiConnectGuideImg"')[1].split('>')[0],
+      '파일이 없으면 조용히 숨김')
+check('src_guide_relative', 'src="/gemini-key-guide.png"' not in html and 'src="../gemini-key-guide.png"' not in html)
+i_step3 = html.index('id="aiConnectStep3"')
+i_img = html.index('id="aiConnectGuideImg"')
+i_make = html.index('id="aiConnectMakeBtn"')
+check('src_guide_after_steps', i_step3 < i_img < i_make, '3단계 설명 아래 · 버튼 위')
+check('src_guide_hint', 'id="aiConnectHint"' in html and '언제든 ⚙️' in html)
+
+# ---------- ③ 상단 한 줄: 마크업 ----------
+m = re.search(r'<div class="topacts">(.*?)\n      </div>', html, re.S)
+topacts = m.group(1) if m else ''
+ids = re.findall(r'id="([A-Za-z0-9_]+)"', topacts)
+want = ['proBtn', 'themeBtn', 'uiLangSel', 'mapToggleBtn', 'helpBtn', 'setBtn', 'aiCleanChip']
+check('top_ids', ids == want, repr(ids))
+check('top_chip_moved', 'id="aiCleanChip"' in topacts
+      and 'id="aiCleanChip"' not in html[html.index('id="inPanelTop"'):html.index('<textarea id="input"')],
+      'AI 보정 칩을 상단 한 줄로 옮겼다')
+check('top_icons_only', all(len(x) <= 4 for x in re.findall(r'<button[^>]*id="(?:themeBtn|mapToggleBtn|helpBtn|setBtn|proBtn)"[^>]*>([^<]*)</button>', topacts)),
+      '버튼 글자는 아이콘만 · 설명은 title')
+check('top_btn_title', 'id="helpBtn" aria-label="사용법" title="사용법"' in topacts.replace('type="button" class="mapbtn" ', ''),
+      '아이콘만 남기고 title·aria-label 에 전체 설명')
+
+# ---------- ③ 상단 한 줄: CSS ----------
+rules = [mm.group(1) for mm in re.finditer(r'\.topacts\{([^}]*)\}', html)]
+check('css_rule_count', len(rules) >= 1 and len(rules) == html.count('.topacts{'), repr(len(rules)))
+check('css_nowrap', all('flex-wrap:nowrap' in r for r in rules), '모든 .topacts 규칙이 한 줄 고정')
+check('css_scroll', all('overflow-x:auto' in r for r in rules), '넘치면 가로 스크롤')
+check('css_no_grid', 'grid-template-columns' not in ''.join(rules) and 'repeat(5' not in html)
+check('css_no_wrap_media', not re.search(r'@media[^{]*\{[^}]*\.topacts[^}]*wrap', html), '좁은 폭에서도 줄바꿈 규칙 없음')
+check('css_scrollbar_hidden', '.topacts::-webkit-scrollbar{display:none}' in html and 'scrollbar-width:none' in html)
+
+btn_rule = re.search(r'\.mapbtn,\.probtn\{([^}]*)\}', html).group(1)
+chip_rule = re.search(r'#aiCleanChip\{([^}]*)\}', html).group(1)
+sel_rule = re.search(r'select\.mapbtn\{([^}]*)\}', html).group(1)
+
+
+def px(rule, prop, default=None):
+    mm = re.search(prop + r':\s*([0-9.]+)px', rule)
+    return float(mm.group(1)) if mm else default
+
+
+def pad_h(rule, default=0.0):
+    mm = re.search(r'padding:\s*([^;]+);', rule)
+    if not mm:
+        return default
+    v = mm.group(1).split()
+    if len(v) == 1:
+        return float(v[0].replace('px', '')) * 2
+    return float(v[1].replace('px', '')) * 2
+
+
+fs_btn = px(btn_rule, 'font-size', 10.5)
+fs_sel = px(sel_rule, 'font-size', fs_btn)
+fs_chip = px(chip_rule, 'font-size', 10.5)
+h_btn = px(btn_rule, 'height', 0)
+gap = px(rules[0], 'gap', 0)
+pad_btn = pad_h(btn_rule)
+pad_sel = pad_h(sel_rule, pad_h(btn_rule))
+pad_chip = pad_h(chip_rule)
+
+check('css_gap_tight', gap <= 6, 'gap %gpx ≤ 6px' % gap)
+check('css_pad_tight', pad_btn <= 12 and pad_chip <= 12, '좌우 패딩 %gpx / %gpx (총)' % (pad_btn, pad_chip))
+check('css_height', 34 <= h_btn <= 36, '버튼 높이 %gpx (34~36)' % h_btn)
+check('css_no_minwidth', 'min-width' not in btn_rule.replace('min-height', ''), 'min-width 없음')
+check('css_radius', 'border-radius' in btn_rule)
+
+# ---------- ③ 계산된 총 폭 ≤ 360px ----------
+def text_px(s, fs):
+    total = 0.0
+    for ch in s:
+        o = ord(ch)
+        if o in (0xFE0F, 0x200D):
+            continue
+        if 0x1F000 <= o <= 0x1FAFF or 0x2600 <= o <= 0x27BF or 0x2B00 <= o <= 0x2BFF or 0x2190 <= o <= 0x21FF:
+            total += 1.2
+        elif 0xAC00 <= o <= 0xD7AF or 0x3130 <= o <= 0x318F or 0x4E00 <= o <= 0x9FFF or 0x3040 <= o <= 0x30FF:
+            total += 1.0
+        elif ch == ' ':
+            total += 0.3
+        else:
+            total += 0.6
+    return total * fs
+
+
+# 실제 마크업에서 버튼 글자를, 언어 선택은 가장 긴 항목을 폭으로 잡는다
+labels = {}
+for bid, txt in re.findall(r'<button[^>]*id="([A-Za-z0-9_]+)"[^>]*>([^<]*)</button>', topacts):
+    labels[bid] = txt.strip()
+opts = [o.strip() for o in re.findall(r'<option[^>]*>([^<]*)</option>', topacts)]
+widest_opt = max(opts, key=lambda s: text_px(s, fs_sel)) if opts else ''
+
+parts = []
+for cid in want:
+    if cid == 'uiLangSel':
+        parts.append((cid, text_px(widest_opt, fs_sel) + pad_sel + 2))
+    elif cid == 'aiCleanChip':
+        parts.append((cid, text_px(labels.get(cid, '🤖 켜짐'), fs_chip) + pad_chip + 2))
+    else:
+        parts.append((cid, text_px(labels.get(cid, ''), fs_btn) + pad_btn + 2))
+
+total = sum(p[1] for p in parts) + gap * (len(parts) - 1)
+detail = ' · '.join('%s %.0f' % (cid, w) for cid, w in parts)
+print('  총 폭 = %.1fpx (gap %g×%d 포함) → %s' % (total, gap, len(parts) - 1, detail))
+print('  언어 칸은 가장 긴 항목 %r 기준 (%.0fpx)' % (widest_opt, text_px(widest_opt, fs_sel)))
+check('width_360', total <= 360.0, '360px 폭에 한 줄로 들어간다 (%.0fpx)' % total)
+check('width_320_soft', total <= 288.0, '320px 폭(여백 32) 안에도 들어간다 (%.0fpx)' % total)
+check('width_7', len(parts) == 7, '상단 컨트롤 7개')
+
+# ---------- 파일·해시 ----------
+root_html = open(DEFAULT, 'rb').read()
+asset = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
+asset_html = open(asset, 'rb').read()
+h1 = hashlib.sha256(root_html).hexdigest()
+h2 = hashlib.sha256(asset_html).hexdigest()
+check('src_same_asset', h1 == h2 and len(root_html) == len(asset_html), '%s / %s' % (h1[:16], h2[:16]))
+print('  index.html sha256 =', h1, '(%d bytes)' % len(root_html))
+
+img_root = os.path.join(ROOT, 'gemini-key-guide.png')
+img_asset = os.path.join(ROOT, 'android/app/src/main/assets/gemini-key-guide.png')
+ok_img = os.path.exists(img_root) and os.path.exists(img_asset)
+same_img = ok_img and open(img_root, 'rb').read() == open(img_asset, 'rb').read()
+check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
+check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
+
+gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
+check('src_ver_code', 'versionCode = 121' in gradle)
+check('src_ver_name', 'versionName = "1.2.1"' in gradle)
+
+print()
+if fails:
+    print('실패 %d / %d' % (len(fails), checks[0]), fails)
+    sys.exit(1)
+print('모두 통과 (%d개)' % checks[0])

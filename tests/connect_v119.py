@@ -166,7 +166,7 @@ t('on_key_empty', $('aiConnectKeyInput').value);
 $('aiConnectLaterBtn').fire('click');
 t('on_later_flag', localStorage.getItem('ai_onboard_done_v1'));
 t('on_later_closed', $('aiConnectModal').hidden);
-t('on_after_later', aiOnboardNeeded());                 // false
+t('on_after_later', aiOnboardNeeded());                 // v121: true — 키를 안 넣으면 다음 실행에도 또 뜬다
 t('on_after_later_locked', aiLocked());                 // AI 는 여전히 잠금
 /* 잠긴 칩을 누르면 토글 대신 무료 키 연결 화면 */
 paintAiCleanChip();
@@ -288,16 +288,16 @@ check('b_usable_app_nokey', got.get('b_usable_app_nokey') is True)
 
 # ---------- ② 온보딩 ----------
 check('on_fresh', got.get('on_fresh') is True, '첫 실행 → 안내를 띄운다')
-check('on_chip_locked', 'AI 연결 필요' in (got.get('on_chip_locked') or ''), repr(got.get('on_chip_locked')))
+check('on_chip_locked', '키 필요' in (got.get('on_chip_locked') or ''), repr(got.get('on_chip_locked')))
 check('on_row_web', 'AI 연결' in (got.get('on_row_web') or ''), repr(got.get('on_row_web')))
 check('on_start_timer', 1500 in (got.get('on_start_timer') or []), repr(got.get('on_start_timer')))
 check('on_modal_open', got.get('on_modal_open') is False, '1.5초 뒤 모달이 열린다')
 check('on_key_empty', got.get('on_key_empty') == '', '빈 입력칸')
 check('on_later_flag', got.get('on_later_flag') == '1', "('나중에') 완료 표시")
 check('on_later_closed', got.get('on_later_closed') is True)
-check('on_after_later', got.get('on_after_later') is False, '완료 후 다시 안 뜬다')
+check('on_after_later', got.get('on_after_later') is True, 'v121: 나중에를 눌러도 키가 없으면 다음 실행에 또 뜬다')
 check('on_after_later_locked', got.get('on_after_later_locked') is True, '나중에를 눌러도 AI 만 잠금')
-check('on_chip_locked_again', 'AI 연결 필요' in (got.get('on_chip_locked_again') or ''))
+check('on_chip_locked_again', '키 필요' in (got.get('on_chip_locked_again') or ''))
 check('on_chip_click_ret', got.get('on_chip_click_ret') is False, '잠긴 칩은 토글하지 않는다')
 check('on_chip_click_modal', got.get('on_chip_click_modal') is False, '잠긴 칩 → 무료 키 연결 화면')
 check('on_chip_click_toast', '무료 키' in (got.get('on_chip_click_toast') or ''), repr(got.get('on_chip_click_toast')))
@@ -321,7 +321,7 @@ check('cf_ok_flag', got.get('cf_ok_flag') == '1', 'ai_onboard_done_v1 = 1')
 check('cf_ok_status', '연결' in (got.get('cf_ok_status') or ''), repr(got.get('cf_ok_status')))
 check('cf_ok_needed', got.get('cf_ok_needed') is False, '연결하면 다시 안 뜬다')
 check('cf_ok_closed', got.get('cf_ok_closed') is True, '모달이 닫힌다')
-check('cf_ok_chip', 'AI 보정' in (got.get('cf_ok_chip') or ''), repr(got.get('cf_ok_chip')))
+check('cf_ok_chip', '켜짐' in (got.get('cf_ok_chip') or ''), repr(got.get('cf_ok_chip')))
 check('cf_ok_row', '내 키로 연결 중' in (got.get('cf_ok_row') or ''), repr(got.get('cf_ok_row')))
 check('cf_ok_locked', got.get('cf_ok_locked') is False)
 
@@ -349,7 +349,7 @@ check('fb_none', got.get('fb_none') is False, '네트워크 오류는 그대로 
 
 # ---------- ⑥ 앱(Pro) ----------
 check('app_locked', got.get('app_locked') is False, '앱은 키 없이도 AI 사용')
-check('app_chip', 'AI 보정' in (got.get('app_chip') or ''), repr(got.get('app_chip')))
+check('app_chip', '켜짐' in (got.get('app_chip') or ''), repr(got.get('app_chip')))
 check('app_row', '자동 연결' in (got.get('app_row') or ''), repr(got.get('app_row')))
 check('app_needed', got.get('app_needed') is True, '앱도 첫 실행엔 무료 키 안내')
 check('app_toggle_ret', got.get('app_toggle_ret') is False)
@@ -379,8 +379,8 @@ check('src_clip_kt', '@JavascriptInterface\n        fun readClipboard(): String'
 check('src_clip_import', 'import android.content.ClipboardManager' in kt)
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 120' in gradle)
-check('src_ver_name', 'versionName = "1.2.0"' in gradle)
+check('src_ver_code', 'versionCode = 121' in gradle)
+check('src_ver_name', 'versionName = "1.2.1"' in gradle)
 
 import hashlib
 root_html = open(DEFAULT, 'rb').read()

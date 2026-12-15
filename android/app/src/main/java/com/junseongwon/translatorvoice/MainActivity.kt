@@ -796,10 +796,12 @@ class MainActivity : Activity() {
             ui.post { openExternal(u) }
         }
 
-        /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초). */
+        /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초).
+         *  v121: 누르고 말하는 동안에는 페이지가 8초(WhisperSpeech.MAX_MS)를 넘겨
+         *  손을 뗄 때까지 무음으로 문장이 끝나지 않게 한다 — 그래서 상한을 MAX_MS 로 둔다. */
         @JavascriptInterface
         fun setSilenceMs(ms: Int) {
-            whisperSilenceMs = ms.coerceIn(300, 5000)
+            whisperSilenceMs = ms.coerceIn(300, WhisperSpeech.MAX_MS)
             WhisperSpeech.silenceEndMs = whisperSilenceMs
         }
 
