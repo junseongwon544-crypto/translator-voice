@@ -121,6 +121,19 @@ check('dom_ids', not no_id, '없는 id: %s' % (no_id[:5] if no_id else '%d개 �
 sub_sel = re.findall(r"sub\('[A-Za-z0-9_]+',\s*'([^']+)'", applier)
 check('dom_subs', all(x in html for x in sub_sel) and len(sub_sel) >= 6,
       '하위 span 선택자 %d개' % len(sub_sel))
+# ②-c ko 사전값 == 마크업 원래 글자 (한국어 화면이 한 글자도 바뀌지 않게)
+import html as _H
+def _inner(id_):
+    m = re.search(r'<[a-z]+[^>]*id="%s"[^>]*>(.*?)</' % id_, html, re.S)
+    if not m:
+        return None
+    return _H.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip()
+_pairs = re.findall(r"(?:txt|html)\(\s*'([A-Za-z0-9_]+)',\s*'([A-Za-z0-9_]+)'", applier)
+_dyn = {'tripCount', 'taxiHint', 'aiAns', 'recBigLabel', 'cleanSpeechBtn', 'aiCleanBtn',
+        'photoFullRetakeBtn', 'sosCcHow', 'aiRingTx'}
+_diff = [(i_, k, _inner(i_), KO.get(k)) for i_, k in _pairs
+         if i_ not in _dyn and k in KO and _inner(i_) is not None and _inner(i_) != KO.get(k)]
+check('ko_exact', not _diff, '한국어 사전값 = 마크업 글자 (%s)' % (_diff[:2] if _diff else '%d개 일치' % len(_pairs)))
 check('dom_lang_es', "{code:'es', mm:'es', name:'스페인어'" in html, '언어 목록에 스페인어 있음')
 
 # ================================================================
