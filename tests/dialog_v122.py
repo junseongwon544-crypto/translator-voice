@@ -401,8 +401,8 @@ check('src_commit_guard', 'dialogFinalizing' in body('dialogCommit'), '중복 �
 check('src_interim_flag', 'dialogSessionInterim = true' in start, '조각 결과가 온 세션 표시')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 132' in gradle, 'v132 (versionCode 132)')
-check('src_ver_name', 'versionName = "1.3.2"' in gradle, 'versionName 1.3.2')
+check('src_ver_code', 'versionCode = 133' in gradle, 'v133 (versionCode 133)')
+check('src_ver_name', 'versionName = "1.3.3"' in gradle, 'versionName 1.3.3')
 
 asset = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
 same = os.path.exists(asset) and open(asset, 'rb').read() == open(path, 'rb').read()

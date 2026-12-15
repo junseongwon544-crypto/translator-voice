@@ -148,8 +148,10 @@ check('fit_en', got.get('fit_en') == '🤖 Fix on', repr(got.get('fit_en')))
 check('need_label', got.get('need_label') == '🔗 키 필요', repr(got.get('need_label')))
 
 # ---------- 소스 ----------
-check('src_apply_pack', "el.textContent = packMode ? packTopLabel() : '💎';" in html,
-      'applyUiLang 이 📥 오프라인팩 을 쓴다')
+check('src_apply_pack', "el.textContent = packTopLabel();" in html,
+      'applyUiLang 은 웹·앱 모두 📥 오프라인팩 (v133)')
+check('src_no_web_diamond', "packMode ? packTopLabel() : '💎'" not in html,
+      'v133: 웹(무료)에 💎 라벨이 남지 않는다')
 check('src_init_pack', 'proBtn.textContent = packTopLabel();' in html, '처음 그릴 때도 같은 라벨')
 check('src_chip_fit', 'var txt = fitAiChip(on);' in func_src(html, 'paintAiCleanChip'),
       '칩은 실제 폭을 재어 고른다')

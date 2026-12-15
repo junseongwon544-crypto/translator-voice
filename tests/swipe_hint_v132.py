@@ -22,7 +22,7 @@
   ③ 힌트 — 마크업(id·role·화살표·라벨) · CSS(연함·z-index 30) · 탭하면 음성 대화/도우미 ·
      창이 열려 있으면 숨김 · Enter/Space 도 동작
   ④ 상단 줄 — .topacts 가 좌우로 꽉 찬다 (space-between + 각 버튼 flex:1 0 auto)
-  ⑤ index.html = assets/index.html · esprima · 버전 132 / 1.3.2
+  ⑤ index.html = assets/index.html · esprima · 버전 133 / 1.3.3
 
   python3 tests/swipe_hint_v132.py [index.html 경로]
 """
@@ -287,8 +287,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 132' in gradle, 'versionCode 132')
-check('ver_name', 'versionName = "1.3.2"' in gradle, 'versionName 1.3.2')
+check('ver_code', 'versionCode = 133' in gradle, 'versionCode 133')
+check('ver_name', 'versionName = "1.3.3"' in gradle, 'versionName 1.3.3')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

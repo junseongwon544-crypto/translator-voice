@@ -15,7 +15,7 @@
   ③ 두 방향 동작 — 오른쪽→왼쪽 = AI 도우미(openAiModal), 왼쪽→오른쪽 = 음성 대화(openAiVoiceModal)
   ④ 음성 대화 — 잠금이면 안 시작 · 시작하면 듣기 · 들은 말은 aiVoiceHandleUserSpeech 로만
      · 프롬프트(최근 6턴·1~3문장 구어체) · 기호 제거 · TTS 후 다시 듣기 · 닫기/일시정지 시 정리
-  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 132 / 1.3.2
+  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 133 / 1.3.3
 
   python3 tests/swipe_voice_v130.py [index.html 경로]
 """
@@ -597,8 +597,8 @@ for i, b in enumerate(blocks):
 check('esprima', syntax_ok, 'script %d개' % len(blocks))
 
 gradle = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('ver_code', 'versionCode = 132' in gradle, 'versionCode 132')
-check('ver_name', 'versionName = "1.3.2"' in gradle, 'versionName 1.3.2')
+check('ver_code', 'versionCode = 133' in gradle, 'versionCode 133')
+check('ver_name', 'versionName = "1.3.3"' in gradle, 'versionName 1.3.3')
 
 if os.path.exists(ASSETS):
     h1 = hashlib.sha256(open(path, 'rb').read()).hexdigest()

@@ -352,6 +352,36 @@ window.addEventListener('unhandledrejection', function(e){
     border-radius:14px;padding:13px;font-size:14px;font-weight:800;margin-bottom:8px}
   .proclose{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
     border-radius:12px;padding:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  /* ==== v133 pro plans css ====
+     💎 Pro 창 안의 ① 오프라인 팩은 Pro 전용 안내 ② 1년·2년 구독 선택 카드 ③ 결제(준비 중) 버튼 */
+  #proPackNotice{margin:0 0 12px;border:1.5px solid var(--accent);border-radius:14px;
+    background:var(--soft);padding:11px 12px}
+  #proPackNotice[hidden]{display:none}
+  #proPackNotice .pnhead{display:block;font-size:13.5px;font-weight:900;color:var(--accent-ink);line-height:1.35}
+  #proPackNotice .pnsub{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.45}
+  .prosubhead{margin:2px 0 8px;font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+  .proplans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+  .proplan{position:relative;display:flex;flex-direction:column;gap:3px;align-items:flex-start;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);
+    font-family:inherit;padding:12px 10px 10px;cursor:pointer;text-align:left;transition:all .15s}
+  .proplan .ppname{font-size:13.5px;font-weight:900;letter-spacing:-.2px}
+  .proplan .ppprice{font-size:15px;font-weight:900;color:var(--accent-ink);letter-spacing:-.3px}
+  .proplan .ppterm{font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.35}
+  .proplan .pphint{font-size:10.5px;font-weight:800;color:var(--sub)}
+  .proplan .ppcheck{min-height:13px;font-size:10.5px;font-weight:900;color:var(--accent-ink)}
+  .proplan.on{border-color:var(--accent);background:var(--soft);box-shadow:0 3px 10px rgba(255,106,24,.18)}
+  .proplan.on .pphint{color:var(--accent-ink)}
+  .proplan .ppbadge{position:absolute;top:-8px;right:7px;background:var(--accent);color:#fff;
+    font-size:9.5px;font-weight:900;letter-spacing:-.2px;padding:2px 6px;border-radius:8px}
+  /* 평생 이용권은 두 칸을 다 쓴다 (구독 두 가지 아래 · 한 번 결제) */
+  #proPlanLife{grid-column:1 / -1}
+  /* 요금제 세 가지로 길어진 Pro 창 — 작은 화면에서도 다 보이게 안에서 민다 */
+  .procard-scroll{max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .propay{width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;
+    font-size:14.5px;font-weight:900;padding:13px;cursor:pointer;margin-bottom:6px;
+    box-shadow:0 4px 12px rgba(255,106,24,.32)}
+  .propaynote{margin:0 0 12px;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.45;text-align:center}
+  /* ==== /v133 pro plans css ==== */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:flex;
     align-items:center;justify-content:center;padding:14px}
   .modal[hidden]{display:none}
@@ -753,8 +783,14 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div class="promodal" id="proModal" hidden>
-  <div class="procard">
+  <div class="procard procard-scroll">
     <h3>💎 June bee 🐝 <span id="proTravelWord">해외여행</span> Pro</h3>
+    <!-- ==== v133 pro subscription markup ==== 무료(웹)판에서도 같은 창을 쓴다:
+         ① 오프라인 팩은 Pro 전용 안내 ② 1년·2년 구독 · 평생 이용권 선택 ③ 결제는 준비 중(실제 청구 없음) -->
+    <div id="proPackNotice">
+      <b class="pnhead">📥 오프라인 팩은 Pro 전용 기능이에요</b>
+      <span class="pnsub">번역팩 · 음성인식 팩 · 읽기 팩은 Pro 로 열면 기기에 저장돼 인터넷·유심 없이도 쓸 수 있어요.</span>
+    </div>
     <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요.</p>
     <ul class="prolist">
       <li>✓ 오프라인 : 언어팩 · 온라인 : AI번역</li>
@@ -762,6 +798,32 @@ window.addEventListener('unhandledrejection', function(e){
       <li>✓ AI 여행 도우미 (메뉴 설명 · 바가지 체크)</li>
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
     </ul>
+    <div class="prosubhead">요금제 고르기</div>
+    <div class="proplans" id="proPlans" role="radiogroup" aria-label="요금제">
+      <button type="button" class="proplan on" id="proPlanY1" data-plan="y1" role="radio" aria-checked="true" aria-pressed="true">
+        <span class="ppname">1년 구독</span>
+        <span class="ppprice">12,000원</span>
+        <span class="ppterm">1년 · 월 1,000원꼴</span>
+        <span class="ppcheck">✓ 선택됨</span>
+      </button>
+      <button type="button" class="proplan" id="proPlanY2" data-plan="y2" role="radio" aria-checked="false" aria-pressed="false">
+        <span class="ppbadge">4,000원 할인</span>
+        <span class="ppname">2년 구독</span>
+        <span class="ppprice">20,000원</span>
+        <span class="ppterm">2년 · 연 10,000원</span>
+        <span class="ppcheck"></span>
+      </button>
+      <button type="button" class="proplan life" id="proPlanLife" data-plan="life" role="radio" aria-checked="false" aria-pressed="false">
+        <span class="ppbadge">BEST</span>
+        <span class="ppname">평생 이용권</span>
+        <span class="ppprice">30,000원</span>
+        <span class="ppterm">한 번 결제로 평생 · 구독 없음</span>
+        <span class="ppcheck"></span>
+      </button>
+    </div>
+    <button type="button" class="propay" id="proSubPayBtn">💎 결제하고 Pro 시작하기</button>
+    <div class="propaynote" id="proPayNote">1년 12,000원 · 2년 20,000원 · 평생 30,000원 · 결제는 곧 열릴 예정이에요 · 문의: junseongwon544@gmail.com</div>
+    <!-- ==== /v133 pro subscription markup ==== -->
     <a class="prodl" id="proDlLink" href="https://junseongwon544-crypto.github.io/translator-voice/june-bee-pro.apk" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
     <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 Pro 기능(AI 도우미) 미리보기</button>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
@@ -3995,10 +4057,12 @@ window.addEventListener('unhandledrejection', function(e){
         // v121: 상단은 한 줄 — 전체 설명은 title·aria-label 에 (앱 📥 오프라인팩 / 웹 💎 Pro)
         // v123: 오프라인팩은 글자도 같이 "📥 팩" 으로 보여 준다 (아이콘만으로는 정체를 알기 어렵다는 요청)
         if(el.id === 'proBtn'){
-          var packMode = (AND || location.search.indexOf('pro=1') !== -1);
+          // v133: 웹(무료)도 앱(유료)과 똑같이 '📥 오프라인팩' 라벨 — 눌렀을 때만 다르다
+          //       (앱 → #packModal / 웹 무료 → Pro 전용 안내 + 구독 선택 창)
+          var proMode = (AND || location.search.indexOf('pro=1') !== -1);
           // v124: 아이콘만으로는 알기 어려워 '오프라인팩' 글자까지 (화면 언어의 offline 낱말)
-          el.textContent = packMode ? packTopLabel() : '💎';
-          el.title = packMode ? '오프라인 언어팩 · 팩 관리' : (uiT('pro') || '💎 Upgrade');
+          el.textContent = packTopLabel();
+          el.title = proMode ? '오프라인 언어팩 · 팩 관리' : '오프라인 언어팩 · Pro 전용';
           el.setAttribute('aria-label', el.title);
           el.hidden = false;
           el.style.display = '';
@@ -4182,6 +4246,8 @@ window.addEventListener('unhandledrejection', function(e){
               $('offpack').hidden = false;
               $('offpack').scrollIntoView({behavior:'smooth', block:'center'});
             } else if($('proModal')){
+              // v133: 웹(무료) — 팩 대신 Pro 전용 안내 + 구독 선택 창
+              if(typeof proSubOpen === 'function' && proSubOpen('pack')) return;
               $('proModal').hidden = false;
             }
           });
@@ -4352,6 +4418,100 @@ window.addEventListener('unhandledrejection', function(e){
       if(d.granted && !manualTl) setTimeout(function(){ detectLocalLanguage(2); }, 300);
     });
   }
+
+  /* ==== v133 pro subscription — tests/pro_sub_v133.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-15)
+       ① 무료(웹)판도 유료 앱과 상단 버튼이 같다 — 💎 대신 '📥 오프라인팩'
+       ② 그 버튼을 누르면 팩 목록(#packModal) 대신 '오프라인 팩은 Pro 전용' 안내 +
+          1년 · 2년 구독을 고르는 창(#proModal)이 열린다
+       ③ 가격 확정 — 1년 12,000원(월 1,000원꼴) · 2년 20,000원(4,000원 할인) ·
+          평생 이용권 30,000원(한 번 결제로 평생, BEST)
+          결제 연동 전이므로 버튼은 진짜 카드 청킹·가짜 결제 없이 "곧 열릴 예정" 안내만 한다 */
+  var PRO_SUB_PLANS = [
+    { key: 'y1', name: '1년 구독', price: 12000, priceText: '12,000원', term: '1년 · 월 1,000원꼴', badge: '' },
+    { key: 'y2', name: '2년 구독', price: 20000, priceText: '20,000원', term: '2년 · 연 10,000원', badge: '4,000원 할인' },
+    { key: 'life', name: '평생 이용권', price: 30000, priceText: '30,000원', term: '한 번 결제로 평생 · 구독 없음', badge: 'BEST' }
+  ];
+  var PRO_SUB_KEY = 'pro_sub_plan_v1';
+  var PRO_SUB_PAY_MSG = '구독 결제는 곧 열릴 예정이에요 · 문의: junseongwon544@gmail.com';
+  function proPlanByKey(key){
+    for(var i = 0; i < PRO_SUB_PLANS.length; i++){ if(PRO_SUB_PLANS[i].key === key) return PRO_SUB_PLANS[i]; }
+    return PRO_SUB_PLANS[0];
+  }
+  function proPlanId(key){ return 'proPlan' + String(key || '').charAt(0).toUpperCase() + String(key || '').slice(1); }
+  function proPlanSaved(){
+    var key = '';
+    try{ key = localStorage.getItem(PRO_SUB_KEY) || ''; }catch(e){ key = ''; }
+    return proPlanByKey(key || 'y1').key;
+  }
+  function proPlanPick(key){
+    var p = proPlanByKey(key);
+    try{ localStorage.setItem(PRO_SUB_KEY, p.key); }catch(e){}
+    proPlanPaint(p.key);
+    return p.key;
+  }
+  function proPlanPaint(key){
+    var sel = proPlanByKey(key).key;
+    for(var i = 0; i < PRO_SUB_PLANS.length; i++){
+      var k = PRO_SUB_PLANS[i].key, on = (k === sel);
+      var el = $(proPlanId(k));
+      if(!el){ continue; }
+      el.className = 'proplan' + (on ? ' on' : '');
+      el.setAttribute('aria-checked', on ? 'true' : 'false');
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var chk = el.querySelector ? el.querySelector('.ppcheck') : null;
+      if(chk) chk.textContent = on ? '✓ 선택됨' : '';
+    }
+    return sel;
+  }
+  // 웹(무료)에서 📥 를 눌렀을 때 — 팩 목록 대신 이 창을 연다 (앱은 그대로 #packModal)
+  function proSubOpen(reason){
+    var m = $('proModal');
+    if(!m) return false;
+    if($('proPackNotice')) $('proPackNotice').hidden = false;
+    proPlanPaint(proPlanSaved());
+    m.hidden = false;
+    if(reason === 'pack' && typeof toast === 'function'){
+      toast('📥 오프라인 팩은 Pro 전용이에요 · 아래에서 구독 기간을 골라 주세요');
+    }
+    return true;
+  }
+  function proSubPay(){
+    var p = proPlanByKey(proPlanSaved());
+    var note = p.name + ' ' + p.priceText + ' · ' + PRO_SUB_PAY_MSG;
+    if($('proPayNote')) $('proPayNote').textContent = note;
+    var msg = '💎 ' + note;
+    if(typeof toast === 'function') toast(msg);
+    return msg;
+  }
+  function proPlanWire(){
+    for(var i = 0; i < PRO_SUB_PLANS.length; i++){
+      (function(key){
+        var card = $(proPlanId(key));
+        if(card && card.addEventListener) card.addEventListener('click', function(){ proPlanPick(key); });
+      })(PRO_SUB_PLANS[i].key);
+    }
+    var pay = $('proSubPayBtn');
+    if(pay && pay.addEventListener) pay.addEventListener('click', function(){ proSubPay(); });
+    proPlanPaint(proPlanSaved());
+    return !!(pay && $('proPlans'));
+  }
+  // 상단 📥 오프라인팩 버튼 — 앱(Pro)은 팩 관리, 웹(무료)은 Pro 전용 안내 + 구독 선택 창
+  //   돌려주는 값: 'pack'(팩 관리 열림) · 'pro'(구독 창 열림) · ''(아무것도 없음)
+  function proTopClick(){
+    if(isProHead && $('packModal')){
+      if(typeof openPackModal === 'function' && openPackModal()) return 'pack';
+      if($('mPackNote')) $('mPackNote').textContent = '';
+      if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = true;
+      if(typeof fillPackLangSel === 'function') fillPackLangSel();
+      $('packModal').hidden = false;
+      return 'pack';
+    }
+    if(proSubOpen('pack')) return 'pro';
+    if($('proModal')){ $('proModal').hidden = false; return 'pro'; }
+    return '';
+  }
+  /* ==== /v133 pro subscription ==== */
 
   // ---- Pro 오프라인 앱 모달 ----
   var proBtn = $('proBtn'), proModal = $('proModal'), proCloseBtn = $('proCloseBtn'), footerUpgradeBtn = $('footerUpgradeBtn');
@@ -4603,26 +4763,15 @@ window.addEventListener('unhandledrejection', function(e){
     }
   }
   if(proBtn){
-    if(isProHead){
-      // Pro: 상단 📥 오프라인팩 → 언어 선택 · 음성팩 안내 · 오프라인 팩 관리 화면 (v121: 한 줄 / v124: "📥 오프라인팩" 글자까지)
-      proBtn.textContent = packTopLabel();
-      proBtn.title = '오프라인 언어팩 · 팩 관리';
-      proBtn.setAttribute('aria-label', '오프라인 언어팩');
-    }
-    proBtn.addEventListener('click', function(){
-      if(isProHead && $('packModal')){
-        if(typeof openPackModal === 'function' && openPackModal()) return;
-        if($('mPackNote')) $('mPackNote').textContent = '';
-        if($('mPackVoiceAsk')) $('mPackVoiceAsk').hidden = true;
-        if(typeof fillPackLangSel === 'function') fillPackLangSel();
-        $('packModal').hidden = false;
-      } else if(proModal){
-        proModal.hidden = false;
-      }
-    });
-    if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ if(proModal) proModal.hidden = false; });
-    proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
-    proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
+    // v133: 무료(웹)· Pro 앱 모두 상단에 같은 '📥 오프라인팩' 라벨 (예전엔 웹이 💎)
+    proBtn.textContent = packTopLabel();
+    proBtn.title = isProHead ? '오프라인 언어팩 · 팩 관리' : '오프라인 언어팩 · Pro 전용';
+    proBtn.setAttribute('aria-label', proBtn.title);
+    proBtn.addEventListener('click', proTopClick);
+    proPlanWire();
+    if(footerUpgradeBtn) footerUpgradeBtn.addEventListener('click', function(){ if(proSubOpen('upgrade')) return; if(proModal) proModal.hidden = false; });
+    if(proCloseBtn) proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
+    if(proModal) proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
   }
 
   // ---- 카메라 / 사진 글자 인식 번역 (파파고식) ----
