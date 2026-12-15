@@ -34,6 +34,7 @@ def grab(tag):
 
 
 connect_block = grab('v119 ai-connect')
+top_labels_block = grab('v124 top labels')
 
 HARNESS = r'''
 /* ---------------- 가짜 localStorage ---------------- */
@@ -117,7 +118,7 @@ function t(name, got){ r[name] = got; }
 
 def run_javascript(body):
     ctx = quickjs.Context()
-    return json.loads(ctx.eval(HARNESS + '\n' + connect_block + '\n' + body))
+    return json.loads(ctx.eval('var uiLang = "ko";\n' + HARNESS + '\n' + connect_block + '\n' + top_labels_block + '\n' + body))
 
 
 # ---------- ① 키 없음 + 예전 완료 표시가 있어도 띄운다 (v123: 하루 한 번) ----------
@@ -341,8 +342,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 123' in gradle)
-check('src_ver_name', 'versionName = "1.2.3"' in gradle)
+check('src_ver_code', 'versionCode = 124' in gradle, 'v124 (versionCode 124)')
+check('src_ver_name', 'versionName = "1.2.4"' in gradle, 'versionName 1.2.4')
 
 print()
 if fails:

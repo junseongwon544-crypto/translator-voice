@@ -456,7 +456,7 @@ check('on_later_6d', got_b.get('k_after_23h') is False, '6일 뒤에도 미표�
 check('on_later_8d', got_b.get('k_after_25h') is True, '8일 뒤 다시 표시')
 
 # ③ 상단 라벨·여백
-check('src_pack_label', "'📥 팩'" in html, "오프라인팩은 '📥 팩'")
+check('src_pack_label', "'📥 ' + (word || '오프라인팩')" in html, "v124: 오프라인팩은 '📥 오프라인팩'")
 check('src_map_label', "uiT('map') || '🗺️ 지도'" in html, "지도는 '🗺️ 지도'")
 gap = re.search(r'\.topacts\{([^}]*)\}', html).group(1)
 check('css_gap_3_4', (lambda g: g is not None and 3 <= float(g.group(1)) <= 4)(re.search(r'gap:\s*([0-9.]+)px', gap)),
@@ -518,8 +518,8 @@ check('src_album_btn_native', "if(aiNativeAlbumReady()){ aiAttachAlbumNative(); 
       '앨범 버튼이 앱에선 네이티브로')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 123' in gradle)
-check('src_ver_name', 'versionName = "1.2.3"' in gradle)
+check('src_ver_code', 'versionCode = 124' in gradle, 'v124 (versionCode 124)')
+check('src_ver_name', 'versionName = "1.2.4"' in gradle, 'versionName 1.2.4')
 
 print()
 if fails:

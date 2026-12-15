@@ -259,8 +259,7 @@ WIRING = '\n'.join([
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
-    func_src(html, 'wireMic'),
-    'wireMic(micBtn, "src");\nif(mic2) wireMic(mic2, "tgt");',
+    grab('v124 hold release'),
     lock_handlers,
 ])
 
@@ -274,6 +273,11 @@ got = json.loads(ctx.eval(js))
 
 fails = []
 checks = [0]
+
+
+def waits(v):
+    # v124: 누르고 있는 동안에는 15초 안전장치 타이머가 함께 걸린다 — 그 밖의 대기 타이머만 본다
+    return [d for d in (v or []) if d < 14000]
 
 
 def check(name, cond, detail=''):
@@ -294,11 +298,11 @@ check('a_silence', got.get('a_silence') == HOLD_MS and HOLD_MS == 8000,
       '누르고 있는 동안 무음 %dms (WhisperSpeech.MAX_MS)' % HOLD_MS)
 check('a_locked', got.get('a_locked') is False, 'holding 은 켜놓기가 아니다')
 check('a_input', got.get('a_input') == '첫 말', repr(got.get('a_input')))
-check('a_no_wait_timer', got.get('a_no_wait_timer') == [], 'holding 은 대기속도 타이머를 걸지 않는다')
+check('a_no_wait_timer', waits(got.get('a_no_wait_timer')) == [], 'holding 은 대기속도 타이머를 걸지 않는다 (15초 안전장치 제외)')
 
 # ②
 check('b_tr', got.get('b_tr') == 0, '누르고 있는 중에는 번역하지 않는다')
-check('b_restart_timer', got.get('b_restart_timer') == [50], repr(got.get('b_restart_timer')))
+check('b_restart_timer', waits(got.get('b_restart_timer')) == [50], repr(got.get('b_restart_timer')))
 check('b_new_sr', got.get('b_new_sr') == 1, '50ms 안에 이어 듣는다')
 check('b_keep_silence', got.get('b_keep_silence') == HOLD_MS, '이어 듣기도 무음 %dms' % HOLD_MS)
 check('b_kept_text', got.get('b_kept_text') == '첫 말', '적은 말을 잃지 않는다')
@@ -328,8 +332,10 @@ check('src_lock_unchanged', "var holdSilMs = (w === 'tgt') ? GATHER_MS_2 : GATHE
       and "AND.setSilenceMs(holdSilMs)" in start_block, '그 밖에는 패널 대기속도 그대로')
 check('src_hold_restart', "startListen(w || 'src', false, true)" in onend_block and '}, 50);' in onend_block,
       'holding onend → 50ms 뒤 이어 듣기(누적)')
-check('src_pointerup', "btn.addEventListener('pointerup'" in html and 'stopListen();' in func_src(html, 'wireMic'),
-      '떼면 stopListen → onend 에서 곧바로 번역')
+check('src_pointerup', "btn.addEventListener('pointerup'" in html
+      and "holdEnd('pointerup')" in func_src(html, 'wireMic')
+      and 'stopListen();' in grab('v124 hold release'),
+      '떼면 holdEnd → stopListen → onend 에서 곧바로 번역')
 check('src_dialog_same', 'AND.setSilenceMs(dialogSilenceMs())' in html, '자동 대화 모드 값은 그대로')
 
 kt = open(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt'),

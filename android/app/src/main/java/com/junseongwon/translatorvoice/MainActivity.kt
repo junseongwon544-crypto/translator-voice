@@ -15,6 +15,8 @@ import android.net.Uri
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.ExifInterface
+import android.location.Address
+import android.location.Geocoder
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -643,7 +645,10 @@ class MainActivity : Activity() {
                     return@Thread
                 }
                 val gps = albumGps(uri)             // 없으면 (null, null) — emit 이 빼고 보낸다
-                emit("album", "ok" to true, "dataUrl" to dataUrl, "lat" to gps.first, "lon" to gps.second)
+                // v124: 사진 좌표 → 지명(역지오코딩). 못 찾으면 좌표만 보낸다 (설명은 그대로 계속)
+                val nm = if (gps.first != null && gps.second != null) albumPlaceName(gps.first!!, gps.second!!) else null
+                emit("album", "ok" to true, "dataUrl" to dataUrl, "lat" to gps.first, "lon" to gps.second,
+                    "place" to nm?.first, "admin" to nm?.second, "country" to nm?.third)
             } catch (t: Throwable) {
                 Log.w(TAG, "앨범 사진 읽기 실패: ${t.message}")
                 emit("album", "ok" to false)
@@ -699,6 +704,79 @@ class MainActivity : Activity() {
         if (lat.isNaN() || lon.isNaN()) return false
         if (kotlin.math.abs(lat) > 90.0 || kotlin.math.abs(lon) > 180.0) return false
         return !(lat == 0.0 && lon == 0.0)
+    }
+
+    // =====================================================================
+    //  v124: 사진 좌표 → 지명 (역지오코딩)
+    // =====================================================================
+
+    /**
+     *  사진에 찍힌 좌표를 사람이 읽는 지명으로 바꿔 돌려준다 — Triple(place, admin, country).
+     *  place 예: "경상남도 창원시" · "제주특별자치도 서귀포시" · "태국 촌부리(Bang Phra)" · "태국 파타야"
+     *  기기 안 Geocoder 를 쓰므로(구글 백엔드) 인터넷이 없거나 못 찾으면 null — 페이지는 좌표만으로 설명을 계속한다.
+     */
+    private fun albumPlaceName(lat: Double, lon: Double): Triple<String, String, String>? {
+        val addr = geocode(lat, lon) ?: return null
+        val country = addr.countryName?.trim().orEmpty()
+        val admin = addr.adminArea?.trim().orEmpty()               // 시·도 (경상남도)
+        val city = (addr.locality ?: addr.subAdminArea)?.trim().orEmpty()   // 시·군·구 (창원시)
+        val district = addr.subLocality?.trim().orEmpty()            // 동·읍·면 (Bang Phra)
+        val isKorea = addr.countryCode.equals("KR", true) ||
+            country.contains("한국") || country.contains("대한민국") ||
+            country.contains("Korea", true)
+        val room = ArrayList<String>()
+        if (isKorea) {
+            if (admin.isNotEmpty()) room.add(admin)
+            if (city.isNotEmpty() && city != admin) room.add(city)
+            if (room.isEmpty() && district.isNotEmpty()) room.add(district)
+        } else {
+            val head = country.ifEmpty { admin }
+            if (head.isNotEmpty()) room.add(head)
+            if (city.isNotEmpty() && city != head) room.add(city)
+            if (room.isEmpty() && district.isNotEmpty()) room.add(district)
+        }
+        if (room.isEmpty()) return null
+        var place = room.joinToString(" ")
+        if (!isKorea && district.isNotEmpty() && district != city && !place.contains(district)) {
+            place = "$place($district)"                 // 태국 촌부리(Bang Phra) 처럼
+        }
+        if (place.isBlank()) return null
+        return Triple(place, admin.ifEmpty { city }, country)
+    }
+
+    /**
+     *  Geocoder 한 번 — API 33 부터는 비동기 오버로드를 2.5초까지 기다리고,
+     *  그 전에는 화면 스레드 밖(우리는 Thread)에서 부르는 동기 호출을 쓴다. 실패는 조용히 null.
+     */
+    @Suppress("DEPRECATION")
+    private fun geocode(lat: Double, lon: Double): Address? {
+        val locales = listOf(Locale.getDefault(), Locale.ENGLISH).distinctBy { it.language }
+        for (loc in locales) {
+            val got = try { geocodeOnce(lat, lon, loc) } catch (t: Throwable) {
+                Log.w(TAG, "역지오코딩 실패: ${t.message}")
+                null
+            }
+            if (got != null) return got
+        }
+        return null
+    }
+
+    @Suppress("DEPRECATION")
+    private fun geocodeOnce(lat: Double, lon: Double, locale: Locale): Address? {
+        val geocoder = Geocoder(this, locale)
+        if (!Geocoder.isPresent()) return null
+        if (Build.VERSION.SDK_INT >= 33) {
+            val box = arrayOfNulls<Address>(1)
+            val latch = java.util.concurrent.CountDownLatch(1)
+            geocoder.getFromLocation(lat, lon, 1) { list ->
+                if (!list.isNullOrEmpty()) box[0] = list[0]
+                latch.countDown()
+            }
+            latch.await(2500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            return box[0]
+        }
+        val list = geocoder.getFromLocation(lat, lon, 1)
+        return if (list.isNullOrEmpty()) null else list[0]
     }
 
     /** EXIF 의 "35/1,52/1,1234/100" (도,분,초) → 35.8714… */

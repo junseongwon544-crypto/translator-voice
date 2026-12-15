@@ -39,6 +39,13 @@ def grab(tag):
     return html[start:end]
 
 
+def grab124(tag):
+    start = html.index('/* ==== ' + tag)
+    end = html.index('/* ==== /' + tag)
+    end = html.index('*/', end) + 2
+    return html[start:end]
+
+
 def grab116(tag):
     start = html.index('/* ==== v116 ' + tag)
     end = html.index('/* ==== /v116 ' + tag)
@@ -341,6 +348,7 @@ WIRING = '\n'.join([
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
+    grab124('v124 hold release'),      # v124: startLockedListen 이 holdEnd 로 누르고 말하기를 먼저 끝낸다
     lock_handlers,
 ])
 

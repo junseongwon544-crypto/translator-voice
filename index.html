@@ -2261,9 +2261,10 @@
   // 🔒 버튼은 한 번에 한쪽만 — 다른 쪽에서 듣고 있던 것(켜놓기·누르고 말하기)을 먼저 정리한다
   function startLockedListen(w){
     var other = (w === 'src') ? 'tgt' : 'src';
-    pointerHolding = false;        // 누르고 말하기가 이어져 다시 듣기를 걸지 않게
+    // v124: 누르고 말하기는 한 곳에서 해제한다 (다시 듣기를 걸지 않게)
+    var wasHold = holdEnd('lock-start');
     clearTimeout(holdTimer);
-    if(which || listening || lockedListen){
+    if(!wasHold && (which || listening || lockedListen)){
       clearMicLock();
       stopListen();
     }
@@ -2655,7 +2656,7 @@
         listening = false; stateOf(w,'idle');
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
-          pointerHolding = false;
+          holdForget();
           clearMicLock();
           // 앱(Pro)에서 마이크 권한이 이미 허용돼 있으면 '권한 허용'이 아니라 다시 눌러 보라고 알린다 (v111)
           var permOk = !!(AND && AND.hasMicPermission && AND.hasMicPermission());
@@ -2663,7 +2664,7 @@
         }else if(code === 'no-speech'){
           if(!lockedListen && !pointerHolding) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
         }else if(code !== 'aborted'){
-          pointerHolding = false;
+          holdForget();
           clearMicLock();
           toast('음성인식이 안 됐어요: ' + code);
         }
@@ -2771,28 +2772,119 @@
     paintLangs(true);
   }
 
+  /* ==== v124 hold release — tests/holdfix_v124.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 버그(2026-12-15): "누르고 말하기를 눌렀을 때는 켜지는데, 떼면 꺼져야 하는데 계속 켜져 있을 때가 자주 있다."
+     원인은 손을 뗀 pointerup 이 다른 요소로 가거나(버튼이 클래스·글자 때문에 다시 그려지는 사이)
+     아예 오지 않아 pointerHolding 과 '듣고 있어요' 표시가 남는 것. 그래서
+       ① 누른 버튼에 setPointerCapture 로 포인터를 붙잡고
+       ② pointerup·pointercancel·lostpointercapture·pointerleave·touchend·touchcancel·blur·
+          visibilitychange 를 document·window 레벨에서도 받아, 어느 요소에서 떼도 끝난다
+       ③ 끝내는 일(stopListen·마이크 표시·타이머 정리)은 holdEnd() 한 곳에서만 한다 (여러 번 불러도 안전)
+       ④ 15초 안전장치 — 누르고 있는 상태가 남으면 스스로 끝낸다 (무한 켜짐 방지)
+       ⑤ 다른 곳을 누르거나 화면이 바뀌어도(모드 토글·언어·설정) 듣기를 먼저 끝낸다 */
+  var HOLD_MAX_MS = 15000;     // 손을 떼는 신호를 못 받아도 이만큼이면 끝낸다
+  var holdActive = false;      // 지금 누르고 말하기가 켜져 있는지
+  var holdWhich = null;        // 어느 쪽(src/tgt)을 누르고 있었는지
+  var holdBtnEl = null;        // 누른 버튼 (포인터 캡처 해제용)
+  var holdPointerId = null;    // 캡처한 pointerId
+  var holdGuardTimer = null;   // 15초 안전장치 타이머
+
+  function holdGuardOff(){
+    clearTimeout(holdGuardTimer);
+    holdGuardTimer = null;
+  }
+  function holdGuardOn(){
+    holdGuardOff();
+    holdGuardTimer = setTimeout(function(){
+      holdGuardTimer = null;
+      holdEnd('timeout');
+    }, HOLD_MAX_MS);
+  }
+  function holdReleaseCapture(){
+    var el = holdBtnEl, pid = holdPointerId;
+    holdBtnEl = null; holdPointerId = null;
+    if(!el || pid === null) return;
+    try{ if(el.releasePointerCapture) el.releasePointerCapture(pid); }catch(e){}
+  }
+  // 듣기와 표시만 조용히 내린다 — stopListen 은 부르지 않는다 (오류 경로에서 쓴다)
+  function holdForget(){
+    holdGuardOff();
+    holdActive = false;
+    pointerHolding = false;
+    holdWhich = null;
+    holdReleaseCapture();
+  }
+  // 누르고 말하기를 끝내는 유일한 자리 — 어디서 손을 떼든 여기로 온다. 이미 꺼졌으면 아무 것도 하지 않는다
+  function holdEnd(reason){
+    var was = holdActive || pointerHolding;
+    var w = holdWhich;
+    holdForget();
+    if(!was) return false;
+    try{ stopListen(); }catch(e){}          // recog.stop() → onend 가 지금까지의 말을 번역한다
+    // 손을 뗀 뒤 '듣고 있어요 · 떼면 멈춰요'가 남지 않게 버튼을 기본 모양으로 돌린다
+    if(!lockedListen){
+      try{ stateOf(w || which || 'src', 'idle'); }catch(e){}
+    }
+    return true;
+  }
+  function holdStart(btn, w, e){
+    // v116: 🔒 켜놓기 박스(버튼·대기속도 고르기)를 누른 것이면 마이크는 건드리지 않는다
+    if(e && e.target && e.target.closest && e.target.closest('.miclockbox')) return false;
+    if(e && e.preventDefault) e.preventDefault();
+    pointerHolding = true;
+    holdActive = true;
+    holdWhich = w;
+    holdBtnEl = btn;
+    holdPointerId = (e && typeof e.pointerId === 'number') ? e.pointerId : null;
+    try{ if(holdPointerId !== null && btn.setPointerCapture) btn.setPointerCapture(holdPointerId); }catch(err){}
+    clearMicLock();
+    stopDialog();
+    holdGuardOn();
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function(){ startListen(w, false, false); }, 120);
+    return true;
+  }
   function wireMic(btn, w){
-    btn.addEventListener('pointerdown', function(e){
-      // v116: 🔒 켜놓기 박스(버튼·대기속도 고르기)를 누른 것이면 마이크는 건드리지 않는다
-      if(e.target && e.target.closest && e.target.closest('.miclockbox')) return;
-      e.preventDefault();
-      pointerHolding = true;
-      clearMicLock();
-      stopDialog();
-      holdTimer = setTimeout(function(){ startListen(w, false, false); }, 120);
+    btn.addEventListener('pointerdown', function(e){ holdStart(btn, w, e); });
+    // 이 버튼에서 오는 떼기 신호 — document 위임과 같은 한 곳(holdEnd)으로 모인다
+    btn.addEventListener('pointerup', function(e){ if(e && e.preventDefault) e.preventDefault(); holdEnd('pointerup'); });
+    btn.addEventListener('pointercancel', function(){ holdEnd('pointercancel'); });
+    btn.addEventListener('lostpointercapture', function(){ holdEnd('lostpointercapture'); });
+    // 손가락이 버튼 밖으로 미끄러진 채 올라간 경우(더 이상 눌린 상태가 아니면) 여기서 끝낸다
+    btn.addEventListener('pointerleave', function(e){
+      if(!holdActive) return;
+      var down = (e && typeof e.buttons === 'number') ? (e.buttons !== 0) : false;
+      if(e && typeof e.pressure === 'number' && e.pressure > 0) down = true;
+      if(!down) holdEnd('pointerleave');
     });
-    btn.addEventListener('pointerup', function(e){
-      e.preventDefault();
-      pointerHolding = false;
-      stopListen();
-    });
-    btn.addEventListener('pointercancel', function(){
-      pointerHolding = false;
-      stopListen();
-    });
+  }
+  // 어느 요소에서 손을 떼도 확실히 끝나게 document·window 레벨에서도 받는다
+  function wireHoldRelease(){
+    if(typeof document === 'undefined' || !document.addEventListener) return;
+    var end = function(){ holdEnd('document'); };
+    document.addEventListener('pointerup', end, true);
+    document.addEventListener('pointercancel', end, true);
+    document.addEventListener('lostpointercapture', end, true);
+    document.addEventListener('touchend', end, true);
+    document.addEventListener('touchcancel', end, true);
+    // 다른 곳(설정·언어·자동모드·지도 …)을 누르면 화면이 바뀌는 중이다 — 듣기를 먼저 끝낸다
+    document.addEventListener('pointerdown', function(e){
+      if(!holdActive) return;
+      var t = e && e.target;
+      if(holdBtnEl && t && (t === holdBtnEl || (holdBtnEl.contains && holdBtnEl.contains(t)))) return;
+      holdEnd('other-press');
+    }, true);
+    if(typeof window !== 'undefined' && window.addEventListener){
+      window.addEventListener('blur', function(){ holdEnd('blur'); });
+      document.addEventListener('visibilitychange', function(){
+        try{ if(document.hidden) holdEnd('hidden'); }catch(e){}
+      });
+    }
   }
   wireMic(micBtn, 'src');
   if(mic2) wireMic(mic2, 'tgt');
+  wireHoldRelease();
+  /* ==== /v124 hold release ==== */
 
   if(micLockBtn){
     micLockBtn.addEventListener('click', function(){
@@ -2969,10 +3061,23 @@
     return (gatherTxt + ' ' + interimBuf).replace(/\s+/g,' ').trim();
   }
   // 말이 끊긴 뒤 delayMs 만큼 더 조용해야 이번 문장을 확정한다 (타이머는 gatherTimer 하나만 쓴다)
+  // v124: 남은 대기 = max(0, 대기속도 - (지금 - 마지막 발화)). 인식기가 스스로 끝나 onend 가 늦게 와도
+  //   이미 흐른 무음 시간을 다시 세지 않는다 — 대기 2초에 onend 가 1.2초 늦게 왔으면 0.8초만 더 기다린다
+  //   (예전에는 onend 에서 대기속도를 통째로 다시 걸어 인식기 종료 1초 + 화면 대기 2초 = 체감 3초가 됐다)
+  var dialogLastSpeechAt = -1;        // 마지막으로 말이 들어온 시각 (Date.now) — -1 이면 아직 말이 없다
+  function dialogSilenceLeftMs(delayMs){
+    var want = (delayMs == null) ? dialogSilenceMs() : delayMs;
+    var elapsed = (dialogLastSpeechAt >= 0) ? (Date.now() - dialogLastSpeechAt) : 0;
+    if(!(elapsed > 0)) elapsed = 0;
+    var left = want - elapsed;
+    if(!(left > 0)) left = 0;          // 이미 대기시간만큼 지났다 → 더 기다리지 않는다
+    if(left > want) left = want;
+    return Math.round(left);
+  }
   function armDialogSilence(delayMs, text){
     clearTimeout(gatherTimer);
     dialogPendingText = String(text == null ? '' : text).trim() || dialogSpokenText();
-    var ms = (delayMs == null) ? dialogSilenceMs() : delayMs;
+    var ms = dialogSilenceLeftMs((delayMs == null) ? dialogSilenceMs() : delayMs);
     gatherTimer = setTimeout(dialogSentenceEnd, ms);
   }
   // 확정 대기만 정리한다 (누적 텍스트는 그대로 — 이어 듣기에서 쓴다)
@@ -3040,6 +3145,7 @@
       clearDialogSilence();
       gatherTxt = ''; interimBuf = '';
       dialogFinalizing = false;
+      dialogLastSpeechAt = -1;         // v124: 새 문장 — 앞 문장의 발화 시각은 버린다
     }
     try{
       dialogSessionInterim = false;      // v122: 이번 듣기에서 조각 결과가 오는지 본다
@@ -3069,6 +3175,7 @@
           srNotAllowedRetry = 0;
           input.value = dialogSpokenText();
           autoGrow();
+          dialogLastSpeechAt = Date.now();   // v124: 말이 들어온 시각 — onend 가 늦게 와도 이 시점부터 센다
           armGatherTimer();                // v122: 마지막 발화 기준으로 대기 타이머를 다시 건다 (clear 는 arm 이 한다)
         }
       };
@@ -3487,6 +3594,49 @@
       return pack;
     }).catch(function(){ UI_I18N[code] = UI_I18N.en; return UI_I18N.en; });
   }
+  /* ==== v124 top labels — tests/topbar_v124.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-15): 상단 한 줄 라벨
+       · 📥 버튼은 아이콘만으로 정체를 알기 어렵다 — '📥 오프라인팩' 글자까지 보여 준다 (앱·웹 동일)
+       · 한 줄에 여백이 남으면 🤖 칩도 '🤖 말 보정 켜짐 / 꺼짐' 글자로, 좁으면 '🤖 켜짐' 짧은 라벨로
+         (넘칠 때는 지금처럼 nowrap + 가로 스크롤 — 라벨을 줄여 두 줄로 만들지 않는다) */
+  var AI_CHIP_LONG_KO = { on: '🤖 말 보정 켜짐', off: '🤖 말 보정 꺼짐' };
+  var AI_CHIP_LONG_EN = { on: '🤖 Fix on', off: '🤖 Fix off' };
+  function packTopLabel(){
+    var word = '';
+    try{ word = (typeof uiT === 'function') ? (uiT('offline') || '') : ''; }catch(e){ word = ''; }
+    return '📥 ' + (word || '오프라인팩');
+  }
+  function aiChipLabels(on){
+    var short = '';
+    try{ short = aiUiText(on ? 'aiCleanChipOn' : 'aiCleanChipOff', on ? '🤖 켜짐' : '🤖 꺼짐'); }catch(e){ short = ''; }
+    if(!short) short = on ? '🤖 켜짐' : '🤖 꺼짐';
+    var pack = ((typeof uiLang === 'undefined') || uiLang === 'ko') ? AI_CHIP_LONG_KO : AI_CHIP_LONG_EN;
+    return { short: short, long: on ? pack.on : pack.off };
+  }
+  function topActsBar(){
+    try{ return (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('.topacts') : null; }
+    catch(e){ return null; }
+  }
+  // 상단 줄이 넘쳐 가로 스크롤이 생겼는지 (1px 은 반올림 여유)
+  function topActsOverflow(){
+    var bar = topActsBar();
+    if(!bar) return false;
+    var over = (bar.scrollWidth || 0) - (bar.clientWidth || 0);
+    return over > 1;
+  }
+  // 긴 라벨을 넣어 보고, 그때 줄이 넘치면 짧은 라벨로 되돌린다 (실제 글자 폭으로 잰다)
+  function fitAiChip(on){
+    var lab = aiChipLabels(on);
+    var c = (typeof aiEl === 'function') ? aiEl('aiCleanChip') : null;
+    if(!c) return lab.short;
+    c.textContent = lab.short;
+    if(lab.long === lab.short) return lab.short;
+    c.textContent = lab.long;
+    if(topActsOverflow()){ c.textContent = lab.short; return lab.short; }
+    return lab.long;
+  }
+  /* ==== /v124 top labels ==== */
+
   function applyUiLang(code){
     if(code) uiLang = code;
     try{ localStorage.setItem('ui_lang_v1', uiLang); }catch(e){}
@@ -3509,7 +3659,8 @@
         // v123: 오프라인팩은 글자도 같이 "📥 팩" 으로 보여 준다 (아이콘만으로는 정체를 알기 어렵다는 요청)
         if(el.id === 'proBtn'){
           var packMode = (AND || location.search.indexOf('pro=1') !== -1);
-          el.textContent = packMode ? '📥 팩' : '💎';
+          // v124: 아이콘만으로는 알기 어려워 '오프라인팩' 글자까지 (화면 언어의 offline 낱말)
+          el.textContent = packMode ? packTopLabel() : '💎';
           el.title = packMode ? '오프라인 언어팩 · 팩 관리' : (uiT('pro') || '💎 Upgrade');
           el.setAttribute('aria-label', el.title);
           el.hidden = false;
@@ -4111,8 +4262,8 @@
   }
   if(proBtn){
     if(isProHead){
-      // Pro: 상단 📥 오프라인팩 → 언어 선택 · 음성팩 안내 · 오프라인 팩 관리 화면 (v121: 한 줄 / v123: "📥 팩" 글자까지)
-      proBtn.textContent = '📥 팩';
+      // Pro: 상단 📥 오프라인팩 → 언어 선택 · 음성팩 안내 · 오프라인 팩 관리 화면 (v121: 한 줄 / v124: "📥 오프라인팩" 글자까지)
+      proBtn.textContent = packTopLabel();
       proBtn.title = '오프라인 언어팩 · 팩 관리';
       proBtn.setAttribute('aria-label', '오프라인 언어팩');
     }
@@ -6336,7 +6487,8 @@
       return need;
     }
     var on = (typeof aiSpeechCleanOn === 'function') ? !!aiSpeechCleanOn() : true;
-    var txt = on ? aiUiText('aiCleanChipOn', '🤖 켜짐') : aiUiText('aiCleanChipOff', '🤖 꺼짐');
+    // v124: 한 줄에 여백이 남으면 '🤖 말 보정 켜짐/꺼짐' 글자까지 — 넘치면 짧은 라벨로 되돌린다
+    var txt = fitAiChip(on);
     c.textContent = txt;
     try{ if(c.classList) c.classList.toggle('on', on); }catch(e){}
     c.title = on ? 'AI 보정 켜짐 · AI 로 말을 고쳐서 번역해요 · 눌러서 끄기'
@@ -6596,9 +6748,12 @@
       return { name: nm || '', from: nm ? 'geo' : '', lat: null, lon: null };
     }).catch(function(){ return { name: '', from: '', lat: null, lon: null }; });
   }
-  // ①→②→③ : 좌표가 있으면 그 좌표로 먼저 찾고, 동네 이름을 못 찾았을 때만 지금 위치로 내려간다
-  function aiPlaceAtGps(lat, lon){
+  // ①→②→③ : 사진에 찍힌 좌표(또는 앱이 알려 준 지명)가 있으면 그것 먼저, 이름을 못 찾았을 때만 지금 위치로
+  //   v124: 앱이 Geocoder 로 찾은 지명(place)을 같이 받으면 그대로 쓴다 (인터넷 없이도 '경상남도 창원시')
+  function aiPlaceAtGps(lat, lon, nativePlace){
     var has = (typeof lat === 'number' && typeof lon === 'number' && isFinite(lat) && isFinite(lon));
+    var named = String(nativePlace == null ? '' : nativePlace).trim();
+    if(named) return Promise.resolve({ name: named, from: has ? 'exif' : 'geo', lat: has ? lat : null, lon: has ? lon : null });
     if(!has) return aiPlaceAtCurrent();
     return Promise.resolve()
       .then(function(){ return aiReverseGeocode(lat, lon, false); })
@@ -6626,7 +6781,11 @@
         var d = (ev && ev.detail) || {};
         var lat = (typeof d.lat === 'number' && isFinite(d.lat)) ? d.lat : null;
         var lon = (typeof d.lon === 'number' && isFinite(d.lon)) ? d.lon : null;
-        finish({ ok: !!d.ok, dataUrl: String(d.dataUrl || ''), lat: lat, lon: lon });
+        // v124: 앱이 Geocoder 로 바꾼 지명 — 없으면 빈 문자열 (좌표만으로도 설명은 계속)
+        finish({ ok: !!d.ok, dataUrl: String(d.dataUrl || ''), lat: lat, lon: lon,
+                 place: String(d.place || '').trim(),
+                 admin: String(d.admin || '').trim(),
+                 country: String(d.country || '').trim() });
       }
       try{ window.addEventListener('android:album', onEv, false); }catch(e){ finish({ ok: false }); return; }
       timer = setTimeout(function(){ finish({ ok: false }); }, AI_ALBUM_WAIT_MS);
@@ -6635,7 +6794,7 @@
       if(!started) finish({ ok: false });       // 앨범을 못 열면 조용히 취소
     });
   }
-  // 앱: 앨범에서 고른 사진 → ① EXIF 좌표 → ② 현재 위치 → ③ 없음 순서로 설명을 부탁한다
+  // 앱: 앨범에서 고른 사진 → ① EXIF 좌표·앱이 찾은 지명 → ② 현재 위치 → ③ 없음 순서로 설명을 부탁한다
   function aiAttachAlbumNative(){
     stopAiLive();
     if($('aiResultBox')) $('aiResultBox').hidden = false;
@@ -6643,7 +6802,8 @@
       if(!r || !r.ok || !r.dataUrl){ toast('앨범 사진을 못 가져왔어요 · 다시 골라 주세요'); return; }
       aiPhotoB64 = String(r.dataUrl).split(',')[1] || '';
       if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
-      return aiPlaceAtGps(r.lat, r.lon).then(function(place){
+      // v124: 앱이 Geocoder 로 찾은 지명(place)을 먼저 믿는다
+      return aiPlaceAtGps(r.lat, r.lon, r.place).then(function(place){
         askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '',
                     placeLat: r.lat, placeLon: r.lon });
       });
@@ -6652,22 +6812,27 @@
   /* ==== /v123 album-gps ==== */
 
   // v115: 지도 버튼 — AI 답변의 [MAP: 검색어] 로 기존 지도 모달을 연다
-  var aiMapQuery = '';
-  function paintAiMapBtn(q){
+  // v124: 사진에 찍힌 좌표가 있으면 좌표로 핀을 찍고, 지명은 버튼·검색칸에 함께 보여 준다
+  var aiMapQuery = '', aiMapLabel = '';
+  function paintAiMapBtn(q, label){
     aiMapQuery = q || '';
+    aiMapLabel = String(label == null ? '' : label).trim();
     var row = $('aiMapRow'), btn = $('aiMapBtn');
     if(row) row.hidden = !aiMapQuery;
     if(btn){
-      btn.textContent = (uiLang === 'ko') ? '🗺️ 지도에서 보기' : '🗺️ Show on Map';
-      btn.title = aiMapQuery || '';
+      var base = (uiLang === 'ko') ? '🗺️ 지도에서 보기' : '🗺️ Show on Map';
+      btn.textContent = aiMapLabel ? (base + ' · ' + aiMapLabel) : base;
+      btn.title = aiMapQuery + (aiMapLabel ? (' · ' + aiMapLabel) : '');
     }
   }
-  function aiOpenMap(q){
+  function aiOpenMap(q, label){
     var query = String(q || '').replace(/\s+/g, ' ').trim();
     if(!query) return;
+    var name = String(label == null ? '' : label).trim();
     try{
-      if($('mapQuery')) $('mapQuery').value = query;
-      if(typeof loadMap === 'function') loadMap(query);            // mapFrame.src = 검색어
+      // 검색칸에는 지명을 보여 주고(누르면 그 이름으로 다시 검색), 지도의 핀은 좌표로 정확히
+      if($('mapQuery')) $('mapQuery').value = name || query;
+      if(typeof loadMap === 'function') loadMap(query);            // mapFrame.src = 좌표 또는 검색어
       if(typeof openMap === 'function') openMap();
       else if($('mapDrawer')) $('mapDrawer').hidden = false;
       // AI 창(z-index 90) 위로 올려야 지도가 가려지지 않는다
@@ -6675,7 +6840,7 @@
     }catch(e){}
   }
   if($('aiMapBtn')){
-    $('aiMapBtn').addEventListener('click', function(){ if(aiMapQuery) aiOpenMap(aiMapQuery); });
+    $('aiMapBtn').addEventListener('click', function(){ if(aiMapQuery) aiOpenMap(aiMapQuery, aiMapLabel); });
   }
 
   // v115: 여행 가이드용 사진 설명 프롬프트
@@ -6684,38 +6849,122 @@
     + 'Include the neighbourhood or district name of the current location in the search words when possible. '
     + 'If a map is not needed, do not add the line.';
 
+  /* ==== v124 photo prompt — tests/album_v124.py 가 이 함수를 그대로 실행해 검사한다 ====
+     준 요청(2026-12-15):
+       ① 앨범 사진이면 AI 가 '어디에서 찍은 사진이군요'를 첫 문장으로 말하고, 그 지역 위주로 설명
+       ② 사진 종류에 따라 이어지는 이야기를 바꿈 — 음식이면 지역 대표 음식·맛집, 건물이면 역사·주변 관광지,
+          풍경이면 자연·산책 코스, 그 밖이면 지역 문화·생활
+       ③ 모르는 상호·영업시간은 지어내지 말고 '확인 필요'로 */
   function aiTravelPhotoPrompt(kind, place, placeFrom, langName, lat, lon){
     var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and explain it in '
           + langName + '.';
     var hasCoords = (typeof lat === 'number' && typeof lon === 'number' && isFinite(lat) && isFinite(lon));
+    var placeName = String(place == null ? '' : place).trim();
     if(hasCoords){
       // v123: 사진에 찍힌 EXIF 좌표를 그대로 알려 준다 (건축물·주변 맛집을 이 위치 기준으로)
       s += '\n\nThis photo was taken at latitude ' + Number(lat).toFixed(5) + ', longitude ' + Number(lon).toFixed(5)
          + ' (read from the photo\'s GPS tag, so this is exactly where it was taken).';
     }
-    if(place){
-      s += '\n\nCurrent location: ' + place
-         + (placeFrom === 'exif' ? ' (this is where the photo was taken, from its GPS tag)' : '')
-         + '. The traveler is here now, so nearby suggestions should fit this area.';
+    if(placeName){
+      s += '\n\nThe place where this photo was taken: ' + placeName
+         + (placeFrom === 'exif' ? ' (found from the photo\'s GPS tag)' : '')
+         + '. Talk about this area first, and keep every nearby suggestion inside it.';
     }
-    s += '\n\nWrite at least 8 sentences, in this order:'
-      + '\n1) What it is: its name and what kind of thing it is.'
-      + '\n2) Its history, background, or origin.'
-      + '\n3) Practical details for a traveler: price range, ingredients, how to eat, order or use it, opening hours if known, and cautions.'
-      + '\n4) What to see or eat nearby that goes well with it.';
-    s += '\n\nType-specific guidance:'
-      + '\nBuilding or historic site: the architectural style, when it was built, who built it and why, and what it is used for today.'
-      + '\nDish or menu: the dish name, its ingredients, how it tastes, the typical price, how to eat it, and the kind of local restaurant that is famous for it.'
-      + '\nSign or notice: what it means and what the traveler should be careful about.';
+    // ① 첫 문장은 반드시 '어디에서 찍은 사진' — 지명이 있으면 지명으로, 좌표만 있으면 좌표 근처로
+    if(placeName){
+      s += '\n\nYour answer must begin with exactly this first sentence: "' + placeName + '에서 찍은 사진이군요."'
+         + ' When you answer in Korean use exactly that sentence; in any other language say the same thing'
+         + ' (for example "This photo was taken in ' + placeName + '."). Put nothing before it.';
+    }else if(hasCoords){
+      s += '\n\nNo place name is known, so begin with exactly this first sentence: "위도 '
+         + Number(lat).toFixed(2) + ', 경도 ' + Number(lon).toFixed(2) + ' 근처에서 찍은 사진이군요."'
+         + ' (in another language say the same thing, for example "This photo was taken near latitude '
+         + Number(lat).toFixed(2) + ', longitude ' + Number(lon).toFixed(2) + '."). Put nothing before it.';
+    }
+    // ② 사진 종류별 갈래 — known kind 면 그 갈래만, 모르면 모델이 보고 고른다
+    var BRANCH = {
+      food: 'Food or dish photo: first name the signature dishes or local menu of this area, then say what the food in the photo is and how it tastes.',
+      building: 'Building or landmark photo: explain why this building or neighbourhood is famous (its history, its architecture, what it is used for today).',
+      scenery: 'Scenery, sea or street photo: describe the area\'s signature nature or walking course and what goes well with it nearby.',
+      text: 'Sign, menu or lettering photo: read the letters in the photo out loud, translate them into the answer language, show the original and the translation shortly side by side, and then explain what it means — what the dish or item is, its ingredients and taste, how locals eat or use it, how to read the price as written, and anything to be careful about.',
+      other: 'People, objects or anything else: keep it short and tell the local culture and everyday life story of this area.'
+    };
+    var KIND_ALIAS = { menu: 'text', sign: 'text', signboard: 'text', lettering: 'text' };
+    var kindKey = String(kind == null ? '' : kind);
+    if(KIND_ALIAS[kindKey]) kindKey = KIND_ALIAS[kindKey];
+    if(BRANCH[kindKey]){
+      s += '\n\nThis photo is: ' + BRANCH[kindKey];
+    }else{
+      s += '\n\nFirst decide what the main subject of the photo is, then follow exactly the one section that matches:'
+        + '\n· ' + BRANCH.food
+        + '\n· ' + BRANCH.building
+        + '\n· ' + BRANCH.scenery
+        + '\n· ' + BRANCH.text
+        + '\n· ' + BRANCH.other;
+    }
+    // 음식·건물은 근처 2~3곳을 붙이고, 글씨·메뉴판은 읽은 글자의 번역과 지식을 붙인다 (상호·영업 여부는 단정하지 않는다)
+    if(kindKey === 'food'){
+      s += '\nThen name 2 or 3 places nearby that are known for that food — shop name or street level only.';
+    }else if(kindKey === 'building'){
+      s += '\nThen introduce 2 or 3 sights near it, one short line each.';
+    }else if(kindKey === 'text'){
+      s += '\nIf it is a menu, pick 2 to 4 items and lay each one out as: original text — meaning — short explanation.'
+         + ' If a letter is blurry or cut off, do not guess: say that part is blurry and needs checking (확인 필요).';
+    }else{
+      s += '\nIf the photo is food, also name 2 or 3 places nearby known for that food; if it is a building, also introduce 2 or 3 sights near it — shop name or street level only.'
+         + ' If it is a sign or a menu, read the letters, translate them, and explain what they mean (for a menu, 2 to 4 items as original — meaning — explanation).';
+    }
     if(kind === 'live') s += '\nLive camera view: describe the main subject in the middle of the frame first.';
-    s += '\n\nIf the current location is known, suggest places to see or eat around it only within what you reasonably know. '
-       + 'You are not doing a live search, so say it is an estimate when you are not sure.';
+    // ③ 답변 순서 — 첫 문장(어디) → 지역 3~5문장 → 사진에 보이는 것 1~2문장
+    if(placeName || hasCoords){
+      s += '\n\nAfter the first sentence, write 3 to 5 sentences about that area itself (what it is known for, its food, and what to see or eat nearby), '
+         + 'then 1 or 2 sentences about what is actually visible in the photo.';
+    }else{
+      s += '\n\nWrite at least 8 sentences, in this order:'
+        + '\n1) What it is: its name and what kind of thing it is.'
+        + '\n2) Its history, background, or origin.'
+        + '\n3) Practical details for a traveler: price range, ingredients, how to eat, order or use it, opening hours if known, and cautions.'
+        + '\n4) What to see or eat nearby that goes well with it.';
+      s += '\n\nType-specific guidance:'
+        + '\nBuilding or historic site: the architectural style, when it was built, who built it and why, and what it is used for today.'
+        + '\nDish or menu: the dish name, its ingredients, how it tastes, the typical price, how to eat it, and the kind of local restaurant that is famous for it.'
+        + '\nSign or notice: what it means and what the traveler should be careful about.';
+    }
+    s += '\n\nUse only what you reasonably know about this area. You are not doing a live search, '
+       + 'so when you are not sure about a shop name or whether it is open right now, write 확인 필요 (or "needs checking") '
+       + 'instead of inventing it, and never claim a place is open now.';
+    s += '\nIf the area is unknown to you, explain the photo in general instead of guessing a region.';
     s += '\nIf you are not sure about something, say clearly that it is a guess instead of stating it as fact.';
     s += '\n\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, '
        + 'because this answer is read aloud. Separate sentences and items with plain line breaks only, and write plain sentences.';
-    s += '\n\n' + AI_MAP_INSTRUCTION;
+    // ④ 지도 — 사진 좌표가 있으면 그 지점을 정확히 찍는다 (지명보다 좌표 우선)
+    if(hasCoords){
+      s += '\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: '
+         + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5) + ']'
+         + ' — these are the photo\'s own coordinates, so the map pin lands exactly where it was taken. '
+         + 'Copy the numbers unchanged and add nothing else on that line.';
+    }else{
+      s += '\n\n' + AI_MAP_INSTRUCTION;
+    }
     return s;
   }
+  /* ==== /v124 photo prompt ==== */
+
+  /* ==== v124 map target — tests/album_v124.py 가 이 블록을 그대로 실행해 검사한다 ====
+     지도 검색어: ① 좌표가 있으면 'lat,lon' (핀이 정확히 꽃힌다) ② 좌표가 없고 지명만 있으면 지명 ③ 모델의 [MAP: …] */
+  function photoCoordsText(lat, lon){
+    var has = (typeof lat === 'number' && typeof lon === 'number' && isFinite(lat) && isFinite(lon));
+    if(!has) return '';
+    return Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5);
+  }
+  function photoMapQuery(coords, place, fromModel){
+    var c = String(coords == null ? '' : coords).trim();
+    if(c) return c;                                   // 사진 자체의 좌표가 가장 정확하다
+    var p = String(place == null ? '' : place).trim();
+    if(p) return p;
+    return String(fromModel == null ? '' : fromModel).trim();
+  }
+  /* ==== /v124 map target ==== */
 
   function askAi(question, opts){
     var q = (question || '').trim();
@@ -6755,10 +7004,16 @@
         + 'Question: ' + q;
     }
 
+    // v124: 사진에 찍힌 좌표·지명 — 지도 핀(좌표 우선)과 답변 첫 문장(어디서 찍었는지)에 함께 쓴다
+    var photoCoords = o.photo ? photoCoordsText(o.placeLat, o.placeLon) : '';
+    var photoPlace = o.photo ? String(o.place || '').trim() : '';
+
     callAiProvider(prompt, aiPhotoB64).then(function(ans){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
-      paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
+      // v124: 사진에 찍힌 좌표가 있으면 그 지점을 지도에 정확히 찍는다 (모델이 쓴 [MAP: …] 보다 우선)
+      var mapQ = photoMapQuery(photoCoords, photoPlace, parsed.query);
+      paintAiMapBtn(mapQ, photoPlace);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang); }
     }).catch(function(err){
@@ -7092,12 +7347,18 @@
   var mapToggleBtn = $('mapToggleBtn'), mapDrawer = $('mapDrawer'),
       mapQuery = $('mapQuery'), mapFrame = $('mapFrame'), mapExtLink = $('mapExtLink');
 
+  // v124: 지도 주소를 만드는 자리를 따로 둔다 — 좌표('35.87140,129.09150')도, 지명도 같은 규칙
+  function mapEmbedUrl(q){
+    var query = String(q == null ? '' : q).trim() || 'Seoul';
+    return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&hl=ko&output=embed';
+  }
+  function mapOpenUrl(q){
+    var query = String(q == null ? '' : q).trim() || 'Seoul';
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query);
+  }
   function loadMap(q){
-    var query = (q || '').trim() || 'Seoul';
-    var embedUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&hl=ko&output=embed';
-    var openUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query);
-    mapFrame.src = embedUrl;
-    mapExtLink.href = openUrl;
+    mapFrame.src = mapEmbedUrl(q);
+    mapExtLink.href = mapOpenUrl(q);
   }
 
   function openMap(){
@@ -7254,6 +7515,8 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content', dark ? '#000000' : '#FF6A18');
+    // v124: 테마가 바뀌어도 상단 라벨(오프라인팩·말 보정)을 다시 잰다
+    if(typeof paintAiCleanChip === 'function') paintAiCleanChip();
   }
   if(themeBtn){
     themeBtn.addEventListener('click', function(){
@@ -7265,6 +7528,12 @@
     });
   }
   paintTheme();
+  // v124: 화면 폭이 바뀌면(회전·창 크기·주소창 접힘) 상단 라벨을 다시 잰다 —
+  //   긴 라벨이 들어가면 글자로, 넘치면 짧은 라벨로 (가로 스크롤은 그대로)
+  try{
+    window.addEventListener('resize', function(){ if(typeof paintAiCleanChip === 'function') paintAiCleanChip(); });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(typeof paintAiCleanChip === 'function') paintAiCleanChip(); }, 250); });
+  }catch(e){}
 
   paintLangs();
   paintRecent();

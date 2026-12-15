@@ -45,6 +45,13 @@ def grab(tag):
     return html[start:end]
 
 
+def grab124(tag):
+    start = html.index('/* ==== ' + tag)
+    end = html.index('/* ==== /' + tag)
+    end = html.index('*/', end) + 2
+    return html[start:end]
+
+
 def grab120():
     start = html.index('/* ==== v120 lock silence')
     end = html.index('/* ==== /v120 lock silence')
@@ -385,8 +392,7 @@ WIRING = '\n'.join([
     func_src(html, 'startListen'),
     func_src(html, 'finishListenTranslation'),
     func_src(html, 'stopListen'),
-    func_src(html, 'wireMic'),
-    'wireMic(micBtn, "src");\nif(mic2) wireMic(mic2, "tgt");',
+    grab124('v124 hold release'),
     lock_handlers,
 ])
 
@@ -473,8 +479,9 @@ check('e_lock_off', got.get('e_lock_off') is False, repr(got.get('e_lock_off')))
 check('e_holding_sr', got.get('e_holding_sr') == 1, repr(got.get('e_holding_sr')))
 check('e_holding_locked', got.get('e_holding_locked') is False, 'holding 은 켜놓기가 아니다')
 check('e_hold_silence', got.get('e_hold_silence') == HOLD_MS, 'v121: 누르고 있는 동안 무음 %dms' % HOLD_MS)
-check('e_holding_no_wait', got.get('e_holding_no_wait') == [], 'holding 은 대기속도 타이머를 걸지 않는다')
-check('e_holding_restart', got.get('e_holding_restart') == [50], 'v121: 50ms 뒤 다시 듣는다')
+check('e_holding_no_wait', [d for d in (got.get('e_holding_no_wait') or []) if d < 14000] == [],
+      'holding 은 대기속도 타이머를 걸지 않는다 (v124: 15초 안전장치 제외)')
+check('e_holding_restart', [d for d in (got.get('e_holding_restart') or []) if d < 14000] == [50], 'v121: 50ms 뒤 다시 듣는다')
 check('e_holding_no_tr', got.get('e_holding_no_tr') == 0, repr(got.get('e_holding_no_tr')))
 check('e_restart_silence', got.get('e_restart_silence') == HOLD_MS, '이어 듣기도 %d' % HOLD_MS)
 check('e_holding_immediate', got.get('e_holding_immediate') == 1, '떼면 onend 에서 바로 번역')
