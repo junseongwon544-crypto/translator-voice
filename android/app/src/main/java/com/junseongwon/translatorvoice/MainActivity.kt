@@ -152,9 +152,13 @@ class MainActivity : Activity() {
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
         const val MAX_BRIDGE_REPAIRS = 2    // v128: 한 화면에서 다리를 다시 붙이는 최대 횟수
         // v128: 페이지가 보는 다리가 진짜 살아 있는지 (bridge + page 쪽 표시까지) 한 번에 확인
+        // v129: 거기에 더해 화면 쪽 부트(2번 스크립트)가 끝까지 실행됐는지(window.__bootDone)까지
+        //   본다. 부트가 중간에 JS 오류로 죽으면 다리가 살아 있어도 화면은 무료판(💎 Pro Upgrade)
+        //   처럼 굳고 버튼이 먹통이 되므로, 그때도 '끊김'으로 보고 페이지를 다시 띄워 되살린다.
         const val BRIDGE_ALIVE_JS =
             "(function(){ try { return !!(window.AndroidBridge && typeof window.AndroidBridge.ping === 'function' " +
-                "&& window.AndroidBridge.ping() === 'ok' && window.AndroidNative && window.AndroidNative.ok); } catch(e){ return false; } })()"
+                "&& window.AndroidBridge.ping() === 'ok' && window.AndroidNative && window.AndroidNative.ok " +
+                "&& window.__bootDone === true); } catch(e){ return false; } })()"
     }
 
     // =====================================================================

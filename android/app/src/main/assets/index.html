@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FF6A18">
 <script>try{var _t=localStorage.getItem('theme_v1');if(_t==='dark'||_t==='light'){document.documentElement.setAttribute('data-theme',_t);}}catch(e){}</script>
+<!-- v129: 부트 중에 난 JS 오류를 모아 둔다 — 2번 스크립트 블록이 중간에 죽어도 원인이 화면에 남는다 -->
+<script>
+window.__jbErrors = [];
+window.addEventListener('error', function(e){
+  try{ window.__jbErrors.push((e.message||'err') + '@' + (e.lineno||0)); }catch(_){}
+});
+window.addEventListener('unhandledrejection', function(e){
+  try{ window.__jbErrors.push('rej:' + ((e.reason&&e.reason.message)||e.reason||'')); }catch(_){}
+});
+</script>
 <title>June bee 🐝 준비된 해외여행 · 말하면 바로 번역</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23FF6A18'/%3E%3Cpath d='M44 44C32 28 18 34 23 48c4 9 15 8 21 2zM64 44c12-16 26-10 21 4-4 9-15 8-21 2z' fill='%23FFF8EB'/%3E%3Cpath d='M47 33q-5-10-10-9M61 33q5-10 10-9' stroke='%23231F20' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='37' cy='24' r='3' fill='%23231F20'/%3E%3Ccircle cx='71' cy='24' r='3' fill='%23231F20'/%3E%3Cpath d='M50 79l4 8 4-8z' fill='%23231F20'/%3E%3Cpath d='M54 32c12 0 20 10 20 24s-8 24-20 24-20-10-20-24 8-24 20-24z' fill='%23FFD426'/%3E%3Crect x='35' y='51' width='38' height='6' fill='%23231F20'/%3E%3Cpath d='M36 63h36l-2 6H38z' fill='%23231F20'/%3E%3Ccircle cx='47' cy='42' r='3' fill='%23231F20'/%3E%3Ccircle cx='61' cy='42' r='3' fill='%23231F20'/%3E%3Ccircle cx='42' cy='46' r='2.5' fill='%23FF8A4C'/%3E%3Ccircle cx='66' cy='46' r='2.5' fill='%23FF8A4C'/%3E%3C/svg%3E">
 <style>
@@ -1085,6 +1095,78 @@
     });
   }
 })();
+
+/* ==== v129 boot selfcheck — tests/bridge_v129.py 가 이 블록을 그대로 실행해 검사한다 ====
+   2번 <script> 블록이 중간에 JS 오류로 멈추면 [자주 쓰는 말]·[방금 한 말]·버튼이 하나도
+   안 붙은 채 화면만 멀쩡해 보이고, 앱인데도 💎 Pro Upgrade(무료판) 화면처럼 보인다.
+   그래서 1.5초 뒤에 앱(WebView) 안에서 스스로 점검하고, 문제가 있으면 화면 맨 아래에
+   빨간 배지로 원인을 남긴다 (스크린샷만 찍으면 보인다).
+   웹 무료판(junseongwon544-crypto.github.io)에서는 inAppShell() 이 false 라 절대 뜨지 않는다. */
+(function(){
+  function inAppShell(){
+    try{ if(typeof location !== 'undefined' && location && location.hostname === 'appassets.androidplatform.net') return true; }catch(e){}
+    try{ var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) || ''; if(ua.indexOf('TranslatorVoiceApp') !== -1) return true; }catch(e){}
+    return false;
+  }
+  function bridgeOk(){
+    try{ var n = window.AndroidNative; return !!(n && n.ok); }catch(e){ return false; }
+  }
+  function diagCode(){
+    try{ var n = window.AndroidNative; return (n && n._diag) ? String(n._diag) : 'unknown'; }catch(e){ return 'unknown'; }
+  }
+  /** 부트가 끝나기 전(__jbBootErrCount)까지 쌓인 오류만 본다 — 부트 뒤의 지연 오류까지 배지로 만들지 않는다 */
+  function bootErrText(){
+    var list = null, limit = -1;
+    try{
+      list = window.__jbErrors || null;
+      if(typeof window.__jbBootErrCount === 'number') limit = window.__jbBootErrCount;
+    }catch(e){}
+    if(!list || !list.length) return '';
+    var n = (limit >= 0) ? Math.min(limit, list.length) : list.length;
+    var out = [];
+    for(var i = 0; i < n && out.length < 4; i++) out.push(String(list[i]));
+    return out.join('; ');
+  }
+  function upgradeShown(){
+    try{ var b = document.getElementById('footerUpgradeBtn'); return !!(b && !b.hidden); }catch(e){ return false; }
+  }
+  function paintBootDiag(text){
+    try{
+      var old = document.getElementById('bridgeDiag');
+      if(old && old.parentNode) old.parentNode.removeChild(old);
+    }catch(e){}
+    try{
+      var d = document.createElement('div');
+      d.id = 'bridgeDiag';
+      d.textContent = text;
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:4px;z-index:99999;' +
+        'font-family:monospace;font-size:10px;line-height:1.25;color:#E24A3B;' +
+        'background:rgba(255,255,255,.94);border:1px solid #E24A3B;border-radius:8px;' +
+        'padding:3px 6px;text-align:center;pointer-events:none';
+      document.body.appendChild(d);
+    }catch(e){}
+  }
+  /** 앱(WebView) 안에서만 돈다. 문제가 있으면 하단 배지를 그리고 true 를 돌려준다 */
+  function selfCheck(final){
+    if(!inAppShell()) return false;
+    var boot = window.__bootDone === true;
+    var ok = bridgeOk(), diag = diagCode(), err = bootErrText(), up = upgradeShown();
+    var text = '⚠️ 진단: boot=' + (boot ? 1 : 0) + ' ok=' + (ok ? 1 : 0) + ' diag=' + diag + ' err=' + err;
+    try{ window.__jbBootDiag = text; }catch(e){}
+    if(boot && ok && !err && !up) return false;
+    // 부트가 아직 안 끝났을 뿐일 수 있으니(느린 폰) 한 번만 더 기다려 본다
+    if(!boot && !err && !up && !final){
+      try{ setTimeout(function(){ try{ selfCheck(true); }catch(e){} }, 2500); }catch(e){}
+      return false;
+    }
+    try{ window.__jbBootBadge = text; }catch(e){}
+    paintBootDiag(text);
+    return true;
+  }
+  try{ window.__jbSelfCheck = selfCheck; }catch(e){}
+  try{ setTimeout(function(){ try{ selfCheck(false); }catch(e){} }, 1500); }catch(e){}
+})();
+/* ==== /v129 boot selfcheck ==== */
 </script>
 
 <script>
@@ -1264,6 +1346,24 @@
   }
 
   var $ = function(id){ return document.getElementById(id); };
+  /* ==== v129 safe wiring — tests/bridge_v129.py 가 이 블록을 실행해 검사한다 ====
+     부트 중 화면 요소가 없거나 리스너를 붙이다 예외가 나면 2번 <script> 가 거기서 통째로
+     죽어, 자주 쓰는 말·방금 한 말·나머지 버튼이 하나도 안 붙은 채 화면만 멀쩡해 보인다.
+     그런 배선은 실패를 __jbErrors 에 남기고 부트를 계속 진행시킨다 (정상일 때 동작은 같다). */
+  function jbNote(msg){
+    try{ (window.__jbErrors = window.__jbErrors || []).push(String(msg)); }catch(e){}
+  }
+  function jbWireEl(el, ev, fn){
+    if(!el || !el.addEventListener){ jbNote('missing:' + ev); return null; }
+    try{ el.addEventListener(ev, fn); }catch(e){ jbNote('on:' + ev + ':' + ((e && e.message) || e)); }
+    return el;
+  }
+  function jbWire(id, ev, fn){
+    var el = $(id);
+    if(!el || !el.addEventListener){ jbNote('missing:' + id); return null; }
+    return jbWireEl(el, ev, fn);
+  }
+  /* ==== /v129 safe wiring ==== */
   // 안드로이드 앱 안에서만 값이 들어온다 (웹에서는 null → 기존 방식 그대로)
   var AND = (window.AndroidNative && window.AndroidNative.ok) ? window.AndroidNative : null;
 
@@ -1860,7 +1960,7 @@
     }
   }
 
-  langSearch.addEventListener('input', function(){ renderAllLangs(langSearch.value); });
+  jbWireEl(langSearch, 'input', function(){ renderAllLangs(langSearch.value); });
 
   function openSheet(which){
     sheetFor = which;
@@ -1884,11 +1984,11 @@
   }
   function closeSheet(){ $('langPanel').hidden = true; }
 
-  $('srcBtn').addEventListener('click', function(){ openSheet('src'); });
-  $('tgtBtn').addEventListener('click', function(){ openSheet('tgt'); });
-  $('sheetClose').addEventListener('click', closeSheet);
+  jbWire('srcBtn', 'click', function(){ openSheet('src'); });
+  jbWire('tgtBtn', 'click', function(){ openSheet('tgt'); });
+  jbWire('sheetClose', 'click', closeSheet);
 
-  $('swapBtn').addEventListener('click', function(){
+  jbWire('swapBtn', 'click', function(){
     // 자동 대화 모드에서는 가운데 ⇄ 가 '턴 자동교대 ON/OFF' 스위치가 된다
     // (주황 = 자동교대 켜짐 / 회색 = 지금 언어로 고정)
     if(dialogOn){ toggleAutoTurn(); return; }
@@ -1915,7 +2015,7 @@
     translate();
   });
 
-  input.addEventListener('input', function(){ pristine=false; autoGrow(); schedule(); });
+  jbWireEl(input, 'input', function(){ pristine=false; autoGrow(); schedule(); });
   // 입력·번역 결과·영어 서브라인·감지 태그·대기 중인 번역을 한 번에 되돌린다
   function resetTranslationState(){
     seq++;
@@ -1929,13 +2029,13 @@
     detectTag.textContent = '';
     errEl.hidden = true;
   }
-  $('clearBtn').addEventListener('click', function(){
+  jbWire('clearBtn', 'click', function(){
     resetTranslationState();
     input.focus();
   });
 
   // ---- 복사 ----
-  $('copyBtn').addEventListener('click', function(){
+  jbWire('copyBtn', 'click', function(){
     var text = out.textContent || ''; if(!text) return;
     var ok = false;
     try{
@@ -1961,10 +2061,10 @@
     try{ localStorage.setItem('outsize_v1', String(outSize)); }catch(e){}
   }
   applyOutSize();
-  $('fontDown').addEventListener('click', function(){
+  jbWire('fontDown', 'click', function(){
     if(outSize > 18){ outSize = Math.max(18, outSize - 4); applyOutSize(); }
   });
-  $('fontUp').addEventListener('click', function(){
+  jbWire('fontUp', 'click', function(){
     if(outSize < 52){ outSize = Math.min(52, outSize + 4); applyOutSize(); }
   });
 
@@ -2166,7 +2266,7 @@
       paintStopBtns();
     });
   }
-  $('speakBtn').addEventListener('click', speakOut);
+  jbWire('speakBtn', 'click', speakOut);
 
   // ---- 누르고 말하기 (진짜 마이크) ----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -7521,8 +7621,8 @@
   mapToggleBtn.addEventListener('click', function(){
     if(mapDrawer.hidden) openMap(); else closeMap();
   });
-  $('mapCloseBtn').addEventListener('click', closeMap);
-  $('mapSearchBtn').addEventListener('click', function(){ loadMap(mapQuery.value); });
+  jbWire('mapCloseBtn', 'click', closeMap);
+  jbWire('mapSearchBtn', 'click', function(){ loadMap(mapQuery.value); });
   mapQuery.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); loadMap(mapQuery.value); } });
 
   // 🧭 길찾기: 앱(APK)에서는 구글 지도 앱을 바로 연다 (target=_blank·iframe 이 막히는 경우 대비)
@@ -7599,7 +7699,7 @@
       }
     });
   }
-  $('mapLocBtn').addEventListener('click', function(){
+  jbWire('mapLocBtn', 'click', function(){
     if(!navigator.geolocation){ toast('위치 기능을 쓸 수 없어요'); return; }
     navigator.geolocation.getCurrentPosition(function(pos){
       var coord = pos.coords.latitude.toFixed(5) + ',' + pos.coords.longitude.toFixed(5);
@@ -7684,6 +7784,12 @@
   dialogOn = true;
   listenLang = getDialogPair()[0];
   dialogLabel();
+  // v129: 2번 <script> 가 끝까지 실행됐다는 표시 — 앱(MainActivity)이 이 값으로
+  //       "다리가 살아 있는지"와 "화면이 다 그려졌는지"를 함께 본다.
+  //       여기까지 오지 못하면 부트가 중간에 죽은 것이라, 앱이 페이지를 다시 띄우고
+  //       그래도 안 되면 아래 v129 자가진단 배지가 화면에 원인을 남긴다.
+  window.__jbBootErrCount = (window.__jbErrors && window.__jbErrors.length) || 0;
+  window.__bootDone = true;
   setTimeout(dialogStart, 250);
 })();
 </script>
