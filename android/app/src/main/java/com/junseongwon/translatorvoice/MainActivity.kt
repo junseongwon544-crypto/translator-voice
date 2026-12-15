@@ -3,6 +3,7 @@ package com.junseongwon.translatorvoice
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -663,7 +664,43 @@ class MainActivity : Activity() {
         fun ping(): String = "ok"
 
         @JavascriptInterface
-        fun version(): Int = 2
+        fun version(): Int = 3
+
+        /**
+         * v119: 클립보드에 있는 글자(무료 Gemini 키)를 읽어 간다.
+         * 웹뷰의 navigator.clipboard.readText() 가 막혔을 때 '📋 붙여넣기' 가 이걸 쓴다.
+         * 클립보드 읽기는 주 스레드에서 해야 하므로 runOnUiThread 로 돌리고 결과를 기다린다.
+         */
+        @JavascriptInterface
+        fun readClipboard(): String {
+            if (Looper.myLooper() == Looper.getMainLooper()) return readClipboardNow()
+            val latch = java.util.concurrent.CountDownLatch(1)
+            var out = ""
+            ui.post {
+                try {
+                    out = readClipboardNow()
+                } catch (e: Exception) {
+                    out = ""
+                } finally {
+                    latch.countDown()
+                }
+            }
+            try {
+                latch.await(800, java.util.concurrent.TimeUnit.MILLISECONDS)
+            } catch (e: Exception) {
+                // 시간이 지나면 빈 값으로 넘긴다
+            }
+            return out
+        }
+
+        private fun readClipboardNow(): String = try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = cm.primaryClip
+            val item = if (clip != null && clip.itemCount > 0) clip.getItemAt(0) else null
+            item?.coerceToText(this@MainActivity)?.toString()?.trim() ?: ""
+        } catch (e: Exception) {
+            ""
+        }
 
         @JavascriptInterface
         fun ttsAvailable(): Boolean = ttsReady

@@ -94,6 +94,8 @@
     color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
     font-weight:700;cursor:pointer}
   .dlgauto.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff}
+  /* v119: 메인 화면 AI 보정 칩 — 켜져 있으면 색으로 표시 (끄면 회색) */
+  #aiCleanChip.on{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
   /* 앱(안드로이드)에서만 보이는 오프라인 팩 관리 */
   .offpack{margin-top:10px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:9px 11px}
   .offpack[hidden]{display:none}
@@ -489,8 +491,10 @@
   </header>
 
   <section class="panel">
-    <div id="inPanelTop" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+    <div id="inPanelTop" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
       <span id="inTurnLang" style="font-size:12.5px;font-weight:900;color:var(--accent-ink);background:var(--soft);padding:3px 9px;border-radius:999px">🇰🇷 한국어</span>
+      <!-- v119: 메인 화면 AI 보정 켜기/끄기 칩 — ⚙️ 설정의 AI 보정 토글과 같은 저장 키(ai_clean_ai_v1) -->
+      <button type="button" id="aiCleanChip" title="AI 로 말을 고쳐서 번역해요 · 눌러서 끄기" style="flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;transition:all .15s">🤖 AI 보정 켜짐</button>
     </div>
     <textarea id="input" rows="2" placeholder="하고 싶은 말을 적으세요"></textarea>
     <div class="panel-foot">
@@ -710,7 +714,29 @@
     <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 10px">음…·어…·그… 같은 군더더기와 같은 말 두 번을 지우고, 자주 쓰는 말과 비슷하게 들린 문장은 그 문장으로 맞춰요. 숫자·이름·뜻은 건드리지 않아요.</div>
     <button type="button" class="dlgauto" id="aiCleanBtn" style="margin-bottom:6px">🤖 AI로 말 고쳐서 번역 · 켜짐</button>
     <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.</div>
+    <button type="button" id="aiConnectRow" title="키 없이 자동 연결로 쓰고 있어요 · 눌러서 내 키 넣기" style="width:100%;margin:0 0 12px;border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer">🔗 AI 연결 · 자동 연결</button>
     <button type="button" class="proclose" id="setCloseBtn">닫기</button>
+  </div>
+</div>
+
+<!-- v119: 🔗 무료 AI 연결 — 첫 실행 안내(키가 없을 때 한 번) · ⚙️ 설정에서 다시 열기 -->
+<div class="promodal" id="aiConnectModal" hidden>
+  <div class="procard" style="max-height:86vh;overflow:auto">
+    <h3 id="aiConnectTitle">🔗 무료 AI 연결</h3>
+    <p id="aiConnectDesc" style="margin-bottom:10px">AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.</p>
+    <div id="aiConnectStep1" style="font-size:12.5px;line-height:1.5;color:var(--sub);margin:0 2px 6px">① 아래 <b>무료 키 만들기</b>를 눌러 구글 AI 스튜디오를 열어요</div>
+    <div id="aiConnectStep2" style="font-size:12.5px;line-height:1.5;color:var(--sub);margin:0 2px 6px">② <b>API 키 만들기</b>를 눌러 키를 복사해요</div>
+    <div id="aiConnectStep3" style="font-size:12.5px;line-height:1.5;color:var(--sub);margin:0 2px 8px">③ 여기 붙여넣고 <b>연결 확인</b>을 눌러요</div>
+    <div id="aiConnectNote" style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요</div>
+    <button type="button" id="aiConnectMakeBtn" class="dlgauto on" style="margin:0 0 10px;font-size:12.5px">🔑 무료 키 만들기</button>
+    <input id="aiConnectKeyInput" type="text" placeholder="여기에 키를 붙여넣어 주세요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font-family:inherit;font-size:12.5px;outline:none;margin-bottom:8px">
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button type="button" id="aiConnectPasteBtn" class="proclose" style="flex:1;margin:0;padding:10px;font-size:12.5px">📋 붙여넣기</button>
+      <button type="button" id="aiConnectCheckBtn" style="flex:1;border:0;margin:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:13px;font-weight:900;padding:11px 10px;cursor:pointer">연결 확인</button>
+    </div>
+    <div id="aiConnectStatus" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--card);border:1px solid var(--line);color:var(--ink)"></div>
+    <button type="button" id="aiConnectClearBtn" hidden style="width:100%;border:1px solid #E24A3B;background:transparent;color:#E24A3B;border-radius:12px;padding:9px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin-bottom:6px">🗑️ 내 키 지우기</button>
+    <button type="button" id="aiConnectLaterBtn" class="proclose" style="width:100%;border:0;background:transparent;color:var(--sub);text-decoration:underline;margin:0">나중에</button>
   </div>
 </div>
 
@@ -960,6 +986,11 @@
     } catch(e){}
     return false;
   };
+  // v119: 클립보드 글자 읽기 (무료 Gemini 키 붙여넣기) — 웹뷰 navigator.clipboard 가 막혔을 때 쓴다
+  Native.readClipboard = function(){
+    try { if(B.readClipboard) return String(B.readClipboard() || ''); } catch(e){}
+    return '';
+  };
 
   /* ---------- 음성인식 (Web Speech API 흉내) ---------- */
   if(Native.sr){
@@ -1014,9 +1045,9 @@
 <script>
 (function(){
   var UI_I18N = {
-    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구'
+    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🤖 AI 도우미', mid:'🔄 턴 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiCleanChipOn:'🤖 AI 보정 켜짐', aiCleanChipOff:'🤖 AI 보정 꺼짐', aiCleanOnToast:'🤖 AI 보정을 켰어요 · AI 가 말을 고쳐서 번역해요', aiCleanOffToast:'🤖 AI 보정을 껐어요 · 기기 안 보정만 해요', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 AI 연결 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
 },
-    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases'
+    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiCleanChipOn:'🤖 AI Fix On', aiCleanChipOff:'🤖 AI Fix Off', aiCleanOnToast:'🤖 AI fix is on now', aiCleanOffToast:'🤖 AI fix is off now', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 AI key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
 },
     th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน'
 },
@@ -1498,13 +1529,11 @@
     });
   }
 
-  // AI(gemini·openai·claude) 를 지금 쓸 수 있는지 — 온라인이고 키(또는 중계 서버 주소)가 있어야 한다.
-  // 자동 연결(AI_PROXY_URL)이 있으면 키가 없어도 true — AI 도우미·사진 글자 읽기가 바로 된다.
+  // AI(gemini·openai·claude) 를 지금 쓸 수 있는지 — 온라인이고 내 키(또는 앱의 중계 서버)가 있어야 한다.
+  // v119: 웹(무료)에서 키가 없으면 AI 기능은 잠긴다 (번역은 구글 번역·ML Kit 로 그대로 동작).
   function aiReady(){
     try{ if(navigator.onLine === false) return false; }catch(e){}
-    if(AI_PROXY_URL) return true;
-    var p = (typeof getAiProvider === 'function') ? getAiProvider() : 'gemini';
-    return !!(typeof getAiKey === 'function' && getAiKey(p));
+    return !!(typeof aiHasKey === 'function' && aiHasKey());
   }
 
   // 일반 번역에도 AI 를 먼저 태울지.
@@ -2460,6 +2489,8 @@
       b.classList.toggle('on', aiCleanPref);
       b.textContent = '🤖 AI로 말 고쳐서 번역 · ' + (aiCleanPref ? '켜짐' : '꺼짐');
     }
+    // v119: 메인 화면의 AI 보정 칩도 같은 값을 그린다
+    if(typeof paintAiCleanChip === 'function') paintAiCleanChip();
   }
   function setSpeechCleanOn(v){
     cleanSpeechPref = !!v;
@@ -3380,6 +3411,11 @@
     if(typeof paintAdBanner === 'function') paintAdBanner();   // 로고 옆 광고·협찬 배너 문구도 화면 언어로
     if(typeof paintLangs === 'function') paintLangs(true);
     if(typeof paintAutoRead === 'function') paintAutoRead();
+    // v119: 메인 화면 AI 보정 칩 · 🔗 AI 연결 줄 · 무료 AI 연결 화면 문구도 화면 언어로
+    if(typeof paintCleanSettings === 'function') paintCleanSettings();
+    if(typeof paintAiCleanChip === 'function') paintAiCleanChip();
+    if(typeof aiConnectRowPaint === 'function') aiConnectRowPaint();
+    if(typeof paintAiConnectText === 'function') paintAiConnectText();
     if(typeof dialogLabel === 'function') dialogLabel();
     if(typeof loadPhrasesPack === 'function'){
       var targetUi = uiLang;
@@ -5613,30 +5649,43 @@
       else if(!aiHasKey()){ /* 다시 입력 */ }
     });
   }
-  // 지금 답을 받을 수 있는 상태인가 — 자동 연결(AI_PROXY_URL)이 있으면 키 없이도 된다.
+  // 지금 답을 받을 수 있는 상태인가 — 내 키가 있거나, 앱(Pro)이라 중계 서버를 쓸 수 있을 때
   function aiHasKey(){
     var p = getAiProvider();
     return aiUsingProxy(p) || !!getAiKey(p);
   }
-  // 자동 연결로 답하는 상태인가 — Gemini 이거나, 이 AI 에 저장해 둔 키가 없을 때.
+  // 어디로 답을 받을까 — v119: 키가 있으면 내 키로 직접, 키가 없으면 앱(Pro)만 중계 서버.
+  // 웹(무료)에서 키가 없으면 중계 서버를 쓰지 않고 AI 기능만 잠근다 (번역은 그대로 동작).
   function aiUsingProxy(prov, key){
-    if(!AI_PROXY_URL) return false;
     var p = prov || getAiProvider();
     var k = (key == null) ? getAiKey(p) : key;
-    return p === 'gemini' || !k;
+    return aiUsingProxyOf(AI_PROXY_URL, p, k, aiIsApp());
   }
   function aiGeminiKeyPh(){
-    return AI_PROXY_URL ? 'Gemini API 키 (지금은 자동 연결 · 비워 두면 돼요)' : 'Gemini 무료 API 키';
+    if(!AI_PROXY_URL) return 'Gemini 무료 API 키';
+    return aiIsApp() ? 'Gemini API 키 (비워 두면 자동 연결 · ⚙️ 설정 → 🔗 AI 연결)'
+                     : 'Gemini 무료 API 키 (⚙️ 설정 → 🔗 AI 연결)';
   }
-  // 자동 연결 중이라는 걸 ⚙️ 설정 안에 초록색으로 알려 준다 (키를 넣지 않아도 된다는 안내)
+  // 지금 어느 쪽으로 연결돼 있는지 ⚙️ 설정 안에 알려 준다
+  //  · 내 키가 있으면 '내 Gemini 키로 직접 연결 중' · 앱+키 없음 '자동 연결 사용 중' · 웹+키 없음 'AI 연결 필요'
   function aiSyncAutoStatus(){
-    if(!aiUsingProxy()) return false;
-    var p = getAiProvider();
-    var txt = (p === 'gemini')
-      ? '✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)'
-      : '✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)';
-    aiSetConnStatus(txt, 'ok');
-    return true;
+    if(aiUsingProxy()){
+      var p = getAiProvider();
+      var txt = (p === 'gemini')
+        ? '✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)'
+        : '✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)';
+      aiSetConnStatus(txt, 'ok');
+      return true;
+    }
+    var prov = getAiProvider();
+    if(getAiKey(prov)){
+      aiSetConnStatus(prov === 'gemini' ? '✅ 내 Gemini 키로 직접 연결 중'
+                                        : ('✅ 내 ' + aiProviderName(prov) + ' 키로 직접 연결 중'), 'ok');
+      return true;
+    }
+    // 웹 무료 + 키 없음 — AI 기능만 잠겼다 (번역은 그대로)
+    aiSetConnStatus('🔗 AI 연결 필요 · 아래 🔗 AI 연결에서 무료 키를 넣으면 AI 를 써요', 'err');
+    return false;
   }
   // ⚙️ 설정을 닫고 카메라 · 앨범 · 라이브 화면으로
   function aiShowMain(){
@@ -5711,6 +5760,10 @@
         }
       }catch(e){}
       aiKeyShown = k;
+      // v119: 설정에서 직접 저장해도 메인 화면 칩·🔗 AI 연결 줄이 같이 바뀌게
+      try{ if(typeof paintAiCleanChip === 'function') paintAiCleanChip(); }catch(e){}
+      try{ if(typeof aiConnectRowPaint === 'function') aiConnectRowPaint(); }catch(e){}
+      try{ if(k && typeof aiOnboardMarked === 'function') aiOnboardMarked(); }catch(e){}
       if(!k){
         aiSetConnStatus('', null);
         toast(aiSyncAutoStatus() ? 'AI 키를 지웠어요 · 자동 연결로 계속 써요' : 'AI 키를 지웠어요');
@@ -5768,9 +5821,9 @@
       return err;
     }
     var req;
-    if(useProxy){
-      // 중계 서버는 자기 키(Gemini)로 답한다. Gemini 를 고른 경우와, 고른 AI 의 키가 없을 때만 여기로 온다.
-      req = fetch(AI_PROXY_URL, {
+    // 중계 서버 — 자기 키(Gemini)로 답한다. 키를 넣지 않은 사람의 기본값이고, 내 키가 막혔을 때의 폴백이다.
+    function proxyReq(){
+      return fetch(AI_PROXY_URL, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({provider: 'gemini', prompt: prompt, imageBase64: img})
@@ -5778,6 +5831,9 @@
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && (o.data.text || o.data.answer)) || '';
       });
+    }
+    if(useProxy){
+      req = proxyReq();
     }else if(prov === 'openai'){
       var oContent = [{type:'text', text: prompt}];
       if(img) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
@@ -5845,8 +5901,357 @@
         return t;
       });
     }
+    // v119: 내 키로 직접 부르다 401(키 오류)·403(권한)·429(한도)로 막히면 딱 한 번 중계 서버로 넘어간다
+    //       (키가 틀렸거나 구글 무료 한도를 다 써도 앱이 멈추지 않게). 그 밖의 오류는 그대로 전달한다.
+    if(!useProxy && AI_PROXY_URL){
+      req = req.catch(function(err){
+        if(!aiFallbackNeeded(err && err.status, err && (err.apiMessage || err.message))) throw err;
+        aiNoteProxyFallback();
+        return proxyReq();
+      });
+    }
     return req.then(function(t){ return String(t == null ? '' : t).trim(); });
   }
+
+  /* ==== v119 ai-connect — tests/connect_v119.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 결정(2026-12-15):
+       ① 각자 자기 Gemini 키로 부른다 — 키가 있으면 직접 호출, 없을 때만 중계 서버(키 없는 사람용 기본값)
+       ② 앱 첫 실행에 '🔗 무료 AI 연결' 화면 — 키를 넣고 완료하면 다시 뜨지 않는다
+       ③ 메인 화면에 '🤖 AI 보정' 켜기/끄기 칩 (⚙️ 설정의 같은 토글과 한 저장 키를 쓴다) */
+  var AI_CONNECT_URL = 'https://aistudio.google.com/apikey';
+  var AI_ONBOARD_FLAG = 'ai_onboard_done_v1';
+  var aiProxyFallbackNoted = false;
+  var aiConnectFromSettings = false;
+
+  // 어디로 답을 받을까 (준 2026-12-15 최종 확정)
+  //   · 내 키가 있으면 → 그 키로 직접 (false)
+  //   · 키가 없고 앱(Pro) → 중계 서버 (true)   ← 키 없는 사람용 기본값
+  //   · 키가 없고 웹(무료) → 중계 서버를 쓰지 않는다 → AI 기능만 잠금
+  function aiUsingProxyOf(proxyUrl, prov, key, isApp){
+    var k = (key == null) ? '' : String(key).trim();
+    if(k) return false;
+    return !!(proxyUrl && isApp);
+  }
+  // 앱(Pro)인가 — isProMode() 와 같은 기준(안드로이드 껍데기 또는 pro=1 미리보기)
+  function aiIsApp(){
+    try{
+      if(typeof AND !== 'undefined' && AND) return true;
+      if(typeof isProMode === 'function') return !!isProMode();
+    }catch(e){}
+    return false;
+  }
+  // 내 키가 있거나 앱(Pro)이라 중계 서버를 쓸 수 있으면 AI 사용 가능, 아니면 잠금
+  function aiUsableOf(proxyUrl, prov, key, isApp){
+    var k = (key == null) ? '' : String(key).trim();
+    if(k) return true;
+    return !!(proxyUrl && isApp);
+  }
+  function aiLocked(){
+    var p = (typeof getAiProvider === 'function') ? getAiProvider() : 'gemini';
+    var k = (typeof getAiKey === 'function') ? getAiKey(p) : aiStoredGeminiKey();
+    return !aiUsableOf(AI_PROXY_URL, p, k, aiIsApp());
+  }
+  // 내 키가 401(키 오류)·403(권한 없음)·429(한도)로 막혔을 때만 중계 서버로 한 번 넘어간다.
+  // Gemini 는 키가 틀렸을 때도 400 + API_KEY_INVALID 로 답하므로, 400 이어도 키 문제일 때만 넘어간다.
+  function aiFallbackNeeded(status, msg){
+    if(status === 401 || status === 403 || status === 429) return true;
+    if(status === 400 && /api[ _-]?key/i.test(String(msg == null ? '' : msg))) return true;
+    return false;
+  }
+  function aiNoteProxyFallback(){
+    try{ aiSetConnStatus('⚠️ 내 키로 연결이 안 돼 자동 연결로 답했어요', 'wait'); }catch(e){}
+    if(aiProxyFallbackNoted) return false;
+    aiProxyFallbackNoted = true;
+    try{ toast('내 키로 연결이 안 돼 자동 연결로 답했어요'); }catch(e){}
+    return true;
+  }
+
+  // 화면 문구는 기존 UI_I18N 을 쓴다 (없으면 한국어)
+  function aiUiText(k, fb){
+    try{ if(typeof uiT === 'function'){ var s = uiT(k); if(s) return s; } }catch(e){}
+    return fb;
+  }
+  function aiEl(id){ return (typeof $ === 'function') ? $(id) : null; }
+  function aiStoredGeminiKey(){
+    try{ return (localStorage.getItem('gemini_key_v1') || localStorage.getItem('ai_key_gemini') || '').trim(); }catch(e){ return ''; }
+  }
+  function aiOnboardFlagged(){ try{ return localStorage.getItem(AI_ONBOARD_FLAG) === '1'; }catch(e){ return false; } }
+  function aiOnboardMarked(){ try{ localStorage.setItem(AI_ONBOARD_FLAG, '1'); }catch(e){} }
+  // 첫 실행 안내를 띄울까 — 저장된 Gemini 키가 없고, 아직 '나중에'나 '연결'을 누른 적이 없을 때만
+  function aiOnboardNeeded(){
+    if(aiStoredGeminiKey()) return false;
+    return !aiOnboardFlagged();
+  }
+
+  // 모달 안쪽 작은 상태 줄
+  function aiConnectStatus(text, kind){
+    var st = aiEl('aiConnectStatus');
+    if(!st) return text || '';
+    if(!text){ st.hidden = true; st.textContent = ''; return ''; }
+    st.hidden = false;
+    st.textContent = text;
+    try{
+      st.style.borderColor = kind === 'ok' ? '#2FA36B' : (kind === 'err' ? '#E24A3B' : 'var(--line)');
+      st.style.background = kind === 'ok' ? 'rgba(47,163,107,.16)' : (kind === 'err' ? 'rgba(226,74,59,.16)' : 'var(--card)');
+      st.style.color = kind === 'ok' ? '#5BE0A0' : (kind === 'err' ? '#FFB4A8' : 'var(--ink)');
+    }catch(e){}
+    return text;
+  }
+  // 모달을 열 때 안쪽을 지금 키에 맞춘다 (저장된 키가 있으면 채워 두고 '키 지우기'를 보여 준다)
+  function aiOnboardPaint(){
+    var k = aiStoredGeminiKey();
+    var inp = aiEl('aiConnectKeyInput');
+    if(inp) inp.value = k;
+    var clearBtn = aiEl('aiConnectClearBtn');
+    if(clearBtn) clearBtn.hidden = !k;
+    aiConnectStatus('', null);
+    aiConnectRowPaint();
+    return k;
+  }
+  // ⚙️ 설정의 '🔗 AI 연결' 줄 — 지금 어느 쪽으로 연결돼 있는지 보여 준다
+  function aiConnectRowPaint(){
+    var row = aiEl('aiConnectRow');
+    if(!row) return '';
+    var k = aiStoredGeminiKey();
+    var state = k ? aiUiText('aiConnMine', '내 키로 연결 중')
+                  : (aiIsApp() ? aiUiText('aiConnAuto', '자동 연결') : aiUiText('aiConnNeed', 'AI 연결 필요'));
+    row.textContent = aiUiText('aiConnRow', '🔗 AI 연결') + ' · ' + state;
+    row.title = k ? '내 Gemini 키로 직접 연결하고 있어요 · 눌러서 바꾸기'
+                  : '눌러서 무료 키를 넣으면 AI 를 내 키로 써요 (번역은 키 없이도 그대로)';
+    return row.textContent;
+  }
+  function aiConnectOpen(fromSettings){
+    if(fromSettings){
+      aiConnectFromSettings = true;
+      var s = aiEl('setModal');
+      if(s) s.hidden = true;
+    }
+    aiOnboardPaint();
+    var m = aiEl('aiConnectModal');
+    if(!m) return false;
+    m.hidden = false;
+    return true;
+  }
+  // 닫기 — ⚙️ 설정에서 열었을 때는 설정 화면으로 돌아간다
+  function aiConnectClose(restore){
+    var m = aiEl('aiConnectModal');
+    if(m) m.hidden = true;
+    if(restore && aiConnectFromSettings){
+      var s = aiEl('setModal');
+      if(s) s.hidden = false;
+    }
+    aiConnectFromSettings = false;
+    aiConnectRowPaint();
+    // ⚙️ 설정의 연결 상태 문구·키 입력칸도 새 상태로 맞춘다
+    try{ if(typeof syncAiProviderUi === 'function') syncAiProviderUi(true); }catch(e){}
+    try{ if(typeof aiSyncAutoStatus === 'function') aiSyncAutoStatus(); }catch(e){}
+  }
+  function aiConnectSaveKey(key){
+    var k = String(key == null ? '' : key).trim();
+    if(!k) return false;
+    try{
+      localStorage.setItem('gemini_key_v1', k);
+      localStorage.setItem('ai_key_gemini', k);
+    }catch(e){}
+    aiOnboardMarked();
+    try{ if(typeof aiKeyShown !== 'undefined') aiKeyShown = k; }catch(e){}
+    try{ if(typeof aiKeyInput !== 'undefined' && aiKeyInput) aiKeyInput.value = k; }catch(e){}
+    aiConnectRowPaint();
+    try{ paintAiCleanChip(); }catch(e){}
+    return true;
+  }
+  function aiConnectForget(){
+    try{
+      localStorage.removeItem('gemini_key_v1');
+      localStorage.removeItem('ai_key_gemini');
+    }catch(e){}
+    aiOnboardMarked();
+    try{ if(typeof aiKeyShown !== 'undefined') aiKeyShown = ''; }catch(e){}
+    try{ if(typeof aiKeyInput !== 'undefined' && aiKeyInput) aiKeyInput.value = ''; }catch(e){}
+    try{ if(typeof aiSetConnStatus === 'function') aiSetConnStatus('', null); }catch(e){}
+    aiOnboardPaint();
+    try{ paintAiCleanChip(); }catch(e){}
+    try{ if(typeof aiSyncAutoStatus === 'function') aiSyncAutoStatus(); }catch(e){}
+    return true;
+  }
+  // 내 키가 진짜 되는지 — Gemini 모델 목록을 한 번 받아 본다 (200 이면 정상). done(ok, why) 로 알려 준다
+  function aiVerifyGeminiKey(key, done){
+    var k = String(key == null ? '' : key).trim();
+    function settle(ok, why){ try{ if(typeof done === 'function') done(ok, why || ''); }catch(e){} }
+    if(!k){ settle(false, 'no_key'); return false; }
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k);
+    try{
+      fetch(url, { method:'GET' }).then(function(r){
+        if(r && r.ok){ settle(true, ''); return; }
+        settle(false, 'HTTP ' + (r ? r.status : 0));
+      }, function(err){
+        settle(false, (err && err.message) || 'network');
+      });
+    }catch(e){ settle(false, (e && e.message) || 'network'); return false; }
+    return true;
+  }
+  // '연결 확인' — 성공하면 저장하고 모달을 닫는다
+  function aiConnectCheck(key, done){
+    var k = String(key == null ? ((aiEl('aiConnectKeyInput') || {}).value || '') : key).trim();
+    if(!k){
+      aiConnectStatus(aiUiText('aiConnectNoKey', '키를 먼저 붙여넣어 주세요'), 'err');
+      try{ toast(aiUiText('aiConnectBad', '키를 확인해 주세요')); }catch(e){}
+      if(typeof done === 'function') done(false);
+      return false;
+    }
+    aiConnectStatus(aiUiText('aiConnectChecking', '⏳ 키를 확인하고 있어요…'), 'wait');
+    aiVerifyGeminiKey(k, function(ok){
+      if(ok){
+        aiConnectSaveKey(k);
+        aiConnectStatus(aiUiText('aiConnectDone', '✅ 연결됐어요! 이제 내 키로 AI 를 써요'), 'ok');
+        try{ toast(aiUiText('aiConnectOkToast', '연결됐어요!')); }catch(e){}
+        if(typeof done === 'function') done(true);
+        // 성공 문구를 잠깐 보여 주고 닫는다
+        try{ setTimeout(function(){ aiConnectClose(true); }, 700); }catch(e){ aiConnectClose(true); }
+        return;
+      }
+      aiConnectStatus(aiUiText('aiConnectBad', '키를 확인해 주세요'), 'err');
+      try{ toast(aiUiText('aiConnectBad', '키를 확인해 주세요')); }catch(e){}
+      if(typeof done === 'function') done(false);
+    });
+    return true;
+  }
+  function aiConnectSetInput(v){
+    var inp = aiEl('aiConnectKeyInput');
+    var t = String(v == null ? '' : v).trim();
+    if(!t || !inp) return false;
+    inp.value = t;
+    return true;
+  }
+  // 📋 붙여넣기 — 웹은 navigator.clipboard, 앱은 네이티브 클립보드(AND.readClipboard)
+  function aiConnectPaste(){
+    function use(v){
+      if(!aiConnectSetInput(v)){
+        try{ toast(aiUiText('aiConnectPasteFail', '붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요')); }catch(e){}
+        return false;
+      }
+      aiConnectStatus(aiUiText('aiConnectPasted', '📋 붙여넣었어요 · 연결 확인을 눌러 주세요'), 'ok');
+      return true;
+    }
+    try{
+      if(typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText){
+        navigator.clipboard.readText().then(use, function(){ aiConnectPasteNative(use); });
+        return true;
+      }
+    }catch(e){}
+    return aiConnectPasteNative(use);
+  }
+  function aiConnectPasteNative(use){
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function'){
+        if(use(AND.readClipboard())) return true;
+      }
+    }catch(e){}
+    try{ toast(aiUiText('aiConnectPasteFail', '붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요')); }catch(e){}
+    return false;
+  }
+
+  // 메인 화면 '🤖 AI 보정' 칩 — ⚙️ 설정의 AI 보정 토글과 같은 저장 키(ai_clean_ai_v1)를 쓴다
+  //   웹(무료) + 키 없음이면 AI 가 잠겨 있으니 '🔗 AI 연결 필요'로 보이고, 누르면 무료 키 연결 화면을 연다
+  function paintAiCleanChip(){
+    var c = aiEl('aiCleanChip');
+    if(!c) return '';
+    if(aiLocked()){
+      var need = aiUiText('aiConnectNeed', '🔗 AI 연결 필요');
+      c.textContent = need;
+      c.title = 'AI 기능을 쓰려면 무료 키가 필요해요 · 눌러서 연결';
+      try{ if(c.classList) c.classList.remove('on'); }catch(e){}
+      return need;
+    }
+    var on = (typeof aiSpeechCleanOn === 'function') ? !!aiSpeechCleanOn() : true;
+    var txt = on ? aiUiText('aiCleanChipOn', '🤖 AI 보정 켜짐') : aiUiText('aiCleanChipOff', '🤖 AI 보정 꺼짐');
+    c.textContent = txt;
+    try{ if(c.classList) c.classList.toggle('on', on); }catch(e){}
+    c.title = on ? 'AI 로 말을 고쳐서 번역해요 · 눌러서 끄기' : 'AI 보정이 꺼져 있어요 · 눌러서 켜기';
+    return txt;
+  }
+  function toggleAiCleanChip(){
+    if(aiLocked()){
+      try{ toast(aiUiText('aiConnectNeedToast', 'AI 기능을 쓰려면 무료 키가 필요해요')); }catch(e){}
+      aiConnectOpen(false);
+      return false;
+    }
+    var was = (typeof aiSpeechCleanOn === 'function') ? !!aiSpeechCleanOn() : true;
+    if(typeof setAiSpeechCleanOn === 'function') setAiSpeechCleanOn(!was);  // → paintCleanSettings → paintAiCleanChip
+    paintAiCleanChip();
+    try{ toast(was ? aiUiText('aiCleanOffToast', '🤖 AI 보정을 껐어요 · 기기 안 보정만 해요')
+                   : aiUiText('aiCleanOnToast', '🤖 AI 보정을 켰어요 · AI 가 말을 고쳐서 번역해요')); }catch(e){}
+    return (typeof aiSpeechCleanOn === 'function') ? !!aiSpeechCleanOn() : !was;
+  }
+  // 화면 언어가 바뀌면 모달·설정 줄 문구를 다시 쓴다
+  function paintAiConnectText(){
+    var t = aiEl('aiConnectTitle');
+    if(t) t.textContent = aiUiText('aiConnectTitle', '🔗 무료 AI 연결');
+    var d = aiEl('aiConnectDesc');
+    if(d) d.textContent = aiIsApp()
+      ? aiUiText('aiConnectDescApp', '내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)')
+      : aiUiText('aiConnectDesc', 'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.');
+    var s1 = aiEl('aiConnectStep1');
+    if(s1) s1.textContent = aiUiText('aiConnectStep1', '① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요');
+    var s2 = aiEl('aiConnectStep2');
+    if(s2) s2.textContent = aiUiText('aiConnectStep2', '② API 키 만들기를 눌러 키를 복사해요');
+    var s3 = aiEl('aiConnectStep3');
+    if(s3) s3.textContent = aiUiText('aiConnectStep3', '③ 여기 붙여넣고 연결 확인을 눌러요');
+    var nt = aiEl('aiConnectNote');
+    if(nt) nt.textContent = aiUiText('aiConnectNote', '번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요');
+    var mk = aiEl('aiConnectMakeBtn');
+    if(mk) mk.textContent = aiUiText('aiConnectMake', '🔑 무료 키 만들기');
+    var ps = aiEl('aiConnectPasteBtn');
+    if(ps) ps.textContent = aiUiText('aiConnectPaste', '📋 붙여넣기');
+    var ck = aiEl('aiConnectCheckBtn');
+    if(ck) ck.textContent = aiUiText('aiConnectCheck', '연결 확인');
+    var lt = aiEl('aiConnectLaterBtn');
+    if(lt) lt.textContent = aiUiText('aiConnectLater', '나중에');
+    var cl = aiEl('aiConnectClearBtn');
+    if(cl) cl.textContent = aiUiText('aiConnectClear', '🗑️ 내 키 지우기');
+    var inp = aiEl('aiConnectKeyInput');
+    if(inp) inp.placeholder = aiUiText('aiConnectPh', '여기에 키를 붙여넣어 주세요');
+    aiConnectRowPaint();
+  }
+
+  (function wireAiConnect(){
+    if(typeof $ !== 'function') return;
+    var make = aiEl('aiConnectMakeBtn');
+    if(make) make.addEventListener('click', function(){
+      // 앱이면 폰의 브라우저로, 웹이면 새 창으로 연다
+      try{ if(typeof AND !== 'undefined' && AND && AND.openExternalUrl && AND.openExternalUrl(AI_CONNECT_URL)) return; }catch(e){}
+      try{ window.open(AI_CONNECT_URL, '_blank'); }catch(e){ try{ location.href = AI_CONNECT_URL; }catch(e2){} }
+    });
+    var paste = aiEl('aiConnectPasteBtn');
+    if(paste) paste.addEventListener('click', function(){ aiConnectPaste(); });
+    var check = aiEl('aiConnectCheckBtn');
+    if(check) check.addEventListener('click', function(){ aiConnectCheck(null); });
+    var later = aiEl('aiConnectLaterBtn');
+    if(later) later.addEventListener('click', function(){ aiOnboardMarked(); aiConnectClose(true); });
+    var clear = aiEl('aiConnectClearBtn');
+    if(clear) clear.addEventListener('click', function(){
+      aiConnectForget();
+      aiConnectStatus(aiUiText('aiConnectCleared', '키를 지웠어요 · 자동 연결로 계속 써요'), 'ok');
+    });
+    var modal = aiEl('aiConnectModal');
+    if(modal) modal.addEventListener('click', function(e){ if(e.target === modal){ aiOnboardMarked(); aiConnectClose(true); } });
+    var row = aiEl('aiConnectRow');
+    if(row) row.addEventListener('click', function(){ aiConnectOpen(true); });
+    var chip = aiEl('aiCleanChip');
+    if(chip) chip.addEventListener('click', function(){ toggleAiCleanChip(); });
+    var inp = aiEl('aiConnectKeyInput');
+    if(inp) inp.addEventListener('keydown', function(e){ if(e && e.key === 'Enter') aiConnectCheck(null); });
+    paintAiConnectText();
+    paintAiCleanChip();
+  })();
+
+  // 앱을 켜고 1~2초 뒤, 내 Gemini 키가 아직 없으면 '무료 AI 연결' 안내를 한 번 띄운다
+  try{
+    setTimeout(function(){
+      try{ if(typeof aiOnboardNeeded === 'function' && aiOnboardNeeded()) aiConnectOpen(false); }catch(e){}
+    }, 1500);
+  }catch(e){}
+  /* ==== /v119 ai-connect ==== */
 
   /* ==== v115 exif-gps helpers — tests/speech_v115.py 가 이 블록을 그대로 실행해 검사한다 ====
      사진(JPEG)의 EXIF 안 GPS 태그를 직접 읽는다. 외부 라이브러리는 쓰지 않는다. */
@@ -6056,7 +6461,9 @@
     var prov = getAiProvider();
     var key = getAiKey(prov);
 
-    if(!AI_PROXY_URL && !key){
+    if(!aiHasKey()){
+      // v119: 웹 무료는 잠금 — 키를 넣을 '무료 AI 연결' 화면으로
+      if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return; }
       aiShowSettings();
       toast('먼저 쓸 AI와 API 키를 정해 주세요');
       return;
@@ -6352,6 +6759,12 @@
   syncPhotoRow();
   var wasDialogOnBeforeAi = false;
   function openAiModal(){
+    // v119: 웹 무료에서 키가 없으면 AI 기능은 잠겨 있다 → '무료 AI 연결' 화면을 먼저 띄운다
+    if(typeof aiLocked === 'function' && aiLocked()){
+      try{ toast(uiT('aiConnectNeedToast') || 'AI 기능을 쓰려면 무료 키가 필요해요'); }catch(e){}
+      if(typeof aiConnectOpen === 'function') aiConnectOpen(false);
+      return;
+    }
     wasDialogOnBeforeAi = !!dialogOn;
     stopDialog();
     stopRecog();
