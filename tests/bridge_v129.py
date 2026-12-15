@@ -17,7 +17,7 @@
      (부트 미완료 · 부트 중 오류 · 다리 없음 · 무료판 화면 이 네 가지를 각각 확인)
   ③ 2번 블록 끝의 __bootDone 표시 · 배선(jbWire) 안전 가드
   ④ MainActivity.BRIDGE_ALIVE_JS 의 __bootDone 조건
-  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 131 / 1.3.1
+  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 132 / 1.3.2
 
   python3 tests/bridge_v129.py [index.html 경로]
 """
@@ -256,8 +256,8 @@ check('kt_v129_comment', 'v129' in kt[alive_i - 400:alive_i], 'v129 주석')
 sha_repo = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('index_same_asset', sha_repo == sha_asset, '%s / %s' % (sha_repo[:16], sha_asset[:16]))
-check('ver_code', 'versionCode = 131' in gradle, 'versionCode 131')
-check('ver_name', 'versionName = "1.3.1"' in gradle, 'versionName 1.3.1')
+check('ver_code', 'versionCode = 132' in gradle, 'versionCode 132')
+check('ver_name', 'versionName = "1.3.2"' in gradle, 'versionName 1.3.2')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

@@ -66,11 +66,11 @@ window.addEventListener('unhandledrejection', function(e){
      v123: 여백을 한 번 더 줄이고(좌우 패딩 4px, gap 3px) 📥 는 '팩', 🗺️ 는 '지도' 글자를 같이 보여 준다
      v125: 360dp(내용 폭 324px)에서 7개가 스크롤 없이 한 줄 — 좌우 패딩 3px, gap 2px, 라벨 10px,
            언어 선택은 지구 아이콘을 빼고 이름만. 320dp 같은 아주 좁은 폰만 가로 스크롤 폴백. */
-  .topacts{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:100%;
+  .topacts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:2px;width:100%;
     overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     scrollbar-width:none;-ms-overflow-style:none;padding:0}
-  /* v127: 상단 줄을 오른쪽에 붙인다 — 첫 버튼의 margin-left:auto 가 남는 폭을 먹는다.
-     (justify-content:flex-end 는 넘칠 때 왼쪽이 잘려 스크롤로도 못 가서 쓰지 않는다 — 넘치면 auto 가 0 이 된다) */
+  /* v127: 넘칠 때 왼쪽이 잘리지 않게 justify-content:flex-end 대신 첫 버튼에 margin-left:auto 를 썼다.
+     v132: 이제 남는 폭을 버튼들이 나눠 가지므로(아래 .topacts > * 규칙) 이 auto 는 0 이 된다 — 그대로 둬도 무해하다. */
   .topacts > :first-child{margin-left:auto}
   .topacts::-webkit-scrollbar{display:none}
   @media (max-width:430px){
@@ -82,6 +82,37 @@ window.addEventListener('unhandledrejection', function(e){
     font-size:10px;letter-spacing:-.2px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;
     justify-content:center;gap:2px;text-align:center;line-height:1;white-space:nowrap;overflow:hidden}
   select.mapbtn{appearance:none;-webkit-appearance:none;display:inline-block;padding:0 3px;text-align-last:center;font-size:10px;letter-spacing:-.2px;line-height:32px}
+  /* ==== v132 top full row ==== 준 요청(2026-12-15): "위에 오프라인팩 라인 한줄 꽉차게 만들어줘."
+     v127~v131 은 오른쪽에 붙어 있어 넓은 폰·웹에서 왼쪽이 비어 보였다.
+       · justify-content:space-between — 남는 폭을 버튼 **사이**에 고르게 나눈다
+       · .topacts > *{flex:1 0 auto} — 남는 폭을 버튼 **자신이** 똑같이 나눠 가져 한 줄이 좌우로 꽉 찬다
+         (shrink 0 이라 320dp 처럼 좁은 폰에서는 예전처럼 가로 스크롤 — 글자가 잘리지 않는다) */
+  .topacts > *{flex:1 0 auto;min-width:0}
+  /* ==== /v132 top full row ==== */
+  /* ==== v132 swipe hints css ==== 준 요청(2026-12-15): "오른쪽 왼쪽 양쪽화면 끝부분에 연하게
+     오른쪽 왼쪽으로 동그라미안에 화살표 모양 아이콘 표시해줄래? Ai도우미랑 대화 기능 알려주는."
+       · 왼쪽 끝 › 동그라미 = 왼쪽→오른쪽으로 밀면 🎙️ AI 음성 대화 (탭해도 열린다)
+       · 오른쪽 끝 ‹ 동그라미 = 오른쪽→왼쪽으로 밀면 🤖 AI 도우미 (탭해도 열린다)
+       · 안내일 뿐이라 아주 연하게(opacity .42) — 화면을 가리지 않지만 탭은 받는다
+       · z-index 30 — 시트(40)·모달(90/95)보다 아래라 어떤 창이 열려도 그 위로 떠오르지 않는다
+         (모달이 열리면 JS 가 hidden 으로 아예 숨긴다) */
+  .swipehint{position:fixed;top:50%;transform:translateY(-50%);z-index:30;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:0;margin:0;border:0;background:transparent;cursor:pointer;
+    opacity:.42;transition:opacity .18s;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none}
+  .swipehint:active{opacity:.75}
+  .swipehint[hidden]{display:none}
+  .swipehint .shcircle{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid rgba(127,127,127,.34);background:rgba(127,127,127,.13);
+    color:var(--sub);font-size:17px;font-weight:900;line-height:1}
+  .swipehint .sharrow{display:block;margin-top:-2px}
+  .swipehint .shlabel{font-size:8px;font-weight:900;letter-spacing:-.2px;color:var(--sub);line-height:1}
+  .swipehint.left{left:2px}
+  .swipehint.right{right:2px}
+  /* 가로로 눕힌 작은 화면에서는 자리를 비켜 준다 */
+  @media (max-height:420px){ .swipehint{display:none} }
+  /* ==== /v132 swipe hints css ==== */
   /* v125: 글자 없이 이모지만 있는 버튼은 좌우 여백을 2px 로 (글자 버튼보다 2px 씩 좁게) */
   #themeBtn,#helpBtn,#setBtn{padding:0 2px;}
   /* v125: 언어 선택 폭을 '지금 고른 언어' 이름에 맞추려고 재는 자 — 화면 밖에 두고 폭만 잰다 */
@@ -113,7 +144,7 @@ window.addEventListener('unhandledrejection', function(e){
   .dlgauto.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff}
   /* v119: 메인 화면 AI 보정 칩 — 켜져 있으면 색으로 표시 (끄면 회색)
      v121: 상단 한 줄에 들어가게 아이콘 + 짧은 상태만 (전체 설명은 title·aria-label) */
-  #aiCleanChip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--sub);
+  #aiCleanChip{flex:1 0 auto;border:1px solid var(--line);background:transparent;color:var(--sub);
     border-radius:10px;padding:0 3px;height:34px;min-height:34px;font-family:inherit;font-size:10px;letter-spacing:-.2px;
     font-weight:900;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;
     justify-content:center;gap:2px;line-height:1;transition:all .15s}
@@ -469,6 +500,20 @@ window.addEventListener('unhandledrejection', function(e){
 </style>
 </head>
 <body>
+<!-- ==== v132 swipe hints markup — 화면 좌우 끝 연한 동그라미 안내 (밀지 않아도 탭하면 열린다) ====
+     · 왼쪽 끝 › = 🎙️ AI 음성 대화 · 오른쪽 끝 ‹ = 🤖 AI 도우미
+     · <button> 이 아니라 <div> 라서 손날 스와이프를 막지 않는다 (AI_SWIPE_BLOCK_TAGS) -->
+<div class="swipehint left" id="swipeHintLeft" role="button" tabindex="0"
+     aria-label="왼쪽에서 오른쪽으로 밀면 AI 음성 대화 · 눌러도 열려요"
+     title="왼쪽에서 오른쪽으로 밀거나 눌러서 🎙️ AI 음성 대화">
+  <span class="shcircle"><span class="sharrow">›</span></span><span class="shlabel">대화</span>
+</div>
+<div class="swipehint right" id="swipeHintRight" role="button" tabindex="0"
+     aria-label="오른쪽에서 왼쪽으로 밀면 AI 도우미 · 눌러도 열려요"
+     title="오른쪽에서 왼쪽으로 밀거나 눌러서 🤖 AI 도우미">
+  <span class="shcircle"><span class="sharrow">‹</span></span><span class="shlabel">AI</span>
+</div>
+<!-- ==== /v132 swipe hints markup ==== -->
 <div class="wrap">
   <header>
     <div class="brand">
@@ -2745,6 +2790,59 @@ window.addEventListener('unhandledrejection', function(e){
   }
   /* ==== /v118 speech-clean helpers ==== */
 
+  /* ==== v124 top labels — tests/topbar_v124.py 가 이 블록을 그대로 실행해 검사한다 ====
+     v132: 이 블록은 부트 초기화(v118 clean-settings 의 wireCleanSettings → paintCleanSettings
+           → paintAiCleanChip → fitAiChip → aiChipLabels)보다 **먼저** 실행되어야 한다.
+           v131 까지는 3853행에 있어서, 그보다 앞선 2810행의 첫 호출 때
+           var AI_CHIP_LONG_KO 만 호이스팅된 상태(undefined)라 pack.off 에서 TypeError →
+           2번 <script> 전체가 멈췄다 (실기기 진단 err=...@3865).
+     준 요청(2026-12-15): 상단 한 줄 라벨
+       · 📥 버튼은 아이콘만으로 정체를 알기 어렵다 — '📥 오프라인팩' 글자까지 보여 준다 (앱·웹 동일)
+       · 한 줄에 여백이 남으면 🤖 칩도 '🤖 말 보정 켜짐 / 꺼짐' 글자로, 좁으면 '🤖 켜짐' 짧은 라벨로
+         (넘칠 때는 지금처럼 nowrap + 가로 스크롤 — 라벨을 줄여 두 줄로 만들지 않는다) */
+  var AI_CHIP_LONG_KO = { on: '🤖 말 보정 켜짐', off: '🤖 말 보정 꺼짐' };
+  var AI_CHIP_LONG_EN = { on: '🤖 Fix on', off: '🤖 Fix off' };
+  function packTopLabel(){
+    var word = '';
+    try{ word = (typeof uiT === 'function') ? (uiT('offline') || '') : ''; }catch(e){ word = ''; }
+    return '📥 ' + (word || '오프라인팩');
+  }
+  function aiChipLabels(on){
+    var short = '';
+    try{ short = aiUiText(on ? 'aiCleanChipOn' : 'aiCleanChipOff', on ? '🤖 켜짐' : '🤖 꺼짐'); }catch(e){ short = ''; }
+    if(!short) short = on ? '🤖 켜짐' : '🤖 꺼짐';
+    // v132: 부트 순서가 어긋나 AI_CHIP_LONG_KO/EN 이 아직 없을 때(호이스팅 단계)도 여기서 죽지 않는다.
+    //       v131 까지는 이 줄이 undefined 를 받아 바로 아래 pack.off 에서 TypeError 가 나
+    //       2번 <script> 가 통째로 멈췄다 (3865줄 멈춤 버그).
+    var pack = ((typeof uiLang === 'undefined') || uiLang === 'ko')
+      ? (AI_CHIP_LONG_KO || { on: '🤖 말 보정 켜짐', off: '🤖 말 보정 꺼짐' })
+      : (AI_CHIP_LONG_EN || { on: '🤖 Fix on', off: '🤖 Fix off' });
+    return { short: short, long: on ? pack.on : pack.off };
+  }
+  function topActsBar(){
+    try{ return (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('.topacts') : null; }
+    catch(e){ return null; }
+  }
+  // 상단 줄이 넘쳐 가로 스크롤이 생겼는지 (1px 은 반올림 여유)
+  function topActsOverflow(){
+    var bar = topActsBar();
+    if(!bar) return false;
+    var over = (bar.scrollWidth || 0) - (bar.clientWidth || 0);
+    return over > 1;
+  }
+  // 긴 라벨을 넣어 보고, 그때 줄이 넘치면 짧은 라벨로 되돌린다 (실제 글자 폭으로 잰다)
+  function fitAiChip(on){
+    var lab = aiChipLabels(on);
+    var c = (typeof aiEl === 'function') ? aiEl('aiCleanChip') : null;
+    if(!c) return lab.short;
+    c.textContent = lab.short;
+    if(lab.long === lab.short) return lab.short;
+    c.textContent = lab.long;
+    if(topActsOverflow()){ c.textContent = lab.short; return lab.short; }
+    return lab.long;
+  }
+  /* ==== /v124 top labels ==== */
+
   /* ==== v118 clean-settings — tests/clean_v118.py 가 이 블록도 실행해 토글을 확인한다 ==== */
   // ai_clean_v1     : 말 보정(기기 안 · 무료·오프라인) — 기본 켜짐
   // ai_clean_ai_v1  : AI 로 말 고쳐서 번역 — v127부터 기본 꺼짐 (준이 2026-12-15 결정 · 켜면 '1', 끄면 '0')
@@ -3845,48 +3943,6 @@ window.addEventListener('unhandledrejection', function(e){
       return pack;
     }).catch(function(){ UI_I18N[code] = UI_I18N.en; return UI_I18N.en; });
   }
-  /* ==== v124 top labels — tests/topbar_v124.py 가 이 블록을 그대로 실행해 검사한다 ====
-     준 요청(2026-12-15): 상단 한 줄 라벨
-       · 📥 버튼은 아이콘만으로 정체를 알기 어렵다 — '📥 오프라인팩' 글자까지 보여 준다 (앱·웹 동일)
-       · 한 줄에 여백이 남으면 🤖 칩도 '🤖 말 보정 켜짐 / 꺼짐' 글자로, 좁으면 '🤖 켜짐' 짧은 라벨로
-         (넘칠 때는 지금처럼 nowrap + 가로 스크롤 — 라벨을 줄여 두 줄로 만들지 않는다) */
-  var AI_CHIP_LONG_KO = { on: '🤖 말 보정 켜짐', off: '🤖 말 보정 꺼짐' };
-  var AI_CHIP_LONG_EN = { on: '🤖 Fix on', off: '🤖 Fix off' };
-  function packTopLabel(){
-    var word = '';
-    try{ word = (typeof uiT === 'function') ? (uiT('offline') || '') : ''; }catch(e){ word = ''; }
-    return '📥 ' + (word || '오프라인팩');
-  }
-  function aiChipLabels(on){
-    var short = '';
-    try{ short = aiUiText(on ? 'aiCleanChipOn' : 'aiCleanChipOff', on ? '🤖 켜짐' : '🤖 꺼짐'); }catch(e){ short = ''; }
-    if(!short) short = on ? '🤖 켜짐' : '🤖 꺼짐';
-    var pack = ((typeof uiLang === 'undefined') || uiLang === 'ko') ? AI_CHIP_LONG_KO : AI_CHIP_LONG_EN;
-    return { short: short, long: on ? pack.on : pack.off };
-  }
-  function topActsBar(){
-    try{ return (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('.topacts') : null; }
-    catch(e){ return null; }
-  }
-  // 상단 줄이 넘쳐 가로 스크롤이 생겼는지 (1px 은 반올림 여유)
-  function topActsOverflow(){
-    var bar = topActsBar();
-    if(!bar) return false;
-    var over = (bar.scrollWidth || 0) - (bar.clientWidth || 0);
-    return over > 1;
-  }
-  // 긴 라벨을 넣어 보고, 그때 줄이 넘치면 짧은 라벨로 되돌린다 (실제 글자 폭으로 잰다)
-  function fitAiChip(on){
-    var lab = aiChipLabels(on);
-    var c = (typeof aiEl === 'function') ? aiEl('aiCleanChip') : null;
-    if(!c) return lab.short;
-    c.textContent = lab.short;
-    if(lab.long === lab.short) return lab.short;
-    c.textContent = lab.long;
-    if(topActsOverflow()){ c.textContent = lab.short; return lab.short; }
-    return lab.long;
-  }
-  /* ==== /v124 top labels ==== */
 
   /* ==== v125 top fit — tests/topbar_v125.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-15): 360dp(갤럭시 S21)에서 상단 7개가 스크롤 없이 한 줄.
@@ -8215,6 +8271,90 @@ window.addEventListener('unhandledrejection', function(e){
     document.addEventListener('touchcancel', aiSwipeEnd, { passive: true });   // v131: 손날 터치 취소도 인정
   }catch(e){}
   /* ==== /v130 swipe gesture ==== */
+
+  /* ==== v132 swipe hints js — tests/swipe_hint_v132.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-15): "오른쪽 왼쪽 양쪽화면 끝부분에 연하게 오른쪽 왼쪽으로 동그라미안에
+     화살표 모양 아이콘 표시해줄래? Ai도우미랑 대화 기능 알려주는."
+       · 왼쪽 끝 › 동그라미(#swipeHintLeft)  — 탭하면 openAiVoiceModal (🎙️ AI 음성 대화)
+       · 오른쪽 끝 ‹ 동그라미(#swipeHintRight) — 탭하면 openAiModal (🤖 AI 도우미)
+       · 스와이프와 같은 두 기능을 알려 주는 안내라, 밀어도 되고 눌러도 된다
+       · 모달/시트가 하나라도 열려 있으면 hidden 으로 숨긴다 (겹쳐서 잘못 눌리지 않게)
+       · 안내 요소는 <div> 라 AI_SWIPE_BLOCK_TAGS(button·select·…)에 걸리지 않는다 —
+         동그라미 위에서 시작한 손날 스와이프도 그대로 동작한다 */
+  function swipeHintEl(which){
+    try{ return (typeof $ === 'function') ? $(which === 'left' ? 'swipeHintLeft' : 'swipeHintRight') : null; }
+    catch(e){ return null; }
+  }
+  // 모달·시트가 하나라도 열려 있나 (v130 스와이프 목록을 그대로 쓴다)
+  function swipeHintsHidden(){
+    try{ return (typeof aiSwipeModalOpen === 'function') ? !!aiSwipeModalOpen() : false; }
+    catch(e){ return false; }
+  }
+  // 값이 같으면 건드리지 않는다 — hidden 을 다시 쓰면 MutationObserver 가 또 돌기 때문
+  function setSwipeHintHidden(el, hide){
+    if(!el) return false;
+    try{ if(!!el.hidden !== !!hide){ el.hidden = !!hide; return true; } }catch(e){}
+    return false;
+  }
+  // 지금 상태를 반영한다 — 숨겼으면 true
+  function paintSwipeHints(){
+    var hide = swipeHintsHidden();
+    setSwipeHintHidden(swipeHintEl('left'), hide);
+    setSwipeHintHidden(swipeHintEl('right'), hide);
+    return hide;
+  }
+  // 동그라미를 눌렀을 때 — 'voice' | 'ai' | '' (창이 열려 있으면 아무 것도 하지 않는다)
+  function swipeHintTap(which){
+    if(paintSwipeHints()) return '';
+    try{
+      if(which === 'left'){
+        if(typeof aiSwipeOpenVoice === 'function') aiSwipeOpenVoice();
+        else if(typeof openAiVoiceModal === 'function') openAiVoiceModal();
+        return 'voice';
+      }
+      if(which === 'right'){
+        if(typeof aiSwipeOpenAssistant === 'function') aiSwipeOpenAssistant();
+        else if(typeof openAiModal === 'function') openAiModal();
+        return 'ai';
+      }
+    }catch(e){}
+    return '';
+  }
+  // 웹 접근성 — 포커스를 주고 Enter/Space 로도 열린다
+  function swipeHintKey(which){
+    return function(ev){
+      var k = (ev && (ev.key || ev.keyCode)) || '';
+      if(k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 13 || k === 32){
+        try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){}
+        swipeHintTap(which);
+      }
+    };
+  }
+  function wireSwipeHints(){
+    var l = swipeHintEl('left'), r = swipeHintEl('right');
+    if(typeof jbWireEl === 'function'){
+      jbWireEl(l, 'click', function(){ swipeHintTap('left'); });
+      jbWireEl(r, 'click', function(){ swipeHintTap('right'); });
+      jbWireEl(l, 'keydown', swipeHintKey('left'));
+      jbWireEl(r, 'keydown', swipeHintKey('right'));
+    }
+    paintSwipeHints();
+    return !!(l || r);
+  }
+  // 모달이 열리고 닫힐 때(hidden 속성 변화) 안내를 따라 숨기고 다시 보여 준다
+  function watchSwipeHints(){
+    try{
+      if(typeof MutationObserver === 'undefined') return false;
+      var body = document.body;
+      if(!body || !body.nodeType) return false;
+      var obs = new MutationObserver(function(){ try{ paintSwipeHints(); }catch(e){} });
+      obs.observe(body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+      return true;
+    }catch(e){ return false; }
+  }
+  wireSwipeHints();
+  watchSwipeHints();
+  /* ==== /v132 swipe hints js ==== */
 
   // ---- 반칸 구글 지도 ----
   var mapToggleBtn = $('mapToggleBtn'), mapDrawer = $('mapDrawer'),

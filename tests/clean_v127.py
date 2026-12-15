@@ -463,15 +463,18 @@ check('top_order', order == ['proBtn', 'uiLangSel', 'mapToggleBtn', 'themeBtn', 
 check('top_dark_after_map', order.index('themeBtn') == order.index('mapToggleBtn') + 1,
       '다크모드 아이콘이 지도 바로 오른쪽 (DOM·탭 순서)')
 topacts_rule = re.search(r'\.topacts\{([^}]*)\}', html).group(1)
+# v132: 준 요청("위에 오프라인팩 라인 한줄 꽉차게")으로 오른쪽 정렬을 버리고 한 줄을 좌우로 꽉 채운다
 check('top_right_aligned', 'justify-content:flex-end' in topacts_rule
-      or re.search(r'\.topacts > :first-child\{margin-left:auto\}', html) is not None,
-      '남는 폭은 왼쪽에 — 줄을 오른쪽으로 붙인다')
+      or re.search(r'\.topacts > :first-child\{margin-left:auto\}', html) is not None
+      or ('justify-content:space-between' in topacts_rule
+          and re.search(r'\.topacts > \*\{flex:1 0 auto', html) is not None),
+      '남는 폭은 버튼들이 나눠 가진다 (v132: 한 줄 꽉 차게 · 예전 v127 오른쪽 정렬도 인정)')
 check('top_scroll_kept', 'overflow-x:auto' in topacts_rule and 'flex-wrap:nowrap' in topacts_rule,
       '넘치면 그대로 가로 스크롤')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 131' in gradle, 'v131 (versionCode 131)')
-check('src_ver_name', 'versionName = "1.3.1"' in gradle, 'versionName 1.3.1')
+check('src_ver_code', 'versionCode = 132' in gradle, 'v132 (versionCode 132)')
+check('src_ver_name', 'versionName = "1.3.2"' in gradle, 'versionName 1.3.2')
 
 asset = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
 h1 = hashlib.sha256(open(DEFAULT, 'rb').read()).hexdigest()
