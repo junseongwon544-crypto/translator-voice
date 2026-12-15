@@ -12,7 +12,9 @@ import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.ExifInterface
 import android.location.Address
@@ -138,11 +140,31 @@ class MainActivity : Activity() {
 
     // ---- 블루투스 이어폰 우선 (기본 켜짐: 연결되어 있으면 마이크·스피커를 이어폰으로) ----
     @Volatile private var btPreferred = true
+    // v135: 이어폰 마이크(SCO 통화) 라우팅은 '듣는 동안'에만 건다.
+    //   앱을 켜 둔 내내 MODE_IN_COMMUNICATION 을 걸어 두면 이어폰이 HFP 통화 모드로 붙잡혀
+    //   A2DP 음악이 계속 멈춘다 — 그래서 평소에는 MODE_NORMAL 로 두고, 듣기 시작할 때만 켠다.
+    @Volatile private var btSessionActive = false      // 지금 이어폰 통화(SCO) 라우팅이 걸려 있는지
+    @Volatile private var btKeepSession = false        // 자동 대화·AI 음성 대화: 턴 사이에도 유지 (페이지가 알려 준다)
+    // ---- v135: 오디오 포커스 ----
+    //  자동 대화·AI 음성 대화에서는 AUDIOFOCUS_GAIN 으로 다른 앱의 음악을 확실히 멈춰 두고(음악 공존 없음),
+    //  수동 모드에서 잠깐 말할 때는 GAIN_TRANSIENT_EXCLUSIVE 로 짧게만 가져갔다가 다 들으면 바로 돌려준다.
+    private var focusRequest: AudioFocusRequest? = null
+    @Volatile private var focusHeld = false
+    private var focusKind = 0                          // 0 없음 · 1 일시(수동 듣기) · 2 상시(자동 대화·AI 음성 대화)
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS) {
+            // 전화 등 다른 앱이 가져갔다 — 표시만 내리고, 다음 듣기에서 다시 요청한다
+            focusHeld = false
+            focusKind = 0
+        }
+    }
 
     private companion object {
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
         const val REQ_BT = 2002
+        // v135: 이어폰 통화(SCO) 링크가 열릴 때까지 녹음을 조금 미룬다 (무음 PCM 방지)
+        const val BT_SETTLE_MS = 150L
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
@@ -574,8 +596,9 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
-        // 이어폰을 나중에 연결하고 돌아와도 이어폰 마이크·스피커로 잡히게
-        applyBluetoothRoute()
+        // v135: 돌아왔을 때는 통화(SCO) 라우팅을 걸지 않는다 — 앱을 켜 둔 동안 이어폰 음악이 계속 나오게.
+        //   이어폰 마이크는 실제로 '듣기를 시작할 때'(beginListen → acquireBluetoothMic)만 켠다.
+        releaseBluetoothMic(force = true)
         // 폰 블루투스가 켜졌는지 꺼졌는지 돌아올 때마다 페이지에 알려 준다
         registerBtReceiver()
         emitBtState()
@@ -602,6 +625,9 @@ class MainActivity : Activity() {
             // 무시
         }
         unregisterBtReceiver()
+        // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
+        releaseBluetoothMic(force = true)
+        abandonAudioFocus()
         super.onPause()
     }
 
@@ -628,20 +654,9 @@ class MainActivity : Activity() {
         pendingMediaRequest = null
         finishFileChooser(null)
         closeOcrClients()
-        try {
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                am?.clearCommunicationDevice()
-            } else {
-                @Suppress("DEPRECATION")
-                am?.stopBluetoothSco()
-                @Suppress("DEPRECATION")
-                am?.isBluetoothScoOn = false
-            }
-            am?.mode = AudioManager.MODE_NORMAL
-        } catch (e: Exception) {
-            // 무시
-        }
+        // v135: 창이 닫히면 이어폰 통화 라우팅·오디오 포커스도 함께 정리한다
+        releaseBluetoothMic(force = true)
+        abandonAudioFocus()
         try {
             tts?.stop()
             tts?.shutdown()
@@ -1156,7 +1171,8 @@ class MainActivity : Activity() {
         fun setBluetoothPreferred(enabled: Boolean): Boolean {
             btPreferred = enabled
             if (!enabled) {
-                ui.post { applyBluetoothRoute() }
+                // v135: 끄면 지금 걸려 있는 이어폰 통화 라우팅도 바로 풀어 기본 스피커·마이크로 돌린다
+                ui.post { releaseBluetoothMic(force = true) }
                 return true
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -1165,8 +1181,31 @@ class MainActivity : Activity() {
                 ui.post { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT) }
                 return false
             }
-            ui.post { applyBluetoothRoute() }
+            // v135: 켜 두었다고 지금 라우팅을 걸지 않는다 — 듣기 시작할 때(beginListen)만 이어폰 마이크를 켜서
+            //   평소에는 이어폰 음악이 계속 나오게 한다.
+            WhisperSpeech.bluetoothMic = false
             return true
+        }
+
+        /**
+         * v135: 자동 대화 모드(dialogOn) · AI 음성 대화(aiVoiceActive)처럼 턴을 이어서 듣는 중에는
+         * 이어폰 마이크(SCO)를 턴 사이에 끊지 말고 유지한다. 수동 모드로 돌아오면 페이지가 false 로 알려 주고,
+         * 그때 바로 MODE_NORMAL 로 풀어 이어폰 음악이 다시 나온다.
+         */
+        @JavascriptInterface
+        fun setBluetoothKeep(on: Boolean) {
+            btKeepSession = on
+            if (on) {
+                // v135: 자동 대화·AI 음성 대화에서는 다른 앱의 음악을 확실히 멈춘다 (상시 포커스 + 통화 라우팅 유지)
+                ui.post { requestAudioFocus(permanent = true) }
+                return
+            }
+            ui.post {
+                // v135: 수동 모드로 돌아오면 포커스를 반납해 음악이 다시 나오게 한다
+                abandonAudioFocus()
+                // 녹음 중이면 그 문장이 끝날 때(onEnd) 라우팅이 풀린다 — 듣던 소리를 중간에 끊지 않는다
+                if (speech?.isRunning != true) releaseBluetoothMic()
+            }
         }
 
         /** 상단 ᛒ: 기기 블루투스 설정을 바로 열고, 연결되면 이어폰 마이크·스피커로 잡는다. */
@@ -1184,7 +1223,6 @@ class MainActivity : Activity() {
                     Log.w(TAG, "블루투스 설정 열기 실패: ${e.message}")
                     emit("intent", "kind" to "bluetooth", "ok" to false)
                 }
-                applyBluetoothRoute()
             }
         }
 
@@ -1415,6 +1453,8 @@ class MainActivity : Activity() {
                     // 무시
                 }
                 destroyRecognizer()
+                // v135: 듣기를 그만두면 이어폰 통화 라우팅도 풀어 음악이 다시 나오게 한다
+                releaseBluetoothMic()
             }
         }
     }
@@ -1586,6 +1626,10 @@ class MainActivity : Activity() {
         }
         try {
             engine.setSpeechRate(0.9f)
+            // v135: 수동 모드에서는 읽어 주기를 일반 미디어(A2DP)로 보낸다 — 통화 모드가 아니므로
+            //   음악이 잠깐 작아졌다가 이어지고, 이어폰에서는 HFP 통화음이 아닌 깨끗한 소리로 나온다.
+            //   (자동 대화·AI 음성 대화에서는 마이크 링크를 유지해야 해서 여기서 풀지 않는다)
+            if (!btKeepSession) releaseBluetoothMic()
             val params = Bundle()
             params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
             val r = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
@@ -1611,6 +1655,12 @@ class MainActivity : Activity() {
         srGeneration++
         val gen = srGeneration
         srLangTag = if (langTag.isBlank()) "ko-KR" else langTag
+        // v135: 이어폰 마이크는 '듣는 동안'에만 켠다 — 여기서 라우팅을 걸고(MODE_IN_COMMUNICATION + SCO),
+        //   듣기가 끝나면 onEnd/onError/cancelListening 에서 바로 풀어(MODE_NORMAL) 이어폰 음악이 다시 나온다.
+        acquireBluetoothMic()
+        // v135: 수동 모드의 짧은 듣기 — 듣는 동안에만 오디오 포커스를 잠깐 가져갔다가(음악 잠시 멈춤)
+        //   다 들으면 바로 돌려준다 (자동 대화·AI 음성 대화는 setBluetoothKeep 이 상시 포커스를 맡는다)
+        if (!btKeepSession) requestAudioFocus(permanent = false)
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
 
@@ -1650,11 +1700,15 @@ class MainActivity : Activity() {
 
             override fun onError(code: String, message: String) {
                 if (gen != srGeneration) return
+                releaseBluetoothMic()
                 emit("srError", "code" to code, "message" to message)
             }
 
             override fun onEnd() {
                 if (gen != srGeneration) return
+                // v135: 한 문장 들었으면 바로 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
+                //   (자동 대화·AI 음성 대화는 btKeepSession 이라 그대로 유지된다)
+                releaseBluetoothMic()
                 emit("srEnd")
             }
         })
@@ -1704,6 +1758,8 @@ class MainActivity : Activity() {
         srContinuing = continuing
         srWantInterim = wantInterim
         r.setRecognitionListener(listenerFor(gen))
+        // v135: 이어폰 마이크면 통화(SCO) 링크가 실제로 열린 뒤에 듣기를 시작한다 (무음으로 듣는 일 방지)
+        val startDelay = if (fresh) 0L else 90L
 
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
         // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
@@ -1741,7 +1797,7 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
             }
-        }, if (fresh) 0L else 90L)
+        }, if (WhisperSpeech.bluetoothMic) maxOf(startDelay, BT_SETTLE_MS) else startDelay)
     }
 
     private fun createRecognizer(): SpeechRecognizer? = try {
@@ -1836,6 +1892,8 @@ class MainActivity : Activity() {
                 else -> "other"
             }
             emit("srError", "code" to code, "raw" to error)
+            // v135: 이번 듣기가 끝났으면 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
+            releaseBluetoothMic()
             emit("srEnd")
         }
 
@@ -1849,6 +1907,8 @@ class MainActivity : Activity() {
             } else {
                 emit("srError", "code" to "no-speech")
             }
+            // v135: 한 문장 받아 적었으면 이어폰 통화 라우팅을 푼다 (음악 재생 재개)
+            releaseBluetoothMic()
             emit("srEnd")
         }
 
@@ -1958,7 +2018,10 @@ class MainActivity : Activity() {
                 resolvePendingMedia()
             }
             REQ_MEDIA -> resolvePendingMedia()
-            REQ_BT -> applyBluetoothRoute()
+            REQ_BT -> {
+                // v135: 블루투스 권한을 받았으면 다음 듣기부터 이어폰 마이크로 듣는다 (지금 라우팅은 걸지 않는다)
+                WhisperSpeech.bluetoothMic = false
+            }
             REQ_LOC -> {
                 locDenied = !hasLocation()
                 emit("loc", "granted" to hasLocation())
@@ -2029,62 +2092,167 @@ class MainActivity : Activity() {
     }
 
     /**
-     * 블루투스 이어폰이 연결돼 있고 우선 모드면 입력·출력을 이어폰으로 돌린다.
-     *  · API 31+ : setCommunicationDevice (SCO / BLE 헤드셋)
-     *  · API <31 : startBluetoothSco + isBluetoothScoOn
-     * WhisperSpeech 는 bluetoothMic 를 보고 AudioRecord 소스를 VOICE_COMMUNICATION 으로 바꾼다.
+     * v135: 이어폰 마이크는 '듣는 동안'에만 켠다 — 듣기를 시작할 때(beginListen) 부른다.
+     *  · 이어폰 우선(btPreferred)이 꺼져 있거나, 블루투스가 꺼져 있거나, 이어폰이 없으면 아무것도 하지 않는다
+     *    (그때는 폰 마이크로 듣는다 — 라우팅을 걸지 않으므로 이어폰 음악도 그대로 난다).
+     *  · API 31+ : MODE_IN_COMMUNICATION + setCommunicationDevice(이어폰)
+     *  · API <31 : startBluetoothSco + isBluetoothScoOn + MODE_IN_COMMUNICATION
+     *  · 이미 켜져 있으면(자동 대화·AI 음성 대화: btKeepSession) 그대로 둔다.
+     * WhisperSpeech 는 bluetoothMic 를 보고 AudioRecord 소스를 VOICE_COMMUNICATION 으로 바꾸고
+     * 이어폰 입력 장치를 setPreferredDevice 로 직접 지정한다.
+     * 돌려주는 값: 이번에 이어폰 마이크로 듣는지 (SCO 링크가 열릴 때까지 조금 기다리는 데 쓴다).
      */
-    private fun applyBluetoothRoute() {
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+    private fun acquireBluetoothMic(): Boolean {
         if (!btPreferred) {
             WhisperSpeech.bluetoothMic = false
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    am.clearCommunicationDevice()
-                } else {
-                    @Suppress("DEPRECATION")
-                    am.stopBluetoothSco()
-                    @Suppress("DEPRECATION")
-                    am.isBluetoothScoOn = false
-                }
-                am.mode = AudioManager.MODE_NORMAL
-            } catch (e: Exception) {
-                // 무시
-            }
-            return
+            return false
+        }
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (am == null) return false
+        if (btSessionActive && WhisperSpeech.bluetoothMic) return true
+        if (!bluetoothEnabled()) {                 // 폰 블루투스가 꺼져 있으면 이어폰이 없다
+            WhisperSpeech.bluetoothMic = false
+            return false
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                     WhisperSpeech.bluetoothMic = false
-                    return
+                    return false
                 }
                 val dev = am.availableCommunicationDevices.firstOrNull {
                     it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                         it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
                 }
-                if (dev != null) {
-                    am.mode = AudioManager.MODE_IN_COMMUNICATION
-                    val ok = am.setCommunicationDevice(dev)
-                    WhisperSpeech.bluetoothMic = ok
-                    Log.i(TAG, "블루투스 라우팅: ${dev.productName} set=$ok")
-                } else {
-                    am.clearCommunicationDevice()
-                    am.mode = AudioManager.MODE_NORMAL
+                if (dev == null) {                 // 연결된 이어폰이 없다
                     WhisperSpeech.bluetoothMic = false
+                    return false
                 }
-            } else {
-                @Suppress("DEPRECATION")
-                am.isBluetoothScoOn = true
-                @Suppress("DEPRECATION")
-                am.startBluetoothSco()
                 am.mode = AudioManager.MODE_IN_COMMUNICATION
-                WhisperSpeech.bluetoothMic = true
+                val ok = am.setCommunicationDevice(dev)
+                btSessionActive = true
+                WhisperSpeech.bluetoothMic = ok
+                // 수동 모드의 짧은 듣기 — 일시적으로만 포커스를 가져가고 다 들으면 바로 돌려준다
+                if (!btKeepSession) requestAudioFocus(permanent = false)
+                Log.i(TAG, "이어폰 마이크 켬: ${dev.productName} set=$ok")
+                return ok
             }
+            @Suppress("DEPRECATION")
+            am.isBluetoothScoOn = true
+            @Suppress("DEPRECATION")
+            am.startBluetoothSco()
+            am.mode = AudioManager.MODE_IN_COMMUNICATION
+            btSessionActive = true
+            WhisperSpeech.bluetoothMic = true
+            if (!btKeepSession) requestAudioFocus(permanent = false)
+            Log.i(TAG, "이어폰 마이크 켬 (SCO)")
+            return true
         } catch (e: Exception) {
             WhisperSpeech.bluetoothMic = false
-            Log.w(TAG, "블루투스 라우팅 실패: ${e.message}")
+            Log.w(TAG, "이어폰 마이크 켜기 실패: ${e.message}")
+            return false
         }
+    }
+
+    /**
+     * v135: 듣기가 끝나면 곧바로 이어폰 통화(SCO) 라우팅을 풀고 MODE_NORMAL 로 되돌린다 —
+     * 이어폰이 다시 A2DP 로 돌아가 음악이 이어서 나온다.
+     *  · force=false 이고 btKeepSession(자동 대화·AI 음성 대화)이면 그대로 유지한다 (턴마다 끊었다 켜지 않게).
+     *  · force=true 는 onPause·onDestroy·이어폰 우선 끄기처럼 반드시 풀어야 하는 자리에서 쓴다.
+     */
+    private fun releaseBluetoothMic(force: Boolean = false) {
+        if (!force && btKeepSession) return
+        WhisperSpeech.bluetoothMic = false
+        // 수동 모드에서 잠깐 가져간 포커스도 같이 돌려준다 (음악 재생 재개)
+        if (!btKeepSession) abandonAudioFocus()
+        if (!btSessionActive && !force) return
+        btSessionActive = false
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                am.clearCommunicationDevice()
+            } else {
+                @Suppress("DEPRECATION")
+                am.stopBluetoothSco()
+                @Suppress("DEPRECATION")
+                am.isBluetoothScoOn = false
+            }
+            am.mode = AudioManager.MODE_NORMAL
+            Log.i(TAG, "이어폰 마이크 끔 → 일반 모드 (음악 재생)")
+        } catch (e: Exception) {
+            Log.w(TAG, "이어폰 마이크 끄기 실패: ${e.message}")
+        }
+    }
+
+    /**
+     * v135: 오디오 포커스 — 귀로 듣는 소리가 섞이지 않게 한다.
+     *  · permanent=true  : 자동 대화·AI 음성 대화. AUDIOFOCUS_GAIN 으로 다른 앱(음악·유튜브)의 재생을
+     *                      확실히 멈춰 두고 대화가 끝날 때까지 갖고 있는다 (자동모드에서는 음악 공존 없음).
+     *  · permanent=false : 수동 모드에서 잠깐 말할 때. AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE 로
+     *                      듣는 동안에만 가져갔다가 다 들으면 바로 돌려줘 음악이 이어서 나오게 한다.
+     */
+    private fun requestAudioFocus(permanent: Boolean): Boolean {
+        // 이미 같은(또는 더 센) 포커스를 갖고 있으면 다시 요청하지 않는다
+        if (focusHeld && (!permanent || focusKind == 2)) return true
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        val gain = if (permanent) {
+            AudioManager.AUDIOFOCUS_GAIN
+        } else {
+            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+        }
+        val ok = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = AudioFocusRequest.Builder(gain)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setWillPauseWhenDucked(true)
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .build()
+                focusRequest = req
+                am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(focusListener, AudioManager.STREAM_VOICE_CALL, gain) ==
+                    AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "오디오 포커스 요청 실패: ${e.message}")
+            false
+        }
+        focusHeld = ok
+        focusKind = if (ok) (if (permanent) 2 else 1) else 0
+        Log.i(TAG, "오디오 포커스 " + (if (permanent) "GAIN" else "TRANSIENT") + " ok=$ok")
+        return ok
+    }
+
+    /** 포커스를 돌려준다 — 다른 앱의 음악이 다시 재생된다. */
+    private fun abandonAudioFocus() {
+        if (!focusHeld) {
+            focusKind = 0
+            return
+        }
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (am != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val req = focusRequest
+                    if (req != null) am.abandonAudioFocusRequest(req)
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.abandonAudioFocus(focusListener)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "오디오 포커스 반납 실패: ${e.message}")
+            }
+        }
+        focusRequest = null
+        focusHeld = false
+        focusKind = 0
+        Log.i(TAG, "오디오 포커스 반납 → 음악 재생 재개")
     }
 
     // =====================================================================

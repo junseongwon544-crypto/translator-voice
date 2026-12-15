@@ -1,9 +1,12 @@
 package com.junseongwon.translatorvoice
 
 import android.content.Context
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Build
 import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.log10
@@ -41,6 +44,8 @@ class WhisperSpeech(private val context: Context) {
         internal const val MAX_MS = 8_000
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
         private const val WARMUP_MS = 220L
+        /** v135: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 — 최대 이만큼만 기다린다. */
+        private const val BT_LINK_WAIT_MS = 250L
         /** 소음 바닥은 이보다 크게 잡지 않는다 — 워밍업이 말소리로 오염돼도 첫 문장을 놓치지 않게. */
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
@@ -108,6 +113,10 @@ class WhisperSpeech(private val context: Context) {
     // ------------------------------------------------------------------ 내부
 
     private fun runSession(langTag: String, frames: ArrayList<ShortArray>, callback: Callback) {
+        // v135: 이어폰 마이크면 SCO 오디오 링크가 실제로 열린 뒤에 녹음을 시작한다.
+        //   setCommunicationDevice/startBluetoothSco 직후에는 링크가 아직 안 열려 있어
+        //   녹음을 먼저 시작하면 무음 PCM 만 들어온다.
+        if (bluetoothMic) waitForBluetoothLink()
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_IN_MONO,
@@ -134,6 +143,10 @@ class WhisperSpeech(private val context: Context) {
             return
         }
         record = rec
+
+        // v135: 갤럭시 등 일부 기기는 소스만 VOICE_COMMUNICATION 으로 둬도 폰 마이크로 잡는다 —
+        //   이어폰(SCO/BLE) 입력 장치를 직접 지정해 준다 (API 23+, minSdk 24).
+        if (bluetoothMic) preferBluetoothInput(rec)
 
         try {
             rec.startRecording()
@@ -306,6 +319,59 @@ class WhisperSpeech(private val context: Context) {
             callback.onResult(text)
         }
         callback.onEnd()
+    }
+
+    /**
+     * v135: 이어폰 입력 장치(TYPE_BLUETOOTH_SCO / TYPE_BLE_HEADSET)를 찾아 AudioRecord 의
+     * 입력으로 직접 지정한다 — 소스(VOICE_COMMUNICATION)만으로는 폰 마이크로 빠지는 기기가 있다.
+     */
+    private fun preferBluetoothInput(rec: AudioRecord) {
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            val input = am.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull { d ->
+                d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        d.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+            }
+            if (input == null) {
+                Log.w(TAG, "이어폰 입력 장치를 못 찾음 — 통화 장치·SCO 상태를 확인해야 한다")
+                return
+            }
+            val ok = rec.setPreferredDevice(input)
+            Log.i(TAG, "이어폰 마이크 입력 지정: ${input.productName} ok=$ok")
+        } catch (t: Throwable) {
+            Log.w(TAG, "이어폰 마이크 입력 지정 실패: ${t.message}")
+        }
+    }
+
+    /**
+     * v135: SCO 통화 링크가 실제로 열렸는지 최대 BT_LINK_WAIT_MS 동안 확인한다 (열리면 바로 녹음 시작).
+     *  · API 31+ : AudioManager.communicationDevice 가 잡혔는지
+     *  · API <31 : isBluetoothScoOn
+     */
+    private fun waitForBluetoothLink() {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val deadline = System.currentTimeMillis() + BT_LINK_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            if (cancelled || stopRequested) return
+            val ready = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    am.communicationDevice != null
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.isBluetoothScoOn
+                }
+            } catch (t: Throwable) {
+                false
+            }
+            if (ready) return
+            try {
+                Thread.sleep(25)
+            } catch (e: InterruptedException) {
+                return
+            }
+        }
+        Log.w(TAG, "이어폰 링크 대기 초과 — 그래도 녹음을 시작한다")
     }
 
     private fun frameDb(frame: ShortArray): Double {
