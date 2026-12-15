@@ -1245,6 +1245,24 @@ window.addEventListener('unhandledrejection', function(e){
   #taxiSpeakBtn{border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}
   #taxiMapBtn{width:100%;min-height:46px;border:0;border-radius:13px;background:#16a34a;color:#fff;
     font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+  /* ==== v161 📋 예약 캡처 자동 복사 — tests/taxi_autocopy_v161.py 가 이 블록을 그대로 확인한다 ====
+     AI 가 [TAXI: 목적지 | 주소] 를 읽자마자 클립보드에 넣고, 카드 맨 위 초록 배지로
+     "'호텔명' 복사됨! 택시 앱 목적지에 붙여넣기 하세요" 라고 알린다. 호텔명과 주소가 다르면 두 버튼을 나란히. */
+  #taxiCopyBanner{display:flex;align-items:flex-start;gap:7px;margin:0 0 9px;padding:10px 12px;
+    border:1.5px solid #16a34a;border-radius:13px;background:rgba(22,163,74,.13);color:#15803d;
+    font-size:13px;font-weight:900;line-height:1.4;overflow-wrap:anywhere;white-space:normal;
+    animation:v161pop .28s ease-out}
+  #taxiCopyBanner[hidden]{display:none}
+  #taxiCopyBanner .v161ico{flex:0 0 auto;font-size:15px;line-height:1.25}
+  #taxiCopyBanner .v161tx{flex:1 1 auto;min-width:0}
+  @keyframes v161pop{from{transform:translateY(-5px);opacity:.25}to{transform:none;opacity:1}}
+  #taxiCopyBtns{display:flex;gap:7px;margin:0 0 9px}
+  #taxiCopyBtns[hidden]{display:none}
+  .taxicopybtn{flex:1 1 0;min-width:0;min-height:44px;padding:7px 6px;border:1.5px solid #16a34a;
+    border-radius:12px;background:rgba(22,163,74,.10);color:#15803d;font-family:inherit;
+    font-size:12.5px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;cursor:pointer}
+  .taxicopybtn:active{filter:brightness(.95)}
   /* ---- 🆘 긴급·대사관 ---- */
   #sosCard{padding:12px;border:1.5px solid #dc2626;border-radius:16px;background:var(--card);margin:0 0 10px}
   #sosCountryName{margin:0 0 8px;font-size:14px;font-weight:900;color:#b91c1c;line-height:1.3}
@@ -1633,7 +1651,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.0' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0 으로 올림) -->
+       · 'June bee Version 1.6.1' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v161 에서 1.6.1 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1641,7 +1659,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.0</div>
+    <div class="footver">June bee Version 1.6.1</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2270,7 +2288,13 @@ window.addEventListener('unhandledrejection', function(e){
     <input type="file" id="taxiShotInput" accept="image/*" hidden>
     <img id="taxiPic" alt="아고다 예약 캡처" hidden>
     <div id="taxiCard" hidden>
+      <!-- v161 📋 AI 가 목적지를 읽자마자 복사됨 — 카드 맨 위에 붙여넣기 안내 배지 -->
+      <div id="taxiCopyBanner" hidden></div>
       <p id="taxiDest"></p>
+      <div id="taxiCopyBtns" hidden>
+        <button type="button" class="taxicopybtn" id="taxiCopyNameBtn">📋 호텔명 복사</button>
+        <button type="button" class="taxicopybtn" id="taxiCopyAddrBtn">📋 주소 복사</button>
+      </div>
       <div class="taxisay" id="taxiSay1"></div>
       <div class="taxisay" id="taxiSay2"></div>
       <div id="taxiCardBtns">
@@ -2724,6 +2748,12 @@ window.addEventListener('unhandledrejection', function(e){
     try { if(B.readClipboard) return String(B.readClipboard() || ''); } catch(e){}
     return '';
   };
+  // v161: 클립보드에 넣기 — 택시 예약 캡처에서 읽은 호텔명·주소를 AI 가 혼자 복사할 때 쓴다
+  // (앱 웹뷰의 navigator.clipboard.writeText 는 사용자가 누른 동작 없이는 막힌다)
+  Native.copyText = function(text){
+    try { if(B.copyText) return !!B.copyText(String(text == null ? '' : text)); } catch(e){}
+    return false;
+  };
 
   /* ---------- 음성인식 (Web Speech API 흉내) ---------- */
   if(Native.sr){
@@ -2987,6 +3017,14 @@ window.addEventListener('unhandledrejection', function(e){
     taxiBig:{ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大显示', th:'📺 ดูแบบใหญ่', vi:'📺 Xem lớn', es:'📺 Ver en grande'},
     taxiSpeak:{ko:'🔊 읽어 주기', en:'🔊 Read it out', ja:'🔊 読み上げ', zh:'🔊 朗读', th:'🔊 อ่านให้ฟัง', vi:'🔊 Đọc lên', es:'🔊 Leer en voz alta'},
     taxiMap:{ko:'🗺️ 지도 열기', en:'🗺️ Open the map', ja:'🗺️ 地図を開く', zh:'🗺️ 打开地图', th:'🗺️ เปิดแผนที่', vi:'🗺️ Mở bản đồ', es:'🗺️ Abrir el mapa'},
+    /* v161 📋 예약 캡처 자동 복사 — AI 가 목적지를 읽자마자 클립보드에 넣고 붙여넣기 안내 */
+    taxiCopyNameDone:{ko:"📋 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", en:"📋 Copied '{v}'! Paste it into the destination in your taxi app", ja:"📋 「{v}」をコピーしました！タクシーアプリの行き先に貼り付けてください", zh:"📋 已复制「{v}」！请粘贴到打车软件的目的地栏", th:"📋 คัดลอก '{v}' แล้ว! ไปวางในช่องจุดหมายของแอปแท็กซี่", vi:"📋 Đã sao chép '{v}'! Dán vào ô điểm đến trong ứng dụng taxi", es:"📋 ¡Copiado '{v}'! Pégalo en el destino de tu app de taxi"},
+    taxiCopyAddrDone:{ko:"📋 주소 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", en:"📋 Address copied '{v}'! Paste it into the destination in your taxi app", ja:"📋 住所「{v}」をコピーしました！タクシーアプリの行き先に貼り付けてください", zh:"📋 已复制地址「{v}」！请粘贴到打车软件的目的地栏", th:"📋 คัดลอกที่อยู่ '{v}' แล้ว! ไปวางในช่องจุดหมายของแอปแท็กซี่", vi:"📋 Đã sao chép địa chỉ '{v}'! Dán vào ô điểm đến trong ứng dụng taxi", es:"📋 ¡Dirección copiada '{v}'! Pégala en el destino de tu app de taxi"},
+    taxiCopyNameBtn:{ko:'📋 호텔명 복사', en:'📋 Copy name', ja:'📋 ホテル名をコピー', zh:'📋 复制酒店名', th:'📋 คัดลอกชื่อโรงแรม', vi:'📋 Sao chép tên', es:'📋 Copiar nombre'},
+    taxiCopyAddrBtn:{ko:'📋 주소 복사', en:'📋 Copy address', ja:'📋 住所をコピー', zh:'📋 复制地址', th:'📋 คัดลอกที่อยู่', vi:'📋 Sao chép địa chỉ', es:'📋 Copiar dirección'},
+    taxiCopyToast:{ko:'📋 복사했어요 · 택시 앱에 붙여넣기 하세요', en:'📋 Copied · paste it into your taxi app', ja:'📋 コピーしました · タクシーアプリに貼り付けてください', zh:'📋 已复制 · 请粘贴到打车软件', th:'📋 คัดลอกแล้ว · ไปวางในแอปแท็กซี่', vi:'📋 Đã sao chép · dán vào ứng dụng taxi', es:'📋 Copiado · pégalo en tu app de taxi'},
+    taxiCopyFailToast:{ko:'복사하지 못했어요 · 길게 눌러 복사해 주세요', en:'Could not copy · long-press to copy', ja:'コピーできませんでした · 長押しでコピーしてください', zh:'复制失败 · 请长按复制', th:'คัดลอกไม่ได้ · กดค้างเพื่อคัดลอก', vi:'Không sao chép được · nhấn giữ để sao chép', es:'No se pudo copiar · mantén pulsado para copiar'},
+    taxiCopyNone:{ko:'복사할 주소가 없어요', en:'There is no address to copy', ja:'コピーする住所がありません', zh:'没有可复制的地址', th:'ไม่มีที่อยู่ให้คัดลอก', vi:'Không có địa chỉ để sao chép', es:'No hay dirección para copiar'},
     installed:{ko:'✅ 설치됨', en:'✅ Installed', ja:'✅ インストール済み', zh:'✅ 已安装', th:'✅ ติดตั้งแล้ว', vi:'✅ Đã cài', es:'✅ Instalada'},
     install:{ko:'⬇ 설치', en:'⬇ Install', ja:'⬇ インストール', zh:'⬇ 安装', th:'⬇ ติดตั้ง', vi:'⬇ Cài đặt', es:'⬇ Instalar'},
     openApp:{ko:'열기 ›', en:'Open ›', ja:'開く ›', zh:'打开 ›', th:'เปิด ›', vi:'Mở ›', es:'Abrir ›'},
@@ -3311,6 +3349,9 @@ window.addEventListener('unhandledrejection', function(e){
     txt('taxiMapBtn', 'taxiMap');
     txt('taxiCloseBtn', 'xClose');
     alt('taxiPic', 'taxiShot');
+    /* v161 📋 예약 캡처 자동 복사 버튼 — 떠 있는 배지 문구는 taxiCopyRepaint 가 다시 그린다 */
+    txt('taxiCopyNameBtn', 'taxiCopyNameBtn');
+    txt('taxiCopyAddrBtn', 'taxiCopyAddrBtn');
 
     /* ---- ⑨ 긴급·대사관 (#sosModal) ---- */
     txt('sosTitle', 'sosTitle');
@@ -3404,7 +3445,8 @@ window.addEventListener('unhandledrejection', function(e){
 
     /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
     var repaint = ['tripPaint', 'paintCleanSettings', 'paintAiCleanChip', 'taxiPaint', 'sosPaint',
-                   'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh'];
+                   'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
+                   'taxiCopyRepaint'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -15731,12 +15773,19 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiPaintCard(){
     var card = $('taxiCard'), e = taxiLast;
     if(!card) return false;
-    if(!e){ card.hidden = true; return false; }
+    if(!e){
+      card.hidden = true;
+      // v161: 새 사진을 고르거나 읽지 못했으면 복사 배지·버튼도 같이 지운다
+      try{ if(typeof taxiCopyReset === 'function') taxiCopyReset(); }catch(eR){}
+      return false;
+    }
     if($('taxiDest')) $('taxiDest').textContent = '📍 ' + (e.place || e.addr) + ((e.place && e.addr) ? ' · ' + e.addr : '');
     taxiSayBox('taxiSay1', '🚕 ' + (e.say1 || (taxiVt('taxiSay1', '여기로 가 주세요') + ': ' + e.addr)), taxiVt('taxiSay1', '여기로 가 주세요 · 기사님께 보여 주세요'));
     taxiSayBox('taxiSay2', '💰 ' + (e.say2 || ''), taxiVt('taxiSay2', '얼마예요? 미터기 켜 주세요'));
     if($('taxiSay2')) $('taxiSay2').hidden = !e.say2;
     card.hidden = false;
+    // v161: 호텔명과 주소가 다르면 📋 호텔명 복사 · 📋 주소 복사 두 버튼을 나란히
+    try{ if(typeof taxiCopyPaintBtns === 'function') taxiCopyPaintBtns(); }catch(eB){}
     return true;
   }
   function taxiAttach(file){
@@ -15783,6 +15832,8 @@ window.addEventListener('unhandledrejection', function(e){
       }
       taxiLast = e;
       taxiPaintCard();
+      // v161: 목적지(호텔명)를 읽자마자 클립보드에 넣고 "붙여넣기 하세요" 배지를 띄운다
+      try{ if(typeof taxiAutoCopy === 'function') taxiAutoCopy(e); }catch(eC){}
       taxiPaintHint();
       var readOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(gen) : true;
       if(readOk && e.say1){ try{ stopSpeak(); speakText(e.say1, lang, null, { duck:true }); }catch(err){} }
@@ -15855,6 +15906,180 @@ window.addEventListener('unhandledrejection', function(e){
       parse:taxiParse, prompt:taxiShotPrompt, installed:taxiInstalled };
   }catch(e){}
   /* ==== /v158 🚕 택시 ==== */
+
+  /* ==== v161 📋 택시 예약 캡처 자동 복사 — tests/taxi_autocopy_v161.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16) "이 화면에서 캡처 사진 불러오면 호텔 이름이나 주소가 자동 복사되고
+       '호텔 이름이 복사되었습니다. 주소가 복사되었습니다. 목적지에 붙여넣기 하세요' 하면 어떨까.
+       그럼 택시 앱 열고 붙여넣기만 하면 되잖아"
+       · AI 가 [TAXI: 목적지 | 주소 | …] 를 읽자마자 목적지(호텔명)를 클립보드에 넣고 #taxiCopyBanner 로 알린다
+       · 앱은 네이티브 클립보드(AND.copyText) → 웹은 navigator.clipboard.writeText → execCommand('copy') 순서
+         (앱 웹뷰의 clipboard.writeText 는 사용자가 누른 동작 없이는 막히므로 네이티브가 1순위)
+       · 호텔명과 주소가 다르면 카드에 📋 호텔명 복사 · 📋 주소 복사 두 버튼을 함께 둔다 (같으면 한 번만) */
+  var v161CopyLast = null;
+  // 지금 카드에 떠 있는 결과 (택시 블록의 taxiLast). 이 블록만 따로 실행하는 테스트에서도 안전하게 typeof 로 본다
+  function v161CopyState(){
+    try{ return (typeof taxiLast !== 'undefined') ? taxiLast : null; }catch(e){ return null; }
+  }
+  function v161CopyT(key, dflt, vars){
+    try{ if(typeof v160F === 'function') return v160F(key, vars || null, dflt); }catch(e){}
+    var s = String(dflt == null ? key : dflt);
+    if(vars){
+      for(var k in vars){
+        if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return s;
+  }
+  function v161CopyEsc(s){
+    try{ if(typeof taxiEsc === 'function') return taxiEsc(s); }catch(e){}
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  // ---- 클립보드에 넣기: 앱 네이티브 → 웹 클립보드 API → 옛 방식(execCommand) ----
+  // 옛 방식 — 숨은 textarea 를 잡고 execCommand('copy'). 누를 동작이 없어도 되는 브라우저가 있다
+  function v161ExecCopy(s){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try{ ta.select(); }catch(e3){}
+      try{ ta.setSelectionRange(0, s.length); }catch(e4){}
+      try{ ok = document.execCommand('copy'); }catch(e5){ ok = false; }
+      try{ document.body.removeChild(ta); }catch(e6){}
+      return !!ok;
+    }catch(e7){}
+    return false;
+  }
+  function copyToClipboard(val){
+    var s = String(val == null ? '' : val).replace(/\s+/g, ' ').trim();
+    if(!s) return false;
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.copyText === 'function'){
+        if(AND.copyText(s)) return true;
+      }
+    }catch(e1){}
+    try{
+      if(typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        var pr = navigator.clipboard.writeText(s);
+        // 웹브라우저가 "누른 동작이 없다" 며 거부하면 옛 방식으로 한 번 더 넣어 본다
+        if(pr && typeof pr.then === 'function'){ pr.then(null, function(){ v161ExecCopy(s); }); }
+        else if(pr && typeof pr.catch === 'function'){ pr.catch(function(){ v161ExecCopy(s); }); }
+        return true;
+      }
+    }catch(e2){}
+    return v161ExecCopy(s);
+  }
+  // 자동으로 복사할 값 — 호텔명이 있으면 호텔명, 없으면 주소. 둘이 같으면 한 번만
+  function taxiCopyPick(e){
+    if(!e) return { kind:'', val:'', name:'', addr:'' };
+    var p = String(e.place == null ? '' : e.place).replace(/\s+/g, ' ').trim();
+    var a = String(e.addr == null ? '' : e.addr).replace(/\s+/g, ' ').trim();
+    if(p) return { kind:'name', val:p, name:p, addr:(a && a !== p) ? a : '' };
+    if(a) return { kind:'addr', val:a, name:'', addr:a };
+    return { kind:'', val:'', name:'', addr:'' };
+  }
+  function taxiCopyBannerHTML(kind, val, ok){
+    var txt = (kind === 'addr')
+      ? v161CopyT('taxiCopyAddrDone', "📋 주소 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", { v:val })
+      : v161CopyT('taxiCopyNameDone', "📋 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", { v:val });
+    return '<span class="v161ico">' + (ok ? '📋' : '⚠️') + '</span>'
+         + '<span class="v161tx">' + v161CopyEsc(txt) + '</span>';
+  }
+  function taxiCopyPaintBanner(kind, val, ok){
+    var b = null;
+    try{ b = $('taxiCopyBanner'); }catch(e){ b = null; }
+    if(!b) return false;
+    b.innerHTML = taxiCopyBannerHTML(kind, val, ok);
+    b.hidden = false;
+    return true;
+  }
+  // 호텔명과 주소가 다를 때만 두 버튼을 나란히 보여 준다
+  function taxiCopyPaintBtns(){
+    var wrap = null, bn = null, ba = null;
+    try{ wrap = $('taxiCopyBtns'); bn = $('taxiCopyNameBtn'); ba = $('taxiCopyAddrBtn'); }catch(e){ return false; }
+    var p = taxiCopyPick(v161CopyState());
+    var two = !!(p.name && p.addr && p.name !== p.addr);
+    if(bn){ bn.textContent = v161CopyT('taxiCopyNameBtn', '📋 호텔명 복사'); bn.hidden = !two; }
+    if(ba){ ba.textContent = v161CopyT('taxiCopyAddrBtn', '📋 주소 복사'); ba.hidden = !two; }
+    if(wrap) wrap.hidden = !two;
+    return two;
+  }
+  function taxiCopyReset(){
+    v161CopyLast = null;
+    var b = null, w = null, bn = null, ba = null;
+    try{ b = $('taxiCopyBanner'); w = $('taxiCopyBtns'); bn = $('taxiCopyNameBtn'); ba = $('taxiCopyAddrBtn'); }catch(e){}
+    if(b){ b.innerHTML = ''; b.hidden = true; }
+    if(w) w.hidden = true;
+    if(bn) bn.hidden = true;
+    if(ba) ba.hidden = true;
+    return true;
+  }
+  function taxiCopyShow(kind, val, quiet){
+    var v = String(val == null ? '' : val).replace(/\s+/g, ' ').trim();
+    if(!v) return false;
+    var k = (kind === 'addr') ? 'addr' : 'name';
+    var ok = copyToClipboard(v);
+    v161CopyLast = { kind:k, val:v };
+    taxiCopyPaintBanner(k, v, ok);
+    taxiCopyPaintBtns();
+    if(!quiet){
+      try{
+        toast(ok ? v161CopyT('taxiCopyToast', '📋 복사했어요 · 택시 앱에 붙여넣기 하세요')
+                 : v161CopyT('taxiCopyFailToast', '복사하지 못했어요 · 길게 눌러 복사해 주세요'));
+      }catch(e){}
+    }
+    return ok;
+  }
+  // AI 가 목적지를 읽자마자 — 말 없이 바로 복사하고 배지로만 알린다
+  function taxiAutoCopy(e){
+    var p = taxiCopyPick(e);
+    if(!p.val){ taxiCopyReset(); return false; }
+    return taxiCopyShow(p.kind, p.val, true);
+  }
+  // 📋 호텔명 복사 / 📋 주소 복사 버튼
+  function taxiCopyDo(kind){
+    var p = taxiCopyPick(v161CopyState());
+    if(!p.val) return false;
+    if(kind === 'addr'){
+      if(!p.addr) { try{ toast(v161CopyT('taxiCopyNone', '복사할 주소가 없어요')); }catch(e){} return false; }
+      return taxiCopyShow('addr', p.addr, false);
+    }
+    if(!p.name) {
+      if(p.addr) return taxiCopyShow('addr', p.addr, false);
+      try{ toast(v161CopyT('taxiCopyNone', '복사할 주소가 없어요')); }catch(e2){}
+      return false;
+    }
+    return taxiCopyShow('name', p.name, false);
+  }
+  // 화면 언어를 바꾸면 떠 있는 배지도 그 언어로 다시 그린다 (applyUiLang → v160ApplyExtraUi 가 부른다)
+  function taxiCopyRepaint(){
+    var b = null;
+    try{ b = $('taxiCopyBanner'); }catch(e){ b = null; }
+    if(v161CopyLast && v161CopyLast.val && b && !b.hidden){
+      taxiCopyPaintBanner(v161CopyLast.kind, v161CopyLast.val, true);
+    }
+    taxiCopyPaintBtns();
+    return true;
+  }
+  try{
+    if($('taxiCopyNameBtn')) $('taxiCopyNameBtn').addEventListener('click', function(){ return taxiCopyDo('name'); });
+    if($('taxiCopyAddrBtn')) $('taxiCopyAddrBtn').addEventListener('click', function(){ return taxiCopyDo('addr'); });
+  }catch(e){}
+  try{
+    if(!window.jbTaxi) window.jbTaxi = {};
+    window.jbTaxi.copyTo = copyToClipboard;
+    window.jbTaxi.autoCopy = taxiAutoCopy;
+    window.jbTaxi.copyDo = taxiCopyDo;
+    // applyUiLang → v160ApplyExtraUi 가 window 로 찾아 부를 수 있게 (화면 언어를 바꾸면 배지도 다시)
+    window.taxiCopyRepaint = taxiCopyRepaint;
+    window.taxiAutoCopy = taxiAutoCopy;
+  }catch(e){}
+  /* ==== /v161 📋 택시 자동 복사 ==== */
 
   /* ==== v158 🆘 긴급·대사관 — tests/taxi_sos_gallery_v158.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16) "각국 대사관 연락처랑 전화가 안 될 시 연락할 수 있는 방법. 대사관 아이콘 하나 만들어 놓을까?"

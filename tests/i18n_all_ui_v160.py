@@ -474,9 +474,9 @@ check('run_fmt_ko', res.get('fmt_ko') is True, 'v160F {n} 치환 (ko)')
 # ⑥ 버전 · 파일
 # ================================================================
 print('\n[⑥ 버전 · 파일]')
-check('ver_code', 'versionCode = 160' in gradle, 'versionCode 160')
-check('ver_name', 'versionName = "1.6.0"' in gradle, 'versionName 1.6.0')
-check('ver_footer', 'June bee Version 1.6.0' in html, '하단 1.6.0')
+check('ver_code', 'versionCode = 161' in gradle, 'versionCode 160')
+check('ver_name', 'versionName = "1.6.1"' in gradle, 'versionName 1.6.1')
+check('ver_footer', 'June bee Version 1.6.1' in html, '하단 1.6.1')
 check('ver_old_gone', 'versionCode = 159' not in gradle and 'June bee Version 1.5.9' not in html, '예전 159 없음')
 
 same = False

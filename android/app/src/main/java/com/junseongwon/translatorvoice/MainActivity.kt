@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipboardManager
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -1359,6 +1360,39 @@ class MainActivity : Activity() {
                 // 시간이 지나면 빈 값으로 넘긴다
             }
             return out
+        }
+
+        /**
+         * v161: 글자를 클립보드에 넣는다 (택시 예약 캡처에서 읽은 호텔명·주소 자동 복사).
+         * 웹뷰의 navigator.clipboard.writeText 는 사용자가 누른 동작 없이는 막히므로,
+         * AI 가 사진을 읽고 나서 혼자 복사할 때는 이 다리를 쓴다 (JS copyToClipboard 1순위).
+         */
+        @JavascriptInterface
+        fun copyText(text: String?): Boolean {
+            val s = text ?: ""
+            if (s.isEmpty()) return false
+            var ok = false
+            val job = Runnable {
+                try {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("June bee", s))
+                    ok = true
+                } catch (e: Exception) {
+                    Log.w(TAG, "copyText 실패: ${e.message}")
+                }
+            }
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                job.run()
+            } else {
+                val latch = java.util.concurrent.CountDownLatch(1)
+                ui.post { job.run(); latch.countDown() }
+                try {
+                    latch.await(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+                } catch (e: Exception) {
+                    // 시간이 지나면 복사 실패로 넘긴다
+                }
+            }
+            return ok
         }
 
         private fun readClipboardNow(): String = try {
