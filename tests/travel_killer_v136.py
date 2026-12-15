@@ -131,7 +131,7 @@ function aiLocked(){ return false; }
 function aiConnectOpen(){}
 function aiShowSettings(){}
 var aiPhotoB64 = '';
-var __aiReply = '', __aiPrompt = '', __albumClicks = 0;
+var __aiReply = '', __aiPrompt = '', __albumClicks = 0, __camClicks = 0;
 function callAiProvider(prompt, img, opts){
   __aiPrompt = String(prompt || '');
   var chain = {
@@ -163,6 +163,7 @@ __els['setModal'].hidden = true;
 __els['fxBadge'].hidden = true;
 __els['aiMenuBox'].hidden = true;
 __els['aiAlbumInput'].addEventListener('click', function(){ __albumClicks++; });
+__els['aiCamInput'].addEventListener('click', function(){ __camClicks++; });
 var r = {};
 function t(k, v){ r[k] = v; }
 '''
@@ -287,10 +288,11 @@ t('fx_back_krw', __els['fxBadge'].innerHTML.indexOf('원') !== -1);
 /* ==================== ⑥ 🍽️ 메뉴판 주문표 ==================== */
 aiPhotoB64 = '';
 toasts.length = 0;
-__albumClicks = 0;
+__albumClicks = 0; __camClicks = 0;
 __els['aiMenuOrderBtn'].click();
 t('menu_need_photo', toasts.length && toasts[toasts.length - 1]);
-t('menu_album_opened', __albumClicks === 1);
+/* v138: "🍽️ 메뉴판 사진찍기" 원스텝 — 앨범이 아니라 카메라가 바로 열린다 */
+t('menu_cam_opened', __camClicks === 1 && __albumClicks === 0);
 
 aiPhotoB64 = 'AAA';
 __aiReply = '```json\n[{"native":"ต้มยำกุ้ง","ko":"똠얌꿍","price":"฿180"},'
@@ -459,8 +461,8 @@ check('calc_home_badge', '엔' in (res['home_badge'] or ''), '모국 통화(엔)
 check('calc_local_saved', res['local_saved'] == 'THB', '현지 통화 직접 선택 저장')
 check('calc_fx_krw_back', res['fx_back_krw'] is True, '원으로 되돌리기')
 
-check('calc_menu_need_photo', '메뉴판 사진을 먼저' in (res['menu_need_photo'] or ''), '사진 없으면 안내')
-check('calc_menu_album', res['menu_album_opened'] == 1, '사진 고르기를 바로 띄움')
+check('calc_menu_need_photo', '메뉴판을 찍어' in (res['menu_need_photo'] or ''), '사진 없으면 안내')
+check('calc_menu_cam', res['menu_cam_opened'] is True, '카메라가 바로 열린다 (v138 원스텝)')
 check('calc_menu_box', res['menu_box_open'] is True, '메뉴 상자 열림')
 check('calc_menu_rows', res['menu_rows'] == 3, '메뉴 3개 파싱 (%s)' % res['menu_rows'])
 check('calc_menu_row', res['menu_row_has_check'] is True, '행 = 체크 · 이름 · 가격 · 수량')
@@ -483,10 +485,10 @@ check('calc_order_pick_closed', res['order_pick_keeps_closed'] is True, '빈 주
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 137' in gradle, 'versionCode 137')
-check('ver_name', 'versionName = "1.3.7"' in gradle, 'versionName 1.3.7')
+check('ver_code', 'versionCode = 138' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.3.8"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 135' not in gradle, '예전 135 아님')
-check('js_footer_version', 'June bee Version 1.3.7' in html, '하단 June bee Version 1.3.7')
+check('js_footer_version', 'June bee Version 1.3.8' in html, '하단 June bee Version 1.3.8')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
