@@ -1190,6 +1190,11 @@ window.addEventListener('unhandledrejection', function(e){
     background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
   #taxiModal[hidden],#sosModal[hidden]{display:none}
   body.taxiOpen #bigShowModal,body.sosOpen #bigShowModal{z-index:1500}
+  /* v158: 택시·바가지·긴급 창은 화면을 꽉 채우는 전체화면(1390·1380)이라, 그 위에서 부르는
+     AI 설정·키 연결 창(.promodal · z 90)이 뒤에 깔려 안 보인다 → 그 창들이 떠 있는 동안만 위로 올린다 */
+  body.taxiOpen #aiModal,body.taxiOpen #aiConnectModal,
+  body.ripoffOpen #aiModal,body.ripoffOpen #aiConnectModal,
+  body.sosOpen #aiModal,body.sosOpen #aiConnectModal{z-index:1600}
   #taxiHead,#sosHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
     padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
   #taxiTitle,#sosTitle{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25}

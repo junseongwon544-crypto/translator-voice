@@ -158,6 +158,8 @@ check('js_resize', 'resizePhoto(file, 0, opts)' in TAXI_BLK and 'aiB64Of(' in TA
 check('js_key_guard', 'aiHasKey' in TAXI_BLK and 'aiConnectOpen' in TAXI_BLK, '키가 없으면 연결 안내')
 check('css_modal_above', 'body.taxiOpen #bigShowModal,body.sosOpen #bigShowModal{z-index:1500}' in CSS,
       '큰 화면이 택시·긴급 창 위로')
+check('css_ai_above', 'body.taxiOpen #aiModal,body.taxiOpen #aiConnectModal' in CSS
+      and 'z-index:1600' in CSS, 'AI 설정·키 연결 창은 전체화면 창 위로')
 
 # ---- 앱 다리(Kotlin) ----
 print('\n[②-1 앱 다리]')
