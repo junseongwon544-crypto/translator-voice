@@ -312,11 +312,11 @@ check('ws_non_bt_kept', 'else NOISE_MARGIN_DB' in session and 'else PEAK_MARGIN_
 # ======================================================================
 # ⑦ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 148' in gradle, 'versionCode 146')
-check('ver_name', 'versionName = "1.4.8"' in gradle, 'versionName 1.4.6')
+check('ver_code', 'versionCode = 149' in gradle, 'versionCode 146')
+check('ver_name', 'versionName = "1.4.9"' in gradle, 'versionName 1.4.6')
 check('ver_code_old', 'versionCode = 145' not in gradle, '예전 145 아님')
 check('ver_name_old', 'versionName = "1.4.5"' not in gradle, '예전 1.4.5 아님')
-check('js_footer', 'June bee Version 1.4.8' in html, '하단 June bee Version 1.4.8')
+check('js_footer', 'June bee Version 1.4.9' in html, '하단 June bee Version 1.4.9')
 check('js_footer_old', 'June bee Version 1.4.5' not in html, '예전 1.4.5 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
