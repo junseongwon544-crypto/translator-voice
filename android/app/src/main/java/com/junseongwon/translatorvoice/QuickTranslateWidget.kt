@@ -17,6 +17,10 @@ import android.widget.RemoteViews
  *   · 깔끔한 둥근 카드 하나 (🐝 June bee) 안에 큰 버튼 두 개
  *       - 🎤 내 말 (수동)   → MainActivity 를 EXTRA_WIDGET_MIC = "left" 로 연다  → 위쪽(내 언어) 수동 마이크
  *       - 🎤 상대 말 (수동) → MainActivity 를 EXTRA_WIDGET_MIC = "right" 로 연다 → 아래쪽(상대 언어) 수동 마이크
+ *   · v166(2026-12-16 준 요청 "그리고 위젯으로도"): 그 아래 작은 줄에 ✈️ 공항 · 비행기
+ *       - EXTRA_WIDGET_ACTION = "airport" 로 MainActivity 를 열고 → window.jbWidgetOpenAirport()
+ *         → 🛫 공항 혼잡도 · 내 비행기(#airportModal) 창이 바로 열린다 (내 비행기 지연·게이트 확인)
+ *       - 두 마이크 버튼은 그대로 (수동 모드 위젯)
  *   · 버튼 글자는 앱에서 고른 지금 언어를 그대로 따라간다 (예: "🇰🇷 한국어 🎤" / "🇹🇭 태국어 🎤").
  *     페이지가 언어를 바꿀 때마다 JsBridge.updateWidgetLangs(left, right) → saveLangs() → 위젯 다시 그리기.
  *   · 앱이 이미 떠 있으면 launchMode=singleTop 이라 onNewIntent 로 들어가 곧바로 마이크가 켜진다.
@@ -47,6 +51,15 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** MainActivity 가 읽는 extra — "left" (내 말) 또는 "right" (상대 말) */
         const val EXTRA_WIDGET_MIC = "widget_mic_side"
 
+        /** v166: 버튼이 시킬 일을 적는 extra — 지금은 "airport" 하나 */
+        const val EXTRA_WIDGET_ACTION = "widget_action"
+
+        /** EXTRA_WIDGET_ACTION 값 — 🛫 공항 혼잡도 · 내 비행기 창을 연다 */
+        const val WIDGET_ACTION_AIRPORT = "airport"
+
+        /** ✈️ 공항 · 비행기 버튼이 쓰는 액션 */
+        const val ACTION_OPEN_AIRPORT = "com.junseongwon.translatorvoice.action.OPEN_AIRPORT"
+
         const val PREFS = "jb_widget_prefs"
         const val KEY_LEFT = "left_label"
         const val KEY_RIGHT = "right_label"
@@ -57,6 +70,7 @@ class QuickTranslateWidget : AppWidgetProvider() {
 
         private const val REQ_LEFT = 10
         private const val REQ_RIGHT = 11
+        private const val REQ_AIRPORT = 12
 
         private fun prefs(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -83,6 +97,21 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
         }
 
+        /** v166 ✈️ 공항 · 비행기 — 앱을 열면서 "airport" 를 넘긴다 (마이크는 켜지 않는다) */
+        private fun airportIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = ACTION_OPEN_AIRPORT
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_AIRPORT)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            return PendingIntent.getActivity(
+                context,
+                REQ_AIRPORT,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         /** 지금 언어 이름표로 카드 한 장을 그린다 */
         fun buildViews(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_translate)
@@ -97,6 +126,13 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(
                 R.id.widgetRightBtn, micIntent(context, "right", REQ_RIGHT)
+            )
+            // v166: ✈️ 공항 · 비행기 — 공항 혼잡도 · 내 비행기 창으로
+            views.setTextViewText(
+                R.id.widgetAirportBtn, context.getString(R.string.widget_quick_airport)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetAirportBtn, airportIntent(context)
             )
             return views
         }

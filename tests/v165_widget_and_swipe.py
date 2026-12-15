@@ -566,11 +566,11 @@ check('pad_click', pad.get('click') is True, '버튼 클릭으로도 되돌린�
 # ⑫ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑫ 버전 · 파일]')
-check('ver_code', 'versionCode = 165' in GRADLE, 'versionCode 165')
-check('ver_name', 'versionName = "1.6.5"' in GRADLE, 'versionName 1.6.5')
-check('ver_footer', 'June bee Version 1.6.5' in html, '푸터 1.6.5')
+check('ver_code', 'versionCode = 166' in GRADLE, 'versionCode 165')
+check('ver_name', 'versionName = "1.6.6"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', 'June bee Version 1.6.6' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.6.5' in trip_ver, '여행 비서 하단 1.6.5')
+check('ver_trip', 'June bee Version 1.6.6' in trip_ver, '여행 비서 하단 1.6.6')
 check('ver_old_gone', 'June bee Version 1.6.4' not in html and 'versionCode = 164' not in GRADLE,
       '예전 164 표기 없음')
 

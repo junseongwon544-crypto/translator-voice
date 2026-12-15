@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v166 위젯 ✈️ 공항 · 비행기 바탕 — 남색 둥근 버튼 (누르면 공항 혼잡도 · 내 비행기 창) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#1E3A8A" />
+    <corners android:radius="12dp" />
+</shape>

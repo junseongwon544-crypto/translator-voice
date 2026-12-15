@@ -1639,6 +1639,25 @@ window.addEventListener('unhandledrejection', function(e){
     cursor:pointer;overflow-wrap:anywhere}
   #airportKr button:active,#airportIntl button:active{filter:brightness(.95)}
   #airportNote{margin:10px 0 0;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.5}
+  /* ---- v166 🔍 내 비행기 지연 · 게이트 ---- */
+  #airportFlightBox{padding:11px 12px;border:1.5px solid #2563eb;border-radius:16px;
+    background:rgba(37,99,235,.07);margin:0 0 10px}
+  #airportFlightHead{margin:0 0 7px;font-size:13px;font-weight:900;color:#1d4ed8;line-height:1.35}
+  #airportFlightRow{display:flex;gap:7px;align-items:stretch}
+  #airportFlightInput{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 11px;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;
+    font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+  #airportFlightGoBtn{flex:0 0 auto;min-width:66px;min-height:44px;padding:0 12px;border:0;border-radius:12px;
+    background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  #airportFlightGoBtn:active{filter:brightness(.94)}
+  #airportFlightNote{margin:7px 0 0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45}
+  #airportFlightGoogleBtn,#airportFlightAwareBtn{display:block;width:100%;min-height:46px;margin:8px 0 0;
+    border:0;border-radius:13px;color:#fff;font-family:inherit;font-size:13px;font-weight:900;
+    cursor:pointer;padding:9px 10px;line-height:1.3}
+  #airportFlightGoogleBtn{background:#dc2626}
+  #airportFlightAwareBtn{background:#1e293b}
+  #airportFlightGoogleBtn[hidden],#airportFlightAwareBtn[hidden]{display:none}
+  #airportFlightGoogleBtn:active,#airportFlightAwareBtn:active{filter:brightness(.94)}
   /* ==== /v163 여행 허브 css ==== */
 
 </style>
@@ -1920,7 +1939,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.5' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5 로 올림) -->
+       · 'June bee Version 1.6.6' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5, v166 에서 1.6.6 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1928,7 +1947,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.5</div>
+    <div class="footver">June bee Version 1.6.6</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2510,8 +2529,8 @@ window.addEventListener('unhandledrejection', function(e){
           <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
         </div>
       </div>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.5) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.6.5</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.6) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.6.6</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2807,7 +2826,7 @@ window.addEventListener('unhandledrejection', function(e){
            타오위안 TPE · 창이 SIN · LAX · LHR) 공식 혼잡도·보안검색 안내 링크 -->
 <div id="airportModal" hidden>
   <div id="airportHead">
-    <h3 id="airportTitle">🛫 공항 혼잡도</h3>
+    <h3 id="airportTitle">🛫 공항 혼잡도 · 내 비행기</h3>
     <button type="button" id="airportCloseTop">✕ 닫기</button>
   </div>
   <div id="airportScroll">
@@ -2815,6 +2834,23 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="airportShotBtn">📸 비행기 티켓 · 보딩패스 불러오기</button>
     <input type="file" id="airportShotInput" accept="image/*" hidden>
     <img id="airportPic" alt="비행기 티켓" hidden>
+    <!-- ==== v166 🔍 내 비행기 지연 · 게이트 실시간 확인 — tests/v166_flight_status_widget.py 가 이 블록을 검사한다
+         준 요청(2026-12-16) "오 그거 기억해서 나한테 말해줘 중요 기능으로 넣자. 그리고 위젯으로도"
+           · 티켓·보딩패스에서 읽은 편명(KE651·LJ003·TW101 …)이 있으면 결과 카드 바로 위에
+             🔍 실시간 지연 · 게이트 확인(Google) 과 ✈️ FlightAware 상세 운항 보기 두 버튼이 나타난다
+           · 편명을 못 읽었어도 #airportFlightInput 에 직접 넣고 조회 — 홈 화면 위젯 ✈️ 공항 · 비행기 도 이 창을 연다 ==== -->
+    <div id="airportFlightBox">
+      <p id="airportFlightHead">🔍 내 비행기 지연 · 게이트 실시간 확인</p>
+      <div id="airportFlightRow">
+        <input id="airportFlightInput" type="text" inputmode="text" autocomplete="off"
+               autocapitalize="characters" spellcheck="false" maxlength="8"
+               placeholder="편명 (예: KE651)" aria-label="편명 (예: KE651)">
+        <button type="button" id="airportFlightGoBtn">조회</button>
+      </div>
+      <p id="airportFlightNote">편명을 넣으면 지연·결항·게이트를 바로 확인할 수 있어요</p>
+      <button type="button" id="airportFlightGoogleBtn" hidden>🔍 실시간 지연 · 게이트 확인</button>
+      <button type="button" id="airportFlightAwareBtn" hidden>✈️ FlightAware 상세 운항 보기</button>
+    </div>
     <div id="airportCard" hidden>
       <button type="button" id="airportOpenBtn">📊 혼잡도 · 대기 현황 바로 열기</button>
       <p id="airportNoLink" hidden>이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요</p>
@@ -3722,7 +3758,7 @@ window.addEventListener('unhandledrejection', function(e){
     tipTaxi:{ko:'🚕 택시', en:'🚕 Taxi', ja:'🚕 タクシー', zh:'🚕 出租车', th:'🚕 แท็กซี่', vi:'🚕 Taxi', es:'🚕 Taxi'},
     tipSpa:{ko:'💆 마사지 · 호텔', en:'💆 Massage · hotel', ja:'💆 マッサージ・ホテル', zh:'💆 按摩·酒店', th:'💆 นวด·โรงแรม', vi:'💆 Massage · khách sạn', es:'💆 Masaje · hotel'},
     tipEtiq:{ko:'⚠️ 에티켓 · 흥정', en:'⚠️ Etiquette · bargaining', ja:'⚠️ マナー・値切り', zh:'⚠️ 礼仪·砍价', th:'⚠️ มารยาท·ต่อราคา', vi:'⚠️ Phép lịch sự · mặc cả', es:'⚠️ Etiqueta · regateo'},
-    apTitle:{ko:'🛫 공항 혼잡도', en:'🛫 Airport queues', ja:'🛫 空港の混雑', zh:'🛫 机场拥堵', th:'🛫 ความแออัดสนามบิน', vi:'🛫 Đông đúc sân bay', es:'🛫 Congestión aeropuerto'},
+    apTitle:{ko:'🛫 공항 혼잡도 · 내 비행기', en:'🛫 Airport queues · my flight', ja:'🛫 空港の混雑 · 私の便', zh:'🛫 机场拥堵 · 我的航班', th:'🛫 ความแออัดสนามบิน · เที่ยวบินของฉัน', vi:'🛫 Đông đúc sân bay · chuyến của tôi', es:'🛫 Congestión aeropuerto · mi vuelo'},
     apHint:{ko:'공항을 누르면 출국장·보안검색 대기 상황을 바로 확인할 수 있어요', en:'Tap an airport to see departure and security queues', ja:'空港を押すと出発・保安検査の待ち状況を確認できます', zh:'点机场即可查看出境和安检排队情况', th:'แตะสนามบินเพื่อดูคิวตรวจคนเข้าเมืองและความปลอดภัย', vi:'Chạm sân bay để xem hàng chờ xuất cảnh và an ninh', es:'Toca un aeropuerto para ver las colas de salidas y seguridad'},
     apTicket:{ko:'📸 비행기 티켓 · 보딩패스 불러오기', en:'📸 Load ticket or boarding pass', ja:'📸 航空券・搭乗券を読み込む', zh:'📸 读取机票或登机牌', th:'📸 โหลดตั๋วหรือบอร์ดดิ้งพาส', vi:'📸 Tải vé máy bay hoặc thẻ lên máy bay', es:'📸 Cargar billete o tarjeta de embarque'},
     apScan:{ko:'📷 티켓에서 공항·편명·출발시각을 찾고 있어요…', en:'📷 Reading the airport, flight and departure time…', ja:'📷 チケットから空港・便名・出発時刻を探しています…', zh:'📷 正在从机票中查找机场、航班号和出发时间…', th:'📷 กำลังหาสนามบิน เที่ยวบิน และเวลาออก…', vi:'📷 Đang tìm sân bay, số hiệu chuyến và giờ khởi hành…', es:'📷 Buscando aeropuerto, vuelo y hora de salida…'},
@@ -3740,6 +3776,16 @@ window.addEventListener('unhandledrejection', function(e){
     apRecDom:{ko:'국내선 {t} (출발 2시간 전)', en:'Domestic {t} (2 hours before)', ja:'国内線 {t}（出発2時間前）', zh:'国内航班 {t}（起飞前2小时）', th:'ในประเทศ {t} (ก่อนออก 2 ชั่วโมง)', vi:'Nội địa {t} (trước 2 giờ)', es:'Nacional {t} (2 horas antes)'},
     apNoLink:{ko:'이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요', en:'This airport has no queue link yet · choose an airport below', ja:'この空港は混雑リンクがありません · 下で空港を選んでください', zh:'这个机场还没有拥堵链接 · 请在下面选择机场', th:'สนามบินนี้ยังไม่มีลิงก์ความแออัด · เลือกสนามบินด้านล่าง', vi:'Sân bay này chưa có liên kết đông đúc · chọn sân bay bên dưới', es:'Este aeropuerto no tiene enlace de colas · elige uno abajo'},
     apNote:{ko:'공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요', en:'Opens the airport’s own live congestion and security wait page · coverage varies by airport', ja:'空港が公開するリアルタイム混雑・保安検査待ち案内を開きます · 提供範囲は空港ごとに違います', zh:'直接打开机场公开的实时拥堵与安检等待页面 · 各机场提供范围不同', th:'เปิดหน้าความแออัดและคิวตรวจความปลอดภัยที่สนามบินเปิดเผย · แต่ละแห่งมีข้อมูลต่างกัน', vi:'Mở trang tình trạng đông và chờ an ninh do sân bay công bố · mỗi nơi một khác', es:'Abre la página oficial de congestión y espera en seguridad del aeropuerto · varía por aeropuerto'},
+    /* ---- v166 🔍 내 비행기 지연 · 게이트 ---- */
+    apFxTitle:{ko:'🔍 내 비행기 지연 · 게이트 실시간 확인', en:'🔍 My flight delays · gate', ja:'🔍 私の便の遅延・ゲート', zh:'🔍 我的航班延误·登机口', th:'🔍 ความล่าช้า·ประตูขึ้นเครื่องของฉัน', vi:'🔍 Chuyến của tôi trễ · cổng', es:'🔍 Retrasos y puerta de mi vuelo'},
+    apFxGoogle:{ko:'🔍 실시간 지연 · 게이트 확인', en:'🔍 Live delay and gate', ja:'🔍 リアルタイム遅延・ゲート', zh:'🔍 实时延误与登机口', th:'🔍 ความล่าช้าและประตูแบบสด', vi:'🔍 Trễ và cổng trực tiếp', es:'🔍 Retraso y puerta en vivo'},
+    apFxAware:{ko:'✈️ FlightAware 상세 운항 보기', en:'✈️ FlightAware live tracking', ja:'✈️ FlightAware の運航詳細', zh:'✈️ FlightAware 详细航迹', th:'✈️ FlightAware ดูเส้นทางบิน', vi:'✈️ FlightAware theo dõi chi tiết', es:'✈️ FlightAware seguimiento'},
+    apFxPh:{ko:'편명 (예: KE651)', en:'Flight no. (e.g. KE651)', ja:'便名（例：KE651）', zh:'航班号（例：KE651）', th:'เที่ยวบิน (เช่น KE651)', vi:'Số hiệu (ví dụ KE651)', es:'N.º de vuelo (ej. KE651)'},
+    apFxGo:{ko:'조회', en:'Check', ja:'照会', zh:'查询', th:'เช็ก', vi:'Tra', es:'Ver'},
+    apFxNote:{ko:'편명을 넣으면 지연·결항·게이트를 바로 확인할 수 있어요', en:'Enter your flight number to see delays, cancellations and the gate', ja:'便名を入れると遅延・欠航・ゲートがすぐ見られます', zh:'输入航班号即可查看延误、取消和登机口', th:'ใส่เลขเที่ยวบินเพื่อดูความล่าช้า ยกเลิก และประตูขึ้นเครื่อง', vi:'Nhập số hiệu để xem trễ, hủy và cổng', es:'Pon tu vuelo para ver retrasos, cancelaciones y puerta'},
+    apFxLive:{ko:'지연 · 결항 · 게이트를 바로 확인해요', en:'delays · cancellations · gate', ja:'遅延・欠航・ゲート', zh:'延误·取消·登机口', th:'ล่าช้า·ยกเลิก·ประตู', vi:'trễ · hủy · cổng', es:'retrasos · cancelaciones · puerta'},
+    apFxBad:{ko:'편명을 확인해 주세요 (예: KE651)', en:'Check the flight number (e.g. KE651)', ja:'便名を確認してください（例：KE651）', zh:'请确认航班号（例：KE651）', th:'ตรวจสอบเลขเที่ยวบิน (เช่น KE651)', vi:'Kiểm tra số hiệu (ví dụ KE651)', es:'Revisa el número de vuelo (ej. KE651)'},
+    apFxTyped:{ko:'읽은 편명을 알아보지 못했어요 · 위 칸에 직접 넣어 주세요', en:'Could not read the flight number · type it above', ja:'便名を読み取れません · 上の欄に入れてください', zh:'没能认出航班号 · 请在上面的框里填写', th:'อ่านเลขเที่ยวบินไม่ได้ · พิมพ์ในช่องด้านบน', vi:'Không đọc được số hiệu · nhập ở ô trên', es:'No se pudo leer el vuelo · escríbelo arriba'},
 
     /* ---- v164: AI 설정 · 카메라/앨범/라이브 · 마이크 상태 · 오류/권한 안내 ---- */
     aiMineBusy:{ko:'✅ 내 {n} 키로 연결 중 · 바꾸려면 ⚙️ 설정 → 🔗 AI 연결', en:'✅ Using my {n} key · change it in ⚙️ Settings → 🔗 AI Connect', ja:'✅ 自分の {n} キーで接続中 · 変更は ⚙️ 設定 → 🔗 AI 接続', zh:'✅ 正在用我的 {n} 密钥 · 更换请到 ⚙️ 设置 → 🔗 连接 AI', th:'✅ ใช้คีย์ {n} ของฉัน · เปลี่ยนได้ที่ ⚙️ ตั้งค่า → 🔗 เชื่อม AI', vi:'✅ Đang dùng khóa {n} của tôi · đổi ở ⚙️ Cài đặt → 🔗 Kết nối AI', es:'✅ Usando mi clave {n} · cámbiala en ⚙️ Ajustes → 🔗 Conectar IA'},
@@ -3828,7 +3874,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.6.5', en:'June bee Version 1.6.5', ja:'June bee Version 1.6.5', zh:'June bee Version 1.6.5', th:'June bee Version 1.6.5', vi:'June bee Version 1.6.5', es:'June bee Version 1.6.5'}
+    appVersion:{ko:'June bee Version 1.6.6', en:'June bee Version 1.6.6', ja:'June bee Version 1.6.6', zh:'June bee Version 1.6.6', th:'June bee Version 1.6.6', vi:'June bee Version 1.6.6', es:'June bee Version 1.6.6'}
 
   };
   var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
@@ -4170,12 +4216,21 @@ window.addEventListener('unhandledrejection', function(e){
     txt('airportIntlTitle', 'apIntl');
     txt('airportRecHead', 'apRec');
     txt('airportNote', 'apNote');
+    /* v166 🔍 내 비행기 지연 · 게이트 */
+    txt('airportFlightHead', 'apFxTitle');
+    txt('airportFlightGoBtn', 'apFxGo');
+    txt('airportFlightGoogleBtn', 'apFxGoogle');
+    txt('airportFlightAwareBtn', 'apFxAware');
+    txt('airportFlightNote', 'apFxNote');
+    ph('airportFlightInput', 'apFxPh');
+    tip('airportFlightInput', 'apFxPh');
     txt('airportCloseBtn', 'xClose');
 
     /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
     var repaint = ['tripPaint', 'paintCleanSettings', 'paintAiCleanChip', 'taxiPaint', 'sosPaint',
                    'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
                    'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
+                   'v166FlightRepaint',
                    'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint'];
     for(var i = 0; i < repaint.length; i++){
       try{
@@ -19079,6 +19134,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(e.flight) rows += v163ApRow(v163T('apFlight', '편명'), e.flight);
     if(e.time) rows += v163ApRow(v163T('apTime', '출발 시각'), e.time);
     if($('airportCardRows')) $('airportCardRows').innerHTML = rows;
+    // v166: 읽은 편명이 있으면 카드 바로 위 '🔍 내 비행기' 칸에 편명을 채우고 두 바로가기를 켠다
+    try{ if(typeof window.v166FlightPaint === 'function') window.v166FlightPaint(e); }catch(e1){}
     var rec = v163ApRec(e.time);
     if($('airportRecIntl')) $('airportRecIntl').textContent = rec.intl ? v163F('apRecIntl', { t: rec.intl }, '국제선 {t} (출발 3시간 전)') : '';
     if($('airportRecDom')) $('airportRecDom').textContent = rec.dom ? v163F('apRecDom', { t: rec.dom }, '국내선 {t} (출발 2시간 전)') : '';
@@ -19235,6 +19292,180 @@ window.addEventListener('unhandledrejection', function(e){
     };
   }catch(e){}
   /* ==== /v163 여행 허브 ==== */
+
+  /* ==== v166 🔍 내 비행기 지연 · 게이트 — tests/v166_flight_status_widget.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16)
+       "오 그거 기억해서 나한테 말해줘 중요 기능으로 넣자. 그리고 위젯으로도"
+       ① 티켓·보딩패스에서 읽은 편명(KE651 · LJ003 · TW101 · 7C101 …)이 있으면 결과 카드 바로 위에
+          🔍 실시간 지연 · 게이트 확인(Google) + ✈️ FlightAware 상세 운항 보기 두 버튼이 나타난다
+          · Google        https://www.google.com/search?q=<편명>+flight+status
+          · FlightAware   https://www.flightaware.com/live/flight/<편명>   (공백·하이픈은 지우고 대문자로 — 'KE651/12A' 의 좌석 칸은 버린다)
+       ② 티켓에서 편명을 못 읽었어도 #airportFlightInput 에 직접 넣고 조회 — 알아보지 못한 편명은 안내만
+       ③ 홈 화면 위젯 ✈️ 공항 · 비행기 → MainActivity EXTRA_WIDGET_ACTION="airport"
+          → window.jbWidgetOpenAirport() 가 #airportModal(🛫 공항 혼잡도 · 내 비행기)을 바로 연다
+          (앱이 페이지보다 먼저 부를 수 있다 — 250ms 씩 6초까지 기다린다)
+       · 문구는 7개 국어(V160_T 의 apFx*) — ko 일 때는 화면 글자 그대로 */
+
+  // ---- ① 편명 정리 (KE 651 · ke-651 · KE651/12A → KE651) ----
+  var V166_FLIGHT_RE = /^([A-Z0-9]{2,3})(\d{1,4}[A-Z]?)$/;
+  function v166FlightNorm(raw){
+    // 띄어쓰기·하이픈은 편명 안의 구분자라 지우고, 'KE651/12A' 의 좌석처럼 다른 칸은 '/' 뒤를 버린다
+    var s = String(raw == null ? '' : raw).toUpperCase().replace(/[\s\-_.]/g, '');
+    var parts = s.split(/[^A-Z0-9]+/);
+    for(var i = 0; i < parts.length; i++){
+      var t = parts[i];
+      if(!t || t.length < 3 || t.length > 7) continue;
+      var m = t.match(V166_FLIGHT_RE);
+      if(!m) continue;
+      if(!/[A-Z]/.test(m[1])) continue;          // 숫자만 늘어놓은 것은 편명이 아니다
+      return m[1] + m[2];
+    }
+    return '';
+  }
+  function v166FlightGoogleUrl(raw){
+    var n = v166FlightNorm(raw);
+    return n ? ('https://www.google.com/search?q=' + n + '+flight+status') : '';
+  }
+  function v166FlightAwareUrl(raw){
+    var n = v166FlightNorm(raw);
+    return n ? ('https://www.flightaware.com/live/flight/' + n) : '';
+  }
+
+  // ---- ② 칸 · 버튼 (티켓 판독 · 직접 입력 · 위젯이 같이 쓴다) ----
+  var v166FlightCur = '';
+  function v166El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function v166T(key, dflt){
+    try{ if(typeof v160T === 'function') return v160T(key, dflt); }catch(e){}
+    return dflt;
+  }
+  function v166SetText(id, t){ var e = v166El(id); if(e){ try{ e.textContent = String(t == null ? '' : t); }catch(e1){} } return e; }
+  function v166SetHidden(id, h){ var e = v166El(id); if(e){ try{ e.hidden = !!h; }catch(e1){} } return e; }
+  function v166Open(url){
+    var u = String(url == null ? '' : url);
+    if(!/^https:\/\/[^\s"'<>]+$/i.test(u)) return false;
+    try{
+      if(typeof AND !== 'undefined' && AND && AND.openExternalUrl){ if(AND.openExternalUrl(u)) return true; }
+    }catch(e){}
+    try{ if(typeof window !== 'undefined' && window.open && window.open(u, '_blank')) return true; }catch(e2){}
+    try{ location.href = u; return true; }catch(e3){ return false; }
+  }
+  function v166FlightInputValue(){
+    var i = v166El('airportFlightInput');
+    try{ return i ? String(i.value == null ? '' : i.value) : ''; }catch(e){ return ''; }
+  }
+  function v166FlightNote(t){ return v166SetText('airportFlightNote', t); }
+  /** 편명을 하나 받아 칸과 두 버튼을 그 상태로 맞춘다 — 알아보지 못하면 버튼을 숨긴다 */
+  function v166FlightSet(raw, typedHint){
+    var n = v166FlightNorm(raw);
+    v166FlightCur = n;
+    if(n){
+      var i = v166El('airportFlightInput');
+      if(i){ try{ if(i.value !== n) i.value = n; }catch(e){} }
+    }
+    v166SetHidden('airportFlightGoogleBtn', !n);
+    v166SetHidden('airportFlightAwareBtn', !n);
+    if(n){
+      v166SetText('airportFlightGoogleBtn', v166T('apFxGoogle', '🔍 실시간 지연 · 게이트 확인'));
+      v166SetText('airportFlightAwareBtn', v166T('apFxAware', '✈️ FlightAware 상세 운항 보기'));
+      v166FlightNote(n + ' · ' + v166T('apFxLive', '지연 · 결항 · 게이트를 바로 확인해요'));
+    }else{
+      v166FlightNote(typedHint ? v166T('apFxTyped', '읽은 편명을 알아보지 못했어요 · 위 칸에 직접 넣어 주세요')
+                               : v166T('apFxNote', '편명을 넣으면 지연·결항·게이트를 바로 확인할 수 있어요'));
+    }
+    return n;
+  }
+  /** 티켓을 읽은 결과(apLast) — v163ApPaintCard 가 부른다 */
+  function v166FlightPaint(entry){
+    var f = (entry && entry.flight) ? String(entry.flight) : '';
+    return v166FlightSet(f, !!f);
+  }
+  function v166FlightRepaint(){
+    if(v166FlightCur) return v166FlightSet(v166FlightCur, false);
+    return v166SetText('airportFlightNote', v166T('apFxNote', '편명을 넣으면 지연·결항·게이트를 바로 확인할 수 있어요'));
+  }
+  function v166FlightBad(){
+    var t = v166T('apFxBad', '편명을 확인해 주세요 (예: KE651)');
+    v166FlightCur = '';
+    v166SetHidden('airportFlightGoogleBtn', true);
+    v166SetHidden('airportFlightAwareBtn', true);
+    v166FlightNote(t);
+    try{ if(typeof toast === 'function') toast(t); }catch(e){}
+    try{ var i = v166El('airportFlightInput'); if(i && i.focus) i.focus(); }catch(e2){}
+    return false;
+  }
+  /** 🔍 조회 — 칸의 편명으로 Google 실시간 지연·게이트 */
+  function v166FlightGo(){
+    var n = v166FlightSet(v166FlightInputValue(), false);
+    if(!n) return v166FlightBad();
+    return v166Open(v166FlightGoogleUrl(n));
+  }
+  /** ✈️ FlightAware 상세 운항 */
+  function v166FlightAwareGo(){
+    var n = v166FlightNorm(v166FlightInputValue()) || v166FlightCur;
+    if(!n) return v166FlightBad();
+    if(n !== v166FlightCur) v166FlightSet(n, false);
+    return v166Open(v166FlightAwareUrl(n));
+  }
+  /** 🔍 실시간 지연 · 게이트 확인 (카드의 첫 바로가기) */
+  function v166FlightGoogleGo(){
+    var n = v166FlightCur || v166FlightNorm(v166FlightInputValue());
+    if(!n) return v166FlightBad();
+    return v166Open(v166FlightGoogleUrl(n));
+  }
+
+  // ---- ③ 홈 화면 위젯 ✈️ 공항 · 비행기 → 이 창 ----
+  var V166_WIDGET_TRIES = 24;              // 앱이 페이지보다 먼저 부를 수 있다 — 250ms 씩 24번(6초)
+  function v166AirportNow(){
+    try{ if(typeof jbSplashHide === 'function') jbSplashHide(); }catch(e){}
+    try{
+      var hub = (typeof window !== 'undefined') ? window.jbTravelHub : null;
+      if(hub && typeof hub.apOpenModal === 'function'){ hub.apOpenModal(''); return true; }
+    }catch(e2){}
+    var m = v166El('airportModal');                   // 허브 블록이 아직 없을 때 — 창만이라도 바로 연다
+    if(m){ try{ m.hidden = false; }catch(e3){} return true; }
+    return false;
+  }
+  function v166WidgetOpenAirport(tries){
+    var n = Number(tries);
+    if(!isFinite(n) || n < 0) n = 0;
+    if(v166AirportNow()) return 'airport';
+    if(n < V166_WIDGET_TRIES){
+      setTimeout(function(){ v166WidgetOpenAirport(n + 1); }, 250);
+      return 'wait';
+    }
+    return '';
+  }
+  try{ window.jbWidgetOpenAirport = function(){ return v166WidgetOpenAirport(0); }; }catch(e){}
+  try{
+    window.v166FlightNorm = v166FlightNorm;
+    window.v166FlightGoogleUrl = v166FlightGoogleUrl;
+    window.v166FlightAwareUrl = v166FlightAwareUrl;
+    window.v166FlightSet = v166FlightSet;
+    window.v166FlightPaint = v166FlightPaint;
+    window.v166FlightRepaint = v166FlightRepaint;
+    window.v166FlightGo = v166FlightGo;
+    window.v166FlightGoogleGo = v166FlightGoogleGo;
+    window.v166FlightAwareGo = v166FlightAwareGo;
+    window.v166WidgetOpenAirport = v166WidgetOpenAirport;
+  }catch(e){}
+  // ---- ④ 배선 (마크업이 없는 시험 환경에서도 터지지 않는다) ----
+  function v166Wire(id, ev, fn){
+    var e = v166El(id);
+    try{ if(e && e.addEventListener) e.addEventListener(ev, fn); }catch(err){}
+    return e;
+  }
+  v166Wire('airportFlightGoBtn', 'click', function(){ v166FlightGo(); });
+  v166Wire('airportFlightGoogleBtn', 'click', function(){ v166FlightGoogleGo(); });
+  v166Wire('airportFlightAwareBtn', 'click', function(){ v166FlightAwareGo(); });
+  v166Wire('airportFlightInput', 'keydown', function(e){
+    var k = e && (e.key || e.keyCode);
+    if(k === 'Enter' || k === 13){ try{ if(e.preventDefault) e.preventDefault(); }catch(e1){} v166FlightGo(); }
+  });
+  v166Wire('airportFlightInput', 'change', function(){
+    var n = v166FlightNorm(v166FlightInputValue());
+    if(n) v166FlightSet(n, false);
+  });
+  /* ==== /v166 내 비행기 ==== */
 
 
 })();

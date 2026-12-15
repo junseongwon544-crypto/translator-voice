@@ -6,4 +6,6 @@
     <string name="widget_quick_desc">버튼 하나로 앱을 열자마자 그 언어 수동 모드 마이크가 켜져요</string>
     <string name="widget_quick_left">🎤 내 말 (수동)</string>
     <string name="widget_quick_right">🎤 상대 말 (수동)</string>
+    <!-- v166: ✈️ 공항 · 비행기 — 누르면 공항 혼잡도 · 내 비행기 지연/게이트 창이 열린다 -->
+    <string name="widget_quick_airport">✈️ 공항 · 비행기</string>
 </resources>

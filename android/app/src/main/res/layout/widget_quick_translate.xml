@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v165 🐝 June bee 빠른 번역 위젯 — 둥근 카드 하나에 큰 버튼 두 개 -->
+<!-- v165 🐝 June bee 빠른 번역 위젯 — 둥근 카드 하나에 큰 버튼 두 개
+     v166: 그 아래 작은 줄에 ✈️ 공항 · 비행기 (공항 혼잡도 · 내 비행기 지연/게이트 창을 바로 연다) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -47,4 +48,22 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:background="@drawable/widget_btn_bg" />
+
+    <!-- v166 ✈️ 공항 · 비행기 — 두 마이크 버튼은 그대로 두고 아래에 작은 줄로 한 칸 더 -->
+    <TextView
+        android:id="@+id/widgetAirportBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="38dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:text="@string/widget_quick_airport"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:background="@drawable/widget_airport_bg" />
 </LinearLayout>

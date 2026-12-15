@@ -126,6 +126,13 @@ class MainActivity : Activity() {
     private var pendingWidgetMic = ""        // 아직 페이지에 넘기지 못한 위젯 요청 ("left"/"right")
     private var widgetMicSent = 0            // 늦게 도착한 예전 요청을 버리기 위한 번호
 
+    // ---- v166: ✈️ 위젯 '공항 · 비행기' ----
+    //  준 요청(2026-12-16): "그리고 위젯으로도"
+    //  · 위젯 → EXTRA_WIDGET_ACTION("airport") → 페이지 부팅 뒤 window.jbWidgetOpenAirport()
+    //  · 이 창은 #airportModal — 🛫 공항 혼잡도 · 내 비행기(지연·게이트 확인)
+    private var pendingWidgetAirport = false // 아직 페이지에 넘기지 못한 공항 요청
+    private var widgetAirportSent = 0        // 늦게 도착한 예전 요청을 버리기 위한 번호
+
     // ---- TTS ----
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -306,6 +313,8 @@ class MainActivity : Activity() {
 
         // v165: 홈 화면 위젯에서 열렸으면 그쪽 수동 모드 마이크로 시작한다 (페이지가 뜨면 넘긴다)
         widgetMicFromIntent(intent)
+        // v166: ✈️ 공항 · 비행기 버튼으로 열렸으면 공항 혼잡도 · 내 비행기 창을 연다
+        widgetAirportFromIntent(intent)
 
         webView = WebView(this)
         setContentView(
@@ -393,6 +402,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ verifyBridge("page_finished") }, 700)
                 // v165: 위젯에서 넘어온 수동 모드 마이크 요청을 페이지에 전한다
                 ui.postDelayed({ deliverWidgetMic() }, 600)
+                // v166: 위젯에서 넘어온 ✈️ 공항 · 비행기 요청도 곹 전한다
+                ui.postDelayed({ deliverWidgetAirport() }, 650)
             }
 
             /**
@@ -648,6 +659,48 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
         widgetMicFromIntent(intent)
+        widgetAirportFromIntent(intent)
+    }
+
+    // =====================================================================
+    //  v166: ✈️ 위젯 '공항 · 비행기' — "공항 혼잡도 · 내 비행기 창을 바로"
+    // =====================================================================
+
+    /** 위젯이 넘긴 EXTRA_WIDGET_ACTION("airport")을 적어 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun widgetAirportFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val act = try { intent.getStringExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION) } catch (e: Exception) { null }
+        if (act != QuickTranslateWidget.WIDGET_ACTION_AIRPORT) return
+        pendingWidgetAirport = true
+        try {
+            intent.removeExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION)   // 같은 Intent 로 또 열리지 않게
+        } catch (e: Exception) {
+            // 무시
+        }
+        Log.i(TAG, "위젯 공항·비행기 요청 (pageLoaded=$pageLoaded)")
+        if (pageLoaded) deliverWidgetAirport()
+    }
+
+    /** 페이지 부팅 뒤 window.jbWidgetOpenAirport() 를 부른다 (없으면 조금 뒤 한 번 더) */
+    private fun deliverWidgetAirport() {
+        if (!pendingWidgetAirport) return
+        pendingWidgetAirport = false
+        val token = ++widgetAirportSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jbWidgetOpenAirport === 'function'){ window.jbWidgetOpenAirport(); return 'ok'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != widgetAirportSent) return@evaluateJavascript
+                Log.i(TAG, "위젯 공항·비행기 전달: $r")
+                if (r != null && r.contains("no") && !pendingWidgetAirport) {
+                    // 페이지 쪽 함수가 아직 없다 — 조금 뒤 한 번 더 (부트가 늦는 기기)
+                    pendingWidgetAirport = true
+                    ui.postDelayed({ deliverWidgetAirport() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "위젯 공항·비행기 전달 실패: ${t.message}")
+        }
     }
 
     // =====================================================================
