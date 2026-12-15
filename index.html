@@ -1329,7 +1329,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.3' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3 으로 올림) -->
+       · 'June bee Version 1.5.4' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1337,7 +1337,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.3</div>
+    <div class="footver">June bee Version 1.5.4</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2892,12 +2892,14 @@ window.addEventListener('unhandledrejection', function(e){
   //   false — 번역은 지금처럼 구글 번역이 1순위 (빠름). 자동 연결(Gemini)은 여행 비서와 사진 글자 읽기에만 쓴다.
   //           프록시 한도를 아끼고, 말하면 바로 나오던 번역 속도를 그대로 둔다.
   //   true  — 번역도 Gemini 가 먼저 답한다 (더 자연스럽지만 한 박자 느리고, 한도를 나눠 쓴다).
+  // v154: 이 정책이 꺼져(false) 있는 동안은 '내 Gemini 키가 있느냐'와 상관없이 일반 번역에 AI 를 쓰지 않는다.
+  //   예전에는 aiReady()(키만 있으면 true)를 통과하면 키 검사까지 true 가 되어, 키를 넣은 사람은 말할 때마다
+  //   빠른 구글 번역(0.3초)을 건너뛰고 Gemini(모델 순회·재시도)를 타 '번역 중…'에서 15~25초씩 멈췄다.
+  //   그래서 정책 플래그를 가장 먼저 본다 — 꺼져 있으면 무조건 빠른 웹 번역(gtxRace + 0.35초 ML Kit 경주).
   var AI_PROXY_TRANSLATE = false;
   function aiTranslateReady(){
-    if(!aiReady()) return false;
-    if(AI_PROXY_TRANSLATE) return true;
-    var p = (typeof getAiProvider === 'function') ? getAiProvider() : 'gemini';
-    return !!(typeof getAiKey === 'function' && getAiKey(p));
+    if(!AI_PROXY_TRANSLATE) return false;
+    return aiReady();
   }
 
   // v148: 웹 번역이 GTX_DEVICE_LANE_MS 안에 안 끝나면 기기 안 번역(ML Kit — 언어팩은 받아 둔 상태라
@@ -2941,7 +2943,8 @@ window.addEventListener('unhandledrejection', function(e){
   }
 
   // 번역 한 건.
-  //  · 온라인 + AI 키(또는 AI_PROXY_URL) → 선택한 AI 로 자연스럽게 (무료·Pro 공통 1순위)
+  //  · 온라인 + AI_PROXY_TRANSLATE(정책 켜짐) + AI 키(또는 AI_PROXY_URL) → 선택한 AI 로 자연스럽게
+  //    (v154: 정책이 꺼져 있으면 키가 있어도 AI 를 타지 않고 곧바로 구글 번역 — 20초 멈춤 방지)
   //  · AI 가 없거나 실패 → 구글 번역 → 그래도 안 되면 기기 안 번역(ML Kit)
   //  · Pro + 오프라인 → 기기에 받아 둔 ML Kit 언어팩으로 번역
   // allowAi 없는 호출(화면 문구·사용설명서 번역, 영어 덧붙임)은 AI 를 쓰지 않는다.

@@ -392,10 +392,10 @@ check('calc_hook_label', res['hook_place_label'] == '대전 중구', '알고 있
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 153' in gradle, 'versionCode 139')
-check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.3.9')
+check('ver_code', 'versionCode = 154' in gradle, 'versionCode 139')
+check('ver_name', 'versionName = "1.5.4"' in gradle, 'versionName 1.3.9')
 check('ver_code_old', 'versionCode = 138' not in gradle, '예전 138 아님')
-check('js_footer_version', 'June bee Version 1.5.3' in html, '하단 June bee Version 1.3.9')
+check('js_footer_version', 'June bee Version 1.5.4' in html, '하단 June bee Version 1.3.9')
 check('footer_version_old', 'June bee Version 1.3.8' not in html, '예전 1.3.8 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
