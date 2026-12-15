@@ -1329,7 +1329,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.4' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4 로 올림) -->
+       · 'June bee Version 1.5.5' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1337,7 +1337,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.4</div>
+    <div class="footver">June bee Version 1.5.5</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1621,7 +1621,8 @@ window.addEventListener('unhandledrejection', function(e){
 
 <!-- ==== v152 📷 사진 전체화면 — 카메라·앨범에서 고른 사진(메뉴판·영수증 제외)을
      화면 전체에 꽉 차게 깔고(object-fit:contain · 바탕 #000), 사진 위에 바탕 없는 흰 글씨 설명을 띄운다
-       · 맨 위 한 줄 = 반투명 📷 다시 찍기 | ← 되돌아가기
+       · 맨 위 한 줄 = 반투명 📷 다시 찍기(카메라로 찍은 사진) · 🖼️ 다시 선택하기(앨범에서 고른 사진) | ← 되돌아가기
+         (v155: 사진이 온 곳을 기억해 글씨·열리는 화면이 바뀐다 — 기본 글씨는 📷 다시 찍기)
        · 가운데 = 🟢 초록 진행 링 + 설명(길면 위아래 스크롤)
        · 맨 아래 = 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸 -->
 <div id="photoFullModal" hidden>
@@ -8239,6 +8240,7 @@ window.addEventListener('unhandledrejection', function(e){
   // 위치 이름은 이만큼만 기다린다 — 늦으면 사진 설명은 지명 없이 먼저 보낸다
   //   aiPlaceWait(aiEnsureLocation(), ms, cb) — 문자열·{name,from} 둘 다 받는다
   //   (지금 위치가 이미 잡혀 있으면 그 자리에서 바로 cb 를 부른다 — 한 박자도 안 늦게)
+  //   v155: 사진(photo)·라이브(live) AI 설명은 위치를 아예 안 찾으므로 이 함수를 부르지 않는다 (0ms 대기)
   function aiPlaceWait(p, ms, cb){
     var done = false;
     function fin(v){
@@ -9010,15 +9012,14 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== v153 fast-ai prompt — 사진·라이브는 2~3줄로 바로 답하게 (v152 는 8문장 이상이었다) ====
      준 요청(2026-12-16): "응 속도가 더 빨라야 해 아니면 이 기능을 사람들이 안 쓸 거 같아"
        · 긴 설명(8문장·역사·배경·주변 추천)을 걷어내고 핵심만 3문장 안으로 → 생성 시간이 줄어든다
-       · 지명은 v122 처럼 Current location 한 줄로만, 지도는 모델의 [MAP: …] 하나 */
-  function aiTravelPhotoPrompt(kind, place, placeFrom, langName){
+       · 지도는 모델의 [MAP: …] 하나
+     v155: 준 요청 "둬산동 … 설명하는 건 GPS 기반 하는 거 같은데 느려지는 거면 이 기능도 빼자. 짧게 설명해 주는 걸로"
+       · aiTravelPhotoPrompt(kind, langName) — 현재 위치(place)를 프롬프트에 넣지 않는다
+         (위치를 넣던 Current location 한 줄을 v155 에서 걷어냈다 — 사진·장면 자체만 설명한다)
+       · 지도 드로어·오늘 동선(#aiTripMap 등)의 GPS 는 그대로 둔다 (여기 프롬프트와 무관) */
+  function aiTravelPhotoPrompt(kind, langName){
     var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in '
           + langName + '.';
-    if(place){
-      s += '\n\nCurrent location: ' + place
-         + (placeFrom === 'exif' ? ' (this is where the photo was taken, from its GPS tag)' : '')
-         + '. The traveler is here now, so nearby suggestions should fit this area.';
-    }
     s += '\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences):'
        + ' what it is, then the one or two things the traveler needs right now'
        + ' (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.';
@@ -9119,7 +9120,8 @@ window.addEventListener('unhandledrejection', function(e){
     var prompt;
     if(o.photo){
       // v115: 사진·라이브 카메라는 여행 가이드 프롬프트로 자세히 설명한다
-      prompt = aiTravelPhotoPrompt(o.kind || 'photo', o.place || '', o.placeFrom || '', aiLangName);
+      // v155: 위치 없이 사진·장면만 (GPS 조회를 하지 않으므로 o.place · o.placeFrom 도 없다)
+      prompt = aiTravelPhotoPrompt(o.kind || 'photo', aiLangName);
     }else{
       prompt = 'You are a helpful travel guide. Answer concisely and clearly in ' + aiLangName + '.\n'
         + 'Source text: ' + (srcTxt || '(none)') + '\n'
@@ -9236,11 +9238,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     liveFullThinking();
-    // 라이브 카메라에는 사진 GPS 가 없으니 지금 내 위치를 쓴다
-    // v153: 위치(최대 8초)를 다 기다리지 않고 1.2초만 기다린 뒤 바로 설명을 보낸다 (이미 잡혔으면 그 자리에서)
-    aiPlaceWait(aiEnsureLocation(), AI_PLACE_GRACE_MS, function(place){
-      askAi('', { photo: true, kind: 'live', place: place.name || '', placeFrom: place.from || '' });
-    });
+    // v155: 위치 조회를 아예 하지 않고 화면 한 장을 바로 보낸다 (0ms 대기 · 위치는 지도·동선만)
+    askAi('', { photo: true, kind: 'live' });
   }
   function stopAiLive(){
     if(aiLiveStream){
@@ -9308,8 +9307,21 @@ window.addEventListener('unhandledrejection', function(e){
        · 📷 카메라·🖼️ 앨범으로 고른 사진(메뉴판·영수증 제외)은 #photoFullModal 전체화면으로 열린다
        · 사진은 object-fit:contain 으로 화면에 꽉 차게, 바탕은 #000 (모양은 위 v152 css)
        · 설명은 사진 위에 바탕 없이 흰 글씨 + 검은 그림자 — 길면 위아래로 민다
-       · 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸이 맨 아래에 있다 */
+       · 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸이 맨 아래에 있다
+       · v155: 맨 위 왼쪽 버튼은 사진이 온 곳에 따라 📷 다시 찍기 / 🖼️ 다시 선택하기 (photoSource) */
   var photoFullOn = false, photoFullLast = '';
+  /* v155: 이 사진이 어디서 왔는지 기억한다 — 'camera'(카메라로 찍음) / 'album'(앨범에서 고름)
+     준 요청(2026-12-16): "앨범 선택한 사진인데 앨범에서는 다시 찍기가 아니고 다시 선택하기로 앨범으로 들어가야 할 것 같아."
+       · 카메라 → 상단 왼쪽 '📷 다시 찍기' → #aiCamInput 다시 열기
+       · 앨범 → 상단 왼쪽 '🖼️ 다시 선택하기' → #aiAlbumInput 다시 열기 */
+  var photoSource = '';
+  function photoFullSourceLabel(){
+    var b = $('photoFullRetakeBtn');
+    var album = (photoSource === 'album');
+    var t = album ? '🖼️ 다시 선택하기' : '📷 다시 찍기';
+    if(b) b.textContent = t;
+    return t;
+  }
   function photoFullVisible(){
     var m = $('photoFullModal');
     return !!(m && !m.hidden);
@@ -9328,6 +9340,7 @@ window.addEventListener('unhandledrejection', function(e){
     photoFullOn = true;
     var img = $('photoFullImg');
     if(img && dataUrl){ img.src = String(dataUrl); img.hidden = false; }
+    photoFullSourceLabel();            // v155: 카메라 = 📷 다시 찍기 / 앨범 = 🖼️ 다시 선택하기
     photoFullSetText('');
     var hint = $('photoFullHint'); if(hint) hint.hidden = false;
     m.hidden = false;
@@ -9355,7 +9368,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof aiRingShow === 'function') aiRingShow('photoFullRing');
     return true;
   }
-  // 📷 다시 찍기 — 사진을 비우고 카메라를 다시 연다 (찍은 사진이 붙으면 다시 설명한다)
+  // 📷 다시 찍기 / 🖼️ 다시 선택하기 — 사진을 비우고 그 사진이 온 곳(카메라·앨범)을 다시 연다
+  //   (새 사진이 붙으면 다시 설명한다)
   function photoFullRetake(){
     photoFullClose();
     try{ aiPhotoB64 = ''; }catch(e){}
@@ -9366,9 +9380,11 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiAns')) $('aiAns').textContent = '';
     if($('aiResultBox')) $('aiResultBox').hidden = true;
     try{
-      var c = $('aiCamInput');
+      // v155: 앨범에서 온 사진이면 앨범을, 카메라에서 온 사진이면 카메라를 다시 연다
+      var album = (photoSource === 'album');
+      var c = $(album ? 'aiAlbumInput' : 'aiCamInput');
       if(c){ c.value = ''; c.click(); return true; }
-      var a = $('aiAlbumInput');
+      var a = $(album ? 'aiCamInput' : 'aiAlbumInput');
       if(a){ a.value = ''; a.click(); }
     }catch(e){}
     return true;
@@ -9486,6 +9502,7 @@ window.addEventListener('unhandledrejection', function(e){
     });
   }
   // 사진 위치 우선순위: ① 사진에 찍힌 GPS(EXIF)  ② 지금 내 위치(geolocation)  ③ 없음
+  //   v155: 사진·라이브 설명에서는 위치를 빼서 이 함수를 부르지 않는다 (속도). EXIF 도구는 그대로 둔다.
   function aiPhotoPlace(file){
     return readFileBytes(file).then(function(buf){
       var gps = null;
@@ -9500,18 +9517,19 @@ window.addEventListener('unhandledrejection', function(e){
     }).catch(function(){ return { name: '', from: '' }; });
   }
   var aiPhotoFileStored = null, aiPhotoMenuReady = false;   // v153: 더 큰 해상도(메뉴판)로 다시 줄일 원본
-  function attachAiPhoto(file){
+  function attachAiPhoto(file, src){
     if(!file) return;
     stopAiLive();
+    if(src) photoSource = (src === 'album') ? 'album' : 'camera';   // v155: 사진 출처 기억 (앨범이면 다시 선택하기)
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     // v153: 메뉴판·영수증이면 작은 글씨를 지키려고 800px · 0.72, 그 밖의 사진이면 560px · 0.65
     var menuShot = !!v136MenuPending || (typeof v152ReceiptPending !== 'undefined' && !!v152ReceiptPending);
     aiPhotoFileStored = file;
     aiPhotoMenuReady = menuShot;
-    // v153: 위치는 1.2초만 기다리고, 사진 줄이기와 동시에 시작해 둘 다 끝나면 보낸다
-    var place = null, shot = null, sent = false;
+    // v155: 위치 조회를 아예 하지 않는다 — 0ms, 사진만 줄여서 바로 보낸다 (위치는 지도·동선만)
+    var shot = null, sent = false;
     function go(){
-      if(sent || place === null || shot === null) return;
+      if(sent || shot === null) return;
       sent = true;
       var r = shot || {};
       aiPhotoB64 = aiB64Of(r.dataUrl) || '';
@@ -9526,19 +9544,18 @@ window.addEventListener('unhandledrejection', function(e){
       }
       // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
       if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
-      askAi('', { photo: true, kind: 'photo', place: place.name || '', placeFrom: place.from || '' });
+      askAi('', { photo: true, kind: 'photo' });   // v155: 위치 없이 사진만
     }
-    aiPlaceWait(aiPhotoPlace(file), AI_PLACE_GRACE_MS, function(pl){ place = pl || { name:'', from:'' }; go(); });
     resizePhoto(file, 0, aiPhotoResizeOpts(menuShot)).then(function(r){ shot = r; go(); },
                                                           function(){ toast('사진을 읽지 못했어요'); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
     $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
-    $('aiCamInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+    $('aiCamInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0], 'camera'); });
   }
   if($('aiAlbumBtn') && $('aiAlbumInput')){
     $('aiAlbumBtn').addEventListener('click', function(){ $('aiAlbumInput').value=''; $('aiAlbumInput').click(); });
-    $('aiAlbumInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0]); });
+    $('aiAlbumInput').addEventListener('change', function(){ if(this.files && this.files[0]) attachAiPhoto(this.files[0], 'album'); });
   }
   if($('aiMicBtn')){
     var aiRecog = null;

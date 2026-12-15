@@ -16,6 +16,7 @@ v153 에서 바꾼 것
   · 답 길이 상한 : 사진·라이브 320 · 추가 질문 360 · 메뉴판·영수증 550
   · 프롬프트 : 사진·라이브는 "핵심만 2~3줄(최대 3문장)" · 메뉴판은 [MENU] 줄 형식 · 영수증은 [EXPENSE: …] 한 줄
   · 위치 이름은 AI_PLACE_GRACE_MS(1.2초)만 기다리고 사진부터 보낸다 (aiPlaceWait)
+    → v155: 그 1.2초도 없앴다 (사진·라이브는 위치를 아예 찾지 않는다 · tests/photo_source_nogps_v155.py)
 
   python3 tests/fast_ai_v153.py [index.html 경로]
 """
@@ -98,7 +99,8 @@ check('chars_menu', 'var AI_MENU_PHOTO_MAX_CHARS = 220000;' in FAST, 'base64 22�
 check('tok_photo', 'var AI_PHOTO_MAX_TOKENS = 320;' in FAST, '사진·라이브 320 토큰')
 check('tok_ask', 'var AI_ASK_MAX_TOKENS = 360;' in FAST, '추가 질문 360 토큰')
 check('tok_menu', 'var AI_MENU_MAX_TOKENS = 550;' in FAST, '메뉴판·영수증 550 토큰')
-check('place_grace', 'var AI_PLACE_GRACE_MS = 1200;' in FAST, '위치는 1.2초만 기다린다')
+check('place_grace', 'var AI_PLACE_GRACE_MS = 1200;' in FAST,
+      '위치 대기 상수는 남아 있다 (v155 부터 사진·라이브 설명은 쓰지 않는다)')
 
 # 예전(느린) 크기가 남아 있지 않은가
 check('old_800_gone', 'AI_PHOTO_DIM_V152' not in html and 'AI_PHOTO_QUALITY_V152' not in html,
@@ -120,10 +122,12 @@ check('src_ask_tok', 'callAiProvider(prompt, aiPhotoB64, { maxTokens: aiMaxTok }
       '사진·질문 모두 답 길이 상한을 넘긴다')
 check('src_ask_menu_tok', "(o.kind === 'menu' || o.kind === 'receipt') ? AI_MENU_MAX_TOKENS : AI_PHOTO_MAX_TOKENS" in ask,
       '메뉴판·영수증은 550')
-check('src_live_place_wait', 'aiPlaceWait(aiEnsureLocation(), AI_PLACE_GRACE_MS, function(place){' in html,
-      '라이브도 위치를 1.2초만 기다린다')
-check('src_prompt_places_wait', 'aiPlaceWait(aiPhotoPlace(file), AI_PLACE_GRACE_MS,' in func_src(html, 'attachAiPhoto'),
-      '사진도 위치를 1.2초만 기다린다')
+check('src_live_place_wait', 'aiPlaceWait' not in func_src(html, 'liveFullExplain')
+      and 'aiEnsureLocation' not in func_src(html, 'liveFullExplain'),
+      'v155: 라이브는 위치를 찾지 않고 바로 보낸다 (0ms)')
+check('src_prompt_places_wait', 'aiPlaceWait' not in func_src(html, 'attachAiPhoto')
+      and 'aiPhotoPlace' not in func_src(html, 'attachAiPhoto'),
+      'v155: 사진도 위치를 찾지 않고 바로 보낸다 (0ms)')
 
 # 프롬프트 문구
 pt = func_src(html, 'aiTravelPhotoPrompt')
@@ -286,7 +290,7 @@ r.live_q = __jpeg.length ? __jpeg[0].q : null;
 
 /* ---- askAi 가 넘기는 답 길이 상한 ---- */
 function askOnce(o){ __calls = []; askAi('', o); return __calls.length ? __calls[0] : null; }
-var cPhoto = askOnce({ photo:true, kind:'photo', place:'대구 중구', placeFrom:'exif' });
+var cPhoto = askOnce({ photo:true, kind:'photo' });
 var cLive  = askOnce({ photo:true, kind:'live' });
 var cMenu  = askOnce({ photo:true, kind:'menu' });
 var cRcpt  = askOnce({ photo:true, kind:'receipt' });
@@ -336,7 +340,7 @@ check('run_tok_menu', res['tok_menu'] == 550, '메뉴판 maxTokens %s' % res['to
 check('run_tok_rcpt', res['tok_rcpt'] == 550, '영수증 maxTokens %s' % res['tok_rcpt'])
 check('run_tok_ask', res['tok_ask'] == 360, '추가 질문 maxTokens %s' % res['tok_ask'])
 check('run_photo_prompt', '2 to 3 short lines' in (res['photo_prompt'] or '')
-      and 'Current location: 대구 중구' in (res['photo_prompt'] or ''), '사진 프롬프트 = 지명 + 2~3줄')
+      and 'Current location' not in (res['photo_prompt'] or ''), '사진 프롬프트 = 2~3줄 · 위치 없음 (v155)')
 check('run_photo_map', res['photo_has_map'] is True, '지도 한 줄도 남아 있다')
 check('run_live_prompt', 'Live camera view' in (res['live_prompt'] or ''), '라이브는 피사체부터')
 check('run_menu_lines', res['menu_lines'] == 2, '[MENU] 줄 형식 %s개' % res['menu_lines'])
@@ -347,9 +351,9 @@ check('run_menu_json', res['menu_json'] == '팟타이', 'JSON 답도 그대로 �
 # ======================================================================
 # ④ 버전 · 파일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 154' in gradle, 'versionCode 154')
-check('ver_name', 'versionName = "1.5.4"' in gradle, 'versionName 1.5.4')
-check('ver_footer', 'June bee Version 1.5.4' in html, '하단 June bee Version 1.5.3')
+check('ver_code', 'versionCode = 155' in gradle, 'versionCode 155')
+check('ver_name', 'versionName = "1.5.5"' in gradle, 'versionName 1.5.5')
+check('ver_footer', 'June bee Version 1.5.5' in html, '하단 June bee Version 1.5.3')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)

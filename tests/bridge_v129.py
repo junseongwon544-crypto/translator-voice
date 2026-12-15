@@ -256,8 +256,8 @@ check('kt_v129_comment', 'v129' in kt[alive_i - 400:alive_i], 'v129 주석')
 sha_repo = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('index_same_asset', sha_repo == sha_asset, '%s / %s' % (sha_repo[:16], sha_asset[:16]))
-check('ver_code', 'versionCode = 154' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.5.4"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 155' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.5.5"' in gradle, 'versionName 1.3.8')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

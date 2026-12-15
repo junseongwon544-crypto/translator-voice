@@ -12,6 +12,8 @@ v126 = v122 그대로 (v123·v124 의 앨범·EXIF·사진종류·좌표 경로�
   · aiPhotoPlace 는 v122 그대로 (사진 EXIF 지명 → 지금 위치)
   · 앨범은 v122 처럼 웹 파일 선택기(<input type=file>) — 네이티브 앨범 선택 경로는 호출도 정의도 없음
   · 지도는 v122 그대로 (좌표 우선 photoCoordsText/photoMapQuery 없음, mapOpenUrl 은 인자 없는 하나)
+  · v155: 사진·라이브 설명에서 현재 위치(Current location) 주입을 걷어냈다 — aiTravelPhotoPrompt(kind, langName)
+    (aiPhotoPlace·EXIF 도구는 남아 있지만 사진 설명은 더는 부르지 않는다 · v147 검사가 함수 존재를 본다)
   · v123~v125 의 다른 개선(상단 한 줄 라벨·키 안내 7일·누르고 말하기 해제·자동모드 대기·앨범 번역 숨김)은 그대로
 
   python3 tests/aiv122_v126.py [index.html 경로]
@@ -61,15 +63,15 @@ def func_src(src, name):
     raise SystemExit('unbalanced: ' + name)
 
 
-# v153 의 aiTravelPhotoPrompt 가 내놓는 문장 그대로 (v152 까지는 v122 의 8문장 글이었다 → v153 에서 2~3줄로 줄임)
-GOLDEN = json.loads(r'''["You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in Korean.\n\nCurrent location: 대구 중구 (this is where the photo was taken, from its GPS tag). The traveler is here now, so nearby suggestions should fit this area.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line.", "You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in Korean.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line.", "You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in English.\n\nCurrent location: 테국 방콕. The traveler is here now, so nearby suggestions should fit this area.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nLive camera view: describe the main subject in the middle of the frame first.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line."]''')
+# v155 의 aiTravelPhotoPrompt 가 내놓는 문장 그대로 (v122: 8문장 글 → v153: 2~3줄 → v155: 위치(Current location) 줄을 뺌)
+GOLDEN = json.loads(r'''["You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in Korean.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line.", "You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in English.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line.", "You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in English.\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences): what it is, then the one or two things the traveler needs right now (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.\nNo greeting, no introduction, no history or background unless it is needed to use it.\nLive camera view: describe the main subject in the middle of the frame first.\nIf you are not sure about something, say in a few words that it is a guess.\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because this answer is read aloud. Plain short sentences only.\n\nAt the very end of your answer, add exactly one line in this exact format: [MAP: search words]. Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. Include the neighbourhood or district name of the current location in the search words when possible. If a map is not needed, do not add the line."]''')
 
 # ---------- ① 프롬프트 : v122 의 단순 판 ----------
-check('prompt_signature', 'function aiTravelPhotoPrompt(kind, place, placeFrom, langName){' in html,
-      'v122 처럼 인자 4개 (좌표 없음)')
+check('prompt_signature', 'function aiTravelPhotoPrompt(kind, langName){' in html,
+      'v155: 인자 2개 (kind · langName — 위치도 좌표도 없다)')
 prompt = func_src(html, 'aiTravelPhotoPrompt')
-check('prompt_current_location', "'\\n\\nCurrent location: ' + place" in prompt,
-      'v122: 지명은 Current location 한 줄로만')
+check('prompt_current_location', 'Current location' not in prompt and 'placeFrom' not in prompt,
+      'v155: 현재 위치(Current location) 줄을 걷어냈다 — 사진·장면만 설명')
 check('prompt_no_branch', 'Food or dish photo' not in prompt and 'BRANCH' not in prompt
       and 'This photo is: ' not in prompt, 'v122: 사진 종류(food/building/scenery/text/menu) 갈래 없음')
 check('prompt_no_first_sentence', '찍은 사진이군요' not in prompt and 'must begin with exactly this first sentence' not in prompt,
@@ -87,18 +89,19 @@ i = html.index('var AI_MAP_INSTRUCTION')
 j = html.index("'If a map is not needed, do not add the line.';", i) + len("'If a map is not needed, do not add the line.';")
 js = html[i:j] + '\n' + prompt + """
 JSON.stringify([
-  aiTravelPhotoPrompt('photo','대구 중구','exif','Korean'),
-  aiTravelPhotoPrompt('photo','','','Korean'),
-  aiTravelPhotoPrompt('live','테국 방콕','geo','English')
+  aiTravelPhotoPrompt('photo','Korean'),
+  aiTravelPhotoPrompt('photo','English'),
+  aiTravelPhotoPrompt('live','English')
 ]);"""
 got = json.loads(quickjs.Context().eval(js))
-check('prompt_equals_v122_place', got[0] == GOLDEN[0], '지명(exif) 사진 — v122 와 같은 문장')
-check('prompt_equals_v122_plain', got[1] == GOLDEN[1], '지명 없는 사진 — v122 와 같은 문장')
-check('prompt_equals_v122_live', got[2] == GOLDEN[2], '라이브(지금 위치) — v122 와 같은 문장')
+check('prompt_equals_v122_place', got[0] == GOLDEN[0], '사진(한국어) — v155 와 같은 문장')
+check('prompt_equals_v122_plain', got[1] == GOLDEN[1], '사진(영어) — v155 와 같은 문장')
+check('prompt_equals_v122_live', got[2] == GOLDEN[2], '라이브(영어) — v155 와 같은 문장')
+check('prompt_no_location', all('Current location' not in g for g in got), '세 문장 모두 위치 줄이 없다')
 
 # ---------- ② askAi : 좌표 인자·좌표 우선 지도 없음 ----------
-check('askai_v122_call', "prompt = aiTravelPhotoPrompt(o.kind || 'photo', o.place || '', o.placeFrom || '', aiLangName);" in html,
-      'v122: askAi 가 프롬프트에 좌표를 넘기지 않는다')
+check('askai_v122_call', "prompt = aiTravelPhotoPrompt(o.kind || 'photo', aiLangName);" in html,
+      'v155: askAi 가 프롬프트에 위치·좌표를 넘기지 않는다')
 check('askai_no_placelat', 'placeLat' not in html and 'placeLon' not in html,
       'v122: askAi/attachAiPhoto 에 placeLat·placeLon 없음')
 check('askai_map_from_model', 'paintAiMapBtn(parsed.query);' in html,

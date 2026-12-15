@@ -154,7 +154,7 @@ check('src_top_close_wire', "q('menuFullTopClose').addEventListener('click', men
 check('src_clear_wire', 'function aiClearAll(' in WIRE and "q('aiClearBtn').addEventListener('click', aiClearAll)" in WIRE,
       '지우기 버튼 → aiClearAll')
 check('src_clear_paint', 'window.jbAiClearPaint = aiClearPaint' in WIRE
-      and 'window.jbAiClearPaint' in html.split('function attachAiPhoto(file){')[1][:900],
+      and 'window.jbAiClearPaint' in html.split('function attachAiPhoto(file, src){')[1][:900],
       '사진이 붙으면 지우기 버튼이 보인다')
 check('src_order_total', 'mcOrderLines(mcr, lang, ui)' in WIRE, '주문표 끝에 결제 금액 줄')
 check('src_card_total', 'function mcCardLine(' in WIRE, '주문표 카드도 세금·팁 포함')
@@ -709,9 +709,9 @@ check('run_again_on', res['again_calc_on'] is True, '새 메뉴도 계산기가 
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 154' in gradle, 'versionCode 144')
-check('ver_name', 'versionName = "1.5.4"' in gradle, 'versionName 1.4.4')
-check('ver_footer', 'June bee Version 1.5.4' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 155' in gradle, 'versionCode 144')
+check('ver_name', 'versionName = "1.5.5"' in gradle, 'versionName 1.4.4')
+check('ver_footer', 'June bee Version 1.5.5' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []
