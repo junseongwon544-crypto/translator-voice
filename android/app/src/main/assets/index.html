@@ -806,6 +806,44 @@ window.addEventListener('unhandledrejection', function(e){
     font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
   #aiClearBtn[hidden]{display:none}
   /* ==== /v144 menu calc css ==== */
+  /* ==== v145 live fullscreen css ====
+     준 요청(2026-12-16): "라이브 실행하면 카메라가 전체화면으로 바뀌었으면 좋겠어. 맨 아래 이 화면 설명해 주게 버튼 넣고,
+       글 설명은 카메라 화면 위에 바탕색 없이 흰색으로 나타낼 수 있을까?"
+       · 🎥 라이브 카메라 = 화면 전체(#liveFullModal · 100vw × 100dvh · z-index 1350 · 바탕 #000) 위에 영상이 꽉 차게 (object-fit:cover)
+       · 설명 글 = 배경·박스 없이 투명, 흰 글씨 + 선명한 검은 그림자(밝은 곳에서도 읽히게), 길면 위아래로 민다
+       · 맨 아래 = 반투명 최소 배경 위 👀 이 화면 설명 · 🔊 다시 듣기 · 🔇 멈추기 · ✕ 끄기
+       · 🧳 여행 비서(#aiModal)도 카드가 아니라 전체화면 — 맨 아래 🎤 음성·글씨 질문 줄이 내비게이션 바에 묻히지 않게 아래 여백을 넉넉히 */
+  #liveFullModal{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:1350;
+    margin:0;padding:0;border-radius:0;background:#000;overflow:hidden;
+    display:flex;flex-direction:column;font-family:inherit}
+  #liveFullModal[hidden]{display:none}
+  #liveFullVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:block}
+  #liveFullScroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:transparent;border:0;box-shadow:none;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+  #liveFullText{margin:0;background:transparent;color:#fff;font-size:17px;font-weight:800;line-height:1.62;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85);white-space:pre-wrap;overflow-wrap:anywhere}
+  #liveFullText[hidden]{display:none}
+  #liveFullHint{margin:0;background:transparent;color:#fff;font-size:13.5px;font-weight:800;line-height:1.5;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+  #liveFullHint[hidden]{display:none}
+  #liveFullBar{position:relative;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;
+    background:rgba(0,0,0,.42);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #liveFullRow{display:flex;gap:6px}
+  #liveFullBar button{flex:1 1 0;min-width:0;min-height:48px;padding:9px 6px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.34);color:#fff;font-family:inherit;
+    font-size:14px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #liveFullBar button:active{filter:brightness(1.25)}
+  #liveFullExplainBtn{min-height:56px;border-color:var(--accent);background:var(--accent);font-size:16px}
+  /* 🧳 여행 비서 — 답답한 카드가 아니라 화면 전체 */
+  #aiModal{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:100dvh;
+    margin:0;padding:0;border-radius:0;align-items:stretch;justify-content:center;background:var(--card)}
+  #aiModal[hidden]{display:none}
+  #aiModal .procard{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:100dvh;
+    margin:0;border-radius:0;border:0;box-shadow:none;
+    padding:16px 14px 20px;padding-bottom:max(56px, env(safe-area-inset-bottom) + 40px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+  /* ==== /v145 live fullscreen css ==== */
 </style>
 </head>
 <body>
@@ -1047,7 +1085,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.4</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.5</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1282,6 +1320,28 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 <!-- ==== /v142 🍽️ 메뉴 번역판 전체화면 ==== -->
+
+<!-- ==== v145 🎥 라이브 전체화면 카메라 — 카메라 화면 위에 바탕 없는 흰 글씨 설명 ====
+     준 요청(2026-12-16): "라이브 실행하면 카메라가 전체화면으로 바뀌었으면 좋겠어. 맨 아래 이 화면 설명해 주게 버튼 넣고,
+       글 설명은 카메라 화면 위에 바탕색 없이 흰색으로 나타낼 수 있을까?"
+     · 🎥 라이브(여행 비서 안 버튼)를 누르면 #aiModal 의 작은 박스 대신 이 창이 화면을 꽉 채운다
+     · 설명은 카메라 위에 배경 없이 흰 글씨(검은 그림자) — 맨 아래 버튼 줄만 반투명 최소 배경 -->
+<div id="liveFullModal" hidden>
+  <video id="liveFullVideo" autoplay playsinline muted></video>
+  <div id="liveFullScroll">
+    <p id="liveFullHint">👀 이 화면 설명을 누르면 지금 비추는 것을 말로 설명해 드려요</p>
+    <p id="liveFullText" hidden></p>
+  </div>
+  <div id="liveFullBar">
+    <button type="button" id="liveFullExplainBtn">👀 이 화면 설명</button>
+    <div id="liveFullRow">
+      <button type="button" id="liveFullSpeakBtn">🔊 다시 듣기</button>
+      <button type="button" id="liveFullStopBtn">🔇 멈추기</button>
+      <button type="button" id="liveFullCloseBtn">✕ 끄기</button>
+    </div>
+  </div>
+</div>
+<!-- ==== /v145 🎥 라이브 전체화면 ==== -->
 
 <div class="promodal" id="aiModal" hidden>
   <div class="procard">
@@ -7984,6 +8044,8 @@ window.addEventListener('unhandledrejection', function(e){
     var curPack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
     aiAns.dataset.empty = '0';
     aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
+    // v145: 전체화면 라이브 창의 흰 글씨에도 같은 안내/답이 뜨게
+    if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullThinking();
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
     var aiLangName = langDisplayName(aiLang, 'en') || 'English';
     var prompt;
@@ -8002,11 +8064,14 @@ window.addEventListener('unhandledrejection', function(e){
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+      // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
+      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang); }
     }).catch(function(err){
       paintAiMapBtn('');
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
+      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
     });
   }
   if($('aiSpeakBtn')){
@@ -8026,17 +8091,90 @@ window.addEventListener('unhandledrejection', function(e){
   }
 
   var aiPhotoB64 = '', aiThumb = $('aiThumb'), aiLiveStream = null;
+  /* ==== v145 live fullscreen — tests/live_fullscreen_v145.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "라이브 실행하면 카메라가 전체화면으로 바뀌었으면 좋겠어. 맨 아래 이 화면 설명해 주게 버튼 넣고,
+       글 설명은 카메라 화면 위에 바탕색 없이 흰색으로 나타낼 수 있을까?"
+       · 🎥 라이브 = #aiModal 의 작은 박스가 아니라 100vw × 100dvh 전체화면(#liveFullModal · z-index 1350)
+       · 설명 글 = 카메라 위에 배경 없이 흰 글씨 (길면 위아래로 스크롤 · 아직 없으면 안내 한 줄)
+       · 맨 아래 = 👀 이 화면 설명(지금 프레임 → AI 설명 → 흰 글씨 + 음성) · 🔊 다시 듣기 · 🔇 멈추기 · ✕ 끄기
+       · ✕ 끄기 = 카메라 스트림을 정리하고 닫아 여행 비서로 돌아간다
+     모양은 위 <style> 의 'v145 live fullscreen css' 블록이 맡는다. */
+  var liveFullOn = false, liveFullLast = '';
+  function liveFullSetText(t){
+    var tx = $('liveFullText'), hint = $('liveFullHint');
+    liveFullLast = String(t || '');
+    if(tx){ tx.textContent = liveFullLast; tx.hidden = !liveFullLast; }
+    if(hint) hint.hidden = !!liveFullLast;
+    if(liveFullLast){ var s = $('liveFullScroll'); if(s) s.scrollTop = 0; }
+  }
+  function liveFullOpen(){
+    var m = $('liveFullModal');
+    if(!m) return false;
+    liveFullOn = true;
+    liveFullSetText('');
+    m.hidden = false;
+    try{ document.body.classList.add('liveFullOpen'); }catch(e){}
+    return true;
+  }
+  function liveFullClose(){
+    var m = $('liveFullModal');
+    liveFullOn = false;
+    liveFullLast = '';
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('liveFullOpen'); }catch(e){}
+    var tx = $('liveFullText'), hint = $('liveFullHint'), s = $('liveFullScroll');
+    if(tx){ tx.textContent = ''; tx.hidden = true; }
+    if(hint) hint.hidden = false;
+    if(s) s.scrollTop = 0;
+  }
+  function liveFullThinking(){
+    if(!liveFullOn) return;
+    var tx = $('liveFullText'), hint = $('liveFullHint');
+    var pack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
+    if(tx){ tx.textContent = pack.thinking || '🤖 AI가 생각하고 있어요…'; tx.hidden = false; }
+    if(hint) hint.hidden = true;
+  }
+  function liveFullVisible(){
+    var m = $('liveFullModal');
+    return !!(m && !m.hidden);
+  }
+  function liveFullVideoEl(){
+    var v = $('liveFullVideo');
+    return (v && v.videoWidth && v.videoHeight) ? v : null;
+  }
+  function liveFullSpeak(){
+    var t = String(liveFullLast || '').trim();
+    if(!t){ toast('먼저 👀 이 화면 설명을 눌러 주세요'); return; }
+    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    stopSpeak();
+    speakText(t, aiLang);                 // 읽던 목소리를 끊고 처음부터
+  }
+  function liveFullStopSpeech(){
+    stopSpeak();
+    toast('🔇 읽기를 멈췄어요');
+  }
+  function liveFullExplain(){
+    if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
+    if($('aiResultBox')) $('aiResultBox').hidden = false;
+    liveFullThinking();
+    // 라이브 카메라에는 사진 GPS 가 없으니 지금 내 위치를 쓴다
+    aiEnsureLocation().then(function(place){
+      askAi('', { photo: true, kind: 'live', place: place || '', placeFrom: place ? 'geo' : '' });
+    });
+  }
   function stopAiLive(){
     if(aiLiveStream){
       try{ aiLiveStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
       aiLiveStream = null;
     }
-    var vid = $('aiLiveVideo'), box = $('aiLiveBox');
+    var vid = $('aiLiveVideo'), fv = $('liveFullVideo'), box = $('aiLiveBox');
     if(vid) vid.srcObject = null;
+    if(fv) fv.srcObject = null;
     if(box) box.hidden = true;
+    liveFullClose();
   }
   function captureAiLiveFrame(){
-    var vid = $('aiLiveVideo');
+    var vid = liveFullVideoEl() || $('aiLiveVideo');
     if(!vid || !vid.videoWidth || !vid.videoHeight) return false;
     var w = vid.videoWidth, h = vid.videoHeight, maxD = 1024;
     if(w > maxD || h > maxD){
@@ -8057,26 +8195,31 @@ window.addEventListener('unhandledrejection', function(e){
     stopAiLive();
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false}).then(function(stream){
       aiLiveStream = stream;
-      var vid = $('aiLiveVideo'), box = $('aiLiveBox');
+      var vid = $('aiLiveVideo'), fv = $('liveFullVideo'), box = $('aiLiveBox');
       if(aiThumb) aiThumb.hidden = true;
+      if(fv){ fv.srcObject = stream; fv.play().catch(function(){}); }
       if(vid){ vid.srcObject = stream; vid.play().catch(function(){}); }
-      if(box) box.hidden = false;
+      liveFullOpen();                    // v145: 작은 박스 대신 화면 전체로
+      if(box) box.hidden = true;         // 옛 작은 박스는 더 쓰지 않는다
     }).catch(function(){
       toast('카메라 권한을 허용해 주세요');
     });
   }
   if($('aiLiveBtn')) $('aiLiveBtn').addEventListener('click', startAiLive);
   if($('aiLiveStopBtn')) $('aiLiveStopBtn').addEventListener('click', stopAiLive);
-  if($('aiLiveExplainBtn')){
-    $('aiLiveExplainBtn').addEventListener('click', function(){
-      if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
-      if($('aiResultBox')) $('aiResultBox').hidden = false;
-      // 라이브 카메라에는 사진 GPS 가 없으니 지금 내 위치를 쓴다
-      aiEnsureLocation().then(function(place){
-        askAi('', { photo: true, kind: 'live', place: place || '', placeFrom: place ? 'geo' : '' });
-      });
+  if($('aiLiveExplainBtn')) $('aiLiveExplainBtn').addEventListener('click', liveFullExplain);
+  /* v145: 전체화면 라이브 창의 맨 아래 버튼 */
+  if($('liveFullExplainBtn')) $('liveFullExplainBtn').addEventListener('click', liveFullExplain);
+  if($('liveFullSpeakBtn')) $('liveFullSpeakBtn').addEventListener('click', liveFullSpeak);
+  if($('liveFullStopBtn')) $('liveFullStopBtn').addEventListener('click', liveFullStopSpeech);
+  if($('liveFullCloseBtn')){
+    $('liveFullCloseBtn').addEventListener('click', function(){
+      stopAiLive();                       // 카메라 스트림을 정리하고
+      stopSpeak();                        // 읽던 설명도 바로 끊는다 (설명 글은 이미 지워졌다)
+      toast('🎥 라이브를 껐어요');       // 여행 비서(#aiModal)로 돌아간다
     });
   }
+  /* ==== /v145 live fullscreen ==== */
   function readFileBytes(file){
     return new Promise(function(resolve){
       try{

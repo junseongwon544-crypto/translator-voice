@@ -19,7 +19,7 @@
   ⑥ 가격 — `200.-` `120.-` `70.-` `฿200.-` `1,200.-` `200/250` 파싱
   ⑦ 주문표 전체보기 — 메뉴마다 줄바꿈 + 옵션 현지어 문장 + 총 결제 금액(세금·팁 포함)
   ⑧ 큰 글씨 — line-height 1.42 (태국어 성조가 겹치지 않게) · 여러 줄이면 화면 높이에 맞춰 줄인다
-  ⑨ 버전 144 / 1.4.4 · 하단 표기 · index.html == assets/index.html · esprima 문법
+  ⑨ 버전 145 / 1.4.5 · 하단 표기 · index.html == assets/index.html · esprima 문법
 
   python3 tests/menu_calc_v144.py [index.html 경로]
 """
@@ -707,9 +707,9 @@ check('run_again_on', res['again_calc_on'] is True, '새 메뉴도 계산기가 
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 144' in gradle, 'versionCode 144')
-check('ver_name', 'versionName = "1.4.4"' in gradle, 'versionName 1.4.4')
-check('ver_footer', 'June bee Version 1.4.4' in html, '하단 June bee Version 1.4.4')
+check('ver_code', 'versionCode = 145' in gradle, 'versionCode 144')
+check('ver_name', 'versionName = "1.4.5"' in gradle, 'versionName 1.4.4')
+check('ver_footer', 'June bee Version 1.4.5' in html, '하단 June bee Version 1.4.5')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []
