@@ -113,6 +113,16 @@ for k in sorted(dyn_keys):
     nick.append(k)
 check('keys_dynamic', not nick, '동적 키 누락: %s' % (nick[:5] if nick else '없음'))
 
+# ②-b applier 가 만지는 DOM id 가 마크업에 정말 있는가 (없으면 조용히 안 바뀐다)
+applier = block('  function v160ApplyExtraUi(){', '  try{ if(typeof window !== \'undefined\'){ window.v160T')
+ap_ids = set(re.findall(r"(?:txt|ph|tip|html|sub|alt)\(\s*'([A-Za-z0-9_]+)'", applier))
+no_id = sorted(x for x in ap_ids if ('id="%s"' % x) not in html)
+check('dom_ids', not no_id, '없는 id: %s' % (no_id[:5] if no_id else '%d개 모두 있음' % len(ap_ids)))
+sub_sel = re.findall(r"sub\('[A-Za-z0-9_]+',\s*'([^']+)'", applier)
+check('dom_subs', all(x in html for x in sub_sel) and len(sub_sel) >= 6,
+      '하위 span 선택자 %d개' % len(sub_sel))
+check('dom_lang_es', "{code:'es', mm:'es', name:'스페인어'" in html, '언어 목록에 스페인어 있음')
+
 # ================================================================
 # ③ applyUiLang 연결
 # ================================================================
