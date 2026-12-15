@@ -33,6 +33,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Base64
 import android.util.Log
 import android.view.ViewGroup
+import android.widget.Toast
 import android.webkit.ConsoleMessage
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
@@ -133,6 +134,9 @@ class MainActivity : Activity() {
     // ---- 웹 페이지의 <input type="file"> (📷 카메라 번역 · 🖼️ 사진) ----
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraOutputUri: Uri? = null
+    // v140: 📷 사진찍기 — 카메라 권한을 물어보는 동안 "이 요청이 사진찍기였다" 를 기억해 둔다.
+    //   (권한 대화상자에 답이 오면 그때 카메라 앱을 연다 — 예전에는 권한 없이 바로 열어 앱이 꺼졌다)
+    private var pendingCameraChooser = false
 
     // ---- 번역 ----
     private val translators = HashMap<String, Translator>()
@@ -169,6 +173,7 @@ class MainActivity : Activity() {
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
+        const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
         const val TAG = "TranslatorVoice"
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
@@ -482,11 +487,25 @@ class MainActivity : Activity() {
                 finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
                 if (callback == null) return false
                 filePathCallback = callback
-                return if (params?.isCaptureEnabled == true) {
-                    startCameraCapture()
-                } else {
-                    startPhotoPicker()
+                if (params?.isCaptureEnabled != true) return startPhotoPicker()
+                // v140: 카메라 권한이 없으면 카메라 앱을 부르기 전에 먼저 물어본다.
+                //   예전에는 권한 확인 없이 startCameraCapture() 를 불러 SecurityException 으로 앱이 꺼졌다.
+                //   권한을 묻는 동안에도 WebView 는 우리 답을 기다리므로 여기서는 반드시 true 로 답하고
+                //   (finishFileChooser(null) 을 부르면 콜백이 사라져 사진첩이 멈춘다), 답이 오면
+                //   onRequestPermissionsResult(REQ_CAMERA_PICK) 에서 카메라를 이어서 연다.
+                if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    pendingCameraChooser = true
+                    try {
+                        requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA_PICK)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "카메라 권한 요청 실패: ${e.message}")
+                        pendingCameraChooser = false
+                        startCameraCapture()        // 물어보지도 못했으면 그대로 열어 본다 (안 되면 앨범으로)
+                    }
+                    return true
                 }
+                startCameraCapture()
+                return true                     // 이미 콜백을 넘겨받았으므로 WebView 에 false 를 주지 않는다
             }
         }
 
@@ -652,6 +671,7 @@ class MainActivity : Activity() {
             // 이미 취소된 요청
         }
         pendingMediaRequest = null
+        pendingCameraChooser = false
         finishFileChooser(null)
         closeOcrClients()
         // v135: 창이 닫히면 이어폰 통화 라우팅·오디오 포커스도 함께 정리한다
@@ -727,11 +747,13 @@ class MainActivity : Activity() {
             }
             startActivityForResult(take, REQ_TAKE_PICTURE)
             true
-        } catch (e: Exception) {
-            Log.w(TAG, "카메라 열기 실패: ${e.message}")
+        } catch (t: Throwable) {
+            // v140: 권한(SecurityException)·카메라 앱 없음·파일 통로(FileProvider) 어느 것이 어긋나도
+            //   앱이 꺼지지 않도록 Throwable 까지 잡는다. 찍을 카메라 앱이 없으면 사진 선택기로 넘어간다.
+            Log.w(TAG, "카메라 열기 실패: ${t.message}")
             cameraOutputUri = null
-            finishFileChooser(null)
-            false
+            if (!startPhotoPicker()) finishFileChooser(null)
+            true                             // 콜백은 이미 넘겨받았다 — false 를 주면 페이지가 멈춘다
         }
     }
 
@@ -2026,6 +2048,21 @@ class MainActivity : Activity() {
                 locDenied = !hasLocation()
                 emit("loc", "granted" to hasLocation())
                 resolvePendingGeo()
+            }
+            REQ_CAMERA_PICK -> {
+                // v140: 📷 사진찍기 — 허용되면 이제 카메라를 열고, 거부되면 안내만 하고 사진 선택을 마친다
+                val granted = grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                val waiting = pendingCameraChooser
+                pendingCameraChooser = false
+                if (waiting) {
+                    if (granted) {
+                        startCameraCapture()
+                    } else {
+                        finishFileChooser(null)
+                        Toast.makeText(this, "카메라 권한을 허용해야 사진을 찍을 수 있어요", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
             else -> {
                 // 블루투스 연결 권한 등은 결과만 받고 넘긴다

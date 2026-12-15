@@ -397,8 +397,12 @@ def px(v):
     return float(re.sub(r'[^0-9.]', '', v)) if v else 0.0
 
 
-check('calc_rot90_font', px(res['rot90_font']) >= px(res['open_font0']),
-      '눕히면 넓어진 폭으로 글씨를 다시 계산 (%s → %s)' % (res['open_font0'], res['rot90_font']))
+# v140: 글씨 크기를 "상자에 들어오는 가장 큰 크기" 로 고르면서(최대 140px) 회전 뒤 높이가 낮아진 만큼
+#   긴 문장은 몇 % 작아질 수 있다 — 같은 값을 고정하지 않고 "다시 계산되고, 0° 크기와 크게 다르지 않다" 를 본다.
+check('calc_rot90_font', px(res['rot90_font']) > 0 and
+      px(res['rot90_font']) >= px(res['open_font0']) * 0.9 and
+      px(res['rot90_font']) <= px(res['open_font0']) * 1.2,
+      '눕히면 바뀐 폭·높이로 글씨를 다시 계산 (%s → %s)' % (res['open_font0'], res['rot90_font']))
 check('calc_rot180', res['rot180'] == '180' and res['rot180_w'] == '360px' and res['rot180_h'] == '600px',
       '두 번 = 180° (거꾸로 · 세로 그대로)')
 check('calc_rot270', res['rot270'] == '270' and res['rot270_w'] == '600px', '세 번 = 270° (반대 가로)')
@@ -432,9 +436,9 @@ check('calc_menu_instant_rows', res['menu_instant_rows'] == 2, '누르는 즉시
 # ======================================================================
 # ⑤ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 139' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.3.9"' in gradle, 'versionName 1.3.8')
-check('ver_footer', 'June bee Version 1.3.9' in html, '하단 June bee Version 1.3.9')
+check('ver_code', 'versionCode = 140' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.0"' in gradle, 'versionName 1.3.8')
+check('ver_footer', 'June bee Version 1.4.0' in html, '하단 June bee Version 1.4.0')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

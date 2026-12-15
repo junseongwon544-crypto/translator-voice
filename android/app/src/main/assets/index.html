@@ -834,8 +834,8 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="acts">
         <button id="fontDown" aria-label="글씨 작게">가-</button>
         <button id="fontUp" aria-label="글씨 크게">가+</button>
-        <!-- v136: 🔍 크게 — 번역문을 화면 가득 큰 글씨로 (상대에게 들이미는 모드) -->
-        <button id="bigShowBtn" title="번역문을 화면 가득 크게 보여 주기">🔍 크게</button>
+        <!-- v136·v140: 📺 전체화면 — 번역문을 화면 가득 큰 글씨로 (상대에게 들이미는 모드) -->
+        <button id="bigShowBtn" title="번역문을 전체화면으로 크게 보여 주기">📺 전체화면</button>
         <button id="copyBtn">복사</button>
         <button id="speakBtn">🔊 읽기</button>
         <!-- v123: 정지는 읽기 바로 오른쪽에 (가- · 가+ · 복사 · 읽기 · 정지 · 읽기속도) -->
@@ -898,7 +898,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.3.9</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.0</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1189,7 +1189,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div id="orderCardHome"></div>
     <div id="orderCardTotal" hidden></div>
     <div class="ocbtns">
-      <button type="button" class="primary" id="orderCardBigBtn">🔍 크게</button>
+      <button type="button" class="primary" id="orderCardBigBtn">📺 전체화면</button>
       <button type="button" id="orderCardSpeakBtn">🔊 읽어 주기</button>
     </div>
     <button type="button" class="proclose" id="orderCardBackBtn">← 메뉴로 돌아가기</button>
@@ -9743,7 +9743,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof document === 'undefined' || !document.getElementById) return;
     function q(id){ return document.getElementById(id); }
     var T = {
-      ko: { bigLabel:'🔍 크게', bigEmpty:'먼저 번역할 말을 입력해 주세요', bigHint:'닫기 버튼을 누르면 원래 화면으로 돌아가요',
+      ko: { bigLabel:'📺 전체화면', bigEmpty:'먼저 번역할 말을 입력해 주세요', bigHint:'닫기 버튼을 누르면 원래 화면으로 돌아가요',
             lockLabel:'켜놓기', lockStop:'멈추기', close:'닫기', speak:'🔊 읽어 주기', back:'← 메뉴로 돌아가기',
             rate:'💱 환율·통화', home:'내 통화', local:'현지 통화', auto:'📍 자동 (GPS·여행지 언어)',
             manualPh:'수동 환율', save:'저장', official:'공식 환율', manualOn:'수동 환율 사용 중',
@@ -9754,7 +9754,7 @@ window.addEventListener('unhandledrejection', function(e){
             menuPick:'주문할 메뉴를 먼저 체크해 주세요', menuHead:'메뉴를 체크하고 수량·옵션을 고르세요',
             menuNote:'가격은 메뉴판에 적힌 그대로 보여 줘요', orderTitle:'📋 주문표', orderMake:'📋 주문표 크게 보기',
             total:'합계', optmild:'덜 맵게', optcilantro:'고수 빼고', optice:'얼음 적게', opttakeout:'포장' },
-      en: { bigLabel:'🔍 Big', bigEmpty:'Translate something first', bigHint:'Tap the close button to go back',
+      en: { bigLabel:'📺 Full screen', bigEmpty:'Translate something first', bigHint:'Tap the close button to go back',
             lockLabel:'Keep on', lockStop:'Stop', close:'Close', speak:'🔊 Read aloud', back:'← Back to menu',
             rate:'💱 Currency & rate', home:'My currency', local:'Local currency', auto:'📍 Auto (GPS · destination)',
             manualPh:'Manual rate', save:'Save', official:'Official rate', manualOn:'Using manual rate',
@@ -9765,7 +9765,7 @@ window.addEventListener('unhandledrejection', function(e){
             menuPick:'Check the dishes you want first', menuHead:'Check dishes, then set quantity and options',
             menuNote:'Prices are shown exactly as printed', orderTitle:'📋 Order sheet', orderMake:'📋 Show order sheet big',
             total:'Total', optmild:'Less spicy', optcilantro:'No cilantro', optice:'Less ice', opttakeout:'Take away' },
-      ja: { bigLabel:'🔍 大きく', bigEmpty:'先に翻訳する文を入力してください', bigHint:'閉じるボタンで元の画面に戻ります',
+      ja: { bigLabel:'📺 全画面', bigEmpty:'先に翻訳する文を入力してください', bigHint:'閉じるボタンで元の画面に戻ります',
             lockLabel:'連続', lockStop:'停止', close:'閉じる', speak:'🔊 読み上げ', back:'← メニューに戻る',
             rate:'💱 為替・通貨', home:'自分の通貨', local:'現地通貨', auto:'📍 自動（GPS・渡航先）',
             manualPh:'手動レート', save:'保存', official:'公式レート', manualOn:'手動レート使用中',
@@ -9776,7 +9776,7 @@ window.addEventListener('unhandledrejection', function(e){
             menuPick:'注文する料理を先にチェックしてください', menuHead:'料理をチェックして数量・オプションを選びます',
             menuNote:'価格はメニューに書かれたまま表示します', orderTitle:'📋 注文表', orderMake:'📋 注文表を大きく見る',
             total:'合計', optmild:'辛さ控えめ', optcilantro:'パクチー抜き', optice:'氷少なめ', opttakeout:'持ち帰り' },
-      zh: { bigLabel:'🔍 放大', bigEmpty:'请先输入要翻译的内容', bigHint:'按关闭按钮可返回原来的画面',
+      zh: { bigLabel:'📺 全屏', bigEmpty:'请先输入要翻译的内容', bigHint:'按关闭按钮可返回原来的画面',
             lockLabel:'常听', lockStop:'停止', close:'关闭', speak:'🔊 朗读', back:'← 回到菜单',
             rate:'💱 汇率·货币', home:'我的货币', local:'当地货币', auto:'📍 自动（GPS·目的地）',
             manualPh:'手动汇率', save:'保存', official:'官方汇率', manualOn:'正在使用手动汇率',
@@ -9787,7 +9787,7 @@ window.addEventListener('unhandledrejection', function(e){
             menuPick:'请先勾选要点的菜', menuHead:'勾选菜品后选择数量和选项',
             menuNote:'价格按菜单上写的原样显示', orderTitle:'📋 点餐表', orderMake:'📋 放大看点餐表',
             total:'合计', optmild:'不要太辣', optcilantro:'不要香菜', optice:'少冰', opttakeout:'打包' },
-      th: { bigLabel:'🔍 ขยาย', bigEmpty:'กรุณาใส่ข้อความที่จะแปลก่อน', bigHint:'กดปุ่มปิดเพื่อกลับไปหน้าเดิม',
+      th: { bigLabel:'📺 เต็มจอ', bigEmpty:'กรุณาใส่ข้อความที่จะแปลก่อน', bigHint:'กดปุ่มปิดเพื่อกลับไปหน้าเดิม',
             lockLabel:'เปิดค้าง', lockStop:'หยุด', close:'ปิด', speak:'🔊 อ่านออกเสียง', back:'← กลับไปที่เมนู',
             rate:'💱 อัตราแลกเปลี่ยน', home:'สกุลเงินของฉัน', local:'สกุลเงินท้องถิ่น', auto:'📍 อัตโนมัติ (GPS·ปลายทาง)',
             manualPh:'อัตราที่ตั้งเอง', save:'บันทึก', official:'อัตราทางการ', manualOn:'กำลังใช้อัตราที่ตั้งเอง',
@@ -9798,7 +9798,7 @@ window.addEventListener('unhandledrejection', function(e){
             menuPick:'กรุณาติ๊กเมนูที่ต้องการสั่งก่อน', menuHead:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก',
             menuNote:'ราคาแสดงตามที่เขียนในเมนู', orderTitle:'📋 ใบสั่งอาหาร', orderMake:'📋 ดูใบสั่งอาหารแบบขยาย',
             total:'รวม', optmild:'ไม่เผ็ด', optcilantro:'ไม่ใส่ผักชี', optice:'น้ำแข็งน้อย', opttakeout:'ใส่กล่อง' },
-      vi: { bigLabel:'🔍 Phóng to', bigEmpty:'Hãy nhập câu cần dịch trước', bigHint:'Nhấn nút đóng để trở lại màn hình cũ',
+      vi: { bigLabel:'📺 Toàn màn hình', bigEmpty:'Hãy nhập câu cần dịch trước', bigHint:'Nhấn nút đóng để trở lại màn hình cũ',
             lockLabel:'Giữ mic', lockStop:'Dừng', close:'Đóng', speak:'🔊 Đọc', back:'← Về thực đơn',
             rate:'💱 Tỷ giá · tiền tệ', home:'Tiền của tôi', local:'Tiền địa phương', auto:'📍 Tự động (GPS·nơi đến)',
             manualPh:'Tỷ giá tự nhập', save:'Lưu', official:'Tỷ giá chính thức', manualOn:'Đang dùng tỷ giá tự nhập',
@@ -9871,16 +9871,53 @@ window.addEventListener('unhandledrejection', function(e){
          · 말하는 중 조각(interim)이 오면 큰 화면 원문 자리에 "🎙️ …" 로 바로바로 적는다 (window.JB138.interim) */
     var bsRot = 0;                                  // 글씨 회전각 (0 → 90 → 180 → 270 → 0)
     // 글씨가 한눈에 다 들어오게 크기를 다시 맞춘다 (회전해서 눕히면 쓸 수 있는 폭이 넓어진다)
+    /* v140: 상한을 140px 로 올리고, 실제로 쓸 수 있는 높이(글씨 상자 높이에서 원문 자리와 여백 24px 를 뺀 만큼)에
+       들어오는 가장 큰 크기를 찾는다. 짧은 단어·짧은 문장일수록 화면을 꽉 채운다.
+       회전해서 눕히면 폭·높이가 맞바뀌므로 같은 방법으로 다시 계산한다. */
+    var BS_MAX_FONT = 140, BS_MIN_FONT = 20;
+    // 지금 글씨 크기로 상자 안에 다 들어오는가 (세로로 넘침 · 낱말 하나가 폭을 넘침)
+    function bsTextFits(size, box){
+      bsText.style.fontSize = size + 'px';
+      var sh = bsText.scrollHeight, sw = bsText.scrollWidth;
+      if(box.h > 0 && typeof sh === 'number' && sh > box.h + 2) return false;
+      if(box.w > 0 && typeof sw === 'number' && sw > box.w + 2) return false;
+      return true;
+    }
+    // 쓸 수 있는 상자 — 폭은 글씨 자리, 높이는 #bigShowWrap 높이 − 원문(#bigShowSrc) 자리 − 여백 24px
+    function bsTextBox(){
+      var wrap = q('bigShowWrap');
+      var avail = bsText.clientWidth || window.innerWidth || 360;
+      var wrapH = (wrap ? (wrap.clientHeight || parseFloat(wrap.style && wrap.style.height) || 0) : 0)
+                  || bsText.clientHeight || 0;
+      var srcH = (bsSrc ? bsSrc.offsetHeight : 0) || 0;
+      var availH = wrapH - srcH - 24;
+      if(availH > 0 && availH < 40) availH = 40;      // 아주 작은 화면에서도 두 줄은 보이게
+      return { w:avail, h:availH };
+    }
     function fitBigShowFont(){
       if(!bsText) return 0;
-      var avail = bsText.clientWidth || window.innerWidth || 360;
-      var size = JB136.bigFontPx(bsText.textContent || '', avail);
-      bsText.style.fontSize = size + 'px';
-      for(var i = 0; i < 26 && size > 20; i++){
-        if(bsText.scrollHeight <= bsText.clientHeight + 2) break;
-        size -= 3;
-        bsText.style.fontSize = size + 'px';
+      var box = bsTextBox();
+      var size;
+      var sh = bsText.scrollHeight;
+      if(box.h > 0 && typeof sh === 'number'){
+        // 140px 부터 — 넘치면 반씩 줄여 들어가는 가장 큰 크기를 찾는다
+        if(bsTextFits(BS_MAX_FONT, box)){
+          size = BS_MAX_FONT;
+        }else{
+          var lo = BS_MIN_FONT, hi = BS_MAX_FONT;
+          while(hi - lo > 1){
+            var mid = Math.round((lo + hi) / 2);
+            if(bsTextFits(mid, box)) lo = mid; else hi = mid;
+          }
+          size = lo;
+        }
+      }else{
+        // 아직 잴 수 없을 때(그리기 전)는 글자 수·폭으로 어림한다
+        size = JB136.bigFontPx(bsText.textContent || '', box.w);
       }
+      if(size > BS_MAX_FONT) size = BS_MAX_FONT;
+      if(size < BS_MIN_FONT) size = BS_MIN_FONT;
+      bsText.style.fontSize = size + 'px';
       return size;
     }
     // 회전 — 글씨 상자(wrap)만 돌린다. 90°/270° 에서는 상자의 폭·높이를 맞바꿔 화면을 꽉 채운다

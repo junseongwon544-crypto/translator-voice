@@ -36,6 +36,10 @@
         <intent>
             <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
         </intent>
+        <!-- v140: 📷 사진찍기 — 카메라 앱이 있는지 확인할 수 있어야 한다 (Android 11+ 패키지 가시성) -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <application

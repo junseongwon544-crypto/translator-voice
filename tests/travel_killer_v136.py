@@ -365,7 +365,7 @@ print('v136 여행 현장 3종 세트 검사 —', path)
 # ======================================================================
 # 마크업 — ①🔍 크게 · ②💱 배지 · ③🍽️ 주문표 · 환율 설정
 # ======================================================================
-check('mk_big_btn', 'id="bigShowBtn"' in html and '🔍 크게' in html, '결과 패널에 🔍 크게')
+check('mk_big_btn', 'id="bigShowBtn"' in html and '📺 전체화면' in html, '결과 패널에 📺 전체화면 (v140 라벨)')
 check('mk_big_btn_acts', re.search(r'<button id="bigShowBtn"[^>]*>', html) is not None,
       '결과 패널 버튼 줄(.acts) 안')
 acts = html[html.index('<div class="acts">'):html.index('<div class="out empty"')]
@@ -485,10 +485,10 @@ check('calc_order_pick_closed', res['order_pick_keeps_closed'] is True, '빈 주
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 139' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.3.9"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 140' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.0"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 135' not in gradle, '예전 135 아님')
-check('js_footer_version', 'June bee Version 1.3.9' in html, '하단 June bee Version 1.3.9')
+check('js_footer_version', 'June bee Version 1.4.0' in html, '하단 June bee Version 1.4.0')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
