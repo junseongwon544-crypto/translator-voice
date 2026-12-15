@@ -305,7 +305,7 @@ t('menu_row_has_check', __els['aiMenuList'].children[0].children.length >= 4);
 t('menu_first_checked', __els['aiMenuList'].children[0].children[0].checked === true);
 t('menu_opts', __els['aiMenuOpts'].children.length);
 t('menu_prompt_lang', __aiPrompt);
-t('menu_prompt_json', __aiPrompt.indexOf('JSON array') !== -1);
+t('menu_prompt_json', __aiPrompt.indexOf('[MENU]') !== -1);   /* v153: [MENU] 줄 형식 */
 
 /* 두 번째 메뉴도 체크 + 수량 2 + 옵션 2개 */
 var row1 = __els['aiMenuList'].children[1];
@@ -355,6 +355,7 @@ t('order_pick_keeps_closed', __els['orderCardModal'].hidden === true);
 
 ctx = quickjs.Context()
 ctx.eval(HARNESS)
+ctx.eval(grab('v153 fast-ai'))          # v153: 사진·메뉴 상수(AI_MENU_MAX_TOKENS · aiPhotoResizeOpts)
 ctx.eval(logic_block)
 ctx.eval(wire_block)
 ctx.eval(TESTS)
@@ -467,7 +468,7 @@ check('calc_menu_box', res['menu_box_open'] is True, '메뉴 상자 열림')
 check('calc_menu_rows', res['menu_rows'] == 3, '메뉴 3개 파싱 (%s)' % res['menu_rows'])
 check('calc_menu_row', res['menu_row_has_check'] is True, '행 = 체크 · 이름 · 가격 · 수량')
 check('calc_menu_opts', res['menu_opts'] == 4, '여행자 옵션 4개')
-check('calc_menu_prompt_json', res['menu_prompt_json'] is True, 'JSON 배열로 달라고 요청')
+check('calc_menu_prompt_json', res['menu_prompt_json'] is True, '[MENU] 줄 형식으로 달라고 요청 (v153)')
 check('calc_qty_up', res['qty_up'] == '2', '수량 +')
 check('calc_qty_down', res['qty_down'] == '1', '수량 −')
 check('calc_opt_on', 'on' in (res['opt_on'] or ''), '옵션 켜짐 표시')
@@ -485,10 +486,10 @@ check('calc_order_pick_closed', res['order_pick_keeps_closed'] is True, '빈 주
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 152' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 153' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 135' not in gradle, '예전 135 아님')
-check('js_footer_version', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.4.3')
+check('js_footer_version', 'June bee Version 1.5.3' in html, '하단 June bee Version 1.4.3')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

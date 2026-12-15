@@ -370,6 +370,7 @@ callAiProvider = __realCall;
 
 ctx = quickjs.Context()
 ctx.eval(HARNESS)
+ctx.eval(grab('v153 fast-ai'))          # v153: 사진·메뉴 상수(AI_MENU_MAX_TOKENS · aiPhotoResizeOpts)
 ctx.eval(LOGIC)
 ctx.eval(WIRE)
 ctx.eval(TESTS)
@@ -480,9 +481,9 @@ check('fnt_label_kept', '>📺 전체화면</button>' in html and "bigLabel:'�
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 152' in gradle, 'versionCode 142')
-check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 153' in gradle, 'versionCode 142')
+check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.5.3' in html, '하단 June bee Version 1.4.3')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

@@ -294,6 +294,7 @@ t('menu_instant_rows', __els['aiMenuList'].children.length);
 def run_quickjs():
     ctx = quickjs.Context()
     ctx.eval(HARNESS)
+    ctx.eval(grab('v153 fast-ai'))          # v153: 사진·메뉴 상수(AI_MENU_MAX_TOKENS · aiPhotoResizeOpts)
     ctx.eval(logic_block)
     ctx.eval(wire_block)
     ctx.eval(TESTS)
@@ -436,9 +437,9 @@ check('calc_menu_instant_rows', res['menu_instant_rows'] == 2, '누르는 즉시
 # ======================================================================
 # ⑤ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 152' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.3.8')
-check('ver_footer', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 153' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.3.8')
+check('ver_footer', 'June bee Version 1.5.3' in html, '하단 June bee Version 1.4.3')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

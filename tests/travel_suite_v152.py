@@ -149,7 +149,8 @@ check('js_open_on_pick', 'photoFullOpen(r.dataUrl)' in at, '사진을 고르면 
 check('js_ask_full_text', 'photoFullSetText(cleanAns' in func_src(html, 'askAi'), '답이 사진 위 흰 글씨로')
 check('js_ask_full_think', 'photoFullThinking()' in func_src(html, 'askAi'), '기다리는 동안 링도 그 위에서')
 check('js_retake_cam', "c.click()" in func_src(html, 'photoFullRetake'), '다시 찍기 = 카메라 다시')
-check('js_ask_photo', "callAiProvider(photoFullAskPrompt(t, langName), photo)" in PHOTO, '추가 질문도 사진과 함께')
+check('js_ask_photo', "callAiProvider(photoFullAskPrompt(t, langName), photo, { maxTokens: AI_ASK_MAX_TOKENS })" in PHOTO,
+      '추가 질문도 사진과 함께 · 답은 360 토큰으로 짧게 (v153)')
 
 # ======================================================================
 # ③ 🔗 Failed to fetch 해결 — 네이티브 postJson + 재시도 + 가벼운 사진
@@ -170,11 +171,13 @@ check('net_response_like', 'ok: st >= 200 && st < 300,' in NET and 'text: functi
 cp = func_src(html, 'callAiProvider')
 check('cp_uses_post', cp.count('aiPostFetch(') >= 5, '중계·Cloudflare·OpenAI·Claude·Gemini 모두 통과 (%d)' % cp.count('aiPostFetch('))
 check('cp_no_raw_fetch', 'fetch(AI_PROXY_URL' not in cp and 'fetch(url, {' not in cp, 'CORS 타는 raw fetch 없음')
-check('photo_dim', 'var AI_PHOTO_DIM_V152 = 800;' in NET, '사진 800px')
-check('photo_quality', 'var AI_PHOTO_QUALITY_V152 = 0.75;' in NET, 'quality 0.75')
-check('photo_chars', 'var AI_PHOTO_MAX_CHARS_V152 = 300000;' in NET, 'base64 30만 자 이하')
-check('attach_uses_v152', '{ maxDim: AI_PHOTO_DIM_V152, quality: AI_PHOTO_QUALITY_V152, maxChars: AI_PHOTO_MAX_CHARS_V152 }' in html,
-      '사진은 800px·0.75·30만 자로')
+# v153: 사진 크기 상수는 v153 fast-ai 블록으로 옮겼다 (사진·라이브 560px·0.65 / 메뉴판·영수증 800px·0.72)
+check('photo_dim', 'var AI_FAST_PHOTO_DIM = 560;' in html and 'var AI_MENU_PHOTO_DIM = 800;' in html, '사진 560px · 메뉴판 800px')
+check('photo_quality', 'var AI_FAST_PHOTO_Q = 0.65;' in html and 'var AI_MENU_PHOTO_Q = 0.72;' in html, 'quality 0.65 · 메뉴판 0.72')
+check('photo_chars', 'var AI_FAST_PHOTO_MAX_CHARS = 160000;' in html and 'var AI_MENU_PHOTO_MAX_CHARS = 220000;' in html,
+      'base64 16만 자 · 메뉴판 22만 자 이하')
+check('attach_uses_v153', 'resizePhoto(file, 0, aiPhotoResizeOpts(menuShot))' in html,
+      '사진은 560px·0.65 (메뉴판·영수증만 800px·0.72)로')
 
 # ---------- 실제 동작 (quickjs: 동기 Promise + 가짜 fetch) ----------
 NET_HARNESS = r'''
@@ -745,11 +748,11 @@ check('nav_mic_order', html.find('id="mapVoiceBtn"') < html.find('id="mapSearchB
 # ⑨ 버전 · 파일 동일 · JS 문법
 # ======================================================================
 print('\n[⑨ 버전 · 문법]')
-check('ver_code', 'versionCode = 152' in gradle, 'versionCode 152')
-check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.5.2')
+check('ver_code', 'versionCode = 153' in gradle, 'versionCode 152')
+check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.5.3')
 check('ver_code_old', 'versionCode = 151' not in gradle, '예전 151 아님')
 check('ver_name_old', 'versionName = "1.5.1"' not in gradle, '예전 1.5.1 아님')
-check('ver_footer', 'June bee Version 1.5.2' in html, '푸터 1.5.2')
+check('ver_footer', 'June bee Version 1.5.3' in html, '푸터 1.5.3')
 check('ver_footer_old', 'June bee Version 1.5.1' not in html, '예전 1.5.1 표기 없음')
 
 if os.path.exists(ASSETS):

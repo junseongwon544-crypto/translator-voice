@@ -251,6 +251,7 @@ JSON.stringify(r);
 '''
 
 ctx = quickjs.Context()
+ctx.eval(grab('v153 fast-ai'))          # v153: 사진·메뉴 상수(AI_MENU_MAX_TOKENS · aiPhotoResizeOpts)
 ctx.eval(LOGIC)
 ctx.eval(CALC)
 pure = json.loads(ctx.eval(PURE))
@@ -601,6 +602,7 @@ t('again_calc_on', __els['menuFullCalc'].hidden === false);
 '''
 
 ctx2 = quickjs.Context()
+ctx2.eval(grab('v153 fast-ai'))          # v153: 사진·메뉴 상수(AI_MENU_MAX_TOKENS · aiPhotoResizeOpts)
 ctx2.eval(HARNESS)
 ctx2.eval(LOGIC)
 ctx2.eval(CALC)
@@ -707,9 +709,9 @@ check('run_again_on', res['again_calc_on'] is True, '새 메뉴도 계산기가 
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 152' in gradle, 'versionCode 144')
-check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.4.4')
-check('ver_footer', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 153' in gradle, 'versionCode 144')
+check('ver_name', 'versionName = "1.5.3"' in gradle, 'versionName 1.4.4')
+check('ver_footer', 'June bee Version 1.5.3' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

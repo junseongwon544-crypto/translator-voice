@@ -1329,7 +1329,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.2' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v152 에서 1.5.2 로 올림) -->
+       · 'June bee Version 1.5.3' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1337,7 +1337,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.2</div>
+    <div class="footver">June bee Version 1.5.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -6511,7 +6511,9 @@ window.addEventListener('unhandledrejection', function(e){
        ① data URL("data:image/jpeg;base64,...") 통째로 들어와도 base64 만 쓰기
        ② 너무 큰 사진은 다시 그려서 줄이기 — 2026-12-16 실측: 중계 서버에 base64 60만 자가 넘는
           사진을 보내면 Gemini 503(high demand) 으로 떨어지는 일이 잦았고 100만 자는 매번 실패했다.
-          그래서 40만 자(약 300KB) 아래로 맞춘다 (작은 사진은 그대로 둔다) */
+          그래서 40만 자(약 300KB) 아래로 맞춘다 (작은 사진은 그대로 둔다)
+     v153: 실제 사진·라이브는 AI_FAST_PHOTO_MAX_CHARS(16만 자), 메뉴판·영수증은 AI_MENU_PHOTO_MAX_CHARS(22만 자)를
+           넘긴다 — 이 값은 resizePhoto 를 그냥 부를 때의 기준값으로만 남겨 둔다 */
   var AI_PHOTO_MAX_CHARS = 400000;
   // 이미 그려 둔 canvas 를 필요하면 더 작게 다시 그려 JPEG data URL 로 돌려준다
   function aiJpegFit(c, maxChars, quality){
@@ -8159,10 +8161,8 @@ window.addEventListener('unhandledrejection', function(e){
           한 번 더 보낸다 — 실제 HTTP status + 본문을 그대로 받는다
        ③ 돌려주는 모양은 fetch Response 와 같다(ok · status · text()) — 부르는 쪽은 그대로 쓴다 */
   var AI_POST_RETRIES = 2;                 // 실패하면 최대 2번 더 = 모두 3번
-  // v152: 사진 AI 요청은 한 단계 더 가볍게 — 800px · 0.75 · base64 30만 자 이하
-  var AI_PHOTO_DIM_V152 = 800;
-  var AI_PHOTO_QUALITY_V152 = 0.75;
-  var AI_PHOTO_MAX_CHARS_V152 = 300000;
+  // v153: 사진 크기 상수는 아래 v153 fast-ai 블록으로 옮겼다
+  //       (AI_FAST_PHOTO_DIM·AI_FAST_PHOTO_Q·AI_FAST_PHOTO_MAX_CHARS · AI_MENU_PHOTO_*)
   function aiPostStatusBusy(status){
     var st = Number(status) || 0;
     return st === 502 || st === 503 || st === 504;
@@ -8211,6 +8211,50 @@ window.addEventListener('unhandledrejection', function(e){
     });
   }
   /* ==== /v152 ai-net ==== */
+
+  /* ==== v153 fast-ai — tests/fast_ai_v153.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "메뉴판이나 사진·앨범 사진 선택하고 AI가 읽는 데 시간이 많이 걸리는데 이건 더 빨리 할 수 있는 방법이 없지?"
+                       "응 속도가 더 빨라야 해 아니면 이 기능을 사람들이 안 쓸 거 같아"
+       · 사진·라이브 : AI_FAST_PHOTO_DIM(560px) · AI_FAST_PHOTO_Q(0.65) · base64 16만 자 이하
+                      → 올리는 사진이 v152(800px·0.75·30만 자)의 절반 이하 (체감 대기 시간이 확 줄어든다)
+       · 메뉴판·영수증 : AI_MENU_PHOTO_DIM(800px) · AI_MENU_PHOTO_Q(0.72) · base64 22만 자 이하
+                      → 작은 글씨·숫자는 그대로 읽히게 두고 올리는 양만 줄인다
+       · 답 길이 상한 : 사진·라이브 320(AI_PHOTO_MAX_TOKENS) · 추가 질문 360(AI_ASK_MAX_TOKENS) · 메뉴판·영수증 550(AI_MENU_MAX_TOKENS)
+                      → 답이 짧을수록 생성이 빨리 끝난다 (v152 는 사진 900 · 메뉴 1500 이었다)
+       · 위치 이름(최대 8초)을 다 기다리지 않고 AI_PLACE_GRACE_MS(1.2초)만 기다린 뒤 사진부터 보낸다
+         — 지명이 늦게 잡히면 설명에 지명만 빠질 뿐, 사진은 곧바로 올라간다 */
+  var AI_FAST_PHOTO_DIM = 560;
+  var AI_FAST_PHOTO_Q = 0.65;
+  var AI_FAST_PHOTO_MAX_CHARS = 160000;
+  var AI_MENU_PHOTO_DIM = 800;
+  var AI_MENU_PHOTO_Q = 0.72;
+  var AI_MENU_PHOTO_MAX_CHARS = 220000;
+  var AI_PHOTO_MAX_TOKENS = 320;
+  var AI_ASK_MAX_TOKENS = 360;
+  var AI_MENU_MAX_TOKENS = 550;
+  var AI_PLACE_GRACE_MS = 1200;
+  // 위치 이름은 이만큼만 기다린다 — 늦으면 사진 설명은 지명 없이 먼저 보낸다
+  //   aiPlaceWait(aiEnsureLocation(), ms, cb) — 문자열·{name,from} 둘 다 받는다
+  //   (지금 위치가 이미 잡혀 있으면 그 자리에서 바로 cb 를 부른다 — 한 박자도 안 늦게)
+  function aiPlaceWait(p, ms, cb){
+    var done = false;
+    function fin(v){
+      if(done) return;
+      done = true;
+      if(typeof v === 'string') v = { name: v, from: 'geo' };
+      try{ cb((v && v.name) ? v : { name: '', from: '' }); }catch(e){}
+    }
+    try{ p.then(fin, function(){ fin(null); }); }catch(e){ fin(null); }
+    var ms2 = (typeof ms === 'number') ? ms : AI_PLACE_GRACE_MS;
+    if(typeof setTimeout === 'function') setTimeout(function(){ fin(null); }, ms2);
+  }
+  // 사진 한 장을 AI 로 올릴 크기로 줄인다 — 메뉴판·영수증은 글씨를 지키고, 그 밖은 더 가볍게
+  function aiPhotoResizeOpts(menuShot){
+    return menuShot
+      ? { maxDim: AI_MENU_PHOTO_DIM, quality: AI_MENU_PHOTO_Q, maxChars: AI_MENU_PHOTO_MAX_CHARS }
+      : { maxDim: AI_FAST_PHOTO_DIM, quality: AI_FAST_PHOTO_Q, maxChars: AI_FAST_PHOTO_MAX_CHARS };
+  }
+  /* ==== /v153 fast-ai ==== */
 
   function callAiProvider(prompt, imageB64, opts){
     // opts.maxTokens — 답 길이 상한 (v118 말 고치기는 300, 기본 900)
@@ -8960,29 +9004,26 @@ window.addEventListener('unhandledrejection', function(e){
     + 'Include the neighbourhood or district name of the current location in the search words when possible. '
     + 'If a map is not needed, do not add the line.';
 
+  /* ==== v153 fast-ai prompt — 사진·라이브는 2~3줄로 바로 답하게 (v152 는 8문장 이상이었다) ====
+     준 요청(2026-12-16): "응 속도가 더 빨라야 해 아니면 이 기능을 사람들이 안 쓸 거 같아"
+       · 긴 설명(8문장·역사·배경·주변 추천)을 걷어내고 핵심만 3문장 안으로 → 생성 시간이 줄어든다
+       · 지명은 v122 처럼 Current location 한 줄로만, 지도는 모델의 [MAP: …] 하나 */
   function aiTravelPhotoPrompt(kind, place, placeFrom, langName){
-    var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and explain it in '
+    var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in '
           + langName + '.';
     if(place){
       s += '\n\nCurrent location: ' + place
          + (placeFrom === 'exif' ? ' (this is where the photo was taken, from its GPS tag)' : '')
          + '. The traveler is here now, so nearby suggestions should fit this area.';
     }
-    s += '\n\nWrite at least 8 sentences, in this order:'
-      + '\n1) What it is: its name and what kind of thing it is.'
-      + '\n2) Its history, background, or origin.'
-      + '\n3) Practical details for a traveler: price range, ingredients, how to eat, order or use it, opening hours if known, and cautions.'
-      + '\n4) What to see or eat nearby that goes well with it.';
-    s += '\n\nType-specific guidance:'
-      + '\nBuilding or historic site: the architectural style, when it was built, who built it and why, and what it is used for today.'
-      + '\nDish or menu: the dish name, its ingredients, how it tastes, the typical price, how to eat it, and the kind of local restaurant that is famous for it.'
-      + '\nSign or notice: what it means and what the traveler should be careful about.';
+    s += '\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences):'
+       + ' what it is, then the one or two things the traveler needs right now'
+       + ' (price, how to order, eat or use it, a caution), and, if it helps, the single best thing to eat or see right here.';
+    s += '\nNo greeting, no introduction, no history or background unless it is needed to use it.';
     if(kind === 'live') s += '\nLive camera view: describe the main subject in the middle of the frame first.';
-    s += '\n\nIf the current location is known, suggest places to see or eat around it only within what you reasonably know. '
-       + 'You are not doing a live search, so say it is an estimate when you are not sure.';
-    s += '\nIf you are not sure about something, say clearly that it is a guess instead of stating it as fact.';
-    s += '\n\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, '
-       + 'because this answer is read aloud. Separate sentences and items with plain line breaks only, and write plain sentences.';
+    s += '\nIf you are not sure about something, say in a few words that it is a guess.';
+    s += '\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, '
+       + 'because this answer is read aloud. Plain short sentences only.';
     s += '\n\n' + AI_MAP_INSTRUCTION;
     return s;
   }
@@ -9083,7 +9124,10 @@ window.addEventListener('unhandledrejection', function(e){
         + 'Question: ' + q;
     }
 
-    callAiProvider(prompt, aiPhotoB64).then(function(ans){
+    // v153: 답 길이 상한 — 사진·라이브 320 · 메뉴판·영수증 550 · 글로 묻는 질문 360 (v152 는 기본 900 이었다)
+    var aiMaxTok = AI_ASK_MAX_TOKENS;
+    if(o.photo) aiMaxTok = ((o.kind === 'menu' || o.kind === 'receipt') ? AI_MENU_MAX_TOKENS : AI_PHOTO_MAX_TOKENS);
+    callAiProvider(prompt, aiPhotoB64, { maxTokens: aiMaxTok }).then(function(ans){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
@@ -9190,8 +9234,9 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     liveFullThinking();
     // 라이브 카메라에는 사진 GPS 가 없으니 지금 내 위치를 쓴다
-    aiEnsureLocation().then(function(place){
-      askAi('', { photo: true, kind: 'live', place: place || '', placeFrom: place ? 'geo' : '' });
+    // v153: 위치(최대 8초)를 다 기다리지 않고 1.2초만 기다린 뒤 바로 설명을 보낸다 (이미 잡혔으면 그 자리에서)
+    aiPlaceWait(aiEnsureLocation(), AI_PLACE_GRACE_MS, function(place){
+      askAi('', { photo: true, kind: 'live', place: place.name || '', placeFrom: place.from || '' });
     });
   }
   function stopAiLive(){
@@ -9208,7 +9253,7 @@ window.addEventListener('unhandledrejection', function(e){
   function captureAiLiveFrame(){
     var vid = liveFullVideoEl() || $('aiLiveVideo');
     if(!vid || !vid.videoWidth || !vid.videoHeight) return false;
-    var w = vid.videoWidth, h = vid.videoHeight, maxD = 1024;
+    var w = vid.videoWidth, h = vid.videoHeight, maxD = AI_FAST_PHOTO_DIM;   // v153: 560px (v152 는 1024px)
     if(w > maxD || h > maxD){
       if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
       else{ w = Math.round(w * maxD / h); h = maxD; }
@@ -9216,8 +9261,8 @@ window.addEventListener('unhandledrejection', function(e){
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(vid, 0, 0, w, h);
-    // v147: 한 장이 너무 크면 중계·모델이 거절한다 — 40만 자(≈300KB) 아래로 맞춘다
-    aiPhotoB64 = aiB64Of(aiJpegFit(c, AI_PHOTO_MAX_CHARS, 0.84)) || '';
+    // v153: 라이브 한 장도 560px · 0.65 · base64 16만 자 이하 — 올리는 시간을 줄인다
+    aiPhotoB64 = aiB64Of(aiJpegFit(c, AI_FAST_PHOTO_MAX_CHARS, AI_FAST_PHOTO_Q)) || '';
     return !!aiPhotoB64;
   }
   function startAiLive(){
@@ -9350,7 +9395,8 @@ window.addEventListener('unhandledrejection', function(e){
       + 'Use only what you can see in the photo and what you reasonably know about it. '
       + 'If you are not sure, say clearly that it is a guess instead of stating it as fact.\n'
       + 'Keep it practical and easy to read aloud. Never use markdown symbols such as asterisks, '
-      + 'hash signs, bullet dashes or backticks (this answer is read aloud).\n\n'
+      + 'hash signs, bullet dashes or backticks (this answer is read aloud).\n'
+      + 'Answer right away in at most 2 or 3 short sentences, with no greeting and no preamble.\n\n'
       + 'Traveler question: ' + String(q || '');
   }
   function photoFullAskText(q){
@@ -9363,7 +9409,7 @@ window.addEventListener('unhandledrejection', function(e){
     var langName = 'English';
     try{ langName = langDisplayName(aiLang, 'en') || 'English'; }catch(e){ langName = 'English'; }
     photoFullThinking();
-    callAiProvider(photoFullAskPrompt(t, langName), photo).then(function(ans){
+    callAiProvider(photoFullAskPrompt(t, langName), photo, { maxTokens: AI_ASK_MAX_TOKENS }).then(function(ans){
       var parsed = aiExtractMapTag(ans || '');
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.');
@@ -9449,28 +9495,38 @@ window.addEventListener('unhandledrejection', function(e){
       return aiEnsureLocation().then(function(nm){ return { name: nm, from: nm ? 'geo' : '' }; });
     }).catch(function(){ return { name: '', from: '' }; });
   }
+  var aiPhotoFileStored = null, aiPhotoMenuReady = false;   // v153: 더 큰 해상도(메뉴판)로 다시 줄일 원본
   function attachAiPhoto(file){
     if(!file) return;
     stopAiLive();
     if($('aiResultBox')) $('aiResultBox').hidden = false;
-    aiPhotoPlace(file).then(function(place){
-      // v152: 사진 AI 는 800px · 0.75 · base64 30만 자 이하로 더 가볍게 (v147 은 1024px · 40만 자였다)
-      return resizePhoto(file, 0, { maxDim: AI_PHOTO_DIM_V152, quality: AI_PHOTO_QUALITY_V152, maxChars: AI_PHOTO_MAX_CHARS_V152 }).then(function(r){
-        aiPhotoB64 = aiB64Of(r.dataUrl) || '';
-        if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
-        // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
-        try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
-        // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
-        if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
-        // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
-        if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
-          v152ReceiptPending = false; v152ReceiptRun(); return;
-        }
-        // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
-        if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
-        askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '' });
-      });
-    }).catch(function(){ toast('사진을 읽지 못했어요'); });
+    // v153: 메뉴판·영수증이면 작은 글씨를 지키려고 800px · 0.72, 그 밖의 사진이면 560px · 0.65
+    var menuShot = !!v136MenuPending || (typeof v152ReceiptPending !== 'undefined' && !!v152ReceiptPending);
+    aiPhotoFileStored = file;
+    aiPhotoMenuReady = menuShot;
+    // v153: 위치는 1.2초만 기다리고, 사진 줄이기와 동시에 시작해 둘 다 끝나면 보낸다
+    var place = null, shot = null, sent = false;
+    function go(){
+      if(sent || place === null || shot === null) return;
+      sent = true;
+      var r = shot || {};
+      aiPhotoB64 = aiB64Of(r.dataUrl) || '';
+      if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
+      // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
+      try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
+      // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
+      if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
+      // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
+      if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
+        v152ReceiptPending = false; v152ReceiptRun(); return;
+      }
+      // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
+      if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
+      askAi('', { photo: true, kind: 'photo', place: place.name || '', placeFrom: place.from || '' });
+    }
+    aiPlaceWait(aiPhotoPlace(file), AI_PLACE_GRACE_MS, function(pl){ place = pl || { name:'', from:'' }; go(); });
+    resizePhoto(file, 0, aiPhotoResizeOpts(menuShot)).then(function(r){ shot = r; go(); },
+                                                          function(){ toast('사진을 읽지 못했어요'); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
     $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
@@ -11473,7 +11529,24 @@ window.addEventListener('unhandledrejection', function(e){
     for(var i = 0; i < MENU_OPTS.length; i++){ if(MENU_OPTS[i].key === key) return MENU_OPTS[i].ko; }
     return key;
   }
-  // AI 답에서 메뉴 배열만 꺼낸다 (```json 울타리·설명 문장이 섞여 와도)
+  // v153: [MENU] 줄 형식 — "이름|뜻|가격" 한 줄에 하나 (JSON 보다 짧아 같은 메뉴를 절반의 토큰으로 받는다)
+  function menuParseLines(raw){
+    var s = String(raw == null ? '' : raw);
+    var out = [], lines = s.split(/\r?\n/);
+    for(var i = 0; i < lines.length && out.length < 40; i++){
+      var ln = String(lines[i] || '').replace(/^[\s>*•·\-–]+/, '').trim();
+      if(!ln) continue;
+      // [MENU] 머리글 · [MAP: …] 같은 꼬리표만 건너뛴다 (메뉴 이름이 [ ] 로 시작해도 살린다)
+      if(/^\[\s*MENU\s*\]/i.test(ln) || /^\[\s*MAP\s*:/i.test(ln)) continue;
+      var p = ln.split('|');
+      if(p.length < 2) continue;
+      var native = String(p[0] || '').trim();
+      if(!native) continue;
+      out.push({ native: native, ko: String(p[1] || '').trim(), price: String(p[2] || '').trim(), qty: 1, sel: false });
+    }
+    return out;
+  }
+  // AI 답에서 메뉴 배열만 꺼낸다 (```json 울타리·설명 문장이 섞여 와도 · [MENU] 줄 형식도 받는다)
   function menuParseJson(raw){
     var s = String(raw == null ? '' : raw).trim();
     if(!s) return [];
@@ -11489,7 +11562,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(o && (o.items || o.menu || o.list)) arr = o.items || o.menu || o.list;
       }catch(e2){ arr = null; }
     }
-    if(!arr || !arr.length) return [];
+    if(!arr || !arr.length) return menuParseLines(s);   // v153: [MENU] 줄 형식 (요즘 이렇게 답한다)
     var out = [];
     for(var i = 0; i < arr.length && out.length < 40; i++){
       var it = arr[i];
@@ -12305,6 +12378,19 @@ window.addEventListener('unhandledrejection', function(e){
         toast('먼저 쓸 AI와 API 키를 정해 주세요');
         return;
       }
+      // v153: 일반 사진(560px)으로 붙어 있는 사진을 메뉴판으로 읽을 때는 원본에서 800px · 0.72 로 다시 줄인다
+      //       (이 블록만 떼어 실행하는 검사도 있으므로 바깥 상태는 typeof 로 확인한다)
+      if(typeof aiPhotoMenuReady !== 'undefined' && !aiPhotoMenuReady && aiPhotoFileStored
+         && typeof resizePhoto === 'function' && typeof aiPhotoResizeOpts === 'function'){
+        aiPhotoMenuReady = true;                        // 같은 사진을 두 번 줄이지 않는다
+        resizePhoto(aiPhotoFileStored, 0, aiPhotoResizeOpts(true)).then(function(r2){
+          var b = aiB64Of(r2.dataUrl) || '';
+          if(b) aiPhotoB64 = b;
+          if(aiThumb && r2.dataUrl){ aiThumb.src = r2.dataUrl; aiThumb.hidden = false; }
+          menuRun();                                    // 다시 — 이번엔 메뉴판 해상도
+        }, function(){ menuRun(); });
+        return;
+      }
       menuBusy = true;
       var box = q('aiMenuBox'); if(box) box.hidden = false;
       if(q('aiResultBox')) q('aiResultBox').hidden = true;
@@ -12315,15 +12401,15 @@ window.addEventListener('unhandledrejection', function(e){
       var langName = '', homeName = '';
       try{ langName = langDisplayName(lang, 'en') || 'Thai'; }catch(e){ langName = 'Thai'; }
       try{ homeName = langDisplayName(uiLang, 'en') || 'Korean'; }catch(e){ homeName = 'Korean'; }
-      var prompt = 'You are reading a restaurant menu photo for a traveller.'
-        + ' Extract every menu item you can actually read on the menu photo.'
-        + ' Answer with ONLY a JSON array. No markdown, no code fence, no explanation.'
-        + ' Each element must be an object:'
-        + ' {"native":"the item name exactly as printed in ' + langName + '","ko":"its meaning in ' + homeName + '","price":"the price exactly as printed"}'
-        + ' Keep the printed name in its original script. The second field is a short everyday meaning, not a transliteration.'
-        + ' If a price is not shown, use an empty string. Never invent an item that is not on the photo.'
-        + ' Keep the order of the menu. At most 40 items.';
-      callAiProvider(prompt, photo, { maxTokens:1500 }).then(function(raw){
+      var prompt = 'Read this restaurant menu photo for a traveler.'
+        + ' Start answering immediately: no greeting, no explanation, no markdown, no code fence.'
+        + ' First line exactly: [MENU]'
+        + ' Then one line per menu item you can actually read, in this order:'
+        + ' printed name in ' + langName + '|short everyday meaning in ' + homeName + '|price exactly as printed.'
+        + ' Keep the printed name in its original script, not a transliteration.'
+        + ' If a price is not shown, leave that field empty. Never invent an item that is not on the photo.'
+        + ' Keep the menu order. At most 30 items.';
+      callAiProvider(prompt, photo, { maxTokens: AI_MENU_MAX_TOKENS }).then(function(raw){
         menuBusy = false;
         if(typeof aiRingDone === 'function') aiRingDone('menuFullRing');   // v147: 100% 로 채운 뒤 사라진다
         var items = JB136.menuParseJson(raw);
@@ -13229,16 +13315,15 @@ window.addEventListener('unhandledrejection', function(e){
     return null;
   }
   function v152ReceiptPrompt(langName){
-    return 'You are reading a shopping or restaurant receipt photo for a traveler\'s spending ledger.\n'
-      + 'Answer with ONLY one JSON object. No markdown, no code fence, no explanation.\n'
-      + 'Shape: {"shop":"the shop name exactly as printed","cur":"3-letter currency code","amount":1234,'
-      + '"items":"a short summary of what was bought, in ' + langName + '"}\n'
-      + 'amount must be the final total actually paid (not a single line item), as a number with no '
-      + 'separators and no currency symbol.\n'
-      + 'If the currency is not printed, use your best guess from the shop, the language or the country; '
-      + 'if you truly cannot tell, use "".\n'
-      + 'If the receipt cannot be read, answer {"shop":"","cur":"","amount":0,"items":""}. '
-      + 'Never invent an amount.';
+    return 'Read this shopping or restaurant receipt photo for a traveler\'s spending ledger.\n'
+      + 'Start answering immediately: no greeting, no explanation, no markdown, no code fence.\n'
+      + 'Answer with exactly one line in this shape: [EXPENSE: shop | cur | amount | items]\n'
+      + 'shop is the shop name exactly as printed. cur is the 3-letter currency code (best guess from the shop, '
+      + 'the language or the country; leave it empty if you truly cannot tell).\n'
+      + 'amount is the final total actually paid (not a single line item), a plain number with no separators '
+      + 'and no currency symbol.\n'
+      + 'items is a very short summary of what was bought, in ' + langName + '.\n'
+      + 'If the receipt cannot be read, answer [EXPENSE: | | 0 | ]. Never invent an amount.';
   }
   function v152ReceiptHomePaint(){
     var cur = String(($('aircCur') && $('aircCur').value) || '').toUpperCase();
@@ -13301,7 +13386,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof aiRingShow === 'function') aiRingShow('aiRing');
     var langName = 'Korean';
     try{ langName = langDisplayName(uiLang || 'ko', 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
-    callAiProvider(v152ReceiptPrompt(langName), photo, { maxTokens: 400 }).then(function(raw){
+    callAiProvider(v152ReceiptPrompt(langName), photo, { maxTokens: AI_MENU_MAX_TOKENS }).then(function(raw){
       v152ReceiptBusy = false;
       if(typeof aiRingDone === 'function') aiRingDone('aiRing');
       try{ window.__jbLastReceipt = String(raw == null ? '' : raw); }catch(e0){}   // 진단용 — 마지막 영수증 답 그대로
