@@ -477,6 +477,7 @@ class MainActivity : Activity() {
         }
         pendingMediaRequest = null
         finishFileChooser(null)
+        closeOcrClients()
         try {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1631,14 +1632,45 @@ class MainActivity : Activity() {
     //  사진 글자 인식 (ML Kit Text Recognition)
     // =====================================================================
 
+    private val ocrClients = HashMap<String, TextRecognizer>()
+
     private fun ocrRecognizer(langHint: String): TextRecognizer {
+        val key = ocrKey(langHint)
+        synchronized(ocrClients) {
+            ocrClients[key]?.let { return it }
+            val client = when (key) {
+                "ko" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+                "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+                "zh" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+                else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            }
+            ocrClients[key] = client
+            return client
+        }
+    }
+
+    /** 언어별 인식기를 한 번만 만들어 두고 계속 쓴다 (사진마다 새로 만들던 것을 재사용). */
+    private fun ocrKey(langHint: String): String {
         val h = langHint.lowercase(Locale.ROOT)
         return when {
-            h.startsWith("ko") -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
-            h.startsWith("ja") -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
-            h.startsWith("zh") || h.startsWith("cn") ->
-                TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
-            else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            h.startsWith("ko") -> "ko"
+            h.startsWith("ja") -> "ja"
+            h.startsWith("zh") || h.startsWith("cn") -> "zh"
+            else -> "lat"
+        }
+    }
+
+    /** 화면이 닫힐 때 인식기를 정리한다. */
+    private fun closeOcrClients() {
+        synchronized(ocrClients) {
+            for (c in ocrClients.values) {
+                try {
+                    c.close()
+                } catch (e: Exception) {
+                    // 무시
+                }
+            }
+            ocrClients.clear()
         }
     }
 
@@ -1674,9 +1706,10 @@ class MainActivity : Activity() {
                             o.put("w", r.width())
                             o.put("h", r.height())
                             arr.put(o)
-                            if (arr.length() >= 80) break
+                            // 한 페이지를 다 담도록 넉넉히 (예전 80줄 제한에서는 아래·옆 단이 잘렸다)
+                            if (arr.length() >= 400) break
                         }
-                        if (arr.length() >= 80) break
+                        if (arr.length() >= 400) break
                     }
                     val out = JSONObject()
                     out.put("imgW", bitmap.width)
@@ -1685,14 +1718,11 @@ class MainActivity : Activity() {
                     emit("ocr", "reqId" to reqId, "json" to out.toString())
                 } catch (e: Exception) {
                     emit("ocr", "reqId" to reqId, "error" to (e.message ?: "ocr_json"))
-                } finally {
-                    recognizer.close()
                 }
             }
             .addOnFailureListener { e ->
                 Log.w(TAG, "OCR 실패: ${e.message}")
                 emit("ocr", "reqId" to reqId, "error" to (e.message ?: "ocr_failed"))
-                recognizer.close()
             }
     }
 

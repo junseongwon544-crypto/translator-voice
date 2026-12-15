@@ -3712,6 +3712,7 @@
       if(sl === 'auto' && tl === 'auto'){ toast('언어를 바꾸려면 위에서 언어를 먼저 골라 주세요'); return; }
       swapLangs();
       paintPhotoLangPair();
+      photoWarmModel(photoFromLang(), photoToLang(photoFromLang()));
       if(photoMode === 'full' && photoBase) runFullPhotoTranslate(photoSeq);
     });
   }
@@ -3792,6 +3793,388 @@
     return out;
   }
 
+  // =====================================================================
+  //  사진 번역 엔진 — 줄(lines) → 문단(paragraph) → 문단 번역 → 문단 박스에 맞춰 그리기
+  //  파파고 사진 번역처럼 "인쇄된 페이지"처럼 보이게 하는 부분.
+  //   ① OCR 줄들을 기하학적으로 문단으로 묶고, 2단 책은 왼쪽 단 → 오른쪽 단 순서로 읽는다
+  //   ② 문단 하나를 통째로 번역한다 (호출 수가 1/5~1/10 로 줄고 문장이 이어진다)
+  //   ③ 문단 박스에 배경을 덮고 번역문을 글자 크기 자동 축소로 채운다 (줄마다 겹치던 문제 해결)
+  // =====================================================================
+  var PHOTO_LINE_OVERLAP = 0.55;   // 두 줄의 가로 겹침(좁은 쪽 폭 대비) — 이 이상이면 같은 단(column)
+  var PHOTO_LINE_GAP = 0.62;       // 세로 간격(줄 높이 대비) — 이 이하면 같은 문단으로 본다
+  var PHOTO_PARA_BASE = 0.86;      // 번역 글자 크기 기준 = 원문 줄 높이 × 이 값
+  var PHOTO_PARA_MIN = 0.5;        // 글자를 줄일 수 있는 최소 크기 = 기준 × 이 값
+  var PHOTO_TR_CONC = 4;           // 한꺼번에 보내는 번역 수 (구글 번역이 너무 많으면 막아서 4개)
+  var photoFontFamily = 'system-ui,"Noto Sans KR","Noto Sans Thai",sans-serif';
+  var photoOcrCache = null;
+
+  function photoFont(size, weight){
+    return (weight || 600) + ' ' + Math.max(4, size).toFixed(1) + 'px ' + photoFontFamily;
+  }
+
+  // 줄 끝에서 하이픈으로 끊긴 단어(eng- / lish)는 붙여 준다
+  function photoJoinLineText(prev, next, lastLine){
+    var a = String(prev == null ? '' : prev), b = String(next == null ? '' : next);
+    if(!a) return b;
+    if(!b) return a;
+    var tail = String(lastLine == null ? a : lastLine);
+    if(/[-\u2010\u2011\u2013\u2014]$/.test(tail) && /^[a-z(]/.test(b)) return a.replace(/[-\u2010\u2011\u2013\u2014]\s*$/, '') + b;
+    return a + ' ' + b;
+  }
+
+  // 문단 안에서 관찰된 줄 높이·줄 간격
+  function photoLineStats(para){
+    var n = (para && para.lines) ? para.lines.length : 0;
+    if(n < 1) return { h: Math.max(2, (para && para.h) || 2), gap: 0 };
+    var hSum = 0, i;
+    for(i = 0; i < n; i++) hSum += Math.max(2, parseFloat(para.lines[i].h) || 2);
+    var avgH = hSum / n, gapSum = 0;
+    if(n > 1){
+      for(i = 1; i < n; i++){
+        var a = para.lines[i - 1], b = para.lines[i];
+        gapSum += Math.max(0, (parseFloat(b.y) || 0) - ((parseFloat(a.y) || 0) + (parseFloat(a.h) || 0)));
+      }
+      gapSum = gapSum / (n - 1);
+    }
+    if(gapSum > avgH * 1.2) gapSum = avgH * 1.2;
+    // 기울어서 부푼 박스(높이 > 줄 간격)는 줄 간격을 실제 글자 높이로 본다
+    if(para.pitch > 0 && para.pitch < avgH) avgH = para.pitch;
+    return { h: avgH, gap: gapSum };
+  }
+
+  // ---------- ① 줄 → 문단 ----------
+  // 1) x 범위가 겹치는 줄끼리 단(column)으로 묶고
+  // 2) 단마다 위 → 아래로 줄을 잇되, 그 단의 줄 간격(피치)보다 확실히 벌어지면 문단이 바뀐 것으로 본다.
+  //    (손으로 비스듬히 찍은 사진은 글자 박스가 부풀어서 "간격"으로는 문단을 가를 수 없다.
+  //     줄과 줄의 y 간격을 기준으로 하면 기울어져도 같은 결과가 나온다)
+  function photoLinePitch(list){
+    var d = [], i;
+    for(i = 1; i < list.length; i++){
+      var v = list[i].y - list[i - 1].y;
+      if(v > 0.5) d.push(v);
+    }
+    if(!d.length) return 0;
+    d.sort(function(a, b){ return a - b; });
+    var mid = d.length >> 1;
+    return (d.length % 2) ? d[mid] : (d[mid - 1] + d[mid]) / 2;
+  }
+
+  function groupPhotoLines(blocks){
+    var lines = [], i, j, k;
+    for(i = 0; i < (blocks || []).length; i++){
+      var b = blocks[i] || {};
+      var text = String(b.text || '').replace(/\s+/g, ' ').trim();
+      if(!text) continue;
+      lines.push({
+        text: text,
+        tr: b.tr ? String(b.tr).replace(/\s+/g, ' ').trim() : '',
+        ai: !!b.ai,
+        x: +b.x || 0, y: +b.y || 0,
+        w: Math.max(2, +b.w || 2), h: Math.max(2, +b.h || 2)
+      });
+    }
+    if(!lines.length) return [];
+
+    // 1) 단 나누기
+    lines.sort(function(a, b){ return (a.x - b.x) || (a.y - b.y); });
+    var bands = [];
+    for(i = 0; i < lines.length; i++){
+      var ln0 = lines[i], hit = null;
+      for(k = 0; k < bands.length; k++){
+        var bd = bands[k];
+        var ovb = Math.min(bd.x2, ln0.x + ln0.w) - Math.max(bd.x1, ln0.x);
+        if(ovb > Math.min(ln0.w, bd.x2 - bd.x1) * 0.45){ hit = bd; break; }
+      }
+      if(hit){ hit.items.push(ln0); hit.x1 = Math.min(hit.x1, ln0.x); hit.x2 = Math.max(hit.x2, ln0.x + ln0.w); }
+      else bands.push({ x1: ln0.x, x2: ln0.x + ln0.w, items: [ln0] });
+    }
+
+    // 2) 단마다 문단으로 잇기
+    var paras = [];
+    for(k = 0; k < bands.length; k++){
+      var list = bands[k].items.slice().sort(function(a, b){ return (a.y - b.y) || (a.x - b.x); });
+      var pitch = photoLinePitch(list), bandParas = [];
+      for(i = 0; i < list.length; i++){
+        var ln = list[i], host = null, hostAdv = 0;
+        for(j = 0; j < bandParas.length; j++){
+          var p = bandParas[j], last = p.lines[p.lines.length - 1];
+          var ov = Math.min(p.x + p.w, ln.x + ln.w) - Math.max(p.x, ln.x);
+          if(ov <= 0) continue;
+          if(ov < Math.min(p.w, ln.w) * PHOTO_LINE_OVERLAP) continue;
+          // 앞 줄이 좌우로 훨씬 넓게 감싸고 있으면(전폭 제목 아래 단 본문) 다른 덩어리로 본다
+          if(last.x < ln.x - ln.w * 0.2 && (last.x + last.w) > (ln.x + ln.w) + ln.w * 0.2) continue;
+          var hRef = Math.max(2, Math.min(last.h, ln.h));
+          var adv = ln.y - last.y;
+          var gap = ln.y - (last.y + last.h);
+          // 같은 줄의 옆칸(표·목록) — 기울어진 사진은 박스가 부풀어서 피치로도 한번 더 막아 준다
+          if(adv < Math.max(2, Math.min(hRef * 0.45, pitch * 0.5))) continue;
+          if(gap > hRef * 0.9) continue;                          // 확실히 떨어져 있으면 다른 문단
+          if(pitch > 0){
+            if(adv > pitch * 1.3 + 1) continue;                   // 줄 간격보다 확실히 벌어짐 = 새 문단
+          }else{
+            if(gap < -hRef * 0.6) continue;
+            if(gap > hRef * PHOTO_LINE_GAP) continue;
+          }
+          if(host === null || adv < hostAdv){ host = p; hostAdv = adv; }
+        }
+        if(host){
+          var best = host.lines[host.lines.length - 1];
+          host.text = photoJoinLineText(host.text, ln.text, best.text);
+          if(host.trOk && ln.tr) host.tr = photoJoinLineText(host.tr, ln.tr, best.tr || '');
+          else { host.trOk = false; host.tr = ''; }
+          host.ai = host.ai || ln.ai;
+          host.lines.push(ln);
+          var x1 = Math.max(host.x + host.w, ln.x + ln.w), y1 = Math.max(host.y + host.h, ln.y + ln.h);
+          host.x = Math.min(host.x, ln.x); host.y = Math.min(host.y, ln.y);
+          host.w = x1 - host.x; host.h = y1 - host.y;
+        }else{
+          bandParas.push({ text: ln.text, tr: ln.tr, trOk: !!ln.tr, ai: ln.ai, pitch: pitch,
+                           x: ln.x, y: ln.y, w: ln.w, h: ln.h, lines: [ln] });
+        }
+      }
+      for(i = 0; i < bandParas.length; i++) paras.push(bandParas[i]);
+    }
+    for(i = 0; i < paras.length; i++){
+      paras[i].q = paras[i].text;
+      if(!paras[i].trOk) paras[i].tr = '';
+    }
+    return photoOrderParagraphs(paras);
+  }
+
+  // ---------- ② 읽기 순서 ----------
+  // x 범위가 겹치는 문단끼리 한 단(column)으로 묶고, 단끼리는 왼쪽 → 오른쪽,
+  // 한 단 안에서는 위 → 아래. 페이지 폭을 다 쓰는 문단(제목·머리말)은 위치대로 끼워 넣는다.
+  function photoOrderParagraphs(paras){
+    if(!paras || paras.length < 2) return paras || [];
+    var i, minX = 1e9, maxX = -1e9;
+    for(i = 0; i < paras.length; i++){
+      minX = Math.min(minX, paras[i].x);
+      maxX = Math.max(maxX, paras[i].x + paras[i].w);
+    }
+    var pageW = Math.max(1, maxX - minX);
+    var wide = [], narrow = [];
+    for(i = 0; i < paras.length; i++){
+      if(paras[i].w >= pageW * 0.62) wide.push(paras[i]); else narrow.push(paras[i]);
+    }
+    narrow.sort(function(a, b){ return (a.x - b.x) || (a.y - b.y); });
+    var bands = [], k;
+    for(i = 0; i < narrow.length; i++){
+      var p = narrow[i], placed = false;
+      for(k = 0; k < bands.length; k++){
+        var band = bands[k];
+        var ov = Math.min(band.x2, p.x + p.w) - Math.max(band.x1, p.x);
+        if(ov > Math.min(p.w, band.x2 - band.x1) * 0.4){
+          band.items.push(p);
+          band.x1 = Math.min(band.x1, p.x);
+          band.x2 = Math.max(band.x2, p.x + p.w);
+          placed = true;
+          break;
+        }
+      }
+      if(!placed) bands.push({ x1: p.x, x2: p.x + p.w, items: [p] });
+    }
+    var groups = [];
+    for(i = 0; i < bands.length; i++){
+      var items = bands[i].items.slice().sort(function(a, b){ return (a.y - b.y) || (a.x - b.x); });
+      groups.push({ top: items[0].y, x: bands[i].x1, items: items });
+    }
+    for(i = 0; i < wide.length; i++) groups.push({ top: wide[i].y, x: wide[i].x, items: [wide[i]] });
+    groups.sort(function(a, b){ return (a.top - b.top) || (a.x - b.x); });
+    var out = [];
+    for(i = 0; i < groups.length; i++){
+      for(k = 0; k < groups[i].items.length; k++) out.push(groups[i].items[k]);
+    }
+    return out;
+  }
+
+  // 번호·기호만 있는 줄(쪽번호, 목록 번호)은 번역하지 않는다
+  function photoHasLetters(s){
+    return /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(String(s || ''));
+  }
+
+  // ---------- ③ 문단 단위 번역 (4개씩 병렬, 끝나는 대로 알려 준다) ----------
+  function translatePhotoBlocks(blocks, from, to, onEach){
+    var list = blocks || [];
+    var total = list.length, next = 0, active = 0, finished = 0;
+    return new Promise(function(resolve){
+      if(!total) return resolve(list);
+      function done(item, idx){
+        finished++;
+        if(onEach){ try{ onEach(idx, item, finished, total); }catch(e){} }
+        if(finished >= total) return resolve(list);
+        pump();
+      }
+      function runOne(idx){
+        var b = list[idx];
+        if(!b) return done(b, idx);
+        var src = String(b.text || '').replace(/\s+/g, ' ').trim();
+        b.q = src;
+        if(b.tr && b.tr !== src) return done(b, idx);          // AI Vision 이 이미 번역해 둔 문단
+        if(!photoHasLetters(src)){ b.tr = src; b.failed = false; return done(b, idx); }
+        active++;
+        translateQ(src, from, to).then(function(tr){
+          var out = String(tr == null ? '' : tr).replace(/\s+/g, ' ').trim();
+          if(out){ b.tr = out; b.failed = false; }
+          else { b.tr = src; b.failed = true; }
+        }).catch(function(){
+          b.tr = src; b.failed = true;                          // 실패한 문단은 원문을 그대로 둔다
+        }).then(function(){
+          active--;
+          done(b, idx);
+        });
+      }
+      function pump(){
+        while(active < PHOTO_TR_CONC && next < total) runOne(next++);
+      }
+      pump();
+    });
+  }
+
+  // 사진을 열 때 필요한 기기 안 번역 언어팩을 미리 받아 둔다 (첫 사진에서 30MB 를 기다리지 않게)
+  function photoWarmModel(from, to){
+    try{
+      if(typeof AND === 'object' && AND && AND.prepare) AND.prepare(langInfo(from).mm || from, langInfo(to).mm || to);
+    }catch(e){}
+  }
+
+  // ---------- ④ 문단 박스에 맞춰 그리기 ----------
+  // 원문 글자를 덮을 영역 (문단 박스 + 살짝 여백)
+  function photoItemRect(item, W, H){
+    var n = (item.lines && item.lines.length) ? item.lines.length : 1;
+    var lineH = item.h / n;
+    var pad = Math.max(2, Math.min(Math.round(lineH * 0.16), Math.round(Math.min(item.w, item.h) * 0.08)));
+    var x = Math.max(0, Math.round(item.x - pad)), y = Math.max(0, Math.round(item.y - pad));
+    var x1 = Math.min(W, Math.round(item.x + item.w + pad)), y1 = Math.min(H, Math.round(item.y + item.h + pad));
+    return { x: x, y: y, w: Math.max(2, x1 - x), h: Math.max(2, y1 - y) };
+  }
+
+  // 이 문단이 아래로 늘어날 수 있는 한계 = 같은 단의 다음 문단 위쪽
+  function photoItemBounds(item, items, W, H){
+    var top = Math.max(0, item.y);
+    var bottom = H - 2;
+    for(var i = 0; i < (items || []).length; i++){
+      var q = items[i];
+      if(!q || q === item) continue;
+      if(q.y < item.y + item.h - 1) continue;                // 위에 있거나 같은 높이
+      var ov = Math.min(item.x + item.w, q.x + q.w) - Math.max(item.x, q.x);
+      if(ov <= Math.min(item.w, q.w) * 0.2) continue;        // 다른 단
+      var lim = Math.round(q.y) - 2;
+      if(lim > top + 4 && lim < bottom) bottom = lim;
+    }
+    return { x: item.x, top: top, bottom: bottom, w: Math.max(14, item.w) };
+  }
+
+  // 글자 크기를 기준 크기에서 시작해 최소 크기까지 줄여 가며 박스에 맞춘다
+  // (번역문이 짧으면 기준의 1.45배까지 키워서 파파고처럼 박스를 채운다)
+  function photoPlanParagraph(ctx, text, b, item){
+    var w = Math.max(14, b.w);
+    // 왼쪽 정렬용 좌우 여백 — 글자는 x + pad 에서 시작하고 x + pad + tw 안에서 줄바꿈한다
+    var pad = Math.max(1, Math.min(6, Math.round(w * 0.012) + 1));
+    var tw = Math.max(8, w - pad * 2);
+    var hMax = Math.max(6, b.bottom - b.top);
+    var st = photoLineStats(item);
+    var base = Math.max(8, Math.min(44, st.h * PHOTO_PARA_BASE));
+    // 짧은 문단(제목·소제목)은 박스를 채우게 키우고, 본문은 원문 크기 근처로 둔다
+    var grow = String(text).length <= 60 ? 1.45 : 1.12;
+    var sizeMax = Math.min(48, base * grow);
+    var minSize = Math.max(6.5, base * PHOTO_PARA_MIN);
+    var weight = String(text).length <= 60 ? 800 : 600;
+    var size = sizeMax, lines = [], lineH = 0, fits = false;
+    for(var step = 0; step < 22; step++){
+      ctx.font = photoFont(size, weight);
+      lines = wrapForWidth(ctx, String(text), tw);
+      lineH = size * 1.18;
+      if(lines.length * lineH <= hMax + 1){ fits = true; break; }
+      if(size <= minSize + 0.05) break;
+      size = Math.max(minSize, size * 0.92);
+    }
+    if(!lines.length) lines = [' '];
+    if(!fits){
+      var maxLines = Math.max(1, Math.floor(hMax / lineH));
+      if(lines.length > maxLines){
+        lines = lines.slice(0, maxLines);
+        lines[maxLines - 1] = lines[maxLines - 1].replace(/\s+\S*$/, '') + '…';
+      }
+    }
+    return { x: b.x, y: b.top, w: w, h: Math.min(hMax, lines.length * lineH),
+             size: size, lineH: lineH, lines: lines, fits: fits, weight: weight, pad: pad, tw: tw };
+  }
+
+  // 번역문은 파파고 사진 번역처럼 왼쪽 정렬로 그린다 (줄마다 가운데로 모이지 않게)
+  function photoDrawPlan(ctx, plan, color){
+    ctx.font = photoFont(plan.size, plan.weight);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var pad = plan.pad || 0;
+    var total = plan.lines.length * plan.lineH;
+    var startY = plan.y + (plan.h - total) / 2 + plan.lineH / 2;
+    for(var i = 0; i < plan.lines.length; i++){
+      ctx.fillText(plan.lines[i], plan.x + pad, startY + i * plan.lineH);
+    }
+  }
+
+  // 문단 하나: 원문을 배경색으로 덮고 번역문을 채운다
+  function photoPaintItem(ctx, sctx, item, items, W, H){
+    if(!ctx || !item) return false;
+    var tr = String(item.tr == null ? '' : item.tr).replace(/\s+/g, ' ').trim();
+    var src = String(item.q == null ? (item.text || '') : item.q).replace(/\s+/g, ' ').trim();
+    if(!tr || item.failed) return false;                     // 번역 실패 → 원문 그대로 둔다
+    if(tr === src) return false;                             // 바뀐 게 없으면 덮지 않는다
+    var rect = photoItemRect(item, W, H);
+    if(rect.w < 6 || rect.h < 5) return false;
+    if(!item.bg){
+      item.bg = dominantColor(sctx, rect.x, rect.y, rect.w, rect.h);
+      item.ink = inkFor(item.bg);
+    }
+    ctx.save();
+    roundRect(ctx, rect.x, rect.y, rect.w, rect.h, Math.min(4, rect.h / 5));
+    ctx.clip();
+    ctx.fillStyle = item.bg;
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+    var bounds = photoItemBounds(item, items, W, H);
+    bounds.x = Math.max(0, item.x);
+    bounds.top = rect.y + 1;
+    bounds.w = Math.max(10, item.w);
+    if(bounds.bottom > H - 2) bounds.bottom = H - 2;
+    var plan = photoPlanParagraph(ctx, tr, bounds, item);
+    photoDrawPlan(ctx, plan, item.ink);
+    item.painted = true;
+    return true;
+  }
+
+  // 여러 문단을 한 번에 (부분번역·실시간·다시 그리기)
+  function paintPhotoPatches(items, srcCanvas, W, H, targetCanvas){
+    if(!photoBox || photoBox.hidden) return;
+    if(!srcCanvas) return;
+    var cv = targetCanvas || photoCanvas;
+    if(!cv) return;
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    var sctx = srcCanvas.getContext('2d');
+    var list = (items || []).slice().sort(function(a, b){ return ((a.y || 0) - (b.y || 0)) || ((a.x || 0) - (b.x || 0)); });
+    for(var i = 0; i < list.length; i++) photoPaintItem(ctx, sctx, list[i], list, W, H);
+    if(cv === photoCanvas) photoOverlays.innerHTML = '';
+  }
+
+  // 전체번역: 사진을 먼저 깨끗이 지우지 않고, 문단마다 번역이 끝나는 대로 그 자리에 붙인다
+  function beginPhotoOverlay(items, sctx, W, H){
+    if(!photoCanvas) return null;
+    photoCanvas.width = W; photoCanvas.height = H;
+    var ctx = photoCanvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    photoOverlays.innerHTML = '';
+    var list = (items || []).slice().sort(function(a, b){ return ((a.y || 0) - (b.y || 0)) || ((a.x || 0) - (b.x || 0)); });
+    return { items: list, sctx: sctx, W: W, H: H, ctx: ctx, seq: photoSeq };
+  }
+  function paintOverlayItem(job, item){
+    if(!job || !item || job.seq !== photoSeq) return;
+    if(!photoBox || photoBox.hidden) return;
+    photoPaintItem(job.ctx, job.sctx, item, job.items, job.W, job.H);
+  }
+
   // APK 는 구글 ML Kit OCR, 웹은 Tesseract 로 글자 블록 + 좌표를 얻는다
   function ocrPhotoBlocks(dataUrl, w, h, langCode){
     function fromTesseract(){
@@ -3832,29 +4215,6 @@
     return fromTesseract();
   }
 
-  // 블록마다 번역 (4개씩 끊어서 — 구글 번역이 한꺼번에 많이 오면 막아 버려서)
-  // AI Vision 이 이미 번역해 준 줄(b.tr)은 다시 번역하지 않는다.
-  function translatePhotoBlocks(blocks, from, to){
-    var out = [], step = 0;
-    function run(){
-      var base = step;
-      var chunk = blocks.slice(base, base + 4).map(function(b, k){
-        if(b && b.tr){
-          out[base + k] = { box: b, tr: b.tr, q: b.text, ai: !!b.ai };
-          return Promise.resolve();
-        }
-        return translateQ(b.text, from, to).then(function(tr){
-          out[base + k] = { box: b, tr: (tr || b.text), q: b.text };
-        }).catch(function(){
-          out[base + k] = { box: b, tr: b.text, q: b.text };
-        });
-      });
-      step = base + 4;
-      return Promise.all(chunk).then(function(){ if(step < blocks.length) return run(); });
-    }
-    return run().then(function(){ return out.filter(Boolean); });
-  }
-
   // ---- AI Vision 으로 사진 글자 읽기 + 번역 (무료·유료 공통, 온라인 + AI 키가 있을 때) ----
   function b64FromDataUrl(u){
     var s = String(u || ''), i = s.indexOf(',');
@@ -3865,19 +4225,21 @@
     var toName = langDisplayName(to, 'en') || to;
     var fromName = langDisplayName(from, 'en') || from;
     var prompt =
-      'Read every piece of text in this photo, including handwriting, any language, any angle.\n' +
-      'Translate each text line naturally into ' + toName + ' (source language is usually ' + fromName + ').\n' +
+      'Read all the text in this photo, including handwriting, any language, any angle.\n' +
+      'Group the text into paragraphs exactly as it is laid out on the page: one paragraph per continuous block of text, ' +
+      'in reading order (for a two-column page, the left column first, then the right column).\n' +
+      'Translate each paragraph naturally into ' + toName + ' (source language is usually ' + fromName + ').\n' +
       'Return ONLY compact JSON, no markdown, exactly in this shape:\n' +
-      '{"lines":[{"text":"<original>","tr":"<translated>","box":[x,y,w,h]}]}\n' +
-      'box = where that line is in the image, as fractions of the image size: x,y = top-left (0~1), w,h = size (0~1).\n' +
-      'Keep top-to-bottom reading order. Skip lines you cannot read. No notes, no explanation.';
+      '{"blocks":[{"text":"<original paragraph>","tr":"<translated paragraph>","box":[x,y,w,h]}]}\n' +
+      'box = where that paragraph is in the image, as fractions of the image size: x,y = top-left (0~1), w,h = size (0~1).\n' +
+      'Do not split a paragraph into lines and do not merge separate paragraphs. Skip text you cannot read. No notes, no explanation.';
     return callAiProvider(prompt, b64FromDataUrl(dataUrl)).then(function(txt){
       var s = String(txt || '').trim();
       var a = s.indexOf('{'), b = s.lastIndexOf('}');
       if(a < 0 || b <= a){ a = s.indexOf('['); b = s.lastIndexOf(']'); }
       if(a < 0 || b <= a) throw new Error('ai_json');
       var d = JSON.parse(s.slice(a, b + 1));
-      var raw = Array.isArray(d) ? d : (d.lines || d.blocks || []);
+      var raw = Array.isArray(d) ? d : (d.blocks || d.lines || []);
       if(!raw || !raw.length) throw new Error('ai_empty');
       // 박스가 0~1 비율이 아니라 픽셀로 오는 경우도 있어 자동으로 구분한다
       var frac = true;
@@ -4064,88 +4426,21 @@
     var ac = a.y + a.h / 2, bc = b.y + b.h / 2;
     return Math.abs(ac - bc) <= Math.min(a.h, b.h) * 0.8;
   }
-  function paintPhotoPatches(items, srcCanvas, W, H, targetCanvas){
-    if(!photoBox || photoBox.hidden) return;
-    if(!srcCanvas) return;
-    var cv = targetCanvas || photoCanvas;
-    var ctx = cv.getContext('2d');
-    cv.width = W; cv.height = H;
-    ctx.clearRect(0, 0, W, H);
-    var sctx = srcCanvas.getContext('2d');
-    var drawn = [];
-    // 위에서 아래로 그려야 겹침 판단이 자연스럽다
-    var list = items.slice().sort(function(a, b){
-      return ((a.box && a.box.y) || 0) - ((b.box && b.box.y) || 0);
-    });
-    // 1) 그릴 박스를 먼저 모은다 (아직 안 그린다)
-    var cands = [];
-    for(var i = 0; i < list.length; i++){
-      var it = list[i], b0 = it.box, tr0 = it.tr;
-      if(!b0 || !tr0) continue;
-      if(it.q && tr0 === it.q) continue;              // 번역이 원문과 같으면 원본을 그냥 둔다
-      // AI 가 준 박스는 대략적이라 그대로 쓰고, OCR 박스는 실제 글자 영역으로 줄인다
-      var box0 = it.ai
-        ? { x: Math.max(0, b0.x), y: Math.max(0, b0.y),
-            w: Math.min(W - Math.max(0, b0.x), b0.w), h: Math.min(H - Math.max(0, b0.y), b0.h) }
-        : tightenBox(sctx, b0, W, H);
-      if(!box0 || box0.w < 8 || box0.h < 7) continue;
-      cands.push({ box: box0, tr: String(tr0) });
-    }
-    // 2) 같은 줄에서 서로 겹치는 박스는 한 칸으로 합친다 → 번역 글자가 줄과 줄 사이에서 겹치지 않는다
-    for(var m = 0; m < cands.length; m++){
-      if(!cands[m]) continue;
-      var mergedOne = false;
-      for(var n = m + 1; n < cands.length; n++){
-        if(!cands[n]) continue;
-        if(rectInterArea(cands[m].box, cands[n].box) <= 0) continue;
-        if(!sameTextLine(cands[m].box, cands[n].box)) continue;
-        cands[m].box = rectUnion(cands[m].box, cands[n].box);
-        cands[m].tr = (cands[m].tr + ' ' + cands[n].tr).replace(/\s+/g, ' ').trim();
-        cands[n] = null;
-        mergedOne = true;
-      }
-      if(mergedOne) m = -1;                            // 합쳐서 커진 박스로 처음부터 다시 확인
-    }
-    // 3) 박스마다 배경을 덮고, 그 박스 안으로 잘라서 글자를 그린다
-    for(var c = 0; c < cands.length; c++){
-      var cand = cands[c];
-      if(!cand) continue;
-      var box = cand.box;
-      var skip = false;
-      for(var k = 0; k < drawn.length; k++){
-        var inter = rectInterArea(box, drawn[k]);
-        if(inter <= 0) continue;
-        if(inter > Math.min(box.w * box.h, drawn[k].w * drawn[k].h) * 0.20){ skip = true; break; }
-      }
-      if(skip) continue;
-      var pad = Math.max(2, Math.min(6, Math.round(Math.min(box.w, box.h) * 0.08)));
-      var x = Math.max(0, box.x - pad), y = Math.max(0, box.y - pad);
-      var w = Math.min(W - x, box.w + pad * 2), h = Math.min(H - y, box.h + pad * 2);
-      if(w < 6 || h < 6) continue;
-      var bg = dominantColor(sctx, x, y, w, h);
-      // 글자가 박스 밖으로 넘쳐 아래·옆 줄과 겹치지 않게 박스 안으로 자른다
-      ctx.save();
-      roundRect(ctx, x, y, w, h, Math.min(6, h / 4));
-      ctx.clip();
-      ctx.fillStyle = bg;
-      ctx.fill();
-      drawFittedText(ctx, cand.tr, x + 2, y + 2, w - 4, h - 4, inkFor(bg));
-      ctx.restore();
-      drawn.push({ x: x, y: y, w: w, h: h });
-    }
-    if(cv === photoCanvas) photoOverlays.innerHTML = '';
-  }
 
   function runFullPhotoTranslate(myPhoto){
     if(!photoBase) return;
     var from = photoFromLang(), to = photoToLang(from);
+    photoWarmModel(from, to);            // 기기 안 번역 언어팩을 미리 받아 둔다
     // 온라인 + AI 키(또는 중계 서버)가 있으면 AI Vision 이 먼저 읽고 번역한다 (무료·유료 공통)
     var useAi = (typeof aiReady === 'function') && aiReady();
     setPhotoProgress(10);
     if(photoStat){ photoStat.hidden = false; photoStat.textContent = useAi ? '🤖 AI가 사진 속 글자를 읽고 번역하는 중…' : '📷 사진 글자 읽는 중…'; }
     function deviceRead(){
+      var key = myPhoto + '|' + from + '|' + photoBase.w + 'x' + photoBase.h + '|' + photoRotDeg;
+      if(photoOcrCache && photoOcrCache.key === key) return Promise.resolve(photoOcrCache.r);
       return ocrPhotoBlocks(photoBase.dataUrl, photoBase.w, photoBase.h, from).then(function(r){
         if(!r || !r.blocks.length) throw new Error('no_text');
+        photoOcrCache = { key: key, r: r };   // 언어만 바꿔 다시 번역할 땐 글자를 다시 읽지 않는다
         return r;
       });
     }
@@ -4158,19 +4453,31 @@
       : deviceRead();
     read.then(function(r){
       if(myPhoto !== photoSeq) return null;
-      setPhotoProgress(58);
-      if(photoStat) photoStat.textContent = '✨ 번역을 사진 위에 붙이는 중…';
-      return translatePhotoBlocks(r.blocks, from, to).then(function(items){
-        if(myPhoto !== photoSeq) return;
+      var items = groupPhotoLines(r.blocks || []);
+      if(!items.length) throw new Error('no_text');
+      setPhotoProgress(34);
+      return new Promise(function(resolve){
         var im = new Image();
         im.onload = function(){
-          if(myPhoto !== photoSeq) return;
+          if(myPhoto !== photoSeq) return resolve();
           var sc = sourceCanvasFrom(im, photoBase.w, photoBase.h);
-          paintPhotoPatches(items, sc, photoBase.w, photoBase.h);
+          if(!sc) return resolve();
+          var job = beginPhotoOverlay(items, sc, photoBase.w, photoBase.h);
           hidePhotoProgress();
-          if(photoStat) photoStat.hidden = true;
+          if(photoStat){ photoStat.hidden = false; photoStat.textContent = '✨ 번역을 사진 위에 붙이는 중…'; }
+          // 문단마다 번역이 끝나는 대로 그 자리에 붙인다 (파파고처럼 한 칸씩 채워진다)
+          translatePhotoBlocks(items, from, to, function(idx, item, doneCount, total){
+            if(myPhoto !== photoSeq || !job) return;
+            paintOverlayItem(job, item);
+            if(photoStat && !photoStat.hidden && total > 1) photoStat.textContent = '✨ 번역을 사진 위에 붙이는 중… ' + doneCount + '/' + total;
+          }).then(function(){
+            if(myPhoto !== photoSeq) return;
+            hidePhotoProgress();
+            if(photoStat) photoStat.hidden = true;
+            resolve();
+          });
         };
-        im.onerror = function(){ hidePhotoProgress(); };
+        im.onerror = function(){ resolve(); };
         im.src = photoBase.dataUrl;
       });
     }).catch(function(){
@@ -4197,44 +4504,38 @@
     im.onload = function(){
       var c = document.createElement('canvas');
       c.width = Math.round(sw); c.height = Math.round(sh);
-      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      var cctx = c.getContext('2d');
+      cctx.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
       var cropUrl = c.toDataURL('image/jpeg', 0.92);
       var from = photoFromLang(), to = photoToLang(from);
+      photoWarmModel(from, to);
       var useAi = (typeof aiReady === 'function') && aiReady();
       var read = useAi
         ? aiPhotoBlocks(cropUrl, c.width, c.height, from, to).catch(function(){
+            // AI 가 실패하면 기기 안 OCR 로 넘어간다
             return ocrPhotoBlocks(cropUrl, c.width, c.height, from);
           })
         : ocrPhotoBlocks(cropUrl, c.width, c.height, from);
       read.then(function(r){
-        if(myPhoto !== photoSeq || !r.blocks.length) throw new Error('no_text');
-        return translatePhotoBlocks(r.blocks, from, to).then(function(items){
+        if(myPhoto !== photoSeq) throw new Error('no_text');
+        var items = groupPhotoLines(r.blocks || []);
+        if(!items.length) throw new Error('no_text');
+        return translatePhotoBlocks(items, from, to).then(function(list){
           if(myPhoto !== photoSeq) return;
-          var full = sourceCanvasFrom(im, W, H);
-          if(!full) return;
-          var fullCtx = full.getContext('2d');
+          var pw = Math.max(1, Math.round(c.width)), ph = Math.max(1, Math.round(c.height));
           var patch = document.createElement('canvas');
-          patch.width = W; patch.height = H;
+          patch.width = pw; patch.height = ph;
           var pctx = patch.getContext('2d');
-          pctx.drawImage(full, 0, 0);
-          for(var i=0;i<items.length;i++){
-            var it = items[i], b = it.box;
-            if(!b) continue;
-            var pad = Math.max(3, Math.min(12, Math.round(Math.min(b.w, b.h) * 0.14)));
-            var bx = Math.max(0, sx + b.x - pad), by = Math.max(0, sy + b.y - pad);
-            var bw = Math.min(W - bx, b.w + pad * 2), bh = Math.min(H - by, b.h + pad * 2);
-            if(bw < 6 || bh < 6) continue;
-            var bg = dominantColor(fullCtx, bx, by, bw, bh);
-            pctx.save();
-            roundRect(pctx, bx, by, bw, bh, Math.min(10, bh / 3));
-            pctx.clip();
-            pctx.fillStyle = bg;
-            pctx.fill();
-            drawFittedText(pctx, it.tr, bx + 2, by + 2, bw - 4, bh - 4, inkFor(bg));
-            pctx.restore();
-          }
+          // 고른 부분 안에서만 그린다
+          pctx.save();
+          pctx.beginPath(); pctx.rect(0, 0, pw, ph); pctx.clip();
+          var sorted = list.slice().sort(function(a, b){ return ((a.y || 0) - (b.y || 0)) || ((a.x || 0) - (b.x || 0)); });
+          for(var i = 0; i < sorted.length; i++) photoPaintItem(pctx, cctx, sorted[i], sorted, pw, ph);
+          pctx.restore();
           photoCanvas.width = W; photoCanvas.height = H;
-          photoCanvas.getContext('2d').drawImage(patch, 0, 0);
+          var fctx = photoCanvas.getContext('2d');
+          fctx.clearRect(0, 0, W, H);
+          fctx.drawImage(patch, Math.round(sx), Math.round(sy));
           photoOverlays.innerHTML = '';
           hidePhotoProgress();
           if($('photoSelBox')) $('photoSelBox').hidden = true;
@@ -4325,8 +4626,9 @@
     c.getContext('2d').drawImage(v, 0, 0, w, h);
     var from = photoFromLang(), to = photoToLang(from);
     ocrPhotoBlocks(c.toDataURL('image/jpeg', 0.8), w, h, from).then(function(r){
-      if(!r.blocks.length) throw new Error('no_text');
-      return translatePhotoBlocks(r.blocks, from, to);
+      var items = groupPhotoLines(r.blocks || []);
+      if(!items.length) throw new Error('no_text');
+      return translatePhotoBlocks(items, from, to);
     }).then(function(items){
       if(myPhoto !== photoSeq || photoMode !== 'live') return;
       var lc = $('photoLiveCanvas');
@@ -4375,6 +4677,7 @@
       paintPhotoModeBtns();
       resetPhotoView();
       setPhotoProgress(6);
+      photoWarmModel(photoFromLang(), photoToLang(photoFromLang()));   // 언어팩을 미리 받아 둔다
       runFullPhotoTranslate(myPhoto);
     }).catch(function(){
       if(myPhoto !== photoSeq) return;
