@@ -164,6 +164,13 @@ window.addEventListener('unhandledrejection', function(e){
     color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;
     font-weight:700;cursor:pointer}
   .dlgauto.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:#fff}
+  /* ==== v151 heartbeat css ==== 두근두근 — '듣는 중'·'읽는 중' 글씨만 심장처럼 뛴다
+     버튼 자체는 건드리지 않고(자리·크기 그대로) 글씨만 scale 한다.
+     리듬: 톡(14%) — 톡(42%) — 잠깐 쉼(70~100%) = 실제 심장 박동. */
+  @keyframes jbHeartbeat{0%{transform:scale(1)}14%{transform:scale(1.13)}28%{transform:scale(1)}42%{transform:scale(1.09)}70%,100%{transform:scale(1)}}
+  .jb-heartbeat{display:inline-block;transform-origin:center center;animation:jbHeartbeat 1.25s ease-in-out infinite;will-change:transform}
+  .jb-dlgstat{display:inline-block;max-width:100%}
+  @media (prefers-reduced-motion: reduce){ .jb-heartbeat{animation:none} }
   /* v119: 메인 화면 AI 보정 칩 — 켜져 있으면 색으로 표시 (끄면 회색)
      v121: 상단 한 줄에 들어가게 아이콘 + 짧은 상태만 (전체 설명은 title·aria-label) */
   #aiCleanChip{flex:1 0 auto;border:1px solid transparent;background:var(--fill);color:var(--sub);
@@ -1124,7 +1131,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.0' 문구는 기존 테스트가 찾으므로 그대로 둔다 -->
+       · 'June bee Version 1.5.1' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v151 에서 1.5.1 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1132,7 +1139,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.0</div>
+    <div class="footver">June bee Version 1.5.1</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1959,19 +1966,19 @@ window.addEventListener('unhandledrejection', function(e){
 <script>
 (function(){
   var UI_I18N = {
-    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiCleanChipOn:'🤖 켜짐', aiCleanChipOff:'🤖 꺼짐', aiCleanOnToast:'🤖 AI 보정을 켰어요 · AI 가 말을 고쳐서 번역해요', aiCleanOffToast:'🤖 AI 보정을 껐어요 · 기기 안 보정만 해요', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
+    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', speakOn:'🔊 읽는 중', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiCleanChipOn:'🤖 켜짐', aiCleanChipOff:'🤖 꺼짐', aiCleanOnToast:'🤖 AI 보정을 켰어요 · AI 가 말을 고쳐서 번역해요', aiCleanOffToast:'🤖 AI 보정을 껐어요 · 기기 안 보정만 해요', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
 },
-    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiCleanChipOn:'🤖 On', aiCleanChipOff:'🤖 Off', aiCleanOnToast:'🤖 AI fix is on now', aiCleanOffToast:'🤖 AI fix is off now', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
+    en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiCleanChipOn:'🤖 On', aiCleanChipOff:'🤖 Off', aiCleanOnToast:'🤖 AI fix is on now', aiCleanOffToast:'🤖 AI fix is off now', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
 },
-    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน'
+    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน'
 },
-    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ'
+    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ'
 },
-    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语'
+    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语'
 },
-    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi'
+    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi'
 },
-    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
+    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
 }
   };
   var uiLang = 'ko';
@@ -2993,18 +3000,110 @@ window.addEventListener('unhandledrejection', function(e){
   }
   if(canSpeak){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
 
+  /* ==== v151 heartbeat js — tests/heartbeat_v151.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준: "자동모드 버튼이 켜져 있으면 '듣는 중' 글씨가 심장 뛰는 것처럼 두근두근 되게 할 수 있지?"
+         "번역돼서 읽어 줄 때 '읽어 줌' 글씨도 두근되게 하자"
+     → 두근두근은 글씨에만 준다(.jb-heartbeat). 버튼을 통째로 scale 하면 줄 높이가 흔들려서
+        상태 글씨는 span 으로 감싸고(jbLabel), 마이크 라벨·🔊 읽기 버튼은 그 요소 자체에 붙인다. */
+  var dlgStatEl = null;      // #dialogBtn 안의 '듣는 중' 글씨 (span)
+  var jbSpeakBusy = 0;       // 지금 speakText 로 읽고 있는지 (자동 읽기는 speaking 플래그를 안 쓴다)
+  var jbSpeakTok = 0;        // 마지막으로 시작한 읽기 번호 (늦게 오는 옛 콜백이 새 읽기를 끄지 않게)
+  function jbBeat(el, on){
+    if(!el || !el.classList) return false;
+    if(on) el.classList.add('jb-heartbeat');
+    else el.classList.remove('jb-heartbeat');
+    return !!on;
+  }
+  // 상태 글씨 + 나머지 글자를 버튼 안에 다시 그린다 ('듣는 중' 만 span 으로 감싼다)
+  function jbLabel(statText, restText){
+    dlgStatEl = null;
+    if(!dialogBtn) return null;
+    dialogBtn.textContent = '';
+    if(statText){
+      var s = null;
+      try{ s = document.createElement('span'); }catch(e){ s = null; }
+      if(s){
+        s.className = 'jb-dlgstat';
+        s.id = 'dlgStat';
+        s.textContent = statText;
+        try{ dialogBtn.appendChild(s); }catch(e){ s = null; }
+      }
+      if(s) dlgStatEl = s;
+      else dialogBtn.textContent = statText;
+    }
+    if(restText){
+      try{ dialogBtn.appendChild(document.createTextNode(restText)); }
+      catch(e){ dialogBtn.textContent = (dialogBtn.textContent || '') + restText; }
+    }
+    return dlgStatEl;
+  }
+  // 읽기 시작 — 이 자리에서 🔊 버튼이 두근두근 뛰기 시작한다
+  function jbSpeakStart(){
+    jbSpeakBusy = 1;
+    jbSpeakTok++;
+    paintHeartbeat();
+    return jbSpeakTok;
+  }
+  // 읽기 끝(onDone·onend·onerror·안전 타이머) — 그 자리에서 바로 멈춘다
+  function jbSpeakEnd(tok){
+    if(tok && tok !== jbSpeakTok) return;      // 뒤에 시작한 읽기가 있으면 그 읽기가 끈다
+    jbSpeakBusy = 0;
+    paintHeartbeat();
+  }
+  // ⏹️ 정지·자동모드 끄기 — 아직 안 온 콜백은 무시하고 지금 바로 멈춘다
+  function jbSpeakStop(){
+    jbSpeakTok++;
+    jbSpeakBusy = 0;
+    paintHeartbeat();
+  }
+  function jbSpeakOn(){
+    return jbSpeakBusy > 0 || ((typeof speaking !== 'undefined') && !!speaking);
+  }
+  // 🔊 버튼 글씨 — 읽는 동안은 '읽는 중' 으로 바뀌어 두근두근과 함께 보인다
+  function jbSpeakLabel(wantOn){
+    var b = $('speakBtn');
+    if(!b) return;
+    var t = wantOn
+      ? (((typeof uiT === 'function') ? uiT('speakOn') : '') || '🔊 읽는 중')
+      : (((typeof uiT === 'function') ? uiT('speak') : '') || '🔊 읽기');
+    if(b.textContent !== t) b.textContent = t;
+  }
+  // 지금 화면 상태에 맞춰 한 번에 칠한다 (자동모드 듣는 중 · 🔒 켜놓기 · 🔊 읽는 중)
+  function paintHeartbeat(){
+    var speakOn = jbSpeakOn();
+    var dlgOn = (typeof dialogOn !== 'undefined') && !!dialogOn;
+    var lockOn = (typeof lockedListen !== 'undefined') && !!lockedListen;
+    // ① 자동 대화 모드 — 켜져 있고 지금 읽어 주는 중이 아니면 '듣는 중' 글씨가 뛴다
+    jbBeat(dlgStatEl || $('dlgStat'), dlgOn && !speakOn);
+    // ② 🔒 켜놓기 — 켜져 있는 동안 그 라벨
+    jbBeat($('micLockLabel'), !dlgOn && lockOn);
+    jbBeat($('micLockLabel2'), !dlgOn && lockOn);
+    // ③ 번역을 읽어 주는 동안 🔊 읽기 버튼 ('읽는 중' 으로 바뀌며 두근두근)
+    jbBeat($('speakBtn'), speakOn);
+    jbSpeakLabel(speakOn);
+    // ④ 자동모드가 켜지면 손으로 누르는 마이크 라벨의 두근두근은 끈다 (stateOf 가 다시 칠한다)
+    if(dlgOn){
+      jbBeat($('micLabel'), false);
+      jbBeat($('micLabel2'), false);
+    }
+    return !!(dlgOn || lockOn || speakOn);
+  }
+  /* ==== /v151 heartbeat js ==== */
+
   // ---- ⏹️ 정지 : 읽기·듣기·자동모드를 즉시 멈추고 화면을 리셋한다 ----
   // 무음에서 같은 문장이 되풀이될 때 읽어 주기를 바로 끊을 수 있게, 읽는 중에도 항상 누를 수 있다.
   // v123: 자동모드 줄의 정지 버튼은 없애고, 번역 결과 패널의 #stopSpeakBtn 하나만 남겼다.
   function paintStopBtns(){
     var a = $('stopSpeakBtn');
     if(a) a.classList.toggle('on', !!speaking);
+    if(typeof paintHeartbeat === 'function') paintHeartbeat();   // v151: 읽는 중 🔓 버튼 두근두근도 같이
   }
   function stopSpeak(){
     try{ if(AND && typeof AND.stopSpeech === 'function') AND.stopSpeech(); }catch(e){}
     try{ if(window.AndroidBridge && window.AndroidBridge.stopSpeaking) window.AndroidBridge.stopSpeaking(); }catch(e){}
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     speaking = false;
+    if(typeof jbSpeakStop === 'function') jbSpeakStop();   // v151: 두근두근도 그 자리에서 멈춘다
     paintStopBtns();
   }
   function stopAndReset(){
@@ -3119,13 +3218,16 @@ window.addEventListener('unhandledrejection', function(e){
     // v115: 마크다운·이모지·[MAP: …] 같은 기호는 읽지 않는다 (앱 TTS·웹 음성 모두 이 자리에서 한 번에 정리)
     text = plainForSpeech(text);
     if(!text){ if(onDone) onDone(); return; }
+    // v151: 읽기 시작~끝까지 🔊 버튼이 두근두근 (자동 읽기·자동모드 읽기·손으로 누른 읽기가 모두 이 자리를 지난다)
+    var beat = (typeof jbSpeakStart === 'function') ? jbSpeakStart() : 0;
+    function beatDone(){ if(beat && typeof jbSpeakEnd === 'function') jbSpeakEnd(beat); if(onDone) onDone(); }
     // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
     if(AND && AND.tts){
-      AND.speak(text, langInfo(code).speak || 'ko-KR', function(){ if(onDone) onDone(); }, duck);
+      AND.speak(text, langInfo(code).speak || 'ko-KR', function(){ beatDone(); }, duck);
       return;
     }
     var finished = false;
-    function finish(){ if(finished) return; finished = true; if(onDone) onDone(); }
+    function finish(){ if(finished) return; finished = true; beatDone(); }
     if(!canSpeak){ finish(); return; }
     var lang = langInfo(code).speak || 'ko-KR';
     var voice = findVoice(lang);
@@ -3196,6 +3298,7 @@ window.addEventListener('unhandledrejection', function(e){
       if($('micLockLabel2')) $('micLockLabel2').textContent = (typeof uiT === 'function') ? uiT('lock') : '🔒 켜놓기';
       else micLockBtn2.textContent = '🔒 켜놓기';
     }
+    if(typeof paintHeartbeat === 'function') paintHeartbeat();   // v151: 🔒 라벨 두근두근도 끈다
   }
 
   function stopRecog(){
@@ -3239,11 +3342,12 @@ window.addEventListener('unhandledrejection', function(e){
     if(mode === 'lock'){
       // v116: 🔒 켜놓기로 듣는 중에는 마이크 버튼이 같이 눌린 것처럼 보이지 않게 기본 모양·기본 글자로 둔다
       lab.textContent = idleLabel(w);
+      if(typeof jbBeat === 'function') jbBeat(lab, false);   // v151: 켜놓기는 🔒 라벨이 뛴다
       return;
     }
-    if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; }
-    else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = '듣고 있어요 · 떼면 멈춰요'; }
-    else { lab.textContent = idleLabel(w); }
+    if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
+    else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = '듣고 있어요 · 떼면 멈춰요'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
+    else { lab.textContent = idleLabel(w); if(typeof jbBeat === 'function') jbBeat(lab, false); }
   }
   /* ==== /v116 mic-state ==== */
 
@@ -4359,18 +4463,25 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof paintStopBtns === 'function') paintStopBtns();   // 결과 패널 정지 버튼 색도 같이
     if(typeof paintTurnAuto === 'function') paintTurnAuto();   // ⇄ 버튼 색(자동교대 ON/OFF)도 같이
     if(!dialogOn){
-      dialogBtn.textContent = (typeof uiT === 'function') ? uiT('autoOff') : '🔁 자동 대화 모드 (꺼짐)';
+      // v151: 꺼짐 상태는 뛰지 않는다 (상태 글씨 span 없이 한 줄로)
+      if(typeof jbLabel === 'function') jbLabel(null, (typeof uiT === 'function') ? uiT('autoOff') : '🔁 자동 대화 모드 (꺼짐)');
+      else dialogBtn.textContent = (typeof uiT === 'function') ? uiT('autoOff') : '🔁 자동 대화 모드 (꺼짐)';
       dialogSwitch.hidden = true;
       updateMicLangHint();
+      if(typeof paintHeartbeat === 'function') paintHeartbeat();
       return;
     }
     var toCode = dialogOther(listenLang);
     var from = langLabel(listenLang);
     var to = langLabel(toCode);
-    dialogBtn.textContent = ((typeof uiT === 'function') ? uiT('autoOn') : '🔁 자동모드(켜짐) 듣는중') + ' · ' + from + ' → ' + to;
+    // v151: '듣는 중' 상태 글씨만 span 으로 감싸 심장처럼 뛰게 한다 (· 언어 → 언어 는 가만히)
+    var dlgStatText = ((typeof uiT === 'function') ? uiT('autoOn') : '🔁 자동모드(켜짐) 듣는중');
+    if(typeof jbLabel === 'function') jbLabel(dlgStatText, ' · ' + from + ' → ' + to);
+    else dialogBtn.textContent = dlgStatText + ' · ' + from + ' → ' + to;
     dialogSwitch.hidden = false;
     dialogSwitch.textContent = langInfo(toCode).fl;
     updateMicLangHint();
+    if(typeof paintHeartbeat === 'function') paintHeartbeat();
   }
 
   // keepText = true 면 지금까지 받아 적은 문장과 대기 타이머를 그대로 두고 이어서 듣는다 (v122: 대기 중 이어 말하기)
