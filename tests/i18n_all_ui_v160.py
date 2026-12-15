@@ -130,7 +130,8 @@ def _inner(id_):
     return _H.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip()
 _pairs = re.findall(r"(?:txt|html)\(\s*'([A-Za-z0-9_]+)',\s*'([A-Za-z0-9_]+)'", applier)
 _dyn = {'tripCount', 'taxiHint', 'aiAns', 'recBigLabel', 'cleanSpeechBtn', 'aiCleanBtn',
-        'photoFullRetakeBtn', 'sosCcHow', 'aiRingTx'}
+        'photoFullRetakeBtn', 'sosCcHow', 'aiRingTx',
+        'aiCfHint'}          # v164: <b>Account ID</b> 처럼 굵은 글씨 태그가 들어 있어 글자 비교에서 뺀다
 _diff = [(i_, k, _inner(i_), KO.get(k)) for i_, k in _pairs
          if i_ not in _dyn and k in KO and _inner(i_) is not None and _inner(i_) != KO.get(k)]
 check('ko_exact', not _diff, '한국어 사전값 = 마크업 글자 (%s)' % (_diff[:2] if _diff else '%d개 일치' % len(_pairs)))
@@ -474,9 +475,9 @@ check('run_fmt_ko', res.get('fmt_ko') is True, 'v160F {n} 치환 (ko)')
 # ⑥ 버전 · 파일
 # ================================================================
 print('\n[⑥ 버전 · 파일]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 160')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.6.1')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 1.6.1')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 160')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.6.1')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 1.6.1')
 check('ver_old_gone', 'versionCode = 159' not in gradle and 'June bee Version 1.5.9' not in html, '예전 159 없음')
 
 same = False

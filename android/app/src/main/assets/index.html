@@ -1191,10 +1191,20 @@ window.addEventListener('unhandledrejection', function(e){
   #taxiModal[hidden],#sosModal[hidden]{display:none}
   body.taxiOpen #bigShowModal,body.sosOpen #bigShowModal{z-index:1500}
   /* v158: 택시·바가지·긴급 창은 화면을 꽉 채우는 전체화면(1390·1380)이라, 그 위에서 부르는
-     AI 설정·키 연결 창(.promodal · z 90)이 뒤에 깔려 안 보인다 → 그 창들이 떠 있는 동안만 위로 올린다 */
-  body.taxiOpen #aiModal,body.taxiOpen #aiConnectModal,
-  body.ripoffOpen #aiModal,body.ripoffOpen #aiConnectModal,
-  body.sosOpen #aiModal,body.sosOpen #aiConnectModal{z-index:1600}
+     AI 키 연결 창(.promodal · z 90)이 뒤에 깔려 안 보인다 → 그 창들이 떠 있는 동안만 위로 올린다 */
+  /* ==== v164 z-index 계층 고정 — tests/v164_polish_and_walker.py 가 확인한다 ====
+     준 제보(2026-12-16): "여행 비서가 열린 채로 지출·바가지·긴급·날씨·팁·공항을 누르면 뒤에 열려 안 보인다"
+       · v158 의 위 규칙이 바가지(#ripoffModal 1380)·택시/긴급(1390)을 열어도 #aiModal 을 1600 으로 올려
+         그 하위 창을 덮어 버렸다 — 이제 #aiModal 은 올리지 않는다(올릴 필요도 없다)
+       · #aiModal(.promodal · z 90) 보다 여행 비서에서 열리는 6개 하위 창이 모두 위에 있다:
+         지출 합산 #ledgerModal(1370) · 바가지 #ripoffModal(1380) · 택시 #taxiModal/#sosModal(1390) ·
+         날씨 #weatherModal · 팁 #tipModal · 공항 #airportModal(1390)
+       · 전체화면 라이브 #liveFullModal·메뉴판 #menuFullModal(1350) · 사진 #photoFullModal(1360) 도 그대로 위
+         (지도 #mapDrawer 는 FULL_MAP_Z 1500 로 그 위, 전체화면 카드 #bigShowModal 은 1500/1400)
+       · AI 키 연결 창만은 전체화면 창 위에 떠야 해서 아래 규칙을 남긴다 */
+  body.taxiOpen #aiConnectModal,body.ripoffOpen #aiConnectModal,
+  body.sosOpen #aiConnectModal,body.weatherOpen #aiConnectModal,
+  body.tipOpen #aiConnectModal,body.airportOpen #aiConnectModal{z-index:1600}
   #taxiHead,#sosHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
     padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
   #taxiTitle,#sosTitle{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25}
@@ -1417,7 +1427,7 @@ window.addEventListener('unhandledrejection', function(e){
        · #aiTripRow3 = 2×2 격자 버튼 네 개 (🌤️ 지금 여기 날씨 · 💵 팁 · 에티켓 · 🛫 공항 혼잡도 · 💬 여행자 수다방)
        · #weatherModal · #tipModal · #airportModal = 택시·긴급 창과 같은 전체화면(z 1390) */
   #aiTripRow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;
-    max-width:440px;margin-left:auto;margin-right:auto}
+    max-width:440px;margin-left:auto;margin-right:auto;grid-auto-rows:1fr}
   #aiTripRow3 button{min-height:52px;padding:9px 8px;border:1.5px solid var(--line);border-radius:14px;
     background:var(--card);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;
     line-height:1.25;cursor:pointer;overflow-wrap:anywhere;word-break:keep-all}
@@ -1426,6 +1436,87 @@ window.addEventListener('unhandledrejection', function(e){
   #hubTipBtn{border-color:#16a34a;background:rgba(22,163,74,.10);color:#15803d}
   #hubAirportBtn{border-color:#7c3aed;background:rgba(124,58,237,.10);color:#6d28d9}
   #hubChatBtn{border-color:#a16207;background:rgba(234,179,8,.16);color:#a16207}
+  /* ==== v164 Bento 격자 — tests/v164_polish_and_walker.py 가 이 블록을 확인한다 ====
+     준 요청(2026-12-16): "아래 버튼 배치를 왼쪽 큰 박스 하나 + 오른쪽 위/아래로 바꿔 줘"
+       · 왼쪽 세로 2줄 = 🛫 공항 혼잡도 (큰 사각 박스)
+       · 오른쪽 위 = 🌤️ 지금 여기 날씨
+       · 오른쪽 아래 = 반반 2분할 (💵 팁 | 💬 수다방) */
+  #hubAirportBtn{grid-row:1 / 3;font-size:13.5px}
+  #aiTripRow3b{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+  #aiTripRow3b button{min-width:0}
+  /* --- 여행자 소녀 애니메이션 박스 (허브 격자 바로 위) --- */
+  #aiTravelWalker{position:relative;display:block;width:100%;max-width:440px;margin:0 auto 10px;
+    height:104px;padding:0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,#EAF4FF 0%,#F7FBFF 62%,#FFF6E8 100%);cursor:pointer;
+    font-family:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+  #aiTravelWalker:active{filter:brightness(.97)}
+  #aiTravelWalker .wbgtop{position:absolute;inset:0;display:block;pointer-events:none}
+  #aiTravelWalker .wcloud{position:absolute;display:block;border-radius:999px;background:#fff;opacity:.92}
+  #aiTravelWalker .wc1{width:42px;height:13px;left:-46px;top:14px;animation:wdrift 11s linear infinite}
+  #aiTravelWalker .wc2{width:28px;height:10px;left:-30px;top:34px;animation:wdrift 15s linear infinite;animation-delay:-6s;opacity:.75}
+  #aiTravelWalker .wc3{width:52px;height:16px;left:-60px;top:22px;animation:wdrift 19s linear infinite;animation-delay:-11s;opacity:.6}
+  #aiTravelWalker .wplane{position:absolute;right:-24px;top:12px;font-size:13px;opacity:.85;
+    animation:wfly 16s linear infinite}
+  #aiTravelWalker .wstage{position:absolute;left:0;right:0;bottom:20px;height:82px;display:block}
+  #aiTravelWalker .wsvg{position:absolute;left:50%;bottom:0;width:120px;height:86px;
+    margin-left:-60px;opacity:0;transition:opacity .45s ease}
+  #aiTravelWalker .wstage[data-scene="1"] .wsvg.w1,
+  #aiTravelWalker .wstage[data-scene="2"] .wsvg.w2,
+  #aiTravelWalker .wstage[data-scene="3"] .wsvg.w3{opacity:1}
+  #aiTravelWalker .wshadow{fill:rgba(60,80,120,.16)}
+  #aiTravelWalker .whead{fill:#FFE0C7}
+  #aiTravelWalker .whair{fill:#5A3B2E}
+  #aiTravelWalker .weye{fill:#3A2A20}
+  #aiTravelWalker .wmouth{stroke:#C4606A;stroke-width:1.1;stroke-linecap:round}
+  #aiTravelWalker .wdress{fill:#FF8A6B}
+  #aiTravelWalker .wleg,#aiTravelWalker .warm{stroke:#8A5A44;stroke-width:3.4;stroke-linecap:round}
+  #aiTravelWalker .wshoe{stroke:#2F2A3A;stroke-width:3.2;stroke-linecap:round}
+  #aiTravelWalker .wbag{fill:#4FA3E3}
+  #aiTravelWalker .wbagline{fill:#2E7CBE}
+  #aiTravelWalker .whandle{stroke:#2E7CBE;stroke-width:2.6;stroke-linecap:round}
+  #aiTravelWalker .wwheel{fill:#2F2A3A}
+  #aiTravelWalker .wcamp{fill:#33405A}
+  #aiTravelWalker .wcamg{fill:#9AD9FF;stroke:#22304A;stroke-width:1.4}
+  #aiTravelWalker .wflash{fill:#FFE58A}
+  #aiTravelWalker .wspark path{fill:#FFD34D;animation:wtwin 1.4s ease-in-out infinite}
+  #aiTravelWalker .wmap{fill:#F6E6B8;stroke:#C8A96A;stroke-width:1.2}
+  #aiTravelWalker .wmapfold{stroke:#C8A96A;stroke-width:1}
+  #aiTravelWalker .wpin{fill:#E24A3B}
+  /* 다리·ψ·바퀴 움직임 — 각 장면이 스스로 움직인다 */
+  #aiTravelWalker .wleg,#aiTravelWalker .wshoe{transform-box:fill-box;transform-origin:50% 0}
+  #aiTravelWalker .w1 .wleg-a{animation:wstep .72s ease-in-out infinite}
+  #aiTravelWalker .w1 .wleg-b{animation:wstep .72s ease-in-out infinite;animation-delay:-.36s}
+  #aiTravelWalker .w1 .ws-a{animation:wstep .72s ease-in-out infinite}
+  #aiTravelWalker .w1 .ws-b{animation:wstep .72s ease-in-out infinite;animation-delay:-.36s}
+  #aiTravelWalker .w1 .warm-a{transform-box:fill-box;transform-origin:50% 0;animation:wswing .72s ease-in-out infinite}
+  #aiTravelWalker .wgirl{transform-box:fill-box;transform-origin:50% 100%;animation:wbob .72s ease-in-out infinite}
+  #aiTravelWalker .wwheel{transform-box:fill-box;transform-origin:50% 50%;animation:wspinz .72s linear infinite}
+  #aiTravelWalker .w2 .warm-b{transform-box:fill-box;transform-origin:50% 0;animation:wpress 1.9s ease-in-out infinite}
+  #aiTravelWalker .w3 .wmapg{transform-box:fill-box;transform-origin:50% 50%;animation:wwave 2.4s ease-in-out infinite}
+  @keyframes wstep{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+  @keyframes wswing{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-8deg)}}
+  @keyframes wbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+  @keyframes wspinz{to{transform:rotate(360deg)}}
+  @keyframes wpress{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(1.4px)}}
+  @keyframes wwave{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  @keyframes wtwin{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes wdrift{0%{transform:translateX(0)}100%{transform:translateX(320px)}}
+  @keyframes wfly{0%{transform:translate(0,0)}100%{transform:translate(-300px,10px)}}
+  @media (prefers-reduced-motion: reduce){
+    #aiTravelWalker .wsvg,#aiTravelWalker .wcloud,#aiTravelWalker .wplane,
+    #aiTravelWalker .wleg,#aiTravelWalker .warm,#aiTravelWalker .wshoe,
+    #aiTravelWalker .wgirl,#aiTravelWalker .wwheel,#aiTravelWalker .wmapg,
+    #aiTravelWalker .wspark path{animation:none}
+  }
+  #aiTravelWalker .wcap{position:absolute;left:0;right:0;bottom:4px;display:block;
+    font-size:11.5px;font-weight:900;color:#41506B;text-align:center;letter-spacing:.1px}
+  .aitripver{font-size:11px;font-weight:700;color:var(--sub);opacity:.72;text-align:center;
+    margin:2px 0 8px;letter-spacing:.2px}
+  /* --- v164 택시 예약 캡처 진행 링 — 밝은/어두운 테마 모두에서 읽히게 --- */
+  #taxiRing{background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.30);
+    border-radius:14px;padding:8px 10px;margin:0 0 10px}
+  #taxiRing .rgTx{color:var(--ink)}
+  #taxiRing .rgBg{stroke:rgba(22,163,74,.22)}
   #weatherModal,#tipModal,#airportModal{position:fixed;inset:0;z-index:1390;display:flex;flex-direction:column;
     width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;box-sizing:border-box;
     background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
@@ -1779,7 +1870,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.3' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3 로 올림) -->
+       · 'June bee Version 1.6.4' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1787,7 +1878,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.3</div>
+    <div class="footver">June bee Version 1.6.4</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2271,13 +2362,106 @@ window.addEventListener('unhandledrejection', function(e){
           </div>
         </div>
       </div>
+      <!-- ==== v164 ✨👧🧳 여행자 소녀 — 🆘 긴급·대사관 아래 · 허브 격자 위의 감성 애니메이션 ====
+           준 요청(2026-12-16): "카메라 끌고 걷는 여자아이 같은 귀여운 애니메이션 넣어 줘 · 가끔 그림도 바뀌면 재밌겠다"
+             · 3장면 = ① 캐리어 끌고 걷는 소녀 ② 카메라 들고 사진 찍는 소녀 ③ 지도 보며 신난 소녀
+             · 여행 비서를 열 때(aiOpen)와 이 박스를 탭할 때 다음 장면으로 넘어간다
+             · 글자는 짧은 다국어 캡션(V160_T walkScene1~3) 하나뿐 — 그림 중심 ==== -->
+      <button type="button" id="aiTravelWalker" title="" aria-label="">
+        <span class="wbgtop">
+          <span class="wcloud wc1"></span><span class="wcloud wc2"></span><span class="wcloud wc3"></span>
+          <span class="wplane">✈️</span>
+        </span>
+        <span class="wstage" data-scene="1">
+          <!-- ① 캐리어 끌고 걷는 소녀 -->
+          <svg class="wsvg w1" viewBox="0 0 120 86" aria-hidden="true">
+            <ellipse class="wshadow" cx="60" cy="79" rx="30" ry="4"></ellipse>
+            <g class="wbagp">
+              <rect class="wbag" x="80" y="46" width="24" height="30" rx="5"></rect>
+              <rect class="wbagline" x="86" y="52" width="12" height="3" rx="1.5"></rect>
+              <circle class="wwheel wwh1" cx="85" cy="78" r="3.2"></circle>
+              <circle class="wwheel wwh2" cx="99" cy="78" r="3.2"></circle>
+              <path class="whandle" d="M84 46 L84 36 L76 33" fill="none"></path>
+            </g>
+            <g class="wgirl">
+              <path class="wleg wleg-a" d="M56 64 L54 76" fill="none"></path>
+              <path class="wleg wleg-b" d="M62 64 L64 76" fill="none"></path>
+              <path class="wshoe ws-a" d="M54 76 L49 79" fill="none"></path>
+              <path class="wshoe ws-b" d="M64 76 L69 79" fill="none"></path>
+              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
+              <circle class="whead" cx="61" cy="34" r="11"></circle>
+              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
+              <path class="whair wtail" d="M51 33 q-6 6 -3 14 q5 -4 6 -10 Z"></path>
+              <circle class="weye" cx="58" cy="35" r="1.6"></circle>
+              <circle class="weye" cx="65" cy="35" r="1.6"></circle>
+              <path class="wmouth" d="M60 39 q2 2 4 0" fill="none"></path>
+              <path class="warm warm-a" d="M66 47 L76 33" fill="none"></path>
+            </g>
+          </svg>
+          <!-- ② 카메라 들고 사진 찍는 소녀 -->
+          <svg class="wsvg w2" viewBox="0 0 120 86" aria-hidden="true">
+            <ellipse class="wshadow" cx="60" cy="79" rx="26" ry="4"></ellipse>
+            <g class="wgirl">
+              <path class="wleg wleg-a" d="M56 64 L55 76" fill="none"></path>
+              <path class="wleg wleg-b" d="M63 64 L64 76" fill="none"></path>
+              <path class="wshoe ws-a" d="M55 76 L50 79" fill="none"></path>
+              <path class="wshoe ws-b" d="M64 76 L69 79" fill="none"></path>
+              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
+              <circle class="whead" cx="61" cy="34" r="11"></circle>
+              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
+              <circle class="weye" cx="58" cy="34" r="1.6"></circle>
+              <circle class="weye" cx="65" cy="34" r="1.6"></circle>
+              <path class="wmouth" d="M60 39 q2 2 4 0" fill="none"></path>
+              <path class="warm warm-a" d="M55 48 L51 38" fill="none"></path>
+              <path class="warm warm-b" d="M67 48 L72 40" fill="none"></path>
+              <g class="wcam">
+                <rect class="wcamp" x="52" y="28" width="20" height="13" rx="3"></rect>
+                <circle class="wcamg" cx="62" cy="34.5" r="4.2"></circle>
+                <circle class="wflash" cx="68" cy="31" r="1.3"></circle>
+              </g>
+              <g class="wspark">
+                <path d="M74 22 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 Z"></path>
+              </g>
+            </g>
+          </svg>
+          <!-- ③ 지도 보며 신난 소녀 -->
+          <svg class="wsvg w3" viewBox="0 0 120 86" aria-hidden="true">
+            <ellipse class="wshadow" cx="60" cy="79" rx="26" ry="4"></ellipse>
+            <g class="wgirl">
+              <path class="wleg wleg-a" d="M56 64 L53 76" fill="none"></path>
+              <path class="wleg wleg-b" d="M63 64 L66 76" fill="none"></path>
+              <path class="wshoe ws-a" d="M53 76 L48 79" fill="none"></path>
+              <path class="wshoe ws-b" d="M66 76 L71 79" fill="none"></path>
+              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
+              <circle class="whead" cx="61" cy="34" r="11"></circle>
+              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
+              <circle class="weye" cx="58" cy="35" r="1.6"></circle>
+              <circle class="weye" cx="65" cy="35" r="1.6"></circle>
+              <path class="wmouth" d="M59 39 q3 3 6 -1" fill="none"></path>
+              <path class="warm warm-a" d="M55 48 L46 44" fill="none"></path>
+              <path class="warm warm-b" d="M67 48 L76 44" fill="none"></path>
+              <g class="wmapg">
+                <path class="wmap" d="M44 40 L58 35 L76 41 L76 53 L62 57 L44 52 Z"></path>
+                <path class="wmapfold" d="M53 36.5 L53 55.5 M66 38 L66 55.5" fill="none"></path>
+                <path class="wpin" d="M62 44 a3.2 3.2 0 1 1 0 6.4 a3.2 3.2 0 1 1 0 -6.4 Z"></path>
+              </g>
+            </g>
+          </svg>
+        </span>
+        <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
+      </button>
       <!-- v163: 여행 허브 2×2 — 🌤️ 날씨 · 💵 팁·에티켓 · 🛫 공항 혼잡도 · 💬 수다방 -->
+      <!-- ==== v164 Bento 격자 — 왼쪽 = 🛫 공항 혼잡도(세로 2줄) · 오른쪽 위 = 🌤️ 날씨 · 오른쪽 아래 = 💵 팁 | 💬 수다방 ==== -->
       <div id="aiTripRow3">
-        <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
-        <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁 · 에티켓</button>
         <button type="button" id="hubAirportBtn" title="🛫 공항 혼잡도 · 출국장·보안검색 대기">🛫 공항 혼잡도</button>
-        <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 여행자 수다방</button>
+        <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
+        <div id="aiTripRow3b">
+          <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁</button>
+          <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
+        </div>
       </div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.4) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.6.4</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2419,6 +2603,13 @@ window.addEventListener('unhandledrejection', function(e){
     <div id="taxiApps"></div>
     <div id="taxiShotRow">
       <button type="button" id="taxiShotBtn">📸 예약 캡처 · 호텔 사진 불러오기</button>
+    </div>
+    <!-- ==== v164 예약 캡처를 읽는 동안 초록 동그라미 (사진 미리보기 바로 위) ====
+         준 요청(2026-12-16): "택시 예약 캡처 읽을 때도 카메라·앨범처럼 초록 진행 링 보여 줘"
+           · 끊긴 인터넷이면 링을 멈추고 📡 인터넷 연결을 확인해 주세요 (7개 국어) ==== -->
+    <div class="aiRing" id="taxiRing" hidden aria-live="polite">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="taxiRingFg" cx="22" cy="22" r="18"></circle></svg>
+      <span class="rgTx" id="taxiRingTx" data-cap="📸 예약 캡처를 읽고 있어요">📸 예약 캡처를 읽고 있어요 · 0%</span>
     </div>
     <input type="file" id="taxiShotInput" accept="image/*" hidden>
     <img id="taxiPic" alt="아고다 예약 캡처" hidden>
@@ -3481,7 +3672,96 @@ window.addEventListener('unhandledrejection', function(e){
     apRecIntl:{ko:'국제선 {t} (출발 3시간 전)', en:'International {t} (3 hours before)', ja:'国際線 {t}（出発3時間前）', zh:'国际航班 {t}（起飞前3小时）', th:'ระหว่างประเทศ {t} (ก่อนออก 3 ชั่วโมง)', vi:'Quốc tế {t} (trước 3 giờ)', es:'Internacional {t} (3 horas antes)'},
     apRecDom:{ko:'국내선 {t} (출발 2시간 전)', en:'Domestic {t} (2 hours before)', ja:'国内線 {t}（出発2時間前）', zh:'国内航班 {t}（起飞前2小时）', th:'ในประเทศ {t} (ก่อนออก 2 ชั่วโมง)', vi:'Nội địa {t} (trước 2 giờ)', es:'Nacional {t} (2 horas antes)'},
     apNoLink:{ko:'이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요', en:'This airport has no queue link yet · choose an airport below', ja:'この空港は混雑リンクがありません · 下で空港を選んでください', zh:'这个机场还没有拥堵链接 · 请在下面选择机场', th:'สนามบินนี้ยังไม่มีลิงก์ความแออัด · เลือกสนามบินด้านล่าง', vi:'Sân bay này chưa có liên kết đông đúc · chọn sân bay bên dưới', es:'Este aeropuerto no tiene enlace de colas · elige uno abajo'},
-    apNote:{ko:'공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요', en:'Opens the airport’s own live congestion and security wait page · coverage varies by airport', ja:'空港が公開するリアルタイム混雑・保安検査待ち案内を開きます · 提供範囲は空港ごとに違います', zh:'直接打开机场公开的实时拥堵与安检等待页面 · 各机场提供范围不同', th:'เปิดหน้าความแออัดและคิวตรวจความปลอดภัยที่สนามบินเปิดเผย · แต่ละแห่งมีข้อมูลต่างกัน', vi:'Mở trang tình trạng đông và chờ an ninh do sân bay công bố · mỗi nơi một khác', es:'Abre la página oficial de congestión y espera en seguridad del aeropuerto · varía por aeropuerto'}
+    apNote:{ko:'공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요', en:'Opens the airport’s own live congestion and security wait page · coverage varies by airport', ja:'空港が公開するリアルタイム混雑・保安検査待ち案内を開きます · 提供範囲は空港ごとに違います', zh:'直接打开机场公开的实时拥堵与安检等待页面 · 各机场提供范围不同', th:'เปิดหน้าความแออัดและคิวตรวจความปลอดภัยที่สนามบินเปิดเผย · แต่ละแห่งมีข้อมูลต่างกัน', vi:'Mở trang tình trạng đông và chờ an ninh do sân bay công bố · mỗi nơi một khác', es:'Abre la página oficial de congestión y espera en seguridad del aeropuerto · varía por aeropuerto'},
+
+    /* ---- v164: AI 설정 · 카메라/앨범/라이브 · 마이크 상태 · 오류/권한 안내 ---- */
+    aiMineBusy:{ko:'✅ 내 {n} 키로 연결 중 · 바꾸려면 ⚙️ 설정 → 🔗 AI 연결', en:'✅ Using my {n} key · change it in ⚙️ Settings → 🔗 AI Connect', ja:'✅ 自分の {n} キーで接続中 · 変更は ⚙️ 設定 → 🔗 AI 接続', zh:'✅ 正在用我的 {n} 密钥 · 更换请到 ⚙️ 设置 → 🔗 连接 AI', th:'✅ ใช้คีย์ {n} ของฉัน · เปลี่ยนได้ที่ ⚙️ ตั้งค่า → 🔗 เชื่อม AI', vi:'✅ Đang dùng khóa {n} của tôi · đổi ở ⚙️ Cài đặt → 🔗 Kết nối AI', es:'✅ Usando mi clave {n} · cámbiala en ⚙️ Ajustes → 🔗 Conectar IA'},
+    aiConnMineDirect:{ko:'✅ 내 {n} 키로 직접 연결 중', en:'✅ Connected directly with my {n} key', ja:'✅ 自分の {n} キーで直接接続中', zh:'✅ 正在用我的 {n} 密钥直接连接', th:'✅ เชื่อมต่อด้วยคีย์ {n} ของฉันโดยตรง', vi:'✅ Kết nối trực tiếp bằng khóa {n} của tôi', es:'✅ Conectado directamente con mi clave {n}'},
+    aiConnAutoOk:{ko:'✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)', en:'✅ Auto connect is on (AI works without your own API key)', ja:'✅ 自動接続を使用中（自分の API キーがなくても AI は動きます）', zh:'✅ 正在使用自动连接（不用自己的 API 密钥也能用 AI）', th:'✅ ใช้การเชื่อมต่ออัตโนมัติ (ไม่ต้องมีคีย์ API เอง AI ก็ทำงาน)', vi:'✅ Đang dùng kết nối tự động (không cần khóa API riêng vẫn dùng được AI)', es:'✅ Conexión automática activa (la IA funciona sin tu propia clave API)'},
+    aiConnAutoOkCf:{ko:'✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)', en:'✅ Auto connect is on · without this AI key, Gemini answers (no API key needed)', ja:'✅ 自動接続を使用中 · この AI のキーがなければ Gemini が答えます（API キー不要）', zh:'✅ 正在使用自动连接 · 没有这个 AI 的密钥时由 Gemini 回答（无需 API 密钥）', th:'✅ ใช้การเชื่อมต่ออัตโนมัติ · ถ้าไม่มีคีย์ของ AI นี้ Gemini จะตอบให้ (ไม่ต้องใช้คีย์ API)', vi:'✅ Đang dùng kết nối tự động · không có khóa của AI này thì Gemini trả lời (không cần khóa API)', es:'✅ Conexión automática activa · sin la clave de esta IA responde Gemini (no hace falta clave API)'},
+    aiConnNeedCf:{ko:'☁️ 키를 넣어 주세요 · Cloudflare 는 Account ID 와 API Token 두 개가 필요해요', en:'☁️ Add your key · Cloudflare needs both the Account ID and the API Token', ja:'☁️ キーを入れてください · Cloudflare は Account ID と API Token の両方が必要です', zh:'☁️ 请填写密钥 · Cloudflare 需要 Account ID 和 API Token 两个', th:'☁️ ใส่คีย์ก่อน · Cloudflare ต้องใช้ทั้ง Account ID และ API Token', vi:'☁️ Hãy nhập khóa · Cloudflare cần cả Account ID và API Token', es:'☁️ Añade tu clave · Cloudflare necesita el Account ID y el API Token'},
+    aiConnNeedGem:{ko:'🔗 AI 연결 필요 · 아래 🔗 AI 연결에서 무료 키를 넣으면 AI 를 써요', en:'🔗 AI not connected · add a free key in 🔗 AI Connect below to use AI', ja:'🔗 AI 接続が必要 · 下の 🔗 AI 接続で無料キーを入れると AI が使えます', zh:'🔗 需要连接 AI · 在下面 🔗 连接 AI 里填入免费密钥就能用 AI', th:'🔗 ต้องเชื่อม AI · ใส่คีย์ฟรีที่ 🔗 เชื่อม AI ด้านล่างเพื่อใช้ AI', vi:'🔗 Cần kết nối AI · nhập khóa miễn phí ở 🔗 Kết nối AI bên dưới để dùng AI', es:'🔗 Falta conectar la IA · pon una clave gratis en 🔗 Conectar IA abajo'},
+    aiCfHintHtml:{ko:'Cloudflare 는 <b>Account ID</b> 와 <b>API Token</b> 두 개를 넣어 주세요 (무료 등급으로도 써요)', en:'For Cloudflare, enter both the <b>Account ID</b> and the <b>API Token</b> (the free tier works)', ja:'Cloudflare は <b>Account ID</b> と <b>API Token</b> の両方を入れてください（無料枠でも使えます）', zh:'Cloudflare 请填写 <b>Account ID</b> 和 <b>API Token</b> 两个（免费额度也能用）', th:'Cloudflare ใส่ทั้ง <b>Account ID</b> และ <b>API Token</b> (ใช้แพ็กเกจฟรีได้)', vi:'Cloudflare nhập cả <b>Account ID</b> và <b>API Token</b> (dùng gói miễn phí được)', es:'Para Cloudflare pon el <b>Account ID</b> y el <b>API Token</b> (vale el plan gratis)'},
+    aiKeyPhApp:{ko:'Gemini API 키 (비워 두면 자동 연결 · ⚙️ 설정 → 🔗 AI 연결)', en:'Gemini API key (leave it empty for auto connect · ⚙️ Settings → 🔗 AI Connect)', ja:'Gemini API キー（空なら自動接続 · ⚙️ 設定 → 🔗 AI 接続）', zh:'Gemini API 密钥（留空则自动连接 · ⚙️ 设置 → 🔗 连接 AI）', th:'คีย์ Gemini API (เว้นว่างเพื่อเชื่อมต่ออัตโนมัติ · ⚙️ ตั้งค่า → 🔗 เชื่อม AI)', vi:'Khóa Gemini API (để trống là tự kết nối · ⚙️ Cài đặt → 🔗 Kết nối AI)', es:'Clave API de Gemini (vacía = conexión automática · ⚙️ Ajustes → 🔗 Conectar IA)'},
+    aiKeyPhWeb:{ko:'Gemini 무료 API 키 (⚙️ 설정 → 🔗 AI 연결)', en:'Free Gemini API key (⚙️ Settings → 🔗 AI Connect)', ja:'Gemini 無料 API キー（⚙️ 設定 → 🔗 AI 接続）', zh:'Gemini 免费 API 密钥（⚙️ 设置 → 🔗 连接 AI）', th:'คีย์ Gemini API ฟรี (⚙️ ตั้งค่า → 🔗 เชื่อม AI)', vi:'Khóa Gemini API miễn phí (⚙️ Cài đặt → 🔗 Kết nối AI)', es:'Clave API de Gemini gratis (⚙️ Ajustes → 🔗 Conectar IA)'},
+    aiKeyPhBare:{ko:'Gemini 무료 API 키', en:'Free Gemini API key', ja:'Gemini 無料 API キー', zh:'Gemini 免费 API 密钥', th:'คีย์ Gemini API ฟรี', vi:'Khóa Gemini API miễn phí', es:'Clave API de Gemini gratis'},
+    aiConnRowMineTitle:{ko:'내 Gemini 키로 직접 연결하고 있어요 · 눌러서 바꾸기', en:'Connected directly with my Gemini key · tap to change', ja:'自分の Gemini キーで直接接続中 · タップで変更', zh:'正在用我的 Gemini 密钥直接连接 · 点击更换', th:'เชื่อมต่อด้วยคีย์ Gemini ของฉันโดยตรง · แตะเพื่อเปลี่ยน', vi:'Đang kết nối trực tiếp bằng khóa Gemini của tôi · chạm để đổi', es:'Conectado directamente con mi clave de Gemini · toca para cambiar'},
+    aiConnRowNeedTitle:{ko:'눌러서 무료 키를 넣으면 AI 를 내 키로 써요 (번역은 키 없이도 그대로)', en:'Tap to add a free key and use AI with your own (translation works without it)', ja:'タップして無料キーを入れると自分のキーで AI を使えます（翻訳はキーなしでもそのまま）', zh:'点击填入免费密钥就用我的密钥使用 AI（翻译没有密钥也照常）', th:'แตะเพื่อใส่คีย์ฟรีแล้วใช้ AI ด้วยคีย์ของฉัน (แปลได้โดยไม่ต้องมีคีย์)', vi:'Chạm để nhập khóa miễn phí và dùng AI bằng khóa của tôi (dịch vẫn chạy khi không có khóa)', es:'Toca para poner una clave gratis y usar la IA con la tuya (la traducción funciona sin clave)'},
+    aiNeedChipTitle:{ko:'AI 기능을 쓰려면 무료 키가 필요해요 · 눌러서 무료 키 연결 화면 열기', en:'AI needs a free key · tap to open the free key screen', ja:'AI 機能には無料キーが必要です · タップで無料キー接続画面を開きます', zh:'使用 AI 需要免费密钥 · 点击打开免费密钥连接页面', th:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี · แตะเพื่อเปิดหน้าเชื่อมต่อคีย์ฟรี', vi:'Tính năng AI cần khóa miễn phí · chạm để mở màn hình nối khóa miễn phí', es:'Las funciones IA necesitan una clave gratis · toca para abrir la pantalla de conexión'},
+    aiNeedChipAria:{ko:'AI 연결 필요 · 무료 키 넣기', en:'AI key needed · add a free key', ja:'AI 接続が必要 · 無料キーを入れる', zh:'需要连接 AI · 填入免费密钥', th:'ต้องเชื่อม AI · ใส่คีย์ฟรี', vi:'Cần kết nối AI · nhập khóa miễn phí', es:'Falta la clave IA · pon una clave gratis'},
+    micListening:{ko:'🎤 듣는 중…', en:'🎤 Listening…', ja:'🎤 聞き取り中…', zh:'🎤 正在听…', th:'🎤 กำลังฟัง…', vi:'🎤 Đang nghe…', es:'🎤 Escuchando…'},
+    micHoldLab:{ko:'듣는 중…', en:'Listening…', ja:'聞き取り中…', zh:'正在听…', th:'กำลังฟัง…', vi:'Đang nghe…', es:'Escuchando…'},
+    micListenHold:{ko:'듣고 있어요 · 떼면 멈춰요', en:'Listening · release to stop', ja:'聞き取り中 · 離すと止まります', zh:'正在听 · 松手即停止', th:'กำลังฟัง · ปล่อยเพื่อหยุด', vi:'Đang nghe · thả ra để dừng', es:'Escuchando · suelta para parar'},
+    micAutoListen:{ko:'듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요', en:'Listening · when you pause it translates and reads it out', ja:'聞き取り中 · 話し終えると自動で翻訳して読み上げます', zh:'正在听 · 说完会自动翻译并朗读', th:'กำลังฟัง · พอพูดจบจะแปลและอ่านให้เอง', vi:'Đang nghe · nói xong là tự dịch và đọc lên', es:'Escuchando · al terminar lo traduce y lo lee solo'},
+    micNoSupport:{ko:'이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요', en:'This browser does not support speech recognition. Please open it in Chrome', ja:'このブラウザは音声認識に対応していません。Chrome で開いてください', zh:'这个浏览器不支持语音识别。请用 Chrome 打开', th:'เบราว์เซอร์นี้ไม่รองรับการรู้จำเสียง · เปิดด้วย Chrome', vi:'Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy mở bằng Chrome', es:'Este navegador no admite reconocimiento de voz. Ábrelo en Chrome'},
+    micStartFail:{ko:'음성인식을 시작하지 못했어요. 다시 눌러 주세요', en:'Could not start speech recognition. Tap again', ja:'音声認識を開始できませんでした。もう一度押してください', zh:'没能开始语音识别。请再按一次', th:'เริ่มการรู้จำเสียงไม่ได้ · กดอีกครั้ง', vi:'Không bắt đầu được nhận dạng giọng nói. Hãy nhấn lại', es:'No se pudo iniciar el reconocimiento de voz. Toca otra vez'},
+    micPermission:{ko:'마이크 권한을 허용해 주세요', en:'Please allow microphone access', ja:'マイクの使用を許可してください', zh:'请允许使用麦克风', th:'กรุณาอนุญาตการใช้ไมค์', vi:'Hãy cho phép dùng micro', es:'Permite el acceso al micrófono'},
+    micErrorF:{ko:'음성인식이 안 됐어요: {c}', en:'Speech recognition failed: {c}', ja:'音声認識に失敗しました: {c}', zh:'语音识别失败：{c}', th:'การรู้จำเสียงไม่สำเร็จ: {c}', vi:'Nhận dạng giọng nói thất bại: {c}', es:'Falló el reconocimiento de voz: {c}'},
+    micErrorF2:{ko:'음성인식 오류: {c}', en:'Speech recognition error: {c}', ja:'音声認識エラー: {c}', zh:'语音识别错误：{c}', th:'ข้อผิดพลาดการรู้จำเสียง: {c}', vi:'Lỗi nhận dạng giọng nói: {c}', es:'Error de reconocimiento de voz: {c}'},
+    micReconnecting:{ko:'음성인식을 다시 연결하고 있어요', en:'Reconnecting speech recognition', ja:'音声認識を再接続しています', zh:'正在重新连接语音识别', th:'กำลังเชื่อมต่อการรู้จำเสียงใหม่', vi:'Đang kết nối lại nhận dạng giọng nói', es:'Reconectando el reconocimiento de voz'},
+    netOffline:{ko:'📡 인터넷 연결을 확인해 주세요', en:'📡 Please check your internet connection', ja:'📡 インターネット接続を確認してください', zh:'📡 请检查网络连接', th:'📡 ตรวจการเชื่อมต่ออินเทอร์เน็ต', vi:'📡 Hãy kiểm tra kết nối internet', es:'📡 Revisa tu conexión a internet'},
+    taxiNoShot:{ko:'예약 캡처나 호텔 사진을 먼저 골라 주세요', en:'Pick a booking capture or hotel photo first', ja:'予約キャプチャかホテルの写真を先に選んでください', zh:'请先选择预订截图或酒店照片', th:'เลือกรูปการจองหรือรูปโรงแรมก่อน', vi:'Hãy chọn ảnh đặt phòng hoặc ảnh khách sạn trước', es:'Elige primero una captura de la reserva o una foto del hotel'},
+    apNoShot:{ko:'티켓이나 보딩패스 사진을 먼저 골라 주세요', en:'Pick a ticket or boarding pass photo first', ja:'チケットか搭乗券の写真を先に選んでください', zh:'请先选择机票或登机牌照片', th:'เลือกรูปตั๋วหรือบอร์ดดิ้งพาสก่อน', vi:'Hãy chọn ảnh vé hoặc thẻ lên máy bay trước', es:'Elige primero una foto del billete o de la tarjeta de embarque'},
+    rpNeedItem:{ko:'물건·가격표를 찍거나 가격을 적어 주세요', en:'Photo the item or the price tag, or type the price', ja:'品物や値札を撮るか、値段を書いてください', zh:'请拍下物品或价签，或写下价格', th:'ถ่ายรูปสินค้าหรือป้ายราคา หรือพิมพ์ราคา', vi:'Chụp món đồ hoặc bảng giá, hay gõ giá', es:'Fotografía el artículo o la etiqueta, o escribe el precio'},
+    rpBusy:{ko:'💸 현지 시세와 비교하고 있어요…', en:'💸 Comparing with local prices…', ja:'💸 現地の相場と比べています…', zh:'💸 正在与当地价格比较…', th:'💸 กำลังเทียบกับราคาในพื้นที่…', vi:'💸 Đang so với giá địa phương…', es:'💸 Comparando con los precios locales…'},
+    rpNoAnswer:{ko:'답을 가져오지 못했어요', en:'Could not get an answer', ja:'答えを取得できませんでした', zh:'没能取得回答', th:'ดึงคำตอบไม่ได้', vi:'Không lấy được câu trả lời', es:'No se pudo obtener respuesta'},
+    rpNoVerdictToast:{ko:'판정하지 못했어요', en:'Could not judge the price', ja:'判定できませんでした', zh:'没能判断价格', th:'ตัดสินราคาไม่ได้', vi:'Không đánh giá được giá', es:'No se pudo evaluar el precio'},
+    taxiAddrFail:{ko:'주소를 읽지 못했어요', en:'Could not read the address', ja:'住所を読み取れませんでした', zh:'没能读取地址', th:'อ่านที่อยู่ไม่ได้', vi:'Không đọc được địa chỉ', es:'No se pudo leer la dirección'},
+    apReadFail:{ko:'공항을 읽지 못했어요', en:'Could not read the airport', ja:'空港を読み取れませんでした', zh:'没能读取机场', th:'อ่านสนามบินไม่ได้', vi:'Không đọc được sân bay', es:'No se pudo leer el aeropuerto'},
+    taxiNoAddr:{ko:'주소를 찾지 못했어요', en:'Could not find the address', ja:'住所が見つかりませんでした', zh:'没找到地址', th:'หาที่อยู่ไม่พบ', vi:'Không tìm thấy địa chỉ', es:'No se encontró la dirección'},
+    taxiRingCap:{ko:'📸 예약 캡처를 읽고 있어요', en:'📸 Reading the booking capture', ja:'📸 予約キャプチャを読み取っています', zh:'📸 正在读取预订截图', th:'📸 กำลังอ่านภาพการจอง', vi:'📸 Đang đọc ảnh đặt phòng', es:'📸 Leyendo la captura de la reserva'},
+    apNoAirport:{ko:'공항을 찾지 못했어요', en:'Could not find the airport', ja:'空港が見つかりませんでした', zh:'没找到机场', th:'หาสนามบินไม่พบ', vi:'Không tìm thấy sân bay', es:'No se encontró el aeropuerto'},
+    aiChipOnTitle:{ko:'AI 보정 켜짐 · AI 로 말을 고쳐서 번역해요 · 눌러서 끄기', en:'AI polish on · the AI rewrites your words before translating · tap to turn off', ja:'AI 補正オン · AI が言葉を整えて翻訳します · タップでオフ', zh:'AI 润色开启 · 由 AI 整理后再翻译 · 点击关闭', th:'ปรับด้วย AI เปิด · AI แก้คำก่อนแปล · แตะเพื่อปิด', vi:'Sửa bằng AI bật · AI sửa lời rồi dịch · chạm để tắt', es:'Pulido IA activo · la IA reescribe antes de traducir · toca para apagar'},
+    aiChipOffTitle:{ko:'AI 보정 꺼짐 · 기기 안 보정만 해요 · 눌러서 켜기', en:'AI polish off · only on-device polish · tap to turn on', ja:'AI 補正オフ · 端末内の補正だけ · タップでオン', zh:'AI 润色关闭 · 只做手机内整理 · 点击开启', th:'ปรับด้วย AI ปิด · ปรับในเครื่องเท่านั้น · แตะเพื่อเปิด', vi:'Sửa bằng AI tắt · chỉ sửa trong máy · chạm để bật', es:'Pulido IA apagado · solo se pule en el teléfono · toca para activar'},
+    aiChipOnAria:{ko:'AI 보정 켜짐', en:'AI polish on', ja:'AI 補正オン', zh:'AI 润色开启', th:'ปรับด้วย AI เปิด', vi:'Sửa bằng AI bật', es:'Pulido IA activo'},
+    aiChipOffAria:{ko:'AI 보정 꺼짐', en:'AI polish off', ja:'AI 補正オフ', zh:'AI 润色关闭', th:'ปรับด้วย AI ปิด', vi:'Sửa bằng AI tắt', es:'Pulido IA apagado'},
+    micServiceFail:{ko:'음성인식 서비스를 시작하지 못했어요. 앱을 다시 열어 주세요', en:'Could not start the speech service. Please reopen the app', ja:'音声認識サービスを開始できませんでした。アプリを開き直してください', zh:'没能启动语音识别服务。请重新打开应用', th:'เริ่มบริการรู้จำเสียงไม่ได้ · เปิดแอปใหม่อีกครั้ง', vi:'Không khởi động được dịch vụ nhận dạng giọng nói. Hãy mở lại ứng dụng', es:'No se pudo iniciar el servicio de voz. Vuelve a abrir la app'},
+    voiceAskNoSupport:{ko:'이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요', en:'Voice questions do not work in this browser · type it below', ja:'このブラウザでは音声の質問が使えません · 下に文字で書いてください', zh:'这个浏览器不能用语音提问 · 请在下面打字', th:'เบราว์เซอร์นี้ถามด้วยเสียงไม่ได้ · พิมพ์ด้านล่างแทน', vi:'Trình duyệt này không hỏi bằng giọng nói được · hãy gõ bên dưới', es:'En este navegador no puedes preguntar por voz · escríbelo abajo'},
+    voiceAskNoSupport2:{ko:'이 브라우저에서는 음성 질문을 못 써요', en:'Voice questions do not work in this browser', ja:'このブラウザでは音声の質問が使えません', zh:'这个浏览器不能用语音提问', th:'เบราว์เซอร์นี้ถามด้วยเสียงไม่ได้', vi:'Trình duyệt này không hỏi bằng giọng nói được', es:'En este navegador no puedes preguntar por voz'},
+    liveNoCamera:{ko:'이 브라우저에서는 라이브 카메라를 열 수 없어요', en:'Live camera cannot open in this browser', ja:'このブラウザではライブカメラを開けません', zh:'这个浏览器打不开实时相机', th:'เบราว์เซอร์นี้เปิดกล้องไลฟ์ไม่ได้', vi:'Trình duyệt này không mở được camera trực tiếp', es:'Este navegador no puede abrir la cámara en vivo'},
+    camPermission:{ko:'카메라 권한을 허용해 주세요', en:'Please allow camera access', ja:'カメラの使用を許可してください', zh:'请允许使用相机', th:'กรุณาอนุญาตการใช้กล้อง', vi:'Hãy cho phép dùng máy ảnh', es:'Permite el acceso a la cámara'},
+    liveOff:{ko:'🎥 라이브를 껐어요', en:'🎥 Live is off', ja:'🎥 ライブを止めました', zh:'🎥 已关闭实时', th:'🎥 ปิดไลฟ์แล้ว', vi:'🎥 Đã tắt trực tiếp', es:'🎥 En vivo apagado'},
+    liveNeedExplain:{ko:'먼저 👀 이 화면 설명을 눌러 주세요', en:'Tap 👀 Explain this view first', ja:'先に 👀 この画面を説明 を押してください', zh:'请先点 👀 说明这个画面', th:'แตะ 👀 อธิบายภาพนี้ ก่อน', vi:'Hãy nhấn 👀 Giải thích cảnh này trước', es:'Toca primero 👀 Explicar esta vista'},
+    liveFrameLoading:{ko:'카메라 화면을 불러오는 중이에요', en:'Loading the camera frame', ja:'カメラの映像を読み込んでいます', zh:'正在读取相机画面', th:'กำลังโหลดภาพจากกล้อง', vi:'Đang tải khung hình máy ảnh', es:'Cargando la imagen de la cámara'},
+    speechMuted:{ko:'🔇 읽기를 멈췄어요', en:'🔇 Reading stopped', ja:'🔇 読み上げを止めました', zh:'🔇 已停止朗读', th:'🔇 หยุดอ่านแล้ว', vi:'🔇 Đã dừng đọc', es:'🔇 Lectura detenida'},
+    descNotReady:{ko:'설명이 아직 없어요 · 잠시만 기다려 주세요', en:'No explanation yet · please wait a moment', ja:'説明はまだありません · 少しお待ちください', zh:'还没有说明 · 请稍等一下', th:'ยังไม่มีคำอธิบาย · รอสักครู่', vi:'Chưa có giải thích · chờ một chút', es:'Aún no hay explicación · espera un momento'},
+    askNoText:{ko:'질문을 적어 주세요', en:'Please type your question', ja:'質問を書いてください', zh:'请写下问题', th:'พิมพ์คำถามก่อน', vi:'Hãy gõ câu hỏi', es:'Escribe tu pregunta'},
+    askNoPhoto:{ko:'먼저 사진을 찍어 주세요', en:'Take a photo first', ja:'先に写真を撮ってください', zh:'请先拍照', th:'ถ่ายรูปก่อน', vi:'Hãy chụp ảnh trước', es:'Haz una foto primero'},
+    photoReadFail:{ko:'사진을 읽지 못했어요', en:'Could not read the photo', ja:'写真を読み取れませんでした', zh:'没能读取照片', th:'อ่านรูปไม่ได้', vi:'Không đọc được ảnh', es:'No se pudo leer la foto'},
+    ansRetry:{ko:'답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.', en:'Could not get an answer. Please ask again in a moment.', ja:'答えを取得できませんでした。少し後でもう一度聞いてください。', zh:'没能取得回答。请稍后再问一次。', th:'ดึงคำตอบไม่ได้ · ลองถามอีกครั้งในอีกสักครู่', vi:'Không lấy được câu trả lời. Hãy hỏi lại sau một lát.', es:'No se pudo obtener respuesta. Pregunta otra vez en un momento.'},
+    ansCheckKey:{ko:'답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.', en:'Could not get an answer. Check your key or connection.', ja:'答えを取得できませんでした。キーや接続を確認してください。', zh:'没能取得回答。请检查密钥或连接。', th:'ดึงคำตอบไม่ได้ · ตรวจคีย์หรือการเชื่อมต่อ', vi:'Không lấy được câu trả lời. Kiểm tra khóa hoặc kết nối.', es:'No se pudo obtener respuesta. Revisa la clave o la conexión.'},
+    connFailed:{ko:'연결에 실패했어요 · ', en:'Connection failed · ', ja:'接続に失敗しました · ', zh:'连接失败 · ', th:'เชื่อมต่อไม่สำเร็จ · ', vi:'Kết nối thất bại · ', es:'Falló la conexión · '},
+    aiThinking:{ko:'🤖 AI가 사진을 보고 설명을 준비하고 있어요…', en:'🤖 The AI is looking at the photo and getting your explanation…', ja:'🤖 AI が写真を見て説明を準備しています…', zh:'🤖 AI 正在看照片准备说明…', th:'🤖 AI กำลังดูรูปและเตรียมคำอธิบาย…', vi:'🤖 AI đang xem ảnh và chuẩn bị giải thích…', es:'🤖 La IA está mirando la foto y preparando la explicación…'},
+    aiKeyFirst:{ko:'API 키를 먼저 넣어 주세요', en:'Add an API key first', ja:'先に API キーを入れてください', zh:'请先填入 API 密钥', th:'ใส่คีย์ API ก่อน', vi:'Hãy nhập khóa API trước', es:'Pon primero una clave API'},
+    aiPickFirst:{ko:'먼저 쓸 AI와 API 키를 정해 주세요', en:'Choose the AI and API key first', ja:'先に使う AI と API キーを決めてください', zh:'请先选好要用的 AI 和 API 密钥', th:'เลือก AI และคีย์ API ที่จะใช้ก่อน', vi:'Hãy chọn AI và khóa API trước', es:'Elige primero la IA y la clave API'},
+    askNoInput:{ko:'질문을 입력해 주세요', en:'Please enter a question', ja:'質問を入力してください', zh:'请输入问题', th:'กรอกคำถามก่อน', vi:'Hãy nhập câu hỏi', es:'Escribe una pregunta'},
+    aiKeyDeleted:{ko:'AI 키를 지웠어요', en:'AI key deleted', ja:'AI キーを削除しました', zh:'已删除 AI 密钥', th:'ลบคีย์ AI แล้ว', vi:'Đã xóa khóa AI', es:'Clave IA borrada'},
+    aiKeyDeletedAuto:{ko:'AI 키를 지웠어요 · 자동 연결로 계속 써요', en:'AI key deleted · continuing with auto connect', ja:'AI キーを削除しました · 自動接続で続けます', zh:'已删除 AI 密钥 · 继续使用自动连接', th:'ลบคีย์ AI แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', vi:'Đã xóa khóa AI · tiếp tục dùng kết nối tự động', es:'Clave IA borrada · seguimos con la conexión automática'},
+    aiConnCheckingF:{ko:'⏳ {n} 연결 확인 중…', en:'⏳ Checking the {n} connection…', ja:'⏳ {n} の接続を確認しています…', zh:'⏳ 正在检查 {n} 连接…', th:'⏳ กำลังตรวจการเชื่อมต่อ {n}…', vi:'⏳ Đang kiểm tra kết nối {n}…', es:'⏳ Comprobando la conexión de {n}…'},
+    aiConnOkF:{ko:'✅ 연결되었습니다! · {n}', en:'✅ Connected! · {n}', ja:'✅ 接続しました！· {n}', zh:'✅ 已连接！· {n}', th:'✅ เชื่อมต่อแล้ว! · {n}', vi:'✅ Đã kết nối! · {n}', es:'¡Conectado! · {n}'},
+    aiRespF:{ko:'응답: {r}', en:'Reply: {r}', ja:'応答: {r}', zh:'回复: {r}', th:'ตอบกลับ: {r}', vi:'Phản hồi: {r}', es:'Respuesta: {r}'},
+    aiConnOkToast:{ko:'✅ 연결되었습니다!', en:'✅ Connected!', ja:'✅ 接続しました！', zh:'✅ 已连接！', th:'✅ เชื่อมต่อแล้ว!', vi:'✅ Đã kết nối!', es:'¡Conectado!'},
+    aiConnFailF:{ko:'❌ 연결 실패 · {m}', en:'❌ Connection failed · {m}', ja:'❌ 接続失敗 · {m}', zh:'❌ 连接失败 · {m}', th:'❌ เชื่อมต่อไม่สำเร็จ · {m}', vi:'❌ Kết nối thất bại · {m}', es:'❌ Falló la conexión · {m}'},
+    aiCfNeedBothF:{ko:'⚠️ {k}를 넣어 주세요 · Cloudflare 는 두 개가 필요해요', en:'⚠️ Add the {k} · Cloudflare needs both', ja:'⚠️ {k} を入れてください · Cloudflare は両方が必要です', zh:'⚠️ 请填写 {k} · Cloudflare 需要两个', th:'⚠️ ใส่ {k} · Cloudflare ต้องใช้ทั้งสอง', vi:'⚠️ Hãy nhập {k} · Cloudflare cần cả hai', es:'⚠️ Pon el {k} · Cloudflare necesita los dos'},
+    aiCfNeedOneF:{ko:'{k}를 넣어 주세요', en:'Add the {k}', ja:'{k} を入れてください', zh:'请填写 {k}', th:'ใส่ {k}', vi:'Hãy nhập {k}', es:'Pon el {k}'},
+    aiCfFirstBoth:{ko:'Account ID 와 API Token 을 먼저 넣어 주세요', en:'Add the Account ID and API Token first', ja:'Account ID と API Token を先に入れてください', zh:'请先填写 Account ID 和 API Token', th:'ใส่ Account ID และ API Token ก่อน', vi:'Hãy nhập Account ID và API Token trước', es:'Pon primero el Account ID y el API Token'},
+    aiCfLicenseBusy:{ko:'⏳ 라이선스에 동의하고 있어요…', en:'⏳ Accepting the license…', ja:'⏳ ライセンスに同意しています…', zh:'⏳ 正在同意许可证…', th:'⏳ กำลังยอมรับไลเซนส์…', vi:'⏳ Đang đồng ý giấy phép…', es:'⏳ Aceptando la licencia…'},
+    aiCfLicenseFailF:{ko:'❌ 라이선스 동의 실패 · {m}', en:'❌ Could not accept the license · {m}', ja:'❌ ライセンス同意に失敗 · {m}', zh:'❌ 许可证同意失败 · {m}', th:'❌ ยอมรับไลเซนส์ไม่สำเร็จ · {m}', vi:'❌ Không đồng ý được giấy phép · {m}', es:'❌ No se pudo aceptar la licencia · {m}'},
+    aiUnknownErr:{ko:'알 수 없는 오류', en:'Unknown error', ja:'不明なエラー', zh:'未知错误', th:'ข้อผิดพลาดที่ไม่ทราบสาเหตุ', vi:'Lỗi không rõ', es:'Error desconocido'},
+    aiErrNoKey:{ko:'API 키가 비어 있어요', en:'The API key is empty', ja:'API キーが空です', zh:'API 密钥是空的', th:'คีย์ API ว่างอยู่', vi:'Khóa API đang trống', es:'La clave API está vacía'},
+    aiErrNoAi:{ko:'AI 기능을 불러오지 못했어요', en:'Could not load the AI features', ja:'AI 機能を読み込めませんでした', zh:'没能加载 AI 功能', th:'โหลดฟีเจอร์ AI ไม่ได้', vi:'Không tải được tính năng AI', es:'No se pudieron cargar las funciones IA'},
+    aiErrEmpty:{ko:'AI가 빈 답을 보냈어요', en:'The AI sent an empty answer', ja:'AI が空の答えを返しました', zh:'AI 返回了空答案', th:'AI ส่งคำตอบว่างมา', vi:'AI trả về câu trả lời trống', es:'La IA envió una respuesta vacía'},
+    aiErrNetwork:{ko:'네트워크 오류 · 인터넷 연결을 확인해 주세요', en:'Network error · check your internet connection', ja:'ネットワークエラー · インターネット接続を確認してください', zh:'网络错误 · 请检查网络连接', th:'เครือข่ายขัดข้อง · ตรวจการเชื่อมต่ออินเทอร์เน็ต', vi:'Lỗi mạng · kiểm tra kết nối internet', es:'Error de red · revisa tu conexión a internet'},
+    aiErrBlockedF:{ko:'요청이 차단되었어요 ({r})', en:'The request was blocked ({r})', ja:'リクエストがブロックされました（{r}）', zh:'请求被拦截（{r}）', th:'คำขอถูกบล็อก ({r})', vi:'Yêu cầu bị chặn ({r})', es:'La solicitud fue bloqueada ({r})'},
+    aiErrLicense:{ko:'Cloudflare 모델 라이선스에 한 번 동의해야 해요 · ⚙️ AI 설정의 📜 버튼을 눌러 주세요', en:'You must accept the Cloudflare model license once · tap 📜 in ⚙️ AI settings', ja:'Cloudflare モデルのライセンスに一度同意が必要です · ⚙️ AI 設定の 📜 を押してください', zh:'需要先同意一次 Cloudflare 模型许可证 · 请按 ⚙️ AI 设置里的 📜', th:'ต้องยอมรับไลเซนส์ของโมเดล Cloudflare หนึ่งครั้ง · กด 📜 ใน ⚙️ ตั้งค่า AI', vi:'Cần đồng ý một lần giấy phép mô hình Cloudflare · nhấn 📜 trong ⚙️ Cài đặt AI', es:'Hay que aceptar una vez la licencia del modelo de Cloudflare · toca 📜 en ⚙️ Ajustes de IA'},
+    aiFallbackWait:{ko:'⚠️ 내 키로 연결이 안 돼 자동 연결로 답했어요', en:'⚠️ My key failed, so the answer came through auto connect', ja:'⚠️ 自分のキーで接続できず自動接続で答えました', zh:'⚠️ 我的密钥连不上，已用自动连接回答', th:'⚠️ คีย์ของฉันเชื่อมต่อไม่ได้ จึงตอบด้วยการเชื่อมต่ออัตโนมัติ', vi:'⚠️ Khóa của tôi không kết nối được nên đã trả lời bằng kết nối tự động', es:'⚠️ Mi clave no conectó y respondió la conexión automática'},
+    aiFallbackToast:{ko:'내 키로 연결이 안 돼 자동 연결로 답했어요', en:'My key failed, so it answered through auto connect', ja:'自分のキーで接続できず自動接続で答えました', zh:'我的密钥连不上，已用自动连接回答', th:'คีย์ของฉันเชื่อมต่อไม่ได้ จึงตอบด้วยการเชื่อมต่ออัตโนมัติ', vi:'Khóa của tôi không kết nối được nên đã trả lời bằng kết nối tự động', es:'Mi clave no conectó y respondió la conexión automática'},
+    hubTipShort:{ko:'💵 팁', en:'💵 Tip', ja:'💵 チップ', zh:'💵 小费', th:'💵 ทิป', vi:'💵 Tip', es:'💵 Propina'},
+    hubChatShort:{ko:'💬 수다방', en:'💬 Chat', ja:'💬 チャット', zh:'💬 聊天', th:'💬 แชท', vi:'💬 Chat', es:'💬 Chat'},
+    walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
+    walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
+    walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
+    appVersion:{ko:'June bee Version 1.6.4', en:'June bee Version 1.6.4', ja:'June bee Version 1.6.4', zh:'June bee Version 1.6.4', th:'June bee Version 1.6.4', vi:'June bee Version 1.6.4', es:'June bee Version 1.6.4'}
 
   };
   var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
@@ -3614,6 +3894,8 @@ window.addEventListener('unhandledrejection', function(e){
     txt('aiKeyClearBtn', 'aiKeyClear');
     txt('aiCfLicenseBtn', 'aiCfLicense');
     txt('aiSettingsDoneBtn', 'aiSettingsDone');
+    // v164: Cloudflare 안내는 <b> 굵은 글씨가 있어 innerHTML 로
+    html('aiCfHint', 'aiCfHintHtml');
     (function(){
       var s = el('aiProviderSel');
       try{
@@ -3675,6 +3957,14 @@ window.addEventListener('unhandledrejection', function(e){
     /* v161 📋 예약 캡처 자동 복사 버튼 — 떠 있는 배지 문구는 taxiCopyRepaint 가 다시 그린다 */
     txt('taxiCopyNameBtn', 'taxiCopyNameBtn');
     txt('taxiCopyAddrBtn', 'taxiCopyAddrBtn');
+    /* v164: 택시 예약 캡처 진행 링의 윗말도 화면 언어로 (다음 % 칠할 때 이 말을 쓴다) */
+    (function(){
+      var r = el('taxiRingTx');
+      if(!r) return;
+      var cap = v160T('taxiRingCap', '📸 예약 캡처를 읽고 있어요');
+      try{ r.setAttribute('data-cap', cap); }catch(e){}
+      if(!r.textContent || /^\d+%$/.test(String(r.textContent).trim())) r.textContent = cap + ' · 0%';
+    })();
 
     /* ---- ⑨ 긴급·대사관 (#sosModal) ---- */
     txt('sosTitle', 'sosTitle');
@@ -3769,12 +4059,14 @@ window.addEventListener('unhandledrejection', function(e){
     /* ---- ⑯ v163 여행 허브 — 🌤️ 날씨 · 💵 팁 · 🛫 공항 혼잡도 · 💬 수다방 ---- */
     txt('hubWeatherBtn', 'hubWeatherBtn');
     tip('hubWeatherBtn', 'hubWeatherBtnTitle');
-    txt('hubTipBtn', 'hubTipBtn');
+    txt('hubTipBtn', 'hubTipShort');
     tip('hubTipBtn', 'hubTipBtnTitle');
     txt('hubAirportBtn', 'hubAirportBtn');
     tip('hubAirportBtn', 'hubAirportBtnTitle');
-    txt('hubChatBtn', 'hubChatBtn');
+    txt('hubChatBtn', 'hubChatShort');
     tip('hubChatBtn', 'hubChatBtnTitle');
+    // v164: 격자 밑 버전 표기 (푸터와 같은 문구)
+    txt('aiTripVer', 'appVersion');
     txt('weatherTitle', 'wxTitle');
     txt('weatherCloseTop', 'xClose');
     txt('weatherHint', 'wxHint');
@@ -3808,7 +4100,8 @@ window.addEventListener('unhandledrejection', function(e){
     /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
     var repaint = ['tripPaint', 'paintCleanSettings', 'paintAiCleanChip', 'taxiPaint', 'sosPaint',
                    'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
-                   'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint'];
+                   'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
+                   'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -5016,11 +5309,15 @@ window.addEventListener('unhandledrejection', function(e){
     s = s.replace(/(^|[\s(（])\*([^*\n]+)\*(?=[\s).,!?;:）]|$)/g, '$1$2');   // *기울임*
     s = s.replace(/(^|[\s(（])_([^_\n]+)_(?=[\s).,!?;:）]|$)/g, '$1$2');
     s = s.replace(/~~([^~\n]+)~~/g, '$1');
+    // v164: 가격 범위(200~400밧 · 200〜400 · 200 - 400)의 물결표·범위 기호는 지우지 않는다
+    //   준 제보(2026-12-16): "200~400밧이 200400밧으로 붙어 나온다" — 남은 기호 지우기가 ~ 를 먹었다
+    s = s.replace(/(\d)\s*[~〜～]\s*(\d)/g, '$1\u0001$2');
     s = s.replace(/^\s{0,3}#{1,6}\s*/gm, '');               // # 제목
     s = s.replace(/^\s{0,3}>\s?/gm, '');                    // > 인용
     s = s.replace(/^\s{0,3}(?:[-*+•·–—])\s+/gm, '');        // - 목록 불릿
     s = s.replace(/^\s{0,3}\[[ xX]\]\s+/gm, '');            // 체크박스
     s = s.replace(/[*#`~>]+/g, '');                         // 남은 기호
+    s = s.replace(/\u0001/g, '~');                          // 가격 범위의 물결표는 되돌린다
     s = s.replace(/[ \t]+\n/g, '\n');
     s = s.replace(/[ \t]{2,}/g, ' ');
     s = s.replace(/\n{3,}/g, '\n\n');
@@ -5230,8 +5527,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(typeof jbBeat === 'function') jbBeat(lab, false);   // v151: 켜놓기는 🔒 라벨이 뛴다
       return;
     }
-    if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent='듣는 중…'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
-    else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = '듣고 있어요 · 떼면 멈춰요'; if(typeof jbBeat === 'function') jbBeat(lab, true); }
+    if(mode === 'holding'){ btn.classList.add('holding'); lab.textContent = v164T('micHoldLab', '듣는 중…'); if(typeof jbBeat === 'function') jbBeat(lab, true); }
+    else if(mode === 'listening'){ btn.classList.add('listening'); lab.textContent = v164T('micListenHold', '듣고 있어요 · 떼면 멈춰요'); if(typeof jbBeat === 'function') jbBeat(lab, true); }
     else { lab.textContent = idleLabel(w); if(typeof jbBeat === 'function') jbBeat(lab, false); }
     if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 듣기 표시가 바뀔 때마다 전체화면 색도 맞춘다
   }
@@ -5790,7 +6087,7 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v150 partial commit ==== */
 
   function startListen(w, isLocked, keepText){
-    if(!SR){ toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'); clearMicLock(); return; }
+    if(!SR){ toast(v164T('micNoSupport', '이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요')); clearMicLock(); return; }
     // v156: 듣기를 열기 전에 읽던 소리를 먼저 끊는다 — 스피커 소리를 다시 받아 적는 에코 방지
     if(typeof v156QuietForListen === 'function') v156QuietForListen();
     if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();   // 손 뗀 꼬리 타이머가 새 듣기를 끊지 않게
@@ -5845,7 +6142,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(w === 'tgt'){
           tgtSpeechBuf = curTxt;
           outLang.textContent = langInfo(bottomLang()).name;
-          out.textContent = curTxt || '듣는 중…';
+          out.textContent = curTxt || v164T('micHoldLab', '듣는 중…');
           out.classList.remove('empty');
         }else{
           input.value = curTxt;
@@ -5870,13 +6167,13 @@ window.addEventListener('unhandledrejection', function(e){
           clearMicLock();
           // 앱(Pro)에서 마이크 권한이 이미 허용돼 있으면 '권한 허용'이 아니라 다시 눌러 보라고 알린다 (v111)
           var permOk = !!(AND && AND.hasMicPermission && AND.hasMicPermission());
-          toast(permOk ? '음성인식을 시작하지 못했어요. 다시 눌러 주세요' : '마이크 권한을 허용해 주세요');
+          toast(permOk ? v164T('micStartFail', '음성인식을 시작하지 못했어요. 다시 눌러 주세요') : v164T('micPermission', '마이크 권한을 허용해 주세요'));
         }else if(code === 'no-speech'){
           if(!lockedListen && !pointerHolding) toast('잘 안 들렸어요. 다시 눌러서 말해 봐요');
         }else if(code !== 'aborted'){
           holdForget();
           clearMicLock();
-          toast('음성인식이 안 됐어요: ' + code);
+          toast(v164F('micErrorF', { c: code }, '음성인식이 안 됐어요: ' + code));
         }
       };
       r.onend = function(){
@@ -6545,7 +6842,7 @@ window.addEventListener('unhandledrejection', function(e){
   // keepText = true 면 지금까지 받아 적은 문장과 대기 타이머를 그대로 두고 이어서 듣는다 (v122: 대기 중 이어 말하기)
   function dialogStart(keepText){
     if(!SR){
-      toast('이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요');
+      toast(v164T('micNoSupport', '이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요'));
       dialogOn = false; dialogLabel(); return;
     }
     // v156: 읽는 중(스피커가 울리는 중)에는 마이크를 열지 않는다 — 읽기가 끝난 뒤로 미룬다 (에코 방지)
@@ -6610,17 +6907,17 @@ window.addEventListener('unhandledrejection', function(e){
           var permOk = !!(AND && AND.hasMicPermission && AND.hasMicPermission());
           if(permOk && srNotAllowedRetry < 2){
             srNotAllowedRetry++;
-            toast('음성인식을 다시 연결하고 있어요');
+            toast(v164T('micReconnecting', '음성인식을 다시 연결하고 있어요'));
             clearTimeout(restartTimer);
             if(dialogOn) restartTimer = setTimeout(dialogStart, 400);
             return;
           }
           dialogOn = false; dialogLabel();
-          toast(permOk ? '음성인식 서비스를 시작하지 못했어요. 앱을 다시 열어 주세요' : '마이크 권한을 허용해 주세요');
+          toast(permOk ? v164T('micServiceFail', '음성인식 서비스를 시작하지 못했어요. 앱을 다시 열어 주세요') : v164T('micPermission', '마이크 권한을 허용해 주세요'));
         }else if(code === 'no-speech' || code === 'aborted'){
           /* 다시 듣기 */
         }else{
-          toast('음성인식 오류: ' + code);
+          toast(v164F('micErrorF2', { c: code }, '음성인식 오류: ' + code));
         }
       };
       r.onend = function(){
@@ -6752,7 +7049,7 @@ window.addEventListener('unhandledrejection', function(e){
     dialogFinalizing = false;
     gatherTxt = ''; interimBuf = '';
     dialogLabel();
-    toast('듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요');
+    toast(v164T('micAutoListen', '듣는 중 · 말이 끝나면 알아서 번역해 읽어 줘요'));
     setTimeout(dialogStart, 150);
   });
 
@@ -9552,6 +9849,30 @@ window.addEventListener('unhandledrejection', function(e){
     return getAiKeyRaw(p);
   }
   /* ==== /v127 providers ==== */
+  /* ==== v164 i18n helpers — 카메라·앨범·라이브·마이크·AI 설정 글자도 화면 언어로 ====
+     준 제보(2026-12-16): "카메라 앨범 라이브 마이크는 다 한글이야" · AI 설정에 한글이 남아 있었다
+       · v164T / v164F = 화면 언어(V160_T)의 글자. 사전에 없거나 시험 환경이면 넘겨준 한국어 그대로
+       · ko 이면 지금까지의 한국어 화면이 한 글자도 바뀌지 않는다 */
+  function v164T(key, dflt){
+    try{ if(typeof v160T === 'function') return v160T(key, dflt); }catch(e){}
+    return (dflt == null) ? String(key) : dflt;
+  }
+  function v164F(key, vars, dflt){
+    try{ if(typeof v160F === 'function') return v160F(key, vars, dflt); }catch(e){}
+    return (dflt == null) ? String(key) : dflt;
+  }
+  // v164: 인터넷이 끊겼을 때(또는 끊겼다고 알려 줄 때) — AI 를 부르기 전에 바로 안내한다
+  //   택시 예약 캡처 · 공항 티켓 · 바가지 판독기 모두 이 두 함수를 거친다
+  function v164Online(){
+    try{ if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return false; }catch(e){}
+    return true;
+  }
+  function v164OfflineText(){ return v164T('netOffline', '📡 인터넷 연결을 확인해 주세요'); }
+  function v164OfflineToast(){
+    var t = v164OfflineText();
+    try{ toast(t); }catch(e){}
+    return t;
+  }
   // 저장해 둔 API 키를 #aiKeyInput 에 채운다. AI 를 바꾸면 그 AI 에 저장해 둔 키가 바로 들어간다.
   // (아직 저장하지 않고 치던 키를 언어만 바꿨다고 지우지 않도록, 채워 넣은 값은 따로 기억해 둔다)
   var aiProvShown = null, aiKeyShown = '';
@@ -9605,7 +9926,9 @@ window.addEventListener('unhandledrejection', function(e){
         var extra = (p === 'cloudflare')
           ? ' (Account ' + aiCfMask(getAiCfAccount()) + ' · Token ' + aiCfMask(getAiKeyRaw('cloudflare')) + ')'
           : '';
-        mine.textContent = '✅ 내 ' + nm + ' 키로 연결 중' + extra + ' · 바꾸려면 ⚙️ 설정 → 🔗 AI 연결';
+        // v164: 화면 언어로 (日本語 화면에 '내 Gemini 키로 연결 중' 한국어가 남지 않게)
+        mine.textContent = v164F('aiMineBusy', { n: nm + (extra ? ' ' + extra : '') },
+                                 '✅ 내 ' + nm + ' 키로 연결 중' + extra + ' · 바꾸려면 ⚙️ 설정 → 🔗 AI 연결');
       }
     }
     return !!k;
@@ -9653,9 +9976,10 @@ window.addEventListener('unhandledrejection', function(e){
     return aiUsingProxyOf(AI_PROXY_URL, p, k, aiIsApp());
   }
   function aiGeminiKeyPh(){
-    if(!AI_PROXY_URL) return 'Gemini 무료 API 키';
-    return aiIsApp() ? 'Gemini API 키 (비워 두면 자동 연결 · ⚙️ 설정 → 🔗 AI 연결)'
-                     : 'Gemini 무료 API 키 (⚙️ 설정 → 🔗 AI 연결)';
+    // v164: 화면 언어로 (placeholder 도 한글이 남지 않게)
+    if(!AI_PROXY_URL) return v164T('aiKeyPhBare', 'Gemini 무료 API 키');
+    return aiIsApp() ? v164T('aiKeyPhApp', 'Gemini API 키 (비워 두면 자동 연결 · ⚙️ 설정 → 🔗 AI 연결)')
+                     : v164T('aiKeyPhWeb', 'Gemini 무료 API 키 (⚙️ 설정 → 🔗 AI 연결)');
   }
   // 지금 어느 쪽으로 연결돼 있는지 ⚙️ 설정 안에 알려 준다
   //  · 내 키가 있으면 '내 Gemini 키로 직접 연결 중' · 앱+키 없음 '자동 연결 사용 중' · 웹+키 없음 'AI 연결 필요'
@@ -9663,23 +9987,24 @@ window.addEventListener('unhandledrejection', function(e){
     if(aiUsingProxy()){
       var p = getAiProvider();
       var txt = (p === 'gemini')
-        ? '✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)'
-        : '✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)';
+        ? v164T('aiConnAutoOk', '✅ 자동 연결 사용 중 (별도 API 키를 입력하지 않아도 바로 AI가 작동해요)')
+        : v164T('aiConnAutoOkCf', '✅ 자동 연결 사용 중 · 이 AI 의 키를 넣지 않으면 Gemini 가 답해요 (별도 API 키를 입력하지 않아도 바로 작동해요)');
       aiSetConnStatus(txt, 'ok');
       return true;
     }
     var prov = getAiProvider();
     if(getAiKey(prov)){
-      aiSetConnStatus(prov === 'gemini' ? '✅ 내 Gemini 키로 직접 연결 중'
-                                        : ('✅ 내 ' + aiProviderName(prov) + ' 키로 직접 연결 중'), 'ok');
+      aiSetConnStatus(v164F('aiConnMineDirect', { n: (prov === 'gemini') ? 'Gemini' : aiProviderName(prov) },
+                            prov === 'gemini' ? '✅ 내 Gemini 키로 직접 연결 중'
+                                              : ('✅ 내 ' + aiProviderName(prov) + ' 키로 직접 연결 중')), 'ok');
       return true;
     }
     // 웹 무료 + 키 없음 — AI 기능만 잠겼다 (번역은 그대로)
     if(prov === 'cloudflare'){
-      aiSetConnStatus('☁️ 키를 넣어 주세요 · Cloudflare 는 Account ID 와 API Token 두 개가 필요해요', 'err');
+      aiSetConnStatus(v164T('aiConnNeedCf', '☁️ 키를 넣어 주세요 · Cloudflare 는 Account ID 와 API Token 두 개가 필요해요'), 'err');
       return false;
     }
-    aiSetConnStatus('🔗 AI 연결 필요 · 아래 🔗 AI 연결에서 무료 키를 넣으면 AI 를 써요', 'err');
+    aiSetConnStatus(v164T('aiConnNeedGem', '🔗 AI 연결 필요 · 아래 🔗 AI 연결에서 무료 키를 넣으면 AI 를 써요'), 'err');
     return false;
   }
   // ⚙️ 설정을 닫고 카메라 · 앨범 · 라이브 화면으로
@@ -9696,7 +10021,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   if($('aiSettingsDoneBtn')){
     $('aiSettingsDoneBtn').addEventListener('click', function(){
-      if(!aiHasKey()){ toast('API 키를 먼저 넣어 주세요'); return; }
+      if(!aiHasKey()){ toast(v164T('aiKeyFirst', 'API 키를 먼저 넣어 주세요')); return; }
       aiShowMain();
     });
   }
@@ -9724,20 +10049,21 @@ window.addEventListener('unhandledrejection', function(e){
     var my = ++aiConnSeq;
     var p = getAiProvider();
     var nm = aiProviderName(p);
-    aiSetConnStatus('⏳ ' + nm + ' 연결 확인 중…', 'wait');
+    aiSetConnStatus(v164F('aiConnCheckingF', { n: nm }, '⏳ ' + nm + ' 연결 확인 중…'), 'wait');
     return callAiProvider('Reply only OK', null).then(function(txt){
       if(my !== aiConnSeq) return;
       var got = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 30);
-      aiSetConnStatus('✅ 연결되었습니다! · ' + nm + (got ? (' 응답: ' + got) : ''), 'ok');
-      toast('✅ 연결되었습니다!');
+      aiSetConnStatus(v164F('aiConnOkF', { n: nm }, '✅ 연결되었습니다! · ' + nm)
+                      + (got ? (' ' + v164F('aiRespF', { r: got }, '응답: ' + got)) : ''), 'ok');
+      toast(v164T('aiConnOkToast', '✅ 연결되었습니다!'));
       // 배지를 보고 나갈 수 있게 잠시 뒤에 카메라·앨범 화면으로 넘어간다
       setTimeout(function(){ if(my === aiConnSeq) aiShowMain(); }, 1400);
       return true;
     }).catch(function(err){
       if(my !== aiConnSeq) return false;
       var msg = aiErrorText(err);
-      aiSetConnStatus('❌ 연결 실패 · ' + msg, 'err');
-      toast('❌ 연결 실패 · ' + msg);
+      aiSetConnStatus(v164F('aiConnFailF', { m: msg }, '❌ 연결 실패 · ' + msg), 'err');
+      toast(v164F('aiConnFailF', { m: msg }, '❌ 연결 실패 · ' + msg));
       return false;
     });
   }
@@ -9749,8 +10075,9 @@ window.addEventListener('unhandledrejection', function(e){
       // v127: Cloudflare 는 Account ID · API Token 이 둘 다 있어야 한다
       var acc = ($('aiCfAccountInput') && $('aiCfAccountInput').value || '').trim();
       if(p === 'cloudflare' && (k || acc) && !(k && acc)){
-        aiSetConnStatus('⚠️ ' + (k ? 'Account ID' : 'API Token') + '를 넣어 주세요 · Cloudflare 는 두 개가 필요해요', 'err');
-        toast((k ? 'Account ID' : 'API Token') + '를 넣어 주세요');
+        aiSetConnStatus(v164F('aiCfNeedBothF', { k: (k ? 'Account ID' : 'API Token') },
+                                '⚠️ ' + (k ? 'Account ID' : 'API Token') + '를 넣어 주세요 · Cloudflare 는 두 개가 필요해요'), 'err');
+        toast(v164F('aiCfNeedOneF', { k: (k ? 'Account ID' : 'API Token') }, (k ? 'Account ID' : 'API Token') + '를 넣어 주세요'));
         return;
       }
       try{
@@ -9785,7 +10112,8 @@ window.addEventListener('unhandledrejection', function(e){
       try{ if(k && typeof aiOnboardMarked === 'function') aiOnboardMarked(); }catch(e){}
       if(!k){
         aiSetConnStatus('', null);
-        toast(aiSyncAutoStatus() ? 'AI 키를 지웠어요 · 자동 연결로 계속 써요' : 'AI 키를 지웠어요');
+        toast(aiSyncAutoStatus() ? v164T('aiKeyDeletedAuto', 'AI 키를 지웠어요 · 자동 연결로 계속 써요')
+                                 : v164T('aiKeyDeleted', 'AI 키를 지웠어요'));
         return;
       }
       // 키를 저장하면 바로 실제로 한 번 물어 연결을 확인하고 결과를 그 자리에 보여 준다
@@ -9812,7 +10140,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(aiKeyInput) aiKeyInput.value = '';
       if($('aiCfAccountInput')) $('aiCfAccountInput').value = '';
       aiKeyRowPaint();
-      toast(aiSyncAutoStatus() ? 'AI 키를 지웠어요 · 자동 연결로 계속 써요' : 'AI 키를 지웠어요');
+      toast(aiSyncAutoStatus() ? v164T('aiKeyDeletedAuto', 'AI 키를 지웠어요 · 자동 연결로 계속 써요')
+                               : v164T('aiKeyDeleted', 'AI 키를 지웠어요'));
     });
   }
 
@@ -9822,12 +10151,12 @@ window.addEventListener('unhandledrejection', function(e){
       // 준의 계정으로 약관에 동의하는 일이라 앱이 저절로 하지 않고, 이 버튼을 눌렀을 때만 보낸다.
       var acc = getAiCfAccount(), tok = getAiKeyRaw('cloudflare');
       if(!acc || !tok){
-        toast('Account ID 와 API Token 을 먼저 넣어 주세요');
+        toast(v164T('aiCfFirstBoth', 'Account ID 와 API Token 을 먼저 넣어 주세요'));
         return;
       }
       var btn = $('aiCfLicenseBtn');
       if(btn) btn.hidden = true;
-      aiSetConnStatus('⏳ 라이선스에 동의하고 있어요…', 'wait');
+      aiSetConnStatus(v164T('aiCfLicenseBusy', '⏳ 라이선스에 동의하고 있어요…'), 'wait');
       try{
         fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(acc) + '/ai/run/' + AI_CF_MODEL, {
           method:'POST',
@@ -9838,11 +10167,11 @@ window.addEventListener('unhandledrejection', function(e){
           try{ if(typeof aiPrefNative === 'function') aiPrefNative('ai_cf_license_v1', '1'); }catch(e){}
           aiCheckConnection();
         }, function(err){
-          aiSetConnStatus('❌ 라이선스 동의 실패 · ' + aiErrorText(err), 'err');
+          aiSetConnStatus(v164F('aiCfLicenseFailF', { m: aiErrorText(err) }, '❌ 라이선스 동의 실패 · ' + aiErrorText(err)), 'err');
           if(btn) btn.hidden = false;
         });
       }catch(e){
-        aiSetConnStatus('❌ 라이선스 동의 실패 · ' + aiErrorText(e), 'err');
+        aiSetConnStatus(v164F('aiCfLicenseFailF', { m: aiErrorText(e) }, '❌ 라이선스 동의 실패 · ' + aiErrorText(e)), 'err');
         if(btn) btn.hidden = false;
       }
     });
@@ -9858,19 +10187,19 @@ window.addEventListener('unhandledrejection', function(e){
   //   글은 되는데 사진만 안 되던 원인 중 하나가 가벼운 lite 모델의 이미지 거절이었다 — 사진일 때는 순서를 바꿔 본다.
   var GEMINI_VISION_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
   function aiErrorText(err){
-    if(!err) return '알 수 없는 오류';
+    if(!err) return v164T('aiUnknownErr', '알 수 없는 오류');
     var m = String(err.apiMessage || err.message || '').trim();
-    if(!m) return '알 수 없는 오류';
-    if(m === 'no_key') return 'API 키가 비어 있어요';
-    if(m === 'no_ai') return 'AI 기능을 불러오지 못했어요';
-    if(m === 'ai_empty') return 'AI가 빈 답을 보냈어요';
+    if(!m) return v164T('aiUnknownErr', '알 수 없는 오류');
+    if(m === 'no_key') return v164T('aiErrNoKey', 'API 키가 비어 있어요');
+    if(m === 'no_ai') return v164T('aiErrNoAi', 'AI 기능을 불러오지 못했어요');
+    if(m === 'ai_empty') return v164T('aiErrEmpty', 'AI가 빈 답을 보냈어요');
     // v127: Cloudflare 는 Meta 라이선스에 한 번 동의해야 그 모델이 답한다 — 버튼을 꺼내 둔다
     if(err.licenseNeeded){
       try{ if($('aiCfLicenseBtn')) $('aiCfLicenseBtn').hidden = false; }catch(e){}
-      return 'Cloudflare 모델 라이선스에 한 번 동의해야 해요 · ⚙️ AI 설정의 📜 버튼을 눌러 주세요';
+      return v164T('aiErrLicense', 'Cloudflare 모델 라이선스에 한 번 동의해야 해요 · ⚙️ AI 설정의 📜 버튼을 눌러 주세요');
     }
     if(/failed to fetch|load failed|networkerror|network request failed/i.test(m)){
-      return '네트워크 오류 · 인터넷 연결을 확인해 주세요';
+      return v164T('aiErrNetwork', '네트워크 오류 · 인터넷 연결을 확인해 주세요');
     }
     return m;
   }
@@ -10204,10 +10533,10 @@ window.addEventListener('unhandledrejection', function(e){
     return false;
   }
   function aiNoteProxyFallback(){
-    try{ aiSetConnStatus('⚠️ 내 키로 연결이 안 돼 자동 연결로 답했어요', 'wait'); }catch(e){}
+    try{ aiSetConnStatus(v164T('aiFallbackWait', '⚠️ 내 키로 연결이 안 돼 자동 연결로 답했어요'), 'wait'); }catch(e){}
     if(aiProxyFallbackNoted) return false;
     aiProxyFallbackNoted = true;
-    try{ toast('내 키로 연결이 안 돼 자동 연결로 답했어요'); }catch(e){}
+    try{ toast(v164T('aiFallbackToast', '내 키로 연결이 안 돼 자동 연결로 답했어요')); }catch(e){}
     return true;
   }
 
@@ -10282,8 +10611,8 @@ window.addEventListener('unhandledrejection', function(e){
     var state = k ? aiUiText('aiConnMine', '내 키로 연결 중')
                   : (aiIsApp() ? aiUiText('aiConnAuto', '자동 연결') : aiUiText('aiConnNeed', 'AI 연결 필요'));
     row.textContent = aiUiText('aiConnRow', '🔗 AI 연결') + ' · ' + state;
-    row.title = k ? '내 Gemini 키로 직접 연결하고 있어요 · 눌러서 바꾸기'
-                  : '눌러서 무료 키를 넣으면 AI 를 내 키로 써요 (번역은 키 없이도 그대로)';
+    row.title = k ? v164T('aiConnRowMineTitle', '내 Gemini 키로 직접 연결하고 있어요 · 눌러서 바꾸기')
+                  : v164T('aiConnRowNeedTitle', '눌러서 무료 키를 넣으면 AI 를 내 키로 써요 (번역은 키 없이도 그대로)');
     return row.textContent;
   }
   function aiConnectOpen(fromSettings){
@@ -10437,8 +10766,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(aiLocked()){
       var need = aiUiText('aiConnectNeed', '🔗 키 필요');
       c.textContent = need;
-      c.title = 'AI 기능을 쓰려면 무료 키가 필요해요 · 눌러서 무료 키 연결 화면 열기';
-      try{ c.setAttribute('aria-label', 'AI 연결 필요 · 무료 키 넣기'); }catch(e){}
+      c.title = v164T('aiNeedChipTitle', 'AI 기능을 쓰려면 무료 키가 필요해요 · 눌러서 무료 키 연결 화면 열기');
+      try{ c.setAttribute('aria-label', v164T('aiNeedChipAria', 'AI 연결 필요 · 무료 키 넣기')); }catch(e){}
       try{ if(c.classList) c.classList.remove('on'); }catch(e){}
       return need;
     }
@@ -10447,9 +10776,9 @@ window.addEventListener('unhandledrejection', function(e){
     var txt = fitAiChip(on);
     c.textContent = txt;
     try{ if(c.classList) c.classList.toggle('on', on); }catch(e){}
-    c.title = on ? 'AI 보정 켜짐 · AI 로 말을 고쳐서 번역해요 · 눌러서 끄기'
-                 : 'AI 보정 꺼짐 · 기기 안 보정만 해요 · 눌러서 켜기';
-    try{ c.setAttribute('aria-label', on ? 'AI 보정 켜짐' : 'AI 보정 꺼짐'); }catch(e){}
+    c.title = on ? v164T('aiChipOnTitle', 'AI 보정 켜짐 · AI 로 말을 고쳐서 번역해요 · 눌러서 끄기')
+                 : v164T('aiChipOffTitle', 'AI 보정 꺼짐 · 기기 안 보정만 해요 · 눌러서 켜기');
+    try{ c.setAttribute('aria-label', v164T(on ? 'aiChipOnAria' : 'aiChipOffAria', on ? 'AI 보정 켜짐' : 'AI 보정 꺼짐')); }catch(e){}
     return txt;
   }
   function toggleAiCleanChip(){
@@ -10818,7 +11147,7 @@ window.addEventListener('unhandledrejection', function(e){
   function askAi(question, opts){
     var q = (question || '').trim();
     var o = opts || {};
-    if(!q && !o.photo){ toast('질문을 입력해 주세요'); return; }
+    if(!q && !o.photo){ toast(v164T('askNoInput', '질문을 입력해 주세요')); return; }
     stopSpeak();                          // 앞 답변을 읽던 목소리(앱 TTS 포함)를 먼저 끊는다
     speaking = false;
     // v157: 답을 기다리는 동안 창을 닫거나 다른 앱으로 가면, 늦게 온 답은 읽지 않는다
@@ -10835,13 +11164,14 @@ window.addEventListener('unhandledrejection', function(e){
       // v119: 웹 무료는 잠금 — 키를 넣을 '무료 AI 연결' 화면으로
       if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return; }
       aiShowSettings();
-      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      toast(v164T('aiPickFirst', '먼저 쓸 AI와 API 키를 정해 주세요'));
       return;
     }
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     var curPack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
     aiAns.dataset.empty = '0';
-    aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
+    // v164: 기다리는 동안의 안내는 화면 언어로 (絵本·카메라 위 글씨도 같다)
+    aiAns.textContent = v164T('aiThinking', curPack.thinking || '🤖 AI가 사진을 보고 설명을 준비하고 있어요…');
     // v147: 사진(카메라·앨범·라이브)이면 기다리는 동안 초록 동그라미가 채워진다
     // v152: 사진 전체화면(#photoFullModal)이 떠 있으면 그 위에서 채운다
     if(o.photo){
@@ -10879,13 +11209,13 @@ window.addEventListener('unhandledrejection', function(e){
         setFullMapQuery(o.kind === 'live' ? 'live' : 'photo', parsed.query);
       }
       aiRingDone('aiRing');               // v147: 초록 동그라미를 100% 로 채운 뒤 사라진다
-      aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+      aiAns.textContent = cleanAns || v164T('ansCheckKey', '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       // v159: 낙서장(#padResult)처럼 답을 자기 화면에 띄우는 창에도 같은 글을 보낸다
       if(typeof o.onText === 'function'){ try{ o.onText(cleanAns); }catch(eOn){} }
       // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
-      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
+      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || v164T('ansCheckKey', '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.'));
       // v152: 사진 전체화면에도 같은 설명을 사진 위 흰 글씨로
-      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
+      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText(cleanAns || v164T('ansCheckKey', '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.'));
       // v157: 창을 닫았거나 다른 앱으로 넘어간 뒤에 온 답은 화면에만 남기고 읽지는 않는다
       var v157ReadOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(askGen) : true;
       if(cleanAns && v157ReadOk){
@@ -10902,11 +11232,11 @@ window.addEventListener('unhandledrejection', function(e){
       }
       aiRingHide('aiRing');               // v147: 실패하면 동그라미는 바로 숨긴다
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
-      aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
+      aiAns.textContent = v164T('connFailed', '연결에 실패했어요 · ') + aiErrorText(err);
       // v159: 낙서장 등 자기 화면에 결과를 띄우는 창에도 실패를 알린다
       if(typeof o.onFail === 'function'){ try{ o.onFail(aiErrorText(err)); }catch(eOn2){} }
-      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
-      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
+      if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(v164T('connFailed', '연결에 실패했어요 · ') + aiErrorText(err));
+      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText(v164T('connFailed', '연결에 실패했어요 · ') + aiErrorText(err));
     });
   }
   if($('aiSpeakBtn')){
@@ -10971,7 +11301,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(!liveFullOn) return;
     var tx = $('liveFullText'), hint = $('liveFullHint');
     var pack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
-    if(tx){ tx.textContent = pack.thinking || '🤖 AI가 생각하고 있어요…'; tx.hidden = false; }
+    if(tx){ tx.textContent = v164T('aiThinking', pack.thinking || '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'); tx.hidden = false; }
     if(hint) hint.hidden = true;
     if(typeof aiRingShow === 'function') aiRingShow('liveFullRing');   // v147: 카메라 위에서 기다리는 동안 초록 동그라미가 채워진다
   }
@@ -10985,17 +11315,17 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function liveFullSpeak(){
     var t = String(liveFullLast || '').trim();
-    if(!t){ toast('먼저 👀 이 화면 설명을 눌러 주세요'); return; }
+    if(!t){ toast(v164T('liveNeedExplain', '먼저 👀 이 화면 설명을 눌러 주세요')); return; }
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
     stopSpeak();
     speakText(t, aiLang, null, { duck: true });   // v148: 읽던 목소리를 끊고 처음부터 (AI 설명 = 덕킹)
   }
   function liveFullStopSpeech(){
     stopSpeak();
-    toast('🔇 읽기를 멈췄어요');
+    toast(v164T('speechMuted', '🔇 읽기를 멈췄어요'));
   }
   function liveFullExplain(){
-    if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
+    if(!captureAiLiveFrame()){ toast(v164T('liveFrameLoading', '카메라 화면을 불러오는 중이에요')); return; }
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     liveFullThinking();
     // v155: 위치 조회를 아예 하지 않고 화면 한 장을 바로 보낸다 (0ms 대기 · 위치는 지도·동선만)
@@ -11029,7 +11359,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function startAiLive(){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      toast('이 브라우저에서는 라이브 카메라를 열 수 없어요');
+      toast(v164T('liveNoCamera', '이 브라우저에서는 라이브 카메라를 열 수 없어요'));
       return;
     }
     stopAiLive();
@@ -11042,7 +11372,7 @@ window.addEventListener('unhandledrejection', function(e){
       liveFullOpen();                    // v145: 작은 박스 대신 화면 전체로
       if(box) box.hidden = true;         // 옛 작은 박스는 더 쓰지 않는다
     }).catch(function(){
-      toast('카메라 권한을 허용해 주세요');
+      toast(v164T('camPermission', '카메라 권한을 허용해 주세요'));
     });
   }
   if($('aiLiveBtn')) $('aiLiveBtn').addEventListener('click', startAiLive);
@@ -11056,7 +11386,7 @@ window.addEventListener('unhandledrejection', function(e){
     $('liveFullCloseBtn').addEventListener('click', function(){
       stopAiLive();                       // 카메라 스트림을 정리하고
       stopSpeak();                        // 읽던 설명도 바로 끊는다 (설명 글은 이미 지워졌다)
-      toast('🎥 라이브를 껐어요');       // 여행 비서(#aiModal)로 돌아간다
+      toast(v164T('liveOff', '🎥 라이브를 껐어요'));       // 여행 비서(#aiModal)로 돌아간다
     });
   }
   /* ==== /v145 live fullscreen ==== */
@@ -11127,7 +11457,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(!photoFullVisible()) return false;
     var tx = $('photoFullText'), hint = $('photoFullHint');
     var pack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
-    if(tx){ tx.textContent = pack.thinking || '🤖 AI가 생각하고 있어요…'; tx.hidden = false; }
+    if(tx){ tx.textContent = v164T('aiThinking', pack.thinking || '🤖 AI가 사진을 보고 설명을 준비하고 있어요…'); tx.hidden = false; }
     if(hint) hint.hidden = true;
     if(typeof aiRingShow === 'function') aiRingShow('photoFullRing');
     return true;
@@ -11161,7 +11491,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function photoFullSpeak(){
     var t = String(photoFullLast || '').trim();
-    if(!t){ toast('설명이 아직 없어요 · 잠시만 기다려 주세요'); return false; }
+    if(!t){ toast(v164T('descNotReady', '설명이 아직 없어요 · 잠시만 기다려 주세요')); return false; }
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
     stopSpeak();
     speakText(t, aiLang, null, { duck: true });      // v148: AI 설명 = 덕킹
@@ -11169,7 +11499,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function photoFullStopSpeech(){
     stopSpeak();
-    toast('🔇 읽기를 멈췄어요');
+    toast(v164T('speechMuted', '🔇 읽기를 멈췄어요'));
     return true;
   }
   // 사진 + 질문 — 사진은 그대로 두고 물음만 보낸다 (답도 사진 위 흰 글씨로)
@@ -11185,10 +11515,10 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function photoFullAskText(q){
     var t = String(q == null ? '' : q).trim();
-    if(!t){ toast('질문을 적어 주세요'); return false; }
+    if(!t){ toast(v164T('askNoText', '질문을 적어 주세요')); return false; }
     if(!photoFullVisible()) return false;
     var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
-    if(!photo){ toast('먼저 사진을 찍어 주세요'); return false; }
+    if(!photo){ toast(v164T('askNoPhoto', '먼저 사진을 찍어 주세요')); return false; }
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
     var langName = 'English';
     try{ langName = langDisplayName(aiLang, 'en') || 'English'; }catch(e){ langName = 'English'; }
@@ -11198,11 +11528,11 @@ window.addEventListener('unhandledrejection', function(e){
       var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
       // v156: 답에 [MAP: 장소] 가 있으면 사진 전체화면에 🗺️ 지도에서 보기 버튼을 띄운다
       if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', parsed.query);
-      photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.');
+      photoFullSetText(cleanAns || v164T('ansRetry', '답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.'));
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }
     }).catch(function(err){
       if(typeof setFullMapQuery === 'function') setFullMapQuery('photo', '');
-      photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
+      photoFullSetText(v164T('connFailed', '연결에 실패했어요 · ') + aiErrorText(err));
     });
     return true;
   }
@@ -11213,7 +11543,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ SR = window.SpeechRecognition || window.webkitSpeechRecognition; }catch(e){ SR = null; }
     if(!SR){
       if(inp && inp.focus) inp.focus();
-      toast('이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요');
+      toast(v164T('voiceAskNoSupport', '이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요'));
       return false;
     }
     var c = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
@@ -11222,7 +11552,7 @@ window.addEventListener('unhandledrejection', function(e){
     r.interimResults = true;
     r.continuous = false;
     var btn = $('photoFullAskBtn');
-    if(btn) btn.textContent = '🎤 듣는 중…';
+    if(btn) btn.textContent = v164T('micListening', '🎤 듣는 중…');
     var got = '';
     r.onresult = function(ev){
       var txt = '';
@@ -11230,19 +11560,20 @@ window.addEventListener('unhandledrejection', function(e){
       got = String(txt || '').trim();
       if(inp && got) inp.value = got;
     };
+    var micBack = function(){ if(btn) btn.textContent = v164T('pfAsk', '🎤 추가 질문'); };
     r.onend = function(){
-      if(btn) btn.textContent = '🎤 추가 질문';
+      micBack();
       if(got) photoFullAskText(got);
     };
-    r.onerror = function(){ if(btn) btn.textContent = '🎤 추가 질문'; };
-    try{ r.start(); }catch(e){ if(btn) btn.textContent = '🎤 추가 질문'; }
+    r.onerror = function(){ micBack(); };
+    try{ r.start(); }catch(e){ micBack(); }
     return true;
   }
   // 짧은 글 질문 — 입력칸의 글을 사진과 함께 보낸다
   function photoFullSend(){
     var inp = $('photoFullInput');
     var q = inp ? String(inp.value || '').trim() : '';
-    if(!q){ toast('질문을 적어 주세요'); if(inp && inp.focus) inp.focus(); return false; }
+    if(!q){ toast(v164T('askNoText', '질문을 적어 주세요')); if(inp && inp.focus) inp.focus(); return false; }
     if(inp) inp.value = '';
     return photoFullAskText(q);
   }
@@ -11317,7 +11648,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ SRx = window.SpeechRecognition || window.webkitSpeechRecognition; }catch(e){ SRx = null; }
     if(!SRx){
       if(inp && inp.focus) inp.focus();
-      toast('이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요');
+      toast(v164T('voiceAskNoSupport', '이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요'));
       return false;
     }
     stopSpeak();                          // v156: 읽던 설명을 끊고 묻는다 (스피커 에코 방지)
@@ -11326,7 +11657,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ r.lang = langInfo(c).speak || c; }catch(e){}
     r.interimResults = true;
     r.continuous = false;
-    if(btn) btn.textContent = '🎤 듣는 중…';
+    if(btn) btn.textContent = v164T('micListening', '🎤 듣는 중…');
     var got = '';
     r.onresult = function(ev){
       var txt = '';
@@ -11334,18 +11665,19 @@ window.addEventListener('unhandledrejection', function(e){
       got = String(txt || '').trim();
       if(inp && got) inp.value = got;
     };
+    var micBack = function(){ if(btn) btn.textContent = v164T('lfAsk', '🎤 음성 질문하기'); };
     r.onend = function(){
-      if(btn) btn.textContent = '🎤 음성 질문하기';
+      micBack();
       if(got) liveFullAskText(got);
     };
-    r.onerror = function(){ if(btn) btn.textContent = '🎤 음성 질문하기'; };
-    try{ r.start(); }catch(e){ if(btn) btn.textContent = '🎤 음성 질문하기'; }
+    r.onerror = function(){ micBack(); };
+    try{ r.start(); }catch(e){ micBack(); }
     return true;
   }
   function liveFullSend(){
     var inp = $('liveFullInput');
     var q = inp ? String(inp.value || '').trim() : '';
-    if(!q){ toast('질문을 적어 주세요'); if(inp && inp.focus) inp.focus(); return false; }
+    if(!q){ toast(v164T('askNoText', '질문을 적어 주세요')); if(inp && inp.focus) inp.focus(); return false; }
     if(inp) inp.value = '';
     return liveFullAskText(q);
   }
@@ -11415,7 +11747,7 @@ window.addEventListener('unhandledrejection', function(e){
       askAi('', { photo: true, kind: 'photo' });   // v155: 위치 없이 사진만
     }
     resizePhoto(file, 0, aiPhotoResizeOpts(menuShot)).then(function(r){ shot = r; go(); },
-                                                          function(){ toast('사진을 읽지 못했어요'); });
+                                                          function(){ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
     $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
@@ -11431,16 +11763,17 @@ window.addEventListener('unhandledrejection', function(e){
       try{ window.speechSynthesis.cancel(); }catch(e){}
       speaking = false;
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if(!SR){ toast('이 브라우저에서는 음성 질문을 못 써요'); return; }
+      if(!SR){ toast(v164T('voiceAskNoSupport2', '이 브라우저에서는 음성 질문을 못 써요')); return; }
       if(aiRecog){ try{ aiRecog.stop(); }catch(e){} aiRecog = null; return; }
       var c = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
-      var p = AI_PACKS[c] || AI_PACKS.en;
       var r = new SR();
       r.lang = langInfo(c).speak || c;
       r.interimResults = true;
       r.continuous = false;
       aiRecog = r;
-      $('aiMicBtn').textContent = p.micListen || '🎤 Listening…';
+      // v164: 버튼 글자는 화면 언어로 (AI 답변 언어 팩이 아니라)
+      var micBack = function(){ if($('aiMicBtn')) $('aiMicBtn').textContent = v164T('aiMicAsk', '🎤 음성으로 추가 질문하기'); };
+      $('aiMicBtn').textContent = v164T('micListening', '🎤 듣는 중…');
       var got = '';
       r.onresult = function(ev){
         var txt = '';
@@ -11450,12 +11783,12 @@ window.addEventListener('unhandledrejection', function(e){
       };
       r.onend = function(){
         aiRecog = null;
-        $('aiMicBtn').textContent = p.micBtn || '🎤 Ask by Voice';
+        micBack();
         if(got) askAi(got);
       };
       r.onerror = function(){
         aiRecog = null;
-        $('aiMicBtn').textContent = p.micBtn || '🎤 Ask by Voice';
+        micBack();
       };
       try{ r.start(); }catch(e){ aiRecog = null; }
     });
@@ -11498,27 +11831,14 @@ window.addEventListener('unhandledrejection', function(e){
     }
   };
   function paintAiPack(p){
-    if($('aiModalTitle')) $('aiModalTitle').textContent = p.title;
-    if($('aiContext')) $('aiContext').textContent = p.desc;
-    if($('aiCamBtn')) $('aiCamBtn').textContent = p.camBtn || '📷 Camera';
-    if($('aiAlbumBtn')) $('aiAlbumBtn').textContent = p.albumBtn || '🖼️ Album';
-    if($('aiAns') && $('aiAns').dataset.empty !== '0') $('aiAns').textContent = p.ansEmpty;
-    if($('aiSpeakBtn')) $('aiSpeakBtn').textContent = p.speak;
-    if($('aiStopBtn')) $('aiStopBtn').textContent = p.stop;
-    if($('aiMicBtn')) $('aiMicBtn').textContent = p.micBtn;
-    if($('aiInput')) $('aiInput').placeholder = p.inPh;
-    if($('aiSendBtn')) $('aiSendBtn').textContent = p.send;
-    if($('aiKeyInput')) $('aiKeyInput').placeholder = p.keyPh;
-    if($('aiKeySave')) $('aiKeySave').textContent = p.keySave;
-    if($('aiCloseBtn')){
-      // 언어팩에 예전 문구('← 되돌아가기' / '← Back')가 남아 있어도 헤더의 ✕ 로 둔다
-      var closeTxt = p.close || ((uiLang === 'ko') ? '닫기' : 'Close');
-      if(/되돌아가기|^←\s*Back$|^Back$|^←$/.test(closeTxt)) closeTxt = (uiLang === 'ko') ? '닫기' : 'Close';
-      $('aiCloseBtn').textContent = '✕';
-      $('aiCloseBtn').title = closeTxt;
-      $('aiCloseBtn').setAttribute('aria-label', closeTxt);
-    }
-    if(typeof syncAiProviderUi === 'function') syncAiProviderUi();
+    /* v164: 화면 글자는 화면 언어(V160_T)가 말는다 — AI 답변 언어 팩이 카메라·앨범·라이브·마이크 글자를
+       덮어쓰지 않게 한다. 준 제보(2026-12-16): "카메라 앨범 라이브 마이크는 다 한글이야"
+         · 예전에는 AI 답변 언어가 ko 이면 日本語 화면에서도 여기서 한국어를 다시 칠했다
+         · 이제는 v160ApplyExtraUi 가 화면 언어로 칠하고, 여기서는 그걸 다시 부르기만 한다
+         · 답변 언어에 따라 달라지는 것은 기다리는 동안의 안내(thinking)뿐이고 그건 askAi 가 고른다 */
+    if(typeof v160ApplyExtraUi === 'function'){ try{ v160ApplyExtraUi(); }catch(e){} }
+    if(typeof syncAiProviderUi === 'function'){ try{ syncAiProviderUi(); }catch(e2){} }
+    return true;
   }
   function applyAiLangUi(code){
     var c = code || uiLang || 'ko';
@@ -11586,6 +11906,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(aiModal){
       aiModal.hidden = false;
       applyAiLangUi(uiLang || 'ko');
+      if(typeof v164WalkNext === 'function'){ try{ v164WalkNext(); }catch(eW){} }   // v164: 열 때마다 다음 장면
       // 사진을 올리기 전에는 카메라 · 앨범 · 라이브 3개 버튼만 보인다
       if($('aiResultBox')) $('aiResultBox').hidden = true;
       if(aiThumb){ aiThumb.hidden = true; }
@@ -11606,8 +11927,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(aiInput) aiInput.value = '';
     if($('aiAns')){
       $('aiAns').dataset.empty = '1';
-      var cp = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.ko;
-      $('aiAns').textContent = cp.ansEmpty;
+      // v164: 화면 언어로 (AI 답변 언어 팩 대신 — 日本語 화면에 한국어 안내가 남지 않게)
+      $('aiAns').textContent = v164T('aiAnsIdle', '사진을 올리면 자동으로 설명이 나와요.');
     }
     if(typeof resetTranslationState === 'function') resetTranslationState();
     paintAiMapBtn('');              // v115: 닫으면 지도 버튼도 숨김
@@ -15740,18 +16061,26 @@ window.addEventListener('unhandledrejection', function(e){
   function ripoffRun(question){
     if(ripoffBusy) return false;
     var qtext = String(question == null ? '' : question).trim();
-    if(!qtext && !ripoffPhoto){ toast('물건·가격표를 찍거나 가격을 적어 주세요'); return false; }
+    if(!qtext && !ripoffPhoto){ toast(v164T('rpNeedItem', '물건·가격표를 찍거나 가격을 적어 주세요')); return false; }
+    // v164: 인터넷이 끊겼으면 바로 안내한다 (택시·공항과 같은 말)
+    if(typeof v164Online === 'function' && !v164Online()){
+      var offT = (typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요';
+      ripoffPaintVerdict('');
+      ripoffSetAns(offT);
+      if(typeof v164OfflineToast === 'function') v164OfflineToast();
+      return false;
+    }
     if(typeof aiHasKey === 'function' && !aiHasKey()){
       if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return false; }
       if(typeof aiShowSettings === 'function') aiShowSettings();
-      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      toast(v164T('aiPickFirst', '먼저 쓸 AI와 API 키를 정해 주세요'));
       return false;
     }
     ripoffBusy = true;
     if(typeof v157MuteSpeech === 'function') v157MuteSpeech('ripoffAsk');   // 앞 판정을 읽던 소리를 먼저 끊는다
     var gen = (typeof v157NowGen === 'function') ? v157NowGen() : 0;
     ripoffPaintVerdict('');
-    ripoffSetAns('💸 현지 시세와 비교하고 있어요…');
+    ripoffSetAns(v164T('rpBusy', '💸 현지 시세와 비교하고 있어요…'));
     var lang = ripoffLang(), langName = 'Korean';
     try{ langName = langDisplayName(lang, 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
     var maxTok = (typeof AI_ASK_MAX_TOKENS === 'number') ? AI_ASK_MAX_TOKENS : 360;
@@ -15763,7 +16092,7 @@ window.addEventListener('unhandledrejection', function(e){
       var vd = ripoffVerdictOf(clean);
       ripoffVerdict = vd;
       ripoffPaintVerdict(vd);
-      ripoffSetAns(ripoffBodyOf(clean) || clean || '답을 가져오지 못했어요');
+      ripoffSetAns(ripoffBodyOf(clean) || clean || v164T('rpNoAnswer', '답을 가져오지 못했어요'));
       var readOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(gen) : true;
       if(clean && readOk){ try{ stopSpeak(); speakText(clean, lang, null, { duck: true }); }catch(e){} }
     }).catch(function(err){
@@ -15771,8 +16100,8 @@ window.addEventListener('unhandledrejection', function(e){
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
       ripoffPaintVerdict('');
-      ripoffSetAns('연결에 실패했어요 · ' + reason);
-      toast('판정하지 못했어요' + (reason ? ' · ' + reason : ''));
+      ripoffSetAns(v164T('connFailed', '연결에 실패했어요 · ') + reason);
+      toast(v164T('rpNoVerdictToast', '판정하지 못했어요') + (reason ? ' · ' + reason : ''));
     });
     return true;
   }
@@ -16063,6 +16392,7 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiClose(){
     var m = $('taxiModal');
     if(taxiWatch){ try{ clearInterval(taxiWatch); }catch(e){} taxiWatch = null; }
+    if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} }   // v164: 읽던 링도 멈춘다
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('taxiClose'); }catch(e){}
     if(m) m.hidden = true;
     if(typeof taxiMapClear === 'function'){ try{ taxiMapClear(); }catch(mapErr){} }   // v162: 닫으면 지도도 접는다
@@ -16158,11 +16488,21 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function taxiAttach(file){
     if(!file) return false;
-    if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ toast('사진을 읽지 못했어요'); return false; }
+    if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); return false; }
     taxiPhoto = '';
     taxiLast = null;
     taxiPaintCard();
     taxiSetHint(taxiVt('taxiScan', '📷 사진에서 목적지 주소를 찾고 있어요…'));
+    // v164: 카메라·앨범·라이브와 같은 초록 동그라미 — 미리보기 바로 위에서 채워진다
+    if(typeof aiRingShow === 'function'){ try{ aiRingShow('taxiRing'); }catch(eR){} }
+    // v164: 인터넷이 끊겼으면 AI 를 부르지 않고 바로 안내하고 링을 멈춘다
+    if(typeof v164Online === 'function' && !v164Online()){
+      if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR2){} }
+      var offT = (typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요';
+      taxiSetHint(offT);
+      if(typeof v164OfflineToast === 'function') v164OfflineToast();
+      return false;
+    }
     var opts = (typeof aiPhotoResizeOpts === 'function')
       ? aiPhotoResizeOpts(true)                                   // 예약 캡처는 글씨가 작아 메뉴판과 같은 800px
       : { maxDim:800, quality:.72, maxChars:200000 };
@@ -16170,21 +16510,29 @@ window.addEventListener('unhandledrejection', function(e){
       taxiPhoto = aiB64Of(r && r.dataUrl) || '';
       var im = $('taxiPic');
       if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
-      if(!taxiPhoto){ toast('사진을 읽지 못했어요'); taxiPaintHint(); return; }
+      if(!taxiPhoto){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } toast(v164T('photoReadFail', '사진을 읽지 못했어요')); taxiPaintHint(); return; }
       taxiRun();
-    }, function(){ toast('사진을 읽지 못했어요'); taxiPaintHint(); });
+    }, function(){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } toast(v164T('photoReadFail', '사진을 읽지 못했어요')); taxiPaintHint(); });
     return true;
   }
   function taxiRun(){
     if(taxiBusy) return false;
-    if(!taxiPhoto){ toast('예약 캡처나 호텔 사진을 먼저 골라 주세요'); return false; }
+    if(!taxiPhoto){ toast(taxiVt('taxiNoShot', '예약 캡처나 호텔 사진을 먼저 골라 주세요')); return false; }
+    // v164: 인터넷이 끊겼으면 바로 안내하고 링을 멈춘다
+    if(typeof v164Online === 'function' && !v164Online()){
+      if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} }
+      taxiSetHint((typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요');
+      if(typeof v164OfflineToast === 'function') v164OfflineToast();
+      return false;
+    }
     if(typeof aiHasKey === 'function' && !aiHasKey()){
       if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return false; }
       if(typeof aiShowSettings === 'function') aiShowSettings();
-      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      toast(v164T('aiPickFirst', '먼저 쓸 AI와 API 키를 정해 주세요'));
       return false;
     }
     taxiBusy = true;
+    if(typeof aiRingShow === 'function'){ try{ aiRingShow('taxiRing'); }catch(eR3){} }   // v164: 읽는 동안 링
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('taxiRun'); }catch(e){}
     var gen = (typeof v157NowGen === 'function') ? v157NowGen() : 0;
     var lang = taxiSayLang(), langName = 'English';
@@ -16193,9 +16541,10 @@ window.addEventListener('unhandledrejection', function(e){
     callAiProvider(taxiShotPrompt(langName), taxiPhoto, { maxTokens: maxTok }).then(function(raw){
       taxiBusy = false;
       var e = taxiParse(raw);
+      if(typeof aiRingDone === 'function'){ try{ aiRingDone('taxiRing'); }catch(eR4){} }   // v164: 100% 로 채우고 사라진다
       if(!e){
         taxiSetHint(taxiVt('stTaxiNoAddr', '목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요'));
-        toast('주소를 찾지 못했어요');
+        toast(v164T('taxiNoAddr', '주소를 찾지 못했어요'));
         return;
       }
       taxiLast = e;
@@ -16207,10 +16556,11 @@ window.addEventListener('unhandledrejection', function(e){
       if(readOk && e.say1){ try{ stopSpeak(); speakText(e.say1, lang, null, { duck:true }); }catch(err){} }
     }).catch(function(err){
       taxiBusy = false;
+      if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR5){} }
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
       taxiSetHint(taxiVt('stTaxiAddrFail', '주소를 읽지 못했어요') + (reason ? ' · ' + reason : ''));
-      toast('주소를 읽지 못했어요' + (reason ? ' · ' + reason : ''));
+      toast(v164T('taxiAddrFail', '주소를 읽지 못했어요') + (reason ? ' · ' + reason : ''));
     });
     return true;
   }
@@ -16233,7 +16583,7 @@ window.addEventListener('unhandledrejection', function(e){
     var e = taxiLast;
     if(!e){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
     var q = e.addr || e.place;
-    if(!q){ toast('주소를 찾지 못했어요'); return false; }
+    if(!q){ toast(v164T('taxiNoAddr', '주소를 찾지 못했어요')); return false; }
     try{ return !!aiOpenMap(q, 1500); }catch(err){ return false; }   // 열려 있는 택시 창(1390)보다 위로
   }
   if($('topTaxiBtn')) $('topTaxiBtn').addEventListener('click', function(){ taxiOpen(''); });
@@ -17459,7 +17809,7 @@ window.addEventListener('unhandledrejection', function(e){
       var o = recParse(raw);
       if(o && o.ok){ recAfterStart(o.name || ''); return true; }
       var why = String((o && o.err) ? o.err : raw);
-      if(why.indexOf('perm') >= 0){ toast('마이크 권한을 허용해 주세요'); return false; }
+      if(why.indexOf('perm') >= 0){ toast(v164T('micPermission', '마이크 권한을 허용해 주세요')); return false; }
       if(why.indexOf('busy') >= 0){ toast('이미 녹음 중이에요'); return false; }
       toast('녹음을 시작하지 못했어요');
       return false;
@@ -17751,6 +18101,51 @@ window.addEventListener('unhandledrejection', function(e){
                      remove: recDelete, isOpen: recOpenIsOpen };
   }catch(e){}
   /* ==== /v159 낙서장 + 녹음기 ==== */
+
+  /* ==== v164 여행자 소녀 — tests/v164_polish_and_walker.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "카메라 끌고 아장아장 걷는 귀여운 여자아이 · 가끔 그림도 바뀌면 재밌겠다"
+       · 3장면 = ① 캐리어 끌고 걷기 ② 카메라로 찍기 ③ 지도 보며 좋아하기 (#aiTravelWalker .wstage[data-scene])
+       · 여행 비서를 열 때(openAiModal)와 박스를 탭할 때 다음 장면으로 (v164WalkNext)
+       · 캡션은 화면 언어 한 줄(V160_T walkScene1~3) — 그림은 글자 없이도 통한다 */
+  var V164_WALK_SCENES = 3;
+  var v164WalkScene = 1;
+  function v164WalkKey(n){
+    return (n === 2) ? 'walkScene2' : ((n === 3) ? 'walkScene3' : 'walkScene1');
+  }
+  function v164WalkStage(){
+    var b = $('aiTravelWalker');
+    try{ if(b && b.querySelector) return b.querySelector('.wstage'); }catch(e){}
+    return null;
+  }
+  function v164WalkPaint(){
+    var st = v164WalkStage();
+    try{ if(st && st.setAttribute) st.setAttribute('data-scene', String(v164WalkScene)); }catch(e){}
+    var cap = $('aiTravelCap');
+    var t = v164T(v164WalkKey(v164WalkScene), '🧳 다음 여행은 어디로 갈까?');
+    if(cap) cap.textContent = t;
+    var b = $('aiTravelWalker');
+    if(b){
+      try{ b.title = t; b.setAttribute('aria-label', t); }catch(e1){}
+    }
+    return v164WalkScene;
+  }
+  function v164WalkSet(n){
+    var v = Number(n) || 1;
+    if(v < 1 || v > V164_WALK_SCENES) v = 1;
+    v164WalkScene = v;
+    return v164WalkPaint();
+  }
+  function v164WalkNext(){
+    v164WalkScene = (v164WalkScene % V164_WALK_SCENES) + 1;
+    return v164WalkPaint();
+  }
+  if($('aiTravelWalker')){
+    // 박스를 누르면 다음 장면으로 (버튼이라 손가락으로도 편하게)
+    $('aiTravelWalker').addEventListener('click', function(){ v164WalkNext(); });
+    v164WalkPaint();
+  }
+  try{ if(typeof window !== 'undefined'){ window.v164WalkPaint = v164WalkPaint; window.v164WalkNext = v164WalkNext; window.v164WalkSet = v164WalkSet; } }catch(e){}
+  /* ==== /v164 여행자 소녀 ==== */
 
   /* ==== v163 여행 허브 — tests/travel_hub_v163.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16) "여행 비서 아래 빈 공간을 실전 기능으로 채워 줘"
@@ -18406,11 +18801,17 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function v163ApRun(){
     if(apBusy) return false;
-    if(!apPhoto){ toast('티켓이나 보딩패스 사진을 먼저 골라 주세요'); return false; }
+    if(!apPhoto){ toast(v164T('apNoShot', '티켓이나 보딩패스 사진을 먼저 골라 주세요')); return false; }
+    // v164: 인터넷이 끊겼으면 바로 안내한다 (공항 티켓 읽기도 바가지 판독기와 같은 안내)
+    if(typeof v164Online === 'function' && !v164Online()){
+      v163ApSetHint((typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요');
+      if(typeof v164OfflineToast === 'function') v164OfflineToast();
+      return false;
+    }
     if(typeof aiHasKey === 'function' && !aiHasKey()){
       if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return false; }
       if(typeof aiShowSettings === 'function') aiShowSettings();
-      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      toast(v164T('aiPickFirst', '먼저 쓸 AI와 API 키를 정해 주세요'));
       return false;
     }
     apBusy = true;
@@ -18421,7 +18822,7 @@ window.addEventListener('unhandledrejection', function(e){
       var e = v163ApParse(raw);
       if(!e){
         v163ApSetHint(v163T('apNoTicket', '티켓에서 공항을 찾지 못했어요 · 사진을 다시 고르거나 아래에서 공항을 골라 주세요'));
-        toast('공항을 찾지 못했어요');
+        toast(v164T('apNoAirport', '공항을 찾지 못했어요'));
         return;
       }
       apLast = e;
@@ -18432,7 +18833,7 @@ window.addEventListener('unhandledrejection', function(e){
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
       v163ApSetHint(v163T('apNoTicket', '티켓에서 공항을 찾지 못했어요 · 사진을 다시 고르거나 아래에서 공항을 골라 주세요') + (reason ? ' · ' + reason : ''));
-      toast('공항을 읽지 못했어요' + (reason ? ' · ' + reason : ''));
+      toast(v164T('apReadFail', '공항을 읽지 못했어요') + (reason ? ' · ' + reason : ''));
     });
     return true;
   }

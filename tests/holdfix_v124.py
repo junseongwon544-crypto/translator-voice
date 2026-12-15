@@ -66,6 +66,14 @@ def func_src(src, name):
 HOLD_MAX = int(re.search(r'var HOLD_MAX_MS = (\d+);', html).group(1))
 
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
+   실제 코드와 같은 폴백으로 한국어 기본값을 그대로 돌려준다 (v160T 가 있으면 그걸 쓴다) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
+
 /* ---------------- 가짜 시계 · 가짜 타이머 (Date.now 도 같은 시계) ---------------- */
 var __now = 0, __seq = 1, timers = [];
 Date.now = function(){ return __now; };

@@ -148,6 +148,14 @@ check('menu_no_1500', 'maxTokens:1500' not in html, 'v152 의 1500 토큰 없음
 # ③ 실제 동작 — quickjs 에 블록을 그대로 넣어 돌린다
 # ======================================================================
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
+   실제 코드와 같은 폴백으로 한국어 기본값을 그대로 돌려준다 (v160T 가 있으면 그걸 쓴다) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
+
 /* ---------- 동기 Promise (quickjs 는 마이크로태스크를 안 돌린다) ---------- */
 var Promise = (function(){
   function P(exec){
@@ -351,9 +359,9 @@ check('run_menu_json', res['menu_json'] == '팟타이', 'JSON 답도 그대로 �
 # ======================================================================
 # ④ 버전 · 파일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 155')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.5')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.5.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 155')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.5.5')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.5.3')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)

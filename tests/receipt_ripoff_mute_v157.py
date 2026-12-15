@@ -125,6 +125,14 @@ check('css_item_row', '.aircitemrow{' in CSS and '.aircitemk{' in CSS and '.bagb
       '줄·체크박스·배지 모양')
 
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
+   실제 코드와 같은 폴백으로 한국어 기본값을 그대로 돌려준다 (v160T 가 있으면 그걸 쓴다) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
+
 var __store = {};
 var localStorage = {
   getItem: function(k){ return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
@@ -339,6 +347,12 @@ check('src_ripoff_short', 'at most 2 short lines' in RIPOFF, '2~3줄 안에')
 check('src_ripoff_read', 'speakText(clean, lang, null, { duck: true })' in RIPOFF, '답을 읽어 준다')
 
 HARNESS2 = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
 var __els = {};
 function el(id){
   var e = { id:id, hidden:false, value:'', textContent:'', title:'', children:[], _ev:{},
@@ -633,6 +647,12 @@ check('src_kotlin_pause', 'onPause' in kotlin and 'tts?.stop()' in kotlin
       'MainActivity.onPause 안전 가드')
 
 HARNESS4 = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
 var __els = {};
 function el(id){
   var e = { id:id, hidden:false, value:'', textContent:'', title:'', children:[], _ev:{},
@@ -755,6 +775,12 @@ check('run_shown', res4['shown_stops'] == 0, '돌아왔을 때는 건드리지 �
 
 # ---- ④-b 창을 닫은 뒤 늦게 온 AI 답은 읽지 않는다 ----
 HARNESS5 = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
 var __els = {};
 function el(id){
   var e = { id:id, hidden:false, value:'', textContent:'', dataset:{}, children:[], _ev:{},
@@ -848,9 +874,9 @@ check('run_ask_speak', res5['spoken'] == 1 and '카오산로드' in (res5['spoke
 # ⑤ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑤ 버전 · 문법]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 157')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.7')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 157')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.5.7')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.6.4')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 

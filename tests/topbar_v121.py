@@ -37,6 +37,14 @@ connect_block = grab('v119 ai-connect')
 top_labels_block = grab('v124 top labels')
 
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
+   실제 코드와 같은 폴백으로 한국어 기본값을 그대로 돌려준다 (v160T 가 있으면 그걸 쓴다) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
+
 /* ---------------- 가짜 localStorage ---------------- */
 var __store = {};
 var localStorage = {
@@ -366,8 +374,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 163' in gradle, 'v140 (versionCode 140)')
-check('src_ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.3.8')
+check('src_ver_code', 'versionCode = 164' in gradle, 'v140 (versionCode 140)')
+check('src_ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.3.8')
 
 print()
 if fails:

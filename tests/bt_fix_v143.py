@@ -208,11 +208,11 @@ check('kt_err_keeps_flow', 'emit("srError", "code" to code' in err and 'emit("sr
 # ======================================================================
 # ⑤ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 143')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.4.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 143')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.4.3')
 check('ver_code_old', 'versionCode = 142' not in gradle, '예전 142 아님')
 check('ver_name_old', 'versionName = "1.4.2"' not in gradle, '예전 1.4.2 아님')
-check('js_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.4.3')
+check('js_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.4.3')
 check('js_footer_old', 'June bee Version 1.4.2' not in html, '예전 1.4.2 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

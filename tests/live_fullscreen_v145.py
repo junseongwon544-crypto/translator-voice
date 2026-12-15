@@ -146,6 +146,14 @@ check('ai_pad_safe', bool(m) and int(m.group(2)) >= 40, '안전 여백 %s px' % 
 # ④ 동작 — quickjs 로 그대로 실행
 # =====================================================================
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
+   실제 코드와 같은 폴백으로 한국어 기본값을 그대로 돌려준다 (v160T 가 있으면 그걸 쓴다) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
+
 /* ---------- 가짜 DOM ---------- */
 var __els = {}, __made = 0, __drawn = 0;
 function mk(id){
@@ -373,15 +381,16 @@ check('src_ask_think', 'if(typeof liveFullVisible === \'function\' && liveFullVi
       'askAi 가 기다리는 동안 전체화면에도 안내')
 check('src_ask_ans', 'liveFullVisible()) liveFullSetText(cleanAns ||' in html,
       'askAi 의 답이 카메라 위 흰 글씨로도')
-check('src_ask_err', "liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));" in html,
+# v164: 실패 문구도 화면 언어 사전(V160_T connFailed)을 거친다
+check('src_ask_err', "liveFullSetText(v164T('connFailed', '연결에 실패했어요 · ') + aiErrorText(err));" in html,
       '연결 실패도 화면에 남긴다')
 
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

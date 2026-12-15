@@ -317,7 +317,7 @@ check('js_rec_web', 'function recStartWeb(){' in JSBLK and 'new window.MediaReco
 check('js_rec_web_guard', "toast('녹음 저장은 June bee 앱에서 돼요 · 웹에서는 브라우저 녹음만 돼요');" in JSBLK,
       '웹에서는 안전 안내')
 check('js_rec_web_stop', 'function recStopWeb(ms){' in JSBLK, '웹 녹음 멈춤')
-check('js_rec_perm_toast', "if(why.indexOf('perm') >= 0){ toast('마이크 권한을 허용해 주세요'); return false; }" in JSBLK,
+check('js_rec_perm_toast', "if(why.indexOf('perm') >= 0){ toast(v164T('micPermission', '마이크 권한을 허용해 주세요')); return false; }" in JSBLK,
       '권한 거부 안내')
 check('js_rec_keep', '// 창을 닫아도 녹음은 계속된다' in JSBLK, '창을 닫아도 녹음은 계속')
 check('js_rec_exposed', 'window.jbRec = { open: recOpen' in JSBLK, 'window.jbRec')
@@ -636,9 +636,9 @@ check('run_web_list', res['web_list'] == 0, '웹 목록은 빈 상태')
 # ⑧ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑧ 버전 · 문법]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 159')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.9')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 159')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.5.9')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.6.4')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 

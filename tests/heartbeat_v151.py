@@ -85,6 +85,10 @@ def func_src(src, name):
 
 
 HARNESS = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
 /* ---------------- 가짜 DOM ---------------- */
 function cls(){
   var c = {};
@@ -430,11 +434,11 @@ check('js_guard', "typeof paintHeartbeat === 'function'" in html and "typeof jbB
 for code in ('ko', 'en', 'th', 'ja', 'zh', 'vi', 'ru'):
     check('i18n_' + code, bool(re.search(r"\b%s: \{[^\n]*speakOn:'" % code, html)), 'UI_I18N %s speakOn' % code)
 check('i18n_ko_text', "speakOn:'🔊 읽는 중'" in html, '한국어는 읽는 중')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 152')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.5')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 152')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.5.5')
 check('ver_code_old', 'versionCode = 150' not in gradle, '예전 150 아님')
 check('ver_name_old', 'versionName = "1.5.0"' not in gradle, '예전 1.5.0 아님')
-check('ver_footer', 'June bee Version 1.6.3' in html, '푸터 1.5.1')
+check('ver_footer', 'June bee Version 1.6.4' in html, '푸터 1.5.1')
 check('ver_footer_old', 'June bee Version 1.5.0' not in html, '예전 1.5.0 표기 없음')
 
 if os.path.exists(ASSETS):

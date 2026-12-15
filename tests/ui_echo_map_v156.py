@@ -239,6 +239,12 @@ check('js_live_voice', 'liveFullAskText(got);' in func_src(html, 'liveFullVoiceA
 check('js_live_send', 'return liveFullAskText(q);' in LIVESEND, '질문 버튼 = 글 질문')
 
 HARNESS2 = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
 var __els = {};
 function mk(id){ var e = { id:id, value:'', textContent:'', hidden:false, title:'', focus:function(){}, addEventListener:function(){} }; __els[id] = e; return e; }
 function $(id){ return __els[id] || mk(id); }
@@ -622,9 +628,9 @@ check('run5_none', res5['none_stop'] == 1 and res5['none_cut'] == 0 and res5['no
 # ⑥ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑥ 버전 · 문법]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 156')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.6')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 156')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.5.6')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.6.4')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 

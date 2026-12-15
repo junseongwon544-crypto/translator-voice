@@ -301,6 +301,12 @@ check('src_fit_steps', 'var scales = [0.78, 0.62, 0.5, 0.42, 0.34];' in FIT_BLOC
 check('fit_max_chars', 'var AI_PHOTO_MAX_CHARS = 400000;' in FIT_BLOCK, 'base64 40만 자 상한')
 
 HARNESS_AI = r'''
+/* ==== v164 시험 도우미 — 화면 언어 사전(V160_T)은 이 시험에 넣지 않는다 (한국어 기본값 폴백) ==== */
+function v164T(k, d){ try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164F(k, v, d){ try{ if(typeof v160F === 'function') return v160F(k, v, d); }catch(e){} return (d == null) ? String(k) : d; }
+function v164Online(){ return true; }
+function v164OfflineText(){ return v164T('netOffline', '인터넷 연결을 확인해 주세요'); }
+function v164OfflineToast(){ return v164OfflineText(); }
 /* ---------- 가짜 DOM ---------- */
 var __els = {}, __made = 0, __drawn = 0;
 function mk(id){
@@ -696,9 +702,9 @@ check('ring_len_match', 'var AI_RING_LEN = 113.1;' in RING_BLOCK, '둘레 113.1 
 #  ④ 버전 · 파일 동일 · 문법
 # =====================================================================
 print('\n[④ 버전·문법]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

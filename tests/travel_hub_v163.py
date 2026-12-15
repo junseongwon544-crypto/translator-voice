@@ -109,9 +109,12 @@ check('blk_hub', len(HUB) > 20000, 'v163 블록 %d 바이트' % len(HUB))
 check('mk_row', 'id="aiTripRow3"' in AI_MK, '#aiTripRow3 격자')
 check('mk_row_in_modal', AI_MK.find('id="aiTripRow3"') > AI_MK.find('id="aiResultBox"'),
       '여행 비서 안 · 사진 결과 아래')
-for bid, txt in [('hubWeatherBtn', '🌤️ 지금 여기 날씨'), ('hubTipBtn', '💵 팁 · 에티켓'),
-                 ('hubAirportBtn', '🛫 공항 혼잡도'), ('hubChatBtn', '💬 여행자 수다방')]:
+# v164: 오른쪽 아래 칸은 반반이라 글자를 짧게 — 긴 이름은 title 로 (💵 팁 · 에티켓 / 💬 여행자 수다방)
+for bid, txt in [('hubWeatherBtn', '🌤️ 지금 여기 날씨'), ('hubTipBtn', '💵 팁'),
+                 ('hubAirportBtn', '🛫 공항 혼잡도'), ('hubChatBtn', '💬 수다방')]:
     check('mk_' + bid, ('id="%s"' % bid) in AI_MK and txt in AI_MK, txt)
+check('mk_tip_title', '나라별 팁 · 에티켓' in AI_MK, '💵 팁 의 긴 이름은 title')
+check('mk_chat_title', '여행자 수다방 · 한국어는 카카오톡' in AI_MK, '💬 수다방 의 긴 이름은 title')
 check('mk_four', AI_MK.count('id="hub') == 4, '버튼 4개')
 check('mk_wx', 'id="weatherModal"' in WX_MK and 'id="weatherCountrySel"' in WX_MK, '날씨 창 + 나라 선택')
 check('mk_wx_gps', 'id="weatherPlace"' in WX_MK and 'id="weatherRefreshBtn"' in WX_MK, '📍 지금 위치 · 🔄 새로고침')
@@ -588,9 +591,9 @@ for sel in ['.promodal', '.modal', '.sheet', '.mapdrawer', '#bigShowModal', '#ph
 # ⑦ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 163' in gradle, 'versionCode 163')
-check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.6.3')
-check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
+check('ver_code', 'versionCode = 164' in gradle, 'versionCode 163')
+check('ver_name', 'versionName = "1.6.4"' in gradle, 'versionName 1.6.3')
+check('ver_footer', 'June bee Version 1.6.4' in html, '하단 June bee Version 1.6.4')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 
