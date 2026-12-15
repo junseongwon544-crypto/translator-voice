@@ -142,6 +142,9 @@ check('js_paint_clear', PAINT.find('if(!e){') >= 0 and PAINT[PAINT.find('if(!e){
 check('js_close_hook', 'taxiMapClear' in CLOSE, '택시 창을 닫으면 지도도 접는다')
 check('js_guard', "typeof taxiMapPreview === 'function'" in PAINT and "typeof taxiMapClear === 'function'" in CLOSE,
       '다른 검사(블록만 실행)에서도 안전하게')
+OPEN = func_src(html, 'taxiOpen')
+check('js_open_hook', 'taxiMapPreview(taxiLast.addr || taxiLast.place)' in OPEN,
+      '같은 예약으로 다시 열면 접어 둔 미리보기를 되살린다')
 
 # ======================================================================
 # ④ 7개 국어 — 목적지 위치 확인 · 전체화면 지도
@@ -254,6 +257,11 @@ t('closed_hidden', __els.taxiMapWrap.hidden);
 t('closed_src', __els.taxiMapFrame.src);
 t('closed_q', taxiMapQ);
 
+/* ---- 닫았다가 같은 예약으로 다시 열면 미리보기가 되살아난다 ---- */
+t('reopen_ret', taxiOpen('TH'));
+t('reopen_shown', __els.taxiMapWrap.hidden);
+t('reopen_src', __els.taxiMapFrame.src);
+
 /* ---- 새 사진을 고르면(카드 비우기) 지도도 접힌다 ---- */
 taxiLast = p;
 taxiPaintCard();
@@ -314,6 +322,9 @@ check('run_full_place', res['full_place'] is True and pcalls == [['map', 'Jomtie
 check('run_closed', res['reopen_hidden'] is False and res['closed_hidden'] is True
       and res['closed_src'] in ('', 'about:blank') and res['closed_q'] == '',
       '닫으면 접고 iframe 을 비운다')
+check('run_reopen', res['reopen_ret'] is True and res['reopen_shown'] is False
+      and 'q=123%20Sukhumvit%20Rd%2C%20Bangkok' in res['reopen_src'],
+      '다시 열면 같은 주소로 되살아난다')
 check('run_newphoto', res['newphoto_hidden'] is True and res['newphoto_src'] in ('', 'about:blank'),
       '새 사진을 고르면 접는다')
 check('run_again', res['again'] is True and res['again_hidden'] is False

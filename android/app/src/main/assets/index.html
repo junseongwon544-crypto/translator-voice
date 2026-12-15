@@ -15730,6 +15730,8 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('taxiOpen'); }catch(e){}
     taxiPaint();
     taxiWatchGeo();
+    // v162: 창을 닫을 때 접어 둔 지도 미리보기를, 같은 예약으로 다시 열면 그대로 되살린다
+    if(typeof taxiMapPreview === 'function' && taxiLast){ try{ taxiMapPreview(taxiLast.addr || taxiLast.place); }catch(mapErr){} }
     return true;
   }
   function taxiClose(){
