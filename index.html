@@ -1245,6 +1245,19 @@ window.addEventListener('unhandledrejection', function(e){
   #taxiSpeakBtn{border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}
   #taxiMapBtn{width:100%;min-height:46px;border:0;border-radius:13px;background:#16a34a;color:#fff;
     font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+  /* ---- v162: 🗺️ 택시 창 아래 지도 미리보기 ---- */
+  #taxiMapWrap{margin:0 0 10px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+    background:var(--card)}
+  #taxiMapWrap[hidden]{display:none}
+  #taxiMapHead2{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--soft);
+    border-bottom:1px solid var(--line)}
+  #taxiMapHeadLabel{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;color:var(--ink);
+    line-height:1.3;overflow-wrap:anywhere}
+  #taxiMapFullBtn{flex:0 0 auto;min-height:34px;padding:0 10px;border:1.5px solid var(--accent);
+    border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12px;
+    font-weight:900;white-space:nowrap;cursor:pointer}
+  #taxiMapFullBtn:active{filter:brightness(.94)}
+  #taxiMapFrame{display:block;width:100%;height:220px;border:0;background:var(--fill)}
   /* ==== v161 📋 예약 캡처 자동 복사 — tests/taxi_autocopy_v161.py 가 이 블록을 그대로 확인한다 ====
      AI 가 [TAXI: 목적지 | 주소] 를 읽자마자 클립보드에 넣고, 카드 맨 위 초록 배지로
      "'호텔명' 복사됨! 택시 앱 목적지에 붙여넣기 하세요" 라고 알린다. 호텔명과 주소가 다르면 두 버튼을 나란히. */
@@ -1658,7 +1671,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.1' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v161 에서 1.6.1 로 올림) -->
+       · 'June bee Version 1.6.2' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1666,7 +1679,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.1</div>
+    <div class="footver">June bee Version 1.6.2</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2309,6 +2322,15 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" id="taxiSpeakBtn">🔊 읽어 주기</button>
       </div>
       <button type="button" id="taxiMapBtn">🗺️ 지도 열기</button>
+    </div>
+    <!-- v162: 🗺️ 목적지 지도 미리보기 — 예약 캡처에서 주소를 읽으면 결과 카드 바로 아래에 뜬다 -->
+    <div id="taxiMapWrap" hidden>
+      <div id="taxiMapHead2">
+        <span id="taxiMapHeadLabel">🗺️ 목적지 위치 확인</span>
+        <button type="button" id="taxiMapFullBtn">⛶ 전체화면 지도</button>
+      </div>
+      <iframe id="taxiMapFrame" title="목적지 지도" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </div>
   <div id="taxiBar">
@@ -3024,6 +3046,9 @@ window.addEventListener('unhandledrejection', function(e){
     taxiBig:{ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大显示', th:'📺 ดูแบบใหญ่', vi:'📺 Xem lớn', es:'📺 Ver en grande'},
     taxiSpeak:{ko:'🔊 읽어 주기', en:'🔊 Read it out', ja:'🔊 読み上げ', zh:'🔊 朗读', th:'🔊 อ่านให้ฟัง', vi:'🔊 Đọc lên', es:'🔊 Leer en voz alta'},
     taxiMap:{ko:'🗺️ 지도 열기', en:'🗺️ Open the map', ja:'🗺️ 地図を開く', zh:'🗺️ 打开地图', th:'🗺️ เปิดแผนที่', vi:'🗺️ Mở bản đồ', es:'🗺️ Abrir el mapa'},
+    taxiMapHead:{ko:'🗺️ 목적지 위치 확인', en:'🗺️ Destination on the map', ja:'🗺️ 目的地の場所を確認', zh:'🗺️ 查看目的地位置', th:'🗺️ ดูตำแหน่งปลายทาง', vi:'🗺️ Xem vị trí điểm đến', es:'🗺️ Ver el destino en el mapa'},
+    taxiMapFull:{ko:'⛶ 전체화면 지도', en:'⛶ Full-screen map', ja:'⛶ 全画面地図', zh:'⛶ 全屏地图', th:'⛶ แผนที่เต็มจอ', vi:'⛶ Bản đồ toàn màn hình', es:'⛶ Mapa a pantalla completa'},
+    taxiMapAlt:{ko:'목적지 지도', en:'Destination map', ja:'目的地の地図', zh:'目的地地图', th:'แผนที่ปลายทาง', vi:'Bản đồ điểm đến', es:'Mapa del destino'},
     /* v161 📋 예약 캡처 자동 복사 — AI 가 목적지를 읽자마자 클립보드에 넣고 붙여넣기 안내 */
     taxiCopyNameDone:{ko:"📋 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", en:"📋 Copied '{v}'! Paste it into the destination in your taxi app", ja:"📋 「{v}」をコピーしました！タクシーアプリの行き先に貼り付けてください", zh:"📋 已复制「{v}」！请粘贴到打车软件的目的地栏", th:"📋 คัดลอก '{v}' แล้ว! ไปวางในช่องจุดหมายของแอปแท็กซี่", vi:"📋 Đã sao chép '{v}'! Dán vào ô điểm đến trong ứng dụng taxi", es:"📋 ¡Copiado '{v}'! Pégalo en el destino de tu app de taxi"},
     taxiCopyAddrDone:{ko:"📋 주소 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", en:"📋 Address copied '{v}'! Paste it into the destination in your taxi app", ja:"📋 住所「{v}」をコピーしました！タクシーアプリの行き先に貼り付けてください", zh:"📋 已复制地址「{v}」！请粘贴到打车软件的目的地栏", th:"📋 คัดลอกที่อยู่ '{v}' แล้ว! ไปวางในช่องจุดหมายของแอปแท็กซี่", vi:"📋 Đã sao chép địa chỉ '{v}'! Dán vào ô điểm đến trong ứng dụng taxi", es:"📋 ¡Dirección copiada '{v}'! Pégala en el destino de tu app de taxi"},
@@ -3354,6 +3379,10 @@ window.addEventListener('unhandledrejection', function(e){
     txt('taxiBigBtn', 'taxiBig');
     txt('taxiSpeakBtn', 'taxiSpeak');
     txt('taxiMapBtn', 'taxiMap');
+    txt('taxiMapHeadLabel', 'taxiMapHead');       // v162: 🗺️ 목적지 위치 확인 · ⛶ 전체화면 지도
+    txt('taxiMapFullBtn', 'taxiMapFull');
+    tip('taxiMapFullBtn', 'taxiMapFull');
+    tip('taxiMapFrame', 'taxiMapAlt');
     txt('taxiCloseBtn', 'xClose');
     alt('taxiPic', 'taxiShot');
     /* v161 📋 예약 캡처 자동 복사 버튼 — 떠 있는 배지 문구는 taxiCopyRepaint 가 다시 그린다 */
@@ -15708,6 +15737,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(taxiWatch){ try{ clearInterval(taxiWatch); }catch(e){} taxiWatch = null; }
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('taxiClose'); }catch(e){}
     if(m) m.hidden = true;
+    if(typeof taxiMapClear === 'function'){ try{ taxiMapClear(); }catch(mapErr){} }   // v162: 닫으면 지도도 접는다
     try{ document.body.classList.remove('taxiOpen'); }catch(e){}
     return true;
   }
@@ -15782,6 +15812,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(!card) return false;
     if(!e){
       card.hidden = true;
+      if(typeof taxiMapClear === 'function'){ try{ taxiMapClear(); }catch(mapErr){} }   // v162: 새 사진을 고르면 지도도 접는다
       // v161: 새 사진을 고르거나 읽지 못했으면 복사 배지·버튼도 같이 지운다
       try{ if(typeof taxiCopyReset === 'function') taxiCopyReset(); }catch(eR){}
       return false;
@@ -15791,6 +15822,8 @@ window.addEventListener('unhandledrejection', function(e){
     taxiSayBox('taxiSay2', '💰 ' + (e.say2 || ''), taxiVt('taxiSay2', '얼마예요? 미터기 켜 주세요'));
     if($('taxiSay2')) $('taxiSay2').hidden = !e.say2;
     card.hidden = false;
+    // v162: 주소를 읽었으면 카드 바로 아래에 지도 미리보기를 같이 띄운다
+    if(typeof taxiMapPreview === 'function'){ try{ taxiMapPreview(e.addr || e.place); }catch(mapErr){} }
     // v161: 호텔명과 주소가 다르면 📋 호텔명 복사 · 📋 주소 복사 두 버튼을 나란히
     try{ if(typeof taxiCopyPaintBtns === 'function') taxiCopyPaintBtns(); }catch(eB){}
     return true;
@@ -15913,6 +15946,64 @@ window.addEventListener('unhandledrejection', function(e){
       parse:taxiParse, prompt:taxiShotPrompt, installed:taxiInstalled };
   }catch(e){}
   /* ==== /v158 🚕 택시 ==== */
+
+  /* ==== v162 🗺️ 택시 창 아래 지도 미리보기 + 전체화면 지도 ====
+     준 요청(2026-12-16) "1번으로"
+       → 택시 창 안에서 위에는 자동 복사 + 택시 앱 열기 / 아고다 캡처 결과,
+         바로 아래에는 우리 앱 지도 미리보기가 같이 뜨고 전체화면 지도 열기도 가능!
+     · [TAXI: 목적지 | 주소 | …] 를 읽자마자 #taxiMapWrap(인라인 미리보기)을 펴고
+       #taxiMapFrame 에 maps.google.com/maps?q=주소&z=16&output=embed 를 바로 건다 (앱 안에서 그대로 보인다)
+     · 머리줄 — 왼쪽 🗺️ 목적지 위치 확인 · 오른쪽 ⛶ 전체화면 지도 → aiOpenMap(q, 1500)
+       (택시 창 z-index 1390 보다 위에서 열린다 · v158 taxiMap 과 같은 방식)
+     · 택시 창을 닫거나(taxiClose) 새 사진을 고르면(taxiAttach → taxiPaintCard) iframe 을 비우고 접는다
+       — 지도가 뒤에서 계속 돌지 않는다
+     tests/taxi_map_preview_v162.py 가 이 블록을 그대로 실행해 검사한다 */
+  var taxiMapQ = '';
+  function taxiMapUrl(q){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query) return '';
+    return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=16&output=embed';
+  }
+  function taxiMapTarget(e){
+    var x = e || (typeof taxiLast !== 'undefined' ? taxiLast : null);
+    if(!x) return '';
+    return String(x.addr || x.place || '').replace(/\s+/g, ' ').trim();
+  }
+  function taxiMapPreview(q){
+    var wrap = $('taxiMapWrap'), fr = $('taxiMapFrame');
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!wrap || !fr) return false;
+    if(!query) return taxiMapClear();
+    var url = taxiMapUrl(query);
+    if(!url) return taxiMapClear();
+    taxiMapQ = query;
+    if(String(fr.src || '') !== url) fr.src = url;
+    wrap.hidden = false;
+    // 카드 아래에 붙어 있어 화면 밖일 수 있으니, 새 주소일 때만 살짝 보이게 끌어온다
+    try{ if(typeof wrap.scrollIntoView === 'function') wrap.scrollIntoView({ block:'nearest' }); }catch(scrollErr){}
+    return true;
+  }
+  function taxiMapHide(){
+    var wrap = $('taxiMapWrap');
+    if(wrap) wrap.hidden = true;
+    return true;
+  }
+  function taxiMapClear(){                  // 창을 닫거나 새 사진을 고를 때 — 지도를 비우고 접는다
+    taxiMapQ = '';
+    var fr = $('taxiMapFrame');
+    if(fr){
+      try{ if(fr.removeAttribute) fr.removeAttribute('src'); }catch(e){}
+      try{ fr.src = 'about:blank'; }catch(e2){}
+    }
+    return taxiMapHide();
+  }
+  function taxiMapFull(){
+    var q = taxiMapQ || taxiMapTarget(taxiLast);
+    if(!q){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
+    try{ return !!aiOpenMap(q, 1500); }catch(err){ return false; }
+  }
+  if($('taxiMapFullBtn')) $('taxiMapFullBtn').addEventListener('click', taxiMapFull);
+  /* ==== /v162 🗺️ 택시 지도 미리보기 ==== */
 
   /* ==== v161 📋 택시 예약 캡처 자동 복사 — tests/taxi_autocopy_v161.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16) "이 화면에서 캡처 사진 불러오면 호텔 이름이나 주소가 자동 복사되고

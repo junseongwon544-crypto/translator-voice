@@ -622,9 +622,9 @@ check('run5_none', res5['none_stop'] == 1 and res5['none_cut'] == 0 and res5['no
 # ⑥ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑥ 버전 · 문법]')
-check('ver_code', 'versionCode = 161' in gradle, 'versionCode 156')
-check('ver_name', 'versionName = "1.6.1"' in gradle, 'versionName 1.5.6')
-check('ver_footer', 'June bee Version 1.6.1' in html, '하단 June bee Version 1.6.1')
+check('ver_code', 'versionCode = 162' in gradle, 'versionCode 156')
+check('ver_name', 'versionName = "1.6.2"' in gradle, 'versionName 1.5.6')
+check('ver_footer', 'June bee Version 1.6.2' in html, '하단 June bee Version 1.6.2')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 

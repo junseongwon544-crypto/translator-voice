@@ -636,9 +636,9 @@ check('run_web_list', res['web_list'] == 0, '웹 목록은 빈 상태')
 # ⑧ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑧ 버전 · 문법]')
-check('ver_code', 'versionCode = 161' in gradle, 'versionCode 159')
-check('ver_name', 'versionName = "1.6.1"' in gradle, 'versionName 1.5.9')
-check('ver_footer', 'June bee Version 1.6.1' in html, '하단 June bee Version 1.6.1')
+check('ver_code', 'versionCode = 162' in gradle, 'versionCode 159')
+check('ver_name', 'versionName = "1.6.2"' in gradle, 'versionName 1.5.9')
+check('ver_footer', 'June bee Version 1.6.2' in html, '하단 June bee Version 1.6.2')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 
