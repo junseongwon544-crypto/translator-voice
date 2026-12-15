@@ -19,7 +19,7 @@
      · 📷 다시 찍기 = 사진을 비우고 카메라를 다시 연다
      · ✕ 닫기 = 창을 닫고 여행 비서(#aiModal)로 돌아간다 · 실패해도 창은 열려 있어 바로 다시 찍는다
   ⑤ 가격 — 현지 통화 그대로 + 모국 통화 어림값 두 줄
-  ⑥ 버전 142 / 1.4.2 · 하단 표기 · index.html == assets/index.html · esprima 문법
+  ⑥ 버전 143 / 1.4.3 · 하단 표기 · index.html == assets/index.html · esprima 문법
 
   python3 tests/menu_fullscreen_v142.py [index.html 경로]
 """
@@ -480,9 +480,9 @@ check('fnt_label_kept', '>📺 전체화면</button>' in html and "bigLabel:'�
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 142' in gradle, 'versionCode 142')
-check('ver_name', 'versionName = "1.4.2"' in gradle, 'versionName 1.4.2')
-check('ver_footer', 'June bee Version 1.4.2' in html, '하단 June bee Version 1.4.2')
+check('ver_code', 'versionCode = 143' in gradle, 'versionCode 142')
+check('ver_name', 'versionName = "1.4.3"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.4.3' in html, '하단 June bee Version 1.4.3')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

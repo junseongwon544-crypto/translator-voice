@@ -17,7 +17,7 @@
   ④ 링크 — 모두 https 이고 12Go · 아고다 · 그랩 · klOOK 등 실제 사이트 주소
   ⑤ GPS — 이미 잡아 둔 지금 나라(fx_geo_v1 / transit_geo_v1)가 맨 앞 + "📍 지금 여기"
   ⑥ 열기 — 앱에서는 AND.openExternalUrl, 아니면 window.open, http·javascript: 주소는 거부
-  ⑦ 사용설명서 7번 · 버전 142 / 1.4.2 · 하단 표기 · index.html == assets/index.html · esprima
+  ⑦ 사용설명서 7번 · 버전 143 / 1.4.3 · 하단 표기 · index.html == assets/index.html · esprima
 
   python3 tests/transit_v141.py [index.html 경로]
 """
@@ -427,9 +427,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 142' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.4.2"' in gradle, 'versionName 1.4.2')
-check('ver_footer', 'June bee Version 1.4.2' in html, '하단 June bee Version 1.4.2')
+check('ver_code', 'versionCode = 143' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.4.3"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.4.3' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

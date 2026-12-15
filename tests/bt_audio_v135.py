@@ -23,8 +23,8 @@
      · 녹음 시작 전 SCO 링크가 열릴 때까지(최대 250ms) 기다린다 — 무음 PCM 방지.
   ③ index.html
      · `Native.setBluetoothKeep` 다리 + 자동 대화/AI 음성 대화에서 btKeep(true/false) 호출.
-     · 하단 표기 `June bee Version 1.4.2`.
-  ④ 버전 142 / 1.4.2 · index.html == assets/index.html · esprima 문법.
+     · 하단 표기 `June bee Version 1.4.3`.
+  ④ 버전 143 / 1.4.3 · index.html == assets/index.html · esprima 문법.
 
   python3 tests/bt_audio_v135.py [index.html 경로]
 """
@@ -219,7 +219,7 @@ js_on = body_of(html, 'Native.setBluetoothPreferred = function(on)')
 check('js_pref_wrapper', 'setBluetoothPreferred' in js_on, '이어폰 우선 설정 그대로')
 
 # 하단 버전 표기
-check('js_footer_version', 'June bee Version 1.4.2' in html, '하단 June bee Version 1.4.2')
+check('js_footer_version', 'June bee Version 1.4.3' in html, '하단 June bee Version 1.4.3')
 check('js_footer_old_gone', 'June bee Version 1.0' not in html, '예전 1.0 표기 없음')
 
 # 설명서 9번에 음악 공존 안내
@@ -230,8 +230,8 @@ check('js_help_auto_pause', '음악이 잠시 멈춰요' in html, '자동 모드
 # ======================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 142' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.2"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 143' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.3"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 134' not in gradle, '예전 134 아님')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

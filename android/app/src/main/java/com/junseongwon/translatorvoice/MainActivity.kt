@@ -149,6 +149,9 @@ class MainActivity : Activity() {
     //   A2DP 음악이 계속 멈춘다 — 그래서 평소에는 MODE_NORMAL 로 두고, 듣기 시작할 때만 켠다.
     @Volatile private var btSessionActive = false      // 지금 이어폰 통화(SCO) 라우팅이 걸려 있는지
     @Volatile private var btKeepSession = false        // 자동 대화·AI 음성 대화: 턴 사이에도 유지 (페이지가 알려 준다)
+    // v143: 이번 듣기에서 이어폰 마이크를 '새로' 켰는지 (cold start) — 그러면 SCO 링크가 실제로
+    //   열릴 때까지 기다린 뒤에 '듣는 중'을 켠다 (앞 몇 단어가 잘려 나가던 문제).
+    @Volatile private var btColdStart = false
     // ---- v135: 오디오 포커스 ----
     //  자동 대화·AI 음성 대화에서는 AUDIOFOCUS_GAIN 으로 다른 앱의 음악을 확실히 멈춰 두고(음악 공존 없음),
     //  수동 모드에서 잠깐 말할 때는 GAIN_TRANSIENT_EXCLUSIVE 로 짧게만 가져갔다가 다 들으면 바로 돌려준다.
@@ -168,7 +171,16 @@ class MainActivity : Activity() {
         const val REQ_MEDIA = 1002
         const val REQ_BT = 2002
         // v135: 이어폰 통화(SCO) 링크가 열릴 때까지 녹음을 조금 미룬다 (무음 PCM 방지)
-        const val BT_SETTLE_MS = 150L
+        // v143: 150ms 로는 링크가 열리기 전에 '듣는 중'을 켜서 앞 단어가 잘렸다 — 실제 링크를 기다린다
+        //   · BT_SCO_WAIT_MS   : 새로 이어폰 마이크를 켠 턴, 통신 장치가 붙을 때까지 폴링하는 최대 시간
+        //   · BT_SCO_POLL_MS   : 그 폴링 간격
+        //   · BT_STABILIZE_MS  : 링크가 붙은 뒤 한 번 더 주는 안정화 시간 (첫 음절이 잘리지 않게)
+        //   · BT_SETTLE_MS     : 블루투스 중 인식기를 destroy 한 뒤 새 인스턴스를 만드는 간격
+        const val BT_SCO_WAIT_MS = 850L
+        const val BT_SCO_POLL_MS = 50L
+        const val BT_SETTLE_MS = 220L
+        const val BT_STABILIZE_MS = 250L
+        const val SR_REUSE_MS = 90L
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
@@ -1683,6 +1695,36 @@ class MainActivity : Activity() {
         // v135: 수동 모드의 짧은 듣기 — 듣는 동안에만 오디오 포커스를 잠깐 가져갔다가(음악 잠시 멈춤)
         //   다 들으면 바로 돌려준다 (자동 대화·AI 음성 대화는 setBluetoothKeep 이 상시 포커스를 맡는다)
         if (!btKeepSession) requestAudioFocus(permanent = false)
+
+        // v143: 이번에 이어폰 마이크를 '새로' 켰으면(cold start) 실제 블루투스 통화(SCO) 링크가
+        //   열릴 때까지 기다린 뒤에 '듣는 중'을 켠다. 예전에는 링크가 열리기 전에 듣기를 걸어
+        //   이어폰에서 앞 소리 몇 단어가 잘려 나갔다. 이미 열려 있던 턴(자동 대화 이어 듣기)은 기다리지 않는다.
+        if (btColdStart && WhisperSpeech.bluetoothMic) {
+            Log.i(TAG, "이어폰 마이크 새로 켬 → SCO 링크를 기다린 뒤 듣기 시작")
+            Thread({
+                waitForBluetoothCommLink(BT_SCO_WAIT_MS)
+                try {
+                    Thread.sleep(BT_STABILIZE_MS)       // 링크가 붙은 뒤 한 번 더 쉬어 간다
+                } catch (e: InterruptedException) {
+                    return@Thread
+                }
+                ui.post {
+                    if (gen != srGeneration) return@post   // 그사이 취소·새 듣기 → 버린다
+                    startListenNow(gen, langTag, continuing, wantInterim)
+                }
+            }, "bt-sco-wait").start()
+            return
+        }
+
+        startListenNow(gen, langTag, continuing, wantInterim)
+    }
+
+    /**
+     * v143: 실제로 듣기를 거는 자리. 이어폰 마이크가 확실히 열린 뒤에만 불리므로
+     * 화면의 `🎙️ 듣는 중` 표시와 인식 시작이 동시에 이뤄진다.
+     */
+    private fun startListenNow(gen: Int, langTag: String, continuing: Boolean, wantInterim: Boolean) {
+        if (gen != srGeneration) return
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
 
@@ -1757,32 +1799,9 @@ class MainActivity : Activity() {
         }
 
         val existing = recognizer
-        val r: SpeechRecognizer
-        var fresh = false
-        if (existing == null) {
-            val made = createRecognizer()
-            if (made == null) {
-                if (hasMic() && whisperReady()) {
-                    recognizerUnavailable = true
-                    fallbackToWhisper("create_failed")
-                    return
-                }
-                emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
-                emit("srEnd")
-                return
-            }
-            r = made
-            fresh = true                 // 방금 만든 인식기 — 여기에 cancel() 을 걸면 MIUI/HyperOS 에서 ERROR_CLIENT 가 난다
-        } else {
-            r = existing
-        }
-        recognizer = r
         srContinuing = continuing
         srWantInterim = wantInterim
-        r.setRecognitionListener(listenerFor(gen))
-        // v135: 이어폰 마이크면 통화(SCO) 링크가 실제로 열린 뒤에 듣기를 시작한다 (무음으로 듣는 일 방지)
-        val startDelay = if (fresh) 0L else 90L
-
+        // (v143: 이어폰은 beginListen 에서 SCO 링크가 열린 뒤에 이 함수가 불린다 — 여기서 또 기다리지 않는다)
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
         // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         val silenceMs = whisperSilenceMs.toLong().coerceIn(450L, 2000L)
@@ -1804,13 +1823,43 @@ class MainActivity : Activity() {
             }
         }
 
-        // 이미 쓰던 인식기만 정리한다 (방금 만든 것은 건드리지 않는다)
-        if (!fresh) {
+        // v143: 이어폰(통화) 마이크로 듣는 중에는 쓰던 인식기를 cancel() 로 급히 재사용하지 않는다.
+        //   SCO 세션 위에서 재사용하면 인식기 내부 오디오 세션이 꼬여
+        //   ERROR_AUDIO · ERROR_RECOGNIZER_BUSY · no-speech 가 끝없이 반복된다
+        //   (자동 모드에서 '음성 인식이 안 돼' 의 원인) — 깨끗이 버리고 220ms 뒤 새로 만들어 건다.
+        if (existing != null && WhisperSpeech.bluetoothMic) {
+            recognizer = null
             try {
-                r.cancel()
+                existing.setRecognitionListener(null)
             } catch (e: Exception) {
                 // 무시
             }
+            try {
+                existing.destroy()
+            } catch (e: Exception) {
+                // 무시
+            }
+            ui.postDelayed({
+                if (gen != srGeneration) return@postDelayed
+                startNewRecognizer(gen, intent)
+            }, BT_SETTLE_MS)
+            return
+        }
+
+        if (existing == null) {
+            // 방금 만드는 인식기 — 여기에 cancel() 을 걸면 MIUI/HyperOS 에서 ERROR_CLIENT 가 난다
+            startNewRecognizer(gen, intent)
+            return
+        }
+
+        // 폰·유선 마이크: 쓰던 인식기를 그대로 다시 건다
+        val r = existing
+        recognizer = r
+        r.setRecognitionListener(listenerFor(gen))
+        try {
+            r.cancel()
+        } catch (e: Exception) {
+            // 무시
         }
         ui.postDelayed({
             if (gen != srGeneration) return@postDelayed
@@ -1819,7 +1868,34 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
             }
-        }, if (WhisperSpeech.bluetoothMic) maxOf(startDelay, BT_SETTLE_MS) else startDelay)
+        }, SR_REUSE_MS)
+    }
+
+    /**
+     * v143: 새 SpeechRecognizer 를 만들어 곷바로 건다.
+     *  · 블루투스(통화) 중이면 listenWithRecognizer 가 쓰던 인식기를 destroy 한 뒤 220ms 뒤에 부른다
+     *  · 그 외(처음 만들 때)는 그대로 부른다
+     */
+    private fun startNewRecognizer(gen: Int, intent: Intent) {
+        if (gen != srGeneration) return
+        val made = createRecognizer()
+        if (made == null) {
+            if (hasMic() && whisperReady()) {
+                recognizerUnavailable = true
+                fallbackToWhisper("create_failed")
+                return
+            }
+            emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
+            emit("srEnd")
+            return
+        }
+        recognizer = made
+        made.setRecognitionListener(listenerFor(gen))
+        try {
+            made.startListening(intent)
+        } catch (e: Exception) {
+            emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
+        }
     }
 
     private fun createRecognizer(): SpeechRecognizer? = try {
@@ -1877,6 +1953,23 @@ class MainActivity : Activity() {
 
         override fun onError(error: Int) {
             if (gen != srGeneration) return
+            // v143: 자동 모드에서 오디오 세션이 꼬였을 때(ERROR_AUDIO · ERROR_RECOGNIZER_BUSY)는
+            //   반쫀 인식기를 걷어내 둔다 — 다음 턴은 깨끗한 새 인스턴스로 시작되어 스스로 복구된다.
+            if (error == SpeechRecognizer.ERROR_AUDIO || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+                val dead = recognizer
+                recognizer = null
+                try {
+                    dead?.setRecognitionListener(null)
+                } catch (e: Exception) {
+                    // 무시
+                }
+                try {
+                    dead?.destroy()
+                } catch (e: Exception) {
+                    // 무시
+                }
+                Log.w(TAG, "인식기 오디오 오류($error) → 인식기를 버리고 다음 턴에 새로 만든다")
+            }
             // 이어 듣기 중 "말이 없었음"은 오류가 아니라 다음 차례다.
             // whisper 로 넘어가지 않고 구글 인식기를 조용히 다시 건다 (느린 whisper 에 갇히지 않게).
             if (srContinuing &&
@@ -2135,18 +2228,20 @@ class MainActivity : Activity() {
      *  · API 31+ : MODE_IN_COMMUNICATION + setCommunicationDevice(이어폰)
      *  · API <31 : startBluetoothSco + isBluetoothScoOn + MODE_IN_COMMUNICATION
      *  · 이미 켜져 있으면(자동 대화·AI 음성 대화: btKeepSession) 그대로 둔다.
+     *  · v143: btSessionActive 가 true 여도 실제 통신 장치가 이어폰인지 다시 본다 — 풀렸으면 다시 잡는다.
+     *  · 이번에 새로 켰으면(cold start) btColdStart = true — beginListen 이 SCO 링크를 기다린 뒤 듣기를 건다.
      * WhisperSpeech 는 bluetoothMic 를 보고 AudioRecord 소스를 VOICE_COMMUNICATION 으로 바꾸고
      * 이어폰 입력 장치를 setPreferredDevice 로 직접 지정한다.
      * 돌려주는 값: 이번에 이어폰 마이크로 듣는지 (SCO 링크가 열릴 때까지 조금 기다리는 데 쓴다).
      */
     private fun acquireBluetoothMic(): Boolean {
+        btColdStart = false
         if (!btPreferred) {
             WhisperSpeech.bluetoothMic = false
             return false
         }
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         if (am == null) return false
-        if (btSessionActive && WhisperSpeech.bluetoothMic) return true
         if (!bluetoothEnabled()) {                 // 폰 블루투스가 꺼져 있으면 이어폰이 없다
             WhisperSpeech.bluetoothMic = false
             return false
@@ -2157,22 +2252,38 @@ class MainActivity : Activity() {
                     WhisperSpeech.bluetoothMic = false
                     return false
                 }
+                // v143: btSessionActive 가 true 여도 실제 통신 장치가 아직/지금 이어폰인지 다시 본다
+                //   — 전화나 다른 앱이 가져가거나 시스템이 풀어 버리면 플래그만 남고 마이크가 죽는다.
+                if (btSessionActive && WhisperSpeech.bluetoothMic && isBluetoothCommOpen(am)) {
+                    Log.i(TAG, "이어폰 마이크 이미 열려 있음 → 대기 없이 듣기")
+                    return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
+                }
                 val dev = am.availableCommunicationDevices.firstOrNull {
                     it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                         it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
                 }
                 if (dev == null) {                 // 연결된 이어폰이 없다
                     WhisperSpeech.bluetoothMic = false
+                    btSessionActive = false
                     return false
                 }
                 am.mode = AudioManager.MODE_IN_COMMUNICATION
                 val ok = am.setCommunicationDevice(dev)
                 btSessionActive = true
                 WhisperSpeech.bluetoothMic = ok
+                // v143: 이번에 새로 켰으면(cold start) 실제 SCO 링크가 열릴 때까지 기다려야 한다
+                btColdStart = ok
                 // 수동 모드의 짧은 듣기 — 일시적으로만 포커스를 가져가고 다 들으면 바로 돌려준다
                 if (!btKeepSession) requestAudioFocus(permanent = false)
                 Log.i(TAG, "이어폰 마이크 켬: ${dev.productName} set=$ok")
                 return ok
+            }
+            // v143: API <31 도 이미 열려 있으면 바로 듣는다
+            @Suppress("DEPRECATION")
+            val scoOn = am.isBluetoothScoOn
+            if (btSessionActive && WhisperSpeech.bluetoothMic && scoOn) {
+                Log.i(TAG, "이어폰 마이크 이미 열려 있음(SCO) → 대기 없이 듣기")
+                return true
             }
             @Suppress("DEPRECATION")
             am.isBluetoothScoOn = true
@@ -2181,6 +2292,7 @@ class MainActivity : Activity() {
             am.mode = AudioManager.MODE_IN_COMMUNICATION
             btSessionActive = true
             WhisperSpeech.bluetoothMic = true
+            btColdStart = true                 // 새로 켰다 — SCO 링크를 기다린다
             if (!btKeepSession) requestAudioFocus(permanent = false)
             Log.i(TAG, "이어폰 마이크 켬 (SCO)")
             return true
@@ -2189,6 +2301,48 @@ class MainActivity : Activity() {
             Log.w(TAG, "이어폰 마이크 켜기 실패: ${e.message}")
             return false
         }
+    }
+
+    /**
+     * v143: 지금 오디오가 이어폰 통화(SCO·BLE) 링크로 열려 있는지.
+     *  · API 31+ : communicationDevice 가 이어폰인지
+     *  · API <31 : isBluetoothScoOn
+     */
+    private fun isBluetoothCommOpen(am: AudioManager): Boolean = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val cur = am.communicationDevice
+            cur != null && (cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                cur.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+        } else {
+            @Suppress("DEPRECATION")
+            am.isBluetoothScoOn
+        }
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * v143: 방금 켠 이어폰 통화(SCO) 링크가 실제로 붙을 때까지 50ms 간격으로 기다린다.
+     *   수동 모드에서 '듣는 중'을 켜는 순간 마이크가 100% 열려 있어 앞 단어가 잘리지 않는다.
+     *   돌려주는 값: 붙었는지 (시간이 다 되면 false — 그래도 듣기는 시작한다).
+     */
+    private fun waitForBluetoothCommLink(maxMs: Long): Boolean {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        var waited = 0L
+        while (waited <= maxMs) {
+            if (isBluetoothCommOpen(am)) {
+                Log.i(TAG, "이어폰 통화 링크 열림 (${waited}ms 기다림)")
+                return true
+            }
+            try {
+                Thread.sleep(BT_SCO_POLL_MS)
+            } catch (e: InterruptedException) {
+                return false
+            }
+            waited += BT_SCO_POLL_MS
+        }
+        Log.w(TAG, "이어폰 통화 링크 ${maxMs}ms 안에 안 열림 — 그래도 듣기 시작")
+        return isBluetoothCommOpen(am)
     }
 
     /**
