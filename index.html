@@ -324,6 +324,7 @@
   .chipwrap button.chipdel{border:0;background:transparent;color:var(--accent-ink);opacity:.65;
     padding:7px 9px 7px 2px;font-size:12px;font-weight:800;cursor:pointer}
   .photorow{display:flex;gap:8px;margin-top:8px}
+  .photorow[hidden]{display:none}
   .photobtn{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);
     border-radius:12px;padding:9px 8px;font-family:inherit;font-size:12.5px;font-weight:800;
     cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
@@ -508,10 +509,12 @@
         </select>
       </div>
     </div>
-    <div class="photorow">
+    <!-- v115: 카메라·사진 번역 진입점은 숨겼다. 사진은 🤖 AI 도우미에서 쓴다.
+         (사진 번역 코드는 그대로 살아 있어서 hidden 만 풀면 다시 쓸 수 있다.) -->
+    <div class="photorow" id="photorow" hidden>
       <button type="button" class="photobtn" id="aiBtn" hidden>🤖 AI 도우미</button>
-      <button type="button" class="photobtn" id="camBtn">📷 카메라 번역</button>
-      <button type="button" class="photobtn" id="imgBtn">🖼️ 사진 번역</button>
+      <button type="button" class="photobtn" id="camBtn" hidden>📷 카메라 번역</button>
+      <button type="button" class="photobtn" id="imgBtn" hidden>🖼️ 사진 번역</button>
       <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="imgInput" accept="image/*" hidden>
     </div>
@@ -703,7 +706,7 @@
       <button type="button" class="aiicon" id="aiSettingsBtn" title="AI 설정" aria-label="AI 설정">⚙️</button>
       <button type="button" class="aiicon" id="aiCloseBtn" title="닫기" aria-label="닫기">✕</button>
     </div>
-    <p id="aiContext">사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.</p>
+    <p id="aiContext">사진을 찍거나 앨범에서 고르면 여행에 필요한 설명을 음성으로 자세히 해드려요.</p>
     <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI는 자동 연결되어 있어요. 그냥 카메라 · 앨범 · 라이브를 쓰면 돼요. 내 ChatGPT · Claude 키로 바꾸고 싶을 때만 아래에 키를 넣으세요.</div>
     <div id="aiMainBox">
       <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px">
@@ -723,6 +726,9 @@
       <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
       <div id="aiResultBox" hidden>
         <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
+        <div id="aiMapRow" hidden style="margin-bottom:10px">
+          <button type="button" id="aiMapBtn" style="width:100%;border:1.5px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:13px;font-weight:900;padding:10px 12px;cursor:pointer">🗺️ 지도에서 보기</button>
+        </div>
         <div style="display:flex;gap:6px;margin-bottom:10px">
           <button type="button" class="proclose" id="aiSpeakBtn" style="flex:1;margin:0">🔊 다시 듣기</button>
           <button type="button" class="proclose" id="aiStopBtn" style="flex:1;margin:0">🔇 멈추기</button>
@@ -1877,7 +1883,94 @@
   if($('dialogStopBtn')) $('dialogStopBtn').addEventListener('click', stopAndReset);
   paintStopBtns();
 
+  /* ==== v115 speech-clean helpers — tests/speech_v115.py 가 이 블록을 그대로 실행해 검사한다 ==== */
+  // 화면·음성 공통: 마크다운 기호를 걷어낸다 (줄바꿈·이모지는 살린다)
+  function plainForDisplay(text){
+    var s = String(text == null ? '' : text);
+    if(!s) return '';
+    s = s.replace(/\r\n?/g, '\n');
+    s = s.replace(/```[\s\S]*?```/g, '\n');                 // 코드블록
+    s = s.replace(/`([^`]*)`/g, '$1');                      // 인라인 코드
+    s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '');             // 이미지
+    s = s.replace(/\[([^\]\n]+)\]\([^)\n]*\)/g, '$1');      // [링크](주소) -> 링크
+    s = s.replace(/\[\s*[A-Za-z_][A-Za-z0-9_]*\s*:[^\]\n]*\]/g, '');  // [MAP: …] 같은 태그
+    s = s.replace(/<\/?[A-Za-z][^>\n]*>/g, '');             // <b> 같은 태그
+    s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, '$1');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '$1');            // **굵게**
+    s = s.replace(/__([^_\n]+)__/g, '$1');
+    s = s.replace(/(^|[\s(（])\*([^*\n]+)\*(?=[\s).,!?;:）]|$)/g, '$1$2');   // *기울임*
+    s = s.replace(/(^|[\s(（])_([^_\n]+)_(?=[\s).,!?;:）]|$)/g, '$1$2');
+    s = s.replace(/~~([^~\n]+)~~/g, '$1');
+    s = s.replace(/^\s{0,3}#{1,6}\s*/gm, '');               // # 제목
+    s = s.replace(/^\s{0,3}>\s?/gm, '');                    // > 인용
+    s = s.replace(/^\s{0,3}(?:[-*+•·–—])\s+/gm, '');        // - 목록 불릿
+    s = s.replace(/^\s{0,3}\[[ xX]\]\s+/gm, '');            // 체크박스
+    s = s.replace(/[*#`~>]+/g, '');                         // 남은 기호
+    s = s.replace(/[ \t]+\n/g, '\n');
+    s = s.replace(/[ \t]{2,}/g, ' ');
+    s = s.replace(/\n{3,}/g, '\n\n');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  // 읽어 줄 때는 이모지·장식 기호까지 모두 빼고 매끄러운 문장만 남긴다
+  function aiSpeakDropCode(cp){
+    if(cp === 0x200B || cp === 0x200C || cp === 0x200D || cp === 0x200E || cp === 0x200F) return true;
+    if(cp === 0x20E3) return true;                                  // keycap
+    if(cp >= 0xFE00 && cp <= 0xFE0F) return true;                    // 이모지 변형 선택자
+    if(cp >= 0x1F000 && cp <= 0x1FAFF) return true;                   // 이모지·픽토그램
+    if(cp >= 0x1F1E6 && cp <= 0x1F1FF) return true;                   // 국기
+    if(cp >= 0x2600 && cp <= 0x27BF) return true;                     // ☀ ✅ ✂ ➡
+    if(cp >= 0x2B00 && cp <= 0x2BFF) return true;                     // ⭐ ⬆
+    if(cp >= 0x2190 && cp <= 0x21FF) return true;                     // ← → 화살표
+    if(cp >= 0x2500 && cp <= 0x257F) return true;                     // ─ 상자 그리기
+    if(cp >= 0x25A0 && cp <= 0x25FF) return true;                     // ■ ● ◆
+    if(cp === 0x00B7 || cp === 0x2022 || cp === 0x2023 || cp === 0x2043) return true;  // · • ‣ ⁃
+    if(cp === 0xFFFC || cp === 0xFFFD) return true;
+    return false;
+  }
+  function plainForSpeech(text){
+    var s = plainForDisplay(text);
+    if(!s) return '';
+    var out = '', i, cp, lo, hiCp;
+    for(i = 0; i < s.length; i++){
+      cp = s.charCodeAt(i);
+      if(cp >= 0xD800 && cp <= 0xDBFF && i + 1 < s.length){
+        lo = s.charCodeAt(i + 1);
+        if(lo >= 0xDC00 && lo <= 0xDFFF){
+          hiCp = (cp - 0xD800) * 0x400 + (lo - 0xDC00) + 0x10000;
+          out += aiSpeakDropCode(hiCp) ? ' ' : (s.charAt(i) + s.charAt(i + 1));
+          i++;
+          continue;
+        }
+      }
+      out += aiSpeakDropCode(cp) ? ' ' : s.charAt(i);
+    }
+    out = out.replace(/\s*\n\s*/g, ' ');          // 줄바꿈은 잠깐 쉬는 자리로
+    out = out.replace(/[ \t]{2,}/g, ' ');
+    out = out.replace(/\s+([,.!?;:])/g, '$1');
+    return out.replace(/^[\s,.;:!?]+/, '').replace(/\s+$/, '');
+  }
+  // AI 답변에서 [MAP: 검색어] 를 뽑아 내고 본문에서는 지운다 (화면·음성 모두에서 빠진다)
+  function aiExtractMapTag(text){
+    var out = { text: String(text == null ? '' : text), query: '' };
+    try{
+      var re = /\[\s*MAP\s*:\s*([^\]\n]*)\]/gi, m;
+      while((m = re.exec(out.text))){
+        var q = String(m[1] || '').replace(/\s+/g, ' ').trim();
+        if(q && !out.query) out.query = q;
+      }
+      out.text = out.text.replace(/\[\s*MAP\s*:\s*[^\]\n]*\]/gi, '');
+      out.text = out.text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+      out.text = out.text.replace(/^\s+|\s+$/g, '');
+      out.query = out.query.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim();
+    }catch(e){}
+    return out;
+  }
+  /* ==== /v115 speech-clean helpers ==== */
+
   function speakText(text, code, onDone){
+    // v115: 마크다운·이모지·[MAP: …] 같은 기호는 읽지 않는다 (앱 TTS·웹 음성 모두 이 자리에서 한 번에 정리)
+    text = plainForSpeech(text);
+    if(!text){ if(onDone) onDone(); return; }
     // 앱에서는 기기 안 TTS 로 읽는다 (블루투스 이어폰으로도 나간다)
     if(AND && AND.tts){
       AND.speak(text, langInfo(code).speak || 'ko-KR', function(){ if(onDone) onDone(); });
@@ -2754,7 +2847,8 @@
     }
     var map = [
       ['proBtn','pro'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
-      ['micLockLabel','lock'], ['micLockLabel2','lock'], ['camBtn','cam'], ['imgBtn','img'], ['aiBtn','ai'],
+      ['micLockLabel','lock'], ['micLockLabel2','lock'], ['aiBtn','ai'],
+      // v115: 카메라·사진 번역 버튼은 화면에서 숨겼다. 다시 살릴 때는 ['camBtn','cam'], ['imgBtn','img'] 를 이 줄에 되돌린다.
       ['midTurnBtn','mid'], ['speakBtn','speak'], ['copyBtn','copy'], ['phraseHeading','phTitle'],
       ['phraseAddBtn','phAdd'], ['phraseClearBtn','phClr'], ['recentHeading','recTitle']
     ];
@@ -2851,7 +2945,7 @@
     ko: {
       title: '📖 June bee 🐝 사용설명서',
       s1t: '1. 💎 Pro 유료버전 (인터넷 없이 오프라인 사용 가능!)',
-      s1b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 언어팩만 미리 받아 두면 100% 오프라인으로 통역·음성읽기·사진 번역을 바로 쓸 수 있어요! 오프라인 : 언어팩 · 온라인 : AI번역, 🤖 AI 사진 음성 설명까지 함께 제공돼요.',
+      s1b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 언어팩만 미리 받아 두면 100% 오프라인으로 통역·음성읽기를 바로 쓸 수 있어요! 오프라인 : 언어팩 · 온라인 : AI번역, 🤖 AI 사진 설명까지 함께 제공돼요.',
       proBtn: '💎 Pro 유료버전 업그레이드',
       packBtn: '📥 오프라인 언어팩 다운로드',
       s2t: '2. 언어 선택',
@@ -2860,8 +2954,8 @@
       s3b: '🔁 자동 대화 모드를 켜면 내 말과 상대 말이 번갈아 자동 번역돼요. 가운데 🔄 턴 바꾸기 버튼으로 언제든 말할 사람을 바꿀 수 있어요.',
       s4t: '4. 누르고 말하기 & 켜놓기',
       s4b: '🎤 누르고 말하기는 손가락을 대고 있는 동안 끊기지 않고 계속 듣고, 손을 떼면 바로 번역돼요. 🔒 켜놓기를 누르면 손을 떼도 계속 들으며, 버튼 안의 대기속도(0.5초~2초)만큼 말이 멈추면 자동 번역돼요.',
-      s5t: '5. 사진 번역 & AI 여행 도우미',
-      s5b: '📷 카메라 번역이나 🖼️ 사진 올리기로 메뉴판·표지판을 찍으면 사진 위에 번역이 바로 떠요. Pro 앱의 🤖 AI 도우미는 사진을 올리면 음식·가격·주의점을 음성으로 바로 설명해 줘요.',
+      s5t: '5. 🤖 AI 여행 도우미 (사진 설명)',
+      s5b: 'Pro 앱의 🤖 AI 도우미에서 📷 카메라·🖼️ 앨범·🎥 라이브로 비추면 건물·음식·간판이 무엇인지, 역사와 배경, 가격·재료·이용 팁, 주변에서 함께 볼·먹을 만한 곳까지 자세히 음성으로 설명해 줘요. 사진에 찍힌 위치나 지금 있는 동네를 참고하고, 답변 아래 🗺️ 지도에서 보기를 누르면 그 장소를 지도에서 바로 찾아 줘요.',
       s6t: '6. 자주 쓰는 말 · 읽기 속도 · 지도',
       s6b: '자주 쓰는 말을 직접 저장해 터치 한 번으로 말할 수 있어요. 🔊 읽기 옆에서 말하기 속도(0.7x~1.3x)를 고르고, 맨 위 🗺️ 지도를 누르면 화면 반칸에 구글 지도가 열려 음성으로 장소를 찾고 길찾기로 바로 연결돼요.',
       fbTitle: '✉️ 수정 건의 · 이메일 보내기',
@@ -2873,7 +2967,7 @@
     en: {
       title: '📖 June bee 🐝 User Guide',
       s1t: '1. 💎 Pro Version (Works Offline Without Internet!)',
-      s1b: 'Even on airplanes or abroad without Wi-Fi/roaming, pre-downloaded language packs let you translate, speak, and scan photos 100% offline! Offline: language packs · Online: AI translation, plus 🤖 AI photo voice explanations.',
+      s1b: 'Even on airplanes or abroad without Wi-Fi/roaming, pre-downloaded language packs let you translate and speak 100% offline! Offline: language packs · Online: AI translation, plus 🤖 AI photo explanations.',
       proBtn: '💎 Upgrade to Pro',
       packBtn: '📥 Download Offline Language Packs',
       s2t: '2. Choose Languages',
@@ -2882,8 +2976,8 @@
       s3b: 'Turn on 🔁 Auto Dialog to translate back-and-forth automatically, or tap 🔄 Switch Turn in the middle anytime to flip who speaks next.',
       s4t: '4. Hold to Talk & Lock Mode',
       s4b: 'Hold 🎤 Hold to Talk while speaking—it translates when you release. Tap 🔒 Lock for hands-free listening; it translates automatically after your chosen Wait delay (0.5s–2s) inside the button.',
-      s5t: '5. Photo Translation & AI Travel Guide',
-      s5b: 'Use 📷 Camera or 🖼️ Photo to translate signs and menus directly on the image. In the Pro app, 🤖 AI Guide explains dishes, prices, and tips out loud from any photo.',
+      s5t: '5. 🤖 AI Travel Guide (Photo Explanations)',
+      s5b: 'In the Pro app, point 📷 Camera, 🖼️ Album or 🎥 Live at a building, a dish or a sign and 🤖 AI Guide explains it in detail out loud: what it is, its history, practical prices, ingredients and tips, and what to see or eat nearby. It uses the photo location or your current neighbourhood, and 🗺️ Show on Map under the answer opens that place on the map.',
       s6t: '6. Quick Phrases · Speed · Map',
       s6b: 'Save custom phrases to speak with one tap. Adjust voice speed (0.7x–1.3x) next to 🔊 Speak, and tap 🗺️ Map at the top for a half-screen Google Map with voice search and navigation.',
       fbTitle: '✉️ Suggest an Edit · Email Feedback',
@@ -5215,7 +5309,7 @@
       req = fetch('https://api.openai.com/v1/chat/completions', {
         method:'POST',
         headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
-        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:500})
+        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens:900})
       }).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.choices && o.data.choices[0] && o.data.choices[0].message && o.data.choices[0].message.content) || '';
@@ -5227,7 +5321,7 @@
       req = fetch('https://api.anthropic.com/v1/messages', {
         method:'POST',
         headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:500, messages:[{role:'user', content: cContent}]})
+        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens:900, messages:[{role:'user', content: cContent}]})
       }).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
@@ -5276,9 +5370,204 @@
     return req.then(function(t){ return String(t == null ? '' : t).trim(); });
   }
 
-  function askAi(question){
+  /* ==== v115 exif-gps helpers — tests/speech_v115.py 가 이 블록을 그대로 실행해 검사한다 ====
+     사진(JPEG)의 EXIF 안 GPS 태그를 직접 읽는다. 외부 라이브러리는 쓰지 않는다. */
+  function _exifU16(b, o, le){
+    if(o < 0 || o + 2 > b.length) return 0;
+    return le ? (b[o] | (b[o+1] << 8)) : ((b[o] << 8) | b[o+1]);
+  }
+  function _exifU32(b, o, le){
+    if(o < 0 || o + 4 > b.length) return 0;
+    return le ? ((b[o] | (b[o+1] << 8) | (b[o+2] << 16) | (b[o+3] << 24)) >>> 0)
+              : (((b[o] << 24) | (b[o+1] << 16) | (b[o+2] << 8) | b[o+3]) >>> 0);
+  }
+  function _exifGpsIfd(b, base, end){
+    if(base + 8 > end) return null;
+    var le = (b[base] === 0x49 && b[base+1] === 0x49);
+    if(!le && !(b[base] === 0x4D && b[base+1] === 0x4D)) return null;
+    if(_exifU16(b, base+2, le) !== 42) return null;
+    var ifd0 = base + _exifU32(b, base+4, le);
+    if(ifd0 + 2 > end) return null;
+    var n = _exifU16(b, ifd0, le), gps = 0, i, e;
+    for(i = 0; i < n; i++){
+      e = ifd0 + 2 + i * 12;
+      if(e + 12 > end) break;
+      if(_exifU16(b, e, le) === 0x8825){ gps = base + _exifU32(b, e+8, le); break; }
+    }
+    if(!gps || gps + 2 > end) return null;
+    var gn = _exifU16(b, gps, le), out = { lat: null, lon: null, latRef: '', lonRef: '' };
+    for(i = 0; i < gn; i++){
+      e = gps + 2 + i * 12;
+      if(e + 12 > end) break;
+      var tag = _exifU16(b, e, le), type = _exifU16(b, e+2, le), cnt = _exifU32(b, e+4, le);
+      var unit = (type === 3) ? 2 : ((type === 4 || type === 9) ? 4 : ((type === 5 || type === 10) ? 8 : 1));
+      var at = (cnt * unit <= 4) ? (e + 8) : (base + _exifU32(b, e+8, le));
+      if(tag === 0x0001 || tag === 0x0003){
+        var ch = String.fromCharCode(b[at] || 0);
+        if(tag === 0x0001) out.latRef = ch; else out.lonRef = ch;
+      }else if(tag === 0x0002 || tag === 0x0004){
+        if(type !== 5 || cnt < 3 || at + 24 > end) continue;
+        var dg = _exifU32(b, at, le) / (_exifU32(b, at+4, le) || 1);
+        var mn = _exifU32(b, at+8, le) / (_exifU32(b, at+12, le) || 1);
+        var sc = _exifU32(b, at+16, le) / (_exifU32(b, at+20, le) || 1);
+        var val = dg + mn / 60 + sc / 3600;
+        if(tag === 0x0002) out.lat = val; else out.lon = val;
+      }
+    }
+    return out;
+  }
+  function jpegExifGps(u8){
+    try{
+      if(!u8 || !u8.length || u8.length < 12) return null;
+      if(u8[0] !== 0xFF || u8[1] !== 0xD8) return null;         // SOI 아님
+      var off = 2, len = u8.length;
+      while(off + 4 <= len){
+        if(u8[off] !== 0xFF) return null;
+        var mk = u8[off+1];
+        if(mk === 0xFF){ off++; continue; }
+        if(mk === 0xD8 || mk === 0x01 || (mk >= 0xD0 && mk <= 0xD7)){ off += 2; continue; }
+        if(mk === 0xD9 || mk === 0xDA) return null;             // 이미지 데이터 시작
+        var size = (u8[off+2] << 8) | u8[off+3];
+        if(size < 2) return null;
+        if(mk === 0xE1){                                        // APP1 = EXIF
+          var p = off + 4;
+          if(u8[p] === 0x45 && u8[p+1] === 0x78 && u8[p+2] === 0x69 && u8[p+3] === 0x66 &&
+             u8[p+4] === 0x00 && u8[p+5] === 0x00){
+            return _exifGpsIfd(u8, p + 6, Math.min(len, off + 2 + size));
+          }
+        }
+        off += 2 + size;
+      }
+      return null;
+    }catch(e){ return null; }
+  }
+  function exifGpsLatLon(u8){
+    var g = jpegExifGps(u8);
+    if(!g || typeof g.lat !== 'number' || typeof g.lon !== 'number') return null;
+    var lat = g.lat, lon = g.lon;
+    if(String(g.latRef).toUpperCase() === 'S') lat = -lat;
+    if(String(g.lonRef).toUpperCase() === 'W') lon = -lon;
+    if(!isFinite(lat) || !isFinite(lon)) return null;
+    if(Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    if(lat === 0 && lon === 0) return null;
+    return { lat: lat, lon: lon };
+  }
+  /* ==== /v115 exif-gps helpers ==== */
+
+  /* ==== v115 place helpers — 프롬프트에는 지역 이름만 넣고 좌표는 넣지 않는다 ==== */
+  var aiPlaceName = '';        // 마지막으로 확인한 지역 이름 (예: 'Daegu, Jung-gu')
+  var aiPlacePending = null;
+  function aiPlaceLabel(d){
+    if(!d) return '';
+    function clean(v){ return (v == null) ? '' : String(v).replace(/\s+/g, ' ').trim(); }
+    var city = clean(d.city) || clean(d.principalSubdivision) || clean(d.countryName);
+    var sub = clean(d.locality) || clean(d.localityName);
+    var out = [];
+    if(city) out.push(city);
+    if(sub && sub !== city && out.join(' ').indexOf(sub) < 0) out.push(sub);
+    if(!out.length){
+      var a = d.addressInfo || {};
+      var c2 = clean(a.city) || clean(a.town) || clean(a.village) || clean(a.county) || clean(a.state);
+      if(c2) out.push(c2);
+      var s2 = clean(a.suburb) || clean(a.neighbourhood) || clean(a.district) || clean(a.village);
+      if(s2 && s2 !== c2 && out.join(' ').indexOf(s2) < 0) out.push(s2);
+    }
+    return out.join(', ');
+  }
+  // 좌표 -> 도시·동네 이름 (BigDataCloud 무료 역지오코딩)
+  function aiReverseGeocode(lat, lon, remember){
+    var lang = (uiLang === 'ko') ? 'ko' : 'en';
+    var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat)
+            + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=' + lang;
+    return fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      var nm = aiPlaceLabel(d);
+      if(nm && remember) aiPlaceName = nm;
+      return nm;
+    }).catch(function(){ return remember ? aiPlaceName : ''; });
+  }
+  // 현재 위치 이름 — 이미 알면 그대로, 모르면 한 번만 요청한다 (거부·실패는 조용히 무시)
+  function aiEnsureLocation(){
+    if(aiPlaceName) return Promise.resolve(aiPlaceName);
+    if(aiPlacePending) return aiPlacePending;
+    if(!navigator.geolocation) return Promise.resolve('');
+    aiPlacePending = new Promise(function(resolve){
+      var done = false;
+      function finish(v){ if(done) return; done = true; aiPlacePending = null; resolve(v || ''); }
+      try{
+        navigator.geolocation.getCurrentPosition(function(pos){
+          aiReverseGeocode(pos.coords.latitude, pos.coords.longitude, true).then(finish, function(){ finish(''); });
+        }, function(){ finish(''); }, {enableHighAccuracy:false, timeout:6000, maximumAge:600000});
+      }catch(e){ finish(''); }
+      setTimeout(function(){ finish(''); }, 8000);
+    });
+    return aiPlacePending;
+  }
+  /* ==== /v115 place helpers ==== */
+
+  // v115: 지도 버튼 — AI 답변의 [MAP: 검색어] 로 기존 지도 모달을 연다
+  var aiMapQuery = '';
+  function paintAiMapBtn(q){
+    aiMapQuery = q || '';
+    var row = $('aiMapRow'), btn = $('aiMapBtn');
+    if(row) row.hidden = !aiMapQuery;
+    if(btn){
+      btn.textContent = (uiLang === 'ko') ? '🗺️ 지도에서 보기' : '🗺️ Show on Map';
+      btn.title = aiMapQuery || '';
+    }
+  }
+  function aiOpenMap(q){
+    var query = String(q || '').replace(/\s+/g, ' ').trim();
+    if(!query) return;
+    try{
+      if($('mapQuery')) $('mapQuery').value = query;
+      if(typeof loadMap === 'function') loadMap(query);            // mapFrame.src = 검색어
+      if(typeof openMap === 'function') openMap();
+      else if($('mapDrawer')) $('mapDrawer').hidden = false;
+      // AI 창(z-index 90) 위로 올려야 지도가 가려지지 않는다
+      if($('mapDrawer')) $('mapDrawer').style.zIndex = '960';
+    }catch(e){}
+  }
+  if($('aiMapBtn')){
+    $('aiMapBtn').addEventListener('click', function(){ if(aiMapQuery) aiOpenMap(aiMapQuery); });
+  }
+
+  // v115: 여행 가이드용 사진 설명 프롬프트
+  var AI_MAP_INSTRUCTION = 'At the very end of your answer, add exactly one line in this exact format: [MAP: search words]. '
+    + 'Example: [MAP: 대구 중구 국밥 맛집] or [MAP: 경복궁]. '
+    + 'Include the neighbourhood or district name of the current location in the search words when possible. '
+    + 'If a map is not needed, do not add the line.';
+
+  function aiTravelPhotoPrompt(kind, place, placeFrom, langName){
+    var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and explain it in '
+          + langName + '.';
+    if(place){
+      s += '\n\nCurrent location: ' + place
+         + (placeFrom === 'exif' ? ' (this is where the photo was taken, from its GPS tag)' : '')
+         + '. The traveler is here now, so nearby suggestions should fit this area.';
+    }
+    s += '\n\nWrite at least 8 sentences, in this order:'
+      + '\n1) What it is: its name and what kind of thing it is.'
+      + '\n2) Its history, background, or origin.'
+      + '\n3) Practical details for a traveler: price range, ingredients, how to eat, order or use it, opening hours if known, and cautions.'
+      + '\n4) What to see or eat nearby that goes well with it.';
+    s += '\n\nType-specific guidance:'
+      + '\nBuilding or historic site: the architectural style, when it was built, who built it and why, and what it is used for today.'
+      + '\nDish or menu: the dish name, its ingredients, how it tastes, the typical price, how to eat it, and the kind of local restaurant that is famous for it.'
+      + '\nSign or notice: what it means and what the traveler should be careful about.';
+    if(kind === 'live') s += '\nLive camera view: describe the main subject in the middle of the frame first.';
+    s += '\n\nIf the current location is known, suggest places to see or eat around it only within what you reasonably know. '
+       + 'You are not doing a live search, so say it is an estimate when you are not sure.';
+    s += '\nIf you are not sure about something, say clearly that it is a guess instead of stating it as fact.';
+    s += '\n\nFormatting: never use markdown symbols such as asterisks, hash signs, bullet dashes or backticks, '
+       + 'because this answer is read aloud. Separate sentences and items with plain line breaks only, and write plain sentences.';
+    s += '\n\n' + AI_MAP_INSTRUCTION;
+    return s;
+  }
+
+  function askAi(question, opts){
     var q = (question || '').trim();
-    if(!q){ toast('질문을 입력해 주세요'); return; }
+    var o = opts || {};
+    if(!q && !o.photo){ toast('질문을 입력해 주세요'); return; }
     stopSpeak();                          // 앞 답변을 읽던 목소리(앱 TTS 포함)를 먼저 끊는다
     speaking = false;
     if(typeof captureAiLiveFrame === 'function' && typeof aiLiveStream !== 'undefined' && aiLiveStream){
@@ -5300,16 +5589,25 @@
     aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
     var aiLangName = langDisplayName(aiLang, 'en') || 'English';
-    var prompt = 'You are a helpful travel guide. Answer concisely and clearly in ' + aiLangName + '.\n'
-      + 'Source text: ' + (srcTxt || '(none)') + '\n'
-      + 'Translation: ' + (trTxt || '(none)') + '\n'
-      + 'Question: ' + q;
+    var prompt;
+    if(o.photo){
+      // v115: 사진·라이브 카메라는 여행 가이드 프롬프트로 자세히 설명한다
+      prompt = aiTravelPhotoPrompt(o.kind || 'photo', o.place || '', o.placeFrom || '', aiLangName);
+    }else{
+      prompt = 'You are a helpful travel guide. Answer concisely and clearly in ' + aiLangName + '.\n'
+        + 'Source text: ' + (srcTxt || '(none)') + '\n'
+        + 'Translation: ' + (trTxt || '(none)') + '\n'
+        + 'Question: ' + q;
+    }
 
     callAiProvider(prompt, aiPhotoB64).then(function(ans){
-      var cleanAns = ans ? ans.trim() : '';
+      var parsed = aiExtractMapTag(ans || '');
+      var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
+      paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang); }
     }).catch(function(err){
+      paintAiMapBtn('');
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
     });
@@ -5376,17 +5674,46 @@
     $('aiLiveExplainBtn').addEventListener('click', function(){
       if(!captureAiLiveFrame()){ toast('카메라 화면을 불러오는 중이에요'); return; }
       if($('aiResultBox')) $('aiResultBox').hidden = false;
-      askAi('Explain what is shown in this live camera view clearly and helpfully for a traveler.');
+      // 라이브 카메라에는 사진 GPS 가 없으니 지금 내 위치를 쓴다
+      aiEnsureLocation().then(function(place){
+        askAi('', { photo: true, kind: 'live', place: place || '', placeFrom: place ? 'geo' : '' });
+      });
     });
+  }
+  function readFileBytes(file){
+    return new Promise(function(resolve){
+      try{
+        var fr = new FileReader();
+        fr.onload = function(){ resolve(fr.result || null); };
+        fr.onerror = function(){ resolve(null); };
+        fr.readAsArrayBuffer(file);
+      }catch(e){ resolve(null); }
+    });
+  }
+  // 사진 위치 우선순위: ① 사진에 찍힌 GPS(EXIF)  ② 지금 내 위치(geolocation)  ③ 없음
+  function aiPhotoPlace(file){
+    return readFileBytes(file).then(function(buf){
+      var gps = null;
+      try{ gps = buf ? exifGpsLatLon(new Uint8Array(buf)) : null; }catch(e){ gps = null; }
+      if(gps){
+        return aiReverseGeocode(gps.lat, gps.lon, false).then(function(nm){
+          if(nm) return { name: nm, from: 'exif' };
+          return aiEnsureLocation().then(function(n2){ return { name: n2, from: n2 ? 'geo' : '' }; });
+        }).catch(function(){ return { name: '', from: '' }; });
+      }
+      return aiEnsureLocation().then(function(nm){ return { name: nm, from: nm ? 'geo' : '' }; });
+    }).catch(function(){ return { name: '', from: '' }; });
   }
   function attachAiPhoto(file){
     if(!file) return;
     stopAiLive();
     if($('aiResultBox')) $('aiResultBox').hidden = false;
-    resizePhoto(file).then(function(r){
-      aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
-      if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
-      askAi('Explain what is in this photo clearly for a traveler (food, price, ingredients, or tips).');
+    aiPhotoPlace(file).then(function(place){
+      return resizePhoto(file).then(function(r){
+        aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
+        if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
+        askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '' });
+      });
     }).catch(function(){ toast('사진을 읽지 못했어요'); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
@@ -5436,7 +5763,7 @@
   var AI_PACKS = {
     ko: {
       title: '🤖 AI 여행 도우미',
-      desc: '사진을 찍거나 앨범에서 고르면 자동으로 음성 설명을 해드려요.',
+      desc: '사진을 찍거나 앨범에서 고르면 여행에 필요한 설명을 음성으로 자세히 해드려요.',
       camBtn: '📷 카메라',
       albumBtn: '🖼️ 앨범',
       ansEmpty: '사진을 올리면 자동으로 설명이 나와요.',
@@ -5453,7 +5780,7 @@
     },
     en: {
       title: '🤖 AI Travel Guide',
-      desc: 'Take a photo or choose from your album to hear an automatic voice explanation.',
+      desc: 'Take a photo or choose from your album to hear a detailed travel guide explanation.',
       camBtn: '📷 Camera',
       albumBtn: '🖼️ Album',
       ansEmpty: 'Pick a photo and the AI explanation will appear and play automatically.',
@@ -5534,7 +5861,16 @@
   }
 
   var PRO_PREVIEW = (location.search.indexOf('pro=1') !== -1);
+  // v115: 보이는 사진 버튼이 하나도 없으면 .photorow 줄 자체를 숨긴다
+  function syncPhotoRow(){
+    var row = $('photorow');
+    if(!row) return;
+    var any = false, btns = row.querySelectorAll('.photobtn');
+    for(var i = 0; i < btns.length; i++){ if(!btns[i].hidden) any = true; }
+    row.hidden = !any;
+  }
   if((AND || PRO_PREVIEW) && aiBtn){ aiBtn.hidden = false; }
+  syncPhotoRow();
   var wasDialogOnBeforeAi = false;
   function openAiModal(){
     wasDialogOnBeforeAi = !!dialogOn;
@@ -5547,6 +5883,7 @@
       if($('aiResultBox')) $('aiResultBox').hidden = true;
       if(aiThumb){ aiThumb.hidden = true; }
       if($('aiAns')){ $('aiAns').dataset.empty = '1'; }
+      paintAiMapBtn('');            // v115: 지도 버튼도 초기화
       // AI 키가 아직 없으면 먼저 ⚙️ 설정(모델 · 키) 화면을 열어 준다
       if(aiHasKey()) aiShowMain(); else aiShowSettings();
     }
@@ -5565,6 +5902,7 @@
       $('aiAns').textContent = cp.ansEmpty;
     }
     if(typeof resetTranslationState === 'function') resetTranslationState();
+    paintAiMapBtn('');              // v115: 닫으면 지도 버튼도 숨김
     if(wasDialogOnBeforeAi){
       wasDialogOnBeforeAi = false;
       if(!dialogOn && dialogBtn) dialogBtn.click();
@@ -5574,6 +5912,7 @@
     $('proPreviewBtn').addEventListener('click', function(){
       proModal.hidden = true;
       if(aiBtn) aiBtn.hidden = false;
+      syncPhotoRow();
       openAiModal();
     });
   }
@@ -5614,6 +5953,7 @@
   function closeMap(){
     mapDrawer.hidden = true;
     mapToggleBtn.classList.remove('on');
+    mapDrawer.style.zIndex = '';      // v115: AI 창에서 연 지도는 위로 올렸다가 닫을 때 되돌린다
   }
   mapToggleBtn.addEventListener('click', function(){
     if(mapDrawer.hidden) openMap(); else closeMap();
