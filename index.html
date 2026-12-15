@@ -1405,6 +1405,109 @@ window.addEventListener('unhandledrejection', function(e){
   .recact.on{background:#FFF2EA;color:#B23D00}
   /* ==== /v159 낙서장 + 녹음기 css ==== */
 
+  /* ==== v163 여행 허브 css — tests/travel_hub_v163.py 가 이 블록을 그대로 확인한다 ====
+     준 요청(2026-12-16)
+       "여행 비서 아래 빈 공간을 실전 기능으로 채워 줘 · 날씨/시차/콘센트 · 나라별 팁·에티켓 ·
+        공항 혼잡도 · 여행자 수다방"
+       · #aiTripRow3 = 2×2 격자 버튼 네 개 (🌤️ 지금 여기 날씨 · 💵 팁 · 에티켓 · 🛫 공항 혼잡도 · 💬 여행자 수다방)
+       · #weatherModal · #tipModal · #airportModal = 택시·긴급 창과 같은 전체화면(z 1390) */
+  #aiTripRow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;
+    max-width:440px;margin-left:auto;margin-right:auto}
+  #aiTripRow3 button{min-height:52px;padding:9px 8px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;
+    line-height:1.25;cursor:pointer;overflow-wrap:anywhere;word-break:keep-all}
+  #aiTripRow3 button:active{filter:brightness(.95)}
+  #hubWeatherBtn{border-color:#2563eb;background:rgba(37,99,235,.10);color:#1d4ed8}
+  #hubTipBtn{border-color:#16a34a;background:rgba(22,163,74,.10);color:#15803d}
+  #hubAirportBtn{border-color:#7c3aed;background:rgba(124,58,237,.10);color:#6d28d9}
+  #hubChatBtn{border-color:#a16207;background:rgba(234,179,8,.16);color:#a16207}
+  #weatherModal,#tipModal,#airportModal{position:fixed;inset:0;z-index:1390;display:flex;flex-direction:column;
+    width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;box-sizing:border-box;
+    background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
+  #weatherModal[hidden],#tipModal[hidden],#airportModal[hidden]{display:none}
+  #weatherHead,#tipHead,#airportHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
+    padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+  #weatherTitle,#tipTitle,#airportTitle{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25}
+  #weatherCloseTop,#tipCloseTop,#airportCloseTop{flex:0 0 auto;min-height:42px;padding:0 13px;border:1.5px solid var(--accent);
+    border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #weatherScroll,#tipScroll,#airportScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+  #weatherHint,#tipHint,#airportHint{margin:0 0 9px;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.5}
+  #weatherBar,#tipBar,#airportBar{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:var(--card);border-top:1px solid var(--line)}
+  #weatherBar button,#tipBar button,#airportBar button{flex:1 1 0;min-width:0;min-height:50px;border:0;border-radius:14px;
+    background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+  #weatherRefreshBtn{background:var(--fill);color:var(--ink);border:1.5px solid var(--line)!important}
+  /* ---- 날씨 ---- */
+  #weatherPickRow{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  #weatherPickLab{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
+  #weatherCountrySel{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:11px;padding:9px 8px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none}
+  #weatherPlace{margin:0 0 8px;font-size:16px;font-weight:900;color:var(--accent-ink);line-height:1.35;overflow-wrap:anywhere}
+  #weatherNow{border:1.5px solid var(--accent);border-radius:16px;background:var(--card);padding:12px;margin:0 0 10px}
+  #weatherNow[hidden]{display:none}
+  #weatherMain{display:flex;align-items:center;gap:10px}
+  #weatherIcon{font-size:40px;line-height:1}
+  #weatherTemp{font-size:40px;font-weight:900;line-height:1;letter-spacing:-1px}
+  #weatherCond{margin:6px 0 0;font-size:14px;font-weight:900}
+  #weatherDetail{margin:6px 0 0;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+  #weatherToday{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:900}
+  #weatherDays{margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--sub)}
+  #weatherDays .wxday{display:flex;align-items:center;gap:8px}
+  #weatherDays .wxday b{flex:1 1 auto;min-width:0;font-weight:900;color:var(--ink)}
+  #weatherStatus{margin:0 0 10px;font-size:12.5px;font-weight:800;color:#b45309;line-height:1.5}
+  #weatherStatus[hidden]{display:none}
+  #weatherClockBox,#weatherPlugBox{border:1.5px solid var(--line);border-radius:15px;background:var(--card);
+    padding:11px 12px;margin:0 0 10px}
+  #weatherClock{margin:0;font-size:14px;font-weight:900;line-height:1.4}
+  #weatherDiff{margin:4px 0 0;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.45}
+  #weatherPlugHead{margin:0 0 5px;font-size:13px;font-weight:900}
+  #weatherPlugLine{margin:0;font-size:13px;font-weight:900;line-height:1.45;overflow-wrap:anywhere}
+  #weatherPlugVerdict{margin:4px 0 0;font-size:12.5px;font-weight:900;color:var(--accent-ink)}
+  #weatherPlugNote{margin:6px 0 0;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.5}
+  /* ---- 팁 · 에티켓 ---- */
+  #tipBannerTop,#tipBannerBottom{display:block;margin:0 0 10px;padding:10px 12px;border:1.5px solid #16a34a;
+    border-radius:13px;background:rgba(22,163,74,.12);color:#15803d;font-size:12.5px;font-weight:900;
+    line-height:1.45;overflow-wrap:anywhere}
+  #tipBannerBottom{margin:10px 0 0}
+  #tipChips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  #tipChips button{flex:0 0 auto;min-height:36px;padding:6px 11px;border:1.5px solid var(--line);border-radius:999px;
+    background:var(--fill);color:var(--ink);font-family:inherit;font-size:12px;font-weight:900;line-height:1.2;
+    white-space:nowrap;cursor:pointer}
+  #tipChips button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  #tipCard{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:12px}
+  #tipCountry{margin:0 0 4px;font-size:16px;font-weight:900;color:var(--accent-ink)}
+  .tiprow{padding:9px 0;border-top:1px dashed var(--line)}
+  .tiprow:first-of-type{border-top:0;padding-top:0}
+  .tiplab{margin:0 0 3px;font-size:12px;font-weight:900;color:var(--sub)}
+  .tipval{margin:0;font-size:13.5px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+  /* ---- 공항 혼잡도 ---- */
+  #airportShotBtn{display:block;width:100%;min-height:50px;margin:0 0 10px;border:1.5px dashed #7c3aed;
+    border-radius:14px;background:rgba(124,58,237,.08);color:#6d28d9;font-family:inherit;font-size:13px;
+    font-weight:900;cursor:pointer;padding:8px 10px}
+  #airportPic{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:12px;background:#111;margin:0 0 10px}
+  #airportPic[hidden]{display:none}
+  #airportCard{padding:12px;border:1.5px solid var(--accent);border-radius:16px;background:var(--card);margin:0 0 10px}
+  #airportCard[hidden]{display:none}
+  #airportOpenBtn{display:block;width:100%;min-height:50px;margin:0 0 10px;border:0;border-radius:13px;background:#16a34a;
+    color:#fff;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;padding:9px 10px;line-height:1.3}
+  #airportOpenBtn[hidden]{display:none}
+  #airportNoLink{margin:0 0 10px;font-size:12.5px;font-weight:800;color:#b45309;line-height:1.5}
+  #airportNoLink[hidden]{display:none}
+  .aprow{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+  .aprow:first-child{border-top:0}
+  .aplab{flex:0 0 34%;font-size:12px;font-weight:900;color:var(--sub)}
+  .apval{flex:1 1 auto;min-width:0;font-size:13px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+  #airportRecHead{margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;font-weight:900}
+  #airportRecIntl,#airportRecDom{margin:0 0 3px;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.45}
+  #airportKrTitle,#airportIntlTitle{margin:12px 0 7px;font-size:13.5px;font-weight:900}
+  #airportKr,#airportIntl{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #airportKr button,#airportIntl button{min-height:46px;padding:7px 6px;border:1.5px solid var(--line);border-radius:13px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:12px;font-weight:900;line-height:1.3;
+    cursor:pointer;overflow-wrap:anywhere}
+  #airportKr button:active,#airportIntl button:active{filter:brightness(.95)}
+  #airportNote{margin:10px 0 0;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.5}
+  /* ==== /v163 여행 허브 css ==== */
+
 </style>
 </head>
 <body>
@@ -1671,7 +1774,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.2' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2 로 올림) -->
+       · 'June bee Version 1.6.3' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1679,7 +1782,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.2</div>
+    <div class="footver">June bee Version 1.6.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2163,6 +2266,13 @@ window.addEventListener('unhandledrejection', function(e){
           </div>
         </div>
       </div>
+      <!-- v163: 여행 허브 2×2 — 🌤️ 날씨 · 💵 팁·에티켓 · 🛫 공항 혼잡도 · 💬 수다방 -->
+      <div id="aiTripRow3">
+        <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
+        <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁 · 에티켓</button>
+        <button type="button" id="hubAirportBtn" title="🛫 공항 혼잡도 · 출국장·보안검색 대기">🛫 공항 혼잡도</button>
+        <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 여행자 수다방</button>
+      </div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2371,6 +2481,113 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 <!-- ==== /v158 🆘 긴급·대사관 ==== -->
+
+<!-- ==== v163 🌤️ 지금 여기 날씨 · 시차 · 콘센트 — 🧳 여행 비서의 #hubWeatherBtn 이 연다
+     준 요청(2026-12-16) "GPS 로 지금 있는 동네 날씨·시차·콘센트를 한 번에"
+       · GPS 좌표 → Open-Meteo(무료·키 없음) 로 현재 기온·체감·습도·바람 + 오늘 최고/최저 + 3일 예보
+       · Nominatim 역지오코딩으로 지금 동네/도시 이름 (실패하면 BigDataCloud)
+       · GPS 를 못 잡으면 10개국 수도로 보여 주고, 위 드롭다운에서 나라를 직접 고른다
+       · 현지 시간과 한국과의 시차, 220V/110V · 콘센트 타입 · 돼지코 필요 여부 -->
+<div id="weatherModal" hidden>
+  <div id="weatherHead">
+    <h3 id="weatherTitle">🌤️ 지금 여기 날씨</h3>
+    <button type="button" id="weatherCloseTop">✕ 닫기</button>
+  </div>
+  <div id="weatherScroll">
+    <p id="weatherHint">지금 있는 곳의 날씨와 시차, 콘센트를 한 번에 확인하세요</p>
+    <label id="weatherPickRow"><span id="weatherPickLab">나라 직접 고르기</span>
+      <select id="weatherCountrySel"></select></label>
+    <p id="weatherPlace">📍 지금 내 위치</p>
+    <p id="weatherStatus">지금 위치와 날씨를 가져오고 있어요…</p>
+    <div id="weatherNow" hidden>
+      <div id="weatherMain"><span id="weatherIcon">☀️</span><span id="weatherTemp">--°</span></div>
+      <p id="weatherCond"></p>
+      <p id="weatherDetail"></p>
+      <p id="weatherToday"></p>
+      <div id="weatherDays"></div>
+    </div>
+    <div id="weatherClockBox">
+      <p id="weatherClock"></p>
+      <p id="weatherDiff"></p>
+    </div>
+    <div id="weatherPlugBox">
+      <p id="weatherPlugHead">🔌 전압 · 콘센트</p>
+      <p id="weatherPlugLine"></p>
+      <p id="weatherPlugVerdict"></p>
+      <p id="weatherPlugNote">충전기(100–240V)는 그대로 쓰고, 드라이기·고데기는 전압을 확인하세요</p>
+    </div>
+  </div>
+  <div id="weatherBar">
+    <button type="button" id="weatherRefreshBtn">🔄 새로고침</button>
+    <button type="button" id="weatherCloseBtn">✕ 닫기</button>
+  </div>
+</div>
+<!-- ==== /v163 🌤️ 지금 여기 날씨 ==== -->
+
+<!-- ==== v163 💵 나라별 팁 · 에티켓 — 🧳 여행 비서의 #hubTipBtn 이 연다
+     10개국(태국·일본·베트남·대만·중국·필리핀·싱가포르·미국·유럽·한국)별
+     식당 / 택시 / 마사지·호텔 팁과 흥정·주의 에티켓 + 맨 위·아래 카드 현지통화 배너 -->
+<div id="tipModal" hidden>
+  <div id="tipHead">
+    <h3 id="tipTitle">💵 나라별 팁 · 에티켓</h3>
+    <button type="button" id="tipCloseTop">✕ 닫기</button>
+  </div>
+  <div id="tipScroll">
+    <p id="tipHint">나라를 누르면 식당·택시·마사지·호텔 팁과 에티켓을 알려 드려요</p>
+    <p id="tipBannerTop">💳 카드 결제 시 무조건 ‘현지 통화’ 선택! (원화 결제 시 수수료 3~8% 추가)</p>
+    <div id="tipChips"></div>
+    <div id="tipCard">
+      <p id="tipCountry"></p>
+      <div class="tiprow"><p class="tiplab" id="tipFoodLab">🍽️ 식당</p><p class="tipval" id="tipFoodVal"></p></div>
+      <div class="tiprow"><p class="tiplab" id="tipTaxiLab">🚕 택시</p><p class="tipval" id="tipTaxiVal"></p></div>
+      <div class="tiprow"><p class="tiplab" id="tipSpaLab">💆 마사지 · 호텔</p><p class="tipval" id="tipSpaVal"></p></div>
+      <div class="tiprow"><p class="tiplab" id="tipEtiqLab">⚠️ 에티켓 · 흥정</p><p class="tipval" id="tipEtiqVal"></p></div>
+    </div>
+    <p id="tipBannerBottom">💳 카드 결제 시 무조건 ‘현지 통화’ 선택! (원화 결제 시 수수료 3~8% 추가)</p>
+  </div>
+  <div id="tipBar">
+    <button type="button" id="tipCloseBtn">✕ 닫기</button>
+  </div>
+</div>
+<!-- ==== /v163 💵 나라별 팁 · 에티켓 ==== -->
+
+<!-- ==== v163 🛫 공항 혼잡도 — 🧳 여행 비서의 #hubAirportBtn 이 연다
+     준 요청(2026-12-16) "티켓·보딩패스 사진을 불러오면 공항·터미널·편명·출발시각을 읽고
+       추천 공항 도착 시각과 그 공항 혼잡도 바로 열기 버튼을 딱 띄워 줘"
+       · 📸 사진 → AI 비전 [AIRPORT: 공항코드 | 공항명 | 터미널 | 편명 | 출발시각] 파싱
+       · 카드 맨 위 = 📊 그 공항 혼잡도 · 대기 현황 바로 열기 버튼
+       · 한국 공항(인천 ICN 출국장 혼잡도 · 김포 GMP · 김해 PUS · 제주 CJU)
+         + 해외 공항(방콕 BKK·DMK · 나리타 NRT · 하네다 HND · 간사이 KIX · 다낭 DAD ·
+           타오위안 TPE · 창이 SIN · LAX · LHR) 공식 혼잡도·보안검색 안내 링크 -->
+<div id="airportModal" hidden>
+  <div id="airportHead">
+    <h3 id="airportTitle">🛫 공항 혼잡도</h3>
+    <button type="button" id="airportCloseTop">✕ 닫기</button>
+  </div>
+  <div id="airportScroll">
+    <p id="airportHint">공항을 누르면 출국장·보안검색 대기 상황을 바로 확인할 수 있어요</p>
+    <button type="button" id="airportShotBtn">📸 비행기 티켓 · 보딩패스 불러오기</button>
+    <input type="file" id="airportShotInput" accept="image/*" hidden>
+    <img id="airportPic" alt="비행기 티켓" hidden>
+    <div id="airportCard" hidden>
+      <button type="button" id="airportOpenBtn">📊 혼잡도 · 대기 현황 바로 열기</button>
+      <p id="airportNoLink" hidden>이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요</p>
+      <div id="airportCardRows"></div>
+      <p id="airportRecHead">🕒 추천 공항 도착 시각</p>
+      <p id="airportRecIntl"></p>
+      <p id="airportRecDom"></p>
+    </div>
+    <p id="airportKrTitle">🇰🇷 한국 공항</p>
+    <div id="airportKr"></div>
+    <p id="airportIntlTitle">🌏 해외 공항</p>
+    <div id="airportIntl"></div>
+    <p id="airportNote">공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요</p>
+  </div>
+  <div id="airportBar">
+    <button type="button" id="airportCloseBtn">✕ 닫기</button>
+  </div>
+</div>
+<!-- ==== /v163 🛫 공항 혼잡도 ==== -->
 
 <!-- ==== v159 ✏️ 낙서장 + 🎙️ 녹음기 — tests/pad_rec_v159.py 가 이 블록을 검사한다
      준 요청(2026-12-16)
@@ -3194,7 +3411,72 @@ window.addEventListener('unhandledrejection', function(e){
     stReceiptNoAmt:{ko:'🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요', en:'🧾 Could not read the amount · type it below', ja:'🧾 金額を読み取れませんでした · 下に直接書いてください', zh:'🧾 没能读取金额 · 请在下面直接填写', th:'🧾 อ่านจำนวนเงินไม่ได้ · พิมพ์เองด้านล่าง', vi:'🧾 Không đọc được số tiền · hãy tự nhập bên dưới', es:'🧾 No se pudo leer el importe · escríbelo abajo'},
     stFail:{ko:'연결에 실패했어요 · ', en:'Connection failed · ', ja:'接続に失敗しました · ', zh:'连接失败 · ', th:'เชื่อมต่อไม่สำเร็จ · ', vi:'Kết nối thất bại · ', es:'Falló la conexión · '},
     stReceiptSaved:{ko:'🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요', en:'🧾 Added to the spending ledger · see it in Spending total', ja:'🧾 支出帳簿に合算しました · 🧾 支出の合計で見られます', zh:'🧾 已合计到支出账本 · 🧾 可在支出合计中查看', th:'🧾 บันทึกรวมในสมุดรายจ่ายแล้ว · ดูได้ที่ยอดรวมรายจ่าย', vi:'🧾 Đã cộng vào sổ chi tiêu · xem ở Tổng chi tiêu', es:'🧾 Añadido al libro de gastos · ver en Total de gastos'},
-    lfExplain:{ko:'👀 이 화면 설명', en:'👀 Explain this view', ja:'👀 この画面を説明', zh:'👀 说明这个画面', th:'👀 อธิบายภาพนี้', vi:'👀 Giải thích cảnh này', es:'👀 Explicar esta vista'}
+    lfExplain:{ko:'👀 이 화면 설명', en:'👀 Explain this view', ja:'👀 この画面を説明', zh:'👀 说明这个画面', th:'👀 อธิบายภาพนี้', vi:'👀 Giải thích cảnh này', es:'👀 Explicar esta vista'},
+    hubWeatherBtn:{ko:'🌤️ 지금 여기 날씨', en:'🌤️ Weather here', ja:'🌤️ 今ここ天気', zh:'🌤️ 当地天气', th:'🌤️ อากาศที่นี่', vi:'🌤️ Thời tiết ở đây', es:'🌤️ Clima aquí'},
+    hubWeatherBtnTitle:{ko:'🌤️ 지금 여기 날씨 · 시차 · 콘센트', en:'🌤️ Weather here · time difference · plugs', ja:'🌤️ 今ここ天気 · 時差 · コンセント', zh:'🌤️ 当地天气 · 时差 · 插座', th:'🌤️ อากาศ · เวลาต่างกัน · ปลั๊ก', vi:'🌤️ Thời tiết · chênh lệch giờ · ổ cắm', es:'🌤️ Clima · diferencia horaria · enchufes'},
+    hubTipBtn:{ko:'💵 팁 · 에티켓', en:'💵 Tipping · etiquette', ja:'💵 チップ・マナー', zh:'💵 小费·礼仪', th:'💵 ทิป·มารยาท', vi:'💵 Tip · phép lịch sự', es:'💵 Propinas · etiqueta'},
+    hubTipBtnTitle:{ko:'💵 나라별 팁 · 에티켓 · 카드 꿀팁', en:'💵 Tipping and etiquette by country · card tips', ja:'💵 国ごとのチップ・マナー・カードのコツ', zh:'💵 各国小费、礼仪与刷卡贴士', th:'💵 ทิป·มารยาทรายประเทศ · ทริกการใช้บัตร', vi:'💵 Tip và phép lịch sự từng nước · mẹo trả thẻ', es:'💵 Propinas y etiqueta por país · trucos con tarjeta'},
+    hubAirportBtn:{ko:'🛫 공항 혼잡도', en:'🛫 Airport queues', ja:'🛫 空港の混雑', zh:'🛫 机场拥堵', th:'🛫 ความแออัดสนามบิน', vi:'🛫 Đông đúc sân bay', es:'🛫 Congestión aeropuerto'},
+    hubAirportBtnTitle:{ko:'🛫 공항 혼잡도 · 출국장·보안검색 대기', en:'🛫 Airport queues · departure and security wait', ja:'🛫 空港の混雑 · 出発・保安検査の待ち時間', zh:'🛫 机场拥堵 · 出境和安检等待', th:'🛫 ความแออัดสนามบิน · คิวด่านตรวจและความปลอดภัย', vi:'🛫 Đông đúc sân bay · chờ xuất cảnh và an ninh', es:'🛫 Congestión · espera en salidas y seguridad'},
+    hubChatBtn:{ko:'💬 여행자 수다방', en:'💬 Travelers chat', ja:'💬 旅行者チャット', zh:'💬 旅客聊天室', th:'💬 ห้องแชทนักเดินทาง', vi:'💬 Phòng chat du khách', es:'💬 Chat de viajeros'},
+    hubChatBtnTitle:{ko:'💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램', en:'💬 Travelers chat · KakaoTalk in Korean, Telegram in other languages', ja:'💬 旅行者チャット · 韓国語はカカオトーク、他言語はテレグラム', zh:'💬 旅客聊天室 · 韩语用KakaoTalk，其他语言用Telegram', th:'💬 ห้องแชทนักเดินทาง · ภาษาเกาหลีใช้ KakaoTalk ภาษาอื่นใช้ Telegram', vi:'💬 Phòng chat du khách · tiếng Hàn dùng KakaoTalk, ngôn ngữ khác dùng Telegram', es:'💬 Chat de viajeros · coreano en KakaoTalk, otros idiomas en Telegram'},
+    wxTitle:{ko:'🌤️ 지금 여기 날씨', en:'🌤️ Weather here', ja:'🌤️ 今ここ天気', zh:'🌤️ 当地天气', th:'🌤️ อากาศที่นี่', vi:'🌤️ Thời tiết ở đây', es:'🌤️ Clima aquí'},
+    wxHint:{ko:'지금 있는 곳의 날씨와 시차, 콘센트를 한 번에 확인하세요', en:'Check the weather, time difference and plugs where you are', ja:'今いる場所の天気・時差・コンセントをまとめて確認', zh:'一次查看当地天气、时差和插座', th:'ดูอากาศ เวลาต่างกัน และปลั๊กของที่ที่คุณอยู่ได้ในที่เดียว', vi:'Xem thời tiết, chênh lệch giờ và ổ cắm nơi bạn đang ở', es:'Mira el clima, la diferencia horaria y los enchufes del lugar donde estás'},
+    wxPick:{ko:'나라 직접 고르기', en:'Pick a country', ja:'国を選ぶ', zh:'选择国家', th:'เลือกประเทศ', vi:'Chọn quốc gia', es:'Elegir país'},
+    wxLoading:{ko:'지금 위치와 날씨를 가져오고 있어요…', en:'Getting your location and weather…', ja:'現在地と天気を取得しています…', zh:'正在获取位置和天气…', th:'กำลังดึงตำแหน่งและอากาศ…', vi:'Đang lấy vị trí và thời tiết…', es:'Obteniendo tu ubicación y el clima…'},
+    wxGpsOff:{ko:'GPS를 못 잡아 {c} 기준으로 보여 드려요 · 나라를 눌러 바꿀 수 있어요', en:'No GPS, so this is for {c} · pick another country above', ja:'GPS が取れないため {c} の情報です · 上で国を変えられます', zh:'没获取到GPS，先显示{c} · 可在上方换国家', th:'ไม่ได้ GPS จึงแสดงของ {c} · เปลี่ยนประเทศได้ด้านบน', vi:'Không lấy được GPS nên đang hiển thị {c} · đổi quốc gia ở trên', es:'Sin GPS, se muestra {c} · puedes cambiar de país arriba'},
+    wxFail:{ko:'날씨를 가져오지 못했어요 · 잠시 뒤 🔄 새로고침을 눌러 주세요', en:'Could not get the weather · try 🔄 Refresh in a moment', ja:'天気を取得できませんでした · しばらくして 🔄 更新を押してください', zh:'没能获取天气 · 请稍后点 🔄 刷新', th:'ดึงอากาศไม่ได้ · ลองกด 🔄 รีเฟรชอีกครั้ง', vi:'Không lấy được thời tiết · thử 🔄 Tải lại sau', es:'No se pudo obtener el clima · prueba 🔄 Actualizar en un momento'},
+    wxRefresh:{ko:'🔄 새로고침', en:'🔄 Refresh', ja:'🔄 更新', zh:'🔄 刷新', th:'🔄 รีเฟรช', vi:'🔄 Tải lại', es:'🔄 Actualizar'},
+    wxFeels:{ko:'체감 {t}', en:'Feels {t}', ja:'体感 {t}', zh:'体感 {t}', th:'รู้สึก {t}', vi:'Cảm giác {t}', es:'Sensación {t}'},
+    wxHumid:{ko:'습도 {n}%', en:'Humidity {n}%', ja:'湿度 {n}%', zh:'湿度 {n}%', th:'ความชื้น {n}%', vi:'Độ ẩm {n}%', es:'Humedad {n}%'},
+    wxWind:{ko:'바람 {n} m/s', en:'Wind {n} m/s', ja:'風 {n} m/s', zh:'风 {n} m/s', th:'ลม {n} m/s', vi:'Gió {n} m/s', es:'Viento {n} m/s'},
+    wxToday:{ko:'오늘 {x} / {n}', en:'Today {x} / {n}', ja:'今日 {x} / {n}', zh:'今天 {x} / {n}', th:'วันนี้ {x} / {n}', vi:'Hôm nay {x} / {n}', es:'Hoy {x} / {n}'},
+    wxDays:{ko:'3일 예보', en:'3-day forecast', ja:'3日予報', zh:'3天预报', th:'พยากรณ์ 3 วัน', vi:'Dự báo 3 ngày', es:'Pronóstico 3 días'},
+    wxClock:{ko:'🕐 현지 시간 {t}', en:'🕐 Local time {t}', ja:'🕐 現地時間 {t}', zh:'🕐 当地时间 {t}', th:'🕐 เวลาท้องถิ่น {t}', vi:'🕐 Giờ địa phương {t}', es:'🕐 Hora local {t}'},
+    wxDiffSame:{ko:'한국과 시차가 같아요', en:'Same time as Korea', ja:'韓国と時差なし', zh:'与韩国没有时差', th:'เวลาเท่ากับเกาหลี', vi:'Cùng giờ với Hàn Quốc', es:'Misma hora que Corea'},
+    wxDiffAhead:{ko:'한국보다 {n}시간 빨라요', en:'{n} hours ahead of Korea', ja:'韓国より{n}時間進んでいます', zh:'比韩国快{n}小时', th:'เร็วกว่าเกาหลี {n} ชั่วโมง', vi:'Nhanh hơn Hàn Quốc {n} giờ', es:'{n} horas por delante de Corea'},
+    wxDiffBehind:{ko:'한국보다 {n}시간 느려요', en:'{n} hours behind Korea', ja:'韓国より{n}時間遅れています', zh:'比韩国慢{n}小时', th:'ช้ากว่าเกาหลี {n} ชั่วโมง', vi:'Chậm hơn Hàn Quốc {n} giờ', es:'{n} horas por detrás de Corea'},
+    wxPlug:{ko:'🔌 전압 · 콘센트', en:'🔌 Voltage · plugs', ja:'🔌 電圧・コンセント', zh:'🔌 电压·插座', th:'🔌 แรงดัน·ปลั๊ก', vi:'🔌 Điện áp · ổ cắm', es:'🔌 Voltaje · enchufes'},
+    wxPlugLine:{ko:'{v}V · {hz}Hz · {t} 타입', en:'{v}V · {hz}Hz · type {t}', ja:'{v}V · {hz}Hz · {t}タイプ', zh:'{v}V · {hz}Hz · {t}型', th:'{v}V · {hz}Hz · ชนิด {t}', vi:'{v}V · {hz}Hz · loại {t}', es:'{v}V · {hz}Hz · tipo {t}'},
+    wxPlugOk:{ko:'그대로 꽂아도 돼요', en:'You can plug in directly', ja:'そのまま使えます', zh:'可以直接插', th:'เสียบได้เลย', vi:'Cắm trực tiếp được', es:'Puedes enchufar directamente'},
+    wxPlugNeed:{ko:'돼지코(어댑터) 필요', en:'Adapter needed', ja:'変換プラグが必要', zh:'需要转换插头', th:'ต้องใช้หัวแปลง', vi:'Cần đầu chuyển', es:'Necesitas adaptador'},
+    wxPlugMaybe:{ko:'모양에 따라 어댑터 권장', en:'Adapter recommended for some sockets', ja:'形状によっては変換プラグ推奨', zh:'部分插座建议用转换头', th:'บางปลั๊กควรใช้หัวแปลง', vi:'Nên dùng đầu chuyển với một số ổ', es:'Se recomienda adaptador según el enchufe'},
+    wxPlugNote:{ko:'충전기(100–240V)는 그대로 쓰고, 드라이기·고데기는 전압을 확인하세요', en:'Chargers (100–240V) are fine; check the voltage of hair dryers and straighteners', ja:'充電器(100〜240V)はそのまま、ドライヤー・ヘアアイロンは電圧を確認', zh:'充电器（100–240V）可直接用，吹风机、卷发棒要确认电压', th:'ที่ชาร์จ (100–240V) ใช้ได้เลย ไดร์เป่าผม·ที่หนีบผมให้เช็กแรงดัน', vi:'Sạc (100–240V) dùng được, máy sấy và máy duỗi tóc cần kiểm tra điện áp', es:'Los cargadores (100–240V) sirven; revisa el voltaje del secador y la plancha'},
+    wxClear:{ko:'맑음', en:'Clear', ja:'晴れ', zh:'晴', th:'แจ่มใส', vi:'Quang đãng', es:'Despejado'},
+    wxMostly:{ko:'대체로 맑음', en:'Mostly clear', ja:'おおむね晴れ', zh:'大部晴朗', th:'ส่วนใหญ่แจ่มใส', vi:'Phần lớn quang', es:'Mayormente despejado'},
+    wxPartly:{ko:'구름 조금', en:'Partly cloudy', ja:'晴れ時々くもり', zh:'少云', th:'มีเมฆบางส่วน', vi:'Có mây nhẹ', es:'Parcialmente nublado'},
+    wxCloudy:{ko:'흐림', en:'Cloudy', ja:'くもり', zh:'阴', th:'มีเมฆมาก', vi:'Nhiều mây', es:'Nublado'},
+    wxFog:{ko:'안개', en:'Fog', ja:'霧', zh:'雾', th:'หมอก', vi:'Sương mù', es:'Niebla'},
+    wxDrizzle:{ko:'이슬비', en:'Drizzle', ja:'霧雨', zh:'毛毛雨', th:'ฝนปรอย', vi:'Mưa phùn', es:'Llovizna'},
+    wxRain:{ko:'비', en:'Rain', ja:'雨', zh:'雨', th:'ฝนตก', vi:'Mưa', es:'Lluvia'},
+    wxSnow:{ko:'눈', en:'Snow', ja:'雪', zh:'雪', th:'หิมะ', vi:'Tuyết', es:'Nieve'},
+    wxShower:{ko:'소나기', en:'Showers', ja:'にわか雨', zh:'阵雨', th:'ฝนซู่', vi:'Mưa rào', es:'Chubascos'},
+    wxThunder:{ko:'천둥번개', en:'Thunderstorm', ja:'雷雨', zh:'雷雨', th:'พายุฟ้าคะนอง', vi:'Giông bão', es:'Tormenta'},
+    tipTitle:{ko:'💵 나라별 팁 · 에티켓', en:'💵 Tipping · etiquette', ja:'💵 チップ・マナー', zh:'💵 小费·礼仪', th:'💵 ทิป·มารยาท', vi:'💵 Tip · phép lịch sự', es:'💵 Propinas · etiqueta'},
+    tipHint:{ko:'나라를 누르면 식당·택시·마사지·호텔 팁과 에티켓을 알려 드려요', en:'Tap a country for restaurant, taxi, massage and hotel tips plus etiquette', ja:'国を押すとレストラン・タクシー・マッサージ・ホテルのチップとマナーが出ます', zh:'点国家，查看餐厅、出租车、按摩和酒店小费与礼仪', th:'แตะประเทศเพื่อดูทิปและมารยาทร้านอาหาร แท็กซี่ นวด โรงแรม', vi:'Chạm quốc gia để xem tip và phép lịch sự ở nhà hàng, taxi, massage, khách sạn', es:'Toca un país para ver propinas y etiqueta en restaurantes, taxis, masajes y hoteles'},
+    tipCardTip:{ko:'💳 카드 결제 시 무조건 ‘현지 통화’ 선택! (원화 결제 시 수수료 3~8% 추가)', en:'💳 Always choose ‘local currency’ when paying by card! (paying in won adds a 3–8% fee)', ja:'💳 カード決済では必ず「現地通貨」を選択！（ウォン決済は手数料3〜8%増）', zh:'💳 刷卡时一定选“当地货币”！（选韩元会多收3~8%手续费）', th:'💳 จ่ายบัตรให้เลือก “สกุลเงินท้องถิ่น” เสมอ! (จ่ายเป็นวอนมีค่าธรรมเนียมเพิ่ม 3–8%)', vi:'💳 Khi trả bằng thẻ, luôn chọn “tiền địa phương”! (trả bằng won bị thêm phí 3–8%)', es:'💳 Al pagar con tarjeta elige siempre “moneda local” (en wones añade 3–8% de comisión)'},
+    tipFood:{ko:'🍽️ 식당', en:'🍽️ Restaurant', ja:'🍽️ レストラン', zh:'🍽️ 餐厅', th:'🍽️ ร้านอาหาร', vi:'🍽️ Nhà hàng', es:'🍽️ Restaurante'},
+    tipTaxi:{ko:'🚕 택시', en:'🚕 Taxi', ja:'🚕 タクシー', zh:'🚕 出租车', th:'🚕 แท็กซี่', vi:'🚕 Taxi', es:'🚕 Taxi'},
+    tipSpa:{ko:'💆 마사지 · 호텔', en:'💆 Massage · hotel', ja:'💆 マッサージ・ホテル', zh:'💆 按摩·酒店', th:'💆 นวด·โรงแรม', vi:'💆 Massage · khách sạn', es:'💆 Masaje · hotel'},
+    tipEtiq:{ko:'⚠️ 에티켓 · 흥정', en:'⚠️ Etiquette · bargaining', ja:'⚠️ マナー・値切り', zh:'⚠️ 礼仪·砍价', th:'⚠️ มารยาท·ต่อราคา', vi:'⚠️ Phép lịch sự · mặc cả', es:'⚠️ Etiqueta · regateo'},
+    apTitle:{ko:'🛫 공항 혼잡도', en:'🛫 Airport queues', ja:'🛫 空港の混雑', zh:'🛫 机场拥堵', th:'🛫 ความแออัดสนามบิน', vi:'🛫 Đông đúc sân bay', es:'🛫 Congestión aeropuerto'},
+    apHint:{ko:'공항을 누르면 출국장·보안검색 대기 상황을 바로 확인할 수 있어요', en:'Tap an airport to see departure and security queues', ja:'空港を押すと出発・保安検査の待ち状況を確認できます', zh:'点机场即可查看出境和安检排队情况', th:'แตะสนามบินเพื่อดูคิวตรวจคนเข้าเมืองและความปลอดภัย', vi:'Chạm sân bay để xem hàng chờ xuất cảnh và an ninh', es:'Toca un aeropuerto para ver las colas de salidas y seguridad'},
+    apTicket:{ko:'📸 비행기 티켓 · 보딩패스 불러오기', en:'📸 Load ticket or boarding pass', ja:'📸 航空券・搭乗券を読み込む', zh:'📸 读取机票或登机牌', th:'📸 โหลดตั๋วหรือบอร์ดดิ้งพาส', vi:'📸 Tải vé máy bay hoặc thẻ lên máy bay', es:'📸 Cargar billete o tarjeta de embarque'},
+    apScan:{ko:'📷 티켓에서 공항·편명·출발시각을 찾고 있어요…', en:'📷 Reading the airport, flight and departure time…', ja:'📷 チケットから空港・便名・出発時刻を探しています…', zh:'📷 正在从机票中查找机场、航班号和出发时间…', th:'📷 กำลังหาสนามบิน เที่ยวบิน และเวลาออก…', vi:'📷 Đang tìm sân bay, số hiệu chuyến và giờ khởi hành…', es:'📷 Buscando aeropuerto, vuelo y hora de salida…'},
+    apNoTicket:{ko:'티켓에서 공항을 찾지 못했어요 · 사진을 다시 고르거나 아래에서 공항을 골라 주세요', en:'No airport found in the ticket · pick another photo or choose an airport below', ja:'チケットから空港を見つけられません · 写真を選び直すか下で空港を選んでください', zh:'没从机票中找到机场 · 请重新选照片或在下面选机场', th:'หาสนามบินในตั๋วไม่พบ · เลือกรูปใหม่หรือเลือกสนามบินด้านล่าง', vi:'Không tìm thấy sân bay trong vé · chọn ảnh khác hoặc chọn sân bay bên dưới', es:'No se encontró el aeropuerto · elige otra foto o un aeropuerto abajo'},
+    apKr:{ko:'🇰🇷 한국 공항', en:'🇰🇷 Airports in Korea', ja:'🇰🇷 韓国の空港', zh:'🇰🇷 韩国机场', th:'🇰🇷 สนามบินในเกาหลี', vi:'🇰🇷 Sân bay Hàn Quốc', es:'🇰🇷 Aeropuertos de Corea'},
+    apIntl:{ko:'🌏 해외 공항', en:'🌏 Airports abroad', ja:'🌏 海外の空港', zh:'🌏 海外机场', th:'🌏 สนามบินต่างประเทศ', vi:'🌏 Sân bay nước ngoài', es:'🌏 Aeropuertos del extranjero'},
+    apOpen:{ko:'📊 혼잡도 · 대기 현황 바로 열기', en:'📊 Open live queues', ja:'📊 混雑・待ち状況を開く', zh:'📊 打开拥堵与排队情况', th:'📊 เปิดความแออัดและคิว', vi:'📊 Mở tình trạng đông và hàng chờ', es:'📊 Abrir colas en vivo'},
+    apOpenC:{ko:'📊 {c} 혼잡도 · 대기 현황 바로 열기', en:'📊 Open live queues for {c}', ja:'📊 {c} の混雑・待ち状況を開く', zh:'📊 打开{c}的拥堵与排队情况', th:'📊 เปิดความแออัดของ {c}', vi:'📊 Mở tình trạng đông của {c}', es:'📊 Abrir colas de {c}'},
+    apDep:{ko:'출발 공항', en:'From', ja:'出発空港', zh:'出发机场', th:'สนามบินต้นทาง', vi:'Sân bay đi', es:'Aeropuerto de salida'},
+    apTerm:{ko:'터미널', en:'Terminal', ja:'ターミナル', zh:'航站楼', th:'อาคาร', vi:'Nhà ga', es:'Terminal'},
+    apFlight:{ko:'편명', en:'Flight', ja:'便名', zh:'航班号', th:'เที่ยวบิน', vi:'Chuyến bay', es:'Vuelo'},
+    apTime:{ko:'출발 시각', en:'Departure', ja:'出発時刻', zh:'起飞时间', th:'เวลาออก', vi:'Giờ khởi hành', es:'Salida'},
+    apRec:{ko:'🕒 추천 공항 도착 시각', en:'🕒 Suggested airport arrival', ja:'🕒 空港到着のおすすめ時刻', zh:'🕒 建议到达机场时间', th:'🕒 เวลาที่ควรถึงสนามบิน', vi:'🕒 Giờ nên đến sân bay', es:'🕒 Hora sugerida de llegada'},
+    apRecIntl:{ko:'국제선 {t} (출발 3시간 전)', en:'International {t} (3 hours before)', ja:'国際線 {t}（出発3時間前）', zh:'国际航班 {t}（起飞前3小时）', th:'ระหว่างประเทศ {t} (ก่อนออก 3 ชั่วโมง)', vi:'Quốc tế {t} (trước 3 giờ)', es:'Internacional {t} (3 horas antes)'},
+    apRecDom:{ko:'국내선 {t} (출발 2시간 전)', en:'Domestic {t} (2 hours before)', ja:'国内線 {t}（出発2時間前）', zh:'国内航班 {t}（起飞前2小时）', th:'ในประเทศ {t} (ก่อนออก 2 ชั่วโมง)', vi:'Nội địa {t} (trước 2 giờ)', es:'Nacional {t} (2 horas antes)'},
+    apNoLink:{ko:'이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요', en:'This airport has no queue link yet · choose an airport below', ja:'この空港は混雑リンクがありません · 下で空港を選んでください', zh:'这个机场还没有拥堵链接 · 请在下面选择机场', th:'สนามบินนี้ยังไม่มีลิงก์ความแออัด · เลือกสนามบินด้านล่าง', vi:'Sân bay này chưa có liên kết đông đúc · chọn sân bay bên dưới', es:'Este aeropuerto no tiene enlace de colas · elige uno abajo'},
+    apNote:{ko:'공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요', en:'Opens the airport’s own live congestion and security wait page · coverage varies by airport', ja:'空港が公開するリアルタイム混雑・保安検査待ち案内を開きます · 提供範囲は空港ごとに違います', zh:'直接打开机场公开的实时拥堵与安检等待页面 · 各机场提供范围不同', th:'เปิดหน้าความแออัดและคิวตรวจความปลอดภัยที่สนามบินเปิดเผย · แต่ละแห่งมีข้อมูลต่างกัน', vi:'Mở trang tình trạng đông và chờ an ninh do sân bay công bố · mỗi nơi một khác', es:'Abre la página oficial de congestión y espera en seguridad del aeropuerto · varía por aeropuerto'}
 
   };
   var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
@@ -3479,10 +3761,49 @@ window.addEventListener('unhandledrejection', function(e){
     txt('bigRotateBtn', 'bigRotate');
     tip('bigRotateBtn', 'bigRotateTitle');
 
+    /* ---- ⑯ v163 여행 허브 — 🌤️ 날씨 · 💵 팁 · 🛫 공항 혼잡도 · 💬 수다방 ---- */
+    txt('hubWeatherBtn', 'hubWeatherBtn');
+    tip('hubWeatherBtn', 'hubWeatherBtnTitle');
+    txt('hubTipBtn', 'hubTipBtn');
+    tip('hubTipBtn', 'hubTipBtnTitle');
+    txt('hubAirportBtn', 'hubAirportBtn');
+    tip('hubAirportBtn', 'hubAirportBtnTitle');
+    txt('hubChatBtn', 'hubChatBtn');
+    tip('hubChatBtn', 'hubChatBtnTitle');
+    txt('weatherTitle', 'wxTitle');
+    txt('weatherCloseTop', 'xClose');
+    txt('weatherHint', 'wxHint');
+    txt('weatherPickLab', 'wxPick');
+    txt('weatherPlugHead', 'wxPlug');
+    txt('weatherPlugNote', 'wxPlugNote');
+    txt('weatherRefreshBtn', 'wxRefresh');
+    txt('weatherCloseBtn', 'xClose');
+    txt('tipTitle', 'tipTitle');
+    txt('tipHint', 'tipHint');
+    txt('tipCloseTop', 'xClose');
+    txt('tipBannerTop', 'tipCardTip');
+    txt('tipBannerBottom', 'tipCardTip');
+    txt('tipFoodLab', 'tipFood');
+    txt('tipTaxiLab', 'tipTaxi');
+    txt('tipSpaLab', 'tipSpa');
+    txt('tipEtiqLab', 'tipEtiq');
+    txt('tipCloseBtn', 'xClose');
+    txt('airportTitle', 'apTitle');
+    txt('airportHint', 'apHint');
+    txt('airportCloseTop', 'xClose');
+    txt('airportShotBtn', 'apTicket');
+    txt('airportOpenBtn', 'apOpen');
+    txt('airportNoLink', 'apNoLink');
+    txt('airportKrTitle', 'apKr');
+    txt('airportIntlTitle', 'apIntl');
+    txt('airportRecHead', 'apRec');
+    txt('airportNote', 'apNote');
+    txt('airportCloseBtn', 'xClose');
+
     /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
     var repaint = ['tripPaint', 'paintCleanSettings', 'paintAiCleanChip', 'taxiPaint', 'sosPaint',
                    'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
-                   'taxiCopyRepaint'];
+                   'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -17425,6 +17746,775 @@ window.addEventListener('unhandledrejection', function(e){
                      remove: recDelete, isOpen: recOpenIsOpen };
   }catch(e){}
   /* ==== /v159 낙서장 + 녹음기 ==== */
+
+  /* ==== v163 여행 허브 — tests/travel_hub_v163.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16) "여행 비서 아래 빈 공간을 실전 기능으로 채워 줘"
+       ① #hubWeatherBtn 🌤️ 지금 여기 날씨 · 시차 · 콘센트 → #weatherModal
+          · GPS 좌표 → Open-Meteo(무료·키 없음) 현재 기온·체감·습도·바람 + 오늘 최고/최저 + 3일 예보
+          · Nominatim 역지오코딩으로 지금 동네/도시 이름 (실패하면 BigDataCloud)
+          · GPS 를 못 잡으면 10개국 수도로 보여 주고 위 드롭다운에서 나라를 직접 고른다
+          · 현지 시간과 한국과의 시차 · 220V/110V·콘센트 타입·돼지코 필요 여부
+       ② #hubTipBtn 💵 팁 · 에티켓 → #tipModal — 10개국 식당/택시/마사지·호텔 팁 + 흥정·주의 에티켓
+          + 맨 위·아래 카드 현지통화 배너
+       ③ #hubAirportBtn 🛫 공항 혼잡도 → #airportModal
+          · 📸 티켓·보딩패스 사진 → AI 비전 [AIRPORT: 코드 | 공항명 | 터미널 | 편명 | 출발시각]
+          · 카드 맨 위에 그 공항 혼잡도 바로 열기 버튼 + 추천 공항 도착 시각(국제선 3시간·국내선 2시간 전)
+          · 한국 공항(인천 출국장 혼잡도·김포·김해·제주) + 해외 공항(방콕·나리타·하네다·간사이·다낭·
+            타오위안·창이·LAX·LHR) 공식 혼잡도·보안검색 안내 링크
+       ④ #hubChatBtn 💬 여행자 수다방 — 앱 언어가 ko 면 카카오톡 오픈채팅, 외국어면 텔레그램 그룹 */
+  var HUB_KAKAO_URL = 'https://open.kakao.com/o/gZlyNE1i';
+  var HUB_TELEGRAM_URL = 'https://t.me/+SN_dsHuWw19iYzg1';
+  function v163T(key, dflt){
+    return (typeof v160T === 'function') ? v160T(key, dflt) : dflt;
+  }
+  function v163F(key, vars, dflt){
+    return (typeof v160F === 'function') ? v160F(key, vars, dflt) : dflt;
+  }
+  function v163UiLang(){
+    try{ return (typeof v160UiLang === 'function') ? v160UiLang() : 'ko'; }catch(e){ return 'ko'; }
+  }
+  function v163Esc(s){
+    try{ if(typeof taxiEsc === 'function') return taxiEsc(s); }catch(e){}
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function v163Open(url){
+    var u = String(url == null ? '' : url);
+    if(!/^https:\/\/[^\s"'<>]+$/i.test(u)) return false;
+    try{
+      if(typeof AND !== 'undefined' && AND && AND.openExternalUrl){ if(AND.openExternalUrl(u)) return true; }
+    }catch(e){}
+    try{ if(typeof window !== 'undefined' && window.open && window.open(u, '_blank')) return true; }catch(e2){}
+    try{ location.href = u; return true; }catch(e3){ return false; }
+  }
+  // ---- 💬 여행자 수다방 — ko 면 카카오톡 오픈채팅, 그 밖의 언어면 텔레그램 그룹 ----
+  function v163ChatUrl(lang){
+    return (String(lang == null ? '' : lang).toLowerCase().indexOf('ko') === 0) ? HUB_KAKAO_URL : HUB_TELEGRAM_URL;
+  }
+  function v163Chat(lang){
+    var L = (lang == null || lang === '') ? v163UiLang() : String(lang);
+    return v163Open(v163ChatUrl(L));
+  }
+
+  /* ================= 🌤️ 지금 여기 날씨 · 시차 · 콘센트 ================= */
+  // GPS 를 못 잡았을 때 보여 줄 10개국 수도 (utc = 그 나라 표준시차, 시간)
+  var HUB_CAPITALS = {
+    TH:{ ko:'방콕', en:'Bangkok', flag:'🇹🇭', lat:13.7563, lon:100.5018, utc:7 },
+    JP:{ ko:'도쿄', en:'Tokyo', flag:'🇯🇵', lat:35.6762, lon:139.6503, utc:9 },
+    VN:{ ko:'하노이', en:'Hanoi', flag:'🇻🇳', lat:21.0278, lon:105.8342, utc:7 },
+    TW:{ ko:'타이베이', en:'Taipei', flag:'🇹🇼', lat:25.0330, lon:121.5654, utc:8 },
+    CN:{ ko:'베이징', en:'Beijing', flag:'🇨🇳', lat:39.9042, lon:116.4074, utc:8 },
+    PH:{ ko:'마닐라', en:'Manila', flag:'🇵🇭', lat:14.5995, lon:120.9842, utc:8 },
+    SG:{ ko:'싱가포르', en:'Singapore', flag:'🇸🇬', lat:1.3521, lon:103.8198, utc:8 },
+    US:{ ko:'뉴욕', en:'New York', flag:'🇺🇸', lat:40.7128, lon:-74.0060, utc:-5 },
+    EU:{ ko:'파리', en:'Paris', flag:'🇪🇺', lat:48.8566, lon:2.3522, utc:1 },
+    KR:{ ko:'서울', en:'Seoul', flag:'🇰🇷', lat:37.5665, lon:126.9780, utc:9 }
+  };
+  var HUB_CCS = ['TH', 'JP', 'VN', 'TW', 'CN', 'PH', 'SG', 'US', 'EU', 'KR'];
+  // 전압·콘센트 — ok: 그대로 / need: 돼지코 필요 / maybe: 모양에 따라 어댑터 권장
+  var HUB_PLUGS = {
+    TH:{ v:220, hz:50, types:'A/B/C/O', verdict:'ok' },
+    JP:{ v:110, hz:50, types:'A/B', verdict:'need' },
+    VN:{ v:220, hz:50, types:'A/C/D', verdict:'ok' },
+    TW:{ v:110, hz:60, types:'A/B', verdict:'need' },
+    CN:{ v:220, hz:50, types:'A/C/I', verdict:'maybe' },
+    PH:{ v:220, hz:60, types:'A/B/C', verdict:'ok' },
+    SG:{ v:230, hz:50, types:'G', verdict:'need' },
+    US:{ v:120, hz:60, types:'A/B', verdict:'need' },
+    EU:{ v:230, hz:50, types:'C/F', verdict:'ok' },
+    KR:{ v:220, hz:60, types:'C/F', verdict:'ok' }
+  };
+  // Open-Meteo WMO 날씨 코드 → 아이콘 + 사전 키
+  var HUB_WX_CODES = [
+    { codes:[0], icon:'☀️', key:'wxClear' },
+    { codes:[1], icon:'🌤️', key:'wxMostly' },
+    { codes:[2], icon:'⛅', key:'wxPartly' },
+    { codes:[3], icon:'☁️', key:'wxCloudy' },
+    { codes:[45, 48], icon:'🌫️', key:'wxFog' },
+    { codes:[51, 53, 55, 56, 57], icon:'🌦️', key:'wxDrizzle' },
+    { codes:[61, 63, 65, 66, 67], icon:'🌧️', key:'wxRain' },
+    { codes:[71, 73, 75, 77], icon:'❄️', key:'wxSnow' },
+    { codes:[80, 81, 82], icon:'🌧️', key:'wxShower' },
+    { codes:[85, 86], icon:'🌨️', key:'wxSnow' },
+    { codes:[95, 96, 99], icon:'⛈️', key:'wxThunder' }
+  ];
+  function v163WxGroup(code){
+    var c = Number(code);
+    for(var i = 0; i < HUB_WX_CODES.length; i++){
+      if(HUB_WX_CODES[i].codes.indexOf(c) >= 0) return HUB_WX_CODES[i];
+    }
+    return { codes:[], icon:'🌡️', key:'wxCloudy' };
+  }
+  function v163WxIcon(code){ return v163WxGroup(code).icon; }
+  function v163WxKey(code){ return v163WxGroup(code).key; }
+  function v163WxUrl(lat, lon){
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat)
+      + '&longitude=' + encodeURIComponent(lon)
+      + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+      + '&daily=temperature_2m_max,temperature_2m_min,weather_code&wind_speed_unit=ms&timezone=auto&forecast_days=4';
+  }
+  function v163WxNum(n, digits){
+    var x = Number(n);
+    if(!isFinite(x)) return '--';
+    return (digits === 0) ? String(Math.round(x)) : String(Math.round(x * 10) / 10);
+  }
+  function v163WxDeg(n){
+    var x = Number(n);
+    if(!isFinite(x)) return '--°';
+    return Math.round(x) + '°';
+  }
+  // utc_offset_seconds 기준 현지 시각 HH:MM (nowMs 를 넘기면 그 시각으로 계산 — 검사용)
+  function v163WxHm(off, nowMs){
+    var ms = (typeof nowMs === 'number') ? nowMs : (new Date()).getTime();
+    var d = new Date(ms + Number(off || 0) * 1000);
+    var h = d.getUTCHours(), m = d.getUTCMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  // 한국(UTC+9)과의 시차 — 0 이면 같음, +면 한국보다 빠름
+  function v163WxDiffHours(off){
+    var h = Math.round(Number(off || 0) / 3600) - 9;
+    return isFinite(h) ? h : 0;
+  }
+  function v163WxDiffText(off){
+    var h = v163WxDiffHours(off);
+    if(h === 0) return v163T('wxDiffSame', '한국과 시차가 같아요');
+    return (h > 0) ? v163F('wxDiffAhead', { n: h }, '한국보다 {n}시간 빨라요')
+                   : v163F('wxDiffBehind', { n: Math.abs(h) }, '한국보다 {n}시간 느려요');
+  }
+  function v163WxParse(d){
+    if(!d || !d.current) return null;
+    var c = d.current, dl = d.daily || {};
+    var dts = dl.time || [], dmx = dl.temperature_2m_max || [], dmn = dl.temperature_2m_min || [],
+        dcd = dl.weather_code || [];
+    var days = [];
+    for(var i = 1; i < dts.length && days.length < 3; i++){
+      days.push({ date:String(dts[i] || ''), max:dmx[i], min:dmn[i], code:dcd[i] });
+    }
+    return {
+      temp:c.temperature_2m, feels:c.apparent_temperature, humid:c.relative_humidity_2m,
+      wind:c.wind_speed_10m, code:c.weather_code,
+      max:dmx[0], min:dmn[0], days:days,
+      off:Number(d.utc_offset_seconds || 0), tz:String(d.timezone || '')
+    };
+  }
+  var wxCc = '', wxName = '', wxLast = null, wxBusy = false, wxClockTimer = null;
+  function v163Cc(){ try{ return String((typeof taxiHere === 'function') ? (taxiHere() || '') : ''); }catch(e){ return ''; } }
+  function v163WxOff(){
+    if(wxLast && isFinite(Number(wxLast.off))) return Number(wxLast.off);
+    var cap = HUB_CAPITALS[wxCc] || HUB_CAPITALS.KR;
+    return Number(cap.utc || 0) * 3600;
+  }
+  function v163WxPlaceText(){
+    if(wxName) return '📍 ' + wxName;
+    var cap = HUB_CAPITALS[wxCc] || HUB_CAPITALS.KR;
+    var nm = (v163UiLang() === 'ko') ? cap.ko : cap.en;
+    return '📍 ' + nm + ' ' + cap.flag;
+  }
+  function v163WxStatus(t){
+    var el = $('weatherStatus');
+    if(!el) return false;
+    el.textContent = String(t == null ? '' : t);
+    el.hidden = !el.textContent;
+    return true;
+  }
+  // 날씨를 받아 왔을 때 '가져오는 중…' 안내만 지운다 (GPS 를 못 잡았다는 안내는 그대로 남긴다)
+  function v163WxClearLoading(){
+    var el = $('weatherStatus');
+    if(!el) return false;
+    if(String(el.textContent || '') === v163T('wxLoading', '지금 위치와 날씨를 가져오고 있어요…')) v163WxStatus('');
+    return true;
+  }
+  function v163WxSelectPaint(){
+    var sel = $('weatherCountrySel');
+    if(!sel) return false;
+    var out = '';
+    for(var i = 0; i < HUB_CCS.length; i++){
+      var cc = HUB_CCS[i], cap = HUB_CAPITALS[cc];
+      out += '<option value="' + cc + '"' + (cc === wxCc ? ' selected' : '') + '>'
+           + cap.flag + ' ' + v163Esc(v163T('cc' + cc, cap.ko)) + '</option>';
+    }
+    sel.innerHTML = out;
+    return true;
+  }
+  function v163WxPaint(){
+    var now = $('weatherNow'), e = wxLast;
+    if($('weatherPlace')) $('weatherPlace').textContent = v163WxPlaceText();
+    if(now) now.hidden = !e;
+    if(e){
+      if($('weatherIcon')) $('weatherIcon').textContent = v163WxIcon(e.code);
+      if($('weatherTemp')) $('weatherTemp').textContent = v163WxDeg(e.temp);
+      if($('weatherCond')) $('weatherCond').textContent = v163T(v163WxKey(e.code), '');
+      if($('weatherDetail')){
+        $('weatherDetail').textContent = [
+          v163F('wxFeels', { t: v163WxDeg(e.feels) }, '체감 {t}'),
+          v163F('wxHumid', { n: v163WxNum(e.humid, 0) }, '습도 {n}%'),
+          v163F('wxWind', { n: v163WxNum(e.wind, 1) }, '바람 {n} m/s')
+        ].join(' · ');
+      }
+      if($('weatherToday')) $('weatherToday').textContent = v163F('wxToday', { x: v163WxDeg(e.max), n: v163WxDeg(e.min) }, '오늘 {x} / {n}');
+      if($('weatherDays')){
+        var h = '<div class="wxday"><b>' + v163Esc(v163T('wxDays', '3일 예보')) + '</b></div>';
+        for(var i = 0; i < (e.days || []).length; i++){
+          var d = e.days[i], md = String(d.date || '').split('-');
+          var lab = (md.length >= 3) ? (Number(md[1]) + '/' + Number(md[2])) : String(d.date || '');
+          h += '<div class="wxday"><b>' + v163Esc(lab) + '</b><span>' + v163WxIcon(d.code) + '</span>'
+            + '<span>' + v163WxDeg(d.max) + ' / ' + v163WxDeg(d.min) + '</span></div>';
+        }
+        $('weatherDays').innerHTML = h;
+      }
+    }
+    v163WxClockPaint();
+    v163WxPlugPaint();
+    return true;
+  }
+  function v163WxClockPaint(){
+    if($('weatherClock')) $('weatherClock').textContent = v163F('wxClock', { t: v163WxHm(v163WxOff()) }, '🕐 현지 시간 {t}');
+    if($('weatherDiff')) $('weatherDiff').textContent = v163WxDiffText(v163WxOff());
+    return true;
+  }
+  function v163WxPlugPaint(){
+    var cc = wxCc || 'KR', p = HUB_PLUGS[cc] || HUB_PLUGS.KR;
+    if($('weatherPlugLine')){
+      $('weatherPlugLine').textContent = v163F('wxPlugLine', { v: p.v, hz: p.hz, t: p.types }, p.v + 'V · ' + p.hz + 'Hz · ' + p.types);
+    }
+    if($('weatherPlugVerdict')){
+      var k = (p.verdict === 'need') ? 'wxPlugNeed' : (p.verdict === 'maybe' ? 'wxPlugMaybe' : 'wxPlugOk');
+      var dlt = (p.verdict === 'need') ? '돼지코(어댑터) 필요' : (p.verdict === 'maybe' ? '모양에 따라 어댑터 권장' : '그대로 꽂아도 돼요');
+      $('weatherPlugVerdict').textContent = v163T(k, dlt);
+    }
+    return true;
+  }
+  function v163WxClockStart(){
+    v163WxClockStop();
+    try{
+      wxClockTimer = setInterval(function(){ try{ v163WxClockPaint(); }catch(e){} }, 15000);
+    }catch(e){ wxClockTimer = null; }
+    return true;
+  }
+  function v163WxClockStop(){
+    if(wxClockTimer){ try{ clearInterval(wxClockTimer); }catch(e){} wxClockTimer = null; }
+    return true;
+  }
+  // Nominatim 역지오코딩 — 지금 동네/도시 이름 (실패하면 BigDataCloud 로 한 번 더)
+  function v163WxGeoName(lat, lon, cb){
+    var lang = (v163UiLang() === 'ko') ? 'ko' : 'en';
+    var u = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=' + lang
+          + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon);
+    try{
+      fetch(u).then(function(r){ return r.json(); }).then(function(d){
+        var a = (d && d.address) || {};
+        var nm = a.city || a.town || a.village || a.suburb || a.county || a.state
+               || (d && d.display_name ? String(d.display_name).split(',')[0] : '');
+        if(nm) return cb(String(nm));
+        throw new Error('noname');
+      }).catch(function(){
+        try{
+          fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat)
+              + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=' + lang)
+            .then(function(r){ return r.json(); })
+            .then(function(d){ cb(String((d && (d.city || d.locality || d.principalSubdivision)) || '')); })
+            .catch(function(){ cb(''); });
+        }catch(e2){ cb(''); }
+      });
+    }catch(e3){ cb(''); }
+    return u;
+  }
+  function v163WxFetch(lat, lon, cc){
+    var u = v163WxUrl(lat, lon);
+    wxBusy = true;
+    try{
+      fetch(u).then(function(r){ return r.json(); }).then(function(d){
+        wxBusy = false;
+        var p = v163WxParse(d);
+        if(!p){ v163WxStatus(v163T('wxFail', '날씨를 가져오지 못했어요 · 잠시 뒤 🔄 새로고침을 눌러 주세요')); return; }
+        wxLast = p;
+        if(cc) wxCc = cc;
+        v163WxClearLoading();
+        v163WxPaint();
+      }).catch(function(){
+        wxBusy = false;
+        v163WxStatus(v163T('wxFail', '날씨를 가져오지 못했어요 · 잠시 뒤 🔄 새로고침을 눌러 주세요'));
+      });
+    }catch(e){
+      wxBusy = false;
+      v163WxStatus(v163T('wxFail', '날씨를 가져오지 못했어요 · 잠시 뒤 🔄 새로고침을 눌러 주세요'));
+    }
+    return u;
+  }
+  // GPS 를 못 잡았을 때 — 고른 나라(없으면 지금 나라)의 수도로
+  function v163WxFallback(){
+    var cc = wxCc || v163Cc() || 'TH';
+    if(!HUB_CAPITALS[cc]) cc = 'TH';
+    var cap = HUB_CAPITALS[cc];
+    wxCc = cc; wxName = '';
+    v163WxSelectPaint();
+    v163WxStatus(v163F('wxGpsOff', { c: v163T('cc' + cc, cap.ko) }, 'GPS를 못 잡아 {c} 기준으로 보여 드려요'));
+    return v163WxFetch(cap.lat, cap.lon, cc);
+  }
+  function v163WxLoad(useGps){
+    var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
+    if(useGps && g && typeof g.getCurrentPosition === 'function'){
+      try{
+        g.getCurrentPosition(function(pos){
+          var lat = pos.coords.latitude, lon = pos.coords.longitude;
+          wxName = '';
+          v163WxGeoName(lat, lon, function(nm){
+            wxName = String(nm || '');
+            v163WxPaint();
+          });
+          v163WxFetch(lat, lon, '');
+        }, function(){ v163WxFallback(); }, { enableHighAccuracy:false, timeout:8000, maximumAge:600000 });
+        return true;
+      }catch(e){}
+    }
+    v163WxFallback();
+    return false;
+  }
+  function v163WxOpen(cc){
+    var m = $('weatherModal');
+    if(!m) return false;
+    wxCc = HUB_CAPITALS[String(cc || '').toUpperCase()] ? String(cc).toUpperCase() : (wxCc || v163Cc() || 'TH');
+    if(!HUB_CAPITALS[wxCc]) wxCc = 'TH';
+    m.hidden = false;
+    try{ document.body.classList.add('weatherOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('weatherOpen'); }catch(e){}
+    v163WxSelectPaint();
+    v163WxPaint();
+    v163WxStatus(v163T('wxLoading', '지금 위치와 날씨를 가져오고 있어요…'));
+    v163WxClockStart();
+    v163WxLoad(true);
+    return true;
+  }
+  function v163WxClose(){
+    var m = $('weatherModal');
+    v163WxClockStop();
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('weatherClose'); }catch(e){}
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('weatherOpen'); }catch(e){}
+    return true;
+  }
+  function v163WxSetCountry(cc){
+    var c = String(cc == null ? '' : cc).toUpperCase();
+    if(!HUB_CAPITALS[c]) return false;
+    wxCc = c; wxName = '';
+    v163WxSelectPaint();
+    v163WxPaint();
+    v163WxStatus('');
+    v163WxFetch(HUB_CAPITALS[c].lat, HUB_CAPITALS[c].lon, c);
+    return true;
+  }
+  function v163WxRefresh(){ return v163WxLoad(true); }
+
+  /* ================= 💵 나라별 팁 · 에티켓 ================= */
+  var HUB_TIPS = [
+    { code:'TH', flag:'🇹🇭', tip:{
+      ko:{ food:'팁 없음 · 잔돈은 반올림 · 고급 식당은 5~10%', taxi:'미터 켜 달라고 하세요 · 잔돈은 버리는 편', spa:'마사지 20~50밧 · 호텔 20밧/일', etiq:'시장에서만 흥정 · 사찰·왕실 예절 주의' },
+      en:{ food:'No tip · round up the change · 5–10% at upscale places', taxi:'Ask for the meter · change is usually kept', spa:'20–50 baht for a massage · 20 baht/day for hotel', etiq:'Bargain at markets only · respect temples and the royal family' },
+      ja:{ food:'チップ不要 · お釣りは切り上げ · 高級店は5〜10%', taxi:'メーターを頼む · お釣りはそのまま', spa:'マッサージ20〜50バーツ · ホテル1日20バーツ', etiq:'値切りは市場だけ · 寺院・王室への礼儀に注意' },
+      zh:{ food:'不用小费 · 零钱可向上取整 · 高档餐厅5~10%', taxi:'要求打表 · 零钱通常不找', spa:'按摩20~50泰铢 · 酒店每天20泰铢', etiq:'只在市场讲价 · 注意寺庙和王室礼仪' },
+      th:{ food:'ไม่ต้องให้ทิป · ปัดเศษเงินทอน · ร้านหรู 5–10%', taxi:'ขอให้เปิดมิเตอร์ · เงินทอนมักไม่ต้องรอ', spa:'นวด 20–50 บาท · โรงแรมวันละ 20 บาท', etiq:'ต่อราคาได้เฉพาะตลาด · ระวังมารยาทต่อวัดและราชวงศ์' },
+      vi:{ food:'Không cần tip · làm tròn tiền thừa · nhà hàng cao cấp 5–10%', taxi:'Yêu cầu bật đồng hồ · tiền thừa thường để lại', spa:'Massage 20–50 baht · khách sạn 20 baht/ngày', etiq:'Chỉ mặc cả ở chợ · giữ phép lịch sự ở chùa và với hoàng gia' },
+      es:{ food:'Sin propina · redondea el cambio · 5–10% en sitios caros', taxi:'Pide el taxímetro · el cambio se suele dejar', spa:'20–50 baht por masaje · 20 baht/día en hotel', etiq:'Regatea solo en mercados · respeta templos y realeza' }
+    }},
+    { code:'JP', flag:'🇯🇵', tip:{
+      ko:{ food:'팁 없음 (오히려 실례예요) · 계산대에서 그대로', taxi:'팁 없음 · 문은 자동으로 열려요', spa:'팁 없음 · 호텔은 정찰제', etiq:'흥정은 하지 않아요 · 조용히, 젓가락 예절 지키기' },
+      en:{ food:'No tip (it can be rude) · pay exactly at the counter', taxi:'No tip · the taxi door opens automatically', spa:'No tip · hotel prices are fixed', etiq:'Do not bargain · keep quiet and follow chopstick manners' },
+      ja:{ food:'チップ不要（かえって失礼）· レジでそのまま', taxi:'チップ不要 · ドアは自動で開く', spa:'チップ不要 · ホテルは定価', etiq:'値切りはしない · 静かに、箸の作法を守る' },
+      zh:{ food:'不用小费（反而失礼）· 在收银台照付', taxi:'不用小费 · 车门自动开', spa:'不用小费 · 酒店是明码标价', etiq:'不要讲价 · 保持安静、注意筷子礼仪' },
+      th:{ food:'ไม่ต้องให้ทิป (อาจเสียมารยาท) · จ่ายตามราคาที่เคาน์เตอร์', taxi:'ไม่ต้องให้ทิป · ประตูรถเปิดเอง', spa:'ไม่ต้องให้ทิป · โรงแรมราคาตายตัว', etiq:'ไม่ต่อราคา · พูดเบา ๆ และรักษามารยาทการใช้ตะเกียบ' },
+      vi:{ food:'Không tip (dễ bị coi là thô) · trả đúng ở quầy', taxi:'Không tip · cửa taxi tự mở', spa:'Không tip · khách sạn niêm yết giá', etiq:'Không mặc cả · nói nhỏ và giữ phép lịch sự khi dùng đũa' },
+      es:{ food:'Sin propina (puede ofender) · paga justo en caja', taxi:'Sin propina · la puerta del taxi se abre sola', spa:'Sin propina · precios fijos en hoteles', etiq:'No se regatea · habla bajo y cuida los modales con palillos' }
+    }},
+    { code:'VN', flag:'🇻🇳', tip:{
+      ko:{ food:'팁 없음~5% · 관광지 고급 식당만 소액', taxi:'Grab이 편해요 · 미터 확인', spa:'마사지 20~50,000동 · 호텔 20,000동/일', etiq:'시장 흥정은 당연 · 오토바이·소매치기 주의' },
+      en:{ food:'No tip to 5% · small tip only at touristy upscale places', taxi:'Grab is easier · check the meter', spa:'20–50k dong for a massage · 20k dong/day for hotel', etiq:'Bargaining at markets is normal · watch motorbikes and pickpockets' },
+      ja:{ food:'チップ不要〜5% · 観光地の高級店のみ少額', taxi:'Grabが便利 · メーター確認', spa:'マッサージ2万〜5万ドン · ホテル1日2万ドン', etiq:'市場の値切りは普通 · バイク・スリに注意' },
+      zh:{ food:'不用小费~5% · 仅游客区高档店给少量', taxi:'用Grab更方便 · 确认打表', spa:'按摩2万~5万越南盾 · 酒店每天2万越南盾', etiq:'市场讲价很平常 · 当心摩托车和扒手' },
+      th:{ food:'ไม่ต้องให้ทิปถึง 5% · ให้เล็กน้อยเฉพาะร้านหรูย่านนักท่องเที่ยว', taxi:'ใช้ Grab สะดวกกว่า · เช็กมิเตอร์', spa:'นวด 20,000–50,000 ดอง · โรงแรมวันละ 20,000 ดอง', etiq:'ต่อราคาในตลาดเป็นเรื่องปกติ · ระวังมอเตอร์ไซค์และล้วงกระเป๋า' },
+      vi:{ food:'Không tip đến 5% · chỉ tip nhỏ ở nơi sang trọng khu du lịch', taxi:'Dùng Grab tiện hơn · kiểm tra đồng hồ', spa:'Massage 20.000–50.000 đồng · khách sạn 20.000 đồng/ngày', etiq:'Mặc cả ở chợ là bình thường · coi chừng xe máy và móc túi' },
+      es:{ food:'Sin propina hasta 5% · propina pequeña solo en lugares turísticos caros', taxi:'Grab es más fácil · revisa el taxímetro', spa:'20–50 mil dong por masaje · 20 mil dong/día en hotel', etiq:'Regatear en mercados es normal · cuidado con motos y carteristas' }
+    }},
+    { code:'TW', flag:'🇹🇼', tip:{
+      ko:{ food:'팁 거의 없음 · 봉사료 10% 붙는 곳은 그대로', taxi:'미터 요금 그대로 · 잔돈 반올림', spa:'팁 없음 · 호텔 정찰제', etiq:'야시장은 약간 흥정 · 상점은 정찰제' },
+      en:{ food:'Little tipping · a 10% service charge is already added', taxi:'Pay the meter · round up the change', spa:'No tip · hotels are fixed price', etiq:'Light bargaining at night markets · shops are fixed price' },
+      ja:{ food:'チップほぼ不要 · サービス料10%の店はそのまま', taxi:'メーターどおり · お釣りは切り上げ', spa:'チップ不要 · ホテルは定価', etiq:'夜市では軽い値切り · 店は定価' },
+      zh:{ food:'几乎不用小费 · 收10%服务费的店照付', taxi:'按表付费 · 零钱向上取整', spa:'不用小费 · 酒店明码标价', etiq:'夜市可小幅讲价 · 商店明码标价' },
+      th:{ food:'แทบไม่ต้องให้ทิป · ร้านที่บวก service charge 10% จ่ายตามนั้น', taxi:'จ่ายตามมิเตอร์ · ปัดเศษเงินทอน', spa:'ไม่ต้องให้ทิป · โรงแรมราคาตายตัว', etiq:'夜市ต่อราคาได้เล็กน้อย · ร้านค้าราคาตายตัว' },
+      vi:{ food:'Hầu như không tip · nơi tính 10% phí dịch vụ thì trả vậy', taxi:'Trả theo đồng hồ · làm tròn tiền thừa', spa:'Không tip · khách sạn niêm yết giá', etiq:'Chợ đêm mặc cả nhẹ · cửa hàng niêm yết giá' },
+      es:{ food:'Casi sin propina · si hay 10% de servicio ya está incluido', taxi:'Paga el taxímetro · redondea el cambio', spa:'Sin propina · precios fijos en hoteles', etiq:'Regateo leve en mercados nocturnos · tiendas con precio fijo' }
+    }},
+    { code:'CN', flag:'🇨🇳', tip:{
+      ko:{ food:'팁 없음 · 고급 식당·호텔만 소액', taxi:'디디(滴滴) 앱 · 미터 그대로', spa:'팁 없음 · 호텔 정찰제', etiq:'재래시장만 흥정 · 위챗페이·알리페이가 편해요' },
+      en:{ food:'No tip · small tip only at upscale restaurants and hotels', taxi:'Use DiDi · pay the meter', spa:'No tip · hotels are fixed price', etiq:'Bargain only at local markets · WeChat Pay and Alipay are easiest' },
+      ja:{ food:'チップ不要 · 高級店・ホテルのみ少額', taxi:'DiDi（滴滴）· メーターどおり', spa:'チップ不要 · ホテルは定価', etiq:'市場だけ値切り · WeChat Pay・Alipayが便利' },
+      zh:{ food:'不用小费 · 仅高档餐厅和酒店给少量', taxi:'用滴滴 · 按表付费', spa:'不用小费 · 酒店明码标价', etiq:'只在菜市场讲价 · 微信支付、支付宝最方便' },
+      th:{ food:'ไม่ต้องให้ทิป · ให้เล็กน้อยเฉพาะร้านหรูและโรงแรม', taxi:'ใช้ DiDi · จ่ายตามมิเตอร์', spa:'ไม่ต้องให้ทิป · โรงแรมราคาตายตัว', etiq:'ต่อราคาเฉพาะตลาดสด · WeChat Pay และ Alipay สะดวกสุด' },
+      vi:{ food:'Không tip · chỉ tip nhỏ ở nhà hàng sang và khách sạn', taxi:'Dùng DiDi · trả theo đồng hồ', spa:'Không tip · khách sạn niêm yết giá', etiq:'Chỉ mặc cả ở chợ dân sinh · WeChat Pay và Alipay tiện nhất' },
+      es:{ food:'Sin propina · propina pequeña solo en restaurantes caros y hoteles', taxi:'Usa DiDi · paga el taxímetro', spa:'Sin propina · precios fijos en hoteles', etiq:'Regatea solo en mercados locales · WeChat Pay y Alipay son lo más fácil' }
+    }},
+    { code:'PH', flag:'🇵🇭', tip:{
+      ko:{ food:'봉사료 10% 있으면 추가 소액 · 없으면 10%', taxi:'Grab 추천 · 미터 확인', spa:'마사지 50~100페소 · 호텔 20~50페소/일', etiq:'몰은 정찰제 · 시장은 흥정 · 팁 봉투가 흔해요' },
+      en:{ food:'Add a little if 10% service charge is included · otherwise 10%', taxi:'Grab is best · check the meter', spa:'50–100 pesos for a massage · 20–50 pesos/day for hotel', etiq:'Fixed prices in malls · bargain in markets · tip envelopes are common' },
+      ja:{ food:'サービス料10%があれば少額追加 · なければ10%', taxi:'Grabがおすすめ · メーター確認', spa:'マッサージ50〜100ペソ · ホテル1日20〜50ペソ', etiq:'モールは定価 · 市場は値切り · チップ封筒が一般的' },
+      zh:{ food:'已含10%服务费就再给少量 · 没有则给10%', taxi:'推荐Grab · 确认打表', spa:'按摩50~100比索 · 酒店每天20~50比索', etiq:'商场明码标价 · 市场可讲价 · 常给小费信封' },
+      th:{ food:'ถ้ามี service charge 10% แล้วให้เพิ่มเล็กน้อย · ถ้าไม่มีให้ 10%', taxi:'แนะนำ Grab · เช็กมิเตอร์', spa:'นวด 50–100 เปโซ · โรงแรมวันละ 20–50 เปโซ', etiq:'ห้างราคาตายตัว · ตลาดต่อราคาได้ · ซองทิปเป็นเรื่องปกติ' },
+      vi:{ food:'Nếu đã có 10% phí dịch vụ thì tip thêm chút · chưa có thì 10%', taxi:'Nên dùng Grab · kiểm tra đồng hồ', spa:'Massage 50–100 peso · khách sạn 20–50 peso/ngày', etiq:'Trung tâm thương mại niêm yết giá · chợ mặc cả · phong bì tip phổ biến' },
+      es:{ food:'Si ya hay 10% de servicio, añade poco · si no, 10%', taxi:'Mejor Grab · revisa el taxímetro', spa:'50–100 pesos por masaje · 20–50 pesos/día en hotel', etiq:'Precios fijos en centros comerciales · regatea en mercados · se usan sobres para propina' }
+    }},
+    { code:'SG', flag:'🇸🇬', tip:{
+      ko:{ food:'봉사료 10%+세금 포함 · 추가 팁 없음', taxi:'미터 그대로 · 카드 결제 OK', spa:'팁 없음 · 호텔 정찰제', etiq:'흥정 금지(벌금) · 껌 반입 금지 · 지하철 음식 금지' },
+      en:{ food:'10% service charge and tax are included · no extra tip', taxi:'Pay the meter · cards are fine', spa:'No tip · hotels are fixed price', etiq:'No bargaining (fined) · no gum · no food on the MRT' },
+      ja:{ food:'サービス料10%＋税込み · 追加チップ不要', taxi:'メーターどおり · カード可', spa:'チップ不要 · ホテルは定価', etiq:'値切り禁止（罰金）· ガム持込禁止 · MRT内の飲食禁止' },
+      zh:{ food:'含10%服务费和税 · 不用另给小费', taxi:'按表付费 · 可刷卡', spa:'不用小费 · 酒店明码标价', etiq:'禁止讲价（罚款）· 禁带口香糖 · 地铁禁食' },
+      th:{ food:'รวม service charge 10% และภาษีแล้ว · ไม่ต้องให้ทิปเพิ่ม', taxi:'จ่ายตามมิเตอร์ · จ่ายบัตรได้', spa:'ไม่ต้องให้ทิป · โรงแรมราคาตายตัว', etiq:'ห้ามต่อราคา (มีค่าปรับ) · ห้ามนำหมากฝรั่งเข้า · ห้ามกินบน MRT' },
+      vi:{ food:'Đã gồm 10% phí dịch vụ và thuế · không cần tip thêm', taxi:'Trả theo đồng hồ · trả thẻ được', spa:'Không tip · khách sạn niêm yết giá', etiq:'Cấm mặc cả (bị phạt) · cấm mang kẹo cao su · cấm ăn trên MRT' },
+      es:{ food:'Incluye 10% de servicio e impuestos · sin propina extra', taxi:'Paga el taxímetro · se puede pagar con tarjeta', spa:'Sin propina · precios fijos en hoteles', etiq:'Prohibido regatear (multa) · prohibido el chicle · no comer en el MRT' }
+    }},
+    { code:'US', flag:'🇺🇸', tip:{
+      ko:{ food:'18~20% 필수 (세전 기준)', taxi:'15~20% · 카드로도 팁 입력', spa:'마사지 15~20% · 호텔 2~5달러/일', etiq:'정찰제 · 계산서에 팁 칸이 있어요' },
+      en:{ food:'18–20% expected (before tax)', taxi:'15–20% · tip even when paying by card', spa:'15–20% for a massage · 2–5 dollars/day for hotel', etiq:'Fixed prices · the bill has a tip line' },
+      ja:{ food:'18〜20%が必須（税抜基準）', taxi:'15〜20% · カードでもチップ入力', spa:'マッサージ15〜20% · ホテル1日2〜5ドル', etiq:'定価 · 会計にチップ欄がある' },
+      zh:{ food:'必须18~20%（按税前）', taxi:'15~20% · 刷卡也要填小费', spa:'按摩15~20% · 酒店每天2~5美元', etiq:'明码标价 · 账单上有小费栏' },
+      th:{ food:'ต้องให้ 18–20% (คิดก่อนภาษี)', taxi:'15–20% · จ่ายบัตรก็ต้องใส่ทิป', spa:'นวด 15–20% · โรงแรมวันละ 2–5 ดอลลาร์', etiq:'ราคาตายตัว · ใบเสร็จมีช่องทิป' },
+      vi:{ food:'Bắt buộc 18–20% (trước thuế)', taxi:'15–20% · trả thẻ vẫn phải ghi tip', spa:'Massage 15–20% · khách sạn 2–5 USD/ngày', etiq:'Giá niêm yết · hóa đơn có dòng tip' },
+      es:{ food:'Se espera 18–20% (antes de impuestos)', taxi:'15–20% · también al pagar con tarjeta', spa:'15–20% por masaje · 2–5 dólares/día en hotel', etiq:'Precios fijos · la cuenta tiene línea de propina' }
+    }},
+    { code:'EU', flag:'🇪🇺', tip:{
+      ko:{ food:'5~10% 또는 반올림 · 봉사료 포함이면 그대로', taxi:'10% 또는 반올림', spa:'호텔 1~2유로 · 마사지 10%', etiq:'정찰제 · 들어갈 때 인사 · 조용히' },
+      en:{ food:'5–10% or round up · nothing extra if service is included', taxi:'About 10% or round up', spa:'1–2 euros for hotel · 10% for massage', etiq:'Fixed prices · say hello when entering · keep your voice down' },
+      ja:{ food:'5〜10%か切り上げ · サービス料込みならそのまま', taxi:'10%か切り上げ', spa:'ホテル1〜2ユーロ · マッサージ10%', etiq:'定価 · 入店時に挨拶 · 静かに' },
+      zh:{ food:'5~10%或向上取整 · 含服务费就不另给', taxi:'10%或向上取整', spa:'酒店1~2欧元 · 按摩10%', etiq:'明码标价 · 进门打招呼 · 保持安静' },
+      th:{ food:'5–10% หรือปัดเศษ · ถ้ารวม service แล้วไม่ต้องเพิ่ม', taxi:'ประมาณ 10% หรือปัดเศษ', spa:'โรงแรม 1–2 ยูโร · นวด 10%', etiq:'ราคาตายตัว · ทักทายเมื่อเข้า · พูดเบา ๆ' },
+      vi:{ food:'5–10% hoặc làm tròn · đã gồm phí dịch vụ thì thôi', taxi:'Khoảng 10% hoặc làm tròn', spa:'Khách sạn 1–2 euro · massage 10%', etiq:'Giá niêm yết · chào khi vào · nói nhỏ' },
+      es:{ food:'5–10% o redondear · nada extra si el servicio está incluido', taxi:'Un 10% o redondear', spa:'1–2 euros en hotel · 10% en masaje', etiq:'Precios fijos · saluda al entrar · habla bajo' }
+    }},
+    { code:'KR', flag:'🇰🇷', tip:{
+      ko:{ food:'팁 없음 · 계산은 카드로 대부분 OK', taxi:'미터 그대로 · 카드 결제 OK', spa:'팁 없음', etiq:'흥정 없음 · 정찰제 · 식당 주문은 테이블에서' },
+      en:{ food:'No tip · cards work almost everywhere', taxi:'Pay the meter · cards are fine', spa:'No tip', etiq:'No bargaining · fixed prices · order at the table' },
+      ja:{ food:'チップ不要 · ほぼカード可', taxi:'メーターどおり · カード可', spa:'チップ不要', etiq:'値切りなし · 定価 · 注文はテーブルで' },
+      zh:{ food:'不用小费 · 几乎都能刷卡', taxi:'按表付费 · 可刷卡', spa:'不用小费', etiq:'不讲价 · 明码标价 · 在桌上点餐' },
+      th:{ food:'ไม่ต้องให้ทิป · จ่ายบัตรได้เกือบทุกที่', taxi:'จ่ายตามมิเตอร์ · จ่ายบัตรได้', spa:'ไม่ต้องให้ทิป', etiq:'ไม่ต่อราคา · ราคาตายตัว · สั่งอาหารที่โต๊ะ' },
+      vi:{ food:'Không tip · hầu như trả thẻ được', taxi:'Trả theo đồng hồ · trả thẻ được', spa:'Không tip', etiq:'Không mặc cả · giá niêm yết · gọi món tại bàn' },
+      es:{ food:'Sin propina · se paga con tarjeta casi en todas partes', taxi:'Paga el taxímetro · se puede pagar con tarjeta', spa:'Sin propina', etiq:'No se regatea · precios fijos · se pide en la mesa' }
+    }}
+  ];
+  var tipCc = '';
+  function v163TipLang(){
+    var L = v163UiLang();
+    return (L === 'ko' || L === 'en' || L === 'ja' || L === 'zh' || L === 'th' || L === 'vi' || L === 'es') ? L : 'en';
+  }
+  function v163TipFind(cc){
+    var c = String(cc == null ? '' : cc).toUpperCase();
+    for(var i = 0; i < HUB_TIPS.length; i++){ if(HUB_TIPS[i].code === c) return HUB_TIPS[i]; }
+    return null;
+  }
+  function v163TipChipsHTML(){
+    var out = '';
+    for(var i = 0; i < HUB_TIPS.length; i++){
+      var t = HUB_TIPS[i], nm = v163T('cc' + t.code, t.code);
+      out += '<button type="button" class="' + (t.code === tipCc ? 'on' : '') + '" data-cc="' + t.code + '"'
+           + ' aria-label="' + v163Esc(t.flag + ' ' + nm) + '">' + t.flag + ' ' + v163Esc(nm) + '</button>';
+    }
+    return out;
+  }
+  function v163TipPaint(){
+    var chips = $('tipChips');
+    if(chips) chips.innerHTML = v163TipChipsHTML();
+    var t = v163TipFind(tipCc) || HUB_TIPS[0];
+    var L = v163TipLang(), body = t.tip[L] || t.tip.ko;
+    if($('tipCountry')) $('tipCountry').textContent = t.flag + ' ' + v163T('cc' + t.code, t.name || t.code);
+    if($('tipFoodVal')) $('tipFoodVal').textContent = body.food;
+    if($('tipTaxiVal')) $('tipTaxiVal').textContent = body.taxi;
+    if($('tipSpaVal')) $('tipSpaVal').textContent = body.spa;
+    if($('tipEtiqVal')) $('tipEtiqVal').textContent = body.etiq;
+    return true;
+  }
+  function v163TipOpen(cc){
+    var m = $('tipModal');
+    if(!m) return false;
+    var c = String(cc == null ? '' : cc).toUpperCase();
+    tipCc = v163TipFind(c) ? c : (tipCc || v163Cc() || 'TH');
+    if(!v163TipFind(tipCc)) tipCc = 'TH';
+    m.hidden = false;
+    try{ document.body.classList.add('tipOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('tipOpen'); }catch(e){}
+    v163TipPaint();
+    return true;
+  }
+  function v163TipClose(){
+    var m = $('tipModal');
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('tipClose'); }catch(e){}
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('tipOpen'); }catch(e){}
+    return true;
+  }
+  function v163TipSetCountry(cc){
+    if(!v163TipFind(cc)) return false;
+    tipCc = String(cc).toUpperCase();
+    v163TipPaint();
+    return true;
+  }
+
+  /* ================= 🛫 공항 혼잡도 ================= */
+  // 한국 공항 = 공식 출국장·출발장 혼잡도 / 해외 공항 = 공항이 공개하는 혼잡도·보안검색 대기 안내
+  var HUB_AIRPORTS = [
+    { code:'ICN', kr:true, flag:'🇰🇷', name:{ ko:'인천', en:'Incheon' }, url:'https://www.airport.kr/ap_ko/907/subview.do' },
+    { code:'GMP', kr:true, flag:'🇰🇷', name:{ ko:'김포', en:'Gimpo' }, url:'https://www.airport.co.kr/gimpo/index.do' },
+    { code:'PUS', kr:true, flag:'🇰🇷', name:{ ko:'김해', en:'Gimhae' }, url:'https://www.airport.co.kr/gimhae/index.do' },
+    { code:'CJU', kr:true, flag:'🇰🇷', name:{ ko:'제주', en:'Jeju' }, url:'https://www.airport.co.kr/jeju/index.do' },
+    { code:'BKK', kr:false, flag:'🇹🇭', name:{ ko:'수완나품', en:'Suvarnabhumi' }, url:'https://suvarnabhumiairport.com/en/departure' },
+    { code:'DMK', kr:false, flag:'🇹🇭', name:{ ko:'돈므앙', en:'Don Mueang' }, url:'https://www.donmueangairportthai.com/en' },
+    { code:'NRT', kr:false, flag:'🇯🇵', name:{ ko:'나리타', en:'Narita' }, url:'https://www.narita-airport.jp/en/airportguide/security/congestion-time/' },
+    { code:'HND', kr:false, flag:'🇯🇵', name:{ ko:'하네다', en:'Haneda' }, url:'https://tokyo-haneda.com/en/' },
+    { code:'KIX', kr:false, flag:'🇯🇵', name:{ ko:'간사이', en:'Kansai' }, url:'https://www.kansai-airport.or.jp/en/' },
+    { code:'DAD', kr:false, flag:'🇻🇳', name:{ ko:'다낭', en:'Da Nang' }, url:'https://danangairport.vn/' },
+    { code:'TPE', kr:false, flag:'🇹🇼', name:{ ko:'타오위안', en:'Taoyuan' }, url:'https://www.taoyuan-airport.com/en' },
+    { code:'SIN', kr:false, flag:'🇸🇬', name:{ ko:'창이', en:'Changi' }, url:'https://www.changiairport.com/en/fly/departure-guide.html' },
+    { code:'LAX', kr:false, flag:'🇺🇸', name:{ ko:'로스앤젤레스', en:'Los Angeles' }, url:'https://www.flylax.com/' },
+    { code:'LHR', kr:false, flag:'🇬🇧', name:{ ko:'히스로', en:'Heathrow' }, url:'https://www.heathrow.com/company/about-heathrow/performance/airport-operations' }
+  ];
+  var apCc = '', apLast = null, apBusy = false, apPhoto = '';
+  function v163ApFind(code){
+    var c = String(code == null ? '' : code).toUpperCase();
+    if(!c) return null;
+    for(var i = 0; i < HUB_AIRPORTS.length; i++){ if(HUB_AIRPORTS[i].code === c) return HUB_AIRPORTS[i]; }
+    return null;
+  }
+  function v163ApName(a){
+    if(!a) return '';
+    return (v163UiLang() === 'ko') ? a.name.ko : a.name.en;
+  }
+  function v163ApShort(a){ return a ? (a.flag + ' ' + v163ApName(a) + ' ' + a.code) : ''; }
+  function v163ApListHTML(kr){
+    var out = '';
+    for(var i = 0; i < HUB_AIRPORTS.length; i++){
+      var a = HUB_AIRPORTS[i];
+      if(!!kr !== !!a.kr) continue;
+      out += '<button type="button" data-code="' + a.code + '"'
+           + ' aria-label="' + v163Esc(v163ApShort(a) + ' ' + v163T('apOpen', '혼잡도 · 대기 현황 바로 열기')) + '">'
+           + a.flag + ' ' + v163Esc(v163ApName(a)) + '<br><b>' + a.code + '</b></button>';
+    }
+    return out;
+  }
+  function v163ApPaint(){
+    if($('airportKr')) $('airportKr').innerHTML = v163ApListHTML(true);
+    if($('airportIntl')) $('airportIntl').innerHTML = v163ApListHTML(false);
+    return true;
+  }
+  function v163ApOpen(code){
+    var a = v163ApFind(code);
+    if(!a) return false;
+    apCc = a.code;
+    return v163Open(a.url);
+  }
+  // [AIRPORT: 공항코드 | 공항명 | 터미널 | 편명 | 출발시각]
+  function v163ApParse(raw){
+    var s = String(raw == null ? '' : raw);
+    var m = s.match(/\[\s*AIRPORT\s*:\s*([^\]|]*)\|([^\]|]*)\|?([^\]|]*)\|?([^\]|]*)\|?([^\]]*)\]/i);
+    if(!m) return null;
+    var code = String(m[1] || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    var name = String(m[2] || '').trim(), term = String(m[3] || '').trim();
+    var flight = String(m[4] || '').trim(), time = String(m[5] || '').trim();
+    if(!code && !name) return null;
+    return { code:code, name:name, term:term, flight:flight, time:time };
+  }
+  // 출발시각에서 몇 시간 전 — 'HH:MM' (날짜가 붙어 있어도 시각만 본다)
+  function v163ApMinus(time, hours){
+    var m = String(time == null ? '' : time).match(/(\d{1,2})\s*:\s*(\d{2})/);
+    if(!m) return '';
+    var h = Number(m[1]), mi = Number(m[2]);
+    if(!isFinite(h) || !isFinite(mi) || h > 23 || mi > 59) return '';
+    var t = (h * 60 + mi - Number(hours || 0) * 60 + 1440) % 1440;
+    var hh = Math.floor(t / 60), mm = t % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function v163ApRec(time){
+    return { intl: v163ApMinus(time, 3), dom: v163ApMinus(time, 2) };
+  }
+  function v163ApPrompt(){
+    return 'Read this airline ticket or mobile boarding pass screenshot for a traveler.\n'
+      + 'Find the DEPARTURE airport: its IATA 3-letter code, the airport name, the terminal, the flight number,\n'
+      + 'and the departure date and time as printed.\n'
+      + 'Answer with exactly one line and nothing else, in this exact format:\n'
+      + '[AIRPORT: IATA code | airport name | terminal | flight number | departure time]\n'
+      + 'Use the departure (from) airport, never the arrival airport. Write the departure time as HH:MM in 24-hour form,\n'
+      + 'keeping the printed date in front when there is one (for example 2027-03-01 09:30).\n'
+      + 'If the terminal or the flight number is not printed, leave that part empty.\n'
+      + 'Never invent a code, terminal, flight number or time that is not in the image.\n'
+      + 'If the image is not a ticket or boarding pass, answer [AIRPORT: | | | | ].';
+  }
+  function v163ApRow(lab, val){
+    return '<div class="aprow"><span class="aplab">' + v163Esc(lab) + '</span>'
+      + '<span class="apval">' + v163Esc(val) + '</span></div>';
+  }
+  function v163ApPaintCard(){
+    var card = $('airportCard'), e = apLast, openB = $('airportOpenBtn'), noL = $('airportNoLink');
+    if(!card) return false;
+    if(!e){ card.hidden = true; return false; }
+    var a = v163ApFind(e.code);
+    if(a) apCc = a.code;
+    if(openB){
+      openB.hidden = !a;
+      openB.textContent = a ? v163F('apOpenC', { c: v163ApShort(a) }, '📊 ' + v163ApShort(a) + ' 혼잡도 · 대기 현황 바로 열기')
+                           : v163T('apOpen', '📊 혼잡도 · 대기 현황 바로 열기');
+    }
+    if(noL) noL.hidden = !!a;
+    var rows = v163ApRow(v163T('apDep', '출발 공항'),
+      a ? v163ApShort(a) : ((e.code ? e.code + ' ' : '') + (e.name || '')));
+    if(e.term) rows += v163ApRow(v163T('apTerm', '터미널'), e.term);
+    if(e.flight) rows += v163ApRow(v163T('apFlight', '편명'), e.flight);
+    if(e.time) rows += v163ApRow(v163T('apTime', '출발 시각'), e.time);
+    if($('airportCardRows')) $('airportCardRows').innerHTML = rows;
+    var rec = v163ApRec(e.time);
+    if($('airportRecIntl')) $('airportRecIntl').textContent = rec.intl ? v163F('apRecIntl', { t: rec.intl }, '국제선 {t} (출발 3시간 전)') : '';
+    if($('airportRecDom')) $('airportRecDom').textContent = rec.dom ? v163F('apRecDom', { t: rec.dom }, '국내선 {t} (출발 2시간 전)') : '';
+    if($('airportRecHead')) $('airportRecHead').hidden = !(rec.intl || rec.dom);
+    card.hidden = false;
+    return true;
+  }
+  function v163ApSetHint(t){
+    var el = $('airportHint');
+    if(el) el.textContent = String(t == null ? '' : t);
+    return true;
+  }
+  function v163ApPaintHint(){
+    return v163ApSetHint(v163T('apHint', '공항을 누르면 출국장·보안검색 대기 상황을 바로 확인할 수 있어요'));
+  }
+  function v163ApAttach(file){
+    if(!file) return false;
+    if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ toast('사진을 읽지 못했어요'); return false; }
+    apPhoto = '';
+    apLast = null;
+    v163ApPaintCard();
+    v163ApSetHint(v163T('apScan', '📷 티켓에서 공항·편명·출발시각을 찾고 있어요…'));
+    var opts = (typeof aiPhotoResizeOpts === 'function')
+      ? aiPhotoResizeOpts(true)
+      : { maxDim:800, quality:.72, maxChars:200000 };
+    resizePhoto(file, 0, opts).then(function(r){
+      apPhoto = aiB64Of(r && r.dataUrl) || '';
+      var im = $('airportPic');
+      if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
+      if(!apPhoto){ toast('사진을 읽지 못했어요'); v163ApPaintHint(); return; }
+      v163ApRun();
+    }, function(){ toast('사진을 읽지 못했어요'); v163ApPaintHint(); });
+    return true;
+  }
+  function v163ApRun(){
+    if(apBusy) return false;
+    if(!apPhoto){ toast('티켓이나 보딩패스 사진을 먼저 골라 주세요'); return false; }
+    if(typeof aiHasKey === 'function' && !aiHasKey()){
+      if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return false; }
+      if(typeof aiShowSettings === 'function') aiShowSettings();
+      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      return false;
+    }
+    apBusy = true;
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('airportRun'); }catch(e){}
+    var maxTok = (typeof AI_ASK_MAX_TOKENS === 'number') ? AI_ASK_MAX_TOKENS : 360;
+    callAiProvider(v163ApPrompt(), apPhoto, { maxTokens: maxTok }).then(function(raw){
+      apBusy = false;
+      var e = v163ApParse(raw);
+      if(!e){
+        v163ApSetHint(v163T('apNoTicket', '티켓에서 공항을 찾지 못했어요 · 사진을 다시 고르거나 아래에서 공항을 골라 주세요'));
+        toast('공항을 찾지 못했어요');
+        return;
+      }
+      apLast = e;
+      v163ApPaintCard();
+      v163ApPaintHint();
+    }).catch(function(err){
+      apBusy = false;
+      var reason = '';
+      try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
+      v163ApSetHint(v163T('apNoTicket', '티켓에서 공항을 찾지 못했어요 · 사진을 다시 고르거나 아래에서 공항을 골라 주세요') + (reason ? ' · ' + reason : ''));
+      toast('공항을 읽지 못했어요' + (reason ? ' · ' + reason : ''));
+    });
+    return true;
+  }
+  function v163ApOpenPicked(){
+    if(apLast && v163ApFind(apLast.code)) return v163ApOpen(apLast.code);
+    if(apCc) return v163ApOpen(apCc);
+    return false;
+  }
+  function v163ApOpenModal(cc){
+    var m = $('airportModal');
+    if(!m) return false;
+    m.hidden = false;
+    try{ document.body.classList.add('airportOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('airportOpen'); }catch(e){}
+    if(cc && v163ApFind(cc)) apCc = String(cc).toUpperCase();
+    v163ApPaint();
+    v163ApPaintHint();
+    v163ApPaintCard();
+    return true;
+  }
+  function v163ApClose(){
+    var m = $('airportModal');
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('airportClose'); }catch(e){}
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('airportOpen'); }catch(e){}
+    return true;
+  }
+
+  // ---- 화면 언어가 바뀌면 떠 있는 창도 그 언어로 다시 ----
+  function v163WeatherRepaint(){ try{ v163WxSelectPaint(); v163WxPaint(); }catch(e){} return true; }
+  function v163TipRepaint(){ try{ v163TipPaint(); }catch(e){} return true; }
+  function v163AirportRepaint(){ try{ v163ApPaint(); v163ApPaintHint(); v163ApPaintCard(); }catch(e){} return true; }
+  // ---- 버튼 · 창 배선 ----
+  if($('hubWeatherBtn')) jbWireEl($('hubWeatherBtn'), 'click', function(){ v163WxOpen(''); });
+  if($('hubTipBtn')) jbWireEl($('hubTipBtn'), 'click', function(){ v163TipOpen(''); });
+  if($('hubAirportBtn')) jbWireEl($('hubAirportBtn'), 'click', function(){ v163ApOpenModal(''); });
+  if($('hubChatBtn')) jbWireEl($('hubChatBtn'), 'click', function(){ v163Chat(''); });
+  if($('weatherCloseTop')) jbWireEl($('weatherCloseTop'), 'click', v163WxClose);
+  if($('weatherCloseBtn')) jbWireEl($('weatherCloseBtn'), 'click', v163WxClose);
+  if($('weatherRefreshBtn')) jbWireEl($('weatherRefreshBtn'), 'click', function(){ v163WxRefresh(); });
+  if($('weatherModal')) jbWireEl($('weatherModal'), 'click', function(e){ if(e && e.target === $('weatherModal')) v163WxClose(); });
+  if($('weatherCountrySel')) jbWireEl($('weatherCountrySel'), 'change', function(){ v163WxSetCountry(this.value); });
+  if($('tipCloseTop')) jbWireEl($('tipCloseTop'), 'click', v163TipClose);
+  if($('tipCloseBtn')) jbWireEl($('tipCloseBtn'), 'click', v163TipClose);
+  if($('tipModal')) jbWireEl($('tipModal'), 'click', function(e){ if(e && e.target === $('tipModal')) v163TipClose(); });
+  if($('tipChips')) jbWireEl($('tipChips'), 'click', function(e){
+    var n = e && e.target, depth = 0, cc = '';
+    while(n && depth < 6){ try{ if(n.getAttribute){ cc = String(n.getAttribute('data-cc') || ''); if(cc) break; } }catch(err){} n = n.parentNode; depth++; }
+    if(cc) v163TipSetCountry(cc);
+  });
+  if($('airportCloseTop')) jbWireEl($('airportCloseTop'), 'click', v163ApClose);
+  if($('airportCloseBtn')) jbWireEl($('airportCloseBtn'), 'click', v163ApClose);
+  if($('airportModal')) jbWireEl($('airportModal'), 'click', function(e){ if(e && e.target === $('airportModal')) v163ApClose(); });
+  if($('airportShotBtn')) jbWireEl($('airportShotBtn'), 'click', function(){
+    try{ var i = $('airportShotInput'); if(i){ i.value = ''; i.click(); } }catch(e){}
+  });
+  if($('airportShotInput')) jbWireEl($('airportShotInput'), 'change', function(){
+    if(this.files && this.files[0]) v163ApAttach(this.files[0]);
+  });
+  if($('airportOpenBtn')) jbWireEl($('airportOpenBtn'), 'click', v163ApOpenPicked);
+  (function(){
+    function pick(e){
+      var n = e && e.target, depth = 0, code = '';
+      while(n && depth < 6){ try{ if(n.getAttribute){ code = String(n.getAttribute('data-code') || ''); if(code) break; } }catch(err){} n = n.parentNode; depth++; }
+      if(code) v163ApOpen(code);
+    }
+    if($('airportKr')) jbWireEl($('airportKr'), 'click', pick);
+    if($('airportIntl')) jbWireEl($('airportIntl'), 'click', pick);
+  })();
+  try{
+    window.v163WeatherRepaint = v163WeatherRepaint;
+    window.v163TipRepaint = v163TipRepaint;
+    window.v163AirportRepaint = v163AirportRepaint;
+    window.jbTravelHub = {
+      kakao:HUB_KAKAO_URL, telegram:HUB_TELEGRAM_URL,
+      chatUrl:v163ChatUrl, chat:v163Chat,
+      wxOpen:v163WxOpen, wxClose:v163WxClose, wxPaint:v163WxPaint, wxUrl:v163WxUrl,
+      wxParse:v163WxParse, wxFetch:v163WxFetch, wxSetCountry:v163WxSetCountry,
+      wxRefresh:v163WxRefresh, wxHm:v163WxHm, wxDiff:v163WxDiffText, wxPlug:HUB_PLUGS,
+      tips:HUB_TIPS, tipOpen:v163TipOpen, tipClose:v163TipClose, tipPaint:v163TipPaint,
+      tipSetCountry:v163TipSetCountry, tipLang:v163TipLang,
+      airports:HUB_AIRPORTS, apOpenModal:v163ApOpenModal, apClose:v163ApClose,
+      apPaint:v163ApPaint, apParse:v163ApParse, apPrompt:v163ApPrompt,
+      apRec:v163ApRec, apPaintCard:v163ApPaintCard, apOpen:v163ApOpen, apFind:v163ApFind
+    };
+  }catch(e){}
+  /* ==== /v163 여행 허브 ==== */
 
 
 })();

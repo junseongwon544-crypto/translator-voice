@@ -848,9 +848,9 @@ check('run_ask_speak', res5['spoken'] == 1 and '카오산로드' in (res5['spoke
 # ⑤ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑤ 버전 · 문법]')
-check('ver_code', 'versionCode = 162' in gradle, 'versionCode 157')
-check('ver_name', 'versionName = "1.6.2"' in gradle, 'versionName 1.5.7')
-check('ver_footer', 'June bee Version 1.6.2' in html, '하단 June bee Version 1.6.2')
+check('ver_code', 'versionCode = 163' in gradle, 'versionCode 157')
+check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.5.7')
+check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 
