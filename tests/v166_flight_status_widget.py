@@ -245,7 +245,9 @@ R.go_bad = v166FlightGo() === false && __opened.length === before && __toasts.le
 R.paint = v166FlightPaint({ flight: 'tw 101', code: 'ICN' }) === 'TW101'
           && __els['airportFlightInput'].value === 'TW101'
           && __els['airportFlightGoogleBtn'].hidden === false;
-R.paint_none = v166FlightPaint({ code: 'ICN' }) === '' && __els['airportFlightGoogleBtn'].hidden === true;
+R.paint_none = v166FlightPaint({ code: 'ICN' }) === ''
+               && __els['airportFlightInput'].value === 'TW101'
+               && __els['airportFlightGoogleBtn'].hidden === false;
 /* ---- 버튼 클릭 배선 ---- */
 var b2 = __opened.length;
 __els['airportFlightInput'].value = 'KE651';
@@ -297,7 +299,7 @@ check('go_google', r.get('go') is True, '조회 → Google 실시간 지연·게
 check('go_aware', r.get('aware') is True, 'FlightAware 상세 운항')
 check('go_bad', r.get('go_bad') is True, '빈 칸이면 열지 않고 안내 + 칸으로 초점')
 check('paint_fill', r.get('paint') is True, '티켓의 TW 101 → 칸·버튼')
-check('paint_none', r.get('paint_none') is True, '편명이 없으면 버튼 숨김')
+check('paint_none', r.get('paint_none') is True, '편명이 없으면 칸·버튼을 건드리지 않는다')
 check('click_go', r.get('click_go') is True, '조회 버튼 클릭')
 check('click_aware', r.get('click_aware') is True, 'FlightAware 버튼 클릭')
 check('click_google', r.get('click_google') is True, 'Google 버튼 클릭')

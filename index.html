@@ -19374,10 +19374,13 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return n;
   }
-  /** 티켓을 읽은 결과(apLast) — v163ApPaintCard 가 부른다 */
+  /** 티켓을 읽은 결과(apLast) — v163ApPaintCard 가 부른다
+   *  · 읽은 편명이 있으면 칸에 채우고 두 바로가기를 켠다
+   *  · 편명 칸이 비어 있으면(티켓에 안 적혔을 때) 손대지 않는다 — 직접 넣어 둔 편명이 살아 있게 */
   function v166FlightPaint(entry){
     var f = (entry && entry.flight) ? String(entry.flight) : '';
-    return v166FlightSet(f, !!f);
+    if(!f) return '';
+    return v166FlightSet(f, true);
   }
   function v166FlightRepaint(){
     if(v166FlightCur) return v166FlightSet(v166FlightCur, false);
