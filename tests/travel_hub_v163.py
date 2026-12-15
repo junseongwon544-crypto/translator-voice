@@ -549,9 +549,45 @@ check('run_ap_en_list', 'Incheon' in res['ap_en_list'] and '인천' not in res['
 check('run_ap_ko', '인천' in res['ap_ko_list'] and '국제선 06:30' in res['ap_ko_rec'], '한국어 복귀')
 
 # ======================================================================
-# ⑥ 버전 · 문법 · 같은 파일
+# ⑥ HOTFIX — hidden 인 모달이 화면을 덮어 모든 버튼을 막는 버그
+#    실기기에서 .toolmodal{display:flex} 에 [hidden]{display:none} 이 없어
+#    #padModal·#recModal 이 hidden 인데도 z 1420 막으로 화면을 두 겹 덮었다.
 # ======================================================================
-print('\n[⑥ 버전 · 문법]')
+print('\n[⑥ 화면 덮개 hidden 규칙]')
+CSS_NC = re.sub(r'/\*.*?\*/', '', CSS, flags=re.S)
+rules = re.findall(r'([^{}]+)\{([^{}]*)\}', CSS_NC)
+hidden_sels = [' '.join(s.split()) for s, b in rules if '[hidden]' in s]
+overlays, missing = [], []
+for sel, body in rules:
+    sel = ' '.join(sel.split())
+    nb = body.replace(' ', '')
+    if 'display:flex' in nb and ('position:fixed' in nb or 'inset:0' in nb):
+        overlays.append(sel)
+        for part in [x.strip() for x in sel.split(',')]:
+            cov = any(part in h for h in hidden_sels)
+            if not cov:
+                toks = re.findall(r'[.#][A-Za-z0-9_-]+', part)
+                cov = any(t for t in toks if any(t in h for h in hidden_sels))
+            if not cov:
+                missing.append(part)
+check('css_modal_count', len(overlays) >= 12, '전체화면 막 %d개' % len(overlays))
+check('css_toolmodal_hidden', '.toolmodal[hidden]{display:none}' in CSS_NC,
+      '낙서장·녹음기 막을 숨긴다 (핫픽스)')
+check('css_overlay_hidden', not missing, '숨김 규칙 없는 막: %s' % (missing[:5] if missing else '없음'))
+for mid in ['padModal', 'recModal']:
+    check('mk_' + mid + '_hidden', re.search(r'class="toolmodal" id="%s" hidden' % mid, html) is not None,
+          mid + ' 는 처음에 hidden')
+for mid in ['weatherModal', 'tipModal', 'airportModal']:
+    check('css_' + mid + '_hidden', ('#%s[hidden]{display:none}' % mid) in CSS_NC
+          or ('#%s[hidden]' % mid) in CSS_NC, mid + ' 도 hidden 이면 숨김')
+for sel in ['.promodal', '.modal', '.sheet', '.mapdrawer', '#bigShowModal', '#photoFullModal',
+            '#ledgerModal', '#ripoffModal', '#menuFullModal', '#liveFullModal', '#taxiModal', '#sosModal']:
+    check('css_hide_' + sel.lstrip('.#')[:14], (sel + '[hidden]') in CSS_NC, sel + '[hidden]')
+
+# ======================================================================
+# ⑦ 버전 · 문법 · 같은 파일
+# ======================================================================
+print('\n[⑦ 버전 · 문법]')
 check('ver_code', 'versionCode = 163' in gradle, 'versionCode 163')
 check('ver_name', 'versionName = "1.6.3"' in gradle, 'versionName 1.6.3')
 check('ver_footer', 'June bee Version 1.6.3' in html, '하단 June bee Version 1.6.3')
