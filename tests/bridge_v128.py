@@ -14,7 +14,7 @@
   ② index.html 2번 블록 : 앱 WebView 안인데 AND 가 null 이면 토스트 + 하단 진단 배지
                           웹 무료판(github.io)에서는 절대 뜨지 않는다
   ③ MainActivity.kt     : onResume 확인 · onPageFinished/onRenderProcessGone · 복구 횟수 제한(2회)
-  ④ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 133 / 1.3.3
+  ④ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 134 / 1.3.4
 
   python3 tests/bridge_v128.py [index.html 경로]
 """
@@ -223,8 +223,8 @@ check('kt_inset_resume_call', 'onResume' in kt and kt.index('reapplyStatusBarIns
 sha_repo = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('index_same_asset', sha_repo == sha_asset, '%s / %s' % (sha_repo[:16], sha_asset[:16]))
-check('ver_code', 'versionCode = 133' in gradle, 'versionCode 133')
-check('ver_name', 'versionName = "1.3.3"' in gradle, 'versionName 1.3.3')
+check('ver_code', 'versionCode = 134' in gradle, 'versionCode 134')
+check('ver_name', 'versionName = "1.3.4"' in gradle, 'versionName 1.3.4')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

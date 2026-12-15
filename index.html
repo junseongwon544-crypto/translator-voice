@@ -505,7 +505,7 @@ window.addEventListener('unhandledrejection', function(e){
   .panel-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
   .waitsel{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;
     padding:4px 7px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;cursor:pointer}
-  /* ==== v130 AI 음성 대화 (손날 왼쪽→오른쪽 스와이프로 열린다) ==== */
+  /* ==== v130 AI 음성 대화 (손가락으로 왼쪽→오른쪽 스와이프로 열린다) ==== */
   .aivoicecard{padding:18px 18px 16px;max-height:92vh;overflow:auto}
   .aivstat{margin:0 0 8px;font-size:12.5px;font-weight:800;line-height:1.4;color:var(--accent-ink);
     background:var(--soft);border:1px solid var(--accent);border-radius:11px;padding:8px 10px;text-align:center}
@@ -536,7 +536,7 @@ window.addEventListener('unhandledrejection', function(e){
 <body>
 <!-- ==== v132 swipe hints markup — 화면 좌우 끝 연한 동그라미 안내 (밀지 않아도 탭하면 열린다) ====
      · 왼쪽 끝 › = 🎙️ AI 음성 대화 · 오른쪽 끝 ‹ = 🤖 AI 도우미
-     · <button> 이 아니라 <div> 라서 손날 스와이프를 막지 않는다 (AI_SWIPE_BLOCK_TAGS) -->
+     · <button> 이 아니라 <div> 라서 손가락 스와이프를 막지 않는다 (AI_SWIPE_BLOCK_TAGS) -->
 <div class="swipehint left" id="swipeHintLeft" role="button" tabindex="0"
      aria-label="왼쪽에서 오른쪽으로 밀면 AI 음성 대화 · 눌러도 열려요"
      title="왼쪽에서 오른쪽으로 밀거나 눌러서 🎙️ AI 음성 대화">
@@ -795,11 +795,10 @@ window.addEventListener('unhandledrejection', function(e){
       <b class="pnhead">📥 오프라인 팩은 Pro 전용 기능이에요</b>
       <span class="pnsub">번역팩 · 음성인식 팩 · 읽기 팩은 Pro 로 열면 기기에 저장돼 인터넷·유심 없이도 쓸 수 있어요.</span>
     </div>
-    <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요.</p>
+    <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요. AI 도우미 · 말 보정은 Pro 가 아니라 무료 AI 키(Gemini 등)를 넣으면 내 키로 써요.</p>
     <ul class="prolist">
-      <li>✓ 오프라인 : 언어팩 · 온라인 : AI번역</li>
-      <li>✓ 음성 인식 · 읽어주기 팩 내장 연동</li>
-      <li>✓ AI 여행 도우미 (메뉴 설명 · 바가지 체크)</li>
+      <li>✓ 오프라인 팩 3종 : 번역팩 · 음성인식 팩 · 읽기 팩</li>
+      <li>✓ 인터넷 · 유심 없이, 비행기 안에서도 통역 · 읽어주기</li>
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
     </ul>
     <div class="prosubhead">요금제 고르기</div>
@@ -829,7 +828,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="propaynote" id="proPayNote">1년 12,000원 · 2년 20,000원 · 평생 30,000원 · 결제는 곧 열릴 예정이에요 · 문의: junseongwon544@gmail.com</div>
     <!-- ==== /v133 pro subscription markup ==== -->
     <a class="prodl" id="proDlLink" href="https://junseongwon544-crypto.github.io/translator-voice/june-bee-pro.apk" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
-    <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 Pro 기능(AI 도우미) 미리보기</button>
+    <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 AI 도우미 미리보기 (무료 AI 키로 동작)</button>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
   </div>
 </div>
@@ -987,7 +986,7 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
-<!-- ==== v130 AI 음성 대화 모드 — 본문에서 손날로 왼쪽→오른쪽 스와이프하면 열린다 ====
+<!-- ==== v130 AI 음성 대화 모드 — 본문에서 손가락으로 왼쪽→오른쪽 스와이프하면 열린다 ====
      글자 없이 말로만 주고받는 핸즈프리 대화: 듣기 → AI 답 → 읽어 주기 → 다시 듣기 -->
 <div class="promodal" id="aiVoiceModal" hidden>
   <div class="procard aivoicecard">
@@ -1009,9 +1008,11 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="modal" id="helpModal" hidden>
   <div class="mbox" style="max-height:86vh;overflow:auto">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-      <h3 id="helpTitle" style="margin:0;font-size:15px;line-height:1.25">📖 June bee 🐝 사용설명서</h3>
-      <select id="helpLangSel" aria-label="Guide Language" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 7px;font-family:inherit;font-size:11.5px;font-weight:800;outline:none;max-width:130px"></select>
+    <!-- v134: 설명서 맨 위 오른쪽 ✕ — 맨 아래까지 스크롤하지 않아도 바로 닫는다 (아이콘만 보이는 닫기) -->
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+      <h3 id="helpTitle" style="margin:0;font-size:15px;line-height:1.25;flex:1;min-width:0">📖 June bee 🐝 사용설명서</h3>
+      <select id="helpLangSel" aria-label="Guide Language" style="flex:0 1 auto;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 6px;font-family:inherit;font-size:11px;font-weight:800;outline:none;max-width:96px"></select>
+      <button type="button" id="helpCloseTop" title="닫기" aria-label="닫기" style="flex:0 0 auto;width:30px;height:30px;padding:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font-family:inherit;font-size:14px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">✕</button>
     </div>
     <div id="helpBody" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink);margin-bottom:12px"></div>
     <div style="border-top:1px dashed var(--line);padding-top:10px;margin-bottom:10px">
@@ -4160,8 +4161,8 @@ window.addEventListener('unhandledrejection', function(e){
   var HELP_PACKS = {
     ko: {
       title: '📖 June bee 🐝 사용설명서',
-      s1t: '1. 💎 Pro 유료버전 (인터넷 없이 오프라인 사용 가능!)',
-      s1b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 언어팩만 미리 받아 두면 100% 오프라인으로 통역·음성읽기를 바로 쓸 수 있어요! 오프라인 : 언어팩 · 온라인 : AI번역, 🤖 AI 사진 설명까지 함께 제공돼요.',
+      s1t: '1. 💎 Pro 유료버전 (오프라인 팩 전용)',
+      s1b: '비행기 안이나 해외 유심·데이터가 없는 곳에서도 미리 받아 둔 언어팩으로 100% 오프라인 통역·음성읽기를 바로 쓸 수 있어요. Pro 전용은 오프라인 팩 세 가지 — 번역팩 · 음성인식 팩 · 읽기 팩 — 을 내 폰에 저장해 인터넷 없이 쓰는 기능이에요. (AI 기능은 Pro 가 아니라 무료 AI 키로 돌아가요 — 8번 참고)',
       proBtn: '💎 Pro 유료버전 업그레이드',
       packBtn: '📥 오프라인 언어팩 다운로드',
       s2t: '2. 언어 선택',
@@ -4171,11 +4172,15 @@ window.addEventListener('unhandledrejection', function(e){
       s4t: '4. 누르고 말하기 & 켜놓기',
       s4b: '🎤 누르고 말하기는 손가락을 대고 있는 동안 끊기지 않고 계속 듣고, 손을 떼면 바로 번역돼요. 🔒 켜놓기를 누르면 손을 떼도 계속 들으며, 버튼 안의 대기속도(0.5초~2초)만큼 말이 멈추면 자동 번역돼요.',
       s5t: '5. 🤖 AI 여행 도우미 (사진 설명)',
-      s5b: 'Pro 앱의 🤖 AI 도우미에서 📷 카메라·🖼️ 앨범·🎥 라이브로 비추면 건물·음식·간판이 무엇인지, 역사와 배경, 가격·재료·이용 팁, 주변에서 함께 볼·먹을 만한 곳까지 자세히 음성으로 설명해 줘요. 사진에 찍힌 위치나 지금 있는 동네를 참고하고, 답변 아래 🗺️ 지도에서 보기를 누르면 그 장소를 지도에서 바로 찾아 줘요.',
+      s5b: '무료 AI 키를 넣으면 🤖 AI 도우미에서 📷 카메라·🖼️ 앨범·🎥 라이브로 비추었을 때 건물·음식·간판이 무엇인지, 역사와 배경, 가격·재료·이용 팁, 주변에서 함께 볼·먹을 만한 곳까지 자세히 음성으로 설명해 줘요. 사진에 찍힌 위치나 지금 있는 동네를 참고하고, 답변 아래 🗺️ 지도에서 보기를 누르면 그 장소를 지도에서 바로 찾아 줘요.',
       s6t: '6. 자주 쓰는 말 · 읽기 속도 · 지도',
       s6b: '자주 쓰는 말을 직접 저장해 터치 한 번으로 말할 수 있어요. 🔊 읽기 옆에서 말하기 속도(0.7x~1.3x)를 고르고, 맨 위 🗺️ 지도를 누르면 화면 반칸에 구글 지도가 열려 음성으로 장소를 찾고 길찾기로 바로 연결돼요.',
-      s7t: '7. 🎙️ 손날로 넘기기 (AI 음성 대화)',
-      s7b: '본문 화면을 손날로 왼쪽에서 오른쪽으로 넘기면 🎙️ AI 음성 대화가 열려요. 글자 없이 말로만 주고받고, 말이 끝나면 AI 가 알아서 대답해 소리 내어 읽어 줘요 (핸즈프리). 오른쪽에서 왼쪽으로 넘기면 🤖 AI 도우미(사진 설명)가 열려요. 화면 맨 좌우 끝과 맨 위 버튼줄에서 시작한 넘기기는 시스템 제스처·버튼을 위해 무시해요.',
+      s7t: '7. 🎙️ 손가락으로 밀어서 넘기기 (AI 도우미 · AI 음성 대화)',
+      s7b: '본문 화면을 손가락으로 오른쪽에서 왼쪽으로 밀면 🤖 AI 도우미(사진 설명)가, 왼쪽에서 오른쪽으로 밀면 🎙️ AI 음성 대화가 열려요. 화면 양쪽 끝의 동그라미 화살표를 눌러도 바로 열려요. AI 음성 대화는 글자 없이 말로만 주고받고, 말이 끝나면 AI 가 알아서 대답해 소리 내어 읽어 줘요 (핸즈프리). 화면 맨 좌우 끝과 맨 위 버튼줄에서 시작한 밀기는 시스템 제스처·버튼을 위해 무시해요.',
+      s8t: '8. 🔑 AI 키 넣기 (말 보정 · AI 도우미 · AI 음성 대화)',
+      s8b: 'AI 기능은 무료 AI 키(Gemini 등)로 돌아가요. ⚙️ 설정의 🔗 AI 연결, 또는 처음 실행할 때 뜨는 안내 화면에서 키를 한 번 붙여넣으면 내 키로 말 보정 · AI 도우미 · AI 음성 대화가 모두 함께 켜져요. 무료(웹) 버전은 키를 넣기 전까지 AI 기능이 잠겨 있고, Pro 앱은 키를 넣지 않아도 자동 연결로 돌아가며 일주일에 한 번만 키 안내를 보여 줘요. 번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요.',
+      s9t: '9. 🎧 블루투스 이어폰 마이크로 말하기',
+      s9b: '맨 위 🎧 블루투스 아이콘을 켜 두면, 블루투스 이어폰을 연결했을 때 폰 마이크 대신 이어폰 마이크로 말을 알아들어요 (소리도 이어폰으로 나가요). 시끄러운 길이나 비행기 안에서 이어폰에 대고 말하면 훨씬 잘 들려요. 아이콘을 누르면 기기 블루투스 설정이 열려 바로 연결할 수 있고, 다시 누르면 기본 폰 마이크로 돌아가요. (앱 버전에서 동작해요)',
       fbTitle: '✉️ 수정 건의 · 이메일 보내기',
       fbPh: '불편한 점이나 추가했으면 하는 기능을 적어 주세요',
       fbSend: '📩 이메일로 건의 보내기',
@@ -4184,8 +4189,8 @@ window.addEventListener('unhandledrejection', function(e){
     },
     en: {
       title: '📖 June bee 🐝 User Guide',
-      s1t: '1. 💎 Pro Version (Works Offline Without Internet!)',
-      s1b: 'Even on airplanes or abroad without Wi-Fi/roaming, pre-downloaded language packs let you translate and speak 100% offline! Offline: language packs · Online: AI translation, plus 🤖 AI photo explanations.',
+      s1t: '1. 💎 Pro Version (Offline Packs Only)',
+      s1b: 'Even on airplanes or abroad without Wi-Fi/roaming, language packs you downloaded in advance let you translate and listen 100% offline. Pro is the three offline packs — translation pack · speech recognition pack · read-aloud pack — saved on your phone so they work without internet. (AI features run on a free AI key, not on Pro — see 8.)',
       proBtn: '💎 Upgrade to Pro',
       packBtn: '📥 Download Offline Language Packs',
       s2t: '2. Choose Languages',
@@ -4195,11 +4200,15 @@ window.addEventListener('unhandledrejection', function(e){
       s4t: '4. Hold to Talk & Lock Mode',
       s4b: 'Hold 🎤 Hold to Talk while speaking—it translates when you release. Tap 🔒 Lock for hands-free listening; it translates automatically after your chosen Wait delay (0.5s–2s) inside the button.',
       s5t: '5. 🤖 AI Travel Guide (Photo Explanations)',
-      s5b: 'In the Pro app, point 📷 Camera, 🖼️ Album or 🎥 Live at a building, a dish or a sign and 🤖 AI Guide explains it in detail out loud: what it is, its history, practical prices, ingredients and tips, and what to see or eat nearby. It uses the photo location or your current neighbourhood, and 🗺️ Show on Map under the answer opens that place on the map.',
+      s5b: 'With a free AI key added, point 📷 Camera, 🖼️ Album or 🎥 Live at a building, a dish or a sign and 🤖 AI Guide explains it in detail out loud: what it is, its history, practical prices, ingredients and tips, and what to see or eat nearby. It uses the photo location or your current neighbourhood, and 🗺️ Show on Map under the answer opens that place on the map.',
       s6t: '6. Quick Phrases · Speed · Map',
       s6b: 'Save custom phrases to speak with one tap. Adjust voice speed (0.7x–1.3x) next to 🔊 Speak, and tap 🗺️ Map at the top for a half-screen Google Map with voice search and navigation.',
-      s7t: '7. 🎙️ Swipe with the Side of Your Hand (AI Voice Chat)',
-      s7b: 'Swipe the page from left to right with the side of your hand to open 🎙️ AI Voice Chat. Talk and listen hands-free with no typing, and it answers out loud when you stop talking. Swipe the other way (right to left) to open 🤖 AI Guide (photo explanations). Swipes that start at the very edges of the screen or on the top button row are ignored.',
+      s7t: '7. 🎙️ Swipe with a Finger (AI Guide · AI Voice Chat)',
+      s7b: 'Swipe the page with a finger from right to left to open 🤖 AI Guide (photo explanations), and from left to right to open 🎙️ AI Voice Chat. Tapping the round arrows at both ends of the screen opens them too. AI Voice Chat is hands-free: talk with no typing and it answers out loud when you stop. Swipes that start at the very edges of the screen or on the top button row are ignored.',
+      s8t: '8. 🔑 Add an AI Key (Speech Fix · AI Guide · AI Voice Chat)',
+      s8b: 'AI features run on a free AI key (Gemini and others). Paste the key once in ⚙️ Settings → 🔗 AI Connect, or in the guide shown on first launch, and speech fix · AI Guide · AI Voice Chat all switch to your key together. The free (web) version keeps AI features locked until a key is added; the Pro app keeps working through auto-connect without a key and shows the key guide once a week. Translation works without a key, and the key is stored only on this phone.',
+      s9t: '9. 🎧 Talk Into a Bluetooth Headset Mic',
+      s9b: 'Keep the 🎧 Bluetooth icon at the top switched on, and when a Bluetooth headset is connected your speech is picked up by the headset mic instead of the phone mic (the sound goes to the headset too). It hears you much better on a noisy street or inside a plane. Tapping the icon opens your phone\u2019s Bluetooth settings so you can connect right away; tap it again to go back to the phone mic. (Works in the app version.)',
       fbTitle: '✉️ Suggest an Edit · Email Feedback',
       fbPh: 'Tell us what feels awkward or what feature you want added',
       fbSend: '📩 Send Feedback by Email',
@@ -4209,6 +4218,7 @@ window.addEventListener('unhandledrejection', function(e){
   };
   (function initHelpModal(){
     var helpBtn = $('helpBtn'), helpModal = $('helpModal'), helpCloseBtn = $('helpCloseBtn');
+    var helpCloseTop = $('helpCloseTop');   // v134: 설명서 맨 위 ✕
     var helpLangSel = $('helpLangSel'), helpBody = $('helpBody');
     var fbInput = $('fbInput'), fbSendBtn = $('fbSendBtn'), fbCopyBtn = $('fbCopyBtn');
     if(!helpBtn || !helpModal) return;
@@ -4239,7 +4249,9 @@ window.addEventListener('unhandledrejection', function(e){
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s4t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s4b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s5t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s5b+'</div></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s6t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s6b+'</div></div>' +
-          (p.s7t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s7t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s7b+'</div></div>' : '');
+          (p.s7t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s7t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s7b+'</div></div>' : '') +
+          (p.s8t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s8t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s8b+'</div></div>' : '') +
+          (p.s9t ? '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s9t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s9b+'</div></div>' : '');
         if($('helpProBtn')){
           $('helpProBtn').addEventListener('click', function(){
             if(helpModal) helpModal.hidden = true;
@@ -4262,6 +4274,11 @@ window.addEventListener('unhandledrejection', function(e){
       if(fbSendBtn) fbSendBtn.textContent = p.fbSend;
       if(fbCopyBtn) fbCopyBtn.textContent = p.fbCopy;
       if(helpCloseBtn) helpCloseBtn.textContent = p.close;
+      // v134: 맨 위 ✕ 도 화면 언어에 맞춰 이름만 바꿔 준다 (아이콘은 ✕ 그대로)
+      if(helpCloseTop){
+        helpCloseTop.title = p.close || '닫기';
+        try{ helpCloseTop.setAttribute('aria-label', p.close || '닫기'); }catch(e){}
+      }
     }
 
     function renderHelpLang(code){
@@ -4269,7 +4286,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(HELP_PACKS[code]){ paintHelpPack(HELP_PACKS[code]); return; }
       try{
         var cached = JSON.parse(localStorage.getItem('help_pack_' + code) || 'null');
-        if(cached && cached.title && cached.s1t && cached.s5t && cached.proBtn && cached.packBtn){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
+        if(cached && cached.title && cached.s1t && cached.s5t && cached.s7t && cached.s8t && cached.proBtn && cached.packBtn){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
       }catch(e){}
       paintHelpPack(HELP_PACKS.en);
       toast('사용설명서 언어를 준비하고 있어요…');
@@ -4295,6 +4312,7 @@ window.addEventListener('unhandledrejection', function(e){
       renderHelpLang(uiLang || 'ko');
     });
     if(helpCloseBtn) helpCloseBtn.addEventListener('click', function(){ helpModal.hidden = true; });
+    if(helpCloseTop) helpCloseTop.addEventListener('click', function(){ helpModal.hidden = true; });   // v134: 맨 위 ✕ 도 같은 닫기
     helpModal.addEventListener('click', function(e){ if(e.target === helpModal) helpModal.hidden = true; });
     if(helpLangSel) helpLangSel.addEventListener('change', function(){ renderHelpLang(this.value); });
 
@@ -8188,7 +8206,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(ms){ return aiVoiceScheduleListen(ms); }
     return aiVoiceStartListen();
   }
-  // 본문 손날 스와이프(왼쪽→오른쪽)로 열리는 대화 모드
+  // 본문 손가락 스와이프(왼쪽→오른쪽)로 열리는 대화 모드
   function openAiVoiceModal(){
     var m = $('aiVoiceModal');
     if(!m) return false;
@@ -8264,8 +8282,8 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v130 ai-voice-chat ==== */
 
   /* ==== v130 swipe gesture — tests/swipe_voice_v130.py 가 이 블록을 그대로 실행해 검사한다 ====
-     (v131: 실기기에서 손날 스와이프가 안 되던 문제 — 입력칸 위 허용·기준 완화·touchcancel 처리)
-     본문을 손날로 가로질러 넘기면 두 화면이 열린다.
+     (v131: 실기기에서 손가락 스와이프가 안 되던 문제 — 입력칸 위 허용·기준 완화·touchcancel 처리)
+     본문을 손가락으로 가로질러 넘기면 두 화면이 열린다.
        · 오른쪽 → 왼쪽 (dx <= -50) : 🤖 AI 도우미 (openAiModal)
        · 왼쪽 → 오른쪽 (dx >= +50) : 🎙️ AI 음성 대화 (openAiVoiceModal)
      안전 장치
@@ -8273,15 +8291,15 @@ window.addEventListener('unhandledrejection', function(e){
        · |dx| >= 50px · |dx| > |dy| * 1.35 · 1000ms 이내의 가로 제스처만 인정한다 (세로 스크롤·느린 끌기 제외)
        · .topacts(상단 버튼줄)·.langgrid(언어 격자)·.langall·.langpanel·.langsearch·.recent·.chips 와
          select/button/video/iframe 위에서 시작한 터치는 무시한다 (가로 스크롤·선택·버튼 오작동 방지)
-         v131: 화면 가운데 흰 입력칸(textarea#input) 위에서도 손날로 넘길 수 있게 textarea·input 은 막지 않는다
+         v131: 화면 가운데 흰 입력칸(textarea#input) 위에서도 손가락으로 넘길 수 있게 textarea·input 은 막지 않는다
        · 모달/시트(#aiModal · #aiVoiceModal · #setModal · #langPanel · #mapModal · #photoBox …)가 하나라도 열려 있으면 무시한다
-       · 손날로 밀면 touchend 대신 touchcancel 이 오는 기기가 있어, touchmove·touchcancel 에서도
+       · 손가락으로 밀면 touchend 대신 touchcancel 이 오는 기기가 있어, touchmove·touchcancel 에서도
          마지막 좌표로 같은 판정을 한다 (확실해지는 순간 바로 열어 손을 떼지 않아도 되게) */
   var AI_SWIPE_MIN_X = 50;            // 가로로 최소 이만큼(px) 움직여야 한다 (v131: 75 → 50)
   var AI_SWIPE_RATIO = 1.35;          // |dx| > |dy| * 1.35 — 가로가 세로보다 확실히 길어야 한다 (v131: 1.5 → 1.35)
   var AI_SWIPE_MAX_MS = 1000;         // 터치를 뗄 때까지 최대 시간 (v131: 800 → 1000)
   var AI_SWIPE_EDGE = 16;             // 화면 맨 좌우 끝 이 폭(px)에서는 시작해도 무시 (v131: 28 → 16)
-  // v131: TEXTAREA·INPUT 을 뺐다 — 가운데 흰 입력칸 위에서 손날로 밀어도 열리게
+  // v131: TEXTAREA·INPUT 을 뺐다 — 가운데 흰 입력칸 위에서 손가락으로 밀어도 열리게
   var AI_SWIPE_BLOCK_TAGS = { SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
   var AI_SWIPE_BLOCK_CLASSES = ['topacts', 'langgrid', 'langall', 'langpanel', 'langsearch', 'recent', 'chips'];
   function aiSwipeModalIds(){
@@ -8362,7 +8380,7 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(e){}
     return null;
   }
-  // v131: 손날 터치는 순간적으로 두 점이 잡힐 수 있어 1~2점까지 허용한다 (3손가락 이상 핀치만 제외).
+  // v131: 손가락 터치는 순간적으로 두 점이 잡힐 수 있어 1~2점까지 허용한다 (3손가락 이상 핀치만 제외).
   //       좌표는 언제나 첫 터치(touches[0]) 기준.
   function aiSwipeBegin(ev){
     aiSwipeArmed = false;
@@ -8432,7 +8450,7 @@ window.addEventListener('unhandledrejection', function(e){
     document.addEventListener('touchstart', aiSwipeBegin, { passive: true });
     document.addEventListener('touchmove', aiSwipeMove, { passive: true });    // v131: 손을 떼기 전에도 판정
     document.addEventListener('touchend', aiSwipeEnd, { passive: true });
-    document.addEventListener('touchcancel', aiSwipeEnd, { passive: true });   // v131: 손날 터치 취소도 인정
+    document.addEventListener('touchcancel', aiSwipeEnd, { passive: true });   // v131: 손가락 터치 취소도 인정
   }catch(e){}
   /* ==== /v130 swipe gesture ==== */
 
@@ -8444,7 +8462,7 @@ window.addEventListener('unhandledrejection', function(e){
        · 스와이프와 같은 두 기능을 알려 주는 안내라, 밀어도 되고 눌러도 된다
        · 모달/시트가 하나라도 열려 있으면 hidden 으로 숨긴다 (겹쳐서 잘못 눌리지 않게)
        · 안내 요소는 <div> 라 AI_SWIPE_BLOCK_TAGS(button·select·…)에 걸리지 않는다 —
-         동그라미 위에서 시작한 손날 스와이프도 그대로 동작한다 */
+         동그라미 위에서 시작한 손가락 스와이프도 그대로 동작한다 */
   function swipeHintEl(which){
     try{ return (typeof $ === 'function') ? $(which === 'left' ? 'swipeHintLeft' : 'swipeHintRight') : null; }
     catch(e){ return null; }
