@@ -10922,7 +10922,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('menuFullCount')) q('menuFullCount').textContent = String(menuItems.length);
       if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').textContent = mfuTxt('retake');
       if(q('menuFullOrderBtn')) q('menuFullOrderBtn').textContent = txt('orderMake');
-      if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = txt('close');
+      if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = '✕ ' + txt('close');
       if(q('menuFullNote')) q('menuFullNote').textContent = txt('menuNote');
     }
     // 큰 창 그리기 — menuPaint 가 작은 상자와 함께 부른다

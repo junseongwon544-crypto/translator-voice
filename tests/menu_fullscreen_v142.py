@@ -267,6 +267,9 @@ t('open_after_read', __els['menuFullModal'].hidden === false);
 t('body_class', document.body.classList.contains('menuFullOpen'));
 t('count', __els['menuFullCount'].textContent);
 t('title', __els['menuFullTitle'].textContent);
+t('btn_order_label', __els['menuFullOrderBtn'].textContent);
+t('btn_retake_label', __els['menuFullRetakeBtn'].textContent);
+t('btn_close_label', __els['menuFullCloseBtn'].textContent);
 t('rows', __els['menuFullList'].children.length);
 var row0 = __els['menuFullList'].children[0];
 t('row_class', row0.className);
@@ -377,6 +380,9 @@ check('run_body_class', res['body_class'] is True, 'body.menuFullOpen (전체화
 check('run_count', res['count'] == '2', '읽은 메뉴 수 %s' % res['count'])
 check('run_title', '🍽️' in (res['title'] or '') and '메뉴' in (res['title'] or ''), res['title'])
 check('run_rows', res['rows'] == 2, '큰 목록 %s줄' % res['rows'])
+check('run_btn_labels', res['btn_order_label'] == '📋 주문표 크게 보기'
+      and res['btn_retake_label'] == '📷 다시 찍기' and res['btn_close_label'] == '✕ 닫기',
+      '%s · %s · %s' % (res['btn_order_label'], res['btn_retake_label'], res['btn_close_label']))
 check('run_row_class', res['row_class'] == 'mfrow', '한 줄 = .mfrow')
 check('run_row_children', res['row_kids'] == 4, '체크 · 글자 · 가격 · 수량 네 칸')
 check('run_first_checked', res['row_check'] is True, '첫 메뉴는 체크된 채로')
