@@ -85,6 +85,9 @@ def func_text(src, signature):
 
 
 gtx = body_of(html, 'function gtxTranslate(')
+endpoints_js = body_of(html, 'function gtxEndpoints(')
+race_js = func_text(html, 'function gtxRace(')
+endpoints_full = func_text(html, 'function gtxEndpoints(')
 fetchjs = body_of(html, 'function gtxFetch(')
 parse_js = func_text(html, 'function gtxParse(')
 gtx_full = func_text(html, 'function gtxTranslate(')
@@ -96,9 +99,10 @@ print('v146 이어폰 감도 · 번역 속도 검사 —', path)
 
 # ======================================================================
 # ① 번역 엔드포인트 순서 — translateapis(gtx) 가 1순위
+#   v148: 목록은 gtxEndpoints() 로 옴겼고, 그 목록을 '병렬 경주'로 돌린다 (순서는 그대로 유지)
 # ======================================================================
 check('js_gtx_found', bool(gtx), 'gtxTranslate()')
-m = re.search(r'var chain = \[(.*?)\];', gtx, re.S)
+m = re.search(r'var chain = \[(.*?)\];', endpoints_js, re.S) or re.search(r'return \[(.*?)\];', endpoints_js, re.S)
 chain = re.findall(r"'(https://[^']+)'", m.group(1)) if m else []
 check('js_chain_len', len(chain) == 3, '체인 %d개 (3)' % len(chain))
 check('js_chain_first_gtx', bool(chain) and 'translate.googleapis.com/translate_a/single' in chain[0]
@@ -107,6 +111,8 @@ check('js_chain_clients5_after',
       all('clients5' in u for u in chain[1:]) and 'clients5' not in chain[0],
       'clients5 두 개는 폴백(2·3순위)')
 check('js_chain_no_dup', len(set(chain)) == len(chain), '중복 없음')
+check('js_race_used', bool(race_js) and 'gtxRace(gtxEndpoints(qs))' in html,
+      'v148: 목록은 병렬 경주(gtxRace)로 돌린다')
 
 # ======================================================================
 # ② gtxFetch — AbortController 2200ms 타임아웃
@@ -191,7 +197,12 @@ def new_ctx():
     ctx = quickjs.Context()
     ctx.eval(HARNESS)
     ctx.eval('var GTX_TIMEOUT_MS = %s;' % (mt.group(1) if mt else '2200'))
-    for src in (parse_js, fetch_full, gtx_full):
+    # v148: 병렬 경주 상수 (1순위만 500ms 기다리고 나머지를 동시에 출발)
+    mf = re.search(r'var GTX_FIRST_WAIT_MS = (\d+);', html)
+    ctx.eval('var GTX_FIRST_WAIT_MS = %s;' % (mf.group(1) if mf else '500'))
+    for src in (parse_js, fetch_full, endpoints_full, race_js, gtx_full):
+        if not src:
+            raise RuntimeError('함수를 찾지 못했습니다')
         ctx.eval(src)
     return ctx
 
@@ -232,14 +243,17 @@ try:
              " function(e){ result = 'ERR:' + e.message; });")
     drain(ctx)
     check('run_slow_no_block', ctx.eval('result') is None, '느린 1순위에 매달려 있지 않다')
-    pump(ctx, 2199)
-    check('run_before_2200', ctx.eval('result') is None and ctx.eval('requested.length') == 1,
-          '2.2초 전에는 아직 끊지 않는다')
+    # v148: 예전에는 2.2초를 기다린 뒤에야 다음 서버로 넘어갔다 — 이제는 0.5초에 나머지를 동시에 띄운다
+    pump(ctx, 499)
+    check('run_before_500', ctx.eval('result') is None and ctx.eval('requested.length') == 1,
+          '0.5초 전에는 1순위만 달린다')
     pump(ctx, 1)
-    check('run_abort_2200', ctx.eval('__abortAt') == 2200, '2200ms 에 끊었다 (abortAt=%s)' % ctx.eval('__abortAt'))
-    check('run_fallback_next', ctx.eval('requested.length') == 2
-          and 'clients5' in (ctx.eval('requested[1]') or ''), '다음 엔드포인트로 넘어간다')
-    check('run_fallback_text', ctx.eval('result') == '번역됨', '폴백 번역 결과 = %s' % ctx.eval('result'))
+    check('run_race_at_500', ctx.eval('requested.length') == 3,
+          '500ms 에 나머지 끝점을 동시에 띄운다 (요청 %s개)' % ctx.eval('requested.length'))
+    check('run_race_result', ctx.eval('result') == '번역됨',
+          '0.5초에 바로 번역 결과 = %s (예전 2.2초 대기 없음)' % ctx.eval('result'))
+    check('run_race_abort', ctx.eval('__abortAt') == 500,
+          '막혀 있던 1순위 요청은 그 순간 끊는다 (abortAt=%s)' % ctx.eval('__abortAt'))
 except Exception as e:                          # noqa: BLE001
     check('run_quickjs', False, 'quickjs 실행 실패: %s' % e)
 
@@ -298,11 +312,11 @@ check('ws_non_bt_kept', 'else NOISE_MARGIN_DB' in session and 'else PEAK_MARGIN_
 # ======================================================================
 # ⑦ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 147' in gradle, 'versionCode 146')
-check('ver_name', 'versionName = "1.4.7"' in gradle, 'versionName 1.4.6')
+check('ver_code', 'versionCode = 148' in gradle, 'versionCode 146')
+check('ver_name', 'versionName = "1.4.8"' in gradle, 'versionName 1.4.6')
 check('ver_code_old', 'versionCode = 145' not in gradle, '예전 145 아님')
 check('ver_name_old', 'versionName = "1.4.5"' not in gradle, '예전 1.4.5 아님')
-check('js_footer', 'June bee Version 1.4.7' in html, '하단 June bee Version 1.4.7')
+check('js_footer', 'June bee Version 1.4.8' in html, '하단 June bee Version 1.4.8')
 check('js_footer_old', 'June bee Version 1.4.5' not in html, '예전 1.4.5 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

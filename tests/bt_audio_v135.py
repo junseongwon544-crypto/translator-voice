@@ -159,18 +159,21 @@ check('kt_sr_settle', 'BT_SETTLE_MS' in main_kt and 'WhisperSpeech.bluetoothMic'
 check('kt_focus_request', 'fun requestAudioFocus(' in main_kt, 'requestAudioFocus()')
 check('kt_focus_abandon', 'fun abandonAudioFocus(' in main_kt, 'abandonAudioFocus()')
 check('kt_focus_gain', 'AUDIOFOCUS_GAIN' in main_kt, 'AUDIOFOCUS_GAIN (자동 대화·AI 음성 대화)')
-check('kt_focus_transient', 'AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE' in main_kt,
-      'AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE (수동 모드 짧은 듣기)')
+# v148: 수동 모드의 일시 포커스는 없어졌고, 대신 여행 비서 AI 설명만 '살짝 숙임(DUCK)' 포커스를 잡는다
+check('kt_focus_duck', 'AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK' in main_kt,
+      'AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK (여행 비서 AI 설명만)')
+check('kt_focus_no_manual', 'requestAudioFocus' not in begin,
+      'v148: 수동 듣기는 포커스를 잡지 않는다 (음악 계속 나옴)')
 check('kt_focus_abandon_request', 'abandonAudioFocusRequest' in main_kt, 'API 26+ 반납')
 check('kt_focus_abandon_old', 'am.abandonAudioFocus(' in main_kt, 'API <26 반납')
 keep = body_of(main_kt, 'fun setBluetoothKeep(')
 check('kt_keep_js', '@JavascriptInterface' in main_kt and bool(keep), '@JavascriptInterface setBluetoothKeep(on)')
-check('kt_keep_on_gain', 'requestAudioFocus(permanent = true)' in keep,
+check('kt_keep_on_gain', 'requestAudioFocus()' in keep,
       '자동 대화 진입 → 상시 포커스(음악 정지)')
 check('kt_keep_off', 'abandonAudioFocus()' in keep and 'releaseBluetoothMic()' in keep,
       '종료/수동 모드 → 포커스 반납 + MODE_NORMAL')
-check('kt_focus_manual_transient', 'requestAudioFocus(permanent = false)' in begin,
-      '수동 모드 듣기는 일시 포커스만')
+check('kt_focus_manual_none', 'requestAudioFocus(permanent = false)' not in main_kt,
+      'v148: 수동 모드 일시 포커스(음악 멈춤) 제거')
 
 # ======================================================================
 # ④ WhisperSpeech — 이어폰 입력 장치 직접 지정 + 링크 대기
@@ -219,19 +222,21 @@ js_on = body_of(html, 'Native.setBluetoothPreferred = function(on)')
 check('js_pref_wrapper', 'setBluetoothPreferred' in js_on, '이어폰 우선 설정 그대로')
 
 # 하단 버전 표기
-check('js_footer_version', 'June bee Version 1.4.7' in html, '하단 June bee Version 1.4.3')
+check('js_footer_version', 'June bee Version 1.4.8' in html, '하단 June bee Version 1.4.3')
 check('js_footer_old_gone', 'June bee Version 1.0' not in html, '예전 1.0 표기 없음')
 
 # 설명서 9번에 음악 공존 안내
 check('js_help_music_ko', '음악을 들으면서 번역' in html, '설명서: 수동 모드는 음악과 함께')
 check('js_help_music_en', 'keep listening to music' in html, 'manual: music keeps playing')
-check('js_help_auto_pause', '음악이 잠시 멈춰요' in html, '자동 모드는 음악을 멈춘다')
+check('js_help_auto_pause', '음악이 잠시 멈추고' in html, '자동 모드는 음악을 멈춘다')
+check('js_help_duck', '음악이 살짝 작아졌다가' in html, 'v148: AI 설명만 덕킹')
+check('js_help_boost', '번역기 목소리는 음악보다 크게' in html, 'v148: 번역기 목소리 증폭')
 
 # ======================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 147' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.7"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 148' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.8"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 134' not in gradle, '예전 134 아님')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

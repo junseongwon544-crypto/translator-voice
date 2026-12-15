@@ -17,6 +17,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.ExifInterface
+import android.media.audiofx.LoudnessEnhancer
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
@@ -162,10 +163,16 @@ class MainActivity : Activity() {
     @Volatile private var btColdStart = false
     // ---- v135: 오디오 포커스 ----
     //  자동 대화·AI 음성 대화에서는 AUDIOFOCUS_GAIN 으로 다른 앱의 음악을 확실히 멈춰 두고(음악 공존 없음),
-    //  수동 모드에서 잠깐 말할 때는 GAIN_TRANSIENT_EXCLUSIVE 로 짧게만 가져갔다가 다 들으면 바로 돌려준다.
+    //  v148: 수동 번역(듣기·일반 읽어 주기)은 포커스를 아예 잡지 않는다 — 이어폰 음악이 계속 나온다.
+    //  여행 비서 AI 설명만 AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK 으로 배경 음악을 살짝 숙인다(duckRequest).
     private var focusRequest: AudioFocusRequest? = null
     @Volatile private var focusHeld = false
-    private var focusKind = 0                          // 0 없음 · 1 일시(수동 듣기) · 2 상시(자동 대화·AI 음성 대화)
+    private var focusKind = 0                          // 0 없음 · 2 상시(자동 대화·AI 음성 대화)
+    // v148: 덕킹(살짝 숙임) 포커스 — AI 설명 읽는 동안만
+    private var duckRequest: AudioFocusRequest? = null
+    @Volatile private var duckHeld = false
+    // v148: 번역기 목소리 키우기 (LoudnessEnhancer) — TTS 출력 세션에만 거는 이 앱 전용 증폭
+    private var loudness: LoudnessEnhancer? = null
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         if (change == AudioManager.AUDIOFOCUS_LOSS) {
             // 전화 등 다른 앱이 가져갔다 — 표시만 내리고, 다음 듣기에서 다시 요청한다
@@ -195,6 +202,9 @@ class MainActivity : Activity() {
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
         const val TAG = "TranslatorVoice"
+        // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
+        //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
+        const val TTS_BOOST_MB = 1000
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
         const val MAX_BRIDGE_REPAIRS = 2    // v128: 한 화면에서 다리를 다시 붙이는 최대 횟수
@@ -666,6 +676,7 @@ class MainActivity : Activity() {
         unregisterBtReceiver()
         // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
         releaseBluetoothMic(force = true)
+        abandonDuckFocus()          // v148: 덕킹도 함께 돌려준다 (백그라운드에서 음악이 숙인 채로 남지 않게)
         abandonAudioFocus()
         super.onPause()
     }
@@ -696,6 +707,7 @@ class MainActivity : Activity() {
         closeOcrClients()
         // v135: 창이 닫히면 이어폰 통화 라우팅·오디오 포커스도 함께 정리한다
         releaseBluetoothMic(force = true)
+        abandonDuckFocus()
         abandonAudioFocus()
         try {
             tts?.stop()
@@ -703,6 +715,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        try { loudness?.release() } catch (e: Exception) { /* 무시 */ }
+        loudness = null
         tts = null
         ttsReady = false
         for (t in translators.values) {
@@ -1286,7 +1300,7 @@ class MainActivity : Activity() {
             btKeepSession = on
             if (on) {
                 // v135: 자동 대화·AI 음성 대화에서는 다른 앱의 음악을 확실히 멈춘다 (상시 포커스 + 통화 라우팅 유지)
-                ui.post { requestAudioFocus(permanent = true) }
+                ui.post { requestAudioFocus() }
                 return
             }
             ui.post {
@@ -1487,14 +1501,17 @@ class MainActivity : Activity() {
             ui.post { runTranslate(text, src, tgt, reqId) }
         }
 
-        /** 읽어 주기. 시작하면 utteranceId 를 돌려주고, 끝나면 ttsDone/ttsError 로 알린다. */
+        /**
+         * 읽어 주기. 시작하면 utteranceId 를 돌려주고, 끝나면 ttsDone/ttsError 로 알린다.
+         * v148: duck=true 면 여행 비서 AI 설명 — 읽는 동안만 배경 음악을 살짝 숙인다(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).
+         */
         @JavascriptInterface
-        fun speak(text: String, langTag: String): String {
+        fun speak(text: String, langTag: String, duck: Boolean): String {
             val id = "u" + uttSeq.incrementAndGet()
             val stopAt = speakStopSeq.get()
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
-                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id)
+                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck)
             }
             return id
         }
@@ -1508,6 +1525,7 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     // 무시
                 }
+                abandonDuckFocus()          // v148: 읽기를 멈추면 배경 음악 음량도 바로 되돌린다
             }
         }
 
@@ -1666,18 +1684,24 @@ class MainActivity : Activity() {
                             }
 
                             override fun onDone(utteranceId: String?) {
+                                abandonDuckFocus()          // v148: 다 읽었으면 배경 음악 음량을 되돌린다
                                 emit("ttsDone", "id" to utteranceId)
                             }
 
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
+                                abandonDuckFocus()
                                 emit("ttsError", "id" to utteranceId, "code" to -1)
                             }
 
                             override fun onError(utteranceId: String?, errorCode: Int) {
+                                abandonDuckFocus()
                                 emit("ttsError", "id" to utteranceId, "code" to errorCode)
                             }
                         })
+                        // v148: 번역기 목소리키우기 — TTS 출력 세션에만 거는 증폭(다른 앱 음악·볼륨은 그대로).
+                        //   기기가 지원하지 않으면 조용히 빠진다 (소리는 예전 그대로 나온다).
+                        tts?.let { applyLoudness(ttsSessionId(it)) }
                     } catch (e: Exception) {
                         Log.w(TAG, "tts listener: ${e.message}")
                     }
@@ -1692,7 +1716,40 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun doSpeak(text: String, langTag: String, id: String) {
+    /**
+     * v148: TTS 엔진의 오디오 세션 번호.
+     *  · 플랫폼의 getAudioSessionId() 를 리플렉션으로 부른다 — 빌드용 android.jar 스텁에 이 메서드가
+     *    빠져 있어도 빌드가 되고, 실기기(API 24+)에서는 그대로 값을 얻는다. 없으면 0(증폭 생략).
+     */
+    private fun ttsSessionId(engine: TextToSpeech): Int = try {
+        val m = TextToSpeech::class.java.getMethod("getAudioSessionId")
+        (m.invoke(engine) as? Int) ?: 0
+    } catch (e: Exception) {
+        0
+    }
+
+    /**
+     * v148: 번역기 목소리만 더 크게 — TTS 출력 세션에 LoudnessEnhancer 를 건다.
+     *  · 세션 단위라 기기 전체 볼륨·다른 앱 음악에는 손대지 않는다 (음악 + 번역기 목소리 공존)
+     *  · 기기가 이펙트를 지원하지 않거나 세션이 0 이면 조용히 건너뛴다
+     */
+    private fun applyLoudness(sessionId: Int) {
+        try {
+            try { loudness?.release() } catch (e: Exception) { /* 무시 */ }
+            loudness = null
+            if (sessionId <= 0 || sessionId == AudioManager.ERROR) return   // 아직 세션이 없다 (다음 발화에서 다시 시도)
+            val le = LoudnessEnhancer(sessionId)
+            le.setTargetGain(TTS_BOOST_MB)
+            le.enabled = true
+            loudness = le
+            Log.i(TAG, "TTS 증폭 켬 +${TTS_BOOST_MB}mB (session=$sessionId)")
+        } catch (e: Exception) {
+            loudness = null
+            Log.w(TAG, "TTS 증폭 실패(무시): ${e.message}")
+        }
+    }
+
+    private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
         val engine = tts
         if (engine == null || !ttsReady) {
             emit("ttsError", "id" to id, "code" to -1)
@@ -1710,22 +1767,31 @@ class MainActivity : Activity() {
             TextToSpeech.LANG_NOT_SUPPORTED
         }
         if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            abandonDuckFocus()
             emit("ttsError", "id" to id, "code" to -2, "lang" to tag)
             return
         }
         try {
             engine.setSpeechRate(0.9f)
+            // v148: 엔진이 첫 발화 전에는 세션을 0 으로 주기도 해서, 세션이 생긴 뒤 한 번 더 건다
+            if (loudness == null) applyLoudness(ttsSessionId(engine))
             // v135: 수동 모드에서는 읽어 주기를 일반 미디어(A2DP)로 보낸다 — 통화 모드가 아니므로
             //   음악이 잠깐 작아졌다가 이어지고, 이어폰에서는 HFP 통화음이 아닌 깨끗한 소리로 나온다.
             //   (자동 대화·AI 음성 대화에서는 마이크 링크를 유지해야 해서 여기서 풀지 않는다)
             if (!btKeepSession) releaseBluetoothMic()
+            // v148: 일반 번역 읽기는 포커스를 잡지 않는다 → 이어폰 음악이 그대로 계속 나온다.
+            //   여행 비서 AI 설명(duck=true)만 배경 음악을 살짝 숙인다(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).
+            if (duck) requestDuckFocus() else abandonDuckFocus()
             val params = Bundle()
             params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)   // v148: 목소리 음량 최대
             val r = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
             if (r != TextToSpeech.SUCCESS) {
+                abandonDuckFocus()
                 emit("ttsError", "id" to id, "code" to -3)
             }
         } catch (e: Exception) {
+            abandonDuckFocus()
             emit("ttsError", "id" to id, "code" to -1)
         }
     }
@@ -1747,9 +1813,9 @@ class MainActivity : Activity() {
         // v135: 이어폰 마이크는 '듣는 동안'에만 켠다 — 여기서 라우팅을 걸고(MODE_IN_COMMUNICATION + SCO),
         //   듣기가 끝나면 onEnd/onError/cancelListening 에서 바로 풀어(MODE_NORMAL) 이어폰 음악이 다시 나온다.
         acquireBluetoothMic()
-        // v135: 수동 모드의 짧은 듣기 — 듣는 동안에만 오디오 포커스를 잠깐 가져갔다가(음악 잠시 멈춤)
-        //   다 들으면 바로 돌려준다 (자동 대화·AI 음성 대화는 setBluetoothKeep 이 상시 포커스를 맡는다)
-        if (!btKeepSession) requestAudioFocus(permanent = false)
+        // v148: 수동 모드에서는 오디오 포커스를 잡지 않는다 — 예전에는 듣는 동안 '일시 전용(EXCLUSIVE)' 포커스로
+        //   로 음악을 멈줔는데, 준 요청(2026-12-16)으로 "번역하는 동안 음악이 계속 나오게" 바꿨다.
+        //   (자동 대화·AI 음성 대화는 setBluetoothKeep(true) 가 상시 포커스를 맡는다)
 
         // v143: 이번에 이어폰 마이크를 '새로' 켰으면(cold start) 실제 블루투스 통화(SCO) 링크가
         //   열릴 때까지 기다린 뒤에 '듣는 중'을 켠다. 예전에는 링크가 열리기 전에 듣기를 걸어
@@ -2342,8 +2408,7 @@ class MainActivity : Activity() {
                 WhisperSpeech.bluetoothMic = ok
                 // v143: 이번에 새로 켰으면(cold start) 실제 SCO 링크가 열릴 때까지 기다려야 한다
                 btColdStart = ok
-                // 수동 모드의 짧은 듣기 — 일시적으로만 포커스를 가져가고 다 들으면 바로 돌려준다
-                if (!btKeepSession) requestAudioFocus(permanent = false)
+                // v148: 수동 모드는 오디오 포커스를 잡지 않는다 (음악 계속 재생) — 상시 포커스는 setBluetoothKeep 뿐
                 Log.i(TAG, "이어폰 마이크 켬: ${dev.productName} set=$ok")
                 return ok
             }
@@ -2362,7 +2427,6 @@ class MainActivity : Activity() {
             btSessionActive = true
             WhisperSpeech.bluetoothMic = true
             btColdStart = true                 // 새로 켰다 — SCO 링크를 기다린다
-            if (!btKeepSession) requestAudioFocus(permanent = false)
             Log.i(TAG, "이어폰 마이크 켬 (SCO)")
             return true
         } catch (e: Exception) {
@@ -2423,8 +2487,8 @@ class MainActivity : Activity() {
     private fun releaseBluetoothMic(force: Boolean = false) {
         if (!force && btKeepSession) return
         WhisperSpeech.bluetoothMic = false
-        // 수동 모드에서 잠깐 가져간 포커스도 같이 돌려준다 (음악 재생 재개)
-        if (!btKeepSession) abandonAudioFocus()
+        // v148: 수동 모드는 포커스를 잡지 않으므로 여기서 반납할 것도 없다
+        //   (상시 포커스는 btKeepSession 이 끝날 때 setBluetoothKeep(false) 가 반납한다)
         if (!btSessionActive && !force) return
         btSessionActive = false
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
@@ -2445,21 +2509,16 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v135: 오디오 포커스 — 귀로 듣는 소리가 섞이지 않게 한다.
-     *  · permanent=true  : 자동 대화·AI 음성 대화. AUDIOFOCUS_GAIN 으로 다른 앱(음악·유튜브)의 재생을
-     *                      확실히 멈춰 두고 대화가 끝날 때까지 갖고 있는다 (자동모드에서는 음악 공존 없음).
-     *  · permanent=false : 수동 모드에서 잠깐 말할 때. AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE 로
-     *                      듣는 동안에만 가져갔다가 다 들으면 바로 돌려줘 음악이 이어서 나오게 한다.
+     * v135: 오디오 포커스 — 자동 대화·AI 음성 대화에서는 다른 앱 음악을 확실히 멈춘다.
+     *  · v148: 수동 번역(듣기·읽어 주기)은 포커스를 아예 잡지 않는다 — 이어폰 음악이 계속 나온다
+     *          (준 요청 2026-12-16: "번역되는 동안에도 음악이 계속 나와도 될 거 같아").
+     *  · AUDIOFOCUS_GAIN : 자동 대화·AI 음성 대화. 대화가 끝날 때까지 갖고 있는다 (음악 공존 없음).
      */
-    private fun requestAudioFocus(permanent: Boolean): Boolean {
-        // 이미 같은(또는 더 센) 포커스를 갖고 있으면 다시 요청하지 않는다
-        if (focusHeld && (!permanent || focusKind == 2)) return true
+    private fun requestAudioFocus(): Boolean {
+        // 이미 상시 포커스를 갖고 있으면 다시 요청하지 않는다
+        if (focusHeld && focusKind == 2) return true
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-        val gain = if (permanent) {
-            AudioManager.AUDIOFOCUS_GAIN
-        } else {
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
-        }
+        val gain = AudioManager.AUDIOFOCUS_GAIN
         val ok = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val req = AudioFocusRequest.Builder(gain)
@@ -2484,9 +2543,67 @@ class MainActivity : Activity() {
             false
         }
         focusHeld = ok
-        focusKind = if (ok) (if (permanent) 2 else 1) else 0
-        Log.i(TAG, "오디오 포커스 " + (if (permanent) "GAIN" else "TRANSIENT") + " ok=$ok")
+        focusKind = if (ok) 2 else 0
+        Log.i(TAG, "오디오 포커스 GAIN ok=$ok")
         return ok
+    }
+
+    /**
+     * v148: 덕킹 포커스 — 여행 비서 AI 설명을 읽어 주는 동안만 배경 음악을 '살짝 숙인다'.
+     *  · AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK 이라 다른 앱은 멈추지 않고 음량만 낮춘다.
+     *  · 읽기가 끝나면(onDone/onError/stopSpeaking) 바로 돌려준다.
+     */
+    private fun requestDuckFocus(): Boolean {
+        if (duckHeld) return true
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        val gain = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        val ok = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = AudioFocusRequest.Builder(gain)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .build()
+                duckRequest = req
+                am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, gain) ==
+                    AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "덕킹 포커스 요청 실패: ${e.message}")
+            false
+        }
+        duckHeld = ok
+        Log.i(TAG, "오디오 포커스 DUCK ok=$ok")
+        return ok
+    }
+
+    /** v148: 덕킹 포커스를 돌려준다 — 배경 음악이 원래 음량으로 돌아온다. */
+    private fun abandonDuckFocus() {
+        if (!duckHeld) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (am != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val req = duckRequest
+                    if (req != null) am.abandonAudioFocusRequest(req)
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.abandonAudioFocus(focusListener)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "덕킹 포커스 반납 실패: ${e.message}")
+            }
+        }
+        duckRequest = null
+        duckHeld = false
+        Log.i(TAG, "덕킹 포커스 반납 → 음악 음량 복귀")
     }
 
     /** 포커스를 돌려준다 — 다른 앱의 음악이 다시 재생된다. */
