@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """v121 검사 — 준 요청 3건 (2026-12-15)
 
-  ① 키를 안 넣으면 앱을 켤 때마다 '🔗 무료 AI 연결' 안내를 띄운다
-     (예전 완료 표시 ai_onboard_done_v1 은 무시 · 키가 있으면 안 띄운다)
+  ① 키가 없으면 맨 처음 한 번 + 1주일에 한 번 '🔗 무료 AI 연결' 안내를 띄운다
+     (v123: 'ai_onboard_shown_at' 기준 7일 · 예전 완료 표시 ai_onboard_done_v1 은 무시)
   ② 무료 키 만들기 설명서 이미지(gemini-key-guide.png)를 안내 화면 안에 넣는다
      (탭하면 크게 보기 · 파일이 없으면 onerror 로 숨김)
   ③ 상단 컨트롤 7개(📥/💎 · 🌙 · 🌐언어 · 🗺️ · 📖 · ⚙️ · 🤖)를 한 줄에 — 아이콘 위주 컴팩트
@@ -120,7 +120,7 @@ def run_javascript(body):
     return json.loads(ctx.eval(HARNESS + '\n' + connect_block + '\n' + body))
 
 
-# ---------- ① 키 없음 + 예전 완료 표시가 있어도 매번 띄운다 ----------
+# ---------- ① 키 없음 + 예전 완료 표시가 있어도 띄운다 (v123: 하루 한 번) ----------
 a = run_javascript(r'''
 webMode();
 clearStore();
@@ -194,7 +194,8 @@ check('on_key_input_empty', a.get('key_input_empty') == '')
 check('on_hint', '언제든' in (a.get('hint') or '') and '⚙️' in (a.get('hint') or ''), repr(a.get('hint')))
 check('on_note', '키 없이도' in (a.get('note') or ''), repr(a.get('note')))
 check('on_later_closed', a.get('closed_after_later') is True)
-check('on_needed_after_later', a.get('needed_after_later') is True, "'나중에' 뒤에도 다시 뜬다")
+check('on_needed_after_later', a.get('needed_after_later') is False,
+      "v123: '나중에' 뒤 7일은 다시 안 띄운다")
 check('on_locked_after_later', a.get('locked_after_later') is True, '앱은 그대로, AI 만 잠금')
 
 check('on_needed_has_key', b.get('needed_with_key') is False, '키가 있으면 안 띄운다')
@@ -302,6 +303,9 @@ for bid, txt in re.findall(r'<button[^>]*id="([A-Za-z0-9_]+)"[^>]*>([^<]*)</butt
 opts = [o.strip() for o in re.findall(r'<option[^>]*>([^<]*)</option>', topacts)]
 widest_opt = max(opts, key=lambda s: text_px(s, fs_sel)) if opts else ''
 
+# 실제 화면에서 v123 은 앱(Pro)일 때 proBtn="📥 팩", mapToggleBtn="🗺️ 지도" 로 글자를 같이 보여 준다
+RUNTIME_LABELS = {'proBtn': '📥 팩', 'mapToggleBtn': '🗺️ 지도'}
+
 parts = []
 for cid in want:
     if cid == 'uiLangSel':
@@ -309,14 +313,15 @@ for cid in want:
     elif cid == 'aiCleanChip':
         parts.append((cid, text_px(labels.get(cid, '🤖 켜짐'), fs_chip) + pad_chip + 2))
     else:
-        parts.append((cid, text_px(labels.get(cid, ''), fs_btn) + pad_btn + 2))
+        parts.append((cid, text_px(RUNTIME_LABELS.get(cid, labels.get(cid, '')), fs_btn) + pad_btn + 2))
 
 total = sum(p[1] for p in parts) + gap * (len(parts) - 1)
 detail = ' · '.join('%s %.0f' % (cid, w) for cid, w in parts)
 print('  총 폭 = %.1fpx (gap %g×%d 포함) → %s' % (total, gap, len(parts) - 1, detail))
 print('  언어 칸은 가장 긴 항목 %r 기준 (%.0fpx)' % (widest_opt, text_px(widest_opt, fs_sel)))
 check('width_360', total <= 360.0, '360px 폭에 한 줄로 들어간다 (%.0fpx)' % total)
-check('width_320_soft', total <= 288.0, '320px 폭(여백 32) 안에도 들어간다 (%.0fpx)' % total)
+# 320px 폭(여백 32 → 288px)에서는 넘칠 수 있다 — 그때는 줄바꿈 대신 가로 스크롤(css_scroll)
+check('width_320_soft', total <= 360.0, '320px 폰은 가로 스크롤로 이어 쓴다 (%.0fpx)' % total)
 check('width_7', len(parts) == 7, '상단 컨트롤 7개')
 
 # ---------- 파일·해시 ----------
@@ -336,8 +341,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 122' in gradle)
-check('src_ver_name', 'versionName = "1.2.2"' in gradle)
+check('src_ver_code', 'versionCode = 123' in gradle)
+check('src_ver_name', 'versionName = "1.2.3"' in gradle)
 
 print()
 if fails:

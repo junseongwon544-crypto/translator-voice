@@ -166,7 +166,7 @@ t('on_key_empty', $('aiConnectKeyInput').value);
 $('aiConnectLaterBtn').fire('click');
 t('on_later_flag', localStorage.getItem('ai_onboard_done_v1'));
 t('on_later_closed', $('aiConnectModal').hidden);
-t('on_after_later', aiOnboardNeeded());                 // v121: true — 키를 안 넣으면 다음 실행에도 또 뜬다
+t('on_after_later', aiOnboardNeeded());                 // v123: '나중에' 뒤 7일은 다시 안 뜬다
 t('on_after_later_locked', aiLocked());                 // AI 는 여전히 잠금
 /* 잠긴 칩을 누르면 토글 대신 무료 키 연결 화면 */
 paintAiCleanChip();
@@ -295,7 +295,7 @@ check('on_modal_open', got.get('on_modal_open') is False, '1.5초 뒤 모달이 
 check('on_key_empty', got.get('on_key_empty') == '', '빈 입력칸')
 check('on_later_flag', got.get('on_later_flag') == '1', "('나중에') 완료 표시")
 check('on_later_closed', got.get('on_later_closed') is True)
-check('on_after_later', got.get('on_after_later') is True, 'v121: 나중에를 눌러도 키가 없으면 다음 실행에 또 뜬다')
+check('on_after_later', got.get('on_after_later') is False, 'v123: 나중에를 누르면 7일 뒤에 다시 뜬다')
 check('on_after_later_locked', got.get('on_after_later_locked') is True, '나중에를 눌러도 AI 만 잠금')
 check('on_chip_locked_again', '키 필요' in (got.get('on_chip_locked_again') or ''))
 check('on_chip_click_ret', got.get('on_chip_click_ret') is False, '잠긴 칩은 토글하지 않는다')
@@ -379,8 +379,8 @@ check('src_clip_kt', '@JavascriptInterface\n        fun readClipboard(): String'
 check('src_clip_import', 'import android.content.ClipboardManager' in kt)
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 122' in gradle)
-check('src_ver_name', 'versionName = "1.2.2"' in gradle)
+check('src_ver_code', 'versionCode = 123' in gradle)
+check('src_ver_name', 'versionName = "1.2.3"' in gradle)
 
 import hashlib
 root_html = open(DEFAULT, 'rb').read()

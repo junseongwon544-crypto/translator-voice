@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.ExifInterface
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -134,6 +135,7 @@ class MainActivity : Activity() {
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
+        const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val TAG = "TranslatorVoice"
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
@@ -585,10 +587,192 @@ class MainActivity : Activity() {
                 val uri = if (resultCode == RESULT_OK) data?.data else null
                 finishFileChooser(if (uri != null) arrayOf(uri) else null)
             }
+            REQ_ALBUM -> {
+                // v123: AI 도우미 🖼️ 앨범 — 고른 사진과 찍힌 위치를 페이지로 보낸다
+                deliverAlbumPhoto(if (resultCode == RESULT_OK) data?.data else null)
+            }
             else -> {
                 // 나머지 요청은 여기서 할 일 없음
             }
         }
+    }
+
+    // =====================================================================
+    //  v123: 앨범(갤러리)에서 고른 사진 + 사진에 찍힌 GPS(EXIF)
+    // =====================================================================
+
+    /**
+     * 앨범 앱을 연다. ACTION_PICK(최근 사진이 바로 보임) → ACTION_OPEN_DOCUMENT 순서.
+     *  열지 못하면 false — 페이지는 위치 없이 사진만으로도 설명을 계속한다.
+     */
+    private fun startAlbumPick(): Boolean {
+        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
+            type = "image/*"
+        }
+        try {
+            startActivityForResult(intent, REQ_ALBUM)
+            return true
+        } catch (e: Exception) {
+            Log.w(TAG, "ACTION_PICK 앨범 열기 실패: ${e.message}")
+        }
+        return try {
+            val doc = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
+            }
+            startActivityForResult(doc, REQ_ALBUM)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "문서 선택기 열기 실패: ${e.message}")
+            false
+        }
+    }
+
+    /** 고른 사진 → 'album' 이벤트 {ok, dataUrl, lat, lon}. 읽지 못하면 ok=false 만 보낸다. */
+    private fun deliverAlbumPhoto(uri: Uri?) {
+        if (uri == null) {
+            emit("album", "ok" to false)
+            return
+        }
+        // 사진 읽기·축소는 무거우니 화면 스레드 밖에서 (emit 이 알아서 화면으로 돌려 준다)
+        Thread {
+            try {
+                val dataUrl = albumDataUrl(uri)
+                if (dataUrl.isEmpty()) {
+                    emit("album", "ok" to false)
+                    return@Thread
+                }
+                val gps = albumGps(uri)             // 없으면 (null, null) — emit 이 빼고 보낸다
+                emit("album", "ok" to true, "dataUrl" to dataUrl, "lat" to gps.first, "lon" to gps.second)
+            } catch (t: Throwable) {
+                Log.w(TAG, "앨범 사진 읽기 실패: ${t.message}")
+                emit("album", "ok" to false)
+            }
+        }.start()
+    }
+
+    /**
+     *  사진에 적힌 GPS 위치 — ① EXIF(도·분·초) → ② MediaStore(LATITUDE·LONGITUDE) 순서.
+     *  권한·형식 문제는 조용히 넘기고 (null, null) 을 돌려 준다.
+     */
+    private fun albumGps(uri: Uri): Pair<Double?, Double?> {
+        try {
+            contentResolver.openInputStream(uri)?.use { ins ->
+                val exif = ExifInterface(ins)
+                val latRaw = exif.getAttribute(ExifInterface.TAG_GPS_LATITUDE)
+                val lonRaw = exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)
+                if (!latRaw.isNullOrBlank() && !lonRaw.isNullOrBlank()) {
+                    val latN = dmsToDegrees(latRaw)
+                    val lonN = dmsToDegrees(lonRaw)
+                    if (latN != null && lonN != null) {
+                        val sRef = exif.getAttribute(ExifInterface.TAG_GPS_LATITUDE_REF)
+                        val wRef = exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE_REF)
+                        val lat = if (sRef?.uppercase(Locale.ROOT) == "S") -latN else latN
+                        val lon = if (wRef?.uppercase(Locale.ROOT) == "W") -lonN else lonN
+                        if (validGps(lat, lon)) return Pair(lat, lon)
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "EXIF GPS 읽기 실패: ${t.message}")
+        }
+        try {
+            contentResolver.query(
+                uri,
+                arrayOf(MediaStore.Images.Media.LATITUDE, MediaStore.Images.Media.LONGITUDE),
+                null, null, null
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val lat = if (c.isNull(0)) null else c.getDouble(0)
+                    val lon = if (c.isNull(1)) null else c.getDouble(1)
+                    if (lat != null && lon != null && validGps(lat, lon)) return Pair(lat, lon)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "MediaStore 위치 읽기 실패: ${t.message}")
+        }
+        return Pair(null, null)
+    }
+
+    /** 0,0 이거나 범위를 벗어난 좌표는 '위치 없음'으로 본다 (위치를 안 켠 폰이 0,0 을 넣는 경우) */
+    private fun validGps(lat: Double, lon: Double): Boolean {
+        if (lat.isNaN() || lon.isNaN()) return false
+        if (kotlin.math.abs(lat) > 90.0 || kotlin.math.abs(lon) > 180.0) return false
+        return !(lat == 0.0 && lon == 0.0)
+    }
+
+    /** EXIF 의 "35/1,52/1,1234/100" (도,분,초) → 35.8714… */
+    private fun dmsToDegrees(raw: String): Double? {
+        val parts = raw.split(',')
+        if (parts.isEmpty()) return null
+        fun rational(s: String): Double {
+            val t = s.trim()
+            val slash = t.indexOf('/')
+            if (slash < 0) return t.toDoubleOrNull() ?: 0.0
+            val a = t.substring(0, slash).toDoubleOrNull() ?: 0.0
+            val b = t.substring(slash + 1).toDoubleOrNull() ?: 1.0
+            return if (b == 0.0) 0.0 else a / b
+        }
+        var out = 0.0
+        for ((i, p) in parts.withIndex()) {
+            if (i > 2) break
+            out += rational(p) / Math.pow(60.0, i.toDouble())
+        }
+        return if (out.isFinite()) out else null
+    }
+
+    /** 고른 사진을 AI 에 보내기 좋은 크기(≤1024px, JPEG 84%)로 줄여 data URL 로 만든다. */
+    private fun albumDataUrl(uri: Uri): String {
+        val bytes = try {
+            contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return ""
+        } catch (t: Throwable) {
+            Log.w(TAG, "앨범 사진 읽기 실패: ${t.message}")
+            return ""
+        }
+        val bmp = albumBitmap(bytes) ?: return ""
+        var w = bmp.width
+        var h = bmp.height
+        val maxSide = 1024
+        if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+                h = Math.round(h * maxSide.toFloat() / w)
+                w = maxSide
+            } else {
+                w = Math.round(w * maxSide.toFloat() / h)
+                h = maxSide
+            }
+        }
+        val scaled = if (w != bmp.width || h != bmp.height) Bitmap.createScaledBitmap(bmp, w, h, true) else bmp
+        return try {
+            val bos = java.io.ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.JPEG, 84, bos)
+            "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP)
+        } catch (t: Throwable) {
+            Log.w(TAG, "앨범 사진 변환 실패: ${t.message}")
+            ""
+        } finally {
+            if (scaled !== bmp) scaled.recycle()
+            bmp.recycle()
+        }
+    }
+
+    /** 사진 파일 → Bitmap (긴 변이 1024px 아래로 들어오게 inSampleSize 로 먼저 줄인다) */
+    private fun albumBitmap(bytes: ByteArray): Bitmap? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth > 0 && bounds.outHeight > 0 &&
+            bounds.outWidth / (sample * 2) >= 1024 && bounds.outHeight / (sample * 2) >= 1024
+        ) {
+            sample *= 2
+        }
+        BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sample }
+        )
+    } catch (t: Throwable) {
+        Log.w(TAG, "앨범 사진 디코딩 실패: ${t.message}")
+        null
     }
 
     // =====================================================================
@@ -809,6 +993,19 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun recognizePhoto(dataUrl: String, langHint: String, reqId: String) {
             ui.post { runOcr(dataUrl, langHint, reqId) }
+        }
+
+        /**
+         *  v123: 🤖 AI 도우미의 🖼️ 앨범 — 갤럭시 기본 갤러리 같은 앨범 앱을 열어 사진을 고르게 한다.
+         *  고른 사진은 dataUrl(JPEG base64) + 사진에 찍힌 EXIF GPS(lat·lon) 으로 'album' 이벤트에 담아 보낸다.
+         *  위치가 없는 사진·권한 거부·사진 읽기 실패는 조용히 ok=false 로만 알린다 (위치 없이 설명은 계속).
+         */
+        @JavascriptInterface
+        fun pickAlbum(): Boolean {
+            ui.post {
+                if (!startAlbumPick()) emit("album", "ok" to false)
+            }
+            return true
         }
 
         /** 한 언어의 기기 안 번역 언어팩(약 30MB)을 받는다. 끝나면 'model' 이벤트로 알린다. */
