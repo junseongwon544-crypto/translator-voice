@@ -57,6 +57,16 @@ class WhisperSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0           // 말이 시작된 뒤 주변음이 커져도 이만큼(+6dB)까지만 따라간다
         private const val LEAD_MS = 280                     // 말 시작 직전을 조금 살려 둔다
         private const val TAIL_MS = 220
+        /**
+         * v146: 블루투스 이어폰(HFP/SCO) 마이크는 폰 마이크보다 6~10dB 작게 들어온다 —
+         *   녹음 PCM 에 이만큼 소프트웨어 게인을 곱해(Short 범위로 클리핑) VAD·Whisper 가 작은 말도 잡게 한다.
+         */
+        private const val BT_GAIN = 2.0f
+        /**
+         * v146: 블루투스에서는 VAD 임계값(소음 대비 여유·최소 음량 여유)을 이 배로 낮춰 더 민감하게 본다 —
+         *   게인을 줘도 이어폰의 작은 말소리는 주변 소음과 차이가 작아 예전 기준(10·16dB)으로는 무음으로 놓쳤다.
+         */
+        private const val BT_VAD_SCALE = 0.65f
     }
 
     @Volatile private var stopRequested = false
@@ -160,6 +170,11 @@ class WhisperSpeech(private val context: Context) {
         var noiseDb = -62.0
         var noiseSeeded = false
         var warmedUp = false
+        // v146: 이어폰 마이크는 음량이 작다 — 발화 판정을 민감하게(0.65배) 하고 PCM 은 2배로 키운다.
+        //   (세션 시작 시점의 라우팅 상태로 한 번만 정한다 — 듣는 도중에 값이 뒤바뀌지 않게)
+        val btTuned = bluetoothMic
+        val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
+        val peakMarginDb = if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB
         var speechFound = false
         var speechStartMs = 0L
         var voicedRun = 0
@@ -193,6 +208,7 @@ class WhisperSpeech(private val context: Context) {
                 readErrors = 0
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
+                if (btTuned) applyBluetoothGain(copy)     // v146: 이어폰의 작은 소리를 키운다
                 frames.add(copy)
 
                 val frameMs = n * 1000L / SAMPLE_RATE
@@ -221,7 +237,7 @@ class WhisperSpeech(private val context: Context) {
                 }
 
                 // ② 소음보다 확실히 큰 소리만 발화 후보로 본다.
-                val voicedFrame = db > noiseDb + NOISE_MARGIN_DB && db > VOICED_DB
+                val voicedFrame = db > noiseDb + marginDb && db > VOICED_DB
                 if (voicedFrame) {
                     voicedMs += frameMs
                     if (speechFound) {
@@ -287,7 +303,7 @@ class WhisperSpeech(private val context: Context) {
 
         // ④ 소리 자체가 작았던 경우(숨소리·멀리서 나는 소리·잡음)는 Whisper 에 넣지 않는다.
         //    Whisper 는 조용한 소리를 넣으면 지어내기 때문에, 여기서 먼저 막는다.
-        if (peakDb < noiseDb + PEAK_MARGIN_DB) {
+        if (peakDb < noiseDb + peakMarginDb) {
             Log.i(TAG, "말소리가 약함 (peak=$peakDb, noise=$noiseDb, voiced=${voicedMs}ms)")
             callback.onNoSpeech()
             callback.onEnd()
@@ -372,6 +388,20 @@ class WhisperSpeech(private val context: Context) {
             }
         }
         Log.w(TAG, "이어폰 링크 대기 초과 — 그래도 녹음을 시작한다")
+    }
+
+    /**
+     * v146: 블루투스 이어폰 마이크로 들어온 PCM 에 2배 게인을 준다.
+     *  · 이어폰(HFP/SCO) 입력은 폰 마이크보다 음량이 작아 VAD 가 무음으로 놓치고 Whisper 도 흘려 듣는다
+     *  · Short 범위로 클리핑해 넘치지 않는다 (크게 말해도 찌그러지지 않게)
+     */
+    private fun applyBluetoothGain(frame: ShortArray) {
+        val lo = Short.MIN_VALUE.toInt()
+        val hi = Short.MAX_VALUE.toInt()
+        for (i in frame.indices) {
+            val v = (frame[i] * BT_GAIN).toInt()
+            frame[i] = (if (v > hi) hi else if (v < lo) lo else v).toShort()
+        }
     }
 
     private fun frameDb(frame: ShortArray): Double {

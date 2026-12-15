@@ -354,8 +354,8 @@ asset_html = open(os.path.join(ROOT, 'android/app/src/main/assets/index.html'), 
 check('same_asset', root_html == asset_html, 'index.html = assets/index.html (%d bytes)' % len(root_html))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('ver_code', 'versionCode = 145' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.5"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 146' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.6"' in gradle, 'versionName 1.3.8')
 
 print()
 if fails:

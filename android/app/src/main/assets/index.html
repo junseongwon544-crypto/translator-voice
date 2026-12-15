@@ -1085,7 +1085,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.5</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.6</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2310,8 +2310,20 @@ window.addEventListener('unhandledrejection', function(e){
     return outTxt.trim();
   }
 
+  // v146: 한 엔드포인트가 느리거나 막히면 이만큼만 기다리고 끊고 다음으로 넘어간다.
+  //   (예전에는 clients5 가 429·지연 응답을 내는 동안 매번 1~3초씩 그대로 기다려
+  //    '인식되고 나서 번역되기까지 오래 걸린다' 는 신고가 됐다)
+  var GTX_TIMEOUT_MS = 2200;
   function gtxFetch(url){
-    return fetch(url, {cache:'no-store'}).then(function(r){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var opt = {cache:'no-store'};
+    var timer = 0;
+    function done(){ if(timer){ clearTimeout(timer); timer = 0; } }
+    if(ctrl){
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, GTX_TIMEOUT_MS);
+    }
+    return fetch(url, opt).then(function(r){
       if(!r.ok) throw new Error('gtx_' + r.status);
       return r.text();
     }).then(function(raw){
@@ -2320,17 +2332,18 @@ window.addEventListener('unhandledrejection', function(e){
       var t = gtxParse(d);
       if(!t || t === 'null') throw new Error('gtx_empty');
       return t;
-    });
+    }).then(function(t){ done(); return t; }, function(e){ done(); throw e; });
   }
 
-  // 1) clients5(확장 프로그램용, 빈 응답이 잦아 재시도 여지) → 2) clients5 single → 3) translateapis single
+  // v146: 1순위 translateapis(가장 빠르고 안정적, gtx) → 2) clients5 t → 3) clients5 single.
+  //   clients5 는 확장 프로그램용이라 429·빈 응답이 잦다 — 앞에 두면 그 대기시간이 고스란히 번역 지연이 됐다.
   function gtxTranslate(q, from, to){
     var text = String(q).replace(/\s*\n+\s*/g, ' ').trim();
     var qs = '&sl=' + encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(text);
     var chain = [
+      'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' + qs,
       'https://clients5.google.com/translate_a/t?client=dict-chrome-ex' + qs,
-      'https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t' + qs,
-      'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' + qs
+      'https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t' + qs
     ];
     var i = 0;
     function next(){
@@ -3965,6 +3978,7 @@ window.addEventListener('unhandledrejection', function(e){
   //   · 앱(Whisper)은 네이티브 VAD 가 이미 대기속도만큼 조용한 뒤 srFinal/srEnd 를 준다 —
   //     조각 결과 없이 마무리만 온 세션은 기다리지 않고 바로 확정해 대기시간을 두 번 세지 않는다
   var dialogSessionInterim = false;   // 이번 듣기에서 조각 결과(interim)가 왔는지
+  var dialogNativeFinalCame = false;  // v146: 앱 네이티브가 이번 듣기에서 마무리(srFinal)를 이미 줬는지
   var dialogPendingText = '';         // 확정을 기다리는 문장 (누적 텍스트가 비었을 때의 대비)
   var dialogFinalizing = false;       // 같은 문장이 두 번 처리되지 않게 (확정 처리 중 표시)
   function dialogNativeVad(){
@@ -4006,6 +4020,7 @@ window.addEventListener('unhandledrejection', function(e){
   // 확정 대기 없이 지금 문장을 처리한다 (Whisper 처럼 네이티브가 이미 대기시간을 센 경우)
   function dialogFinalizeNow(text){
     clearDialogSilence();
+    dialogNativeFinalCame = false;
     dialogCommit(text);
   }
   // 이번 문장 하나만 번역·읽기로 넘긴다 (두 번 넘어가지 않게 표시를 세운다)
@@ -4074,6 +4089,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     try{
       dialogSessionInterim = false;      // v122: 이번 듣기에서 조각 결과가 오는지 본다
+      dialogNativeFinalCame = false;      // v146: 이번 듣기의 마무리 결과 여부도 새로 센다
       var r = new SR();
       recog = r;
       r.lang = langInfo(listenLang).speak;
@@ -4092,6 +4108,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(finalTxt.trim()){
           gatherTxt = (gatherTxt + ' ' + finalTxt).trim();
           interimBuf = '';
+          // v146: 앱(Whisper·안드로이드 인식기)이 마무리 결과를 줬다 = 네이티브가 이미 침묵을 세고 문장을 끊었다
+          if(dialogNativeVad()) dialogNativeFinalCame = true;
         }else if(interim.trim()){
           interimBuf = interim.trim();
           dialogSessionInterim = true;     // v122: 조각 결과가 왔다 — 대기시간은 우리가 센다
@@ -4138,8 +4156,10 @@ window.addEventListener('unhandledrejection', function(e){
         var pending = dialogSpokenText();
         if(dialogOn && !speaking && pending){
           // v122: onend 는 "말이 끊겼다"는 신호일 뿐 — 화면의 대기속도만큼 조용해야 그 문장을 확정한다
-          if(dialogNativeFinalOnly()){
-            // 앱(Whisper): 네이티브 VAD 가 이미 대기속도만큼 조용했다 — 두 번 기다리지 않는다
+          // v146: 조각 결과가 있었어도 네이티브 마무리(srFinal)가 왔으면 그건 이미 침묵을 센 뒤다 —
+          //   화면 대기속도를 한 번 더 세지 않고 바로 번역한다 (예전엔 대기 2초 + 네이티브 2초 = 체감 4초)
+          if(dialogNativeFinalOnly() || dialogNativeFinalCame){
+            // 앱(Whisper·안드로이드 인식기): 네이티브 VAD 가 이미 대기속도만큼 조용했다 — 두 번 기다리지 않는다
             dialogFinalizeNow(pending);
             return;
           }

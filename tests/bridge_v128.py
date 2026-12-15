@@ -223,8 +223,8 @@ check('kt_inset_resume_call', 'onResume' in kt and kt.index('reapplyStatusBarIns
 sha_repo = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('index_same_asset', sha_repo == sha_asset, '%s / %s' % (sha_repo[:16], sha_asset[:16]))
-check('ver_code', 'versionCode = 145' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.5"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 146' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.6"' in gradle, 'versionName 1.3.8')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

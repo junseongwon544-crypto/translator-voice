@@ -1804,7 +1804,13 @@ class MainActivity : Activity() {
         // (v143: 이어폰은 beginListen 에서 SCO 링크가 열린 뒤에 이 함수가 불린다 — 여기서 또 기다리지 않는다)
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
         // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
-        val silenceMs = whisperSilenceMs.toLong().coerceIn(450L, 2000L)
+        // v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
+        //   (수동·자동 모드에서 말이 끝난 뒤 결과가 나오기까지 길게 기다리던 원인)
+        val silenceMs = if (WhisperSpeech.bluetoothMic) {
+            whisperSilenceMs.toLong().coerceIn(450L, 1200L)
+        } else {
+            whisperSilenceMs.toLong().coerceIn(450L, 2000L)
+        }
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
@@ -1816,7 +1822,9 @@ class MainActivity : Activity() {
             putExtra(
                 RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs
             )
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 600L)
+            // v146: 600ms 였다 — 블루투스 이어폰으로 짧게 말한 단어("네"·"얼마"·"가자")가
+            //   이 길이에 못 미쳐 통째로 무시됐다. 200ms 로 낮춰 짧은 말도 인식되게 한다.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 200L)
             // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
             if (!isNetworkAvailable()) {
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
@@ -1969,6 +1977,12 @@ class MainActivity : Activity() {
                     // 무시
                 }
                 Log.w(TAG, "인식기 오디오 오류($error) → 인식기를 버리고 다음 턴에 새로 만든다")
+            }
+            // v146: 오디오 세션이 깨진 경우(ERROR_AUDIO)는 구글 인식기를 다시 걸어도 같은 오류가 반복된다 —
+            //   수동 모드에서도 기기 안 Whisper 로 바로 넘겨 이번 턴의 말을 놓치지 않게 한다
+            if (error == SpeechRecognizer.ERROR_AUDIO && hasMic() && whisperReady()) {
+                fallbackToWhisper("bt_audio")
+                return
             }
             // 이어 듣기 중 "말이 없었음"은 오류가 아니라 다음 차례다.
             // whisper 로 넘어가지 않고 구글 인식기를 조용히 다시 건다 (느린 whisper 에 갇히지 않게).
