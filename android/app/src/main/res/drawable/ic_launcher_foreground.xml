@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v152: 적응형 아이콘 앞면 — 모던하고 깔끔한 플랫 꿀벌 (mipmap PNG 와 같은 모양)
+     108dp 캔버스에서 가운데 72dp 안전 영역에만 그린다 (translate 18 + scale 0.6667) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.6667"
+        android:scaleY="0.6667">
+
+        <!-- 날개 (머리 뒤 흰 잎 모양) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44,39 C38,24 22,22 19.5,30 C17.5,38 32,42 44,39 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M64,39 C70,24 86,22 88.5,30 C90.5,38 76,42 64,39 Z" />
+
+        <!-- 더듬이 -->
+        <path
+            android:strokeColor="#1F2328"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:pathData="M50,25 L46.5,18.5" />
+        <path
+            android:strokeColor="#1F2328"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:pathData="M58,25 L61.5,18.5" />
+        <path
+            android:fillColor="#1F2328"
+            android:pathData="M46.5,18.5 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+        <path
+            android:fillColor="#1F2328"
+            android:pathData="M61.5,18.5 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+
+        <!-- 머리 -->
+        <path
+            android:fillColor="#1F2328"
+            android:pathData="M54,32 m-13.2,0 a13.2,12.6 0 1,0 26.4,0 a13.2,12.6 0 1,0 -26.4,0" />
+        <!-- 눈 -->
+        <path
+            android:fillColor="#FFF6EC"
+            android:pathData="M48.5,30.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+        <path
+            android:fillColor="#FFF6EC"
+            android:pathData="M59.5,30.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+
+        <!-- 몸통 (둥근 사각) -->
+        <path
+            android:fillColor="#FFD64A"
+            android:pathData="M49.7,40.5 L58.3,40.5 A20,20 0 0 1 78.3,60.5 L78.3,71.3 A20,20 0 0 1 58.3,91.3 L49.7,91.3 A20,20 0 0 1 29.7,71.3 L29.7,60.5 A20,20 0 0 1 49.7,40.5 Z" />
+
+        <!-- 검정 줄무늬 -->
+        <path
+            android:fillColor="#1F2328"
+            android:pathData="M34,55 L74,55 L74,62.6 L34,62.6 Z" />
+        <path
+            android:fillColor="#1F2328"
+            android:pathData="M34,72.4 L74,72.4 L74,80 L34,80 Z" />
+    </group>
+</vector>

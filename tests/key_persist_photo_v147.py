@@ -142,6 +142,7 @@ FIT_BLOCK = block('/* ==== v147 photo-fit', '/* ==== /v147 photo-fit ==== */')
 RING_BLOCK = block('/* ==== v147 ai-ring', '/* ==== /v147 ai-ring ==== */')
 RING_CSS = block('/* ==== v147 green ring css', '/* ==== /v147 green ring css ==== */')
 LIVE_JS = block('/* ==== v145 live fullscreen — tests/live_fullscreen_v145.py', '/* ==== /v145 live fullscreen ==== */')
+NET_BLOCK = block('/* ==== v152 ai-net', '/* ==== /v152 ai-net ==== */')   # v152: 재시도·네이티브 POST (callAiProvider 가 쓴다)
 
 AI_FNS = ['resizePhoto', 'aiTravelPhotoPrompt', 'askAi', 'liveFullVideoEl', 'liveFullSetText',
           'liveFullThinking', 'liveFullVisible', 'liveFullOpen', 'liveFullClose',
@@ -290,7 +291,7 @@ check('src_proxy_retry', 'if(n < 1 && aiBusyStatus(pe.status, pe.apiMessage)) re
       '중계 502·503 이면 한 번 재시도')
 check('src_strip_data_url', "img = img.replace(/^data:[^,]*,/, '').replace(/\\s+/g, '');" in html,
       'data URL 접두어를 떼고 보낸다')
-check('src_photo_1024', "{ maxDim: 1024, quality: 0.82, maxChars: AI_PHOTO_MAX_CHARS }" in html,
+check('src_photo_1024', "{ maxDim: AI_PHOTO_DIM_V152, quality: AI_PHOTO_QUALITY_V152, maxChars: AI_PHOTO_MAX_CHARS_V152 }" in html,
       '앨범·카메라 사진은 1024px · 0.82 · 40만 자 이하')
 check('src_live_fit', 'aiPhotoB64 = aiB64Of(aiJpegFit(c, AI_PHOTO_MAX_CHARS, 0.84)) || \'\';' in html,
       '라이브 프레임도 같은 크기 제한')
@@ -599,6 +600,7 @@ ctx2.eval(HARNESS_AI)
 ctx2.eval(FIT_BLOCK)
 ctx2.eval(RING_BLOCK)
 ctx2.eval(AIPREFS_BLOCK)
+ctx2.eval(NET_BLOCK)
 ctx2.eval(AI_SRC)
 ctx2.eval(TESTS_AI)
 res2 = json.loads(ctx2.eval('JSON.stringify(r)'))
@@ -676,7 +678,8 @@ check('mk_live_ring', 'id="liveFullRing"' in LIVE_MK and 'class="aiRing rgLive"'
 check('mk_caption', 'data-cap="📷 사진을 읽고 있어요"' in AI_MODAL_MK
       or '📷 사진을 읽고 있어요' in AI_MODAL_MK, '무엇을 읽는 중인지 함께 보여 준다')
 
-check('hook_ask_photo', "if(o.photo) aiRingShow('aiRing');" in html, 'askAi — 사진일 때 시작')
+check('hook_ask_photo', "if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullThinking();" in html
+      and "else aiRingShow('aiRing');" in html, 'askAi — 사진일 때 시작 (v152: 전체화면이면 그 위에서)')
 check('hook_ask_done', "aiRingDone('aiRing');" in html, 'askAi — 답이 오면 100%')
 check('hook_ask_hide', "aiRingHide('aiRing');" in html, 'askAi — 실패하면 숨김')
 check('hook_menu_show', "aiRingShow('menuFullRing');" in html, 'menuRun — 메뉴판 읽기 시작')
@@ -691,9 +694,9 @@ check('ring_len_match', 'var AI_RING_LEN = 113.1;' in RING_BLOCK, '둘레 113.1 
 #  ④ 버전 · 파일 동일 · 문법
 # =====================================================================
 print('\n[④ 버전·문법]')
-check('ver_code', 'versionCode = 151' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.5.1"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.5.1' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 152' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

@@ -345,8 +345,8 @@ check('css_span_class', '.jb-dlgstat{display:inline-block' in html, '상태 글�
 # ② 자동 대화 모드 — 켜면 '듣는 중' 글씨가 두근두근 (읽는 동안은 쉼)
 # ======================================================================
 check('a_span', got.get('a_span') is True, '#dialogBtn 안에 상태 글씨 span')
-check('a_span_text', got.get('a_span_text') == '🔁 자동모드(켜짐) 듣는중',
-      'span = 듣는 중 글씨 (%r)' % (got.get('a_span_text'),))
+check('a_span_text', got.get('a_span_text') == '🔁 자동모드(켜짐) 듣는중 · 한국어',
+      'span = 듣는 중 + 지금 듣는 언어 (%r)' % (got.get('a_span_text'),))
 check('a_beat_on', got.get('a_beat_on') is True, '자동모드 ON → .jb-heartbeat 붙는다')
 check('a_rest_kept', got.get('a_rest_kept') is True, '· 언어 → 언어 는 span 밖(가만히) (%r)' % (got.get('a_rest_kept'),))
 check('a_on_class', got.get('a_on_class') is True, '#dialogBtn.on 그대로')
@@ -430,11 +430,11 @@ check('js_guard', "typeof paintHeartbeat === 'function'" in html and "typeof jbB
 for code in ('ko', 'en', 'th', 'ja', 'zh', 'vi', 'ru'):
     check('i18n_' + code, bool(re.search(r"\b%s: \{[^\n]*speakOn:'" % code, html)), 'UI_I18N %s speakOn' % code)
 check('i18n_ko_text', "speakOn:'🔊 읽는 중'" in html, '한국어는 읽는 중')
-check('ver_code', 'versionCode = 151' in gradle, 'versionCode 151')
-check('ver_name', 'versionName = "1.5.1"' in gradle, 'versionName 1.5.1')
+check('ver_code', 'versionCode = 152' in gradle, 'versionCode 152')
+check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.5.2')
 check('ver_code_old', 'versionCode = 150' not in gradle, '예전 150 아님')
 check('ver_name_old', 'versionName = "1.5.0"' not in gradle, '예전 1.5.0 아님')
-check('ver_footer', 'June bee Version 1.5.1' in html, '푸터 1.5.1')
+check('ver_footer', 'June bee Version 1.5.2' in html, '푸터 1.5.1')
 check('ver_footer_old', 'June bee Version 1.5.0' not in html, '예전 1.5.0 표기 없음')
 
 if os.path.exists(ASSETS):

@@ -336,27 +336,27 @@ check('off_translate_speech', got['speech'] is True, '기기 안 보정은 살�
 
 # ================================================================ ⑤ 대기속도 기본 1초
 _, w0 = run_wait({})
-check('wait_def_fresh', w0['ms'] == 1000 and w0['ms2'] == 1000, '저장값 없음 → 1초')
-check('wait_sel_fresh', w0['sel'] == '1000' and w0['sel2'] == '1000', '두 select 모두 1초가 골라져 있다')
+check('wait_def_fresh', w0['ms'] == 700 and w0['ms2'] == 700, '저장값 없음 → 0.7초 (v152)')
+check('wait_sel_fresh', w0['sel'] == '700' and w0['sel2'] == '700', '두 select 모두 0.7초가 골라져 있다 (v152)')
 check('wait_flag_fresh', w0['flag'] == '1', 'wait_default_v127 = 1')
 
 _, w1 = run_wait({'gather_ms_v1': '2000', 'gather_ms2_v1': '2000'})
-check('wait_mig_2s', w1['ms'] == 1000 and w1['ms2'] == 1000, 'v126 에서 2초였던 사람 → 1초로 이행')
-check('wait_mig_store', w1['s1'] == '1000' and w1['s2'] == '1000', '저장값도 1초로 바꾼다')
-check('wait_mig_sel', w1['sel'] == '1000' and w1['sel2'] == '1000', '화면도 1초')
+check('wait_mig_2s', w1['ms'] == 700 and w1['ms2'] == 700, 'v126 에서 2초였던 사람 → 0.7초로 이행')
+check('wait_mig_store', w1['s1'] == '700' and w1['s2'] == '700', '저장값도 0.7초로 바꾼다')
+check('wait_mig_sel', w1['sel'] == '700' and w1['sel2'] == '700', '화면도 0.7초')
 
 _, w2 = run_wait({'gather_ms_v1': '1000', 'gather_ms2_v1': '700', 'wait_default_v127': '1'})
-check('wait_keep_1s', w2['ms'] == 1000, '이미 1초인 사람은 그대로')
+check('wait_keep_1s', w2['ms'] == 700, '예전 기본 1초는 한 번 0.7초로 (v152 jb_silence_07_v152)')
 check('wait_keep_07', w2['ms2'] == 700 and w2['sel2'] == '700', '골라 둔 0.7초는 그대로')
 check('wait_no_mig', w2['moved'] is False, '플래그가 있으면 다시 이행하지 않는다')
 
 _, w3 = run_wait({'gather_ms_v1': '2000', 'gather_ms2_v1': '500', 'wait_default_v127': '1'})
-check('wait_after_2s', w3['ms'] == 2000 and w3['sel'] == '2000', '이행 뒤 사용자가 고른 2초는 유지')
-check('wait_after_05', w3['ms2'] == 500 and w3['sel2'] == '500', '이행 뒤 사용자가 고른 0.5초는 유지')
+check('wait_after_2s', w3['ms'] == 700 and w3['sel'] == '700', 'v152: 저장값 2초여도 세 모드 모두 0.7초로 통일')
+check('wait_after_05', w3['ms2'] == 700 and w3['sel2'] == '700', 'v152: 아래 패널도 0.7초')
 
 _, w4 = run_wait({'gather_ms_v1': '500', 'wait_default_v127': '1'})
-check('wait_keep_05', w4['ms'] == 500 and w4['sel'] == '500', '골라 둔 0.5초는 이행하지 않는다')
-check('wait_other_default', w4['ms2'] == 1000, '아래 패널에 저장값이 없으면 1초')
+check('wait_keep_05', w4['ms'] == 700 and w4['sel'] == '700', 'v152: 저장값 0.5초여도 0.7초 (선택 기능 없앰)')
+check('wait_other_default', w4['ms2'] == 700, '아래 패널에 저장값이 없으면 0.7초')
 
 # ================================================================ ⑥ AI 제공자: Gemini · Cloudflare
 ctx = quickjs.Context()
@@ -430,10 +430,10 @@ check('src_key_row_html', 'id="aiKeyRow"' in html and 'id="aiKeyMine"' in html,
 check('src_key_share', "localStorage.setItem('ai_key_gemini', k)" in html
       and "localStorage.getItem('gemini_key_v1') || localStorage.getItem('ai_key_gemini')" in html,
       '연결 화면 키 = 도우미 키 (한 저장 키)')
-check('src_wait_default', 'var WAIT_DEFAULT_MS = 1000;' in html, '기본 대기 1초')
+check('src_wait_default', 'var WAIT_DEFAULT_MS = 700;' in html, '기본 대기 0.7초 (v152)')
 check('src_wait_flag', 'wait_default_v127' in html, '대기속도 한 번 이행 플래그')
-check('src_wait_bridge', "B.setSilenceMs(parseInt(ms, 10) || 1000)" in html, '앱 브리지 기본도 1초')
-check('src_wait_selected', html.count('<option value="1000" selected>') == 2, '두 select 의 1초가 기본 선택')
+check('src_wait_bridge', "B.setSilenceMs(parseInt(ms, 10) || 700)" in html, '앱 브리지 기본도 0.7초 (v152)')
+check('src_wait_selected', html.count('<option value="700" selected>') == 2, '두 select 의 0.7초가 기본 선택 (v152)')
 check('src_no_openai_opt', '<option value="openai"' not in html and '<option value="claude"' not in html,
       '선택칸에 ChatGPT·Claude 항목 없음')
 check('src_cf_opt', '<option value="cloudflare">' in html and '<option value="gemini">' in html, 'Gemini · Cloudflare 둘')
@@ -473,8 +473,8 @@ check('top_scroll_kept', 'overflow-x:auto' in topacts_rule and 'flex-wrap:nowrap
       '넘치면 그대로 가로 스크롤')
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 151' in gradle, 'v140 (versionCode 140)')
-check('src_ver_name', 'versionName = "1.5.1"' in gradle, 'versionName 1.3.8')
+check('src_ver_code', 'versionCode = 152' in gradle, 'v140 (versionCode 140)')
+check('src_ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.3.8')
 
 asset = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
 h1 = hashlib.sha256(open(DEFAULT, 'rb').read()).hexdigest()

@@ -483,13 +483,14 @@ check('map_row2', 'class="maprow maprow2"' in head, '2줄 묶음')
 check('map_row_order', head.find('maprow1') < head.find('maprow2'), '검색줄이 먼저, 버튼줄이 다음')
 row1 = head[head.find('maprow1'):head.find('maprow2')]
 row2 = head[head.find('maprow2'):]
-check('map_r1_ids', all(k in row1 for k in ('id="mapQuery"', 'id="mapSearchBtn"', 'id="mapCloseBtn"')),
-      '1줄: 검색창 + 검색 + ✕')
-check('map_r2_ids', all(k in row2 for k in ('id="mapVoiceLang"', 'id="mapVoiceBtn"', 'id="mapLocBtn"', 'id="mapExtLink"')),
-      '2줄: 음성 언어 + 🎤 + 📍 + 🧭')
+check('map_r1_ids', all(k in row1 for k in ('id="mapQuery"', 'id="mapVoiceBtn"', 'id="mapSearchBtn"', 'id="mapCloseBtn"')),
+      'v152: 1줄: 검색창 + 🎤 + 검색 + ✕')
+check('map_r2_ids', all(k in row2 for k in ('id="mapVoiceLang"', 'id="mapLocBtn"', 'id="mapExtLink"')),
+      'v152: 2줄: 음성 언어 + 📍 + 🧭')
 check('map_loc_label', '📍 내 위치' in row2, '📍 버튼에 "내 위치" 글자')
 check('map_route_label', '🧭 길찾기' in row2, '🧭 버튼에 "길찾기" 글자')
 check('map_close_last_row1', row1.find('mapCloseBtn') > row1.find('mapSearchBtn'), '닫기 ✕ 는 1줄 끝')
+check('map_voice_before_search', row1.find('mapVoiceBtn') < row1.find('mapSearchBtn'), 'v152: 🎤 가 검색 바로 앞')
 
 css = html[:html.index('<body')]
 mcss = re.search(r'\.maphead\{([^}]*)\}', css)
@@ -522,11 +523,11 @@ check('kt_calls_from_js', 'AND.finishPartialNow()' in html, '화면이 이 함�
 # ======================================================================
 # ⑩ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 151' in gradle, 'versionCode 150')
-check('ver_name', 'versionName = "1.5.1"' in gradle, 'versionName 1.5.0')
+check('ver_code', 'versionCode = 152' in gradle, 'versionCode 150')
+check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.5.0')
 check('ver_code_old', 'versionCode = 149' not in gradle, '예전 149 아님')
 check('ver_name_old', 'versionName = "1.4.9"' not in gradle, '예전 1.4.9 아님')
-check('js_footer', 'June bee Version 1.5.1' in html, '하단 June bee Version 1.5.0')
+check('js_footer', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.5.0')
 check('js_footer_old', 'June bee Version 1.4.9' not in html, '예전 1.4.9 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

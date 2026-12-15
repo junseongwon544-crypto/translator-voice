@@ -362,8 +362,8 @@ check('calc_keep_first', res['keep_days_first'] == '2026-12-09', '가장 오래�
 check('calc_keep_last', res['keep_days_last'] == '2026-12-15', '가장 최근 = 오늘')
 check('calc_keep_gone', res['keep_old_gone'] == 0, '7일 넘은 날은 지운다')
 check('calc_url3', res['url3_head'] is True, '3곳 = origin · waypoints · destination 순서: %s' % (res['url3'] or ''))
-check('calc_url2', res['url2_nowp'] is True and res['url2'].endswith('35.89,128.62'),
-      '2곳 = waypoints 없이 origin→destination')
+check('calc_url2', res['url2_nowp'] is True and '&destination=35.89,128.62' in (res['url2'] or ''),
+      '2곳 = waypoints 없이 origin→destination (v152: 뒤에 dir_action=navigate)')
 check('calc_url1', (res['url1'] or '').startswith('https://www.google.com/maps/search/?api=1&query=35.8714,128.6014'),
       '1곳 = 단일 좌표 지도')
 check('calc_url0', res['url0'] == '', '기록 0곳 = URL 없음')
@@ -392,10 +392,10 @@ check('calc_hook_label', res['hook_place_label'] == '대전 중구', '알고 있
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 151' in gradle, 'versionCode 139')
-check('ver_name', 'versionName = "1.5.1"' in gradle, 'versionName 1.3.9')
+check('ver_code', 'versionCode = 152' in gradle, 'versionCode 139')
+check('ver_name', 'versionName = "1.5.2"' in gradle, 'versionName 1.3.9')
 check('ver_code_old', 'versionCode = 138' not in gradle, '예전 138 아님')
-check('js_footer_version', 'June bee Version 1.5.1' in html, '하단 June bee Version 1.3.9')
+check('js_footer_version', 'June bee Version 1.5.2' in html, '하단 June bee Version 1.3.9')
 check('footer_version_old', 'June bee Version 1.3.8' not in html, '예전 1.3.8 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

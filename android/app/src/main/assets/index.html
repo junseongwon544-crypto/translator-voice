@@ -256,6 +256,7 @@ window.addEventListener('unhandledrejection', function(e){
   .miclockbox.on::after{content:"";position:absolute;inset:-4px;border-radius:20px;
     border:2px solid rgba(124,196,255,.75);animation:lockRing 1.5s ease-out infinite;pointer-events:none}
   @keyframes lockRing{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}
+  .lockwaitsel[hidden]{display:none}   /* v152: 대기시간 선택 박스는 숨긴다 */
   .lockwaitsel{border:1px solid rgba(255,106,24,.35);background:var(--soft);color:inherit;border-radius:8px;
     padding:2px 5px;font-family:inherit;font-size:10.5px;font-weight:800;outline:none;cursor:pointer;text-align:center}
   .miclockbox.on .lockwaitsel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);color:#fff}
@@ -899,9 +900,203 @@ window.addEventListener('unhandledrejection', function(e){
   .aiRing.rgLive .rgTx{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
   #menuFullRing{margin:2px 0 10px 2px}
   /* ==== /v147 green ring css ==== */
+  /* ==== v152 travel v2 css — tests/travel_suite_v152.py 가 이 블록을 그대로 확인한다 ====
+     준 요청(2026-12-16):
+       ① 여행 비서 첫 화면 — 위 = 🍽️ 메뉴판 사진찍기 | 🧾 영수증 사진찍기 반반 가로 바,
+          아래 = 📷 카메라 · 🖼️ 앨범 · 🎥 라이브 세 버튼을 큰 정사각 박스(3열 그리드 · aspect-ratio 1)로
+       ② 사진·앨범으로 고른 사진 = 화면 전체(#photoFullModal)에 꽉 차게(object-fit:contain · 바탕 #000),
+          맨 위 한 줄 반투명 📷 다시 찍기 | ← 되돌아가기, 설명은 바탕 없이 흰 글씨 + 검은 그림자,
+          맨 아래 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸
+       ③ 메뉴판 계산기 하단 💾 이 내역 저장 · 영수증 확인 카드 · 🧾 지출 합산 창
+       ④ 첫 화면 ✈️ 비행기 스플래시(1.2초) */
+  /* ---- ① 여행 비서 첫 화면 버튼 ---- */
+  #aiTripBtns{display:flex;gap:8px;margin:0 0 10px}
+  #aiTripBtns button{flex:1 1 0;min-width:0;min-height:52px;padding:10px 6px;border-radius:14px;
+    font-family:inherit;font-size:13.5px;font-weight:900;line-height:1.2;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #aiTripBtns #aiMenuOrderBtn{flex:1 1 0;width:auto;margin:0;border:1.5px solid #16a34a;
+    background:#16a34a;color:#fff;font-size:13.5px}
+  #aiTripBtns #aiMenuOrderBtn[hidden]{display:none}
+  #aiTripBtns #aiReceiptBtn{flex:1 1 0;border:1.5px solid #7c3aed;background:rgba(124,58,237,.10);
+    color:#6d28d9}
+  #aiTripBtns button:active{filter:brightness(.94)}
+  #aiPhotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+  .aigridbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+    aspect-ratio:1/1;min-height:92px;padding:10px 4px;border:1.5px solid var(--line);border-radius:18px;
+    background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer;
+    box-shadow:var(--shadow);overflow:hidden}
+  .aigridbtn .aigicon{font-size:32px;line-height:1}
+  .aigridbtn .aiglab{font-size:12.5px;font-weight:900;line-height:1.15;white-space:nowrap}
+  .aigridbtn:active{filter:brightness(.95)}
+  #aiCamBtn{border-color:var(--accent);background:var(--accent);color:#fff}
+  #aiAlbumBtn{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  #aiLiveBtn{border-color:#3b82f6;background:rgba(59,130,246,.12);color:#1d4ed8}
+  #aiTripRow2{display:flex;gap:8px;margin:0 0 10px}
+  #aiLedgerBtn{flex:1 1 0;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);
+    border-radius:13px;background:var(--fill);color:var(--ink);font-family:inherit;
+    font-size:13px;font-weight:900;cursor:pointer}
+  #aiLedgerBtn:active{filter:brightness(.95)}
+  /* ---- ② 사진 전체화면 (사진 위 투명 오버레이) ---- */
+  #photoFullModal{position:fixed;inset:0;z-index:1360;display:flex;flex-direction:column;
+    width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;
+    background:#000;overflow:hidden;font-family:inherit}
+  #photoFullModal[hidden]{display:none}
+  #photoFullImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    background:#000;display:block}
+  #photoFullImg[hidden]{display:none}
+  #photoFullTop{position:relative;z-index:2;flex:0 0 auto;display:flex;gap:8px;
+    padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+  #photoFullTop button{flex:1 1 0;min-width:0;min-height:48px;padding:9px 6px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.38);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:900;line-height:1.2;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #photoFullTop button:active{filter:brightness(1.3)}
+  #photoFullScroll{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;background:transparent;border:0;box-shadow:none;
+    padding:10px 16px 14px}
+  #photoFullText{margin:0;background:transparent;color:#fff;font-size:17px;font-weight:800;
+    line-height:1.62;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85);
+    white-space:pre-wrap;overflow-wrap:anywhere}
+  #photoFullText[hidden]{display:none}
+  #photoFullHint{margin:0;background:transparent;color:#fff;font-size:13.5px;font-weight:800;
+    line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.85)}
+  #photoFullHint[hidden]{display:none}
+  #photoFullBar{position:relative;z-index:2;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;
+    background:rgba(0,0,0,.42);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #photoFullRow{display:flex;gap:6px}
+  #photoFullBar button{flex:1 1 0;min-width:0;min-height:48px;padding:9px 6px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.34);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:900;line-height:1.2;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #photoFullBar button:active{filter:brightness(1.25)}
+  #photoFullAskBtn{border-color:var(--accent);background:var(--accent)}
+  #photoFullAskRow{display:flex;gap:6px}
+  #photoFullInput{flex:1 1 auto;min-width:0;min-height:46px;padding:8px 12px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.42);color:#fff;
+    font-family:inherit;font-size:14px;outline:none}
+  #photoFullInput::placeholder{color:rgba(255,255,255,.62)}
+  #photoFullSendBtn{flex:0 0 auto;min-width:64px;border:0;background:var(--accent);color:#fff}
+  /* ---- ③ 영수증 확인 카드 · 지출 합산 장부 ---- */
+  #aiReceiptBox{margin:0 0 10px;padding:10px;border:1.5px solid #7c3aed;border-radius:14px;
+    background:rgba(124,58,237,.06)}
+  #aiReceiptBox[hidden]{display:none}
+  #aircHead{font-size:12.5px;font-weight:900;color:#6d28d9;line-height:1.4;margin:0 0 8px}
+  .aircrow{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
+  .aircrow span{font-size:11.5px;font-weight:800;color:var(--sub)}
+  .aircrow input,.aircrow2 input{width:100%;box-sizing:border-box;min-height:42px;padding:8px 10px;
+    border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);
+    font-family:inherit;font-size:14px;font-weight:800;outline:none}
+  .aircrow2{display:flex;gap:7px;margin-bottom:7px}
+  .aircrow2 label{display:flex;flex:1 1 0;flex-direction:column;min-width:0;gap:3px}
+  .aircrow2 label:first-child{flex:0 0 92px}
+  .aircrow2 span{font-size:11.5px;font-weight:800;color:var(--sub)}
+  #aircHome{font-size:13px;font-weight:900;color:#15803d;line-height:1.35;margin:2px 0 8px}
+  #aircSaveBtn{width:100%;min-height:48px;border:0;border-radius:12px;background:#7c3aed;color:#fff;
+    font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:6px}
+  #aircCancelBtn{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;
+    background:transparent;color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:800;
+    cursor:pointer}
+  #menuFullSaveWrap{flex:0 0 auto;display:flex;gap:8px;background:var(--card);
+    border-top:1px solid var(--line);padding:8px 12px 0}
+  #menuFullSaveBtn{flex:1 1 0;min-height:48px;padding:9px 8px;border:0;border-radius:14px;
+    background:#7c3aed;color:#fff;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #menuFullSaveBtn:active{filter:brightness(.94)}
+  #ledgerModal{position:fixed;inset:0;z-index:1370;display:flex;flex-direction:column;
+    width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;
+    background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
+  #ledgerModal[hidden]{display:none}
+  #jbLedgerHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
+    padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+  #jbLedgerTitle{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #jbLedgerCloseTop{flex:0 0 auto;min-height:42px;padding:0 13px;border:1.5px solid var(--accent);
+    border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;
+    font-weight:900;cursor:pointer}
+  #jbLedgerSum{margin:10px 12px 0;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--card);box-shadow:var(--shadow);font-size:15px;font-weight:900;line-height:1.45;
+    color:var(--ink);white-space:pre-wrap}
+  #jbLedgerScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:8px 12px 12px}
+  .jbledgerrow{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .jbledgerrow:last-child{border-bottom:0}
+  .jbledgertxt{flex:1 1 auto;min-width:0}
+  .jbledgershop{display:block;font-size:14.5px;font-weight:900;line-height:1.3;color:var(--ink);
+    overflow-wrap:anywhere}
+  .jbledgeritems{display:block;margin-top:2px;font-size:12px;font-weight:700;line-height:1.35;
+    color:var(--sub);overflow-wrap:anywhere}
+  .jbledgerdate{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--sub)}
+  .jbledgeramt{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+  .jbledgerloc{font-size:14px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  .jbledgerhome{font-size:12px;font-weight:700;color:#15803d;white-space:nowrap}
+  .jbledgerdel{flex:0 0 auto;width:38px;height:38px;padding:0;border:1px solid var(--line);
+    border-radius:11px;background:var(--fill);color:#b91c1c;font-family:inherit;font-size:15px;
+    font-weight:900;line-height:1;cursor:pointer}
+  #jbLedgerEmpty{padding:26px 8px;text-align:center;font-size:13px;font-weight:800;line-height:1.5;
+    color:var(--sub)}
+  #jbLedgerBar{flex:0 0 auto;display:flex;gap:8px;background:var(--card);border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  #jbLedgerBar button{flex:1 1 0;min-width:0;min-height:50px;padding:9px 6px;border-radius:14px;
+    font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #jbLedgerReceiptBtn{border:1.5px solid #7c3aed;background:rgba(124,58,237,.10);color:#6d28d9}
+  #jbLedgerCloseBtn{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  /* ---- ④ ✈️ 첫 화면 비행기 스플래시 (총 1.2초 · 페이드아웃 0.3초 · 탭하면 즉시) ---- */
+  #jbSplash{position:fixed;inset:0;z-index:2000;margin:0;padding:0;
+    background:radial-gradient(120% 80% at 50% 28%, #FFF6EC 0%, var(--bg) 72%);
+    opacity:1;transition:opacity .3s ease;cursor:pointer;overflow:hidden}
+  #jbSplash[hidden]{display:none}
+  #jbSplash.jb-splash-out{opacity:0}
+  #jbSplashLane{position:absolute;top:33%;left:0;right:0;display:flex;align-items:center;
+    justify-content:center;transform:translateY(-50%)}
+  #jbSplashPlane{width:104px;height:104px;transform:scale(.25);
+    animation:jbSplashFly .9s cubic-bezier(.16,.84,.28,1) forwards;
+    filter:drop-shadow(0 10px 20px rgba(255,90,31,.28))}
+  @keyframes jbSplashFly{
+    0%{transform:scale(.25) translateY(8px);opacity:.35}
+    55%{opacity:1}
+    100%{transform:scale(1.22) translateY(0);opacity:1}}
+  #jbSplashText{position:absolute;top:calc(33% + 92px);left:0;right:0;text-align:center;
+    font-size:14px;font-weight:900;letter-spacing:-.2px;color:var(--ink);opacity:0;
+    animation:jbSplashText .5s ease .26s forwards}
+  @keyframes jbSplashText{to{opacity:1}}
+  #jbSplashText b{color:var(--accent);font-weight:900}
+  @media (prefers-reduced-motion: reduce){
+    #jbSplashPlane{animation:none;transform:scale(1.05)}
+    #jbSplashText{animation:none;opacity:1}
+  }
+  /* ==== /v152 travel v2 css ==== */
 </style>
 </head>
 <body>
+<!-- ==== v152 ✈️ 첫 화면 비행기 스플래시 — 화면 위 1/3 지점에서 여객기가 쑥- 날아오고(0.9s),
+     총 1.2초 뒤 0.3초 만에 스르륵 사라진다. 화면을 한 번 탭하면 바로 넘어간다 (모양은 위 v152 css) ==== -->
+<div id="jbSplash" aria-hidden="true">
+  <div id="jbSplashLane">
+    <svg id="jbSplashPlane" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="jbPlaneGrad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#FFB067"/>
+          <stop offset="0.55" stop-color="#FF8A2B"/>
+          <stop offset="1" stop-color="#FF5A1F"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-45 60 60)">
+        <path d="M50 44 L23 63 L23 71 L50 61 Z" fill="#FF8A2B"/>
+        <path d="M70 44 L97 63 L97 71 L70 61 Z" fill="#FF8A2B"/>
+        <path d="M50 83 L40 97 L40 101 L50 93 Z" fill="#FF7A22"/>
+        <path d="M70 83 L80 97 L80 101 L70 93 Z" fill="#FF7A22"/>
+        <path d="M60 9 C66.5 9 70.5 19 70.5 33 L70.5 74 C70.5 84.5 66.5 93 60 96.5
+                 C53.5 93 49.5 84.5 49.5 74 L49.5 33 C49.5 19 53.5 9 60 9 Z" fill="url(#jbPlaneGrad)"/>
+        <path d="M49.5 62 L62 62 L62 68 L49.5 68 Z" fill="#FF5A1F" opacity=".55"/>
+        <circle cx="60" cy="26" r="4.8" fill="#FFF6EC"/>
+        <circle cx="60" cy="41" r="1.9" fill="#FFF6EC" opacity=".92"/>
+        <circle cx="60" cy="50" r="1.9" fill="#FFF6EC" opacity=".92"/>
+        <circle cx="60" cy="59" r="1.9" fill="#FFF6EC" opacity=".92"/>
+      </g>
+    </svg>
+  </div>
+  <div id="jbSplashText">🐝 June bee · <b>Travel Voice</b></div>
+</div>
+<!-- ==== /v152 ✈️ 비행기 스플래시 ==== -->
 <!-- ==== v132 swipe hints markup — 화면 좌우 끝 둥근 사각 탭 안내 (밀지 않아도 탭하면 열린다) ====
      · 왼쪽 끝 › = 🎙️ AI 음성 대화 · 오른쪽 끝 ‹ = 🚆 나라별 교통·예약 (v141: 여행 비서 → 나라별 교통)
      · v137: 말하기 버튼과 떨어진 위쪽(31%)에 모서리 둥근 세로 탭으로 서 있다
@@ -1003,10 +1198,11 @@ window.addEventListener('unhandledrejection', function(e){
       <button class="mic" id="micBtn"><span class="miclang" id="micLangHint">한국어로</span><span class="micmain"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></span></button>
       <div class="miclockbox" id="micLockBox">
         <button type="button" class="miclock" id="micLockBtn" title="한 번 누르면 계속 켜져 있어요"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="micLockLabel">🔒 켜놓기</span></button>
-        <select class="lockwaitsel" id="waitSel" aria-label="대기속도">
+        <!-- v152: 대기시간은 세 모드 모두 0.7초로 통일 — 이 선택 박스는 화면에서 숨긴다 (id 는 그대로) -->
+        <select class="lockwaitsel" id="waitSel" aria-label="대기속도" hidden>
           <option value="500">대기 0.5초</option>
-          <option value="700">대기 0.7초</option>
-          <option value="1000" selected>대기 1초</option>
+          <option value="700" selected>대기 0.7초</option>
+          <option value="1000">대기 1초</option>
           <option value="2000">대기 2초</option>
         </select>
       </div>
@@ -1097,10 +1293,10 @@ window.addEventListener('unhandledrejection', function(e){
       <button class="mic" id="micBtn2"><span class="miclang" id="mic2LangHint">영어로 말씀하세요</span><span class="micmain"><span class="ic">🎤</span><span id="mic2Label">누르고 말하기</span></span></button>
       <div class="miclockbox" id="micLockBox2">
         <button type="button" class="miclock" id="micLockBtn2" title="한 번 누르면 계속 켜져 있어요"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="micLockLabel2">🔒 켜놓기</span></button>
-        <select class="lockwaitsel" id="waitSel2" aria-label="대기속도">
+        <select class="lockwaitsel" id="waitSel2" aria-label="대기속도" hidden>
           <option value="500">대기 0.5초</option>
-          <option value="700">대기 0.7초</option>
-          <option value="1000" selected>대기 1초</option>
+          <option value="700" selected>대기 0.7초</option>
+          <option value="1000">대기 1초</option>
           <option value="2000">대기 2초</option>
         </select>
       </div>
@@ -1131,7 +1327,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.1' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v151 에서 1.5.1 로 올림) -->
+       · 'June bee Version 1.5.2' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v152 에서 1.5.2 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1139,7 +1335,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.1</div>
+    <div class="footver">June bee Version 1.5.2</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1148,16 +1344,19 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="mapdrawer" id="mapDrawer" hidden>
   <div class="maphead">
+    <!-- v152: 준 요청(2026-12-16) "마이크 아이콘을 검색 버튼 앞으로 옮겨 줄래"
+         1줄 = 장소 검색 + 🎤 + 검색 + ✕ / 2줄 = 음성언어 + 📍 내 위치 + 🧭 길찾기 -->
     <div class="maprow maprow1">
       <input id="mapQuery" type="search" placeholder="장소 검색 (예: 방콕 역, 약국)" autocomplete="off">
+      <button type="button" id="mapVoiceBtn" title="말로 검색" aria-label="말로 검색">🎤</button>
       <button type="button" class="mapgo" id="mapSearchBtn">검색</button>
       <button type="button" id="mapCloseBtn" title="지도 닫기" aria-label="지도 닫기">✕</button>
     </div>
     <div class="maprow maprow2">
       <select id="mapVoiceLang" aria-label="지도 음성 언어"></select>
-      <button type="button" id="mapVoiceBtn" title="말로 검색" aria-label="말로 검색">🎤</button>
       <button type="button" class="maploc" id="mapLocBtn" title="내 위치로 이동">📍 내 위치</button>
-      <a class="maproute" id="mapExtLink" href="https://www.google.com/maps/dir/?api=1" target="_blank" rel="noopener" title="구글 지도 길찾기">🧭 길찾기</a>
+      <!-- v152: 준 요청(2026-12-16) "맵에서 길찾기 누르면 네비게이션 모드로 넘어가면 좋겠어" → dir_action=navigate -->
+      <a class="maproute" id="mapExtLink" href="https://www.google.com/maps/dir/?api=1&dir_action=navigate" target="_blank" rel="noopener" title="구글 지도 길찾기">🧭 길찾기</a>
     </div>
   </div>
   <!-- v139 🗺️ 오늘 동선 — 앱을 쓰는 동안 GPS 로 남긴 오늘 지점들을 구글 지도 경로로 한 번에 -->
@@ -1378,6 +1577,10 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="menuFullHomeTx"></div>
     </div>
   </div>
+  <!-- v152: 💾 이 내역 저장 — 지금 체크한 메뉴·세금·팁·환산 금액을 여행 지출 장부에 넣는다 -->
+  <div id="menuFullSaveWrap">
+    <button type="button" id="menuFullSaveBtn">💾 이 내역 저장</button>
+  </div>
   <div id="menuFullBar">
     <button type="button" id="menuFullOrderBtn">📋 주문표 크게 보기</button>
     <button type="button" id="menuFullRetakeBtn">📷 다시 찍기</button>
@@ -1414,6 +1617,55 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v145 🎥 라이브 전체화면 ==== -->
 
+<!-- ==== v152 📷 사진 전체화면 — 카메라·앨범에서 고른 사진(메뉴판·영수증 제외)을
+     화면 전체에 꽉 차게 깔고(object-fit:contain · 바탕 #000), 사진 위에 바탕 없는 흰 글씨 설명을 띄운다
+       · 맨 위 한 줄 = 반투명 📷 다시 찍기 | ← 되돌아가기
+       · 가운데 = 🟢 초록 진행 링 + 설명(길면 위아래 스크롤)
+       · 맨 아래 = 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸 -->
+<div id="photoFullModal" hidden>
+  <div id="photoFullTop">
+    <button type="button" id="photoFullRetakeBtn">📷 다시 찍기</button>
+    <button type="button" id="photoFullBackBtn">← 되돌아가기</button>
+  </div>
+  <img id="photoFullImg" alt="고른 사진" hidden>
+  <div id="photoFullScroll">
+    <div class="aiRing rgLive" id="photoFullRing" hidden aria-live="polite">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="photoFullRingFg" cx="22" cy="22" r="18"></circle></svg>
+      <span class="rgTx" id="photoFullRingTx">📷 사진을 읽고 있어요 · 0%</span>
+    </div>
+    <p id="photoFullHint">사진을 읽는 동안 잠시만 기다려 주세요</p>
+    <p id="photoFullText" hidden></p>
+  </div>
+  <div id="photoFullBar">
+    <div id="photoFullRow">
+      <button type="button" id="photoFullSpeakBtn">🔊 다시 듣기</button>
+      <button type="button" id="photoFullStopBtn">🔇 멈추기</button>
+      <button type="button" id="photoFullAskBtn">🎤 추가 질문</button>
+    </div>
+    <div id="photoFullAskRow">
+      <input id="photoFullInput" type="text" placeholder="이 사진에 대해 궁금한 점" autocomplete="off">
+      <button type="button" id="photoFullSendBtn">질문</button>
+    </div>
+  </div>
+</div>
+<!-- ==== /v152 📷 사진 전체화면 ==== -->
+
+<!-- ==== v152 🧾 지출 합산 — 메뉴판·영수증에서 저장한 지출의 총 건수 · 통화별 합 · 내 통화 합계,
+     항목별 🗑 삭제. 값은 localStorage['jb_trip_expenses_v1'] 에 쌓인다 ==== -->
+<div id="ledgerModal" hidden>
+  <div id="jbLedgerHead">
+    <h3 id="jbLedgerTitle">🧾 지출 합산</h3>
+    <button type="button" id="jbLedgerCloseTop">✕ 닫기</button>
+  </div>
+  <div id="jbLedgerSum"></div>
+  <div id="jbLedgerScroll"><div id="jbLedgerList"></div></div>
+  <div id="jbLedgerBar">
+    <button type="button" id="jbLedgerReceiptBtn">🧾 영수증 사진찍기</button>
+    <button type="button" id="jbLedgerCloseBtn">← 돌아가기</button>
+  </div>
+</div>
+<!-- ==== /v152 🧾 지출 합산 ==== -->
+
 <div class="promodal" id="aiModal" hidden>
   <div class="procard">
     <div class="aihead">
@@ -1424,17 +1676,41 @@ window.addEventListener('unhandledrejection', function(e){
     <p id="aiContext">사진을 찍거나 앨범에서 고르면 여행에 필요한 설명을 음성으로 자세히 해드려요.</p>
     <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI는 자동 연결되어 있어요. 그냥 카메라 · 앨범 · 라이브를 쓰면 돼요. 내 Gemini · Cloudflare 키로 바꾸고 싶을 때만 아래에 키를 넣으세요.</div>
     <div id="aiMainBox">
-      <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px">
-        <button type="button" id="aiCamBtn" style="flex:1;border:0;border-radius:11px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:11px 4px;cursor:pointer;white-space:nowrap">📷 카메라</button>
-        <button type="button" id="aiAlbumBtn" style="flex:1;border:1.5px solid var(--accent);border-radius:11px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:900;padding:11px 4px;cursor:pointer;white-space:nowrap">🖼️ 앨범</button>
-        <button type="button" id="aiLiveBtn" style="flex:1;border:1.5px solid #3b82f6;border-radius:11px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:12.5px;font-weight:900;padding:11px 4px;cursor:pointer;white-space:nowrap">🎥 라이브</button>
+      <!-- ==== v152 여행 비서 첫 화면 — 위 = 🍽️ 메뉴판 | 🧾 영수증 반반 가로 바
+           아래 = 📷 카메라 · 🖼️ 앨범 · 🎥 라이브 큰 정사각 박스 (모양은 위 v152 travel v2 css) ==== -->
+      <div id="aiTripBtns">
+        <!-- v138: 🍽️ 메뉴판 사진찍기 — 누르면 바로 카메라가 열리고, 찍은 사진을 AI 가 읽어 체크리스트·현지어 주문표로 -->
+        <button type="button" id="aiMenuOrderBtn">🍽️ 메뉴판 사진찍기</button>
+        <!-- v152: 🧾 영수증 사진찍기 — 영수증을 읽어 지출 장부에 합산한다 (아래 #aiReceiptBox 로 확인·수정) -->
+        <button type="button" id="aiReceiptBtn">🧾 영수증 사진찍기</button>
+      </div>
+      <div id="aiPhotoGrid">
+        <button type="button" class="aigridbtn" id="aiCamBtn"><span class="aigicon">📷</span><span class="aiglab">카메라</span></button>
+        <button type="button" class="aigridbtn" id="aiAlbumBtn"><span class="aigicon">🖼️</span><span class="aiglab">앨범</span></button>
+        <button type="button" class="aigridbtn" id="aiLiveBtn"><span class="aigicon">🎥</span><span class="aiglab">라이브</span></button>
       </div>
       <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="aiAlbumInput" accept="image/*" hidden>
-      <!-- v138: 🍽️ 메뉴판 사진찍기 — 한 번에! 누르면 바로 카메라가 열리고, 찍은 사진을 AI 가 읽어 체크리스트·현지어 주문표로 -->
-      <button type="button" id="aiMenuOrderBtn">🍽️ 메뉴판 사진찍기</button>
+      <!-- v152: 🧾 지출 합산 보기 — 저장한 메뉴·영수증 지출의 총 건수와 내 통화 합계 -->
+      <div id="aiTripRow2">
+        <button type="button" id="aiLedgerBtn">🧾 지출 합산 보기</button>
+      </div>
       <!-- v144: 붙은 사진·읽은 메뉴를 한 번에 지우는 버튼 (사진이나 메뉴가 있을 때만 보인다) -->
       <button type="button" id="aiClearBtn" hidden>✕ 사진·메뉴 지우기</button>
+      <!-- v152: 🧾 영수증에서 읽은 지출 — 확인·수정하고 장부에 합산 저장 -->
+      <div id="aiReceiptBox" hidden>
+        <p id="aircHead">🧾 영수증에서 읽은 지출 — 확인하고 고친 뒤 저장하세요</p>
+        <label class="aircrow"><span>가게 이름</span><input id="aircShop" type="text" placeholder="가게 이름" autocomplete="off"></label>
+        <div class="aircrow2">
+          <label><span>통화</span><input id="aircCur" type="text" maxlength="3" inputmode="text" autocapitalize="characters" placeholder="THB"></label>
+          <label><span>금액</span><input id="aircAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+        </div>
+        <label class="aircrow"><span>품목 요약</span><input id="aircItems" type="text" placeholder="무엇을 샀는지" autocomplete="off"></label>
+        <label class="aircrow"><span>날짜</span><input id="aircDate" type="date"></label>
+        <div id="aircHome"></div>
+        <button type="button" id="aircSaveBtn">💾 지출 장부에 합산 저장</button>
+        <button type="button" id="aircCancelBtn">✕ 취소</button>
+      </div>
       <div id="aiMenuBox" hidden>
         <div class="aimenuhead" id="aiMenuHead">메뉴를 체크하고 수량·옵션을 고르세요</div>
         <div id="aiMenuList"></div>
@@ -1683,6 +1959,33 @@ window.addEventListener('unhandledrejection', function(e){
   Native.prefsReady = jbPrefsReady;
   try{ if(jbPrefsReady) jbPrefRestore(); }catch(e){}   // AI 코드가 키를 읽기 전에 되살린다
   /* ==== /v147 prefs ==== */
+  /* ==== v152 native http post — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "사진·앨범·라이브·메뉴가 자꾸 Failed to fetch 로 실패해"
+       · 중계 워커(AI_PROXY_URL)나 외부 API 가 502 를 내면 CORS 헤더가 빠져 WebView 의 fetch 가
+         TypeError: Failed to fetch 로 던진다 — 그때는 브라우저(CORS)를 아예 타지 않고
+         앱(Kotlin HttpURLConnection)이 대신 POST 해서 실제 HTTP status + 본문을 돌려준다
+       · B.postJson(url, headersJson, bodyJson) → '{"ok":true,"status":200,"body":"..."}'
+       · 앱 다리가 없거나 postJson 이 없는 옛 앱이면 null — 페이지는 예전처럼 fetch 만 쓴다 */
+  var jbPostReady = !!(B && typeof B.postJson === 'function');
+  function jbPostNative(url, headersJson, bodyJson){
+    if(!jbPostReady) return null;
+    var u = String(url == null ? '' : url);
+    if(!/^https?:\/\//i.test(u)) return null;
+    try{
+      var raw = B.postJson(u, String(headersJson == null ? '{}' : headersJson),
+                               String(bodyJson == null ? '' : bodyJson));
+      if(!raw) return null;
+      var o = JSON.parse(String(raw));
+      if(!o || typeof o !== 'object') return null;
+      var st = Number(o.status) || 0;
+      return { ok: !!(o.ok != null ? o.ok : (st >= 200 && st < 300)),
+               status: st,
+               body: String(o.body == null ? '' : o.body) };
+    }catch(e){ return null; }
+  }
+  Native.postJson = jbPostReady ? jbPostNative : null;
+  Native.nativePost = jbPostReady;
+  /* ==== /v152 native http post ==== */
 
   var handlers = {};
   function on(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); }
@@ -1810,8 +2113,8 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ---------- 대기속도 · 블루투스 설정 · 외부 링크 ---------- */
   Native.setSilenceMs = function(ms){
-    // v127: 기본 대기속도는 1초 (앱이 페이지에서 값을 받기 전에도 1초로 시작한다)
-    try { if(B.setSilenceMs) B.setSilenceMs(parseInt(ms, 10) || 1000); } catch(e){}
+    // v152: 기본 대기속도는 0.7초 (앱이 페이지에서 값을 받기 전에도 0.7초로 시작한다)
+    try { if(B.setSilenceMs) B.setSilenceMs(parseInt(ms, 10) || 700); } catch(e){}
   };
   Native.openBluetoothSettings = function(){
     try { if(B.openBluetoothSettings) B.openBluetoothSettings(); } catch(e){}
@@ -3387,7 +3690,10 @@ window.addEventListener('unhandledrejection', function(e){
     clearTimeout(lockSilenceTimer);
     lockSilenceTimer = null;
     var said = (w === 'tgt') ? (tgtSpeechBuf || '').trim() : String(input.value || '').trim();
-    stopRecog();                                       // 이번 세션은 여기서 끝 — 남은 결과가 다음 문장을 덮지 않게
+    // v152: 조각으로 말이 적혀 있으면 인식기의 마무리(srFinal)를 기다리지 않고 지금 끊는다
+    //   (앱 = 네이티브 finishPartialNow · 웹 = stopRecog) — 대기속도만큼 조용해진 그 순간 번역한다
+    if(lockSessionInterim && typeof v152CutPartial === 'function') v152CutPartial(w);
+    else stopRecog();                                  // 이번 세션은 여기서 끝 — 남은 결과가 다음 문장을 덮지 않게
     if(heard && said) finishListenTranslation(w);       // 위=translate(true), 아래=역방향 번역
     clearMicLock();                                    // v121: 버튼이 '🔒 켜놓기'로 돌아간다 (다시 듣지 않는다)
     heard = false;
@@ -3883,6 +4189,20 @@ window.addEventListener('unhandledrejection', function(e){
     finishListenTranslation(w);      // 지금 적힌 그 글로 즉시 번역 (translate(true) 포함)
     return true;
   }
+  /* ==== v152 fast cut — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "말 끝나고 대기시간이 너무 오래 설정되어 있나 봐 · 0.7초로 바꿔 줘"
+       · 자동 대화 모드·🔒 켜놓기에서 조각(srPartial)이 들어온 뒤, 선택한 대기속도(기본 0.7초) 동안
+         새 조각이 없으면 구글 인식기가 혼자 마무리(srFinal)를 줄 때까지 기다리지 않는다
+       · 그 자리에서 인식기를 끊고(앱 = 네이티브 finishPartialNow · 웹 = stopRecog/abort)
+         바로 번역·읽기로 넘어간다 (대기 타이머는 armLockSilenceTimer · armDialogSilence 가 맡는다)
+       · 이번 듣기에 조각이 없었으면(lastPartialAt = 0) 건드리지 않는다 — 짧은 한 마디를 놓치지 않게 */
+  function v152CutPartial(w){
+    if(!lastPartialAt) return false;               // 이번 듣기에 조각이 없었다 — 마무리를 기다린다
+    pcCloseRecognizer(w || null);                  // 앱: finishPartialNow · 웹: stopRecog
+    return true;
+  }
+  /* ==== /v152 fast cut ==== */
+
   /* ==== /v150 partial commit ==== */
 
   function startListen(w, isLocked, keepText){
@@ -4250,7 +4570,7 @@ window.addEventListener('unhandledrejection', function(e){
        · 저장값이 없으면 1초에서 시작
        · v126까지 2초로 저장돼 있던 사람도 이번 버전에서 한 번만 1초로 맞춘다(wait_default_v127)
        · 사용자가 그 뒤에 고른 값(0.5·0.7·1·2초)은 그대로 쓴다 */
-  var WAIT_DEFAULT_MS = 1000;
+  var WAIT_DEFAULT_MS = 700;
   var WAIT_CHOICES = [500, 700, 1000, 2000];
   var WAIT_DEFAULT_FLAG = 'wait_default_v127';
   function waitMigrateV127(){
@@ -4271,35 +4591,62 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(e){}
     return dflt;
   }
+  /* v152 wait-default 0.7 — 준 요청(2026-12-16): "말 끝나고 두근두근 대기시간이 너무 오래 설정되어 있나 봐.
+                                                     0.7초 대기시간으로 변경해 줄래"
+       · 저장값이 없거나 예전 기본값(1초)을 그대로 쓰던 사람만 이번 버전에서 한 번 0.7초로 맞춘다
+         (jb_silence_07_v152 — 한 번만 도는 표시)
+       · 그 뒤 사용자가 직접 고른 값(0.5·0.7·1·2초)은 그대로 쓴다 (플래그가 있으면 다시 건드리지 않는다) */
+  var WAIT_MIG_07_FLAG = 'jb_silence_07_v152';
+  function waitMigrateV152(){
+    try{
+      if(localStorage.getItem(WAIT_MIG_07_FLAG) === '1') return false;
+      localStorage.setItem(WAIT_MIG_07_FLAG, '1');
+      var s1 = parseInt(localStorage.getItem('gather_ms_v1'), 10);
+      var s2 = parseInt(localStorage.getItem('gather_ms2_v1'), 10);
+      if(isNaN(s1) || s1 === 1000) localStorage.setItem('gather_ms_v1', String(WAIT_DEFAULT_MS));
+      if(isNaN(s2) || s2 === 1000) localStorage.setItem('gather_ms2_v1', String(WAIT_DEFAULT_MS));
+      return true;
+    }catch(e){ return false; }
+  }
+  /* v152 wait lock 0.7 — 준 결정(2026-12-16): "자동모드 수동모드 켜놓음 셋다 말 인식 끝나고 대기 시간이 길어.
+                                           그냥 켜놓음 밑에 대기시간 지정 기능 없애고 다 0.7초로 통일하자"
+       · #waitSel · #waitSel2 선택 박스는 화면에서 숨긴다 (id 는 그대로 — 옛 코드·테스트가 안 깨지게)
+       · 자동 대화 모드 · 수동(누르고 말하기) · 🔒 켜놓기 모두 0.7초 하나 (JB_WAIT_MS_V152)
+       · 저장값(gather_ms_v1 / gather_ms2_v1)이 남아 있어도 쓰지 않는다 */
+  var JB_WAIT_MS_V152 = 700;
+  function jbWaitMs(){ return JB_WAIT_MS_V152; }
   /* ==== /v127 wait-default ==== */
 
-  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 1000, GATHER_MS_2 = 1000;
+  var gatherTxt = '', interimBuf = '', gatherTimer = null, GATHER_MS = 700, GATHER_MS_2 = 700;
   try{
     waitMigrateV127();
-    GATHER_MS = waitSavedMs('gather_ms_v1', WAIT_DEFAULT_MS);
-    GATHER_MS_2 = waitSavedMs('gather_ms2_v1', WAIT_DEFAULT_MS);
+    waitMigrateV152();          // v152: 기본 대기 0.7초 (예전 1초 그대로 쓰던 사람은 한 번만)
+    GATHER_MS = jbWaitMs();     // v152: 세 모드 모두 0.7초 하나로 통일 (저장값은 쓰지 않는다)
+    GATHER_MS_2 = jbWaitMs();
   }catch(e){}
   var waitSel = $('waitSel'), waitSel2 = $('waitSel2');
   if(waitSel){
     waitSel.value = String(GATHER_MS);
     updateLockWaitLabel();
     waitSel.addEventListener('change', function(){
-      GATHER_MS = parseInt(waitSel.value, 10) || 500;
+      // v152: 대기시간 선택 기능은 없앴다 — 늘 0.7초 (숨긴 선택 박스가 남아 있어도 값은 고정)
+      GATHER_MS = jbWaitMs();
       try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
       updateLockWaitLabel();
       syncWaitNow();
-      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초 · 자동 대화 모드에도 적용');
+      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초 · 세 모드 모두 같아요');
     });
   }
   if(waitSel2){
     waitSel2.value = String(GATHER_MS_2);
     updateLockWaitLabel();
     waitSel2.addEventListener('change', function(){
-      GATHER_MS_2 = parseInt(waitSel2.value, 10) || 500;
+      // v152: 위와 같다 — 늘 0.7초
+      GATHER_MS_2 = jbWaitMs();
       try{ localStorage.setItem('gather_ms2_v1', String(GATHER_MS_2)); }catch(e){}
       updateLockWaitLabel();
       syncWaitNow();
-      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초 · 자동 대화 모드에도 적용');
+      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초 · 세 모드 모두 같아요');
     });
   }
   // v116: 대기속도를 바꾸면 자동 대화 모드에도 그 자리에서 반영한다(다시 시작하지 않아도)
@@ -4442,6 +4789,8 @@ window.addEventListener('unhandledrejection', function(e){
   function dialogSentenceEnd(){
     gatherTimer = null;
     if(!dialogOn) return;
+    // v152: 조각으로 이미 문장이 적혀 있으면 마무리(srFinal)를 기다리지 않고 인식기를 지금 끊는다
+    if(dialogSessionInterim && typeof v152CutPartial === 'function') v152CutPartial('src');
     dialogCommit(dialogSpokenText() || dialogPendingText);
   }
   // 말이 멈춘 뒤 지금 대기속도만큼 기다렸다가 문장을 마감한다
@@ -4475,9 +4824,11 @@ window.addEventListener('unhandledrejection', function(e){
     var from = langLabel(listenLang);
     var to = langLabel(toCode);
     // v151: '듣는 중' 상태 글씨만 span 으로 감싸 심장처럼 뛰게 한다 (· 언어 → 언어 는 가만히)
-    var dlgStatText = ((typeof uiT === 'function') ? uiT('autoOn') : '🔁 자동모드(켜짐) 듣는중');
-    if(typeof jbLabel === 'function') jbLabel(dlgStatText, ' · ' + from + ' → ' + to);
-    else dialogBtn.textContent = dlgStatText + ' · ' + from + ' → ' + to;
+    // v152: 준 요청(2026-12-16) "듣는 중 한국어가 두근두근, 다음 차례는 듣는 중 영어가 두근두근"
+    //        → 두근두근 span 안에 지금 듣는 차례의 언어 이름까지 함께 넣는다 (listenLang 기준)
+    var dlgStatText = ((typeof uiT === 'function') ? uiT('autoOn') : '🔁 자동모드(켜짐) 듣는중') + ' · ' + from;
+    if(typeof jbLabel === 'function') jbLabel(dlgStatText, ' → ' + to);
+    else dialogBtn.textContent = dlgStatText + ' → ' + to;
     dialogSwitch.hidden = false;
     dialogSwitch.textContent = langInfo(toCode).fl;
     updateMicLangHint();
@@ -7798,6 +8149,67 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return m;
   }
+  /* ==== v152 ai-net — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     사진·메뉴·라이브가 "연결에 실패했어요" 로 끝나던 두 원인을 없앤다
+       ① 중계 워커가 502·503 을 내면 CORS 헤더가 빠져 fetch 가 TypeError: Failed to fetch 로 던지고
+          재시도가 없어 그대로 실패했다 → 네트워크 실패·502·503·504 면 최대 2번 더 (모두 3번)
+       ② 앱(WebView)에서는 브라우저 CORS 를 아예 타지 않도록 AND.postJson(네이티브 HTTP POST)으로
+          한 번 더 보낸다 — 실제 HTTP status + 본문을 그대로 받는다
+       ③ 돌려주는 모양은 fetch Response 와 같다(ok · status · text()) — 부르는 쪽은 그대로 쓴다 */
+  var AI_POST_RETRIES = 2;                 // 실패하면 최대 2번 더 = 모두 3번
+  // v152: 사진 AI 요청은 한 단계 더 가볍게 — 800px · 0.75 · base64 30만 자 이하
+  var AI_PHOTO_DIM_V152 = 800;
+  var AI_PHOTO_QUALITY_V152 = 0.75;
+  var AI_PHOTO_MAX_CHARS_V152 = 300000;
+  function aiPostStatusBusy(status){
+    var st = Number(status) || 0;
+    return st === 502 || st === 503 || st === 504;
+  }
+  // 네이티브 POST 결과를 fetch Response 처럼 (readJson 이 r.text()·r.status 를 쓴다)
+  function aiPostResponseLike(status, body){
+    var st = Number(status) || 0;
+    return {
+      ok: st >= 200 && st < 300,
+      status: st,
+      native: true,
+      text: function(){ return Promise.resolve(String(body == null ? '' : body)); }
+    };
+  }
+  // 앱(Kotlin)이 대신 POST — 브라우저 CORS 를 타지 않는다 (다리가 없으면 null)
+  function aiPostNative(url, headers, bodyText){
+    var o = null;
+    try{
+      if(typeof AND === 'undefined' || !AND || typeof AND.postJson !== 'function') return null;
+      o = AND.postJson(String(url), JSON.stringify(headers || {}),
+                       String(bodyText == null ? '' : bodyText));
+    }catch(e){ return null; }
+    // 앱 다리는 {ok,status,body} 객체를 주지만, 원시 JSON 문자열을 주는 경우도 받아 준다
+    if(typeof o === 'string'){
+      try{ o = JSON.parse(o); }catch(e){ o = null; }
+    }
+    if(!o || typeof o !== 'object') return null;
+    return aiPostResponseLike(o.status, o.body);
+  }
+  function aiPostFetch(url, headers, bodyText, tries){
+    var left = (typeof tries === 'number') ? tries : AI_POST_RETRIES;
+    return fetch(url, { method:'POST', headers: headers, body: bodyText }).then(function(res){
+      var status = Number(res && res.status) || 0;
+      if(res && (res.ok || !aiPostStatusBusy(status))) return res;
+      // 502·503·504 — 붐비는 서버다. 앱이면 네이티브로(다시 CORS 없이), 아니면 잠깐 쉬었다 다시
+      var nat = aiPostNative(url, headers, bodyText);
+      if(nat) return nat;
+      if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+      return res;
+    }, function(err){
+      // TypeError: Failed to fetch — CORS 헤더가 빠진 502 이거나 네트워크가 끊긴 것
+      var nat = aiPostNative(url, headers, bodyText);
+      if(nat) return nat;
+      if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+      throw err;
+    });
+  }
+  /* ==== /v152 ai-net ==== */
+
   function callAiProvider(prompt, imageB64, opts){
     // opts.maxTokens — 답 길이 상한 (v118 말 고치기는 300, 기본 900)
     var maxTok = (opts && opts.maxTokens) ? opts.maxTokens : 900;
@@ -7844,11 +8256,9 @@ window.addEventListener('unhandledrejection', function(e){
     //       (전에는 한 번 실패하면 그대로 "연결에 실패했어요"가 떴다 — 사진 요청은 더 자주 실패했다)
     function proxyReq(attempt){
       var n = attempt || 0;
-      return fetch(AI_PROXY_URL, {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({provider: 'gemini', prompt: prompt, imageBase64: img})
-      }).then(readJson).then(function(o){
+      // v152: fetch 가 CORS·502 로 죽으면 네이티브 POST 로 넘어가고 최대 2번 더 시도한다
+      var proxyBody = JSON.stringify({provider: 'gemini', prompt: prompt, imageBase64: img});
+      return aiPostFetch(AI_PROXY_URL, {'Content-Type':'application/json'}, proxyBody).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)){
           var pe = apiError(o.res, o.data, o.raw);
           if(n < 1 && aiBusyStatus(pe.status, pe.apiMessage)) return proxyReq(n + 1);
@@ -7871,11 +8281,9 @@ window.addEventListener('unhandledrejection', function(e){
       if(!cfAcc || !cfTok) return Promise.reject(new Error('no_key'));
       var cfContent = [{type:'text', text: prompt}];
       if(img) cfContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
-      req = fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(cfAcc) + '/ai/run/' + AI_CF_MODEL, {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + cfTok},
-        body: JSON.stringify({messages:[{role:'user', content: cfContent}], max_tokens: maxTok})
-      }).then(readJson).then(function(o){
+      req = aiPostFetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(cfAcc) + '/ai/run/' + AI_CF_MODEL,
+        {'Content-Type':'application/json', 'Authorization':'Bearer ' + cfTok},
+        JSON.stringify({messages:[{role:'user', content: cfContent}], max_tokens: maxTok})).then(readJson).then(function(o){
         var body = o.data || {};
         if(!o.res.ok || body.success === false || (body.errors && body.errors.length)){
           var cfMsg = (body.errors && body.errors[0] && (body.errors[0].message || String(body.errors[0].code))) || '';
@@ -7891,11 +8299,9 @@ window.addEventListener('unhandledrejection', function(e){
     }else if(prov === 'openai'){
       var oContent = [{type:'text', text: prompt}];
       if(img) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
-      req = fetch('https://api.openai.com/v1/chat/completions', {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
-        body: JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens: maxTok})
-      }).then(readJson).then(function(o){
+      req = aiPostFetch('https://api.openai.com/v1/chat/completions',
+        {'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
+        JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens: maxTok})).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.choices && o.data.choices[0] && o.data.choices[0].message && o.data.choices[0].message.content) || '';
       });
@@ -7903,11 +8309,9 @@ window.addEventListener('unhandledrejection', function(e){
       var cContent = [];
       if(img) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: img}});
       cContent.push({type:'text', text: prompt});
-      req = fetch('https://api.anthropic.com/v1/messages', {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-        body: JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens: maxTok, messages:[{role:'user', content: cContent}]})
-      }).then(readJson).then(function(o){
+      req = aiPostFetch('https://api.anthropic.com/v1/messages',
+        {'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+        JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens: maxTok, messages:[{role:'user', content: cContent}]})).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
       });
@@ -7940,14 +8344,11 @@ window.addEventListener('unhandledrejection', function(e){
       function tryGemini(idx){
         var model = models[idx];
         var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
-        return fetch(url, {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          // 답 길이 상한을 부르는 쪽이 정했을 때만 건다 (사진 번역은 예전처럼 AI 기본값)
-          body: JSON.stringify((opts && opts.maxTokens)
-            ? {contents:[{parts: parts}], generationConfig:{maxOutputTokens: maxTok}}
-            : {contents:[{parts: parts}]})
-        }).then(readJson).then(function(o){
+        // v152: fetch 가 CORS·502 로 죽으면 네이티브 POST 로 넘어가고 최대 2번 더 시도한다
+        var gBody = JSON.stringify((opts && opts.maxTokens)
+          ? {contents:[{parts: parts}], generationConfig:{maxOutputTokens: maxTok}}
+          : {contents:[{parts: parts}]});
+        return aiPostFetch(url, {'Content-Type':'application/json'}, gBody).then(readJson).then(function(o){
           if(!o.res.ok || (o.data && o.data.error)){
             var err = apiError(o.res, o.data, o.raw, model);
             err.imageRequest = hasImg;
@@ -8660,7 +9061,11 @@ window.addEventListener('unhandledrejection', function(e){
     aiAns.dataset.empty = '0';
     aiAns.textContent = curPack.thinking || '🤖 AI가 생각하고 있어요…';
     // v147: 사진(카메라·앨범·라이브)이면 기다리는 동안 초록 동그라미가 채워진다
-    if(o.photo) aiRingShow('aiRing');
+    // v152: 사진 전체화면(#photoFullModal)이 떠 있으면 그 위에서 채운다
+    if(o.photo){
+      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullThinking();
+      else aiRingShow('aiRing');
+    }
     // v145: 전체화면 라이브 창의 흰 글씨에도 같은 안내/답이 뜨게
     if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullThinking();
     var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
@@ -8684,6 +9089,8 @@ window.addEventListener('unhandledrejection', function(e){
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
       // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
+      // v152: 사진 전체화면에도 같은 설명을 사진 위 흰 글씨로
+      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }   // v148: 여행 비서 AI 설명 = 덕킹
     }).catch(function(err){
       paintAiMapBtn('');
@@ -8691,6 +9098,7 @@ window.addEventListener('unhandledrejection', function(e){
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
+      if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
     });
   }
   if($('aiSpeakBtn')){
@@ -8843,6 +9251,177 @@ window.addEventListener('unhandledrejection', function(e){
     });
   }
   /* ==== /v145 live fullscreen ==== */
+  /* ==== v152 photo fullscreen — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "카메라나 앨범에서 사진 고르면 사진이 화면 전체에 깔리고,
+       맨 위에 반반 투명하게 다시 찍기 | 되돌아가기, 사진 위에 바탕 없이 흰 글씨로 설명,
+       맨 아래 다시 듣기 · 멈추기 · 추가 질문 넣어 줘"
+       · 📷 카메라·🖼️ 앨범으로 고른 사진(메뉴판·영수증 제외)은 #photoFullModal 전체화면으로 열린다
+       · 사진은 object-fit:contain 으로 화면에 꽉 차게, 바탕은 #000 (모양은 위 v152 css)
+       · 설명은 사진 위에 바탕 없이 흰 글씨 + 검은 그림자 — 길면 위아래로 민다
+       · 🔊 다시 듣기 · 🔇 멈추기 · 🎤 추가 질문 + 짧은 글 질문칸이 맨 아래에 있다 */
+  var photoFullOn = false, photoFullLast = '';
+  function photoFullVisible(){
+    var m = $('photoFullModal');
+    return !!(m && !m.hidden);
+  }
+  function photoFullSetText(t){
+    var tx = $('photoFullText'), hint = $('photoFullHint');
+    photoFullLast = String(t || '');
+    if(tx){ tx.textContent = photoFullLast; tx.hidden = !photoFullLast; }
+    if(hint) hint.hidden = !!photoFullLast;
+    if(photoFullLast){ var s = $('photoFullScroll'); if(s) s.scrollTop = 0; }
+    if(typeof aiRingHide === 'function') aiRingHide('photoFullRing');   // 답이 왔으니 기다리던 동그라미는 사라진다
+  }
+  function photoFullOpen(dataUrl){
+    var m = $('photoFullModal');
+    if(!m) return false;
+    photoFullOn = true;
+    var img = $('photoFullImg');
+    if(img && dataUrl){ img.src = String(dataUrl); img.hidden = false; }
+    photoFullSetText('');
+    var hint = $('photoFullHint'); if(hint) hint.hidden = false;
+    m.hidden = false;
+    try{ document.body.classList.add('photoFullOpen'); }catch(e){}
+    return true;
+  }
+  function photoFullClose(){
+    var m = $('photoFullModal');
+    photoFullOn = false;
+    photoFullLast = '';
+    if(typeof aiRingHide === 'function') aiRingHide('photoFullRing');
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('photoFullOpen'); }catch(e){}
+    var tx = $('photoFullText'), hint = $('photoFullHint'), s = $('photoFullScroll');
+    if(tx){ tx.textContent = ''; tx.hidden = true; }
+    if(hint) hint.hidden = false;
+    if(s) s.scrollTop = 0;
+  }
+  function photoFullThinking(){
+    if(!photoFullVisible()) return false;
+    var tx = $('photoFullText'), hint = $('photoFullHint');
+    var pack = AI_PACKS[($('aiLangSel') && $('aiLangSel').value) || uiLang] || AI_PACKS.en;
+    if(tx){ tx.textContent = pack.thinking || '🤖 AI가 생각하고 있어요…'; tx.hidden = false; }
+    if(hint) hint.hidden = true;
+    if(typeof aiRingShow === 'function') aiRingShow('photoFullRing');
+    return true;
+  }
+  // 📷 다시 찍기 — 사진을 비우고 카메라를 다시 연다 (찍은 사진이 붙으면 다시 설명한다)
+  function photoFullRetake(){
+    photoFullClose();
+    try{ aiPhotoB64 = ''; }catch(e){}
+    try{ v152ReceiptPending = false; }catch(e){}
+    var th = $('aiThumb');
+    if(th){ th.hidden = true; try{ th.src = ''; }catch(e){} }
+    if($('aiAns')) $('aiAns').textContent = '';
+    if($('aiResultBox')) $('aiResultBox').hidden = true;
+    try{
+      var c = $('aiCamInput');
+      if(c){ c.value = ''; c.click(); return true; }
+      var a = $('aiAlbumInput');
+      if(a){ a.value = ''; a.click(); }
+    }catch(e){}
+    return true;
+  }
+  // ← 되돌아가기 — 사진은 남겨 두고 여행 비서 화면으로 돌아간다
+  function photoFullBack(){
+    photoFullClose();
+    var ai = $('aiModal'); if(ai) ai.hidden = false;
+    return true;
+  }
+  function photoFullSpeak(){
+    var t = String(photoFullLast || '').trim();
+    if(!t){ toast('설명이 아직 없어요 · 잠시만 기다려 주세요'); return false; }
+    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    stopSpeak();
+    speakText(t, aiLang, null, { duck: true });      // v148: AI 설명 = 덕킹
+    return true;
+  }
+  function photoFullStopSpeech(){
+    stopSpeak();
+    toast('🔇 읽기를 멈췄어요');
+    return true;
+  }
+  // 사진 + 질문 — 사진은 그대로 두고 물음만 보낸다 (답도 사진 위 흰 글씨로)
+  function photoFullAskPrompt(q, langName){
+    return 'You are a friendly, expert local travel guide for a traveler answering about the attached photo.\n'
+      + 'Answer in ' + langName + '.\n'
+      + 'Use only what you can see in the photo and what you reasonably know about it. '
+      + 'If you are not sure, say clearly that it is a guess instead of stating it as fact.\n'
+      + 'Keep it practical and easy to read aloud. Never use markdown symbols such as asterisks, '
+      + 'hash signs, bullet dashes or backticks (this answer is read aloud).\n\n'
+      + 'Traveler question: ' + String(q || '');
+  }
+  function photoFullAskText(q){
+    var t = String(q == null ? '' : q).trim();
+    if(!t){ toast('질문을 적어 주세요'); return false; }
+    if(!photoFullVisible()) return false;
+    var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+    if(!photo){ toast('먼저 사진을 찍어 주세요'); return false; }
+    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    var langName = 'English';
+    try{ langName = langDisplayName(aiLang, 'en') || 'English'; }catch(e){ langName = 'English'; }
+    photoFullThinking();
+    callAiProvider(photoFullAskPrompt(t, langName), photo).then(function(ans){
+      var parsed = aiExtractMapTag(ans || '');
+      var cleanAns = parsed.text ? plainForDisplay(parsed.text) : '';
+      photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 잠시 뒤 다시 물어봐 주세요.');
+      if(cleanAns){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }
+    }).catch(function(err){
+      photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
+    });
+    return true;
+  }
+  // 🎤 추가 질문 — 말로 물어보기 (음성인식이 없으면 입력칸으로)
+  function photoFullVoiceAsk(){
+    var inp = $('photoFullInput');
+    var SR = null;
+    try{ SR = window.SpeechRecognition || window.webkitSpeechRecognition; }catch(e){ SR = null; }
+    if(!SR){
+      if(inp && inp.focus) inp.focus();
+      toast('이 브라우저에서는 음성 질문을 못 써요 · 아래에 글로 적어 주세요');
+      return false;
+    }
+    var c = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    var r = new SR();
+    try{ r.lang = langInfo(c).speak || c; }catch(e){}
+    r.interimResults = true;
+    r.continuous = false;
+    var btn = $('photoFullAskBtn');
+    if(btn) btn.textContent = '🎤 듣는 중…';
+    var got = '';
+    r.onresult = function(ev){
+      var txt = '';
+      for(var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      got = String(txt || '').trim();
+      if(inp && got) inp.value = got;
+    };
+    r.onend = function(){
+      if(btn) btn.textContent = '🎤 추가 질문';
+      if(got) photoFullAskText(got);
+    };
+    r.onerror = function(){ if(btn) btn.textContent = '🎤 추가 질문'; };
+    try{ r.start(); }catch(e){ if(btn) btn.textContent = '🎤 추가 질문'; }
+    return true;
+  }
+  // 짧은 글 질문 — 입력칸의 글을 사진과 함께 보낸다
+  function photoFullSend(){
+    var inp = $('photoFullInput');
+    var q = inp ? String(inp.value || '').trim() : '';
+    if(!q){ toast('질문을 적어 주세요'); if(inp && inp.focus) inp.focus(); return false; }
+    if(inp) inp.value = '';
+    return photoFullAskText(q);
+  }
+  if($('photoFullRetakeBtn')) $('photoFullRetakeBtn').addEventListener('click', photoFullRetake);
+  if($('photoFullBackBtn')) $('photoFullBackBtn').addEventListener('click', photoFullBack);
+  if($('photoFullSpeakBtn')) $('photoFullSpeakBtn').addEventListener('click', photoFullSpeak);
+  if($('photoFullStopBtn')) $('photoFullStopBtn').addEventListener('click', photoFullStopSpeech);
+  if($('photoFullAskBtn')) $('photoFullAskBtn').addEventListener('click', photoFullVoiceAsk);
+  if($('photoFullSendBtn')) $('photoFullSendBtn').addEventListener('click', photoFullSend);
+  if($('photoFullInput')) $('photoFullInput').addEventListener('keydown', function(ev){
+    if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} photoFullSend(); }
+  });
+  /* ==== /v152 photo fullscreen ==== */
+
   function readFileBytes(file){
     return new Promise(function(resolve){
       try{
@@ -8873,14 +9452,20 @@ window.addEventListener('unhandledrejection', function(e){
     stopAiLive();
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     aiPhotoPlace(file).then(function(place){
-      // v147: 사진 AI 는 1024px · 0.82 · base64 40만 자 이하로 (글자 인식용 1600px 과 따로)
-      return resizePhoto(file, 0, { maxDim: 1024, quality: 0.82, maxChars: AI_PHOTO_MAX_CHARS }).then(function(r){
+      // v152: 사진 AI 는 800px · 0.75 · base64 30만 자 이하로 더 가볍게 (v147 은 1024px · 40만 자였다)
+      return resizePhoto(file, 0, { maxDim: AI_PHOTO_DIM_V152, quality: AI_PHOTO_QUALITY_V152, maxChars: AI_PHOTO_MAX_CHARS_V152 }).then(function(r){
         aiPhotoB64 = aiB64Of(r.dataUrl) || '';
         if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
         // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
         try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
         // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
         if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
+        // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
+        if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
+          v152ReceiptPending = false; v152ReceiptRun(); return;
+        }
+        // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
+        if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
         askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '' });
       });
     }).catch(function(){ toast('사진을 읽지 못했어요'); });
@@ -10041,7 +10626,8 @@ window.addEventListener('unhandledrejection', function(e){
   function loadMap(q){
     var query = (q || '').trim() || 'Seoul';
     var embedUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&hl=ko&output=embed';
-    var openUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query);
+    // v152: dir_action=navigate — 구글 지도 앱이 길찾기(경로)가 아니라 내비게이션 안내 모드로 열린다
+    var openUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query) + '&dir_action=navigate';
     mapFrame.src = embedUrl;
     mapExtLink.href = openUrl;
   }
@@ -10077,9 +10663,10 @@ window.addEventListener('unhandledrejection', function(e){
   // 🧭 길찾기: 앱(APK)에서는 구글 지도 앱을 바로 연다 (target=_blank·iframe 이 막히는 경우 대비)
   function mapOpenUrl(){
     var q = (mapQuery.value || '').trim();
+    // v152: 목적지가 있든 없든 dir_action=navigate — 눌렀을 때 바로 내비게이션 안내로
     return q
-      ? ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q))
-      : 'https://www.google.com/maps/dir/?api=1';
+      ? ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&dir_action=navigate')
+      : 'https://www.google.com/maps/dir/?api=1&dir_action=navigate';
   }
   if(mapExtLink){
     mapExtLink.addEventListener('click', function(e){
@@ -10264,7 +10851,7 @@ window.addEventListener('unhandledrejection', function(e){
         for(var i = 1; i < list.length - 1; i++) mids.push(coord(list[i]));
         url += '&waypoints=' + mids.join('|');
       }
-      return url;
+      return url + '&dir_action=navigate';      // v152: 오늘 동선도 내비게이션 모드로
     }
     return { KEY: KEY, MAX_DAY: MAX_DAY, KEEP_DAYS: KEEP_DAYS, MIN_M: MIN_M, MIN_MS: MIN_MS,
              dayKey: dayKey, load: load, save: save, distM: distM, add: add, day: day,
@@ -12250,6 +12837,40 @@ window.addEventListener('unhandledrejection', function(e){
         home:J.mcTotalLine(r, ui) + (r.homeLine ? ' · ' + r.homeLine : '')
       };
     }
+    /* ==== v152 menu expense save — 메뉴판 계산 내역을 여행 지출 장부에 저장 ====
+       준 요청(2026-12-16): "메뉴판 계산기 하단에 이 내역 저장 버튼 넣고 지출이 합산되게"
+         · 지금 체크한 메뉴 요약(이름 ×수량) · 현지 통화 총액 · 내 통화 환산액 · 날짜를 저장
+         · 저장은 localStorage['jb_trip_expenses_v1'] — 장부 코드(window.jbTripLedger)에 맡긴다 */
+    function v152MenuSave(){
+      var L = null;
+      try{ L = window.jbTripLedger; }catch(e){ L = null; }
+      if(!L || typeof L.add !== 'function'){ toast('지출 장부를 열 수 없어요'); return false; }
+      var r = null;
+      try{ r = mcCal(); }catch(e){ r = null; }
+      if(!r || !r.ok){ toast('먼저 메뉴를 체크해 주세요 · 가격을 읽어야 합계가 나와요'); return false; }
+      var picked = mfuPicked(), names = [], i;
+      for(i = 0; i < picked.length && names.length < 6; i++){
+        var it = picked[i] || {};
+        var nm = String(it.ko || it.native || '').trim();
+        if(nm) names.push(nm + ' ×' + Math.max(1, parseInt(it.qty, 10) || 1));
+      }
+      var more = (picked.length > names.length) ? (' 외 ' + (picked.length - names.length)) : '';
+      var ok = L.add({
+        from: 'menu',
+        shop: '🍽️ 메뉴',
+        cur: r.cur,
+        amount: r.total,
+        items: names.join(', ') + more,
+        home: r.home,
+        homeCur: r.homeCur
+      });
+      if(!ok){ toast('저장하지 못했어요'); return false; }
+      toast('💾 지출 장부에 저장했어요 · ' + r.local + (r.homeLine ? ' · ' + r.homeLine : ''));
+      if(q('menuFullSaveBtn')) q('menuFullSaveBtn').textContent = '💾 이 내역 저장 ✓';
+      return true;
+    }
+    if(q('menuFullSaveBtn')) q('menuFullSaveBtn').addEventListener('click', v152MenuSave);
+
     /* ---- 여러 줄(주문표) 큰 글씨 — 화면 밖으로 넘치지 않게 (v144) ----
        준 확인(2026-12-16): "주문표 크게보기 -> 전체보기", "매뉴 전체가 크게 보여야 하는데"
          · 한 줄 번역은 예전처럼 최대 64px 그대로
@@ -12331,6 +12952,375 @@ window.addEventListener('unhandledrejection', function(e){
     /* ==== /v144 menu calc wiring ==== */
   })();
   /* ==== /v136 travel killer wiring ==== */
+
+  /* ==== v152 trip ledger — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "메뉴 계산한 거 저장하고, 영수증 사진 찍으면 지출이 합산되는 장부 만들어 줘"
+       · 저장 자리 = localStorage['jb_trip_expenses_v1']
+         [{id, at, date, from('menu'|'receipt'), shop, cur, amount, items, home, homeCur}]
+       · 🧾 지출 합산 보기 = 총 건수 + 통화별 합 + 내 통화 환산 합 + 항목별 🗑 삭제
+       · 영수증은 AI 가 JSON 또는 [EXPENSE: 가게명 | 통화코드 | 금액 | 품목요약] 으로 읽는다
+       · 환율을 몰라 환산이 안 되면 지어내지 않고 0 으로 둔다 (JB136 환율 그대로) */
+  var JB_TRIP_KEY = 'jb_trip_expenses_v1';
+  function jbTripNum(v){
+    var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function jbTripPad(n){ return (n < 10 ? '0' : '') + n; }
+  function jbTripToday(d){
+    var t = d ? new Date(d) : new Date();
+    if(!t || isNaN(t.getTime())) t = new Date();
+    return t.getFullYear() + '-' + jbTripPad(t.getMonth() + 1) + '-' + jbTripPad(t.getDate());
+  }
+  // 장부 읽기 — 깨진 값·배열이 아닌 값은 빈 장부로 본다
+  function jbTripLoad(){
+    var out = [];
+    try{
+      var raw = localStorage.getItem(JB_TRIP_KEY) || '';
+      if(!raw) return out;
+      var a = JSON.parse(raw);
+      if(a && a.length) return a;
+    }catch(e){}
+    return out;
+  }
+  function jbTripSaveList(list){
+    try{ localStorage.setItem(JB_TRIP_KEY, JSON.stringify(list || [])); return true; }
+    catch(e){ return false; }
+  }
+  // 내 통화 환산 — 환율을 모르면 0 (지어내지 않는다)
+  function jbTripHomeOf(amount, cur){
+    var a = jbTripNum(amount), c = String(cur == null ? '' : cur).toUpperCase();
+    if(!(a > 0)) return 0;
+    var hc = String(fxHomeCur() || 'KRW').toUpperCase();
+    if(!c || c === hc) return a;
+    try{
+      var v = JB136.fxConvert(a, c, hc, fxRatesNow(), fxManualRate());
+      return (v && v.amount > 0) ? v.amount : 0;
+    }catch(e){ return 0; }
+  }
+  function jbTripAdd(entry){
+    var e = entry || {};
+    var amount = jbTripNum(e.amount);
+    if(!(amount > 0)) return false;                       // 금액이 없으면 장부에 넣지 않는다
+    var cur = String(e.cur == null ? '' : e.cur).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    if(!cur){ try{ cur = String(fxLocalCur() || '').toUpperCase(); }catch(err){ cur = ''; } }
+    var home = jbTripNum(e.home);
+    if(!(home > 0)) home = jbTripHomeOf(amount, cur);
+    var from = String(e.from || 'receipt');
+    var list = jbTripLoad();
+    list.push({
+      id: String(e.id || ('e' + Date.now() + Math.floor(Math.random() * 1000))),
+      at: Number(e.at) || Date.now(),
+      date: String(e.date || jbTripToday()).slice(0, 10),
+      from: from,
+      shop: String(e.shop == null ? '' : e.shop).trim() || (from === 'menu' ? '🍽️ 메뉴' : '🧾 영수증'),
+      cur: cur,
+      amount: amount,
+      items: String(e.items == null ? '' : e.items).trim(),
+      home: home,
+      homeCur: String(e.homeCur || fxHomeCur() || 'KRW').toUpperCase()
+    });
+    jbTripSaveList(list);
+    jbTripPaint();
+    return true;
+  }
+  function jbTripDelete(id){
+    var key = String(id == null ? '' : id), list = jbTripLoad(), out = [], i;
+    for(i = 0; i < list.length; i++){
+      if(String(list[i] && list[i].id) !== key) out.push(list[i]);
+    }
+    if(out.length === list.length) return false;
+    jbTripSaveList(out);
+    jbTripPaint();
+    toast('🗑 지출 한 건을 지웠어요');
+    return true;
+  }
+  // 합계 — 건수 · 통화별 합 · 내 통화 환산 합 (옛 줄이 다른 통화로 적혀 있으면 지금 통화로 다시 환산)
+  function jbTripTotals(list){
+    var arr = list || jbTripLoad();
+    var count = arr.length, by = {}, home = 0, homeCur = String(fxHomeCur() || 'KRW').toUpperCase();
+    for(var i = 0; i < arr.length; i++){
+      var e = arr[i] || {};
+      var cur = String(e.cur || '').toUpperCase() || '?';
+      var amt = jbTripNum(e.amount);
+      by[cur] = (by[cur] || 0) + amt;
+      var hv = jbTripNum(e.home);
+      var hc = String(e.homeCur || '').toUpperCase();
+      if(!hv || (hc && hc !== homeCur)) hv = jbTripHomeOf(amt, cur);
+      if(!(hv > 0) && cur === homeCur) hv = amt;
+      home += hv || 0;
+    }
+    return { count: count, byCur: by, home: home, homeCur: homeCur };
+  }
+  function jbTripMoney(amount, cur){
+    try{ return JB136.fxAmtLabel(jbTripNum(amount), String(cur || '').toUpperCase()); }
+    catch(e){ return String(cur || '') + ' ' + jbTripNum(amount); }
+  }
+  function jbTripSumLine(t){
+    var x = t || jbTripTotals();
+    if(!x.count) return '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요';
+    var keys = [], k;
+    for(k in x.byCur){ if(Object.prototype.hasOwnProperty.call(x.byCur, k)) keys.push(k); }
+    keys.sort();
+    var parts = [];
+    for(var i = 0; i < keys.length; i++) parts.push(jbTripMoney(x.byCur[keys[i]], keys[i]));
+    var line = '총 ' + x.count + '건' + (parts.length ? ' · ' + parts.join(' · ') : '');
+    if(x.home > 0) line += '\n내 통화 ' + jbTripMoney(x.home, x.homeCur);
+    return line;
+  }
+  function jbTripPaint(){
+    var list = jbTripLoad();
+    if($('jbLedgerSum')) $('jbLedgerSum').textContent = jbTripSumLine(jbTripTotals(list));
+    var box = $('jbLedgerList');
+    if(!box) return false;
+    box.innerHTML = '';
+    if(!list.length){
+      var em = document.createElement('div');
+      em.className = 'jbledgerempty';
+      em.id = 'jbLedgerEmpty';
+      em.textContent = '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요';
+      box.appendChild(em);
+      return true;
+    }
+    for(var i = list.length - 1; i >= 0; i--){          // 최근 것이 위로
+      (function(e){
+        var row = document.createElement('div'); row.className = 'jbledgerrow';
+        var tx = document.createElement('div'); tx.className = 'jbledgertxt';
+        var sh = document.createElement('span'); sh.className = 'jbledgershop';
+        sh.textContent = String(e.shop || (e.from === 'menu' ? '🍽️ 메뉴' : '🧾 영수증'));
+        tx.appendChild(sh);
+        if(e.items){
+          var it = document.createElement('span'); it.className = 'jbledgeritems';
+          it.textContent = String(e.items);
+          tx.appendChild(it);
+        }
+        var dt = document.createElement('span'); dt.className = 'jbledgerdate';
+        dt.textContent = String(e.date || '') + ' · ' + (e.from === 'menu' ? '🍽️ 메뉴판' : '🧾 영수증');
+        tx.appendChild(dt);
+        var am = document.createElement('div'); am.className = 'jbledgeramt';
+        var lo = document.createElement('span'); lo.className = 'jbledgerloc';
+        lo.textContent = jbTripMoney(e.amount, e.cur);
+        am.appendChild(lo);
+        var hv = jbTripNum(e.home);
+        if(hv > 0){
+          var hm = document.createElement('span'); hm.className = 'jbledgerhome';
+          hm.textContent = jbTripMoney(hv, e.homeCur || fxHomeCur());
+          am.appendChild(hm);
+        }
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'jbledgerdel';
+        del.textContent = '🗑'; del.title = '이 지출 지우기';
+        del.addEventListener('click', function(){ jbTripDelete(e.id); });
+        row.appendChild(tx); row.appendChild(am); row.appendChild(del);
+        box.appendChild(row);
+      })(list[i] || {});
+    }
+    return true;
+  }
+  function jbTripOpen(){
+    jbTripPaint();
+    var m = $('ledgerModal');
+    if(!m) return false;
+    m.hidden = false;
+    try{ document.body.classList.add('jbLedgerOpen'); }catch(e){}
+    return true;
+  }
+  function jbTripClose(){
+    var m = $('ledgerModal');
+    if(m) m.hidden = true;
+    try{ document.body.classList.remove('jbLedgerOpen'); }catch(e){}
+    return true;
+  }
+
+  /* ---- 🧾 영수증 읽기 → 확인·수정 카드 → 장부에 합산 저장 ---- */
+  var v152ReceiptPending = false, v152ReceiptBusy = false;
+  function jbTripExpenseObj(shop, cur, amount, items){
+    var c = String(cur == null ? '' : cur).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    var its = items;
+    if(its && typeof its !== 'string'){
+      try{ its = (its.join ? its.join(', ') : String(its)); }catch(e){ its = ''; }
+    }
+    return { shop: String(shop == null ? '' : shop).trim(), cur: c,
+             amount: jbTripNum(amount), items: String(its == null ? '' : its).trim() };
+  }
+  // AI 답에서 지출 하나를 꺼낸다 — ① [EXPENSE: 가게 | 통화 | 금액 | 품목] ② JSON 한 덩어리
+  function v152ParseExpense(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return null;
+    var m = s.match(/\[\s*EXPENSE\s*:\s*([^\]|]*)\|([^\]|]*)\|([^\]|]*)\|?([^\]]*)\]/i);
+    if(m) return jbTripExpenseObj(m[1], m[2], m[3], m[4]);
+    var j = s.match(/\{[\s\S]*\}/);
+    if(j){
+      var o = null;
+      try{ o = JSON.parse(j[0]); }catch(e){ o = null; }
+      if(o && typeof o === 'object'){
+        var cur = o.cur || o.currency || o.currencyCode || o.currency_code || '';
+        var amt = (o.amount != null) ? o.amount
+                : (o.total != null ? o.total : (o.totalAmount != null ? o.totalAmount : o.paid));
+        var items = o.items || o.itemSummary || o.summary || o.memo || '';
+        return jbTripExpenseObj(o.shop || o.store || o.shopName || o.name || '', cur, amt, items);
+      }
+    }
+    return null;
+  }
+  function v152ReceiptPrompt(langName){
+    return 'You are reading a shopping or restaurant receipt photo for a traveler\'s spending ledger.\n'
+      + 'Answer with ONLY one JSON object. No markdown, no code fence, no explanation.\n'
+      + 'Shape: {"shop":"the shop name exactly as printed","cur":"3-letter currency code","amount":1234,'
+      + '"items":"a short summary of what was bought, in ' + langName + '"}\n'
+      + 'amount must be the final total actually paid (not a single line item), as a number with no '
+      + 'separators and no currency symbol.\n'
+      + 'If the currency is not printed, use your best guess from the shop, the language or the country; '
+      + 'if you truly cannot tell, use "".\n'
+      + 'If the receipt cannot be read, answer {"shop":"","cur":"","amount":0,"items":""}. '
+      + 'Never invent an amount.';
+  }
+  function v152ReceiptHomePaint(){
+    var cur = String(($('aircCur') && $('aircCur').value) || '').toUpperCase();
+    var amt = jbTripNum($('aircAmt') && $('aircAmt').value);
+    var out = $('aircHome');
+    if(!out) return '';
+    if(!(amt > 0)){ out.textContent = ''; return ''; }
+    var hv = jbTripHomeOf(amt, cur);
+    var hc = String(fxHomeCur() || 'KRW').toUpperCase();
+    out.textContent = hv > 0 ? ('내 통화 ' + jbTripMoney(hv, hc)) : '환율을 몰라 내 통화로는 계산하지 못했어요';
+    return out.textContent;
+  }
+  function v152ReceiptShow(e){
+    var x = e || {};
+    var cur = String(x.cur || '').toUpperCase();
+    if(!cur){ try{ cur = String(fxLocalCur() || '').toUpperCase(); }catch(err){ cur = ''; } }
+    if($('aircShop')) $('aircShop').value = String(x.shop || '');
+    if($('aircCur')) $('aircCur').value = cur;
+    if($('aircAmt')) $('aircAmt').value = (jbTripNum(x.amount) > 0) ? String(jbTripNum(x.amount)) : '';
+    if($('aircItems')) $('aircItems').value = String(x.items || '');
+    if($('aircDate')) $('aircDate').value = jbTripToday();
+    if($('aiReceiptBox')) $('aiReceiptBox').hidden = false;
+    v152ReceiptHomePaint();
+    return true;
+  }
+  function v152ReceiptHide(){
+    if($('aiReceiptBox')) $('aiReceiptBox').hidden = true;
+    return true;
+  }
+  function v152ReceiptSave(){
+    var shop = String(($('aircShop') && $('aircShop').value) || '').trim();
+    var cur = String(($('aircCur') && $('aircCur').value) || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    var amt = jbTripNum($('aircAmt') && $('aircAmt').value);
+    var items = String(($('aircItems') && $('aircItems').value) || '').trim();
+    var date = String(($('aircDate') && $('aircDate').value) || '').trim() || jbTripToday();
+    if(!(amt > 0)){ toast('금액을 먼저 적어 주세요'); return false; }
+    var ok = jbTripAdd({ from:'receipt', shop:shop, cur:cur, amount:amt, items:items, date:date });
+    if(!ok){ toast('저장하지 못했어요'); return false; }
+    v152ReceiptHide();
+    if($('aiAns')) $('aiAns').textContent = '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요';
+    toast('💾 지출 장부에 합산했어요 · ' + jbTripMoney(amt, cur));
+    return true;
+  }
+  function v152ReceiptRun(){
+    if(v152ReceiptBusy) return false;
+    var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+    if(!photo){ v152ReceiptPending = true; toast('영수증을 찍어 주세요 · 찍으면 바로 읽어요'); return false; }
+    v152ReceiptPending = false;
+    if(typeof aiHasKey === 'function' && !aiHasKey()){
+      if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return false; }
+      if(typeof aiShowSettings === 'function') aiShowSettings();
+      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      return false;
+    }
+    v152ReceiptBusy = true;
+    if($('aiModal')) $('aiModal').hidden = false;
+    if($('aiResultBox')) $('aiResultBox').hidden = false;
+    if($('aiReceiptBox')) $('aiReceiptBox').hidden = true;
+    if($('aiAns')) $('aiAns').textContent = '🧾 영수증을 읽고 있어요…';
+    if(typeof aiRingShow === 'function') aiRingShow('aiRing');
+    var langName = 'Korean';
+    try{ langName = langDisplayName(uiLang || 'ko', 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
+    callAiProvider(v152ReceiptPrompt(langName), photo, { maxTokens: 400 }).then(function(raw){
+      v152ReceiptBusy = false;
+      if(typeof aiRingDone === 'function') aiRingDone('aiRing');
+      var e = v152ParseExpense(raw);
+      if($('aiAns')) $('aiAns').textContent = (e && e.amount > 0)
+        ? '🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요'
+        : '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요';
+      v152ReceiptShow(e || { shop:'', cur:'', amount:0, items:'' });
+    }).catch(function(err){
+      v152ReceiptBusy = false;
+      if(typeof aiRingHide === 'function') aiRingHide('aiRing');
+      var reason = '';
+      try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
+      if($('aiAns')) $('aiAns').textContent = '연결에 실패했어요 · ' + reason;
+      toast('영수증을 읽지 못했어요' + (reason ? ' · ' + reason : ''));
+      v152ReceiptShow({ shop:'', cur:'', amount:0, items:'' });   // 손으로 적어 저장할 수 있게
+    });
+    return true;
+  }
+  // 🧾 영수증 사진찍기 — 사진이 이미 있으면 그 사진으로 바로 읽고, 없으면 카메라를 연다
+  function v152ReceiptStart(freshPhoto){
+    if(freshPhoto){
+      try{ aiPhotoB64 = ''; }catch(e){}
+      var th = $('aiThumb');
+      if(th){ th.hidden = true; try{ th.src = ''; }catch(e){} }
+    }
+    var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+    if(!photo){
+      v152ReceiptPending = true;
+      toast('영수증을 찍어 주세요 · 찍으면 바로 읽어요');
+      try{ var c = $('aiCamInput'); if(c){ c.value = ''; c.click(); } }catch(e){}
+      return false;
+    }
+    return v152ReceiptRun();
+  }
+  if($('aiReceiptBtn')) $('aiReceiptBtn').addEventListener('click', function(){ v152ReceiptStart(true); });
+  if($('aiLedgerBtn')) $('aiLedgerBtn').addEventListener('click', jbTripOpen);
+  if($('jbLedgerCloseTop')) $('jbLedgerCloseTop').addEventListener('click', jbTripClose);
+  if($('jbLedgerCloseBtn')) $('jbLedgerCloseBtn').addEventListener('click', jbTripClose);
+  if($('jbLedgerReceiptBtn')) $('jbLedgerReceiptBtn').addEventListener('click', function(){
+    jbTripClose();
+    v152ReceiptStart(true);
+  });
+  if($('aircSaveBtn')) $('aircSaveBtn').addEventListener('click', v152ReceiptSave);
+  if($('aircCancelBtn')) $('aircCancelBtn').addEventListener('click', v152ReceiptHide);
+  if($('aircAmt')) $('aircAmt').addEventListener('input', v152ReceiptHomePaint);
+  if($('aircCur')) $('aircCur').addEventListener('input', v152ReceiptHomePaint);
+  try{
+    window.jbTripLedger = {
+      key: JB_TRIP_KEY, add: jbTripAdd, load: jbTripLoad, save: jbTripSaveList,
+      totals: jbTripTotals, sumLine: jbTripSumLine, paint: jbTripPaint,
+      open: jbTripOpen, close: jbTripClose, del: jbTripDelete,
+      parse: v152ParseExpense, today: jbTripToday, home: jbTripHomeOf,
+      receiptRun: v152ReceiptRun, receiptShow: v152ReceiptShow, receiptSave: v152ReceiptSave
+    };
+  }catch(e){}
+  jbTripPaint();
+  /* ==== /v152 trip ledger ==== */
+
+  /* ==== v152 splash — tests/travel_suite_v152.py 가 이 블록을 그대로 실행해 검사한다 ====
+     · 첫 화면에서 여객기가 화면 위 1/3 지점에 scale(0.25) 로 작게 있다가 scale(1.22) 로 쑥 날아온다 (0.9s)
+     · 총 1.2초 뒤 0.3초 페이드아웃 — 길게 붙잡지 않는다
+     · 화면을 한 번 탭하면 기다리지 않고 바로 넘어간다 */
+  var JB_SPLASH_MS = 1200, JB_SPLASH_FADE_MS = 300;
+  function jbSplashHide(){
+    var sp = $('jbSplash');
+    if(!sp || sp.hidden) return false;
+    try{ sp.classList.add('jb-splash-out'); }catch(e){}
+    setTimeout(function(){
+      if(!sp) return;
+      sp.hidden = true;
+      try{ sp.classList.remove('jb-splash-out'); }catch(e){}
+    }, JB_SPLASH_FADE_MS);
+    return true;
+  }
+  function jbSplashStart(){
+    var sp = $('jbSplash');
+    if(!sp) return false;
+    var done = false;
+    function skip(){ if(done) return; done = true; jbSplashHide(); }
+    try{ sp.addEventListener('click', skip); }catch(e){}
+    try{ sp.addEventListener('touchstart', skip, { passive: true }); }catch(e){}
+    setTimeout(function(){ skip(); }, JB_SPLASH_MS);
+    return true;
+  }
+  jbSplashStart();
+  /* ==== /v152 splash ==== */
 })();
 </script>
 </body>

@@ -69,7 +69,11 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -127,7 +131,7 @@ class MainActivity : Activity() {
     @Volatile private var recognizerUnavailable = false
     private var recognizerFails = 0
     // 페이지가 고른 대기속도(ms) — 구글 인식기 무음 판정에도 같이 쓴다 (v110)
-    @Volatile private var whisperSilenceMs = 1000
+    @Volatile private var whisperSilenceMs = 700   // v152: 기본 대기 0.7초
     private var micAsked = false
     private var micDenied = false
 
@@ -1136,6 +1140,54 @@ class MainActivity : Activity() {
     //  페이지 → 앱 호출 (window.AndroidBridge)
     // =====================================================================
 
+    /* ==== v152: 브라우저 CORS 를 타지 않는 네이티브 HTTP POST ====
+       준 요청(2026-12-16): "사진·앨범·라이브·메뉴가 자꾸 Failed to fetch 로 실패해"
+         · 중계 워커(AI_PROXY_URL)나 외부 API 가 502 를 내면 CORS 헤더가 없어
+           WebView 의 fetch() 가 TypeError: Failed to fetch 로 죽었다
+         · JsBridge.postJson 이 HttpURLConnection 으로 대신 POST 하고 실제 HTTP status + 본문을
+           {"ok":true,"status":200,"body":"..."} 로 돌려준다 (CORS 문제 0%) */
+    private fun postErrJson(code: String): String = try {
+        JSONObject().put("ok", false).put("status", 0).put("body", code).toString()
+    } catch (t: Throwable) {
+        "{\"ok\":false,\"status\":0,\"body\":\"err\"}"
+    }
+
+    private fun httpPostJson(url: String, headers: Map<String, String>, body: String): String {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 25000          // 25초 — 페이지 재시도(3번)까지 넉넉히
+                readTimeout = 25000
+                instanceFollowRedirects = true
+                doInput = true
+                doOutput = true
+                setRequestProperty("Accept", "application/json")
+                for ((k, v) in headers) setRequestProperty(k, v)
+            }
+            val bytes = body.toByteArray(Charsets.UTF_8)
+            conn.setFixedLengthStreamingMode(bytes.size)
+            conn.outputStream.use { it.write(bytes) }
+            val status = conn.responseCode
+            val stream = if (status in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+            val text = try {
+                stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            } catch (t: Throwable) {
+                ""
+            }
+            val o = JSONObject()
+            o.put("ok", status in 200..299)
+            o.put("status", status)
+            o.put("body", text)
+            o.toString()
+        } catch (t: Throwable) {
+            Log.w(TAG, "postJson 실패: $url ${t.message}")
+            postErrJson("fail:" + (t.message ?: "err"))
+        } finally {
+            try { conn?.disconnect() } catch (t: Throwable) { }
+        }
+    }
+
     inner class JsBridge {
 
         @JavascriptInterface
@@ -1143,6 +1195,51 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): Int = 4
+
+        /**
+         * v152: 브라우저(CORS)를 타지 않는 네이티브 HTTP POST.
+         * 페이지의 fetch() 가 502(CORS 헤더 없음)·네트워크 단절에서 TypeError: Failed to fetch 로
+         * 죽는 자리(사진·메뉴·라이브 AI)를 앱이 HttpURLConnection 으로 대신 보낸다.
+         * 돌려주는 값 = {"ok":true,"status":200,"body":"..."} — 실제 HTTP status 와 본문 그대로.
+         * JS 를 기다리게 하지 않으려고 네트워크는 작업 스레드에서 하고(최대 25초) 결과만 돌려준다.
+         */
+        @JavascriptInterface
+        fun postJson(url: String?, headersJson: String?, bodyJson: String?): String {
+            val u = (url ?: "").trim()
+            if (!(u.startsWith("https://") || u.startsWith("http://"))) return postErrJson("bad_url")
+            val headers = LinkedHashMap<String, String>()
+            try {
+                val o = JSONObject(headersJson ?: "{}")
+                val keys = o.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = o.optString(k, "")
+                    if (k.isNotBlank() && v.isNotEmpty()) headers[k] = v
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "postJson headers 무시: ${t.message}")
+            }
+            val body = bodyJson ?: ""
+            var out = ""
+            val latch = CountDownLatch(1)
+            val worker = Thread {
+                try {
+                    out = httpPostJson(u, headers, body)
+                } catch (t: Throwable) {
+                    out = postErrJson("io:" + (t.message ?: "err"))
+                } finally {
+                    latch.countDown()
+                }
+            }
+            worker.isDaemon = true
+            worker.start()
+            try {
+                if (!latch.await(27, TimeUnit.SECONDS)) return postErrJson("timeout")
+            } catch (e: InterruptedException) {
+                return postErrJson("interrupted")
+            }
+            return if (out.isEmpty()) postErrJson("empty") else out
+        }
 
         /**
          * v147: API 키·AI 설정 한 칸을 기기(SharedPreferences "jb_ai_prefs")에 적어 둔다.
