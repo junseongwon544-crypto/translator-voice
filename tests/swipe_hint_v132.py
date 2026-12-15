@@ -30,7 +30,7 @@ v137 재디자인(2026-12-15) — 준 요청
     · opacity .82 · 다크 모드 대응). 동작(탭·스와이프·모달 열리면 숨김)은 v132 그대로.
     ③의 CSS 검사를 새 디자인 값으로 갱신했다.
   ④ 상단 줄 — .topacts 가 좌우로 꽉 찬다 (space-between + 각 버튼 flex:1 0 auto)
-  ⑤ index.html = assets/index.html · esprima · 버전 138 / 1.3.8
+  ⑤ index.html = assets/index.html · esprima · 버전 139 / 1.3.9
 
   python3 tests/swipe_hint_v132.py [index.html 경로]
 """
@@ -160,7 +160,7 @@ check('html_arrow_right', '‹' in markup_right, '오른쪽 동그라미 ‹ (�
 check('html_label_left', '>대화<' in markup_left, "왼쪽 라벨 '대화'")
 check('html_label_right', '>AI<' in markup_right, "오른쪽 라벨 'AI'")
 check('html_aria_left', 'AI 음성 대화' in markup_left, '왼쪽 설명 = AI 음성 대화')
-check('html_aria_right', 'AI 도우미' in markup_right, '오른쪽 설명 = AI 도우미')
+check('html_aria_right', '여행 비서' in markup_right, '오른쪽 설명 = 여행 비서')
 check('html_class', 'class="swipehint left"' in html and 'class="swipehint right"' in html, 'swipehint left/right')
 
 hint_css = grab('v132 swipe hints css')
@@ -311,8 +311,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 138' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.3.8"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 139' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.3.9"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

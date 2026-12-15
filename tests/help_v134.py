@@ -18,7 +18,7 @@
   ⑤ 설명서 9번(새 항목): 🎧 블루투스 아이콘을 켜 두면 이어폰 연결 시 이어폰 마이크로 인식
   ⑥ #proModal 도 AI 혜택 대신 오프라인 팩 중심 (AI 도우미 · 말 보정은 무료 AI 키로)
   ⑦ 한국어 · 영어 팩 모두 반영 (다른 언어는 영어를 번역해 쓴다)
-  ⑧ 버전 138 / 1.3.8 · index.html = assets/index.html 바이트 동일 · esprima 문법
+  ⑧ 버전 139 / 1.3.9 · index.html = assets/index.html 바이트 동일 · esprima 문법
 
   python3 tests/help_v134.py [index.html 경로]
 """
@@ -229,7 +229,7 @@ ko7t = got.get('ko_s7t') or ''
 ko7b = got.get('ko_s7b') or ''
 check('ko_s7t_finger', '손가락' in ko7t and '손날' not in ko7t, ko7t)
 check('ko_s7b_finger', '손가락으로' in ko7b, '손가락으로 밀기')
-check('ko_s7b_left', '오른쪽에서 왼쪽' in ko7b and 'AI 도우미' in ko7b, '오른쪽→왼쪽 = 🤖 AI 도우미')
+check('ko_s7b_left', '오른쪽에서 왼쪽' in ko7b and '여행 비서' in ko7b, '오른쪽→왼쪽 = 🧳 여행 비서')
 check('ko_s7b_right', '왼쪽에서 오른쪽' in ko7b and 'AI 음성 대화' in ko7b, '왼쪽→오른쪽 = 🎙️ AI 음성 대화')
 check('ko_s7b_arrows', '동그라미 화살표' in ko7b, '양쪽 끝 동그라미 화살표도 눌러서')
 check('js_body_finger', got.get('body_has_btn7') is True, '본문에 7번 항목')
@@ -265,12 +265,12 @@ check('en_s1b_ai_key', 'free AI key' in en1b, '영어: AI 는 무료 키로')
 ko8t = got.get('ko_s8t') or ''
 ko8b = got.get('ko_s8b') or ''
 check('ko_s8t', 'AI 키' in ko8t, ko8t)
-check('ko_s8t_targets', '말 보정' in ko8t and 'AI 도우미' in ko8t and 'AI 음성 대화' in ko8t,
-      '말 보정 · AI 도우미 · AI 음성 대화')
+check('ko_s8t_targets', '말 보정' in ko8t and '여행 비서' in ko8t and 'AI 음성 대화' in ko8t,
+      '말 보정 · 여행 비서 · AI 음성 대화')
 check('ko_s8b_where', '⚙️ 설정' in ko8b and '🔗 AI 연결' in ko8b, '⚙️ 설정 → 🔗 AI 연결')
 check('ko_s8b_key', 'Gemini' in ko8b and '무료 AI 키' in ko8b, '무료 AI 키(Gemini 등)')
 check('ko_s8b_mine', '내 키' in ko8b, '내 키로')
-check('ko_s8b_all', '말 보정' in ko8b and 'AI 도우미' in ko8b and 'AI 음성 대화' in ko8b, '세 기능 함께 적용')
+check('ko_s8b_all', '말 보정' in ko8b and '여행 비서' in ko8b and 'AI 음성 대화' in ko8b, '세 기능 함께 적용')
 check('ko_s8b_free_locked', '무료(웹)' in ko8b and '잠겨' in ko8b, '무료는 키 전까지 잠김')
 check('ko_s8b_pro', 'Pro' in ko8b and '자동 연결' in ko8b and '일주일에 한 번' in ko8b,
       'Pro 는 자동 연결 + 주 1회 안내')
@@ -317,7 +317,7 @@ check('pro_no_ai_benefit', 'AI 여행 도우미 (메뉴 설명' not in pro and '
 check('pro_pack_list', '오프라인 팩 3종' in pro and '번역팩' in pro and '음성인식 팩' in pro
       and '읽기 팩' in pro, 'Pro = 오프라인 팩 3종')
 check('pro_ai_by_key', '무료 AI 키' in pro and '내 키로' in pro, 'AI 는 무료 AI 키로 (Pro 아님)')
-check('pro_preview_label', '👀 AI 도우미 미리보기' in pro and 'Pro 기능(AI 도우미)' not in pro,
+check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기능(여행 비서)' not in pro,
       '미리보기 버튼도 Pro 혜택처럼 보이지 않게')
 
 # ======================================================================
@@ -326,8 +326,8 @@ check('pro_preview_label', '👀 AI 도우미 미리보기' in pro and 'Pro 기�
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 138' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.3.8"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 139' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.3.9"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
