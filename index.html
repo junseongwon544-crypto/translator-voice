@@ -579,8 +579,9 @@ window.addEventListener('unhandledrejection', function(e){
   #bigShowWrap{width:100%;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:12px;transform-origin:center center;-webkit-transform-origin:center center;
     transition:transform .16s ease;will-change:transform}
+  /* v144: 태국어·베트남어·아랍어 성조 기호가 웃줄과 세로로 겹치지 않게 줄 간격을 넉넉하게 (1.2 → 1.42) */
   #bigShowText{flex:0 1 auto;min-height:0;width:100%;max-height:100%;overflow:hidden;text-align:center;color:#fff;
-    font-family:inherit;font-size:var(--bs-size,46px);font-weight:900;line-height:1.2;
+    font-family:inherit;font-size:var(--bs-size,46px);font-weight:900;line-height:1.42;
     letter-spacing:-.5px;white-space:pre-wrap;overflow-wrap:anywhere}
   #bigShowSrc{flex:0 1 auto;max-height:30%;overflow:auto;text-align:center;color:rgba(255,255,255,.72);
     font-size:14px;font-weight:700;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -752,6 +753,59 @@ window.addEventListener('unhandledrejection', function(e){
   #menuFullRetakeBtn{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
   #menuFullCloseBtn{background:transparent}
   /* ==== /v142 menu fullscreen css ==== */
+  /* ==== v144 menu calc css ====
+     준 요청(2026-12-16): "체크하면 자동 계산되고 환율에 맞춰 결제 금액도 나오게" · "밑에 '원화 xxxx 원' 이런 식으로"
+       · 총 결제 금액 두 줄(현지 통화 / 내 통화 환산)을 목록 아래 붙박이(sticky)로 — 스크롤해도 늘 보인다
+       · 세금·팁 % 입력칸 + 0/5/7/10 · 0/5/10/15 빠른 칩 (기본 0%)
+       · 옵션 칩을 켜면 그 아래에 현지어 문장이 바로 뜬다 (점원에게 보여 주기 좋게 큰 글씨)
+       · 위 헤더의 ✕ 닫기 — 스크롤 위치와 상관없이 언제든 닫고 돌아간다 */
+  #menuFullTopClose{flex:0 0 auto;min-height:44px;padding:0 13px;border:1.5px solid var(--accent);
+    border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;
+    line-height:1.1;white-space:nowrap;cursor:pointer}
+  #menuFullTopClose:active{filter:brightness(.94)}
+  #menuFullOptTx{display:block;margin:10px 0 2px;padding:10px 12px;border:1.5px solid #16a34a;
+    border-radius:14px;background:rgba(22,163,74,.08)}
+  #menuFullOptTx[hidden]{display:none}
+  #aiMenuOptTx{margin:8px 0 2px;padding:8px 10px;border:1.5px solid #16a34a;border-radius:12px;
+    background:rgba(22,163,74,.08)}
+  #aiMenuOptTx[hidden]{display:none}
+  .mfsay{font-size:12.5px;font-weight:900;color:#15803d}
+  .mfopt{display:flex;flex-direction:column;gap:1px;margin-top:6px}
+  .mfoptLoc{font-size:19px;font-weight:900;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .mfoptKo{font-size:12.5px;font-weight:700;line-height:1.3;color:var(--sub)}
+  #aiMenuOptTx .mfoptLoc{font-size:16px}
+  #menuFullCalc{position:sticky;bottom:0;z-index:2;margin-top:10px;padding:8px 10px 8px;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+    box-shadow:0 -2px 10px rgba(13,15,20,.08)}
+  #menuFullCalc[hidden]{display:none}
+  #mfcRow1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .mfcLab{font-size:13px;font-weight:900;color:var(--sub)}
+  #menuFullTax,#menuFullTip{width:54px;min-height:38px;padding:4px;box-sizing:border-box;text-align:center;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:16px;font-weight:900;-moz-appearance:textfield}
+  #menuFullTax::-webkit-outer-spin-button,#menuFullTax::-webkit-inner-spin-button,
+  #menuFullTip::-webkit-outer-spin-button,#menuFullTip::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  #menuFullCur{flex:1 1 96px;min-width:0;min-height:38px;padding:4px 6px;box-sizing:border-box;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:14px;font-weight:800}
+  #mfcChips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+  #mfcChips .mfcChipLab{margin-right:1px;font-size:12px;font-weight:900;color:var(--sub)}
+  #mfcChips button{min-height:32px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  #mfcChips button.on{border-color:#16a34a;background:rgba(22,163,74,.16);color:#15803d;font-weight:900}
+  #menuFullSubTx{margin-top:7px;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--sub)}
+  #menuFullTotalTx{margin-top:2px;font-size:20px;font-weight:900;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+  #menuFullHomeTx{margin-top:1px;font-size:17px;font-weight:900;line-height:1.4;color:#16a34a;overflow-wrap:anywhere}
+  #aiMenuCalc{margin-top:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer}
+  #aiMenuCalc[hidden]{display:none}
+  #aiMenuSub{margin:0;font-size:11.5px;font-weight:700;line-height:1.35;color:var(--sub)}
+  #aiMenuTotal{margin:1px 0 0;font-size:15px;font-weight:900;line-height:1.3;color:var(--ink)}
+  #aiMenuHome{margin:1px 0 0;font-size:13.5px;font-weight:900;line-height:1.3;color:#15803d}
+  #aiClearBtn{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:8px 10px;box-sizing:border-box;
+    border:1.5px solid #dc2626;border-radius:11px;background:rgba(220,38,38,.08);color:#b91c1c;
+    font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+  #aiClearBtn[hidden]{display:none}
+  /* ==== /v144 menu calc css ==== */
 </style>
 </head>
 <body>
@@ -993,7 +1047,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.3</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.4.4</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1200,11 +1254,26 @@ window.addEventListener('unhandledrejection', function(e){
       <p id="menuFullSub">체크하고 수량·옵션을 고르세요</p>
     </div>
     <span id="menuFullCount">0</span>
+    <button type="button" id="menuFullTopClose">✕ 닫기</button>
   </div>
   <div id="menuFullScroll">
     <div id="menuFullList"></div>
     <div id="menuFullOpts"></div>
+    <div id="menuFullOptTx" hidden></div>
     <p id="menuFullNote"></p>
+    <div id="menuFullCalc" hidden>
+      <div id="mfcRow1">
+        <label class="mfcLab" id="mfcTaxLab" for="menuFullTax">세금</label>
+        <input type="number" id="menuFullTax" inputmode="decimal" min="0" max="100" step="1" value="0" aria-label="세금 %">
+        <label class="mfcLab" id="mfcTipLab" for="menuFullTip">팁</label>
+        <input type="number" id="menuFullTip" inputmode="decimal" min="0" max="100" step="1" value="0" aria-label="팁 %">
+        <select id="menuFullCur" aria-label="내 통화"></select>
+      </div>
+      <div id="mfcChips"></div>
+      <div id="menuFullSubTx"></div>
+      <div id="menuFullTotalTx"></div>
+      <div id="menuFullHomeTx"></div>
+    </div>
   </div>
   <div id="menuFullBar">
     <button type="button" id="menuFullOrderBtn">📋 주문표 크게 보기</button>
@@ -1233,11 +1302,19 @@ window.addEventListener('unhandledrejection', function(e){
       <input type="file" id="aiAlbumInput" accept="image/*" hidden>
       <!-- v138: 🍽️ 메뉴판 사진찍기 — 한 번에! 누르면 바로 카메라가 열리고, 찍은 사진을 AI 가 읽어 체크리스트·현지어 주문표로 -->
       <button type="button" id="aiMenuOrderBtn">🍽️ 메뉴판 사진찍기</button>
+      <!-- v144: 붙은 사진·읽은 메뉴를 한 번에 지우는 버튼 (사진이나 메뉴가 있을 때만 보인다) -->
+      <button type="button" id="aiClearBtn" hidden>✕ 사진·메뉴 지우기</button>
       <div id="aiMenuBox" hidden>
         <div class="aimenuhead" id="aiMenuHead">메뉴를 체크하고 수량·옵션을 고르세요</div>
         <div id="aiMenuList"></div>
         <div id="aiMenuOpts"></div>
+        <div id="aiMenuOptTx" hidden></div>
         <button type="button" id="aiMenuMakeBtn">📋 주문표 크게 보기</button>
+        <div id="aiMenuCalc" hidden>
+          <div id="aiMenuSub"></div>
+          <div id="aiMenuTotal"></div>
+          <div id="aiMenuHome"></div>
+        </div>
         <p id="aiMenuNote"></p>
       </div>
       <div id="aiLiveBox" hidden style="position:relative;margin-bottom:8px;border-radius:12px;overflow:hidden;background:#000">
@@ -8033,6 +8110,8 @@ window.addEventListener('unhandledrejection', function(e){
       return resizePhoto(file).then(function(r){
         aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
         if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
+        // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
+        try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
         // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
         if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
         askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '' });
@@ -9975,9 +10054,15 @@ window.addEventListener('unhandledrejection', function(e){
   }
   // 메뉴 가격 한 줄에서 통화·금액 — "฿120" "120" "120 บาท"
   function fxParsePrice(text, localCur){
-    var got = fxMatches(text, { localCur: localCur });
+    var raw = String(text == null ? '' : text);
+    // v144: 태국·동남아 메뉴판의 "200.-" "120.-" "70.-" 표기 — 끝의 .- · ,- 는 금액이 아니라 "단위 없음" 표시다
+    raw = raw.replace(/(\d)\s*[.,]\s*[-–—]/g, '$1');
+    // "200/250" 처럼 두 가격이 붙어 있으면 앞의 것(보통 보통 사이즈)을 쓴다
+    var two = raw.match(/^\s*([\d.,]+)\s*\/\s*[\d.,]+/);
+    if(two) raw = two[1];
+    var got = fxMatches(raw, { localCur: localCur });
     if(got.list.length) return { cur:got.list[0].cur, amount:got.list[0].amount };
-    var v = fxNum(String(text == null ? '' : text).replace(/[^\d.,]/g, ''), '');
+    var v = fxNum(String(raw).replace(/[^\d.,]/g, ''), '');
     if(v > 0 && fxPlausible(v, false) && localCur) return { cur:String(localCur).toUpperCase(), amount:v };
     return null;
   }
@@ -10136,6 +10221,160 @@ window.addEventListener('unhandledrejection', function(e){
   try{ window.JB136 = JB136; }catch(e){}
   /* ==== /v136 fx + menu logic ==== */
 
+  /* ==== v144 menu calc logic ====
+     준 요청(2026-12-16): "메뉴판 번역되고 옆에 가격도 있잖아. 체크하면 자동 계산되고 환율에 맞춰 결제 금액도 나오게 할 수 있어?
+        팁이랑 세금은 기본 0에서 세팅할 수 있게 만들고"
+       "자동 계산해서 금액 나오고 밑에 `원화 xxxx 원` 이런 식으로. 원화 말고도 다른 나라 통화 선택할 수 있게"
+       "밑에 덜 맵게 고르면 그냥 번역이 뜨면 좋겠어"
+     여기는 DOM 을 만지지 않는 순수 계산만 둔다 — tests/menu_calc_v144.py 가 이 블록을 떼어 quickjs 로 그대로 돌린다.
+       · 소계 = Σ(체크된 메뉴 가격 × 수량)  (가격 문자열에서 통화·숫자를 v136 fxParsePrice 로 읽는다)
+       · 세금 % · 팁 % 는 기본 0 — 총액 = 소계 × (1 + 세금%/100 + 팁%/100)
+       · 둘째 줄 = 내 통화 환산 (v136 fxConvert 그대로 — 환율을 모르면 지어내지 않고 빈 줄)
+       · 옵션 칩 → 그 나라 말 문장 (v136 MENU_OPTS_L10N 재사용, 없는 언어는 en → ko)
+     창구: window.JB144 */
+  // 소수점을 쓰지 않고 보여 주는 메뉴 통화 (FX_ZERO_DEC 에 없는 것도 여기서 원 단위로)
+  var MC_WHOLE = { THB:1, TWD:1, CNY:1, PHP:1, MYR:1, SGD:1, HKD:1, MOP:1, BND:1 };
+  // 세금·팁 % 입력값 정리 — 0~100, 소수 둘째 자리까지 (빈칸·이상한 값은 0)
+  function mcPct(v){
+    var s = String(v == null ? '' : v).replace(/[^\d.]/g, '');
+    var n = parseFloat(s);
+    if(!isFinite(n) || !(n > 0)) return 0;
+    if(n > 100) n = 100;
+    return Math.round(n * 100) / 100;
+  }
+  // 화면 말 — 이 블록만 떼어 돌려도 두 줄이 그대로 나오게 (v136 FX_WORD 와 따로 둔다)
+  var MC_WORD = {
+    ko:{ total:'총 결제 금액', sub:'소계', tax:'세금', tip:'팁', incl:'포함', skipped:'가격 못 읽음',
+         say:'이렇게 말하세요', cur:'내 통화' },
+    en:{ total:'Total to pay', sub:'Subtotal', tax:'Tax', tip:'Tip', incl:'incl.', skipped:'no price',
+         say:'Say this', cur:'My currency' },
+    ja:{ total:'お支払合計', sub:'小計', tax:'税金', tip:'チップ', incl:'込み', skipped:'価格不明',
+         say:'こう言ってください', cur:'自分の通貨' },
+    zh:{ total:'应付总额', sub:'小计', tax:'税', tip:'小费', incl:'含', skipped:'未读到价格',
+         say:'请这样说', cur:'我的货币' },
+    th:{ total:'ยอดที่ต้องจ่าย', sub:'ยอดรวม', tax:'ภาษี', tip:'ทิป', incl:'รวมแล้ว', skipped:'อ่านราคาไม่ได้',
+         say:'พูดแบบนี้', cur:'สกุลเงินของฉัน' },
+    vi:{ total:'Tổng phải trả', sub:'Tạm tính', tax:'Thuế', tip:'Tip', incl:'đã gồm', skipped:'không đọc được giá',
+         say:'Hãy nói thế này', cur:'Tiền của tôi' },
+    es:{ total:'Total a pagar', sub:'Subtotal', tax:'Impuesto', tip:'Propina', incl:'incl.', skipped:'precio ilegible',
+         say:'Diga esto', cur:'Mi moneda' },
+    fr:{ total:'Total à payer', sub:'Sous-total', tax:'Taxe', tip:'Pourboire', incl:'incl.', skipped:'prix illisible',
+         say:'Dites ceci', cur:'Ma monnaie' }
+  };
+  function mcWord(ui, key){
+    var p = MC_WORD[String(ui || '')] || MC_WORD.en;
+    var v = p && p[key];
+    if(v == null) v = MC_WORD.en[key];
+    return (v == null) ? key : v;
+  }
+  // 둘째 줄 — 내 통화 환산. 기본이 원화면 "원화 약 22,550원", 다른 통화면 "USD 약 16.20달러"
+  function mcHomeLine(amount, cur, ui){
+    var c = String(cur || 'KRW').toUpperCase();
+    var a = Number(amount);
+    if(!isFinite(a) || !(a > 0)) return '';
+    var mark = fxApproxMark(ui);
+    if(c === 'KRW') return (String(ui) === 'ko' ? '원화 ' : 'KRW ') + mark + ' ' + fxMoney(a, 'KRW', ui);
+    var amt = (String(ui) === 'ko') ? fxMoney(a, c, 'ko') : fxAmtLabel(a, c);
+    return c + ' ' + mark + ' ' + amt;
+  }
+  // 체크된 메뉴 → 소계·세금·팁·총액 + 내 통화 환산
+  //   opt = { localCur, homeCur, taxPct, tipPct, rates, manual, ui }
+  function mcCalc(items, opt){
+    var o = opt || {};
+    var localCur = String(o.localCur || '').toUpperCase();
+    var homeCur = String(o.homeCur || 'KRW').toUpperCase();
+    var taxPct = mcPct(o.taxPct), tipPct = mcPct(o.tipPct);
+    var arr = items || [], sub = 0, cnt = 0, qty = 0, skipped = 0, cur = '', i;
+    for(i = 0; i < arr.length; i++){
+      var it = arr[i] || {};
+      if(it.sel === false) continue;                        // 체크 안 한 줄은 빼고 센다
+      var pr = null;
+      try{ pr = fxParsePrice(it.price, localCur); }catch(e){ pr = null; }
+      var q = Math.max(1, parseInt(it.qty, 10) || 1);
+      if(!pr || !(pr.amount > 0)){ skipped++; continue; }    // 가격이 안 읽힌 줄은 0원으로 치지 않는다
+      var pc = String(pr.cur || localCur || '').toUpperCase();
+      if(cur && pc !== cur){ skipped++; continue; }          // 다른 통화가 섞이면 세지 않는다
+      cur = pc;
+      sub += pr.amount * q;
+      qty += q;
+      cnt++;
+    }
+    if(!cnt || !(sub > 0)){
+      return { ok:false, reason:'noprice', cnt:0, qty:0, skipped:skipped, cur:cur,
+               taxPct:taxPct, tipPct:tipPct, localCur:localCur, homeCur:homeCur };
+    }
+    var tax = sub * taxPct / 100, tip = sub * tipPct / 100;
+    // 동남아·원·엔 같은 통화는 소수점을 쓰지 않는다 — 세금·팁도 원 단위로 맞춘다 (฿514.8 → ฿515)
+    var whole = !!FX_ZERO_DEC[cur] || !!MC_WHOLE[cur];
+    if(whole){ tax = Math.round(tax); tip = Math.round(tip); }
+    var total = sub + tax + tip;
+    if(!whole) total = Math.round(total * 100) / 100;
+    var conv = null;
+    try{ conv = fxConvert(total, cur, homeCur, o.rates, o.manual); }catch(e){ conv = null; }
+    var home = (conv && conv.amount > 0) ? conv.amount : 0;
+    return {
+      ok:true, cur:cur, homeCur:homeCur, cnt:cnt, qty:qty, skipped:skipped,
+      sub:sub, tax:tax, tip:tip, total:total, taxPct:taxPct, tipPct:tipPct,
+      local:fxAmtLabel(total, cur), subLocal:fxAmtLabel(sub, cur),
+      taxLocal:fxAmtLabel(tax, cur), tipLocal:fxAmtLabel(tip, cur),
+      home:home, rate:conv ? conv.rate : 0, manual:conv ? !!conv.manual : false,
+      homeLine:mcHomeLine(home, homeCur, o.ui)
+    };
+  }
+  // 작은 줄 — "소계 ฿500 · 세금 7% ฿35 · 팁 10% ฿50" (0% 인 것은 빠진다)
+  function mcSubLine(res, ui){
+    if(!res || !res.ok) return '';
+    var s = mcWord(ui, 'sub') + ' ' + res.subLocal;
+    if(res.taxPct > 0) s += ' · ' + mcWord(ui, 'tax') + ' ' + res.taxPct + '% ' + res.taxLocal;
+    if(res.tipPct > 0) s += ' · ' + mcWord(ui, 'tip') + ' ' + res.tipPct + '% ' + res.tipLocal;
+    return s;
+  }
+  // 첫째 줄 — "총 결제 금액: ฿585 (세금 7% · 팁 10% 포함)"
+  function mcTotalLine(res, ui){
+    if(!res || !res.ok) return '';
+    var s = mcWord(ui, 'total') + ': ' + res.local;
+    var parts = [];
+    if(res.taxPct > 0) parts.push(mcWord(ui, 'tax') + ' ' + res.taxPct + '%');
+    if(res.tipPct > 0) parts.push(mcWord(ui, 'tip') + ' ' + res.tipPct + '%');
+    if(parts.length) s += ' (' + parts.join(' · ') + ' ' + mcWord(ui, 'incl') + ')';
+    return s;
+  }
+  // 옵션 칩 → 그 나라 말 문장 (없는 언어·옵션은 en → ko 로 확실히 내려간다)
+  function mcOptText(lang, key){
+    var tries = [lang, String(lang || '').split('-')[0], 'en', 'ko'], i;
+    for(i = 0; i < tries.length; i++){
+      var L = String(tries[i] || '');
+      var p = MENU_OPTS_L10N[L];
+      if(p && p[key]) return p[key];
+    }
+    return '';
+  }
+  function mcOptKo(key){
+    var p = MENU_OPTS_L10N.ko || {};
+    if(p[key]) return p[key];
+    for(var i = 0; i < MENU_OPTS.length; i++){ if(MENU_OPTS[i].key === key) return MENU_OPTS[i].ko; }
+    return String(key || '');
+  }
+  // 선택한 옵션들 → [{key, local, ko, fallback}] — 화면에 그대로 그린다
+  function mcOptList(keys, lang){
+    var out = [], arr = keys || [], i;
+    for(i = 0; i < arr.length; i++){
+      var key = String(arr[i] || '');
+      if(!key) continue;
+      var loc = mcOptText(lang, key), fb = !loc;
+      out.push({ key:key, local: loc || mcOptKo(key), ko:mcOptKo(key), fallback:fb });
+    }
+    return out;
+  }
+  var JB144 = {
+    VERSION:144,
+    mcPct:mcPct, mcCalc:mcCalc, mcSubLine:mcSubLine, mcTotalLine:mcTotalLine,
+    mcHomeLine:mcHomeLine, mcWord:mcWord, mcOptText:mcOptText, mcOptList:mcOptList,
+    MC_WORD:MC_WORD
+  };
+  try{ window.JB144 = JB144; }catch(e){}
+  /* ==== /v144 menu calc logic ==== */
+
   /* ==== v136 travel killer wiring ====
      위의 순수 계산(JB136)을 화면에 붙인다.
        ① 🔍 크게 — 풀스크린 큰 글씨 · 닫기는 ✕ 버튼으로만 · 옅은 🔒 켜놓기(언어 쌍)로 큰 화면에서도 말해서 갱신
@@ -10167,7 +10406,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ 메뉴판을 읽고 있어요…', menuFail:'메뉴를 못 읽었어요 · 메뉴판이 잘 보이게 다시 찍어 주세요',
             menuPick:'주문할 메뉴를 먼저 체크해 주세요', menuHead:'메뉴를 체크하고 수량·옵션을 고르세요',
             menuNote:'가격은 메뉴판에 적힌 그대로 보여 줘요', orderTitle:'📋 주문표', orderMake:'📋 주문표 크게 보기',
-            total:'합계', optmild:'덜 맵게', optcilantro:'고수 빼고', optice:'얼음 적게', opttakeout:'포장' },
+            total:'합계', optmild:'덜 맵게', optcilantro:'고수 빼고', optice:'얼음 적게', opttakeout:'포장',
+            mcTax:'세금', mcTip:'팁', mcSay:'이렇게 말하세요', mcCur:'내 통화',
+            aiClear:'✕ 사진·메뉴 지우기', aiClearDone:'사진과 메뉴를 지웠어요' },
       en: { bigLabel:'📺 Full screen', bigEmpty:'Translate something first', bigHint:'Tap the close button to go back',
             lockLabel:'Keep on', lockStop:'Stop', close:'Close', speak:'🔊 Read aloud', back:'← Back to menu',
             rate:'💱 Currency & rate', home:'My currency', local:'Local currency', auto:'📍 Auto (GPS · destination)',
@@ -10178,7 +10419,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ Reading the menu…', menuFail:'Could not read the menu · try again with a clearer photo',
             menuPick:'Check the dishes you want first', menuHead:'Check dishes, then set quantity and options',
             menuNote:'Prices are shown exactly as printed', orderTitle:'📋 Order sheet', orderMake:'📋 Show order sheet big',
-            total:'Total', optmild:'Less spicy', optcilantro:'No cilantro', optice:'Less ice', opttakeout:'Take away' },
+            total:'Total', optmild:'Less spicy', optcilantro:'No cilantro', optice:'Less ice', opttakeout:'Take away',
+            mcTax:'Tax', mcTip:'Tip', mcSay:'Say this', mcCur:'My currency',
+            aiClear:'✕ Clear photo & menu', aiClearDone:'Cleared the photo and menu' },
       ja: { bigLabel:'📺 全画面', bigEmpty:'先に翻訳する文を入力してください', bigHint:'閉じるボタンで元の画面に戻ります',
             lockLabel:'連続', lockStop:'停止', close:'閉じる', speak:'🔊 読み上げ', back:'← メニューに戻る',
             rate:'💱 為替・通貨', home:'自分の通貨', local:'現地通貨', auto:'📍 自動（GPS・渡航先）',
@@ -10189,7 +10432,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ メニューを読んでいます…', menuFail:'メニューを読めませんでした · もう一度きれいに撮ってください',
             menuPick:'注文する料理を先にチェックしてください', menuHead:'料理をチェックして数量・オプションを選びます',
             menuNote:'価格はメニューに書かれたまま表示します', orderTitle:'📋 注文表', orderMake:'📋 注文表を大きく見る',
-            total:'合計', optmild:'辛さ控えめ', optcilantro:'パクチー抜き', optice:'氷少なめ', opttakeout:'持ち帰り' },
+            total:'合計', optmild:'辛さ控えめ', optcilantro:'パクチー抜き', optice:'氷少なめ', opttakeout:'持ち帰り',
+            mcTax:'税金', mcTip:'チップ', mcSay:'こう言ってください', mcCur:'自分の通貨',
+            aiClear:'✕ 写真・メニューを消す', aiClearDone:'写真とメニューを消しました' },
       zh: { bigLabel:'📺 全屏', bigEmpty:'请先输入要翻译的内容', bigHint:'按关闭按钮可返回原来的画面',
             lockLabel:'常听', lockStop:'停止', close:'关闭', speak:'🔊 朗读', back:'← 回到菜单',
             rate:'💱 汇率·货币', home:'我的货币', local:'当地货币', auto:'📍 自动（GPS·目的地）',
@@ -10200,7 +10445,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ 正在读取菜单…', menuFail:'没能读取菜单 · 请把菜单拍清楚再试',
             menuPick:'请先勾选要点的菜', menuHead:'勾选菜品后选择数量和选项',
             menuNote:'价格按菜单上写的原样显示', orderTitle:'📋 点餐表', orderMake:'📋 放大看点餐表',
-            total:'合计', optmild:'不要太辣', optcilantro:'不要香菜', optice:'少冰', opttakeout:'打包' },
+            total:'合计', optmild:'不要太辣', optcilantro:'不要香菜', optice:'少冰', opttakeout:'打包',
+            mcTax:'税', mcTip:'小费', mcSay:'请这样说', mcCur:'我的货币',
+            aiClear:'✕ 清除照片·菜单', aiClearDone:'已清除照片和菜单' },
       th: { bigLabel:'📺 เต็มจอ', bigEmpty:'กรุณาใส่ข้อความที่จะแปลก่อน', bigHint:'กดปุ่มปิดเพื่อกลับไปหน้าเดิม',
             lockLabel:'เปิดค้าง', lockStop:'หยุด', close:'ปิด', speak:'🔊 อ่านออกเสียง', back:'← กลับไปที่เมนู',
             rate:'💱 อัตราแลกเปลี่ยน', home:'สกุลเงินของฉัน', local:'สกุลเงินท้องถิ่น', auto:'📍 อัตโนมัติ (GPS·ปลายทาง)',
@@ -10211,7 +10458,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ กำลังอ่านเมนู…', menuFail:'อ่านเมนูไม่ได้ · กรุณาถ่ายให้ชัดอีกครั้ง',
             menuPick:'กรุณาติ๊กเมนูที่ต้องการสั่งก่อน', menuHead:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก',
             menuNote:'ราคาแสดงตามที่เขียนในเมนู', orderTitle:'📋 ใบสั่งอาหาร', orderMake:'📋 ดูใบสั่งอาหารแบบขยาย',
-            total:'รวม', optmild:'ไม่เผ็ด', optcilantro:'ไม่ใส่ผักชี', optice:'น้ำแข็งน้อย', opttakeout:'ใส่กล่อง' },
+            total:'รวม', optmild:'ไม่เผ็ด', optcilantro:'ไม่ใส่ผักชี', optice:'น้ำแข็งน้อย', opttakeout:'ใส่กล่อง',
+            mcTax:'ภาษี', mcTip:'ทิป', mcSay:'พูดแบบนี้', mcCur:'สกุลเงินของฉัน',
+            aiClear:'✕ ล้างรูป·เมนู', aiClearDone:'ล้างรูปและเมนูแล้ว' },
       vi: { bigLabel:'📺 Toàn màn hình', bigEmpty:'Hãy nhập câu cần dịch trước', bigHint:'Nhấn nút đóng để trở lại màn hình cũ',
             lockLabel:'Giữ mic', lockStop:'Dừng', close:'Đóng', speak:'🔊 Đọc', back:'← Về thực đơn',
             rate:'💱 Tỷ giá · tiền tệ', home:'Tiền của tôi', local:'Tiền địa phương', auto:'📍 Tự động (GPS·nơi đến)',
@@ -10222,7 +10471,9 @@ window.addEventListener('unhandledrejection', function(e){
             menuReading:'🍽️ Đang đọc thực đơn…', menuFail:'Không đọc được thực đơn · hãy chụp rõ hơn',
             menuPick:'Hãy tích món muốn gọi trước', menuHead:'Tích món rồi chọn số lượng·tuỳ chọn',
             menuNote:'Giá hiển thị đúng như trên thực đơn', orderTitle:'📋 Phiếu gọi món', orderMake:'📋 Xem phiếu thật lớn',
-            total:'Tổng', optmild:'Ít cay', optcilantro:'Không rau mùi', optice:'Ít đá', opttakeout:'Mang về' }
+            total:'Tổng', optmild:'Ít cay', optcilantro:'Không rau mùi', optice:'Ít đá', opttakeout:'Mang về',
+            mcTax:'Thuế', mcTip:'Tip', mcSay:'Hãy nói thế này', mcCur:'Tiền của tôi',
+            aiClear:'✕ Xoá ảnh·thực đơn', aiClearDone:'Đã xoá ảnh và thực đơn' }
     };
     function txt(key){
       var pack = T[uiLang] || T.en;
@@ -10301,6 +10552,7 @@ window.addEventListener('unhandledrejection', function(e){
       return { w:avail, h:availH };
     }
     // v142: 처음 크기 그대로 — 글자 수와 화면 폭으로 고른다 (JB136.bigFontPx · 상한 64px · 하한 20px)
+    // v144: 주문표처럼 여러 줄일 때는 화면 높이를 재어가며 더 줄인다 (아래 bsFitMulti — 잘리는 줄이 없게)
     function fitBigShowFont(){
       if(!bsText) return 0;
       var box = bsTextBox();
@@ -10308,6 +10560,10 @@ window.addEventListener('unhandledrejection', function(e){
       if(size > BS_MAX_FONT) size = BS_MAX_FONT;
       if(size < BS_MIN_FONT) size = BS_MIN_FONT;
       bsText.style.fontSize = size + 'px';
+      if(typeof bsFitMulti === 'function'){
+        var fitted = bsFitMulti(box, size);
+        if(fitted > 0) size = fitted;
+      }
       return size;
     }
     // 회전 — 글씨 상자(wrap)만 돌린다. 90°/270° 에서는 상자의 폭·높이를 맞바꿔 화면을 꽉 채운다
@@ -10624,7 +10880,7 @@ window.addEventListener('unhandledrejection', function(e){
             var row = document.createElement('div'); row.className = 'aimenurow';
             var cb = document.createElement('input');
             cb.type = 'checkbox'; cb.className = 'amk'; cb.checked = !!it.sel;
-            cb.addEventListener('change', function(){ it.sel = !!this.checked; });
+            cb.addEventListener('change', function(){ it.sel = !!this.checked; if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
             var box = document.createElement('div'); box.className = 'amtxt';
             var nt = document.createElement('span'); nt.className = 'amnt'; nt.textContent = it.native || '';
             box.appendChild(nt);
@@ -10634,8 +10890,8 @@ window.addEventListener('unhandledrejection', function(e){
             var mi = document.createElement('button'); mi.type = 'button'; mi.textContent = '−';
             var qv = document.createElement('span'); qv.className = 'q'; qv.textContent = String(it.qty || 1);
             var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+';
-            mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); });
-            pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); });
+            mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
+            pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
             qb.appendChild(mi); qb.appendChild(qv); qb.appendChild(pl);
             row.appendChild(cb); row.appendChild(box); row.appendChild(pr); row.appendChild(qb);
             list.appendChild(row);
@@ -10665,6 +10921,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('aiMenuMakeBtn')) q('aiMenuMakeBtn').textContent = txt('orderMake');
       if(q('aiMenuNote')) q('aiMenuNote').textContent = txt('menuNote');
       if(typeof menuFullPaint === 'function') menuFullPaint();   // v142: 전체화면 메뉴 번역판도 같이 그린다
+      if(typeof aiClearPaint === 'function') aiClearPaint();     // v144: 사진·메뉴 지우기 버튼도 같이
     }
     function menuFailText(msg){
       var list = q('aiMenuList');
@@ -10738,12 +10995,23 @@ window.addEventListener('unhandledrejection', function(e){
       if(!picked.length){ toast(txt('menuPick')); return; }
       var lang = menuLang(), ui = uiLang || 'ko';
       var o = JB136.menuOrderText(picked, menuOptKeys, lang, ui);
+      // v144: 주문표 끝에 결제 금액 줄을 붙인다 — 현지어 쪽은 점원에게 보여 주는 줄(세금·팁 포함), 모국어 쪽은 내 확인용
+      var mcr = null;
+      try{ mcr = (typeof mcCal === 'function') ? mcCal() : null; }catch(e){ mcr = null; }
+      if(mcr && mcr.ok && typeof mcOrderLines === 'function'){
+        var extra = mcOrderLines(mcr, lang, ui);
+        if(extra.foreign) o.foreign += '\n' + extra.foreign;
+        if(extra.home) o.home += '\n' + extra.home;
+      }
       orderForeign = o.foreign; orderHome = o.home; orderLang = lang;
       var fc = q('orderCardForeign'), hc = q('orderCardHome'), tot = q('orderCardTotal');
       if(q('orderCardTitle')) q('orderCardTitle').textContent = txt('orderTitle');
       if(fc) fc.textContent = o.foreign;
       if(hc) hc.textContent = o.home;
-      if(tot){
+      if(tot && mcr && mcr.ok && typeof mcCardLine === 'function'){
+        tot.textContent = mcCardLine(mcr, ui);
+        tot.hidden = false;
+      } else if(tot){
         var t = null;
         try{ t = JB136.menuTotal(picked, fxLocalCur(), fxHomeCur(), fxRatesNow(), fxManualRate()); }catch(e){ t = null; }
         if(t && t.amount > 0){
@@ -10863,7 +11131,9 @@ window.addEventListener('unhandledrejection', function(e){
       return { local:local, home:home };
     }
     // 옵션 칩은 큰 창과 작은 상자 두 곳에 그려진다 — 한쪽을 누르면 다른 쪽도 같이 켜지게 맞춘다
+    // v144: 켜진 옵션의 현지어 문장도 바로 아래에 뜨게 (mcOptPaint)
     function mfuOptSync(key, on){
+      if(typeof mcOptPaint === 'function') mcOptPaint();
       var boxes = [q('menuFullOpts'), q('aiMenuOpts')];
       for(var b = 0; b < boxes.length; b++){
         var box = boxes[b];
@@ -10892,7 +11162,7 @@ window.addEventListener('unhandledrejection', function(e){
       var row = document.createElement('div'); row.className = 'mfrow';
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.className = 'mfk'; cb.checked = !!it.sel;
-      cb.addEventListener('change', function(){ it.sel = !!this.checked; });
+      cb.addEventListener('change', function(){ it.sel = !!this.checked; if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
       var box = document.createElement('div'); box.className = 'mftxt';
       var kk = document.createElement('span'); kk.className = 'mfko';
       kk.textContent = it.ko || it.native || '';
@@ -10910,8 +11180,8 @@ window.addEventListener('unhandledrejection', function(e){
       var mi = document.createElement('button'); mi.type = 'button'; mi.textContent = '−';
       var qv = document.createElement('span'); qv.className = 'q'; qv.textContent = String(it.qty || 1);
       var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+';
-      mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); });
-      pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); });
+      mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
+      pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); if(typeof mcPaintCalc === 'function') mcPaintCalc(); });
       qb.appendChild(mi); qb.appendChild(qv); qb.appendChild(pl);
       row.appendChild(cb); row.appendChild(box); row.appendChild(pr); row.appendChild(qb);
       return row;
@@ -10923,6 +11193,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').textContent = mfuTxt('retake');
       if(q('menuFullOrderBtn')) q('menuFullOrderBtn').textContent = txt('orderMake');
       if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = '✕ ' + txt('close');
+      if(q('menuFullTopClose')) q('menuFullTopClose').textContent = '✕ ' + txt('close');   // v144: 위쪽에도 닫기
       if(q('menuFullNote')) q('menuFullNote').textContent = txt('menuNote');
     }
     // 큰 창 그리기 — menuPaint 가 작은 상자와 함께 부른다
@@ -10938,9 +11209,11 @@ window.addEventListener('unhandledrejection', function(e){
         for(var k = 0; k < JB136.MENU_OPTS.length; k++) opts.appendChild(mfuOptButton(JB136.MENU_OPTS[k]));
       }
       mfuPaintHead();
+      if(typeof mcRefresh === 'function') mcRefresh();   // v144: 세금·팁 칩 · 옵션 문장 · 결제 금액 두 줄
     }
     // 메뉴를 읽는 동안 — 작은 상자 대신 큰 창에 "읽고 있어요"를 띄운다
     function menuFullBusy(){
+      if(typeof mcHideAll === 'function') mcHideAll();   // v144: 앞 메뉴의 금액·옵션 문장은 지운다
       var list = q('menuFullList');
       if(list){
         list.innerHTML = '<div class="mfload">' + txt('menuReading') + '</div>';
@@ -10951,6 +11224,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     // 못 읽었을 때 — 큰 창을 닫지 않고 안내를 띄워 📷 다시 찍기로 바로 이어지게
     function menuFullFail(){
+      if(typeof mcHideAll === 'function') mcHideAll();   // v144: 앞 메뉴의 금액·옵션 문장은 지운다
       var list = q('menuFullList');
       if(list){
         list.innerHTML = '<div class="mfload">' + txt('menuFail') + '</div>';
@@ -10988,6 +11262,7 @@ window.addEventListener('unhandledrejection', function(e){
       var small = q('aiMenuList'); if(small) small.innerHTML = '';
       var big = q('menuFullList'); if(big) big.innerHTML = '';
       if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
+      if(typeof mcRefresh === 'function') mcRefresh();          // v144: 결제 금액·옵션 문장도 비운다
       menuRun();                       // 사진이 비었으니 카메라가 바로 열린다 (v138 원스텝)
       return true;
     }
@@ -11004,6 +11279,286 @@ window.addEventListener('unhandledrejection', function(e){
     if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').addEventListener('click', menuFullRetake);
     if(q('menuFullCloseBtn')) q('menuFullCloseBtn').addEventListener('click', menuFullClose);
     /* ==== /v142 menu fullscreen ==== */
+
+    /* ==== v144 menu calc wiring — tests/menu_calc_v144.py 가 이 블록을 그대로 실행해 검사한다 ====
+       준 요청(2026-12-16): "체크하면 자동 계산되고 환율에 맞춰 결제 금액도 나오게 · 팁이랑 세금은 기본 0에서"
+         "자동 계산해서 금액 나오고 밑에 '원화 xxxx 원' 이런 식으로. 원화 말고도 다른 나라 통화 선택할 수 있게"
+         "밑에 덜 맵게 고르면 그냥 번역이 뜨면 좋겠어" + 같은 날 추가: "번역된 메뉴판 닫기도 있어야겠어 되돌아가기나"
+         · 체크·수량·세금%·팁%·통화가 바뀔 때마다 바로 다시 계산 (기본 세금 0% · 팁 0% · 기억해 둔다)
+         · 첫째 줄 = 총 결제 금액(현지 통화) · 둘째 줄 = 내 통화 환산 (v136 환율·통화와 같은 값)
+         · 옵션 칩을 켜면 그 아래에 현지어 문장이 바로 (점원에게 보여 주기 좋게) */
+    var MC_TAX_KEY = 'mc_tax_v1', MC_TIP_KEY = 'mc_tip_v1';
+    function mcApi(){
+      try{ if(typeof JB144 !== 'undefined' && JB144) return JB144; }catch(e){}
+      try{ if(window && window.JB144) return window.JB144; }catch(e){}
+      return null;
+    }
+    function mcPctOf(kind){
+      var J = mcApi(), v = 0;
+      try{
+        var s = localStorage.getItem(kind === 'tax' ? MC_TAX_KEY : MC_TIP_KEY);
+        v = (s == null || s === '') ? 0 : parseFloat(s) || 0;
+      }catch(e){ v = 0; }
+      return J ? J.mcPct(v) : (v > 0 ? Math.min(v, 100) : 0);
+    }
+    function mcPctSave(kind, v){
+      try{ localStorage.setItem(kind === 'tax' ? MC_TAX_KEY : MC_TIP_KEY, String(v)); }catch(e){}
+    }
+    var mcTax = mcPctOf('tax'), mcTip = mcPctOf('tip');
+    // 지금 화면 상태로 계산 — 큰 창과 작은 상자가 같은 값을 쓴다
+    function mcCal(){
+      var J = mcApi();
+      if(!J || !J.mcCalc) return null;
+      var r = null;
+      try{
+        r = J.mcCalc(mfuPicked(), { localCur: fxLocalCur(), homeCur: fxHomeCur(),
+          taxPct: mcTax, tipPct: mcTip, rates: fxRatesNow(), manual: fxManualRate(), ui: uiLang || 'ko' });
+      }catch(e){ r = null; }
+      return r;
+    }
+    // 세금·팁 빠른 칩 — 0% 로도 바로 되돌릴 수 있게
+    function mcChipSpec(){ return [ { kind:'tax', vals:[0, 5, 7, 10] }, { kind:'tip', vals:[0, 5, 10, 15] } ]; }
+    function mcPaintChips(){
+      var box = q('mfcChips');
+      if(q('mfcTaxLab')) q('mfcTaxLab').textContent = txt('mcTax');
+      if(q('mfcTipLab')) q('mfcTipLab').textContent = txt('mcTip');
+      if(q('menuFullCur')) q('menuFullCur').title = txt('mcCur');
+      if(!box) return;
+      box.innerHTML = '';
+      var spec = mcChipSpec();
+      for(var s = 0; s < spec.length; s++){
+        (function(sp){
+          var lab = document.createElement('span'); lab.className = 'mfcChipLab';
+          lab.textContent = (sp.kind === 'tax') ? txt('mcTax') : txt('mcTip');
+          box.appendChild(lab);
+          for(var i = 0; i < sp.vals.length; i++){
+            (function(v){
+              var b = document.createElement('button'); b.type = 'button';
+              b.textContent = String(v) + '%';
+              try{ b.dataset.mfcKind = sp.kind; b.dataset.mfcVal = String(v); }catch(e){}
+              b.className = ((sp.kind === 'tax' ? mcTax : mcTip) === v) ? 'on' : '';
+              b.addEventListener('click', function(){ mcSetPct(sp.kind, v); });
+              box.appendChild(b);
+            })(sp.vals[i]);
+          }
+        })(spec[s]);
+      }
+    }
+    function mcSetPct(kind, v){
+      var J = mcApi();
+      var n = J ? J.mcPct(v) : 0;
+      if(kind === 'tax') mcTax = n; else mcTip = n;
+      mcPctSave(kind, n);
+      var inp = q(kind === 'tax' ? 'menuFullTax' : 'menuFullTip');
+      if(inp) inp.value = String(n);
+      mcPaintChips();
+      mcPaintCalc();
+    }
+    // 내 통화 선택 — v136 의 모국 통화(fxHomeCur)와 같은 값을 쓴다. 자주 쓰는 것 먼저, 나머지는 가나다순
+    var MC_QUICK_CUR = ['KRW','USD','JPY','EUR','CNY','TWD','THB','VND','GBP','HKD','SGD','PHP','MYR','IDR','AUD','CAD'];
+    function mcCurCodes(){
+      var seen = {}, out = [], i, codes = [];
+      try{ codes = Object.keys(JB136.FX_FALLBACK).sort(); }catch(e){ codes = MC_QUICK_CUR.slice(); }
+      for(i = 0; i < MC_QUICK_CUR.length; i++){
+        if(!seen[MC_QUICK_CUR[i]]){ seen[MC_QUICK_CUR[i]] = 1; out.push(MC_QUICK_CUR[i]); }
+      }
+      for(i = 0; i < codes.length; i++){
+        if(!seen[codes[i]]){ seen[codes[i]] = 1; out.push(codes[i]); }
+      }
+      if(!out.length) out = MC_QUICK_CUR.slice();
+      return out;
+    }
+    function mcFillCur(){
+      var sel = q('menuFullCur');
+      if(!sel) return;
+      sel.innerHTML = '';
+      var codes = mcCurCodes();
+      for(var i = 0; i < codes.length; i++){
+        var o = document.createElement('option');
+        o.value = codes[i];
+        o.textContent = codes[i] + ' · ' + (typeof fxCurName === 'function' ? fxCurName(codes[i]) : codes[i]);
+        sel.appendChild(o);
+      }
+      sel.value = fxHomeCur();
+    }
+    // 두 줄 — 첫째 줄 총 결제 금액(현지 통화) · 둘째 줄 내 통화 환산 (가격을 못 읽으면 지어내지 않고 숨긴다)
+    function mcPaintCalc(){
+      var J = mcApi();
+      if(!J) return;
+      var r = mcCal(), ui = uiLang || 'ko', ok = !!(r && r.ok);
+      if(q('menuFullCalc')) q('menuFullCalc').hidden = !ok;
+      var subTx = ok ? J.mcSubLine(r, ui) : '';
+      if(ok && r.skipped > 0) subTx += ' · ' + J.mcWord(ui, 'skipped') + ' ' + r.skipped;
+      if(q('menuFullSubTx')) q('menuFullSubTx').textContent = subTx;
+      if(q('menuFullTotalTx')) q('menuFullTotalTx').textContent = ok ? J.mcTotalLine(r, ui) : '';
+      if(q('menuFullHomeTx')) q('menuFullHomeTx').textContent = ok ? (r.homeLine || '') : '';
+      if(q('aiMenuCalc')) q('aiMenuCalc').hidden = !ok;
+      if(q('aiMenuSub')) q('aiMenuSub').textContent = subTx;
+      if(q('aiMenuTotal')) q('aiMenuTotal').textContent = ok ? J.mcTotalLine(r, ui) : '';
+      if(q('aiMenuHome')) q('aiMenuHome').textContent = ok ? (r.homeLine || '') : '';
+    }
+    // 옵션 칩 → 현지어 문장 (큰 창·작은 상자 둘 다). 누르는 즉시 뜨고, 다 끄면 접힌다
+    function mcOptPaint(){
+      var J = mcApi(), boxes = [q('menuFullOptTx'), q('aiMenuOptTx')];
+      var list = J ? J.mcOptList(menuOptKeys, menuLang()) : [];
+      for(var b = 0; b < boxes.length; b++){
+        var box = boxes[b];
+        if(!box) continue;
+        box.innerHTML = '';
+        if(!list.length){ box.hidden = true; continue; }
+        box.hidden = false;
+        var hd = document.createElement('div'); hd.className = 'mfsay';
+        hd.textContent = (J ? J.mcWord(uiLang || 'ko', 'say') : '') || txt('mcSay');
+        box.appendChild(hd);
+        for(var i = 0; i < list.length; i++){
+          var row = document.createElement('div'); row.className = 'mfopt';
+          var loc = document.createElement('span'); loc.className = 'mfoptLoc';
+          loc.textContent = list[i].local;
+          row.appendChild(loc);
+          if(list[i].ko && String(list[i].ko) !== String(list[i].local)){
+            var ko = document.createElement('span'); ko.className = 'mfoptKo';
+            ko.textContent = '(' + list[i].ko + ')';
+            row.appendChild(ko);
+          }
+          box.appendChild(row);
+        }
+      }
+    }
+    // 한 번에 다시 — 세금·팁 칩 · 옵션 문장 · 결제 금액
+    function mcRefresh(){
+      mcPaintChips();
+      mcOptPaint();
+      mcPaintCalc();
+    }
+    // 앞 메뉴의 계산·옵션 문장을 접는다 (읽는 중·못 읽었을 때 — 지난 메뉴 금액이 남아 있으면 안 된다)
+    function mcHideAll(){
+      var boxes = [q('menuFullCalc'), q('aiMenuCalc'), q('menuFullOptTx'), q('aiMenuOptTx')];
+      for(var i = 0; i < boxes.length; i++){ if(boxes[i]) boxes[i].hidden = true; }
+      var tx = [q('menuFullSubTx'), q('menuFullTotalTx'), q('menuFullHomeTx'), q('aiMenuSub'), q('aiMenuTotal'), q('aiMenuHome')];
+      for(var j = 0; j < tx.length; j++){ if(tx[j]) tx[j].textContent = ''; }
+    }
+    if(q('menuFullTax')) q('menuFullTax').addEventListener('input', function(){
+      var J = mcApi();
+      mcTax = J ? J.mcPct(this.value) : 0;
+      mcPctSave('tax', mcTax);
+      mcPaintChips();
+      mcPaintCalc();
+    });
+    if(q('menuFullTip')) q('menuFullTip').addEventListener('input', function(){
+      var J = mcApi();
+      mcTip = J ? J.mcPct(this.value) : 0;
+      mcPctSave('tip', mcTip);
+      mcPaintChips();
+      mcPaintCalc();
+    });
+    if(q('menuFullCur')) q('menuFullCur').addEventListener('change', function(){
+      var c = String(this.value || 'KRW').toUpperCase();
+      fxSetHome(c);
+      try{ fxPaintSettings(); fxPaintFx(); }catch(e){}
+      if(typeof menuFullPaint === 'function') menuFullPaint();   // 줄마다 붙은 내 통화 어림값도 새 통화로
+      else mcRefresh();
+    });
+    if(q('menuFullTopClose')) q('menuFullTopClose').addEventListener('click', menuFullClose);
+    if(q('aiMenuCalc')) q('aiMenuCalc').addEventListener('click', function(){ menuFullOpen(); });
+    // 주문표 카드 한 줄 — "합계 ฿585 (세금 7% · 팁 10% 포함) · 원화 약 23,400원"
+    function mcCardLine(r, ui){
+      var J = mcApi();
+      if(!J || !r || !r.ok) return '';
+      var s = txt('total') + ' ' + r.local, parts = [];
+      if(r.taxPct > 0) parts.push(J.mcWord(ui, 'tax') + ' ' + r.taxPct + '%');
+      if(r.tipPct > 0) parts.push(J.mcWord(ui, 'tip') + ' ' + r.tipPct + '%');
+      if(parts.length) s += ' (' + parts.join(' · ') + ' ' + J.mcWord(ui, 'incl') + ')';
+      if(r.homeLine) s += ' · ' + r.homeLine;
+      return s;
+    }
+    // 주문표 끝에 붙는 결제 금액 줄 — 현지어(점원에게) / 모국어(내 확인)
+    function mcOrderLines(r, lang, ui){
+      var J = mcApi();
+      if(!J || !r || !r.ok) return { foreign:'', home:'' };
+      return {
+        foreign:'• ' + J.mcTotalLine(r, lang),
+        home:J.mcTotalLine(r, ui) + (r.homeLine ? ' · ' + r.homeLine : '')
+      };
+    }
+    /* ---- 여러 줄(주문표) 큰 글씨 — 화면 밖으로 넘치지 않게 (v144) ----
+       준 확인(2026-12-16): "주문표 크게보기 -> 전체보기", "매뉴 전체가 크게 보여야 하는데"
+         · 한 줄 번역은 예전처럼 최대 64px 그대로
+         · 여러 줄이면 실제 높이를 재어(웹뷰) 넘칠 때만 2px씩 줄인다 — 주문 목록이 잘리지 않게 */
+    var BS_MIN_ORDER = 12;
+    function bsEstHeight(text, size, width){
+      var w = width || 320, lh = size * 1.42, total = 0;
+      var rows = String(text == null ? '' : text).split('\n');
+      for(var i = 0; i < rows.length; i++){
+        var n = rows[i].length || 1;
+        var per = Math.max(1, Math.floor(w / (size * 0.62)));
+        if(/[\u0E00-\u0E7F]/.test(rows[i])) per = Math.max(1, Math.floor(per * 0.78));            // 태국어는 성조가 붙어 줄이 높다
+        else if(/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(rows[i])) per = Math.max(1, Math.floor(per * 0.62));
+        total += Math.max(1, Math.ceil(n / per)) * lh;
+      }
+      return total;
+    }
+    function bsFitMulti(box, size){
+      if(!bsText || !box) return 0;
+      var text = String(bsText.textContent || '');
+      var lines = text.split('\n').length;
+      var h = Number(box.h) || 0;
+      if(!(h > 0)) return 0;
+      var s = Number(size) || parseFloat(bsText.style.fontSize) || 0;
+      if(!(s > 0)) return 0;
+      var real = (typeof bsText.scrollHeight === 'number' && bsText.scrollHeight > 0);
+      if(!real && lines < 3) return s;                       // 1~2줄 번역은 예전 그대로 (최대 64px)
+      var floor = (lines > 2) ? BS_MIN_ORDER : BS_MIN_FONT;
+      var guard = 0;
+      while(s > floor && guard < 80){
+        var cur = real ? (bsText.scrollHeight || 0) : bsEstHeight(text, s, box.w);
+        if(!(cur > 0)) break;                                // 잴 수 없으면 그대로 둔다
+        if(cur <= h) break;
+        s -= 2;
+        if(s < floor) s = floor;
+        bsText.style.fontSize = s + 'px';
+        guard++;
+      }
+      return s;
+    }
+    /* ---- ✕ 사진·메뉴 지우기 (#aiModal) ----
+       준 확인(2026-12-16, 스크린샷): 사진 미리보기와 메뉴 체크리스트를 닫고 비우는 버튼이 없다 */
+    function aiClearPaint(){
+      var b = q('aiClearBtn');
+      if(b) b.textContent = txt('aiClear');
+      if(!b) return;
+      var has = false;
+      try{ has = !!aiPhotoB64 || (menuItems && menuItems.length > 0); }catch(e){ has = false; }
+      b.hidden = !has;
+    }
+    function aiClearAll(){
+      try{ aiPhotoB64 = ''; }catch(e){}
+      try{ v136MenuPending = false; }catch(e){}
+      var th = q('aiThumb');
+      if(th){ th.hidden = true; try{ th.src = ''; }catch(e){} }
+      menuItems = []; menuOptKeys = [];
+      orderForeign = ''; orderHome = '';
+      if(q('aiMenuBox')) q('aiMenuBox').hidden = true;
+      if(q('aiMenuList')) q('aiMenuList').innerHTML = '';
+      if(q('aiMenuOpts')) q('aiMenuOpts').innerHTML = '';
+      try{ if(q('aiCamInput')) q('aiCamInput').value = ''; }catch(e){}
+      try{ if(q('aiAlbumInput')) q('aiAlbumInput').value = ''; }catch(e){}
+      if(q('menuFullList')) q('menuFullList').innerHTML = '';
+      if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
+      if(q('aiResultBox')) q('aiResultBox').hidden = true;
+      if(q('aiAns')) q('aiAns').textContent = '';
+      if(typeof menuFullClose === 'function') menuFullClose();
+      mcRefresh();
+      aiClearPaint();
+      toast(txt('aiClearDone'));
+    }
+    if(q('aiClearBtn')) q('aiClearBtn').addEventListener('click', aiClearAll);
+    try{ window.jbAiClearPaint = aiClearPaint; }catch(e){}
+    aiClearPaint();
+    if(q('menuFullTax')) q('menuFullTax').value = String(mcTax);
+    if(q('menuFullTip')) q('menuFullTip').value = String(mcTip);
+    mcFillCur();
+    mcRefresh();
+    /* ==== /v144 menu calc wiring ==== */
   })();
   /* ==== /v136 travel killer wiring ==== */
 })();

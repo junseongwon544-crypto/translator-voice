@@ -480,9 +480,9 @@ check('fnt_label_kept', '>📺 전체화면</button>' in html and "bigLabel:'�
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 143' in gradle, 'versionCode 142')
-check('ver_name', 'versionName = "1.4.3"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.4.3' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 144' in gradle, 'versionCode 142')
+check('ver_name', 'versionName = "1.4.4"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.4.4' in html, '하단 June bee Version 1.4.3')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

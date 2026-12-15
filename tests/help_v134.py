@@ -327,8 +327,8 @@ check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 143' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.4.3"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 144' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.4.4"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
