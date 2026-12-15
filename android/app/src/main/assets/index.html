@@ -1633,7 +1633,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.9' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9 로 올림) -->
+       · 'June bee Version 1.6.0' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1641,7 +1641,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.9</div>
+    <div class="footver">June bee Version 1.6.0</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1755,12 +1755,12 @@ window.addEventListener('unhandledrejection', function(e){
 <!-- v118: ⚙️ 설정 — 말(음성인식) 보정 토글 -->
 <div class="promodal" id="setModal" hidden>
   <div class="procard">
-    <h3>⚙️ 설정</h3>
-    <p>말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.</p>
+    <h3 id="setTitle">⚙️ 설정</h3>
+    <p id="setLead">말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.</p>
     <button type="button" class="dlgauto on" id="cleanSpeechBtn" style="margin-bottom:8px">🩹 말 보정 · 켜짐</button>
-    <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 10px">음…·어…·그… 같은 군더더기와 같은 말 두 번을 지우고, 자주 쓰는 말과 비슷하게 들린 문장은 그 문장으로 맞춰요. 숫자·이름·뜻은 건드리지 않아요.</div>
+    <div id="cleanDesc" style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 10px">음…·어…·그… 같은 군더더기와 같은 말 두 번을 지우고, 자주 쓰는 말과 비슷하게 들린 문장은 그 문장으로 맞춰요. 숫자·이름·뜻은 건드리지 않아요.</div>
     <button type="button" class="dlgauto" id="aiCleanBtn" style="margin-bottom:6px">🤖 AI로 말 고쳐서 번역 · 꺼짐</button>
-    <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.</div>
+    <div id="aiCleanDesc" style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.</div>
     <button type="button" id="aiConnectRow" title="키 없이 자동 연결로 쓰고 있어요 · 눌러서 내 키 넣기" style="width:100%;margin:0 0 12px;border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer">🔗 AI 연결 · 자동 연결</button>
     <!-- ==== v136 💱 환율·통화 — 모국 통화 · 도착국(현지) 통화 · 수동 환율 덮어쓰기 ====
          한국인만 쓰는 앱이 아니므로 모국 통화도 uiLang 을 따라가고(ko→KRW, en→USD …),
@@ -2064,13 +2064,13 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v152: 🧾 영수증에서 읽은 지출 — 확인·수정하고 장부에 합산 저장 -->
       <div id="aiReceiptBox" hidden>
         <p id="aircHead">🧾 영수증에서 읽은 지출 — 확인하고 고친 뒤 저장하세요</p>
-        <label class="aircrow"><span>가게 이름</span><input id="aircShop" type="text" placeholder="가게 이름" autocomplete="off"></label>
+        <label class="aircrow"><span id="aircShopLab">가게 이름</span><input id="aircShop" type="text" placeholder="가게 이름" autocomplete="off"></label>
         <div class="aircrow2">
-          <label><span>통화</span><input id="aircCur" type="text" maxlength="3" inputmode="text" autocapitalize="characters" placeholder="THB"></label>
-          <label><span>금액</span><input id="aircAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+          <label><span id="aircCurLab">통화</span><input id="aircCur" type="text" maxlength="3" inputmode="text" autocapitalize="characters" placeholder="THB"></label>
+          <label><span id="aircAmtLab">금액</span><input id="aircAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
         </div>
-        <label class="aircrow"><span>품목 요약</span><input id="aircItems" type="text" placeholder="무엇을 샀는지" autocomplete="off"></label>
-        <label class="aircrow"><span>날짜</span><input id="aircDate" type="date"></label>
+        <label class="aircrow"><span id="aircItemsLab">품목 요약</span><input id="aircItems" type="text" placeholder="무엇을 샀는지" autocomplete="off"></label>
+        <label class="aircrow"><span id="aircDateLab">날짜</span><input id="aircDate" type="date"></label>
         <!-- v157: 🧾 품목별 자동 번역 — 체크한 품목만 합산한다 (메뉴판처럼) -->
         <div id="aircItemsWrap" hidden>
           <p id="aircItemsHead">✅ 품목을 체크하면 그 합계로 계산해요</p>
@@ -2372,7 +2372,7 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="rectime" id="recTime">00:00</div>
       <div class="recpulse" id="recPulse" hidden aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="rechint" id="recHint">녹음은 이 폰 안(앱 폴더)에만 저장돼요 · 인터넷·유심 없이도 그대로 남아 있어요</p>
-      <div class="reclistsub">저장된 녹음 <span id="recCount"></span></div>
+      <div class="reclistsub"><span id="recSavedLab">저장된 녹음</span> <span id="recCount"></span></div>
       <div class="reclist" id="recList"></div>
     </div>
   </div>
@@ -2854,17 +2854,566 @@ window.addEventListener('unhandledrejection', function(e){
 },
     en: {pro:'💎 Upgrade', map:'🗺️ Map', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiCleanChipOn:'🤖 On', aiCleanChipOff:'🤖 Off', aiCleanOnToast:'🤖 AI fix is on now', aiCleanOffToast:'🤖 AI fix is off now', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
 },
-    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน'
+    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', help:'📖', helpLabel:'วิธีใช้', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน', aiCleanChipOn:'🤖 เปิด', aiCleanChipOff:'🤖 ปิด', aiCleanOnToast:'🤖 เปิดการแก้คำด้วย AI แล้ว', aiCleanOffToast:'🤖 ปิดการแก้คำด้วย AI แล้ว', aiConnRow:'🔗 เชื่อม AI', aiConnMine:'ใช้คีย์ของฉัน', aiConnAuto:'เชื่อมต่ออัตโนมัติ', aiConnNeed:'ต้องเชื่อม AI', aiConnectNeed:'🔗 ต้องใช้คีย์', aiConnectNeedToast:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี', aiConnectNote:'แปลได้โดยไม่ต้องมีคีย์ · คีย์เก็บไว้ในเครื่องนี้เท่านั้น', aiConnectHint:'เชื่อมต่อใหม่ได้ทุกเมื่อใน ⚙️ ตั้งค่า', aiConnectTitle:'🔗 เชื่อม AI ฟรี', aiConnectDesc:'ฟีเจอร์ AI ต้องใช้คีย์ Gemini ฟรี ใช้เวลาประมาณ 1 นาที', aiConnectDescApp:'ใส่คีย์ Gemini ของคุณเองเพื่อใช้ AI (ใช้แบบเชื่อมต่ออัตโนมัติก็ได้)', aiConnectStep1:'① แตะ “สร้างคีย์ฟรี” ด้านล่างเพื่อเปิด Google AI Studio', aiConnectStep2:'② แตะ “สร้าง API key” แล้วคัดลอกคีย์', aiConnectStep3:'③ วางที่นี่แล้วแตะ “ตรวจสอบการเชื่อมต่อ”', aiConnectMake:'🔑 สร้างคีย์ฟรี', aiConnectPaste:'📋 วาง', aiConnectCheck:'ตรวจสอบการเชื่อมต่อ', aiConnectLater:'ไว้ทีหลัง', aiConnectClear:'🗑️ ลบคีย์ของฉัน', aiConnectChecking:'⏳ กำลังตรวจสอบคีย์…', aiConnectDone:'✅ เชื่อมต่อแล้ว! ตอนนี้ AI ใช้คีย์ของคุณ', aiConnectNoKey:'กรุณาวางคีย์ก่อน', aiConnectBad:'กรุณาตรวจสอบคีย์', aiConnectOkToast:'เชื่อมต่อแล้ว!', aiConnectPasted:'📋 วางแล้ว · แตะตรวจสอบการเชื่อมต่อ', aiConnectPasteFail:'วางไม่ได้ · กดค้างที่ช่องแล้ววาง', aiConnectCleared:'ลบคีย์แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', aiConnectPh:'วางคีย์ที่นี่'
 },
-    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ'
+    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', help:'📖', helpLabel:'使い方', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ', aiCleanChipOn:'🤖 オン', aiCleanChipOff:'🤖 オフ', aiCleanOnToast:'🤖 AI 補正をオンにしました', aiCleanOffToast:'🤖 AI 補正をオフにしました', aiConnRow:'🔗 AI 接続', aiConnMine:'自分のキーで接続中', aiConnAuto:'自動接続', aiConnNeed:'AI 接続が必要', aiConnectNeed:'🔗 キーが必要', aiConnectNeedToast:'AI 機能には無料キーが必要です', aiConnectNote:'翻訳はキーなしでも使えます · キーはこの端末だけに保存されます', aiConnectHint:'いつでも ⚙️ 設定 から再接続できます', aiConnectTitle:'🔗 無料 AI 接続', aiConnectDesc:'AI 機能には無料の Gemini キーが必要です。1分で終わります。', aiConnectDescApp:'自分の Gemini キーを入れると AI を自分のキーで使えます（自動接続も使えます）', aiConnectStep1:'① 下の「無料キーを作る」を押して Google AI Studio を開きます', aiConnectStep2:'② 「API キーを作成」を押してキーをコピーします', aiConnectStep3:'③ ここに貼り付けて「接続確認」を押します', aiConnectMake:'🔑 無料キーを作る', aiConnectPaste:'📋 貼り付け', aiConnectCheck:'接続確認', aiConnectLater:'あとで', aiConnectClear:'🗑️ 自分のキーを削除', aiConnectChecking:'⏳ キーを確認しています…', aiConnectDone:'✅ 接続しました！AI はあなたのキーを使います', aiConnectNoKey:'先にキーを貼り付けてください', aiConnectBad:'キーを確認してください', aiConnectOkToast:'接続しました！', aiConnectPasted:'📋 貼り付けました · 接続確認を押してください', aiConnectPasteFail:'貼り付けできません · 欄を長押しして貼り付けてください', aiConnectCleared:'キーを削除しました · 自動接続で続けます', aiConnectPh:'ここにキーを貼り付けてください'
 },
-    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语'
+    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', help:'📖', helpLabel:'使用说明', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语', aiCleanChipOn:'🤖 开', aiCleanChipOff:'🤖 关', aiCleanOnToast:'🤖 已开启 AI 润色', aiCleanOffToast:'🤖 已关闭 AI 润色', aiConnRow:'🔗 连接 AI', aiConnMine:'正在使用我的密钥', aiConnAuto:'自动连接', aiConnNeed:'需要连接 AI', aiConnectNeed:'🔗 需要密钥', aiConnectNeedToast:'AI 功能需要免费密钥', aiConnectNote:'没有密钥也能翻译 · 密钥只保存在这台手机上', aiConnectHint:'随时可以在 ⚙️ 设置 中重新连接', aiConnectTitle:'🔗 免费连接 AI', aiConnectDesc:'AI 功能需要免费的 Gemini 密钥。大约 1 分钟。', aiConnectDescApp:'填入你自己的 Gemini 密钥即可用你的密钥使用 AI（也可以自动连接）', aiConnectStep1:'① 点下面的“创建免费密钥”打开 Google AI Studio', aiConnectStep2:'② 点“创建 API 密钥”并复制密钥', aiConnectStep3:'③ 粘贴到这里后点“检查连接”', aiConnectMake:'🔑 创建免费密钥', aiConnectPaste:'📋 粘贴', aiConnectCheck:'检查连接', aiConnectLater:'以后再说', aiConnectClear:'🗑️ 删除我的密钥', aiConnectChecking:'⏳ 正在检查密钥…', aiConnectDone:'✅ 已连接！AI 现在使用你的密钥', aiConnectNoKey:'请先粘贴密钥', aiConnectBad:'请检查密钥', aiConnectOkToast:'已连接！', aiConnectPasted:'📋 已粘贴 · 请点检查连接', aiConnectPasteFail:'粘贴失败 · 请长按输入框粘贴', aiConnectCleared:'已删除密钥 · 继续使用自动连接', aiConnectPh:'请把密钥粘贴在这里'
 },
-    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi'
+    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', help:'📖', helpLabel:'Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi', aiCleanChipOn:'🤖 Bật', aiCleanChipOff:'🤖 Tắt', aiCleanOnToast:'🤖 Đã bật sửa lời bằng AI', aiCleanOffToast:'🤖 Đã tắt sửa lời bằng AI', aiConnRow:'🔗 Kết nối AI', aiConnMine:'Đang dùng khóa của tôi', aiConnAuto:'Tự động kết nối', aiConnNeed:'Cần kết nối AI', aiConnectNeed:'🔗 Cần khóa', aiConnectNeedToast:'Tính năng AI cần khóa miễn phí', aiConnectNote:'Dịch vẫn dùng được khi không có khóa · khóa chỉ lưu trên máy này', aiConnectHint:'Có thể kết nối lại bất cứ lúc nào trong ⚙️ Cài đặt', aiConnectTitle:'🔗 Kết nối AI miễn phí', aiConnectDesc:'Tính năng AI cần khóa Gemini miễn phí. Chỉ mất khoảng 1 phút.', aiConnectDescApp:'Nhập khóa Gemini của bạn để dùng AI bằng khóa của mình (vẫn có thể dùng tự động kết nối)', aiConnectStep1:'① Nhấn “Tạo khóa miễn phí” bên dưới để mở Google AI Studio', aiConnectStep2:'② Nhấn “Tạo API key” rồi sao chép khóa', aiConnectStep3:'③ Dán vào đây rồi nhấn “Kiểm tra kết nối”', aiConnectMake:'🔑 Tạo khóa miễn phí', aiConnectPaste:'📋 Dán', aiConnectCheck:'Kiểm tra kết nối', aiConnectLater:'Để sau', aiConnectClear:'🗑️ Xóa khóa của tôi', aiConnectChecking:'⏳ Đang kiểm tra khóa…', aiConnectDone:'✅ Đã kết nối! AI giờ dùng khóa của bạn', aiConnectNoKey:'Hãy dán khóa trước', aiConnectBad:'Vui lòng kiểm tra khóa', aiConnectOkToast:'Đã kết nối!', aiConnectPasted:'📋 Đã dán · hãy nhấn Kiểm tra kết nối', aiConnectPasteFail:'Không dán được · nhấn giữ ô rồi dán', aiConnectCleared:'Đã xóa khóa · tiếp tục dùng tự động kết nối', aiConnectPh:'Dán khóa của bạn ở đây'
+},
+    es: {pro:'💎 Upgrade', map:'🗺️ Mapa', help:'📖', helpLabel:'Ayuda', clear:'Borrar', hold:'Mantén para hablar', lock:'🔒 Fijar', cam:'📷 Cámara', img:'🖼️ Traducir foto', ai:'🤖 Guía IA', mid:'🔄 Cambiar turno', speak:'🔊 Leer', speakOn:'🔊 Leyendo', copy:'Copiar', outEmpty:'La traducción aparece aquí', phTitle:'Frases útiles · Toca para traducir', phIn:'Añade tu frase (p. ej. Sin cilantro)', phAdd:'+ Guardar', phClr:'Borrar todo', recTitle:'Reciente', wait:'Espera', spd:'Velocidad', autoOff:'🔁 Diálogo automático (No)', autoOn:'🔁 Automático (Sí) Escuchando', readOn:'🔊 Lectura automática · Sí', readOff:'🔇 Lectura automática no', inPh:'Habla o escribe aquí', autoDet:'Detección automática', pickSrc:'Hablar en...', pickTgt:'Traducir a...', speakSuf:'Habla', manualTag:'(Manual)', travel:'Viaje preparado', offline:'Sin conexión', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurante', catTravel:'🗺️ Lugares', catDaily:'💬 Diario', phCustom:'Mis frases', aiCleanChipOn:'🤖 Sí', aiCleanChipOff:'🤖 No', aiCleanOnToast:'🤖 Corrección IA activada', aiCleanOffToast:'🤖 Corrección IA desactivada', aiConnRow:'🔗 Conexión IA', aiConnMine:'Usando mi clave', aiConnAuto:'Conexión automática', aiConnNeed:'Falta la clave IA', aiConnectNeed:'🔗 Falta la clave', aiConnectNeedToast:'Las funciones IA necesitan una clave gratis', aiConnectNote:'La traducción funciona sin clave · la clave solo queda en este teléfono', aiConnectHint:'Puedes reconectar cuando quieras en ⚙️ Ajustes', aiConnectTitle:'🔗 Conectar IA gratis', aiConnectDesc:'Las funciones IA necesitan tu clave gratuita de Google Gemini. Tarda un minuto.', aiConnectDescApp:'Añade tu clave de Gemini para usar la IA con ella (la conexión automática también sirve)', aiConnectStep1:'① Toca «Crear una clave gratis» abajo para abrir Google AI Studio', aiConnectStep2:'② Toca «Crear clave de API» y copia la clave', aiConnectStep3:'③ Pégala aquí y toca «Comprobar conexión»', aiConnectMake:'🔑 Crear una clave gratis', aiConnectPaste:'📋 Pegar', aiConnectCheck:'Comprobar conexión', aiConnectLater:'Luego', aiConnectClear:'🗑️ Borrar mi clave', aiConnectChecking:'⏳ Comprobando la clave…', aiConnectDone:'✅ ¡Conectado! La IA usa tu clave', aiConnectNoKey:'Pega tu clave primero', aiConnectBad:'Revisa la clave', aiConnectOkToast:'¡Conectado!', aiConnectPasted:'📋 Pegado · ahora toca Comprobar conexión', aiConnectPasteFail:'No se pudo pegar · mantén pulsado el campo para pegar', aiConnectCleared:'Clave borrada · seguimos con la conexión automática', aiConnectPh:'Pega tu clave aquí'
 },
     ru: {pro:'💎 Upgrade', map:'🗺️ Карта', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
 }
   };
+
+  /* ==== v160 all-ui i18n — tests/i18n_all_ui_v160.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "맨 위에 국가 지정해서 앱 언어를 바꿨는데 안 바뀌는 것들이 있어.
+                            지도는 어쩔 수 없는 것 같기도 하고"
+       · 구글 지도 타일 안의 동네·도로 이름은 구글 몫이라 그대로지만,
+         우리 앱의 버튼 · 제목 · 안내 · placeholder 는 v152~v159 에서 새로 생긴 것까지
+         7개 국어(ko · en · ja · zh · th · vi · es)로 전부 바뀐다.
+       · V160_T = 한 키에 7개 국어를 나란히 적은 사전 (ko 는 원래 화면 글자 그대로)
+       · v160T(key, 돌려줄말) = 지금 화면 언어의 글자. 사전에 없으면 넘겨준 말(기본 한국어)
+       · v160ApplyExtraUi() = applyUiLang() 끝에서 부른다. 정적 DOM + 동적 목록(택시·대사관·장부·녹음)을 다시 그린다
+     ko 일 때는 v160T 가 사전의 ko 값을 그대로 돌려주므로 기존 한국어 화면은 한 글자도 바뀌지 않는다. */
+  var V160_T = {
+    taxiBtn:{ko:'🚕 택시', en:'🚕 Taxi', ja:'🚕 タクシー', zh:'🚕 出租车', th:'🚕 แท็กซี่', vi:'🚕 Taxi', es:'🚕 Taxi'},
+    taxiBtnTitle:{ko:'🚕 택시 부르기 · 지금 나라 택시 앱을 바로 열어요', en:'🚕 Call a taxi · opens the taxi app for this country', ja:'🚕 タクシーを呼ぶ · 今の国のタクシーアプリを開きます', zh:'🚕 叫出租车 · 直接打开所在国家的打车应用', th:'🚕 เรียกแท็กซี่ · เปิดแอปแท็กซี่ของประเทศนี้ให้เลย', vi:'🚕 Gọi taxi · mở ngay ứng dụng taxi của nước này', es:'🚕 Pedir un taxi · abre la app de taxi de este país'},
+    taxiBtnAria:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
+    shLeft:{ko:'대화', en:'Talk', ja:'会話', zh:'对话', th:'สนทนา', vi:'Trò chuyện', es:'Hablar'},
+    shLeftAria:{ko:'왼쪽에서 오른쪽으로 밀면 AI 음성 대화 · 눌러도 열려요', en:'Swipe left to right for AI voice talk · tap to open', ja:'左から右へスワイプで AI 音声会話 · タップでも開きます', zh:'从左向右滑动进入 AI 语音对话 · 点一下也能打开', th:'ปัดซ้ายไปขวาเพื่อคุยด้วยเสียง AI · แตะก็เปิดได้', vi:'Vuốt trái sang phải để trò chuyện bằng giọng nói AI · chạm cũng mở', es:'Desliza de izquierda a derecha para hablar con IA · toca para abrir'},
+    shLeftTitle:{ko:'왼쪽에서 오른쪽으로 밀거나 눌러서 🎙️ AI 음성 대화', en:'Swipe or tap to open 🎙️ AI voice talk', ja:'スワイプかタップで 🎙️ AI 音声会話', zh:'滑动或点击打开 🎙️ AI 语音对话', th:'ปัดหรือแตะเพื่อเปิด 🎙️ คุยด้วยเสียง AI', vi:'Vuốt hoặc chạm để mở 🎙️ Trò chuyện giọng nói AI', es:'Desliza o toca para abrir 🎙️ Conversación por voz con IA'},
+    shRight:{ko:'교통', en:'Transport', ja:'交通', zh:'交通', th:'เดินทาง', vi:'Đi lại', es:'Transporte'},
+    shRightAria:{ko:'나라별 교통·예약', en:'Transport and booking by country', ja:'国ごとの交通・予約', zh:'各国交通与预订', th:'การเดินทาง·จองตามประเทศ', vi:'Đi lại và đặt chỗ theo nước', es:'Transporte y reservas por país'},
+    shRightTitle:{ko:'오른쪽에서 왼쪽으로 밀거나 눌러서 🚆 나라별 교통·예약', en:'Swipe or tap to open 🚆 transport and booking by country', ja:'スワイプかタップで 🚆 国ごとの交通・予約', zh:'滑动或点击打开 🚆 各国交通与预订', th:'ปัดหรือแตะเพื่อเปิด 🚆 การเดินทาง·จองตามประเทศ', vi:'Vuốt hoặc chạm để mở 🚆 Đi lại và đặt chỗ theo nước', es:'Desliza o toca para abrir 🚆 Transporte y reservas por país'},
+    setTitle:{ko:'⚙️ 설정', en:'⚙️ Settings', ja:'⚙️ 設定', zh:'⚙️ 设置', th:'⚙️ ตั้งค่า', vi:'⚙️ Cài đặt', es:'⚙️ Ajustes'},
+    setLead:{ko:'말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.', en:'It translates what it understood in clean words, not your exact sounds.', ja:'言ったとおりではなく、聞き取った内容を整えて翻訳します。', zh:'不是照字面，而是听清后整理再翻译。', th:'แปลจากสิ่งที่ฟังเข้าใจและเรียบเรียงให้ ไม่ใช่ตามเสียงที่พูดทุกคำ', vi:'Dịch theo điều đã nghe hiểu và sắp xếp lại, không phải từng âm đã nói', es:'Traduce lo que entendió, bien ordenado, y no las palabras exactas.'},
+    cleanOn:{ko:'🩹 말 보정 · 켜짐', en:'🩹 Speech polish · On', ja:'🩹 発話補正 · オン', zh:'🩹 语音整理 · 开', th:'🩹 ปรับคำพูด · เปิด', vi:'🩹 Sửa lời nói · Bật', es:'🩹 Pulir el habla · Sí'},
+    cleanOff:{ko:'🩹 말 보정 · 꺼짐', en:'🩹 Speech polish · Off', ja:'🩹 発話補正 · オフ', zh:'🩹 语音整理 · 关', th:'🩹 ปรับคำพูด · ปิด', vi:'🩹 Sửa lời nói · Tắt', es:'🩹 Pulir el habla · No'},
+    cleanDesc:{ko:'음…·어…·그… 같은 군더더기와 같은 말 두 번을 지우고, 자주 쓰는 말과 비슷하게 들린 문장은 그 문장으로 맞춰요. 숫자·이름·뜻은 건드리지 않아요.', en:'It removes fillers and repeated words and matches a similar phrase you use often. Numbers, names and meaning stay untouched.', ja:'「えーと」「あの」などの不要語や二度言いを消し、よく使うフレーズに近い文はその文に合わせます。数字・名前・意味は変えません。', zh:'去掉“嗯…”“那个…”这类口癖和重复的话，听到与常用语相近的句子就按那句整理。数字、名字和意思不动。', th:'ตัดคำฟุ่มเฟือยและคำที่พูดซ้ำ แล้วปรับประโยคที่ฟังคล้ายประโยคที่ใช้บ่อยให้ตรงกัน ไม่แตะตัวเลข ชื่อ และความหมาย', vi:'Bỏ từ thừa và câu lặp, câu nghe giống cụm hay dùng thì chỉnh theo cụm đó. Không đụng số, tên và ý nghĩa.', es:'Quita muletillas y palabras repetidas, y ajusta la frase a una que uses a menudo. No toca números, nombres ni el sentido.'},
+    aiCleanOn:{ko:'🤖 AI로 말 고쳐서 번역 · 켜짐', en:'🤖 AI rewrites before translating · On', ja:'🤖 AI が整えてから翻訳 · オン', zh:'🤖 先由 AI 改写再翻译 · 开', th:'🤖 ให้ AI แก้คำก่อนแปล · เปิด', vi:'🤖 AI sửa lời rồi dịch · Bật', es:'🤖 La IA reescribe antes de traducir · Sí'},
+    aiCleanOff:{ko:'🤖 AI로 말 고쳐서 번역 · 꺼짐', en:'🤖 AI rewrites before translating · Off', ja:'🤖 AI が整えてから翻訳 · オフ', zh:'🤖 先由 AI 改写再翻译 · 关', th:'🤖 ให้ AI แก้คำก่อนแปล · ปิด', vi:'🤖 AI sửa lời rồi dịch · Tắt', es:'🤖 La IA reescribe antes de traducir · No'},
+    aiCleanDesc:{ko:'번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.', en:'The AI rewrites it into one sentence before translating. It uses AI quota · turn it off to polish on the phone only.', ja:'翻訳の前に AI が一文に整えます。AI 使用量を使います · オフなら端末内の補正だけします。', zh:'翻译前由 AI 改写成一句话。会消耗 AI 用量 · 关闭后只在手机内整理。', th:'AI จะเรียบเรียงเป็นประโยคเดียวก่อนแปล ใช้โควตา AI · ปิดแล้วจะปรับในเครื่องเท่านั้น', vi:'AI sửa thành một câu trước khi dịch. Có tính lượt dùng AI · tắt thì chỉ sửa trong máy.', es:'La IA lo deja en una frase antes de traducir. Consume cuota de IA · si lo apagas, solo se pule en el teléfono.'},
+    fxTitle:{ko:'💱 환율·통화', en:'💱 Exchange rate · Currency', ja:'💱 為替・通貨', zh:'💱 汇率·货币', th:'💱 อัตราแลกเปลี่ยน·สกุลเงิน', vi:'💱 Tỷ giá · Tiền tệ', es:'💱 Cambio · Moneda'},
+    fxHome:{ko:'내 통화', en:'My currency', ja:'自国の通貨', zh:'我的货币', th:'สกุลเงินของฉัน', vi:'Tiền của tôi', es:'Mi moneda'},
+    fxLocal:{ko:'현지 통화', en:'Local currency', ja:'現地通貨', zh:'当地货币', th:'สกุลเงินท้องถิ่น', vi:'Tiền địa phương', es:'Moneda local'},
+    fxManualPh:{ko:'수동 환율', en:'Manual rate', ja:'手動レート', zh:'手动汇率', th:'อัตราที่กำหนดเอง', vi:'Tỷ giá tự nhập', es:'Cambio manual'},
+    fxSave:{ko:'저장', en:'Save', ja:'保存', zh:'保存', th:'บันทึก', vi:'Lưu', es:'Guardar'},
+    fxReset:{ko:'공식 환율', en:'Official rate', ja:'公式レート', zh:'官方汇率', th:'อัตราทางการ', vi:'Tỷ giá chính thức', es:'Cambio oficial'},
+    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    xClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
+    mapPh:{ko:'장소 검색 (예: 방콕 역, 약국)', en:'Search a place (e.g. Bangkok station, pharmacy)', ja:'場所を検索（例: バンコク駅、薬局）', zh:'搜索地点（例：曼谷站、药店）', th:'ค้นหาสถานที่ (เช่น สถานีกรุงเทพ, ร้านขายยา)', vi:'Tìm địa điểm (v.d. ga Bangkok, hiệu thuốc)', es:'Buscar un lugar (p. ej. estación de Bangkok, farmacia)'},
+    mapVoiceTitle:{ko:'말로 검색', en:'Search by voice', ja:'音声で検索', zh:'用语音搜索', th:'ค้นหาด้วยเสียง', vi:'Tìm bằng giọng nói', es:'Buscar por voz'},
+    mapSearch:{ko:'검색', en:'Search', ja:'検索', zh:'搜索', th:'ค้นหา', vi:'Tìm', es:'Buscar'},
+    mapCloseTitle:{ko:'지도 닫기', en:'Close map', ja:'地図を閉じる', zh:'关闭地图', th:'ปิดแผนที่', vi:'Đóng bản đồ', es:'Cerrar el mapa'},
+    mapVoiceLang:{ko:'지도 음성 언어', en:'Map voice language', ja:'地図の音声言語', zh:'地图语音语言', th:'ภาษาพูดของแผนที่', vi:'Ngôn ngữ nói của bản đồ', es:'Idioma de voz del mapa'},
+    mapLoc:{ko:'📍 내 위치', en:'📍 My location', ja:'📍 現在地', zh:'📍 我的位置', th:'📍 ตำแหน่งฉัน', vi:'📍 Vị trí của tôi', es:'📍 Mi ubicación'},
+    mapLocTitle:{ko:'내 위치로 이동', en:'Go to my location', ja:'現在地へ移動', zh:'移动到我的位置', th:'ไปที่ตำแหน่งของฉัน', vi:'Đến vị trí của tôi', es:'Ir a mi ubicación'},
+    mapNav:{ko:'🧭 길찾기', en:'🧭 Directions', ja:'🧭 経路案内', zh:'🧭 导航', th:'🧭 นำทาง', vi:'🧭 Dẫn đường', es:'🧭 Cómo llegar'},
+    mapNavTitle:{ko:'구글 지도 길찾기', en:'Directions in Google Maps', ja:'Google マップで経路案内', zh:'谷歌地图导航', th:'นำทางใน Google Maps', vi:'Dẫn đường bằng Google Maps', es:'Cómo llegar en Google Maps'},
+    tripRoute:{ko:'🗺️ 오늘 동선 구글 지도로 보기', en:'🗺️ Today route on Google Maps', ja:'🗺️ 今日の足取りを Google マップで', zh:'🗺️ 在谷歌地图看今天的路线', th:'🗺️ ดูเส้นทางวันนี้ใน Google Maps', vi:'🗺️ Xem lộ trình hôm nay trên Google Maps', es:'🗺️ Ruta de hoy en Google Maps'},
+    tripRouteTitle:{ko:'오늘 기록한 GPS 지점을 구글 지도 경로로 열기', en:'Open today GPS points as a Google Maps route', ja:'今日記録した GPS 地点を Google マップの経路で開く', zh:'把今天记录的 GPS 地点作为谷歌地图路线打开', th:'เปิดจุด GPS ที่บันทึกวันนี้เป็นเส้นทาง Google Maps', vi:'Mở các điểm GPS hôm nay thành lộ trình Google Maps', es:'Abrir los puntos GPS de hoy como ruta en Google Maps'},
+    tripCount:{ko:'오늘 기록 {n}곳', en:'{n} places today', ja:'今日 {n} か所', zh:'今天 {n} 处', th:'วันนี้ {n} จุด', vi:'Hôm nay {n} điểm', es:'{n} lugares hoy'},
+    tripClear:{ko:'지우기', en:'Clear', ja:'消す', zh:'清除', th:'ล้าง', vi:'Xóa', es:'Borrar'},
+    tripClearTitle:{ko:'오늘 동선 기록 지우기', en:'Clear today route record', ja:'今日の足取り記録を消す', zh:'清除今天的路线记录', th:'ล้างบันทึกเส้นทางวันนี้', vi:'Xóa lộ trình hôm nay', es:'Borrar el registro de la ruta de hoy'},
+    aiTitle:{ko:'🧳 여행 비서', en:'🧳 Travel assistant', ja:'🧳 旅行アシスタント', zh:'🧳 旅行助手', th:'🧳 ผู้ช่วยท่องเที่ยว', vi:'🧳 Trợ lý du lịch', es:'🧳 Asistente de viaje'},
+    aiSettingsTitle:{ko:'AI 설정', en:'AI settings', ja:'AI 設定', zh:'AI 设置', th:'ตั้งค่า AI', vi:'Cài đặt AI', es:'Ajustes de IA'},
+    aiContext:{ko:'사진을 찍거나 앨범에서 고르면 여행에 필요한 설명을 음성으로 자세히 해드려요.', en:'Take a photo or pick one from the album and it explains what you need for the trip, out loud.', ja:'写真を撮るかアルバムから選ぶと、旅行に必要な説明を音声で詳しく案内します。', zh:'拍照或从相册选择，就会用语音详细说明旅行需要知道的。', th:'ถ่ายรูปหรือเลือกจากอัลบั้ม แล้วจะอธิบายสิ่งที่ต้องรู้สำหรับการเที่ยวให้ฟังอย่างละเอียด', vi:'Chụp ảnh hoặc chọn từ album, ứng dụng sẽ đọc giải thích cần cho chuyến đi', es:'Haz una foto o elige una del álbum y te explica en voz alta lo que necesitas para el viaje.'},
+    aiSetupHint:{ko:'AI는 자동 연결되어 있어요. 그냥 카메라 · 앨범 · 라이브를 쓰면 돼요. 내 Gemini · Cloudflare 키로 바꾸고 싶을 때만 아래에 키를 넣으세요.', en:'AI is connected automatically. Just use Camera, Album or Live. Add a key below only if you want to use your own Gemini or Cloudflare key.', ja:'AI は自動接続されています。カメラ・アルバム・ライブを使うだけです。自分の Gemini・Cloudflare キーに変えたいときだけ下に入れてください。', zh:'AI 已自动连接。直接用相机、相册、实时即可。只有想换成自己的 Gemini·Cloudflare 密钥时才在下面填写。', th:'AI เชื่อมต่ออัตโนมัติแล้ว ใช้กล้อง · อัลบั้ม · ไลฟ์ได้เลย ใส่คีย์ด้านล่างเฉพาะเมื่ออยากใช้คีย์ Gemini · Cloudflare ของตัวเอง', vi:'AI đã tự động kết nối. Chỉ cần dùng Máy ảnh · Album · Trực tiếp. Chỉ nhập khóa bên dưới khi muốn dùng khóa Gemini · Cloudflare của bạn.', es:'La IA ya está conectada. Usa Cámara, Álbum o En vivo. Solo pon una clave abajo si quieres usar tu clave de Gemini o Cloudflare.'},
+    aiMenu:{ko:'🍽️ 메뉴판 사진찍기', en:'🍽️ Photo the menu', ja:'🍽️ メニューを撮る', zh:'🍽️ 拍菜单', th:'🍽️ ถ่ายรูปเมนู', vi:'🍽️ Chụp thực đơn', es:'🍽️ Fotografiar el menú'},
+    aiReceipt:{ko:'🧾 영수증 사진찍기', en:'🧾 Photo the receipt', ja:'🧾 レシートを撮る', zh:'🧾 拍收据', th:'🧾 ถ่ายรูปใบเสร็จ', vi:'🧾 Chụp hóa đơn', es:'🧾 Fotografiar el recibo'},
+    aiCam:{ko:'카메라', en:'Camera', ja:'カメラ', zh:'相机', th:'กล้อง', vi:'Máy ảnh', es:'Cámara'},
+    aiAlbum:{ko:'앨범', en:'Album', ja:'アルバム', zh:'相册', th:'อัลบั้ม', vi:'Album', es:'Álbum'},
+    aiLive:{ko:'라이브', en:'Live', ja:'ライブ', zh:'实时', th:'ไลฟ์', vi:'Trực tiếp', es:'En vivo'},
+    aiLedger:{ko:'🧾 지출 합산 보기', en:'🧾 See spending total', ja:'🧾 支出の合計を見る', zh:'🧾 查看支出合计', th:'🧾 ดูยอดรวมรายจ่าย', vi:'🧾 Xem tổng chi tiêu', es:'🧾 Ver el total de gastos'},
+    aiRipoff:{ko:'💸 바가지 판독기', en:'💸 Rip-off checker', ja:'💸 ぼったくり判定', zh:'💸 宰客判断', th:'💸 ตรวจราคาโดนโก่ง', vi:'💸 Kiểm tra giá hớ', es:'💸 Detector de abusos'},
+    aiSos:{ko:'🆘 긴급 · 대사관 연락처', en:'🆘 Emergency · Embassy contacts', ja:'🆘 緊急・大使館の連絡先', zh:'🆘 紧急·大使馆联系方式', th:'🆘 ฉุกเฉิน · เบอร์สถานทูต', vi:'🆘 Khẩn cấp · Liên hệ đại sứ quán', es:'🆘 Emergencia · Contactos de la embajada'},
+    aiClear:{ko:'✕ 사진·메뉴 지우기', en:'✕ Clear photo and menu', ja:'✕ 写真・メニューを消す', zh:'✕ 清除照片和菜单', th:'✕ ล้างรูปและเมนู', vi:'✕ Xóa ảnh và thực đơn', es:'✕ Borrar foto y menú'},
+    aiLiveExplain:{ko:'👀 지금 화면 설명', en:'👀 Explain this view', ja:'👀 今の画面を説明', zh:'👀 说明现在的画面', th:'👀 อธิบายภาพตอนนี้', vi:'👀 Giải thích cảnh này', es:'👀 Explicar esta vista'},
+    aiLiveStop:{ko:'✕ 끄기', en:'✕ Stop', ja:'✕ 止める', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Tắt', es:'✕ Parar'},
+    aiSpeak:{ko:'🔊 다시 듣기', en:'🔊 Listen again', ja:'🔊 もう一度聞く', zh:'🔊 再听一遍', th:'🔊 ฟังอีกครั้ง', vi:'🔊 Nghe lại', es:'🔊 Escuchar otra vez'},
+    aiStop:{ko:'🔇 멈추기', en:'🔇 Stop', ja:'🔇 停止', zh:'🔇 停止', th:'🔇 หยุด', vi:'🔇 Dừng', es:'🔇 Detener'},
+    aiMicAsk:{ko:'🎤 음성으로 추가 질문하기', en:'🎤 Ask another question by voice', ja:'🎤 音声で追加の質問', zh:'🎤 用语音继续提问', th:'🎤 ถามเพิ่มด้วยเสียง', vi:'🎤 Hỏi thêm bằng giọng nói', es:'🎤 Preguntar otra cosa por voz'},
+    aiPh:{ko:'궁금한 점을 말하거나 적어 주세요', en:'Say or type your question', ja:'気になることを話すか書いてください', zh:'说出或写下你的疑问', th:'พูดหรือพิมพ์สิ่งที่อยากถาม', vi:'Nói hoặc gõ điều bạn muốn hỏi', es:'Di o escribe tu pregunta'},
+    ask:{ko:'질문', en:'Ask', ja:'質問', zh:'提问', th:'ถาม', vi:'Hỏi', es:'Preguntar'},
+    mapShow:{ko:'🗺️ 지도에서 보기', en:'🗺️ Show on map', ja:'🗺️ 地図で見る', zh:'🗺️ 在地图上查看', th:'🗺️ ดูในแผนที่', vi:'🗺️ Xem trên bản đồ', es:'🗺️ Ver en el mapa'},
+    aiAnsIdle:{ko:'사진을 올리면 자동으로 설명이 나와요.', en:'Add a photo and the explanation appears here.', ja:'写真を上げると説明が自動で出ます。', zh:'上传照片就会自动出现说明。', th:'อัปโหลดรูปแล้วคำอธิบายจะขึ้นเอง', vi:'Đưa ảnh lên là giải thích hiện ra tự động.', es:'Sube una foto y la explicación aparece aquí.'},
+    rcHead:{ko:'🧾 영수증에서 읽은 지출 — 확인하고 고친 뒤 저장하세요', en:'🧾 Spending read from the receipt — check it, fix it, then save', ja:'🧾 レシートから読んだ支出 — 確認して直してから保存', zh:'🧾 从收据读到的支出 — 确认修改后保存', th:'🧾 รายจ่ายที่อ่านจากใบเสร็จ — ตรวจและแก้ก่อนบันทึก', vi:'🧾 Chi tiêu đọc từ hóa đơn — kiểm tra, sửa rồi lưu', es:'🧾 Gasto leído del recibo — revísalo, corrígelo y guarda'},
+    shopName:{ko:'가게 이름', en:'Shop name', ja:'店の名前', zh:'店名', th:'ชื่อร้าน', vi:'Tên cửa hàng', es:'Nombre de la tienda'},
+    cur:{ko:'통화', en:'Currency', ja:'通貨', zh:'货币', th:'สกุลเงิน', vi:'Tiền tệ', es:'Moneda'},
+    amount:{ko:'금액', en:'Amount', ja:'金額', zh:'金额', th:'จำนวนเงิน', vi:'Số tiền', es:'Importe'},
+    itemsSum:{ko:'품목 요약', en:'Items summary', ja:'品目のまとめ', zh:'品项摘要', th:'สรุปรายการ', vi:'Tóm tắt món', es:'Resumen de artículos'},
+    itemsPh:{ko:'무엇을 샀는지', en:'What you bought', ja:'何を買ったか', zh:'买了什么', th:'ซื้ออะไรมาบ้าง', vi:'Đã mua gì', es:'Qué compraste'},
+    date:{ko:'날짜', en:'Date', ja:'日付', zh:'日期', th:'วันที่', vi:'Ngày', es:'Fecha'},
+    rcItemsHead:{ko:'✅ 품목을 체크하면 그 합계로 계산해요', en:'✅ Tick items and the total uses their sum', ja:'✅ 品目にチェックすると、その合計で計算します', zh:'✅ 勾选品项就按它们的合计计算', th:'✅ ติ๊กรายการที่ต้องการ แล้วคิดจากยอดรวมของรายการนั้น', vi:'✅ Tích món thì tính theo tổng các món đó', es:'✅ Marca artículos y el total usa su suma'},
+    rcSave:{ko:'💾 지출 장부에 합산 저장', en:'💾 Save to the spending ledger', ja:'💾 支出帳簿に合算して保存', zh:'💾 合计保存到支出账本', th:'💾 บันทึกรวมลงสมุดรายจ่าย', vi:'💾 Lưu vào sổ chi tiêu', es:'💾 Guardar en el libro de gastos'},
+    rcCancel:{ko:'✕ 취소', en:'✕ Cancel', ja:'✕ やめる', zh:'✕ 取消', th:'✕ ยกเลิก', vi:'✕ Hủy', es:'✕ Cancelar'},
+    myCur:{ko:'내 통화', en:'My currency', ja:'自国の通貨', zh:'我的货币', th:'สกุลเงินของฉัน', vi:'Tiền của tôi', es:'Mi moneda'},
+    noFx:{ko:'환율을 몰라 내 통화로는 계산하지 못했어요', en:'No exchange rate, so it cannot show my currency', ja:'レートが分からないため自国の通貨では計算できません', zh:'不知道汇率，无法换算成我的货币', th:'ไม่ทราบอัตราแลกเปลี่ยน จึงคำนวณเป็นสกุลเงินของฉันไม่ได้', vi:'Không có tỷ giá nên chưa tính được sang tiền của tôi', es:'Sin tipo de cambio, no se puede pasar a mi moneda'},
+    rcPicked:{ko:'✅ {n}개 체크', en:'✅ {n} ticked', ja:'✅ {n} 件チェック', zh:'✅ 已勾选 {n} 项', th:'✅ เลือก {n} รายการ', vi:'✅ Đã chọn {n} món', es:'✅ {n} marcados'},
+    rcAllTotal:{ko:'전체 금액 {v}', en:'Total {v}', ja:'合計 {v}', zh:'全部金额 {v}', th:'ยอดรวม {v}', vi:'Tổng cộng {v}', es:'Total {v}'},
+    ldTitle:{ko:'🧾 지출 합산', en:'🧾 Spending total', ja:'🧾 支出の合計', zh:'🧾 支出合计', th:'🧾 ยอดรวมรายจ่าย', vi:'🧾 Tổng chi tiêu', es:'🧾 Total de gastos'},
+    ldSelDel:{ko:'☑️ 선택 지우기', en:'☑️ Delete selected', ja:'☑️ 選択を消す', zh:'☑️ 删除所选', th:'☑️ ลบที่เลือก', vi:'☑️ Xóa mục đã chọn', es:'☑️ Borrar seleccionados'},
+    ldAllDel:{ko:'🗑️ 모두 지우기', en:'🗑️ Delete all', ja:'🗑️ すべて消す', zh:'🗑️ 全部删除', th:'🗑️ ลบทั้งหมด', vi:'🗑️ Xóa tất cả', es:'🗑️ Borrar todo'},
+    ldReceipt:{ko:'🧾 영수증 사진찍기', en:'🧾 Photo the receipt', ja:'🧾 レシートを撮る', zh:'🧾 拍收据', th:'🧾 ถ่ายรูปใบเสร็จ', vi:'🧾 Chụp hóa đơn', es:'🧾 Fotografiar el recibo'},
+    ldBack:{ko:'← 돌아가기', en:'← Back', ja:'← 戻る', zh:'← 返回', th:'← กลับ', vi:'← Quay lại', es:'← Volver'},
+    ldEmpty:{ko:'아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요', en:'No spending saved yet · photo a menu or a receipt and it piles up here', ja:'まだ保存した支出はありません · メニューやレシートを撮るとここに貯まります', zh:'还没有保存的支出 · 拍菜单或收据就会累积在这里', th:'ยังไม่มีรายจ่ายที่บันทึก · ถ่ายเมนูหรือใบเสร็จแล้วจะเก็บไว้ที่นี่', vi:'Chưa lưu chi tiêu nào · chụp thực đơn hay hóa đơn là sẽ dồn vào đây', es:'Aún no hay gastos guardados · fotografía un menú o un recibo y se acumulan aquí'},
+    ldZero:{ko:'총 0건', en:'0 items', ja:'合計 0 件', zh:'共 0 条', th:'รวม 0 รายการ', vi:'0 mục', es:'0 registros'},
+    ldCount:{ko:'총 {n}건', en:'{n} items', ja:'合計 {n} 件', zh:'共 {n} 条', th:'รวม {n} รายการ', vi:'{n} mục', es:'{n} registros'},
+    ldDelTitle:{ko:'이 지출 지우기', en:'Delete this expense', ja:'この支出を消す', zh:'删除这条支出', th:'ลบรายจ่ายนี้', vi:'Xóa khoản chi này', es:'Borrar este gasto'},
+    fromMenu:{ko:'🍽️ 메뉴판', en:'🍽️ Menu', ja:'🍽️ メニュー', zh:'🍽️ 菜单', th:'🍽️ เมนู', vi:'🍽️ Thực đơn', es:'🍽️ Menú'},
+    fromReceipt:{ko:'🧾 영수증', en:'🧾 Receipt', ja:'🧾 レシート', zh:'🧾 收据', th:'🧾 ใบเสร็จ', vi:'🧾 Hóa đơn', es:'🧾 Recibo'},
+    shopMenu:{ko:'🍽️ 메뉴', en:'🍽️ Menu', ja:'🍽️ メニュー', zh:'🍽️ 菜单', th:'🍽️ เมนู', vi:'🍽️ Thực đơn', es:'🍽️ Menú'},
+    shopReceipt:{ko:'🧾 영수증', en:'🧾 Receipt', ja:'🧾 レシート', zh:'🧾 收据', th:'🧾 ใบเสร็จ', vi:'🧾 Hóa đơn', es:'🧾 Recibo'},
+    rpTitle:{ko:'💸 바가지 판독기', en:'💸 Rip-off checker', ja:'💸 ぼったくり判定', zh:'💸 宰客判断', th:'💸 ตรวจราคาโดนโก่ง', vi:'💸 Kiểm tra giá hớ', es:'💸 Detector de abusos'},
+    rpHint:{ko:'물건·가격표를 찍거나, 가격을 적어 물어보세요 · 현지 보통 시세와 비교해 드려요', en:'Photo the item or price tag, or type the price · it compares with what locals usually pay', ja:'品物や値札を撮るか、値段を書いて聞いてください · 現地の相場と比べます', zh:'拍下物品或价签，或写下价格询问 · 会与当地正常价格比较', th:'ถ่ายรูปสินค้าหรือป้ายราคา หรือพิมพ์ราคาถามได้ · จะเทียบกับราคาปกติในพื้นที่', vi:'Chụp món đồ hoặc bảng giá, hay gõ giá để hỏi · sẽ so với giá thường ở địa phương', es:'Fotografía el artículo o la etiqueta, o escribe el precio · lo compara con lo que suelen pagar los locales'},
+    rpCam:{ko:'📷 사진 찍기', en:'📷 Take a photo', ja:'📷 写真を撮る', zh:'📷 拍照', th:'📷 ถ่ายรูป', vi:'📷 Chụp ảnh', es:'📷 Hacer una foto'},
+    rpAlbum:{ko:'🖼️ 앨범에서 고르기', en:'🖼️ Pick from album', ja:'🖼️ アルバムから選ぶ', zh:'🖼️ 从相册选择', th:'🖼️ เลือกจากอัลบั้ม', vi:'🖼️ Chọn từ album', es:'🖼️ Elegir del álbum'},
+    rpPh:{ko:'예: 망고 한 봉지 120밧', en:'e.g. a bag of mangoes 120 baht', ja:'例: マンゴー一袋 120バーツ', zh:'例：一袋芒果 120泰铢', th:'เช่น มะม่วงถุงละ 120 บาท', vi:'V.d. một túi xoài 120 baht', es:'P. ej. una bolsa de mangos 120 baht'},
+    rpMic:{ko:'말로 묻기', en:'Ask by voice', ja:'音声で聞く', zh:'用语音询问', th:'ถามด้วยเสียง', vi:'Hỏi bằng giọng nói', es:'Preguntar por voz'},
+    rpAsk:{ko:'판정', en:'Check', ja:'判定', zh:'判断', th:'ตรวจ', vi:'Kiểm tra', es:'Comprobar'},
+    rpSpeak:{ko:'🔊 다시 듣기', en:'🔊 Listen again', ja:'🔊 もう一度聞く', zh:'🔊 再听一遍', th:'🔊 ฟังอีกครั้ง', vi:'🔊 Nghe lại', es:'🔊 Escuchar otra vez'},
+    rpStop:{ko:'🔇 멈추기', en:'🔇 Stop', ja:'🔇 停止', zh:'🔇 停止', th:'🔇 หยุด', vi:'🔇 Dừng', es:'🔇 Detener'},
+    rpOk:{ko:'🟢 적정', en:'🟢 Fair price', ja:'🟢 適正', zh:'🟢 价格合适', th:'🟢 ราคาเหมาะสม', vi:'🟢 Giá hợp lý', es:'🟢 Precio justo'},
+    rpHigh:{ko:'🟡 약간 비쌈', en:'🟡 A bit pricey', ja:'🟡 やや高い', zh:'🟡 略贵', th:'🟡 แพงไปนิด', vi:'🟡 Hơi đắt', es:'🟡 Algo caro'},
+    rpRip:{ko:'🔴 바가지 주의', en:'🔴 Rip-off warning', ja:'🔴 ぼったくり注意', zh:'🔴 小心宰客', th:'🔴 ระวังโดนโก่ง', vi:'🔴 Cảnh báo giá hớ', es:'🔴 Cuidado, abuso'},
+    taxiTitle:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
+    taxiHintHere:{ko:'📍 지금 있는 나라는 {c} 이에요 · 다른 나라를 누르면 그 나라 앱으로 바뀌어요', en:'📍 You are in {c} · tap another country to switch apps', ja:'📍 今いる国は {c} です · 他の国を押すとその国のアプリに変わります', zh:'📍 你现在在{c} · 点其他国家就会换成那里的应用', th:'📍 ตอนนี้คุณอยู่ที่ {c} · แตะประเทศอื่นเพื่อเปลี่ยนแอป', vi:'📍 Bạn đang ở {c} · chạm nước khác để đổi ứng dụng', es:'📍 Estás en {c} · toca otro país para cambiar de app'},
+    taxiHintNoGeo:{ko:'GPS 로 지금 나라를 못 찾았어요 · 아래에서 나라를 골라 주세요', en:'GPS could not find your country · pick one below', ja:'GPS で今の国が見つかりません · 下から国を選んでください', zh:'GPS 没找到所在国家 · 请在下面选择国家', th:'GPS หาประเทศปัจจุบันไม่พบ · เลือกประเทศด้านล่าง', vi:'GPS không tìm ra nước hiện tại · chọn nước bên dưới', es:'El GPS no encontró tu país · elige uno abajo'},
+    taxiPick:{ko:'📍 나라를 골라 주세요 · 지금 있는 나라를 못 찾았어요', en:'📍 Pick a country · could not find where you are', ja:'📍 国を選んでください · 今いる国が見つかりません', zh:'📍 请选择国家 · 没找到你所在的国家', th:'📍 เลือกประเทศ · หาประเทศที่คุณอยู่ไม่พบ', vi:'📍 Chọn một nước · không tìm ra nơi bạn đang ở', es:'📍 Elige un país · no se encontró dónde estás'},
+    taxiShot:{ko:'📸 예약 캡처 · 호텔 사진 불러오기', en:'📸 Load a booking screenshot or hotel photo', ja:'📸 予約のスクショ・ホテル写真を読み込む', zh:'📸 载入预订截图·酒店照片', th:'📸 โหลดภาพจองหรือรูปโรงแรม', vi:'📸 Tải ảnh chụp đặt phòng · ảnh khách sạn', es:'📸 Cargar captura de reserva o foto del hotel'},
+    taxiBig:{ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大显示', th:'📺 ดูแบบใหญ่', vi:'📺 Xem lớn', es:'📺 Ver en grande'},
+    taxiSpeak:{ko:'🔊 읽어 주기', en:'🔊 Read it out', ja:'🔊 読み上げ', zh:'🔊 朗读', th:'🔊 อ่านให้ฟัง', vi:'🔊 Đọc lên', es:'🔊 Leer en voz alta'},
+    taxiMap:{ko:'🗺️ 지도 열기', en:'🗺️ Open the map', ja:'🗺️ 地図を開く', zh:'🗺️ 打开地图', th:'🗺️ เปิดแผนที่', vi:'🗺️ Mở bản đồ', es:'🗺️ Abrir el mapa'},
+    installed:{ko:'✅ 설치됨', en:'✅ Installed', ja:'✅ インストール済み', zh:'✅ 已安装', th:'✅ ติดตั้งแล้ว', vi:'✅ Đã cài', es:'✅ Instalada'},
+    install:{ko:'⬇ 설치', en:'⬇ Install', ja:'⬇ インストール', zh:'⬇ 安装', th:'⬇ ติดตั้ง', vi:'⬇ Cài đặt', es:'⬇ Instalar'},
+    openApp:{ko:'열기 ›', en:'Open ›', ja:'開く ›', zh:'打开 ›', th:'เปิด ›', vi:'Mở ›', es:'Abrir ›'},
+    store:{ko:'스토어 ›', en:'Store ›', ja:'ストア ›', zh:'应用商店 ›', th:'สโตร์ ›', vi:'Cửa hàng ›', es:'Tienda ›'},
+    taxiSay1:{ko:'여기로 가 주세요 · 기사님께 보여 주세요', en:'Please take me here · show this to the driver', ja:'ここへ行ってください · 運転手に見せてください', zh:'请带我去这里 · 给司机看', th:'พาไปที่นี่ · โชว์ให้คนขับดู', vi:'Làm ơn đưa tôi đến đây · đưa cho tài xế xem', es:'Lléveme aquí · muéstreselo al conductor'},
+    taxiSay2:{ko:'얼마예요? 미터기 켜 주세요', en:'How much is it? Please turn on the meter', ja:'いくらですか？メーターを入れてください', zh:'多少钱？请开计价器', th:'เท่าไหร่? กรุณาเปิดมิเตอร์', vi:'Bao nhiêu tiền? Làm ơn bật đồng hồ', es:'¿Cuánto es? Encienda el taxímetro'},
+    taxiScan:{ko:'📷 사진에서 목적지 주소를 찾고 있어요…', en:'📷 Finding the destination address in the photo…', ja:'📷 写真から目的地の住所を探しています…', zh:'📷 正在从照片中寻找目的地地址…', th:'📷 กำลังหาที่อยู่ปลายทางจากรูป…', vi:'📷 Đang tìm địa chỉ điểm đến trong ảnh…', es:'📷 Buscando la dirección de destino en la foto…'},
+    ccTH:{ko:'태국', en:'Thailand', ja:'タイ', zh:'泰国', th:'ไทย', vi:'Thái Lan', es:'Tailandia'},
+    ccJP:{ko:'일본', en:'Japan', ja:'日本', zh:'日本', th:'ญี่ปุ่น', vi:'Nhật Bản', es:'Japón'},
+    ccVN:{ko:'베트남', en:'Vietnam', ja:'ベトナム', zh:'越南', th:'เวียดนาม', vi:'Việt Nam', es:'Vietnam'},
+    ccTW:{ko:'대만', en:'Taiwan', ja:'台湾', zh:'台湾', th:'ไต้หวัน', vi:'Đài Loan', es:'Taiwán'},
+    ccCN:{ko:'중국', en:'China', ja:'中国', zh:'中国', th:'จีน', vi:'Trung Quốc', es:'China'},
+    ccPH:{ko:'필리핀', en:'Philippines', ja:'フィリピン', zh:'菲律宾', th:'ฟิลิปปินส์', vi:'Philippines', es:'Filipinas'},
+    ccSG:{ko:'싱가포르', en:'Singapore', ja:'シンガポール', zh:'新加坡', th:'สิงคโปร์', vi:'Singapore', es:'Singapur'},
+    ccUS:{ko:'미국', en:'United States', ja:'アメリカ', zh:'美国', th:'สหรัฐฯ', vi:'Hoa Kỳ', es:'Estados Unidos'},
+    ccEU:{ko:'유럽', en:'Europe', ja:'ヨーロッパ', zh:'欧洲', th:'ยุโรป', vi:'Châu Âu', es:'Europa'},
+    ccKR:{ko:'한국', en:'Korea', ja:'韓国', zh:'韩国', th:'เกาหลี', vi:'Hàn Quốc', es:'Corea'},
+    subBikeTaxi:{ko:'1순위 · 택시·오토바이 택시', en:'Top pick · taxi and motorbike taxi', ja:'1番 · タクシー・バイクタクシー', zh:'首选 · 出租车·摩托车出租', th:'อันดับ 1 · แท็กซี่·วินมอเตอร์ไซค์', vi:'Ưu tiên · taxi và xe ôm', es:'Primera opción · taxi y mototaxi'},
+    subTaxiCall:{ko:'택시 호출', en:'Taxi hailing', ja:'タクシー配車', zh:'叫出租车', th:'เรียกแท็กซี่', vi:'Gọi taxi', es:'Pedir taxi'},
+    subJpRank:{ko:'1순위 · 일본 택시 호출', en:'Top pick · Japanese taxi hailing', ja:'1番 · 日本のタクシー配車', zh:'首选 · 日本叫车', th:'อันดับ 1 · เรียกแท็กซี่ญี่ปุ่น', vi:'Ưu tiên · gọi taxi Nhật', es:'Primera opción · pedir taxi en Japón'},
+    subBike:{ko:'1순위 · 택시·바이크', en:'Top pick · taxi and bike', ja:'1番 · タクシー・バイク', zh:'首选 · 出租车·摩托', th:'อันดับ 1 · แท็กซี่·มอเตอร์ไซค์', vi:'Ưu tiên · taxi và xe máy', es:'Primera opción · taxi y moto'},
+    subRank1:{ko:'1순위 · 택시 호출', en:'Top pick · taxi hailing', ja:'1番 · タクシー配車', zh:'首选 · 叫出租车', th:'อันดับ 1 · เรียกแท็กซี่', vi:'Ưu tiên · gọi taxi', es:'Primera opción · pedir taxi'},
+    subTwCall:{ko:'대만 택시 호출', en:'Taiwan taxi hailing', ja:'台湾のタクシー配車', zh:'台湾叫车', th:'เรียกแท็กซี่ไต้หวัน', vi:'Gọi taxi Đài Loan', es:'Pedir taxi en Taiwán'},
+    subIntl:{ko:'1순위 · 택시 호출 (해외판)', en:'Top pick · taxi hailing (international)', ja:'1番 · タクシー配車（海外版）', zh:'首选 · 叫车（海外版）', th:'อันดับ 1 · เรียกแท็กซี่ (เวอร์ชันต่างประเทศ)', vi:'Ưu tiên · gọi taxi (bản quốc tế)', es:'Primera opción · pedir taxi (versión internacional)'},
+    subDidiCn:{ko:'중국 안에서 쓰는 디디', en:'DiDi used inside China', ja:'中国国内で使う DiDi', zh:'在中国使用的滴滴', th:'DiDi ที่ใช้ในจีน', vi:'DiDi dùng trong Trung Quốc', es:'DiDi que se usa en China'},
+    subEu:{ko:'유럽에서 많이 쓰는 택시 호출', en:'Popular taxi app in Europe', ja:'ヨーロッパでよく使う配車', zh:'欧洲常用的叫车', th:'แท็กซี่ที่ใช้กันมากในยุโรป', vi:'Ứng dụng gọi taxi phổ biến ở châu Âu', es:'App de taxi muy usada en Europa'},
+    subKakao:{ko:'1순위 · 택시·대리', en:'Top pick · taxi and driver service', ja:'1番 · タクシー・代行', zh:'首选 · 出租车·代驾', th:'อันดับ 1 · แท็กซี่·บริการขับแทน', vi:'Ưu tiên · taxi và lái xe hộ', es:'Primera opción · taxi y conductor de reemplazo'},
+    sosTitle:{ko:'🆘 긴급 · 대사관', en:'🆘 Emergency · Embassy', ja:'🆘 緊急・大使館', zh:'🆘 紧急·大使馆', th:'🆘 ฉุกเฉิน · สถานทูต', vi:'🆘 Khẩn cấp · Đại sứ quán', es:'🆘 Emergencia · Embajada'},
+    sosHint:{ko:'전화가 안 될 때는 아래 영사콜센터 · 카카오톡으로 연락하세요 · 인터넷이 없어도 이 화면은 그대로 보여요', en:'If calls do not go through, use the consular call center or KakaoTalk below · this screen works without internet', ja:'電話が通じないときは下の領事コールセンター・カカオトークで連絡してください · インターネットがなくてもこの画面はそのまま見えます', zh:'电话打不通时，请用下面的领事呼叫中心·KakaoTalk 联系 · 没有网络这个画面也照常显示', th:'ถ้าโทรไม่ติด ให้ติดต่อศูนย์ให้ความช่วยเหลือด้านกงสุลหรือ KakaoTalk ด้านล่าง · หน้าจอนี้แสดงได้แม้ไม่มีอินเทอร์เน็ต', vi:'Nếu gọi không được, hãy liên hệ tổng đài lãnh sự hoặc KakaoTalk bên dưới · màn hình này vẫn hiện khi không có mạng', es:'Si no entran las llamadas, usa el centro consular o KakaoTalk de abajo · esta pantalla se ve sin internet'},
+    sosCountry:{ko:'{c} 대사관 · 긴급 연락처', en:'Embassy · emergency contacts: {c}', ja:'{c} 大使館・緊急連絡先', zh:'{c}大使馆 · 紧急联系方式', th:'สถานทูต · เบอร์ฉุกเฉิน {c}', vi:'Đại sứ quán · liên hệ khẩn cấp: {c}', es:'Embajada · contactos de emergencia: {c}'},
+    sosPick:{ko:'나라를 골라 주세요', en:'Pick a country', ja:'国を選んでください', zh:'请选择国家', th:'เลือกประเทศ', vi:'Chọn một nước', es:'Elige un país'},
+    sosEmb:{ko:'대사관 대표', en:'Embassy main', ja:'大使館代表', zh:'大使馆总机', th:'สถานทูต (สายหลัก)', vi:'Đại sứ quán (số chính)', es:'Centralita de la embajada'},
+    sosUrgent:{ko:'🆘 영사 긴급 (24시간)', en:'🆘 Consular emergency (24h)', ja:'🆘 領事緊急（24時間）', zh:'🆘 领事紧急（24小时）', th:'🆘 ฉุกเฉินกงสุล (24 ชม.)', vi:'🆘 Khẩn cấp lãnh sự (24/7)', es:'🆘 Emergencia consular (24 h)'},
+    sosLocal:{ko:'현지 {l}', en:'Local {l}', ja:'現地 {l}', zh:'当地 {l}', th:'{l} ท้องถิ่น', vi:'{l} địa phương', es:'{l} local'},
+    sosCcTitle:{ko:'🇰🇷 24시간 외교부 영사안전콜센터', en:'🇰🇷 24h MOFA consular safety call center', ja:'🇰🇷 24時間 外交部領事安全コールセンター', zh:'🇰🇷 24小时外交部领事安全呼叫中心', th:'🇰🇷 ศูนย์ช่วยเหลือกงสุลกระทรวงการต่างประเทศ 24 ชม.', vi:'🇰🇷 Tổng đài an toàn lãnh sự Bộ Ngoại giao 24/7', es:'🇰🇷 Centro consular 24 h del Ministerio de Exteriores'},
+    sosCcHow:{ko:'전화가 안 될 때 — ① 카카오톡에서 <b>외교부 영사콜센터</b>를 검색해 무료 통화·채팅 ② <b>영사안전콜센터</b> 무료전화 앱을 와이파이로 ③ 영사민원24 에서 긴급여권·분실신고', en:'If calls do not connect — ① search <b>외교부 영사콜센터</b> in KakaoTalk for free calls and chat ② use the <b>영사안전콜센터</b> free-call app on Wi-Fi ③ report a lost passport at 영사민원24', ja:'電話がつながらないとき — ① カカオトークで <b>외교부 영사콜센터</b> を検索して無料通話・チャット ② <b>영사안전콜센터</b> 無料通話アプリを Wi-Fi で ③ 영사민원24 で緊急旅券・紛失届', zh:'打不通时 — ① 在 KakaoTalk 搜索 <b>외교부 영사콜센터</b> 免费通话·聊天 ② 用 Wi-Fi 使用 <b>영사안전콜센터</b> 免费电话应用 ③ 在 영사민원24 办理紧急护照·挂失', th:'ถ้าโทรไม่ติด — ① ค้นหา <b>외교부 영사콜센터</b> ใน KakaoTalk เพื่อโทรและแชตฟรี ② ใช้แอปโทรฟรี <b>영사안전콜센터</b> ผ่านไวไฟ ③ แจ้งพาสปอร์ตฉุกเฉิน·ของหายที่ 영사민원24', vi:'Nếu gọi không được — ① tìm <b>외교부 영사콜센터</b> trên KakaoTalk để gọi và chat miễn phí ② dùng app gọi miễn phí <b>영사안전콜센터</b> qua Wi-Fi ③ làm hộ chiếu khẩn và báo mất tại 영사민원24', es:'Si no entran las llamadas — ① busca <b>외교부 영사콜센터</b> en KakaoTalk para llamar y chatear gratis ② usa la app de llamadas gratis <b>영사안전콜센터</b> por Wi-Fi ③ denuncia la pérdida y pide pasaporte de emergencia en 영사민원24'},
+    sosCardsTitle:{ko:'💬 보여 주면 바로 통하는 긴급 카드', en:'💬 Emergency cards to show anyone', ja:'💬 見せるだけで通じる緊急カード', zh:'💬 出示就能沟通的紧急卡片', th:'💬 การ์ดฉุกเฉินที่โชว์แล้วเข้าใจทันที', vi:'💬 Thẻ khẩn cấp đưa ra là hiểu ngay', es:'💬 Tarjetas de emergencia que se entienden al mostrarlas'},
+    sosCardAria:{ko:'{c} — 크게 보기', en:'{c} — show big', ja:'{c} — 大きく見る', zh:'{c} — 放大显示', th:'{c} — ดูแบบใหญ่', vi:'{c} — xem lớn', es:'{c} — ver en grande'},
+    lpol:{ko:'경찰', en:'Police', ja:'警察', zh:'警察', th:'ตำรวจ', vi:'Cảnh sát', es:'Policía'},
+    ltourist:{ko:'관광경찰', en:'Tourist police', ja:'観光警察', zh:'旅游警察', th:'ตำรวจท่องเที่ยว', vi:'Cảnh sát du lịch', es:'Policía turística'},
+    lamb:{ko:'구급', en:'Ambulance', ja:'救急', zh:'急救', th:'รถพยาบาล', vi:'Cấp cứu', es:'Ambulancia'},
+    lfire:{ko:'구급·화재', en:'Ambulance · Fire', ja:'救急・火事', zh:'急救·火灾', th:'รถพยาบาล·ดับเพลิง', vi:'Cấp cứu · Cứu hỏa', es:'Ambulancia · Bomberos'},
+    l911:{ko:'통합긴급', en:'All emergencies', ja:'統合緊急', zh:'综合紧急', th:'ฉุกเฉินรวม', vi:'Khẩn cấp tổng hợp', es:'Emergencias'},
+    leur:{ko:'유럽 긴급', en:'Europe emergency', ja:'ヨーロッパ緊急', zh:'欧洲紧急', th:'ฉุกเฉินยุโรป', vi:'Khẩn cấp châu Âu', es:'Emergencias en Europa'},
+    lemerg:{ko:'긴급', en:'Emergency', ja:'緊急', zh:'紧急', th:'ฉุกเฉิน', vi:'Khẩn cấp', es:'Emergencia'},
+    lguide:{ko:'관광안내', en:'Tourist info', ja:'観光案内', zh:'旅游咨询', th:'ข้อมูลท่องเที่ยว', vi:'Thông tin du lịch', es:'Información turística'},
+    embTH:{ko:'주태국 대한민국 대사관', en:'Korean Embassy in Thailand', ja:'駐タイ韓国大使館', zh:'韩国驻泰国大使馆', th:'สถานทูตเกาหลีในไทย', vi:'Đại sứ quán Hàn Quốc tại Thái Lan', es:'Embajada de Corea en Tailandia'},
+    embJP:{ko:'주일본 대한민국 대사관', en:'Korean Embassy in Japan', ja:'駐日韓国大使館', zh:'韩国驻日本大使馆', th:'สถานทูตเกาหลีในญี่ปุ่น', vi:'Đại sứ quán Hàn Quốc tại Nhật Bản', es:'Embajada de Corea en Japón'},
+    embVN:{ko:'주베트남 대한민국 대사관', en:'Korean Embassy in Vietnam', ja:'駐ベトナム韓国大使館', zh:'韩国驻越南大使馆', th:'สถานทูตเกาหลีในเวียดนาม', vi:'Đại sứ quán Hàn Quốc tại Việt Nam', es:'Embajada de Corea en Vietnam'},
+    embTW:{ko:'주타이베이 대한민국 대표부', en:'Korean Mission in Taipei', ja:'駐台北韓国代表部', zh:'韩国驻台北代表部', th:'สำนักงานตัวแทนเกาหลีในไทเป', vi:'Văn phòng đại diện Hàn Quốc tại Đài Bắc', es:'Oficina de Corea en Taipéi'},
+    embCN:{ko:'주중국 대한민국 대사관', en:'Korean Embassy in China', ja:'駐中韓国大使館', zh:'韩国驻中国大使馆', th:'สถานทูตเกาหลีในจีน', vi:'Đại sứ quán Hàn Quốc tại Trung Quốc', es:'Embajada de Corea en China'},
+    embPH:{ko:'주필리핀 대한민국 대사관', en:'Korean Embassy in the Philippines', ja:'駐フィリピン韓国大使館', zh:'韩国驻菲律宾大使馆', th:'สถานทูตเกาหลีในฟิลิปปินส์', vi:'Đại sứ quán Hàn Quốc tại Philippines', es:'Embajada de Corea en Filipinas'},
+    embSG:{ko:'주싱가포르 대한민국 대사관', en:'Korean Embassy in Singapore', ja:'駐シンガポール韓国大使館', zh:'韩国驻新加坡大使馆', th:'สถานทูตเกาหลีในสิงคโปร์', vi:'Đại sứ quán Hàn Quốc tại Singapore', es:'Embajada de Corea en Singapur'},
+    embUS:{ko:'주미국 대한민국 대사관 (워싱턴)', en:'Korean Embassy in the US (Washington)', ja:'駐米韓国大使館（ワシントン）', zh:'韩国驻美国大使馆（华盛顿）', th:'สถานทูตเกาหลีในสหรัฐฯ (วอชิงตัน)', vi:'Đại sứ quán Hàn Quốc tại Hoa Kỳ (Washington)', es:'Embajada de Corea en EE. UU. (Washington)'},
+    embFR:{ko:'주프랑스 대한민국 대사관', en:'Korean Embassy in France', ja:'駐仏韓国大使館', zh:'韩国驻法国大使馆', th:'สถานทูตเกาหลีในฝรั่งเศส', vi:'Đại sứ quán Hàn Quốc tại Pháp', es:'Embajada de Corea en Francia'},
+    embGB:{ko:'주영국 대한민국 대사관', en:'Korean Embassy in the UK', ja:'駐英韓国大使館', zh:'韩国驻英国大使馆', th:'สถานทูตเกาหลีในสหราชอาณาจักร', vi:'Đại sứ quán Hàn Quốc tại Anh', es:'Embajada de Corea en el Reino Unido'},
+    embKR:{ko:'한국 · 영사콜센터로 연결', en:'Korea · connects to the consular call center', ja:'韓国 · 領事コールセンターへ', zh:'韩国 · 连接领事呼叫中心', th:'เกาหลี · ต่อสายศูนย์กงสุล', vi:'Hàn Quốc · nối tới tổng đài lãnh sự', es:'Corea · conecta con el centro consular'},
+    pfRetake:{ko:'📷 다시 찍기', en:'📷 Take again', ja:'📷 撮り直す', zh:'📷 重拍', th:'📷 ถ่ายใหม่', vi:'📷 Chụp lại', es:'📷 Repetir la foto'},
+    pfReselect:{ko:'🖼️ 다시 선택하기', en:'🖼️ Pick another', ja:'🖼️ 選び直す', zh:'🖼️ 重新选择', th:'🖼️ เลือกใหม่', vi:'🖼️ Chọn lại', es:'🖼️ Elegir otra'},
+    pfBack:{ko:'← 되돌아가기', en:'← Back', ja:'← 戻る', zh:'← 返回', th:'← กลับ', vi:'← Quay lại', es:'← Volver'},
+    pfHint:{ko:'사진을 읽는 동안 잠시만 기다려 주세요', en:'Please wait while the photo is read', ja:'写真を読んでいる間、少しお待ちください', zh:'读取照片时请稍等', th:'รอสักครู่ระหว่างอ่านรูป', vi:'Vui lòng đợi trong khi đọc ảnh', es:'Espera un momento mientras se lee la foto'},
+    pfRing:{ko:'📷 사진을 읽고 있어요 · 0%', en:'📷 Reading the photo · 0%', ja:'📷 写真を読んでいます · 0%', zh:'📷 正在读取照片 · 0%', th:'📷 กำลังอ่านรูป · 0%', vi:'📷 Đang đọc ảnh · 0%', es:'📷 Leyendo la foto · 0%'},
+    pfAlt:{ko:'고른 사진', en:'Selected photo', ja:'選んだ写真', zh:'所选照片', th:'รูปที่เลือก', vi:'Ảnh đã chọn', es:'Foto elegida'},
+    lfHint:{ko:'👀 이 화면 설명을 누르면 지금 비추는 것을 말로 설명해 드려요', en:'👀 Tap Explain this view and it says out loud what the camera sees', ja:'👀 「今の画面を説明」を押すと、映っているものを音声で説明します', zh:'👀 点“说明现在的画面”，就会用语音说明镜头里的东西', th:'👀 แตะอธิบายภาพตอนนี้ แล้วจะพูดอธิบายสิ่งที่กล้องเห็น', vi:'👀 Nhấn Giải thích cảnh này để được nói điều camera đang thấy', es:'👀 Toca Explicar esta vista y dirá en voz alta lo que ve la cámara'},
+    lfRing:{ko:'👀 이 화면을 보고 있어요 · 0%', en:'👀 Looking at this view · 0%', ja:'👀 この画面を見ています · 0%', zh:'👀 正在看这个画面 · 0%', th:'👀 กำลังดูภาพนี้ · 0%', vi:'👀 Đang xem cảnh này · 0%', es:'👀 Mirando esta vista · 0%'},
+    lfAsk:{ko:'🎤 음성 질문하기', en:'🎤 Ask by voice', ja:'🎤 音声で質問', zh:'🎤 语音提问', th:'🎤 ถามด้วยเสียง', vi:'🎤 Hỏi bằng giọng nói', es:'🎤 Preguntar por voz'},
+    lfPh:{ko:'이 화면에 대해 궁금한 점', en:'A question about this view', ja:'この画面についての質問', zh:'关于这个画面的问题', th:'คำถามเกี่ยวกับภาพนี้', vi:'Thắc mắc về cảnh này', es:'Una pregunta sobre esta vista'},
+    mfuTitle:{ko:'🍽️ 메뉴 번역판', en:'🍽️ Menu', ja:'🍽️ メニュー', zh:'🍽️ 菜单', th:'🍽️ เมนู', vi:'🍽️ Thực đơn', es:'🍽️ Menú'},
+    mfuSub:{ko:'체크하고 수량·옵션을 고르세요', en:'Tick dishes, then set quantity and options', ja:'チェックして数量・オプションを選ぶ', zh:'勾选后选择数量和选项', th:'ติ๊กแล้วเลือกจำนวน·ตัวเลือก', vi:'Tích món rồi chọn số lượng và tuỳ chọn', es:'Marca los platos y elige cantidad y opciones'},
+    mfuOrder:{ko:'📋 주문표 크게 보기', en:'📋 Show the order card', ja:'📋 注文票を大きく見る', zh:'📋 放大显示点菜单', th:'📋 ดูใบสั่งแบบใหญ่', vi:'📋 Xem phiếu gọi món lớn', es:'📋 Ver la comanda en grande'},
+    mfuSave:{ko:'💾 이 내역 저장', en:'💾 Save this list', ja:'💾 この内容を保存', zh:'💾 保存这份明细', th:'💾 บันทึกรายการนี้', vi:'💾 Lưu danh sách này', es:'💾 Guardar esta lista'},
+    mfuTax:{ko:'세금', en:'Tax', ja:'税金', zh:'税', th:'ภาษี', vi:'Thuế', es:'Impuesto'},
+    mfuTip:{ko:'팁', en:'Tip', ja:'チップ', zh:'小费', th:'ทิป', vi:'Tiền tip', es:'Propina'},
+    mfuTaxAria:{ko:'세금 %', en:'Tax %', ja:'税金 %', zh:'税 %', th:'ภาษี %', vi:'Thuế %', es:'Impuesto %'},
+    mfuTipAria:{ko:'팁 %', en:'Tip %', ja:'チップ %', zh:'小费 %', th:'ทิป %', vi:'Tip %', es:'Propina %'},
+    mfuRing:{ko:'🍽️ 메뉴판을 읽고 있어요 · 0%', en:'🍽️ Reading the menu · 0%', ja:'🍽️ メニューを読んでいます · 0%', zh:'🍽️ 正在读取菜单 · 0%', th:'🍽️ กำลังอ่านเมนู · 0%', vi:'🍽️ Đang đọc thực đơn · 0%', es:'🍽️ Leyendo el menú · 0%'},
+    mfuMenuHead:{ko:'메뉴를 체크하고 수량·옵션을 고르세요', en:'Tick the dishes, then pick quantity and options', ja:'メニューをチェックして数量・オプションを選ぶ', zh:'勾选菜品后选择数量和选项', th:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', vi:'Tích món rồi chọn số lượng và tuỳ chọn', es:'Marca los platos y elige cantidad y opciones'},
+    padTitle:{ko:'✏️ 낙서장', en:'✏️ Notepad', ja:'✏️ 手書きメモ', zh:'✏️ 手写便签', th:'✏️ กระดาษทด', vi:'✏️ Sổ tay', es:'✏️ Bloc de notas'},
+    padHandle:{ko:'✏️ 낙서장', en:'✏️ Notepad', ja:'✏️ 手書きメモ', zh:'✏️ 手写便签', th:'✏️ กระดาษทด', vi:'✏️ Sổ tay', es:'✏️ Bloc de notas'},
+    padHandleTitle:{ko:'위로 밀거나 눌러서 낙서장 열기', en:'Swipe up or tap to open the notepad', ja:'上にスワイプかタップで手書きメモを開く', zh:'上滑或点击打开手写便签', th:'ปัดขึ้นหรือแตะเพื่อเปิดกระดาษทด', vi:'Vuốt lên hoặc chạm để mở sổ tay', es:'Desliza hacia arriba o toca para abrir el bloc'},
+    padClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
+    padThin:{ko:'가는 펜', en:'Thin pen', ja:'細いペン', zh:'细笔', th:'ปากกาเล็ก', vi:'Bút mảnh', es:'Pluma fina'},
+    padThick:{ko:'굵은 펜', en:'Thick pen', ja:'太いペン', zh:'粗笔', th:'ปากกาใหญ่', vi:'Bút đậm', es:'Pluma gruesa'},
+    padErase:{ko:'🧽 지우개', en:'🧽 Eraser', ja:'🧽 消しゴム', zh:'🧽 橡皮', th:'🧽 ยางลบ', vi:'🧽 Tẩy', es:'🧽 Goma'},
+    padClear:{ko:'🗑️ 전체 지우기', en:'🗑️ Clear all', ja:'🗑️ 全部消す', zh:'🗑️ 全部清除', th:'🗑️ ล้างทั้งหมด', vi:'🗑️ Xóa hết', es:'🗑️ Borrar todo'},
+    padTr:{ko:'🔍 쓴 글씨 번역', en:'🔍 Translate the writing', ja:'🔍 書いた文字を翻訳', zh:'🔍 翻译写的字', th:'🔍 แปลลายมือที่เขียน', vi:'🔍 Dịch chữ đã viết', es:'🔍 Traducir lo escrito'},
+    padSave:{ko:'📸 사진첩 저장', en:'📸 Save to gallery', ja:'📸 写真に保存', zh:'📸 保存到相册', th:'📸 บันทึกลงอัลบั้ม', vi:'📸 Lưu vào thư viện ảnh', es:'📸 Guardar en la galería'},
+    padBlack:{ko:'검은색', en:'Black', ja:'黒', zh:'黑色', th:'สีดำ', vi:'Màu đen', es:'Negro'},
+    padRed:{ko:'빨간색', en:'Red', ja:'赤', zh:'红色', th:'สีแดง', vi:'Màu đỏ', es:'Rojo'},
+    padBlue:{ko:'파란색', en:'Blue', ja:'青', zh:'蓝色', th:'สีน้ำเงิน', vi:'Màu xanh dương', es:'Azul'},
+    padBlackAria:{ko:'검은색 펜', en:'Black pen', ja:'黒いペン', zh:'黑色笔', th:'ปากกาสีดำ', vi:'Bút màu đen', es:'Pluma negra'},
+    padRedAria:{ko:'빨간색 펜', en:'Red pen', ja:'赤いペン', zh:'红色笔', th:'ปากกาสีแดง', vi:'Bút màu đỏ', es:'Pluma roja'},
+    padBlueAria:{ko:'파란색 펜', en:'Blue pen', ja:'青いペン', zh:'蓝色笔', th:'ปากกาสีน้ำเงิน', vi:'Bút màu xanh dương', es:'Pluma azul'},
+    padRead:{ko:'쓴 글:', en:'Written:', ja:'書いた文字:', zh:'写的字:', th:'ข้อความที่เขียน:', vi:'Chữ đã viết:', es:'Escrito:'},
+    padMeaning:{ko:'뜻:', en:'Meaning:', ja:'意味:', zh:'意思:', th:'ความหมาย:', vi:'Nghĩa:', es:'Significado:'},
+    padNote:{ko:'메모:', en:'Note:', ja:'メモ:', zh:'备注:', th:'บันทึก:', vi:'Ghi chú:', es:'Nota:'},
+    recTitle:{ko:'🎙️ 녹음기', en:'🎙️ Recorder', ja:'🎙️ ボイスメモ', zh:'🎙️ 录音机', th:'🎙️ เครื่องอัดเสียง', vi:'🎙️ Máy ghi âm', es:'🎙️ Grabadora'},
+    recHandle:{ko:'🎙️ 녹음기', en:'🎙️ Recorder', ja:'🎙️ ボイスメモ', zh:'🎙️ 录音机', th:'🎙️ เครื่องอัดเสียง', vi:'🎙️ Máy ghi âm', es:'🎙️ Grabadora'},
+    recHandleTitle:{ko:'인터넷 없이 녹음하는 녹음기 열기', en:'Open the recorder that works without internet', ja:'インターネットなしで録音するボイスメモを開く', zh:'打开无需网络的录音机', th:'เปิดเครื่องอัดเสียงที่ใช้ได้โดยไม่ต้องมีเน็ต', vi:'Mở máy ghi âm dùng được khi không có mạng', es:'Abre la grabadora que funciona sin internet'},
+    recClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
+    recStart:{ko:'🔴 녹음 시작', en:'🔴 Start recording', ja:'🔴 録音開始', zh:'🔴 开始录音', th:'🔴 เริ่มอัดเสียง', vi:'🔴 Bắt đầu ghi', es:'🔴 Empezar a grabar'},
+    recStop:{ko:'⏹️ 녹음 멈춤', en:'⏹️ Stop recording', ja:'⏹️ 録音停止', zh:'⏹️ 停止录音', th:'⏹️ หยุดอัดเสียง', vi:'⏹️ Dừng ghi', es:'⏹️ Detener la grabación'},
+    recHint:{ko:'녹음은 이 폰 안(앱 폴더)에만 저장돼요 · 인터넷·유심 없이도 그대로 남아 있어요', en:'Recordings stay inside this phone (app folder) · they remain without internet or a SIM', ja:'録音はこのスマホの中（アプリフォルダ）だけに保存されます · ネット・SIM なしでも残ります', zh:'录音只保存在这台手机里（应用文件夹）· 没有网络·SIM 卡也照样保留', th:'ไฟล์อัดเก็บไว้ในเครื่องนี้ (โฟลเดอร์แอป) เท่านั้น · อยู่ได้แม้ไม่มีเน็ตหรือซิม', vi:'Bản ghi chỉ lưu trong máy này (thư mục ứng dụng) · vẫn còn khi không có mạng hay SIM', es:'Las grabaciones quedan solo en este teléfono (carpeta de la app) · siguen ahí sin internet ni SIM'},
+    recSaved:{ko:'저장된 녹음', en:'Saved recordings', ja:'保存された録音', zh:'已保存的录音', th:'ไฟล์ที่บันทึกไว้', vi:'Bản ghi đã lưu', es:'Grabaciones guardadas'},
+    recEmpty:{ko:'아직 저장된 녹음이 없어요', en:'No recordings saved yet', ja:'保存された録音はまだありません', zh:'还没有保存的录音', th:'ยังไม่มีไฟล์ที่บันทึกไว้', vi:'Chưa có bản ghi nào', es:'Aún no hay grabaciones guardadas'},
+    recPlay:{ko:'▶️ 듣기', en:'▶️ Play', ja:'▶️ 再生', zh:'▶️ 播放', th:'▶️ ฟัง', vi:'▶️ Nghe', es:'▶️ Escuchar'},
+    recPlaying:{ko:'⏹️ 정지', en:'⏹️ Stop', ja:'⏹️ 停止', zh:'⏹️ 停止', th:'⏹️ หยุด', vi:'⏹️ Dừng', es:'⏹️ Detener'},
+    recDel:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Borrar'},
+    recLabel:{ko:'녹음', en:'Recording', ja:'録音', zh:'录音', th:'ไฟล์อัดเสียง', vi:'Bản ghi', es:'Grabación'},
+    transitSos:{ko:'🆘 이 나라 대사관·긴급번호 보기', en:'🆘 Embassy and emergency numbers here', ja:'🆘 この国の大使館・緊急番号を見る', zh:'🆘 查看这个国家的大使馆·紧急号码', th:'🆘 ดูสถานทูต·เบอร์ฉุกเฉินของประเทศนี้', vi:'🆘 Xem đại sứ quán và số khẩn cấp nước này', es:'🆘 Ver la embajada y los números de emergencia de este país'},
+    bigShowHint:{ko:'닫기 버튼을 누르면 원래 화면으로 돌아가요', en:'Tap Close to go back to the screen', ja:'閉じるを押すと元の画面に戻ります', zh:'点关闭就回到原来的画面', th:'แตะปิดเพื่อกลับไปหน้าจอเดิม', vi:'Nhấn Đóng để quay lại màn hình trước', es:'Toca Cerrar para volver a la pantalla'},
+    bigShowClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
+    bigRotate:{ko:'🔄 90°', en:'🔄 90°', ja:'🔄 90°', zh:'🔄 90°', th:'🔄 90°', vi:'🔄 90°', es:'🔄 90°'},
+    bigRotateTitle:{ko:'글씨를 90도씩 돌리기 (0° → 90° → 180° → 270°)', en:'Turn the text 90 degrees at a time (0° → 90° → 180° → 270°)', ja:'文字を90度ずつ回す（0° → 90° → 180° → 270°）', zh:'把文字每次旋转90度（0° → 90° → 180° → 270°）', th:'หมุนข้อความครั้งละ 90 องศา (0° → 90° → 180° → 270°)', vi:'Xoay chữ 90 độ mỗi lần (0° → 90° → 180° → 270°)', es:'Gira el texto 90 grados cada vez (0° → 90° → 180° → 270°)'},
+    aiLangTitle:{ko:'설명 언어', en:'Explanation language', ja:'説明の言語', zh:'说明语言', th:'ภาษาอธิบาย', vi:'Ngôn ngữ giải thích', es:'Idioma de la explicación'},
+    aiKeyPh:{ko:'Gemini 무료 API 키 (선택 · 추후 자동연결)', en:'Free Gemini API key (optional · auto connect later)', ja:'Gemini 無料 API キー（任意 · 後で自動接続）', zh:'Gemini 免费 API 密钥（可选 · 以后自动连接）', th:'คีย์ Gemini ฟรี (ไม่บังคับ · เชื่อมต่ออัตโนมัติภายหลัง)', vi:'Khóa Gemini miễn phí (tuỳ chọn · tự kết nối sau)', es:'Clave de Gemini gratis (opcional · conexión automática después)'},
+    aiKeyMine:{ko:'✅ 내 Gemini 키로 연결 중', en:'✅ Using my Gemini key', ja:'✅ 自分の Gemini キーで接続中', zh:'✅ 正在用我的 Gemini 密钥', th:'✅ ใช้คีย์ Gemini ของฉัน', vi:'✅ Đang dùng khóa Gemini của tôi', es:'✅ Usando mi clave de Gemini'},
+    aiSettingsDone:{ko:'✓ 이 설정으로 시작하기', en:'✓ Start with these settings', ja:'✓ この設定で始める', zh:'✓ 用这些设置开始', th:'✓ เริ่มด้วยการตั้งค่านี้', vi:'✓ Bắt đầu với cài đặt này', es:'✓ Empezar con estos ajustes'},
+    aiCfLicense:{ko:'📜 Meta 라이선스에 동의하고 시작', en:'📜 Accept the Meta license and start', ja:'📜 Meta ライセンスに同意して始める', zh:'📜 同意 Meta 许可证并开始', th:'📜 ยอมรับไลเซนส์ Meta แล้วเริ่ม', vi:'📜 Đồng ý giấy phép Meta và bắt đầu', es:'📜 Aceptar la licencia de Meta y empezar'},
+    aiProvGemini:{ko:'✨ Gemini 3.5 Flash-Lite (자동 연결 · 키 필요 없음)', en:'✨ Gemini 3.5 Flash-Lite (auto connect · no key needed)', ja:'✨ Gemini 3.5 Flash-Lite（自動接続 · キー不要）', zh:'✨ Gemini 3.5 Flash-Lite（自动连接 · 无需密钥）', th:'✨ Gemini 3.5 Flash-Lite (เชื่อมต่ออัตโนมัติ · ไม่ต้องใช้คีย์)', vi:'✨ Gemini 3.5 Flash-Lite (tự kết nối · không cần khóa)', es:'✨ Gemini 3.5 Flash-Lite (conexión automática · sin clave)'},
+    aiProvCf:{ko:'☁️ Cloudflare Workers AI (내 Account ID · API Token)', en:'☁️ Cloudflare Workers AI (my Account ID · API Token)', ja:'☁️ Cloudflare Workers AI（自分の Account ID · API Token）', zh:'☁️ Cloudflare Workers AI（我的 Account ID · API Token）', th:'☁️ Cloudflare Workers AI (Account ID · API Token ของฉัน)', vi:'☁️ Cloudflare Workers AI (Account ID · API Token của tôi)', es:'☁️ Cloudflare Workers AI (mi Account ID · API Token)'},
+    pfSpeak:{ko:'🔊 다시 듣기', en:'🔊 Listen again', ja:'🔊 もう一度聞く', zh:'🔊 再听一遍', th:'🔊 ฟังอีกครั้ง', vi:'🔊 Nghe lại', es:'🔊 Escuchar otra vez'},
+    pfStop:{ko:'🔇 멈추기', en:'🔇 Stop', ja:'🔇 停止', zh:'🔇 停止', th:'🔇 หยุด', vi:'🔇 Dừng', es:'🔇 Detener'},
+    pfAsk:{ko:'🎤 추가 질문', en:'🎤 Ask more', ja:'🎤 追加の質問', zh:'🎤 继续提问', th:'🎤 ถามเพิ่ม', vi:'🎤 Hỏi thêm', es:'🎤 Preguntar más'},
+    pfPh:{ko:'이 사진에 대해 궁금한 점', en:'A question about this photo', ja:'この写真についての質問', zh:'关于这张照片的问题', th:'คำถามเกี่ยวกับรูปนี้', vi:'Thắc mắc về ảnh này', es:'Una pregunta sobre esta foto'},
+    aiKeyClear:{ko:'🗑️ 내 키 지우기', en:'🗑️ Delete my key', ja:'🗑️ 自分のキーを削除', zh:'🗑️ 删除我的密钥', th:'🗑️ ลบคีย์ของฉัน', vi:'🗑️ Xóa khóa của tôi', es:'🗑️ Borrar mi clave'},
+    stNoKey:{ko:'AI 키를 먼저 넣어 주세요 — ⚙️ 설정 → AI 연결', en:'Add an AI key first — ⚙️ Settings → AI Connect', ja:'先に AI キーを入れてください — ⚙️ 設定 → AI 接続', zh:'请先填写 AI 密钥 — ⚙️ 设置 → 连接 AI', th:'กรอกคีย์ AI ก่อน — ⚙️ ตั้งค่า → เชื่อม AI', vi:'Hãy nhập khóa AI trước — ⚙️ Cài đặt → Kết nối AI', es:'Primero pon una clave de IA — ⚙️ Ajustes → Conectar IA'},
+    stPadBusy:{ko:'🤖 쓴 글씨를 읽고 번역하고 있어요…', en:'🤖 Reading the writing and translating…', ja:'🤖 書いた文字を読んで翻訳しています…', zh:'🤖 正在读取并翻译写的字…', th:'🤖 กำลังอ่านลายมือและแปล…', vi:'🤖 Đang đọc chữ và dịch…', es:'🤖 Leyendo lo escrito y traduciendo…'},
+    stPadNone:{ko:'읽을 글씨를 찾지 못했어요 — 조금 크게 써 주세요', en:'Could not find any writing — please write a bit bigger', ja:'読める文字が見つかりません — 少し大きく書いてください', zh:'没找到可读的字 — 请写大一点', th:'หาลายมือไม่พบ — เขียนให้ใหญ่ขึ้นหน่อย', vi:'Không tìm thấy chữ để đọc — hãy viết to hơn một chút', es:'No se encontró texto — escribe un poco más grande'},
+    stPadFail:{ko:'번역하지 못했어요 · ', en:'Could not translate · ', ja:'翻訳できませんでした · ', zh:'翻译失败 · ', th:'แปลไม่ได้ · ', vi:'Không dịch được · ', es:'No se pudo traducir · '},
+    stTaxiNoAddr:{ko:'목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요', en:'Could not find the destination address · pick another photo or show the address yourself', ja:'目的地の住所が見つかりません · 写真を選び直すか住所を直接見せてください', zh:'没找到目的地地址 · 请换一张照片或直接出示地址', th:'หาที่อยู่ปลายทางไม่พบ · เลือกรูปใหม่หรือให้ดูที่อยู่เอง', vi:'Không tìm thấy địa chỉ điểm đến · chọn ảnh khác hoặc tự đưa địa chỉ', es:'No se encontró la dirección · elige otra foto o enseña la dirección'},
+    stTaxiAddrFail:{ko:'주소를 읽지 못했어요', en:'Could not read the address', ja:'住所を読み取れませんでした', zh:'没能读取地址', th:'อ่านที่อยู่ไม่ได้', vi:'Không đọc được địa chỉ', es:'No se pudo leer la dirección'},
+    stReceiptBusy:{ko:'🧾 영수증을 읽고 있어요…', en:'🧾 Reading the receipt…', ja:'🧾 レシートを読んでいます…', zh:'🧾 正在读取收据…', th:'🧾 กำลังอ่านใบเสร็จ…', vi:'🧾 Đang đọc hóa đơn…', es:'🧾 Leyendo el recibo…'},
+    stReceiptOk:{ko:'🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요', en:'🧾 Read from the receipt · check below and save', ja:'🧾 レシートから読みました · 下で確認して保存', zh:'🧾 已从收据读出 · 请在下面确认并保存', th:'🧾 อ่านจากใบเสร็จแล้ว · ตรวจด้านล่างแล้วบันทึก', vi:'🧾 Đã đọc từ hóa đơn · kiểm tra bên dưới rồi lưu', es:'🧾 Leído del recibo · revisa abajo y guarda'},
+    stReceiptNoAmt:{ko:'🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요', en:'🧾 Could not read the amount · type it below', ja:'🧾 金額を読み取れませんでした · 下に直接書いてください', zh:'🧾 没能读取金额 · 请在下面直接填写', th:'🧾 อ่านจำนวนเงินไม่ได้ · พิมพ์เองด้านล่าง', vi:'🧾 Không đọc được số tiền · hãy tự nhập bên dưới', es:'🧾 No se pudo leer el importe · escríbelo abajo'},
+    stFail:{ko:'연결에 실패했어요 · ', en:'Connection failed · ', ja:'接続に失敗しました · ', zh:'连接失败 · ', th:'เชื่อมต่อไม่สำเร็จ · ', vi:'Kết nối thất bại · ', es:'Falló la conexión · '},
+    stReceiptSaved:{ko:'🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요', en:'🧾 Added to the spending ledger · see it in Spending total', ja:'🧾 支出帳簿に合算しました · 🧾 支出の合計で見られます', zh:'🧾 已合计到支出账本 · 🧾 可在支出合计中查看', th:'🧾 บันทึกรวมในสมุดรายจ่ายแล้ว · ดูได้ที่ยอดรวมรายจ่าย', vi:'🧾 Đã cộng vào sổ chi tiêu · xem ở Tổng chi tiêu', es:'🧾 Añadido al libro de gastos · ver en Total de gastos'}
+
+  };
+  var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
+  function v160LangCode(code){
+    var c = String(code == null ? '' : code).toLowerCase();
+    if(c.indexOf('zh') === 0) return 'zh';
+    if(c === 'ko' || c === 'en' || c === 'ja' || c === 'th' || c === 'vi' || c === 'es') return c;
+    return 'en';                       // ru 등 그 밖의 언어는 영어로 (한국어가 새지 않게)
+  }
+  function v160UiLang(){
+    try{ return v160LangCode((typeof uiLang === 'string') ? uiLang : 'ko'); }catch(e){ return 'ko'; }
+  }
+  function v160T(key, dflt){
+    var e = V160_T[key];
+    if(!e) return (dflt == null ? String(key) : dflt);
+    var v = e[v160UiLang()];
+    if(v == null || v === '') v = e.ko;
+    if(v == null || v === '') v = dflt;
+    return (v == null) ? String(key) : v;
+  }
+  // {n} {c} {l} {v} 자리에 값을 넣어 준다
+  function v160F(key, vars, dflt){
+    var s = v160T(key, dflt);
+    if(vars){
+      for(var k in vars){
+        if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return s;
+  }
+  function v160ApplyExtraUi(){
+    function el(id){ try{ return (typeof $ === 'function') ? $(id) : null; }catch(e){ return null; } }
+    function txt(id, key, dflt){ var e = el(id); if(e) e.textContent = v160T(key, dflt); }
+    function ph(id, key, dflt){ var e = el(id); if(e) e.placeholder = v160T(key, dflt); }
+    function tip(id, key, dflt){
+      var e = el(id); if(!e) return;
+      var s = v160T(key, dflt);
+      try{ e.title = s; }catch(e1){}
+      try{ if(e.setAttribute) e.setAttribute('aria-label', s); }catch(e2){}
+    }
+    function html(id, key, dflt){ var e = el(id); if(e) e.innerHTML = v160T(key, dflt); }
+    function sub(id, sel, key, dflt){
+      var e = el(id);
+      try{ var s = (e && e.querySelector) ? e.querySelector(sel) : null; if(s) s.textContent = v160T(key, dflt); }catch(e1){}
+    }
+    function alt(id, key, dflt){ var e = el(id); if(e) e.alt = v160T(key, dflt); }
+
+    /* ---- ① 맨 위 헤더 · 양쪽 탭 ---- */
+    tip('topTaxiBtn', 'taxiBtnAria');
+    txt('topTaxiBtn', 'taxiBtn');
+    tip('swipeHintLeft', 'shLeftAria');
+    sub('swipeHintLeft', '.shlabel', 'shLeft');
+    tip('swipeHintRight', 'shRightAria');
+    sub('swipeHintRight', '.shlabel', 'shRight');
+
+    /* ---- ② 설정 창 (⚙️) ---- */
+    txt('setTitle', 'setTitle');
+    txt('setLead', 'setLead');
+    txt('cleanDesc', 'cleanDesc');
+    txt('aiCleanDesc', 'aiCleanDesc');
+    (function(){                                  // 두 토글 — 지금 켜짐/꺼짐 상태를 classList 로 읽어 그 언어 글자로
+      var a = el('cleanSpeechBtn'), b = el('aiCleanBtn');
+      var onA = true, onB = false;
+      try{ if(a && a.classList && a.classList.contains) onA = !!a.classList.contains('on'); }catch(e1){}
+      try{ if(b && b.classList && b.classList.contains) onB = !!b.classList.contains('on'); }catch(e2){}
+      if(a) a.textContent = v160T(onA ? 'cleanOn' : 'cleanOff');
+      if(b) b.textContent = v160T(onB ? 'aiCleanOn' : 'aiCleanOff');
+    })();
+    txt('fxTitle', 'fxTitle');
+    txt('fxHomeLab', 'fxHome');
+    txt('fxLocalLab', 'fxLocal');
+    ph('fxManualInput', 'fxManualPh');
+    txt('fxManualSave', 'fxSave');
+    txt('fxManualReset', 'fxReset');
+    tip('fxHomeSel', 'fxHome');
+    tip('fxLocalSel', 'fxLocal');
+    txt('setCloseBtn', 'close');
+
+    /* ---- ③ 지도 드로어 ---- */
+    ph('mapQuery', 'mapPh');
+    tip('mapVoiceBtn', 'mapVoiceTitle');
+    txt('mapSearchBtn', 'mapSearch');
+    tip('mapCloseBtn', 'mapCloseTitle');
+    tip('mapVoiceLang', 'mapVoiceLang');
+    txt('mapLocBtn', 'mapLoc');
+    tip('mapLocBtn', 'mapLocTitle');
+    txt('mapExtLink', 'mapNav');
+    tip('mapExtLink', 'mapNavTitle');
+    txt('todayRouteBtn', 'tripRoute');
+    tip('todayRouteBtn', 'tripRouteTitle');
+    txt('tripClearBtn', 'tripClear');
+    tip('tripClearBtn', 'tripClearTitle');
+
+    /* ---- ④ 여행 비서 (#aiModal) ---- */
+    txt('aiModalTitle', 'aiTitle');
+    tip('aiSettingsBtn', 'aiSettingsTitle');
+    tip('aiCloseBtn', 'close');
+    txt('aiContext', 'aiContext');
+    txt('aiSetupHint', 'aiSetupHint');
+    txt('aiMenuOrderBtn', 'aiMenu');
+    txt('aiReceiptBtn', 'aiReceipt');
+    sub('aiCamBtn', '.aiglab', 'aiCam');
+    sub('aiAlbumBtn', '.aiglab', 'aiAlbum');
+    sub('aiLiveBtn', '.aiglab', 'aiLive');
+    txt('aiLedgerBtn', 'aiLedger');
+    txt('aiRipoffBtn', 'aiRipoff');
+    txt('aiSosBtn', 'aiSos');
+    txt('aiClearBtn', 'aiClear');
+    txt('aiLiveExplainBtn', 'aiLiveExplain');
+    txt('aiLiveStopBtn', 'aiLiveStop');
+    txt('aiSpeakBtn', 'aiSpeak');
+    txt('aiStopBtn', 'aiStop');
+    txt('aiMicBtn', 'aiMicAsk');
+    ph('aiInput', 'aiPh');
+    txt('aiSendBtn', 'ask');
+    txt('aiMapBtn', 'mapShow');
+    alt('aiThumb', 'pfAlt');
+    (function(){                                   // 안내 문구만 바꿔 둔 상태일 때만 (답이 있으면 건드리지 않는다)
+      var a = el('aiAns');
+      if(a && String(a.textContent || '').trim() === '사진을 올리면 자동으로 설명이 나와요.')
+        a.textContent = v160T('aiAnsIdle');
+    })();
+    txt('aiMenuHead', 'mfuMenuHead');
+    txt('aiMenuMakeBtn', 'mfuOrder');
+    txt('aiRingTx', 'pfRing');
+    txt('aiLangTitle', 'aiLangTitle');
+    ph('aiKeyInput', 'aiKeyPh');
+    txt('aiKeySave', 'fxSave');
+    txt('aiKeyMine', 'aiKeyMine');
+    txt('aiKeyClearBtn', 'aiKeyClear');
+    txt('aiCfLicenseBtn', 'aiCfLicense');
+    txt('aiSettingsDoneBtn', 'aiSettingsDone');
+    (function(){
+      var s = el('aiProviderSel');
+      try{
+        if(s && s.options && s.options.length >= 2 && s.options[0]){
+          s.options[0].textContent = v160T('aiProvGemini');
+          s.options[1].textContent = v160T('aiProvCf');
+        }
+      }catch(e){}
+    })();
+
+    /* ---- ⑤ 영수증 확인 카드 (#aiReceiptBox) ---- */
+    txt('aircHead', 'rcHead');
+    txt('aircShopLab', 'shopName');
+    ph('aircShop', 'shopName');
+    txt('aircCurLab', 'cur');
+    txt('aircAmtLab', 'amount');
+    txt('aircItemsLab', 'itemsSum');
+    ph('aircItems', 'itemsPh');
+    txt('aircDateLab', 'date');
+    txt('aircItemsHead', 'rcItemsHead');
+    txt('aircSaveBtn', 'rcSave');
+    txt('aircCancelBtn', 'rcCancel');
+
+    /* ---- ⑥ 지출 합산 (#ledgerModal) ---- */
+    txt('jbLedgerTitle', 'ldTitle');
+    txt('jbLedgerCloseTop', 'xClose');
+    txt('jbLedgerSelDelBtn', 'ldSelDel');
+    txt('jbLedgerAllDelBtn', 'ldAllDel');
+    txt('jbLedgerReceiptBtn', 'ldReceipt');
+    txt('jbLedgerCloseBtn', 'ldBack');
+
+    /* ---- ⑦ 바가지 판독기 (#ripoffModal) ---- */
+    txt('ripoffTitle', 'rpTitle');
+    txt('ripoffCloseTop', 'xClose');
+    txt('ripoffHint', 'rpHint');
+    txt('ripoffCamBtn', 'rpCam');
+    txt('ripoffAlbumBtn', 'rpAlbum');
+    ph('ripoffText', 'rpPh');
+    tip('ripoffMicBtn', 'rpMic');
+    txt('ripoffAskBtn', 'rpAsk');
+    txt('ripoffSpeakBtn', 'rpSpeak');
+    txt('ripoffStopBtn', 'rpStop');
+    txt('ripoffCloseBtn', 'xClose');
+
+    /* ---- ⑧ 택시 창 (#taxiModal) ---- */
+    txt('taxiTitle', 'taxiTitle');
+    txt('taxiHint', 'taxiHintNoGeo');            // 뒤에서 taxiPaint 가 있으면 지금 나라까지 넣어 다시 그린다
+    txt('taxiCloseTop', 'xClose');
+    txt('taxiShotBtn', 'taxiShot');
+    txt('taxiBigBtn', 'taxiBig');
+    txt('taxiSpeakBtn', 'taxiSpeak');
+    txt('taxiMapBtn', 'taxiMap');
+    txt('taxiCloseBtn', 'xClose');
+    alt('taxiPic', 'taxiShot');
+
+    /* ---- ⑨ 긴급·대사관 (#sosModal) ---- */
+    txt('sosTitle', 'sosTitle');
+    txt('sosCloseTop', 'xClose');
+    txt('sosHint', 'sosHint');
+    txt('sosCcTitle', 'sosCcTitle');
+    html('sosCcHow', 'sosCcHow');
+    txt('sosCardsTitle', 'sosCardsTitle');
+    txt('sosCloseBtn', 'xClose');
+    txt('transitSosBtn', 'transitSos');
+
+    /* ---- ⑩ 사진 전체화면 (#photoFullModal) ---- */
+    ph('photoFullInput', 'pfPh');
+    txt('photoFullSendBtn', 'ask');
+    txt('photoFullBackBtn', 'pfBack');
+    txt('photoFullHint', 'pfHint');
+    txt('photoFullSpeakBtn', 'pfSpeak');
+    txt('photoFullStopBtn', 'pfStop');
+    txt('photoFullAskBtn', 'pfAsk');
+    txt('photoFullMapBtn', 'mapShow');
+    txt('photoFullRingTx', 'pfRing');
+    alt('photoFullImg', 'pfAlt');
+    (function(){                                  // 다시 찍기 / 다시 선택하기 — 지금 사진이 온 곳에 맞춰
+      var b = el('photoFullRetakeBtn');
+      if(!b) return;
+      var cur = String(b.textContent || '');
+      b.textContent = (cur.indexOf('선택') >= 0 || cur.indexOf('Pick') >= 0 || cur.indexOf('選び') >= 0
+                       || cur.indexOf('选择') >= 0 || cur.indexOf('เลือก') >= 0
+                       || cur.indexOf('Chọn') >= 0 || cur.indexOf('otra') >= 0)
+        ? v160T('pfReselect') : v160T('pfRetake');
+    })();
+
+    /* ---- ⑪ 라이브 전체화면 (#liveFullModal) ---- */
+    txt('liveFullHint', 'lfHint');
+    txt('liveFullExplainBtn', 'aiLiveExplain');
+    txt('liveFullAskBtn', 'lfAsk');
+    txt('liveFullSpeakBtn', 'aiSpeak');
+    txt('liveFullStopBtn', 'aiStop');
+    txt('liveFullCloseBtn', 'aiLiveStop');
+    txt('liveFullMapBtn', 'mapShow');
+    ph('liveFullInput', 'lfPh');
+    txt('liveFullSendBtn', 'ask');
+    txt('liveFullRingTx', 'lfRing');
+
+    /* ---- ⑫ 메뉴 번역판 (#menuFullModal) ---- */
+    txt('menuFullTitle', 'mfuTitle');
+    txt('menuFullSub', 'mfuSub');
+    txt('menuFullTopClose', 'xClose');
+    txt('menuFullRingTx', 'mfuRing');
+    txt('mfcTaxLab', 'mfuTax');
+    txt('mfcTipLab', 'mfuTip');
+    tip('menuFullTax', 'mfuTaxAria');
+    tip('menuFullTip', 'mfuTipAria');
+    txt('menuFullSaveBtn', 'mfuSave');
+    txt('menuFullOrderBtn', 'mfuOrder');
+    txt('menuFullRetakeBtn', 'pfRetake');
+    txt('menuFullCloseBtn', 'xClose');
+
+    /* ---- ⑬ 낙서장 · 녹음기 · 아래 손잡이 ---- */
+    txt('padHandle', 'padHandle');
+    tip('padHandle', 'padHandleTitle');
+    sub('padHead', '.tooltitle', 'padTitle');
+    txt('padCloseBtn', 'padClose');
+    txt('padW3', 'padThin');
+    txt('padW8', 'padThick');
+    txt('padEraseBtn', 'padErase');
+    txt('padClearBtn', 'padClear');
+    txt('padTrBtn', 'padTr');
+    txt('padSaveBtn', 'padSave');
+    tip('padInk0', 'padBlackAria');
+    tip('padInk1', 'padRedAria');
+    tip('padInk2', 'padBlueAria');
+    txt('recHandle', 'recHandle');
+    tip('recHandle', 'recHandleTitle');
+    sub('recHead', '.tooltitle', 'recTitle');
+    txt('recCloseBtn', 'recClose');
+    txt('recHint', 'recHint');
+    txt('recSavedLab', 'recSaved');
+    (function(){                                   // 🔴 녹음 시작 / ⏹️ 녹음 멈춤 — 지금 녹음 중인지 글자로 알아본다
+      var b = el('recBigLabel');
+      if(!b) return;
+      var rec = String(b.textContent || '').indexOf('멈춤') >= 0 || String(b.textContent || '').indexOf('Stop') >= 0;
+      b.textContent = v160T(rec ? 'recStop' : 'recStart');
+    })();
+
+    /* ---- ⑭ 전체화면 긴급 카드 (#bigShowModal) ---- */
+    txt('bigShowHint', 'bigShowHint');
+    txt('bigShowCloseBtn', 'bigShowClose');
+    txt('bigRotateBtn', 'bigRotate');
+    tip('bigRotateBtn', 'bigRotateTitle');
+
+    /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
+    var repaint = ['tripPaint', 'paintCleanSettings', 'paintAiCleanChip', 'taxiPaint', 'sosPaint',
+                   'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh'];
+    for(var i = 0; i < repaint.length; i++){
+      try{
+        var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
+        if(typeof fn === 'function') fn();
+      }catch(e){}
+    }
+    return true;
+  }
+  try{ if(typeof window !== 'undefined'){ window.v160T = v160T; window.v160F = v160F; window.v160ApplyExtraUi = v160ApplyExtraUi; window.V160_T = V160_T; } }catch(e){}
+  /* ==== /v160 all-ui i18n ==== */
   var uiLang = 'ko';
   try{
     var savedUi = localStorage.getItem('ui_lang_v1');
@@ -4704,14 +5253,15 @@ window.addEventListener('unhandledrejection', function(e){
   function aiSpeechCleanOn(){ return aiCleanPref; }
   function paintCleanSettings(){
     if(typeof $ !== 'function') return;
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };   // v160: 화면 언어 글자
     var a = $('cleanSpeechBtn'), b = $('aiCleanBtn');
     if(a){
       a.classList.toggle('on', cleanSpeechPref);
-      a.textContent = '🩹 말 보정 · ' + (cleanSpeechPref ? '켜짐' : '꺼짐');
+      a.textContent = vt(cleanSpeechPref ? 'cleanOn' : 'cleanOff', '🩹 말 보정 · ' + (cleanSpeechPref ? '켜짐' : '꺼짐'));
     }
     if(b){
       b.classList.toggle('on', aiCleanPref);
-      b.textContent = '🤖 AI로 말 고쳐서 번역 · ' + (aiCleanPref ? '켜짐' : '꺼짐');
+      b.textContent = vt(aiCleanPref ? 'aiCleanOn' : 'aiCleanOff', '🤖 AI로 말 고쳐서 번역 · ' + (aiCleanPref ? '켜짐' : '꺼짐'));
     }
     // v119: 메인 화면의 AI 보정 칩도 같은 값을 그린다
     if(typeof paintAiCleanChip === 'function') paintAiCleanChip();
@@ -6184,6 +6734,9 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof aiConnectRowPaint === 'function') aiConnectRowPaint();
     if(typeof paintAiConnectText === 'function') paintAiConnectText();
     if(typeof dialogLabel === 'function') dialogLabel();
+    // v160: v152~v159 에서 새로 생긴 화면(택시·긴급·지출·낙서장·녹음기·지도 드로어·설정 창)까지
+    //       7개 국어로 갈아 끼운다 — ko 이면 지금까지의 한국어 그대로
+    if(typeof v160ApplyExtraUi === 'function'){ try{ v160ApplyExtraUi(); }catch(e){} }
     if(typeof loadPhrasesPack === 'function'){
       var targetUi = uiLang;
       loadPhrasesPack(targetUi).then(function(list){
@@ -10120,7 +10673,8 @@ window.addEventListener('unhandledrejection', function(e){
   function photoFullSourceLabel(){
     var b = $('photoFullRetakeBtn');
     var album = (photoSource === 'album');
-    var t = album ? '🖼️ 다시 선택하기' : '📷 다시 찍기';
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
+    var t = album ? vt('pfReselect', '🖼️ 다시 선택하기') : vt('pfRetake', '📷 다시 찍기');
     if(b) b.textContent = t;
     return t;
   }
@@ -11855,7 +12409,11 @@ window.addEventListener('unhandledrejection', function(e){
   function tripPaint(){
     try{
       var n = JB139.day().length;
-      if(tripCountEl) tripCountEl.textContent = '오늘 기록 ' + n + '곳';
+      if(tripCountEl){
+        var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
+        var vf = (typeof v160F === 'function') ? v160F : function(k, o, d){ return d; };
+        tripCountEl.textContent = vf('tripCount', { n: n }, '오늘 기록 ' + n + '곳');
+      }
     }catch(e){}
   }
   // GPS 한 번 잡힐 때마다 — 150m 이상 움직였거나 10분이 지났으면 오늘 동선에 남긴다
@@ -13541,6 +14099,7 @@ window.addEventListener('unhandledrejection', function(e){
       zh:{ title:'🍽️ 菜单', sub:'勾选菜品后选择数量和选项', retake:'📷 重拍' },
       th:{ title:'🍽️ เมนู', sub:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', retake:'📷 ถ่ายใหม่' },
       vi:{ title:'🍽️ Thực đơn', sub:'Tích món rồi chọn số lượng·tuỳ chọn', retake:'📷 Chụp lại' },
+      es:{ title:'🍽️ Menú', sub:'Marca los platos y elige cantidad y opciones', retake:'📷 Repetir la foto' },
       ru:{ title:'🍽️ Меню', sub:'Отметьте блюда, количество и опции', retake:'📷 Переснять' }
     };
     function mfuTxt(key){
@@ -14236,20 +14795,26 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function jbTripSumLine(t){
     var x = t || jbTripTotals();
-    if(!x.count) return '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요';
+    // v160: 화면 언어가 한국어가 아니면 그 언어로 (ko 이면 아래 글자 그대로)
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
+    var vko = (typeof v160UiLang === 'function') ? v160UiLang() : 'ko';
+    if(!x.count) return vt('ldEmpty', '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요');
     var keys = [], k;
     for(k in x.byCur){ if(Object.prototype.hasOwnProperty.call(x.byCur, k)) keys.push(k); }
     keys.sort();
     var parts = [];
     for(var i = 0; i < keys.length; i++) parts.push(jbTripMoney(x.byCur[keys[i]], keys[i]));
-    var line = '총 ' + x.count + '건' + (parts.length ? ' · ' + parts.join(' · ') : '');
-    if(x.home > 0) line += '\n내 통화 ' + jbTripMoney(x.home, x.homeCur);
+    var line = (vko === 'ko')
+      ? ('총 ' + x.count + '건' + (parts.length ? ' · ' + parts.join(' · ') : ''))
+      : (vt('ldCount', '총 {n}건').split('{n}').join(String(x.count)) + (parts.length ? ' · ' + parts.join(' · ') : ''));
+    if(x.home > 0) line += '\n' + vt('myCur', '내 통화') + ' ' + jbTripMoney(x.home, x.homeCur);
     return line;
   }
   function jbTripPaint(){
     var list = jbTripLoad();
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
     // 빈 장부에서 합계 줄과 목록이 같은 안내를 두 번 하지 않게 — 합계는 '총 0건'만
-    if($('jbLedgerSum')) $('jbLedgerSum').textContent = list.length ? jbTripSumLine(jbTripTotals(list)) : '총 0건';
+    if($('jbLedgerSum')) $('jbLedgerSum').textContent = list.length ? jbTripSumLine(jbTripTotals(list)) : vt('ldZero', '총 0건');
     var box = $('jbLedgerList');
     if(!box) return false;
     box.innerHTML = '';
@@ -14257,7 +14822,7 @@ window.addEventListener('unhandledrejection', function(e){
       var em = document.createElement('div');
       em.className = 'jbledgerempty';
       em.id = 'jbLedgerEmpty';
-      em.textContent = '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요';
+      em.textContent = vt('ldEmpty', '아직 저장한 지출이 없어요 · 메뉴판이나 영수증을 찍으면 여기에 쌓여요');
       box.appendChild(em);
       return true;
     }
@@ -14276,7 +14841,7 @@ window.addEventListener('unhandledrejection', function(e){
         });
         var tx = document.createElement('div'); tx.className = 'jbledgertxt';
         var sh = document.createElement('span'); sh.className = 'jbledgershop';
-        sh.textContent = String(e.shop || (e.from === 'menu' ? '🍽️ 메뉴' : '🧾 영수증'));
+        sh.textContent = String(e.shop || (e.from === 'menu' ? vt('shopMenu', '🍽️ 메뉴') : vt('shopReceipt', '🧾 영수증')));
         tx.appendChild(sh);
         if(e.items){
           var it = document.createElement('span'); it.className = 'jbledgeritems';
@@ -14284,7 +14849,7 @@ window.addEventListener('unhandledrejection', function(e){
           tx.appendChild(it);
         }
         var dt = document.createElement('span'); dt.className = 'jbledgerdate';
-        dt.textContent = String(e.date || '') + ' · ' + (e.from === 'menu' ? '🍽️ 메뉴판' : '🧾 영수증');
+        dt.textContent = String(e.date || '') + ' · ' + (e.from === 'menu' ? vt('fromMenu', '🍽️ 메뉴판') : vt('fromReceipt', '🧾 영수증'));
         tx.appendChild(dt);
         var am = document.createElement('div'); am.className = 'jbledgeramt';
         var lo = document.createElement('span'); lo.className = 'jbledgerloc';
@@ -14297,7 +14862,7 @@ window.addEventListener('unhandledrejection', function(e){
           am.appendChild(hm);
         }
         var del = document.createElement('button'); del.type = 'button'; del.className = 'jbledgerdel';
-        del.textContent = '🗑'; del.title = '이 지출 지우기';
+        del.textContent = '🗑'; del.title = vt('ldDelTitle', '이 지출 지우기');
         del.addEventListener('click', function(){ jbTripDelete(e.id); });
         row.appendChild(ck); row.appendChild(tx); row.appendChild(am); row.appendChild(del);
         box.appendChild(row);
@@ -14501,9 +15066,10 @@ window.addEventListener('unhandledrejection', function(e){
     }
     if(sumEl){
       var hvAll = jbTripHomeOf(total, cur);
+      var vtS = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
       sumEl.textContent = t.count
-        ? ('✅ ' + t.count + '개 체크 · ' + jbTripMoney(total, cur) + (hvAll > 0 ? ' · ' + jbTripMoney(hvAll, jbHomeCur()) : ''))
-        : ('전체 금액 ' + jbTripMoney(total, cur));
+        ? (vtS('rcPicked', '✅ {n}개 체크').split('{n}').join(String(t.count)) + ' · ' + jbTripMoney(total, cur) + (hvAll > 0 ? ' · ' + jbTripMoney(hvAll, jbHomeCur()) : ''))
+        : (vtS('rcAllTotal', '전체 금액 {v}').split('{v}').join(jbTripMoney(total, cur)));
     }
     if(typeof v152ReceiptHomePaint === 'function') v152ReceiptHomePaint();
     return true;
@@ -14518,11 +15084,13 @@ window.addEventListener('unhandledrejection', function(e){
     var cur = String(($('aircCur') && $('aircCur').value) || '').toUpperCase();
     var amt = jbTripNum($('aircAmt') && $('aircAmt').value);
     var out = $('aircHome');
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
     if(!out) return '';
     if(!(amt > 0)){ out.textContent = ''; return ''; }
     var hv = jbTripHomeOf(amt, cur);
     var hc = jbHomeCur();
-    out.textContent = hv > 0 ? ('내 통화 ' + jbTripMoney(hv, hc)) : '환율을 몰라 내 통화로는 계산하지 못했어요';
+    out.textContent = hv > 0 ? (vt('myCur', '내 통화') + ' ' + jbTripMoney(hv, hc))
+                             : vt('noFx', '환율을 몰라 내 통화로는 계산하지 못했어요');
     return out.textContent;
   }
   function v152ReceiptShow(e){
@@ -14565,7 +15133,7 @@ window.addEventListener('unhandledrejection', function(e){
       homeLine:(jbTripHomeOf(amt, cur) > 0) ? ('내 통화 ' + jbTripMoney(jbTripHomeOf(amt, cur), jbHomeCur())) : ''
     }) : false;
     v152ReceiptHide();
-    if($('aiAns')) $('aiAns').textContent = '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요';
+    if($('aiAns')) $('aiAns').textContent = ((typeof v160T === 'function') ? v160T('stReceiptSaved', '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요') : '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요');
     toast(shot ? ('📸 장부 + 사진첩(JuneBee)에 저장했어요 · ' + jbTripMoney(amt, cur))
                : ('💾 지출 장부에 합산했어요 · ' + jbTripMoney(amt, cur)));
     return true;
@@ -14586,7 +15154,7 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     if($('aiReceiptBox')) $('aiReceiptBox').hidden = true;
     v157ReceiptReset();                                          // v157: 앞 영수증의 품목은 버린다
-    if($('aiAns')) $('aiAns').textContent = '🧾 영수증을 읽고 있어요…';
+    if($('aiAns')) $('aiAns').textContent = ((typeof v160T === 'function') ? v160T('stReceiptBusy', '🧾 영수증을 읽고 있어요…') : '🧾 영수증을 읽고 있어요…');
     if(typeof aiRingShow === 'function') aiRingShow('aiRing');
     var langName = 'Korean';
     try{ langName = langDisplayName(uiLang || 'ko', 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
@@ -14597,8 +15165,8 @@ window.addEventListener('unhandledrejection', function(e){
       var e = v152ParseExpense(raw);
       var items157 = v157ReceiptParseItems(raw);                  // v157: 품목별 번역·바가지
       if($('aiAns')) $('aiAns').textContent = (e && e.amount > 0)
-        ? '🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요'
-        : '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요';
+        ? ((typeof v160T === 'function') ? v160T('stReceiptOk', '🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요') : '🧾 영수증에서 읽었어요 · 아래에서 확인하고 저장하세요')
+        : ((typeof v160T === 'function') ? v160T('stReceiptNoAmt', '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요') : '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요');
       v152ReceiptShow(e || { shop:'', cur:'', amount:0, items:'' });
       v157ReceiptSet(items157, e && e.amount);                    // 체크된 품목 합계 → 금액 칸
     }).catch(function(err){
@@ -14606,7 +15174,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(typeof aiRingHide === 'function') aiRingHide('aiRing');
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
-      if($('aiAns')) $('aiAns').textContent = '연결에 실패했어요 · ' + reason;
+      if($('aiAns')) $('aiAns').textContent = ((typeof v160T === 'function') ? v160T('stFail', '연결에 실패했어요 · ') : '연결에 실패했어요 · ') + reason;
       toast('영수증을 읽지 못했어요' + (reason ? ' · ' + reason : ''));
       if($('aircAmt')) $('aircAmt').value = '';
       v152ReceiptShow({ shop:'', cur:'', amount:0, items:'' });   // 손으로 적어 저장할 수 있게
@@ -14693,9 +15261,10 @@ window.addEventListener('unhandledrejection', function(e){
     return '';
   }
   function ripoffVerdictText(v){
-    if(v === 'rip') return '🔴 바가지 주의';
-    if(v === 'high') return '🟡 약간 비쌈';
-    if(v === 'ok') return '🟢 적정';
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
+    if(v === 'rip') return vt('rpRip', '🔴 바가지 주의');
+    if(v === 'high') return vt('rpHigh', '🟡 약간 비쌈');
+    if(v === 'ok') return vt('rpOk', '🟢 적정');
     return '';
   }
   function ripoffVerdictClass(v){
@@ -14982,13 +15551,31 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(e){}
     return false;
   }
+  // v160: 화면 언어용 도우미 — 사전이 없으면(단독 실행 검사) 넘겨준 한국어 그대로
+  function taxiVt(key, dflt){
+    return (typeof v160T === 'function') ? v160T(key, dflt) : dflt;
+  }
+  function taxiCcName(code, ko){
+    return taxiVt('cc' + String(code || '').toUpperCase(), ko);
+  }
+  function taxiSubKey(s){
+    var m = {
+      '1순위 · 택시·오토바이 택시':'subBikeTaxi', '택시 호출':'subTaxiCall',
+      '1순위 · 일본 택시 호출':'subJpRank', '1순위 · 택시·바이크':'subBike',
+      '1순위 · 택시 호출':'subRank1', '대만 택시 호출':'subTwCall',
+      '1순위 · 택시 호출 (해외판)':'subIntl', '중국 안에서 쓰는 디디':'subDidiCn',
+      '유럽에서 많이 쓰는 택시 호출':'subEu', '1순위 · 택시·대리':'subKakao'
+    };
+    return m[String(s == null ? '' : s)] || '';
+  }
   function taxiChipsHTML(){
     var here = taxiNormalizeCc(taxiGeoRead()), out = '';
     for(var i = 0; i < TAXI_COUNTRIES.length; i++){
       var c = TAXI_COUNTRIES[i];
+      var cn = taxiCcName(c.code, c.name);
       out += '<button type="button" class="taxichip' + (c.code === taxiCc ? ' on' : '') + '"'
-           + ' data-cc="' + taxiEsc(c.code) + '" aria-label="' + taxiEsc(c.flag + ' ' + c.name + ' 택시') + '">'
-           + c.flag + ' ' + taxiEsc(c.name)
+           + ' data-cc="' + taxiEsc(c.code) + '" aria-label="' + taxiEsc(c.flag + ' ' + cn + ' ' + taxiVt('taxiBtn', '택시')) + '">'
+           + c.flag + ' ' + taxiEsc(cn)
            + ((here && c.code === here) ? '<span class="tchere">📍</span>' : '')
            + '</button>';
     }
@@ -14996,17 +15583,19 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function taxiAppsHTML(){
     var c = taxiFind(taxiCc), out = '';
-    if(!c) return '<p class="tasub" style="margin:0 0 4px">📍 나라를 골라 주세요 · 지금 있는 나라를 못 찾았어요</p>';
+    if(!c) return '<p class="tasub" style="margin:0 0 4px">' + taxiEsc(taxiVt('taxiPick', '📍 나라를 골라 주세요 · 지금 있는 나라를 못 찾았어요')) + '</p>';
     for(var i = 0; i < c.apps.length; i++){
       var a = c.apps[i], inst = taxiInstalled(a.pkg);
+      var subKey = taxiSubKey(a.sub);
+      var subTx = subKey ? taxiVt(subKey, a.sub) : String(a.sub || '');
       out += '<button type="button" class="taxiapp" data-pkg="' + taxiEsc(a.pkg) + '"'
            + ' data-deep="' + taxiEsc(a.deep || '') + '" data-web="' + taxiEsc(a.web || '') + '"'
            + ' aria-label="' + taxiEsc(a.name + ' — ' + (inst ? '설치됨 · 앱 열기' : '설치 · 스토어 열기')) + '">'
            + '<span class="taico">' + a.icon + '</span>'
            + '<span class="tatx"><span class="taname">' + taxiEsc(a.name) + '</span>'
-           + '<span class="tasub">' + taxiEsc(a.sub || '') + '</span></span>'
-           + '<span class="tabadge' + (inst ? '' : ' not') + '">' + (inst ? '✅ 설치됨' : '⬇ 설치') + '</span>'
-           + '<span class="tago">' + (inst ? '열기 ›' : '스토어 ›') + '</span>'
+           + '<span class="tasub">' + taxiEsc(subTx) + '</span></span>'
+           + '<span class="tabadge' + (inst ? '' : ' not') + '">' + (inst ? taxiVt('installed', '✅ 설치됨') : taxiVt('install', '⬇ 설치')) + '</span>'
+           + '<span class="tago">' + (inst ? taxiVt('openApp', '열기 ›') : taxiVt('store', '스토어 ›')) + '</span>'
            + '</button>';
     }
     return out;
@@ -15015,10 +15604,14 @@ window.addEventListener('unhandledrejection', function(e){
     var el = $('taxiHint');
     if(!el) return false;
     var here = taxiNormalizeCc(taxiGeoRead());
-    el.textContent = here
-      ? ('📍 지금 있는 나라는 ' + (taxiFind(here) ? taxiFind(here).flag + ' ' + taxiFind(here).name : here)
-         + ' 이에요 · 다른 나라를 누르면 그 나라 앱으로 바뀌어요')
-      : 'GPS 로 지금 나라를 못 찾았어요 · 아래에서 나라를 골라 주세요';
+    if(here){
+      var cf = taxiFind(here);
+      var where = cf ? (cf.flag + ' ' + taxiCcName(cf.code, cf.name)) : here;
+      el.textContent = taxiVt('taxiHintHere', '📍 지금 있는 나라는 {c} 이에요 · 다른 나라를 누르면 그 나라 앱으로 바뀌어요')
+        .split('{c}').join(where);
+    } else {
+      el.textContent = taxiVt('taxiHintNoGeo', 'GPS 로 지금 나라를 못 찾았어요 · 아래에서 나라를 골라 주세요');
+    }
     return true;
   }
   function taxiPaint(){
@@ -15139,8 +15732,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(!card) return false;
     if(!e){ card.hidden = true; return false; }
     if($('taxiDest')) $('taxiDest').textContent = '📍 ' + (e.place || e.addr) + ((e.place && e.addr) ? ' · ' + e.addr : '');
-    taxiSayBox('taxiSay1', '🚕 ' + (e.say1 || ('여기로 가 주세요: ' + e.addr)), '여기로 가 주세요 · 기사님께 보여 주세요');
-    taxiSayBox('taxiSay2', '💰 ' + (e.say2 || ''), '얼마예요? 미터기 켜 주세요');
+    taxiSayBox('taxiSay1', '🚕 ' + (e.say1 || (taxiVt('taxiSay1', '여기로 가 주세요') + ': ' + e.addr)), taxiVt('taxiSay1', '여기로 가 주세요 · 기사님께 보여 주세요'));
+    taxiSayBox('taxiSay2', '💰 ' + (e.say2 || ''), taxiVt('taxiSay2', '얼마예요? 미터기 켜 주세요'));
     if($('taxiSay2')) $('taxiSay2').hidden = !e.say2;
     card.hidden = false;
     return true;
@@ -15151,7 +15744,7 @@ window.addEventListener('unhandledrejection', function(e){
     taxiPhoto = '';
     taxiLast = null;
     taxiPaintCard();
-    taxiSetHint('📷 사진에서 목적지 주소를 찾고 있어요…');
+    taxiSetHint(taxiVt('taxiScan', '📷 사진에서 목적지 주소를 찾고 있어요…'));
     var opts = (typeof aiPhotoResizeOpts === 'function')
       ? aiPhotoResizeOpts(true)                                   // 예약 캡처는 글씨가 작아 메뉴판과 같은 800px
       : { maxDim:800, quality:.72, maxChars:200000 };
@@ -15183,7 +15776,7 @@ window.addEventListener('unhandledrejection', function(e){
       taxiBusy = false;
       var e = taxiParse(raw);
       if(!e){
-        taxiSetHint('목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요');
+        taxiSetHint(taxiVt('stTaxiNoAddr', '목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요'));
         toast('주소를 찾지 못했어요');
         return;
       }
@@ -15196,7 +15789,7 @@ window.addEventListener('unhandledrejection', function(e){
       taxiBusy = false;
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
-      taxiSetHint('주소를 읽지 못했어요' + (reason ? ' · ' + reason : ''));
+      taxiSetHint(taxiVt('stTaxiAddrFail', '주소를 읽지 못했어요') + (reason ? ' · ' + reason : ''));
       toast('주소를 읽지 못했어요' + (reason ? ' · ' + reason : ''));
     });
     return true;
@@ -15353,13 +15946,33 @@ window.addEventListener('unhandledrejection', function(e){
     if(!card) return '';
     return String(card[lang] || card.en || card.ko || '');
   }
+  // v160: 화면 언어용 도우미 — 사전이 없으면(단독 실행 검사) 넘겨준 한국어 그대로
+  function sosVt(key, dflt){
+    return (typeof v160T === 'function') ? v160T(key, dflt) : dflt;
+  }
+  function sosCcName(code, ko){
+    return sosVt('cc' + String(code || '').toUpperCase(), ko);
+  }
+  // 나라 코드 → 대사관 이름 사전 키
+  function sosEmbKey(cc, card, idx){
+    var c = String(cc || '').toUpperCase();
+    if(c === 'EU') return (idx === 1) ? 'embGB' : 'embFR';
+    return 'emb' + c;
+  }
+  // 현지 번호 이름표 → 사전 키
+  function sosLabKey(lab){
+    var m = { '경찰':'lpol', '관광경찰':'ltourist', '구급':'lamb', '구급·화재':'lfire',
+              '통합긴급':'l911', '유럽 긴급':'leur', '긴급':'lemerg', '관광안내':'lguide' };
+    return m[String(lab == null ? '' : lab)] || '';
+  }
   function sosChipsHTML(){
     var here = taxiNormalizeCc(taxiGeoRead()), out = '';
     for(var i = 0; i < SOS_COUNTRIES.length; i++){
       var c = SOS_COUNTRIES[i];
+      var cn = sosCcName(c.code, c.name);
       out += '<button type="button" class="soschip' + (c.code === sosCc ? ' on' : '') + '"'
-           + ' data-cc="' + taxiEsc(c.code) + '" aria-label="' + taxiEsc(c.flag + ' ' + c.name + ' 대사관·긴급번호') + '">'
-           + c.flag + ' ' + taxiEsc(c.name)
+           + ' data-cc="' + taxiEsc(c.code) + '" aria-label="' + taxiEsc(c.flag + ' ' + cn + ' ' + sosVt('sosTitle', '긴급 · 대사관')) + '">'
+           + c.flag + ' ' + taxiEsc(cn)
            + ((here && c.code === here) ? '<span class="tchere">📍</span>' : '')
            + '</button>';
     }
@@ -15370,18 +15983,21 @@ window.addEventListener('unhandledrejection', function(e){
     if(!c) return out;
     for(var k = 0; k < c.cards.length; k++){
       var e = c.cards[k];
+      var embName = sosVt(sosEmbKey(c.code, e, k), e.title);
       out += '<div class="soseb" data-emb="' + k + '">';
-      if(c.cards.length > 1) out += '<p class="sosebt">' + e.flag + ' ' + taxiEsc(e.title) + '</p>';
+      if(c.cards.length > 1) out += '<p class="sosebt">' + e.flag + ' ' + taxiEsc(embName) + '</p>';
       if(e.tel) out += '<button type="button" class="sosnum" data-tel="' + taxiEsc(e.tel) + '">'
-        + '<span class="snlab">☎️ ' + (c.cards.length > 1 ? taxiEsc(e.title) : '대사관 대표') + '</span>'
+        + '<span class="snlab">☎️ ' + (c.cards.length > 1 ? taxiEsc(embName) : sosVt('sosEmb', '대사관 대표')) + '</span>'
         + '<span class="sntel">' + taxiEsc(e.tel) + '</span></button>';
       if(e.urg) out += '<button type="button" class="sosnum urgent" data-tel="' + taxiEsc(e.urg) + '">'
-        + '<span class="snlab">🆘 영사 긴급 (24시간)</span>'
+        + '<span class="snlab">' + sosVt('sosUrgent', '🆘 영사 긴급 (24시간)') + '</span>'
         + '<span class="sntel">' + taxiEsc(e.urg) + '</span></button>';
       for(var j = 0; j < (e.local || []).length; j++){
         var L = e.local[j];
+        var lk = sosLabKey(L.lab);
+        var lab = lk ? sosVt(lk, L.lab) : L.lab;
         out += '<button type="button" class="sosnum" data-tel="' + taxiEsc(L.tel) + '">'
-          + '<span class="snlab">현지 ' + taxiEsc(L.lab) + '</span>'
+          + '<span class="snlab">' + sosVt('sosLocal', '현지 {l}').split('{l}').join(taxiEsc(lab)) + '</span>'
           + '<span class="sntel">' + taxiEsc(L.tel) + '</span></button>';
       }
       out += '</div>';
@@ -15390,12 +16006,15 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function sosCardsHTML(){
     var lang = sosCardLang(), out = '';
+    var uiL = (typeof v160UiLang === 'function') ? v160UiLang() : 'ko';
     for(var i = 0; i < SOS_CARDS.length; i++){
       var c = SOS_CARDS[i];
+      // v160: 카드 이름표도 화면 언어로 (사전에 그 언어 문장이 있으면 그것, 없으면 영어)
+      var lab = (uiL === 'ko') ? c.ko : (c[uiL] || c.en || c.ko);
       out += '<button type="button" class="soscard" data-card="' + taxiEsc(c.key) + '"'
-           + ' aria-label="' + taxiEsc(c.ko + ' — 크게 보기') + '">'
+           + ' aria-label="' + taxiEsc(sosVt('sosCardAria', '{c} — 크게 보기').split('{c}').join(lab)) + '">'
            + '<span class="scico">' + c.icon + '</span>'
-           + '<span class="sclab">' + taxiEsc(c.ko) + '</span>'
+           + '<span class="sclab">' + taxiEsc(lab) + '</span>'
            + '<span class="sclab" style="color:var(--sub);font-weight:700;font-size:10.5px">'
            + taxiEsc(sosCardText(c, lang)) + '</span>'
            + '</button>';
@@ -15406,7 +16025,9 @@ window.addEventListener('unhandledrejection', function(e){
     var chips = $('sosChips'), nums = $('sosNums'), cards = $('sosCards'), nm = $('sosCountryName');
     var c = sosFind(sosCc);
     if(chips) chips.innerHTML = sosChipsHTML();
-    if(nm) nm.textContent = c ? (c.flag + ' ' + c.name + ' 대사관 · 긴급 연락처') : '나라를 골라 주세요';
+    if(nm) nm.textContent = c
+      ? sosVt('sosCountry', '{c} 대사관 · 긴급 연락처').split('{c}').join(c.flag + ' ' + sosCcName(c.code, c.name))
+      : sosVt('sosPick', '나라를 골라 주세요');
     if(nums) nums.innerHTML = sosNumsHTML();
     if(cards) cards.innerHTML = sosCardsHTML();
     return true;
@@ -15898,9 +16519,16 @@ window.addEventListener('unhandledrejection', function(e){
   function padDisplayText(txt){
     var t = String(txt == null ? '' : txt).trim();
     if(!t) return '';
-    return t.replace(/(^|\n)\s*READ\s*[:：]/gi, '$1쓴 글:')
-            .replace(/(^|\n)\s*MEANING\s*[:：]/gi, '$1뜻:')
-            .replace(/(^|\n)\s*NOTE\s*[:：]/gi, '$1메모:');
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
+    var vko = (typeof v160UiLang === 'function') ? v160UiLang() : 'ko';
+    if(vko === 'ko'){                                  // v160: 한국어면 v159 그대로
+      return t.replace(/(^|\n)\s*READ\s*[:：]/gi, '$1쓴 글:')
+              .replace(/(^|\n)\s*MEANING\s*[:：]/gi, '$1뜻:')
+              .replace(/(^|\n)\s*NOTE\s*[:：]/gi, '$1메모:');
+    }
+    return t.replace(/(^|\n)\s*READ\s*[:：]/gi, '$1' + vt('padRead', '쓴 글:'))
+            .replace(/(^|\n)\s*MEANING\s*[:：]/gi, '$1' + vt('padMeaning', '뜻:'))
+            .replace(/(^|\n)\s*NOTE\s*[:：]/gi, '$1' + vt('padNote', '메모:'));
   }
   // 읽어 줄 부분 — 번역문(MEANING)과 메모만 (원문은 화면에만 보여 준다)
   function padSpeechOf(txt){
@@ -15926,7 +16554,7 @@ window.addEventListener('unhandledrejection', function(e){
     var b64 = padB64ForAi();
     if(!b64){ toast('낙서장에 먼저 써 주세요'); return false; }
     if(typeof aiHasKey === 'function' && !aiHasKey()){
-      padResultShow('AI 키를 먼저 넣어 주세요 — ⚙️ 설정 → AI 연결', true);
+      padResultShow((typeof v160T === 'function') ? v160T('stNoKey', 'AI 키를 먼저 넣어 주세요 — ⚙️ 설정 → AI 연결') : 'AI 키를 먼저 넣어 주세요 — ⚙️ 설정 → AI 연결', true);
       try{
         if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function') aiConnectOpen(false);
         else if(typeof aiShowSettings === 'function') aiShowSettings();
@@ -15935,15 +16563,15 @@ window.addEventListener('unhandledrejection', function(e){
       return false;
     }
     aiPhotoB64 = b64;
-    padResultShow('🤖 쓴 글씨를 읽고 번역하고 있어요…');
+    padResultShow((typeof v160T === 'function') ? v160T('stPadBusy', '🤖 쓴 글씨를 읽고 번역하고 있어요…') : '🤖 쓴 글씨를 읽고 번역하고 있어요…');
     try{
       askAi('', { photo: true, kind: 'pad',
         speakLang: padTargetLang(),         // 현재 도착어(예: 태국어)로 번역하고 그 말로 읽어 준다
         speakOf: padSpeechOf,              // 화면에는 원문+번역, 읽기는 번역문만
-        onText: function(t){ var s = String(t == null ? '' : t).trim(); padResultShow(padDisplayText(s) || '읽을 글씨를 찾지 못했어요 — 조금 크게 써 주세요'); },
-        onFail: function(err){ padResultShow('번역하지 못했어요 · ' + String(err == null ? '' : err), true); } });
+        onText: function(t){ var s = String(t == null ? '' : t).trim(); padResultShow(padDisplayText(s) || ((typeof v160T === 'function') ? v160T('stPadNone', '읽을 글씨를 찾지 못했어요 — 조금 크게 써 주세요') : '읽을 글씨를 찾지 못했어요 — 조금 크게 써 주세요')); },
+        onFail: function(err){ padResultShow(((typeof v160T === 'function') ? v160T('stPadFail', '번역하지 못했어요 · ') : '번역하지 못했어요 · ') + String(err == null ? '' : err), true); } });
     }catch(e2){
-      padResultShow('번역하지 못했어요 · ' + String((e2 && e2.message) || e2), true);
+      padResultShow(((typeof v160T === 'function') ? v160T('stPadFail', '번역하지 못했어요 · ') : '번역하지 못했어요 · ') + String((e2 && e2.message) || e2), true);
       return false;
     }
     return true;
@@ -16137,12 +16765,13 @@ window.addEventListener('unhandledrejection', function(e){
     return (Math.round(b / (1024 * 102.4)) / 10) + 'MB';
   }
   function recStampLabel(ms){
+    var rl = (typeof v160T === 'function') ? v160T('recLabel', '녹음') : '녹음';
     try{
       var d = new Date(Number(ms) || 0);
-      if(!d || isNaN(d.getTime())) return '녹음';
+      if(!d || isNaN(d.getTime())) return rl;
       var z = function(v){ return ('0' + String(v)).slice(-2); };
       return z(d.getMonth() + 1) + '/' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
-    }catch(e){ return '녹음'; }
+    }catch(e){ return rl; }
   }
   function recPaintTime(){
     var el = v159El('recTime');
@@ -16150,7 +16779,9 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function recPaintButton(){
     var b = v159El('recBigBtn'), lab = v159El('recBigLabel'), pulse = v159El('recPulse');
+    var vt = (typeof v160T === 'function') ? v160T : function(k, d){ return d; };
     if(lab) lab.textContent = recOn ? '⏹️ 녹음 멈춤' : '🔴 녹음 시작';
+    if(lab && typeof v160UiLang === 'function' && v160UiLang() !== 'ko') lab.textContent = vt(recOn ? 'recStop' : 'recStart', lab.textContent);
     if(b && b.classList){ if(recOn) b.classList.add('recording'); else b.classList.remove('recording'); }
     if(pulse) pulse.hidden = !recOn;
     if(!recOn) recPaintTime0();
@@ -16268,12 +16899,17 @@ window.addEventListener('unhandledrejection', function(e){
     var d = it || {};
     var name = String(d.name == null ? '' : d.name);
     var playing = (recPlaying === name && name !== '');
+    var vt = (typeof v160T === 'function') ? v160T : function(k, dd){ return dd; };
+    var vko = (typeof v160UiLang === 'function') ? v160UiLang() : 'ko';
+    var playLab = playing ? '⏹️ 정지' : '▶️ 듣기';
+    var delLab = '🗑️ 삭제';
+    if(vko !== 'ko'){ playLab = vt(playing ? 'recPlaying' : 'recPlay', playLab); delLab = vt('recDel', delLab); }
     return '<div class="recrow">'
       + '<div class="recmeta"><b>' + v159Esc(recStampLabel(d.mtime)) + '</b>'
       + '<span>' + v159Esc(recFmt(d.durationMs)) + ' · ' + v159Esc(recSize(d.size)) + '</span></div>'
       + '<button type="button" class="recact' + (playing ? ' on' : '') + '" data-recplay="' + v159Esc(name) + '">'
-      + (playing ? '⏹️ 정지' : '▶️ 듣기') + '</button>'
-      + '<button type="button" class="recact" data-recdel="' + v159Esc(name) + '">🗑️ 삭제</button>'
+      + playLab + '</button>'
+      + '<button type="button" class="recact" data-recdel="' + v159Esc(name) + '">' + delLab + '</button>'
       + '</div>';
   }
   function recRefresh(){
@@ -16281,7 +16917,7 @@ window.addEventListener('unhandledrejection', function(e){
     var list = recItems() || [];
     var html = '';
     for(var i = 0; i < list.length; i++) html += recRowHTML(list[i]);
-    if(!html) html = '<div class="recempty">아직 저장된 녹음이 없어요</div>';
+    if(!html) html = '<div class="recempty">' + ((typeof v160T === 'function') ? v160T('recEmpty', '아직 저장된 녹음이 없어요') : '아직 저장된 녹음이 없어요') + '</div>';
     if(box) box.innerHTML = html;
     if(cnt) cnt.textContent = list.length ? '(' + list.length + ')' : '';
     return list.length;

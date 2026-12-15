@@ -575,11 +575,11 @@ check('kt_calls_from_js', 'AND.finishPartialNow()' in html, '화면이 이 함�
 # ======================================================================
 # ⑩ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 159' in gradle, 'versionCode 150')
-check('ver_name', 'versionName = "1.5.9"' in gradle, 'versionName 1.5.0')
+check('ver_code', 'versionCode = 160' in gradle, 'versionCode 150')
+check('ver_name', 'versionName = "1.6.0"' in gradle, 'versionName 1.5.0')
 check('ver_code_old', 'versionCode = 149' not in gradle, '예전 149 아님')
 check('ver_name_old', 'versionName = "1.4.9"' not in gradle, '예전 1.4.9 아님')
-check('js_footer', 'June bee Version 1.5.9' in html, '하단 June bee Version 1.5.0')
+check('js_footer', 'June bee Version 1.6.0' in html, '하단 June bee Version 1.5.0')
 check('js_footer_old', 'June bee Version 1.4.9' not in html, '예전 1.4.9 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
