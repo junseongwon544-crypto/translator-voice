@@ -531,6 +531,97 @@ window.addEventListener('unhandledrejection', function(e){
   .aivrow{display:flex;gap:6px}
   .aivbtn{flex:1;margin:0}
   /* ==== /v130 AI 음성 대화 ==== */
+  /* ==== v136 travel killer css ====
+     🔍 크게(풀스크린 큰 글씨) · 💱 모국 통화 환산 배지 · 🍽️ 메뉴판 주문표 */
+  #bigShowBtn{background:#fff;color:#B23D00}
+  #bigShowBtn:active{background:#FFE7D6}
+  /* 번역 결과 패널 아래 환산 배지 — 누르면 ⚙️ 환율·통화 설정으로 */
+  #fxBadge{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%;
+    margin-top:10px;border:0;border-radius:14px;background:rgba(0,0,0,.30);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.4;letter-spacing:-.1px;
+    padding:7px 11px;text-align:left;cursor:pointer}
+  #fxBadge[hidden]{display:none}
+  #fxBadge b{color:#FFE7B8;font-weight:900}
+  #fxBadge .fxr{color:rgba(255,255,255,.82);font-weight:700}
+  /* 🔍 크게 — 화면 전체를 채우는 큰 글씨 */
+  #bigShowModal{position:fixed;inset:0;z-index:1000;background:#0A0A0C;color:#fff;
+    display:flex;flex-direction:column}
+  #bigShowModal[hidden]{display:none}
+  #bigShowStage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:24px 18px 6px;overflow:hidden}
+  #bigShowWrap{width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px}
+  #bigShowText{max-height:70vh;overflow:hidden;text-align:center;color:#fff;
+    font-family:inherit;font-size:var(--bs-size,46px);font-weight:900;line-height:1.24;
+    letter-spacing:-.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #bigShowSrc{max-height:20vh;overflow:auto;text-align:center;color:rgba(255,255,255,.72);
+    font-size:14px;font-weight:700;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+  #bigShowSrc:empty{display:none}
+  #bigShowHint{flex:0 0 auto;color:rgba(255,255,255,.45);font-size:11.5px;font-weight:700;
+    text-align:center;padding:0 0 6px}
+  #bigShowBar{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  /* 옅은 언어 버튼 2개 — 왼쪽=출발 언어, 오른쪽=도착 언어. 누르면 그 언어로 켜놓기(수동 듣기) 시작/중지 */
+  #bigShowBar button{flex:1 1 0;min-width:0;border:1px solid rgba(255,255,255,.20);border-radius:14px;
+    background:rgba(255,255,255,.06);color:rgba(255,255,255,.80);font-family:inherit;font-size:14px;
+    font-weight:800;padding:14px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bigSrcMicBtn.on,#bigTgtMicBtn.on{border-color:rgba(255,106,24,.8);color:#FFD9C2;background:rgba(255,106,24,.16)}
+  #bigShowCloseBtn{flex:1.1 1 0;background:transparent;color:#fff;font-weight:900;border-color:rgba(255,255,255,.34)}
+  #bigShowBar button:active{filter:brightness(.9)}
+  /* 🍽️ 메뉴판 주문표 (AI 도우미 안) */
+  #aiMenuOrderBtn{width:100%;margin:0 0 10px;border:1.5px solid #16a34a;border-radius:12px;
+    background:rgba(22,163,74,.12);color:#15803d;font-family:inherit;font-size:12.5px;font-weight:900;
+    padding:10px 6px;cursor:pointer;white-space:nowrap}
+  #aiMenuOrderBtn[hidden]{display:none}
+  #aiMenuBox{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:10px}
+  #aiMenuBox[hidden]{display:none}
+  .aimenuhead{font-size:12px;font-weight:900;color:var(--accent-ink);margin:0 0 6px;line-height:1.4}
+  #aiMenuList{max-height:44vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .aimenurow{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid var(--line)}
+  .aimenurow:last-child{border-bottom:0}
+  .aimenurow .amk{flex:0 0 auto;width:18px;height:18px;accent-color:#16a34a;margin:0}
+  .aimenurow .amtxt{flex:1 1 auto;min-width:0}
+  .aimenurow .amnt{display:block;font-size:13px;font-weight:800;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+  .aimenurow .amko{display:block;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.3;overflow-wrap:anywhere}
+  .aimenurow .ampr{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  .amqty{flex:0 0 auto;display:flex;align-items:center;gap:2px}
+  .amqty button{width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:8px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:900;line-height:1;cursor:pointer}
+  .amqty .q{min-width:16px;text-align:center;font-size:12.5px;font-weight:900;color:var(--ink)}
+  #aiMenuOpts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  #aiMenuOpts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+    padding:7px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  #aiMenuOpts button.on{border-color:#16a34a;background:rgba(22,163,74,.14);color:#15803d}
+  #aiMenuMakeBtn{width:100%;border:0;border-radius:12px;background:#16a34a;color:#fff;font-family:inherit;
+    font-size:13px;font-weight:900;padding:11px;cursor:pointer}
+  #aiMenuNote{font-size:11px;font-weight:700;color:var(--sub);margin:6px 0 0;line-height:1.4}
+  /* 📋 주문표 카드 */
+  #orderCardModal{z-index:120}
+  #orderCardCard{max-width:420px;max-height:88vh;overflow:auto}
+  #orderCardForeign{font-size:20px;font-weight:900;line-height:1.45;color:var(--ink);
+    white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 10px}
+  #orderCardHome{font-size:12.5px;font-weight:700;line-height:1.5;color:var(--sub);
+    white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:8px;margin-bottom:8px}
+  #orderCardTotal{font-size:12.5px;font-weight:900;color:var(--accent-ink);margin:0 0 10px}
+  #orderCardTotal[hidden]{display:none}
+  .ocbtns{display:flex;gap:6px;margin-bottom:8px}
+  .ocbtns button{flex:1;border:1px solid var(--accent);border-radius:12px;background:var(--soft);
+    color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;padding:11px 8px;cursor:pointer}
+  .ocbtns button.primary{flex:1.3;background:var(--accent);border-color:var(--accent);color:#fff}
+  /* 💱 환율·통화 설정 (⚙️ 설정 안) */
+  #setModal .procard{max-height:88vh;overflow:auto}
+  #fxSection{border-top:1px dashed var(--line);padding-top:10px;margin:2px 0 12px}
+  #fxSection .fxtitle{font-size:13px;font-weight:900;color:var(--ink);margin:0 0 7px}
+  #fxSection .fxrow{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+  #fxSection .fxlab{flex:0 0 76px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
+  #fxSection select{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:8px 6px;font-family:inherit;font-size:12px;font-weight:800;outline:none}
+  #fxSection .fxman{display:flex;gap:6px;align-items:center;margin:2px 0 5px}
+  #fxManualInput{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:10px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none}
+  #fxSection .fxman button{flex:0 0 auto;border:1px solid var(--accent);border-radius:10px;background:var(--soft);
+    color:var(--accent-ink);font-family:inherit;font-size:11.5px;font-weight:900;padding:8px 9px;cursor:pointer;white-space:nowrap}
+  #fxRateNote{font-size:11px;font-weight:700;color:var(--sub);line-height:1.45;margin:0}
+  /* ==== /v136 travel killer css ==== */
 </style>
 </head>
 <body>
@@ -707,6 +798,8 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="acts">
         <button id="fontDown" aria-label="글씨 작게">가-</button>
         <button id="fontUp" aria-label="글씨 크게">가+</button>
+        <!-- v136: 🔍 크게 — 번역문을 화면 가득 큰 글씨로 (상대에게 들이미는 모드) -->
+        <button id="bigShowBtn" title="번역문을 화면 가득 크게 보여 주기">🔍 크게</button>
         <button id="copyBtn">복사</button>
         <button id="speakBtn">🔊 읽기</button>
         <!-- v123: 정지는 읽기 바로 오른쪽에 (가- · 가+ · 복사 · 읽기 · 정지 · 읽기속도) -->
@@ -721,6 +814,8 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div class="out empty" id="out">번역이 여기에 나와요</div>
     <div class="roman" id="roman"></div>
+    <!-- v136: 💱 모국 통화 환산 배지 — 누르면 ⚙️ 환율·통화 설정이 열린다 -->
+    <button type="button" id="fxBadge" hidden aria-label="환율·통화 설정 열기"></button>
     <div class="err" id="err" hidden></div>
     <div class="microw microw2" id="tgtMicRow" hidden>
       <button class="mic" id="micBtn2"><span class="miclang" id="mic2LangHint">영어로 말씀하세요</span><span class="micmain"><span class="ic">🎤</span><span id="mic2Label">누르고 말하기</span></span></button>
@@ -767,7 +862,7 @@ window.addEventListener('unhandledrejection', function(e){
       <span class="adgo">문의 →</span>
     </a>
     <button type="button" id="footerUpgradeBtn" style="width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(255,106,24,.32)">💎 Pro Upgrade</button>
-    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.3.5</div>
+    <div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px">June bee Version 1.3.6</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -874,6 +969,27 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" class="dlgauto" id="aiCleanBtn" style="margin-bottom:6px">🤖 AI로 말 고쳐서 번역 · 꺼짐</button>
     <div style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">번역 전에 AI가 한 문장으로 고쳐 줘요. AI 사용량이 들어요 · 끄면 기기 안 보정만 해요.</div>
     <button type="button" id="aiConnectRow" title="키 없이 자동 연결로 쓰고 있어요 · 눌러서 내 키 넣기" style="width:100%;margin:0 0 12px;border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer">🔗 AI 연결 · 자동 연결</button>
+    <!-- ==== v136 💱 환율·통화 — 모국 통화 · 도착국(현지) 통화 · 수동 환율 덮어쓰기 ====
+         한국인만 쓰는 앱이 아니므로 모국 통화도 uiLang 을 따라가고(ko→KRW, en→USD …),
+         현지 통화는 GPS 나라 → 없으면 도착 언어로 잡되 직접 고를 수도 있다. -->
+    <div id="fxSection">
+      <div class="fxtitle" id="fxTitle">💱 환율·통화</div>
+      <div class="fxrow">
+        <span class="fxlab" id="fxHomeLab">내 통화</span>
+        <select id="fxHomeSel" aria-label="내 통화"></select>
+      </div>
+      <div class="fxrow">
+        <span class="fxlab" id="fxLocalLab">현지 통화</span>
+        <select id="fxLocalSel" aria-label="현지 통화"></select>
+      </div>
+      <div class="fxman">
+        <input id="fxManualInput" type="text" inputmode="decimal" autocomplete="off" placeholder="수동 환율">
+        <button type="button" id="fxManualSave">저장</button>
+        <button type="button" id="fxManualReset">공식 환율</button>
+      </div>
+      <p id="fxRateNote"></p>
+    </div>
+    <!-- ==== /v136 환율·통화 ==== -->
     <button type="button" class="proclose" id="setCloseBtn">닫기</button>
   </div>
 </div>
@@ -912,6 +1028,25 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
+<!-- ==== v136 🔍 크게 — 번역문을 화면 가득 큰 글씨로 보여 준다 (직원·점원에게 들이밀 때) ====
+     큰 글씨 = 번역문, 작은 글씨 = 내가 한 말, 아래 = 옅은 언어 버튼 2개(출발 · 도착 = 그 언어로 켜놓기) + ✕ 닫기.
+     닫기는 ✕ 버튼으로만 ( 화면을 잘못 눌러 닫히지 않게 ). 읽기 버튼은 크게 보는 동안에는 두지 않는다. -->
+<div id="bigShowModal" hidden>
+  <div id="bigShowStage">
+    <div id="bigShowWrap">
+      <div id="bigShowText"></div>
+      <div id="bigShowSrc"></div>
+    </div>
+  </div>
+  <div id="bigShowHint">닫기 버튼을 누르면 원래 화면으로 돌아가요</div>
+  <div id="bigShowBar">
+    <button type="button" id="bigSrcMicBtn">한국어</button>
+    <button type="button" id="bigTgtMicBtn">태국어</button>
+    <button type="button" id="bigShowCloseBtn">✕ 닫기</button>
+  </div>
+</div>
+<!-- ==== /v136 🔍 크게 ==== -->
+
 <div class="promodal" id="aiModal" hidden>
   <div class="procard">
     <div class="aihead">
@@ -929,6 +1064,15 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       <input type="file" id="aiCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="aiAlbumInput" accept="image/*" hidden>
+      <!-- v136: 🍽️ 메뉴판 주문표 만들기 — 메뉴판 사진을 AI 가 읽어 체크리스트 · 현지어 주문표로 -->
+      <button type="button" id="aiMenuOrderBtn">🍽️ 메뉴판 주문표 만들기</button>
+      <div id="aiMenuBox" hidden>
+        <div class="aimenuhead" id="aiMenuHead">메뉴를 체크하고 수량·옵션을 고르세요</div>
+        <div id="aiMenuList"></div>
+        <div id="aiMenuOpts"></div>
+        <button type="button" id="aiMenuMakeBtn">📋 주문표 크게 보기</button>
+        <p id="aiMenuNote"></p>
+      </div>
       <div id="aiLiveBox" hidden style="position:relative;margin-bottom:8px;border-radius:12px;overflow:hidden;background:#000">
         <video id="aiLiveVideo" autoplay playsinline muted style="width:100%;max-height:190px;object-fit:cover;display:block"></video>
         <div style="display:flex;gap:6px;padding:6px;background:rgba(13,15,20,.88)">
@@ -985,6 +1129,25 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
   </div>
 </div>
+
+<!-- ==== v136 📋 주문표 카드 — 선택한 메뉴를 현지어 큰 글씨 + 모국어 작은 글씨로 ==== -->
+<div class="promodal" id="orderCardModal" hidden>
+  <div class="procard" id="orderCardCard">
+    <div class="aihead">
+      <h3 id="orderCardTitle">📋 주문표</h3>
+      <button type="button" class="aiicon" id="orderCardCloseBtn" title="닫기" aria-label="닫기">✕</button>
+    </div>
+    <div id="orderCardForeign"></div>
+    <div id="orderCardHome"></div>
+    <div id="orderCardTotal" hidden></div>
+    <div class="ocbtns">
+      <button type="button" class="primary" id="orderCardBigBtn">🔍 크게</button>
+      <button type="button" id="orderCardSpeakBtn">🔊 읽어 주기</button>
+    </div>
+    <button type="button" class="proclose" id="orderCardBackBtn">← 메뉴로 돌아가기</button>
+  </div>
+</div>
+<!-- ==== /v136 📋 주문표 ==== -->
 
 <!-- ==== v130 AI 음성 대화 모드 — 본문에서 손가락으로 왼쪽→오른쪽 스와이프하면 열린다 ====
      글자 없이 말로만 주고받는 핸즈프리 대화: 듣기 → AI 답 → 읽어 주기 → 다시 듣기 -->
@@ -7672,6 +7835,8 @@ window.addEventListener('unhandledrejection', function(e){
       return resizePhoto(file).then(function(r){
         aiPhotoB64 = (r.dataUrl || '').split(',')[1] || '';
         if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
+        // v136: 🍽️ 메뉴판 주문표를 누른 뒤 고른 사진이면 설명 대신 메뉴를 읽는다
+        if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
         askAi('', { photo: true, kind: 'photo', place: place ? place.name : '', placeFrom: place ? place.from : '' });
       });
     }).catch(function(){ toast('사진을 읽지 못했어요'); });
@@ -8759,6 +8924,1147 @@ window.addEventListener('unhandledrejection', function(e){
   window.__jbBootErrCount = (window.__jbErrors && window.__jbErrors.length) || 0;
   window.__bootDone = true;
   setTimeout(dialogStart, 250);
+
+  /* ==== v136 fx + menu logic ====
+     준 요청(2026-12-15): "쓸 수밖에 없는 이유" 3종 — ① 눈앞에 들이미는 큰 화면 ② 가격·숫자 모국 통화 환산 ③ 메뉴판 주문표
+     나중 요청(같은 날): "한국인만 쓰는 어플이 아니니까 GPS 기반으로 상대국가가 잡히고 모국은 선택할 수 있게"
+       · 모국 통화 = uiLang 에 맞는 통화(ko→KRW, en→USD, ja→JPY …) · 도착국 통화 = GPS 나라 → 없으면 도착 언어
+       · 둘 다 ⚙️ 설정에서 직접 고를 수 있고, 환율은 공식(open.er-api.com) 또는 수동 입력으로 덮어쓸 수 있다
+     여기는 DOM 을 만지지 않는 순수 계산만 둔다 — tests/travel_killer_v136.py 가 이 블록을 떼어 quickjs 로 그대로 돌린다.
+     환율 단위는 하나로 통일한다: rates[CUR] = "1 CUR = 몇 KRW". 모국 통화로 바꿀 때는 local→KRW→home 로 계산한다.
+     창구: window.JB136
+  ==== */
+  // 내장 폴백 환율표 — 인터넷이 없어도, 첫 로드 전에도 바로 환산이 뜬다 (1 단위 = ? KRW, 2026-12 무렵 대략값)
+  var FX_FALLBACK = {
+    KRW:1, USD:1400, JPY:9.3, CNY:195, EUR:1500, THB:40, VND:0.055, TWD:43, PHP:24, MYR:315,
+    IDR:0.088, GBP:1780, AUD:900, HKD:180, SGD:1050, CAD:1030, CHF:1600, NZD:850, RUB:15.5,
+    INR:16.5, AED:380, TRY:38, KHR:0.35, LAK:0.065, MMK:0.66, MNT:0.41, NPR:8.6, LKR:4.7,
+    BDT:11.7, PKR:5.0, EGP:28, ZAR:76, BRL:250, MXN:70, ARS:1.5, CLP:1.45, COP:0.35, PEN:370,
+    UAH:34, KZT:2.8, UZS:0.11, GEL:520, ILS:380, SAR:373, QAR:384, KWD:4560, BHD:3710,
+    OMR:3640, JOD:1975, MAD:140, TND:445, KES:10.8, NGN:0.9, GHS:95, TZS:0.52, UGX:0.37,
+    ETB:11, SEK:130, NOK:128, DKK:197, PLN:350, CZK:60, HUF:3.8, RON:300, BGN:767, ISK:10,
+    MOP:174, BND:1050, KGS:16, TJS:130, TMT:400, AZN:824, AMD:3.6, AFN:20, IQD:1.07,
+    LBP:0.016, SYP:0.11, YER:5.6, SDG:2.3, LYD:290, DZD:10.4, XOF:2.3, XAF:2.3, AOA:1.6,
+    MZN:22, CVE:14.7, MGA:0.31, MVR:90, BTN:16.5, BOB:200, PYG:0.19, CRC:2.7, DOP:24,
+    GTQ:180, HNL:56, NIO:38, PAB:1400, UYU:35, RSD:13, MKD:24, ALL:15, BAM:767, MDL:78,
+    BYN:430, SRD:39, BSD:1400, BBD:700, BZD:700, JMD:9, TTD:206, XCD:518, GYD:6.7,
+    FJD:620, PGK:360, WST:510, TOP:590, VUV:12, SBD:170, IRR:0.0033, KPW:1.5, VES:35, CUP:58
+  };
+  // 화폐 기호 (금액 앞에 붙여 보여 준다)
+  var FX_SYM = {
+    KRW:'₩', USD:'$', EUR:'€', GBP:'£', JPY:'¥', CNY:'¥', THB:'฿', VND:'₫', TWD:'NT$',
+    PHP:'₱', MYR:'RM', IDR:'Rp', RUB:'₽', INR:'₹', AUD:'A$', CAD:'C$', SGD:'S$', HKD:'HK$',
+    KHR:'៛', LAK:'₭', MNT:'₮', TRY:'₺', ILS:'₪', KRW2:'₩'
+  };
+  // 소수점을 쓰지 않는 통화 (원·엔·동·루피아 …)
+  var FX_ZERO_DEC = {
+    KRW:1, JPY:1, VND:1, IDR:1, CLP:1, PYG:1, HUF:1, ISK:1, COP:1, CRC:1, UGX:1, TZS:1,
+    LAK:1, KHR:1, MMK:1, XAF:1, XOF:1, MGA:1, IQD:1, LBP:1, SYP:1, YER:1, SDG:1, RSD:1,
+    PKR:1, INR:1, NPR:1, LKR:1, BDT:1
+  };
+  // 한국어 화면에서 쓰는 통화 이름 (모국 통화 표시용)
+  var FX_KO_UNIT = {
+    KRW:'원', JPY:'엔', USD:'달러', EUR:'유로', GBP:'파운드', CNY:'위안', THB:'바트', VND:'동',
+    TWD:'대만달러', PHP:'페소', MYR:'링깃', IDR:'루피아', RUB:'루블', INR:'루피', AUD:'호주달러',
+    CAD:'캐나다달러', SGD:'싱가포르달러', HKD:'홍콩달러', CHF:'프랑', NZD:'뉴질랜드달러',
+    KHR:'리엘', LAK:'킵', MMK:'짯', MNT:'투그릭', TRY:'리라', AED:'디르함', SAR:'리얄',
+    QAR:'리얄', KWD:'디나르', ILS:'셰켈', SEK:'크로나', NOK:'크로네', DKK:'크로네',
+    PLN:'즈워티', CZK:'코루나', HUF:'포린트', UAH:'흐리브냐', KZT:'텡게', ZAR:'랜드',
+    BRL:'헤알', MXN:'페소', ARS:'페소', CLP:'페소', COP:'페소', PEN:'솔', EGP:'파운드',
+    MAD:'디르함', TND:'디나르', KES:'실링', NGN:'나이라', GHS:'세디', TZS:'실링',
+    ETB:'비르', MOP:'파타카', BND:'링깃', AFN:'아프가니', IQD:'디나르', JOD:'디나르',
+    OMR:'리알', BHD:'디나르', LBP:'파운드', SYP:'파운드', YER:'리알', LYD:'디나르',
+    DZD:'디나르', XOF:'프랑', XAF:'프랑', AOA:'콴자', MZN:'메티칼', CVE:'에스쿠도',
+    MGA:'아리아리', MVR:'루피아', BTN:'눌트럼', BOB:'볼리비아노', PYG:'과라니',
+    CRC:'콜론', DOP:'페소', GTQ:'케찰', HNL:'렘피라', NIO:'코르도바', PAB:'발보아',
+    UYU:'페소', MDL:'레이', BYN:'루블', BAM:'마르카', RSD:'디나르', MKD:'데나르',
+    ALL:'레크', GEL:'라리', AMD:'드람', AZN:'마나트', KGS:'솜', TJS:'소모니', TMT:'마나트',
+    ISK:'크로나', BGN:'레프', RON:'레이', MNT2:'투그릭', FJD:'달러', PGK:'키나',
+    WST:'탈라', TOP:'파앙가', VUV:'바투', SBD:'달러', SRD:'달러', BSD:'달러', BBD:'달러',
+    BZD:'달러', JMD:'달러', TTD:'달러', XCD:'달러', GYD:'달러'
+  };
+  // 언어 → 그 나라 통화 (모국 통화 기본값 · 현지 통화 폴백)
+  var FX_LANG_CUR = {
+    ko:'KRW', en:'USD', ja:'JPY', zh:'CNY', 'zh-TW':'TWD', th:'THB', vi:'VND', id:'IDR',
+    ms:'MYR', tl:'PHP', ru:'RUB', es:'EUR', fr:'EUR', de:'EUR', it:'EUR', pt:'EUR',
+    nl:'EUR', el:'EUR', fi:'EUR', sk:'EUR', sl:'EUR', hr:'EUR', et:'EUR', lv:'EUR',
+    lt:'EUR', ga:'EUR', mt:'EUR', ca:'EUR', eu:'EUR', gl:'EUR', sq:'EUR', sr:'RSD',
+    bs:'BAM', mk:'MKD', bg:'BGN', ro:'RON', hu:'HUF', cs:'CZK', pl:'PLN', sv:'SEK',
+    no:'NOK', da:'DKK', is:'ISK', tr:'TRY', ar:'SAR', he:'ILS', fa:'IRR', ur:'PKR',
+    hi:'INR', bn:'BDT', ne:'NPR', si:'LKR', ta:'INR', te:'INR', mr:'INR', gu:'INR',
+    kn:'INR', ml:'INR', pa:'INR', km:'KHR', lo:'LAK', my:'MMK', mn:'MNT', ka:'GEL',
+    kk:'KZT', uz:'UZS', ky:'KGS', tg:'TJS', tk:'TMT', az:'AZN', hy:'AMD', uk:'UAH',
+    be:'BYN', sw:'TZS', am:'ETB', af:'ZAR', zu:'ZAR', yo:'NGN', ha:'NGN', ig:'NGN',
+    so:'USD', mg:'MGA', jw:'IDR', su:'IDR', ceb:'PHP', haw:'USD', mi:'NZD', sm:'WST',
+    la:'EUR', cy:'GBP', ps:'AFN', ku:'IQD'
+  };
+  // GPS 나라 코드 → 그 나라 통화 (현지 통화 자동)
+  var FX_COUNTRY_CUR = {
+    KR:'KRW', KP:'KPW', JP:'JPY', CN:'CNY', HK:'HKD', TW:'TWD', MO:'MOP',
+    TH:'THB', VN:'VND', LA:'LAK', KH:'KHR', MM:'MMK', MY:'MYR', SG:'SGD', ID:'IDR',
+    PH:'PHP', BN:'BND', IN:'INR', PK:'PKR', BD:'BDT', NP:'NPR', LK:'LKR', BT:'BTN',
+    MV:'MVR', US:'USD', GB:'GBP', AU:'AUD', NZ:'NZD', CA:'CAD', IE:'EUR', ZA:'ZAR',
+    NG:'NGN', GH:'GHS', KE:'KES', TZ:'TZS', UG:'UGX', ET:'ETB', FR:'EUR', BE:'EUR',
+    LU:'EUR', MC:'EUR', DE:'EUR', AT:'EUR', CH:'CHF', LI:'CHF', NL:'EUR', SR:'SRD',
+    ES:'EUR', MX:'MXN', AR:'ARS', CL:'CLP', CO:'COP', PE:'PEN', VE:'VES', UY:'UYU',
+    EC:'USD', BO:'BOB', PY:'PYG', CR:'CRC', CU:'CUP', DO:'DOP', GT:'GTQ', HN:'HNL',
+    NI:'NIO', PA:'PAB', SV:'USD', PR:'USD', IT:'EUR', SM:'EUR', VA:'EUR', MT:'EUR',
+    PT:'EUR', BR:'BRL', AO:'AOA', MZ:'MZN', CV:'CVE', TL:'USD', GW:'XOF', RU:'RUB',
+    BY:'BYN', UA:'UAH', KZ:'KZT', UZ:'UZS', KG:'KGS', TJ:'TJS', TM:'TMT', AZ:'AZN',
+    AM:'AMD', GE:'GEL', MD:'MDL', TR:'TRY', IR:'IRR', AF:'AFN', IQ:'IQD', SA:'SAR',
+    AE:'AED', QA:'QAR', KW:'KWD', BH:'BHD', OM:'OMR', JO:'JOD', LB:'LBP', SY:'SYP',
+    YE:'YER', EG:'EGP', DZ:'DZD', MA:'MAD', TN:'TND', LY:'LYD', SD:'SDG', PS:'ILS',
+    IL:'ILS', GR:'EUR', CY:'EUR', BG:'BGN', RO:'RON', HU:'HUF', CZ:'CZK', SK:'EUR',
+    PL:'PLN', SI:'EUR', HR:'EUR', BA:'BAM', RS:'RSD', ME:'EUR', MK:'MKD', AL:'ALL',
+    XK:'EUR', SE:'SEK', NO:'NOK', DK:'DKK', FI:'EUR', IS:'ISK', EE:'EUR', LV:'EUR',
+    LT:'EUR', MN:'MNT', MG:'MGA', FJ:'FJD', PG:'PGK', WS:'WST', TO:'TOP', VU:'VUV',
+    SB:'SBD', GY:'GYD', TT:'TTD', JM:'JMD', BZ:'BZD', BB:'BBD', BS:'BSD', DM:'XCD'
+  };
+  // 통화 단위 표 — [통화, 숫자 뒤에 붙는 말, 숫자 앞에 붙는 기호]  (긴 기호가 먼저 와야 겹치지 않는다)
+  var FX_UNIT_MAP = [
+    ['TWD', ['대만달러','台幣','台币','twd'], ['NT$']],
+    ['AUD', ['호주달러','aud'], ['A$']],
+    ['CAD', ['캐나다달러','cad'], ['C$']],
+    ['SGD', ['싱가포르달러','sgd'], ['S$']],
+    ['HKD', ['홍콩달러','hkd'], ['HK$']],
+    ['NZD', ['뉴질랜드달러','nzd'], ['NZ$']],
+    ['USD', ['달러','usd','dollar','dollars','ดอลลาร์','ドル'], ['$']],
+    ['EUR', ['유로','euro','euros','eur'], ['€']],
+    ['GBP', ['파운드','pound','pounds','gbp'], ['£']],
+    ['JPY', ['엔','円','yen','jpy'], ['¥','￥']],
+    ['CNY', ['위안','元','人民币','人民幣','块','塊','rmb','cny'], []],
+    ['THB', ['바트','밧','บาท','baht','thb'], ['฿']],
+    ['VND', ['동','đồng','dong','vnd','越南盾'], ['₫']],
+    ['PHP', ['페소','piso','peso','pesos','php'], ['₱']],
+    ['MYR', ['링깃','ringgit','myr'], ['RM']],
+    ['IDR', ['루피아','rupiah','idr'], ['Rp']],
+    ['KRW', ['원','won','krw'], ['₩']],
+    ['RUB', ['루블','руб','rub'], ['₽']],
+    ['INR', ['루피','rupee','rupees','inr'], ['₹']],
+    ['KHR', ['리엘','riel','khr'], ['៛']],
+    ['LAK', ['킵','kip','lak'], ['₭']],
+    ['MNT', ['투그릭','tugrik','mnt'], ['₮']],
+    ['TRY', ['리라','lira','try'], ['₺']],
+    ['ILS', ['셰켈','shekel','ils'], ['₪']]
+  ];
+  // 숫자 뒤에 이 말이 오면 돈이 아니라 수량·시간이다 (환산하지 않는다)
+  var FX_QTY_UNITS = ['시간','개월','인분','그릇','킬로','미터','센티','그램','분','초','시','일','주','년','월',
+    '명','개','번','층','호','실','잔','병','장','권','대','살','프로','%',
+    'kg','km','cm','mm','mg','min','am','pm','pcs','hour','hours','day','days','nights',
+    'คน','ชิ้น','จาน','ที่','วัน','ชั่วโมง','นาที','กิโล','กรัม','ขวด','แก้ว','คัน','ชาม',
+    '人','個','枚','時','分','日','泊','名','杯','本','台','着','度','つ',
+    '个','位','天','点','份','张','件','岁','楼','杯',
+    'người','cái','phần','ly','chai','ngày','giờ','phút','tuần','tháng',
+    'orang','porsi','gelas','botol','hari','jam','menit',
+    'tao','piraso','baso','araw','oras'];
+  // 가격·돈 문맥을 알려 주는 말 (통화 단위가 생략된 숫자를 현지 통화로 볼지 판단)
+  var FX_PRICE_WORDS = ['가격','얼마','돈','원','비싸','비싼','싸게','싼','할인','깎','계산','잔돈','값','요금',
+    '합계','메뉴','팁','세금','현금','카드','price','cost','how much','cheap','expensive','discount',
+    'bill','total','tip','tax','menu','pay','cash',
+    'ราคา','เท่าไหร่','แพง','ถูก','ส่วนลด','ลด','เงิน','บาท',
+    '値段','いくら','高い','安い','料金','お金',
+    '价格','多少钱','贵','便宜','打折','价钱','块','现金',
+    'giá','bao nhiêu','đắt','rẻ','tiền','khuyến mãi',
+    'harga','berapa','mahal','murah','diskon','uang',
+    'presyo','magkano','mura','pera',
+    'цена','сколько','дорого','дешево','деньги',
+    'precio','cuánto','barato','caro','dinero','descuento',
+    'prix','combien','cher','pas cher','argent','remise',
+    'preis','wie viel','teuer','günstig','geld','rabatt',
+    'prezzo','quanto','costoso','economico','soldi',
+    'preço','quanto','barato','caro','dinheiro',
+    'سعر','كم','غالي','رخيص'];
+  var FX_QTY_SORTED = null;
+  function fxQtySorted(){
+    if(!FX_QTY_SORTED){ FX_QTY_SORTED = FX_QTY_UNITS.slice().sort(function(a, b){ return String(b).length - String(a).length; }); }
+    return FX_QTY_SORTED;
+  }
+  function fxEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // 1,500 · 1.500 · 1.500.000 · 9.5 같은 숫자를 숫자로
+  function fxNum(raw, mult){
+    var t = String(raw == null ? '' : raw).replace(/[^\d.,]/g, '');
+    if(!t) return 0;
+    if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');       // 유럽식 천 단위 점
+    t = t.replace(/,/g, '');
+    var v = parseFloat(t);
+    if(!isFinite(v) || v <= 0) return 0;
+    var m = { '만':10000, '천':1000, '백':100, '억':100000000, '천만':10000000 };
+    var k = m[String(mult || '')] || 1;
+    return v * k;
+  }
+  function fxGroup(n, dec){
+    var d = (dec == null) ? 0 : dec;
+    var v = Number(n);
+    if(!isFinite(v)) return '0';
+    var s = (Math.abs(v) < 1 && v !== 0) ? v.toFixed(Math.max(d, 4)) : v.toFixed(d);
+    var parts = String(s).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var out = parts.join('.');
+    if(out.indexOf('.') >= 0) out = out.replace(/0+$/, '').replace(/\.$/, '');
+    return out;
+  }
+  // 합리적인 가격인가 — 연도·전화번호처럼 보이는 숫자는 뺀다
+  function fxPlausible(v, explicit){
+    if(!(v > 0) || !isFinite(v)) return false;
+    if(v > 1000000000) return false;
+    var digits = String(Math.round(v)).length;
+    if(!explicit){
+      if(digits >= 7) return false;                       // 전화번호·계좌처럼 긴 숫자
+      if(v >= 1900 && v <= 2100 && Math.round(v) === v) return false;   // 연도
+    }
+    return true;
+  }
+  function fxPriceCtx(text){
+    var s = String(text == null ? '' : text).toLowerCase();
+    if(!s) return false;
+    for(var i = 0; i < FX_PRICE_WORDS.length; i++){
+      if(s.indexOf(String(FX_PRICE_WORDS[i]).toLowerCase()) >= 0) return true;
+    }
+    return false;
+  }
+  function fxSpansOverlap(spans, st, en){
+    for(var i = 0; i < spans.length; i++){
+      if(st < spans[i][1] && en > spans[i][0]) return true;
+    }
+    return false;
+  }
+  function fxQtyAfter(after){
+    var t = String(after || '').replace(/^\s+/, '');
+    if(!t) return false;
+    var list = fxQtySorted();
+    for(var i = 0; i < list.length; i++){
+      var u = String(list[i]);
+      if(t.indexOf(u) === 0){
+        var nxt = t.charAt(u.length);
+        if(/[a-z]/i.test(u) && /[a-z]/i.test(nxt || '')) continue;   // 'min' vs 'mine' 같은 오탐 방지
+        return true;
+      }
+    }
+    return false;
+  }
+  // 글 안의 "명시적 통화 금액" 을 찾는다 — ฿300 · 300 THB · 1500円 · ¥1500 · 100위안 · 20만동 · 50유로
+  function fxMatches(text, opts){
+    var s = String(text == null ? '' : text), res = [], spans = [], i, j, m, st, en, rx;
+    var o = opts || {};
+    for(i = 0; i < FX_UNIT_MAP.length; i++){
+      var cur = FX_UNIT_MAP[i][0], words = FX_UNIT_MAP[i][1], syms = FX_UNIT_MAP[i][2];
+      for(j = 0; j < syms.length; j++){
+        rx = new RegExp(fxEsc(syms[j]) + '\\s*(\\d[\\d.,]*)', 'gi');
+        while((m = rx.exec(s))){
+          st = m.index; en = st + m[0].length;
+          if(fxSpansOverlap(spans, st, en)) continue;
+          spans.push([st, en]);
+          res.push({ cur:cur, amount:fxNum(m[1], ''), explicit:true, raw:m[0].trim(), sym:syms[j], start:st, end:en });
+        }
+      }
+      for(j = 0; j < words.length; j++){
+        rx = new RegExp('(\\d[\\d.,]*)\\s*(만|천|백|억|천만)?\\s*' + fxEsc(words[j]) + '(?![a-z])', 'gi');
+        while((m = rx.exec(s))){
+          st = m.index; en = st + m[0].length;
+          if(fxSpansOverlap(spans, st, en)) continue;
+          spans.push([st, en]);
+          res.push({ cur:cur, amount:fxNum(m[1], m[2]), explicit:true, raw:m[0].trim(), sym:'', start:st, end:en });
+        }
+      }
+    }
+    // ¥ 하나로는 엔과 위안이 겹친다 — 지금 여행지 통화가 위안이거나 글에 元·위안 이 있으면 위안으로
+    var local = String(o.localCur || '').toUpperCase();
+    var zhCtx = /(元|人民币|人民幣|위안|rmb|cny|块|塊)/i.test(s);
+    // $ 하나로도 달러·캐나다달러·호주달러가 겹친다 — 지금 여행지 통화가 그 나라 것이면 그 통화로
+    var dollarLocal = (local === 'CAD' || local === 'AUD' || local === 'HKD' || local === 'SGD' || local === 'NZD') ? local : '';
+    for(i = 0; i < res.length; i++){
+      if(res[i].sym === '¥' || res[i].sym === '￥'){
+        if(local === 'CNY' || zhCtx) res[i].cur = 'CNY';
+      }
+      if(res[i].sym === '$' && dollarLocal && !/(usd|달러|dollar)/i.test(s)){
+        res[i].cur = dollarLocal;
+      }
+    }
+    return { list: res, spans: spans };
+  }
+  // 통화 단위가 생략된 숫자 — 여행지 통화로 보고 환산한다 (가격 문맥이 있을 때만)
+  function fxInfer(text, priceCtx, localCur, spans){
+    var res = [], s = String(text == null ? '' : text), m;
+    if(!localCur || !priceCtx) return res;
+    var rx = /(\d[\d.,]*)\s*(만|천|백|억|천만)?/g;
+    while((m = rx.exec(s))){
+      var st = m.index, en = st + m[0].length;
+      if(fxSpansOverlap(spans, st, en)) continue;
+      if(fxQtyAfter(s.slice(en, en + 8))) continue;
+      var prev = s.slice(Math.max(0, st - 3), st);
+      if(/[#\-\/:]/.test(prev)) continue;                 // 010-1234 · 12/25 · #3
+      if(/(월|년|일)$/.test(prev)) continue;
+      var v = fxNum(m[1], m[2]);
+      if(!fxPlausible(v, false)) continue;
+      res.push({ cur:localCur, amount:v, explicit:false, raw:m[0].trim(), sym:'', start:st, end:en });
+      if(res.length >= 2) break;
+    }
+    return res;
+  }
+  function fxRateToKrw(cur, rates){
+    var c = String(cur || '').toUpperCase();
+    var r = rates && rates[c];
+    if(!(r > 0)) r = FX_FALLBACK[c];
+    return (r > 0) ? r : 0;
+  }
+  // from 통화 amount → to 통화 (수동 환율이 그 쌍에 맞으면 그것을 먼저 쓴다)
+  function fxConvert(amount, from, to, rates, manual){
+    var a = Number(amount);
+    if(!isFinite(a) || a <= 0) return null;
+    var f = String(from || '').toUpperCase(), t = String(to || '').toUpperCase();
+    if(!f || !t) return null;
+    if(f === t) return { amount:a, rate:1, manual:false };
+    if(manual && Number(manual.rate) > 0 && String(manual.from).toUpperCase() === f && String(manual.to).toUpperCase() === t){
+      return { amount:a * Number(manual.rate), rate:Number(manual.rate), manual:true };
+    }
+    var rf = fxRateToKrw(f, rates), rt = fxRateToKrw(t, rates);
+    if(!(rf > 0) || !(rt > 0)) return null;
+    return { amount:a * rf / rt, rate:rf / rt, manual:false };
+  }
+  function fxAmtLabel(amount, cur){
+    var c = String(cur || '').toUpperCase();
+    var dec = FX_ZERO_DEC[c] ? 0 : 2;
+    var num = fxGroup(amount, dec);
+    var sym = FX_SYM[c] || '';
+    return sym ? (sym + num) : (num + ' ' + c);
+  }
+  function fxApproxMark(ui){
+    if(ui === 'ko') return '약';
+    if(ui === 'ja') return '約';
+    if(ui === 'zh' || ui === 'zh-TW') return '约';
+    if(ui === 'th') return 'ประมาณ';
+    if(ui === 'vi') return 'khoảng';
+    if(ui === 'ru') return 'примерно';
+    return '≈';
+  }
+  // 모국 통화 금액 표기 — ui 언어에 맞춰 (ko: 12,000원 · ja: 3,800円 · 그 밖: Intl 통화 표기)
+  function fxMoney(n, cur, ui){
+    var c = String(cur || '').toUpperCase();
+    var dec = FX_ZERO_DEC[c] ? 0 : 2;
+    var num = fxGroup(n, dec);
+    if(ui === 'ko' && FX_KO_UNIT[c]) return num + FX_KO_UNIT[c];
+    if(ui === 'ja' && c === 'JPY') return num + '円';
+    if((ui === 'zh' || ui === 'zh-TW') && c === 'CNY') return num + '元';
+    try{
+      if(typeof Intl !== 'undefined' && Intl.NumberFormat){
+        return new Intl.NumberFormat(ui || 'en', { style:'currency', currency:c, minimumFractionDigits:0, maximumFractionDigits:dec }).format(n);
+      }
+    }catch(e){}
+    return (FX_SYM[c] || (c + ' ')) + num;
+  }
+  var FX_WORD = {
+    ko: { manual:'수동 환율', rough:'대략', open:'환율 설정' },
+    en: { manual:'manual rate', rough:'approx.', open:'Rate settings' },
+    ja: { manual:'手動レート', rough:'概算', open:'為替設定' },
+    zh: { manual:'手动汇率', rough:'大约', open:'汇率设置' },
+    'zh-TW': { manual:'手動匯率', rough:'大約', open:'匯率設定' },
+    th: { manual:'อัตราที่ตั้งเอง', rough:'ประมาณ', open:'ตั้งค่าอัตรา' },
+    vi: { manual:'tỷ giá tự nhập', rough:'ước tính', open:'Cài đặt tỷ giá' },
+    ru: { manual:'ручной курс', rough:'примерно', open:'Настройки курса' }
+  };
+  function fxWord(ui, key){
+    var w = FX_WORD[ui] || FX_WORD.en;
+    return w[key] || FX_WORD.en[key] || '';
+  }
+  // 통화·가격을 찾아 모국 통화로 환산한 목록
+  function fxDetect(text, opts){
+    var o = opts || {};
+    var s = String(text == null ? '' : text);
+    if(!s.replace(/\s+/g, '')) return [];
+    var got = fxMatches(s, o);
+    var list = got.list, spans = [], i, k;
+    for(i = 0; i < list.length; i++) spans.push([list[i].start, list[i].end]);
+    var localCur = String(o.localCur || '').toUpperCase();
+    var homeCur = String(o.homeCur || 'KRW').toUpperCase();
+    if(localCur && localCur !== homeCur){
+      var justNum = /^\s*[\$₩]?\s*\d[\d.,]*\s*(만|천|백|억|천만)?\s*$/.test(s);
+      var ctx = justNum || fxPriceCtx(s);
+      var inf = fxInfer(s, ctx, localCur, spans);
+      for(k = 0; k < inf.length; k++) list.push(inf[k]);
+    }
+    var rates = o.rates || FX_FALLBACK, man = o.manual || null;
+    var out = [], seen = {};
+    for(i = 0; i < list.length && out.length < 2; i++){
+      var d = list[i];
+      if(!d || !fxPlausible(d.amount, d.explicit)) continue;
+      var cur = String(d.cur || '').toUpperCase();
+      if(!cur || cur === homeCur) continue;
+      var key = cur + ':' + Number(d.amount).toFixed(4);
+      if(seen[key]) continue;
+      seen[key] = 1;
+      var conv = fxConvert(d.amount, cur, homeCur, rates, man);
+      if(!conv) continue;
+      out.push({ cur:cur, amount:d.amount, raw:d.raw, explicit:!!d.explicit,
+                 home:conv.amount, rate:conv.rate, manual:!!conv.manual });
+    }
+    return out;
+  }
+  // 배지 HTML — 예: 💱 ฿300 → 약 12,000원 · 1 THB = 40원
+  function fxBadgeHtml(dets, opts){
+    var o = opts || {}, homeCur = String(o.homeCur || 'KRW').toUpperCase(), ui = o.ui || 'ko';
+    var arr = dets || [], parts = [];
+    if(!arr.length) return '';
+    for(var i = 0; i < arr.length; i++){
+      var d = arr[i];
+      var one = fxAmtLabel(d.amount, d.cur) + ' → <b>' + fxApproxMark(ui) + ' ' + fxMoney(d.home, homeCur, ui) + '</b>';
+      if(d.manual) one += ' <span class="fxr">(' + fxWord(ui, 'manual') + ')</span>';
+      parts.push(one);
+    }
+    if(arr.length === 1 && !arr[0].manual){
+      var tail = '1 ' + arr[0].cur + ' = ' + fxMoney(arr[0].rate, homeCur, ui);
+      if(o.offline) tail += ' (' + fxWord(ui, 'rough') + ')';
+      parts.push('<span class="fxr">· ' + tail + '</span>');
+    }
+    return '💱 ' + parts.join(' ');
+  }
+  // 메뉴 가격 한 줄에서 통화·금액 — "฿120" "120" "120 บาท"
+  function fxParsePrice(text, localCur){
+    var got = fxMatches(text, { localCur: localCur });
+    if(got.list.length) return { cur:got.list[0].cur, amount:got.list[0].amount };
+    var v = fxNum(String(text == null ? '' : text).replace(/[^\d.,]/g, ''), '');
+    if(v > 0 && fxPlausible(v, false) && localCur) return { cur:String(localCur).toUpperCase(), amount:v };
+    return null;
+  }
+
+  /* ---- 🍽️ 메뉴판 주문표 ---- */
+  var MENU_OPTS = [
+    { key:'mild', ko:'덜 맵게' },
+    { key:'cilantro', ko:'고수 빼고' },
+    { key:'ice', ko:'얼음 적게' },
+    { key:'takeout', ko:'포장' }
+  ];
+  // 여행지 언어로 말하는 옵션 문장
+  var MENU_OPTS_L10N = {
+    ko: { mild:'덜 맵게 해주세요', cilantro:'고수는 빼주세요', ice:'얼음은 적게 주세요', takeout:'포장해 주세요' },
+    en: { mild:'not spicy, please', cilantro:'no cilantro, please', ice:'less ice, please', takeout:'take away, please' },
+    ja: { mild:'辛くしないでください', cilantro:'パクチー抜きでお願いします', ice:'氷少なめでお願いします', takeout:'持ち帰りでお願いします' },
+    zh: { mild:'不要太辣', cilantro:'不要香菜', ice:'少冰', takeout:'打包' },
+    'zh-TW': { mild:'不要太辣', cilantro:'不要香菜', ice:'少冰', takeout:'打包帶走' },
+    th: { mild:'ไม่เผ็ด', cilantro:'ไม่ใส่ผักชี', ice:'น้ำแข็งน้อย', takeout:'ใส่กล่องกลับบ้าน' },
+    vi: { mild:'không cay', cilantro:'không rau mùi', ice:'ít đá', takeout:'mang về' },
+    id: { mild:'tidak pedas', cilantro:'tanpa daun ketumbar', ice:'es sedikit', takeout:'dibungkus' },
+    ms: { mild:'tak pedas', cilantro:'tanpa ketumbar', ice:'kurang ais', takeout:'bungkus' },
+    tl: { mild:'hindi maanghang', cilantro:'walang cilantro', ice:'konting yelo', takeout:'take out' },
+    ru: { mild:'не острое', cilantro:'без кинзы', ice:'меньше льда', takeout:'с собой' },
+    es: { mild:'no picante', cilantro:'sin cilantro', ice:'poco hielo', takeout:'para llevar' },
+    fr: { mild:'pas épicé', cilantro:'sans coriandre', ice:'peu de glaçons', takeout:'à emporter' },
+    de: { mild:'nicht scharf', cilantro:'ohne Koriander', ice:'wenig Eis', takeout:'zum Mitnehmen' },
+    it: { mild:'non piccante', cilantro:'senza coriandolo', ice:'poco ghiaccio', takeout:'da portare via' },
+    pt: { mild:'não picante', cilantro:'sem coentro', ice:'pouco gelo', takeout:'para viagem' },
+    ar: { mild:'غير حار', cilantro:'بدون كزبرة', ice:'ثلج قليل', takeout:'سفري' },
+    tr: { mild:'acı olmasın', cilantro:'kişniş olmasın', ice:'az buz', takeout:'paket' },
+    hi: { mild:'कम मसालेदार', cilantro:'धनिया नहीं', ice:'कम बर्फ', takeout:'पार्सल' },
+    km: { mild:'មិនហឹរ', cilantro:'គ្មានវ៉ាន់ស៊ុយ', ice:'ទឹកកកតិច', takeout:'ខ្ចប់' },
+    lo: { mild:'ບໍ່ເຜັດ', cilantro:'ບໍ່ໃສ່ຜັກຫອມ', ice:'ນ້ຳກ້ອນໜ້ອຍ', takeout:'ຫໍ່ກັບ' },
+    my: { mild:'မစပ်ပါ', cilantro:'နံနံမထည့်ပါ', ice:'ရေခဲနည်းနည်း', takeout:'ထုပ်ပိုး' }
+  };
+  // 첫 줄: "주문할게요"
+  var MENU_HEAD = {
+    ko:'주문할게요', en:'I would like to order', ja:'注文をお願いします', zh:'我要点菜', 'zh-TW':'我要點菜',
+    th:'สั่งอาหารครับ', vi:'Tôi muốn gọi món', id:'Saya mau pesan', ms:'Saya nak order',
+    tl:'Oorder po ako', ru:'Я хочу сделать заказ', es:'Quiero pedir', fr:'Je voudrais commander',
+    de:'Ich möchte bestellen', it:'Vorrei ordinare', pt:'Quero pedir', ar:'أريد أن أطلب',
+    tr:'Sipariş vermek istiyorum', hi:'मैं ऑर्डर करना चाहता हूँ', km:'ខ្ញុំចង់កម្ម៉ង់', lo:'ຂ້ອຍຢາກສັ່ງອາຫານ', my:'ဟင်းမှာချင်ပါတယ်'
+  };
+  function menuOptionText(lang, key){
+    var p = MENU_OPTS_L10N[lang] || MENU_OPTS_L10N.en;
+    return p[key] || '';
+  }
+  function menuOptionShort(ui, key){
+    var p = MENU_OPTS_L10N[ui] || MENU_OPTS_L10N.ko;
+    if(p[key]) return p[key];
+    for(var i = 0; i < MENU_OPTS.length; i++){ if(MENU_OPTS[i].key === key) return MENU_OPTS[i].ko; }
+    return key;
+  }
+  // AI 답에서 메뉴 배열만 꺼낸다 (```json 울타리·설명 문장이 섞여 와도)
+  function menuParseJson(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return [];
+    s = s.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+    var a = s.indexOf('['), b = s.lastIndexOf(']');
+    var arr = null;
+    if(a >= 0 && b > a){
+      try{ arr = JSON.parse(s.slice(a, b + 1)); }catch(e){ arr = null; }
+    }
+    if(!arr){
+      try{
+        var o = JSON.parse(s);
+        if(o && (o.items || o.menu || o.list)) arr = o.items || o.menu || o.list;
+      }catch(e2){ arr = null; }
+    }
+    if(!arr || !arr.length) return [];
+    var out = [];
+    for(var i = 0; i < arr.length && out.length < 40; i++){
+      var it = arr[i];
+      if(!it) continue;
+      if(typeof it === 'string') it = { native:it };
+      var native = String(it.native || it.name || it.menu || it.text || it.item || '').trim();
+      if(!native) continue;
+      var ko = String(it.ko || it.korean || it.kr || it.translation || it.meaning || '').trim();
+      var price = (it.price == null) ? '' : String(it.price).trim();
+      out.push({ native:native, ko:ko, price:price, qty:1, sel:false });
+    }
+    return out;
+  }
+  // 체크한 메뉴 + 옵션 → 현지어 주문표 (foreign) + 모국어 확인용 (home)
+  function menuOrderText(items, optKeys, lang, ui){
+    var f = [], h = [], i;
+    var head = MENU_HEAD[lang] || '';
+    if(head) f.push(head);
+    for(i = 0; i < (items || []).length; i++){
+      var it = items[i] || {};
+      var q = Math.max(1, parseInt(it.qty, 10) || 1);
+      var nm = String(it.native || it.ko || '').trim();
+      if(!nm) continue;
+      f.push('• ' + nm + (q > 1 ? ' ×' + q : ''));
+      h.push((String(it.ko || '').trim() || nm) + (q > 1 ? ' ×' + q : ''));
+    }
+    var opts = optKeys || [];
+    for(i = 0; i < opts.length; i++){
+      var ph = menuOptionText(lang, opts[i]);
+      if(ph) f.push('• ' + ph);
+      var sh = menuOptionShort(ui || 'ko', opts[i]);
+      if(sh) h.push(sh);
+    }
+    return { foreign:f.join('\n'), home:h.join('\n') };
+  }
+  // 선택한 메뉴의 합계 — 가격이 모두 같은 통화로 읽혔을 때만
+  function menuTotal(items, localCur, homeCur, rates, manual){
+    var cur = '', sum = 0, cnt = 0;
+    for(var i = 0; i < (items || []).length; i++){
+      var pr = fxParsePrice(items[i].price, localCur);
+      if(!pr) return null;
+      if(cur && pr.cur !== cur) return null;
+      cur = pr.cur;
+      var q = Math.max(1, parseInt(items[i].qty, 10) || 1);
+      sum += pr.amount * q;
+      cnt++;
+    }
+    if(!cnt || !cur) return null;
+    var conv = fxConvert(sum, cur, homeCur || 'KRW', rates || FX_FALLBACK, manual || null);
+    return { cur:cur, amount:sum, home:conv ? conv.amount : 0, rate:conv ? conv.rate : 0, manual:conv ? conv.manual : false };
+  }
+  // 🔍 크게 — 글 길이에 맞춘 글씨 크기 (화면 폭도 본다)
+  function bigFontPx(text, vw){
+    var n = String(text == null ? '' : text).length;
+    var w = vw || 360;
+    var size;
+    if(n <= 14) size = 64;
+    else if(n <= 26) size = 54;
+    else if(n <= 44) size = 44;
+    else if(n <= 80) size = 36;
+    else if(n <= 160) size = 30;
+    else size = 26;
+    var cap = Math.round(w * 0.17);
+    if(size > cap) size = cap;
+    if(size < 24) size = 24;
+    return size;
+  }
+  var v136MenuPending = false;    // 메뉴판 사진을 고르는 중인가 (attachAiPhoto 가 이어받는다)
+  var v136MenuRun = null;         // 사진이 붙으면 부를 함수 (아래 wiring 이 채운다)
+  var JB136 = {
+    VERSION:136,
+    FX_FALLBACK:FX_FALLBACK,
+    FX_SYM:FX_SYM,
+    FX_LANG_CUR:FX_LANG_CUR,
+    FX_COUNTRY_CUR:FX_COUNTRY_CUR,
+    FX_UNIT_MAP:FX_UNIT_MAP,
+    fxNum:fxNum, fxGroup:fxGroup, fxConvert:fxConvert, fxMoney:fxMoney, fxAmtLabel:fxAmtLabel,
+    fxDetect:fxDetect, fxBadgeHtml:fxBadgeHtml, fxParsePrice:fxParsePrice,
+    fxPlausible:fxPlausible, fxPriceCtx:fxPriceCtx, fxWord:fxWord, fxApproxMark:fxApproxMark,
+    menuParseJson:menuParseJson, menuOrderText:menuOrderText, menuTotal:menuTotal,
+    menuOptionText:menuOptionText, menuOptionShort:menuOptionShort,
+    MENU_OPTS:MENU_OPTS, MENU_OPTS_L10N:MENU_OPTS_L10N, MENU_HEAD:MENU_HEAD,
+    bigFontPx:bigFontPx
+  };
+  try{ window.JB136 = JB136; }catch(e){}
+  /* ==== /v136 fx + menu logic ==== */
+
+  /* ==== v136 travel killer wiring ====
+     위의 순수 계산(JB136)을 화면에 붙인다.
+       ① 🔍 크게 — 풀스크린 큰 글씨 · 닫기는 ✕ 버튼으로만 · 옅은 🔒 켜놓기(언어 쌍)로 큰 화면에서도 말해서 갱신
+       ② 💱 환산 배지 — 번역 결과 아래 · 누르면 ⚙️ 환율·통화 설정 · 배지도 탭으로 열린다
+       ③ 🍽️ 메뉴판 주문표 — AI 도우미 안에서 메뉴판 사진 → 체크·수량·옵션 → 현지어 주문표 → 🔍 크게
+     통화: 모국 통화(uiLang 기본, 직접 선택) ↔ 현지 통화(GPS → 도착 언어, 직접 선택) · 공식/수동 환율.
+  ==== */
+  /* 🔒 켜놓기 토글 한 곳 — 위/아래 마이크 버튼과 큰 화면의 언어 버튼이 같은 규칙을 쓴다.
+     w = 'src'(내가 말하는 쪽) | 'tgt'(상대가 말하는 쪽) */
+  function toggleMicLock(w){
+    try{
+      if(lockedListen && which === w){ clearMicLock(); stopListen(); return; }
+      stopDialog();
+      startLockedListen(w);
+    }catch(e){}
+  }
+  (function(){
+    if(typeof document === 'undefined' || !document.getElementById) return;
+    function q(id){ return document.getElementById(id); }
+    var T = {
+      ko: { bigLabel:'🔍 크게', bigEmpty:'먼저 번역할 말을 입력해 주세요', bigHint:'닫기 버튼을 누르면 원래 화면으로 돌아가요',
+            lockLabel:'켜놓기', lockStop:'멈추기', close:'닫기', speak:'🔊 읽어 주기', back:'← 메뉴로 돌아가기',
+            rate:'💱 환율·통화', home:'내 통화', local:'현지 통화', auto:'📍 자동 (GPS·여행지 언어)',
+            manualPh:'수동 환율', save:'저장', official:'공식 환율', manualOn:'수동 환율 사용 중',
+            manualBad:'환율을 숫자로 넣어 주세요', manualSaved:'수동 환율로 환산해요', manualOff:'공식 환율로 돌아왔어요',
+            noRate:'공식 환율을 받는 중…', justNow:'방금', hoursAgo:'시간 전', daysAgo:'일 전',
+            menuBtn:'🍽️ 메뉴판 주문표 만들기', menuNeedPhoto:'메뉴판 사진을 먼저 찍거나 골라 주세요',
+            menuReading:'🍽️ 메뉴판을 읽고 있어요…', menuFail:'메뉴를 못 읽었어요 · 메뉴판이 잘 보이게 다시 찍어 주세요',
+            menuPick:'주문할 메뉴를 먼저 체크해 주세요', menuHead:'메뉴를 체크하고 수량·옵션을 고르세요',
+            menuNote:'가격은 메뉴판에 적힌 그대로 보여 줘요', orderTitle:'📋 주문표', orderMake:'📋 주문표 크게 보기',
+            total:'합계', optmild:'덜 맵게', optcilantro:'고수 빼고', optice:'얼음 적게', opttakeout:'포장' },
+      en: { bigLabel:'🔍 Big', bigEmpty:'Translate something first', bigHint:'Tap the close button to go back',
+            lockLabel:'Keep on', lockStop:'Stop', close:'Close', speak:'🔊 Read aloud', back:'← Back to menu',
+            rate:'💱 Currency & rate', home:'My currency', local:'Local currency', auto:'📍 Auto (GPS · destination)',
+            manualPh:'Manual rate', save:'Save', official:'Official rate', manualOn:'Using manual rate',
+            manualBad:'Enter the rate as a number', manualSaved:'Using your manual rate', manualOff:'Back to the official rate',
+            noRate:'Getting the official rate…', justNow:'just now', hoursAgo:'h ago', daysAgo:'d ago',
+            menuBtn:'🍽️ Menu order sheet', menuNeedPhoto:'Take or pick a menu photo first',
+            menuReading:'🍽️ Reading the menu…', menuFail:'Could not read the menu · try again with a clearer photo',
+            menuPick:'Check the dishes you want first', menuHead:'Check dishes, then set quantity and options',
+            menuNote:'Prices are shown exactly as printed', orderTitle:'📋 Order sheet', orderMake:'📋 Show order sheet big',
+            total:'Total', optmild:'Less spicy', optcilantro:'No cilantro', optice:'Less ice', opttakeout:'Take away' },
+      ja: { bigLabel:'🔍 大きく', bigEmpty:'先に翻訳する文を入力してください', bigHint:'閉じるボタンで元の画面に戻ります',
+            lockLabel:'連続', lockStop:'停止', close:'閉じる', speak:'🔊 読み上げ', back:'← メニューに戻る',
+            rate:'💱 為替・通貨', home:'自分の通貨', local:'現地通貨', auto:'📍 自動（GPS・渡航先）',
+            manualPh:'手動レート', save:'保存', official:'公式レート', manualOn:'手動レート使用中',
+            manualBad:'レートを数字で入力してください', manualSaved:'手動レートで換算します', manualOff:'公式レートに戻りました',
+            noRate:'公式レートを取得中…', justNow:'たった今', hoursAgo:'時間前', daysAgo:'日前',
+            menuBtn:'🍽️ メニュー注文表', menuNeedPhoto:'先にメニューの写真を撮るか選んでください',
+            menuReading:'🍽️ メニューを読んでいます…', menuFail:'メニューを読めませんでした · もう一度きれいに撮ってください',
+            menuPick:'注文する料理を先にチェックしてください', menuHead:'料理をチェックして数量・オプションを選びます',
+            menuNote:'価格はメニューに書かれたまま表示します', orderTitle:'📋 注文表', orderMake:'📋 注文表を大きく見る',
+            total:'合計', optmild:'辛さ控えめ', optcilantro:'パクチー抜き', optice:'氷少なめ', opttakeout:'持ち帰り' },
+      zh: { bigLabel:'🔍 放大', bigEmpty:'请先输入要翻译的内容', bigHint:'按关闭按钮可返回原来的画面',
+            lockLabel:'常听', lockStop:'停止', close:'关闭', speak:'🔊 朗读', back:'← 回到菜单',
+            rate:'💱 汇率·货币', home:'我的货币', local:'当地货币', auto:'📍 自动（GPS·目的地）',
+            manualPh:'手动汇率', save:'保存', official:'官方汇率', manualOn:'正在使用手动汇率',
+            manualBad:'请输入数字汇率', manualSaved:'按手动汇率换算', manualOff:'已回到官方汇率',
+            noRate:'正在获取官方汇率…', justNow:'刚刚', hoursAgo:'小时前', daysAgo:'天前',
+            menuBtn:'🍽️ 菜单点餐表', menuNeedPhoto:'请先拍或选择菜单照片',
+            menuReading:'🍽️ 正在读取菜单…', menuFail:'没能读取菜单 · 请把菜单拍清楚再试',
+            menuPick:'请先勾选要点的菜', menuHead:'勾选菜品后选择数量和选项',
+            menuNote:'价格按菜单上写的原样显示', orderTitle:'📋 点餐表', orderMake:'📋 放大看点餐表',
+            total:'合计', optmild:'不要太辣', optcilantro:'不要香菜', optice:'少冰', opttakeout:'打包' },
+      th: { bigLabel:'🔍 ขยาย', bigEmpty:'กรุณาใส่ข้อความที่จะแปลก่อน', bigHint:'กดปุ่มปิดเพื่อกลับไปหน้าเดิม',
+            lockLabel:'เปิดค้าง', lockStop:'หยุด', close:'ปิด', speak:'🔊 อ่านออกเสียง', back:'← กลับไปที่เมนู',
+            rate:'💱 อัตราแลกเปลี่ยน', home:'สกุลเงินของฉัน', local:'สกุลเงินท้องถิ่น', auto:'📍 อัตโนมัติ (GPS·ปลายทาง)',
+            manualPh:'อัตราที่ตั้งเอง', save:'บันทึก', official:'อัตราทางการ', manualOn:'กำลังใช้อัตราที่ตั้งเอง',
+            manualBad:'กรุณาใส่อัตราเป็นตัวเลข', manualSaved:'แปลงด้วยอัตราที่ตั้งเอง', manualOff:'กลับไปใช้อัตราทางการ',
+            noRate:'กำลังดึงอัตราทางการ…', justNow:'เมื่อสักครู่', hoursAgo:'ชม.ก่อน', daysAgo:'วันก่อน',
+            menuBtn:'🍽️ ใบสั่งอาหารจากเมนู', menuNeedPhoto:'กรุณาถ่ายหรือเลือกรูปเมนูก่อน',
+            menuReading:'🍽️ กำลังอ่านเมนู…', menuFail:'อ่านเมนูไม่ได้ · กรุณาถ่ายให้ชัดอีกครั้ง',
+            menuPick:'กรุณาติ๊กเมนูที่ต้องการสั่งก่อน', menuHead:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก',
+            menuNote:'ราคาแสดงตามที่เขียนในเมนู', orderTitle:'📋 ใบสั่งอาหาร', orderMake:'📋 ดูใบสั่งอาหารแบบขยาย',
+            total:'รวม', optmild:'ไม่เผ็ด', optcilantro:'ไม่ใส่ผักชี', optice:'น้ำแข็งน้อย', opttakeout:'ใส่กล่อง' },
+      vi: { bigLabel:'🔍 Phóng to', bigEmpty:'Hãy nhập câu cần dịch trước', bigHint:'Nhấn nút đóng để trở lại màn hình cũ',
+            lockLabel:'Giữ mic', lockStop:'Dừng', close:'Đóng', speak:'🔊 Đọc', back:'← Về thực đơn',
+            rate:'💱 Tỷ giá · tiền tệ', home:'Tiền của tôi', local:'Tiền địa phương', auto:'📍 Tự động (GPS·nơi đến)',
+            manualPh:'Tỷ giá tự nhập', save:'Lưu', official:'Tỷ giá chính thức', manualOn:'Đang dùng tỷ giá tự nhập',
+            manualBad:'Hãy nhập tỷ giá bằng số', manualSaved:'Đổi theo tỷ giá tự nhập', manualOff:'Đã về tỷ giá chính thức',
+            noRate:'Đang lấy tỷ giá chính thức…', justNow:'vừa xong', hoursAgo:'giờ trước', daysAgo:'ngày trước',
+            menuBtn:'🍽️ Phiếu gọi món', menuNeedPhoto:'Hãy chụp hoặc chọn ảnh thực đơn trước',
+            menuReading:'🍽️ Đang đọc thực đơn…', menuFail:'Không đọc được thực đơn · hãy chụp rõ hơn',
+            menuPick:'Hãy tích món muốn gọi trước', menuHead:'Tích món rồi chọn số lượng·tuỳ chọn',
+            menuNote:'Giá hiển thị đúng như trên thực đơn', orderTitle:'📋 Phiếu gọi món', orderMake:'📋 Xem phiếu thật lớn',
+            total:'Tổng', optmild:'Ít cay', optcilantro:'Không rau mùi', optice:'Ít đá', opttakeout:'Mang về' }
+    };
+    function txt(key){
+      var pack = T[uiLang] || T.en;
+      var v = pack && pack[key];
+      if(v == null) v = T.en[key];
+      if(v == null) v = T.ko[key];
+      return (v == null) ? key : v;
+    }
+
+    /* ================= ① 🔍 크게 ================= */
+    var bsModal = q('bigShowModal'), bsText = q('bigShowText'), bsSrc = q('bigShowSrc');
+    var bsLive = true, bsLang = 'en', bsLockOwned = '';   // '' | 'src' | 'tgt' — 이 큰 화면에서 켠 쪽
+
+    // 큰 화면 아래 두 버튼 = 지금 언어 이름 (왼쪽 출발 · 오른쪽 도착)
+    function bsPairCodes(){
+      var from = 'ko', to = 'en';
+      try{ from = (sl === 'auto') ? (findLangCode(uiLang) || 'ko') : sl; }catch(e){ from = 'ko'; }
+      try{ to = (tl && tl !== 'auto') ? tl : (last.to || effectiveForeign()); }catch(e){ to = 'en'; }
+      return { from:from, to:to };
+    }
+    function bsLockSide(w){
+      try{ return (typeof lockedListen !== 'undefined') && !!lockedListen && which === w; }catch(e){ return false; }
+    }
+    function bsSyncLock(){
+      var pair = bsPairCodes();
+      var sb = q('bigSrcMicBtn'), tb = q('bigTgtMicBtn');
+      if(sb){
+        if(!sb.dataset.v136lang || sb.dataset.v136lang !== pair.from){
+          sb.dataset.v136lang = pair.from;
+          sb.textContent = langLabel(pair.from);
+        }
+        sb.className = bsLockSide('src') ? 'on' : '';
+      }
+      if(tb){
+        if(!tb.dataset.v136lang || tb.dataset.v136lang !== pair.to){
+          tb.dataset.v136lang = pair.to;
+          tb.textContent = langLabel(pair.to);
+        }
+        tb.className = bsLockSide('tgt') ? 'on' : '';
+      }
+    }
+    function bsMicClick(w){
+      var was = bsLockSide(w);
+      toggleMicLock(w);
+      setTimeout(function(){
+        var on = bsLockSide(w);
+        if(on && !was) bsLockOwned = w;
+        if(!on && bsLockOwned === w) bsLockOwned = '';
+        bsSyncLock();
+      }, 90);
+    }
+    function bsFit(){
+      if(!bsText) return;
+      var size = JB136.bigFontPx(bsText.textContent || '', window.innerWidth || 360);
+      bsText.style.fontSize = size + 'px';
+      for(var i = 0; i < 18 && size > 24; i++){
+        if(bsText.scrollHeight <= bsText.clientHeight + 2) break;
+        size -= 3;
+        bsText.style.fontSize = size + 'px';
+      }
+    }
+    function openBigShow(foreign, home, lang, live){
+      var t = String(foreign == null ? '' : foreign).trim();
+      if(!t){ toast(txt('bigEmpty')); return; }
+      bsLang = lang || 'en';
+      bsLive = !!live;
+      if(bsText) bsText.textContent = t;
+      if(bsSrc) bsSrc.textContent = String(home == null ? '' : home).trim();
+      if(bsModal) bsModal.hidden = false;
+      bsSyncLock();
+      bsFit();
+    }
+    function closeBigShow(){
+      if(bsModal) bsModal.hidden = true;
+      // 큰 화면에서 켠 켜놓기만 정리한다 (원래 켜져 있던 것은 그대로 둔다)
+      if(bsLockOwned){
+        var w = bsLockOwned;
+        bsLockOwned = '';
+        if(bsLockSide(w)){ try{ toggleMicLock(w); }catch(e){} }
+      }
+      bsSyncLock();
+    }
+    // 🔒 켜놓기로 들은 말이 번역되면 큰 글씨도 바로 바뀐다
+    function bsFollow(){
+      if(!bsModal || bsModal.hidden || !bsLive || !bsText) return;
+      var t = (out && !out.classList.contains('empty')) ? String(out.textContent || '').trim() : '';
+      if(!t || /^(듣는 중…|번역 중…)$/.test(t)) return;
+      if(t === bsText.textContent) return;
+      bsText.textContent = t;
+      if(bsSrc) bsSrc.textContent = (input && input.value) ? String(input.value).trim() : '';
+      try{ if(last && last.to) bsLang = last.to; }catch(e){}
+      bsFit();
+    }
+    if(q('bigShowBtn')) q('bigShowBtn').addEventListener('click', function(){
+      var t = (out && !out.classList.contains('empty')) ? String(out.textContent || '').trim() : '';
+      if(!t){ toast(txt('bigEmpty')); return; }
+      var src = (input && input.value) ? String(input.value).trim() : '';
+      var lang = 'en';
+      try{ lang = last.to || resolvedTarget(sl === 'auto' ? 'ko' : sl) || lastForeign || 'en'; }catch(e){ lang = 'en'; }
+      openBigShow(t, src, lang, true);
+    });
+    if(q('bigShowCloseBtn')) q('bigShowCloseBtn').addEventListener('click', closeBigShow);
+    // 닫기는 ✕ 버튼으로만 — 화면(배경)을 눌러도 닫히지 않는다
+    if(q('bigSrcMicBtn')) q('bigSrcMicBtn').addEventListener('click', function(){ bsMicClick('src'); });
+    if(q('bigTgtMicBtn')) q('bigTgtMicBtn').addEventListener('click', function(){ bsMicClick('tgt'); });
+    if(q('micLockBtn')) q('micLockBtn').addEventListener('click', function(){ setTimeout(bsSyncLock, 120); });
+    if(q('micLockBtn2')) q('micLockBtn2').addEventListener('click', function(){ setTimeout(bsSyncLock, 120); });
+    window.addEventListener('resize', function(){ if(bsModal && !bsModal.hidden) bsFit(); });
+
+    /* ================= ② 💱 환산 배지 ================= */
+    var fxRateMem = null, fxPaintTimer = null;
+
+    function fxReadRates(){
+      if(fxRateMem) return fxRateMem;
+      try{
+        var o = JSON.parse(localStorage.getItem('fx_rates_v2') || 'null');
+        if(o && o.rates && typeof o.rates === 'object') fxRateMem = o;
+      }catch(e){}
+      return fxRateMem;
+    }
+    function fxRatesNow(){ var c = fxReadRates(); return (c && c.rates) || JB136.FX_FALLBACK; }
+    function fxRatesFresh(){ var c = fxReadRates(); return !!(c && c.rates && (Date.now() - (c.ts || 0) < 86400000)); }
+    function fxLoadRates(force){
+      if(!force && fxRatesFresh()) return Promise.resolve(fxRatesNow());
+      return fetch('https://open.er-api.com/v6/latest/KRW').then(function(r){ return r.json(); }).then(function(d){
+        if(!d || !d.rates) throw new Error('bad_rates');
+        var t = {}, k, v;
+        for(k in d.rates){ v = Number(d.rates[k]); if(v > 0) t[k] = 1 / v; }
+        t.KRW = 1;
+        fxRateMem = { ts: Date.now(), rates: t, src: 'open.er-api.com', day: d.time_last_update_utc || '' };
+        try{ localStorage.setItem('fx_rates_v2', JSON.stringify(fxRateMem)); }catch(e){}
+        fxPaintFx(); fxPaintSettings();
+        return t;
+      }).catch(function(){ return fxRatesNow(); });
+    }
+    function fxHomeCur(){
+      try{ var c = localStorage.getItem('fx_home_v1'); if(c) return c; }catch(e){}
+      return JB136.FX_LANG_CUR[uiLang] || 'USD';
+    }
+    function fxSetHome(c){ try{ localStorage.setItem('fx_home_v1', c); }catch(e){} }
+    function fxLocalPref(){ try{ return localStorage.getItem('fx_local_v1') || ''; }catch(e){} return ''; }
+    function fxSetLocal(c){ try{ if(c) localStorage.setItem('fx_local_v1', c); else localStorage.removeItem('fx_local_v1'); }catch(e){} }
+    function fxReadGeo(){ try{ return JSON.parse(localStorage.getItem('fx_geo_v1') || 'null'); }catch(e){ return null; } }
+    function fxLocalCur(){
+      var p = fxLocalPref(); if(p) return p;
+      var g = fxReadGeo(); if(g && g.cur) return g.cur;
+      var l = '';
+      try{ l = JB136.FX_LANG_CUR[effectiveForeign()] || ''; }catch(e){ l = ''; }
+      return l || 'USD';
+    }
+    function fxManualRate(){
+      try{
+        var o = JSON.parse(localStorage.getItem('fx_manual_v2') || 'null');
+        if(o && Number(o.rate) > 0 && o.from && o.to) return o;
+      }catch(e){}
+      return null;
+    }
+    function fxSetManualRate(o){
+      try{ if(o) localStorage.setItem('fx_manual_v2', JSON.stringify(o)); else localStorage.removeItem('fx_manual_v2'); }catch(e){}
+    }
+    function fxScanText(){
+      var a = (input && input.value) ? String(input.value) : '';
+      var b = (out && !out.classList.contains('empty')) ? String(out.textContent || '') : '';
+      if(/^(번역이 여기에 나와요|듣는 중…|번역 중…|Translation appears here)$/.test(b.trim())) b = '';
+      return a + '\n' + b;
+    }
+    function fxPaintFx(){
+      var el = q('fxBadge'); if(!el) return;
+      var home = fxHomeCur(), local = fxLocalCur(), dets = [];
+      try{
+        dets = JB136.fxDetect(fxScanText(), { homeCur: home, localCur: local, rates: fxRatesNow(), manual: fxManualRate() });
+      }catch(e){ dets = []; }
+      if(!dets.length){ el.hidden = true; el.textContent = ''; return; }
+      var html = '';
+      try{ html = JB136.fxBadgeHtml(dets, { homeCur: home, ui: uiLang, offline: !fxRatesFresh() }); }catch(e){ html = ''; }
+      if(!html){ el.hidden = true; return; }
+      el.innerHTML = html;
+      el.hidden = false;
+    }
+    function fxAgo(ts){
+      var ms = Date.now() - (ts || 0);
+      if(ms < 3600000) return txt('justNow');
+      if(ms < 86400000) return Math.round(ms / 3600000) + ' ' + txt('hoursAgo');
+      return Math.round(ms / 86400000) + ' ' + txt('daysAgo');
+    }
+    function fxCurName(code){
+      try{
+        if(typeof Intl !== 'undefined' && Intl.DisplayNames){
+          var dn = new Intl.DisplayNames([uiLang || 'en'], { type:'currency' });
+          var nm = dn.of(code);
+          if(nm) return nm;
+        }
+      }catch(e){}
+      return code;
+    }
+    function fxFillSelect(sel, withAuto){
+      if(!sel) return;
+      sel.innerHTML = '';
+      if(withAuto){
+        var oa = document.createElement('option');
+        oa.value = ''; oa.textContent = txt('auto');
+        sel.appendChild(oa);
+      }
+      var codes = Object.keys(JB136.FX_FALLBACK).sort();
+      for(var i = 0; i < codes.length; i++){
+        var o = document.createElement('option');
+        o.value = codes[i];
+        o.textContent = codes[i] + ' · ' + fxCurName(codes[i]);
+        sel.appendChild(o);
+      }
+    }
+    function fxPaintSettings(){
+      var sec = q('fxSection'); if(!sec) return;
+      if(q('fxTitle')) q('fxTitle').textContent = txt('rate');
+      if(q('fxHomeLab')) q('fxHomeLab').textContent = txt('home');
+      if(q('fxLocalLab')) q('fxLocalLab').textContent = txt('local');
+      if(q('fxManualSave')) q('fxManualSave').textContent = txt('save');
+      if(q('fxManualReset')) q('fxManualReset').textContent = txt('official');
+      var homeSel = q('fxHomeSel'), localSel = q('fxLocalSel');
+      if(homeSel && (homeSel.dataset.v136 !== (uiLang || 'ko') || !homeSel.options.length)){
+        homeSel.dataset.v136 = uiLang || 'ko'; fxFillSelect(homeSel, false);
+      }
+      if(localSel && (localSel.dataset.v136 !== (uiLang || 'ko') || !localSel.options.length)){
+        localSel.dataset.v136 = uiLang || 'ko'; fxFillSelect(localSel, true);
+      }
+      var home = fxHomeCur(), local = fxLocalCur(), man = fxManualRate();
+      if(homeSel) homeSel.value = home;
+      if(localSel) localSel.value = local;
+      var mIn = q('fxManualInput');
+      var samePair = !!(man && String(man.from).toUpperCase() === local && String(man.to).toUpperCase() === home);
+      if(mIn){
+        mIn.placeholder = txt('manualPh') + ' · 1 ' + local + ' = ? ' + home;
+        mIn.value = samePair ? String(man.rate) : '';
+      }
+      var note = q('fxRateNote');
+      if(note){
+        if(samePair){
+          note.textContent = txt('manualOn') + ' · 1 ' + local + ' = ' + JB136.fxMoney(man.rate, home, uiLang);
+        }else{
+          var conv = JB136.fxConvert(1, local, home, fxRatesNow(), null);
+          var c = fxReadRates();
+          var s = '1 ' + local + ' = ' + (conv ? JB136.fxMoney(conv.amount, home, uiLang) : '?');
+          note.textContent = s + ' · ' + (c && c.ts ? fxAgo(c.ts) : txt('noRate'));
+        }
+      }
+    }
+    function fxOpenSettings(){
+      var m = q('setModal');
+      if(!m) return;
+      m.hidden = false;
+      try{ if(typeof paintCleanSettings === 'function') paintCleanSettings(); }catch(e){}
+      fxPaintSettings();
+      setTimeout(function(){ var s = q('fxSection'); if(s && s.scrollIntoView){ try{ s.scrollIntoView({ block:'center' }); }catch(e){} } }, 90);
+    }
+    function fxDetectGeo(tries){
+      if(fxLocalPref()) return;                                  // 직접 고른 통화가 있으면 GPS 가 덮지 않는다
+      var g = fxReadGeo();
+      if(g && g.cur && (Date.now() - (g.ts || 0) < 6 * 3600 * 1000)) return;
+      if(!navigator || !navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(pos.coords.latitude)
+                + '&longitude=' + encodeURIComponent(pos.coords.longitude) + '&localityLanguage=en';
+        fetch(url).then(function(r){ return r.json(); }).then(function(d){
+          var cc = String((d && (d.countryCode || (d.addressInfo && d.addressInfo.countryCode))) || '').toUpperCase();
+          var cur = JB136.FX_COUNTRY_CUR[cc] || '';
+          try{ localStorage.setItem('fx_geo_v1', JSON.stringify({ cc: cc, cur: cur, ts: Date.now() })); }catch(e){}
+          fxPaintFx(); fxPaintSettings();
+        }).catch(function(){});
+      }, function(){
+        if((tries || 0) < 1) setTimeout(function(){ fxDetectGeo((tries || 0) + 1); }, 4000);
+      }, { enableHighAccuracy:false, timeout:8000, maximumAge:600000 });
+    }
+    if(q('fxBadge')) q('fxBadge').addEventListener('click', fxOpenSettings);
+    if(q('fxHomeSel')) q('fxHomeSel').addEventListener('change', function(){
+      fxSetHome(this.value || 'KRW');
+      var man = fxManualRate();
+      if(man && String(man.to).toUpperCase() !== fxHomeCur()) fxSetManualRate(null);
+      fxPaintSettings(); fxPaintFx();
+    });
+    if(q('fxLocalSel')) q('fxLocalSel').addEventListener('change', function(){
+      fxSetLocal(this.value || '');
+      var man = fxManualRate();
+      if(man && String(man.from).toUpperCase() !== fxLocalCur()) fxSetManualRate(null);
+      fxPaintSettings(); fxPaintFx();
+    });
+    if(q('fxManualSave')) q('fxManualSave').addEventListener('click', function(){
+      var inp = q('fxManualInput');
+      var raw = String((inp && inp.value) || '').replace(/[^\d.,]/g, '').replace(/,/g, '');
+      var v = parseFloat(raw);
+      if(!(v > 0)){ toast(txt('manualBad')); return; }
+      fxSetManualRate({ from: fxLocalCur(), to: fxHomeCur(), rate: v });
+      fxPaintSettings(); fxPaintFx();
+      toast(txt('manualSaved') + ' · 1 ' + fxLocalCur() + ' = ' + JB136.fxMoney(v, fxHomeCur(), uiLang));
+    });
+    if(q('fxManualReset')) q('fxManualReset').addEventListener('click', function(){
+      fxSetManualRate(null);
+      var inp = q('fxManualInput'); if(inp) inp.value = '';
+      fxPaintSettings(); fxPaintFx();
+      fxLoadRates(true);
+      toast(txt('manualOff'));
+    });
+
+    /* ================= ③ 🍽️ 메뉴판 주문표 ================= */
+    var menuItems = [], menuOptKeys = [], menuBusy = false;
+    var orderForeign = '', orderHome = '', orderLang = 'en';
+
+    function menuLang(){
+      try{ return effectiveForeign() || lastForeign || 'en'; }catch(e){ return lastForeign || 'en'; }
+    }
+    function menuPaint(){
+      var list = q('aiMenuList'), opts = q('aiMenuOpts');
+      if(list){
+        list.innerHTML = '';
+        for(var i = 0; i < menuItems.length; i++){
+          (function(it){
+            var row = document.createElement('div'); row.className = 'aimenurow';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox'; cb.className = 'amk'; cb.checked = !!it.sel;
+            cb.addEventListener('change', function(){ it.sel = !!this.checked; });
+            var box = document.createElement('div'); box.className = 'amtxt';
+            var nt = document.createElement('span'); nt.className = 'amnt'; nt.textContent = it.native || '';
+            box.appendChild(nt);
+            if(it.ko){ var kk = document.createElement('span'); kk.className = 'amko'; kk.textContent = it.ko; box.appendChild(kk); }
+            var pr = document.createElement('span'); pr.className = 'ampr'; pr.textContent = it.price || '';
+            var qb = document.createElement('div'); qb.className = 'amqty';
+            var mi = document.createElement('button'); mi.type = 'button'; mi.textContent = '−';
+            var qv = document.createElement('span'); qv.className = 'q'; qv.textContent = String(it.qty || 1);
+            var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+';
+            mi.addEventListener('click', function(){ it.qty = Math.max(1, (parseInt(it.qty, 10) || 1) - 1); qv.textContent = String(it.qty); });
+            pl.addEventListener('click', function(){ it.qty = Math.min(20, (parseInt(it.qty, 10) || 1) + 1); qv.textContent = String(it.qty); });
+            qb.appendChild(mi); qb.appendChild(qv); qb.appendChild(pl);
+            row.appendChild(cb); row.appendChild(box); row.appendChild(pr); row.appendChild(qb);
+            list.appendChild(row);
+          })(menuItems[i]);
+        }
+      }
+      if(opts){
+        opts.innerHTML = '';
+        for(var k = 0; k < JB136.MENU_OPTS.length; k++){
+          (function(o){
+            var b = document.createElement('button'); b.type = 'button';
+            var EMO = { mild:'🌶️', cilantro:'🌿', ice:'🧊', takeout:'🛍️' };
+            b.textContent = (EMO[o.key] ? EMO[o.key] + ' ' : '') + txt('opt' + o.key);
+            b.className = (menuOptKeys.indexOf(o.key) >= 0) ? 'on' : '';
+            b.addEventListener('click', function(){
+              var at = menuOptKeys.indexOf(o.key);
+              if(at >= 0) menuOptKeys.splice(at, 1); else menuOptKeys.push(o.key);
+              b.className = (menuOptKeys.indexOf(o.key) >= 0) ? 'on' : '';
+            });
+            opts.appendChild(b);
+          })(JB136.MENU_OPTS[k]);
+        }
+      }
+      if(q('aiMenuHead')) q('aiMenuHead').textContent = txt('menuHead');
+      if(q('aiMenuMakeBtn')) q('aiMenuMakeBtn').textContent = txt('orderMake');
+      if(q('aiMenuNote')) q('aiMenuNote').textContent = txt('menuNote');
+    }
+    function menuFailText(msg){
+      var list = q('aiMenuList');
+      if(list) list.innerHTML = '<div class="aimenuhead">' + (msg || txt('menuFail')) + '</div>';
+    }
+    function menuRun(){
+      if(menuBusy) return;
+      var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+      if(!photo){
+        v136MenuPending = true;
+        toast(txt('menuNeedPhoto'));
+        try{ if(q('aiAlbumInput')){ q('aiAlbumInput').value = ''; q('aiAlbumInput').click(); } }catch(e){}
+        return;
+      }
+      v136MenuPending = false;
+      if(typeof aiHasKey === 'function' && !aiHasKey()){
+        if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return; }
+        if(typeof aiShowSettings === 'function') aiShowSettings();
+        toast('먼저 쓸 AI와 API 키를 정해 주세요');
+        return;
+      }
+      menuBusy = true;
+      var box = q('aiMenuBox'); if(box) box.hidden = false;
+      if(q('aiResultBox')) q('aiResultBox').hidden = true;
+      menuFailText(txt('menuReading'));
+      var lang = menuLang();
+      var langName = '', homeName = '';
+      try{ langName = langDisplayName(lang, 'en') || 'Thai'; }catch(e){ langName = 'Thai'; }
+      try{ homeName = langDisplayName(uiLang, 'en') || 'Korean'; }catch(e){ homeName = 'Korean'; }
+      var prompt = 'You are reading a restaurant menu photo for a traveller.'
+        + ' Extract every menu item you can actually read on the menu photo.'
+        + ' Answer with ONLY a JSON array. No markdown, no code fence, no explanation.'
+        + ' Each element must be an object:'
+        + ' {"native":"the item name exactly as printed in ' + langName + '","ko":"its meaning in ' + homeName + '","price":"the price exactly as printed"}'
+        + ' Keep the printed name in its original script. The second field is a short everyday meaning, not a transliteration.'
+        + ' If a price is not shown, use an empty string. Never invent an item that is not on the photo.'
+        + ' Keep the order of the menu. At most 40 items.';
+      callAiProvider(prompt, photo, { maxTokens:1500 }).then(function(raw){
+        menuBusy = false;
+        var items = JB136.menuParseJson(raw);
+        if(!items.length){
+          menuFailText(''); toast(txt('menuFail'));
+          return;
+        }
+        menuItems = items;
+        menuOptKeys = [];
+        if(menuItems.length) menuItems[0].sel = true;
+        menuPaint();
+      }).catch(function(err){
+        menuBusy = false;
+        menuFailText('');
+        var reason = '';
+        try{ reason = aiErrorText(err); }catch(e){ reason = ''; }
+        toast(txt('menuFail') + (reason ? ' · ' + reason : ''));
+      });
+    }
+    v136MenuRun = menuRun;                       // 사진이 붙으면 attachAiPhoto 가 이어서 부른다
+    function menuOrder(){
+      var picked = [], i;
+      for(i = 0; i < menuItems.length; i++){ if(menuItems[i].sel) picked.push(menuItems[i]); }
+      if(!picked.length){ toast(txt('menuPick')); return; }
+      var lang = menuLang(), ui = uiLang || 'ko';
+      var o = JB136.menuOrderText(picked, menuOptKeys, lang, ui);
+      orderForeign = o.foreign; orderHome = o.home; orderLang = lang;
+      var fc = q('orderCardForeign'), hc = q('orderCardHome'), tot = q('orderCardTotal');
+      if(q('orderCardTitle')) q('orderCardTitle').textContent = txt('orderTitle');
+      if(fc) fc.textContent = o.foreign;
+      if(hc) hc.textContent = o.home;
+      if(tot){
+        var t = null;
+        try{ t = JB136.menuTotal(picked, fxLocalCur(), fxHomeCur(), fxRatesNow(), fxManualRate()); }catch(e){ t = null; }
+        if(t && t.amount > 0){
+          var line = txt('total') + ' ' + JB136.fxAmtLabel(t.amount, t.cur);
+          if(t.home > 0) line += ' · ' + JB136.fxApproxMark(ui) + ' ' + JB136.fxMoney(t.home, fxHomeCur(), ui);
+          tot.textContent = line;
+          tot.hidden = false;
+        } else { tot.hidden = true; tot.textContent = ''; }
+      }
+      if(q('orderCardBigBtn')) q('orderCardBigBtn').textContent = txt('bigLabel');
+      if(q('orderCardSpeakBtn')) q('orderCardSpeakBtn').textContent = txt('speak');
+      if(q('orderCardBackBtn')) q('orderCardBackBtn').textContent = txt('back');
+      var m = q('orderCardModal'); if(m) m.hidden = false;
+    }
+    if(q('aiMenuOrderBtn')) q('aiMenuOrderBtn').addEventListener('click', menuRun);
+    if(q('aiMenuMakeBtn')) q('aiMenuMakeBtn').addEventListener('click', menuOrder);
+    if(q('orderCardBigBtn')) q('orderCardBigBtn').addEventListener('click', function(){
+      openBigShow(orderForeign, orderHome, orderLang, false);
+    });
+    if(q('orderCardSpeakBtn')) q('orderCardSpeakBtn').addEventListener('click', function(){
+      if(!orderForeign) return;
+      try{ stopSpeak(); speakText(orderForeign, orderLang); }catch(e){}
+    });
+    if(q('orderCardCloseBtn')) q('orderCardCloseBtn').addEventListener('click', function(){
+      var m = q('orderCardModal'); if(m) m.hidden = true;
+    });
+    if(q('orderCardBackBtn')) q('orderCardBackBtn').addEventListener('click', function(){
+      var m = q('orderCardModal'); if(m) m.hidden = true;
+    });
+    if(q('orderCardModal')) q('orderCardModal').addEventListener('click', function(e){
+      if(e.target === q('orderCardModal')) q('orderCardModal').hidden = true;
+    });
+
+    /* ================= 라벨 · 감시 · 시작 ================= */
+    function paintV136Labels(){
+      var b = q('bigShowBtn'); if(b) b.textContent = txt('bigLabel');
+      var h = q('bigShowHint'); if(h) h.textContent = txt('bigHint');
+      var mb = q('aiMenuOrderBtn'); if(mb) mb.textContent = txt('menuBtn');
+      var mk = q('aiMenuMakeBtn'); if(mk) mk.textContent = txt('orderMake');
+      var mh = q('aiMenuHead'); if(mh) mh.textContent = txt('menuHead');
+      var mn = q('aiMenuNote'); if(mn) mn.textContent = txt('menuNote');
+      var ot = q('orderCardTitle'); if(ot) ot.textContent = txt('orderTitle');
+      var ob = q('orderCardBigBtn'); if(ob) ob.textContent = txt('bigLabel');
+      var os = q('orderCardSpeakBtn'); if(os) os.textContent = txt('speak');
+      var obk = q('orderCardBackBtn'); if(obk) obk.textContent = txt('back');
+      var oc = q('bigShowCloseBtn'); if(oc) oc.textContent = '✕ ' + txt('close');
+      bsSyncLock();
+    }
+    (function watchOut(){
+      var o = q('out');
+      if(o && typeof MutationObserver === 'function'){
+        var t = null;
+        var mo = new MutationObserver(function(){
+          clearTimeout(t);
+          t = setTimeout(function(){ fxPaintFx(); bsFollow(); }, 160);
+        });
+        mo.observe(o, { childList:true, characterData:true, subtree:true });
+      }
+      if(input) input.addEventListener('input', function(){
+        clearTimeout(fxPaintTimer);
+        fxPaintTimer = setTimeout(fxPaintFx, 260);
+      });
+    })();
+    if(q('setBtn')) q('setBtn').addEventListener('click', function(){ setTimeout(function(){ paintV136Labels(); fxPaintSettings(); }, 40); });
+    if(q('aiBtn')) q('aiBtn').addEventListener('click', function(){ setTimeout(paintV136Labels, 40); });
+    window.addEventListener('online', function(){ fxLoadRates(true); });
+
+    paintV136Labels();
+    fxPaintSettings();
+    fxPaintFx();
+    fxLoadRates(false);
+    setTimeout(function(){ try{ fxDetectGeo(0); }catch(e){} }, 1800);
+  })();
+  /* ==== /v136 travel killer wiring ==== */
 })();
 </script>
 </body>
