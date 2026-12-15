@@ -1289,6 +1289,84 @@ window.addEventListener('unhandledrejection', function(e){
   #transitSosBtn:active{filter:brightness(.95)}
   /* ==== /v158 taxi + sos css ==== */
 
+  /* ==== v159 ✏️ 낙서장 + 🎙️ 녹음기 css ====
+     준 요청(2026-12-16): "화면을 밑에서 위로 올리면 받아적을 수 있는 낙서장이 올라오도록 할까?"
+       · "밑에 붙어 있다가 올리면 올라오고 내리면 사라지게 · 저장도 할 수 있고"
+     · 화면 맨 아래 고정 손잡이(#bottomToolsBar) — 높이를 기존 .pad 여백(34px+safe-area)과 같게 맞춰
+       본문·푸터를 가리지 않는다
+     · 낙서장(#padModal)·녹음기(#recModal)는 화면 아래에서 translateY 로 스르륵 올라오고 내려간다
+     · 낙서장 바탕은 다크 테마에서도 종이처럼 흰색 그대로 (손글씨가 잘 보이게) */
+  .btools{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:calc(34px + env(safe-area-inset-bottom));padding:4px 12px calc(4px + env(safe-area-inset-bottom));
+    background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(15,23,42,.05);
+    transition:transform .18s ease,opacity .18s ease}
+  .btools.hide{transform:translateY(130%);opacity:0;pointer-events:none}
+  .btgrip{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:36px;height:3px;
+    border-radius:999px;background:var(--line)}
+  .btbtn{border:0;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:11.5px;font-weight:800;
+    line-height:1;padding:6px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .btbtn:active{filter:brightness(.95)}
+  .toolmodal{position:fixed;inset:0;z-index:1420;display:flex;align-items:stretch;justify-content:center;
+    background:rgba(15,23,42,.28)}
+  .toolcard{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;
+    background:#fff;color:#16181D;border-radius:18px 18px 0 0;overflow:hidden;
+    box-shadow:0 -12px 30px rgba(0,0,0,.22);padding-top:env(safe-area-inset-top);
+    transform:translateY(100%);transition:transform .26s cubic-bezier(.22,.9,.24,1);will-change:transform}
+  .toolmodal.on .toolcard{transform:translateY(0)}
+  .toolhead{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:8px;
+    padding:13px 12px 9px;background:#fff;border-bottom:1px solid #EFECE6;touch-action:none}
+  .toolgrip{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:40px;height:4px;
+    border-radius:999px;background:#E3DED6}
+  .tooltitle{flex:1 1 auto;font-size:13.5px;font-weight:900;letter-spacing:-.2px;color:#16181D}
+  .toolclose{border:0;background:#F1EEE8;color:#16181D;font-family:inherit;font-size:12.5px;font-weight:800;
+    border-radius:999px;padding:7px 11px;cursor:pointer}
+  .toolclose:active{filter:brightness(.95)}
+  /* ---- ✏️ 낙서장 ---- */
+  .padtools{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px 8px;
+    background:#FBFAF7;border-bottom:1px solid #EFECE6;touch-action:none}
+  .padtool{border:1.5px solid transparent;background:#F1EEE8;color:#16181D;font-family:inherit;font-size:11px;
+    font-weight:800;line-height:1;padding:7px 9px;border-radius:999px;cursor:pointer}
+  .padtool:active{filter:brightness(.95)}
+  .padtool.on{border-color:#FF6A18;background:#FFF2EA;color:#B23D00}
+  .padink{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #DCD6CC;
+    padding:0;cursor:pointer}
+  .padink.on{box-shadow:0 0 0 2px #FF6A18}
+  .padtools .padtool.translate{background:#FF6A18;color:#fff}
+  .padcanvaswrap{position:relative;flex:1 1 auto;min-height:0;background:#fff}
+  #padCanvas{display:block;width:100%;height:100%;background:#fff;touch-action:none}
+  #padResult{position:absolute;left:10px;right:10px;bottom:10px;max-height:46%;overflow-y:auto;
+    background:#FFF7F0;border:1px solid #FFD9BE;border-radius:14px;padding:10px 12px;
+    font-size:13px;line-height:1.5;font-weight:700;color:#16181D;white-space:pre-wrap;overflow-wrap:anywhere;
+    box-shadow:0 8px 22px rgba(0,0,0,.14)}
+  #padResult.err{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+  /* ---- 🎙️ 녹음기 ---- */
+  .recbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;
+    padding:16px 14px calc(16px + env(safe-area-inset-bottom));background:#fff;color:#16181D}
+  .recbig{width:100%;max-width:340px;border:0;border-radius:18px;background:#E11D48;color:#fff;font-family:inherit;
+    font-size:16px;font-weight:900;padding:16px 12px;cursor:pointer;display:flex;align-items:center;
+    justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(225,29,72,.28)}
+  .recbig:active{filter:brightness(.95)}
+  .recbig.recording{background:#16181D;box-shadow:none}
+  .rectime{font-size:34px;font-weight:900;letter-spacing:1px;color:#16181D;font-variant-numeric:tabular-nums}
+  .recpulse{display:flex;align-items:flex-end;gap:5px;height:18px}
+  .recpulse i{display:block;width:4px;height:6px;border-radius:2px;background:#E11D48;animation:recPulse 1s infinite ease-in-out}
+  .recpulse i:nth-child(2){animation-delay:.15s}
+  .recpulse i:nth-child(3){animation-delay:.3s}
+  @keyframes recPulse{0%,100%{height:6px;opacity:.5}50%{height:18px;opacity:1}}
+  .rechint{margin:0;font-size:11.5px;font-weight:700;color:#6F7278;text-align:center;line-height:1.5}
+  .reclistsub{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:900;color:#16181D}
+  .reclist{width:100%;display:flex;flex-direction:column;gap:8px}
+  .recempty{font-size:12px;font-weight:700;color:#6F7278;text-align:center;padding:12px 0}
+  .recrow{display:flex;align-items:center;gap:8px;background:#F7F5F1;border-radius:14px;padding:9px 10px}
+  .recmeta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .recmeta b{font-size:12.5px;font-weight:900;color:#16181D}
+  .recmeta span{font-size:11px;font-weight:700;color:#6F7278}
+  .recact{flex:0 0 auto;border:0;background:#fff;border-radius:999px;font-family:inherit;font-size:11.5px;
+    font-weight:800;color:#16181D;padding:7px 10px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .recact:active{filter:brightness(.95)}
+  .recact.on{background:#FFF2EA;color:#B23D00}
+  /* ==== /v159 낙서장 + 녹음기 css ==== */
+
 </style>
 </head>
 <body>
@@ -1555,7 +1633,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.5.8' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7 로 올림) -->
+       · 'June bee Version 1.5.9' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9 로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -1563,7 +1641,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.5.8</div>
+    <div class="footver">June bee Version 1.5.9</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2241,6 +2319,66 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v158 🆘 긴급·대사관 ==== -->
 
+<!-- ==== v159 ✏️ 낙서장 + 🎙️ 녹음기 — tests/pad_rec_v159.py 가 이 블록을 검사한다
+     준 요청(2026-12-16)
+       ① "화면을 밑에서 위로 올리면 받아적을 수 있는 낙서장이 올라오도록 할까? ·
+          요즘 종이 펜을 안 들고 다니니까 낙서장이랑 녹음기 넣자"
+       ② "밑에 붙어 있다가 올리면 올라오고 내리면 사라지게 · 저장도 할 수 있고"
+     · #bottomToolsBar = 화면 맨 아래 고정 손잡이 (높이가 기존 .pad 여백과 같아 본문을 가리지 않는다)
+       - 손잡이를 위로 밀거나(watch: 45px) 눌러서 낙서장 · 녹음기를 연다
+     · #padModal = 흰 캔버스 손글씨 낙서장 (색 3 · 굵기 2 · 지우개 · 전체 지우기 ·
+       🔍 쓴 글씨 번역 · 📸 사진첩 저장) — 머리·도구줄을 아래로 밀면 스르륵 내려가며 닫힌다
+     · #recModal = 오프라인 녹음기 (앱: filesDir/voice_recs/*.m4a → 저장된 녹음 듣기·삭제) -->
+<div class="btools" id="bottomToolsBar">
+  <span class="btgrip" aria-hidden="true"></span>
+  <button type="button" class="btbtn" id="padHandle" title="위로 밀거나 눌러서 낙서장 열기">✏️ 낙서장</button>
+  <button type="button" class="btbtn" id="recHandle" title="인터넷 없이 녹음하는 녹음기 열기">🎙️ 녹음기</button>
+</div>
+
+<div class="toolmodal" id="padModal" hidden>
+  <div class="toolcard" id="padCard">
+    <div class="toolhead" id="padHead">
+      <span class="toolgrip" aria-hidden="true"></span>
+      <span class="tooltitle">✏️ 낙서장</span>
+      <button type="button" class="toolclose" id="padCloseBtn">✕ 닫기</button>
+    </div>
+    <div class="padtools" id="padTools">
+      <button type="button" class="padink on" id="padInk0" data-ink="#111111" style="background:#111111" aria-label="검은색 펜" title="검은색"></button>
+      <button type="button" class="padink" id="padInk1" data-ink="#E11D48" style="background:#E11D48" aria-label="빨간색 펜" title="빨간색"></button>
+      <button type="button" class="padink" id="padInk2" data-ink="#2563EB" style="background:#2563EB" aria-label="파란색 펜" title="파란색"></button>
+      <button type="button" class="padtool on" id="padW3" data-w="3">가는 펜</button>
+      <button type="button" class="padtool" id="padW8" data-w="8">굵은 펜</button>
+      <button type="button" class="padtool" id="padEraseBtn">🧽 지우개</button>
+      <button type="button" class="padtool" id="padClearBtn">🗑️ 전체 지우기</button>
+      <button type="button" class="padtool translate" id="padTrBtn">🔍 쓴 글씨 번역</button>
+      <button type="button" class="padtool" id="padSaveBtn">📸 사진첩 저장</button>
+    </div>
+    <div class="padcanvaswrap" id="padWrap">
+      <canvas id="padCanvas"></canvas>
+      <div id="padResult" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div class="toolmodal" id="recModal" hidden>
+  <div class="toolcard" id="recCard">
+    <div class="toolhead" id="recHead">
+      <span class="toolgrip" aria-hidden="true"></span>
+      <span class="tooltitle">🎙️ 녹음기</span>
+      <button type="button" class="toolclose" id="recCloseBtn">✕ 닫기</button>
+    </div>
+    <div class="recbody">
+      <button type="button" class="recbig" id="recBigBtn"><span id="recBigLabel">🔴 녹음 시작</span></button>
+      <div class="rectime" id="recTime">00:00</div>
+      <div class="recpulse" id="recPulse" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="rechint" id="recHint">녹음은 이 폰 안(앱 폴더)에만 저장돼요 · 인터넷·유심 없이도 그대로 남아 있어요</p>
+      <div class="reclistsub">저장된 녹음 <span id="recCount"></span></div>
+      <div class="reclist" id="recList"></div>
+    </div>
+  </div>
+</div>
+<!-- ==== /v159 ✏️ 낙서장 + 🎙️ 녹음기 ==== -->
+
 <script>
 /* ------------------------------------------------------------------
    안드로이드 앱 다리 (window.AndroidBridge 가 있을 때만 동작)
@@ -2389,6 +2527,46 @@ window.addEventListener('unhandledrejection', function(e){
   Native.savePngToGallery = jbGalleryReady ? jbSavePngToGallery : null;
   Native.gallery = jbGalleryReady;
   /* ==== /v158 taxi + gallery ==== */
+  /* ==== v159 rec bridge — tests/pad_rec_v159.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16): "낙서장이랑 녹음기 넣자" — 녹음은 인터넷 없이 이 폰 안에 남아야 한다
+       · B.startVoiceRec() / B.stopVoiceRec() / B.listVoiceRecs() /
+         B.playVoiceRec(name) / B.stopPlayVoiceRec() / B.deleteVoiceRec(name)
+       · 앱 다리가 없거나 옛 앱이면 null — 화면은 웹 MediaRecorder 로 안전하게 넘어간다 */
+  var jbRecReady = !!(B && typeof B.startVoiceRec === 'function' && typeof B.stopVoiceRec === 'function'
+                      && typeof B.listVoiceRecs === 'function' && typeof B.playVoiceRec === 'function'
+                      && typeof B.deleteVoiceRec === 'function');
+  function jbStartVoiceRec(){
+    if(!jbRecReady) return '';
+    try{ return String(B.startVoiceRec() || ''); }catch(e){ return ''; }
+  }
+  function jbStopVoiceRec(){
+    if(!jbRecReady) return '';
+    try{ return String(B.stopVoiceRec() || ''); }catch(e){ return ''; }
+  }
+  function jbListVoiceRecs(){
+    if(!jbRecReady) return '[]';
+    try{ return String(B.listVoiceRecs() || '[]'); }catch(e){ return '[]'; }
+  }
+  function jbPlayVoiceRec(name){
+    if(!jbRecReady) return '';
+    try{ return String(B.playVoiceRec(String(name == null ? '' : name)) || ''); }catch(e){ return ''; }
+  }
+  function jbStopPlayVoiceRec(){
+    if(!jbRecReady || typeof B.stopPlayVoiceRec !== 'function') return '';
+    try{ return String(B.stopPlayVoiceRec() || ''); }catch(e){ return ''; }
+  }
+  function jbDeleteVoiceRec(name){
+    if(!jbRecReady) return false;
+    try{ return !!B.deleteVoiceRec(String(name == null ? '' : name)); }catch(e){ return false; }
+  }
+  Native.startVoiceRec = jbRecReady ? jbStartVoiceRec : null;
+  Native.stopVoiceRec = jbRecReady ? jbStopVoiceRec : null;
+  Native.listVoiceRecs = jbRecReady ? jbListVoiceRecs : null;
+  Native.playVoiceRec = jbRecReady ? jbPlayVoiceRec : null;
+  Native.stopPlayVoiceRec = jbRecReady ? jbStopPlayVoiceRec : null;
+  Native.deleteVoiceRec = jbRecReady ? jbDeleteVoiceRec : null;
+  Native.rec = jbRecReady;
+  /* ==== /v159 rec bridge ==== */
 
   var handlers = {};
   function on(ev, fn){ (handlers[ev] = handlers[ev] || []).push(fn); }
@@ -9601,6 +9779,20 @@ window.addEventListener('unhandledrejection', function(e){
          (위치를 넣던 Current location 한 줄을 v155 에서 걷어냈다 — 사진·장면 자체만 설명한다)
        · 지도 드로어·오늘 동선(#aiTripMap 등)의 GPS 는 그대로 둔다 (여기 프롬프트와 무관) */
   function aiTravelPhotoPrompt(kind, langName){
+    /* v159: ✏️ 낙서장의 손글씨 — 여행 가이드 설명이 아니라 '읽고 번역' 프롬프트
+       준 요청(2026-12-16): "종이·펜 대신 받아적는 낙서장" · 쓴 글씨를 읽어 도착어로 번역해 띄우고 읽어 준다 */
+    if(kind === 'pad'){
+      var s = 'You read handwriting and translate it for a traveler. The attached image is a white board with a handwritten note.'
+            + ' Read every letter, number and symbol written by hand, then translate it into ' + langName + '.';
+      s += '\n\nAnswer in exactly this form, one item per line, and nothing else:'
+         + '\nREAD: the text exactly as written (keep the original language, numbers and names)'
+         + '\nMEANING: the same text translated into ' + langName
+         + '\nNOTE: one short line only if it helps (price, date, name, phone number)';
+      s += '\nKeep numbers, prices and names exactly as they are written.';
+      s += '\nIf a word is unreadable, write ... there and do not invent words. If nothing is written, answer with just: READ: (empty)';
+      s += '\nNo greeting, no introduction, no markdown symbols such as asterisks, hash signs, bullet dashes or backticks, because MEANING is read aloud.';
+      return s;
+    }
     var s = 'You are a friendly, expert local travel guide for a traveler. Look at the attached photo and answer in '
           + langName + '.';
     s += '\n\nAnswer at once with only the key information, in 2 to 3 short lines (at most 3 sentences):'
@@ -9700,7 +9892,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     // v145: 전체화면 라이브 창의 흰 글씨에도 같은 안내/답이 뜨게
     if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullThinking();
-    var aiLang = ($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko';
+    var aiLang = o.speakLang || (($('aiLangSel') && $('aiLangSel').value) || uiLang || 'ko');
     var aiLangName = langDisplayName(aiLang, 'en') || 'English';
     var prompt;
     if(o.photo){
@@ -9725,26 +9917,36 @@ window.addEventListener('unhandledrejection', function(e){
       paintAiMapBtn(parsed.query);        // [MAP: …] 는 화면·음성에서 빠지고 지도 버튼으로만 나온다
       // v156: 사진(1360)·라이브(1350) 전체화면에도 같은 장소로 🗺️ 지도에서 보기 버튼을 띄운다
       //   (메뉴판·영수증은 지도와 무관 — 그 두 화면에는 건드리지 않는다)
-      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt'){
+      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt' && o.kind !== 'pad'){
         setFullMapQuery(o.kind === 'live' ? 'live' : 'photo', parsed.query);
       }
       aiRingDone('aiRing');               // v147: 초록 동그라미를 100% 로 채운 뒤 사라진다
       aiAns.textContent = cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.';
+      // v159: 낙서장(#padResult)처럼 답을 자기 화면에 띄우는 창에도 같은 글을 보낸다
+      if(typeof o.onText === 'function'){ try{ o.onText(cleanAns); }catch(eOn){} }
       // v145: 카메라 화면 위 바탕 없는 흰 글씨로도 같은 설명 (+ 🔊 다시 듣기가 이 글을 임는다)
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       // v152: 사진 전체화면에도 같은 설명을 사진 위 흰 글씨로
       if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText(cleanAns || '답변을 가져오지 못했어요. 키나 연결을 확인해 주세요.');
       // v157: 창을 닫았거나 다른 앱으로 넘어간 뒤에 온 답은 화면에만 남기고 읽지는 않는다
       var v157ReadOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(askGen) : true;
-      if(cleanAns && v157ReadOk){ stopSpeak(); speakText(cleanAns, aiLang, null, { duck: true }); }   // v148: 여행 비서 AI 설명 = 덕킹
+      if(cleanAns && v157ReadOk){
+        stopSpeak();
+        // v159: 낙서장처럼 읽을 부분을 따로 고르는 창은 그 부분만 읽는다 (원문은 화면에만)
+        var v159Speak = (typeof o.speakOf === 'function') ? String(o.speakOf(cleanAns) || '').trim() : '';
+        if(v159Speak) cleanAns = v159Speak;
+        speakText(cleanAns, aiLang, null, { duck: true });   // v148: 여행 비서 AI 설명 = 덕킹
+      }
     }).catch(function(err){
       paintAiMapBtn('');
-      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt'){
+      if(typeof setFullMapQuery === 'function' && o.kind !== 'menu' && o.kind !== 'receipt' && o.kind !== 'pad'){
         setFullMapQuery(o.kind === 'live' ? 'live' : 'photo', '');
       }
       aiRingHide('aiRing');               // v147: 실패하면 동그라미는 바로 숨긴다
       // 서버가 준 실제 사유(키 오류·한도·모델 없음·네트워크)를 그대로 보여 준다
       aiAns.textContent = '연결에 실패했어요 · ' + aiErrorText(err);
+      // v159: 낙서장 등 자기 화면에 결과를 띄우는 창에도 실패를 알린다
+      if(typeof o.onFail === 'function'){ try{ o.onFail(aiErrorText(err)); }catch(eOn2){} }
       if(typeof liveFullVisible === 'function' && liveFullVisible()) liveFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
       if(typeof photoFullVisible === 'function' && photoFullVisible()) photoFullSetText('연결에 실패했어요 · ' + aiErrorText(err));
     });
@@ -15423,6 +15625,844 @@ window.addEventListener('unhandledrejection', function(e){
     if(v158SeedPhrases() > 0 && typeof renderPhrases === 'function') renderPhrases();
   }catch(e){}
   /* ==== /v158 ✈️ 생존 회화 ==== */
+
+  /* ==== v159 ✏️ 낙서장 + 🎙️ 녹음기 — tests/pad_rec_v159.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 요청(2026-12-16)
+       ① "화면을 밑에서 위로 올리면 받아적을 수 있는 낙서장이 올라오도록 할까? ·
+          요즘 종이 펜을 안 들고 다니니까 낙서장이랑 녹음기 넣자"
+       ② "밑에 붙어 있다가 올리면 올라오고 내리면 사라지게 · 저장도 할 수 있고"
+     · 화면 맨 아래 손잡이(#bottomToolsBar)를 눌러도 열리고, 위로 45px 밀어도 열린다
+       (본문 스크롤을 막지 않게 손잡이 위이거나, 맨 아래 끝까지 스크롤한 뒤 아래쪽 150px 안에서만)
+     · #padModal 은 아래에서 translateY 로 스르륵 올라온다. 머리(#padHead)·도구줄(#padTools)을
+       아래로 45px 밀면 스르륵 내려가며 닫힌다 — 캔버스 위에서는 절대 닫히지 않는다
+     · 낙서장은 DPR 을 맞춰 선명하게 그리고, 🔍 쓴 글씨 번역은 캔버스를 askAi 로 보내
+       읽은 글과 현재 도착어 번역을 #padResult 에 띄우고 읽어 준다 (askAi 가 읽기까지 맡는다)
+     · 녹음기는 앱이면 MainActivity.startVoiceRec/stopVoiceRec/listVoiceRecs/playVoiceRec/deleteVoiceRec
+       (filesDir/voice_recs/*.m4a · 오프라인), 웹이면 MediaRecorder, 그것도 없으면 안내만 한다 */
+  var V159_SWIPE_MIN = 45;          // 위·아래로 이만큼(px) 밀어야 열고 닫는다
+  var V159_PAD_MAX = 1000;          // AI 로 보낼 때 긴 변을 이 안으로 줄인다
+  function v159El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function v159InEl(node, id){
+    var n = node, d = 0;
+    while(n && d < 40){
+      try{ if(n.id === id) return true; }catch(e){}
+      n = n.parentNode;
+      d++;
+    }
+    return false;
+  }
+  function v159Point(ev){
+    try{
+      if(ev && ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0];
+      if(ev && ev.touches && ev.touches.length) return ev.touches[0];
+      if(ev && typeof ev.clientY === 'number') return ev;
+    }catch(e){}
+    return null;
+  }
+  // 세로로 확실히 밀었나 — dir 'up' 이면 위로(음수), 'down' 이면 아래로(양수)
+  function v159SwipeOk(dx, dy, dir){
+    var ax = Math.abs(Number(dx) || 0), ay = Math.abs(Number(dy) || 0);
+    if(ay < V159_SWIPE_MIN) return false;
+    if(ax > ay * 0.9) return false;
+    return (dir === 'down') ? (Number(dy) > 0) : (Number(dy) < 0);
+  }
+  function v159Esc(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function v159BarHide(on){
+    var bar = v159El('bottomToolsBar');
+    if(!bar || !bar.classList) return false;
+    if(on) bar.classList.add('hide'); else bar.classList.remove('hide');
+    return true;
+  }
+  function v159BodyClass(name, on){
+    try{
+      if(!document.body || !document.body.classList) return false;
+      if(on) document.body.classList.add(name); else document.body.classList.remove(name);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ---------------- ✏️ 낙서장 ---------------- */
+  var PAD_INKS = ['#111111', '#E11D48', '#2563EB'];
+  var padOpenOn = false, padCloseTimer = 0;
+  var padCtx = null, padDpr = 1, padW = 0, padH = 0;
+  var padInk = PAD_INKS[0], padWidth = 3, padErase = false;
+  var padDrawing = false, padLast = null;
+  function padIsOpen(){ return !!padOpenOn; }
+  function padCanvasEl(){ return v159El('padCanvas'); }
+  function padCtxGet(){
+    var cv = padCanvasEl();
+    if(!cv || !cv.getContext) return null;
+    if(!padCtx){ try{ padCtx = cv.getContext('2d'); }catch(e){ padCtx = null; } }
+    return padCtx;
+  }
+  // 캔버스를 화면 크기 × DPR 로 맞춘다 — 크기가 같으면 그대로 두어 그린 그림이 살아남는다
+  function padFit(){
+    var cv = padCanvasEl(), ctx = padCtxGet();
+    if(!cv || !ctx) return false;
+    var dpr = 1;
+    try{ dpr = Number(window.devicePixelRatio) || 1; }catch(e){ dpr = 1; }
+    if(!isFinite(dpr) || dpr < 1) dpr = 1;
+    if(dpr > 3) dpr = 3;
+    var w = Number(cv.clientWidth) || 0, h = Number(cv.clientHeight) || 0;
+    if(!w || !h) return false;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if(pw === padW && ph === padH && padW > 0) return false;
+    var keep = '';
+    try{ if(padW > 0) keep = String(cv.toDataURL('image/png') || ''); }catch(e){ keep = ''; }
+    try{ cv.width = pw; cv.height = ph; }catch(e){ return false; }
+    padW = pw; padH = ph; padDpr = dpr;
+    try{ if(ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }catch(e){}
+    try{ ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }catch(e){}
+    try{ ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }catch(e){}
+    if(keep){
+      try{
+        var im = new Image();
+        im.onload = function(){ try{ ctx.drawImage(im, 0, 0, w, h); }catch(e2){} };
+        im.src = keep;
+      }catch(e3){}
+    }
+    return true;
+  }
+  function padPos(ev){
+    var cv = padCanvasEl(), t = v159Point(ev);
+    if(!cv || !t) return null;
+    var x = Number(t.clientX), y = Number(t.clientY);
+    if(!isFinite(x)) x = 0;
+    if(!isFinite(y)) y = 0;
+    var r = null;
+    try{ r = cv.getBoundingClientRect(); }catch(e){ r = null; }
+    if(r){ x -= Number(r.left) || 0; y -= Number(r.top) || 0; }
+    return { x: x, y: y };
+  }
+  function padStroke(){
+    return { ink: padErase ? '#FFFFFF' : padInk, width: padWidth * (padErase ? 4 : 1) };
+  }
+  function padBegin(ev){
+    var ctx = padCtxGet(), p = padPos(ev);
+    if(!ctx || !p) return false;
+    padDrawing = true;
+    padLast = p;
+    var st = padStroke();
+    try{
+      ctx.strokeStyle = st.ink;
+      ctx.fillStyle = st.ink;
+      ctx.lineWidth = st.width;
+      ctx.beginPath();
+      if(ctx.arc){ ctx.arc(p.x, p.y, st.width / 2, 0, Math.PI * 2); ctx.fill(); }   // 톡 찍어도 보이게
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }catch(e){}
+    return true;
+  }
+  function padMove(ev){
+    if(!padDrawing) return false;
+    var ctx = padCtxGet(), p = padPos(ev);
+    if(!ctx || !p) return false;
+    var st = padStroke();
+    try{
+      ctx.strokeStyle = st.ink;
+      ctx.lineWidth = st.width;
+      var mx = (padLast.x + p.x) / 2, my = (padLast.y + p.y) / 2;
+      if(ctx.quadraticCurveTo) ctx.quadraticCurveTo(padLast.x, padLast.y, mx, my);
+      else if(ctx.lineTo) ctx.lineTo(mx, my);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+    }catch(e){}
+    padLast = p;
+    return true;
+  }
+  function padEnd(ev){
+    if(!padDrawing) return false;
+    var ctx = padCtxGet(), p = padPos(ev);
+    padDrawing = false;
+    try{
+      if(ctx && p && padLast){
+        var st = padStroke();
+        ctx.strokeStyle = st.ink;
+        ctx.lineWidth = st.width;
+        if(ctx.quadraticCurveTo) ctx.quadraticCurveTo(padLast.x, padLast.y, p.x, p.y);
+        else if(ctx.lineTo) ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ctx.beginPath();
+      }
+    }catch(e){}
+    padLast = null;
+    return true;
+  }
+  function padSetInk(hex){
+    var h = String(hex == null ? '' : hex).toUpperCase();
+    var hit = '';
+    for(var i = 0; i < PAD_INKS.length; i++){ if(PAD_INKS[i].toUpperCase() === h) hit = PAD_INKS[i]; }
+    if(!hit) return false;
+    padInk = hit;
+    padErase = false;
+    padPaintTools();
+    return true;
+  }
+  function padSetWidth(px){
+    var w = Number(px) || 0;
+    if(w !== 3 && w !== 8) return false;
+    padWidth = w;
+    padPaintTools();
+    return true;
+  }
+  function padEraseToggle(){
+    padErase = !padErase;
+    padPaintTools();
+    return padErase;
+  }
+  // 도구 버튼의 켜짐 표시를 지금 상태에 맞춘다
+  function padPaintTools(){
+    try{
+      for(var i = 0; i < PAD_INKS.length; i++){
+        var ib = v159El('padInk' + i);
+        if(ib && ib.classList){
+          if(String(PAD_INKS[i]).toUpperCase() === String(padInk).toUpperCase() && !padErase) ib.classList.add('on');
+          else ib.classList.remove('on');
+        }
+      }
+      var w3 = v159El('padW3'), w8 = v159El('padW8');
+      if(w3 && w3.classList){ if(padWidth === 3) w3.classList.add('on'); else w3.classList.remove('on'); }
+      if(w8 && w8.classList){ if(padWidth === 8) w8.classList.add('on'); else w8.classList.remove('on'); }
+      var er = v159El('padEraseBtn');
+      if(er && er.classList){ if(padErase) er.classList.add('on'); else er.classList.remove('on'); }
+    }catch(e){}
+    return { ink: padInk, width: padWidth, erase: padErase };
+  }
+  function padState(){ return { ink: padInk, width: padWidth, erase: padErase, open: !!padOpenOn }; }
+  function padClear(){
+    var cv = padCanvasEl(), ctx = padCtxGet();
+    if(!cv || !ctx) return false;
+    var w = padW ? (padW / padDpr) : (Number(cv.clientWidth) || 0);
+    var h = padH ? (padH / padDpr) : (Number(cv.clientHeight) || 0);
+    try{ ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }catch(e){}
+    padHideResult();
+    padDrawing = false;
+    padLast = null;
+    return true;
+  }
+  function padResultShow(txt, isErr){
+    var box = v159El('padResult');
+    var t = String(txt == null ? '' : txt).trim();
+    if(!box) return false;
+    if(!t){ box.hidden = true; box.textContent = ''; if(box.classList) box.classList.remove('err'); return true; }
+    box.hidden = false;
+    box.textContent = t;
+    if(box.classList){ if(isErr) box.classList.add('err'); else box.classList.remove('err'); }
+    return true;
+  }
+  function padHideResult(){ return padResultShow(''); }
+  // AI 로 보낼 그림 — 긴 변을 V159_PAD_MAX 안으로 줄인 PNG 데이터 URL
+  function padScaledUrl(maxSide){
+    var cv = padCanvasEl();
+    if(!cv || !cv.toDataURL) return '';
+    var full = '';
+    try{ full = String(cv.toDataURL('image/png') || ''); }catch(e){ full = ''; }
+    if(!full) return '';
+    var m = Number(maxSide) || V159_PAD_MAX;
+    var w = Number(cv.width) || 0, h = Number(cv.height) || 0;
+    if(!w || !h) return full;
+    var longSide = Math.max(w, h);
+    if(longSide <= m) return full;
+    var k = m / longSide;
+    try{
+      var t = document.createElement('canvas');
+      t.width = Math.max(1, Math.round(w * k));
+      t.height = Math.max(1, Math.round(h * k));
+      var tc = t.getContext('2d');
+      tc.fillStyle = '#FFFFFF';
+      tc.fillRect(0, 0, t.width, t.height);
+      tc.drawImage(cv, 0, 0, t.width, t.height);
+      var small = String(t.toDataURL('image/png') || '');
+      return small || full;
+    }catch(e2){ return full; }
+  }
+  function padB64ForAi(){
+    return String(padScaledUrl(V159_PAD_MAX) || '').replace(/^data:[^,]*,/, '');
+  }
+  // 지금 번역 도착어 — 번역 화면에서 고른 상대 언어(자동이면 지금 있는 나라 말)
+  function padTargetLang(){
+    var t = '';
+    try{ t = (typeof tl !== 'undefined' && tl) ? String(tl) : ''; }catch(e){ t = ''; }
+    if(!t || t === 'auto'){
+      try{ t = (typeof effectiveForeign === 'function') ? String(effectiveForeign() || '') : ''; }catch(e2){ t = ''; }
+    }
+    if(!t || t === 'auto') t = 'en';
+    return t;
+  }
+  // AI 답(READ/MEANING/NOTE) → 화면용 우리말 이름표
+  function padDisplayText(txt){
+    var t = String(txt == null ? '' : txt).trim();
+    if(!t) return '';
+    return t.replace(/(^|\n)\s*READ\s*[:：]/gi, '$1쓴 글:')
+            .replace(/(^|\n)\s*MEANING\s*[:：]/gi, '$1뜻:')
+            .replace(/(^|\n)\s*NOTE\s*[:：]/gi, '$1메모:');
+  }
+  // 읽어 줄 부분 — 번역문(MEANING)과 메모만 (원문은 화면에만 보여 준다)
+  function padSpeechOf(txt){
+    var t = String(txt == null ? '' : txt);
+    var lines = t.split(/\r?\n/), out = [];
+    for(var i = 0; i < lines.length; i++){
+      var m = /^\s*(MEANING|NOTE)\s*[:：]\s*(.+)$/i.exec(lines[i]);
+      if(m) out.push(String(m[2]).trim());
+    }
+    if(out.length){
+      var s = out[0];
+      for(var k = 1; k < out.length; k++){
+        var prev = s.charAt(s.length - 1);
+        s += (/[.!?\u3002\uFF01\uFF1F:\uFF1A]/.test(prev) ? ' ' : '. ') + out[k];
+      }
+      return s;
+    }
+    // 모델이 형식을 안 지켰으면 원문 표시만 떼고 그대로 읽는다
+    return t.replace(/^\s*READ\s*[:：]\s*/i, '').trim();
+  }
+  // 🔍 쓴 글씨 번역 — 캔버스를 그대로 askAi 로 보낸다 (kind:'pad' 전용 프롬프트)
+  function padTranslate(){
+    var b64 = padB64ForAi();
+    if(!b64){ toast('낙서장에 먼저 써 주세요'); return false; }
+    if(typeof aiHasKey === 'function' && !aiHasKey()){
+      padResultShow('AI 키를 먼저 넣어 주세요 — ⚙️ 설정 → AI 연결', true);
+      try{
+        if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function') aiConnectOpen(false);
+        else if(typeof aiShowSettings === 'function') aiShowSettings();
+      }catch(e){}
+      toast('먼저 쓸 AI와 API 키를 정해 주세요');
+      return false;
+    }
+    aiPhotoB64 = b64;
+    padResultShow('🤖 쓴 글씨를 읽고 번역하고 있어요…');
+    try{
+      askAi('', { photo: true, kind: 'pad',
+        speakLang: padTargetLang(),         // 현재 도착어(예: 태국어)로 번역하고 그 말로 읽어 준다
+        speakOf: padSpeechOf,              // 화면에는 원문+번역, 읽기는 번역문만
+        onText: function(t){ var s = String(t == null ? '' : t).trim(); padResultShow(padDisplayText(s) || '읽을 글씨를 찾지 못했어요 — 조금 크게 써 주세요'); },
+        onFail: function(err){ padResultShow('번역하지 못했어요 · ' + String(err == null ? '' : err), true); } });
+    }catch(e2){
+      padResultShow('번역하지 못했어요 · ' + String((e2 && e2.message) || e2), true);
+      return false;
+    }
+    return true;
+  }
+  function padStamp(){
+    try{
+      var d = new Date();
+      var z = function(v){ return ('0' + String(v)).slice(-2); };
+      return String(d.getFullYear()) + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes());
+    }catch(e){ return 'now'; }
+  }
+  function padFileName(){ return 'JuneBee-note-' + padStamp() + '.png'; }
+  // 📸 사진첩 저장 — 앱이면 MediaStore(Pictures/JuneBee), 웹이면 내려받기
+  function padSave(){
+    var cv = padCanvasEl();
+    if(!cv || !cv.toDataURL){ toast('낙서장을 먼저 열어 주세요'); return false; }
+    var url = '';
+    try{ url = String(cv.toDataURL('image/png') || ''); }catch(e){ url = ''; }
+    if(!url) return false;
+    var name = padFileName();
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.savePngToGallery === 'function'){
+        var r = String(AND.savePngToGallery(url, name) || '');
+        if(r.indexOf('ok') === 0){
+          toast('📸 사진첩(JuneBee)에 낙서장을 저장했어요');
+          return true;
+        }
+      }
+    }catch(e2){}
+    try{
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      if(document.body) document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try{ if(a.parentNode) a.parentNode.removeChild(a); }catch(e3){} }, 400);
+      toast('📸 낙서장을 사진으로 내려받았어요');
+      return true;
+    }catch(e4){ toast('저장하지 못했어요'); return false; }
+  }
+  function padOpen(){
+    var m = v159El('padModal');
+    if(!m) return false;
+    if(padOpenOn) return false;
+    padOpenOn = true;
+    try{ if(padCloseTimer){ clearTimeout(padCloseTimer); padCloseTimer = 0; } }catch(e){}
+    try{ m.hidden = false; }catch(e2){}
+    v159BodyClass('padOpen', true);
+    padFit();
+    padPaintTools();
+    // translateY(100%) → 0 이 보이려면 한 프레임 뒤에 .on 을 붙여야 한다
+    var put = function(){ try{ if(padOpenOn && m.classList) m.classList.add('on'); }catch(e){} };
+    if(typeof requestAnimationFrame === 'function'){
+      try{ requestAnimationFrame(function(){ requestAnimationFrame(put); }); }catch(e3){ put(); }
+    }else{ put(); }
+    return true;
+  }
+  function padClose(){
+    var m = v159El('padModal');
+    if(!padOpenOn) return false;
+    padOpenOn = false;
+    padDrawing = false;
+    padLast = null;
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('padClose'); }catch(e){}
+    try{ if(m && m.classList) m.classList.remove('on'); }catch(e2){}
+    v159BodyClass('padOpen', false);
+    var hide = function(){ try{ if(m) m.hidden = true; }catch(e){} padCloseTimer = 0; };
+    try{ padCloseTimer = setTimeout(hide, 300); }catch(e3){ hide(); }
+    return true;
+  }
+  // 손잡이·맨 아래 끝에서 위로 밀기 → 낙서장
+  var padUpArmed = false, padUpX = 0, padUpY = 0, padUpLX = 0, padUpLY = 0;
+  function v159PageAtEnd(){
+    try{
+      var el = document.scrollingElement || document.documentElement || document.body;
+      if(!el) return false;
+      var sh = Number(el.scrollHeight) || 0;
+      var st = Number(el.scrollTop) || 0;
+      var vh = 0;
+      try{ vh = Number(window.innerHeight) || 0; }catch(e){ vh = 0; }
+      if(!vh) return false;
+      return (sh - (st + vh)) <= 28;
+    }catch(e){ return false; }
+  }
+  function padUpBegin(ev){
+    padUpArmed = false;
+    if(padOpenOn) return false;
+    if(v159El('recModal') && !v159El('recModal').hidden) return false;   // 녹음기 창 위에서는 열지 않는다
+    try{ if(typeof aiSwipeModalOpen === 'function' && aiSwipeModalOpen()) return false; }catch(e){}
+    if(!ev || !ev.touches || ev.touches.length < 1 || ev.touches.length > 2) return false;
+    var t = v159Point(ev);
+    if(!t) return false;
+    var x = Number(t.clientX) || 0, y = Number(t.clientY) || 0;
+    var onBar = v159InEl(ev.target, 'bottomToolsBar');
+    var nearBottom = false;
+    try{
+      var vh = Number(window.innerHeight) || 0;
+      nearBottom = vh > 0 && (vh - y) <= 150;
+    }catch(e2){ nearBottom = false; }
+    if(!onBar && !(nearBottom && v159PageAtEnd())) return false;
+    padUpArmed = true;
+    padUpX = x; padUpY = y; padUpLX = x; padUpLY = y;
+    return true;
+  }
+  function padUpMove(ev){
+    if(!padUpArmed) return false;
+    var t = v159Point(ev);
+    if(t){
+      var x = Number(t.clientX), y = Number(t.clientY);
+      if(isFinite(x)) padUpLX = x;
+      if(isFinite(y)) padUpLY = y;
+    }
+    return false;
+  }
+  function padUpEnd(ev){
+    if(!padUpArmed) return false;
+    padUpArmed = false;
+    var x = padUpLX, y = padUpLY, t = v159Point(ev);
+    if(t){
+      var ex = Number(t.clientX), ey = Number(t.clientY);
+      if(isFinite(ex)) x = ex;
+      if(isFinite(ey)) y = ey;
+    }
+    if(!v159SwipeOk(x - padUpX, y - padUpY, 'up')) return false;
+    return padOpen();
+  }
+  // 머리·도구줄에서 아래로 밀기 → 닫기 (그리는 자리에서는 닫지 않는다)
+  var padDnArmed = false, padDnX = 0, padDnY = 0, padDnLX = 0, padDnLY = 0;
+  function padDownBegin(ev){
+    padDnArmed = false;
+    if(!padOpenOn) return false;
+    if(!ev || !ev.touches || ev.touches.length < 1 || ev.touches.length > 2) return false;
+    if(v159InEl(ev.target, 'padCanvas')) return false;      // 그리다가 손이 미끄러져도 닫히지 않는다
+    if(!v159InEl(ev.target, 'padHead') && !v159InEl(ev.target, 'padTools')) return false;
+    var t = v159Point(ev);
+    if(!t) return false;
+    padDnArmed = true;
+    padDnX = Number(t.clientX) || 0;
+    padDnY = Number(t.clientY) || 0;
+    padDnLX = padDnX; padDnLY = padDnY;
+    return true;
+  }
+  function padDownMove(ev){
+    if(!padDnArmed) return false;
+    var t = v159Point(ev);
+    if(t){
+      var x = Number(t.clientX), y = Number(t.clientY);
+      if(isFinite(x)) padDnLX = x;
+      if(isFinite(y)) padDnLY = y;
+    }
+    return false;
+  }
+  function padDownEnd(ev){
+    if(!padDnArmed) return false;
+    padDnArmed = false;
+    var x = padDnLX, y = padDnLY, t = v159Point(ev);
+    if(t){
+      var ex = Number(t.clientX), ey = Number(t.clientY);
+      if(isFinite(ex)) x = ex;
+      if(isFinite(ey)) y = ey;
+    }
+    if(!v159SwipeOk(x - padDnX, y - padDnY, 'down')) return false;
+    // 그리는 중이던 선은 마저 마무리하고 내려간다
+    try{ if(padDrawing) padEnd(null); }catch(e){}
+    return padClose();
+  }
+
+  /* ---------------- 🎙️ 녹음기 ---------------- */
+  var recOn = false, recStartMs = 0, recTimer = 0, recPlaying = '', recLast = null;
+  var recWeb = [], recWebStream = null, recWebMr = null, recCloseTimer = 0;
+  function recBridge(){
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.startVoiceRec === 'function') return AND;
+    }catch(e){}
+    return null;
+  }
+  function recParse(raw){
+    try{ var o = JSON.parse(String(raw == null ? '' : raw)); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+  }
+  function recFmt(ms){
+    var t = Math.round((Number(ms) || 0) / 1000);
+    if(!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = t % 60;
+    return ('0' + String(m)).slice(-2) + ':' + ('0' + String(s)).slice(-2);
+  }
+  function recSize(bytes){
+    var b = Number(bytes) || 0;
+    if(b <= 0) return '0KB';
+    if(b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + 'KB';
+    return (Math.round(b / (1024 * 102.4)) / 10) + 'MB';
+  }
+  function recStampLabel(ms){
+    try{
+      var d = new Date(Number(ms) || 0);
+      if(!d || isNaN(d.getTime())) return '녹음';
+      var z = function(v){ return ('0' + String(v)).slice(-2); };
+      return z(d.getMonth() + 1) + '/' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+    }catch(e){ return '녹음'; }
+  }
+  function recPaintTime(){
+    var el = v159El('recTime');
+    if(el) el.textContent = recFmt(recOn ? ((new Date()).getTime() - recStartMs) : 0);
+  }
+  function recPaintButton(){
+    var b = v159El('recBigBtn'), lab = v159El('recBigLabel'), pulse = v159El('recPulse');
+    if(lab) lab.textContent = recOn ? '⏹️ 녹음 멈춤' : '🔴 녹음 시작';
+    if(b && b.classList){ if(recOn) b.classList.add('recording'); else b.classList.remove('recording'); }
+    if(pulse) pulse.hidden = !recOn;
+    if(!recOn) recPaintTime0();
+  }
+  function recPaintTime0(){ var el = v159El('recTime'); if(el && !recOn) el.textContent = '00:00'; }
+  function recAfterStart(name){
+    recOn = true;
+    recStartMs = (new Date()).getTime();
+    recPlaying = '';
+    recPaintButton();
+    recPaintTime();
+    try{
+      if(recTimer) clearInterval(recTimer);
+      recTimer = setInterval(recPaintTime, 250);
+    }catch(e){}
+    return true;
+  }
+  function recStart(){
+    var b = recBridge();
+    if(b){
+      var raw = '';
+      try{ raw = String(b.startVoiceRec() || ''); }catch(e){ raw = ''; }
+      var o = recParse(raw);
+      if(o && o.ok){ recAfterStart(o.name || ''); return true; }
+      var why = String((o && o.err) ? o.err : raw);
+      if(why.indexOf('perm') >= 0){ toast('마이크 권한을 허용해 주세요'); return false; }
+      if(why.indexOf('busy') >= 0){ toast('이미 녹음 중이에요'); return false; }
+      toast('녹음을 시작하지 못했어요');
+      return false;
+    }
+    return recStartWeb();
+  }
+  function recStop(){
+    if(!recOn) return false;
+    var ms = (new Date()).getTime() - recStartMs;
+    recOn = false;
+    try{ if(recTimer) clearInterval(recTimer); }catch(e){}
+    recTimer = 0;
+    recPaintButton();
+    var b = recBridge();
+    if(b){
+      var raw = '';
+      try{ raw = String(b.stopVoiceRec() || ''); }catch(e){ raw = ''; }
+      var o = recParse(raw);
+      if(o && o.ok){
+        recLast = { name: String(o.name || ''), durationMs: Number(o.durationMs) || ms, size: Number(o.size) || 0 };
+        toast('🎙️ 녹음 저장 완료 · ' + recFmt(recLast.durationMs));
+        recRefresh();
+        return true;
+      }
+      toast('녹음을 저장하지 못했어요');
+      recRefresh();
+      return false;
+    }
+    return recStopWeb(ms);
+  }
+  function recToggle(){ return recOn ? recStop() : recStart(); }
+  // 웹 fallback — 브라우저 MediaRecorder (앱이 아닐 때만 · 세션 안에서만 목록에 남는다)
+  function recStartWeb(){
+    var hasMr = false;
+    try{ hasMr = !!(window && window.MediaRecorder); }catch(e){ hasMr = false; }
+    var md = null;
+    try{ md = (navigator && navigator.mediaDevices) ? navigator.mediaDevices : null; }catch(e2){ md = null; }
+    if(!hasMr || !md || typeof md.getUserMedia !== 'function'){
+      toast('녹음 저장은 June bee 앱에서 돼요 · 웹에서는 브라우저 녹음만 돼요');
+      return false;
+    }
+    try{
+      md.getUserMedia({ audio: true }).then(function(stream){
+        try{
+          recWebStream = stream;
+          var mr = new window.MediaRecorder(stream);
+          var chunks = [];
+          mr.ondataavailable = function(e){ try{ if(e && e.data && e.data.size) chunks.push(e.data); }catch(e2){} };
+          mr.onstop = function(){
+            try{
+              var blob = new Blob(chunks, { type: 'audio/webm' });
+              var ms = (new Date()).getTime() - recStartMs;
+              recWeb.unshift({ name: 'web_' + padStamp() + '.webm', size: blob.size,
+                               durationMs: ms, mtime: (new Date()).getTime(), blob: blob });
+              try{ if(recWebStream){ recWebStream.getTracks().forEach(function(t){ t.stop(); }); } }catch(e3){}
+              recWebStream = null;
+              recWebMr = null;
+              recRefresh();
+            }catch(e4){}
+          };
+          recWebMr = mr;
+          mr.start();
+          recAfterStart('web');
+        }catch(e5){ toast('녹음을 시작하지 못했어요'); }
+      }, function(){ toast('마이크를 쓸 수 없어요'); });
+      return true;
+    }catch(e6){ toast('녹음을 시작하지 못했어요'); return false; }
+  }
+  function recStopWeb(ms){
+    try{
+      if(recWebMr && recWebMr.state !== 'inactive'){ recWebMr.stop(); return true; }
+    }catch(e){}
+    try{ if(recWebStream){ recWebStream.getTracks().forEach(function(t){ t.stop(); }); } }catch(e2){}
+    recWebStream = null;
+    recWebMr = null;
+    return false;
+  }
+  function recItems(){
+    var b = recBridge();
+    if(b && typeof b.listVoiceRecs === 'function'){
+      try{
+        var arr = JSON.parse(String(b.listVoiceRecs() || '[]'));
+        if(arr && typeof arr.length === 'number') return arr;
+      }catch(e){}
+    }
+    return recWeb;
+  }
+  function recRowHTML(it){
+    var d = it || {};
+    var name = String(d.name == null ? '' : d.name);
+    var playing = (recPlaying === name && name !== '');
+    return '<div class="recrow">'
+      + '<div class="recmeta"><b>' + v159Esc(recStampLabel(d.mtime)) + '</b>'
+      + '<span>' + v159Esc(recFmt(d.durationMs)) + ' · ' + v159Esc(recSize(d.size)) + '</span></div>'
+      + '<button type="button" class="recact' + (playing ? ' on' : '') + '" data-recplay="' + v159Esc(name) + '">'
+      + (playing ? '⏹️ 정지' : '▶️ 듣기') + '</button>'
+      + '<button type="button" class="recact" data-recdel="' + v159Esc(name) + '">🗑️ 삭제</button>'
+      + '</div>';
+  }
+  function recRefresh(){
+    var box = v159El('recList'), cnt = v159El('recCount');
+    var list = recItems() || [];
+    var html = '';
+    for(var i = 0; i < list.length; i++) html += recRowHTML(list[i]);
+    if(!html) html = '<div class="recempty">아직 저장된 녹음이 없어요</div>';
+    if(box) box.innerHTML = html;
+    if(cnt) cnt.textContent = list.length ? '(' + list.length + ')' : '';
+    return list.length;
+  }
+  function recPlay(name){
+    var n = String(name == null ? '' : name);
+    if(!n) return false;
+    if(recPlaying === n) return recStopPlay();
+    if(recPlaying) recStopPlay();
+    var b = recBridge();
+    if(b && typeof b.playVoiceRec === 'function'){
+      var raw = '';
+      try{ raw = String(b.playVoiceRec(n) || ''); }catch(e){ raw = ''; }
+      var o = recParse(raw);
+      if(o && o.ok){ recPlaying = n; recRefresh(); return true; }
+      toast('재생하지 못했어요');
+      return false;
+    }
+    for(var i = 0; i < recWeb.length; i++){
+      if(recWeb[i].name === n && recWeb[i].blob){
+        try{
+          var url = URL.createObjectURL(recWeb[i].blob);
+          var au = new Audio(url);
+          au.onended = function(){ recPlaying = ''; recRefresh(); };
+          au.play();
+          recPlaying = n;
+          recRefresh();
+          return true;
+        }catch(e2){ toast('재생하지 못했어요'); return false; }
+      }
+    }
+    return false;
+  }
+  function recStopPlay(){
+    var b = recBridge();
+    if(b && typeof b.stopPlayVoiceRec === 'function'){
+      try{ b.stopPlayVoiceRec(); }catch(e){}
+    }
+    recPlaying = '';
+    recRefresh();
+    return true;
+  }
+  function recDelete(name){
+    var n = String(name == null ? '' : name);
+    if(!n) return false;
+    var ok = true;
+    try{ if(typeof confirm === 'function') ok = !!confirm('이 녹음을 지울까요? 되돌릴 수 없어요.'); }catch(e){ ok = true; }
+    if(!ok) return false;
+    if(recPlaying === n) recStopPlay();
+    var b = recBridge();
+    if(b && typeof b.deleteVoiceRec === 'function'){
+      var done = false;
+      try{ done = !!b.deleteVoiceRec(n); }catch(e2){ done = false; }
+      recRefresh();
+      if(done) toast('🗑️ 녹음을 지웠어요');
+      return done;
+    }
+    for(var i = 0; i < recWeb.length; i++){
+      if(recWeb[i].name === n){
+        recWeb.splice(i, 1);
+        recRefresh();
+        toast('🗑️ 녹음을 지웠어요');
+        return true;
+      }
+    }
+    return false;
+  }
+  function recOpen(){
+    var m = v159El('recModal');
+    if(!m) return false;
+    if(padOpenOn) padClose();                 // 낙서장이 떠 있으면 먼저 내린다
+    try{ if(recCloseTimer){ clearTimeout(recCloseTimer); recCloseTimer = 0; } }catch(e){}
+    try{ m.hidden = false; }catch(e2){}
+    recRefresh();
+    recPaintButton();
+    var put = function(){ try{ if(m.classList) m.classList.add('on'); }catch(e2){} };
+    if(typeof requestAnimationFrame === 'function'){
+      try{ requestAnimationFrame(function(){ requestAnimationFrame(put); }); }catch(e3){ put(); }
+    }else{ put(); }
+    return true;
+  }
+  function recOpenIsOpen(){ var m = v159El('recModal'); return !!(m && !m.hidden); }
+  function recClose(){
+    var m = v159El('recModal');
+    // 창을 닫아도 녹음은 계속된다 (받아 적다가 잠깐 닫는 경우) — 멈추려면 ⏹️
+    try{ if(m && m.classList) m.classList.remove('on'); }catch(e){}
+    var hide = function(){ try{ if(m) m.hidden = true; }catch(e2){} recCloseTimer = 0; };
+    try{ recCloseTimer = setTimeout(hide, 300); }catch(e3){ hide(); }
+    return true;
+  }
+
+  /* ---- 열기·닫기 연결 ---- */
+  try{
+    if(v159El('padHandle')) v159El('padHandle').addEventListener('click', function(){ padOpen(); });
+    if(v159El('recHandle')) v159El('recHandle').addEventListener('click', function(){ recOpen(); });
+    if(v159El('padCloseBtn')) v159El('padCloseBtn').addEventListener('click', function(){ padClose(); });
+    if(v159El('recCloseBtn')) v159El('recCloseBtn').addEventListener('click', function(){ recClose(); });
+    if(v159El('padInk0')) v159El('padInk0').addEventListener('click', function(){ padSetInk('#111111'); });
+    if(v159El('padInk1')) v159El('padInk1').addEventListener('click', function(){ padSetInk('#E11D48'); });
+    if(v159El('padInk2')) v159El('padInk2').addEventListener('click', function(){ padSetInk('#2563EB'); });
+    if(v159El('padW3')) v159El('padW3').addEventListener('click', function(){ padSetWidth(3); });
+    if(v159El('padW8')) v159El('padW8').addEventListener('click', function(){ padSetWidth(8); });
+    if(v159El('padEraseBtn')) v159El('padEraseBtn').addEventListener('click', function(){ padEraseToggle(); });
+    if(v159El('padClearBtn')) v159El('padClearBtn').addEventListener('click', function(){ padClear(); toast('낙서장을 지웠어요'); });
+    if(v159El('padTrBtn')) v159El('padTrBtn').addEventListener('click', function(){ padTranslate(); });
+    if(v159El('padSaveBtn')) v159El('padSaveBtn').addEventListener('click', function(){ padSave(); });
+    if(v159El('recBigBtn')) v159El('recBigBtn').addEventListener('click', function(){ recToggle(); });
+    if(v159El('recList')){
+      v159El('recList').addEventListener('click', function(ev){
+        var t = ev && ev.target ? ev.target : null;
+        var n = 0;
+        while(t && n < 8){
+          try{
+            if(t.getAttribute){
+              var pl = t.getAttribute('data-recplay');
+              var dl = t.getAttribute('data-recdel');
+              if(pl){ recPlay(pl); return; }
+              if(dl){ recDelete(dl); return; }
+            }
+          }catch(e){}
+          t = t.parentNode;
+          n++;
+        }
+      });
+    }
+    // 캔버스 — 손가락으로 그리기 (터치·마우스 둘 다)
+    var cv = padCanvasEl();
+    if(cv){
+      if(cv.addEventListener){
+        cv.addEventListener('touchstart', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); padBegin(ev); }, { passive: false });
+        cv.addEventListener('touchmove', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); padMove(ev); }, { passive: false });
+        cv.addEventListener('touchend', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); padEnd(ev); }, { passive: false });
+        cv.addEventListener('touchcancel', function(ev){ padEnd(ev); }, { passive: true });
+        cv.addEventListener('mousedown', function(ev){ padBegin(ev); });
+        cv.addEventListener('mousemove', function(ev){ if(padDrawing) padMove(ev); });
+        cv.addEventListener('mouseup', function(ev){ if(padDrawing) padEnd(ev); });
+        cv.addEventListener('mouseleave', function(ev){ if(padDrawing) padEnd(ev); });
+      }
+    }
+    // 맨 아래 손잡이 — 위로 밀면 낙서장 (본문 스크롤은 그대로)
+    var bar = v159El('bottomToolsBar');
+    if(bar && bar.addEventListener){
+      bar.addEventListener('touchstart', padUpBegin, { passive: true });
+      bar.addEventListener('touchmove', padUpMove, { passive: true });
+      bar.addEventListener('touchend', padUpEnd, { passive: true });
+    }
+    // 맨 아래 끝(150px 안)에서 위로 밀어도 낙서장 — 스크롤이 끝났을 때만
+    document.addEventListener('touchstart', padUpBegin, { passive: true });
+    document.addEventListener('touchmove', padUpMove, { passive: true });
+    document.addEventListener('touchend', padUpEnd, { passive: true });
+    // 낙서장 머리·도구줄에서 아래로 밀면 닫기
+    if(v159El('padHead')){
+      v159El('padHead').addEventListener('touchstart', padDownBegin, { passive: true });
+      v159El('padHead').addEventListener('touchmove', padDownMove, { passive: true });
+      v159El('padHead').addEventListener('touchend', padDownEnd, { passive: true });
+    }
+    if(v159El('padTools')){
+      v159El('padTools').addEventListener('touchstart', padDownBegin, { passive: true });
+      v159El('padTools').addEventListener('touchmove', padDownMove, { passive: true });
+      v159El('padTools').addEventListener('touchend', padDownEnd, { passive: true });
+    }
+    // 글자를 칠 때는 손잡이를 잠깐 숨긴다 (입력칸을 가리지 않게)
+    document.addEventListener('focusin', function(ev){
+      var t = ev && ev.target ? ev.target : null;
+      var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+      if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') v159BarHide(true);
+    });
+    document.addEventListener('focusout', function(){ v159BarHide(false); });
+    // 화면을 돌리거나 크기가 바뀌면 캔버스를 다시 맞춘다
+    window.addEventListener('resize', function(){ if(padOpenOn) padFit(); });
+    window.addEventListener('orientationchange', function(){ if(padOpenOn) padFit(); });
+  }catch(e){}
+  try{
+    window.jbPad = { open: padOpen, close: padClose, clear: padClear, state: padState,
+                     setInk: padSetInk, setWidth: padSetWidth, erase: padEraseToggle,
+                     translate: padTranslate, save: padSave, fit: padFit };
+    window.jbRec = { open: recOpen, close: recClose, toggle: recToggle, start: recStart, stop: recStop,
+                     list: recItems, refresh: recRefresh, play: recPlay, stopPlay: recStopPlay,
+                     remove: recDelete, isOpen: recOpenIsOpen };
+  }catch(e){}
+  /* ==== /v159 낙서장 + 녹음기 ==== */
 
 
 })();

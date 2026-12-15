@@ -18,6 +18,9 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.ExifInterface
+import android.media.MediaMetadataRetriever
+import android.media.MediaPlayer
+import android.media.MediaRecorder
 import android.media.audiofx.LoudnessEnhancer
 import android.location.Address
 import android.location.Geocoder
@@ -75,6 +78,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -119,6 +124,16 @@ class MainActivity : Activity() {
     private val uttSeq = AtomicInteger(0)
     // 멈추기 횟수 — speak 요청이 화면 스레드에 줄 서 있는 사이에 멈추기를 누르면 그 요청은 버린다
     private val speakStopSeq = AtomicInteger(0)
+
+    // ---- v159: 🎙️ 오프라인 음성 녹음기 ----
+    //  준 요청(2026-12-16): "낙서장이랑 녹음기 넣자" → filesDir/voice_recs/rec_YYYYMMDD_HHmmss.m4a
+    //  기기 안 폴더에만 쓰므로 인터넷·유심·외부 저장소 권한 없이 동작한다
+    private var rec: MediaRecorder? = null
+    private var recFile: File? = null
+    private var recStartedAt = 0L
+    private var recNameLast = ""
+    private var recPlayer: MediaPlayer? = null
+    private var recPlayingName = ""
 
     // ---- 음성인식 ----
     // 1순위: 구글 온라인 SpeechRecognizer (인터넷이 될 때 — 한국어·태국어 정확도)
@@ -729,6 +744,21 @@ class MainActivity : Activity() {
         releaseBluetoothMic(force = true)
         abandonDuckFocus()
         abandonAudioFocus()
+        // v159: 🎙️ 녹음 중에 창이 닫히면 파일을 마무리하고, 듣던 녹음도 놓아준다
+        try {
+            val r = rec
+            rec = null
+            recFile = null
+            recStartedAt = 0L
+            if (r != null) {
+                try { r.stop() } catch (e: Exception) { }
+                try { r.reset() } catch (e: Exception) { }
+                try { r.release() } catch (e: Exception) { }
+            }
+            stopRecPlayer()
+        } catch (e: Exception) {
+            // 무시
+        }
         try {
             tts?.stop()
             tts?.shutdown()
@@ -1855,6 +1885,280 @@ class MainActivity : Activity() {
                 Log.w(TAG, "사진첩 저장 실패: ${t.message}")
                 "err:" + (t.message ?: "fail")
             }
+        }
+
+        /* ------------------------------------------------------------------
+           v159: 🎙️ 오프라인 음성 녹음기
+             준 요청(2026-12-16): "요즘 종이 펜을 안 들고 다니니까 낙서장이랑 녹음기 넣자"
+             · 앱 전용 폴더 filesDir/voice_recs/rec_YYYYMMDD_HHmmss.m4a (AAC) — 인터넷·유심·외부 저장소 없이
+               비행기 모드에서도 녹음되고 그대로 남는다
+             · 녹음을 시작하기 전에 읽어 주기(TTS)·음성인식기를 멈춘다 (마이크를 두고 다투지 않게)
+             · JsBridge 는 웹뷰의 자바스크립트 스레드에서 불리므로, MediaRecorder·MediaPlayer 는
+               onUiBlocking 으로 화면 스레드에 넘기고 결과만 돌려준다
+           ------------------------------------------------------------------ */
+
+        /** 🎙️ 녹음 시작 — {"ok":true,"name":"rec_….m4a","path":"…"} · {"ok":false,"err":"perm"|"busy"|…} */
+        @JavascriptInterface
+        fun startVoiceRec(): String = onUiBlocking(7000) { startRecNow() }
+
+        /** 🎙️ 녹음 멈춤 — 저장된 파일명·길이(ms)·크기를 돌려준다 */
+        @JavascriptInterface
+        fun stopVoiceRec(): String = onUiBlocking(7000) { stopRecNow() }
+
+        /** 🎙️ 저장된 녹음 목록 — [{name,size,durationMs,mtime}] (최근이 앞) */
+        @JavascriptInterface
+        fun listVoiceRecs(): String = onUiBlocking(9000) { listRecsNow() }
+
+        /** 🎙️ 녹음 듣기 — {"ok":true,"name":"rec_….m4a"} · {"ok":false,"err":"…"} */
+        @JavascriptInterface
+        fun playVoiceRec(name: String?): String = onUiBlocking(7000) { playRecNow(name) }
+
+        /** 🎙️ 듣기 중지 */
+        @JavascriptInterface
+        fun stopPlayVoiceRec(): String = onUiBlocking(5000) {
+            stopRecPlayer()
+            try {
+                JSONObject().put("ok", true).toString()
+            } catch (t: Throwable) {
+                "{\"ok\":true}"
+            }
+        }
+
+        /** 🎙️ 녹음 파일 하나 지우기 (파일 이름은 voice_recs 안의 rec_*.m4a 만 받는다) */
+        @JavascriptInterface
+        fun deleteVoiceRec(name: String?): Boolean = onUiBlocking(5000) {
+            if (deleteRecNow(name)) "1" else "0"
+        } == "1"
+    }
+
+    // =====================================================================
+    //  v159 🎙️ 오프라인 녹음기 — 실제 녹음·재생은 여기서 한다 (화면 스레드)
+    // =====================================================================
+
+    private fun voiceRecDir(): File {
+        val d = File(filesDir, "voice_recs")
+        if (!d.exists()) d.mkdirs()
+        return d
+    }
+
+    private fun newVoiceRecFile(): File {
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        var f = File(voiceRecDir(), "rec_$stamp.m4a")
+        var n = 1
+        while (f.exists()) {
+            f = File(voiceRecDir(), "rec_${stamp}_$n.m4a")
+            n++
+        }
+        return f
+    }
+
+    /** 파일 이름 확인 — voice_recs 폴더 밖으로 나가는 이름은 받지 않는다 */
+    private fun safeRecName(nameIn: String?): String? {
+        val n = (nameIn ?: "").trim()
+        if (n.isEmpty() || n.length > 80) return null
+        if (n.contains('/') || n.contains('\\') || n.contains("..")) return null
+        if (!Regex("^[A-Za-z0-9._-]+$").matches(n)) return null
+        if (!n.lowercase(Locale.ROOT).endsWith(".m4a")) return null
+        return n
+    }
+
+    private fun recErr(err: String): String = try {
+        JSONObject().put("ok", false).put("err", err).toString()
+    } catch (t: Throwable) {
+        "{\"ok\":false,\"err\":\"fail\"}"
+    }
+
+    /** 자바스크립트 스레드 → 화면 스레드로 넘겨 실행하고 결과 문자열을 기다려 돌려준다 */
+    private fun onUiBlocking(timeoutMs: Long, block: () -> String): String {
+        if (Looper.myLooper() == Looper.getMainLooper()) return block()
+        var out = ""
+        val latch = CountDownLatch(1)
+        ui.post {
+            try {
+                out = block()
+            } catch (t: Throwable) {
+                out = recErr(t.message ?: "ui")
+            } finally {
+                latch.countDown()
+            }
+        }
+        return try {
+            if (latch.await(timeoutMs, TimeUnit.MILLISECONDS)) out else recErr("timeout")
+        } catch (e: InterruptedException) {
+            recErr("interrupted")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun startRecNow(): String {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            // 권한이 없으면 한 번 묻고, 녹음은 허용된 뒤에 다시 누르면 시작된다
+            ui.post { askMicIfNeeded() }
+            return recErr("perm")
+        }
+        if (rec != null) return recErr("busy")
+        // 읽어 주기 · 음성인식기를 먼저 멈춘다 (같은 마이크)
+        try { speakStopSeq.incrementAndGet() } catch (t: Throwable) { }
+        try { tts?.stop() } catch (t: Throwable) { }
+        try { srGeneration++ } catch (t: Throwable) { }
+        try { speech?.cancel() } catch (t: Throwable) { }
+        try { destroyRecognizer() } catch (t: Throwable) { }
+        try { releaseBluetoothMic() } catch (t: Throwable) { }
+        try { stopRecPlayer() } catch (t: Throwable) { }
+        val f = newVoiceRecFile()
+        var r: MediaRecorder? = null
+        return try {
+            r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
+            r.setAudioSource(MediaRecorder.AudioSource.MIC)
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            r.setAudioChannels(1)
+            r.setAudioSamplingRate(44100)
+            r.setAudioEncodingBitRate(96000)
+            r.setOutputFile(f.absolutePath)
+            r.prepare()
+            r.start()
+            rec = r
+            recFile = f
+            recStartedAt = System.currentTimeMillis()
+            recNameLast = f.name
+            JSONObject().put("ok", true).put("name", f.name).put("path", f.absolutePath).toString()
+        } catch (t: Throwable) {
+            Log.w(TAG, "녹음 시작 실패: ${t.message}")
+            try { r?.reset() } catch (e: Throwable) { }
+            try { r?.release() } catch (e: Throwable) { }
+            rec = null
+            recFile = null
+            recStartedAt = 0L
+            try { if (f.exists()) f.delete() } catch (e: Throwable) { }
+            recErr("start:" + (t.message ?: "fail"))
+        }
+    }
+
+    private fun stopRecNow(): String {
+        val r = rec
+        val f = recFile
+        if (r == null || f == null) return recErr("idle")
+        val wall = System.currentTimeMillis() - recStartedAt
+        rec = null
+        recFile = null
+        recStartedAt = 0L
+        var stopped = false
+        try {
+            r.stop()
+            stopped = true
+        } catch (t: Throwable) {
+            Log.w(TAG, "녹음 멈춤 실패: ${t.message}")
+        }
+        try { r.reset() } catch (t: Throwable) { }
+        try { r.release() } catch (t: Throwable) { }
+        if (!f.exists() || f.length() <= 0L) {
+            try { f.delete() } catch (t: Throwable) { }
+            return recErr(if (stopped) "empty" else "stop")
+        }
+        var dur = recDurationMs(f)
+        if (dur <= 0L) dur = wall
+        return try {
+            JSONObject().put("ok", true)
+                .put("name", f.name)
+                .put("size", f.length())
+                .put("durationMs", dur)
+                .put("mtime", f.lastModified())
+                .toString()
+        } catch (t: Throwable) {
+            recErr("json")
+        }
+    }
+
+    /** 녹음 파일 길이(ms) — MediaMetadataRetriever, 못 읽으면 0 */
+    private fun recDurationMs(f: File): Long {
+        var mmr: MediaMetadataRetriever? = null
+        return try {
+            mmr = MediaMetadataRetriever()
+            mmr.setDataSource(f.absolutePath)
+            val v = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            (v ?: "").trim().toLongOrNull() ?: 0L
+        } catch (t: Throwable) {
+            0L
+        } finally {
+            try { mmr?.release() } catch (t: Throwable) { }
+        }
+    }
+
+    private fun listRecsNow(): String {
+        val arr = JSONArray()
+        val files = voiceRecDir().listFiles() ?: return arr.toString()
+        val list = files.filter { it.isFile && it.length() > 0L && it.name.lowercase(Locale.ROOT).endsWith(".m4a") }
+            .sortedByDescending { it.lastModified() }
+        for (f in list) {
+            try {
+                arr.put(
+                    JSONObject().put("name", f.name)
+                        .put("size", f.length())
+                        .put("durationMs", recDurationMs(f))
+                        .put("mtime", f.lastModified())
+                )
+            } catch (t: Throwable) {
+                Log.w(TAG, "녹음 목록 한 건 실패: ${t.message}")
+            }
+        }
+        return arr.toString()
+    }
+
+    private fun playRecNow(nameIn: String?): String {
+        val name = safeRecName(nameIn) ?: return recErr("bad_name")
+        val f = File(voiceRecDir(), name)
+        if (!f.exists() || !f.isFile) return recErr("missing")
+        stopRecPlayer()
+        // 읽어 주기와 겹치지 않게 TTS 를 멈춘다
+        try { speakStopSeq.incrementAndGet() } catch (t: Throwable) { }
+        try { tts?.stop() } catch (t: Throwable) { }
+        return try {
+            val p = MediaPlayer()
+            p.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            p.setDataSource(f.absolutePath)
+            p.setOnCompletionListener { stopRecPlayer() }
+            p.setOnErrorListener { _, _, _ ->
+                stopRecPlayer()
+                true
+            }
+            p.prepare()
+            p.start()
+            recPlayer = p
+            recPlayingName = name
+            JSONObject().put("ok", true).put("name", name).toString()
+        } catch (t: Throwable) {
+            Log.w(TAG, "녹음 재생 실패: ${t.message}")
+            stopRecPlayer()
+            recErr("play:" + (t.message ?: "fail"))
+        }
+    }
+
+    private fun stopRecPlayer() {
+        val p = recPlayer
+        recPlayer = null
+        recPlayingName = ""
+        if (p == null) return
+        try { if (p.isPlaying) p.stop() } catch (t: Throwable) { }
+        try { p.reset() } catch (t: Throwable) { }
+        try { p.release() } catch (t: Throwable) { }
+    }
+
+    private fun deleteRecNow(nameIn: String?): Boolean {
+        val name = safeRecName(nameIn) ?: return false
+        if (recPlayingName == name) stopRecPlayer()
+        val f = File(voiceRecDir(), name)
+        if (!f.exists()) return false
+        return try {
+            f.delete()
+        } catch (t: Throwable) {
+            Log.w(TAG, "녹음 삭제 실패: ${t.message}")
+            false
         }
     }
 

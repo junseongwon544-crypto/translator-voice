@@ -379,9 +379,9 @@ check('src_ask_err', "liveFullSetText('연결에 실패했어요 · ' + aiErrorT
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 158' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.5.8"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.5.8' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 159' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.5.9"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.5.9' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []
