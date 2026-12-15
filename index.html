@@ -10014,10 +10014,19 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiSetupHint')) $('aiSetupHint').hidden = true;
   }
   function aiShowSettings(){
+    /* v164: 택시·바가지·긴급·날씨·팁·공항 창(z 1370~1390)이 떠 있는 동안은 여행 비서(90) 안의
+       설정 상자가 그 창에 가려 안 보인다 → 그때는 키 연결 창(#aiConnectModal · z 1600)을 띄운다 */
+    try{
+      var cl = document.body.classList;
+      var covered = cl && (cl.contains('taxiOpen') || cl.contains('ripoffOpen') || cl.contains('sosOpen')
+                           || cl.contains('weatherOpen') || cl.contains('tipOpen') || cl.contains('airportOpen'));
+      if(covered && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return true; }
+    }catch(e){}
     if($('aiSettingsBox')) $('aiSettingsBox').hidden = false;
     if($('aiMainBox')) $('aiMainBox').hidden = true;
     if($('aiSetupHint')) $('aiSetupHint').hidden = false;
     if($('aiKeyInput')){ try{ $('aiKeyInput').focus(); }catch(e){} }
+    return true;
   }
   if($('aiSettingsDoneBtn')){
     $('aiSettingsDoneBtn').addEventListener('click', function(){

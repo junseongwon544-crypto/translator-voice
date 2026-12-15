@@ -203,6 +203,8 @@ check('apply_hub_short', "txt('hubTipBtn', 'hubTipShort')" in AP and "txt('hubCh
       'Bento 반칸은 짧은 이름')
 check('apply_version', "txt('aiTripVer', 'appVersion')" in AP, '격자 밑 버전 표기')
 check('apply_walker', "'v164WalkPaint'" in AP, '화면 언어가 바뀌면 소녀 캡션도 다시')
+check('settings_not_hidden', "aiConnectOpen(false); return true;" in func_src(html, 'aiShowSettings'),
+      '전체화면 창 위에서는 키 연결 창으로 (설정 상자가 가려 보이지 않게)')
 check('paint_pack_clean', 'v160ApplyExtraUi' in func_src(html, 'paintAiPack')
       and "pAirCamBtn" not in html and "aiCamBtn').textContent = p.camBtn" not in html,
       'AI 답변 언어 팩이 화면 글자를 덮지 않는다')
