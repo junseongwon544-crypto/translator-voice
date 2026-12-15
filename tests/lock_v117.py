@@ -15,6 +15,9 @@ index.html 안의 블록·함수를 그대로 떼어 QuickJS 로 실행한다.
      ⑤ 환각 문구는 번역하지 않는다
 
   python3 tests/lock_v117.py [index.html 경로]
+
+v120 주의: onend 는 이제 곧바로 확정하지 않는다(대기속도만큼 조용해야 번역 — tests/wait_v120.py).
+  그래서 ③ 과 정적 검사 두 개를 "onend 뒤에도 한 문장은 한 번만" 으로 맞춰 고쳤다.
 """
 import json
 import os
@@ -225,11 +228,15 @@ feed('다음 문장', true);
 t('b_silence_2000', silenceCalls[silenceCalls.length - 1]);
 
 /* ================= ③ 타이머와 onend 가 겹쳐도 번역은 한 번 ================= */
+/* v120 부터는 onend 만으로 번역하지 않는다(대기속도만큼 조용해야 확정) — 확정은 타이머 몫이고,
+   그래도 한 문장은 한 번만 번역되는지만 본다. 자세한 대기시간 검사는 tests/wait_v120.py. */
 var before = translateCalls.length;
-endSR();                                          /* onend 가 먼저 */
-t('c_onend_translate', translateCalls.length - before);
-finishLockedTurn('src');                          /* 곧이어 타이머가 와도 */
-t('c_no_double', translateCalls.length - before);
+endSR();                                          /* onend 가 먼저 와도 */
+t('c_onend_translate', translateCalls.length - before);   /* v120: 번역하지 않는다 */
+finishLockedTurn('src');                          /* 무음 타이머 만료 → 확정 */
+t('c_no_double', translateCalls.length - before); /* 한 번 */
+endSR();                                          /* 겹쳐 온 onend */
+t('c_no_double_end', translateCalls.length - before);
 runAll();                                         /* 다음 문장 시작 */
 t('c_still_locked', lockedListen);
 t('c_timers_empty', timers.length);
@@ -368,8 +375,10 @@ check('b_now_text', got.get('b_now_text') is True, repr(got.get('b_now_text')))
 check('b_silence_2000', got.get('b_silence_2000') == 2000, repr(got.get('b_silence_2000')))
 
 # ③ 겹쳐도 한 번
-check('c_onend_translate', got.get('c_onend_translate') == 1, repr(got.get('c_onend_translate')))
-check('c_no_double', got.get('c_no_double') == 1, 'onend 뒤 타이머가 와도 번역은 한 번')
+check('c_onend_translate', got.get('c_onend_translate') == 0,
+      'v120: onend 로 곧바로 번역하지 않는다')
+check('c_no_double', got.get('c_no_double') == 1, '타이머가 확정하면 한 번')
+check('c_no_double_end', got.get('c_no_double_end') == 1, 'onend 가 겹쳐 와도 한 번')
 check('c_still_locked', got.get('c_still_locked') is True, repr(got.get('c_still_locked')))
 check('c_timers_empty', got.get('c_timers_empty') == 0, repr(got.get('c_timers_empty')))
 check('c_timer_translate', got.get('c_timer_translate') == 1, repr(got.get('c_timer_translate')))
@@ -407,7 +416,7 @@ check('e_tgt_real', got.get('e_tgt_real') == 1, repr(got.get('e_tgt_real')))
 
 # ---------------------------------------------------------------- 정적 검사
 onresult_block = block_between("        if(isLocked && heard && curTxt){", "        pristine = false; autoGrow();")
-onend_block = block_between("      r.onend = function(){", "      // 앱(Whisper)")
+onend_block = block_between("      r.onend = function(){", "      // 앱(Whisper)은 무음이 이만큼")
 
 
 def lock_handler(w):
@@ -415,10 +424,12 @@ def lock_handler(w):
     return html[i:i + 700]
 
 
-check('src_onend_finalize', 'finishLockedTurn(w)' in onend_block,
-      'onend 가 문장을 확정한다')
-check('src_onend_no_keep', 'startListen(w || \'src\', true, true)' not in onend_block,
-      '번역 없이 다시 듣기만 하지 않는다')
+check('src_onend_no_finalize', 'finishLockedTurn(w);' not in onend_block,
+      'v120: onend 는 곧바로 확정하지 않는다 (대기속도를 기다린다)')
+check('src_onend_keep_timer', 'keepLockSilenceTimer(w)' in onend_block,
+      'v120: 걸린 무음 타이머를 그대로 둔다')
+check('src_onend_restart', 'startListen(w || \'src\', true, true)' in onend_block,
+      'v120: 이어지는 말을 계속 받아 적는다 (누적)')
 check('src_onresult_arm', 'armLockSilenceTimer(w)' in onresult_block,
       '말이 갱신될 때마다 대기속도로 타이머를 다시 건다')
 check('src_no_autoclose', 'clearMicLock' not in onresult_block and 'stopListen' not in onresult_block,
