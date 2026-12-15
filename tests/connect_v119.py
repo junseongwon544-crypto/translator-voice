@@ -362,6 +362,8 @@ check('src_fallback', 'aiFallbackNeeded(err && err.status, err && (err.apiMessag
       and 'return proxyReq();' in html, '키 오류·한도면 한 번만 중계로 폴백')
 check('src_fallback_codes', 'status === 401 || status === 403 || status === 429' in html)
 check('src_fallback_key400', '/api[ _-]?key/i.test' in html, 'Gemini 400(키 오류)도 폴백')
+check('src_fallback_app_only', 'if(!useProxy && AI_PROXY_URL && aiIsApp())' in html,
+      '웹(무료)은 키가 틀렸다고 중계로 넘어가지 않는다')
 check('src_ready_lock', 'return !!(typeof aiHasKey === \'function\' && aiHasKey());' in html,
       'aiReady 가 웹 잠금을 따른다')
 check('src_no_global_lock', 'AI 기능만' in html or 'AI 기능을 쓰려면' in html)

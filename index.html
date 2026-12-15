@@ -5901,9 +5901,10 @@
         return t;
       });
     }
-    // v119: 내 키로 직접 부르다 401(키 오류)·403(권한)·429(한도)로 막히면 딱 한 번 중계 서버로 넘어간다
-    //       (키가 틀렸거나 구글 무료 한도를 다 써도 앱이 멈추지 않게). 그 밖의 오류는 그대로 전달한다.
-    if(!useProxy && AI_PROXY_URL){
+    // v119: 앱(Pro)에서 내 키가 401·403·429(키 오류·권한·한도)로 막히면 딱 한 번 중계 서버로 넘어간다
+    //       (키가 틀렸거나 무료 한도를 다 써도 앱이 멈추지 않게).
+    //       웹(무료)에서는 넘어가지 않는다 — 아무 키나 넣어 중계를 공짜로 쓰는 길을 막는다.
+    if(!useProxy && AI_PROXY_URL && aiIsApp()){
       req = req.catch(function(err){
         if(!aiFallbackNeeded(err && err.status, err && (err.apiMessage || err.message))) throw err;
         aiNoteProxyFallback();
