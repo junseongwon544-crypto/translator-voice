@@ -6589,7 +6589,7 @@
      사진 위치 우선순위 ① 사진에 찍힌 EXIF 좌표 ② 지금 내 위치(권한) ③ 위치 없음.
        · 앱(안드로이드): AndroidBridge.pickAlbum() → 'album' 이벤트 {ok, dataUrl, lat, lon}
        · 웹: <input type="file"> 로 고른 파일 바이트에서 EXIF 를 직접 읽는다 (v115 jpegExifGps) */
-  var AI_ALBUM_WAIT_MS = 25000;          // 앨범 화면에서 사진을 고를 때까지 기다리는 시간
+  var AI_ALBUM_WAIT_MS = 180000;         // 앨범 화면에서 사진을 고를 때까지 기다리는 시간 (3분 — 갤러리를 훑어봐도 끊기지 않게)
   // ② 지금 내 위치 — 이름을 못 찾으면 위치 없이 그대로 진행 (권한 거부·실패 모두 조용히)
   function aiPlaceAtCurrent(){
     return aiEnsureLocation().then(function(nm){

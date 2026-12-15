@@ -415,7 +415,7 @@ check('native_pick', e.get('ok') is True and e.get('dataUrl', '').startswith('da
       and e.get('lat') == 35.8714 and e.get('lon') == 129.0915, '%r' % (e,))
 check('native_listener_off', got_a.get('e_listeners_left') == 0, '이벤트 리스너 정리')
 check('native_timer_off', got_a.get('e_timers_left') == 0, '대기 타이머 정리')
-check('native_wait_ms', '25000' in (got_a.get('f_wait_ms') or ''), '대기 %r' % got_a.get('f_wait_ms'))
+check('native_wait_ms', '180000' in (got_a.get('f_wait_ms') or ''), '대기 %r (3분)' % got_a.get('f_wait_ms'))
 check('native_cancel', (got_a.get('f_pick') or {}).get('ok') is False, '그냥 닫으면 ok=false')
 
 check('web_no_native', got_a.get('g_ready_web') is False, '웹에는 네이티브 앨범이 없다')
