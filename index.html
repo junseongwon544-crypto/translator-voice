@@ -5686,7 +5686,8 @@
         var fr = new FileReader();
         fr.onload = function(){ resolve(fr.result || null); };
         fr.onerror = function(){ resolve(null); };
-        fr.readAsArrayBuffer(file);
+        // EXIF(APP1)는 파일 맨 앞 64KB 안에 있으니 그 앞부분만 읽는다 (사진 한 장이 10MB 여도 가볍게)
+        fr.readAsArrayBuffer(file.slice ? file.slice(0, 131072) : file);
       }catch(e){ resolve(null); }
     });
   }
