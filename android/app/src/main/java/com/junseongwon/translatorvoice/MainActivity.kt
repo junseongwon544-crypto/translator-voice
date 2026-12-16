@@ -1358,6 +1358,22 @@ class MainActivity : Activity() {
         fun version(): Int = 4
 
         /**
+         * v167: 앱 데이터를 지워도 유지되는 기기 고유 ID (Settings.Secure.ANDROID_ID).
+         *  - Pro 무료 체험 시작일이 앱 삭제·재설치로 쉽게 초기화되지 않게 하는 열쇠
+         *  - 페이지는 이 값을 june_bee_device_id 로 적어 두고, 체험 기록에 기기 해시(june_bee_trial_device)를 붙인다
+         *  - 서버(Worker KV/D1)에 기기별 시작일을 둘 때도 이 값을 그대로 쓴다
+         */
+        @JavascriptInterface
+        fun getAndroidId(): String {
+            return try {
+                Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+            } catch (t: Throwable) {
+                Log.w(TAG, "getAndroidId 실패: ${t.message}")
+                ""
+            }
+        }
+
+        /**
          * v152: 브라우저(CORS)를 타지 않는 네이티브 HTTP POST.
          * 페이지의 fetch() 가 502(CORS 헤더 없음)·네트워크 단절에서 TypeError: Failed to fetch 로
          * 죽는 자리(사진·메뉴·라이브 AI)를 앱이 HttpURLConnection 으로 대신 보낸다.

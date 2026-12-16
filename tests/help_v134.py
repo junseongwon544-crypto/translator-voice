@@ -272,14 +272,15 @@ check('ko_s8b_where', '⚙️ 설정' in ko8b and '🔗 AI 연결' in ko8b, '⚙
 check('ko_s8b_key', 'Gemini' in ko8b and '무료 AI 키' in ko8b, '무료 AI 키(Gemini 등)')
 check('ko_s8b_mine', '내 키' in ko8b, '내 키로')
 check('ko_s8b_all', '말 보정' in ko8b and '여행 비서' in ko8b and 'AI 음성 대화' in ko8b, '세 기능 함께 적용')
-check('ko_s8b_free_locked', '무료(웹)' in ko8b and '잠겨' in ko8b, '무료는 키 전까지 잠김')
-check('ko_s8b_pro', 'Pro' in ko8b and '자동 연결' in ko8b and '일주일에 한 번' in ko8b,
-      'Pro 는 자동 연결 + 주 1회 안내')
+check('ko_s8b_trial', '3일' in ko8b and '무료 AI 체험' in ko8b and '자동 연결' in ko8b,
+      '처음 3일은 무료 AI 체험(자동 연결)')
+check('ko_s8b_key_after', '3일 뒤' in ko8b and '무료 Gemini API 키' in ko8b and '내 키' in ko8b,
+      '3일 뒤 본인 무료 Gemini API 키를 연결')
 check('ko_s8b_privacy', '이 폰에만 저장' in ko8b, '키는 이 폰에만 저장')
 check('js_body_has_ai8', got.get('body_has_ai8') is True, '본문에 8번 카드')
 en8b = got.get('en_s8b') or ''
-check('en_s8b', 'free AI key' in en8b and 'AI Connect' in en8b and 'once a week' in en8b,
-      '영어: 무료 키 · 설정 · 주 1회')
+check('en_s8b', 'free AI key' in en8b and 'AI Connect' in en8b and '3 days' in en8b
+      and 'free AI trial' in en8b, '영어: 무료 키 · 설정 · 3일 체험')
 check('js_body_en_ai', got.get('en_body_has_ai_key') is True, '영어 본문에 AI 키 항목')
 
 # ======================================================================
@@ -327,8 +328,8 @@ check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 166' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.6.6"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 167' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):

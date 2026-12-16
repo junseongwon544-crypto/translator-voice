@@ -410,12 +410,12 @@ check('ma_no_mic', 'pendingWidgetMic = ""' in MAIN_KT, '공항 버튼은 마이�
 # ⑧ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑧ 버전 · 파일]')
-check('ver_code', 'versionCode = 166' in GRADLE, 'versionCode 166')
-check('ver_name', 'versionName = "1.6.6"' in GRADLE, 'versionName 1.6.6')
-check('ver_footer', '<div class="footver">June bee Version 1.6.6</div>' in html, '푸터 1.6.6')
+check('ver_code', 'versionCode = 167' in GRADLE, 'versionCode 166')
+check('ver_name', 'versionName = "1.6.7"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', '<div class="footver">June bee Version 1.6.7</div>' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.6.6' in trip_ver, '여행 비서 하단 1.6.6')
-check('ver_old_gone', 'June bee Version 1.6.5' not in html and 'versionCode = 165' not in GRADLE,
+check('ver_trip', 'June bee Version 1.6.7' in trip_ver, '여행 비서 하단 1.6.6')
+check('ver_old_gone', 'June bee Version 1.6.6' not in html and 'versionCode = 166' not in GRADLE,
       '예전 165 표기 없음')
 
 same = False
