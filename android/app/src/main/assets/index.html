@@ -10546,7 +10546,12 @@ window.addEventListener('unhandledrejection', function(e){
   //  · 박스 바깥 고리(4px) + 박스 안쪽 가장자리 띠(2px)만 본다 — 글자 속 픽셀은 배경이 아니다
   //  · 채널별 중앙값을 구하고, 중앙값에서 너무 먼 이상치(글자·그림자·얼룩)를 뺀 뒤 평균
   function photoBgSample(ctx, x, y, w, h, W, H){
-    if(!ctx) return '#ffffff';
+    // 전체번역 경로는 원본 캔버스 요소를 그대로 넘긴다 — 2d 컨텍스트로 바꿔서 읽는다
+    //  (v170: 예전엔 이걸 그대로 getImageData 해서 배경이 늘 흰색 #ffffff 로 떨어졌다)
+    if(ctx && typeof ctx.getContext === 'function'){
+      try{ ctx = ctx.getContext('2d'); }catch(e){ ctx = null; }
+    }
+    if(!ctx || typeof ctx.getImageData !== 'function') return '#ffffff';
     x = Math.round(+x || 0); y = Math.round(+y || 0);
     w = Math.max(1, Math.round(+w || 1)); h = Math.max(1, Math.round(+h || 1));
     var cw = (+W > 0) ? +W : (x + w), ch = (+H > 0) ? +H : (y + h);

@@ -102,6 +102,7 @@ check('bg_median', 'function med(' in BG and '.sort(' in BG, '채널별 중앙�
 check('bg_outlier', 'tol' in BG and 'Math.abs(rs[k] - mr)' in BG, '중앙값에서 먼 이상치 제외')
 check('bg_mean', 'Math.round(sr / n)' in BG, '이상치 뺀 평균색')
 check('bg_rgb', "'rgb(' +" in BG, 'rgb() 배경색 반환')
+check('bg_canvas_el', "typeof ctx.getContext === 'function'" in BG, '캔버스 요소 → 2d 컨텍스트 변환')
 check('ink_light_dark', "'#111111'" in INK and "'#ffffff'" in INK and 'lum > 0.4' in INK,
       '밝은 배경→어두운 글씨 · 어두운 배경→흰 글씨')
 check('ink_luminance', '0.2126' in INK and 'Math.pow' in INK, 'sRGB 상대 휘도')
@@ -231,6 +232,13 @@ r.bg_light = bg;
 var L = parseRgb(bg);
 r.bg_light_ok = !!L && Math.abs(L[0]-230) <= 8 && Math.abs(L[1]-215) <= 8 && Math.abs(L[2]-195) <= 8;
 r.ink_light = inkFor(bg);
+
+/* 전체번역 경로처럼 캔버스 '요소'를 그대로 넘겨도 2d 컨텍스트로 읽어야 한다 */
+var wrapCanvas = { getContext:function(){ return sctx; } };
+var bgEl = photoBgSample(wrapCanvas, 20, 22, 60, 22, 120, 80);
+r.bg_el = bgEl;
+var L3 = parseRgb(bgEl);
+r.bg_el_ok = !!L3 && Math.abs(L3[0]-230) <= 8 && Math.abs(L3[1]-215) <= 8 && Math.abs(L3[2]-195) <= 8;
 
 /* 어두운 바탕(20,25,35) 위 밝은 글자 */
 var sctx2 = mkSrc(120, 80, [20,25,35], [{ x:30, y:28, w:30, h:10, rgb:[245,245,245] }]);
@@ -379,6 +387,7 @@ res = json.loads(ctx.eval(JS1))
 print('\n[⑤ 실행 — 배경색 샘플링 · 밝기 대비 글자색]')
 check('run_bg_light', res['bg_light_ok'], '%s (이상치 제외 → 종이색)' % res['bg_light'])
 check('run_ink_light', res['ink_light'] == '#111111', '밝은 종이 → %s' % res['ink_light'])
+check('run_bg_canvas_el', res['bg_el_ok'], '캔버스 요소를 넘겨도 종이색 %s' % res['bg_el'])
 check('run_bg_dark', res['bg_dark_ok'], '%s (어두운 바탕)' % res['bg_dark'])
 check('run_ink_dark', res['ink_dark'] == '#ffffff', '어두운 바탕 → %s' % res['ink_dark'])
 check('run_ink_white', res['ink_white'] == '#111111', '흰 바탕 → %s' % res['ink_white'])
