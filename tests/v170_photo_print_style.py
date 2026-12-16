@@ -151,6 +151,14 @@ check('ai_tr_pre', "if(b.tr && b.tr !== src){ b.failed = false; report(b, i); co
       'AI Vision 이 이미 번역한 문단은 번역 요청 생략')
 check('ai_blocks_keep', "tr: tr" in AIREAD and 'x: x, y: y, w: bw, h: bh' in AIREAD,
       'AI Vision 블록 = 원문·번역·box 좌표 유지')
+FULL = func_src(html, 'runFullPhotoTranslate')
+PART = func_src(html, 'runPartialPhotoTranslate')
+check('flow_device_first', 'var read = deviceRead().catch' in FULL
+      and FULL.index('deviceRead().catch') < FULL.index('aiPhotoBlocks(photoBase.dataUrl'),
+      '전체번역 = 위치가 정확한 기기 OCR 먼저 · AI Vision 은 실패 시 폴백')
+check('flow_partial_device_first', 'ocrPhotoBlocks(cropUrl' in PART
+      and PART.index('ocrPhotoBlocks(cropUrl') < PART.index('aiPhotoBlocks(cropUrl'),
+      '부분번역도 기기 OCR 먼저 · AI Vision 폴백')
 
 # ======================================================================
 # ⑤ 실행 — quickjs 로 실제 함수 실행

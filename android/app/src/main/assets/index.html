@@ -10840,10 +10840,11 @@ window.addEventListener('unhandledrejection', function(e){
     if(!photoBase) return;
     var from = photoFromLang(), to = photoToLang(from);
     photoWarmModel(from, to);            // 기기 안 번역 언어팩을 미리 받아 둔다
-    // 온라인 + AI 키(또는 중계 서버)가 있으면 AI Vision 이 먼저 읽고 번역한다 (무료·유료 공통)
+    // v170: 인쇄 스타일은 글자 위치가 정확해야 하므로 기기 안 OCR(ML Kit / Tesseract)을 먼저 쓴다.
+    //   AI Vision 은 문단 박스 좌표가 들쭉날쭉해 글자 자리가 어긋나는 일이 있어, 기기 OCR 이 실패할 때만 폴백한다
     var useAi = (typeof aiReady === 'function') && aiReady();
     setPhotoProgress(10);
-    if(photoStat){ photoStat.hidden = false; photoStat.textContent = useAi ? '🤖 AI가 사진 속 글자를 읽고 번역하는 중…' : '📷 사진 글자 읽는 중…'; }
+    if(photoStat){ photoStat.hidden = false; photoStat.textContent = '📷 사진 글자 읽는 중…'; }
     function deviceRead(){
       var key = photoOcrKey(myPhoto, from);
       if(photoOcrCache && photoOcrCache.key === key) return Promise.resolve(photoOcrCache.r);
@@ -10853,13 +10854,12 @@ window.addEventListener('unhandledrejection', function(e){
         return r;
       });
     }
-    var read = useAi
-      ? aiPhotoBlocks(photoBase.dataUrl, photoBase.w, photoBase.h, from, to).catch(function(){
-          // AI 가 실패하면 기기 안 OCR(ML Kit / Tesseract) 로 넘어간다
-          if(myPhoto === photoSeq && photoStat) photoStat.textContent = '📷 기기 안 글자 인식으로 읽는 중…';
-          return deviceRead();
-        })
-      : deviceRead();
+    var read = deviceRead().catch(function(err){
+      if(!useAi) throw err;
+      // 기기 안 OCR 이 실패했을 때만 AI Vision(박스 좌표 포함)으로 읽는다
+      if(myPhoto === photoSeq && photoStat) photoStat.textContent = '🤖 AI가 사진 속 글자를 읽고 번역하는 중…';
+      return aiPhotoBlocks(photoBase.dataUrl, photoBase.w, photoBase.h, from, to);
+    });
     read.then(function(r){
       if(myPhoto !== photoSeq) return null;
       var items = groupPhotoLines(r.blocks || []);
@@ -10919,12 +10919,11 @@ window.addEventListener('unhandledrejection', function(e){
       var from = photoFromLang(), to = photoToLang(from);
       photoWarmModel(from, to);
       var useAi = (typeof aiReady === 'function') && aiReady();
-      var read = useAi
-        ? aiPhotoBlocks(cropUrl, c.width, c.height, from, to).catch(function(){
-            // AI 가 실패하면 기기 안 OCR 로 넘어간다
-            return ocrPhotoBlocks(cropUrl, c.width, c.height, from);
-          })
-        : ocrPhotoBlocks(cropUrl, c.width, c.height, from);
+      // v170: 부분번역도 위치가 정확한 기기 OCR 을 먼저, 실패할 때만 AI Vision
+      var read = ocrPhotoBlocks(cropUrl, c.width, c.height, from).catch(function(err){
+        if(!useAi) throw err;
+        return aiPhotoBlocks(cropUrl, c.width, c.height, from, to);
+      });
       read.then(function(r){
         if(myPhoto !== photoSeq) throw new Error('no_text');
         var items = groupPhotoLines(r.blocks || []);
@@ -11075,9 +11074,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(photoCanvas){ photoCanvas.width = 0; photoCanvas.height = 0; }
     var myPhoto = ++photoSeq;
     // 자동 회전은 새 사진일 때만 한다 — 회전 버튼으로 들어온 경우엔 사용자가 돌리는 대로 둔다.
-    //  웹(Tesseract)에서 AI 가 먼저 읽는 경우에는 기기 OCR 을 한 번 더 돌리면 오히려 느려서 건너뛴다.
-    var aiFirst = (typeof aiReady === 'function') && aiReady();
-    var autoUpright = !isRotate && (!aiFirst || !!(AND && AND.recognizePhoto));
+    //  v170: 웹도 기기 OCR(Tesseract)을 먼저 쓰므로 누운 사진을 바로 세운다.
+    var autoUpright = !isRotate;
     resizePhoto(file, photoRotDeg, { maxDim: PHOTO_TR_MAX_DIM, quality: 0.88 }).then(function(r){
       if(myPhoto !== photoSeq) return null;
       photoBase = r;
