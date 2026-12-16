@@ -82,6 +82,18 @@ window.addEventListener('unhandledrejection', function(e){
     .jbword{font-size:16px}
     .jbtag{font-size:8.5px;letter-spacing:.9px;padding:3px 8px}
   }
+  /* ==== v172 상단 줄 — 📢 가 잘리지 않게 ====
+     v158 🚕 택시 · v168 📢 가 같은 줄에 들어오면서 393dp 폰에서는 줄 폭이 꽉 찼고(실측 342/342),
+     360dp 폰에서는 📢 오른쪽이 16px 넘쳐 잘렸다. 좁은 폰에서만 여백·글자를 조금 줄여
+     네 요소(로고·Travel Voice·🚕 택시·📢)가 한 줄에 다 들어가게 한다. */
+  @media (max-width:430px){
+    .brandline{gap:4px}
+    .brandline .jbtag {padding:3px 6px;letter-spacing:.4px}
+    .brandline .jbtaxi {padding:0 5px;gap:1px}
+  }
+  /* v172: 여행 문구가 숨겨질 때(#jbTail[hidden]) 📢 가 오른쪽 끝에 남도록 */
+  .brandline > #topNoticeBtn{margin-left:auto}
+  /* ==== /v172 상단 줄 ==== */
   .mapbtn,.probtn{flex:0 0 auto;border:1px solid transparent;background:var(--fill);color:var(--ink);
     border-radius:10px;padding:0 3px;height:34px;min-height:34px;font-family:Pretendard,sans-serif;
     font-size:10px;letter-spacing:-.2px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;

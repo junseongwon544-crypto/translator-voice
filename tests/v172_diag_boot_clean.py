@@ -225,6 +225,14 @@ check('tail_fonts', 'document.fonts.ready' in TAIL, '폰트가 늦게 와도 다
 check('tail_recheck', TAIL.count('setTimeout(function(){ try{ jbFitTail(); }') >= 2, '부팅 뒤 두 번 더 (400ms·1200ms)')
 i_tail_lang = html.index("$('jbTail').textContent = travelWord;")
 check('tail_on_lang', 'jbFitTailSoon()' in html[i_tail_lang:i_tail_lang + 400], '화면 언어를 바꾸면 다시 잰다')
+# v172: 좁은 폰에서 📢 가 줄 밖으로 밀려 잘리지 않게 — 여백·글자만 줄이고 문구는 숨김
+i_narrow = html.index('.brandline{gap:4px}')
+NARROW = html[i_narrow - 200:i_narrow + 400]
+check('tail_narrow_gap', '.brandline{gap:4px}' in html and '.brandline .jbtaxi {padding:0 5px;gap:1px}' in html,
+      '430px 이하: gap 4px · 🚕 택시 여백 축소 (360dp 에서도 📢 까지 한 줄)')
+check('tail_narrow_media', '@media (max-width:430px)' in NARROW, '좁은 폰 미디어 쿼리 안')
+check('tail_notice_right', '.brandline > #topNoticeBtn{margin-left:auto}' in html,
+      '문구가 숨으면 📢 가 오른쪽 끝에 남는다')
 
 TAIL_PRE = r'''
 var __tail = null, __timers = [];
