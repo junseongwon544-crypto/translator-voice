@@ -2109,6 +2109,12 @@ window.addEventListener('unhandledrejection', function(e){
   #aiTripRow3 #hubChatBtn{--v176badge:rgba(202,138,4,.20);border-color:rgba(202,138,4,.26);
     background:linear-gradient(150deg,rgba(202,138,4,.12),var(--card) 72%)}
   #aiTripRow3 button{font-size:12.5px;padding:10px 11px;gap:8px}
+  /* 좁은 두 칸(팁·수다방)과 반반 칸은 배지·글자를 조금 줄여 한 줄에 들어가게 */
+  #aiTripRow3b button,#v174Split button{padding:9px 7px;gap:6px}
+  #aiTripRow3b button .v176ico,#aiTripRow3 button .v176ico,#v174Split button .v176ico{
+    width:30px;height:30px;font-size:15px}
+  #aiTripRow3b button .v176lab,#aiTripRow3 button .v176lab,#v174Split button .v176lab{
+    font-size:11.5px;white-space:nowrap}
   /* ✈️ 공항 혼잡도 — 배지 + 두 줄(공항/혼잡도)이 나란히, 칸은 세로로 길다 */
   #aiTripRow3 #hubAirportBtn{grid-row:1 / 3;--v176badge:rgba(124,58,237,.18);border-color:rgba(124,58,237,.28);
     background:linear-gradient(150deg,rgba(124,58,237,.15),var(--card) 72%);align-items:center;gap:10px;padding:10px 11px}
@@ -2143,6 +2149,22 @@ window.addEventListener('unhandledrejection', function(e){
   html[data-theme="dark"] #aiTripRowV174 #hubStayBtn{background:linear-gradient(150deg,rgba(251,191,36,.20),rgba(28,30,34,.92) 72%);border-color:rgba(251,191,36,.32)}
   html[data-theme="dark"] #aiTripRow3 #hubAirportBtn{background:linear-gradient(150deg,rgba(167,139,250,.22),rgba(28,30,34,.92) 72%);border-color:rgba(167,139,250,.34)}
   html[data-theme="dark"] #aiSosBtn{color:#fca5a5;background:linear-gradient(150deg,rgba(248,113,113,.16),rgba(28,30,34,.92) 72%)}
+  /* 다크에서는 흰 이모지가 묻히지 않게 배지 색을 한 단계 진하게 */
+  html[data-theme="dark"] #aiMainBox .v176ico{box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 1px 3px rgba(0,0,0,.30)}
+  html[data-theme="dark"] #aiTripBtns #aiMenuOrderBtn{--v176badge:rgba(34,197,94,.30)}
+  html[data-theme="dark"] #aiTripBtns #aiReceiptBtn{--v176badge:rgba(167,139,250,.30)}
+  html[data-theme="dark"] #aiTripRow2 #aiLedgerBtn{--v176badge:rgba(45,212,191,.28)}
+  html[data-theme="dark"] #aiTripRow2 #aiRipoffBtn{--v176badge:rgba(251,146,60,.28)}
+  html[data-theme="dark"] #aiTripRowV174 #hubViewerBtn{--v176badge:rgba(45,212,191,.26)}
+  html[data-theme="dark"] #aiTripRowV174 #hubEntryBtn{--v176badge:rgba(34,211,238,.28)}
+  html[data-theme="dark"] #aiTripRowV174 #hubStayBtn{--v176badge:rgba(251,191,36,.28)}
+  html[data-theme="dark"] #v174Split #hubLastTrainBtn{--v176badge:rgba(129,140,248,.30)}
+  html[data-theme="dark"] #v174Split #hubPlacesBtn{--v176badge:rgba(251,146,60,.28)}
+  html[data-theme="dark"] #aiTripRowV169 #hubVaultBtn{--v176badge:rgba(52,211,153,.28)}
+  html[data-theme="dark"] #aiTripRow3 #hubWeatherBtn{--v176badge:rgba(96,165,250,.30)}
+  html[data-theme="dark"] #aiTripRow3 #hubTipBtn{--v176badge:rgba(74,222,128,.28)}
+  html[data-theme="dark"] #aiTripRow3 #hubChatBtn{--v176badge:rgba(250,204,21,.28)}
+  html[data-theme="dark"] #aiTripRow3 #hubAirportBtn{--v176badge:rgba(167,139,250,.30)}
   html[data-theme="dark"] .aigridbtn .aigicon{background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
   html[data-theme="dark"] #aiAlbumBtn,html[data-theme="dark"] #aiLiveBtn{color:var(--ink)}
   /* 🎫🏨 접기 토글 — 접힌 채로 시작, ▾ 가 ▼ 로 돌아간다 */
