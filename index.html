@@ -10487,13 +10487,16 @@ window.addEventListener('unhandledrejection', function(e){
       var d = JSON.parse(s.slice(a, b + 1));
       var raw = Array.isArray(d) ? d : (d.blocks || d.lines || []);
       if(!raw || !raw.length) throw new Error('ai_empty');
-      // 박스가 0~1 비율이 아니라 픽셀로 오는 경우도 있어 자동으로 구분한다
+      // v170: 박스가 0~1 비율인지 픽셀인지 구분 — 비율 박스가 1을 조금 넘는(모델이 w 를 남은 폭보다
+      //   크게 준) 경우까지 픽셀로 오해해 모든 박스가 (0,0,6,6) 으로 뭉개지던 문제를 막는다
+      //   (픽셀 좌표는 보통 2보다 훨씬 크다)
       var frac = true;
-      for(var q = 0; q < raw.length; q++){
+      for(var q = 0; q < raw.length && frac; q++){
         var qb = raw[q] && raw[q].box;
         if(!qb) continue;
-        var m = Math.max(Math.abs(+qb[0] || 0) + Math.abs(+qb[2] || 0), Math.abs(+qb[1] || 0) + Math.abs(+qb[3] || 0));
-        if(m > 1.5){ frac = false; break; }
+        for(var qk = 0; qk < 4; qk++){
+          if(Math.abs(+qb[qk] || 0) > 2){ frac = false; break; }
+        }
       }
       var out = [];
       for(var i = 0; i < raw.length; i++){

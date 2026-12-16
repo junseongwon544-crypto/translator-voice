@@ -565,6 +565,79 @@ check('run_solo', res2['solo_calls'] == 1 and res2['solo_q'] == 'Solo' and res2[
       '문단 1개면 번호표 없이 그대로 1회')
 
 # ======================================================================
+# ⑧-2 실행 — AI Vision 박스 비율(0~1) 판별: 1을 조금 넘는 비율 박스도 픽셀로 오해하지 않는다
+# ======================================================================
+AIB = func_src(html, 'aiPhotoBlocks')
+B64F = func_src(html, 'b64FromDataUrl')
+
+JS3 = '\n'.join([
+    HARNESS,
+    r"""
+function langDisplayName(c){ return c === 'ko' ? 'Korean' : 'English'; }
+var __aiReply = '';
+function callAiProvider(prompt, img){ return Promise.resolve(__aiReply); }
+""",
+    AIB, B64F,
+    r"""
+var r3 = {};
+__aiReply = JSON.stringify({ blocks: [
+  { text: 'Point', tr: '요점', box: [0.6908, 0.0934, 0.8524, 0.1197] },
+  { text: 'Notes', tr: '메모', box: [0.05, 0.5, 0.4, 0.1] }
+] });
+var out1 = null;
+aiPhotoBlocks('data:image/jpeg;base64,AAAA', 400, 600, 'en', 'ko').then(function(r){ out1 = r; }, function(e){ out1 = { err: String(e && e.message) }; });
+r3.frac_out = out1;
+""",
+])
+ctx3 = quickjs.Context()
+ctx3.eval(JS3)
+for _ in range(200):
+    if not ctx3.execute_pending_job():
+        break
+# 다시 꺼내기 (then 이 끝난 뒤 out1)
+res3 = json.loads(ctx3.eval("JSON.stringify({ out1: out1 })"))
+o1 = res3['out1']
+blk1 = (o1 or {}).get('blocks', [{}])[0] if o1 and not o1.get('err') else {}
+
+JS3b = '\n'.join([
+    HARNESS,
+    r"""
+function langDisplayName(c){ return c === 'ko' ? 'Korean' : 'English'; }
+var __aiReply = '';
+function callAiProvider(prompt, img){ return Promise.resolve(__aiReply); }
+""",
+    AIB, B64F,
+    r"""
+var r3b = {};
+__aiReply = JSON.stringify({ blocks: [
+  { text: 'Point', tr: '요점', box: [100, 200, 120, 30] }
+] });
+var out2 = null;
+aiPhotoBlocks('data:image/jpeg;base64,AAAA', 400, 600, 'en', 'ko').then(function(r){ out2 = r; }, function(e){ out2 = { err: String(e && e.message) }; });
+""",
+])
+ctx3b = quickjs.Context()
+ctx3b.eval(JS3b)
+for _ in range(200):
+    if not ctx3b.execute_pending_job():
+        break
+res3b = json.loads(ctx3b.eval("JSON.stringify({ out2: out2 })"))
+o2 = res3b['out2']
+blk2 = (o2 or {}).get('blocks', [{}])[0] if o2 and not o2.get('err') else {}
+
+print('\n[⑧-2 실행 — AI Vision 박스 비율 판별]')
+check('static_ai_frac_thresh', 'Math.abs(+qb[qk] || 0) > 2' in AIREAD,
+      '비율/픽셀 판별 기준 1.5 → 2 (1을 조금 넘는 비율 박스 허용)')
+check('run_ai_frac_scaled', bool(blk1) and abs(blk1.get('x', -1) - 0.6908 * 400) < 1.0
+      and blk1.get('x', 0) > 200 and abs(blk1.get('h', -1) - 0.1197 * 600) < 1.0,
+      'x+w=1.54 비율 박스 → 픽셀로 변환 x=%s h=%s' % (blk1.get('x'), blk1.get('h')))
+check('run_ai_frac_clamp', bool(blk1) and blk1.get('x', 0) + blk1.get('w', 0) <= 400.01,
+      '넘친 폭은 이미지 안으로 자른다 x+w=%s' % ((blk1.get('x') or 0) + (blk1.get('w') or 0)))
+check('run_ai_pixel_kept', bool(blk2) and blk2.get('x') == 100 and blk2.get('y') == 200
+      and blk2.get('w') == 120 and blk2.get('h') == 30,
+      '진짜 픽셀 박스는 그대로 %s' % blk2)
+
+# ======================================================================
 # ⑨ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑨ 버전 · 동기화 · 문법]')
