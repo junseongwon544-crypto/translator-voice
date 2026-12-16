@@ -325,8 +325,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 181' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.8.1"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 182' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.8.2"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

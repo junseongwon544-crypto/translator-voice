@@ -722,9 +722,9 @@ check('src_pro_modal_trial_copy', '오픈 기념 Pro 30일 무료 체험 중' in
 # ⑥ 버전 · 문법 · 두 파일 동일
 # ═══════════════════════════════════════════════════════════════
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 181' in GRADLE, 'versionCode 167')
-check('ver_name', 'versionName = "1.8.1"' in GRADLE, 'versionName 1.6.7')
-check('ver_footer', 'June bee Version 1.8.1' in html, 'June bee Version 1.8.1')
+check('ver_code', 'versionCode = 182' in GRADLE, 'versionCode 167')
+check('ver_name', 'versionName = "1.8.2"' in GRADLE, 'versionName 1.6.7')
+check('ver_footer', 'June bee Version 1.8.2' in html, 'June bee Version 1.8.2')
 syntax_ok = True
 for mm in re.finditer(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
     if not mm.group(1).strip():

@@ -303,12 +303,12 @@ check('run_mic_side', res.get('mic_right') is True and res.get('mic_left') is Tr
 # ⑥ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑥ 버전 · 파일]')
-check('ver_code', 'versionCode = 181' in GRADLE, 'versionCode 181')
-check('ver_name', 'versionName = "1.8.1"' in GRADLE, 'versionName 1.8.1')
-check('ver_footer', '<div class="footver">June bee Version 1.8.1</div>' in html
+check('ver_code', 'versionCode = 182' in GRADLE, 'versionCode 181')
+check('ver_name', 'versionName = "1.8.2"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.2</div>' in html
       and 'June bee Version 1.8.0' not in html, '푸터 1.8.1')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.1' in html, '여행비서 버전 표기')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.1'" in html, 'appVersion 사전')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.2' in html, '여행비서 버전 표기')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.2'" in html, 'appVersion 사전')
 
 same = False
 try:
