@@ -196,7 +196,12 @@ function __mk(id){
            addEventListener: function(ev, fn){ (this._h[ev] = this._h[ev] || []).push(fn); },
            fire: function(ev, arg){ (this._h[ev] || []).forEach(function(f){ f(arg); }); } };
 }
-function $(id){ if(!__els[id]) __els[id] = __mk(id); return __els[id]; }
+/* v172: 진짜 화면과 같게 — 마크업에 있는 id 만 요소가 있고, 없는 id 는 null 이다.
+   (예전 하네스는 무엇이든 만들어 줘서, v168 에서 지운 #swipeHintRight 에 배선해도
+    'missing:click' 이 안 보였다 = 실기기에서만 빨간 진단 배지가 뜨던 이유) */
+var __REAL = __REAL_IDS__;
+function $(id){ if(!__REAL[id]) return null; if(!__els[id]) __els[id] = __mk(id); return __els[id]; }
+function jbNote(msg){ __notes.push(String(msg)); }
 function jbWireEl(el, ev, fn){
   if(!el || !el.addEventListener){ __notes.push('missing:' + ev); return null; }
   el.addEventListener(ev, fn); return el;
@@ -212,11 +217,16 @@ function openAiVoiceModal(){ __calls.voice++; }
 var R = {};
 '''
 HINT_TEST = r'''
-/* 부팅 때 두 동그라미 모두 붙는다 (블록 끝의 wireSwipeHints() 가 이미 돌았다) */
+/* 부팅 때 — 있는 손잡이(왼쪽 위 대화 · 왼쪽 아래 대중교통)만 배선하고,
+   v168 에서 지운 오른쪽 손잡이(#swipeHintRight)에는 아무 것도 걸지 않는다 */
 R.listener_l = (__els['swipeHintLeft']._h['click'] || []).length;
-R.listener_r = (__els['swipeHintRight']._h['click'] || []).length;
+R.listener_t = (__els['swipeHintTransit']._h['click'] || []).length;
+R.listener_r = __els['swipeHintRight'] ? (__els['swipeHintRight']._h['click'] || []).length : null;
 R.listener_key = (__els['swipeHintLeft']._h['keydown'] || []).length;
-R.wired = R.listener_l === 1 && R.listener_r === 1;
+R.listener_key_t = (__els['swipeHintTransit']._h['keydown'] || []).length;
+R.wired = R.listener_l === 1 && R.listener_t === 1 && R.listener_r === null;
+/* v172 준 신고: err=missing:click; missing:keydown — 없는 요소에 배선하며 남긴 기록 */
+R.notes = __notes.slice(0);
 
 /* 왼쪽 동그라미 → 음성 대화 */
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0;
@@ -229,17 +239,19 @@ __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 __els['swipeHintLeft'].fire('click');
 R.click_left = __calls.voice === 1;
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
-__els['swipeHintRight'].fire('click');
-R.click_right = __calls.ai === 1;
+__els['swipeHintTransit'].fire('click');
+R.click_transit = __calls.transit === 1;
 /* 창이 열려 있으면 아무 것도 열지 않고, 두 동그라미를 숨긴다 */
 __modalOpen = true; __calls.voice = 0; __calls.transit = 0;
 R.tap_modal = swipeHintTap('right') === '' && __calls.transit === 0 && __calls.voice === 0;
 R.hidden_l = __els['swipeHintLeft'].hidden === true;
-R.hidden_r = __els['swipeHintRight'].hidden === true;
+R.hidden_t = __els['swipeHintTransit'].hidden === true;
 /* 창을 닫으면 다시 보인다 */
 __modalOpen = false;
 R.shown = paintSwipeHints() === false
-          && __els['swipeHintLeft'].hidden === false && __els['swipeHintRight'].hidden === false;
+          && __els['swipeHintLeft'].hidden === false && __els['swipeHintTransit'].hidden === false;
+/* 없는 오른쪽 손잡이를 숨기려 해도 터지지 않는다 */
+R.paint_ok = (typeof paintSwipeHints() === 'boolean');
 /* 값이 같으면 hidden 을 다시 쓰지 않는다 (MutationObserver 무한 반복 방지) */
 R.same_no_write = setSwipeHintHidden({ hidden: true }, true) === false;
 R.same_no_write2 = setSwipeHintHidden({ hidden: false }, false) === false;
@@ -255,15 +267,19 @@ swipeHintKey('left')({ key: 'a' });
 R.key_other = __calls.voice === 0;
 JSON.stringify(R);
 '''
+REAL_IDS = {i: True for i in re.findall(r'id="([^"]+)"', html)}
+HINT_PRE = HINT_PRE.replace('__REAL_IDS__', json.dumps(REAL_IDS))
 hint = json.loads(quickjs.Context().eval(HINT_PRE + HINTS + HINT_TEST))
-check('js_wired', hint.get('wired') is True, '두 동그라미에 배선')
-check('js_listener', hint.get('listener_l') == 1 and hint.get('listener_r') == 1, 'click 하나씩')
-check('js_keylistener', hint.get('listener_key') == 1, 'keydown 하나')
+check('js_wired', hint.get('wired') is True, '있는 두 손잡이에만 배선 (없는 오른쪽 손잡이는 null)')
+check('js_listener', hint.get('listener_l') == 1 and hint.get('listener_t') == 1, 'click 하나씩')
+check('js_listener_none_right', hint.get('listener_r') is None, '없는 #swipeHintRight 에는 배선하지 않는다')
+check('js_keylistener', hint.get('listener_key') == 1 and hint.get('listener_key_t') == 1, 'keydown 하나씩')
+check('js_no_missing_notes', hint.get('notes') == [], 'v172: 부팅 배선에서 missing: 기록 0 (%s)' % (hint.get('notes'),))
 check('js_tap_left', hint.get('tap_left') is True, '왼쪽 탭 → openAiVoiceModal')
 check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → aiSwipeOpenAssistant (v165 · 여행 비서)')
-check('js_click', hint.get('click_left') is True and hint.get('click_right') is True, '클릭 이벤트 경로')
+check('js_click', hint.get('click_left') is True and hint.get('click_transit') is True, '클릭 이벤트 경로')
 check('js_modal_blocks', hint.get('tap_modal') is True, '창이 열려 있으면 열지 않는다')
-check('js_hidden', hint.get('hidden_l') is True and hint.get('hidden_r') is True, '창이 열리면 숨긴다')
+check('js_hidden', hint.get('hidden_l') is True and hint.get('hidden_t') is True, '창이 열리면 숨긴다')
 check('js_shown', hint.get('shown') is True, '창을 닫으면 다시 보인다')
 check('js_no_loop', hint.get('same_no_write') is True and hint.get('diff_writes') is True,
       '같은 값이면 hidden 을 다시 쓰지 않는다')
@@ -275,8 +291,8 @@ check('src_mutation_watch', 'MutationObserver' in HINTS and "attributeFilter: ['
       '모달 hidden 변화를 따라 숨김')
 check('src_not_blocked', "'swipehint'" not in html[html.index('var AI_SWIPE_BLOCK_CLASSES'):html.index('var AI_SWIPE_BLOCK_CLASSES') + 200],
       'AI_SWIPE_BLOCK_CLASSES 에 없다 (스와이프 살아 있음)')
-check('src_tap_wired', 'jbWireEl(l, \'click\'' in HINTS and 'jbWireEl(r, \'click\'' in HINTS,
-      'jbWireEl 안전 배선 사용')
+check('src_tap_wired', 'jbWireEl(h.el, \'click\'' in HINTS and 'if(!h.el) return;' in HINTS,
+      'v172: 있는 손잡이만 jbWireEl 로 배선 (없는 것은 건너뛴다)')
 
 # =====================================================================
 # ④ 상단 줄 꽉 차게
@@ -308,8 +324,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 171' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.7.1"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 172' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.7.2"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

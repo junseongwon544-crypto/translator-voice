@@ -200,14 +200,18 @@ check('sw_left_assistant', sw.get('left') is True, '오른쪽→왼쪽 = 여행 
 # =====================================================================
 print('\n[⑥ 탭 세 개]')
 HINT_PRE = r'''
-var __els = {}, __calls = { voice: 0, transit: 0, ai: 0 }, __modalOpen = false;
+var __els = {}, __calls = { voice: 0, transit: 0, ai: 0 }, __modalOpen = false, __notes = [];
 function __mk(id){
   return { id: id, hidden: false, textContent: '', nodeName: 'DIV', style: {}, _h: {},
            addEventListener: function(ev, fn){ (this._h[ev] = this._h[ev] || []).push(fn); },
            fire: function(ev, arg){ (this._h[ev] || []).forEach(function(f){ f(arg); }); } };
 }
-function $(id){ if(!__els[id]) __els[id] = __mk(id); return __els[id]; }
-function jbWireEl(el, ev, fn){ if(!el || !el.addEventListener) return null; el.addEventListener(ev, fn); return el; }
+/* v172: 진짜 화면과 같게 — 마크업에 있는 id 만 요소가 있고, 없는 id 는 null 이다
+   (v168 에서 지운 #swipeHintRight 에 배선해 'missing:click' 이 쌓이던 것을 이 검사가 놓쳤다) */
+var __REAL = __REAL_IDS__;
+function $(id){ if(!__REAL[id]) return null; if(!__els[id]) __els[id] = __mk(id); return __els[id]; }
+function jbNote(msg){ __notes.push(String(msg)); }
+function jbWireEl(el, ev, fn){ if(!el || !el.addEventListener){ __notes.push('missing:' + ev); return null; } el.addEventListener(ev, fn); return el; }
 function aiSwipeModalOpen(){ return __modalOpen; }
 function aiSwipeOpenVoice(){ __calls.voice++; __modalOpen = true; }
 function aiSwipeOpenTransit(){ __calls.transit++; __modalOpen = true; }
@@ -218,7 +222,8 @@ var R = {};
 HINT_TEST = r'''
 R.wired_t = (__els['swipeHintTransit']._h['click'] || []).length;
 R.wired_l = (__els['swipeHintLeft']._h['click'] || []).length;
-R.wired_r = (__els['swipeHintRight']._h['click'] || []).length;
+R.wired_r = __els['swipeHintRight'] ? (__els['swipeHintRight']._h['click'] || []).length : null;
+R.notes = __notes.slice(0);
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 R.tap_t = swipeHintTap('transit') === 'transit' && __calls.transit === 1;
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
@@ -232,15 +237,19 @@ __modalOpen = true; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 R.blocked = swipeHintTap('transit') === '' && swipeHintTap('left') === '' && swipeHintTap('right') === ''
              && __calls.transit === 0 && __calls.voice === 0 && __calls.ai === 0;
 R.hidden_all = __els['swipeHintTransit'].hidden === true && __els['swipeHintLeft'].hidden === true
-               && __els['swipeHintRight'].hidden === true;
+               && (__els['swipeHintRight'] ? __els['swipeHintRight'].hidden === true : true);
 __modalOpen = false;
 R.shown_all = paintSwipeHints() === false && __els['swipeHintTransit'].hidden === false
-              && __els['swipeHintLeft'].hidden === false && __els['swipeHintRight'].hidden === false;
+              && __els['swipeHintLeft'].hidden === false
+              && (__els['swipeHintRight'] ? __els['swipeHintRight'].hidden === false : true);
 JSON.stringify(R);
 '''
+REAL_IDS = {i: True for i in re.findall(r'id="([^"]+)"', html)}
+HINT_PRE = HINT_PRE.replace('__REAL_IDS__', json.dumps(REAL_IDS))
 hint = json.loads(quickjs.Context().eval(HINT_PRE + HINTS + HINT_TEST))
-check('hint_wired', hint.get('wired_t') == 1 and hint.get('wired_l') == 1 and hint.get('wired_r') == 1,
-      '세 탭 모두 배선')
+check('hint_wired', hint.get('wired_t') == 1 and hint.get('wired_l') == 1 and hint.get('wired_r') is None,
+      'v172: 있는 두 탭만 배선 · 지운 오른쪽 탭은 null')
+check('hint_no_missing', hint.get('notes') == [], 'v172: 부팅 배선에서 missing: 기록 0 (%s)' % (hint.get('notes'),))
 check('hint_tap_transit', hint.get('tap_t') is True, '› 대중교통 → 대중교통 창')
 check('hint_tap_left', hint.get('tap_l') is True, '› 대화 → AI 음성 대화')
 check('hint_tap_right', hint.get('tap_r') is True, '‹ 비서 → 여행 비서')
@@ -549,11 +558,11 @@ check('pad_click', pad.get('click') is True, '버튼 클릭으로도 되돌린�
 # ⑫ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑫ 버전 · 파일]')
-check('ver_code', 'versionCode = 171' in GRADLE, 'versionCode 165')
-check('ver_name', 'versionName = "1.7.1"' in GRADLE, 'versionName 1.6.6')
-check('ver_footer', 'June bee Version 1.7.1' in html, '푸터 1.6.6')
+check('ver_code', 'versionCode = 172' in GRADLE, 'versionCode 165')
+check('ver_name', 'versionName = "1.7.2"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', 'June bee Version 1.7.2' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.7.1' in trip_ver, '여행 비서 하단 1.6.6')
+check('ver_trip', 'June bee Version 1.7.2' in trip_ver, '여행 비서 하단 1.6.6')
 check('ver_old_gone', 'June bee Version 1.6.4' not in html and 'versionCode = 164' not in GRADLE,
       '예전 164 표기 없음')
 

@@ -255,9 +255,9 @@ check('run_prompt_map', res['prompt_map'] is True, '지도 한 줄은 남아 있
 # ④ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[④ 버전 · 문법]')
-check('ver_code', 'versionCode = 171' in gradle, 'versionCode 155')
-check('ver_name', 'versionName = "1.7.1"' in gradle, 'versionName 1.5.5')
-check('ver_footer', 'June bee Version 1.7.1' in html, '하단 June bee Version 1.7.1')
+check('ver_code', 'versionCode = 172' in gradle, 'versionCode 155')
+check('ver_name', 'versionName = "1.7.2"' in gradle, 'versionName 1.5.5')
+check('ver_footer', 'June bee Version 1.7.2' in html, '하단 June bee Version 1.7.2')
 check('ver_footer_old', 'June bee Version 1.5.4' not in html, '예전 1.5.4 표기 없음')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
