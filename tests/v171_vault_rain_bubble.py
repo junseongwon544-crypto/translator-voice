@@ -739,9 +739,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 174' in gradle, 'versionCode 171')
-check('ver_name', 'versionName = "1.7.4"' in gradle, 'versionName 1.7.1')
-check('ver_footer', 'June bee Version 1.7.4' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.4')
+check('ver_code', 'versionCode = 175' in gradle, 'versionCode 171')
+check('ver_name', 'versionName = "1.7.5"' in gradle, 'versionName 1.7.1')
+check('ver_footer', 'June bee Version 1.7.5' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.5')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:

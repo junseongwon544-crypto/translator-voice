@@ -23,7 +23,7 @@
      __jbErrors 가 비어 있고, 있는 손잡이에만 리스너가 붙는지
   ③ v129 자가진단 — 앱 안에서 오류 0 이면 배지가 뜨지 않는다 (진단 문구 err= 는 빈 값)
   ④ 상단 문구 — CSS·자리 맞춤 함수(넘치면 숨김)·언어 바꿀 때 다시 재기·resize/폰트 재측정
-  ⑤ 버전 172 / 1.7.4 · index.html == assets/index.html · esprima · 공지 카드
+  ⑤ 버전 172 / 1.7.5 · index.html == assets/index.html · esprima · 공지 카드
 
   python3 tests/v172_diag_boot_clean.py [index.html 경로]
 """
@@ -271,10 +271,10 @@ check('tail_js_boot_calls', t.get('timers') >= 2, '부팅 때 스스로 잰다 (
 # =====================================================================
 print('\n[⑤ 버전·파일·문법]')
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 174' in gradle, 'versionCode 173')
-check('ver_name', 'versionName = "1.7.4"' in gradle, 'versionName 1.7.4')
-check('ver_footer', 'June bee Version 1.7.4' in html, '하단 June bee Version 1.7.4')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.4' in html, '여행 비서 하단도 1.7.4')
+check('ver_code', 'versionCode = 175' in gradle, 'versionCode 173')
+check('ver_name', 'versionName = "1.7.5"' in gradle, 'versionName 1.7.5')
+check('ver_footer', 'June bee Version 1.7.5' in html, '하단 June bee Version 1.7.5')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.5' in html, '여행 비서 하단도 1.7.5')
 check('ver_old_gone', 'June bee Version 1.7.1' not in html, '예전 1.7.1 표기 없음')
 sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
@@ -294,7 +294,7 @@ check('notice_i18n_7', len(re.findall(r'June bee v172', NB)) == 7,
       '7개 국어 공지 사전에도 v172 카드 (%d)' % len(re.findall(r'June bee v172', NB)))
 check('notice_no_break_quote', "\u2018" not in NB and "\u2019" not in NB and "'\uc900\ube44\ub41c" not in NB,
       '공지 사전 문자열을 끊는 따옴표 없음')
-check('marker', 'window.jb172' in html and "version: '1.7.4'" in html, 'window.jb172 확인용 마커')
+check('marker', 'window.jb172' in html and "version: '1.7.5'" in html, 'window.jb172 확인용 마커')
 
 print()
 print('index.html sha256 :', sha)

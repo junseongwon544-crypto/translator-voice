@@ -446,9 +446,9 @@ check('js_trial_locked_plain', 'jbDevProBypass' not in lt and 'jbProManualUnlock
       and 'return !jbAiTrialActive(now);' in lt, '3일 뒤 잠금은 Pro 와 무관')
 
 print('\n[버전 · 동기화]')
-check('ver_code', 'versionCode = 174' in gradle, 'versionCode 168')
-check('ver_name', 'versionName = "1.7.4"' in gradle, 'versionName 1.6.8')
-check('ver_footer', 'June bee Version 1.7.4' in html, '하단 버전')
+check('ver_code', 'versionCode = 175' in gradle, 'versionCode 168')
+check('ver_name', 'versionName = "1.7.5"' in gradle, 'versionName 1.6.8')
+check('ver_footer', 'June bee Version 1.7.5' in html, '하단 버전')
 same = os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read()
 check('same_asset', same, 'index.html == assets/index.html')
 

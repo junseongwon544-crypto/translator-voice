@@ -244,9 +244,9 @@ ctx.eval('navigator.onLine = true;')
 # ⑥ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑥ 버전 · 파일 · 문법]')
-check('ver_code', 'versionCode = 174' in gradle, 'versionCode 155')
-check('ver_name', 'versionName = "1.7.4"' in gradle, 'versionName 1.5.5')
-check('ver_footer', 'June bee Version 1.7.4' in html, '하단 June bee Version 1.7.4')
+check('ver_code', 'versionCode = 175' in gradle, 'versionCode 155')
+check('ver_name', 'versionName = "1.7.5"' in gradle, 'versionName 1.5.5')
+check('ver_footer', 'June bee Version 1.7.5' in html, '하단 June bee Version 1.7.5')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
