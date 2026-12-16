@@ -10478,6 +10478,7 @@ window.addEventListener('unhandledrejection', function(e){
       'Return ONLY compact JSON, no markdown, exactly in this shape:\n' +
       '{"blocks":[{"text":"<original paragraph>","tr":"<translated paragraph>","box":[x,y,w,h]}]}\n' +
       'box = where that paragraph is in the image, as fractions of the image size: x,y = top-left (0~1), w,h = size (0~1).\n' +
+      'The box order is [x, y, w, h] — x (left) comes first, y (top) second.\n' +
       'Do not split a paragraph into lines and do not merge separate paragraphs. Skip text you cannot read. No notes, no explanation.';
     return callAiProvider(prompt, b64FromDataUrl(dataUrl)).then(function(txt){
       var s = String(txt || '').trim();
@@ -10498,6 +10499,21 @@ window.addEventListener('unhandledrejection', function(e){
           if(Math.abs(+qb[qk] || 0) > 2){ frac = false; break; }
         }
       }
+      // v170: 모델이 box 를 [y, x, w, h] 순서로 주는 경우가 있다(실측 — 이미지 안에
+      //   들어가는지 확인하면 바로 드러난다). 두 순서로 각각 범위를 넘는 박스를 세어
+      //   더 많이 이미지 안에 들어가는 쪽을 고른다
+      var swapXY = false;
+      if(frac){
+        var lim = 1.12, badXY = 0, badYX = 0;
+        for(var s = 0; s < raw.length; s++){
+          var sb = raw[s] && raw[s].box;
+          if(!sb) continue;
+          var b0 = +sb[0] || 0, b1 = +sb[1] || 0, b2 = +sb[2] || 0, b3 = +sb[3] || 0;
+          if(b0 + b2 > lim || b1 + b3 > lim) badXY++;
+          if(b1 + b2 > lim || b0 + b3 > lim) badYX++;
+        }
+        if(badYX < badXY) swapXY = true;
+      }
       var out = [];
       for(var i = 0; i < raw.length; i++){
         var it = raw[i] || {};
@@ -10506,6 +10522,7 @@ window.addEventListener('unhandledrejection', function(e){
         var box = it.box || [it.x, it.y, it.w, it.h];
         if(!text || !tr || tr === text) continue;
         var x = +box[0] || 0, y = +box[1] || 0, bw = +box[2] || 0, bh = +box[3] || 0;
+        if(swapXY){ var swTmp = x; x = y; y = swTmp; }
         if(frac){ x *= w; y *= h; bw *= w; bh *= h; }
         if(bw <= 0 || bh <= 0) continue;
         x = Math.max(0, Math.min(w - 2, x));

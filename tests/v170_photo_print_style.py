@@ -625,17 +625,49 @@ res3b = json.loads(ctx3b.eval("JSON.stringify({ out2: out2 })"))
 o2 = res3b['out2']
 blk2 = (o2 or {}).get('blocks', [{}])[0] if o2 and not o2.get('err') else {}
 
-print('\n[⑧-2 실행 — AI Vision 박스 비율 판별]')
+# 정상 순서 [x,y,w,h] 박스는 그대로 (축 바꿈 안 함)
+JS3c = '\n'.join([
+    HARNESS,
+    r"""
+function langDisplayName(c){ return c === 'ko' ? 'Korean' : 'English'; }
+var __aiReply = '';
+function callAiProvider(prompt, img){ return Promise.resolve(__aiReply); }
+""",
+    AIB, B64F,
+    r"""
+__aiReply = JSON.stringify({ blocks: [
+  { text: 'Hello', tr: '안녕', box: [0.1, 0.2, 0.3, 0.1] },
+  { text: 'World', tr: '세계', box: [0.5, 0.6, 0.2, 0.1] }
+] });
+var out3 = null;
+aiPhotoBlocks('data:image/jpeg;base64,AAAA', 400, 600, 'en', 'ko').then(function(r){ out3 = r; }, function(e){ out3 = { err: String(e && e.message) }; });
+""",
+])
+ctx3c = quickjs.Context()
+ctx3c.eval(JS3c)
+for _ in range(200):
+    if not ctx3c.execute_pending_job():
+        break
+o3 = json.loads(ctx3c.eval("JSON.stringify({ out3: out3 })"))['out3']
+b3 = (o3 or {}).get('blocks', [{}])[0] if o3 and not o3.get('err') else {}
+
+print('\n[⑧-2 실행 — AI Vision 박스 비율·순서 판별]')
 check('static_ai_frac_thresh', 'Math.abs(+qb[qk] || 0) > 2' in AIREAD,
       '비율/픽셀 판별 기준 1.5 → 2 (1을 조금 넘는 비율 박스 허용)')
-check('run_ai_frac_scaled', bool(blk1) and abs(blk1.get('x', -1) - 0.6908 * 400) < 1.0
-      and blk1.get('x', 0) > 200 and abs(blk1.get('h', -1) - 0.1197 * 600) < 1.0,
-      'x+w=1.54 비율 박스 → 픽셀로 변환 x=%s h=%s' % (blk1.get('x'), blk1.get('h')))
+check('static_ai_swap', 'badYX < badXY' in AIREAD and 'swapXY' in AIREAD,
+      '모델이 [y,x,w,h] 로 준 박스는 축을 바꿔 읽는다')
+check('run_ai_frac_scaled', bool(blk1) and abs(blk1.get('x', -1) - 0.0934 * 400) < 1.0
+      and abs(blk1.get('y', -1) - 0.6908 * 600) < 1.0
+      and abs(blk1.get('h', -1) - 0.1197 * 600) < 1.0,
+      '[y,x] 순서 비율 박스 → 축 바꿔 픽셀 변환 x=%s y=%s h=%s' % (blk1.get('x'), blk1.get('y'), blk1.get('h')))
 check('run_ai_frac_clamp', bool(blk1) and blk1.get('x', 0) + blk1.get('w', 0) <= 400.01,
       '넘친 폭은 이미지 안으로 자른다 x+w=%s' % ((blk1.get('x') or 0) + (blk1.get('w') or 0)))
 check('run_ai_pixel_kept', bool(blk2) and blk2.get('x') == 100 and blk2.get('y') == 200
       and blk2.get('w') == 120 and blk2.get('h') == 30,
       '진짜 픽셀 박스는 그대로 %s' % blk2)
+check('run_ai_normal_order', bool(b3) and abs(b3.get('x', -1) - 40) < 0.01
+      and abs(b3.get('y', -1) - 120) < 0.01 and abs(b3.get('w', -1) - 120) < 0.01,
+      '정상 [x,y] 박스는 축 안 바꿈 x=%s y=%s' % (b3.get('x'), b3.get('y')))
 
 # ======================================================================
 # ⑨ 버전 · 파일 · 문법
