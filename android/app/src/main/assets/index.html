@@ -21221,34 +21221,46 @@ window.addEventListener('unhandledrejection', function(e){
     if(listEl) listEl.innerHTML = '';
     if(typeof fetch !== 'function'){ indoorFail('', lat, lon); return false; }
     var q = indoorOverpassQuery(lat, lon);
-    try{
-      fetch('https://overpass-api.de/api/interpreter', {
-        method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'data=' + encodeURIComponent(q)
-      }).then(function(r){
-        if(!r || !r.ok) throw new Error('http');
-        return r.json();
-      }).then(function(d){
-        if(seq !== indoorSeq) return;
-        var els = (d && d.elements) || [], items = [];
-        for(var i = 0; i < els.length; i++){
-          var el = els[i], t = el.tags || {};
-          var la = (el.lat != null) ? Number(el.lat) : (el.center ? Number(el.center.lat) : NaN);
-          var lo = (el.lon != null) ? Number(el.lon) : (el.center ? Number(el.center.lon) : NaN);
-          if(!isFinite(la) || !isFinite(lo)) continue;
-          var dist = jbHaversineM(lat, lon, la, lo);
-          if(!isFinite(dist) || dist > 2200) continue;
-          var info = indoorTypeInfo(t);
-          items.push({ lat:la, lon:lo, dist:dist, icon:info.icon, kind:info.label, addr:String(t['addr:full'] || t['addr:street'] || t['addr:city'] || ''),
-            name:String(t.name || t['name:en'] || t.brand || t.operator || '이름 없는 실내 장소') });
-        }
-        items.sort(function(a, b){ return a.dist - b.dist; });
-        items = items.slice(0, 10);
-        if(!items.length){ indoorFail('2km 안에 실내 장소를 찾지 못했어요 · Google Maps에서 주변을 확인해 주세요', lat, lon); return; }
-        indoorRenderList(items);
-        if(fb) fb.hidden = true;
-        if(noteEl) noteEl.textContent = '📍 ' + (origin && origin.src === 'capital' ? (origin.place || '수도') + ' 기준' : '지금 위치') + ' 반경 2km · 가까운 순 ' + items.length + '곳 · 눌러서 바로 길찾기';
-      }).catch(function(){ if(seq === indoorSeq) indoorFail('', lat, lon); });
-    }catch(e){ indoorFail('', lat, lon); }
+    var urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+    var idx = 0, settled = false, guard = null;
+    function finishFail(){ if(settled) return; settled = true; if(guard){ try{ clearTimeout(guard); }catch(e){} guard = null; } if(seq === indoorSeq) indoorFail('', lat, lon); }
+    function parse(d){
+      if(settled) return; settled = true;
+      if(guard){ try{ clearTimeout(guard); }catch(e){} guard = null; }
+      if(seq !== indoorSeq) return;
+      var els = (d && d.elements) || [], items = [];
+      for(var i = 0; i < els.length; i++){
+        var el = els[i], t = el.tags || {};
+        var la = (el.lat != null) ? Number(el.lat) : (el.center ? Number(el.center.lat) : NaN);
+        var lo = (el.lon != null) ? Number(el.lon) : (el.center ? Number(el.center.lon) : NaN);
+        if(!isFinite(la) || !isFinite(lo)) continue;
+        var dist = jbHaversineM(lat, lon, la, lo);
+        if(!isFinite(dist) || dist > 2200) continue;
+        var info = indoorTypeInfo(t);
+        items.push({ lat:la, lon:lo, dist:dist, icon:info.icon, kind:info.label, addr:String(t['addr:full'] || t['addr:street'] || t['addr:city'] || ''),
+          name:String(t.name || t['name:en'] || t.brand || t.operator || '이름 없는 실내 장소') });
+      }
+      items.sort(function(a, b){ return a.dist - b.dist; });
+      items = items.slice(0, 10);
+      if(!items.length){ indoorFail('2km 안에 실내 장소를 찾지 못했어요 · Google Maps에서 주변을 확인해 주세요', lat, lon); return; }
+      indoorRenderList(items);
+      if(fb) fb.hidden = true;
+      if(noteEl) noteEl.textContent = '📍 ' + (origin && origin.src === 'capital' ? (origin.place || '수도') + ' 기준' : '지금 위치') + ' 반경 2km · 가까운 순 ' + items.length + '곳 · 눌러서 바로 길찾기';
+    }
+    function attempt(){
+      if(settled || seq !== indoorSeq) return;
+      if(idx >= urls.length){ finishFail(); return; }
+      var url = urls[idx++], active = true;
+      try{ clearTimeout(guard); }catch(e0){}
+      guard = setTimeout(function(){ if(!active) return; active = false; guard = null; attempt(); }, 9000);
+      try{
+        fetch(url, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'data=' + encodeURIComponent(q) })
+          .then(function(r){ if(!r || !r.ok) throw new Error('http'); return r.json(); })
+          .then(function(d){ if(!active) return; active = false; try{ clearTimeout(guard); }catch(e1){} guard = null; parse(d); })
+          .catch(function(){ if(!active) return; active = false; try{ clearTimeout(guard); }catch(e2){} guard = null; attempt(); });
+      }catch(e3){ if(active){ active = false; try{ clearTimeout(guard); }catch(e4){} guard = null; attempt(); } }
+    }
+    attempt();
     return true;
   }
   function indoorRun(){
