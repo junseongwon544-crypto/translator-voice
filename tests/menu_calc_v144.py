@@ -709,9 +709,9 @@ check('run_again_on', res['again_calc_on'] is True, '새 메뉴도 계산기가 
 # =====================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # =====================================================================
-check('ver_code', 'versionCode = 168' in gradle, 'versionCode 144')
-check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.4.4')
-check('ver_footer', 'June bee Version 1.6.8' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 169' in gradle, 'versionCode 144')
+check('ver_name', 'versionName = "1.6.9"' in gradle, 'versionName 1.4.4')
+check('ver_footer', 'June bee Version 1.6.9' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

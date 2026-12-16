@@ -748,11 +748,11 @@ check('nav_mic_order', html.find('id="mapVoiceBtn"') < html.find('id="mapSearchB
 # ⑨ 버전 · 파일 동일 · JS 문법
 # ======================================================================
 print('\n[⑨ 버전 · 문법]')
-check('ver_code', 'versionCode = 168' in gradle, 'versionCode 152')
-check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.5.5')
+check('ver_code', 'versionCode = 169' in gradle, 'versionCode 152')
+check('ver_name', 'versionName = "1.6.9"' in gradle, 'versionName 1.5.5')
 check('ver_code_old', 'versionCode = 151' not in gradle, '예전 151 아님')
 check('ver_name_old', 'versionName = "1.5.1"' not in gradle, '예전 1.5.1 아님')
-check('ver_footer', 'June bee Version 1.6.8' in html, '푸터 1.5.3')
+check('ver_footer', 'June bee Version 1.6.9' in html, '푸터 1.5.3')
 check('ver_footer_old', 'June bee Version 1.5.1' not in html, '예전 1.5.1 표기 없음')
 
 if os.path.exists(ASSETS):
