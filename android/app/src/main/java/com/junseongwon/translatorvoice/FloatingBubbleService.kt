@@ -246,7 +246,8 @@ class FloatingBubbleService : Service() {
     private fun createCloseZone() {
         if (closeZone != null) return
         try {
-            val w = dp(132), h = dp(56)
+            val w = dp(132)
+            val h = dp(56)
             val fl = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
