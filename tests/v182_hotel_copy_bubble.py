@@ -14,7 +14,7 @@
   · 1.6초(1600ms) 선명하게 떴다가 0.28초 페이드 아웃(320ms 뒤 hidden)
   · 내용이 비어 있으면 해당 안내(주황 warn 말풍선) · 복사 실패도 버튼 위에 표시
   · 기존 일반 토스트(v176Toast)는 그대로 함께 유지
-  · versionCode 182 / versionName 1.8.2 · 3파일 동일 · 문법
+  · versionCode 182 / versionName 1.8.3 · 3파일 동일 · 문법
 
   python3 tests/v182_hotel_copy_bubble.py [index.html 경로]
 """
@@ -570,12 +570,12 @@ check('guard_no_rect', res_g.get('no_rect') is True, '위치 불명이면 살아
 # ⑧ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑧ 버전 · 파일]')
-check('ver_code', 'versionCode = 182' in GRADLE, 'versionCode 182')
-check('ver_name', 'versionName = "1.8.2"' in GRADLE, 'versionName 1.8.2')
-check('ver_footer', '<div class="footver">June bee Version 1.8.2</div>' in html
-      and 'June bee Version 1.8.1' not in html, '푸터 1.8.2')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.2' in html, '여행비서 버전 표기')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.2'" in html, 'appVersion 사전')
+check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 182')
+check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.3')
+check('ver_footer', '<div class="footver">June bee Version 1.8.3</div>' in html
+      and 'June bee Version 1.8.1' not in html, '푸터 1.8.3')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.3' in html, '여행비서 버전 표기')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.3'" in html, 'appVersion 사전')
 
 same = False
 try:

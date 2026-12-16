@@ -994,12 +994,12 @@ check('run_apcode', res['f_apcode'] == ['ICN', 'BKK', 'BKK', 'ICN', 'XYZ', 'ICN'
 # ④ 버전 · 문법 · 동기화
 # =====================================================================
 print('\n[④ 버전 · 문법 · 동기화]')
-check('ver_code', 'versionCode = 182' in GRADLE, 'versionCode 179')
-check('ver_name', 'versionName = "1.8.2"' in GRADLE, 'versionName 1.8.1')
-check('ver_footer', '<div class="footver">June bee Version 1.8.2</div>' in html
+check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 179')
+check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.3</div>' in html
       and 'June bee Version 1.7.8' not in html, '푸터 1.8.1')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.2' in html, '여행비서 격자 버전 표기 1.8.1')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.2'" in html, 'appVersion 사전 1.8.1')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.3' in html, '여행비서 격자 버전 표기 1.8.1')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.3'" in html, 'appVersion 사전 1.8.1')
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 bad_syn = 0
 for b in blocks_js:

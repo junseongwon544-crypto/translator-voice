@@ -2281,8 +2281,14 @@ window.addEventListener('unhandledrejection', function(e){
        · 켜짐 = 노란 원(#FFD43B→#FFB020) + 주황 테두리(끊김 없이 선명) / 꺼짐 = 회색 원 + 흐린(grayscale) 벌 */
   .brandline > #topNoticeBtn{margin-left:0}      /* v172 의 오른쪽 붙임은 v180 부터 🐝 버튼이 맡는다 */
   .brandline > #v178FloatBtn{margin-left:auto}
+  .brandline > #v178FloatBtn{flex:0 0 auto;order:0}
   .brandline > #jbTail{margin-left:0}
-  #v178FloatBtn{flex:0 0 auto;position:static;width:26px;height:26px;min-width:26px;padding:0;
+  /* v183: 🐝 PRO 동그라미는 .brandline 안에서 📢 바로 앞에 이름표처럼 앉는다.
+     예전(v178)의 왼쪽 아래 고정 자리(position:fixed · top/left · z-index)가 어디서든 되살아나
+     오프라인팩 같은 다른 버튼 위로 떠오르는 일이 없도록 static / auto 로 못 박는다. */
+  #v178FloatBtn{flex:0 0 auto;position:static!important;top:auto!important;left:auto!important;
+    right:auto!important;bottom:auto!important;inset:auto!important;z-index:auto!important;float:none!important;
+    width:26px;height:26px;min-width:26px;padding:0;
     box-sizing:border-box;border-radius:50%;border:1.5px solid var(--line);
     background:var(--card);color:var(--sub);display:inline-flex;flex-direction:column;
     align-items:center;justify-content:center;gap:0;cursor:pointer;box-shadow:none;line-height:1;
@@ -2791,7 +2797,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.2</div>
+    <div class="footver">June bee Version 1.8.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3466,8 +3472,8 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
            — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
       <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.2) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.2</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.3) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.3</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -5599,7 +5605,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.2', en:'June bee Version 1.8.2', ja:'June bee Version 1.8.2', zh:'June bee Version 1.8.2', th:'June bee Version 1.8.2', vi:'June bee Version 1.8.2', es:'June bee Version 1.8.2'},
+    appVersion:{ko:'June bee Version 1.8.3', en:'June bee Version 1.8.3', ja:'June bee Version 1.8.3', zh:'June bee Version 1.8.3', th:'June bee Version 1.8.3', vi:'June bee Version 1.8.3', es:'June bee Version 1.8.3'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -8956,7 +8962,14 @@ window.addEventListener('unhandledrejection', function(e){
   var V177_TICK_MS = 500;             // 화면 이탈·복귀·타임아웃을 살피는 간격
   var V177_ECHO_GAP_MS = 1000;        // ⑤ 읽기가 끝난 뒤 마이크를 다시 열기까지 (잔향) — v180: 700 → 1000
   var V177_ECHO_GAP_BT_MS = 1300;     // 이어폰(SCO·A2DP)은 링크·버퍼까지 더 기다린다 — v180: 1100 → 1300
-  var V177_STOP_GAP_MS = 250;         // 읽기를 손으로 끊었을 때 — 스피커가 바로 멎으므로 짧게
+  var V177_STOP_GAP_MS = 650;         // v183: 읽기를 손으로 끊었을 때 — 250ms 는 스피커 잔향이 남아 마이크가 그대로 받아 적었다
+  /* v183: 준 신고(2026-12-17 화면 녹화) — 아래칸 번역문을 위에서 '읽는 중'일 때 🔒 켜놓기를 누르면
+     250ms 뒤 마이크가 열려 방금 읽던 영어("In winter, it's also buns")의 꼬리를 "in winter is Obama" 로
+     다시 받아 적었다. ① 잔향이 완전히 사라질 때까지 650ms 기다리고
+     ② 손으로 끊은 순간을 에코 기준으로 삼아 1.8초 동안은 70% → 60% 로 조금만 닮아도 잔향으로 버린다 */
+  var V183_STOP_ECHO_MS = 1800;       // 손으로 끊은 뒤 이 시간 안에 들어온 말은 잔향 판정을 더 넓게 본다
+  var V183_STOP_SIM = 0.60;           // 이만큼만 닮아도 잔향 ("inwinterisobama" vs "inwinteritsalsobuns" = 0.63)
+  var v183StopAt = -1;                // v183: 읽기를 손으로 끊은 시각 (-1 = 아직 없음)
   var V177_ECHO_WINDOW_MS = 8000;     // 방금 읽은 문장을 '에코 후보'로 기억하는 시간
   var V177_ECHO_SIM = 0.85;           // 이만큼 비슷하면 같은 문장 (에코)
   var V177_ECHO_MIN_LEN = 4;          // 이보다 짧은 말(네·예)은 에코로 버리지 않는다
@@ -9031,10 +9044,16 @@ window.addEventListener('unhandledrejection', function(e){
     if(!(v177SpokeAt >= 0)) v177SpokeAt = v177Now();
     return v177SpeakUntil;
   }
-  // 읽기를 손으로 끊었다 — 스피커는 바로 멎으므로 짧은 잔향만 기다린다
+  // 읽기를 손으로 끊었다 — 스피커는 멎지만 잔향은 남는다
+  //  v183: 방금 읽던 문장(v177SpokeText)을 **지우지 않고** 그대로 둔다. 끊은 순간을 에코 기준 시각
+  //        (v177SpokeEndAt)으로 다시 잡아, 그 뒤 3.5초(V180_ECHO_MS) 안에 같은 문장이 마이크로
+  //        되돌아오면 v180IsTtsEcho · Kotlin ttsEchoCheck 가 번역·읽기 없이 버리게 한다.
+  //        마이크도 V177_STOP_GAP_MS(650ms) 동안은 열지 않는다 (v177DeferStart 가 이 시간을 쓴다).
   function v177NoteSpeakStopped(){
-    v177SpeakUntil = v177Now() + V177_STOP_GAP_MS;
-    v177SpokeEndAt = v177Now();
+    v177SpokeEndAt = v177Now();      // 끊은 순간부터 3.5초 — 손으로 끊어도 그 문장은 에코 후보로 남는다
+    v183StopAt = v177SpokeEndAt;
+    v177SpeakUntil = v183StopAt + V177_STOP_GAP_MS;
+    if(!(v177SpokeAt >= 0)) v177SpokeAt = v183StopAt;
     return V177_STOP_GAP_MS;
   }
   /* v180: 방금 TTS로 읽어 준 문장이 마이크로 되돌아온 것인가 (3.5초 · 70% 규칙)
@@ -9059,9 +9078,18 @@ window.addEventListener('unhandledrejection', function(e){
     }
     var sim = 0;
     try{ sim = (typeof cleanSim === 'function') ? cleanSim(t, said) : 0; }catch(e){ sim = 0; }
-    return sim >= V180_ECHO_SIM;
+    // v183: 손으로 읽기를 끊은 직후(1.8초)에는 잔향이 조금 망가져 돌아오므로 60%까지만 닮아도 에코로 본다
+    //  (이 파일 조각만 떼어 시험하는 tests/v180… 이 있어서 typeof 로 조심해 본다)
+    var lim = V180_ECHO_SIM;
+    try{
+      if(typeof v183StopAt !== 'undefined' && typeof V183_STOP_ECHO_MS !== 'undefined'
+         && typeof V183_STOP_SIM !== 'undefined' && v183StopAt >= 0
+         && (at - v183StopAt) <= V183_STOP_ECHO_MS) lim = V183_STOP_SIM;
+    }catch(e){}
+    return sim >= lim;
   }
-  // 손으로 마이크를 누른 자리 — 읽고 있었으면 읽기를 끊고 짧은 잔향만 기다린다
+  // 손으로 마이크를 누른 자리 — 읽고 있었으면 읽기를 끊고, 스피커 잔향이 완전히 사라질 때까지(650ms) 기다린다
+  //  v183: 끊을 때 방금 읽던 문장을 지우지 않는다 — 그 문장이 되돌아오는 잔향을 v180IsTtsEcho 가 잡는다
   function v177StopSpeakForListen(){
     if(!v177TtsOn()) return false;
     try{ if(typeof stopSpeak === 'function') stopSpeak(); }catch(e){}
@@ -9346,6 +9374,8 @@ window.addEventListener('unhandledrejection', function(e){
       isEcho: v177IsEcho, cancelDefer: v177CancelDefer, deferStart: v177DeferStart,
       // v180: TTS 에코 2중 필터 (3.5초 · 70%) — 시험(tests/v180_float_notice_btn.py)이 이 다리로 부른다
       ECHO_MS: V180_ECHO_MS, ECHO_SIM: V180_ECHO_SIM, isTtsEcho: v180IsTtsEcho, spokeEndAt: function(){ return v177SpokeEndAt; },
+      // v183: 손으로 끊은 시각 — 시험(tests/v183_lock_echo_header.py)이 이 다리로 본다
+      STOP_ECHO_MS: V183_STOP_ECHO_MS, STOP_SIM: V183_STOP_SIM, stopAt: function(){ return v183StopAt; },
       deferDialog: v177DeferDialog, dialogGate: v177DialogGate, pttHeld: v177PttHeld,
       pttArm: v177PttArm, pttClear: v177PttClear, pttClaim: v177PttClaim, micGate: v177MicGateAction,
       abortPendingStart: v177AbortPendingStart, touch: v177Touch, idleDue: v177IdleDue,

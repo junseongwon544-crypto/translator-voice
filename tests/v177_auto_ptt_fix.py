@@ -92,6 +92,9 @@ V177_START = html.find(CORE)
 V177_END = html.find(END_MARK, V177_START)
 V177_BLOCK = html[V177_START:V177_END + len(END_MARK)] if V177_START >= 0 and V177_END > V177_START else ''
 CLEAN = block('/* ==== v118 speech-clean helpers', '/* ==== /v118 speech-clean helpers ==== */')
+# v183: 손으로 읽기를 끊은 뒤 마이크를 다시 여는 시간 — 250 → 650ms. 시험은 이 값을 그대로 따라간다.
+_m = re.search(r'var V177_STOP_GAP_MS = (\d+);', V177_BLOCK)
+STOP_GAP = int(_m.group(1)) if _m else 0
 
 STARTLISTEN = func_src(html, 'startListen')
 STOPLISTEN = func_src(html, 'stopListen')
@@ -271,9 +274,9 @@ J.noteSpeakStart('The translator is strange');
 speaking = true;
 t('tts_on_blocked', J.blocked());
 t('tts_on_moving', J.stopSpeakForListen());       /* 손으로 마이크를 누르면 읽기를 끊는다 */
-t('tts_stop_gap', J.leftMs());                    /* 남은 잔향 = 250ms */
+t('tts_stop_gap', J.leftMs());                    /* 남은 잔향 = V177_STOP_GAP_MS (v183: 650ms) */
 t('tts_stop_after', J.blocked());
-advance(260);
+advance(STOP_MS + 10);
 t('tts_stop_free', J.blocked());
 J.noteSpeakEnd();
 t('end_gap_left', J.leftMs());                    /* 1000ms */
@@ -433,15 +436,15 @@ t('panel_back', J.awayNow() === false);
 JSON.stringify(r);
 '''
 
-JS = HARNESS + '\n' + CLEAN + '\n' + V177_BLOCK + '\n' + BODY
+JS = HARNESS + '\n' + CLEAN + '\n' + V177_BLOCK + '\n' + ('var STOP_MS = %d;\n' % STOP_GAP) + BODY
 res = json.loads(quickjs.Context().eval(JS))
 
 check('run_tts_off', res['tts_off_blocked'] is False, '읽지 않을 때는 마이크 가능')
 check('run_tts_on', res['tts_on_blocked'] is True, '읽는 동안 마이크 잠금')
-check('run_tts_stop', res['tts_on_moving'] is True and res['tts_stop_gap'] == 250,
-      '손으로 누르면 읽기를 끊고 250ms 뒤 (남은 %s ms)' % res['tts_stop_gap'])
+check('run_tts_stop', res['tts_on_moving'] is True and res['tts_stop_gap'] == STOP_GAP,
+      '손으로 누르면 읽기를 끊고 %dms 뒤 (남은 %s ms)' % (STOP_GAP, res['tts_stop_gap']))
 check('run_tts_stop_free', res['tts_stop_after'] is True and res['tts_stop_free'] is False,
-      '250ms 뒤에는 열린다')
+      '%dms 뒤에는 열린다' % STOP_GAP)
 check('run_end_gap', res['end_gap_left'] == 1000 and res['end_blocked'] is True and res['end_free'] is False,
       '읽기 끝 → 1000ms 잔향')
 check('run_bt_gap', res['bt_gap_left'] == 1300 and res['bt_still_blocked'] is True and res['bt_free'] is False,
@@ -530,9 +533,9 @@ for k in NEW_KEYS:
 check('i18n_idle_ko', '5분' in (langs_of('v177IdleOff').get('ko') or ''), langs_of('v177IdleOff').get('ko'))
 check('notice_v177', html.count('June bee v177') == 7, '공지 v177 카드 7개 국어 (%d)' % html.count('June bee v177'))
 check('notice_body', '5분' in html and '비프' in html, '공지에 5분·비프음')
-check('ver_code', 'versionCode = 182' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
-check('ver_name', 'versionName = "1.8.2"' in GRADLE, 'versionName 1.7.7')
-check('ver_footer', 'June bee Version 1.8.2' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
+check('ver_code', 'versionCode = 183' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
+check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.7.7')
+check('ver_footer', 'June bee Version 1.8.3' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.7')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

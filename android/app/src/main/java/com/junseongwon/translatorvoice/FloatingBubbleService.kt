@@ -212,6 +212,28 @@ class FloatingBubbleService : Service() {
     // ------------------------------------------------------------------ 뷰 만들기
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
+    // ------------------------------------------------------------------ v183 아이콘 자리 기억
+    private fun floatPrefs() = getSharedPreferences("jb_float_prefs", Context.MODE_PRIVATE)
+    private fun floatRemembered(axis: String): Int = try { floatPrefs().getInt(axis, Int.MIN_VALUE) } catch (e: Exception) { Int.MIN_VALUE }
+    private fun floatSavePos(x: Int, y: Int) {
+        try {
+            floatPrefs().edit().putInt("x", x).putInt("y", y).apply()
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+    /** 처음 띄울 때 — 화면 왼쪽 가장자리, 높이는 42% (헤더·번역 버튼 줄을 가리지 않는 자리) */
+    private fun floatStartX(size: Int): Int {
+        val saved = floatRemembered("x")
+        if (saved == Int.MIN_VALUE) return dp(10)
+        return saved.coerceIn(0, (screenW - size).coerceAtLeast(0))
+    }
+    private fun floatStartY(size: Int): Int {
+        val saved = floatRemembered("y")
+        if (saved == Int.MIN_VALUE) return (screenH * 0.42f).toInt().coerceIn(0, (screenH - size).coerceAtLeast(0))
+        return saved.coerceIn(0, (screenH - size).coerceAtLeast(0))
+    }
+
     private fun createBubble() {
         try {
             wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -268,8 +290,11 @@ class FloatingBubbleService : Service() {
                 PixelFormat.TRANSLUCENT
             )
             p.gravity = Gravity.TOP or Gravity.START
-            p.x = dp(10)
-            p.y = dp(140)
+            // v183: 기본 자리를 맨 위 줄(헤더)에서 내린다 — 예전 dp(10)·dp(140) 은 번역기 첫 화면의
+            //   📥 오프라인팩 버튼 위에 그대로 겹쳤다 (준 신고 2026-12-17: "프로 동그라미가 오프라인팩 위에 떠 있다").
+            //   한 번 끌어다 놓으면 그 자리를 기억해 두었다가 그 자리에 다시 띄운다.
+            p.x = floatStartX(size)
+            p.y = floatStartY(size)
             params = p
 
             root.setOnTouchListener { _, ev -> onBubbleTouch(ev) }
@@ -563,6 +588,7 @@ class FloatingBubbleService : Service() {
                         stopSelf()
                         return true
                     }
+                    floatSavePos(p.x, p.y)      // v183: 놓은 자리를 기억해 다음에도 그 자리에
                 } else if (ev.actionMasked == MotionEvent.ACTION_UP) {
                     openMain()
                     return true
