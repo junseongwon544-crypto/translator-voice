@@ -121,6 +121,17 @@ check('css_trip', '#mapDistTrip{' in CSS and '#mapDistTrip[hidden]{display:none}
 check('css_btns', '#mapDistBtns{display:flex' in CSS
       and 'min-height:36px' in block('#mapDistBtns button{', '}'), '손가락으로 누를 수 있는 칩')
 check('css_btn_on', '#mapDistBtns button.on{background:var(--accent);color:#fff}' in CSS, '고른 칩은 채워진다')
+check('mk_route_box', 'id="mapRouteBox" hidden' in DRAWER and 'id="mapRouteMain"' in DRAWER,
+      '드로어에 경로 지도 판 #mapRouteBox')
+check('mk_route_note', 'id="mapRouteNote"' in DRAWER, '범례 한 줄')
+check('mk_route_before_frame', DRAWER.find('id="mapRouteBox"') < DRAWER.find('id="mapFrame"'),
+      '경로 지도는 구글 지도 임베드 위')
+check('mk_preview_route', 'id="taxiMapRoute" hidden' in TAXI_MK, '미리보기 자리에도 경로 지도')
+check('css_route_box', '#mapRouteBox{flex:1 1 auto' in CSS and '#mapRouteBox[hidden]{display:none}' in CSS,
+      '드로어 남는 자리를 채운다')
+check('css_route_main', '#mapRouteMain{flex:1 1 auto' in CSS, '지도 칸')
+check('css_preview_route', '#taxiMapRoute{display:block;width:100%;height:240px' in CSS, '미리보기 240px')
+check('css_pin', '.jb173pin span{' in CSS, '지도 위 거리 라벨 말풍선')
 
 # ======================================================================
 # ③ JS — 경로 주소 · 오늘 동선 · 카드 · 배지 · 연결
@@ -149,7 +160,8 @@ check('js_ext_dest_only', "'https://www.google.com/maps/dir/?api=1&destination='
 check('js_cache', 'function jb173Geocode(' in V173 and 'jb173GeoCache[query]' in V173, '지오코딩 결과 재사용')
 check('js_resolve', 'function jb173Resolve(' in V173 and 'info.road = st * 1.3' in V173
       and '/ 1000 / 25 * 60' in V173, '직선 → 도로 1.3배 → 택시 25km/h')
-check('js_route_fn', 'function jb173Route(' in V173 and 'jb173SetMap(jb173RouteFor(info, jb173Mode))' in V173,
+check('js_route_fn', 'function jb173Route(' in V173
+      and "jb173ShowRoute(info, jb173Mode, 'mapRouteMain', 'mapFrame', 'mapRouteBox')" in V173,
       '카드 + 경로 지도를 함께 그린다')
 check('js_preview_fn', 'function jb173Preview(' in V173 and 'fr.src = url' in V173, '미리보기도 경로로')
 check('js_chip_wire', "jb173El('mapDistGpsBtn')" in V173 and "jb173Route('', 'trip')" in V173, '칩 눌러 바꾸기')
@@ -162,6 +174,21 @@ check('js_hook_full', 'jbTaxiMapDistance(q)' in MAP_FULL and 'aiOpenMap(q, 1500)
       '지도열기 → 지도 드로어 + 거리/경로')
 check('js_nav_origin', "if(typeof jb173OriginParam === 'function') o = jb173OriginParam();" in html,
       '🧭 길찾기 버튼도 출발지부터')
+check('js_leaflet', "'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet'" in V173
+      and 'function jb173LoadLeaflet(' in V173 and 'jb173Leaf.wait' in V173, 'Leaflet 지연 로드')
+check('js_osrm', "'https://router.project-osrm.org/route/v1/driving/'" in V173
+      and 'function jb173OsrmUrl(' in V173 and 'overview=full&geometries=geojson' in V173,
+      'OSRM 도로 경로 (키 없음)')
+check('js_pts_fn', 'function jb173RoutePts(' in V173, '그릴 점 목록')
+check('js_draw', 'function jb173DrawRoute(' in V173 and "dashArray:'7 7'" in V173
+      and "color:'#16a34a'" in V173, '오늘 동선 점선 + 목적지 초록 실선')
+check('js_draw_label', "pin(mid, lab" in V173 and 'mapRouteBadgeF' in V173, '선 가운데 거리 라벨')
+check('js_show_fallback', 'function jb173ShowRoute(' in V173 and 'function fallback(' in V173,
+      '못 그리면 구글 지도로 물러난다')
+check('js_leave', 'function jb173LeaveRoute(' in V173 and 'jb173LeaveRoute()' in html,
+      '일반 지도로 가면 경로 지도를 접는다')
+check('js_road_real', "info.roadDist = rt.distance;" in V173 and "info.routeLine = rt.line;" in V173,
+      'OSRM 실측 거리·시간·선을 받아 쓴다')
 
 # ======================================================================
 # ④ 7개 국어
@@ -176,6 +203,8 @@ NEW = {
     'mapRouteWait': ('ko', '📍 위치 확인 중'),
     'mapRouteWaitFail': ('ko', '📍 위치 확인 중 · 목적지 좌표 기준'),
     'mapDistFarF': ('ko', '🚕 너무 멀어서 길 경로는 지도에 그리지 않아요 · 직선 {d} · 목적지 위치만 보여 드려요'),
+    'mapDistSubRoadF': ('ko', '🚕 도로 약 {r} · 택시 약 {t}분 · 출발: 지금 내 위치'),
+    'mapDistSubRoadTripF': ('ko', '🚕 도로 약 {r} · 택시 약 {t}분 · 출발: 오늘 동선 마지막 지점'),
 }
 for key, (_, ko) in NEW.items():
     ent = block('    %s:{' % key, '},', I18N_BLK.find('    %s:{' % key))
@@ -214,7 +243,7 @@ function mkEl(id){
 }
 ['taxiModal','taxiMapWrap','taxiMapFrame','taxiMapDist','taxiMapFullBtn','mapDrawer','mapFrame','mapQuery',
  'mapExtLink','mapDistBox','mapDistHead','mapDistMain','mapDistSub','mapDistTrip','mapDistGpsBtn',
- 'mapDistTripBtn','mapCloseBtn','toast'].forEach(mkEl);
+ 'mapDistTripBtn','mapCloseBtn','toast','mapRouteBox','mapRouteMain','mapRouteNote','taxiMapRoute'].forEach(mkEl);
 function $(id){ return __els[id] || null; }
 var document = { getElementById:function(id){ return __els[id] || null; }, body:{ classList:{ add:noop, remove:noop } } };
 function setTimeout(fn, ms){ return 1; }
@@ -228,7 +257,8 @@ var T160 = { mapDistCalc:'계산중', mapDistOriginFail:'위치없음', mapDistD
              mapDistSubTripF:'도로 {r} · {t}분 · 오늘 동선',
              mapDistFarF:'너무 멀다 {d}', mapRouteSumF:'오늘 동선 {n}곳 · {d}',
              mapRouteBadgeF:'{d} · {t}분', mapRouteWait:'위치 확인 중',
-             mapRouteWaitFail:'위치 확인 중 · 목적지 기준', mapRouteGpsBtn:'지금 위치', mapRouteTripBtn:'오늘 동선' };
+             mapRouteWaitFail:'위치 확인 중 · 목적지 기준', mapRouteGpsBtn:'지금 위치', mapRouteTripBtn:'오늘 동선',
+             mapDistSubRoadF:'도로 {r} · {t}분 · 내 위치', mapDistSubRoadTripF:'도로 {r} · {t}분 · 오늘 동선' };
 function v160T(k, d){ return (k in T160) ? T160[k] : (d == null ? k : d); }
 function v160F(k, vars, d){ var s = v160T(k, d); for(var n in (vars||{})) s = s.split('{' + n + '}').join(String(vars[n])); return s; }
 function jbDistText(m){ var x = Number(m); if(!isFinite(x)) return ''; return (x < 1000) ? ('약 ' + Math.round(x) + 'm') : ('약 ' + (x/1000).toFixed(1) + 'km'); }
@@ -252,14 +282,33 @@ var __day = [];
 var JB139 = { day:function(){ return __day.slice(); } };
 var taxiMapQ = '', taxiLast = null, jb173Mode = 'gps';
 function taxiMapTarget(e){ return e ? String(e.addr || e.place || '') : ''; }
+/* ---- v173 경로 지도 — Leaflet·fetch 스텁 ---- */
+var __L = { polys:[], dots:[], pins:[], bounds:null, maps:0, fits:0 };
+var L = {
+  map: function(box){ __L.maps++; return { _box:box, addLayer:noop, invalidateSize:noop,
+    fitBounds:function(b){ __L.fits++; __L.bounds=b; }, remove:noop }; },
+  tileLayer: function(u, o){ return { addTo:function(){ return this; } }; },
+  layerGroup: function(){ return { addTo:function(){ return this; }, remove:noop }; },
+  polyline: function(pts, o){ __L.polys.push({ pts:pts, opt:o||{} }); return { addTo:function(){ return this; } }; },
+  circleMarker: function(p, o){ __L.dots.push(p); return { addTo:function(){ return this; } }; },
+  marker: function(ll, o){ __L.pins.push({ ll:ll, html:(o && o.icon && o.icon.html) || '' }); return { addTo:function(){ return this; } }; },
+  divIcon: function(o){ return o; },
+  latLngBounds: function(all){ return { all:all }; }
+};
+var __osrm = null, __fetch = '';
+function __p(v){ return { then:function(f){ var r2 = f(v); return (r2 && r2.then) ? r2 : __p(r2); }, catch:function(){ return this; } }; }
+function fetch(u){ __fetch = String(u); return __p({ ok:true, json:function(){ return __p(__osrm); } }); }
 var r = {}; function t(k, v){ r[k] = v; }
 '''
 
 BODY = r'''
 function reset(){
   __els.taxiMapDist.textContent = ''; __els.taxiMapDist.hidden = true;
-  __els.mapFrame.src = ''; __els.mapDistTrip.textContent = ''; __els.mapDistTrip.hidden = true;
-  __attrs = {}; __paint = null;
+  __els.mapFrame.src = ''; __els.mapFrame.hidden = false;
+  __els.mapDistTrip.textContent = ''; __els.mapDistTrip.hidden = true;
+  __els.mapRouteBox.hidden = true; __els.mapRouteMain.innerHTML = '';
+  __attrs = {}; __paint = null; __fetch = ''; __osrm = null;
+  __L.polys = []; __L.dots = []; __L.pins = []; __L.fits = 0; __L.bounds = null; __L.maps = 0;
 }
 function flush(){ return 1; }
 
@@ -300,6 +349,9 @@ t('gps_badge_hidden', __els.taxiMapDist.hidden);
 t('gps_trip_line', __els.mapDistTrip.textContent);
 t('gps_trip_hidden', __els.mapDistTrip.hidden);
 t('gps_ext', __attrs['mapExtLink:href'] || '');
+t('gps_for', jb173RouteFor(jb173State.info, 'gps'));
+t('gps_route_box', __els.mapRouteBox.hidden);
+t('gps_frame_hidden', __els.mapFrame.hidden);
 
 /* ---- ④ 🗺️ 오늘 동선 → 목적지 (첫 지점에서 출발 · 나머지는 경유지) ---- */
 reset();
@@ -309,12 +361,14 @@ t('trip_ret', jb173Route('Hotel ABC', 'trip'));
 t('trip_mode', jb173Mode);
 t('trip_src', __els.mapFrame.src);
 t('trip_chip_on', __els.mapDistTripBtn.classList.contains('on') && !__els.mapDistGpsBtn.classList.contains('on'));
+t('trip_for', jb173RouteFor(jb173State.info, 'trip'));
+t('trip_pts', JSON.stringify(jb173RoutePts(jb173State.info, 'trip')));
 
 /* ---- ⑤ GPS 없음 → 오늘 동선 마지막 지점 ---- */
 reset();
 __origin = null;
 t('tripFallback_ret', jb173Route('Hotel ABC', 'gps'));
-t('tripFallback_src', __els.mapFrame.src);
+t('tripFallback_pts', JSON.stringify(jb173RoutePts(jb173State.info, 'gps')));
 
 /* ---- ⑥ 둘 다 없음 → 목적지만 + 안내 ---- */
 reset();
@@ -345,7 +399,7 @@ __day = []; __origin = { lat:35.86, lon:128.61, src:'gps' };
 __dest = { lat:35.87, lon:128.62, name:'Daegu' };
 __els.taxiMapWrap.hidden = false;
 t('preview_ret', jb173Preview('Hotel ABC'));
-t('preview_src', __els.taxiMapFrame.src);
+t('preview_drawn', __els.taxiMapRoute.hidden);
 t('preview_badge', __els.taxiMapDist.textContent);
 
 /* ---- ⑩ 길찾기 출발지 (같은 목적지를 보고 있을 때만) ---- */
@@ -357,6 +411,58 @@ t('origin_param_other', jb173OriginParam());
 /* ---- ⑪ 거리 배지 지우기 ---- */
 jb173Badge('');
 t('badge_cleared', __els.taxiMapDist.textContent === '' && __els.taxiMapDist.hidden === true);
+
+/* ---- ⑫ 그릴 점 목록 · OSRM 주소 ---- */
+__day = [{lat:35.86,lon:128.61},{lat:35.87,lon:128.60},{lat:35.875,lon:128.615}];
+__origin = {lat:35.875,lon:128.615,src:'gps'};
+__dest = {lat:35.88,lon:128.62,name:'X'};
+var info = { q:'X', dest:'X', destPt:__dest, origin:__origin, day:__day,
+             straight:600, road:780, mins:2, far:false, roadDist:null, roadMins:null, routeLine:null };
+t('pts_gps', JSON.stringify(jb173RoutePts(info,'gps')));
+t('pts_trip', JSON.stringify(jb173RoutePts(info,'trip')));
+t('osrm_url', jb173OsrmUrl(jb173RoutePts(info,'gps')));
+t('osrm_empty', jb173OsrmUrl([{ lat:35.86, lon:128.61 }]));
+
+/* ---- ⑬ 그리기 — 오늘 동선 점선 · 목적지 초록 실선 · 거리 라벨 ---- */
+reset();
+t('draw_ret', jb173DrawRoute('mapRouteMain', info, 'gps'));
+t('draw_polys', __L.polys.length);
+t('draw_dash', __L.polys.filter(function(p){ return p.opt.dashArray === '7 7'; }).length);
+t('draw_green', __L.polys.filter(function(p){ return p.opt.color === '#16a34a'; }).length);
+t('draw_dots', __L.dots.length);
+t('draw_pins', __L.pins.length);
+t('draw_start', (__L.pins[0] && __L.pins[0].html) || '');
+t('draw_end', (__L.pins[1] && __L.pins[1].html) || '');
+t('draw_label', (__L.pins[2] && __L.pins[2].html) || '');
+t('draw_fit', __L.fits);
+
+/* ---- ⑭ OSRM 실측 → 지도 선 + 카드도 실제 도로 거리·시간 ---- */
+reset();
+__osrm = { code:'Ok', routes:[{ distance:2184.9, duration:193,
+  geometry:{ coordinates:[[128.619,35.861],[128.62,35.87],[128.6238,35.8455]] } }] };
+t('show_ret', jb173ShowRoute(info, 'gps', 'mapRouteMain', 'mapFrame', 'mapRouteBox'));
+t('show_box', __els.mapRouteBox.hidden);
+t('show_frame', __els.mapFrame.hidden);
+t('show_fetch', __fetch.indexOf('router.project-osrm.org') >= 0);
+t('show_road', info.roadDist);
+t('show_mins', info.roadMins);
+t('show_sub', __paint ? __paint[1] : '');
+t('show_badge', __els.taxiMapDist.textContent);
+t('show_line', __L.polys.filter(function(p){ return p.opt.color === '#16a34a'; }).length);
+
+/* ---- ⑮ 목적지 좌표가 없으면 구글 지도로 물러난다 ---- */
+reset();
+jb173ShowRoute({ q:'어딘가', dest:'어딘가', destPt:null, origin:__origin, day:[], straight:null },
+               'gps', 'mapRouteMain', 'mapFrame', 'mapRouteBox');
+t('fb_box', __els.mapRouteBox.hidden);
+t('fb_frame', __els.mapFrame.hidden);
+t('fb_src', __els.mapFrame.src);
+
+/* ---- ⑯ 경로 지도 접기 ---- */
+__els.mapRouteBox.hidden = false; __els.mapFrame.hidden = true;
+t('leave_ret', jb173LeaveRoute());
+t('leave_box', __els.mapRouteBox.hidden);
+t('leave_frame', __els.mapFrame.hidden);
 
 JSON.stringify(r);
 '''
@@ -379,9 +485,9 @@ check('run_total', res['total_empty'] == 0 and res['total_one'] == 0 and 1100 <=
       '%s / %s / %sm' % (res['total_empty'], res['total_one'], res['total_two']))
 
 check('run_gps_ret', res['gps_ret'] is True and res['gps_mode'] == 'gps', '지금 위치 모드')
-check('run_gps_src', 'saddr=35.86000%2C128.61000' in res['gps_src']
-      and 'daddr=Hotel%20ABC' in res['gps_src'] and '+to:' not in res['gps_src']
-      and 'dirflg=d' in res['gps_src'] and 'output=embed' in res['gps_src'], res['gps_src'])
+check('run_gps_map', res['gps_for'].startswith('https://maps.google.com/maps?saddr=35.86000%2C128.61000')
+      and 'dirflg=d' in res['gps_for'] and res['gps_route_box'] is False
+      and res['gps_frame_hidden'] is True, '경로 지도를 펴고 구글 지도는 접는다 (%s)' % res['gps_for'])
 check('run_gps_main', res['gps_main'].startswith('직선 약 '), res['gps_main'])
 check('run_gps_sub', res['gps_sub'].startswith('도로 약 ') and '내 위치' in res['gps_sub'], res['gps_sub'])
 check('run_gps_badge', '약 ' in res['gps_badge'] and '분' in res['gps_badge']
@@ -392,13 +498,14 @@ check('run_gps_ext', 'origin=35.86000,128.61000' in res['gps_ext']
       and 'destination=' in res['gps_ext'] and 'dir_action=navigate' in res['gps_ext'], res['gps_ext'])
 
 check('run_trip_ret', res['trip_ret'] is True and res['trip_mode'] == 'trip', '오늘 동선 모드')
-check('run_trip_src', 'saddr=35.86000%2C128.61000' in res['trip_src']
-      and '+to:35.87000,128.60000' in res['trip_src']
-      and '+to:35.88000,128.63000' in res['trip_src'], res['trip_src'])
+check('run_trip_pts', [p['lat'] for p in json.loads(res['trip_pts'])] == [35.86, 35.87, 35.88, 35.87],
+      '오늘 동선 순서대로 + 목적지 (%s)' % res['trip_pts'])
+check('run_trip_src', 'saddr=35.86000%2C128.61000' in res['trip_for']
+      and '+to:' in res['trip_for'], res['trip_for'])
 check('run_trip_chip', res['trip_chip_on'] is True, '칩 표시가 🗺️ 로 바뀐다')
 
-check('run_tripfallback', 'saddr=35.87000%2C128.62000' in res['tripFallback_src'],
-      'GPS 가 없으면 오늘 동선 마지막 지점에서 출발 (%s)' % res['tripFallback_src'])
+check('run_tripfallback', json.loads(res['tripFallback_pts'])[0] == {'lat':35.87,'lon':128.62},
+      'GPS 가 없으면 오늘 동선 마지막 지점에서 출발 (%s)' % res['tripFallback_pts'])
 check('run_none_src', res['none_src'] == 'https://maps.google.com/maps?q=Hotel%20ABC&z=15&output=embed',
       res['none_src'])
 check('run_none_main', res['none_main'] == '위치없음', res['none_main'])
@@ -413,12 +520,41 @@ check('run_far_sub', '너무 멀다' in res['far_sub'], res['far_sub'])
 check('run_far_ext', 'origin=' not in res['far_ext'], '멀면 길찾기에도 출발지를 붙이지 않는다')
 check('run_empty_ret', res['empty_ret'] is False, '검색어가 없으면 아무것도 하지 않는다')
 
-check('run_preview', res['preview_ret'] is True and 'saddr=35.86000' in res['preview_src']
-      and '+to:' not in res['preview_src'], res['preview_src'])
+check('run_preview', res['preview_ret'] is True and res['preview_drawn'] is False,
+      '미리보기 자리에도 경로 지도가 뜬다')
 check('run_preview_badge', '분' in res['preview_badge'], res['preview_badge'])
 check('run_origin_param', res['origin_param'] == '35.86000,128.61000', res['origin_param'])
 check('run_origin_param_other', res['origin_param_other'] == '', '다른 검색어면 빈 값')
 check('run_badge_cleared', res['badge_cleared'] is True, '배지 지우기')
+
+check('run_pts_gps', json.loads(res['pts_gps']) == [{'lat':35.875,'lon':128.615},{'lat':35.88,'lon':128.62}],
+      res['pts_gps'])
+check('run_pts_trip', len(json.loads(res['pts_trip'])) == 4, '오늘 동선 3곳 + 목적지 (%s)' % res['pts_trip'])
+check('run_osrm_url', res['osrm_url'] ==
+      'https://router.project-osrm.org/route/v1/driving/128.61500,35.87500;128.62000,35.88000?overview=full&geometries=geojson',
+      res['osrm_url'])
+check('run_osrm_empty', res['osrm_empty'] == '', '점이 하나면 도로 경로 없음')
+check('run_draw', res['draw_ret'] is True and res['draw_polys'] == 2 and res['draw_dash'] == 1
+      and res['draw_green'] == 1, '점선 1 + 실선 1 (%s/%s)' % (res['draw_polys'], res['draw_green']))
+check('run_draw_dots', res['draw_dots'] == 3, '오늘 동선 동그라미 3 (%s)' % res['draw_dots'])
+check('run_draw_pins', res['draw_pins'] == 3 and '📍' in res['draw_start'] and '🚕' in res['draw_end'],
+      '출발·도착·거리 라벨 (%s)' % res['draw_pins'])
+check('run_draw_label', '약 ' in res['draw_label'] and '분' in res['draw_label'], res['draw_label'])
+check('run_draw_fit', res['draw_fit'] == 1, '화면을 경로에 맞춘다')
+check('run_show_box', res['show_ret'] is True and res['show_box'] is False and res['show_frame'] is True,
+      '경로 지도를 펴고 구글 지도는 접는다')
+check('run_show_fetch', res['show_fetch'] is True, 'OSRM 에 도로 경로를 묻는다')
+check('run_show_road', abs(float(res['show_road']) - 2184.9) < 1, '실측 2.2km (%s)' % res['show_road'])
+check('run_show_mins', res['show_mins'] == 3, '193초 → 약 3분')
+check('run_show_sub', '도로 약 2.2km' in res['show_sub'] and '(추정)' not in res['show_sub'],
+      '실측이면 (추정) 없이 (%s)' % res['show_sub'])
+check('run_show_badge', '2.2km' in res['show_badge'], res['show_badge'])
+check('run_show_line', res['show_line'] == 1, 'OSRM 선을 그린다')
+check('run_fb', res['fb_box'] is True and res['fb_frame'] is False
+      and res['fb_src'] == 'https://maps.google.com/maps?q=%EC%96%B4%EB%94%98%EA%B0%80&z=15&output=embed',
+      '목적지 좌표가 없으면 구글 지도 (%s)' % res['fb_src'])
+check('run_leave', res['leave_ret'] is True and res['leave_box'] is True and res['leave_frame'] is False,
+      '일반 지도로 돌아간다')
 
 # ======================================================================
 # ⑥ 버전 · 문법 · 같은 파일 · 공지
