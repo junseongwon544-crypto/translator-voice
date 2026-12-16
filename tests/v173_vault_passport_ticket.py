@@ -140,6 +140,9 @@ check('view_hotel_day1_js', 'v171HotelOfDay(1)' in func_src(html, 'v171ViewerPai
       '뷰어 4번째는 1일차 숙소 한 장')
 check('view_info_lines', 'id="v171SlidePassInfo"' in VIEW_MK and 'id="v171SlideTicketInfo"' in VIEW_MK,
       '여권·항공권 정보 줄')
+check('view_label_dict', "v171SlideEntry:{ko:'2 ·" in I18N and "v171SlideTicket:{ko:'3 ·" in I18N,
+      '사전 번호도 새 순서 (2=입국서류 · 3=항공권)')
+check('view_label_hotel1', "v171SlideHotel:{ko:'4 · 🏨 1일차" in I18N, '4번째 사전 문구도 1일차')
 
 # ======================================================================
 # ④ JS — AI 추출 · 저장 · 그리기 · 기본 3일차
