@@ -192,7 +192,7 @@ check('stay_ticket_fields', all(('id="%s"' % x) in STAY_B for x in
       '편명·날짜·출발·도착 + 저장')
 check('stay_hotel_tabs', 'id="vaultDayTabs"' in STAY_B and 'id="vaultHotelAddBtn"' in STAY_B
       and 'id="vaultHPrice"' in STAY_B and 'id="vaultHotels"' in STAY_B, '일자별 숙소 탭 · 저장 · 목록')
-check('stay_hotel_photo', 'id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)<' in STAY_B
+check('stay_hotel_photo', 'id="vaultDayPhotoBtn">📷 사진 등록<' in STAY_B
       and 'id="vaultDayPhotoInput"' in STAY_B and 'id="vaultHVoucherInput"' in STAY_B, '숙소 사진 AI 등록')
 check('stay_today', 'id="vaultToday"' in STAY_B and 'id="vaultTodayHead"' in STAY_B, '오늘의 숙소 (자동 연동)')
 check('stay_copy_in_card', 'id="vaultCardStayInfo"' not in STAY_B and 'id="v176HotelCopyRow"' in STAY_B

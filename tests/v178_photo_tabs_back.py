@@ -264,10 +264,19 @@ check('kt_qr_autosave', 'maybeAutoSaveEntryQr' in KTS and 'onPageFinished' in KT
       and 'entryQrCaptured' in KTS, 'QR 화면이 뜨면 자동으로 한 장 저장')
 check('kt_qr_capture_name', '전자입국신고 QR' in KTS, '저장 이름 = 전자입국신고 QR')
 check('kt_entry_title', 'else "🛂 전자입국신고"' in KTS, '인앱 브라우저 제목 기본값')
-check('css_copy_row3', 'grid-template-columns:repeat(3, minmax(0, 1fr))' in html
-      and 'white-space:nowrap' in html, '📋 호텔명 · 주소 · 전화번호 한 줄')
-check('mk_copy_short', '📋 호텔명' in html and '📋 주소' in html and '📋 전화번호' in html,
+check('css_copy_row3', 'grid-template-columns:repeat(4, minmax(0, 1fr))' in html
+      and 'white-space:nowrap' in html, '📋 호텔명 · 주소 · 전화 · 전체 네 개가 한 줄')
+check('mk_copy_short', '📋 호텔명' in html and '📋 주소' in html and '📋 전화' in html and '📋 전체' in html,
       '짧은 복사 버튼 글자')
+check('mk_photo_half', 'id="v178StayPhotoRow"' in html and 'class="p168btnrow v178halfrow"' in html
+      and 'id="vaultDayPhotoBtn">📷 사진 등록<' in html
+      and 'id="vaultHVoucherPickBtn">🖼️ 바우처 사진<' in html, '📷 사진 등록 · 🖼️ 바우처 사진 반반 한 줄')
+check('css_photo_half', '.v178halfrow > button{flex:1 1 0;width:50%' in html, '반반 너비')
+check('mk_hotel_save_short', 'id="vaultHotelAddBtn">💾 숙소 저장<' in html
+      and '💾 이 일차 숙소 저장' not in html, '💾 숙소 저장 (짧게)')
+check('i18n_hotel_save', "vaultHotelAddBtn:{ko:'💾 숙소 저장'" in html, '7개 국어 라벨')
+check('js_hotel_fold_after_save', "v176FoldSet('hotel', false)" in func_src(html, 'v169HotelAdd'),
+      '저장하면 직접 입력 칸은 접힌다')
 
 # =====================================================================
 # ⑩ 버전 · 자산 동기화

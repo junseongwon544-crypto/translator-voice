@@ -110,7 +110,7 @@ check('mk_vault_only_passport', 'id="vaultDayTabs"' not in VAULT_MK and 'id="vau
       '금고에는 호텔·항공권·입국서류 칸이 없다')
 check('mk_vault_go_entry', 'id="vaultGoEntryBtn"' in VAULT_MK, '금고 → 입국신고서·서류 열기 버튼')
 check('mk_day_tabs', 'id="vaultDayTabs"' in ENTRY_MK and 'id="vaultDayPhotoInput"' in ENTRY_MK
-      and 'id="vaultDayPhotoBtn"' in ENTRY_MK and '📷 사진 등록 (바우처·아고다 캡처)' in ENTRY_MK,
+      and 'id="vaultDayPhotoBtn"' in ENTRY_MK and '📷 사진 등록' in ENTRY_MK,
       '입국신고서 안 일차 탭 + 사진 등록 버튼')
 check('mk_price_field', 'id="vaultHPrice"' in ENTRY_MK and '결제 가격 (예: THB 2,450)' in ENTRY_MK,
       '결제 가격 입력칸 (입국신고서 안)')

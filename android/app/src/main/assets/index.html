@@ -2184,12 +2184,17 @@ window.addEventListener('unhandledrejection', function(e){
   /* 📋 숙소 등록 칸 안 복사 버튼 (2×2) */
   /* v178: 📋 호텔명 · 주소 · 전화 세 버튼이 한 줄에 나란히 (크기·여백·글씨를 줄였다)
      준 요청(2026-12-17): "숙소에 호텔명 주소 전화번호 아이콘 줄여서 한줄에 들어가게" */
-  #v176HotelCopyRow{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:5px;margin:2px 0 10px}
-  .v176copy{min-width:0;min-height:34px;padding:6px 4px;border:1px solid rgba(15,118,110,.28);border-radius:10px;
-    background:rgba(15,118,110,.10);color:#0f766e;font-family:inherit;font-size:10.5px;font-weight:900;
-    line-height:1.15;letter-spacing:-.4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v178 복사 버튼 4개를 한 줄에 (전체 복사도 전화 옆으로) — 글씨·여백을 줄여 줄바꿈 없이 */
+  #v176HotelCopyRow{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px;margin:2px 0 10px}
+  .v176copy{min-width:0;min-height:32px;padding:5px 2px;border:1px solid rgba(15,118,110,.28);border-radius:9px;
+    background:rgba(15,118,110,.10);color:#0f766e;font-family:inherit;font-size:9.5px;font-weight:900;
+    line-height:1.1;letter-spacing:-.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .v176copy:active{filter:brightness(.95)}
-  .v176copyall{grid-column:1 / -1;min-height:32px;font-size:11px;background:linear-gradient(135deg,#0f766e,#0891b2);border-color:transparent;color:#fff}
+  .v176copyall{grid-column:auto;min-height:32px;font-size:9.5px;background:linear-gradient(135deg,#0f766e,#0891b2);border-color:transparent;color:#fff}
+  /* v178 사진 등록 · 바우처 사진 — 반반 한 줄 */
+  .v178halfrow{display:flex;gap:6px;margin:6px 0 0}
+  .v178halfrow > button{flex:1 1 0;width:50%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:12px;padding:9px 4px}
   html[data-theme="dark"] .v176copy{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.32);color:#5eead4}
   html[data-theme="dark"] .v176copyall{background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;border-color:transparent}
   /* ==== /v176 css ==== */
@@ -3398,17 +3403,18 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="v176HotelCopyRow" class="v176copyrow">
         <button type="button" class="v176copy" id="v176CopyName">📋 호텔명</button>
         <button type="button" class="v176copy" id="v176CopyAddr">📋 주소</button>
-        <button type="button" class="v176copy" id="v176CopyPhone">📋 전화번호</button>
-        <button type="button" class="v176copy v176copyall" id="v176CopyAll">📋 전체 복사</button>
+        <button type="button" class="v176copy" id="v176CopyPhone">📋 전화</button>
+        <button type="button" class="v176copy v176copyall" id="v176CopyAll">📋 전체</button>
       </div>
       <div class="p169form">
-        <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)</button>
+        <!-- v178: 📷 사진 등록(반) · 🖼️ 바우처 사진(반) — 한 줄에 반반 -->
+        <div class="p168btnrow v178halfrow" id="v178StayPhotoRow">
+          <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록</button>
+          <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
+        </div>
         <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
         <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
         <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
-        <div class="p168btnrow">
-          <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
-        </div>
         <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
         <!-- ==== v176 🏨 직접 입력칸은 접어 둔다 — ▾ 를 누르거나 바우처 사진을 올리면 펄쳐진다 ==== -->
         <button type="button" class="v176fold" id="v176HotelFold" aria-expanded="false" aria-controls="v176HotelForm"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx" id="v176HotelFoldTx">직접 입력 / 수정</span></button>
@@ -3421,7 +3427,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="p168field"><input id="vaultHAddr" type="text" autocomplete="off" placeholder="영문 주소 (예: 300 Sukhumvit Rd, Bangkok)"><button type="button" class="p168copy" data-v169copy="vaultHAddr">📋</button></div>
         <div class="p168field"><input id="vaultHPhone" type="tel" autocomplete="off" placeholder="전화번호 (예: +66 2 123 4567)"><button type="button" class="p168copy" data-v169copy="vaultHPhone">📋</button></div>
         <div class="p168field"><input id="vaultHPrice" type="text" autocomplete="off" placeholder="결제 가격 (예: THB 2,450)"></div>
-        <button type="button" class="p168primary" id="vaultHotelAddBtn">💾 이 일차 숙소 저장</button>
+        <button type="button" class="p168primary" id="vaultHotelAddBtn">💾 숙소 저장</button>
         </div>
       </div>
       <div id="vaultHotels" class="p169hotels"></div>
@@ -4995,7 +5001,7 @@ window.addEventListener('unhandledrejection', function(e){
     vaultViewBtn:{ko:'🔍 크게 보기', en:'🔍 View large', ja:'🔍 大きく見る', zh:'🔍 放大查看', th:'🔍 ดูขนาดใหญ่', vi:'🔍 Xem lớn', es:'🔍 Ver grande'},
     vaultDelBtn:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Borrar'},
     vaultHVoucherPickBtn:{ko:'🖼️ 바우처 사진', en:'🖼️ Voucher photo', ja:'🖼️ バウチャー写真', zh:'🖼️ 凭证照片', th:'🖼️ รูปบัตร', vi:'🖼️ Ảnh voucher', es:'🖼️ Foto del vale'},
-    vaultHotelAddBtn:{ko:'💾 이 일차 숙소 저장', en:'💾 Save this day hotel', ja:'💾 この日の宿を保存', zh:'💾 保存这一天的酒店', th:'💾 บันทึกที่พักวันนี้', vi:'💾 Lưu khách sạn ngày này', es:'💾 Guardar el hotel de este día'},
+    vaultHotelAddBtn:{ko:'💾 숙소 저장', en:'💾 Save hotel', ja:'💾 宿を保存', zh:'💾 保存酒店', th:'💾 บันทึกที่พัก', vi:'💾 Lưu khách sạn', es:'💾 Guardar hotel'},
     allPassportHead:{ko:'① 🛂 여권 사본', en:'① 🛂 Passport copy', ja:'① 🛂 パスポート写し', zh:'① 🛂 护照复印件', th:'① 🛂 สำเนาพาสปอร์ต', vi:'① 🛂 Bản hộ chiếu', es:'① 🛂 Copia del pasaporte'},
     allEticketHead:{ko:'③ 🎫 E-티켓', en:'③ 🎫 E-ticket', ja:'③ 🎫 Eチケット', zh:'③ 🎫 电子机票', th:'③ 🎫 ตั๋วอิเล็กทรอนิกส์', vi:'③ 🎫 Vé điện tử', es:'③ 🎫 Billete electrónico'},
     allHotelCopyBtn:{ko:'📋 복사', en:'📋 Copy', ja:'📋 コピー', zh:'📋 复制', th:'📋 คัดลอก', vi:'📋 Sao chép', es:'📋 Copiar'},
@@ -5042,7 +5048,7 @@ window.addEventListener('unhandledrejection', function(e){
     v169VoucherAdd:{ko:'바우처 넣기', en:'Add voucher', ja:'バウチャーを入れる', zh:'添加凭证', th:'เพิ่มบัตร', vi:'Thêm voucher', es:'Añadir vale'},
     v169VoucherNone:{ko:'바우처 사진 (선택) · 폰 안에만 저장돼요', en:'Voucher photo (optional) · kept only on your phone', ja:'バウチャー写真（任意）· スマホの中だけに保存', zh:'凭证照片（可选）· 只保存在手机里', th:'รูปบัตร (ไม่บังคับ) · เก็บในเครื่องเท่านั้น', vi:'Ảnh voucher (tùy chọn) · chỉ lưu trong máy', es:'Foto del vale (opcional) · solo en tu teléfono'},
     vaultEntryDocsHead:{ko:'🛂 입국신고서 QR · 문서 저장', en:'🛂 Arrival QR · document storage', ja:'🛂 入国QR・書類の保存', zh:'🛂 入境QR·文件保存', th:'🛂 เก็บ QR · เอกสารขาเข้า', vi:'🛂 Lưu QR · tài liệu nhập cảnh', es:'🛂 Guardar QR · documentos de entrada'},
-    v171PhotoRegBtn:{ko:'📷 사진 등록 (바우처·아고다 캡처)', en:'📷 Add photo (voucher / Agoda screenshot)', ja:'📷 写真を登録（バウチャー・Agodaキャプチャ）', zh:'📷 添加照片（凭证·Agoda截图）', th:'📷 ลงทะเบียนรูป (บัตร·ภาพหน้าจอ Agoda)', vi:'📷 Thêm ảnh (voucher · ảnh chụp Agoda)', es:'📷 Registrar foto (vale · captura de Agoda)'},
+    v171PhotoRegBtn:{ko:'📷 사진 등록', en:'📷 Add photo', ja:'📷 写真を登録', zh:'📷 添加照片', th:'📷 ลงทะเบียนรูป', vi:'📷 Thêm ảnh', es:'📷 Registrar foto'},
     v171EntryPickBtn:{ko:'📷/🖼️ QR·문서 올리기', en:'📷/🖼️ Upload QR / document', ja:'📷/🖼️ QR・書類をアップロード', zh:'📷/🖼️ 上传QR/文件', th:'📷/🖼️ อัปโหลด QR · เอกสาร', vi:'📷/🖼️ Tải QR / tài liệu lên', es:'📷/🖼️ Subir QR / documento'},
     v171EntryNote:{ko:'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요', en:'Add a QR screenshot or document and the title and memo are recognized automatically', ja:'QRキャプチャや書類を入れると、タイトル・メモを自動で読み取ります', zh:'添加QR截图或文件后，会自动识别标题和备注', th:'เพิ่มภาพหน้าจอ QR หรือเอกสาร ระบบจะอ่านชื่อและบันทึกให้อัตโนมัติ', vi:'Thêm ảnh chụp QR hoặc tài liệu, tiêu đề và ghi chú sẽ được nhận dạng tự động', es:'Añade una captura de QR o un documento y se reconocen solos el título y la nota'},
     v171HPricePh:{ko:'결제 가격 (예: THB 2,450)', en:'Paid price (e.g. THB 2,450)', ja:'支払価格（例 THB 2,450）', zh:'支付价格（例 THB 2,450）', th:'ราคาที่ชำระ (เช่น THB 2,450)', vi:'Giá đã thanh toán (ví dụ THB 2,450)', es:'Precio pagado (ej. THB 2,450)'},
@@ -5298,8 +5304,8 @@ window.addEventListener('unhandledrejection', function(e){
     v176EntryAppTip:{ko:'📱 앱에서는 사이트가 이 화면 안에서 열리고, QR·PDF를 내려받으면 아래 입국신고서 서류 칸에 자동으로 저장돼요', en:'📱 In the app the site opens inside this screen — a QR or PDF you download is saved to the arrival documents below', ja:'📱 アプリではこの画面の中で開きます — QR・PDFをダウンロードすると下の入国書類に自動保存されます', zh:'📱 应用内会在本页打开网站 — 下载的 QR／PDF 会自动保存到下面的入境文件', th:'📱 ในแอปจะเปิดเว็บไซต์ในหน้านี้ — ดาวน์โหลด QR หรือ PDF แล้วจะบันทึกในเอกสารเข้าเมืองด้านล่างอัตโนมัติ', vi:'📱 Trong ứng dụng trang mở ngay tại màn hình này — QR hoặc PDF tải về được lưu vào giấy tờ nhập cảnh bên dưới', es:'📱 En la app el sitio se abre dentro de esta pantalla: el QR o PDF que descargues se guarda en los documentos de abajo'},
     v176CopyName:{ko:'📋 호텔명', en:'📋 Hotel', ja:'📋 ホテル名', zh:'📋 酒店名', th:'📋 โรงแรม', vi:'📋 Khách sạn', es:'📋 Hotel'},
     v176CopyAddr:{ko:'📋 주소', en:'📋 Address', ja:'📋 住所', zh:'📋 地址', th:'📋 ที่อยู่', vi:'📋 Địa chỉ', es:'📋 Dirección'},
-    v176CopyPhone:{ko:'📋 전화번호', en:'📋 Phone', ja:'📋 電話番号', zh:'📋 电话', th:'📋 เบอร์โทร', vi:'📋 Điện thoại', es:'📋 Teléfono'},
-    v176CopyAll:{ko:'📋 전체 복사', en:'📋 Copy all', ja:'📋 すべてコピー', zh:'📋 全部复制', th:'📋 คัดลอกทั้งหมด', vi:'📋 Sao chép tất cả', es:'📋 Copiar todo'},
+    v176CopyPhone:{ko:'📋 전화', en:'📋 Phone', ja:'📋 電話', zh:'📋 电话', th:'📋 โทร', vi:'📋 ĐT', es:'📋 Tel.'},
+    v176CopyAll:{ko:'📋 전체', en:'📋 All', ja:'📋 全部', zh:'📋 全部', th:'📋 ทั้งหมด', vi:'📋 Tất cả', es:'📋 Todo'},
     v176CopyEmpty:{ko:'📋 복사할 숙소 정보가 없어요 · 먼저 숙소를 등록해 주세요', en:'📋 No hotel details to copy yet · register the hotel first', ja:'📋 コピーする宿情報がありません · 先に宿を登録してください', zh:'📋 没有可复制的住宿信息 · 请先登记住宿', th:'📋 ยังไม่มีข้อมูลที่พักให้คัดลอก · ลงทะเบียนที่พักก่อน', vi:'📋 Chưa có thông tin khách sạn để sao chép · hãy đăng ký khách sạn trước', es:'📋 Aún no hay datos del hotel · registra el hotel primero'},
     v176CopyDone:{ko:'📋 복사했어요', en:'📋 Copied', ja:'📋 コピーしました', zh:'📋 已复制', th:'📋 คัดลอกแล้ว', vi:'📋 Đã sao chép', es:'📋 Copiado'},
     v176CopyFail:{ko:'📋 복사하지 못했어요 · 길게 눌러 직접 복사해 주세요', en:'📋 Could not copy · press and hold to copy', ja:'📋 コピーできませんでした · 長押しでコピーしてください', zh:'📋 复制失败 · 请长按复制', th:'📋 คัดลอกไม่สำเร็จ · กดค้างเพื่อคัดลอก', vi:'📋 Không sao chép được · nhấn giữ để sao chép', es:'📋 No se pudo copiar · mantén pulsado para copiar'},
@@ -24843,6 +24849,9 @@ window.addEventListener('unhandledrejection', function(e){
       v169ClearForm();
       v169ApplyToday();
       v169VaultPaint();
+      // v178: 저장하면 펼쳐 두었던 직접 입력/수정 칸은 자동으로 접는다
+      //   (준 요청 2026-12-17: "저장 하면 직접 입력 타이핑하는 칸은 안보이게")
+      try{ if(typeof v176FoldSet === 'function') v176FoldSet('hotel', false); }catch(eF){}
       v169Toast(v169T('v169HotelAdded', '💾 숙소를 저장했어요 · 오늘 날짜면 자동으로 오늘 숙소가 돼요'));
       try{ if(typeof v171AfterHotelSave === 'function') v171AfterHotelSave(rec); }catch(eV){}
     }
@@ -25855,7 +25864,7 @@ window.addEventListener('unhandledrejection', function(e){
     function ph(id, key, dflt){ var e = v171El(id); if(e) e.placeholder = v171T(key, dflt); }
     txt('vaultEntryDocsHead', 'vaultEntryDocsHead', '🛂 입국신고서 QR · 문서 저장');
     txt('vaultAllNote', 'vaultAllNote', '여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요');
-    txt('vaultDayPhotoBtn', 'v171PhotoRegBtn', '📷 사진 등록 (바우처·아고다 캡처)');
+    txt('vaultDayPhotoBtn', 'v171PhotoRegBtn', '📷 사진 등록');
     txt('vaultEntryDocPickBtn', 'v171EntryPickBtn', '📷/🖼️ QR·문서 올리기');
     txt('vaultEntryDocCamBtn', 'v174EntryCamBtn', '📷 QR·문서 바로 찍기');
     txt('vaultEntryDocNote', 'v171EntryNote', 'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요');

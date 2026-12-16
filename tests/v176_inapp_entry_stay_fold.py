@@ -197,12 +197,12 @@ print('\n[③ 📋 숙소 복사 통합]')
 check('dup_card_gone', 'id="vaultCardStayInfo"' not in STAY_MK and 'id="lodgName"' not in STAY_MK
       and 'id="entrySaveBtn"' not in STAY_MK, '내 숙소 정보 · 복사 카드 삭제')
 check('copy_row_in_card', 'id="v176HotelCopyRow"' in HOTEL_MK, '복사 버튼은 숙소 등록 칸 안')
-check('copy_labels', all(x in HOTEL_MK for x in ['📋 호텔명', '📋 주소', '📋 전화번호', '📋 전체 복사']),
-      'v178: 호텔명 · 주소 · 전화번호 (한 줄) + 전체 복사')
+check('copy_labels', all(x in HOTEL_MK for x in ['📋 호텔명', '📋 주소', '📋 전화', '📋 전체']),
+      'v178: 호텔명 · 주소 · 전화 · 전체 (한 줄에 네 개)')
 check('copy_order', 0 <= h_copy < HOTEL_MK.find('id="vaultDayPhotoBtn"'), '사진 등록 위 = 복사 줄')
-check('css_copy', 'grid-template-columns:repeat(3, minmax(0, 1fr))' in CSS
-      and '.v176copyall{grid-column:1 / -1' in CSS and 'white-space:nowrap' in CSS,
-      'v178: 세 버튼이 한 줄 + 전체 복사는 아래 한 줄')
+check('css_copy', 'grid-template-columns:repeat(4, minmax(0, 1fr))' in CSS
+      and '.v176copyall{grid-column:auto' in CSS and 'white-space:nowrap' in CSS,
+      'v178: 복사 버튼 네 개가 한 줄')
 check('js_copy', 'function v176CopyHotel(' in V176_BLOCK and "parts.join('\\n')" in V176_BLOCK,
       '전체 복사 = 호텔명·주소·전화 줄바꿈')
 check('js_copy_wired', all(("on('%s'" % x) in V176_BLOCK for x in
@@ -248,8 +248,8 @@ for k in NEW_KEYS:
 check('i18n_fold_ko', langs_of('v176TicketFold').get('ko') == '직접 입력 / 수정', langs_of('v176TicketFold').get('ko'))
 check('i18n_copy_ko', langs_of('v176CopyName').get('ko') == '📋 호텔명'
       and langs_of('v176CopyAddr').get('ko') == '📋 주소'
-      and langs_of('v176CopyPhone').get('ko') == '📋 전화번호'
-      and langs_of('v176CopyAll').get('ko') == '📋 전체 복사', 'v178: 짧은 복사 문구')
+      and langs_of('v176CopyPhone').get('ko') == '📋 전화'
+      and langs_of('v176CopyAll').get('ko') == '📋 전체', 'v178: 짧은 복사 문구')
 check('applier', all(("txt('%s', '%s')" % (k, k)) in html for k in
       ['v176EntryAppTip', 'v176CopyName', 'v176CopyAddr', 'v176CopyPhone', 'v176CopyAll'])
       and "txt('v176TicketFoldTx', 'v176TicketFold')" in html and "txt('v176HotelFoldTx', 'v176TicketFold')" in html,
