@@ -95,6 +95,18 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- v181 🐝 바탕화면 위 미니 번역 팝업 카드 — 위젯의 🎤 버튼을 누르면 메인 앱을 통째로 열지 않고
+             바탕화면 위에 반투명 다이얼로그(둥근 카드)만 바로 띄운다. 최근 앱 목록에는 남기지 않는다 -->
+        <activity
+            android:name=".WidgetMiniTranslateActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/widget_quick_title"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WidgetMiniTranslate" />
+
         <!-- v165 🐝 June bee 빠른 번역 — 홈 화면 수동 모드 위젯
              · 🎤 내 말 / 🎤 상대 말을 누르면 MainActivity 가 EXTRA_WIDGET_MIC("left"|"right") 로 열려
                페이지 부팅 뒤 window.jbWidgetStartMic(side) 가 그쪽 수동 모드 마이크를 바로 켠다 -->

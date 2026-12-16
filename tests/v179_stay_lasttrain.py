@@ -2,7 +2,7 @@
 """v179 검사 — ① 🚇 숙소 막차 목적지 = 오늘의 숙소 자동 (수동 입력·📍 현재 위치를 숙소로 버튼 제거)
             ② 🏨 일차 탭 꾹 누르기(약 500~550ms 롱프레스) → 그 일차를 오늘의 숙소로 지정
                · 짧은 탭은 그대로 그 일차 보기 · 토스트 + 📌 오늘 배지 · 막차 창 열려 있으면 목적지 즉시 갱신
-            ③ versionCode 179 / versionName 1.8.0 동기화
+            ③ versionCode 179 / versionName 1.8.1 동기화
 
   python3 tests/v179_stay_lasttrain.py [index.html 경로]
 """
@@ -994,12 +994,12 @@ check('run_apcode', res['f_apcode'] == ['ICN', 'BKK', 'BKK', 'ICN', 'XYZ', 'ICN'
 # ④ 버전 · 문법 · 동기화
 # =====================================================================
 print('\n[④ 버전 · 문법 · 동기화]')
-check('ver_code', 'versionCode = 180' in GRADLE, 'versionCode 179')
-check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.8.0')
-check('ver_footer', '<div class="footver">June bee Version 1.8.0</div>' in html
-      and 'June bee Version 1.7.8' not in html, '푸터 1.8.0')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.0' in html, '여행비서 격자 버전 표기 1.8.0')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.0'" in html, 'appVersion 사전 1.8.0')
+check('ver_code', 'versionCode = 181' in GRADLE, 'versionCode 179')
+check('ver_name', 'versionName = "1.8.1"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.1</div>' in html
+      and 'June bee Version 1.7.8' not in html, '푸터 1.8.1')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.1' in html, '여행비서 격자 버전 표기 1.8.1')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.1'" in html, 'appVersion 사전 1.8.1')
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 bad_syn = 0
 for b in blocks_js:

@@ -21,7 +21,11 @@ import android.widget.RemoteViews
  *       - EXTRA_WIDGET_ACTION = "airport" 로 MainActivity 를 열고 → window.jbWidgetOpenAirport()
  *         → 🛫 공항 혼잡도 · 내 비행기(#airportModal) 창이 바로 열린다 (내 비행기 지연·게이트 확인)
  *       - 두 마이크 버튼은 그대로 (수동 모드 위젯)
- *   · 버튼 글자는 앱에서 고른 지금 언어를 그대로 따라간다 (예: "🇰🇷 한국어 🎤" / "🇹🇭 태국어 🎤").
+ *   · v181(2026-12-17): 한 카드 안에 최근 번역 원문(예: 한국어) / 번역문(예: 영어)을 위아래로 같이 보여 주고,
+ *     그 아래 🎤 언어 버튼 두 개를 둔다. 버튼을 누르면 메인 앱을 통째로 열지 않고 바탕화면 위에
+ *     WidgetMiniTranslateActivity 미니 번역 팝업 카드가 바로 떠서 듣기 → 번역 → 읽기까지 끝낸다.
+ *     번역이 끝나면 saveRecent() 로 최근 원문·번역문을 저장해 위젯 카드에 바로 함께 표시한다.
+ *   · 버튼 글자는 앱에서 고른 지금 언어를 그대로 따라간다 (예: "🇰🇷 한국어" / "🇺🇸 영어").
  *     페이지가 언어를 바꿀 때마다 JsBridge.updateWidgetLangs(left, right) → saveLangs() → 위젯 다시 그리기.
  *   · 앱이 이미 떠 있으면 launchMode=singleTop 이라 onNewIntent 로 들어가 곧바로 마이크가 켜진다.
  *
@@ -60,13 +64,26 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** ✈️ 공항 · 비행기 버튼이 쓰는 액션 */
         const val ACTION_OPEN_AIRPORT = "com.junseongwon.translatorvoice.action.OPEN_AIRPORT"
 
+        /** v181: 미니 번역 팝업 카드(WidgetMiniTranslateActivity)가 읽는 extra — "left" / "right" */
+        const val EXTRA_MINI_SIDE = "widget_mic_side"
+
         const val PREFS = "jb_widget_prefs"
         const val KEY_LEFT = "left_label"
         const val KEY_RIGHT = "right_label"
+        /** v181: 버튼 이름표와 함께 저장하는 언어 코드 (ko / en / th …) */
+        const val KEY_LEFT_CODE = "left_code"
+        const val KEY_RIGHT_CODE = "right_code"
+        /** v181: 위젯 카드에 위아래로 같이 보여 줄 최근 번역 (원문 · 번역문 · 각 언어 이름표) */
+        const val KEY_RECENT_SRC = "recent_src"
+        const val KEY_RECENT_TGT = "recent_tgt"
+        const val KEY_RECENT_SRC_LABEL = "recent_src_label"
+        const val KEY_RECENT_TGT_LABEL = "recent_tgt_label"
 
-        /** 앱을 아직 한 번도 안 켰을 때 보이는 기본 이름표 */
+        /** 앱을 아직 한 번도 안 켰을 때 보이는 기본 이름표 — v181: 한국어 / 영어 */
         const val DEFAULT_LEFT = "🇰🇷 한국어"
-        const val DEFAULT_RIGHT = "🇹🇭 태국어"
+        const val DEFAULT_RIGHT = "🇺🇸 영어"
+        const val DEFAULT_LEFT_CODE = "ko"
+        const val DEFAULT_RIGHT_CODE = "en"
 
         private const val REQ_LEFT = 10
         private const val REQ_RIGHT = 11
@@ -81,12 +98,23 @@ class QuickTranslateWidget : AppWidgetProvider() {
         fun rightLabel(context: Context): String =
             prefs(context).getString(KEY_RIGHT, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_RIGHT
 
-        /** 버튼 하나의 PendingIntent — 앱을 열면서 어느 쪽 마이크인지 함께 넘긴다 */
+        fun leftCode(context: Context): String =
+            prefs(context).getString(KEY_LEFT_CODE, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_LEFT_CODE
+
+        fun rightCode(context: Context): String =
+            prefs(context).getString(KEY_RIGHT_CODE, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_RIGHT_CODE
+
+        /**
+         * v181: 버튼 하나의 PendingIntent — 메인 앱(MainActivity)을 통째로 열지 않고
+         * 바탕화면 위에 작은 미니 번역 팝업 카드(WidgetMiniTranslateActivity)만 바로 띄운다.
+         * 어느 쪽 언어로 들을지("left"|"right")를 함께 넘긴다.
+         */
         private fun micIntent(context: Context, side: String, reqCode: Int): PendingIntent {
-            val intent = Intent(context, MainActivity::class.java).apply {
+            val intent = Intent(context, WidgetMiniTranslateActivity::class.java).apply {
                 action = ACTION_QUICK_MIC
                 putExtra(EXTRA_WIDGET_MIC, side)
-                // 홈 화면에서 누르면 '새 작업'이 아니라 이미 떠 있는 앱을 그대로 쓴다 (onNewIntent)
+                putExtra(EXTRA_MINI_SIDE, side)
+                // 홈 화면 위에 새 작업으로 띄우고, 최근 앱 목록에는 남기지 않는다
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             }
             return PendingIntent.getActivity(
@@ -115,12 +143,28 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** 지금 언어 이름표로 카드 한 장을 그린다 */
         fun buildViews(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_translate)
-            // 버튼 글자 = 언어 이름 + 마이크 (예: 🇰🇷 한국어 🎤)
-            val left = leftLabel(context) + " 🎤"
-            val right = rightLabel(context) + " 🎤"
+            // 버튼 글자 = 마이크 + 언어 이름 (v181: 🎤 🇰🇷 한국어 / 🎤 🇺🇸 영어)
+            val left = "🎤 " + leftLabel(context)
+            val right = "🎤 " + rightLabel(context)
             views.setTextViewText(R.id.widgetLeftBtn, left)
             views.setTextViewText(R.id.widgetRightBtn, right)
             views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_quick_title))
+            // v181: 한 카드 안에 최근 번역 원문(위) / 번역문(아래)을 함께 보여 준다
+            val p = prefs(context)
+            val src = p.getString(KEY_RECENT_SRC, null)?.takeIf { it.isNotBlank() }
+            val tgt = p.getString(KEY_RECENT_TGT, null)?.takeIf { it.isNotBlank() }
+            val srcLabel = p.getString(KEY_RECENT_SRC_LABEL, null)?.takeIf { it.isNotBlank() } ?: leftLabel(context)
+            val tgtLabel = p.getString(KEY_RECENT_TGT_LABEL, null)?.takeIf { it.isNotBlank() } ?: rightLabel(context)
+            views.setTextViewText(R.id.widgetSrcLang, srcLabel)
+            views.setTextViewText(R.id.widgetTgtLang, tgtLabel)
+            views.setTextViewText(
+                R.id.widgetSrcText,
+                src ?: context.getString(R.string.widget_quick_empty_src)
+            )
+            views.setTextViewText(
+                R.id.widgetTgtText,
+                tgt ?: context.getString(R.string.widget_quick_empty_tgt)
+            )
             views.setOnClickPendingIntent(
                 R.id.widgetLeftBtn, micIntent(context, "left", REQ_LEFT)
             )
@@ -155,6 +199,40 @@ class QuickTranslateWidget : AppWidgetProvider() {
             } catch (e: Exception) {
                 // 위젯이 없거나 매니저가 없으면 아무 것도 하지 않는다
             }
+        }
+
+        /** v181: 앱에서 고른 언어 코드(ko/en/th …)를 저장한다 — 미니 팝업의 듣기·번역·읽기에 쓴다 */
+        fun saveCodes(context: Context, left: String?, right: String?) {
+            try {
+                val ed = prefs(context).edit()
+                val l = (left ?: "").trim()
+                val r = (right ?: "").trim()
+                if (l.isNotEmpty()) ed.putString(KEY_LEFT_CODE, l)
+                if (r.isNotEmpty()) ed.putString(KEY_RIGHT_CODE, r)
+                ed.apply()
+            } catch (e: Exception) {
+                // 저장이 안 돼도 기본 언어 코드로 계속 동작한다
+            }
+            refresh(context)
+        }
+
+        /** v181: 미니 팝업에서 번역이 끝나면 최근 원문·번역문을 저장해 위젯 카드에 함께 보여 준다 */
+        fun saveRecent(context: Context, src: String?, tgt: String?, srcLabel: String?, tgtLabel: String?) {
+            try {
+                val ed = prefs(context).edit()
+                val s = (src ?: "").trim()
+                val t = (tgt ?: "").trim()
+                if (s.isNotEmpty()) ed.putString(KEY_RECENT_SRC, s)
+                if (t.isNotEmpty()) ed.putString(KEY_RECENT_TGT, t)
+                val sl = (srcLabel ?: "").trim()
+                val tl = (tgtLabel ?: "").trim()
+                if (sl.isNotEmpty()) ed.putString(KEY_RECENT_SRC_LABEL, sl)
+                if (tl.isNotEmpty()) ed.putString(KEY_RECENT_TGT_LABEL, tl)
+                ed.apply()
+            } catch (e: Exception) {
+                // 저장이 안 돼도 팝업 자체는 그대로 동작한다
+            }
+            refresh(context)
         }
 
         /** 앱에서 언어를 바꿨을 때 — 이름표를 저장하고 위젯을 바로 다시 그린다 */

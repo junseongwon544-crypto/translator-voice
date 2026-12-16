@@ -7,7 +7,7 @@
                읽은 문장과 3.5초 안에 70% 이상 닮으면 버린다 (JS + MainActivity.kt)
             ⑤ 🧳 비서 기본 — 앱 첫 화면이 비서, 오른쪽으로 밀면 번역기
             ⑥ 🔒 서류 금고 → 🔒 여권 정보 (7개 국어)
-            ⑦ versionCode 180 / versionName 1.8.0 · 3파일 동일 · 문법
+            ⑦ versionCode 180 / versionName 1.8.1 · 3파일 동일 · 문법
 
   python3 tests/v180_float_notice_btn.py [index.html 경로]
 """
@@ -291,12 +291,12 @@ check('vault_keep_id', 'id="hubVaultBtn"' in AI_MK and 'id="vaultModal"' in html
 # ⑦ 버전 · 자산 동기화 · 문법
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 180' in GRADLE, 'versionCode 180')
-check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.8.0')
-check('ver_footer', '<div class="footver">June bee Version 1.8.0</div>' in html
-      and 'June bee Version 1.7.9' not in html, '푸터 1.8.0')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.0' in html, '여행비서 버전 표기')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.0'" in html, 'appVersion 사전')
+check('ver_code', 'versionCode = 181' in GRADLE, 'versionCode 180')
+check('ver_name', 'versionName = "1.8.1"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.1</div>' in html
+      and 'June bee Version 1.7.9' not in html, '푸터 1.8.1')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.1' in html, '여행비서 버전 표기')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.1'" in html, 'appVersion 사전')
 check('ver_notice', 'June bee v180 업데이트' in html and html.count('June bee v180') >= 7, '공지 v180 (7개 국어)')
 if os.path.exists(ASSETS):
     a = open(ASSETS, encoding='utf-8').read()

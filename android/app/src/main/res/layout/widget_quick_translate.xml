@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v165 🐝 June bee 빠른 번역 위젯 — 둥근 카드 하나에 큰 버튼 두 개
-     v166: 그 아래 작은 줄에 ✈️ 공항 · 비행기 (공항 혼잡도 · 내 비행기 지연/게이트 창을 바로 연다) -->
+<!-- v165 🐝 June bee 빠른 번역 위젯 — 둥근 카드 하나에 버튼 두 개
+     v166: 그 아래 작은 줄에 ✈️ 공항 · 비행기 (공항 혼잡도 · 내 비행기 지연/게이트 창을 바로 연다)
+     v181: 한 카드 안에 최근 번역 원문(예: 한국어) / 번역문(예: 영어)을 위아래로 같이 보여 주고
+           그 아래 🎤 한국어 · 🎤 영어 버튼 → 바탕화면 위 미니 번역 팝업 카드 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -18,36 +20,104 @@
         android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end"
-        android:paddingBottom="8dp" />
+        android:paddingBottom="6dp" />
 
-    <TextView
-        android:id="@+id/widgetLeftBtn"
+    <!-- v181: 최근 번역 — 원문(위) / 번역문(아래)을 한 카드 안에 같이 표기 -->
+    <LinearLayout
+        android:id="@+id/widgetResultBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="46dp"
-        android:gravity="center"
-        android:text="@string/widget_quick_left"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:background="@drawable/widget_btn_bg" />
+        android:orientation="vertical"
+        android:background="@drawable/widget_result_bg"
+        android:paddingLeft="9dp"
+        android:paddingRight="9dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp">
 
-    <TextView
-        android:id="@+id/widgetRightBtn"
+        <TextView
+            android:id="@+id/widgetSrcLang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_quick_src_tag"
+            android:textColor="#8A8F99"
+            android:textSize="10sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/widgetSrcText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:text="@string/widget_quick_empty_src"
+            android:textColor="#16181D"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/widgetTgtLang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/widget_quick_tgt_tag"
+            android:textColor="#8A8F99"
+            android:textSize="10sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/widgetTgtText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:text="@string/widget_quick_empty_tgt"
+            android:textColor="#1B4FD8"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- v181: 수동 모드 🎤 한국어 / 🎤 영어 — 누르면 바탕화면 위 미니 번역 팝업 카드가 바로 뜬다 -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="46dp"
         android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="@string/widget_quick_right"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:background="@drawable/widget_btn_bg" />
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widgetLeftBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="46dp"
+            android:gravity="center"
+            android:text="@string/widget_quick_left"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:background="@drawable/widget_btn_bg" />
+
+        <TextView
+            android:id="@+id/widgetRightBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="8dp"
+            android:minHeight="46dp"
+            android:gravity="center"
+            android:text="@string/widget_quick_right"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:background="@drawable/widget_btn_bg" />
+    </LinearLayout>
 
     <!-- v166 ✈️ 공항 · 비행기 — 두 마이크 버튼은 그대로 두고 아래에 작은 줄로 한 칸 더 -->
     <TextView

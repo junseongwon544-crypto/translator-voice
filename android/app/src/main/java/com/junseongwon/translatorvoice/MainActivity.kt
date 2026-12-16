@@ -1834,6 +1834,33 @@ class MainActivity : Activity() {
             false
         }
 
+        /**
+         * v181: 위젯 버튼 이름표와 함께 언어 코드(ko/en/th …)도 저장한다.
+         * 바탕화면 위 미니 번역 팝업(WidgetMiniTranslateActivity)이 듣기·번역·읽기에 쓴다.
+         * 페이지 v165WidgetSync → AND.updateWidgetCodes(leftCode, rightCode).
+         */
+        @JavascriptInterface
+        fun updateWidgetCodes(leftCode: String?, rightCode: String?): Boolean = try {
+            ui.post { QuickTranslateWidget.saveCodes(this@MainActivity, leftCode, rightCode) }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "updateWidgetCodes: ${e.message}")
+            false
+        }
+
+        /**
+         * v181: 앱에서 번역이 끝나면 위젯 카드에 최근 원문·번역문을 함께 보여 준다.
+         * 페이지 v165WidgetRecent → AND.updateWidgetRecent(src, tgt, srcLabel, tgtLabel).
+         */
+        @JavascriptInterface
+        fun updateWidgetRecent(src: String?, tgt: String?, srcLabel: String?, tgtLabel: String?): Boolean = try {
+            ui.post { QuickTranslateWidget.saveRecent(this@MainActivity, src, tgt, srcLabel, tgtLabel) }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "updateWidgetRecent: ${e.message}")
+            false
+        }
+
         @JavascriptInterface
         fun ttsAvailable(): Boolean = ttsReady
 

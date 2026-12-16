@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- v165 🐝 June bee 빠른 번역 위젯 정보
-     · minWidth 180dp / minHeight 110dp — 카드 하나(버튼 두 개)가 들어가는 최소 크기
+     · v181: minWidth 220dp / minHeight 180dp — 최근 번역 원문·번역문 + 🎤 버튼 두 개 + ✈️ 공항 줄이 들어가는 크기
+       (targetCellWidth 3 / targetCellHeight 3)
      · updatePeriodMillis 0 — 스스로 갱신하지 않는다 (언어를 바꿀 때 앱이 바로 다시 그린다) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="180dp"
-    android:minHeight="110dp"
+    android:minWidth="220dp"
+    android:minHeight="180dp"
     android:targetCellWidth="3"
-    android:targetCellHeight="2"
+    android:targetCellHeight="3"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_quick_translate"
     android:resizeMode="horizontal|vertical"

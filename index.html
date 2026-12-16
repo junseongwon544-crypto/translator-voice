@@ -2762,7 +2762,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.0</div>
+    <div class="footver">June bee Version 1.8.1</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3434,8 +3434,8 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
            — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
       <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.0) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.0</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.1) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.1</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -4762,6 +4762,24 @@ window.addEventListener('unhandledrejection', function(e){
     } catch(e){}
     return false;
   };
+  // v181: 위젯 버튼 이름표와 함께 언어 코드(ko/en/th …)도 저장 — 바탕화면 위 미니 번역 팝업이 쓴다
+  Native.updateWidgetCodes = function(leftCode, rightCode){
+    try {
+      if(B.updateWidgetCodes) return !!B.updateWidgetCodes(String(leftCode == null ? '' : leftCode),
+                                                           String(rightCode == null ? '' : rightCode));
+    } catch(e){}
+    return false;
+  };
+  // v181: 앱에서 번역이 끝날 때마다 위젯 카드에 최근 원문·번역문을 함께 보여 준다
+  Native.updateWidgetRecent = function(src, tgt, srcLabel, tgtLabel){
+    try {
+      if(B.updateWidgetRecent) return !!B.updateWidgetRecent(String(src == null ? '' : src),
+                                                             String(tgt == null ? '' : tgt),
+                                                             String(srcLabel == null ? '' : srcLabel),
+                                                             String(tgtLabel == null ? '' : tgtLabel));
+    } catch(e){}
+    return false;
+  };
 
   /* ---------- 음성인식 (Web Speech API 흉내) ---------- */
   if(Native.sr){
@@ -5549,7 +5567,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.0', en:'June bee Version 1.8.0', ja:'June bee Version 1.8.0', zh:'June bee Version 1.8.0', th:'June bee Version 1.8.0', vi:'June bee Version 1.8.0', es:'June bee Version 1.8.0'},
+    appVersion:{ko:'June bee Version 1.8.1', en:'June bee Version 1.8.1', ja:'June bee Version 1.8.1', zh:'June bee Version 1.8.1', th:'June bee Version 1.8.1', vi:'June bee Version 1.8.1', es:'June bee Version 1.8.1'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -7143,7 +7161,7 @@ window.addEventListener('unhandledrejection', function(e){
           ? langInfo(from).name + ' → 한국어'
           : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
         outLang.textContent = langInfo(to).name;
-        pushRecent(q, text);
+        pushRecent(q, text, from, to);
         showEnglish(q, from, to, enReq);
         if(autoRead && doSpeak && !dialogOn){ speakText(text, to, null); }
       })
@@ -7162,8 +7180,10 @@ window.addEventListener('unhandledrejection', function(e){
   function readRecent(){
     try{ return JSON.parse(localStorage.getItem('recent_v1') || '[]'); }catch(e){ return []; }
   }
-  function pushRecent(q, text){
+  function pushRecent(q, text, from, to){
     if(!q || !text || q === text) return;
+    // v181: 방금 번역한 원문·번역문을 홈 화면 위젯 카드에도 함께 보여 준다
+    try{ if(typeof v165WidgetRecent === 'function') v165WidgetRecent(q, text, from, to); }catch(e){}
     var list = readRecent().filter(function(x){ return x.q !== q; });
     list.unshift({q:q, t:text, tl:tl});
     list = list.slice(0, 3);
@@ -9724,7 +9744,7 @@ window.addEventListener('unhandledrejection', function(e){
         outLang.textContent = langInfo(to).name;
         detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
         last.q = say; last.text = text; last.to = to;
-        pushRecent(say, text);
+        pushRecent(say, text, from, to);
         showEnglish(say, from, to, enReq);
         if(!autoRead){
           if(dialogOn){
@@ -15959,6 +15979,19 @@ window.addEventListener('unhandledrejection', function(e){
       var leftCode = (typeof sl !== 'undefined' && sl && sl !== 'auto') ? sl : 'ko';
       var rightCode = (typeof bottomLang === 'function') ? bottomLang() : 'en';
       AND.updateWidgetLangs(v165WidgetLangName(leftCode), v165WidgetLangName(rightCode));
+      // v181: 버튼 이름표와 함께 언어 코드도 저장 (미니 번역 팝업의 듣기·번역·읽기용)
+      if(typeof AND.updateWidgetCodes === 'function') AND.updateWidgetCodes(leftCode, rightCode);
+      return true;
+    }catch(e){ return false; }
+  }
+  // v181: 앱에서 번역을 마치면 위젯 카드의 최근 원문/번역문을 바로 갈아 끼운다
+  function v165WidgetRecent(src, tgt, from, to){
+    try{
+      if(typeof AND === 'undefined' || !AND || typeof AND.updateWidgetRecent !== 'function') return false;
+      var s = String(src == null ? '' : src).trim();
+      var t = String(tgt == null ? '' : tgt).trim();
+      if(!s || !t) return false;
+      AND.updateWidgetRecent(s, t, v165WidgetLangName(from || 'ko'), v165WidgetLangName(to || 'en'));
       return true;
     }catch(e){ return false; }
   }

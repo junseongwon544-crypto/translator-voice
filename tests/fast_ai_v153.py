@@ -359,9 +359,9 @@ check('run_menu_json', res['menu_json'] == '팟타이', 'JSON 답도 그대로 �
 # ======================================================================
 # ④ 버전 · 파일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 180' in gradle, 'versionCode 155')
-check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.5.5')
-check('ver_footer', 'June bee Version 1.8.0' in html, '하단 June bee Version 1.5.3')
+check('ver_code', 'versionCode = 181' in gradle, 'versionCode 155')
+check('ver_name', 'versionName = "1.8.1"' in gradle, 'versionName 1.5.5')
+check('ver_footer', 'June bee Version 1.8.1' in html, '하단 June bee Version 1.5.3')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
