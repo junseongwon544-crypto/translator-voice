@@ -1771,6 +1771,89 @@ window.addEventListener('unhandledrejection', function(e){
   #aiGlassBanner .agbee{flex:0 0 auto;font-size:15px;line-height:1.2;text-shadow:none}
   #aiGlassBanner #aiGlassBannerTx{flex:1 1 auto;min-width:0}
   #aiGlassBanner:active{filter:brightness(1.12)}
+  /* v168 ⛈️ 비 예보 때만 5초 뜨는 투명 유리 배너 */
+  #rainGlassBanner{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:1490;
+    display:flex;align-items:center;gap:8px;width:auto;max-width:none;padding:11px 14px;border-radius:14px;
+    border:1px solid rgba(147,197,253,.55);background:rgba(15,23,42,.42);
+    -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+    color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.42;text-align:left;
+    cursor:pointer;box-shadow:0 6px 20px rgba(2,6,23,.28);text-shadow:0 1px 2px rgba(0,0,0,.4);
+    box-sizing:border-box;opacity:0;transform:translateY(-10px);
+    transition:opacity .42s ease,transform .42s ease;pointer-events:none}
+  #rainGlassBanner.on{opacity:1;transform:none;pointer-events:auto}
+  #rainGlassBanner[hidden]{display:none}
+  #rainGlassBanner .agbee{flex:0 0 auto;font-size:16px;line-height:1.2;text-shadow:none}
+  #rainGlassBanner #rainGlassBannerTx{flex:1 1 auto;min-width:0}
+  #rainGlassBanner:active{filter:brightness(1.12)}
+  /* ---- v168 PRO 3종: 입국신고서 · 숙소 막차 · 비 올 때 실내 ---- */
+  #aiTripRowV168{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 auto 10px;max-width:440px}
+  #aiTripRowV168 button{position:relative;min-height:58px;padding:22px 5px 7px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:11px;font-weight:900;line-height:1.22;
+    cursor:pointer;overflow-wrap:anywhere;word-break:keep-all}
+  #aiTripRowV168 button:active{filter:brightness(.95)}
+  #aiTripRowV168 button .p168lab{display:block}
+  #aiTripRowV168 button .p168pro{position:absolute;top:5px;right:5px;background:linear-gradient(135deg,#3B82F6,#2563EB);
+    color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.3px;line-height:1.2;padding:1px 5px;border-radius:5px;
+    pointer-events:none;box-shadow:0 1px 4px rgba(37,99,235,.35)}
+  #hubEntryBtn{border-color:#0891b2;background:rgba(8,145,178,.09);color:#0e7490}
+  #hubLastTrainBtn{border-color:#7c3aed;background:rgba(124,58,237,.09);color:#6d28d9}
+  #hubIndoorBtn{border-color:#2563eb;background:rgba(37,99,235,.10);color:#1d4ed8}
+  .p168modal{position:fixed;inset:0;z-index:1395;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;
+    background:var(--bg);box-sizing:border-box}
+  .p168modal[hidden]{display:none}
+  .p168head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;
+    background:var(--card);border-bottom:1px solid var(--line)}
+  .p168head h3{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25}
+  .p168head button{flex:0 0 auto;min-height:42px;padding:0 13px;border:1.5px solid var(--accent);border-radius:12px;
+    background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  .p168scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+  .p168bar{flex:0 0 auto;display:flex;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:var(--card);border-top:1px solid var(--line)}
+  .p168bar button{flex:1 1 auto;min-height:50px;border:0;border-radius:14px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+  .p168hint{margin:0 0 10px;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.5}
+  .p168card{padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 10px}
+  .p168cardhead{font-size:13px;font-weight:900;margin:0 0 8px;line-height:1.35;color:var(--ink)}
+  .p168row{margin:0 0 8px}
+  .p168row label{display:block;font-size:11.5px;font-weight:900;color:var(--sub);margin:0 0 3px}
+  .p168field{display:flex;gap:6px;align-items:stretch}
+  .p168field input{flex:1 1 auto;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);
+    color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;padding:8px 10px;box-sizing:border-box}
+  .p168copy,.p168ghost{flex:0 0 auto;min-height:44px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);
+    color:var(--accent-ink);font-family:inherit;font-size:12px;font-weight:900;padding:0 10px;cursor:pointer;white-space:nowrap}
+  .p168ghost{border-color:var(--line);background:var(--fill);color:var(--ink)}
+  .p168primary{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;padding:10px;margin:0 0 8px}
+  .p168primary:active,.p168copy:active,.p168ghost:active,.p168countries button:active{filter:brightness(.95)}
+  .p168primary[hidden],.p168ghost[hidden],.p168copy[hidden]{display:none}
+  .p168tip{margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.5}
+  .p168btnrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+  .p168countries{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+  .p168countries button{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink);
+    font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;padding:6px 4px;line-height:1.25}
+  .p168countries button.on{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  .p168field2{display:flex;gap:6px;align-items:stretch}
+  .p168field2 select,.p168field2 input{flex:1 1 0;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;padding:8px}
+  .p168ltresult{text-align:center}
+  #ltCountdown{font-size:22px;font-weight:900;line-height:1.25;color:var(--accent-ink);overflow-wrap:anywhere}
+  #ltSub{font-size:12.5px;font-weight:800;color:var(--sub);margin-top:4px;line-height:1.45}
+  #ltTravel{font-size:11.5px;font-weight:800;color:var(--sub);margin-top:4px;line-height:1.45}
+  .p168taxi{background:#16a34a}
+  .p168indrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 11px;border:1.5px solid var(--line);
+    border-radius:13px;background:var(--card);margin:0 0 7px;font-family:inherit;cursor:pointer}
+  .p168indrow:active{filter:brightness(.96)}
+  .p168indrow .ic{flex:0 0 auto;font-size:20px}
+  .p168indrow .tx{flex:1 1 auto;min-width:0}
+  .p168indrow .nm{display:block;font-size:13px;font-weight:900;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+  .p168indrow .ds{display:block;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.35;overflow-wrap:anywhere}
+  .p168indrow .km{flex:0 0 auto;font-size:12px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  #indoorWx{font-size:15px;font-weight:900;color:var(--ink);line-height:1.35}
+  #weatherIndoorBtn{display:block;width:100%;min-height:46px;margin:10px 0 0;border:1.5px solid #2563eb;border-radius:13px;
+    background:rgba(37,99,235,.12);color:#1d4ed8;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:9px 10px}
+  #weatherIndoorBtn[hidden]{display:none}
+  #weatherIndoorBtn:active{filter:brightness(.95)}
   /* ==== /v168 UI·택시·여행비서 개선 css ==== */
 
 </style>
@@ -2110,6 +2193,9 @@ window.addEventListener('unhandledrejection', function(e){
       <li>✓ 🔁 자동모드 번역 : 자동 대화 모드로 주고받기</li>
       <li>✓ 🚕 택시 호출 : 나라별 택시 앱 · 예약 캡처 카드</li>
       <li>✓ 🛫 공항 혼잡도 : 출국장 · 보안검색 대기 확인</li>
+      <li>✓ 🛂 입국신고서 · 숙소복사 : 나라별 공식 전자입국신고서 · 숙소 영문주소 1초 복사</li>
+      <li>✓ 🚇 숙소 막차 : 지금 위치에서 숙소 가는 막차 카운트다운</li>
+      <li>✓ ⛈️ 비 올 때 실내 : 비·스콜 예보 때 가까운 몰·카페·박물관 추천</li>
       <li>✓ 오프라인 팩 3종 : 번역팩 · 음성인식 팩 · 읽기 팩</li>
       <li>✓ 인터넷 · 유심 없이, 비행기 안에서도 통역 · 읽어주기</li>
       <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
@@ -2495,6 +2581,12 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- v157: 💸 바가지 판독기 — 물건·가격표를 찍거나 가격을 적으면 현지 시세와 비교해 즉답 -->
         <button type="button" id="aiRipoffBtn">💸 바가지 판독기</button>
       </div>
+      <!-- v168 PRO 2종 — 🛂 입국신고서·숙소복사 · 🚇 숙소 막차 (30일 체험 뒤 잠금)
+           · ⛈️ 비 올 때 실내는 상시 버튼 대신 비 예보 때만 화면 위 유리 배너(#rainGlassBanner)로 -->
+      <div id="aiTripRowV168">
+        <button type="button" id="hubEntryBtn" title="🛂 나라별 전자입국신고서 · 숙소 영문주소 1초 복사"><span class="p168lab">🛂 입국신고서 · 숙소복사</span><span class="p168pro">PRO</span></button>
+        <button type="button" id="hubLastTrainBtn" title="🚇 내 위치에서 숙소 가는 막차 카운트다운"><span class="p168lab">🚇 숙소 막차</span><span class="p168pro">PRO</span></button>
+      </div>
       <!-- v144: 붙은 사진·읽은 메뉴를 한 번에 지우는 버튼 (사진이나 메뉴가 있을 때만 보인다) -->
       <button type="button" id="aiClearBtn" hidden>✕ 사진·메뉴 지우기</button>
       <!-- v152: 🧾 영수증에서 읽은 지출 — 확인·수정하고 장부에 합산 저장 -->
@@ -2735,6 +2827,91 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v130 AI 음성 대화 모드 ==== -->
 
+<!-- ==== v168 🛂 입국신고서 · 숙소복사 (PRO) — 여행 비서 #hubEntryBtn 이 연다 ==== -->
+<div id="entryModal" class="p168modal" hidden>
+  <div class="p168head">
+    <h3 id="entryTitle">🛂 입국신고서 · 숙소복사</h3>
+    <button type="button" id="entryCloseTop">✕ 닫기</button>
+  </div>
+  <div class="p168scroll">
+    <p class="p168hint">입국신고서에 필요한 숙소 영문 정보를 저장하고 1탭으로 복사하세요.</p>
+    <div class="p168card">
+      <div class="p168cardhead">🏨 내 숙소 정보 <span id="entrySavedNote"></span></div>
+      <div class="p168row"><label for="lodgName">호텔 영문명</label><div class="p168field"><input id="lodgName" type="text" autocomplete="off" placeholder="예: Grande Centre Point Sukhumvit 55"><button type="button" class="p168copy" data-copy="lodgName">📋 복사</button></div></div>
+      <div class="p168row"><label for="lodgAddr">영문 주소</label><div class="p168field"><input id="lodgAddr" type="text" autocomplete="off" placeholder="예: 300 Sukhumvit Rd, Khlong Tan, Bangkok"><button type="button" class="p168copy" data-copy="lodgAddr">📋 복사</button></div></div>
+      <div class="p168row"><label for="lodgPhone">전화번호</label><div class="p168field"><input id="lodgPhone" type="tel" autocomplete="off" placeholder="예: +66 2 123 4567"><button type="button" class="p168copy" data-copy="lodgPhone">📋 복사</button></div></div>
+      <div class="p168row"><label for="lodgCheckin">체크인 날짜</label><div class="p168field"><input id="lodgCheckin" type="date"><button type="button" class="p168copy" data-copy="lodgCheckin">📋 복사</button></div></div>
+      <div class="p168row"><label for="lodgCheckout">체크아웃 날짜</label><div class="p168field"><input id="lodgCheckout" type="date"><button type="button" class="p168copy" data-copy="lodgCheckout">📋 복사</button></div></div>
+      <div class="p168row"><label for="lodgResv">예약번호</label><div class="p168field"><input id="lodgResv" type="text" autocomplete="off" placeholder="예약번호"><button type="button" class="p168copy" data-copy="lodgResv">📋 복사</button></div></div>
+      <button type="button" class="p168primary" id="entrySaveBtn">💾 숙소 정보 저장</button>
+      <p class="p168tip" id="entrySaveTip">저장하면 숙소 막차 · 숙소복사에서 같이 써요.</p>
+    </div>
+    <div class="p168card">
+      <div class="p168cardhead">🌐 주요 여행국 공식 전자입국신고서</div>
+      <div id="entryCountries" class="p168countries"></div>
+      <button type="button" class="p168primary" id="entryLinkBtn">🌐 선택한 나라 공식 사이트 열기</button>
+      <p class="p168tip" id="entryTip"></p>
+    </div>
+  </div>
+  <div class="p168bar"><button type="button" id="entryCloseBtn">✕ 닫기</button></div>
+</div>
+<!-- ==== /v168 🛂 입국신고서 · 숙소복사 ==== -->
+
+<!-- ==== v168 🚇 숙소 막차 카운트다운 (PRO) — 여행 비서 #hubLastTrainBtn 이 연다 ==== -->
+<div id="lastTrainModal" class="p168modal" hidden>
+  <div class="p168head">
+    <h3 id="ltTitle">🚇 숙소 막차</h3>
+    <button type="button" id="ltCloseTop">✕ 닫기</button>
+  </div>
+  <div class="p168scroll">
+    <p class="p168hint">지금 위치에서 숙소까지 거리와 막차 시간을 계산해요.</p>
+    <div class="p168card">
+      <div class="p168cardhead">🏨 숙소 (저장된 주소 · 좌표)</div>
+      <div class="p168field"><input id="ltPlace" type="text" autocomplete="off" placeholder="숙소 주소 또는 이름"><button type="button" class="p168copy" id="ltSavePlaceBtn">💾 저장</button></div>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="ltUseHereBtn">📍 현재 위치를 숙소로</button>
+        <button type="button" class="p168ghost" id="ltGeoBtn">🧭 숙소 위치 찾기</button>
+      </div>
+      <p class="p168tip" id="ltPlaceNote"></p>
+    </div>
+    <div class="p168card">
+      <div class="p168cardhead">🕒 도시 막차 기준</div>
+      <div class="p168field2"><select id="ltCitySel" aria-label="도시"></select><input id="ltCustomTime" type="time" aria-label="직접 지정 막차 시각"></div>
+      <p class="p168tip" id="ltCityNote"></p>
+    </div>
+    <div class="p168card p168ltresult">
+      <div id="ltCountdown">막차 시간을 계산하고 있어요…</div>
+      <div id="ltSub"></div>
+      <div id="ltTravel"></div>
+    </div>
+    <button type="button" class="p168primary" id="ltRouteBtn">🗺️ 대중교통 막차 경로 확인(구글 지도)</button>
+    <button type="button" class="p168primary p168taxi" id="ltTaxiBtn">🚕 택시 호출로 이동</button>
+  </div>
+  <div class="p168bar"><button type="button" id="ltCloseBtn">✕ 닫기</button></div>
+</div>
+<!-- ==== /v168 🚇 숙소 막차 ==== -->
+
+<!-- ==== v168 ⛈️ 비 올 때 실내 피신처 (PRO) — 여행 비서 #hubIndoorBtn · 날씨 #weatherIndoorBtn 이 연다 ==== -->
+<div id="indoorModal" class="p168modal" hidden>
+  <div class="p168head">
+    <h3 id="indoorTitle">⛈️ 비 올 때 실내</h3>
+    <button type="button" id="indoorCloseTop">✕ 닫기</button>
+  </div>
+  <div class="p168scroll">
+    <p class="p168hint">지금 위치의 비·스콜 상황과 2km 안 실내 피신처를 보여 드려요.</p>
+    <div class="p168card">
+      <div id="indoorWx">🌧️ 날씨 확인 중…</div>
+      <div id="indoorWxSub" class="p168tip"></div>
+    </div>
+    <button type="button" class="p168ghost" id="indoorRefreshBtn" style="width:100%;margin:0 0 10px">🔄 새로고침</button>
+    <div id="indoorList"></div>
+    <button type="button" class="p168primary" id="indoorFallback" hidden>🗺️ Google Maps에서 주변 실내 검색</button>
+    <p class="p168tip" id="indoorNote"></p>
+  </div>
+  <div class="p168bar"><button type="button" id="indoorCloseBtn">✕ 닫기</button></div>
+</div>
+<!-- ==== /v168 ⛈️ 비 올 때 실내 ==== -->
+
 <!-- ==== v168 📢 공지사항 — 상단 택시 옆 공지 아이콘(#topNoticeBtn)이 연다 ==== -->
 <div class="modal" id="noticeModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
@@ -2920,6 +3097,8 @@ window.addEventListener('unhandledrejection', function(e){
       <p id="weatherCond"></p>
       <p id="weatherDetail"></p>
       <p id="weatherToday"></p>
+      <!-- v168: 비·강수 예보가 감지되면 바로 실내 피신처로 (PRO) -->
+      <button type="button" id="weatherIndoorBtn" hidden>⛈️ 비 올 때 갈 실내 찾기</button>
       <!-- v168: 위쪽 = 주간 날씨(요일별 최저/최고·아이콘) · 아래쪽 = 시간별 날씨(시간대별 기온·아이콘) -->
       <div id="weatherWeekBox">
         <p class="wxsechead" id="weatherWeekTitle">📅 주간 날씨</p>
@@ -3078,6 +3257,10 @@ window.addEventListener('unhandledrejection', function(e){
 <button type="button" id="aiGlassBanner" hidden>
   <span class="agbee" aria-hidden="true">🤖</span><span id="aiGlassBannerTx"></span>
 </button>
+<!-- ==== v168 ⛈️ 비·스콜 예보 때만 5초 떴다 사라지는 유리 배너 (누르면 실내 피신처 모달 · PRO) ==== -->
+<button type="button" id="rainGlassBanner" hidden>
+  <span class="agbee" aria-hidden="true">⛈️</span><span id="rainGlassBannerTx">곧 비 예보 · 근처 실내 피신처 보기</span>
+</button>
 
 <div class="btools" id="bottomToolsBar">
   <span class="btgrip" aria-hidden="true"></span>
@@ -3180,7 +3363,8 @@ window.addEventListener('unhandledrejection', function(e){
                       'ai_provider_v1', 'ai_onboard_shown_at', 'ai_onboard_done_v1',
                       'ai_cf_license_v1', 'ai_clean_ai_v1',
                       'june_bee_trial_start_ms', 'pro_unlocked_v1',
-                      'june_bee_device_id', 'june_bee_trial_device'];
+                      'june_bee_device_id', 'june_bee_trial_device',
+                      'jb168_lodging_v1', 'jb168_lt_v1'];
   var jbPrefsReady = !!(B && B.savePref && B.loadAllPrefs);
   // 한 칸을 기기에 적어 둔다 (빈 값이면 지운다)
   function jbPrefSave(k, v){
@@ -3958,6 +4142,20 @@ window.addEventListener('unhandledrejection', function(e){
     wxWeekTitle:{ko:'📅 주간 날씨', en:'📅 Weekly forecast', ja:'📅 週間天気', zh:'📅 一周天气', th:'📅 พยากรณ์สัปดาห์', vi:'📅 Thời tiết tuần', es:'📅 Semana'},
     wxHourTitle:{ko:'🕐 시간별 날씨', en:'🕐 Hourly weather', ja:'🕐 時間別天気', zh:'🕐 逐小时天气', th:'🕐 พยากรณ์รายชั่วโมง', vi:'🕐 Theo giờ', es:'🕐 Por horas'},
     wxNow:{ko:'지금', en:'Now', ja:'今', zh:'现在', th:'ตอนนี้', vi:'Bây giờ', es:'Ahora'},
+    /* ---- v168 PRO 3종 — 입국신고서 · 숙소 막차 · 비 올 때 실내 ---- */
+    hubEntryBtn:{ko:'🛂 입국신고서 · 숙소복사', en:'🛂 Arrival card · Copy hotel', ja:'🛂 入国カード・ホテルコピー', zh:'🛂 入境卡·复制酒店', th:'🛂 บัตรขาเข้า · คัดลอกโรงแรม', vi:'🛂 Tờ khai nhập cảnh · Sao chép khách sạn', es:'🛂 Tarjeta de entrada · Copiar hotel'},
+    hubEntryBtnTitle:{ko:'🛂 나라별 전자입국신고서 · 숙소 영문주소 1초 복사', en:'🛂 Official arrival cards · copy your hotel info in one tap', ja:'🛂 国別の電子入国カード · ホテルの英語住所をワンタップコピー', zh:'🛂 各国电子入境卡 · 一键复制酒店英文地址', th:'🛂 บัตรขาเข้าออนไลน์รายประเทศ · คัดลอกข้อมูลโรงแรมในป๊าบเดียว', vi:'🛂 Tờ khai nhập cảnh điện tử · sao chép địa chỉ khách sạn một chạm', es:'🛂 Tarjetas de entrada oficiales · copia tu hotel en un toque'},
+    hubLastTrainBtn:{ko:'🚇 숙소 막차', en:'🚇 Last train', ja:'🚇 宿の終電', zh:'🚇 回酒店末班车', th:'🚇 รถไฟขากลับ', vi:'🚇 Chuyến cuối về khách sạn', es:'🚇 Último tren al hotel'},
+    hubLastTrainBtnTitle:{ko:'🚇 내 위치에서 숙소 가는 막차 카운트다운', en:'🚇 Countdown to the last train back to your hotel', ja:'🚇 現在地から宿への終電カウントダウン', zh:'🚇 从当前位置回酒店的末班车倒计时', th:'🚇 นับเวลาถอยหลังรถไฟเที่ยวสุดท้ายกลับโรงแรม', vi:'🚇 Đếm ngược chuyến tàu cuối về khách sạn', es:'🚇 Cuenta atrás del último tren al hotel'},
+    hubIndoorBtn:{ko:'⛈️ 비 올 때 실내', en:'⛈️ Rain shelter', ja:'⛈️ 雨の日の室内', zh:'⛈️ 下雨时室内去处', th:'⛈️ ที่หลบฝนในร่ม', vi:'⛈️ Trú mưa trong nhà', es:'⛈️ Refugio de lluvia'},
+    hubIndoorBtnTitle:{ko:'⛈️ 비·스콜 때 가까운 실내 피신처(몰·카페)', en:'⛈️ Nearby indoor shelters in rain (malls · cafes)', ja:'⛈️ 雨・スコールのときの近くの屋内避難先（モール・カフェ）', zh:'⛈️ 下雨·暴雨时的附近室内避雨处（商场·咖啡厅）', th:'⛈️ ที่หลบฝนในร่มใกล้ ๆ (ห้าง · คาเฟ่)', vi:'⛈️ Chỗ trú mưa trong nhà gần nhất (trung tâm thương mại · quán cà phê)', es:'⛈️ Refugios bajo techo cerca (centros comerciales · cafeterías)'},
+    entryTitle:{ko:'🛂 입국신고서 · 숙소복사', en:'🛂 Arrival card · Copy hotel', ja:'🛂 入国カード・ホテルコピー', zh:'🛂 入境卡·复制酒店', th:'🛂 บัตรขาเข้า · คัดลอกโรงแรม', vi:'🛂 Tờ khai nhập cảnh · Sao chép khách sạn', es:'🛂 Tarjeta de entrada · Copiar hotel'},
+    ltTitle:{ko:'🚇 숙소 막차', en:'🚇 Last train to hotel', ja:'🚇 宿への終電', zh:'🚇 回酒店末班车', th:'🚇 รถไฟเที่ยวสุดท้ายกลับโรงแรม', vi:'🚇 Tàu cuối về khách sạn', es:'🚇 Último tren al hotel'},
+    indoorTitle:{ko:'⛈️ 비 올 때 실내', en:'⛈️ Indoor shelter for rain', ja:'⛈️ 雨の日の室内避難先', zh:'⛈️ 下雨时的室内去处', th:'⛈️ ที่หลบฝนในร่ม', vi:'⛈️ Chỗ trú mưa trong nhà', es:'⛈️ Refugio bajo techo'},
+    weatherIndoorBtn:{ko:'⛈️ 비 올 때 갈 실내 찾기', en:'⛈️ Find indoor shelter for the rain', ja:'⛈️ 雨の日の屋内スポットを探す', zh:'⛈️ 找下雨时去的室内场所', th:'⛈️ หาที่หลบฝนในร่ม', vi:'⛈️ Tìm chỗ trú mưa trong nhà', es:'⛈️ Buscar refugio bajo techo'},
+    rainBannerTx:{ko:'곧 비 예보 · 근처 실내 피신처 보기', en:'Rain coming · See nearby indoor shelters', ja:'雨の予報 · 近くの屋内避難先を見る', zh:'即将下雨 · 查看附近室内避雨处', th:'ฝนกำลังจะมา · ดูที่หลบฝนในร่มใกล้ ๆ', vi:'Sắp mưa · Xem chỗ trú mưa gần đây', es:'Viene lluvia · Ver refugios cercanos'}, 
+    ltCustomTime:{ko:'직접 지정 막차 시각', en:'Custom last-train time', ja:'終電時刻を自分で指定', zh:'自定末班车时间', th:'กำหนดเวลาเที่ยวสุดท้ายเอง', vi:'Tự chọn giờ tàu cuối', es:'Hora personalizada del último tren'},
+    ltCityLabel:{ko:'도시', en:'City', ja:'都市', zh:'城市', th:'เมือง', vi:'Thành phố', es:'Ciudad'},
     wxClock:{ko:'🕐 현지 시간 {t}', en:'🕐 Local time {t}', ja:'🕐 現地時間 {t}', zh:'🕐 当地时间 {t}', th:'🕐 เวลาท้องถิ่น {t}', vi:'🕐 Giờ địa phương {t}', es:'🕐 Hora local {t}'},
     wxDiffSame:{ko:'한국과 시차가 같아요', en:'Same time as Korea', ja:'韓国と時差なし', zh:'与韩国没有时差', th:'เวลาเท่ากับเกาหลี', vi:'Cùng giờ với Hàn Quốc', es:'Misma hora que Corea'},
     wxDiffAhead:{ko:'한국보다 {n}시간 빨라요', en:'{n} hours ahead of Korea', ja:'韓国より{n}時間進んでいます', zh:'比韩国快{n}小时', th:'เร็วกว่าเกาหลี {n} ชั่วโมง', vi:'Nhanh hơn Hàn Quốc {n} giờ', es:'{n} horas por delante de Corea'},
@@ -4445,6 +4643,18 @@ window.addEventListener('unhandledrejection', function(e){
     tip('hubAirportBtn', 'hubAirportBtnTitle');
     txt('hubChatBtn', 'hubChatShort');
     tip('hubChatBtn', 'hubChatBtnTitle');
+    /* v168 PRO 3종 — 입국신고서 · 숙소 막차 · 비 올 때 실내(비 예보 유리 배너) */
+    sub('hubEntryBtn', '.p168lab', 'hubEntryBtn');
+    tip('hubEntryBtn', 'hubEntryBtnTitle');
+    sub('hubLastTrainBtn', '.p168lab', 'hubLastTrainBtn');
+    tip('hubLastTrainBtn', 'hubLastTrainBtnTitle');
+    txt('entryTitle', 'entryTitle');
+    txt('ltTitle', 'ltTitle');
+    txt('indoorTitle', 'indoorTitle');
+    txt('weatherIndoorBtn', 'weatherIndoorBtn');
+    tip('weatherIndoorBtn', 'weatherIndoorBtn');
+    txt('rainGlassBannerTx', 'rainBannerTx');
+    tip('ltCustomTime', 'ltCustomTime');
     // v164: 격자 밑 버전 표기 (푸터와 같은 문구)
     txt('aiTripVer', 'appVersion');
     txt('weatherTitle', 'wxTitle');
@@ -12574,6 +12784,7 @@ window.addEventListener('unhandledrejection', function(e){
       paintAiMapBtn('');            // v115: 지도 버튼도 초기화
       // AI 키가 아직 없으면 먼저 ⚙️ 설정(모델 · 키) 화면을 열어 준다
       if(aiHasKey()) aiShowMain(); else aiShowSettings();
+      try{ if(typeof rainBannerCheckAndShow === 'function') setTimeout(function(){ try{ rainBannerCheckAndShow(); }catch(eR2){} }, 700); }catch(eR){}
     }
   }
   function closeAiModal(){
@@ -17277,8 +17488,15 @@ window.addEventListener('unhandledrejection', function(e){
               : ((typeof effectiveForeign === 'function') ? effectiveForeign() : 'en'); }catch(e){ c = ''; }
     c = String(c || '');
     if(!c || c === 'auto' || c === 'ko'){
-      var byCc = TAXI_CC_LANG[String(taxiCc || '').toUpperCase()] || '';
-      if(byCc) c = byCc;
+      // 목적지 언어(tl)가 한국어(예: 태국어→한국어 설정)면 반대쪽 외국어를 먼저 쓴다
+      var ef = '';
+      try{ ef = (typeof effectiveForeign === 'function') ? effectiveForeign() : ''; }catch(e0){ ef = ''; }
+      ef = String(ef || '');
+      if(ef && ef !== 'auto' && ef !== 'ko') c = ef;
+      else {
+        var byCc = TAXI_CC_LANG[String(taxiCc || '').toUpperCase()] || '';
+        if(byCc) c = byCc;
+      }
     }
     if(!c || c === 'auto' || c === 'ko') c = 'en';
     return c;
@@ -19384,6 +19602,7 @@ window.addEventListener('unhandledrejection', function(e){
     var now = $('weatherNow'), e = wxLast;
     if($('weatherPlace')) $('weatherPlace').textContent = v163WxPlaceText();
     if(now) now.hidden = !e;
+    if(!e && $('weatherIndoorBtn')) $('weatherIndoorBtn').hidden = true;
     if(e){
       if($('weatherIcon')) $('weatherIcon').textContent = v163WxIcon(e.code);
       if($('weatherTemp')) $('weatherTemp').textContent = v163WxDeg(e.temp);
@@ -19396,6 +19615,16 @@ window.addEventListener('unhandledrejection', function(e){
         ].join(' · ');
       }
       if($('weatherToday')) $('weatherToday').textContent = v163F('wxToday', { x: v163WxDeg(e.max), n: v163WxDeg(e.min) }, '오늘 {x} / {n}');
+      // v168: 비·강수 예보가 있을 때만 날씨 모달 안 보조 버튼을 보여 준다
+      if($('weatherIndoorBtn')){
+        var _rainy = false;
+        try{
+          if(typeof v168RainCode === 'function' && v168RainCode(e.code)) _rainy = true;
+          var _ds = e.days || []; for(var _di = 0; !_rainy && _di < _ds.length && _di < 3; _di++){ if(v168RainCode(_ds[_di].code)) _rainy = true; }
+          var _hs = e.hours || []; for(var _hi = 0; !_rainy && _hi < _hs.length && _hi < 3; _hi++){ if(v168RainCode(_hs[_hi].code)) _rainy = true; }
+        }catch(_eR){}
+        $('weatherIndoorBtn').hidden = !_rainy;
+      }
       // v168: 위 = 주간 날씨, 아래 = 시간별 날씨 (언어를 바꿔도 다시 칠한다)
       if($('weatherWeekTitle')) $('weatherWeekTitle').textContent = v163T('wxWeekTitle', '📅 주간 날씨');
       if($('weatherHourTitle')) $('weatherHourTitle').textContent = v163T('wxHourTitle', '🕐 시간별 날씨');
@@ -20550,6 +20779,624 @@ window.addEventListener('unhandledrejection', function(e){
     window.jbTaxiSay = { phrase: taxiPhrase, lang: taxiSayLang, speakPart: taxiSpeakPart, speech: taxiSpeech };
   }catch(e){}
   /* ==== /v168 공지사항 · 택시 지도열기 거리 ==== */
+
+  /* ==== v168 PRO 3종 — 🛂 입국신고서·숙소복사 · 🚇 숙소 막차 · ⛈️ 비 올 때 실내 ====
+     tests/v168_pro_tools.py 가 이 블록을 그대로 실행해 검사한다.
+       · 14 입국신고서 + 숙소 영문정보 저장·1탭 복사 + 9개국 공식 링크/팁
+       · 15 현재 위치 → 숙소 거리·이동시간 + 도시별/사용자 지정 막차까지 실시간 카운트다운
+       · 16 비·스콜 예보 때만 5초 뜨는 유리 배너(#rainGlassBanner) → 2km 안 실내 장소(Overpass)
+       · 모두 30일 체험 뒤 jbRequirePro 로 잠금 (PRO) */
+  var JB168_LODG_KEY = 'jb168_lodging_v1', JB168_LT_KEY = 'jb168_lt_v1';
+  function v168Toast(m){ try{ if(typeof toast === 'function') toast(m); }catch(e){} }
+  function v168SGet(k, dflt){
+    try{ var raw = localStorage.getItem(k); if(raw){ var o = JSON.parse(raw); if(o && typeof o === 'object') return o; } }catch(e){}
+    return dflt || {};
+  }
+  function v168SSet(k, o){
+    var obj = o || {};
+    try{ var s = JSON.stringify(obj); localStorage.setItem(k, s);
+      try{ if(typeof aiPrefNative === 'function') aiPrefNative(k, s); }catch(e2){}
+    }catch(e){}
+    return obj;
+  }
+  function v168LodgingGet(){ return v168SGet(JB168_LODG_KEY, {}); }
+  function v168LodgingSave(o){ return v168SSet(JB168_LODG_KEY, o); }
+  function v168FieldVal(id){ var e = v168El(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+
+  /* ---- 14 🛂 입국신고서 · 숙소복사 ---- */
+  var ENTRY_COUNTRIES = [
+    { cc:'TH', flag:'🇹🇭', name:'태국', form:'TDAC', url:'https://tdac.immigration.go.th/',
+      tip:'태국 도착 3일 전부터 작성할 수 있어요 · 여권·항공편명·숙소 주소와 우편번호를 준비하세요.' },
+    { cc:'JP', flag:'🇯🇵', name:'일본', form:'Visit Japan Web', url:'https://vjw-lp.digital.go.jp/',
+      tip:'Visit Japan Web 에서 여권·숙소 주소를 등록하고 QR코드를 저장해 두면 입국·세관이 빨라요.' },
+    { cc:'TW', flag:'🇹🇼', name:'대만', form:'TWAC', url:'https://niaspeedy.immigration.gov.tw/webacard/',
+      tip:'대만 도착 3일 전부터 작성 · 여권·항공편·숙소 정보를 적어 두세요.' },
+    { cc:'SG', flag:'🇸🇬', name:'싱가포르', form:'SG Arrival Card', url:'https://eservices.ica.gov.sg/sgarrivalcard/',
+      tip:'도착 3일 전부터 무료로 작성 · 여권·숙소 주소를 준비하세요.' },
+    { cc:'MY', flag:'🇲🇾', name:'말레이시아', form:'MDAC', url:'https://imigresen-online.imi.gov.my/mdac/main',
+      tip:'도착 3일 전부터 작성 · 여권·항공편·숙소 주소를 입력하세요.' },
+    { cc:'PH', flag:'🇵🇭', name:'필리핀', form:'eTravel', url:'https://etravel.gov.ph/',
+      tip:'eTravel — 출발 72시간 안에 등록하고 QR코드를 저장하세요.' },
+    { cc:'ID', flag:'🇮🇩', name:'인도네시아', form:'e-CD', url:'https://ecd.beacukai.go.id/',
+      tip:'세관신고 e-CD — 도착 전에 작성 · 여권·항공편·숙소 정보가 필요해요.' },
+    { cc:'VN', flag:'🇻🇳', name:'베트남', form:'e-visa', url:'https://evisa.gov.vn/',
+      tip:'베트남 전자비자 공식 사이트 · 여권 사본·사진·숙소 주소를 준비하세요.' },
+    { cc:'US', flag:'🇺🇸', name:'미국', form:'ESTA', url:'https://esta.cbp.dhs.gov/',
+      tip:'미국 ESTA — 출발 72시간 전에는 신청을 마치는 것이 안전해요 · 여권·항공권·숙소 주소 필요.' }
+  ];
+  var entryCc = 'TH';
+  function entryCountryFind(cc){
+    var c = String(cc || '').toUpperCase();
+    for(var i = 0; i < ENTRY_COUNTRIES.length; i++) if(ENTRY_COUNTRIES[i].cc === c) return ENTRY_COUNTRIES[i];
+    return ENTRY_COUNTRIES[0];
+  }
+  function entryCountryPaint(){
+    var box = v168El('entryCountries');
+    if(box){
+      var h = '';
+      for(var i = 0; i < ENTRY_COUNTRIES.length; i++){
+        var c = ENTRY_COUNTRIES[i];
+        h += '<button type="button" data-cc="' + c.cc + '"' + (c.cc === entryCc ? ' class="on"' : '') + '>'
+          + c.flag + ' ' + c.name + '<br><small>' + c.form + '</small></button>';
+      }
+      box.innerHTML = h;
+    }
+    var cur = entryCountryFind(entryCc);
+    if(v168El('entryTip')) v168El('entryTip').textContent = '💡 ' + cur.name + ' (' + cur.form + ') — ' + cur.tip;
+    return true;
+  }
+  function entryOpenLink(cc){
+    var cur = entryCountryFind(cc || entryCc);
+    if(!cur || !cur.url) return false;
+    try{ if(typeof v163Open === 'function') return !!v163Open(cur.url); }catch(e){}
+    try{ if(window.open){ window.open(cur.url, '_blank'); return true; } }catch(e2){}
+    return false;
+  }
+  function entryFormSet(){
+    var d = v168LodgingGet();
+    var map = { lodgName:'name', lodgAddr:'addr', lodgPhone:'phone', lodgCheckin:'checkin', lodgCheckout:'checkout', lodgResv:'resv' };
+    for(var id in map){ if(Object.prototype.hasOwnProperty.call(map, id)){ var e = v168El(id); if(e) e.value = String(d[map[id]] || ''); } }
+    if(v168El('entrySavedNote')) v168El('entrySavedNote').textContent = (d.name || d.addr) ? '· 저장된 정보 불러옴' : '';
+    return d;
+  }
+  function entrySaveForm(silent){
+    var old = v168LodgingGet();
+    var cur = { name:v168FieldVal('lodgName'), addr:v168FieldVal('lodgAddr'), phone:v168FieldVal('lodgPhone'),
+                checkin:v168FieldVal('lodgCheckin'), checkout:v168FieldVal('lodgCheckout'), resv:v168FieldVal('lodgResv') };
+    var sameAddr = !!(old.addr && cur.addr === old.addr);
+    var o = { name:cur.name, addr:cur.addr, phone:cur.phone, checkin:cur.checkin, checkout:cur.checkout, resv:cur.resv };
+    if(sameAddr && old.lat != null && old.lon != null){ o.lat = old.lat; o.lon = old.lon; }
+    v168LodgingSave(o);
+    if(v168El('entrySavedNote')) v168El('entrySavedNote').textContent = '· 저장됨';
+    if(!silent) v168Toast('💾 숙소 정보를 저장했어요');
+    return o;
+  }
+  function entryCopyField(id){
+    var v = v168FieldVal(id);
+    if(!v){ v168Toast('복사할 내용이 없어요'); return false; }
+    try{ if(typeof copyToClipboard === 'function') copyToClipboard(v); }catch(e){}
+    v168Toast('📋 복사했어요 · ' + v);
+    return true;
+  }
+  function entryOpen(){
+    if(typeof jbRequirePro === 'function' && !jbRequirePro('entry')) return false;
+    var m = v168El('entryModal');
+    if(!m) return false;
+    entryFormSet(); entryCountryPaint();
+    m.hidden = false;
+    try{ document.body.classList.add('entryOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('entryOpen'); }catch(e2){}
+    return true;
+  }
+  function entryClose(){
+    var m = v168El('entryModal');
+    if(!m) return false;
+    try{ entrySaveForm(true); }catch(e){}
+    m.hidden = true;
+    try{ document.body.classList.remove('entryOpen'); }catch(e2){}
+    return true;
+  }
+  (function entryWire(){
+    var b = v168El('hubEntryBtn'); if(b && b.addEventListener) b.addEventListener('click', entryOpen);
+    ['entryCloseTop', 'entryCloseBtn'].forEach(function(id){ var c = v168El(id); if(c && c.addEventListener) c.addEventListener('click', entryClose); });
+    var m = v168El('entryModal');
+    if(m && m.addEventListener){
+      m.addEventListener('click', function(e){
+        if(e && e.target === m){ entryClose(); return; }
+        var n = e && e.target, depth = 0;
+        while(n && depth < 6){
+          try{ if(n.getAttribute){ var cp = n.getAttribute('data-copy'); if(cp){ entryCopyField(cp); break; } } }catch(er){}
+          n = n.parentNode; depth++;
+        }
+      });
+    }
+    var save = v168El('entrySaveBtn'); if(save && save.addEventListener) save.addEventListener('click', function(){ entrySaveForm(false); });
+    var cbox = v168El('entryCountries');
+    if(cbox && cbox.addEventListener) cbox.addEventListener('click', function(e){
+      var n = e && e.target, depth = 0;
+      while(n && depth < 5){
+        try{ if(n.getAttribute){ var cc = String(n.getAttribute('data-cc') || '').toUpperCase(); if(cc){ entryCc = cc; entryCountryPaint(); entryOpenLink(cc); break; } } }catch(er){}
+        n = n.parentNode; depth++;
+      }
+    });
+    var lb = v168El('entryLinkBtn'); if(lb && lb.addEventListener) lb.addEventListener('click', function(){ entryOpenLink(entryCc); });
+    ['lodgName','lodgAddr','lodgPhone','lodgCheckin','lodgCheckout','lodgResv'].forEach(function(id){
+      var e = v168El(id); if(e && e.addEventListener) e.addEventListener('change', function(){ entrySaveForm(true); });
+    });
+  })();
+
+  /* ---- 15 🚇 숙소 막차 카운트다운 ---- */
+  var LT_CITIES = {
+    KR:{ name:'서울', tz:'Asia/Seoul', time:'24:00', note:'지하철 막차 23:30~24:00 무렵' },
+    TH:{ name:'방콕', tz:'Asia/Bangkok', time:'24:00', note:'BTS·MRT 막차 24:00 무렵' },
+    JP:{ name:'도쿄·오사카', tz:'Asia/Tokyo', time:'24:00', note:'JR·지하철 막차 23:30~24:30 무렵' },
+    VN:{ name:'하노이·호찌민', tz:'Asia/Ho_Chi_Minh', time:'22:30', note:'대중교통 막차 22:30 무렵' },
+    TW:{ name:'타이베이', tz:'Asia/Taipei', time:'24:00', note:'MRT 막차 24:00 무렵' },
+    SG:{ name:'싱가포르', tz:'Asia/Singapore', time:'23:30', note:'MRT 막차 23:30 무렵' },
+    MY:{ name:'쿠알라룸푸르', tz:'Asia/Kuala_Lumpur', time:'23:30', note:'LRT·MRT 막차 23:30 무렵' },
+    PH:{ name:'마닐라', tz:'Asia/Manila', time:'22:00', note:'LRT·MRT 막차 22:00 무렵' },
+    ID:{ name:'자카르타·발리', tz:'Asia/Jakarta', time:'22:00', note:'대중교통 막차 22:00 무렵' },
+    US:{ name:'뉴욕', tz:'America/New_York', time:'24:00', note:'지하철 24시간 운행 · 24:00 기준' },
+    EU:{ name:'파리·유럽', tz:'Europe/Paris', time:'24:00', note:'도시별 상이 · 24:00 기준' }
+  };
+  var ltCc = 'TH', ltTimer = null, ltState = null, ltSeq = 0;
+  function ltSettingsGet(){ return v168SGet(JB168_LT_KEY, {}); }
+  function ltParseHM(s){
+    var m = String(s == null ? '' : s).match(/^(\d{1,2}):(\d{2})$/);
+    if(!m) return null;
+    var h = Number(m[1]), mi = Number(m[2]);
+    if(!isFinite(h) || !isFinite(mi) || h < 0 || h > 24 || mi < 0 || mi > 59) return null;
+    return h * 3600 + mi * 60;
+  }
+  function ltPaintCities(){
+    var sel = v168El('ltCitySel');
+    if(sel){
+      var out = '';
+      for(var k in LT_CITIES){ if(Object.prototype.hasOwnProperty.call(LT_CITIES, k)) out += '<option value="' + k + '">' + LT_CITIES[k].name + '</option>'; }
+      sel.innerHTML = out;
+      sel.value = ltCc;
+    }
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
+    if(v168El('ltCityNote')) v168El('ltCityNote').textContent = '🏙️ ' + cur.name + ' · 기본 막차 ' + cur.time + ' · ' + cur.note + (custom ? (' · 직접 지정 ' + custom) : '');
+    return true;
+  }
+  function ltLocalSecs(tz){
+    try{
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).formatToParts(new Date());
+      var h = 0, m = 0, s = 0;
+      for(var i = 0; i < parts.length; i++){
+        if(parts[i].type === 'hour') h = Number(parts[i].value);
+        else if(parts[i].type === 'minute') m = Number(parts[i].value);
+        else if(parts[i].type === 'second') s = Number(parts[i].value);
+      }
+      if(h === 24) h = 0;
+      return h * 3600 + m * 60 + s;
+    }catch(e){ var d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+  }
+  function ltTargetSec(){
+    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
+    var t = ltParseHM(custom);
+    if(t != null) return t;
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var tt = ltParseHM(cur.time);
+    return tt != null ? tt : 24 * 3600;
+  }
+  function ltRemainSec(){
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var now = ltLocalSecs(cur.tz), target = ltTargetSec(), boundary = 4 * 3600;
+    var ns = now - boundary; if(ns < 0) ns += 86400;
+    var ts = target - boundary; if(ts < 0) ts += 86400;
+    return ts - ns;
+  }
+  function ltFmtRemain(sec){
+    if(sec <= 0) return '막차 종료 · 택시 이용 추천';
+    var mins = Math.ceil(sec / 60), h = Math.floor(mins / 60), m = mins % 60;
+    if(h > 0) return '막차까지 ' + h + '시간' + (m > 0 ? (' ' + m + '분') : '') + ' 남음';
+    return '막차까지 ' + m + '분 남음';
+  }
+  function ltPaint(){
+    var cd = v168El('ltCountdown'), sub = v168El('ltSub'), tr = v168El('ltTravel');
+    if(!cd) return false;
+    var remain = ltRemainSec(), cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
+    cd.textContent = ltFmtRemain(remain);
+    var base = '🕒 ' + cur.name + ' 현지 기준 · 막차 ' + (custom ? ('직접 지정 ' + custom) : cur.time);
+    if(remain <= 0) sub.textContent = base + ' · 지금은 막차가 끊겼어요 · 🚕 택시 이용 추천';
+    else if(ltState && ltState.travelMin && remain < (ltState.travelMin + 5) * 60) sub.textContent = base + ' · 숙소까지 약 ' + ltState.travelMin + '분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천';
+    else if(ltState && ltState.travelMin) sub.textContent = base + ' · 숙소까지 약 ' + ltState.travelMin + '분';
+    else sub.textContent = base;
+    if(tr){
+      if(ltState && ltState.distM != null && isFinite(ltState.distM)){
+        tr.textContent = '📏 숙소까지 직선 ' + jbDistText(ltState.distM) + ' · 예상 도로 ' + jbDistText(ltState.distM * 1.3) + ' · 대중교통 약 ' + ltState.travelMin + '분 (대기 8분 포함)';
+      }else if(ltState && ltState.msg) tr.textContent = ltState.msg;
+      else tr.textContent = '';
+    }
+    return true;
+  }
+  function ltTick(){ try{ ltPaint(); }catch(e){} return true; }
+  function ltStartTimer(){ ltStopTimer(); try{ ltTimer = setInterval(ltTick, 1000); }catch(e){ ltTimer = null; } return true; }
+  function ltStopTimer(){ if(ltTimer){ try{ clearInterval(ltTimer); }catch(e){} ltTimer = null; } return true; }
+  function ltSetPlaceNote(t){ var e = v168El('ltPlaceNote'); if(e) e.textContent = String(t == null ? '' : t); return e; }
+  function ltResolve(force){
+    var seq = ++ltSeq, d = v168LodgingGet();
+    var place = (v168El('ltPlace') ? String(v168El('ltPlace').value || '').trim() : '') || String(d.addr || d.name || '').trim();
+    if(v168El('ltPlace') && !String(v168El('ltPlace').value || '').trim() && place) v168El('ltPlace').value = place;
+    var hasCoord = d.lat != null && d.lon != null && isFinite(Number(d.lat)) && isFinite(Number(d.lon));
+    if(!place && !hasCoord){ ltState = null; ltSetPlaceNote('숙소 주소를 입력하거나 📍 현재 위치를 숙소로 지정해 주세요.'); ltPaint(); return false; }
+    ltSetPlaceNote('🧭 숙소 위치와 지금 위치를 확인하고 있어요…');
+    function withDest(dest){
+      if(seq !== ltSeq) return;
+      jbTaxiOrigin(function(origin){
+        if(seq !== ltSeq) return;
+        if(!dest){ ltState = { msg:'📍 숙소 위치를 찾지 못했어요 · 주소를 더 자세히 적어 주세요.' }; ltPaint(); ltSetPlaceNote('📍 숙소 위치를 찾지 못했어요'); return; }
+        if(!origin){ ltState = { msg:'📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용해 주세요.' }; ltPaint(); ltSetPlaceNote('📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용해 주세요'); return; }
+        var dist = jbHaversineM(origin.lat, origin.lon, dest.lat, dest.lon);
+        var travelMin = Math.max(5, Math.round(dist * 1.3 / 1000 / 18 * 60) + 8);
+        ltState = { distM:dist, travelMin:travelMin, origin:origin, dest:dest, place:place };
+        ltSetPlaceNote('🏨 숙소: ' + (dest.name || place) + ' · 출발: ' + (origin.src === 'trip' ? '오늘 동선 마지막 지점' : '지금 내 위치'));
+        ltPaint();
+      });
+    }
+    if(hasCoord && (!force || !place)){ withDest({ lat:Number(d.lat), lon:Number(d.lon), name:d.name || place || '숙소' }); return true; }
+    if(hasCoord && !force && place === String(d.addr || d.name || '').trim()){ withDest({ lat:Number(d.lat), lon:Number(d.lon), name:d.name || place }); return true; }
+    jbTaxiGeocode(place, function(g){
+      if(seq !== ltSeq) return;
+      if(g){ var nd = v168LodgingGet(); nd.lat = g.lat; nd.lon = g.lon; if(!String(nd.addr || '').trim()) nd.addr = place; v168LodgingSave(nd); }
+      withDest(g);
+    });
+    return true;
+  }
+  function ltSettingsLoad(){
+    var s = ltSettingsGet(), cur = LT_CITIES[s.cc] ? s.cc : '';
+    if(!cur){ try{ if(typeof wxCc === 'string' && LT_CITIES[wxCc]) cur = wxCc; }catch(e){} }
+    if(!cur){ try{ var cc = (typeof v163Cc === 'function') ? v163Cc() : ''; if(LT_CITIES[cc]) cur = cc; }catch(e2){} }
+    ltCc = cur || 'TH';
+    if(v168El('ltCustomTime')) v168El('ltCustomTime').value = String(s.custom || '');
+    var d = v168LodgingGet();
+    if(v168El('ltPlace')) v168El('ltPlace').value = String(d.addr || d.name || '');
+    ltPaintCities();
+    return ltCc;
+  }
+  function ltSavePlace(){
+    var val = v168FieldVal('ltPlace');
+    if(!val){ v168Toast('숙소 주소를 입력해 주세요'); return false; }
+    var d = v168LodgingGet();
+    d.addr = val;
+    if(!d.name) d.name = '';
+    delete d.lat; delete d.lon;
+    v168LodgingSave(d);
+    v168Toast('💾 숙소 주소를 저장했어요');
+    ltResolve(true);
+    return true;
+  }
+  function ltUseHere(){
+    var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
+    if(!g || typeof g.getCurrentPosition !== 'function'){ v168Toast('위치를 지원하지 않아요'); return false; }
+    v168Toast('📍 현재 위치를 확인하고 있어요…');
+    try{
+      g.getCurrentPosition(function(pos){
+        var c = pos && pos.coords; if(!c) return;
+        var d = v168LodgingGet(); d.lat = Number(c.latitude); d.lon = Number(c.longitude);
+        var coord = Number(c.latitude).toFixed(5) + ',' + Number(c.longitude).toFixed(5);
+        if(!String(d.addr || '').trim()) d.addr = coord;
+        v168LodgingSave(d);
+        if(v168El('ltPlace')) v168El('ltPlace').value = String(d.addr || d.name || coord);
+        v168Toast('📍 현재 위치를 숙소로 지정했어요');
+        ltResolve(false);
+      }, function(){ v168Toast('위치 권한을 허용해 주세요'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:60000 });
+    }catch(e){}
+    return true;
+  }
+  function ltCityChange(){
+    var sel = v168El('ltCitySel');
+    if(sel && LT_CITIES[sel.value]) ltCc = sel.value;
+    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
+    v168SSet(JB168_LT_KEY, { cc:ltCc, custom:custom });
+    ltPaintCities(); ltPaint();
+    return true;
+  }
+  function ltRouteUrl(){
+    var o = ltState && ltState.origin, d = ltState && ltState.dest;
+    var place = v168FieldVal('ltPlace');
+    var url = 'https://www.google.com/maps/dir/?api=1';
+    if(o && isFinite(o.lat)) url += '&origin=' + Number(o.lat).toFixed(5) + ',' + Number(o.lon).toFixed(5);
+    if(d && isFinite(d.lat)) url += '&destination=' + Number(d.lat).toFixed(5) + ',' + Number(d.lon).toFixed(5);
+    else if(place) url += '&destination=' + encodeURIComponent(place);
+    else return '';
+    return url + '&travelmode=transit&dir_action=navigate';
+  }
+  function ltOpenRoute(){
+    var url = ltRouteUrl();
+    if(!url){ v168Toast('숙소 주소를 먼저 저장해 주세요'); return false; }
+    try{ if(typeof v163Open === 'function') return !!v163Open(url); }catch(e){}
+    try{ if(typeof taxiWeb === 'function') return !!taxiWeb(url); }catch(e2){}
+    return false;
+  }
+  function ltOpenTaxi(){
+    ltClose();
+    try{ if(typeof taxiOpen === 'function') return !!taxiOpen(ltCc); }catch(e){ return false; }
+  }
+  function ltOpen(){
+    if(typeof jbRequirePro === 'function' && !jbRequirePro('lasttrain')) return false;
+    var m = v168El('lastTrainModal'); if(!m) return false;
+    ltSettingsLoad(); m.hidden = false;
+    try{ document.body.classList.add('ltOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('ltOpen'); }catch(e2){}
+    ltPaint(); ltStartTimer(); ltResolve(false);
+    return true;
+  }
+  function ltClose(){
+    ltStopTimer();
+    var m = v168El('lastTrainModal'); if(m) m.hidden = true;
+    try{ document.body.classList.remove('ltOpen'); }catch(e){}
+    return true;
+  }
+  (function ltWire(){
+    var b = v168El('hubLastTrainBtn'); if(b && b.addEventListener) b.addEventListener('click', ltOpen);
+    ['ltCloseTop', 'ltCloseBtn'].forEach(function(id){ var c = v168El(id); if(c && c.addEventListener) c.addEventListener('click', ltClose); });
+    var m = v168El('lastTrainModal'); if(m && m.addEventListener) m.addEventListener('click', function(e){ if(e && e.target === m) ltClose(); });
+    var sp = v168El('ltSavePlaceBtn'); if(sp && sp.addEventListener) sp.addEventListener('click', ltSavePlace);
+    var uh = v168El('ltUseHereBtn'); if(uh && uh.addEventListener) uh.addEventListener('click', ltUseHere);
+    var gb = v168El('ltGeoBtn'); if(gb && gb.addEventListener) gb.addEventListener('click', function(){ ltResolve(true); });
+    var cs = v168El('ltCitySel'); if(cs && cs.addEventListener) cs.addEventListener('change', ltCityChange);
+    var ct = v168El('ltCustomTime'); if(ct && ct.addEventListener) ct.addEventListener('change', ltCityChange);
+    var rb = v168El('ltRouteBtn'); if(rb && rb.addEventListener) rb.addEventListener('click', ltOpenRoute);
+    var tb = v168El('ltTaxiBtn'); if(tb && tb.addEventListener) tb.addEventListener('click', ltOpenTaxi);
+  })();
+
+  /* ---- 16 ⛈️ 비 올 때 실내 피신처 (Overpass) + 5초 유리 배너 ---- */
+  function v168RainCode(code){
+    var c = Number(code);
+    return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || (c >= 85 && c <= 86) || (c >= 95 && c <= 99);
+  }
+  var indoorSeq = 0, indoorFallbackUrl = '';
+  function indoorEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function indoorTypeInfo(tags){
+    var t = tags || {};
+    if(t.amenity === 'cafe') return { icon:'☕', label:'카페' };
+    if(t.shop === 'mall') return { icon:'🛍️', label:'쇼핑몰' };
+    if(t.shop === 'department_store') return { icon:'🏬', label:'백화점' };
+    if(t.tourism === 'museum') return { icon:'🏛️', label:'박물관' };
+    return { icon:'🏢', label:'실내' };
+  }
+  function indoorOverpassQuery(lat, lon){
+    var ll = Number(lat).toFixed(6) + ',' + Number(lon).toFixed(6), r = 2000;
+    return '[out:json][timeout:20];(nwr["amenity"="cafe"](around:' + r + ',' + ll + ');'
+      + 'nwr["shop"="mall"](around:' + r + ',' + ll + ');'
+      + 'nwr["shop"="department_store"](around:' + r + ',' + ll + ');'
+      + 'nwr["tourism"="museum"](around:' + r + ',' + ll + '););out center tags 80;';
+  }
+  function indoorRenderList(items){
+    var listEl = v168El('indoorList'); if(!listEl) return false;
+    var h = '';
+    for(var i = 0; i < items.length; i++){
+      var it = items[i];
+      h += '<button type="button" class="p168indrow" data-lat="' + Number(it.lat).toFixed(6) + '" data-lon="' + Number(it.lon).toFixed(6) + '" data-name="' + indoorEsc(it.name) + '">'
+        + '<span class="ic">' + it.icon + '</span><span class="tx"><span class="nm">' + indoorEsc(it.name) + '</span>'
+        + '<span class="ds">' + indoorEsc(it.kind + (it.addr ? (' · ' + it.addr) : '')) + '</span></span>'
+        + '<span class="km">' + indoorEsc(jbDistText(it.dist)) + ' ›</span></button>';
+    }
+    listEl.innerHTML = h;
+    return true;
+  }
+  function indoorFail(msg, lat, lon){
+    var listEl = v168El('indoorList'), fb = v168El('indoorFallback'), noteEl = v168El('indoorNote');
+    if(listEl) listEl.innerHTML = '';
+    indoorFallbackUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('cafe mall museum near ' + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5));
+    if(fb) fb.hidden = false;
+    if(noteEl) noteEl.textContent = msg || '실내 장소를 불러오지 못했어요 · Google Maps에서 주변을 확인해 주세요';
+    return true;
+  }
+  function indoorFetchWx(seq, lat, lon, origin){
+    var wxEl = v168El('indoorWx'), subEl = v168El('indoorWxSub');
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon)
+      + '&current=precipitation,rain,showers,weather_code,temperature_2m&hourly=precipitation_probability,weather_code&forecast_days=1&timezone=auto';
+    if(typeof fetch !== 'function'){ if(wxEl) wxEl.textContent = '🌧️ 날씨를 확인할 수 없어요'; return false; }
+    try{
+      fetch(url).then(function(r){ return r.json(); }).then(function(d){
+        if(seq !== indoorSeq) return;
+        var c = (d && d.current) || {}, hl = (d && d.hourly) || {};
+        var precip = Number(c.precipitation || 0), rain = Number(c.rain || 0) + Number(c.showers || 0);
+        var code = Number(c.weather_code), ctime = String(c.time || '');
+        var hts = hl.time || [], probs = hl.precipitation_probability || [], hcodes = hl.weather_code || [];
+        var start = 0;
+        if(ctime){ for(var i = 0; i < hts.length; i++){ if(String(hts[i] || '').slice(0, 13) >= ctime.slice(0, 13)){ start = i; break; } } }
+        var nextProb = 0;
+        for(var j = start; j < hts.length && j < start + 3; j++){ var p = Number(probs[j] || 0); if(p > nextProb) nextProb = p; if(v168RainCode(hcodes[j]) && p < 50) nextProb = Math.max(nextProb, 50); }
+        var rainy = v168RainCode(code) || precip >= 0.1 || rain >= 0.1 || nextProb >= 50;
+        if(wxEl) wxEl.textContent = rainy
+          ? ('⛈️ 비·스콜 · ' + (precip > 0 ? ('강수 ' + precip + 'mm · ') : '') + '강수확률 ' + Math.round(nextProb) + '%')
+          : ('🌤️ 지금은 비 소식이 적어요 · 강수확률 ' + Math.round(nextProb) + '%');
+        if(subEl) subEl.textContent = (origin && origin.src === 'capital')
+          ? ('📍 GPS를 못 잡아 ' + (origin.place || '지금 나라 수도') + ' 기준으로 보여 드려요')
+          : (rainy ? '☔ 가까운 실내 피신처를 아래에서 골라 보세요' : '비가 오면 가까운 실내 피신처를 보여 드려요');
+      }).catch(function(){ if(seq === indoorSeq && wxEl) wxEl.textContent = '🌧️ 날씨를 가져오지 못했어요'; });
+    }catch(e){}
+    return true;
+  }
+  function indoorFetchPlaces(seq, lat, lon, origin){
+    var listEl = v168El('indoorList'), fb = v168El('indoorFallback'), noteEl = v168El('indoorNote');
+    if(fb) fb.hidden = true;
+    if(listEl) listEl.innerHTML = '';
+    if(typeof fetch !== 'function'){ indoorFail('', lat, lon); return false; }
+    var q = indoorOverpassQuery(lat, lon);
+    try{
+      fetch('https://overpass-api.de/api/interpreter', {
+        method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'data=' + encodeURIComponent(q)
+      }).then(function(r){
+        if(!r || !r.ok) throw new Error('http');
+        return r.json();
+      }).then(function(d){
+        if(seq !== indoorSeq) return;
+        var els = (d && d.elements) || [], items = [];
+        for(var i = 0; i < els.length; i++){
+          var el = els[i], t = el.tags || {};
+          var la = (el.lat != null) ? Number(el.lat) : (el.center ? Number(el.center.lat) : NaN);
+          var lo = (el.lon != null) ? Number(el.lon) : (el.center ? Number(el.center.lon) : NaN);
+          if(!isFinite(la) || !isFinite(lo)) continue;
+          var dist = jbHaversineM(lat, lon, la, lo);
+          if(!isFinite(dist) || dist > 2200) continue;
+          var info = indoorTypeInfo(t);
+          items.push({ lat:la, lon:lo, dist:dist, icon:info.icon, kind:info.label, addr:String(t['addr:full'] || t['addr:street'] || t['addr:city'] || ''),
+            name:String(t.name || t['name:en'] || t.brand || t.operator || '이름 없는 실내 장소') });
+        }
+        items.sort(function(a, b){ return a.dist - b.dist; });
+        items = items.slice(0, 10);
+        if(!items.length){ indoorFail('2km 안에 실내 장소를 찾지 못했어요 · Google Maps에서 주변을 확인해 주세요', lat, lon); return; }
+        indoorRenderList(items);
+        if(fb) fb.hidden = true;
+        if(noteEl) noteEl.textContent = '📍 ' + (origin && origin.src === 'capital' ? (origin.place || '수도') + ' 기준' : '지금 위치') + ' 반경 2km · 가까운 순 ' + items.length + '곳 · 눌러서 바로 길찾기';
+      }).catch(function(){ if(seq === indoorSeq) indoorFail('', lat, lon); });
+    }catch(e){ indoorFail('', lat, lon); }
+    return true;
+  }
+  function indoorRun(){
+    var seq = ++indoorSeq;
+    var wxEl = v168El('indoorWx'), subEl = v168El('indoorWxSub'), listEl = v168El('indoorList'), fb = v168El('indoorFallback'), noteEl = v168El('indoorNote');
+    if(wxEl) wxEl.textContent = '🌧️ 현재 날씨와 주변 실내 장소를 확인하고 있어요…';
+    if(subEl) subEl.textContent = '';
+    if(listEl) listEl.innerHTML = '';
+    if(fb) fb.hidden = true;
+    if(noteEl) noteEl.textContent = '';
+    jbTaxiOrigin(function(origin){
+      if(seq !== indoorSeq) return;
+      if(!origin){
+        try{
+          var cc = (typeof wxCc === 'string' && wxCc) ? wxCc : ((typeof v163Cc === 'function') ? v163Cc() : 'TH');
+          var cap = (typeof HUB_CAPITALS !== 'undefined' && HUB_CAPITALS[cc]) ? HUB_CAPITALS[cc] : null;
+          if(cap) origin = { lat:cap.lat, lon:cap.lon, src:'capital', place:(cap.ko || cap.en) };
+        }catch(e){}
+      }
+      if(!origin){ if(wxEl) wxEl.textContent = '📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용해 주세요'; return; }
+      indoorFetchWx(seq, origin.lat, origin.lon, origin);
+      indoorFetchPlaces(seq, origin.lat, origin.lon, origin);
+    });
+    return true;
+  }
+  function indoorOpen(){
+    if(typeof jbRequirePro === 'function' && !jbRequirePro('indoor')) return false;
+    var m = v168El('indoorModal'); if(!m) return false;
+    m.hidden = false;
+    try{ document.body.classList.add('indoorOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('indoorOpen'); }catch(e2){}
+    indoorRun();
+    return true;
+  }
+  function indoorClose(){
+    indoorSeq++;
+    var m = v168El('indoorModal'); if(m) m.hidden = true;
+    try{ document.body.classList.remove('indoorOpen'); }catch(e){}
+    return true;
+  }
+  (function indoorWire(){
+    ['indoorCloseTop', 'indoorCloseBtn'].forEach(function(id){ var c = v168El(id); if(c && c.addEventListener) c.addEventListener('click', indoorClose); });
+    var m = v168El('indoorModal'); if(m && m.addEventListener) m.addEventListener('click', function(e){ if(e && e.target === m) indoorClose(); });
+    var r = v168El('indoorRefreshBtn'); if(r && r.addEventListener) r.addEventListener('click', indoorRun);
+    var wb = v168El('weatherIndoorBtn'); if(wb && wb.addEventListener) wb.addEventListener('click', function(){ indoorOpen(); });
+    var list = v168El('indoorList');
+    if(list && list.addEventListener) list.addEventListener('click', function(e){
+      var n = e && e.target, depth = 0;
+      while(n && depth < 6){
+        try{
+          if(n.getAttribute){
+            var la = n.getAttribute('data-lat'), lo = n.getAttribute('data-lon');
+            if(la != null && lo != null){
+              var url = 'https://www.google.com/maps/dir/?api=1&destination=' + Number(la).toFixed(6) + ',' + Number(lo).toFixed(6) + '&dir_action=navigate';
+              try{ if(typeof v163Open === 'function') v163Open(url); else window.open(url, '_blank'); }catch(e2){}
+              break;
+            }
+          }
+        }catch(er){}
+        n = n.parentNode; depth++;
+      }
+    });
+    var fb = v168El('indoorFallback');
+    if(fb && fb.addEventListener) fb.addEventListener('click', function(){
+      if(!indoorFallbackUrl) return false;
+      try{ if(typeof v163Open === 'function') return !!v163Open(indoorFallbackUrl); }catch(e){}
+      try{ window.open(indoorFallbackUrl, '_blank'); return true; }catch(e2){}
+      return false;
+    });
+  })();
+
+  /* ---- ⛈️ 비 예보 5초 유리 배너 (#rainGlassBanner) ---- */
+  var rainBannerTimer = null, rainBannerHideTimer = null, rainBannerLastShown = 0;
+  function rainBannerHide(){
+    if(rainBannerTimer){ try{ clearTimeout(rainBannerTimer); }catch(e){} rainBannerTimer = null; }
+    if(rainBannerHideTimer){ try{ clearTimeout(rainBannerHideTimer); }catch(e){} rainBannerHideTimer = null; }
+    var b = v168El('rainGlassBanner');
+    if(b){ try{ if(b.classList) b.classList.remove('on'); }catch(e2){} b.hidden = true; }
+    return true;
+  }
+  function rainBannerShow(ms){
+    var b = v168El('rainGlassBanner'); if(!b) return false;
+    if(rainBannerTimer){ try{ clearTimeout(rainBannerTimer); }catch(e){} rainBannerTimer = null; }
+    if(rainBannerHideTimer){ try{ clearTimeout(rainBannerHideTimer); }catch(e2){} rainBannerHideTimer = null; }
+    rainBannerLastShown = (new Date()).getTime();
+    b.hidden = false;
+    try{ void b.offsetWidth; }catch(e3){}
+    try{ if(b.classList) b.classList.add('on'); }catch(e4){}
+    var dur = (typeof ms === 'number' && ms > 0) ? ms : 5000;
+    rainBannerTimer = setTimeout(function(){
+      try{ if(b.classList) b.classList.remove('on'); }catch(e5){}
+      rainBannerHideTimer = setTimeout(function(){ try{ b.hidden = true; }catch(e6){} }, 460);
+    }, dur);
+    return true;
+  }
+  function v168RainCheck(cb){
+    jbTaxiOrigin(function(origin){
+      if(!origin){
+        try{
+          var cc = (typeof wxCc === 'string' && wxCc) ? wxCc : ((typeof v163Cc === 'function') ? v163Cc() : 'TH');
+          var cap = (typeof HUB_CAPITALS !== 'undefined' && HUB_CAPITALS[cc]) ? HUB_CAPITALS[cc] : null;
+          if(cap) origin = { lat:cap.lat, lon:cap.lon, src:'capital' };
+        }catch(e){}
+      }
+      if(!origin || typeof fetch !== 'function'){ if(cb) cb(false); return; }
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(origin.lat) + '&longitude=' + encodeURIComponent(origin.lon)
+        + '&current=precipitation,rain,showers,weather_code&hourly=precipitation_probability,weather_code&forecast_days=1&timezone=auto';
+      try{
+        fetch(url).then(function(r){ return r.json(); }).then(function(d){
+          var c = (d && d.current) || {}, hl = (d && d.hourly) || {};
+          var code = Number(c.weather_code), precip = Number(c.precipitation || 0) + Number(c.rain || 0) + Number(c.showers || 0);
+          var ctime = String(c.time || ''), hts = hl.time || [], probs = hl.precipitation_probability || [], hcodes = hl.weather_code || [];
+          var start = 0;
+          if(ctime){ for(var i = 0; i < hts.length; i++){ if(String(hts[i] || '').slice(0, 13) >= ctime.slice(0, 13)){ start = i; break; } } }
+          var rainy = v168RainCode(code) || precip >= 0.1;
+          for(var k = start; k < hts.length && k < start + 2; k++){ if(Number(probs[k] || 0) >= 50 || v168RainCode(hcodes[k])) rainy = true; }
+          if(cb) cb(rainy);
+          return rainy;
+        }).catch(function(){ if(cb) cb(false); });
+      }catch(e2){ if(cb) cb(false); }
+    });
+    return true;
+  }
+  function rainBannerCheckAndShow(forceShow){
+    if(!forceShow && rainBannerLastShown && ((new Date()).getTime() - rainBannerLastShown) < 30 * 60 * 1000) return false;
+    v168RainCheck(function(rainy){ if(rainy) rainBannerShow(5000); });
+    return true;
+  }
+  (function rainBannerWire(){
+    var b = v168El('rainGlassBanner');
+    if(b && b.addEventListener) b.addEventListener('click', function(){ rainBannerHide(); try{ indoorOpen(); }catch(e){} });
+    try{ setTimeout(function(){ try{ rainBannerCheckAndShow(); }catch(e){} }, 2600); }catch(e0){}
+    try{ setInterval(function(){ try{ rainBannerCheckAndShow(); }catch(e1){} }, 30 * 60 * 1000); }catch(e2){}
+  })();
+  try{
+    window.jb168 = {
+      entryOpen:entryOpen, entryClose:entryClose, entrySaveForm:entrySaveForm, entryCopyField:entryCopyField,
+      entryCountryPaint:entryCountryPaint, entryOpenLink:entryOpenLink, entryCountries:ENTRY_COUNTRIES,
+      lodgGet:v168LodgingGet, lodgSave:v168LodgingSave,
+      ltOpen:ltOpen, ltClose:ltClose, ltRemainSec:ltRemainSec, ltFmtRemain:ltFmtRemain, ltPaint:ltPaint,
+      ltResolve:ltResolve, ltRouteUrl:ltRouteUrl, ltCities:LT_CITIES, ltSetCc:function(c){ if(LT_CITIES[c]) ltCc=c; return ltCc; },
+      indoorOpen:indoorOpen, indoorClose:indoorClose, indoorRun:indoorRun, indoorOverpassQuery:indoorOverpassQuery,
+      indoorTypeInfo:indoorTypeInfo, indoorFail:indoorFail, rainCode:v168RainCode,
+      rainCheck:v168RainCheck, rainBannerShow:rainBannerShow, rainBannerHide:rainBannerHide,
+      rainBannerCheckAndShow:rainBannerCheckAndShow
+    };
+  }catch(e){}
+  /* ==== /v168 PRO 3종 ==== */
 
 })();
 </script>

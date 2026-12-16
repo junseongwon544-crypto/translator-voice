@@ -116,7 +116,7 @@ for bid, txt in [('hubWeatherBtn', '🌤️ 지금 여기 날씨'), ('hubTipBtn'
 check('mk_hubAirport_two_lines', '>공항<' in AI_MK and '>혼잡도<' in AI_MK, 'v168: 공항 / 혼잡도 두 줄')
 check('mk_tip_title', '나라별 팁 · 에티켓' in AI_MK, '💵 팁 의 긴 이름은 title')
 check('mk_chat_title', '여행자 수다방 · 한국어는 카카오톡' in AI_MK, '💬 수다방 의 긴 이름은 title')
-check('mk_four', AI_MK.count('id="hub') == 4, '버튼 4개')
+check('mk_four', all(('id="%s"' % bid) in AI_MK for bid in ['hubWeatherBtn','hubTipBtn','hubAirportBtn','hubChatBtn']), '버튼 4개 (+ v168 PRO 버튼)')
 check('mk_wx', 'id="weatherModal"' in WX_MK and 'id="weatherCountrySel"' in WX_MK, '날씨 창 + 나라 선택')
 check('mk_wx_gps', 'id="weatherPlace"' in WX_MK and 'id="weatherRefreshBtn"' in WX_MK, '📍 지금 위치 · 🔄 새로고침')
 check('mk_wx_now', 'id="weatherIcon"' in WX_MK and 'id="weatherTemp"' in WX_MK and 'id="weatherDays"' in WX_MK,
