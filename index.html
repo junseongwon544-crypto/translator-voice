@@ -22118,7 +22118,7 @@ window.addEventListener('unhandledrejection', function(e){
     v169Text('vaultTitle', v169T('vaultTitle', '🔒 서류 금고'));
     var r = v169TodayHotel(now), box = v169El('vaultToday');
     if(box) box.innerHTML = v169TodayHtml(r);
-    v169Text('vaultTodayTag', r && r.hotel ? ('· ' + v169WhyTag(r.why)) : '');
+    v169Text('vaultTodayTag', '');   /* 날짜·이유는 카드 안 배지로만 (머리줄에 같은 말이 두 번 나오지 않게) */
     var list = v169El('vaultHotels');
     if(list) list.innerHTML = v169HotelListHtml();
     v169PaintImg(JB169_PASS);
