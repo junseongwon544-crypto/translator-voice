@@ -3011,6 +3011,73 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="p168primary" id="entryLinkBtn">🌐 선택한 나라 공식 사이트 열기</button>
       <p class="p168tip" id="entryTip"></p>
     </div>
+    <!-- ==== v173 🗓️ 일자별 호텔 (서류 금고에서 이리로 · 1일차·2일차·3일차 기본) ==== -->
+    <div class="p168card" id="vaultCardHotel">
+      <div class="p168cardhead"><span id="vaultHotelsHead">🗓️ 일자별 호텔</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
+      <div id="vaultDayTabs" class="v171tabs"></div>
+      <div class="p169form">
+        <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)</button>
+        <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
+        <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
+        <div class="p168field2">
+          <input id="vaultHDay" type="number" min="1" max="60" inputmode="numeric" placeholder="일차 (예: 1)" aria-label="일차">
+          <input id="vaultHDate" type="date" aria-label="날짜 (예: 2027-03-01)">
+        </div>
+        <div class="p168field"><input id="vaultHName" type="text" autocomplete="off" placeholder="호텔 영문명 (예: Grande Centre Point Sukhumvit 55)"></div>
+        <div class="p168field"><input id="vaultHAddr" type="text" autocomplete="off" placeholder="영문 주소 (예: 300 Sukhumvit Rd, Bangkok)"><button type="button" class="p168copy" data-v169copy="vaultHAddr">📋</button></div>
+        <div class="p168field"><input id="vaultHPhone" type="tel" autocomplete="off" placeholder="전화번호 (예: +66 2 123 4567)"><button type="button" class="p168copy" data-v169copy="vaultHPhone">📋</button></div>
+        <div class="p168field"><input id="vaultHPrice" type="text" autocomplete="off" placeholder="결제 가격 (예: THB 2,450)"></div>
+        <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
+        <div class="p168btnrow">
+          <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
+        </div>
+        <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
+        <button type="button" class="p168primary" id="vaultHotelAddBtn">💾 이 일차 숙소 저장</button>
+      </div>
+      <div id="vaultHotels" class="p169hotels"></div>
+    </div>
+    <!-- ==== v173 🏨 오늘의 숙소 (서류 금고에서 이리로) ==== -->
+    <div class="p168card">
+      <div class="p168cardhead"><span id="vaultTodayHead">🏨 오늘의 숙소</span> <span id="vaultTodayTag"></span></div>
+      <div id="vaultToday" class="p169today"></div>
+    </div>
+    <!-- ==== v173 🎫 항공권(E-티켓) — 종이 항공권 촬영 / E-티켓 불러오기 · AI 가 편명·날짜·구간을 읽는다 ==== -->
+    <div class="p168card" id="vaultCardTicket">
+      <div class="p168cardhead" id="vaultEticketHead">🎫 항공권(E-티켓)</div>
+      <div class="p169imgrow">
+        <img id="vaultEticketImg" class="p169thumb" alt="항공권" hidden>
+        <div class="p169imgmeta" id="vaultEticketNote">아직 없어요 · 폰 안에만 저장돼요</div>
+      </div>
+      <input type="file" id="vaultEticketInput" accept="image/*" hidden>
+      <input type="file" id="vaultEticketCam" accept="image/*" capture="environment" hidden>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="vaultEticketCamBtn">📷 종이 항공권 사진 찍기</button>
+        <button type="button" class="p168ghost" id="vaultEticketPickBtn">🖼️ E-티켓 불러오기</button>
+      </div>
+      <p class="p168tip" id="v173TicketAiNote">✈️ 사진에서 편명·날짜·출발·도착을 읽어 적어 둬요 · 못 읽으면 직접 적어도 돼요</p>
+      <div class="p168field"><input id="v173TicketNo" type="text" autocomplete="off" placeholder="편명 (예: TG657)"></div>
+      <div class="p168field"><input id="v173TicketDate" type="date" aria-label="탑승 날짜"></div>
+      <div class="p168field2">
+        <input id="v173TicketFrom" type="text" autocomplete="off" placeholder="출발 (예: ICN 인천)">
+        <input id="v173TicketTo" type="text" autocomplete="off" placeholder="도착 (예: BKK 방콕)">
+      </div>
+      <button type="button" class="p168primary" id="v173TicketSaveBtn">💾 항공권 정보 저장</button>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="vaultEticketViewBtn">🔍 크게 보기</button>
+        <button type="button" class="p168ghost" id="vaultEticketDelBtn">🗑️ 삭제</button>
+      </div>
+    </div>
+    <!-- ==== v173 🛂 입국심사 서류(QR/문서) — 서류 금고에서 이리로 ==== -->
+    <div class="p168card" id="vaultCardEntry">
+      <div class="p168cardhead" id="vaultEntryDocsHead">🛂 입국심사 서류(QR/문서)</div>
+      <div id="vaultEntryDocsList"></div>
+      <input type="file" id="vaultEntryDocInput" accept="image/*" hidden>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="vaultEntryDocPickBtn">📷 QR·문서 넣기</button>
+      </div>
+      <p class="p168tip" id="vaultEntryDocNote">QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요</p>
+      <button type="button" class="p168primary" id="entryViewerBtn">🪪 입국·체크인 서류 한 번에 보기</button>
+    </div>
   </div>
   <div class="p168bar"><button type="button" id="entryCloseBtn">✕ 닫기</button></div>
 </div>
@@ -3084,74 +3151,42 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div class="p168scroll">
     <button type="button" class="p169allbtn" id="vaultAllBtn">🪪 입국·체크인 서류 한 번에 보기</button>
-    <p class="p168hint" id="vaultAllNote">여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요</p>
+    <p class="p168hint" id="vaultAllNote">여권 → 입국서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요</p>
 
-    <div class="p168card">
-      <div class="p168cardhead"><span id="vaultTodayHead">🏨 오늘의 숙소</span> <span id="vaultTodayTag"></span></div>
-      <div id="vaultToday" class="p169today"></div>
-    </div>
-
+    <!-- ==== v173 🔒 서류 금고는 여권만 — 사진 찍기/불러오기 따로 · AI 가 여권 정보를 읽어 채운다 ==== -->
     <div class="p168card" id="vaultCardPass">
-      <div class="p168cardhead" id="vaultPassportHead">① 🛂 여권 사진</div>
+      <div class="p168cardhead" id="vaultPassportHead">🛂 여권 사진 · 정보</div>
       <div class="p169imgrow">
         <img id="vaultPassportImg" class="p169thumb" alt="여권 사진" hidden>
         <div class="p169imgmeta" id="vaultPassportNote">아직 없어요 · 폰 안에만 저장돼요</div>
       </div>
       <input type="file" id="vaultPassportInput" accept="image/*" hidden>
+      <input type="file" id="vaultPassportCam" accept="image/*" capture="environment" hidden>
       <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="vaultPassportPickBtn">📷 여권 사진 넣기</button>
+        <button type="button" class="p168ghost" id="vaultPassportCamBtn">📷 여권 사진 찍기</button>
+        <button type="button" class="p168ghost" id="vaultPassportPickBtn">🖼️ 사진 불러오기</button>
+      </div>
+      <p class="p168tip" id="vaultPassAiNote">📷 사진 한 장이면 AI가 여권 정보를 읽어 아래 칸을 채워요 · 못 읽으면 직접 적어도 돼요</p>
+      <div class="p169form">
+        <div class="p168field"><input id="vaultPassName" type="text" autocomplete="off" placeholder="영문 성명 (예: WON JUNSEONG)"></div>
+        <div class="p168field"><input id="vaultPassNo" type="text" autocomplete="off" placeholder="여권번호 (예: M12345678)"></div>
+        <div class="p168field2">
+          <input id="vaultPassBirth" type="date" aria-label="생년월일">
+          <input id="vaultPassExp" type="date" aria-label="여권 만료일">
+        </div>
+        <div class="p168field"><input id="vaultPassNat" type="text" autocomplete="off" placeholder="국적 (예: KOR · 대한민국)"></div>
+        <button type="button" class="p168primary" id="vaultPassSaveBtn">💾 여권 정보 저장</button>
+      </div>
+      <div class="p168btnrow">
         <button type="button" class="p168ghost" id="vaultPassportViewBtn">🔍 크게 보기</button>
         <button type="button" class="p168ghost" id="vaultPassportDelBtn">🗑️ 삭제</button>
       </div>
     </div>
 
-    <div class="p168card" id="vaultCardTicket">
-      <div class="p168cardhead" id="vaultEticketHead">② 🎫 항공권(E-티켓)</div>
-      <div class="p169imgrow">
-        <img id="vaultEticketImg" class="p169thumb" alt="항공권" hidden>
-        <div class="p169imgmeta" id="vaultEticketNote">아직 없어요 · 폰 안에만 저장돼요</div>
-      </div>
-      <input type="file" id="vaultEticketInput" accept="image/*" hidden>
-      <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="vaultEticketPickBtn">📷 항공권(E-티켓) 넣기</button>
-        <button type="button" class="p168ghost" id="vaultEticketViewBtn">🔍 크게 보기</button>
-        <button type="button" class="p168ghost" id="vaultEticketDelBtn">🗑️ 삭제</button>
-      </div>
-    </div>
-
-    <div class="p168card" id="vaultCardEntry">
-      <div class="p168cardhead" id="vaultEntryDocsHead">③ 🛂 입국심사 서류(QR/문서)</div>
-      <div id="vaultEntryDocsList"></div>
-      <input type="file" id="vaultEntryDocInput" accept="image/*" hidden>
-      <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="vaultEntryDocPickBtn">📷 QR·문서 넣기</button>
-      </div>
-      <p class="p168tip" id="vaultEntryDocNote">QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요</p>
-    </div>
-
-    <div class="p168card" id="vaultCardHotel">
-      <div class="p168cardhead"><span id="vaultHotelsHead">④ 🗓️ 일자별 호텔</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
-      <div id="vaultDayTabs" class="v171tabs"></div>
-      <div class="p169form">
-        <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)</button>
-        <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
-        <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
-        <div class="p168field2">
-          <input id="vaultHDay" type="number" min="1" max="60" inputmode="numeric" placeholder="일차 (예: 1)" aria-label="일차">
-          <input id="vaultHDate" type="date" aria-label="날짜 (예: 2027-03-01)">
-        </div>
-        <div class="p168field"><input id="vaultHName" type="text" autocomplete="off" placeholder="호텔 영문명 (예: Grande Centre Point Sukhumvit 55)"></div>
-        <div class="p168field"><input id="vaultHAddr" type="text" autocomplete="off" placeholder="영문 주소 (예: 300 Sukhumvit Rd, Bangkok)"><button type="button" class="p168copy" data-v169copy="vaultHAddr">📋</button></div>
-        <div class="p168field"><input id="vaultHPhone" type="tel" autocomplete="off" placeholder="전화번호 (예: +66 2 123 4567)"><button type="button" class="p168copy" data-v169copy="vaultHPhone">📋</button></div>
-        <div class="p168field"><input id="vaultHPrice" type="text" autocomplete="off" placeholder="결제 가격 (예: THB 2,450)"></div>
-        <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
-        <div class="p168btnrow">
-          <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
-        </div>
-        <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
-        <button type="button" class="p168primary" id="vaultHotelAddBtn">💾 이 일차 숙소 저장</button>
-      </div>
-      <div id="vaultHotels" class="p169hotels"></div>
+    <div class="p168card">
+      <div class="p168cardhead">🛂 항공권 · 입국서류 · 일자별 호텔</div>
+      <p class="p168tip">입국신고서 화면에서 한곳에 모아 넣고 관리해요</p>
+      <button type="button" class="p168primary" id="vaultGoEntryBtn">🛂 입국신고서 · 서류 열기</button>
     </div>
   </div>
   <div class="p168bar"><button type="button" id="vaultCloseBtn">✕ 닫기</button></div>
@@ -3253,20 +3288,22 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="v171vlabel" id="v171SlidePassLabel">1 · 🛂 여권 사진</div>
       <img id="v171SlidePassImg" class="v171vimg" alt="여권 사진" hidden>
       <div class="v171vnone" id="v171SlidePassNone">아직 없어요</div>
+      <div class="v171vlabel" id="v171SlidePassInfo" style="font-size:12px;color:#e2e8f0"></div>
     </div>
     <div class="v171vslide" id="v171Slide1" data-v171slide="1" hidden>
-      <div class="v171vlabel" id="v171SlideTicketLabel">2 · 🎫 항공권(E-티켓)</div>
-      <img id="v171SlideTicketImg" class="v171vimg" alt="항공권" hidden>
-      <div class="v171vnone" id="v171SlideTicketNone">아직 없어요</div>
-    </div>
-    <div class="v171vslide" id="v171Slide2" data-v171slide="2" hidden>
-      <div class="v171vlabel" id="v171SlideEntryLabel">3 · 🛂 입국서류 QR/문서</div>
+      <div class="v171vlabel" id="v171SlideEntryLabel">2 · 🛂 입국심사 서류</div>
       <img id="v171SlideEntryImg" class="v171vimg" alt="입국서류" hidden>
       <div class="v171vnone" id="v171SlideEntryNone">아직 없어요</div>
       <div class="v171vlabel" id="v171SlideEntryTitle" style="font-size:12px;color:#e2e8f0"></div>
     </div>
+    <div class="v171vslide" id="v171Slide2" data-v171slide="2" hidden>
+      <div class="v171vlabel" id="v171SlideTicketLabel">3 · 🎫 항공권(E-티켓)</div>
+      <img id="v171SlideTicketImg" class="v171vimg" alt="항공권" hidden>
+      <div class="v171vnone" id="v171SlideTicketNone">아직 없어요</div>
+      <div class="v171vlabel" id="v171SlideTicketInfo" style="font-size:12px;color:#e2e8f0"></div>
+    </div>
     <div class="v171vslide" id="v171Slide3" data-v171slide="3" hidden>
-      <div class="v171vlabel" id="v171SlideHotelLabel">4 · 🏨 숙소 바우처 사진</div>
+      <div class="v171vlabel" id="v171SlideHotelLabel">4 · 🏨 1일차 호텔 정보</div>
       <img id="v171SlideHotelImg" class="v171vimg" alt="숙소 바우처" hidden>
       <div class="v171vnone" id="v171SlideHotelNone">아직 없어요</div>
       <div class="v171vnone" id="v171SlideHotelName" style="font-size:12px;color:#e2e8f0"></div>
@@ -4538,12 +4575,25 @@ window.addEventListener('unhandledrejection', function(e){
     wxNow:{ko:'지금', en:'Now', ja:'今', zh:'现在', th:'ตอนนี้', vi:'Bây giờ', es:'Ahora'},
     /* ---- v169 🔒 서류 금고 · ⭐ 평점 4.5+ 주변 ---- */
     vaultTodayHead:{ko:'🏨 오늘의 숙소', en:'🏨 Today hotel', ja:'🏨 今日の宿', zh:'🏨 今日酒店', th:'🏨 ที่พักวันนี้', vi:'🏨 Khách sạn hôm nay', es:'🏨 Hotel de hoy'},
-    vaultPassportHead:{ko:'① 🛂 여권 사진', en:'① 🛂 Passport photo', ja:'① 🛂 パスポート写真', zh:'① 🛂 护照照片', th:'① 🛂 รูปพาสปอร์ต', vi:'① 🛂 Ảnh hộ chiếu', es:'① 🛂 Foto del pasaporte'},
-    vaultEticketHead:{ko:'② 🎫 항공권(E-티켓)', en:'② 🎫 Flight ticket (E-ticket)', ja:'② 🎫 航空券（Eチケット）', zh:'② 🎫 机票（电子票）', th:'② 🎫 ตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'② 🎫 Vé máy bay (vé điện tử)', es:'② 🎫 Billete de avión (e-ticket)'},
-    vaultHotelsHead:{ko:'④ 🗓️ 일자별 호텔', en:'④ 🗓️ Hotels by day', ja:'④ 🗓️ 日別ホテル', zh:'④ 🗓️ 按天酒店', th:'④ 🗓️ โรงแรมรายวัน', vi:'④ 🗓️ Khách sạn theo ngày', es:'④ 🗓️ Hoteles por día'},
+    vaultPassportHead:{ko:'🛂 여권 사진 · 정보', en:'🛂 Passport photo & details', ja:'🛂 パスポート写真・情報', zh:'🛂 护照照片与信息', th:'🛂 รูปและข้อมูลพาสปอร์ต', vi:'🛂 Ảnh và thông tin hộ chiếu', es:'🛂 Foto y datos del pasaporte'},
+    vaultEticketHead:{ko:'🎫 항공권(E-티켓)', en:'🎫 Flight ticket (E-ticket)', ja:'🎫 航空券（Eチケット）', zh:'🎫 机票（电子票）', th:'🎫 ตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'🎫 Vé máy bay (vé điện tử)', es:'🎫 Billete de avión (e-ticket)'},
+    vaultHotelsHead:{ko:'🗓️ 일자별 호텔', en:'🗓️ Hotels by day', ja:'🗓️ 日別ホテル', zh:'🗓️ 按天酒店', th:'🗓️ โรงแรมรายวัน', vi:'🗓️ Khách sạn theo ngày', es:'🗓️ Hoteles por día'},
+    vaultPassCamBtn:{ko:'📷 여권 사진 찍기', en:'📷 Take passport photo', ja:'📷 パスポートを撮影', zh:'📷 拍护照照片', th:'📷 ถ่ายรูปพาสปอร์ต', vi:'📷 Chụp ảnh hộ chiếu', es:'📷 Tomar foto del pasaporte'},
+    vaultPassSaveBtn:{ko:'💾 여권 정보 저장', en:'💾 Save passport details', ja:'💾 パスポート情報を保存', zh:'💾 保存护照信息', th:'💾 บันทึกข้อมูลพาสปอร์ต', vi:'💾 Lưu thông tin hộ chiếu', es:'💾 Guardar datos del pasaporte'},
+    vaultPassAiNote:{ko:'📷 사진 한 장이면 AI가 여권 정보를 읽어 아래 칸을 채워요 · 못 읽으면 직접 적어도 돼요', en:'📷 One photo and AI fills the fields below · type them yourself if it cannot read it', ja:'📷 写真1枚でAIがパスポート情報を下の欄に記入 · 読めないときは直接入力', zh:'📷 一张照片，AI 读取护照信息填入下方 · 读不出可自行填写', th:'📷 รูปเดียว AI อ่านข้อมูลพาสปอร์ตเติมช่องด้านล่าง · อ่านไม่ได้ก็พิมพ์เองได้', vi:'📷 Một ảnh là AI đọc thông tin hộ chiếu điền vào ô dưới · không đọc được thì tự nhập', es:'📷 Con una foto la IA rellena los campos · si no puede, escríbelos tú'},
+    vaultTicketCamBtn:{ko:'📷 종이 항공권 사진 찍기', en:'📷 Take paper ticket photo', ja:'📷 紙の航空券を撮影', zh:'📷 拍纸质机票', th:'📷 ถ่ายรูปตั๋วกระดาษ', vi:'📷 Chụp vé giấy', es:'📷 Tomar foto del billete en papel'},
+    vaultTicketSaveBtn:{ko:'💾 항공권 정보 저장', en:'💾 Save flight details', ja:'💾 航空券情報を保存', zh:'💾 保存机票信息', th:'💾 บันทึกข้อมูลตั๋ว', vi:'💾 Lưu thông tin vé', es:'💾 Guardar datos del vuelo'},
+    vaultTicketAiNote:{ko:'✈️ 사진에서 편명·날짜·출발·도착을 읽어 적어 둬요 · 못 읽으면 직접 적어도 돼요', en:'✈️ AI reads the flight number, date and route from the photo · type them yourself if it cannot', ja:'✈️ 写真から便名・日付・出発・到着を読み取ります · 読めないときは直接入力', zh:'✈️ 从照片读取航班号·日期·出发·到达 · 读不出可自行填写', th:'✈️ AI อ่านเที่ยวบิน วันที่ ต้นทาง ปลายทางจากรูป · อ่านไม่ได้ก็พิมพ์เองได้', vi:'✈️ AI đọc số hiệu, ngày, nơi đi và đến từ ảnh · không đọc được thì tự nhập', es:'✈️ La IA lee vuelo, fecha y ruta de la foto · si no puede, escríbelos tú'},
+    vaultGoEntryBtn:{ko:'🛂 입국신고서 · 서류 열기', en:'🛂 Open arrival card & documents', ja:'🛂 入国カード・書類を開く', zh:'🛂 打开入境卡与文件', th:'🛂 เปิดบัตรขาเข้าและเอกสาร', vi:'🛂 Mở tờ khai và giấy tờ', es:'🛂 Abrir tarjeta de entrada y documentos'},
+    v173PassReading:{ko:'🤖 여권 정보를 읽고 있어요…', en:'🤖 Reading the passport…', ja:'🤖 パスポートを読み取っています…', zh:'🤖 正在读取护照…', th:'🤖 กำลังอ่านข้อมูลพาสปอร์ต…', vi:'🤖 Đang đọc hộ chiếu…', es:'🤖 Leyendo el pasaporte…'},
+    v173PassReadDone:{ko:'✨ 여권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요', en:'✨ Passport details filled in · fix any wrong field and save', ja:'✨ パスポート情報を記入しました · 違う欄は直して保存', zh:'✨ 已填入护照信息 · 有误的请修改后保存', th:'✨ เติมข้อมูลพาสปอร์ตแล้ว · ช่องไหนผิดแก้แล้วบันทึก', vi:'✨ Đã điền thông tin hộ chiếu · sửa ô sai rồi lưu', es:'✨ Datos del pasaporte rellenados · corrige y guarda'},
+    v173TicketReading:{ko:'🤖 항공권 정보를 읽고 있어요…', en:'🤖 Reading the ticket…', ja:'🤖 航空券を読み取っています…', zh:'🤖 正在读取机票…', th:'🤖 กำลังอ่านตั๋ว…', vi:'🤖 Đang đọc vé…', es:'🤖 Leyendo el billete…'},
+    v173TicketReadDone:{ko:'✨ 항공권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요', en:'✨ Flight details filled in · fix any wrong field and save', ja:'✨ 航空券情報を記入しました · 違う欄は直して保存', zh:'✨ 已填入机票信息 · 有误的请修改后保存', th:'✨ เติมข้อมูลตั๋วแล้ว · ช่องไหนผิดแก้แล้วบันทึก', vi:'✨ Đã điền thông tin vé · sửa ô sai rồi lưu', es:'✨ Datos del vuelo rellenados · corrige y guarda'},
+    v173ReadFailPass:{ko:'AI로 읽지 못했어요 · 직접 입력해도 돼요', en:'Could not read it with AI · type the fields yourself', ja:'AIで読み取れません · 直接入力しても大丈夫です', zh:'AI 没能读取 · 可以自行填写', th:'AI อ่านไม่ได้ · พิมพ์เองได้', vi:'AI không đọc được · bạn tự nhập cũng được', es:'La IA no pudo leerlo · puedes escribirlo tú'},
+    v173ReadFailTicket:{ko:'AI로 읽지 못했어요 · 직접 입력해도 돼요', en:'Could not read it with AI · type the fields yourself', ja:'AIで読み取れません · 直接入力しても大丈夫です', zh:'AI 没能读取 · 可以自行填写', th:'AI อ่านไม่ได้ · พิมพ์เองได้', vi:'AI không đọc được · bạn tự nhập cũng được', es:'La IA no pudo leerlo · puedes escribirlo tú'},
     vaultDayHint:{ko:'1일차 · 2일차…', en:'Day 1 · Day 2…', ja:'1日目 · 2日目…', zh:'第1天 · 第2天…', th:'วันที่ 1 · วันที่ 2…', vi:'Ngày 1 · Ngày 2…', es:'Día 1 · Día 2…'},
-    vaultPassportPickBtn:{ko:'📷 여권 사진 넣기', en:'📷 Add passport photo', ja:'📷 パスポート写真を入れる', zh:'📷 添加护照照片', th:'📷 เพิ่มรูปพาสปอร์ต', vi:'📷 Thêm ảnh hộ chiếu', es:'📷 Añadir foto del pasaporte'},
-    vaultEticketPickBtn:{ko:'📷 항공권(E-티켓) 넣기', en:'📷 Add flight ticket (E-ticket)', ja:'📷 航空券（Eチケット）を入れる', zh:'📷 添加机票（电子票）', th:'📷 เพิ่มตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'📷 Thêm vé máy bay (vé điện tử)', es:'📷 Añadir billete de avión (e-ticket)'},
+    vaultPassportPickBtn:{ko:'🖼️ 사진 불러오기', en:'🖼️ Load a photo', ja:'🖼️ 写真を読み込む', zh:'🖼️ 导入照片', th:'🖼️ เลือกรูปจากเครื่อง', vi:'🖼️ Chọn ảnh có sẵn', es:'🖼️ Cargar una foto'},
+    vaultEticketPickBtn:{ko:'🖼️ E-티켓 불러오기', en:'🖼️ Load E-ticket', ja:'🖼️ Eチケットを読み込む', zh:'🖼️ 导入电子票', th:'🖼️ เลือกอีทิกเก็ต', vi:'🖼️ Tải vé điện tử', es:'🖼️ Cargar e-ticket'},
     vaultViewBtn:{ko:'🔍 크게 보기', en:'🔍 View large', ja:'🔍 大きく見る', zh:'🔍 放大查看', th:'🔍 ดูขนาดใหญ่', vi:'🔍 Xem lớn', es:'🔍 Ver grande'},
     vaultDelBtn:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Borrar'},
     vaultHVoucherPickBtn:{ko:'🖼️ 바우처 사진', en:'🖼️ Voucher photo', ja:'🖼️ バウチャー写真', zh:'🖼️ 凭证照片', th:'🖼️ รูปบัตร', vi:'🖼️ Ảnh voucher', es:'🖼️ Foto del vale'},
@@ -4566,7 +4616,7 @@ window.addEventListener('unhandledrejection', function(e){
     vaultTitle:{ko:'🔒 서류 금고', en:'🔒 Document vault', ja:'🔒 書類金庫', zh:'🔒 证件保险箱', th:'🔒 ตู้เซฟเอกสาร', vi:'🔒 Két hồ sơ', es:'🔒 Caja de documentos'},
     v169SafeNote:{ko:'서버로 전송되지 않고 내 폰 안에만 저장되며, 직접 삭제하기 전까지 유지돼 유출 걱정이 없어요', en:'It is never sent to a server and stays only inside your phone, kept until you delete it yourself, so there is no leak worry', ja:'サーバーに送信されず、このスマホの中だけに保存されます。ご自分で削除するまで残るので、流出の心配はありません', zh:'不会发送到服务器，只保存在你的手机里，直到你亲自删除为止，不用担心外泄', th:'ไม่ถูกส่งไปเซิร์ฟเวอร์ เก็บไว้ในโทรศัพท์ของคุณเท่านั้น และอยู่จนกว่าคุณจะลบเอง จึงไม่ต้องกังวลเรื่องข้อมูลรั่ว', vi:'Không gửi lên máy chủ, chỉ lưu trong điện thoại của bạn và giữ đến khi bạn tự xóa, nên không lo lộ dữ liệu', es:'No se envía a ningún servidor y queda solo en tu teléfono hasta que lo borres tú mismo, sin riesgo de filtraciones'},
     vaultAllBtn:{ko:'🪪 입국·체크인 서류 한 번에 보기', en:'🪪 Show arrival & check-in documents at once', ja:'🪪 入国・チェックイン書類をまとめて見る', zh:'🪪 一次查看入境·入住证件', th:'🪪 ดูเอกสารเข้าประเทศ·เช็กอินทั้งหมดในครั้งเดียว', vi:'🪪 Xem một lần giấy tờ nhập cảnh · nhận phòng', es:'🪪 Ver de una vez los documentos de entrada y check-in'},
-    vaultAllNote:{ko:'여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요', en:'Swipe through passport photo, flight ticket, arrival docs and hotel voucher full screen', ja:'パスポート写真・航空券・入国書類・宿のバウチャーを全画面で左右にスワイプ', zh:'全屏左右滑动查看护照照片·机票·入境文件·酒店凭证', th:'ปัดซ้ายขวาดูรูปพาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าประเทศ · บัตรที่พักแบบเต็มจอ', vi:'Vuốt trái phải toàn màn hình ảnh hộ chiếu · vé máy bay · giấy tờ nhập cảnh · voucher khách sạn', es:'Desliza a pantalla completa la foto del pasaporte, billete, documentos de entrada y vale del hotel'},
+    vaultAllNote:{ko:'여권 → 입국서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요', en:'Swipe full screen: passport → arrival documents → flight ticket → day 1 hotel', ja:'全画面で左右に：パスポート → 入国書類 → 航空券 → 1日目のホテル', zh:'全屏左右滑动：护照 → 入境文件 → 机票 → 第1天酒店', th:'ปัดซ้ายขวาเต็มจอ: พาสปอร์ต → เอกสารเข้าเมือง → ตั๋วเครื่องบิน → โรงแรมวันที่ 1', vi:'Vuốt toàn màn hình: hộ chiếu → giấy tờ nhập cảnh → vé máy bay → khách sạn ngày 1', es:'Desliza a pantalla completa: pasaporte → documentos de entrada → billete → hotel del día 1'},
     vaultAllTitle:{ko:'🪪 입국·체크인 서류', en:'🪪 Arrival & check-in documents', ja:'🪪 入国・チェックイン書類', zh:'🪪 入境·入住证件', th:'🪪 เอกสารเข้าประเทศ·เช็กอิน', vi:'🪪 Giấy tờ nhập cảnh · nhận phòng', es:'🪪 Documentos de entrada y check-in'},
     placesTitle:{ko:'⭐ 평점 4.5+ 주변', en:'⭐ 4.5+ nearby', ja:'⭐ 4.5以上 近く', zh:'⭐ 附近4.5分以上', th:'⭐ รอบตัว 4.5 ขึ้นไป', vi:'⭐ Gần đây 4.5+', es:'⭐ Cerca 4.5+'},
     placesHint:{ko:'지금 위치에서 반경 2km · 평점 4.5 이상만 구글 지도로 바로 열어요', en:'Open Google Maps right away with a 2 km radius and 4.5+ rating from your location', ja:'今の位置から半径2km・評価4.5以上でGoogleマップをすぐ開きます', zh:'以现在位置打开半径2公里、4.5分以上的谷歌地图', th:'เปิด Google Maps รัศมี 2 กม. คะแนน 4.5 ขึ้นไป จากตำแหน่งของคุณ', vi:'Mở Google Maps ngay với bán kính 2 km, đánh giá 4.5+ từ vị trí của bạn', es:'Abre Google Maps al instante con radio de 2 km y valoración 4.5+ desde tu ubicación'},
@@ -4593,7 +4643,7 @@ window.addEventListener('unhandledrejection', function(e){
     v169VoucherSaved:{ko:'바우처 사진 저장됨', en:'Voucher photo saved', ja:'バウチャー写真を保存済み', zh:'已保存凭证照片', th:'บันทึกรูปบัตรแล้ว', vi:'Đã lưu ảnh voucher', es:'Foto del vale guardada'},
     v169VoucherAdd:{ko:'바우처 넣기', en:'Add voucher', ja:'バウチャーを入れる', zh:'添加凭证', th:'เพิ่มบัตร', vi:'Thêm voucher', es:'Añadir vale'},
     v169VoucherNone:{ko:'바우처 사진 (선택) · 폰 안에만 저장돼요', en:'Voucher photo (optional) · kept only on your phone', ja:'バウチャー写真（任意）· スマホの中だけに保存', zh:'凭证照片（可选）· 只保存在手机里', th:'รูปบัตร (ไม่บังคับ) · เก็บในเครื่องเท่านั้น', vi:'Ảnh voucher (tùy chọn) · chỉ lưu trong máy', es:'Foto del vale (opcional) · solo en tu teléfono'},
-    vaultEntryDocsHead:{ko:'③ 🛂 입국심사 서류(QR/문서)', en:'③ 🛂 Immigration documents (QR/doc)', ja:'③ 🛂 入国審査書類（QR・書類）', zh:'③ 🛂 入境审查文件（QR/文档）', th:'③ 🛂 เอกสารตรวจคนเข้าเมือง (QR/เอกสาร)', vi:'③ 🛂 Giấy tờ nhập cảnh (QR/tài liệu)', es:'③ 🛂 Documentos de inmigración (QR/documento)'},
+    vaultEntryDocsHead:{ko:'🛂 입국심사 서류(QR/문서)', en:'🛂 Immigration documents (QR/doc)', ja:'🛂 入国審査書類（QR・書類）', zh:'🛂 入境审查文件（QR/文档）', th:'🛂 เอกสารตรวจคนเข้าเมือง (QR/เอกสาร)', vi:'🛂 Giấy tờ nhập cảnh (QR/tài liệu)', es:'🛂 Documentos de inmigración (QR/documento)'},
     v171PhotoRegBtn:{ko:'📷 사진 등록 (바우처·아고다 캡처)', en:'📷 Add photo (voucher / Agoda screenshot)', ja:'📷 写真を登録（バウチャー・Agodaキャプチャ）', zh:'📷 添加照片（凭证·Agoda截图）', th:'📷 ลงทะเบียนรูป (บัตร·ภาพหน้าจอ Agoda)', vi:'📷 Thêm ảnh (voucher · ảnh chụp Agoda)', es:'📷 Registrar foto (vale · captura de Agoda)'},
     v171EntryPickBtn:{ko:'📷 QR·문서 넣기', en:'📷 Add QR / document', ja:'📷 QR・書類を入れる', zh:'📷 添加QR·文件', th:'📷 เพิ่ม QR · เอกสาร', vi:'📷 Thêm QR · tài liệu', es:'📷 Añadir QR / documento'},
     v171EntryNote:{ko:'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요', en:'Add a QR screenshot or document and the title and memo are recognized automatically', ja:'QRキャプチャや書類を入れると、タイトル・メモを自動で読み取ります', zh:'添加QR截图或文件后，会自动识别标题和备注', th:'เพิ่มภาพหน้าจอ QR หรือเอกสาร ระบบจะอ่านชื่อและบันทึกให้อัตโนมัติ', vi:'Thêm ảnh chụp QR hoặc tài liệu, tiêu đề và ghi chú sẽ được nhận dạng tự động', es:'Añade una captura de QR o un documento y se reconocen solos el título y la nota'},
@@ -5167,6 +5217,16 @@ window.addEventListener('unhandledrejection', function(e){
     txt('vaultSafeTx', 'v169SafeNote');
     txt('vaultAllBtn', 'vaultAllBtn');
     txt('vaultAllNote', 'vaultAllNote');
+    txt('vaultPassportCamBtn', 'vaultPassCamBtn');
+    txt('vaultPassportPickBtn', 'vaultPassportPickBtn');
+    txt('vaultPassSaveBtn', 'vaultPassSaveBtn');
+    txt('vaultPassAiNote', 'vaultPassAiNote');
+    txt('vaultEticketCamBtn', 'vaultTicketCamBtn');
+    txt('vaultEticketPickBtn', 'vaultEticketPickBtn');
+    txt('v173TicketSaveBtn', 'vaultTicketSaveBtn');
+    txt('v173TicketAiNote', 'vaultTicketAiNote');
+    txt('vaultGoEntryBtn', 'vaultGoEntryBtn');
+    txt('entryViewerBtn', 'vaultAllBtn');
     txt('vaultAllTitle', 'vaultAllTitle');
     txt('vaultCloseTop', 'xClose');
     txt('vaultCloseBtn', 'xClose');
@@ -22135,6 +22195,275 @@ window.addEventListener('unhandledrejection', function(e){
   }catch(e){}
   /* ==== /v173 🚕 지도열기 — 오늘 동선 · 목적지까지 거리 ==== */
 
+  /* ==== v173 🔒 서류 금고는 여권만 · 🎫 항공권 촬영/불러오기 · 🛂 입국신고서 안 일자별 호텔 ====
+     준 요청(2026-12-16)
+       · "서류 금고에는 여권 정보만" — 여권 사진 찍기(#vaultPassportCamBtn)와 사진 불러오기(#vaultPassportPickBtn)를
+         따로 두고, 사진 한 장이면 AI 비전(callAiProvider)이 성명·여권번호·생년월일·국적·만료일을 읽어 칸을 채운다
+         (오프라인이거나 AI 실패면 그대로 직접 입력·수정 · 저장은 폰 안 jb169_vault_meta_v1)
+       · "일자별 호텔은 입국신고서 안으로" — #vaultDayTabs · #vaultHotelAddBtn 등은 #entryModal 안에 있고,
+         입국신고서를 열면 여기서 같이 그려 준다 (숙소 막차·택시·지도는 오늘 날짜 숙소 그대로 연동)
+       · "항공권 영역" — 📷 종이 항공권 사진 찍기(capture=environment) · 🖼️ E-티켓 불러오기,
+         찍거나 불러오면 항공권 이미지로 저장하고 AI 가 편명·날짜·출발·도착을 읽어 적어 둔다
+       · 전체화면 뷰어(#v171Viewer) 순서 — ① 여권 → ② 입국심사 서류 → ③ 항공권 → ④ 1일차 호텔 정보 한 장
+     tests/v173_vault_passport_ticket.py 가 이 블록을 그대로 실행해 검사한다 */
+  function v173bEl(id){ try{ if(typeof v169El === 'function') return v169El(id); }catch(e){} try{ return document.getElementById(id); }catch(e2){ return null; } }
+  function v173bT(k, d){ try{ if(typeof v169T === 'function') return v169T(k, d); }catch(e){} try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e2){} return (d == null) ? String(k) : d; }
+  function v173bToast(m){ try{ if(typeof v169Toast === 'function') v169Toast(m); else if(typeof toast === 'function') toast(m); }catch(e){} }
+  function v173bVal(id){ var e = v173bEl(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+  function v173bSetVal(id, v){ var e = v173bEl(id); if(e) e.value = String(v == null ? '' : v); return e; }
+  function v173bText(id, t){ var e = v173bEl(id); if(e) e.textContent = String(t == null ? '' : t); return e; }
+  function v173bDate(v){
+    if(typeof v171DateISO === 'function') return v171DateISO(v);
+    var s = String(v == null ? '' : v).trim();
+    var m = s.match(/(\d{4})[-/.년]\s*(\d{1,2})[-/.월]\s*(\d{1,2})/);
+    return m ? (m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)) : '';
+  }
+  function v173bParse(raw){
+    try{ if(typeof v171ParseJson === 'function') return v171ParseJson(raw); }catch(e){}
+    var s = String(raw == null ? '' : raw).trim().replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '');
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if(a >= 0 && b > a) s = s.slice(a, b + 1);
+    try{ var o = JSON.parse(s); return (o && typeof o === 'object') ? o : null; }catch(e2){ return null; }
+  }
+  /* ---- 저장 — 금고 메타(jb169_vault_meta_v1)에 여권·항공권 정보 ---- */
+  function v173bMeta(){ try{ if(typeof v169MetaGet === 'function') return v169MetaGet() || {}; }catch(e){} return {}; }
+  function v173bMetaSave(m){ try{ if(typeof v169MetaSave === 'function') return v169MetaSave(m || {}); }catch(e){} return m || {}; }
+  function v173bPassGet(){
+    var m = v173bMeta();
+    var p = (m.passport && typeof m.passport === 'object') ? m.passport : {};
+    return { name:String(p.name || ''), no:String(p.no || ''), birth:String(p.birth || ''),
+             nat:String(p.nat || ''), exp:String(p.exp || ''), ai:!!p.ai, updatedAt:Number(p.updatedAt || 0) };
+  }
+  function v173bPassSave(o){
+    var m = v173bMeta(), cur = v173bPassGet(), k;
+    o = o || {};
+    for(k in o){ if(Object.prototype.hasOwnProperty.call(o, k)) cur[k] = o[k]; }
+    cur.updatedAt = Date.now();
+    m.passport = cur; v173bMetaSave(m);
+    return cur;
+  }
+  function v173bTicketGet(){
+    var m = v173bMeta();
+    var t = (m.ticket && typeof m.ticket === 'object') ? m.ticket : {};
+    return { flight:String(t.flight || ''), date:String(t.date || ''), from:String(t.from || ''),
+             to:String(t.to || ''), ai:!!t.ai, updatedAt:Number(t.updatedAt || 0) };
+  }
+  function v173bTicketSave(o){
+    var m = v173bMeta(), cur = v173bTicketGet(), k;
+    o = o || {};
+    for(k in o){ if(Object.prototype.hasOwnProperty.call(o, k)) cur[k] = o[k]; }
+    cur.updatedAt = Date.now();
+    m.ticket = cur; v173bMetaSave(m);
+    return cur;
+  }
+  /* ---- 화면 채우기 ---- */
+  function v173bPassPaint(){
+    var p = v173bPassGet();
+    v173bSetVal('vaultPassName', p.name);
+    v173bSetVal('vaultPassNo', p.no);
+    v173bSetVal('vaultPassBirth', p.birth);
+    v173bSetVal('vaultPassNat', p.nat);
+    v173bSetVal('vaultPassExp', p.exp);
+    return p;
+  }
+  function v173bTicketPaint(){
+    var t = v173bTicketGet();
+    v173bSetVal('v173TicketNo', t.flight);
+    v173bSetVal('v173TicketDate', t.date);
+    v173bSetVal('v173TicketFrom', t.from);
+    v173bSetVal('v173TicketTo', t.to);
+    return t;
+  }
+  function v173bVaultPaint(){ v173bPassPaint(); return true; }
+  function v173bEntryPaint(){
+    try{ if(typeof v169VaultPaint === 'function') v169VaultPaint(); }catch(e){}
+    try{ if(typeof v171PaintVault === 'function') v171PaintVault(); }catch(e1){}
+    v173bTicketPaint();
+    return true;
+  }
+  /* ---- AI 비전 — 여권 ---- */
+  function v173bExtractPassport(dataUrl, cb){
+    if(typeof callAiProvider !== 'function'){ if(cb) cb(null, 'no_ai'); return false; }
+    var prompt = 'Read this passport photo for a traveler.'
+      + ' Answer with ONLY one JSON object, no markdown, no code fence:'
+      + ' {"name":"full name exactly as printed (surname then given names)","no":"passport number",'
+      + '"birth":"date of birth as YYYY-MM-DD or empty","nat":"nationality exactly as printed (for example KOR or KOREAN)",'
+      + '"exp":"passport expiry date as YYYY-MM-DD or empty"}'
+      + ' Copy letters and digits exactly as printed. Never invent a value; if a field is unreadable, return an empty string.'
+      + ' Ignore the machine readable zone lines if the printed fields are visible.';
+    try{
+      callAiProvider(prompt, dataUrl, { maxTokens: 400 }).then(function(raw){
+        var o = v173bParse(raw);
+        if(!o || typeof o !== 'object'){ if(cb) cb(null, 'parse'); return; }
+        var info = {
+          name:String(o.name || o.fullName || '').trim(),
+          no:String(o.no || o.passportNo || o.number || '').trim().replace(/\s+/g, ''),
+          birth:v173bDate(o.birth || o.dob || ''),
+          nat:String(o.nat || o.nationality || '').trim(),
+          exp:v173bDate(o.exp || o.expiry || o.expiryDate || '')
+        };
+        if(cb) cb(info, 'ok');
+      }, function(err){
+        var reason = '';
+        try{ reason = (typeof aiErrorText === 'function') ? aiErrorText(err) : ''; }catch(e){ reason = ''; }
+        if(cb) cb(null, reason || 'ai_fail');
+      });
+    }catch(e2){ if(cb) cb(null, 'err'); return false; }
+    return true;
+  }
+  /* ---- AI 비전 — 항공권 ---- */
+  function v173bExtractTicket(dataUrl, cb){
+    if(typeof callAiProvider !== 'function'){ if(cb) cb(null, 'no_ai'); return false; }
+    var prompt = 'Read this flight ticket or boarding pass photo for a traveler.'
+      + ' Answer with ONLY one JSON object, no markdown, no code fence:'
+      + ' {"flight":"flight number like TG657","date":"departure date as YYYY-MM-DD or empty",'
+      + '"from":"departure airport code and city like ICN Incheon","to":"arrival airport code and city like BKK Bangkok"}'
+      + ' Copy letters and digits exactly as printed. Never invent a value; if something is unreadable, return an empty string for it.';
+    try{
+      callAiProvider(prompt, dataUrl, { maxTokens: 300 }).then(function(raw){
+        var o = v173bParse(raw);
+        if(!o || typeof o !== 'object'){ if(cb) cb(null, 'parse'); return; }
+        var info = {
+          flight:String(o.flight || o.flightNo || o.flightNumber || '').trim().toUpperCase(),
+          date:v173bDate(o.date || o.departureDate || o.dep || ''),
+          from:String(o.from || o.origin || o.departure || '').trim(),
+          to:String(o.to || o.destination || o.arrival || '').trim()
+        };
+        if(cb) cb(info, 'ok');
+      }, function(err){
+        var reason = '';
+        try{ reason = (typeof aiErrorText === 'function') ? aiErrorText(err) : ''; }catch(e){ reason = ''; }
+        if(cb) cb(null, reason || 'ai_fail');
+      });
+    }catch(e2){ if(cb) cb(null, 'err'); return false; }
+    return true;
+  }
+  /* ---- 사진 → 저장 → AI → 칸 채우기 ---- */
+  function v173bPassFromFile(file){
+    if(!file || typeof v169ReadFile !== 'function') return false;
+    var kind = (typeof JB169_PASS !== 'undefined') ? JB169_PASS : 'passport';
+    v169ReadFile(file, function(dataUrl){
+      if(!dataUrl){ v173bToast(v173bT('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
+      try{ v169ImgTaken(kind, dataUrl, String(file.name || ''), String(file.type || 'image/jpeg')); }catch(e){}
+      v173bText('vaultPassAiNote', v173bT('v173PassReading', '🤖 여권 정보를 읽고 있어요…'));
+      v173bExtractPassport(dataUrl, function(info){
+        if(info && (info.name || info.no)){
+          v173bPassSave(info);
+          v173bPaintAll();
+          v173bText('vaultPassAiNote', v173bT('v173PassReadDone', '✨ 여권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
+          v173bToast(v173bT('v173PassReadDone', '✨ 여권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
+        } else {
+          v173bText('vaultPassAiNote', v173bT('v173ReadFailPass', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          v173bToast(v173bT('v173ReadFailPass', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+        }
+      });
+    });
+    return true;
+  }
+  function v173bTicketFromFile(file){
+    if(!file || typeof v169ReadFile !== 'function') return false;
+    var kind = (typeof JB169_TICKET !== 'undefined') ? JB169_TICKET : 'eticket';
+    v169ReadFile(file, function(dataUrl){
+      if(!dataUrl){ v173bToast(v173bT('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
+      try{ v169ImgTaken(kind, dataUrl, String(file.name || ''), String(file.type || 'image/jpeg')); }catch(e){}
+      v173bText('v173TicketAiNote', v173bT('v173TicketReading', '🤖 항공권 정보를 읽고 있어요…'));
+      v173bExtractTicket(dataUrl, function(info){
+        if(info && (info.flight || info.from || info.to)){
+          v173bTicketSave(info);
+          v173bPaintAll();
+          v173bText('v173TicketAiNote', v173bT('v173TicketReadDone', '✨ 항공권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
+          v173bToast(v173bT('v173TicketReadDone', '✨ 항공권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
+        } else {
+          v173bText('v173TicketAiNote', v173bT('v173ReadFailTicket', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          v173bToast(v173bT('v173ReadFailTicket', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+        }
+      });
+    });
+    return true;
+  }
+  function v173bPaintAll(){
+    v173bPassPaint();
+    v173bTicketPaint();
+    try{ if(typeof v171ViewerIsOpen !== 'undefined' && v171ViewerIsOpen) v173bViewerInfo(); }catch(e){}
+    return true;
+  }
+  /* ---- 뷰어 안 정보 줄 — 여권 · 항공권 · 1일차 호텔 ---- */
+  function v173bViewerInfo(){
+    var p = v173bPassGet(), t = v173bTicketGet();
+    var pl = [];
+    if(p.name) pl.push(p.name);
+    if(p.no) pl.push('🪪 ' + p.no);
+    if(p.birth) pl.push('🎂 ' + p.birth);
+    if(p.nat) pl.push('🌐 ' + p.nat);
+    if(p.exp) pl.push('⏳ ' + p.exp);
+    v173bText('v171SlidePassInfo', pl.join(' · '));
+    var tl = [];
+    if(t.flight) tl.push('✈️ ' + t.flight);
+    if(t.date) tl.push('📅 ' + t.date);
+    if(t.from || t.to) tl.push((t.from || '?') + ' → ' + (t.to || '?'));
+    v173bText('v171SlideTicketInfo', tl.join(' · '));
+    return { pass:pl.join(' · '), ticket:tl.join(' · ') };
+  }
+  /* ---- 버튼 연결 ---- */
+  (function v173bWire(){
+    function on(id, fn){ var e = v173bEl(id); if(e && e.addEventListener) e.addEventListener('click', fn); return e; }
+    function cam(id, kind){
+      var inp = v173bEl(id);
+      if(!inp || !inp.addEventListener) return;
+      inp.addEventListener('change', function(){
+        var f = (inp.files && inp.files[0]) ? inp.files[0] : null;
+        if(!f) return;
+        if(kind === 'passport') v173bPassFromFile(f); else v173bTicketFromFile(f);
+        try{ inp.value = ''; }catch(e){}
+      });
+    }
+    function albumAi(id, kind){
+      var inp = v173bEl(id);
+      if(!inp || !inp.addEventListener) return;
+      inp.addEventListener('change', function(){
+        var f = (inp.files && inp.files[0]) ? inp.files[0] : null;
+        if(!f) return;
+        if(kind === 'passport') v173bPassFromFile(f); else v173bTicketFromFile(f);
+      });
+    }
+    function pick(id){ try{ if(typeof v169PickFile === 'function') return v169PickFile(id, ''); }catch(e){} var inp = v173bEl(id); if(inp && inp.click) inp.click(); return false; }
+    on('vaultPassportCamBtn', function(){ pick('vaultPassportCam'); });
+    on('vaultEticketCamBtn', function(){ pick('vaultEticketCam'); });
+    on('vaultPassSaveBtn', function(){
+      var p = v173bPassSave({ name:v173bVal('vaultPassName'), no:v173bVal('vaultPassNo'),
+                              birth:v173bVal('vaultPassBirth'), nat:v173bVal('vaultPassNat'), exp:v173bVal('vaultPassExp') });
+      v173bToast(v173bT('v169SavedPhone', '🔒 폰 안에만 저장했어요'));
+      return p;
+    });
+    on('v173TicketSaveBtn', function(){
+      var t = v173bTicketSave({ flight:v173bVal('v173TicketNo'), date:v173bVal('v173TicketDate'),
+                                from:v173bVal('v173TicketFrom'), to:v173bVal('v173TicketTo') });
+      v173bToast(v173bT('v169SavedPhone', '🔒 폰 안에만 저장했어요'));
+      return t;
+    });
+    on('vaultGoEntryBtn', function(){ try{ if(typeof entryOpen === 'function') return entryOpen(); }catch(e){} return false; });
+    on('entryViewerBtn', function(){ try{ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(0); }catch(e){} return false; });
+    on('vaultAllBtn', function(){ return true; });          // 기존 배선(v169)이 뷰어를 연다 — 여기서는 건드리지 않는다
+    cam('vaultPassportCam', 'passport');
+    cam('vaultEticketCam', 'ticket');
+    albumAi('vaultPassportInput', 'passport');
+    albumAi('vaultEticketInput', 'ticket');
+    v173bPassPaint();
+    v173bTicketPaint();
+  })();
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb173b = {
+        passGet:v173bPassGet, passSave:v173bPassSave, passPaint:v173bPassPaint,
+        ticketGet:v173bTicketGet, ticketSave:v173bTicketSave, ticketPaint:v173bTicketPaint,
+        extractPassport:v173bExtractPassport, extractTicket:v173bExtractTicket,
+        passFile:v173bPassFromFile, ticketFile:v173bTicketFromFile,
+        entryPaint:v173bEntryPaint, vaultPaint:v173bVaultPaint, viewerInfo:v173bViewerInfo
+      };
+    }
+  }catch(e){}
+  /* ==== /v173 🔒 여권 정보 · 항공권 · 입국신고서 서류 ==== */
+
   /* ==== v168 PRO 3종 — 🛂 입국신고서·숙소복사 · 🚇 숙소 막차 · ⛈️ 비 올 때 실내 ====
      tests/v168_pro_tools.py 가 이 블록을 그대로 실행해 검사한다.
        · 14 입국신고서 + 숙소 영문정보 저장·1탭 복사 + 9개국 공식 링크/팁
@@ -22238,6 +22567,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = v168El('entryModal');
     if(!m) return false;
     entryFormSet(); entryCountryPaint();
+    try{ if(typeof v173bEntryPaint === 'function') v173bEntryPaint(); }catch(eE173){}   // v173: 일자별 호텔·항공권·입국서류
     m.hidden = false;
     try{ document.body.classList.add('entryOpen'); }catch(e){}
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('entryOpen'); }catch(e2){}
@@ -23221,6 +23551,7 @@ window.addEventListener('unhandledrejection', function(e){
     v169ClearForm();
     v169ApplyToday();
     v169VaultPaint();
+    try{ if(typeof v173bVaultPaint === 'function') v173bVaultPaint(); }catch(eV173){}   // v173: 여권 정보 칸
     m.hidden = false;
     try{ document.body.classList.add('vaultOpen'); }catch(e){}
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('vaultOpen'); }catch(e2){}
@@ -23415,7 +23746,7 @@ window.addEventListener('unhandledrejection', function(e){
     on('vaultPassportPickBtn', function(){ v169PickFile('vaultPassportInput', ''); });
     on('vaultEticketPickBtn', function(){ v169PickFile('vaultEticketInput', ''); });
     on('vaultPassportViewBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(0); return vaultAllOpen(); });
-    on('vaultEticketViewBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(1); return vaultAllOpen(); });
+    on('vaultEticketViewBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(2); return vaultAllOpen(); });   // v173: 3번째 칸 = 항공권
     on('vaultPassportDelBtn', function(){ v169ImgDelete(JB169_PASS); });
     on('vaultEticketDelBtn', function(){ v169ImgDelete(JB169_TICKET); });
     on('vaultHotelAddBtn', v169HotelAdd);
@@ -23621,7 +23952,7 @@ window.addEventListener('unhandledrejection', function(e){
       hit.ai = true;
       v171EntrySaveList(l);
       v171PaintEntryDocs();
-      if(v171ViewerIsOpen && v171ViewIdx === 2) v171ViewerPaint();
+      if(v171ViewerIsOpen && v171ViewIdx === 1) v171ViewerPaint();   // v173: 2번째 칸 = 입국심사 서류
     });
     return id;
   }
@@ -23688,7 +24019,7 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ---- ④ 일자별 호텔 탭 · 사진 한 장으로 AI 자동 인식 ---- */
   function v171DayCount(){
-    var m = v169MetaGet(), list = v169Hotels(m), c = 1, i, d;
+    var m = v169MetaGet(), list = v169Hotels(m), c = 3, i, d;   // v173: 처음 열면 1일차·2일차·3일차 탭이 기본
     if(m.dayCount && isFinite(Number(m.dayCount))) c = Math.max(1, Math.floor(Number(m.dayCount)));
     for(i = 0; i < list.length; i++){ d = Number(list[i].day); if(isFinite(d) && d > c) c = d; }
     return c;
@@ -23988,6 +24319,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     // 1. 여권 사진
     v169ImgLoad('passport', function(d){ v171SlideImg('v171SlidePassImg', 'v171SlidePassNone', d); });
+    try{ if(typeof v173bViewerInfo === 'function') v173bViewerInfo(); }catch(e7){}   // v173: 여권·항공권 정보 줄
     // 2. 항공권(E-티켓)
     v169ImgLoad('eticket', function(d){ v171SlideImg('v171SlideTicketImg', 'v171SlideTicketNone', d); });
     // 3. 입국서류 QR/문서
@@ -23996,8 +24328,9 @@ window.addEventListener('unhandledrejection', function(e){
     if(doc){
       v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(d){ v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', d); });
     } else v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', '');
-    // 4. 오늘 숙소 바우처 사진
-    var r = v169TodayHotel(), h = r && r.hotel;
+    // 4. 1일차 호텔 정보 — 입국심사 때는 첫째 날 숙소 한 장만 보여 준다 (v173)
+    var h = (typeof v171HotelOfDay === 'function') ? v171HotelOfDay(1) : null;
+    if(!h){ var r0 = v169TodayHotel(); h = r0 && r0.hotel; }
     v171Text('v171SlideHotelName', h ? String(h.name || h.addr || '') : '');
     if(h && h.hasVoucher && h.id !== 'manual'){
       v169ImgLoad('voucher:' + h.id, function(d){ v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', d); });
@@ -24008,13 +24341,13 @@ window.addEventListener('unhandledrejection', function(e){
   function v171ViewerDelete(){
     var idx = v171ViewIdx;
     if(idx === 0){
-      v169ImgDelete('passport');
+      v169ImgDelete('passport');                      // 1 여권
     } else if(idx === 1){
-      v169ImgDelete('eticket');
-    } else if(idx === 2){
-      var doc = v171ViewerEntryDoc();
+      var doc = v171ViewerEntryDoc();                 // v173: 2 입국심사 서류
       if(doc) v171EntryDel(doc.id);
       else v171Toast(v171T('v171EmptyDoc', '아직 없어요'));
+    } else if(idx === 2){
+      v169ImgDelete('eticket');                       // v173: 3 항공권
     } else if(idx === 3){
       var r = v169TodayHotel(), h = r && r.hotel;
       if(h && h.hasVoucher && h.id !== 'manual'){
@@ -24351,7 +24684,8 @@ window.addEventListener('unhandledrejection', function(e){
               var view = n.getAttribute('data-v171entryview');
               var del = n.getAttribute('data-v171entrydel');
               if(view != null && view !== ''){ v171ViewerOpen(2, String(view)); return; }
-              if(del != null && del !== ''){ v171EntryDel(String(del)); if(v171ViewerIsOpen && v171ViewIdx === 2) v171ViewerPaint(); return; }
+              // v173: 2번째 칸 = 입국심사 서류
+              if(del != null && del !== ''){ v171EntryDel(String(del)); if(v171ViewerIsOpen && v171ViewIdx === 1) v171ViewerPaint(); return; }
             }
           }catch(e1){}
           n = n.parentNode; depth++;

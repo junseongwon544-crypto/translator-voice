@@ -87,6 +87,8 @@ def func_src(src, name):
 print('\n[① 정적 — 여행 비서 버튼 · 금고 모달 · 안심 문구 · 주변 시트]')
 AI_MK = block('<div class="promodal" id="aiModal"', '<!-- ==== v136 📋 주문표')
 VAULT_MK = block('<!-- ==== v169 🔒 오프라인 서류 금고 (PRO)', '<!-- ==== /v169 🔒 오프라인 서류 금고 ==== -->')
+# v173: 항공권·일자별 호텔·오늘의 숙소 칸은 입국신고서(#entryModal) 안으로 옮겼다
+ENTRY_MK = block('<div id="entryModal" class="p168modal" hidden>', '<!-- ==== /v168 🛂 입국신고서 · 숙소복사 ==== -->')
 ALL_MK = block('<!-- ==== v169 🪪 입국·체크인 서류 한 번에 보기', '<!-- ==== /v169 🪪 입국·체크인 서류 한 번에 보기 ==== -->')
 PLACES_MK = block('<!-- ==== v169 ⭐ 평점 4.5+ 주변', '<!-- ==== /v169 ⭐ 평점 4.5+ 주변 ==== -->')
 JS_BLK = block('/* ==== v169 🔒 오프라인 서류 금고 · ⭐ 평점 4.5+ 주변 (PRO) ====',
@@ -105,13 +107,13 @@ check('css_safe_note', '.p169safe{' in CSS and 'flex:0 0 auto' in block('.p169sa
       '고정 띠 css')
 check('mk_passport', 'id="vaultPassportInput"' in VAULT_MK and 'id="vaultPassportImg"' in VAULT_MK
       and 'id="vaultPassportDelBtn"' in VAULT_MK, '여권 사본 넣기/보기/삭제')
-check('mk_eticket', 'id="vaultEticketInput"' in VAULT_MK and 'id="vaultEticketImg"' in VAULT_MK, 'E-티켓 넣기/보기/삭제')
+check('mk_eticket', 'id="vaultEticketInput"' in ENTRY_MK and 'id="vaultEticketImg"' in ENTRY_MK, 'E-티켓 넣기/보기/삭제 (v173: 입국신고서 안)')
 for fid, ph in [('vaultHDay', '1일차'), ('vaultHDate', '2027-03-01'), ('vaultHName', '호텔 영문명'),
                 ('vaultHAddr', '영문 주소'), ('vaultHPhone', '전화번호')]:
-    check('mk_field_' + fid, ('id="%s"' % fid) in VAULT_MK, ph)
-check('mk_hotel_save', 'id="vaultHotelAddBtn"' in VAULT_MK and 'id="vaultHVoucherInput"' in VAULT_MK,
-      '일차별 호텔 저장 + 바우처 사진')
-check('mk_today_box', 'id="vaultToday"' in VAULT_MK, '오늘의 숙소 자리')
+    check('mk_field_' + fid, ('id="%s"' % fid) in ENTRY_MK, ph + ' (v173: 입국신고서 안)')
+check('mk_hotel_save', 'id="vaultHotelAddBtn"' in ENTRY_MK and 'id="vaultHVoucherInput"' in ENTRY_MK,
+      '일차별 호텔 저장 + 바우처 사진 (v173: 입국신고서 안)')
+check('mk_today_box', 'id="vaultToday"' in ENTRY_MK, '오늘의 숙소 자리 (v173: 입국신고서 안)')
 check('mk_one_touch', 'id="vaultAllBtn"' in VAULT_MK and '🪪 입국·체크인 서류 한 번에 보기' in VAULT_MK,
       '🪪 한 번에 보기 버튼')
 check('mk_all_passport', 'id="allPassportImg"' in ALL_MK and 'class="p169big"' in ALL_MK, '① 여권 사본 크게')

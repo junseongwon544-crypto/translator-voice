@@ -92,34 +92,59 @@ print('\n[① 정적 — 금고 4칸 · 일자별 호텔 탭 · 입국서류 · 
 VAULT_MK = block('<!-- ==== v169 🔒 오프라인 서류 금고 (PRO)', '<!-- ==== /v169 🔒 오프라인 서류 금고 ==== -->')
 VIEW_MK = block('<!-- ==== v171 🪪 전체화면 좌우 스와이프 서류 뷰어', '<!-- ==== /v171 🪪 전체화면 스와이프 서류 뷰어 ==== -->')
 RAIN_MK = block('<!-- ==== v171 ⛈️ 비 원형 아이콘', '<!-- ==== /v171 ⛈️ 비 원형 아이콘 ==== -->')
+# v173: 일자별 호텔·항공권·입국서류 칸은 입국신고서(#entryModal) 안으로 옮겼다
+ENTRY_MK = block('<div id="entryModal" class="p168modal" hidden>', '<!-- ==== /v168 🛂 입국신고서 · 숙소복사 ==== -->')
 JS_V171 = block('/* ==== v171 🗂️ 서류 금고 4칸', '/* ==== /v171 🗂️ 서류 금고 4칸')
 
 check('js_v171_block', len(JS_V171) > 15000, 'v171 스크립트 블록 %d 바이트' % len(JS_V171))
+# v173: 옛 4칸 머리줄은 없어졌다 (금고=여권 / 입국신고서=호텔·항공권·입국서류)
 for label in ['① 🛂 여권 사진', '② 🎫 항공권(E-티켓)', '③ 🛂 입국심사 서류(QR/문서)', '④ 🗓️ 일자별 호텔']:
-    check('mk_section_' + label[0], label in VAULT_MK, label)
-order = [VAULT_MK.find('① 🛂 여권 사진'), VAULT_MK.find('② 🎫 항공권(E-티켓)'),
-         VAULT_MK.find('③ 🛂 입국심사 서류(QR/문서)'), VAULT_MK.find('④ 🗓️ 일자별 호텔')]
-check('mk_section_order', all(x >= 0 for x in order) and order == sorted(order), '①②③④ 순서')
-check('mk_day_tabs', 'id="vaultDayTabs"' in VAULT_MK and 'id="vaultDayPhotoInput"' in VAULT_MK
-      and 'id="vaultDayPhotoBtn"' in VAULT_MK and '📷 사진 등록 (바우처·아고다 캡처)' in VAULT_MK,
-      '일차 탭 + 사진 등록 버튼')
-check('mk_price_field', 'id="vaultHPrice"' in VAULT_MK and '결제 가격 (예: THB 2,450)' in VAULT_MK,
-      '결제 가격 입력칸')
-check('mk_entry_docs', 'id="vaultEntryDocsList"' in VAULT_MK and 'id="vaultEntryDocInput"' in VAULT_MK
-      and 'id="vaultEntryDocPickBtn"' in VAULT_MK and '📷 QR·문서 넣기' in VAULT_MK, '입국심사 서류 QR/문서 칸')
-check('mk_vault_keep_v169', all(x in VAULT_MK for x in ['id="vaultToday"', 'id="vaultPassportImg"',
-      'id="vaultEticketImg"', 'id="vaultAllBtn"', 'id="vaultHotelAddBtn"', 'id="vaultHVoucherInput"']),
-      'v169 기능·id 유지')
+    check('mk_section_gone_' + label[0], label not in VAULT_MK, label + ' 옛 머리줄 없음')
+# v173: 금고는 여권만 — 일자별 호텔·항공권·입국서류는 입국신고서(#entryModal) 안으로 옮겼다
+check('mk_section_vault_pass', 'id="vaultCardPass"' in VAULT_MK and 'id="vaultPassportCamBtn"' in VAULT_MK
+      and 'id="vaultPassSaveBtn"' in VAULT_MK and '📷 여권 사진 찍기' in VAULT_MK
+      and '🖼️ 사진 불러오기' in VAULT_MK and 'id="vaultPassNo"' in VAULT_MK and 'id="vaultPassExp"' in VAULT_MK,
+      '금고 = 여권 사진·정보 (찍기/불러오기 따로 · 여권번호·만료일 칸)')
+check('mk_vault_only_passport', 'id="vaultDayTabs"' not in VAULT_MK and 'id="vaultEticketImg"' not in VAULT_MK
+      and 'id="vaultEntryDocsList"' not in VAULT_MK and 'id="vaultToday"' not in VAULT_MK,
+      '금고에는 호텔·항공권·입국서류 칸이 없다')
+check('mk_vault_go_entry', 'id="vaultGoEntryBtn"' in VAULT_MK, '금고 → 입국신고서·서류 열기 버튼')
+check('mk_day_tabs', 'id="vaultDayTabs"' in ENTRY_MK and 'id="vaultDayPhotoInput"' in ENTRY_MK
+      and 'id="vaultDayPhotoBtn"' in ENTRY_MK and '📷 사진 등록 (바우처·아고다 캡처)' in ENTRY_MK,
+      '입국신고서 안 일차 탭 + 사진 등록 버튼')
+check('mk_price_field', 'id="vaultHPrice"' in ENTRY_MK and '결제 가격 (예: THB 2,450)' in ENTRY_MK,
+      '결제 가격 입력칸 (입국신고서 안)')
+check('mk_entry_docs', 'id="vaultEntryDocsList"' in ENTRY_MK and 'id="vaultEntryDocInput"' in ENTRY_MK
+      and 'id="vaultEntryDocPickBtn"' in ENTRY_MK and '📷 QR·문서 넣기' in ENTRY_MK,
+      '입국심사 서류 QR/문서 칸 (입국신고서 안)')
+check('mk_entry_viewer_btn', 'id="entryViewerBtn"' in ENTRY_MK and '🪪 입국·체크인 서류 한 번에 보기' in ENTRY_MK,
+      '입국신고서 안 한 번에 보기 버튼')
+check('mk_ticket_cam', 'id="vaultEticketCam"' in ENTRY_MK and 'capture="environment"' in ENTRY_MK
+      and 'id="vaultEticketCamBtn"' in ENTRY_MK and '📷 종이 항공권 사진 찍기' in ENTRY_MK
+      and 'id="vaultEticketPickBtn"' in ENTRY_MK and '🖼️ E-티켓 불러오기' in ENTRY_MK,
+      '항공권 — 종이 촬영 / E-티켓 불러오기 따로')
+check('mk_ticket_fields', all(('id="%s"' % x) in ENTRY_MK for x in
+      ['v173TicketNo', 'v173TicketDate', 'v173TicketFrom', 'v173TicketTo', 'v173TicketSaveBtn']),
+      '편명·날짜·출발·도착 칸')
+check('mk_vault_keep_v169', all(x in ENTRY_MK for x in ['id="vaultToday"',
+      'id="vaultHotelAddBtn"', 'id="vaultHVoucherInput"']) and 'id="vaultAllBtn"' in VAULT_MK
+      and 'id="vaultPassportImg"' in VAULT_MK,
+      'v169 기능·id 유지 (자리만 이동)')
 check('mk_viewer', 'id="v171Viewer"' in VIEW_MK and 'id="v171ViewClose"' in VIEW_MK and '✕ 닫기' in VIEW_MK
       and 'id="v171ViewDel"' in VIEW_MK and '🗑️ 삭제' in VIEW_MK and 'id="v171ViewCount"' in VIEW_MK
       and '1 / 4' in VIEW_MK and 'id="v171ViewPrev"' in VIEW_MK and 'id="v171ViewNext"' in VIEW_MK,
       '전체화면 뷰어 · 1 / 4 · 닫기/삭제 · 좌우 버튼')
-sl_order = [VIEW_MK.find('id="v171SlidePassLabel"'), VIEW_MK.find('id="v171SlideTicketLabel"'),
-            VIEW_MK.find('id="v171SlideEntryLabel"'), VIEW_MK.find('id="v171SlideHotelLabel"')]
+sl_order = [VIEW_MK.find('id="v171SlidePassLabel"'), VIEW_MK.find('id="v171SlideEntryLabel"'),
+            VIEW_MK.find('id="v171SlideTicketLabel"'), VIEW_MK.find('id="v171SlideHotelLabel"')]
 check('mk_viewer_slides', all(x >= 0 for x in sl_order) and sl_order == sorted(sl_order)
       and 'id="v171Slide0"' in VIEW_MK and 'id="v171Slide1"' in VIEW_MK
       and 'id="v171Slide2"' in VIEW_MK and 'id="v171Slide3"' in VIEW_MK,
-      '고정 순서: 여권 → 항공권 → 입국서류 → 숙소 바우처')
+      'v173 순서: 여권 → 입국심사 서류 → 항공권 → 1일차 호텔')
+check('mk_viewer_order_ids', VIEW_MK.find('id="v171SlideEntryImg"') < VIEW_MK.find('id="v171SlideTicketImg"'),
+      '2번째 칸이 입국서류, 3번째 칸이 항공권')
+check('mk_viewer_hotel_day1', '4 · 🏨 1일차 호텔 정보' in VIEW_MK, '4번째 = 1일차 호텔 한 장')
+check('mk_viewer_pass_info', 'id="v171SlidePassInfo"' in VIEW_MK and 'id="v171SlideTicketInfo"' in VIEW_MK,
+      '여권·항공권 정보 줄')
 css_view = block('#v171Viewer{', '}', CSS.find('#v171Viewer{'))
 check('css_viewer_fullscreen', 'width:100vw' in css_view and 'height:100dvh' in css_view and 'position:fixed' in css_view,
       '100vw × 100dvh 전체화면')
@@ -456,16 +481,16 @@ out.view_pass_src = E('v171SlidePassImg').src;
 E('v171ViewNext').click();
 out.view_count1 = E('v171ViewCount').textContent;
 out.slide1_shown = E('v171Slide1').hidden === false;
+out.view_entry1_src = E('v171SlideEntryImg').src;
 out.view_ticket_src = E('v171SlideTicketImg').src;
-/* 터치 스와이프 왼쪽으로 → 3번째(입국서류) */
+/* 터치 스와이프 왼쪽으로 → 3번째(항공권) */
 var stls = E('v171ViewStage')._listeners;
 stls['touchstart'][0]({ touches:[{ clientX:320, clientY:200 }] });
 stls['touchend'][0]({ changedTouches:[{ clientX:120, clientY:205 }] });
 out.view_idx2 = v171ViewIdx;
 out.view_count2 = E('v171ViewCount').textContent;
 out.slide2_hidden = E('v171Slide2').hidden;
-out.entry_slide_title = E('v171SlideEntryTitle').textContent;
-out.view_entry_src = E('v171SlideEntryImg').src;
+out.ticket_slide_src = E('v171SlideTicketImg').src;
 /* 다시 왼쪽 스와이프 → 4번째(오늘 숙소 바우처) */
 stls['touchstart'][0]({ touches:[{ clientX:320, clientY:200 }] });
 stls['touchend'][0]({ changedTouches:[{ clientX:120, clientY:205 }] });
@@ -478,15 +503,14 @@ E('v171ViewDel').click();
 flush();
 out.voucher_after_del = v171HotelOfDay(1) ? !!v171HotelOfDay(1).hasVoucher : null;
 out.voucher_idb_after = __stores['files'] && __stores['files']['voucher:' + (v171HotelOfDay(1) ? v171HotelOfDay(1).id : '')] ? 'yes' : 'no';
-/* 2번째(항공권)로 가서 삭제 */
-v171ViewerGo(-1);
+/* 3번째(항공권)로 가서 삭제 (v173 순서) */
 v171ViewerGo(-1);
 out.idx_before_ticket_del = v171ViewIdx;
 E('v171ViewDel').click();
 flush();
 out.ticket_meta_after = v169MetaGet().eticket.has;
 /* 입국서류 삭제 */
-v171ViewerGo(1);
+v171ViewerGo(-1);
 out.idx_before_entry_del = v171ViewIdx;
 out.entry_before_del = v171EntryList().length;
 E('v171ViewDel').click();
@@ -608,8 +632,10 @@ res = json.loads(quickjs.Context().eval(JS))
 check('run_vault_open', res['vault_open'] is True and res['modal_open'] is True, '금고 열림')
 check('run_day_tabs', '1일차' in res['tab_html'] and 'data-v171tabdel="1"' in res['tab_html']
       and 'vaultDayAddBtn' in res['tab_html'], '1일차 탭 + 삭제 + 추가 버튼')
-check('run_day_add', res['day_count0'] == 1 and res['day_add'] == 2 and '2일차' in res['tab_html2']
-      and res['selected_after_add'] == 2, '+ 추가 → 2일차 탭 · 선택')
+check('run_day_default3', res['day_count0'] == 3 and '3일차' in res['tab_html'],
+      '처음 열면 1일차·2일차·3일차 탭이 기본 (v173)')
+check('run_day_add', res['day_add'] == 4 and '4일차' in res['tab_html2']
+      and res['selected_after_add'] == 4, '+ 추가 → 4일차 탭 · 선택')
 check('run_ai_photo', res['photo_ret'] is True
       and 'hotel booking voucher' in res['ai_prompt'] and 'checkin' in res['ai_prompt']
       and 'price' in res['ai_prompt'] and res['ai_img'].startswith('data:image/png'),
@@ -627,8 +653,8 @@ check('run_no_checkin', res['h2_name'] == 'Hotel Two' and res['h2_date'] == '' a
       and res['form_date2'] == '', '체크인 없으면 빈 날짜 · 2일차 순서 유지')
 check('run_ai_fail', '직접 입력' in res['fail_note'] and res['fail_pending'] is True,
       'AI 실패 시 사진은 대기 · 수동 입력 안내')
-check('run_day_del', res['day_del'] is True and res['day_count_after_del'] == 1 and res['h2_gone'] is True,
-      '일차 삭제 → 숙소·탭 정리')
+check('run_day_del', res['day_del'] is True and res['day_count_after_del'] == 3 and res['h2_gone'] is True,
+      '일차 삭제 → 숙소·탭 정리 (기본 3일차 중 2일차 삭제)')
 check('run_geo_cache', res['geo_call'] is True and '300 Sukhumvit Rd' in res['geo_q']
       and res['geo_lat'] == 13.7373 and res['geo_lon'] == 100.5604
       and res['geo_lodg'].get('lat') == 13.7373 and res['geo_lodg'].get('lon') == 100.5604
@@ -642,10 +668,10 @@ check('run_viewer_open', res['view_open'] is True and res['view_modal'] is True
       and res['view_count0'] == '1 / 4' and res['slide0_hidden'] is False and res['slide1_hidden'] is True
       and res['view_pass_src'] == 'data:image/jpeg;base64,PASS', '뷰어 열림 · 1 / 4 · 여권')
 check('run_viewer_next', res['view_count1'] == '2 / 4' and res['slide1_shown'] is True
-      and res['view_ticket_src'] == 'data:image/jpeg;base64,TICKET', '다음 → 2 / 4 항공권')
+      and res['view_entry1_src'] == 'data:image/png;base64,QRIMG', '다음 → 2 / 4 입국심사 서류 (v173)')
 check('run_viewer_swipe', res['view_idx2'] == 2 and res['view_count2'] == '3 / 4'
-      and res['slide2_hidden'] is False and '태국 TDAC QR' in res['entry_slide_title']
-      and res['view_entry_src'] == 'data:image/png;base64,QRIMG', '왼쪽 스와이프 → 3 / 4 입국서류')
+      and res['slide2_hidden'] is False
+      and res['ticket_slide_src'] == 'data:image/jpeg;base64,TICKET', '왼쪽 스와이프 → 3 / 4 항공권 (v173)')
 check('run_viewer_swipe2', res['view_count3'] == '4 / 4' and res['slide3_hidden'] is False
       and res['view_voucher_src'] == 'data:image/png;base64,VOUCHER1'
       and 'Grande Centre Point' in res['view_hotel_name'], '4 / 4 오늘 숙소 바우처')
