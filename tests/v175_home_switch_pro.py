@@ -339,12 +339,12 @@ check('run_boot_timer', res['boot_timer'] is True, '부팅 예약 타이머 0ms'
 # ⑥ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 176' in GRADLE and 'versionCode = 174' not in GRADLE, 'versionCode 175')
-check('ver_name', 'versionName = "1.7.6"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.6' in html and 'June bee Version 1.7.4' not in html, '하단 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.6' in html, '여행 비서 하단 1.7.6')
-check('ver_appdict', "appVersion:{ko:'June bee Version 1.7.6'" in html, 'appVersion 1.7.6')
-check('ver_marker', "version: '1.7.6'" in html, 'window.jb172 version 1.7.6')
+check('ver_code', 'versionCode = 177' in GRADLE and 'versionCode = 174' not in GRADLE, 'versionCode 175')
+check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.4' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.7' in html, '여행 비서 하단 1.7.6')
+check('ver_appdict', "appVersion:{ko:'June bee Version 1.7.7'" in html, 'appVersion 1.7.6')
+check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.6')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)

@@ -429,9 +429,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 176' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.7.6"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.7.6' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 177' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

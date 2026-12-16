@@ -609,9 +609,9 @@ for sel in ['.promodal', '.modal', '.sheet', '.mapdrawer', '#bigShowModal', '#ph
 # ⑦ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 176' in gradle, 'versionCode 163')
-check('ver_name', 'versionName = "1.7.6"' in gradle, 'versionName 1.6.3')
-check('ver_footer', 'June bee Version 1.7.6' in html, '하단 June bee Version 1.7.6')
+check('ver_code', 'versionCode = 177' in gradle, 'versionCode 163')
+check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.6.3')
+check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.7.7')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 

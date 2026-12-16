@@ -271,10 +271,10 @@ check('tail_js_boot_calls', t.get('timers') >= 2, '부팅 때 스스로 잰다 (
 # =====================================================================
 print('\n[⑤ 버전·파일·문법]')
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 176' in gradle, 'versionCode 173')
-check('ver_name', 'versionName = "1.7.6"' in gradle, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.6' in html, '하단 June bee Version 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.6' in html, '여행 비서 하단도 1.7.6')
+check('ver_code', 'versionCode = 177' in gradle, 'versionCode 173')
+check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.7.7')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.7' in html, '여행 비서 하단도 1.7.6')
 check('ver_old_gone', 'June bee Version 1.7.1' not in html, '예전 1.7.1 표기 없음')
 sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
@@ -294,7 +294,7 @@ check('notice_i18n_7', len(re.findall(r'June bee v172', NB)) == 7,
       '7개 국어 공지 사전에도 v172 카드 (%d)' % len(re.findall(r'June bee v172', NB)))
 check('notice_no_break_quote', "\u2018" not in NB and "\u2019" not in NB and "'\uc900\ube44\ub41c" not in NB,
       '공지 사전 문자열을 끊는 따옴표 없음')
-check('marker', 'window.jb172' in html and "version: '1.7.6'" in html, 'window.jb172 확인용 마커')
+check('marker', 'window.jb172' in html and "version: '1.7.7'" in html, 'window.jb172 확인용 마커')
 
 print()
 print('index.html sha256 :', sha)

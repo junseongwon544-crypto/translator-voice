@@ -34,6 +34,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
@@ -153,6 +154,21 @@ class MainActivity : Activity() {
     // 멈추기 횟수 — speak 요청이 화면 스레드에 줄 서 있는 사이에 멈추기를 누르면 그 요청은 버린다
     private val speakStopSeq = AtomicInteger(0)
 
+    // ---- v177: 자동 대화 모드 비프음 억제 · 읽기↔마이크 동시 금지 ----
+    //  준 요청(2026-12-17)
+    //   ① "자동 대화 모드가 5초마다 꺼졌다 켜졌다 하면서 비프음이 계속 나요"
+    //      · 구글 인식기는 '이어 듣기'에서 무음이 이어지면 스스로 인식기를 다시 걸고, 그때마다 '띠' 소리를 낸다
+    //      · 화면이 setAutoQuiet(true) 로 알려 준 동안에는 인식기를 걸기 직전 소리 스트림을 잠깐 0 으로
+    //        내렸다 되돌려 그 소리를 지운다 (읽어 주는 중에는 절대 건드리지 않는다)
+    //   ⑤ 스피커 에코 — 읽는 동안에는 인식기를 새로 걸지 않고, 읽기가 끝난 뒤에도 잠깐(350ms) 쉰다
+    @Volatile private var autoQuiet = false          // 자동 대화 모드 = 비프음 억제
+    @Volatile private var ttsBusy = false            // 지금 읽어 주는 중 (마이크를 열지 않는다)
+    @Volatile private var ttsEndedAt = 0L            // 마지막 읽기가 끝난 시각 (SystemClock.uptimeMillis)
+    private var listenReqSeq = 0                     // 듣기 요청 번호 — 늦게 도착한 시작을 버린다
+    private var beepMuted = false
+    private val beepSaved = HashMap<Int, Int>()
+    private val beepRestore = Runnable { restoreBeepVolumes() }
+
     // ---- v159: 🎙️ 오프라인 음성 녹음기 ----
     //  준 요청(2026-12-16): "낙서장이랑 녹음기 넣자" → filesDir/voice_recs/rec_YYYYMMDD_HHmmss.m4a
     //  기기 안 폴더에만 쓰므로 인터넷·유심·외부 저장소 권한 없이 동작한다
@@ -169,6 +185,8 @@ class MainActivity : Activity() {
     private var speech: WhisperSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private var srGeneration = 0
+    // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 그 자리에서 닫는다 — 스피커 에코 방지)
+    @Volatile private var srActive = false
     // 지금 듣기 설정 (이어 듣기 중 "말이 없음"일 때 구글 인식기를 다시 걸기 위해 기억해 둔다)
     private var srLangTag: String = "ko-KR"
     private var srContinuing = false
@@ -247,6 +265,13 @@ class MainActivity : Activity() {
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
+        // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
+        const val BEEP_MUTE_MS = 700L
+        const val TTS_MIC_GAP_MS = 350L
+        // v177: 비프음이 섞여 들리는 스트림 (알림·시스템 + 미디어)
+        val BEEP_STREAMS = intArrayOf(
+            AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION
+        )
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
@@ -849,6 +874,9 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "onPause tts stop: ${e.message}")
         }
+        // v177: 화면을 벗어나면 읽기 상태를 내리고, 비프음 때문에 내려 둔 음량도 바로 되돌린다
+        ttsBusy = false
+        restoreBeepVolumes()
         try {
             webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
         } catch (e: Exception) {
@@ -871,6 +899,8 @@ class MainActivity : Activity() {
         srGeneration++
         bridgeProbeToken++
         pageLoaded = false
+        // v177: 비프음 억제로 내려 둔 음량을 반드시 되돌린다 (앱을 닫아도 제 음량으로)
+        restoreBeepVolumes()
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -1776,6 +1806,20 @@ class MainActivity : Activity() {
             WhisperSpeech.silenceEndMs = whisperSilenceMs
         }
 
+        /**
+         * v177: 자동 대화 모드의 인식기 '띠' 소리 억제.
+         *  · true  → 이제부터 인식기를 걸기 직전에 소리 스트림을 잠깐 0 으로 내렸다 되돌린다
+         *            (무음 5초마다 인식기가 저절로 다시 걸리며 나던 소리를 지운다)
+         *  · false → 바로 원래 음량으로 되돌리고 더 이상 건드리지 않는다 (수동 모드는 예전 그대로)
+         */
+        @JavascriptInterface
+        fun setAutoQuiet(on: Boolean) {
+            autoQuiet = on
+            if (!on) {
+                ui.post { restoreBeepVolumes() }
+            }
+        }
+
         /** 사진 글자 인식 (ML Kit). 결과는 ocr 이벤트로 블록별 글자·좌표 JSON 을 보낸다. */
         @JavascriptInterface
         fun recognizePhoto(dataUrl: String, langHint: String, reqId: String) {
@@ -1932,9 +1976,11 @@ class MainActivity : Activity() {
         fun speak(text: String, langTag: String, duck: Boolean): String {
             val id = "u" + uttSeq.incrementAndGet()
             val stopAt = speakStopSeq.get()
+            // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
+            ttsBusy = true
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
-                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck)
+                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck) else endTtsSession()
             }
             return id
         }
@@ -1942,6 +1988,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun stopSpeaking() {
             speakStopSeq.incrementAndGet()
+            ttsBusy = false
+            ttsEndedAt = SystemClock.uptimeMillis()
             ui.post {
                 try {
                     tts?.stop()
@@ -1954,11 +2002,19 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun startListening(langTag: String, continuous: Boolean, interim: Boolean) {
-            ui.post { beginListen(langTag, continuing = continuous, wantInterim = interim) }
+            // v177: 듣기 요청마다 번호를 매긴다 — 읽기 때문에 미뤄 둔 시작이 뒤늦게 살아나지 않게
+            listenReqSeq++
+            val seq = listenReqSeq
+            ui.post {
+                if (seq != listenReqSeq) return@post
+                beginListen(langTag, continuing = continuous, wantInterim = interim)
+            }
         }
 
         @JavascriptInterface
         fun stopListening() {
+            // v177: 아직 걸리지 않은(읽기 뒤로 미뤄 둔) 듣기 요청은 여기서 버린다
+            listenReqSeq++
             ui.post {
                 val ws = speech
                 if (ws != null && ws.isRunning) {
@@ -1975,6 +2031,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun cancelListening() {
+            listenReqSeq++
             ui.post {
                 srGeneration++
                 try {
@@ -2561,17 +2618,20 @@ class MainActivity : Activity() {
 
                             override fun onDone(utteranceId: String?) {
                                 abandonDuckFocus()          // v148: 다 읽었으면 배경 음악 음량을 되돌린다
+                                endTtsSession()             // v177: 읽기 끝 — 잠시 뒤 마이크를 열어도 된다
                                 emit("ttsDone", "id" to utteranceId)
                             }
 
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
                                 abandonDuckFocus()
+                                endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to -1)
                             }
 
                             override fun onError(utteranceId: String?, errorCode: Int) {
                                 abandonDuckFocus()
+                                endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to errorCode)
                             }
                         })
@@ -2625,9 +2685,66 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * v177: 인식기를 걸기 직전 잠깐 소리 스트림을 0 으로 — 구글 인식기의 '띠' 소리를 지운다.
+     *  · 자동 대화 모드(setAutoQuiet(true))일 때만, 그리고 읽어 주는 중에는 절대 건드리지 않는다
+     *  · BEEP_MUTE_MS(700ms) 뒤에 원래 음량으로 스스로 되돌린다 — 사용자가 맞춰 둔 음량은 그대로 남는다
+     */
+    private fun quietRecognizerBeep() {
+        if (!autoQuiet || ttsBusy) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            if (!beepMuted) {
+                beepSaved.clear()
+                for (s in BEEP_STREAMS) {
+                    try {
+                        beepSaved[s] = am.getStreamVolume(s)
+                    } catch (e: Exception) {
+                        // 무시
+                    }
+                }
+                beepMuted = true
+            }
+            for (s in BEEP_STREAMS) {
+                try {
+                    am.setStreamVolume(s, 0, 0)
+                } catch (e: Exception) {
+                    // 무시
+                }
+            }
+            ui.removeCallbacks(beepRestore)
+            ui.postDelayed(beepRestore, BEEP_MUTE_MS)
+        } catch (e: Exception) {
+            Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
+        }
+    }
+
+    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (실패해도 앱은 그대로) */
+    private fun restoreBeepVolumes() {
+        try {
+            ui.removeCallbacks(beepRestore)
+        } catch (e: Exception) {
+            // 무시
+        }
+        if (!beepMuted) return
+        beepMuted = false
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        for ((s, v) in beepSaved) {
+            try {
+                am.setStreamVolume(s, v, 0)
+            } catch (e: Exception) {
+                // 무시
+            }
+        }
+        beepSaved.clear()
+    }
+
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
+        // v177: 읽는 동안은 마이크를 닫아 둔다 — 스피커 소리를 다시 먹어 두 번 말하지 않게
+        startTtsSession()
         val engine = tts
         if (engine == null || !ttsReady) {
+            endTtsSession()
             emit("ttsError", "id" to id, "code" to -1)
             return
         }
@@ -2644,6 +2761,7 @@ class MainActivity : Activity() {
         }
         if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
             abandonDuckFocus()
+            endTtsSession()
             emit("ttsError", "id" to id, "code" to -2, "lang" to tag)
             return
         }
@@ -2664,10 +2782,12 @@ class MainActivity : Activity() {
             val r = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
             if (r != TextToSpeech.SUCCESS) {
                 abandonDuckFocus()
+                endTtsSession()
                 emit("ttsError", "id" to id, "code" to -3)
             }
         } catch (e: Exception) {
             abandonDuckFocus()
+            endTtsSession()
             emit("ttsError", "id" to id, "code" to -1)
         }
     }
@@ -2676,12 +2796,25 @@ class MainActivity : Activity() {
     //  음성인식 — 1순위 whisper.cpp (기기 안 100%), 2순위 Android SpeechRecognizer
     // =====================================================================
 
-    private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean) {
+    private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0) {
         if (!hasMic()) {
             askMicIfNeeded()
             emit("srError", "code" to "not-allowed", "message" to "permission")
             return
         }
+        // v177: 읽어 주는 중이거나 읽은 직후 잔향이면 그만큼 기다렸다가 듣기를 건다 (스피커 에코 차단)
+        //  · 읽는 중 → 250ms 씩 12번(약 3초)까지 다시 본다 (그래도 안 끝나면 그때는 듣기를 건다)
+        //  · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
+        val seq = listenReqSeq
+        val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        if ((ttsBusy || gapLeft > 0) && tries < 12) {
+            val wait = if (ttsBusy) 250L else gapLeft
+            ui.postDelayed({
+                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
+            }, wait)
+            return
+        }
+
 
         srGeneration++
         val gen = srGeneration
@@ -2724,6 +2857,7 @@ class MainActivity : Activity() {
         if (gen != srGeneration) return
         // 페이지 버튼이 바로 '듣고 있어요' 로 바뀌도록 시작을 먼저 알린다
         emit("srStart")
+        srActive = true          // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 닫는다)
 
         // 1) 인터넷이 되고 구글 인식기를 쓸 수 있으면 먼저 쓴다 — 한국어·태국어 받아쓰기는
         //    기기 안 whisper 보다 구글 온라인 쪽이 훨씬 정확하다 (v109)
@@ -2770,7 +2904,7 @@ class MainActivity : Activity() {
                 // v135: 한 문장 들었으면 바로 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
                 //   (자동 대화·AI 음성 대화는 btKeepSession 이라 그대로 유지된다)
                 releaseBluetoothMic()
-                emit("srEnd")
+                srFinish()
             }
         })
     }
@@ -2791,7 +2925,7 @@ class MainActivity : Activity() {
                 return
             }
             emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
-            emit("srEnd")
+            srFinish()
             return
         }
 
@@ -2869,6 +3003,7 @@ class MainActivity : Activity() {
         ui.postDelayed({
             if (gen != srGeneration) return@postDelayed
             try {
+                quietRecognizerBeep()               // v177: 자동 대화 모드의 '띠' 소리 억제
                 r.startListening(intent)
             } catch (e: Exception) {
                 emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
@@ -2891,12 +3026,13 @@ class MainActivity : Activity() {
                 return
             }
             emit("srError", "code" to "service-not-allowed", "message" to "no_recognizer")
-            emit("srEnd")
+            srFinish()
             return
         }
         recognizer = made
         made.setRecognitionListener(listenerFor(gen))
         try {
+            quietRecognizerBeep()                   // v177: 자동 대화 모드의 '띠' 소리 억제
             made.startListening(intent)
         } catch (e: Exception) {
             emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
@@ -3020,6 +3156,7 @@ class MainActivity : Activity() {
             emit("srError", "code" to code, "raw" to error)
             // v135: 이번 듣기가 끝났으면 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
             releaseBluetoothMic()
+            srActive = false
             emit("srEnd")
         }
 
@@ -3035,7 +3172,7 @@ class MainActivity : Activity() {
             }
             // v135: 한 문장 받아 적었으면 이어폰 통화 라우팅을 푼다 (음악 재생 재개)
             releaseBluetoothMic()
-            emit("srEnd")
+            srFinish()
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
@@ -3051,9 +3188,45 @@ class MainActivity : Activity() {
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
+    /**
+     * v177: 듣기 세션이 끝났다 — 표시를 내리고 화면에 srEnd 를 알린다.
+     *  · 읽기(에코) 때문에 우리가 먼저 닫을 때도 이 자리를 지난다 (화면의 '듣는 중' 이 바로 내려간다)
+     */
+    private fun srFinish() {
+        srActive = false
+        emit("srEnd")
+    }
+
+    /**
+     * v177: 읽기 시작 — 읽는 동안에는 마이크를 열어 두지 않는다 (스피커 소리를 다시 먹지 않게).
+     *  · 읽고 있던 중이면 듣던 인식기를 그 자리에서 닫고 화면에 srEnd 로 알린다
+     *  · 화면은 읽기가 끝난 뒤(잔향 시간이 지난 뒤) 다시 듣기를 건다
+     */
+    private fun startTtsSession() {
+        ttsBusy = true
+        if (!srActive) return
+        srGeneration++          // 늦게 도착하는 인식 결과는 모두 버린다
+        listenReqSeq++          // 읽기 때문에 미뤄 둔 듣기 요청도 버린다
+        try {
+            speech?.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        destroyRecognizer()
+        releaseBluetoothMic()
+        srFinish()
+    }
+
+    /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS 만큼 쉬었다가 마이크를 연다 */
+    private fun endTtsSession() {
+        ttsBusy = false
+        ttsEndedAt = SystemClock.uptimeMillis()
+    }
+
     private fun destroyRecognizer() {
         val r = recognizer
         recognizer = null
+        srActive = false
         if (r == null) return
         try {
             r.setRecognitionListener(null)

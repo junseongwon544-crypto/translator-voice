@@ -471,10 +471,10 @@ check('run_lang_title', res['lang_title'] == '🏨 숙소 · 항공권', res['la
 # ⑦ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑦ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 176' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
-check('ver_name', 'versionName = "1.7.6"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.6' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.6' in html, '여행 비서 하단 1.7.6')
+check('ver_code', 'versionCode = 177' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
+check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.7' in html, '여행 비서 하단 1.7.6')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 ok_js, bad = True, ''
 for s in scripts:
