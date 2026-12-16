@@ -15,6 +15,10 @@
     <!-- v158: Android 7~9(API 24~28)에서 사진첩(Pictures/JuneBee)에 직접 쓸 때만 필요하다.
          Android 10 부터는 MediaStore 로 쓰므로 권한이 필요 없다 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- v171: 🫧 플로팅 대기 아이콘 — 다른 앱/홈 화면 위에 작은 June bee 아이콘을 띄운다 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-feature
         android:name="android.hardware.microphone"
@@ -103,6 +107,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/quick_translate_widget_info" />
         </receiver>
+
+        <!-- v171 🫧 플로팅 대기 아이콘 서비스 — 다른 앱 위에 떠 있는 작은 벌 아이콘 -->
+        <service
+            android:name=".FloatingBubbleService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="floating quick translate assistant bubble" />
+        </service>
     </application>
 
 </manifest>

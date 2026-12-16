@@ -240,6 +240,8 @@ class MainActivity : Activity() {
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
         const val TAG = "TranslatorVoice"
+        // v171: 🫧 플로팅 대기 아이콘 켜짐/꺼짐 (jb_ai_prefs 에 남는다)
+        const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -797,6 +799,23 @@ class MainActivity : Activity() {
         }
         // v128: 다른 앱(카톡 등)에 갔다 오면 다리가 끊겨 있을 수 있다 — 살아 있는지 확인하고 끊겼으면 다시 붙인다
         ui.postDelayed({ verifyBridge("resume") }, 400)
+        // v171: 🫧 플로팅 대기 아이콘 — 권한 설정 화면에서 돌아왔을 때 등, 켜 둔 상태면 다른 앱 위에 띄운다
+        syncFloatingBubble()
+    }
+
+    /** v171: 저장된 토글(pref)과 SYSTEM_ALERT_WINDOW 권한을 보고 플로팅 아이콘 서비스를 맞춘다. */
+    private fun syncFloatingBubble() {
+        try {
+            val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)
+            val can = FloatingBubbleService.canDraw(this)
+            if (want && can) {
+                if (!FloatingBubbleService.running) FloatingBubbleService.start(this)
+            } else if (!want && FloatingBubbleService.running) {
+                FloatingBubbleService.stop(this)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "플로팅 아이콘 동기화 실패: ${e.message}")
+        }
     }
 
     override fun onPause() {
@@ -1664,6 +1683,49 @@ class MainActivity : Activity() {
                 scheme != "tel" && scheme != "geo" && scheme != "intent"
             ) return
             ui.post { openExternal(u) }
+        }
+
+        /* ---- v171 🫧 플로팅 대기 아이콘 — 다른 앱 위에 작은 June bee 벌 아이콘 ---- */
+        @JavascriptInterface
+        fun setFloatingBubbleEnabled(enabled: Boolean): Boolean {
+            return try {
+                aiPrefs.edit().putBoolean(KEY_FLOATING_BUBBLE, enabled).apply()
+                if (!enabled) {
+                    FloatingBubbleService.stop(this@MainActivity)
+                    return false
+                }
+                if (!FloatingBubbleService.canDraw(this@MainActivity)) {
+                    // SYSTEM_ALERT_WINDOW — 다른 앱 위에 표시 권한이 없다: 설정 화면을 열고,
+                    // 사용자가 허용하고 돌아오면 onResume → syncFloatingBubble() 이 서비스를 켠다
+                    val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName"))
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                    return true
+                }
+                FloatingBubbleService.start(this@MainActivity)
+            } catch (e: Exception) {
+                Log.w(TAG, "플로팅 아이콘 설정 실패: ${e.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isFloatingBubbleEnabled(): Boolean {
+            return try {
+                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false) && FloatingBubbleService.canDraw(this@MainActivity)
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun hasFloatingBubblePermission(): Boolean {
+            return try {
+                FloatingBubbleService.canDraw(this@MainActivity)
+            } catch (e: Exception) {
+                false
+            }
         }
 
         /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초).

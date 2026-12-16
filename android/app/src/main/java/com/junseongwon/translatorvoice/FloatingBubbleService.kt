@@ -1,0 +1,406 @@
+package com.junseongwon.translatorvoice
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import android.util.Log
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.TextView
+
+/**
+ * v171 🫧 플로팅 대기 아이콘 — 다른 앱 · 홈 화면 위에 작고 둥근 June bee 벌 아이콘이 떠다닌다.
+ *
+ *  · 드래그해서 화면 어디든 이동 (터치 지점을 따라온다)
+ *  · 화면 밖(가장자리 바깥 임계값 초과)으로 끌어 빼거나, 아래 닫기 영역에 놓으면 서비스 종료
+ *  · 톡 누르면 MainActivity 가 바로 앞으로 열린다 (다른 앱을 쓰다가도 한 번에 복귀)
+ *  · 알림 채널 + 포그라운드 서비스(FOREGROUND_SERVICE_SPECIAL_USE) 로 떠 있는다
+ *
+ *  켜고 끄는 것은 설정 화면의 🫧 플로팅 대기 아이콘 토글 (JsBridge setFloatingBubbleEnabled).
+ */
+class FloatingBubbleService : Service() {
+
+    companion object {
+        private const val TAG = "FloatingBubble"
+        const val CHANNEL_ID = "june_bee_bubble"
+        const val NOTIF_ID = 71071
+        const val ACTION_STOP = "com.junseongwon.translatorvoice.STOP_FLOATING_BUBBLE"
+
+        @Volatile
+        var running: Boolean = false
+            private set
+
+        fun canDraw(ctx: Context): Boolean {
+            return try {
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx)
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        fun start(ctx: Context): Boolean {
+            if (!canDraw(ctx)) return false
+            return try {
+                val i = Intent(ctx, FloatingBubbleService::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(i)
+                } else {
+                    ctx.startService(i)
+                }
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "start 실패: ${e.message}")
+                false
+            }
+        }
+
+        fun stop(ctx: Context) {
+            try {
+                ctx.stopService(Intent(ctx, FloatingBubbleService::class.java))
+            } catch (e: Exception) {
+                Log.w(TAG, "stop 실패: ${e.message}")
+            }
+        }
+    }
+
+    private var wm: WindowManager? = null
+    private var bubble: View? = null
+    private var closeZone: View? = null
+    private var closeLabel: TextView? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var closeParams: WindowManager.LayoutParams? = null
+
+    private var dragging = false
+    private var moved = false
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private var startX = 0
+    private var startY = 0
+    private var touchSlop = 0f
+    private var screenW = 0
+    private var screenH = 0
+    private var closeLeft = 0
+    private var closeRight = 0
+    private var closeTop = 0
+    private var closeBottom = 0
+    private var closeVisible = false
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        running = true
+        startForegroundCompat()
+        createBubble()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        try {
+            removeViews()
+        } catch (e: Exception) {
+            Log.w(TAG, "removeViews: ${e.message}")
+        }
+        try {
+            stopForeground(true)
+        } catch (e: Exception) {
+            // 무시
+        }
+        super.onDestroy()
+    }
+
+    // ------------------------------------------------------------------ 알림 · 포그라운드
+    private fun makeChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val nm = getSystemService(NotificationManager::class.java)
+                if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+                    val ch = NotificationChannel(CHANNEL_ID, "June bee 플로팅 아이콘", NotificationManager.IMPORTANCE_LOW)
+                    ch.description = "다른 앱 위에 뜨는 June bee 대기 아이콘"
+                    ch.setShowBadge(false)
+                    nm.createNotificationChannel(ch)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "channel: ${e.message}")
+            }
+        }
+    }
+
+    private fun pendingFlags(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+    }
+
+    private fun buildNotification(): Notification {
+        val open = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        }
+        val pi = PendingIntent.getActivity(this, 0, open, pendingFlags())
+        val stopIntent = Intent(this, FloatingBubbleService::class.java).apply { action = ACTION_STOP }
+        val stopPi = PendingIntent.getService(this, 1, stopIntent, pendingFlags())
+
+        val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID) else @Suppress("DEPRECATION") Notification.Builder(this)
+        return b
+            .setContentTitle("June bee 🐝")
+            .setContentText("다른 앱 위에 떠 있어요 · 탭하면 June bee가 열려요")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentIntent(pi)
+            .addAction(0, "숨기기", stopPi)
+            .setOngoing(true)
+            .build()
+    }
+
+    private fun startForegroundCompat() {
+        makeChannel()
+        val n = buildNotification()
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "startForeground specialUse: ${e.message}")
+            }
+        }
+        try {
+            startForeground(NOTIF_ID, n)
+        } catch (e: Exception) {
+            Log.w(TAG, "startForeground: ${e.message}")
+            stopSelf()
+        }
+    }
+
+    // ------------------------------------------------------------------ 뷰 만들기
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun createBubble() {
+        try {
+            wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            screenW = resources.displayMetrics.widthPixels
+            screenH = resources.displayMetrics.heightPixels
+            touchSlop = ViewConfiguration.get(this).scaledTouchSlop.toFloat()
+
+            val size = dp(54)
+            val tv = TextView(this).apply {
+                text = "🐝"
+                textSize = 24f
+                gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#3B2A00"))
+                includeFontPadding = false
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#FFD43B"))
+                    setStroke(dp(2), Color.parseColor("#FFF7CC"))
+                }
+                elevation = dp(4).toFloat()
+            }
+            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+            }
+            val p = WindowManager.LayoutParams(
+                size, size, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            )
+            p.gravity = Gravity.TOP or Gravity.START
+            p.x = dp(10)
+            p.y = dp(140)
+            params = p
+
+            tv.setOnTouchListener { _, ev -> onBubbleTouch(ev) }
+            wm!!.addView(tv, p)
+            bubble = tv
+        } catch (e: Exception) {
+            Log.w(TAG, "createBubble: ${e.message}")
+            stopSelf()
+        }
+    }
+
+    private fun createCloseZone() {
+        if (closeZone != null) return
+        try {
+            val w = dp(132), h = dp(56)
+            val fl = FrameLayout(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(28).toFloat()
+                    setColor(Color.parseColor("#CC111827"))
+                    setStroke(dp(1), Color.parseColor("#80FFFFFF"))
+                }
+            }
+            val label = TextView(this).apply {
+                text = "✕ 닫기"
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                includeFontPadding = false
+            }
+            fl.addView(label, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+            }
+            val cp = WindowManager.LayoutParams(
+                w, h, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            )
+            cp.gravity = Gravity.TOP or Gravity.START
+            cp.x = (screenW - w) / 2
+            cp.y = screenH - h - dp(84)
+            closeLeft = cp.x
+            closeRight = cp.x + w
+            closeTop = cp.y
+            closeBottom = cp.y + h
+            closeParams = cp
+            closeLabel = label
+            closeZone = fl
+        } catch (e: Exception) {
+            Log.w(TAG, "createCloseZone: ${e.message}")
+        }
+    }
+
+    private fun showCloseZone() {
+        try {
+            if (closeZone == null) createCloseZone()
+            val cz = closeZone ?: return
+            val cp = closeParams ?: return
+            if (!closeVisible) {
+                wm?.addView(cz, cp)
+                closeVisible = true
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "showCloseZone: ${e.message}")
+        }
+    }
+
+    private fun hideCloseZone() {
+        try {
+            if (closeVisible && closeZone != null) {
+                wm?.removeView(closeZone)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "hideCloseZone: ${e.message}")
+        }
+        closeVisible = false
+    }
+
+    private fun highlightCloseZone(x: Float, y: Float) {
+        val inside = x >= closeLeft && x <= closeRight && y >= closeTop && y <= closeBottom
+        try {
+            closeLabel?.text = if (inside) "놓으면 종료" else "✕ 닫기"
+            closeLabel?.setTextColor(if (inside) Color.parseColor("#FDE68A") else Color.WHITE)
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
+    private fun onBubbleTouch(ev: MotionEvent): Boolean {
+        val p = params ?: return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                dragging = true
+                moved = false
+                downRawX = ev.rawX
+                downRawY = ev.rawY
+                startX = p.x
+                startY = p.y
+                showCloseZone()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!dragging) return true
+                val dx = ev.rawX - downRawX
+                val dy = ev.rawY - downRawY
+                if (!moved && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) moved = true
+                if (moved) {
+                    p.x = startX + dx.toInt()
+                    p.y = startY + dy.toInt()
+                    try {
+                        wm?.updateViewLayout(bubble, p)
+                    } catch (e: Exception) {
+                        // 무시
+                    }
+                    highlightCloseZone(ev.rawX, ev.rawY)
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragging = false
+                val wasMoved = moved
+                moved = false
+                hideCloseZone()
+                if (wasMoved) {
+                    val bw = bubble?.width ?: dp(54)
+                    val bh = bubble?.height ?: dp(54)
+                    val cx = p.x + bw / 2f
+                    val cy = p.y + bh / 2f
+                    val margin = dp(8)
+                    val out = cx < -margin || cx > screenW + margin || cy < -margin || cy > screenH + margin
+                    val dropInsideClose = ev.rawX >= closeLeft && ev.rawX <= closeRight && ev.rawY >= closeTop && ev.rawY <= closeBottom
+                    if (out || dropInsideClose) {
+                        stopSelf()
+                        return true
+                    }
+                } else if (ev.actionMasked == MotionEvent.ACTION_UP) {
+                    openMain()
+                    return true
+                }
+            }
+        }
+        return true
+    }
+
+    private fun openMain() {
+        try {
+            val i = Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            }
+            startActivity(i)
+        } catch (e: Exception) {
+            Log.w(TAG, "openMain: ${e.message}")
+        }
+    }
+
+    private fun removeViews() {
+        try {
+            if (closeVisible && closeZone != null) wm?.removeView(closeZone)
+        } catch (e: Exception) {
+            // 무시
+        }
+        closeVisible = false
+        try {
+            if (bubble != null) wm?.removeView(bubble)
+        } catch (e: Exception) {
+            // 무시
+        }
+        bubble = null
+        closeZone = null
+    }
+}

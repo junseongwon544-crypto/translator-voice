@@ -1912,6 +1912,53 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v169 css ==== */
   /* ==== /v168 UI·택시·여행비서 개선 css ==== */
 
+  /* ==== v171 css — 서류 금고 4칸 · 일자별 호텔 탭 · 전체화면 뷰어 · ⛈️ 비 원형 아이콘 · 🫧 플로팅 토글 ==== */
+  .v171tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .v171tabwrap{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:1px 2px}
+  .v171tabwrap.on{border-color:var(--accent);background:var(--soft)}
+  .v171tab{border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;border-radius:999px;cursor:pointer}
+  .v171tab.on{color:var(--accent-ink)}
+  .v171tabdel{border:0;background:transparent;color:var(--sub);font-family:inherit;font-size:12px;font-weight:900;padding:6px 7px;border-radius:999px;cursor:pointer}
+  .v171tabadd{border:1.5px dashed var(--accent);background:transparent;color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:900;padding:7px 12px;border-radius:999px;cursor:pointer}
+  .v171entryrow{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);margin:0 0 7px}
+  .v171entrythumb{flex:0 0 auto;width:52px;height:52px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#000}
+  .v171entrytx{flex:1 1 auto;min-width:0}
+  .v171entrytitle{display:block;font-size:13px;font-weight:900;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+  .v171entrynote{display:block;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.35;overflow-wrap:anywhere}
+  #rainFloatIcon{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;padding:0;
+    border:1px solid rgba(147,197,253,.55);background:rgba(15,23,42,.22);color:#fff;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 3px 12px rgba(2,6,23,.26);z-index:1495;cursor:grab;touch-action:none;
+    opacity:.72;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  #rainFloatIcon[hidden]{display:none}
+  #rainFloatIcon.dragging{opacity:.95;cursor:grabbing}
+  #rainWhereModal{position:fixed;inset:0;z-index:1500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.42);padding:0}
+  #rainWhereModal[hidden]{display:none}
+  #rainWhereModal .p169sheetcard{max-height:86vh;overflow-y:auto}
+  #rainWhereModal .v171whereBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:54px;margin:8px 0;border:1.5px solid var(--line);border-radius:15px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+  #rainWhereModal .v171whereBtn:active{filter:brightness(.95)}
+  #rainWhereModal .v171whereBtn.primary{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  #v171Viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:1700;display:flex;flex-direction:column;background:#05070c;color:#fff}
+  #v171Viewer[hidden]{display:none}
+  #v171Viewer .v171vtop{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;background:rgba(255,255,255,.06)}
+  #v171Viewer .v171vtop button{flex:0 0 auto;min-height:42px;padding:0 13px;border:1.5px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  #v171ViewCount{flex:1 1 auto;text-align:center;font-size:14px;font-weight:900;letter-spacing:.4px}
+  #v171ViewDel{border-color:rgba(248,113,113,.7) !important;color:#fecaca !important}
+  #v171Viewer .v171vstage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+  .v171vslide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 42px;box-sizing:border-box;gap:8px}
+  .v171vslide[hidden]{display:none}
+  .v171vlabel{flex:0 0 auto;font-size:13px;font-weight:900;color:#bfdbfe;text-align:center;line-height:1.35}
+  .v171vimg{flex:1 1 auto;min-height:0;width:100%;max-width:100%;object-fit:contain;border-radius:12px;background:#000}
+  .v171vnone{font-size:14px;font-weight:800;color:#94a3b8;text-align:center;line-height:1.5;padding:0 18px}
+  .v171varrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(15,23,42,.55);color:#fff;font-size:20px;font-weight:900;cursor:pointer;z-index:2}
+  #v171ViewPrev{left:6px}
+  #v171ViewNext{right:6px}
+  #v171Viewer .v171vfoot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));font-size:11.5px;font-weight:800;color:#94a3b8}
+  #v171Viewer .v171vdots{display:flex;gap:6px}
+  #v171Viewer .v171vdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+  #v171Viewer .v171vdot.on{background:#fbbf24}
+  /* ==== /v171 css ==== */
 </style>
 </head>
 <body>
@@ -2195,7 +2242,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.7.0</div>
+    <div class="footver">June bee Version 1.7.1</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2361,6 +2408,8 @@ window.addEventListener('unhandledrejection', function(e){
       <p id="fxRateNote"></p>
     </div>
     <!-- ==== /v136 환율·통화 ==== -->
+    <button type="button" class="dlgauto" id="floatingBubbleBtn" style="margin-bottom:6px">🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 꺼짐</button>
+    <div id="floatingBubbleDesc" style="font-size:11.5px;line-height:1.45;color:var(--sub);margin:0 2px 12px">다른 앱을 쓰거나 홈 화면에 있어도 작은 벌 아이콘이 떠 있어요 · 누르면 June Bee로 돌아와요</div>
     <button type="button" class="proclose" id="setCloseBtn">닫기</button>
   </div>
 </div>
@@ -2818,8 +2867,8 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
            — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
       <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.0) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.7.0</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.1) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.7.1</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2989,45 +3038,58 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div class="p168scroll">
     <button type="button" class="p169allbtn" id="vaultAllBtn">🪪 입국·체크인 서류 한 번에 보기</button>
-    <p class="p168hint" id="vaultAllNote">여권 사본 · 오늘 숙소 바우처 · E-티켓을 한 화면에 펼쳐요</p>
+    <p class="p168hint" id="vaultAllNote">여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요</p>
 
     <div class="p168card">
       <div class="p168cardhead"><span id="vaultTodayHead">🏨 오늘의 숙소</span> <span id="vaultTodayTag"></span></div>
       <div id="vaultToday" class="p169today"></div>
     </div>
 
-    <div class="p168card">
-      <div class="p168cardhead" id="vaultPassportHead">🛂 여권 사본</div>
+    <div class="p168card" id="vaultCardPass">
+      <div class="p168cardhead" id="vaultPassportHead">① 🛂 여권 사진</div>
       <div class="p169imgrow">
-        <img id="vaultPassportImg" class="p169thumb" alt="여권 사본" hidden>
+        <img id="vaultPassportImg" class="p169thumb" alt="여권 사진" hidden>
         <div class="p169imgmeta" id="vaultPassportNote">아직 없어요 · 폰 안에만 저장돼요</div>
       </div>
       <input type="file" id="vaultPassportInput" accept="image/*" hidden>
       <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="vaultPassportPickBtn">📷 여권 사본 넣기</button>
+        <button type="button" class="p168ghost" id="vaultPassportPickBtn">📷 여권 사진 넣기</button>
         <button type="button" class="p168ghost" id="vaultPassportViewBtn">🔍 크게 보기</button>
         <button type="button" class="p168ghost" id="vaultPassportDelBtn">🗑️ 삭제</button>
       </div>
     </div>
 
-    <div class="p168card">
-      <div class="p168cardhead" id="vaultEticketHead">🎫 E-티켓 (항공권)</div>
+    <div class="p168card" id="vaultCardTicket">
+      <div class="p168cardhead" id="vaultEticketHead">② 🎫 항공권(E-티켓)</div>
       <div class="p169imgrow">
-        <img id="vaultEticketImg" class="p169thumb" alt="E-티켓" hidden>
+        <img id="vaultEticketImg" class="p169thumb" alt="항공권" hidden>
         <div class="p169imgmeta" id="vaultEticketNote">아직 없어요 · 폰 안에만 저장돼요</div>
       </div>
       <input type="file" id="vaultEticketInput" accept="image/*" hidden>
       <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="vaultEticketPickBtn">📷 E-티켓 넣기</button>
+        <button type="button" class="p168ghost" id="vaultEticketPickBtn">📷 항공권(E-티켓) 넣기</button>
         <button type="button" class="p168ghost" id="vaultEticketViewBtn">🔍 크게 보기</button>
         <button type="button" class="p168ghost" id="vaultEticketDelBtn">🗑️ 삭제</button>
       </div>
     </div>
 
-    <div class="p168card">
-      <div class="p168cardhead"><span id="vaultHotelsHead">🗓️ 일차별 호텔</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
-      <div id="vaultHotels" class="p169hotels"></div>
+    <div class="p168card" id="vaultCardEntry">
+      <div class="p168cardhead" id="vaultEntryDocsHead">③ 🛂 입국심사 서류(QR/문서)</div>
+      <div id="vaultEntryDocsList"></div>
+      <input type="file" id="vaultEntryDocInput" accept="image/*" hidden>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="vaultEntryDocPickBtn">📷 QR·문서 넣기</button>
+      </div>
+      <p class="p168tip" id="vaultEntryDocNote">QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요</p>
+    </div>
+
+    <div class="p168card" id="vaultCardHotel">
+      <div class="p168cardhead"><span id="vaultHotelsHead">④ 🗓️ 일자별 호텔</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
+      <div id="vaultDayTabs" class="v171tabs"></div>
       <div class="p169form">
+        <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)</button>
+        <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
+        <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
         <div class="p168field2">
           <input id="vaultHDay" type="number" min="1" max="60" inputmode="numeric" placeholder="일차 (예: 1)" aria-label="일차">
           <input id="vaultHDate" type="date" aria-label="날짜 (예: 2027-03-01)">
@@ -3035,6 +3097,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="p168field"><input id="vaultHName" type="text" autocomplete="off" placeholder="호텔 영문명 (예: Grande Centre Point Sukhumvit 55)"></div>
         <div class="p168field"><input id="vaultHAddr" type="text" autocomplete="off" placeholder="영문 주소 (예: 300 Sukhumvit Rd, Bangkok)"><button type="button" class="p168copy" data-v169copy="vaultHAddr">📋</button></div>
         <div class="p168field"><input id="vaultHPhone" type="tel" autocomplete="off" placeholder="전화번호 (예: +66 2 123 4567)"><button type="button" class="p168copy" data-v169copy="vaultHPhone">📋</button></div>
+        <div class="p168field"><input id="vaultHPrice" type="text" autocomplete="off" placeholder="결제 가격 (예: THB 2,450)"></div>
         <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
         <div class="p168btnrow">
           <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
@@ -3042,6 +3105,7 @@ window.addEventListener('unhandledrejection', function(e){
         <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
         <button type="button" class="p168primary" id="vaultHotelAddBtn">💾 이 일차 숙소 저장</button>
       </div>
+      <div id="vaultHotels" class="p169hotels"></div>
     </div>
   </div>
   <div class="p168bar"><button type="button" id="vaultCloseBtn">✕ 닫기</button></div>
@@ -3101,6 +3165,75 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v169 ⭐ 평점 4.5+ 주변 ==== -->
 
+<!-- ==== v171 ⛈️ 비 원형 아이콘 + 비 오는데 어디로 갈까요 시트 ==== -->
+<button type="button" id="rainFloatIcon" hidden aria-label="비 오는데 어디로 갈까요?">⛈️</button>
+<div id="rainWhereModal" hidden>
+  <div class="p169sheetcard">
+    <div class="p169sheethead">
+      <h3 id="rainWhereTitle">비 오는데 어디로 갈까요?</h3>
+      <button type="button" id="rainWhereCloseTop" aria-label="닫기">✕</button>
+    </div>
+    <div id="rainWhereStep1">
+      <p class="p168hint" id="rainWhereHint">비 올 때 갈 곳을 골라 주세요</p>
+      <button type="button" class="v171whereBtn" id="rainWhereHotelBtn">🏨 호텔로 돌아가기</button>
+      <button type="button" class="v171whereBtn" id="rainWhereFoodBtn">🍽️ 주변 식당·카페 가기</button>
+    </div>
+    <div id="rainWhereStep2" hidden>
+      <p class="p168hint" id="rainWhereStep2Hint"></p>
+      <div id="rainWhereKindRow" hidden>
+        <button type="button" class="v171whereBtn" id="rainWhereRestBtn">🍽️ 식당</button>
+        <button type="button" class="v171whereBtn" id="rainWhereCafeBtn">☕ 카페</button>
+      </div>
+      <div id="rainWhereActRow">
+        <button type="button" class="v171whereBtn primary" id="rainWhereTaxiBtn">🚕 택시 호출</button>
+        <button type="button" class="v171whereBtn primary" id="rainWhereMapBtn">🗺️ 지도 보기</button>
+      </div>
+      <button type="button" class="v171whereBtn" id="rainWhereBackBtn">← 다른 곳 고르기</button>
+    </div>
+  </div>
+</div>
+<!-- ==== /v171 ⛈️ 비 원형 아이콘 ==== -->
+
+<!-- ==== v171 🪪 전체화면 좌우 스와이프 서류 뷰어 (여권 → 항공권 → 입국서류 → 오늘 숙소 바우처) ==== -->
+<div id="v171Viewer" hidden>
+  <div class="v171vtop">
+    <button type="button" id="v171ViewClose">✕ 닫기</button>
+    <span id="v171ViewCount">1 / 4</span>
+    <button type="button" id="v171ViewDel">🗑️ 삭제</button>
+  </div>
+  <div class="v171vstage" id="v171ViewStage">
+    <button type="button" class="v171varrow" id="v171ViewPrev" aria-label="이전">‹</button>
+    <div class="v171vslide" id="v171Slide0" data-v171slide="0" hidden>
+      <div class="v171vlabel" id="v171SlidePassLabel">1 · 🛂 여권 사진</div>
+      <img id="v171SlidePassImg" class="v171vimg" alt="여권 사진" hidden>
+      <div class="v171vnone" id="v171SlidePassNone">아직 없어요</div>
+    </div>
+    <div class="v171vslide" id="v171Slide1" data-v171slide="1" hidden>
+      <div class="v171vlabel" id="v171SlideTicketLabel">2 · 🎫 항공권(E-티켓)</div>
+      <img id="v171SlideTicketImg" class="v171vimg" alt="항공권" hidden>
+      <div class="v171vnone" id="v171SlideTicketNone">아직 없어요</div>
+    </div>
+    <div class="v171vslide" id="v171Slide2" data-v171slide="2" hidden>
+      <div class="v171vlabel" id="v171SlideEntryLabel">3 · 🛂 입국서류 QR/문서</div>
+      <img id="v171SlideEntryImg" class="v171vimg" alt="입국서류" hidden>
+      <div class="v171vnone" id="v171SlideEntryNone">아직 없어요</div>
+      <div class="v171vlabel" id="v171SlideEntryTitle" style="font-size:12px;color:#e2e8f0"></div>
+    </div>
+    <div class="v171vslide" id="v171Slide3" data-v171slide="3" hidden>
+      <div class="v171vlabel" id="v171SlideHotelLabel">4 · 🏨 숙소 바우처 사진</div>
+      <img id="v171SlideHotelImg" class="v171vimg" alt="숙소 바우처" hidden>
+      <div class="v171vnone" id="v171SlideHotelNone">아직 없어요</div>
+      <div class="v171vnone" id="v171SlideHotelName" style="font-size:12px;color:#e2e8f0"></div>
+    </div>
+    <button type="button" class="v171varrow" id="v171ViewNext" aria-label="다음">›</button>
+  </div>
+  <div class="v171vfoot">
+    <span id="v171ViewHint">좌우로 밀어 넘겨 보세요</span>
+    <div class="v171vdots" id="v171ViewDots"></div>
+  </div>
+</div>
+<!-- ==== /v171 🪪 전체화면 스와이프 서류 뷰어 ==== -->
+
 <!-- ==== v168 📢 공지사항 — 상단 택시 옆 공지 아이콘(#topNoticeBtn)이 연다 ==== -->
 <div class="modal" id="noticeModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
@@ -3109,6 +3242,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" id="noticeCloseTop" title="닫기" aria-label="닫기">✕</button>
     </div>
     <div id="noticeBody">
+      <div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div>
       <div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div>
       <div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div>
       <div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>
@@ -3852,6 +3986,16 @@ window.addEventListener('unhandledrejection', function(e){
     } catch(e){}
     return false;
   };
+  // v171: 🫧 플로팅 대기 아이콘 — 다른 앱 위에 작은 벌 아이콘 띄우기 (Android APK 전용)
+  Native.setFloatingBubbleEnabled = function(on){
+    try { return B.setFloatingBubbleEnabled ? !!B.setFloatingBubbleEnabled(!!on) : false; } catch(e){ return false; }
+  };
+  Native.isFloatingBubbleEnabled = function(){
+    try { return !!(B.isFloatingBubbleEnabled && B.isFloatingBubbleEnabled()); } catch(e){ return false; }
+  };
+  Native.hasFloatingBubblePermission = function(){
+    try { return !!(B.hasFloatingBubblePermission && B.hasFloatingBubblePermission()); } catch(e){ return false; }
+  };
   // v119: 클립보드 글자 읽기 (무료 Gemini 키 붙여넣기) — 웹뷰 navigator.clipboard 가 막혔을 때 쓴다
   Native.readClipboard = function(){
     try { if(B.readClipboard) return String(B.readClipboard() || ''); } catch(e){}
@@ -4055,7 +4199,7 @@ window.addEventListener('unhandledrejection', function(e){
     camHandle:{ko:'📷 카메라', en:'📷 Camera', ja:'📷 カメラ', zh:'📷 相机', th:'📷 กล้อง', vi:'📷 Máy ảnh', es:'📷 Cámara'},
     noticeTitle:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     noticeClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
+    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
     taxiSayHint:{ko:'🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요', en:'🔊 Tap a sentence to hear it in the destination language', ja:'🔊 文を押すと目的地の言語の声で読み上げます', zh:'🔊 点击句子会用目的地语言朗读', th:'🔊 แตะประโยคเพื่อฟังเสียงภาษาปลายทาง', vi:'🔊 Chạm vào câu để nghe bằng ngôn ngữ điểm đến', es:'🔊 Toca una frase para oírla en el idioma del destino'},
     mapDistHead:{ko:'🚕 목적지까지 거리', en:'🚕 Distance to destination', ja:'🚕 目的地までの距離', zh:'🚕 到目的地的距离', th:'🚕 ระยะทางถึงจุดหมาย', vi:'🚕 Khoảng cách đến điểm đến', es:'🚕 Distancia al destino'},
     mapDistCalc:{ko:'📏 목적지까지 거리를 계산하고 있어요…', en:'📏 Calculating the distance to the destination…', ja:'📏 目的地までの距離を計算しています…', zh:'📏 正在计算到目的地的距离…', th:'📏 กำลังคำนวณระยะทางถึงจุดหมาย…', vi:'📏 Đang tính khoảng cách đến điểm đến…', es:'📏 Calculando la distancia al destino…'},
@@ -4333,12 +4477,12 @@ window.addEventListener('unhandledrejection', function(e){
     wxNow:{ko:'지금', en:'Now', ja:'今', zh:'现在', th:'ตอนนี้', vi:'Bây giờ', es:'Ahora'},
     /* ---- v169 🔒 서류 금고 · ⭐ 평점 4.5+ 주변 ---- */
     vaultTodayHead:{ko:'🏨 오늘의 숙소', en:'🏨 Today hotel', ja:'🏨 今日の宿', zh:'🏨 今日酒店', th:'🏨 ที่พักวันนี้', vi:'🏨 Khách sạn hôm nay', es:'🏨 Hotel de hoy'},
-    vaultPassportHead:{ko:'🛂 여권 사본', en:'🛂 Passport copy', ja:'🛂 パスポート写し', zh:'🛂 护照复印件', th:'🛂 สำเนาพาสปอร์ต', vi:'🛂 Bản hộ chiếu', es:'🛂 Copia del pasaporte'},
-    vaultEticketHead:{ko:'🎫 E-티켓 (항공권)', en:'🎫 E-ticket (flight)', ja:'🎫 Eチケット（航空券）', zh:'🎫 电子机票（航班）', th:'🎫 ตั๋วอิเล็กทรอนิกส์ (ตั๋วเครื่องบิน)', vi:'🎫 Vé điện tử (máy bay)', es:'🎫 Billete electrónico (vuelo)'},
-    vaultHotelsHead:{ko:'🗓️ 일차별 호텔', en:'🗓️ Hotels by day', ja:'🗓️ 日別ホテル', zh:'🗓️ 按天酒店', th:'🗓️ โรงแรมรายวัน', vi:'🗓️ Khách sạn theo ngày', es:'🗓️ Hoteles por día'},
+    vaultPassportHead:{ko:'① 🛂 여권 사진', en:'① 🛂 Passport photo', ja:'① 🛂 パスポート写真', zh:'① 🛂 护照照片', th:'① 🛂 รูปพาสปอร์ต', vi:'① 🛂 Ảnh hộ chiếu', es:'① 🛂 Foto del pasaporte'},
+    vaultEticketHead:{ko:'② 🎫 항공권(E-티켓)', en:'② 🎫 Flight ticket (E-ticket)', ja:'② 🎫 航空券（Eチケット）', zh:'② 🎫 机票（电子票）', th:'② 🎫 ตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'② 🎫 Vé máy bay (vé điện tử)', es:'② 🎫 Billete de avión (e-ticket)'},
+    vaultHotelsHead:{ko:'④ 🗓️ 일자별 호텔', en:'④ 🗓️ Hotels by day', ja:'④ 🗓️ 日別ホテル', zh:'④ 🗓️ 按天酒店', th:'④ 🗓️ โรงแรมรายวัน', vi:'④ 🗓️ Khách sạn theo ngày', es:'④ 🗓️ Hoteles por día'},
     vaultDayHint:{ko:'1일차 · 2일차…', en:'Day 1 · Day 2…', ja:'1日目 · 2日目…', zh:'第1天 · 第2天…', th:'วันที่ 1 · วันที่ 2…', vi:'Ngày 1 · Ngày 2…', es:'Día 1 · Día 2…'},
-    vaultPassportPickBtn:{ko:'📷 여권 사본 넣기', en:'📷 Add passport copy', ja:'📷 パスポート写しを入れる', zh:'📷 添加护照复印件', th:'📷 เพิ่มสำเนาพาสปอร์ต', vi:'📷 Thêm bản hộ chiếu', es:'📷 Añadir copia del pasaporte'},
-    vaultEticketPickBtn:{ko:'📷 E-티켓 넣기', en:'📷 Add e-ticket', ja:'📷 Eチケットを入れる', zh:'📷 添加电子机票', th:'📷 เพิ่มตั๋วอิเล็กทรอนิกส์', vi:'📷 Thêm vé điện tử', es:'📷 Añadir billete electrónico'},
+    vaultPassportPickBtn:{ko:'📷 여권 사진 넣기', en:'📷 Add passport photo', ja:'📷 パスポート写真を入れる', zh:'📷 添加护照照片', th:'📷 เพิ่มรูปพาสปอร์ต', vi:'📷 Thêm ảnh hộ chiếu', es:'📷 Añadir foto del pasaporte'},
+    vaultEticketPickBtn:{ko:'📷 항공권(E-티켓) 넣기', en:'📷 Add flight ticket (E-ticket)', ja:'📷 航空券（Eチケット）を入れる', zh:'📷 添加机票（电子票）', th:'📷 เพิ่มตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'📷 Thêm vé máy bay (vé điện tử)', es:'📷 Añadir billete de avión (e-ticket)'},
     vaultViewBtn:{ko:'🔍 크게 보기', en:'🔍 View large', ja:'🔍 大きく見る', zh:'🔍 放大查看', th:'🔍 ดูขนาดใหญ่', vi:'🔍 Xem lớn', es:'🔍 Ver grande'},
     vaultDelBtn:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Borrar'},
     vaultHVoucherPickBtn:{ko:'🖼️ 바우처 사진', en:'🖼️ Voucher photo', ja:'🖼️ バウチャー写真', zh:'🖼️ 凭证照片', th:'🖼️ รูปบัตร', vi:'🖼️ Ảnh voucher', es:'🖼️ Foto del vale'},
@@ -4361,7 +4505,7 @@ window.addEventListener('unhandledrejection', function(e){
     vaultTitle:{ko:'🔒 서류 금고', en:'🔒 Document vault', ja:'🔒 書類金庫', zh:'🔒 证件保险箱', th:'🔒 ตู้เซฟเอกสาร', vi:'🔒 Két hồ sơ', es:'🔒 Caja de documentos'},
     v169SafeNote:{ko:'서버로 전송되지 않고 내 폰 안에만 저장되며, 직접 삭제하기 전까지 유지돼 유출 걱정이 없어요', en:'It is never sent to a server and stays only inside your phone, kept until you delete it yourself, so there is no leak worry', ja:'サーバーに送信されず、このスマホの中だけに保存されます。ご自分で削除するまで残るので、流出の心配はありません', zh:'不会发送到服务器，只保存在你的手机里，直到你亲自删除为止，不用担心外泄', th:'ไม่ถูกส่งไปเซิร์ฟเวอร์ เก็บไว้ในโทรศัพท์ของคุณเท่านั้น และอยู่จนกว่าคุณจะลบเอง จึงไม่ต้องกังวลเรื่องข้อมูลรั่ว', vi:'Không gửi lên máy chủ, chỉ lưu trong điện thoại của bạn và giữ đến khi bạn tự xóa, nên không lo lộ dữ liệu', es:'No se envía a ningún servidor y queda solo en tu teléfono hasta que lo borres tú mismo, sin riesgo de filtraciones'},
     vaultAllBtn:{ko:'🪪 입국·체크인 서류 한 번에 보기', en:'🪪 Show arrival & check-in documents at once', ja:'🪪 入国・チェックイン書類をまとめて見る', zh:'🪪 一次查看入境·入住证件', th:'🪪 ดูเอกสารเข้าประเทศ·เช็กอินทั้งหมดในครั้งเดียว', vi:'🪪 Xem một lần giấy tờ nhập cảnh · nhận phòng', es:'🪪 Ver de una vez los documentos de entrada y check-in'},
-    vaultAllNote:{ko:'여권 사본 · 오늘 숙소 바우처 · E-티켓을 한 화면에 펼쳐요', en:'Passport copy, today hotel voucher and e-ticket opened on one screen', ja:'パスポート写し・今日の宿のバウチャー・Eチケットを1画面に', zh:'护照复印件·今日酒店凭证·电子机票一次展开', th:'สำเนาพาสปอร์ต · บัตรที่พักวันนี้ · ตั๋วอิเล็กทรอนิกส์ เปิดในหน้าเดียว', vi:'Bản hộ chiếu · voucher khách sạn hôm nay · vé điện tử mở trong một màn hình', es:'Copia del pasaporte, vale del hotel de hoy y billete electrónico en una pantalla'},
+    vaultAllNote:{ko:'여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요', en:'Swipe through passport photo, flight ticket, arrival docs and hotel voucher full screen', ja:'パスポート写真・航空券・入国書類・宿のバウチャーを全画面で左右にスワイプ', zh:'全屏左右滑动查看护照照片·机票·入境文件·酒店凭证', th:'ปัดซ้ายขวาดูรูปพาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าประเทศ · บัตรที่พักแบบเต็มจอ', vi:'Vuốt trái phải toàn màn hình ảnh hộ chiếu · vé máy bay · giấy tờ nhập cảnh · voucher khách sạn', es:'Desliza a pantalla completa la foto del pasaporte, billete, documentos de entrada y vale del hotel'},
     vaultAllTitle:{ko:'🪪 입국·체크인 서류', en:'🪪 Arrival & check-in documents', ja:'🪪 入国・チェックイン書類', zh:'🪪 入境·入住证件', th:'🪪 เอกสารเข้าประเทศ·เช็กอิน', vi:'🪪 Giấy tờ nhập cảnh · nhận phòng', es:'🪪 Documentos de entrada y check-in'},
     placesTitle:{ko:'⭐ 평점 4.5+ 주변', en:'⭐ 4.5+ nearby', ja:'⭐ 4.5以上 近く', zh:'⭐ 附近4.5分以上', th:'⭐ รอบตัว 4.5 ขึ้นไป', vi:'⭐ Gần đây 4.5+', es:'⭐ Cerca 4.5+'},
     placesHint:{ko:'지금 위치에서 반경 2km · 평점 4.5 이상만 구글 지도로 바로 열어요', en:'Open Google Maps right away with a 2 km radius and 4.5+ rating from your location', ja:'今の位置から半径2km・評価4.5以上でGoogleマップをすぐ開きます', zh:'以现在位置打开半径2公里、4.5分以上的谷歌地图', th:'เปิด Google Maps รัศมี 2 กม. คะแนน 4.5 ขึ้นไป จากตำแหน่งของคุณ', vi:'Mở Google Maps ngay với bán kính 2 km, đánh giá 4.5+ từ vị trí của bạn', es:'Abre Google Maps al instante con radio de 2 km y valoración 4.5+ desde tu ubicación'},
@@ -4388,6 +4532,48 @@ window.addEventListener('unhandledrejection', function(e){
     v169VoucherSaved:{ko:'바우처 사진 저장됨', en:'Voucher photo saved', ja:'バウチャー写真を保存済み', zh:'已保存凭证照片', th:'บันทึกรูปบัตรแล้ว', vi:'Đã lưu ảnh voucher', es:'Foto del vale guardada'},
     v169VoucherAdd:{ko:'바우처 넣기', en:'Add voucher', ja:'バウチャーを入れる', zh:'添加凭证', th:'เพิ่มบัตร', vi:'Thêm voucher', es:'Añadir vale'},
     v169VoucherNone:{ko:'바우처 사진 (선택) · 폰 안에만 저장돼요', en:'Voucher photo (optional) · kept only on your phone', ja:'バウチャー写真（任意）· スマホの中だけに保存', zh:'凭证照片（可选）· 只保存在手机里', th:'รูปบัตร (ไม่บังคับ) · เก็บในเครื่องเท่านั้น', vi:'Ảnh voucher (tùy chọn) · chỉ lưu trong máy', es:'Foto del vale (opcional) · solo en tu teléfono'},
+    vaultEntryDocsHead:{ko:'③ 🛂 입국심사 서류(QR/문서)', en:'③ 🛂 Immigration documents (QR/doc)', ja:'③ 🛂 入国審査書類（QR・書類）', zh:'③ 🛂 入境审查文件（QR/文档）', th:'③ 🛂 เอกสารตรวจคนเข้าเมือง (QR/เอกสาร)', vi:'③ 🛂 Giấy tờ nhập cảnh (QR/tài liệu)', es:'③ 🛂 Documentos de inmigración (QR/documento)'},
+    v171PhotoRegBtn:{ko:'📷 사진 등록 (바우처·아고다 캡처)', en:'📷 Add photo (voucher / Agoda screenshot)', ja:'📷 写真を登録（バウチャー・Agodaキャプチャ）', zh:'📷 添加照片（凭证·Agoda截图）', th:'📷 ลงทะเบียนรูป (บัตร·ภาพหน้าจอ Agoda)', vi:'📷 Thêm ảnh (voucher · ảnh chụp Agoda)', es:'📷 Registrar foto (vale · captura de Agoda)'},
+    v171EntryPickBtn:{ko:'📷 QR·문서 넣기', en:'📷 Add QR / document', ja:'📷 QR・書類を入れる', zh:'📷 添加QR·文件', th:'📷 เพิ่ม QR · เอกสาร', vi:'📷 Thêm QR · tài liệu', es:'📷 Añadir QR / documento'},
+    v171EntryNote:{ko:'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요', en:'Add a QR screenshot or document and the title and memo are recognized automatically', ja:'QRキャプチャや書類を入れると、タイトル・メモを自動で読み取ります', zh:'添加QR截图或文件后，会自动识别标题和备注', th:'เพิ่มภาพหน้าจอ QR หรือเอกสาร ระบบจะอ่านชื่อและบันทึกให้อัตโนมัติ', vi:'Thêm ảnh chụp QR hoặc tài liệu, tiêu đề và ghi chú sẽ được nhận dạng tự động', es:'Añade una captura de QR o un documento y se reconocen solos el título y la nota'},
+    v171HPricePh:{ko:'결제 가격 (예: THB 2,450)', en:'Paid price (e.g. THB 2,450)', ja:'支払価格（例 THB 2,450）', zh:'支付价格（例 THB 2,450）', th:'ราคาที่ชำระ (เช่น THB 2,450)', vi:'Giá đã thanh toán (ví dụ THB 2,450)', es:'Precio pagado (ej. THB 2,450)'},
+    v171DayPhotoNote:{ko:'사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요', en:'Upload a photo and AI fills in the hotel name in English, address, phone, check-in date and paid price', ja:'写真を入れるとAIがホテルの英語名・住所・電話・チェックイン日・支払価格を読み取って入れます', zh:'上传照片后，AI会读取酒店英文名、地址、电话、入住日期和支付价格并填好', th:'อัปโหลดรูป AI จะอ่านชื่อโรงแรมภาษาอังกฤษ ที่อยู่ โทรศัพท์ วันที่เช็กอิน และราคาที่ชำระมาใส่ให้', vi:'Tải ảnh lên, AI sẽ đọc tên khách sạn tiếng Anh, địa chỉ, điện thoại, ngày nhận phòng và giá đã trả để điền vào', es:'Sube una foto y la IA lee el nombre del hotel en inglés, dirección, teléfono, fecha de entrada y precio pagado'},
+    v171Reading:{ko:'🤖 사진에서 숙소 정보를 읽고 있어요…', en:'🤖 Reading the hotel details from the photo…', ja:'🤖 写真から宿の情報を読み取っています…', zh:'🤖 正在从照片读取酒店信息…', th:'🤖 กำลังอ่านข้อมูลที่พักจากรูป…', vi:'🤖 Đang đọc thông tin khách sạn từ ảnh…', es:'🤖 Leyendo los datos del hotel desde la foto…'},
+    v171ReadDone:{ko:'✨ 사진에서 숙소 정보를 채웠어요', en:'✨ Filled in the hotel details from the photo', ja:'✨ 写真から宿の情報を入れました', zh:'✨ 已从照片填入酒店信息', th:'✨ ใส่ข้อมูลที่พักจากรูปให้แล้ว', vi:'✨ Đã điền thông tin khách sạn từ ảnh', es:'✨ Datos del hotel rellenados desde la foto'},
+    v171ReadFail:{ko:'AI로 읽지 못했어요 · 직접 입력해도 돼요', en:'Could not read it with AI · you can type it in yourself', ja:'AIで読み取れませんでした · 手入力でも大丈夫です', zh:'AI未能识别 · 也可以手动输入', th:'AI อ่านไม่ได้ · กรอกเองได้เลย', vi:'AI không đọc được · bạn có thể tự nhập', es:'La IA no pudo leerlo · puedes escribirlo tú'},
+    v171EntryEmpty:{ko:'아직 입국심사 서류가 없어요', en:'No immigration documents yet', ja:'まだ入国審査書類がありません', zh:'还没有入境审查文件', th:'ยังไม่มีเอกสารตรวจคนเข้าเมือง', vi:'Chưa có giấy tờ nhập cảnh', es:'Aún no hay documentos de inmigración'},
+    v171EntryDocTitle:{ko:'입국심사 서류', en:'Immigration document', ja:'入国審査書類', zh:'入境审查文件', th:'เอกสารตรวจคนเข้าเมือง', vi:'Giấy tờ nhập cảnh', es:'Documento de inmigración'},
+    v171DayAdd:{ko:'추가', en:'Add', ja:'追加', zh:'添加', th:'เพิ่ม', vi:'Thêm', es:'Añadir'},
+    v171DayDelTip:{ko:'이 일차 삭제', en:'Delete this day', ja:'この日を削除', zh:'删除这一天', th:'ลบวันนี้', vi:'Xóa ngày này', es:'Borrar este día'},
+    v171EmptyDoc:{ko:'아직 없어요', en:'Not added yet', ja:'まだありません', zh:'还没有', th:'ยังไม่มี', vi:'Chưa có', es:'Aún no hay'},
+    v171ViewHint:{ko:'좌우로 밀어 넘겨 보세요', en:'Swipe left or right to browse', ja:'左右にスワイプして切り替え', zh:'左右滑动翻阅', th:'ปัดซ้ายขวาเพื่อดู', vi:'Vuốt trái phải để xem tiếp', es:'Desliza a izquierda o derecha para pasar'},
+    v171SlidePass:{ko:'1 · 🛂 여권 사진', en:'1 · 🛂 Passport photo', ja:'1 · 🛂 パスポート写真', zh:'1 · 🛂 护照照片', th:'1 · 🛂 รูปพาสปอร์ต', vi:'1 · 🛂 Ảnh hộ chiếu', es:'1 · 🛂 Foto del pasaporte'},
+    v171SlideTicket:{ko:'2 · 🎫 항공권(E-티켓)', en:'2 · 🎫 Flight ticket (E-ticket)', ja:'2 · 🎫 航空券（Eチケット）', zh:'2 · 🎫 机票（电子票）', th:'2 · 🎫 ตั๋วเครื่องบิน (อีทิกเก็ต)', vi:'2 · 🎫 Vé máy bay (vé điện tử)', es:'2 · 🎫 Billete de avión (e-ticket)'},
+    v171SlideEntry:{ko:'3 · 🛂 입국서류 QR/문서', en:'3 · 🛂 Arrival QR / document', ja:'3 · 🛂 入国書類 QR・書類', zh:'3 · 🛂 入境文件 QR/文档', th:'3 · 🛂 เอกสารเข้าประเทศ QR/เอกสาร', vi:'3 · 🛂 Giấy tờ nhập cảnh QR/tài liệu', es:'3 · 🛂 Documento de entrada QR/documento'},
+    v171SlideHotel:{ko:'4 · 🏨 숙소 바우처 사진', en:'4 · 🏨 Hotel voucher photo', ja:'4 · 🏨 宿のバウチャー写真', zh:'4 · 🏨 酒店凭证照片', th:'4 · 🏨 รูปบัตรที่พัก', vi:'4 · 🏨 Ảnh voucher khách sạn', es:'4 · 🏨 Foto del vale del hotel'},
+    v171RainWhereTitle:{ko:'비 오는데 어디로 갈까요?', en:'It is raining — where shall we go?', ja:'雨ですね、どこに行きますか？', zh:'下雨了，去哪里呢？', th:'ฝนตกแล้ว จะไปไหนดี?', vi:'Trời mưa rồi — mình đi đâu nhỉ?', es:'Está lloviendo, ¿adónde vamos?'},
+    v171RainWhereHint:{ko:'비 올 때 갈 곳을 골라 주세요', en:'Pick where to go in the rain', ja:'雨の日の行き先を選んでください', zh:'请选择雨天要去的地方', th:'เลือกที่ที่จะไปตอนฝนตก', vi:'Chọn nơi sẽ đến khi trời mưa', es:'Elige adónde ir con lluvia'},
+    v171RainHotelBtn:{ko:'🏨 호텔로 돌아가기', en:'🏨 Back to the hotel', ja:'🏨 ホテルに戻る', zh:'🏨 回酒店', th:'🏨 กลับไปที่โรงแรม', vi:'🏨 Quay về khách sạn', es:'🏨 Volver al hotel'},
+    v171RainFoodBtn:{ko:'🍽️ 주변 식당·카페 가기', en:'🍽️ Go to a nearby restaurant or cafe', ja:'🍽️ 近くの飲食店・カフェへ', zh:'🍽️ 去附近的餐厅·咖啡馆', th:'🍽️ ไปร้านอาหาร · คาเฟ่ใกล้ ๆ', vi:'🍽️ Đi nhà hàng · quán cà phê gần đây', es:'🍽️ Ir a un restaurante o cafetería cerca'},
+    v171RainRestBtn:{ko:'🍽️ 식당', en:'🍽️ Restaurant', ja:'🍽️ 飲食店', zh:'🍽️ 餐厅', th:'🍽️ ร้านอาหาร', vi:'🍽️ Nhà hàng', es:'🍽️ Restaurante'},
+    v171RainCafeBtn:{ko:'☕ 카페', en:'☕ Cafe', ja:'☕ カフェ', zh:'☕ 咖啡馆', th:'☕ คาเฟ่', vi:'☕ Quán cà phê', es:'☕ Cafetería'},
+    v171RainTaxiBtn:{ko:'🚕 택시 호출', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Llamar un taxi'},
+    v171RainMapBtn:{ko:'🗺️ 지도 보기', en:'🗺️ View map', ja:'🗺️ 地図を見る', zh:'🗺️ 查看地图', th:'🗺️ ดูแผนที่', vi:'🗺️ Xem bản đồ', es:'🗺️ Ver mapa'},
+    v171RainBackBtn:{ko:'← 다른 곳 고르기', en:'← Choose somewhere else', ja:'← 別の場所を選ぶ', zh:'← 选择其他地方', th:'← เลือกที่อื่น', vi:'← Chọn chỗ khác', es:'← Elegir otro lugar'},
+    v171RainHotelHint:{ko:'🏨 호텔로 돌아가기 · 오늘 숙소 기준', en:'🏨 Back to the hotel · based on today hotel', ja:'🏨 ホテルに戻る · 今日の宿を基準に', zh:'🏨 回酒店 · 以今日酒店为准', th:'🏨 กลับไปที่โรงแรม · ตามที่พักวันนี้', vi:'🏨 Quay về khách sạn · theo khách sạn hôm nay', es:'🏨 Volver al hotel · según el hotel de hoy'},
+    v171RainNearHint:{ko:'🍽️ 주변 식당·카페 가기 · 무엇을 찾을까요?', en:'🍽️ Nearby restaurant or cafe · what are you looking for?', ja:'🍽️ 近くの飲食店・カフェ · 何を探しますか？', zh:'🍽️ 附近餐厅·咖啡馆 · 找什么？', th:'🍽️ ร้านอาหาร · คาเฟ่ใกล้ ๆ · อยากหาอะไร?', vi:'🍽️ Nhà hàng · quán cà phê gần đây · bạn muốn tìm gì?', es:'🍽️ Restaurante o cafetería cerca · ¿qué buscas?'},
+    v171RainRestHint:{ko:'🍽️ 주변 식당 찾기', en:'🍽️ Finding a nearby restaurant', ja:'🍽️ 近くの飲食店を探す', zh:'🍽️ 找附近的餐厅', th:'🍽️ หาร้านอาหารใกล้ ๆ', vi:'🍽️ Tìm nhà hàng gần đây', es:'🍽️ Buscar un restaurante cerca'},
+    v171RainCafeHint:{ko:'☕ 주변 카페 찾기', en:'☕ Finding a nearby cafe', ja:'☕ 近くのカフェを探す', zh:'☕ 找附近的咖啡馆', th:'☕ หาคาเฟ่ใกล้ ๆ', vi:'☕ Tìm quán cà phê gần đây', es:'☕ Buscar una cafetería cerca'},
+    v171RainRestWord:{ko:'식당', en:'Restaurant', ja:'飲食店', zh:'餐厅', th:'ร้านอาหาร', vi:'Nhà hàng', es:'Restaurante'},
+    v171RainCafeWord:{ko:'카페', en:'Cafe', ja:'カフェ', zh:'咖啡馆', th:'คาเฟ่', vi:'Quán cà phê', es:'Cafetería'},
+    v171RainPickKind:{ko:'🍽️ 식당이나 ☕ 카페를 먼저 골라 주세요', en:'Pick 🍽️ restaurant or ☕ cafe first', ja:'🍽️ 飲食店か ☕ カフェを先に選んでください', zh:'请先选择🍽️餐厅或☕咖啡馆', th:'เลือก 🍽️ ร้านอาหาร หรือ ☕ คาเฟ่ ก่อน', vi:'Hãy chọn 🍽️ nhà hàng hoặc ☕ quán cà phê trước', es:'Elige primero 🍽️ restaurante o ☕ cafetería'},
+    v171BubbleBtnOn:{ko:'🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 켜짐', en:'🫧 Floating bubble (show over other apps) · On', ja:'🫧 フローティング待機アイコン（他のアプリの上にも表示） · オン', zh:'🫧 悬浮待机图标（在其他应用上也能显示） · 开', th:'🫧 ไอคอนลอย standby (แสดงเหนือแอปอื่นได้) · เปิด', vi:'🫧 Biểu tượng nổi chờ (hiện trên ứng dụng khác) · Bật', es:'🫧 Icono flotante (sobre otras apps) · Activado'},
+    v171BubbleBtnOff:{ko:'🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 꺼짐', en:'🫧 Floating bubble (show over other apps) · Off', ja:'🫧 フローティング待機アイコン（他のアプリの上にも表示） · オフ', zh:'🫧 悬浮待机图标（在其他应用上也能显示） · 关', th:'🫧 ไอคอนลอย standby (แสดงเหนือแอปอื่นได้) · ปิด', vi:'🫧 Biểu tượng nổi chờ (hiện trên ứng dụng khác) · Tắt', es:'🫧 Icono flotante (sobre otras apps) · Desactivado'},
+    v171BubbleDesc:{ko:'다른 앱을 쓰거나 홈 화면에 있어도 작은 벌 아이콘이 떠 있어요 · 누르면 June Bee로 돌아와요', en:'A small bee icon floats over other apps and the home screen · tap it to return to June Bee', ja:'他のアプリやホーム画面でも小さな蜂アイコンが浮かびます · 押すとJune Beeに戻ります', zh:'使用其他应用或主屏时也会浮着小蜜蜂图标 · 点一下回到June Bee', th:'มีไอคอนผึ้งเล็ก ๆ ลอยอยู่แม้ใช้แอปอื่นหรืออยู่หน้าจอหลัก · แตะเพื่อกลับมา June Bee', vi:'Biểu tượng ong nhỏ nổi trên ứng dụng khác và màn hình chính · chạm để quay về June Bee', es:'Un pequeño icono de abeja flota sobre otras apps y la pantalla de inicio · tócalo para volver a June Bee'},
+    v171BubbleWebOnly:{ko:'안드로이드 APK 전용 기능이에요', en:'This feature is only in the Android APK', ja:'Android APK専用の機能です', zh:'这是Android APK专用功能', th:'ฟีเจอร์นี้ใช้ได้เฉพาะแอป Android APK', vi:'Tính năng này chỉ có trong bản APK Android', es:'Esta función solo está en la app APK de Android'},
+    v171BubbleNeedPerm:{ko:'다른 앱 위에 표시하는 권한을 허용해 주세요', en:'Please allow the permission to display over other apps', ja:'他のアプリの上に表示する権限を許可してください', zh:'请允许在其他应用上层显示权限', th:'โปรดอนุญาตสิทธิ์แสดงเหนือแอปอื่น', vi:'Hãy cho phép quyền hiển thị trên ứng dụng khác', es:'Permite el permiso para mostrar sobre otras apps'},
+    v171BubbleOn:{ko:'🫧 플로팅 아이콘을 켰어요', en:'🫧 Floating bubble turned on', ja:'🫧 フローティングアイコンをオンにしました', zh:'🫧 已开启悬浮图标', th:'🫧 เปิดไอคอนลอยแล้ว', vi:'🫧 Đã bật biểu tượng nổi', es:'🫧 Icono flotante activado'},
+    v171BubbleOff:{ko:'🫧 플로팅 아이콘을 껐어요', en:'🫧 Floating bubble turned off', ja:'🫧 フローティングアイコンをオフにしました', zh:'🫧 已关闭悬浮图标', th:'🫧 ปิดไอคอนลอยแล้ว', vi:'🫧 Đã tắt biểu tượng nổi', es:'🫧 Icono flotante desactivado'},
     v169DocSaved:{ko:'폰 안에 저장됨', en:'Saved on your phone', ja:'スマホに保存済み', zh:'已保存在手机里', th:'บันทึกในเครื่องแล้ว', vi:'Đã lưu trong máy', es:'Guardado en el teléfono'},
     v169NoDoc:{ko:'아직 없어요 · 폰 안에만 저장돼요', en:'Not added yet · kept only on your phone', ja:'まだありません · スマホの中だけに保存', zh:'还没有 · 只保存在手机里', th:'ยังไม่มี · เก็บในเครื่องเท่านั้น', vi:'Chưa có · chỉ lưu trong máy', es:'Aún no · solo en tu teléfono'},
     v169TapZoom:{ko:'손가락으로 벌려 크게 볼 수 있어요', en:'Pinch to zoom in', ja:'指で広げると大きく見られます', zh:'双指放大即可看清', th:'ใช้สองนิ้วขยายดูได้', vi:'Chụm hai ngón để phóng to', es:'Pellizca para ampliar'},
@@ -4577,7 +4763,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.7.0', en:'June bee Version 1.7.0', ja:'June bee Version 1.7.0', zh:'June bee Version 1.7.0', th:'June bee Version 1.7.0', vi:'June bee Version 1.7.0', es:'June bee Version 1.7.0'},
+    appVersion:{ko:'June bee Version 1.7.1', en:'June bee Version 1.7.1', ja:'June bee Version 1.7.1', zh:'June bee Version 1.7.1', th:'June bee Version 1.7.1', vi:'June bee Version 1.7.1', es:'June bee Version 1.7.1'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -5015,7 +5201,7 @@ window.addEventListener('unhandledrejection', function(e){
                    'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
                    'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
                    'v166FlightRepaint',
-                   'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint'];
+                   'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint', 'v171ApplyLang'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -21898,7 +22084,7 @@ window.addEventListener('unhandledrejection', function(e){
     var dur = (typeof ms === 'number' && ms > 0) ? ms : 5000;
     rainBannerTimer = setTimeout(function(){
       try{ if(b.classList) b.classList.remove('on'); }catch(e5){}
-      rainBannerHideTimer = setTimeout(function(){ try{ b.hidden = true; }catch(e6){} }, 460);
+      rainBannerHideTimer = setTimeout(function(){ try{ b.hidden = true; }catch(e6){} try{ if(typeof v171RainIconShow === 'function') v171RainIconShow(); }catch(e7){} }, 460);
     }, dur);
     return true;
   }
@@ -22132,7 +22318,7 @@ window.addEventListener('unhandledrejection', function(e){
     var rec = cur || { id:src.id ? String(src.id) : v169NewId() };
     if(src.day != null && String(src.day) !== '') rec.day = Number(src.day);
     if(date) rec.date = date;
-    var fields = ['name', 'addr', 'phone', 'checkin', 'checkout'];
+    var fields = ['name', 'addr', 'phone', 'checkin', 'checkout', 'price'];
     for(i = 0; i < fields.length; i++){ var f = fields[i]; if(src[f] != null) rec[f] = String(src[f]); }
     if(src.lat != null && isFinite(Number(src.lat))) rec.lat = Number(src.lat);
     if(src.lon != null && isFinite(Number(src.lon))) rec.lon = Number(src.lon);
@@ -22361,6 +22547,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(list) list.innerHTML = v169HotelListHtml();
     v169PaintImg(JB169_PASS);
     v169PaintImg(JB169_TICKET);
+    try{ if(typeof v171PaintVault === 'function') v171PaintVault(now); }catch(eV){}
     return true;
   }
   function v169Copy(t){
@@ -22425,7 +22612,7 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function v169ClearForm(){
-    ['vaultHDay', 'vaultHDate', 'vaultHName', 'vaultHAddr', 'vaultHPhone'].forEach(function(id){ var e = v169El(id); if(e) e.value = ''; });
+    ['vaultHDay', 'vaultHDate', 'vaultHName', 'vaultHAddr', 'vaultHPhone', 'vaultHPrice'].forEach(function(id){ var e = v169El(id); if(e) e.value = ''; });
     v169Text('vaultHVoucherNote', v169T('v169VoucherNone', '바우처 사진 (선택) · 폰 안에만 저장돼요'));
     jb169PendingVoucher = null;
     return true;
@@ -22433,15 +22620,17 @@ window.addEventListener('unhandledrejection', function(e){
   function v169HotelAdd(){
     var date = v169Val('vaultHDate'), day = v169Val('vaultHDay');
     var name = v169Val('vaultHName'), addr = v169Val('vaultHAddr'), phone = v169Val('vaultHPhone');
+    var price = v169Val('vaultHPrice');
     if(!name && !addr){ v169Toast(v169T('v169NeedName', '호텔 이름이나 영문 주소를 넣어 주세요')); return false; }
     if(!date && !day){ v169Toast(v169T('v169NeedDate', '날짜나 일차를 넣어 주세요 (예: 2027-03-01 · 1일차)')); return false; }
-    var rec = v169HotelSave({ day:day, date:date, name:name, addr:addr, phone:phone });
+    var rec = v169HotelSave({ day:day, date:date, name:name, addr:addr, phone:phone, price:price });
     var pend = jb169PendingVoucher;
     function done(){
       v169ClearForm();
       v169ApplyToday();
       v169VaultPaint();
       v169Toast(v169T('v169HotelAdded', '💾 숙소를 저장했어요 · 오늘 날짜면 자동으로 오늘 숙소가 돼요'));
+      try{ if(typeof v171AfterHotelSave === 'function') v171AfterHotelSave(rec); }catch(eV){}
     }
     if(pend && pend.dataUrl){
       var m = v169MetaGet();
@@ -22597,13 +22786,13 @@ window.addEventListener('unhandledrejection', function(e){
     on('hubPlacesBtn', v169PlacesSheet);
     on('vaultCloseTop', vaultClose);
     on('vaultCloseBtn', vaultClose);
-    on('vaultAllBtn', vaultAllOpen);
+    on('vaultAllBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(0); return vaultAllOpen(); });
     on('vaultAllCloseTop', vaultAllClose);
     on('vaultAllCloseBtn', vaultAllClose);
     on('vaultPassportPickBtn', function(){ v169PickFile('vaultPassportInput', ''); });
     on('vaultEticketPickBtn', function(){ v169PickFile('vaultEticketInput', ''); });
-    on('vaultPassportViewBtn', vaultAllOpen);
-    on('vaultEticketViewBtn', vaultAllOpen);
+    on('vaultPassportViewBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(0); return vaultAllOpen(); });
+    on('vaultEticketViewBtn', function(){ if(typeof v171ViewerOpen === 'function') return v171ViewerOpen(1); return vaultAllOpen(); });
     on('vaultPassportDelBtn', function(){ v169ImgDelete(JB169_PASS); });
     on('vaultEticketDelBtn', function(){ v169ImgDelete(JB169_TICKET); });
     on('vaultHotelAddBtn', v169HotelAdd);
@@ -22738,6 +22927,926 @@ window.addEventListener('unhandledrejection', function(e){
     };
   }catch(e){}
   /* ==== /v169 🔒 서류 금고 · ⭐ 평점 4.5+ 주변 ==== */
+
+
+  /* ==== v171 🗂️ 서류 금고 4칸 · 일자별 호텔 탭 · AI 자동인식 · 전체화면 스와이프 뷰어 · ⛈️ 비 원형 아이콘 · 🫧 플로팅 토글 ====
+     준 요청(2026-12-16)
+       · 🔒 서류 금고를 ① 여권 사진 · ② 항공권(E-티켓) · ③ 입국심사 서류(QR/문서) · ④ 일자별 호텔 4칸으로 정리
+       · 일자별 호텔 탭(1일차 2일차 … + 추가 · 🗑️) — 사진을 올리면 AI 비전이 호텔 영문명·영문주소·전화·체크인 날짜·결제 가격을
+         뽑아 입력칸을 채우고 저장 (오프라인이거나 AI 실패 시 수동 입력)
+       · 사진에서 호텔명·주소가 채워지면 오늘 날짜/핀 숙소 기준 jb168_lodging_v1 · 🚇 숙소 막차 · 🚕 택시 · 🗺️ 지도로 자동 연동
+         (온라인일 때 지오코딩 좌표를 숙소 기록에 캐싱)
+       · 입국심사 서류(QR/문서) 칸 — AI 로 제목·메모 자동 인식 (예: 태국 TDAC QR · Visit Japan Web QR) → IndexedDB
+       · 🪪 서류 한 번에 보기 — 100vw×100dvh 전체화면 좌우 스와이프 뷰어
+         1 여권 사진 → 2 항공권 → 3 입국서류 → 4 오늘 숙소 바우처 · 1 / 4 표시 · 좌우 버튼 · ✕ 닫기 · 🗑️ 삭제
+       · ⛈️ 비 예보 유리 배너 5초 뒤 왼쪽 위 투명 원형 아이콘으로 — 드래그 이동 · 화면 밖으로 끌어 빼면 사라짐 ·
+         탭하면 “비 오는데 어디로 갈까요?” 시트 (호텔로 돌아가기 / 주변 식당·카페 → 택시 호출 · 지도 보기)
+       · 🫧 플로팅 대기 아이콘 토글 (설정) — 웹에서는 안드로이드 APK 전용 기능 안내 토스트
+     tests/v171_vault_rain_bubble.py 가 이 블록을 그대로 실행해 검사한다. */
+  var JB171_ENTRY_PREFIX = 'entrydoc:';
+  var v171SelDay = 1;
+  var v171UserPickedDay = false;
+  var v171DayPhotoPending = null;
+  var v171EntrySeq = 0;
+  var v171ViewIdx = 0;
+  var v171ViewEntryId = '';
+  var v171ViewerIsOpen = false;
+  var v171Touch = null;
+  var v171RainPos = null;
+  var v171RainDrag = null;
+  var v171RainJustDragged = 0;
+  var v171WhereTarget = '';
+  var v171WhereKind = '';
+
+  function v171El(id){ try{ if(typeof v169El === 'function') return v169El(id); }catch(e){} try{ return document.getElementById(id); }catch(e2){ return null; } }
+  function v171Toast(m){ try{ if(typeof v169Toast === 'function') v169Toast(m); else if(typeof toast === 'function') toast(m); }catch(e){} }
+  function v171T(k, d){ try{ if(typeof v169T === 'function') return v169T(k, d); }catch(e){} try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e2){} return (d == null) ? String(k) : d; }
+  function v171F(k, vars, d){ try{ if(typeof v169F === 'function') return v169F(k, vars, d); }catch(e){} try{ if(typeof v160F === 'function') return v160F(k, vars, d); }catch(e2){} return (d == null) ? String(k) : d; }
+  function v171Esc(s){ return (typeof v169Esc === 'function') ? v169Esc(s) : String(s == null ? '' : s); }
+  function v171Val(id){ var e = v171El(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+  function v171Text(id, t){ var e = v171El(id); if(e) e.textContent = String(t == null ? '' : t); return e; }
+  function v171Hide(id, hide){ var e = v171El(id); if(e) e.hidden = !!hide; return e; }
+  function v171Now(){ return (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0; }
+
+  /* ---- ③ 입국심사 서류(QR/문서) — IndexedDB + meta ---- */
+  function v171EntryList(){
+    var m = v169MetaGet();
+    if(!m.entryDocs || typeof m.entryDocs.length !== 'number') m.entryDocs = [];
+    return m.entryDocs;
+  }
+  function v171EntrySaveList(list){
+    var m = v169MetaGet(); m.entryDocs = list || []; v169MetaSave(m); return m.entryDocs;
+  }
+  function v171EntryNewId(){ return 'd' + v171Now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function v171EntryDocs(){ return v171EntryList(); }
+  function v171EntryAdd(dataUrl, name, mime, cb){
+    var d = String(dataUrl || '');
+    if(!d){ if(cb) cb(false); return ''; }
+    var id = v171EntryNewId(), list = v171EntryList();
+    list.push({ id:id, title:'', note:'', name:String(name || ''), mime:String(mime || 'image/jpeg'), updatedAt:v171Now() });
+    v171EntrySaveList(list);
+    v169ImgSave(JB171_ENTRY_PREFIX + id, { dataUrl:d, name:String(name || ''), mime:String(mime || 'image/jpeg') }, function(ok){ if(cb) cb(!!ok); });
+    v171PaintEntryDocs();
+    v171Toast(v171T('v169SavedPhone', '🔒 폰 안에만 저장했어요'));
+    v171ExtractEntry(d, function(info){
+      if(!info) return;
+      var l = v171EntryList(), i, hit = null;
+      for(i = 0; i < l.length; i++){ if(String(l[i].id) === String(id)){ hit = l[i]; break; } }
+      if(!hit) return;
+      if(info.title) hit.title = info.title;
+      if(info.note) hit.note = info.note;
+      hit.ai = true;
+      v171EntrySaveList(l);
+      v171PaintEntryDocs();
+      if(v171ViewerIsOpen && v171ViewIdx === 2) v171ViewerPaint();
+    });
+    return id;
+  }
+  function v171EntryDel(id){
+    var list = v171EntryList(), out = [], i;
+    for(i = 0; i < list.length; i++){ if(String(list[i].id) !== String(id)) out.push(list[i]); }
+    v171EntrySaveList(out);
+    v169ImgDel(JB171_ENTRY_PREFIX + id);
+    if(String(v171ViewEntryId) === String(id)) v171ViewEntryId = out.length ? String(out[0].id) : '';
+    v171PaintEntryDocs();
+    v171Toast(v171T('v169Deleted', '🗑️ 지웠어요 · 폰에서도 사라졌어요'));
+    return true;
+  }
+  function v171ExtractEntry(dataUrl, cb){
+    if(typeof callAiProvider !== 'function'){ if(cb) cb(null); return false; }
+    var prompt = 'Read this immigration / arrival document screenshot (QR code or paper document) for a traveler.'
+      + ' Answer with ONLY one JSON object, no markdown, no code fence:'
+      + ' {"title":"short document title in Korean like 태국 TDAC QR or Visit Japan Web QR","note":"one short helpful memo in Korean (what it is, what to show at the airport), or empty"}'
+      + ' Recognize the document type you actually see: Thai TDAC QR, Visit Japan Web QR, Taiwan TWAC QR, Singapore SG Arrival Card QR, Malaysia MDAC QR, Philippines eTravel QR, Indonesia e-CD QR, Vietnam e-visa, US ESTA or similar.'
+      + ' Never invent details that are not shown. Keep both fields short.';
+    try{
+      callAiProvider(prompt, dataUrl, { maxTokens: 260 }).then(function(raw){
+        var o = v171ParseJson(raw);
+        if(o && typeof o === 'object'){
+          var title = String(o.title || o.name || '').trim();
+          var note = String(o.note || o.memo || '').trim();
+          if(cb) cb({ title:title, note:note });
+        } else if(cb) cb(null);
+      }, function(){ if(cb) cb(null); });
+    }catch(e){ if(cb) cb(null); return false; }
+    return true;
+  }
+  function v171PaintEntryDocs(){
+    var box = v171El('vaultEntryDocsList');
+    if(!box) return false;
+    var list = v171EntryList(), h = '', i;
+    if(!list.length){
+      box.innerHTML = '<p class="p168tip">' + v171Esc(v171T('v171EntryEmpty', '아직 입국심사 서류가 없어요')) + '</p>';
+      return true;
+    }
+    for(i = 0; i < list.length; i++){
+      var d = list[i];
+      h += '<div class="v171entryrow">'
+        + '<img class="v171entrythumb" id="v171EntryThumb_' + v171Esc(d.id) + '" alt="" hidden>'
+        + '<span class="v171entrytx">'
+        + '<span class="v171entrytitle">' + v171Esc(d.title || v171T('v171EntryDocTitle', '입국심사 서류')) + '</span>'
+        + (d.note ? '<span class="v171entrynote">' + v171Esc(d.note) + '</span>' : '')
+        + '</span>'
+        + '<button type="button" class="p168ghost" data-v171entryview="' + v171Esc(d.id) + '" aria-label="view">🔍</button>'
+        + '<button type="button" class="p168ghost" data-v171entrydel="' + v171Esc(d.id) + '" aria-label="delete">🗑️</button>'
+        + '</div>';
+    }
+    box.innerHTML = h;
+    for(i = 0; i < list.length; i++){
+      (function(doc){
+        var img = v171El('v171EntryThumb_' + doc.id);
+        v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(data){
+          if(img && data){ img.src = data; img.hidden = false; }
+        });
+      })(list[i]);
+    }
+    return true;
+  }
+
+  /* ---- ④ 일자별 호텔 탭 · 사진 한 장으로 AI 자동 인식 ---- */
+  function v171DayCount(){
+    var m = v169MetaGet(), list = v169Hotels(m), c = 1, i, d;
+    if(m.dayCount && isFinite(Number(m.dayCount))) c = Math.max(1, Math.floor(Number(m.dayCount)));
+    for(i = 0; i < list.length; i++){ d = Number(list[i].day); if(isFinite(d) && d > c) c = d; }
+    return c;
+  }
+  function v171DaySetCount(n){
+    var m = v169MetaGet(); m.dayCount = Math.max(1, Math.floor(Number(n) || 1)); v169MetaSave(m);
+    return m.dayCount;
+  }
+  function v171HotelOfDay(day){
+    var list = v169Hotels(), d = Number(day), i;
+    for(i = 0; i < list.length; i++){ if(Number(list[i].day) === d) return list[i]; }
+    return null;
+  }
+  function v171DayList(){
+    var c = v171DayCount(), out = [], i;
+    for(i = 0; i < c; i++) out.push(i + 1);
+    return out;
+  }
+  function v171PaintDayTabs(){
+    var box = v171El('vaultDayTabs');
+    if(!box) return false;
+    var count = v171DayCount(), h = '', i;
+    for(i = 1; i <= count; i++){
+      var on = (i === v171SelDay);
+      h += '<span class="v171tabwrap' + (on ? ' on' : '') + '">'
+        + '<button type="button" class="v171tab' + (on ? ' on' : '') + '" data-v171tab="' + i + '">'
+        + v171Esc(v171F('v169DayN', { n:String(i) }, i + '일차')) + '</button>'
+        + '<button type="button" class="v171tabdel" data-v171tabdel="' + i + '" aria-label="' + v171Esc(v171T('v171DayDelTip', '이 일차 삭제')) + '">🗑️</button>'
+        + '</span>';
+    }
+    h += '<button type="button" class="v171tabadd" id="vaultDayAddBtn" data-v171tabadd="1">+ ' + v171Esc(v171T('v171DayAdd', '추가')) + '</button>';
+    box.innerHTML = h;
+    return true;
+  }
+  function v171SelectDay(day, skipFill){
+    var n = Number(day);
+    if(!isFinite(n) || n < 1) n = 1;
+    if(n > v171DayCount()) v171DaySetCount(n);
+    v171SelDay = n;
+    if(!skipFill){
+      var h = v171HotelOfDay(n);
+      function setv(id, val){ var e = v171El(id); if(e) e.value = String(val == null ? '' : val); }
+      setv('vaultHDay', n);
+      setv('vaultHDate', h ? (h.date || h.checkin || '') : '');
+      setv('vaultHName', h ? (h.name || '') : '');
+      setv('vaultHAddr', h ? (h.addr || '') : '');
+      setv('vaultHPhone', h ? (h.phone || '') : '');
+      setv('vaultHPrice', h ? (h.price || '') : '');
+      v171Text('vaultHVoucherNote', (h && h.hasVoucher) ? v171T('v169VoucherSaved', '바우처 사진 저장됨') : v171T('v169VoucherNone', '바우처 사진 (선택) · 폰 안에만 저장돼요'));
+      if(h) v171Text('vaultDayPhotoNote', v171T('v171DayPhotoNote', '사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요'));
+    }
+    v171PaintDayTabs();
+    return v171SelDay;
+  }
+  function v171DayAdd(){
+    var n = v171DayCount() + 1;
+    v171DaySetCount(n);
+    v171UserPickedDay = true;
+    v171SelectDay(n, false);
+    v171PaintDayTabs();
+    return n;
+  }
+  function v171DayDel(day){
+    var n = Number(day);
+    if(!isFinite(n) || n < 1) return false;
+    var m = v169MetaGet(), list = v169Hotels(m), out = [], i, h;
+    for(i = 0; i < list.length; i++){
+      h = list[i];
+      var d = Number(h.day) || 0;
+      if(d === n){
+        v169ImgDel('voucher:' + h.id);
+        if(String(m.pin) === String(h.id)) m.pin = '';
+        continue;
+      }
+      if(d > n) h.day = d - 1;
+      out.push(h);
+    }
+    m.hotels = out;
+    m.dayCount = Math.max(1, v171DayCount() - 1);
+    v169MetaSave(m);
+    if(v171SelDay > m.dayCount) v171SelDay = m.dayCount;
+    v171UserPickedDay = true;
+    v169ApplyToday();
+    v171SelectDay(v171SelDay, false);
+    v171PaintVault();
+    v171Toast(v171T('v169Deleted', '🗑️ 지웠어요 · 폰에서도 사라졌어요'));
+    return true;
+  }
+  function v171ParseJson(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return null;
+    s = s.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if(a >= 0 && b > a) s = s.slice(a, b + 1);
+    try{ var o = JSON.parse(s); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+  }
+  function v171DateISO(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return '';
+    var m = s.match(/(\d{4})[-\/.년]\s*(\d{1,2})[-\/.월]\s*(\d{1,2})/);
+    if(m){ var y = m[1], mo = ('0' + m[2]).slice(-2), d = ('0' + m[3]).slice(-2); return y + '-' + mo + '-' + d; }
+    var m2 = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if(m2){ var mm = ('0' + m2[1]).slice(-2), dd = ('0' + m2[2]).slice(-2); return m2[3] + '-' + mm + '-' + dd; }
+    return '';
+  }
+  function v171ExtractHotel(dataUrl, cb){
+    if(typeof callAiProvider !== 'function'){ if(cb) cb(null, 'no_ai'); return false; }
+    var prompt = 'Read this hotel booking voucher or Agoda / Booking.com screenshot for a traveler.'
+      + ' Answer with ONLY one JSON object, no markdown, no code fence:'
+      + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty"}'
+      + ' Rules: name and addr must be in English letters (transliterate if the voucher shows another script).'
+      + ' If the check-in date is not clearly visible, return an empty string for checkin — never guess.'
+      + ' Take the total paid amount shown on the voucher. Do not invent anything.';
+    try{
+      callAiProvider(prompt, dataUrl, { maxTokens: 600 }).then(function(raw){
+        var o = v171ParseJson(raw);
+        if(!o || typeof o !== 'object'){ if(cb) cb(null, 'parse'); return; }
+        var price = String(o.price || '').trim();
+        if(!price && o.amount != null && String(o.amount).trim() !== ''){
+          price = (o.currency ? String(o.currency).trim() + ' ' : '') + String(o.amount).trim();
+        }
+        var info = {
+          name:String(o.name || o.hotel || '').trim(),
+          addr:String(o.addr || o.address || '').trim(),
+          phone:String(o.phone || o.tel || '').trim(),
+          checkin:v171DateISO(o.checkin || o.check_in || o.checkinDate || ''),
+          price:price,
+          currency:String(o.currency || '').trim()
+        };
+        if(cb) cb(info, 'ok');
+      }, function(err){
+        var reason = '';
+        try{ reason = (typeof aiErrorText === 'function') ? aiErrorText(err) : ''; }catch(e){ reason = ''; }
+        if(cb) cb(null, reason || 'ai_fail');
+      });
+    }catch(e2){ if(cb) cb(null, 'err'); return false; }
+    return true;
+  }
+  function v171FillHotelForm(day, info){
+    function setv(id, val){ var e = v171El(id); if(e) e.value = String(val == null ? '' : val); }
+    setv('vaultHDay', day);
+    setv('vaultHDate', (info && info.checkin) ? info.checkin : '');
+    if(info && info.name) setv('vaultHName', info.name);
+    if(info && info.addr) setv('vaultHAddr', info.addr);
+    if(info && info.phone) setv('vaultHPhone', info.phone);
+    if(info && info.price) setv('vaultHPrice', info.price);
+    return true;
+  }
+  function v171DayAutoSave(day, dataUrl, name, mime){
+    var existing = v171HotelOfDay(day);
+    var date = v171Val('vaultHDate'), nm = v171Val('vaultHName'), addr = v171Val('vaultHAddr');
+    var phone = v171Val('vaultHPhone'), price = v171Val('vaultHPrice');
+    if(!nm && !addr) return null;
+    var rec = v169HotelSave({ id: existing ? existing.id : '', day: day, date: date, name: nm, addr: addr, phone: phone, price: price });
+    function finish(){
+      v169HotelSave({ id: rec.id, hasVoucher: true });
+      var cur = (typeof v169HotelById === 'function' && v169HotelById(rec.id)) ? v169HotelById(rec.id) : rec;
+      v171AfterHotelSave(cur);
+    }
+    if(dataUrl){
+      v169ImgSave('voucher:' + rec.id, { dataUrl:dataUrl, name:name || '', mime:mime || 'image/jpeg' }, function(){ finish(); });
+      try{ jb169PendingVoucher = null; }catch(e){}
+    } else finish();
+    return rec;
+  }
+  function v171DayPhotoFile(file){
+    if(!file) return false;
+    var day = v171SelDay;
+    v169ReadFile(file, function(dataUrl){
+      if(!dataUrl){ v171Toast(v171T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
+      var name = String(file.name || ''), mime = String(file.type || 'image/jpeg');
+      v171DayPhotoPending = { day:day, dataUrl:dataUrl, name:name, mime:mime };
+      v171Text('vaultDayPhotoNote', v171T('v171Reading', '🤖 사진에서 숙소 정보를 읽고 있어요…'));
+      v171ExtractHotel(dataUrl, function(info){
+        if(info && (info.name || info.addr)){
+          v171FillHotelForm(day, info);
+          v171DayAutoSave(day, dataUrl, name, mime);
+          v171Text('vaultDayPhotoNote', v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
+          v171Toast(v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
+        } else {
+          // AI를 못 쓰거나 읽지 못했을 때: 사진은 저장해 두고 직접 입력·수정
+          try{ jb169PendingVoucher = { dataUrl:dataUrl, name:name, mime:mime }; }catch(e){}
+          v171Text('vaultHVoucherNote', '🖼️ ' + (name || v171T('v169VoucherSaved', '바우처 사진 저장됨')));
+          v171Text('vaultDayPhotoNote', v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          v171Toast(v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+        }
+      });
+    });
+    return true;
+  }
+  function v171AfterHotelSave(rec){
+    if(!rec) return false;
+    try{ v169ApplyToday(); }catch(e){}
+    try{ v171GeocodeHotel(rec); }catch(e2){}
+    try{ v171PaintVault(); }catch(e3){}
+    try{ v171SelectDay(v171SelDay, false); }catch(e4){}
+    return true;
+  }
+  function v171GeocodeHotel(rec){
+    if(!rec) return false;
+    var q = String(rec.addr || rec.name || '').trim();
+    if(!q) return false;
+    if(rec.lat != null && rec.lon != null && isFinite(Number(rec.lat)) && isFinite(Number(rec.lon))) return false;  // 이미 캐싱된 좌표
+    if(typeof jbTaxiGeocode !== 'function') return false;
+    try{ if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return false; }catch(e0){}
+    var id = String(rec.id), addr0 = String(rec.addr || '');
+    jbTaxiGeocode(q, function(g){
+      if(!g || !isFinite(Number(g.lat)) || !isFinite(Number(g.lon))) return;
+      var cur = null;
+      try{ if(typeof v169HotelById === 'function') cur = v169HotelById(id); }catch(e1){}
+      if(cur && String(cur.addr || '') !== addr0) return;   // 그사이 주소가 바뀌었으면 버린다
+      try{ v169HotelSave({ id:id, lat:Number(g.lat), lon:Number(g.lon) }); }catch(e2){}
+      try{
+        var r = v169TodayHotel();
+        if(r && r.hotel && String(r.hotel.id) === id) v169ApplyLodging(r.hotel);
+      }catch(e3){}
+      try{ if(typeof ltTimer !== 'undefined' && ltTimer) ltResolve(false); }catch(e4){}
+    });
+    return true;
+  }
+  function v171PaintVault(now){
+    var count = v171DayCount();
+    if(!v171UserPickedDay){
+      var tr = v169TodayHotel(now), td = (tr && tr.hotel) ? Number(tr.hotel.day) : 0;
+      v171SelDay = (isFinite(td) && td > 0) ? td : 1;
+    }
+    if(v171SelDay > count) v171SelDay = count;
+    if(v171SelDay < 1) v171SelDay = 1;
+    v171PaintDayTabs();
+    v171PaintEntryDocs();
+    v171SelectDay(v171SelDay, false);
+    v171ApplyLang();
+    return true;
+  }
+  function v171DayTap(day){
+    v171UserPickedDay = true;
+    return v171SelectDay(day, false);
+  }
+
+  /* ---- 🪪 전체화면 좌우 스와이프 서류 뷰어 (100vw × 100dvh) ---- */
+  function v171ViewerEntryDoc(){
+    var list = v171EntryList();
+    if(!list.length) return null;
+    var i;
+    if(v171ViewEntryId){
+      for(i = 0; i < list.length; i++){ if(String(list[i].id) === String(v171ViewEntryId)) return list[i]; }
+    }
+    v171ViewEntryId = String(list[0].id);
+    return list[0];
+  }
+  function v171ViewerOpen(idx, entryId){
+    if(typeof jbRequirePro === 'function' && !jbRequirePro('vault')) return false;
+    var m = v171El('v171Viewer');
+    if(!m) return false;
+    var n = Number(idx);
+    if(!isFinite(n) || n < 0 || n > 3) n = 0;
+    v171ViewIdx = Math.floor(n);
+    if(entryId) v171ViewEntryId = String(entryId);
+    v171ViewerIsOpen = true;
+    m.hidden = false;
+    try{ document.body.classList.add('v171ViewerOpen'); }catch(e){}
+    try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('v171ViewerOpen'); }catch(e2){}
+    v171ViewerPaint();
+    return true;
+  }
+  function v171ViewerClose(){
+    var m = v171El('v171Viewer'); if(m) m.hidden = true;
+    v171ViewerIsOpen = false;
+    try{ document.body.classList.remove('v171ViewerOpen'); }catch(e){}
+    return true;
+  }
+  function v171ViewerGo(delta){
+    var n = v171ViewIdx + (Number(delta) || 0);
+    if(n < 0) n = 0;
+    if(n > 3) n = 3;
+    v171ViewIdx = n;
+    v171ViewerPaint();
+    return v171ViewIdx;
+  }
+  function v171SlideImg(imgId, noneId, data){
+    var img = v171El(imgId), none = v171El(noneId);
+    if(img){
+      if(data){ img.src = data; img.hidden = false; }
+      else { img.hidden = true; img.src = ''; }
+    }
+    if(none) none.hidden = !!data;
+  }
+  function v171ViewerPaint(){
+    var idx = v171ViewIdx, i;
+    v171Text('v171ViewCount', (idx + 1) + ' / 4');
+    for(i = 0; i < 4; i++){ var sl = v171El('v171Slide' + i); if(sl) sl.hidden = (i !== idx); }
+    var dots = v171El('v171ViewDots');
+    if(dots){
+      var dh = '';
+      for(i = 0; i < 4; i++) dh += '<span class="v171vdot' + (i === idx ? ' on' : '') + '"></span>';
+      dots.innerHTML = dh;
+    }
+    // 1. 여권 사진
+    v169ImgLoad('passport', function(d){ v171SlideImg('v171SlidePassImg', 'v171SlidePassNone', d); });
+    // 2. 항공권(E-티켓)
+    v169ImgLoad('eticket', function(d){ v171SlideImg('v171SlideTicketImg', 'v171SlideTicketNone', d); });
+    // 3. 입국서류 QR/문서
+    var doc = v171ViewerEntryDoc();
+    v171Text('v171SlideEntryTitle', doc ? ((doc.title || v171T('v171EntryDocTitle', '입국심사 서류')) + (doc.note ? (' · ' + doc.note) : '')) : '');
+    if(doc){
+      v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(d){ v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', d); });
+    } else v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', '');
+    // 4. 오늘 숙소 바우처 사진
+    var r = v169TodayHotel(), h = r && r.hotel;
+    v171Text('v171SlideHotelName', h ? String(h.name || h.addr || '') : '');
+    if(h && h.hasVoucher && h.id !== 'manual'){
+      v169ImgLoad('voucher:' + h.id, function(d){ v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', d); });
+    } else v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', '');
+    v171ApplyLang();
+    return idx;
+  }
+  function v171ViewerDelete(){
+    var idx = v171ViewIdx;
+    if(idx === 0){
+      v169ImgDelete('passport');
+    } else if(idx === 1){
+      v169ImgDelete('eticket');
+    } else if(idx === 2){
+      var doc = v171ViewerEntryDoc();
+      if(doc) v171EntryDel(doc.id);
+      else v171Toast(v171T('v171EmptyDoc', '아직 없어요'));
+    } else if(idx === 3){
+      var r = v169TodayHotel(), h = r && r.hotel;
+      if(h && h.hasVoucher && h.id !== 'manual'){
+        v169ImgDel('voucher:' + h.id);
+        v169HotelSave({ id:h.id, hasVoucher:false });
+        v171PaintVault();
+        v171Toast(v171T('v169Deleted', '🗑️ 지웠어요 · 폰에서도 사라졌어요'));
+      } else v171Toast(v171T('v171EmptyDoc', '아직 없어요'));
+    }
+    v171ViewerPaint();
+    return true;
+  }
+
+  /* ---- ⛈️ 비 예보 원형 아이콘 (드래그 · 화면 밖으로 빼면 사라짐) + 비 오는데 어디로 갈까요? ---- */
+  function v171RainIconShow(){
+    var ic = v171El('rainFloatIcon');
+    if(!ic) return false;
+    ic.hidden = false;
+    if(v171RainPos && ic.style){
+      ic.style.left = v171RainPos.left + 'px';
+      ic.style.top = v171RainPos.top + 'px';
+    }
+    return true;
+  }
+  function v171RainIconHide(){
+    var ic = v171El('rainFloatIcon');
+    if(ic) ic.hidden = true;
+    v171RainDrag = null;
+    return true;
+  }
+  function v171RainIconPos(){
+    var ic = v171El('rainFloatIcon');
+    if(!ic) return null;
+    var l = 10, t = 64;
+    try{
+      var r = (typeof ic.getBoundingClientRect === 'function') ? ic.getBoundingClientRect() : null;
+      if(r && isFinite(r.left) && isFinite(r.top)){ l = r.left; t = r.top; }
+      else if(ic.style && ic.style.left && String(ic.style.left).indexOf('px') > 0){ l = parseFloat(ic.style.left); t = parseFloat(ic.style.top); }
+    }catch(e){}
+    if(!isFinite(l)) l = 10;
+    if(!isFinite(t)) t = 64;
+    return { left:l, top:t };
+  }
+  function v171RainDragStart(x, y){
+    var p = v171RainIconPos();
+    if(!p) return false;
+    v171RainDrag = { x:Number(x), y:Number(y), left:p.left, top:p.top, moved:false, curLeft:p.left, curTop:p.top };
+    var ic = v171El('rainFloatIcon');
+    try{ if(ic && ic.classList) ic.classList.add('dragging'); }catch(e){}
+    return true;
+  }
+  function v171RainDragMove(x, y){
+    if(!v171RainDrag) return false;
+    var dx = Number(x) - v171RainDrag.x, dy = Number(y) - v171RainDrag.y;
+    if(Math.abs(dx) > 6 || Math.abs(dy) > 6) v171RainDrag.moved = true;
+    if(!v171RainDrag.moved) return false;
+    var nl = v171RainDrag.left + dx, nt = v171RainDrag.top + dy;
+    v171RainDrag.curLeft = nl; v171RainDrag.curTop = nt;
+    var ic = v171El('rainFloatIcon');
+    if(ic && ic.style){ ic.style.left = nl + 'px'; ic.style.top = nt + 'px'; }
+    return true;
+  }
+  function v171RainOutOfBounds(left, top, w, h, th){
+    var t = (th == null) ? 8 : th;
+    var cx = Number(left) + 23, cy = Number(top) + 23;
+    var ww = (w != null) ? Number(w) : (((typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 360));
+    var hh = (h != null) ? Number(h) : (((typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 640));
+    return (cx < -t) || (cx > ww + t) || (cy < -t) || (cy > hh + t);
+  }
+  function v171RainDragEnd(x, y){
+    if(!v171RainDrag) return 'none';
+    var d = v171RainDrag; v171RainDrag = null;
+    var ic = v171El('rainFloatIcon');
+    try{ if(ic && ic.classList) ic.classList.remove('dragging'); }catch(e0){}
+    v171RainJustDragged = v171Now();
+    if(!d.moved){
+      // 이동 없는 탭 — 아이콘을 눌러 시트를 연다
+      v171RainJustDragged = 0;
+      v171RainWhereOpen();
+      return 'tap';
+    }
+    var left = (d.curLeft != null) ? d.curLeft : d.left, top = (d.curTop != null) ? d.curTop : d.top;
+    if(v171RainOutOfBounds(left, top)){
+      v171RainPos = null;
+      v171RainIconHide();
+      return 'out';
+    }
+    v171RainPos = { left:left, top:top };
+    return 'moved';
+  }
+  function v171RainWhereStep(step){
+    var st = Number(step) || 1;
+    v171Hide('rainWhereStep1', st !== 1);
+    v171Hide('rainWhereStep2', st !== 2);
+    return st;
+  }
+  function v171RainWhereOpen(){
+    var m = v171El('rainWhereModal');
+    if(!m) return false;
+    v171WhereTarget = ''; v171WhereKind = '';
+    v171RainWhereStep(1);
+    m.hidden = false;
+    try{ document.body.classList.add('rainWhereOpen'); }catch(e){}
+    return true;
+  }
+  function v171RainWhereClose(){
+    var m = v171El('rainWhereModal'); if(m) m.hidden = true;
+    try{ document.body.classList.remove('rainWhereOpen'); }catch(e){}
+    return true;
+  }
+  function v171RainChoose(target){
+    if(target === 'hotel'){
+      v171WhereTarget = 'hotel'; v171WhereKind = '';
+      v171Hide('rainWhereKindRow', true);
+      v171Hide('rainWhereActRow', false);
+      v171Text('rainWhereStep2Hint', v171T('v171RainHotelHint', '🏨 호텔로 돌아가기 · 오늘 숙소 기준'));
+    } else {
+      v171WhereTarget = 'near'; v171WhereKind = '';
+      v171Hide('rainWhereKindRow', false);
+      v171Hide('rainWhereActRow', true);
+      v171Text('rainWhereStep2Hint', v171T('v171RainNearHint', '🍽️ 주변 식당·카페 가기 · 무엇을 찾을까요?'));
+    }
+    v171RainWhereStep(2);
+    return true;
+  }
+  function v171RainSetKind(kind){
+    v171WhereKind = (kind === 'cafe') ? 'cafe' : 'rest';
+    v171Hide('rainWhereKindRow', false);
+    v171Hide('rainWhereActRow', false);
+    v171Text('rainWhereStep2Hint', v171T(v171WhereKind === 'cafe' ? 'v171RainCafeHint' : 'v171RainRestHint',
+      v171WhereKind === 'cafe' ? '☕ 주변 카페 찾기' : '🍽️ 주변 식당 찾기'));
+    return v171WhereKind;
+  }
+  function v171NearSearchUrl(kind, pos){
+    var q = (kind === 'cafe') ? 'cafe' : 'restaurant';
+    var base = 'https://www.google.com/maps/search/' + q + '+near+me';
+    if(pos && isFinite(Number(pos.lat)) && isFinite(Number(pos.lon)))
+      return base + '/@' + Number(pos.lat).toFixed(5) + ',' + Number(pos.lon).toFixed(5) + ',15z';
+    return base;
+  }
+  function v171OpenUrl(url){
+    try{ if(typeof v163Open === 'function' && v163Open(url)) return true; }catch(e){}
+    try{ if(typeof aiOpenMap === 'function' && aiOpenMap(url, 1400)) return true; }catch(e2){}
+    try{ if(typeof window !== 'undefined' && window.open){ window.open(url, '_blank'); return true; } }catch(e3){}
+    return false;
+  }
+  function v171RainAct(act){
+    var target = v171WhereTarget, kind = v171WhereKind;
+    if(target === 'hotel'){
+      v171RainWhereClose();
+      if(act === 'taxi') return v169TaxiHere();
+      if(act === 'map') return v169MapHere();
+      return false;
+    }
+    if(target !== 'near') return false;
+    if(!kind){ v171Toast(v171T('v171RainPickKind', '🍽️ 식당이나 ☕ 카페를 먼저 골라 주세요')); return false; }
+    var label = (kind === 'cafe') ? 'cafe' : 'restaurant';
+    function withPos(pos, src){
+      if(act === 'map'){
+        var url = v171NearSearchUrl(kind, pos);
+        v171RainWhereClose();
+        return v171OpenUrl(url);
+      }
+      var coords = pos ? (Number(pos.lat).toFixed(5) + ',' + Number(pos.lon).toFixed(5)) : '';
+      var place = v171T(kind === 'cafe' ? 'v171RainCafeWord' : 'v171RainRestWord', kind === 'cafe' ? '카페' : '식당');
+      try{
+        if(typeof window !== 'undefined' && window.jbTaxi && typeof window.jbTaxi.setLast === 'function'){
+          window.jbTaxi.setLast({ place: place + (coords ? (' (' + coords + ')') : ''), addr: coords || (label + ' near me'), say1:'', say2:'' });
+        }
+      }catch(e){}
+      v171RainWhereClose();
+      try{ if(typeof taxiOpen === 'function') return !!taxiOpen(); }catch(e2){}
+      return false;
+    }
+    if(typeof v169Geo === 'function'){
+      v169Geo(function(pos){
+        if(pos){ withPos(pos, 'gps'); return; }
+        if(typeof jbTaxiOrigin === 'function'){
+          try{ jbTaxiOrigin(function(o){ withPos(o || null, o ? o.src : ''); }); return; }catch(e){}
+        }
+        withPos(null, '');
+      });
+      return true;
+    }
+    withPos(null, '');
+    return true;
+  }
+
+  /* ---- 🫧 플로팅 대기 아이콘 토글 (Android APK 전용) ---- */
+  function v171BubbleAvailable(){
+    try{
+      var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      return !!(N && N.ok && typeof N.setFloatingBubbleEnabled === 'function');
+    }catch(e){ return false; }
+  }
+  function v171BubbleOn(){
+    try{
+      var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      return !!(N && typeof N.isFloatingBubbleEnabled === 'function' && N.isFloatingBubbleEnabled());
+    }catch(e){ return false; }
+  }
+  function v171BubblePaint(){
+    var b = v171El('floatingBubbleBtn');
+    if(!b) return false;
+    var on = v171BubbleAvailable() && v171BubbleOn();
+    try{ if(b.classList){ if(on) b.classList.add('on'); else b.classList.remove('on'); } }catch(e){}
+    b.textContent = on ? v171T('v171BubbleBtnOn', '🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 켜짐')
+                       : v171T('v171BubbleBtnOff', '🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 꺼짐');
+    var desc = v171El('floatingBubbleDesc');
+    if(desc) desc.textContent = v171T('v171BubbleDesc', '다른 앱을 쓰거나 홈 화면에 있어도 작은 벌 아이콘이 떠 있어요 · 누르면 June Bee로 돌아와요');
+    return on;
+  }
+  function v171BubbleToggle(){
+    if(!v171BubbleAvailable()){
+      v171Toast(v171T('v171BubbleWebOnly', '안드로이드 APK 전용 기능이에요'));
+      return false;
+    }
+    var N = window.AndroidNative;
+    var cur = v171BubbleOn();
+    var want = !cur;
+    var ret = false;
+    try{ ret = !!N.setFloatingBubbleEnabled(want); }catch(e){ ret = false; }
+    var perm = true;
+    try{ if(typeof N.hasFloatingBubblePermission === 'function') perm = !!N.hasFloatingBubblePermission(); }catch(e2){ perm = true; }
+    if(want && !perm){
+      v171Toast(v171T('v171BubbleNeedPerm', '다른 앱 위에 표시하는 권한을 허용해 주세요'));
+    } else {
+      v171Toast(want ? v171T('v171BubbleOn', '🫧 플로팅 아이콘을 켰어요') : v171T('v171BubbleOff', '🫧 플로팅 아이콘을 껐어요'));
+    }
+    v171BubblePaint();
+    return ret;
+  }
+
+  /* ---- 화면 언어 갈아 끼우기 (v160ApplyExtraUi repaint 목록에서 부른다) ---- */
+  function v171ApplyLang(){
+    function txt(id, key, dflt){ var e = v171El(id); if(e) e.textContent = v171T(key, dflt); }
+    function ph(id, key, dflt){ var e = v171El(id); if(e) e.placeholder = v171T(key, dflt); }
+    txt('vaultEntryDocsHead', 'vaultEntryDocsHead', '③ 🛂 입국심사 서류(QR/문서)');
+    txt('vaultAllNote', 'vaultAllNote', '여권 사진 · 항공권 · 입국서류 · 숙소 바우처를 전체화면으로 좌우로 넘겨 봐요');
+    txt('vaultDayPhotoBtn', 'v171PhotoRegBtn', '📷 사진 등록 (바우처·아고다 캡처)');
+    txt('vaultEntryDocPickBtn', 'v171EntryPickBtn', '📷 QR·문서 넣기');
+    txt('vaultEntryDocNote', 'v171EntryNote', 'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요');
+    ph('vaultHPrice', 'v171HPricePh', '결제 가격 (예: THB 2,450)');
+    txt('vaultDayPhotoNote', 'v171DayPhotoNote', '사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요');
+    txt('v171ViewClose', 'xClose', '✕ 닫기');
+    txt('v171ViewDel', 'vaultDelBtn', '🗑️ 삭제');
+    txt('v171ViewHint', 'v171ViewHint', '좌우로 밀어 넘겨 보세요');
+    txt('v171SlidePassLabel', 'v171SlidePass', '1 · 🛂 여권 사진');
+    txt('v171SlideTicketLabel', 'v171SlideTicket', '2 · 🎫 항공권(E-티켓)');
+    txt('v171SlideEntryLabel', 'v171SlideEntry', '3 · 🛂 입국서류 QR/문서');
+    txt('v171SlideHotelLabel', 'v171SlideHotel', '4 · 🏨 숙소 바우처 사진');
+    txt('v171SlidePassNone', 'v171EmptyDoc', '아직 없어요');
+    txt('v171SlideTicketNone', 'v171EmptyDoc', '아직 없어요');
+    txt('v171SlideEntryNone', 'v171EmptyDoc', '아직 없어요');
+    txt('v171SlideHotelNone', 'v171EmptyDoc', '아직 없어요');
+    txt('rainWhereTitle', 'v171RainWhereTitle', '비 오는데 어디로 갈까요?');
+    txt('rainWhereHint', 'v171RainWhereHint', '비 올 때 갈 곳을 골라 주세요');
+    txt('rainWhereHotelBtn', 'v171RainHotelBtn', '🏨 호텔로 돌아가기');
+    txt('rainWhereFoodBtn', 'v171RainFoodBtn', '🍽️ 주변 식당·카페 가기');
+    txt('rainWhereRestBtn', 'v171RainRestBtn', '🍽️ 식당');
+    txt('rainWhereCafeBtn', 'v171RainCafeBtn', '☕ 카페');
+    txt('rainWhereTaxiBtn', 'v171RainTaxiBtn', '🚕 택시 호출');
+    txt('rainWhereMapBtn', 'v171RainMapBtn', '🗺️ 지도 보기');
+    txt('rainWhereBackBtn', 'v171RainBackBtn', '← 다른 곳 고르기');
+    v171BubblePaint();
+    return true;
+  }
+
+  /* ---- 배선 ---- */
+  (function v171Wire(){
+    function on(id, ev, fn){
+      var e = v171El(id);
+      if(e && e.addEventListener) e.addEventListener(ev, fn);
+      return e;
+    }
+    // 일차별 호텔 탭 (동적 버튼은 위임)
+    var tabsEl = v171El('vaultDayTabs');
+    if(tabsEl && tabsEl.addEventListener){
+      tabsEl.addEventListener('click', function(ev){
+        var n = ev && ev.target, depth = 0;
+        while(n && depth < 6){
+          try{
+            if(n.getAttribute){
+              var tab = n.getAttribute('data-v171tab');
+              var del = n.getAttribute('data-v171tabdel');
+              var add = n.getAttribute('data-v171tabadd');
+              if(tab != null && tab !== ''){ v171DayTap(Number(tab)); return; }
+              if(del != null && del !== ''){ v171DayDel(Number(del)); return; }
+              if(add != null && add !== ''){ v171DayAdd(); return; }
+            }
+          }catch(e1){}
+          n = n.parentNode; depth++;
+        }
+      });
+    }
+    // 하루 사진 등록 (AI 자동 인식)
+    on('vaultDayPhotoBtn', 'click', function(){
+      var inp = v171El('vaultDayPhotoInput');
+      if(!inp) return false;
+      try{ inp.value = ''; }catch(e){}
+      try{ inp.click(); }catch(e2){ return false; }
+      return true;
+    });
+    on('vaultDayPhotoInput', 'change', function(){
+      var inp = v171El('vaultDayPhotoInput');
+      var f = (inp && inp.files && inp.files[0]) ? inp.files[0] : null;
+      if(f) v171DayPhotoFile(f);
+    });
+    // 입국심사 서류 (QR/문서)
+    on('vaultEntryDocPickBtn', 'click', function(){
+      var inp = v171El('vaultEntryDocInput');
+      if(!inp) return false;
+      try{ inp.value = ''; }catch(e){}
+      try{ inp.click(); }catch(e2){ return false; }
+      return true;
+    });
+    on('vaultEntryDocInput', 'change', function(){
+      var inp = v171El('vaultEntryDocInput');
+      var f = (inp && inp.files && inp.files[0]) ? inp.files[0] : null;
+      if(!f) return;
+      var fname = String(f.name || ''), fmime = String(f.type || 'image/jpeg');
+      v169ReadFile(f, function(dataUrl){
+        if(!dataUrl){ v171Toast(v171T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
+        v171EntryAdd(dataUrl, fname, fmime);
+      });
+    });
+    var entList = v171El('vaultEntryDocsList');
+    if(entList && entList.addEventListener){
+      entList.addEventListener('click', function(ev){
+        var n = ev && ev.target, depth = 0;
+        while(n && depth < 6){
+          try{
+            if(n.getAttribute){
+              var view = n.getAttribute('data-v171entryview');
+              var del = n.getAttribute('data-v171entrydel');
+              if(view != null && view !== ''){ v171ViewerOpen(2, String(view)); return; }
+              if(del != null && del !== ''){ v171EntryDel(String(del)); if(v171ViewerIsOpen && v171ViewIdx === 2) v171ViewerPaint(); return; }
+            }
+          }catch(e1){}
+          n = n.parentNode; depth++;
+        }
+      });
+    }
+    // 전체화면 뷰어 버튼 · 스와이프
+    on('v171ViewClose', 'click', v171ViewerClose);
+    on('v171ViewDel', 'click', v171ViewerDelete);
+    on('v171ViewPrev', 'click', function(){ v171ViewerGo(-1); });
+    on('v171ViewNext', 'click', function(){ v171ViewerGo(1); });
+    var stage = v171El('v171ViewStage');
+    if(stage && stage.addEventListener){
+      stage.addEventListener('touchstart', function(e){
+        var t = e && e.touches && e.touches[0]; if(!t) return;
+        v171Touch = { x:t.clientX, y:t.clientY };
+      }, { passive:true });
+      stage.addEventListener('touchend', function(e){
+        if(!v171Touch) return;
+        var t = e && e.changedTouches && e.changedTouches[0]; if(!t) return;
+        var dx = t.clientX - v171Touch.x, dy = t.clientY - v171Touch.y;
+        v171Touch = null;
+        if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) v171ViewerGo(dx < 0 ? 1 : -1);
+      });
+      stage.addEventListener('touchcancel', function(){ v171Touch = null; });
+      var mdx = null;
+      stage.addEventListener('mousedown', function(e){ mdx = { x:e.clientX, y:e.clientY }; });
+      stage.addEventListener('mouseup', function(e){
+        if(!mdx) return;
+        var dx = e.clientX - mdx.x, dy = e.clientY - mdx.y;
+        mdx = null;
+        if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) v171ViewerGo(dx < 0 ? 1 : -1);
+      });
+    }
+    try{
+      document.addEventListener('keydown', function(ev){
+        if(!v171ViewerIsOpen || !ev) return;
+        if(ev.key === 'ArrowLeft'){ v171ViewerGo(-1); }
+        else if(ev.key === 'ArrowRight'){ v171ViewerGo(1); }
+        else if(ev.key === 'Escape'){ v171ViewerClose(); }
+      });
+    }catch(e){}
+    // ⛈️ 비 원형 아이콘 — 드래그 · 화면 밖으로 빼기 · 탭하면 시트
+    var ic = v171El('rainFloatIcon');
+    if(ic && ic.addEventListener){
+      var hasPointer = (typeof window !== 'undefined' && typeof window.PointerEvent !== 'undefined');
+      if(hasPointer){
+        ic.addEventListener('pointerdown', function(e){
+          if(e && e.button != null && e.button !== 0) return;
+          if(v171RainDragStart(e.clientX, e.clientY) && e.pointerId != null && ic.setPointerCapture){
+            try{ ic.setPointerCapture(e.pointerId); }catch(e0){}
+          }
+        });
+        ic.addEventListener('pointermove', function(e){ if(v171RainDrag) v171RainDragMove(e.clientX, e.clientY); });
+        ic.addEventListener('pointerup', function(e){ if(v171RainDrag) v171RainDragEnd(e.clientX, e.clientY); });
+        ic.addEventListener('pointercancel', function(){ if(v171RainDrag) v171RainDragEnd(null, null); });
+      } else {
+        ic.addEventListener('touchstart', function(e){ var t = e.touches && e.touches[0]; if(t) v171RainDragStart(t.clientX, t.clientY); }, { passive:true });
+        ic.addEventListener('touchmove', function(e){ var t = e.touches && e.touches[0]; if(t && v171RainDrag){ v171RainDragMove(t.clientX, t.clientY); try{ e.preventDefault(); }catch(er){} } }, { passive:false });
+        ic.addEventListener('touchend', function(e){ var t = e.changedTouches && e.changedTouches[0]; if(v171RainDrag) v171RainDragEnd(t ? t.clientX : null, t ? t.clientY : null); });
+        ic.addEventListener('mousedown', function(e){ v171RainDragStart(e.clientX, e.clientY); });
+        try{
+          document.addEventListener('mousemove', function(e){ if(v171RainDrag) v171RainDragMove(e.clientX, e.clientY); });
+          document.addEventListener('mouseup', function(e){ if(v171RainDrag) v171RainDragEnd(e.clientX, e.clientY); });
+        }catch(e2){}
+      }
+      ic.addEventListener('click', function(){
+        if(v171RainJustDragged && (v171Now() - v171RainJustDragged) < 400) return;
+        v171RainWhereOpen();
+      });
+    }
+    on('rainWhereCloseTop', 'click', v171RainWhereClose);
+    var rw = v171El('rainWhereModal');
+    if(rw && rw.addEventListener) rw.addEventListener('click', function(e){ if(e && e.target === rw) v171RainWhereClose(); });
+    on('rainWhereHotelBtn', 'click', function(){ v171RainChoose('hotel'); });
+    on('rainWhereFoodBtn', 'click', function(){ v171RainChoose('near'); });
+    on('rainWhereRestBtn', 'click', function(){ v171RainSetKind('rest'); });
+    on('rainWhereCafeBtn', 'click', function(){ v171RainSetKind('cafe'); });
+    on('rainWhereTaxiBtn', 'click', function(){ v171RainAct('taxi'); });
+    on('rainWhereMapBtn', 'click', function(){ v171RainAct('map'); });
+    on('rainWhereBackBtn', 'click', function(){ v171RainWhereStep(1); });
+    // 🫧 플로팅 대기 아이콘 토글
+    on('floatingBubbleBtn', 'click', function(){ v171BubbleToggle(); });
+    try{
+      var prevResume = (typeof window !== 'undefined') ? window.__onAppResume : null;
+      if(typeof window !== 'undefined'){
+        window.__onAppResume = function(){
+          try{ if(typeof prevResume === 'function') prevResume.apply(this, arguments); }catch(e0){}
+          try{ v171BubblePaint(); }catch(e1){}
+        };
+      }
+    }catch(e3){}
+    try{ setTimeout(function(){ try{ v171BubblePaint(); }catch(e){} }, 900); }catch(e4){}
+    try{ v171ApplyLang(); }catch(e5){}
+  })();
+
+  try{
+    if(typeof window !== 'undefined'){
+      window.v171ApplyLang = v171ApplyLang;
+      window.jb171 = {
+        viewerOpen:v171ViewerOpen, viewerClose:v171ViewerClose, viewerPaint:v171ViewerPaint, viewerGo:v171ViewerGo,
+        viewerDel:v171ViewerDelete, viewerIdx:function(){ return v171ViewIdx; }, viewerIsOpen:function(){ return v171ViewerIsOpen; },
+        dayList:v171DayList, dayCount:v171DayCount, daySelect:v171DayTap, dayAdd:v171DayAdd, dayDel:v171DayDel,
+        hotelOfDay:v171HotelOfDay, dayPhotoFile:v171DayPhotoFile, extractHotel:v171ExtractHotel, parseJson:v171ParseJson,
+        dateISO:v171DateISO, fillHotelForm:v171FillHotelForm, dayAutoSave:v171DayAutoSave, geocodeHotel:v171GeocodeHotel,
+        paintVault:v171PaintVault, afterHotelSave:v171AfterHotelSave,
+        entryList:v171EntryList, entryAdd:v171EntryAdd, entryDel:v171EntryDel, entryExtract:v171ExtractEntry,
+        paintEntryDocs:v171PaintEntryDocs,
+        rainIconShow:v171RainIconShow, rainIconHide:v171RainIconHide, rainWhereOpen:v171RainWhereOpen,
+        rainWhereClose:v171RainWhereClose, rainChoose:v171RainChoose, rainSetKind:v171RainSetKind, rainAct:v171RainAct,
+        rainDragStart:v171RainDragStart, rainDragMove:v171RainDragMove, rainDragEnd:v171RainDragEnd,
+        rainOutOfBounds:v171RainOutOfBounds, nearSearchUrl:v171NearSearchUrl,
+        bubbleAvailable:v171BubbleAvailable, bubblePaint:v171BubblePaint, bubbleToggle:v171BubbleToggle,
+        applyLang:v171ApplyLang, entryPrefix:JB171_ENTRY_PREFIX
+      };
+    }
+  }catch(e){}
+  /* ==== /v171 🗂️ 서류 금고 4칸 · 일자별 호텔 탭 · AI 자동인식 · 전체화면 스와이프 뷰어 · ⛈️ 비 원형 아이콘 ==== */
 
 })();
 </script>
