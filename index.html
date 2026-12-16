@@ -2992,12 +2992,12 @@ window.addEventListener('unhandledrejection', function(e){
     <p class="p168hint" id="vaultAllNote">여권 사본 · 오늘 숙소 바우처 · E-티켓을 한 화면에 펼쳐요</p>
 
     <div class="p168card">
-      <div class="p168cardhead">🏨 오늘의 숙소 <span id="vaultTodayTag"></span></div>
+      <div class="p168cardhead"><span id="vaultTodayHead">🏨 오늘의 숙소</span> <span id="vaultTodayTag"></span></div>
       <div id="vaultToday" class="p169today"></div>
     </div>
 
     <div class="p168card">
-      <div class="p168cardhead">🛂 여권 사본</div>
+      <div class="p168cardhead" id="vaultPassportHead">🛂 여권 사본</div>
       <div class="p169imgrow">
         <img id="vaultPassportImg" class="p169thumb" alt="여권 사본" hidden>
         <div class="p169imgmeta" id="vaultPassportNote">아직 없어요 · 폰 안에만 저장돼요</div>
@@ -3011,7 +3011,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div class="p168card">
-      <div class="p168cardhead">🎫 E-티켓 (항공권)</div>
+      <div class="p168cardhead" id="vaultEticketHead">🎫 E-티켓 (항공권)</div>
       <div class="p169imgrow">
         <img id="vaultEticketImg" class="p169thumb" alt="E-티켓" hidden>
         <div class="p169imgmeta" id="vaultEticketNote">아직 없어요 · 폰 안에만 저장돼요</div>
@@ -3025,7 +3025,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div class="p168card">
-      <div class="p168cardhead">🗓️ 일차별 호텔 <span id="vaultDayHint">1일차 · 2일차…</span></div>
+      <div class="p168cardhead"><span id="vaultHotelsHead">🗓️ 일차별 호텔</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
       <div id="vaultHotels" class="p169hotels"></div>
       <div class="p169form">
         <div class="p168field2">
@@ -3056,7 +3056,7 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div class="p168scroll">
     <div class="p169sec">
-      <div class="p169sechead">① 🛂 여권 사본</div>
+      <div class="p169sechead" id="allPassportHead">① 🛂 여권 사본</div>
       <img id="allPassportImg" class="p169big" alt="여권 사본" hidden>
       <p class="p168tip" id="allPassportNote"></p>
     </div>
@@ -3076,7 +3076,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
     <div class="p169sec">
-      <div class="p169sechead">③ 🎫 E-티켓</div>
+      <div class="p169sechead" id="allEticketHead">③ 🎫 E-티켓</div>
       <img id="allEticketImg" class="p169big" alt="E-티켓" hidden>
       <p class="p168tip" id="allEticketNote"></p>
     </div>
@@ -4332,6 +4332,28 @@ window.addEventListener('unhandledrejection', function(e){
     wxHourTitle:{ko:'🕐 시간별 날씨', en:'🕐 Hourly weather', ja:'🕐 時間別天気', zh:'🕐 逐小时天气', th:'🕐 พยากรณ์รายชั่วโมง', vi:'🕐 Theo giờ', es:'🕐 Por horas'},
     wxNow:{ko:'지금', en:'Now', ja:'今', zh:'现在', th:'ตอนนี้', vi:'Bây giờ', es:'Ahora'},
     /* ---- v169 🔒 서류 금고 · ⭐ 평점 4.5+ 주변 ---- */
+    vaultTodayHead:{ko:'🏨 오늘의 숙소', en:'🏨 Today hotel', ja:'🏨 今日の宿', zh:'🏨 今日酒店', th:'🏨 ที่พักวันนี้', vi:'🏨 Khách sạn hôm nay', es:'🏨 Hotel de hoy'},
+    vaultPassportHead:{ko:'🛂 여권 사본', en:'🛂 Passport copy', ja:'🛂 パスポート写し', zh:'🛂 护照复印件', th:'🛂 สำเนาพาสปอร์ต', vi:'🛂 Bản hộ chiếu', es:'🛂 Copia del pasaporte'},
+    vaultEticketHead:{ko:'🎫 E-티켓 (항공권)', en:'🎫 E-ticket (flight)', ja:'🎫 Eチケット（航空券）', zh:'🎫 电子机票（航班）', th:'🎫 ตั๋วอิเล็กทรอนิกส์ (ตั๋วเครื่องบิน)', vi:'🎫 Vé điện tử (máy bay)', es:'🎫 Billete electrónico (vuelo)'},
+    vaultHotelsHead:{ko:'🗓️ 일차별 호텔', en:'🗓️ Hotels by day', ja:'🗓️ 日別ホテル', zh:'🗓️ 按天酒店', th:'🗓️ โรงแรมรายวัน', vi:'🗓️ Khách sạn theo ngày', es:'🗓️ Hoteles por día'},
+    vaultDayHint:{ko:'1일차 · 2일차…', en:'Day 1 · Day 2…', ja:'1日目 · 2日目…', zh:'第1天 · 第2天…', th:'วันที่ 1 · วันที่ 2…', vi:'Ngày 1 · Ngày 2…', es:'Día 1 · Día 2…'},
+    vaultPassportPickBtn:{ko:'📷 여권 사본 넣기', en:'📷 Add passport copy', ja:'📷 パスポート写しを入れる', zh:'📷 添加护照复印件', th:'📷 เพิ่มสำเนาพาสปอร์ต', vi:'📷 Thêm bản hộ chiếu', es:'📷 Añadir copia del pasaporte'},
+    vaultEticketPickBtn:{ko:'📷 E-티켓 넣기', en:'📷 Add e-ticket', ja:'📷 Eチケットを入れる', zh:'📷 添加电子机票', th:'📷 เพิ่มตั๋วอิเล็กทรอนิกส์', vi:'📷 Thêm vé điện tử', es:'📷 Añadir billete electrónico'},
+    vaultViewBtn:{ko:'🔍 크게 보기', en:'🔍 View large', ja:'🔍 大きく見る', zh:'🔍 放大查看', th:'🔍 ดูขนาดใหญ่', vi:'🔍 Xem lớn', es:'🔍 Ver grande'},
+    vaultDelBtn:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Borrar'},
+    vaultHVoucherPickBtn:{ko:'🖼️ 바우처 사진', en:'🖼️ Voucher photo', ja:'🖼️ バウチャー写真', zh:'🖼️ 凭证照片', th:'🖼️ รูปบัตร', vi:'🖼️ Ảnh voucher', es:'🖼️ Foto del vale'},
+    vaultHotelAddBtn:{ko:'💾 이 일차 숙소 저장', en:'💾 Save this day hotel', ja:'💾 この日の宿を保存', zh:'💾 保存这一天的酒店', th:'💾 บันทึกที่พักวันนี้', vi:'💾 Lưu khách sạn ngày này', es:'💾 Guardar el hotel de este día'},
+    allPassportHead:{ko:'① 🛂 여권 사본', en:'① 🛂 Passport copy', ja:'① 🛂 パスポート写し', zh:'① 🛂 护照复印件', th:'① 🛂 สำเนาพาสปอร์ต', vi:'① 🛂 Bản hộ chiếu', es:'① 🛂 Copia del pasaporte'},
+    allEticketHead:{ko:'③ 🎫 E-티켓', en:'③ 🎫 E-ticket', ja:'③ 🎫 Eチケット', zh:'③ 🎫 电子机票', th:'③ 🎫 ตั๋วอิเล็กทรอนิกส์', vi:'③ 🎫 Vé điện tử', es:'③ 🎫 Billete electrónico'},
+    allHotelCopyBtn:{ko:'📋 복사', en:'📋 Copy', ja:'📋 コピー', zh:'📋 复制', th:'📋 คัดลอก', vi:'📋 Sao chép', es:'📋 Copiar'},
+    allHotelTaxiBtn:{ko:'🚕 택시 호출', en:'🚕 Call taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Llamar taxi'},
+    allHotelMapBtn:{ko:'🗺️ 지도', en:'🗺️ Map', ja:'🗺️ 地図', zh:'🗺️ 地图', th:'🗺️ แผนที่', vi:'🗺️ Bản đồ', es:'🗺️ Mapa'},
+    allHotelTrainBtn:{ko:'🚇 숙소 막차', en:'🚇 Last train', ja:'🚇 宿の終電', zh:'🚇 回酒店末班车', th:'🚇 รถไฟขากลับ', vi:'🚇 Chuyến cuối về khách sạn', es:'🚇 Último tren'},
+    vaultHDayPh:{ko:'일차 (예: 1)', en:'Day (e.g. 1)', ja:'日数（例 1）', zh:'第几天（例 1）', th:'วันที่ (เช่น 1)', vi:'Ngày (ví dụ 1)', es:'Día (ej. 1)'},
+    vaultHDatePh:{ko:'날짜 (예: 2027-03-01)', en:'Date (e.g. 2027-03-01)', ja:'日付（例 2027-03-01）', zh:'日期（例 2027-03-01）', th:'วันที่ (เช่น 2027-03-01)', vi:'Ngày (ví dụ 2027-03-01)', es:'Fecha (ej. 2027-03-01)'},
+    vaultHNamePh:{ko:'호텔 영문명 (예: Grande Centre Point Sukhumvit 55)', en:'Hotel name in English (e.g. Grande Centre Point Sukhumvit 55)', ja:'ホテルの英語名（例 Grande Centre Point Sukhumvit 55）', zh:'酒店英文名（例 Grande Centre Point Sukhumvit 55）', th:'ชื่อโรงแรมภาษาอังกฤษ (เช่น Grande Centre Point Sukhumvit 55)', vi:'Tên khách sạn tiếng Anh (ví dụ Grande Centre Point Sukhumvit 55)', es:'Nombre del hotel en inglés (ej. Grande Centre Point Sukhumvit 55)'},
+    vaultHAddrPh:{ko:'영문 주소 (예: 300 Sukhumvit Rd, Bangkok)', en:'Address in English (e.g. 300 Sukhumvit Rd, Bangkok)', ja:'英語住所（例 300 Sukhumvit Rd, Bangkok）', zh:'英文地址（例 300 Sukhumvit Rd, Bangkok）', th:'ที่อยู่ภาษาอังกฤษ (เช่น 300 Sukhumvit Rd, Bangkok)', vi:'Địa chỉ tiếng Anh (ví dụ 300 Sukhumvit Rd, Bangkok)', es:'Dirección en inglés (ej. 300 Sukhumvit Rd, Bangkok)'},
+    vaultHPhonePh:{ko:'전화번호 (예: +66 2 123 4567)', en:'Phone (e.g. +66 2 123 4567)', ja:'電話番号（例 +66 2 123 4567）', zh:'电话（例 +66 2 123 4567）', th:'โทรศัพท์ (เช่น +66 2 123 4567)', vi:'Điện thoại (ví dụ +66 2 123 4567)', es:'Teléfono (ej. +66 2 123 4567)'},
     hubVaultBtn:{ko:'🔒 서류 금고', en:'🔒 Document vault', ja:'🔒 書類金庫', zh:'🔒 证件保险箱', th:'🔒 ตู้เซฟเอกสาร', vi:'🔒 Két hồ sơ', es:'🔒 Caja de documentos'},
     hubVaultBtnTitle:{ko:'🛂 여권 사본 · E-티켓 · 일차별 호텔 바우처를 폰 안에만 저장', en:'🛂 Passport copy · e-ticket · day-by-day hotel vouchers stay only on your phone', ja:'🛂 パスポート写し・Eチケット・日別ホテルバウチャーをスマホの中だけに保存', zh:'🛂 护照复印件·电子机票·每日酒店凭证只保存在手机里', th:'🛂 สำเนาพาสปอร์ต · ตั๋วอิเล็กทรอนิกส์ · บัตรโรงแรมรายวัน เก็บไว้ในเครื่องเท่านั้น', vi:'🛂 Bản hộ chiếu · vé điện tử · voucher khách sạn từng ngày chỉ lưu trong máy', es:'🛂 Copia del pasaporte · billete electrónico · vales de hotel por día solo en tu teléfono'},
     hubPlacesBtn:{ko:'⭐ 평점 4.5+ 주변', en:'⭐ 4.5+ nearby', ja:'⭐ 4.5以上 近く', zh:'⭐ 附近4.5分以上', th:'⭐ รอบตัว 4.5 ขึ้นไป', vi:'⭐ Gần đây 4.5+', es:'⭐ Cerca 4.5+'},
@@ -4906,6 +4928,32 @@ window.addEventListener('unhandledrejection', function(e){
     txt('placesFoodBtn', 'placesFoodBtn');
     txt('placesHotelBtn', 'placesHotelBtn');
     txt('placesCloseBtn', 'xClose');
+    txt('vaultTodayHead', 'vaultTodayHead');
+    txt('vaultPassportHead', 'vaultPassportHead');
+    txt('vaultEticketHead', 'vaultEticketHead');
+    txt('vaultHotelsHead', 'vaultHotelsHead');
+    txt('vaultDayHint', 'vaultDayHint');
+    txt('vaultPassportPickBtn', 'vaultPassportPickBtn');
+    txt('vaultEticketPickBtn', 'vaultEticketPickBtn');
+    txt('vaultPassportViewBtn', 'vaultViewBtn');
+    txt('vaultEticketViewBtn', 'vaultViewBtn');
+    txt('vaultPassportDelBtn', 'vaultDelBtn');
+    txt('vaultEticketDelBtn', 'vaultDelBtn');
+    txt('vaultHVoucherPickBtn', 'vaultHVoucherPickBtn');
+    txt('vaultHotelAddBtn', 'vaultHotelAddBtn');
+    txt('vaultHVoucherNote', 'v169VoucherNone');
+    txt('allPassportHead', 'allPassportHead');
+    txt('allEticketHead', 'allEticketHead');
+    txt('allHotelCopyBtn', 'allHotelCopyBtn');
+    txt('allHotelPhoneCopyBtn', 'allHotelCopyBtn');
+    txt('allHotelTaxiBtn', 'allHotelTaxiBtn');
+    txt('allHotelMapBtn', 'allHotelMapBtn');
+    txt('allHotelTrainBtn', 'allHotelTrainBtn');
+    ph('vaultHDay', 'vaultHDayPh');
+    ph('vaultHDate', 'vaultHDatePh');
+    ph('vaultHName', 'vaultHNamePh');
+    ph('vaultHAddr', 'vaultHAddrPh');
+    ph('vaultHPhone', 'vaultHPhonePh');
     txt('entryTitle', 'entryTitle');
     txt('ltTitle', 'ltTitle');
     txt('indoorTitle', 'indoorTitle');
