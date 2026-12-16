@@ -115,8 +115,8 @@ check('mk_day_tabs', 'id="vaultDayTabs"' in ENTRY_MK and 'id="vaultDayPhotoInput
 check('mk_price_field', 'id="vaultHPrice"' in ENTRY_MK and '결제 가격 (예: THB 2,450)' in ENTRY_MK,
       '결제 가격 입력칸 (입국신고서 안)')
 check('mk_entry_docs', 'id="vaultEntryDocsList"' in ENTRY_MK and 'id="vaultEntryDocInput"' in ENTRY_MK
-      and 'id="vaultEntryDocPickBtn"' in ENTRY_MK and '📷 QR·문서 넣기' in ENTRY_MK,
-      '입국심사 서류 QR/문서 칸 (입국신고서 안)')
+      and 'id="vaultEntryDocPickBtn"' in ENTRY_MK and '📷/🖼️ QR·문서 올리기' in ENTRY_MK,
+      '입국심사 서류 QR/문서 칸 (v174: 📷/🖼️ 올리기)')
 check('mk_entry_viewer_btn', 'id="entryViewerBtn"' in ENTRY_MK and '🪪 입국·체크인 서류 한 번에 보기' in ENTRY_MK,
       '입국신고서 안 한 번에 보기 버튼')
 check('mk_ticket_cam', 'id="vaultEticketCam"' in ENTRY_MK and 'capture="environment"' in ENTRY_MK
@@ -739,9 +739,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 173' in gradle, 'versionCode 171')
-check('ver_name', 'versionName = "1.7.3"' in gradle, 'versionName 1.7.1')
-check('ver_footer', 'June bee Version 1.7.3' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.3')
+check('ver_code', 'versionCode = 174' in gradle, 'versionCode 171')
+check('ver_name', 'versionName = "1.7.4"' in gradle, 'versionName 1.7.1')
+check('ver_footer', 'June bee Version 1.7.4' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.4')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:

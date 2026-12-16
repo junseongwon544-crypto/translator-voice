@@ -79,8 +79,8 @@ IND_MK = block('<div id="indoorModal"', '<!-- ==== /v168 ⛈️ 비 올 때 실�
 RAIN_MK = block('<button type="button" id="rainGlassBanner"', '</button>')
 
 check('pro_block', len(PRO_BLK) > 5000, 'v168 PRO 스크립트 블록')
-check('mk_entry_btn', 'id="hubEntryBtn"' in AI_MK and '🛂 입국신고서 · 숙소복사' in AI_MK
-      and 'class="p168pro">PRO' in AI_MK, '여행 비서 🛂 입국신고서 · 숙소복사 PRO')
+check('mk_entry_btn', 'id="hubEntryBtn"' in AI_MK and '🛂 입국심사' in AI_MK
+      and 'class="p168pro">PRO' in AI_MK, '여행 비서 🛂 입국심사 PRO (v174)')
 check('mk_lasttrain_btn', 'id="hubLastTrainBtn"' in AI_MK and '🚇 숙소 막차' in AI_MK, '여행 비서 🚇 숙소 막차 PRO')
 check('no_permanent_indoor_btn', 'id="hubIndoorBtn"' not in AI_MK and 'id="hubIndoorBtn"' not in html,
       '⛈️ 비 올 때 실내 상시 버튼 없음 (유리 배너만)')
@@ -94,8 +94,8 @@ check('css_glass_banner', '#rainGlassBanner{' in CSS and 'backdrop-filter:blur(1
       and 'transition:opacity .42s' in CSS and 'pointer-events:none' in block('#rainGlassBanner{', '}'),
       '반투명 유리 · 부드러운 페이드')
 check('pref_keys', "'jb168_lodging_v1', 'jb168_lt_v1'" in html, 'SharedPreferences 복원 키 목록')
-check('pro_modal_list', '🛂 입국신고서 · 숙소복사' in html and '🚇 숙소 막차' in html and '⛈️ 비 올 때 실내' in html,
-      'Pro 요금제 안내 목록')
+check('pro_modal_list', '🛂 입국심사 :' in html and '🚇 숙소 막차' in html and '⛈️ 비 올 때 실내' in html,
+      'Pro 요금제 안내 목록 (v174)')
 
 # 14 숙소 입력칸 + 복사 버튼 6개
 for fid in ['lodgName', 'lodgAddr', 'lodgPhone', 'lodgCheckin', 'lodgCheckout', 'lodgResv']:
