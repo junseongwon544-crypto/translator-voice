@@ -147,21 +147,16 @@ check('order_src_fit', 'var txt = fitAiChip(on);' in html[html.index('function p
 # =====================================================================
 # ③ 힌트 마크업 · CSS
 # =====================================================================
-for hid in ('swipeHintLeft', 'swipeHintRight'):
-    check('html_' + hid, ('id="%s"' % hid) in html, '#%s' % hid)
+check('html_swipeHintLeft', 'id="swipeHintLeft"' in html, '#swipeHintLeft')
+check('html_no_swipeHintRight', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 손잡이 삭제')
 markup_left = html[html.index('id="swipeHintLeft"') - 200:html.index('id="swipeHintLeft"') + 400]
-markup_right = html[html.index('id="swipeHintRight"') - 200:html.index('id="swipeHintRight"') + 400]
 check('html_div_left', 'role="button"' in markup_left and 'tabindex="0"' in markup_left, '왼쪽: role=button · tabindex')
-check('html_div_right', 'role="button"' in markup_right and 'tabindex="0"' in markup_right, '오른쪽: role=button · tabindex')
 check('html_not_button_tag', re.search(r'<button[^>]*id="swipeHint(Left|Right)"', html) is None,
       '<button> 이 아니다 (손날 스와이프를 막지 않는다)')
 check('html_arrow_left', '›' in markup_left, '왼쪽 동그라미 › (왼쪽→오른쪽)')
-check('html_arrow_right', '‹' in markup_right, '오른쪽 동그라미 ‹ (오른쪽→왼쪽)')
 check('html_label_left', '>대화<' in markup_left, "왼쪽 라벨 '대화'")
-check('html_label_right', '>비서<' in markup_right, "오른쪽 라벨 '비서' (v165 · 🧳 여행 비서)")
 check('html_aria_left', 'AI 음성 대화' in markup_left, '왼쪽 설명 = AI 음성 대화')
-check('html_aria_right', '여행 비서' in markup_right, '오른쪽 설명 = 여행 비서 (v165)')
-check('html_class', 'class="swipehint left"' in html and 'class="swipehint right"' in html, 'swipehint left/right')
+check('html_class', 'class="swipehint left"' in html, 'swipehint left')
 
 hint_css = grab('v132 swipe hints css')
 check('css_fixed', 'position:fixed' in hint_css, '화면에 고정')
@@ -313,8 +308,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

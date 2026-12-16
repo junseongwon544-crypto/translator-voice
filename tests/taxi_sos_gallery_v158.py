@@ -93,7 +93,7 @@ HEADER = block('<div class="brandline">', '</div>')
 TRANSIT_MK = block('<div class="modal" id="transitModal" hidden>', '<!-- ==== /v141 transit modal ==== -->')
 TAXI_MK = block('<div id="taxiModal" hidden>', '<!-- ==== /v158 🚕 택시 ==== -->')
 SOS_MK = block('<div id="sosModal" hidden>', '<!-- ==== /v158 🆘 긴급·대사관 ==== -->')
-AI_MK = block('<div class="promodal" id="aiModal" hidden>', 'id="aiReceiptBox"')
+AI_MK = block('<div class="promodal" id="aiModal" hidden>', '<!-- ==== v136 📋 주문표')
 TAXI_BLK = block('var TAXI_COUNTRIES = [', '/* ==== /v158 🚕 택시 ==== */')
 SOS_BLK = block('var SOS_CALL_CENTER = ', '/* ==== /v158 🆘 긴급·대사관 ==== */')
 GAL_BLK = block('var V158_GALLERY_W = 800;', '/* ==== /v158 🖼️ 사진첩 저장 ==== */')
@@ -124,10 +124,12 @@ check('css_btn_flex', 'flex:0 0 auto' in block('.jbtaxi{', '}'), '로고·배지
 # ======================================================================
 print('\n[② 택시 창]')
 for el in ('id="taxiChips"', 'id="taxiApps"', 'id="taxiShotBtn"', 'id="taxiShotInput"',
-           'id="taxiCard"', 'id="taxiBigBtn"', 'id="taxiSpeakBtn"', 'id="taxiMapBtn"'):
+           'id="taxiCard"', 'id="taxiSpeakBtn"', 'id="taxiSayHint"', 'id="taxiMapFullBtn"'):
     check('mk_' + el.split('"')[1], el in TAXI_MK, el)
+check('mk_no_taxiBigBtn', 'id="taxiBigBtn"' not in TAXI_MK, 'v168: 주황색 크게보기 버튼 제거')
+check('mk_no_taxiMapBtn', 'id="taxiMapBtn"' not in TAXI_MK, 'v168: 녹색 지도열기 버튼 제거')
 check('mk_shot_label', '📸 예약 캡처 · 호텔 사진 불러오기' in TAXI_MK, '아고다 캡처 불러오기 버튼')
-check('mk_map_label', '🗺️ 지도 열기' in TAXI_MK, '지도 열기 버튼')
+check('mk_map_label', 'id="taxiMapFullBtn">지도열기<' in TAXI_MK, 'v168: 지도열기 버튼')
 check('css_taxi_full', '#taxiModal,#sosModal{position:fixed;inset:0;z-index:1390' in CSS, '전체화면 창')
 check('js_ten_countries', TAXI_BLK.count("{ code:'") == 10, '10개국 (%d)' % TAXI_BLK.count("{ code:'"))
 for cc in ('TH', 'JP', 'VN', 'TW', 'CN', 'PH', 'SG', 'US', 'EU', 'KR'):
@@ -152,7 +154,8 @@ check('js_prompt_fmt', '[TAXI: place name | exact local address | request senten
       'AI 에게 같은 형식으로 묻는다')
 check('js_map_top', 'aiOpenMap(q, 1500)' in TAXI_BLK, '지도는 택시 창 위로 (1500)')
 check('js_bigshow', 'openBigShow(foreign, home, taxiSayLang(), false)' in TAXI_BLK, '📺 크게 보기')
-check('js_speak', 'speakText(e.say1, lang' in TAXI_BLK, '🔊 읽어 주기')
+check('js_speak', 'speakText(txt, lang' in TAXI_BLK and 'function taxiSpeakPart' in TAXI_BLK,
+      'v168: 문장 버튼·읽어 주기 모두 도착지 언어로')
 check('js_resize', 'resizePhoto(file, 0, opts)' in TAXI_BLK and 'aiB64Of(' in TAXI_BLK,
       '사진은 줄여서 AI 로')
 check('js_key_guard', 'aiHasKey' in TAXI_BLK and 'aiConnectOpen' in TAXI_BLK, '키가 없으면 연결 안내')
@@ -513,9 +516,9 @@ check('run_seed_flag', res['seed_flag'] == 0 and res['seed_flag_empty'] in (None
 # ⑦ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 158')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.5.8')
-check('ver_footer', 'June bee Version 1.6.7' in html, '하단 June bee Version 1.6.7')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 158')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.5.8')
+check('ver_footer', 'June bee Version 1.6.8' in html, '하단 June bee Version 1.6.8')
 same = (os.path.exists(ASSETS)
         and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')

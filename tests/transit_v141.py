@@ -118,11 +118,9 @@ check('mk_back_label', '← 나라 목록' in modal_head, '뒤로가기 글자 �
 check('mk_close', 'id="transitCloseTop"' in modal_head and 'aria-label="닫기"' in modal_head, '✕ 닫기')
 check('mk_title', 'id="transitTitle"' in modal_head and '🚆' in modal_head, '제목 🚆')
 
-hint = html[html.index('id="swipeHintRight"') - 200:html.index('<!-- ==== /v132 swipe hints markup')]
-check('mk_hint_label', '>비서<' in hint, "오른쪽 힌트 라벨 '비서' (v165: 여행 비서)")
-check('mk_hint_aria', 'aria-label="여행 비서"' in hint, 'aria-label="여행 비서" (v165)')
-check('mk_hint_title', '🧳 여행 비서' in hint, '툴팁도 🧳 여행 비서 (v165)')
-hint_l = html[html.index('id="swipeHintLeft"') - 200:html.index('id="swipeHintRight"')]
+# v168: 화면 오른쪽 슬라이드 비서 손잡이(#swipeHintRight)는 없앴다 — 왼쪽 힌트만 남는다
+check('mk_no_right_hint', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 힌트 없음')
+hint_l = html[html.index('id="swipeHintLeft"') - 200:html.index('<!-- ==== /v132 swipe hints markup')]
 check('mk_hint_left_kept', '>대화<' in hint_l and 'AI 음성 대화' in hint_l, '왼쪽 힌트 = 🎙️ AI 음성 대화 그대로')
 
 # =====================================================================
@@ -431,9 +429,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.6.7' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.6.8' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

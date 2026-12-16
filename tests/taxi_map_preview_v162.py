@@ -97,7 +97,7 @@ check('mk_frame', 'id="taxiMapFrame"' in TAXI_MK and '<iframe' in TAXI_MK, '#tax
 check('mk_frame_no_src', not re.search(r'id="taxiMapFrame"[^>]*\ssrc="(?!about)', TAXI_MK),
       '주소를 읽기 전에는 지도를 부르지 않는다')
 check('mk_head_label', 'id="taxiMapHeadLabel">🗺️ 목적지 위치 확인<' in TAXI_MK, '머리줄 🗺️ 목적지 위치 확인')
-check('mk_full_btn', 'type="button" id="taxiMapFullBtn">⛶ 전체화면 지도<' in TAXI_MK, '⛶ 전체화면 지도 버튼')
+check('mk_full_btn', 'type="button" id="taxiMapFullBtn">지도열기<' in TAXI_MK, 'v168: 지도열기 버튼')
 check('mk_in_scroll', TAXI_MK.find('id="taxiScroll"') < TAXI_MK.find('id="taxiMapWrap"')
       < TAXI_MK.find('  </div>\n  <div id="taxiBar">'), '스크롤 영역 안(마지막 자식)')
 check('mk_under_card', TAXI_MK.find('id="taxiCard"') < TAXI_MK.find('id="taxiMapWrap"'),
@@ -155,11 +155,11 @@ for key in ('taxiMapHead', 'taxiMapFull', 'taxiMapAlt'):
     ok = ent and all((lang + ':') in ent for lang in ('ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'))
     check('i18n_' + key, ok, key + ' 7개 국어')
 check('i18n_ko_head', "taxiMapHead:{ko:'🗺️ 목적지 위치 확인'" in html, '한국어 그대로')
-check('i18n_ko_full', "taxiMapFull:{ko:'⛶ 전체화면 지도'" in html, '한국어 그대로')
-for key, word in (('taxiMapHead', '目的地'), ('taxiMapFull', '全画面'),
-                  ('taxiMapHead', '查看目的地'), ('taxiMapFull', '全屏'),
-                  ('taxiMapHead', 'ปลายทาง'), ('taxiMapHead', 'vị trí'),
-                  ('taxiMapHead', 'destino'), ('taxiMapFull', 'pantalla completa')):
+check('i18n_ko_full', "taxiMapFull:{ko:'지도열기'" in html, '한국어 지도열기')
+for key, word in (('taxiMapHead', '目的地'), ('taxiMapFull', '地図'),
+                  ('taxiMapHead', '查看目的地'), ('taxiMapFull', '打开地图'),
+                  ('taxiMapHead', 'ปลายทาง'), ('taxiMapFull', 'เปิดแผนที่'), ('taxiMapHead', 'vị trí'),
+                  ('taxiMapHead', 'destino'), ('taxiMapFull', 'Abrir mapa')):
     seg = block(key + ':{', '},')
     check('i18n_w_' + key + '_' + word[:3], word in seg, key + ' · ' + word)
 check('i18n_apply_label', "txt('taxiMapHeadLabel', 'taxiMapHead')" in APPLY_BLK, '머리줄을 바꿔 끼운다')
@@ -333,14 +333,14 @@ check('run_empty', res['empty_ret'] is True and res['empty_hidden'] is True, '�
 
 ires = json.loads(quickjs.Context().eval(I18N_JS))
 langs = json.loads(ires['langs'])
-check('run_ko', ires['ko_head'] == '🗺️ 목적지 위치 확인' and ires['ko_full'] == '⛶ 전체화면 지도',
-      '한국어 그대로')
-check('run_ja', '目的地' in langs['ja'] and '全画面' in langs['ja'], langs['ja'])
-check('run_en', 'Destination' in langs['en'] and 'Full-screen' in langs['en'], langs['en'])
-check('run_zh', '查看目的地' in langs['zh'] and '全屏' in langs['zh'], langs['zh'])
-check('run_th', 'ปลายทาง' in langs['th'] and 'เต็มจอ' in langs['th'], langs['th'])
-check('run_vi', 'vị trí' in langs['vi'] and 'toàn màn hình' in langs['vi'], langs['vi'])
-check('run_es', 'destino' in langs['es'] and 'pantalla completa' in langs['es'], langs['es'])
+check('run_ko', ires['ko_head'] == '🗺️ 목적지 위치 확인' and ires['ko_full'] == '지도열기',
+      '한국어 지도열기')
+check('run_ja', '目的地' in langs['ja'] and '地図' in langs['ja'], langs['ja'])
+check('run_en', 'Destination' in langs['en'] and 'Open map' in langs['en'], langs['en'])
+check('run_zh', '查看目的地' in langs['zh'] and '打开地图' in langs['zh'], langs['zh'])
+check('run_th', 'ปลายทาง' in langs['th'] and 'เปิดแผนที่' in langs['th'], langs['th'])
+check('run_vi', 'vị trí' in langs['vi'] and 'Mở bản đồ' in langs['vi'], langs['vi'])
+check('run_es', 'destino' in langs['es'] and 'Abrir mapa' in langs['es'], langs['es'])
 check('run_no_hangul', all(not re.search(r'[가-힣]', v) for v in langs.values()),
       '다른 언어에 한국어가 새지 않는다')
 check('run_other_lang_en', 'Destination' in ires['ru_head'], 'ru 등은 영어로')
@@ -349,9 +349,9 @@ check('run_other_lang_en', 'Destination' in ires['ru_head'], 'ru 등은 영어�
 # ⑥ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑥ 버전 · 문법]')
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 162')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.6.2')
-check('ver_footer', 'June bee Version 1.6.7' in html, '하단 June bee Version 1.6.7')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 162')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.6.2')
+check('ver_footer', 'June bee Version 1.6.8' in html, '하단 June bee Version 1.6.8')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 

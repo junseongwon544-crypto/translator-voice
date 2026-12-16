@@ -129,10 +129,9 @@ check('css_label_wrap', 'word-break:break-word' in HINTCSS and 'white-space:norm
 # ③ 오른쪽 ‹ 비서 — 여행 비서가 오른쪽에서 미끄러져 열린다
 # =====================================================================
 print('\n[③ 오른쪽 비서 탭 · 슬라이드]')
-right_mk = HINTMK[HINTMK.index('id="swipeHintRight"'):]
-check('mk_right_label', '>비서<' in right_mk, '라벨 비서')
-check('mk_right_arrow', '‹' in right_mk, '화살표 ‹ (오른쪽→왼쪽)')
-check('mk_right_aria', '여행 비서' in right_mk, 'aria·title = 여행 비서')
+# v168: 오른쪽 슬라이드 비서 손잡이(#swipeHintRight)는 없앴다 — 왼쪽으로 밀면 여행 비서 열고 닫기
+check('mk_no_right_hint', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 손잡이 삭제')
+check('mk_swipe_comment', '왼쪽으로 밀면 여행 비서' in html, 'v168: 왼쪽 스와이프 안내 주석')
 check('css_slide_keyframes', '@keyframes v165AiSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}'
       in HINTCSS, '오른쪽(100%) → 제자리(0)')
 check('css_slide_apply', '#aiModal.aiSlideIn{animation:v165AiSlideIn' in HINTCSS,
@@ -146,7 +145,9 @@ check('js_assistant_open', 'function aiSwipeOpenAssistant()' in WIDGET
       and 'openAiModal()' in WIDGET and 'v165AiSlideIn()' in WIDGET,
       '여행 비서를 열고 슬라이드')
 check('js_tap_right', "if(which === 'right')" in HINTS and 'aiSwipeOpenAssistant' in HINTS,
-      '오른쪽 탭 → aiSwipeOpenAssistant')
+      '오른쪽 탭 경로는 남아 있다 (옛 호출 호환)')
+check('js_close_left', "aiSwipeMode === 'close'" in SWIPE and 'closeAiModal()' in SWIPE,
+      'v168: 여행 비서가 열린 뒤 왼쪽 스와이프 = 닫기')
 check('js_fire_left', "aiSwipeOpenAssistant()" in SWIPE, '오른쪽→왼쪽 스와이프 → 여행 비서')
 check('js_fire_left_guarded', "typeof aiSwipeOpenAssistant === 'function'" in SWIPE,
       '블록만 떼어 실행해도 터지지 않는다')
@@ -154,29 +155,11 @@ check('js_fire_left_guarded', "typeof aiSwipeOpenAssistant === 'function'" in SW
 # =====================================================================
 # ④ 첫 화면 peek — 오른쪽에서 56px 살짝 나왔다 0.8초 뒤 들어간다 (1회)
 # =====================================================================
-print('\n[④ 첫 화면 peek]')
-check('mk_peek', 'id="aiPeek"' in html, '#aiPeek')
-peek_mk = html[html.index('id="aiPeek"') - 700:html.index('id="aiPeek"') + 260]
-check('mk_peek_hidden', re.search(r'<div id="aiPeek" hidden', html) is not None, '처음엔 hidden')
-check('mk_peek_aria', 'aria-hidden="true"' in peek_mk and 'pointer-events:none' in html[
-    html.index('#aiPeek{'):html.index('#aiPeek{') + 700], '안내일 뿐 — 눌리지 않는다')
-check('css_peek_width', re.search(r'#aiPeek\{[^}]*width:56px', HINTCSS) is not None, '56px (48~64px)')
-check('css_peek_hidden_pos', 'transform:translateX(100%)' in HINTCSS
-      and '#aiPeek.on{transform:translateX(0)}' in HINTCSS, '들어가 있음 → .on 이면 56px 나옴')
-check('css_peek_transition', re.search(r'#aiPeek\{[^}]*transition:transform \.26s', HINTCSS) is not None,
-      '0.26s 미끄러짐')
-check('css_peek_z', re.search(r'#aiPeek\{[^}]*z-index:88', HINTCSS) is not None,
-      'z 88 (모달 90 아래 · 시트 40 위)')
-check('css_peek_dark_safe', 'var(--card)' in HINTCSS, '다크 모드에서도 카드색')
-check('js_peek_fn', 'function v165Peek()' in WIDGET, 'v165Peek()')
-check('js_peek_once', 'var v165PeekDone = false' in WIDGET and 'if(v165PeekDone) return false;' in WIDGET,
-      '한 번만')
-check('js_peek_800', 'V165_PEEK_MS = 800' in WIDGET, '0.8초 나와 있다가')
-check('js_peek_hide', 'V165_PEEK_MS + 320' in WIDGET, '들어간 뒤 hidden')
-splash_fn = html[html.index('function jbSplashHide()'):html.index('function jbSplashStart()')]
-check('js_peek_after_splash', "if(typeof v165Peek === 'function') v165Peek();" in splash_fn,
-      '스플래시가 사라진 직후 1회')
-check('css_peek_reduced', 'prefers-reduced-motion' in HINTCSS, '움직임 줄이기 설정 존중')
+print('\n[④ 첫 화면 peek — v168 제거]')
+# v168: 오른쪽 슬라이드 비서를 없애면서 오른쪽에서 살짝 나오는 peek 마크업도 없앴다
+check('mk_no_peek', 'id="aiPeek"' not in html, 'v168: #aiPeek 삭제')
+check('js_peek_fn', 'function v165Peek()' in WIDGET, 'v165Peek() (요소가 없으면 아무 것도 안 한다)')
+check('js_peek_null_safe', "if(!pk || !pk.classList) return false;" in WIDGET, '요소 없으면 바로 false')
 
 # =====================================================================
 # ⑤ 스와이프 높이 분기 — 위 대중교통 · 아래 대화 (실행)
@@ -566,11 +549,11 @@ check('pad_click', pad.get('click') is True, '버튼 클릭으로도 되돌린�
 # ⑫ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑫ 버전 · 파일]')
-check('ver_code', 'versionCode = 167' in GRADLE, 'versionCode 165')
-check('ver_name', 'versionName = "1.6.7"' in GRADLE, 'versionName 1.6.6')
-check('ver_footer', 'June bee Version 1.6.7' in html, '푸터 1.6.6')
+check('ver_code', 'versionCode = 168' in GRADLE, 'versionCode 165')
+check('ver_name', 'versionName = "1.6.8"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', 'June bee Version 1.6.8' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.6.7' in trip_ver, '여행 비서 하단 1.6.6')
+check('ver_trip', 'June bee Version 1.6.8' in trip_ver, '여행 비서 하단 1.6.6')
 check('ver_old_gone', 'June bee Version 1.6.4' not in html and 'versionCode = 164' not in GRADLE,
       '예전 164 표기 없음')
 

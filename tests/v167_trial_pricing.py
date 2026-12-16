@@ -210,15 +210,17 @@ check('trial_key_name', "var JB_TRIAL_KEY = 'june_bee_trial_start_ms';" in TRIAL
 check('trial_sync_pref', "aiPrefNative(JB_TRIAL_KEY, String(v))" in TRIALS, '기기 SharedPreferences 에도 같이 적음')
 check('bypass_pro1', "indexOf('pro=1') !== -1" in TRIALS, '?pro=1 개발 우회 유지')
 check('manual_unlock', "localStorage.getItem(JB_PRO_UNLOCK_KEY) === '1'" in TRIALS, '수동 잠금 해제 플래그 유지')
-check('pro_badge_css3', "#dialogBtn::after,#hubAirportBtn::after{content:'PRO'" in html
-      and "#topTaxiBtn::after{content:'PRO'" in html,
-      'PRO 배지 CSS — 자동모드 번역 · 공항 혼잡도 · 택시 호출 3곳')
+check('pro_badge_css3', "#dialogBtn::after,#topTaxiBtn::after{content:'PRO'" in html
+      and "#hubAirportBtn::after{content:'PRO'" in html and '#2563EB' in html,
+      'v168: PRO 배지 CSS — 자동모드 번역 · 택시 파란 배지 스타일로 통일')
 check('pro_badge_pos', '#dialogBtn,#topTaxiBtn,#hubAirportBtn{position:relative}' in html
       and '#dialogBtn::after{' in html and '#hubAirportBtn::after{' in html, '세 버튼에 배지 자리')
 check('pro_badge_no_offline', '#proBtn::after' not in html and 'protag' not in html,
       '오프라인 팩 버튼에는 PRO 배지 없음 (v166 그대로)')
-check('trial_bar_markup', 'id="proTrialBar"' in html and 'id="proTrialBadge"' in html,
-      '상단 Pro 무료 체험 배지 요소')
+bar_mk = html[html.index('<div class="btools" id="bottomToolsBar">'):html.index('<div class="btools" id="bottomToolsBar">') + 900]
+check('trial_bar_markup', 'id="proTrialBar"' in bar_mk and 'id="proTrialBadge"' in bar_mk
+      and bar_mk.find('id="recHandle"') < bar_mk.find('id="proTrialBar"'),
+      'v168: 맨 밑 줄 녹음기 오른쪽 Pro 체험 배지')
 check('ai_banner_markup', 'id="aiTrialBanner"' in html and 'id="aiTrialBannerTx"' in html
       and 'id="aiTrialBannerBtn"' in html, 'AI 화면·설정 상단 무료 체험 배너 요소')
 i_pro = html.index('<div class="promodal" id="proModal"')
@@ -358,8 +360,10 @@ check('ai_d3', got.get('ai_d3') == 0 and got.get('ai_locked_d3') is True and got
       '72시간 뒤 프록시 잠금')
 check('ai_proxy_nourl', got.get('ai_proxy_nourl') is False, '주소 없으면 당연히 잠금')
 check('manual_pro', got.get('manual_pro') is True and got.get('manual_expired') is False, '수동 잠금 해제는 Pro 열림')
-check('manual_ai', got.get('manual_ai') is True and got.get('manual_ai_locked') is False, '수동 해제는 AI 프록시도 열림')
-check('bypass_pro', got.get('bypass_pro') is True and got.get('bypass_ai') is True, '?pro=1 우회 유지')
+check('manual_ai', got.get('manual_ai') is False and got.get('manual_ai_locked') is True,
+      'v168: 수동 Pro 해제와 무관하게 AI 프록시는 3일 뒤 잠금')
+check('bypass_pro', got.get('bypass_pro') is True and got.get('bypass_ai') is False,
+      'v168: ?pro=1 은 Pro 만 우회 · AI 프록시는 잠금')
 check('back_locked', got.get('back_locked') is False, '우회 빼면 다시 잠금')
 check('bad_start_replaced', got.get('bad_start_replaced') is True, '이상한 저장값은 첫 실행 시각으로 고침')
 check('dev_id_android', got.get('dev_id_android') == 'ANDROID_ID_TEST_123'
@@ -451,7 +455,7 @@ ctx2 = quickjs.Context()
 ctx2.eval(HARNESS + '\n' + TRIALS + '\n' + V133 + '\n' + TESTS_PRO)
 got2 = json.loads(ctx2.eval('JSON.stringify(r)'))
 
-check('badge_d0_text', '오픈 기념 Pro 무료 체험 D-30' in (got2.get('badge_text_d0') or ''),
+check('badge_d0_text', got2.get('badge_text_d0') == '체험 D-30',
       got2.get('badge_text_d0'))
 check('badge_d0_shown', got2.get('badge_hidden_d0') is False, '체험 중 배지 보임')
 check('open_d0_web_pro', got2.get('top_d0') == 'pro' and got2.get('promodal_hidden_d0') is False
@@ -467,7 +471,7 @@ check('notice_active', '30일 무료 체험 중' in (got2.get('notice_head_d0') 
       and '공항 혼잡도' in (got2.get('notice_sub_d0') or ''), got2.get('notice_head_d0'))
 check('paynote_active', '한 달(30일) 무료 체험' in (got2.get('paynote_d0') or '')
       and '곧 열릴' not in (got2.get('paynote_d0') or ''), got2.get('paynote_d0'))
-check('badge_d30_text', 'Pro 무료 체험 종료' in (got2.get('badge_text_d30') or ''), got2.get('badge_text_d30'))
+check('badge_d30_text', got2.get('badge_text_d30') == '체험 종료', got2.get('badge_text_d30'))
 check('badge_d30_cls', got2.get('badge_expired_cls') is True and got2.get('badge_hidden_d30') is False,
       '체험 종료 배지 스타일')
 check('locked_d30_modal', got2.get('top_d30') == 'pro' and got2.get('promodal_shown_d30') is False
@@ -595,10 +599,11 @@ check('ai_key_unlocks', got3.get('d3_key_locked') is False and got3.get('d3_key_
       '본인 키를 넣으면 직접 호출')
 check('ai_key_banner_hidden', got3.get('d3_key_banner') == '' and got3.get('d3_key_banner_hidden') is True,
       '키가 있으면 배너 숨김')
-check('ai_manual_bypass', got3.get('manual_proxy') is True and got3.get('manual_locked') is False
-      and got3.get('manual_bar_hidden') is True, '수동 잠금 해제면 프록시 열림')
-check('ai_pro1_bypass', got3.get('bypass_proxy') is True and got3.get('bypass_locked') is False,
-      '?pro=1 우회 유지')
+check('ai_manual_bypass', got3.get('manual_proxy') is False and got3.get('manual_locked') is True
+      and got3.get('manual_bar_hidden') is False and '3일 체험이 끝났어요' in (got3.get('manual_banner_hidden') or ''),
+      'v168: 수동 Pro 해제여도 AI 프록시 잠김 · 체험 만료 안내 보임')
+check('ai_pro1_bypass', got3.get('bypass_proxy') is False and got3.get('bypass_locked') is True,
+      'v168: ?pro=1 이어도 AI 프록시 잠김')
 check('ai_d1_banner', '무료 AI 체험 D-2' in (got3.get('d1_banner') or ''), got3.get('d1_banner'))
 
 # ================================================================
@@ -716,9 +721,9 @@ check('src_pro_modal_trial_copy', '오픈 기념 Pro 30일 무료 체험 중' in
 # ⑥ 버전 · 문법 · 두 파일 동일
 # ═══════════════════════════════════════════════════════════════
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 167' in GRADLE, 'versionCode 167')
-check('ver_name', 'versionName = "1.6.7"' in GRADLE, 'versionName 1.6.7')
-check('ver_footer', 'June bee Version 1.6.7' in html, 'June bee Version 1.6.7')
+check('ver_code', 'versionCode = 168' in GRADLE, 'versionCode 167')
+check('ver_name', 'versionName = "1.6.8"' in GRADLE, 'versionName 1.6.7')
+check('ver_footer', 'June bee Version 1.6.8' in html, 'June bee Version 1.6.8')
 syntax_ok = True
 for mm in re.finditer(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
     if not mm.group(1).strip():

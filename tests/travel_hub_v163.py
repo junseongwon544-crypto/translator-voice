@@ -111,8 +111,9 @@ check('mk_row_in_modal', AI_MK.find('id="aiTripRow3"') > AI_MK.find('id="aiResul
       '여행 비서 안 · 사진 결과 아래')
 # v164: 오른쪽 아래 칸은 반반이라 글자를 짧게 — 긴 이름은 title 로 (💵 팁 · 에티켓 / 💬 여행자 수다방)
 for bid, txt in [('hubWeatherBtn', '🌤️ 지금 여기 날씨'), ('hubTipBtn', '💵 팁'),
-                 ('hubAirportBtn', '🛫 공항 혼잡도'), ('hubChatBtn', '💬 수다방')]:
+                 ('hubAirportBtn', '공항'), ('hubChatBtn', '💬 수다방')]:
     check('mk_' + bid, ('id="%s"' % bid) in AI_MK and txt in AI_MK, txt)
+check('mk_hubAirport_two_lines', '>공항<' in AI_MK and '>혼잡도<' in AI_MK, 'v168: 공항 / 혼잡도 두 줄')
 check('mk_tip_title', '나라별 팁 · 에티켓' in AI_MK, '💵 팁 의 긴 이름은 title')
 check('mk_chat_title', '여행자 수다방 · 한국어는 카카오톡' in AI_MK, '💬 수다방 의 긴 이름은 title')
 check('mk_four', AI_MK.count('id="hub') == 4, '버튼 4개')
@@ -177,7 +178,8 @@ check('js_plug10', HUB.count('verdict:') == 10, '콘센트 10개국')
 check('js_plug_jp', re.search(r"JP:\{ v:110, hz:50, types:'A/B', verdict:'need' \}", HUB) is not None, '일본 110V 돼지코 필요')
 check('js_plug_sg', re.search(r"SG:\{ v:230, hz:50, types:'G', verdict:'need' \}", HUB) is not None, '싱가포르 G타입 필요')
 check('js_plug_th', re.search(r"TH:\{ v:220, hz:50, types:'A/B/C/O', verdict:'ok' \}", HUB) is not None, '태국 220V 그대로')
-check('js_wx3days', 'forecast_days=4' in HUB and 'days.length < 3' in HUB, '오늘 + 3일 예보')
+check('js_wx3days', 'forecast_days=7' in HUB and 'hourly=temperature_2m,weather_code' in HUB
+      and 'days.length < 7' in HUB and 'hours.length < 12' in HUB, 'v168: 주간 7일 + 시간별 12시간')
 check('js_kr_diff', '- 9;' in HUB and 'wxDiffAhead' in HUB and 'wxDiffBehind' in HUB, '한국(UTC+9)과 시차')
 TIPS_BLK = block('var HUB_TIPS = [', '\n  ];', HUB.find('var HUB_TIPS = [') if HUB.find('var HUB_TIPS = [') >= 0 else 0)
 check('js_tips10', TIPS_BLK.count("code:'") == 10, '팁 10개국')
@@ -200,8 +202,10 @@ check('js_ap_ai', 'callAiProvider(v163ApPrompt()' in HUB and 'resizePhoto(' in H
 check('js_repaint', 'v163WeatherRepaint' in HUB and 'v163TipRepaint' in HUB and 'v163AirportRepaint' in HUB,
       '언어를 바꾸면 다시 그린다')
 check('js_apply_hook', "'v163WeatherRepaint'" in APPLY and "'v163AirportRepaint'" in APPLY, 'applier 가 부른다')
-for bid in ['hubWeatherBtn', 'hubTipBtn', 'hubAirportBtn', 'hubChatBtn']:
+for bid in ['hubWeatherBtn', 'hubTipBtn', 'hubChatBtn']:
     check('js_apply_' + bid, ("txt('%s'" % bid) in APPLY, bid + ' 글자도 7개 국어')
+check('js_apply_hubAirportBtn', "sub('hubAirportBtn', '.hubline1'" in APPLY
+      and "sub('hubAirportBtn', '.hubline2'" in APPLY, 'hubAirportBtn 두 줄 모두 7개 국어')
 
 # ======================================================================
 # ④ 7개 국어 — 새 문구 전부
@@ -253,7 +257,7 @@ function mkEl(id){
   __els[id] = e; return e;
 }
 ['weatherModal','weatherPlace','weatherStatus','weatherNow','weatherIcon','weatherTemp','weatherCond',
- 'weatherDetail','weatherToday','weatherDays','weatherCountrySel','weatherClock','weatherDiff',
+ 'weatherDetail','weatherToday','weatherDays','weatherHours','weatherWeekTitle','weatherHourTitle','weatherCountrySel','weatherClock','weatherDiff',
  'weatherPlugLine','weatherPlugVerdict','weatherPlugNote','weatherRefreshBtn',
  'tipModal','tipChips','tipCountry','tipFoodVal','tipTaxiVal','tipSpaVal','tipEtiqVal',
  'airportModal','airportHint','airportPic','airportCard','airportOpenBtn','airportNoLink',
@@ -318,11 +322,16 @@ AND = null;
 /* ---- ② 날씨: Open-Meteo 주소 · 파싱 · 시차 · 콘센트 ---- */
 t('wx_url', v163WxUrl(13.7563, 100.5018));
 __json = { utc_offset_seconds: 25200, timezone: 'Asia/Bangkok',
-  current: { temperature_2m: 31.4, relative_humidity_2m: 62, apparent_temperature: 35.2,
+  current: { time: '2026-12-16T14:00', temperature_2m: 31.4, relative_humidity_2m: 62, apparent_temperature: 35.2,
              weather_code: 61, wind_speed_10m: 3.2 },
-  daily: { time: ['2026-12-16','2026-12-17','2026-12-18','2026-12-19'],
-           temperature_2m_max: [32.1, 33, 31, 30], temperature_2m_min: [24.4, 25, 24, 23],
-           weather_code: [61, 80, 0, 95] } };
+  hourly: { time: ['2026-12-16T12:00','2026-12-16T13:00','2026-12-16T14:00','2026-12-16T15:00','2026-12-16T16:00',
+                   '2026-12-16T17:00','2026-12-16T18:00','2026-12-16T19:00','2026-12-16T20:00','2026-12-16T21:00',
+                   '2026-12-16T22:00','2026-12-16T23:00','2026-12-17T00:00','2026-12-17T01:00','2026-12-17T02:00'],
+            temperature_2m: [30,31,31.4,32,32.5,31,30,29,28,28,27,27,26,26,25],
+            weather_code: [61,61,61,80,80,0,0,1,2,3,45,51,61,61,71] },
+  daily: { time: ['2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22'],
+           temperature_2m_max: [32.1, 33, 31, 30, 29, 28, 27], temperature_2m_min: [24.4, 25, 24, 23, 22, 21, 20],
+           weather_code: [61, 80, 0, 95, 1, 2, 3] } };
 __fetch = [];
 t('wx_set_cc', v163WxSetCountry('JP'));
 t('wx_fetch_jp', __fetch.length ? __fetch[0] : '');
@@ -334,6 +343,8 @@ t('wx_paint_cond', __els.weatherCond.textContent);
 t('wx_paint_detail', __els.weatherDetail.textContent);
 t('wx_paint_today', __els.weatherToday.textContent);
 t('wx_paint_days', __els.weatherDays.innerHTML);
+t('wx_paint_hours', __els.weatherHours.innerHTML);
+t('wx_paint_titles', __els.weatherWeekTitle.textContent + '|' + __els.weatherHourTitle.textContent);
 t('wx_paint_place', __els.weatherPlace.textContent);
 t('wx_status', __els.weatherStatus.textContent);
 t('wx_plug', __els.weatherPlugLine.textContent + ' | ' + __els.weatherPlugVerdict.textContent);
@@ -464,15 +475,22 @@ wp = json.loads(res['wx_parsed'])
 check('run_wx_parse', wp['temp'] == 31.4 and wp['feels'] == 35.2 and wp['humid'] == 62
       and wp['max'] == 32.1 and wp['min'] == 24.4 and wp['off'] == 25200,
       '현재 기온·체감·습도·오늘 최고/최저')
-check('run_wx_days', len(wp['days']) == 3 and wp['days'][0]['date'] == '2026-12-17'
-      and wp['days'][2]['code'] == 95, '3일 예보')
+check('run_wx_days', len(wp['days']) == 7 and wp['days'][0]['date'] == '2026-12-16'
+      and wp['days'][6]['code'] == 3, 'v168: 주간 7일 (오늘부터)')
+check('run_wx_hours', len(wp['hours']) == 12 and wp['hours'][0]['hour'] == '14:00'
+      and wp['hours'][0]['temp'] == 31.4 and wp['hours'][11]['code'] == 61,
+      'v168: 지금부터 12시간')
 check('run_wx_temp', res['wx_paint_temp'] == '31°', '큰 기온 %s' % res['wx_paint_temp'])
 check('run_wx_cond', res['wx_paint_cond'] == '비', '날씨 코드 → 한국어 %s' % res['wx_paint_cond'])
 check('run_wx_detail', '체감 35°' in res['wx_paint_detail'] and '습도 62%' in res['wx_paint_detail']
       and '바람 3.2 m/s' in res['wx_paint_detail'], res['wx_paint_detail'])
 check('run_wx_today', res['wx_paint_today'] == '오늘 32° / 24°', res['wx_paint_today'])
-check('run_wx_days_html', '3일 예보' in res['wx_paint_days'] and '12/19' in res['wx_paint_days']
-      and res['wx_paint_days'].count('wxday') >= 4, '3일 예보 줄')
+check('run_wx_days_html', 'wxday today' in res['wx_paint_days'] and '수' in res['wx_paint_days']
+      and res['wx_paint_days'].count('wxday') == 7 and '32°' in res['wx_paint_days']
+      and '24°' in res['wx_paint_days'], 'v168: 주간 7일 요일·최고/최저')
+check('run_wx_hours_html', '지금' in res.get('wx_paint_hours','') and '15:00' in res.get('wx_paint_hours','')
+      and res.get('wx_paint_hours','').count('wxhour') == 12, 'v168: 시간별 12칸')
+check('run_wx_titles', '주간 날씨' in res.get('wx_paint_titles','') and '시간별 날씨' in res.get('wx_paint_titles',''), res.get('wx_paint_titles'))
 check('run_wx_place', '방콕' in res['wx_paint_place'] and '📍' in res['wx_paint_place'], res['wx_paint_place'])
 check('run_wx_status_empty', res['wx_status'] == '', '받아 오면 안내를 지운다')
 check('run_wx_plug_th', '220V · 50Hz · A/B/C/O' in res['wx_plug'] and '그대로 꽂아도 돼요' in res['wx_plug'],
@@ -591,9 +609,9 @@ for sel in ['.promodal', '.modal', '.sheet', '.mapdrawer', '#bigShowModal', '#ph
 # ⑦ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 163')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.6.3')
-check('ver_footer', 'June bee Version 1.6.7' in html, '하단 June bee Version 1.6.7')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 163')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.6.3')
+check('ver_footer', 'June bee Version 1.6.8' in html, '하단 June bee Version 1.6.8')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 

@@ -131,7 +131,7 @@ def _inner(id_):
 _pairs = re.findall(r"(?:txt|html)\(\s*'([A-Za-z0-9_]+)',\s*'([A-Za-z0-9_]+)'", applier)
 _dyn = {'tripCount', 'taxiHint', 'aiAns', 'recBigLabel', 'cleanSpeechBtn', 'aiCleanBtn',
         'photoFullRetakeBtn', 'sosCcHow', 'aiRingTx',
-        'aiCfHint'}          # v164: <b>Account ID</b> 처럼 굵은 글씨 태그가 들어 있어 글자 비교에서 뺀다
+        'aiCfHint', 'noticeBody'}          # v164: <b>Account ID</b> 처럼 굵은 글씨 태그가 들어 있어 글자 비교에서 뺀다
 _diff = [(i_, k, _inner(i_), KO.get(k)) for i_, k in _pairs
          if i_ not in _dyn and k in KO and _inner(i_) is not None and _inner(i_) != KO.get(k)]
 check('ko_exact', not _diff, '한국어 사전값 = 마크업 글자 (%s)' % (_diff[:2] if _diff else '%d개 일치' % len(_pairs)))
@@ -270,9 +270,13 @@ var IDS_TEXT = [
   ['taxiTitle', '🚕 택시 부르기'],
   ['taxiHint', '📍 지금 있는 나라는 태국 이에요'],
   ['taxiShotBtn', '📸 예약 캡처 · 호텔 사진 불러오기'],
-  ['taxiBigBtn', '📺 크게 보기'],
   ['taxiSpeakBtn', '🔊 읽어 주기'],
-  ['taxiMapBtn', '🗺️ 지도 열기'],
+  ['taxiSayHint', '🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요'],
+  ['topNoticeBtn', '📢'],
+  ['noticeTitle', '📢 공지사항'],
+  ['noticeCloseBtn', '닫기'],
+  ['camHandle', '📷 카메라'],
+  ['mapDistHead', '🚕 목적지까지 거리'],
   ['sosTitle', '🆘 긴급 · 대사관'],
   ['sosHint', '전화가 안 될 때는 아래 영사콜센터 · 카카오톡으로 연락하세요'],
   ['sosCcTitle', '🇰🇷 24시간 외교부 영사안전콜센터'],
@@ -321,7 +325,6 @@ var IDS_TEXT = [
 for(var q = 0; q < IDS_TEXT.length; q++) orig(IDS_TEXT[q][0], IDS_TEXT[q][1]);
 /* 하위 span */
 orig('swipeHintLeft', '대화', '.shlabel');
-orig('swipeHintRight', '교통', '.shlabel');
 orig('aiCamBtn', '카메라', '.aiglab');
 orig('aiAlbumBtn', '앨범', '.aiglab');
 orig('aiLiveBtn', '라이브', '.aiglab');
@@ -475,9 +478,9 @@ check('run_fmt_ko', res.get('fmt_ko') is True, 'v160F {n} 치환 (ko)')
 # ⑥ 버전 · 파일
 # ================================================================
 print('\n[⑥ 버전 · 파일]')
-check('ver_code', 'versionCode = 167' in gradle, 'versionCode 160')
-check('ver_name', 'versionName = "1.6.7"' in gradle, 'versionName 1.6.1')
-check('ver_footer', 'June bee Version 1.6.7' in html, '하단 1.6.1')
+check('ver_code', 'versionCode = 168' in gradle, 'versionCode 160')
+check('ver_name', 'versionName = "1.6.8"' in gradle, 'versionName 1.6.1')
+check('ver_footer', 'June bee Version 1.6.8' in html, '하단 1.6.1')
 check('ver_old_gone', 'versionCode = 159' not in gradle and 'June bee Version 1.5.9' not in html, '예전 159 없음')
 
 same = False

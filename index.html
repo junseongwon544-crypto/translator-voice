@@ -479,11 +479,13 @@ window.addEventListener('unhandledrejection', function(e){
   .protrialbadge .proTagMini{display:inline-block;background:linear-gradient(135deg,#FF8A3D,#FF6A18);color:#fff;font-size:9px;font-weight:900;letter-spacing:.4px;padding:1px 5px;border-radius:6px}
   /* v167(확정): 30일 뒤 잠기는 Pro 기능 3가지 — ① 자동모드 번역 ② 택시 호출 ③ 공항 혼잡도 */
   #dialogBtn,#topTaxiBtn,#hubAirportBtn{position:relative}
-  #dialogBtn::after,#hubAirportBtn::after{content:'PRO';position:absolute;background:linear-gradient(135deg,#FF8A3D,#FF6A18);color:#fff;font-weight:900;letter-spacing:.3px;line-height:1.2;border-radius:6px;pointer-events:none;box-shadow:0 2px 5px rgba(255,106,24,.35);z-index:2}
-  #dialogBtn::after{top:-7px;right:6px;font-size:8.5px;padding:1px 5px}
-  #hubAirportBtn::after{top:7px;right:7px;font-size:9.5px;padding:2px 6px}
-  /* 택시 알약 버튼은 머리줄(brandline overflow:hidden) 안이라 글자 오른쪽에 나란히 PRO 타일을 붙인다 */
-  #topTaxiBtn::after{content:'PRO';display:inline-block;margin-left:2px;background:#fff;color:#FF6A18;font-size:7.5px;font-weight:900;letter-spacing:.2px;line-height:1.2;padding:1px 3px;border-radius:4px;pointer-events:none}
+  /* v168: PRO 배지는 택시 알약 안의 파란 배지 스타일로 통일 — 자동 대화 모드 버튼도 안쪽에 파란 PRO */
+  #dialogBtn::after,#topTaxiBtn::after{content:'PRO';display:inline-block;margin-left:4px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;font-size:7.5px;font-weight:900;letter-spacing:.2px;line-height:1.2;padding:1px 4px;border-radius:5px;pointer-events:none;vertical-align:middle;box-shadow:0 1px 4px rgba(37,99,235,.4)}
+  #dialogBtn::after{font-size:8.5px;padding:1px 4px}
+  #hubAirportBtn::after{content:'PRO';position:absolute;top:7px;right:7px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.3px;line-height:1.2;padding:2px 6px;border-radius:6px;pointer-events:none;box-shadow:0 2px 5px rgba(37,99,235,.35);z-index:2}
+  /* v168: 맨 밑 줄(녹음기 오른쪽)로 옮긴 체험 배지 — 도구줄 버튼과 같은 높이 */
+  .btools .protrialbar{display:inline-flex;align-items:center;margin:0}
+  .btools .protrialbadge{padding:5px 9px;font-size:10.5px;line-height:1;box-shadow:none;white-space:nowrap}
   #aiTrialBanner b{font-weight:900}
   /* ==== /v167 trial css ==== */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:flex;
@@ -1672,6 +1674,105 @@ window.addEventListener('unhandledrejection', function(e){
   #airportFlightGoogleBtn:active,#airportFlightAwareBtn:active{filter:brightness(.94)}
   /* ==== /v163 여행 허브 css ==== */
 
+  /* ==== v168 UI·택시·여행비서 개선 css ====
+     · 상단 🚕 옆 📢 공지 아이콘 · 공지 모달
+     · 하단 도구줄 카메라 · 낙서장 · 녹음기 (맨 밑 줄 순서)
+     · 택시 문장 버튼(여기로 가 주세요 / 얼마예요? / 미터기) 도착지 언어로 읽어 주기
+     · 공항 혼잡도 두 줄(공항 / 혼잡도) 크게
+     · 지도 드로어 목적지까지 거리 카드 */
+  .jbnotice{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    height:22px;min-width:24px;padding:0 5px;border:1.5px solid var(--accent);border-radius:999px;
+    background:var(--card);color:var(--accent-ink);font-family:inherit;font-size:11px;font-weight:900;
+    line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 2px 7px rgba(255,106,24,.14)}
+  .jbnotice:active{filter:brightness(.94)}
+  #noticeModal .mbox{max-height:calc(100vh - 40px);overflow-y:auto}
+  #noticeHead{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  #noticeTitle{flex:1 1 auto;min-width:0;margin:0;font-size:16px;font-weight:900;line-height:1.25}
+  #noticeCloseTop{flex:0 0 auto;min-height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}
+  #noticeBody{font-size:12.5px;line-height:1.55;color:var(--ink)}
+  #noticeBody .ncard{padding:10px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);margin:0 0 8px}
+  #noticeBody .ncard:last-child{margin-bottom:10px}
+  #noticeBody .nttl{display:block;font-size:13px;font-weight:900;color:var(--accent-ink);margin:0 0 4px;line-height:1.35}
+  #noticeBody .ntx{display:block;font-size:12px;font-weight:700;color:var(--sub);line-height:1.5}
+  #taxiSayHint{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.4}
+  button.taxisay{display:block;width:100%;border:1.5px solid var(--line);background:var(--soft);
+    color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+  button.taxisay:active{filter:brightness(.96)}
+  button.taxisay:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .taxisay .taxisayplay{float:right;margin-left:6px;font-size:14px;line-height:1.2}
+  #taxiCardBtns #taxiSpeakBtn{flex:1 1 auto;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink)}
+  #hubAirportBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:20px !important;font-weight:900;line-height:1.18;letter-spacing:-.3px;padding:26px 6px 10px !important}
+  #hubAirportBtn .hubline{display:block;font-size:20px;font-weight:900;line-height:1.18}
+  #hubAirportBtn .hubline2{font-size:19px}
+  #hubAirportBtn::after{top:7px;right:7px;font-size:9.5px;padding:2px 6px}
+  #mapDistBox{margin:0;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+  #mapDistBox[hidden]{display:none}
+  #mapDistHead{font-size:12px;font-weight:900;color:var(--accent-ink);line-height:1.35;margin:0 0 3px}
+  #mapDistMain{font-size:14px;font-weight:900;color:var(--ink);line-height:1.35;margin:0 0 2px;overflow-wrap:anywhere}
+  #mapDistSub{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}
+  /* ---- v168 ✈️ 항공편 결과 카드 (다크 · 구글 항공편 카드 스타일) ---- */
+  #airportFlightCard{display:block;margin:10px 0 0;padding:14px 13px;border-radius:16px;
+    background:linear-gradient(160deg,#111827 0%,#1f2937 100%);color:#f8fafc;
+    border:1px solid #374151;box-shadow:0 8px 22px rgba(2,6,23,.28)}
+  #airportFlightCard[hidden]{display:none}
+  #afcTop{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  #afcFlightNo{font-size:13.5px;font-weight:900;letter-spacing:.3px;color:#93c5fd;flex:1 1 auto;min-width:0}
+  .afc-badge{flex:0 0 auto;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap}
+  .afc-badge.ontime{background:rgba(34,197,94,.22);color:#86efac;border:1px solid rgba(34,197,94,.55)}
+  .afc-badge.delay{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.55)}
+  .afc-badge.cancel{background:rgba(239,68,68,.25);color:#fca5a5;border:1px solid rgba(239,68,68,.6)}
+  #afcRoute{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+  .afc-air{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .afc-air.right{align-items:flex-end;text-align:right}
+  .afc-code{font-size:27px;font-weight:900;line-height:1.05;letter-spacing:.5px;color:#f8fafc}
+  .afc-name{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.3;overflow-wrap:anywhere}
+  .afc-arrow{flex:0 0 auto;font-size:18px;color:#fbbf24}
+  #afcTimes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 10px}
+  .afc-tcol{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);min-width:0}
+  .afc-tcol h4{margin:0 0 5px;font-size:11px;font-weight:900;color:#93c5fd;line-height:1.2}
+  .afc-trow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px;line-height:1.5}
+  .afc-trow[hidden]{display:none}
+  .afc-trow b{font-weight:900;color:#f8fafc;text-align:right}
+  .afc-trow span{color:#94a3b8;font-weight:700;white-space:nowrap}
+  #afcMeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;font-weight:800;color:#cbd5e1;line-height:1.45;margin:0 0 10px}
+  #afcMeta:empty{display:none}
+  #airportFlightAwareMapBtn{display:block;width:100%;min-height:44px;border:1.5px solid #60a5fa;border-radius:12px;
+    background:rgba(59,130,246,.20);color:#bfdbfe;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:9px 10px}
+  #airportFlightAwareMapBtn[hidden]{display:none}
+  #airportFlightAwareMapBtn:active{filter:brightness(1.15)}
+  /* ---- v168 날씨: 주간(위) · 시간별(아래) ---- */
+  #weatherWeekBox,#weatherHourBox{margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+  .wxsechead{margin:0 0 7px;font-size:12px;font-weight:900;color:var(--accent-ink);line-height:1.3}
+  #weatherDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0;font-size:11px;font-weight:800;color:var(--sub)}
+  #weatherDays .wxday{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 1px;border-radius:10px;background:var(--soft)}
+  #weatherDays .wxday.today{border:1px solid var(--accent)}
+  #weatherDays .wxday b{flex:0 0 auto;font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap}
+  #weatherDays .wxday .wxicon{font-size:18px;line-height:1.1}
+  #weatherDays .wxtemp{display:flex;align-items:center;gap:2px;font-size:10.5px;font-weight:900;line-height:1.1;white-space:nowrap}
+  #weatherDays .wxtemp .hi{color:#E24A3B}
+  #weatherDays .wxtemp .lo{color:#2563EB}
+  #weatherHours{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:1px 1px 4px}
+  .wxhour{flex:0 0 auto;min-width:50px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px;border-radius:10px;background:var(--soft)}
+  .wxhour.now{border:1px solid var(--accent)}
+  .wxhour .wxht{font-size:10.5px;font-weight:900;color:var(--sub);white-space:nowrap}
+  .wxhour .wxicon{font-size:18px;line-height:1.1}
+  .wxhour .wxhdeg{font-size:12px;font-weight:900;color:var(--ink)}
+  /* ---- v168 🤖 카메라·앨범·라이브 화면 맨 위 반투명 유리 AI 체험 안내 ---- */
+  #aiGlassBanner{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:1480;
+    display:flex;align-items:center;gap:8px;width:auto;max-width:none;padding:10px 13px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.36);background:rgba(15,23,42,.42);
+    -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+    color:#fff;font-family:inherit;font-size:12px;font-weight:900;line-height:1.42;text-align:left;
+    cursor:pointer;box-shadow:0 6px 20px rgba(2,6,23,.28);text-shadow:0 1px 2px rgba(0,0,0,.4);
+    box-sizing:border-box}
+  #aiGlassBanner[hidden]{display:none}
+  #aiGlassBanner .agbee{flex:0 0 auto;font-size:15px;line-height:1.2;text-shadow:none}
+  #aiGlassBanner #aiGlassBannerTx{flex:1 1 auto;min-width:0}
+  #aiGlassBanner:active{filter:brightness(1.12)}
+  /* ==== /v168 UI·택시·여행비서 개선 css ==== */
+
 </style>
 </head>
 <body>
@@ -1721,18 +1822,10 @@ window.addEventListener('unhandledrejection', function(e){
      title="왼쪽에서 오른쪽으로 밀거나 눌러서 🚆 대중교통">
   <span class="shcircle"><span class="sharrow">›</span></span><span class="shlabel">대중교통</span>
 </div>
-<div class="swipehint right" id="swipeHintRight" role="button" tabindex="0"
-     aria-label="여행 비서"
-     title="오른쪽에서 왼쪽으로 밀거나 눌러서 🧳 여행 비서">
-  <span class="shcircle"><span class="sharrow">‹</span></span><span class="shlabel">비서</span>
-</div>
+<!-- v168: 오른쪽 가장자리 슬라이드 비서 손잡이(#swipeHintRight)는 없앴다 —
+     메인 화면에서 왼쪽으로 밀면 여행 비서가 열리고, 여행 비서에서 왼쪽으로 밀면 닫힌다 -->
 <!-- ==== /v132 swipe hints markup ==== -->
-<!-- ==== v165 오른쪽 여행 비서 peek — 앱을 열면 여행 비서 페이지 오른쪽 가장자리가 56px 살짝 나왔다
-     (0.8초) 쏙 들어간다. 한 번만 — "오른쪽에서 밀면 여행 비서가 나오는구나"를 알려 준다.
-     pointer-events:none 이라 눌리지 않고 스와이프도 막지 않는다 (그냥 안내) -->
-<div id="aiPeek" hidden aria-hidden="true">
-  <span class="pkbee">🧳</span><span class="pkarrow">‹</span><span class="pklab" id="aiPeekLab">비서</span>
-</div>
+<!-- v168: 오른쪽 여행 비서 peek 도 없앴다 (오른쪽 슬라이드 비서 손잡이 제거 요청) -->
 <div class="wrap">
   <header>
     <div class="brand">
@@ -1742,6 +1835,8 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- ==== v158 🚕 택시 — 맨 위 여행 문구(#jbTail) 바로 앞의 작은 알약 버튼.
              누르면 그 나라 택시 앱 + 아고다 예약 캡처 → '여기로 가 주세요' 카드(#taxiModal)가 열린다 ==== -->
         <button type="button" class="jbtaxi" id="topTaxiBtn" title="🚕 택시 부르기 · 지금 나라 택시 앱을 바로 열어요" aria-label="🚕 택시 부르기">🚕 택시</button>
+        <!-- v168: 택시 아이콘 바로 옆 공지 아이콘 (📢) — 누르면 공지사항 모달(#noticeModal) -->
+        <button type="button" class="jbnotice" id="topNoticeBtn" title="📢 공지사항 · 새 소식" aria-label="📢 공지사항">📢</button>
         <span class="jbtail" id="jbTail">준비된 해외여행</span>
       </div>
       <div class="topacts">
@@ -1807,10 +1902,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
   </header>
 
-  <!-- ==== v167 Pro 무료 체험 배지 — 오픈 기념 Pro 무료 체험 D-XX (눌러서 요금제 보기) ==== -->
-  <div class="protrialbar" id="proTrialBar" hidden>
-    <button type="button" class="protrialbadge" id="proTrialBadge" title="Pro 무료 체험 기간 · 눌러서 요금제 보기">🎁 오픈 기념 Pro 무료 체험 D-30</button>
-  </div>
+  <!-- v168: Pro 체험 배지(#proTrialBar)는 맨 밑 줄 녹음기 오른쪽으로 옮겼다 -->
 
   <section class="panel">
     <div id="inPanelTop" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
@@ -1964,7 +2056,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.6.7</div>
+    <div class="footver">June bee Version 1.6.8</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -1972,6 +2064,12 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="toast" id="toast"></div>
 
 <div class="mapdrawer" id="mapDrawer" hidden>
+  <!-- v168: 택시 "지도열기" 로 열면 출발지(현재 위치/오늘 동선) → 목적지 거리 카드 -->
+  <div id="mapDistBox" hidden>
+    <div id="mapDistHead">🚕 목적지까지 거리</div>
+    <div id="mapDistMain"></div>
+    <div id="mapDistSub"></div>
+  </div>
   <div class="maphead">
     <!-- v152: 준 요청(2026-12-16) "마이크 아이콘을 검색 버튼 앞으로 옮겨 줄래"
          1줄 = 장소 검색 + 🎤 + 검색 + ✕ / 2줄 = 음성언어 + 📍 내 위치 + 🧭 길찾기 -->
@@ -2397,8 +2495,6 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- v157: 💸 바가지 판독기 — 물건·가격표를 찍거나 가격을 적으면 현지 시세와 비교해 즉답 -->
         <button type="button" id="aiRipoffBtn">💸 바가지 판독기</button>
       </div>
-      <!-- v158: 🆘 긴급·대사관 — 대사관 번호 · 전화가 안 될 때(카톡·영사콜센터) · 긴급 카드 4종 -->
-      <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
       <!-- v144: 붙은 사진·읽은 메뉴를 한 번에 지우는 버튼 (사진이나 메뉴가 있을 때만 보인다) -->
       <button type="button" id="aiClearBtn" hidden>✕ 사진·메뉴 지우기</button>
       <!-- v152: 🧾 영수증에서 읽은 지출 — 확인·수정하고 장부에 합산 저장 -->
@@ -2556,15 +2652,18 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v163: 여행 허브 2×2 — 🌤️ 날씨 · 💵 팁·에티켓 · 🛫 공항 혼잡도 · 💬 수다방 -->
       <!-- ==== v164 Bento 격자 — 왼쪽 = 🛫 공항 혼잡도(세로 2줄) · 오른쪽 위 = 🌤️ 날씨 · 오른쪽 아래 = 💵 팁 | 💬 수다방 ==== -->
       <div id="aiTripRow3">
-        <button type="button" id="hubAirportBtn" title="🛫 공항 혼잡도 · 출국장·보안검색 대기">🛫 공항 혼잡도</button>
+        <button type="button" id="hubAirportBtn" title="🛫 공항 혼잡도 · 출국장·보안검색 대기"><span class="hubline hubline1">공항</span><span class="hubline hubline2">혼잡도</span></button>
         <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
         <div id="aiTripRow3b">
           <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁</button>
           <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
         </div>
       </div>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.7) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.6.7</div>
+      <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
+           — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
+      <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.6.8) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.6.8</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -2635,6 +2734,23 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 <!-- ==== /v130 AI 음성 대화 모드 ==== -->
+
+<!-- ==== v168 📢 공지사항 — 상단 택시 옆 공지 아이콘(#topNoticeBtn)이 연다 ==== -->
+<div class="modal" id="noticeModal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div id="noticeHead">
+      <h3 id="noticeTitle">📢 공지사항</h3>
+      <button type="button" id="noticeCloseTop" title="닫기" aria-label="닫기">✕</button>
+    </div>
+    <div id="noticeBody">
+      <div class="ncard"><b class="nttl">✨ June bee v168 업데이트</b><span class="ntx">택시에서 지도열기로 목적지까지 거리 확인 · 문장을 누르면 도착지 언어 음성으로 읽어 주기 · 여행 비서를 왼쪽으로 밀어 열고 닫기 · 맨 아래 카메라 · 낙서장 · 녹음기 · 공항 혼잡도 두 줄 표기</span></div>
+      <div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div>
+      <div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>
+    </div>
+    <button type="button" class="proclose" id="noticeCloseBtn">닫기</button>
+  </div>
+</div>
+<!-- ==== /v168 📢 공지사항 ==== -->
 
 <div class="modal" id="helpModal" hidden>
   <div class="mbox" style="max-height:86vh;overflow:auto">
@@ -2724,19 +2840,20 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" class="taxicopybtn" id="taxiCopyNameBtn">📋 호텔명 복사</button>
         <button type="button" class="taxicopybtn" id="taxiCopyAddrBtn">📋 주소 복사</button>
       </div>
-      <div class="taxisay" id="taxiSay1"></div>
-      <div class="taxisay" id="taxiSay2"></div>
+      <!-- v168: 문장을 누르면 그 문장만 도착지 언어 목소리로 읽어 준다 -->
+      <button type="button" class="taxisay" id="taxiSay1"></button>
+      <button type="button" class="taxisay" id="taxiSay2"></button>
+      <p id="taxiSayHint">🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요</p>
       <div id="taxiCardBtns">
-        <button type="button" id="taxiBigBtn">📺 크게 보기</button>
+        <!-- v168: 주황색 크게보기(#taxiBigBtn) · 녹색 지도열기(#taxiMapBtn) 두 버튼은 없앴다 -->
         <button type="button" id="taxiSpeakBtn">🔊 읽어 주기</button>
       </div>
-      <button type="button" id="taxiMapBtn">🗺️ 지도 열기</button>
     </div>
     <!-- v162: 🗺️ 목적지 지도 미리보기 — 예약 캡처에서 주소를 읽으면 결과 카드 바로 아래에 뜬다 -->
     <div id="taxiMapWrap" hidden>
       <div id="taxiMapHead2">
         <span id="taxiMapHeadLabel">🗺️ 목적지 위치 확인</span>
-        <button type="button" id="taxiMapFullBtn">⛶ 전체화면 지도</button>
+        <button type="button" id="taxiMapFullBtn">지도열기</button>
       </div>
       <iframe id="taxiMapFrame" title="목적지 지도" loading="lazy"
               referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
@@ -2803,7 +2920,15 @@ window.addEventListener('unhandledrejection', function(e){
       <p id="weatherCond"></p>
       <p id="weatherDetail"></p>
       <p id="weatherToday"></p>
-      <div id="weatherDays"></div>
+      <!-- v168: 위쪽 = 주간 날씨(요일별 최저/최고·아이콘) · 아래쪽 = 시간별 날씨(시간대별 기온·아이콘) -->
+      <div id="weatherWeekBox">
+        <p class="wxsechead" id="weatherWeekTitle">📅 주간 날씨</p>
+        <div id="weatherDays"></div>
+      </div>
+      <div id="weatherHourBox">
+        <p class="wxsechead" id="weatherHourTitle">🕐 시간별 날씨</p>
+        <div id="weatherHours"></div>
+      </div>
     </div>
     <div id="weatherClockBox">
       <p id="weatherClock"></p>
@@ -2882,6 +3007,38 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" id="airportFlightGoBtn">조회</button>
       </div>
       <p id="airportFlightNote">편명을 넣으면 지연·결항·게이트를 바로 확인할 수 있어요</p>
+      <!-- ==== v168 ✈️ 항공편 카드 — 외부 구글 웹으로 나가지 않고 앱 안에서 구글 항공편 스타일 다크 카드로 ====
+           데이터: AI_PROXY_URL + '?flight=' + 편명 → { ok, iata, icao, flightAwareUrl, origin, destination,
+           gateDepartureTimes, gateArrivalTimes, cancelled, diverted, ete } ==== -->
+      <div id="airportFlightCard" hidden>
+        <div id="afcTop">
+          <span id="afcFlightNo"></span>
+          <span id="afcBadge" class="afc-badge ontime"></span>
+        </div>
+        <div id="afcRoute">
+          <div class="afc-air"><span class="afc-code" id="afcOrigCode"></span><span class="afc-name" id="afcOrigName"></span></div>
+          <div class="afc-arrow">✈️</div>
+          <div class="afc-air right"><span class="afc-code" id="afcDestCode"></span><span class="afc-name" id="afcDestName"></span></div>
+        </div>
+        <div id="afcTimes">
+          <div class="afc-tcol">
+            <h4 id="afcDepHead">출발</h4>
+            <div class="afc-trow"><span id="afcSchLab1">예정</span><b id="afcDepSch">—</b></div>
+            <div class="afc-trow"><span id="afcEstLab1">예상</span><b id="afcDepEst">—</b></div>
+            <div class="afc-trow" id="afcDepActRow" hidden><span id="afcActLab1">실제</span><b id="afcDepAct">—</b></div>
+            <div class="afc-trow"><span id="afcTgLab1">터미널·게이트</span><b id="afcDepTg">—</b></div>
+          </div>
+          <div class="afc-tcol">
+            <h4 id="afcArrHead">도착</h4>
+            <div class="afc-trow"><span id="afcSchLab2">예정</span><b id="afcArrSch">—</b></div>
+            <div class="afc-trow"><span id="afcEstLab2">예상</span><b id="afcArrEst">—</b></div>
+            <div class="afc-trow" id="afcArrActRow" hidden><span id="afcActLab2">실제</span><b id="afcArrAct">—</b></div>
+            <div class="afc-trow"><span id="afcTgLab2">터미널·게이트</span><b id="afcDestTg">—</b></div>
+          </div>
+        </div>
+        <div id="afcMeta"><span id="afcEte"></span><span id="afcStatusNote"></span></div>
+        <button type="button" id="airportFlightAwareMapBtn">🗺️ FlightAware 실시간 지도 보기</button>
+      </div>
       <button type="button" id="airportFlightGoogleBtn" hidden>🔍 실시간 지연 · 게이트 확인</button>
       <button type="button" id="airportFlightAwareBtn" hidden>✈️ FlightAware 상세 운항 보기</button>
     </div>
@@ -2915,10 +3072,22 @@ window.addEventListener('unhandledrejection', function(e){
      · #padModal = 흰 캔버스 손글씨 낙서장 (색 3 · 굵기 2 · 지우개 · 전체 지우기 ·
        🔍 쓴 글씨 번역 · 📸 사진첩 저장) — 머리·도구줄을 아래로 밀면 스르륵 내려가며 닫힌다
      · #recModal = 오프라인 녹음기 (앱: filesDir/voice_recs/*.m4a → 저장된 녹음 듣기·삭제) -->
+<!-- ==== v168 🤖 AI 체험 안내 — 카메라·앨범·라이브(사진 번역·라이브 카메라) 화면 맨 위에 반투명 유리 배경으로 ====
+     · 본인 API 키를 연결하기 전까지 표시 · 누르면 무료 Gemini 키 연결 창(#aiConnectModal)으로
+     · #aiTrialBanner 와 같은 문구(aiTrialBannerText) — 3일 체험 D-X / 만료 안내 ===== -->
+<button type="button" id="aiGlassBanner" hidden>
+  <span class="agbee" aria-hidden="true">🤖</span><span id="aiGlassBannerTx"></span>
+</button>
+
 <div class="btools" id="bottomToolsBar">
   <span class="btgrip" aria-hidden="true"></span>
+  <!-- v168: 맨 밑 줄 순서 = 카메라 · 낙서장 · 녹음기 · 체험 D-30 -->
+  <button type="button" class="btbtn" id="camHandle" title="카메라로 찍어 바로 번역">📷 카메라</button>
   <button type="button" class="btbtn" id="padHandle" title="위로 밀거나 눌러서 낙서장 열기">✏️ 낙서장</button>
   <button type="button" class="btbtn" id="recHandle" title="인터넷 없이 녹음하는 녹음기 열기">🎙️ 녹음기</button>
+  <span class="protrialbar" id="proTrialBar" hidden>
+    <button type="button" class="protrialbadge" id="proTrialBadge" title="Pro 무료 체험 기간 · 눌러서 요금제 보기">체험 D-30</button>
+  </span>
 </div>
 
 <div class="toolmodal" id="padModal" hidden>
@@ -3510,6 +3679,23 @@ window.addEventListener('unhandledrejection', function(e){
     fxSave:{ko:'저장', en:'Save', ja:'保存', zh:'保存', th:'บันทึก', vi:'Lưu', es:'Guardar'},
     fxReset:{ko:'공식 환율', en:'Official rate', ja:'公式レート', zh:'官方汇率', th:'อัตราทางการ', vi:'Tỷ giá chính thức', es:'Cambio oficial'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    camHandle:{ko:'📷 카메라', en:'📷 Camera', ja:'📷 カメラ', zh:'📷 相机', th:'📷 กล้อง', vi:'📷 Máy ảnh', es:'📷 Cámara'},
+    noticeTitle:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
+    noticeClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v168 업데이트</b><span class="ntx">택시에서 지도열기로 목적지까지 거리 확인 · 문장을 누르면 도착지 언어 음성으로 읽어 주기 · 여행 비서를 왼쪽으로 밀어 열고 닫기 · 맨 아래 카메라 · 낙서장 · 녹음기 · 공항 혼잡도 두 줄 표기</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v168 update</b><span class="ntx">See the distance to your destination from the taxi map · tap a phrase to hear it in the destination language · swipe left to open or close the travel assistant · Camera · Notes · Recorder at the bottom · two-line Airport Queues button</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v168 更新</b><span class="ntx">タクシーの地図で目的地までの距離を表示 · 文を押すと目的地の言語で音声読み上げ · 旅行アシスタントを左スワイプで開閉 · 最下段にカメラ・メモ・レコーダー · 空港混雑度を2行表示</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v168 更新</b><span class="ntx">在出租车地图查看目的地距离 · 点击句子用目的地语言朗读 · 左滑打开或关闭旅行助手 · 底部相机·记事本·录音机 · 机场拥堵两行显示</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v168 อัปเดต</b><span class="ntx">ดูระยะทางถึงจุดหมายจากแผนที่แท็กซี่ · แตะประโยคเพื่อฟังเสียงภาษาปลายทาง · ปัดซ้ายเพื่อเปิดหรือปิดผู้ช่วยท่องเที่ยว · แถบล่าง กล้อง · สมุดจด · เครื่องบันทึก · ความแออัดสนามบินสองบรรทัด</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v168 cập nhật</b><span class="ntx">Xem khoảng cách tới điểm đến trên bản đồ taxi · chạm câu để đọc bằng ngôn ngữ điểm đến · vuốt trái để mở hoặc đóng trợ lý du lịch · hàng dưới cùng Máy ảnh · Ghi chú · Ghi âm · nút Êm tắc sân bay hai dòng</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v168 actualización</b><span class="ntx">Consulta la distancia al destino en el mapa del taxi · toca una frase para oírla en el idioma del destino · desliza a la izquierda para abrir o cerrar el asistente de viaje · abajo Cámara · Notas · Grabadora · botón de colas del aeropuerto en dos líneas</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
+    taxiSayHint:{ko:'🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요', en:'🔊 Tap a sentence to hear it in the destination language', ja:'🔊 文を押すと目的地の言語の声で読み上げます', zh:'🔊 点击句子会用目的地语言朗读', th:'🔊 แตะประโยคเพื่อฟังเสียงภาษาปลายทาง', vi:'🔊 Chạm vào câu để nghe bằng ngôn ngữ điểm đến', es:'🔊 Toca una frase para oírla en el idioma del destino'},
+    mapDistHead:{ko:'🚕 목적지까지 거리', en:'🚕 Distance to destination', ja:'🚕 目的地までの距離', zh:'🚕 到目的地的距离', th:'🚕 ระยะทางถึงจุดหมาย', vi:'🚕 Khoảng cách đến điểm đến', es:'🚕 Distancia al destino'},
+    mapDistCalc:{ko:'📏 목적지까지 거리를 계산하고 있어요…', en:'📏 Calculating the distance to the destination…', ja:'📏 目的地までの距離を計算しています…', zh:'📏 正在计算到目的地的距离…', th:'📏 กำลังคำนวณระยะทางถึงจุดหมาย…', vi:'📏 Đang tính khoảng cách đến điểm đến…', es:'📏 Calculando la distancia al destino…'},
+    mapDistDestFail:{ko:'📍 목적지 위치를 찾지 못했어요 · 지도에서 직접 확인해 주세요', en:'📍 Could not locate the destination · please check it on the map', ja:'📍 目的地の場所が見つかりません · 地図で直接確認してください', zh:'📍 找不到目的地位置 · 请在地图上确认', th:'📍 หาตำแหน่งปลายทางไม่พบ · โปรดตรวจสอบในแผนที่', vi:'📍 Không tìm thấy vị trí điểm đến · vui lòng kiểm tra trên bản đồ', es:'📍 No se encontró el destino · compruébalo en el mapa'},
+    mapDistOriginFail:{ko:'📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 오늘 동선을 기록하면 거리를 보여 드려요', en:'📍 Cannot find your current location · allow location permission or record today’s route to see the distance', ja:'📍 現在地を確認できません · 位置情報を許可するか今日の足取りを記録すると距離を表示します', zh:'📍 无法确认当前位置 · 允许位置权限或记录今天的路线即可显示距离', th:'📍 ตรวจสอบตำแหน่งปัจจุบันไม่ได้ · อนุญาตตำแหน่งที่ตั้งหรือบันทึกเส้นทางวันนี้เพื่อดูระยะทาง', vi:'📍 Không xác định được vị trí hiện tại · hãy cho phép quyền vị trí hoặc ghi lộ trình hôm nay để xem khoảng cách', es:'📍 No se puede confirmar tu ubicación · permite la ubicación o registra la ruta de hoy para ver la distancia'},
+    mapDistMainF:{ko:'📏 출발지 → 목적지 · 직선 {d}', en:'📏 Origin → destination · straight {d}', ja:'📏 出発地 → 目的地 · 直線 {d}', zh:'📏 出发地 → 目的地 · 直线 {d}', th:'📏 จุดเริ่มต้น → จุดหมาย · เส้นตรง {d}', vi:'📏 Điểm đi → điểm đến · đường thẳng {d}', es:'📏 Origen → destino · línea recta {d}'},
+    mapDistSubGpsF:{ko:'🚕 도로 약 {r} (추정) · 택시 약 {t}분 · 출발: 지금 내 위치', en:'🚕 By road about {r} (est.) · taxi about {t} min · from: my current location', ja:'🚕 道路 約 {r}（推定）· タクシー 約 {t} 分 · 出発: 現在地', zh:'🚕 道路约 {r}（估算）· 出租车约 {t} 分钟 · 出发：当前位置', th:'🚕 ตามถนนประมาณ {r} (ประมาณ) · แท็กซี่ประมาณ {t} นาที · ออกจากตำแหน่งปัจจุบัน', vi:'🚕 Theo đường khoảng {r} (ước tính) · taxi khoảng {t} phút · xuất phát: vị trí hiện tại', es:'🚕 Por carretera unos {r} (est.) · taxi unos {t} min · desde: mi ubicación actual'},
+    mapDistSubTripF:{ko:'🚕 도로 약 {r} (추정) · 택시 약 {t}분 · 출발: 오늘 동선 마지막 지점', en:'🚕 By road about {r} (est.) · taxi about {t} min · from: last point of today’s route', ja:'🚕 道路 約 {r}（推定）· タクシー 約 {t} 分 · 出発: 今日の足取りの最後の地点', zh:'🚕 道路约 {r}（估算）· 出租车约 {t} 分钟 · 出发：今天路线的最后地点', th:'🚕 ตามถนนประมาณ {r} (ประมาณ) · แท็กซี่ประมาณ {t} นาที · ออกจากจุดสุดท้ายของเส้นทางวันนี้', vi:'🚕 Theo đường khoảng {r} (ước tính) · taxi khoảng {t} phút · xuất phát: điểm cuối lộ trình hôm nay', es:'🚕 Por carretera unos {r} (est.) · taxi unos {t} min · desde: último punto de la ruta de hoy'},
+    mapDistMin:{ko:'약 {t}분', en:'about {t} min', ja:'約 {t} 分', zh:'约 {t} 分钟', th:'ประมาณ {t} นาที', vi:'khoảng {t} phút', es:'unos {t} min'},
+    mapDistM:{ko:'약 {v}m', en:'about {v} m', ja:'約 {v} m', zh:'约 {v} 米', th:'ประมาณ {v} ม.', vi:'khoảng {v} m', es:'unos {v} m'},
+    mapDistKm:{ko:'약 {v}km', en:'about {v} km', ja:'約 {v} km', zh:'约 {v} 公里', th:'ประมาณ {v} กม.', vi:'khoảng {v} km', es:'unos {v} km'},
+    noticeBtn:{ko:'📢', en:'📢', ja:'📢', zh:'📢', th:'📢', vi:'📢', es:'📢'},
+    noticeAria:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     xClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
     mapPh:{ko:'장소 검색 (예: 방콕 역, 약국)', en:'Search a place (e.g. Bangkok station, pharmacy)', ja:'場所を検索（例: バンコク駅、薬局）', zh:'搜索地点（例：曼谷站、药店）', th:'ค้นหาสถานที่ (เช่น สถานีกรุงเทพ, ร้านขายยา)', vi:'Tìm địa điểm (v.d. ga Bangkok, hiệu thuốc)', es:'Buscar un lugar (p. ej. estación de Bangkok, farmacia)'},
     mapVoiceTitle:{ko:'말로 검색', en:'Search by voice', ja:'音声で検索', zh:'用语音搜索', th:'ค้นหาด้วยเสียง', vi:'Tìm bằng giọng nói', es:'Buscar por voz'},
@@ -3595,7 +3781,7 @@ window.addEventListener('unhandledrejection', function(e){
     taxiSpeak:{ko:'🔊 읽어 주기', en:'🔊 Read it out', ja:'🔊 読み上げ', zh:'🔊 朗读', th:'🔊 อ่านให้ฟัง', vi:'🔊 Đọc lên', es:'🔊 Leer en voz alta'},
     taxiMap:{ko:'🗺️ 지도 열기', en:'🗺️ Open the map', ja:'🗺️ 地図を開く', zh:'🗺️ 打开地图', th:'🗺️ เปิดแผนที่', vi:'🗺️ Mở bản đồ', es:'🗺️ Abrir el mapa'},
     taxiMapHead:{ko:'🗺️ 목적지 위치 확인', en:'🗺️ Destination on the map', ja:'🗺️ 目的地の場所を確認', zh:'🗺️ 查看目的地位置', th:'🗺️ ดูตำแหน่งปลายทาง', vi:'🗺️ Xem vị trí điểm đến', es:'🗺️ Ver el destino en el mapa'},
-    taxiMapFull:{ko:'⛶ 전체화면 지도', en:'⛶ Full-screen map', ja:'⛶ 全画面地図', zh:'⛶ 全屏地图', th:'⛶ แผนที่เต็มจอ', vi:'⛶ Bản đồ toàn màn hình', es:'⛶ Mapa a pantalla completa'},
+    taxiMapFull:{ko:'지도열기', en:'Open map', ja:'地図を開く', zh:'打开地图', th:'เปิดแผนที่', vi:'Mở bản đồ', es:'Abrir mapa'},
     taxiMapAlt:{ko:'목적지 지도', en:'Destination map', ja:'目的地の地図', zh:'目的地地图', th:'แผนที่ปลายทาง', vi:'Bản đồ điểm đến', es:'Mapa del destino'},
     /* v161 📋 예약 캡처 자동 복사 — AI 가 목적지를 읽자마자 클립보드에 넣고 붙여넣기 안내 */
     taxiCopyNameDone:{ko:"📋 '{v}' 복사됨! 택시 앱 목적지에 붙여넣기 하세요", en:"📋 Copied '{v}'! Paste it into the destination in your taxi app", ja:"📋 「{v}」をコピーしました！タクシーアプリの行き先に貼り付けてください", zh:"📋 已复制「{v}」！请粘贴到打车软件的目的地栏", th:"📋 คัดลอก '{v}' แล้ว! ไปวางในช่องจุดหมายของแอปแท็กซี่", vi:"📋 Đã sao chép '{v}'! Dán vào ô điểm đến trong ứng dụng taxi", es:"📋 ¡Copiado '{v}'! Pégalo en el destino de tu app de taxi"},
@@ -3751,7 +3937,9 @@ window.addEventListener('unhandledrejection', function(e){
     hubWeatherBtnTitle:{ko:'🌤️ 지금 여기 날씨 · 시차 · 콘센트', en:'🌤️ Weather here · time difference · plugs', ja:'🌤️ 今ここ天気 · 時差 · コンセント', zh:'🌤️ 当地天气 · 时差 · 插座', th:'🌤️ อากาศ · เวลาต่างกัน · ปลั๊ก', vi:'🌤️ Thời tiết · chênh lệch giờ · ổ cắm', es:'🌤️ Clima · diferencia horaria · enchufes'},
     hubTipBtn:{ko:'💵 팁 · 에티켓', en:'💵 Tipping · etiquette', ja:'💵 チップ・マナー', zh:'💵 小费·礼仪', th:'💵 ทิป·มารยาท', vi:'💵 Tip · phép lịch sự', es:'💵 Propinas · etiqueta'},
     hubTipBtnTitle:{ko:'💵 나라별 팁 · 에티켓 · 카드 꿀팁', en:'💵 Tipping and etiquette by country · card tips', ja:'💵 国ごとのチップ・マナー・カードのコツ', zh:'💵 各国小费、礼仪与刷卡贴士', th:'💵 ทิป·มารยาทรายประเทศ · ทริกการใช้บัตร', vi:'💵 Tip và phép lịch sự từng nước · mẹo trả thẻ', es:'💵 Propinas y etiqueta por país · trucos con tarjeta'},
-    hubAirportBtn:{ko:'🛫 공항 혼잡도', en:'🛫 Airport queues', ja:'🛫 空港の混雑', zh:'🛫 机场拥堵', th:'🛫 ความแออัดสนามบิน', vi:'🛫 Đông đúc sân bay', es:'🛫 Congestión aeropuerto'},
+    hubAirportBtn:{ko:'공항\n혼잡도', en:'Airport\nQueues', ja:'空港\n混雑', zh:'机场\n拥堵', th:'สนามบิน\nแออัด', vi:'Sân bay\nĐông đúc', es:'Aeropuerto\nCongestión'},
+    hubAirportL1:{ko:'공항', en:'Airport', ja:'空港', zh:'机场', th:'สนามบิน', vi:'Sân bay', es:'Aeropuerto'},
+    hubAirportL2:{ko:'혼잡도', en:'Queues', ja:'混雑', zh:'拥堵', th:'แออัด', vi:'Đông đúc', es:'Congestión'},
     hubAirportBtnTitle:{ko:'🛫 공항 혼잡도 · 출국장·보안검색 대기', en:'🛫 Airport queues · departure and security wait', ja:'🛫 空港の混雑 · 出発・保安検査の待ち時間', zh:'🛫 机场拥堵 · 出境和安检等待', th:'🛫 ความแออัดสนามบิน · คิวด่านตรวจและความปลอดภัย', vi:'🛫 Đông đúc sân bay · chờ xuất cảnh và an ninh', es:'🛫 Congestión · espera en salidas y seguridad'},
     hubChatBtn:{ko:'💬 여행자 수다방', en:'💬 Travelers chat', ja:'💬 旅行者チャット', zh:'💬 旅客聊天室', th:'💬 ห้องแชทนักเดินทาง', vi:'💬 Phòng chat du khách', es:'💬 Chat de viajeros'},
     hubChatBtnTitle:{ko:'💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램', en:'💬 Travelers chat · KakaoTalk in Korean, Telegram in other languages', ja:'💬 旅行者チャット · 韓国語はカカオトーク、他言語はテレグラム', zh:'💬 旅客聊天室 · 韩语用KakaoTalk，其他语言用Telegram', th:'💬 ห้องแชทนักเดินทาง · ภาษาเกาหลีใช้ KakaoTalk ภาษาอื่นใช้ Telegram', vi:'💬 Phòng chat du khách · tiếng Hàn dùng KakaoTalk, ngôn ngữ khác dùng Telegram', es:'💬 Chat de viajeros · coreano en KakaoTalk, otros idiomas en Telegram'},
@@ -3767,6 +3955,9 @@ window.addEventListener('unhandledrejection', function(e){
     wxWind:{ko:'바람 {n} m/s', en:'Wind {n} m/s', ja:'風 {n} m/s', zh:'风 {n} m/s', th:'ลม {n} m/s', vi:'Gió {n} m/s', es:'Viento {n} m/s'},
     wxToday:{ko:'오늘 {x} / {n}', en:'Today {x} / {n}', ja:'今日 {x} / {n}', zh:'今天 {x} / {n}', th:'วันนี้ {x} / {n}', vi:'Hôm nay {x} / {n}', es:'Hoy {x} / {n}'},
     wxDays:{ko:'3일 예보', en:'3-day forecast', ja:'3日予報', zh:'3天预报', th:'พยากรณ์ 3 วัน', vi:'Dự báo 3 ngày', es:'Pronóstico 3 días'},
+    wxWeekTitle:{ko:'📅 주간 날씨', en:'📅 Weekly forecast', ja:'📅 週間天気', zh:'📅 一周天气', th:'📅 พยากรณ์สัปดาห์', vi:'📅 Thời tiết tuần', es:'📅 Semana'},
+    wxHourTitle:{ko:'🕐 시간별 날씨', en:'🕐 Hourly weather', ja:'🕐 時間別天気', zh:'🕐 逐小时天气', th:'🕐 พยากรณ์รายชั่วโมง', vi:'🕐 Theo giờ', es:'🕐 Por horas'},
+    wxNow:{ko:'지금', en:'Now', ja:'今', zh:'现在', th:'ตอนนี้', vi:'Bây giờ', es:'Ahora'},
     wxClock:{ko:'🕐 현지 시간 {t}', en:'🕐 Local time {t}', ja:'🕐 現地時間 {t}', zh:'🕐 当地时间 {t}', th:'🕐 เวลาท้องถิ่น {t}', vi:'🕐 Giờ địa phương {t}', es:'🕐 Hora local {t}'},
     wxDiffSame:{ko:'한국과 시차가 같아요', en:'Same time as Korea', ja:'韓国と時差なし', zh:'与韩国没有时差', th:'เวลาเท่ากับเกาหลี', vi:'Cùng giờ với Hàn Quốc', es:'Misma hora que Corea'},
     wxDiffAhead:{ko:'한국보다 {n}시간 빨라요', en:'{n} hours ahead of Korea', ja:'韓国より{n}時間進んでいます', zh:'比韩国快{n}小时', th:'เร็วกว่าเกาหลี {n} ชั่วโมง', vi:'Nhanh hơn Hàn Quốc {n} giờ', es:'{n} horas por delante de Corea'},
@@ -3822,6 +4013,23 @@ window.addEventListener('unhandledrejection', function(e){
     apFxLive:{ko:'지연 · 결항 · 게이트를 바로 확인해요', en:'delays · cancellations · gate', ja:'遅延・欠航・ゲート', zh:'延误·取消·登机口', th:'ล่าช้า·ยกเลิก·ประตู', vi:'trễ · hủy · cổng', es:'retrasos · cancelaciones · puerta'},
     apFxBad:{ko:'편명을 확인해 주세요 (예: KE651)', en:'Check the flight number (e.g. KE651)', ja:'便名を確認してください（例：KE651）', zh:'请确认航班号（例：KE651）', th:'ตรวจสอบเลขเที่ยวบิน (เช่น KE651)', vi:'Kiểm tra số hiệu (ví dụ KE651)', es:'Revisa el número de vuelo (ej. KE651)'},
     apFxTyped:{ko:'읽은 편명을 알아보지 못했어요 · 위 칸에 직접 넣어 주세요', en:'Could not read the flight number · type it above', ja:'便名を読み取れません · 上の欄に入れてください', zh:'没能认出航班号 · 请在上面的框里填写', th:'อ่านเลขเที่ยวบินไม่ได้ · พิมพ์ในช่องด้านบน', vi:'Không đọc được số hiệu · nhập ở ô trên', es:'No se pudo leer el vuelo · escríbelo arriba'},
+
+    /* ---- v168 ✈️ 항공편 결과 카드 ---- */
+    afcDep:{ko:'출발', en:'Departure', ja:'出発', zh:'出发', th:'ออก', vi:'Khởi hành', es:'Salida'},
+    afcArr:{ko:'도착', en:'Arrival', ja:'到着', zh:'到达', th:'ถึง', vi:'Đến', es:'Llegada'},
+    afcSch:{ko:'예정', en:'Scheduled', ja:'予定', zh:'计划', th:'กำหนด', vi:'Dự kiến', es:'Previsto'},
+    afcEst:{ko:'예상', en:'Estimated', ja:'見込み', zh:'预计', th:'คาดการณ์', vi:'Ước tính', es:'Estimado'},
+    afcAct:{ko:'실제', en:'Actual', ja:'実際', zh:'实际', th:'จริง', vi:'Thực tế', es:'Real'},
+    afcTg:{ko:'터미널·게이트', en:'Terminal · Gate', ja:'ターミナル・ゲート', zh:'航站楼·登机口', th:'อาคาร·ประตู', vi:'Nhà ga · Cổng', es:'Terminal · Puerta'},
+    afcOnTime:{ko:'정시 출발', en:'On time', ja:'定刻出発', zh:'准点起飞', th:'ออกตรงเวลา', vi:'Khởi hành đúng giờ', es:'A tiempo'},
+    afcDelayed:{ko:'지연', en:'Delayed', ja:'遅延', zh:'延误', th:'ล่าช้า', vi:'Trễ', es:'Retrasado'},
+    afcCancelled:{ko:'결항', en:'Cancelled', ja:'欠航', zh:'取消', th:'ยกเลิก', vi:'Đã hủy', es:'Cancelado'},
+    afcDiverted:{ko:'회항', en:'Diverted', ja:'経由変更', zh:'改航', th:'เปลี่ยนเส้นทาง', vi:'Chuyển hướng', es:'Desviado'},
+    afcEte:{ko:'비행시간 {v}', en:'Flight time {v}', ja:'飛行時間 {v}', zh:'飞行时间 {v}', th:'เวลา飛行 {v}', vi:'Thời gian bay {v}', es:'Duración {v}'},
+    afcLoading:{ko:'항공편 정보를 불러오고 있어요…', en:'Loading flight status…', ja:'フライト情報を読み込んでいます…', zh:'正在加载航班信息…', th:'กำลังโหลดข้อมูลเที่ยวบิน…', vi:'Đang tải thông tin chuyến bay…', es:'Cargando estado del vuelo…'},
+    afcFail:{ko:'실시간 정보를 불러오지 못했어요 · 아래 Google / FlightAware 링크로 확인해 주세요', en:'Could not load live status · check the Google / FlightAware links below', ja:'リアルタイム情報を読み込めませんでした · 下の Google / FlightAware リンクで確認してください', zh:'没能加载实时信息 · 请用下方 Google / FlightAware 链接查看', th:'โหลดข้อมูลสดไม่สำเร็จ · ตรวจสอบผ่านลิงก์ Google / FlightAware ด้านล่าง', vi:'Không tải được thông tin trực tiếp · hãy xem qua liên kết Google / FlightAware bên dưới', es:'No se pudo cargar el estado en vivo · usa los enlaces de Google / FlightAware abajo'},
+    afcMapBtn:{ko:'🗺️ FlightAware 실시간 지도 보기', en:'🗺️ View live map on FlightAware', ja:'🗺️ FlightAware のライブ地図を見る', zh:'🗺️ 在 FlightAware 查看实时地图', th:'🗺️ ดูแผนที่สดบน FlightAware', vi:'🗺️ Xem bản đồ trực tiếp trên FlightAware', es:'🗺️ Ver mapa en vivo en FlightAware'},
+    afcOk:{ko:'운항 중', en:'In service', ja:'運航中', zh:'执飞中', th:'ให้บริการ', vi:'Đang khai thác', es:'En servicio'},
 
     /* ---- v164: AI 설정 · 카메라/앨범/라이브 · 마이크 상태 · 오류/권한 안내 ---- */
     aiMineBusy:{ko:'✅ 내 {n} 키로 연결 중 · 바꾸려면 ⚙️ 설정 → 🔗 AI 연결', en:'✅ Using my {n} key · change it in ⚙️ Settings → 🔗 AI Connect', ja:'✅ 自分の {n} キーで接続中 · 変更は ⚙️ 設定 → 🔗 AI 接続', zh:'✅ 正在用我的 {n} 密钥 · 更换请到 ⚙️ 设置 → 🔗 连接 AI', th:'✅ ใช้คีย์ {n} ของฉัน · เปลี่ยนได้ที่ ⚙️ ตั้งค่า → 🔗 เชื่อม AI', vi:'✅ Đang dùng khóa {n} của tôi · đổi ở ⚙️ Cài đặt → 🔗 Kết nối AI', es:'✅ Usando mi clave {n} · cámbiala en ⚙️ Ajustes → 🔗 Conectar IA'},
@@ -3910,9 +4118,9 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.6.7', en:'June bee Version 1.6.7', ja:'June bee Version 1.6.7', zh:'June bee Version 1.6.7', th:'June bee Version 1.6.7', vi:'June bee Version 1.6.7', es:'June bee Version 1.6.7'},
-    proTrialDayF:{ko:'🎁 오픈 기념 Pro 무료 체험 {d}', en:'🎁 Launch offer · Free Pro trial {d}', ja:'🎁 開設記念 Pro 無料体験 {d}', zh:'🎁 开业纪念 Pro 免费试用 {d}', th:'🎁 ฉลองเปิดตัว · ทดลอง Pro ฟรี {d}', vi:'🎁 Khai trương · Dùng thử Pro miễn phí {d}', es:'🎁 Lanzamiento · Prueba Pro gratis {d}'},
-    proTrialEnded:{ko:'⏰ Pro 무료 체험 종료 · 요금 보기', en:'⏰ Pro trial ended · View plans', ja:'⏰ Pro 体験終了 · 料金を見る', zh:'⏰ Pro 试用已结束 · 查看方案', th:'⏰ หมดทดลอง Pro · ดูแพ็กเกจ', vi:'⏰ Hết hạn thử Pro · Xem gói', es:'⏰ Fin de prueba Pro · Ver planes'},
+    appVersion:{ko:'June bee Version 1.6.8', en:'June bee Version 1.6.8', ja:'June bee Version 1.6.8', zh:'June bee Version 1.6.8', th:'June bee Version 1.6.8', vi:'June bee Version 1.6.8', es:'June bee Version 1.6.8'},
+    proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
+    proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
     proTrialSub:{ko:'지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 체험이 끝나면 아래 요금제로 Pro를 계속 쓸 수 있어요.', en:'Auto dialog, taxi call and airport queues are all free during the trial. After it ends, pick a plan below to keep Pro.', ja:'いまは自動会話モード・タクシー呼び出し・空港の混雑度を無料で使えます。終了後は下の料金プランで Pro を続けられます。', zh:'试用期间可免费使用自动对话模式、叫出租车和机场拥堵。试用结束后，可用下方方案继续使用 Pro。', th:'ตอนนี้โหมดสนทนาอัตโนมัติ เรียกรถแท็กซี่ และความแออัดสนามบินใช้ฟรี เมื่อสิ้นสุดเลือกแพ็กเกจด้านล่างเพื่อใช้ Pro ต่อ', vi:'Hiện đang miễn phí chế độ hội thoại tự động, gọi taxi và mức đông sân bay. Hết hạn hãy chọn gói bên dưới để tiếp tục dùng Pro.', es:'Ahora son gratis el modo de diálogo automático, llamar taxi y la congestión del aeropuerto. Al terminar, elige un plan de abajo para seguir con Pro.'},
     proTrialEndedHead:{ko:'⏰ 무료 체험이 끝났어요', en:'⏰ Your free trial has ended', ja:'⏰ 無料体験が終わりました', zh:'⏰ 免费试用已结束', th:'⏰ หมดช่วงทดลองใช้ฟรีแล้ว', vi:'⏰ Đã hết thời gian dùng thử miễn phí', es:'⏰ La prueba gratuita terminó'},
@@ -3973,14 +4181,18 @@ window.addEventListener('unhandledrejection', function(e){
     /* ---- ① 맨 위 헤더 · 양쪽 탭 ---- */
     tip('topTaxiBtn', 'taxiBtnAria');
     txt('topTaxiBtn', 'taxiBtn');
+    tip('topNoticeBtn', 'noticeAria');
+    txt('topNoticeBtn', 'noticeBtn');
+    txt('noticeTitle', 'noticeTitle');
+    html('noticeBody', 'noticeBody');
+    txt('noticeCloseBtn', 'noticeClose');
+    txt('mapDistHead', 'mapDistHead');
+    txt('camHandle', 'camHandle');
+    txt('taxiSayHint', 'taxiSayHint');
     tip('swipeHintTransit', 'shTransitAria');
     sub('swipeHintTransit', '.shlabel', 'shTransit');
     tip('swipeHintLeft', 'shLeftAria');
     sub('swipeHintLeft', '.shlabel', 'shLeft');
-    tip('swipeHintRight', 'shRightAria');
-    sub('swipeHintRight', '.shlabel', 'shRight');
-    tip('aiPeek', 'shRightAria');
-    txt('aiPeekLab', 'shRight');
 
     /* ---- ② 설정 창 (⚙️) ---- */
     txt('setTitle', 'setTitle');
@@ -4110,9 +4322,7 @@ window.addEventListener('unhandledrejection', function(e){
     txt('taxiHint', 'taxiHintNoGeo');            // 뒤에서 taxiPaint 가 있으면 지금 나라까지 넣어 다시 그린다
     txt('taxiCloseTop', 'xClose');
     txt('taxiShotBtn', 'taxiShot');
-    txt('taxiBigBtn', 'taxiBig');
     txt('taxiSpeakBtn', 'taxiSpeak');
-    txt('taxiMapBtn', 'taxiMap');
     txt('taxiMapHeadLabel', 'taxiMapHead');       // v162: 🗺️ 목적지 위치 확인 · ⛶ 전체화면 지도
     txt('taxiMapFullBtn', 'taxiMapFull');
     tip('taxiMapFullBtn', 'taxiMapFull');
@@ -4230,7 +4440,8 @@ window.addEventListener('unhandledrejection', function(e){
     tip('hubWeatherBtn', 'hubWeatherBtnTitle');
     txt('hubTipBtn', 'hubTipShort');
     tip('hubTipBtn', 'hubTipBtnTitle');
-    txt('hubAirportBtn', 'hubAirportBtn');
+    sub('hubAirportBtn', '.hubline1', 'hubAirportL1');
+    sub('hubAirportBtn', '.hubline2', 'hubAirportL2');
     tip('hubAirportBtn', 'hubAirportBtnTitle');
     txt('hubChatBtn', 'hubChatShort');
     tip('hubChatBtn', 'hubChatBtnTitle');
@@ -4272,6 +4483,13 @@ window.addEventListener('unhandledrejection', function(e){
     txt('airportFlightNote', 'apFxNote');
     ph('airportFlightInput', 'apFxPh');
     tip('airportFlightInput', 'apFxPh');
+    txt('afcDepHead', 'afcDep');
+    txt('afcArrHead', 'afcArr');
+    txt('afcSchLab1', 'afcSch'); txt('afcSchLab2', 'afcSch');
+    txt('afcEstLab1', 'afcEst'); txt('afcEstLab2', 'afcEst');
+    txt('afcActLab1', 'afcAct'); txt('afcActLab2', 'afcAct');
+    txt('afcTgLab1', 'afcTg'); txt('afcTgLab2', 'afcTg');
+    txt('airportFlightAwareMapBtn', 'afcMapBtn');
     txt('airportCloseBtn', 'xClose');
 
     /* ---- ⑮ 동적 목록 다시 그리기 (택시 칩·대사관 번호·장부·녹음 목록) ---- */
@@ -4556,10 +4774,10 @@ window.addEventListener('unhandledrejection', function(e){
   function jbAiProxyAllowed(proxyUrl, now){
     var u = (proxyUrl === undefined) ? ((typeof AI_PROXY_URL !== 'undefined') ? AI_PROXY_URL : '') : proxyUrl;
     if(!u) return false;
-    if(jbDevProBypass() || jbProManualUnlocked()) return true;
+    // v168: Pro 유료 해제(?pro=1 · pro_unlocked_v1)와 상관없이 첫 실행 3일 뒤 본인 키가 없으면 기본 프록시 잠금
     return jbAiTrialActive(now);
   }
-  function jbAiTrialLocked(now){ return !jbDevProBypass() && !jbProManualUnlocked() && !jbAiTrialActive(now); }
+  function jbAiTrialLocked(now){ return !jbAiTrialActive(now); }
   // 30일 무료 체험이 끝나면 잠기는 Pro 기능 3가지 — 자동모드 번역 · 택시 호출 · 공항 혼잡도
   //   열려 있으면 true. 잠겨 있으면 새 요금제 창(#proModal)을 띄우고 false.
   function jbRequirePro(feature){
@@ -4582,8 +4800,8 @@ window.addEventListener('unhandledrejection', function(e){
   function jbProTrialBadgeText(now){
     var active = jbProTrialActive(now), d = jbProTrialDaysLeft(now);
     return active
-      ? v164F('proTrialDayF', { d: 'D-' + d }, '🎁 오픈 기념 Pro 무료 체험 D-' + d)
-      : v164T('proTrialEnded', '⏰ Pro 무료 체험 종료 · 요금 보기');
+      ? v164F('proTrialDayF', { d: 'D-' + d }, '체험 D-' + d)
+      : v164T('proTrialEnded', '체험 종료');
   }
   function paintProTrialBadge(now){
     if(typeof $ !== 'function') return '';
@@ -4604,6 +4822,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function paintAiTrialBanner(now){
     if(typeof $ !== 'function') return '';
+    try{ if(typeof paintAiGlassBanner === 'function') paintAiGlassBanner(now); }catch(eG){}
     var box = $('aiTrialBanner'), tx = $('aiTrialBannerTx'), btn = $('aiTrialBannerBtn');
     if(!box) return '';
     if(jbAiHasOwnKey()){ box.hidden = true; return ''; }
@@ -12826,8 +13045,52 @@ window.addEventListener('unhandledrejection', function(e){
   var AI_SWIPE_BLOCK_TAGS = { SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
   var AI_SWIPE_BLOCK_CLASSES = ['topacts', 'langgrid', 'langall', 'langpanel', 'langsearch', 'recent', 'chips'];
   function aiSwipeModalIds(){
-    return ['aiModal', 'aiVoiceModal', 'transitModal', 'setModal', 'helpModal', 'langPanel', 'mapDrawer', 'mapModal',
-            'onboardModal', 'proModal', 'packModal', 'aiConnectModal', 'aiGuideZoom', 'photoBox'];
+    return ['aiModal', 'aiVoiceModal', 'transitModal', 'setModal', 'helpModal', 'noticeModal', 'langPanel', 'mapDrawer', 'mapModal',
+            'onboardModal', 'proModal', 'packModal', 'aiConnectModal', 'aiGuideZoom', 'photoBox',
+            'taxiModal', 'sosModal', 'weatherModal', 'tipModal', 'airportModal', 'ledgerModal', 'ripoffModal', 'bigShowModal'];
+  }
+  // v168: 여행 비서(#aiModal)만 열려 있나 — 이때는 왼쪽 스와이프로 닫는다
+  function aiSwipeOnlyAssistantOpen(){
+    var m = null;
+    try{ m = document.getElementById('aiModal'); }catch(e){ m = null; }
+    if(!m || m.hidden) return false;
+    var ids = aiSwipeModalIds();
+    for(var i = 0; i < ids.length; i++){
+      if(ids[i] === 'aiModal') continue;
+      var el = null;
+      try{ el = document.getElementById(ids[i]); }catch(e2){ el = null; }
+      if(el && !el.hidden) return false;
+    }
+    return true;
+  }
+  // v168: 가로 스크롤이되는 영역 위에서 시작한 터치는 스와이프로 가로채지 않는다
+  function aiSwipeScrollableX(node){
+    var n = node, depth = 0;
+    while(n && depth < 40){
+      try{
+        var tag = String(n.nodeName || '').toUpperCase();
+        if(tag === 'HTML' || tag === 'BODY') break;
+        var cs = (typeof window !== 'undefined' && window.getComputedStyle) ? window.getComputedStyle(n) : null;
+        var ox = cs ? String(cs.overflowX || cs.overflow || '') : '';
+        if((ox.indexOf('auto') >= 0 || ox.indexOf('scroll') >= 0)
+           && Number(n.scrollWidth) > Number(n.clientWidth) + 4) return true;
+      }catch(e){}
+      n = n.parentNode; depth++;
+    }
+    return false;
+  }
+  // v168: 여행 비서가 열린 상태에서 글자 입력칸·버튼 위 스와이프는 건드리지 않는다
+  function aiSwipeInputBlocked(node){
+    var n = node, depth = 0;
+    while(n && depth < 6){
+      try{
+        var tag = String(n.nodeName || '').toUpperCase();
+        if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'VIDEO' || tag === 'IFRAME') return true;
+        if(n.isContentEditable) return true;
+      }catch(e){}
+      n = n.parentNode; depth++;
+    }
+    return false;
   }
   function aiSwipeHasClass(node, name){
     try{
@@ -12893,6 +13156,7 @@ window.addEventListener('unhandledrejection', function(e){
     return false;
   }
   var aiSwipeArmed = false, aiSwipeFired = false;
+  var aiSwipeMode = 'open';                 // v168: 'open' = 메인에서 열기 · 'close' = 여행 비서에서 닫기
   var aiSwipeStartX = 0, aiSwipeStartY = 0, aiSwipeStartMs = 0;
   var aiSwipeLastX = 0, aiSwipeLastY = 0;   // v131: touchmove 로 마지막 좌표를 계속 적어 둔다
   // 터치 점 하나를 꺼낸다 (changedTouches → touches 순서, 없으면 null)
@@ -12913,11 +13177,17 @@ window.addEventListener('unhandledrejection', function(e){
       if(ev.touches.length < 1 || ev.touches.length > 2) return false;
       var t = ev.touches[0];
       if(!t) return false;
+      // v168: 여행 비서만 열려 있으면 왼쪽 스와이프로 닫을 수 있게 허용한다
+      var onlyAi = aiSwipeOnlyAssistantOpen();
+      if(onlyAi) aiSwipeMode = 'close';
+      else if(aiSwipeModalOpen()) return false;
+      else aiSwipeMode = 'open';
       if(aiSwipeBlockedByTarget(ev.target)) return false;
+      if(onlyAi && aiSwipeInputBlocked(ev.target)) return false;
+      if(aiSwipeScrollableX(ev.target)) return false;
       var w = 0;
       try{ w = window.innerWidth || 0; }catch(e){ w = 0; }
       if(aiSwipeEdgeBlocked(t.clientX, w)) return false;
-      if(aiSwipeModalOpen()) return false;
       aiSwipeStartX = Number(t.clientX) || 0;
       aiSwipeStartY = Number(t.clientY) || 0;
       aiSwipeLastX = aiSwipeStartX;
@@ -12936,8 +13206,14 @@ window.addEventListener('unhandledrejection', function(e){
     aiSwipeArmed = false;
     // v165: 블록을 떼어 시험하는 하네스에서도 터지지 않게 typeof 로 확인하고 부른다
     if(dir === 'left'){
-      if(typeof aiSwipeOpenAssistant === 'function') aiSwipeOpenAssistant();   // 오른쪽 → 왼쪽 = 🧳 여행 비서
+      // v168: 메인에서 왼쪽으로 밀면 여행 비서 열기 · 여행 비서에서 왼쪽으로 밀면 다시 닫기
+      if(aiSwipeMode === 'close'){
+        if(typeof closeAiModal === 'function'){ closeAiModal(); return 'close-assistant'; }
+        return '';
+      }
+      if(typeof aiSwipeOpenAssistant === 'function') aiSwipeOpenAssistant();
     }else if(dir === 'right'){
+      if(aiSwipeMode === 'close') return '';                                 // 여행 비서 안 오른쪽 스와이프는 그대로 둔다
       aiSwipeOpenVoice();                                                     // 왼쪽 → 오른쪽 = 🎙️ AI 음성 대화
     }else return '';
     return dir;
@@ -16993,11 +17269,46 @@ window.addEventListener('unhandledrejection', function(e){
     return taxiWeb(web);
   }
   // ---- 📸 예약 캡처 · 호텔 사진 → 목적지 주소 + 현지어 두 문장 ----
+  // v168: 도착지(기사님 나라) 언어 — 설정한 외국어(tl)가 우선, 그게 한국어·자동이면 나라 칩의 나라 언어
+  var TAXI_CC_LANG = { TH:'th', JP:'ja', VN:'vi', TW:'zh-TW', CN:'zh', PH:'tl', SG:'en', US:'en', EU:'en', KR:'ko' };
   function taxiSayLang(){
-    var c = 'en';
+    var c = '';
     try{ c = (typeof tl !== 'undefined' && tl && tl !== 'auto') ? tl
-              : ((typeof effectiveForeign === 'function') ? effectiveForeign() : 'en'); }catch(e){ c = 'en'; }
-    return String(c || 'en');
+              : ((typeof effectiveForeign === 'function') ? effectiveForeign() : 'en'); }catch(e){ c = ''; }
+    c = String(c || '');
+    if(!c || c === 'auto' || c === 'ko'){
+      var byCc = TAXI_CC_LANG[String(taxiCc || '').toUpperCase()] || '';
+      if(byCc) c = byCc;
+    }
+    if(!c || c === 'auto' || c === 'ko') c = 'en';
+    return c;
+  }
+  // AI 문장이 비어 있을 때도 도착지 언어로 기본 문장을 읽어 준다 (한국어가 나오지 않게)
+  var TAXI_DEFAULT_SAY = {
+    th:{ s1:'กรุณาพาไปที่นี่', s2:'เท่าไหร่ครับ/คะ? กรุณาเปิดมิเตอร์' },
+    en:{ s1:'Please take me here', s2:'How much is it? Please turn on the meter' },
+    ja:{ s1:'ここへ行ってください', s2:'いくらですか？メーターを入れてください' },
+    zh:{ s1:'请带我去这里', s2:'多少钱？请开计价器' },
+    'zh-TW':{ s1:'請帶我去這裡', s2:'多少錢？請開計價器' },
+    vi:{ s1:'Làm ơn đưa tôi đến đây', s2:'Bao nhiêu tiền? Làm ơn bật đồng hồ' },
+    tl:{ s1:'Pakiusap dalhin mo ako dito', s2:'Magkano po? Paki-on ang metro' },
+    es:{ s1:'Lléveme aquí', s2:'¿Cuánto es? Encienda el taxímetro' },
+    fr:{ s1:'Emmenez-moi ici', s2:'C’est combien ? Activez le compteur' },
+    de:{ s1:'Bitte fahren Sie mich hierhin', s2:'Wie viel kostet es? Bitte das Taxameter einschalten' },
+    ko:{ s1:'여기로 가 주세요', s2:'얼마예요? 미터기 켜 주세요' }
+  };
+  function taxiDefaultSay(lang){
+    var l = String(lang || 'en');
+    return TAXI_DEFAULT_SAY[l] || TAXI_DEFAULT_SAY[l.slice(0,2)] || TAXI_DEFAULT_SAY.en;
+  }
+  function taxiPhrase(e, n){
+    var x = e || (typeof taxiLast !== 'undefined' ? taxiLast : null);
+    var lang = taxiSayLang(), dflt = taxiDefaultSay(lang);
+    var s = '';
+    if(x){ s = String((n === 2 ? x.say2 : x.say1) || '').trim(); }
+    if(!s) s = (n === 2) ? dflt.s2 : (dflt.s1 + (x && x.addr ? ': ' + x.addr : ''));
+    if(n !== 2 && x && x.addr && s.indexOf(x.addr) < 0 && !x.say1) s = dflt.s1 + ': ' + x.addr;
+    return s;
   }
   function taxiShotPrompt(langName){
     return 'Read this hotel booking screenshot or hotel photo for a traveler who is about to take a taxi.\n'
@@ -17034,6 +17345,9 @@ window.addEventListener('unhandledrejection', function(e){
       var b = document.createElement('span'); b.className = 'taxisayko'; b.textContent = String(ko);
       el.appendChild(b);
     }
+    var p = document.createElement('span'); p.className = 'taxisayplay'; p.textContent = '🔊'; p.setAttribute('aria-hidden', 'true');
+    el.appendChild(p);
+    try{ el.setAttribute('aria-label', String(local || '') + ' · ' + (ko || '')); }catch(e){}
     return true;
   }
   function taxiPaintCard(){
@@ -17047,9 +17361,10 @@ window.addEventListener('unhandledrejection', function(e){
       return false;
     }
     if($('taxiDest')) $('taxiDest').textContent = '📍 ' + (e.place || e.addr) + ((e.place && e.addr) ? ' · ' + e.addr : '');
-    taxiSayBox('taxiSay1', '🚕 ' + (e.say1 || (taxiVt('taxiSay1', '여기로 가 주세요') + ': ' + e.addr)), taxiVt('taxiSay1', '여기로 가 주세요 · 기사님께 보여 주세요'));
-    taxiSayBox('taxiSay2', '💰 ' + (e.say2 || ''), taxiVt('taxiSay2', '얼마예요? 미터기 켜 주세요'));
-    if($('taxiSay2')) $('taxiSay2').hidden = !e.say2;
+    // v168: 표시·음성 모두 도착지 언어 문장으로 (AI 문장이 비면 도착지 언어 기본 문장)
+    taxiSayBox('taxiSay1', '🚕 ' + taxiPhrase(e, 1), taxiVt('taxiSay1', '여기로 가 주세요 · 기사님께 보여 주세요'));
+    taxiSayBox('taxiSay2', '💰 ' + taxiPhrase(e, 2), taxiVt('taxiSay2', '얼마예요? 미터기 켜 주세요'));
+    if($('taxiSay2')) $('taxiSay2').hidden = false;
     card.hidden = false;
     // v162: 주소를 읽었으면 카드 바로 아래에 지도 미리보기를 같이 띄운다
     if(typeof taxiMapPreview === 'function'){ try{ taxiMapPreview(e.addr || e.place); }catch(mapErr){} }
@@ -17123,8 +17438,9 @@ window.addEventListener('unhandledrejection', function(e){
       // v161: 목적지(호텔명)를 읽자마자 클립보드에 넣고 "붙여넣기 하세요" 배지를 띄운다
       try{ if(typeof taxiAutoCopy === 'function') taxiAutoCopy(e); }catch(eC){}
       taxiPaintHint();
+      // v168 추가 지시: 목소리는 처음에 자동으로 나오지 않는다 — 소리(🔊) 버튼을 눌렀을 때만
       var readOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(gen) : true;
-      if(readOk && e.say1){ try{ stopSpeak(); speakText(e.say1, lang, null, { duck:true }); }catch(err){} }
+      if(false && readOk){ /* 자동 읽기 없음 */ }
     }).catch(function(err){
       taxiBusy = false;
       if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR5){} }
@@ -17135,10 +17451,19 @@ window.addEventListener('unhandledrejection', function(e){
     });
     return true;
   }
+  // v168: '여기로 가 주세요' · '얼마예요? 미터기 켜 주세요' 문장 버튼 — 누르면 그 문장을 도착지 언어 목소리로
+  function taxiSpeakPart(n){
+    var e = taxiLast;
+    if(!e){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
+    var txt = taxiPhrase(e, n), lang = taxiSayLang();
+    if(!txt) return false;
+    try{ stopSpeak(); speakText(txt, lang, null, { duck:true }); }catch(err){ return false; }
+    return true;
+  }
   function taxiSpeech(){
     var e = taxiLast;
-    if(!e || (!e.say1 && !e.say2)){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
-    var txt = [e.say1, e.say2].join('\n');
+    if(!e){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
+    var txt = taxiPhrase(e, 1) + '\n' + taxiPhrase(e, 2);
     try{ stopSpeak(); speakText(txt, taxiSayLang(), null, { duck:true }); }catch(err){ return false; }
     return true;
   }
@@ -17186,13 +17511,15 @@ window.addEventListener('unhandledrejection', function(e){
   if($('taxiShotInput')) $('taxiShotInput').addEventListener('change', function(){
     if(this.files && this.files[0]) taxiAttach(this.files[0]);
   });
-  if($('taxiBigBtn')) $('taxiBigBtn').addEventListener('click', taxiBigShow);
+  // v168: 크게보기(#taxiBigBtn) · 녹색 지도열기(#taxiMapBtn) 버튼은 없앴다
   if($('taxiSpeakBtn')) $('taxiSpeakBtn').addEventListener('click', taxiSpeech);
-  if($('taxiMapBtn')) $('taxiMapBtn').addEventListener('click', taxiMap);
+  if($('taxiSay1')) $('taxiSay1').addEventListener('click', function(){ taxiSpeakPart(1); });
+  if($('taxiSay2')) $('taxiSay2').addEventListener('click', function(){ taxiSpeakPart(2); });
   try{
     window.jbTaxi = { open:taxiOpen, close:taxiClose, paint:taxiPaint, cc:function(){ return taxiCc; },
       appsHTML:taxiAppsHTML, chipsHTML:taxiChipsHTML, normalize:taxiNormalizeCc, launch:taxiLaunch,
-      parse:taxiParse, prompt:taxiShotPrompt, installed:taxiInstalled };
+      parse:taxiParse, prompt:taxiShotPrompt, installed:taxiInstalled,
+      setLast:function(e){ taxiLast = e; try{ taxiPaintCard(); }catch(err){} return true; } };
   }catch(e){}
   /* ==== /v158 🚕 택시 ==== */
 
@@ -17246,10 +17573,14 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return taxiMapHide();
   }
+  // v168: '지도열기' — 지도(#mapDrawer)를 열고 출발지(현재 위치/오늘 동선) → 목적지 거리를 계산해 보여 준다
   function taxiMapFull(){
     var q = taxiMapQ || taxiMapTarget(taxiLast);
     if(!q){ toast('먼저 예약 캡처를 불러와 주세요'); return false; }
-    try{ return !!aiOpenMap(q, 1500); }catch(err){ return false; }
+    var opened = false;
+    try{ opened = !!aiOpenMap(q, 1500); }catch(err){ opened = false; }
+    try{ if(typeof jbTaxiMapDistance === 'function') jbTaxiMapDistance(q); }catch(err2){}
+    return opened;
   }
   if($('taxiMapFullBtn')) $('taxiMapFullBtn').addEventListener('click', taxiMapFull);
   /* ==== /v162 🗺️ 택시 지도 미리보기 ==== */
@@ -18590,6 +18921,10 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ---- 열기·닫기 연결 ---- */
   try{
+    // v168: 맨 밑 줄 📷 카메라 — 카메라로 찍어 바로 번역(#camInput)을 연다
+    if(v159El('camHandle')) v159El('camHandle').addEventListener('click', function(){
+      try{ if(camInput){ camInput.value = ''; camInput.click(); } else toast('카메라를 열 수 없어요'); }catch(e){}
+    });
     if(v159El('padHandle')) v159El('padHandle').addEventListener('click', function(){ padOpen(); });
     if(v159El('recHandle')) v159El('recHandle').addEventListener('click', function(){ recOpen(); });
     if(v159El('padCloseBtn')) v159El('padCloseBtn').addEventListener('click', function(){ padClose(); });
@@ -18921,7 +19256,31 @@ window.addEventListener('unhandledrejection', function(e){
     return 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat)
       + '&longitude=' + encodeURIComponent(lon)
       + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
-      + '&daily=temperature_2m_max,temperature_2m_min,weather_code&wind_speed_unit=ms&timezone=auto&forecast_days=4';
+      + '&hourly=temperature_2m,weather_code'
+      + '&daily=temperature_2m_max,temperature_2m_min,weather_code&wind_speed_unit=ms&timezone=auto&forecast_days=7';
+  }
+  // v168: 요일 이름 (앱 언어 7개국) — 주간 날씨 카드용
+  var HUB_WX_DOW = {
+    ko:['일','월','화','수','목','금','토'],
+    en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    ja:['日','月','火','水','木','金','土'],
+    zh:['周日','周一','周二','周三','周四','周五','周六'],
+    th:['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],
+    vi:['CN','T2','T3','T4','T5','T6','T7'],
+    es:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
+  };
+  function v163WxDowName(dow){
+    var L = v163UiLang();
+    var arr = HUB_WX_DOW[L] || HUB_WX_DOW.en;
+    var n = Number(dow);
+    if(!isFinite(n) || n < 0 || n > 6) n = 0;
+    return arr[n];
+  }
+  function v163WxDateDow(dateStr){
+    var p = String(dateStr || '').split('-');
+    if(p.length < 3) return 0;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? 0 : d.getDay();
   }
   function v163WxNum(n, digits){
     var x = Number(n);
@@ -18953,17 +19312,32 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function v163WxParse(d){
     if(!d || !d.current) return null;
-    var c = d.current, dl = d.daily || {};
+    var c = d.current, dl = d.daily || {}, hl = d.hourly || {};
     var dts = dl.time || [], dmx = dl.temperature_2m_max || [], dmn = dl.temperature_2m_min || [],
         dcd = dl.weather_code || [];
+    // v168: 주간 날씨 — 오늘부터 7일 (요일별 최저/최고·아이콘)
     var days = [];
-    for(var i = 1; i < dts.length && days.length < 3; i++){
-      days.push({ date:String(dts[i] || ''), max:dmx[i], min:dmn[i], code:dcd[i] });
+    for(var i = 0; i < dts.length && days.length < 7; i++){
+      days.push({ date:String(dts[i] || ''), dow:v163WxDateDow(dts[i]), max:dmx[i], min:dmn[i], code:dcd[i] });
+    }
+    // v168: 시간별 날씨 — 지금 시각부터 앞으로 12시간 (시간대별 기온·아이콘)
+    var hts = hl.time || [], htemp = hl.temperature_2m || [], hcode = hl.weather_code || [];
+    var ctime = String(c.time || ''), curHour = ctime ? ctime.slice(0, 13) : '';
+    var start = 0;
+    if(curHour){
+      for(var j = 0; j < hts.length; j++){
+        if(String(hts[j] || '').slice(0, 13) >= curHour){ start = j; break; }
+      }
+    }
+    var hours = [];
+    for(var k = start; k < hts.length && hours.length < 12; k++){
+      var ht = String(hts[k] || '');
+      hours.push({ time:ht, hour:ht.slice(11, 16), temp:htemp[k], code:hcode[k] });
     }
     return {
       temp:c.temperature_2m, feels:c.apparent_temperature, humid:c.relative_humidity_2m,
-      wind:c.wind_speed_10m, code:c.weather_code,
-      max:dmx[0], min:dmn[0], days:days,
+      wind:c.wind_speed_10m, code:c.weather_code, curTime:ctime,
+      max:dmx[0], min:dmn[0], days:days, hours:hours,
       off:Number(d.utc_offset_seconds || 0), tz:String(d.timezone || '')
     };
   }
@@ -19022,15 +19396,32 @@ window.addEventListener('unhandledrejection', function(e){
         ].join(' · ');
       }
       if($('weatherToday')) $('weatherToday').textContent = v163F('wxToday', { x: v163WxDeg(e.max), n: v163WxDeg(e.min) }, '오늘 {x} / {n}');
+      // v168: 위 = 주간 날씨, 아래 = 시간별 날씨 (언어를 바꿔도 다시 칠한다)
+      if($('weatherWeekTitle')) $('weatherWeekTitle').textContent = v163T('wxWeekTitle', '📅 주간 날씨');
+      if($('weatherHourTitle')) $('weatherHourTitle').textContent = v163T('wxHourTitle', '🕐 시간별 날씨');
       if($('weatherDays')){
-        var h = '<div class="wxday"><b>' + v163Esc(v163T('wxDays', '3일 예보')) + '</b></div>';
+        var h = '';
         for(var i = 0; i < (e.days || []).length; i++){
-          var d = e.days[i], md = String(d.date || '').split('-');
-          var lab = (md.length >= 3) ? (Number(md[1]) + '/' + Number(md[2])) : String(d.date || '');
-          h += '<div class="wxday"><b>' + v163Esc(lab) + '</b><span>' + v163WxIcon(d.code) + '</span>'
-            + '<span>' + v163WxDeg(d.max) + ' / ' + v163WxDeg(d.min) + '</span></div>';
+          var d = e.days[i];
+          var lab = v163WxDowName(d.dow);
+          h += '<div class="wxday' + (i === 0 ? ' today' : '') + '"><b>' + v163Esc(lab) + '</b>'
+            + '<span class="wxicon">' + v163WxIcon(d.code) + '</span>'
+            + '<span class="wxtemp"><span class="hi">' + v163WxDeg(d.max) + '</span>'
+            + '<span class="lo">' + v163WxDeg(d.min) + '</span></span></div>';
         }
         $('weatherDays').innerHTML = h;
+      }
+      if($('weatherHours')){
+        var hh = '';
+        for(var q = 0; q < (e.hours || []).length; q++){
+          var hr = e.hours[q];
+          var hlab = (q === 0) ? v163T('wxNow', '지금') : String(hr.hour || '');
+          hh += '<div class="wxhour' + (q === 0 ? ' now' : '') + '">'
+            + '<span class="wxht">' + v163Esc(hlab) + '</span>'
+            + '<span class="wxicon">' + v163WxIcon(hr.code) + '</span>'
+            + '<span class="wxhdeg">' + v163WxDeg(hr.temp) + '</span></div>';
+        }
+        $('weatherHours').innerHTML = hh;
       }
     }
     v163WxClockPaint();
@@ -19629,9 +20020,32 @@ window.addEventListener('unhandledrejection', function(e){
     var n = v166FlightNorm(raw);
     return n ? ('https://www.google.com/search?q=' + n + '+flight+status') : '';
   }
+  // v168: FlightAware 는 ICAO 3자리 항공사 코드를 쓴다 (KE651 → KAL651)
+  var V166_IATA_ICAO = {
+    KE:'KAL', OZ:'AAR', '7C':'JJA', LJ:'JNA', TW:'TWB', BX:'ABL', ZE:'ESR', RS:'ASV', YP:'APZ', RF:'EOK',
+    TG:'THA', FD:'AIQ', WE:'THD', DD:'NOK', SL:'TLM', VZ:'TVJ', SQ:'SIA', TR:'TGW', NH:'ANA', JL:'JAL',
+    MM:'APJ', GK:'JJP', ZG:'TZP', CX:'CPA', HX:'CRK', UO:'HKE', CI:'CAL', BR:'EVA', JX:'SJX', IT:'TTW',
+    VN:'HVN', VJ:'VJC', QH:'BAV', PR:'PAL', '5J':'CEB', Z2:'APG', CA:'CCA', MU:'CES', CZ:'CSN', HU:'CHH',
+    MF:'CXA', '3U':'CSC', FM:'CSH', HO:'DKH', '9C':'CQH', AK:'AXM', D7:'XAX', MH:'MAS', OD:'MXD', GA:'GIA',
+    ID:'BTK', QZ:'AWQ', AA:'AAL', DL:'DAL', UA:'UAL', HA:'HAL', AC:'ACA', AS:'ASA', B6:'JBU', WN:'SWA',
+    AF:'AFR', KL:'KLM', LH:'DLH', BA:'BAW', LX:'SWR', OS:'AUA', AZ:'ITY', IB:'IBE', AY:'FIN', SK:'SAS',
+    TK:'THY', EK:'UAE', QR:'QTR', EY:'ETD', QF:'QFA', JQ:'JST', NZ:'ANZ'
+  };
+  function v166FlightIcao(raw){
+    var n = v166FlightNorm(raw);
+    if(!n) return '';
+    var m = n.match(/^([A-Z0-9]{2,3})(\d{1,4}[A-Z]?)$/);
+    if(!m) return n;
+    var c2 = n.slice(0, 2), rest2 = n.slice(2);
+    if(V166_IATA_ICAO[c2] && /^\d{1,4}[A-Z]?$/.test(rest2)) return V166_IATA_ICAO[c2] + rest2;
+    var c3 = n.slice(0, 3), rest3 = n.slice(3);
+    if(/^[A-Z]{3}$/.test(c3) && /^\d{1,4}[A-Z]?$/.test(rest3)) return c3 + rest3;
+    return n;
+  }
   function v166FlightAwareUrl(raw){
     var n = v166FlightNorm(raw);
-    return n ? ('https://www.flightaware.com/live/flight/' + n) : '';
+    if(!n) return '';
+    return 'https://ko.flightaware.com/live/flight/' + v166FlightIcao(n);
   }
 
   // ---- ② 칸 · 버튼 (티켓 판독 · 직접 입력 · 위젯이 같이 쓴다) ----
@@ -19661,6 +20075,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v166FlightSet(raw, typedHint){
     var n = v166FlightNorm(raw);
     v166FlightCur = n;
+    try{ if(typeof v168FlightCardHide === 'function') v168FlightCardHide(); }catch(eC){}
     if(n){
       var i = v166El('airportFlightInput');
       if(i){ try{ if(i.value !== n) i.value = n; }catch(e){} }
@@ -19692,6 +20107,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v166FlightBad(){
     var t = v166T('apFxBad', '편명을 확인해 주세요 (예: KE651)');
     v166FlightCur = '';
+    try{ if(typeof v168FlightCardHide === 'function') v168FlightCardHide(); }catch(eC){}
     v166SetHidden('airportFlightGoogleBtn', true);
     v166SetHidden('airportFlightAwareBtn', true);
     v166FlightNote(t);
@@ -19699,10 +20115,11 @@ window.addEventListener('unhandledrejection', function(e){
     try{ var i = v166El('airportFlightInput'); if(i && i.focus) i.focus(); }catch(e2){}
     return false;
   }
-  /** 🔍 조회 — 칸의 편명으로 Google 실시간 지연·게이트 */
+  /** 🔍 조회 — v168: 외부 구글 웹으로 나가지 않고 앱 안 항공편 카드로 보여 준다 (실패 시 아래 링크 폴백) */
   function v166FlightGo(){
     var n = v166FlightSet(v166FlightInputValue(), false);
     if(!n) return v166FlightBad();
+    if(typeof v168FlightFetch === 'function'){ v168FlightFetch(n); return true; }
     return v166Open(v166FlightGoogleUrl(n));
   }
   /** ✈️ FlightAware 상세 운항 */
@@ -19718,6 +20135,141 @@ window.addEventListener('unhandledrejection', function(e){
     if(!n) return v166FlightBad();
     return v166Open(v166FlightGoogleUrl(n));
   }
+
+  /* ---- v168 ✈️ 항공편 결과 카드 (AI_PROXY_URL ?flight=) ---- */
+  var v168FlightSeq = 0, v168FlightAwareUrl = '';
+  function v168FlightCardHide(){
+    var c = v166El('airportFlightCard');
+    if(c){ try{ c.hidden = true; }catch(e){} }
+    return true;
+  }
+  function v168FlightText(id, t){ var e = v166El(id); if(e){ try{ e.textContent = (t == null ? '' : String(t)); }catch(e1){} } return e; }
+  function v168FlightShow(id, h){ var e = v166El(id); if(e){ try{ e.hidden = !!h; }catch(e1){} } return e; }
+  function v168FltT(key, dflt, vars){
+    var s = v166T(key, dflt);
+    if(vars){
+      for(var k in vars){ if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k])); }
+    }
+    return s;
+  }
+  function v168FlightTime(iso, tz){
+    if(iso == null || iso === '') return '—';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return String(iso);
+    function fmt(z){
+      var o = { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false };
+      if(z) o.timeZone = z;
+      return new Intl.DateTimeFormat('ko-KR', o).format(d);
+    }
+    try{ return fmt(tz || ''); }catch(e){ try{ return fmt(''); }catch(e2){ return String(iso); } }
+  }
+  function v168FlightEte(v){
+    if(v == null || v === '') return '';
+    var mins = NaN;
+    if(typeof v === 'number' && isFinite(v)){
+      mins = (v > 24 * 60) ? Math.round(v / 60) : Math.round(v);
+    }else{
+      var s = String(v).trim();
+      var m = s.match(/^PT(?:(\d+)H)?(?:(\d+)M)?/i);
+      if(m && (m[1] || m[2])) mins = parseInt(m[1] || '0', 10) * 60 + parseInt(m[2] || '0', 10);
+      else if(/^\d+$/.test(s)){ var num = parseInt(s, 10); mins = (num > 24 * 60) ? Math.round(num / 60) : num; }
+      else return s;
+    }
+    if(!isFinite(mins) || mins <= 0) return '';
+    var h = Math.floor(mins / 60), mm = mins % 60;
+    return h ? (h + 'h' + (mm ? ' ' + mm + 'm' : '')) : (mm + 'm');
+  }
+  function v168FlightTg(part){
+    var p = part || {}, a = [];
+    if(p.terminal != null && String(p.terminal).trim() !== ''){
+      var t = String(p.terminal).trim();
+      a.push(/^\d+$/.test(t) ? ('T' + t) : t);
+    }
+    if(p.gate != null && String(p.gate).trim() !== '') a.push(String(p.gate).trim());
+    return a.length ? a.join(' · ') : '—';
+  }
+  function v168FlightRender(data, n){
+    var card = v166El('airportFlightCard');
+    if(!card || !data) return false;
+    var orig = data.origin || {}, dest = data.destination || {};
+    var gd = data.gateDepartureTimes || {}, ga = data.gateArrivalTimes || {};
+    var iata = String(data.iata || n || v166FlightCur || '');
+    var icao = String(data.icao || '');
+    v168FlightText('afcFlightNo', iata + (icao && icao !== iata ? ' · ' + icao : ''));
+    v168FlightText('afcOrigCode', orig.iata || '—');
+    v168FlightText('afcOrigName', orig.friendlyName || '');
+    v168FlightText('afcDestCode', dest.iata || '—');
+    v168FlightText('afcDestName', dest.friendlyName || '');
+    var badge = v166El('afcBadge'), bcls = 'ontime', btext = '';
+    var sched = Date.parse(gd.scheduled), est = Date.parse(gd.estimated || gd.actual || '');
+    var delayMin = (isFinite(sched) && isFinite(est)) ? Math.round((est - sched) / 60000) : 0;
+    if(data.cancelled){ bcls = 'cancel'; btext = v168FltT('afcCancelled', '결항'); }
+    else if(data.diverted){ bcls = 'delay'; btext = v168FltT('afcDiverted', '회항'); }
+    else if(delayMin > 15){ bcls = 'delay'; btext = v168FltT('afcDelayed', '지연') + ' +' + delayMin + 'm'; }
+    else { bcls = 'ontime'; btext = v168FltT('afcOnTime', '정시 출발'); }
+    if(badge){ try{ badge.className = 'afc-badge ' + bcls; badge.textContent = btext; }catch(eB){} }
+    v168FlightText('afcDepSch', v168FlightTime(gd.scheduled, orig.tz));
+    v168FlightText('afcDepEst', v168FlightTime(gd.estimated, orig.tz));
+    if(gd.actual){ v168FlightShow('afcDepActRow', false); v168FlightText('afcDepAct', v168FlightTime(gd.actual, orig.tz)); }
+    else v168FlightShow('afcDepActRow', true);
+    v168FlightText('afcArrSch', v168FlightTime(ga.scheduled, dest.tz));
+    v168FlightText('afcArrEst', v168FlightTime(ga.estimated, dest.tz));
+    if(ga.actual){ v168FlightShow('afcArrActRow', false); v168FlightText('afcArrAct', v168FlightTime(ga.actual, dest.tz)); }
+    else v168FlightShow('afcArrActRow', true);
+    v168FlightText('afcDepTg', v168FlightTg(orig));
+    v168FlightText('afcDestTg', v168FlightTg(dest));
+    var eteTx = v168FlightEte(data.ete);
+    v168FlightText('afcEte', eteTx ? v168FltT('afcEte', '비행시간 {v}', { v: eteTx }) : '');
+    v168FlightText('afcStatusNote', (data.cancelled || data.diverted) ? btext : '');
+    v168FlightAwareUrl = (typeof data.flightAwareUrl === 'string' && /^https:\/\//i.test(data.flightAwareUrl))
+      ? data.flightAwareUrl : v166FlightAwareUrl(iata);
+    v166SetHidden('airportFlightGoogleBtn', true);
+    v166SetHidden('airportFlightAwareBtn', true);
+    v166FlightNote(iata + ' · ' + btext);
+    try{ card.hidden = false; }catch(eC){}
+    return true;
+  }
+  function v168FlightFetch(n){
+    if(!n) return false;
+    var seq = ++v168FlightSeq;
+    v168FlightCardHide();
+    v168FlightAwareUrl = v166FlightAwareUrl(n);
+    v166FlightNote(n + ' · ' + v168FltT('afcLoading', '항공편 정보를 불러오고 있어요…'));
+    var base = (typeof AI_PROXY_URL !== 'undefined' && AI_PROXY_URL) ? String(AI_PROXY_URL)
+                                                               : 'https://june-bee-ai.junseongwon544.workers.dev';
+    var url = base.replace(/\/+$/, '') + '/?flight=' + encodeURIComponent(n);
+    function fail(){
+      if(seq !== v168FlightSeq) return;
+      v168FlightCardHide();
+      v166SetHidden('airportFlightGoogleBtn', false);
+      v166SetHidden('airportFlightAwareBtn', false);
+      v166FlightNote(n + ' · ' + v168FltT('afcFail', '실시간 정보를 불러오지 못했어요 · 아래 Google / FlightAware 링크로 확인해 주세요'));
+    }
+    if(typeof v164Online === 'function' && !v164Online()){ fail(); return false; }
+    if(typeof fetch !== 'function'){ fail(); return false; }
+    var done = false;
+    function finishFail(){ if(done) return; done = true; fail(); }
+    var guard = setTimeout(function(){ finishFail(); }, 12000);
+    try{
+      fetch(url, { method:'GET', headers:{ 'Accept':'application/json' } }).then(function(res){
+        return res ? res.json() : null;
+      }).then(function(j){
+        clearTimeout(guard);
+        if(done) return;
+        done = true;
+        if(seq !== v168FlightSeq) return;
+        if(!j || j.ok !== true || !j.origin || !j.destination){ fail(); return; }
+        v168FlightRender(j, n);
+      }).catch(function(){ clearTimeout(guard); finishFail(); });
+    }catch(e){ clearTimeout(guard); finishFail(); }
+    return true;
+  }
+  v166Wire('airportFlightAwareMapBtn', 'click', function(){
+    var n = v166FlightCur || v166FlightNorm(v166FlightInputValue());
+    var u = v168FlightAwareUrl || (n ? v166FlightAwareUrl(n) : '');
+    if(!u) return false;
+    return v166Open(u);
+  });
 
   // ---- ③ 홈 화면 위젯 ✈️ 공항 · 비행기 → 이 창 ----
   var V166_WIDGET_TRIES = 24;              // 앱이 페이지보다 먼저 부를 수 있다 — 250ms 씩 24번(6초)
@@ -19745,8 +20297,11 @@ window.addEventListener('unhandledrejection', function(e){
   try{ window.jbWidgetOpenAirport = function(){ return v166WidgetOpenAirport(0); }; }catch(e){}
   try{
     window.v166FlightNorm = v166FlightNorm;
+    window.v166FlightIcao = v166FlightIcao;
     window.v166FlightGoogleUrl = v166FlightGoogleUrl;
     window.v166FlightAwareUrl = v166FlightAwareUrl;
+    window.v168FlightFetch = v168FlightFetch;
+    window.v168FlightRender = v168FlightRender;
     window.v166FlightSet = v166FlightSet;
     window.v166FlightPaint = v166FlightPaint;
     window.v166FlightRepaint = v166FlightRepaint;
@@ -19774,6 +20329,207 @@ window.addEventListener('unhandledrejection', function(e){
   });
   /* ==== /v166 내 비행기 ==== */
 
+  /* ==== v168 공지사항 · 택시 지도열기 거리 ====
+     tests/v168_ui_taxi_assistant.py 가 이 블록을 그대로 실행해 검사한다.
+       ① 상단 📢 공지 아이콘(#topNoticeBtn) → 공지사항 모달(#noticeModal)
+       ② 택시 '지도열기'(#taxiMapFullBtn) → 지도 드로어 + 출발지(현재 위치/오늘 동선) → 목적지 거리 카드(#mapDistBox)
+          · Haversine 직선거리 · 도로 약 1.3배 추정 · 택시 약 25km/h 기준 소요 시간
+          · 위치 권한이 없거나 GPS 실패 시 오늘 동선 마지막 지점으로, 둘 다 없으면 안내
+          · 목적지 좌표는 Nominatim 검색으로 지오코딩 (실패 시 안내) */
+  function v168El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function v168T(key, dflt){ return (typeof v160T === 'function') ? v160T(key, dflt) : (dflt == null ? key : dflt); }
+  function v168F(key, vars, dflt){ return (typeof v160F === 'function') ? v160F(key, vars, dflt) : (dflt == null ? key : dflt); }
+
+  /* ---- 🤖 카메라·앨범·라이브 화면 맨 위 반투명 유리 AI 체험 안내 (#aiGlassBanner) ----
+     · 본인 API 키를 연결하기 전까지 · #photoBox(사진 번역) · #photoFullModal · #liveFullModal(라이브) · #menuFullModal
+     · 문구는 여행 비서 안 #aiTrialBanner 와 같은 aiTrialBannerText(now) · 누르면 무료 Gemini 키 연결 창 */
+  function v168GlassScreenOpen(){
+    var ids = ['photoBox', 'photoFullModal', 'liveFullModal', 'menuFullModal'];
+    for(var i = 0; i < ids.length; i++){
+      var e = v168El(ids[i]);
+      if(e && !e.hidden) return true;
+    }
+    return false;
+  }
+  function paintAiGlassBanner(now){
+    var g = v168El('aiGlassBanner'), tx = v168El('aiGlassBannerTx');
+    if(!g) return '';
+    var own = false;
+    try{ own = (typeof jbAiHasOwnKey === 'function') && jbAiHasOwnKey(); }catch(e){ own = false; }
+    if(own){ if(!g.hidden) g.hidden = true; return ''; }
+    if(!v168GlassScreenOpen()){ if(!g.hidden) g.hidden = true; return ''; }
+    var t = '';
+    try{ t = (typeof aiTrialBannerText === 'function') ? aiTrialBannerText(now) : ''; }catch(e2){ t = ''; }
+    if(!t){ if(!g.hidden) g.hidden = true; return ''; }
+    if(tx){ if(tx.textContent !== t) tx.textContent = t; }
+    else if(g.textContent !== t) g.textContent = t;
+    if(g.hidden) g.hidden = false;
+    return t;
+  }
+  (function(){
+    var g = v168El('aiGlassBanner');
+    if(g && g.addEventListener) g.addEventListener('click', function(){
+      try{ if(typeof aiConnectOpen === 'function') aiConnectOpen(false); }catch(e){}
+    });
+    try{
+      if(typeof MutationObserver !== 'undefined' && document.body){
+        var obs = new MutationObserver(function(){ try{ paintAiGlassBanner(); }catch(e){} });
+        obs.observe(document.body, { attributes:true, attributeFilter:['hidden'], subtree:true });
+      }
+    }catch(e){}
+    try{ paintAiGlassBanner(); }catch(e){}
+  })();
+  try{ window.jbAiGlassBanner = { paint: paintAiGlassBanner, screenOpen: v168GlassScreenOpen }; }catch(e){}
+
+  /* ---- 📢 공지사항 모달 ---- */
+  function noticeOpen(){ var m = v168El('noticeModal'); if(!m) return false; m.hidden = false; return true; }
+  function noticeClose(){ var m = v168El('noticeModal'); if(!m) return false; m.hidden = true; return true; }
+  (function(){
+    var b = v168El('topNoticeBtn'), m = v168El('noticeModal');
+    if(b && b.addEventListener) b.addEventListener('click', noticeOpen);
+    if(m && m.addEventListener) m.addEventListener('click', function(e){ if(e && e.target === m) noticeClose(); });
+    ['noticeCloseTop', 'noticeCloseBtn'].forEach(function(id){
+      var c = v168El(id); if(c && c.addEventListener) c.addEventListener('click', noticeClose);
+    });
+    try{ document.addEventListener('keydown', function(e){ if(e && e.key === 'Escape' && !m.hidden) noticeClose(); }); }catch(e){}
+  })();
+
+  /* ---- 🚕 택시 지도열기: 목적지까지 거리 ---- */
+  function jbHaversineM(lat1, lon1, lat2, lon2){
+    var R = 6371000, rad = Math.PI / 180;
+    var la1 = Number(lat1), lo1 = Number(lon1), la2 = Number(lat2), lo2 = Number(lon2);
+    if(!isFinite(la1) || !isFinite(lo1) || !isFinite(la2) || !isFinite(lo2)) return NaN;
+    var dLat = (la2 - la1) * rad, dLon = (lo2 - lo1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+          + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  function jbDistText(m){
+    var x = Number(m);
+    if(!isFinite(x)) return '';
+    if(x < 1000) return v168F('mapDistM', { v: String(Math.round(x)) }, '약 ' + Math.round(x) + 'm');
+    return v168F('mapDistKm', { v: (x / 1000).toFixed(1) }, '약 ' + (x / 1000).toFixed(1) + 'km');
+  }
+  function jbTaxiDistPaint(main, sub){
+    var box = v168El('mapDistBox'), m = v168El('mapDistMain'), s = v168El('mapDistSub');
+    if(!box) return false;
+    box.hidden = false;
+    if(m) m.textContent = String(main == null ? '' : main);
+    if(s) s.textContent = String(sub == null ? '' : sub);
+    return true;
+  }
+  var jbTaxiDistSeq = 0;
+  function jbTaxiGeocode(q, cb){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query || typeof fetch !== 'function'){ if(cb) cb(null); return; }
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko,en&q=' + encodeURIComponent(query);
+    var done = false;
+    function finish(r){ if(done) return; done = true; if(cb) cb(r); }
+    var guard = setTimeout(function(){ finish(null); }, 8000);
+    try{
+      fetch(url, { method:'GET', headers:{ 'Accept':'application/json' } }).then(function(res){
+        if(!res || !res.ok) return null;
+        return res.json();
+      }).then(function(arr){
+        clearTimeout(guard);
+        var first = (arr && arr.length) ? arr[0] : null;
+        var lat = first ? Number(first.lat) : NaN, lon = first ? Number(first.lon) : NaN;
+        if(isFinite(lat) && isFinite(lon)) finish({ lat:lat, lon:lon, name:String(first.display_name || query) });
+        else finish(null);
+      }).catch(function(){ clearTimeout(guard); finish(null); });
+    }catch(e){ clearTimeout(guard); finish(null); }
+  }
+  function jbTaxiOrigin(cb){
+    var done = false;
+    function finish(r){ if(done) return; done = true; if(cb) cb(r); }
+    function fallbackTrip(){
+      try{
+        if(typeof JB139 !== 'undefined' && JB139 && typeof JB139.day === 'function'){
+          var pts = JB139.day();
+          if(pts && pts.length){ var p = pts[pts.length - 1]; finish({ lat:Number(p.lat), lon:Number(p.lon), src:'trip' }); return; }
+        }
+      }catch(e){}
+      finish(null);
+    }
+    var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
+    if(!g || typeof g.getCurrentPosition !== 'function'){ fallbackTrip(); return; }
+    var guard = setTimeout(function(){ finish(null); }, 8500);
+    try{
+      g.getCurrentPosition(function(pos){
+        clearTimeout(guard);
+        var c = pos && pos.coords;
+        if(c && isFinite(Number(c.latitude)) && isFinite(Number(c.longitude))){
+          try{ if(typeof tripTrackPos === 'function') tripTrackPos(pos); }catch(eT){}
+          finish({ lat:Number(c.latitude), lon:Number(c.longitude), src:'gps' });
+        }else fallbackTrip();
+      }, function(){ clearTimeout(guard); fallbackTrip(); },
+      { enableHighAccuracy:false, timeout:8000, maximumAge:120000 });
+    }catch(e2){ clearTimeout(guard); fallbackTrip(); }
+  }
+  function jbTaxiMapDistance(q){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query) return false;
+    var seq = ++jbTaxiDistSeq;
+    jbTaxiDistPaint(v168T('mapDistCalc', '📏 목적지까지 거리를 계산하고 있어요…'), '');
+    function stale(){ return seq !== jbTaxiDistSeq; }
+    jbTaxiGeocode(query, function(dest){
+      if(stale()) return;
+      if(!dest){
+        jbTaxiDistPaint(v168T('mapDistDestFail', '📍 목적지 위치를 찾지 못했어요 · 지도에서 직접 확인해 주세요'), '');
+        return;
+      }
+      jbTaxiOrigin(function(origin){
+        if(stale()) return;
+        if(!origin){
+          jbTaxiDistPaint(v168T('mapDistOriginFail', '📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 오늘 동선을 기록하면 거리를 보여 드려요'), '');
+          return;
+        }
+        var straight = jbHaversineM(origin.lat, origin.lon, dest.lat, dest.lon);
+        if(!isFinite(straight)){
+          jbTaxiDistPaint(v168T('mapDistDestFail', '📍 목적지 위치를 찾지 못했어요 · 지도에서 직접 확인해 주세요'), '');
+          return;
+        }
+        var road = straight * 1.3;                      // 실제 도로는 직선보다 길어서 약 1.3배로 추정
+        var mins = Math.max(1, Math.round(road / 1000 / 25 * 60));   // 시내 택시 평균 약 25km/h
+        var mainTx = v168F('mapDistMainF', { d: jbDistText(straight) }, '📏 출발지 → 목적지 · 직선 ' + jbDistText(straight));
+        var subTx = origin.src === 'trip'
+          ? v168F('mapDistSubTripF', { r: jbDistText(road), t: String(mins) }, '🚕 도로 약 ' + jbDistText(road) + ' (추정) · 택시 약 ' + mins + '분 · 출발: 오늘 동선 마지막 지점')
+          : v168F('mapDistSubGpsF', { r: jbDistText(road), t: String(mins) }, '🚕 도로 약 ' + jbDistText(road) + ' (추정) · 택시 약 ' + mins + '분 · 출발: 지금 내 위치');
+        jbTaxiDistPaint(mainTx, subTx);
+        try{
+          var link = v168El('mapExtLink');
+          if(link && link.setAttribute){
+            link.setAttribute('href', 'https://www.google.com/maps/dir/?api=1&origin=' + origin.lat.toFixed(5) + ',' + origin.lon.toFixed(5)
+              + '&destination=' + dest.lat.toFixed(5) + ',' + dest.lon.toFixed(5) + '&travelmode=driving&dir_action=navigate');
+          }
+        }catch(eL){}
+      });
+    });
+    return true;
+  }
+  try{
+    window.jbTaxiMap = {
+      open: taxoMapOpen, distance: jbTaxiMapDistance, haversine: jbHaversineM,
+      format: jbDistText, geocode: jbTaxiGeocode, origin: jbTaxiOrigin,
+      paint: jbTaxiDistPaint, text: taxiPhrase, lang: taxiSayLang
+    };
+  }catch(e){}
+  function taxoMapOpen(q){ try{ return !!aiOpenMap(q, 1500); }catch(e){ return false; } }
+
+  // 지도 드로어를 닫거나 일반 지도로 열 때는 거리 카드를 접는다
+  (function(){
+    var box = v168El('mapDistBox');
+    function hide(){ if(box) box.hidden = true; }
+    var mc = v168El('mapCloseBtn'); if(mc && mc.addEventListener) mc.addEventListener('click', hide);
+    var mt = v168El('mapToggleBtn'); if(mt && mt.addEventListener) mt.addEventListener('click', hide);
+    var ms = v168El('mapSearchBtn'); if(ms && ms.addEventListener) ms.addEventListener('click', hide);
+  })();
+
+  try{
+    window.jbNotice = { open: noticeOpen, close: noticeClose };
+    window.jbTaxiSay = { phrase: taxiPhrase, lang: taxiSayLang, speakPart: taxiSpeakPart, speech: taxiSpeech };
+  }catch(e){}
+  /* ==== /v168 공지사항 · 택시 지도열기 거리 ==== */
 
 })();
 </script>

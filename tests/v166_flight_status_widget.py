@@ -141,7 +141,18 @@ check('css_btn_touch', re.search(r'#airportFlightGoogleBtn,#airportFlightAwareBt
 print('\n[③ JS 정적]')
 check('js_google_url', "'https://www.google.com/search?q=' + n + '+flight+status'" in V166,
       'Google: <편명>+flight+status')
-check('js_aware_url', "'https://www.flightaware.com/live/flight/' + n" in V166, 'FlightAware 경로')
+check('js_aware_url', "'https://ko.flightaware.com/live/flight/' + v166FlightIcao(n)" in V166,
+      'v168: FlightAware ICAO 직링크 (ko.flightaware.com)')
+check('js_iata_icao', 'var V166_IATA_ICAO' in V166 and "KE:'KAL'" in V166 and "OZ:'AAR'" in V166
+      and "TG:'THA'" in V166 and "'7C':'JJA'" in V166 and "'9C':'CQH'" in V166,
+      'v168: IATA→ICAO 변환 테이블')
+check('js_card_mk', 'id="airportFlightCard"' in AP_MK and 'id="afcOrigCode"' in AP_MK
+      and 'id="afcDestCode"' in AP_MK and 'id="afcBadge"' in AP_MK
+      and 'id="airportFlightAwareMapBtn"' in AP_MK, 'v168: 앱 안 항공편 다크 카드')
+check('js_card_fetch', 'function v168FlightFetch(' in V166 and "'/?flight='" in V166
+      and 'AI_PROXY_URL' in V166, 'v168: 워커 ?flight= 로 조회')
+check('js_card_fallback', 'airportFlightGoogleBtn' in V166 and 'airportFlightAwareBtn' in V166,
+      'v168: 실패 시 기존 링크 폴백 버튼')
 check('js_norm_fn', 'function v166FlightNorm(raw)' in V166, '편명 정리 함수')
 check('js_norm_strip', "replace(/[\\s\\-_.]/g, '')" in V166, '공백·하이픈 제거')
 check('js_norm_upper', 'String(raw == null ? \'\' : raw).toUpperCase()' in V166, '대문자로')
@@ -179,13 +190,17 @@ print('\n[④ 실행 — 편명 · 주소 · 칸]')
 PRE = r'''
 var __els = {}, __opened = [], __toasts = [], __timers = [];
 function __mk(id){
-  return { id: id, hidden: false, value: '', textContent: '', _h: {},
+  return { id: id, hidden: false, value: '', textContent: '', className: '', _h: {},
+           setAttribute: function(k, v){ this['attr_' + k] = String(v); },
            addEventListener: function(ev, fn){ (this._h[ev] = this._h[ev] || []).push(fn); },
            fire: function(ev, arg){ (this._h[ev] || []).forEach(function(f){ f(arg); }); },
            focus: function(){ this.focused = true; } };
 }
 ['airportModal','airportFlightInput','airportFlightGoBtn','airportFlightGoogleBtn',
- 'airportFlightAwareBtn','airportFlightNote'].forEach(function(id){ __els[id] = __mk(id); });
+ 'airportFlightAwareBtn','airportFlightNote','airportFlightCard','airportFlightAwareMapBtn',
+ 'afcFlightNo','afcBadge','afcOrigCode','afcOrigName','afcDestCode','afcDestName',
+ 'afcDepSch','afcDepEst','afcDepActRow','afcDepAct','afcArrSch','afcArrEst','afcArrActRow','afcArrAct',
+ 'afcDepTg','afcDestTg','afcEte','afcStatusNote'].forEach(function(id){ __els[id] = __mk(id); });
 var document = { getElementById: function(id){ return __els[id] || null; } };
 var setTimeout = function(fn, ms){ __timers.push({ fn: fn, ms: ms }); return __timers.length; };
 function __runTimers(){ var n = 0; while(__timers.length && n < 40){ __timers.shift().fn(); n++; } }
@@ -217,6 +232,9 @@ R.bad6 = v166FlightNorm('ABCDEFGHIJ');
 /* ---- 주소 ---- */
 R.g = v166FlightGoogleUrl('ke 651');
 R.a = v166FlightAwareUrl('KE-651');
+R.a2 = v166FlightAwareUrl('LJ003');
+R.a3 = v166FlightAwareUrl('KAL651');
+R.a4 = v166FlightAwareUrl('ZZ999');
 R.gbad = v166FlightGoogleUrl('GATE12');
 R.abad = v166FlightAwareUrl('');
 /* ---- 칸·버튼 ---- */
@@ -230,12 +248,32 @@ R.clear = v166FlightSet('', false);
 R.hidden_again = __els['airportFlightGoogleBtn'].hidden === true && __els['airportFlightAwareBtn'].hidden === true;
 R.note_clear = __els['airportFlightNote'].textContent;
 R.typed_hint = (v166FlightSet('GATE12', true), __els['airportFlightNote'].textContent);
-/* ---- 조회 (Google) ---- */
+/* ---- 조회 — v168: 외부 구글 웹으로 나가지 않고 앱 안 카드(fetch) ---- */
 __els['airportFlightInput'].value = 'LJ003';
-R.go = v166FlightGo() === true && __opened[__opened.length - 1] === 'https://www.google.com/search?q=LJ003+flight+status';
-/* ---- FlightAware ---- */
+var opBeforeGo = __opened.length;
+R.go = v166FlightGo() === true && __opened.length === opBeforeGo;
+R.go_fallback = __els['airportFlightGoogleBtn'].hidden === false && __els['airportFlightAwareBtn'].hidden === false;
+R.go_note = __els['airportFlightNote'].textContent;
+/* ---- FlightAware — v168: ICAO 매핑 + ko.flightaware.com ---- */
 R.aware = v166FlightAwareGo() === true
-  && __opened[__opened.length - 1] === 'https://www.flightaware.com/live/flight/LJ003';
+  && __opened[__opened.length - 1] === 'https://ko.flightaware.com/live/flight/JNA003';
+/* ---- v168 카드 그리기 ---- */
+R.card_ok = v168FlightRender({ ok:true, iata:'KE651', icao:'KAL651',
+  flightAwareUrl:'https://ko.flightaware.com/live/flight/KAL651',
+  origin:{ iata:'ICN', friendlyName:'Incheon Intl', terminal:'2', gate:'252', tz:'Asia/Seoul' },
+  destination:{ iata:'BKK', friendlyName:'Suvarnabhumi', terminal:'1', gate:'D4', tz:'Asia/Bangkok' },
+  gateDepartureTimes:{ scheduled:'2026-12-16T09:00:00+09:00', estimated:'2026-12-16T09:30:00+09:00' },
+  gateArrivalTimes:{ scheduled:'2026-12-16T13:10:00+07:00', estimated:'2026-12-16T13:20:00+07:00' },
+  cancelled:false, diverted:false, ete:19800 }, 'KE651');
+R.card_shown = __els['airportFlightCard'].hidden === false;
+R.card_route = __els['afcOrigCode'].textContent + '>' + __els['afcDestCode'].textContent;
+R.card_badge = __els['afcBadge'].textContent + '|' + __els['afcBadge'].className;
+R.card_tg = __els['afcDepTg'].textContent + '|' + __els['afcDestTg'].textContent;
+R.card_ete = __els['afcEte'].textContent;
+R.card_fa = v168FlightAwareUrl === 'https://ko.flightaware.com/live/flight/KAL651';
+R.cancel_ok = (v168FlightRender({ ok:true, iata:'KE652', origin:{iata:'ICN'}, destination:{iata:'BKK'},
+  gateDepartureTimes:{ scheduled:'2026-12-16T09:00:00+09:00' }, gateArrivalTimes:{ scheduled:'2026-12-16T13:00:00+07:00' },
+  cancelled:true, diverted:false }, 'KE652'), __els['afcBadge'].textContent === '결함' || __els['afcBadge'].textContent === '결항');
 /* ---- 칸이 비었을 때 조회 → 열지 않고 안내 ---- */
 __els['airportFlightInput'].value = '';
 var before = __opened.length, tbefore = __toasts.length;
@@ -252,9 +290,9 @@ R.paint_none = v166FlightPaint({ code: 'ICN' }) === ''
 var b2 = __opened.length;
 __els['airportFlightInput'].value = 'KE651';
 __els['airportFlightGoBtn'].fire('click');
-R.click_go = __opened.length === b2 + 1 && __opened[__opened.length - 1].indexOf('KE651') > 0;
+R.click_go = __opened.length === b2 && __els['airportFlightNote'].textContent.indexOf('KE651') >= 0;
 __els['airportFlightAwareBtn'].fire('click');
-R.click_aware = __opened[__opened.length - 1] === 'https://www.flightaware.com/live/flight/KE651';
+R.click_aware = __opened[__opened.length - 1] === 'https://ko.flightaware.com/live/flight/KAL651';
 __els['airportFlightGoogleBtn'].fire('click');
 R.click_google = __opened[__opened.length - 1] === 'https://www.google.com/search?q=KE651+flight+status';
 /* ---- 위젯 ✈️ 공항 · 비행기 → 이 창 ---- */
@@ -286,7 +324,11 @@ check('norm_icao', r.get('n9') == 'KAL651', 'KAL651 (3글자 코드)')
 check('norm_bad', all(r.get(k) == '' for k in ['bad1', 'bad2', 'bad3', 'bad4', 'bad5', 'bad6']),
       '빈 칸 · GATE12 · 7312 · KE · 너무 긴 것 거절')
 check('url_google', r.get('g') == 'https://www.google.com/search?q=KE651+flight+status', r.get('g'))
-check('url_aware', r.get('a') == 'https://www.flightaware.com/live/flight/KE651', r.get('a'))
+check('url_aware', r.get('a') == 'https://ko.flightaware.com/live/flight/KAL651', r.get('a'))
+check('url_aware_map2', r.get('a2') == 'https://ko.flightaware.com/live/flight/JNA003'
+      and r.get('a3') == 'https://ko.flightaware.com/live/flight/KAL651', 'LJ003 → JNA003 · KAL651 유지')
+check('url_aware_unmapped', r.get('a4') == 'https://ko.flightaware.com/live/flight/ZZ999',
+      '매핑에 없으면 입력 그대로')
 check('url_bad_empty', r.get('gbad') == '' and r.get('abad') == '', '편명이 없으면 주소도 없다')
 check('set_fill', r.get('set') == 'KE651' and r.get('filled') == 'KE651', '정련한 편명을 칸에 채운다')
 check('set_show', r.get('shown') is True, '두 바로가기가 나타난다')
@@ -295,13 +337,22 @@ check('set_labels', '실시간 지연' in (r.get('labels') or '') and 'FlightAwa
 check('set_note', 'KE651' in (r.get('note') or ''), '안내에 편명')
 check('set_clear', r.get('clear') == '' and r.get('hidden_again') is True, '비우면 다시 숨긴다')
 check('set_typed_hint', '직접 넣어' in (r.get('typed_hint') or ''), '못 읽은 편명은 직접 넣어 달라')
-check('go_google', r.get('go') is True, '조회 → Google 실시간 지연·게이트')
-check('go_aware', r.get('aware') is True, 'FlightAware 상세 운항')
+check('go_card', r.get('go') is True and r.get('go_fallback') is True, '조회 → 앱 안 카드(실패 시 링크 폴백 표시)')
+check('go_aware', r.get('aware') is True, 'FlightAware ICAO 직링크')
+check('card_ok', r.get('card_ok') is True and r.get('card_shown') is True, '항공편 카드 표시')
+check('card_route', r.get('card_route') == 'ICN>BKK', r.get('card_route'))
+check('card_badge', '지연' in (r.get('card_badge') or '') and 'delay' in (r.get('card_badge') or ''),
+      r.get('card_badge'))
+check('card_tg', r.get('card_tg') == 'T2 · 252|T1 · D4', r.get('card_tg'))
+check('card_ete', '5h' in (r.get('card_ete') or '') or '5시간' in (r.get('card_ete') or ''),
+      r.get('card_ete'))
+check('card_fa', r.get('card_fa') is True, '카드의 FlightAware 직링크')
+check('card_cancel', r.get('cancel_ok') is True, '결항 배지')
 check('go_bad', r.get('go_bad') is True, '빈 칸이면 열지 않고 안내 + 칸으로 초점')
 check('paint_fill', r.get('paint') is True, '티켓의 TW 101 → 칸·버튼')
 check('paint_none', r.get('paint_none') is True, '편명이 없으면 칸·버튼을 건드리지 않는다')
-check('click_go', r.get('click_go') is True, '조회 버튼 클릭')
-check('click_aware', r.get('click_aware') is True, 'FlightAware 버튼 클릭')
+check('click_go', r.get('click_go') is True, '조회 버튼 클릭 → 앱 안 카드(외부 이동 없음)')
+check('click_aware', r.get('click_aware') is True, 'FlightAware 버튼 클릭 (ICAO 직링크)')
 check('click_google', r.get('click_google') is True, 'Google 버튼 클릭')
 check('widget_hub', r.get('hub') is True, '위젯 → 여행 허브의 공항 창(빈 코드 = 전체)')
 check('widget_wait', r.get('wait') is True and r.get('wait_max') is True, '부팅 전이면 250ms 뒤 다시 · 6초 뒤 포기')
@@ -410,11 +461,11 @@ check('ma_no_mic', 'pendingWidgetMic = ""' in MAIN_KT, '공항 버튼은 마이�
 # ⑧ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑧ 버전 · 파일]')
-check('ver_code', 'versionCode = 167' in GRADLE, 'versionCode 166')
-check('ver_name', 'versionName = "1.6.7"' in GRADLE, 'versionName 1.6.6')
-check('ver_footer', '<div class="footver">June bee Version 1.6.7</div>' in html, '푸터 1.6.6')
+check('ver_code', 'versionCode = 168' in GRADLE, 'versionCode 166')
+check('ver_name', 'versionName = "1.6.8"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', '<div class="footver">June bee Version 1.6.8</div>' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.6.7' in trip_ver, '여행 비서 하단 1.6.6')
+check('ver_trip', 'June bee Version 1.6.8' in trip_ver, '여행 비서 하단 1.6.6')
 check('ver_old_gone', 'June bee Version 1.6.6' not in html and 'versionCode = 166' not in GRADLE,
       '예전 165 표기 없음')
 
