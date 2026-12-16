@@ -1724,6 +1724,18 @@ window.addEventListener('unhandledrejection', function(e){
   #mapDistHead{font-size:12px;font-weight:900;color:var(--accent-ink);line-height:1.35;margin:0 0 3px}
   #mapDistMain{font-size:14px;font-weight:900;color:var(--ink);line-height:1.35;margin:0 0 2px;overflow-wrap:anywhere}
   #mapDistSub{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}
+  /* ---- v173 🚕 지도열기 — 오늘 동선 · 목적지까지 거리 ---- */
+  #taxiMapDist{flex:0 1 auto;min-width:0;padding:3px 8px;border-radius:999px;background:#16a34a;color:#fff;
+    font-size:11.5px;font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #taxiMapDist[hidden]{display:none}
+  #mapDistTrip{font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.4;margin:3px 0 0;overflow-wrap:anywhere}
+  #mapDistTrip[hidden]{display:none}
+  #mapDistBtns{display:flex;gap:7px;margin:8px 0 0}
+  #mapDistBtns button{flex:1 1 0;min-width:0;min-height:36px;padding:0 6px;border:1.5px solid var(--accent);
+    border-radius:11px;background:#fff;color:var(--accent);font-size:11.5px;font-weight:900;line-height:1.25;
+    white-space:normal;overflow-wrap:anywhere}
+  #mapDistBtns button.on{background:var(--accent);color:#fff}
+  #mapDistBtns button:active{filter:brightness(.94)}
   /* ---- v168 ✈️ 항공편 결과 카드 (다크 · 구글 항공편 카드 스타일) ---- */
   #airportFlightCard{display:block;margin:10px 0 0;padding:14px 13px;border-radius:16px;
     background:linear-gradient(160deg,#111827 0%,#1f2937 100%);color:#f8fafc;
@@ -2254,7 +2266,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.7.2</div>
+    <div class="footver">June bee Version 1.7.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2267,6 +2279,12 @@ window.addEventListener('unhandledrejection', function(e){
     <div id="mapDistHead">🚕 목적지까지 거리</div>
     <div id="mapDistMain"></div>
     <div id="mapDistSub"></div>
+    <!-- v173: 오늘 동선 총 거리 + 🚕 지금 위치 → 목적지 / 🗺️ 오늘 동선 → 목적지 -->
+    <div id="mapDistTrip" hidden></div>
+    <div id="mapDistBtns">
+      <button type="button" id="mapDistGpsBtn" class="on">🚕 지금 위치 → 목적지</button>
+      <button type="button" id="mapDistTripBtn">🗺️ 오늘 동선 → 목적지</button>
+    </div>
   </div>
   <div class="maphead">
     <!-- v152: 준 요청(2026-12-16) "마이크 아이콘을 검색 버튼 앞으로 옮겨 줄래"
@@ -2879,8 +2897,8 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
            — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
       <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.2) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.7.2</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.3) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.7.3</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -3254,6 +3272,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" id="noticeCloseTop" title="닫기" aria-label="닫기">✕</button>
     </div>
     <div id="noticeBody">
+      <div class="ncard"><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선과 거리·시간을 지도에 바로 · 지도 머리줄에 🚕 거리 배지</span></div>
       <div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 오른쪽 '준비된 해외여행' 문구가 잘려 보이지 않게 정리(자리가 모자라면 깔끔하게 숨김)</span></div>
       <div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div>
       <div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div>
@@ -3366,6 +3385,8 @@ window.addEventListener('unhandledrejection', function(e){
     <div id="taxiMapWrap" hidden>
       <div id="taxiMapHead2">
         <span id="taxiMapHeadLabel">🗺️ 목적지 위치 확인</span>
+        <!-- v173: 내 위치 → 목적지 거리 배지 (위치가 잡히면 🚕 약 4.2km · 13분) -->
+        <span id="taxiMapDist" hidden></span>
         <button type="button" id="taxiMapFullBtn">지도열기</button>
       </div>
       <iframe id="taxiMapFrame" title="목적지 지도" loading="lazy"
@@ -4212,7 +4233,7 @@ window.addEventListener('unhandledrejection', function(e){
     camHandle:{ko:'📷 카메라', en:'📷 Camera', ja:'📷 カメラ', zh:'📷 相机', th:'📷 กล้อง', vi:'📷 Máy ảnh', es:'📷 Cámara'},
     noticeTitle:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     noticeClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
+    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선과 거리·시간을 지도에 바로 · 지도 머리줄에 🚕 거리 배지</span></div><div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v173 update</b><span class="ntx">🚕 Taxi map — the route from today GPS path to the destination, with distance and time drawn on the map · a 🚕 distance badge in the map header</span></div><div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 タクシーの地図 — 今日の足取りから目的地までの経路線・距離・時間を地図に表示 · 地図の見出しに 🚕 距離バッジ</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 出租车地图 — 按今天的路线画出到目的地的路线、距离和时间 · 地图顶部显示 🚕 距离徽章</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v173 อัปเดต</b><span class="ntx">🚕 แผนที่แท็กซี่ — ลากเส้นทางจากเส้นทางวันนี้ถึงปลายทาง พร้อมระยะทางและเวลา · ป้ายระยะทาง 🚕 ด้านบนแผนที่</span></div><div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v173 cập nhật</b><span class="ntx">🚕 Bản đồ taxi — vẽ đường đi từ lộ trình hôm nay đến điểm đến kèm khoảng cách và thời gian · huy hiệu khoảng cách 🚕 ở đầu bản đồ</span></div><div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v173 actualización</b><span class="ntx">🚕 Mapa del taxi — dibuja la ruta desde el recorrido de hoy hasta el destino con distancia y tiempo · distintivo de distancia 🚕 arriba del mapa</span></div><div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
     taxiSayHint:{ko:'🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요', en:'🔊 Tap a sentence to hear it in the destination language', ja:'🔊 文を押すと目的地の言語の声で読み上げます', zh:'🔊 点击句子会用目的地语言朗读', th:'🔊 แตะประโยคเพื่อฟังเสียงภาษาปลายทาง', vi:'🔊 Chạm vào câu để nghe bằng ngôn ngữ điểm đến', es:'🔊 Toca una frase para oírla en el idioma del destino'},
     mapDistHead:{ko:'🚕 목적지까지 거리', en:'🚕 Distance to destination', ja:'🚕 目的地までの距離', zh:'🚕 到目的地的距离', th:'🚕 ระยะทางถึงจุดหมาย', vi:'🚕 Khoảng cách đến điểm đến', es:'🚕 Distancia al destino'},
     mapDistCalc:{ko:'📏 목적지까지 거리를 계산하고 있어요…', en:'📏 Calculating the distance to the destination…', ja:'📏 目的地までの距離を計算しています…', zh:'📏 正在计算到目的地的距离…', th:'📏 กำลังคำนวณระยะทางถึงจุดหมาย…', vi:'📏 Đang tính khoảng cách đến điểm đến…', es:'📏 Calculando la distancia al destino…'},
@@ -4224,6 +4245,13 @@ window.addEventListener('unhandledrejection', function(e){
     mapDistMin:{ko:'약 {t}분', en:'about {t} min', ja:'約 {t} 分', zh:'约 {t} 分钟', th:'ประมาณ {t} นาที', vi:'khoảng {t} phút', es:'unos {t} min'},
     mapDistM:{ko:'약 {v}m', en:'about {v} m', ja:'約 {v} m', zh:'约 {v} 米', th:'ประมาณ {v} ม.', vi:'khoảng {v} m', es:'unos {v} m'},
     mapDistKm:{ko:'약 {v}km', en:'about {v} km', ja:'約 {v} km', zh:'约 {v} 公里', th:'ประมาณ {v} กม.', vi:'khoảng {v} km', es:'unos {v} km'},
+    mapRouteGpsBtn:{ko:'🚕 지금 위치 → 목적지', en:'🚕 My location → destination', ja:'🚕 現在地 → 目的地', zh:'🚕 当前位置 → 目的地', th:'🚕 ตำแหน่งฉัน → ปลายทาง', vi:'🚕 Vị trí của tôi → điểm đến', es:'🚕 Mi ubicación → destino'},
+    mapRouteTripBtn:{ko:'🗺️ 오늘 동선 → 목적지', en:'🗺️ Today route → destination', ja:'🗺️ 今日の足取り → 目的地', zh:'🗺️ 今天的路线 → 目的地', th:'🗺️ เส้นทางวันนี้ → ปลายทาง', vi:'🗺️ Lộ trình hôm nay → điểm đến', es:'🗺️ Ruta de hoy → destino'},
+    mapRouteSumF:{ko:'🗺️ 오늘 동선 {n}곳 · {d} 이동', en:'🗺️ {n} points today · {d} traveled', ja:'🗺️ 今日の足取り {n} 地点 · {d} 移動', zh:'🗺️ 今天 {n} 个地点 · 移动 {d}', th:'🗺️ วันนี้ {n} จุด · เดินทาง {d}', vi:'🗺️ Hôm nay {n} điểm · đã đi {d}', es:'🗺️ Hoy {n} puntos · {d} recorridos'},
+    mapRouteBadgeF:{ko:'🚕 {d} · 약 {t}분', en:'🚕 {d} · about {t} min', ja:'🚕 {d} · 約 {t} 分', zh:'🚕 {d} · 约 {t} 分钟', th:'🚕 {d} · ประมาณ {t} นาที', vi:'🚕 {d} · khoảng {t} phút', es:'🚕 {d} · unos {t} min'},
+    mapRouteWait:{ko:'📍 위치 확인 중', en:'📍 Checking location', ja:'📍 位置を確認中', zh:'📍 正在确认位置', th:'📍 กำลังตรวจตำแหน่ง', vi:'📍 Đang kiểm tra vị trí', es:'📍 Comprobando ubicación'},
+    mapRouteWaitFail:{ko:'📍 위치 확인 중 · 목적지 좌표 기준', en:'📍 Checking location · destination only', ja:'📍 位置を確認中 · 目的地のみ', zh:'📍 正在确认位置 · 仅目的地', th:'📍 กำลังตรวจตำแหน่ง · เฉพาะปลายทาง', vi:'📍 Đang kiểm tra vị trí · chỉ điểm đến', es:'📍 Comprobando ubicación · solo destino'},
+    mapDistFarF:{ko:'🚕 너무 멀어서 길 경로는 지도에 그리지 않아요 · 직선 {d} · 목적지 위치만 보여 드려요', en:'🚕 Too far to draw a road route · straight {d} · showing the destination only', ja:'🚕 遠すぎて道路ルートは描きません · 直線 {d} · 目的地のみ表示', zh:'🚕 距离太远，不绘制道路路线 · 直线 {d} · 仅显示目的地', th:'🚕 ไกลเกินกว่าจะวาดเส้นทางถนน · เส้นตรง {d} · แสดงแค่ปลายทาง', vi:'🚕 Xa quá nên không vẽ đường đi · đường thẳng {d} · chỉ hiện điểm đến', es:'🚕 Demasiado lejos para trazar la ruta · línea recta {d} · solo el destino'},
     noticeBtn:{ko:'📢', en:'📢', ja:'📢', zh:'📢', th:'📢', vi:'📢', es:'📢'},
     noticeAria:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     xClose:{ko:'✕ 닫기', en:'✕ Close', ja:'✕ 閉じる', zh:'✕ 关闭', th:'✕ ปิด', vi:'✕ Đóng', es:'✕ Cerrar'},
@@ -4776,7 +4804,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.7.2', en:'June bee Version 1.7.2', ja:'June bee Version 1.7.2', zh:'June bee Version 1.7.2', th:'June bee Version 1.7.2', vi:'June bee Version 1.7.2', es:'June bee Version 1.7.2'},
+    appVersion:{ko:'June bee Version 1.7.3', en:'June bee Version 1.7.3', ja:'June bee Version 1.7.3', zh:'June bee Version 1.7.3', th:'June bee Version 1.7.3', vi:'June bee Version 1.7.3', es:'June bee Version 1.7.3'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -4985,6 +5013,8 @@ window.addEventListener('unhandledrejection', function(e){
     txt('taxiMapFullBtn', 'taxiMapFull');
     tip('taxiMapFullBtn', 'taxiMapFull');
     tip('taxiMapFrame', 'taxiMapAlt');
+    txt('mapDistGpsBtn', 'mapRouteGpsBtn');      // v173: 🚕 지금 위치 → 목적지 · 🗺️ 오늘 동선 → 목적지
+    txt('mapDistTripBtn', 'mapRouteTripBtn');
     txt('taxiCloseBtn', 'xClose');
     alt('taxiPic', 'taxiShot');
     /* v161 📋 예약 캡처 자동 복사 버튼 — 떠 있는 배지 문구는 taxiCopyRepaint 가 다시 그린다 */
@@ -14777,6 +14807,11 @@ window.addEventListener('unhandledrejection', function(e){
   // 🧭 길찾기: 앱(APK)에서는 구글 지도 앱을 바로 연다 (target=_blank·iframe 이 막히는 경우 대비)
   function mapOpenUrl(){
     var q = (mapQuery.value || '').trim();
+    // v173: 택시 지도열기로 출발지(내 위치/오늘 동선)를 알면 그 자리에서 출발하는 길찾기로
+    var o = '';
+    try{ if(typeof jb173OriginParam === 'function') o = jb173OriginParam(); }catch(e0){ o = ''; }
+    if(q && o) return 'https://www.google.com/maps/dir/?api=1&origin=' + o
+      + '&destination=' + encodeURIComponent(q) + '&travelmode=driving&dir_action=navigate';
     // v152: 목적지가 있든 없든 dir_action=navigate — 눌렀을 때 바로 내비게이션 안내로
     return q
       ? ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&dir_action=navigate')
@@ -18566,6 +18601,8 @@ window.addEventListener('unhandledrejection', function(e){
     taxiMapQ = query;
     if(String(fr.src || '') !== url) fr.src = url;
     wrap.hidden = false;
+    // v173: 위치가 잡히면 같은 미리보기를 '내 위치 → 목적지' 경로선으로 바꾸고 머리줄에 거리 배지를 단다
+    if(typeof jb173Preview === 'function'){ try{ jb173Preview(query); }catch(err173){} }
     // 카드 아래에 붙어 있어 화면 밖일 수 있으니, 새 주소일 때만 살짝 보이게 끌어온다
     try{ if(typeof wrap.scrollIntoView === 'function') wrap.scrollIntoView({ block:'nearest' }); }catch(scrollErr){}
     return true;
@@ -18578,6 +18615,7 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiMapClear(){                  // 창을 닫거나 새 사진을 고를 때 — 지도를 비우고 접는다
     taxiMapQ = '';
     var fr = $('taxiMapFrame');
+    if(typeof jb173Badge === 'function'){ try{ jb173Badge(''); }catch(e0){} }   // v173: 거리 배지도 지운다
     if(fr){
       try{ if(fr.removeAttribute) fr.removeAttribute('src'); }catch(e){}
       try{ fr.src = 'about:blank'; }catch(e2){}
@@ -21509,6 +21547,8 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(e2){ clearTimeout(guard); fallbackTrip(); }
   }
   function jbTaxiMapDistance(q){
+    // v173: 거리 카드 + 오늘 동선 경로 지도까지 그리는 jb173Route 가 이어받는다
+    if(typeof jb173Route === 'function'){ try{ return jb173Route(q, jb173Mode); }catch(e173){} }
     var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
     if(!query) return false;
     var seq = ++jbTaxiDistSeq;
@@ -21572,6 +21612,288 @@ window.addEventListener('unhandledrejection', function(e){
     window.jbTaxiSay = { phrase: taxiPhrase, lang: taxiSayLang, speakPart: taxiSpeakPart, speech: taxiSpeech };
   }catch(e){}
   /* ==== /v168 공지사항 · 택시 지도열기 거리 ==== */
+
+  /* ==== v173 🚕 지도열기 — 오늘 동선 · 목적지까지 거리 ====
+     준 요청(2026-12-16) "택시에서 아래 지도 열기하면 오늘의동선을 목적지까지 거리 나오게는 할 수 없어??"
+       ① 지도열기(#taxiMapFullBtn) → 지도 드로어(#mapDrawer)에 '출발지 → 목적지' 경로 지도를 건다
+          · maps.google.com/maps?saddr=내위치&daddr=목적지&dirflg=d&output=embed
+            — 구글 지도가 도로 경로선을 그리고 거리·시간 패널까지 그려 준다 (API 키 필요 없음)
+       ② 카드(#mapDistBox) — 출발지 → 목적지 직선거리 · 도로 약 1.3배 추정 · 택시 약 25km/h 소요시간
+          + 🗺️ 오늘 동선 총 거리(#mapDistTrip)
+       ③ 칩 — 🚕 지금 위치 → 목적지 / 🗺️ 오늘 동선 → 목적지
+          (오늘 기록한 GPS 지점을 경유지(+to:)로 넣어 경로선이 오늘 다닌 길을 따라 목적지까지 이어진다 · 최대 8곳)
+       ④ 택시 창 안 미리보기(#taxiMapWrap)도 위치가 잡히면 같은 경로 지도로 바꾸고
+          머리줄에 거리 배지(#taxiMapDist · 🚕 약 4.2km · 13분)를 띄운다
+       ⑤ GPS 가 꺼져 있으면 오늘 동선 마지막 지점(v168 jbTaxiOrigin) → 그것도 없으면 목적지만 보여 주고
+          '📍 위치 확인 중 · 목적지 기준' 안내 + 길찾기(#mapExtLink)는 목적지로 바로 열린다
+       ⑥ 지금 위치와 목적지가 200km 넘게 떨어져 있으면(다른 도시·다른 나라) 운전 경로는 그리지 않는다
+     tests/v173_taxi_route_distance.py 가 이 블록을 그대로 실행해 검사한다 */
+  var JB173_MAX_WAYPTS = 8, JB173_NEAR_M = 150, JB173_ROUTE_MAX_M = 200000;
+  var jb173Seq = 0, jb173Mode = 'gps', jb173State = { q: '', info: null }, jb173GeoCache = {};
+  function jb173El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function jb173T(k, d){ return (typeof v160T === 'function') ? v160T(k, d) : (d == null ? k : d); }
+  function jb173F(k, vars, d){ return (typeof v160F === 'function') ? v160F(k, vars, d) : (d == null ? k : d); }
+  function jb173Num(v){ var n = Number(v); return isFinite(n) ? n : NaN; }
+  function jb173Has(v){ return v !== null && v !== undefined && v !== '' && isFinite(Number(v)); }
+  function jb173Coord(p){
+    if(!p) return '';
+    var la = jb173Num(p.lat), lo = jb173Num(p.lon);
+    if(!isFinite(la) || !isFinite(lo)) return '';
+    return la.toFixed(5) + ',' + lo.toFixed(5);
+  }
+  function jb173Dist(m){ return (typeof jbDistText === 'function') ? jbDistText(m) : (Math.round(Number(m) || 0) + 'm'); }
+  // 오늘 기록한 GPS 지점 (v139 JB139 · 앱을 켜 둔 동안 남은 곳)
+  function jb173Day(){
+    var out = [];
+    try{
+      if(typeof JB139 !== 'undefined' && JB139 && typeof JB139.day === 'function'){
+        var pts = JB139.day() || [];
+        for(var i = 0; i < pts.length; i++){
+          var p = pts[i] || {};
+          var la = jb173Num(p.lat), lo = jb173Num(p.lon);
+          if(isFinite(la) && isFinite(lo)) out.push({ lat: la, lon: lo, ts: Number(p.ts || 0) });
+        }
+      }
+    }catch(e){}
+    return out;
+  }
+  // 오늘 동선 총 거리 (m) — 지점 사이 거리 합
+  function jb173DayTotal(pts){
+    var sum = 0, prev = null;
+    for(var i = 0; i < (pts || []).length; i++){
+      var p = pts[i];
+      if(prev && typeof jbHaversineM === 'function'){
+        var d = jbHaversineM(prev.lat, prev.lon, p.lat, p.lon);
+        if(isFinite(d)) sum += d;
+      }
+      prev = p;
+    }
+    return sum;
+  }
+  function jb173Near(a, b, m){
+    if(!a || !b || typeof jbHaversineM !== 'function') return false;
+    var d = jbHaversineM(a.lat, a.lon, b.lat, b.lon);
+    return isFinite(d) && d < (m || JB173_NEAR_M);
+  }
+  // 경로 지도 주소 — 출발지 → (경유지) → 목적지. 출발지를 모르면 목적지만.
+  function jb173RouteUrl(origin, dest, waypts){
+    var d = String(dest == null ? '' : dest).replace(/\s+/g, ' ').trim();
+    if(!d) return '';
+    var o = jb173Coord(origin);
+    if(!o) return 'https://maps.google.com/maps?q=' + encodeURIComponent(d) + '&z=15&output=embed';
+    var mids = [];
+    for(var i = 0; i < (waypts || []).length; i++){
+      var c = jb173Coord(waypts[i]);
+      if(!c) continue;
+      if(mids.length && mids[mids.length - 1] === c) continue;
+      mids.push(c);
+      if(mids.length >= JB173_MAX_WAYPTS) break;
+    }
+    // 경유지는 daddr 값 안에 '+to:' 로 붙는다 (maps.google.com?saddr=…&daddr=A+to:B+to:C)
+    var destVal = encodeURIComponent(d);
+    if(mids.length) destVal += '+to:' + mids.join('+to:');     // 경로선이 오늘 동선을 따라간다
+    return 'https://maps.google.com/maps?saddr=' + encodeURIComponent(o)
+         + '&daddr=' + destVal + '&dirflg=d&output=embed';
+  }
+  // 화면에 걸 주소 — 🚕 지금 위치 → 목적지 / 🗺️ 오늘 동선 → 목적지
+  function jb173RouteFor(info, mode){
+    var dest = (info && info.dest) ? String(info.dest) : '';
+    if(!dest) return '';
+    var origin = info ? info.origin : null;
+    var far = !!(info && info.far);
+    if(!origin || far || !(info && jb173Has(info.straight))) return jb173RouteUrl(null, dest, null);
+    if(mode === 'trip'){
+      var day = (info.day || []).slice();
+      if(day.length >= 2){
+        var start = day[0], wp = [];
+        for(var i = 1; i < day.length; i++){
+          if(jb173Near(start, day[i])) continue;
+          wp.push(day[i]);
+        }
+        if(wp.length) return jb173RouteUrl(start, dest, wp);
+      }
+    }
+    return jb173RouteUrl(origin, dest, null);
+  }
+  function jb173Badge(txt){
+    var b = jb173El('taxiMapDist');
+    if(!b) return '';
+    var s = String(txt == null ? '' : txt);
+    if(b.textContent !== s) b.textContent = s;
+    b.hidden = !s;
+    return s;
+  }
+  function jb173Chip(mode){
+    jb173Mode = (mode === 'trip') ? 'trip' : 'gps';
+    var g = jb173El('mapDistGpsBtn'), t = jb173El('mapDistTripBtn');
+    if(g && g.classList){ if(jb173Mode === 'gps'){ g.classList.add('on'); }else{ g.classList.remove('on'); } }
+    if(t && t.classList){ if(jb173Mode === 'trip'){ t.classList.add('on'); }else{ t.classList.remove('on'); } }
+    return jb173Mode;
+  }
+  function jb173TripLine(info){
+    var el = jb173El('mapDistTrip');
+    if(!el) return '';
+    var pts = (info && info.day) ? info.day : jb173Day();
+    if(!pts.length){ if(el.textContent) el.textContent = ''; el.hidden = true; return ''; }
+    var total = jb173DayTotal(pts);
+    var s = jb173F('mapRouteSumF', { n: String(pts.length), d: jb173Dist(total) },
+      '🗺️ 오늘 동선 ' + pts.length + '곳 · ' + jb173Dist(total) + ' 이동');
+    if(el.textContent !== s) el.textContent = s;
+    el.hidden = false;
+    return s;
+  }
+  function jb173SetMap(url){
+    var fr = jb173El('mapFrame');
+    if(!fr || !url) return false;
+    try{ if(String(fr.src || '') !== url) fr.src = url; }catch(e){}
+    return true;
+  }
+  // 🧭 길찾기 — 출발지(내 위치)를 알면 그 자리에서 출발하는 내비게이션으로
+  function jb173ExtLink(info){
+    var link = jb173El('mapExtLink');
+    if(!link || !link.setAttribute) return '';
+    var destQ = (info && info.destPt) ? jb173Coord(info.destPt) : '';
+    if(!destQ) destQ = String((info && info.dest) || '').trim();
+    if(!destQ) return '';
+    var url;
+    if(info && info.origin && jb173Has(info.straight) && !info.far){
+      url = 'https://www.google.com/maps/dir/?api=1&origin=' + jb173Coord(info.origin)
+          + '&destination=' + encodeURIComponent(destQ)
+          + '&travelmode=driving&dir_action=navigate';
+    }else{
+      url = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destQ)
+          + '&travelmode=driving&dir_action=navigate';
+    }
+    try{ link.setAttribute('href', url); }catch(e){}
+    return url;
+  }
+  // 길찾기 링크에 붙일 출발지 — 지금 카드의 목적지와 같은 곳을 보고 있을 때만
+  function jb173OriginParam(){
+    var st = jb173State, q = '';
+    try{ q = String((typeof mapQuery !== 'undefined' && mapQuery && mapQuery.value) || '').replace(/\s+/g, ' ').trim(); }catch(e){ q = ''; }
+    if(!st || !st.info) return '';
+    if(!q || q !== st.info.q) return '';
+    if(!st.info.origin || !jb173Has(st.info.straight) || st.info.far) return '';
+    return jb173Coord(st.info.origin);
+  }
+  function jb173Geocode(q, cb){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query){ if(cb) cb(null); return; }
+    if(jb173GeoCache[query]){ if(cb) cb(jb173GeoCache[query]); return; }
+    if(typeof jbTaxiGeocode !== 'function'){ if(cb) cb(null); return; }
+    try{
+      jbTaxiGeocode(query, function(g){
+        if(g && isFinite(jb173Num(g.lat)) && isFinite(jb173Num(g.lon))){
+          jb173GeoCache[query] = { lat: Number(g.lat), lon: Number(g.lon), name: String(g.name || query) };
+        }
+        if(cb) cb(g || null);
+      });
+    }catch(e){ if(cb) cb(null); }
+  }
+  function jb173Origin(cb){
+    if(typeof jbTaxiOrigin === 'function'){ try{ jbTaxiOrigin(cb); return; }catch(e){} }
+    if(cb) cb(null);
+  }
+  function jb173Resolve(q, cb){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    var day = jb173Day();
+    jb173Geocode(query, function(dest){
+      jb173Origin(function(origin){
+        var info = { q: query, dest: query, destPt: dest || null, origin: origin || null, day: day,
+                     straight: null, road: null, mins: null, far: false };
+        if(dest && origin){
+          var st = (typeof jbHaversineM === 'function') ? jbHaversineM(origin.lat, origin.lon, dest.lat, dest.lon) : NaN;
+          if(isFinite(st)){
+            info.straight = st;
+            info.road = st * 1.3;                                    // 도로는 직선보다 길어서 약 1.3배로 추정
+            info.mins = Math.max(1, Math.round(info.road / 1000 / 25 * 60));   // 시내 택시 평균 약 25km/h
+            info.far = (st > JB173_ROUTE_MAX_M);
+          }
+        }
+        if(dest && dest.name) info.destLabel = String(dest.name);
+        if(cb) cb(info);
+      });
+    });
+  }
+  function jb173Paint(info){
+    if(!info || !info.q) return false;
+    var origin = info.origin, mainTx = '', subTx = '';
+    if(!jb173Has(info.straight)){
+      mainTx = jb173T('mapDistOriginFail', '📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 오늘 동선을 기록하면 거리를 보여 드려요');
+      subTx = jb173T('mapRouteWaitFail', '📍 위치 확인 중 · 목적지 좌표 기준');
+    }else if(info.far){
+      mainTx = jb173F('mapDistMainF', { d: jb173Dist(info.straight) }, '📏 출발지 → 목적지 · 직선 ' + jb173Dist(info.straight));
+      subTx = jb173F('mapDistFarF', { d: jb173Dist(info.straight) },
+        '🚕 너무 멀어서 길 경로는 지도에 그리지 않아요 · 직선 ' + jb173Dist(info.straight) + ' · 목적지 위치만 보여 드려요');
+    }else{
+      mainTx = jb173F('mapDistMainF', { d: jb173Dist(info.straight) }, '📏 출발지 → 목적지 · 직선 ' + jb173Dist(info.straight));
+      subTx = (origin && origin.src === 'trip')
+        ? jb173F('mapDistSubTripF', { r: jb173Dist(info.road), t: String(info.mins) }, '🚕 도로 약 ' + jb173Dist(info.road) + ' (추정) · 택시 약 ' + info.mins + '분 · 출발: 오늘 동선 마지막 지점')
+        : jb173F('mapDistSubGpsF', { r: jb173Dist(info.road), t: String(info.mins) }, '🚕 도로 약 ' + jb173Dist(info.road) + ' (추정) · 택시 약 ' + info.mins + '분 · 출발: 지금 내 위치');
+    }
+    if(typeof jbTaxiDistPaint === 'function') jbTaxiDistPaint(mainTx, subTx);
+    jb173TripLine(info);
+    jb173Badge(jb173Has(info.straight)
+      ? jb173F('mapRouteBadgeF', { d: jb173Dist(info.straight), t: String(info.mins) }, '🚕 ' + jb173Dist(info.straight) + ' · 약 ' + info.mins + '분')
+      : jb173T('mapRouteWait', '📍 위치 확인 중'));
+    return true;
+  }
+  // 지도열기 — 카드 + 경로 지도 (v168 jbTaxiMapDistance 가 이 함수로 들어온다)
+  function jb173Route(q, mode){
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query){ try{ if(typeof taxiMapQ === 'string' && taxiMapQ) query = taxiMapQ; }catch(e){} }
+    if(!query){
+      try{ if(typeof taxiMapTarget === 'function') query = taxiMapTarget(typeof taxiLast !== 'undefined' ? taxiLast : null); }catch(e2){}
+    }
+    if(!query) return false;
+    jb173Chip(mode || jb173Mode);
+    var seq = ++jb173Seq;
+    jb173State.q = query;
+    if(typeof jbTaxiDistPaint === 'function') jbTaxiDistPaint(jb173T('mapDistCalc', '📏 목적지까지 거리를 계산하고 있어요…'), '');
+    jb173TripLine(null);
+    jb173Resolve(query, function(info){
+      if(seq !== jb173Seq) return;
+      jb173State.info = info;
+      jb173Paint(info);
+      jb173SetMap(jb173RouteFor(info, jb173Mode));
+      jb173ExtLink(info);
+    });
+    return true;
+  }
+  // 택시 창 안 미리보기 — 목적지 지도에 내 위치에서 가는 경로선 + 거리 배지를 얹는다
+  function jb173Preview(q){
+    var wrap = jb173El('taxiMapWrap'), fr = jb173El('taxiMapFrame');
+    if(!wrap || !fr || wrap.hidden) return false;
+    var query = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if(!query) return false;
+    var seq = ++jb173Seq;
+    jb173Resolve(query, function(info){
+      if(seq !== jb173Seq) return;
+      jb173State.info = info;
+      jb173Paint(info);
+      if(wrap.hidden) return;
+      var url = jb173RouteFor(info, jb173Mode);
+      if(!url) return;
+      try{ if(String(fr.src || '') !== url) fr.src = url; }catch(e){}
+    });
+    return true;
+  }
+  (function(){
+    var g = jb173El('mapDistGpsBtn'), t = jb173El('mapDistTripBtn');
+    if(g && g.addEventListener) g.addEventListener('click', function(){ jb173Route('', 'gps'); });
+    if(t && t.addEventListener) t.addEventListener('click', function(){ jb173Route('', 'trip'); });
+    jb173Chip('gps');
+  })();
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb173 = {
+        route: jb173Route, preview: jb173Preview, url: jb173RouteUrl, mapFor: jb173RouteFor,
+        day: jb173Day, total: jb173DayTotal, paint: jb173Paint, resolve: jb173Resolve,
+        chip: jb173Chip, mode: function(){ return jb173Mode; }, originParam: jb173OriginParam
+      };
+    }
+  }catch(e){}
+  /* ==== /v173 🚕 지도열기 — 오늘 동선 · 목적지까지 거리 ==== */
 
   /* ==== v168 PRO 3종 — 🛂 입국신고서·숙소복사 · 🚇 숙소 막차 · ⛈️ 비 올 때 실내 ====
      tests/v168_pro_tools.py 가 이 블록을 그대로 실행해 검사한다.
@@ -23913,7 +24235,7 @@ window.addEventListener('unhandledrejection', function(e){
   try{
     if(typeof window !== 'undefined'){
       window.jb172 = {
-        version: '1.7.2',
+        version: '1.7.3',
         fitTail: jbFitTail, fitTailSoon: jbFitTailSoon,
         wireSwipeHints: wireSwipeHints, selfCheck: window.__jbSelfCheck || null
       };

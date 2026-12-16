@@ -527,9 +527,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 172' in gradle, 'versionCode 169')
-check('ver_name', 'versionName = "1.7.2"' in gradle, 'versionName 1.6.9')
-check('ver_footer', 'June bee Version 1.7.2' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
+check('ver_code', 'versionCode = 173' in gradle, 'versionCode 169')
+check('ver_name', 'versionName = "1.7.3"' in gradle, 'versionName 1.6.9')
+check('ver_footer', 'June bee Version 1.7.3' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:
