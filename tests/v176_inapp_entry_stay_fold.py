@@ -257,9 +257,9 @@ check('applier', all(("txt('%s', '%s')" % (k, k)) in html for k in
 check('notice_v176', html.count('June bee v176') == 7, '공지 v176 카드 7개 국어 (%d)' % html.count('June bee v176'))
 NB = block('noticeBody:{', "'},", html)
 check('notice_text', NB.count('입국심사') >= 1 and NB.count('바가지') >= 1, '공지에 인앱 입국심사 · 바가지 순서')
-check('ver_code', 'versionCode = 178' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
-check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.8' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
+check('ver_code', 'versionCode = 179' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
+check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.9' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.6')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

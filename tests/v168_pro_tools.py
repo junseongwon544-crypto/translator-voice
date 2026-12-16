@@ -127,7 +127,12 @@ for k in ['KR', 'TH', 'JP', 'VN', 'TW', 'SG', 'MY', 'PH', 'ID', 'US', 'EU']:
     check('lt_city_' + k, (k + ':{') in PRO_BLK, k)
 check('lt_timer_1s', 'setInterval(ltTick, 1000)' in PRO_BLK, '1초마다 실시간 카운트다운')
 check('lt_clock_boundary', 'boundary = 4 * 3600' in PRO_BLK, '새벽 4시 기준 서비스 종료 처리')
-check('lt_route', 'travelmode=transit' in PRO_BLK and '대중교통 막차 경로 확인(구글 지도)' in LT_MK, '구글 대중교통 길찾기')
+check('lt_route', 'travelmode=transit' in PRO_BLK and 'transit_mode=bus' in PRO_BLK and 'transit_mode=subway' in PRO_BLK
+      and '🚇 지하철 경로 (구글 지도)' in LT_MK and '🚌 버스 경로 (구글 지도)' in LT_MK, '지하철/버스 경로 버튼 두 개')
+check('lt_subway_bus_split', 'id="ltCountdown"' in LT_MK and 'id="ltBusCountdown"' in LT_MK
+      and 'id="ltRowSubway"' in LT_MK and 'id="ltRowBus"' in LT_MK and 'bus:\'23' in PRO_BLK, '지하철·버스 두 줄 막차 비교')
+check('lt_origin_select', 'id="ltOriginHereBtn"' in LT_MK and 'id="ltOriginPickBtn"' in LT_MK and 'id="ltOriginInput"' in LT_MK
+      and 'function ltOriginSearch(' in PRO_BLK and 'ltGetOrigin' in PRO_BLK, '출발지 기본 GPS · 직접 입력 선택')
 check('lt_taxi', 'id="ltTaxiBtn"' in LT_MK and 'taxiOpen(ltCc)' in PRO_BLK, '🚕 택시 호출로 이동')
 
 # 16 Overpass · 비 예보 감지 · 5초
@@ -175,8 +180,11 @@ function mkEl(id){
 var __hiddenDefault = ['entryModal','lastTrainModal','indoorModal','rainGlassBanner','indoorFallback','weatherIndoorBtn','aiGlassBanner'];
 ['hubEntryBtn','hubLastTrainBtn','entryCloseTop','entryCloseBtn','entryModal','entryCountries','entryLinkBtn',
  'entryTip','entryTitle',
- 'ltCloseTop','ltCloseBtn','lastTrainModal','ltSavePlaceBtn','ltUseHereBtn','ltGeoBtn','ltCitySel','ltCustomTime',
- 'ltRouteBtn','ltTaxiBtn','ltPlace','ltPlaceNote','ltCountdown','ltSub','ltTravel','ltCityNote','ltTitle',
+ 'ltCloseTop','ltCloseBtn','lastTrainModal','ltStayInfo','ltCitySel','ltCustomTime','ltBusCustomTime',
+ 'ltBusCountdown','ltBusSub','ltSubBase','ltBusBase','ltHint',
+ 'ltOriginHereBtn','ltOriginPickBtn','ltOriginFindRow','ltOriginInput','ltOriginSearchBtn','ltOriginInfo','ltOriginNote',
+ 'ltSubwayBtn','ltBusBtn','ltAlarmToggle','ltAlarmInfo','ltAlarmNote','ltCustomLabel','ltBusCustomLabel',
+ 'ltTaxiBtn','ltPlaceNote','ltCountdown','ltSub','ltTravel','ltCityNote','ltTitle',
  'indoorCloseTop','indoorCloseBtn','indoorModal','indoorRefreshBtn','indoorWx','indoorWxSub','indoorList',
  'indoorFallback','indoorNote','indoorTitle','weatherIndoorBtn','rainGlassBanner','rainGlassBannerTx',
  'aiGlassBanner','aiGlassBannerTx','photoBox','liveFullModal','photoFullModal','menuFullModal'
@@ -283,10 +291,9 @@ __fakeTime = '23:00:00';
 E('ltCustomTime').value = '23:30';
 out.remain_custom = ltRemainSec();
 E('ltCustomTime').value = '';
-/* 저장된 숙소 좌표로 거리·이동시간 */
+/* 저장된 숙소 좌표로 거리·이동시간 — v179: 숙소 막차는 오늘의 숙소(jb168_lodging_v1) 자동 */
 var dl = JSON.parse(localStorage.getItem('jb168_lodging_v1'));
 dl.addr = 'Hotel A'; dl.name = 'Hotel A'; dl.lat = 13.75; dl.lon = 100.5; v168LodgingSave(dl);
-E('ltPlace').value = 'Hotel A';
 out.lt_open = ltOpen();
 out.lt_modal = E('lastTrainModal').hidden === false;
 out.lt_countdown = E('ltCountdown').textContent;
@@ -294,6 +301,7 @@ out.lt_travel = E('ltTravel').textContent;
 out.lt_sub = E('ltSub').textContent;
 out.lt_route = ltRouteUrl();
 out.lt_place_note = E('ltPlaceNote').textContent;
+out.lt_stay_html = E('ltStayInfo').innerHTML;
 ltClose();
 out.lt_closed = E('lastTrainModal').hidden;
 /* 잠금 */
@@ -390,6 +398,11 @@ check('run_lt_open', res['lt_open'] is True and res['lt_modal'] is True
       and '막차까지' in res['lt_countdown'] and res['lt_closed'] is True, '숙소 막차 모달')
 check('run_lt_travel', '직선' in res['lt_travel'] and '대중교통 약' in res['lt_travel']
       and 'Hotel A' in res['lt_place_note'], res['lt_travel'])
+# v179: 숙소 막차 목적지 = 오늘의 숙소 자동 · 수동 입력/현재 위치를 숙소로 버튼 없음
+check('lt_v179_no_manual_ui', 'id="ltUseHereBtn"' not in LT_MK and 'id="ltPlace"' not in LT_MK
+      and 'id="ltSavePlaceBtn"' not in LT_MK and 'id="ltGeoBtn"' not in LT_MK
+      and 'id="ltStayInfo"' in LT_MK, '수동 숙소 입력·현재 위치를 숙소로 버튼 제거 · 오늘의 숙소 카드')
+check('run_lt_stay_auto', 'Hotel A' in res['lt_stay_html'], res['lt_stay_html'][:80])
 check('run_lt_route', 'travelmode=transit' in res['lt_route'] and 'origin=13.75630,100.50180' in res['lt_route']
       and 'destination=13.75000,100.50000' in res['lt_route'], res['lt_route'])
 check('run_lt_gate', res['lt_blocked'] is False and res['lt_blocked_call'] == 'lasttrain', '30일 뒤 PRO 잠금')

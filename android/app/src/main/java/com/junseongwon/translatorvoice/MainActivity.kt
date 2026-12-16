@@ -3,7 +3,11 @@ package com.junseongwon.translatorvoice
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.Dialog
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ContentValues
@@ -71,6 +75,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
 import androidx.core.content.FileProvider
+import androidx.core.app.NotificationManagerCompat
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -212,6 +217,8 @@ class MainActivity : Activity() {
     // ---- 웹 페이지의 <input type="file"> (📷 카메라 번역 · 🖼️ 사진) ----
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraOutputUri: Uri? = null
+    // v179: 카메라가 찍은 원본 파일 경로 — 축소 뒤 원본 임시 파일을 지우기 위해 기억한다 (재생성 되살리기)
+    private var cameraOutputPath: String? = null
     // v140: 📷 사진찍기 — 카메라 권한을 물어보는 동안 "이 요청이 사진찍기였다" 를 기억해 둔다.
     //   (권한 대화상자에 답이 오면 그때 카메라 앱을 연다 — 예전에는 권한 없이 바로 열어 앱이 꺼졌다)
     private var pendingCameraChooser = false
@@ -250,10 +257,16 @@ class MainActivity : Activity() {
         }
     }
 
-    private companion object {
+    companion object {
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
         const val REQ_BT = 2002
+        // v179: 🔔 숙소 막차 출발 1시간 전 알림 (AlarmManager + NotificationCompat)
+        const val REQ_LT_ALARM = 1801
+        const val LT_ALARM_REQ_CODE = 17901
+        const val LT_NOTIF_ID = 17902
+        const val LT_CHANNEL_ID = "jb_last_train_alarm"
+        const val ACTION_LT_ALARM = "com.junseongwon.translatorvoice.action.LAST_TRAIN_ALARM"
         // v135: 이어폰 통화(SCO) 링크가 열릴 때까지 녹음을 조금 미룬다 (무음 PCM 방지)
         // v143: 150ms 로는 링크가 열리기 전에 '듣는 중'을 켜서 앞 단어가 잘렸다 — 실제 링크를 기다린다
         //   · BT_SCO_WAIT_MS   : 새로 이어폰 마이크를 켠 턴, 통신 장치가 붙을 때까지 폴링하는 최대 시간
@@ -354,6 +367,14 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // v179: 카메라 앱을 다녀오는 사이 Activity 가 다시 만들어져도 cameraOutputUri 를 잃지 않게 되살린다
+        try {
+            val savedUri = savedInstanceState?.getString("jb_camera_output_uri")
+            if (!savedUri.isNullOrBlank()) cameraOutputUri = Uri.parse(savedUri)
+            cameraOutputPath = savedInstanceState?.getString("jb_camera_output_path")
+            pendingCameraChooser = savedInstanceState?.getBoolean("jb_camera_chooser_pending", false) ?: false
+        } catch (t: Throwable) { }
 
         // v165: 홈 화면 위젯에서 열렸으면 그쪽 수동 모드 마이크로 시작한다 (페이지가 뜨면 넘긴다)
         widgetMicFromIntent(intent)
@@ -747,6 +768,19 @@ class MainActivity : Activity() {
     }
 
     /** 앱이 이미 떠 있는 상태에서 위젯을 누르면 여기로 들어온다 (singleTop) */
+    /** v179: 화면 상태 저장 — 카메라가 찍은 원본 URI·경로를 재생성 때도 잃지 않게 */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // v179: 카메라 찍는 동안 Activity 가 재생성돼도 찍은 사진의 URI 를 잃지 않게 저장한다
+        try {
+            val u = cameraOutputUri
+            if (u != null) outState.putString("jb_camera_output_uri", u.toString())
+            val p = cameraOutputPath
+            if (!p.isNullOrBlank()) outState.putString("jb_camera_output_path", p)
+            outState.putBoolean("jb_camera_chooser_pending", pendingCameraChooser)
+        } catch (t: Throwable) { }
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
@@ -1057,6 +1091,7 @@ class MainActivity : Activity() {
             val shot = File(dir, "shot_${System.currentTimeMillis()}.jpg")
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", shot)
             cameraOutputUri = uri
+            cameraOutputPath = shot.absolutePath
             val take = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
                 putExtra(MediaStore.EXTRA_OUTPUT, uri)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1068,6 +1103,7 @@ class MainActivity : Activity() {
             //   앱이 꺼지지 않도록 Throwable 까지 잡는다. 찍을 카메라 앱이 없으면 사진 선택기로 넘어간다.
             Log.w(TAG, "카메라 열기 실패: ${t.message}")
             cameraOutputUri = null
+            cameraOutputPath = null
             if (!startPhotoPicker()) finishFileChooser(null)
             true                             // 콜백은 이미 넘겨받았다 — false 를 주면 페이지가 멈춘다
         }
@@ -1079,9 +1115,34 @@ class MainActivity : Activity() {
         when (requestCode) {
             REQ_TAKE_PICTURE -> {
                 val uri = cameraOutputUri
+                val origPath = cameraOutputPath
                 cameraOutputUri = null
+                cameraOutputPath = null
                 val ok = resultCode == RESULT_OK && uri != null
-                finishFileChooser(if (ok) arrayOf(uri!!) else null)
+                if (!ok) {
+                    finishFileChooser(null)
+                } else {
+                    // v179: 카메라 원본(수천만 화소 · 5~12MB)을 그대로 WebView 에 넘기면 JS/WebView OOM 으로 앱이 꺼졌다.
+                    //   백그라운드에서 최대 변 1600px 이하 · EXIF 회전 보정 · JPEG 85% 축소 파일(shot_small_*.jpg)을
+                    //   만들어 그 가벼운 파일의 URI 를 finishFileChooser 로 넘긴다.
+                    Thread {
+                        var out: Uri? = null
+                        try {
+                            out = shrinkCameraShot(uri!!, origPath)
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "사진 축소 실패: ${t.message}")
+                        }
+                        if (out == null) {
+                            // 축소 실패 — 원본이 작을 때만(3MB 이하) 그대로 넘기고, 큰 파일은 OOM 을 막기 위해 넘기지 않는다
+                            try {
+                                val sz = origPath?.let { File(it).length() } ?: 0L
+                                if (sz in 1L..3L * 1024L * 1024L) out = uri
+                            } catch (t: Throwable) { }
+                        }
+                        val deliver = out
+                        ui.post { finishFileChooser(if (deliver != null) arrayOf(deliver) else null) }
+                    }.start()
+                }
             }
             REQ_PICK_FILE -> {
                 val uri = if (resultCode == RESULT_OK) data?.data else null
@@ -1099,6 +1160,98 @@ class MainActivity : Activity() {
                 // 나머지 요청은 여기서 할 일 없음
             }
         }
+    }
+
+    /* =====================================================================
+       v179 📷 카메라가 찍은 원본을 WebView 로 넘기기 전에 가볍게
+         제보(2026-12-17): "카메라로 사진 찍으면 어플이 꺼져버리는데 오류 난거야??"
+           · 카메라 앱이 찍은 수천만 화소 원본(5~12MB)을 그대로 <input type="file"> 로 넘기면
+             WebView 안 resizing/디코딩에서 메모리가 터져(OOM) 앱이 꺼진다.
+           · 백그라운드 스레드에서 BitmapFactory.Options(inSampleSize) 로 먼저 줄여 디코딩 →
+             EXIF 회전 정방향 보정 → 최대 변 1600px 이하 → JPEG 85% → cacheDir/cam/shot_small_*.jpg
+           · 그 가벼운 파일의 URI(FileProvider)를 finishFileChooser 로 넘긴다. 원본 임시 파일과 오래된 shot_small_* 은 정리.
+           · 모두 Throwable 로 방어 — 실패해도 앱이 꺼지지 않고, 3MB 이하 원본만 대신 넘긴다. */
+    private fun shrinkCameraShot(uri: Uri, origPath: String?): Uri? {
+        val dir = File(cacheDir, "cam")
+        if (!dir.exists()) dir.mkdirs()
+        // ① 원본 크기만 먼저 읽어 inSampleSize 결정 (메모리에 통째로 올리지 않는다)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        try {
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        } catch (t: Throwable) { Log.w(TAG, "사진 크기 읽기 실패: ${t.message}") }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
+        var sample = 1
+        while (maxSide / (sample * 2) >= 1600) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val src: Bitmap = (try {
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+        } catch (t: Throwable) { Log.w(TAG, "사진 디코딩 실패: ${t.message}"); null }) ?: return null
+        // ② EXIF 회전 정방향 보정 ③ 최대 변 1600px 이하
+        val rotated = try { applyShotExifRotation(uri, src) } catch (t: Throwable) { src }
+        val bmp = try { fitShotMaxSide(rotated, 1600) } catch (t: Throwable) { rotated }
+        val outFile = File(dir, "shot_small_${System.currentTimeMillis()}.jpg")
+        var ok = false
+        try {
+            FileOutputStream(outFile).use { fos ->
+                ok = bmp.compress(Bitmap.CompressFormat.JPEG, 85, fos)
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "사진 축소 저장 실패: ${t.message}")
+            ok = false
+        }
+        try { if (bmp !== src) src.recycle() } catch (t: Throwable) { }
+        try { if (rotated !== src && rotated !== bmp) rotated.recycle() } catch (t: Throwable) { }
+        try { bmp.recycle() } catch (t: Throwable) { }
+        if (!ok || !outFile.exists() || outFile.length() <= 0L) {
+            try { outFile.delete() } catch (t: Throwable) { }
+            return null
+        }
+        // ④ 원본 임시 파일 정리 + 오래된 축소본 정리 (오류는 무시)
+        try { if (!origPath.isNullOrBlank()) { val f = File(origPath); if (f.exists()) f.delete() } } catch (t: Throwable) { }
+        try { contentResolver.delete(uri, null, null) } catch (t: Throwable) { }
+        try {
+            val old = System.currentTimeMillis() - 6L * 3600_000L
+            dir.listFiles()?.forEach { f ->
+                if (f.name.startsWith("shot_small_") && f.lastModified() < old) {
+                    try { f.delete() } catch (t: Throwable) { }
+                }
+            }
+        } catch (t: Throwable) { }
+        return try { FileProvider.getUriForFile(this, "$packageName.fileprovider", outFile) } catch (t: Throwable) { null }
+    }
+
+    /** EXIF 방향(90/180/270)만큼 돌려 바로 세운다 — 회전이 없으면 원본 그대로 */
+    private fun applyShotExifRotation(uri: Uri, bmp: Bitmap): Bitmap {
+        var deg = 0
+        try {
+            contentResolver.openInputStream(uri)?.use { ins ->
+                val exif = ExifInterface(ins)
+                deg = when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                    ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                    ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                    ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                    else -> 0
+                }
+            }
+        } catch (t: Throwable) { }
+        if (deg == 0) return bmp
+        return try {
+            val m = android.graphics.Matrix().apply { postRotate(deg.toFloat()) }
+            Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        } catch (t: Throwable) { bmp }
+    }
+
+    /** 최대 변이 maxSide 를 넘으면 비율을 유지해 그 이하로 줄인다 */
+    private fun fitShotMaxSide(bmp: Bitmap, maxSide: Int): Bitmap {
+        val w = bmp.width
+        val h = bmp.height
+        val big = maxOf(w, h)
+        if (big <= maxSide || big <= 0) return bmp
+        val scale = maxSide.toFloat() / big.toFloat()
+        val nw = maxOf(1, Math.round(w * scale))
+        val nh = maxOf(1, Math.round(h * scale))
+        return try { Bitmap.createScaledBitmap(bmp, nw, nh, true) } catch (t: Throwable) { bmp }
     }
 
     // =====================================================================
@@ -2342,6 +2495,37 @@ class MainActivity : Activity() {
         fun deleteVoiceRec(name: String?): Boolean = onUiBlocking(5000) {
             if (deleteRecNow(name)) "1" else "0"
         } == "1"
+
+        /* ---- v179 🔔 숙소 막차 출발 1시간 전 알림 ----
+           · setLastTrainAlarm(atMs, 제목, 본문) → AlarmManager 로 그 시각에 LastTrainAlarmReceiver 를 깨운다
+             돌려주는 값: "ok" 예약됨 · "perm" Android 13+ 알림 권한 필요(물어보는 중) · "past" 이미 지난 시각 · "err" 실패
+           · cancelLastTrainAlarm() → 예약 취소 + 떠 있는 알림 지움 (토글 끌 때)
+           · getLastTrainAlarmAt() → 기기에 남은 예약 시각(ms) · hasNotificationPermission() · requestNotificationPermission() */
+        @JavascriptInterface
+        fun setLastTrainAlarm(atMs: Long, title: String?, text: String?): String =
+            onUiBlocking(5000) { setLtAlarmNow(atMs, title, text) }
+
+        @JavascriptInterface
+        fun cancelLastTrainAlarm(): Boolean =
+            onUiBlocking(5000) { if (cancelLtAlarmNow()) "1" else "0" } == "1"
+
+        @JavascriptInterface
+        fun getLastTrainAlarmAt(): Long = try { ltAlarmPrefs.getLong("alarm_at", 0L) } catch (t: Throwable) { 0L }
+
+        @JavascriptInterface
+        fun hasNotificationPermission(): Boolean = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+        @JavascriptInterface
+        fun requestNotificationPermission(): Boolean {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ltPermAsked = true
+                ui.post { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_LT_ALARM) }
+                return false
+            }
+            return true
+        }
     }
 
     // =====================================================================
@@ -2400,6 +2584,108 @@ class MainActivity : Activity() {
         } catch (e: InterruptedException) {
             recErr("interrupted")
         }
+    }
+
+    /* =====================================================================
+       v179 🔔 숙소 막차 출발 1시간 전 알림 — AlarmManager + NotificationCompat
+         준 요청(2026-12-17): "🔔 출발 1시간 전 알림 토글 … 알람이 울리고 탭하면 앱이 열리도록 … 끄면 예약 알림도 취소"
+           · 기기 안 로컬 알림 (서버 없음) · Android 13+ POST_NOTIFICATIONS 권한 확인/요청
+           · 시각이 되면 LastTrainAlarmReceiver 가 NotificationCompat 알림을 띄우고, 탭하면 MainActivity 가 열린다
+           · 예약 시각은 SharedPreferences(jb_last_train_alarm)에 남겨 getLastTrainAlarmAt() 으로 돌려준다 */
+    private val ltAlarmPrefs by lazy { getSharedPreferences("jb_last_train_alarm", MODE_PRIVATE) }
+    @Volatile private var ltAlarmPending: Triple<Long, String, String>? = null
+    @Volatile private var ltPermAsked = false
+
+    private fun ltAlarmPendingIntent(atMs: Long, title: String, text: String): PendingIntent {
+        val i = Intent(this, LastTrainAlarmReceiver::class.java).apply {
+            action = ACTION_LT_ALARM
+            putExtra(LastTrainAlarmReceiver.EXTRA_AT, atMs)
+            putExtra(LastTrainAlarmReceiver.EXTRA_TITLE, title)
+            putExtra(LastTrainAlarmReceiver.EXTRA_TEXT, text)
+        }
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE else PendingIntent.FLAG_UPDATE_CURRENT
+        return PendingIntent.getBroadcast(this, LT_ALARM_REQ_CODE, i, flags)
+    }
+
+    private fun makeLtAlarmChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val nm = getSystemService(NotificationManager::class.java)
+                if (nm != null && nm.getNotificationChannel(LT_CHANNEL_ID) == null) {
+                    val ch = NotificationChannel(LT_CHANNEL_ID, "June bee 막차 1시간 전 알림", NotificationManager.IMPORTANCE_HIGH)
+                    ch.description = "숙소 막차 출발 1시간 전 알림"
+                    ch.enableVibration(true)
+                    nm.createNotificationChannel(ch)
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "lt channel: ${t.message}")
+            }
+        }
+    }
+
+    /** 돌려주는 값: "ok" 예약됨 · "perm" Android 13+ 알림 권한 필요 · "past" 이미 지난 시각 · "err" 실패 */
+    private fun setLtAlarmNow(atMs: Long, titleIn: String?, textIn: String?): String {
+        if (atMs <= System.currentTimeMillis()) return "past"
+        val title = titleIn?.takeIf { it.isNotBlank() } ?: LastTrainAlarmReceiver.DEFAULT_TITLE
+        val text = textIn?.takeIf { it.isNotBlank() } ?: title
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ltAlarmPending = Triple(atMs, title, text)
+            if (!ltPermAsked) {
+                ltPermAsked = true
+                ui.post { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_LT_ALARM) }
+            }
+            return "perm"
+        }
+        makeLtAlarmChannel()
+        val am = getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+        val pi = ltAlarmPendingIntent(atMs, title, text)
+        return try {
+            if (am != null) {
+                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi)
+                } else if (Build.VERSION.SDK_INT >= 23) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi)
+                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, atMs, pi)
+                }
+            }
+            ltAlarmPrefs.edit().putLong("alarm_at", atMs).putString("title", title).putString("text", text).apply()
+            ltAlarmPending = null
+            "ok"
+        } catch (t: Throwable) {
+            Log.w(TAG, "lastTrainAlarm exact 실패: ${t.message}")
+            try {
+                am?.set(AlarmManager.RTC_WAKEUP, atMs, pi)
+                ltAlarmPrefs.edit().putLong("alarm_at", atMs).apply()
+                ltAlarmPending = null
+                "ok"
+            } catch (t2: Throwable) {
+                Log.w(TAG, "lastTrainAlarm 실패: ${t2.message}")
+                "err"
+            }
+        }
+    }
+
+    private fun cancelLtAlarmNow(): Boolean {
+        try {
+            val am = getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            val pi = ltAlarmPendingIntent(0L, "", "")
+            am?.cancel(pi)
+            pi.cancel()
+        } catch (t: Throwable) {
+            Log.w(TAG, "lastTrainAlarm cancel: ${t.message}")
+        }
+        try {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            nm?.cancel(LT_NOTIF_ID)
+            NotificationManagerCompat.from(this).cancel(LT_NOTIF_ID)
+        } catch (t: Throwable) {
+        }
+        ltAlarmPending = null
+        ltAlarmPrefs.edit().remove("alarm_at").apply()
+        return true
     }
 
     @Suppress("DEPRECATION")
@@ -3414,6 +3700,18 @@ class MainActivity : Activity() {
                     } else {
                         finishFileChooser(null)
                         Toast.makeText(this, "카메라 권한을 허용해야 사진을 찍을 수 있어요", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            REQ_LT_ALARM -> {
+                // v179: 🔔 막차 1시간 전 알림 — Android 13+ 알림 권한을 허용하면 기다리던 예약을 바로 건다
+                val granted = Build.VERSION.SDK_INT < 33 ||
+                    (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
+                if (granted) {
+                    val p = ltAlarmPending
+                    if (p != null) {
+                        ltPermAsked = false
+                        setLtAlarmNow(p.first, p.second, p.third)
                     }
                 }
             }

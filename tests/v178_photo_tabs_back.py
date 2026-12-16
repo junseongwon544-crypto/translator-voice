@@ -282,9 +282,9 @@ check('js_hotel_fold_after_save', "v176FoldSet('hotel', false)" in func_src(html
 # ⑩ 버전 · 자산 동기화
 # =====================================================================
 print('\n[⑩ 버전]')
-check('ver_code', 'versionCode = 178' in GRADLE, 'versionCode 178')
-check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.7.8')
-check('ver_footer', 'June bee Version 1.7.8' in html, '하단 1.7.8')
+check('ver_code', 'versionCode = 179' in GRADLE, 'versionCode 178')
+check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.9')
+check('ver_footer', 'June bee Version 1.7.9' in html, '하단 1.7.9')
 check('ver_notice', 'June bee v178 업데이트' in html, '공지 v178')
 if os.path.exists(ASSETS):
     a = open(ASSETS, encoding='utf-8').read()

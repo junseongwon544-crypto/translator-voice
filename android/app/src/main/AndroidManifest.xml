@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- v179: 🔔 숙소 막차 출발 1시간 전 알림 (Android 13+ 알림 런타임 권한) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature
         android:name="android.hardware.microphone"
@@ -107,6 +109,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/quick_translate_widget_info" />
         </receiver>
+
+        <!-- v179 🔔 숙소 막차 출발 1시간 전 알림 — AlarmManager 가 이 리시버를 깨워 NotificationCompat 알림을 띄운다 -->
+        <receiver
+            android:name=".LastTrainAlarmReceiver"
+            android:exported="false" />
 
         <!-- v171 🫧 플로팅 대기 아이콘 서비스 — 다른 앱 위에 떠 있는 작은 벌 아이콘 -->
         <service

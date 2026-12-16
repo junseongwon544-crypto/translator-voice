@@ -2283,6 +2283,87 @@ window.addEventListener('unhandledrejection', function(e){
   .v178phrasetoggle:active{filter:brightness(.96)}
   .v178phrasebody[hidden]{display:none}
   /* ==== /v178 css ==== */
+
+  /* ==== v179 css — 🚇 숙소 막차 '오늘의 숙소' 자동 카드 · 일차 탭 꾹 누르기(롱프레스) + 📌 오늘 배지 ==== */
+  .v171tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .v171tabwrap.today{border-color:var(--accent);background:var(--soft)}
+  .v171tab.today{color:var(--accent-ink)}
+  .v171tabpin{display:inline-block;margin-left:3px;font-size:11px;line-height:1;vertical-align:-1px}
+  .ltstay{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}
+  .ltstay_top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ltstay_day{display:inline-block;font-size:12px;font-weight:900;color:var(--accent-ink);background:var(--soft);
+    border:1.5px solid rgba(232,98,42,.35);border-radius:999px;padding:3px 9px;line-height:1.2}
+  .ltstay_tag{font-size:11.5px;font-weight:800;color:var(--sub)}
+  .ltstay_name{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.2px;line-height:1.35}
+  .ltstay_addr{font-size:12px;font-weight:700;color:var(--sub);line-height:1.45;word-break:break-word}
+  .ltstay_none{font-size:12px;font-weight:800;color:var(--sub);line-height:1.55}
+  .ltstay_auto{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:900;color:var(--accent-ink);
+    border:1.5px solid rgba(232,98,42,.35);background:var(--soft);border-radius:999px;padding:2px 7px;vertical-align:1px}
+  html[data-theme="dark"] .ltstay_auto,html[data-theme="dark"] .ltstay_day{border-color:rgba(255,123,50,.45)}
+  /* v179 추가: 출발지 선택 · 🚇 지하철 / 🚌 버스 두 줄 · 🔔 출발 1시간 전 알림 */
+  .p168ghost.lton,.p168ghost.on{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  .ltorigin{margin:6px 0 0;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.45;word-break:break-word}
+  .ltmode{border:1.5px solid var(--line);border-radius:14px;background:var(--fill);padding:10px 12px;margin:8px 0 0}
+  .ltmode_head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}
+  .ltmode_name{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+  .ltmode_avg{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .ltmode_cd{font-size:15px;font-weight:900;color:var(--accent-ink);letter-spacing:-.2px;line-height:1.3}
+  .ltmode_sub{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;margin-top:2px;word-break:keep-all}
+  .ltmode_custom{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--sub)}
+  .ltmode_custom input[type="time"]{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:9px;background:var(--card);padding:3px 6px;min-height:30px}
+  .ltbusbtn{background:#1D7FE0}
+  html[data-theme="dark"] .ltbusbtn{background:#1F6FBF}
+  .ltalarm_tog{display:block;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+    color:var(--ink);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:8px 10px;
+    -webkit-tap-highlight-color:transparent}
+  .ltalarm_tog.on{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  .ltalarm_tog:active{filter:brightness(.96)}
+  .ltalarm_info{margin:8px 0 0;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.55;white-space:pre-line;word-break:keep-all}
+  /* ==== /v179 css ==== */
+
+  /* ==== v179 css(a) — 🛫 공항 혼잡도 큰 칸: 스카이→네이비 그라데이션 · 큰 아이콘·글씨 · 서브 라벨 ==== */
+  #aiTripRow3 #hubAirportBtn.v176hubair{grid-row:1 / 3;
+    background:linear-gradient(158deg,#38BDF8 0%,#0EA5E9 32%,#1D4ED8 68%,#1E3A8A 100%);
+    border:2px solid rgba(125,211,252,.92);color:#fff;
+    box-shadow:0 8px 22px rgba(2,132,199,.32),inset 0 1px 0 rgba(255,255,255,.35);
+    align-items:center;justify-content:center;gap:5px;padding:16px 8px 12px;overflow:hidden;position:relative}
+  #aiTripRow3 #hubAirportBtn.v176hubair::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 22% 12%,rgba(255,255,255,.38),rgba(255,255,255,0) 52%)}
+  #aiTripRow3 #hubAirportBtn .v176ico.v176icoLg{position:relative;z-index:1;width:54px;height:54px;font-size:30px;line-height:1;
+    border-radius:999px;background:rgba(255,255,255,.24);
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 3px 10px rgba(15,23,42,.18);
+    display:flex;align-items:center;justify-content:center}
+  #aiTripRow3 #hubAirportBtn .v176lines{position:relative;z-index:1;align-items:center;gap:0;text-align:center}
+  #aiTripRow3 #hubAirportBtn .hubline{font-size:24px;font-weight:900;line-height:1.1;letter-spacing:-.6px;color:#fff;
+    text-shadow:0 1px 3px rgba(15,23,42,.28)}
+  #aiTripRow3 #hubAirportBtn .hubline2{font-size:23px}
+  #aiTripRow3 #hubAirportBtn .v179apsub{position:relative;z-index:1;display:inline-block;margin-top:2px;max-width:100%;
+    font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.2px;color:#E0F2FE;
+    background:rgba(15,23,42,.26);border:1px solid rgba(255,255,255,.30);border-radius:999px;
+    padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #aiTripRow3 #hubAirportBtn.v176hubair:active{transform:scale(.985);filter:brightness(.98)}
+  #aiTripRow3 #hubAirportBtn.v176hubair::after{content:'PRO';background:#fff;color:#1E3A8A;
+    box-shadow:0 2px 6px rgba(15,23,42,.28)}
+  html[data-theme="dark"] #aiTripRow3 #hubAirportBtn.v176hubair{
+    background:linear-gradient(158deg,#075985 0%,#0C4A6E 38%,#1E3A8A 78%,#0F172A 100%);
+    border-color:rgba(56,189,248,.62);box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16)}
+  html[data-theme="dark"] #aiTripRow3 #hubAirportBtn.v176hubair::after{background:#E0F2FE;color:#0C4A6E}
+  /* ==== /v179 css 공항 ==== */
+
+  /* ==== v179 css(b) — 사진 번역 화면 안 언어 선택 줄 (전체번역 하나로 단순화) ==== */
+  .photolangrow{position:absolute;top:calc(52px + env(safe-area-inset-top));left:10px;right:10px;z-index:20;
+    display:flex;align-items:center;gap:6px;pointer-events:none}
+  .photolangrow>*{pointer-events:auto}
+  .photolangsel{flex:1 1 0;min-width:0;min-height:38px;border-radius:11px;border:1.5px solid rgba(255,255,255,.32);
+    background:rgba(13,15,20,.66);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:6px 8px;
+    backdrop-filter:blur(8px);-webkit-appearance:none;appearance:none}
+  .photolangarrow{flex:0 0 auto;color:#fff;font-weight:900;font-size:14px;opacity:.9}
+  .photolangswapbtn{flex:0 0 auto;width:42px;min-height:38px;border-radius:11px;border:1.5px solid rgba(255,255,255,.32);
+    background:rgba(13,15,20,.66);color:var(--accent);font-family:inherit;font-size:17px;font-weight:900;
+    backdrop-filter:blur(8px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .photolangswapbtn:active{filter:brightness(1.15)}
+  /* ==== /v179 css 사진 언어 ==== */
 </style>
 </head>
 <body>
@@ -2462,6 +2543,13 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- v178: 번역을 얹은 사진을 사진첩에 저장 -->
         <button type="button" class="photoback" id="photoSaveBtn" aria-label="저장" title="번역 사진을 사진첩에 저장">💾</button>
       </div>
+      <!-- ==== v179: 사진 번역 화면 안에서 바로 원본 언어 → 번역 언어 선택 (바꾸면 바로 다시 번역) ==== -->
+      <div class="photolangrow" id="photoLangRow">
+        <select id="photoSrcSel" class="photolangsel" aria-label="원본 언어"></select>
+        <span class="photolangarrow" aria-hidden="true">→</span>
+        <select id="photoTgtSel" class="photolangsel" aria-label="번역 언어"></select>
+        <button type="button" class="photolangswapbtn" id="photoLangSwapBtn" title="원본 ⇄ 번역 언어 맞바꾸기" aria-label="언어 맞바꾸기">⇄</button>
+      </div>
       <div class="photostat" id="photoStat" hidden></div>
       <div class="photostage" id="photoStage">
         <div class="photoloader" id="photoLoader" hidden>
@@ -2484,11 +2572,7 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
       </div>
       <div class="photofoot" id="photoFoot">
-        <div class="phmodes" id="photoModeBar">
-          <button type="button" id="photoModeFull" class="on">전체번역</button>
-          <button type="button" id="photoModeLive">실시간 번역</button>
-          <button type="button" id="photoModePart">부분번역</button>
-        </div>
+        <!-- v179: 실시간 번역·부분번역 탭 제거 — 전체번역 하나로 단순화 (탭 바 없음) -->
         <div class="photofootrow">
           <button type="button" id="photoAgainBtn" class="photopill primary">📷 다시 찍기</button>
           <button type="button" id="photoOtherBtn" class="photopill">🖼️ 다른 사진</button>
@@ -2586,7 +2670,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.7.8</div>
+    <div class="footver">June bee Version 1.7.9</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3239,7 +3323,7 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v163: 여행 허브 2×2 — 🌤️ 날씨 · 💵 팁·에티켓 · 🛫 공항 혼잡도 · 💬 수다방 -->
       <!-- ==== v164 Bento 격자 — 왼쪽 = 🛫 공항 혼잡도(세로 2줄) · 오른쪽 위 = 🌤️ 날씨 · 오른쪽 아래 = 💵 팁 | 💬 수다방 ==== -->
       <div id="aiTripRow3">
-        <button type="button" id="hubAirportBtn" class="v176hubair" title="✈️ 공항 혼잡도 · 출국장·보안검색 대기"><span class="v176ico v176icoLg" aria-hidden="true">✈️</span><span class="v176lines"><span class="hubline hubline1">공항</span><span class="hubline hubline2">혼잡도</span></span></button>
+        <button type="button" id="hubAirportBtn" class="v176hubair" title="✈️ 공항 혼잡도 · 출국장·보안검색 대기"><span class="v176ico v176icoLg" aria-hidden="true">🛫</span><span class="v176lines"><span class="hubline hubline1">공항</span><span class="hubline hubline2">혼잡도</span></span><span class="v179apsub" id="hubAirportSub">출발·도착 · 지연·게이트</span></button>
         <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
         <div id="aiTripRow3b">
           <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁</button>
@@ -3249,8 +3333,8 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
            — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
       <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.8) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.7.8</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.7.9) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.7.9</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -3447,31 +3531,62 @@ window.addEventListener('unhandledrejection', function(e){
 <!-- ==== v168 🚇 숙소 막차 카운트다운 (PRO) — 여행 비서 #hubLastTrainBtn 이 연다 ==== -->
 <div id="lastTrainModal" class="p168modal" hidden>
   <div class="p168head">
-    <h3 id="ltTitle">🚇 숙소 막차</h3>
+    <h3 id="ltTitle">🚇🚌 숙소 막차</h3>
     <button type="button" id="ltCloseTop">✕ 닫기</button>
   </div>
   <div class="p168scroll">
-    <p class="p168hint">지금 위치에서 숙소까지 거리와 막차 시간을 계산해요.</p>
+    <p class="p168hint" id="ltHint">오늘의 숙소까지 가는 🚇 지하철 · 🚌 버스 막차예요 · 도시 평균 기준이라 실제 역·정류장 시각과 다를 수 있어요.</p>
+    <!-- ==== v179: 도착지는 늘 '오늘의 숙소'(오늘 날짜·핀된 일차 숙소) 자동 · 수동 숙소 입력·현재 위치를 숙소로 버튼은 없앴다 ==== -->
     <div class="p168card">
-      <div class="p168cardhead">🏨 숙소 (저장된 주소 · 좌표)</div>
-      <div class="p168field"><input id="ltPlace" type="text" autocomplete="off" placeholder="숙소 주소 또는 이름"><button type="button" class="p168copy" id="ltSavePlaceBtn">💾 저장</button></div>
-      <div class="p168btnrow">
-        <button type="button" class="p168ghost" id="ltUseHereBtn">📍 현재 위치를 숙소로</button>
-        <button type="button" class="p168ghost" id="ltGeoBtn">🧭 숙소 위치 찾기</button>
-      </div>
+      <div class="p168cardhead">🏨 도착지 · 오늘의 숙소 <span class="ltstay_auto">자동</span></div>
+      <div class="ltstay" id="ltStayInfo"></div>
       <p class="p168tip" id="ltPlaceNote"></p>
     </div>
-    <div class="p168card">
-      <div class="p168cardhead">🕒 도시 막차 기준</div>
-      <div class="p168field2"><select id="ltCitySel" aria-label="도시"></select><input id="ltCustomTime" type="time" aria-label="직접 지정 막차 시각"></div>
+    <!-- ==== v179: 출발지 — 기본은 현재 위치(GPS) · 원하면 직접 입력해 고를 수 있다 ==== -->
+    <div class="p168card" id="ltOriginCard">
+      <div class="p168cardhead">📍 출발지</div>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost lton" id="ltOriginHereBtn">📍 현재 위치</button>
+        <button type="button" class="p168ghost" id="ltOriginPickBtn">✏️ 출발지 직접 입력</button>
+      </div>
+      <div class="p168field" id="ltOriginFindRow" hidden>
+        <input id="ltOriginInput" type="text" autocomplete="off" placeholder="출발지 주소 또는 장소 (예: BTS 아속역)">
+        <button type="button" class="p168copy" id="ltOriginSearchBtn">🔍 찾기</button>
+      </div>
+      <div class="ltorigin" id="ltOriginInfo"></div>
+      <p class="p168tip" id="ltOriginNote"></p>
+    </div>
+    <!-- ==== v179: 🕒 막차 기준 — 🚇 지하철과 🚌 버스를 나눠 두 줄로 비교 (도시 평균 · 직접 지정 가능) ==== -->
+    <div class="p168card" id="ltTransitCard">
+      <div class="p168cardhead">🕒 막차 기준 <span class="ltstay_auto">도시 평균</span></div>
+      <div class="p168field2"><select id="ltCitySel" aria-label="도시"></select></div>
+      <div class="ltmode" id="ltRowSubway">
+        <div class="ltmode_head"><span class="ltmode_name">🚇 지하철</span><span class="ltmode_avg" id="ltSubBase"></span></div>
+        <div class="ltmode_cd" id="ltCountdown">막차 시간을 계산하고 있어요…</div>
+        <div class="ltmode_sub" id="ltSub"></div>
+        <label class="ltmode_custom"><span id="ltCustomLabel">직접 지정</span><input id="ltCustomTime" type="time" aria-label="지하철 직접 지정 막차 시각"></label>
+      </div>
+      <div class="ltmode" id="ltRowBus">
+        <div class="ltmode_head"><span class="ltmode_name">🚌 버스</span><span class="ltmode_avg" id="ltBusBase"></span></div>
+        <div class="ltmode_cd" id="ltBusCountdown">막차 시간을 계산하고 있어요…</div>
+        <div class="ltmode_sub" id="ltBusSub"></div>
+        <label class="ltmode_custom"><span id="ltBusCustomLabel">직접 지정</span><input id="ltBusCustomTime" type="time" aria-label="버스 직접 지정 막차 시각"></label>
+      </div>
       <p class="p168tip" id="ltCityNote"></p>
     </div>
+    <!-- ==== v179: 출발지 → 오늘의 숙소 거리·예상 소요 시간 (현재 시각은 보여 주지 않는다) ==== -->
     <div class="p168card p168ltresult">
-      <div id="ltCountdown">막차 시간을 계산하고 있어요…</div>
-      <div id="ltSub"></div>
       <div id="ltTravel"></div>
     </div>
-    <button type="button" class="p168primary" id="ltRouteBtn">🗺️ 대중교통 막차 경로 확인(구글 지도)</button>
+    <!-- ==== v179 🔔 출발 1시간 전 알림 — 기본 OFF · 선택은 jb168_lt_v1 에 저장 · 켜면 알림 시각을 보여 준다 ==== -->
+    <div class="p168card" id="ltAlarmCard">
+      <div class="p168cardhead">🔔 출발 1시간 전 알림</div>
+      <button type="button" class="ltalarm_tog" id="ltAlarmToggle" aria-pressed="false">🔕 출발 1시간 전 알림 · 꺼짐</button>
+      <div class="ltalarm_info" id="ltAlarmInfo"></div>
+      <p class="p168tip" id="ltAlarmNote">막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요</p>
+    </div>
+    <button type="button" class="p168primary" id="ltSubwayBtn">🚇 지하철 경로 (구글 지도)</button>
+    <button type="button" class="p168primary ltbusbtn" id="ltBusBtn">🚌 버스 경로 (구글 지도)</button>
     <button type="button" class="p168primary p168taxi" id="ltTaxiBtn">🚕 택시 호출로 이동</button>
   </div>
   <div class="p168bar"><button type="button" id="ltCloseBtn">✕ 닫기</button></div>
@@ -3562,12 +3677,13 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="vaultAllCloseTop">✕ 닫기</button>
   </div>
   <div class="p168scroll">
-    <div class="p169sec">
+    <div class="p169sec" id="allPassportSec">
       <div class="p169sechead" id="allPassportHead">① 🛂 여권 사본</div>
       <img id="allPassportImg" class="p169big" alt="여권 사본" hidden>
       <p class="p168tip" id="allPassportNote"></p>
     </div>
-    <div class="p169sec">
+    <!-- v179: 출국심사 모드(returnMode)에서는 숙소 카드 숨김 -->
+    <div class="p169sec" id="allHotelSec">
       <div class="p169sechead" id="allHotelHead">② 🏨 오늘의 숙소</div>
       <div class="p169hrow"><span class="p169day" id="allHotelDay"></span></div>
       <div class="p169hname" id="allHotelName"></div>
@@ -3582,10 +3698,11 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" class="p168ghost" id="allHotelTrainBtn">🚇 숙소 막차</button>
       </div>
     </div>
-    <div class="p169sec">
+    <div class="p169sec" id="allTicketSec">
       <div class="p169sechead" id="allEticketHead">③ 🎫 E-티켓</div>
       <img id="allEticketImg" class="p169big" alt="E-티켓" hidden>
       <p class="p168tip" id="allEticketNote"></p>
+      <p class="p168tip" id="allEticketNote2"></p>
     </div>
   </div>
   <div class="p168bar"><button type="button" id="vaultAllCloseBtn">✕ 닫기</button></div>
@@ -3947,9 +4064,32 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div id="airportScroll">
     <p id="airportHint">공항을 누르면 출국장·보안검색 대기 상황을 바로 확인할 수 있어요</p>
-    <button type="button" id="airportShotBtn">📸 비행기 티켓 · 보딩패스 불러오기</button>
+    <!-- ==== v179 🛫 출발 티켓 · 🛬 리턴 티켓 등록 · 모드 전환(입국/출국) ==== -->
+    <div class="apTicketRow" id="apTicketRow">
+      <button type="button" id="airportShotBtn">📸 비행기 티켓 · 보딩패스 불러오기</button>
+      <button type="button" id="airportReturnShotBtn">🛬 리턴 티켓 등록</button>
+    </div>
     <input type="file" id="airportShotInput" accept="image/*" hidden>
+    <input type="file" id="airportReturnInput" accept="image/*" hidden>
+    <div class="apModeRow" id="airportModeRow">
+      <button type="button" class="apModeBtn on" id="airportModeOutBtn">🛫 출발(입국) 모드</button>
+      <button type="button" class="apModeBtn" id="airportModeRetBtn">🛬 리턴(출국) 모드</button>
+    </div>
+    <p class="apLinkedInfo" id="apLinkedInfo"></p>
     <img id="airportPic" alt="비행기 티켓" hidden>
+    <!-- ==== v179 🛬 리턴(귀국) 티켓 직접 입력 — 사진을 못 읽었거나 손으로 고칠 때 ==== -->
+    <div id="apReturnForm" class="apRetForm" hidden>
+      <p id="apReturnHead">🛬 리턴(귀국) 티켓</p>
+      <div class="p168field2">
+        <input id="apRetFlight" type="text" autocomplete="off" placeholder="편명 (예: TG656)">
+        <input id="apRetDate" type="date" aria-label="탑승 날짜">
+      </div>
+      <div class="p168field2">
+        <input id="apRetFrom" type="text" autocomplete="off" placeholder="출발 공항 (예: BKK 방콕)">
+        <input id="apRetTo" type="text" autocomplete="off" placeholder="도착 공항 (예: ICN 인천)">
+      </div>
+      <button type="button" class="p168primary" id="apRetSaveBtn">💾 리턴 티켓 저장 (출국심사 모드로 전환)</button>
+    </div>
     <!-- ==== v166 🔍 내 비행기 지연 · 게이트 실시간 확인 — tests/v166_flight_status_widget.py 가 이 블록을 검사한다
          준 요청(2026-12-16) "오 그거 기억해서 나한테 말해줘 중요 기능으로 넣자. 그리고 위젯으로도"
            · 티켓·보딩패스에서 읽은 편명(KE651·LJ003·TW101 …)이 있으면 결과 카드 바로 위에
@@ -4001,8 +4141,11 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div id="airportCard" hidden>
       <button type="button" id="airportOpenBtn">📊 혼잡도 · 대기 현황 바로 열기</button>
+      <!-- v179: 티켓에 도착 공항(to)도 있으면 입국 때 볼 도착 공항 혼잡도를 따로 연다 -->
+      <button type="button" id="airportArrBtn" class="apArrBtn" hidden>🛬 도착 공항(입국) 혼잡도</button>
       <p id="airportNoLink" hidden>이 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요</p>
       <div id="airportCardRows"></div>
+      <p id="airportArrNote" class="p168tip"></p>
       <p id="airportRecHead">🕒 추천 공항 도착 시각</p>
       <p id="airportRecIntl"></p>
       <p id="airportRecDom"></p>
@@ -4449,6 +4592,31 @@ window.addEventListener('unhandledrejection', function(e){
       if(B.openExternalUrl){ B.openExternalUrl(String(url)); return true; }
     } catch(e){}
     return false;
+  };
+  /* ==== v179 🔔 숙소 막차 출발 1시간 전 알림 — tests/v179_stay_lasttrain.py 가 이 연결을 검사한다 ====
+     · setLastTrainAlarm(atMs, 제목, 본문) → 앱 AlarmManager + NotificationCompat (탭하면 앱이 열림)
+       돌려주는 값: 'ok' 예약됨 · 'perm' Android 13+ 알림 권한 필요 · 'past' 지난 시각 · 'err' 실패 · 'no_bridge' 옛 앱
+     · cancelLastTrainAlarm() → 예약 취소 + 떠 있는 알림 지움 · hasNotificationPermission() · requestNotificationPermission() */
+  Native.setLastTrainAlarm = function(atMs, title, text){
+    try{
+      if(!B || typeof B.setLastTrainAlarm !== 'function') return 'no_bridge';
+      return String(B.setLastTrainAlarm(Number(atMs) || 0, String(title == null ? '' : title), String(text == null ? '' : text)) || '');
+    }catch(e){ return 'err'; }
+  };
+  Native.cancelLastTrainAlarm = function(){
+    try{ if(B && typeof B.cancelLastTrainAlarm === 'function'){ B.cancelLastTrainAlarm(); return true; } }catch(e){}
+    return false;
+  };
+  Native.hasNotificationPermission = function(){
+    try{ return !!(B && typeof B.hasNotificationPermission === 'function' && B.hasNotificationPermission()); }catch(e){ return false; }
+  };
+  Native.requestNotificationPermission = function(){
+    try{ if(B && typeof B.requestNotificationPermission === 'function'){ B.requestNotificationPermission(); return true; } }catch(e){}
+    return false;
+  };
+  Native.getLastTrainAlarmAt = function(){
+    try{ if(B && typeof B.getLastTrainAlarmAt === 'function') return Number(B.getLastTrainAlarmAt()) || 0; }catch(e){}
+    return 0;
   };
   /* ==== v176 entry in-app browser — tests/v176_inapp_entry_stay_fold.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16): "입국심사 사이트도 앱 안에서 열리게 · QR·화면은 자동 저장"
@@ -5112,7 +5280,7 @@ window.addEventListener('unhandledrejection', function(e){
     hubIndoorBtn:{ko:'⛈️ 비 올 때 실내', en:'⛈️ Rain shelter', ja:'⛈️ 雨の日の室内', zh:'⛈️ 下雨时室内去处', th:'⛈️ ที่หลบฝนในร่ม', vi:'⛈️ Trú mưa trong nhà', es:'⛈️ Refugio de lluvia'},
     hubIndoorBtnTitle:{ko:'⛈️ 비·스콜 때 가까운 실내 피신처(몰·카페)', en:'⛈️ Nearby indoor shelters in rain (malls · cafes)', ja:'⛈️ 雨・スコールのときの近くの屋内避難先（モール・カフェ）', zh:'⛈️ 下雨·暴雨时的附近室内避雨处（商场·咖啡厅）', th:'⛈️ ที่หลบฝนในร่มใกล้ ๆ (ห้าง · คาเฟ่)', vi:'⛈️ Chỗ trú mưa trong nhà gần nhất (trung tâm thương mại · quán cà phê)', es:'⛈️ Refugios bajo techo cerca (centros comerciales · cafeterías)'},
     entryTitle:{ko:'🛂 전자입국신고', en:'🛂 e-Arrival', ja:'🛂 電子入国申告', zh:'🛂 电子入境申报', th:'🛂 แจ้งเข้าเมืองออนไลน์', vi:'🛂 Khai nhập cảnh điện tử', es:'🛂 Declaración de entrada'},
-    ltTitle:{ko:'🚇 숙소 막차', en:'🚇 Last train to hotel', ja:'🚇 宿への終電', zh:'🚇 回酒店末班车', th:'🚇 รถไฟเที่ยวสุดท้ายกลับโรงแรม', vi:'🚇 Tàu cuối về khách sạn', es:'🚇 Último tren al hotel'},
+    ltTitle:{ko:'🚇🚌 숙소 막차', en:'🚇🚌 Last train to hotel', ja:'🚇🚌 宿への終電・終バス', zh:'🚇🚌 回酒店末班车', th:'🚇🚌 รถเที่ยวสุดท้ายกลับที่พัก', vi:'🚇🚌 Chuyến cuối về khách sạn', es:'🚇🚌 Último tren/bus al hotel'},
     indoorTitle:{ko:'⛈️ 비 올 때 실내', en:'⛈️ Indoor shelter for rain', ja:'⛈️ 雨の日の室内避難先', zh:'⛈️ 下雨时的室内去处', th:'⛈️ ที่หลบฝนในร่ม', vi:'⛈️ Chỗ trú mưa trong nhà', es:'⛈️ Refugio bajo techo'},
     weatherIndoorBtn:{ko:'⛈️ 비 올 때 갈 실내 찾기', en:'⛈️ Find indoor shelter for the rain', ja:'⛈️ 雨の日の屋内スポットを探す', zh:'⛈️ 找下雨时去的室内场所', th:'⛈️ หาที่หลบฝนในร่ม', vi:'⛈️ Tìm chỗ trú mưa trong nhà', es:'⛈️ Buscar refugio bajo techo'},
     rainBannerTx:{ko:'곧 비 예보 · 근처 실내 피신처 보기', en:'Rain coming · See nearby indoor shelters', ja:'雨の予報 · 近くの屋内避難先を見る', zh:'即将下雨 · 查看附近室内避雨处', th:'ฝนกำลังจะมา · ดูที่หลบฝนในร่มใกล้ ๆ', vi:'Sắp mưa · Xem chỗ trú mưa gần đây', es:'Viene lluvia · Ver refugios cercanos'}, 
@@ -5278,7 +5446,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.7.8', en:'June bee Version 1.7.8', ja:'June bee Version 1.7.8', zh:'June bee Version 1.7.8', th:'June bee Version 1.7.8', vi:'June bee Version 1.7.8', es:'June bee Version 1.7.8'},
+    appVersion:{ko:'June bee Version 1.7.9', en:'June bee Version 1.7.9', ja:'June bee Version 1.7.9', zh:'June bee Version 1.7.9', th:'June bee Version 1.7.9', vi:'June bee Version 1.7.9', es:'June bee Version 1.7.9'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -5347,6 +5515,90 @@ window.addEventListener('unhandledrejection', function(e){
     v178PhotoSaveFail:{ko:'먼저 사진을 찍거나 골라 주세요', en:'Take or pick a photo first', ja:'先に写真を撮るか選んでください', zh:'请先拍照或选择照片', th:'ถ่ายหรือเลือกรูปก่อน', vi:'Hãy chụp hoặc chọn ảnh trước', es:'Haz o elige una foto primero'},
     v178PhotoNoApp:{ko:'사진 번역을 열 수 없어요 · 앱에서 다시 시도해 주세요', en:'Cannot open photo translation · try again in the app', ja:'写真翻訳を開けません · アプリでもう一度お試しください', zh:'无法打开照片翻译 · 请在应用中重试', th:'เปิดการแปลรูปไม่ได้ · ลองอีกครั้งในแอป', vi:'Không mở được dịch ảnh · thử lại trong ứng dụng', es:'No se puede abrir la traducción de fotos · inténtalo en la app'},
     v178BackExitHint:{ko:'뒤로 한 번 더 누르면 종료해요', en:'Press back again to exit', ja:'もう一度戻るを押すと終了します', zh:'再按一次返回即可退出', th:'กดย้อนกลับอีกครั้งเพื่อออก', vi:'Nhấn quay lại lần nữa để thoát', es:'Pulsa atrás otra vez para salir'},
+    v179LtNoStay:{ko:'아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.', en:'No hotel for today yet · save a hotel in the 🏨 Stay tab or hold a day tab to set it as today’s hotel', ja:'今日の宿がまだありません · 🏨 宿の画面で保存するか、日付タブを長押しして今日の宿にしてください', zh:'还没有今天的酒店 · 请在 🏨 住宿界面保存，或长按天数标签设为今日酒店', th:'ยังไม่มีที่พักวันนี้ · บันทึกที่พักใน 🏨 หน้าที่พัก หรือกดค้างที่แท็บวันเพื่อตั้งเป็นที่พักวันนี้', vi:'Chưa có khách sạn hôm nay · hãy lưu khách sạn trong 🏨 mục Chỗ ở hoặc giữ một thẻ ngày để đặt làm khách sạn hôm nay', es:'Aún no hay hotel para hoy · guarda un hotel en 🏨 Alojamiento o mantén pulsada una pestaña de día para fijarlo'},
+    v179PinnedFmt:{ko:'📌 {day} 숙소를 오늘의 숙소로 정했어요', en:'📌 Set the {day} hotel as today’s hotel', ja:'📌 {day}の宿を今日の宿にしました', zh:'📌 已将{day}酒店设为今日酒店', th:'📌 ตั้งที่พัก{day}เป็นที่พักวันนี้แล้ว', vi:'📌 Đã đặt khách sạn {day} làm khách sạn hôm nay', es:'📌 Hotel de {day} fijado como hotel de hoy'},
+    v179DayNoHotel:{ko:'{day}에 저장된 숙소가 없어요 · 먼저 숙소를 등록해 주세요', en:'No hotel saved for {day} yet · add a hotel first', ja:'{day}に保存された宿がありません · 先に宿を登録してください', zh:'{day}还没有保存的酒店 · 请先登记酒店', th:'ยังไม่มีที่พักที่บันทึกไว้ใน{day} · เพิ่มที่พักก่อน', vi:'Chưa có khách sạn nào lưu cho {day} · hãy thêm khách sạn trước', es:'Aún no hay hotel guardado para {day} · añade primero un hotel'},
+    v179DayLongHint:{ko:'꾹 누르면 오늘의 숙소로 지정', en:'Hold to set as today’s hotel', ja:'長押しで今日の宿に設定', zh:'长按设为今日酒店', th:'กดค้างเพื่อตั้งเป็นที่พักวันนี้', vi:'Giữ để đặt làm khách sạn hôm nay', es:'Mantén pulsado para fijar como hotel de hoy'},
+    v179TodayBadge:{ko:'오늘', en:'Today', ja:'今日', zh:'今天', th:'วันนี้', vi:'Hôm nay', es:'Hoy'},
+    v179LtTitle:{ko:'🚇🚌 숙소 막차', en:'🚇🚌 Last train to hotel', ja:'🚇🚌 宿への終電・終バス', zh:'🚇🚌 回酒店末班车', th:'🚇🚌 รถเที่ยวสุดท้ายกลับที่พัก', vi:'🚇🚌 Chuyến cuối về khách sạn', es:'🚇🚌 Último tren/bus al hotel'},
+    v179LtHint:{ko:'오늘의 숙소까지 가는 🚇 지하철 · 🚌 버스 막차예요 · 도시 평균 기준이라 실제 역·정류장 시각과 다를 수 있어요.', en:'🚇 Subway and 🚌 bus last trains to today’s hotel · city averages, so actual station or stop times may differ', ja:'今日の宿までの 🚇 地下鉄・🚌 バスの終電・終バスです · 都市平均なので実際の駅・停留所の時刻とは異なる場合があります', zh:'去今天酒店的 🚇 地铁 · 🚌 公交末班车 · 按城市平均值，实际车站或站点时间可能不同', th:'🚇 รถไฟใต้ดินและ 🚌 รถเมล์เที่ยวสุดท้ายไปที่พักวันนี้ · เป็นค่าเฉลี่ยของเมือง เวลาจริงของสถานีหรือป้ายอาจต่างกันได้', vi:'🚇 Tàu điện và 🚌 xe buýt chuyến cuối đến khách sạn hôm nay · theo trung bình thành phố, giờ thực tế ở ga hoặc trạm có thể khác', es:'Último 🚇 metro y 🚌 autobús a tu hotel de hoy · promedios de la ciudad, el horario real de la estación o parada puede variar'},
+    v179OriginHere:{ko:'📍 현재 위치', en:'📍 Current location', ja:'📍 現在地', zh:'📍 当前位置', th:'📍 ตำแหน่งปัจจุบัน', vi:'📍 Vị trí hiện tại', es:'📍 Ubicación actual'},
+    v179OriginPick:{ko:'✏️ 출발지 직접 입력', en:'✏️ Enter a start point', ja:'✏️ 出発地を入力', zh:'✏️ 手动输入出发地', th:'✏️ พิมพ์จุดออกเดินทาง', vi:'✏️ Nhập điểm xuất phát', es:'✏️ Escribir punto de salida'},
+    v179OriginSearch:{ko:'🔍 찾기', en:'🔍 Find', ja:'🔍 検索', zh:'🔍 查找', th:'🔍 ค้นหา', vi:'🔍 Tìm', es:'🔍 Buscar'},
+    v179OriginPh:{ko:'출발지 주소 또는 장소 (예: BTS 아속역)', en:'Start address or place (e.g. BTS Asok)', ja:'出発地の住所か場所（例: BTS アソーク駅）', zh:'出发地地址或地点（例：BTS 阿速站）', th:'ที่อยู่หรือสถานที่ออกเดินทาง (เช่น BTS อโศก)', vi:'Địa chỉ hoặc nơi xuất phát (vd: BTS Asok)', es:'Dirección o lugar de salida (ej. BTS Asok)'},
+    v179OriginGps:{ko:'📍 출발: 지금 내 위치', en:'📍 From: my current location', ja:'📍 出発: 今の現在地', zh:'📍 出发：我现在的位置', th:'📍 ต้นทาง: ตำแหน่งปัจจุบันของฉัน', vi:'📍 Xuất phát: vị trí hiện tại của tôi', es:'📍 Salida: mi ubicación actual'},
+    v179OriginTrip:{ko:'📍 출발: 오늘 동선 마지막 지점', en:'📍 From: last spot on today’s route', ja:'📍 出発: 今日のルートの最後の地点', zh:'📍 出发：今日路线的最后一个地点', th:'📍 ต้นทาง: จุดสุดท้ายของเส้นทางวันนี้', vi:'📍 Xuất phát: điểm cuối lộ trình hôm nay', es:'📍 Salida: último punto de la ruta de hoy'},
+    v179OriginManualFmt:{ko:'🏁 출발: {name} (직접 지정)', en:'🏁 From: {name} (set by you)', ja:'🏁 出発: {name}（指定した場所）', zh:'🏁 出发：{name}（自行指定）', th:'🏁 ต้นทาง: {name} (ระบุเอง)', vi:'🏁 Xuất phát: {name} (tự chọn)', es:'🏁 Salida: {name} (elegido)'},
+    v179OriginPending:{ko:'📍 출발: 지금 내 위치 확인 중…', en:'📍 From: checking your current location…', ja:'📍 出発: 現在地を確認中…', zh:'📍 出发：正在确认当前位置…', th:'📍 ต้นทาง: กำลังตรวจตำแหน่งปัจจุบัน…', vi:'📍 Xuất phát: đang kiểm tra vị trí hiện tại…', es:'📍 Salida: comprobando tu ubicación…'},
+    v179OriginFail:{ko:'📍 출발지를 찾지 못했어요 · 다른 이름이나 주소로 해 보세요', en:'📍 Could not find that start point · try another name or address', ja:'📍 出発地が見つかりません · 別の名前か住所で試してください', zh:'📍 找不到出发地 · 请换一个名称或地址', th:'📍 หาจุดออกเดินทางไม่พบ · ลองชื่อหรือที่อยู่อื่น', vi:'📍 Không tìm thấy điểm xuất phát · thử tên hoặc địa chỉ khác', es:'📍 No se encontró el punto de salida · prueba otro nombre o dirección'},
+    v179OriginEmpty:{ko:'출발지를 입력해 주세요', en:'Enter a start point', ja:'出発地を入力してください', zh:'请输入出发地', th:'กรุณากรอกจุดออกเดินทาง', vi:'Hãy nhập điểm xuất phát', es:'Escribe un punto de salida'},
+    v179OriginGeocoding:{ko:'🧭 출발지를 찾고 있어요…', en:'🧭 Finding the start point…', ja:'🧭 出発地を探しています…', zh:'🧭 正在查找出发地…', th:'🧭 กำลังค้นหาจุดออกเดินทาง…', vi:'🧭 Đang tìm điểm xuất phát…', es:'🧭 Buscando el punto de salida…'},
+    v179OriginManualHint:{ko:'출발지를 입력하고 🔍 찾기를 눌러 주세요', en:'Type a start point and tap 🔍 Find', ja:'出発地を入力して 🔍 検索を押してください', zh:'请输入出发地后点 🔍 查找', th:'พิมพ์จุดออกเดินทางแล้วกด 🔍 ค้นหา', vi:'Nhập điểm xuất phát rồi nhấn 🔍 Tìm', es:'Escribe el punto de salida y pulsa 🔍 Buscar'},
+    v179SubFmt:{ko:'{city} 지하철 · 도시 평균 막차 {time}', en:'{city} subway · city-average last train {time}', ja:'{city} 地下鉄 · 都市平均の終電 {time}', zh:'{city} 地铁 · 城市平均末班车 {time}', th:'{city} รถไฟใต้ดิน · ค่าเฉลี่ยเมืองเที่ยวสุดท้าย {time}', vi:'{city} tàu điện · trung bình thành phố chuyến cuối {time}', es:'{city} metro · promedio ciudad último {time}'},
+    v179BusFmt:{ko:'{city} 버스 · 도시 평균 막차 {time}', en:'{city} bus · city-average last bus {time}', ja:'{city} バス · 都市平均の終バス {time}', zh:'{city} 公交 · 城市平均末班车 {time}', th:'{city} รถเมล์ · ค่าเฉลี่ยเมืองเที่ยวสุดท้าย {time}', vi:'{city} xe buýt · trung bình thành phố chuyến cuối {time}', es:'{city} autobús · promedio ciudad último {time}'},
+    v179Ended:{ko:'지금은 막차가 끊겼어요 · 🚕 택시 이용 추천', en:'Last service has ended · 🚕 take a taxi', ja:'終電・終バスは終わりました · 🚕 タクシーがおすすめ', zh:'末班车已结束 · 🚕 建议打车', th:'รถเที่ยวสุดท้ายหมดแล้ว · 🚕 แนะนำเรียกแท็กซี่', vi:'Đã hết chuyến cuối · 🚕 nên đi taxi', es:'Ya no hay servicio · 🚕 toma un taxi'},
+    v179SubMayMiss:{ko:'🚇 지하철로 약 {min}분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천', en:'About {min} min by 🚇 subway · leave now or you may miss the last train · 🚕 taxi advised', ja:'🚇 地下鉄で約 {min}分 · 今出ると終電に遅れそう · 🚕 タクシーおすすめ', zh:'🚇 乘地铁约 {min} 分钟 · 现在出发可能赶不上末班车 · 🚕 建议打车', th:'🚇 รถไฟใต้ดินประมาณ {min} นาที · ออกตอนนี้อาจไม่ทันเที่ยวสุดท้าย · 🚕 แนะนำแท็กซี่', vi:'🚇 Tàu điện khoảng {min} phút · đi ngay có thể lỡ chuyến cuối · 🚕 nên đi taxi', es:'Unos {min} min en 🚇 metro · si sales ahora puedes perder el último · 🚕 taxi recomendado'},
+    v179BusMayMiss:{ko:'🚌 버스로 약 {min}분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천', en:'About {min} min by 🚌 bus · leave now or you may miss the last bus · 🚕 taxi advised', ja:'🚌 バスで約 {min}分 · 今出ると終バスに遅れそう · 🚕 タクシーおすすめ', zh:'🚌 乘公交约 {min} 分钟 · 现在出发可能赶不上末班车 · 🚕 建议打车', th:'🚌 รถเมล์ประมาณ {min} นาที · ออกตอนนี้อาจไม่ทันเที่ยวสุดท้าย · 🚕 แนะนำแท็กซี่', vi:'🚌 Xe buýt khoảng {min} phút · đi ngay có thể lỡ chuyến cuối · 🚕 nên đi taxi', es:'Unos {min} min en 🚌 autobús · si sales ahora puedes perder el último · 🚕 taxi recomendado'},
+    v179SubTakes:{ko:'🚇 지하철로 약 {min}분', en:'About {min} min by 🚇 subway', ja:'🚇 地下鉄で約 {min}分', zh:'🚇 乘地铁约 {min} 分钟', th:'🚇 รถไฟใต้ดินประมาณ {min} นาที', vi:'🚇 Tàu điện khoảng {min} phút', es:'Unos {min} min en 🚇 metro'},
+    v179BusTakes:{ko:'🚌 버스로 약 {min}분', en:'About {min} min by 🚌 bus', ja:'🚌 バスで約 {min}分', zh:'🚌 乘公交约 {min} 分钟', th:'🚌 รถเมล์ประมาณ {min} นาที', vi:'🚌 Xe buýt khoảng {min} phút', es:'Unos {min} min en 🚌 autobús'},
+    v179CityNote:{ko:'🏙️ {city} 도시 평균 · 🚇 지하철 {sub} 무렵 · 🚌 버스 {bus} 무렵', en:'🏙️ {city} city averages · 🚇 subway around {sub} · 🚌 bus around {bus}', ja:'🏙️ {city} 都市平均 · 🚇 地下鉄 {sub} ごろ · 🚌 バス {bus} ごろ', zh:'🏙️ {city} 城市平均 · 🚇 地铁约 {sub} · 🚌 公交约 {bus}', th:'🏙️ {city} ค่าเฉลี่ยเมือง · 🚇 รถไฟใต้ดินประมาณ {sub} · 🚌 รถเมล์ประมาณ {bus}', vi:'🏙️ {city} trung bình thành phố · 🚇 tàu điện khoảng {sub} · 🚌 xe buýt khoảng {bus}', es:'🏙️ {city} promedio ciudad · 🚇 metro sobre {sub} · 🚌 autobús sobre {bus}'},
+    v179CustomSub:{ko:'🚇 지하철 직접 지정 {time}', en:'🚇 subway set to {time}', ja:'🚇 地下鉄を {time} に指定', zh:'🚇 地铁手动指定 {time}', th:'🚇 ระบุรถไฟใต้ดินเอง {time}', vi:'🚇 tự chọn tàu điện {time}', es:'🚇 metro fijado {time}'},
+    v179CustomBus:{ko:'🚌 버스 직접 지정 {time}', en:'🚌 bus set to {time}', ja:'🚌 バスを {time} に指定', zh:'🚌 公交手动指定 {time}', th:'🚌 ระบุรถเมล์เอง {time}', vi:'🚌 tự chọn xe buýt {time}', es:'🚌 autobús fijado {time}'},
+    v179TravelFmt:{ko:'📏 {from} → {to} · 직선 {dist} · 예상 도로 {road} · 대중교통 약 {min}분 (🚇 지하철 약 {sub}분 · 🚌 버스 약 {bus}분)', en:'📏 {from} → {to} · straight {dist} · by road {road} · transit about {min} min (🚇 subway {sub} min · 🚌 bus {bus} min)', ja:'📏 {from} → {to} · 直線 {dist} · 道路 {road} · 公共交通 約 {min}分（🚇 地下鉄 約 {sub}分 · 🚌 バス 約 {bus}分）', zh:'📏 {from} → {to} · 直线 {dist} · 道路 {road} · 公共交通约 {min} 分钟（🚇 地铁约 {sub} 分钟 · 🚌 公交约 {bus} 分钟）', th:'📏 {from} → {to} · เส้นตรง {dist} · ตามถนน {road} · ขนส่งสาธารณะประมาณ {min} นาที (🚇 รถไฟใต้ดิน {sub} นาที · 🚌 รถเมล์ {bus} นาที)', vi:'📏 {from} → {to} · đường thẳng {dist} · theo đường {road} · giao thông công cộng khoảng {min} phút (🚇 tàu điện {sub} phút · 🚌 xe buýt {bus} phút)', es:'📏 {from} → {to} · en línea recta {dist} · por carretera {road} · transporte público unos {min} min (🚇 metro {sub} min · 🚌 autobús {bus} min)'},
+    v179SubwayRoute:{ko:'🚇 지하철 경로 (구글 지도)', en:'🚇 Subway route (Google Maps)', ja:'🚇 地下鉄経路（Google マップ）', zh:'🚇 地铁路线（Google 地图）', th:'🚇 เส้นทางรถไฟใต้ดิน (Google Maps)', vi:'🚇 Đường tàu điện (Google Maps)', es:'🚇 Ruta en metro (Google Maps)'},
+    v179BusRoute:{ko:'🚌 버스 경로 (구글 지도)', en:'🚌 Bus route (Google Maps)', ja:'🚌 バス経路（Google マップ）', zh:'🚌 公交路线（Google 地图）', th:'🚌 เส้นทางรถเมล์ (Google Maps)', vi:'🚌 Đường xe buýt (Google Maps)', es:'🚌 Ruta en autobús (Google Maps)'},
+    v179CustomTime:{ko:'직접 지정', en:'Set time', ja:'時刻を指定', zh:'手动指定', th:'ระบุเอง', vi:'Tự chọn giờ', es:'Elegir hora'},
+    v179AvgTag:{ko:'도시 평균', en:'City avg', ja:'都市平均', zh:'城市平均', th:'เฉลี่ยเมือง', vi:'TB thành phố', es:'Promedio'},
+    v179NoOrigin:{ko:'📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 ✏️ 출발지를 직접 입력해 보세요', en:'📍 Could not find your current location · allow location access or ✏️ enter a start point', ja:'📍 現在地を確認できません · 位置情報を許可するか ✏️ 出発地を入力してください', zh:'📍 无法确认当前位置 · 请允许定位权限或 ✏️ 手动输入出发地', th:'📍 ตรวจตำแหน่งปัจจุบันไม่ได้ · อนุญาตตำแหน่งหรือ ✏️ พิมพ์จุดออกเดินทาง', vi:'📍 Không xác định được vị trí hiện tại · cho phép vị trí hoặc ✏️ nhập điểm xuất phát', es:'📍 No se pudo obtener tu ubicación · permite la ubicación o ✏️ escribe un punto de salida'},
+    v179NoDestLoc:{ko:'📍 숙소 위치를 찾지 못했어요 · 주소를 더 자세히 적어 주세요.', en:'📍 Could not find the hotel location · add a more detailed address.', ja:'📍 宿の場所が見つかりません · 住所をもう少し詳しく書いてください。', zh:'📍 找不到酒店位置 · 请填写更详细的地址。', th:'📍 หาตำแหน่งที่พักไม่พบ · กรอกที่อยู่ให้ละเอียดขึ้น', vi:'📍 Không tìm thấy vị trí khách sạn · hãy ghi địa chỉ chi tiết hơn.', es:'📍 No se encontró la ubicación del hotel · escribe una dirección más detallada.'},
+    v179LtSearching:{ko:'🧭 숙소 위치와 출발지를 확인하고 있어요…', en:'🧭 Checking the hotel and start point…', ja:'🧭 宿と出発地を確認しています…', zh:'🧭 正在确认酒店和出发地…', th:'🧭 กำลังตรวจตำแหน่งที่พักและจุดออกเดินทาง…', vi:'🧭 Đang kiểm tra khách sạn và điểm xuất phát…', es:'🧭 Comprobando hotel y punto de salida…'},
+    v179AlarmLabel:{ko:'출발 1시간 전 알림', en:'1-hour-before departure alert', ja:'出発1時間前の通知', zh:'出发前1小时提醒', th:'แจ้งเตือนก่อนออก 1 ชั่วโมง', vi:'Nhắc trước giờ đi 1 tiếng', es:'Aviso 1 hora antes de salir'},
+    v179AlarmOn:{ko:'켜짐', en:'On', ja:'オン', zh:'已开', th:'เปิด', vi:'Bật', es:'Activo'},
+    v179AlarmOff:{ko:'꺼짐', en:'Off', ja:'オフ', zh:'已关', th:'ปิด', vi:'Tắt', es:'Apagado'},
+    v179AlarmOffHint:{ko:'켜면 막차 출발 마지노선 1시간 전에 알려 드려요', en:'Turn on to be alerted 1 hour before the last departure deadline', ja:'オンにすると終電・終バスの出発リミット1時間前に知らせます', zh:'开启后会在末班车最晚出发时间前1小时提醒你', th:'เปิดแล้วจะแจ้งเตือนก่อนเวลาออกเดินทางล่าสุด 1 ชั่วโมง', vi:'Bật để được nhắc trước thời điểm xuất phát muộn nhất 1 tiếng', es:'Actívalo para avisar 1 hora antes del límite de salida'},
+    v179AlarmAtFmt:{ko:'🔔 알림 시각: {when} {time}', en:'🔔 Alert time: {when} {time}', ja:'🔔 通知時刻: {when} {time}', zh:'🔔 提醒时间：{when} {time}', th:'🔔 เวลาแจ้งเตือน: {when} {time}', vi:'🔔 Giờ nhắc: {when} {time}', es:'🔔 Hora del aviso: {when} {time}'},
+    v179AlarmCalcFmt:{ko:'{kind} 막차 {last} − 이동 {min}분 = 출발 마지노선 {deadline} · 그 1시간 전이 알림 시각이에요', en:'{kind} last service {last} − {min} min travel = departure deadline {deadline} · 1 hour before that is the alert time', ja:'{kind} 終電・終バス {last} − 移動 {min}分 = 出発リミット {deadline} · その1時間前が通知時刻', zh:'{kind} 末班车 {last} − 车程 {min} 分钟 = 最晚出发 {deadline} · 再提前1小时就是提醒时间', th:'{kind} เที่ยวสุดท้าย {last} − เดินทาง {min} นาที = เวลาออกล่าสุด {deadline} · 1 ชั่วโมงก่อนหน้านั้นคือเวลาแจ้งเตือน', vi:'{kind} chuyến cuối {last} − đi {min} phút = giờ xuất phát muộn nhất {deadline} · sớm hơn 1 tiếng là giờ nhắc', es:'{kind} último {last} − {min} min de viaje = límite de salida {deadline} · 1 hora antes es la hora del aviso'},
+    v179AlarmTomorrow:{ko:'내일', en:'tomorrow', ja:'明日', zh:'明天', th:'พรุ่งนี้', vi:'ngày mai', es:'mañana'},
+    v179AlarmTomorrowDawn:{ko:'내일 새벽', en:'tomorrow before dawn', ja:'明日の未明', zh:'明天凌晨', th:'พรุ่งนี้ก่อนรุ่งสาง', vi:'rạng sáng mai', es:'madrugada de mañana'},
+    v179AlarmTodayDawn:{ko:'오늘 새벽', en:'before dawn today', ja:'今日の未明', zh:'今天凌晨', th:'ก่อนรุ่งสางวันนี้', vi:'rạng sáng hôm nay', es:'madrugada de hoy'},
+    v179AlarmTonight:{ko:'오늘 밤', en:'tonight', ja:'今夜', zh:'今晚', th:'คืนนี้', vi:'tối nay', es:'esta noche'},
+    v179AlarmToday:{ko:'오늘', en:'today', ja:'今日', zh:'今天', th:'วันนี้', vi:'hôm nay', es:'hoy'},
+    v179AlarmPast:{ko:'이미 출발 1시간 전이 지나 알림을 예약할 수 없어요 · 지금 출발을 준비하세요', en:'It is already less than 1 hour before the deadline, so no alert can be set · get ready to leave now', ja:'すでに出発リミットまで1時間を切っているため通知を予約できません · 今すぐ出発の準備を', zh:'距离最晚出发已不足1小时，无法设置提醒 · 请现在准备出发', th:'เหลือเวลาก่อนถึงเวลาออกล่าสุดไม่ถึง 1 ชั่วโมง จึงตั้งแจ้งเตือนไม่ได้ · เตรียมออกตอนนี้เลย', vi:'Đã còn dưới 1 tiếng trước giờ xuất phát muộn nhất nên không đặt nhắc được · hãy chuẩn bị đi ngay', es:'Ya queda menos de 1 hora para el límite de salida, no se puede programar el aviso · prepárate para salir ya'},
+    v179AlarmNoTime:{ko:'출발지와 오늘의 숙소 위치를 먼저 확인해 주세요', en:'Check the start point and today’s hotel location first', ja:'出発地と今日の宿の場所を先に確認してください', zh:'请先确认出发地和今天酒店的位置', th:'กรุณาตรวจจุดออกเดินทางและตำแหน่งที่พักวันนี้ก่อน', vi:'Hãy kiểm tra điểm xuất phát và vị trí khách sạn hôm nay trước', es:'Comprueba primero el punto de salida y la ubicación del hotel de hoy'},
+    v179AlarmEnded:{ko:'오늘은 막차가 끊겨 알림을 예약할 수 없어요 · 막차 시각을 직접 지정해 보세요', en:'Last services have ended today, so no alert can be set · try setting the last-train time yourself', ja:'今日は終電・終バスが終わっているため通知を予約できません · 時刻を直接指定してみてください', zh:'今天末班车已结束，无法设置提醒 · 请试试手动指定末班车时间', th:'วันนี้รถเที่ยวสุดท้ายหมดแล้ว ตั้งแจ้งเตือนไม่ได้ · ลองระบุเวลารถเที่ยวสุดท้ายเอง', vi:'Hôm nay đã hết chuyến cuối nên không đặt nhắc được · hãy thử tự chọn giờ chuyến cuối', es:'Hoy ya no hay servicio, no se puede programar el aviso · prueba a fijar la hora del último'},
+    v179AlarmSet:{ko:'🔔 출발 1시간 전 알림을 예약했어요', en:'🔔 1-hour-before alert scheduled', ja:'🔔 出発1時間前の通知を予約しました', zh:'🔔 已设置出发前1小时提醒', th:'🔔 ตั้งแจ้งเตือนก่อนออก 1 ชั่วโมงแล้ว', vi:'🔔 Đã hẹn nhắc trước giờ đi 1 tiếng', es:'🔔 Aviso 1 hora antes programado'},
+    v179AlarmCancel:{ko:'🔕 알림을 껐어요', en:'🔕 Alert turned off', ja:'🔕 通知をオフにしました', zh:'🔕 已关闭提醒', th:'🔕 ปิดแจ้งเตือนแล้ว', vi:'🔕 Đã tắt nhắc', es:'🔕 Aviso desactivado'},
+    v179AlarmPerm:{ko:'🔔 알림 권한을 허용해 주세요', en:'🔔 Please allow notifications', ja:'🔔 通知の権限を許可してください', zh:'🔔 请允许通知权限', th:'🔔 กรุณาอนุญาตการแจ้งเตือน', vi:'🔔 Hãy cho phép thông báo', es:'🔔 Permite las notificaciones'},
+    v179AlarmNotif:{ko:'🚇🚌 숙소 막차 출발 1시간 전이에요! 지금 준비하세요', en:'🚇🚌 1 hour until you need to leave for the last train! Get ready now', ja:'🚇🚌 宿への終電・終バス出発の1時間前です！今すぐ準備を', zh:'🚇🚌 距离要出发赶回酒店的末班车还有1小时！请现在准备', th:'🚇🚌 อีก 1 ชั่วโมงจะต้องออกไปขึ้นรถเที่ยวสุดท้ายกลับที่พักแล้ว! เตรียมตัวเลย', vi:'🚇🚌 Còn 1 tiếng là đến giờ phải ra đi bắt chuyến cuối về khách sạn! Hãy chuẩn bị ngay', es:'🚇🚌 ¡Queda 1 hora para salir a por el último tren/bus al hotel! Prepárate ya'},
+    v179AlarmNotifTitle:{ko:'June bee · 숙소 막차 알림', en:'June bee · Last train alert', ja:'June bee · 宿の終電通知', zh:'June bee · 回酒店末班车提醒', th:'June bee · แจ้งเตือนรถเที่ยวสุดท้าย', vi:'June bee · Nhắc chuyến cuối về khách sạn', es:'June bee · Aviso del último tren'},
+    v179AlarmNote:{ko:'막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요', en:'Alerts 1 hour before the departure deadline (last service time − travel time) · works even with the app closed', ja:'出発リミット（終電・終バス時刻 − 移動時間）の1時間前に知らせます · アプリを閉じても通知します', zh:'在最晚出发时间（末班车时间 − 车程）前1小时提醒 · 关闭应用也会提醒', th:'แจ้งเตือนก่อนเวลาออกล่าสุด (เวลารถเที่ยวสุดท้าย − เวลาเดินทาง) 1 ชั่วโมง · ปิดแอปก็ยังแจ้ง', vi:'Nhắc trước giờ xuất phát muộn nhất (giờ chuyến cuối − thời gian đi) 1 tiếng · đóng ứng dụng vẫn nhắc', es:'Avisa 1 hora antes del límite de salida (hora del último − tiempo de viaje) · funciona con la app cerrada'},
+    v179AlarmBodyFmt:{ko:'{kind} 막차 {time} · 출발 마지노선 {deadline} · 숙소까지 약 {min}분', en:'{kind} last service {time} · leave by {deadline} · about {min} min to the hotel', ja:'{kind} 終電・終バス {time} · 出発リミット {deadline} · 宿まで約 {min}分', zh:'{kind} 末班车 {time} · 最晚出发 {deadline} · 到酒店约 {min} 分钟', th:'{kind} เที่ยวสุดท้าย {time} · ออกล่าสุด {deadline} · ถึงที่พักประมาณ {min} นาที', vi:'{kind} chuyến cuối {time} · xuất phát muộn nhất {deadline} · đến khách sạn khoảng {min} phút', es:'{kind} último {time} · salir como mucho {deadline} · unos {min} min al hotel'},
+    v179AllBtnRet:{ko:'🛫 출국심사 한꺼번에 보기', en:'🛫 Show departure documents at once', ja:'🛫 出国審査の書類をまとめて見る', zh:'🛫 一次查看出境证件', th:'🛫 ดูเอกสารขาออกทั้งหมดในครั้งเดียว', vi:'🛫 Xem một lần giấy tờ xuất cảnh', es:'🛫 Ver de una vez los documentos de salida'},
+    v179AllTitleRet:{ko:'🛫 출국심사 서류', en:'🛫 Departure documents', ja:'🛫 出国審査の書類', zh:'🛫 出境证件', th:'🛫 เอกสารขาออก', vi:'🛫 Giấy tờ xuất cảnh', es:'🛫 Documentos de salida'},
+    v179AllPassHeadRet:{ko:'① 🛂 여권 사본', en:'① 🛂 Passport copy', ja:'① 🛂 パスポートのコピー', zh:'① 🛂 护照复印件', th:'① 🛂 สำเนาหนังสือเดินทาง', vi:'① 🛂 Bản sao hộ chiếu', es:'① 🛂 Copia del pasaporte'},
+    v179AllTicketHeadRet:{ko:'② 🎫 리턴 티켓', en:'② 🎫 Return ticket', ja:'② 🎫 帰りの航空券', zh:'② 🎫 返程机票', th:'② 🎫 ตั๋วขากลับ', vi:'② 🎫 Vé về', es:'② 🎫 Billete de regreso'},
+    v179SlidePassport:{ko:'1 · 🛂 여권 사진 · 정보', en:'1 · 🛂 Passport photo · info', ja:'1 · 🛂 パスポート写真・情報', zh:'1 · 🛂 护照照片·信息', th:'1 · 🛂 รูปหนังสือเดินทาง · ข้อมูล', vi:'1 · 🛂 Ảnh hộ chiếu · thông tin', es:'1 · 🛂 Foto del pasaporte · datos'},
+    v179SlideReturnTicket:{ko:'2 · 🎫 리턴 티켓', en:'2 · 🎫 Return ticket', ja:'2 · 🎫 帰りの航空券', zh:'2 · 🎫 返程机票', th:'2 · 🎫 ตั๋วขากลับ', vi:'2 · 🎫 Vé về', es:'2 · 🎫 Billete de regreso'},
+    v179ReturnTicketBtn:{ko:'🛬 리턴 티켓 등록', en:'🛬 Add return ticket', ja:'🛬 帰りの航空券を登録', zh:'🛬 登记返程机票', th:'🛬 ลงทะเบียนตั๋วขากลับ', vi:'🛬 Đăng ký vé về', es:'🛬 Registrar billete de regreso'},
+    v179ReturnHead:{ko:'🛬 리턴(귀국) 티켓', en:'🛬 Return ticket', ja:'🛬 帰りの航空券', zh:'🛬 返程（回国）机票', th:'🛬 ตั๋วขากลับ', vi:'🛬 Vé về', es:'🛬 Billete de regreso'},
+    v179ReturnSaveBtn:{ko:'💾 리턴 티켓 저장 (출국심사 모드로 전환)', en:'💾 Save return ticket (switch to departure mode)', ja:'💾 帰りの航空券を保存（出国審査モードへ）', zh:'💾 保存返程机票（切换到出境模式）', th:'💾 บันทึกตั๋วขากลับ (เปลี่ยนเป็นโหมดขาออก)', vi:'💾 Lưu vé về (chuyển sang chế độ xuất cảnh)', es:'💾 Guardar billete de regreso (pasar a modo salida)'},
+    v179ReturnModeOn:{ko:'🛫 출국심사 모드로 바꿨어요 · 출국 서류만 보여 드려요', en:'🛫 Switched to departure mode · showing departure papers only', ja:'🛫 出国審査モードに切り替えました · 出国書類だけ表示します', zh:'🛫 已切换到出境模式 · 只显示出境证件', th:'🛫 เปลี่ยนเป็นโหมดขาออกแล้ว · แสดงเฉพาะเอกสารขาออก', vi:'🛫 Đã chuyển sang chế độ xuất cảnh · chỉ hiện giấy tờ xuất cảnh', es:'🛫 Cambiado a modo salida · solo documentos de salida'},
+    v179ReturnModeOff:{ko:'🪪 입국심사 모드로 바꿨어요', en:'🪪 Switched to arrival mode', ja:'🪪 入国審査モードに切り替えました', zh:'🪪 已切换到入境模式', th:'🪪 เปลี่ยนเป็นโหมดขาเข้าแล้ว', vi:'🪪 Đã chuyển sang chế độ nhập cảnh', es:'🪪 Cambiado a modo llegada'},
+    v179ModeOutBtn:{ko:'🛫 출발(입국) 모드', en:'🛫 Outbound (arrival) mode', ja:'🛫 出発（入国）モード', zh:'🛫 出发（入境）模式', th:'🛫 โหมดขาออก (ขาเข้า)', vi:'🛫 Chế độ đi (nhập cảnh)', es:'🛫 Modo salida (llegada)'},
+    v179ModeRetBtn:{ko:'🛬 리턴(출국) 모드', en:'🛬 Return (departure) mode', ja:'🛬 リターン（出国）モード', zh:'🛬 返程（出境）模式', th:'🛬 โหมดขากลับ (ขาออก)', vi:'🛬 Chế độ về (xuất cảnh)', es:'🛬 Modo regreso (salida)'},
+    v179LinkedFmt:{ko:'{mode} 티켓 연동 · {flight} · {from} → {to}', en:'{mode} ticket linked · {flight} · {from} → {to}', ja:'{mode} 航空券を連動 · {flight} · {from} → {to}', zh:'{mode} 机票已关联 · {flight} · {from} → {to}', th:'{mode} เชื่อมตั๋วแล้ว · {flight} · {from} → {to}', vi:'{mode} đã liên kết vé · {flight} · {from} → {to}', es:'{mode} billete vinculado · {flight} · {from} → {to}'},
+    v179NoReturnTicket:{ko:'🛬 아직 리턴 티켓이 없어요 · 🛬 리턴 티켓 등록을 눌러 주세요', en:'🛬 No return ticket yet · tap 🛬 Add return ticket', ja:'🛬 帰りの航空券がまだありません · 🛬 帰りの航空券を登録を押してください', zh:'🛬 还没有返程机票 · 请点 🛬 登记返程机票', th:'🛬 ยังไม่มีตั๋วขากลับ · แตะ 🛬 ลงทะเบียนตั๋วขากลับ', vi:'🛬 Chưa có vé về · nhấn 🛬 Đăng ký vé về', es:'🛬 Aún no hay billete de regreso · pulsa 🛬 Registrar billete de regreso'},
+    v179NoOutTicket:{ko:'🛫 아직 출발 티켓이 없어요 · 🏨 숙소 창에서 항공권을 등록하거나 📸 불러오기를 눌러 주세요', en:'🛫 No outbound ticket yet · add one in 🏨 Stay or tap 📸 Load', ja:'🛫 出発の航空券がまだありません · 🏨 宿の画面で登録するか 📸 読み込みを押してください', zh:'🛫 还没有出发机票 · 请在 🏨 住宿界面登记或点 📸 载入', th:'🛫 ยังไม่มีตั๋วขาออก · เพิ่มใน 🏨 หน้าที่พัก หรือแตะ 📸 โหลด', vi:'🛫 Chưa có vé đi · thêm trong 🏨 Chỗ ở hoặc nhấn 📸 Tải', es:'🛫 Aún no hay billete de ida · añádelo en 🏨 Alojamiento o pulsa 📸 Cargar'},
+    v179DepOpenFmt:{ko:'🛫 출발 공항 혼잡도 · {ap}', en:'🛫 Departure airport queues · {ap}', ja:'🛫 出発空港の混雑 · {ap}', zh:'🛫 出发机场拥堵 · {ap}', th:'🛫 ความแออัดสนามบินขาออก · {ap}', vi:'🛫 Đông đúc sân bay đi · {ap}', es:'🛫 Congestión aeropuerto de salida · {ap}'},
+    v179ArrOpenFmt:{ko:'🛬 도착 공항(입국) 혼잡도 · {ap}', en:'🛬 Arrival airport (immigration) queues · {ap}', ja:'🛬 到着空港（入国）の混雑 · {ap}', zh:'🛬 到达机场（入境）拥堵 · {ap}', th:'🛬 ความแออัดสนามบินขาเข้า (ตรวจคนเข้าเมือง) · {ap}', vi:'🛬 Đông đúc sân bay đến (nhập cảnh) · {ap}', es:'🛬 Congestión aeropuerto de llegada (inmigración) · {ap}'},
+    v179ArrOpenFmt2:{ko:'🛬 도착 공항(입국) 혼잡도 · {ap}', en:'🛬 Arrival airport (immigration) queues · {ap}', ja:'🛬 到着空港（入国）の混雑 · {ap}', zh:'🛬 到达机场（入境）拥堵 · {ap}', th:'🛬 ความแออัดสนามบินขาเข้า (ตรวจคนเข้าเมือง) · {ap}', vi:'🛬 Đông đúc sân bay đến (nhập cảnh) · {ap}', es:'🛬 Congestión aeropuerto de llegada (inmigración) · {ap}'},
+    v179ArrCityFmt:{ko:'🛬 도착 공항(입국 시): {ap}', en:'🛬 Arrival airport (on entry): {ap}', ja:'🛬 到着空港（入国時）: {ap}', zh:'🛬 到达机场（入境时）：{ap}', th:'🛬 สนามบินปลายทาง (ตอนขาเข้า): {ap}', vi:'🛬 Sân bay đến (khi nhập cảnh): {ap}', es:'🛬 Aeropuerto de llegada (al entrar): {ap}'},
+    v179ArrNoLink:{ko:'이 도착 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요', en:'No queue link for this arrival airport in the app · pick an airport below', ja:'この到着空港はアプリに混雑リンクがありません · 下から空港を選んでください', zh:'本应用没有这个到达机场的拥堵链接 · 请在下面选择机场', th:'แอปไม่มีลิงก์ความแออัดของสนามบินปลายทางนี้ · เลือกสนามบินด้านล่าง', vi:'Ứng dụng chưa có liên kết đông đúc cho sân bay đến này · chọn sân bay bên dưới', es:'La app no tiene enlace de congestión para este aeropuerto de llegada · elige uno abajo'},
+    v179ReturnReading:{ko:'🤖 리턴 티켓에서 편명·공항을 읽고 있어요…', en:'🤖 Reading the return ticket…', ja:'🤖 帰りの航空券から便名・空港を読み取っています…', zh:'🤖 正在从返程机票读取航班号和机场…', th:'🤖 กำลังอ่านเที่ยวบินและสนามบินจากตั๋วขากลับ…', vi:'🤖 Đang đọc số hiệu và sân bay từ vé về…', es:'🤖 Leyendo el billete de regreso…'},
+    v179ReturnDone:{ko:'🛬 리턴 티켓을 등록했어요 · 출국심사 모드로 바뀌었어요', en:'🛬 Return ticket added · switched to departure mode', ja:'🛬 帰りの航空券を登録しました · 出国審査モードに切り替わりました', zh:'🛬 已登记返程机票 · 已切换到出境模式', th:'🛬 ลงทะเบียนตั๋วขากลับแล้ว · เปลี่ยนเป็นโหมดขาออกแล้ว', vi:'🛬 Đã đăng ký vé về · chuyển sang chế độ xuất cảnh', es:'🛬 Billete de regreso añadido · cambiado a modo salida'},
+    v179ReturnPhotoOnly:{ko:'🖼️ 리턴 티켓 사진을 저장했어요 · 편명·공항을 적고 저장하면 출국심사 모드로 바뀌어요', en:'🖼️ Return ticket photo saved · enter the flight and airports and save to switch to departure mode', ja:'🖼️ 帰りの航空券の写真を保存しました · 便名・空港を入れて保存すると出国審査モードになります', zh:'🖼️ 已保存返程机票照片 · 填写航班和机场后保存即可切换到出境模式', th:'🖼️ บันทึกรูปตั๋วขากลับแล้ว · กรอกเที่ยวบินและสนามบินแล้วบันทึกเพื่อเปลี่ยนเป็นโหมดขาออก', vi:'🖼️ Đã lưu ảnh vé về · nhập số hiệu và sân bay rồi lưu để chuyển sang chế độ xuất cảnh', es:'🖼️ Foto del billete de regreso guardada · escribe vuelo y aeropuertos y guarda para pasar a modo salida'},
+    v179ReturnNeed:{ko:'편명이나 출발 공항을 넣어 주세요', en:'Enter the flight number or departure airport', ja:'便名か出発空港を入れてください', zh:'请输入航班号或出发机场', th:'กรุณากรอกเที่ยวบินหรือสนามบินขาออก', vi:'Hãy nhập số hiệu chuyến bay hoặc sân bay đi', es:'Escribe el número de vuelo o el aeropuerto de salida'},
+    hubAirportSub:{ko:'출발·도착 · 지연·게이트', en:'Depart·arrive · delays·gate', ja:'出発・到着 · 遅延・ゲート', zh:'出发·到达 · 延误·登机口', th:'ออก·ถึง · ล่าช้า·เกท', vi:'Đi·đến · trễ·cổng', es:'Salida·llegada · retrasos·puerta'},
 
 
   };
@@ -5678,6 +5930,7 @@ window.addEventListener('unhandledrejection', function(e){
     tip('hubTipBtn', 'hubTipBtnTitle');
     sub('hubAirportBtn', '.hubline1', 'hubAirportL1');
     sub('hubAirportBtn', '.hubline2', 'hubAirportL2');
+    sub('hubAirportBtn', '.v179apsub', 'hubAirportSub');   // v179: 공항 혼잡도 큰 칸 서브 라벨 (7개 국어)
     tip('hubAirportBtn', 'hubAirportBtnTitle');
     txt('hubChatBtn', 'hubChatShort');
     tip('hubChatBtn', 'hubChatBtnTitle');
@@ -10760,11 +11013,83 @@ window.addEventListener('unhandledrejection', function(e){
     if(to === from) to = (from === 'ko') ? effectiveForeign() : 'ko';
     return to;
   }
+  /* ==== v179 사진 번역 화면 안 언어 선택 (원본 → 번역) — tests/v179_stay_lasttrain.py 가 이 블록을 검사한다 ====
+     준 요청(2026-12-17): "#photoBox 안에서도 원본 언어 → 번역 언어를 선택하고 바꾸면 즉시 그 언어로 재번역"
+       · #photoSrcSel · #photoTgtSel 드롭다운 + ⇄ 버튼 · 바꾸면 photoPickLang 이 sl/tl 을 고치고 바로 다시 번역한다
+       · 실시간 번역·부분번역 탭은 없앴다 — 전체번역 하나로 단순화 */
+  var photoSelFilled = false;
+  function photoFillLangSelects(){
+    var ss = $('photoSrcSel'), ts = $('photoTgtSel');
+    if(!ss && !ts) return false;
+    if(photoSelFilled) return true;
+    var hAuto = '<option value="auto">🌐 ' + (uiT('autoDet') || '자동 감지') + '</option>';
+    var opts = '';
+    var arr = LANGS.concat(ALL_LANGS || []);
+    for(var i = 0; i < arr.length; i++){
+      var L = arr[i];
+      opts += '<option value="' + L.code + '">' + (L.fl || '🌐') + ' ' + langLabel(L.code) + '</option>';
+    }
+    if(ss) ss.innerHTML = hAuto + opts;
+    if(ts) ts.innerHTML = opts;
+    photoSelFilled = true;
+    return true;
+  }
+  function paintPhotoLangSelects(){
+    if(!photoFillLangSelects()) return false;
+    var from = photoFromLang(), to = photoToLang(from);
+    var ss = $('photoSrcSel'), ts = $('photoTgtSel');
+    if(ss){
+      var sv = (sl === 'auto') ? 'auto' : sl;
+      ss.value = sv;
+      // 자동이어도 드롭다운에는 글자로 알아낸 원본 언어를 보여 준다
+      if(ss.value !== sv) ss.value = from;
+    }
+    if(ts) ts.value = to;
+    return true;
+  }
   function paintPhotoLangPair(){
     var from = photoFromLang(), to = photoToLang(from);
     if($('photoSrcLbl')) $('photoSrcLbl').textContent = (langInfo(from).fl || '🌐') + ' ' + langLabel(from);
     if($('photoTgtLbl')) $('photoTgtLbl').textContent = (langInfo(to).fl || '🌐') + ' ' + langLabel(to);
+    try{ paintPhotoLangSelects(); }catch(e){}
   }
+  // 사진 번역 화면 안에서 언어를 고르면 — 그 언어로 바로 다시 번역한다
+  function photoPickLang(which, code){
+    code = String(code == null ? '' : code);
+    if(!code) return false;
+    try{ localStorage.setItem(which === 'src' ? 'sl_manual_v1' : 'tl_manual_v1', '1'); }catch(e0){}
+    if(which === 'src'){
+      if(code === 'auto'){
+        sl = 'auto';
+      }else{
+        sl = code;
+        if(tl !== 'auto' && sl === tl) tl = (sl === 'ko') ? effectiveForeign() : 'ko';
+      }
+    }else{
+      tl = code;
+      if(sl !== 'auto' && tl !== 'auto' && sl === tl) sl = (tl === 'ko') ? effectiveForeign() : 'ko';
+    }
+    if(code !== 'auto' && code !== 'ko'){
+      lastForeign = code;
+      try{ localStorage.setItem('lastForeign_v1', code); }catch(e1){}
+    }
+    try{ localStorage.setItem('sl_v1', sl); localStorage.setItem('tl_v1', tl); }catch(e2){}
+    try{ if(typeof paintLangs === 'function') paintLangs(true); }catch(e3){}
+    paintPhotoLangPair();
+    try{ if(typeof photoWarmModel === 'function') photoWarmModel(photoFromLang(), photoToLang(photoFromLang())); }catch(e4){}
+    if(photoBase) runFullPhotoTranslate(photoSeq);   // 바꾸면 즉시 그 언어로 다시 번역
+    return true;
+  }
+  if($('photoSrcSel')) $('photoSrcSel').addEventListener('change', function(){ photoPickLang('src', this.value); });
+  if($('photoTgtSel')) $('photoTgtSel').addEventListener('change', function(){ photoPickLang('tgt', this.value); });
+  if($('photoLangSwapBtn')) $('photoLangSwapBtn').addEventListener('click', function(){
+    if(sl === 'auto' && tl === 'auto'){ toast('언어를 바꾸려면 위에서 언어를 먼저 골라 주세요'); return; }
+    swapLangs();
+    paintPhotoLangPair();
+    try{ if(typeof photoWarmModel === 'function') photoWarmModel(photoFromLang(), photoToLang(photoFromLang())); }catch(e){}
+    if(photoBase) runFullPhotoTranslate(photoSeq);
+  });
+  /* ==== /v179 사진 언어 ==== */
 
   var wasDialogOnBeforePhoto = false;
   function closePhotoBox(){
@@ -22031,6 +22356,7 @@ window.addEventListener('unhandledrejection', function(e){
     if($('airportRecDom')) $('airportRecDom').textContent = rec.dom ? v163F('apRecDom', { t: rec.dom }, '국내선 {t} (출발 2시간 전)') : '';
     if($('airportRecHead')) $('airportRecHead').hidden = !(rec.intl || rec.dom);
     card.hidden = false;
+    try{ if(typeof v179AirportPaintExtra === 'function') v179AirportPaintExtra(); }catch(e179){}
     return true;
   }
   function v163ApSetHint(t){
@@ -22114,6 +22440,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(cc && v163ApFind(cc)) apCc = String(cc).toUpperCase();
     v163ApPaint();
     v163ApPaintHint();
+    // v179: 숙소 창(서류 금고)에 등록된 항공권(출발/리턴)을 자동으로 연동 — 편명·공항·티켓 사진
+    try{ if(typeof v179AirportSync === 'function') v179AirportSync(true); }catch(e179){}
     v163ApPaintCard();
     return true;
   }
@@ -23311,6 +23639,8 @@ window.addEventListener('unhandledrejection', function(e){
     for(k in o){ if(Object.prototype.hasOwnProperty.call(o, k)) cur[k] = o[k]; }
     cur.updatedAt = Date.now();
     m.ticket = cur; v173bMetaSave(m);
+    // v179: 공항 혼잡도 연동용 사본(jb168_lodging_v1.flights)도 같이 맞춘다
+    try{ if(typeof v179MirrorFlights === 'function') v179MirrorFlights(); }catch(eM){}
     return cur;
   }
   /* ---- 화면 채우기 ---- */
@@ -23449,6 +23779,13 @@ window.addEventListener('unhandledrejection', function(e){
   /* ---- 뷰어 안 정보 줄 — 여권 · 항공권 · 1일차 호텔 ---- */
   function v173bViewerInfo(){
     var p = v173bPassGet(), t = v173bTicketGet();
+    // v179: 출국심사(리턴) 모드에서는 리턴 티켓 정보를 보여 준다
+    try{
+      if(typeof v179IsReturnMode === 'function' && v179IsReturnMode()){
+        var rr = (typeof v179Tickets === 'function') ? v179Tickets().ret : null;
+        if(rr) t = rr;
+      }
+    }catch(eR){}
     var pl = [];
     if(p.name) pl.push(p.name);
     if(p.no) pl.push('🪪 ' + p.no);
@@ -23869,27 +24206,55 @@ window.addEventListener('unhandledrejection', function(e){
   })();
 
   /* ---- 15 🚇 숙소 막차 카운트다운 ---- */
+  /* ==== v179 🚇🚌 숙소 막차 — 오늘의 숙소 자동 · 출발지 선택(기본 GPS) · 지하철/버스 두 줄 · 🔔 출발 1시간 전 알림 ====
+     준 요청(2026-12-17)
+       ① \"숙소 막차\" 목적지 = 오늘의 숙소(오늘 날짜·핀된 일차 숙소) 자동 (📍 현재 위치를 숙소로 / 수동 주소 입력칸은 없앴다)
+       ② \"직관적으로 버스 지하철 나눠서\" — 🚇 지하철 · 🚌 버스 두 줄 비교(도시 평균 막차 시각 · 직접 지정 가능)
+          아래 버튼도 🚇 지하철 경로(구글 지도) / 🚌 버스 경로(구글 지도) 두 개 (travelmode=transit + transit_mode)
+       ③ \"위치는 현재위치를 디폴트 값으로 하되 유저가 위치를 선택할수도 있게해서 목적지까지 시간을 나타내줘
+          현재시간은 나타날 필요가 없을거 같아\" — 출발지 기본 GPS, ✏️ 직접 입력으로 바꾸면 그 위치 기준 거리·소요 시간
+          지금 시각 표시 없이 남은 막차 시간 · 거리 · 지하철/버스 예상 소요 시간만 보여 준다
+       ④ 🔔 출발 1시간 전 알림 — 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알림
+          앱: AndroidNative.setLastTrainAlarm(epochMs, 제목, 본문) → AlarmManager + NotificationCompat (탭하면 앱 열림)
+          웹: 열려 있는 동안 setTimeout + Web Notification / 토스트 폴백
+     tests/v168_pro_tools.py · tests/v179_stay_lasttrain.py 가 이 블록을 그대로 실행해 검사한다. */
   var LT_CITIES = {
-    KR:{ name:'서울', tz:'Asia/Seoul', time:'24:00', note:'지하철 막차 23:30~24:00 무렵' },
-    TH:{ name:'방콕', tz:'Asia/Bangkok', time:'24:00', note:'BTS·MRT 막차 24:00 무렵' },
-    JP:{ name:'도쿄·오사카', tz:'Asia/Tokyo', time:'24:00', note:'JR·지하철 막차 23:30~24:30 무렵' },
-    VN:{ name:'하노이·호찌민', tz:'Asia/Ho_Chi_Minh', time:'22:30', note:'대중교통 막차 22:30 무렵' },
-    TW:{ name:'타이베이', tz:'Asia/Taipei', time:'24:00', note:'MRT 막차 24:00 무렵' },
-    SG:{ name:'싱가포르', tz:'Asia/Singapore', time:'23:30', note:'MRT 막차 23:30 무렵' },
-    MY:{ name:'쿠알라룸푸르', tz:'Asia/Kuala_Lumpur', time:'23:30', note:'LRT·MRT 막차 23:30 무렵' },
-    PH:{ name:'마닐라', tz:'Asia/Manila', time:'22:00', note:'LRT·MRT 막차 22:00 무렵' },
-    ID:{ name:'자카르타·발리', tz:'Asia/Jakarta', time:'22:00', note:'대중교통 막차 22:00 무렵' },
-    US:{ name:'뉴욕', tz:'America/New_York', time:'24:00', note:'지하철 24시간 운행 · 24:00 기준' },
-    EU:{ name:'파리·유럽', tz:'Europe/Paris', time:'24:00', note:'도시별 상이 · 24:00 기준' }
+    KR:{ name:'서울', tz:'Asia/Seoul', time:'24:00', bus:'23:30', note:'지하철 막차 23:30~24:00 무렵', busNote:'일반 버스 23:30 무렵 · 심야버스(올빼미)는 밤샘 운행' },
+    TH:{ name:'방콕', tz:'Asia/Bangkok', time:'24:00', bus:'23:00', note:'BTS·MRT 막차 24:00 무렵', busNote:'일반 버스 23:00 무렵 · 심야 노선 거의 없음' },
+    JP:{ name:'도쿄·오사카', tz:'Asia/Tokyo', time:'24:00', bus:'23:00', note:'JR·지하철 막차 23:30~24:30 무렵', busNote:'시내버스 23:00 무렵 · 심야버스 일부' },
+    VN:{ name:'하노이·호찌민', tz:'Asia/Ho_Chi_Minh', time:'22:30', bus:'21:30', note:'지하철·MRT 막차 22:30 무렵', busNote:'버스 21:30 무렵' },
+    TW:{ name:'타이베이', tz:'Asia/Taipei', time:'24:00', bus:'23:00', note:'MRT 막차 24:00 무렵', busNote:'버스 23:00 무렵 · 심야버스 일부' },
+    SG:{ name:'싱가포르', tz:'Asia/Singapore', time:'23:30', bus:'23:30', note:'MRT 막차 23:30 무렵', busNote:'버스 23:30 무렵 · 심야버스 일부' },
+    MY:{ name:'쿠알라룸푸르', tz:'Asia/Kuala_Lumpur', time:'23:30', bus:'23:00', note:'LRT·MRT 막차 23:30 무렵', busNote:'버스 23:00 무렵' },
+    PH:{ name:'마닐라', tz:'Asia/Manila', time:'22:00', bus:'22:00', note:'LRT·MRT 막차 22:00 무렵', busNote:'버스 22:00 무렵 · 일부 간선은 더 늦게' },
+    ID:{ name:'자카르타·발리', tz:'Asia/Jakarta', time:'22:00', bus:'21:00', note:'KRL·MRT 막차 22:00 무렵', busNote:'버스 21:00 무렵' },
+    US:{ name:'뉴욕', tz:'America/New_York', time:'24:00', bus:'24:00', note:'지하철 24시간 운행 · 24:00 기준', busNote:'버스도 24시간 운행(심야 노선)' },
+    EU:{ name:'파리·유럽', tz:'Europe/Paris', time:'24:00', bus:'23:30', note:'도시별 상이 · 24:00 기준', busNote:'버스 23:30 무렵 · 야간버스(Noctilien) 있음' }
   };
   var ltCc = 'TH', ltTimer = null, ltState = null, ltSeq = 0;
+  var ltOriginMode = 'gps', ltManualOrigin = null, ltOrigin = null, ltOriginMsg = '', ltOriginSeq = 0;
+  var ltAlarmTimer = null, ltAlarmSchedAt = 0, ltAlarmSchedKind = '', ltAlarmPermToast = 0;
+  function ltT(k, d){ try{ if(typeof v169T === 'function') return v169T(k, d); }catch(e){} return (d == null) ? String(k) : d; }
+  function ltF(k, vars, d){
+    var s = ltT(k, d);
+    if(vars){ for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); } }
+    return s;
+  }
   function ltSettingsGet(){ return v168SGet(JB168_LT_KEY, {}); }
+  function ltEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ltParseHM(s){
     var m = String(s == null ? '' : s).match(/^(\d{1,2}):(\d{2})$/);
     if(!m) return null;
     var h = Number(m[1]), mi = Number(m[2]);
     if(!isFinite(h) || !isFinite(mi) || h < 0 || h > 24 || mi < 0 || mi > 59) return null;
     return h * 3600 + mi * 60;
+  }
+  function ltCustomVal(id){ var e = v168El(id); return e ? String(e.value || '').trim() : ''; }
+  function ltModeTime(kind){
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var custom = (kind === 'bus') ? ltCustomVal('ltBusCustomTime') : ltCustomVal('ltCustomTime');
+    var base = (kind === 'bus') ? (cur.bus || cur.time) : (cur.time || '24:00');
+    return { cur:cur, custom:custom, base:base, time: custom || base };
   }
   function ltPaintCities(){
     var sel = v168El('ltCitySel');
@@ -23899,9 +24264,6 @@ window.addEventListener('unhandledrejection', function(e){
       sel.innerHTML = out;
       sel.value = ltCc;
     }
-    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
-    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
-    if(v168El('ltCityNote')) v168El('ltCityNote').textContent = '🏙️ ' + cur.name + ' · 기본 막차 ' + cur.time + ' · ' + cur.note + (custom ? (' · 직접 지정 ' + custom) : '');
     return true;
   }
   function ltLocalSecs(tz){
@@ -23917,44 +24279,156 @@ window.addEventListener('unhandledrejection', function(e){
       return h * 3600 + m * 60 + s;
     }catch(e){ var d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
   }
-  function ltTargetSec(){
-    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
-    var t = ltParseHM(custom);
-    if(t != null) return t;
-    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
-    var tt = ltParseHM(cur.time);
-    return tt != null ? tt : 24 * 3600;
+  function ltTargetSec(kind){
+    var m = ltModeTime(kind);
+    var t = ltParseHM(m.time);
+    return t != null ? t : 24 * 3600;
   }
-  function ltRemainSec(){
-    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
-    var now = ltLocalSecs(cur.tz), target = ltTargetSec(), boundary = 4 * 3600;
+  function ltRemainSecFor(kind){
+    var m = ltModeTime(kind), tz = m.cur.tz || 'Asia/Bangkok';
+    var now = ltLocalSecs(tz), target = ltTargetSec(kind), boundary = 4 * 3600;
     var ns = now - boundary; if(ns < 0) ns += 86400;
     var ts = target - boundary; if(ts < 0) ts += 86400;
     return ts - ns;
   }
+  function ltRemainSec(){ return ltRemainSecFor('metro'); }
+  function ltRemainSecBus(){ return ltRemainSecFor('bus'); }
   function ltFmtRemain(sec){
     if(sec <= 0) return '막차 종료 · 택시 이용 추천';
     var mins = Math.ceil(sec / 60), h = Math.floor(mins / 60), m = mins % 60;
     if(h > 0) return '막차까지 ' + h + '시간' + (m > 0 ? (' ' + m + '분') : '') + ' 남음';
     return '막차까지 ' + m + '분 남음';
   }
+  /* ---- 출발지 (기본 GPS · 직접 입력 선택) ---- */
+  function ltOriginLabel(origin){
+    if(!origin) return ltT('v179OriginPending', '📍 출발: 지금 내 위치 확인 중…');
+    if(origin.src === 'manual') return ltF('v179OriginManualFmt', { name:origin.name || '' }, '🏁 출발: ' + (origin.name || '') + ' (직접 지정)');
+    if(origin.src === 'trip') return ltT('v179OriginTrip', '📍 출발: 오늘 동선 마지막 지점');
+    return ltT('v179OriginGps', '📍 출발: 지금 내 위치');
+  }
+  function ltOriginShort(o){
+    if(!o) return '지금 내 위치';
+    if(o.src === 'manual') return o.name || '직접 지정';
+    if(o.src === 'trip') return '오늘 동선 마지막 지점';
+    return '지금 내 위치';
+  }
+  function ltPaintOrigin(){
+    var here = v168El('ltOriginHereBtn'), pick = v168El('ltOriginPickBtn'), row = v168El('ltOriginFindRow');
+    var info = v168El('ltOriginInfo'), note = v168El('ltOriginNote');
+    var manual = (ltOriginMode === 'manual');
+    if(here && here.classList){ if(manual) here.classList.remove('on'); else here.classList.add('on'); }
+    if(pick && pick.classList){ if(manual) pick.classList.add('on'); else pick.classList.remove('on'); }
+    if(row) row.hidden = !manual;
+    if(info) info.textContent = ltOriginLabel(manual && ltManualOrigin ? ltManualOrigin : ltOrigin);
+    if(note) note.textContent = ltOriginMsg || ((manual && !ltManualOrigin) ? ltT('v179OriginManualHint', '출발지를 입력하고 🔍 찾기를 눌러 주세요') : '');
+    return true;
+  }
+  function ltGetOrigin(cb){
+    if(ltOriginMode === 'manual' && ltManualOrigin){ cb(ltManualOrigin); return true; }
+    jbTaxiOrigin(cb); return true;
+  }
+  function ltOriginUseHere(){
+    ltOriginMode = 'gps'; ltManualOrigin = null; ltOrigin = null; ltOriginMsg = ''; ltOriginSeq++;
+    ltPaintOrigin();
+    ltResolve(false);
+    return true;
+  }
+  function ltOriginPickToggle(){
+    ltOriginMode = 'manual'; ltOriginMsg = '';
+    ltPaintOrigin(); ltPaint();
+    var inp = v168El('ltOriginInput');
+    try{ if(inp && inp.focus) inp.focus(); }catch(e){}
+    return true;
+  }
+  function ltOriginSearch(){
+    var inp = v168El('ltOriginInput'), q = inp ? String(inp.value || '').trim() : '';
+    if(!q){ ltOriginMsg = ltT('v179OriginEmpty', '출발지를 입력해 주세요'); ltPaintOrigin(); return false; }
+    var seq = ++ltOriginSeq;
+    ltOriginMode = 'manual';
+    ltOriginMsg = ltT('v179OriginGeocoding', '🧭 출발지를 찾고 있어요…'); ltPaintOrigin();
+    if(typeof jbTaxiGeocode !== 'function'){ ltOriginMsg = ltT('v179OriginFail', '📍 출발지를 찾지 못했어요 · 다른 이름이나 주소로 해 보세요'); ltPaintOrigin(); return false; }
+    jbTaxiGeocode(q, function(g){
+      if(seq !== ltOriginSeq) return;
+      if(g && g.lat != null && isFinite(Number(g.lat)) && g.lon != null && isFinite(Number(g.lon))){
+        ltManualOrigin = { lat:Number(g.lat), lon:Number(g.lon), name:q, src:'manual' };
+        ltOrigin = ltManualOrigin; ltOriginMsg = '';
+        ltPaintOrigin(); ltResolve(false);
+      }else{
+        ltManualOrigin = null; ltOriginMsg = ltT('v179OriginFail', '📍 출발지를 찾지 못했어요 · 다른 이름이나 주소로 해 보세요'); ltPaintOrigin();
+      }
+    });
+    return true;
+  }
+  /* ---- 오늘의 숙소 (도착지 자동) ---- */
+  function ltStayPick(){
+    try{ if(typeof v169TodayHotel === 'function'){ var r = v169TodayHotel(); if(r && r.hotel) return r; } }catch(e){}
+    var d = v168LodgingGet();
+    if(d && (d.addr || d.name || (d.lat != null && d.lon != null))) return { hotel:d, why:'manual' };
+    return null;
+  }
+  function ltPaintStay(){
+    var box = v168El('ltStayInfo'); if(!box) return false;
+    var r = ltStayPick(), h = r && r.hotel;
+    if(!h){
+      box.innerHTML = '<div class="ltstay_none" id="ltStayNone">' + ltEsc(ltT('v179LtNoStay', '아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.')) + '</div>';
+      return false;
+    }
+    var day = '';
+    try{ if(h.day && typeof v169DayLabel === 'function') day = v169DayLabel(h); }catch(e){}
+    if(!day && String(h.id) === 'manual') day = ltT('v169TodayManual', '직접 입력한 숙소');
+    var why = '';
+    try{ if(r.why && typeof v169WhyTag === 'function') why = v169WhyTag(r.why); }catch(e2){}
+    var s = '<div class="ltstay_top">'
+      + (day ? '<span class="ltstay_day" id="ltStayDay">' + ltEsc(day) + '</span>' : '')
+      + (why ? '<span class="ltstay_tag" id="ltStayWhy">' + ltEsc(why) + '</span>' : '') + '</div>';
+    if(h.name) s += '<div class="ltstay_name" id="ltStayName">' + ltEsc(h.name) + '</div>';
+    if(h.addr) s += '<div class="ltstay_addr" id="ltStayAddr">📍 ' + ltEsc(h.addr) + '</div>';
+    box.innerHTML = s;
+    return true;
+  }
   function ltPaint(){
     var cd = v168El('ltCountdown'), sub = v168El('ltSub'), tr = v168El('ltTravel');
+    var cdB = v168El('ltBusCountdown'), subB = v168El('ltBusSub');
     if(!cd) return false;
-    var remain = ltRemainSec(), cur = LT_CITIES[ltCc] || LT_CITIES.TH;
-    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
-    cd.textContent = ltFmtRemain(remain);
-    var base = '🕒 ' + cur.name + ' 현지 기준 · 막차 ' + (custom ? ('직접 지정 ' + custom) : cur.time);
-    if(remain <= 0) sub.textContent = base + ' · 지금은 막차가 끊겼어요 · 🚕 택시 이용 추천';
-    else if(ltState && ltState.travelMin && remain < (ltState.travelMin + 5) * 60) sub.textContent = base + ' · 숙소까지 약 ' + ltState.travelMin + '분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천';
-    else if(ltState && ltState.travelMin) sub.textContent = base + ' · 숙소까지 약 ' + ltState.travelMin + '분';
-    else sub.textContent = base;
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var mS = ltModeTime('metro'), mB = ltModeTime('bus');
+    var rS = ltRemainSec(), rB = ltRemainSecFor('bus');
+    cd.textContent = ltFmtRemain(rS);
+    if(cdB) cdB.textContent = ltFmtRemain(rB);
+    if(v168El('ltSubBase')) v168El('ltSubBase').textContent = ltT('v179AvgTag', '도시 평균') + ' ' + mS.time;
+    if(v168El('ltBusBase')) v168El('ltBusBase').textContent = ltT('v179AvgTag', '도시 평균') + ' ' + mB.time;
+    function subLine(kind){
+      var m = (kind === 'bus') ? mB : mS, r = (kind === 'bus') ? rB : rS;
+      var s = (kind === 'bus')
+        ? ltF('v179BusFmt', { city:cur.name, time:m.time }, cur.name + ' 버스 · 도시 평균 막차 ' + m.time)
+        : ltF('v179SubFmt', { city:cur.name, time:m.time }, cur.name + ' 지하철 · 도시 평균 막차 ' + m.time);
+      var min = ltState ? (kind === 'bus' ? ltState.busMin : ltState.subMin) : 0;
+      if(r <= 0) s += ' · ' + ltT('v179Ended', '지금은 막차가 끊겼어요 · 🚕 택시 이용 추천');
+      else if(min && r < (min + 5) * 60) s += ' · ' + ltF(kind === 'bus' ? 'v179BusMayMiss' : 'v179SubMayMiss', { min:min },
+        (kind === 'bus' ? '🚌 버스' : '🚇 지하철') + '로 약 ' + min + '분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천');
+      else if(min) s += ' · ' + ltF(kind === 'bus' ? 'v179BusTakes' : 'v179SubTakes', { min:min },
+        (kind === 'bus' ? '🚌 버스' : '🚇 지하철') + '로 약 ' + min + '분');
+      return s;
+    }
+    if(sub) sub.textContent = subLine('metro');
+    if(subB) subB.textContent = subLine('bus');
+    if(v168El('ltCityNote')){
+      var cn = ltF('v179CityNote', { city:cur.name, sub:mS.time, bus:mB.time }, '🏙️ ' + cur.name + ' 도시 평균 · 🚇 지하철 ' + mS.time + ' 무렵 · 🚌 버스 ' + mB.time + ' 무렵');
+      if(cur.note) cn += ' · 🚇 ' + cur.note;
+      if(cur.busNote) cn += ' · 🚌 ' + cur.busNote;
+      if(mS.custom) cn += ' · ' + ltF('v179CustomSub', { time:mS.custom }, '🚇 지하철 직접 지정 ' + mS.custom);
+      if(mB.custom) cn += ' · ' + ltF('v179CustomBus', { time:mB.custom }, '🚌 버스 직접 지정 ' + mB.custom);
+      v168El('ltCityNote').textContent = cn;
+    }
     if(tr){
       if(ltState && ltState.distM != null && isFinite(ltState.distM)){
-        tr.textContent = '📏 숙소까지 직선 ' + jbDistText(ltState.distM) + ' · 예상 도로 ' + jbDistText(ltState.distM * 1.3) + ' · 대중교통 약 ' + ltState.travelMin + '분 (대기 8분 포함)';
-      }else if(ltState && ltState.msg) tr.textContent = ltState.msg;
+        tr.textContent = ltF('v179TravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소',
+            dist:jbDistText(ltState.distM), road:jbDistText(ltState.distM * 1.3), min:ltState.travelMin, sub:ltState.subMin, bus:ltState.busMin },
+          '📏 ' + ltOriginShort(ltState.origin) + ' → ' + ((ltState.dest && ltState.dest.name) || '오늘의 숙소') + ' · 직선 ' + jbDistText(ltState.distM) + ' · 예상 도로 ' + jbDistText(ltState.distM * 1.3) + ' · 대중교통 약 ' + ltState.travelMin + '분 (🚇 지하철 약 ' + ltState.subMin + '분 · 🚌 버스 약 ' + ltState.busMin + '분)');
+      } else if(ltState && ltState.msg) tr.textContent = ltState.msg;
       else tr.textContent = '';
     }
+    ltPaintAlarm();
     return true;
   }
   function ltTick(){ try{ ltPaint(); }catch(e){} return true; }
@@ -23962,30 +24436,50 @@ window.addEventListener('unhandledrejection', function(e){
   function ltStopTimer(){ if(ltTimer){ try{ clearInterval(ltTimer); }catch(e){} ltTimer = null; } return true; }
   function ltSetPlaceNote(t){ var e = v168El('ltPlaceNote'); if(e) e.textContent = String(t == null ? '' : t); return e; }
   function ltResolve(force){
-    var seq = ++ltSeq, d = v168LodgingGet();
-    var place = (v168El('ltPlace') ? String(v168El('ltPlace').value || '').trim() : '') || String(d.addr || d.name || '').trim();
-    if(v168El('ltPlace') && !String(v168El('ltPlace').value || '').trim() && place) v168El('ltPlace').value = place;
-    var hasCoord = d.lat != null && d.lon != null && isFinite(Number(d.lat)) && isFinite(Number(d.lon));
-    if(!place && !hasCoord){ ltState = null; ltSetPlaceNote('숙소 주소를 입력하거나 📍 현재 위치를 숙소로 지정해 주세요.'); ltPaint(); return false; }
-    ltSetPlaceNote('🧭 숙소 위치와 지금 위치를 확인하고 있어요…');
+    var seq = ++ltSeq;
+    // v179: 오늘의 숙소(핀한 일차 · 오늘 날짜)를 먼저 jb168_lodging_v1 에 적고, 그 숙소로 목적지를 잡는다
+    try{ if(typeof v169ApplyToday === 'function') v169ApplyToday(); }catch(e0){}
+    ltPaintStay(); ltPaintOrigin();
+    var pick = ltStayPick(), h = pick && pick.hotel, d = v168LodgingGet();
+    var place = String((h && (h.addr || h.name)) || '').trim() || String(d.addr || d.name || '').trim();
+    var hasCoord = h && h.lat != null && h.lon != null && isFinite(Number(h.lat)) && isFinite(Number(h.lon));
+    if(!hasCoord && d.lat != null && d.lon != null && isFinite(Number(d.lat)) && isFinite(Number(d.lon))){
+      // v169ApplyLodging 이 오늘의 숙소(jb168_lodging_v1)에 옮긴 좌표 — 주소가 다르면 남의 숙소 좌표라 쓰지 않는다
+      var same = !h || !h.addr || !d.addr || String(h.addr) === String(d.addr);
+      if(same){ hasCoord = true; h = { id:(h && h.id) || 'manual', day:h && h.day, name:(h && h.name) || d.name || '', addr:(h && h.addr) || d.addr || '', lat:Number(d.lat), lon:Number(d.lon) }; }
+    }
+    if(!h || (!place && !hasCoord)){
+      ltState = null;
+      ltSetPlaceNote(ltT('v179LtNoStay', '아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.'));
+      ltPaint();
+      return false;
+    }
+    ltSetPlaceNote(ltT('v179LtSearching', '🧭 숙소 위치와 출발지를 확인하고 있어요…'));
     function withDest(dest){
       if(seq !== ltSeq) return;
-      jbTaxiOrigin(function(origin){
+      ltGetOrigin(function(origin){
         if(seq !== ltSeq) return;
-        if(!dest){ ltState = { msg:'📍 숙소 위치를 찾지 못했어요 · 주소를 더 자세히 적어 주세요.' }; ltPaint(); ltSetPlaceNote('📍 숙소 위치를 찾지 못했어요'); return; }
-        if(!origin){ ltState = { msg:'📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용해 주세요.' }; ltPaint(); ltSetPlaceNote('📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용해 주세요'); return; }
+        if(!dest){ ltState = { msg:ltT('v179NoDestLoc', '📍 숙소 위치를 찾지 못했어요 · 주소를 더 자세히 적어 주세요.'), place:place }; ltOrigin = null; ltPaint(); ltSetPlaceNote(ltT('v179NoDestLoc', '📍 숙소 위치를 찾지 못했어요 · 주소를 더 자세히 적어 주세요.')); return; }
+        if(!origin){ ltState = { msg:ltT('v179NoOrigin', '📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 ✏️ 출발지를 직접 입력해 보세요'), place:place, dest:dest }; ltOrigin = null; ltPaint(); ltSetPlaceNote(ltT('v179NoOrigin', '📍 현재 위치를 확인할 수 없어요 · 위치 권한을 허용하거나 ✏️ 출발지를 직접 입력해 보세요')); return; }
+        ltOrigin = origin;
         var dist = jbHaversineM(origin.lat, origin.lon, dest.lat, dest.lon);
-        var travelMin = Math.max(5, Math.round(dist * 1.3 / 1000 / 18 * 60) + 8);
-        ltState = { distM:dist, travelMin:travelMin, origin:origin, dest:dest, place:place };
-        ltSetPlaceNote('🏨 숙소: ' + (dest.name || place) + ' · 출발: ' + (origin.src === 'trip' ? '오늘 동선 마지막 지점' : '지금 내 위치'));
+        var road = dist * 1.3;
+        var subMin = Math.max(5, Math.round(road / 1000 / 22 * 60) + 10);   // 🚇 지하철: 도로 1.3배 · 22km/h · 대기·도보 10분
+        var busMin = Math.max(5, Math.round(road / 1000 / 15 * 60) + 8);    // 🚌 버스: 15km/h · 대기 8분
+        var travelMin = Math.min(subMin, busMin);
+        ltState = { distM:dist, subMin:subMin, busMin:busMin, travelMin:travelMin, origin:origin, dest:dest, place:place };
+        ltSetPlaceNote('🏨 숙소: ' + (dest.name || place) + ' · 출발: ' + ltOriginShort(origin));
         ltPaint();
       });
     }
-    if(hasCoord && (!force || !place)){ withDest({ lat:Number(d.lat), lon:Number(d.lon), name:d.name || place || '숙소' }); return true; }
-    if(hasCoord && !force && place === String(d.addr || d.name || '').trim()){ withDest({ lat:Number(d.lat), lon:Number(d.lon), name:d.name || place }); return true; }
+    if(hasCoord){ withDest({ lat:Number(h.lat), lon:Number(h.lon), name:h.name || place || '숙소' }); return true; }
     jbTaxiGeocode(place, function(g){
       if(seq !== ltSeq) return;
-      if(g){ var nd = v168LodgingGet(); nd.lat = g.lat; nd.lon = g.lon; if(!String(nd.addr || '').trim()) nd.addr = place; v168LodgingSave(nd); }
+      if(g){
+        var nd = v168LodgingGet(); nd.lat = g.lat; nd.lon = g.lon; if(!String(nd.addr || '').trim()) nd.addr = place; v168LodgingSave(nd);
+        // 오늘의 숙소 기록(일차 숙소)에도 좌표를 캐싱해 다음에 바로 쓴다
+        try{ if(h && h.id && String(h.id) !== 'manual' && typeof v169HotelSave === 'function') v169HotelSave({ id:h.id, lat:g.lat, lon:g.lon }); }catch(eG){}
+      }
       withDest(g);
     });
     return true;
@@ -23996,62 +24490,40 @@ window.addEventListener('unhandledrejection', function(e){
     if(!cur){ try{ var cc = (typeof v163Cc === 'function') ? v163Cc() : ''; if(LT_CITIES[cc]) cur = cc; }catch(e2){} }
     ltCc = cur || 'TH';
     if(v168El('ltCustomTime')) v168El('ltCustomTime').value = String(s.custom || '');
-    var d = v168LodgingGet();
-    if(v168El('ltPlace')) v168El('ltPlace').value = String(d.addr || d.name || '');
+    if(v168El('ltBusCustomTime')) v168El('ltBusCustomTime').value = String(s.busCustom || '');
     ltPaintCities();
+    ltPaintStay();
     return ltCc;
-  }
-  function ltSavePlace(){
-    var val = v168FieldVal('ltPlace');
-    if(!val){ v168Toast('숙소 주소를 입력해 주세요'); return false; }
-    var d = v168LodgingGet();
-    d.addr = val;
-    if(!d.name) d.name = '';
-    delete d.lat; delete d.lon;
-    v168LodgingSave(d);
-    v168Toast('💾 숙소 주소를 저장했어요');
-    ltResolve(true);
-    return true;
-  }
-  function ltUseHere(){
-    var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
-    if(!g || typeof g.getCurrentPosition !== 'function'){ v168Toast('위치를 지원하지 않아요'); return false; }
-    v168Toast('📍 현재 위치를 확인하고 있어요…');
-    try{
-      g.getCurrentPosition(function(pos){
-        var c = pos && pos.coords; if(!c) return;
-        var d = v168LodgingGet(); d.lat = Number(c.latitude); d.lon = Number(c.longitude);
-        var coord = Number(c.latitude).toFixed(5) + ',' + Number(c.longitude).toFixed(5);
-        if(!String(d.addr || '').trim()) d.addr = coord;
-        v168LodgingSave(d);
-        if(v168El('ltPlace')) v168El('ltPlace').value = String(d.addr || d.name || coord);
-        v168Toast('📍 현재 위치를 숙소로 지정했어요');
-        ltResolve(false);
-      }, function(){ v168Toast('위치 권한을 허용해 주세요'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:60000 });
-    }catch(e){}
-    return true;
   }
   function ltCityChange(){
     var sel = v168El('ltCitySel');
     if(sel && LT_CITIES[sel.value]) ltCc = sel.value;
-    var custom = v168El('ltCustomTime') ? String(v168El('ltCustomTime').value || '') : '';
-    v168SSet(JB168_LT_KEY, { cc:ltCc, custom:custom });
+    var st = ltSettingsGet();
+    st.cc = ltCc; st.custom = ltCustomVal('ltCustomTime'); st.busCustom = ltCustomVal('ltBusCustomTime');
+    v168SSet(JB168_LT_KEY, st);
     ltPaintCities(); ltPaint();
     return true;
   }
-  function ltRouteUrl(){
-    var o = ltState && ltState.origin, d = ltState && ltState.dest;
-    var place = v168FieldVal('ltPlace');
+  function ltRouteUrl(mode){
+    var bus = (mode === 'bus');
+    var o = (ltOriginMode === 'manual' && ltManualOrigin) ? ltManualOrigin : ((ltState && ltState.origin) || ltOrigin);
+    var d = ltState && ltState.dest;
+    var place = (ltState && ltState.place) || '';
     var url = 'https://www.google.com/maps/dir/?api=1';
-    if(o && isFinite(o.lat)) url += '&origin=' + Number(o.lat).toFixed(5) + ',' + Number(o.lon).toFixed(5);
-    if(d && isFinite(d.lat)) url += '&destination=' + Number(d.lat).toFixed(5) + ',' + Number(d.lon).toFixed(5);
+    if(o && o.lat != null && isFinite(Number(o.lat)) && o.lon != null && isFinite(Number(o.lon))) url += '&origin=' + Number(o.lat).toFixed(5) + ',' + Number(o.lon).toFixed(5);
+    else if(o && o.name) url += '&origin=' + encodeURIComponent(o.name);
+    if(d && d.lat != null && isFinite(Number(d.lat)) && d.lon != null && isFinite(Number(d.lon))) url += '&destination=' + Number(d.lat).toFixed(5) + ',' + Number(d.lon).toFixed(5);
     else if(place) url += '&destination=' + encodeURIComponent(place);
     else return '';
-    return url + '&travelmode=transit&dir_action=navigate';
+    // travelmode=transit 은 Google Maps URLs 공식 값 · transit_mode(subway|bus) 는 Directions API 공식 값이라
+    // 소비자용 구글 지도에서는 '선호 힌트'로만 쓰인다 (무시돼도 대중교통 길찾기는 그대로 열린다)
+    url += '&travelmode=transit';
+    url += bus ? '&transit_mode=bus' : '&transit_mode=subway';
+    return url + '&dir_action=navigate';
   }
-  function ltOpenRoute(){
-    var url = ltRouteUrl();
-    if(!url){ v168Toast('숙소 주소를 먼저 저장해 주세요'); return false; }
+  function ltOpenRoute(mode){
+    var url = ltRouteUrl(mode);
+    if(!url){ v168Toast(ltT('v179LtNoStay', '아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.')); return false; }
     try{ if(typeof v163Open === 'function') return !!v163Open(url); }catch(e){}
     try{ if(typeof taxiWeb === 'function') return !!taxiWeb(url); }catch(e2){}
     return false;
@@ -24060,13 +24532,204 @@ window.addEventListener('unhandledrejection', function(e){
     ltClose();
     try{ if(typeof taxiOpen === 'function') return !!taxiOpen(ltCc); }catch(e){ return false; }
   }
+  /* ---- v179 🔔 출발 1시간 전 알림 ---- */
+  function ltAlarmOn(){ return !!ltSettingsGet().alarmOn; }
+  function ltPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function ltClockStr(totalSec){
+    var t = ((Math.floor(totalSec) % 86400) + 86400) % 86400;
+    return ltPad2(Math.floor(t / 3600)) + ':' + ltPad2(Math.floor((t % 3600) / 60));
+  }
+  function ltWhenWord(dayOff, hh){
+    if(dayOff >= 1) return hh < 6 ? ltT('v179AlarmTomorrowDawn', '내일 새벽') : ltT('v179AlarmTomorrow', '내일');
+    if(hh < 6) return ltT('v179AlarmTodayDawn', '오늘 새벽');
+    if(hh >= 18) return ltT('v179AlarmTonight', '오늘 밤');
+    return ltT('v179AlarmToday', '오늘');
+  }
+  function ltModeTravelMin(kind){
+    if(!ltState) return 0;
+    var m = (kind === 'bus') ? ltState.busMin : ltState.subMin;
+    return (m && isFinite(m)) ? Number(m) : 0;
+  }
+  // 알림 계획 — 출발 마지노선(막차 시각 − 이동 시간)이 가장 먼저 닥치는 막차(지하철/버스) 기준
+  //   알림 시각 = 출발 마지노선 − 1시간
+  function ltAlarmPlan(){
+    var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
+    var tz = cur.tz || 'Asia/Bangkok';
+    var now = ltLocalSecs(tz);
+    var kinds = ['metro', 'bus'], best = null, i;
+    for(i = 0; i < kinds.length; i++){
+      var kind = kinds[i];
+      var remain = ltRemainSecFor(kind);
+      var min = ltModeTravelMin(kind);
+      if(remain <= 0 || !min) continue;
+      var deadlineDelta = remain - min * 60;
+      if(deadlineDelta <= 0) continue;     // 이미 출발 마지노선은 지났다
+      if(!best || deadlineDelta < best.deadlineDelta){
+        var m = ltModeTime(kind);
+        best = { kind:kind, time:m.time, travelMin:min, deadlineDelta:deadlineDelta, alarmDelta:deadlineDelta - 3600,
+                 deadlineClock:ltClockStr(now + deadlineDelta),
+                 alarmClock:ltClockStr(now + deadlineDelta - 3600),
+                 dayOff:Math.floor((now + deadlineDelta - 3600) / 86400) };
+      }
+    }
+    if(!best){
+      var running = (ltRemainSecFor('metro') > 0 || ltRemainSecFor('bus') > 0);
+      var hasTravel = (ltModeTravelMin('metro') > 0 || ltModeTravelMin('bus') > 0);
+      return { ok:false, why:(!hasTravel ? 'notime' : (running ? 'past' : 'ended')) };
+    }
+    if(best.alarmDelta <= 0) return { ok:false, why:'past', kind:best.kind, deadlineClock:best.deadlineClock };
+    var hh = Math.floor((((Math.floor(now + best.alarmDelta)) % 86400) + 86400) % 86400 / 3600);
+    best.when = ltWhenWord(best.dayOff, hh);
+    best.alarmAt = Date.now() + best.alarmDelta * 1000;
+    best.ok = true;
+    return best;
+  }
+  function ltAlarmInfoText(plan, on){
+    if(!on) return ltT('v179AlarmOffHint', '켜면 막차 출발 마지노선 1시간 전에 알려 드려요');
+    if(!plan || !plan.ok){
+      if(plan && plan.why === 'notime') return ltT('v179AlarmNoTime', '출발지와 오늘의 숙소 위치를 먼저 확인해 주세요');
+      if(plan && plan.why === 'past') return ltT('v179AlarmPast', '이미 출발 1시간 전이 지나 알림을 예약할 수 없어요 · 지금 출발을 준비하세요');
+      return ltT('v179AlarmEnded', '오늘은 막차가 끊겨 알림을 예약할 수 없어요 · 막차 시각을 직접 지정해 보세요');
+    }
+    var kindName = (plan.kind === 'bus') ? '🚌 버스' : '🚇 지하철';
+    var s = ltF('v179AlarmAtFmt', { when:plan.when, time:plan.alarmClock }, '🔔 알림 시각: ' + plan.when + ' ' + plan.alarmClock);
+    s += '\n' + ltF('v179AlarmCalcFmt', { kind:kindName, last:plan.time, min:plan.travelMin, deadline:plan.deadlineClock, time:plan.alarmClock },
+      kindName + ' 막차 ' + plan.time + ' − 이동 ' + plan.travelMin + '분 = 출발 마지노선 ' + plan.deadlineClock + ' · 그 1시간 전이 알림 시각이에요');
+    return s;
+  }
+  function ltAlarmSave(at, plan, title, body){
+    var st = ltSettingsGet();
+    st.alarmAt = Math.floor(Number(at) || 0);
+    st.alarmKind = (plan && plan.kind) ? plan.kind : '';
+    st.alarmClock = (plan && plan.alarmClock) ? String(plan.alarmClock) : '';
+    st.alarmTitle = String(title || '');
+    st.alarmBody = String(body || '');
+    v168SSet(JB168_LT_KEY, st);
+    return st;
+  }
+  function ltAlarmWebCancel(){ if(ltAlarmTimer){ try{ clearTimeout(ltAlarmTimer); }catch(e){} ltAlarmTimer = null; } return true; }
+  function ltAlarmFireWeb(title){
+    var t = title || ltT('v179AlarmNotif', '🚇🚌 숙소 막차 출발 1시간 전이에요! 지금 준비하세요');
+    try{
+      if(typeof Notification === 'function'){
+        if(Notification.permission === 'granted'){
+          try{ new Notification(ltT('v179AlarmNotifTitle', 'June bee · 숙소 막차 알림'), { body:t }); }catch(e0){}
+        }else if(Notification.permission !== 'denied'){
+          try{ Notification.requestPermission(); }catch(e1){}
+        }
+      }
+    }catch(e){}
+    try{ v168Toast(t); }catch(e2){}
+    return true;
+  }
+  function ltAlarmWebSchedule(plan, title){
+    ltAlarmWebCancel();
+    try{
+      var nowMs = Date.now();
+      var ms = Number(plan.alarmAt) - nowMs;
+      if(!(ms > 0)) return false;
+      if(ms > 2147483000) ms = 2147483000;
+      ltAlarmTimer = setTimeout(function(){
+        ltAlarmTimer = null;
+        var st = ltSettingsGet();
+        st.alarmAt = 0; st.alarmKind = ''; v168SSet(JB168_LT_KEY, st);
+        ltAlarmFireWeb(title);
+      }, ms);
+      return true;
+    }catch(e){ return false; }
+  }
+  function ltAlarmCancel(){
+    ltAlarmWebCancel();
+    var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    try{ if(N && typeof N.cancelLastTrainAlarm === 'function') N.cancelLastTrainAlarm(); }catch(e){}
+    ltAlarmSchedAt = 0; ltAlarmSchedKind = '';
+    return true;
+  }
+  function ltAlarmSync(plan){
+    if(!ltAlarmOn()) return false;
+    if(!plan) plan = ltAlarmPlan();
+    if(plan && plan.ok){
+      var at = Math.floor(plan.alarmAt);
+      if(ltAlarmSchedAt === at && ltAlarmSchedKind === plan.kind) return true;
+      var kindName = (plan.kind === 'bus') ? '🚌 버스' : '🚇 지하철';
+      var title = ltT('v179AlarmNotif', '🚇🚌 숙소 막차 출발 1시간 전이에요! 지금 준비하세요');
+      var body = ltF('v179AlarmBodyFmt', { kind:kindName, time:plan.time, min:plan.travelMin, deadline:plan.deadlineClock },
+        kindName + ' 막차 ' + plan.time + ' · 출발 마지노선 ' + plan.deadlineClock + ' · 숙소까지 약 ' + plan.travelMin + '분');
+      var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(N && typeof N.setLastTrainAlarm === 'function'){
+        var r = '';
+        try{ r = String(N.setLastTrainAlarm(at, title, body) || ''); }catch(e){ r = 'err'; }
+        if(r === 'ok' || r === 'scheduled'){ ltAlarmSchedAt = at; ltAlarmSchedKind = plan.kind; ltAlarmSave(at, plan, title, body); return true; }
+        if(r === 'perm'){
+          if(!ltAlarmPermToast){ ltAlarmPermToast = 1; try{ v168Toast(ltT('v179AlarmPerm', '🔔 알림 권한을 허용해 주세요')); }catch(eP){} }
+          return false;
+        }
+        ltAlarmPermToast = 0;
+      }
+      ltAlarmSchedAt = at; ltAlarmSchedKind = plan.kind;
+      ltAlarmWebSchedule(plan, title);
+      ltAlarmSave(at, plan, title, body);
+      return true;
+    }
+    if(ltAlarmSchedAt){ ltAlarmCancel(); }
+    return false;
+  }
+  function ltPaintAlarm(){
+    var btn = v168El('ltAlarmToggle'), info = v168El('ltAlarmInfo');
+    var on = ltAlarmOn();
+    if(btn){
+      btn.textContent = (on ? '🔔 ' : '🔕 ') + ltT('v179AlarmLabel', '출발 1시간 전 알림') + ' · ' + (on ? ltT('v179AlarmOn', '켜짐') : ltT('v179AlarmOff', '꺼짐'));
+      try{ if(btn.setAttribute) btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }catch(e0){}
+      if(btn.classList){ if(on) btn.classList.add('on'); else btn.classList.remove('on'); }
+    }
+    var plan = (typeof ltAlarmPlan === 'function') ? ltAlarmPlan() : null;
+    if(info) info.textContent = ltAlarmInfoText(plan, on);
+    if(on) ltAlarmSync(plan);
+    return true;
+  }
+  function ltAlarmToggle(){
+    var s = ltSettingsGet(), on = !s.alarmOn;
+    s.alarmOn = on;
+    if(!on){ s.alarmAt = 0; s.alarmKind = ''; s.alarmClock = ''; }
+    v168SSet(JB168_LT_KEY, s);
+    if(on){
+      ltAlarmSchedAt = 0; ltAlarmSchedKind = ''; ltAlarmPermToast = 0;
+      var plan = ltAlarmPlan();
+      ltPaintAlarm();
+      if(plan && plan.ok) v168Toast(ltT('v179AlarmSet', '🔔 출발 1시간 전 알림을 예약했어요'));
+      else v168Toast(ltAlarmInfoText(plan, true));
+    }else{
+      ltAlarmCancel();
+      v168Toast(ltT('v179AlarmCancel', '🔕 알림을 껐어요'));
+    }
+    ltPaintAlarm();
+    return on;
+  }
+  // 페이지를 다시 열었을 때 — 저장해 둔 알림 시각이 아직 남았으면 다시 건다
+  function ltAlarmResume(){
+    var s = ltSettingsGet();
+    if(!s.alarmOn || !s.alarmAt) return false;
+    var at = Number(s.alarmAt) || 0, nowMs = Date.now();
+    if(!(at > nowMs)) return false;
+    var title = s.alarmTitle || ltT('v179AlarmNotif', '🚇🚌 숙소 막차 출발 1시간 전이에요! 지금 준비하세요');
+    var body = s.alarmBody || title;
+    ltAlarmSchedAt = at; ltAlarmSchedKind = String(s.alarmKind || '');
+    var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(N && typeof N.setLastTrainAlarm === 'function'){
+      try{ var r = String(N.setLastTrainAlarm(at, title, body) || ''); if(r === 'ok' || r === 'scheduled' || r === 'perm') return true; }catch(e){}
+    }
+    return ltAlarmWebSchedule({ alarmAt:at }, title);
+  }
   function ltOpen(){
     if(typeof jbRequirePro === 'function' && !jbRequirePro('lasttrain')) return false;
     var m = v168El('lastTrainModal'); if(!m) return false;
-    ltSettingsLoad(); m.hidden = false;
+    // 출발지는 열 때마다 기본 = 현재 위치(GPS)
+    ltOriginMode = 'gps'; ltManualOrigin = null; ltOrigin = null; ltOriginMsg = ''; ltOriginSeq++;
+    ltAlarmSchedAt = 0; ltAlarmSchedKind = ''; ltAlarmPermToast = 0;
+    ltSettingsLoad(); ltApplyLang(); m.hidden = false;
     try{ document.body.classList.add('ltOpen'); }catch(e){}
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('ltOpen'); }catch(e2){}
-    ltPaint(); ltStartTimer(); ltResolve(false);
+    ltPaint(); ltPaintOrigin(); ltStartTimer(); ltResolve(false);
     return true;
   }
   function ltClose(){
@@ -24075,17 +24738,39 @@ window.addEventListener('unhandledrejection', function(e){
     try{ document.body.classList.remove('ltOpen'); }catch(e){}
     return true;
   }
+  function ltApplyLang(){
+    function txt(id, k, d){ var e = v168El(id); if(e) e.textContent = ltT(k, d); }
+    function ph(id, k, d){ var e = v168El(id); if(e) e.placeholder = ltT(k, d); }
+    txt('ltTitle', 'v179LtTitle', '🚇🚌 숙소 막차');
+    txt('ltHint', 'v179LtHint', '오늘의 숙소까지 가는 🚇 지하철 · 🚌 버스 막차예요 · 도시 평균 기준이라 실제 역·정류장 시각과 다를 수 있어요.');
+    txt('ltOriginHereBtn', 'v179OriginHere', '📍 현재 위치');
+    txt('ltOriginPickBtn', 'v179OriginPick', '✏️ 출발지 직접 입력');
+    txt('ltOriginSearchBtn', 'v179OriginSearch', '🔍 찾기');
+    ph('ltOriginInput', 'v179OriginPh', '출발지 주소 또는 장소 (예: BTS 아속역)');
+    txt('ltSubwayBtn', 'v179SubwayRoute', '🚇 지하철 경로 (구글 지도)');
+    txt('ltBusBtn', 'v179BusRoute', '🚌 버스 경로 (구글 지도)');
+    txt('ltCustomLabel', 'v179CustomTime', '직접 지정');
+    txt('ltBusCustomLabel', 'v179CustomTime', '직접 지정');
+    txt('ltAlarmNote', 'v179AlarmNote', '막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요');
+    return true;
+  }
   (function ltWire(){
     var b = v168El('hubLastTrainBtn'); if(b && b.addEventListener) b.addEventListener('click', ltOpen);
     ['ltCloseTop', 'ltCloseBtn'].forEach(function(id){ var c = v168El(id); if(c && c.addEventListener) c.addEventListener('click', ltClose); });
     var m = v168El('lastTrainModal'); if(m && m.addEventListener) m.addEventListener('click', function(e){ if(e && e.target === m) ltClose(); });
-    var sp = v168El('ltSavePlaceBtn'); if(sp && sp.addEventListener) sp.addEventListener('click', ltSavePlace);
-    var uh = v168El('ltUseHereBtn'); if(uh && uh.addEventListener) uh.addEventListener('click', ltUseHere);
-    var gb = v168El('ltGeoBtn'); if(gb && gb.addEventListener) gb.addEventListener('click', function(){ ltResolve(true); });
+    // v179: ltUseHereBtn · ltSavePlaceBtn · ltGeoBtn · ltPlace 입력칸은 없앴다 (오늘의 숙소 자동)
     var cs = v168El('ltCitySel'); if(cs && cs.addEventListener) cs.addEventListener('change', ltCityChange);
     var ct = v168El('ltCustomTime'); if(ct && ct.addEventListener) ct.addEventListener('change', ltCityChange);
-    var rb = v168El('ltRouteBtn'); if(rb && rb.addEventListener) rb.addEventListener('click', ltOpenRoute);
+    var bt = v168El('ltBusCustomTime'); if(bt && bt.addEventListener) bt.addEventListener('change', ltCityChange);
+    var sb = v168El('ltSubwayBtn'); if(sb && sb.addEventListener) sb.addEventListener('click', function(){ ltOpenRoute('metro'); });
+    var bb = v168El('ltBusBtn'); if(bb && bb.addEventListener) bb.addEventListener('click', function(){ ltOpenRoute('bus'); });
     var tb = v168El('ltTaxiBtn'); if(tb && tb.addEventListener) tb.addEventListener('click', ltOpenTaxi);
+    var oh = v168El('ltOriginHereBtn'); if(oh && oh.addEventListener) oh.addEventListener('click', ltOriginUseHere);
+    var op = v168El('ltOriginPickBtn'); if(op && op.addEventListener) op.addEventListener('click', ltOriginPickToggle);
+    var os = v168El('ltOriginSearchBtn'); if(os && os.addEventListener) os.addEventListener('click', ltOriginSearch);
+    var oi = v168El('ltOriginInput'); if(oi && oi.addEventListener) oi.addEventListener('keydown', function(e){ if(e && (e.key === 'Enter' || e.keyCode === 13)){ if(e.preventDefault) e.preventDefault(); ltOriginSearch(); } });
+    var al = v168El('ltAlarmToggle'); if(al && al.addEventListener) al.addEventListener('click', ltAlarmToggle);
+    try{ ltAlarmResume(); }catch(eR){}
   })();
 
   /* ---- 16 ⛈️ 비 올 때 실내 피신처 (Overpass) + 5초 유리 배너 ---- */
@@ -24353,6 +25038,7 @@ window.addEventListener('unhandledrejection', function(e){
       lodgGet:v168LodgingGet, lodgSave:v168LodgingSave,
       ltOpen:ltOpen, ltClose:ltClose, ltRemainSec:ltRemainSec, ltFmtRemain:ltFmtRemain, ltPaint:ltPaint,
       ltResolve:ltResolve, ltRouteUrl:ltRouteUrl, ltCities:LT_CITIES, ltSetCc:function(c){ if(LT_CITIES[c]) ltCc=c; return ltCc; },
+      ltStayPick:ltStayPick, ltPaintStay:ltPaintStay,
       indoorOpen:indoorOpen, indoorClose:indoorClose, indoorRun:indoorRun, indoorOverpassQuery:indoorOverpassQuery,
       indoorTypeInfo:indoorTypeInfo, indoorFail:indoorFail, rainCode:v168RainCode,
       rainCheck:v168RainCheck, rainBannerShow:rainBannerShow, rainBannerHide:rainBannerHide,
@@ -24612,13 +25298,13 @@ window.addEventListener('unhandledrejection', function(e){
     if(r.why !== 'manual') v169ApplyLodging(r.hotel);
     return r;
   }
-  function v169Pin(id){
+  function v169Pin(id, msg){
     var m = v169MetaGet();
     m.pin = String(id || '');
     v169MetaSave(m);
     v169ApplyToday();
     v169VaultPaint();
-    v169Toast(v169T('v169Pinned', '📌 오늘 숙소로 적용했어요'));
+    v169Toast(msg || v169T('v169Pinned', '📌 오늘 숙소로 적용했어요'));
     return true;
   }
 
@@ -24757,6 +25443,7 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function v169VaultPaint(now){
+    try{ if(typeof v179ApplyModeUi === 'function') v179ApplyModeUi(); }catch(eRM){}
     v169PaintSafeNote();
     v169Text('vaultTitle', v169T('vaultTitle', '🔒 서류 금고'));
     var r = v169TodayHotel(now), box = v169El('vaultToday');
@@ -24870,16 +25557,34 @@ window.addEventListener('unhandledrejection', function(e){
   function v169AllPaint(now){
     var r = v169TodayHotel(now), h = r && r.hotel;
     var pass = v169El('allPassportImg'), etk = v169El('allEticketImg');
+    // v179: 출국심사(리턴) 모드 — 입국 QR·숙소 카드는 숨기고 여권 + 리턴 티켓만 깔끔하게
+    var ret = false;
+    try{ ret = (typeof v179IsReturnMode === 'function') && !!v179IsReturnMode(); }catch(eR){}
+    var ticketKey = ret ? 'eticket_return' : JB169_TICKET;
+    var hotelSec = v169El('allHotelSec'); if(hotelSec) hotelSec.hidden = ret;
     v169ImgLoad(JB169_PASS, function(d){
       if(pass){ if(d){ pass.src = d; pass.hidden = false; } else { pass.hidden = true; } }
       v169Text('allPassportNote', d ? v169T('v169TapZoom', '손가락으로 벌려 크게 볼 수 있어요')
         : v169T('v169NoDoc', '아직 없어요 · 폰 안에만 저장돼요'));
     });
-    v169ImgLoad(JB169_TICKET, function(d){
+    v169ImgLoad(ticketKey, function(d){
       if(etk){ if(d){ etk.src = d; etk.hidden = false; } else { etk.hidden = true; } }
       v169Text('allEticketNote', d ? v169T('v169TapZoom', '손가락으로 벌려 크게 볼 수 있어요')
         : v169T('v169NoDoc', '아직 없어요 · 폰 안에만 저장돼요'));
     });
+    if(ret){
+      v169Text('allPassportHead', v169T('v179AllPassHeadRet', '① 🛂 여권 사본'));
+      v169Text('allEticketHead', v169T('v179AllTicketHeadRet', '② 🎫 리턴 티켓'));
+      var rt = null;
+      try{ rt = v179Tickets().ret; }catch(eRt){}
+      var rline = '';
+      if(rt){ rline = [rt.flight, rt.date, ((rt.from || '?') + ' → ' + (rt.to || '?'))].filter(function(x){ return !!x; }).join(' · '); }
+      v169Text('allEticketNote2', rline);
+    }else{
+      v169Text('allPassportHead', '① 🛂 여권 사본');
+      v169Text('allEticketHead', '③ 🎫 E-티켓');
+      v169Text('allEticketNote2', '');
+    }
     v169Text('allHotelHead', '② 🏨 ' + (h ? (v169DayLabel(h) + ' ' + v169T('v169HotelWord', '숙소')) : v169T('v169NoHotelShort', '오늘의 숙소 없음')));
     v169Text('allHotelDay', h ? (v169DayLabel(h) + ' · ' + v169WhyTag(r.why)) : '');
     v169Text('allHotelName', h ? String(h.name || '') : '');
@@ -24898,6 +25603,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof jbRequirePro === 'function' && !jbRequirePro('vault')) return false;
     var m = v169El('vaultAllModal');
     if(!m) return false;
+    try{ if(typeof v179ApplyModeUi === 'function') v179ApplyModeUi(); }catch(eRM){}
     v169ApplyToday();
     v169AllPaint();
     m.hidden = false;
@@ -25309,15 +26015,52 @@ window.addEventListener('unhandledrejection', function(e){
     for(i = 0; i < c; i++) out.push(i + 1);
     return out;
   }
+  /* ---- v179: 일차 탭 꾹 누르기(약 520ms 롱프레스) = 그 일차를 오늘의 숙소로 ----
+     준 요청(2026-12-17): "일차 탭을 꾹 누르고 있으면 해당 일차가 바로 오늘의 숙소로 지정"
+       · 짧은 탭 = 그대로 그 일차 내용 보기 (v171DayTap)
+       · 롱프레스 = v169Pin(그 일차 숙소 id) · 토스트 + 탭에 📌 배지 · 막차 창이 열려 있으면 목적지도 바로 갱신 */
+  var V171_LONGPRESS_MS = 520;
+  var v171LpTimer = null, v171LpDay = 0, v171LpStart = null, v171LpFired = 0;
+  function v171TodayDayNo(){
+    try{
+      if(typeof v169TodayHotel === 'function'){
+        var r = v169TodayHotel(), h = r && r.hotel;
+        if(h && String(h.id) !== 'manual'){ var d = Number(h.day); if(isFinite(d) && d > 0) return d; }
+      }
+    }catch(e){}
+    return 0;
+  }
+  function v171DayLongPress(day){
+    var n = Number(day);
+    if(!isFinite(n) || n < 1) return false;
+    var h = v171HotelOfDay(n), lab = v171F('v169DayN', { n:String(n) }, n + '일차');
+    if(!h){
+      v171Toast(v171F('v179DayNoHotel', { day:lab }, lab + '에 저장된 숙소가 없어요 · 먼저 숙소를 등록해 주세요'));
+      return false;
+    }
+    v171UserPickedDay = true;
+    v171SelectDay(n, false);
+    var msg = v171F('v179PinnedFmt', { day:lab }, '📌 ' + lab + ' 숙소를 오늘의 숙소로 정했어요');
+    try{ if(typeof v169Pin === 'function') v169Pin(h.id, msg); else v171Toast(msg); }catch(e){ v171Toast(msg); }
+    try{ v171PaintDayTabs(); }catch(e2){}
+    try{ if(typeof ltTimer !== 'undefined' && ltTimer) ltResolve(false); }catch(e3){}   // 막차 창이 열려 있으면 목적지도 바로 바꾼다
+    return true;
+  }
   function v171PaintDayTabs(){
     var box = v171El('vaultDayTabs');
     if(!box) return false;
-    var count = v171DayCount(), h = '', i;
+    var count = v171DayCount(), h = '', i, todayDay = v171TodayDayNo();
+    var hint = v171T('v179DayLongHint', '꾹 누르면 오늘의 숙소로 지정');
     for(i = 1; i <= count; i++){
-      var on = (i === v171SelDay);
-      h += '<span class="v171tabwrap' + (on ? ' on' : '') + '">'
-        + '<button type="button" class="v171tab' + (on ? ' on' : '') + '" data-v171tab="' + i + '">'
-        + v171Esc(v171F('v169DayN', { n:String(i) }, i + '일차')) + '</button>'
+      var on = (i === v171SelDay), today = (i === todayDay);
+      var lab = v171F('v169DayN', { n:String(i) }, i + '일차');
+      h += '<span class="v171tabwrap' + (on ? ' on' : '') + (today ? ' today' : '') + '">'
+        + '<button type="button" class="v171tab' + (on ? ' on' : '') + (today ? ' today' : '') + '" data-v171tab="' + i + '"'
+        + ' data-v171today="' + (today ? '1' : '0') + '" title="' + v171Esc(hint) + '"'
+        + ' aria-label="' + v171Esc(lab + (today ? ' · ' + v171T('v169TodayTag', '오늘 숙소') : '') + ' · ' + hint) + '">'
+        + v171Esc(lab)
+        + (today ? '<span class="v171tabpin" aria-hidden="true">📌</span>' : '')
+        + '</button>'
         + '<button type="button" class="v171tabdel" data-v171tabdel="' + i + '" aria-label="' + v171Esc(v171T('v171DayDelTip', '이 일차 삭제')) + '">🗑️</button>'
         + '</span>';
     }
@@ -25568,8 +26311,10 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function v171ViewerGo(delta){
     var n = v171ViewIdx + (Number(delta) || 0);
+    var max = 3;
+    try{ if(typeof v179IsReturnMode === 'function' && v179IsReturnMode()) max = 1; }catch(eR){}
     if(n < 0) n = 0;
-    if(n > 3) n = 3;
+    if(n > max) n = max;
     v171ViewIdx = n;
     v171ViewerPaint();
     return v171ViewIdx;
@@ -25583,38 +26328,64 @@ window.addEventListener('unhandledrejection', function(e){
     if(none) none.hidden = !!data;
   }
   function v171ViewerPaint(){
+    var ret = false;
+    try{ ret = (typeof v179IsReturnMode === 'function') && !!v179IsReturnMode(); }catch(eR){}
     var idx = v171ViewIdx, i;
-    v171Text('v171ViewCount', (idx + 1) + ' / 4');
-    for(i = 0; i < 4; i++){ var sl = v171El('v171Slide' + i); if(sl) sl.hidden = (i !== idx); }
+    // v179: 출국심사(리턴) 모드 — 여권 + 리턴 티켓 2장만 (입국 QR·숙소 사진 숨김)
+    if(ret && idx > 1){ idx = 1; v171ViewIdx = 1; }
+    var count = ret ? 2 : 4;
+    var shown = ret ? [0, 2] : [0, 1, 2, 3];
+    v171Text('v171ViewCount', (idx + 1) + ' / ' + count);
+    for(i = 0; i < 4; i++){ var sl = v171El('v171Slide' + i); if(sl) sl.hidden = (i !== shown[idx]); }
     var dots = v171El('v171ViewDots');
     if(dots){
       var dh = '';
-      for(i = 0; i < 4; i++) dh += '<span class="v171vdot' + (i === idx ? ' on' : '') + '"></span>';
+      for(i = 0; i < count; i++) dh += '<span class="v171vdot' + (i === idx ? ' on' : '') + '"></span>';
       dots.innerHTML = dh;
     }
     // 1. 여권 사진
     v169ImgLoad('passport', function(d){ v171SlideImg('v171SlidePassImg', 'v171SlidePassNone', d); });
     try{ if(typeof v173bViewerInfo === 'function') v173bViewerInfo(); }catch(e7){}   // v173: 여권·항공권 정보 줄
-    // 2. 항공권(E-티켓)
-    v169ImgLoad('eticket', function(d){ v171SlideImg('v171SlideTicketImg', 'v171SlideTicketNone', d); });
-    // 3. 입국서류 QR/문서
-    var doc = v171ViewerEntryDoc();
-    v171Text('v171SlideEntryTitle', doc ? ((doc.title || v171T('v171EntryDocTitle', '입국심사 서류')) + (doc.note ? (' · ' + doc.note) : '')) : '');
-    if(doc){
-      v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(d){ v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', d); });
-    } else v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', '');
-    // 4. 1일차 호텔 정보 — 입국심사 때는 첫째 날 숙소 한 장만 보여 준다 (v173)
-    var h = (typeof v171HotelOfDay === 'function') ? v171HotelOfDay(1) : null;
-    if(!h){ var r0 = v169TodayHotel(); h = r0 && r0.hotel; }
-    v171Text('v171SlideHotelName', h ? String(h.name || h.addr || '') : '');
-    if(h && h.hasVoucher && h.id !== 'manual'){
-      v169ImgLoad('voucher:' + h.id, function(d){ v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', d); });
-    } else v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', '');
+    // 2. 항공권 — 출국심사(리턴) 모드면 리턴 티켓 사진
+    var ticketKey = ret ? 'eticket_return' : 'eticket';
+    v169ImgLoad(ticketKey, function(d){ v171SlideImg('v171SlideTicketImg', 'v171SlideTicketNone', d); });
+    if(!ret){
+      // 3. 입국서류 QR/문서 (입국심사 모드에서만)
+      var doc = v171ViewerEntryDoc();
+      v171Text('v171SlideEntryTitle', doc ? ((doc.title || v171T('v171EntryDocTitle', '입국심사 서류')) + (doc.note ? (' · ' + doc.note) : '')) : '');
+      if(doc){
+        v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(d){ v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', d); });
+      } else v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', '');
+      // 4. 1일차 호텔 정보 — 입국심사 때는 첫째 날 숙소 한 장만 보여 준다 (v173)
+      var h = (typeof v171HotelOfDay === 'function') ? v171HotelOfDay(1) : null;
+      if(!h){ var r0 = v169TodayHotel(); h = r0 && r0.hotel; }
+      v171Text('v171SlideHotelName', h ? String(h.name || h.addr || '') : '');
+      if(h && h.hasVoucher && h.id !== 'manual'){
+        v169ImgLoad('voucher:' + h.id, function(d){ v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', d); });
+      } else v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', '');
+    } else {
+      v171Text('v171SlideEntryTitle', '');
+      v171SlideImg('v171SlideEntryImg', 'v171SlideEntryNone', '');
+      v171Text('v171SlideHotelName', '');
+      v171SlideImg('v171SlideHotelImg', 'v171SlideHotelNone', '');
+    }
     v171ApplyLang();
+    if(ret){
+      v171Text('v171SlidePassLabel', v171T('v179SlidePassport', '1 · 🛂 여권 사진 · 정보'));
+      v171Text('v171SlideTicketLabel', v171T('v179SlideReturnTicket', '2 · 🎫 리턴 티켓'));
+    }
     return idx;
   }
   function v171ViewerDelete(){
     var idx = v171ViewIdx;
+    var ret = false;
+    try{ ret = (typeof v179IsReturnMode === 'function') && !!v179IsReturnMode(); }catch(eR){}
+    if(ret){
+      if(idx === 0) v169ImgDelete('passport');
+      else v169ImgDelete('eticket_return');
+      v171ViewerPaint();
+      return true;
+    }
     if(idx === 0){
       v169ImgDelete('passport');                      // 1 여권
     } else if(idx === 1){
@@ -25890,6 +26661,8 @@ window.addEventListener('unhandledrejection', function(e){
     txt('rainWhereTaxiBtn', 'v171RainTaxiBtn', '🚕 택시 호출');
     txt('rainWhereMapBtn', 'v171RainMapBtn', '🗺️ 지도 보기');
     txt('rainWhereBackBtn', 'v171RainBackBtn', '← 다른 곳 고르기');
+    try{ if(typeof ltApplyLang === 'function') ltApplyLang(); }catch(eLt){}   // v179: 숙소 막차 창 문구도 화면 언어로
+    try{ if(typeof v179ApplyModeUi === 'function') v179ApplyModeUi(); }catch(eRM){}   // v179: 입국/출국 모드 버튼·제목
     v171BubblePaint();
     return true;
   }
@@ -25904,7 +26677,63 @@ window.addEventListener('unhandledrejection', function(e){
     // 일차별 호텔 탭 (동적 버튼은 위임)
     var tabsEl = v171El('vaultDayTabs');
     if(tabsEl && tabsEl.addEventListener){
+      /* ---- v179: 일차 탭을 약 520ms 꾹 누르고 있으면(롱프레스) 그 일차를 오늘의 숙소로 ----
+         · 짧은 탭은 그대로 해당 일차 보기(v171DayTap)
+         · 누른 채로 12px 넘게 움직이면 취소(스크롤) · 롱프레스 뒤 따라오는 click 은 한 번 무시
+         · 안드로이드 WebView 의 길게 누르기 메뉴·글자 선택은 CSS(user-select:none)와 contextmenu 막기로 차단 */
+      var lpTabBtn = function(ev){
+        var n = ev && ev.target, depth = 0;
+        while(n && depth < 2){
+          try{ if(n.getAttribute){ var t = n.getAttribute('data-v171tab'); if(t != null && t !== '') return Number(t); } }catch(e0){}
+          n = n.parentNode; depth++;
+        }
+        return 0;
+      };
+      var lpPt = function(ev){
+        var p = (ev && ev.touches && ev.touches[0]) ? ev.touches[0]
+          : ((ev && ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0] : ev);
+        var x = p ? Number(p.clientX) : 0, y = p ? Number(p.clientY) : 0;
+        return { x:(isFinite(x) ? x : 0), y:(isFinite(y) ? y : 0) };
+      };
+      var lpCancel = function(){
+        if(v171LpTimer){ try{ clearTimeout(v171LpTimer); }catch(e1){} v171LpTimer = null; }
+        v171LpDay = 0; v171LpStart = null;
+      };
+      var lpStart = function(ev){
+        var day = lpTabBtn(ev); if(!day) return;
+        lpCancel();
+        v171LpDay = day; v171LpStart = lpPt(ev);
+        v171LpTimer = setTimeout(function(){
+          v171LpTimer = null;
+          var d = v171LpDay; v171LpDay = 0; v171LpStart = null;
+          if(!d) return;
+          v171LpFired = v171Now();
+          v171DayLongPress(d);
+        }, V171_LONGPRESS_MS);
+      };
+      var lpMove = function(ev){
+        if(!v171LpTimer) return;
+        var p = lpPt(ev);
+        if(v171LpStart && (Math.abs(p.x - v171LpStart.x) > 12 || Math.abs(p.y - v171LpStart.y) > 12)) lpCancel();
+      };
+      var lpEnd = function(){ lpCancel(); };
+      var lpHint = function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); return false; };
+      tabsEl.addEventListener('pointerdown', lpStart);
+      tabsEl.addEventListener('pointermove', lpMove);
+      tabsEl.addEventListener('pointerup', lpEnd);
+      tabsEl.addEventListener('pointercancel', lpEnd);
+      tabsEl.addEventListener('touchstart', lpStart);
+      tabsEl.addEventListener('touchmove', lpMove);
+      tabsEl.addEventListener('touchend', lpEnd);
+      tabsEl.addEventListener('touchcancel', lpEnd);
+      tabsEl.addEventListener('mousedown', lpStart);
+      tabsEl.addEventListener('mousemove', lpMove);
+      tabsEl.addEventListener('mouseup', lpEnd);
+      tabsEl.addEventListener('mouseleave', lpEnd);
+      tabsEl.addEventListener('contextmenu', lpHint);
       tabsEl.addEventListener('click', function(ev){
+        if(v171LpFired && (v171Now() - v171LpFired) < 900){ v171LpFired = 0; lpCancel(); return; }   // 롱프레스 뒤 따라오는 click 은 무시
+        lpCancel();
         var n = ev && ev.target, depth = 0;
         while(n && depth < 6){
           try{
@@ -26067,6 +26896,7 @@ window.addEventListener('unhandledrejection', function(e){
         viewerOpen:v171ViewerOpen, viewerClose:v171ViewerClose, viewerPaint:v171ViewerPaint, viewerGo:v171ViewerGo,
         viewerDel:v171ViewerDelete, viewerIdx:function(){ return v171ViewIdx; }, viewerIsOpen:function(){ return v171ViewerIsOpen; },
         dayList:v171DayList, dayCount:v171DayCount, daySelect:v171DayTap, dayAdd:v171DayAdd, dayDel:v171DayDel,
+        dayLongPress:v171DayLongPress, todayDayNo:v171TodayDayNo, longPressMs:V171_LONGPRESS_MS,
         hotelOfDay:v171HotelOfDay, dayPhotoFile:v171DayPhotoFile, extractHotel:v171ExtractHotel, parseJson:v171ParseJson,
         dateISO:v171DateISO, fillHotelForm:v171FillHotelForm, dayAutoSave:v171DayAutoSave, geocodeHotel:v171GeocodeHotel,
         paintVault:v171PaintVault, afterHotelSave:v171AfterHotelSave,
@@ -27294,6 +28124,328 @@ window.addEventListener('unhandledrejection', function(e){
     }
   }catch(e){}
   /* ==== /v178 BIG UPDATE ==== */
+
+  /* ==== v179 🛬 리턴 티켓 · 출국심사 모드 · 공항 혼잡도 자동 연동 (출발·도착 공항) ====
+     준 요청(2026-12-17)
+       ① 공항 혼잡도 창에 🛬 리턴 티켓 등록 — 사진·편명·출발/도착 공항을 AI 로 읽어 저장 (직접 입력도 가능)
+       ② 리턴 티켓이 등록(저장)되면 자동으로 출국(귀국) 모드 returnMode = true
+          · 🪪 입국심사 한꺼번에 보기 → 🛫 출국심사 한꺼번에 보기 로 바뀌고
+          · 문서 미리보기(항공권 사진)가 출발 티켓 → 리턴 티켓 사진으로 바뀐다
+          · 출국 서류에는 입국 QR·숙소(바우처) 카드는 숨기고 여권 + 리턴 티켓만 보여 준다
+       ③ 숙소 창(#stayModal)·서류 금고에 등록된 출발/리턴 항공권이 공항 혼잡도 창을 열 때 자동 연동
+          (편명 · 공항 · 티켓 사진) · 티켓에 출발(from)과 도착(to) 공항이 있으면
+          출발 공항 혼잡도 + 도착 공항(입국) 혼잡도 두 버튼으로 바로 연다
+       ④ 언제든 🛫 출발(입국) 모드 / 🛬 리턴(출국) 모드 를 바꿀 수 있다
+     tests/v179_stay_lasttrain.py 가 이 블록을 그대로 실행해 검사한다. */
+  var V179_RET_KEY = 'eticket_return';
+  var apRetCode = '', apRetName = '', v179LinkedFromMeta = false;
+  function v179El(id){ try{ if(typeof $ === 'function'){ var e = $(id); if(e) return e; } }catch(e){} try{ return document.getElementById(id); }catch(e2){ return null; } }
+  function v179T(k, d){ try{ if(typeof v169T === 'function') return v169T(k, d); }catch(e){} try{ if(typeof v160T === 'function') return v160T(k, d); }catch(e2){} return (d == null) ? String(k) : d; }
+  function v179F(k, vars, d){
+    var s = v179T(k, d);
+    if(vars){ for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); } }
+    return s;
+  }
+  function v179Toast(m){ try{ if(typeof v169Toast === 'function') v169Toast(m); else if(typeof toast === 'function') toast(m); }catch(e){} }
+  function v179Text(id, t){ var e = v179El(id); if(e) e.textContent = String(t == null ? '' : t); return e; }
+  function v179Val(id){ var e = v179El(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+  function v179SetVal(id, v){ var e = v179El(id); if(e) e.value = String(v == null ? '' : v); return e; }
+  function v179MetaGet(){
+    try{ if(typeof v169MetaGet === 'function'){ var m = v169MetaGet(); if(m && typeof m === 'object') return m; } }catch(e){}
+    try{ var raw = localStorage.getItem('jb169_vault_meta_v1'); if(raw){ var o = JSON.parse(raw); if(o && typeof o === 'object') return o; } }catch(e2){}
+    return {};
+  }
+  function v179MetaSave(m){
+    var o = m || {};
+    try{ if(typeof v169MetaSave === 'function'){ v169MetaSave(o); return o; } }catch(e){}
+    try{ localStorage.setItem('jb169_vault_meta_v1', JSON.stringify(o)); }catch(e2){}
+    return o;
+  }
+  function v179TicketNorm(t){
+    t = (t && typeof t === 'object') ? t : {};
+    return { flight:String(t.flight || ''), date:String(t.date || ''), from:String(t.from || ''), to:String(t.to || ''),
+             ai:!!t.ai, updatedAt:Number(t.updatedAt || 0) };
+  }
+  // 지금 등록된 항공권 — 출발(가는 편) · 리턴(귀국 편). 숙소 창에서 옮겨 적은 jb168_lodging_v1.flights 도 함께 본다
+  function v179Tickets(){
+    var m = v179MetaGet();
+    var t = (m.ticket && typeof m.ticket === 'object') ? m.ticket : null;
+    var r = (m.returnTicket && typeof m.returnTicket === 'object') ? m.returnTicket : null;
+    if((!t || (!t.flight && !t.from)) || (!r || (!r.flight && !r.from))){
+      try{
+        var d = (typeof v168LodgingGet === 'function') ? v168LodgingGet() : null;
+        if(d && d.flights && typeof d.flights === 'object'){
+          if((!t || (!t.flight && !t.from)) && d.flights.outbound) t = d.flights.outbound;
+          if((!r || (!r.flight && !r.from)) && d.flights.ret) r = d.flights.ret;
+        }
+      }catch(e){}
+    }
+    return { outbound: t ? v179TicketNorm(t) : null, ret: r ? v179TicketNorm(r) : null };
+  }
+  function v179IsReturnMode(){
+    var m = v179MetaGet();
+    if(m.returnMode != null) return !!m.returnMode;
+    try{ var d = v168LodgingGet(); if(d && d.flights && d.flights.returnMode != null) return !!d.flights.returnMode; }catch(e){}
+    return false;
+  }
+  // jb168_lodging_v1.flights — 공항 혼잡도·다른 기능이 같은 항공권을 볼 수 있게 사본을 적어 둔다
+  function v179MirrorFlights(){
+    try{
+      if(typeof v168LodgingGet !== 'function' || typeof v168LodgingSave !== 'function') return false;
+      var m = v179MetaGet(), d = v168LodgingGet() || {};
+      d.flights = { outbound: (m.ticket && typeof m.ticket === 'object') ? v179TicketNorm(m.ticket) : null,
+                    ret: (m.returnTicket && typeof m.returnTicket === 'object') ? v179TicketNorm(m.returnTicket) : null,
+                    returnMode: !!m.returnMode };
+      v168LodgingSave(d);
+      return true;
+    }catch(e){ return false; }
+  }
+  function v179ReturnSave(o){
+    var m = v179MetaGet(), cur = v179TicketNorm(m.returnTicket), k;
+    o = o || {};
+    for(k in o){ if(Object.prototype.hasOwnProperty.call(o, k)) cur[k] = o[k]; }
+    cur.updatedAt = Date.now();
+    m.returnTicket = cur; m.returnMode = true;   // 리턴 티켓이 저장되면 자동으로 출국(귀국) 모드
+    v179MetaSave(m);
+    v179MirrorFlights();
+    return cur;
+  }
+  function v179SetReturnMode(on, silent){
+    var m = v179MetaGet(); m.returnMode = !!on; v179MetaSave(m);
+    v179MirrorFlights();
+    v179ApplyModeUi();
+    try{ if(typeof v179SyncReturnForm === 'function') v179SyncReturnForm(); }catch(e0){}
+    try{ if(typeof v179AirportSync === 'function') v179AirportSync(false); }catch(e1){}
+    try{ if(typeof v169AllPaint === 'function') v169AllPaint(); }catch(e2){}
+    try{ if(typeof v169VaultPaint === 'function') v169VaultPaint(); }catch(e3){}
+    try{ if(typeof v171ViewerIsOpen !== 'undefined' && v171ViewerIsOpen && typeof v171ViewerPaint === 'function') v171ViewerPaint(); }catch(e4){}
+    if(!silent) v179Toast(on ? v179T('v179ReturnModeOn', '🛫 출국심사 모드로 바꿨어요 · 출국 서류만 보여 드려요')
+                             : v179T('v179ReturnModeOff', '🪪 입국심사 모드로 바꿨어요'));
+    return !!on;
+  }
+  /* ---- 모드에 맞게 버튼·제목 바꾸기 ---- */
+  function v179ApplyModeUi(){
+    var ret = v179IsReturnMode();
+    var btnTxt = ret ? v179T('v179AllBtnRet', '🛫 출국심사 한꺼번에 보기') : v179T('vaultAllBtn', '🪪 입국·체크인 서류 한 번에 보기');
+    var b1 = v179El('vaultAllBtn'), b2 = v179El('entryViewerBtn');
+    if(b1) b1.textContent = btnTxt;
+    if(b2) b2.textContent = btnTxt;
+    v179Text('vaultAllTitle', ret ? v179T('v179AllTitleRet', '🛫 출국심사 서류') : v179T('vaultAllTitle', '🪪 입국·체크인 서류'));
+    var ob = v179El('airportModeOutBtn'), rb = v179El('airportModeRetBtn');
+    if(ob){ if(ob.classList){ if(ret) ob.classList.remove('on'); else ob.classList.add('on'); } ob.textContent = v179T('v179ModeOutBtn', '🛫 출발(입국) 모드'); }
+    if(rb){ if(rb.classList){ if(ret) rb.classList.add('on'); else rb.classList.remove('on'); } rb.textContent = v179T('v179ModeRetBtn', '🛬 리턴(출국) 모드'); }
+    v179Text('airportReturnShotBtn', v179T('v179ReturnTicketBtn', '🛬 리턴 티켓 등록'));
+    return ret;
+  }
+  /* ---- 공항 코드 찾기 — 'ICN 인천' · 'BKK' · 'Suvarnabhumi' 같은 글에서 ---- */
+  function v179ApCodeOf(str){
+    var s = String(str == null ? '' : str).trim();
+    if(!s) return '';
+    var up = s.toUpperCase(), i, a;
+    // ① IATA 3글자 토큰이 아는 공항이면 그것
+    var toks = up.replace(/[^A-Z0-9]+/g, ' ').split(' ');
+    for(i = 0; i < toks.length; i++){
+      if(toks[i].length === 3 && typeof v163ApFind === 'function' && v163ApFind(toks[i])) return toks[i];
+    }
+    // ② 공항 이름(한글·영문)이 들어 있으면
+    if(typeof HUB_AIRPORTS !== 'undefined' && HUB_AIRPORTS){
+      for(i = 0; i < HUB_AIRPORTS.length; i++){
+        a = HUB_AIRPORTS[i];
+        var ko = (a.name && a.name.ko) ? String(a.name.ko) : '', en = (a.name && a.name.en) ? String(a.name.en) : '';
+        if((ko && s.indexOf(ko) >= 0) || (en && s.toLowerCase().indexOf(en.toLowerCase()) >= 0)) return a.code;
+      }
+    }
+    // ③ 첫 3글자 영문 토큰 (목록에 없는 공항이어도 코드만 있으면)
+    for(i = 0; i < toks.length; i++){ if(/^[A-Z]{3}$/.test(toks[i])) return toks[i]; }
+    // ④ '인천' '방콕' 같은 도시 이름
+    var alias = { '인천':'ICN', '김포':'GMP', '김해':'PUS', '제주':'CJU', '방콕':'BKK', '수완나품':'BKK', '돈므앙':'DMK',
+                  '나리타':'NRT', '하네다':'HND', '간사이':'KIX', '다낭':'DAD', '타이베이':'TPE', '타오위안':'TPE',
+                  '싱가포르':'SIN', '창이':'SIN', '쿠알라룸푸르':'KUL', '마닐라':'MNL', '뉴욕':'JFK', '파리':'CDG', '히스로':'LHR', '런던':'LHR' };
+    for(var k in alias){ if(Object.prototype.hasOwnProperty.call(alias, k) && s.indexOf(k) >= 0) return alias[k]; }
+    return '';
+  }
+  function v179ApInfoOf(str){
+    var code = v179ApCodeOf(str);
+    var a = (code && typeof v163ApFind === 'function') ? v163ApFind(code) : null;
+    var nm = a ? (typeof v163ApName === 'function' ? v163ApName(a) : (a.name ? a.name.ko : code)) : String(str || '').trim();
+    return { code: code, name: nm, inList: !!a };
+  }
+  /* ---- 공항 혼잡도 창 — 티켓 연동 ---- */
+  function v179AirportHint(t){ var e = v179El('airportHint'); if(e) e.textContent = String(t == null ? '' : t); return e; }
+  function v179AirportSync(updatePhoto){
+    if(typeof v163ApFind !== 'function') return false;
+    var tks = v179Tickets(), ret = v179IsReturnMode();
+    var act = ret ? tks.ret : tks.outbound;
+    if(!act || (!act.flight && !act.from && !act.to)){
+      apRetCode = ''; apRetName = '';
+      v179AirportPaintExtra();
+      return false;
+    }
+    var from = v179ApInfoOf(act.from), to = v179ApInfoOf(act.to);
+    // 이전에 연동한 티켓과 다를 때만 apLast 를 새로 잡는다 (손으로 읽은 다른 티켓을 덮지 않게)
+    apLast = { code:from.code, name:from.name, term:'', flight:act.flight || '', time:'' };
+    apRetCode = to.code; apRetName = to.name;
+    if(from.code && typeof v163ApFind === 'function' && v163ApFind(from.code)) apCc = from.code;
+    v179LinkedFromMeta = true;
+    if(updatePhoto !== false){
+      var key = ret ? V179_RET_KEY : 'eticket';
+      try{
+        if(typeof v169ImgLoad === 'function'){
+          v169ImgLoad(key, function(d){
+            var im = v179El('airportPic');
+            if(im){ if(d){ im.src = String(d); im.hidden = false; } else { im.hidden = true; im.src = ''; } }
+          });
+        }
+      }catch(eP){}
+    }
+    try{ v163ApPaintCard(); }catch(eC){}
+    v179AirportPaintExtra();
+    return true;
+  }
+  function v179AirportPaintExtra(){
+    var ret = v179IsReturnMode();
+    var tks = v179Tickets();
+    var r = tks.ret || { flight:'', date:'', from:'', to:'' };
+    if(v179El('apReturnForm')) v179El('apReturnForm').hidden = !(ret || tks.ret);
+    v179SetVal('apRetFlight', r.flight); v179SetVal('apRetDate', r.date); v179SetVal('apRetFrom', r.from); v179SetVal('apRetTo', r.to);
+    v179Text('apReturnHead', v179T('v179ReturnHead', '🛬 리턴(귀국) 티켓'));
+    v179Text('apRetSaveBtn', v179T('v179ReturnSaveBtn', '💾 리턴 티켓 저장 (출국심사 모드로 전환)'));
+    var act = ret ? tks.ret : tks.outbound, link = v179El('apLinkedInfo');
+    if(link){
+      if(act && (act.flight || act.from || act.to)){
+        link.textContent = v179F('v179LinkedFmt', { mode:(ret ? '🛬 리턴' : '🛫 출발'), flight:(act.flight || '—'), from:(act.from || '—'), to:(act.to || '—') },
+          (ret ? '🛬 리턴 티켓' : '🛫 출발 티켓') + ' 연동 · ' + (act.flight || '—') + ' · ' + (act.from || '—') + ' → ' + (act.to || '—'));
+      } else {
+        link.textContent = ret ? v179T('v179NoReturnTicket', '🛬 아직 리턴 티켓이 없어요 · 🛬 리턴 티켓 등록을 눌러 주세요')
+                               : v179T('v179NoOutTicket', '🛫 아직 출발 티켓이 없어요 · 🏨 숙소 창에서 항공권을 등록하거나 📸 불러오기를 눌러 주세요');
+      }
+    }
+    // 공항 혼잡도 버튼 두 개 — 출발 공항 · 도착 공항(입국)
+    var depB = v179El('airportOpenBtn'), arrB = v179El('airportArrBtn'), arrN = v179El('airportArrNote');
+    var depA = (typeof v163ApFind === 'function') ? v163ApFind(apLast && apLast.code) : null;
+    var arrA = (typeof v163ApFind === 'function') ? v163ApFind(apRetCode) : null;
+    if(depB && depA && typeof v163ApShort === 'function'){
+      depB.textContent = v179F('v179DepOpenFmt', { ap:v163ApShort(depA) }, '🛫 출발 공항 혼잡도 · ' + v163ApShort(depA));
+      depB.hidden = false;
+    }
+    if(arrB){
+      if(arrA && typeof v163ApShort === 'function'){
+        arrB.hidden = false;
+        arrB.textContent = v179F('v179ArrOpenFmt', { ap:v163ApShort(arrA) }, '🛬 도착 공항(입국) 혼잡도 · ' + v163ApShort(arrA));
+      } else if(apRetCode || apRetName){
+        arrB.hidden = false;
+        arrB.textContent = v179F('v179ArrOpenFmt2', { ap:(apRetName || apRetCode) }, '🛬 도착 공항(입국) 혼잡도 · ' + (apRetName || apRetCode));
+      } else arrB.hidden = true;
+    }
+    if(arrN){
+      arrN.textContent = (apRetCode || apRetName)
+        ? v179F('v179ArrCityFmt', { ap:((arrA ? v163ApShort(arrA) : '') || (apRetName || apRetCode)) }, '🛬 도착 공항(입국 시): ' + ((arrA ? v163ApShort(arrA) : '') || (apRetName || apRetCode)))
+        : '';
+    }
+    return true;
+  }
+  function v179OpenArrival(){
+    if(apRetCode && typeof v163ApFind === 'function' && v163ApFind(apRetCode)) return v163ApOpen(apRetCode);
+    v179Toast(v179T('v179ArrNoLink', '이 도착 공항은 앱에 혼잡도 링크가 없어요 · 아래에서 공항을 골라 주세요'));
+    return false;
+  }
+  /* ---- 🛬 리턴 티켓 등록 ---- */
+  function v179SyncReturnForm(){
+    var m = v179MetaGet(), r = v179TicketNorm(m.returnTicket);
+    v179SetVal('apRetFlight', r.flight); v179SetVal('apRetDate', r.date); v179SetVal('apRetFrom', r.from); v179SetVal('apRetTo', r.to);
+    if(v179El('apReturnForm')) v179El('apReturnForm').hidden = !(v179IsReturnMode() || (m.returnTicket && (m.returnTicket.flight || m.returnTicket.from)));
+    return true;
+  }
+  function v179FinishReturn(info, dataUrl){
+    info = info || {};
+    var rec = v179ReturnSave({ flight:String(info.flight || '').toUpperCase(), date:String(info.date || ''),
+                               from:String(info.from || ''), to:String(info.to || ''), ai:true });
+    v179ApplyModeUi();
+    v179SyncReturnForm();
+    try{ v179AirportSync(dataUrl ? true : false); }catch(eA){}
+    try{ if(typeof v169AllPaint === 'function') v169AllPaint(); }catch(e1){}
+    try{ if(typeof v169VaultPaint === 'function') v169VaultPaint(); }catch(e2){}
+    try{ if(typeof v171ViewerIsOpen !== 'undefined' && v171ViewerIsOpen && typeof v171ViewerPaint === 'function') v171ViewerPaint(); }catch(e3){}
+    v179AirportHint(v179T('v179ReturnDone', '🛬 리턴 티켓을 등록했어요 · 출국심사 모드로 바뀌었어요'));
+    v179Toast(v179T('v179ReturnDone', '🛬 리턴 티켓을 등록했어요 · 출국심사 모드로 바뀌었어요'));
+    return rec;
+  }
+  function v179ReturnAttach(file){
+    if(!file) return false;
+    if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ v179Toast(v179T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return false; }
+    var opts = (typeof aiPhotoResizeOpts === 'function') ? aiPhotoResizeOpts(true) : { maxDim:1200, quality:.82, maxChars:400000 };
+    v179AirportHint(v179T('v179ReturnReading', '🤖 리턴 티켓에서 편명·공항을 읽고 있어요…'));
+    resizePhoto(file, 0, opts).then(function(r){
+      var dataUrl = (r && r.dataUrl) ? String(r.dataUrl) : '';
+      if(!dataUrl){ v179Toast(v179T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); v179AirportHint(''); return; }
+      // 사진은 폰 안 금고(IndexedDB)의 리턴 티켓 자리에만 저장
+      try{ if(typeof v169ImgSave === 'function') v169ImgSave(V179_RET_KEY, { dataUrl:dataUrl, name:String(file.name || ''), mime:String(file.type || 'image/jpeg') }, function(){}); }catch(e0){}
+      var im = v179El('airportPic'); if(im){ im.src = dataUrl; im.hidden = false; }
+      var b64 = aiB64Of(dataUrl) || '';
+      if(typeof v173bExtractTicket !== 'function' || !b64){ v179PhotoOnlyReturn(); return; }
+      v173bExtractTicket(dataUrl, function(info){
+        if(info && (info.flight || info.from || info.to)) v179FinishReturn(info, dataUrl);
+        else v179PhotoOnlyReturn();
+      });
+      return true;
+    }, function(){ v179Toast(v179T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); });
+    return true;
+  }
+  function v179PhotoOnlyReturn(){
+    // AI를 못 쓰거나 못 읽었을 때 — 사진은 저장해 두고 직접 입력칸을 펼친다
+    v179SyncReturnForm();
+    if(v179El('apReturnForm')) v179El('apReturnForm').hidden = false;
+    v179AirportHint(v179T('v179ReturnPhotoOnly', '🖼️ 리턴 티켓 사진을 저장했어요 · 편명·공항을 적고 저장하면 출국심사 모드로 바뀌어요'));
+    v179Toast(v179T('v179ReturnPhotoOnly', '🖼️ 리턴 티켓 사진을 저장했어요 · 편명·공항을 적고 저장하면 출국심사 모드로 바뀌어요'));
+    return true;
+  }
+  function v179ReturnSaveForm(){
+    var flight = v179Val('apRetFlight').toUpperCase(), date = v179Val('apRetDate'), from = v179Val('apRetFrom'), to = v179Val('apRetTo');
+    if(!flight && !from){ v179Toast(v179T('v179ReturnNeed', '편명이나 출발 공항을 넣어 주세요')); return false; }
+    var rec = v179ReturnSave({ flight:flight, date:date, from:from, to:to });
+    v179ApplyModeUi(); v179SyncReturnForm();
+    try{ v179AirportSync(true); }catch(eA){}
+    try{ if(typeof v169AllPaint === 'function') v169AllPaint(); }catch(e1){}
+    try{ if(typeof v169VaultPaint === 'function') v169VaultPaint(); }catch(e2){}
+    v179Toast(v179T('v179ReturnDone', '🛬 리턴 티켓을 등록했어요 · 출국심사 모드로 바뀌었어요'));
+    return rec;
+  }
+  (function v179ReturnWire(){
+    function on(id, ev, fn){ var e = v179El(id); if(e && e.addEventListener){ e.addEventListener(ev, fn); return true; } return false; }
+    function pick(inputId){
+      var i = v179El(inputId); if(!i) return false;
+      try{ i.value = ''; }catch(e){}
+      try{ i.click(); }catch(e2){ return false; }
+      return true;
+    }
+    on('airportReturnShotBtn', 'click', function(){ pick('airportReturnInput'); });
+    on('airportReturnInput', 'change', function(){
+      var i = v179El('airportReturnInput');
+      var f = (i && i.files && i.files[0]) ? i.files[0] : null;
+      if(f) v179ReturnAttach(f);
+      try{ if(i) i.value = ''; }catch(e){}
+    });
+    on('apRetSaveBtn', 'click', v179ReturnSaveForm);
+    on('airportModeOutBtn', 'click', function(){ v179SetReturnMode(false); });
+    on('airportModeRetBtn', 'click', function(){ v179SetReturnMode(true); });
+    on('airportArrBtn', 'click', v179OpenArrival);
+    try{ v179ApplyModeUi(); }catch(e0){}
+    try{ v179SyncReturnForm(); }catch(e1){}
+  })();
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb179 = {
+        tickets:v179Tickets, isReturnMode:v179IsReturnMode, setReturnMode:v179SetReturnMode,
+        returnSave:v179ReturnSave, returnAttach:v179ReturnAttach, returnSaveForm:v179ReturnSaveForm,
+        finishReturn:v179FinishReturn, photoOnlyReturn:v179PhotoOnlyReturn,
+        airportSync:v179AirportSync, airportPaintExtra:v179AirportPaintExtra, openArrival:v179OpenArrival,
+        applyModeUi:v179ApplyModeUi, mirrorFlights:v179MirrorFlights, apCodeOf:v179ApCodeOf, apInfoOf:v179ApInfoOf,
+        retKey:V179_RET_KEY
+      };
+    }
+  }catch(e){}
+  /* ==== /v179 🛬 리턴 티켓 · 출국심사 모드 · 공항 혼잡도 자동 연동 ==== */
+
 
 })();
 </script>

@@ -560,10 +560,10 @@ check('run_leave', res['leave_ret'] is True and res['leave_box'] is True and res
 # ⑥ 버전 · 문법 · 같은 파일 · 공지
 # ======================================================================
 print('\n[⑥ 버전 · 문법]')
-check('ver_code', 'versionCode = 178' in gradle, 'versionCode 173')
-check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.7.8')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.8' in html, '여행 비서 하단도 1.7.6')
+check('ver_code', 'versionCode = 179' in gradle, 'versionCode 173')
+check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.9' in html, '하단 June bee Version 1.7.9')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.9' in html, '여행 비서 하단도 1.7.6')
 check('ver_old_gone', 'June bee Version 1.7.2' not in html, '예전 1.7.2 표기 없음')
 NB = block('    noticeBody:{', '\n', html.find('    noticeBody:{'))
 check('notice_v173', 'June bee v173' in html, '공지사항에 v173 카드')
