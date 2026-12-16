@@ -20152,16 +20152,26 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return s;
   }
-  function v168FlightTime(iso, tz){
-    if(iso == null || iso === '') return '—';
-    var d = new Date(iso);
-    if(isNaN(d.getTime())) return String(iso);
-    function fmt(z){
+  function v168FlightTime(v, tz){
+    if(v == null || v === '' || v === 0) return '—';
+    var d;
+    // 워커는 Unix 초(1797409200)로도, ISO 문자열로도 보내 줄 수 있다
+    if(typeof v === 'number' || /^-?\d{9,13}$/.test(String(v).trim())){
+      var n = Number(v);
+      if(!isFinite(n)) return '—';
+      if(Math.abs(n) < 1e12) n *= 1000;               // 초 → 밀리초
+      d = new Date(n);
+    } else {
+      d = new Date(v);
+    }
+    if(isNaN(d.getTime())) return String(v);
+    var z = String(tz == null ? '' : tz).replace(/^:/, '');   // 워커 TZ: ':Asia/Seoul' → 'Asia/Seoul'
+    function fmt(zz){
       var o = { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false };
-      if(z) o.timeZone = z;
+      if(zz) o.timeZone = zz;
       return new Intl.DateTimeFormat('ko-KR', o).format(d);
     }
-    try{ return fmt(tz || ''); }catch(e){ try{ return fmt(''); }catch(e2){ return String(iso); } }
+    try{ return fmt(z); }catch(e){ try{ return fmt(''); }catch(e2){ return String(v); } }
   }
   function v168FlightEte(v){
     if(v == null || v === '') return '';
@@ -20178,6 +20188,15 @@ window.addEventListener('unhandledrejection', function(e){
     if(!isFinite(mins) || mins <= 0) return '';
     var h = Math.floor(mins / 60), mm = mins % 60;
     return h ? (h + 'h' + (mm ? ' ' + mm + 'm' : '')) : (mm + 'm');
+  }
+  function v168FlightMs(v){
+    if(v == null || v === '') return NaN;
+    if(typeof v === 'number' || /^-?\d{9,13}$/.test(String(v).trim())){
+      var n = Number(v);
+      if(!isFinite(n)) return NaN;
+      return Math.abs(n) < 1e12 ? n * 1000 : n;
+    }
+    return Date.parse(v);
   }
   function v168FlightTg(part){
     var p = part || {}, a = [];
@@ -20201,20 +20220,21 @@ window.addEventListener('unhandledrejection', function(e){
     v168FlightText('afcDestCode', dest.iata || '—');
     v168FlightText('afcDestName', dest.friendlyName || '');
     var badge = v166El('afcBadge'), bcls = 'ontime', btext = '';
-    var sched = Date.parse(gd.scheduled), est = Date.parse(gd.estimated || gd.actual || '');
+    var sched = v168FlightMs(gd.scheduled), est = v168FlightMs(gd.estimated || gd.actual || '');
     var delayMin = (isFinite(sched) && isFinite(est)) ? Math.round((est - sched) / 60000) : 0;
     if(data.cancelled){ bcls = 'cancel'; btext = v168FltT('afcCancelled', '결항'); }
     else if(data.diverted){ bcls = 'delay'; btext = v168FltT('afcDiverted', '회항'); }
     else if(delayMin > 15){ bcls = 'delay'; btext = v168FltT('afcDelayed', '지연') + ' +' + delayMin + 'm'; }
     else { bcls = 'ontime'; btext = v168FltT('afcOnTime', '정시 출발'); }
     if(badge){ try{ badge.className = 'afc-badge ' + bcls; badge.textContent = btext; }catch(eB){} }
-    v168FlightText('afcDepSch', v168FlightTime(gd.scheduled, orig.tz));
-    v168FlightText('afcDepEst', v168FlightTime(gd.estimated, orig.tz));
-    if(gd.actual){ v168FlightShow('afcDepActRow', false); v168FlightText('afcDepAct', v168FlightTime(gd.actual, orig.tz)); }
+    var otz = orig.TZ || orig.tz || '', dtz = dest.TZ || dest.tz || '';
+    v168FlightText('afcDepSch', v168FlightTime(gd.scheduled, otz));
+    v168FlightText('afcDepEst', v168FlightTime(gd.estimated, otz));
+    if(gd.actual){ v168FlightShow('afcDepActRow', false); v168FlightText('afcDepAct', v168FlightTime(gd.actual, otz)); }
     else v168FlightShow('afcDepActRow', true);
-    v168FlightText('afcArrSch', v168FlightTime(ga.scheduled, dest.tz));
-    v168FlightText('afcArrEst', v168FlightTime(ga.estimated, dest.tz));
-    if(ga.actual){ v168FlightShow('afcArrActRow', false); v168FlightText('afcArrAct', v168FlightTime(ga.actual, dest.tz)); }
+    v168FlightText('afcArrSch', v168FlightTime(ga.scheduled, dtz));
+    v168FlightText('afcArrEst', v168FlightTime(ga.estimated, dtz));
+    if(ga.actual){ v168FlightShow('afcArrActRow', false); v168FlightText('afcArrAct', v168FlightTime(ga.actual, dtz)); }
     else v168FlightShow('afcArrActRow', true);
     v168FlightText('afcDepTg', v168FlightTg(orig));
     v168FlightText('afcDestTg', v168FlightTg(dest));

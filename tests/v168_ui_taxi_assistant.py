@@ -358,6 +358,10 @@ check('js_flight_map_btn', "v166Wire('airportFlightAwareMapBtn', 'click'" in htm
       and 'v168FlightAwareUrl' in html, '🗺️ FlightAware 실시간 지도 버튼')
 check('js_flight_badge', "bcls = 'delay'" in html and "bcls = 'cancel'" in html
       and '지연' in html and '결항' in html, '정시/지연/결항 배지')
+ft_src = func_src(html, 'v168FlightTime')
+check('js_flight_epoch_tz', 'n *= 1000' in ft_src and "replace(/^:/, '')" in ft_src
+      and 'orig.TZ || orig.tz' in html and 'v168FlightMs(' in html,
+      '워커 Unix 초 시각 · :Asia/Seoul TZ 처리')
 
 # ======================================================================
 # 버전 · 동기화
