@@ -280,6 +280,12 @@ for i, bsrc in enumerate(blocks):
         bad.append('block%d: %s' % (i, ex))
 check('esprima', not bad, ('%d 블록 통과' % len(blocks)) if not bad else '; '.join(bad))
 check('notice_v172', 'June bee v172 업데이트' in html, '공지사항에 v172 카드')
+i_nb = html.index('noticeBody:{')
+NB = html[i_nb:html.index("'},", i_nb)]
+check('notice_i18n_7', len(re.findall(r'June bee v172', NB)) == 7,
+      '7개 국어 공지 사전에도 v172 카드 (%d)' % len(re.findall(r'June bee v172', NB)))
+check('notice_no_break_quote', "\u2018" not in NB and "\u2019" not in NB and "'\uc900\ube44\ub41c" not in NB,
+      '공지 사전 문자열을 끊는 따옴표 없음')
 check('marker', 'window.jb172' in html and "version: '1.7.2'" in html, 'window.jb172 확인용 마커')
 
 print()
