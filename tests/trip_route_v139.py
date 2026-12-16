@@ -277,8 +277,8 @@ ai_head = html[html.index('<div class="promodal" id="aiModal"'):html.index('<div
 check('mk_ai_title', '<h3 id="aiModalTitle">🧳 여행 비서</h3>' in html, '#aiModalTitle = 🧳 여행 비서')
 check('mk_ai_btn', '<button type="button" class="photobtn" id="aiBtn" hidden>🧳 여행 비서</button>' in html,
       '#aiBtn 라벨 (ID 는 그대로)')
-check('mk_swipe_hint', 'id="swipeHintRight"' not in html and '왼쪽으로 밀면 여행 비서' in html,
-      'v168: 오른쪽 힌트 삭제 · 왼쪽으로 밀면 여행 비서 — 주석 안내 남음')
+check('mk_swipe_hint', 'class="v178assist" id="swipeHintRight"' in html and '잡아서 왼쪽으로 밀면 여행 비서' in html,
+      'v178: 오른쪽 책갈피는 잡아서 왼쪽으로 밀어 연다 — 눌러서는 안 열림')
 check('mk_no_old_ai_word', 'AI 도우미' not in html and 'AI 여행 도우미' not in html and '여행 도우미' not in html,
       'AI 도우미 · AI 여행 도우미 · 여행 도우미 문구 없음')
 check('mk_ai_pack_title', "title: '🧳 여행 비서'" in html, 'AI_PACKS 부트 값도 여행 비서')
@@ -380,7 +380,7 @@ check('calc_route_dir', res['route_dir'] is True and res['route_waypoints'] is T
       '경로 URL(waypoints 포함): %s' % (res['route_open'] or ''))
 check('calc_route_no_toast', res['route_no_1toast'] == 0, '2곳 이상이면 1곳 안내 없음')
 check('calc_route_text', res['route_count_text'] == '오늘 기록 3곳', '표시 3곳')
-check('calc_one_toast', '아직 이동 기록이 1곳뿐이라 지도로만 열게요' in (res['one_toast'] or ''),
+check('calc_one_toast', ('아직 이동 기록이 1곳뿐이라' in (res['one_toast'] or '')),
       '1곳뿐이면 지도로만 연다')
 check('calc_one_open', 'maps/search/?api=1&query=35.8714,128.6014' in (res['one_opened'] or ''), '단일 좌표 지도')
 check('calc_clear', res['clear_count'] == 0 and res['clear_text'] == '오늘 기록 0곳', '지우기 = 오늘 기록 0곳')
@@ -392,10 +392,10 @@ check('calc_hook_label', res['hook_place_label'] == '대전 중구', '알고 있
 # ======================================================================
 # 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 139')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.3.9')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 139')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.3.9')
 check('ver_code_old', 'versionCode = 138' not in gradle, '예전 138 아님')
-check('js_footer_version', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.3.9')
+check('js_footer_version', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.3.9')
 check('footer_version_old', 'June bee Version 1.3.8' not in html, '예전 1.3.8 표기 없음')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

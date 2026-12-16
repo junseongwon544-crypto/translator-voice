@@ -95,7 +95,7 @@ check('css_glass_banner', '#rainGlassBanner{' in CSS and 'backdrop-filter:blur(1
       and 'transition:opacity .42s' in CSS and 'pointer-events:none' in block('#rainGlassBanner{', '}'),
       '반투명 유리 · 부드러운 페이드')
 check('pref_keys', "'jb168_lodging_v1', 'jb168_lt_v1'" in html, 'SharedPreferences 복원 키 목록')
-check('pro_modal_list', '🛂 입국심사 :' in html and '🚇 숙소 막차' in html and '⛈️ 비 올 때 실내' in html,
+check('pro_modal_list', '🛂 전자입국신고 :' in html and '🚇 숙소 막차' in html and '⛈️ 비 올 때 실내' in html,
       'Pro 요금제 안내 목록 (v174)')
 
 # 14 v176: 입국심사 모달의 '내 숙소 정보 · 복사' 카드는 없어졌다 (📋 복사는 숙소 등록 칸 #v176HotelCopyRow 로 통합)

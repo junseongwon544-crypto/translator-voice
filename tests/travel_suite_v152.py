@@ -108,12 +108,17 @@ check('mk_receipt_btn', 'id="aiReceiptBtn"' in AI_MODAL_MK and '🧾 영수증 �
 check('css_grid3', '#aiPhotoGrid{display:grid;grid-template-columns:repeat(3,1fr)' in CSS, '3열 그리드')
 check('css_square', 'aspect-ratio:1/1' in CSS, '정사각 (aspect-ratio 1)')
 check('css_square_big', '.aigridbtn .aigicon{font-size:32px' in CSS and 'min-height:92px' in CSS, '큰 아이콘 + 충분한 높이')
-check('mk_grid', AI_MODAL_MK.count('class="aigridbtn"') == 3, '카메라·앨범·라이브 세 정사각 박스')
-for sym, lab in (('📷', '카메라'), ('🖼️', '앨범'), ('🎥', '라이브')):
-    check('mk_' + lab, '<span class="aigicon">%s</span><span class="aiglab">%s</span>' % (sym, lab) in AI_MODAL_MK,
-          '%s %s (아이콘 + 라벨)' % (sym, lab))
-check('mk_cam_id', 'id="aiCamBtn"' in AI_MODAL_MK and 'id="aiAlbumBtn"' in AI_MODAL_MK
-      and 'id="aiLiveBtn"' in AI_MODAL_MK, '기존 id 그대로 (연결 안 깨짐)')
+check('mk_grid', AI_MODAL_MK.count('class="aigridbtn"') == 1 and 'id="aiLiveBtn"' in AI_MODAL_MK,
+      'v178: 여행비서 격자에는 🎥 라이브만 (카메라·앨범은 번역기 첫 화면으로 이동)')
+for sym, lab in (('📷', '카메라 번역'), ('🖼️', '앨범 번역')):
+    check('mk_' + lab.split()[0], '<span class="aigicon">%s</span><span class="aiglab">%s</span>' % (sym, lab) not in AI_MODAL_MK,
+          'v178: 여행비서에서 %s 버튼 제거' % lab)
+check('mk_라이브', '<span class="aigicon">🎥</span><span class="aiglab">라이브</span>' in AI_MODAL_MK,
+      '🎥 라이브 (아이콘 + 라벨)')
+check('mk_v178_buttons', 'id="v178CamBtn"' in html and 'id="v178AlbumBtn"' in html,
+      'v178: 카메라 번역 · 앨범 번역은 번역기 첫 화면(자주 쓰는 말 위)')
+check('mk_cam_id', 'id="aiCamBtn"' not in AI_MODAL_MK and 'id="aiAlbumBtn"' not in AI_MODAL_MK
+      and 'id="aiLiveBtn"' in AI_MODAL_MK, 'v178: 여행비서 격자 id 는 aiLiveBtn 하나')
 check('css_old_menu_full', '#aiTripBtns #aiMenuOrderBtn{flex:1 1 0;width:auto;margin:0' in CSS, '예전 100% 폭 덮어씀')
 
 # ======================================================================
@@ -748,11 +753,11 @@ check('nav_mic_order', html.find('id="mapVoiceBtn"') < html.find('id="mapSearchB
 # ⑨ 버전 · 파일 동일 · JS 문법
 # ======================================================================
 print('\n[⑨ 버전 · 문법]')
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 152')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.5.5')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 152')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.5.5')
 check('ver_code_old', 'versionCode = 151' not in gradle, '예전 151 아님')
 check('ver_name_old', 'versionName = "1.5.1"' not in gradle, '예전 1.5.1 아님')
-check('ver_footer', 'June bee Version 1.7.7' in html, '푸터 1.5.3')
+check('ver_footer', 'June bee Version 1.7.8' in html, '푸터 1.5.3')
 check('ver_footer_old', 'June bee Version 1.5.1' not in html, '예전 1.5.1 표기 없음')
 
 if os.path.exists(ASSETS):

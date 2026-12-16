@@ -325,8 +325,8 @@ var IDS_TEXT = [
 for(var q = 0; q < IDS_TEXT.length; q++) orig(IDS_TEXT[q][0], IDS_TEXT[q][1]);
 /* 하위 span */
 orig('swipeHintLeft', '대화', '.shlabel');
-orig('aiCamBtn', '카메라', '.aiglab');
-orig('aiAlbumBtn', '앨범', '.aiglab');
+/* v178: 📷 카메라 번역 · 🖼️ 앨범 번역은 번역기 첫 화면(#v178CamBtn · #v178AlbumBtn) 버튼으로 옮겼다.
+   그 두 버튼은 하위 span 없이 글자 하나라 이 사전 검사 대신 v178ApplyLang 이 화면 언어로 칠한다. */
 orig('aiLiveBtn', '라이브', '.aiglab');
 orig('padHead', '✏️ 낙서장', '.tooltitle');
 orig('recHead', '🎙️ 녹음기', '.tooltitle');
@@ -478,9 +478,9 @@ check('run_fmt_ko', res.get('fmt_ko') is True, 'v160F {n} 치환 (ko)')
 # ⑥ 버전 · 파일
 # ================================================================
 print('\n[⑥ 버전 · 파일]')
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 160')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.6.1')
-check('ver_footer', 'June bee Version 1.7.7' in html, '하단 1.6.1')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 160')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.6.1')
+check('ver_footer', 'June bee Version 1.7.8' in html, '하단 1.6.1')
 check('ver_old_gone', 'versionCode = 159' not in gradle and 'June bee Version 1.5.9' not in html, '예전 159 없음')
 
 same = False

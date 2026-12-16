@@ -119,7 +119,7 @@ check('mk_close', 'id="transitCloseTop"' in modal_head and 'aria-label="닫기"'
 check('mk_title', 'id="transitTitle"' in modal_head and '🚆' in modal_head, '제목 🚆')
 
 # v168: 화면 오른쪽 슬라이드 비서 손잡이(#swipeHintRight)는 없앴다 — 왼쪽 힌트만 남는다
-check('mk_no_right_hint', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 힌트 없음')
+check('mk_no_right_hint', 'class="v178assist" id="swipeHintRight"' in html, 'v178: 오른쪽 비서 책갈피 = 얇은 드래그 탭')
 hint_l = html[html.index('id="swipeHintLeft"') - 200:html.index('<!-- ==== /v132 swipe hints markup')]
 check('mk_hint_left_kept', '>대화<' in hint_l and 'AI 음성 대화' in hint_l, '왼쪽 힌트 = 🎙️ AI 음성 대화 그대로')
 
@@ -375,7 +375,7 @@ WIRED = PRE + SWIPE + HINTS + TRANSIT + r'''
     R.transit_blocks_swipe = aiSwipeModalOpen() === true;
     __el('transitModal').hidden = true;
     R.tap_right = swipeHintTap('right');
-    R.tap_right_opens = R.tap_right === 'assistant';
+    R.tap_right_opens = R.tap_right === '';        // v178: 오른쪽 책갈피는 눌러도 안 열린다
     __el('transitModal').hidden = true;
     aiSwipeFired = false; aiSwipeArmed = false;
     R.fire_right = aiSwipeFire('right');
@@ -389,8 +389,8 @@ check('wire_swipe_left', wired.get('left_opens_transit') is True, '왼쪽 › �
 check('wire_swipe_left_ai', wired.get('left_not_transit') is True, '오른쪽→왼쪽 스와이프는 대중교통을 열지 않는다')
 check('wire_swipe_grid', wired.get('grid_after_swipe') is True, '스와이프로 열면 나라 카드가 바로 그려진다')
 check('wire_blocks', wired.get('transit_blocks_swipe') is True, '창이 열려 있으면 본문 스와이프는 무시')
-check('wire_tap_right', wired.get('tap_right_opens') is True, '오른쪽 힌트 탭 → 여행 비서 (assistant)')
-check('wire_swipe_right', wired.get('right_still_voice') is True, '왼쪽→오른쪽 스와이프는 🎙️ AI 음성 대화')
+check('wire_tap_right', wired.get('tap_right_opens') is True, 'v178: 오른쪽 책갈피는 눌러도 열리지 않는다 (밀어야 열림)')
+check('wire_swipe_right', wired.get('right_still_voice') is False, 'v178: 왼쪽→오른쪽 스와이프로 대화가 열리지 않는다')
 check('wire_fns', wired.get('fns') is True and 'function aiSwipeOpenAssistant(' in html,
       'openTransitModal · aiSwipeOpenTransit · aiSwipeOpenAssistant (v165)')
 
@@ -429,9 +429,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

@@ -104,7 +104,7 @@ check('js_notice_wire', "v168El('topNoticeBtn')" in v168blk and 'noticeOpen' in 
 # ② 오른쪽 슬라이드 비서 삭제 + 왼쪽 스와이프 열기/닫기
 # ======================================================================
 print('\n[② 왼쪽 스와이프 여행 비서]')
-check('mk_no_right_hint', 'id="swipeHintRight"' not in html, '#swipeHintRight 삭제')
+check('mk_no_right_hint', 'class="v178assist" id="swipeHintRight"' in html, 'v178: #swipeHintRight = 얇은 드래그 책갈피(보조)')
 check('mk_no_peek', 'id="aiPeek"' not in html, '오른쪽 peek 삭제')
 SWIPE = block('/* ==== v130 swipe gesture', '/* ==== /v130 swipe gesture ==== */')
 check('sw_blk', len(SWIPE) > 3000, '%d 바이트' % len(SWIPE))
@@ -170,8 +170,8 @@ check('sw_open', sw.get('open_ret') == 'left' and sw.get('open_ai') == 1 and sw.
       '메인 왼쪽 스와이프 → 여행 비서 열림')
 check('sw_close', sw.get('close_ret') == 'close-assistant' and sw.get('close_hidden') is True
       and sw.get('close_no_reopen') is True, '열린 상태 왼쪽 스와이프 → 닫힘')
-check('sw_right_voice', sw.get('right_ret') == 'right' and sw.get('right_voice') == 1,
-      '오른쪽 스와이프 = AI 음성 대화 유지')
+check('sw_right_voice', sw.get('right_ret') == '' and sw.get('right_voice') == 0,
+      'v178: 오른쪽 스와이프로 대화가 열리지 않는다')
 check('sw_scroll_block', sw.get('scroll_begin') is False and sw.get('scroll_no_open') is True,
       '가로 스크롤 영역은 무시')
 check('sw_threshold', sw.get('short_ret') == '' and sw.get('vert_ret') == '' and sw.get('no_false') is True,
@@ -446,9 +446,9 @@ check('js_trial_locked_plain', 'jbDevProBypass' not in lt and 'jbProManualUnlock
       and 'return !jbAiTrialActive(now);' in lt, '3일 뒤 잠금은 Pro 와 무관')
 
 print('\n[버전 · 동기화]')
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 168')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.6.8')
-check('ver_footer', 'June bee Version 1.7.7' in html, '하단 버전')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 168')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.6.8')
+check('ver_footer', 'June bee Version 1.7.8' in html, '하단 버전')
 same = os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read()
 check('same_asset', same, 'index.html == assets/index.html')
 

@@ -148,7 +148,8 @@ check('order_src_fit', 'var txt = fitAiChip(on);' in html[html.index('function p
 # ③ 힌트 마크업 · CSS
 # =====================================================================
 check('html_swipeHintLeft', 'id="swipeHintLeft"' in html, '#swipeHintLeft')
-check('html_no_swipeHintRight', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 손잡이 삭제')
+check('html_no_swipeHintRight', 'class="v178assist" id="swipeHintRight"' in html
+      and 'touch-action:none' in html, 'v178: 오른쪽 비서 책갈피는 얇은 드래그 탭 (누르면 안 열림)')
 markup_left = html[html.index('id="swipeHintLeft"') - 200:html.index('id="swipeHintLeft"') + 400]
 check('html_div_left', 'role="button"' in markup_left and 'tabindex="0"' in markup_left, '왼쪽: role=button · tabindex')
 check('html_not_button_tag', re.search(r'<button[^>]*id="swipeHint(Left|Right)"', html) is None,
@@ -224,7 +225,7 @@ R.listener_t = (__els['swipeHintTransit']._h['click'] || []).length;
 R.listener_r = __els['swipeHintRight'] ? (__els['swipeHintRight']._h['click'] || []).length : null;
 R.listener_key = (__els['swipeHintLeft']._h['keydown'] || []).length;
 R.listener_key_t = (__els['swipeHintTransit']._h['keydown'] || []).length;
-R.wired = R.listener_l === 1 && R.listener_t === 1 && R.listener_r === null;
+R.wired = R.listener_l === 1 && R.listener_t === 1 && R.listener_r === 0;   // v178: 오른쪽은 드래그 전용 = click 배선 0
 /* v172 준 신고: err=missing:click; missing:keydown — 없는 요소에 배선하며 남긴 기록 */
 R.notes = __notes.slice(0);
 
@@ -233,7 +234,7 @@ __modalOpen = false; __calls.voice = 0; __calls.transit = 0;
 R.tap_left = swipeHintTap('left') === 'voice' && __calls.voice === 1 && __calls.transit === 0;
 /* 오른쪽 동그라미 → AI 도우미 */
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
-R.tap_right = swipeHintTap('right') === 'assistant' && __calls.ai === 1 && __calls.transit === 0 && __calls.voice === 0;
+R.tap_right = swipeHintTap('right') === '' && __calls.ai === 0 && __calls.transit === 0 && __calls.voice === 0;   // v178: 탭으로는 안 열린다
 /* 클릭 리스너로도 같은 일 (실제 탭 경로) */
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 __els['swipeHintLeft'].fire('click');
@@ -270,13 +271,13 @@ JSON.stringify(R);
 REAL_IDS = {i: True for i in re.findall(r'id="([^"]+)"', html)}
 HINT_PRE = HINT_PRE.replace('__REAL_IDS__', json.dumps(REAL_IDS))
 hint = json.loads(quickjs.Context().eval(HINT_PRE + HINTS + HINT_TEST))
-check('js_wired', hint.get('wired') is True, '있는 두 손잡이에만 배선 (없는 오른쪽 손잡이는 null)')
+check('js_wired', hint.get('wired') is True, 'v178: 왼쪽 두 손잡이에만 배선 (오른쪽 책갈피는 드래그 전용)')
 check('js_listener', hint.get('listener_l') == 1 and hint.get('listener_t') == 1, 'click 하나씩')
-check('js_listener_none_right', hint.get('listener_r') is None, '없는 #swipeHintRight 에는 배선하지 않는다')
+check('js_listener_none_right', hint.get('listener_r') == 0, 'v178: #swipeHintRight 에 click 배선 0 (밀어야 열린다)')
 check('js_keylistener', hint.get('listener_key') == 1 and hint.get('listener_key_t') == 1, 'keydown 하나씩')
 check('js_no_missing_notes', hint.get('notes') == [], 'v172: 부팅 배선에서 missing: 기록 0 (%s)' % (hint.get('notes'),))
 check('js_tap_left', hint.get('tap_left') is True, '왼쪽 탭 → openAiVoiceModal')
-check('js_tap_right', hint.get('tap_right') is True, '오른쪽 탭 → aiSwipeOpenAssistant (v165 · 여행 비서)')
+check('js_tap_right', hint.get('tap_right') is True, 'v178: 오른쪽 탭으로는 비서가 열리지 않는다 (밀어야 열림)')
 check('js_click', hint.get('click_left') is True and hint.get('click_transit') is True, '클릭 이벤트 경로')
 check('js_modal_blocks', hint.get('tap_modal') is True, '창이 열려 있으면 열지 않는다')
 check('js_hidden', hint.get('hidden_l') is True and hint.get('hidden_t') is True, '창이 열리면 숨긴다')
@@ -324,8 +325,8 @@ sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()
 check('assets_same', sha_root == sha_asset, '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.3.8')
 check('boot_done', 'window.__bootDone = true;' in html, '부트 완료 표시는 그대로')
 
 print()

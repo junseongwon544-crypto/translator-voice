@@ -123,8 +123,10 @@ for sym in ('aiAttachAlbumNative', 'aiAlbumPickNative', 'aiNativeAlbumReady', 'a
 check('album_v122_wiring', "if($('aiAlbumBtn') && $('aiAlbumInput')){" in html
       and "$('aiAlbumInput').value=''; $('aiAlbumInput').click();" in html,
       'v122: 앨범 버튼 = 웹 파일 선택기')
-check('album_button_present', '<span class="aigicon">🖼️</span><span class="aiglab">앨범</span>' in html, 'v152: 🖼️ 앨범 큰 정사각 버튼')
-check('camera_button_present', '<span class="aigicon">📷</span><span class="aiglab">카메라</span>' in html, 'v152: 📷 카메라 큰 정사각 버튼')
+check('album_button_present', 'id="v178AlbumBtn"' in html and '🖼️ 앨범 번역' in html,
+      'v178: 앨범 번역은 번역기 첫 화면(자주 쓰는 말 위) 버튼')
+check('camera_button_present', 'id="v178CamBtn"' in html and '📷 카메라 번역' in html,
+      'v178: 카메라 번역은 번역기 첫 화면(자주 쓰는 말 위) 버튼')
 
 # ---------- ⑤ 지도 : v122 의 loadMap·mapOpenUrl ----------
 check('map_open_url_single', html.count('function mapOpenUrl') == 1 and 'function mapOpenUrl(q)' not in html,

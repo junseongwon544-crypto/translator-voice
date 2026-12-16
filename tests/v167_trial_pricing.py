@@ -579,7 +579,8 @@ check('ai_d0_banner', got3.get('d0_banner_hidden') is False
       and '무료 AI 체험 D-3' in (got3.get('d0_banner_tx') or '')
       and '3일 후에는 본인 무료 Gemini API 키를 연결해야 계속 쓸 수 있어요' in (got3.get('d0_banner_tx') or ''),
       got3.get('d0_banner_tx'))
-check('ai_d0_banner_btn', got3.get('d0_banner_btn_hidden') is True, '체험 중에는 연결 버튼 숨김')
+check('ai_d0_banner_btn', got3.get('d0_banner_btn_hidden') is False,
+      'v178: 체험 중에도 🔑 무료 Gemini 키 연결하기 버튼은 늘 보인다')
 check('ai_d3_proxy_web', got3.get('d3_using_proxy_web') is False and got3.get('d3_locked_web') is True
       and got3.get('d3_has_proxy_of_web') is False, '3일 뒤 프록시 잠금')
 check('ai_d3_status', 'AI 연결 필요' in (got3.get('d3_status') or ''), got3.get('d3_status'))
@@ -721,9 +722,9 @@ check('src_pro_modal_trial_copy', '오픈 기념 Pro 30일 무료 체험 중' in
 # ⑥ 버전 · 문법 · 두 파일 동일
 # ═══════════════════════════════════════════════════════════════
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 177' in GRADLE, 'versionCode 167')
-check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.6.7')
-check('ver_footer', 'June bee Version 1.7.7' in html, 'June bee Version 1.7.7')
+check('ver_code', 'versionCode = 178' in GRADLE, 'versionCode 167')
+check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.6.7')
+check('ver_footer', 'June bee Version 1.7.8' in html, 'June bee Version 1.7.8')
 syntax_ok = True
 for mm in re.finditer(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
     if not mm.group(1).strip():

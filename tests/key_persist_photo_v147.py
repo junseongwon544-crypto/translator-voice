@@ -702,9 +702,9 @@ check('ring_len_match', 'var AI_RING_LEN = 113.1;' in RING_BLOCK, '둘레 113.1 
 #  ④ 버전 · 파일 동일 · 문법
 # =====================================================================
 print('\n[④ 버전·문법]')
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

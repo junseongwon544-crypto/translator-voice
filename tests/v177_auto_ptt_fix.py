@@ -529,9 +529,9 @@ for k in NEW_KEYS:
 check('i18n_idle_ko', '5분' in (langs_of('v177IdleOff').get('ko') or ''), langs_of('v177IdleOff').get('ko'))
 check('notice_v177', html.count('June bee v177') == 7, '공지 v177 카드 7개 국어 (%d)' % html.count('June bee v177'))
 check('notice_body', '5분' in html and '비프' in html, '공지에 5분·비프음')
-check('ver_code', 'versionCode = 177' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
-check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.7.7')
-check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
+check('ver_code', 'versionCode = 178' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
+check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.7.7')
+check('ver_footer', 'June bee Version 1.7.8' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.7')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

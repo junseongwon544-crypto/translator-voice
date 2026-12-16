@@ -130,7 +130,7 @@ check('css_label_wrap', 'word-break:break-word' in HINTCSS and 'white-space:norm
 # =====================================================================
 print('\n[③ 오른쪽 비서 탭 · 슬라이드]')
 # v168: 오른쪽 슬라이드 비서 손잡이(#swipeHintRight)는 없앴다 — 왼쪽으로 밀면 여행 비서 열고 닫기
-check('mk_no_right_hint', 'id="swipeHintRight"' not in html, 'v168: 오른쪽 비서 손잡이 삭제')
+check('mk_no_right_hint', 'class="v178assist" id="swipeHintRight"' in html, 'v178: 오른쪽 비서 책갈피 = 얇은 드래그 탭')
 check('mk_swipe_comment', '왼쪽으로 밀면 여행 비서' in html, 'v168: 왼쪽 스와이프 안내 주석')
 check('css_slide_keyframes', '@keyframes v165AiSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}'
       in HINTCSS, '오른쪽(100%) → 제자리(0)')
@@ -144,8 +144,8 @@ check('js_slide_reflow', 'void m.offsetWidth' in WIDGET, '애니메이션 재시
 check('js_assistant_open', 'function aiSwipeOpenAssistant()' in WIDGET
       and 'openAiModal()' in WIDGET and 'v165AiSlideIn()' in WIDGET,
       '여행 비서를 열고 슬라이드')
-check('js_tap_right', "if(which === 'right')" in HINTS and 'aiSwipeOpenAssistant' in HINTS,
-      '오른쪽 탭 경로는 남아 있다 (옛 호출 호환)')
+check('js_tap_right', "if(which === 'right')" in HINTS and "return '';" in HINTS,
+      'v178: 오른쪽 탭 경로는 남아 있지만 아무 것도 열지 않는다')
 check('js_close_left', "aiSwipeMode === 'close'" in SWIPE and 'closeAiModal()' in SWIPE,
       'v168: 여행 비서가 열린 뒤 왼쪽 스와이프 = 닫기')
 check('js_fire_left', "aiSwipeOpenAssistant()" in SWIPE, '오른쪽→왼쪽 스와이프 → 여행 비서')
@@ -177,21 +177,22 @@ var window = { innerWidth: 360, innerHeight: 800 };
 var R = {};
 '''
 SWIPE_TEST = r'''
+// v178: 메인에서 왼쪽→오른쪽(오른쪽 스와이프)으로 대화가 열리던 제스처를 없앴다
 aiSwipeFired = false; aiSwipeArmed = false; aiSwipeStartY = 120;
-aiSwipeFire('right'); R.top = __calls.voice === 1 && __calls.transit === 0;
+R.top = aiSwipeFire('right') === '' && __calls.voice === 0 && __calls.transit === 0;
 aiSwipeFired = false; aiSwipeArmed = false; aiSwipeStartY = 700;
-aiSwipeFire('right'); R.bottom = __calls.voice === 2 && __calls.transit === 0;
+R.bottom = aiSwipeFire('right') === '' && __calls.voice === 0 && __calls.transit === 0;
 aiSwipeFired = false; aiSwipeArmed = false; aiSwipeStartY = 300;
-aiSwipeFire('right'); R.mid = __calls.voice === 3 && __calls.transit === 0;
+R.mid = aiSwipeFire('right') === '' && __calls.voice === 0 && __calls.transit === 0;
 R.no_branch = (typeof aiSwipeStartSide === 'undefined');
 aiSwipeFired = false; aiSwipeArmed = false;
 R.left = aiSwipeFire('left') === 'left' && __calls.ai === 1;
 JSON.stringify(R);
 '''
 sw = json.loads(quickjs.Context().eval(SWIPE_PRE + SWIPE + SWIPE_TEST))
-check('sw_top_talk', sw.get('top') is True, '위에서 왼쪽→오른쪽 = › 대화 (v130 그대로)')
-check('sw_bottom_talk', sw.get('bottom') is True, '아래에서 왼쪽→오른쪽 = › 대화')
-check('sw_mid_talk', sw.get('mid') is True, '가운데에서도 › 대화')
+check('sw_top_talk', sw.get('top') is True, 'v178: 왼쪽→오른쪽 스와이프는 아무 것도 열지 않는다')
+check('sw_bottom_talk', sw.get('bottom') is True, 'v178: 아래에서도 오른쪽 스와이프는 그대로 무시')
+check('sw_mid_talk', sw.get('mid') is True, 'v178: 가운데에서도 오른쪽 스와이프는 무시')
 check('sw_no_height_branch', sw.get('no_branch') is True, '높이로 갈라 열지 않는다 (대화가 안 열려 헷갈리지 않게)')
 check('sw_left_assistant', sw.get('left') is True, '오른쪽→왼쪽 = 여행 비서')
 
@@ -229,7 +230,7 @@ R.tap_t = swipeHintTap('transit') === 'transit' && __calls.transit === 1;
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 R.tap_l = swipeHintTap('left') === 'voice' && __calls.voice === 1;
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
-R.tap_r = swipeHintTap('right') === 'assistant' && __calls.ai === 1;
+R.tap_r = swipeHintTap('right') === '' && __calls.ai === 0;   // v178: 탭으로는 안 열린다
 __modalOpen = false; __calls.voice = 0; __calls.transit = 0; __calls.ai = 0;
 __els['swipeHintTransit'].fire('click');
 R.click_t = __calls.transit === 1;
@@ -247,11 +248,12 @@ JSON.stringify(R);
 REAL_IDS = {i: True for i in re.findall(r'id="([^"]+)"', html)}
 HINT_PRE = HINT_PRE.replace('__REAL_IDS__', json.dumps(REAL_IDS))
 hint = json.loads(quickjs.Context().eval(HINT_PRE + HINTS + HINT_TEST))
-check('hint_wired', hint.get('wired_t') == 1 and hint.get('wired_l') == 1 and hint.get('wired_r') is None,
-      'v172: 있는 두 탭만 배선 · 지운 오른쪽 탭은 null')
+check('hint_wired', hint.get('wired_t') == 1 and hint.get('wired_l') == 1 and hint.get('wired_r') == 0,
+      'v178: 왼쪽 두 탭만 click 배선 · 오른쪽 책갈피는 드래그 전용(0)')
 check('hint_no_missing', hint.get('notes') == [], 'v172: 부팅 배선에서 missing: 기록 0 (%s)' % (hint.get('notes'),))
 check('hint_tap_transit', hint.get('tap_t') is True, '› 대중교통 → 대중교통 창')
 check('hint_tap_left', hint.get('tap_l') is True, '› 대화 → AI 음성 대화')
+check('hint_tap_right_none', hint.get('tap_r') is True, 'v178: 오른쪽 책갈피 탭은 아무 것도 열지 않는다')
 check('hint_tap_right', hint.get('tap_r') is True, '‹ 비서 → 여행 비서')
 check('hint_click', hint.get('click_t') is True, '클릭 경로도 같다')
 check('hint_blocked', hint.get('blocked') is True, '창이 열려 있으면 셋 다 열지 않는다')
@@ -558,11 +560,11 @@ check('pad_click', pad.get('click') is True, '버튼 클릭으로도 되돌린�
 # ⑫ 버전 · 파일 · 문법
 # =====================================================================
 print('\n[⑫ 버전 · 파일]')
-check('ver_code', 'versionCode = 177' in GRADLE, 'versionCode 165')
-check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.6.6')
-check('ver_footer', 'June bee Version 1.7.7' in html, '푸터 1.6.6')
+check('ver_code', 'versionCode = 178' in GRADLE, 'versionCode 165')
+check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.6.6')
+check('ver_footer', 'June bee Version 1.7.8' in html, '푸터 1.6.6')
 trip_ver = html[html.index('id="aiTripVer"'):html.index('id="aiTripVer"') + 200]
-check('ver_trip', 'June bee Version 1.7.7' in trip_ver, '여행 비서 하단 1.6.6')
+check('ver_trip', 'June bee Version 1.7.8' in trip_ver, '여행 비서 하단 1.6.6')
 check('ver_old_gone', 'June bee Version 1.6.4' not in html and 'versionCode = 164' not in GRADLE,
       '예전 164 표기 없음')
 

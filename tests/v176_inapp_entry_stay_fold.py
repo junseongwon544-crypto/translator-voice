@@ -128,7 +128,7 @@ check('kt_settings', all(x in KT for x in ['st.javaScriptEnabled = true', 'st.do
       '로그인·캡차용 WebView 설정 (JS · DOM storage · 쿠키)')
 check('kt_bar_save', '📸 이 화면 바로 저장' in KT, '상단 📸 이 화면 바로 저장')
 check('kt_bar_close', '✕ 닫기' in KT and 'closeBtn' in KT, '상단 ✕ 닫기')
-check('kt_title', 'text = if (title.isNotEmpty()) "🛂 $title" else "🛂 입국심사"' in KT, '툴바 제목')
+check('kt_title', 'text = if (title.isNotEmpty()) "🛂 $title" else "🛂 전자입국신고"' in KT, 'v178: 툴바 제목')
 check('kt_capture', 'wv.draw(Canvas(bmp))' in KT and 'Bitmap.CompressFormat.JPEG' in KT
       and 'entryCaptureScreen' in KT, '현재 화면을 그려 JPEG 으로')
 check('kt_download_listener', 'wv.setDownloadListener(' in KT and 'DownloadListener {' in KT, 'DownloadListener')
@@ -197,11 +197,12 @@ print('\n[③ 📋 숙소 복사 통합]')
 check('dup_card_gone', 'id="vaultCardStayInfo"' not in STAY_MK and 'id="lodgName"' not in STAY_MK
       and 'id="entrySaveBtn"' not in STAY_MK, '내 숙소 정보 · 복사 카드 삭제')
 check('copy_row_in_card', 'id="v176HotelCopyRow"' in HOTEL_MK, '복사 버튼은 숙소 등록 칸 안')
-check('copy_labels', all(x in HOTEL_MK for x in ['📋 호텔명 복사', '📋 영문주소 복사', '📋 전화 복사', '📋 전체 복사']),
-      '호텔명 · 영문주소 · 전화 · 전체 복사')
+check('copy_labels', all(x in HOTEL_MK for x in ['📋 호텔명', '📋 주소', '📋 전화번호', '📋 전체 복사']),
+      'v178: 호텔명 · 주소 · 전화번호 (한 줄) + 전체 복사')
 check('copy_order', 0 <= h_copy < HOTEL_MK.find('id="vaultDayPhotoBtn"'), '사진 등록 위 = 복사 줄')
-check('css_copy', '#v176HotelCopyRow{display:grid;grid-template-columns:1fr 1fr' in CSS
-      and '.v176copyall{grid-column:1 / -1' in CSS, '2×2 + 전체는 한 줄')
+check('css_copy', 'grid-template-columns:repeat(3, minmax(0, 1fr))' in CSS
+      and '.v176copyall{grid-column:1 / -1' in CSS and 'white-space:nowrap' in CSS,
+      'v178: 세 버튼이 한 줄 + 전체 복사는 아래 한 줄')
 check('js_copy', 'function v176CopyHotel(' in V176_BLOCK and "parts.join('\\n')" in V176_BLOCK,
       '전체 복사 = 호텔명·주소·전화 줄바꿈')
 check('js_copy_wired', all(("on('%s'" % x) in V176_BLOCK for x in
@@ -245,8 +246,10 @@ for k in NEW_KEYS:
     ok = all(d.get(L) for L in LANGS) and len(set(d.values())) >= 6
     check('i18n_' + k, ok, d.get('ko', '')[:34])
 check('i18n_fold_ko', langs_of('v176TicketFold').get('ko') == '직접 입력 / 수정', langs_of('v176TicketFold').get('ko'))
-check('i18n_copy_ko', langs_of('v176CopyName').get('ko') == '📋 호텔명 복사'
-      and langs_of('v176CopyAll').get('ko') == '📋 전체 복사', '복사 문구')
+check('i18n_copy_ko', langs_of('v176CopyName').get('ko') == '📋 호텔명'
+      and langs_of('v176CopyAddr').get('ko') == '📋 주소'
+      and langs_of('v176CopyPhone').get('ko') == '📋 전화번호'
+      and langs_of('v176CopyAll').get('ko') == '📋 전체 복사', 'v178: 짧은 복사 문구')
 check('applier', all(("txt('%s', '%s')" % (k, k)) in html for k in
       ['v176EntryAppTip', 'v176CopyName', 'v176CopyAddr', 'v176CopyPhone', 'v176CopyAll'])
       and "txt('v176TicketFoldTx', 'v176TicketFold')" in html and "txt('v176HotelFoldTx', 'v176TicketFold')" in html,
@@ -254,9 +257,9 @@ check('applier', all(("txt('%s', '%s')" % (k, k)) in html for k in
 check('notice_v176', html.count('June bee v176') == 7, '공지 v176 카드 7개 국어 (%d)' % html.count('June bee v176'))
 NB = block('noticeBody:{', "'},", html)
 check('notice_text', NB.count('입국심사') >= 1 and NB.count('바가지') >= 1, '공지에 인앱 입국심사 · 바가지 순서')
-check('ver_code', 'versionCode = 177' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
-check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
+check('ver_code', 'versionCode = 178' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
+check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.8' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.6')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

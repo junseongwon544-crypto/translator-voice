@@ -222,7 +222,7 @@ js_on = body_of(html, 'Native.setBluetoothPreferred = function(on)')
 check('js_pref_wrapper', 'setBluetoothPreferred' in js_on, '이어폰 우선 설정 그대로')
 
 # 하단 버전 표기
-check('js_footer_version', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.4.3')
+check('js_footer_version', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.4.3')
 check('js_footer_old_gone', 'June bee Version 1.0' not in html, '예전 1.0 표기 없음')
 
 # 설명서 9번에 음악 공존 안내
@@ -235,8 +235,8 @@ check('js_help_boost', '번역기 목소리는 음악보다 크게' in html, 'v1
 # ======================================================================
 # ⑥ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.3.8')
 check('ver_code_old', 'versionCode = 134' not in gradle, '예전 134 아님')
 
 assets = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')

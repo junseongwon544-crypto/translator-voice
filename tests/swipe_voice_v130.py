@@ -151,7 +151,7 @@ aiSwipeEnd(upEv(panel, 100, 405));
 __out.call_left = __calls.ai === 1 && __calls.voice === 0;      // 오른쪽 → 왼쪽 = 🚆 나라별 교통·예약 (v141)
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 260, 397));
-__out.call_right = __calls.voice === 1;                         // 왼쪽 → 오른쪽 = 음성 대화
+__out.call_right = __calls.voice === 0;                        // v178: 왼쪽 → 오른쪽으로 밀어도 대화가 열리지 않는다
 // v131: 60px 만 밀어도 열린다
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 238, 402));
@@ -272,7 +272,7 @@ ok('modal_closed', 'modal_closed')
 ok('modal_open', 'modal_open', '모달이 열려 있으면 무시')
 ok('begin_armed', 'begin_ok', '터치를 받아 둔다')
 ok('open_transit', 'call_left', '오른쪽→왼쪽 = aiSwipeOpenAssistant (v165 · 🧳 여행 비서)')
-ok('open_voice', 'call_right', '왼쪽→오른쪽 = openAiVoiceModal')
+ok('no_open_voice', 'call_right', 'v178: 왼쪽→오른쪽 스와이프로 대화가 열리지 않는다')
 ok('open_60px', 'call_60', '60px 만 밀어도 연다 (v131)')
 ok('open_cancel', 'call_cancel', 'touchend 없이 touchcancel 로 끝나도 연다 (v131)')
 ok('cancel_last_xy', 'cancel_last', 'cancel 에 좌표가 없으면 마지막 좌표로 판정')
@@ -599,8 +599,8 @@ for i, b in enumerate(blocks):
 check('esprima', syntax_ok, 'script %d개' % len(blocks))
 
 gradle = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.3.8')
 
 if os.path.exists(ASSETS):
     h1 = hashlib.sha256(open(path, 'rb').read()).hexdigest()

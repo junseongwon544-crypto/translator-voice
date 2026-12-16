@@ -87,7 +87,8 @@ check('src_guard_missing', 'if(!h.el) return;' in HINTS,
       'v172: 없는 손잡이는 배선하지 않고 건너뛴다')
 check('src_no_unguarded_r', "jbWireEl(r, 'click'" not in HINTS and "jbWireEl(t, 'click'" not in HINTS,
       'jbWireEl(t|l|r, …) 직접 호출 없음')
-check('src_right_removed_markup', 'id="swipeHintRight"' not in html, 'v168 그대로 #swipeHintRight 없음')
+check('src_right_removed_markup', 'class="v178assist" id="swipeHintRight"' in html
+      and "jbWireEl(r, 'click'" not in HINTS, 'v178: 오른쪽 책갈피는 마크업에 있고 click 배선은 없다 (드래그 전용)')
 
 # =====================================================================
 # ② 실제 배선 실행 — 진짜 id 집합으로 돌려 missing: 기록이 0 인지
@@ -135,7 +136,8 @@ w = json.loads(quickjs.Context().eval(PRE + WIRE + HINTS + POST))
 check('boot_no_missing', w.get('errors') == [], 'v172: 부팅 배선 뒤 __jbErrors 비어 있음 %s' % (w.get('errors'),))
 check('boot_wired_left', w.get('listener_l') == 1 and w.get('key_l') == 1, '왼쪽 › 대화 배선 유지')
 check('boot_wired_transit', w.get('listener_t') == 1 and w.get('key_t') == 1, '왼쪽 아래 › 대중교통 배선 유지')
-check('boot_no_right_el', w.get('right_el') is False, '없는 오른쪽 손잡이는 만들지도 않는다')
+check('boot_no_right_el', w.get('right_el') is True and w.get('listener_r') in (None, 0),
+      'v178: 오른쪽 책갈피는 있지만 click 배선은 없다 (드래그 전용)')
 check('boot_tap_left', w.get('tap_left') is True, '탭 → AI 음성 대화')
 check('boot_tap_transit', w.get('tap_transit') is True, '탭 → 대중교통')
 
@@ -271,10 +273,10 @@ check('tail_js_boot_calls', t.get('timers') >= 2, '부팅 때 스스로 잰다 (
 # =====================================================================
 print('\n[⑤ 버전·파일·문법]')
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 173')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.7' in html, '하단 June bee Version 1.7.7')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.7' in html, '여행 비서 하단도 1.7.6')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 173')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.8' in html, '하단 June bee Version 1.7.8')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.8' in html, '여행 비서 하단도 1.7.6')
 check('ver_old_gone', 'June bee Version 1.7.1' not in html, '예전 1.7.1 표기 없음')
 sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 sha_asset = hashlib.sha256(open(ASSETS, 'rb').read()).hexdigest()

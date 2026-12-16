@@ -121,7 +121,7 @@ check('row_block', len(ROW) > 800 and 'id="aiTripRowV174"' in AI_MK, '%d 바이�
 check('row_order', all(x >= 0 for x in [i0, i1, i2, i3, i4]) and i0 < i1 < i2 < i3 < i4,
       '① 한꺼번에 보기 → ② 입국심사 → ③ 숙소·항공권 → ④ 숙소 막차 | 주변 맛집')
 check('lab_viewer', 'id="hubViewerBtn"' in ROW and '🪪 입국심사 한꺼번에 보기' in ROW, '🪪 입국심사 한꺼번에 보기')
-check('lab_entry', 'id="hubEntryBtn"' in ROW and '>🛂 입국심사<' in ROW, '🛂 입국심사')
+check('lab_entry', 'id="hubEntryBtn"' in ROW and '>🛂 전자입국신고<' in ROW, 'v178: 🛂 전자입국신고')
 check('lab_stay', 'id="hubStayBtn"' in ROW and '🏨 숙소 · 항공권' in ROW, '🏨 숙소 · 항공권')
 check('lab_train', 'id="hubLastTrainBtn"' in ROW and '🚇 숙소 막차' in ROW, '🚇 숙소 막차')
 check('lab_places', 'id="hubPlacesBtn"' in ROW and '🍽️ 주변 맛집' in ROW, '🍽️ 주변 맛집')
@@ -151,7 +151,7 @@ check('css_row', '#aiTripRowV174{display:grid;grid-template-columns:repeat(2,min
 # ② 2번 입국심사 모달
 # ======================================================================
 print('\n[② 2번 🛂 입국심사 모달]')
-check('entry_modal', '<div id="entryModal" class="p168modal" hidden>' in ENTRY_B and 'id="entryTitle">🛂 입국심사<' in ENTRY_B,
+check('entry_modal', '<div id="entryModal" class="p168modal" hidden>' in ENTRY_B and 'id="entryTitle">🛂 전자입국신고<' in ENTRY_B,
       '#entryModal · 제목 🛂 입국심사')
 check('entry_sites', 'id="entryCountries"' in ENTRY_B and 'id="entryLinkBtn"' in ENTRY_B and 'id="entryTip"' in ENTRY_B,
       '각국 전자입국신고서 사이트')
@@ -265,7 +265,7 @@ badhan = [k for k in NEW_KEYS if any(re.search(r'[가-힣]', langs_of(k).get(L, 
 check('i18n_no_hangul_other', not badhan, '다른 6개 국어에 한글 없음 %s' % badhan[:3])
 KO_EXACT = {
     'hubViewerBtn': '🪪 입국심사 한꺼번에 보기',
-    'hubEntryBtn': '🛂 입국심사',
+    'hubEntryBtn': '🛂 전자입국신고',
     'hubStayBtn': '🏨 숙소 · 항공권',
     'hubPlacesBtn': '🍽️ 주변 맛집',
     'stayTitle': '🏨 숙소 · 항공권',
@@ -471,10 +471,10 @@ check('run_lang_title', res['lang_title'] == '🏨 숙소 · 항공권', res['la
 # ⑦ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑦ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 177' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
-check('ver_name', 'versionName = "1.7.7"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.7' in html, '여행 비서 하단 1.7.6')
+check('ver_code', 'versionCode = 178' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
+check('ver_name', 'versionName = "1.7.8"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.8' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.8' in html, '여행 비서 하단 1.7.6')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 ok_js, bad = True, ''
 for s in scripts:

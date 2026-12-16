@@ -698,6 +698,54 @@ class MainActivity : Activity() {
         }
     }
 
+    // =====================================================================
+    //  v178: 폰 뒤로 가기 — 열린 페이지·모달·서랍을 먼저 닫는다
+    // =====================================================================
+    /* v178 이전에는 뒤로 가기를 누르면 WebView 기록이 없어 곧바로 앱 밖으로 나갔다
+       (여행비서·설정·사진 번역 창이 열려 있어도 앱이 꺼졌다).
+       이제는 페이지의 window.jbHandleBack() 을 먼저 부른다 —
+         · 열린 창이 있으면 그 창만 닫고 true 를 돌려준다 (앱은 그대로)
+         · 메인 화면이면 false — 이때만 '뒤로 한 번 더 누르면 종료' 확인 뒤 앱을 끝낸다 */
+    private var lastBackAt = 0L
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        var answered = false
+        try {
+            webView.evaluateJavascript(
+                "(function(){try{return (window.jbHandleBack&&window.jbHandleBack())?'1':'0';}catch(e){return '0';}})()"
+            ) { r ->
+                answered = true
+                val handled = r != null && r.contains("1")
+                if (!handled) exitAfterBackConfirm()
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "뒤로 가기 확인 실패: ${t.message}")
+        }
+        if (!answered) {
+            // 페이지가 없거나 다리가 끊긴 경우 — 조금 기다렸다가 그래도 답이 없으면 기본 동작
+            ui.postDelayed({
+                if (!answered) exitAfterBackConfirm()
+            }, 600)
+        }
+    }
+
+    /** 메인 화면에서 뒤로 가기 — 2초 안에 한 번 더 누르면 앱을 끝낸다 (v178) */
+    private fun exitAfterBackConfirm() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastBackAt in 1L..2000L) {
+            lastBackAt = 0L
+            finish()
+            return
+        }
+        lastBackAt = now
+        try {
+            Toast.makeText(this, "뒤로 한 번 더 누르면 종료해요", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            // 무시
+        }
+    }
+
     /** 앱이 이미 떠 있는 상태에서 위젯을 누르면 여기로 들어온다 (singleTop) */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
@@ -848,7 +896,8 @@ class MainActivity : Activity() {
     /** v171: 저장된 토글(pref)과 SYSTEM_ALERT_WINDOW 권한을 보고 플로팅 아이콘 서비스를 맞춘다. */
     private fun syncFloatingBubble() {
         try {
-            val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)
+            // v178: 플로팅 대기 아이콘은 기본이 켜짐 — 사용자가 끄면 그 값(false)을 그대로 따른다
+            val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
             val can = FloatingBubbleService.canDraw(this)
             if (want && can) {
                 if (!FloatingBubbleService.running) FloatingBubbleService.start(this)
@@ -1739,19 +1788,44 @@ class MainActivity : Activity() {
             return true
         }
 
-        /** 페이지에서 만든 바깥 링크(구글 지도 길찾기 등)를 기기 앱으로 연다. */
+        /**
+         * 페이지에서 만든 바깥 링크(구글 지도 길찾기 등)를 기기 앱으로 연다.
+         * v178: Boolean 을 돌려준다 — JS 의 `if(AND.openExternalUrl(url)) return;` 이
+         *   이제 실제로 열렸는지 알 수 있다 (예전엔 늘 undefined 라 지도 열기가 조용히 실패했다).
+         *   열지 못했으면 JS 가 앱 안 경로 지도(#mapRouteBox)로 보여 준다.
+         */
         @JavascriptInterface
-        fun openExternalUrl(url: String) {
+        fun openExternalUrl(url: String): Boolean {
             val u = try {
                 Uri.parse(url)
             } catch (e: Exception) {
-                return
+                return false
             }
             val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
             if (scheme != "http" && scheme != "https" && scheme != "mailto" &&
                 scheme != "tel" && scheme != "geo" && scheme != "intent"
-            ) return
-            ui.post { openExternal(u) }
+            ) return false
+            return try {
+                val i = Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                // 열 수 있는 앱이 있는지 먼저 본다 (없으면 JS 가 앱 안 지도로 보여 준다)
+                val can = try {
+                    i.resolveActivity(packageManager) != null
+                } catch (e: Exception) {
+                    true
+                }
+                if (!can) return false
+                ui.post {
+                    try {
+                        startActivity(i)
+                    } catch (t: Exception) {
+                        Log.w(TAG, "외부 링크 열기 실패 (${u}): ${t.message}")
+                    }
+                }
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "외부 링크 열기 예외: ${t.message}")
+                false
+            }
         }
 
         /* ---- v171 🫧 플로팅 대기 아이콘 — 다른 앱 위에 작은 June bee 벌 아이콘 ---- */
@@ -1781,10 +1855,12 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isFloatingBubbleEnabled(): Boolean {
+            // v178: '켜 두겠다'는 뜻(pref)만 돌려준다 — 권한이 없어도 켜짐으로 알려 줘야
+            //   첫 화면 버튼과 설정 토글이 '권한을 허용해 주세요' 안내를 할 수 있다
             return try {
-                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false) && FloatingBubbleService.canDraw(this@MainActivity)
+                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
             } catch (e: Exception) {
-                false
+                true
             }
         }
 
@@ -3448,7 +3524,7 @@ class MainActivity : Activity() {
                 setOnClickListener { cb() }
             }
             val head = TextView(this).apply {
-                text = if (title.isNotEmpty()) "🛂 $title" else "🛂 입국심사"
+                text = if (title.isNotEmpty()) "🛂 $title" else "🛂 전자입국신고"
                 setTextColor(Color.WHITE)
                 textSize = 14f
                 maxLines = 1
@@ -3500,6 +3576,16 @@ class MainActivity : Activity() {
                     val s = u ?: ""
                     if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
                     return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
+                }
+
+                /* v178: 전자입국신고를 마치고 QR 이 화면에 뜨는 순간 — 자동으로 한 장 떠서
+                   '입국서류 문서 저장'에 바로 넣는다 (준 요청 2026-12-17).
+                   같은 주소는 한 번만 저장하고, QR 이 없는 화면은 건드리지 않는다. */
+                override fun onPageFinished(view: WebView?, u: String?) {
+                    super.onPageFinished(view, u)
+                    try { maybeAutoSaveEntryQr(view, u) } catch (t: Throwable) {
+                        Log.w(TAG, "QR 자동 저장 확인 실패: ${t.message}")
+                    }
                 }
             }
             wv.webChromeClient = object : WebChromeClient() {
@@ -3581,8 +3667,51 @@ class MainActivity : Activity() {
         }
     }
 
+    // v178: 전자입국신고 QR 자동 저장 — 이미 저장한 주소는 다시 저장하지 않는다
+    private val entryQrCaptured = HashSet<String>()
+    private var entryQrPending = false
+
+    /** 화면에 QR 이 보이나 — QR 그림·'QR' 글자 단서를 찾는다 (없으면 아무 것도 하지 않는다). */
+    private fun maybeAutoSaveEntryQr(view: WebView?, url: String?) {
+        val wv = view ?: return
+        val key = (url ?: "").trim()
+        if (key.isEmpty()) return
+        if (key in entryQrCaptured || entryQrPending) return
+        val js = "(function(){try{" +
+            "var hit=false,i;" +
+            "var all=document.querySelectorAll('img,canvas,svg,object,iframe');" +
+            "for(i=0;i<all.length;i++){var e=all[i];" +
+            "var s=String((e.getAttribute&&e.getAttribute('src'))||'')+' '+String((e.getAttribute&&e.getAttribute('alt'))||'')+' '+String(e.id||'')+' '+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className||'');" +
+            "if(/qr|qrcode|qr-code|입국|신고/i.test(s)){hit=true;break;}}" +
+            "if(!hit){var t=((document.body&&document.body.innerText)||'').slice(0,20000);" +
+            "if(/QR|큐알/.test(t)) hit=true;}" +
+            "return hit?'1':'0';" +
+            "}catch(e){return '0';}})()"
+        entryQrPending = true
+        try {
+            wv.evaluateJavascript(js) { r ->
+                entryQrPending = false
+                val hit = r != null && r.contains("1")
+                if (!hit) return@evaluateJavascript
+                if (key in entryQrCaptured) return@evaluateJavascript
+                entryQrCaptured.add(key)
+                // QR 그림이 다 그려질 때까지 조금 기다렸다가 한 장 뜬다
+                ui.postDelayed({
+                    try {
+                        entryCaptureScreen(wv, "전자입국신고 QR")
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "QR 자동 저장 실패: ${t.message}")
+                    }
+                }, 900L)
+            }
+        } catch (t: Throwable) {
+            entryQrPending = false
+            Log.w(TAG, "QR 확인 JS 실패: ${t.message}")
+        }
+    }
+
     /** 📸 이 화면 바로 저장 — 지금 보이는 WebView 화면을 JPEG 으로 떠서 입국서류로 넘긴다. */
-    private fun entryCaptureScreen(wv: WebView) {
+    private fun entryCaptureScreen(wv: WebView, label: String? = null) {
         ui.post {
             try {
                 val w = wv.width.coerceAtLeast(1)
@@ -3593,7 +3722,8 @@ class MainActivity : Activity() {
                 bmp.compress(Bitmap.CompressFormat.JPEG, 92, out)
                 bmp.recycle()
                 val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-                val name = "입국심사 화면 " + SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date()) + ".jpg"
+                val base = if (!label.isNullOrBlank()) label else "전자입국신고 화면"
+                val name = base + " " + SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date()) + ".jpg"
                 entryDeliverFile("data:image/jpeg;base64,$b64", name)
             } catch (t: Throwable) {
                 Log.w(TAG, "입국심사 화면 저장 실패: ${t.message}")

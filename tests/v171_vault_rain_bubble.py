@@ -249,7 +249,7 @@ check('kts_overlay_request', 'Settings.ACTION_MANAGE_OVERLAY_PERMISSION' in KTS
       and 'syncFloatingBubble' in KTS, '권한 요청 · onResume 동기화')
 check('fbs_exists', len(FBS) > 2000, 'FloatingBubbleService.kt')
 check('fbs_overlay_window', 'TYPE_APPLICATION_OVERLAY' in FBS and 'FLAG_NOT_FOCUSABLE' in FBS
-      and 'addView(tv, p)' in FBS and 'updateViewLayout' in FBS, '오버레이 창 · 드래그 이동')
+      and 'addView(root, p)' in FBS and 'updateViewLayout' in FBS, '오버레이 창 · 드래그 이동 (v178: PRO 배지 담은 root)')
 check('fbs_tap_open_main', 'MainActivity::class.java' in FBS and 'startActivity(i)' in FBS
       and 'FLAG_ACTIVITY_NEW_TASK' in FBS and 'onBubbleTouch' in FBS, '톡 누르면 MainActivity 전면')
 check('fbs_drop_stop', 'stopSelf()' in FBS and 'dropInsideClose' in FBS and 'margin' in FBS
@@ -739,9 +739,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 177' in gradle, 'versionCode 171')
-check('ver_name', 'versionName = "1.7.7"' in gradle, 'versionName 1.7.1')
-check('ver_footer', 'June bee Version 1.7.7' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.7')
+check('ver_code', 'versionCode = 178' in gradle, 'versionCode 171')
+check('ver_name', 'versionName = "1.7.8"' in gradle, 'versionName 1.7.1')
+check('ver_footer', 'June bee Version 1.7.8' in html and 'June bee Version 1.7.0' not in html, '하단 June bee Version 1.7.8')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:
