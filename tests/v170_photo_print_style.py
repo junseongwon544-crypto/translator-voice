@@ -582,7 +582,7 @@ function callAiProvider(prompt, img){ return Promise.resolve(__aiReply); }
 var r3 = {};
 __aiReply = JSON.stringify({ blocks: [
   { text: 'Point', tr: '요점', box: [0.6908, 0.0934, 0.8524, 0.1197] },
-  { text: 'Notes', tr: '메모', box: [0.05, 0.5, 0.4, 0.1] }
+  { text: 'Title', tr: '제목', box: [0.0515, 0.0674, 0.7381, 0.0768] }
 ] });
 var out1 = null;
 aiPhotoBlocks('data:image/jpeg;base64,AAAA', 400, 600, 'en', 'ko').then(function(r){ out1 = r; }, function(e){ out1 = { err: String(e && e.message) }; });
@@ -654,8 +654,8 @@ b3 = (o3 or {}).get('blocks', [{}])[0] if o3 and not o3.get('err') else {}
 print('\n[⑧-2 실행 — AI Vision 박스 비율·순서 판별]')
 check('static_ai_frac_thresh', 'Math.abs(+qb[qk] || 0) > 2' in AIREAD,
       '비율/픽셀 판별 기준 1.5 → 2 (1을 조금 넘는 비율 박스 허용)')
-check('static_ai_swap', 'badYX < badXY' in AIREAD and 'swapXY' in AIREAD,
-      '모델이 [y,x,w,h] 로 준 박스는 축을 바꿔 읽는다')
+check('static_ai_swap', 'badYX === 0 && badXY > 0' in AIREAD and 'swapXY' in AIREAD,
+      '모델이 [y,x,w,h] 로 준 박스는 축을 바꿔 읽는다 (애매하면 안 바꿈)')
 check('run_ai_frac_scaled', bool(blk1) and abs(blk1.get('x', -1) - 0.0934 * 400) < 1.0
       and abs(blk1.get('y', -1) - 0.6908 * 600) < 1.0
       and abs(blk1.get('h', -1) - 0.1197 * 600) < 1.0,

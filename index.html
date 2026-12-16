@@ -10512,7 +10512,8 @@ window.addEventListener('unhandledrejection', function(e){
           if(b0 + b2 > lim || b1 + b3 > lim) badXY++;
           if(b1 + b2 > lim || b0 + b3 > lim) badYX++;
         }
-        if(badYX < badXY) swapXY = true;
+        // [y,x,w,h] 로 읽었을 때는 모든 박스가 이미지 안에 들어오고, [x,y,w,h] 로는 넘치는 박스가 있을 때만 바꾼다
+        if(badYX === 0 && badXY > 0) swapXY = true;
       }
       var out = [];
       for(var i = 0; i < raw.length; i++){
