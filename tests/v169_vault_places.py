@@ -95,10 +95,11 @@ JS_BLK = block('/* ==== v169 🔒 오프라인 서류 금고 · ⭐ 평점 4.5+ 
                '/* ==== /v169 🔒 서류 금고 · ⭐ 평점 4.5+ 주변 ==== */')
 
 check('js_block', len(JS_BLK) > 20000, 'v169 스크립트 블록 %d 바이트' % len(JS_BLK))
-check('mk_vault_btn', 'id="hubVaultBtn"' in AI_MK and '🔒 서류 금고' in AI_MK
-      and 'class="p168pro">PRO' in AI_MK, '여행 비서 🔒 서류 금고 PRO')
+check('mk_vault_btn', 'id="hubVaultBtn"' in AI_MK and '🔒 여권 정보' in AI_MK
+      and 'class="p168pro">PRO' in AI_MK, '여행 비서 🔒 여권 정보 PRO (v180: 서류 금고 → 여권 정보)')
 check('mk_places_btn', 'id="hubPlacesBtn"' in AI_MK and '🍽️ 주변 맛집' in AI_MK, '여행 비서 🍽️ 주변 맛집 PRO (v174)')
-check('mk_row_v169', 'id="aiTripRowV169"' in AI_MK and AI_MK.count('class="p168pro"') >= 4, 'PRO 배지 4개 (v168 2 + v169 2)')
+check('mk_row_v169', AI_MK.count('class="p168pro"') >= 4,
+      'PRO 배지 4개 이상 (v180: 한 칸짜리 금고 줄은 2×2 격자로 합침)')
 check('mk_vault_modal', 'id="vaultModal"' in VAULT_MK and 'class="p168modal" hidden' in VAULT_MK, '금고 모달')
 check('mk_safe_note', SAFE_KO in VAULT_MK and 'id="vaultSafeTx"' in VAULT_MK, '안심 문구 그대로')
 check('safe_note_fixed', VAULT_MK.index('class="p169safe"') < VAULT_MK.index('class="p168scroll"'),
@@ -140,7 +141,7 @@ check('pro_gate_vault', "jbRequirePro('vault')" in func_src(html, 'vaultOpen')
       and "jbRequirePro('vault')" in func_src(html, 'vaultAllOpen'), '금고·한 번에 보기 PRO 잠금')
 check('pro_gate_places', "jbRequirePro('places')" in func_src(html, 'v169PlacesOpen')
       and "jbRequirePro('places')" in func_src(html, 'v169PlacesSheet'), '주변 PRO 잠금')
-check('pro_modal_list', '🔒 서류 금고 : 여권 사진' in html and '🍽️ 주변 맛집 : 내 주변 2km' in html,
+check('pro_modal_list', '🔒 여권 정보 : 여권 사진' in html and '🍽️ 주변 맛집 : 내 주변 2km' in html,
       'Pro 요금제 안내 목록 (v174)')
 
 print('\n[③ 사전 — 7개 국어]')
@@ -529,9 +530,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 179' in gradle, 'versionCode 169')
-check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.6.9')
-check('ver_footer', 'June bee Version 1.7.9' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
+check('ver_code', 'versionCode = 180' in gradle, 'versionCode 169')
+check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.6.9')
+check('ver_footer', 'June bee Version 1.8.0' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:

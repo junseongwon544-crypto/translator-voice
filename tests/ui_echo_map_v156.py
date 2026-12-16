@@ -388,7 +388,7 @@ check('run3_empty', res3['cleared_hidden'] is True and res3['empty_open'] is Fal
 # ④ 스피커 에코 — 읽는 중에는 마이크를 열지 않는다
 # ======================================================================
 print('\n[④ 스피커 에코 방지]')
-check('js_gap_const', 'var V156_SPEAK_GAP_MS = 450;' in V156_ECHO, '읽은 뒤 450ms 쉰다')
+check('js_gap_const', 'var V156_SPEAK_GAP_MS = 1000;' in V156_ECHO, '읽은 뒤 1000ms 쉰다 (v180)')
 check('js_start_quiet', STARTLISTEN.index('v156QuietForListen()') < STARTLISTEN.index('stopRecog();'),
       'startListen 은 읽던 소리를 먼저 끊는다')
 check('js_start_hold_abort', 'v156HoldAbortTimers()' in STARTLISTEN, '새 듣기는 손 뗀 꼬리 타이머를 정리한다')
@@ -460,15 +460,15 @@ speaking = false;
 t('quiet_none', v156QuietForListen());
 t('quiet_none_stops', stops);
 
-/* ---- 자동모드: 읽는 중에 부르면 마이크를 열지 않고 450ms 뒤로 미룬다 ---- */
+/* ---- 자동모드: 읽는 중에 부르면 마이크를 열지 않고 1000ms 뒤로 미룬다 ---- */
 srMade = 0; __timers.length = 0; speaking = true;
 dialogStart();
 t('defer_sr', srMade);
 t('defer_timer', pendingDelays().join(','));
 
-/* ---- 그 450ms 뒤에는 정상으로 연다 ---- */
+/* ---- 그 1000ms 뒤에는 정상으로 연다 ---- */
 speaking = false;
-advance(450);
+advance(1000);
 t('after_sr', srMade);
 
 JSON.stringify(r);
@@ -479,9 +479,9 @@ check('run4_quiet', res4['quiet_was'] is True and res4['quiet_stops'] == 1 and r
       '읽던 소리를 한 번 끊고 speaking=false')
 check('run4_hold', res4['quiet_hold'] is False, '끊은 뒤에는 읽는 중이 아니다')
 check('run4_none', res4['quiet_none'] is False and res4['quiet_none_stops'] == 0, '읽지 않으면 아무 것도 안 끊는다')
-check('run4_defer', res4['defer_sr'] == 0 and res4['defer_timer'] == '450',
-      '읽는 중에는 인식기를 만들지 않고 450ms 뒤로 (%r)' % (res4['defer_timer'],))
-check('run4_after', res4['after_sr'] == 1, '450ms 뒤에는 마이크를 연다')
+check('run4_defer', res4['defer_sr'] == 0 and res4['defer_timer'] == '1000',
+      '읽는 중에는 인식기를 만들지 않고 1000ms 뒤로 (%r)' % (res4['defer_timer'],))
+check('run4_after', res4['after_sr'] == 1, '1000ms 뒤에는 마이크를 연다')
 
 # ---- ④-b 방금 읽어 준 그 문장이 마이크로 되돌아온 것(스피커 에코)은 버린다 ----
 print('\n[④-b 스피커 에코 걸러내기]')
@@ -628,9 +628,9 @@ check('run5_none', res5['none_stop'] == 1 and res5['none_cut'] == 0 and res5['no
 # ⑥ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑥ 버전 · 문법]')
-check('ver_code', 'versionCode = 179' in gradle, 'versionCode 156')
-check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.5.6')
-check('ver_footer', 'June bee Version 1.7.9' in html, '하단 June bee Version 1.7.9')
+check('ver_code', 'versionCode = 180' in gradle, 'versionCode 156')
+check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.5.6')
+check('ver_footer', 'June bee Version 1.8.0' in html, '하단 June bee Version 1.8.0')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 

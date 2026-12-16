@@ -673,8 +673,8 @@ check('css_ring_rotate', '.aiRing svg{width:40px;height:40px' in RING_CSS and 'r
       '12시 방향부터 채워진다')
 
 AI_MODAL_MK = html[html.index('<div class="promodal" id="aiModal" hidden>'):]
-check('mk_ai_ring', 'id="aiRing"' in AI_MODAL_MK[:8000] and 'id="aiRingFg"' in AI_MODAL_MK[:8000]
-      and 'id="aiRingTx"' in AI_MODAL_MK[:8000], '#aiResultBox 안 (사진 설명)')
+check('mk_ai_ring', 'id="aiRing"' in AI_MODAL_MK[:12000] and 'id="aiRingFg"' in AI_MODAL_MK[:12000]
+      and 'id="aiRingTx"' in AI_MODAL_MK[:12000], '#aiResultBox 안 (사진 설명 · v180 여행비서 격자 뒤)')
 check('mk_ai_ring_inside', AI_MODAL_MK.index('id="aiResultBox"') < AI_MODAL_MK.index('id="aiRing"'),
       '#aiResultBox 안쪽에 있다')
 MENU_MK = block('<div id="menuFullModal" hidden>', '<!-- ==== /v142 🍽️ 메뉴 번역판 전체화면 ==== -->')
@@ -702,9 +702,9 @@ check('ring_len_match', 'var AI_RING_LEN = 113.1;' in RING_BLOCK, '둘레 113.1 
 #  ④ 버전 · 파일 동일 · 문법
 # =====================================================================
 print('\n[④ 버전·문법]')
-check('ver_code', 'versionCode = 179' in gradle, 'versionCode 147')
-check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.4.7')
-check('ver_footer', 'June bee Version 1.7.9' in html, '하단 June bee Version 1.5.0')
+check('ver_code', 'versionCode = 180' in gradle, 'versionCode 147')
+check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.4.7')
+check('ver_footer', 'June bee Version 1.8.0' in html, '하단 June bee Version 1.5.0')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []

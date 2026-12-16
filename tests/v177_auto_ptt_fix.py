@@ -128,8 +128,8 @@ print('v177 검사 —', path)
 print('\n[① v177 블록 · 상수]')
 check('block', V177_START > 0 and V177_END > V177_START, '%d자' % len(V177_BLOCK))
 check('idle_5min', 'var V177_IDLE_MS = 300000;' in V177_BLOCK, '5분 = 300,000ms')
-check('echo_gap', 'var V177_ECHO_GAP_MS = 700;' in V177_BLOCK
-      and 'var V177_ECHO_GAP_BT_MS = 1100;' in V177_BLOCK, '읽은 뒤 700ms · 이어폰 1.1초')
+check('echo_gap', 'var V177_ECHO_GAP_MS = 1000;' in V177_BLOCK
+      and 'var V177_ECHO_GAP_BT_MS = 1300;' in V177_BLOCK, 'v180: 읽은 뒤 1000ms · 이어폰 1.3초')
 check('echo_window', 'var V177_ECHO_WINDOW_MS = 8000;' in V177_BLOCK, '읽은 문장 8초 기억')
 check('state_fn', 'function v177AwayNow()' in V177_BLOCK and 'function v177IdleDue(now)' in V177_BLOCK
       and 'function v177PttHeld(w)' in V177_BLOCK, '핵심 판단 함수')
@@ -276,16 +276,16 @@ t('tts_stop_after', J.blocked());
 advance(260);
 t('tts_stop_free', J.blocked());
 J.noteSpeakEnd();
-t('end_gap_left', J.leftMs());                    /* 700ms */
+t('end_gap_left', J.leftMs());                    /* 1000ms */
 t('end_blocked', J.blocked());
-advance(700);
+advance(1000);
 t('end_free', J.blocked());
 __bt = true;
 J.noteSpeakEnd();
-t('bt_gap_left', J.leftMs());                     /* 이어폰 = 1100ms */
+t('bt_gap_left', J.leftMs());                     /* 이어폰 = 1300ms */
 advance(800);
 t('bt_still_blocked', J.blocked());
-advance(400);
+advance(600);
 t('bt_free', J.blocked());
 __bt = false;
 
@@ -442,10 +442,10 @@ check('run_tts_stop', res['tts_on_moving'] is True and res['tts_stop_gap'] == 25
       '손으로 누르면 읽기를 끊고 250ms 뒤 (남은 %s ms)' % res['tts_stop_gap'])
 check('run_tts_stop_free', res['tts_stop_after'] is True and res['tts_stop_free'] is False,
       '250ms 뒤에는 열린다')
-check('run_end_gap', res['end_gap_left'] == 700 and res['end_blocked'] is True and res['end_free'] is False,
-      '읽기 끝 → 700ms 잔향')
-check('run_bt_gap', res['bt_gap_left'] == 1100 and res['bt_still_blocked'] is True and res['bt_free'] is False,
-      '이어폰 → 1.1초 잔향')
+check('run_end_gap', res['end_gap_left'] == 1000 and res['end_blocked'] is True and res['end_free'] is False,
+      '읽기 끝 → 1000ms 잔향')
+check('run_bt_gap', res['bt_gap_left'] == 1300 and res['bt_still_blocked'] is True and res['bt_free'] is False,
+      '이어폰 → 1.3초 잔향')
 check('run_echo_same', res['echo_same'] is True and res['echo_case'] is True, '같은 문장은 에코')
 check('run_echo_other', res['echo_other'] is False and res['echo_empty'] is False, '다른 말은 통과')
 check('run_echo_short', res['echo_short'] is False, '"네" 같은 짧은 대답은 막지 않는다')
@@ -491,8 +491,8 @@ check('kt_bridge', '@JavascriptInterface\n        fun setAutoQuiet(on: Boolean)'
 check('kt_quiet_fn', 'private fun quietRecognizerBeep()' in KT and 'private fun restoreBeepVolumes()' in KT,
       '소리 스트림 잠깐 0 → 되돌리기')
 check('kt_quiet_guard', 'if (!autoQuiet || ttsBusy) return' in KT, '읽는 중에는 절대 건드리지 않는다')
-check('kt_mute_window', 'const val BEEP_MUTE_MS = 700L' in KT and 'const val TTS_MIC_GAP_MS = 350L' in KT,
-      '700ms 억제 · 350ms 재개')
+check('kt_mute_window', 'const val BEEP_MUTE_MS = 700L' in KT and 'const val TTS_MIC_GAP_MS = 1000L' in KT,
+      '700ms 억제 · 1000ms 재개 (v180)')
 check('kt_mute_streams', 'AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION' in KT,
       '미디어·시스템·알림 스트림')
 check('kt_save_restore', 'beepSaved[s] = am.getStreamVolume(s)' in KT
@@ -511,8 +511,9 @@ check('kt_speak_session', block('private fun doSpeak(', 'val engine = tts', KT).
 check('kt_tts_done', KT.count('endTtsSession()') >= 5, 'onDone · onError · 멈추기 (%d회)' % KT.count('endTtsSession()'))
 check('kt_sr_close', 'srGeneration++          // 늦게 도착하는 인식 결과는 모두 버린다' in KT
       and 'if (!srActive) return' in KT, '읽기 시작 시 듣던 인식기를 닫고 화면에 알린다')
-check('kt_begin_defer', '(ttsBusy || gapLeft > 0) && tries < 12' in KT and 'TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)' in KT,
-      '읽는 중·잔향이면 듣기를 미룬다')
+check('kt_begin_defer', 'if (ttsBusy) {' in KT and 'val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)' in KT
+      and 'if (gapLeft > 0 && tries < 12)' in KT,
+      'v180: 읽는 중에는 절대 열지 않고(최대 10초 미룸) 잔향 1초도 기다린다')
 check('kt_begin_seq', 'if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)' in KT,
       '그사이 취소·새 요청이면 버린다')
 check('kt_seq_all', KT.count('listenReqSeq++') >= 3, 'startListening · stopListening · cancelListening')
@@ -529,9 +530,9 @@ for k in NEW_KEYS:
 check('i18n_idle_ko', '5분' in (langs_of('v177IdleOff').get('ko') or ''), langs_of('v177IdleOff').get('ko'))
 check('notice_v177', html.count('June bee v177') == 7, '공지 v177 카드 7개 국어 (%d)' % html.count('June bee v177'))
 check('notice_body', '5분' in html and '비프' in html, '공지에 5분·비프음')
-check('ver_code', 'versionCode = 179' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
-check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.7')
-check('ver_footer', 'June bee Version 1.7.9' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
+check('ver_code', 'versionCode = 180' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 177')
+check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.7.7')
+check('ver_footer', 'June bee Version 1.8.0' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.7')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.7')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

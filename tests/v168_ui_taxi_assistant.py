@@ -89,8 +89,8 @@ header = block('<div class="brandline">', '</div>')
 check('mk_topNoticeBtn', 'id="topNoticeBtn"' in header, '#topNoticeBtn')
 check('mk_notice_next_to_taxi', 'id="topTaxiBtn"' in header and 'id="topNoticeBtn"' in header
       and header.index('id="topTaxiBtn"') < header.index('id="topNoticeBtn"')
-      and 'id="topNoticeBtn"' in header[header.index('id="topTaxiBtn"'):][:700],
-      '택시 버튼 바로 옆')
+      and 'id="topNoticeBtn"' in header[header.index('id="topTaxiBtn"'):][:1000],
+      '택시 버튼 옆 (v180: 그 사이 🐝 PRO 플로팅 토글)')
 check('mk_notice_icon', '>📢</button>' in header, '📢 아이콘')
 check('mk_notice_modal', 'id="noticeModal"' in html and 'id="noticeTitle"' in html
       and 'id="noticeBody"' in html and 'id="noticeCloseBtn"' in html, '#noticeModal')
@@ -297,8 +297,8 @@ check('mk_ai_sos_gap', 0 < ver_i - sos_i < 400, '긴급·대사관이 June bee �
 # ======================================================================
 print('\n[⑦ 공항 혼잡도 두 줄]')
 check('mk_airport_lines', 'id="hubAirportBtn"' in AI_MK
-      and 'class="hubline hubline1">공항<' in AI_MK and 'class="hubline hubline2">혼잡도<' in AI_MK,
-      '공항 / 혼잡도 두 줄')
+      and 'class="hubline1">공항<' in AI_MK and 'class="hubline2">혼잡도<' in AI_MK,
+      '공항 / 혼잡도 두 줄 (v180: 맨 위 큰 칸)')
 ap_css = block('#hubAirportBtn{display:flex;flex-direction:column', '}')
 check('css_airport_big', 'font-size:20px' in ap_css and 'line-height:1.18' in ap_css,
       '20px 세로 flex')
@@ -446,9 +446,9 @@ check('js_trial_locked_plain', 'jbDevProBypass' not in lt and 'jbProManualUnlock
       and 'return !jbAiTrialActive(now);' in lt, '3일 뒤 잠금은 Pro 와 무관')
 
 print('\n[버전 · 동기화]')
-check('ver_code', 'versionCode = 179' in gradle, 'versionCode 168')
-check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.6.8')
-check('ver_footer', 'June bee Version 1.7.9' in html, '하단 버전')
+check('ver_code', 'versionCode = 180' in gradle, 'versionCode 168')
+check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.6.8')
+check('ver_footer', 'June bee Version 1.8.0' in html, '하단 버전')
 same = os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read()
 check('same_asset', same, 'index.html == assets/index.html')
 

@@ -145,7 +145,8 @@ SW = func_src(html, 'aiSwipeFire')
 check('sw_right_removed', "if(aiSwipeMode === 'close') return '';" in SW
       and "aiSwipeOpenVoice();" not in SW, '번역 화면 오른쪽 스와이프 → 대화 열기 제거')
 check('js_modal_swipe', 'function v178SwipeEnd(' in JS178 and 'adx >= 50' in JS178
-      and "L.id === 'aiModal' && dy >= 60" in JS178, '모든 창 좌우 스와이프 닫기 (+ 비서는 아래로도)')
+      and "L.id === 'aiModal' && dx < 0" in JS178 and 'dy >= 60' not in JS178,
+      '모든 창 좌우 스와이프 닫기 · v180: 비서는 오른쪽으로만 (아래로 밑기 제거)')
 check('js_canvas_guard', 'function v178SwipeBlocked(' in JS178 and "'CANVAS'" in JS178
       and 'padCanvas' in JS178, '낙서장 캔버스 · 가로 스크롤은 건드리지 않는다')
 check('js_layer_list', 'var V178_LAYERS = [' in JS178 and "'transitModal'" in JS178
@@ -282,9 +283,9 @@ check('js_hotel_fold_after_save', "v176FoldSet('hotel', false)" in func_src(html
 # ⑩ 버전 · 자산 동기화
 # =====================================================================
 print('\n[⑩ 버전]')
-check('ver_code', 'versionCode = 179' in GRADLE, 'versionCode 178')
-check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.9')
-check('ver_footer', 'June bee Version 1.7.9' in html, '하단 1.7.9')
+check('ver_code', 'versionCode = 180' in GRADLE, 'versionCode 178')
+check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.8.0')
+check('ver_footer', 'June bee Version 1.8.0' in html, '하단 1.8.0')
 check('ver_notice', 'June bee v178 업데이트' in html, '공지 v178')
 if os.path.exists(ASSETS):
     a = open(ASSETS, encoding='utf-8').read()
@@ -455,8 +456,8 @@ R.swipe_left = v178SwipeEnd({ changedTouches: [{ clientX: 210, clientY: 402 }] }
                && $('transitModal').hidden === true;
 $('aiModal').hidden = false;
 v178SwipeBegin({ touches: [{ clientX: 200, clientY: 300 }], target: { nodeName: 'DIV', parentNode: null } });
-R.swipe_down = v178SwipeEnd({ changedTouches: [{ clientX: 204, clientY: 420 }] }) === 'down'
-               && $('aiModal').hidden === true;
+R.swipe_down = v178SwipeEnd({ changedTouches: [{ clientX: 204, clientY: 420 }] }) === ''
+               && $('aiModal').hidden === false;
 $('transitModal').hidden = false;
 var cv = { nodeName: 'CANVAS', parentNode: null };
 R.swipe_canvas = v178SwipeBlocked(cv) === true;
@@ -529,7 +530,7 @@ check('run_back_close', res.get('back_close') is True, '설정 창 → 그 창�
 check('run_back_photo', res.get('back_photo') is True, '사진 번역 창 → 그 창만 닫힘')
 check('run_layers', res.get('layers', 0) >= 30, '닫을 창 %s개' % res.get('layers'))
 check('run_swipe_left', res.get('swipe_left') is True, '왼쪽으로 밀면 창이 닫힌다')
-check('run_swipe_down', res.get('swipe_down') is True, '비서는 아래로 밀어도 닫힌다')
+check('run_swipe_down', res.get('swipe_down') is True, 'v180: 비서는 아래로 밀어도 안 닫힌다')
 check('run_swipe_canvas', res.get('swipe_canvas') is True, '캔버스 위는 건드리지 않는다')
 check('run_swipe_canvas_kept', res.get('swipe_canvas_kept') is True, '캔버스 스와이프로 창이 닫히지 않음')
 check('run_assist_tap', res.get('assist_tap') is True, '비서 책갈피는 탭으로 안 열린다')

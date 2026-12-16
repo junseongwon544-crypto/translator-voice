@@ -83,7 +83,7 @@ STAY_MK = block('<div id="stayModal"', '<!-- ==== /v174 🏨 숙소 · 항공권
 AI_MK = block('<div class="promodal" id="aiModal"', '<!-- ==== v136 📋 주문표')
 TICKET_MK = block('<div class="p168card" id="vaultCardTicket">', '<div class="p168card" id="vaultCardHotel">', STAY_MK)
 HOTEL_MK = block('<div class="p168card" id="vaultCardHotel">', 'id="vaultToday"', STAY_MK)
-AIR_MK = block('<button type="button" id="hubAirportBtn"', '</button>')
+AIR_MK = block('<button type="button" class="aigridbtn v180air" id="hubAirportBtn"', '</button>')
 CSS = block('/* ==== v176 🎨 여행비서 버튼 카드 디자인', '/* ==== /v176 css ==== */')
 
 CORE = '/* ==== v176 🛂 입국심사 인앱 브라우저'
@@ -220,9 +220,9 @@ check('order_ripoff_top', 0 <= AI_MK.find('id="aiRipoffBtn"') < AI_MK.find('id="
       '💸 바가지 판독기가 입국심사 줄보다 위')
 check('order_btns_then_row2', AI_MK.find('id="aiTripBtns"') < AI_MK.find('id="aiTripRow2"')
       and AI_MK.find('id="aiTripRow2"') < AI_MK.find('id="aiTripRowV174"'), '메뉴판 → 바가지 → 입국심사 줄')
-check('air_plane', '✈️' in AIR_MK and AIR_MK.find('✈️') < AIR_MK.find('공항'), '✈️ 가 공항 텍스트 앞')
-check('air_plane_badge', 'class="v176ico v176icoLg"' in AIR_MK, '비행기 아이콘 배지')
-check('air_lines_keep', 'class="hubline hubline1">공항<' in AIR_MK and 'class="hubline hubline2">혼잡도<' in AIR_MK,
+check('air_plane', '🛫' in AIR_MK and AIR_MK.find('🛫') < AIR_MK.find('hubline1'), '🛫 가 공항 텍스트 앞')
+check('air_plane_badge', 'class="aigicon"' in AIR_MK, '비행기 아이콘 배지 (v180: 큰 칸)')
+check('air_lines_keep', 'class="hubline1">공항<' in AIR_MK and 'class="hubline2">혼잡도<' in AIR_MK,
       '공항/혼잡도 두 줄 유지 (사전 배선 유지)')
 check('css_card_radius', 'border-radius:16px' in block('#aiTripBtns button,', '}', CSS), '라운드 카드 radius 16')
 check('css_badge', '#aiMainBox .v176ico{' in CSS and 'border-radius:999px' in block('#aiMainBox .v176ico{', '}', CSS),
@@ -257,9 +257,9 @@ check('applier', all(("txt('%s', '%s')" % (k, k)) in html for k in
 check('notice_v176', html.count('June bee v176') == 7, '공지 v176 카드 7개 국어 (%d)' % html.count('June bee v176'))
 NB = block('noticeBody:{', "'},", html)
 check('notice_text', NB.count('입국심사') >= 1 and NB.count('바가지') >= 1, '공지에 인앱 입국심사 · 바가지 순서')
-check('ver_code', 'versionCode = 179' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
-check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.9' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
+check('ver_code', 'versionCode = 180' in GRADLE and 'versionCode = 176' not in GRADLE, 'versionCode 176')
+check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.8.0' in html and 'June bee Version 1.7.6' not in html, '하단 1.7.6')
 check('ver_marker', "version: '1.7.7'" in html, 'window.jb172 version 1.7.6')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
@@ -429,7 +429,7 @@ t('copy_typed_val', __copied[__copied.length-1]);
 /* 7) 🎨 글자 앞 이모지 → 둥근 배지 (두 번 돌려도 같다) */
 t('deco_count', jb176.deco());
 t('deco_menu', __els.aiMenuOrderBtn.innerHTML);
-t('deco_v174', __els.hubViewerBtn._lab.innerHTML);
+t('deco_v174', __els.hubEntryBtn.innerHTML);
 t('deco_twice', (function(){ var a = __els.aiMenuOrderBtn.innerHTML; jb176.deco(); return a === __els.aiMenuOrderBtn.innerHTML; })());
 t('deco_icon', __els.aiMenuOrderBtn.innerHTML.indexOf('v176ico') > 0
   && __els.aiMenuOrderBtn.innerHTML.indexOf('🍽️') > 0
@@ -472,8 +472,8 @@ check('run_copy_all', res['copy_all_val'] == 'Grande Centre Point\n300 Sukhumvit
       res['copy_all_val'].replace('\n', ' / '))
 check('run_copy_empty', res['copy_empty'] is False and '없어요' in res['copy_empty_toast'], res['copy_empty_toast'])
 check('run_copy_typed', res['copy_typed_val'] == 'Typed Hotel', '입력 칸 값 우선')
-check('run_deco', res['deco_count'] == 14, '%d개 버튼 배지 (13개 + p168lab 1개)' % res['deco_count'])
-check('run_deco_icon', res['deco_icon'] is True and '🪪' in res['deco_v174'], '이모지는 배지로, 글자는 라벨로')
+check('run_deco', res['deco_count'] == 13, '%d개 버튼 배지 (v180: 🪪 입국심사는 큰 칸이라 빠짐)' % res['deco_count'])
+check('run_deco_icon', res['deco_icon'] is True and '🛂' in res['deco_v174'], '이모지는 배지로, 글자는 라벨로')
 check('run_deco_twice', res['deco_twice'] is True, '두 번 돌려도 그대로')
 
 print('\n%d개 검사 · 실패 %d개' % (checks[0], len(fails)))

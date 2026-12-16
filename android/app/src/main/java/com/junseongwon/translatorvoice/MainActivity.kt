@@ -166,9 +166,12 @@ class MainActivity : Activity() {
     //      · 화면이 setAutoQuiet(true) 로 알려 준 동안에는 인식기를 걸기 직전 소리 스트림을 잠깐 0 으로
     //        내렸다 되돌려 그 소리를 지운다 (읽어 주는 중에는 절대 건드리지 않는다)
     //   ⑤ 스피커 에코 — 읽는 동안에는 인식기를 새로 걸지 않고, 읽기가 끝난 뒤에도 잠깐(350ms) 쉰다
+    //      v180: 1초로 늘리고, 방금 읽은 문장과 같은 말이 마이크로 들어오면 에코로 보고 버린다(2중 필터)
     @Volatile private var autoQuiet = false          // 자동 대화 모드 = 비프음 억제
     @Volatile private var ttsBusy = false            // 지금 읽어 주는 중 (마이크를 열지 않는다)
     @Volatile private var ttsEndedAt = 0L            // 마지막 읽기가 끝난 시각 (SystemClock.uptimeMillis)
+    @Volatile private var ttsEchoText = ""           // v180: 방금 읽어 준 문장(공백·문장부호 제거·소문자)
+    @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
     private var listenReqSeq = 0                     // 듣기 요청 번호 — 늦게 도착한 시작을 버린다
     private var beepMuted = false
     private val beepSaved = HashMap<Int, Int>()
@@ -280,7 +283,15 @@ class MainActivity : Activity() {
         const val SR_REUSE_MS = 90L
         // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
         const val BEEP_MUTE_MS = 700L
-        const val TTS_MIC_GAP_MS = 350L
+        // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
+        //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
+        const val TTS_MIC_GAP_MS = 1000L
+        // v180: 방금 읽은 문장을 '에코 후보'로 기억하는 시간 · 그 안에서 70% 만 닮아도 에코로 버린다
+        const val TTS_ECHO_WINDOW_MS = 3500L
+        const val TTS_ECHO_GAP_MS = 8000L
+        const val TTS_ECHO_SIM = 0.70
+        const val TTS_ECHO_SIM_LATE = 0.85
+        const val TTS_ECHO_MIN_LEN = 4
         // v177: 비프음이 섞여 들리는 스트림 (알림·시스템 + 미디어)
         val BEEP_STREAMS = intArrayOf(
             AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION
@@ -2207,6 +2218,10 @@ class MainActivity : Activity() {
             val stopAt = speakStopSeq.get()
             // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
             ttsBusy = true
+            // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 3.5초 안에 같은 말이
+            //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
+            ttsEchoText = ttsEchoNorm(text)
+            ttsEchoAt = 0L
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
                 if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck) else endTtsSession()
@@ -2219,6 +2234,7 @@ class MainActivity : Activity() {
             speakStopSeq.incrementAndGet()
             ttsBusy = false
             ttsEndedAt = SystemClock.uptimeMillis()
+            ttsEchoAt = ttsEndedAt          // v180: 손으로 끊어도 그 문장은 잠깐 에코 후보로 남는다
             ui.post {
                 try {
                     tts?.stop()
@@ -3165,15 +3181,22 @@ class MainActivity : Activity() {
             return
         }
         // v177: 읽어 주는 중이거나 읽은 직후 잔향이면 그만큼 기다렸다가 듣기를 건다 (스피커 에코 차단)
-        //  · 읽는 중 → 250ms 씩 12번(약 3초)까지 다시 본다 (그래도 안 끝나면 그때는 듣기를 건다)
+        //  · v180: 읽는 중에는 절대 열지 않는다 — 250ms 씩 최대 10초까지 다시 본다
+        //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
         //  · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
         val seq = listenReqSeq
-        val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
-        if ((ttsBusy || gapLeft > 0) && tries < 12) {
-            val wait = if (ttsBusy) 250L else gapLeft
+        if (ttsBusy) {
+            if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
-            }, wait)
+            }, 250L)
+            return
+        }
+        val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        if (gapLeft > 0 && tries < 12) {
+            ui.postDelayed({
+                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
+            }, gapLeft)
             return
         }
 
@@ -3247,6 +3270,14 @@ class MainActivity : Activity() {
         ws.start(langTag, object : WhisperSpeech.Callback {
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
+                // v180: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
+                if (ttsEchoCheck(text)) {
+                    Log.i(TAG, "whisper 에코 무시: $text")
+                    releaseBluetoothMic()
+                    emit("srError", "code" to "no-speech")
+                    srFinish()
+                    return
+                }
                 emit("srFinal", "text" to text)
             }
 
@@ -3527,6 +3558,14 @@ class MainActivity : Activity() {
             recognizerFails = 0                 // 인식기가 살아 있다 — whisper 로 넘어가지 않는다
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull() ?: ""
+            // v180: 방금 읽어 준 문장("집에 가고 싶어요")이 마이크로 되돌아온 것이면 번역하지 않는다
+            if (text.isNotEmpty() && ttsEchoCheck(text)) {
+                Log.i(TAG, "인식기 에코 무시: $text")
+                releaseBluetoothMic()
+                emit("srError", "code" to "no-speech")
+                srFinish()
+                return
+            }
             if (text.isNotEmpty()) {
                 emit("srFinal", "text" to text)
             } else {
@@ -3543,6 +3582,8 @@ class MainActivity : Activity() {
                 ?.firstOrNull() ?: ""
             if (text.isNotEmpty()) {
                 recognizerFails = 0
+                // v180: 읽어 준 문장이 조각조각 되돌아오는 중이면 화면에 넘기지 않는다 (에코가 문장으로 자라는 걸 막는다)
+                if (ttsEchoCheck(text)) return
                 emit("srPartial", "text" to text)
             }
         }
@@ -3579,10 +3620,73 @@ class MainActivity : Activity() {
         srFinish()
     }
 
-    /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS 만큼 쉬었다가 마이크를 연다 */
+    /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS(1초) 만큼 쉬었다가 마이크를 연다 */
     private fun endTtsSession() {
         ttsBusy = false
         ttsEndedAt = SystemClock.uptimeMillis()
+        ttsEchoAt = ttsEndedAt          // v180: 이 순간부터 3.5초 동안은 방금 읽은 문장을 에코로 본다
+    }
+
+    /** v180: 에코 판별용 정규화 — 공백·문장부호·기호를 지우고 소문자로 */
+    private fun ttsEchoNorm(s: String?): String {
+        val t = (s ?: "").lowercase()
+        val b = StringBuilder(t.length)
+        for (c in t) {
+            if (c.isLetterOrDigit()) b.append(c)
+        }
+        return b.toString()
+    }
+
+    /** v180: 글자 하나씩 다른 정도(0~1). 1 = 완전히 같다 */
+    private fun ttsEchoSim(a: String, b: String): Double {
+        if (a.isEmpty() && b.isEmpty()) return 1.0
+        if (a.isEmpty() || b.isEmpty()) return 0.0
+        if (a == b) return 1.0
+        val n = a.length
+        val m = b.length
+        if (n == 0 || m == 0) return 0.0
+        var prev = IntArray(m + 1) { it }
+        var cur = IntArray(m + 1)
+        for (i in 1..n) {
+            cur[0] = i
+            val ca = a[i - 1]
+            for (j in 1..m) {
+                val cost = if (ca == b[j - 1]) 0 else 1
+                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            }
+            val t = prev; prev = cur; cur = t
+        }
+        val d = prev[m]
+        return 1.0 - d.toDouble() / maxOf(n, m).toDouble()
+    }
+
+    /**
+     * v180: 방금 TTS로 읽어 준 문장이 마이크로 되돌아온 것인가.
+     *  · 읽기가 끝난 뒤 3.5초 안 — 같거나, 한쪽이 다른 쪽을 품고 있거나, 70% 이상 닮으면 에코
+     *  · 그 뒤 8초까지는 더 보수적으로(같거나 85% 이상) 에코로 본다
+     *  · 4글자보다 짧은 말("네"·"예")은 사용자의 대답일 수 있으므로 에코로 버리지 않는다
+     */
+    private fun ttsEchoCheck(text: String?): Boolean {
+        val raw = ttsEchoNorm(text)
+        if (raw.length < TTS_ECHO_MIN_LEN) return false
+        val said = ttsEchoText
+        if (said.isEmpty()) return false
+        val at = ttsEchoAt
+        if (at <= 0L) return false
+        val gap = SystemClock.uptimeMillis() - at
+        if (gap < 0L || gap > TTS_ECHO_GAP_MS) return false
+        val tight = gap <= TTS_ECHO_WINDOW_MS
+        if (raw == said) return true
+        // 한쪽이 다른 쪽을 통째로 품고 있으면 같은 소리다 ("집에가고싶어요" ⊂ "집에가고싶어요정말")
+        if (raw.length >= TTS_ECHO_MIN_LEN && said.length >= TTS_ECHO_MIN_LEN &&
+            (raw.contains(said) || said.contains(raw))
+        ) {
+            val short = minOf(raw.length, said.length)
+            val long = maxOf(raw.length, said.length)
+            if (short.toDouble() / long.toDouble() >= 0.5) return true
+        }
+        val sim = ttsEchoSim(raw, said)
+        return sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)
     }
 
     private fun destroyRecognizer() {

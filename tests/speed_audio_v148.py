@@ -475,11 +475,11 @@ except Exception as e:                          # noqa: BLE001
 # ======================================================================
 # ⑦ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 179' in gradle, 'versionCode 148')
-check('ver_name', 'versionName = "1.7.9"' in gradle, 'versionName 1.4.8')
+check('ver_code', 'versionCode = 180' in gradle, 'versionCode 148')
+check('ver_name', 'versionName = "1.8.0"' in gradle, 'versionName 1.4.8')
 check('ver_code_old', 'versionCode = 147' not in gradle, '예전 147 아님')
 check('ver_name_old', 'versionName = "1.4.7"' not in gradle, '예전 1.4.7 아님')
-check('js_footer', 'June bee Version 1.7.9' in html, '하단 June bee Version 1.5.0')
+check('js_footer', 'June bee Version 1.8.0' in html, '하단 June bee Version 1.5.0')
 check('js_footer_old', 'June bee Version 1.4.7' not in html, '예전 1.4.7 표기 없음')
 check('js_help_music', '번역하는 동안에도 음악은 멈추지 않아요' in html, '설명서: 번역 중 음악 유지')
 check('js_help_boost', '번역기 목소리는 음악보다 크게' in html, '설명서: 목소리 증폭')

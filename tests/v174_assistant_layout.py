@@ -80,7 +80,9 @@ def func_src(src, name):
 
 
 AI_MK = block('<div class="promodal" id="aiModal"', '<!-- ==== v136 📋 주문표')
-ROW = block('<div id="aiTripRowV174">', '<!-- v174: v168 버튼 2개')
+ROW = block('<div id="aiTripRowV174">', '</div>')
+# v180: 맨 위 큰 3칸 (🎥 라이브 · 🛫 공항 혼잡도 · 🪪 입국심사 한꺼번에 보기)
+TOP = block('<div id="aiPhotoGrid" class="v178liveonly v180core">', '</div>')
 ENTRY_B = block('<!-- ==== v174 🛂 입국심사 (PRO)', '<!-- ==== /v174 🛂 입국심사 ==== -->')
 STAY_B = block('<!-- ==== v174 🏨 숙소 · 항공권 (PRO)', '<!-- ==== /v174 🏨 숙소 · 항공권 ==== -->')
 VIEW_MK = block('<!-- ==== v171 🪪 전체화면 좌우 스와이프 서류 뷰어', '<!-- ==== /v171 🪪 전체화면 스와이프 서류 뷰어 ==== -->')
@@ -111,41 +113,41 @@ print('v174 검사 —', path)
 # ======================================================================
 # ① 여행비서 첫 줄~4번 아이콘
 # ======================================================================
-print('\n[① 여행비서 첫 줄~4번 아이콘]')
-i0 = ROW.find('id="hubViewerBtn"')
-i1 = ROW.find('id="hubEntryBtn"')
-i2 = ROW.find('id="hubStayBtn"')
+print('\n[① 여행비서 첫 줄~4번 아이콘 — v180 Bento]')
+i0 = ROW.find('id="hubEntryBtn"')
+i1 = ROW.find('id="hubStayBtn"')
+i2 = ROW.find('id="hubVaultBtn"')
 i3 = ROW.find('id="hubLastTrainBtn"')
-i4 = ROW.find('id="hubPlacesBtn"')
-check('row_block', len(ROW) > 800 and 'id="aiTripRowV174"' in AI_MK, '%d 바이트' % len(ROW))
-check('row_order', all(x >= 0 for x in [i0, i1, i2, i3, i4]) and i0 < i1 < i2 < i3 < i4,
-      '① 한꺼번에 보기 → ② 입국심사 → ③ 숙소·항공권 → ④ 숙소 막차 | 주변 맛집')
-check('lab_viewer', 'id="hubViewerBtn"' in ROW and '🪪 입국심사 한꺼번에 보기' in ROW, '🪪 입국심사 한꺼번에 보기')
+check('row_block', len(ROW) > 600 and 'id="aiTripRowV174"' in AI_MK, '%d 바이트' % len(ROW))
+check('row_order', all(x >= 0 for x in [i0, i1, i2, i3]) and i0 < i1 < i2 < i3,
+      'v180: 🛂 전자입국신고 → 🏨 숙소·항공권 → 🔒 여권 정보 → 🚇 숙소 막차 (2×2)')
+check('top_core', len(TOP) > 400 and 'id="aiLiveBtn"' in TOP and 'id="hubAirportBtn"' in TOP
+      and 'id="hubViewerBtn"' in TOP, 'v180: 맨 위 큰 3칸 = 🎥 라이브 · 🛫 공항 · 🪪 입국심사')
+check('lab_viewer', 'id="hubViewerBtn"' in TOP and '입국심사 한꺼번에 보기' in TOP, '🪪 입국심사 한꺼번에 보기')
 check('lab_entry', 'id="hubEntryBtn"' in ROW and '>🛂 전자입국신고<' in ROW, 'v178: 🛂 전자입국신고')
 check('lab_stay', 'id="hubStayBtn"' in ROW and '🏨 숙소 · 항공권' in ROW, '🏨 숙소 · 항공권')
 check('lab_train', 'id="hubLastTrainBtn"' in ROW and '🚇 숙소 막차' in ROW, '🚇 숙소 막차')
-check('lab_places', 'id="hubPlacesBtn"' in ROW and '🍽️ 주변 맛집' in ROW, '🍽️ 주변 맛집')
-SPLIT = block('<div id="v174Split">', '</div>', ROW)
-check('split_half', 'id="v174Split"' in ROW and 'id="hubLastTrainBtn"' in SPLIT and 'id="hubPlacesBtn"' in SPLIT,
-      '4번 칸 반반 = 숙소 막차 | 주변 맛집')
-check('split_inside_cell', ROW.find('id="v174Split"') > i2 and ROW.find('id="v174Split"') < i3, '4번째 칸 안에 나란히')
-check('pro_badges', ROW.count('class="p168pro">PRO') == 5, 'PRO 배지 5개 (1·2·3번 + 4번 반반 둘)')
+check('lab_places', 'id="hubPlacesBtn"' in AI_MK and '🍽️ 주변 맛집' in AI_MK, '🍽️ 주변 맛집 (v180: 맨 아래 2×2)')
+check('split_half', 'id="v174Split"' not in ROW, 'v180: 반반 칸 없이 네 칸 2×2')
+check('split_inside_cell', AI_MK.find('id="hubPlacesBtn"') > AI_MK.find('id="aiTravelWalker"'),
+      '🍽️ 주변 맛집은 아래 여행 정보 격자로')
+check('pro_badges', ROW.count('class="p168pro">PRO') == 4, 'PRO 배지 4개 (네 칸)')
 check('row_below_top_tools', AI_MK.find('id="aiTripBtns"') < AI_MK.find('id="aiTripRowV174"')
       and AI_MK.find('id="aiTripRow2"') < AI_MK.find('id="aiTripRowV174"'),
       'v176: 메뉴판·바가지가 위, 이 격자는 그 아래')
-for bid, lab in [('hubVaultBtn', '🔒 서류 금고'), ('hubAirportBtn', ''),
+for bid, lab in [('hubVaultBtn', '🔒 여권 정보'),
                  ('hubWeatherBtn', ''), ('hubTipBtn', ''), ('hubChatBtn', ''), ('aiSosBtn', '')]:
     check('keep_' + bid, ('id="%s"' % bid) in AI_MK and AI_MK.find('id="%s"' % bid) > AI_MK.find('id="aiTripRowV174"'),
           lab + ' 아래에 유지')
-check('keep_vault_pro', 'id="hubVaultBtn"' in AI_MK and '🔒 서류 금고' in AI_MK and 'class="p168pro">PRO' in AI_MK,
-      '🔒 서류 금고 PRO 유지')
-check('row_v169_single', 'id="aiTripRowV169"' in ROW + AI_MK and AI_MK.count('id="hubVaultBtn"') == 1,
-      '금고 버튼 한 번만')
+check('keep_vault_pro', 'id="hubVaultBtn"' in AI_MK and '🔒 여권 정보' in AI_MK and 'class="p168pro">PRO' in AI_MK,
+      '🔒 여권 정보 PRO 유지 (v180 이름 변경)')
+check('row_v169_single', 'id="aiTripRowV169"' not in AI_MK and AI_MK.count('id="hubVaultBtn"') == 1,
+      '금고 버튼 한 번만 (한 칸짜리 줄은 2×2 로 합침)')
 check('no_dup_btns', all(AI_MK.count('id="%s"' % x) == 1 for x in
       ['hubViewerBtn', 'hubEntryBtn', 'hubStayBtn', 'hubLastTrainBtn', 'hubPlacesBtn', 'hubVaultBtn']),
       '버튼 id 중복 없음')
-check('css_row', '#aiTripRowV174{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in html
-      and '#v174Split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in html, '2열 격자 + 반반 칸 css')
+check('css_row', '#aiTripRowV174{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in html,
+      '2열 격자 css')
 
 # ======================================================================
 # ② 2번 입국심사 모달
@@ -282,7 +284,7 @@ KO_EXACT = {
 }
 for k, ko in KO_EXACT.items():
     check('i18n_ko_' + k, langs_of(k).get('ko', '').strip("'") == ko, ko)
-check('applier_v174', "sub('hubViewerBtn', '.p168lab', 'hubViewerBtn')" in html
+check('applier_v174', "sub('hubViewerBtn', '.aiglab', 'v180ViewLab')" in html
       and "sub('hubStayBtn', '.p168lab', 'hubStayBtn')" in html
       and "txt('stayTitle', 'stayTitle')" in html and "txt('stayHint', 'stayHint')" in html
       and "txt('entryHint', 'entryHint')" in html and "txt('vaultEntryDocCamBtn', 'v174EntryCamBtn')" in html,
@@ -471,10 +473,10 @@ check('run_lang_title', res['lang_title'] == '🏨 숙소 · 항공권', res['la
 # ⑦ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑦ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 179' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
-check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.7.9' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.9' in html, '여행 비서 하단 1.7.6')
+check('ver_code', 'versionCode = 180' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
+check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.8.0' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.8.0' in html, '여행 비서 하단 1.7.6')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 ok_js, bad = True, ''
 for s in scripts:

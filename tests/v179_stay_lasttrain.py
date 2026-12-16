@@ -2,7 +2,7 @@
 """v179 검사 — ① 🚇 숙소 막차 목적지 = 오늘의 숙소 자동 (수동 입력·📍 현재 위치를 숙소로 버튼 제거)
             ② 🏨 일차 탭 꾹 누르기(약 500~550ms 롱프레스) → 그 일차를 오늘의 숙소로 지정
                · 짧은 탭은 그대로 그 일차 보기 · 토스트 + 📌 오늘 배지 · 막차 창 열려 있으면 목적지 즉시 갱신
-            ③ versionCode 179 / versionName 1.7.9 동기화
+            ③ versionCode 179 / versionName 1.8.0 동기화
 
   python3 tests/v179_stay_lasttrain.py [index.html 경로]
 """
@@ -226,7 +226,7 @@ check('dict_v179_7langs', not bad, 'v179 문구 5개 × 7개 언어 ' + (', '.jo
 print('\n[②-b 🛬 리턴 티켓 · 출국심사 모드 · 공항 연동]')
 AP_MK = block('<div id="airportModal"', '<!-- ==== /v163 🛫 공항 혼잡도 ==== -->')
 ALL_MK = block('<div id="vaultAllModal"', '<!-- ==== /v169 🪪 입국·체크인 서류 한 번에 보기 ==== -->')
-AIR_MK = block('<button type="button" id="hubAirportBtn"', '</button>')
+AIR_MK = block('<button type="button" class="aigridbtn v180air" id="hubAirportBtn"', '</button>')
 check('mk_return_btn', 'id="airportReturnShotBtn"' in AP_MK and 'id="airportReturnInput"' in AP_MK
       and '🛬 리턴 티켓 등록' in AP_MK and 'id="airportShotBtn"' in AP_MK, '공항 혼잡도 창 — 🛬 리턴 티켓 등록 (출발 티켓 옆)')
 check('mk_mode_row', 'id="airportModeOutBtn"' in AP_MK and 'id="airportModeRetBtn"' in AP_MK
@@ -272,8 +272,8 @@ check('js_dep_congestion', 'v179DepOpenFmt' in func_src(JS_RET, 'v179AirportPain
 print('\n[②-c 🛫 공항 혼잡도 큰 칸 디자인]')
 check('air_mk_sub', 'class="v179apsub"' in AIR_MK and 'id="hubAirportSub"' in AIR_MK
       and '출발·도착 · 지연·게이트' in AIR_MK, '공항 버튼에 서브 라벨(출발·도착 · 지연·게이트)')
-check('air_mk_plane', '🛫' in AIR_MK and 'class="v176ico v176icoLg"' in AIR_MK
-      and 'hubline hubline1">공항<' in AIR_MK and 'hubline hubline2">혼잡도<' in AIR_MK, ' 🛫 큰 아이콘 + 공항/혼잡도 두 줄 유지')
+check('air_mk_plane', '🛫' in AIR_MK and 'class="aigicon"' in AIR_MK
+      and 'class="hubline1">공항<' in AIR_MK and 'class="hubline2">혼잡도<' in AIR_MK, ' 🛫 큰 아이콘 + 공항/혼잡도 두 줄 유지 (v180: 맨 위 3칸)')
 check('air_css_grad', 'linear-gradient(158deg,#38BDF8' in CSS179_AIR and '#1E3A8A' in CSS179_AIR
       and '#1D4ED8' in CSS179_AIR and 'border:2px solid' in CSS179_AIR, '스카이→네이비 그라데이션 + 테두리')
 check('air_css_big', 'font-size:24px' in CSS179_AIR and 'font-size:23px' in CSS179_AIR
@@ -994,12 +994,12 @@ check('run_apcode', res['f_apcode'] == ['ICN', 'BKK', 'BKK', 'ICN', 'XYZ', 'ICN'
 # ④ 버전 · 문법 · 동기화
 # =====================================================================
 print('\n[④ 버전 · 문법 · 동기화]')
-check('ver_code', 'versionCode = 179' in GRADLE, 'versionCode 179')
-check('ver_name', 'versionName = "1.7.9"' in GRADLE, 'versionName 1.7.9')
-check('ver_footer', '<div class="footver">June bee Version 1.7.9</div>' in html
-      and 'June bee Version 1.7.8' not in html, '푸터 1.7.9')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.7.9' in html, '여행비서 격자 버전 표기 1.7.9')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.7.9'" in html, 'appVersion 사전 1.7.9')
+check('ver_code', 'versionCode = 180' in GRADLE, 'versionCode 179')
+check('ver_name', 'versionName = "1.8.0"' in GRADLE, 'versionName 1.8.0')
+check('ver_footer', '<div class="footver">June bee Version 1.8.0</div>' in html
+      and 'June bee Version 1.7.8' not in html, '푸터 1.8.0')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.0' in html, '여행비서 격자 버전 표기 1.8.0')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.0'" in html, 'appVersion 사전 1.8.0')
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 bad_syn = 0
 for b in blocks_js:
