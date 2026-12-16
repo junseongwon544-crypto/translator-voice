@@ -3,6 +3,7 @@ package com.junseongwon.translatorvoice
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.Dialog
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ContentValues
@@ -11,6 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -38,11 +41,19 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.text.TextUtils
 import android.util.Base64
 import android.util.Log
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import android.webkit.ConsoleMessage
+import android.webkit.CookieManager
+import android.webkit.DownloadListener
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -75,8 +86,10 @@ import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -239,6 +252,10 @@ class MainActivity : Activity() {
         const val REQ_TAKE_PICTURE = 3002
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
+        const val REQ_ENTRY_PICK = 3005     // v176: 🛂 입국사이트 안의 파일 선택(여권 사진 등)
+        // v176: 입국사이트에서 내려받은 파일을 base64 data URL 로 페이지에 넘기는데,
+        //   너무 큰 파일(수십 MB PDF)은 WebView JS 문자열 한계에 걸리므로 12MB 넘으면 저장하지 않는다
+        const val MAX_ENTRY_FILE_BYTES = 12 * 1024 * 1024
         const val TAG = "TranslatorVoice"
         // v171: 🫧 플로팅 대기 아이콘 켜짐/꺼짐 (jb_ai_prefs 에 남는다)
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
@@ -917,6 +934,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        // v176: 앱을 닫을 때 입국심사 인앱 브라우저도 같이 정리한다
+        try { closeEntryWebView() } catch (e: Exception) { }
         super.onDestroy()
     }
 
@@ -988,6 +1007,10 @@ class MainActivity : Activity() {
             REQ_PICK_FILE -> {
                 val uri = if (resultCode == RESULT_OK) data?.data else null
                 finishFileChooser(if (uri != null) arrayOf(uri) else null)
+            }
+            REQ_ENTRY_PICK -> {
+                // v176: 🛂 입국사이트 안의 파일 선택 — 페이지 창이 아니라 인앱 브라우저로 돌려준다
+                finishEntryFilePicker(if (resultCode == RESULT_OK) data?.data else null)
             }
             REQ_ALBUM -> {
                 // v123: AI 도우미 🖼️ 앨범 — 고른 사진과 찍힌 위치를 페이지로 보낸다
@@ -1668,6 +1691,22 @@ class MainActivity : Activity() {
                     emit("intent", "kind" to "bluetooth", "ok" to false)
                 }
             }
+        }
+
+        /* ---- v176 🛂 입국심사 사이트 인앱 브라우저 ----
+           준 요청(2026-12-16): "입국심사 사이트도 앱 안에서 열리게 · QR·화면은 자동 저장"
+             · 앱(APK)에서는 외부 크롬 대신 앱 안 전용 WebView 로 연다 (웹 브라우저는 그대로 window.open)
+             · 상단 줄 = 제목 · 📸 이 화면 바로 저장 · ✕ 닫기
+             · 사이트에서 QR·PDF 를 내려받으면 DownloadListener 가 받아서 페이지로 넘긴다
+               → window.jb176EntryFileSaved(dataUrl, 파일명) → 입국심사 서류 칸에 자동 저장
+           돌려주는 값: 앱 안에서 열었는지 (false 면 페이지가 window.open 으로 넘어간다) */
+        @JavascriptInterface
+        fun openEntryWebView(url: String?, title: String?): Boolean {
+            val u = (url ?: "").trim()
+            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val t = (title ?: "").trim()
+            ui.post { showEntryWebView(u, t) }
+            return true
         }
 
         /** 페이지에서 만든 바깥 링크(구글 지도 길찾기 등)를 기기 앱으로 연다. */
@@ -3190,6 +3229,339 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "외부 링크 열기 실패 (${uri}): ${e.message}")
             false
+        }
+    }
+
+    // =====================================================================
+    //  v176 🛂 입국심사 사이트 인앱 브라우저
+    //   · 입국신고서 사이트를 외부 크롬이 아니라 앱 안 전용 WebView 로 연다
+    //   · 상단 줄 = 제목 · 📸 이 화면 바로 저장 · ✕ 닫기
+    //   · 사이트에서 QR·PDF 를 내려받으면 DownloadListener 가 받아 data URL 로 바꿔
+    //     페이지(window.jb176EntryFileSaved)로 넘긴다 → 입국심사 서류 칸에 자동 저장
+    // =====================================================================
+
+    private var entryDialog: Dialog? = null
+    private var entryWebView: WebView? = null
+    private var entryFileCallback: ValueCallback<Array<Uri>>? = null
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun showEntryWebView(url: String, title: String) {
+        try {
+            closeEntryWebView()
+            val dlg = Dialog(this)
+            dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            entryDialog = dlg
+
+            val root = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.WHITE)
+            }
+            val bar = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(8), dp(8), dp(8))
+                setBackgroundColor(Color.parseColor("#0F172A"))
+            }
+            fun barBtn(label: String, bg: Int, cb: () -> Unit): TextView = TextView(this).apply {
+                text = label
+                setTextColor(Color.WHITE)
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(9), dp(7), dp(9), dp(7))
+                setBackgroundColor(bg)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { cb() }
+            }
+            val head = TextView(this).apply {
+                text = if (title.isNotEmpty()) "🛂 $title" else "🛂 입국심사"
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(2), 0, dp(6), 0)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val wv = WebView(this)
+            entryWebView = wv
+            val st = wv.settings
+            st.javaScriptEnabled = true
+            st.domStorageEnabled = true             // 사이트 로그인 상태 유지
+            st.databaseEnabled = true
+            st.setSupportZoom(true)
+            st.builtInZoomControls = true
+            st.displayZoomControls = false
+            st.loadWithOverviewMode = true
+            st.useWideViewPort = true
+            st.javaScriptCanOpenWindowsAutomatically = true
+            st.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            // 사이트가 WebView 를 막는 경우가 있어 UA 의 '; wv' 표시만 지운다
+            try { st.userAgentString = (st.userAgentString ?: "").replace("; wv", "") } catch (e: Exception) { }
+            try {
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+            } catch (e: Exception) { }
+
+            val saveBtn = barBtn("📸 이 화면 바로 저장", Color.parseColor("#FF7B32")) {
+                entryCaptureScreen(wv)
+            }
+            val closeBtn = barBtn("✕ 닫기", Color.parseColor("#334155")) { closeEntryWebView() }
+            bar.addView(head)
+            bar.addView(saveBtn)
+            bar.addView(closeBtn)
+
+            wv.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val u = request?.url ?: return false
+                    val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
+                    // 안에서 계속 (로그인 · 캡챠 · 동의 화면 · QR 페이지)
+                    if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") return false
+                    // 카카오톡·전화·앱 열기 같은 바깥 앱 요청만 기기 앱으로 넘긴다
+                    return openExternal(u)
+                }
+
+                @Deprecated("API 24 미만 호출 — minSdk 24 라 위 함수만 쓴다")
+                override fun shouldOverrideUrlLoading(view: WebView?, u: String?): Boolean {
+                    val s = u ?: ""
+                    if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
+                    return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
+                }
+            }
+            wv.webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    callback: ValueCallback<Array<Uri>>?,
+                    params: FileChooserParams?
+                ): Boolean {
+                    if (callback == null) return false
+                    try { entryFileCallback?.onReceiveValue(null) } catch (e: Exception) { }
+                    entryFileCallback = callback
+                    return startEntryFilePicker()
+                }
+            }
+            wv.addJavascriptInterface(EntryBridge(), "JbEntryBridge")
+            // 사이트에서 QR 이미지 · PDF 를 누르면 여기로 들어온다
+            wv.setDownloadListener(DownloadListener { dUrl, _userAgent, contentDisposition, mimetype, _ ->
+                try {
+                    entryHandleDownload(dUrl ?: "", mimetype, contentDisposition)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "입국서류 내려받기 실패: ${t.message}")
+                }
+            })
+
+            root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            root.addView(wv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            dlg.setContentView(root)
+            dlg.setOnDismissListener {
+                try { entryWebView?.stopLoading() } catch (e: Exception) { }
+                try { entryWebView?.destroy() } catch (e: Exception) { }
+                entryWebView = null
+                entryDialog = null
+            }
+            dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            dlg.window?.setBackgroundDrawableResource(android.R.color.white)
+            dlg.show()
+            wv.loadUrl(url)
+        } catch (t: Throwable) {
+            Log.w(TAG, "입국심사 인앱 브라우저 열기 실패: ${t.message}")
+            // 앱 안에서 못 열면 예전처럼 외부 브라우저로 (사용자가 아무것도 못 하는 일이 없게)
+            try { openExternal(Uri.parse(url)) } catch (e2: Exception) { }
+        }
+    }
+
+    private fun closeEntryWebView() {
+        try { entryFileCallback?.onReceiveValue(null) } catch (e: Exception) { }
+        entryFileCallback = null
+        val wv = entryWebView
+        entryWebView = null
+        try { wv?.stopLoading() } catch (e: Exception) { }
+        try { wv?.destroy() } catch (e: Exception) { }
+        val dlg = entryDialog
+        entryDialog = null
+        try { dlg?.dismiss() } catch (e: Exception) { }
+    }
+
+    /** 입국사이트 안의 파일 선택(여권 사진 올리기 등) — 문서 선택기로 연다. */
+    private fun startEntryFilePicker(): Boolean {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(pick, "파일 선택"), REQ_ENTRY_PICK)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "입국사이트 파일 선택기 열기 실패: ${e.message}")
+            try { entryFileCallback?.onReceiveValue(null) } catch (e2: Exception) { }
+            entryFileCallback = null
+            false
+        }
+    }
+
+    private fun finishEntryFilePicker(uri: Uri?) {
+        val cb = entryFileCallback
+        entryFileCallback = null
+        try { cb?.onReceiveValue(if (uri != null) arrayOf(uri) else null) } catch (e: Exception) {
+            Log.w(TAG, "입국사이트 파일 콜백 오류: ${e.message}")
+        }
+    }
+
+    /** 📸 이 화면 바로 저장 — 지금 보이는 WebView 화면을 JPEG 으로 떠서 입국서류로 넘긴다. */
+    private fun entryCaptureScreen(wv: WebView) {
+        ui.post {
+            try {
+                val w = wv.width.coerceAtLeast(1)
+                val h = wv.height.coerceAtLeast(1)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                wv.draw(Canvas(bmp))
+                val out = ByteArrayOutputStream()
+                bmp.compress(Bitmap.CompressFormat.JPEG, 92, out)
+                bmp.recycle()
+                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                val name = "입국심사 화면 " + SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date()) + ".jpg"
+                entryDeliverFile("data:image/jpeg;base64,$b64", name)
+            } catch (t: Throwable) {
+                Log.w(TAG, "입국심사 화면 저장 실패: ${t.message}")
+                Toast.makeText(this, "화면을 저장하지 못했어요", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /**
+     * 사이트의 내려받기(data: · blob: · http) 를 가로채 data URL 로 바꿔 페이지에 넘긴다.
+     * data:/blob: 은 이미 페이지 안에 있는 자료라 그대로(blob 은 JS 로 읽어서) 넘긴다.
+     */
+    private fun entryHandleDownload(url: String, mimetype: String?, contentDisposition: String?) {
+        val u = url.trim()
+        if (u.isEmpty()) return
+        if (u.startsWith("data:")) {
+            entryDeliverFile(u, entryFileName(contentDisposition, mimetype, u))
+            return
+        }
+        if (u.startsWith("blob:")) {
+            val wv = entryWebView
+            if (wv == null) {
+                entryDeliverFile("", entryFileName(contentDisposition, mimetype, u))
+                return
+            }
+            val name = JSONObject.quote(entryFileName(contentDisposition, mimetype, u))
+            val js = "(function(){try{var u=" + JSONObject.quote(u) + ";var n=" + name + ";" +
+                "fetch(u).then(function(r){return r.blob();}).then(function(b){" +
+                "var fr=new FileReader();fr.onload=function(){try{JbEntryBridge.saved(String(fr.result||''),n);}catch(e){}};" +
+                "fr.onerror=function(){try{JbEntryBridge.saved('',n);}catch(e){}};fr.readAsDataURL(b);" +
+                "}).catch(function(){try{JbEntryBridge.saved('',n);}catch(e){}});" +
+                "}catch(e){try{JbEntryBridge.saved('','');}catch(e2){}}})()"
+            ui.post {
+                try { wv.evaluateJavascript(js, null) } catch (e: Exception) {
+                    Log.w(TAG, "blob 내려받기 읽기 실패: ${e.message}")
+                }
+            }
+            return
+        }
+        if (!u.startsWith("http://") && !u.startsWith("https://")) return
+        // http(s) — 앱이 직접 받아 data URL 로 바꾼다 (쿠키 포함 · 로그인 뒤 QR 다운로드)
+        val name = entryFileName(contentDisposition, mimetype, u)
+        Thread {
+            var bytes: ByteArray? = null
+            var mime = mimetype ?: ""
+            var fname = name
+            try {
+                val conn = URL(u).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = true
+                conn.connectTimeout = 20000
+                conn.readTimeout = 30000
+                try { CookieManager.getInstance().getCookie(u)?.let { conn.setRequestProperty("Cookie", it) } } catch (e: Exception) { }
+                try { conn.setRequestProperty("User-Agent", webView.settings.userAgentString ?: "Mozilla/5.0") } catch (e: Exception) { }
+                val ins: InputStream = conn.inputStream
+                val out = ByteArrayOutputStream()
+                ins.copyTo(out)
+                ins.close()
+                bytes = out.toByteArray()
+                if (mime.isEmpty()) mime = conn.contentType ?: ""
+                if (contentDisposition == null) fname = entryFileName(conn.getHeaderField("Content-Disposition"), mime, u)
+            } catch (t: Throwable) {
+                Log.w(TAG, "입국서류 내려받기 실패: ${t.message}")
+            }
+            val data = bytes
+            if (data == null || data.isEmpty()) {
+                entryDeliverFile("", fname)
+                return@Thread
+            }
+            if (data.size > MAX_ENTRY_FILE_BYTES) {
+                ui.post { Toast.makeText(this, "파일이 너무 커서 저장하지 못했어요", Toast.LENGTH_SHORT).show() }
+                return@Thread
+            }
+            val mm = if (mime.isEmpty() || mime.indexOf('/') < 0) "application/octet-stream" else mime
+            val b64 = Base64.encodeToString(data, Base64.NO_WRAP)
+            entryDeliverFile("data:$mm;base64,$b64", fname)
+        }.start()
+    }
+
+    /** 내려받기 이름 — Content-Disposition → 주소의 파일명 → 날짜 순으로 짓는다. */
+    private fun entryFileName(contentDisposition: String?, mimetype: String?, url: String): String {
+        var name = ""
+        val cd = contentDisposition ?: ""
+        if (cd.isNotEmpty()) {
+            val k = cd.indexOf("filename=", ignoreCase = true)
+            if (k >= 0) {
+                name = cd.substring(k + 9).trim()
+                if (name.startsWith("\"")) name = name.drop(1)
+                val q = name.indexOf('"')
+                if (q >= 0) name = name.substring(0, q)
+                val semi = name.indexOf(';')
+                if (semi >= 0) name = name.substring(0, semi)
+            }
+        }
+        if (name.isEmpty()) {
+            try {
+                val path = Uri.parse(url).lastPathSegment ?: ""
+                if (path.isNotEmpty() && !path.startsWith("blob")) name = path
+            } catch (e: Exception) { }
+        }
+        if (name.isEmpty()) name = "입국심사 QR " + SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date())
+        // 확장자가 없으면 MIME 으로 붙인다 (QR 은 대부분 png)
+        if (name.indexOf('.') < 0) {
+            val m = (mimetype ?: "").lowercase(Locale.ROOT)
+            name += when {
+                m.contains("pdf") -> ".pdf"
+                m.contains("jpeg") || m.contains("jpg") -> ".jpg"
+                m.contains("webp") -> ".webp"
+                m.contains("png") -> ".png"
+                else -> ".png"
+            }
+        }
+        return name
+    }
+
+    /** 받은 파일(또는 화면 캡처)을 페이지 입국심사 서류 칸으로 넘긴다. */
+    private fun entryDeliverFile(dataUrl: String, name: String) {
+        val d = dataUrl.trim()
+        val nm = name.trim()
+        if (d.isEmpty()) {
+            ui.post { Toast.makeText(this, "저장할 파일을 가져오지 못했어요", Toast.LENGTH_SHORT).show() }
+            return
+        }
+        ui.post {
+            try {
+                webView.evaluateJavascript(
+                    "window.jb176EntryFileSaved&&window.jb176EntryFileSaved(" +
+                        JSONObject.quote(d) + "," + JSONObject.quote(nm) + ")",
+                    null
+                )
+                Toast.makeText(this, "🛂 입국심사 서류에 저장했어요", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.w(TAG, "입국서류 페이지 전달 실패: ${e.message}")
+            }
+        }
+    }
+
+    /** blob: 을 페이지 JS 가 읽어 data URL 로 돌려줄 때 쓰는 다리. */
+    inner class EntryBridge {
+        @JavascriptInterface
+        fun saved(dataUrl: String?, name: String?) {
+            entryDeliverFile(dataUrl ?: "", name ?: "")
         }
     }
 

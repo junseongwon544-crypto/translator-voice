@@ -74,6 +74,7 @@ print('\n[① 정적 — 마크업 · 저장 키 · 공식 링크 · 잠금]')
 AI_MK = block('<div class="promodal" id="aiModal"', '<!-- ==== v136 📋 주문표')
 PRO_BLK = block("var JB168_LODG_KEY = 'jb168_lodging_v1'", '/* ==== /v168 PRO 3종 ==== */')
 ENTRY_MK = block('<div id="entryModal"', '<!-- ==== /v168 🛂 입국신고서 · 숙소복사 ==== -->')
+STAY_MK = block('<div id="stayModal"', '<!-- ==== /v174 🏨 숙소 · 항공권 ==== -->')
 LT_MK = block('<div id="lastTrainModal"', '<!-- ==== /v168 🚇 숙소 막차 ==== -->')
 IND_MK = block('<div id="indoorModal"', '<!-- ==== /v168 ⛈️ 비 올 때 실내 ==== -->')
 RAIN_MK = block('<button type="button" id="rainGlassBanner"', '</button>')
@@ -97,10 +98,14 @@ check('pref_keys', "'jb168_lodging_v1', 'jb168_lt_v1'" in html, 'SharedPreferenc
 check('pro_modal_list', '🛂 입국심사 :' in html and '🚇 숙소 막차' in html and '⛈️ 비 올 때 실내' in html,
       'Pro 요금제 안내 목록 (v174)')
 
-# 14 숙소 입력칸 + 복사 버튼 6개
-for fid in ['lodgName', 'lodgAddr', 'lodgPhone', 'lodgCheckin', 'lodgCheckout', 'lodgResv']:
-    check('entry_field_' + fid, ('id="%s"' % fid) in ENTRY_MK and ('data-copy="%s"' % fid) in ENTRY_MK, fid + ' + 📋 복사')
-check('entry_copy_count', ENTRY_MK.count('class="p168copy" data-copy=') == 6, '📋 복사 버튼 6개')
+# 14 v176: 입국심사 모달의 '내 숙소 정보 · 복사' 카드는 없어졌다 (📋 복사는 숙소 등록 칸 #v176HotelCopyRow 로 통합)
+check('entry_no_dup_card', 'id="vaultCardStayInfo"' not in STAY_MK and '내 숙소 정보 · 복사 <' not in STAY_MK
+      and 'id="entrySavedNote"' not in STAY_MK, '중복 숙소 정보·복사 카드 없음 (v176)')
+check('entry_no_lodg_fields', all(('id="%s"' % fid) not in ENTRY_MK for fid in
+      ['lodgName', 'lodgAddr', 'lodgPhone', 'lodgCheckin', 'lodgCheckout', 'lodgResv', 'entrySaveBtn']),
+      '입국심사 모달에 숙소 입력칸 없음')
+for cid in ['v176CopyName', 'v176CopyAddr', 'v176CopyPhone', 'v176CopyAll']:
+    check('hotel_copy_' + cid, ('id="%s"' % cid) in STAY_MK, cid + ' 숙소 등록 칸 안')
 
 # 14 공식 링크 9개국
 ENTRY_URLS = {
@@ -168,8 +173,8 @@ function mkEl(id){
   __els[id] = e; return e;
 }
 var __hiddenDefault = ['entryModal','lastTrainModal','indoorModal','rainGlassBanner','indoorFallback','weatherIndoorBtn','aiGlassBanner'];
-['hubEntryBtn','hubLastTrainBtn','entryCloseTop','entryCloseBtn','entryModal','entrySaveBtn','entryCountries','entryLinkBtn',
- 'lodgName','lodgAddr','lodgPhone','lodgCheckin','lodgCheckout','lodgResv','entrySavedNote','entryTip','entryTitle',
+['hubEntryBtn','hubLastTrainBtn','entryCloseTop','entryCloseBtn','entryModal','entryCountries','entryLinkBtn',
+ 'entryTip','entryTitle',
  'ltCloseTop','ltCloseBtn','lastTrainModal','ltSavePlaceBtn','ltUseHereBtn','ltGeoBtn','ltCitySel','ltCustomTime',
  'ltRouteBtn','ltTaxiBtn','ltPlace','ltPlaceNote','ltCountdown','ltSub','ltTravel','ltCityNote','ltTitle',
  'indoorCloseTop','indoorCloseBtn','indoorModal','indoorRefreshBtn','indoorWx','indoorWxSub','indoorList',
@@ -235,30 +240,28 @@ TEST_JS = r'''
 __gate.allow = true;
 out.entry_open = entryOpen();
 out.entry_modal = E('entryModal').hidden === false;
-E('lodgName').value = 'Grande Centre Point Sukhumvit 55';
-E('lodgAddr').value = '300 Sukhumvit Rd, Khlong Tan, Bangkok';
-E('lodgPhone').value = '+66 2 123 4567';
-E('lodgCheckin').value = '2027-03-10';
-E('lodgCheckout').value = '2027-03-14';
-E('lodgResv').value = 'ABC12345';
+/* v176: 숙소 · 항공권 카드가 저장한 숙소(jb168_lodging_v1)를, 입력 칸이 없는 입국심사 모달이 지우지 않는다 */
+v168LodgingSave({ name:'Grande Centre Point Sukhumvit 55', addr:'300 Sukhumvit Rd, Khlong Tan, Bangkok',
+                  phone:'+66 2 123 4567', checkin:'2027-03-10', checkout:'2027-03-14', resv:'ABC12345' });
+var keep0 = JSON.parse(localStorage.getItem('jb168_lodging_v1'));
 out.entry_saved = entrySaveForm(true);
 out.lodg_ls = JSON.parse(localStorage.getItem('jb168_lodging_v1'));
 out.prefs_has = __prefs.length > 0 && __prefs[__prefs.length - 1][0] === 'jb168_lodging_v1';
-out.copy_ok = entryCopyField('lodgName');
-out.copied = __copied[__copied.length - 1];
-out.copy_empty = entryCopyField('lodgName');
+out.lodg_kept = out.lodg_ls.name === keep0.name && out.lodg_ls.addr === keep0.addr
+  && out.lodg_ls.phone === keep0.phone && out.lodg_ls.resv === keep0.resv;
+entryClose();
+out.lodg_after_close = JSON.parse(localStorage.getItem('jb168_lodging_v1')).addr === keep0.addr;
 entryCc = 'JP'; entryCountryPaint();
 out.entry_countries_html = E('entryCountries').innerHTML;
 out.entry_tip = E('entryTip').textContent;
 entryOpenLink('JP');
 out.opened_url = __opened[__opened.length - 1];
 out.country_count = ENTRY_COUNTRIES.length;
-/* 같은 주소면 좌표 유지 · 주소가 바뀌면 좌표 지움 */
+/* v176: 입력 칸이 없어진 뒤에도 좌표·주소를 담은 저장값이 그대로 살아 있다 (숙소 막차가 쓰는 값) */
 var d0 = JSON.parse(localStorage.getItem('jb168_lodging_v1')); d0.lat = 13.7; d0.lon = 100.6; v168LodgingSave(d0);
-E('lodgAddr').value = d0.addr; var d1 = entrySaveForm(true);
+var d1 = entrySaveForm(true);
 out.keep_coord = d1.lat === 13.7 && d1.lon === 100.6;
-E('lodgAddr').value = 'New Address 123'; var d2 = entrySaveForm(true);
-out.changed_no_coord = d2.lat == null && d2.lon == null;
+out.changed_no_coord = d1.addr === d0.addr;
 /* 잠금 */
 E('entryModal').hidden = true; __gate.allow = false;
 out.entry_blocked = entryOpen();
@@ -372,12 +375,11 @@ check('run_entry_save', res['entry_saved'] and dd['name'] == 'Grande Centre Poin
       and dd['checkin'] == '2027-03-10' and dd['checkout'] == '2027-03-14' and dd['resv'] == 'ABC12345',
       '숙소 6필드 저장')
 check('run_entry_persist', res['prefs_has'] is True, 'localStorage + SharedPreferences(jb168_lodging_v1)')
-check('run_entry_copy', res['copy_ok'] is True and res['copied'] == 'Grande Centre Point Sukhumvit 55', '📋 1탭 복사')
 check('run_entry_countries', res['country_count'] == 9 and res['entry_countries_html'].count('data-cc=') == 9
       and 'TDAC' in res['entry_countries_html'] and 'Visit Japan' in res['entry_tip'], '9개국 · 팁 갱신')
 check('run_entry_link', res['opened_url'] == 'https://vjw-lp.digital.go.jp/', res['opened_url'])
 check('run_entry_coord', res['keep_coord'] is True and res['changed_no_coord'] is True,
-      '같은 주소 좌표 유지 · 주소 변경 시 좌표 초기화')
+      '좌표·주소 저장값 그대로 (v176 입력 칸 없음)')
 check('run_entry_gate', res['entry_blocked'] is False and res['entry_blocked_modal'] is True
       and res['entry_blocked_call'] == 'entry', '30일 뒤 PRO 잠금')
 

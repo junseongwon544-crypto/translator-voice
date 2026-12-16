@@ -10,7 +10,7 @@
   · 여행비서 기본이면 부팅 직후 여행비서(#aiModal)가 첫 화면
   · 여행비서 화면의 🎙️ 번역기로 버튼(#v175ToTranslator) · 닫기 · 왼쪽 스와이프로 번역기 복귀
   · 설정에서 고르면 지금 화면도 즉시 전환
-  · 7개 국어 i18n · 공지 v175 카드 · versionCode 175 / versionName 1.7.5
+  · 7개 국어 i18n · 공지 v175 카드 · versionCode 175 / versionName 1.7.6
 
   python3 tests/v175_home_switch_pro.py [index.html 경로]
 """
@@ -339,12 +339,12 @@ check('run_boot_timer', res['boot_timer'] is True, '부팅 예약 타이머 0ms'
 # ⑥ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 175' in GRADLE and 'versionCode = 174' not in GRADLE, 'versionCode 175')
-check('ver_name', 'versionName = "1.7.5"' in GRADLE, 'versionName 1.7.5')
-check('ver_footer', 'June bee Version 1.7.5' in html and 'June bee Version 1.7.4' not in html, '하단 1.7.5')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.5' in html, '여행 비서 하단 1.7.5')
-check('ver_appdict', "appVersion:{ko:'June bee Version 1.7.5'" in html, 'appVersion 1.7.5')
-check('ver_marker', "version: '1.7.5'" in html, 'window.jb172 version 1.7.5')
+check('ver_code', 'versionCode = 176' in GRADLE and 'versionCode = 174' not in GRADLE, 'versionCode 175')
+check('ver_name', 'versionName = "1.7.6"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.6' in html and 'June bee Version 1.7.4' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.6' in html, '여행 비서 하단 1.7.6')
+check('ver_appdict', "appVersion:{ko:'June bee Version 1.7.6'" in html, 'appVersion 1.7.6')
+check('ver_marker', "version: '1.7.6'" in html, 'window.jb172 version 1.7.6')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)

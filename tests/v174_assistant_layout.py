@@ -80,7 +80,7 @@ def func_src(src, name):
 
 
 AI_MK = block('<div class="promodal" id="aiModal"', '<!-- ==== v136 📋 주문표')
-ROW = block('<div id="aiTripRowV174">', '<!-- ==== v152 여행 비서 첫 화면')
+ROW = block('<div id="aiTripRowV174">', '<!-- v174: v168 버튼 2개')
 ENTRY_B = block('<!-- ==== v174 🛂 입국심사 (PRO)', '<!-- ==== /v174 🛂 입국심사 ==== -->')
 STAY_B = block('<!-- ==== v174 🏨 숙소 · 항공권 (PRO)', '<!-- ==== /v174 🏨 숙소 · 항공권 ==== -->')
 VIEW_MK = block('<!-- ==== v171 🪪 전체화면 좌우 스와이프 서류 뷰어', '<!-- ==== /v171 🪪 전체화면 스와이프 서류 뷰어 ==== -->')
@@ -130,10 +130,10 @@ check('split_half', 'id="v174Split"' in ROW and 'id="hubLastTrainBtn"' in SPLIT 
       '4번 칸 반반 = 숙소 막차 | 주변 맛집')
 check('split_inside_cell', ROW.find('id="v174Split"') > i2 and ROW.find('id="v174Split"') < i3, '4번째 칸 안에 나란히')
 check('pro_badges', ROW.count('class="p168pro">PRO') == 5, 'PRO 배지 5개 (1·2·3번 + 4번 반반 둘)')
-check('row_first', 0 <= AI_MK.find('id="aiTripRowV174"') < AI_MK.find('id="aiTripBtns"')
-      and AI_MK.find('id="aiTripRowV174"') < AI_MK.find('id="aiPhotoGrid"')
-      and AI_MK.find('id="aiTripRowV174"') < AI_MK.find('id="aiTripRow2"'), '첫 줄 = v174 격자')
-for bid, lab in [('hubVaultBtn', '🔒 서류 금고'), ('hubAirportBtn', ''), ('aiLedgerBtn', '지출'),
+check('row_below_top_tools', AI_MK.find('id="aiTripBtns"') < AI_MK.find('id="aiTripRowV174"')
+      and AI_MK.find('id="aiTripRow2"') < AI_MK.find('id="aiTripRowV174"'),
+      'v176: 메뉴판·바가지가 위, 이 격자는 그 아래')
+for bid, lab in [('hubVaultBtn', '🔒 서류 금고'), ('hubAirportBtn', ''),
                  ('hubWeatherBtn', ''), ('hubTipBtn', ''), ('hubChatBtn', ''), ('aiSosBtn', '')]:
     check('keep_' + bid, ('id="%s"' % bid) in AI_MK and AI_MK.find('id="%s"' % bid) > AI_MK.find('id="aiTripRowV174"'),
           lab + ' 아래에 유지')
@@ -195,8 +195,9 @@ check('stay_hotel_tabs', 'id="vaultDayTabs"' in STAY_B and 'id="vaultHotelAddBtn
 check('stay_hotel_photo', 'id="vaultDayPhotoBtn">📷 사진 등록 (바우처·아고다 캡처)<' in STAY_B
       and 'id="vaultDayPhotoInput"' in STAY_B and 'id="vaultHVoucherInput"' in STAY_B, '숙소 사진 AI 등록')
 check('stay_today', 'id="vaultToday"' in STAY_B and 'id="vaultTodayHead"' in STAY_B, '오늘의 숙소 (자동 연동)')
-check('stay_copy_card', 'id="vaultCardStayInfo"' in STAY_B and 'id="lodgName"' in STAY_B and 'id="entrySaveBtn"' in STAY_B,
-      '내 숙소 정보 · 복사 유지')
+check('stay_copy_in_card', 'id="vaultCardStayInfo"' not in STAY_B and 'id="v176HotelCopyRow"' in STAY_B
+      and all(('id="%s"' % x) in STAY_B for x in ['v176CopyName', 'v176CopyAddr', 'v176CopyPhone', 'v176CopyAll']),
+      'v176: 중복 카드 삭제 · 복사는 숙소 등록 칸 안')
 check('stay_wired_hotel_tabs', 'function v171DayAdd(' in html and 'function v171DayDel(' in html
       and 'c = 3' in func_src(html, 'v171DayCount'), '1·2·3일차 기본 + 추가 · 🗑️ 삭제')
 check('stay_today_links', all(x in func_src(html, 'v169TodayHtml') for x in
@@ -470,10 +471,10 @@ check('run_lang_title', res['lang_title'] == '🏨 숙소 · 항공권', res['la
 # ⑦ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑦ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 175' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
-check('ver_name', 'versionName = "1.7.5"' in GRADLE, 'versionName 1.7.5')
-check('ver_footer', 'June bee Version 1.7.5' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.5')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.7.5' in html, '여행 비서 하단 1.7.5')
+check('ver_code', 'versionCode = 176' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
+check('ver_name', 'versionName = "1.7.6"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.7.6' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.7.6' in html, '여행 비서 하단 1.7.6')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 ok_js, bad = True, ''
 for s in scripts:
