@@ -199,12 +199,12 @@ NEW = {
     'mapRouteGpsBtn': ('ko', '🚕 지금 위치 → 목적지'),
     'mapRouteTripBtn': ('ko', '🗺️ 오늘 동선 → 목적지'),
     'mapRouteSumF': ('ko', '🗺️ 오늘 동선 {n}곳 · {d} 이동'),
-    'mapRouteBadgeF': ('ko', '🚕 {d} · 약 {t}분'),
+    'mapRouteBadgeF': ('ko', '🚕 {d} · {t}분'),
     'mapRouteWait': ('ko', '📍 위치 확인 중'),
     'mapRouteWaitFail': ('ko', '📍 위치 확인 중 · 목적지 좌표 기준'),
     'mapDistFarF': ('ko', '🚕 너무 멀어서 길 경로는 지도에 그리지 않아요 · 직선 {d} · 목적지 위치만 보여 드려요'),
-    'mapDistSubRoadF': ('ko', '🚕 도로 약 {r} · 택시 약 {t}분 · 출발: 지금 내 위치'),
-    'mapDistSubRoadTripF': ('ko', '🚕 도로 약 {r} · 택시 약 {t}분 · 출발: 오늘 동선 마지막 지점'),
+    'mapDistSubRoadF': ('ko', '🚕 도로 {r} · 택시 약 {t}분 · 출발: 지금 내 위치'),
+    'mapDistSubRoadTripF': ('ko', '🚕 도로 {r} · 택시 약 {t}분 · 출발: 오늘 동선 마지막 지점'),
 }
 for key, (_, ko) in NEW.items():
     ent = block('    %s:{' % key, '},', I18N_BLK.find('    %s:{' % key))
@@ -490,7 +490,7 @@ check('run_gps_map', res['gps_for'].startswith('https://maps.google.com/maps?sad
       and res['gps_frame_hidden'] is True, '경로 지도를 펴고 구글 지도는 접는다 (%s)' % res['gps_for'])
 check('run_gps_main', res['gps_main'].startswith('직선 약 '), res['gps_main'])
 check('run_gps_sub', res['gps_sub'].startswith('도로 약 ') and '내 위치' in res['gps_sub'], res['gps_sub'])
-check('run_gps_badge', '약 ' in res['gps_badge'] and '분' in res['gps_badge']
+check('run_gps_badge', 'km' in res['gps_badge'] and '분' in res['gps_badge']
       and res['gps_badge_hidden'] is False, res['gps_badge'])
 check('run_gps_trip_line', res['gps_trip_line'].startswith('오늘 동선 2곳')
       and res['gps_trip_hidden'] is False, res['gps_trip_line'])
