@@ -3795,40 +3795,21 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v177: 인식기를 걸기 직전 잠깐 소리 스트림을 0 으로 — 구글 인식기의 '띠' 소리를 지운다.
-     *  · 자동 대화 모드(setAutoQuiet(true))일 때만, 그리고 읽어 주는 중에는 절대 건드리지 않는다
-     *  · BEEP_MUTE_MS(700ms) 뒤에 원래 음량으로 스스로 되돌린다 — 사용자가 맞춰 둔 음량은 그대로 남는다
+     * v191: 자동 대화 모드의 인식기 '띠' 소리 억제 — 이제 **미디어 음량을 전혀 건드리지 않는다**.
+     *
+     *  제보(2026-12-17): "소리가 음소거됐다가 켜졌다가 반복이야"
+     *    v177 은 인식기를 걸 때마다 STREAM_MUSIC 을 0 으로 내렸다가 BEEP_MUTE_MS(700ms) 뒤 되돌렸다.
+     *    그 700ms 동안 폰·차량 블루투스의 음악까지 통째로 음소거됐다 켜졌다 반복했다.
+     *
+     *  → v191 부터는 아무 것도 하지 않는다 (음량 무변경 · 예약된 복구도 없음).
+     *    이 함수를 부르는 자리(인식기 시작·재시작)와 옛 시험이 이 이름을 그대로 보므로 남겨 둔다.
      */
+    @Suppress("UNUSED_PARAMETER")
     private fun quietRecognizerBeep() {
-        if (!autoQuiet || ttsBusy) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        try {
-            if (!beepMuted) {
-                beepSaved.clear()
-                for (s in BEEP_STREAMS) {
-                    try {
-                        beepSaved[s] = am.getStreamVolume(s)
-                    } catch (e: Exception) {
-                        // 무시
-                    }
-                }
-                beepMuted = true
-            }
-            for (s in BEEP_STREAMS) {
-                try {
-                    am.setStreamVolume(s, 0, 0)
-                } catch (e: Exception) {
-                    // 무시
-                }
-            }
-            ui.removeCallbacks(beepRestore)
-            ui.postDelayed(beepRestore, BEEP_MUTE_MS)
-        } catch (e: Exception) {
-            Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
-        }
+        // v191: 음량을 0 으로 내리는 동작을 없앴다 — 음소거↔소리 반복 현상 제거. 아무 것도 하지 않는다.
     }
 
-    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (실패해도 앱은 그대로) */
+    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (v191: 내린 적이 없으므로 그냥 돌아간다) */
     private fun restoreBeepVolumes() {
         try {
             ui.removeCallbacks(beepRestore)

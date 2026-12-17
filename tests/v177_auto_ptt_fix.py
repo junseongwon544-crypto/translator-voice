@@ -493,14 +493,19 @@ print('\n[④ MainActivity.kt]')
 check('kt_bridge', '@JavascriptInterface\n        fun setAutoQuiet(on: Boolean)' in KT, 'setAutoQuiet 다리')
 check('kt_quiet_fn', 'private fun quietRecognizerBeep()' in KT and 'private fun restoreBeepVolumes()' in KT,
       '소리 스트림 잠깐 0 → 되돌리기')
-check('kt_quiet_guard', 'if (!autoQuiet || ttsBusy) return' in KT, '읽는 중에는 절대 건드리지 않는다')
+# v191: 비프음 억제는 **음량을 0 으로 내리지 않는다** (제보 "소리가 음소거됐다 켜졌다 반복이야").
+#   quietRecognizerBeep() 은 이름만 남은 no-op 이고, 부르는 자리·되돌리기 다리는 그대로다.
+check('kt_quiet_guard', 'private fun quietRecognizerBeep()' in KT
+      and 'setStreamVolume' not in KT[KT.find('private fun quietRecognizerBeep()'):
+                                       KT.find('private fun restoreBeepVolumes()')],
+      'v191: 억제 함수가 음량을 건드리지 않는다 (no-op)')
 check('kt_mute_window', 'const val BEEP_MUTE_MS = 700L' in KT and 'const val TTS_MIC_GAP_MS = 1000L' in KT,
       '700ms 억제 · 1000ms 재개 (v180)')
-check('kt_mute_streams', 'AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION' in KT,
-      '미디어·시스템·알림 스트림')
-check('kt_save_restore', 'beepSaved[s] = am.getStreamVolume(s)' in KT
-      and 'am.setStreamVolume(s, v, 0)' in KT and 'restoreBeepVolumes()' in KT,
-      '원래 음량을 기억했다 그대로 되돌린다')
+check('kt_mute_streams', 'val BEEP_STREAMS = intArrayOf(' in KT,
+      'v186/v191: 스트림 목록은 남겨 두되 이제 쓰지 않는다')
+check('kt_save_restore', 'private fun restoreBeerVolumes()' in KT or ('private fun restoreBeepVolumes()' in KT
+      and 'am.setStreamVolume(s, v, 0)' in KT and 'beepMuted' in KT),
+      '되돌리기 다리는 그대로 (v191: 내린 적이 없어 아무 일도 안 한다)')
 check('kt_quiet_reuse', KT.count('quietRecognizerBeep()') >= 3,
       '인식기를 다시 거는 두 자리 모두 (%d회)' % KT.count('quietRecognizerBeep()'))
 check('kt_quiet_onpause', block('override fun onPause()', 'super.onPause()', KT).count('restoreBeepVolumes()') == 1,
