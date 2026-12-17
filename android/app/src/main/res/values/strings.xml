@@ -16,6 +16,8 @@
     <!-- v181: 바탕화면 위 미니 번역 팝업 카드 -->
     <string name="widget_mini_title">🐝 June bee 미니 번역</string>
     <string name="widget_mini_close">✕ 닫기</string>
+    <string name="widget_mini_cam_btn">📸 카메라 번역</string>
+    <string name="widget_mini_pick_lang">🗣️ 언어 고르기</string>
     <string name="widget_mini_listening">🎤 듣는 중…</string>
     <string name="widget_mini_translating">⏳ 번역 중…</string>
     <string name="widget_mini_ready">🎤 언어 버튼을 눌러 말하세요</string>

@@ -58,6 +58,16 @@ class FloatingBubbleService : Service() {
         var running: Boolean = false
             private set
 
+        /**
+         * v185: 사용자가 아이콘을 '이번만' 껐다는 표시 (프로세스 안에서만 산다).
+         *   · 꾹 눌러 끄기 · 화면 밖으로 끌어 빼기 · 닫기 영역에 놓기 → true
+         *   · MainActivity.syncFloatingBubble 은 이 값이 true 면 다시 띄우지 않는다
+         *     (예전에는 화면을 옮겼다 돌아오면 설정 값이 켜져 있어 아이콘이 되살아났다)
+         *   · 앱에서 🫧 플로팅 대기 아이콘을 직접 켤 때(setFloatingBubbleEnabled(true))만 false 로 되돌린다
+         */
+        @Volatile
+        var dismissedForSession: Boolean = false
+
         fun canDraw(ctx: Context): Boolean {
             return try {
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx)
@@ -452,6 +462,7 @@ class FloatingBubbleService : Service() {
             // 무시
         }
         hideOffConfirm()
+        dismissedForSession = true
         stopSelf()
     }
 
@@ -587,6 +598,7 @@ class FloatingBubbleService : Service() {
                     val out = cx < -margin || cx > screenW + margin || cy < -margin || cy > screenH + margin
                     val dropInsideClose = ev.rawX >= closeLeft && ev.rawX <= closeRight && ev.rawY >= closeTop && ev.rawY <= closeBottom
                     if (out || dropInsideClose) {
+                        dismissedForSession = true
                         stopSelf()
                         return true
                     }

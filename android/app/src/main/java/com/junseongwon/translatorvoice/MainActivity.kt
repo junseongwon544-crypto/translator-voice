@@ -157,6 +157,11 @@ class MainActivity : Activity() {
     private var pendingWidgetAirport = false // 아직 페이지에 넘기지 못한 공항 요청
     private var widgetAirportSent = 0        // 늦게 도착한 예전 요청을 버리기 위한 번호
 
+    // ---- v185: 📸 위젯 미니 팝업 '카메라 번역' ----
+    //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
+    private var pendingWidgetCamera = false  // 아직 페이지에 넘기지 못한 카메라 번역 요청
+    private var widgetCameraSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
+
     // ---- TTS ----
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -536,6 +541,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverWidgetMic() }, 600)
                 // v166: 위젯에서 넘어온 ✈️ 공항 · 비행기 요청도 곹 전한다
                 ui.postDelayed({ deliverWidgetAirport() }, 650)
+                // v185: 미니 팝업의 📸 카메라 번역 요청
+                ui.postDelayed({ deliverWidgetCamera() }, 650)
             }
 
             /**
@@ -870,6 +877,14 @@ class MainActivity : Activity() {
     private fun widgetAirportFromIntent(intent: Intent?) {
         if (intent == null) return
         val act = try { intent.getStringExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION) } catch (e: Exception) { null }
+        // v185: 📸 카메라 번역 요청은 따로 처리한다
+        if (act == QuickTranslateWidget.WIDGET_ACTION_CAMERA) {
+            pendingWidgetCamera = true
+            try { intent.removeExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION) } catch (e: Exception) { }
+            Log.i(TAG, "위젯 카메라 번역 요청 (pageLoaded=$pageLoaded)")
+            if (pageLoaded) deliverWidgetCamera()
+            return
+        }
         if (act != QuickTranslateWidget.WIDGET_ACTION_AIRPORT) return
         pendingWidgetAirport = true
         try {
@@ -879,6 +894,27 @@ class MainActivity : Activity() {
         }
         Log.i(TAG, "위젯 공항·비행기 요청 (pageLoaded=$pageLoaded)")
         if (pageLoaded) deliverWidgetAirport()
+    }
+
+    /** v185: 페이지 부팅 뒤 window.jbWidgetAction('camera') 를 불러 📸 카메라 번역을 바로 연다 */
+    private fun deliverWidgetCamera() {
+        if (!pendingWidgetCamera) return
+        pendingWidgetCamera = false
+        val token = ++widgetCameraSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jbWidgetAction === 'function'){ window.jbWidgetAction('camera'); return 'ok'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != widgetCameraSent) return@evaluateJavascript
+                Log.i(TAG, "위젯 카메라 번역 전달: $r")
+                if (r != null && r.contains("no") && !pendingWidgetCamera) {
+                    pendingWidgetCamera = true
+                    ui.postDelayed({ deliverWidgetCamera() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "위젯 카메라 번역 전달 실패: ${t.message}")
+        }
     }
 
     /** 페이지 부팅 뒤 window.jbWidgetOpenAirport() 를 부른다 (없으면 조금 뒤 한 번 더) */
@@ -1007,6 +1043,11 @@ class MainActivity : Activity() {
             // v178: 플로팅 대기 아이콘은 기본이 켜짐 — 사용자가 끄면 그 값(false)을 그대로 따른다
             val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
             val can = FloatingBubbleService.canDraw(this)
+            // v185: 사용자가 아이콘을 이번만 껐으면(dismissedForSession) 화면을 옮겼다 돌아와도 다시 띄우지 않는다
+            if (FloatingBubbleService.dismissedForSession) {
+                if (FloatingBubbleService.running) FloatingBubbleService.stop(this)
+                return
+            }
             if (want && can) {
                 if (!FloatingBubbleService.running) FloatingBubbleService.start(this)
             } else if (!want && FloatingBubbleService.running) {
@@ -1912,6 +1953,19 @@ class MainActivity : Activity() {
         }
 
         /**
+         * v185: 미니 번역 팝업에서 언어를 바꿨는지 앱이 확인한다 —
+         * {"leftLabel":"🇰🇷 한국어","rightLabel":"🇹🇭 ไทย","leftCode":"ko","rightCode":"th","stamp":1797...}
+         * 페이지는 stamp 가 마지막으로 반영한 값보다 새로울 때만 언어를 따라간다.
+         */
+        @JavascriptInterface
+        fun getWidgetLangs(): String = try {
+            QuickTranslateWidget.widgetLangsJson(this@MainActivity)
+        } catch (e: Exception) {
+            Log.w(TAG, "getWidgetLangs: ${e.message}")
+            "{}"
+        }
+
+        /**
          * v181: 앱에서 번역이 끝나면 위젯 카드에 최근 원문·번역문을 함께 보여 준다.
          * 페이지 v165WidgetRecent → AND.updateWidgetRecent(src, tgt, srcLabel, tgtLabel).
          */
@@ -2091,6 +2145,8 @@ class MainActivity : Activity() {
                     FloatingBubbleService.stop(this@MainActivity)
                     return false
                 }
+                // v185: 사용자가 직접 켰으니 '이번만 껐음' 표시를 풀고 다시 띄운다
+                FloatingBubbleService.dismissedForSession = false
                 if (!FloatingBubbleService.canDraw(this@MainActivity)) {
                     // SYSTEM_ALERT_WINDOW — 다른 앱 위에 표시 권한이 없다: 설정 화면을 열고,
                     // 사용자가 허용하고 돌아오면 onResume → syncFloatingBubble() 이 서비스를 켠다

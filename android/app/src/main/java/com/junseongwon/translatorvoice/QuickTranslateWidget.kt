@@ -64,6 +64,9 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** ✈️ 공항 · 비행기 버튼이 쓰는 액션 */
         const val ACTION_OPEN_AIRPORT = "com.junseongwon.translatorvoice.action.OPEN_AIRPORT"
 
+        /** v185: 미니 팝업의 📸 카메라 번역 버튼이 넘기는 값 — MainActivity 가 카메라 번역을 바로 연다 */
+        const val WIDGET_ACTION_CAMERA = "camera"
+
         /** v181: 미니 번역 팝업 카드(WidgetMiniTranslateActivity)가 읽는 extra — "left" / "right" */
         const val EXTRA_MINI_SIDE = "widget_mic_side"
 
@@ -73,6 +76,9 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** v181: 버튼 이름표와 함께 저장하는 언어 코드 (ko / en / th …) */
         const val KEY_LEFT_CODE = "left_code"
         const val KEY_RIGHT_CODE = "right_code"
+        /** v185: 미니 팝업에서 언어를 바꾼 시각 — 앱이 켜질 때 이 값이 더 새로우면 위젯 언어를 따라간다 */
+        const val KEY_LANG_STAMP = "lang_stamp"
+
         /** v181: 위젯 카드에 위아래로 같이 보여 줄 최근 번역 (원문 · 번역문 · 각 언어 이름표) */
         const val KEY_RECENT_SRC = "recent_src"
         const val KEY_RECENT_TGT = "recent_tgt"
@@ -214,6 +220,45 @@ class QuickTranslateWidget : AppWidgetProvider() {
                 // 저장이 안 돼도 기본 언어 코드로 계속 동작한다
             }
             refresh(context)
+        }
+
+        /**
+         * v185: 미니 번역 팝업(WidgetMiniTranslateActivity)에서 언어를 바꿨을 때 —
+         * 버튼 이름표와 언어 코드를 앱과 같은 칸(KEY_LEFT/KEY_RIGHT/KEY_*_CODE)에 그대로 적고
+         * 바뀐 시각(KEY_LANG_STAMP)을 남긴다. 메인 앱은 이 시각을 보고 위젯 언어를 따라간다.
+         */
+        fun saveMiniLangs(context: Context, leftLabel: String?, rightLabel: String?, leftCode: String?, rightCode: String?) {
+            try {
+                val ed = prefs(context).edit()
+                val l = (leftLabel ?: "").trim()
+                val r = (rightLabel ?: "").trim()
+                val lc = (leftCode ?: "").trim()
+                val rc = (rightCode ?: "").trim()
+                if (l.isNotEmpty()) ed.putString(KEY_LEFT, l)
+                if (r.isNotEmpty()) ed.putString(KEY_RIGHT, r)
+                if (lc.isNotEmpty()) ed.putString(KEY_LEFT_CODE, lc)
+                if (rc.isNotEmpty()) ed.putString(KEY_RIGHT_CODE, rc)
+                ed.putLong(KEY_LANG_STAMP, System.currentTimeMillis())
+                ed.apply()
+            } catch (e: Exception) {
+                // 저장이 안 돼도 팝업은 그대로 동작한다
+            }
+            refresh(context)
+        }
+
+        /** v185: 지금 위젯이 쓰는 언어 네 가지를 JSON 으로 — 앱(JsBridge.getWidgetLangs)이 읽어 간다 */
+        fun widgetLangsJson(context: Context): String {
+            return try {
+                val o = org.json.JSONObject()
+                o.put("leftLabel", leftLabel(context))
+                o.put("rightLabel", rightLabel(context))
+                o.put("leftCode", leftCode(context))
+                o.put("rightCode", rightCode(context))
+                o.put("stamp", prefs(context).getLong(KEY_LANG_STAMP, 0L))
+                o.toString()
+            } catch (e: Exception) {
+                "{}"
+            }
         }
 
         /** v181: 미니 팝업에서 번역이 끝나면 최근 원문·번역문을 저장해 위젯 카드에 함께 보여 준다 */
