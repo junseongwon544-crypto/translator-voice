@@ -11,6 +11,7 @@
      타일을 짧게 누르면 주소 복사·택시·지도·막차·사진 바꾸기, 꾹 누르면 오늘의 숙소로
 
   python3 tests/v194_insets_overlay_lasttrain_qr.py [index.html 경로]
+  ※ v195 에서 ⑥ 의 '듣는 동안 음량 0' 은 없앴다 (음량 무변경) — 그 자리는 v195 검사가 이어받는다.
 """
 import json
 import os
@@ -253,24 +254,23 @@ check('js: 사진 바꾸기 = 바우처 사진 갈아 넣기', "v169PickFile('va
 
 
 # ======================================================================
-# ⑥ 자동모드 '띠리띡' — 듣는 동안 계속 억제 (삼성 OneUI 늦은 시작음·끝음)
+# ⑥ v195: 음량을 아예 건드리지 않는다 (v194 의 '듣는 동안 계속 0' 은 준 제보로 없앴다)
 # ======================================================================
-print('\n[⑥ 자동모드 비프음 — 듣는 동안 계속 0]')
+print('\n[⑥ 음량 무변경 — 미디어·알림·벨소리 어느 스트림도 건드리지 않는다]')
 QUIET = fun_src(KT_TXT, 'quietRecognizerBeep')
-check('kt: 억제는 자동모드에서만', 'if (!autoQuiet || ttsBusy) return' in QUIET)
-check('kt: 음악 재생 중엔 안 건드림', 'if (am.isMusicActive) return' in QUIET)
-check('kt: STREAM_MUSIC 을 0 으로', 'am.setStreamVolume(s, 0, 0)' in QUIET)
-check('kt: v194 — 350ms 타이머로 되돌리지 않는다', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' not in QUIET)
-check('kt: 예약된 되돌리기를 취소만 한다', 'ui.removeCallbacks(beepRestore)' in QUIET)
+check('kt: quietRecognizerBeep 은 no-op', QUIET != '' and 'setStreamVolume' not in QUIET
+      and 'getStreamVolume' not in QUIET and 'isMusicActive' not in QUIET)
+check('kt: 어디서도 음량을 내리거나 읽지 않는다',
+      'setStreamVolume' not in KT_TXT and 'getStreamVolume' not in KT_TXT)
+check('kt: 되돌리기 함수·상태가 없다',
+      'restoreBeepVolumes' not in KT_TXT and 'beepMuted' not in KT_TXT and 'restoreMutedMusic' not in KT_TXT
+      and 'musicMutedForAuto' not in KT_TXT and 'savedMusicVolume' not in KT_TXT)
+check('kt: 스트림 목록·억제 시간 상수도 없다',
+      'BEEP_STREAMS' not in KT_TXT and 'BEEP_MUTE_MS' not in KT_TXT)
 SPEAK = fun_src(KT_TXT, 'doSpeak')
-check('kt: 읽기 전에 음량 복구', 'restoreBeepVolumes()' in SPEAK
-      and SPEAK.find('restoreBeepVolumes()') < SPEAK.find('tts?.speak(') if 'tts?.speak(' in SPEAK else 'restoreBeepVolumes()' in SPEAK)
-check('kt: stopListening · cancelListening 에서 복구', 'restoreBeepVolumes()' in fun_src(KT_TXT, 'stopListening')
-      and 'restoreBeepVolumes()' in fun_src(KT_TXT, 'cancelListening'))
-check('kt: setAutoQuiet(false) 에서 복구', 'restoreBeepVolumes()' in fun_src(KT_TXT, 'setAutoQuiet'))
-check('kt: onPause · onDestroy 에서 복구',
-      'restoreBeepVolumes()' in KT_TXT[KT_TXT.find('override fun onPause()'):KT_TXT.find('override fun onPause()') + 2500]
-      and 'restoreBeepVolumes()' in KT_TXT[KT_TXT.find('override fun onDestroy()'):KT_TXT.find('override fun onDestroy()') + 2500])
+check('kt: doSpeak 은 음량을 먼저 되돌리지 않는다', 'restoreBeepVolumes' not in SPEAK)
+check('kt: 인식기 거는 자리마다 no-op 을 그대로 부른다', KT_TXT.count('quietRecognizerBeep()') >= 4,
+      '%d회' % KT_TXT.count('quietRecognizerBeep()'))
 
 
 # ======================================================================
@@ -278,14 +278,14 @@ check('kt: onPause · onDestroy 에서 복구',
 # ======================================================================
 print('\n[⑦ TTS 에코 — 단어 겹치면 에코]')
 check('kt: 에코 창 6초', 'const val TTS_ECHO_WINDOW_MS = 6000L' in KT_TXT)
-check('kt: 읽던 중 손누름 900ms', 'const val TTS_TAP_FLUSH_MS = 900L' in KT_TXT)
+check('kt: 읽던 중 손누름 1.1초', 'const val TTS_MANUAL_GAP_MS = 1100L' in KT_TXT)
 check('kt: 낱말 목록 · ttsEchoWords', 'private fun ttsEchoWordList(' in KT_TXT
       and 'ttsEchoWords = ttsEchoWordList(text)' in KT_TXT)
 ECHO_KT = fun_src(KT_TXT, 'ttsEchoCheck')
 check('kt: 단어 3개 이상 겹치면 에코', 'hit >= 3 && ratio >= 0.5' in ECHO_KT)
 check('kt: 단어 비교를 판정에 넣었다', 'ttsEchoWordList(text)' in ECHO_KT and 'saidWords.contains(w)' in ECHO_KT)
 check('js: 에코 창 6초', 'var V180_ECHO_MS = 6000;' in html)
-check('js: 읽던 중 잔향 대기 900ms', 'var V177_STOP_GAP_MS = 900;' in html)
+check('js: 읽던 중 잔향 대기 1.1초', 'var V177_STOP_GAP_MS = 1100;' in html)
 check('js: 낱말 겹침 함수', 'function v194EchoWords(' in html and 'function v194WordOverlap(' in html)
 CHECK_JS = func_src(html, 'v180IsTtsEcho')
 check('js: v180IsTtsEcho 가 단어 겹침을 본다', 'v194WordOverlap(q, v177SpokeText)' in CHECK_JS
@@ -296,9 +296,9 @@ check('js: v180IsTtsEcho 가 단어 겹침을 본다', 'v194WordOverlap(q, v177S
 # ⑧ 버전 · 파일 동기화 · 공지 · 문법
 # ======================================================================
 print('\n[⑧ 버전 · 동기화 · 공지 · 문법]')
-check('versionCode 194', re.search(r'versionCode\s*=\s*194\b', GRADLE_TXT) is not None)
-check('versionName 1.9.4', 'versionName = "1.9.4"' in GRADLE_TXT)
-check('화면 버전 1.9.4', 'June bee Version 1.9.4' in html and 'June bee Version 1.9.3' not in html)
+check('versionCode 195', re.search(r'versionCode\s*=\s*195\b', GRADLE_TXT) is not None)
+check('versionName 1.9.5', 'versionName = "1.9.5"' in GRADLE_TXT)
+check('화면 버전 1.9.5', 'June bee Version 1.9.5' in html and 'June bee Version 1.9.4' not in html)
 if os.path.exists(ASSETS):
     same = open(ASSETS, 'rb').read() == open(path, 'rb').read()
     check('bytes_same', same, 'index.html = assets/index.html')
@@ -308,10 +308,14 @@ else:
 NOTICE = block("noticeBody:{ko:", "noticeIdle:", html) or block("noticeBody:{ko:", "noticeClose:", html)
 V194_CARDS = html.count('✨ June bee v194')
 check('공지: v194 카드 7개 국어', V194_CARDS >= 7, '%d개' % V194_CARDS)
+V195_CARDS = html.count('✨ June bee v195')
+check('공지: v195 카드 7개 국어', V195_CARDS >= 7, '%d개' % V195_CARDS)
 check('공지: v193 카드도 남아 있다', html.count('✨ June bee v193') >= 7, '%d개' % html.count('✨ June bee v193'))
 for kw in ['다른 앱 위에 표시', 'QR', '숙소 막차', '오늘의 숙소']:
     check('공지 문구: %s' % kw, kw in html)
 check('공지: 7개 국어 모두 v194', all(('✨ June bee v194 %s' % w) in html for w in
+      ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']))
+check('공지: 7개 국어 모두 v195', all(('✨ June bee v195 %s' % w) in html for w in
       ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']))
 
 blocks = re.findall(r'<script>(.*?)</script>', html, re.S)

@@ -207,9 +207,8 @@ class MainActivity : Activity() {
     @Volatile private var ttsEchoWords: List<String> = emptyList()   // v194: 그 문장의 단어 (겹치면 에코)
     @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
     private var listenReqSeq = 0                     // 듣기 요청 번호 — 늦게 도착한 시작을 버린다
-    private var beepMuted = false
-    private val beepSaved = HashMap<Int, Int>()
-    private val beepRestore = Runnable { restoreBeepVolumes() }
+    // v195: 음량을 0 으로 내렸다 되돌리던 상태 변수는 모두 없앴다.
+    //   준 제보(2026-12-18): "소리가 음소거됐다 켜졌다 반복해" → 미디어 음량은 아예 건드리지 않는다.
 
     // ---- v159: 🎙️ 오프라인 음성 녹음기 ----
     //  준 요청(2026-12-16): "낙서장이랑 녹음기 넣자" → filesDir/voice_recs/rec_YYYYMMDD_HHmmss.m4a
@@ -336,11 +335,7 @@ class MainActivity : Activity() {
         const val SR_REUSE_MS = 90L
         // v188: 같은 인식기를 그대로 다시 걸 때의 간격 — 0 에 가깝게 두어 마이크가 꺼진 틈을 없앤다
         const val SR_RESUME_MS = 30L
-        // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
-        // v192: 700 → 350ms — startListening() 의 '띠' 를 덮을 만큼만 내렸다 바로 되돌린다 (음악이 끊겨 들리지 않게)
-        // v194: 이제는 타이머로 되돌리지 않는다 (삼성의 늦은 시작음·5~9초 끝음을 덮으려고 듣는 동안 계속 0)
-        //   — 값은 기록으로만 남겨 둔다 (v192 검사가 이 상수를 본다)
-        const val BEEP_MUTE_MS = 350L
+        // v195: 인식기 '띠' 를 덮으려고 두던 억제 시간 상수도 없앴다 — 음량을 건드리지 않는다
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
         //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
         const val TTS_MIC_GAP_MS = 1000L
@@ -354,15 +349,12 @@ class MainActivity : Activity() {
         const val TTS_ECHO_MIN_LEN = 4
         // v192: 읽던 문장의 앞부분 조각("I love" ⊂ "I love you so much")을 에코로 보는 시간 · 손누름 뒤 스피커 배출 대기
         const val TTS_ECHO_FRAG_MS = 2000L
-        // v194: 450 → 900 — 읽던 중에 🔒 켜놓기·누르고 말하기를 누르면 스피커 배출이 더 길다
-        const val TTS_TAP_FLUSH_MS = 900L
-        // v177: 비프음이 섞여 들리는 스트림 (인식기의 '⯀' 소리) — 자동 대화에서 잠깐 0 으로 내려 지운다
-        // v186 제보(샤오미 MIUI): 알림(STREAM_NOTIFICATION)·벨소리(STREAM_RING) 스트림을 0 으로 내렸다
-        //   되돌리면 MIUI 가 이를 '링거 모드 변경'으로 보고 5초마다 "무음 모드 꺼짐 ⯀" 배너를 띄웠다.
-        //   → 미디어 스트림 하나만 내린다 (알림·벨소리·시스템 스트림은 건드리지 않는다)
-        val BEEP_STREAMS = intArrayOf(
-            AudioManager.STREAM_MUSIC
-        )
+        // v195: 900 → 1100 — 손으로 누른 듣기도 읽기 뒤 1.1초는 반드시 쉰다 (0ms 로 열지 않는다)
+        //   제보(2026-12-18): "수동일 때 마이크가 스피커 소리를 먹어요" — 읽던 목소리·잔향이 마이크에 들어왔다
+        const val TTS_MANUAL_GAP_MS = 1100L
+        // v195: 음량을 내리던 스트림 목록도 없앴다.
+        //   v186 은 MIUI 에서 알림·벨소리 스트림을 0 으로 내려 "무음 모드 꺼짐" 배너가 뜨던 것을 미디어 하나로 줄였고,
+        //   v195 는 그 하나마저 없애 미디어·알림·벨소리 어느 스트림도 건드리지 않는다 (준 제보 2026-12-18).
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
@@ -377,10 +369,7 @@ class MainActivity : Activity() {
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
         const val KEY_OVERLAY_PROMPTED = "overlay_prompted_v194"
-        // v194: 자동 대화 모드에서 미디어 음량을 0 으로 내려 둔 채 앱이 강제 종료되면
-        //   폰이 무음인 채로 남는다 — 다음 실행 때 되돌리기 위해 기억해 둔다
-        const val KEY_BEEP_MUTED = "beep_muted_v194"
-        const val KEY_BEEP_SAVED_VOL = "beep_saved_music_vol"
+        // v195: 음량을 내려 두지 않으므로 '되돌리기용으로 적어 두던' 설정 값도 없앴다
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -523,8 +512,6 @@ class MainActivity : Activity() {
 
         // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
         installCrashLog()
-        // v194: 지난번에 내려 둔 미디어 음량이 있으면 되돌린다 (그 세션에서 앱이 강제로 죽었을 때)
-        restoreBeepVolumesOnBoot()
         // v189: 동작 기록의 첫 줄 — 이 줄이 없으면 앱이 아예 새로 뜬 것이다 (프로세스가 통째로 죽었다는 뜻)
         jbTrace("onCreate v=" + appVersionLabel() + " saved=" + (savedInstanceState != null))
 
@@ -1432,9 +1419,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "onPause tts stop: ${e.message}")
         }
-        // v177: 화면을 벗어나면 읽기 상태를 내리고, 비프음 때문에 내려 둔 음량도 바로 되돌린다
+        // v177: 화면을 벗어나면 읽기 상태를 내린다 (v195: 음량은 건드리지 않으므로 되돌릴 것도 없다)
         ttsBusy = false
-        restoreBeepVolumes()
         try {
             webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
         } catch (e: Exception) {
@@ -1457,8 +1443,6 @@ class MainActivity : Activity() {
         srGeneration++
         bridgeProbeToken++
         pageLoaded = false
-        // v177: 비프음 억제로 내려 둔 음량을 반드시 되돌린다 (앱을 닫아도 제 음량으로)
-        restoreBeepVolumes()
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -2891,9 +2875,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setAutoQuiet(on: Boolean) {
             autoQuiet = on
-            if (!on) {
-                ui.post { restoreBeepVolumes() }
-            }
+            // v195: 음량을 내려 두지 않으므로 되돌릴 것도 없다 (미디어 음량 무변경)
         }
 
         /** 사진 글자 인식 (ML Kit). 결과는 ocr 이벤트로 블록별 글자·좌표 JSON 을 보낸다. */
@@ -3098,14 +3080,18 @@ class MainActivity : Activity() {
          *  제보(2026-12-17): "켜놓기 누르고 바로 말했는데 앞말이 잘려요"
          *   · 읽기가 끝난 뒤 1초(TTS_MIC_GAP_MS)는 스피커 잔향을 막는 대기 시간이다.
          *     그런데 손으로 누른 경우에도 그 1초를 기다려서 마이크가 늦게 열렸고, 그 사이 말한 앞말이 사라졌다.
-         *   · 손으로 누른 시작은 그 대기(ttsEndedAt·ttsBusy)를 지우고 바로 연다.
-         *     읽고 있던 소리는 페이지가 이미 stopSpeaking 으로 끊었다 (에코는 ttsEchoCheck 가 다시 걸러 낸다).
+         *
+         *  v195: 그래서 v188 은 손누름이면 읽기 시각(ttsEndedAt)을 0 으로 지워 **곧바로** 마이크를 열었다.
+         *   그랬더니 정반대 문제가 났다 — 준 제보(2026-12-18): "수동일 때 마이크가 스피커 소리를 먹어요".
+         *   읽던 목소리·잔향이 아직 스피커·이어폰에 남아 있는데 마이크가 열려 그 소리를 받아 적었다.
+         *   → 이제 손누름도 읽기 시각을 지우지 않는다. beginListen 이 읽기가 끝난 뒤
+         *     TTS_MANUAL_GAP_MS(1.1초)를 채운 뒤에 마이크를 연다 (에코 판정도 그대로 산다).
          */
         @JavascriptInterface
         fun startListeningTap(langTag: String, continuous: Boolean, interim: Boolean) {
             listenReqSeq++
             val seq = listenReqSeq
-            clearTtsEchoBlock()
+            // v195: 예전처럼 읽기 시각을 지우는 함수를 먼저 부르지 않는다 — 지우면 0ms 에 마이크가 열린다
             ui.post {
                 if (seq != listenReqSeq) return@post
                 beginListen(langTag, continuing = continuous, wantInterim = interim, userTap = true)
@@ -3116,8 +3102,6 @@ class MainActivity : Activity() {
         fun stopListening() {
             // v177: 아직 걸리지 않은(읽기 뒤로 미뤄 둔) 듣기 요청은 여기서 버린다
             listenReqSeq++
-            // v194: 자동 대화 모드에서 듣는 동안 0 으로 두었던 미디어 음량을 되돌린다
-            try { restoreBeepVolumes() } catch (e: Exception) { }
             ui.post {
                 val ws = speech
                 if (ws != null && ws.isRunning) {
@@ -3135,8 +3119,6 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun cancelListening() {
             listenReqSeq++
-            // v194: 자동 대화 모드에서 듣는 동안 0 으로 두었던 미디어 음량을 되돌린다
-            try { restoreBeepVolumes() } catch (e: Exception) { }
             ui.post {
                 srGeneration++
                 try {
@@ -3923,106 +3905,26 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v194: 지난 세션에서 자동 대화 모드로 음량을 내려 둔 채 앱이 죽었으면 원래대로 돌린다. */
-    private fun restoreBeepVolumesOnBoot() {
-        try {
-            if (!aiPrefs.getBoolean(KEY_BEEP_MUTED, false)) return
-            val saved = aiPrefs.getInt(KEY_BEEP_SAVED_VOL, -1)
-            aiPrefs.edit().putBoolean(KEY_BEEP_MUTED, false).remove(KEY_BEEP_SAVED_VOL).apply()
-            if (saved <= 0) return
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-            // 지금도 0 이면(그 세션의 결과) 되돌린다 — 사용자가 직접 조절해 둔 값은 건드리지 않는다
-            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, saved, 0)
-                Log.i(TAG, "v194: 지난 세션의 비프음 억제 음량을 되돌림 ($saved)")
-            }
-        } catch (t: Throwable) {
-            Log.w(TAG, "지난 음량 되돌리기 실패: ${t.message}")
-        }
-    }
-
     /**
-     * v192: 자동 대화 모드의 인식기 '띠' 소리 억제 — **음악을 듣고 있지 않을 때만** 미디어 음량을 내린다.
+     * v195: 자동 대화 모드의 인식기 '띠' 소리 억제 — **이제 아무것도 하지 않는다 (no-op)**.
      *
-     *  v191 은 제보("소리가 음소거됐다가 켜졌다가 반복이야") 때문에 이 함수를 no-op 으로 만들었다.
-     *  그랬더니 자동 대화 모드에서 startListening() 마다 '띠리띡' 소리가 다시 났다
-     *  (제보 2026-12-18: "자동모드에서 마이크가 계속 켜졌다 꺼졋다 해서 띠리 띡 띠리 띡 소리가 계속나").
+     *  지나온 길
+     *   · v177: 인식기를 걸기 직전 미디어 음량을 잠깐 0 으로 내렸다 되돌려 '띠' 소리를 지웠다
+     *   · v191: "소리가 음소거됐다 켜졌다 반복해" 제보 → no-op
+     *   · v192·v194: 삼성의 늦은 시작음·5~9초 끝음까지 덮으려고 듣는 동안 내내 0 으로 두었다
+     *   · v195: 준 제보(2026-12-18) "음량이 바뀌어요 / 음악이 끊겨요" → **음량을 아예 건드리지 않는다**
      *
-     *  → v192: 다시 내리되 세 가지를 지킨다
-     *    ① 자동 대화 모드(autoQuiet)에서만, 읽어 주는 중(ttsBusy)에는 절대 건드리지 않는다
-     *    ② 사용자가 음악을 듣고 있으면(am.isMusicActive) 건드리지 않는다 — 음악이 끊겨 들리던 원인
-     *    ③ 내리는 시간을 700ms → BEEP_MUTE_MS(350ms) 로 줄여 '띠' 만 덮는다
+     *  왜: 미디어 음량은 폰 전체의 소리다. 앱이 잠깐 내리면 사용자가 듣던 음악·영상이 끊기거나 작아지고,
+     *      되돌리는 순간 '음소거가 풀렸다'는 배너까지 뜬다(MIUI). 인식기의 '띠' 소리는 감수하고,
+     *      에코는 ttsEchoCheck(6초·단어 겹침)와 화면의 에코 필터(v180·v194)가 막는다.
      *
-     *  → v194 준 제보(영상 1000031958 — 삼성 OneUI 갤럭시): 그래도 4.2초 · 13.3~13.8초 · 18.7~19.2초에
-     *    '띠리띡' 이 남았다. 두 가지 때문이었다
-     *      ① 삼성은 startListening() 뒤 400~800ms 사이에 **늦게** 시작음을 낸다 — 350ms 뒤에 소리를
-     *         되돌리면 그 늦은 소리가 그대로 들린다
-     *      ② 삼성은 EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS 를 무시하고 5~9초에 스스로 시간을
-     *         끊으며 **끝음**을 낸다 — 그때는 beepMuted 가 이미 false 라 그 소리도 그대로 들린다
-     *    → 자동 대화 모드로 듣는 **동안 내내** STREAM_MUSIC 을 0 으로 두고, 350ms 타이머로 되돌리지 않는다.
-     *      되돌리는 곳은 ①읽기 시작(doSpeak) ②setAutoQuiet(false) ③stopListening ④onPause ⑤onDestroy 뿐이다.
-     *      (듣는 동안 음악은 autoQuiet 에서 이미 멈춰 있으므로 화면은 소리 없이 조용하다 — v177 정책 그대로)
+     *  · 부르는 자리는 그대로 둔다 (인식기를 거는 자리마다 한 줄) — 다시 필요해지면 여기만 고치면 된다.
      */
     private fun quietRecognizerBeep() {
-        if (!autoQuiet || ttsBusy) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        // 음악·영상이 흐르는 중이면 미디어 음량을 건드리지 않는다 (음악이 끊겨 들리면 안 된다)
-        try {
-            if (am.isMusicActive) return
-        } catch (e: Exception) {
-            return
-        }
-        try {
-            if (!beepMuted) {
-                beepSaved.clear()
-                for (s in BEEP_STREAMS) {
-                    beepSaved[s] = am.getStreamVolume(s)
-                }
-                for (s in BEEP_STREAMS) {
-                    am.setStreamVolume(s, 0, 0)
-                }
-                beepMuted = true
-                // v194: 앱이 이 상태로 강제 종료되더라도 다음 실행에 되돌릴 수 있게 적어 둔다
-                try {
-                    aiPrefs.edit()
-                        .putBoolean(KEY_BEEP_MUTED, true)
-                        .putInt(KEY_BEEP_SAVED_VOL, beepSaved[AudioManager.STREAM_MUSIC] ?: -1)
-                        .apply()
-                } catch (eP: Exception) { }
-            }
-            // v194: 350ms 타이머로 되돌리지 않는다 — 듣는 세션 내내 0 으로 둔다
-            //   (삼성의 늦은 시작음과 5~9초 끝음까지 덮으려면 그때까지 내려 두어야 한다)
-            ui.removeCallbacks(beepRestore)
-        } catch (e: Exception) {
-            Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
-        }
-    }
-
-    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (v192: autoQuiet 일 때만 · 음악이 없을 때만 내린다) */
-    private fun restoreBeepVolumes() {
-        try {
-            ui.removeCallbacks(beepRestore)
-        } catch (e: Exception) {
-            // 무시
-        }
-        if (!beepMuted) return
-        beepMuted = false
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        for ((s, v) in beepSaved) {
-            try {
-                am.setStreamVolume(s, v, 0)
-            } catch (e: Exception) {
-                // 무시
-            }
-        }
-        beepSaved.clear()
-        try { aiPrefs.edit().putBoolean(KEY_BEEP_MUTED, false).remove(KEY_BEEP_SAVED_VOL).apply() } catch (e: Exception) { }
+        // v195: 음량을 건드리지 않는다 (미디어·알림·벨소리 스트림 모두 그대로)
     }
 
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
-        // v194: 읽어 줄 때는 내려 두었던 미디어 음량을 **먼저** 되돌린다
-        //   (자동 대화 모드에서 듣는 동안 0 으로 두었으므로 그대로 읽으면 소리가 나지 않는다)
-        try { restoreBeepVolumes() } catch (e: Exception) { }
         // v177: 읽는 동안은 마이크를 닫아 둔다 — 스피커 소리를 다시 먹어 두 번 말하지 않게
         startTtsSession()
         val engine = tts
@@ -4085,34 +3987,32 @@ class MainActivity : Activity() {
             emit("srError", "code" to "not-allowed", "message" to "permission")
             return
         }
-        // v188: 손으로 마이크 버튼을 눌렀다면 읽기 잔향 대기(1초)를 기다리지 않는다 — 앞말을 먹지 않게
-        // v192: 단, '읽던 소리가 아직 스피커·이어폰에 남아 있는' 순간이면 그 자리에서 열지 않는다
-        //   제보(2026-12-17 화면 녹화): "I love you so much" 를 읽는 중에 🔒 켜놓기를 누르자 마이크가
-        //   0ms 에 열려 스피커가 흘려보내던 그 소리를 "I love" 로 받아 적었다 → 짧은 배출 시간만 기다린다
-        val tapRecentTts = userTap && (ttsBusy || (ttsEndedAt > 0L &&
-                SystemClock.uptimeMillis() - ttsEndedAt < TTS_TAP_FLUSH_MS))
-        if (userTap && !tapRecentTts) clearTtsEchoBlock()
-        // v189: 자동 대화 모드는 읽기가 끝난 그 자리에서 마이크를 다시 연다 (1초 쉬지 않는다) —
-        //   매 문장 '마이크 꺼짐' 구간이 길어 말이 사라지고 표시가 깜빡이던 원인
-        //   (에코는 ttsEchoCheck·v180IsTtsEcho 가 방금 읽은 문장과 비교해 걸러 낸다)
-        // v177: 읽어 주는 중이거나 읽은 직후 잔향이면 그만큼 기다렸다가 듣기를 건다 (스피커 에코 차단)
-        //  · v180: 읽는 중에는 절대 열지 않는다 — 250ms 씩 최대 10초까지 다시 본다
-        //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
-        //  · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
+        // v195: 손으로 누른 듣기도 '읽기 뒤 대기'를 건너뛰지 않는다.
+        //   v188 은 손누름이면 읽기 시각(ttsEndedAt)을 지워 곧바로 열었는데, 그 순간 스피커·이어폰에는
+        //   읽던 소리가 남아 있어 마이크가 그 소리를 그대로 받아 적었다 (준 제보 2026-12-18).
+        //   → 읽기가 끝난 뒤 TTS_MANUAL_GAP_MS(1.1초)가 지나야 연다.
         val seq = listenReqSeq
-        if (!userTap && ttsBusy) {
-            if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
+        val sinceTts = if (ttsEndedAt > 0L) SystemClock.uptimeMillis() - ttsEndedAt else Long.MAX_VALUE
+        val tapRecentTts = userTap && (ttsBusy || sinceTts < TTS_MANUAL_GAP_MS)
+        // v177·v180: 읽어 주는 중에는 어떤 경우에도 마이크를 열지 않는다 — 250ms 씩 최대 10초까지 다시 본다
+        //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
+        //    · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
+        if (ttsBusy) {
+            if (tries >= 40) return
             ui.postDelayed({
-                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
+                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1, userTap)
             }, 250L)
             return
         }
+        // v189: 자동 대화 모드는 읽기가 끝난 그 자리에서 마이크를 다시 연다 (1초 쉬지 않는다) —
+        //   매 문장 '마이크 꺼짐' 구간이 길어 말이 사라지고 표시가 깜빡이던 원인
+        //   (에코는 ttsEchoCheck·v180IsTtsEcho 가 방금 읽은 문장과 비교해 걸러 낸다)
+        // v195: 손누름은 0ms 로 열지 않는다 — 읽기 잔향 1.1초를 반드시 채운 뒤 연다
         val gapLeft = when {
-            // v192: 읽던 소리를 끊은 직후의 손누름 — 0ms 가 아니라 스피커가 비워질 만큼(450ms)만 기다린다
-            tapRecentTts -> if (ttsBusy || ttsEndedAt <= 0L) TTS_TAP_FLUSH_MS
-                           else (TTS_TAP_FLUSH_MS - (SystemClock.uptimeMillis() - ttsEndedAt)).coerceAtLeast(0L)
-            userTap || (continuing && autoQuiet) -> 0L
-            else -> TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+            tapRecentTts -> (TTS_MANUAL_GAP_MS - sinceTts).coerceIn(0L, TTS_MANUAL_GAP_MS)
+            userTap -> 0L
+            continuing && autoQuiet -> 0L
+            else -> TTS_MIC_GAP_MS - sinceTts
         }
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({
@@ -4608,16 +4508,6 @@ class MainActivity : Activity() {
         ttsBusy = false
         ttsEndedAt = SystemClock.uptimeMillis()
         ttsEchoAt = ttsEndedAt          // v180: 이 순간부터 3.5초 동안은 방금 읽은 문장을 에코로 본다
-    }
-
-    /**
-     * v188: 손으로 마이크 버튼을 눌렀을 때 읽기 잔향 대기를 지운다.
-     *  · ttsBusy=false · ttsEndedAt=0 → beginListen 이 1초를 기다리지 않고 바로 마이크를 연다
-     *  · 에코 판별(ttsEchoAt·ttsEchoText)은 그대로 둔다 — 방금 읽은 문장이 되돌아오면 여전히 버린다
-     */
-    private fun clearTtsEchoBlock() {
-        ttsBusy = false
-        ttsEndedAt = 0L
     }
 
     /** v180: 에코 판별용 정규화 — 공백·문장부호·기호를 지우고 소문자로 */
