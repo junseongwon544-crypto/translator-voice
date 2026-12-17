@@ -2581,6 +2581,93 @@ window.addEventListener('unhandledrejection', function(e){
   html[data-theme="dark"] .apxGuide{background:rgba(255,255,255,.06)}
   html[data-theme="dark"] #apxCode,html[data-theme="dark"] #apxTime{background:#171a1f;color:#e2e8f0;border-color:rgba(255,255,255,.14)}
   html[data-theme="dark"] .apxList li{border-color:rgba(255,255,255,.10)}
+  /* ==== v186 🍽️ 주문 메뉴 · 영수증 대조 — 바가지 판독기 두 번째 탭 · 결과 아래 💬 추가 질문 ==== */
+  #ripoffTabs{flex:0 0 auto;display:flex;gap:6px;padding:8px 12px 0;background:var(--card);border-bottom:1px solid var(--line)}
+  #ripoffTabs button{flex:1 1 0;min-width:0;min-height:44px;padding:7px 6px;border:1.5px solid var(--line);border-radius:12px 12px 0 0;background:var(--soft);color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.2;cursor:pointer}
+  #ripoffTabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #ripoffTabs button:active{filter:brightness(.96)}
+  #v186TabBadge{display:inline-block;margin-left:3px;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,.14);font-size:11px;font-weight:900}
+  #ripoffTabs button.on #v186TabBadge{background:rgba(255,255,255,.28)}
+  #v186TabBadge[hidden]{display:none}
+  #ripoffPanePrice{display:block}
+  #ripoffPaneCheck{display:block}
+  #ripoffPaneCheck[hidden]{display:none}
+  .v186card{margin:0 0 10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+  .v186head{display:flex;align-items:center;gap:5px;margin:0 0 7px;font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.25}
+  .v186head .v186st{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .v186rows{margin:0;padding:0;list-style:none}
+  .v186rows li{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;font-weight:800;color:var(--ink);line-height:1.35}
+  .v186rows li:last-child{border-bottom:0}
+  .v186rows .v186nm{flex:1 1 auto;min-width:0;word-break:break-word}
+  .v186rows .v186nm i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--sub);margin-top:1px}
+  .v186rows .v186pr{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  .v186bdg{flex:0 0 auto;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap;background:#e2e8f0;color:#334155}
+  .v186bdg.v186ok{background:#dcfce7;color:#15803d}
+  .v186bdg.v186miss{background:#fee2e2;color:#b91c1c}
+  .v186bdg.v186extra{background:#fee2e2;color:#b91c1c}
+  .v186bdg.v186price{background:#fef3c7;color:#b45309}
+  .v186bdg.v186qty{background:#fef3c7;color:#b45309}
+  .v186bdg.v186charge{background:#e0e7ff;color:#4338ca}
+  .v186empty{margin:2px 0 0;font-size:12.5px;font-weight:800;line-height:1.45;color:var(--sub)}
+  .v186empty[hidden]{display:none}
+  .v186tot{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding-top:8px;border-top:1.5px solid var(--line);font-size:13.5px;font-weight:900;color:var(--ink)}
+  .v186tot b{font-weight:900;color:var(--sub);font-size:12.5px}
+  .v186tot span{margin-left:auto;text-align:right}
+  .v186tot[hidden]{display:none}
+  .v186go{width:100%;min-height:44px;margin-top:9px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  .v186shot{display:flex;gap:8px;margin-top:9px}
+  .v186shot button{flex:1 1 0;min-width:0;min-height:48px;padding:8px 6px;border-radius:13px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+  #v186RcpCamBtn{border:1.5px solid #7c3aed;background:rgba(124,58,237,.12);color:#6d28d9}
+  #v186RcpAlbumBtn{border:1.5px solid var(--line);background:var(--soft);color:var(--accent-ink)}
+  #v186RcpImg{display:block;width:100%;max-height:150px;object-fit:contain;border-radius:12px;margin-top:9px;background:#111}
+  #v186RcpImg[hidden]{display:none}
+  #v186RcpBusy{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--sub)}
+  #v186RcpBusy[hidden]{display:none}
+  #v186CheckBtn{width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.22)}
+  #v186CheckBtn:active{filter:brightness(.95)}
+  #v186Result{margin-top:11px}
+  #v186Result[hidden]{display:none}
+  #v186Verdict{display:block;margin:0 0 8px;padding:11px 12px;border-radius:14px;font-size:18px;font-weight:900;line-height:1.25}
+  #v186Verdict[hidden]{display:none}
+  #v186Verdict.v186vok{color:#15803d;background:rgba(22,163,74,.14);border:1.5px solid #16a34a}
+  #v186Verdict.v186vcheck{color:#7c2d12;background:rgba(245,158,11,.18);border:1.5px solid #f59e0b}
+  #v186Verdict.v186vrip{color:#fff;background:#dc2626;border:1.5px solid #b91c1c}
+  #v186Diff{margin:0 0 8px;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);display:block}
+  #v186Diff .v186dl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:var(--sub)}
+  #v186Diff .v186dl b{color:var(--ink);font-weight:900}
+  #v186Diff .v186dd{margin-top:4px;font-size:13.5px;font-weight:900;color:var(--ink)}
+  #v186Diff[hidden]{display:none}
+  #v186AiAns{margin:9px 0 0;font-size:14px;font-weight:800;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+  #v186AiAns[hidden]{display:none}
+  #v186AskDock{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;background:var(--card);border-top:1px solid var(--line);padding:8px 12px}
+  #v186AskDock[hidden]{display:none}
+  #v186AskToggle{width:100%;min-height:46px;border:1.5px solid var(--accent);border-radius:13px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #v186AskToggle.on{background:var(--accent);color:#fff}
+  #v186AskChips{display:flex;flex-wrap:wrap;gap:6px}
+  #v186AskChips[hidden]{display:none}
+  #v186AskChips button{min-height:38px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:left}
+  #v186AskChips button.v186loc{border-color:#7c3aed;color:#6d28d9;background:rgba(124,58,237,.10);font-weight:900}
+  #v186AskInputRow{display:flex;gap:6px}
+  #v186AskInputRow[hidden]{display:none}
+  #v186AskInput{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;border:1.4px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;box-sizing:border-box}
+  #v186AskMic,#v186AskSend{flex:0 0 auto;min-width:52px;min-height:44px;padding:0 12px;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+  #v186AskMic{border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+  #v186AskSend{border:0;background:var(--accent);color:#fff;min-width:66px}
+  #v186AskAns{max-height:26vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 10px;border-radius:11px;background:var(--soft);color:var(--ink);font-size:13.5px;font-weight:800;line-height:1.5;white-space:pre-wrap}
+  #v186AskAns[hidden]{display:none}
+  #v186AskAns .v186locTx{display:block;font-size:16px;font-weight:900;color:#6d28d9;margin-bottom:4px}
+  #aircAuto{margin:8px 0 0;padding:9px 11px;border:1.5px solid #16a34a;border-radius:12px;background:rgba(22,163,74,.10)}
+  #aircAuto[hidden]{display:none}
+  #aircAutoTx{margin:0;font-size:12.5px;font-weight:900;color:#15803d;line-height:1.4}
+  #aircUndoBtn{margin-top:6px;min-height:38px;padding:6px 12px;border:1.5px solid #b45309;border-radius:11px;background:rgba(245,158,11,.14);color:#b45309;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
+  html[data-theme="dark"] .v186card{background:#171a1f;border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .v186head{color:#e2e8f0}
+  html[data-theme="dark"] .v186rows li{border-color:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .v186rows .v186pr{color:#93c5fd}
+  html[data-theme="dark"] .v186bdg{background:rgba(255,255,255,.12);color:#cbd5e1}
+  html[data-theme="dark"] #v186Diff{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] #v186AskInput{background:#171a1f;color:#e2e8f0;border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] #v186AskAns{background:rgba(255,255,255,.06);color:#e2e8f0}
 </style>
 </head>
 <body>
@@ -3327,7 +3414,13 @@ window.addEventListener('unhandledrejection', function(e){
     <h3 id="ripoffTitle">💸 바가지 판독기</h3>
     <button type="button" id="ripoffCloseTop">✕ 닫기</button>
   </div>
+  <!-- v186: 두 탭 — 💸 가격 판정(기존) | 🍽️ 주문 메뉴 · 영수증 확인 -->
+  <div id="ripoffTabs">
+    <button type="button" id="ripoffTabPrice" class="on">💸 가격 판정</button>
+    <button type="button" id="ripoffTabCheck">🍽️ 주문 메뉴 · 영수증<span id="v186TabBadge" hidden></span></button>
+  </div>
   <div id="ripoffScroll">
+   <div id="ripoffPanePrice">
     <p id="ripoffHint">물건·가격표를 찍거나, 가격을 적어 물어보세요 · 현지 보통 시세와 비교해 드려요</p>
     <div id="ripoffShot">
       <button type="button" id="ripoffCamBtn">📷 사진 찍기</button>
@@ -3343,7 +3436,53 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div id="ripoffVerdict" hidden></div>
     <p id="ripoffAns" hidden></p>
+   </div><!-- /#ripoffPanePrice -->
+   <!-- ==== v186 🍽️ 주문 메뉴 · 영수증 확인 — 주문한 메뉴와 영수증을 나란히 놓고 대조한다 ==== -->
+   <div id="ripoffPaneCheck" hidden>
+    <!-- ① 주문한 메뉴 (메뉴판에서 체크한 그대로) -->
+    <div class="v186card" id="v186MenuCard">
+      <div class="v186head">🍽️ <span id="v186MenuHead">주문한 메뉴</span><span class="v186st" id="v186MenuWhen"></span></div>
+      <ul class="v186rows" id="v186MenuRows"></ul>
+      <p class="v186empty" id="v186MenuEmpty">아직 주문 메뉴가 없어요 · 🍽️ 메뉴판 사진찍기에서 메뉴를 체크하면 여기에 담겨요</p>
+      <div class="v186tot" id="v186MenuTot" hidden><b id="v186MenuTotLab">주문 예상 금액</b><span id="v186MenuTotTx"></span></div>
+      <button type="button" class="v186go" id="v186MenuGoBtn">🍽️ 메뉴판에서 주문 고르기</button>
+    </div>
+    <!-- ② 영수증 (찍거나 앨범에서 고르면 바로 읽는다 · 지출에도 자동 저장) -->
+    <div class="v186card" id="v186RcpCard">
+      <div class="v186head">🧾 <span id="v186RcpHead">영수증</span><span class="v186st" id="v186RcpWhen"></span></div>
+      <p class="v186empty" id="v186RcpEmpty">영수증을 찍으면 금액·품목이 여기 담기고 지출에도 자동으로 들어가요</p>
+      <ul class="v186rows" id="v186RcpRows"></ul>
+      <div class="v186shot" id="v186ShotRow">
+        <button type="button" id="v186RcpCamBtn">📷 영수증 찍기</button>
+        <button type="button" id="v186RcpAlbumBtn">🖼️ 앨범</button>
+      </div>
+      <input type="file" id="v186RcpCamInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="v186RcpAlbumInput" accept="image/*" hidden>
+      <img id="v186RcpImg" alt="" hidden>
+      <p id="v186RcpBusy" hidden>🧾 영수증을 읽고 있어요…</p>
+    </div>
+    <button type="button" id="v186CheckBtn">🔎 주문 메뉴와 영수증 대조하기</button>
+    <div id="v186Result" hidden>
+      <div id="v186Verdict" hidden></div>
+      <div id="v186Diff" hidden></div>
+      <ul class="v186rows" id="v186ResultRows"></ul>
+      <p id="v186AiAns" hidden></p>
+    </div>
+   </div><!-- /#ripoffPaneCheck -->
   </div>
+
+  <!-- ==== v186 💬 결과 아래 추가 질문 — 한 번 누르는 질문 · 글로/말로 · 현지 말로 직원에게 ==== -->
+  <div id="v186AskDock" hidden>
+    <button type="button" id="v186AskToggle">💬 추가 질문하기</button>
+    <div id="v186AskChips" hidden></div>
+    <div id="v186AskInputRow" hidden>
+      <input id="v186AskInput" type="text" autocomplete="off" placeholder="영수증에 대해 물어보기">
+      <button type="button" id="v186AskMic" title="말로 묻기" aria-label="말로 묻기">🎤</button>
+      <button type="button" id="v186AskSend">보내기</button>
+    </div>
+    <div id="v186AskAns" hidden></div>
+  </div>
+
   <div id="ripoffBar">
     <button type="button" id="ripoffSpeakBtn">🔊 다시 듣기</button>
     <button type="button" id="ripoffStopBtn">🔇 멈추기</button>
@@ -3433,6 +3572,11 @@ window.addEventListener('unhandledrejection', function(e){
           <div id="aircItemSum"></div>
         </div>
         <div id="aircHome"></div>
+        <!-- v186: 영수증을 읽으면 지출에 스스로 들어간다 — 여기서 확인하고 ↩️ 취소할 수 있다 -->
+        <div id="aircAuto" hidden>
+          <p id="aircAutoTx"></p>
+          <button type="button" id="aircUndoBtn">↩️ 저장 취소</button>
+        </div>
         <button type="button" id="aircSaveBtn">💾 지출 장부에 합산 저장</button>
         <button type="button" id="aircCancelBtn">✕ 취소</button>
       </div>
@@ -6400,7 +6544,7 @@ window.addEventListener('unhandledrejection', function(e){
                    'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
                    'v166FlightRepaint',
                    'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint', 'v171ApplyLang', 'v175Paint',
-                   'v176ApplyLang', 'v178ApplyLang'];
+                   'v176ApplyLang', 'v178ApplyLang', 'v186Lang'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -18573,6 +18717,7 @@ window.addEventListener('unhandledrejection', function(e){
       var picked = [], i;
       for(i = 0; i < menuItems.length; i++){ if(menuItems[i].sel) picked.push(menuItems[i]); }
       if(!picked.length){ toast(txt('menuPick')); return; }
+      try{ v186MenuSnapshot(); }catch(e){}     // v186: 주문표를 만들 때도 남긴다
       var lang = menuLang(), ui = uiLang || 'ko';
       var o = JB136.menuOrderText(picked, menuOptKeys, lang, ui);
       // v144: 주문표 끝에 결제 금액 줄을 붙인다 — 현지어 쪽은 점원에게 보여 주는 줄(세금·팁 포함), 모국어 쪽은 내 확인용
@@ -18986,6 +19131,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('aiMenuSub')) q('aiMenuSub').textContent = subTx;
       if(q('aiMenuTotal')) q('aiMenuTotal').textContent = ok ? J.mcTotalLine(r, ui) : '';
       if(q('aiMenuHome')) q('aiMenuHome').textContent = ok ? (r.homeLine || '') : '';
+      try{ v186MenuSnapshot(); }catch(e){}        // v186: 체크·수량·세금·팁이 바뀔 때마다 마지막 주문을 남긴다
     }
     // 옵션 칩 → 현지어 문장 (큰 창·작은 상자 둘 다). 누르는 즉시 뜨고, 다 끄면 접힌다
     function mcOptPaint(){
@@ -19075,6 +19221,7 @@ window.addEventListener('unhandledrejection', function(e){
          · 지금 체크한 메뉴 요약(이름 ×수량) · 현지 통화 총액 · 내 통화 환산액 · 날짜를 저장
          · 저장은 localStorage['jb_trip_expenses_v1'] — 장부 코드(window.jbTripLedger)에 맡긴다 */
     function v152MenuSave(){
+      try{ v186MenuSnapshot(); }catch(e){}      // v186: 저장하는 순간의 주문을 남긴다
       var L = null;
       try{ L = window.jbTripLedger; }catch(e){ L = null; }
       if(!L || typeof L.add !== 'function'){ toast('지출 장부를 열 수 없어요'); return false; }
@@ -19122,6 +19269,40 @@ window.addEventListener('unhandledrejection', function(e){
         out.push({ name: nm + (qty > 1 ? (' ×' + qty) : ''), price: pr });
       }
       return out;
+    }
+    /* ==== v186 🍽️ 마지막 주문 남기기 — tests/v186_menu_receipt_check.py 가 확인한다 ====
+       준 요청(2026-12-17): "메뉴판 찍고 확인 후 나중에 영수증 사진찍으면 ... 주문 메뉴를 영수증이랑 맞는지"
+         · 메뉴판에서 체크한 메뉴·수량·단가·세금·팁·예상 금액을 localStorage['jb_last_menu_order_v1'] 에 남긴다
+         · 체크·수량·세금·팁이 바뀔 때마다(mcPaintCalc)·저장할 때(v152MenuSave)·주문표를 만들 때(menuOrder) 부른다
+         · 읽는 쪽은 v186 블록의 window.jbOrderMenu.load() — 바가지 판독기 「🍽️ 주문 메뉴 · 영수증」 탭 */
+    function v186MenuSnapshot(){
+      try{
+        if(typeof window === 'undefined' || !window.jbOrderMenu) return false;
+        var picked = mfuPicked();
+        if(!picked || !picked.length) return false;
+        var items = [], i;
+        for(i = 0; i < picked.length && items.length < 60; i++){
+          var it = picked[i] || {};
+          var nm = String(it.ko || it.native || '').trim();
+          if(!nm) continue;
+          var pr = 0;
+          try{
+            var parsed = JB136.fxParsePrice(it.price, fxLocalCur());
+            if(parsed && parsed.amount > 0) pr = parsed.amount;
+          }catch(e){ pr = 0; }
+          items.push({ ko:String(it.ko || ''), native:String(it.native || ''),
+                       qty:Math.max(1, parseInt(it.qty, 10) || 1), price:pr, priceText:String(it.price || '') });
+        }
+        if(!items.length) return false;
+        var r = null;
+        try{ r = mcCal(); }catch(e){ r = null; }
+        return window.jbOrderMenu.save({
+          items:items, cur:(r && r.ok) ? r.cur : fxLocalCur(), homeCur:fxHomeCur(),
+          taxPct:mcTax, tipPct:mcTip,
+          total:(r && r.ok) ? r.total : 0, home:(r && r.ok) ? r.home : 0,
+          subtotal:(r && r.ok) ? r.sub : 0, options:menuOptKeys.slice(0)
+        });
+      }catch(e){ return false; }
     }
     if(q('menuFullSaveBtn')) q('menuFullSaveBtn').addEventListener('click', v152MenuSave);
 
@@ -19702,7 +19883,10 @@ window.addEventListener('unhandledrejection', function(e){
     var items = String(($('aircItems') && $('aircItems').value) || '').trim();
     var date = String(($('aircDate') && $('aircDate').value) || '').trim() || jbTripToday();
     if(!(amt > 0)){ toast('금액을 먼저 적어 주세요'); return false; }
-    var ok = jbTripAdd({ from:'receipt', shop:shop, cur:cur, amount:amt, items:items, date:date });
+    // v186: 방금 자동으로 들어간 그 영수증이면 새 줄을 만들지 않고 그 줄만 고친다 (두 번 쌓이지 않게)
+    var v186upd = false;
+    try{ if(window.jbOrderCheck) v186upd = !!window.jbOrderCheck.updateAuto({ shop:shop, cur:cur, amount:amt, items:items, date:date }); }catch(e3){ v186upd = false; }
+    var ok = v186upd ? true : jbTripAdd({ from:'receipt', shop:shop, cur:cur, amount:amt, items:items, date:date });
     if(!ok){ toast('저장하지 못했어요'); return false; }
     // v158: 장부와 함께 폰 사진첩(Pictures/JuneBee)에 PNG 영수증 카드로 저장한다
     var lines = [], picked = v157ReceiptPicked();
@@ -19718,8 +19902,10 @@ window.addEventListener('unhandledrejection', function(e){
     }) : false;
     v152ReceiptHide();
     if($('aiAns')) $('aiAns').textContent = ((typeof v160T === 'function') ? v160T('stReceiptSaved', '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요') : '🧾 지출 장부에 합산했어요 · 🧾 지출 합산 보기에서 볼 수 있어요');
-    toast(shot ? ('📸 장부 + 사진첩(JuneBee)에 저장했어요 · ' + jbTripMoney(amt, cur))
-               : ('💾 지출 장부에 합산했어요 · ' + jbTripMoney(amt, cur)));
+    var v186uTx = v186upd ? ((typeof window.jbOrderTxt === 'function') ? window.jbOrderTxt('updated') : '✏️ 고친 내용으로 장부를 고쳤어요') : '';
+    toast(v186uTx ? (v186uTx + ' · ' + jbTripMoney(amt, cur))
+                  : (shot ? ('📸 장부 + 사진첩(JuneBee)에 저장했어요 · ' + jbTripMoney(amt, cur))
+                          : ('💾 지출 장부에 합산했어요 · ' + jbTripMoney(amt, cur))));
     return true;
   }
   function v152ReceiptRun(){
@@ -19753,6 +19939,8 @@ window.addEventListener('unhandledrejection', function(e){
         : ((typeof v160T === 'function') ? v160T('stReceiptNoAmt', '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요') : '🧾 금액을 읽지 못했어요 · 아래에 직접 적어 주세요');
       v152ReceiptShow(e || { shop:'', cur:'', amount:0, items:'' });
       v157ReceiptSet(items157, e && e.amount);                    // 체크된 품목 합계 → 금액 칸
+      // v186: 읽은 영수증 금액을 지출 장부에 스스로 넣는다 (같은 영수증은 3분 안에 두 번 넣지 않는다 · 확인 카드에서 ↩️ 취소)
+      try{ if(window.jbOrderCheck) window.jbOrderCheck.autoReceipt(e, items157); }catch(e3){}
     }).catch(function(err){
       v152ReceiptBusy = false;
       if(typeof aiRingHide === 'function') aiRingHide('aiRing');
@@ -19887,6 +20075,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof v157MuteSpeech === 'function') v157MuteSpeech('ripoffOpen');
     m.hidden = false;
     try{ document.body.classList.add('ripoffOpen'); }catch(e){}
+    try{ if(typeof v186OnOpen === 'function') v186OnOpen(); }catch(e2){}   // v186: 마지막 주문·영수증·지난 대조를 그린다
     return true;
   }
   function ripoffClose(){
@@ -19899,6 +20088,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ document.body.classList.remove('ripoffOpen'); }catch(e){}
     ripoffPaintVerdict('');
     ripoffSetAns('');
+    try{ if(typeof v186OnClose === 'function') v186OnClose(); }catch(e2){}   // v186: 말로 묻던 것·답 준비를 멈춘다
     return true;
   }
   // 물건·가격표 사진 → 560px 로 줄여 두고 곱바로 판정까지
@@ -20213,35 +20403,66 @@ window.addEventListener('unhandledrejection', function(e){
     taxiPaintHint();
     return true;
   }
-  /* v185: 예약 캡처·호텔 사진에서 읽은 글자로 나라를 알아내 그 나라 칩을 자동으로 고른다
-     (손으로 고른 나라가 있으면 건드리지 않는다 — taxiManual) */
+  /* ==== v186 🚕 사진에서 나라 알아내기 — tests/v186_menu_receipt_check.py 가 이 블록을 그대로 실행해 검사한다 ====
+     준 제보(2026-12-17): "예약 캡처·호텔 사진을 올렸는데 나라 칩이 안 바뀐다"
+       · 원인 ① 사진을 올리기 전에 나라 칩을 한 번이라도 누르면 taxiManual 이 켜진 채로 남아
+                taxiAutoCountry 가 통째로 막혔다 → taxiAttach 가 새 사진마다 taxiManual 을 푼다
+       · 원인 ② 알아보는 글자가 place·addr·say1·say2 뿐이라 AI 답의 다른 줄에 있는 나라 이름을 놓쳤다
+                → taxiRun 이 AI 답 전문(raw)을 그대로 넘긴다
+       · 글자(문자권)로도 알아본다 — 태국어 · 일본어 가나 · 베트남어 성조 · 한글 주소
+       · 도시·공항·지역 낱말을 넓혔다 (타이베이·타오위안·스린 · 홍콩·주룽·마카오 · 마카티·막탄 · 창이·센토사 ·
+         LAX·JFK·와이키키 · 파리·런던·로마·바르셀로나·프라하·빈·취리히 …) */
   var TAXI_CC_KEYS = [
-    { cc:'TH', keys:['thailand','bangkok','suvarnabhumi','sukhumvit','phuket','chiang mai','pattaya','krabi','koh samui','태국','방콕','수완나품','푸껫','푸켓','치앙마이','파타야','끄라비','코사무이','ประเทศไทย','กรุงเทพ','ภูเก็ต'] },
-    { cc:'JP', keys:['japan','tokyo','osaka','kyoto','shinjuku','shibuya','shinsaibashi','namba','umeda','sapporo','fukuoka','okinawa','nagoya','일본','도쿄','오사카','교토','신주쿠','시부야','신사이바시','난바','우메다','삿포로','후쿠오카','오키나와','나고야','日本','東京','大阪','京都'] },
-    { cc:'VN', keys:['vietnam','hanoi','ho chi minh','saigon','da nang','hoi an','nha trang','phu quoc','베트남','하노이','호치민','다낭','호이안','나트랑','푸꾸옥','việt nam','đà nẵng'] },
-    { cc:'TW', keys:['taiwan','taipei','taichung','kaohsiung','xinyi','daan','대만','타이베이','타이중','가오슝','타이난','台灣','台北','台中','高雄'] },
-    { cc:'CN', keys:['china','beijing','shanghai','guangzhou','shenzhen','hangzhou','chengdu','chongqing','중국','베이징','상하이','광저우','선전','항저우','청두','충칭','中国','上海','北京'] },
-    { cc:'PH', keys:['philippines','manila','cebu','boracay','makati','bgc','tagbilaran','필리핀','마닐라','세부','보라카이','마카티','타그빌라란'] },
-    { cc:'SG', keys:['singapore','orchard road','marina bay','sentosa','clarke quay','싱가포르','오차드','마리나베이','센토사','클락키'] },
-    { cc:'US', keys:['united states',' usa','new york','los angeles','san francisco','las vegas','honolulu','hawaii','guam','seattle','chicago','boston','미국','뉴욕','로스앤젤레스','샌프란시스코','라스베이거스','호놀룰루','하와이','괌','시애틀','시카고','보스턴'] },
-    { cc:'KR', keys:['korea','seoul','busan','incheon','jeju','gangnam','myeongdong','hongdae','한국','서울','부산','인천','제주','강남','명동','홍대','대구'] },
-    { cc:'EU', keys:['france','paris','london','england','italy','rome','milan','venice','spain','barcelona','madrid','germany','berlin','munich','amsterdam','netherlands','vienna','prague','lisbon','portugal','greece','athens','switzerland','zurich','프랑스','파리','런던','영국','이탈리아','로마','밀라노','베네치아','스페인','바르셀로나','마드리드','독일','베를린','뮌헨','네덜란드','암스테르담','오스트리아','빈','체코','프라하','포르투갈','리스본','그리스','아테네','스위스','취리히'] }
+    { cc:'TH', keys:['thailand','bangkok','krung thep','suvarnabhumi','don mueang','dmk','bkk','sukhumvit','silom','sathon','asok','phuket','chiang mai','chiang rai','pattaya','krabi','koh samui','samui','hua hin','ayutthaya','nonthaburi','udon thani','khon kaen','hat yai','태국','방콕','수완나품','돈므앙','수쿰빗','실롬','푸껫','푸켓','치앙마이','치앙라이','파타야','끄라비','코사무이','사무이','후아힌','아유타야',' hat yai','ประเทศไทย','กรุงเทพ','ภูเก็ต','เชียงใหม่','พัทยา','กระบี่','สุขุมวิท'] },
+    { cc:'JP', keys:['japan','tokyo','osaka','kyoto','shinjuku','shibuya','shinsaibashi','namba','umeda','ueno','asakusa','ginza','roppongi','akihabara','ikebukuro','sapporo','fukuoka','hakata','okinawa','naha','nagoya','yokohama','kobe','hiroshima','kanazawa','narita','haneda','kix','nrt','hnd','일본','도쿄','오사카','교토','신주쿠','시부야','신사이바시','난바','우메다','우에노','아사쿠사','긴자','롯폰기','아키하바라','이케부쿠로','삿포로','후쿠오카','하카타','오키나와','나하','나고야','요코하마','고베','히로시마','가나자와','나리타','하네다','日本','東京','大阪','京都','新宿','渋谷','難波','梅田','札幌','福岡','沖縄','名古屋','横浜','神戸'] },
+    { cc:'VN', keys:['vietnam','hanoi','ho chi minh','saigon','da nang','danang','hoi an','nha trang','phu quoc','hue','dalat','da lat','can tho','hai phong','vung tau','quy nhon','베트남','하노이','호치민','다낭','호이안','나트랑','푸꾸옥','후에','달랏','껀터','하이퐁','붕따우','việt nam','đà nẵng','hà nội','hồ chí minh','phường','quận','thành phố'] },
+    { cc:'TW', keys:['taiwan','taipei','taoyuan','taichung','tainan','kaohsiung','hsinchu','keelung','banqiao','xinyi','shilin','daan','beitou','tamsui','jiufen','hualien','taitung','yilan','chiayi','대만','타이베이','타오위안','타이중','타이난','가오슝','신주','지룽','반차오','신이','스린','베이터우','단수이','지우펀','화롄','타이둥','이란','자이','台灣','台北','桃園','台中','台南','高雄','新竹','信義','士林','九份','花蓮'] },
+    { cc:'CN', keys:['china','beijing','shanghai','guangzhou','shenzhen','hangzhou','chengdu','chongqing','xi an',"xi'an",'nanjing','suzhou','wuhan','tianjin','qingdao','xiamen','kunming','harbin','shenyang','hong kong','kowloon','macau','macao','tsim sha tsui','mong kok','wan chai','causeway bay','중국','베이징','상하이','광저우','선전','항저우','청두','충칭','시안','난징','쑤저우','우한','톈진','칭다오','샤먼','쿤밍','하얼빈','선양','홍콩','주룽','마카오','침사추이','몽콕','완차이','코즈웨이베이','中国','上海','北京','廣州','深圳','杭州','成都','重慶','南京','香港','九龍','澳門','尖沙咀','旺角'] },
+    { cc:'PH', keys:['philippines','manila','quezon city','makati','bgc','taguig','pasay','pasig','cebu','mactan','boracay','palawan','el nido','bohol','tagbilaran','davao','baguio','clark','필리핀','마닐라','케손시티','마카티','타기그','파사이','파식','세부','막탄','보라카이','팔라완','엘니도','보홀','타그빌라란','다바오','바기오','클락','수빅'] },
+    { cc:'SG', keys:['singapore','changi','orchard road','marina bay','sentosa','clarke quay','bugis','jurong','tampines','novena','싱가포르','창이','오차드','마리나베이','센토사','클락키','부기스','주롱','탬피니스','노비나','新加坡','樟宜','乌节'] },
+    { cc:'US', keys:['united states','usa','new york','manhattan','brooklyn','jfk','laguardia','los angeles','lax','san francisco','sfo','san diego','las vegas','seattle','chicago','boston','washington','miami','orlando','dallas','houston','atlanta','denver','phoenix','philadelphia','honolulu','waikiki','hawaii','guam','tumon','saipan','미국','뉴욕','맨해튼','로스앤젤레스','샌프란시스코','샌디에이고','라스베이거스','시애틀','시카고','보스턴','워싱턴','마이애미','올랜도','댈러스','휴스턴','애틀랜타','덴버','피닉스','필라델피아','호놀룰루','와이키키','하와이','괌','투몬','사이판'] },
+    { cc:'KR', keys:['korea','seoul','busan','incheon','jeju','gangnam','myeongdong','hongdae','jamsil','yeouido','haeundae','suwon','daegu','daejeon','gwangju','ulsan','한국','서울','부산','인천','제주','강남','명동','홍대','잠실','여의도','해운대','수원','대구','대전','광주','울산'] },
+    { cc:'EU', keys:['france','paris','london','england','united kingdom','italy','rome','milan','venice','florence','naples','spain','barcelona','madrid','valencia','portugal','lisbon','porto','germany','berlin','munich','frankfurt','hamburg','netherlands','amsterdam','rotterdam','belgium','brussels','austria','vienna','salzburg','prague','czech','budapest','hungary','poland','warsaw','krakow','greece','athens','santorini','switzerland','zurich','geneva','lucerne','croatia','dubrovnik','denmark','copenhagen','sweden','stockholm','norway','oslo','finland','helsinki','ireland','dublin','iceland','reykjavik','romania','bucharest','bulgaria','sofia','france','프랑스','파리','런던','영국','이탈리아','로마','밀라노','베네치아','피렌체','나폴리','스페인','바르셀로나','마드리드','발렌시아','포르투갈','리스본','포르투','독일','베를린','뮌헨','프랑크푸르트','함부르크','네덜란드','암스테르담','로테르담','벨기에','브뤼셀','오스트리아','빈','잘츠부르크','체코','프라하','헝가리','부다페스트','폴란드','바르샤바','크라쿠프','그리스','아테네','산토리니','스위스','취리히','제네바','루체른','크로아티아','두브로브니크','덴마크','코펜하겐','스웨덴','스톡홀름','노르웨이','오슬로','핀란드','헬싱키','아일랜드','더블린','아이슬란드','레이캬비크','루마니아','부쿠레슈티','불가리아','소피아'] }
   ];
-  function taxiCountryFromText(txt){
+  // 글자(문자권)로 먼저 알아본다 — 태국어 · 일본어 가나 · 베트남어 성조 (한글 주소는 낱말을 다 본 뒤에 맨 마지막)
+  function taxiScriptCc(loc, full){
+    var f = String(full == null ? '' : full), l = String(loc == null ? '' : loc);
+    if(/[\u0E00-\u0E7F]/.test(f)) return 'TH';                       // 태국어 글자
+    if(/[\u3040-\u30FF]/.test(f)) return 'JP';                       // 히라가나·가타카나
+    if(/[đĐăĂơƠưƯ]/.test(f) || /phường|quận|thành phố|việt nam/i.test(f)) return 'VN';
+    return '';
+  }
+  function taxiCountryFromText(txt, opt){
     var t = String(txt == null ? '' : txt).toLowerCase();
     if(!t) return '';
+    var o = opt || {};
+    var loc = String((o.place || '') + ' ' + (o.addr || ''));
+    // 「한국어·중국어·태국어」처럼 언어 이름에 들어간 나라 이름은 나라로 치지 않는다
+    t = t.replace(/(한국|중국|일본|태국|베트남|대만|필리핀|싱가포르|미국|영국|프랑스|독일|스페인|이탈리아|네덜란드|스위스|오스트리아|체코|그리스|포르투갈|헝가리|폴란드|크로아티아|덴마크|스웨덴|노르웨이|핀란드|아일랜드|아이슬란드|루마니아|불가리아|홍콩|마카오)어/g, ' ');
+    var sc = taxiScriptCc(loc, t);
+    if(sc) return sc;
     for(var i = 0; i < TAXI_CC_KEYS.length; i++){
       var row = TAXI_CC_KEYS[i];
       for(var j = 0; j < row.keys.length; j++){
         if(t.indexOf(row.keys[j]) >= 0) return row.cc;
       }
     }
+    // 東京23区 · 大阪府 · 北海道 のような日本の住所表示 (중국 낱말이 먼저 걸러진 뒤에만)
+    if(/(都|府|県|丁目)/.test(t)) return 'JP';
+    if(/(区|市)/.test(loc)) return 'JP';
+    // 주소·호텔명 자체가 한글일 때만 한국 (AI 답의 한국어 설명은 보지 않는다)
+    if(/[\uAC00-\uD7AF]/.test(loc)) return 'KR';
     return '';
   }
-  function taxiAutoCountry(e){
-    if(taxiManual) return false;             // 손으로 고른 나라는 그대로 둔다
-    var t = [(e && e.place) || '', (e && e.addr) || '', (e && e.say1) || '', (e && e.say2) || ''].join(' ');
-    var cc = taxiCountryFromText(t);
+  /* 사진에서 읽은 글자로 나라 칩을 자동으로 고른다
+     · taxiManual 은 「칩을 손으로 골랐다」는 표시 — 사진을 새로 올리면 taxiAttach 가 이 값을 풀어
+       새 사진의 나라가 반드시 이긴다 (force 로도 넘길 수 있다)
+     · raw = AI 답 전문 — place·addr·say 말고 다른 줄에 있는 나라 이름도 본다 */
+  function taxiAutoCountry(e, raw, force){
+    if(taxiManual && !force) return false;
+    var place = (e && e.place) || '', addr = (e && e.addr) || '';
+    var t = [place, addr, (e && e.say1) || '', (e && e.say2) || '', String(raw == null ? '' : raw)].join(' ');
+    var cc = taxiCountryFromText(t, { place:place, addr:addr });
     if(!cc) return false;
     if(cc === taxiCc) return true;
     var ok = taxiSetCountry(cc, false);
@@ -20253,6 +20474,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return ok;
   }
+  /* ==== /v186 🚕 사진에서 나라 알아내기 ==== */
   function taxiSetCountry(cc, manual){
     var c = String(cc == null ? '' : cc).toUpperCase();
     if(!taxiFind(c)) return false;
@@ -20453,6 +20675,7 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiAttach(file){
     if(!file) return false;
     if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); return false; }
+    taxiManual = false;      // v186: 새 사진을 올렸으면 전에 손으로 고른 나라 표시를 푼다 — 이 사진의 나라가 이긴다
     taxiPhoto = '';
     taxiLast = null;
     taxiPaintCard();
@@ -20507,6 +20730,8 @@ window.addEventListener('unhandledrejection', function(e){
       var e = taxiParse(raw);
       if(typeof aiRingDone === 'function'){ try{ aiRingDone('taxiRing'); }catch(eR4){} }   // v164: 100% 로 채우고 사라진다
       if(!e){
+        // v186: 주소 꼴은 못 알아봤어도, 사진 속 글자로 나라 칩은 맞춰 준다
+        try{ if(typeof taxiAutoCountry === 'function') taxiAutoCountry(null, raw); }catch(eCC2){}
         taxiSetHint(taxiVt('stTaxiNoAddr', '목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요'));
         toast(v164T('taxiNoAddr', '주소를 찾지 못했어요'));
         return;
@@ -20516,7 +20741,7 @@ window.addEventListener('unhandledrejection', function(e){
       // v185: 알아봤으니 미리보기는 접고, 읽어 낸 목적지를 크게 보여 준다
       try{ if(typeof taxiPicCollapse === 'function') taxiPicCollapse(); }catch(ePC){}
       // v185: 읽은 주소·호텔명에서 나라를 알아내 그 나라 칩을 자동으로 고른다
-      try{ if(typeof taxiAutoCountry === 'function') taxiAutoCountry(e); }catch(eCC){}
+      try{ if(typeof taxiAutoCountry === 'function') taxiAutoCountry(e, raw); }catch(eCC){}
       // v161: 목적지(호텔명)를 읽자마자 클립보드에 넣고 안내를 띄운다
       try{ if(typeof taxiAutoCopy === 'function') taxiAutoCopy(e); }catch(eC){}
       taxiPaintHint();
@@ -29581,6 +29806,1146 @@ try{
   try{ if(typeof window !== 'undefined'){ window.v185 = { paint:v185Paint, paintSoon:v185PaintSoon, direct:v185Direct, setMode:v185SetMode, specs:v185Specs, code:v185Code, time:v185Time, tickets:v185Tickets, applyWidgetLangs:v185ApplyWidgetLangs, pickLang:(typeof pickLang === 'function' ? pickLang : null) }; window.v185Paint = v185Paint; window.v185ApplyWidgetLangs = v185ApplyWidgetLangs; window.v185WidgetAction = v185WidgetAction; } }catch(e){}
 })();
 /* ==== /v185 🛫 동시간대 도착·출발 혼잡도 ==== */
+
+/* ==== v186 🍽️ 주문 메뉴 · 영수증 대조 + 자동 지출 — tests/v186_menu_receipt_check.py 가 이 블록을 그대로 실행해 검사한다 ====
+   준 요청(2026-12-17 16:34)
+     "메뉴판 찍고 확인 후 나중에 영수증 사진찍으면 영수증 금액은 자동으로 지출로 넘어가고
+      바가지 판독기에 주문메뉴 영수증 확인 추가해서 주문 메뉴를 영수증이랑 맞는지 확인 할 수 있으면 좋겠어.
+      아래 질문 버튼도 추가하자"
+   · ① 메뉴판에서 체크한 주문을 localStorage['jb_last_menu_order_v1'] 에 남긴다 (체크·수량·세금·팁이 바뀔 때마다)
+   · ② 영수증을 읽으면 지출 장부(localStorage['jb_trip_expenses_v1'])에 스스로 넣는다
+       — 같은 영수증은 3분 안에 두 번 넣지 않고, ↩️ 저장 취소로 되돌린다. 고쳐서 저장하면 새 줄이 아니라 그 줄을 고친다
+   · ③ 바가지 판독기(#ripoffModal) 안에 「🍽️ 주문 메뉴 · 영수증」 탭 — 주문 vs 영수증을 구조로 대조하고 AI 2~3줄 해설
+   · ④ 결과 아래 💬 추가 질문하기 — 한 번 누르는 질문 · 글로/말로 묻기 · 현지 말로 직원에게 보여 주기
+   창구: window.jbOrderCheck */
+var V186_MENU_KEY = 'jb_last_menu_order_v1';
+var V186_RCPT_KEY = 'jb_last_receipt_v1';
+var V186_AUTO_KEY = 'jb_receipt_autosave_v1';
+var V186_TAB_KEY  = 'jb_ripoff_tab_v1';
+var V186_SIG_MIN  = 3 * 60 * 1000;          // 같은 영수증을 3분 안에 또 넣지 않는다
+var V186_RANK = { missing:0, extra:1, price:2, qty:3, charge:4, ok:9 };
+
+var V186_I18N = {
+  tabPrice:{ ko:'💸 가격 판정', en:'💸 Price check', ja:'💸 価格チェック', zh:'💸 价格判定', th:'💸 เช็กราคา', vi:'💸 Kiểm giá', es:'💸 Revisar precio' },
+  tabCheck:{ ko:'🍽️ 주문 메뉴 · 영수증', en:'🍽️ Order · receipt', ja:'🍽️ 注文・レシート', zh:'🍽️ 点单·小票', th:'🍽️ สั่ง·ใบเสร็จ', vi:'🍽️ Gọi món·hóa đơn', es:'🍽️ Pedido·recibo' },
+  menuHead:{ ko:'주문한 메뉴', en:'What you ordered', ja:'注文したメニュー', zh:'已点菜品', th:'เมนูที่สั่ง', vi:'Món đã gọi', es:'Lo que pediste' },
+  menuEmpty:{ ko:'아직 주문 메뉴가 없어요 · 🍽️ 메뉴판 사진찍기에서 메뉴를 체크하면 여기에 담겨요', en:'No ordered menu yet · tick dishes in 🍽️ menu scanner and they appear here', ja:'注文メニューがまだありません · 🍽️ メニュー撮影でチェックするとここに出ます', zh:'还没有点单 · 在🍽️菜单拍照里勾选后会显示在这里', th:'ยังไม่มีเมนูที่สั่ง · ติ๊กใน 🍽️ ถ่ายเมนู แล้วจะมาแสดงที่นี่', vi:'Chưa có món đã gọi · tích trong 🍽️ chụp thực đơn sẽ hiện ở đây', es:'Aún no hay pedido · marca en 🍽️ escanear menú y aparecerá aquí' },
+  menuGo:{ ko:'🍽️ 메뉴판에서 주문 고르기', en:'🍽️ Pick items in the menu scanner', ja:'🍽️ メニュー撮影で注文を選ぶ', zh:'🍽️ 在菜单拍照里选菜', th:'🍽️ เลือกเมนูจากการถ่ายเมนู', vi:'🍽️ Chọn món trong chụp thực đơn', es:'🍽️ Elegir en escanear menú' },
+  expected:{ ko:'주문 예상 금액', en:'Expected total', ja:'注文の予想金額', zh:'预计金额', th:'ยอดที่คาด', vi:'Tổng dự kiến', es:'Total previsto' },
+  expLab:{ ko:'주문', en:'Order', ja:'注文', zh:'点单', th:'ที่สั่ง', vi:'Đặt', es:'Pedido' },
+  rcpLab:{ ko:'영수증', en:'Receipt', ja:'レシート', zh:'小票', th:'ใบเสร็จ', vi:'Hóa đơn', es:'Recibo' },
+  rcpHead:{ ko:'영수증', en:'Receipt', ja:'レシート', zh:'小票', th:'ใบเสร็จ', vi:'Hóa đơn', es:'Recibo' },
+  rcpEmpty:{ ko:'영수증을 찍으면 금액·품목이 여기 담기고 지출에도 자동으로 들어가요', en:'Photo the receipt: amounts and items land here, and go into your spending automatically', ja:'レシートを撮ると金額・品目がここに入り、支出にも自動で入ります', zh:'拍小票后金额和品项会显示在这里，并自动记入支出', th:'ถ่ายใบเสร็จแล้วยอดและรายการจะมาอยู่ที่นี่ และเข้าบันทึกการใช้จ่ายอัตโนมัติ', vi:'Chụp hóa đơn: số tiền và món sẽ vào đây và tự động ghi vào chi tiêu', es:'Haz foto del recibo: importes y líneas aparecen aquí y entran solos en tus gastos' },
+  rcpCam:{ ko:'📷 영수증 찍기', en:'📷 Photo receipt', ja:'📷 レシートを撮る', zh:'📷 拍小票', th:'📷 ถ่ายใบเสร็จ', vi:'📷 Chụp hóa đơn', es:'📷 Fotografiar recibo' },
+  rcpAlbum:{ ko:'🖼️ 앨범', en:'🖼️ Album', ja:'🖼️ アルバム', zh:'🖼️ 相册', th:'🖼️ อัลบั้ม', vi:'🖼️ Thư viện', es:'🖼️ Álbum' },
+  rcpBusy:{ ko:'🧾 영수증을 읽고 있어요…', en:'🧾 Reading the receipt…', ja:'🧾 レシートを読んでいます…', zh:'🧾 正在读小票…', th:'🧾 กำลังอ่านใบเสร็จ…', vi:'🧾 Đang đọc hóa đơn…', es:'🧾 Leyendo el recibo…' },
+  rcpFail:{ ko:'영수증을 읽지 못했어요', en:'Could not read the receipt', ja:'レシートを読み取れませんでした', zh:'未能读取小票', th:'อ่านใบเสร็จไม่ได้', vi:'Không đọc được hóa đơn', es:'No se pudo leer el recibo' },
+  rcpNoAi:{ ko:'영수증을 읽으려면 AI 연결이 필요해요', en:'Reading a receipt needs the AI connection', ja:'レシートを読むにはAI接続が必要です', zh:'读取小票需要连接AI', th:'การอ่านใบเสร็จต้องเชื่อมต่อ AI', vi:'Đọc hóa đơn cần kết nối AI', es:'Leer el recibo necesita la conexión IA' },
+  checkBtn:{ ko:'🔎 주문 메뉴와 영수증 대조하기', en:'🔎 Compare order with receipt', ja:'🔎 注文とレシートを照合', zh:'🔎 点单与小票对账', th:'🔎 เทียบเมนูที่สั่งกับใบเสร็จ', vi:'🔎 Đối chiếu món với hóa đơn', es:'🔎 Comparar pedido y recibo' },
+  checkBusy:{ ko:'🔎 대조하고 있어요…', en:'🔎 Comparing…', ja:'🔎 照合しています…', zh:'🔎 正在对账…', th:'🔎 กำลังเทียบ…', vi:'🔎 Đang đối chiếu…', es:'🔎 Comparando…' },
+  vOk:{ ko:'🟢 주문과 같아요', en:'🟢 Matches the order', ja:'🟢 注文どおりです', zh:'🟢 与点单一致', th:'🟢 ตรงกับที่สั่ง', vi:'🟢 Khớp với món đã gọi', es:'🟢 Coincide con el pedido' },
+  vCheck:{ ko:'🟡 확인이 필요해요', en:'🟡 Needs a look', ja:'🟡 確認が必要です', zh:'🟡 需要确认', th:'🟡 ควรตรวจดู', vi:'🟡 Cần kiểm tra', es:'🟡 Hay que revisar' },
+  vRip:{ ko:'🔴 주문과 달라요', en:'🔴 Does not match', ja:'🔴 注文と違います', zh:'🔴 与点单不同', th:'🔴 ไม่ตรงกับที่สั่ง', vi:'🔴 Không khớp', es:'🔴 No coincide' },
+  diffMore:{ ko:'영수증이 {d} 더 많아요 ({p}%)', en:'The receipt is {d} higher ({p}%)', ja:'レシートが {d} 多いです（{p}%）', zh:'小票多出 {d}（{p}%）', th:'ใบเสร็จมากกว่า {d} ({p}%)', vi:'Hóa đơn cao hơn {d} ({p}%)', es:'El recibo es {d} más ({p}%)' },
+  diffLess:{ ko:'영수증이 {d} 적어요 ({p}%)', en:'The receipt is {d} lower ({p}%)', ja:'レシートが {d} 少ないです（{p}%）', zh:'小票少 {d}（{p}%）', th:'ใบเสร็จน้อยกว่า {d} ({p}%)', vi:'Hóa đơn thấp hơn {d} ({p}%)', es:'El recibo es {d} menos ({p}%)' },
+  diffZero:{ ko:'차액 없음', en:'No difference', ja:'差額なし', zh:'没有差额', th:'ไม่ต่างกัน', vi:'Không chênh lệch', es:'Sin diferencia' },
+  diffUnknown:{ ko:'금액을 비교하지 못했어요 · 품목만 맞춰 봤어요', en:'Amounts could not be compared · only the items were matched', ja:'金額は比べられません · 品目だけ照合しました', zh:'金额无法比较 · 只核对了品项', th:'เทียบยอดไม่ได้ · เทียบแค่รายการ', vi:'Không so được số tiền · chỉ đối chiếu món', es:'No se pudieron comparar importes · solo las líneas' },
+  rowOk:{ ko:'맞음', en:'OK', ja:'一致', zh:'一致', th:'ตรง', vi:'Khớp', es:'OK' },
+  rowMissing:{ ko:'빠짐', en:'Missing', ja:'抜け', zh:'缺少', th:'ขาด', vi:'Thiếu', es:'Falta' },
+  rowExtra:{ ko:'안 시킴', en:'Not ordered', ja:'注文外', zh:'未点', th:'ไม่ได้สั่ง', vi:'Không gọi', es:'No pedido' },
+  rowPrice:{ ko:'가격', en:'Price', ja:'価格', zh:'价格', th:'ราคา', vi:'Giá', es:'Precio' },
+  rowQty:{ ko:'수량', en:'Qty', ja:'数量', zh:'数量', th:'จำนวน', vi:'SL', es:'Cant.' },
+  rowCharge:{ ko:'추가 요금', en:'Extra charge', ja:'追加料金', zh:'额外费用', th:'ค่าใช้จ่ายเพิ่ม', vi:'Phụ phí', es:'Cargo extra' },
+  rChargeExp:{ ko:'주문할 때 넣어 둔 요금이에요', en:'the charge you already allowed for', ja:'注文時に入れておいた料金です', zh:'下单时已计入的费用', th:'ค่าใช้จ่ายที่คุณเผื่อไว้แล้ว', vi:'khoản bạn đã dự tính', es:'el cargo que ya habías previsto' },
+  diffCharge:{ ko:'세금·봉사료 {d} 포함', en:'includes {d} of tax/service', ja:'税金・サービス料 {d} を含む', zh:'含税/服务费 {d}', th:'รวมภาษี/เซอร์วิส {d}', vi:'gồm thuế/phí phục vụ {d}', es:'incluye {d} de impuestos/servicio' },
+  onlyTotal:{ ko:'영수증 품목을 읽지 못해 총액만 비교했어요', en:'Receipt lines could not be read, so only the totals were compared', ja:'レシートの品目を読めなかったので合計だけ比べました', zh:'未能读取小票品项，只比较了总额', th:'อ่านรายการในใบเสร็จไม่ได้ เทียบแค่ยอดรวม', vi:'Không đọc được dòng trên hóa đơn nên chỉ so tổng', es:'No se pudieron leer las líneas: solo se comparó el total' },
+  rowOkN:{ ko:'{n}개', en:'x{n}', ja:'{n}個', zh:'{n}份', th:'{n} ที่', vi:'x{n}', es:'x{n}' },
+  rMissing:{ ko:'주문 {n}개 · 영수증에 없음', en:'ordered {n}, not on the receipt', ja:'注文{n}個 · レシートにありません', zh:'点了{n}份 · 小票上没有', th:'สั่ง {n} แต่ไม่มีในใบเสร็จ', vi:'gọi {n} nhưng không có trên hóa đơn', es:'pediste {n} y no está en el recibo' },
+  rExtra:{ ko:'시키지 않았는데 찍혔어요', en:'charged but never ordered', ja:'注文していないのに載っています', zh:'没点却被计入', th:'ไม่ได้สั่งแต่ถูกคิดเงิน', vi:'không gọi mà vẫn bị tính', es:'cobrado sin pedirlo' },
+  rPrice:{ ko:'메뉴 {a} · 영수증 {b}', en:'menu {a} · receipt {b}', ja:'メニュー {a} · レシート {b}', zh:'菜单 {a} · 小票 {b}', th:'เมนู {a} · ใบเสร็จ {b}', vi:'menu {a} · hóa đơn {b}', es:'menú {a} · recibo {b}' },
+  rQty:{ ko:'{n}개인데 1개 값만 찍혔어요', en:'{n} ordered but charged once', ja:'{n}個なのに1個分しかありません', zh:'点了{n}份却只算1份', th:'สั่ง {n} แต่คิดแค่ 1', vi:'gọi {n} nhưng chỉ tính 1', es:'pediste {n} y solo cobran uno' },
+  rCharge:{ ko:'예상에 없던 요금이에요', en:'a charge that was not expected', ja:'予想外の料金です', zh:'预料之外的费用', th:'ค่าใช้จ่ายที่ไม่ได้คาดไว้', vi:'khoản không dự tính', es:'un cargo no previsto' },
+  noMenu:{ ko:'먼저 🍽️ 메뉴판에서 주문할 메뉴를 체크해 주세요', en:'First tick what you ordered in 🍽️ menu scanner', ja:'先に 🍽️ メニュー撮影で注文を選んでください', zh:'请先在🍽️菜单拍照里勾选点的菜', th:'ก่อนอื่นติ๊กเมนูที่สั่งใน 🍽️ ถ่ายเมนู', vi:'Trước hết hãy tích món đã gọi trong 🍽️ chụp thực đơn', es:'Primero marca lo pedido en 🍽️ escanear menú' },
+  noRcp:{ ko:'영수증을 찍거나 금액을 읽어 주세요', en:'Photo the receipt or read the amount first', ja:'先にレシートを撮ってください', zh:'请先拍小票', th:'ถ่ายใบเสร็จก่อน', vi:'Hãy chụp hóa đơn trước', es:'Haz foto del recibo primero' },
+  aiFail:{ ko:'연결에 실패했어요 · ', en:'Connection failed · ', ja:'接続に失敗しました · ', zh:'连接失败 · ', th:'เชื่อมต่อไม่สำเร็จ · ', vi:'Kết nối thất bại · ', es:'Falló la conexión · ' },
+  askToggle:{ ko:'💬 추가 질문하기', en:'💬 Ask a follow-up', ja:'💬 追加で質問', zh:'💬 追加提问', th:'💬 ถามเพิ่ม', vi:'💬 Hỏi thêm', es:'💬 Preguntar más' },
+  askPh:{ ko:'영수증에 대해 물어보기', en:'Ask about the receipt', ja:'レシートについて質問', zh:'关于小票提问', th:'ถามเกี่ยวกับใบเสร็จ', vi:'Hỏi về hóa đơn', es:'Pregunta sobre el recibo' },
+  askSend:{ ko:'보내기', en:'Send', ja:'送信', zh:'发送', th:'ส่ง', vi:'Gửi', es:'Enviar' },
+  askBusy:{ ko:'💬 답을 준비하고 있어요…', en:'💬 Getting an answer…', ja:'💬 答えを準備しています…', zh:'💬 正在准备回答…', th:'💬 กำลังหาคำตอบ…', vi:'💬 Đang chuẩn bị câu trả lời…', es:'💬 Preparando la respuesta…' },
+  askFail:{ ko:'답을 가져오지 못했어요', en:'Could not get an answer', ja:'答えを取得できませんでした', zh:'未能取得回答', th:'ไม่ได้คำตอบ', vi:'Không lấy được câu trả lời', es:'No se pudo obtener respuesta' },
+  qWhy:{ ko:'이게 왜 추가됐나요?', en:'Why was this added?', ja:'これはなぜ追加された？', zh:'为什么加了这个？', th:'ทำไมมีรายการนี้?', vi:'Sao lại có mục này?', es:'¿Por qué se añadió esto?' },
+  qWhat:{ ko:'이 금액이 뭔가요?', en:'What is this amount?', ja:'この金額は何？', zh:'这笔金额是什么？', th:'ยอดนี้คืออะไร?', vi:'Khoản này là gì?', es:'¿Qué es este importe?' },
+  qTotal:{ ko:'총액이 왜 이렇게 나왔나요?', en:'Why is the total like this?', ja:'合計はなぜこうなった？', zh:'总额为什么这么多？', th:'ทำไมยอดรวมเป็นแบบนี้?', vi:'Sao tổng lại như vậy?', es:'¿Por qué el total es así?' },
+  qLocal:{ ko:'직원에게 현지 말로 보여주기', en:'Show staff in the local language', ja:'店員に現地語で見せる', zh:'用当地语言给店员看', th:'ให้พนักงานดูเป็นภาษาท้องถิ่น', vi:'Cho nhân viên xem bằng tiếng địa phương', es:'Mostrar al personal en el idioma local' },
+  qLocalAsk:{ ko:'이 영수증에서 주문하지 않은 항목을 정중하게 물어보기', en:'politely ask about a line that was not ordered', ja:'注文していない項目について丁寧に尋ねる', zh:'礼貌地询问没有点的项目', th:'ถามอย่างสุภาพเรื่องรายการที่ไม่ได้สั่ง', vi:'hỏi lịch sự về mục không gọi', es:'preguntar con educación por una línea no pedida' },
+  cWhy:{ ko:'"{n}" 이게 왜 추가됐나요?', en:'Why was "{n}" added?', ja:'「{n}」はなぜ追加された？', zh:'为什么加了“{n}”？', th:'ทำไมมี "{n}"?', vi:'Sao lại có "{n}"?', es:'¿Por qué se añadió "{n}"?' },
+  cWhat:{ ko:'"{n}" 이 금액이 뭔가요?', en:'What is "{n}"?', ja:'「{n}」の金額は何？', zh:'“{n}”这笔金额是什么？', th:'"{n}" คืออะไร?', vi:'"{n}" là gì?', es:'¿Qué es "{n}"?' },
+  autoSaved:{ ko:'✅ 지출 합산에 자동 저장했어요', en:'✅ Saved to your spending automatically', ja:'✅ 支出に自動で保存しました', zh:'✅ 已自动记入支出', th:'✅ บันทึกเข้าบันทึกการใช้จ่ายอัตโนมัติแล้ว', vi:'✅ Đã tự động ghi vào chi tiêu', es:'✅ Guardado en tus gastos automáticamente' },
+  autoDup:{ ko:'이미 지출에 들어간 영수증이에요', en:'This receipt is already in your spending', ja:'すでに支出に入っているレシートです', zh:'这张小票已记入支出', th:'ใบเสร็จนี้เข้าบันทึกแล้ว', vi:'Hóa đơn này đã được ghi', es:'Este recibo ya está en tus gastos' },
+  undo:{ ko:'↩️ 저장 취소', en:'↩️ Undo save', ja:'↩️ 保存を取り消す', zh:'↩️ 取消保存', th:'↩️ ยกเลิกการบันทึก', vi:'↩️ Hoàn tác lưu', es:'↩️ Deshacer' },
+  updated:{ ko:'✏️ 고친 내용으로 장부를 고쳤어요', en:'✏️ Updated the ledger with your changes', ja:'✏️ 修正内容で帳簿を更新しました', zh:'✏️ 已按修改内容更新账本', th:'✏️ แก้ไขบันทึกตามที่แก้แล้ว', vi:'✏️ Đã cập nhật sổ theo nội dung sửa', es:'✏️ Libro actualizado con tus cambios' },
+  saveHint:{ ko:'💾 지출 장부에 합산 저장', en:'💾 Save to spending', ja:'💾 支出に保存', zh:'💾 记入支出', th:'💾 บันทึกเข้าบันทึกการใช้จ่าย', vi:'💾 Lưu vào chi tiêu', es:'💾 Guardar en gastos' },
+  saveEdit:{ ko:'✏️ 고친 내용으로 저장', en:'✏️ Save my changes', ja:'✏️ 修正して保存', zh:'✏️ 保存修改', th:'✏️ บันทึกที่แก้', vi:'✏️ Lưu phần sửa', es:'✏️ Guardar cambios' },
+  listen:{ ko:'🔊 듣기', en:'🔊 Listen', ja:'🔊 聞く', zh:'🔊 听', th:'🔊 ฟัง', vi:'🔊 Nghe', es:'🔊 Escuchar' },
+  big:{ ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大看', th:'📺 ดูใหญ่', vi:'📺 Xem lớn', es:'📺 Ver grande' },
+  unitQty:{ ko:'×{n}', en:'×{n}', ja:'×{n}', zh:'×{n}', th:'×{n}', vi:'×{n}', es:'×{n}' }
+};
+
+function v186T(key, vars){
+  var row = V186_I18N[key] || {}, l = 'ko', s;
+  try{ l = (typeof v163UiLang === 'function') ? v163UiLang() : 'ko'; }catch(e){ l = 'ko'; }
+  s = row[l];
+  if(s == null || s === '') s = row.ko;
+  if(s == null) s = key;
+  if(vars){
+    for(var k in vars){
+      if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+    }
+  }
+  return s;
+}
+function v186El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+function v186Now(){ try{ return new Date().toISOString(); }catch(e){ return ''; } }
+function v186Num(v){
+  var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+function v186Group(n){
+  var v = Number(n);
+  if(!isFinite(v)) v = 0;
+  var neg = v < 0;
+  v = Math.abs(v);
+  var s = String(Math.round(v * 100) / 100);
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p.join('.');
+}
+function v186Money(amount, cur){
+  var c = String(cur == null ? '' : cur).toUpperCase();
+  var n = v186Num(amount);
+  try{
+    if(typeof JB136 !== 'undefined' && JB136 && typeof JB136.fxAmtLabel === 'function') return JB136.fxAmtLabel(n, c);
+  }catch(e){}
+  return (c ? c + ' ' : '') + v186Group(n);
+}
+function v186DateTx(iso){
+  var t = null;
+  try{ t = new Date(String(iso || '')); }catch(e){ t = null; }
+  if(!t || isNaN(t.getTime())) return '';
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
+}
+function v186LSGet(key){
+  try{
+    var raw = localStorage.getItem(key);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    return (o && typeof o === 'object') ? o : null;
+  }catch(e){ return null; }
+}
+function v186LSSet(key, obj){
+  try{ localStorage.setItem(key, JSON.stringify(obj)); return true; }catch(e){ return false; }
+}
+
+/* ---- ① 주문 메뉴 저장/읽기 ---- */
+function v186NormMenu(s){
+  var x = s || {}, arr = x.items || [], out = [], i;
+  for(i = 0; i < arr.length && out.length < 60; i++){
+    var it = arr[i] || {};
+    var nm = String(it.ko || it.native || '').trim();
+    if(!nm) continue;
+    var qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    var pr = v186Num(it.price);
+    if(!(pr > 0)) pr = 0;
+    out.push({ ko:String(it.ko == null ? '' : it.ko).trim(), native:String(it.native == null ? '' : it.native).trim(),
+               qty:qty, price:pr, priceText:String(it.priceText == null ? '' : it.priceText).trim() });
+  }
+  if(!out.length) return null;
+  var sub = 0, qsum = 0;
+  for(i = 0; i < out.length; i++){ sub += out[i].price * out[i].qty; qsum += out[i].qty; }
+  var taxPct = v186Num(x.taxPct), tipPct = v186Num(x.tipPct);
+  if(!(taxPct > 0)) taxPct = 0;
+  if(!(tipPct > 0)) tipPct = 0;
+  var total = v186Num(x.total);
+  if(!(total > 0)) total = Math.round(sub * (1 + taxPct / 100 + tipPct / 100) * 100) / 100;
+  return { v:186, ts:String(x.ts || v186Now()), cur:String(x.cur || '').toUpperCase(),
+           homeCur:String(x.homeCur || '').toUpperCase(), home:v186Num(x.home),
+           items:out, qty:qsum, subtotal:Math.round(sub * 100) / 100, taxPct:taxPct, tipPct:tipPct,
+           total:total, options:(x.options && x.options.length) ? x.options.slice(0, 10) : [] };
+}
+function v186MenuSave(s){
+  var n = v186NormMenu(s);
+  if(!n) return null;
+  v186LSSet(V186_MENU_KEY, n);
+  return n;
+}
+function v186MenuLoad(){ return v186NormMenu(v186LSGet(V186_MENU_KEY)); }
+function v186MenuClear(){
+  try{ localStorage.removeItem(V186_MENU_KEY); }catch(e){}
+  v186PaintAll();
+  return true;
+}
+/* ---- ② 최근 영수증 저장/읽기 ---- */
+function v186NormRcpt(s){
+  var x = s || {}, arr = x.items || [], out = [], i;
+  for(i = 0; i < arr.length && out.length < 40; i++){
+    var it = arr[i] || {};
+    var nm = String(it.ko || it.native || '').trim();
+    if(!nm) continue;
+    var pr = v186Num(it.price);
+    if(!(pr > 0)) pr = 0;
+    out.push({ ko:String(it.ko == null ? '' : it.ko).trim(), native:String(it.native == null ? '' : it.native).trim(),
+               price:pr, priceText:String(it.priceText == null ? '' : it.priceText).trim() });
+  }
+  var total = v186Num(x.total);
+  if(!(total > 0) && out.length){
+    for(i = 0; i < out.length; i++) total += out[i].price;
+    total = Math.round(total * 100) / 100;
+  }
+  if(!out.length && !(total > 0)) return null;
+  return { v:186, ts:String(x.ts || v186Now()), cur:String(x.cur || '').toUpperCase(),
+           shop:String(x.shop == null ? '' : x.shop).trim(), date:String(x.date == null ? '' : x.date).slice(0, 10),
+           total:total, items:out, source:String(x.source || 'scan') };
+}
+function v186RcptSave(s){
+  var n = v186NormRcpt(s);
+  if(!n) return null;
+  v186LSSet(V186_RCPT_KEY, n);
+  return n;
+}
+function v186RcptLoad(){ return v186NormRcpt(v186LSGet(V186_RCPT_KEY)); }
+function v186RcptClear(){
+  try{ localStorage.removeItem(V186_RCPT_KEY); }catch(e){}
+  v186LastRes = null;
+  v186PaintAll();
+  v186PaintResult(null);
+  return true;
+}
+
+/* ---- 이름 맞추기 (주문 줄 ↔ 영수증 줄) ---- */
+function v186NormName(s){
+  var t = String(s == null ? '' : s).toLowerCase();
+  t = t.replace(/[0-9]+(?:\.[0-9]+)?\s*(?:g|kg|ml|l|cl|pcs?|ea|개|인분|명|병|잔|장|봉|팩|x)?/g, ' ');
+  t = t.replace(/[\s\-_,.·:;()\[\]{}'"`~!?*&/\\|+→]/g, '');
+  return t;
+}
+function v186Words(s){
+  return String(s == null ? '' : s).toLowerCase()
+    .replace(/[^0-9a-z\u00c0-\u024f\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g, ' ')
+    .split(' ').filter(function(w){ return w.length > 1; });
+}
+function v186NameHit(a, b){
+  var x = v186NormName(a), y = v186NormName(b);
+  if(!x || !y) return 0;
+  if(x === y) return 1;
+  if(x.length >= 2 && y.indexOf(x) >= 0) return 0.9;
+  if(y.length >= 2 && x.indexOf(y) >= 0) return 0.9;
+  var xw = v186Words(a), yw = v186Words(b), i, j, hit = 0;
+  for(i = 0; i < xw.length; i++){
+    if(xw[i].length < 3) continue;
+    for(j = 0; j < yw.length; j++){ if(xw[i] === yw[j]){ hit++; break; } }
+  }
+  if(hit) return Math.min(0.8, 0.5 + 0.15 * hit);
+  return 0;
+}
+/* ---- 세금·봉사료·팁 줄 알아보기 ---- */
+var V186_CHARGE_RE = /(service|svc|sc\b|tax|vat|gst|tip|gratuity|charge|corkage|cover|delivery|봉사료|서비스|세금|부가세|팁|수수료|배달|포장|자릿세|콜키지)/i;
+function v186ChargeKind(name){
+  var s = String(name == null ? '' : name);
+  if(!V186_CHARGE_RE.test(s)) return '';
+  if(/tip|gratuity|팁|봉사료|service|svc|서비스|수수료/i.test(s)) return 'service';
+  if(/tax|vat|gst|부가세|세금/i.test(s)) return 'tax';
+  return 'charge';
+}
+function v186Budget(total){
+  var t = v186Num(total);
+  var b = Math.round(t * 0.02 * 100) / 100;
+  return (b > 1) ? b : 1;
+}
+
+/* ---- ③ 주문 vs 영수증 대조 (화면 없이 도는 순수 계산) ---- */
+function v186CrossCheck(order, receipt, opt){
+  var o = order || {}, r = receipt || {}, op = opt || {}, i, j;
+  var oi = o.items || [], ri = r.items || [];
+  if(!oi.length) return { ok:false, reason:'noorder' };
+  var rTotal = v186Num(r.total);
+  var oTotal = v186Num(o.total);
+  if(!(oTotal > 0)) oTotal = v186Num(o.subtotal);
+  if(!ri.length && !(rTotal > 0)) return { ok:false, reason:'noreceipt' };
+  var cur = String(op.cur || o.cur || r.cur || '').toUpperCase();
+  var used = [], rows = [], charges = [], kinds = {};
+  var itemless = !ri.length;                      // 품목 줄을 못 읽은 영수증 — 총액만 맞춰 본다
+  for(i = 0; i < ri.length; i++){
+    var ck = v186ChargeKind(ri[i].ko || ri[i].native);
+    if(ck){ charges.push({ kind:ck, item:ri[i] }); used[i] = 2; }
+  }
+  for(i = 0; i < (itemless ? 0 : oi.length); i++){
+    var it = oi[i] || {};
+    var qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    var unit = v186Num(it.price);
+    var best = -1, bestS = 0, s;
+    for(j = 0; j < ri.length; j++){
+      if(used[j]) continue;
+      s = Math.max(v186NameHit(it.ko, ri[j].ko), v186NameHit(it.native, ri[j].native),
+                   v186NameHit(it.ko, ri[j].native), v186NameHit(it.native, ri[j].ko));
+      if(s > bestS){ bestS = s; best = j; }
+    }
+    var nm = String(it.ko || it.native || ''), nat = String(it.native || '');
+    if(best < 0 || bestS < 0.6){
+      rows.push({ kind:'missing', name:nm, native:nat, qty:qty, unit:unit,
+                  expected:Math.round(unit * qty * 100) / 100, actual:0 });
+      continue;
+    }
+    used[best] = 1;
+    var paid = v186Num(ri[best].price);
+    var exp = Math.round(unit * qty * 100) / 100;
+    var tol = v186Budget(exp);
+    var kind = 'ok';
+    if(unit > 0 && paid > 0 && Math.abs(paid - exp) > tol){
+      kind = (qty > 1 && Math.abs(paid - unit) <= tol) ? 'qty' : 'price';
+    }
+    rows.push({ kind:kind, name:nm, native:nat, qty:qty, unit:unit, expected:exp, actual:paid,
+                unitPaid:(paid > 0) ? Math.round(paid / qty * 100) / 100 : 0 });
+  }
+  for(j = 0; j < ri.length; j++){
+    if(used[j]) continue;
+    rows.push({ kind:'extra', name:String(ri[j].ko || ri[j].native || ''), native:String(ri[j].native || ''),
+                qty:1, unit:v186Num(ri[j].price), expected:0, actual:v186Num(ri[j].price) });
+  }
+  for(i = 0; i < charges.length; i++){
+    var ch = charges[i], paidC = v186Num(ch.item.price), expd = false;
+    if(ch.kind === 'tax' && v186Num(o.taxPct) > 0) expd = true;
+    if(ch.kind === 'service' && v186Num(o.tipPct) > 0) expd = true;
+    rows.push({ kind:'charge', name:String(ch.item.ko || ch.item.native || ''),
+                native:String(ch.item.native || ''), qty:1, unit:paidC, expected:0, actual:paidC,
+                charge:ch.kind, exp:expd });
+  }
+  for(i = 0; i < rows.length; i++) kinds[rows[i].kind] = (kinds[rows[i].kind] || 0) + 1;
+  var bad = (kinds.missing || 0) + (kinds.extra || 0) + (kinds.price || 0) + (kinds.qty || 0);
+  var diff = null, pct = null;
+  if(rTotal > 0 && oTotal > 0){
+    diff = Math.round((rTotal - oTotal) * 100) / 100;
+    pct = Math.round(diff / oTotal * 1000) / 10;
+  }
+  // 세금·봉사료는 「바가지」가 아니라 설명할 몫 — 뺀 나머지(rest)가 정말 안 맞는 금액이다
+  var chargeSum = 0, extraSum = 0, priceSum = 0;
+  for(i = 0; i < rows.length; i++){
+    var rw = rows[i];
+    if(rw.kind === 'charge') chargeSum += v186Num(rw.actual);
+    else if(rw.kind === 'extra') extraSum += v186Num(rw.actual);
+    else if(rw.kind === 'price' || rw.kind === 'qty') priceSum += (v186Num(rw.actual) - v186Num(rw.expected));
+  }
+  chargeSum = Math.round(chargeSum * 100) / 100;
+  extraSum = Math.round(extraSum * 100) / 100;
+  priceSum = Math.round(priceSum * 100) / 100;
+  var rest = (diff == null) ? null : Math.round((diff - chargeSum - extraSum - priceSum) * 100) / 100;
+  var bud = v186Budget(oTotal);
+  var level;
+  if(extraSum > bud || priceSum > bud) level = 'rip';
+  else if((kinds.missing || 0) || (kinds.qty || 0) || (rest != null && Math.abs(rest) > bud)) level = 'check';
+  else level = 'ok';
+  rows.sort(function(a, b){
+    var x = V186_RANK[a.kind], y = V186_RANK[b.kind];
+    if(x == null) x = 5;
+    if(y == null) y = 5;
+    return x - y;
+  });
+  return { ok:true, level:level, rows:rows, kinds:kinds, bad:bad, cur:cur,
+           expected:oTotal, receipt:rTotal, diff:diff, diffPct:pct, qty:v186Num(o.qty),
+           itemless:itemless, chargeSum:chargeSum, extraSum:extraSum, priceSum:priceSum, rest:rest };
+}
+/* 같은 영수증인지 알아보는 지문 — 같은 사진을 두 번 저장하지 않는다 */
+function v186RcptSig(s){
+  var x = s || {}, out = [], items = x.items || [], i;
+  out.push(String(x.cur == null ? '' : x.cur).toUpperCase());
+  out.push(String(Math.round(v186Num(x.total) * 100) / 100));
+  out.push(v186NormName(x.shop || ''));
+  for(i = 0; i < items.length && i < 20; i++){
+    out.push(v186NormName(items[i].ko || items[i].native) + ':' + Math.round(v186Num(items[i].price)));
+  }
+  return out.join('|');
+}
+function v186AutoHist(){
+  var o = v186LSGet(V186_AUTO_KEY);
+  var arr = (o && o.list && o.list.length) ? o.list : [];
+  return arr.slice(0, 12);
+}
+function v186AutoPush(rec){
+  var arr = v186AutoHist();
+  arr.unshift(rec);
+  v186LSSet(V186_AUTO_KEY, { list: arr.slice(0, 12) });
+  return true;
+}
+
+/* ---- ② 영수증 → 지출 자동 저장 (같은 영수증은 두 번 넣지 않는다 · ↩️ 취소 · 고치면 그 줄을 고친다) ---- */
+var v186AutoId = '';
+function v186Ledger(){
+  var L = null;
+  try{ L = window.jbTripLedger; }catch(e){ L = null; }
+  return (L && typeof L.add === 'function') ? L : null;
+}
+function v186AutoReceipt(e, items){
+  var x = e || {};
+  var amount = v186Num(x.amount), cur = String(x.cur || '').toUpperCase();
+  var snap = v186RcptSave({ shop:x.shop, cur:cur, total:amount, date:(x.date || ''), items:items || [],
+                            ts:v186Now(), source:'scan' });
+  if(!(amount > 0)){
+    if(snap) v186PaintAll();
+    return { ok:false, reason:'noamount' };
+  }
+  var L = v186Ledger();
+  if(!L) { v186PaintAll(); return { ok:false, reason:'ledger' }; }
+  var sig = v186RcptSig(snap || { cur:cur, total:amount, shop:x.shop, items:items || [] });
+  var hist = v186AutoHist(), now = Date.now(), i;
+  for(i = 0; i < hist.length; i++){
+    var hts = 0;
+    try{ hts = Date.parse(hist[i].ts) || 0; }catch(err){ hts = 0; }
+    if(hist[i].sig === sig && (now - hts) < V186_SIG_MIN){
+      v186AutoId = String(hist[i].id || '');
+      v186PaintAutoLine(v186Num(hist[i].amount), String(hist[i].cur || cur), false, true);
+      v186PaintAll();
+      return { ok:true, skipped:true, id:v186AutoId, sig:sig };
+    }
+  }
+  var names = [], arr = (snap && snap.items) ? snap.items : [], j;
+  for(j = 0; j < arr.length && names.length < 8; j++){
+    var nm = String(arr[j].ko || arr[j].native || '').trim();
+    if(nm) names.push(nm);
+  }
+  var id = 'e' + Date.now() + Math.floor(Math.random() * 1000);
+  var ok = false;
+  try{
+    ok = L.add({ id:id, from:'receipt', shop:String(x.shop || '').trim(), cur:cur, amount:amount,
+                 items:names.join(', '), date:(x.date || '') });
+  }catch(err){ ok = false; }
+  if(!ok) return { ok:false, reason:'ledger' };
+  v186AutoId = id;
+  v186AutoPush({ sig:sig, id:id, ts:v186Now(), amount:amount, cur:cur });
+  v186PaintAutoLine(amount, cur, false, false);
+  v186PaintAll();
+  return { ok:true, id:id, sig:sig };
+}
+function v186UndoAuto(){
+  var id = String(v186AutoId || '');
+  var L = v186Ledger();
+  if(!id || !L || typeof L.del !== 'function') return false;
+  var done = false;
+  try{ done = L.del(id); }catch(e){ done = false; }
+  if(!done) return false;
+  v186AutoId = '';
+  var h = v186AutoHist(), out = [], i;
+  for(i = 0; i < h.length; i++){ if(String(h[i].id) !== id) out.push(h[i]); }
+  v186LSSet(V186_AUTO_KEY, { list: out });
+  v186PaintAutoLine(0, '', true, false);
+  return true;
+}
+function v186UpdateAuto(entry){
+  var id = String(v186AutoId || '');
+  if(!id) return false;
+  var L = v186Ledger();
+  if(!L || typeof L.load !== 'function' || typeof L.save !== 'function') return false;
+  var list = null, hit = -1, i;
+  try{ list = L.load() || []; }catch(e){ list = null; }
+  if(!list) return false;
+  for(i = 0; i < list.length; i++){ if(String(list[i] && list[i].id) === id){ hit = i; break; } }
+  if(hit < 0) return false;
+  var x = entry || {}, row = list[hit];
+  var amount = v186Num(x.amount);
+  if(!(amount > 0)) return false;
+  var cur = String(x.cur || row.cur || '').toUpperCase();
+  row.shop = String(x.shop == null ? row.shop : x.shop).trim() || row.shop;
+  row.cur = cur;
+  row.amount = amount;
+  row.items = String(x.items == null ? row.items : x.items).trim();
+  row.date = String(x.date || row.date || '').slice(0, 10) || row.date;
+  try{ if(typeof L.home === 'function') row.home = L.home(amount, cur); }catch(err){}
+  list[hit] = row;
+  var ok = false;
+  try{ ok = L.save(list); }catch(err){ ok = false; }
+  if(ok){ try{ if(typeof L.paint === 'function') L.paint(); }catch(err){} }
+  return ok;
+}
+// #aiReceiptBox 안의 자동 저장 줄 — 저장했으면 금액과 ↩️ 취소, 되돌렸으면 안내
+function v186PaintAutoLine(amount, cur, undone, dup){
+  var box = v186El('aircAuto'), tx = v186El('aircAutoTx'), un = v186El('aircUndoBtn'), sv = v186El('aircSaveBtn');
+  if(!box) return false;
+  if(undone){
+    box.hidden = true;
+    if(sv) sv.textContent = v186T('saveHint');
+    return true;
+  }
+  var a = v186Num(amount);
+  if(!(a > 0) && !dup){ box.hidden = true; return false; }
+  box.hidden = false;
+  if(tx){
+    tx.textContent = (dup ? v186T('autoDup') : v186T('autoSaved')) + (a > 0 ? (' · ' + v186Money(a, cur)) : '');
+  }
+  if(un) un.textContent = v186T('undo');
+  if(sv) sv.textContent = v186T('saveEdit');
+  return true;
+}
+
+/* ---- 화면 그리기 ---- */
+var v186LastRes = null, v186TabNow = 'price', v186CheckBusy = false, v186AskBusy = false, v186RcpPhoto = '';
+function v186PaintAll(){
+  try{ v186PaintMenu(); }catch(e){}
+  try{ v186PaintRcp(); }catch(e){}
+  try{ v186TabBadge(); }catch(e){}
+  return true;
+}
+function v186PaintMenu(){
+  var rowsEl = v186El('v186MenuRows'), empty = v186El('v186MenuEmpty'), tot = v186El('v186MenuTot');
+  var totTx = v186El('v186MenuTotTx'), when = v186El('v186MenuWhen');
+  var m = v186MenuLoad();
+  if(when) when.textContent = m ? v186DateTx(m.ts) : '';
+  if(!rowsEl) return false;
+  rowsEl.innerHTML = '';
+  if(!m){
+    if(empty) empty.hidden = false;
+    if(tot) tot.hidden = true;
+    return false;
+  }
+  if(empty) empty.hidden = true;
+  for(var i = 0; i < m.items.length; i++){
+    var it = m.items[i], li = document.createElement('li');
+    var nm = document.createElement('span'); nm.className = 'v186nm';
+    nm.textContent = it.ko || it.native || '';
+    if(it.ko && it.native){
+      var nt = document.createElement('i'); nt.textContent = it.native; nm.appendChild(nt);
+    }
+    li.appendChild(nm);
+    var pr = document.createElement('span'); pr.className = 'v186pr';
+    var line = it.price * it.qty;
+    pr.textContent = (it.qty > 1 ? (v186T('unitQty', { n:it.qty }) + ' ') : '')
+      + (line > 0 ? v186Money(line, m.cur) : (it.priceText || ''));
+    li.appendChild(pr);
+    rowsEl.appendChild(li);
+  }
+  if(tot && totTx){
+    tot.hidden = false;
+    totTx.textContent = v186Money(m.total, m.cur);
+  }
+  return true;
+}
+function v186PaintRcp(){
+  var rowsEl = v186El('v186RcpRows'), empty = v186El('v186RcpEmpty'), when = v186El('v186RcpWhen');
+  var r = v186RcptLoad();
+  if(when) when.textContent = r ? ((v186DateTx(r.ts) || '') + (r.shop ? ((v186DateTx(r.ts) ? ' · ' : '') + r.shop) : '')) : '';
+  if(!rowsEl) return false;
+  rowsEl.innerHTML = '';
+  if(!r){
+    if(empty) empty.hidden = false;
+    return false;
+  }
+  if(empty) empty.hidden = true;
+  var arr = r.items || [], i;
+  for(i = 0; i < arr.length; i++){
+    var li = document.createElement('li');
+    var nm = document.createElement('span'); nm.className = 'v186nm';
+    nm.textContent = arr[i].ko || arr[i].native || '';
+    if(arr[i].ko && arr[i].native){
+      var nt = document.createElement('i'); nt.textContent = arr[i].native; nm.appendChild(nt);
+    }
+    li.appendChild(nm);
+    var pr = document.createElement('span'); pr.className = 'v186pr';
+    pr.textContent = (arr[i].price > 0) ? v186Money(arr[i].price, r.cur) : (arr[i].priceText || '');
+    li.appendChild(pr);
+    rowsEl.appendChild(li);
+  }
+  var tot = document.createElement('li');
+  var lab = document.createElement('span'); lab.className = 'v186nm'; lab.textContent = v186T('expected');
+  var val = document.createElement('span'); val.className = 'v186pr'; val.textContent = v186Money(r.total, r.cur);
+  tot.appendChild(lab); tot.appendChild(val);
+  rowsEl.appendChild(tot);
+  return true;
+}
+function v186TabBadge(){
+  var b = v186El('v186TabBadge');
+  if(!b) return false;
+  var m = v186MenuLoad();
+  var n = m ? m.items.length : 0;
+  b.textContent = n ? String(n) : '';
+  b.hidden = !n;
+  return true;
+}
+function v186LastTab(){
+  var t = '';
+  try{ t = localStorage.getItem(V186_TAB_KEY) || ''; }catch(e){ t = ''; }
+  return (t === 'check') ? 'check' : 'price';
+}
+function v186Tab(which){
+  var w = (which === 'check') ? 'check' : 'price';
+  v186TabNow = w;
+  var pp = v186El('ripoffPanePrice'), pc = v186El('ripoffPaneCheck');
+  var bp = v186El('ripoffTabPrice'), bc = v186El('ripoffTabCheck');
+  if(pp) pp.hidden = (w !== 'price');
+  if(pc) pc.hidden = (w !== 'check');
+  if(bp) bp.className = (w === 'price') ? 'on' : '';
+  if(bc) bc.className = (w === 'check') ? 'on' : '';
+  if(bp) bp.textContent = v186T('tabPrice');
+  if(bc){
+    bc.innerHTML = '';
+    bc.appendChild(document.createTextNode(v186T('tabCheck')));
+    var bd = v186El('v186TabBadge');
+    if(!bd){
+      bd = document.createElement('span'); bd.id = 'v186TabBadge';
+    }
+    bc.appendChild(bd);
+    v186TabBadge();
+  }
+  try{ localStorage.setItem(V186_TAB_KEY, w); }catch(e){}
+  var sc = v186El('ripoffScroll');
+  if(sc) sc.scrollTop = 0;
+  return w;
+}
+
+/* ---- ③ 대조 ---- */
+function v186RowText(kind){
+  if(kind === 'missing') return v186T('rowMissing');
+  if(kind === 'extra') return v186T('rowExtra');
+  if(kind === 'price') return v186T('rowPrice');
+  if(kind === 'qty') return v186T('rowQty');
+  if(kind === 'charge') return v186T('rowCharge');
+  return v186T('rowOk');
+}
+function v186RowClass(kind){
+  if(kind === 'missing') return 'v186miss';
+  if(kind === 'extra') return 'v186extra';
+  if(kind === 'price') return 'v186price';
+  if(kind === 'qty') return 'v186qty';
+  if(kind === 'charge') return 'v186charge';
+  return 'v186ok';
+}
+function v186RowNote(row, cur){
+  var r = row || {};
+  if(r.kind === 'missing') return v186T('rMissing', { n:r.qty });
+  if(r.kind === 'extra') return v186T('rExtra');
+  if(r.kind === 'price') return v186T('rPrice', { a:v186Money(r.unit, cur), b:v186Money(r.unitPaid, cur) });
+  if(r.kind === 'qty') return v186T('rQty', { n:r.qty });
+  if(r.kind === 'charge') return r.exp ? v186T('rChargeExp') : v186T('rCharge');
+  return v186T('rowOkN', { n:r.qty });
+}
+function v186RowPrice(row, cur){
+  var r = row || {};
+  if(r.kind === 'missing') return '—';
+  if(r.actual > 0) return v186Money(r.actual, cur);
+  return (r.expected > 0) ? v186Money(r.expected, cur) : '—';
+}
+function v186DiffText(res){
+  var r = res || {};
+  if(r.diff == null) return v186T('diffUnknown');
+  if(Math.abs(r.diff) < 0.005) return v186T('diffZero');
+  var d = v186Money(Math.abs(r.diff), r.cur), p = Math.abs(r.diffPct || 0);
+  return (r.diff > 0) ? v186T('diffMore', { d:d, p:p }) : v186T('diffLess', { d:d, p:p });
+}
+function v186PaintResult(res){
+  var box = v186El('v186Result'), vd = v186El('v186Verdict'), df = v186El('v186Diff');
+  var rowsEl = v186El('v186ResultRows');
+  if(!box) return false;
+  if(!res || !res.ok){
+    box.hidden = true;
+    if(rowsEl) rowsEl.innerHTML = '';
+    return false;
+  }
+  box.hidden = false;
+  if(vd){
+    var lv = res.level;
+    vd.textContent = (lv === 'rip') ? v186T('vRip') : (lv === 'check') ? v186T('vCheck') : v186T('vOk');
+    vd.className = (lv === 'rip') ? 'v186vrip' : (lv === 'check') ? 'v186vcheck' : 'v186vok';
+    vd.hidden = false;
+  }
+  if(df){
+    df.innerHTML = '';
+    var l1 = document.createElement('div'); l1.className = 'v186dl';
+    var a = document.createElement('span'); a.textContent = v186T('expLab') + ' ' + v186Money(res.expected, res.cur);
+    var b = document.createElement('span'); b.textContent = v186T('rcpLab') + ' ' + v186Money(res.receipt, res.cur);
+    l1.appendChild(a); l1.appendChild(b); df.appendChild(l1);
+    var l2 = document.createElement('div'); l2.className = 'v186dd'; l2.textContent = v186DiffText(res);
+    df.appendChild(l2);
+    if(res.chargeSum > 0){
+      var l3 = document.createElement('div'); l3.className = 'v186dl';
+      l3.textContent = v186T('diffCharge', { d:v186Money(res.chargeSum, res.cur) });
+      df.appendChild(l3);
+    }
+    if(res.itemless){
+      var l4 = document.createElement('div'); l4.className = 'v186dl';
+      l4.textContent = v186T('onlyTotal');
+      df.appendChild(l4);
+    }
+    df.hidden = false;
+  }
+  if(rowsEl){
+    rowsEl.innerHTML = '';
+    for(var i = 0; i < res.rows.length; i++){
+      var r = res.rows[i], li = document.createElement('li');
+      var bd = document.createElement('span');
+      bd.className = 'v186bdg ' + v186RowClass(r.kind);
+      bd.textContent = v186RowText(r.kind);
+      li.appendChild(bd);
+      var nm = document.createElement('span'); nm.className = 'v186nm';
+      nm.textContent = r.name || '';
+      var i2 = document.createElement('i'); i2.textContent = v186RowNote(r, res.cur);
+      nm.appendChild(i2);
+      li.appendChild(nm);
+      var pr = document.createElement('span'); pr.className = 'v186pr';
+      pr.textContent = v186RowPrice(r, res.cur);
+      li.appendChild(pr);
+      rowsEl.appendChild(li);
+    }
+  }
+  return true;
+}
+function v186AiReady(){
+  try{ if(typeof v164Online === 'function' && !v164Online()) return { ok:false, why:'offline' }; }catch(e){}
+  try{ if(typeof aiHasKey === 'function' && !aiHasKey()) return { ok:false, why:'nokey' }; }catch(e){}
+  return { ok:true };
+}
+function v186Plain(raw){
+  var t = String(raw == null ? '' : raw);
+  try{
+    var parsed = (typeof aiExtractMapTag === 'function') ? aiExtractMapTag(t) : { text:t };
+    var clean = (typeof plainForDisplay === 'function') ? plainForDisplay(parsed.text || '') : String(parsed.text || '');
+    return clean || t;
+  }catch(e){ return t; }
+}
+function v186LangCode(){
+  try{ return (typeof v163UiLang === 'function') ? v163UiLang() : 'ko'; }catch(e){ return 'ko'; }
+}
+function v186LangName(code){
+  try{ if(typeof langDisplayName === 'function') return langDisplayName(code || 'ko', 'en') || 'Korean'; }catch(e){}
+  return 'Korean';
+}
+function v186LocalCode(){
+  try{ if(typeof effectiveForeign === 'function'){ var c = effectiveForeign(); if(c && c !== 'auto') return c; } }catch(e){}
+  return 'en';
+}
+function v186LocalName(){ return v186LangName(v186LocalCode()); }
+function v186LinesOf(order, receipt){
+  var o = order || {}, r = receipt || {}, out = [], i;
+  var oi = o.items || [];
+  out.push('ORDER (what the traveler ticked on the menu on the phone):');
+  for(i = 0; i < oi.length && i < 20; i++){
+    var it = oi[i], qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    out.push('- ' + (it.ko || it.native || '') + (it.ko && it.native ? ' (' + it.native + ')' : '')
+      + ' x' + qty + ' @ ' + v186Money(it.price, o.cur) + ' = ' + v186Money(it.price * qty, o.cur));
+  }
+  out.push('Order expected total: ' + v186Money(o.total, o.cur)
+    + (o.taxPct > 0 ? ' (tax ' + o.taxPct + '%)' : '') + (o.tipPct > 0 ? ' (tip ' + o.tipPct + '%)' : ''));
+  var ri = r.items || [];
+  out.push('RECEIPT lines:');
+  for(i = 0; i < ri.length && i < 24; i++){
+    out.push('- ' + (ri[i].native || ri[i].ko || '') + (ri[i].native && ri[i].ko ? ' (' + ri[i].ko + ')' : '')
+      + ' = ' + v186Money(ri[i].price, r.cur));
+  }
+  out.push('Receipt total: ' + v186Money(r.total, r.cur) + (r.shop ? (' · shop: ' + r.shop) : ''));
+  return out;
+}
+function v186Prompt(order, receipt, langName){
+  var out = ['You are checking a restaurant bill for a traveler: compare what they ordered with what the receipt charges.'];
+  out = out.concat(v186LinesOf(order, receipt));
+  out.push('Compare: (1) lines charged but not ordered, (2) quantity differences, (3) unit price vs the menu price, (4) service charge/tax/tip that was not expected, (5) expected total vs receipt total.');
+  out.push('Answer in ' + (langName || 'Korean') + ' in at most 3 short lines, with the amounts.');
+  out.push('Start the answer with exactly one emoji: 🟢 if everything matches, 🟡 if something needs checking, 🔴 if they do not match.');
+  out.push('No greeting, no markdown, no code fence. Never invent a price you cannot see.');
+  return out.join('\n');
+}
+function v186AskPrompt(question, order, receipt, res, langName){
+  var out = ['A traveler is looking at their restaurant bill and asks a question about it.'];
+  out = out.concat(v186LinesOf(order, receipt));
+  if(res && res.ok) out.push('Comparison already run: expected ' + v186Money(res.expected, res.cur) + ' · receipt ' + v186Money(res.receipt, res.cur) + (res.diff != null ? (' · difference ' + v186Money(res.diff, res.cur)) : ''));
+  out.push('The traveler asks: ' + String(question == null ? '' : question).trim());
+  out.push('Answer in ' + (langName || 'Korean') + ' in at most 4 short lines using the numbers above. No greeting, no markdown, no code fence.');
+  out.push('If the answer is not on the receipt, say briefly that it is not on the receipt.');
+  return out.join('\n');
+}
+function v186LocalPrompt(question, order, receipt, res, localName){
+  var out = ['A traveler wants to show a sentence to restaurant staff about this bill.'];
+  out = out.concat(v186LinesOf(order, receipt));
+  if(res && res.ok) out.push('Comparison already run: expected ' + v186Money(res.expected, res.cur) + ' · receipt ' + v186Money(res.receipt, res.cur));
+  out.push('What the traveler wants to say: ' + String(question == null ? '' : question).trim());
+  out.push('Write ONE short, polite sentence in ' + (localName || 'English') + ' a customer can show or say to the staff. Keep it under 20 words.');
+  out.push('Answer in exactly this format, nothing else:');
+  out.push('[LOCAL: the sentence in ' + (localName || 'English') + ']');
+  out.push('[KO: the same meaning in Korean]');
+  return out.join('\n');
+}
+function v186ParseLocal(raw){
+  var s = String(raw == null ? '' : raw), out = { local:'', ko:'', text:s };
+  var m = s.match(/\[\s*LOCAL\s*:\s*([^\]]+)\]/i);
+  if(m) out.local = String(m[1]).trim();
+  var k = s.match(/\[\s*KO\s*:\s*([^\]]+)\]/i);
+  if(k) out.ko = String(k[1]).trim();
+  if(!out.local){
+    var lines = s.split('\n'), i;
+    for(i = 0; i < lines.length; i++){
+      var t = String(lines[i] || '').replace(/^[\-\u2022\s]+/, '').trim();
+      if(t){ out.local = t; break; }
+    }
+  }
+  return out;
+}
+function v186CheckRun(){
+  var m = v186MenuLoad(), r = v186RcptLoad();
+  if(!m){ try{ toast(v186T('noMenu')); }catch(e){} v186PaintAll(); return false; }
+  if(!r){ try{ toast(v186T('noRcp')); }catch(e){} return false; }
+  var res = v186CrossCheck(m, r, { cur:m.cur || r.cur });
+  v186LastRes = res;
+  v186PaintResult(res);
+  v186PaintChips();
+  var ans = v186El('v186AiAns');
+  var ready = v186AiReady();
+  if(!ready.ok){
+    if(ans){ ans.hidden = false; ans.textContent = v186DiffText(res); }
+    return true;
+  }
+  if(!res.ok) return false;
+  if(ans){ ans.hidden = false; ans.textContent = v186T('checkBusy'); }
+  var maxTok = (typeof AI_ASK_MAX_TOKENS === 'number') ? AI_ASK_MAX_TOKENS : 360;
+  var lang = v186LangCode();
+  callAiProvider(v186Prompt(m, r, v186LangName(lang)), '', { maxTokens:maxTok }).then(function(raw){
+    var clean = v186Plain(raw);
+    if(ans){ ans.hidden = false; ans.textContent = clean || v186DiffText(res); }
+    try{ if(typeof stopSpeak === 'function') stopSpeak(); if(clean) speakText(clean, lang, null, { duck:true }); }catch(e){}
+  }).catch(function(err){
+    var reason = '';
+    try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
+    if(ans){ ans.hidden = false; ans.textContent = v186DiffText(res) + (reason ? ('\n' + v186T('aiFail') + reason) : ''); }
+  });
+  return true;
+}
+
+/* ---- ④ 추가 질문 ---- */
+function v186AskExpand(open){
+  var ch = v186El('v186AskChips'), ir = v186El('v186AskInputRow'), tg = v186El('v186AskToggle');
+  var on = (open == null) ? (ir ? !!ir.hidden : true) : !!open;
+  if(ch) ch.hidden = !on;
+  if(ir) ir.hidden = !on;
+  if(tg) tg.className = on ? 'on' : '';
+  if(on){ v186PaintChips(); try{ var i = v186El('v186AskInput'); if(i) i.focus(); }catch(e){} }
+  return on;
+}
+function v186AskReset(){
+  var ch = v186El('v186AskChips'), ir = v186El('v186AskInputRow'), tg = v186El('v186AskToggle');
+  var an = v186El('v186AskAns'), inp = v186El('v186AskInput');
+  if(ch) ch.hidden = true;
+  if(ir) ir.hidden = true;
+  if(tg) tg.className = '';
+  if(an){ an.hidden = true; an.textContent = ''; }
+  if(inp) inp.value = '';
+  try{ v186PaintChips(); }catch(e){}
+  return true;
+}
+function v186PaintChips(){
+  var box = v186El('v186AskChips');
+  if(!box) return false;
+  box.innerHTML = '';
+  var chips = [], res = v186LastRes, i;
+  if(res && res.ok){
+    var probs = [];
+    for(i = 0; i < res.rows.length; i++){ if(res.rows[i].kind !== 'ok') probs.push(res.rows[i]); }
+    for(i = 0; i < probs.length && chips.length < 2; i++){
+      var nm = String(probs[i].name || '').trim();
+      if(!nm) continue;
+      var key = (probs[i].kind === 'extra' || probs[i].kind === 'charge') ? 'cWhy' : 'cWhat';
+      chips.push({ q:v186T(key, { n:nm }), label:'💬 ' + v186T(key, { n:nm }), cls:'' });
+    }
+  }
+  chips.push({ q:v186T('qTotal'), label:'💬 ' + v186T('qTotal'), cls:'' });
+  chips.push({ q:v186T('qWhy'), label:'💬 ' + v186T('qWhy'), cls:'' });
+  chips.push({ q:v186T('qLocalAsk'), label:'🗣️ ' + v186T('qLocal'), cls:'v186loc', mode:'local' });
+  for(i = 0; i < chips.length; i++){
+    (function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = c.label;
+      if(c.cls) b.className = c.cls;
+      b.addEventListener('click', function(){ v186AskRun(c.q, c.mode || ''); });
+      box.appendChild(b);
+    })(chips[i]);
+  }
+  return true;
+}
+function v186AskRun(text, mode){
+  if(v186AskBusy) return false;
+  var q = String(text == null ? '' : text).trim();
+  var m = v186MenuLoad(), r = v186RcptLoad(), res = v186LastRes;
+  var ans = v186El('v186AskAns');
+  var ready = v186AiReady();
+  if(!ready.ok){
+    if(ans){
+      ans.hidden = false;
+      ans.textContent = (ready.why === 'offline')
+        ? ((typeof v164OfflineText === 'function') ? v164OfflineText() : v186T('askFail'))
+        : v186T('askFail');
+    }
+    return false;
+  }
+  if(!r && !m){
+    if(ans){ ans.hidden = false; ans.textContent = v186T('noRcp'); }
+    return false;
+  }
+  v186AskBusy = true;
+  if(ans){ ans.hidden = false; ans.textContent = v186T('askBusy'); }
+  var lang = v186LangCode();
+  var maxTok = (typeof AI_ASK_MAX_TOKENS === 'number') ? AI_ASK_MAX_TOKENS : 360;
+  var prompt = (mode === 'local')
+    ? v186LocalPrompt(q || v186T('qLocalAsk'), m, r, res, v186LocalName())
+    : v186AskPrompt(q, m, r, res, v186LangName(lang));
+  callAiProvider(prompt, '', { maxTokens:maxTok }).then(function(raw){
+    v186AskBusy = false;
+    var clean = v186Plain(raw);
+    if(mode === 'local'){ v186PaintLocalAns(v186ParseLocal(clean)); return; }
+    if(ans){ ans.hidden = false; ans.textContent = clean || v186T('askFail'); }
+    try{ if(typeof stopSpeak === 'function') stopSpeak(); if(clean) speakText(clean, lang, null, { duck:true }); }catch(e){}
+  }).catch(function(err){
+    v186AskBusy = false;
+    var reason = '';
+    try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
+    if(ans){ ans.hidden = false; ans.textContent = v186T('askFail') + (reason ? ' · ' + reason : ''); }
+  });
+  return true;
+}
+function v186PaintLocalAns(p){
+  var ans = v186El('v186AskAns');
+  if(!ans) return false;
+  var loc = String((p && p.local) || ''), ko = String((p && p.ko) || '');
+  ans.innerHTML = '';
+  ans.hidden = false;
+  if(loc){
+    var big = document.createElement('span');
+    big.className = 'v186locTx';
+    big.textContent = loc;
+    ans.appendChild(big);
+  }
+  if(ko){
+    var koEl = document.createElement('div');
+    koEl.textContent = ko;
+    ans.appendChild(koEl);
+  }
+  if(!loc && !ko){ ans.textContent = v186T('askFail'); return true; }
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:6px;margin-top:7px';
+  var b1 = document.createElement('button');
+  b1.type = 'button'; b1.textContent = v186T('listen');
+  b1.style.cssText = 'flex:1 1 0;min-height:38px;border:1.5px solid var(--accent);border-radius:11px;background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer';
+  b1.addEventListener('click', function(){
+    try{ if(typeof stopSpeak === 'function') stopSpeak(); speakText(loc, v186LocalCode(), null, { duck:true }); }catch(e){}
+  });
+  var b2 = document.createElement('button');
+  b2.type = 'button'; b2.textContent = v186T('big');
+  b2.style.cssText = b1.style.cssText;
+  b2.addEventListener('click', function(){
+    try{
+      if(typeof openBigShow === 'function'){ openBigShow(loc, ko, v186LocalCode(), false); return; }
+    }catch(e){}
+    try{ if(typeof speakText === 'function') speakText(loc, v186LocalCode()); }catch(e2){}
+  });
+  row.appendChild(b1); row.appendChild(b2);
+  ans.appendChild(row);
+  return true;
+}
+
+/* ---- 영수증 찍기·앨범 (이 창 안에서 바로) ---- */
+function v186RcpAttach(file){
+  if(!file) return false;
+  if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ try{ toast(v186T('rcpFail')); }catch(e){} return false; }
+  var busy = v186El('v186RcpBusy');
+  if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
+  var opts = (typeof aiPhotoResizeOpts === 'function') ? aiPhotoResizeOpts(false) : { maxDim:560, quality:.65, maxChars:160000 };
+  resizePhoto(file, 0, opts).then(function(r){
+    var b = aiB64Of(r && r.dataUrl) || '';
+    var im = v186El('v186RcpImg');
+    if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
+    v186RcpPhoto = b;
+    v186RcpRun(b);
+  }, function(){
+    if(busy) busy.hidden = true;
+    try{ toast(v186T('rcpFail')); }catch(e){}
+  });
+  return true;
+}
+function v186RcpRun(b64){
+  var busy = v186El('v186RcpBusy');
+  var ready = v186AiReady();
+  if(!ready.ok){
+    if(busy) busy.hidden = true;
+    var ans = v186El('v186AiAns');
+    if(ans){ ans.hidden = false; ans.textContent = v186T('rcpNoAi'); }
+    try{ toast(v186T('rcpNoAi')); }catch(e){}
+    return false;
+  }
+  if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
+  var langName = v186LangName(v186LangCode());
+  var maxTok = (typeof AI_MENU_MAX_TOKENS === 'number') ? AI_MENU_MAX_TOKENS : 550;
+  var prompt = (typeof v152ReceiptPrompt === 'function') ? v152ReceiptPrompt(langName) : v186ReceiptPrompt(langName);
+  callAiProvider(prompt, b64 || '', { maxTokens:maxTok }).then(function(raw){
+    if(busy) busy.hidden = true;
+    var L = null;
+    try{ L = window.jbTripLedger; }catch(e){ L = null; }
+    var e = null, items = [];
+    try{ if(L && typeof L.parse === 'function') e = L.parse(raw); }catch(err){ e = null; }
+    try{ if(L && typeof L.receiptParseItems === 'function') items = L.receiptParseItems(raw); }catch(err){ items = []; }
+    if(!e && !items.length){
+      try{ toast(v186T('rcpFail')); }catch(err){}
+      return;
+    }
+    var auto = null;
+    try{ auto = v186AutoReceipt(e || { shop:'', cur:'', amount:0 }, items); }catch(err){ auto = null; }
+    v186PaintAll();
+    if(!auto || !auto.ok){ try{ toast(v186T('rcpFail')); }catch(err){} return; }
+    try{ v186CheckRun(); }catch(err){}
+  }).catch(function(err){
+    if(busy) busy.hidden = true;
+    var reason = '';
+    try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
+    try{ toast(v186T('rcpFail') + (reason ? ' · ' + reason : '')); }catch(e3){}
+  });
+  return true;
+}
+function v186ReceiptPrompt(langName){
+  return 'Read this restaurant receipt for a traveler.\n'
+    + 'Answer immediately: no greeting, no explanation, no markdown, no code fence.\n'
+    + 'Line 1 exactly: [EXPENSE: shop | cur | amount | items]\n'
+    + 'amount is the final total actually paid, a plain number. items is a short summary in ' + langName + '.\n'
+    + 'Then one line per printed item:\n'
+    + '[ITEM: name exactly as printed | short meaning in ' + langName + ' | line amount | OK, HIGH or RIPOFF | usual local price]\n'
+    + 'If the receipt cannot be read, answer [EXPENSE: | | 0 | ]. Never invent an amount or an item.';
+}
+/* ---- 말로 묻기 ---- */
+var v186Recog = null;
+function v186AskVoice(){
+  var SR = (typeof window !== 'undefined') ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+  if(!SR){ try{ toast(v186T('askFail')); }catch(e){} return false; }
+  if(v186Recog){ try{ v186Recog.stop(); }catch(e){} v186Recog = null; return false; }
+  var code = v186LangCode(), r;
+  try{ r = new SR(); }catch(e){ return false; }
+  try{ r.lang = (typeof langInfo === 'function') ? (langInfo(code).speak || code) : code; }catch(e){ r.lang = 'ko-KR'; }
+  r.interimResults = false;
+  r.continuous = false;
+  v186Recog = r;
+  var got = '';
+  var mb = v186El('v186AskMic');
+  if(mb) mb.textContent = '…';
+  r.onresult = function(ev){
+    var txt = '';
+    for(var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+    got = String(txt || '').trim();
+    var inp = v186El('v186AskInput');
+    if(got && inp) inp.value = got;
+  };
+  r.onend = function(){
+    v186Recog = null;
+    var mb2 = v186El('v186AskMic');
+    if(mb2) mb2.textContent = '🎤';
+    if(got) v186AskRun(got, '');
+  };
+  r.onerror = function(){
+    v186Recog = null;
+    var mb3 = v186El('v186AskMic');
+    if(mb3) mb3.textContent = '🎤';
+  };
+  try{ r.start(); }catch(e){ v186Recog = null; if(mb) mb.textContent = '🎤'; }
+  return true;
+}
+
+/* ---- 창 열기·언어 ---- */
+function v186OnOpen(){
+  try{ v186PaintAll(); }catch(e){}
+  try{ v186Tab(v186LastTab()); }catch(e){}
+  try{ v186AskReset(); }catch(e){}
+  try{ v186PaintResult(v186LastRes); }catch(e){}
+  try{ v186PaintChips(); }catch(e){}
+  var dock = v186El('v186AskDock');
+  if(dock) dock.hidden = false;
+  return true;
+}
+function v186OnClose(){
+  v186AskBusy = false;
+  v186CheckBusy = false;
+  try{ if(v186Recog){ v186Recog.stop(); v186Recog = null; } }catch(e){}
+  return true;
+}
+function v186Lang(){
+  var map = { ripoffTabPrice:'tabPrice', ripoffTabCheck:'tabCheck', v186MenuHead:'menuHead', v186MenuEmpty:'menuEmpty',
+    v186MenuGoBtn:'menuGo', v186MenuTotLab:'expected', v186RcpHead:'rcpHead', v186RcpEmpty:'rcpEmpty',
+    v186RcpCamBtn:'rcpCam', v186RcpAlbumBtn:'rcpAlbum', v186RcpBusy:'rcpBusy', v186CheckBtn:'checkBtn',
+    v186AskToggle:'askToggle', v186AskSend:'askSend' };
+  for(var id in map){
+    if(!Object.prototype.hasOwnProperty.call(map, id)) continue;
+    var el = v186El(id);
+    if(el) el.textContent = v186T(map[id]);
+  }
+  var inp = v186El('v186AskInput');
+  if(inp) inp.setAttribute('placeholder', v186T('askPh'));
+  try{ v186Tab(v186TabNow); }catch(e){}
+  try{ if(v186LastRes) v186PaintResult(v186LastRes); }catch(e){}
+  try{ v186PaintAll(); }catch(e){}
+  try{ v186PaintChips(); }catch(e){}
+  return true;
+}
+
+/* ---- 연결 ---- */
+function v186GoMenu(){
+  try{ if(typeof ripoffClose === 'function') ripoffClose(); }catch(e){}
+  var b = v186El('aiMenuOrderBtn');
+  if(b && b.click){ b.click(); return true; }
+  try{ if(typeof menuRun === 'function'){ menuRun(); return true; } }catch(e){}
+  return false;
+}
+(function v186Wire(){
+  function on(id, ev, fn){
+    var e = v186El(id);
+    if(e && e.addEventListener) e.addEventListener(ev, fn);
+  }
+  on('ripoffTabPrice', 'click', function(){ v186Tab('price'); });
+  on('ripoffTabCheck', 'click', function(){ v186Tab('check'); v186PaintAll(); v186PaintResult(v186LastRes); });
+  on('v186MenuGoBtn', 'click', v186GoMenu);
+  on('v186RcpCamBtn', 'click', function(){
+    var i = v186El('v186RcpCamInput');
+    if(i){ try{ i.value = ''; }catch(e){} if(i.click) i.click(); }
+  });
+  on('v186RcpAlbumBtn', 'click', function(){
+    var i = v186El('v186RcpAlbumInput');
+    if(i){ try{ i.value = ''; }catch(e){} if(i.click) i.click(); }
+  });
+  on('v186RcpCamInput', 'change', function(){ if(this.files && this.files[0]) v186RcpAttach(this.files[0]); });
+  on('v186RcpAlbumInput', 'change', function(){ if(this.files && this.files[0]) v186RcpAttach(this.files[0]); });
+  on('v186CheckBtn', 'click', function(){ v186CheckRun(); });
+  on('v186AskToggle', 'click', function(){ v186AskExpand(); });
+  on('v186AskSend', 'click', function(){
+    var i = v186El('v186AskInput');
+    v186AskRun(i ? i.value : '', '');
+  });
+  on('v186AskInput', 'keydown', function(e){
+    if(e && (e.key === 'Enter' || e.keyCode === 13)){ try{ e.preventDefault(); }catch(e1){} v186AskRun(this.value, ''); }
+  });
+  on('v186AskMic', 'click', v186AskVoice);
+  on('aircUndoBtn', 'click', function(){ v186UndoAuto(); });
+  try{
+    if(typeof window !== 'undefined'){
+      window.jbOrderMenu = { save:v186MenuSave, load:v186MenuLoad, clear:v186MenuClear,
+                             rcptSave:v186RcptSave, rcptLoad:v186RcptLoad, rcptClear:v186RcptClear };
+      window.jbOrderTxt = v186T;
+      window.jbOrderCheck = {
+        menuSave:v186MenuSave, menuLoad:v186MenuLoad, menuClear:v186MenuClear,
+        rcptSave:v186RcptSave, rcptLoad:v186RcptLoad, rcptClear:v186RcptClear,
+        crossCheck:v186CrossCheck, sig:v186RcptSig, normName:v186NormName, nameHit:v186NameHit,
+        chargeKind:v186ChargeKind, prompt:v186Prompt, askPrompt:v186AskPrompt, localPrompt:v186LocalPrompt,
+        parseLocal:v186ParseLocal, autoReceipt:v186AutoReceipt, updateAuto:v186UpdateAuto, undoAuto:v186UndoAuto,
+        paintAll:v186PaintAll, paintResult:v186PaintResult, tab:v186Tab, checkRun:v186CheckRun,
+        askRun:v186AskRun, lang:v186Lang, onOpen:v186OnOpen, onClose:v186OnClose, diffText:v186DiffText
+      };
+      window.v186Lang = v186Lang;
+    }
+  }catch(e){}
+  try{ setTimeout(function(){ try{ v186PaintAll(); }catch(e){} }, 1600); }catch(e){}
+  try{
+    document.addEventListener('visibilitychange', function(){
+      try{ if(!document.hidden) v186PaintAll(); }catch(e){}
+    });
+  }catch(e){}
+})();
+/* ==== /v186 🍽️ 주문 메뉴 · 영수증 대조 + 자동 지출 ==== */
 
 })();
 </script>

@@ -17,8 +17,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 185
-        versionName = "1.8.5"
+        versionCode = 186
+        versionName = "1.8.6"
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)

@@ -4,3 +4,7 @@
 *.keystore
 keystore.properties
 june-bee-keystore-info.txt
+
+# JVM 크래시 로그 · 임시 폴더
+hs_err_pid*.log
+android/?/

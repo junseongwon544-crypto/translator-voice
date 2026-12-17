@@ -218,8 +218,8 @@ _tj = html.find('  function taxiSetCountry(cc, manual){', _ti)
 TAXI = html[_ti:_tj] if (_ti >= 0 and _tj > _ti) else ''
 check('나라 낱말표', TAXI.count("cc:'") >= 10)
 check('자동 선택 함수', 'function taxiCountryFromText(' in TAXI and 'function taxiAutoCountry(' in TAXI)
-check('손으로 고른 나라 보호', 'if(taxiManual) return false;' in TAXI)
-check('AI 읽은 뒤 자동 선택', 'taxiAutoCountry(e)' in block('  function taxiRun(){', '    }).catch(function(err){'))
+check('손으로 고른 나라 보호', 'if(taxiManual && !force) return false;' in TAXI)   # v186: 사진을 새로 올리면 taxiAttach 가 표시를 풀고, force 로도 넘긴다
+check('AI 읽은 뒤 자동 선택', 'taxiAutoCountry(e, raw)' in block('  function taxiRun(){', '    }).catch(function(err){'))   # v186: AI 답 전문까지 넘긴다
 check('유리 알림 존재', 'id="v185Glass"' in html and '#v185Glass{' in block('<style>', '</style>'))
 check('블러 유리', 'backdrop-filter:blur(14px)' in html and 'rgba(17,24,39,.62)' in html)
 check('화면 한가운데', 'top:50%' in block('#v185Glass{', '#v185Glass .v185gico') and 'translate(-50%,-50%)' in block('#v185Glass{', '#v185Glass .v185gico'))
