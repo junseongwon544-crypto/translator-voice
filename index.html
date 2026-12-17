@@ -27687,6 +27687,12 @@ window.addEventListener('unhandledrejection', function(e){
     for(i = 0; i < fields.length; i++){ var f = fields[i]; if(src[f] != null) rec[f] = String(src[f]); }
     if(src.lat != null && isFinite(Number(src.lat))) rec.lat = Number(src.lat);
     if(src.lon != null && isFinite(Number(src.lon))) rec.lon = Number(src.lon);
+    // v194: 사진 안 호텔 사진 영역 — null 을 주면 지운다 (사진을 바꿔 넣었을 때)
+    if(src.photoBox !== undefined){
+      var pb = (typeof v194NormBox === 'function') ? v194NormBox(src.photoBox) : null;
+      if(pb) rec.photoBox = pb;
+      else { try{ delete rec.photoBox; }catch(ePB){} }
+    }
     if(src.hasVoucher != null) rec.hasVoucher = !!src.hasVoucher;
     rec.updatedAt = (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
     if(!cur) list.push(rec);
@@ -27994,6 +28000,16 @@ window.addEventListener('unhandledrejection', function(e){
     return '';
   }
   /** 사진 안에서 호텔 사진 영역만 보여 주는 CSS — photoBox({x,y,w,h} 0~1) 가 있을 때만 */
+  function v194NormBox(b){
+    if(!b || typeof b !== 'object') return null;
+    var x = Number(b.x), y = Number(b.y), w = Number(b.w), h = Number(b.h);
+    if(!isFinite(x) || !isFinite(y) || !isFinite(w) || !isFinite(h)) return null;
+    if(w <= 0.05 || h <= 0.05 || w > 1 || h > 1) return null;   // 너무 작거나 큰 삼자는 버린다
+    x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
+    w = Math.min(w, 1 - x); h = Math.min(h, 1 - y);
+    if(w <= 0.05 || h <= 0.05) return null;
+    return { x:Math.round(x * 1000) / 1000, y:Math.round(y * 1000) / 1000, w:Math.round(w * 1000) / 1000, h:Math.round(h * 1000) / 1000 };
+  }
   function v194PhotoBoxStyle(box){
     if(!box || typeof box !== 'object') return '';
     var x = Number(box.x), y = Number(box.y), w = Number(box.w), h = Number(box.h);
@@ -28392,7 +28408,8 @@ window.addEventListener('unhandledrejection', function(e){
           if(!dataUrl){ v169Toast(v169T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
           if(target){
             v169ImgSave('voucher:' + target, { dataUrl:dataUrl, name:String(f.name || ''), mime:String(f.type || 'image/jpeg') }, function(){
-              v169HotelSave({ id:target, hasVoucher:true });
+              // v194: 사진을 바꿔 넣었으면 예전 '호텔 사진 영역'은 지운다 (다른 사진이라 엉뚱한 곳이 잘린다)
+              try{ v169HotelSave({ id:target, hasVoucher:true, photoBox:null }); }catch(ePB2){ v169HotelSave({ id:target, hasVoucher:true }); }
               v169VaultPaint(); v169AllPaint();
               v169Toast(v169T('v169SavedPhone', '🔒 폰 안에만 저장했어요'));
             });
@@ -28858,10 +28875,13 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof callAiProvider !== 'function'){ if(cb) cb(null, 'no_ai'); return false; }
     var prompt = 'Read this hotel booking voucher or Agoda / Booking.com screenshot for a traveler.'
       + ' Answer with ONLY one JSON object, no markdown, no code fence:'
-      + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty"}'
+      + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty","photo":{"x":0,"y":0,"w":0,"h":0}}'
       + ' Rules: name and addr must be in English letters (transliterate if the voucher shows another script).'
       + ' If the check-in date is not clearly visible, return an empty string for checkin — never guess.'
-      + ' Take the total paid amount shown on the voucher. Do not invent anything.';
+      + ' Take the total paid amount shown on the voucher. Do not invent anything.'
+      // v194: 숙소 사진만 잘라 쓰기 — 약속 캡처 안의 '호텔 사진' 영역을 0~1 비율로 (x,y = 왼쪽 위, w,h = 크기)
+      + ' The "photo" object is the rectangle of the hotel photo inside this screenshot, as fractions of the image (0-1).'
+      + ' If the screenshot has no separate hotel photo, return 0 for w and h.';
     try{
       callAiProvider(prompt, dataUrl, { maxTokens: 600 }).then(function(raw){
         var o = v171ParseJson(raw);
@@ -28876,7 +28896,9 @@ window.addEventListener('unhandledrejection', function(e){
           phone:String(o.phone || o.tel || '').trim(),
           checkin:v171DateISO(o.checkin || o.check_in || o.checkinDate || ''),
           price:price,
-          currency:String(o.currency || '').trim()
+          currency:String(o.currency || '').trim(),
+          // v194: 캡처 안 호텔 사진 영역 (없으면 null → 바우처 사진 전체를 네모로 잘라 쓴다)
+          photoBox:(typeof v194NormBox === 'function') ? v194NormBox(o.photo) : null
         };
         if(cb) cb(info, 'ok');
       }, function(err){
@@ -28897,12 +28919,16 @@ window.addEventListener('unhandledrejection', function(e){
     if(info && info.price) setv('vaultHPrice', info.price);
     return true;
   }
-  function v171DayAutoSave(day, dataUrl, name, mime){
+  function v171DayAutoSave(day, dataUrl, name, mime, info){
     var existing = v171HotelOfDay(day);
     var date = v171Val('vaultHDate'), nm = v171Val('vaultHName'), addr = v171Val('vaultHAddr');
     var phone = v171Val('vaultHPhone'), price = v171Val('vaultHPrice');
     if(!nm && !addr) return null;
     var rec = v169HotelSave({ id: existing ? existing.id : '', day: day, date: date, name: nm, addr: addr, phone: phone, price: price });
+    // v194: AI 가 찾은 '호텔 사진 영역'을 숙소에 기억해 둔다 — 오늘의 숙소 바둑판 썸네일이 그 부분만 보여 준다
+    try{
+      if(rec && info && info.photoBox && typeof v169HotelSave === 'function') v169HotelSave({ id: rec.id, photoBox: info.photoBox });
+    }catch(ePB){}
     function finish(){
       v169HotelSave({ id: rec.id, hasVoucher: true });
       var cur = (typeof v169HotelById === 'function' && v169HotelById(rec.id)) ? v169HotelById(rec.id) : rec;
@@ -28933,7 +28959,7 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof aiRingDone === 'function') aiRingDone('v171StayRing'); }catch(eR2){}
         if(info && (info.name || info.addr)){
           v171FillHotelForm(day, info);
-          v171DayAutoSave(day, dataUrl, name, mime);
+          v171DayAutoSave(day, dataUrl, name, mime, info);
           v171Text('vaultDayPhotoNote', v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
           v171Toast(v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
         } else {

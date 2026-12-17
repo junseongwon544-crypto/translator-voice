@@ -244,6 +244,11 @@ check('wire: pointerdown·touchstart·mousedown + contextmenu 막기',
                               "tb.addEventListener('mousedown', v194LpStart)",
                               "tb.addEventListener('contextmenu', v194NoMenu)"]))
 check('js: 사진 영역(photoBox) 잘라 보기', 'photoBox' in html and 'function v194PhotoBoxStyle(' in html)
+check('js: 약속 캐처에서 호텔 사진 영역을 AI 에게 묻는다', '"photo":{"x":0,"y":0,"w":0,"h":0}' in html
+      and 'v194NormBox(o.photo)' in html)
+check('js: 숙소 기록에 영역 저장·지우기', 'v194NormBox(src.photoBox)' in func_src(html, 'v169HotelSave'))
+check('js: 사진을 바꾸면 예전 영역은 지운다', 'photoBox:null' in html)
+check('js: AI 읽은 영역을 숙소에 넣는다', 'info.photoBox' in func_src(html, 'v171DayAutoSave'))
 check('js: 사진 바꾸기 = 바우처 사진 갈아 넣기', "v169PickFile('vaultHVoucherInput', String(h.id))" in func_src(html, 'v194StayAct'))
 
 
@@ -338,7 +343,7 @@ function ltF(k, vars, d){
 
 JS = PRE + func_src(html, 'ltParseAiGeocode') + func_src(html, 'ltAiGeoPrompt') + \
     func_src(html, 'ltMapUrl') + func_src(html, 'ltAiAddrNote') + \
-    func_src(html, 'v194PhotoBoxStyle') + func_src(html, 'v194DayBadge') + \
+    func_src(html, 'v194NormBox') + func_src(html, 'v194PhotoBoxStyle') + func_src(html, 'v194DayBadge') + \
     func_src(html, 'v194TodayId') + func_src(html, 'v194HotelById') + func_src(html, 'v194HotelList') + \
     func_src(html, 'v194TileHtml') + func_src(html, 'v194StayDetailHtml') + \
     func_src(html, 'v194StayBoardHtml') + func_src(html, 'v194SetToday') + r"""
@@ -357,8 +362,12 @@ r.mapNone = ltMapUrl(null);
 r.box = v194PhotoBoxStyle({ x:0.1, y:0.2, w:0.5, h:0.25 });
 r.boxBad = v194PhotoBoxStyle({ x:0.9, y:0, w:1.4, h:0.3 });
 r.boxNone = v194PhotoBoxStyle(null);
+r.norm = v194NormBox({ x:0.1, y:0.2, w:0.5, h:0.25 });
+r.normSmall = v194NormBox({ x:0, y:0, w:0.01, h:0.5 });
+r.normOver = v194NormBox({ x:0.8, y:0, w:0.5, h:0.3 });
+r.normJunk = v194NormBox('nope');
 __hotels = [
-  { id:'h1', day:1, name:'Sunday Ayothaya Hotel', addr:'99 Moo 4, Ayothaya', phone:'+66 35 111 111' },
+  { id:'h1', day:1, name:'Sunday Ayothaya Hotel', addr:'99 Moo 4, Ayothaya', phone:'+66 35 111 111', photoBox:{ x:0.1, y:0.2, w:0.5, h:0.25 } },
   { id:'h2', day:2, name:'Grande Centre Point Sukhumvit 55 Bangkok Thailand', addr:'300 Sukhumvit Rd, Bangkok' }
 ];
 __today = __hotels[0];
@@ -387,6 +396,11 @@ check('run: 지도 링크 좌표', res['mapCoord'] == 'https://www.google.com/ma
 check('run: 지도 링크 주소', 'query=99%20Moo%204%20Ayothaya' in res['mapName'], res['mapName'])
 check('run: 지도 없으면 빈 값', res['mapNone'] == '')
 check('run: 사진 영역 CSS', res['box'] == 'width:200.00%;height:400.00%;left:-20.00%;top:-80.00%', res['box'])
+check('run: 사진 영역 정리 (0~1)', res['norm'] == {'x': 0.1, 'y': 0.2, 'w': 0.5, 'h': 0.25}, str(res['norm']))
+check('run: 너무 작은 영역은 버린다', res['normSmall'] is None)
+check('run: 그림 밖으로 나가면 잘라 넣는다', res['normOver'] == {'x': 0.8, 'y': 0, 'w': 0.2, 'h': 0.3}, str(res['normOver']))
+check('run: 이상한 영역 값은 버린다', res['normJunk'] is None)
+check('run: 타일에 사진 영역을 싣는다', 'data-v194box' in res['tileOn'] and '0.1' in res['tileOn'])
 check('run: 이상한 영역은 무시', res['boxBad'] == '' and res['boxNone'] == '')
 check('run: 오늘 타일 = 파란 테두리 클래스', 'class="v194tile on"' in res['tileOn'] and 'v194tileBadge' in res['tileOn'])
 check('run: 다른 날 타일은 on 아님', 'class="v194tile"' in res['tileOff'])
