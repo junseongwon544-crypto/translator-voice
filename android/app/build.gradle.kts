@@ -1,3 +1,7 @@
+import java.io.File
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,13 +9,14 @@ plugins {
 
 android {
     namespace = "com.junseongwon.translatorvoice"
-    compileSdk = 34
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     ndkVersion = "26.1.10909125"
 
     defaultConfig {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 184
         versionName = "1.8.4"
 
@@ -38,6 +43,31 @@ android {
         }
     }
 
+    // 릴리스 업로드 키스토어 (Google Play 앱 서명용 업로드 키)
+    //   android/keystore.properties 에 값이 있을 때만 release 서명을 붙인다.
+    //   파일이 없으면(키를 숨긴 공개 저장소 등) 안전하게 debug 서명으로 떨어뜨린다.
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                val storeFilePath = keystoreProperties.getProperty("storeFile")
+                storeFile = if (File(storeFilePath).isAbsolute) {
+                    File(storeFilePath)
+                } else {
+                    rootProject.file(storeFilePath)
+                }
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -45,6 +75,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

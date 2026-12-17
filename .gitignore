@@ -1,0 +1,6 @@
+
+# Release signing (NEVER commit keystores or passwords)
+*.jks
+*.keystore
+keystore.properties
+june-bee-keystore-info.txt

@@ -54,6 +54,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -72,6 +73,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
@@ -356,8 +359,54 @@ class MainActivity : Activity() {
         ui.post { applyStatusBarInsetNow() }
     }
 
+    /**
+     * v185(Play targetSdk 36): 엣지투엣지(Android 15+ 강제)에서 상태바·내비게이션 바·노치·키보드만큼
+     * WebView 안쪽 여백을 준다. Android 11(API 30)+ 는 WindowInsets 로 정확히 재고,
+     * 그 아래 기기는 예전 applyStatusBarInsetNow() 가 상태바만 처리한다.
+     */
+    private fun applyEdgeToEdgeInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        try {
+            webView.setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                val bottom = if (ime.bottom > bars.bottom) ime.bottom else bars.bottom
+                if (v.paddingLeft != bars.left || v.paddingTop != bars.top ||
+                    v.paddingRight != bars.right || v.paddingBottom != bottom
+                ) {
+                    v.setPadding(bars.left, bars.top, bars.right, bottom)
+                }
+                insets
+            }
+            webView.requestApplyInsets()
+        } catch (t: Throwable) {
+            Log.w(TAG, "edge-to-edge inset 실패: ${t.message}")
+        }
+    }
+
+    /**
+     * v185(Play targetSdk 36): Android 16 에서는 예측형 뒤로 가기가 기본이라 onBackPressed() 대신
+     * OnBackInvokedCallback 으로 뒤로 가기를 받는다. Android 13+ 에서만 등록한다.
+     */
+    private var backCallbackRegistered = false
+    private fun registerPredictiveBack() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        try {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                OnBackInvokedCallback { handleAppBack() }
+            )
+            backCallbackRegistered = true
+        } catch (t: Throwable) {
+            Log.w(TAG, "예측형 뒤로 가기 등록 실패: ${t.message}")
+        }
+    }
+
     /** 위쪽 여백(상태바·노치 높이)을 지금 위치에서 다시 재서 맞춘다. */
     private fun applyStatusBarInsetNow() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return   // v185: WindowInsets 리스너가 처리
         try {
             val loc = IntArray(2)
             webView.getLocationInWindow(loc)
@@ -402,6 +451,11 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+
+        // v185(Play targetSdk 36): Android 15+ 엣지투엣지 강제 — 상태바·내비게이션 바·노치·키보드 자리를 피한다
+        applyEdgeToEdgeInsets()
+        // v185(Play targetSdk 36): Android 16 부터 예측형 뒤로 가기가 기본 — 콜백으로 받는다
+        registerPredictiveBack()
 
         val s = webView.settings
         s.javaScriptEnabled = true
@@ -744,6 +798,13 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        // Android 13+ 는 예측형 뒤로 가기 콜백(registerPredictiveBack)이 먼저 받는다 — 이중 호출 방지
+        if (backCallbackRegistered) return
+        handleAppBack()
+    }
+
+    /** 뒤로 가기 한 번 처리 — 페이지의 window.jbHandleBack() 이 열린 창을 닫고, 메인 화면이면 종료 확인 (v178·v185) */
+    private fun handleAppBack() {
         var answered = false
         try {
             webView.evaluateJavascript(

@@ -39,7 +39,8 @@ target_include_directories(whisper_jni PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/whisper.cpp/ggml/include)
 
 target_link_libraries(whisper_jni PRIVATE whisper log)
-target_link_options(whisper_jni PRIVATE -Wl,--gc-sections -Wl,-s)
+# Google Play(2025-11~) 16KB 페이지 크기 지원 — Android 15+ 기기에서 native 라이브러리 로드에 필요
+target_link_options(whisper_jni PRIVATE -Wl,--gc-sections -Wl,-s -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
 
 # 릴리스 최적화 (디버그 APK 지만 네이티브는 -O2 로)
 target_compile_options(whisper_jni PRIVATE -O2 -fvisibility=hidden -ffunction-sections -fdata-sections)
