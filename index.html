@@ -3014,7 +3014,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.8</div>
+    <div class="footver">June bee Version 1.8.9</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3221,6 +3221,9 @@ window.addEventListener('unhandledrejection', function(e){
       <p id="v175HomeDesc" style="margin:0;font-size:11.5px;line-height:1.45;color:var(--sub)">앱을 열 때 처음 보이는 화면을 골라요 · PRO (30일 무료 체험에 포함)</p>
     </div>
     <!-- ==== /v175 시작 화면 전환 ==== -->
+    <!-- ==== v189 🐛 최근 오류 로그 복사 — 앱이 꺼졌을 때 원인을 그대로 보낼 수 있게 (설정 맨 아래 · 작게) ==== -->
+    <button type="button" id="bugLogBtn" title="사진·음성에서 앱이 꺼졌다면 이걸 눌러 복사해 주세요" style="width:100%;margin:0 0 10px;border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:8px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer">🐛 최근 오류 로그 복사</button>
+    <!-- ==== /v189 🐛 최근 오류 로그 복사 ==== -->
     <button type="button" class="proclose" id="setCloseBtn">닫기</button>
   </div>
 </div>
@@ -3752,8 +3755,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.8) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.8</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.9) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.9</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -5194,14 +5197,36 @@ window.addEventListener('unhandledrejection', function(e){
     function result(isFinal, text){
       return { resultIndex:0, results:[ { isFinal: !!isFinal, 0:{ transcript: text || '' }, length:1 } ] };
     }
-    on('srStart', function(){ var s = live(); if(s && s.onstart) s.onstart(); });
+    on('srStart', function(){ try{ if(window.jbSrGapEnd) window.jbSrGapEnd(); }catch(eG){} var s = live(); if(s && s.onstart) s.onstart(); });
     on('srPartial', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(false, d.text)); });
     on('srFinal', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(true, d.text)); });
     on('srError', function(d){ var s = live(); if(s && s.onerror) s.onerror({ error: d.code || 'other', message: d.message || '' }); });
     // v188: 앱의 onReadyForSpeech — 마이크가 실제로 열린 순간 (🔒 켜놓기 버튼이 이때 '🎙️ 멈추기' 로 바뀐다)
-    on('srReady', function(){ var s = live(); if(s && s.onready) s.onready(); });
+    on('srReady', function(){ try{ if(window.jbSrGapEnd) window.jbSrGapEnd(); }catch(eG){} var s = live(); if(s && s.onready) s.onready(); });
+    /* ==== v189 문장 사이 틈 — 마이크 표시가 꺼졌다 켜졌다 하지 않게 ====
+       제보(2026-12-17): "자동모드를 켜면 매 문장마다 마이크 표시와 자동모드 상태가 꺼졌다 켜졌다 반복해요"
+         · 앱은 한 문장을 마치면 srEnd 를 보내고, 화면은 곧바로 다음 인식기를 건다.
+           그 0.2~1초다운 틈에 상태를 '꺼짐(idle)' 으로 내리면 매 문장마다 꺼졌다 켜진다.
+         · 자동 대화·켜놓기가 켜져 있을 때는 이 틈을 '다음 말을 기다리는 중' 으로 본다 (1.5초까지만).
+         · 새 듣기가 실제로 시작(srStart·srReady)하거나 자동모드를 끄면 바로 끝난다. */
+    window.jbSrGapBegin = function(ms){
+      try{ window.__jbSrGapUntil = (new Date()).getTime() + (ms || 1500); }catch(e){}
+      return true;
+    };
+    window.jbSrGapEnd = function(){
+      try{ window.__jbSrGapUntil = 0; }catch(e){}
+      return true;
+    };
+    window.jbSrGapActive = function(){
+      try{ return (new Date()).getTime() < (window.__jbSrGapUntil || 0); }catch(e){ return false; }
+    };
     on('srEnd', function(){
       var s = live();
+      try{
+        if((typeof dialogOn !== 'undefined' && dialogOn) || (typeof lockedListen !== 'undefined' && lockedListen)){
+          if(window.jbSrGapBegin) window.jbSrGapBegin(1500);
+        }
+      }catch(eG2){}
       if(!s) return;
       s._live = false;
       if(s.onend) s.onend();
@@ -5948,7 +5973,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.8', en:'June bee Version 1.8.8', ja:'June bee Version 1.8.8', zh:'June bee Version 1.8.8', th:'June bee Version 1.8.8', vi:'June bee Version 1.8.8', es:'June bee Version 1.8.8'},
+    appVersion:{ko:'June bee Version 1.8.9', en:'June bee Version 1.8.9', ja:'June bee Version 1.8.9', zh:'June bee Version 1.8.9', th:'June bee Version 1.8.9', vi:'June bee Version 1.8.9', es:'June bee Version 1.8.9'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -8180,6 +8205,7 @@ window.addEventListener('unhandledrejection', function(e){
   function clearMicLock(){
     lockedListen = false;
     lockFinalizing = false;          // v117: 확정 중 표시도 함께 푼다
+    try{ if(typeof window.jbSrGapEnd === 'function') window.jbSrGapEnd(); }catch(eG){}   // v189: 문장 사이 표시 가드도 끝낸다
     try{ clearTimeout(lockReadyTimer); }catch(e){}   // v188: '준비 중…' 예약도 같이 지운다
     lockReadyTimer = null;
     clearTimeout(lockSilenceTimer);
@@ -8247,6 +8273,11 @@ window.addEventListener('unhandledrejection', function(e){
     var lab = (w === 'src') ? micLabel : mic2Label;
     if(!btn || !lab) return;
     btn.classList.remove('holding','listening');
+    // v189: 자동 대화·켜놓기에서 문장 사이 짧은 틈은 '꺼짐'이 아니라 '듣는 중'으로 본다 (깜빡임 방지)
+    try{
+      if(state === 'idle' && typeof window.jbSrGapActive === 'function' && window.jbSrGapActive()
+         && ((typeof dialogOn !== 'undefined' && dialogOn) || lockedListen)) state = 'listening';
+    }catch(eG){}
     var mode = micPaintMode(lockedListen, state);
     if(mode === 'lock'){
       // v116: 🔒 켜놓기로 듣는 중에는 마이크 버튼이 같이 눌린 것처럼 보이지 않게 기본 모양·기본 글자로 둔다
@@ -8874,7 +8905,9 @@ window.addEventListener('unhandledrejection', function(e){
         if(targetLockBtn === micLockBtn && $('micLockBox')) $('micLockBox').classList.add('on');
         if(targetLockBtn === micLockBtn2 && $('micLockBox2')) $('micLockBox2').classList.add('on');
         // v188: 누른 순간에는 '⏳ 준비 중…' — 마이크가 실제로 열린 뒤(srReady)에 '🎙️ 멈추기' 로 바뀐다
-        lockPendingLabel(w);
+        // v189: 이어 듣기(keepText)로 다시 거는 차례에는 '⏳ 준비 중…' 로 되돌리지 않는다 — 버튼이 매 문장 깜빡였다
+        if(!keepText) lockPendingLabel(w);
+        else lockLiveLabel(w);
       }
     }
     if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 켜지면 전체화면 언어 버튼도 주황
@@ -10363,6 +10396,7 @@ window.addEventListener('unhandledrejection', function(e){
   function stopDialog(){
     if(!dialogOn) return;
     dialogOn = false;
+    try{ if(typeof window.jbSrGapEnd === 'function') window.jbSrGapEnd(); }catch(eG){}
     dialogLabel();
     clearTimeout(restartTimer);
     clearDialogSilence();               // v122: 확정 대기 타이머도 함께 정리 (유령 호출 없음)
@@ -14004,25 +14038,119 @@ window.addEventListener('unhandledrejection', function(e){
     if(!o || typeof o !== 'object') return null;
     return aiPostResponseLike(o.status, o.body);
   }
+  /* v189: 앱이 있으면 기다리지 않는 postJsonAsync 다리로 넘긴다 (아래 v189 블록 참고)
+     · 예전 AND.postJson 은 결과가 올 때까지 자바 다리에서 최대 27초를 기다려 페이지(JS)가통째로 멈췄고,
+       메뉴판 사진처럼 큰 요청이 실패하면 재시도 3번 = 최대 80초 얼어붙어 화면 엔진이 회수됐다. */
+  function aiPostNativeAll(url, headers, bodyText){
+    var p = null;
+    try{ if(typeof aiPostNativeAsync === 'function') p = aiPostNativeAsync(url, headers, bodyText); }catch(e){ p = null; }
+    if(p) return p.then(function(r){ return r || aiPostNative(url, headers, bodyText); });
+    return Promise.resolve(aiPostNative(url, headers, bodyText));
+  }
   function aiPostFetch(url, headers, bodyText, tries){
     var left = (typeof tries === 'number') ? tries : AI_POST_RETRIES;
     return fetch(url, { method:'POST', headers: headers, body: bodyText }).then(function(res){
       var status = Number(res && res.status) || 0;
       if(res && (res.ok || !aiPostStatusBusy(status))) return res;
       // 502·503·504 — 붐비는 서버다. 앱이면 네이티브로(다시 CORS 없이), 아니면 잠깐 쉬었다 다시
-      var nat = aiPostNative(url, headers, bodyText);
-      if(nat) return nat;
-      if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
-      return res;
+      return aiPostNativeAll(url, headers, bodyText).then(function(nat){
+        if(nat) return nat;
+        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+        return res;
+      });
     }, function(err){
       // TypeError: Failed to fetch — CORS 헤더가 빠진 502 이거나 네트워크가 끊긴 것
-      var nat = aiPostNative(url, headers, bodyText);
-      if(nat) return nat;
-      if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
-      throw err;
+      return aiPostNativeAll(url, headers, bodyText).then(function(nat){
+        if(nat) return nat;
+        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+        throw err;
+      });
     });
   }
   /* ==== /v152 ai-net ==== */
+  /* ==== v189 post-json-async — tests/v189_*.py 가 이 블록을 그대로 실행해 검사한다 ====
+     문제(2026-12-17): "메뉴판·영수증은 사진 확인을 누르면 앱이 꺼진다" (v186·v187·v188 에서도 같음)
+       · 앱의 예전 AND.postJson 은 결과가 올 때까지 자바 다리 안에서 최대 27초를 기다렸고,
+         그동안 이 페이지의 자바스크립트가 통째로 멈춰 있었다. 사진이 큰 메뉴판 요청이 실패하면
+         재시도 3번 × 27초 = 최대 80초 얼어붙어 화면 엔진이 시스템에 회수됐다 (앱이 꺼진 것처럼 보임).
+       · v189 앱은 B.postJsonAsync(url, headers, body, token) 으로 즉시 돌아가고,
+         끝나면 'postResult' 이벤트로 알려 준다 — 페이지는 한 번도 멈추지 않는다.
+       · 옛 앱(이 다리가 없음)이면 예전처럼 postJson 으로 넘어간다 (웹은 그냥 fetch). */
+  var jbPostAsyncReady = !!(B && typeof B.postJsonAsync === 'function');
+  var jbPostSeq = 0, jbPostWait = {};
+  on('postResult', function(d){
+    var t = d && d.token ? String(d.token) : '';
+    var w = t ? jbPostWait[t] : null;
+    if(!w) return;
+    delete jbPostWait[t];
+    try{ clearTimeout(w.timer); }catch(e){}
+    try{ w.done({ status: Number(d.status) || 0, body: String(d.body == null ? '' : d.body) }); }catch(e){}
+  });
+  function aiPostNativeAsync(url, headers, bodyText){
+    if(!jbPostAsyncReady || !B || typeof B.postJsonAsync !== 'function') return null;
+    var token = 'p' + (++jbPostSeq) + '_' + (new Date()).getTime();
+    return new Promise(function(done){
+      var timer = null;
+      try{
+        // 앱이 어떤 이유로 답을 못 주더라도 30초 뒤에는 풀어 준다 (영원히 기다리지 않는다)
+        timer = setTimeout(function(){
+          if(jbPostWait[token]){ delete jbPostWait[token]; try{ done(null); }catch(e){} }
+        }, 30000);
+        jbPostWait[token] = { done: done, timer: timer };
+        B.postJsonAsync(String(url), JSON.stringify(headers || {}),
+                        String(bodyText == null ? '' : bodyText), token);
+      }catch(e){
+        if(jbPostWait[token]) delete jbPostWait[token];
+        try{ clearTimeout(timer); }catch(e2){}
+        try{ done(null); }catch(e3){}
+      }
+    }).then(function(o){
+      return o ? aiPostResponseLike(o.status, o.body) : null;
+    });
+  }
+  /* v189 🩺 페이지 쪽 동작 기록 — 앱이 꺼질 때 "마지막으로 무엇을 했는지"를 앱 쪽 기록에 남김 */
+  function jbTraceJs(name){
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.trace === 'function') AND.trace(String(name == null ? '' : name));
+    }catch(e){}
+    return true;
+  }
+  /* ==== v189 🐛 최근 오류 로그 복사 — 설정(#setModal) 맨 아래 버튼 ====
+     준 제보(2026-12-17): "메뉴판·영수증은 사진 확인을 누르면 앱이 꺼져요" (v186·v187·v188 모두 같음)
+       · 앱이 꺼지면 사용자는 원인을 전할 방법이 없었다 → 다시 열어 이 버튼만 누르면
+         앱이 남긴 마지막 오류(last_crash.txt · 그 전 것)와 그 직전 동작 기록이 클립보드에 복사된다
+       · 기록이 없으면 '저장된 오류 없음' 만 알려 준다 (빈 글자를 복사하지 않는다) */
+  (function v189BugWire(){
+    var btn = null;
+    try{ btn = document.getElementById('bugLogBtn'); }catch(e){ btn = null; }
+    if(!btn || !btn.addEventListener) return;
+    function v189Copy(s){
+      try{ if(typeof AND !== 'undefined' && AND && typeof AND.copyText === 'function' && AND.copyText(s)) return true; }catch(e){}
+      try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(s); return true; } }catch(e2){}
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = s; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand ? !!document.execCommand('copy') : false;
+        document.body.removeChild(ta); return ok;
+      }catch(e3){ return false; }
+    }
+    btn.addEventListener('click', function(){
+      var s = '';
+      try{
+        if(typeof AND !== 'undefined' && AND && typeof AND.getLastCrash === 'function') s = String(AND.getLastCrash() || '');
+      }catch(e){ s = ''; }
+      if(!s || !s.replace(/\s/g, '')){
+        try{ toast(v164T('bugNoLog', '저장된 오류 없음')); }catch(e2){}
+        jbTraceJs('bug:empty');
+        return;
+      }
+      var ok = v189Copy(s);
+      jbTraceJs('bug:copy ' + (ok ? 'ok' : 'fail') + ' ' + s.length);
+      try{ toast(ok ? v164T('bugCopied', '🐛 오류 로그를 복사했어요 · 노라에게 붙여넣어 주세요') : v164T('bugCopyFail', '오류 로그를 복사하지 못했어요')); }catch(e3){}
+    });
+  })();
+  /* ==== /v189 post-json-async ==== */
 
   /* ==== v153 fast-ai — tests/fast_ai_v153.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16): "메뉴판이나 사진·앨범 사진 선택하고 AI가 읽는 데 시간이 많이 걸리는데 이건 더 빨리 할 수 있는 방법이 없지?"
@@ -15522,6 +15650,8 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiResultBox')) $('aiResultBox').hidden = false;
     // v153: 메뉴판·영수증이면 작은 글씨를 지키려고 800px · 0.72, 그 밖의 사진이면 560px · 0.65
     var menuShot = !!v136MenuPending || (typeof v152ReceiptPending !== 'undefined' && !!v152ReceiptPending);
+    // v189: 사진이 붙은 순간을 기록 — 앱이 꺼지면 이 줄이 마지막 기록이 된다
+    try{ jbTraceJs('photo:' + (src || '?') + ' ' + (file && file.size ? file.size : 0) + 'B menu=' + menuShot + ' receipt=' + (typeof v152ReceiptPending !== 'undefined' ? !!v152ReceiptPending : false)); }catch(eT){}
     aiPhotoFileStored = file;
     aiPhotoMenuReady = menuShot;
     // v155: 위치 조회를 아예 하지 않는다 — 0ms, 사진만 줄여서 바로 보낸다 (위치는 지도·동선만)
@@ -15533,6 +15663,7 @@ window.addEventListener('unhandledrejection', function(e){
       try{
         var r = shot || {};
         aiPhotoB64 = aiB64Of(r.dataUrl) || '';
+        try{ jbTraceJs('photo:ready ' + (aiPhotoB64 ? aiPhotoB64.length : 0) + '자'); }catch(eT){}
         if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
         // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
         try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
@@ -15558,7 +15689,7 @@ window.addEventListener('unhandledrejection', function(e){
       try{ if(aiPhotoMenuReady) aiPhotoFileStored = null; }catch(e){}
       go();
     },
-    function(){ try{ if(aiPhotoMenuReady) aiPhotoFileStored = null; }catch(e){} toast(v164T('photoReadFail', '사진을 읽지 못했어요')); });
+    function(){ try{ if(aiPhotoMenuReady) aiPhotoFileStored = null; }catch(e){} try{ jbTraceJs('photo:resize-fail'); }catch(eT){} toast(v164T('photoReadFail', '사진을 읽지 못했어요')); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
     $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
@@ -18821,6 +18952,7 @@ window.addEventListener('unhandledrejection', function(e){
     function menuRunBody(){
       if(menuBusy) return;
       var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+      try{ jbTraceJs('menu:run photo=' + (photo ? photo.length : 0)); }catch(eT){}
       if(!photo){
         // v138: "🍽️ 메뉴판 사진찍기" 한 번에 — 누르면 카메라가 바로 열리고,
         //   찍은 사진이 붙으면 attachAiPhoto 가 v136MenuPending 을 보고 곧바로 메뉴 읽기(menuRun)로 이어 간다.
@@ -18877,6 +19009,7 @@ window.addEventListener('unhandledrejection', function(e){
         + ' Keep the menu order. At most 30 items.';
       callAiProvider(prompt, photo, { maxTokens: AI_MENU_MAX_TOKENS }).then(function(raw){
         menuBusy = false;
+        try{ jbTraceJs('menu:ai-done ' + String(raw == null ? '' : raw).length + '자'); }catch(eT){}
         if(typeof aiRingDone === 'function') aiRingDone('menuFullRing');   // v147: 100% 로 채운 뒤 사라진다
         var items = JB136.menuParseJson(raw);
         if(!items.length){
@@ -18891,6 +19024,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(typeof menuFullOpen === 'function') menuFullOpen();   // v142: 작은 상자 대신 전체화면 메뉴 번역판
       }).catch(function(err){
         menuBusy = false;
+        try{ jbTraceJs('menu:ai-fail ' + (err && err.message ? err.message : '')); }catch(eT){}
         if(typeof aiRingHide === 'function') aiRingHide('menuFullRing');   // v147: 실패하면 바로 숨긴다
         menuFailText('');
         if(typeof menuFullFail === 'function') menuFullFail();
@@ -20119,6 +20253,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v152ReceiptRunBody(){
     if(v152ReceiptBusy) return false;
     var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
+    try{ jbTraceJs('receipt:run photo=' + (photo ? photo.length : 0)); }catch(eT){}
     if(!photo){ v152ReceiptPending = true; toast('영수증을 찍어 주세요 · 찍으면 바로 읽어요'); return false; }
     v152ReceiptPending = false;
     if(typeof aiHasKey === 'function' && !aiHasKey()){
@@ -20138,6 +20273,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ langName = langDisplayName(uiLang || 'ko', 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
     callAiProvider(v152ReceiptPrompt(langName), photo, { maxTokens: AI_MENU_MAX_TOKENS }).then(function(raw){
       v152ReceiptBusy = false;
+      try{ jbTraceJs('receipt:ai-done ' + String(raw == null ? '' : raw).length + '자'); }catch(eT){}
       if(typeof aiRingDone === 'function') aiRingDone('aiRing');
       try{ window.__jbLastReceipt = String(raw == null ? '' : raw); }catch(e0){}   // 진단용 — 마지막 영수증 답 그대로
       var e = v152ParseExpense(raw);
@@ -20151,6 +20287,7 @@ window.addEventListener('unhandledrejection', function(e){
       try{ if(window.jbOrderCheck) window.jbOrderCheck.autoReceipt(e, items157); }catch(e3){}
     }).catch(function(err){
       v152ReceiptBusy = false;
+      try{ jbTraceJs('receipt:ai-fail ' + (err && err.message ? err.message : '')); }catch(eT){}
       if(typeof aiRingHide === 'function') aiRingHide('aiRing');
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }

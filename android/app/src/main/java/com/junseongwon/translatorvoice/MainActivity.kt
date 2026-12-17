@@ -150,6 +150,7 @@ class MainActivity : Activity() {
     // 그러면 화면은 그대로 남아 있는데 window.AndroidBridge 만 사라져서 무료(웹) 버전 화면이 된다.
     // 화면으로 돌아올 때마다 다리가 살아 있는지 확인하고, 끊겼으면 다시 붙인다.
     private var pageLoaded = false          // onPageFinished 에서 true
+    @Volatile private var pageResumed = false   // v189: 앱이 지금 화면 앞에 있는지 (렌더러 죽음 처리 판단)
     private var bridgeRepairs = 0           // 이 화면에서 다시 붙인 횟수 (무한 반복 방지)
     private var bridgeProbeToken = 0        // 늦게 도착한 확인 응답을 버리기 위한 번호
 
@@ -249,6 +250,16 @@ class MainActivity : Activity() {
     // v140: 📷 사진찍기 — 카메라 권한을 물어보는 동안 "이 요청이 사진찍기였다" 를 기억해 둔다.
     //   (권한 대화상자에 답이 오면 그때 카메라 앱을 연다 — 예전에는 권한 없이 바로 열어 앱이 꺼졌다)
     private var pendingCameraChooser = false
+
+    // ---- v189 🩺 최근 동작 기록(사진 → AI → 화면 순서) ----
+    //   "사진 확인을 누르면 앱이 꺼져요" 처럼 재현이 안 되는 제보를 잡으려면, 꺼지기 **직전까지 무엇을 했는지**가
+    //   남아 있어야 한다. 마지막 80줄만 메모리와 filesDir/jb_trace.txt 에 남긴다 (앱 서랍의 🐛 버튼이 이걸 복사한다).
+    //   ⚠️ 이 기록은 원인을 찾는 데만 쓴다 — 화면·동작은 건드리지 않는다.
+    private val traceLines = java.util.ArrayDeque<String>()
+    private val traceLock = Any()
+    @Volatile private var traceFlushedAt = 0L
+    // v189: 렌더러(화면 엔진)가 죽었는데 그 순간 앱이 앞에 없을 때(카메라 앱 등) — 돌아오면 그때 화면을 다시 만든다
+    @Volatile private var rendererDeadPending = false
 
     // ---- 번역 ----
     private val translators = HashMap<String, Translator>()
@@ -456,6 +467,8 @@ class MainActivity : Activity() {
 
         // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
         installCrashLog()
+        // v189: 동작 기록의 첫 줄 — 이 줄이 없으면 앱이 아예 새로 뜬 것이다 (프로세스가 통째로 죽었다는 뜻)
+        jbTrace("onCreate v=" + appVersionLabel() + " saved=" + (savedInstanceState != null))
 
         // v179: 카메라 앱을 다녀오는 사이 Activity 가 다시 만들어져도 cameraOutputUri 를 잃지 않게 되살린다
         try {
@@ -583,7 +596,11 @@ class MainActivity : Activity() {
              */
             override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
                 val crashed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) detail?.didCrash() else null
+                val prio = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) detail?.rendererPriorityAtExit() ?: -1 else -1
                 Log.w(TAG, "렌더러 프로세스 종료 (crash=$crashed) — 화면을 다시 만든다")
+                // v189: 이 순간을 last_crash.txt + 동작 기록에 남긴다 (🐛 버튼으로 사용자가 그대로 보낼 수 있다)
+                jbTrace("renderer-gone didCrash=" + crashed + " prio=" + prio)
+                try { writeRendererCrashLog(crashed, prio) } catch (t: Throwable) { }
                 pageLoaded = false
                 bridgeRepairs = 0                    // 새 화면이니 다시 붙여 볼 수 있다
                 try {
@@ -596,11 +613,22 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     // 무시
                 }
-                try {
-                    recreate()
-                } catch (e: Exception) {
-                    Log.w(TAG, "recreate 실패: ${e.message}")
+                // v189: 카메라 앱이 앞에 있는 동안(앱이 화면 앞에 없을 때) recreate() 를 하면
+                //   액티비티가 사라진 채로 남아 사용자에게는 "앱이 꺼진 것"으로 보였다.
+                //   → 화면 앞에 없으면 표시만 해 두고, onResume 에서 다시 만든다.
+                if (isFinishing || (Build.VERSION.SDK_INT >= 17 && isDestroyed)) return true
+                if (!pageResumed) {
+                    rendererDeadPending = true
+                    Log.i(TAG, "v189: 앱이 앞에 없음 — 돌아오면 화면을 다시 만든다")
+                    return true
                 }
+                ui.postDelayed({
+                    try {
+                        recreate()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "recreate 실패: ${e.message}")
+                    }
+                }, 150L)
                 return true                          // true 를 돌려줘야 앱이 죽지 않는다
             }
         }
@@ -735,6 +763,7 @@ class MainActivity : Activity() {
                 finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
                 if (callback == null) return false
                 filePathCallback = callback
+                jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true))
                 if (params?.isCaptureEnabled != true) return startPhotoPicker()
                 // v140: 카메라 권한이 없으면 카메라 앱을 부르기 전에 먼저 물어본다.
                 //   예전에는 권한 확인 없이 startCameraCapture() 를 불러 SecurityException 으로 앱이 꺼졌다.
@@ -942,6 +971,87 @@ class MainActivity : Activity() {
         (pi.versionName ?: "") + " (" + code + ")"
     } catch (t: Throwable) { "" }
 
+    // =====================================================================
+    //  v189 🩺 최근 동작 기록 — "어디까지 하다가 꺼졌는지"를 남긴다
+    //    · 페이지도 AndroidBridge.trace('menu:run') 처럼 같은 자리에 한 줄씩 남긴다
+    //    · 앱이 통째로 죽어도 남도록 파일에도 쓴다 (250ms 에 한 번만, 80줄까지만)
+    // =====================================================================
+    private fun jbTrace(tag: String) {
+        try {
+            val line = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
+                .format(java.util.Date()) + " " + tag.replace('\n', ' ')
+            synchronized(traceLock) {
+                traceLines.addLast(line)
+                while (traceLines.size > 80) traceLines.removeFirst()
+            }
+            val now = SystemClock.uptimeMillis()
+            if (now - traceFlushedAt < 250L) return
+            traceFlushedAt = now
+            flushTrace()
+        } catch (t: Throwable) { }
+    }
+
+    private fun traceText(): String = try {
+        synchronized(traceLock) { traceLines.joinToString("\n") }
+    } catch (t: Throwable) { "" }
+
+    private fun flushTrace() {
+        try {
+            if (traceLines.isEmpty()) return
+            File(filesDir, "jb_trace.txt").writeText(traceText())
+        } catch (t: Throwable) { }
+    }
+
+    /** 화면 엔진(렌더러)이 죽었을 때 — last_crash.txt 에 이유와 그 직전 동작을 남긴다 */
+    private fun writeRendererCrashLog(didCrash: Boolean?, priority: Int) {
+        try {
+            val f = File(filesDir, "last_crash.txt")
+            if (f.exists()) {
+                try { f.renameTo(File(filesDir, "last_crash_prev.txt")) } catch (t: Throwable) { }
+            }
+            val when0 = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                .format(java.util.Date())
+            val head = "when=" + when0 + "\nkind=renderer_gone\nthread=ui\nversion=" + appVersionLabel() +
+                "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL + " / Android " +
+                Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")" +
+                "\ndidCrash=" + (didCrash ?: "?") + "\nrendererPriorityAtExit=" + priority +
+                "\npageLoaded=" + pageLoaded + "\nresumed=" + pageResumed +
+                "\nttsBusy=" + ttsBusy + "\nsrActive=" + srActive + "\n\n"
+            f.writeText(head + "--- 최근 동작 ---\n" + traceText())
+            flushTrace()
+        } catch (t: Throwable) { }
+    }
+
+    /** 🐛 최근 오류 로그 복사 — last_crash.txt(그 전 것) + 최근 동작 기록. 없으면 "" */
+    private fun crashBundleText(): String {
+        try {
+            val f = File(filesDir, "last_crash.txt")
+            val p = File(filesDir, "last_crash_prev.txt")
+            val hasCrash = f.exists() || p.exists()
+            if (!hasCrash) return ""
+            val sb = StringBuilder()
+            sb.append("June bee ").append(appVersionLabel()).append("\n")
+            sb.append("model=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+                .append(" / Android ").append(Build.VERSION.RELEASE)
+                .append(" (API ").append(Build.VERSION.SDK_INT).append(")\n")
+            if (f.exists()) {
+                sb.append("\n=== 최근 오류 ===\n")
+                var t = try { f.readText() } catch (e: Throwable) { "" }
+                if (t.length > 12000) t = t.substring(0, 12000)
+                sb.append(t).append("\n")
+            }
+            if (p.exists()) {
+                sb.append("\n=== 그 전 오류 ===\n")
+                var t = try { p.readText() } catch (e: Throwable) { "" }
+                if (t.length > 6000) t = t.substring(0, 6000)
+                sb.append(t).append("\n")
+            }
+            val tr = traceText()
+            if (tr.isNotBlank()) sb.append("\n=== 지금까지 동작 ===\n").append(tr).append("\n")
+            return sb.toString()
+        } catch (t: Throwable) { return "" }
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
@@ -1089,6 +1199,20 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        pageResumed = true
+        jbTrace("onResume")
+        // v189: 카메라 앱 등에 다녀오는 사이 화면 엔진이 죽어 있었으면 여기서 다시 만든다
+        if (rendererDeadPending) {
+            rendererDeadPending = false
+            ui.postDelayed({
+                try {
+                    recreate()
+                } catch (e: Exception) {
+                    Log.w(TAG, "v189 recreate 실패: ${e.message}")
+                }
+            }, 120L)
+            return
+        }
         // v128: 돌아왔을 때 상단 로고 여백을 다시 맞춘다 (백그라운드에서 여백이 0 이 될 수 있다)
         reapplyStatusBarInset()
         // 앱으로 다시 돌아오면 구글 인식기를 한 번 더 믿어 본다 (whisper 만 쓰던 상태를 풀어 준다)
@@ -1139,6 +1263,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        pageResumed = false
+        jbTrace("onPause")
         // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
         // v157: 창을 닫거나 뒤로가기로 앱을 나갈 때도 읽던 AI 설명(TTS)이 남지 않게 여기서 바로 끊는다.
         //   (웹 쪽 window.__onAppPause 가 늦게 돌거나 WebView 가 곧 사라지는 순간에도 확실히 멈추게 하는 안전 가드)
@@ -1255,6 +1381,7 @@ class MainActivity : Activity() {
     private fun finishFileChooser(uris: Array<Uri>?) {
         val cb = filePathCallback
         filePathCallback = null
+        jbTrace("finishFileChooser " + (uris?.size ?: 0) + "개" + (if (cb == null) " (콜백없음)" else ""))
         try {
             cb?.onReceiveValue(uris)
         } catch (e: Exception) {
@@ -1299,6 +1426,7 @@ class MainActivity : Activity() {
                 putExtra(MediaStore.EXTRA_OUTPUT, uri)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
+            jbTrace("카메라 앱 열기")
             startActivityForResult(take, REQ_TAKE_PICTURE)
             true
         } catch (t: Throwable) {
@@ -1315,7 +1443,24 @@ class MainActivity : Activity() {
 
     @Deprecated("Activity 의 예전 결과 콜백 (startActivityForResult 와 짝)")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+        // v189: 이 콜백 안에서 무슨 일이 생겨도 앱이 꺼지지 않게 통째로 감싼다
+        //   (사진 찍고 확인을 누르는 순간 = 이 콜백이 도는 순간이다)
+        try {
+            super.onActivityResult(requestCode, resultCode, data)
+        } catch (t: Throwable) {
+            jbTrace("onActivityResult super 오류: " + t.message)
+        }
+        jbTrace("onActivityResult req=" + requestCode + " result=" + resultCode)
+        try {
+            handleActivityResult(requestCode, resultCode, data)
+        } catch (t: Throwable) {
+            jbTrace("onActivityResult 처리 오류: " + t.javaClass.simpleName + ":" + t.message)
+            Log.w(TAG, "onActivityResult 처리 오류: ${t.message}")
+            try { finishFileChooser(null) } catch (t2: Throwable) { }
+        }
+    }
+
+    private fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         when (requestCode) {
             REQ_TAKE_PICTURE -> {
                 val uri = cameraOutputUri
@@ -1325,6 +1470,7 @@ class MainActivity : Activity() {
                 // v188: 사진을 받아 왔으니 기기에 적어 둔 '찍는 중' 표시를 지운다
                 try { camPrefs.edit().clear().apply() } catch (t: Throwable) { }
                 val ok = resultCode == RESULT_OK && uri != null
+                jbTrace("카메라 결과 ok=" + ok + " uri=" + (uri != null))
                 if (!ok) {
                     finishFileChooser(null)
                 } else {
@@ -1346,6 +1492,7 @@ class MainActivity : Activity() {
                             } catch (t: Throwable) { }
                         }
                         val deliver = out
+                        jbTrace("사진 축소 " + (if (deliver != null) "ok" else "fail") + " cb=" + (filePathCallback != null))
                         // v188: 화면이 새로 만들어져 페이지가 사진을 받을 자리(filePathCallback)가 없어졌어도
                         //   축소본은 cacheDir/cam 에 남겨 두고(6시간 뒤 정리) 앱을 꺼뜨리지 않는다
                         if (deliver != null && filePathCallback == null) {
@@ -1856,6 +2003,26 @@ class MainActivity : Activity() {
         fun version(): Int = 4
 
         /**
+         * v189: 화면(페이지)에서 남기는 동작 기록 — "사진 확인을 누르면 꺼져요" 의 그 직전 단계를 본다.
+         *  페이지는 AndroidBridge.trace('menu:run') 처럼 부른다. 기록만 하고 아무것도 바꾸지 않는다.
+         */
+        @JavascriptInterface
+        fun trace(name: String?) {
+            val s = (name ?: "").trim()
+            if (s.isEmpty()) return
+            jbTrace("js: " + (if (s.length > 120) s.substring(0, 120) else s))
+        }
+
+        /**
+         * v189 🐛 설정 맨 아래 '최근 오류 로그 복사' — 앱이 꺼졌던 이유(last_crash.txt · 그 전 것)와
+         *  꺼지기 직전까지의 동작 기록을 글로 돌려준다. 없으면 빈 글자 (화면은 '저장된 오류 없음' 을 띄운다).
+         */
+        @JavascriptInterface
+        fun getLastCrash(): String {
+            return try { crashBundleText() } catch (t: Throwable) { "" }
+        }
+
+        /**
          * v167: 앱 데이터를 지워도 유지되는 기기 고유 ID (Settings.Secure.ANDROID_ID).
          *  - Pro 무료 체험 시작일이 앱 삭제·재설치로 쉽게 초기화되지 않게 하는 열쇠
          *  - 페이지는 이 값을 june_bee_device_id 로 적어 두고, 체험 기록에 기기 해시(june_bee_trial_device)를 붙인다
@@ -1914,6 +2081,62 @@ class MainActivity : Activity() {
                 return postErrJson("interrupted")
             }
             return if (out.isEmpty()) postErrJson("empty") else out
+        }
+
+        /**
+         * v189: postJson 의 **기다리지 않는** 짝 — 이것이 메뉴판·영수증 "확인 누르면 앱이 꺼짐" 의 열쇠다.
+         *
+         *  · 예전(postJson)은 페이지(JS)가 결과를 받을 때까지 자바 다리 스레드에서 최대 27초를 기다렸고,
+         *    그동안 페이지의 자바스크립트가 통째로 멈춰 있었다. 메뉴판 사진처럼 긴 요청이 실패하면
+         *    재시도 3번 × 27초 = 최대 80초 동안 화면 엔진(렌더러)이 얼어붙어, MIUI 가 이를 회수해 버렸다
+         *    (사용자에게는 "사진 확인을 누르면 앱이 꺼짐" 으로 보인다).
+         *  · 이제는 즉시 돌아가고, 끝나면 'postResult' 이벤트(token·ok·status·body)로 알려 준다.
+         *  · 실패·시간 초과도 반드시 한 번은 알린다 (페이지가 영원히 기다리지 않게).
+         */
+        @JavascriptInterface
+        fun postJsonAsync(url: String?, headersJson: String?, bodyJson: String?, token: String?) {
+            val t = (token ?: "").trim()
+            if (t.isEmpty()) return
+            val u = (url ?: "").trim()
+            if (!(u.startsWith("https://") || u.startsWith("http://"))) {
+                emit("postResult", "token" to t, "ok" to false, "status" to 0, "body" to "bad_url")
+                return
+            }
+            val headers = LinkedHashMap<String, String>()
+            try {
+                val o = JSONObject(headersJson ?: "{}")
+                val keys = o.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = o.optString(k, "")
+                    if (k.isNotBlank() && v.isNotEmpty()) headers[k] = v
+                }
+            } catch (t2: Throwable) {
+                Log.w(TAG, "postJsonAsync headers 무시: ${t2.message}")
+            }
+            val body = bodyJson ?: ""
+            val th = Thread {
+                var out = ""
+                try {
+                    out = httpPostJson(u, headers, body)
+                } catch (t3: Throwable) {
+                    out = postErrJson("io:" + (t3.message ?: "err"))
+                }
+                var ok = false
+                var status = 0
+                var text = out
+                try {
+                    val o = JSONObject(out)
+                    ok = o.optBoolean("ok", false)
+                    status = o.optInt("status", 0)
+                    text = o.optString("body", "")
+                } catch (t4: Throwable) { }
+                if (text.length > 400000) text = text.substring(0, 400000)
+                jbTrace("postAsync " + status + " " + text.length + "자")
+                emit("postResult", "token" to t, "ok" to ok, "status" to status, "body" to text)
+            }
+            th.isDaemon = true
+            th.start()
         }
 
         /**
@@ -3517,6 +3740,9 @@ class MainActivity : Activity() {
         }
         // v188: 손으로 마이크 버튼을 눌렀다면 읽기 잔향 대기(1초)를 기다리지 않는다 — 앞말을 먹지 않게
         if (userTap) clearTtsEchoBlock()
+        // v189: 자동 대화 모드는 읽기가 끝난 그 자리에서 마이크를 다시 연다 (1초 쉬지 않는다) —
+        //   매 문장 '마이크 꺼짐' 구간이 길어 말이 사라지고 표시가 깜빡이던 원인
+        //   (에코는 ttsEchoCheck·v180IsTtsEcho 가 방금 읽은 문장과 비교해 걸러 낸다)
         // v177: 읽어 주는 중이거나 읽은 직후 잔향이면 그만큼 기다렸다가 듣기를 건다 (스피커 에코 차단)
         //  · v180: 읽는 중에는 절대 열지 않는다 — 250ms 씩 최대 10초까지 다시 본다
         //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
@@ -3529,7 +3755,8 @@ class MainActivity : Activity() {
             }, 250L)
             return
         }
-        val gapLeft = if (userTap) 0L else TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        val gapLeft = if (userTap || (continuing && autoQuiet)) 0L
+                      else TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)

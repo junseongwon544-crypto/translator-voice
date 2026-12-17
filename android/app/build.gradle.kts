@@ -17,8 +17,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 188
-        versionName = "1.8.8"
+        versionCode = 189
+        versionName = "1.8.9"
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)
@@ -65,6 +65,15 @@ android {
                 }
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
+        }
+        // v189: 통짜 APK 는 **폰에 이미 깔린 앱과 같은 디버그 키**(AF:D4:6B:D2…)로 서명해야
+        //   앱을 지우지 않고 덮어쓰기 설치가 된다. 빌드 기계마다 홈 폴더가 달라서
+        //   JB_DEBUG_KEYSTORE 환경변수 → ~/.android/debug.keystore 순서로 찾는다 (없으면 예전 그대로).
+        getByName("debug") {
+            val envPath = System.getenv("JB_DEBUG_KEYSTORE")
+            val f = if (!envPath.isNullOrBlank()) File(envPath)
+                    else File(System.getProperty("user.home") ?: "/workspace", ".android/debug.keystore")
+            if (f.exists()) storeFile = f
         }
     }
 
