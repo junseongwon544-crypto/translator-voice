@@ -23,7 +23,7 @@
         if(!d || !d.head) return;
         var st = d.createElement('style');
         st.id = 'shot-hide-scrollbar';
-        st.textContent = '*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important} html{scrollbar-width:none!important}';
+        st.textContent = '*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important} html{scrollbar-width:none!important;background:#F6F5F0!important} body{min-height:100vh!important}';
         d.head.appendChild(st);
       }catch(e){}
     }
