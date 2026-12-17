@@ -423,9 +423,46 @@ check('force 면 손으로 고른 것도 바뀐다', tx['forceOk'][1] == 'TH', s
 check('같은 나라면 그대로', tx['sameCc'] is True)
 
 # ======================================================================
-# ⑧ 버전 · assets
+# ⑧ 🍽️ 주변 맛집 · 💬 수다방 안 열림 — ACTION_VIEW 패키지 가시성 (v186 제보)
 # ======================================================================
-print('\n[⑧ 버전 · assets]')
+print('\n[⑧ 외부 링크(주변 맛집·수다방) 열기]')
+MF = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
+JAVA = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'junseongwon', 'translatorvoice')
+man = open(MF, encoding='utf-8').read() if os.path.exists(MF) else ''
+QUERIES = block('<queries>', '</queries>') if False else (man[man.find('<queries>'):man.find('</queries>')] if '<queries>' in man else '')
+check('<queries> 있음', bool(QUERIES))
+for sch in ['https', 'http', 'geo', 'tel', 'mailto']:
+    check('ACTION_VIEW 스킴 ' + sch, ('android.intent.action.VIEW' in QUERIES) and ('android:scheme="%s"' % sch) in QUERIES)
+for pkg in ['com.android.chrome', 'com.google.android.apps.maps', 'com.kakao.talk', 'org.telegram.messenger']:
+    check('패키지 ' + pkg, ('android:name="%s"' % pkg) in QUERIES)
+
+main = open(os.path.join(JAVA, 'MainActivity.kt'), encoding='utf-8').read()
+
+
+def blockof(text, start, end):
+    a = text.find(start)
+    if a < 0:
+        return ''
+    b = text.find(end, a)
+    return text[a:] if b < 0 else text[a:b + len(end)]
+
+
+OPEN = blockof(main, '        fun openExternalUrl(url: String): Boolean {', '        /* ---- v171')
+check('resolveActivity 로 막지 않는다', 'if (!can) return false' not in OPEN)
+check('resolveActivity 는 참고만', 'resolveActivity(packageManager) != null' in OPEN and '그래도 열어 본다' in OPEN)
+check('ActivityNotFoundException 처리', 'catch (t: ActivityNotFoundException)' in OPEN)
+check('import ActivityNotFoundException', 'import android.content.ActivityNotFoundException' in main)
+check('FLAG_ACTIVITY_NEW_TASK 그대로', 'Intent.FLAG_ACTIVITY_NEW_TASK' in OPEN and 'ui.post' in OPEN)
+check('열기 실패 안내', 'private fun showOpenFailNotice()' in main and 'R.string.open_link_fail' in main)
+check('페이지에도 알린다', 'notifyWebOpenFailed' in main and 'window.jbOpenFail' in main)
+strs = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml'), encoding='utf-8').read()
+check('open_link_fail 문구', 'name="open_link_fail"' in strs)
+check('페이지 쪽 jbOpenFail', 'window.jbOpenFail = function' in BLK)
+
+# ======================================================================
+# ⑨ 버전 · assets
+# ======================================================================
+print('\n[⑨ 버전 · assets]')
 g = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
 check('versionCode 186', re.search(r'versionCode\s*=\s*186\b', g) is not None)
 check('versionName 1.8.6', 'versionName = "1.8.6"' in g)

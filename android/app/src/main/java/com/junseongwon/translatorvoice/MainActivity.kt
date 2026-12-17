@@ -9,6 +9,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ClipboardManager
 import android.content.ClipData
@@ -2097,10 +2098,15 @@ class MainActivity : Activity() {
         }
 
         /**
-         * 페이지에서 만든 바깥 링크(구글 지도 길찾기 등)를 기기 앱으로 연다.
+         * 페이지에서 만든 바깥 링크(구글 지도 길찾기·카카오톡·텔레그램 등)를 기기 앱으로 연다.
          * v178: Boolean 을 돌려준다 — JS 의 `if(AND.openExternalUrl(url)) return;` 이
          *   이제 실제로 열렸는지 알 수 있다 (예전엔 늘 undefined 라 지도 열기가 조용히 실패했다).
-         *   열지 못했으면 JS 가 앱 안 경로 지도(#mapRouteBox)로 보여 준다.
+         * v186 제보: "🍽️ 주변 맛집 · 💬 수다방이 안 열린다"
+         *   → Android 11+ 패키지 가시성에 ACTION_VIEW 스킴이 없어 resolveActivity() 가 늘 null 이었고,
+         *     `if (!can) return false` 가 모든 https 링크를 조용히 막았다.
+         *     이제는 resolveActivity 로 미리 막지 않고 startActivity 를 그대로 시도한다.
+         *     (AndroidManifest 의 <queries> 에 https·http·geo·tel·mailto 를 적어 두었다)
+         *     정말로 열 앱이 없어 ActivityNotFoundException 이 났을 때만 안내를 띄운다.
          */
         @JavascriptInterface
         fun openExternalUrl(url: String): Boolean {
@@ -2115,24 +2121,58 @@ class MainActivity : Activity() {
             ) return false
             return try {
                 val i = Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                // 열 수 있는 앱이 있는지 먼저 본다 (없으면 JS 가 앱 안 지도로 보여 준다)
+                // v186: resolveActivity 는 참고만 한다 — null 이어도 그대로 열어 본다 (가시성 때문에 null 이 온다)
                 val can = try {
                     i.resolveActivity(packageManager) != null
                 } catch (e: Exception) {
                     true
                 }
-                if (!can) return false
+                if (!can) Log.w(TAG, "외부 링크 resolveActivity null — 그래도 열어 본다: $u")
                 ui.post {
                     try {
                         startActivity(i)
+                    } catch (t: ActivityNotFoundException) {
+                        Log.w(TAG, "외부 링크를 열 앱이 없습니다 (${u}): ${t.message}")
+                        showOpenFailNotice()
+                        notifyWebOpenFailed(u)
                     } catch (t: Exception) {
                         Log.w(TAG, "외부 링크 열기 실패 (${u}): ${t.message}")
+                        notifyWebOpenFailed(u)
                     }
                 }
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "외부 링크 열기 예외: ${t.message}")
                 false
+            }
+        }
+
+        /** v186: 바깥 링크를 열 앱이 없을 때 조용히 시작도 않게 — 짧은 안내 한 줄 */
+        private fun showOpenFailNotice() {
+            try {
+                Toast.makeText(this@MainActivity, getString(R.string.open_link_fail), Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Log.w(TAG, "열기 안내를 띄우지 못했습니다: ${e.message}")
+            }
+        }
+
+        /** v186: 페이지에도 알려 준다 (window.jbOpenFail) — 페이지가 지도·수다방 안내로 대체한다 */
+        private fun notifyWebOpenFailed(url: String) {
+            val js = try {
+                "try{if(window.jbOpenFail)window.jbOpenFail(" + JSONObject.quote(url) + ")}catch(e){}"
+            } catch (e: Exception) {
+                return
+            }
+            try {
+                webView.post {
+                    try {
+                        webView.evaluateJavascript(js, null)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "jbOpenFail 전달 실패: ${e.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "jbOpenFail 전달 예외: ${e.message}")
             }
         }
 

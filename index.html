@@ -29888,7 +29888,8 @@ var V186_I18N = {
   saveEdit:{ ko:'✏️ 고친 내용으로 저장', en:'✏️ Save my changes', ja:'✏️ 修正して保存', zh:'✏️ 保存修改', th:'✏️ บันทึกที่แก้', vi:'✏️ Lưu phần sửa', es:'✏️ Guardar cambios' },
   listen:{ ko:'🔊 듣기', en:'🔊 Listen', ja:'🔊 聞く', zh:'🔊 听', th:'🔊 ฟัง', vi:'🔊 Nghe', es:'🔊 Escuchar' },
   big:{ ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大看', th:'📺 ดูใหญ่', vi:'📺 Xem lớn', es:'📺 Ver grande' },
-  unitQty:{ ko:'×{n}', en:'×{n}', ja:'×{n}', zh:'×{n}', th:'×{n}', vi:'×{n}', es:'×{n}' }
+  unitQty:{ ko:'×{n}', en:'×{n}', ja:'×{n}', zh:'×{n}', th:'×{n}', vi:'×{n}', es:'×{n}' },
+  openFail:{ ko:'이 링크를 열 앱을 찾지 못했어요 · 브라우저를 설치했는지 확인해 주세요', en:'No app could open this link · check that a browser is installed', ja:'このリンクを開けるアプリが見つかりません · ブラウザを確認してください', zh:'找不到能打开这个链接的应用 · 请检查浏览器', th:'ไม่พบแอปที่เปิดลิงก์นี้ได้ · ตรวจสอบว่าได้ติดตั้งเบราว์เซอร์', vi:'Không có ứng dụng mở liên kết này · hãy kiểm tra trình duyệt', es:'Ninguna aplicación pudo abrir este enlace · comprueba el navegador' }
 };
 
 function v186T(key, vars){
@@ -30926,6 +30927,8 @@ function v186GoMenu(){
       window.jbOrderMenu = { save:v186MenuSave, load:v186MenuLoad, clear:v186MenuClear,
                              rcptSave:v186RcptSave, rcptLoad:v186RcptLoad, rcptClear:v186RcptClear };
       window.jbOrderTxt = v186T;
+      // v186: 앱이 바깥 링크(지도·카카오톡·텔레그램)를 열지 못했을 때 알려 준다 — 조용히 죽지 않게
+      window.jbOpenFail = function(url){ try{ toast(v186T('openFail')); }catch(e){} return true; };
       window.jbOrderCheck = {
         menuSave:v186MenuSave, menuLoad:v186MenuLoad, menuClear:v186MenuClear,
         rcptSave:v186RcptSave, rcptLoad:v186RcptLoad, rcptClear:v186RcptClear,
