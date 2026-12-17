@@ -303,9 +303,12 @@ class MainActivity : Activity() {
         const val TTS_ECHO_SIM = 0.70
         const val TTS_ECHO_SIM_LATE = 0.85
         const val TTS_ECHO_MIN_LEN = 4
-        // v177: 비프음이 섞여 들리는 스트림 (알림·시스템 + 미디어)
+        // v177: 비프음이 섞여 들리는 스트림 (인식기의 '⯀' 소리) — 자동 대화에서 잠깐 0 으로 내려 지운다
+        // v186 제보(샤오미 MIUI): 알림(STREAM_NOTIFICATION)·벨소리(STREAM_RING) 스트림을 0 으로 내렸다
+        //   되돌리면 MIUI 가 이를 '링거 모드 변경'으로 보고 5초마다 "무음 모드 꺼짐 ⯀" 배너를 띄웠다.
+        //   → 미디어 스트림 하나만 내린다 (알림·벨소리·시스템 스트림은 건드리지 않는다)
         val BEEP_STREAMS = intArrayOf(
-            AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION
+            AudioManager.STREAM_MUSIC
         )
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001

@@ -472,6 +472,12 @@ START = block('  function dialogStart(keepText){', '    if(listening || speaking
 check('dialogStart 에서도 되돌린다', "v177Touch('start')" in START)
 WIRE = block('  (function v177Wire(){', '    try{ if(typeof setInterval === \'function\')')
 check('버튼 청취기 순서에 안 기대게', 'v186Settle' in WIRE and 'setTimeout(v186Settle, 0)' in WIRE)
+# 샤오미 MIUI "무음 모드 꺼짐" 배너 — 알림·벨소리 스트림은 건드리지 않는다
+BEEP = blockof(main, 'val BEEP_STREAMS = intArrayOf(', ')')
+check('미디어 스트림은 내린다', 'AudioManager.STREAM_MUSIC' in BEEP)
+check('알림 스트림 제외 (MIUI 배너)', 'STREAM_NOTIFICATION' not in BEEP)
+check('벨소리 스트림 제외', 'STREAM_RING' not in BEEP)
+check('시스템 스트림도 제외', 'STREAM_SYSTEM' not in BEEP)
 
 # ======================================================================
 # ⑨ 버전 · assets
