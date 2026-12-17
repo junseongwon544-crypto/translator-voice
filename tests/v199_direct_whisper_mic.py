@@ -153,13 +153,15 @@ print('v199 검사 —', path)
 # ① whisperFirst 기본값 · 저장/읽기
 # ======================================================================
 print('\n[① whisperFirst — 기본값 켜짐 · SharedPreferences 저장]')
-check('kt: KEY_WHISPER_FIRST 상수', 'const val KEY_WHISPER_FIRST = "whisper_first_v199"' in KT_TXT)
+# v200: v199 의 저장값을 이어받지 않도록 키를 whisper_first_v200 으로 새로 시작했다
+check('kt: KEY_WHISPER_FIRST 상수', 'const val KEY_WHISPER_FIRST = "whisper_first_v200"' in KT_TXT)
 WF = fun_src(KT_TXT, 'whisperFirstOn')
 check('kt: whisperFirstOn() 있음', WF != '')
-check('kt: whisperFirstOn — jb_ai_prefs 기본값 true (getBoolean(KEY_WHISPER_FIRST, true))',
-      'aiPrefs.getBoolean(KEY_WHISPER_FIRST, true)' in WF)
-check('kt: whisperFirstOn — 읽기 실패해도 true (소리 없이 듣는 쪽으로)',
-      re.search(r'private fun whisperFirstOn\(\): Boolean = try \{.*?\} catch \(e: Exception\) \{\s*true\s*\}',
+# v200: whisperFirst 기본값은 다시 false (토글은 그대로 동작하고, 온디바이스 인식기를 먼저 시험한다)
+check('kt: whisperFirstOn — jb_ai_prefs 기본값 false (getBoolean(KEY_WHISPER_FIRST, false))',
+      'aiPrefs.getBoolean(KEY_WHISPER_FIRST, false)' in WF)
+check('kt: whisperFirstOn — 읽기 실패해도 false (v200 기본값)',
+      re.search(r'private fun whisperFirstOn\(\): Boolean = try \{.*?\} catch \(e: Exception\) \{\s*false\s*\}',
                 KT_TXT, re.S) is not None)
 check('kt: JsBridge.setWhisperFirst(on: Boolean) — @JavascriptInterface',
       re.search(r'@JavascriptInterface\s*\n\s*fun setWhisperFirst\(on: Boolean\): Boolean', KT_TXT)
@@ -362,13 +364,18 @@ except Exception as e:                          # noqa: BLE001
 # ⑥ 버전 · 공지 · 파일 · 문법
 # ======================================================================
 print('\n[⑥ 버전 199 · 1.9.9 · v199 공지 · 파일 · 문법]')
-check('versionCode 199', re.search(r'versionCode\s*=\s*199\b', GRADLE_TXT) is not None)
-check('versionName "1.9.9"', 'versionName = "1.9.9"' in GRADLE_TXT)
-check('푸터 1.9.9', 'June bee Version 1.9.9' in html and 'June bee Version 1.9.8' not in html)
-check('여행비서 버전 표기 1.9.9',
-      re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.9\.9<', html) is not None)
-check('appVersion 7개 국어 = 1.9.9', html.count('June bee Version 1.9.9') >= 9,
-      '%d회' % html.count('June bee Version 1.9.9'))
+# v200 에서 versionCode 200 · 2.0.0 으로 올렸다 — 이 검사는 'v199 이상'을 본다 (정확한 현재 버전은 v200 검사가 본다)
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥199', _vc is not None and int(_vc.group(1)) >= 199, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+check('versionName ≥1.9.9', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 9, 9),
+      _vn.group(1) if _vn else '')
+_ver = _vn.group(1) if _vn else ''
+check('푸터 ' + _ver, ('June bee Version ' + _ver) in html and 'June bee Version 1.9.8' not in html)
+check('여행비서 버전 표기 ' + _ver,
+      re.search(r'id="aiTripVer"[^>]*>June bee Version ' + re.escape(_ver) + '<', html) is not None)
+check('appVersion 7개 국어 = ' + _ver, html.count('June bee Version ' + _ver) >= 9,
+      '%d회' % html.count('June bee Version ' + _ver))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v199 카드 7개 국어', html.count('✨ June bee v199') >= 7
       and all(('✨ June bee v199 %s' % w) in html for w in WORDS),

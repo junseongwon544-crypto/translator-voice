@@ -233,6 +233,10 @@ class MainActivity : Activity() {
     // 2순위: whisper.cpp (Whisper base, 비행기 모드·오프라인) — WhisperSpeech
     private var speech: WhisperSpeech? = null
     private var recognizer: SpeechRecognizer? = null
+    // v200: 지금 만든 인식기가 온디바이스 인식기(createOnDeviceSpeechRecognizer)인지
+    private var recognizerOnDevice = false
+    // v200: 이번 세션(앱 실행)에서 온디바이스 인식기가 실패·미지원으로 표준 인식기로 넘긴 언어들
+    private val onDeviceSrFailedLangs = mutableSetOf<String>()
     private var srGeneration = 0
     // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 그 자리에서 닫는다 — 스피커 에코 방지)
     @Volatile private var srActive = false
@@ -364,10 +368,15 @@ class MainActivity : Activity() {
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
         const val KEY_OVERLAY_PROMPTED = "overlay_prompted_v194"
-        // v199: 🔇 무음 직접 마이크(Whisper) 우선 — 구글 SpeechRecognizer 가 만드는 삼성 OS 음량 바·'띠리띡'
-        //   을 피하려고 AudioRecord 로 직접 받아 적는다. ⚙️ 설정에서 끄면 예전 구글 인식기 우선으로 돌아간다.
-        //   기본값은 켜짐 — 설치·업데이트 직후부터 바로 소리 없이 듣는다. (jb_ai_prefs 에 남는다)
-        const val KEY_WHISPER_FIRST = "whisper_first_v199"
+        // v200: 🔇 무음 직접 마이크(Whisper) 우선 토글 — v199 에서 기본 켜짐으로 실험했으나
+        //   v200 에서 다시 기본 꺼짐으로 되돌리고 온디바이스 SpeechRecognizer 를 먼저 쓴다.
+        //   ⚙️ 설정 토글은 그대로 있어서 원하면 언제든 Whisper 직접 마이크로 들을 수 있다.
+        //   v199 의 저장값(whisper_first_v199)을 이어받지 않도록 키를 v200 으로 새로 시작한다.
+        const val KEY_WHISPER_FIRST = "whisper_first_v200"
+        // v200: 📱 온디바이스(기기 안) SpeechRecognizer 우선 — Android 12(API 31)+ 에서
+        //   SpeechRecognizer.createOnDeviceSpeechRecognizer(this) 로 먼저 듣는다 (삼성 '띠리띡'·음량 바 회피 시도)
+        //   기본값은 켜짐. ⚙️ 설정에서 끄면 예전 표준(구글) SpeechRecognizer 만 쓴다. (jb_ai_prefs 에 남는다)
+        const val KEY_ON_DEVICE_SR = "on_device_sr_v200"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -2674,6 +2683,25 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isWhisperFirst(): Boolean = whisperFirstOn()
 
+        /* ---- v200 📱 온디바이스 SpeechRecognizer 우선 — ⚙️ 설정 토글 ----
+           Android 12+ 에서 SpeechRecognizer.createOnDeviceSpeechRecognizer(this) 로 먼저 듣는다.
+           · 켜면(기본) 기기 안 인식기 → 이 언어를 지원하지 않거나 첫 시도에 실패하면 표준(구글) 인식기로 자동 전환
+           · 끄면 예전처럼 표준 SpeechRecognizer 만 쓴다 (온라인 정확도 우선) */
+        @JavascriptInterface
+        fun setOnDeviceSpeech(on: Boolean): Boolean {
+            return try {
+                aiPrefs.edit().putBoolean(KEY_ON_DEVICE_SR, on).apply()
+                Log.i(TAG, "onDeviceSpeech(기기 내 인식기 우선) = $on")
+                on
+            } catch (e: Exception) {
+                Log.w(TAG, "onDeviceSpeech 저장 실패: ${e.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isOnDeviceSpeech(): Boolean = onDeviceSpeechOn()
+
         /**
          * v135: 자동 대화 모드(dialogOn) · AI 음성 대화(aiVoiceActive)처럼 턴을 이어서 듣는 중에는
          * 이어폰 마이크(SCO)를 턴 사이에 끊지 말고 유지한다. 수동 모드로 돌아오면 페이지가 false 로 알려 주고,
@@ -4147,6 +4175,8 @@ class MainActivity : Activity() {
         srWantInterim = wantInterim
         // (v143: 이어폰은 beginListen 에서 SCO 링크가 열린 뒤에 이 함수가 불린다 — 여기서 또 기다리지 않는다)
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
+        // v200: Android 12+ · 설정 켜짐 · 이 언어가 아직 온디바이스에서 실패하지 않았으면 온디바이스 인식기로
+        val useOnDevice = canUseOnDeviceRecognizer(tag)
         // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         // v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
         //   (수동·자동 모드에서 말이 끝난 뒤 결과가 나오기까지 길게 기다리던 원인)
@@ -4170,7 +4200,8 @@ class MainActivity : Activity() {
             //   이 길이에 못 미쳐 통째로 무시됐다. 200ms 로 낮춰 짧은 말도 인식되게 한다.
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 200L)
             // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
-            if (!isNetworkAvailable()) {
+            // (v200: 온디바이스 인식기를 쓸 때는 EXTRA_PREFER_OFFLINE 을 붙이지 않는다)
+            if (!isNetworkAvailable() && !useOnDevice) {
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             }
         }
@@ -4179,7 +4210,8 @@ class MainActivity : Activity() {
         //   SCO 세션 위에서 재사용하면 인식기 내부 오디오 세션이 꼬여
         //   ERROR_AUDIO · ERROR_RECOGNIZER_BUSY · no-speech 가 끝없이 반복된다
         //   (자동 모드에서 '음성 인식이 안 돼' 의 원인) — 깨끗이 버리고 220ms 뒤 새로 만들어 건다.
-        if (existing != null && WhisperSpeech.bluetoothMic) {
+        // v200: 온디바이스 ↔ 표준 인식기가 바뀌어야 하면(설정 전환·온디바이스 폴백) 깨끗이 버리고 새로 만든다
+        if (existing != null && (WhisperSpeech.bluetoothMic || recognizerOnDevice != useOnDevice)) {
             recognizer = null
             try {
                 existing.setRecognitionListener(null)
@@ -4193,14 +4225,14 @@ class MainActivity : Activity() {
             }
             ui.postDelayed({
                 if (gen != srGeneration) return@postDelayed
-                startNewRecognizer(gen, intent)
+                startNewRecognizer(gen, intent, tag)
             }, BT_SETTLE_MS)
             return
         }
 
         if (existing == null) {
             // 방금 만드는 인식기 — 여기에 cancel() 을 걸면 MIUI/HyperOS 에서 ERROR_CLIENT 가 난다
-            startNewRecognizer(gen, intent)
+            startNewRecognizer(gen, intent, tag)
             return
         }
 
@@ -4229,9 +4261,9 @@ class MainActivity : Activity() {
      *  · 블루투스(통화) 중이면 listenWithRecognizer 가 쓰던 인식기를 destroy 한 뒤 220ms 뒤에 부른다
      *  · 그 외(처음 만들 때)는 그대로 부른다
      */
-    private fun startNewRecognizer(gen: Int, intent: Intent) {
+    private fun startNewRecognizer(gen: Int, intent: Intent, langTag: String) {
         if (gen != srGeneration) return
-        val made = createRecognizer()
+        val made = createRecognizer(langTag)
         if (made == null) {
             if (hasMic() && whisperReady()) {
                 recognizerUnavailable = true
@@ -4252,11 +4284,67 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun createRecognizer(): SpeechRecognizer? = try {
-        SpeechRecognizer.createSpeechRecognizer(this)
+    /**
+     * v200: 인식기 만들기 — Android 12(API 31)+ 에서 설정이 켜져 있고 온디바이스 인식기를 쓸 수 있으면
+     *   SpeechRecognizer.createOnDeviceSpeechRecognizer(this) 로 먼저 만든다.
+     *   생성이 실패하면 이번 세션·이 언어는 표준 인식기(createSpeechRecognizer)로 넘어간다.
+     */
+    private fun createRecognizer(langTag: String): SpeechRecognizer? {
+        if (canUseOnDeviceRecognizer(langTag)) {
+            try {
+                val onDev = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+                if (onDev != null) {
+                    recognizerOnDevice = true
+                    Log.i(TAG, "온디바이스 SpeechRecognizer 로 듣는다 ($langTag)")
+                    return onDev
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "온디바이스 인식기 생성 실패 → 표준 인식기로: ${e.message}")
+            }
+            onDeviceSrFailedLangs.add(langTag)
+        }
+        return try {
+            recognizerOnDevice = false
+            SpeechRecognizer.createSpeechRecognizer(this)
+        } catch (e: Exception) {
+            Log.w(TAG, "SpeechRecognizer 생성 실패: ${e.message}")
+            null
+        }
+    }
+
+    /**
+     * v200: 온디바이스 SpeechRecognizer 를 쓸 수 있는지
+     *   · Android 12(API 31) 이상
+     *   · ⚙️ 설정(기기 내 음성인식 우선) 이 켜져 있음 (기본 켜짐)
+     *   · 이번 세션에서 이 언어가 온디바이스 실패로 표준 인식기로 넘어가지 않았음
+     *   · SpeechRecognizer.isOnDeviceRecognitionAvailable(this) == true
+     */
+    private fun canUseOnDeviceRecognizer(langTag: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        if (!onDeviceSpeechOn()) return false
+        if (onDeviceSrFailedLangs.contains(langTag)) return false
+        return try {
+            SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+        } catch (e: Exception) {
+            Log.w(TAG, "온디바이스 인식기 확인 실패: ${e.message}")
+            false
+        }
+    }
+
+    /** v200: 온디바이스 인식기 첫 시도에서 표준 인식기로 자동 전환할 오류들 */
+    private fun isOnDeviceFallbackError(error: Int): Boolean = when (error) {
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+        SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
+        SpeechRecognizer.ERROR_CLIENT -> true
+        else -> false
+    }
+
+    /** v200: 📱 온디바이스(기기 안) SpeechRecognizer 우선 설정 — jb_ai_prefs, 기본은 켜짐 */
+    private fun onDeviceSpeechOn(): Boolean = try {
+        aiPrefs.getBoolean(KEY_ON_DEVICE_SR, true)
     } catch (e: Exception) {
-        Log.w(TAG, "SpeechRecognizer 생성 실패: ${e.message}")
-        null
+        true
     }
 
     /** 이 기기에 구글 음성인식 서비스가 있는지 (없으면 service-not-allowed) */
@@ -4271,14 +4359,15 @@ class MainActivity : Activity() {
     private fun whisperReady(): Boolean = WhisperEngine.hasModel(this) && WhisperEngine.available(this)
 
     /**
-     * v199: 🔇 무음 직접 마이크(Whisper) 우선 설정 — jb_ai_prefs 의 값, 기본은 켜짐.
-     *   켜져 있으면 startListenNow 가 구글 SpeechRecognizer 를 거치지 않고 바로 startWhisper 로 간다.
+     * v200: 🔇 무음 직접 마이크(Whisper) 우선 설정 — jb_ai_prefs 의 값, 기본은 꺼짐.
+     *   켜져 있으면 startListenNow 가 SpeechRecognizer 를 거치지 않고 바로 startWhisper 로 간다.
      *   (삼성 OneUI 에서 인식기가 만드는 통화 음량 막대·'띠리띡' 비프음이 없어진다)
+     *   v199 에서는 기본 켜짐이었으나 v200 에서 온디바이스 인식기를 시험하기 위해 기본 꺼짐으로 되돌렸다.
      */
     private fun whisperFirstOn(): Boolean = try {
-        aiPrefs.getBoolean(KEY_WHISPER_FIRST, true)
+        aiPrefs.getBoolean(KEY_WHISPER_FIRST, false)
     } catch (e: Exception) {
-        true
+        false
     }
 
     /**
@@ -4345,6 +4434,23 @@ class MainActivity : Activity() {
 
         override fun onError(error: Int) {
             if (gen != srGeneration) return
+            // v200: 온디바이스 인식기가 이 언어를 지원하지 않거나 첫 시도에서 실패하면
+            //   같은 세션·같은 언어는 표준(구글) 인식기로 자동 전환한다 — 인식이 멈추지 않게.
+            if (recognizerOnDevice && isOnDeviceFallbackError(error) &&
+                !onDeviceSrFailedLangs.contains(srLangTag)
+            ) {
+                onDeviceSrFailedLangs.add(srLangTag)
+                Log.w(TAG, "온디바이스 인식기 오류($error) → 표준 인식기로 자동 전환 (${srLangTag})")
+                val cont = srContinuing
+                val interim = srWantInterim
+                destroyRecognizer()
+                srGeneration++
+                val g = srGeneration
+                ui.postDelayed({
+                    if (g == srGeneration) listenWithRecognizer(g, srLangTag, cont, interim)
+                }, 120)
+                return
+            }
             // v143: 자동 모드에서 오디오 세션이 꼬였을 때(ERROR_AUDIO · ERROR_RECOGNIZER_BUSY)는
             //   반쫀 인식기를 걷어내 둔다 — 다음 턴은 깨끗한 새 인스턴스로 시작되어 스스로 복구된다.
             if (error == SpeechRecognizer.ERROR_AUDIO || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
@@ -4599,6 +4705,7 @@ class MainActivity : Activity() {
     private fun destroyRecognizer() {
         val r = recognizer
         recognizer = null
+        recognizerOnDevice = false
         srActive = false
         if (r == null) return
         try {
