@@ -89,6 +89,8 @@ for sel in ['#ripoffTabs', '#ripoffTabs button.on', '#v186TabBadge', '#ripoffPan
             '.v186card', '.v186rows li', '.v186bdg', '#v186Verdict', '#v186Diff', '#v186AskDock',
             '#v186AskToggle', '#v186AskChips button', '#v186AskAns', '#aircAuto', '#v186CheckBtn']:
     check('css ' + sel, sel + '{' in CSS or (sel + ' ') in CSS or (sel + '.') in CSS or (sel + ':') in CSS or (sel + '[') in CSS)
+check('칸 숨김 규칙 (탭)', '#ripoffPanePrice[hidden]' in CSS and '#ripoffPaneCheck[hidden]' in CSS)
+check('칸을 display:block 으로 덮지 않음', '#ripoffPanePrice{display:block}' not in CSS and '#ripoffPaneCheck{display:block}' not in CSS)
 check('어두운 화면 규칙', 'html[data-theme="dark"] .v186card' in CSS)
 
 # ======================================================================
