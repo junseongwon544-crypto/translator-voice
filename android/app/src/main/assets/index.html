@@ -14086,14 +14086,19 @@ window.addEventListener('unhandledrejection', function(e){
     try{ return (typeof br.postJsonAsync === 'function') ? br : null; }catch(e){ return null; }
   }
   var jbPostSeq = 0, jbPostWait = {};
-  on('postResult', function(d){
+  /* ⚠️ `on(...)` 도 2번 <script> 안에서만 쓰는 이름이다 — 여기서 부르면 또 ReferenceError 로 멈춘다.
+     dispatch() 가 함께 보내 주는 window CustomEvent('android:postResult') 로 받는다. */
+  function jbPostResult(d){
     var t = d && d.token ? String(d.token) : '';
     var w = t ? jbPostWait[t] : null;
     if(!w) return;
     delete jbPostWait[t];
     try{ clearTimeout(w.timer); }catch(e){}
     try{ w.done({ status: Number(d.status) || 0, body: String(d.body == null ? '' : d.body) }); }catch(e){}
-  });
+  }
+  try{
+    window.addEventListener('android:postResult', function(ev){ jbPostResult(ev && ev.detail); });
+  }catch(eAdd){}
   function aiPostNativeAsync(url, headers, bodyText){
     var br = jbPostBridge();
     if(!br) return null;
