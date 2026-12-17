@@ -85,8 +85,8 @@ print('v196 검사 —', path)
 print('\n[① MainActivity.kt — v184 음성 상수·동작]')
 # v197: 영상 1000031974 (삼성 미디어 음량 막대가 0↔60% 로 오르내림) → 비프음 억제용 음량 조작은 없앴다.
 #   v184 의 나머지 음성/TTS/마이크/에코 로직은 그대로다. 아래 검사는 v197 기준(음량 무변경)이다.
-check('kt: TTS_MIC_GAP_MS = 1000L', 'const val TTS_MIC_GAP_MS = 1000L' in KT_TXT)
-check('kt: TTS_ECHO_WINDOW_MS = 3500L', 'const val TTS_ECHO_WINDOW_MS = 3500L' in KT_TXT)
+check('kt(v198): TTS_MIC_GAP_MS = 1500L', 'const val TTS_MIC_GAP_MS = 1500L' in KT_TXT)
+check('kt(v198): TTS_ECHO_WINDOW_MS = 6000L', 'const val TTS_ECHO_WINDOW_MS = 6000L' in KT_TXT)
 check('kt(v197): 음량을 바꾸는 호출이 없다 (set/getStreamVolume 없음)',
       'setStreamVolume' not in KT_TXT and 'getStreamVolume' not in KT_TXT)
 check('kt(v197): 비프음 억제 상수·상태 모두 없다',
@@ -130,8 +130,9 @@ check('kt: 말이 없으면 200ms 뒤 인식기를 새로 만든다 (v184)',
       'if (gen == srGeneration) listenWithRecognizer(gen, srLangTag, true, srWantInterim)' in LISTENER
       and '}, 200)' in LISTENER)
 ECHO = fun_src(KT_TXT, 'ttsEchoCheck')
-check('kt: ttsEchoCheck 이 v184 (조각·단어 겹침 없음)',
+check('kt: ttsEchoCheck 이 v184 골격 + v198 낱말 겹침 (v194 조각 필터 없음)',
       'return sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)' in ECHO
+      and 'ttsEchoWordOverlap(wa, wb) >= TTS_ECHO_WORD_OVERLAP' in ECHO
       and 'ttsEchoWordList' not in ECHO and 'TTS_ECHO_FRAG_MS' not in ECHO)
 check('kt: doSpeak 은 v184 그대로 (읽는 동안 마이크 닫기)',
       'startTtsSession()' in fun_src(KT_TXT, 'doSpeak')
@@ -141,8 +142,8 @@ check('kt: doSpeak 은 v184 그대로 (읽는 동안 마이크 닫기)',
 # ①-2 페이지 — 음성 JS 가 v184 그대로
 # ======================================================================
 print('\n[①-2 index.html — v184 음성 JS]')
-check('js: V177_STOP_GAP_MS = 650', 'var V177_STOP_GAP_MS = 650;' in html)
-check('js: V180_ECHO_MS = 3500', 'var V180_ECHO_MS = 3500;' in html)
+check('js(v198): V177_STOP_GAP_MS = 1200', 'var V177_STOP_GAP_MS = 1200;' in html)
+check('js(v198): V180_ECHO_MS = 6000', 'var V180_ECHO_MS = 6000;' in html)
 GONE_JS = ['V192_ECHO_FRAG_MS', 'v194EchoWords', 'v194WordOverlap', 'v192KeepBase', 'lockPendingLabel',
            'lockLiveLabel', 'lockReadyTimer', 'jbSrGap', 'srReady', 'startListeningTap', '_userTap',
            'onready']

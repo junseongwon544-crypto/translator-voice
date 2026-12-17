@@ -472,8 +472,8 @@ check('kt: 비프음 음량 상태·상수 없음',
                                     'beepRestore', 'restoreBeepVolumes']))
 check('kt: quietRecognizerBeep 은 no-op (AudioManager·getSystemService 없음)',
       'AudioManager' not in QUIET and 'getSystemService' not in QUIET and 'autoQuiet' not in QUIET)
-check('kt: v184 음성·TTS·마이크 로직은 그대로',
-      'const val TTS_MIC_GAP_MS = 1000L' in KT_TXT and 'const val TTS_ECHO_WINDOW_MS = 3500L' in KT_TXT
+check('kt: v184 음성·TTS·마이크 골격 유지 (v198 상수)',
+      'const val TTS_MIC_GAP_MS = 1500L' in KT_TXT and 'const val TTS_ECHO_WINDOW_MS = 6000L' in KT_TXT
       and 'fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0) {' in KT_TXT
       and 'val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)' in KT_TXT)
 check('kt: 부르는 자리는 남아 있다 (quietRecognizerBeep 호출 2곳)',
@@ -483,12 +483,17 @@ check('kt: 부르는 자리는 남아 있다 (quietRecognizerBeep 호출 2곳)',
 # ⑥ 버전 · 공지 · 파일
 # ======================================================================
 print('\n[⑥ 버전 · 공지 · 파일]')
-check('versionCode 197', re.search(r'versionCode\s*=\s*197\b', GRADLE_TXT) is not None)
-check('versionName "1.9.7"', 'versionName = "1.9.7"' in GRADLE_TXT)
-check('푸터 1.9.7', 'June bee Version 1.9.7' in html and 'June bee Version 1.9.6' not in html)
-check('여행비서 버전 표기 1.9.7', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.9\.7<', html) is not None)
-check('appVersion 7개 국어 = 1.9.7', html.count('June bee Version 1.9.7') >= 9,
-      '%d회' % html.count('June bee Version 1.9.7'))
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥197', _vc is not None and int(_vc.group(1)) >= 197, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+check('versionName ≥1.9.7', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 9, 7),
+      _vn.group(1) if _vn else '')
+_ver = _vn.group(1) if _vn else ''
+check('푸터 ' + _ver, ('June bee Version ' + _ver) in html and 'June bee Version 1.9.6' not in html)
+check('여행비서 버전 표기 ' + _ver,
+      re.search(r'id="aiTripVer"[^>]*>June bee Version ' + re.escape(_ver) + '<', html) is not None)
+check('appVersion 7개 국어 = ' + _ver, html.count('June bee Version ' + _ver) >= 9,
+      '%d회' % html.count('June bee Version ' + _ver))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v197 카드 7개 국어', html.count('✨ June bee v197') >= 7
       and all(('✨ June bee v197 %s' % w) in html for w in WORDS), '%d개' % html.count('✨ June bee v197'))

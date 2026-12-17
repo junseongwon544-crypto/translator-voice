@@ -329,14 +329,17 @@ class MainActivity : Activity() {
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
-        // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
-        //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
-        const val TTS_MIC_GAP_MS = 1000L
+        // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 대기 — 스피커 잔향을 받아 적지 않는다
+        //   v198: 1000 → 1500ms — 삼성 TTS 스피커 꼬리가 onDone 뒤에도 1초 넘게 남아 두 번 읽혔다
+        const val TTS_MIC_GAP_MS = 1500L
         // v180: 방금 읽은 문장을 '에코 후보'로 기억하는 시간 · 그 안에서 70% 만 닮아도 에코로 버린다
-        const val TTS_ECHO_WINDOW_MS = 3500L
+        //   v198: 3500 → 6000ms — 삼성 인식기 결과가 늦게(최대 6초) 돌아와도 에코를 잡는다
+        const val TTS_ECHO_WINDOW_MS = 6000L
         const val TTS_ECHO_GAP_MS = 8000L
         const val TTS_ECHO_SIM = 0.70
         const val TTS_ECHO_SIM_LATE = 0.85
+        // v198: 낱말 겹침 50% 이상이면 에코 — "Write or speak here" → "right or speak here" 처럼 잘못 들려도 버린다
+        const val TTS_ECHO_WORD_OVERLAP = 0.5
         const val TTS_ECHO_MIN_LEN = 4
         // v197: 비프음 억제용으로 스트림 음량을 내리던 목록은 없앴다 — 음량을 건드리지 않는다
         const val REQ_LOC = 1003
@@ -2622,7 +2625,8 @@ class MainActivity : Activity() {
             btPreferred = enabled
             if (!enabled) {
                 // v135: 끄면 지금 걸려 있는 이어폰 통화 라우팅도 바로 풀어 기본 스피커·마이크로 돌린다
-                ui.post { releaseBluetoothMic(force = true) }
+                // v198: 이어폰 우선을 끄면 통화(VOICE_COMMUNICATION) 포커스도 함께 반납한다
+                ui.post { abandonAudioFocus(); releaseBluetoothMic(force = true) }
                 return true
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -2646,8 +2650,13 @@ class MainActivity : Activity() {
         fun setBluetoothKeep(on: Boolean) {
             btKeepSession = on
             if (on) {
-                // v135: 자동 대화·AI 음성 대화에서는 다른 앱의 음악을 확실히 멈춘다 (상시 포커스 + 통화 라우팅 유지)
-                ui.post { requestAudioFocus() }
+                // v198: 오디오 포커스(USAGE_VOICE_COMMUNICATION)는 이어폰 마이크를 실제로 쓸 때만 잡는다.
+                //   블루투스가 꺼졌거나 이어폰이 없거나 이어폰 우선이 꺼져 있으면 포커스를 잡지 않는다 —
+                //   삼성 OneUI 는 이 포커스를 잡으면 통화·미디어 음량 막대를 띄우고 음량이 바뀐다.
+                //   폰 스피커·마이크로 번역할 때는 아무것도 하지 않는다 (MODE_IN_COMMUNICATION 도 걸지 않는다).
+                ui.post {
+                    if (canUseBluetoothMic()) requestAudioFocus() else abandonAudioFocus()
+                }
                 return
             }
             ui.post {
@@ -3019,7 +3028,7 @@ class MainActivity : Activity() {
             val stopAt = speakStopSeq.get()
             // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
             ttsBusy = true
-            // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 3.5초 안에 같은 말이
+            // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 6초(v198) 안에 같은 말이
             //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
             ttsEchoText = ttsEchoNorm(text)
             ttsEchoAt = 0L
@@ -4381,11 +4390,49 @@ class MainActivity : Activity() {
         srFinish()
     }
 
-    /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS(1초) 만큼 쉬었다가 마이크를 연다 */
+    /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS(1.5초, v198) 만큼 쉬었다가 마이크를 연다 */
     private fun endTtsSession() {
         ttsBusy = false
         ttsEndedAt = SystemClock.uptimeMillis()
-        ttsEchoAt = ttsEndedAt          // v180: 이 순간부터 3.5초 동안은 방금 읽은 문장을 에코로 본다
+        ttsEchoAt = ttsEndedAt          // v180: 이 순간부터(6초, v198) 방금 읽은 문장을 에코로 본다
+    }
+
+    /** v198: 낱말 조각 — 소문자 글자·숫자 덩어리로 나눈다 (공백·문장부호는 구분자) */
+    private fun ttsEchoTokens(s: String?): List<String> {
+        val t = (s ?: "").lowercase()
+        val out = ArrayList<String>()
+        val b = StringBuilder()
+        for (c in t) {
+            if (c.isLetterOrDigit()) b.append(c)
+            else if (b.isNotEmpty()) { out.add(b.toString()); b.setLength(0) }
+        }
+        if (b.isNotEmpty()) out.add(b.toString())
+        return out
+    }
+
+    /**
+     * v198: 낱말 겹침 비율(0~1) — 긴 쪽 낱말 수로 나눈다.
+     *   "write or speak here" ↔ "right or speak here" → 3/4 = 0.75 (발음만 비슷하게 잘못 들린 스피커 에코)
+     */
+    private fun ttsEchoWordOverlap(a: List<String>, b: List<String>): Double {
+        if (a.isEmpty() || b.isEmpty()) return 0.0
+        val counts = HashMap<String, Int>()
+        for (w in a) counts[w] = (counts[w] ?: 0) + 1
+        var common = 0
+        for (w in b) {
+            val n = counts[w] ?: 0
+            if (n > 0) { common++; counts[w] = n - 1 }
+        }
+        return common.toDouble() / maxOf(a.size, b.size).toDouble()
+    }
+
+    /** v198: 앞머리가 70% 이상 같은가 (잘린 에코·앞이 살짝 붙은 에코) — 짧은 쪽이 4글자 이상일 때 */
+    private fun ttsEchoPrefixSame(a: String, b: String): Boolean {
+        val n = minOf(a.length, b.length)
+        if (n < TTS_ECHO_MIN_LEN) return false
+        var i = 0
+        while (i < n && a[i] == b[i]) i++
+        return i.toDouble() / n.toDouble() >= 0.7
     }
 
     /** v180: 에코 판별용 정규화 — 공백·문장부호·기호를 지우고 소문자로 */
@@ -4423,7 +4470,8 @@ class MainActivity : Activity() {
 
     /**
      * v180: 방금 TTS로 읽어 준 문장이 마이크로 되돌아온 것인가.
-     *  · 읽기가 끝난 뒤 3.5초 안 — 같거나, 한쪽이 다른 쪽을 품고 있거나, 70% 이상 닮으면 에코
+     *  · v198: 읽기가 끝난 뒤 6초 안 — 같거나, 한쪽이 다른 쪽을 품거나 앞머리가 같거나,
+     *    낱말이 50% 이상 겹치거나(발음 비슷한 잘못 들림 포함), 70% 이상 닮으면 에코
      *  · 그 뒤 8초까지는 더 보수적으로(같거나 85% 이상) 에코로 본다
      *  · 4글자보다 짧은 말("네"·"예")은 사용자의 대답일 수 있으므로 에코로 버리지 않는다
      */
@@ -4438,13 +4486,23 @@ class MainActivity : Activity() {
         if (gap < 0L || gap > TTS_ECHO_GAP_MS) return false
         val tight = gap <= TTS_ECHO_WINDOW_MS
         if (raw == said) return true
-        // 한쪽이 다른 쪽을 통째로 품고 있으면 같은 소리다 ("집에가고싶어요" ⊂ "집에가고싶어요정말")
-        if (raw.length >= TTS_ECHO_MIN_LEN && said.length >= TTS_ECHO_MIN_LEN &&
-            (raw.contains(said) || said.contains(raw))
-        ) {
+        // 한쪽이 다른 쪽을 통째로 품고 있거나 앞머리가 같으면 같은 소리다
+        //   ("집에가고싶어요" ⊂ "집에가고싶어요정말", 앞·뒤가 잘려 돌아온 에코)
+        if (raw.length >= TTS_ECHO_MIN_LEN && said.length >= TTS_ECHO_MIN_LEN) {
             val short = minOf(raw.length, said.length)
             val long = maxOf(raw.length, said.length)
-            if (short.toDouble() / long.toDouble() >= 0.5) return true
+            if (short.toDouble() / long.toDouble() >= 0.5 &&
+                (raw.contains(said) || said.contains(raw) || ttsEchoPrefixSame(raw, said))
+            ) return true
+        }
+        // v198: 낱말 겹침 50% 이상 — "Write or speak here" 가 "right or speak here" 로 잘못 들려도
+        //   6초 안이면 에코로 버린다 (발음만 비슷한 낱말도 같은 소리로 본다)
+        if (tight) {
+            val wa = ttsEchoTokens(text)
+            val wb = ttsEchoTokens(ttsEchoText)
+            if (wa.isNotEmpty() && wb.isNotEmpty() &&
+                ttsEchoWordOverlap(wa, wb) >= TTS_ECHO_WORD_OVERLAP
+            ) return true
         }
         val sim = ttsEchoSim(raw, said)
         return sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)
@@ -5195,6 +5253,39 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saved(dataUrl: String?, name: String?) {
             entryDeliverFile(dataUrl ?: "", name ?: "")
+        }
+    }
+
+    /**
+     * v198: 이어폰 마이크를 실제로 쓸 수 있는 상태인가 — 이어폰 우선 켜짐 + 블루투스 켜짐 + 연결된 통신 장치 있음.
+     *   이 조건이 아닐 때는 오디오 포커스(USAGE_VOICE_COMMUNICATION)도, MODE_IN_COMMUNICATION 도 걸지 않는다.
+     */
+    private fun canUseBluetoothMic(): Boolean {
+        if (!btPreferred || !bluetoothEnabled()) return false
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return hasBluetoothCommDevice(am)
+    }
+
+    /** v198: 지금 연결된 블루투스 통신 장치(SCO·BLE 헤드셋)가 있는가 */
+    private fun hasBluetoothCommDevice(am: AudioManager): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) return false
+                am.availableCommunicationDevices.any {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                }
+            } else {
+                val mgr = getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+                val adapter = mgr?.adapter ?: return false
+                @Suppress("DEPRECATION")
+                adapter.getProfileConnectionState(android.bluetooth.BluetoothProfile.HEADSET) ==
+                    android.bluetooth.BluetoothAdapter.STATE_CONNECTED
+            }
+        } catch (e: Exception) {
+            false
         }
     }
 
