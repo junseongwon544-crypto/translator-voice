@@ -295,8 +295,8 @@ print('hold v121 검사 —', path)
 # ①
 check('a_holding', got.get('a_holding') is True, 'pointerdown 이 holding 을 켠다')
 check('a_sr', got.get('a_sr') == 1, repr(got.get('a_sr')))
-check('a_silence', got.get('a_silence') == HOLD_MS and HOLD_MS == 8000,
-      '누르고 있는 동안 무음 %dms (WhisperSpeech.MAX_MS)' % HOLD_MS)
+check('a_silence', got.get('a_silence') == HOLD_MS and HOLD_MS == 12000,
+      '누르고 있는 동안 무음 %dms (v184: 12초)' % HOLD_MS)
 check('a_locked', got.get('a_locked') is False, 'holding 은 켜놓기가 아니다')
 check('a_input', got.get('a_input') == '첫 말', repr(got.get('a_input')))
 check('a_no_wait_timer', waits(got.get('a_no_wait_timer')) == [], 'holding 은 대기속도 타이머를 걸지 않는다 (15초 안전장치 제외)')
@@ -326,7 +326,7 @@ check('d_lock_tr', got.get('d_lock_tr') == 1, repr(got.get('d_lock_tr')))
 # ---------- 소스 ----------
 start_block = func_src(html, 'startListen')
 onend_block = block_between("      r.onend = function(){", "      // 앱(Whisper)은 무음이 이만큼")
-check('src_hold_const', 'var HOLD_SILENCE_MS = 8000;' in html, 'HOLD_SILENCE_MS = 8000')
+check('src_hold_const', 'var HOLD_SILENCE_MS = 12000;' in html, 'HOLD_SILENCE_MS = 12000 (v184)')
 check('src_hold_branch', 'if(!isLocked && pointerHolding) holdSilMs = HOLD_SILENCE_MS;' in start_block,
       '누르고 있는 동안에만 8초를 넘긴다')
 check('src_lock_unchanged', "var holdSilMs = (w === 'tgt') ? GATHER_MS_2 : GATHER_MS;" in start_block
@@ -344,7 +344,7 @@ kt = open(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translat
 ws = open(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice/WhisperSpeech.kt'),
           encoding='utf-8').read()
 check('src_kt_cap', 'coerceIn(300, WhisperSpeech.MAX_MS)' in kt, '앱이 8초를 받아들인다')
-check('src_kt_max', 'internal const val MAX_MS = 8_000' in ws, 'WhisperSpeech.MAX_MS 공개')
+check('src_kt_max', 'internal const val MAX_MS = 35_000' in ws, 'WhisperSpeech.MAX_MS 공개 (v184: 35초)')
 
 print()
 if fails:

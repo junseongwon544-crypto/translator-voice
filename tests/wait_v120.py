@@ -536,7 +536,7 @@ finish_block = func_src(html, 'finishLockedTurn')
 check('src_finish_off_lock', 'clearMicLock();' in finish_block, 'v121: 확정하면 켜놓기를 끈다')
 check('src_no_restart', 'LOCK_RESTART_MS' not in html and 'startListen(w || \'src\', true, false)' not in finish_block,
       'v121: 확정 뒤 다시 듣기로 재시작하지 않는다')
-check('src_hold_silence', HOLD_MS == 8000 and 'holdSilMs = HOLD_SILENCE_MS' in html,
+check('src_hold_silence', HOLD_MS == 12000 and 'holdSilMs = HOLD_SILENCE_MS' in html,
       'v121: 누르고 있는 동안 무음 8초')
 check('src_hold_restart_50', '}, 50);' in func_src(html, 'startListen'), 'v121: holding 이어 듣기 50ms')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -64,6 +64,7 @@ def func_src(src, name):
 
 
 HOLD_MAX = int(re.search(r'var HOLD_MAX_MS = (\d+);', html).group(1))
+HOLD_SIL = int(re.search(r'HOLD_SILENCE_MS = (\d+)', html).group(1))
 
 HARNESS = r'''
 /* ==== v164 시험 도우미 — 이 시험은 화면 언어 사전(V160_T)을 넣지 않는다.
@@ -341,14 +342,14 @@ micBtn.fire('pointerleave', { pointerId: 7, buttons: 1 });
 t('i_holding', pointerHolding);
 t('i_stop', stopCount);
 
-/* ============ ② 15초 안전장치 — 떼는 신호를 못 받아도 스스로 끝난다 ============ */
+/* ============ ② 안전장치 — 떼는 신호를 못 받아도 스스로 끝난다 (v184: 35초) ============ */
 resetHold();
 press();
 advance(120);
 t('j_sr', srInstances.length);
-advance(14700);                                  /* 누른 뒤 14.82초 */
+advance(HOLD_MAX_MS - 320);                         /* 누른 뒤 34.8초 — 아직 안 끝난다 */
 t('j_holding_before', pointerHolding);
-advance(200);                                    /* 15초를 넘겼다 */
+advance(400);                                    /* 35초를 넘겼다 */
 t('j_holding_after', pointerHolding);
 t('j_active', holdActive);
 t('j_stop', stopCount);
@@ -425,7 +426,7 @@ WIRING = '\n'.join([
     func_src(html, 'dialogStart'),
 ])
 
-js = (HARNESS + '\nvar HOLD_SILENCE_MS = 8000;\nvar HOLD_MAX_MS = %d;\n' % HOLD_MAX) + WIRING + '\n' + TESTS
+js = (HARNESS + '\nvar HOLD_SILENCE_MS = %d;\nvar HOLD_MAX_MS = %d;\n' % (HOLD_SIL, HOLD_MAX)) + WIRING + '\n' + TESTS
 
 if os.environ.get('HOLDFIX_V124_DUMP'):
     open(os.environ['HOLDFIX_V124_DUMP'], 'w', encoding='utf-8').write(js)
@@ -493,8 +494,8 @@ check('i_stop', got.get('i_stop') == 0, repr(got.get('i_stop')))
 
 # ② 15초
 check('j_sr', got.get('j_sr') == 1, '듣기 시작')
-check('j_holding_before', got.get('j_holding_before') is True, '15초 전에는 아직 듣는 중')
-check('j_holding_after', got.get('j_holding_after') is False, '15초가 지나면 스스로 끝난다')
+check('j_holding_before', got.get('j_holding_before') is True, '35초 전에는 아직 듣는 중')
+check('j_holding_after', got.get('j_holding_after') is False, '35초가 지나면 스스로 끝난다')
 check('j_active', got.get('j_active') is False)
 check('j_stop', got.get('j_stop') == 1, repr(got.get('j_stop')))
 check('j_label', got.get('j_label') == '누르고 말하기', repr(got.get('j_label')))
@@ -523,7 +524,7 @@ check('m_after', got.get('m_after') == 1, '5초 뒤에도 한 번뿐')
 
 # ---------- 소스 ----------
 hold_block = grab('v124 hold release')
-check('src_hold_max', HOLD_MAX == 15000, 'HOLD_MAX_MS = %d' % HOLD_MAX)
+check('src_hold_max', HOLD_MAX == 35000, 'HOLD_MAX_MS = %d (v184: 15초 → 35초)' % HOLD_MAX)
 check('src_capture', 'setPointerCapture' in hold_block, 'setPointerCapture 사용')
 check('src_doc_up', "document.addEventListener('pointerup', end, true)" in hold_block,
       'document 레벨 위임으로 pointerup 을 받는다')
@@ -545,7 +546,7 @@ onres = onres[:onres.index("      r.onerror = function(ev){")]
 check('src_last_speech', 'dialogLastSpeechAt = Date.now();' in onres, '발화 시각을 적는다')
 check('src_whisper_kept', 'dialogNativeFinalOnly()' in html and 'dialogFinalizeNow(pending)' in html,
       'Whisper 즉시 확정 유지')
-check('src_lock_untouched', 'lockSilenceLeftMs(w)' in html and 'var HOLD_SILENCE_MS = 8000;' in html,
+check('src_lock_untouched', 'lockSilenceLeftMs(w)' in html and 'var HOLD_SILENCE_MS = 12000;' in html,
       '켜놓기·손누르기 로직은 그대로')
 
 print()

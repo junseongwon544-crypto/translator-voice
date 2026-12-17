@@ -184,7 +184,7 @@ NEW = {
     'vaultTicketCamBtn': '📷 종이 항공권 사진 찍기',
     'vaultEticketPickBtn': '🖼️ E-티켓 불러오기',
     'vaultTicketSaveBtn': '💾 항공권 정보 저장',
-    'vaultGoEntryBtn': '🛂 입국신고서 · 서류 열기',
+    'vaultGoEntryBtn': '🛂 전자입국신고 · 서류 열기',
 }
 LANGS = ('ko', 'en', 'ja', 'zh', 'th', 'vi', 'es')
 for key, ko in NEW.items():

@@ -89,8 +89,8 @@ header = block('<div class="brandline">', '</div>')
 check('mk_topNoticeBtn', 'id="topNoticeBtn"' in header, '#topNoticeBtn')
 check('mk_notice_next_to_taxi', 'id="topTaxiBtn"' in header and 'id="topNoticeBtn"' in header
       and header.index('id="topTaxiBtn"') < header.index('id="topNoticeBtn"')
-      and 'id="topNoticeBtn"' in header[header.index('id="topTaxiBtn"'):][:1000],
-      '택시 버튼 옆 (v180: 그 사이 🐝 PRO 플로팅 토글)')
+      and 'id="topNoticeBtn"' in header[header.index('id="topTaxiBtn"'):][:2000],
+      '택시 버튼 옆 (v180: 그 사이 🐝 PRO 플로팅 토글 · v184: 📱 위젯 버튼)')
 check('mk_notice_icon', '>📢</button>' in header, '📢 아이콘')
 check('mk_notice_modal', 'id="noticeModal"' in html and 'id="noticeTitle"' in html
       and 'id="noticeBody"' in html and 'id="noticeCloseBtn"' in html, '#noticeModal')
@@ -285,12 +285,14 @@ check('js_no_autoplay', 'speakText(' not in taxi_run, '택시 창 열자마자 �
 print('\n[⑥ 여행 비서 순서]')
 AI_MK = block('<div class="promodal" id="aiModal" hidden>', '<!-- ==== v136 📋 주문표')
 check('mk_ai_sos_once', AI_MK.count('id="aiSosBtn"') == 1, '🆘 버튼 1개')
-check('mk_ai_sos_below', AI_MK.find('id="aiTravelWalker"') < AI_MK.find('id="aiTripRow3"')
-      < AI_MK.find('id="aiSosBtn"') < AI_MK.find('id="aiTripVer"'),
-      '소녀·격자 아래 · June bee 버전 바로 위')
+# v184: 긴급·대사관은 격자 맨 아래 줄(팁·수다방 앞)로 들어가고, 소녀는 그 줄 바로 아래로 내려왔다
+row_i = AI_MK.find('id="aiTripRow3"')
 sos_i = AI_MK.find('id="aiSosBtn"')
+walk_i = AI_MK.find('id="aiTravelWalker"')
 ver_i = AI_MK.find('id="aiTripVer"')
-check('mk_ai_sos_gap', 0 < ver_i - sos_i < 400, '긴급·대사관이 June bee 바로 위')
+check('mk_ai_sos_below', row_i < sos_i < AI_MK.find('id="hubTipBtn"') < row_i + 4000,
+      'v184: 🆘 긴급·대사관이 격자 마지막 줄 첫 칸 (팁·수다방 앞)')
+check('mk_ai_sos_gap', row_i < sos_i < walk_i < ver_i, 'v184: 격자 → 소녀 → June bee 버전 순서')
 
 # ======================================================================
 # ⑦ 공항 혼잡도 두 줄 + 큰 글씨
@@ -446,9 +448,9 @@ check('js_trial_locked_plain', 'jbDevProBypass' not in lt and 'jbProManualUnlock
       and 'return !jbAiTrialActive(now);' in lt, '3일 뒤 잠금은 Pro 와 무관')
 
 print('\n[버전 · 동기화]')
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 168')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.6.8')
-check('ver_footer', 'June bee Version 1.8.3' in html, '하단 버전')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 168')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.6.8')
+check('ver_footer', 'June bee Version 1.8.4' in html, '하단 버전')
 same = os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read()
 check('same_asset', same, 'index.html == assets/index.html')
 

@@ -129,8 +129,10 @@ check('lab_stay', 'id="hubStayBtn"' in ROW and '🏨 숙소 · 항공권' in ROW
 check('lab_train', 'id="hubLastTrainBtn"' in ROW and '🚇 숙소 막차' in ROW, '🚇 숙소 막차')
 check('lab_places', 'id="hubPlacesBtn"' in AI_MK and '🍽️ 주변 맛집' in AI_MK, '🍽️ 주변 맛집 (v180: 맨 아래 2×2)')
 check('split_half', 'id="v174Split"' not in ROW, 'v180: 반반 칸 없이 네 칸 2×2')
-check('split_inside_cell', AI_MK.find('id="hubPlacesBtn"') > AI_MK.find('id="aiTravelWalker"'),
-      '🍽️ 주변 맛집은 아래 여행 정보 격자로')
+# v184: 소녀는 격자 맨 아래(긴급·대사관 줄 아래)로 내려왔다 — 맛집은 격자 안, 소녀보다 위
+check('split_inside_cell', AI_MK.find('id="hubPlacesBtn"') < AI_MK.find('id="aiTravelWalker"')
+      and AI_MK.find('id="aiTravelWalker"') < AI_MK.find('id="aiTripVer"'),
+      'v184: 🍽️ 주변 맛집은 격자 안 · 소녀는 그 아래')
 check('pro_badges', ROW.count('class="p168pro">PRO') == 4, 'PRO 배지 4개 (네 칸)')
 check('row_below_top_tools', AI_MK.find('id="aiTripBtns"') < AI_MK.find('id="aiTripRowV174"')
       and AI_MK.find('id="aiTripRow2"') < AI_MK.find('id="aiTripRowV174"'),
@@ -473,10 +475,10 @@ check('run_lang_title', res['lang_title'] == '🏨 숙소 · 항공권', res['la
 # ⑦ 버전 · 문법 · 파일 동일
 # ======================================================================
 print('\n[⑦ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 183' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
-check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.7.6')
-check('ver_footer', 'June bee Version 1.8.3' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
-check('ver_trip', 'id="aiTripVer">June bee Version 1.8.3' in html, '여행 비서 하단 1.7.6')
+check('ver_code', 'versionCode = 184' in GRADLE and 'versionCode = 173' not in GRADLE, 'versionCode 174')
+check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.7.6')
+check('ver_footer', 'June bee Version 1.8.4' in html and 'June bee Version 1.7.3' not in html, '하단 1.7.6')
+check('ver_trip', 'id="aiTripVer">June bee Version 1.8.4' in html, '여행 비서 하단 1.7.6')
 scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 ok_js, bad = True, ''
 for s in scripts:

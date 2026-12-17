@@ -35,10 +35,16 @@ import android.widget.Toast
  *
  *  v178
  *   · 아이콘 안에 PRO 배지를 넣었다 (유료 기능 표시)
- *   · 꾹 누르고 있으면(0.55초) '끄기 / 취소' 작은 확인 창이 뜬다 — 끄면 설정 값도 꺼짐으로 저장
+ *   · 꾹 누르고 있으면(0.55초) '끄기 / 취소' 작은 확인 창이 뜬다
  *   · 기본값은 켜짐 (MainActivity 의 syncFloatingBubble 이 처음부터 띄운다)
  *
- *  켜고 끄는 것은 설정 화면 · 번역기 첫 화면의 🫧 버튼 (JsBridge setFloatingBubbleEnabled).
+ *  v184 — 꾹 눌러 끄기는 '이번만'이다
+ *   · 예전에는 끄면 설정 값(floating_bubble_enabled)을 false 로 저장해 앱을 다시 열어도 안 떴다
+ *   · 이제는 저장 값을 건드리지 않고 이번 서비스 세션만 끝낸다(stopSelf) → 앱을 완전히 끄고 다시 열면
+ *     기본값대로 다시 떠서, 잠깐 성가실 때만 꺼 두고 쓸 수 있다
+ *   · 완전히 끄는 것은 헤더 🐝 PRO 버튼이나 ⚙️ 설정의 🫧 플로팅 대기 아이콘 (JsBridge setFloatingBubbleEnabled)
+ *
+ *  켜고 끄는 것은 설정 화면 · 헤더의 🐝 PRO 버튼 (JsBridge setFloatingBubbleEnabled).
  */
 class FloatingBubbleService : Service() {
 
@@ -436,16 +442,12 @@ class FloatingBubbleService : Service() {
         offParams = null
     }
 
-    /** 꾹 눌러 끄기 — 설정 값도 꺼짐으로 적어 두어 다음에 앱을 열어도 다시 뜨지 않는다 */
+    /** 꾹 눌러 끄기 — v184: 이번 서비스 세션만 끝낸다 (설정 값은 그대로 true 로 둔다).
+     *  그래서 앱을 완전히 종료했다 다시 실행하면 기본값대로 다시 뜨고, 완전히 끄려면
+     *  헤더 🐝 PRO 버튼이나 ⚙️ 설정의 🫧 플로팅 대기 아이콘을 쓴다. */
     private fun turnOffFromBubble() {
         try {
-            getSharedPreferences("jb_ai_prefs", Context.MODE_PRIVATE).edit()
-                .putBoolean("floating_bubble_enabled", false).apply()
-        } catch (e: Exception) {
-            Log.w(TAG, "pref off: ${e.message}")
-        }
-        try {
-            Toast.makeText(this, "🫧 플로팅 아이콘을 껐어요", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "🫧 이번만 껐어요 · 앱을 다시 열면 다시 떠요", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             // 무시
         }

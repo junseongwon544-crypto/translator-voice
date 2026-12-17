@@ -484,8 +484,8 @@ check('src_finish_no_restart', 'startListen(' not in finish_block and 'LOCK_REST
       'v121: 확정 뒤 다시 듣기로 재시작하지 않는다')
 check('src_whisper_wait', "var holdSilMs = (w === 'tgt') ? GATHER_MS_2 : GATHER_MS;" in html,
       'Whisper 무음시간도 패널 대기속도')
-check('src_hold_silence', HOLD_MS == 8000 and 'holdSilMs = HOLD_SILENCE_MS' in html,
-      'v121: 누르고 있는 동안은 무음 8초')
+check('src_hold_silence', HOLD_MS == 12000 and 'holdSilMs = HOLD_SILENCE_MS' in html,
+      'v121: 누르고 있는 동안은 무음 12초 (v184)')
 check('src_lock_handlers', 'startLockedListen' in lock_handler('src')
       and 'startLockedListen' in lock_handler('tgt'), '🔒 버튼이 상호 배제를 거친다')
 check('src_final_guard', html.count('isWhisperHallucination(') >= 3,

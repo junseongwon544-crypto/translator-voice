@@ -143,7 +143,8 @@ check('mk_ap_lists', 'id="airportKr"' in AP_MK and 'id="airportIntl"' in AP_MK, 
 # ======================================================================
 print('\n[② CSS]')
 ROW_CSS = block('#aiTripRow3{', '}')
-check('css_row_grid', 'display:grid' in ROW_CSS and 'grid-template-columns:1fr 1fr' in ROW_CSS, '2×2 격자')
+check('css_row_grid', 'display:grid' in ROW_CSS and 'grid-template-columns:repeat(4,minmax(0,1fr))' in ROW_CSS,
+      'v184: 네 칸 격자 (긴급·대사관 2칸 · 팁·수다방 1칸씩)')
 BTN_CSS = block('#aiTripRow3 button{', '}')
 check('css_row_touch', 'min-height:52px' in BTN_CSS, '손가락 크기')
 MODAL_CSS = block('#weatherModal,#tipModal,#airportModal{', '}')
@@ -609,9 +610,9 @@ for sel in ['.promodal', '.modal', '.sheet', '.mapdrawer', '#bigShowModal', '#ph
 # ⑦ 버전 · 문법 · 같은 파일
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 163')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.6.3')
-check('ver_footer', 'June bee Version 1.8.3' in html, '하단 June bee Version 1.8.3')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 163')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.6.3')
+check('ver_footer', 'June bee Version 1.8.4' in html, '하단 June bee Version 1.8.4')
 same = (os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 check('same_asset', same, 'index.html == assets/index.html')
 

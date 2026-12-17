@@ -1493,7 +1493,7 @@ window.addEventListener('unhandledrejection', function(e){
         공항 혼잡도 · 여행자 수다방"
        · #aiTripRow3 = 2×2 격자 버튼 네 개 (🌤️ 지금 여기 날씨 · 💵 팁 · 에티켓 · 🛫 공항 혼잡도 · 💬 여행자 수다방)
        · #weatherModal · #tipModal · #airportModal = 택시·긴급 창과 같은 전체화면(z 1390) */
-  #aiTripRow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;
+  #aiTripRow3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px;
     max-width:440px;margin-left:auto;margin-right:auto;grid-auto-rows:1fr}
   #aiTripRow3 button{min-height:52px;padding:9px 8px;border:1.5px solid var(--line);border-radius:14px;
     background:var(--card);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;
@@ -2280,7 +2280,9 @@ window.addEventListener('unhandledrejection', function(e){
        · 아이콘은 다른 앱 위에 뜨는 플로팅 아이콘(FloatingBubbleService: 노란 원 + 🐝 + PRO 배지)과 같은 모양.
        · 켜짐 = 노란 원(#FFD43B→#FFB020) + 주황 테두리(끊김 없이 선명) / 꺼짐 = 회색 원 + 흐린(grayscale) 벌 */
   .brandline > #topNoticeBtn{margin-left:0}      /* v172 의 오른쪽 붙임은 v180 부터 🐝 버튼이 맡는다 */
-  .brandline > #v178FloatBtn{margin-left:auto}
+  /* v184: 오른쪽 묶음의 첫 칸은 📱 위젯 버튼 — 🐝 PRO 바로 앞에서 오른쪽 정렬을 맡는다 */
+  .brandline > #v184WidgetBtn{margin-left:auto}
+  .brandline > #v178FloatBtn{margin-left:0}
   .brandline > #v178FloatBtn{flex:0 0 auto;order:0}
   .brandline > #jbTail{margin-left:0}
   /* v183: 🐝 PRO 동그라미는 .brandline 안에서 📢 바로 앞에 이름표처럼 앉는다.
@@ -2307,6 +2309,48 @@ window.addEventListener('unhandledrejection', function(e){
      'Travel Voice' 알약까지 접어 🐝 · 📢 가 잘리지 않게 한다. */
   @media (max-width:340px){ .brandline > .jbtag{display:none} }
   /* ==== /v180 🐝 PRO 플로팅 토글 ==== */
+  /* ==== v184 최종 다듬기 css — tests/v184_final_polish.py 가 이 블록을 그대로 확인한다 ====
+     준 요청(2026-12-17)
+       ① 헤더 🐝 PRO 바로 앞에 📱 위젯 버튼 (홈 화면 위젯 바로 추가)
+       ② 🧳 여행 비서 맨 아래 줄 = 🆘 긴급·대사관(왼쪽 절반) | 💵 팁(오른쪽 1/4) | 💬 수다방(오른쪽 1/4)
+          · 네 칸짜리 격자로 바꿔 긴급·대사관이 두 칸(50%), 팁·수다방이 한 칸(25%)씩 차지한다
+          · 캐리어 소녀(#aiTravelWalker)는 그 줄 바로 아래(격자 맨 아래)로 내려온다
+       ③ 🛫 공항 혼잡도 창 아래 3버튼(🛬 리턴 티켓 등록 | 🛫 출발(입국) 모드 | 🛬 리턴(출국) 모드)을
+          393px 폰에서도 줄바꿈 없이 3등분 한 줄로 */
+  .jbwidget{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    height:22px;padding:0 6px;border:1.5px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:9.5px;font-weight:900;
+    letter-spacing:-.2px;line-height:1;white-space:nowrap;cursor:pointer}
+  .jbwidget:active{filter:brightness(.94)}
+  html[data-theme="dark"] .jbwidget{background:rgba(28,31,38,.94);color:var(--ink)}
+  @media (max-width:340px){ .jbwidget{padding:0 4px;font-size:9px} }
+  /* 360dp 같은 좀은 폰 — 📱 위젯 · 🚕 택시 알약을 살짝 줄여 📢 까지 한 줄에 남긴다 */
+  @media (max-width:380px){
+    .brandline{gap:3px}
+    .brandline .jbtaxi{padding:0 4px;font-size:9px}
+    .jbwidget{padding:0 4px;font-size:8.5px;letter-spacing:-.4px}
+  }
+  /* 🧳 여행 비서 맨 아래 줄 — 4칸 격자 (날씨·맛집 = 두 칸씩, 긴급·대사관 두 칸, 팁·수다방 한 칸씩) */
+  #aiTripRow3 > #hubWeatherBtn,#aiTripRow3 > #hubPlacesBtn,#aiTripRow3 > #aiSosBtn{grid-column:span 2}
+  #aiTripRow3 > #hubTipBtn,#aiTripRow3 > #hubChatBtn{grid-column:span 1}
+  #aiTripRow3 > #aiSosBtn{width:auto;margin:0;min-height:52px;padding:9px 6px;border-radius:14px;
+    font-size:12px;letter-spacing:-.3px;white-space:nowrap}
+  #aiTripRow3 > #hubTipBtn,#aiTripRow3 > #hubChatBtn{min-width:0;padding:9px 4px;font-size:11.5px;
+    letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #aiTripRow3 > #hubPlacesBtn .p168lab{justify-content:center}
+  /* 🛫 공항 혼잡도 창 아래 3버튼 한 줄 — 리턴 티켓 등록 · 출발(입국) 모드 · 리턴(출국) 모드 */
+  .apModeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+  .apModeRow > button{min-width:0;min-height:46px;padding:7px 3px;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:11px;
+    font-weight:900;line-height:1.2;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;cursor:pointer}
+  .apModeRow > button:active{filter:brightness(.95)}
+  .apModeRow > button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  #airportReturnShotBtn{border-style:dashed;border-color:#7c3aed;background:rgba(124,58,237,.08);color:#6d28d9}
+  html[data-theme="dark"] .apModeRow > button{background:rgba(28,30,34,.92);color:var(--ink)}
+  html[data-theme="dark"] .apModeRow > button.on{background:var(--accent);color:#fff}
+  html[data-theme="dark"] #airportReturnShotBtn{border-color:rgba(167,139,250,.55);background:rgba(124,58,237,.20);color:#C4B5FD}
+  /* ==== /v184 최종 다듬기 css ==== */
   /* ⑤ 자동 대화 모드 — 지금 차례 언어 버튼 두근두근 (v151 심장 박동 + 주황 테두리 숨쉬기) */
   @keyframes v178LangGlow{0%{box-shadow:0 0 0 0 rgba(232,98,42,.55)}70%{box-shadow:0 0 0 9px rgba(232,98,42,0)}100%{box-shadow:0 0 0 0 rgba(232,98,42,0)}}
   .lang.jb-langbeat{animation:jbHeartbeat 1.25s ease-in-out infinite, v178LangGlow 1.25s ease-out infinite;
@@ -2553,6 +2597,11 @@ window.addEventListener('unhandledrejection', function(e){
              · v178 에서 번역기 첫 화면 왼쪽 아래에 떠 있던 버튼을 이 자리로 옮겼다.
                id 는 v178FloatBtn 그대로 — 켜기/끄기 함수(v178FloatToggle) · 저장 키 · 기존 검사가 함께 살아 있다.
              · 모양 = 다른 앱 위에 뜨는 플로팅 아이콘과 같다 (동그란 노란 원 + 🐝 + PRO) -->
+        <!-- ==== v184 📱 위젯 — 🐝 PRO 바로 앞의 작은 알약 버튼.
+             누르면 앱(WebView) 안에서 JsBridge.requestPinWidget() 을 불러
+             홈 화면에 June bee 위젯을 바로 놓는 시스템 팝업이 뜨다 (Android 8.0+).
+             웹·미지원 기기에서는 홈 화면에서 위젯을 꺼내는 방법을 토스트로 알려 준다 ==== -->
+        <button type="button" class="jbwidget" id="v184WidgetBtn" title="📱 홈 화면 위젯 바로 추가" aria-label="📱 홈 화면 위젯 추가">📱 위젯</button>
         <button type="button" class="off" id="v178FloatBtn" aria-pressed="false"
                 title="🐝 PRO 플로팅 대기 아이콘" aria-label="🐝 PRO 플로팅 대기 아이콘">
           <span class="v178fbee">🐝</span><span class="v178fpro">PRO</span>
@@ -2797,7 +2846,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.3</div>
+    <div class="footver">June bee Version 1.8.4</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -2859,29 +2908,10 @@ window.addEventListener('unhandledrejection', function(e){
     <h3>💎 June bee 🐝 <span id="proTravelWord">해외여행</span> Pro</h3>
     <!-- ==== v133 pro subscription markup ==== v167: 오픈 기념 30일 무료 체험 + 새 요금표
          · 1개월 3,800원 · 1년 9,900원 · 2년 14,900원 · 평생 30,000원
-         · 체험 중에는 모든 Pro 기능이 열리고, 체험 뒤 잠기면 이 창이 뜬다. 실제 청구·결제 없음 -->
-    <div id="proPackNotice">
-      <b class="pnhead" id="proNoticeHead">🎁 오픈 기념 Pro 30일 무료 체험 중</b>
-      <span class="pnsub" id="proNoticeSub">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 체험이 끝나면 아래 요금제로 Pro를 계속 쓸 수 있어요.</span>
-    </div>
-    <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요. 여행 비서 · 말 보정은 Pro 가 아니라 무료 AI 키(Gemini 등)를 넣으면 내 키로 써요 (첫 3일은 무료 AI 체험으로 자동 연결돼요).</p>
-    <ul class="prolist">
-      <li>✓ 🔁 자동모드 번역 : 자동 대화 모드로 주고받기</li>
-      <li>✓ 🚕 택시 호출 : 나라별 택시 앱 · 예약 캡처 카드</li>
-      <li>✓ 🛫 공항 혼잡도 : 출국장 · 보안검색 대기 확인</li>
-      <li>✓ 🪪 입국심사 한꺼번에 보기 : 여권 → 입국심사 서류 → 항공권 → 1일차 호텔을 전체화면으로</li>
-      <li>✓ 🛂 전자입국신고 : 나라별 공식 전자입국신고서 사이트 · QR·문서 저장</li>
-      <li>✓ 🏨 숙소 · 항공권 : 항공권 촬영·불러오기 AI 인식 · 일자별 숙소 등록</li>
-      <li>✓ 🚇 숙소 막차 : 지금 위치에서 숙소 가는 막차 카운트다운</li>
-      <li>✓ ⛈️ 비 올 때 실내 : 비·스콜 예보 때 가까운 몰·카페·박물관 추천</li>
-      <li>✓ 🔒 여권 정보 : 여권 사진·정보를 폰 안에만 저장 (AI 자동 인식)</li>
-      <li>✓ 🍽️ 주변 맛집 : 내 주변 2km 평점 4.5 이상 맛집 · 호텔을 구글 지도로</li>
-      <li>✓ 오프라인 팩 3종 : 번역팩 · 음성인식 팩 · 읽기 팩</li>
-      <li>✓ 인터넷 · 유심 없이, 비행기 안에서도 통역 · 읽어주기</li>
-      <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
-      <li>✓ 여행 비서는 요금제와 별개로 본인 무료 Gemini API 키를 연결해 쓰는 방식이에요</li>
-    </ul>
-    <div class="prosubhead">요금제 고르기</div>
+         · 체험 중에는 모든 Pro 기능이 열리고, 체험 뒤 잠기면 이 창이 뜬다. 실제 청구·결제 없음
+         v184: 창을 열면 바로 보이도록 요금제 고르기(금액 카드 4개)와 결제 안내 버튼을 맨 위로 올리고,
+               체험 안내 · 설명 · 기능 목록은 그 아래로 내렸다 ==== -->
+    <div class="prosubhead" id="proPlanHead">요금제 고르기</div>
     <div class="proplans" id="proPlans" role="radiogroup" aria-label="요금제">
       <button type="button" class="proplan" id="proPlanM1" data-plan="m1" role="radio" aria-checked="false" aria-pressed="false">
         <span class="ppname">1개월 이용권</span>
@@ -2913,7 +2943,30 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <button type="button" class="propay" id="proSubPayBtn">💎 Pro 잠금 해제 안내</button>
     <div class="propaynote" id="proPayNote">🎁 오픈 기념 한 달(30일) 무료 체험 중이에요 · 체험 후에는 고른 요금제로 계속 쓸 수 있어요 · 문의: junseongwon544@gmail.com</div>
-    <!-- ==== /v133 pro subscription markup ==== -->
+    <div id="proPackNotice">
+      <b class="pnhead" id="proNoticeHead">🎁 오픈 기념 Pro 30일 무료 체험 중</b>
+      <span class="pnsub" id="proNoticeSub">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 체험이 끝나면 위 요금제로 Pro를 계속 쓸 수 있어요.</span>
+    </div>
+    <p>웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요. 여행 비서 · 말 보정은 Pro 가 아니라 무료 AI 키(Gemini 등)를 넣으면 내 키로 써요 (첫 3일은 무료 AI 체험으로 자동 연결돼요).</p>
+    <!-- ==== v184 Pro 기능 목록 — 실제 잠기는 기능과 같게
+         (🍽️ 주변 맛집은 이번에 무료로 열어 목록에서 빼고, 🔄 비서 기본 화면을 더했다) ==== -->
+    <ul class="prolist">
+      <li>✓ 🔁 자동모드 번역 : 자동 대화 모드로 주고받기</li>
+      <li>✓ 🚕 택시 호출 : 나라별 택시 앱 · 예약 캡처 카드</li>
+      <li>✓ 🛫 공항 혼잡도 : 출국장 · 보안검색 대기 확인</li>
+      <li>✓ 🪪 입국·출국심사 한꺼번에 보기 : 여권 → 전자입국신고 → 항공권 → 1일차 호텔을 전체화면으로</li>
+      <li>✓ 🛂 전자입국신고 : 나라별 공식 전자입국신고서 사이트 · QR·문서 저장</li>
+      <li>✓ 🏨 숙소 · 항공권 : 항공권 촬영·불러오기 AI 인식 · 일자별 숙소 등록</li>
+      <li>✓ 🚇 숙소 막차 : 지금 위치에서 숙소 가는 막차 카운트다운</li>
+      <li>✓ ⛈️ 비 올 때 실내 : 비·스콜 예보 때 가까운 몰·카페·박물관 추천</li>
+      <li>✓ 🔒 여권 정보 : 여권 사진·정보를 폰 안에만 저장 (AI 자동 인식)</li>
+      <li>✓ 🔄 비서 기본 화면 : 앱을 열 때 번역기 ↔ 여행비서 중에서 고르기</li>
+      <li>✓ 오프라인 팩 3종 : 번역팩 · 음성인식 팩 · 읽기 팩</li>
+      <li>✓ 인터넷 · 유심 없이, 비행기 안에서도 통역 · 읽어주기</li>
+      <li>✓ 내 폰에 설치해 쓰는 전용 안드로이드 앱</li>
+      <li>✓ 여행 비서는 요금제와 별개로 본인 무료 Gemini API 키를 연결해 쓰는 방식이고, 🍽️ 주변 맛집은 무료로도 써요</li>
+    </ul>
+    <!-- ==== /v184 Pro 기능 목록 ==== -->
     <a class="prodl" id="proDlLink" href="https://junseongwon544-crypto.github.io/translator-voice/june-bee-pro.apk" target="_blank" rel="noopener">📥 오프라인 앱 다운로드 (Android)</a>
     <button type="button" class="proclose" id="proPreviewBtn" style="margin-bottom:8px;border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">👀 여행 비서 미리보기 (무료 AI 키로 동작)</button>
     <button type="button" class="proclose" id="proCloseBtn">닫기</button>
@@ -3371,7 +3424,22 @@ window.addEventListener('unhandledrejection', function(e){
           </div>
         </div>
       </div>
-      <!-- ==== v164 ✨👧🧳 여행자 소녀 — 🆘 긴급·대사관 아래 · 허브 격자 위의 감성 애니메이션 ====
+      <!-- v163: 여행 허브 — 🌤️ 날씨 · 🍽️ 주변 맛집 · 🆘 긴급·대사관 · 💵 팁·에티켓 · 💬 수다방 -->
+      <!-- ==== v180 맨 아래 격자 — 🛫 공항 혼잡도는 맨 위 큰 칸으로 올라갔고, 그 자리에 🍽️ 주변 맛집이 들어왔다
+           v184: 맨 아래 줄은 🆘 긴급·대사관(절반) | 💵 팁 | 💬 수다방 (네 칸 격자) ==== -->
+      <!-- ==== v184 맨 아래 줄 — 🆘 긴급·대사관(왼쪽 50%) | 💵 팁(오른쪽 25%) | 💬 수다방(오른쪽 25%)
+           준 요청(2026-12-17): "아래쪽 행을 긴급·대사관 반, 팁·수다방 반씩 한 줄로"
+             · 팁·수다방을 반 줄이고 긴급·대사관을 앞에 둔다 (네 칸 격자 · span 2 / 1 / 1)
+             · #aiSosBtn 은 예전처럼 격자 아래 따로 서지 않고 이 줄의 첫 칸으로 들어왔다 (id·빨간 색 그대로)
+             · 캐리어 소녀 애니메이션(#aiTravelWalker)은 이 줄 바로 아래로 — 아래에 따로 짠다 ==== -->
+      <div id="aiTripRow3">
+        <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
+        <button type="button" id="hubPlacesBtn" title="🍽️ 내 주변 2km 평점 4.5 이상 맛집·호텔을 구글 지도로"><span class="p168lab">🍽️ 주변 맛집</span></button>
+        <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
+        <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁</button>
+        <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
+      </div>
+      <!-- ==== v164 ✨👧🧳 여행자 소녀 — v184: 🆘 긴급·대사관 줄 바로 아래(여행 비서 격자 맨 아래)로 내려왔다 ====
            준 요청(2026-12-16): "카메라 끌고 걷는 여자아이 같은 귀여운 애니메이션 넣어 줘 · 가끔 그림도 바뀌면 재밌겠다"
              · 3장면 = ① 캐리어 끌고 걷는 소녀 ② 카메라 들고 사진 찍는 소녀 ③ 지도 보며 신난 소녀
              · 여행 비서를 열 때(aiOpen)와 이 박스를 탭할 때 다음 장면으로 넘어간다
@@ -3459,21 +3527,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v163: 여행 허브 — 🌤️ 날씨 · 🍽️ 주변 맛집 · 💵 팁·에티켓 · 💬 수다방 (2×2) -->
-      <!-- ==== v180 맨 아래 2×2 — 🛫 공항 혼잡도는 맨 위 큰 칸으로 올라갔고, 그 자리에 🍽️ 주변 맛집이 들어왔다 ==== -->
-      <div id="aiTripRow3">
-        <button type="button" id="hubWeatherBtn" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트">🌤️ 지금 여기 날씨</button>
-        <button type="button" id="hubPlacesBtn" title="🍽️ 내 주변 2km 평점 4.5 이상 맛집·호텔을 구글 지도로"><span class="p168lab">🍽️ 주변 맛집</span><span class="p168pro">PRO</span></button>
-        <div id="aiTripRow3b">
-          <button type="button" id="hubTipBtn" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁">💵 팁</button>
-          <button type="button" id="hubChatBtn" title="💬 여행자 수다방 · 한국어는 카카오톡, 외국어는 텔레그램">💬 수다방</button>
-        </div>
-      </div>
-      <!-- v168: 🆘 긴급·대사관을 여행비서 화면 맨 아래(June bee 바로 위)로 옮겼다
-           — 긴급·대사관 + June bee 묶음을 화면 아래쪽에 배치 (원준성 님 요청 2026-12-16) -->
-      <button type="button" id="aiSosBtn">🆘 긴급 · 대사관 연락처</button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.3) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.3</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.4) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.4</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -3766,7 +3821,7 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div class="p168scroll">
     <button type="button" class="p169allbtn" id="vaultAllBtn">🪪 입국·체크인 서류 한 번에 보기</button>
-    <p class="p168hint" id="vaultAllNote">여권 → 입국서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요</p>
+    <p class="p168hint" id="vaultAllNote">여권 → 전자입국신고 서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요</p>
 
     <!-- ==== v173 🔒 서류 금고는 여권만 — 사진 찍기/불러오기 따로 · AI 가 여권 정보를 읽어 채운다 ==== -->
     <div class="p168card" id="vaultCardPass">
@@ -3799,9 +3854,9 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div class="p168card">
-      <div class="p168cardhead">🛂 입국심사 · 🏨 숙소 · 항공권</div>
-      <p class="p168tip">입국심사 서류는 입국심사에서, 항공권·일자별 숙소는 숙소 · 항공권에서 관리해요</p>
-      <button type="button" class="p168primary" id="vaultGoEntryBtn">🛂 입국신고서 · 서류 열기</button>
+      <div class="p168cardhead">🛂 전자입국신고 · 🏨 숙소 · 항공권</div>
+      <p class="p168tip">전자입국신고는 🛂 전자입국신고에서, 항공권·일자별 숙소는 숙소 · 항공권에서 관리해요</p>
+      <button type="button" class="p168primary" id="vaultGoEntryBtn">🛂 전자입국신고 · 서류 열기</button>
       <button type="button" class="p168ghost" id="vaultGoStayBtn" style="width:100%">🏨 숙소 · 항공권 열기</button>
     </div>
   </div>
@@ -4206,11 +4261,13 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- ==== v179 🛫 출발 티켓 · 🛬 리턴 티켓 등록 · 모드 전환(입국/출국) ==== -->
     <div class="apTicketRow" id="apTicketRow">
       <button type="button" id="airportShotBtn">📸 비행기 티켓 · 보딩패스 불러오기</button>
-      <button type="button" id="airportReturnShotBtn">🛬 리턴 티켓 등록</button>
     </div>
     <input type="file" id="airportShotInput" accept="image/*" hidden>
     <input type="file" id="airportReturnInput" accept="image/*" hidden>
+    <!-- ==== v184 3버튼 한 줄 — 🛬 리턴 티켓 등록 | 🛫 출발(입국) 모드 | 🛬 리턴(출국) 모드
+         393px 폰에서도 줄바꿈 없이 3등분으로 나란히 (.apModeRow 3열 격자) ==== -->
     <div class="apModeRow" id="airportModeRow">
+      <button type="button" id="airportReturnShotBtn">🛬 리턴 티켓 등록</button>
       <button type="button" class="apModeBtn on" id="airportModeOutBtn">🛫 출발(입국) 모드</button>
       <button type="button" class="apModeBtn" id="airportModeRetBtn">🛬 리턴(출국) 모드</button>
     </div>
@@ -4781,6 +4838,16 @@ window.addEventListener('unhandledrejection', function(e){
   Native.hasFloatingBubblePermission = function(){
     try { return !!(B.hasFloatingBubblePermission && B.hasFloatingBubblePermission()); } catch(e){ return false; }
   };
+  /* ==== v184 📱 홈 화면 위젯 바로 추가 — Android 8.0+ requestPinAppWidget ====
+     헤더 📱 위젯 버튼이 이 다리를 부른다. 돌려주는 값:
+       'requested' = 시스템 '홈 화면에 추가할까요?' 팝업이 떴다 · 'pinned' = 이미 놓았다
+       'unsupported' = 안드로이드 8.0 미만이거나 런처가 지원하지 않는다 · '' = 웹(브리지 없음) */
+  Native.requestPinWidget = function(){
+    try {
+      if(B && typeof B.requestPinWidget === 'function') return String(B.requestPinWidget() || '');
+    } catch(e){}
+    return '';
+  };
   // v119: 클립보드 글자 읽기 (무료 Gemini 키 붙여넣기) — 웹뷰 navigator.clipboard 가 막혔을 때 쓴다
   Native.readClipboard = function(){
     try { if(B.readClipboard) return String(B.readClipboard() || ''); } catch(e){}
@@ -5298,7 +5365,7 @@ window.addEventListener('unhandledrejection', function(e){
     vaultTicketCamBtn:{ko:'📷 종이 항공권 사진 찍기', en:'📷 Take paper ticket photo', ja:'📷 紙の航空券を撮影', zh:'📷 拍纸质机票', th:'📷 ถ่ายรูปตั๋วกระดาษ', vi:'📷 Chụp vé giấy', es:'📷 Tomar foto del billete en papel'},
     vaultTicketSaveBtn:{ko:'💾 항공권 정보 저장', en:'💾 Save flight details', ja:'💾 航空券情報を保存', zh:'💾 保存机票信息', th:'💾 บันทึกข้อมูลตั๋ว', vi:'💾 Lưu thông tin vé', es:'💾 Guardar datos del vuelo'},
     vaultTicketAiNote:{ko:'✈️ 사진에서 편명·날짜·출발·도착을 읽어 적어 둬요 · 못 읽으면 직접 적어도 돼요', en:'✈️ AI reads the flight number, date and route from the photo · type them yourself if it cannot', ja:'✈️ 写真から便名・日付・出発・到着を読み取ります · 読めないときは直接入力', zh:'✈️ 从照片读取航班号·日期·出发·到达 · 读不出可自行填写', th:'✈️ AI อ่านเที่ยวบิน วันที่ ต้นทาง ปลายทางจากรูป · อ่านไม่ได้ก็พิมพ์เองได้', vi:'✈️ AI đọc số hiệu, ngày, nơi đi và đến từ ảnh · không đọc được thì tự nhập', es:'✈️ La IA lee vuelo, fecha y ruta de la foto · si no puede, escríbelos tú'},
-    vaultGoEntryBtn:{ko:'🛂 입국신고서 · 서류 열기', en:'🛂 Open arrival card & documents', ja:'🛂 入国カード・書類を開く', zh:'🛂 打开入境卡与文件', th:'🛂 เปิดบัตรขาเข้าและเอกสาร', vi:'🛂 Mở tờ khai và giấy tờ', es:'🛂 Abrir tarjeta de entrada y documentos'},
+    vaultGoEntryBtn:{ko:'🛂 전자입국신고 · 서류 열기', en:'🛂 Open e-arrival card & documents', ja:'🛂 電子入国カード・書類を開く', zh:'🛂 打开电子入境卡与文件', th:'🛂 เปิดบัตรขาเข้าอิเล็กทรอนิกส์และเอกสาร', vi:'🛂 Mở tờ khai điện tử và giấy tờ', es:'🛂 Abrir tarjeta de entrada electrónica y documentos'},
     v173PassReading:{ko:'🤖 여권 정보를 읽고 있어요…', en:'🤖 Reading the passport…', ja:'🤖 パスポートを読み取っています…', zh:'🤖 正在读取护照…', th:'🤖 กำลังอ่านข้อมูลพาสปอร์ต…', vi:'🤖 Đang đọc hộ chiếu…', es:'🤖 Leyendo el pasaporte…'},
     v173PassReadDone:{ko:'✨ 여권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요', en:'✨ Passport details filled in · fix any wrong field and save', ja:'✨ パスポート情報を記入しました · 違う欄は直して保存', zh:'✨ 已填入护照信息 · 有误的请修改后保存', th:'✨ เติมข้อมูลพาสปอร์ตแล้ว · ช่องไหนผิดแก้แล้วบันทึก', vi:'✨ Đã điền thông tin hộ chiếu · sửa ô sai rồi lưu', es:'✨ Datos del pasaporte rellenados · corrige y guarda'},
     v173TicketReading:{ko:'🤖 항공권 정보를 읽고 있어요…', en:'🤖 Reading the ticket…', ja:'🤖 航空券を読み取っています…', zh:'🤖 正在读取机票…', th:'🤖 กำลังอ่านตั๋ว…', vi:'🤖 Đang đọc vé…', es:'🤖 Leyendo el billete…'},
@@ -5347,7 +5414,7 @@ window.addEventListener('unhandledrejection', function(e){
     vaultTitle:{ko:'🔒 여권 정보', en:'🔒 Passport Info', ja:'🔒 パスポート情報', zh:'🔒 护照信息', th:'🔒 ข้อมูลหนังสือเดินทาง', vi:'🔒 Thông tin hộ chiếu', es:'🔒 Info. de pasaporte'},
     v169SafeNote:{ko:'서버로 전송되지 않고 내 폰 안에만 저장되며, 직접 삭제하기 전까지 유지돼 유출 걱정이 없어요', en:'It is never sent to a server and stays only inside your phone, kept until you delete it yourself, so there is no leak worry', ja:'サーバーに送信されず、このスマホの中だけに保存されます。ご自分で削除するまで残るので、流出の心配はありません', zh:'不会发送到服务器，只保存在你的手机里，直到你亲自删除为止，不用担心外泄', th:'ไม่ถูกส่งไปเซิร์ฟเวอร์ เก็บไว้ในโทรศัพท์ของคุณเท่านั้น และอยู่จนกว่าคุณจะลบเอง จึงไม่ต้องกังวลเรื่องข้อมูลรั่ว', vi:'Không gửi lên máy chủ, chỉ lưu trong điện thoại của bạn và giữ đến khi bạn tự xóa, nên không lo lộ dữ liệu', es:'No se envía a ningún servidor y queda solo en tu teléfono hasta que lo borres tú mismo, sin riesgo de filtraciones'},
     vaultAllBtn:{ko:'🪪 입국·체크인 서류 한 번에 보기', en:'🪪 Show arrival & check-in documents at once', ja:'🪪 入国・チェックイン書類をまとめて見る', zh:'🪪 一次查看入境·入住证件', th:'🪪 ดูเอกสารเข้าประเทศ·เช็กอินทั้งหมดในครั้งเดียว', vi:'🪪 Xem một lần giấy tờ nhập cảnh · nhận phòng', es:'🪪 Ver de una vez los documentos de entrada y check-in'},
-    vaultAllNote:{ko:'여권 → 입국서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요', en:'Swipe full screen: passport → arrival documents → flight ticket → day 1 hotel', ja:'全画面で左右に：パスポート → 入国書類 → 航空券 → 1日目のホテル', zh:'全屏左右滑动：护照 → 入境文件 → 机票 → 第1天酒店', th:'ปัดซ้ายขวาเต็มจอ: พาสปอร์ต → เอกสารเข้าเมือง → ตั๋วเครื่องบิน → โรงแรมวันที่ 1', vi:'Vuốt toàn màn hình: hộ chiếu → giấy tờ nhập cảnh → vé máy bay → khách sạn ngày 1', es:'Desliza a pantalla completa: pasaporte → documentos de entrada → billete → hotel del día 1'},
+    vaultAllNote:{ko:'여권 → 전자입국신고 서류 → 항공권 → 1일차 호텔 정보를 전체화면으로 좌우로 넘겨 봐요', en:'Swipe full screen: passport → e-arrival documents → flight ticket → day 1 hotel', ja:'全画面で左右に：パスポート → 電子入国の書類 → 航空券 → 1日目のホテル', zh:'全屏左右滑动：护照 → 电子入境文件 → 机票 → 第1天酒店', th:'ปัดซ้ายขวาเต็มจอ: พาสปอร์ต → เอกสารเข้าเมืองอิเล็กทรอนิกส์ → ตั๋วเครื่องบิน → โรงแรมวันที่ 1', vi:'Vuốt toàn màn hình: hộ chiếu → giấy tờ nhập cảnh điện tử → vé máy bay → khách sạn ngày 1', es:'Desliza a pantalla completa: pasaporte → documentos de entrada electrónicos → billete → hotel del día 1'},
     vaultAllTitle:{ko:'🪪 입국·체크인 서류', en:'🪪 Arrival & check-in documents', ja:'🪪 入国・チェックイン書類', zh:'🪪 入境·入住证件', th:'🪪 เอกสารเข้าประเทศ·เช็กอิน', vi:'🪪 Giấy tờ nhập cảnh · nhận phòng', es:'🪪 Documentos de entrada y check-in'},
     placesTitle:{ko:'🍽️ 주변 맛집', en:'🍽️ Nearby food', ja:'🍽️ 近くのグルメ', zh:'🍽️ 附近美食', th:'🍽️ ร้านอร่อยใกล้ๆ', vi:'🍽️ Quán ngon gần đây', es:'🍽️ Comida cerca'},
     placesHint:{ko:'지금 위치에서 반경 2km · 평점 4.5 이상만 구글 지도로 바로 열어요', en:'Open Google Maps right away with a 2 km radius and 4.5+ rating from your location', ja:'今の位置から半径2km・評価4.5以上でGoogleマップをすぐ開きます', zh:'以现在位置打开半径2公里、4.5分以上的谷歌地图', th:'เปิด Google Maps รัศมี 2 กม. คะแนน 4.5 ขึ้นไป จากตำแหน่งของคุณ', vi:'Mở Google Maps ngay với bán kính 2 km, đánh giá 4.5+ từ vị trí của bạn', es:'Abre Google Maps al instante con radio de 2 km y valoración 4.5+ desde tu ubicación'},
@@ -5605,7 +5672,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.3', en:'June bee Version 1.8.3', ja:'June bee Version 1.8.3', zh:'June bee Version 1.8.3', th:'June bee Version 1.8.3', vi:'June bee Version 1.8.3', es:'June bee Version 1.8.3'},
+    appVersion:{ko:'June bee Version 1.8.4', en:'June bee Version 1.8.4', ja:'June bee Version 1.8.4', zh:'June bee Version 1.8.4', th:'June bee Version 1.8.4', vi:'June bee Version 1.8.4', es:'June bee Version 1.8.4'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -5767,6 +5834,13 @@ window.addEventListener('unhandledrejection', function(e){
     v179ReturnPhotoOnly:{ko:'🖼️ 리턴 티켓 사진을 저장했어요 · 편명·공항을 적고 저장하면 출국심사 모드로 바뀌어요', en:'🖼️ Return ticket photo saved · enter the flight and airports and save to switch to departure mode', ja:'🖼️ 帰りの航空券の写真を保存しました · 便名・空港を入れて保存すると出国審査モードになります', zh:'🖼️ 已保存返程机票照片 · 填写航班和机场后保存即可切换到出境模式', th:'🖼️ บันทึกรูปตั๋วขากลับแล้ว · กรอกเที่ยวบินและสนามบินแล้วบันทึกเพื่อเปลี่ยนเป็นโหมดขาออก', vi:'🖼️ Đã lưu ảnh vé về · nhập số hiệu và sân bay rồi lưu để chuyển sang chế độ xuất cảnh', es:'🖼️ Foto del billete de regreso guardada · escribe vuelo y aeropuertos y guarda para pasar a modo salida'},
     v179ReturnNeed:{ko:'편명이나 출발 공항을 넣어 주세요', en:'Enter the flight number or departure airport', ja:'便名か出発空港を入れてください', zh:'请输入航班号或出发机场', th:'กรุณากรอกเที่ยวบินหรือสนามบินขาออก', vi:'Hãy nhập số hiệu chuyến bay hoặc sân bay đi', es:'Escribe el número de vuelo o el aeropuerto de salida'},
     hubAirportSub:{ko:'출발·도착 · 지연·게이트', en:'Depart·arrive · delays·gate', ja:'出発・到着 · 遅延・ゲート', zh:'出发·到达 · 延误·登机口', th:'ออก·ถึง · ล่าช้า·เกท', vi:'Đi·đến · trễ·cổng', es:'Salida·llegada · retrasos·puerta'},
+    /* ---- v184 📱 헤더 위젯 버튼 · 홈 화면 위젯 바로 추가 ---- */
+    v184WidgetBtn:{ko:'📱 위젯', en:'📱 Widget', ja:'📱 ウィジェット', zh:'📱 小组件', th:'📱 วิดเจ็ต', vi:'📱 Tiện ích', es:'📱 Widget'},
+    v184WidgetTitle:{ko:'📱 홈 화면 위젯 바로 추가 · 번역 · 공항 · 미니 팝업', en:'📱 Add the home-screen widget · translate · airport · mini popup', ja:'📱 ホーム画面ウィジェットをすぐ追加 · 翻訳 · 空港 · ミニポップアップ', zh:'📱 直接添加主屏幕小组件 · 翻译 · 机场 · 小弹窗', th:'📱 เพิ่มวิดเจ็ตหน้าจอโฮมทันที · แปล · สนามบิน · ป๊อปอัปเล็ก', vi:'📱 Thêm tiện ích màn hình chính ngay · dịch · sân bay · cửa sổ nhỏ', es:'📱 Añade el widget de inicio al momento · traducir · aeropuerto · mini ventana'},
+    v184WidgetAsked:{ko:'📱 홈 화면에 위젯을 놓을 수 있어요 · 확인을 눌러 주세요', en:'📱 You can place the widget now · tap Add', ja:'📱 ホーム画面にウィジェットを置けます · 追加を押してください', zh:'📱 现在可以把小组件放到主屏幕 · 请按添加', th:'📱 วางวิดเจ็ตบนหน้าจอโฮมได้แล้ว · กดเพิ่ม', vi:'📱 Bạn có thể đặt tiện ích lên màn hình chính · nhấn Thêm', es:'📱 Ya puedes colocar el widget · pulsa Añadir'},
+    v184WidgetPinned:{ko:'📱 이미 홈 화면에 위젯이 있어요', en:'📱 The widget is already on your home screen', ja:'📱 すでにホーム画面にウィジェットがあります', zh:'📱 主屏幕上已经有小组件了', th:'📱 มีวิดเจ็ตบนหน้าจอโฮมอยู่แล้ว', vi:'📱 Tiện ích đã có trên màn hình chính', es:'📱 El widget ya está en tu pantalla de inicio'},
+    v184WidgetManual:{ko:'📱 홈 화면 빈 곳을 1초 꾹 누르면 위젯 목록에서 June bee 위젯을 고를 수 있어요', en:'📱 Press and hold an empty spot on your home screen, then pick the June bee widget', ja:'📱 ホーム画面の空いている所を1秒長押しして、June bee ウィジェットを選んでください', zh:'📱 长按主屏幕空白处 1 秒，在小组件列表里选择 June bee', th:'📱 กดค้างที่พื้นที่ว่างบนหน้าจอโฮม 1 วินาที แล้วเลือกวิดเจ็ต June bee', vi:'📱 Nhấn giữ chỗ trống trên màn hình chính 1 giây rồi chọn tiện ích June bee', es:'📱 Mantén pulsado un hueco de la pantalla de inicio y elige el widget June bee'},
+    v184WidgetWeb:{ko:'📱 홈 화면 위젯은 앱에서 놓을 수 있어요 · 이 화면(웹)에서는 브라우저 메뉴의 홈 화면에 추가를 써 주세요', en:'📱 Home-screen widgets can be placed in the app · on the web use your browser menu\u2019s Add to Home Screen', ja:'📱 ホーム画面ウィジェットはアプリで置けます · Web ではブラウザメニューのホーム画面に追加を使ってください', zh:'📱 主屏幕小组件只能在应用里添加 · 网页请用浏览器菜单的“添加到主屏幕”', th:'📱 เพิ่มวิดเจ็ตหน้าจอโฮมได้ในแอป · บนเว็บให้ใช้เมนูเบราว์เซอร์ "เพิ่มไปยังหน้าจอโฮม"', vi:'📱 Tiện ích màn hình chính chỉ đặt được trong ứng dụng · trên web hãy dùng menu trình duyệt "Thêm vào màn hình chính"', es:'📱 Los widgets solo se colocan en la app · en la web usa el menú del navegador Añadir a pantalla de inicio'},
 
 
   };
@@ -5818,6 +5892,9 @@ window.addEventListener('unhandledrejection', function(e){
     /* ---- ① 맨 위 헤더 · 양쪽 탭 ---- */
     tip('topTaxiBtn', 'taxiBtnAria');
     txt('topTaxiBtn', 'taxiBtn');
+    /* v184: 📱 헤더 위젯 버튼 (🚕 옆 · 🐝 PRO 바로 앞) */
+    txt('v184WidgetBtn', 'v184WidgetBtn');
+    tip('v184WidgetBtn', 'v184WidgetTitle');
     tip('topNoticeBtn', 'noticeAria');
     txt('topNoticeBtn', 'noticeBtn');
     txt('noticeTitle', 'noticeTitle');
@@ -7776,8 +7853,9 @@ window.addEventListener('unhandledrejection', function(e){
   var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false, lockSilenceTimer=null;
   var pointerHolding = false;
   // v121: 손으로 누르고 있는 동안(holding)은 무음으로 문장을 끝내지 않는다 —
-  //   앱(Whisper)에 아주 큰 무음시간(8초 = WhisperSpeech.MAX_MS)을 넘겨 '손을 뗄 때'만 문장이 끝나게 한다
-  var HOLD_SILENCE_MS = 8000;
+  //   앱(Whisper)에 아주 큰 무음시간을 넘겨 '손을 뗄 때'만 문장이 끝나게 한다
+  // v184: 12초로 여유를 준다 (예전 8초는 긴 문장 중간 쉼에서 끊겼다 · 앱 WhisperSpeech.MAX_MS 35초와 맞춤)
+  var HOLD_SILENCE_MS = 12000;
 
   function updateLockWaitLabel(){
     var lw = $('micLockWait');
@@ -8639,14 +8717,14 @@ window.addEventListener('unhandledrejection', function(e){
        ② pointerup·pointercancel·lostpointercapture·pointerleave·touchend·touchcancel·blur·
           visibilitychange 를 document·window 레벨에서도 받아, 어느 요소에서 떼도 끝난다
        ③ 끝내는 일(stopListen·마이크 표시·타이머 정리)은 holdEnd() 한 곳에서만 한다 (여러 번 불러도 안전)
-       ④ 15초 안전장치 — 누르고 있는 상태가 남으면 스스로 끝낸다 (무한 켜짐 방지)
+       ④ 안전장치 — 누르고 있는 상태가 남으면 스스로 끝낸다 (무한 켜짐 방지 · v184: 35초)
        ⑤ 다른 곳을 누르거나 화면이 바뀌어도(모드 토글·언어·설정) 듣기를 먼저 끝낸다 */
-  var HOLD_MAX_MS = 15000;     // 손을 떼는 신호를 못 받아도 이만큼이면 끝낸다
+  var HOLD_MAX_MS = 35000;     // 손을 떼는 신호를 못 받아도 이만큼이면 끝낸다 (v184: 15초 → 35초)
   var holdActive = false;      // 지금 누르고 말하기가 켜져 있는지
   var holdWhich = null;        // 어느 쪽(src/tgt)을 누르고 있었는지
   var holdBtnEl = null;        // 누른 버튼 (포인터 캡처 해제용)
   var holdPointerId = null;    // 캡처한 pointerId
-  var holdGuardTimer = null;   // 15초 안전장치 타이머
+  var holdGuardTimer = null;   // 35초 안전장치 타이머 (v184)
   /* ==== v182 꾹 누르기 방어 — 준 영상(2026-12-17): "밑에 수동으로 테스트 하다 누르니 이런 현상"
      꾹 눌러도 바로 취소·먹통 → ① 버튼 CSS touch-action:none + 선택·콜아웃 금지
      ② 시작 지연 120ms → 30ms (누르자마자 바로 듣는다)
@@ -10363,8 +10441,8 @@ window.addEventListener('unhandledrejection', function(e){
   var HELP_PACKS = {
     ko: {
       title: '📖 June bee 🐝 사용설명서',
-      s1t: '1. 💎 Pro (자동모드 번역 · 택시 호출 · 공항 혼잡도 · 오프라인 팩)',
-      s1b: 'Pro 기능은 자동모드 번역(자동 대화 모드) · 택시 호출 · 공항 혼잡도 세 가지예요. 처음 실행일부터 30일은 오픈 기념 Pro 무료 체험이고, 30일이 지나면 이 세 기능이 잠겨요 (일반 번역·자주 쓰는 말·긴급 대사관은 계속 무료). 비행기 안이나 해외 유심·데이터가 없는 곳에서도 미리 받아 둔 오프라인 팩 세 가지 — 번역팩 · 음성인식 팩 · 읽기 팩 — 을 내 폰에 저장해 인터넷 없이 쓰는 기능도 있어요. (AI 기능은 Pro 가 아니라 무료 AI 키로 돌아가요 — 8번 참고)',
+      s1t: '1. 💎 Pro (자동모드 · 택시 · 공항 혼잡도 · 입국심사 · 숙소·항공권 · 숙소 막차 · 여권 정보 · 비서 기본 화면 · 오프라인 팩)',
+      s1b: 'Pro 기능은 🔁 자동모드 번역 · 🚕 택시 호출 · 🛫 공항 혼잡도 · 🪪 입국·출국심사 한꺼번에 보기 · 🛂 전자입국신고 · 🏨 숙소·항공권 · 🚇 숙소 막차 · ⛈️ 비 올 때 실내 · 🔒 여권 정보 · 🔄 비서 기본 화면, 그리고 오프라인 팩 세 가지(번역팩 · 음성인식 팩 · 읽기 팩)와 인터넷·유심 없이 쓰는 오프라인 통역이에요. 처음 실행일부터 30일은 오픈 기념 Pro 무료 체험이고, 30일이 지나면 위 기능이 잠겨요 — 번역·자주 쓰는 말·긴급 대사관·🍽️ 주변 맛집은 계속 무료로 써요. (AI 기능은 Pro 가 아니라 무료 AI 키로 돌아가요 — 8번 참고)',
       proBtn: '💎 Pro 유료버전 업그레이드',
       packBtn: '📥 오프라인 언어팩 다운로드',
       s2t: '2. 언어 선택',
@@ -10377,12 +10455,14 @@ window.addEventListener('unhandledrejection', function(e){
       s5b: '무료 AI 키를 넣으면 🧳 여행 비서에서 📷 카메라·🖼️ 앨범·🎥 라이브로 비추었을 때 건물·음식·간판이 무엇인지, 역사와 배경, 가격·재료·이용 팁, 주변에서 함께 볼·먹을 만한 곳까지 자세히 음성으로 설명해 줘요. 사진에 찍힌 위치나 지금 있는 동네를 참고하고, 답변 아래 🗺️ 지도에서 보기를 누르면 그 장소를 지도에서 바로 찾아 줘요.',
       s6t: '6. 자주 쓰는 말 · 읽기 속도 · 지도',
       s6b: '자주 쓰는 말을 직접 저장해 터치 한 번으로 말할 수 있어요. 🔊 읽기 옆에서 말하기 속도(0.7x~1.3x)를 고르고, 맨 위 🗺️ 지도를 누르면 화면 반칸에 구글 지도가 열려 음성으로 장소를 찾고 길찾기로 바로 연결돼요.',
-      s7t: '7. 🎙️ 손가락으로 밀어서 넘기기 (나라별 교통·예약 · AI 음성 대화)',
-      s7b: '본문 화면을 손가락으로 오른쪽으로 밀기(오른쪽에서 왼쪽으로) 하면 🚆 나라별 교통·예약이, 왼쪽에서 오른쪽으로 밀면 🎙️ AI 음성 대화가 열려요. 🚆 나라별 교통·예약에서는 태국·일본·베트남 같은 나라를 고르면 12Go · 그랩 · 아고다 · 클룩 같은 교통·예약 사이트가 나오고, 누르면 바로 열려요 (지금 있는 나라는 GPS 로 찾아 맨 앞에 📍 지금 여기). 화면 양쪽 끝의 둥근 탭(왼쪽 대화 · 오른쪽 교통)을 눌러도 바로 열려요. AI 음성 대화는 글자 없이 말로만 주고받고, 말이 끝나면 AI 가 알아서 대답해 소리 내어 읽어 줘요 (핸즈프리). 화면 맨 좌우 끝과 맨 위 버튼줄에서 시작한 밀기는 시스템 제스처·버튼을 위해 무시해요.',
+      s7t: '7. 🎙️ 손가락으로 밀어서 넘기기 (대화 · 대중교통 · 여행 비서)',
+      s7b: '번역기 첫 화면 왼쪽에는 🎙️ 대화 · 🚆 대중교통 두 칸이 세로로 붙어 있어요 (눌러도 바로 열려요). 🚆 대중교통에서는 태국·일본·베트남 같은 나라를 고르면 12Go · 그랩 · 아고다 · 클룩 같은 나라별 교통·예약 사이트가 나오고 누르면 바로 열려요 (지금 있는 나라는 GPS 로 찾아 📍 지금 여기). 오른쪽의 얇은 ‹ 비서 손잡이를 잡아 왼쪽으로 밀면 🧳 여행 비서가 미끄러져 들어오고, 비서를 오른쪽으로 밀면 다시 번역기로 돌아와요. ⚙️ 설정의 🔄 시작 화면 전환에서 여행비서를 고르면 앱을 열 때부터 비서 화면이 보여요. 열린 창은 좌우로 밀어 닫고, 화면 맨 좌우 끝과 맨 위 버튼줄에서 시작한 밀기는 시스템 제스처·버튼을 위해 무시해요. 🗺️ 동선 지도처럼 두 손가락으로 확대하는 곳에서는 밀어도 창이 닫히지 않아요.',
       s8t: '8. 🔑 AI 키 넣기 (말 보정 · 여행 비서 · AI 음성 대화)',
       s8b: 'AI 기능은 무료 AI 키(Gemini 등)로 돌아가요. 처음 실행일부터 3일 동안은 무료 AI 체험으로 키 없이도 자동 연결로 말 보정 · 여행 비서 · AI 음성 대화를 쓸 수 있어요. 3일 뒤에는 ⚙️ 설정의 🔗 AI 연결, 또는 안내 화면에서 본인 무료 Gemini API 키를 한 번 붙여넣으면 내 키로 세 기능이 모두 함께 켜져요. 번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요.',
       s9t: '9. 🎧 블루투스 이어폰 마이크로 말하기',
       s9b: '맨 위 🎧 블루투스 아이콘을 켜 두면, 블루투스 이어폰을 연결했을 때 폰 마이크 대신 이어폰 마이크로 말을 알아들어요 (소리도 이어폰으로 나가요). 시끄러운 길이나 비행기 안에서 이어폰에 대고 말하면 훨씬 잘 들려요. 아이콘을 누르면 기기 블루투스 설정이 열려 바로 연결할 수 있고, 다시 누르면 기본 폰 마이크로 돌아가요. 이어폰 마이크는 말하거나 들을 때만 켜지고, 손을 뗀 수동 모드에서는 이어폰 음악을 들으면서 번역할 수 있어요 — 번역하는 동안에도 음악은 멈추지 않아요. 번역기 목소리는 음악보다 크게 들리도록 앱 안에서만 증폭되어 있어요. 자동 대화 모드·AI 음성 대화에서는 대화에 집중하도록 음악이 잠시 멈추고, 여행 비서의 AI 설명을 읽어 줄 때는 음악이 살짝 작아졌다가 다 읽으면 원래대로 돌아와요. (앱 버전에서 동작해요)',
+      s10t: '10. 📱 홈 화면 위젯 · 🐝 플로팅 대기 아이콘',
+      s10b: '맨 위 🐝 PRO 바로 앞의 📱 위젯 버튼을 누르면 홈 화면에 June bee 위젯을 바로 놓을 수 있어요 — 한국어·영어 두 버튼으로 말하면 홈 화면 위에 작은 번역 팝업(미니 팝업)이 떠서 번역하고 바로 읽어 줘요. 옆의 🐝 PRO 동그라미를 누르면 다른 앱을 쓰는 동안에도 작은 벌 아이콘이 떠 있어요 (켜짐 노랑 · 꺼짐 회색). 벌 아이콘을 0.55초 꾹 눌러 끄면 이번만 잠깐 꺼지고, 앱을 다시 열면 다시 나타나요 — 완전히 끄려면 이 🐝 버튼이나 ⚙️ 설정의 🫧 플로팅 대기 아이콘을 꺼 주세요.',
       fbTitle: '✉️ 수정 건의 · 이메일 보내기',
       fbPh: '불편한 점이나 추가했으면 하는 기능을 적어 주세요',
       fbSend: '📩 이메일로 건의 보내기',
@@ -10391,8 +10471,8 @@ window.addEventListener('unhandledrejection', function(e){
     },
     en: {
       title: '📖 June bee 🐝 User Guide',
-      s1t: '1. 💎 Pro (Auto Dialog · Taxi Call · Airport Queues · Offline Packs)',
-      s1b: 'Pro has three features: auto dialog translation, taxi call and airport queues. The first 30 days from first launch are a free launch Pro trial; after 30 days those three features lock (manual translation, quick phrases and emergency embassy info stay free). You can also save three offline packs — translation pack · speech recognition pack · read-aloud pack — on your phone to translate and listen 100% offline without internet. (AI features run on a free AI key, not on Pro — see 8.)',
+      s1t: '1. 💎 Pro (Auto Dialog · Taxi · Airport Queues · Entry Docs · Hotel & Ticket · Last Train · Passport · Assistant Start Screen · Offline Packs)',
+      s1b: 'Pro covers 🔁 auto dialog translation · 🚕 taxi call · 🛫 airport queues · 🪪 all arrival and departure documents at once · 🛂 e-arrival card · 🏨 hotel & ticket · 🚇 last train to your hotel · ⛈️ indoor places when it rains · 🔒 passport info · 🔄 assistant as the start screen, plus the three offline packs (translation pack · speech recognition pack · read-aloud pack) and offline translation with no internet or SIM. The first 30 days from first launch are a free launch Pro trial; after 30 days those features lock — translation, quick phrases, emergency embassy info and 🍽️ nearby food stay free. (AI features run on a free AI key, not on Pro — see 8.)',
       proBtn: '💎 Upgrade to Pro',
       packBtn: '📥 Download Offline Language Packs',
       s2t: '2. Choose Languages',
@@ -10405,12 +10485,14 @@ window.addEventListener('unhandledrejection', function(e){
       s5b: 'With a free AI key added, point 📷 Camera, 🖼️ Album or 🎥 Live at a building, a dish or a sign and 🤖 AI Guide explains it in detail out loud: what it is, its history, practical prices, ingredients and tips, and what to see or eat nearby. It uses the photo location or your current neighbourhood, and 🗺️ Show on Map under the answer opens that place on the map.',
       s6t: '6. Quick Phrases · Speed · Map',
       s6b: 'Save custom phrases to speak with one tap. Adjust voice speed (0.7x–1.3x) next to 🔊 Speak, and tap 🗺️ Map at the top for a half-screen Google Map with voice search and navigation.',
-      s7t: '7. 🎙️ Swipe with a Finger (Country Transit & Booking · AI Voice Chat)',
-      s7b: 'Swipe the page with a finger to the right (right to left) to open 🚆 Country Transit & Booking, and from left to right to open 🎙️ AI Voice Chat. In 🚆 Country Transit & Booking, pick a country such as Thailand, Japan or Vietnam and the transport and booking sites people really use there appear — 12Go, Grab, Agoda, Klook — and open with one tap (the country you are in now is found by GPS and shown first with 📍 Here). Tapping the round tabs at both ends of the screen (Talk on the left, Transit on the right) opens them too. AI Voice Chat is hands-free: talk with no typing and it answers out loud when you stop. Swipes that start at the very edges of the screen or on the top button row are ignored.',
+      s7t: '7. 🎙️ Swipe with a Finger (Talk · Transit · Travel Assistant)',
+      s7b: 'On the first screen of the translator the left side holds two stacked tabs — 🎙️ Talk and 🚆 Transit (tapping also opens them). 🚆 Transit shows each country’s transport and booking sites — 12Go · Grab · Agoda · Klook — and opens them with one tap (the country you are in is found by GPS and marked 📍 Here). Grab the thin ‹ assistant handle on the right and drag it left to slide the 🧳 travel assistant in; swipe the assistant to the right to come back to the translator. Pick assistant in ⚙️ Settings → 🔄 Start screen and the app opens on the assistant. Any open page closes with a left or right swipe, while swipes that start at the very edges of the screen or on the top button row are ignored. On places you zoom with two fingers, like the 🗺️ route map, swiping never closes the page.',
       s8t: '8. 🔑 Add an AI Key (Speech Fix · AI Guide · AI Voice Chat)',
       s8b: 'AI features run on a free AI key (Gemini and others). For the first 3 days from first launch, a free AI trial lets speech fix · AI Guide · AI Voice Chat work through auto-connect without a key. After 3 days, paste your own free Gemini API key once in ⚙️ Settings → 🔗 AI Connect, or in the guide shown on screen, and all three switch to your key together. Translation works without a key, and the key is stored only on this phone.',
       s9t: '9. 🎧 Talk Into a Bluetooth Headset Mic',
       s9b: 'Keep the 🎧 Bluetooth icon at the top switched on, and when a Bluetooth headset is connected your speech is picked up by the headset mic instead of the phone mic (the sound goes to the headset too). It hears you much better on a noisy street or inside a plane. Tapping the icon opens your phone\u2019s Bluetooth settings so you can connect right away; tap it again to go back to the phone mic. The headset mic is used only while you speak or listen, so in manual mode you can keep listening to music on the headset while you translate — the music no longer stops while translating. The translator voice is boosted inside the app only, so it sounds louder than the music. In auto-dialog and AI voice chat the music pauses for the conversation, and while the travel assistant reads an AI explanation the music dips slightly and returns when it finishes. (Works in the app version.)',
+      s10t: '10. 📱 Home-Screen Widget · 🐝 Floating Bubble',
+      s10b: 'Tap 📱 Widget right before the 🐝 PRO circle at the top to place the June bee widget on your home screen — its Korean and English buttons open a small translation popup (mini popup) over the home screen that translates and reads the result aloud. Tap the 🐝 PRO circle to keep a small bee icon floating while you use other apps (yellow = on, gray = off). Press and hold that bee for 0.55 seconds to turn it off just for now: it comes back the next time you open the app, so to switch it off for good use this 🐝 button or 🫧 floating bubble in ⚙️ Settings.',
       fbTitle: '✉️ Suggest an Edit · Email Feedback',
       fbPh: 'Tell us what feels awkward or what feature you want added',
       fbSend: '📩 Send Feedback by Email',
@@ -10453,7 +10535,8 @@ window.addEventListener('unhandledrejection', function(e){
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s6t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s6b+'</div></div>' +
           (p.s7t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s7t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s7b+'</div></div>' : '') +
           (p.s8t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s8t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s8b+'</div></div>' : '') +
-          (p.s9t ? '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s9t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s9b+'</div></div>' : '');
+          (p.s9t ? '<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>'+p.s9t+'</b><div style="margin-top:3px;color:var(--sub)">'+p.s9b+'</div></div>' : '') +
+          (p.s10t ? '<div style="background:var(--soft);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px"><b style="color:var(--accent-ink)">'+p.s10t+'</b><div style="margin-top:3px;color:var(--ink)">'+p.s10b+'</div></div>' : '');
         if($('helpProBtn')){
           $('helpProBtn').addEventListener('click', function(){
             if(helpModal) helpModal.hidden = true;
@@ -10487,7 +10570,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(helpLangSel) helpLangSel.value = code;
       if(HELP_PACKS[code]){ paintHelpPack(HELP_PACKS[code]); return; }
       try{
-        var cached = JSON.parse(localStorage.getItem('help_pack_' + code) || 'null');
+        // v184: 설명서 문구가 바뀌어서 예전에 번역해 둔 다른 언어 팩은 쓰지 않는다 (키에 v184 를 붙임)
+        var cached = JSON.parse(localStorage.getItem('help_pack_v184_' + code) || 'null');
         if(cached && cached.title && cached.s1t && cached.s5t && cached.s7t && cached.s8t && cached.proBtn && cached.packBtn){ HELP_PACKS[code] = cached; paintHelpPack(cached); return; }
       }catch(e){}
       paintHelpPack(HELP_PACKS.en);
@@ -10504,7 +10588,7 @@ window.addEventListener('unhandledrejection', function(e){
       });
       chain.then(function(){
         HELP_PACKS[code] = pack;
-        try{ localStorage.setItem('help_pack_' + code, JSON.stringify(pack)); }catch(e){}
+        try{ localStorage.setItem('help_pack_v184_' + code, JSON.stringify(pack)); }catch(e){}
         if(helpLangSel && helpLangSel.value === code) paintHelpPack(pack);
       });
     }
@@ -24756,7 +24840,9 @@ window.addEventListener('unhandledrejection', function(e){
     }
     if(!h || (!place && !hasCoord)){
       ltState = null;
-      ltSetPlaceNote(ltT('v179LtNoStay', '아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.'));
+      // v184: "아직 오늘의 숙소가 없어요"는 위 숙소 카드(#ltStayNone)에만 한 줄로 —
+      //   같은 문구를 #ltPlaceNote 에 또 쓰면 두 줄로 겹쳐 보였다
+      ltSetPlaceNote('');
       ltPaint();
       return false;
     }
@@ -25977,7 +26063,7 @@ window.addEventListener('unhandledrejection', function(e){
     return t;
   }
   function v169PlacesOpen(kind){
-    if(typeof jbRequirePro === 'function' && !jbRequirePro('places')) return false;
+    /* v184: 🍽️ 주변 맛집은 무료 — Pro 잠금(jbRequirePro)을 걸지 않는다 */
     var k = v169PlacesKind(kind);
     function go(pos, src){
       var url = v169PlacesUrl(k, pos && pos.lat, pos && pos.lon);
@@ -25999,7 +26085,7 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function v169PlacesSheet(){
-    if(typeof jbRequirePro === 'function' && !jbRequirePro('places')) return false;
+    /* v184: 🍽️ 주변 맛집은 무료 — Pro 잠금(jbRequirePro)을 걸지 않는다 */
     var m = v169El('placesModal');
     if(!m) return false;
     v169Text('placesNote', '');
@@ -27974,6 +28060,11 @@ window.addEventListener('unhandledrejection', function(e){
         var id = String(n.id || '');
         // 낙서장·사진 확대 화면의 캔버스 위 손가락은 그리기·확대에 쓴다
         if(tag === 'CANVAS' || id === 'padCanvas' || id === 'photoCanvas' || id === 'photoLiveCanvas') return true;
+        // v184: 🗺️ 동선·택시 지도 위 손가락은 지도가 쓴다 — 확대·이동 중에 창이 닫히면 안 된다
+        var cls = '';
+        try{ cls = String((n.className && typeof n.className === 'string') ? n.className : ''); }catch(e2){}
+        if(id === 'mapRouteBox' || id === 'mapRouteMain' || id === 'mapCanvas'
+           || cls.indexOf('leaflet-') >= 0) return true;
         var cs = (typeof window !== 'undefined' && window.getComputedStyle) ? window.getComputedStyle(n) : null;
         var ox = cs ? String(cs.overflowX || cs.overflow || '') : '';
         if((ox.indexOf('auto') >= 0 || ox.indexOf('scroll') >= 0)
@@ -27987,13 +28078,23 @@ window.addEventListener('unhandledrejection', function(e){
   function v178SwipeBegin(ev){
     v178SwStart = null;
     try{
-      if(!ev || !ev.touches || ev.touches.length < 1 || ev.touches.length > 2) return;
+      // v184: 두 손가락 이상(지도 확대 등)은 창 닫기 제스처가 아니다
+      if(!ev || !ev.touches || ev.touches.length !== 1) return;
       var L = v178TopLayer();
       if(!L) return;
       if(v178SwipeBlocked(ev.target)) return;
       var t = ev.touches[0];
       v178SwStart = { x:Number(t.clientX) || 0, y:Number(t.clientY) || 0, ms:(new Date()).getTime(), id:L.id };
     }catch(e){ v178SwStart = null; }
+  }
+  /* v184: 첫 손가락으로 시작한 스와이프 중에 두 번째 손가락이 내려오면(지도 확대·두 손가락 이동)
+     그 순간 스와이프를 버린다 — 손을 떼도 창이 닫히지 않는다 */
+  function v178SwipeMove(ev){
+    if(!v178SwStart) return '';
+    try{
+      if(!ev || !ev.touches || ev.touches.length >= 2){ v178SwStart = null; return 'multi'; }
+    }catch(e){ v178SwStart = null; }
+    return '';
   }
   function v178SwipeEnd(ev){
     var s = v178SwStart;
@@ -28018,6 +28119,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   try{
     document.addEventListener('touchstart', v178SwipeBegin, { passive: true });
+    document.addEventListener('touchmove', v178SwipeMove, { passive: true });
     document.addEventListener('touchend', v178SwipeEnd, { passive: true });
   }catch(e){}
 
@@ -28388,6 +28490,33 @@ window.addEventListener('unhandledrejection', function(e){
         }
       }catch(e4){}
     }, 1200);
+  })();
+
+  /* ==== v184 📱 헤더 위젯 버튼 — 홈 화면 위젯 바로 추가 ====
+     준 요청(2026-12-17): "헤더 프로 버튼 앞에 위젯 버튼 하나 넣어서 눌러서 바로 추가하게"
+       · 앱(WebView) 안에서는 JsBridge.requestPinWidget() → AppWidgetManager.requestPinAppWidget()
+         (Android 8.0+) 로 시스템 '홈 화면에 추가할까요?' 팝업이 바로 뜨다
+       · 웹·미지원 기기는 홈 화면에서 위젯을 꺼내는 방법을 토스트로 알려 준다 */
+  (function v184WidgetWire(){
+    var b = null;
+    try{ b = (typeof $ === 'function') ? $('v184WidgetBtn') : null; }catch(e0){ b = null; }
+    if(!b && typeof document !== 'undefined' && document.getElementById) b = document.getElementById('v184WidgetBtn');
+    if(!b || !b.addEventListener) return false;
+    function say(key, dflt){
+      try{ toast(v160T(key, dflt)); }catch(e){ try{ toast(dflt); }catch(e2){} }
+    }
+    b.addEventListener('click', function(){
+      var r = '';
+      try{
+        if(typeof AND === 'object' && AND && typeof AND.requestPinWidget === 'function') r = String(AND.requestPinWidget() || '');
+      }catch(e){ r = ''; }
+      if(r === 'requested'){ say('v184WidgetAsked', '📱 홈 화면에 위젯을 놓을 수 있어요 · 확인을 눌러 주세요'); return true; }
+      if(r === 'pinned'){ say('v184WidgetPinned', '📱 이미 홈 화면에 위젯이 있어요'); return true; }
+      if(r === 'unsupported'){ say('v184WidgetManual', '📱 홈 화면 빈 곳을 1초 꾹 누르면 위젯 목록에서 June bee 위젯을 고를 수 있어요'); return true; }
+      say('v184WidgetWeb', '📱 홈 화면 위젯은 앱에서 놓을 수 있어요');
+      return true;
+    });
+    return true;
   })();
 
   /* ---------- ⑥ 자동 대화 모드 — 지금 차례 언어 버튼 두근두근 ---------- */

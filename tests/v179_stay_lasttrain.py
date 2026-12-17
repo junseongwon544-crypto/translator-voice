@@ -856,8 +856,9 @@ check('run_lt_pin_change', 'Hotel Three' in res['lt_stay_html3'] and '3일차' i
       '핀 변경 → 목적지도 3일차 숙소로 (이전 좌표 안 씀)')
 check('run_lt_geocode_fail', '찾지 못했' in res['lt_note1'] and 'Hotel One' in res['lt_stay_html1'],
       '좌표 못 찾으면 안내 문구 · 카드엔 숙소 이름은 유지')
-check('run_lt_no_stay', '아직 오늘의 숙소가 없어요' in res['lt_stay_none'] and '아직 오늘의 숙소가 없어요' in res['lt_note0']
-      and res['lt_route0'] == '', '오늘의 숙소 없으면 등록 안내 · 경로 URL 없음')
+# v184: 같은 안내가 숙소 카드와 #ltPlaceNote 두 줄로 겹치던 것을 카드 한 줄로 정리했다
+check('run_lt_no_stay', '아직 오늘의 숙소가 없어요' in res['lt_stay_none'] and res['lt_note0'].strip() == ''
+      and res['lt_route0'] == '', 'v184: 숙소 없으면 카드 한 줄만 · 아래 안내줄은 비움 · 경로 URL 없음')
 
 check('run_lp_timer', res['lp_timer_set'] is True, 'pointerdown → 롱프레스 타이머 시작')
 check('run_lp_pin', res['lp1_pin'] == res['lp1_h1id'] and res['lp1_today']['why'] == 'pin'
@@ -994,12 +995,12 @@ check('run_apcode', res['f_apcode'] == ['ICN', 'BKK', 'BKK', 'ICN', 'XYZ', 'ICN'
 # ④ 버전 · 문법 · 동기화
 # =====================================================================
 print('\n[④ 버전 · 문법 · 동기화]')
-check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 179')
-check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.1')
-check('ver_footer', '<div class="footver">June bee Version 1.8.3</div>' in html
+check('ver_code', 'versionCode = 184' in GRADLE, 'versionCode 179')
+check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.4</div>' in html
       and 'June bee Version 1.7.8' not in html, '푸터 1.8.1')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.3' in html, '여행비서 격자 버전 표기 1.8.1')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.3'" in html, 'appVersion 사전 1.8.1')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.4' in html, '여행비서 격자 버전 표기 1.8.1')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.4'" in html, 'appVersion 사전 1.8.1')
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 bad_syn = 0
 for b in blocks_js:

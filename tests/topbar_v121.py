@@ -374,8 +374,8 @@ check('src_img_files', ok_img, '저장소 루트 + assets 두 곳')
 check('src_img_same', same_img, '%d bytes' % (os.path.getsize(img_root) if ok_img else 0))
 
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('src_ver_code', 'versionCode = 183' in gradle, 'v140 (versionCode 140)')
-check('src_ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.3.8')
+check('src_ver_code', 'versionCode = 184' in gradle, 'v140 (versionCode 140)')
+check('src_ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.3.8')
 
 print()
 if fails:

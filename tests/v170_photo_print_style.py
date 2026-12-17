@@ -681,10 +681,10 @@ check('run_ai_normal_order', bool(b3) and abs(b3.get('x', -1) - 40) < 0.01
 # ⑨ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[⑨ 버전 · 동기화 · 문법]')
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 170')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.7.0')
-check('ver_footer', 'June bee Version 1.8.3' in html and 'June bee Version 1.6.9' not in html,
-      '하단 June bee Version 1.8.3')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 170')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.7.0')
+check('ver_footer', 'June bee Version 1.8.4' in html and 'June bee Version 1.6.9' not in html,
+      '하단 June bee Version 1.8.4')
 check('notice_v170', 'June bee v170 업데이트' in html, '업데이트 안내 v170')
 check('same_asset', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'index.html == assets/index.html')

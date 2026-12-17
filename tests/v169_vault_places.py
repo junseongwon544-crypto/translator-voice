@@ -139,10 +139,13 @@ check('pref_write', 'aiPrefNative(k, s)' in func_src(JS_BLK, 'v169SSet'), '저�
 check('no_upload', 'fetch(' not in JS_BLK and 'XMLHttpRequest' not in JS_BLK, '서버로 보내는 코드 없음')
 check('pro_gate_vault', "jbRequirePro('vault')" in func_src(html, 'vaultOpen')
       and "jbRequirePro('vault')" in func_src(html, 'vaultAllOpen'), '금고·한 번에 보기 PRO 잠금')
-check('pro_gate_places', "jbRequirePro('places')" in func_src(html, 'v169PlacesOpen')
-      and "jbRequirePro('places')" in func_src(html, 'v169PlacesSheet'), '주변 PRO 잠금')
-check('pro_modal_list', '🔒 여권 정보 : 여권 사진' in html and '🍽️ 주변 맛집 : 내 주변 2km' in html,
-      'Pro 요금제 안내 목록 (v174)')
+# v184: 🍽️ 주변 맛집은 무료로 열었다 — Pro 잠금(jbRequirePro)을 걸지 않는다
+check('pro_gate_places', "jbRequirePro('places')" not in func_src(html, 'v169PlacesOpen')
+      and "jbRequirePro('places')" not in func_src(html, 'v169PlacesSheet'), 'v184: 주변 맛집 무료 (PRO 잠금 없음)')
+# v184: 무료로 열린 🍽️ 주변 맛집은 Pro 목록에서 빼고, 🔄 비서 기본 화면을 넣었다
+check('pro_modal_list', '🔒 여권 정보 : 여권 사진' in html and '🔄 비서 기본 화면' in html
+      and '🍽️ 주변 맛집 : 내 주변 2km' not in html,
+      'Pro 요금제 안내 목록 (v184)')
 
 print('\n[③ 사전 — 7개 국어]')
 dict_part = block('var V160_T = {', '  };\n  var V160_LANGS', html.find('var V160_T = {'))
@@ -383,9 +386,10 @@ out.url_food_en = v169PlacesUrl('food', 13.7563, 100.5018);
 out.q_en = v169PlacesQuery('hotel');
 uiLang = 'ko';
 /* 시트 */
+__proCalls.length = 0;
 out.sheet = v169PlacesSheet();
 out.sheet_open = E('placesModal').hidden === false;
-out.gate_places = __proCalls[__proCalls.length - 1];
+out.gate_places = __proCalls.length ? __proCalls[__proCalls.length - 1] : '';
 /* GPS 로 열기 */
 __opened = [];
 __geoPos = { lat:13.7563, lon:100.5018 };
@@ -435,8 +439,10 @@ E('vaultModal').hidden = true;
 out.blocked_open = vaultOpen();
 out.blocked_hidden = E('vaultModal').hidden;
 out.blocked_feature = __proCalls[__proCalls.length - 1];
+__proCalls.length = 0;
+__opened = [];
 out.blocked_places = v169PlacesOpen('food');
-out.blocked_places_feature = __proCalls[__proCalls.length - 1];
+out.blocked_places_feature = __proCalls.length ? __proCalls[__proCalls.length - 1] : '';
 __gate.allow = true;
 
 JSON.stringify(out);
@@ -496,7 +502,8 @@ check('run_url_hotel', '평점+4.5+이상+호텔' in res['url_hotel'] and '15z' 
 check('run_url_en', 'rating+4.5+restaurants' in res['url_food_en'] and 'rating 4.5+ hotels' in res['q_en'],
       res['url_food_en'])
 check('run_url_nogps', '@' not in res['url_nogps'] and res['url_nogps'].endswith('맛집'), res['url_nogps'])
-check('run_sheet', res['sheet'] is True and res['sheet_open'] is True and res['gate_places'] == 'places', '⭐ 시트 · PRO 게이트')
+check('run_sheet', res['sheet'] is True and res['sheet_open'] is True and res['gate_places'] == '',
+      'v184: ⭐ 시트가 PRO 게이트 없이 열린다')
 check('run_places_gps', res['places_open'] is True and res['places_opened_url'] == res['url_food']
       and res['sheet_closed'] is True and '2km' in res['places_note'], res['places_opened_url'])
 check('run_places_trip', '@13.75000,100.50000,15z' in res['places_trip_url'] and '동선' in res['places_trip_note'],
@@ -511,8 +518,8 @@ check('run_img_del', res['del_idb'] == 'no' and res['del_meta'] is False and res
       '삭제하면 IndexedDB · 메타 모두 사라짐')
 check('run_close', res['close_now'] is True and res['closed'] is True and res['all_close'] is True, '닫기')
 check('run_blocked', res['blocked_open'] is False and res['blocked_hidden'] is True
-      and res['blocked_feature'] == 'vault' and res['blocked_places'] is False
-      and res['blocked_places_feature'] == 'places', '30일 뒤 PRO 잠금')
+      and res['blocked_feature'] == 'vault' and res['blocked_places'] is True
+      and res['blocked_places_feature'] == '', 'v184: 30일 뒤에도 🔒 금고는 잠기고 🍽️ 주변 맛집은 열린다')
 
 print('\n[⑤ 문법 · 동기화 · 버전]')
 src_js = re.findall(r'<script>(.*?)</script>', html, re.S)
@@ -530,9 +537,9 @@ try:
 except Exception:
     same = False
 check('same_asset', same, 'index.html == assets/index.html')
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 169')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.6.9')
-check('ver_footer', 'June bee Version 1.8.3' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 169')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.6.9')
+check('ver_footer', 'June bee Version 1.8.4' in html and 'June bee Version 1.6.8' not in html, '하단 1.6.9')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:

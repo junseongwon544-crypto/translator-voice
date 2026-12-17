@@ -410,9 +410,11 @@ check('src_no_http_literal', not re.search(r"url:\s*'http://", TRANSIT), '데이
 # =====================================================================
 # ⑦ 사용설명서 · 버전 · 파일
 # =====================================================================
-check('help_ko', '나라별 교통·예약' in html and '오른쪽으로 밀기' in html, '설명서 7번 = 오른쪽으로 밀기: 🚆 나라별 교통·예약')
+# v184: 탭 구조가 바뀌어 설명서 7번도 새 구조(왼쪽 대화·대중교통 / 오른쪽 ‹비서 왼쪽으로 밀기)로 고쳤다
+check('help_ko', '나라별 교통·예약' in html and '대중교통' in html and '왼쪽으로 밀면' in html,
+      '설명서 7번 = 왼쪽 대중교통 · 오른쪽 ‹비서 왼쪽으로 밀기')
 check('help_ko_how', '12Go' in html and '그랩' in html, '설명서에 12Go · 그랩 안내')
-check('help_en', 'Country Transit & Booking' in html, '영어 설명서도 나라별 교통')
+check('help_en', 'transport and booking sites' in html and '12Go' in html, '영어 설명서도 나라별 교통')
 
 blocks = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
 bad = []
@@ -429,9 +431,9 @@ check('assets_same', sha_root == sha_asset,
       '%s / %s (%d bytes)' % (sha_root[:16], sha_asset[:16], len(open(path, 'rb').read())))
 
 gradle = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 141')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.4.3')
-check('ver_footer', 'June bee Version 1.8.3' in html, '하단 June bee Version 1.4.3')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 141')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.4.3')
+check('ver_footer', 'June bee Version 1.8.4' in html, '하단 June bee Version 1.4.3')
 
 print()
 print('index.html sha256 :', sha_root)

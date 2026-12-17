@@ -144,7 +144,7 @@ check('css_no_bottomleft', '#v178FloatBtn{position:fixed' not in CSS
       and 'bottom:calc(env(safe-area-inset-bottom) + 86px)' not in html, '왼쪽 아래 자리 제거')
 check('css_on_off', '#v178FloatBtn.on{' in CSS and 'linear-gradient(155deg,#FFD43B,#FFB020)' in CSS
       and 'grayscale(1) opacity(.55)' in CSS, '켜짐 노랑 / 꺼짐 회색')
-check('css_header_fit', '.brandline > #v178FloatBtn{margin-left:auto}' in CSS
+check('css_header_fit', '.brandline > #v184WidgetBtn{margin-left:auto}' in CSS
       and '.brandline > #topNoticeBtn{margin-left:0}' in CSS
       and '@media (max-width:340px){ .brandline > .jbtag{display:none} }' in CSS,
       '헤더 오른쪽 정렬 · 아주 좁은 폰 폴백')
@@ -188,9 +188,11 @@ check('docs_no_lone_row', 'id="aiTripRowV169"' not in AI_MK and 'id="v174Split"'
       '한 칸짜리 금고 줄 · 반반 칸 제거')
 check('info_2x2', 'id="hubWeatherBtn"' in AI_MK and 'id="hubPlacesBtn"' in AI_MK
       and 'id="hubTipBtn"' in AI_MK and 'id="hubChatBtn"' in AI_MK
-      and '#aiTripRow3b{grid-column:1 / -1}' in CSS, '여행 정보 2×2 (날씨·맛집 / 팁·수다방)')
-check('walker_kept', 'id="aiTravelWalker"' in AI_MK and AI_MK.find('id="aiTravelWalker"') < AI_MK.find('id="aiTripRow3"'),
-      '캐리어 소녀는 격자 위 그대로')
+      and '#aiTripRow3 > #aiSosBtn{grid-column:span 2}' in CSS, 'v184: 여행 정보 맨 아래 줄 (날씨·맛집 / 긴급·대사관·팁·수다방)')
+# v184: 소녀는 긴급·대사관 줄 바로 아래(격자 맨 아래)로 내려왔다
+check('walker_kept', 'id="aiTravelWalker"' in AI_MK and AI_MK.find('id="aiTravelWalker"') > AI_MK.find('id="aiTripRow3"')
+      and AI_MK.find('id="aiTravelWalker"') < AI_MK.find('id="aiTripVer"'),
+      'v184: 캐리어 소녀는 격자 맨 아래(긴급·대사관 줄 아래)')
 check('i18n_viewlab', langs_of('v180ViewLab').get('ko') == '입국심사 한꺼번에 보기'
       and langs_of('v180ViewLabRet').get('ko') == '출국심사 한꺼번에 보기', 'v180 새 문구')
 no_hangul = True
@@ -291,12 +293,12 @@ check('vault_keep_id', 'id="hubVaultBtn"' in AI_MK and 'id="vaultModal"' in html
 # ⑦ 버전 · 자산 동기화 · 문법
 # ======================================================================
 print('\n[⑦ 버전 · 문법]')
-check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 180')
-check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.1')
-check('ver_footer', '<div class="footver">June bee Version 1.8.3</div>' in html
+check('ver_code', 'versionCode = 184' in GRADLE, 'versionCode 180')
+check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', '<div class="footver">June bee Version 1.8.4</div>' in html
       and 'June bee Version 1.7.9' not in html, '푸터 1.8.1')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.3' in html, '여행비서 버전 표기')
-check('ver_dict', "appVersion:{ko:'June bee Version 1.8.3'" in html, 'appVersion 사전')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.4' in html, '여행비서 버전 표기')
+check('ver_dict', "appVersion:{ko:'June bee Version 1.8.4'" in html, 'appVersion 사전')
 check('ver_notice', 'June bee v180 업데이트' in html and html.count('June bee v180') >= 7, '공지 v180 (7개 국어)')
 if os.path.exists(ASSETS):
     a = open(ASSETS, encoding='utf-8').read()

@@ -40,8 +40,12 @@ class WhisperSpeech(private val context: Context) {
         /** 블루투스 이어폰 우선이면 이어폰 마이크 입력을 받는다 (SCO/VOICE_COMMUNICATION). */
         @Volatile var bluetoothMic: Boolean = false
         /** 말이 끝나지 않아도 이만큼에서 끊는다 — 10·15초는 번역까지 너무 오래 기다리게 했다 (v111).
-         *  v121: 페이지가 이 값을 "누르고 말하는 동안"의 무음시간으로 그대로 넘긴다(setSilenceMs 상한). */
-        internal const val MAX_MS = 8_000
+         *  v121: 페이지가 이 값을 "누르고 말하는 동안"의 무음시간으로 그대로 넘긴다(setSilenceMs 상한).
+         *  v184: 누르고 말하기 최대 35초 · 무음 12초로 늘리면서 상한도 35초로 — 8초로는 긴 문장이
+         *        중간에서 끊겨 조각으로 나뉘었다. 말이 아예 시작되지 않을 때는 NO_SPEECH_MAX_MS 에서 끝낸다. */
+        internal const val MAX_MS = 35_000
+        /** 말이 한 마디도 안 나올 때 이만큼에서 끝낸다 (예전 MAX_MS — 켜놓기·자동모드가 35초를 기다리지 않게). */
+        private const val NO_SPEECH_MAX_MS = 8_000
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — 첫 프레임에 말로 오인해 소음 측정이 멈추는 것을 막는다. */
         private const val WARMUP_MS = 220L
         /** v135: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 — 최대 이만큼만 기다린다. */
@@ -232,7 +236,7 @@ class WhisperSpeech(private val context: Context) {
                         if (noiseDb > NOISE_FLOOR_MAX_DB) noiseDb = NOISE_FLOOR_MAX_DB
                     }
                     if (cancelled || stopRequested) break
-                    if (elapsedMs >= MAX_MS) break
+                    if (elapsedMs >= NO_SPEECH_MAX_MS) break
                     continue
                 }
 
@@ -280,7 +284,7 @@ class WhisperSpeech(private val context: Context) {
                 }
 
                 if (cancelled || stopRequested) break
-                if (!speechFound && elapsedMs >= MAX_MS) break            // 아무 말도 없음
+                if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break          // 아무 말도 없음 (v184: 8초)
                 if (speechFound && elapsedMs - lastVoicedMs >= silenceEndMs) break
                 if (elapsedMs >= MAX_MS) break
             }

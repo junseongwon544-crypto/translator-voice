@@ -8,6 +8,8 @@ import android.app.Dialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ContentValues
@@ -2061,6 +2063,28 @@ class MainActivity : Activity() {
                 FloatingBubbleService.canDraw(this@MainActivity)
             } catch (e: Exception) {
                 false
+            }
+        }
+
+        /* ==== v184 📱 홈 화면 위젯 바로 추가 — 헤더 📱 위젯 버튼 ====
+           AppWidgetManager.requestPinAppWidget (Android 8.0+) 로 시스템 '홈 화면에 추가할까요?' 팝업을 띄운다.
+           돌려주는 값: "requested" 팝업이 떴다 · "pinned" 이미 놓여 있다 ·
+                        "unsupported" 8.0 미만이거나 런처가 지원하지 않는다 · "failed" 예외 */
+        @JavascriptInterface
+        fun requestPinWidget(): String {
+            return try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "unsupported"
+                val mgr = AppWidgetManager.getInstance(this@MainActivity)
+                if (mgr == null || !mgr.isRequestPinAppWidgetSupported) return "unsupported"
+                val provider = ComponentName(this@MainActivity, QuickTranslateWidget::class.java)
+                val ids = try { mgr.getAppWidgetIds(provider) } catch (t: Throwable) { null }
+                if (ids != null && ids.isNotEmpty()) return "pinned"
+                val ok = mgr.requestPinAppWidget(provider, null, null)
+                Log.i(TAG, "requestPinWidget -> ${if (ok) "requested" else "failed"}")
+                if (ok) "requested" else "failed"
+            } catch (t: Throwable) {
+                Log.w(TAG, "위젯 추가 실패: ${t.message}")
+                "failed"
             }
         }
 

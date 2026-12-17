@@ -197,8 +197,11 @@ check('kt_bubble_pref_only', 'aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)\n   
 check('fbs_pro', '"PRO"' in FBS and 'textSize = 7.5f' in FBS, '아이콘 안 PRO 배지')
 check('fbs_longpress', 'scheduleLongPress' in FBS and 'showOffConfirm' in FBS
       and 'postDelayed(r, 550)' in FBS, '꾹 누르면 끄기 확인 (0.55초)')
-check('fbs_off_pref', 'floating_bubble_enabled' in FBS and 'putBoolean("floating_bubble_enabled", false)' in FBS,
-      '꾹 눌러 끄면 설정 값도 꺼짐')
+# v184: 꾹 눌러 끄기는 '이번만' — 설정 값을 false 로 저장하지 않고 이번 서비스만 끝낸다(stopSelf)
+check('fbs_off_pref', 'putBoolean("floating_bubble_enabled", false)' not in FBS
+      and 'turnOffFromBubble' in FBS and FBS.count('stopSelf()') >= 2
+      and '이번만 껐어요' in FBS,
+      'v184: 꾹 눌러 끄면 이번 세션만 종료 (설정 값 그대로)')
 check('mk_float_btn', 'id="v178FloatBtn"' in html and 'class="v178fpro">PRO' in html,
       '번역기 첫 화면 🫧 PRO 버튼')
 check('js_float_toggle', 'function v178FloatToggle(' in JS178 and 'setFloatingBubbleEnabled' in JS178,
@@ -283,9 +286,9 @@ check('js_hotel_fold_after_save', "v176FoldSet('hotel', false)" in func_src(html
 # ⑩ 버전 · 자산 동기화
 # =====================================================================
 print('\n[⑩ 버전]')
-check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 178')
-check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.1')
-check('ver_footer', 'June bee Version 1.8.3' in html, '하단 1.8.1')
+check('ver_code', 'versionCode = 184' in GRADLE, 'versionCode 178')
+check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.8.1')
+check('ver_footer', 'June bee Version 1.8.4' in html, '하단 1.8.1')
 check('ver_notice', 'June bee v178 업데이트' in html, '공지 v178')
 if os.path.exists(ASSETS):
     a = open(ASSETS, encoding='utf-8').read()

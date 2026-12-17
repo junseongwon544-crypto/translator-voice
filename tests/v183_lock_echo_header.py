@@ -17,7 +17,7 @@
       · z-index:auto 로 못 박아 다른 버튼(오프라인팩) 위로 떠오를 수 없게 했다
    ④ 다른 앱 위에 뜨는 🐝 플로팅 아이콘(FloatingBubbleService)의 첫 자리를 dp(10)·dp(140) → 화면 42% 높이로 내리고,
       끌어다 놓은 자리를 기억한다 (헤더·버튼을 가리지 않게)
-   ⑤ versionCode 183 / versionName 1.8.3 · 3파일 동일 · 문법
+   ⑤ versionCode 183 / versionName 1.8.4 · 3파일 동일 · 문법
 
   python3 tests/v183_lock_echo_header.py [index.html 경로]
 """
@@ -287,7 +287,13 @@ check('css_static', 'position:static!important' in RULE and '#v178FloatBtn{posit
 for prop in ['top:auto', 'left:auto', 'right:auto', 'bottom:auto', 'inset:auto', 'z-index:auto']:
     check('css_' + prop.split(':')[0], prop + '!important' in RULE, prop + ' 로 잔여 속성 제거')
 check('css_nowrap', 'flex-wrap:nowrap' in block('.brandline{', '}', CSS), '한 줄 고정')
-check('css_tail', '.brandline > #v178FloatBtn{margin-left:auto}' in CSS, '오른쪽 정렬 그대로')
+# v184: 📱 위젯 버튼이 🐝 PRO 바로 앞에 들어와 오른쪽 정렬의 첫 칸을 맡는다
+check('css_tail', '.brandline > #v184WidgetBtn{margin-left:auto}' in CSS
+      and '.brandline > #v178FloatBtn{margin-left:0}' in CSS
+      and '.brandline > #v178FloatBtn{flex:0 0 auto' in CSS,
+      'v184: 📱 위젯 → 🐝 PRO → 📢 오른쪽 묶음')
+check('mk_widget_before_bee', 0 <= BRAND.find('id="v184WidgetBtn"') < BRAND.find('id="v178FloatBtn"'),
+      'v184: 📱 위젯이 🐝 PRO 바로 앞')
 check('js_no_fixed', ".style.position = 'fixed'" not in V177_BLOCK
       and "style.position='fixed'" not in V177_BLOCK
       and "style.position = 'fixed'" not in block('function v178FloatPaint(', 'function v178FloatToggle(', html),
@@ -310,12 +316,12 @@ check('kt_save_on_drop', BUBBLE.find('floatSavePos(p.x, p.y)') > BUBBLE.find('if
 # ③ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[③ 버전 · 파일 · 문법]')
-check('ver_code', 'versionCode = 183' in GRADLE, 'versionCode 183')
-check('ver_name', 'versionName = "1.8.3"' in GRADLE, 'versionName 1.8.3')
-check('ver_footer', 'June bee Version 1.8.3' in html, '푸터 1.8.3')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.3<' in html, '여행비서 버전 표기')
+check('ver_code', 'versionCode = 184' in GRADLE, 'versionCode 183')
+check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.8.4')
+check('ver_footer', 'June bee Version 1.8.4' in html, '푸터 1.8.4')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.4<' in html, '여행비서 버전 표기')
 d = langs_of('appVersion')
-check('ver_dict', all(d[L] == 'June bee Version 1.8.3' for L in LANGS), 'appVersion 7개 국어')
+check('ver_dict', all(d[L] == 'June bee Version 1.8.4' for L in LANGS), 'appVersion 7개 국어')
 check('assets_same', open(ASSETS, encoding='utf-8').read() == html, 'assets/index.html 과 바이트 동일')
 ok = 0
 try:

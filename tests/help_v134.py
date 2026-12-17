@@ -138,6 +138,10 @@ t('ko_s7b', HELP_PACKS.ko.s7b);
 t('ko_s8t', HELP_PACKS.ko.s8t);
 t('ko_s8b', HELP_PACKS.ko.s8b);
 t('ko_s9t', HELP_PACKS.ko.s9t);
+t('ko_s10t', HELP_PACKS.ko.s10t);
+t('ko_s10b', HELP_PACKS.ko.s10b);
+t('en_s10b', HELP_PACKS.en.s10b);
+t('body_has_widget10', $('helpBody').innerHTML.indexOf('홈 화면 위젯') !== -1);
 t('ko_s9b', HELP_PACKS.ko.s9b);
 t('en_s1b', HELP_PACKS.en.s1b);
 t('en_s7t', HELP_PACKS.en.s7t);
@@ -229,18 +233,23 @@ ko7t = got.get('ko_s7t') or ''
 ko7b = got.get('ko_s7b') or ''
 check('ko_s7t_finger', '손가락' in ko7t and '손날' not in ko7t, ko7t)
 check('ko_s7b_finger', '손가락으로' in ko7b, '손가락으로 밀기')
-check('ko_s7b_left', '오른쪽에서 왼쪽' in ko7b and '나라별 교통' in ko7b,
-      '오른쪽→왼쪽 = 🚆 나라별 교통·예약 (v141)')
-check('ko_s7b_right', '왼쪽에서 오른쪽' in ko7b and 'AI 음성 대화' in ko7b, '왼쪽→오른쪽 = 🎙️ AI 음성 대화')
-check('ko_s7b_arrows', '둥근 탭' in ko7b and '교통' in ko7b, '양쪽 끝 둥근 탭(왼쪽 대화 · 오른쪽 교통)도 눌러서')
+# v184: 탭 구조가 바뀌어 설명도 고쳤다 — 왼쪽 대화·대중교통 / 오른쪽 ‹비서를 왼쪽으로 밀기 /
+#       설정에서 비서 기본 화면 전환. (옛 '나라별 교통 · AI 음성 대화' 방향 설명은 사실과 달라졌다)
+check('ko_s7b_left', '비서' in ko7b and '왼쪽으로 밀면' in ko7b,
+      'v184: 오른쪽 ‹비서 손잡이를 왼쪽으로 밀면 여행 비서')
+check('ko_s7b_right', '오른쪽으로 밀면' in ko7b and '번역기' in ko7b, 'v184: 비서를 오른쪽으로 밀면 번역기로')
+check('ko_s7b_arrows', '대화' in ko7b and '대중교통' in ko7b, 'v184: 왼쪽 대화 · 대중교통 두 칸')
+check('ko_s7b_start', '시작 화면 전환' in ko7b and '여행비서' in ko7b, 'v184: 설정에서 비서 기본 화면')
+check('ko_s7b_map', '두 손가락' in ko7b and '지도' in ko7b, 'v184: 지도 확대 중에는 창이 닫히지 않아요')
 check('js_body_finger', got.get('body_has_btn7') is True, '본문에 7번 항목')
 check('js_body_no_sonnal', got.get('body_no_sonnal') is True, '본문에 "손날" 없음')
 en7t = got.get('en_s7t') or ''
 en7b = got.get('en_s7b') or ''
 check('en_s7t_finger', 'Finger' in en7t, en7t)
 check('en_s7b_no_hand', 'Side of Your Hand' not in en7b, '"side of your hand" 제거')
-check('en_s7b_dirs', 'right to left' in en7b and 'Country Transit' in en7b
-      and 'left to right' in en7b and 'AI Voice Chat' in en7b, '방향 · 대상 (v141)')
+check('en_s7b_dirs', 'assistant' in en7b.lower() and 'drag it left' in en7b.lower()
+      and 'right to come back' in en7b.lower() and 'Talk' in en7b and 'Transit' in en7b,
+      'v184: 왼쪽 대화·교통 / ‹비서 왼쪽으로 밀기 / 오른쪽으로 밀면 번역기')
 check('js_body_en_finger', got.get('en_body_has_finger') is True, '영어 본문도 손가락')
 check('js_body_en_no_hand', got.get('en_body_no_hand') is True, '영어 본문에 손날 표현 없음')
 
@@ -302,11 +311,21 @@ ko_keys = got.get('ko_keys') or ''
 en_keys = got.get('en_keys') or ''
 need = ['close', 'fbCopy', 'fbPh', 'fbSend', 'fbTitle', 'packBtn', 'proBtn',
         's1b', 's1t', 's2b', 's2t', 's3b', 's3t', 's4b', 's4t', 's5b', 's5t',
-        's6b', 's6t', 's7b', 's7t', 's8b', 's8t', 's9b', 's9t', 'title']
-check('ko_keys', ko_keys.split(',') == need, ko_keys)
-check('en_keys', en_keys.split(',') == need, en_keys)
+        's6b', 's6t', 's7b', 's7t', 's8b', 's8t', 's9b', 's9t', 's10b', 's10t', 'title']
+check('ko_keys', ko_keys.split(',') == sorted(need), ko_keys)
+check('en_keys', en_keys.split(',') == sorted(need), en_keys)
 # 제목 번호가 1~9 로 이어진다
 check('ko_numbering', got.get('ko_numbering') == '1,2,3,4,5,6,7,8,9', got.get('ko_numbering'))
+# v184: 10번 — 📱 홈 화면 위젯 · 🐝 플로팅 대기 아이콘
+ko10t = got.get('ko_s10t') or ''
+ko10b = got.get('ko_s10b') or ''
+check('ko_s10t', '위젯' in ko10t and '플로팅' in ko10t, ko10t)
+check('ko_s10b_widget', '📱 위젯' in ko10b and '미니 팝업' in ko10b, 'v184: 홈 화면 위젯 · 미니 팝업')
+check('ko_s10b_float', '🐝 PRO' in ko10b and '0.55초' in ko10b and '다시 나타나' in ko10b,
+      'v184: 꾹 눌러 끄면 이번만 · 다시 열면 다시 떠요')
+en10b = got.get('en_s10b') or ''
+check('en_s10b', 'Widget' in en10b and 'floating' in en10b.lower() and '0.55' in en10b, '영어 10번 카드')
+check('js_body_has_widget10', got.get('body_has_widget10') is True, '본문에 10번 카드')
 
 # ======================================================================
 # ⑥ #proModal — AI 혜택 대신 오프라인 팩 중심
@@ -328,8 +347,8 @@ check('pro_preview_label', '👀 여행 비서 미리보기' in pro and 'Pro 기
 root = os.path.dirname(path)
 gradle_path = os.path.join(root, 'android', 'app', 'build.gradle.kts')
 gradle = open(gradle_path, encoding='utf-8').read() if os.path.exists(gradle_path) else ''
-check('ver_code', 'versionCode = 183' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.8.3"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 138')
+check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.3.8')
 
 assets = os.path.join(root, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 if os.path.exists(assets):
