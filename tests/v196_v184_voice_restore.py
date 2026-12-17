@@ -273,6 +273,53 @@ check('js: 소주 현지어 (焼酎·โซจู·Rượu soju)', '焼酎' in S
 check('js: 양주 현지어 (洋酒·เหล้นอก·Licor)', '洋酒' in SPEC and 'เหล้านอก' in SPEC and 'Licor' in SPEC)
 check('js: 빠른 담기 수량표에 소주·양주', 'v193QuickQty = { water:0, drink:0, beer:0, soju:0, whisky:0 }' in html)
 
+print('\n[⑤-2 런타임 — 접었다 펴기]')
+FOLD_PRE = r"""
+var window = {};
+var store = {};
+var localStorage = { getItem:function(k){ return store[k]==null?null:store[k]; },
+                     setItem:function(k,v){ store[k]=String(v); } };
+function v164T(k, d){ return d; }
+var classes = {};
+function el(id){
+  if(!classes[id]) classes[id] = { id:id, textContent:'', hidden:false,
+    classList:{ _s:{}, contains:function(c){ return !!this._s[c]; },
+      add:function(c){ this._s[c]=1; }, remove:function(c){ delete this._s[c]; },
+      toggle:function(c,on){ if(on===undefined){ if(this._s[c]) delete this._s[c]; else this._s[c]=1; }
+        else { if(on) this._s[c]=1; else delete this._s[c]; } } },
+    setAttribute:function(k,v){ this[k]=v; }, getAttribute:function(k){ return this[k]; },
+    addEventListener:function(){ } };
+  return classes[id];
+}
+el('menuFullCalc'); el('menuFullCalcToggle'); el('mfcToggleLab'); el('mfcToggleSum');
+function q(id){ return el(id); }
+"""
+FOLD_TAIL = r"""
+el('menuFullTotalTx').textContent = '합계 1,240 THB';
+el('menuFullHomeTx').textContent = '약 49,000원';
+mfcFoldPaint();
+var r1 = [q('mfcToggleLab').textContent, q('mfcToggleSum').textContent, q('menuFullCalc').classList.contains('mfcFolded')];
+mfcFoldToggle();
+var r2 = [q('mfcToggleLab').textContent, q('mfcToggleSum').textContent, q('menuFullCalc').classList.contains('mfcFolded'), store['jb_mfc_folded']];
+mfcFoldToggle();
+var r3 = [q('mfcToggleLab').textContent, q('mfcToggleSum').textContent, q('menuFullCalc').classList.contains('mfcFolded'), store['jb_mfc_folded']];
+JSON.stringify([r1, r2, r3]);
+"""
+try:
+    c2 = quickjs.Context()
+    c2.eval(FOLD_PRE + func_src(html, 'mfcFoldGet') + func_src(html, 'mfcFoldSet')
+            + func_src(html, 'mfcFoldPaint') + func_src(html, 'mfcFoldToggle') + FOLD_TAIL)
+    import json as _json
+    rr = _json.loads(c2.eval('JSON.stringify([r1, r2, r3])'))
+    check('run: 처음엔 펼침 (요약 숨김)', rr[0][2] is False and rr[0][1] == '')
+    check('run: 누르면 접히고 금액 한 줄이 남는다',
+          rr[1][2] is True and rr[1][1].startswith('합계 1,240 THB'), rr[1][1])
+    check('run: 접힘을 기억한다 (jb_mfc_folded=1)', rr[1][3] == '1')
+    check('run: 다시 누르면 펴지고 기억도 바뀐다',
+          rr[2][2] is False and rr[2][3] == '0' and rr[2][0].startswith('▾'))
+except Exception as e:                          # noqa: BLE001
+    check('run: 접기/펴기 실행', False, str(e)[:120])
+
 print('\n[④ 버전 · 공지 · 파일]')
 check('versionCode 196', re.search(r'versionCode\s*=\s*196\b', GRADLE_TXT) is not None)
 check('versionName "1.9.6"', 'versionName = "1.9.6"' in GRADLE_TXT)
