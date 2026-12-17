@@ -2693,6 +2693,112 @@ window.addEventListener('unhandledrejection', function(e){
   html[data-theme="dark"] #v186Diff{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
   html[data-theme="dark"] #v186AskInput{background:#171a1f;color:#e2e8f0;border-color:rgba(255,255,255,.14)}
   html[data-theme="dark"] #v186AskAns{background:rgba(255,255,255,.06);color:#e2e8f0}
+
+  /* ==== v193 css — 메뉴판·영수증 원스톱 · 숙소 · 택시 · 지출 개편 ====
+     준 요청(2026-12-18)
+       ① 메뉴판 위·아래 여백 정리 (제목줄 · 목록 · 아래 버튼줄이 딱 붙지 않게)
+       ② 사진에 없어도 자주 시키는 것(물·음료수·맥주·얼음) 빠른 담기 칸
+       ③ 주문서 전체화면 — 현지 말 큰 글씨로 점원에게 보여 준다
+       ④ 영수증·바가지·숙소·항공권 사진 AI 진행 링 자리와 '다시 사진을 넣어 주세요' 안내
+       ⑤ 지출 장부 날짜 묶음 (날짜 머리 + 일별 합계)
+       ⑥ 숙소 '전날과 같은 숙소' · 택시 '호텔로 돌아가기' · 사진 번역 저장 줄 */
+  #menuFullHead{padding:calc(8px + env(safe-area-inset-top)) 12px 7px}
+  #menuFullScroll{padding:10px 12px 14px}
+  #menuFullBar{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  #menuFullSaveWrap{padding:6px 12px 0}
+  #menuFullOpts{margin:10px 0 2px}
+  #menuFullNote{margin:4px 0 2px}
+  #v193QuickWrap{margin:10px 0 2px}
+  #v193Quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .v193q{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--line);
+    border-radius:14px;background:var(--card)}
+  .v193q.on{border-color:#16a34a;background:rgba(22,163,74,.10)}
+  .v193qname{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+    border:0;background:transparent;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;padding:0}
+  .v193qname b{font-size:15px;font-weight:900;line-height:1.2}
+  .v193qname i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.2;overflow-wrap:anywhere}
+  .v193qq{flex:0 0 auto;display:flex;align-items:center;gap:3px}
+  .v193qq button{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:17px;font-weight:900;line-height:1;cursor:pointer}
+  .v193qq .n{min-width:16px;text-align:center;font-size:14px;font-weight:900}
+  .v193qhint{margin:0 0 6px;font-size:11.5px;font-weight:700;line-height:1.35;color:var(--sub)}
+  #v193OrderCard{position:fixed;inset:0;z-index:1345;display:flex;flex-direction:column;
+    width:100vw;height:100vh;height:100dvh;margin:0;padding:0;border-radius:0;
+    background:var(--bg);color:var(--ink);font-family:inherit;overflow:hidden}
+  #v193OrderCard[hidden]{display:none}
+  #v193OrderHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);
+    padding:calc(9px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+  #v193OrderTitle{flex:1 1 auto;min-width:0;margin:0;font-size:18px;font-weight:900;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v193OrderClose{flex:0 0 auto;min-height:42px;padding:0 13px;border:1.5px solid var(--accent);
+    border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;
+    font-weight:900;cursor:pointer}
+  #v193OrderScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+  #v193OrderIntro{margin:0 0 8px;font-size:13px;font-weight:800;line-height:1.4;color:var(--sub)}
+  #v193OrderList{list-style:none;margin:0;padding:0}
+  #v193OrderList li{display:flex;align-items:flex-start;gap:9px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  #v193OrderList li:last-child{border-bottom:0}
+  .v193ol-n{flex:1 1 auto;min-width:0}
+  .v193ol-n b{display:block;font-size:21px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+  .v193ol-n i{display:block;margin-top:2px;font-style:normal;font-size:13px;font-weight:700;color:var(--sub)}
+  .v193ol-q{flex:0 0 auto;font-size:19px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  #v193OrderTotal{margin:12px 0 0;padding:12px;border:1.5px solid #16a34a;border-radius:14px;
+    background:rgba(22,163,74,.08);font-size:17px;font-weight:900;line-height:1.45;white-space:pre-wrap}
+  #v193OrderOpts{margin:8px 0 0;font-size:13px;font-weight:800;line-height:1.4;color:#15803d;white-space:pre-wrap}
+  #v193OrderBar{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;background:var(--card);
+    border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  #v193OrderBar button{flex:1 1 44%;min-width:0;min-height:52px;padding:8px 6px;border:1px solid var(--line);
+    border-radius:14px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;
+    font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #v193OrderBar #v193OrderBigBtn{border-color:#16a34a;background:#16a34a;color:#fff}
+  #v193OrderBar #v193OrderReceiptBtn{border-color:#7c3aed;background:rgba(124,58,237,.12);color:#6d28d9}
+  #v186RcpRing,#ripoffRing,#v171StayRing,#v173TicketRing,#v173PassRing,#v171EntryRing{margin:6px 0 8px}
+  .v193retry{margin:6px 0 0;padding:9px 11px;border:1.5px dashed #b45309;border-radius:12px;
+    background:rgba(180,83,9,.08);color:#92400e;font-size:12.5px;font-weight:900;line-height:1.4}
+  .v193retry[hidden]{display:none}
+  .v193halfrow{display:flex;gap:8px;margin:6px 0 0}
+  .v193halfrow button{flex:1 1 0;min-width:0;min-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ⑬ 등록·저장 뒤 호텔 이름은 크게 — '직접 입력 / 수정' 단추 바로 위 */
+  #v193StayNameBig{font-size:23px;font-weight:900;line-height:1.25;color:var(--ink);margin:8px 0 6px;
+    letter-spacing:-.4px;overflow-wrap:anywhere}
+  #v193StayNameBig[hidden]{display:none}
+  #v193FlowBar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
+  #v193FlowBar button{min-height:44px;padding:6px 3px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);color:var(--sub);font-family:inherit;font-size:11.5px;font-weight:900;
+    line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  #v193FlowBar button.on{border-color:#16a34a;background:rgba(22,163,74,.12);color:#15803d}
+  .jbledgerday{display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding:7px 10px;
+    border-radius:12px;background:var(--soft);font-size:13px;font-weight:900;color:var(--accent-ink)}
+  .jbledgerday .jbledgerdayn{flex:1 1 auto;min-width:0}
+  .jbledgerday .jbledgerdaysum{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#15803d;white-space:nowrap}
+  .jbledgerday:first-child{margin-top:2px}
+  #v193PrevStayBtn{width:100%;margin:0 0 8px}
+  #v193PrevStayBtn[hidden]{display:none}
+  #v193TaxiHotelList{display:grid;gap:7px;margin:8px 0 10px}
+  #v193TaxiHotelList[hidden]{display:none}
+  #v193TaxiHotelList button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;
+    padding:9px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);
+    color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+  #v193TaxiHotelList button:active{filter:brightness(.95)}
+  #v193TaxiHotelList b{font-size:13px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  #taxiShotRow{gap:8px}
+  #taxiShotBtn{flex:1 1 0;min-width:0}
+  #v193TaxiHotelBtn{flex:0 0 auto;min-height:48px;padding:8px 12px;border:1.5px solid #0ea5e9;
+    border-radius:13px;background:rgba(14,165,233,.12);color:#0369a1;font-family:inherit;
+    font-size:13px;font-weight:900;white-space:nowrap;cursor:pointer}
+  #v193PhotoSaveBtn{width:100%;min-height:50px;font-size:13.5px}
+  #v193PhotoSaveBtn[hidden]{display:none}
+  #photoSaveBtn{width:auto;min-width:44px;padding:0 11px;font-size:13px;white-space:nowrap}
+  #v193EntryTicketLine{margin:4px 0 8px;font-size:12.5px;font-weight:800;line-height:1.45;
+    color:var(--sub);overflow-wrap:anywhere}
+  #v193EntryTicketLine b{color:var(--accent-ink)}
+  #v193EntryTicketTag{font-size:11px;font-weight:900;color:#15803d}
+  #v193EntryUpload[hidden]{display:none}
+  .v171entrythumbbtn{flex:0 0 auto;width:62px;height:62px;padding:0;border:1px solid var(--line);
+    border-radius:10px;background:#000;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .v171entrythumbbtn img{width:100%;height:100%;object-fit:cover;display:block}
+  .v171entrythumbbtn span{font-size:22px;color:#fff}
+  /* ==== /v193 css ==== */
 </style>
 </head>
 <body>
@@ -2916,6 +3022,12 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
       </div>
       <div class="photofoot" id="photoFoot">
+        <!-- ==== v193 ⑦ 번역이 끝나면 크게 보이는 💾 번역 사진 저장 ====
+             준 요청(2026-12-18): "사진 위 번역을 사진첩에 저장하는 버튼이 너무 작고 안 보여"
+               · 번역이 끝난 뒤에만 나타나고, 누르면 v178PhotoSave 그대로 실행 -->
+        <div class="photofootrow" id="v193PhotoSaveRow">
+          <button type="button" id="v193PhotoSaveBtn" class="photopill primary" hidden>💾 번역 사진 저장</button>
+        </div>
         <!-- v179: 실시간 번역·부분번역 탭 제거 — 전체번역 하나로 단순화 (탭 바 없음) -->
         <div class="photofootrow">
           <button type="button" id="photoAgainBtn" class="photopill primary">📷 다시 찍기</button>
@@ -3006,7 +3118,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.7' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5, v166 에서 1.6.6, v189 에서 1.8.9, v190 에서 1.9.0, v191 에서 1.9.1, v192 에서 1.9.2 으로 올림) -->
+       · 'June bee Version 1.6.7' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5, v166 에서 1.6.6, v189 에서 1.8.9, v190 에서 1.9.0, v191 에서 1.9.1, v192 에서 1.9.2, v193 에서 1.9.3 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -3014,7 +3126,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.9.2</div>
+    <div class="footver">June bee Version 1.9.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3307,6 +3419,13 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <!-- ==== /v147 green ring ==== -->
     <div id="menuFullList"></div>
+    <!-- ==== v193 ② 사진에 없어도 자주 시키는 것 빠른 담기 — 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 ====
+         준 요청(2026-12-18): "메뉴판 사진에 물·음료수·맥주·얼음이 없어도 체크해서 주문할 수 있게"
+           · 누르면 그 자리에서 담기고(현지 말 이름 같이) − 수량 + 로 개수를 맞춘다 -->
+    <div id="v193QuickWrap">
+      <p class="v193qhint" id="v193QuickHint">사진에 없어도 자주 시키는 건 여기서 바로 담아요</p>
+      <div id="v193Quick"></div>
+    </div>
     <div id="menuFullOpts"></div>
     <div id="menuFullOptTx" hidden></div>
     <p id="menuFullNote"></p>
@@ -3329,12 +3448,37 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="menuFullSaveBtn">💾 이 내역 저장</button>
   </div>
   <div id="menuFullBar">
-    <button type="button" id="menuFullOrderBtn">📋 주문표 크게 보기</button>
+    <button type="button" id="menuFullOrderBtn">✅ 주문하기</button>
     <button type="button" id="menuFullRetakeBtn">📷 다시 찍기</button>
     <button type="button" id="menuFullCloseBtn">✕ 닫기</button>
   </div>
 </div>
 <!-- ==== /v142 🍽️ 메뉴 번역판 전체화면 ==== -->
+
+<!-- ==== v193 ③ 주문서 전체화면 — 체크한 메뉴를 현지 말 큰 글씨로 한 장에 보여 준다 ====
+     준 요청(2026-12-18): "주문하기 누르면 현지 말로 큰 화면에 보여 줘서 점원에게 보여 주게"
+       · 줄마다 = 현지 말 이름(21px 900) · 내 말 이름(13px) · ×수량
+       · 아래 = 결제 예상 금액(현지 통화 + 내 통화) · 켜 둔 옵션 현지어 문장
+       · 단추 = 📺 크게 보기(점원에게 들이미는 전체화면) · 🔊 읽기 · 🧾 영수증 찍기(영수증 → 지출 → 바가지 한 번에) · ✕ 닫기 -->
+<div id="v193OrderCard" hidden>
+  <div id="v193OrderHead">
+    <h3 id="v193OrderTitle">🍽️ 주문서</h3>
+    <button type="button" id="v193OrderClose">✕ 닫기</button>
+  </div>
+  <div id="v193OrderScroll">
+    <p id="v193OrderIntro">이 화면을 점원에게 보여 주세요</p>
+    <ul id="v193OrderList"></ul>
+    <p id="v193OrderTotal"></p>
+    <p id="v193OrderOpts" hidden></p>
+  </div>
+  <div id="v193OrderBar">
+    <button type="button" id="v193OrderBigBtn">📺 크게 보기</button>
+    <button type="button" id="v193OrderSpeakBtn">🔊 읽어 주기</button>
+    <button type="button" id="v193OrderReceiptBtn">🧾 영수증 찍기</button>
+    <button type="button" id="v193OrderBackBtn">← 메뉴로 돌아가기</button>
+  </div>
+</div>
+<!-- ==== /v193 ③ 주문서 전체화면 ==== -->
 
 <!-- ==== v145 🎥 라이브 전체화면 카메라 — 카메라 화면 위에 바탕 없는 흰 글씨 설명 ====
      준 요청(2026-12-16): "라이브 실행하면 카메라가 전체화면으로 바뀌었으면 좋겠어. 맨 아래 이 화면 설명해 주게 버튼 넣고,
@@ -3456,6 +3600,12 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <input type="file" id="ripoffCamInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="ripoffAlbumInput" accept="image/*" hidden>
+    <!-- ==== v193 ④ 가격표·물건 사진을 읽는 동안 초록 링 + 못 읽었을 때 '다시 사진을 넣어 주세요' ==== -->
+    <div class="aiRing" id="ripoffRing" hidden aria-live="polite">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="ripoffRingFg" cx="22" cy="22" r="18"></circle></svg>
+      <span class="rgTx" id="ripoffRingTx" data-cap="💸 가격을 보고 있어요">💸 가격을 보고 있어요 · 0%</span>
+    </div>
+    <p class="v193retry" id="ripoffRetry" hidden>다시 사진을 넣어 주세요</p>
     <img id="ripoffImg" alt="고른 물건·가격표" hidden>
     <div id="ripoffAskRow">
       <input id="ripoffText" type="text" placeholder="예: 망고 한 봉지 120밧" autocomplete="off">
@@ -3487,9 +3637,23 @@ window.addEventListener('unhandledrejection', function(e){
       <input type="file" id="v186RcpCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="v186RcpAlbumInput" accept="image/*" hidden>
       <img id="v186RcpImg" alt="" hidden>
+      <!-- ==== v193 ④ 영수증을 읽는 동안 초록 링 + 못 읽었을 때 '다시 사진을 넣어 주세요' ==== -->
+      <div class="aiRing" id="v186RcpRing" hidden aria-live="polite">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v186RcpRingFg" cx="22" cy="22" r="18"></circle></svg>
+        <span class="rgTx" id="v186RcpRingTx" data-cap="🧾 영수증을 읽고 있어요">🧾 영수증을 읽고 있어요 · 0%</span>
+      </div>
+      <p class="v193retry" id="v186RcpRetry" hidden>다시 사진을 넣어 주세요</p>
       <p id="v186RcpBusy" hidden>🧾 영수증을 읽고 있어요…</p>
     </div>
     <button type="button" id="v186CheckBtn">🔎 주문 메뉴와 영수증 대조하기</button>
+    <!-- ==== v193 ④ 한 번에 흐름 — ① 메뉴 → ② 영수증 → ③ 지출 → ④ 바가지 판정 ====
+         누르면 그 자리로 바로 간다 (창을 닫았다 다시 열지 않는다) -->
+    <div id="v193FlowBar">
+      <button type="button" id="v193FlowMenu">① 🍽️ 메뉴</button>
+      <button type="button" id="v193FlowRcp">② 🧾 영수증</button>
+      <button type="button" id="v193FlowExpense">③ 🧾 지출</button>
+      <button type="button" id="v193FlowRipoff">④ 💸 판정</button>
+    </div>
     <div id="v186Result" hidden>
       <div id="v186Verdict" hidden></div>
       <div id="v186Diff" hidden></div>
@@ -3755,8 +3919,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.9.2) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.9.2</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.9.3) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.9.3</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -3849,13 +4013,47 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="p168cardhead" id="vaultEntryDocsHead">🛂 입국신고서 QR · 문서 저장</div>
       <input type="file" id="vaultEntryDocInput" accept="image/*" hidden>
       <input type="file" id="vaultEntryDocCam" accept="image/*" capture="environment" hidden>
+      <!-- ==== v193 ⑪ 서류가 저장되면 올리기 칸은 접힌다 — ▾ QR · 문서 올리기 로 다시 펼침 ====
+           준 요청(2026-12-18): "QR 저장되면 아래 올리기 칸은 접어서 화면 깔끔하게, 작은 미리보기는 누르면 크게" -->
+      <button type="button" class="v176fold on" id="v193EntryUploadToggle" aria-expanded="true" aria-controls="v193EntryUpload"><span class="v176foldArrow" aria-hidden="true">▾</span><span id="v193EntryUploadTx">QR · 문서 올리기</span></button>
+      <div id="v193EntryUpload">
       <button type="button" class="p168primary" id="vaultEntryDocPickBtn">📷/🖼️ QR·문서 올리기</button>
       <div class="p168btnrow">
         <button type="button" class="p168ghost" id="vaultEntryDocCamBtn">📷 QR·문서 바로 찍기</button>
         <button type="button" class="p168ghost" id="entryViewerBtn">🪪 입국·체크인 서류 한 번에 보기</button>
       </div>
       <p class="p168tip" id="vaultEntryDocNote">QR 캡처나 문서를 올리면 AI가 제목·메모를 자동으로 알아봐요</p>
+      </div>
+      <!-- ==== v193 ④ QR·문서를 읽는 동안 초록 링 + 못 읽었을 때 안내 (접힘과 상관없이 보인다) ==== -->
+      <div class="aiRing" id="v171EntryRing" hidden aria-live="polite">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v171EntryRingFg" cx="22" cy="22" r="18"></circle></svg>
+        <span class="rgTx" id="v171EntryRingTx" data-cap="🛂 QR·문서를 읽고 있어요">🛂 QR·문서를 읽고 있어요 · 0%</span>
+      </div>
+      <p class="p168tip v193retry" id="v193EntryRetry" hidden>다시 사진을 넣어 주세요</p>
       <div id="vaultEntryDocsList"></div>
+    </div>
+    <!-- ==== v193 ⑩ ✈️ 항공권 등록·확인 — 전자입국신고 창을 닫지 않고 여기서 바로 ====
+         준 요청(2026-12-18): "입국신고서 작성하다가 항공권 등록·확인하려고 창을 닫았다 열지 않게"
+           · 사진 한 장(종이 항공권·E-티켓) → AI 가 편명·날짜·구간을 읽어 금고(#vaultCardTicket)와 같이 저장
+           · 편명·날짜·출발·도착을 직접 넣고 저장해도 같은 곳에 들어간다 (한 생짜 저장소) -->
+    <div class="p168card" id="v193EntryTicketCard">
+      <div class="p168cardhead">✈️ 항공권 등록·확인 <span id="v193EntryTicketTag"></span></div>
+      <p id="v193EntryTicketLine">아직 없어요 · 사진 한 장이면 편명·날짜·구간을 읽어 저장해요</p>
+      <input type="file" id="v193EntryTicketCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="v193EntryTicketPick" accept="image/*" hidden>
+      <div class="p168btnrow">
+        <button type="button" class="p168ghost" id="v193EntryTicketCamBtn">📷 항공권 사진</button>
+        <button type="button" class="p168ghost" id="v193EntryTicketPickBtn">🖼️ E-티켓</button>
+      </div>
+      <div class="p168field2">
+        <input id="v193EntryFlight" type="text" autocomplete="off" placeholder="편명 (예: TG657)" aria-label="편명">
+        <input id="v193EntryFlightDate" type="date" aria-label="탑승 날짜">
+      </div>
+      <div class="p168field2">
+        <input id="v193EntryFrom" type="text" autocomplete="off" placeholder="출발 (예: ICN 인천)" aria-label="출발">
+        <input id="v193EntryTo" type="text" autocomplete="off" placeholder="도착 (예: BKK 방콕)" aria-label="도착">
+      </div>
+      <button type="button" class="p168primary" id="v193EntryTicketSave">💾 항공권 저장</button>
     </div>
   </div>
   <div class="p168bar"><button type="button" id="entryCloseBtn">✕ 닫기</button></div>
@@ -3874,6 +4072,11 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- ==== v173 🎫 항공권(E-티켓) — 종이 항공권 촬영 / E-티켓 불러오기 · AI 가 편명·날짜·구간을 읽는다 ==== -->
     <div class="p168card" id="vaultCardTicket">
       <div class="p168cardhead" id="vaultEticketHead">🎫 항공권 등록</div>
+      <!-- ==== v193 ⑫ 항공권 칸은 기본으로 접어 둔다 — 열면 숙소 칸이 맨 위에 바로 보인다 ====
+           ▾ ✈️ 항공권 등록 · 보기 를 누르면 펼쳐지고, 접힌 채로도 저장된 편명이 한 줄로 보인다 -->
+      <button type="button" class="v176fold" id="v193TicketFold" aria-expanded="false" aria-controls="v193TicketBody"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx" id="v193TicketFoldTx">✈️ 항공권 등록 · 보기</span></button>
+      <p class="p168tip" id="v193TicketFoldLine">아직 없어요 · 펼쳐서 사진 한 장으로 등록해요</p>
+      <div id="v193TicketBody" hidden>
       <div class="p169imgrow">
         <img id="vaultEticketImg" class="p169thumb" alt="항공권" hidden>
         <div class="p169imgmeta" id="vaultEticketNote">아직 없어요 · 폰 안에만 저장돼요</div>
@@ -3888,6 +4091,12 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="v176fold" id="v176TicketFold" aria-expanded="false" aria-controls="v176TicketForm"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx" id="v176TicketFoldTx">직접 입력 / 수정</span></button>
       <div id="v176TicketForm" class="v176foldbody" hidden>
       <p class="p168tip" id="v173TicketAiNote">✈️ 사진에서 편명·날짜·출발·도착을 읽어 적어 둬요 · 못 읽으면 직접 적어도 돼요</p>
+      <!-- ==== v193 ④ 항공권 사진을 읽는 동안 초록 링 + 못 읽었을 때 안내 ==== -->
+      <div class="aiRing" id="v173TicketRing" hidden aria-live="polite">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v173TicketRingFg" cx="22" cy="22" r="18"></circle></svg>
+        <span class="rgTx" id="v173TicketRingTx" data-cap="✈️ 항공권을 읽고 있어요">✈️ 항공권을 읽고 있어요 · 0%</span>
+      </div>
+      <p class="p168tip v193retry" id="v173TicketRetry" hidden>다시 사진을 넣어 주세요</p>
       <div class="p168field"><input id="v173TicketNo" type="text" autocomplete="off" placeholder="편명 (예: TG657)"></div>
       <div class="p168field"><input id="v173TicketDate" type="date" aria-label="탑승 날짜"></div>
       <div class="p168field2">
@@ -3898,6 +4107,7 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="p168btnrow">
         <button type="button" class="p168ghost" id="vaultEticketViewBtn">🔍 크게 보기</button>
         <button type="button" class="p168ghost" id="vaultEticketDelBtn">🗑️ 삭제</button>
+      </div>
       </div>
       </div>
     </div>
@@ -3913,15 +4123,25 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" class="v176copy v176copyall" id="v176CopyAll">📋 전체</button>
       </div>
       <div class="p169form">
+        <!-- ==== v193 ⑥ '📋 전날과 같은 숙소' — 2일차부터 보인다 (전날 이름·주소·전화를 그대로) ==== -->
+        <button type="button" class="p168ghost" id="v193PrevStayBtn" hidden>📋 전날과 같은 숙소</button>
         <!-- v178: 📷 사진 등록(반) · 🖼️ 바우처 사진(반) — 한 줄에 반반 -->
         <div class="p168btnrow v178halfrow" id="v178StayPhotoRow">
           <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록</button>
           <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
         </div>
         <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
+        <!-- ==== v193 ④ 숙소 사진을 읽는 동안 초록 링 + 못 읽었을 때 '다시 사진을 넣어 주세요' ==== -->
+        <div class="aiRing" id="v171StayRing" hidden aria-live="polite">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v171StayRingFg" cx="22" cy="22" r="18"></circle></svg>
+          <span class="rgTx" id="v171StayRingTx" data-cap="🏨 숙소 정보를 읽고 있어요">🏨 숙소 정보를 읽고 있어요 · 0%</span>
+        </div>
+        <p class="p168tip v193retry" id="v193StayRetry" hidden>다시 사진을 넣어 주세요</p>
         <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
         <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
         <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
+        <!-- ==== v193 ⑬ 등록·저장이 끝나면 호텔 이름을 크게 — '직접 입력 / 수정' 단추 바로 위 ==== -->
+        <div class="p169hname" id="v193StayNameBig" hidden></div>
         <!-- ==== v176 🏨 직접 입력칸은 접어 둔다 — ▾ 를 누르거나 바우처 사진을 올리면 펄쳐진다 ==== -->
         <button type="button" class="v176fold" id="v176HotelFold" aria-expanded="false" aria-controls="v176HotelForm"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx" id="v176HotelFoldTx">직접 입력 / 수정</span></button>
         <div id="v176HotelForm" class="v176foldbody" hidden>
@@ -4081,6 +4301,12 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" class="p168ghost" id="vaultPassportPickBtn">🖼️ 사진 불러오기</button>
       </div>
       <p class="p168tip" id="vaultPassAiNote">📷 사진 한 장이면 AI가 여권 정보를 읽어 아래 칸을 채워요 · 못 읽으면 직접 적어도 돼요</p>
+      <!-- ==== v193 ④ 여권 사진을 읽는 동안 초록 링 + 못 읽었을 때 안내 ==== -->
+      <div class="aiRing" id="v173PassRing" hidden aria-live="polite">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v173PassRingFg" cx="22" cy="22" r="18"></circle></svg>
+        <span class="rgTx" id="v173PassRingTx" data-cap="🪪 여권 정보를 읽고 있어요">🪪 여권 정보를 읽고 있어요 · 0%</span>
+      </div>
+      <p class="p168tip v193retry" id="v173PassRetry" hidden>다시 사진을 넣어 주세요</p>
       <div class="p169form">
         <div class="p168field"><input id="vaultPassName" type="text" autocomplete="off" placeholder="영문 성명 (예: WON JUNSEONG)"></div>
         <div class="p168field"><input id="vaultPassNo" type="text" autocomplete="off" placeholder="여권번호 (예: M12345678)"></div>
@@ -4100,8 +4326,16 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="p168card">
       <div class="p168cardhead">🛂 전자입국신고 · 🏨 숙소 · 항공권</div>
       <p class="p168tip">전자입국신고는 🛂 전자입국신고에서, 항공권·일자별 숙소는 숙소 · 항공권에서 관리해요</p>
-      <button type="button" class="p168primary" id="vaultGoEntryBtn">🛂 전자입국신고 · 서류 열기</button>
-      <button type="button" class="p168ghost" id="vaultGoStayBtn" style="width:100%">🏨 숙소 · 항공권 열기</button>
+      <!-- ==== v193 ⑭ 반반 단추 — 왼쪽 = 열기, 오른쪽 = 바로가기 ====
+           준 요청(2026-12-18): "전자입국 서류 열기 / 항공권 열기를 반씩 두고, 옆에 서류 바로가기 · 숙소 바로가기를" -->
+      <div class="p168btnrow v193halfrow">
+        <button type="button" class="p168primary" id="vaultGoEntryBtn">🛂 전자입국 서류 열기</button>
+        <button type="button" class="p168ghost" id="vaultGoEntryDocsBtn">🛂 서류 바로가기</button>
+      </div>
+      <div class="p168btnrow v193halfrow">
+        <button type="button" class="p168primary" id="vaultGoTicketBtn">🎫 항공권 열기</button>
+        <button type="button" class="p168ghost" id="vaultGoStayBtn">🏨 숙소 바로가기</button>
+      </div>
     </div>
   </div>
   <div class="p168bar"><button type="button" id="vaultCloseBtn">✕ 닫기</button></div>
@@ -4328,7 +4562,10 @@ window.addEventListener('unhandledrejection', function(e){
     <div id="taxiApps"></div>
     <div id="taxiShotRow">
       <button type="button" id="taxiShotBtn">📸 예약 캡처 · 호텔 사진 불러오기</button>
+      <!-- ==== v193 ⑨ 🏨 호텔로 돌아가기 — 저장해 둔 1일차·2일차… 숙소를 골라 바로 목적지로 ==== -->
+      <button type="button" id="v193TaxiHotelBtn">🏨 호텔로 돌아가기</button>
     </div>
+    <div id="v193TaxiHotelList" hidden></div>
     <!-- ==== v164 예약 캡처를 읽는 동안 초록 동그라미 (사진 미리보기 바로 위) ====
          준 요청(2026-12-16): "택시 예약 캡처 읽을 때도 카메라·앨범처럼 초록 진행 링 보여 줘"
            · 끊긴 인터넷이면 링을 멈추고 📡 인터넷 연결을 확인해 주세요 (7개 국어) ==== -->
@@ -5368,7 +5605,7 @@ window.addEventListener('unhandledrejection', function(e){
     camHandle:{ko:'📷 카메라', en:'📷 Camera', ja:'📷 カメラ', zh:'📷 相机', th:'📷 กล้อง', vi:'📷 Máy ảnh', es:'📷 Cámara'},
     noticeTitle:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     noticeClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    noticeBody:{ko:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 업데이트</b><span class="ntx">🎙️ 자동모드에서 마이크가 켜졌다 꺼졌다 하며 ‘띠리띡’ 소리가 계속 나던 문제 수정(무음 판정을 이어 듣기로 길게 — 문장 끝은 화면 대기속도 타이머가 정해요) · 🔒 켜놓기를 누른 직후 지난 문장이 새 말 앞에 붙던 문제 수정(‘기원 여기’) · 🔊 읽는 중에 마이크를 누르면 읽던 소리의 꼬리(‘I love’)가 입력칸에 적히던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v191 업데이트</b><span class="ntx">🎙️ 자동모드를 켠 채 여행 비서로 넘어가면 자동모드가 바로 꺼지고 마이크·비프음도 함께 멈춰요 · 🔇 자동모드에서 소리가 음소거됐다 켜졌다 반복하던 현상 수정(음량을 건드리지 않아요)</span></div><b class="nttl">✨ June bee v185 업데이트</b><span class="ntx">🛫 공항 혼잡도 · 내 등록한 항공권(출발·리턴)이나 편명을 넣으면 <b>출발 공항(출국)</b>과 <b>도착 공항(입국)</b> 두 칸이 ±30분·±1시간 안에 도착·출발하는 항공편 수로 혼잡도를 바로 보여 줘요 (🟢 한산 · 🟡 보통 · 🔴 혼잡) · 추천 공항 도착 시각(2시간·2시간 30분·3시간 전)과 예상 출국수속·입국심사 대기까지 · 아래 칸에서 공항 코드를 직접 넣어 조회도 돼요 | 🐝 위젯 미니 번역 팝업 안에서 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 눌러 언어를 바로 바꾸고 ⇄ 로 맞바꿀 수 있어요 · 아래 📸 카메라 번역 버튼으로 앱을 열지 않고 바로 카메라 번역 | 🫧 플로팅 아이콘을 꾹 눌러 끄면 화면을 옮겼다 돌아와도 다시 살아나지 않아요 (앱에서 직접 켜면 다시 떠요)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 업데이트</b><span class="ntx">🐝 PRO 플로팅 토글을 맨 위 공지(📢) 바로 앞으로 — 번역기 첫 화면 왼쪽 아래에 떠 있던 동그란 버튼을 헤더로 옮기고, 다른 앱 위에 뜨는 플로팅 아이콘과 같은 벌 모양 PRO 동그라미로 바꿨어요 · 누를 때마다 켜짐/꺼짐 (켜짐 노란색 · 꺼짐 회색) · 🧳 여행 비서는 오른쪽으로 밀었을 때만 닫혀요(아래로 밀어 닫기 제거) · 비서 맨 위에 🎥 라이브 · 🛫 공항 혼잡도 · 🪪 입국심사 한꺼번에 보기를 큰 카드로 나란히, 나머지 버튼은 빈 칸 없이 2×2 로 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v178 업데이트</b><span class="ntx">📷 카메라·앨범 번역을 번역기 첫 화면(자주 쓰는 말 위)으로 · 사진 위에 원문 자리 그대로 번역을 얹고 💾 저장 | 왼쪽 책갈피(대화·대중교통)는 번역 결과 옆으로 · 오른쪽 비서 책갈피는 얇게 잡아서 왼쪽으로 밀어 열기 · 열린 창은 좌우로 밀면 닫힘 | 핸드폰 뒤로 가기로 창만 닫기(앱은 안 꺼짐) | ⛈️ 비 예보 30분 전에 뜨고 비가 오면 사라지는 아이콘 · 누르면 🏨 호텔로 / 🍽️ 식당 카페로 | 🫧 플로팅 대기 아이콘 PRO · 첫 화면에서 켜고 끄기 · 자동 대화 모드에서 지금 차례 언어 버튼 두근두근</span></div><div class="ncard"><b class="nttl">✨ June bee v177 업데이트</b><span class="ntx">🎙️ 자동 대화 모드 — 무음 5초마다 나던 비프음 제거 · 5분 동안 말이 없으면 자동으로 꺼짐 · 여행비서·설정·낙서장·다른 앱으로 가면 멈추고 돌아오면 다시 켜짐 | 🎤 누르고 말하기는 손을 떼면 바로 꺼짐(짧게 탭해도 안 남음) | 🔊 읽어 준 목소리를 마이크가 다시 먹어 두 번 말하던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v176 업데이트</b><span class="ntx">🛂 입국심사 사이트를 앱 안에서 열고 QR·PDF·화면을 자동 저장 · 🎫 항공권·🏨 숙소 입력칸은 ▾ 직접 입력으로 접기 · 📋 숙소 등록 안에서 호텔명·주소·전화 한 번에 복사 · 🍽️ 메뉴판·💸 바가지 판독기를 여행비서 맨 위로 · ✈️ 공항 혼잡도 아이콘 · 여행비서 버튼 카드 디자인</span></div><div class="ncard"><b class="nttl">✨ June bee v175 업데이트</b><span class="ntx">🔄 설정에서 시작 화면 전환(PRO) — 🎙️ 번역기 기본 ↔ 🧳 여행비서 기본 · 여행비서 화면의 🎙️ 번역기로 버튼 · 왼쪽 스와이프로도 번역기로 돌아와요</span></div><div class="ncard"><b class="nttl">✨ June bee v174 업데이트</b><span class="ntx">🧭 여행비서 첫 줄~4번 아이콘 정리 — ① 🪪 입국심사 한꺼번에 보기 ② 🛂 입국심사(전자입국신고서 사이트 + QR·문서 올리기) ③ 🏨 숙소·항공권(항공권 등록 · 일자별 숙소 등록) ④ 🚇 숙소 막차 | 🍽️ 주변 맛집 · 뷰어를 열면 빠진 서류를 알려 줘요</span></div><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선·거리·시간을 지도에 바로 · 🔒 서류 금고는 여권만(AI가 여권 정보 자동 인식) · 🛂 입국신고서 안 일자별 호텔(1·2·3일차 기본) · 🎫 종이 항공권 촬영 / E-티켓 불러오기</span></div><div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 update</b><span class="ntx">🎙️ fixed the mic turning on and off in auto dialog with ‘beep-beep’ chimes non-stop (silence is now judged as a long listen — the on-screen wait timer ends each sentence) · 🔒 tapping keep-listening no longer glues the previous sentence in front of your new words (‘기원 여기’) · 🔊 tapping the mic while a sentence is being read no longer types the tail of that reading (‘I love’) into the box</span></div><div class="ncard"><b class="nttl">✨ June bee v191 update</b><span class="ntx">🎙️ If you open the travel assistant with auto dialog on, it now turns off right away and the mic and beeps stop with it · 🔇 fixed the sound muting and unmuting over and over in auto dialog (the volume is no longer touched)</span></div><b class="nttl">✨ June bee v185 update</b><span class="ntx">🛫 Airport queues — with your saved ticket (outbound or return) or a flight number, two cards show <b>departure airport (outbound)</b> and <b>arrival airport (inbound)</b> traffic counted from flights arriving or leaving within ±30 min and ±1 hour (🟢 quiet · 🟡 moderate · 🔴 busy) · plus the recommended time to reach the airport (2, 2.5 or 3 hours before) and the expected security or immigration wait · you can also type any airport code below | 🐝 In the widget mini popup, tap 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ to change languages right there and ⇄ to swap · the 📸 camera translation button opens camera translation without the full app | 🫧 If you turn the floating bubble off by long-pressing it, it no longer comes back when you switch screens (turn it on in the app to bring it back)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 update</b><span class="ntx">🐝 The PRO floating toggle now sits at the top right before the notice 📢 — the round button that floated at the bottom left of the translator moved to the header and became a bee PRO circle like the bubble icon · tap to turn it on and off (yellow = on, gray = off) · the travel assistant now closes only when you swipe it to the right · its top row holds 🎥 live, 🛫 airport queues and 🪪 all entry docs as big cards, with the rest in tidy 2×2 groups</span></div><div class="ncard"><b class="nttl">✨ June bee v178 update</b><span class="ntx">📷 Camera and album translation moved to the first screen of the translator (above your phrases) · the translation is drawn in place on the photo with 💾 save | the left tabs (chat · transit) sit beside the result card, the thin assistant tab opens by dragging left, and every open page closes with a left or right swipe | the phone back button now closes the open page instead of the app | ⛈️ rain icon shows 30 minutes before rain and disappears when it starts · tap it for 🏨 To the hotel / 🍽️ Food or café | 🫧 floating bubble with PRO · on/off on the first screen · the language button of the current turn beats in auto dialog</span></div><div class="ncard"><b class="nttl">✨ June bee v177 update</b><span class="ntx">🎙️ Auto dialog — the beep every 5 quiet seconds is gone · turns itself off after 5 quiet minutes · pauses when you open the assistant, settings, notepad or another app and comes back when you return | 🎤 push to talk now always stops the moment you lift your finger (short taps no longer stay on) | 🔊 the mic no longer picks up its own reading and says everything twice</span></div><div class="ncard"><b class="nttl">✨ June bee v176 update</b><span class="ntx">🛂 Entry sites open inside the app and QR · PDF · screen captures are saved for you · 🎫 ticket and 🏨 hotel typing fields fold behind ▾ · 📋 copy hotel name, address and phone right inside the hotel card · 🍽️ menu photo and 💸 rip-off checker moved to the top of the assistant · ✈️ airport queue icon · softer card design for the assistant buttons</span></div><div class="ncard"><b class="nttl">✨ June bee v175 update</b><span class="ntx">🔄 Start screen switch in Settings (PRO) — 🎙️ Translator default ↔ 🧳 Travel assistant default · a 🎙️ To translator button on the assistant screen · swipe left to return to the translator</span></div><div class="ncard"><b class="nttl">✨ June bee v174 update</b><span class="ntx">🧭 Travel assistant first 4 icons — ① 🪪 All entry docs at once ② 🛂 Immigration (e-arrival sites + QR/doc upload) ③ 🏨 Hotel · ticket (ticket and day-by-day hotel registration) ④ 🚇 Last train | 🍽️ Nearby food · the full-screen viewer now tells you which documents are missing</span></div><b class="nttl">✨ June bee v173 update</b><span class="ntx">🚕 Taxi map — the route from today GPS path to the destination with distance and time on the map · 🔒 vault now holds only the passport (AI reads its details) · 🛂 hotels by day moved into the arrival card (day 1·2·3 by default) · 🎫 paper ticket photo or E-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 自動会話モードでマイクがオンオフを繰り返し「ピピッ」という音が鳴り続ける問題を修正（無音の判定を長い聞き取りに — 文の終わりは画面の待ち時間タイマーが決めます） · 🔒 聞きっぱなしを押した直後に前の文が新しい言葉の前についていた問題を修正（‘기원 여기’） · 🔊 読み上げ中にマイクを押すと読み上げの尻尾（‘I love’）が入力欄に入っていた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 修复自动对话模式中麦克风反复开关、「滴滴」提示音不停的问题（把静音判定改为长时间聆听 — 句子结束由画面的等待计时器决定） · 🔒 点按保持聆听后上一句会粘在新话前面（‘기원 여기’）的问题已修复 · 🔊 朗读中点麦克风会把朗读的尾音（‘I love’）写进输入框的问题已修复</span></div><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 自動会話モードを入れたまま旅行アシスタントへ移ると自動でオフになり、マイクとビープ音も一緒に止まります · 🔇 自動会話モードで音がミュートされたり戻ったりを繰り返していた問題を修正（音量には触れません）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO フローティング切り替えを上部のお知らせ(📢)のすぐ隣へ — 翻訳の最初の画面の左下に浮いていた丸ボタンをヘッダーへ移し、フローティングアイコンと同じ蜂の PRO 丸にしました · 押すたびにオン/オフ（オンは黄色・オフはグレー） · 旅行アシスタントは右へスワイプしたときだけ閉じます · アシスタントの一番上に 🎥 ライブ・🛫 空港混雑・🪪 入国審査を大きなカードで並べ、残りは 2×2 に整理</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 カメラ・アルバム翻訳を翻訳の最初の画面（よく使う言葉の上）へ · 写真の元の位置にそのまま翻訳をのせて 💾 保存 | 左タブ（会話・公共交通）は結果カードの横へ、右の薄い助手タブはつかんで左へスライドで開く、開いた画面は左右スワイプで閉じる | スマホの戻るボタンは画面だけ閉じる（アプリは終了しない） | ⛈️ 雨の30分前に出て雨が降り始めると消えるアイコン · 押すと 🏨 ホテルへ / 🍽️ 食事・カフェへ | 🫧 フローティングアイコン PRO · 最初の画面でオン/オフ · 自動会話モードでは今の番の言語ボタンが鼓動</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自動会話モード — 無音5秒ごとに出ていたビープ音をなくしました · 5分話さないと自動でオフ · 旅行アシスタント・設定・落書き帳・他のアプリに移ると止まり、戻るとまたオン | 🎤 押して話すは指を離すと必ず止まります（短いタップでも残りません） | 🔊 読み上げた声をマイクが拾って二度話していた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入国審査サイトをアプリ内で開き、QR・PDF・画面を自動保存 · 🎫 航空券・🏨 宿の入力欄は ▾ で折りたたみ · 📋 宿カード内でホテル名・住所・電話をコピー · 🍽️ メニュー撮影と 💸 ぼったくり判定を旅行アシスタントの一番上へ · ✈️ 空港混雑アイコン · アシスタントのボタンをカードデザインに</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 設定で起動画面を切り替え（PRO）— 🎙️ 翻訳を既定 ↔ 🧳 旅行アシスタントを既定 · アシスタント画面の 🎙️ 翻訳へボタン · 左スワイプでも翻訳へ戻れます</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行アシスタントの最初の4アイコンを整理 — ① 🪪 入国審査をまとめて見る ② 🛂 入国審査（電子入国カードサイト + QR・書類アップロード） ③ 🏨 宿・航空券（航空券登録・日別の宿登録） ④ 🚇 宿の終電 | 🍽️ 近くのグルメ · ビューアに足りない書類を知らせます</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 タクシーの地図 — 今日の足取りから目的地までの経路線・距離・時間を地図に表示 · 🔒 書類金庫はパスポートだけ（AIが情報を読み取り） · 🛂 日別ホテルは入国カード内へ（1・2・3日目が基本） · 🎫 紙の航空券撮影／Eチケット読み込み</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 开着自动对话模式进入旅行助手时，现在会立刻关闭，麦克风和提示音也一起停止 · 🔇 修复自动对话模式中声音反复静音又恢复的问题（不再改动音量）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO 悬浮开关移到顶部通知(📢)旁边 — 翻译首页左下角浮着的圆形按钮移到顶栏，改成与悬浮图标相同的蜜蜂 PRO 圆形 · 点一下开、再点一下关（开为黄色 · 关为灰色） · 旅行助手只在向右滑动时关闭 · 助手顶部将 🎥 直播、🛫 机场拥堵、🪪 入境文件并排成大卡片，其余按钮整理为 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 相机·相册翻译移到翻译首页（常用语上方）· 在原文字位置直接叠上译文并可 💾 保存 | 左侧标签（对话·公共交通）移到结果卡片旁，右侧细助手标签需按住向左滑动打开，打开的页面左右滑动即可关闭 | 手机返回键只关掉打开的页面（不会退出应用）| ⛈️ 下雨前30分钟出现、开始下雨就消失的图标 · 点击可选 🏨 去酒店 / 🍽️ 去餐厅或咖啡店 | 🫧 悬浮图标 PRO · 首页可开关 · 自动对话模式中当前轮到的语言按钮会跳动</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自动对话模式 — 去掉每5秒静音后出现的提示音 · 5分钟没说话自动关闭 · 进入旅行助手、设置、记事板或其他应用时暂停，回来后自动开启 | 🎤 按住说话松手就停（轻点也不会一直开着） | 🔊 修复麦克风把读出的声音再听一遍、说两遍的问题</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入境网站应用内打开，QR·PDF·画面自动保存 · 🎫 机票·🏨 住宿输入栏用 ▾ 折叠 · 📋 住宿卡片内一键复制酒店名·地址·电话 · 🍽️ 拍菜单与 💸 宰客判断移到旅行助手最上方 · ✈️ 机场拥堵图标 · 助手按钮改为卡片设计</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 在设置中切换启动画面（PRO）— 🎙️ 翻译为主屏 ↔ 🧳 旅行助手为主屏 · 旅行助手画面的 🎙️ 去翻译按钮 · 左滑也能回到翻译</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行助手首行至第4格图标整理 — ① 🪪 一次看全部入境文件 ② 🛂 入境审查（电子入境卡网站 + 上传QR/文件） ③ 🏨 酒店·机票（登记机票·按天酒店） ④ 🚇 回酒店末班车 | 🍽️ 附近美食 · 打开查看器会提示缺少的文件</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 出租车地图 — 按今天的路线画出到目的地的路线、距离和时间 · 🔒 证件保险箱只留护照（AI 读取护照信息） · 🛂 按天酒店移入入境卡（默认第1·2·3天） · 🎫 拍纸质机票／导入电子票</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 อัปเดต</b><span class="ntx">🎙️ แก้ปัญหาไมค์เปิดปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติพร้อมเสียง ‘ติ๊ดติ๊ด’ ไม่หยุด (ตัดสินความเงียบแบบฟังยาว — จบประโยคด้วยตัวจับเวลารอของหน้าจอ) · 🔒 กดฟังค้างแล้วประโยคเก่าไปต่อหน้าคำใหม่อีกแล้ว (‘기원 여기’) · 🔊 กดไมค์ระหว่างอ่านออกเสียงแล้วหางเสียงที่อ่าน (‘I love’) ถูกพิมพ์ลงช่องแก้ไขแล้ว</span></div><div class="ncard"><b class="nttl">✨ June bee v191 อัปเดต</b><span class="ntx">🎙️ เปิดโหมดสนทนาอัตโนมัติแล้วเข้าผู้ช่วยท่องเที่ยว ตอนนี้จะปดให้เองทันที พร้อมไมค์และเสียงปี๊บที่หยุดตาม · 🔇 แก้เสียงที่ปิดแล้วเปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติ (ไม่แตะระดับเสียงแล้ว)</span></div><b class="nttl">✨ June bee v180 อัปเดต</b><span class="ntx">🐝 ปุ่มสลับ PRO ไอคอนลอยย้ายไปข้างการแจ้งเตือน (📢) ด้านบน — ปุ่มวงกลมที่ลอยอยู่มุมล่างซ้ายของหน้าแรกย้ายขึ้นหัวแอปและเป็นวงกลมผึ้ง PRO เหมือนไอคอนลอย · แตะเพื่อเปิด/ปิด (เปิดสีเหลือง · ปิดสีเทา) · ผู้ช่วยท่องเที่ยวปิดเมื่อปัดไปทางขวาเท่านั้น · ด้านบนของผู้ช่วยมี 🎥 ไลฟ์ · 🛫 ความแออัดสนามบิน · 🪪 เอกสารเข้าเมือง เป็นการ์ดใหญ่เรียงกัน ที่เหลือจัดเป็น 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 อัปเดต</b><span class="ntx">📷 ย้ายการแปลด้วยกล้องและอัลบั้มมาที่หน้าแรกของTranslator (เหนือประโยคใช้บ่อย) · วางคำแปลทับตำแหน่งเดิมบนรูปและ 💾 บันทึกได้ | แท็บซ้าย (สนทนา · ขนส่ง) ย้ายไปข้างการ์ดผลลัพธ์ แท็บผู้ช่วยด้านขวาบาง ๆ ต้องจับลากไปทางซ้ายจึงเปิด และหน้าที่เปิดอยู่ปัดซ้ายขวาเพื่อปิดได้ | ปุ่มย้อนกลับของมือถือปิดเฉพาะหน้าที่เปิดอยู่ (ไม่ปิดแอป) | ⛈️ ไอคอนฝนขึ้นก่อนฝนตก 30 นาทีและหายเมื่อฝนเริ่ม · แตะเพื่อเลือก 🏨 ไปโรงแรม / 🍽️ ไปร้านอาหารหรือคาเฟ่ | 🫧 ไอคอนลอย PRO · เปิดปิดได้ที่หน้าแรก · ในโหมดสนทนาอัตโนมัติปุ่มภาษาของตาจะเต้น</span></div><div class="ncard"><b class="nttl">✨ June bee v177 อัปเดต</b><span class="ntx">🎙️ โหมดสนทนาอัตโนมัติ — ไม่มีเสียงปี๊บทุก 5 วินาทีแล้ว · เงียบ 5 นาทีจะปิดเอง · ไปหน้าผู้ช่วย ตั้งค่า สมุดขีดเขียน หรือแอปอื่นจะหยุด แล้วกลับมาเปิดเองเมื่อกลับมา | 🎤 กดค้างพูด ปล่อยนิ้วแล้วหยุดทันที (แตะสั้นๆ ก็ไม่ค้าง) | 🔊 แก้ปัญหาไมค์รับเสียงที่อ่านออกลำโพงแล้วพูดซ้ำสองครั้ง</span></div><div class="ncard"><b class="nttl">✨ June bee v176 อัปเดต</b><span class="ntx">🛂 เปิดเว็บไซต์ตรวจคนเข้าเมืองในแอป พร้อมบันทึก QR · PDF · ภาพหน้าจออัตโนมัติ · 🎫 ช่องกรอกตั๋วและ 🏨 ที่พักพับด้วย ▾ · 📋 คัดลอกชื่อ ที่อยู่ เบอร์โทรในบัตรที่พัก · 🍽️ ถ่ายเมนูและ 💸 ตรวจราคาโดนโก่งขึ้นบนสุดของผู้ช่วย · ✈️ ไอคอนสนามบิน · ปรับปุ่มของผู้ช่วยเป็นดีไซน์การ์ด</span></div><div class="ncard"><b class="nttl">✨ June bee v175 อัปเดต</b><span class="ntx">🔄 สลับหน้าเริ่มต้นในตั้งค่า (PRO) — 🎙️ หน้าแปลเป็นค่าเริ่มต้น ↔ 🧳 ผู้ช่วยท่องเที่ยวเป็นค่าเริ่มต้น · ปุ่ม 🎙️ ไปหน้าแปล ในหน้าผู้ช่วย · ปัดซ้ายก็กลับไปหน้าแปลได้</span></div><div class="ncard"><b class="nttl">✨ June bee v174 อัปเดต</b><span class="ntx">🧭 จัดไอคอนแถวแรกถึงช่องที่ 4 ของผู้ช่วยท่องเที่ยว — ① 🪪 ดูเอกสารเข้าเมืองทั้งหมด ② 🛂 ตรวจคนเข้าเมือง (เว็บไซต์บัตรขาเข้าอิเล็กทรอนิกส์ + อัปโหลด QR/เอกสาร) ③ 🏨 ที่พัก · ตั๋วเครื่องบิน (ลงทะเบียนตั๋ว · ที่พักรายวัน) ④ 🚇 รถไฟขากลับ | 🍽️ ร้านอร่อยใกล้ๆ · เปิดตัวดูเอกสารแล้วจะแจ้งเอกสารที่ยังขาด</span></div><b class="nttl">✨ June bee v173 อัปเดต</b><span class="ntx">🚕 แผนที่แท็กซี่ — ลากเส้นทางจากเส้นทางวันนี้ถึงปลายทาง พร้อมระยะทางและเวลา · 🔒 ตู้เซฟเหลือแค่พาสปอร์ต (AI อ่านข้อมูลให้) · 🛂 โรงแรมรายวันย้ายไปในบัตรขาเข้า (วันที่ 1·2·3 เป็นค่าเริ่มต้น) · 🎫 ถ่ายตั๋วกระดาษ / เลือกอีทิกเก็ต</span></div><div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 cập nhật</b><span class="ntx">🎙️ Sửa lỗi mic bật tắt liên tục ở chế độ hội thoại tự động kèm tiếng ‘bíp bíp’ không dứt (xét im lặng theo kiểu nghe dài — hết câu do bộ đếm chờ trên màn hình quyết định) · 🔒 Nhấn giữ nghe không còn dính câu trước vào trước lời mới (‘기원 여기’) · 🔊 Nhấn mic khi đang đọc không còn chép đuôi giọng đọc (‘I love’) vào ô nhập</span></div><div class="ncard"><b class="nttl">✨ June bee v191 cập nhật</b><span class="ntx">🎙️ Bật hội thoại tự động rồi mở trợ lý du lịch thì chế độ sẽ tắt ngay, mic và tiếng bíp cũng dừng theo · 🔇 Sửa lỗi âm thanh bị tắt rồi bật lặp lại ở chế độ hội thoại tự động (không đụng vào âm lượng nữa)</span></div><b class="nttl">✨ June bee v180 cập nhật</b><span class="ntx">🐝 Nút bật/tắt PRO biểu tượng nổi chuyển lên cạnh thông báo (📢) ở trên — nút tròn nổi ở góc dưới bên trái màn hình đầu đã lên thanh trên và thành vòng tròn ong PRO giống biểu tượng nổi · chạm để bật/tắt (bật màu vàng · tắt màu xám) · trợ lý du lịch chỉ đóng khi vuốt sang phải · phía trên trợ lý có 🎥 trực tiếp, 🛫 sân bay đông và 🪪 giấy tờ nhập cảnh dạng thẻ lớn, phần còn lại xếp 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 cập nhật</b><span class="ntx">📷 Chuyển dịch bằng camera và album ra màn hình đầu của trình dịch (trên cụm từ hay dùng) · đặt bản dịch đúng vị trí trên ảnh và 💾 lưu | tab trái (trò chuyện · giao thông) nằm cạnh thẻ kết quả, tab trợ lý mỏng bên phải mở bằng cách giữ và kéo sang trái, mọi trang đang mở đóng bằng vuốt trái hoặc phải | nút quay lại của điện thoại chỉ đóng trang đang mở (không thoát ứng dụng) | ⛈️ biểu tượng mưa hiện trước 30 phút và biến mất khi mưa bắt đầu · chạm để chọn 🏨 Về khách sạn / 🍽️ Quán ăn, quán cà phê | 🫧 biểu tượng nổi PRO · bật tắt ở màn hình đầu · ở chế độ hội thoại tự động nút ngôn ngữ của lượt hiện tại sẽ nhấp nháy</span></div><div class="ncard"><b class="nttl">✨ June bee v177 cập nhật</b><span class="ntx">🎙️ Hội thoại tự động — không còn tiếng bíp mỗi 5 giây im lặng · im lặng 5 phút thì tự tắt · mở trợ lý, cài đặt, sổ vẽ hay ứng dụng khác thì tạm dừng, quay lại thì tự bật | 🎤 Nhấn giữ để nói: nhả tay là tắt ngay (chạm ngắn cũng không bị kẹt) | 🔊 Sửa lỗi mic nghe lại chính giọng đọc và nói hai lần</span></div><div class="ncard"><b class="nttl">✨ June bee v176 cập nhật</b><span class="ntx">🛂 Mở trang nhập cảnh ngay trong ứng dụng, tự lưu QR · PDF · ảnh màn hình · 🎫 ô nhập vé và 🏨 khách sạn gấp lại bằng ▾ · 📋 sao chép tên, địa chỉ, điện thoại ngay trong thẻ khách sạn · 🍽️ chụp thực đơn và 💸 kiểm tra giá hớ lên đầu trợ lý · ✈️ biểu tượng sân bay · nút của trợ lý thành thiết kế thẻ</span></div><div class="ncard"><b class="nttl">✨ June bee v175 cập nhật</b><span class="ntx">🔄 Chuyển màn hình khởi động trong Cài đặt (PRO) — 🎙️ Dịch mặc định ↔ 🧳 Trợ lý du lịch mặc định · nút 🎙️ Về trang dịch trên màn hình trợ lý · vuốt trái cũng về trang dịch</span></div><div class="ncard"><b class="nttl">✨ June bee v174 cập nhật</b><span class="ntx">🧭 Sắp xếp 4 biểu tượng đầu của trợ lý du lịch — ① 🪪 Xem tất cả giấy tờ nhập cảnh ② 🛂 Nhập cảnh (trang tờ khai điện tử + tải QR/tài liệu lên) ③ 🏨 Khách sạn · vé máy bay (đăng ký vé · khách sạn theo ngày) ④ 🚇 Chuyến cuối về khách sạn | 🍽️ Quán ngon gần đây · trình xem toàn màn hình sẽ nhắc giấy tờ còn thiếu</span></div><b class="nttl">✨ June bee v173 cập nhật</b><span class="ntx">🚕 Bản đồ taxi — vẽ đường đi từ lộ trình hôm nay đến điểm đến kèm khoảng cách và thời gian · 🔒 két hồ sơ chỉ còn hộ chiếu (AI đọc thông tin) · 🛂 khách sạn theo ngày chuyển vào tờ khai nhập cảnh (ngày 1·2·3 mặc định) · 🎫 chụp vé giấy / chọn vé điện tử</span></div><div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 actualización</b><span class="ntx">🎙️ Corregido el micrófono que se encendía y apagaba en el diálogo automático con pitidos ‘bip-bip’ sin parar (el silencio se mide como escucha larga — el temporizador de la pantalla cierra cada frase) · 🔒 Pulsar mantener escucha ya no pega la frase anterior delante de tus palabras nuevas (‘기원 여기’) · 🔊 Pulsar el micrófono mientras se lee ya no escribe la cola de la lectura (‘I love’) en la caja</span></div><div class="ncard"><b class="nttl">✨ June bee v191 actualización</b><span class="ntx">🎙️ Si abres el asistente de viaje con el diálogo automático encendido, ahora se apaga al momento y el micrófono y los pitidos se detienen · 🔇 Corregido el sonido que se silenciaba y volvía una y otra vez en el diálogo automático (ya no se toca el volumen)</span></div><b class="nttl">✨ June bee v180 actualización</b><span class="ntx">🐝 El interruptor PRO del icono flotante pasa arriba, justo antes del aviso (📢) — el botón redondo que flotaba abajo a la izquierda de la pantalla inicial subió a la cabecera y ahora es un círculo de abeja PRO como el icono flotante · toca para encender y apagar (amarillo = encendido, gris = apagado) · el asistente de viaje solo se cierra al deslizarlo a la derecha · arriba van 🎥 en vivo, 🛫 colas del aeropuerto y 🪪 documentos de entrada como tarjetas grandes, y el resto en grupos 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 actualización</b><span class="ntx">📷 La traducción con cámara y álbum pasa a la primera pantalla del traductor (sobre tus frases) · la traducción se dibuja en su sitio sobre la foto y se puede 💾 guardar | las pestañas izquierdas (chat · transporte) quedan junto a la tarjeta del resultado, la pestaña fina del asistente se abre arrastrando a la izquierda y toda página abierta se cierra deslizando a izquierda o derecha | el botón atrás del teléfono ahora cierra la página abierta, no la app | ⛈️ el icono de lluvia aparece 30 minutos antes y desaparece cuando empieza · tócalo para 🏨 Al hotel / 🍽️ Restaurante o café | 🫧 icono flotante con PRO · encendido y apagado en la primera pantalla · en el diálogo automático late el botón del idioma del turno</span></div><div class="ncard"><b class="nttl">✨ June bee v177 actualización</b><span class="ntx">🎙️ Diálogo automático — ya no suena el pitido cada 5 segundos de silencio · se apaga solo tras 5 minutos sin hablar · se pausa al abrir el asistente, ajustes, el bloc u otra app y vuelve al regresar | 🎤 Pulsar para hablar ahora se detiene siempre al levantar el dedo (un toque corto ya no se queda encendido) | 🔊 El micrófono ya no capta su propia lectura y lo dice todo dos veces</span></div><div class="ncard"><b class="nttl">✨ June bee v176 actualización</b><span class="ntx">🛂 Las webs de entrada se abren dentro de la app y el QR · PDF · captura se guarda solo · 🎫 los campos de billete y 🏨 hotel se pliegan con ▾ · 📋 copia nombre, dirección y teléfono dentro de la tarjeta del hotel · 🍽️ foto del menú y 💸 detector de abusos arriba del asistente · ✈️ icono de aeropuerto · botones del asistente con diseño de tarjeta</span></div><div class="ncard"><b class="nttl">✨ June bee v175 actualización</b><span class="ntx">🔄 Cambio de pantalla de inicio en Ajustes (PRO) — 🎙️ Traductor por defecto ↔ 🧳 Asistente de viaje por defecto · botón 🎙️ Al traductor en el asistente · desliza a la izquierda para volver al traductor</span></div><div class="ncard"><b class="nttl">✨ June bee v174 actualización</b><span class="ntx">🧭 Primeros 4 iconos del asistente de viaje — ① 🪪 Todos los documentos de entrada ② 🛂 Inmigración (webs de tarjeta electrónica + subir QR/documento) ③ 🏨 Hotel · billete (registrar billete y hoteles por día) ④ 🚇 Último tren | 🍽️ Comida cerca · el visor avisa qué documentos faltan</span></div><b class="nttl">✨ June bee v173 actualización</b><span class="ntx">🚕 Mapa del taxi — dibuja la ruta desde el recorrido de hoy hasta el destino con distancia y tiempo · 🔒 la caja de documentos ahora solo guarda el pasaporte (la IA lee los datos) · 🛂 hoteles por día dentro de la tarjeta de entrada (día 1·2·3 por defecto) · 🎫 foto del billete en papel o e-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
+    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v193 업데이트</b><span class="ntx">🍽️ 메뉴판 — 사진 글자로 현지 통화를 알아내 계산해요(태국 메뉴판이 원화로 계산되던 것 수정) · 메뉴가 5~6개에서 잘리던 것 수정(답 길이 2048 · 전부 읽기) · 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 빠른 담기 · ✅ 주문하기를 누르면 현지 말 주문서가 전체화면으로 | 🧾 영수증을 찍으면 주문 메뉴와 대조하고 → 지출 합산 → 💸 바가지 판정까지 한 번에 · 카메라로 찍은 사진이 유실되지 않게 보호 | 💰 지출 합산은 날짜별로 묶어 일별 합계와 합산 지출 | 📷 사진을 읽는 AI마다 초록 진행 링 + 못 읽으면 ‘다시 사진을 넣어 주세요’(7개 국어) | 💾 사진 번역을 사진첩에 저장하는 단추를 크게 | 🏨 숙소를 저장하면 다음 일차 칸으로 넘어가고 📋 전날과 같은 숙소 단추 · 숙소 가격도 지출로 · 호텔 이름은 크게 | 🚕 택시 창의 🏨 호텔로 돌아가기 | 🛂 전자입국신고 안에서 항공권 등록·확인 · QR이 저장되면 올리기 칸은 접히고 미리보기는 누르면 크게 | 🏨 숙소·항공권은 열면 숙소가 먼저 보이고 항공권은 접혀 있어요 · 여권정보 창은 서류/숙소 바로가기 반반 단추</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 업데이트</b><span class="ntx">🎙️ 자동모드에서 마이크가 켜졌다 꺼졌다 하며 ‘띠리띡’ 소리가 계속 나던 문제 수정(무음 판정을 이어 듣기로 길게 — 문장 끝은 화면 대기속도 타이머가 정해요) · 🔒 켜놓기를 누른 직후 지난 문장이 새 말 앞에 붙던 문제 수정(‘기원 여기’) · 🔊 읽는 중에 마이크를 누르면 읽던 소리의 꼬리(‘I love’)가 입력칸에 적히던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v191 업데이트</b><span class="ntx">🎙️ 자동모드를 켠 채 여행 비서로 넘어가면 자동모드가 바로 꺼지고 마이크·비프음도 함께 멈춰요 · 🔇 자동모드에서 소리가 음소거됐다 켜졌다 반복하던 현상 수정(음량을 건드리지 않아요)</span></div><b class="nttl">✨ June bee v185 업데이트</b><span class="ntx">🛫 공항 혼잡도 · 내 등록한 항공권(출발·리턴)이나 편명을 넣으면 <b>출발 공항(출국)</b>과 <b>도착 공항(입국)</b> 두 칸이 ±30분·±1시간 안에 도착·출발하는 항공편 수로 혼잡도를 바로 보여 줘요 (🟢 한산 · 🟡 보통 · 🔴 혼잡) · 추천 공항 도착 시각(2시간·2시간 30분·3시간 전)과 예상 출국수속·입국심사 대기까지 · 아래 칸에서 공항 코드를 직접 넣어 조회도 돼요 | 🐝 위젯 미니 번역 팝업 안에서 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 눌러 언어를 바로 바꾸고 ⇄ 로 맞바꿀 수 있어요 · 아래 📸 카메라 번역 버튼으로 앱을 열지 않고 바로 카메라 번역 | 🫧 플로팅 아이콘을 꾹 눌러 끄면 화면을 옮겼다 돌아와도 다시 살아나지 않아요 (앱에서 직접 켜면 다시 떠요)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 업데이트</b><span class="ntx">🐝 PRO 플로팅 토글을 맨 위 공지(📢) 바로 앞으로 — 번역기 첫 화면 왼쪽 아래에 떠 있던 동그란 버튼을 헤더로 옮기고, 다른 앱 위에 뜨는 플로팅 아이콘과 같은 벌 모양 PRO 동그라미로 바꿨어요 · 누를 때마다 켜짐/꺼짐 (켜짐 노란색 · 꺼짐 회색) · 🧳 여행 비서는 오른쪽으로 밀었을 때만 닫혀요(아래로 밀어 닫기 제거) · 비서 맨 위에 🎥 라이브 · 🛫 공항 혼잡도 · 🪪 입국심사 한꺼번에 보기를 큰 카드로 나란히, 나머지 버튼은 빈 칸 없이 2×2 로 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v178 업데이트</b><span class="ntx">📷 카메라·앨범 번역을 번역기 첫 화면(자주 쓰는 말 위)으로 · 사진 위에 원문 자리 그대로 번역을 얹고 💾 저장 | 왼쪽 책갈피(대화·대중교통)는 번역 결과 옆으로 · 오른쪽 비서 책갈피는 얇게 잡아서 왼쪽으로 밀어 열기 · 열린 창은 좌우로 밀면 닫힘 | 핸드폰 뒤로 가기로 창만 닫기(앱은 안 꺼짐) | ⛈️ 비 예보 30분 전에 뜨고 비가 오면 사라지는 아이콘 · 누르면 🏨 호텔로 / 🍽️ 식당 카페로 | 🫧 플로팅 대기 아이콘 PRO · 첫 화면에서 켜고 끄기 · 자동 대화 모드에서 지금 차례 언어 버튼 두근두근</span></div><div class="ncard"><b class="nttl">✨ June bee v177 업데이트</b><span class="ntx">🎙️ 자동 대화 모드 — 무음 5초마다 나던 비프음 제거 · 5분 동안 말이 없으면 자동으로 꺼짐 · 여행비서·설정·낙서장·다른 앱으로 가면 멈추고 돌아오면 다시 켜짐 | 🎤 누르고 말하기는 손을 떼면 바로 꺼짐(짧게 탭해도 안 남음) | 🔊 읽어 준 목소리를 마이크가 다시 먹어 두 번 말하던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v176 업데이트</b><span class="ntx">🛂 입국심사 사이트를 앱 안에서 열고 QR·PDF·화면을 자동 저장 · 🎫 항공권·🏨 숙소 입력칸은 ▾ 직접 입력으로 접기 · 📋 숙소 등록 안에서 호텔명·주소·전화 한 번에 복사 · 🍽️ 메뉴판·💸 바가지 판독기를 여행비서 맨 위로 · ✈️ 공항 혼잡도 아이콘 · 여행비서 버튼 카드 디자인</span></div><div class="ncard"><b class="nttl">✨ June bee v175 업데이트</b><span class="ntx">🔄 설정에서 시작 화면 전환(PRO) — 🎙️ 번역기 기본 ↔ 🧳 여행비서 기본 · 여행비서 화면의 🎙️ 번역기로 버튼 · 왼쪽 스와이프로도 번역기로 돌아와요</span></div><div class="ncard"><b class="nttl">✨ June bee v174 업데이트</b><span class="ntx">🧭 여행비서 첫 줄~4번 아이콘 정리 — ① 🪪 입국심사 한꺼번에 보기 ② 🛂 입국심사(전자입국신고서 사이트 + QR·문서 올리기) ③ 🏨 숙소·항공권(항공권 등록 · 일자별 숙소 등록) ④ 🚇 숙소 막차 | 🍽️ 주변 맛집 · 뷰어를 열면 빠진 서류를 알려 줘요</span></div><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선·거리·시간을 지도에 바로 · 🔒 서류 금고는 여권만(AI가 여권 정보 자동 인식) · 🛂 입국신고서 안 일자별 호텔(1·2·3일차 기본) · 🎫 종이 항공권 촬영 / E-티켓 불러오기</span></div><div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v193 update</b><span class="ntx">🍽️ Menu — the local currency is now read from the menu’s own script (a Thai menu no longer converts as KRW) · menus are no longer cut off at 5-6 items (answer length 2048 · read every line) · quick add for 💧 water · 🥤 drink · 🍺 beer · 🧊 ice · ✅ Order opens a full-screen order sheet in the local language | 🧾 Photograph the receipt to compare it with your order → add it to spending → 💸 rip-off check, all in one flow · the camera shot is protected so it never gets lost | 💰 Spending is grouped by date with a daily subtotal and a grand total | 📷 Every photo AI shows a green progress ring, and says “Please add the photo again” when it cannot read it (7 languages) | 💾 A big button to save the translated photo to your gallery | 🏨 Saving a hotel moves you to the next day, with 📋 Same as yesterday · the hotel price goes into spending · the hotel name is shown large | 🚕 🏨 Back to the hotel in the taxi screen | 🛂 Register and check your ticket inside the e-arrival screen · once a QR is saved the upload area folds away and the preview opens full screen when tapped | 🏨 Hotel · ticket opens with the hotel first (the ticket is folded) · the passport screen has half-width shortcuts to the docs and to the hotel</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 update</b><span class="ntx">🎙️ fixed the mic turning on and off in auto dialog with ‘beep-beep’ chimes non-stop (silence is now judged as a long listen — the on-screen wait timer ends each sentence) · 🔒 tapping keep-listening no longer glues the previous sentence in front of your new words (‘기원 여기’) · 🔊 tapping the mic while a sentence is being read no longer types the tail of that reading (‘I love’) into the box</span></div><div class="ncard"><b class="nttl">✨ June bee v191 update</b><span class="ntx">🎙️ If you open the travel assistant with auto dialog on, it now turns off right away and the mic and beeps stop with it · 🔇 fixed the sound muting and unmuting over and over in auto dialog (the volume is no longer touched)</span></div><b class="nttl">✨ June bee v185 update</b><span class="ntx">🛫 Airport queues — with your saved ticket (outbound or return) or a flight number, two cards show <b>departure airport (outbound)</b> and <b>arrival airport (inbound)</b> traffic counted from flights arriving or leaving within ±30 min and ±1 hour (🟢 quiet · 🟡 moderate · 🔴 busy) · plus the recommended time to reach the airport (2, 2.5 or 3 hours before) and the expected security or immigration wait · you can also type any airport code below | 🐝 In the widget mini popup, tap 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ to change languages right there and ⇄ to swap · the 📸 camera translation button opens camera translation without the full app | 🫧 If you turn the floating bubble off by long-pressing it, it no longer comes back when you switch screens (turn it on in the app to bring it back)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 update</b><span class="ntx">🐝 The PRO floating toggle now sits at the top right before the notice 📢 — the round button that floated at the bottom left of the translator moved to the header and became a bee PRO circle like the bubble icon · tap to turn it on and off (yellow = on, gray = off) · the travel assistant now closes only when you swipe it to the right · its top row holds 🎥 live, 🛫 airport queues and 🪪 all entry docs as big cards, with the rest in tidy 2×2 groups</span></div><div class="ncard"><b class="nttl">✨ June bee v178 update</b><span class="ntx">📷 Camera and album translation moved to the first screen of the translator (above your phrases) · the translation is drawn in place on the photo with 💾 save | the left tabs (chat · transit) sit beside the result card, the thin assistant tab opens by dragging left, and every open page closes with a left or right swipe | the phone back button now closes the open page instead of the app | ⛈️ rain icon shows 30 minutes before rain and disappears when it starts · tap it for 🏨 To the hotel / 🍽️ Food or café | 🫧 floating bubble with PRO · on/off on the first screen · the language button of the current turn beats in auto dialog</span></div><div class="ncard"><b class="nttl">✨ June bee v177 update</b><span class="ntx">🎙️ Auto dialog — the beep every 5 quiet seconds is gone · turns itself off after 5 quiet minutes · pauses when you open the assistant, settings, notepad or another app and comes back when you return | 🎤 push to talk now always stops the moment you lift your finger (short taps no longer stay on) | 🔊 the mic no longer picks up its own reading and says everything twice</span></div><div class="ncard"><b class="nttl">✨ June bee v176 update</b><span class="ntx">🛂 Entry sites open inside the app and QR · PDF · screen captures are saved for you · 🎫 ticket and 🏨 hotel typing fields fold behind ▾ · 📋 copy hotel name, address and phone right inside the hotel card · 🍽️ menu photo and 💸 rip-off checker moved to the top of the assistant · ✈️ airport queue icon · softer card design for the assistant buttons</span></div><div class="ncard"><b class="nttl">✨ June bee v175 update</b><span class="ntx">🔄 Start screen switch in Settings (PRO) — 🎙️ Translator default ↔ 🧳 Travel assistant default · a 🎙️ To translator button on the assistant screen · swipe left to return to the translator</span></div><div class="ncard"><b class="nttl">✨ June bee v174 update</b><span class="ntx">🧭 Travel assistant first 4 icons — ① 🪪 All entry docs at once ② 🛂 Immigration (e-arrival sites + QR/doc upload) ③ 🏨 Hotel · ticket (ticket and day-by-day hotel registration) ④ 🚇 Last train | 🍽️ Nearby food · the full-screen viewer now tells you which documents are missing</span></div><b class="nttl">✨ June bee v173 update</b><span class="ntx">🚕 Taxi map — the route from today GPS path to the destination with distance and time on the map · 🔒 vault now holds only the passport (AI reads its details) · 🛂 hotels by day moved into the arrival card (day 1·2·3 by default) · 🎫 paper ticket photo or E-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ メニュー — 写真の文字から現地通貨を判断して計算します（タイのメニューがウォンで計算されていたのを修正） · メニューが5〜6品で切れていたのを修正（回答長2048・全部読む） · 💧 水 · 🥤 飲み物 · 🍺 ビール · 🧊 氷のクイック追加 · ✅ 注文するで現地語の注文書を全画面表示 | 🧾 レシートを撮ると注文メニューと照合 → 支出に合算 → 💸 ぼったくり判定まで一度に · カメラ写真が失われないよう保護 | 💰 支出は日付ごとにまとめ、日別合計と合計支出 | 📷 写真AIごとに緑の進行リング＋読めないときは「もう一度写真を入れてください」（7か国語） | 💾 翻訳写真を保存するボタンを大きく | 🏨 宿を保存すると次の日タブへ · 📋 前日と同じ宿 · 宿の価格も支出へ · ホテル名は大きく | 🚕 タクシーの🏨 ホテルへ戻る | 🛂 電子入国申告の中で航空券の登録・確認 · QRが保存されるとアップロード欄は折りたたみ、プレビューはタップで拡大 | 🏨 宿・航空券は開くと宿が先（航空券は折りたたみ） · パスポート画面は書類／宿への半々ショートカット</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 自動会話モードでマイクがオンオフを繰り返し「ピピッ」という音が鳴り続ける問題を修正（無音の判定を長い聞き取りに — 文の終わりは画面の待ち時間タイマーが決めます） · 🔒 聞きっぱなしを押した直後に前の文が新しい言葉の前についていた問題を修正（‘기원 여기’） · 🔊 読み上げ中にマイクを押すと読み上げの尻尾（‘I love’）が入力欄に入っていた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 修复自动对话模式中麦克风反复开关、「滴滴」提示音不停的问题（把静音判定改为长时间聆听 — 句子结束由画面的等待计时器决定） · 🔒 点按保持聆听后上一句会粘在新话前面（‘기원 여기’）的问题已修复 · 🔊 朗读中点麦克风会把朗读的尾音（‘I love’）写进输入框的问题已修复</span></div><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 自動会話モードを入れたまま旅行アシスタントへ移ると自動でオフになり、マイクとビープ音も一緒に止まります · 🔇 自動会話モードで音がミュートされたり戻ったりを繰り返していた問題を修正（音量には触れません）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO フローティング切り替えを上部のお知らせ(📢)のすぐ隣へ — 翻訳の最初の画面の左下に浮いていた丸ボタンをヘッダーへ移し、フローティングアイコンと同じ蜂の PRO 丸にしました · 押すたびにオン/オフ（オンは黄色・オフはグレー） · 旅行アシスタントは右へスワイプしたときだけ閉じます · アシスタントの一番上に 🎥 ライブ・🛫 空港混雑・🪪 入国審査を大きなカードで並べ、残りは 2×2 に整理</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 カメラ・アルバム翻訳を翻訳の最初の画面（よく使う言葉の上）へ · 写真の元の位置にそのまま翻訳をのせて 💾 保存 | 左タブ（会話・公共交通）は結果カードの横へ、右の薄い助手タブはつかんで左へスライドで開く、開いた画面は左右スワイプで閉じる | スマホの戻るボタンは画面だけ閉じる（アプリは終了しない） | ⛈️ 雨の30分前に出て雨が降り始めると消えるアイコン · 押すと 🏨 ホテルへ / 🍽️ 食事・カフェへ | 🫧 フローティングアイコン PRO · 最初の画面でオン/オフ · 自動会話モードでは今の番の言語ボタンが鼓動</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自動会話モード — 無音5秒ごとに出ていたビープ音をなくしました · 5分話さないと自動でオフ · 旅行アシスタント・設定・落書き帳・他のアプリに移ると止まり、戻るとまたオン | 🎤 押して話すは指を離すと必ず止まります（短いタップでも残りません） | 🔊 読み上げた声をマイクが拾って二度話していた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入国審査サイトをアプリ内で開き、QR・PDF・画面を自動保存 · 🎫 航空券・🏨 宿の入力欄は ▾ で折りたたみ · 📋 宿カード内でホテル名・住所・電話をコピー · 🍽️ メニュー撮影と 💸 ぼったくり判定を旅行アシスタントの一番上へ · ✈️ 空港混雑アイコン · アシスタントのボタンをカードデザインに</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 設定で起動画面を切り替え（PRO）— 🎙️ 翻訳を既定 ↔ 🧳 旅行アシスタントを既定 · アシスタント画面の 🎙️ 翻訳へボタン · 左スワイプでも翻訳へ戻れます</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行アシスタントの最初の4アイコンを整理 — ① 🪪 入国審査をまとめて見る ② 🛂 入国審査（電子入国カードサイト + QR・書類アップロード） ③ 🏨 宿・航空券（航空券登録・日別の宿登録） ④ 🚇 宿の終電 | 🍽️ 近くのグルメ · ビューアに足りない書類を知らせます</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 タクシーの地図 — 今日の足取りから目的地までの経路線・距離・時間を地図に表示 · 🔒 書類金庫はパスポートだけ（AIが情報を読み取り） · 🛂 日別ホテルは入国カード内へ（1・2・3日目が基本） · 🎫 紙の航空券撮影／Eチケット読み込み</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ 菜单 — 根据照片里的文字判断当地货币再计算（泰文菜单不再按韩元计算） · 修复菜单只出5~6道就截断的问题（回答长度2048 · 全部读取） · 💧 水 · 🥤 饮料 · 🍺 啤酒 · 🧊 冰块快速添加 · ✅ 点单后全屏显示当地语言的点单页 | 🧾 拍小票即可与本单菜单对照 → 自动记入支出 → 💸 宰客判断一次完成 · 保护相机拍摄的照片不丢失 | 💰 支出按日期分组，显示每日小计和总计 | 📷 每个照片AI都有绿色进度环，读不出时提示「请重新放入照片」（7种语言） | 💾 保存翻译照片的按钮放大 | 🏨 保存住宿后自动跳到下一天 · 📋 与前一天相同 · 住宿价格也记入支出 · 酒店名放大显示 | 🚕 出租车界面的🏨 回酒店 | 🛂 电子入境申报内登记·查看机票 · QR保存后上传区自动收起，预览点击放大 | 🏨 住宿·机票打开时住宿在前（机票折叠） · 护照界面有文件／住宿半宽快捷键</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 开着自动对话模式进入旅行助手时，现在会立刻关闭，麦克风和提示音也一起停止 · 🔇 修复自动对话模式中声音反复静音又恢复的问题（不再改动音量）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO 悬浮开关移到顶部通知(📢)旁边 — 翻译首页左下角浮着的圆形按钮移到顶栏，改成与悬浮图标相同的蜜蜂 PRO 圆形 · 点一下开、再点一下关（开为黄色 · 关为灰色） · 旅行助手只在向右滑动时关闭 · 助手顶部将 🎥 直播、🛫 机场拥堵、🪪 入境文件并排成大卡片，其余按钮整理为 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 相机·相册翻译移到翻译首页（常用语上方）· 在原文字位置直接叠上译文并可 💾 保存 | 左侧标签（对话·公共交通）移到结果卡片旁，右侧细助手标签需按住向左滑动打开，打开的页面左右滑动即可关闭 | 手机返回键只关掉打开的页面（不会退出应用）| ⛈️ 下雨前30分钟出现、开始下雨就消失的图标 · 点击可选 🏨 去酒店 / 🍽️ 去餐厅或咖啡店 | 🫧 悬浮图标 PRO · 首页可开关 · 自动对话模式中当前轮到的语言按钮会跳动</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自动对话模式 — 去掉每5秒静音后出现的提示音 · 5分钟没说话自动关闭 · 进入旅行助手、设置、记事板或其他应用时暂停，回来后自动开启 | 🎤 按住说话松手就停（轻点也不会一直开着） | 🔊 修复麦克风把读出的声音再听一遍、说两遍的问题</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入境网站应用内打开，QR·PDF·画面自动保存 · 🎫 机票·🏨 住宿输入栏用 ▾ 折叠 · 📋 住宿卡片内一键复制酒店名·地址·电话 · 🍽️ 拍菜单与 💸 宰客判断移到旅行助手最上方 · ✈️ 机场拥堵图标 · 助手按钮改为卡片设计</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 在设置中切换启动画面（PRO）— 🎙️ 翻译为主屏 ↔ 🧳 旅行助手为主屏 · 旅行助手画面的 🎙️ 去翻译按钮 · 左滑也能回到翻译</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行助手首行至第4格图标整理 — ① 🪪 一次看全部入境文件 ② 🛂 入境审查（电子入境卡网站 + 上传QR/文件） ③ 🏨 酒店·机票（登记机票·按天酒店） ④ 🚇 回酒店末班车 | 🍽️ 附近美食 · 打开查看器会提示缺少的文件</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 出租车地图 — 按今天的路线画出到目的地的路线、距离和时间 · 🔒 证件保险箱只留护照（AI 读取护照信息） · 🛂 按天酒店移入入境卡（默认第1·2·3天） · 🎫 拍纸质机票／导入电子票</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v193 อัปเดต</b><span class="ntx">🍽️ เมนู — อ่านสกุลเงินท้องถิ่นจากตัวอักษรในรูปก่อนคำนวณ (เมนูไทยไม่ถูกคิดเป็นวอนอีกแล้ว) · แก้เมนูที่ถูกตัดเหลือ 5-6 รายการ (ความยาวคำตอบ 2048 · อ่านทั้งหมด) · เพิ่มเร็ว 💧 น้ำ · 🥤 เครื่องดื่ม · 🍺 เบียร์ · 🧊 น้ำแข็ง · ✅ สั่งเลย เปิดใบสั่งภาษาท้องถิ่นเต็มจอ | 🧾 ถ่ายใบเสร็จแล้วเทียบกับเมนูที่สั่ง → เข้าบันทึกการใช้จ่าย → 💸 ตรวจราคาโดนโก่ง ในครั้งเดียว · ป้องกันรูปจากกล้องไม่ให้หาย | 💰 บันทึกการใช้จ่ายแยกตามวันที่ พร้อมยอดรวมรายวันและยอดรวมทั้งหมด | 📷 AI อ่านรูปทุกตัวมีวงแหวนเขียว และบอก “กรุณาใส่รูปอีกครั้ง” เมื่ออ่านไม่ได้ (7 ภาษา) | 💾 ปุ่มบันทึกรูปแปลลงอัลบั้มใหญ่ขึ้น | 🏨 บันทึกที่พักแล้วข้ามไปวันที่ถัดไป · 📋 เหมือนเมื่อวาน · ราคาที่พักเข้าบันทึกการใช้จ่าย · ชื่อโรงแรมตัวใหญ่ | 🚕 ปุ่ม 🏨 กลับไปโรงแรมในหน้าแท็กซี่ | 🛂 ลงทะเบียน·ตรวจตั๋วเครื่องบินได้ในหน้าตรวจคนเข้าเมือง · พอเซฟ QR แล้วช่องอัปโหลดจะพับเก็บ กดรูปย่อเพื่อดูเต็มจอ | 🏨 หน้า ที่พัก · ตั๋ว เปิดมาเห็นที่พักก่อน (ตั๋วพับอยู่) · หน้าพาสปอร์ตมีปุ่มทางลัดครึ่งความกว้าง</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 อัปเดต</b><span class="ntx">🎙️ แก้ปัญหาไมค์เปิดปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติพร้อมเสียง ‘ติ๊ดติ๊ด’ ไม่หยุด (ตัดสินความเงียบแบบฟังยาว — จบประโยคด้วยตัวจับเวลารอของหน้าจอ) · 🔒 กดฟังค้างแล้วประโยคเก่าไปต่อหน้าคำใหม่อีกแล้ว (‘기원 여기’) · 🔊 กดไมค์ระหว่างอ่านออกเสียงแล้วหางเสียงที่อ่าน (‘I love’) ถูกพิมพ์ลงช่องแก้ไขแล้ว</span></div><div class="ncard"><b class="nttl">✨ June bee v191 อัปเดต</b><span class="ntx">🎙️ เปิดโหมดสนทนาอัตโนมัติแล้วเข้าผู้ช่วยท่องเที่ยว ตอนนี้จะปดให้เองทันที พร้อมไมค์และเสียงปี๊บที่หยุดตาม · 🔇 แก้เสียงที่ปิดแล้วเปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติ (ไม่แตะระดับเสียงแล้ว)</span></div><b class="nttl">✨ June bee v180 อัปเดต</b><span class="ntx">🐝 ปุ่มสลับ PRO ไอคอนลอยย้ายไปข้างการแจ้งเตือน (📢) ด้านบน — ปุ่มวงกลมที่ลอยอยู่มุมล่างซ้ายของหน้าแรกย้ายขึ้นหัวแอปและเป็นวงกลมผึ้ง PRO เหมือนไอคอนลอย · แตะเพื่อเปิด/ปิด (เปิดสีเหลือง · ปิดสีเทา) · ผู้ช่วยท่องเที่ยวปิดเมื่อปัดไปทางขวาเท่านั้น · ด้านบนของผู้ช่วยมี 🎥 ไลฟ์ · 🛫 ความแออัดสนามบิน · 🪪 เอกสารเข้าเมือง เป็นการ์ดใหญ่เรียงกัน ที่เหลือจัดเป็น 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 อัปเดต</b><span class="ntx">📷 ย้ายการแปลด้วยกล้องและอัลบั้มมาที่หน้าแรกของTranslator (เหนือประโยคใช้บ่อย) · วางคำแปลทับตำแหน่งเดิมบนรูปและ 💾 บันทึกได้ | แท็บซ้าย (สนทนา · ขนส่ง) ย้ายไปข้างการ์ดผลลัพธ์ แท็บผู้ช่วยด้านขวาบาง ๆ ต้องจับลากไปทางซ้ายจึงเปิด และหน้าที่เปิดอยู่ปัดซ้ายขวาเพื่อปิดได้ | ปุ่มย้อนกลับของมือถือปิดเฉพาะหน้าที่เปิดอยู่ (ไม่ปิดแอป) | ⛈️ ไอคอนฝนขึ้นก่อนฝนตก 30 นาทีและหายเมื่อฝนเริ่ม · แตะเพื่อเลือก 🏨 ไปโรงแรม / 🍽️ ไปร้านอาหารหรือคาเฟ่ | 🫧 ไอคอนลอย PRO · เปิดปิดได้ที่หน้าแรก · ในโหมดสนทนาอัตโนมัติปุ่มภาษาของตาจะเต้น</span></div><div class="ncard"><b class="nttl">✨ June bee v177 อัปเดต</b><span class="ntx">🎙️ โหมดสนทนาอัตโนมัติ — ไม่มีเสียงปี๊บทุก 5 วินาทีแล้ว · เงียบ 5 นาทีจะปิดเอง · ไปหน้าผู้ช่วย ตั้งค่า สมุดขีดเขียน หรือแอปอื่นจะหยุด แล้วกลับมาเปิดเองเมื่อกลับมา | 🎤 กดค้างพูด ปล่อยนิ้วแล้วหยุดทันที (แตะสั้นๆ ก็ไม่ค้าง) | 🔊 แก้ปัญหาไมค์รับเสียงที่อ่านออกลำโพงแล้วพูดซ้ำสองครั้ง</span></div><div class="ncard"><b class="nttl">✨ June bee v176 อัปเดต</b><span class="ntx">🛂 เปิดเว็บไซต์ตรวจคนเข้าเมืองในแอป พร้อมบันทึก QR · PDF · ภาพหน้าจออัตโนมัติ · 🎫 ช่องกรอกตั๋วและ 🏨 ที่พักพับด้วย ▾ · 📋 คัดลอกชื่อ ที่อยู่ เบอร์โทรในบัตรที่พัก · 🍽️ ถ่ายเมนูและ 💸 ตรวจราคาโดนโก่งขึ้นบนสุดของผู้ช่วย · ✈️ ไอคอนสนามบิน · ปรับปุ่มของผู้ช่วยเป็นดีไซน์การ์ด</span></div><div class="ncard"><b class="nttl">✨ June bee v175 อัปเดต</b><span class="ntx">🔄 สลับหน้าเริ่มต้นในตั้งค่า (PRO) — 🎙️ หน้าแปลเป็นค่าเริ่มต้น ↔ 🧳 ผู้ช่วยท่องเที่ยวเป็นค่าเริ่มต้น · ปุ่ม 🎙️ ไปหน้าแปล ในหน้าผู้ช่วย · ปัดซ้ายก็กลับไปหน้าแปลได้</span></div><div class="ncard"><b class="nttl">✨ June bee v174 อัปเดต</b><span class="ntx">🧭 จัดไอคอนแถวแรกถึงช่องที่ 4 ของผู้ช่วยท่องเที่ยว — ① 🪪 ดูเอกสารเข้าเมืองทั้งหมด ② 🛂 ตรวจคนเข้าเมือง (เว็บไซต์บัตรขาเข้าอิเล็กทรอนิกส์ + อัปโหลด QR/เอกสาร) ③ 🏨 ที่พัก · ตั๋วเครื่องบิน (ลงทะเบียนตั๋ว · ที่พักรายวัน) ④ 🚇 รถไฟขากลับ | 🍽️ ร้านอร่อยใกล้ๆ · เปิดตัวดูเอกสารแล้วจะแจ้งเอกสารที่ยังขาด</span></div><b class="nttl">✨ June bee v173 อัปเดต</b><span class="ntx">🚕 แผนที่แท็กซี่ — ลากเส้นทางจากเส้นทางวันนี้ถึงปลายทาง พร้อมระยะทางและเวลา · 🔒 ตู้เซฟเหลือแค่พาสปอร์ต (AI อ่านข้อมูลให้) · 🛂 โรงแรมรายวันย้ายไปในบัตรขาเข้า (วันที่ 1·2·3 เป็นค่าเริ่มต้น) · 🎫 ถ่ายตั๋วกระดาษ / เลือกอีทิกเก็ต</span></div><div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v193 cập nhật</b><span class="ntx">🍽️ Thực đơn — đọc tiền tệ địa phương từ chính chữ trên ảnh (thực đơn Thái không còn tính bằng KRW) · sửa lỗi thực đơn bị cắt ở 5-6 món (độ dài 2048 · đọc hết) · thêm nhanh 💧 nước · 🥤 nước ngọt · 🍺 bia · 🧊 đá · ✅ Gọi món mở phiếu gọi món tiếng địa phương toàn màn hình | 🧾 Chụp hóa đơn để đối chiếu với món đã gọi → ghi vào chi tiêu → 💸 kiểm tra giá hớ, tất cả trong một lượt · bảo vệ ảnh chụp không bị mất | 💰 Chi tiêu gom theo ngày, có tổng từng ngày và tổng chung | 📷 Mọi AI đọc ảnh đều có vòng tròn xanh, và báo “Hãy đưa ảnh vào lại” khi không đọc được (7 ngôn ngữ) | 💾 Nút lưu ảnh đã dịch lớn hơn | 🏨 Lưu khách sạn thì chuyển sang ngày kế · 📋 Giống hôm qua · giá khách sạn cũng vào chi tiêu · tên khách sạn hiển thị lớn | 🚕 Nút 🏨 Về khách sạn trong màn hình taxi | 🛂 Đăng ký và xem vé ngay trong màn hình khai nhập cảnh · lưu QR xong thì phần tải lên tự thu gọn, chạm ảnh nhỏ để xem toàn màn hình | 🏨 Màn hình Khách sạn · vé mở ra thấy khách sạn trước (vé thu gọn) · màn hình hộ chiếu có nút tắt nửa chiều rộng</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 cập nhật</b><span class="ntx">🎙️ Sửa lỗi mic bật tắt liên tục ở chế độ hội thoại tự động kèm tiếng ‘bíp bíp’ không dứt (xét im lặng theo kiểu nghe dài — hết câu do bộ đếm chờ trên màn hình quyết định) · 🔒 Nhấn giữ nghe không còn dính câu trước vào trước lời mới (‘기원 여기’) · 🔊 Nhấn mic khi đang đọc không còn chép đuôi giọng đọc (‘I love’) vào ô nhập</span></div><div class="ncard"><b class="nttl">✨ June bee v191 cập nhật</b><span class="ntx">🎙️ Bật hội thoại tự động rồi mở trợ lý du lịch thì chế độ sẽ tắt ngay, mic và tiếng bíp cũng dừng theo · 🔇 Sửa lỗi âm thanh bị tắt rồi bật lặp lại ở chế độ hội thoại tự động (không đụng vào âm lượng nữa)</span></div><b class="nttl">✨ June bee v180 cập nhật</b><span class="ntx">🐝 Nút bật/tắt PRO biểu tượng nổi chuyển lên cạnh thông báo (📢) ở trên — nút tròn nổi ở góc dưới bên trái màn hình đầu đã lên thanh trên và thành vòng tròn ong PRO giống biểu tượng nổi · chạm để bật/tắt (bật màu vàng · tắt màu xám) · trợ lý du lịch chỉ đóng khi vuốt sang phải · phía trên trợ lý có 🎥 trực tiếp, 🛫 sân bay đông và 🪪 giấy tờ nhập cảnh dạng thẻ lớn, phần còn lại xếp 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 cập nhật</b><span class="ntx">📷 Chuyển dịch bằng camera và album ra màn hình đầu của trình dịch (trên cụm từ hay dùng) · đặt bản dịch đúng vị trí trên ảnh và 💾 lưu | tab trái (trò chuyện · giao thông) nằm cạnh thẻ kết quả, tab trợ lý mỏng bên phải mở bằng cách giữ và kéo sang trái, mọi trang đang mở đóng bằng vuốt trái hoặc phải | nút quay lại của điện thoại chỉ đóng trang đang mở (không thoát ứng dụng) | ⛈️ biểu tượng mưa hiện trước 30 phút và biến mất khi mưa bắt đầu · chạm để chọn 🏨 Về khách sạn / 🍽️ Quán ăn, quán cà phê | 🫧 biểu tượng nổi PRO · bật tắt ở màn hình đầu · ở chế độ hội thoại tự động nút ngôn ngữ của lượt hiện tại sẽ nhấp nháy</span></div><div class="ncard"><b class="nttl">✨ June bee v177 cập nhật</b><span class="ntx">🎙️ Hội thoại tự động — không còn tiếng bíp mỗi 5 giây im lặng · im lặng 5 phút thì tự tắt · mở trợ lý, cài đặt, sổ vẽ hay ứng dụng khác thì tạm dừng, quay lại thì tự bật | 🎤 Nhấn giữ để nói: nhả tay là tắt ngay (chạm ngắn cũng không bị kẹt) | 🔊 Sửa lỗi mic nghe lại chính giọng đọc và nói hai lần</span></div><div class="ncard"><b class="nttl">✨ June bee v176 cập nhật</b><span class="ntx">🛂 Mở trang nhập cảnh ngay trong ứng dụng, tự lưu QR · PDF · ảnh màn hình · 🎫 ô nhập vé và 🏨 khách sạn gấp lại bằng ▾ · 📋 sao chép tên, địa chỉ, điện thoại ngay trong thẻ khách sạn · 🍽️ chụp thực đơn và 💸 kiểm tra giá hớ lên đầu trợ lý · ✈️ biểu tượng sân bay · nút của trợ lý thành thiết kế thẻ</span></div><div class="ncard"><b class="nttl">✨ June bee v175 cập nhật</b><span class="ntx">🔄 Chuyển màn hình khởi động trong Cài đặt (PRO) — 🎙️ Dịch mặc định ↔ 🧳 Trợ lý du lịch mặc định · nút 🎙️ Về trang dịch trên màn hình trợ lý · vuốt trái cũng về trang dịch</span></div><div class="ncard"><b class="nttl">✨ June bee v174 cập nhật</b><span class="ntx">🧭 Sắp xếp 4 biểu tượng đầu của trợ lý du lịch — ① 🪪 Xem tất cả giấy tờ nhập cảnh ② 🛂 Nhập cảnh (trang tờ khai điện tử + tải QR/tài liệu lên) ③ 🏨 Khách sạn · vé máy bay (đăng ký vé · khách sạn theo ngày) ④ 🚇 Chuyến cuối về khách sạn | 🍽️ Quán ngon gần đây · trình xem toàn màn hình sẽ nhắc giấy tờ còn thiếu</span></div><b class="nttl">✨ June bee v173 cập nhật</b><span class="ntx">🚕 Bản đồ taxi — vẽ đường đi từ lộ trình hôm nay đến điểm đến kèm khoảng cách và thời gian · 🔒 két hồ sơ chỉ còn hộ chiếu (AI đọc thông tin) · 🛂 khách sạn theo ngày chuyển vào tờ khai nhập cảnh (ngày 1·2·3 mặc định) · 🎫 chụp vé giấy / chọn vé điện tử</span></div><div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v193 actualización</b><span class="ntx">🍽️ Menú — la moneda local se lee del propio texto del menú (un menú tailandés ya no se calcula como KRW) · los menús ya no se cortan en 5-6 platos (longitud 2048 · leer todo) · añadir rápido 💧 agua · 🥤 refresco · 🍺 cerveza · 🧊 hielo · ✅ Pedir abre la hoja de pedido en el idioma local a pantalla completa | 🧾 Fotografía el recibo para compararlo con tu pedido → pasa a gastos → 💸 detector de abusos, todo en un flujo · la foto de la cámara queda protegida | 💰 Los gastos se agrupan por fecha con subtotal diario y total | 📷 Cada IA de fotos muestra un anillo verde y avisa “Vuelve a poner la foto” cuando no puede leerla (7 idiomas) | 💾 Botón grande para guardar la foto traducida | 🏨 Al guardar un hotel pasas al día siguiente, con 📋 Igual que ayer · el precio del hotel entra en gastos · el nombre del hotel se ve grande | 🚕 🏨 Volver al hotel en la pantalla del taxi | 🛂 Registra y revisa el billete dentro de la tarjeta de entrada · al guardar el QR la zona de subida se pliega y la miniatura se abre a pantalla completa | 🏨 Hotel · billete se abre con el hotel primero (el billete plegado) · la pantalla del pasaporte tiene atajos a media anchura</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 actualización</b><span class="ntx">🎙️ Corregido el micrófono que se encendía y apagaba en el diálogo automático con pitidos ‘bip-bip’ sin parar (el silencio se mide como escucha larga — el temporizador de la pantalla cierra cada frase) · 🔒 Pulsar mantener escucha ya no pega la frase anterior delante de tus palabras nuevas (‘기원 여기’) · 🔊 Pulsar el micrófono mientras se lee ya no escribe la cola de la lectura (‘I love’) en la caja</span></div><div class="ncard"><b class="nttl">✨ June bee v191 actualización</b><span class="ntx">🎙️ Si abres el asistente de viaje con el diálogo automático encendido, ahora se apaga al momento y el micrófono y los pitidos se detienen · 🔇 Corregido el sonido que se silenciaba y volvía una y otra vez en el diálogo automático (ya no se toca el volumen)</span></div><b class="nttl">✨ June bee v180 actualización</b><span class="ntx">🐝 El interruptor PRO del icono flotante pasa arriba, justo antes del aviso (📢) — el botón redondo que flotaba abajo a la izquierda de la pantalla inicial subió a la cabecera y ahora es un círculo de abeja PRO como el icono flotante · toca para encender y apagar (amarillo = encendido, gris = apagado) · el asistente de viaje solo se cierra al deslizarlo a la derecha · arriba van 🎥 en vivo, 🛫 colas del aeropuerto y 🪪 documentos de entrada como tarjetas grandes, y el resto en grupos 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 actualización</b><span class="ntx">📷 La traducción con cámara y álbum pasa a la primera pantalla del traductor (sobre tus frases) · la traducción se dibuja en su sitio sobre la foto y se puede 💾 guardar | las pestañas izquierdas (chat · transporte) quedan junto a la tarjeta del resultado, la pestaña fina del asistente se abre arrastrando a la izquierda y toda página abierta se cierra deslizando a izquierda o derecha | el botón atrás del teléfono ahora cierra la página abierta, no la app | ⛈️ el icono de lluvia aparece 30 minutos antes y desaparece cuando empieza · tócalo para 🏨 Al hotel / 🍽️ Restaurante o café | 🫧 icono flotante con PRO · encendido y apagado en la primera pantalla · en el diálogo automático late el botón del idioma del turno</span></div><div class="ncard"><b class="nttl">✨ June bee v177 actualización</b><span class="ntx">🎙️ Diálogo automático — ya no suena el pitido cada 5 segundos de silencio · se apaga solo tras 5 minutos sin hablar · se pausa al abrir el asistente, ajustes, el bloc u otra app y vuelve al regresar | 🎤 Pulsar para hablar ahora se detiene siempre al levantar el dedo (un toque corto ya no se queda encendido) | 🔊 El micrófono ya no capta su propia lectura y lo dice todo dos veces</span></div><div class="ncard"><b class="nttl">✨ June bee v176 actualización</b><span class="ntx">🛂 Las webs de entrada se abren dentro de la app y el QR · PDF · captura se guarda solo · 🎫 los campos de billete y 🏨 hotel se pliegan con ▾ · 📋 copia nombre, dirección y teléfono dentro de la tarjeta del hotel · 🍽️ foto del menú y 💸 detector de abusos arriba del asistente · ✈️ icono de aeropuerto · botones del asistente con diseño de tarjeta</span></div><div class="ncard"><b class="nttl">✨ June bee v175 actualización</b><span class="ntx">🔄 Cambio de pantalla de inicio en Ajustes (PRO) — 🎙️ Traductor por defecto ↔ 🧳 Asistente de viaje por defecto · botón 🎙️ Al traductor en el asistente · desliza a la izquierda para volver al traductor</span></div><div class="ncard"><b class="nttl">✨ June bee v174 actualización</b><span class="ntx">🧭 Primeros 4 iconos del asistente de viaje — ① 🪪 Todos los documentos de entrada ② 🛂 Inmigración (webs de tarjeta electrónica + subir QR/documento) ③ 🏨 Hotel · billete (registrar billete y hoteles por día) ④ 🚇 Último tren | 🍽️ Comida cerca · el visor avisa qué documentos faltan</span></div><b class="nttl">✨ June bee v173 actualización</b><span class="ntx">🚕 Mapa del taxi — dibuja la ruta desde el recorrido de hoy hasta el destino con distancia y tiempo · 🔒 la caja de documentos ahora solo guarda el pasaporte (la IA lee los datos) · 🛂 hoteles por día dentro de la tarjeta de entrada (día 1·2·3 por defecto) · 🎫 foto del billete en papel o e-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
     taxiSayHint:{ko:'🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요', en:'🔊 Tap a sentence to hear it in the destination language', ja:'🔊 文を押すと目的地の言語の声で読み上げます', zh:'🔊 点击句子会用目的地语言朗读', th:'🔊 แตะประโยคเพื่อฟังเสียงภาษาปลายทาง', vi:'🔊 Chạm vào câu để nghe bằng ngôn ngữ điểm đến', es:'🔊 Toca una frase para oírla en el idioma del destino'},
     mapDistHead:{ko:'🚕 목적지까지 거리', en:'🚕 Distance to destination', ja:'🚕 目的地までの距離', zh:'🚕 到目的地的距离', th:'🚕 ระยะทางถึงจุดหมาย', vi:'🚕 Khoảng cách đến điểm đến', es:'🚕 Distancia al destino'},
     mapDistCalc:{ko:'📏 목적지까지 거리를 계산하고 있어요…', en:'📏 Calculating the distance to the destination…', ja:'📏 目的地までの距離を計算しています…', zh:'📏 正在计算到目的地的距离…', th:'📏 กำลังคำนวณระยะทางถึงจุดหมาย…', vi:'📏 Đang tính khoảng cách đến điểm đến…', es:'📏 Calculando la distancia al destino…'},
@@ -5973,7 +6210,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.9.2', en:'June bee Version 1.9.2', ja:'June bee Version 1.9.2', zh:'June bee Version 1.9.2', th:'June bee Version 1.9.2', vi:'June bee Version 1.9.2', es:'June bee Version 1.9.2'},
+    appVersion:{ko:'June bee Version 1.9.3', en:'June bee Version 1.9.3', ja:'June bee Version 1.9.3', zh:'June bee Version 1.9.3', th:'June bee Version 1.9.3', vi:'June bee Version 1.9.3', es:'June bee Version 1.9.3'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -13356,6 +13593,7 @@ window.addEventListener('unhandledrejection', function(e){
             if(myPhoto !== photoSeq) return;
             hidePhotoProgress();
             if(photoStat) photoStat.hidden = true;
+            try{ if(typeof v193PhotoSaveShow === 'function') v193PhotoSaveShow(true); }catch(ePS){}   // v193: 번역이 끝나면 💾 번역 사진 저장
             resolve();
           });
         };
@@ -13421,6 +13659,7 @@ window.addEventListener('unhandledrejection', function(e){
           hidePhotoProgress();
           if($('photoSelBox')) $('photoSelBox').hidden = true;
           if(photoStat) photoStat.hidden = true;
+          try{ if(typeof v193PhotoSaveShow === 'function') v193PhotoSaveShow(true); }catch(ePS){}   // v193: 부분번역도 저장
         });
       }).catch(function(){
         if(myPhoto !== photoSeq) return;
@@ -13543,6 +13782,7 @@ window.addEventListener('unhandledrejection', function(e){
     if($('photoSelBox')) $('photoSelBox').hidden = true;
     if(photoStat){ photoStat.hidden = false; photoStat.textContent = '📷 사진 크기 정리하고 글자 읽는 중…'; }
     if(!isRotate) photoBox.hidden = true;
+    try{ if(typeof v193PhotoSaveShow === 'function') v193PhotoSaveShow(false); }catch(ePS){}   // v193: 새 사진이면 저장 단추는 숨긴다
     photoOverlays.innerHTML = '';
     if(photoCanvas){ photoCanvas.width = 0; photoCanvas.height = 0; }
     var myPhoto = ++photoSeq;
@@ -14291,7 +14531,8 @@ window.addEventListener('unhandledrejection', function(e){
                       → 올리는 사진이 v152(800px·0.75·30만 자)의 절반 이하 (체감 대기 시간이 확 줄어든다)
        · 메뉴판·영수증 : AI_MENU_PHOTO_DIM(800px) · AI_MENU_PHOTO_Q(0.72) · base64 22만 자 이하
                       → 작은 글씨·숫자는 그대로 읽히게 두고 올리는 양만 줄인다
-       · 답 길이 상한 : 사진·라이브 320(AI_PHOTO_MAX_TOKENS) · 추가 질문 360(AI_ASK_MAX_TOKENS) · 메뉴판·영수증 550(AI_MENU_MAX_TOKENS)
+       · 답 길이 상한 : 사진·라이브 320(AI_PHOTO_MAX_TOKENS) · 추가 질문 360(AI_ASK_MAX_TOKENS) · 메뉴판·영수증 2048(AI_MENU_MAX_TOKENS)
+                      → v193: 메뉴판이 5~6개에서 잘렸다 — 550 → 2048 로 늘려 14개짜리 메뉴판도 끝까지 나온다
                       → 답이 짧을수록 생성이 빨리 끝난다 (v152 는 사진 900 · 메뉴 1500 이었다)
        · 위치 이름(최대 8초)을 다 기다리지 않고 AI_PLACE_GRACE_MS(1.2초)만 기다린 뒤 사진부터 보낸다
          — 지명이 늦게 잡히면 설명에 지명만 빠질 뿐, 사진은 곧바로 올라간다 */
@@ -14303,7 +14544,7 @@ window.addEventListener('unhandledrejection', function(e){
   var AI_MENU_PHOTO_MAX_CHARS = 220000;
   var AI_PHOTO_MAX_TOKENS = 320;
   var AI_ASK_MAX_TOKENS = 360;
-  var AI_MENU_MAX_TOKENS = 550;
+  var AI_MENU_MAX_TOKENS = 2048;   // v193: 550 → 2048 (메뉴판이 중간에서 잘리던 문제)
   var AI_PLACE_GRACE_MS = 1200;
   // 위치 이름은 이만큼만 기다린다 — 늦으면 사진 설명은 지명 없이 먼저 보낸다
   //   aiPlaceWait(aiEnsureLocation(), ms, cb) — 문자열·{name,from} 둘 다 받는다
@@ -15807,6 +16048,12 @@ window.addEventListener('unhandledrejection', function(e){
         // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
         if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
           v152ReceiptPending = false; v152ReceiptRun(); return;
+        }
+        // v193: 💸 바가지 판독기에서 찍은 사진이면 그 창에서 읽는다 (change 가 유실돼 앱이 밀어 넣은 경우 포함)
+        if(typeof window !== 'undefined' && window.v193RipoffPending
+           && (Date.now() - Number(window.v193RipoffPendingAt || 0)) < 60000){
+          window.v193RipoffPending = false;
+          if(typeof window.v193RipoffAttach === 'function'){ window.v193RipoffAttach(file); return; }
         }
         // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
         if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
@@ -19208,7 +19455,9 @@ window.addEventListener('unhandledrejection', function(e){
         + ' Leave the 4th and 5th fields empty when you are not sure. Never guess wildly.'
         + ' Keep the printed name in its original script, not a transliteration.'
         + ' If a price is not shown, leave that field empty. Never invent an item that is not on the photo.'
-        + ' Keep the menu order. At most 30 items.';
+        + ' IMPORTANT: list EVERY single item printed on this menu — every section, every dish, every drink.'
+        + ' Do not stop early, do not summarize, do not write "and more" or "...". Never skip an item to save space.'
+        + ' A menu with 40 items must give 40 lines. Keep the menu order, section by section. At most 60 items.';
       callAiProvider(prompt, photo, { maxTokens: AI_MENU_MAX_TOKENS }).then(function(raw){
         menuBusy = false;
         try{ jbTraceJs('menu:ai-done ' + String(raw == null ? '' : raw).length + '자'); }catch(eT){}
@@ -19261,7 +19510,7 @@ window.addEventListener('unhandledrejection', function(e){
         tot.hidden = false;
       } else if(tot){
         var t = null;
-        try{ t = JB136.menuTotal(picked, fxLocalCur(), fxHomeCur(), fxRatesNow(), fxManualRate()); }catch(e){ t = null; }
+        try{ t = JB136.menuTotal(picked, mfuLocalCur(), fxHomeCur(), fxRatesNow(), fxManualRate()); }catch(e){ t = null; }
         if(t && t.amount > 0){
           var line = txt('total') + ' ' + JB136.fxAmtLabel(t.amount, t.cur);
           if(t.home > 0) line += ' · ' + JB136.fxApproxMark(ui) + ' ' + JB136.fxMoney(t.home, fxHomeCur(), ui);
@@ -19343,18 +19592,46 @@ window.addEventListener('unhandledrejection', function(e){
     var menuFullOn = false;
     // 이 창에서 쓰는 글자 — 앱 언어(uiLang)에 맞춰
     var MFU_L10N = {
-      ko:{ title:'🍽️ 메뉴 번역판', sub:'체크하고 수량·옵션을 고르세요', retake:'📷 다시 찍기' },
-      en:{ title:'🍽️ Menu', sub:'Tick the dishes, then set quantity and options', retake:'📷 Retake' },
-      ja:{ title:'🍽️ メニュー', sub:'チェックして数量・オプションを選ぶ', retake:'📷 撮り直す' },
-      zh:{ title:'🍽️ 菜单', sub:'勾选菜品后选择数量和选项', retake:'📷 重拍' },
-      th:{ title:'🍽️ เมนู', sub:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', retake:'📷 ถ่ายใหม่' },
-      vi:{ title:'🍽️ Thực đơn', sub:'Tích món rồi chọn số lượng·tuỳ chọn', retake:'📷 Chụp lại' },
-      es:{ title:'🍽️ Menú', sub:'Marca los platos y elige cantidad y opciones', retake:'📷 Repetir la foto' },
-      ru:{ title:'🍽️ Меню', sub:'Отметьте блюда, количество и опции', retake:'📷 Переснять' }
+      ko:{ title:'🍽️ 메뉴 번역판', sub:'체크하고 수량·옵션을 고르세요', retake:'📷 다시 찍기',
+           orderGo:'✅ 주문하기', quickHint:'사진에 없어도 자주 시키는 건 여기서 바로 담아요' },
+      en:{ title:'🍽️ Menu', sub:'Tick the dishes, then set quantity and options', retake:'📷 Retake',
+           orderGo:'✅ Order this', quickHint:'Common extras not on the photo — add them right here' },
+      ja:{ title:'🍽️ メニュー', sub:'チェックして数量・オプションを選ぶ', retake:'📷 撮り直す',
+           orderGo:'✅ 注文する', quickHint:'写真になくてもよく頼むものはここから' },
+      zh:{ title:'🍽️ 菜单', sub:'勾选菜品后选择数量和选项', retake:'📷 重拍',
+           orderGo:'✅ 点单', quickHint:'照片里没有但常点的，可以在这里直接加' },
+      th:{ title:'🍽️ เมนู', sub:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', retake:'📷 ถ่ายใหม่',
+           orderGo:'✅ สั่งเลย', quickHint:'ของที่ไม่ได้อยู่ในรูปแต่สั่งบ่อย เพิ่มตรงนี้ได้เลย' },
+      vi:{ title:'🍽️ Thực đơn', sub:'Tích món rồi chọn số lượng·tuỳ chọn', retake:'📷 Chụp lại',
+           orderGo:'✅ Gọi món', quickHint:'Món quen không có trên ảnh — thêm ngay tại đây' },
+      es:{ title:'🍽️ Menú', sub:'Marca los platos y elige cantidad y opciones', retake:'📷 Repetir la foto',
+           orderGo:'✅ Pedir', quickHint:'Lo que sueles pedir y no está en la foto: añádelo aquí' },
+      ru:{ title:'🍽️ Меню', sub:'Отметьте блюда, количество и опции', retake:'📷 Переснять',
+           orderGo:'✅ Заказать', quickHint:'То, что заказывают часто, но нет на фото — добавьте здесь' }
     };
     function mfuTxt(key){
       var p = MFU_L10N[uiLang] || MFU_L10N.ko;
       return (p && p[key]) || MFU_L10N.ko[key] || key;
+    }
+    /* ==== v193 ① 메뉴판 현지 통화 — 사진의 글자부터 본다 ====
+       준 요청(2026-12-18): "태국 메뉴판인데 숫자만 있어서 GPS 보고 원화로 계산되더라"
+         · ① 내가 직접 고른 현지 통화(fx_local_v1)가 있으면 그대로 (명시 설정이 제일 세다)
+         · ② 메뉴판 현지어 이름·가격의 글자 체계로 추정 (태국어 → THB · 히라가나/가타카나 → JPY · 한글 → KRW …)
+         · ③ 그래도 모르면 그제서야 GPS·도착어 통화(fxLocalCur)
+       · 가격 표기가 ฿·บาท·円·₫ 처럼 분명하면 그것도 같이 본다 */
+    function mfuLocalCur(){
+      try{
+        var pref = fxLocalPref();
+        if(pref) return String(pref).toUpperCase();
+        var buf = [], i;
+        for(i = 0; i < menuItems.length; i++){
+          buf.push(String(menuItems[i].native || ''));
+          buf.push(String(menuItems[i].price || ''));
+        }
+        var guess = (typeof v193CurGuess === 'function') ? v193CurGuess(buf) : '';
+        if(guess) return String(guess).toUpperCase();
+      }catch(e){}
+      return fxLocalCur();
     }
     function mfuPicked(){
       var picked = [];
@@ -19367,7 +19644,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(!raw) return { local:'', home:'' };
       var local = raw, home = '';
       try{
-        var pr = JB136.fxParsePrice(raw, fxLocalCur());
+        var pr = JB136.fxParsePrice(raw, mfuLocalCur());
         if(pr && pr.amount > 0){
           local = JB136.fxAmtLabel(pr.amount, pr.cur);
           var hc = fxHomeCur();
@@ -19405,6 +19682,88 @@ window.addEventListener('unhandledrejection', function(e){
         else { menuOptKeys.push(o.key); mfuOptSync(o.key, true); }
       });
       return b;
+    }
+    /* ==== v193 ③ 사진에 없어도 빠르게 담기 — 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 ====
+       준 요청(2026-12-18): "물이나 맥주처럼 메뉴판에 없어도 시키는 건 체크해서 주문할 수 있게"
+         · 누르면 menuItems 에 {quick:'water'} 로 들어가서 주문서·지출 계산까지 그대로 따라간다
+         · 개수는 − 수량 + 로 (0 이면 빼기) · 현지 말 이름도 같이 보여 준다 */
+    var V193_QUICK_SPEC = [
+      { key:'water', emo:'💧', ko:'물',     nat:{ ko:'물', en:'water', ja:'お水', zh:'水', th:'น้ำ', vi:'nước', es:'agua', ru:'вода' } },
+      { key:'drink', emo:'🥤', ko:'음료수', nat:{ ko:'음료수', en:'soft drink', ja:'ジュース', zh:'饮料', th:'น้ำอัดลม', vi:'nước ngọt', es:'refresco', ru:'напиток' } },
+      { key:'beer',  emo:'🍺', ko:'맥주',   nat:{ ko:'맥주', en:'beer', ja:'ビール', zh:'啤酒', th:'เบียร์', vi:'bia', es:'cerveza', ru:'пиво' } },
+      { key:'ice',   emo:'🧊', ko:'얼음',   nat:{ ko:'얼음', en:'ice', ja:'氷', zh:'冰', th:'น้ำแข็ง', vi:'đá', es:'hielo', ru:'лёд' } }
+    ];
+    var v193QuickQty = { water:0, drink:0, beer:0, ice:0 };
+    function v193QuickSpec(key){
+      for(var i = 0; i < V193_QUICK_SPEC.length; i++){ if(V193_QUICK_SPEC[i].key === key) return V193_QUICK_SPEC[i]; }
+      return null;
+    }
+    function v193QuickNative(key){
+      var s = v193QuickSpec(key);
+      if(!s) return '';
+      var lang = menuLang();
+      return String(s.nat[lang] || s.nat[lang ? String(lang).split('-')[0] : ''] || s.nat.en || s.ko);
+    }
+    // menuItems 안의 빠른 담기 줄만 지금 수량대로 다시 만든다 (AI 메뉴는 그대로 둔다)
+    function v193QuickMerge(){
+      var keep = [], i, j, used = {}, others = [];
+      for(i = 0; i < menuItems.length; i++){
+        var it = menuItems[i];
+        if(it && it.quick) continue;
+        keep.push(it);
+      }
+      for(i = 0; i < keep.length; i++){
+        used[String(keep[i].ko || '').trim()] = 1;
+        used[String(keep[i].native || '').trim()] = 1;
+      }
+      for(i = 0; i < V193_QUICK_SPEC.length; i++){
+        var s = V193_QUICK_SPEC[i];
+        var n = Math.max(0, parseInt(v193QuickQty[s.key], 10) || 0);
+        if(!n) continue;
+        var nat = v193QuickNative(s.key);
+        if(used[nat] || used[s.ko]) continue;          // 이미 메뉴판에 있는 건 두 번 담지 않는다
+        others.push({ ko:s.ko, native:nat, price:'', qty:n, sel:true, quick:s.key });
+      }
+      menuItems = keep.concat(others);
+      return menuItems.length;
+    }
+    function v193QuickPaint(){
+      var box = q('v193Quick');
+      if(!box) return false;
+      if(q('v193QuickHint')) q('v193QuickHint').textContent = mfuTxt('quickHint');
+      box.innerHTML = '';
+      for(var i = 0; i < V193_QUICK_SPEC.length; i++){
+        (function(s){
+          var n = Math.max(0, parseInt(v193QuickQty[s.key], 10) || 0);
+          var wrap = document.createElement('div');
+          wrap.className = 'v193q' + (n > 0 ? ' on' : '');
+          try{ wrap.setAttribute('data-v193q', s.key); }catch(e0){}
+          var name = document.createElement('button'); name.type = 'button'; name.className = 'v193qname';
+          var b = document.createElement('b'); b.textContent = s.emo + ' ' + s.ko;
+          var nt = document.createElement('i'); nt.textContent = v193QuickNative(s.key);
+          name.appendChild(b); name.appendChild(nt);
+          name.addEventListener('click', function(){ v193QuickSet(s.key, (parseInt(v193QuickQty[s.key], 10) || 0) > 0 ? 0 : 1); });
+          var qq = document.createElement('div'); qq.className = 'v193qq';
+          var mi = document.createElement('button'); mi.type = 'button'; mi.textContent = '−';
+          var qn = document.createElement('span'); qn.className = 'n'; qn.textContent = String(n);
+          var pl = document.createElement('button'); pl.type = 'button'; pl.textContent = '+';
+          mi.addEventListener('click', function(){ v193QuickSet(s.key, (parseInt(v193QuickQty[s.key], 10) || 0) - 1); });
+          pl.addEventListener('click', function(){ v193QuickSet(s.key, (parseInt(v193QuickQty[s.key], 10) || 0) + 1); });
+          qq.appendChild(mi); qq.appendChild(qn); qq.appendChild(pl);
+          wrap.appendChild(name); wrap.appendChild(qq);
+          box.appendChild(wrap);
+        })(V193_QUICK_SPEC[i]);
+      }
+      return true;
+    }
+    function v193QuickSet(key, qty){
+      if(!v193QuickSpec(key)) return 0;
+      var n = Math.max(0, Math.min(20, parseInt(qty, 10) || 0));
+      v193QuickQty[key] = n;
+      v193QuickMerge();
+      try{ menuPaint(); }catch(e){}      // 작은 상자 + 큰 창(menuFullPaint) 을 같이 다시 그린다
+      try{ if(typeof mcPaintCalc === 'function') mcPaintCalc(); }catch(e2){}
+      return n;
     }
     // 큰 창의 한 줄 — 체크 · 한국어 이름(20px 800) · 현지어 원문(15px) · 가격(+모국 통화) · 수량 −/+ (44px)
     function mfuRow(it){
@@ -19448,7 +19807,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('menuFullSub')) q('menuFullSub').textContent = mfuTxt('sub');
       if(q('menuFullCount')) q('menuFullCount').textContent = String(menuItems.length);
       if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').textContent = mfuTxt('retake');
-      if(q('menuFullOrderBtn')) q('menuFullOrderBtn').textContent = txt('orderMake');
+      if(q('menuFullOrderBtn')) q('menuFullOrderBtn').textContent = mfuTxt('orderGo');
       if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = '✕ ' + txt('close');
       if(q('menuFullTopClose')) q('menuFullTopClose').textContent = '✕ ' + txt('close');   // v144: 위쪽에도 닫기
       if(q('menuFullNote')) q('menuFullNote').textContent = txt('menuNote');
@@ -19461,7 +19820,7 @@ window.addEventListener('unhandledrejection', function(e){
         if(list){
           list.innerHTML = '';
           var frag = (typeof document.createDocumentFragment === 'function') ? document.createDocumentFragment() : null;
-          for(var i = 0; i < menuItems.length && i < 40; i++){
+          for(var i = 0; i < menuItems.length && i < 60; i++){
             var row = mfuRow(menuItems[i]);
             if(frag) frag.appendChild(row); else list.appendChild(row);
           }
@@ -19472,6 +19831,7 @@ window.addEventListener('unhandledrejection', function(e){
           opts.innerHTML = '';
           for(var k = 0; k < JB136.MENU_OPTS.length; k++) opts.appendChild(mfuOptButton(JB136.MENU_OPTS[k]));
         }
+        try{ v193QuickPaint(); }catch(e3){}     // v193: 💧 물 · 🥤 음료수 · 🍻 맥주 · 🧊 얼음 빠른 담기
         try{ mfuPaintHead(); }catch(e1){}
         if(typeof mcRefresh === 'function') mcRefresh();   // v144: 세금·팁 칩 · 옵션 문장 · 결제 금액 두 줄
       }catch(e){
@@ -19495,7 +19855,10 @@ window.addEventListener('unhandledrejection', function(e){
       if(typeof mcHideAll === 'function') mcHideAll();   // v144: 앞 메뉴의 금액·옵션 문장은 지운다
       var list = q('menuFullList');
       if(list){
-        list.innerHTML = '<div class="mfload">' + txt('menuFail') + '</div>';
+        var rt = '';
+        try{ rt = (typeof window !== 'undefined' && typeof window.v193RetryText === 'function') ? window.v193RetryText() : '다시 사진을 넣어 주세요'; }catch(eR){ rt = ''; }
+        list.innerHTML = '<div class="mfload">' + txt('menuFail') + '</div>'
+          + (rt ? '<div class="v193retry">' + rt + '</div>' : '');   // v193: 다시 사진을 넣어 주세요
         if(q('menuFullOpts')) q('menuFullOpts').innerHTML = '';
       }
       if(q('menuFullCount')) q('menuFullCount').textContent = '0';
@@ -19524,6 +19887,7 @@ window.addEventListener('unhandledrejection', function(e){
     function menuFullRetake(){
       menuFullClose();
       menuItems = []; menuOptKeys = [];
+      try{ v193QuickQty = { water:0, drink:0, beer:0, ice:0 }; }catch(eQ){}   // v193: 빠른 담기도 비운다
       orderForeign = ''; orderHome = '';
       try{ aiPhotoB64 = ''; }catch(e){}
       var th = q('aiThumb'); if(th) th.hidden = true;
@@ -19535,15 +19899,107 @@ window.addEventListener('unhandledrejection', function(e){
       menuRun();                       // 사진이 비었으니 카메라가 바로 열린다 (v138 원스텝)
       return true;
     }
-    // 📋 주문표 크게 보기 — 주문표 글을 만들고 📺 전체화면(#bigShowModal)으로 바로 넘긴다
+    // 📋 주문하기 — 주문서를 현지 말 큰 글씨 전체화면(#v193OrderCard)으로 보여 준다 (점원에게 그대로)
+    var V193_ORDER_L10N = {
+      ko:{ title:'🍽️ 주문서', intro:'이 화면을 점원에게 보여 주세요', big:'📺 크게 보기', speak:'🔊 읽어 주기',
+           rcp:'🧾 영수증 찍기', back:'← 메뉴로 돌아가기', total:'결제 예상', qty:'×' },
+      en:{ title:'🍽️ Order', intro:'Show this screen to the staff', big:'📺 Show big', speak:'🔊 Read aloud',
+           rcp:'🧾 Photo receipt', back:'← Back to menu', total:'Estimated total', qty:'×' },
+      ja:{ title:'🍽️ 注文書', intro:'この画面を店員に見せてください', big:'📺 大きく見る', speak:'🔊 読み上げ',
+           rcp:'🧾 レシートを撮る', back:'← メニューに戻る', total:'支払い予想', qty:'×' },
+      zh:{ title:'🍽️ 点单', intro:'请把这一屏给店员看', big:'📺 放大看', speak:'🔊 朗读',
+           rcp:'🧾 拍小票', back:'← 回到菜单', total:'预计金额', qty:'×' },
+      th:{ title:'🍽️ ใบสั่ง', intro:'โชว์หน้านี้ให้พนักงานดู', big:'📺 ดูใหญ่', speak:'🔊 อ่านออกเสียง',
+           rcp:'🧾 ถ่ายใบเสร็จ', back:'← กลับไปเมนู', total:'ยอดที่คาด', qty:'×' },
+      vi:{ title:'🍽️ Phiếu gọi món', intro:'Đưa màn hình này cho nhân viên', big:'📺 Xem lớn', speak:'🔊 Đọc lên',
+           rcp:'🧾 Chụp hóa đơn', back:'← Về thực đơn', total:'Tổng dự kiến', qty:'×' },
+      es:{ title:'🍽️ Pedido', intro:'Muestra esta pantalla al personal', big:'📺 Ver grande', speak:'🔊 Leer en voz alta',
+           rcp:'🧾 Fotografiar recibo', back:'← Volver al menú', total:'Total previsto', qty:'×' }
+    };
+    function v193OT(key){
+      var p = V193_ORDER_L10N[uiLang] || V193_ORDER_L10N.ko;
+      return (p && p[key]) || V193_ORDER_L10N.ko[key] || key;
+    }
     function menuFullOrder(){
-      if(!mfuPicked().length){ toast(txt('menuPick')); return false; }
-      menuOrder();                     // 주문표 글(현지어 + 모국어) 만들기
-      var oc = q('orderCardModal'); if(oc) oc.hidden = true;   // 카드는 건너뛰고 바로 전체화면으로
-      if(!orderForeign) return false;
-      openBigShow(orderForeign, orderHome, orderLang, false);
+      var picked = mfuPicked();
+      if(!picked.length){ toast(txt('menuPick')); return false; }
+      try{ v186MenuSnapshot(); }catch(e){}    // v186: 주문을 남긴다 (영수증 대조·바가지·지출이 이걸 본다)
+      menuOrder();                            // 주문표 글(현지어 + 모국어) 만들기
+      var oc = q('orderCardModal'); if(oc) oc.hidden = true;
+      var card = q('v193OrderCard');
+      if(!card){                            // 창이 없으면 예전처럼 전체화면 글씨로
+        if(!orderForeign) return false;
+        openBigShow(orderForeign, orderHome, orderLang, false);
+        return true;
+      }
+      var list = q('v193OrderList');
+      if(list){
+        list.innerHTML = '';
+        for(var i = 0; i < picked.length && i < 60; i++){
+          var it = picked[i] || {};
+          var li = document.createElement('li');
+          var box = document.createElement('div'); box.className = 'v193ol-n';
+          var bb = document.createElement('b'); bb.textContent = String(it.native || it.ko || '');
+          box.appendChild(bb);
+          if(it.ko && it.native){ var kk = document.createElement('i'); kk.textContent = String(it.ko); box.appendChild(kk); }
+          var qq = document.createElement('span'); qq.className = 'v193ol-q';
+          qq.textContent = v193OT('qty') + String(Math.max(1, parseInt(it.qty, 10) || 1));
+          li.appendChild(box); li.appendChild(qq);
+          list.appendChild(li);
+        }
+      }
+      var mcr = null;
+      try{ mcr = mcCal(); }catch(e){ mcr = null; }
+      var tot = q('v193OrderTotal');
+      if(tot){
+        var line = '';
+        if(mcr && mcr.ok){
+          try{ line = v193OT('total') + ' ' + JB136.fxAmtLabel(mcr.total, mcr.cur); }catch(e2){ line = v193OT('total'); }
+          try{
+            if(mcr.home > 0) line += '\n' + JB136.fxApproxMark(uiLang) + ' ' + JB136.fxMoney(mcr.home, fxHomeCur(), uiLang);
+          }catch(e3){}
+        }else if(orderHome){ line = orderHome; }
+        tot.textContent = line;
+        tot.hidden = !line;
+      }
+      var op = q('v193OrderOpts');
+      if(op){
+        var optTx = '';
+        try{ var otx = q('menuFullOptTx'); if(otx && !otx.hidden) optTx = String(otx.textContent || ''); }catch(e4){ optTx = ''; }
+        op.textContent = optTx;
+        op.hidden = !optTx;
+      }
+      if(q('v193OrderTitle')) q('v193OrderTitle').textContent = v193OT('title');
+      if(q('v193OrderIntro')) q('v193OrderIntro').textContent = v193OT('intro');
+      if(q('v193OrderBigBtn')) q('v193OrderBigBtn').textContent = v193OT('big');
+      if(q('v193OrderSpeakBtn')) q('v193OrderSpeakBtn').textContent = v193OT('speak');
+      if(q('v193OrderReceiptBtn')) q('v193OrderReceiptBtn').textContent = v193OT('rcp');
+      if(q('v193OrderBackBtn')) q('v193OrderBackBtn').textContent = v193OT('back');
+      if(q('v193OrderClose')) q('v193OrderClose').textContent = '✕ ' + txt('close');
+      card.hidden = false;
       return true;
     }
+    // 주문서 → 🧾 영수증 찍기 : 메뉴 창을 닫고 바가지 판독기의 「주문·영수증」 탭에서 바로 카메라
+    function v193OrderReceipt(){
+      var card = q('v193OrderCard'); if(card) card.hidden = true;
+      try{ menuFullClose(); }catch(e){}
+      if(typeof window !== 'undefined' && window.v193 && typeof window.v193.openReceiptCheck === 'function') return window.v193.openReceiptCheck();
+      return false;
+    }
+    (function v193OrderWire(){
+      var cb = q('v193OrderClose');
+      if(cb) cb.addEventListener('click', function(){ var m = q('v193OrderCard'); if(m) m.hidden = true; });
+      var back = q('v193OrderBackBtn');
+      if(back) back.addEventListener('click', function(){ var m = q('v193OrderCard'); if(m) m.hidden = true; menuFullOpen(); });
+      var big = q('v193OrderBigBtn');
+      if(big) big.addEventListener('click', function(){ if(orderForeign) openBigShow(orderForeign, orderHome, orderLang, false); });
+      var sp = q('v193OrderSpeakBtn');
+      if(sp) sp.addEventListener('click', function(){ try{ stopSpeak(); if(orderForeign) speakText(orderForeign, orderLang); }catch(e){} });
+      var rc = q('v193OrderReceiptBtn');
+      if(rc) rc.addEventListener('click', v193OrderReceipt);
+      var m = q('v193OrderCard');
+      if(m) m.addEventListener('click', function(e){ /* 화면 터치로는 닫히지 않는다 — 점원에게 보여 주는 중에 실수로 닫힘 방지 */ });
+    })();
     if(q('menuFullOrderBtn')) q('menuFullOrderBtn').addEventListener('click', menuFullOrder);
     if(q('menuFullRetakeBtn')) q('menuFullRetakeBtn').addEventListener('click', menuFullRetake);
     if(q('menuFullCloseBtn')) q('menuFullCloseBtn').addEventListener('click', menuFullClose);
@@ -19580,7 +20036,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(!J || !J.mcCalc) return null;
       var r = null;
       try{
-        r = J.mcCalc(mfuPicked(), { localCur: fxLocalCur(), homeCur: fxHomeCur(),
+        r = J.mcCalc(mfuPicked(), { localCur: mfuLocalCur(), homeCur: fxHomeCur(),
           taxPct: mcTax, tipPct: mcTip, rates: fxRatesNow(), manual: fxManualRate(), ui: uiLang || 'ko' });
       }catch(e){ r = null; }
       return r;
@@ -19821,7 +20277,7 @@ window.addEventListener('unhandledrejection', function(e){
           if(!nm) continue;
           var pr = 0;
           try{
-            var parsed = JB136.fxParsePrice(it.price, fxLocalCur());
+            var parsed = JB136.fxParsePrice(it.price, mfuLocalCur());
             if(parsed && parsed.amount > 0) pr = parsed.amount;
           }catch(e){ pr = 0; }
           items.push({ ko:String(it.ko || ''), native:String(it.native || ''),
@@ -19831,7 +20287,7 @@ window.addEventListener('unhandledrejection', function(e){
         var r = null;
         try{ r = mcCal(); }catch(e){ r = null; }
         return window.jbOrderMenu.save({
-          items:items, cur:(r && r.ok) ? r.cur : fxLocalCur(), homeCur:fxHomeCur(),
+          items:items, cur:(r && r.ok) ? r.cur : mfuLocalCur(), homeCur:fxHomeCur(),
           taxPct:mcTax, tipPct:mcTip,
           total:(r && r.ok) ? r.total : 0, home:(r && r.ok) ? r.home : 0,
           subtotal:(r && r.ok) ? r.sub : 0, options:menuOptKeys.slice(0)
@@ -20104,8 +20560,8 @@ window.addEventListener('unhandledrejection', function(e){
     var parts = [];
     for(var i = 0; i < keys.length; i++) parts.push(jbTripMoney(x.byCur[keys[i]], keys[i]));
     var line = (vko === 'ko')
-      ? ('총 ' + x.count + '건' + (parts.length ? ' · ' + parts.join(' · ') : ''))
-      : (vt('ldCount', '총 {n}건').split('{n}').join(String(x.count)) + (parts.length ? ' · ' + parts.join(' · ') : ''));
+      ? (vt('ldTotalLab', '합산 지출') + ' · 총 ' + x.count + '건' + (parts.length ? ' · ' + parts.join(' · ') : ''))
+      : (vt('ldTotalLab', '합산 지출') + ' · ' + vt('ldCount', '총 {n}건').split('{n}').join(String(x.count)) + (parts.length ? ' · ' + parts.join(' · ') : ''));
     if(x.home > 0) line += '\n' + vt('myCur', '내 통화') + ' ' + jbTripMoney(x.home, x.homeCur);
     return line;
   }
@@ -20125,10 +20581,27 @@ window.addEventListener('unhandledrejection', function(e){
       box.appendChild(em);
       return true;
     }
-    for(var i = list.length - 1; i >= 0; i--){          // 최근 것이 위로
-      (function(e){
+    // ==== v193 ⑤ 날짜별로 묶어서 — 날짜 머리(일별 합계) + 그날 지출 줄, 날짜는 최근 것이 위 ====
+    var groups = null;
+    try{ if(typeof v193DayGroups === 'function') groups = v193DayGroups(list); }catch(eG){ groups = null; }
+    if(!groups || !groups.length){ groups = [{ date:'', items:list, count:list.length, home:0, byCur:{} }]; }
+    for(var g = 0; g < groups.length; g++){
+      var grp = groups[g] || {};
+      if(grp.date){
+        var dh = document.createElement('div'); dh.className = 'jbledgerday';
+        var dn = document.createElement('span'); dn.className = 'jbledgerdayn';
+        dn.textContent = String(grp.date) + ' · ' + vt('ldDayCount', '일별 {n}건').split('{n}').join(String(grp.count || 0));
+        var ds = document.createElement('span'); ds.className = 'jbledgerdaysum';
+        var parts = [], kk;
+        for(kk in (grp.byCur || {})){ if(Object.prototype.hasOwnProperty.call(grp.byCur, kk)) parts.push(jbTripMoney(grp.byCur[kk], kk)); }
+        ds.textContent = vt('ldDaySum', '일별 합계') + ' ' + (parts.length ? parts.join(' · ') : jbTripMoney(grp.home || 0, jbHomeCur()));
+        dh.appendChild(dn); dh.appendChild(ds);
+        box.appendChild(dh);
+      }
+      var rowsArr = grp.items || [];
+      for(var i = 0; i < rowsArr.length; i++){
+        (function(e){
         var row = document.createElement('div'); row.className = 'jbledgerrow';
-        // v157: 왼쪽 체크박스 — 체크한 항목만 ☑️ 선택 지우기로 지운다
         var ck = document.createElement('input');
         ck.type = 'checkbox'; ck.className = 'jbledgercheck';
         try{ ck.dataset.id = String((e && e.id) || ''); }catch(eck){}
@@ -20148,7 +20621,7 @@ window.addEventListener('unhandledrejection', function(e){
           tx.appendChild(it);
         }
         var dt = document.createElement('span'); dt.className = 'jbledgerdate';
-        dt.textContent = String(e.date || '') + ' · ' + (e.from === 'menu' ? vt('fromMenu', '🍽️ 메뉴판') : vt('fromReceipt', '🧾 영수증'));
+        dt.textContent = String(e.date || '') + ' · ' + (e.from === 'menu' ? vt('fromMenu', '🍽️ 메뉴판') : (e.from === 'hotel' ? vt('fromHotel', '🏨 숙소') : vt('fromReceipt', '🧾 영수증')));
         tx.appendChild(dt);
         var am = document.createElement('div'); am.className = 'jbledgeramt';
         var lo = document.createElement('span'); lo.className = 'jbledgerloc';
@@ -20165,7 +20638,8 @@ window.addEventListener('unhandledrejection', function(e){
         del.addEventListener('click', function(){ jbTripDelete(e.id); });
         row.appendChild(ck); row.appendChild(tx); row.appendChild(am); row.appendChild(del);
         box.appendChild(row);
-      })(list[i] || {});
+        })(rowsArr[i] || {});
+      }
     }
     return true;
   }
@@ -20646,13 +21120,18 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function') return false;
     var opts = (typeof aiPhotoResizeOpts === 'function') ? aiPhotoResizeOpts(false) : { maxDim: 560, quality: .65, maxChars: 160000 };
     ripoffSetAns('📷 사진을 준비하고 있어요…');
+    try{ if(typeof v193RetryHide === 'function') v193RetryHide('ripoffRetry'); }catch(e0){}
     resizePhoto(file, 0, opts).then(function(r){
       var b = aiB64Of(r && r.dataUrl) || '';
       ripoffPhoto = b;
       var im = $('ripoffImg');
       if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
       ripoffRun((($('ripoffText') && $('ripoffText').value) || ''));
-    }, function(){ toast('사진을 읽지 못했어요'); ripoffSetAns(''); });
+    }, function(){
+      // v193: 사진을 못 읽었으면 '다시 사진을 넣어 주세요'
+      ripoffSetAns('');
+      try{ if(typeof v193RetryShow === 'function') v193RetryShow('ripoffRetry'); else toast('사진을 읽지 못했어요'); }catch(e1){}
+    });
     return true;
   }
   function ripoffRun(question){
@@ -20678,11 +21157,14 @@ window.addEventListener('unhandledrejection', function(e){
     var gen = (typeof v157NowGen === 'function') ? v157NowGen() : 0;
     ripoffPaintVerdict('');
     ripoffSetAns(v164T('rpBusy', '💸 현지 시세와 비교하고 있어요…'));
+    try{ if(typeof v193RetryHide === 'function') v193RetryHide('ripoffRetry'); }catch(eR0){}
+    try{ if(typeof aiRingShow === 'function') aiRingShow('ripoffRing'); }catch(eR1){}   // v193: 보는 동안 초록 링
     var lang = ripoffLang(), langName = 'Korean';
     try{ langName = langDisplayName(lang, 'en') || 'Korean'; }catch(e){ langName = 'Korean'; }
     var maxTok = (typeof AI_ASK_MAX_TOKENS === 'number') ? AI_ASK_MAX_TOKENS : 360;
     callAiProvider(ripoffPrompt(langName, qtext), ripoffPhoto || '', { maxTokens: maxTok }).then(function(raw){
       ripoffBusy = false;
+      try{ if(typeof aiRingDone === 'function') aiRingDone('ripoffRing'); }catch(eR2){}
       var parsed = (typeof aiExtractMapTag === 'function') ? aiExtractMapTag(raw || '') : { text: String(raw || '') };
       var clean = (typeof plainForDisplay === 'function') ? plainForDisplay(parsed.text || '') : String(parsed.text || '');
       ripoffLast = clean;
@@ -20690,15 +21172,17 @@ window.addEventListener('unhandledrejection', function(e){
       ripoffVerdict = vd;
       ripoffPaintVerdict(vd);
       ripoffSetAns(ripoffBodyOf(clean) || clean || v164T('rpNoAnswer', '답을 가져오지 못했어요'));
+      if(!vd && !clean){ try{ if(typeof v193RetryShow === 'function') v193RetryShow('ripoffRetry'); }catch(eR3){} }   // v193
       var readOk = (typeof v157SpeakAllowed === 'function') ? v157SpeakAllowed(gen) : true;
       if(clean && readOk){ try{ stopSpeak(); speakText(clean, lang, null, { duck: true }); }catch(e){} }
     }).catch(function(err){
       ripoffBusy = false;
+      try{ if(typeof aiRingHide === 'function') aiRingHide('ripoffRing'); }catch(eR4){}
       var reason = '';
       try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
       ripoffPaintVerdict('');
       ripoffSetAns(v164T('connFailed', '연결에 실패했어요 · ') + reason);
-      toast(v164T('rpNoVerdictToast', '판정하지 못했어요') + (reason ? ' · ' + reason : ''));
+      try{ if(typeof v193RetryShow === 'function') v193RetryShow('ripoffRetry', reason); else toast(v164T('rpNoVerdictToast', '판정하지 못했어요') + (reason ? ' · ' + reason : '')); }catch(eR5){}
     });
     return true;
   }
@@ -20741,7 +21225,11 @@ window.addEventListener('unhandledrejection', function(e){
   if($('aiRipoffBtn')) $('aiRipoffBtn').addEventListener('click', function(){ ripoffOpen(); });
   if($('ripoffCloseTop')) $('ripoffCloseTop').addEventListener('click', ripoffClose);
   if($('ripoffCloseBtn')) $('ripoffCloseBtn').addEventListener('click', ripoffClose);
+  // v193: 사진이 change 로 안 돌아와 앱이 직접 밀어 넣어도 이 창에서 읽도록 표시
+  try{ window.v193RipoffAttach = ripoffAttach; }catch(eRA){}
   if($('ripoffCamBtn')) $('ripoffCamBtn').addEventListener('click', function(){
+    try{ if(typeof jbCamArm === 'function') jbCamArm('photo'); }catch(e0){}   // v193: 카메라 직통 보호
+    try{ window.v193RipoffPending = true; window.v193RipoffPendingAt = Date.now(); }catch(eP){}
     try{ var c = $('ripoffCamInput'); if(c){ c.value = ''; c.click(); } }catch(e){}
   });
   if($('ripoffAlbumBtn')) $('ripoffAlbumBtn').addEventListener('click', function(){
@@ -21211,6 +21699,20 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof taxiCopyPaintBtns === 'function') taxiCopyPaintBtns(); }catch(eB){}
     return true;
   }
+  /* ==== v193 ⑨ 🏨 호텔로 돌아가기 — 저장해 둔 숙소를 그대로 목적지로 ====
+     준 요청(2026-12-18): "택시 창에서 저장해 둔 호텔을 골라 바로 목적지로 넣을 수 있게"
+       · v193 블록(#v193TaxiHotelList)이 숙소 이름·주소를 골라 이 함수를 부른다
+       · taxiLast 를 그 숙소로 바꾸고 카드·복사버튼·문장·지도(#taxiMapWrap)를 한 번에 다시 그린다 */
+  function v193TaxiApply(h){
+    if(!h) return false;
+    taxiManual = false;
+    taxiLast = { place:String(h.name || ''), addr:String(h.addr || ''), say1:'', say2:'' };
+    try{ taxiPicCollapse(); }catch(e1){}
+    taxiPaintCard();
+    try{ taxiSetHint('🏨 ' + String(h.name || h.addr || '') + ' · ' + taxiVt('v193TaxiGo', '저장해 둔 숙소로 안내해요')); }catch(e2){}
+    return true;
+  }
+  try{ if(typeof window !== 'undefined') window.v193TaxiApply = v193TaxiApply; }catch(eW){}
   /* v185: 사진을 알아본 뒤에는 미리보기(#taxiPic)를 접고 '▾ 올린 사진 보기' 토글만 남긴다 */
   function taxiPicCollapse(){
     var im = $('taxiPic'), tg = $('taxiPicToggle');
@@ -21228,6 +21730,13 @@ window.addEventListener('unhandledrejection', function(e){
     im.hidden = !show;
     tg.textContent = show ? taxiVt('taxiPicHide', '▴ 사진 접기') : taxiVt('taxiPicOpen', '▾ 올린 사진 보기');
     return true;
+  }
+  // v193 ⑥ 사진을 못 읽었을 때 — '다시 사진을 넣어 주세요' (7개 국어) + 토스트
+  function taxiRetryHint(){
+    var t = (typeof window !== 'undefined' && typeof window.v193RetryText === 'function') ? window.v193RetryText() : '다시 사진을 넣어 주세요';
+    try{ taxiSetHint(t); }catch(e1){}
+    try{ toast('📷 ' + t); }catch(e2){}
+    return false;
   }
   function taxiAttach(file){
     if(!file) return false;
@@ -21254,9 +21763,9 @@ window.addEventListener('unhandledrejection', function(e){
       taxiPhoto = aiB64Of(r && r.dataUrl) || '';
       var im = $('taxiPic');
       if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
-      if(!taxiPhoto){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } toast(v164T('photoReadFail', '사진을 읽지 못했어요')); taxiPaintHint(); return; }
+      if(!taxiPhoto){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } taxiRetryHint(); return; }
       taxiRun();
-    }, function(){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } toast(v164T('photoReadFail', '사진을 읽지 못했어요')); taxiPaintHint(); });
+    }, function(){ if(typeof aiRingHide === 'function'){ try{ aiRingHide('taxiRing'); }catch(eR){} } taxiRetryHint(); });
     return true;
   }
   function taxiRun(){
@@ -21289,7 +21798,9 @@ window.addEventListener('unhandledrejection', function(e){
       if(!e){
         // v186: 주소 꼴은 못 알아봤어도, 사진 속 글자로 나라 칩은 맞춰 준다
         try{ if(typeof taxiAutoCountry === 'function') taxiAutoCountry(null, raw); }catch(eCC2){}
-        taxiSetHint(taxiVt('stTaxiNoAddr', '목적지 주소를 찾지 못했어요 · 사진을 다시 고르거나 주소를 직접 보여 주세요'));
+        // v193: 사진 AI 공통 — 못 읽었으면 '다시 사진을 넣어 주세요' (7개 국어)
+        taxiSetHint(((typeof window !== 'undefined' && typeof window.v193RetryText === 'function') ? window.v193RetryText() : '다시 사진을 넣어 주세요')
+          + ' · ' + taxiVt('stTaxiNoAddr', '목적지 주소를 찾지 못했어요'));
         toast(v164T('taxiNoAddr', '주소를 찾지 못했어요'));
         return;
       }
@@ -25019,6 +25530,7 @@ window.addEventListener('unhandledrejection', function(e){
     m.ticket = cur; v173bMetaSave(m);
     // v179: 공항 혼잡도 연동용 사본(jb168_lodging_v1.flights)도 같이 맞춘다
     try{ if(typeof v179MirrorFlights === 'function') v179MirrorFlights(); }catch(eM){}
+    try{ if(typeof v193EntryTicketPaint === 'function') v193EntryTicketPaint(); }catch(eE){}   // v193: 입국신고 창의 항공권 줄도 같이
     return cur;
   }
   /* ---- 화면 채우기 ---- */
@@ -25111,7 +25623,10 @@ window.addEventListener('unhandledrejection', function(e){
       if(!dataUrl){ v173bToast(v173bT('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
       try{ v169ImgTaken(kind, dataUrl, String(file.name || ''), String(file.type || 'image/jpeg')); }catch(e){}
       v173bText('vaultPassAiNote', v173bT('v173PassReading', '🤖 여권 정보를 읽고 있어요…'));
+      try{ if(typeof v193RetryHide === 'function') v193RetryHide('v173PassRetry'); }catch(eR0){}
+      try{ if(typeof aiRingShow === 'function') aiRingShow('v173PassRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
       v173bExtractPassport(dataUrl, function(info){
+        try{ if(typeof aiRingDone === 'function') aiRingDone('v173PassRing'); }catch(eR2){}
         if(info && (info.name || info.no)){
           v173bPassSave(info);
           v173bPaintAll();
@@ -25119,7 +25634,7 @@ window.addEventListener('unhandledrejection', function(e){
           v173bToast(v173bT('v173PassReadDone', '✨ 여권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
         } else {
           v173bText('vaultPassAiNote', v173bT('v173ReadFailPass', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
-          v173bToast(v173bT('v173ReadFailPass', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          try{ if(typeof v193RetryShow === 'function') v193RetryShow('v173PassRetry'); else v173bToast(v173bT('v173ReadFailPass', 'AI로 읽지 못했어요 · 직접 입력해도 돼요')); }catch(eR3){}
         }
       });
     });
@@ -25129,12 +25644,17 @@ window.addEventListener('unhandledrejection', function(e){
     if(!file || typeof v169ReadFile !== 'function') return false;
     // v176: 사진을 올리면 접힌 입력칸을 펼쳐 AI가 읽은 값을 바로 확인·수정하게
     try{ if(typeof v176FoldOpen === 'function') v176FoldOpen('ticket'); }catch(e176){}
+    // v193 ⑫ 항공권 칸이 접혀 있으면 펼쳐서 읽은 값이 보이게
+    try{ if(typeof v193TicketFoldSet === 'function') v193TicketFoldSet(true); }catch(e176b){}
     var kind = (typeof JB169_TICKET !== 'undefined') ? JB169_TICKET : 'eticket';
     v169ReadFile(file, function(dataUrl){
       if(!dataUrl){ v173bToast(v173bT('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
       try{ v169ImgTaken(kind, dataUrl, String(file.name || ''), String(file.type || 'image/jpeg')); }catch(e){}
       v173bText('v173TicketAiNote', v173bT('v173TicketReading', '🤖 항공권 정보를 읽고 있어요…'));
+      try{ if(typeof v193RetryHide === 'function') v193RetryHide('v173TicketRetry'); }catch(eR0){}
+      try{ if(typeof aiRingShow === 'function') aiRingShow('v173TicketRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
       v173bExtractTicket(dataUrl, function(info){
+        try{ if(typeof aiRingDone === 'function') aiRingDone('v173TicketRing'); }catch(eR2){}
         if(info && (info.flight || info.from || info.to)){
           v173bTicketSave(info);
           v173bPaintAll();
@@ -25142,8 +25662,9 @@ window.addEventListener('unhandledrejection', function(e){
           v173bToast(v173bT('v173TicketReadDone', '✨ 항공권 정보를 읽어 채웠어요 · 틀린 칸은 고쳐서 저장하세요'));
         } else {
           v173bText('v173TicketAiNote', v173bT('v173ReadFailTicket', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
-          v173bToast(v173bT('v173ReadFailTicket', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          try{ if(typeof v193RetryShow === 'function') v193RetryShow('v173TicketRetry'); else v173bToast(v173bT('v173ReadFailTicket', 'AI로 읽지 못했어요 · 직접 입력해도 돼요')); }catch(eR3){}
         }
+        try{ if(typeof v193EntryTicketPaint === 'function') v193EntryTicketPaint(); }catch(eR4){}
       });
     });
     return true;
@@ -25354,6 +25875,8 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof entryFormSet === 'function') entryFormSet(); }catch(e){}
     try{ if(typeof v173bEntryPaint === 'function') v173bEntryPaint(); }catch(e2){}
     try{ if(typeof v176StayPaint === 'function') v176StayPaint(); }catch(e2b){}   // v176: 저장된 항공권·숙소면 입력칸 펼침
+    try{ if(typeof v193TicketFoldPaint === 'function') v193TicketFoldPaint(); }catch(e2c){}   // v193 ⑫ 항공권은 기본으로 접힌 채 (열면 숙소가 맨 위)
+    try{ if(typeof v193PrevStayPaint === 'function') v193PrevStayPaint(); }catch(e2d){}
     m.hidden = false;
     try{ document.body.classList.add('stayOpen'); }catch(e3){}
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('stayOpen'); }catch(e4){}
@@ -25374,7 +25897,9 @@ window.addEventListener('unhandledrejection', function(e){
     txt('stayHint', 'stayHint', '위쪽에서 항공권을, 아래쪽에서 숙소를 등록해요 · 사진을 올리면 AI가 자동으로 읽어 저장해요');
     txt('entryHint', 'entryHint', '각국 공식 전자입국신고서 사이트에서 신고한 뒤, QR·문서를 올려 저장해 두세요 · 외부 사이트는 보안상 자동으로 가져올 수 없어요');
     txt('vaultEntryDocCamBtn', 'v174EntryCamBtn', '📷 QR·문서 바로 찍기');
-    txt('vaultGoStayBtn', 'vaultGoStayBtn', '🏨 숙소 · 항공권 열기');
+    txt('vaultGoStayBtn', 'v193GoStay', '🏨 숙소 바로가기');
+    txt('vaultGoTicketBtn', 'v193GoTicket', '🎫 항공권 열기');
+    txt('vaultGoEntryDocsBtn', 'v193GoDocs', '🛂 서류 바로가기');
     tip('hubViewerBtn', 'hubViewerBtnTitle', '');
     tip('hubStayBtn', 'hubStayBtnTitle', '');
     return true;
@@ -25388,6 +25913,25 @@ window.addEventListener('unhandledrejection', function(e){
     on('stayCloseTop', 'click', v174StayClose);
     on('stayCloseBtn', 'click', v174StayClose);
     on('vaultGoStayBtn', 'click', v174StayOpen);
+    on('vaultGoTicketBtn', 'click', function(){
+      var r = v174StayOpen();
+      try{ if(typeof v193TicketFoldSet === 'function') v193TicketFoldSet(true); }catch(eT){}
+      try{
+        var c = v174El('vaultCardTicket');
+        if(c && c.scrollIntoView) c.scrollIntoView({ block:'start' });
+      }catch(eT2){}
+      return r;
+    });
+    on('vaultGoEntryDocsBtn', 'click', function(){
+      var r = false;
+      try{ r = entryOpen(); }catch(eE){ r = false; }
+      try{ if(typeof v193EntryUploadSync === 'function') v193EntryUploadSync(-1); }catch(eE2){}
+      try{
+        var c = v174El('vaultCardEntry');
+        if(c && c.scrollIntoView) c.scrollIntoView({ block:'start' });
+      }catch(eE3){}
+      return r;
+    });
     // 📷 QR·문서 바로 찍기 (카메라 입력 → AI 인식 저장)
     on('vaultEntryDocCamBtn', 'click', function(){
       var inp = v174El('vaultEntryDocCam'); if(!inp) return false;
@@ -25540,6 +26084,8 @@ window.addEventListener('unhandledrejection', function(e){
     entryFormSet(); entryCountryPaint();
     try{ if(typeof v171PaintEntryDocs === 'function') v171PaintEntryDocs(); }catch(eE174){}   // v174: QR·문서 저장 목록
     try{ if(typeof v173bEntryPaint === 'function') v173bEntryPaint(); }catch(eE173){}   // v173: 일자별 호텔·항공권·입국서류
+    try{ if(typeof v193EntryTicketPaint === 'function') v193EntryTicketPaint(); }catch(eE193){}   // v193 ⑩ 항공권 등록·확인 줄
+    try{ if(typeof v193EntryUploadSync === 'function') v193EntryUploadSync(-1); }catch(eE193b){}  // v193 ⑪ 저장된 서류 있으면 접기
     try{ if(typeof v176EntryAppTipPaint === 'function') v176EntryAppTipPaint(); }catch(eE176){}   // v176: 앱 안에서 열림 안내
     m.hidden = false;
     try{ document.body.classList.add('entryOpen'); }catch(e){}
@@ -27047,7 +27593,7 @@ window.addEventListener('unhandledrejection', function(e){
       return '<p class="p168tip" id="vaultTodayEmpty">' + v169Esc(v169T('v169NoHotel', '아직 등록된 숙소가 없어요 · 아래에서 1일차 숙소를 넣어 주세요')) + '</p>';
     }
     var h = r.hotel, s = '';
-    s += '<div class="p169hrow"><span class="p169day">' + v169Esc(v169DayLabel(h)) + '</span>'
+    s += '<div class="p169hrow"><span class="p169day">' + v169Esc(v193DayLabelText(h)) + '</span>'
        + '<span class="p169tag">' + v169Esc(v169WhyTag(r.why)) + '</span></div>';
     if(h.name) s += '<div class="p169hname">' + v169Esc(h.name) + '</div>';
     if(h.addr) s += '<div class="p169haddr">📍 ' + v169Esc(h.addr) + '</div>';
@@ -27069,13 +27615,12 @@ window.addEventListener('unhandledrejection', function(e){
     for(i = 0; i < list.length; i++){
       var h = list[i], on = !!(today && today.hotel && String(today.hotel.id) === String(h.id));
       out += '<div class="p169hcard' + (on ? ' on' : '') + '">'
-          + '<div class="p169hrow"><span class="p169day">' + v169Esc(v169DayLabel(h)) + '</span>'
+          + '<div class="p169hrow"><span class="p169day">' + v169Esc(v193DayLabelText(h)) + '</span>'
           + (on ? '<span class="p169tag">' + v169Esc(v169T('v169TodayTag', '오늘 숙소')) + '</span>' : '')
           + (h.date ? '<span class="p169date">' + v169Esc(h.date) + '</span>' : '') + '</div>'
           + (h.name ? '<div class="p169hname">' + v169Esc(h.name) + '</div>' : '')
           + (h.addr ? '<div class="p169haddr">📍 ' + v169Esc(h.addr) + '</div>' : '')
           + (h.phone ? '<div class="p169haddr">☎️ ' + v169Esc(h.phone) + '</div>' : '')
-          + (h.hasVoucher ? '<div class="p169haddr">🖼️ ' + v169Esc(v169T('v169VoucherSaved', '바우처 사진 저장됨')) + '</div>' : '')
           + '<div class="p168btnrow">'
           + '<button type="button" class="p168ghost" data-v169h="apply" data-v169id="' + v169Esc(h.id) + '">📌 '
           + v169Esc(v169T('v169UseToday', '오늘 숙소로 적용')) + '</button>'
@@ -27579,8 +28124,15 @@ window.addEventListener('unhandledrejection', function(e){
     v169ImgSave(JB171_ENTRY_PREFIX + id, { dataUrl:d, name:String(name || ''), mime:String(mime || 'image/jpeg') }, function(ok){ if(cb) cb(!!ok); });
     v171PaintEntryDocs();
     v171Toast(v171T('v169SavedPhone', '🔒 폰 안에만 저장했어요'));
+    try{ if(typeof v193RetryHide === 'function') v193RetryHide('v193EntryRetry'); }catch(eH){}
+    try{ if(typeof aiRingShow === 'function') aiRingShow('v171EntryRing'); }catch(eR){}   // v193: 제목·메모를 읽는 동안 초록 링
     v171ExtractEntry(d, function(info){
-      if(!info) return;
+      try{ if(typeof aiRingDone === 'function') aiRingDone('v171EntryRing'); }catch(eR2){}
+      if(!info){
+        // v193: 읽지 못했으면 (사진은 저장돼 있으니) '다시 사진을 넣어 주세요'
+        try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193EntryRetry'); }catch(eR3){}
+        return;
+      }
       var l = v171EntryList(), i, hit = null;
       for(i = 0; i < l.length; i++){ if(String(l[i].id) === String(id)){ hit = l[i]; break; } }
       if(!hit) return;
@@ -27632,8 +28184,12 @@ window.addEventListener('unhandledrejection', function(e){
     }
     for(i = 0; i < list.length; i++){
       var d = list[i];
+      // v193 ⑪ 미리보기는 작게(62px) — 누르면 전체화면 뷰어로 크게 보여 준다 (입국심사 줄에서 QR을 들이민다)
       h += '<div class="v171entryrow">'
-        + '<img class="v171entrythumb" id="v171EntryThumb_' + v171Esc(d.id) + '" alt="" hidden>'
+        + '<button type="button" class="v171entrythumbbtn" data-v171entryview="' + v171Esc(d.id) + '" aria-label="' + v171Esc(v171T('v193EntryZoom', '크게 보기')) + '">'
+        + '<img id="v171EntryThumb_' + v171Esc(d.id) + '" alt="" hidden>'
+        + '<span id="v171EntryThumbTx_' + v171Esc(d.id) + '">🛂</span>'
+        + '</button>'
         + '<span class="v171entrytx">'
         + '<span class="v171entrytitle">' + v171Esc(d.title || v171T('v171EntryDocTitle', '입국심사 서류')) + '</span>'
         + (d.note ? '<span class="v171entrynote">' + v171Esc(d.note) + '</span>' : '')
@@ -27646,11 +28202,14 @@ window.addEventListener('unhandledrejection', function(e){
     for(i = 0; i < list.length; i++){
       (function(doc){
         var img = v171El('v171EntryThumb_' + doc.id);
+        var ph = v171El('v171EntryThumbTx_' + doc.id);
         v169ImgLoad(JB171_ENTRY_PREFIX + doc.id, function(data){
-          if(img && data){ img.src = data; img.hidden = false; }
+          if(img && data){ img.src = data; img.hidden = false; if(ph) ph.hidden = true; }
         });
       })(list[i]);
     }
+    // v193 ⑪ 서류가 하나라도 저장되면 올리기 칸은 자동으로 접는다 (▾ QR · 문서 올리기 로 다시 펼침)
+    try{ if(typeof v193EntryUploadSync === 'function') v193EntryUploadSync(list.length); }catch(eU){}
     return true;
   }
 
@@ -27693,7 +28252,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v171DayLongPress(day){
     var n = Number(day);
     if(!isFinite(n) || n < 1) return false;
-    var h = v171HotelOfDay(n), lab = v171F('v169DayN', { n:String(n) }, n + '일차');
+    var h = v171HotelOfDay(n), lab = (typeof v193DayLabel === 'function') ? v193DayLabel(n) : v171F('v169DayN', { n:String(n) }, n + '일차');
     if(!h){
       v171Toast(v171F('v179DayNoHotel', { day:lab }, lab + '에 저장된 숙소가 없어요 · 먼저 숙소를 등록해 주세요'));
       return false;
@@ -27713,7 +28272,7 @@ window.addEventListener('unhandledrejection', function(e){
     var hint = v171T('v179DayLongHint', '꾹 누르면 오늘의 숙소로 지정');
     for(i = 1; i <= count; i++){
       var on = (i === v171SelDay), today = (i === todayDay);
-      var lab = v171F('v169DayN', { n:String(i) }, i + '일차');
+      var lab = (typeof v193DayLabel === 'function') ? v193DayLabel(i) : v171F('v169DayN', { n:String(i) }, i + '일차');
       h += '<span class="v171tabwrap' + (on ? ' on' : '') + (today ? ' today' : '') + '">'
         + '<button type="button" class="v171tab' + (on ? ' on' : '') + (today ? ' today' : '') + '" data-v171tab="' + i + '"'
         + ' data-v171today="' + (today ? '1' : '0') + '" title="' + v171Esc(hint) + '"'
@@ -27742,10 +28301,14 @@ window.addEventListener('unhandledrejection', function(e){
       setv('vaultHAddr', h ? (h.addr || '') : '');
       setv('vaultHPhone', h ? (h.phone || '') : '');
       setv('vaultHPrice', h ? (h.price || '') : '');
-      v171Text('vaultHVoucherNote', (h && h.hasVoucher) ? v171T('v169VoucherSaved', '바우처 사진 저장됨') : v171T('v169VoucherNone', '바우처 사진 (선택) · 폰 안에만 저장돼요'));
+      // v193 ⑬ '바우처 사진 저장됨' 글자는 뺀다 (사진은 버튼으로만 다룬다)
+      v171Text('vaultHVoucherNote', (h && h.hasVoucher) ? '' : v171T('v169VoucherNone', '바우처 사진 (선택) · 폰 안에만 저장돼요'));
+      try{ var vhn = v171El('vaultHVoucherNote'); if(vhn) vhn.hidden = !!(h && h.hasVoucher); }catch(eVN){}
+      try{ if(typeof v193StayNamePaint === 'function') v193StayNamePaint(); }catch(eSN){}
       if(h) v171Text('vaultDayPhotoNote', v171T('v171DayPhotoNote', '사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요'));
     }
     v171PaintDayTabs();
+    try{ if(typeof v193PrevStayPaint === 'function') v193PrevStayPaint(); }catch(ePS){}   // v193: 2일차부터 '전날과 같은 숙소'
     return v171SelDay;
   }
   function v171DayAdd(){
@@ -27865,11 +28428,17 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof v176FoldOpen === 'function') v176FoldOpen('hotel'); }catch(e176){}
     var day = v171SelDay;
     v169ReadFile(file, function(dataUrl){
-      if(!dataUrl){ v171Toast(v171T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); return; }
+      if(!dataUrl){
+        try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193StayRetry'); else v171Toast(v171T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); }catch(e0){}
+        return;
+      }
       var name = String(file.name || ''), mime = String(file.type || 'image/jpeg');
       v171DayPhotoPending = { day:day, dataUrl:dataUrl, name:name, mime:mime };
       v171Text('vaultDayPhotoNote', v171T('v171Reading', '🤖 사진에서 숙소 정보를 읽고 있어요…'));
+      try{ if(typeof v193RetryHide === 'function') v193RetryHide('v193StayRetry'); }catch(eR0){}
+      try{ if(typeof aiRingShow === 'function') aiRingShow('v171StayRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
       v171ExtractHotel(dataUrl, function(info){
+        try{ if(typeof aiRingDone === 'function') aiRingDone('v171StayRing'); }catch(eR2){}
         if(info && (info.name || info.addr)){
           v171FillHotelForm(day, info);
           v171DayAutoSave(day, dataUrl, name, mime);
@@ -27880,7 +28449,7 @@ window.addEventListener('unhandledrejection', function(e){
           try{ jb169PendingVoucher = { dataUrl:dataUrl, name:name, mime:mime }; }catch(e){}
           v171Text('vaultHVoucherNote', '🖼️ ' + (name || v171T('v169VoucherSaved', '바우처 사진 저장됨')));
           v171Text('vaultDayPhotoNote', v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
-          v171Toast(v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
+          try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193StayRetry'); else v171Toast(v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요')); }catch(e1){}
         }
       });
     });
@@ -27892,6 +28461,10 @@ window.addEventListener('unhandledrejection', function(e){
     try{ v171GeocodeHotel(rec); }catch(e2){}
     try{ v171PaintVault(); }catch(e3){}
     try{ v171SelectDay(v171SelDay, false); }catch(e4){}
+    // ==== v193 ⑧ 저장 뒤 — ① 가격이 있으면 지출 합산에 자동 저장(중복 방지) ② 다음 일차 탭으로 ③ '전날과 같은 숙소' 단추
+    try{ if(typeof v193HotelExpense === 'function') v193HotelExpense(rec); }catch(e5){}
+    try{ if(typeof v193StayAdvance === 'function') v193StayAdvance(rec); }catch(e6){}
+    try{ if(typeof v193PrevStayPaint === 'function') v193PrevStayPaint(); }catch(e7){}
     return true;
   }
   function v171GeocodeHotel(rec){
@@ -31035,6 +31608,19 @@ function v186AutoReceipt(e, items){
   var L = v186Ledger();
   if(!L) { v186PaintAll(); return { ok:false, reason:'ledger' }; }
   var sig = v186RcptSig(snap || { cur:cur, total:amount, shop:x.shop, items:items || [] });
+  // v193: 장부에 같은 영수증(같은 날·같은 가게·같은 금액)이 이미 있으면 또 넣지 않는다
+  try{
+    if(typeof v193LedgerDup === 'function'){
+      var dupId = v193LedgerDup(amount, cur, String(x.shop || '').trim(), x.date || (snap && snap.date) || '');
+      if(dupId){
+        v186AutoId = String(dupId);
+        v186PaintAutoLine(amount, cur, false, true);
+        v186PaintAll();
+        try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(eD){}
+        return { ok:true, skipped:true, id:String(dupId), sig:sig };
+      }
+    }
+  }catch(eG){}
   var hist = v186AutoHist(), now = Date.now(), i;
   for(i = 0; i < hist.length; i++){
     var hts = 0;
@@ -31062,6 +31648,7 @@ function v186AutoReceipt(e, items){
   v186AutoPush({ sig:sig, id:id, ts:v186Now(), amount:amount, cur:cur });
   v186PaintAutoLine(amount, cur, false, false);
   v186PaintAll();
+  try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(eP){}
   return { ok:true, id:id, sig:sig };
 }
 function v186UndoAuto(){
@@ -31590,16 +32177,29 @@ function v186RcpAttach(file){
   if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ try{ toast(v186T('rcpFail')); }catch(e){} return false; }
   var busy = v186El('v186RcpBusy');
   if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
-  var opts = (typeof aiPhotoResizeOpts === 'function') ? aiPhotoResizeOpts(false) : { maxDim:560, quality:.65, maxChars:160000 };
-  resizePhoto(file, 0, opts).then(function(r){
-    var b = aiB64Of(r && r.dataUrl) || '';
+  try{ if(typeof v193RetryHide === 'function') v193RetryHide('v186RcpRetry'); }catch(eR0){}
+  try{ if(typeof aiRingShow === 'function') aiRingShow('v186RcpRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
+  // v193: 영수증은 작은 글씨·숫자가 많아 메뉴판과 같은 해상도(800px · 22만자 이하)로 줄인다
+  //   — 큰 사진을 그대로 들고 있으면 앱이 꺼졌다(OOM). 실패하면 더 작게 한 번 더 시도한다
+  function resizeWith(opts){
+    return resizePhoto(file, 0, opts).then(function(r){
+      var b = aiB64Of(r && r.dataUrl) || '';
+      if(!b) throw new Error('empty');
+      return { b:b, r:r };
+    });
+  }
+  var opts = (typeof aiPhotoResizeOpts === 'function') ? aiPhotoResizeOpts(true) : { maxDim:800, quality:.72, maxChars:220000 };
+  resizeWith(opts).catch(function(){
+    return resizeWith({ maxDim:640, quality:.6, maxChars:120000 });   // 한 번 더 작게
+  }).then(function(res){
     var im = v186El('v186RcpImg');
-    if(im && r && r.dataUrl){ im.src = r.dataUrl; im.hidden = false; }
-    v186RcpPhoto = b;
-    v186RcpRun(b);
+    if(im && res.r && res.r.dataUrl){ im.src = res.r.dataUrl; im.hidden = false; }
+    v186RcpPhoto = res.b;
+    v186RcpRun(res.b);
   }, function(){
     if(busy) busy.hidden = true;
-    try{ toast(v186T('rcpFail')); }catch(e){}
+    try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e2){}
+    try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); else toast(v186T('rcpFail')); }catch(e3){}
   });
   return true;
 }
@@ -31608,36 +32208,46 @@ function v186RcpRun(b64){
   var ready = v186AiReady();
   if(!ready.ok){
     if(busy) busy.hidden = true;
-    var ans = v186El('v186AiAns');
-    if(ans){ ans.hidden = false; ans.textContent = v186T('rcpNoAi'); }
+    try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e0){}
+    var ans0 = v186El('v186AiAns');
+    if(ans0){ ans0.hidden = false; ans0.textContent = v186T('rcpNoAi'); }
     try{ toast(v186T('rcpNoAi')); }catch(e){}
     return false;
   }
   if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
+  try{ if(typeof v193RetryHide === 'function') v193RetryHide('v186RcpRetry'); }catch(eH){}
+  try{ if(typeof aiRingShow === 'function') aiRingShow('v186RcpRing'); }catch(eS){}   // v193: 기다리는 동안 초록 링
   var langName = v186LangName(v186LangCode());
-  var maxTok = (typeof AI_MENU_MAX_TOKENS === 'number') ? AI_MENU_MAX_TOKENS : 550;
+  var maxTok = (typeof AI_MENU_MAX_TOKENS === 'number') ? AI_MENU_MAX_TOKENS : 2048;
   var prompt = (typeof v152ReceiptPrompt === 'function') ? v152ReceiptPrompt(langName) : v186ReceiptPrompt(langName);
   callAiProvider(prompt, b64 || '', { maxTokens:maxTok }).then(function(raw){
     if(busy) busy.hidden = true;
+    try{ if(typeof aiRingDone === 'function') aiRingDone('v186RcpRing'); }catch(e1){}
     var L = null;
     try{ L = window.jbTripLedger; }catch(e){ L = null; }
     var e = null, items = [];
     try{ if(L && typeof L.parse === 'function') e = L.parse(raw); }catch(err){ e = null; }
     try{ if(L && typeof L.receiptParseItems === 'function') items = L.receiptParseItems(raw); }catch(err){ items = []; }
     if(!e && !items.length){
-      try{ toast(v186T('rcpFail')); }catch(err){}
+      try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); else toast(v186T('rcpFail')); }catch(err){}
       return;
     }
     var auto = null;
     try{ auto = v186AutoReceipt(e || { shop:'', cur:'', amount:0 }, items); }catch(err){ auto = null; }
     v186PaintAll();
-    if(!auto || !auto.ok){ try{ toast(v186T('rcpFail')); }catch(err){} return; }
+    try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(eF){}
+    if(!auto || !auto.ok){
+      // 금액을 못 읽었어도 품목은 보여 준다 — 다시 찍을 수 있게
+      if(!e || !(v186Num(e.amount) > 0)){ try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); }catch(err){} }
+      return;
+    }
     try{ v186CheckRun(); }catch(err){}
   }).catch(function(err){
     if(busy) busy.hidden = true;
+    try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e2){}
     var reason = '';
     try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
-    try{ toast(v186T('rcpFail') + (reason ? ' · ' + reason : '')); }catch(e3){}
+    try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry', reason); else toast(v186T('rcpFail') + (reason ? ' · ' + reason : '')); }catch(e3){}
   });
   return true;
 }
@@ -31741,6 +32351,8 @@ function v186GoMenu(){
   on('v186MenuGoBtn', 'click', v186GoMenu);
   on('v186RcpCamBtn', 'click', function(){
     var i = v186El('v186RcpCamInput');
+    // v193 ④ 카메라를 열기 전에 앱에 알린다 — 찍은 사진이 <input> change 로 안 돌아와도 앱이 직접 밀어 넣는다
+    try{ if(typeof jbCamArm === 'function') jbCamArm('receipt'); }catch(e0){}
     if(i){ try{ i.value = ''; }catch(e){} if(i.click) i.click(); }
   });
   on('v186RcpAlbumBtn', 'click', function(){
@@ -31787,6 +32399,575 @@ function v186GoMenu(){
   }catch(e){}
 })();
 /* ==== /v186 🍽️ 주문 메뉴 · 영수증 대조 + 자동 지출 ==== */
+
+/* ==== v193 메뉴판·영수증 원스톱 · 숙소 · 택시 · 지출 개편 — tests/v193_menu_hotel_taxi_ledger.py 가 이 블록을 그대로 실행해 검사한다 ====
+   준 요청(2026-12-18)
+     ① 메뉴판 현지 통화를 사진의 글자로부터 — 태국 메뉴판인데 GPS 때문에 원화로 계산되던 것
+     ② 메뉴판 답이 5~6개에서 잘리던 것 — 답 길이 2048 + '한 개도 빼지 말고 전부' 지시
+     ③ 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 빠른 담기 + 현지 말 주문서 전체화면
+     ④ 영수증 카메라 보호(jbCamArm) · 큰 사진 안전 축소 · 메뉴→영수증→지출→바가지 한 번에
+     ⑤ 지출 장부 날짜별 묶음 (날짜 머리 + 일별 합계 + 합산 지출)
+     ⑥ 사진 AI 마다 초록 링 + '다시 사진을 넣어 주세요'(7개 국어)
+     ⑦ 사진 번역 저장 단추를 크게 (위 💾 저장 + 아래 💾 번역 사진 저장)
+     ⑧ 숙소 저장하면 다음 일차 탭으로 · 📋 전날과 같은 숙소 · 숙소 가격도 지출로
+     ⑨ 택시 창의 🏨 호텔로 돌아가기
+     ⑩ 전자입국신고 안 ✈️ 항공권 등록·확인 (같은 금고를 쓴다)
+     ⑪ QR·문서가 저장되면 올리기 칸은 접고, 미리보기는 누르면 크게
+     ⑫ 숙소·항공권 창의 항공권 칸은 기본으로 접힘
+     ⑬ 저장 뒤 호텔 이름 크게 · '바우처 사진 저장됨' 글자 뺌 · 1일차/2일차 로 표시
+     ⑭ 여권정보 창의 반반 단추 (서류 바로가기 · 숙소 바로가기)
+   창구: window.v193 */
+var V193_RETRY_I18N = {
+  ko:'다시 사진을 넣어 주세요', en:'Please add the photo again', ja:'もう一度写真を入れてください',
+  zh:'请重新放入照片', th:'กรุณาใส่รูปอีกครั้ง', vi:'Hãy đưa ảnh vào lại', es:'Vuelve a poner la foto'
+};
+function v193UiLang(){
+  try{ if(typeof v160UiLang === 'function') return v160UiLang() || 'ko'; }catch(e){}
+  try{ if(typeof uiLang === 'string' && uiLang) return uiLang; }catch(e){}
+  return 'ko';
+}
+function v193T(key, vars){
+  var row = (typeof V193_I18N !== 'undefined' && V193_I18N[key]) ? V193_I18N[key] : null;
+  var l = v193UiLang(), s = row ? (row[l] || row.ko || '') : '';
+  if(!s) s = String(key);
+  if(vars){
+    for(var k in vars){ if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k])); }
+  }
+  return s;
+}
+function v193El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+function v193RetryText(){ return V193_RETRY_I18N[v193UiLang()] || V193_RETRY_I18N.en; }
+function v193RetryHide(id){
+  var e = v193El(id);
+  if(!e) return false;
+  e.hidden = true;
+  e.textContent = '';
+  return true;
+}
+function v193RetryShow(id, extra){
+  var e = v193El(id);
+  var msg = v193RetryText() + (extra ? ' · ' + extra : '');
+  if(e){ e.hidden = false; e.textContent = msg; try{ if(e.scrollIntoView) e.scrollIntoView({ block:'nearest' }); }catch(e2){} }
+  try{ if(typeof toast === 'function') toast('📷 ' + msg); }catch(e3){}
+  return true;
+}
+
+/* ---- ① 메뉴판 현지 통화 추정 (글자 체계 → 통화) ---- */
+var V193_SCRIPT_CUR = [
+  { re: /[\u0E00-\u0E7F]/, cur:'THB' },   // 태국어
+  { re: /[\u0E80-\u0EFF]/, cur:'LAK' },   // 라오어
+  { re: /[\u1780-\u17FF]/, cur:'KHR' },   // 크메르어
+  { re: /[\u1000-\u109F]/, cur:'MMK' },   // 미얀마어
+  { re: /[\u3040-\u30FF]/, cur:'JPY' },   // 히라가나·가타카나
+  { re: /[\uAC00-\uD7AF]/, cur:'KRW' },   // 한글
+  { re: /[\u4E00-\u9FFF]/, cur:'CNY' },   // 한자
+  { re: /[\u0900-\u097F]/, cur:'INR' },   // 데바나가리
+  { re: /[\u0980-\u09FF]/, cur:'BDT' },   // 벵골어
+  { re: /[\u0B80-\u0BFF]/, cur:'LKR' },   // 타밀어
+  { re: /[\u0400-\u04FF]/, cur:'RUB' },   // 키릴
+  { re: /[\u05D0-\u05EA]/, cur:'ILS' },   // 히브리어
+  { re: /[\u0370-\u03FF]/, cur:'EUR' },   // 그리스어
+  { re: /[\u1EA0-\u1EF9ăâđêôơưĂÂĐÊÔƠƯ]/i, cur:'VND' }   // 베트남어 성조·변형 글자 (Phở · Việt)
+];
+var V193_CUR_WORDS = [
+  { re: /บาท|thb|฿/i, cur:'THB' },
+  { re: /円|えん|yen|jpy|¥/i, cur:'JPY' },
+  { re: /đồng|vnd|₫/i, cur:'VND' },
+  { re: /元|人民币|人民幣|rmb|cny/i, cur:'CNY' },
+  { re: /원|krw|₩/i, cur:'KRW' },
+  { re: /บาท/i, cur:'THB' },
+  { re: /piso|₱|php/i, cur:'PHP' },
+  { re: /\bidr\b|rupiah/i, cur:'IDR' },
+  { re: /\bmyr\b|ringgit/i, cur:'MYR' },
+  { re: /\bsgd\b/i, cur:'SGD' },
+  { re: /\baed\b|dirham/i, cur:'AED' }
+];
+function v193ScriptCur(text){
+  var s = String(text == null ? '' : text);
+  if(!s) return '';
+  for(var i = 0; i < V193_SCRIPT_CUR.length; i++){
+    if(V193_SCRIPT_CUR[i].re.test(s)) return V193_SCRIPT_CUR[i].cur;
+  }
+  return '';
+}
+function v193WordCur(text){
+  var s = String(text == null ? '' : text);
+  if(!s) return '';
+  for(var i = 0; i < V193_CUR_WORDS.length; i++){
+    if(V193_CUR_WORDS[i].re.test(s)) return V193_CUR_WORDS[i].cur;
+  }
+  return '';
+}
+// 메뉴 이름·가격 줄들에서 가장 많이 나온 글자 체계의 통화 — 모르면 '' (그때만 GPS 로 넘어간다)
+function v193CurGuess(lines){
+  var arr = lines || [], score = {}, i, g, k, best = '', n = 0;
+  for(i = 0; i < arr.length; i++){
+    g = v193ScriptCur(arr[i]) || v193WordCur(arr[i]);
+    if(g){ score[g] = (score[g] || 0) + 1; }
+  }
+  for(k in score){
+    if(!Object.prototype.hasOwnProperty.call(score, k)) continue;
+    if(score[k] > n){ best = k; n = score[k]; }
+  }
+  return best;
+}
+
+/* ---- ⑤ 지출 장부 날짜 묶음 ---- */
+function v193LedgerNum(v){
+  var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+// [{date:'2027-03-01', items:[최근 줄 먼저], count, byCur:{THB:1234}, home}] — 날짜는 최근 것이 먼저
+function v193DayGroups(list){
+  var arr = list || [], map = {}, order = [], i, k;
+  for(i = 0; i < arr.length; i++){
+    var e = arr[i] || {};
+    var d = String(e.date || '').slice(0, 10) || '—';
+    if(!map[d]){ map[d] = { date:(d === '—' ? '' : d), items:[], count:0, byCur:{}, home:0 }; order.push(d); }
+    var g = map[d];
+    g.items.unshift(e);
+    g.count++;
+    var cur = String(e.cur || '').toUpperCase() || '?';
+    g.byCur[cur] = (g.byCur[cur] || 0) + v193LedgerNum(e.amount);
+    g.home += v193LedgerNum(e.home);
+  }
+  order.sort(function(a, b){
+    if(a === b) return 0;
+    if(a === '—') return 1;
+    if(b === '—') return -1;
+    return a < b ? 1 : -1;
+  });
+  var out = [];
+  for(i = 0; i < order.length; i++) out.push(map[order[i]]);
+  return out;
+}
+// 같은 영수증이 장부에 이미 있는지 (같은 날·가게·금액) — 있으면 그 id
+function v193LedgerDup(amount, cur, shop, date){
+  var L = null;
+  try{ L = window.jbTripLedger; }catch(e){ L = null; }
+  if(!L || typeof L.load !== 'function') return '';
+  var list = null;
+  try{ list = L.load() || []; }catch(e2){ list = []; }
+  var a = v193LedgerNum(amount), c = String(cur == null ? '' : cur).toUpperCase();
+  var d = String(date || '').slice(0, 10), sp = String(shop == null ? '' : shop).trim();
+  var now = Date.now();
+  for(var i = 0; i < list.length; i++){
+    var e = list[i] || {};
+    if(String(e.from || '') !== 'receipt') continue;
+    if(Math.abs(v193LedgerNum(e.amount) - a) > 0.01) continue;
+    if(c && String(e.cur || '').toUpperCase() !== c) continue;
+    if(sp && String(e.shop || '').trim() !== sp) continue;
+    if(d && String(e.date || '').slice(0, 10) !== d) continue;
+    if(!d){
+      var at = Number(e.at || 0);
+      if(at && Math.abs(now - at) > 12 * 3600 * 1000) continue;
+    }
+    return String(e.id || '') || 'dup';
+  }
+  return '';
+}
+
+/* ---- ⑧ 숙소 가격 → 지출 합산 (같은 날·같은 숙소는 한 번만, 가격이 바뀌면 그 줄을 고친다) ---- */
+function v193HotelExpense(rec){
+  if(!rec) return false;
+  var price = String(rec.price || '').trim();
+  if(!price) return false;
+  var amount = 0, cur = '';
+  try{
+    var J = (typeof window.JB136 !== 'undefined') ? window.JB136 : null;
+    var local = '';
+    try{ local = (window.jbFx && typeof window.jbFx.local === 'function') ? (window.jbFx.local() || '') : ''; }catch(eL){ local = ''; }
+    var p = (J && typeof J.fxParsePrice === 'function') ? J.fxParsePrice(price, local) : null;
+    if(p && p.amount > 0){ amount = p.amount; cur = String(p.cur || local || '').toUpperCase(); }
+  }catch(e){
+    var m = price.match(/([A-Z]{3})\s*([\d.,]+)/);
+    if(m){ cur = m[1]; amount = v193LedgerNum(m[2]); }
+  }
+  if(!(amount > 0)) return false;
+  if(!cur){ try{ cur = String((window.jbFx && window.jbFx.local) ? window.jbFx.local() : '').toUpperCase(); }catch(e2){ cur = ''; } }
+  var L = null;
+  try{ L = window.jbTripLedger; }catch(e3){ L = null; }
+  if(!L || typeof L.add !== 'function') return false;
+  var shop = String(rec.name || '').trim() || '🏨 숙소';
+  var date = String(rec.date || '').slice(0, 10);
+  var list = null;
+  try{ list = (typeof L.load === 'function') ? (L.load() || []) : []; }catch(e4){ list = []; }
+  for(var i = 0; i < list.length; i++){
+    var e = list[i] || {};
+    if(String(e.from || '') !== 'hotel') continue;
+    if(String(e.shop || '').trim() !== shop) continue;
+    if(date && String(e.date || '').slice(0, 10) !== date) continue;
+    if(Math.abs(v193LedgerNum(e.amount) - amount) < 0.01) return false;         // 같은 금액은 그대로
+    // 가격을 고쳤으면 그 줄을 고친다 (새 줄을 만들지 않는다)
+    var row = e;
+    row.cur = cur || row.cur;
+    row.amount = amount;
+    try{ if(typeof L.home === 'function') row.home = L.home(amount, cur); }catch(e5){}
+    try{
+      if(typeof L.save === 'function') L.save(list);
+      if(typeof L.paint === 'function') L.paint();
+    }catch(e6){}
+    try{ if(typeof toast === 'function') toast('🏨 숙소 가격을 지출 합산에서 고쳤어요 · ' + price); }catch(e7){}
+    return true;
+  }
+  try{
+    L.add({ from:'hotel', shop:shop, cur:cur, amount:amount, items:'', date:date });
+  }catch(e8){ return false; }
+  try{ if(typeof toast === 'function') toast('🏨 숙소 ' + price + ' → 지출 합산에 넣었어요'); }catch(e9){}
+  return true;
+}
+
+/* ---- ⑧ 저장하면 다음 일차 탭으로 ---- */
+var v193StayAdvanceHold = 0;
+function v193DayLabel(n){
+  var num = Number(n);
+  if(!isFinite(num) || num < 1) return v193UiLang() === 'ko' ? '숙소' : 'Hotel';
+  var map = {
+    ko:num + '일차', en:'Day ' + num, ja:num + '日目', zh:'第' + num + '天',
+    th:'วันที่ ' + num, vi:'Ngày ' + num, es:'Día ' + num, ru:num + '-й день'
+  };
+  var l = v193UiLang();
+  return map[l] || map.en;
+}
+function v193DayLabelText(h){
+  var n = Number(h && h.day);
+  var s = '';
+  try{ if(typeof v169DayLabel === 'function') s = String(v169DayLabel(h) || ''); }catch(e){ s = ''; }
+  if(!s || /^\s*\d+\s*$/.test(s)) s = v193DayLabel(n);       // 숫자만 나오면 '1일차' 로
+  return s;
+}
+function v193StayDay(){
+  var e = v193El('vaultHDay');
+  var n = Number(e ? e.value : 0);
+  return (isFinite(n) && n > 0) ? n : 1;
+}
+function v193StayAdvance(rec){
+  if(v193StayAdvanceHold > 0) return 0;
+  var n = Number(rec && rec.day);
+  if(!isFinite(n) || n < 1) return 0;
+  var next = n + 1;
+  if(next > 60) return 0;
+  try{
+    if(window.jb171 && typeof window.jb171.daySelect === 'function'){
+      window.jb171.daySelect(next);
+      try{ if(typeof toast === 'function') toast('➡️ ' + v193DayLabel(next) + ' 칸으로 넘어갔어요'); }catch(eT){}
+      return next;
+    }
+  }catch(e){}
+  return 0;
+}
+function v193StayNamePaint(){
+  var box = v193El('v193StayNameBig');
+  if(!box) return false;
+  var name = '';
+  try{ var e = v193El('vaultHName'); name = e ? String(e.value || '').trim() : ''; }catch(e2){ name = ''; }
+  if(!name){
+    try{
+      var d = v193StayDay();
+      var h = (window.jb171 && typeof window.jb171.hotelOfDay === 'function') ? window.jb171.hotelOfDay(d) : null;
+      if(h && h.name) name = String(h.name);
+    }catch(e3){}
+  }
+  box.textContent = name;
+  box.hidden = !name;
+  return !!name;
+}
+function v193PrevStayPaint(){
+  var b = v193El('v193PrevStayBtn');
+  try{ v193StayNamePaint(); }catch(e0){}
+  if(!b) return false;
+  var d = v193StayDay();
+  b.hidden = !(d >= 2);                       // 2일차부터 보인다
+  if(!b.hidden) b.textContent = '📋 전날과 같은 숙소';
+  return !b.hidden;
+}
+function v193PrevStay(){
+  var d = v193StayDay();
+  if(d < 2){ try{ if(typeof toast === 'function') toast('2일차부터 쓸 수 있어요'); }catch(e){ } return false; }
+  var prev = null;
+  try{ prev = (window.jb171 && typeof window.jb171.hotelOfDay === 'function') ? window.jb171.hotelOfDay(d - 1) : null; }catch(e2){ prev = null; }
+  if(!prev){
+    try{ if(typeof toast === 'function') toast('📋 ' + v193DayLabel(d - 1) + '에 저장된 숙소가 없어요 · 먼저 넣어 주세요'); }catch(e3){}
+    return false;
+  }
+  function setv(id, v){ var e = v193El(id); if(e) e.value = String(v == null ? '' : v); }
+  setv('vaultHDay', d);
+  setv('vaultHName', prev.name || '');
+  setv('vaultHAddr', prev.addr || '');
+  setv('vaultHPhone', prev.phone || '');
+  setv('vaultHPrice', '');                    // 같은 값을 두 번 청구하지 않게 가격은 비워 둔다
+  try{ v193StayNamePaint(); }catch(e4){}
+  v193StayAdvanceHold++;
+  try{
+    if(window.jb169 && typeof window.jb169.hotelAdd === 'function') window.jb169.hotelAdd();
+  }catch(e5){}
+  v193StayAdvanceHold = Math.max(0, v193StayAdvanceHold - 1);
+  try{ if(typeof toast === 'function') toast('📋 ' + v193DayLabel(d - 1) + ' 숙소를 그대로 넣었어요'); }catch(e6){}
+  return true;
+}
+
+/* ---- ⑨ 택시 — 저장해 둔 숙소 목록 ---- */
+function v193TaxiListToggle(){
+  var box = v193El('v193TaxiHotelList');
+  if(!box) return false;
+  if(!box.hidden && box.children && box.children.length){ box.hidden = true; return false; }
+  return v193TaxiListPaint();
+}
+function v193TaxiListPaint(){
+  var box = v193El('v193TaxiHotelList');
+  if(!box) return false;
+  var list = [];
+  try{ list = (window.jb169 && typeof window.jb169.hotels === 'function') ? (window.jb169.hotels() || []) : []; }catch(e){ list = []; }
+  box.innerHTML = '';
+  if(!list.length){
+    var p = document.createElement('p');
+    p.className = 'p168tip';
+    p.textContent = '🏨 저장된 숙소가 없어요 · 🏨 숙소 · 항공권에서 먼저 등록해 주세요';
+    box.appendChild(p);
+    box.hidden = false;
+    return true;
+  }
+  for(var i = 0; i < list.length; i++){
+    (function(h){
+      var b = document.createElement('button');
+      b.type = 'button';
+      var lab = document.createElement('b');
+      lab.textContent = v193DayLabelText(h);
+      var nm = document.createElement('span');
+      nm.textContent = String(h.name || h.addr || '');
+      b.appendChild(lab); b.appendChild(nm);
+      b.addEventListener('click', function(){
+        try{
+          if(window.v193TaxiApply) window.v193TaxiApply(h);
+        }catch(e2){}
+        try{ box.hidden = true; }catch(e3){}
+      });
+      box.appendChild(b);
+    })(list[i] || {});
+  }
+  box.hidden = false;
+  return true;
+}
+
+/* ---- ⑩ 전자입국신고 안 항공권 ---- */
+function v193EntryTicketGet(){
+  var t = null;
+  try{ t = (window.jb173b && typeof window.jb173b.ticketGet === 'function') ? window.jb173b.ticketGet() : null; }catch(e){ t = null; }
+  return t || { flight:'', date:'', from:'', to:'' };
+}
+function v193EntryTicketPaint(){
+  var t = v193EntryTicketGet();
+  var line = v193El('v193EntryTicketLine'), tag = v193El('v193EntryTicketTag');
+  var has = !!(t.flight || t.date || t.from || t.to);
+  var parts = [];
+  if(t.flight) parts.push('✈️ ' + t.flight);
+  if(t.date) parts.push('📅 ' + t.date);
+  if(t.from || t.to) parts.push((t.from || '?') + ' → ' + (t.to || '?'));
+  if(line) line.textContent = has ? parts.join(' · ') : '아직 없어요 · 사진 한 장이면 편명·날짜·구간을 읽어 저장해요';
+  if(tag) tag.textContent = has ? '✅ 등록됨' : '';
+  function setv(id, v){ var e = v193El(id); if(e) e.value = String(v == null ? '' : v); }
+  if(t.flight) setv('v193EntryFlight', t.flight);
+  if(t.date) setv('v193EntryFlightDate', t.date);
+  if(t.from) setv('v193EntryFrom', t.from);
+  if(t.to) setv('v193EntryTo', t.to);
+  return has;
+}
+function v193EntryTicketSave(){
+  var val = function(id){ var e = v193El(id); return e ? String(e.value || '').trim() : ''; };
+  var o = { flight:val('v193EntryFlight').toUpperCase(), date:val('v193EntryFlightDate'),
+            from:val('v193EntryFrom'), to:val('v193EntryTo') };
+  if(!o.flight && !o.from && !o.to){
+    try{ if(typeof toast === 'function') toast('편명이나 출발·도착을 넣어 주세요'); }catch(e){}
+    return false;
+  }
+  try{
+    if(window.jb173b && typeof window.jb173b.ticketSave === 'function'){
+      window.jb173b.ticketSave(o);
+      if(typeof window.jb173b.ticketPaint === 'function') window.jb173b.ticketPaint();
+    }
+  }catch(e2){}
+  v193EntryTicketPaint();
+  try{ if(typeof v193TicketFoldPaint === 'function') v193TicketFoldPaint(true); }catch(e3){}
+  try{ if(typeof toast === 'function') toast('💾 항공권을 저장했어요 · 숙소·항공권 칸과 같은 곳에 들어갔어요'); }catch(e4){}
+  return true;
+}
+
+/* ---- ⑪ QR·문서 저장되면 올리기 칸 접기 ---- */
+var v193EntryUploadManual = null;
+function v193EntryUploadSync(count){
+  var box = v193El('v193EntryUpload'), tg = v193El('v193EntryUploadToggle');
+  if(!box || !tg) return false;
+  var n = count;
+  if(n === -1 || n == null || typeof n !== 'number'){
+    try{ n = (window.jb171 && typeof window.jb171.entryList === 'function') ? (window.jb171.entryList() || []).length : 0; }catch(e){ n = 0; }
+  }
+  var collapsed = (v193EntryUploadManual === null) ? (Number(n) > 0) : !!v193EntryUploadManual;
+  box.hidden = collapsed;
+  tg.className = 'v176fold' + (collapsed ? '' : ' on');
+  try{ tg.setAttribute('aria-expanded', collapsed ? 'false' : 'true'); }catch(e2){}
+  var tx = v193El('v193EntryUploadTx');
+  if(tx) tx.textContent = 'QR · 문서 올리기';
+  return !collapsed;
+}
+
+/* ---- ⑫ 숙소·항공권 창의 항공권 칸 (기본 접힘) ---- */
+var v193TicketOpen = false;
+function v193TicketFoldSet(on){
+  v193TicketOpen = !!on;
+  var body = v193El('v193TicketBody'), tg = v193El('v193TicketFold');
+  if(body) body.hidden = !v193TicketOpen;
+  if(tg){
+    tg.className = 'v176fold' + (v193TicketOpen ? ' on' : '');
+    try{ tg.setAttribute('aria-expanded', v193TicketOpen ? 'true' : 'false'); }catch(e){}
+  }
+  return v193TicketOpen;
+}
+function v193TicketFoldLinePaint(){
+  var t = v193EntryTicketGet();
+  var ln = v193El('v193TicketFoldLine');
+  if(!ln) return false;
+  var has = !!(t.flight || t.date || t.from || t.to);
+  var parts = [];
+  if(t.flight) parts.push(t.flight);
+  if(t.date) parts.push(t.date);
+  if(t.from || t.to) parts.push((t.from || '?') + ' → ' + (t.to || '?'));
+  ln.textContent = has ? ('✅ ' + parts.join(' · ')) : '아직 없어요 · 펼쳐서 사진 한 장으로 등록해요';
+  return has;
+}
+function v193TicketFoldPaint(keepOpen){
+  try{ v193TicketFoldLinePaint(); }catch(e){}
+  if(!keepOpen) v193TicketFoldSet(false);
+  return true;
+}
+
+/* ---- ⑦ 사진 번역 저장 단추 ---- */
+function v193PhotoSaveShow(on){
+  var b = v193El('v193PhotoSaveBtn');
+  if(!b) return false;
+  b.hidden = !on;
+  return true;
+}
+
+/* ---- ④ 한 번에 흐름 (메뉴 → 영수증 → 지출 → 바가지) ---- */
+function v193FlowPaint(){
+  var m = null, r = null, exp = false;
+  try{ m = window.jbOrderMenu ? window.jbOrderMenu.load() : null; }catch(e){ m = null; }
+  try{ r = window.jbOrderMenu ? window.jbOrderMenu.rcptLoad() : null; }catch(e2){ r = null; }
+  try{
+    var L = window.jbTripLedger;
+    if(L && typeof L.load === 'function'){
+      var list = L.load() || [];
+      for(var i = 0; i < list.length; i++){
+        var f = String((list[i] || {}).from || '');
+        if(f === 'receipt' || f === 'menu' || f === 'hotel'){ exp = true; break; }
+      }
+    }
+  }catch(e3){ exp = false; }
+  function set(id, on){ var b = v193El(id); if(b) b.className = on ? 'on' : ''; }
+  set('v193FlowMenu', !!m);
+  set('v193FlowRcp', !!r);
+  set('v193FlowExpense', exp);
+  set('v193FlowRipoff', true);
+  return true;
+}
+// 메뉴 창을 닫고 → 바가지 판독기의 「주문·영수증」 탭 → 바로 영수증 카메라
+function v193OpenReceiptCheck(){
+  try{ if(typeof ripoffOpen === 'function') ripoffOpen(); }catch(e){}
+  try{ if(typeof v186Tab === 'function') v186Tab('check'); }catch(e2){}
+  try{ if(typeof v186PaintAll === 'function') v186PaintAll(); }catch(e3){}
+  try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(e4){}
+  // 손으로 누른 흐름 안에서 그대로 이어야 카메라가 열린다 (setTimeout 으로 미루면 안드로이드 웹뷰가 막는다)
+  try{
+    var b = v193El('v186RcpCamBtn');
+    if(b && b.click){ b.click(); return true; }
+  }catch(e5){}
+  try{
+    if(typeof jbCamArm === 'function') jbCamArm('receipt');
+    var i = v193El('v186RcpCamInput');
+    if(i){ i.value = ''; i.click(); }
+  }catch(e6){}
+  return true;
+}
+
+/* ---- 연결 ---- */
+(function v193Wire(){
+  function on(id, ev, fn){ var e = v193El(id); if(e && e.addEventListener) e.addEventListener(ev, fn); }
+  on('v193FlowMenu', 'click', function(){ try{ if(typeof v186GoMenu === 'function') v186GoMenu(); }catch(e){} });
+  on('v193FlowRcp', 'click', function(){
+    try{
+      if(typeof jbCamArm === 'function') jbCamArm('receipt');
+      var i = v193El('v186RcpCamInput');
+      if(i){ i.value = ''; i.click(); }
+    }catch(e){}
+  });
+  on('v193FlowExpense', 'click', function(){ try{ if(typeof jbTripOpen === 'function') jbTripOpen(); }catch(e){} });
+  on('v193FlowRipoff', 'click', function(){ try{ if(typeof v186Tab === 'function') v186Tab('price'); }catch(e){} });
+  on('v193PrevStayBtn', 'click', v193PrevStay);
+  on('v193TaxiHotelBtn', 'click', v193TaxiListToggle);
+  on('v193PhotoSaveBtn', 'click', function(){
+    try{
+      if(window.jb178 && typeof window.jb178.photoSave === 'function') return window.jb178.photoSave();
+    }catch(e){}
+    try{ if(typeof v178PhotoSave === 'function') return v178PhotoSave(); }catch(e2){}
+    return false;
+  });
+  on('v193EntryUploadToggle', 'click', function(){
+    var box = v193El('v193EntryUpload');
+    v193EntryUploadManual = !!(box && !box.hidden);      // 지금 펼쳐져 있으면 → 접기
+    v193EntryUploadSync(-1);
+  });
+  on('v193TicketFold', 'click', function(){ v193TicketFoldSet(!v193TicketOpen); });
+  on('v193EntryTicketCamBtn', 'click', function(){
+    try{ if(typeof jbCamArm === 'function') jbCamArm('ticket'); }catch(e0){}
+    var i = v193El('v193EntryTicketCam');
+    if(i){ try{ i.value = ''; }catch(e1){} i.click(); }
+  });
+  on('v193EntryTicketPickBtn', 'click', function(){
+    var i = v193El('v193EntryTicketPick');
+    if(i){ try{ i.value = ''; }catch(e2){} i.click(); }
+  });
+  function entryTicketFile(f){
+    if(!f) return false;
+    try{
+      if(window.jb173b && typeof window.jb173b.ticketFile === 'function'){ window.jb173b.ticketFile(f); return true; }
+    }catch(e){
+      try{ if(typeof v193RetryShow === 'function') v193RetryShow('v173TicketRetry'); }catch(e2){}
+    }
+    return false;
+  }
+  on('v193EntryTicketCam', 'change', function(){ if(this.files && this.files[0]) entryTicketFile(this.files[0]); });
+  on('v193EntryTicketPick', 'change', function(){ if(this.files && this.files[0]) entryTicketFile(this.files[0]); });
+  on('v193EntryTicketSave', 'click', v193EntryTicketSave);
+  var hn = v193El('vaultHName');
+  if(hn && hn.addEventListener) hn.addEventListener('input', function(){ try{ v193StayNamePaint(); }catch(e){} });
+  var hp = v193El('vaultHPrice');
+  if(hp && hp.addEventListener) hp.addEventListener('input', function(){ try{ v193PrevStayPaint(); }catch(e){} });
+  // 첫 그리기
+  try{ v193TicketFoldSet(false); }catch(eF1){}
+  try{ v193TicketFoldLinePaint(); }catch(eF2){}
+  try{ v193FlowPaint(); }catch(eF3){}
+  try{ v193PrevStayPaint(); }catch(eF4){}
+  try{ v193EntryTicketPaint(); }catch(eF5){}
+})();
+try{
+  if(typeof window !== 'undefined'){
+    window.v193RetryText = v193RetryText;
+    window.v193RetryShow = v193RetryShow;
+    window.v193RetryHide = v193RetryHide;
+    window.v193 = {
+      retryText:v193RetryText, retryShow:v193RetryShow, retryHide:v193RetryHide,
+      scriptCur:v193ScriptCur, wordCur:v193WordCur, curGuess:v193CurGuess,
+      dayGroups:v193DayGroups, ledgerDup:v193LedgerDup, hotelExpense:v193HotelExpense,
+      dayLabel:v193DayLabel, dayLabelText:v193DayLabelText, stayAdvance:v193StayAdvance,
+      prevStay:v193PrevStay, prevStayPaint:v193PrevStayPaint, stayNamePaint:v193StayNamePaint,
+      taxiListToggle:v193TaxiListToggle, taxiListPaint:v193TaxiListPaint,
+      entryTicketPaint:v193EntryTicketPaint, entryTicketSave:v193EntryTicketSave,
+      entryUploadSync:v193EntryUploadSync, ticketFoldSet:v193TicketFoldSet, ticketFoldPaint:v193TicketFoldPaint,
+      photoSaveShow:v193PhotoSaveShow, flowPaint:v193FlowPaint, openReceiptCheck:v193OpenReceiptCheck
+    };
+  }
+}catch(e){}
+/* ==== /v193 메뉴판·영수증 원스톱 · 숙소 · 택시 · 지출 개편 ==== */
 
 })();
 </script>
