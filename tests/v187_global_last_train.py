@@ -159,7 +159,7 @@ KEYS = ['v187SameCity', 'v187InterCity', 'v187KindUnknown', 'v187SameNote', 'v18
         'v187UnknownNote', 'v187InterEstFmt', 'v187TrainName', 'v187SubwayName', 'v187BusName',
         'v187CoachName', 'v187TrainTakes', 'v187CoachTakes', 'v187CheckProvider', 'v187MayMiss',
         'v187NeedTimeCd', 'v187SetTimeTag', 'v187CityNoteInter', 'v187InterTravelFmt', 'v187InterBtn',
-        'v187ProvHead', 'v187ProvTransit', 'v187ProvTrain', 'v187ProvBus', 'v187ProvInter',
+        'v187ProvHead', 'v187ProvHeadSame', 'v187ProvTransit', 'v187ProvTrain', 'v187ProvBus', 'v187ProvInter',
         'v187TaxiSame', 'v187TaxiInter', 'v187AlarmNeedTime', 'v187FarNote', 'v187FarSub', 'v187FarTravelFmt']
 bad = []
 for k in KEYS:
@@ -349,6 +349,7 @@ ltState = { distM:104000, kind:'inter', trainMin:92, coachMin:119, subMin:400, b
 ltKindKey = '';
 ltPaint();
 t('paint_inter_cd', __els.ltCountdown.textContent);
+t('paint_inter_cd_cls', __els.ltCountdown.className);
 t('paint_inter_sub', __els.ltSub.textContent);
 t('paint_inter_bus_sub', __els.ltBusSub.textContent);
 t('paint_inter_note', __els.ltCityNote.textContent);
@@ -368,6 +369,7 @@ ltState = { distM:3000, kind:'same', trainMin:0, coachMin:0, subMin:20, busMin:2
 ltKindKey = '';
 ltPaint();
 t('paint_same_cd', __els.ltCountdown.textContent);
+t('paint_same_cd_cls', __els.ltCountdown.className);
 t('paint_same_base', __els.ltSubBase.textContent);
 t('paint_same_sub', __els.ltSub.textContent);
 t('paint_same_travel', __els.ltTravel.textContent);
@@ -426,6 +428,8 @@ check('같은 도시 줄 이름', res.get('same_subname') == '🚇 지하철' an
       '%s / %s' % (res.get('same_subname'), res.get('same_busname')))
 check('같은 도시 택시', res.get('same_taxi') == '🚕 택시 부르기', res.get('same_taxi'))
 check('같은 도시 = 네이버 지도만', '네이버 지도' in str(res.get('same_prov')) and '코레일' not in str(res.get('same_prov')))
+check('같은 도시 예매처 제목 = 시내 길찾기', '같은 도시 대중교통 길찾기' in str(res.get('same_prov')), str(res.get('same_prov'))[:60])
+check('다른 도시 예매처 제목', '나라별 기차' in str(res.get('inter_prov')))
 check('같은 도시엔 예상 줄 없음', res.get('same_est_hidden') is True)
 check('숙소 주소로 나라 = 한국', res.get('same_destcc') == 'KR', res.get('same_destcc'))
 
@@ -486,6 +490,7 @@ check('택시 주소 = 숙소 주소', tl.get('addr') == '부산 해운대구 �
 
 # ⑧ 장거리 그리기
 check('장거리 카운트다운 = 직접 넣기 안내', '직접 넣으면' in str(res.get('paint_inter_cd')), res.get('paint_inter_cd'))
+check('장거리 안내는 작은 글씨(hint)', res.get('paint_inter_cd_cls') == 'ltmode_cd hint', res.get('paint_inter_cd_cls'))
 check('장거리 지하철 줄 = 기차 92분', '기차 약 92분' in str(res.get('paint_inter_sub')), res.get('paint_inter_sub'))
 check('장거리 버스 줄 = 시외버스 119분', '시외버스 약 119분' in str(res.get('paint_inter_bus_sub')), res.get('paint_inter_bus_sub'))
 check('장거리 안내 = 도시 평균 안 씀', '도시 평균 막차 시각은 쓰지 않아요' in str(res.get('paint_inter_note')),
@@ -502,6 +507,7 @@ check('직접 지정 표시', '직접 지정' in str(res.get('paint_custom_base'
 # ⑩ 같은 도시 그리기
 check('같은 도시는 도시 평균 카운트다운', '도시 평균' not in str(res.get('paint_same_cd')) and '막차' in str(res.get('paint_same_cd')),
       res.get('paint_same_cd'))
+check('같은 도시 카운트다운 색 = 보통', res.get('paint_same_cd_cls') == 'ltmode_cd', res.get('paint_same_cd_cls'))
 check('같은 도시 = 도시 평균 표시', '도시 평균' in str(res.get('paint_same_base')), res.get('paint_same_base'))
 check('같은 도시 지하철 줄', '지하철' in str(res.get('paint_same_sub')) and '도시 평균 막차' in str(res.get('paint_same_sub')),
       str(res.get('paint_same_sub'))[:70])

@@ -2421,6 +2421,7 @@ window.addEventListener('unhandledrejection', function(e){
   .ltmode_name{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
   .ltmode_avg{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap}
   .ltmode_cd{font-size:15px;font-weight:900;color:var(--accent-ink);letter-spacing:-.2px;line-height:1.3}
+  .ltmode_cd.hint{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:0}
   .ltmode_sub{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;margin-top:2px;word-break:keep-all}
   .ltmode_custom{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--sub)}
   .ltmode_custom input[type="time"]{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink);
@@ -2454,8 +2455,8 @@ window.addEventListener('unhandledrejection', function(e){
   .ltprovbtn .lpname{font-size:13px;font-weight:900;letter-spacing:-.2px}
   .ltprovbtn .lpsub{font-size:11px;font-weight:800;color:var(--sub);line-height:1.35}
   .ltprovbtn .lparrow{flex:0 0 auto;font-size:15px;font-weight:900;color:var(--sub)}
-  .ltinterbtn{background:#0F7B6C}
-  html[data-theme="dark"] .ltinterbtn{background:#0B6357}
+  .ltinterbtn{background:#1B4C8F}
+  html[data-theme="dark"] .ltinterbtn{background:#1A4076}
   /* ==== /v187 css ==== */
   /* ==== /v179 css ==== */
 
@@ -6100,6 +6101,7 @@ window.addEventListener('unhandledrejection', function(e){
     v187InterTravelFmt:{ko:'📏 {from} → {to} · 직선 {dist} · 🚆 기차 약 {train}분 · 🚌 시외버스 약 {coach}분', en:'📏 {from} → {to} · straight {dist} · 🚆 train about {train} min · 🚌 coach about {coach} min', ja:'📏 {from} → {to} · 直線 {dist} · 🚆 電車 約 {train}分 · 🚌 高速バス 約 {coach}分', zh:'📏 {from} → {to} · 直线 {dist} · 🚆 火车约 {train} 分钟 · 🚌 长途汽车约 {coach} 分钟', th:'📏 {from} → {to} · เส้นตรง {dist} · 🚆 รถไฟประมาณ {train} นาที · 🚌 รถทัวร์ประมาณ {coach} นาที', vi:'📏 {from} → {to} · đường thẳng {dist} · 🚆 tàu khoảng {train} phút · 🚌 xe khách khoảng {coach} phút', es:'📏 {from} → {to} · en línea recta {dist} · 🚆 tren unos {train} min · 🚌 autocar unos {coach} min'},
     v187InterBtn:{ko:'🚆 기차 · 시외버스 · 대중교통 한눈에 (구글 지도)', en:'🚆 Trains · coaches · all transit (Google Maps)', ja:'🚆 電車・高速バス・公共交通をまとめて（Google マップ）', zh:'🚆 火车·长途汽车·公共交通一览（Google 地图）', th:'🚆 รถไฟ · รถทัวร์ · ขนส่งสาธารณะทั้งหมด (Google Maps)', vi:'🚆 Tàu · xe khách · mọi phương tiện (Google Maps)', es:'🚆 Trenes · autocares · todo el transporte (Google Maps)'},
     v187ProvHead:{ko:'🎫 나라별 기차 · 버스 시간표 · 예매', en:'🎫 Trains & buses by country · times & booking', ja:'🎫 国別の電車・バスの時刻表・予約', zh:'🎫 各国火车·汽车时刻表·购票', th:'🎫 ตารางรถไฟ · รถบัสตามประเทศ · จองตั๋ว', vi:'🎫 Tàu · xe khách theo nước · giờ và đặt vé', es:'🎫 Trenes y autocares por país · horarios y reserva'},
+    v187ProvHeadSame:{ko:'🗺️ 같은 도시 대중교통 길찾기', en:'🗺️ City transit directions', ja:'🗺️ 同じ都市の公共交通経路', zh:'🗺️ 同城公共交通路线', th:'🗺️ เส้นทางขนส่งในเมือง', vi:'🗺️ Đường giao thông công cộng trong thành phố', es:'🗺️ Rutas de transporte urbano'},
     v187ProvTransit:{ko:'지하철 · 버스 · 기차 길찾기', en:'Subway · bus · train directions', ja:'地下鉄・バス・電車の経路', zh:'地铁·公交·火车路线', th:'เส้นทางรถไฟใต้ดิน · รถเมล์ · รถไฟ', vi:'Đường tàu điện · xe buýt · tàu', es:'Rutas de metro · autobús · tren'},
     v187ProvTrain:{ko:'기차 시간표 · 예매', en:'Train times · booking', ja:'電車の時刻表・予約', zh:'火车时刻表·购票', th:'ตารางรถไฟ · จองตั๋ว', vi:'Giờ tàu · đặt vé', es:'Horarios de tren · reserva'},
     v187ProvBus:{ko:'시외 · 고속버스 예매', en:'Intercity · express bus booking', ja:'高速バスの予約', zh:'长途·高速汽车购票', th:'จองรถทัวร์ · รถบัสระหว่างเมือง', vi:'Đặt vé xe khách liên tỉnh', es:'Reserva de autocar interurbano'},
@@ -25309,8 +25311,12 @@ window.addEventListener('unhandledrejection', function(e){
     // v187: 장거리(다른 도시)일 때는 도시 평균 막차 시각을 쓰지 않는다 — 직접 지정한 시각만 카운트다운
     var inter = !!(ltState && ltState.kind === 'inter');
     var needTime = ltT('v187NeedTimeCd', '실제 막차 시각을 직접 넣으면 출발 알림까지 맞춰 드려요');
-    if(inter && !mS.custom) cd.textContent = needTime; else cd.textContent = ltFmtRemain(rS);
-    if(cdB){ if(inter && !mB.custom) cdB.textContent = needTime; else cdB.textContent = ltFmtRemain(rB); }
+    if(inter && !mS.custom){ cd.className = 'ltmode_cd hint'; cd.textContent = needTime; }
+    else { cd.className = 'ltmode_cd'; cd.textContent = ltFmtRemain(rS); }
+    if(cdB){
+      if(inter && !mB.custom){ cdB.className = 'ltmode_cd hint'; cdB.textContent = needTime; }
+      else { cdB.className = 'ltmode_cd'; cdB.textContent = ltFmtRemain(rB); }
+    }
     function baseTag(m){
       if(!inter) return ltT('v179AvgTag', '도시 평균') + ' ' + m.time;
       // 장거리에서는 도시 평균을 안 쓴다 — 직접 지정한 때만 옆에 시각을 적는다(안 넣었으면 아무것도 안 보인다)
@@ -25910,7 +25916,9 @@ window.addEventListener('unhandledrejection', function(e){
         + '<span class="lpsub">' + ltEsc(ltT(p.sub, '')) + '</span></span>'
         + '<span class="lparrow">›</span></button>';
     }
-    return '<div class="ltprov_head">' + ltEsc(ltT('v187ProvHead', '🎫 나라별 기차 · 버스 시간표 · 예매')) + '</div>'
+    return '<div class="ltprov_head">' + ltEsc((kind === 'same')
+        ? ltT('v187ProvHeadSame', '🗺️ 같은 도시 대중교통 길찾기')
+        : ltT('v187ProvHead', '🎫 나라별 기차 · 버스 시간표 · 예매')) + '</div>'
       + '<div class="ltprov">' + out + '</div>';
   }
   function ltProvOpen(url){
