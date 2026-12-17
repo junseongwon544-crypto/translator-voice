@@ -2422,6 +2422,8 @@ window.addEventListener('unhandledrejection', function(e){
   .ltmode_avg{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap}
   .ltmode_cd{font-size:15px;font-weight:900;color:var(--accent-ink);letter-spacing:-.2px;line-height:1.3}
   .ltmode_cd.hint{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:0}
+  /* #ltCountdown 은 v168 CSS 의 id 규칙(22px)이 이기므로 id 로도 작게 */
+  #ltCountdown.hint,#ltBusCountdown.hint{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:0}
   .ltmode_sub{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;margin-top:2px;word-break:keep-all}
   .ltmode_custom{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--sub)}
   .ltmode_custom input[type="time"]{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink);
