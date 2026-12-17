@@ -8,3 +8,6 @@ june-bee-keystore-info.txt
 # JVM 크래시 로그 · 임시 폴더
 hs_err_pid*.log
 android/?/
+
+# 통짜 APK 빌드용 whisper 모델 (저장소에는 넣지 않는다 · work/models 에서 복사)
+android/app/src/main/assets/models/
