@@ -118,6 +118,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -184,6 +185,13 @@ class MainActivity : Activity() {
     //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
     private var pendingWidgetCamera = false  // 아직 페이지에 넘기지 못한 카메라 번역 요청
     private var widgetCameraSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
+
+    // ---- v199: 🔇 무음 직접 마이크(Whisper) 모델 준비 상태 ----
+    //   설정이 켜져 있는데 모델이 아직 없으면(첫 실행·업데이트 직후) 한 번만 내려받는다 — 받는 동안
+    //   여러 번 듣기를 눌러도 같은 다운로드를 겹쳐 시작하지 않는다.
+    private val whisperPreloading = AtomicBoolean(false)
+    //   '준비 중' 안내는 이 화면에서 한 번만 — 인터넷이 없어 계속 실패해도 누를 때마다 띄우지 않는다
+    @Volatile private var whisperPreloadToastShown = false
 
     // ---- TTS ----
     private var tts: TextToSpeech? = null
@@ -356,6 +364,10 @@ class MainActivity : Activity() {
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
         const val KEY_OVERLAY_PROMPTED = "overlay_prompted_v194"
+        // v199: 🔇 무음 직접 마이크(Whisper) 우선 — 구글 SpeechRecognizer 가 만드는 삼성 OS 음량 바·'띠리띡'
+        //   을 피하려고 AudioRecord 로 직접 받아 적는다. ⚙️ 설정에서 끄면 예전 구글 인식기 우선으로 돌아간다.
+        //   기본값은 켜짐 — 설치·업데이트 직후부터 바로 소리 없이 듣는다. (jb_ai_prefs 에 남는다)
+        const val KEY_WHISPER_FIRST = "whisper_first_v199"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -2641,6 +2653,27 @@ class MainActivity : Activity() {
             return true
         }
 
+        /* ---- v199 🔇 무음 직접 마이크(Whisper) 우선 — ⚙️ 설정 토글 ----
+           준 요청(2026-12-18): "구글 인식기를 쓰면 삼성에서 음량이 내려갔다 올라오고 '띠리띡' 소리가 나요"
+             · 켜면 구글 SpeechRecognizer 를 아예 걸지 않고 AudioRecord(VOICE_RECOGNITION) 로 받아 적는다
+               (OS 미디어 음량 변화·인식기 시작/끝 비프음이 없다)
+             · 끄면 예전처럼 구글 인식기 우선 (정확도 우선 — 삼성 음량 바는 그대로 생길 수 있다)
+             · 값은 jb_ai_prefs 에 남아 앱을 꺼도 유지된다. 기본값은 켜짐 */
+        @JavascriptInterface
+        fun setWhisperFirst(on: Boolean): Boolean {
+            return try {
+                aiPrefs.edit().putBoolean(KEY_WHISPER_FIRST, on).apply()
+                Log.i(TAG, "whisperFirst(무음 직접 마이크) = $on")
+                on
+            } catch (e: Exception) {
+                Log.w(TAG, "whisperFirst 저장 실패: ${e.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isWhisperFirst(): Boolean = whisperFirstOn()
+
         /**
          * v135: 자동 대화 모드(dialogOn) · AI 음성 대화(aiVoiceActive)처럼 턴을 이어서 듣는 중에는
          * 이어폰 마이크(SCO)를 턴 사이에 끊지 말고 유지한다. 수동 모드로 돌아오면 페이지가 false 로 알려 주고,
@@ -4014,7 +4047,24 @@ class MainActivity : Activity() {
         emit("srStart")
         srActive = true          // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 닫는다)
 
-        // 1) 인터넷이 되고 구글 인식기를 쓸 수 있으면 먼저 쓴다 — 한국어·태국어 받아쓰기는
+        // ==== v199 🔇 무음 직접 마이크(Whisper) 우선 — tests/v199_direct_whisper_mic.py 가 이 순서를 검사한다 ====
+        //  준 요청(2026-12-18): "구글 인식기를 쓰면 삼성에서 음량이 내려갔다 올라오고 '띠리띡' 소리가 나요"
+        //   · 설정(⚙️ → 🔇 무음 직접 마이크)이 켜져 있고 모델이 준비돼 있으면 구글 SpeechRecognizer 를
+        //     **아예 걸지 않고** AudioRecord(VOICE_RECOGNITION) 로 직접 받아 적는다 — OS 음량·비프음이 없다
+        //   · 모델이 아직 없으면(첫 실행·업데이트 직후) 받아 두고 이번 한 번만 구글 인식기로 듣는다
+        //   · 설정을 끄면 예전처럼 구글 인식기 우선 (정확도 우선 — 삼성 음량 바는 그대로 생길 수 있다)
+        if (whisperFirstOn()) {
+            if (whisperReady()) {
+                startWhisper(gen, langTag)                 // 구글 인식기는 부르지 않는다
+                return
+            }
+            startWhisperPreload()
+            Log.w(TAG, "whisper 모델 없음 → 이번 한 번만 SpeechRecognizer (${WhisperEngine.lastError})")
+            listenWithRecognizer(gen, langTag, continuing, wantInterim)
+            return
+        }
+
+        // 1) (설정 꺼짐) 인터넷이 되고 구글 인식기를 쓸 수 있으면 먼저 쓴다 — 한국어·태국어 받아쓰기는
         //    기기 안 whisper 보다 구글 온라인 쪽이 훨씬 정확하다 (v109)
         //    (v111: 이 기기에서 인식기가 계속 실패한 세션이면 처음부터 whisper 로 간다)
         if (!recognizerUnavailable && isNetworkAvailable() && isRecognizerAvailable()) {
@@ -4029,7 +4079,7 @@ class MainActivity : Activity() {
         }
 
         // 모델을 아직 안 받았으면(첫 실행) 받아 두고, 이번 한 번은 구글 기기 내 인식기로
-        Thread({ WhisperEngine.preload(applicationContext) }, "whisper-model").start()
+        startWhisperPreload()
         Log.w(TAG, "whisper 모델 없음 → SpeechRecognizer 로 대체 (${WhisperEngine.lastError})")
         listenWithRecognizer(gen, langTag, continuing, wantInterim)
     }
@@ -4219,6 +4269,44 @@ class MainActivity : Activity() {
 
     /** whisper.cpp 로 지금 바로 들을 수 있는지 (모델 + 네이티브 라이브러리) */
     private fun whisperReady(): Boolean = WhisperEngine.hasModel(this) && WhisperEngine.available(this)
+
+    /**
+     * v199: 🔇 무음 직접 마이크(Whisper) 우선 설정 — jb_ai_prefs 의 값, 기본은 켜짐.
+     *   켜져 있으면 startListenNow 가 구글 SpeechRecognizer 를 거치지 않고 바로 startWhisper 로 간다.
+     *   (삼성 OneUI 에서 인식기가 만드는 통화 음량 막대·'띠리띡' 비프음이 없어진다)
+     */
+    private fun whisperFirstOn(): Boolean = try {
+        aiPrefs.getBoolean(KEY_WHISPER_FIRST, true)
+    } catch (e: Exception) {
+        true
+    }
+
+    /**
+     * v199: 직접 마이크(Whisper) 모델을 미리 받아 둔다 — 이미 받는 중이면 겹쳐 받지 않는다(AtomicBoolean).
+     *   모델이 오기 전까지는 이번 한 번만 구글 인식기로 듣고, 다음 듣기부터는 직접 마이크로 간다.
+     */
+    private fun startWhisperPreload() {
+        if (!whisperPreloading.compareAndSet(false, true)) return
+        if (!whisperPreloadToastShown) {
+            whisperPreloadToastShown = true
+            ui.post {
+                try {
+                    Toast.makeText(this, "📥 무음 직접 마이크 모델 준비 중…", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    // 무시 — 알림을 못 띄워도 다운로드는 계속한다
+                }
+            }
+        }
+        Thread({
+            try {
+                WhisperEngine.preload(applicationContext)
+            } catch (t: Throwable) {
+                Log.w(TAG, "whisper 모델 준비 실패: ${t.message}")
+            } finally {
+                whisperPreloading.set(false)
+            }
+        }, "whisper-model").start()
+    }
 
     /**
      * 구글 인식기를 포기하고 이번 턴부터 whisper 로 듣는다 (v111).

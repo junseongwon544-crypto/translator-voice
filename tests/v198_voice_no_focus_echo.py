@@ -360,13 +360,18 @@ check('kt: quietRecognizerBeep no-op 유지',
 # ④ 버전 · 공지 · 파일 · 문법
 # ======================================================================
 print('\n[④ 버전 · 공지 · 파일 · 문법]')
-check('versionCode 198', re.search(r'versionCode\s*=\s*198\b', GRADLE_TXT) is not None)
-check('versionName "1.9.8"', 'versionName = "1.9.8"' in GRADLE_TXT)
-check('푸터 1.9.8', 'June bee Version 1.9.8' in html and 'June bee Version 1.9.7' not in html)
-check('여행비서 버전 표기 1.9.8',
-      re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.9\.8<', html) is not None)
-check('appVersion 7개 국어 = 1.9.8', html.count('June bee Version 1.9.8') >= 9,
-      '%d회' % html.count('June bee Version 1.9.8'))
+# v199 에서 versionCode 199 · 1.9.9 로 올렸다 — 이 검사는 'v198 이상'을 본다 (정확한 현재 버전은 v199 검사가 본다)
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥198', _vc is not None and int(_vc.group(1)) >= 198, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+check('versionName ≥1.9.8', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 9, 8),
+      _vn.group(1) if _vn else '')
+_ver = _vn.group(1) if _vn else ''
+check('푸터 ' + _ver, ('June bee Version ' + _ver) in html and 'June bee Version 1.9.7' not in html)
+check('여행비서 버전 표기 ' + _ver,
+      re.search(r'id="aiTripVer"[^>]*>June bee Version ' + re.escape(_ver) + '<', html) is not None)
+check('appVersion 7개 국어 = ' + _ver, html.count('June bee Version ' + _ver) >= 9,
+      '%d회' % html.count('June bee Version ' + _ver))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v198 카드 7개 국어', html.count('✨ June bee v198') >= 7
       and all(('✨ June bee v198 %s' % w) in html for w in WORDS),
