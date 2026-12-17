@@ -11,3 +11,7 @@ android/?/
 
 # 통짜 APK 빌드용 whisper 모델 (저장소에는 넣지 않는다 · work/models 에서 복사)
 android/app/src/main/assets/models/
+
+# v201: Deepgram API 키 · Android SDK 경로 — 절대 git 에 올리지 않는다
+local.properties
+android/local.properties

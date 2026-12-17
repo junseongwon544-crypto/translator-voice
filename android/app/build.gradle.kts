@@ -13,12 +13,27 @@ android {
     buildToolsVersion = "36.0.0"
     ndkVersion = "26.1.10909125"
 
+    // ==== v201: Deepgram 키는 저장소에 넣지 않는다 ====
+    //   android/local.properties 의 DEEPGRAM_API_KEY=... 를 빌드할 때만 읽어 BuildConfig 에 넣는다.
+    //   local.properties 는 .gitignore 에 있어 git 에는 올라가지 않는다 (파일이 없으면 빈 문자열).
+    val dgPropertiesFile = rootProject.file("local.properties")
+    val dgProperties = Properties()
+    if (dgPropertiesFile.exists()) {
+        FileInputStream(dgPropertiesFile).use { dgProperties.load(it) }
+    }
+    val dgKey = (dgProperties.getProperty("DEEPGRAM_API_KEY") ?: "").trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+
     defaultConfig {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 200
-        versionName = "2.0.0"
+        versionCode = 201
+        versionName = "2.0.1"
+
+        // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
+        buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)
@@ -34,6 +49,11 @@ android {
                 cppFlags += listOf("-O2", "-fexceptions", "-frtti")
             }
         }
+    }
+
+    // v201: buildConfig 필드를 쓰려면 켜져 있어야 한다 (BuildConfig.DEEPGRAM_API_KEY)
+    buildFeatures {
+        buildConfig = true
     }
 
     externalNativeBuild {

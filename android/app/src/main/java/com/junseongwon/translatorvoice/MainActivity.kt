@@ -232,6 +232,8 @@ class MainActivity : Activity() {
     // 1순위: 구글 온라인 SpeechRecognizer (인터넷이 될 때 — 한국어·태국어 정확도)
     // 2순위: whisper.cpp (Whisper base, 비행기 모드·오프라인) — WhisperSpeech
     private var speech: WhisperSpeech? = null
+    // v201: ⚡ 직접 마이크 + Deepgram Nova-3 (무음·고성능) — 구글 인식기를 거치지 않는다
+    private var deepgramSpeech: DeepgramSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     // v200: 지금 만든 인식기가 온디바이스 인식기(createOnDeviceSpeechRecognizer)인지
     private var recognizerOnDevice = false
@@ -377,6 +379,12 @@ class MainActivity : Activity() {
         //   SpeechRecognizer.createOnDeviceSpeechRecognizer(this) 로 먼저 듣는다 (삼성 '띠리띡'·음량 바 회피 시도)
         //   기본값은 켜짐. ⚙️ 설정에서 끄면 예전 표준(구글) SpeechRecognizer 만 쓴다. (jb_ai_prefs 에 남는다)
         const val KEY_ON_DEVICE_SR = "on_device_sr_v200"
+        // v201: ⚡ 무음 고성능 마이크(Deepgram Nova-3) 우선 — 기본 켜짐.
+        //   켜져 있고 키가 있으면 구글 SpeechRecognizer 를 아예 걸지 않고 AudioRecord 로 받아
+        //   Deepgram 에 한 번 올려 받아 적는다 (삼성 '띠리띡'·OS 음량 바 없음 · 인터넷이 있어야 한다)
+        const val KEY_DEEPGRAM_FIRST = "deepgram_first_v201"
+        // v201: 사용자가 직접 넣은 Deepgram 키 (없으면 BuildConfig.DEEPGRAM_API_KEY 를 쓴다)
+        const val KEY_DEEPGRAM_KEY = "deepgram_api_key"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -1433,6 +1441,12 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "onPause cleanup: ${e.message}")
         }
+        // v201: 화면을 벗어나면 Deepgram 직접 마이크도 그 자리에서 닫는다 (마이크를 잡고 있지 않게)
+        try {
+            deepgramSpeech?.cancel()
+        } catch (e: Exception) {
+            Log.w(TAG, "onPause deepgram cancel: ${e.message}")
+        }
         try {
             webView.onPause()
         } catch (e: Exception) {
@@ -1457,6 +1471,13 @@ class MainActivity : Activity() {
             // 무시
         }
         speech = null
+        // v201: Deepgram 직접 마이크도 함께 놓는다
+        try {
+            deepgramSpeech?.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        deepgramSpeech = null
         destroyRecognizer()
         WhisperEngine.release()
         pendingGeoRequest = null
@@ -2702,6 +2723,30 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isOnDeviceSpeech(): Boolean = onDeviceSpeechOn()
 
+        /* ---- v201 ⚡ 무음 고성능 마이크(Deepgram Nova-3) 우선 — ⚙️ 설정 토글 ----
+           · 켜면 AudioRecord 직접 마이크로 받아 Deepgram Nova-3 에 올려 받아 적는다
+             (삼성 OS 음량 바·'띠리띡' 비프음이 없다 · 인터넷 필요)
+           · 끄면 v200 과 똑같이 온디바이스/구글 SpeechRecognizer 로 듣는다
+           · 값은 jb_ai_prefs 에 남아 앱을 꺼도 유지된다. 기본값은 켜짐 */
+        @JavascriptInterface
+        fun setDeepgramFirst(on: Boolean): Boolean {
+            return try {
+                aiPrefs.edit().putBoolean(KEY_DEEPGRAM_FIRST, on).apply()
+                Log.i(TAG, "deepgramFirst(무음 고성능 마이크) = $on")
+                on
+            } catch (e: Exception) {
+                Log.w(TAG, "deepgramFirst 저장 실패: ${e.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isDeepgramFirst(): Boolean = deepgramFirstOn()
+
+        /** Deepgram 키가 있는지 (사용자가 넣은 키 → BuildConfig 순서) — 화면이 '키 없음' 안내에 쓴다 */
+        @JavascriptInterface
+        fun hasDeepgramKey(): Boolean = activeDeepgramKey().isNotBlank()
+
         /**
          * v135: 자동 대화 모드(dialogOn) · AI 음성 대화(aiVoiceActive)처럼 턴을 이어서 듣는 중에는
          * 이어폰 마이크(SCO)를 턴 사이에 끊지 말고 유지한다. 수동 모드로 돌아오면 페이지가 false 로 알려 주고,
@@ -3132,6 +3177,12 @@ class MainActivity : Activity() {
             // v177: 아직 걸리지 않은(읽기 뒤로 미뤄 둔) 듣기 요청은 여기서 버린다
             listenReqSeq++
             ui.post {
+                // v201: Deepgram 직접 마이크 — 지금까지 들은 것만으로 인식하고 올린다
+                val ds = deepgramSpeech
+                if (ds != null && ds.isRunning) {
+                    ds.stop()
+                    return@post
+                }
                 val ws = speech
                 if (ws != null && ws.isRunning) {
                     ws.stop()          // 지금까지 들은 것만으로 whisper 인식
@@ -3150,6 +3201,11 @@ class MainActivity : Activity() {
             listenReqSeq++
             ui.post {
                 srGeneration++
+                try {
+                    deepgramSpeech?.cancel()       // v201: Deepgram 듣던 것도 버린다
+                } catch (e: Exception) {
+                    // 무시
+                }
                 try {
                     speech?.cancel()
                 } catch (e: Exception) {
@@ -3172,6 +3228,11 @@ class MainActivity : Activity() {
         fun finishPartialNow() {
             ui.post {
                 srGeneration++
+                try {
+                    deepgramSpeech?.cancel()       // v201: Deepgram 듣던 것도 버린다
+                } catch (e: Exception) {
+                    // 무시
+                }
                 try {
                     speech?.cancel()
                 } catch (e: Exception) {
@@ -3588,6 +3649,8 @@ class MainActivity : Activity() {
         try { tts?.stop() } catch (t: Throwable) { }
         try { srGeneration++ } catch (t: Throwable) { }
         try { speech?.cancel() } catch (t: Throwable) { }
+        // v201: Deepgram 직접 마이크도 놓아준다 (같은 마이크를 두 곳에서 잡지 않게)
+        try { deepgramSpeech?.cancel() } catch (t: Throwable) { }
         try { destroyRecognizer() } catch (t: Throwable) { }
         try { releaseBluetoothMic() } catch (t: Throwable) { }
         try { stopRecPlayer() } catch (t: Throwable) { }
@@ -4075,6 +4138,16 @@ class MainActivity : Activity() {
         emit("srStart")
         srActive = true          // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 닫는다)
 
+        // ==== v201 ⚡ 무음 고성능 마이크(Deepgram Nova-3) 우선 — tests/v201_deepgram_mic.py 가 이 순서를 검사한다 ====
+        //  준 요청(2026-12-18): "삼성에서 '띠리띡' 소리·음량 바 없이, 여러 나라 말을 빠르고 정확하게"
+        //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
+        //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
+        //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
+        if (deepgramFirstOn() && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+            startDeepgram(gen, langTag)
+            return
+        }
+
         // ==== v199 🔇 무음 직접 마이크(Whisper) 우선 — tests/v199_direct_whisper_mic.py 가 이 순서를 검사한다 ====
         //  준 요청(2026-12-18): "구글 인식기를 쓰면 삼성에서 음량이 내려갔다 올라오고 '띠리띡' 소리가 나요"
         //   · 설정(⚙️ → 🔇 무음 직접 마이크)이 켜져 있고 모델이 준비돼 있으면 구글 SpeechRecognizer 를
@@ -4148,6 +4221,70 @@ class MainActivity : Activity() {
                 srFinish()
             }
         })
+    }
+
+    /**
+     * v201 ⚡ Deepgram Nova-3 로 한 문장 듣는다 — 직접 마이크(AudioRecord) + VAD, 서버는 Nova-3.
+     *  · 결과가 오면 whisper 와 같이 ttsEchoCheck(6초+낱말 겹침)로 스피커 에코를 버린다
+     *  · 말이 없으면 srNoSpeech(+srError no-speech) · srEnd
+     *  · HTTP·네트워크·키 오류면 **조용히** 구글 인식기로 넘어간다 — 인식이 멈추지 않게
+     */
+    private fun startDeepgram(gen: Int, langTag: String) {
+        val key = activeDeepgramKey()
+        if (key.isBlank()) {
+            // 키가 없으면 Deepgram 을 부르지 않고 기존 경로로 (이론상 startListenNow 에서 걸러진다)
+            listenWithRecognizer(gen, langTag, srContinuing, srWantInterim)
+            return
+        }
+        val ds = deepgramSpeech ?: DeepgramSpeech(this).also { deepgramSpeech = it }
+        // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
+        //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
+        val silenceMs = if (WhisperSpeech.bluetoothMic) {
+            whisperSilenceMs.toLong().coerceIn(450L, 1200L).toInt()
+        } else {
+            whisperSilenceMs.toLong().coerceIn(450L, 2000L).toInt()
+        }
+        var fellBack = false        // 오류로 구글 인식기로 넘어갔는지 (그때는 srEnd 를 또 보내지 않는다)
+        var echoDropped = false     // 읽어 준 목소리가 되돌아와 버렸는지
+        ds.start(key, langTag, object : DeepgramSpeech.Callback {
+            override fun onResult(text: String) {
+                if (gen != srGeneration) return
+                // v180 규칙 그대로: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
+                if (ttsEchoCheck(text)) {
+                    Log.i(TAG, "deepgram 에코 무시: $text")
+                    echoDropped = true
+                    releaseBluetoothMic()
+                    emit("srError", "code" to "no-speech")
+                    srFinish()
+                    return
+                }
+                emit("srFinal", "text" to text)
+            }
+
+            override fun onNoSpeech() {
+                if (gen != srGeneration) return
+                // 페이지는 srNoSpeech 를 모른다 — whisper 와 같은 'no-speech' 오류로도 알려
+                // "잘 안 들렸어요" 안내와 자동 대화 재시작이 예전과 똑같이 동작한다
+                emit("srNoSpeech", "code" to "no-speech")
+                emit("srError", "code" to "no-speech")
+            }
+
+            override fun onError(code: String, message: String) {
+                if (gen != srGeneration) return
+                if (fellBack) return
+                fellBack = true
+                Log.w(TAG, "Deepgram($code: $message) → 구글 인식기로 이어 듣는다")
+                listenWithRecognizer(gen, srLangTag, srContinuing, srWantInterim)
+            }
+
+            override fun onEnd() {
+                if (fellBack || echoDropped) return     // 그 경로는 각자가 끝냈다
+                if (gen != srGeneration) return
+                // 한 문장 들었으면 바로 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
+                releaseBluetoothMic()
+                srFinish()
+            }
+        }, silenceMs, DeepgramSpeech.DEFAULT_MAX_MS)
     }
 
     /** 구글 인식기 — 인터넷이 될 때 1순위. 인터넷이 없으면 기기 내 오프라인 팩을 쓴다. */
@@ -4353,6 +4490,35 @@ class MainActivity : Activity() {
     } catch (e: Exception) {
         Log.w(TAG, "SpeechRecognizer 확인 실패: ${e.message}")
         false
+    }
+
+    /**
+     * v201: ⚡ 무음 고성능 마이크(Deepgram) 우선 설정 — jb_ai_prefs, 기본 켜짐.
+     *   껐다 켠 적이 없으면 켜짐이다 (설정을 건드리지 않은 사용자는 앱을 열자마자 Deepgram 으로 듣는다).
+     */
+    private fun deepgramFirstOn(): Boolean = try {
+        aiPrefs.getBoolean(KEY_DEEPGRAM_FIRST, true)
+    } catch (e: Exception) {
+        true
+    }
+
+    /**
+     * v201: 지금 쓸 Deepgram 키 — 사용자가 ⚙️ 에서 넣은 키가 있으면 그것, 없으면 빌드에 넣은 키.
+     *   키 값은 로그·화면에 절대 남기지 않는다 (길이만 남긴다).
+     */
+    private fun activeDeepgramKey(): String {
+        val saved = try {
+            aiPrefs.getString(KEY_DEEPGRAM_KEY, "") ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+        if (saved.isNotBlank()) return saved.trim()
+        val built = try {
+            BuildConfig.DEEPGRAM_API_KEY
+        } catch (e: Exception) {
+            ""
+        }
+        return built.trim()
     }
 
     /** whisper.cpp 로 지금 바로 들을 수 있는지 (모델 + 네이티브 라이브러리) */
@@ -4576,6 +4742,12 @@ class MainActivity : Activity() {
         listenReqSeq++          // 읽기 때문에 미뤄 둔 듣기 요청도 버린다
         try {
             speech?.cancel()
+        } catch (e: Exception) {
+            // 무시
+        }
+        // v201: 읽기를 시작하면 Deepgram 듣던 것도 그 자리에서 버린다 (스피커 소리를 다시 먹지 않게)
+        try {
+            deepgramSpeech?.cancel()
         } catch (e: Exception) {
             // 무시
         }

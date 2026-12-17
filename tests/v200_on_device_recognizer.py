@@ -366,9 +366,9 @@ except Exception as e:                          # noqa: BLE001
     check('run: 온디바이스 토글 quickjs 실행', False, str(e)[:160])
 
 # ======================================================================
-# ⑦ v197·v198·v199 기능 유지 · 버전 200 / 2.0.0 · 공지 · 파일 · 문법
+# ⑦ v197·v198·v199 기능 유지 · 버전 200+ / 2.0.x · 공지 · 파일 · 문법
 # ======================================================================
-print('\n[⑦ v197·v198·v199 유지 · 버전 200 / 2.0.0 · v200 공지 · 파일 · 문법]')
+print('\n[⑦ v197·v198·v199 유지 · 버전 200+ / 2.0.x · v200 공지 · 파일 · 문법]')
 check('js: v197 영수증 대조·v198 에코 차단 상수 유지',
       all(k in html for k in ['v186Summary', 'v197MenuEdit', 'v186CrossCheck'])
       and 'v198WordOverlap' in html and 'V180_ECHO_MS' in html)
@@ -377,12 +377,16 @@ check('kt: v198 TTS 에코 상수 유지',
       and 'TTS_ECHO_WORD_OVERLAP' in KT_TXT)
 check('kt: v199 WhisperSpeech · whisperReady 유지',
       'whisperReady()' in KT_TXT and 'private fun startWhisper(' in KT_TXT)
-check('versionCode 200', re.search(r'versionCode\s*=\s*200\b', GRADLE_TXT) is not None)
-check('versionName "2.0.0"', 'versionName = "2.0.0"' in GRADLE_TXT)
-check('푸터 2.0.0', 'June bee Version 2.0.0' in html and 'June bee Version 1.9.9' not in html)
-check('여행비서 버전 표기 2.0.0',
-      re.search(r'id="aiTripVer"[^>]*>June bee Version 2\.0\.0<', html) is not None)
-check('appVersion 7개 국어 = 2.0.0', html.count('June bee Version 2.0.0') >= 9,
+# v201 에서 versionCode 201 · 2.0.1 로 올렸다 — 이 검사는 'v200 이상'을 본다 (정확한 현재 버전은 v201 검사가 본다)
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥200', _vc is not None and int(_vc.group(1)) >= 200, _vc.group(1) if _vc else '')
+check('versionName 2.0.x', re.search(r'versionName\s*=\s*"2\.0\.\d+"', GRADLE_TXT) is not None)
+_ver = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+_ver = _ver.group(1) if _ver else '2.0.0'
+check('푸터 2.0.x', ('June bee Version ' + _ver) in html and 'June bee Version 1.9.9' not in html)
+check('여행비서 버전 표기 2.0.x',
+      re.search(r'id="aiTripVer"[^>]*>June bee Version ' + re.escape(_ver) + '<', html) is not None)
+check('appVersion 7개 국어 = 2.0.x', html.count('June bee Version ' + _ver) >= 9,
       '%d회' % html.count('June bee Version 2.0.0'))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v200 카드 7개 국어', html.count('✨ June bee v200') >= 7
