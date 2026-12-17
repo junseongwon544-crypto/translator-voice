@@ -3014,7 +3014,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.7</div>
+    <div class="footver">June bee Version 1.8.8</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3752,8 +3752,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.7) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.7</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.8) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.8</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -5160,13 +5160,19 @@ window.addEventListener('unhandledrejection', function(e){
       this.interimResults = true;
       this.maxAlternatives = 1;
       this.onstart = null; this.onresult = null; this.onerror = null; this.onend = null;
+      this.onready = null; this._userTap = false;   // v188: 앱이 '마이크가 열렸다'(onReadyForSpeech)고 알리는 자리
       this._live = false;
     }
     NSR.current = null;
     NSR.prototype.start = function(){
       NSR.current = this;
       this._live = true;
-      try { B.startListening(String(this.lang || 'ko-KR'), !!this.continuous, true); }
+      // v188: 손으로 마이크 버튼을 눌러 시작한 듣기면 startListeningTap — 앱이 읽기 잔향 대기(1초)를 지우고 바로 연다
+      var _lang = String(this.lang || 'ko-KR'), _cont = !!this.continuous;
+      try {
+        if(this._userTap && B && typeof B.startListeningTap === 'function') B.startListeningTap(_lang, _cont, true);
+        else B.startListening(_lang, _cont, true);
+      }
       catch(e){
         this._live = false;
         if(this.onerror) this.onerror({ error:'other', message:String(e) });
@@ -5192,6 +5198,8 @@ window.addEventListener('unhandledrejection', function(e){
     on('srPartial', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(false, d.text)); });
     on('srFinal', function(d){ var s = live(); if(s && s.onresult) s.onresult(result(true, d.text)); });
     on('srError', function(d){ var s = live(); if(s && s.onerror) s.onerror({ error: d.code || 'other', message: d.message || '' }); });
+    // v188: 앱의 onReadyForSpeech — 마이크가 실제로 열린 순간 (🔒 켜놓기 버튼이 이때 '🎙️ 멈추기' 로 바뀐다)
+    on('srReady', function(){ var s = live(); if(s && s.onready) s.onready(); });
     on('srEnd', function(){
       var s = live();
       if(!s) return;
@@ -5940,7 +5948,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.7', en:'June bee Version 1.8.7', ja:'June bee Version 1.8.7', zh:'June bee Version 1.8.7', th:'June bee Version 1.8.7', vi:'June bee Version 1.8.7', es:'June bee Version 1.8.7'},
+    appVersion:{ko:'June bee Version 1.8.8', en:'June bee Version 1.8.8', ja:'June bee Version 1.8.8', zh:'June bee Version 1.8.8', th:'June bee Version 1.8.8', vi:'June bee Version 1.8.8', es:'June bee Version 1.8.8'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -8172,6 +8180,8 @@ window.addEventListener('unhandledrejection', function(e){
   function clearMicLock(){
     lockedListen = false;
     lockFinalizing = false;          // v117: 확정 중 표시도 함께 푼다
+    try{ clearTimeout(lockReadyTimer); }catch(e){}   // v188: '준비 중…' 예약도 같이 지운다
+    lockReadyTimer = null;
     clearTimeout(lockSilenceTimer);
     lockSilenceTimer = null;         // v120: 남은 타이머 표시도 지운다
     if($('micLockBox')) $('micLockBox').classList.remove('on');
@@ -8329,6 +8339,36 @@ window.addEventListener('unhandledrejection', function(e){
     return (w === 'tgt') ? String(tgtSpeechBuf || '').trim() : String(input.value || '').trim();
   }
   /* ==== /v120 lock silence ==== */
+
+  /* ==== v188 켜놓기 '⏳ 준비 중…' — 마이크가 실제로 열린 순간에만 '🎙️ 멈추기' 로 바꾼다 ====
+     제보(2026-12-17 화면 녹화 33초): "윗칸 🔓 켜놓기를 누르자마자 '멈추기' 로 바뀌어서 마이크가 열렸다고
+     생각하고 말을 시작했는데 앞말이 사라졌다."
+       · 누른 직후: '⏳ 준비 중…' — 앱이 onReadyForSpeech(srReady) 를 주는 그 순간 '🎙️ 멈추기' 로 바꾼다
+       · 웹 브라우저·Whisper 처럼 srReady 가 없는 경우: 인식기 onstart, 그것도 없으면 2.5초 뒤에 바꾼다
+       · 켜놓기가 꺼지거나 다른 쪽으로 바뀌면(clearMicLock) 예약된 타이머도 같이 지운다 */
+  var lockReadyTimer = null;
+  function lockLabelText(w, txt){
+    var el = (w === 'tgt') ? $('micLockLabel2') : $('micLockLabel');
+    var btn = (w === 'tgt') ? micLockBtn2 : micLockBtn;
+    if(el) el.textContent = txt;
+    else if(btn) btn.textContent = txt;
+    return true;
+  }
+  function lockPendingLabel(w){
+    if(!lockedListen || which !== w) return false;
+    lockLabelText(w, '⏳ ' + v164T('micPreparing', '준비 중…'));
+    try{ clearTimeout(lockReadyTimer); }catch(e){}
+    lockReadyTimer = setTimeout(function(){ lockReadyTimer = null; lockLiveLabel(w); }, 2500);
+    return true;
+  }
+  function lockLiveLabel(w){
+    if(!lockedListen || which !== w) return false;
+    try{ clearTimeout(lockReadyTimer); }catch(e){}
+    lockReadyTimer = null;
+    lockLabelText(w, '🎙️ ' + v164T('micStopShort', '멈추기'));
+    return true;
+  }
+  /* ==== /v188 준비 중 ==== */
 
   // 🔒 버튼은 한 번에 한쪽만 — 다른 쪽에서 듣고 있던 것(켜놓기·누르고 말하기)을 먼저 정리한다
   function startLockedListen(w){
@@ -8807,7 +8847,9 @@ window.addEventListener('unhandledrejection', function(e){
     if(!SR){ toast(v164T('micNoSupport', '이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요')); clearMicLock(); return; }
     // v177: ④ 손을 이미 뗀 누르고 말하기면 시작하지 않고, ⑤ 읽는 중·읽은 뒤 잔향(700ms·이어폰 1.1초)이면
     //   그 시간이 지난 뒤로 미룬다 — 스피커 소리를 마이크가 다시 먹지 않게 하는 첫 번째 잠금
-    if(typeof v177MicGateAction === 'function' && v177MicGateAction(w, isLocked, keepText)) return;
+    // v188: 손으로 마이크를 눌러 시작한 듣기(켜놓기·누르고 말하기)는 그 잔향 대기로 미루지 않는다 — 앞말이 사라졌다
+    var userTap = !keepText && (!!isLocked || !!pointerHolding);
+    if(typeof v177MicGateAction === 'function' && v177MicGateAction(w, isLocked, keepText, userTap)) return;
     // v156: 듣기를 열기 전에 읽던 소리를 먼저 끊는다 — 스피커 소리를 다시 받아 적는 에코 방지
     if(typeof v156QuietForListen === 'function') v156QuietForListen();
     if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();   // 손 뗀 꼬리 타이머가 새 듣기를 끊지 않게
@@ -8831,9 +8873,8 @@ window.addEventListener('unhandledrejection', function(e){
         targetLockBtn.classList.add('on');
         if(targetLockBtn === micLockBtn && $('micLockBox')) $('micLockBox').classList.add('on');
         if(targetLockBtn === micLockBtn2 && $('micLockBox2')) $('micLockBox2').classList.add('on');
-        if(targetLockBtn === micLockBtn && $('micLockLabel')) $('micLockLabel').textContent = '⏹ 멈추기';
-        else if(targetLockBtn === micLockBtn2 && $('micLockLabel2')) $('micLockLabel2').textContent = '⏹ 멈추기';
-        else targetLockBtn.textContent = '⏹ 멈추기';
+        // v188: 누른 순간에는 '⏳ 준비 중…' — 마이크가 실제로 열린 뒤(srReady)에 '🎙️ 멈추기' 로 바뀐다
+        lockPendingLabel(w);
       }
     }
     if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 켜지면 전체화면 언어 버튼도 주황
@@ -8841,13 +8882,24 @@ window.addEventListener('unhandledrejection', function(e){
       lockSessionInterim = false;      // v120: 이번 듣기에서 조각 결과가 오는지 본다
       var r = new SR();
       recog = r;
+      r._userTap = userTap;            // v188: 앱은 이 값으로 읽기 잔향 대기 없이 바로 마이크를 연다
       r.lang = (w === 'src') ? langInfo((sl === 'auto') ? 'ko' : sl).speak : langInfo(bottomLang()).speak;
       pristine = false;
       errEl.hidden = true;
       r.interimResults = true;
       r.continuous = true;
       r.maxAlternatives = 1;
-      r.onstart = function(){ if(recog !== r) return; listening = true; stateOf(w,'listening'); };
+      r.onstart = function(){
+        if(recog !== r) return;
+        listening = true; stateOf(w,'listening');
+        // v188: 웹·Whisper 처럼 srReady 가 없는 경우 — onstart 가 곧 마이크가 열린 순간이다
+        if(isLocked && !(typeof AND !== 'undefined' && AND && AND.sr)) lockLiveLabel(w);
+      };
+      r.onready = function(){
+        if(recog !== r) return;
+        // v188: 앱이 onReadyForSpeech 를 보낸 순간 — 이제 '🎙️ 멈추기' 로 바꿔도 된다
+        if(isLocked) lockLiveLabel(w);
+      };
       r.onresult = function(ev){
         if(recog !== r) return;
         var finals = '', interim = '';
@@ -9572,11 +9624,12 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   // startListen 맨 앞 — true 를 돌려주면 '이번 시작은 하지 않는다'
-  function v177MicGateAction(w, isLocked, keepText){
+  function v177MicGateAction(w, isLocked, keepText, userTap){
     var claim = v177PttClaim(w);
     if(claim === false) return true;                 // 손을 이미 뗐다 — 늦은 시작은 조용히 버린다
     if(v177TtsOn()) v177StopSpeakForListen();        // 읽는 중이면 읽기를 먼저 끊는다 (모든 모드)
-    if(v177Blocked()){ v177DeferStart(w, isLocked, keepText); return true; }
+    // v188: 손으로 마이크를 누른 경우에는 읽기 잔향 대기로 미루지 않는다 — 그 1초에 시작한 앞말이 사라졌다
+    if(!userTap && v177Blocked()){ v177DeferStart(w, isLocked, keepText); return true; }
     return false;
   }
   // 아직 '듣는 중'이 되기 전(앱이 이어폰 링크를 기다리는 사이)에 끊었을 때 인식기를 그 자리에서 닫는다
@@ -11919,32 +11972,46 @@ window.addEventListener('unhandledrejection', function(e){
 
   function resizePhoto(file, rotDeg, opt){
     return new Promise(function(resolve, reject){
-      var url = URL.createObjectURL(file);
-      var img = new Image();
+      var url = null, img = null;
+      try{
+        url = URL.createObjectURL(file);
+        img = new Image();
+      }catch(e){ reject(new Error('img_open')); return; }
       img.onload = function(){
-        URL.revokeObjectURL(url);
-        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-        // v147: AI 로 보내는 사진은 1024px · 0.82 로 작게 (사진 번역 OCR 은 예전처럼 1600px · 0.9)
-        var maxD = (opt && opt.maxDim) ? opt.maxDim : 1600;
-        var quality = (opt && opt.quality) ? opt.quality : 0.9;
-        var maxChars = (opt && opt.maxChars) ? opt.maxChars : 0;
-        if(w > maxD || h > maxD){
-          if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
-          else{ w = Math.round(w * maxD / h); h = maxD; }
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        try{
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          // v147: AI 로 보내는 사진은 1024px · 0.82 로 작게 (사진 번역 OCR 은 1600px · 0.9)
+          // v188: 밖에서 얼마를 넘겨받아도 1600px 를 넘기지 않는다 — 큰 canvas 하나가 WebView 메모리를 다 쓴다
+          var maxD = (opt && opt.maxDim) ? Math.min(Number(opt.maxDim) || 1600, 1600) : 1600;
+          var quality = (opt && opt.quality) ? opt.quality : 0.9;
+          var maxChars = (opt && opt.maxChars) ? opt.maxChars : 0;
+          if(w > maxD || h > maxD){
+            if(w >= h){ h = Math.round(h * maxD / w); w = maxD; }
+            else{ w = Math.round(w * maxD / h); h = maxD; }
+          }
+          var deg = (rotDeg || 0) % 360;
+          var cw = (deg === 90 || deg === 270) ? h : w;
+          var ch = (deg === 90 || deg === 270) ? w : h;
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          if(!ctx) throw new Error('canvas');
+          ctx.translate(cw / 2, ch / 2);
+          ctx.rotate(deg * Math.PI / 180);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          var dataUrl = aiJpegFit(c, maxChars, quality);
+          // v188: 다 그린 canvas 는 바로 놓아 준다 (다음 사진과 겹쳐 메모리가 터지지 않게)
+          try{ c.width = 1; c.height = 1; }catch(e0){}
+          resolve({ dataUrl: dataUrl, w: cw, h: ch });
+        }catch(e){
+          // v188: 사진을 줄이다 메모리가 모자라도 앱을 꺼뜨리지 않고 '사진을 읽지 못했어요'로 돌려준다
+          try{ img.src = ''; }catch(e1){}
+          reject(new Error('resize'));
         }
-        var deg = (rotDeg || 0) % 360;
-        var cw = (deg === 90 || deg === 270) ? h : w;
-        var ch = (deg === 90 || deg === 270) ? w : h;
-        var c = document.createElement('canvas');
-        c.width = cw; c.height = ch;
-        var ctx = c.getContext('2d');
-        ctx.translate(cw / 2, ch / 2);
-        ctx.rotate(deg * Math.PI / 180);
-        ctx.drawImage(img, -w / 2, -h / 2, w, h);
-        resolve({ dataUrl: aiJpegFit(c, maxChars, quality), w: cw, h: ch });
       };
-      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('img_load')); };
-      img.src = url;
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} reject(new Error('img_load')); };
+      try{ img.src = url; }catch(e){ reject(new Error('img_load')); }
     });
   }
 
@@ -15462,23 +15529,36 @@ window.addEventListener('unhandledrejection', function(e){
     function go(){
       if(sent || shot === null) return;
       sent = true;
-      var r = shot || {};
-      aiPhotoB64 = aiB64Of(r.dataUrl) || '';
-      if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
-      // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
-      try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
-      // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
-      if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
-      // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
-      if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
-        v152ReceiptPending = false; v152ReceiptRun(); return;
+      // v188: 사진을 붙이다 생기는 오류(DOM·canvas·저장소)로 앱이 꺼지지 않게 통째로 감싼다
+      try{
+        var r = shot || {};
+        aiPhotoB64 = aiB64Of(r.dataUrl) || '';
+        if(aiThumb && r.dataUrl){ aiThumb.src = r.dataUrl; aiThumb.hidden = false; }
+        // v144: 사진이 붙으면 #aiModal 의 "✕ 사진·메뉴 지우기" 버튼을 보여 준다
+        try{ if(typeof window.jbAiClearPaint === 'function') window.jbAiClearPaint(); }catch(e){}
+        // v136: 🍽️ 메뉴판 사진찍기(v138)를 누른 뒤 찍은 사진이면 설명 대신 메뉴를 읽는다
+        if(v136MenuPending && typeof v136MenuRun === 'function'){ v136MenuPending = false; v136MenuRun(); return; }
+        // v152: 🧾 영수증 사진찍기를 누른 뒤 찍은 사진이면 설명 대신 지출을 읽는다
+        if(typeof v152ReceiptPending !== 'undefined' && v152ReceiptPending && typeof v152ReceiptRun === 'function'){
+          v152ReceiptPending = false; v152ReceiptRun(); return;
+        }
+        // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
+        if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
+        askAi('', { photo: true, kind: 'photo' });   // v155: 위치 없이 사진만
+      }catch(e){
+        // v188: 메뉴판·영수증 읽기로 넘기는 자리에서 터져도 앱이 꺼지지 않게 — 안내만 띄우고 끝낸다
+        try{ v136MenuPending = false; }catch(e0){}
+        try{ if(typeof v152ReceiptPending !== 'undefined') v152ReceiptPending = false; }catch(e1){}
+        try{ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); }catch(e2){}
       }
-      // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
-      if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
-      askAi('', { photo: true, kind: 'photo' });   // v155: 위치 없이 사진만
     }
-    resizePhoto(file, 0, aiPhotoResizeOpts(menuShot)).then(function(r){ shot = r; go(); },
-                                                          function(){ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); });
+    resizePhoto(file, 0, aiPhotoResizeOpts(menuShot)).then(function(r){
+      shot = r;
+      // v188: 메뉴판·영수증 해상도(800px)로 이미 줄인 사진은 원본 File 을 더 잡고 있을 필요가 없다
+      try{ if(aiPhotoMenuReady) aiPhotoFileStored = null; }catch(e){}
+      go();
+    },
+    function(){ try{ if(aiPhotoMenuReady) aiPhotoFileStored = null; }catch(e){} toast(v164T('photoReadFail', '사진을 읽지 못했어요')); });
   }
   if($('aiCamBtn') && $('aiCamInput')){
     $('aiCamBtn').addEventListener('click', function(){ $('aiCamInput').value=''; $('aiCamInput').click(); });
@@ -18728,6 +18808,17 @@ window.addEventListener('unhandledrejection', function(e){
       if(list) list.innerHTML = '<div class="aimenuhead">' + (msg || txt('menuFail')) + '</div>';
     }
     function menuRun(){
+      // v188: 메뉴판 읽기·그리기 어디서 터져도 앱이 꺼지지 않게 한 겹 감싼다 (사진 확인 뒤 앱이 꺼지던 증상)
+      try{ return menuRunBody(); }
+      catch(e){
+        try{ menuBusy = false; }catch(e0){}
+        try{ if(typeof aiRingHide === 'function') aiRingHide('menuFullRing'); }catch(e1){}
+        try{ if(typeof menuFullFail === 'function') menuFullFail(); }catch(e2){}
+        try{ toast(txt('menuFail')); }catch(e3){}
+        return false;
+      }
+    }
+    function menuRunBody(){
       if(menuBusy) return;
       var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
       if(!photo){
@@ -19028,18 +19119,29 @@ window.addEventListener('unhandledrejection', function(e){
     }
     // 큰 창 그리기 — menuPaint 가 작은 상자와 함께 부른다
     function menuFullPaint(){
-      var list = q('menuFullList');
-      if(list){
-        list.innerHTML = '';
-        for(var i = 0; i < menuItems.length; i++) list.appendChild(mfuRow(menuItems[i]));
+      // v188: 큰 창을 그리다 DOM·메모리 오류가 나도 앱이 꺼지지 않게 감싼다 · 줄은 한 번에 붙인다
+      try{
+        var list = q('menuFullList');
+        if(list){
+          list.innerHTML = '';
+          var frag = (typeof document.createDocumentFragment === 'function') ? document.createDocumentFragment() : null;
+          for(var i = 0; i < menuItems.length && i < 40; i++){
+            var row = mfuRow(menuItems[i]);
+            if(frag) frag.appendChild(row); else list.appendChild(row);
+          }
+          if(frag) list.appendChild(frag);
+        }
+        var opts = q('menuFullOpts');
+        if(opts){
+          opts.innerHTML = '';
+          for(var k = 0; k < JB136.MENU_OPTS.length; k++) opts.appendChild(mfuOptButton(JB136.MENU_OPTS[k]));
+        }
+        try{ mfuPaintHead(); }catch(e1){}
+        if(typeof mcRefresh === 'function') mcRefresh();   // v144: 세금·팁 칩 · 옵션 문장 · 결제 금액 두 줄
+      }catch(e){
+        try{ toast(txt('menuFail')); }catch(e2){}
       }
-      var opts = q('menuFullOpts');
-      if(opts){
-        opts.innerHTML = '';
-        for(var k = 0; k < JB136.MENU_OPTS.length; k++) opts.appendChild(mfuOptButton(JB136.MENU_OPTS[k]));
-      }
-      mfuPaintHead();
-      if(typeof mcRefresh === 'function') mcRefresh();   // v144: 세금·팁 칩 · 옵션 문장 · 결제 금액 두 줄
+      return true;
     }
     // 메뉴를 읽는 동안 — 작은 상자 대신 큰 창에 "읽고 있어요"를 띄운다
     function menuFullBusy(){
@@ -20005,6 +20107,16 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function v152ReceiptRun(){
+    // v188: 영수증 읽기에서 어디서 터져도 앱이 꺼지지 않게 한 겹 감싼다 (사진 확인 뒤 앱이 꺼지던 증상)
+    try{ return v152ReceiptRunBody(); }
+    catch(e){
+      try{ v152ReceiptBusy = false; }catch(e0){}
+      try{ if(typeof aiRingHide === 'function') aiRingHide('aiRing'); }catch(e1){}
+      try{ toast('영수증을 읽지 못했어요'); }catch(e2){}
+      return false;
+    }
+  }
+  function v152ReceiptRunBody(){
     if(v152ReceiptBusy) return false;
     var photo = (typeof aiPhotoB64 === 'string') ? aiPhotoB64 : '';
     if(!photo){ v152ReceiptPending = true; toast('영수증을 찍어 주세요 · 찍으면 바로 읽어요'); return false; }
@@ -20520,13 +20632,21 @@ window.addEventListener('unhandledrejection', function(e){
     { cc:'KR', keys:['korea','seoul','busan','incheon','jeju','gangnam','myeongdong','hongdae','jamsil','yeouido','haeundae','suwon','daegu','daejeon','gwangju','ulsan','한국','서울','부산','인천','제주','강남','명동','홍대','잠실','여의도','해운대','수원','대구','대전','광주','울산'] },
     { cc:'EU', keys:['france','paris','london','england','united kingdom','italy','rome','milan','venice','florence','naples','spain','barcelona','madrid','valencia','portugal','lisbon','porto','germany','berlin','munich','frankfurt','hamburg','netherlands','amsterdam','rotterdam','belgium','brussels','austria','vienna','salzburg','prague','czech','budapest','hungary','poland','warsaw','krakow','greece','athens','santorini','switzerland','zurich','geneva','lucerne','croatia','dubrovnik','denmark','copenhagen','sweden','stockholm','norway','oslo','finland','helsinki','ireland','dublin','iceland','reykjavik','romania','bucharest','bulgaria','sofia','france','프랑스','파리','런던','영국','이탈리아','로마','밀라노','베네치아','피렌체','나폴리','스페인','바르셀로나','마드리드','발렌시아','포르투갈','리스본','포르투','독일','베를린','뮌헨','프랑크푸르트','함부르크','네덜란드','암스테르담','로테르담','벨기에','브뤼셀','오스트리아','빈','잘츠부르크','체코','프라하','헝가리','부다페스트','폴란드','바르샤바','크라쿠프','그리스','아테네','산토리니','스위스','취리히','제네바','루체른','크로아티아','두브로브니크','덴마크','코펜하겐','스웨덴','스톡홀름','노르웨이','오슬로','핀란드','헬싱키','아일랜드','더블린','아이슬란드','레이캬비크','루마니아','부쿠레슈티','불가리아','소피아'] }
   ];
-  // 글자(문자권)로 먼저 알아본다 — 태국어 · 일본어 가나 · 베트남어 성조 (한글 주소는 낱말을 다 본 뒤에 맨 마지막)
   function taxiScriptCc(loc, full){
     var f = String(full == null ? '' : full), l = String(loc == null ? '' : loc);
     if(/[\u0E00-\u0E7F]/.test(f)) return 'TH';                       // 태국어 글자
     if(/[\u3040-\u30FF]/.test(f)) return 'JP';                       // 히라가나·가타카나
     if(/[đĐăĂơƠưƯ]/.test(f) || /phường|quận|thành phố|việt nam/i.test(f)) return 'VN';
     return '';
+  }
+  /* v188: 영어 낱말은 **단어 경계**로만 본다 — 'Busan' 안의 "usa" 때문에 부산이 미국으로 잡히던 문제.
+     (v187 이 숙소 막차 쪽(ltCcFromText)에서 같은 이유로 고쳤던 것을 택시 쪽에도 그대로 적용)
+       · 서울·부산 같은 한글 · 태국어 · 가나 글자는 그대로 찾는다
+       · 서울대공원 → 서울(맞음) / Busing 의 usa → 미국(틀림) 같은 오판을 막는다 */
+  function taxiCcHasWord(t, w){
+    if(!/^[a-z0-9 '\-]+$/.test(w)) return t.indexOf(w) >= 0;          // 한글·태국어·가나는 그대로
+    var re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)');
+    return re.test(t);
   }
   function taxiCountryFromText(txt, opt){
     var t = String(txt == null ? '' : txt).toLowerCase();
@@ -20540,7 +20660,7 @@ window.addEventListener('unhandledrejection', function(e){
     for(var i = 0; i < TAXI_CC_KEYS.length; i++){
       var row = TAXI_CC_KEYS[i];
       for(var j = 0; j < row.keys.length; j++){
-        if(t.indexOf(row.keys[j]) >= 0) return row.cc;
+        if(taxiCcHasWord(t, row.keys[j])) return row.cc;
       }
     }
     // 東京23区 · 大阪府 · 北海道 のような日本の住所表示 (중국 낱말이 먼저 걸러진 뒤에만)

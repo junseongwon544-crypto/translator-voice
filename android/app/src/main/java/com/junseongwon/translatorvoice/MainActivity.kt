@@ -136,6 +136,15 @@ class MainActivity : Activity() {
     //   (JsBridge.savePref · loadAllPrefs · removePref).
     private val aiPrefs by lazy { getSharedPreferences("jb_ai_prefs", Context.MODE_PRIVATE) }
 
+    // ---- v188: 카메라로 사진을 찍는 사이 화면이 다시 만들어져도 찍은 사진을 잃지 않게 ----
+    //  준 제보(2026-12-17): "🍽️ 메뉴판 · 🧾 영수증 사진찍기만 확인 누르면 앱이 꺼져요"
+    //   · MIUI(샤오미)는 카메라 앱이 앞에 있는 동안 June bee 의 화면을 메모리에서 죽이고,
+    //     사진을 확인해 돌아오면 MainActivity 를 새로 만들어 onActivityResult 를 준다.
+    //   · 새로 만들어진 화면은 onSaveInstanceState 를 받지 못한다(프로세스가 통째로 죽었으므로).
+    //     그래서 카메라 앱을 열기 **전에** SharedPreferences 에 찍을 파일의 URI·경로를 적어 두고,
+    //     onCreate 에서 되살린다 → onActivityResult 가 사진을 제대로 찾아 축소·전달한다.
+    private val camPrefs by lazy { getSharedPreferences("jb_camera_shot", Context.MODE_PRIVATE) }
+
     // ---- v128: 앱 다리(AndroidBridge) 자동 복구 ----
     // 카톡 같은 다른 앱에 갔다 오면 WebView 렌더러가 백그라운드에서 죽는 경우가 있다.
     // 그러면 화면은 그대로 남아 있는데 window.AndroidBridge 만 사라져서 무료(웹) 버전 화면이 된다.
@@ -206,6 +215,10 @@ class MainActivity : Activity() {
     private var srGeneration = 0
     // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 그 자리에서 닫는다 — 스피커 에코 방지)
     @Volatile private var srActive = false
+    // v188: 마지막으로 결과·오류가 온 시각 · 말이 끝났다는 신호가 온 시각
+    //   (onEndOfSpeech 뒤 정밍 아무 것도 안 오는 기기를 1.5초 뒤에 스스로 다시 걸기 위해)
+    @Volatile private var srLastEventAt = 0L
+
     // 지금 듣기 설정 (이어 듣기 중 "말이 없음"일 때 구글 인식기를 다시 걸기 위해 기억해 둔다)
     private var srLangTag: String = "ko-KR"
     private var srContinuing = false
@@ -292,6 +305,8 @@ class MainActivity : Activity() {
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
+        // v188: 같은 인식기를 그대로 다시 걸 때의 간격 — 0 에 가깝게 두어 마이크가 꺼진 틈을 없앤다
+        const val SR_RESUME_MS = 30L
         // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
         const val BEEP_MUTE_MS = 700L
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
@@ -439,6 +454,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
+        installCrashLog()
+
         // v179: 카메라 앱을 다녀오는 사이 Activity 가 다시 만들어져도 cameraOutputUri 를 잃지 않게 되살린다
         try {
             val savedUri = savedInstanceState?.getString("jb_camera_output_uri")
@@ -446,6 +464,16 @@ class MainActivity : Activity() {
             cameraOutputPath = savedInstanceState?.getString("jb_camera_output_path")
             pendingCameraChooser = savedInstanceState?.getBoolean("jb_camera_chooser_pending", false) ?: false
         } catch (t: Throwable) { }
+        // v188: 프로세스가 통째로 죽어 onSaveInstanceState 를 못 받은 경우 — 카메라를 열기 전에 적어 둔 값으로 되살린다
+        if (savedInstanceState == null) {
+            try {
+                val pUri = camPrefs.getString("uri", null)
+                if (!pUri.isNullOrBlank()) cameraOutputUri = Uri.parse(pUri)
+                if (cameraOutputPath.isNullOrBlank()) cameraOutputPath = camPrefs.getString("path", null)
+                if (!pendingCameraChooser) pendingCameraChooser = camPrefs.getBoolean("chooser", false)
+                if (cameraOutputUri != null) Log.i(TAG, "v188: 카메라 사진 URI 되살림 (기기 저장값)")
+            } catch (t: Throwable) { }
+        }
 
         // v165: 홈 화면 위젯에서 열렸으면 그쪽 수동 모드 마이크로 시작한다 (페이지가 뜨면 넘긴다)
         widgetMicFromIntent(intent)
@@ -866,6 +894,54 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { }
     }
 
+    // =====================================================================
+    //  v188 🩺 마지막 크래시 기록 — "사진 찍고 나면 앱이 꺼져요" 같은 제보의 원인을 바로 본다
+    //    · 처리되지 않은 예외를 filesDir/last_crash.txt 에 남기고, 원래 처리기(앱 종료)로 그대로 넘긴다
+    //    · 앱 화면·동작은 건드리지 않는다 (남기는 것만 한다)
+    // =====================================================================
+    private fun installCrashLog() {
+        try {
+            val prev = Thread.getDefaultUncaughtExceptionHandler()
+            if (prev is CrashLogHandler) return          // 두 번 설치하지 않는다
+            Thread.setDefaultUncaughtExceptionHandler(CrashLogHandler(prev))
+        } catch (t: Throwable) { }
+    }
+
+    private inner class CrashLogHandler(private val prev: Thread.UncaughtExceptionHandler?) :
+        Thread.UncaughtExceptionHandler {
+        override fun uncaughtException(th: Thread, ex: Throwable) {
+            try { writeCrashLog(th, ex) } catch (t: Throwable) { }
+            prev?.uncaughtException(th, ex)             // 원래대로 앱을 끝낸다 (여기서 멈추면 화면이 얼어붙는다)
+        }
+    }
+
+    /** 파일 두 개만 쓴다 (last_crash.txt · 그 전 것 last_crash_prev.txt) — 저장 공간을 잡아먹지 않게 */
+    private fun writeCrashLog(th: Thread, ex: Throwable) {
+        try {
+            val f = File(filesDir, "last_crash.txt")
+            if (f.exists()) {
+                try { f.renameTo(File(filesDir, "last_crash_prev.txt")) } catch (t: Throwable) { }
+            }
+            val sw = java.io.StringWriter()
+            ex.printStackTrace(java.io.PrintWriter(sw))
+            var body = sw.toString()
+            if (body.length > 20000) body = body.substring(0, 20000)
+            val when0 = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                .format(java.util.Date())
+            val head = "when=" + when0 + "\nthread=" + th.name + "\nversion=" + appVersionLabel() +
+                "\nmodel=" + Build.MANUFACTURER + " " + Build.MODEL + " / Android " +
+                Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n\n"
+            f.writeText(head + body)
+        } catch (t: Throwable) { }
+    }
+
+    private fun appVersionLabel(): String = try {
+        val pi = packageManager.getPackageInfo(packageName, 0)
+        @Suppress("DEPRECATION")
+        val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
+        (pi.versionName ?: "") + " (" + code + ")"
+    } catch (t: Throwable) { "" }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
@@ -1211,6 +1287,14 @@ class MainActivity : Activity() {
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", shot)
             cameraOutputUri = uri
             cameraOutputPath = shot.absolutePath
+            // v188: 카메라 앱이 앞에 있는 동안 이 프로세스가 죽어도 찍은 파일을 다시 찾을 수 있게 먼저 적어 둔다
+            try {
+                camPrefs.edit()
+                    .putString("uri", uri.toString())
+                    .putString("path", shot.absolutePath)
+                    .putBoolean("chooser", pendingCameraChooser)
+                    .apply()
+            } catch (t: Throwable) { }
             val take = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
                 putExtra(MediaStore.EXTRA_OUTPUT, uri)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1223,6 +1307,7 @@ class MainActivity : Activity() {
             Log.w(TAG, "카메라 열기 실패: ${t.message}")
             cameraOutputUri = null
             cameraOutputPath = null
+            try { camPrefs.edit().clear().apply() } catch (t2: Throwable) { }
             if (!startPhotoPicker()) finishFileChooser(null)
             true                             // 콜백은 이미 넘겨받았다 — false 를 주면 페이지가 멈춘다
         }
@@ -1237,12 +1322,14 @@ class MainActivity : Activity() {
                 val origPath = cameraOutputPath
                 cameraOutputUri = null
                 cameraOutputPath = null
+                // v188: 사진을 받아 왔으니 기기에 적어 둔 '찍는 중' 표시를 지운다
+                try { camPrefs.edit().clear().apply() } catch (t: Throwable) { }
                 val ok = resultCode == RESULT_OK && uri != null
                 if (!ok) {
                     finishFileChooser(null)
                 } else {
                     // v179: 카메라 원본(수천만 화소 · 5~12MB)을 그대로 WebView 에 넘기면 JS/WebView OOM 으로 앱이 꺼졌다.
-                    //   백그라운드에서 최대 변 1600px 이하 · EXIF 회전 보정 · JPEG 85% 축소 파일(shot_small_*.jpg)을
+                    //   백그라운드에서 최대 변 1200px 이하 · EXIF 회전 보정 · JPEG 85% 축소 파일(shot_small_*.jpg)을
                     //   만들어 그 가벼운 파일의 URI 를 finishFileChooser 로 넘긴다.
                     Thread {
                         var out: Uri? = null
@@ -1259,6 +1346,11 @@ class MainActivity : Activity() {
                             } catch (t: Throwable) { }
                         }
                         val deliver = out
+                        // v188: 화면이 새로 만들어져 페이지가 사진을 받을 자리(filePathCallback)가 없어졌어도
+                        //   축소본은 cacheDir/cam 에 남겨 두고(6시간 뒤 정리) 앱을 꺼뜨리지 않는다
+                        if (deliver != null && filePathCallback == null) {
+                            Log.i(TAG, "v188: 페이지가 다시 만들어져 사진을 넘길 자리가 없다 — 축소본을 캐시에 남긴다")
+                        }
                         ui.post { finishFileChooser(if (deliver != null) arrayOf(deliver) else null) }
                     }.start()
                 }
@@ -1287,7 +1379,7 @@ class MainActivity : Activity() {
            · 카메라 앱이 찍은 수천만 화소 원본(5~12MB)을 그대로 <input type="file"> 로 넘기면
              WebView 안 resizing/디코딩에서 메모리가 터져(OOM) 앱이 꺼진다.
            · 백그라운드 스레드에서 BitmapFactory.Options(inSampleSize) 로 먼저 줄여 디코딩 →
-             EXIF 회전 정방향 보정 → 최대 변 1600px 이하 → JPEG 85% → cacheDir/cam/shot_small_*.jpg
+             EXIF 회전 정방향 보정 → 최대 변 1200px 이하(v188) → JPEG 85% → cacheDir/cam/shot_small_*.jpg
            · 그 가벼운 파일의 URI(FileProvider)를 finishFileChooser 로 넘긴다. 원본 임시 파일과 오래된 shot_small_* 은 정리.
            · 모두 Throwable 로 방어 — 실패해도 앱이 꺼지지 않고, 3MB 이하 원본만 대신 넘긴다. */
     private fun shrinkCameraShot(uri: Uri, origPath: String?): Uri? {
@@ -1301,14 +1393,27 @@ class MainActivity : Activity() {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
         var sample = 1
-        while (maxSide / (sample * 2) >= 1600) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        val src: Bitmap = (try {
+        // v188: 1600 → 1200 — 메뉴판·영수증 글씨는 그대로 읽히는데 원본 픽셀이 44% 줄어 메모리가 모자라지 않는다
+        while (maxSide / (sample * 2) >= 1200) sample *= 2
+        var decoded: Bitmap? = try {
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
             contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-        } catch (t: Throwable) { Log.w(TAG, "사진 디코딩 실패: ${t.message}"); null }) ?: return null
-        // ② EXIF 회전 정방향 보정 ③ 최대 변 1600px 이하
+        } catch (t: Throwable) { Log.w(TAG, "사진 디코딩 실패: ${t.message}"); null }
+        if (decoded == null) {
+            // v188: OOM(OutOfMemoryError)까지 Throwable 로 잡고, 메모리를 절반만 쓰는 RGB_565 · 한 단계 더 줄인
+            //   표본으로 한 번 더 시도한다 (큰 사진에서 앱이 꺼지던 자리)
+            decoded = try {
+                val o2 = BitmapFactory.Options().apply {
+                    inSampleSize = sample * 2
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
+            } catch (t: Throwable) { Log.w(TAG, "사진 디코딩(RGB_565) 실패: ${t.message}"); null }
+        }
+        val src: Bitmap = decoded ?: return null
+        // ② EXIF 회전 정방향 보정 ③ 최대 변 1200px 이하
         val rotated = try { applyShotExifRotation(uri, src) } catch (t: Throwable) { src }
-        val bmp = try { fitShotMaxSide(rotated, 1600) } catch (t: Throwable) { rotated }
+        val bmp = try { fitShotMaxSide(rotated, 1200) } catch (t: Throwable) { rotated }
         val outFile = File(dir, "shot_small_${System.currentTimeMillis()}.jpg")
         var ok = false
         try {
@@ -2467,6 +2572,25 @@ class MainActivity : Activity() {
             }
         }
 
+        /**
+         * v188: 사용자가 마이크 버튼(🔒 켜놓기 · 누르고 말하기)을 **손으로 눌러** 시작한 듣기.
+         *  제보(2026-12-17): "켜놓기 누르고 바로 말했는데 앞말이 잘려요"
+         *   · 읽기가 끝난 뒤 1초(TTS_MIC_GAP_MS)는 스피커 잔향을 막는 대기 시간이다.
+         *     그런데 손으로 누른 경우에도 그 1초를 기다려서 마이크가 늦게 열렸고, 그 사이 말한 앞말이 사라졌다.
+         *   · 손으로 누른 시작은 그 대기(ttsEndedAt·ttsBusy)를 지우고 바로 연다.
+         *     읽고 있던 소리는 페이지가 이미 stopSpeaking 으로 끊었다 (에코는 ttsEchoCheck 가 다시 걸러 낸다).
+         */
+        @JavascriptInterface
+        fun startListeningTap(langTag: String, continuous: Boolean, interim: Boolean) {
+            listenReqSeq++
+            val seq = listenReqSeq
+            clearTtsEchoBlock()
+            ui.post {
+                if (seq != listenReqSeq) return@post
+                beginListen(langTag, continuing = continuous, wantInterim = interim, userTap = true)
+            }
+        }
+
         @JavascriptInterface
         fun stopListening() {
             // v177: 아직 걸리지 않은(읽기 뒤로 미뤄 둔) 듣기 요청은 여기서 버린다
@@ -3385,25 +3509,27 @@ class MainActivity : Activity() {
     //  음성인식 — 1순위 whisper.cpp (기기 안 100%), 2순위 Android SpeechRecognizer
     // =====================================================================
 
-    private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0) {
+    private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0, userTap: Boolean = false) {
         if (!hasMic()) {
             askMicIfNeeded()
             emit("srError", "code" to "not-allowed", "message" to "permission")
             return
         }
+        // v188: 손으로 마이크 버튼을 눌렀다면 읽기 잔향 대기(1초)를 기다리지 않는다 — 앞말을 먹지 않게
+        if (userTap) clearTtsEchoBlock()
         // v177: 읽어 주는 중이거나 읽은 직후 잔향이면 그만큼 기다렸다가 듣기를 건다 (스피커 에코 차단)
         //  · v180: 읽는 중에는 절대 열지 않는다 — 250ms 씩 최대 10초까지 다시 본다
         //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
         //  · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
         val seq = listenReqSeq
-        if (ttsBusy) {
+        if (!userTap && ttsBusy) {
             if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
             }, 250L)
             return
         }
-        val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        val gapLeft = if (userTap) 0L else TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
@@ -3538,33 +3664,7 @@ class MainActivity : Activity() {
         srWantInterim = wantInterim
         // (v143: 이어폰은 beginListen 에서 SCO 링크가 열린 뒤에 이 함수가 불린다 — 여기서 또 기다리지 않는다)
         val tag = if (langTag.isBlank()) "ko-KR" else langTag
-        // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
-        // v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
-        //   (수동·자동 모드에서 말이 끝난 뒤 결과가 나오기까지 길게 기다리던 원인)
-        val silenceMs = if (WhisperSpeech.bluetoothMic) {
-            whisperSilenceMs.toLong().coerceIn(450L, 1200L)
-        } else {
-            whisperSilenceMs.toLong().coerceIn(450L, 2000L)
-        }
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
-            putExtra(
-                RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs
-            )
-            // v146: 600ms 였다 — 블루투스 이어폰으로 짧게 말한 단어("네"·"얼마"·"가자")가
-            //   이 길이에 못 미쳐 통째로 무시됐다. 200ms 로 낮춰 짧은 말도 인식되게 한다.
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 200L)
-            // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
-            if (!isNetworkAvailable()) {
-                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            }
-        }
+        val intent = recognizerIntent(tag, continuing, wantInterim)
 
         // v143: 이어폰(통화) 마이크로 듣는 중에는 쓰던 인식기를 cancel() 로 급히 재사용하지 않는다.
         //   SCO 세션 위에서 재사용하면 인식기 내부 오디오 세션이 꼬여
@@ -3613,6 +3713,72 @@ class MainActivity : Activity() {
                 emit("srError", "code" to "other", "message" to (e.message ?: "start_failed"))
             }
         }, SR_REUSE_MS)
+    }
+
+    /**
+     * v188: 인식기 인텐트 — 다시 걸 때(resumeRecognizer)도 같은 설정을 쓰도록 한 곳에서 만든다.
+     *   · 말이 끝난 걸 빨리 알아채도록 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
+     *   · v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
+     *   · v188: 🔒 켜놓기(이어 듣기 · 자동 대화가 아닌)에서는 말 사이 쉼에서 인식기가 스스로 끝나
+     *     마이크 표시가 0.5~0.8초 꺼졌다 켜지고 그 사이 말이 사라졌다 → 무음 판정을 8초/6초로 길게 준다.
+     *     문장이 끝났는지는 화면의 대기속도 타이머가 정하고, 그때 페이지가 인식기를 닫는다(finishPartialNow).
+     */
+    private fun recognizerIntent(tag: String, continuing: Boolean, wantInterim: Boolean): Intent {
+        val silenceMs = if (WhisperSpeech.bluetoothMic) {
+            whisperSilenceMs.toLong().coerceIn(450L, 1200L)
+        } else {
+            whisperSilenceMs.toLong().coerceIn(450L, 2000L)
+        }
+        val lockMode = continuing && !autoQuiet
+        val completeSilence = if (lockMode) 8000L else silenceMs
+        val possibleSilence = if (lockMode) 6000L else silenceMs
+        return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, completeSilence)
+            putExtra(
+                RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, possibleSilence
+            )
+            // v146: 600ms 였다 — 블루투스 이어폰으로 짧게 말한 단어("네"·"얼마"·"가자")가
+            //   이 길이에 못 미쳐 통째로 무시됐다. 200ms 로 낮춰 짧은 말도 인식되게 한다.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 200L)
+            // 인터넷이 없으면 핸드폰에 받아 둔 오프라인 음성인식 팩을 쓴다
+            if (!isNetworkAvailable()) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
+        }
+    }
+
+    /**
+     * v188: 🔒 켜놓기 · 자동 대화에서 '말이 없었음'(NO_MATCH · SPEECH_TIMEOUT)으로 끝났을 때
+     *  쓰고 있던 SpeechRecognizer 를 **그대로** 다시 건다.
+     *  destroyRecognizer() + createSpeechRecognizer() 로 매번 새로 만들면 오디오 세션이 새로 열리며
+     *  마이크가 0.5~0.8초 꺼졌고, 그 사이 말한 것이 통째로 사라졌다 (제보 화면 녹화의 blink).
+     */
+    private fun resumeRecognizer(gen: Int) {
+        if (gen != srGeneration) return
+        val r = recognizer
+        if (r == null) {
+            listenWithRecognizer(gen, srLangTag, true, srWantInterim)
+            return
+        }
+        ui.postDelayed({
+            if (gen != srGeneration) return@postDelayed
+            try {
+                r.setRecognitionListener(listenerFor(gen))
+                quietRecognizerBeep()
+                r.startListening(recognizerIntent(srLangTag, true, srWantInterim))
+                srActive = true
+                Log.i(TAG, "v188: 인식기를 그대로 다시 걸었다 (새로 만들지 않음)")
+            } catch (e: Exception) {
+                Log.w(TAG, "v188: 인식기 재사용 실패 → 새로 만든다: ${e.message}")
+                listenWithRecognizer(gen, srLangTag, true, srWantInterim)
+            }
+        }, SR_RESUME_MS)
     }
 
     /**
@@ -3685,7 +3851,11 @@ class MainActivity : Activity() {
 
     private fun listenerFor(gen: Int): RecognitionListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
-            // 시작 알림은 beginListen 에서 이미 보냈다
+            // v188: 마이크가 실제로 열린 순간을 화면에 알린다 — 🔒 켜놓기 버튼이 이때 비로소
+            //   '⏳ 준비 중…' → '🎙️ 멈추기' 로 바뀐다 (예전에는 누르자마자 바뀌어서
+            //   아직 마이크가 안 열렸는데 말을 시작해 앞말이 잘렸다)
+            if (gen != srGeneration) return
+            emit("srReady")
         }
 
         override fun onBeginningOfSpeech() {}
@@ -3694,10 +3864,21 @@ class MainActivity : Activity() {
 
         override fun onBufferReceived(buffer: ByteArray?) {}
 
-        override fun onEndOfSpeech() {}
+        override fun onEndOfSpeech() {
+            // v188: 말이 끝났다는 신호만 주고 결과·오류를 주지 않는 기기가 있다 —
+            //   1.5초 안에 아무 것도 안 오면 **쓰던 인식기를 그대로** 다시 건다 (destroy·재생성 없음)
+            if (gen != srGeneration || !srContinuing) return
+            val at = SystemClock.uptimeMillis()
+            ui.postDelayed({
+                if (gen != srGeneration || !srContinuing || !srActive) return@postDelayed
+                if (srLastEventAt >= at) return@postDelayed     // 그사이 결과·오류가 왔다
+                resumeRecognizer(gen)
+            }, 1500L)
+        }
 
         override fun onError(error: Int) {
             if (gen != srGeneration) return
+            srLastEventAt = SystemClock.uptimeMillis()
             // v143: 자동 모드에서 오디오 세션이 꼬였을 때(ERROR_AUDIO · ERROR_RECOGNIZER_BUSY)는
             //   반쫀 인식기를 걷어내 둔다 — 다음 턴은 깨끗한 새 인스턴스로 시작되어 스스로 복구된다.
             if (error == SpeechRecognizer.ERROR_AUDIO || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
@@ -3722,13 +3903,12 @@ class MainActivity : Activity() {
                 return
             }
             // 이어 듣기 중 "말이 없었음"은 오류가 아니라 다음 차례다.
-            // whisper 로 넘어가지 않고 구글 인식기를 조용히 다시 건다 (느린 whisper 에 갇히지 않게).
+            // whisper 로 넘어가지 않고 구글 인식기를 **그대로** 다시 건다 (느린 whisper 에 갇히지 않게).
+            // v188: destroy·재생성 대신 같은 인스턴스를 30ms 뒤 다시 걸어 마이크가 꺼지는 틈을 없앤다
             if (srContinuing &&
                 (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
             ) {
-                ui.postDelayed({
-                    if (gen == srGeneration) listenWithRecognizer(gen, srLangTag, true, srWantInterim)
-                }, 200)
+                resumeRecognizer(gen)
                 return
             }
             // v111: 마이크 권한은 있는데 구글 인식기가 실패하는 경우(서비스 없음·권한 오류·
@@ -3766,6 +3946,7 @@ class MainActivity : Activity() {
 
         override fun onResults(results: Bundle?) {
             if (gen != srGeneration) return
+            srLastEventAt = SystemClock.uptimeMillis()
             recognizerFails = 0                 // 인식기가 살아 있다 — whisper 로 넘어가지 않는다
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull() ?: ""
@@ -3789,6 +3970,7 @@ class MainActivity : Activity() {
 
         override fun onPartialResults(partialResults: Bundle?) {
             if (gen != srGeneration) return
+            srLastEventAt = SystemClock.uptimeMillis()
             val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull() ?: ""
             if (text.isNotEmpty()) {
@@ -3836,6 +4018,16 @@ class MainActivity : Activity() {
         ttsBusy = false
         ttsEndedAt = SystemClock.uptimeMillis()
         ttsEchoAt = ttsEndedAt          // v180: 이 순간부터 3.5초 동안은 방금 읽은 문장을 에코로 본다
+    }
+
+    /**
+     * v188: 손으로 마이크 버튼을 눌렀을 때 읽기 잔향 대기를 지운다.
+     *  · ttsBusy=false · ttsEndedAt=0 → beginListen 이 1초를 기다리지 않고 바로 마이크를 연다
+     *  · 에코 판별(ttsEchoAt·ttsEchoText)은 그대로 둔다 — 방금 읽은 문장이 되돌아오면 여전히 버린다
+     */
+    private fun clearTtsEchoBlock() {
+        ttsBusy = false
+        ttsEndedAt = 0L
     }
 
     /** v180: 에코 판별용 정규화 — 공백·문장부호·기호를 지우고 소문자로 */
