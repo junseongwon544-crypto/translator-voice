@@ -174,7 +174,7 @@ check('시험 다리에 ECHO_FRAG_MS', 'ECHO_FRAG_MS: V192_ECHO_FRAG_MS' in html
 
 # 앱(MainActivity.kt)
 check('kt:TTS_ECHO_FRAG_MS 2000', 'const val TTS_ECHO_FRAG_MS = 2000L' in KT)
-check('kt:TTS_TAP_FLUSH_MS 450', 'const val TTS_TAP_FLUSH_MS = 450L' in KT)
+check('kt:TTS_TAP_FLUSH_MS 900 (v194: 읽던 중 손누름)', 'const val TTS_TAP_FLUSH_MS = 900L' in KT)
 CHECKF = kblock('private fun ttsEchoCheck(', 'private fun destroyRecognizer')
 check('kt:앞부분 조각이면 에코', 'said.startsWith(raw) || gap <= TTS_ECHO_FRAG_MS' in CHECKF)
 BEGIN = kblock('private fun beginListen(', 'private fun startListenNow(')
@@ -337,8 +337,8 @@ t('frag_partial_kr', J.isTtsEcho('사랑해'));
 t('frag_full', J.isTtsEcho('I love you so much'));
 t('frag_other', J.isTtsEcho('Where is the station'));
 t('frag_short_answer', J.isTtsEcho('네'));
-advance(4000);
-t('frag_late_prefix', J.isTtsEcho('I love'));       /* 3.5초가 지나면 진짜 발화로 본다 */
+advance(7000);
+t('frag_late_prefix', J.isTtsEcho('I love'));       /* v194: 6초 에코 창이 지나면 진짜 발화로 본다 */
 
 /* ②-4b 손으로 끊은 직후(2초 안)에는 앞부분이 아니어도 조각이면 에코 */
 resetAll();
@@ -346,7 +346,7 @@ speaking = true;                            /* 읽고 있던 중에 손으로 �
 J.noteSpeakStart('I love you so much');
 J.stopSpeakForListen();
 t('stop_frag_inside', J.isTtsEcho('love you'));
-advance(3600);                              /* 3.5초 에코 창을 지나면 진짜 발화로 본다 */
+advance(7000);                              /* v194: 6초 에코 창을 지나면 진짜 발화로 본다 */
 t('stop_frag_late', J.isTtsEcho('love you'));
 
 /* ① onend 빈 재시작은 keepText=false 로 — 게이트가 잔향을 보고 미룬다 */
@@ -379,9 +379,9 @@ check('run:"사랑해" ⊂ "I love you so much" 아님', res['frag_partial_kr'] 
 check('run:같은 문장은 에코', res['frag_full'] is True)
 check('run:다른 말은 통과', res['frag_other'] is False)
 check('run:짧은 대답은 통과', res['frag_short_answer'] is False)
-check('run:3.5초 지나면 진짜 발화', res['frag_late_prefix'] is False)
+check('run:6초 지나면 진짜 발화', res['frag_late_prefix'] is False)
 check('run:끊은 직후 조각은 에코', res['stop_frag_inside'] is True)
-check('run:끊은 지 3.6초 뒤는 통과', res['stop_frag_late'] is False)
+check('run:끊은 지 7초 뒤는 통과', res['stop_frag_late'] is False)
 check('run:빈 onend 재시작도 잔향 뒤로', res['restart_gate'] is True and res['restart_scheduled'] is True)
 check('run:재시작은 keep=false', res['restart_listen_keep'] is False, str(res['restart_listen_keep']))
 

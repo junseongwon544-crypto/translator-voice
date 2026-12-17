@@ -338,7 +338,7 @@ t('defer_scheduled', pendingCount() > 0);
 t('defer_no_listen_yet', listenCalls.length);
 speaking = false; jbSpeakBusy = 0;
 J.noteSpeakEnd();
-advance(750);
+advance(1100);                 /* v194: 잔향 대기 650 → 900ms (읽던 중 손누름) */
 t('defer_listen_done', listenCalls.length);
 
 /* ---------- ② 5분 무사용 ---------- */

@@ -204,6 +204,7 @@ class MainActivity : Activity() {
     @Volatile private var ttsBusy = false            // 지금 읽어 주는 중 (마이크를 열지 않는다)
     @Volatile private var ttsEndedAt = 0L            // 마지막 읽기가 끝난 시각 (SystemClock.uptimeMillis)
     @Volatile private var ttsEchoText = ""           // v180: 방금 읽어 준 문장(공백·문장부호 제거·소문자)
+    @Volatile private var ttsEchoWords: List<String> = emptyList()   // v194: 그 문장의 단어 (겹치면 에코)
     @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
     private var listenReqSeq = 0                     // 듣기 요청 번호 — 늦게 도착한 시작을 버린다
     private var beepMuted = false
@@ -344,14 +345,17 @@ class MainActivity : Activity() {
         //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
         const val TTS_MIC_GAP_MS = 1000L
         // v180: 방금 읽은 문장을 '에코 후보'로 기억하는 시간 · 그 안에서 70% 만 닮아도 에코로 버린다
-        const val TTS_ECHO_WINDOW_MS = 3500L
+        // v194: 3500 → 6000 — 삼성은 결과가 늦게(3.5초 뒤) 오는 일이 많아 그 사이 에코가 통과했다
+        //   (제보 영상 1000031959: "Write or speak here" 를 읽은 뒤 마이크가 "right or speak here" 를 받아 적음)
+        const val TTS_ECHO_WINDOW_MS = 6000L
         const val TTS_ECHO_GAP_MS = 8000L
         const val TTS_ECHO_SIM = 0.70
         const val TTS_ECHO_SIM_LATE = 0.85
         const val TTS_ECHO_MIN_LEN = 4
         // v192: 읽던 문장의 앞부분 조각("I love" ⊂ "I love you so much")을 에코로 보는 시간 · 손누름 뒤 스피커 배출 대기
         const val TTS_ECHO_FRAG_MS = 2000L
-        const val TTS_TAP_FLUSH_MS = 450L
+        // v194: 450 → 900 — 읽던 중에 🔒 켜놓기·누르고 말하기를 누르면 스피커 배출이 더 길다
+        const val TTS_TAP_FLUSH_MS = 900L
         // v177: 비프음이 섞여 들리는 스트림 (인식기의 '⯀' 소리) — 자동 대화에서 잠깐 0 으로 내려 지운다
         // v186 제보(샤오미 MIUI): 알림(STREAM_NOTIFICATION)·벨소리(STREAM_RING) 스트림을 0 으로 내렸다
         //   되돌리면 MIUI 가 이를 '링거 모드 변경'으로 보고 5초마다 "무음 모드 꺼짐 ⯀" 배너를 띄웠다.
@@ -373,6 +377,10 @@ class MainActivity : Activity() {
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
         const val KEY_OVERLAY_PROMPTED = "overlay_prompted_v194"
+        // v194: 자동 대화 모드에서 미디어 음량을 0 으로 내려 둔 채 앱이 강제 종료되면
+        //   폰이 무음인 채로 남는다 — 다음 실행 때 되돌리기 위해 기억해 둔다
+        const val KEY_BEEP_MUTED = "beep_muted_v194"
+        const val KEY_BEEP_SAVED_VOL = "beep_saved_music_vol"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -515,6 +523,8 @@ class MainActivity : Activity() {
 
         // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
         installCrashLog()
+        // v194: 지난번에 내려 둔 미디어 음량이 있으면 되돌린다 (그 세션에서 앱이 강제로 죽었을 때)
+        restoreBeepVolumesOnBoot()
         // v189: 동작 기록의 첫 줄 — 이 줄이 없으면 앱이 아예 새로 뜬 것이다 (프로세스가 통째로 죽었다는 뜻)
         jbTrace("onCreate v=" + appVersionLabel() + " saved=" + (savedInstanceState != null))
 
@@ -3047,6 +3057,7 @@ class MainActivity : Activity() {
             // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 3.5초 안에 같은 말이
             //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
             ttsEchoText = ttsEchoNorm(text)
+            ttsEchoWords = ttsEchoWordList(text)   // v194: 단어가 겹쳐도 에코로 본다 ("right" vs "write")
             ttsEchoAt = 0L
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
@@ -3912,6 +3923,24 @@ class MainActivity : Activity() {
         }
     }
 
+    /** v194: 지난 세션에서 자동 대화 모드로 음량을 내려 둔 채 앱이 죽었으면 원래대로 돌린다. */
+    private fun restoreBeepVolumesOnBoot() {
+        try {
+            if (!aiPrefs.getBoolean(KEY_BEEP_MUTED, false)) return
+            val saved = aiPrefs.getInt(KEY_BEEP_SAVED_VOL, -1)
+            aiPrefs.edit().putBoolean(KEY_BEEP_MUTED, false).remove(KEY_BEEP_SAVED_VOL).apply()
+            if (saved <= 0) return
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            // 지금도 0 이면(그 세션의 결과) 되돌린다 — 사용자가 직접 조절해 둔 값은 건드리지 않는다
+            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, saved, 0)
+                Log.i(TAG, "v194: 지난 세션의 비프음 억제 음량을 되돌림 ($saved)")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "지난 음량 되돌리기 실패: ${t.message}")
+        }
+    }
+
     /**
      * v192: 자동 대화 모드의 인식기 '띠' 소리 억제 — **음악을 듣고 있지 않을 때만** 미디어 음량을 내린다.
      *
@@ -3953,6 +3982,13 @@ class MainActivity : Activity() {
                     am.setStreamVolume(s, 0, 0)
                 }
                 beepMuted = true
+                // v194: 앱이 이 상태로 강제 종료되더라도 다음 실행에 되돌릴 수 있게 적어 둔다
+                try {
+                    aiPrefs.edit()
+                        .putBoolean(KEY_BEEP_MUTED, true)
+                        .putInt(KEY_BEEP_SAVED_VOL, beepSaved[AudioManager.STREAM_MUSIC] ?: -1)
+                        .apply()
+                } catch (eP: Exception) { }
             }
             // v194: 350ms 타이머로 되돌리지 않는다 — 듣는 세션 내내 0 으로 둔다
             //   (삼성의 늦은 시작음과 5~9초 끝음까지 덮으려면 그때까지 내려 두어야 한다)
@@ -3980,6 +4016,7 @@ class MainActivity : Activity() {
             }
         }
         beepSaved.clear()
+        try { aiPrefs.edit().putBoolean(KEY_BEEP_MUTED, false).remove(KEY_BEEP_SAVED_VOL).apply() } catch (e: Exception) { }
     }
 
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
@@ -4593,6 +4630,16 @@ class MainActivity : Activity() {
         return b.toString()
     }
 
+    /** v194: 에코 판별용 단어 목록 — 공백·문장부호로 나누고 2글자 이상만 ("right or speak here" → right·or·speak·here) */
+    private fun ttsEchoWordList(s: String?): List<String> {
+        val t = (s ?: "").lowercase()
+        val out = ArrayList<String>()
+        for (w in t.split(Regex("[^\\p{L}\\p{N}]+"))) {
+            if (w.length >= 2) out.add(w)
+        }
+        return out
+    }
+
     /** v180: 글자 하나씩 다른 정도(0~1). 1 = 완전히 같다 */
     private fun ttsEchoSim(a: String, b: String): Double {
         if (a.isEmpty() && b.isEmpty()) return 1.0
@@ -4645,7 +4692,19 @@ class MainActivity : Activity() {
             if (said.contains(raw) && (said.startsWith(raw) || gap <= TTS_ECHO_FRAG_MS)) return true
         }
         val sim = ttsEchoSim(raw, said)
-        return sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)
+        if (sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)) return true
+        // v194: 단어가 겹치면 에코 — "right or speak here" vs "write or speak here"
+        //   글자는 달라도(발음만 비슷) **단어 3개 이상**이 같으면(비율 50% 이상) 같은 소리로 본다.
+        //   단어가 2개만 겹치는 문장("여기 물 주세요" vs "여기 커피 주세요")은 진짜 다른 말일 수 있어 버리지 않는다.
+        val words = ttsEchoWordList(text)
+        val saidWords = ttsEchoWords
+        if (words.isNotEmpty() && saidWords.isNotEmpty()) {
+            var hit = 0
+            for (w in words) if (saidWords.contains(w)) hit++
+            val ratio = hit.toDouble() / words.size.toDouble()
+            if (hit >= 3 && ratio >= 0.5) return true
+        }
+        return false
     }
 
     private fun destroyRecognizer() {

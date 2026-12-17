@@ -274,9 +274,28 @@ check('kt: onPause · onDestroy 에서 복구',
 
 
 # ======================================================================
-# ⑦ 버전 · 파일 동기화 · 공지 · 문법
+# ⑦ 에코 강화 — 단어가 겹치는 발음 차이도 버린다 (영상 1000031959)
 # ======================================================================
-print('\n[⑦ 버전 · 동기화 · 공지 · 문법]')
+print('\n[⑦ TTS 에코 — 단어 겹치면 에코]')
+check('kt: 에코 창 6초', 'const val TTS_ECHO_WINDOW_MS = 6000L' in KT_TXT)
+check('kt: 읽던 중 손누름 900ms', 'const val TTS_TAP_FLUSH_MS = 900L' in KT_TXT)
+check('kt: 낱말 목록 · ttsEchoWords', 'private fun ttsEchoWordList(' in KT_TXT
+      and 'ttsEchoWords = ttsEchoWordList(text)' in KT_TXT)
+ECHO_KT = fun_src(KT_TXT, 'ttsEchoCheck')
+check('kt: 단어 3개 이상 겹치면 에코', 'hit >= 3 && ratio >= 0.5' in ECHO_KT)
+check('kt: 단어 비교를 판정에 넣었다', 'ttsEchoWordList(text)' in ECHO_KT and 'saidWords.contains(w)' in ECHO_KT)
+check('js: 에코 창 6초', 'var V180_ECHO_MS = 6000;' in html)
+check('js: 읽던 중 잔향 대기 900ms', 'var V177_STOP_GAP_MS = 900;' in html)
+check('js: 낱말 겹침 함수', 'function v194EchoWords(' in html and 'function v194WordOverlap(' in html)
+CHECK_JS = func_src(html, 'v180IsTtsEcho')
+check('js: v180IsTtsEcho 가 단어 겹침을 본다', 'v194WordOverlap(q, v177SpokeText)' in CHECK_JS
+      and 'ov.hits >= 3 && ov.ratio >= 0.5' in CHECK_JS)
+
+
+# ======================================================================
+# ⑧ 버전 · 파일 동기화 · 공지 · 문법
+# ======================================================================
+print('\n[⑧ 버전 · 동기화 · 공지 · 문법]')
 check('versionCode 194', re.search(r'versionCode\s*=\s*194\b', GRADLE_TXT) is not None)
 check('versionName 1.9.4', 'versionName = "1.9.4"' in GRADLE_TXT)
 check('화면 버전 1.9.4', 'June bee Version 1.9.4' in html and 'June bee Version 1.9.3' not in html)
@@ -307,9 +326,9 @@ check('esprima', ok_js, '스크립트 %d블록 문법 통과' % len(blocks))
 
 
 # ======================================================================
-# ⑧ 런타임 — AI 답 파싱 · 지도 링크 · 사진 영역 · 타일 · 바둑판
+# ⑨ 런타임 — AI 답 파싱 · 지도 링크 · 사진 영역 · 타일 · 바둑판 · 에코
 # ======================================================================
-print('\n[⑧ 런타임]')
+print('\n[⑨ 런타임]')
 PRE = r"""
 var window = {};
 function v169T(k, d){ return (d == null) ? String(k) : d; }
@@ -410,6 +429,39 @@ check('run: 바둑판 + 카드', 'v194StayGrid' in res['board'] and 'v194StayDet
 check('run: 카드 기능 5개', all(('data-v194act="%s"' % a) in res['board'] for a in ['copy', 'taxi', 'map', 'train', 'photo']))
 check('run: 숙소 없으면 vaultTodayEmpty', 'vaultTodayEmpty' in res['boardEmpty'])
 check('run: 꾹 누르면 그 숙소가 오늘의 숙소', res['pinned'] == 'h2', res['pinned'])
+
+# 에코 — 페이지 함수 그대로 (읽은 문장 "Write or speak here" + 3.8초 뒤 "right or speak here")
+_m = re.search(r'var V180_ECHO_MS = (\d+);', html)
+ECHO_MS = int(_m.group(1)) if _m else 6000
+ECHO_JS = r"""
+var v177SpokeText = '', v177SpokeAt = -1, v177SpokeEndAt = -1;
+function v177Now(){ return 0; }
+var V180_ECHO_SIM = 0.70, V180_ECHO_MIN_LEN = 4, V192_ECHO_FRAG_MS = 2000;
+var V180_ECHO_MS = %d;
+function cleanNorm(t){ return String(t == null ? '' : t).toLowerCase().replace(/[\s.,!?~…·'"“”‘’()\[\]{}:;\/\\\-–—_]+/g, ''); }
+function cleanSim(a, b){ return (a === b) ? 1 : 0; }
+""" % ECHO_MS + func_src(html, 'v194EchoWords') + func_src(html, 'v194WordOverlap') + func_src(html, 'v180IsTtsEcho') + r"""
+var e = {};
+v177SpokeText = 'Write or speak here';
+v177SpokeEndAt = 1000;
+v177SpokeAt = 500;
+e.same = v180IsTtsEcho('Write or speak here', 2000);
+e.phonetic = v180IsTtsEcho('right or speak here', 4800);   /* 3.8초 뒤 · 발음만 비슷 */
+e.late = v180IsTtsEcho('right or speak here', 1000 + %d);
+e.other = v180IsTtsEcho('where is the station', 2000);
+e.ov = v194WordOverlap('right or speak here', 'Write or speak here');
+e.ov2 = v194WordOverlap('여기 물 주세요', '여기 커피 주세요');
+e.ov3 = v194WordOverlap('네', '오늘 날씨 좋네요');
+JSON.stringify(e);
+""" % (ECHO_MS + 10)
+echo = json.loads(quickjs.Context().eval(ECHO_JS))
+check('run: 같은 문장은 에코', echo['same'] is True)
+check('run: right ↔ write 발음 차이도 에코', echo['phonetic'] is True, '3.8초 뒤 · 단어 3/4')
+check('run: 6초가 지나면 통과', echo['late'] is False)
+check('run: 다른 말은 통과', echo['other'] is False)
+check('run: 겹침 3/4 · 75%', echo['ov']['hits'] == 3 and abs(echo['ov']['ratio'] - 0.75) < 1e-9, str(echo['ov']))
+check('run: 단어 2개만 겹치면 진짜 말로', echo['ov2']['hits'] == 2, str(echo['ov2']))
+check('run: 짧은 대답은 단어 없음', echo['ov3']['words'] == 0, str(echo['ov3']))
 
 print('\n%d개 검사 · 실패 %d개' % (checks[0], len(fails)))
 if fails:

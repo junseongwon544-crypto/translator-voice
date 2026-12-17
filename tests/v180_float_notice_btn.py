@@ -224,8 +224,8 @@ check('swipe_other_kept', "v178CloseLayer(L); return (dx < 0) ? 'left' : 'right'
 print('\n[④ TTS 에코 2중 필터]')
 check('js_gap_1s', 'var V156_SPEAK_GAP_MS = 1000;' in html and 'var V177_ECHO_GAP_MS = 1000;' in html
       and 'var V177_ECHO_GAP_BT_MS = 1300;' in html, '읽기 끝 → 1초(이어폰 1.3초) 뒤 재개')
-check('js_echo_const', 'var V180_ECHO_MS = 3500;' in html and 'var V180_ECHO_SIM = 0.70;' in html
-      and 'var V180_ECHO_MIN_LEN = 4;' in html, '3.5초 · 70% · 최소 4글자')
+check('js_echo_const', 'var V180_ECHO_MS = 6000;' in html and 'var V180_ECHO_SIM = 0.70;' in html
+      and 'var V180_ECHO_MIN_LEN = 4;' in html, 'v194: 6초 · 70% · 최소 4글자 (삼성 늦은 결과까지)')
 check('js_echo_fn', 'function v180IsTtsEcho(' in html and 'v177SpokeEndAt >= 0' in html,
       '읽기가 끝난 시각부터 센다')
 check('js_echo_used', 'typeof v180IsTtsEcho === \'function\' && v180IsTtsEcho(q)' in html
@@ -237,8 +237,8 @@ check('kt_gap_1s', 'const val TTS_MIC_GAP_MS = 1000L' in KT, 'Kotlin: 읽기 뒤
 BL = kt_fun(KT, 'beginListen')
 check('kt_busy_never', 'if (ttsBusy) {' in BL and 'if (tries >= 40) return' in BL,
       '읽는 중에는 마이크를 열지 않는다 (최대 10초 미룸)')
-check('kt_echo_const', 'const val TTS_ECHO_WINDOW_MS = 3500L' in KT and 'const val TTS_ECHO_SIM = 0.70' in KT,
-      'Kotlin: 3.5초 · 70%')
+check('kt_echo_const', 'const val TTS_ECHO_WINDOW_MS = 6000L' in KT and 'const val TTS_ECHO_SIM = 0.70' in KT,
+      'Kotlin: v194 6초 · 70%')
 check('kt_echo_fn', 'function ttsEchoCheck' not in KT and 'private fun ttsEchoCheck(' in KT
       and 'private fun ttsEchoNorm(' in KT and 'private fun ttsEchoSim(' in KT, '정규화 · 유사도 · 판정')
 check('kt_echo_partial', 'if (ttsEchoCheck(text)) return' in KT, '조각(partial)은 넘기지 않는다')

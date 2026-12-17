@@ -112,7 +112,9 @@ BRAND = block('<div class="brandline">', '<div class="topacts">')
 V177_BLOCK = html[html.find('/* ==== v177 auto-ptt-echo'):html.find('/* ==== /v177 auto-ptt-echo ==== */')]
 CLEAN = block('/* ==== v118 speech-clean helpers', '/* ==== /v118 speech-clean helpers ==== */')
 
-STOP_GAP = 650
+# v194: 650 → 900 (읽던 중에 🔒 켜놓기를 누르면 스피커 배출이 더 길다) — 페이지 값에서 읽는다
+_gm = re.search(r'var V177_STOP_GAP_MS = (\d+);', html)
+STOP_GAP = int(_gm.group(1)) if _gm else 900
 STOP_ECHO_MS = 1800
 STOP_SIM = 0.60
 
@@ -123,7 +125,7 @@ print('v183 검사 —', path)
 # ======================================================================
 print('\n[① 🔒 켜놓기 전환 시 스피커 잔향 차단]')
 check('gap_650', 'var V177_STOP_GAP_MS = %d;' % STOP_GAP in html,
-      'V177_STOP_GAP_MS = %dms (250 → 650)' % STOP_GAP)
+      'V177_STOP_GAP_MS = %dms (v194: 650 → 900)' % STOP_GAP)
 STOPFN = func_src(html, 'v177NoteSpeakStopped')
 check('stop_keeps_text', STOPFN != '' and 'v177SpokeText = ' not in STOPFN,
       '방금 읽던 문장(v177SpokeText)을 지우지 않는다')
@@ -139,7 +141,7 @@ check('stop_consts', 'var V183_STOP_ECHO_MS = %d;' % STOP_ECHO_MS in html
 ECHOFN = func_src(html, 'v180IsTtsEcho')
 check('echo_fn_wider', 'v183StopAt >= 0' in ECHOFN and 'V183_STOP_ECHO_MS' in ECHOFN
       and 'V183_STOP_SIM' in ECHOFN, '끊은 직후엔 60%까지만 닮아도 잔향')
-check('echo_fn_keeps_70', 'V180_ECHO_SIM' in ECHOFN and 'var V180_ECHO_MS = 3500;' in html,
+check('echo_fn_keeps_70', 'V180_ECHO_SIM' in ECHOFN and 'var V180_ECHO_MS = 6000;' in html,
       '평소(3.5초) 는 70% 그대로')
 check('defer_uses_gap', 'if(!(wait > 0)) wait = V177_STOP_GAP_MS;' in func_src(html, 'v177DeferStart')
       and 'if(!(wait > 0)) wait = V177_STOP_GAP_MS;' in func_src(html, 'v177DeferDialog'),
@@ -233,7 +235,7 @@ t('echo_same', J.isTtsEcho("In winter, it's also buns"));
 t('echo_other', J.isTtsEcho('where is the station'));
 t('echo_short', J.isTtsEcho('네'));
 /* 650ms 가 지나면 마이크가 열린다 — 그래도 그 문장은 아직 에코 후보 */
-advance(649);
+advance(GAP_MINUS_ONE);
 t('still_blocked_649', J.blocked());
 advance(2);
 t('free_651', J.blocked());
@@ -246,7 +248,7 @@ t('mic_opened_once', listenCalls.length);
 JSON.stringify(r);
 '''
 
-JS = HARNESS + '\n' + CLEAN + '\n' + V177_BLOCK + '\n' + BODY
+JS = HARNESS + '\n' + CLEAN + '\n' + V177_BLOCK + '\n' + BODY.replace('GAP_MINUS_ONE', str(STOP_GAP - 1))
 res = json.loads(quickjs.Context().eval(JS))
 
 check('run_stop_returns', res['stop_returns'] is True, '읽기를 끊었다')
@@ -260,8 +262,8 @@ check('run_echo_tail', res['echo_tail'] is True, '"in winter is Obama" = 잔향�
 check('run_echo_same', res['echo_same'] is True, '같은 문장 = 잔향')
 check('run_echo_other', res['echo_other'] is False, '다른 말은 통과')
 check('run_echo_short', res['echo_short'] is False, '"네" 같은 짧은 대답은 살린다')
-check('run_649', res['still_blocked_649'] is True, '649ms 에는 아직 잔향 대기')
-check('run_651', res['free_651'] is False, '651ms 에 마이크가 열린다')
+check('run_649', res['still_blocked_649'] is True, '%dms 에는 아직 잔향 대기' % (STOP_GAP - 1))
+check('run_651', res['free_651'] is False, '%dms 에 마이크가 열린다' % (STOP_GAP + 1))
 check('run_echo_after_open', res['echo_after_open'] is True,
       '마이크가 열린 뒤 들어온 잔향도 아직 버린다')
 check('run_echo_late', res['echo_late'] is False, '1.8초가 지나면 평소 70% 기준')
