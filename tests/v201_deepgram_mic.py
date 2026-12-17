@@ -265,6 +265,31 @@ for tag, want in [('"ko"', 'startsWith("ko")'), ('"en"', 'startsWith("en")'),
     check('langFor %s' % tag, want in LANG and tag in LANG)
 check('langFor zh-TW (tw/hant/hk) · zh-CN · fallback multi',
       'zh-TW' in LANG and 'zh-CN' in LANG and '"multi"' in LANG)
+# 태국어 공백 정리 — Nova-3 가 태국어를 음절마다 띄어 놓는 것을 되돌린다 (2026-12-18 실측)
+CL = fun_src(DG_TXT, 'cleanupTranscript')
+check('cleanupTranscript 있음 · 태국어(th)만 손댄다', CL != '' and 'if (lang != "th")' in CL)
+check('태국 글자 범위 U+0E00~U+0E7F', '\\u0E00' in DG_TXT and '\\u0E7F' in DG_TXT)
+check('태국 글자끼리 사이의 공백만 지운다 (양쪽 isThai)', 'isThai(text[i - 1]) && isThai(text[i + 1])' in CL)
+check('transcribe 가 cleanupTranscript(언어, 글) 를 거친다', 'return cleanupTranscript(dgLang, raw)' in DG_TXT)
+
+
+def _py_thai_cleanup(t):
+    """Kotlin 과 같은 규칙 — 태국 글자 사이 공백만 지운다 (검사용 복제)"""
+    out = []
+    for i, c in enumerate(t):
+        if c in ' \u00A0' and 0 < i < len(t) - 1 and 0x0E00 <= ord(t[i - 1]) <= 0x0E7F \
+                and 0x0E00 <= ord(t[i + 1]) <= 0x0E7F:
+            continue
+        out.append(c)
+    return ''.join(out).strip()
+
+
+_MEASURED_TH = 'สวัส ดี ครับ ไป สนา ม บ น สุ ว รรณ ภู มิ เท่า ไหร่ ครับ'
+_TH_WANT = _MEASURED_TH.replace(' ', '')   # 음절 사이 공백만 지운 결과
+check('규칙(파이썬 복제) — 실측 태국어 음절 공백이 낱말로 붙는다',
+      _py_thai_cleanup(_MEASURED_TH) == _TH_WANT, _py_thai_cleanup(_MEASURED_TH))
+check('규칙 — 숫자·라틴 옆 공백은 그대로 (ห้อง 305)',
+      _py_thai_cleanup('ห้อง 305') == 'ห้อง 305', _py_thai_cleanup('ห้อง 305'))
 
 # ======================================================================
 # ④ MainActivity.kt — 키·설정·JsBridge·startListenNow 순서·폴백·정리

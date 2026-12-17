@@ -126,6 +126,32 @@ class DeepgramSpeech(private val context: Context) {
             }
             return out.toByteArray()
         }
+
+        /**
+         * v201: 태국어 받아쓰기 공백 정리 — 실측(2026-12-18)에서 Nova-3 가 태국어를
+         *   'สวัส ดี ครับ ไป สนา ม บ น …' 처럼 음절마다 띄어 놓아 낱말이 중간에서 끊겼다
+         *   (태국어는 낱말 사이에 공백을 쓰지 않는다). 태국 글자끼리 사이의 공백만 지워
+         *   'สวัสดีครับไปสนามบินสุวรรณภูมิเท่าไหร่ครับ' 로 되돌린다.
+         *   · 라틴 글자·숫자 옆의 공백은 그대로 둔다 ("ห้อง 305" → 그대로)
+         *   · 다른 언어는 손대지 않는다 (일본어·중국어는 깨끗하게 돌아왔다)
+         */
+        fun cleanupTranscript(lang: String, text: String): String {
+            if (lang != "th") return text.trim()
+            val sb = StringBuilder(text.length)
+            for (i in text.indices) {
+                val c = text[i]
+                if ((c == ' ' || c == '\u00A0') && i > 0 && i + 1 < text.length &&
+                    isThai(text[i - 1]) && isThai(text[i + 1])
+                ) {
+                    continue
+                }
+                sb.append(c)
+            }
+            return sb.toString().trim()
+        }
+
+        /** 태국 문자 범위(U+0E00~U+0E7F) */
+        fun isThai(c: Char): Boolean = c in '\u0E00'..'\u0E7F'
     }
 
     @Volatile private var stopRequested = false
@@ -452,13 +478,13 @@ class DeepgramSpeech(private val context: Context) {
             }
             val json = c.inputStream.bufferedReader().use { it.readText() }
             val obj = JSONObject(json)
-            return obj.optJSONObject("results")
+            val raw = obj.optJSONObject("results")
                 ?.optJSONArray("channels")
                 ?.optJSONObject(0)
                 ?.optJSONArray("alternatives")
                 ?.optJSONObject(0)
-                ?.optString("transcript", "")
-                ?.trim() ?: ""
+                ?.optString("transcript", "") ?: ""
+            return cleanupTranscript(dgLang, raw)
         } finally {
             if (conn === c) conn = null
             try {
