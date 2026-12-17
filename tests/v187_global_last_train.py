@@ -113,6 +113,8 @@ check('ltKindOf 있음', 'function ltKindOf(' in V187)
 check('ltInterEstMins 있음', 'function ltInterEstMins(' in V187)
 check('ltTravelMinFor 있음', 'function ltTravelMinFor(' in V187)
 check('ltDestCc 있음', 'function ltDestCc(' in V187 and 'taxiCountryFromText' in V187)
+check('나라 글자 판별은 단어 경계', 'function ltCcFromText(' in V187 and 'function ltCcHasWord(' in V187
+      and "'(^|[^a-z0-9])'" in V187)
 check('ltProvHTML 있음', 'function ltProvHTML(' in V187 and 'function ltProvList(' in V187)
 check('ltPaintKind 있음', 'function ltPaintKind(' in V187)
 check('ltNaverUrl 있음', 'function ltNaverUrl(' in V187 and 'map.naver.com/p/directions/' in V187)
@@ -284,6 +286,7 @@ t('same_taxi', __els.ltTaxiBtn.textContent);
 t('same_prov', __els.ltProvBox.innerHTML);
 t('same_est_hidden', __els.ltKindEst.hidden);
 t('same_note', __els.ltKindNote.textContent);
+t('same_destcc', ltDestCc());
 /* ---- ③ 다른 도시 (대구 → 부산) ---- */
 ltState = { distM:104000, kind:'inter', trainMin:92, coachMin:119, subMin:400, busMin:500, travelMin:92,
             origin:__origin, dest:{ lat:35.1796, lon:129.0756, name:'부산 호텔' }, place:'부산 해운대구 우동 123' };
@@ -314,6 +317,13 @@ t('prov_us', ltProvList('US', 'inter').map(function(x){ return x.name; }).join('
 t('prov_eu', ltProvList('EU', 'inter').map(function(x){ return x.name; }).join('|'));
 t('prov_world', ltProvList('ZZ', 'inter').map(function(x){ return x.name; }).join('|'));
 t('prov_jp_same', ltProvList('JP', 'same').map(function(x){ return x.name; }).join('|'));
+/* ---- ⑤-2 숙소 주소 글자로 나라 — Busan 이 USA 가 되면 안 된다 ---- */
+t('cc_busan', ltCcFromText('651 Haeundaehaebyeon-ro, U-dong, Haeundae-gu, Busan'));
+t('cc_bangkok', ltCcFromText('300 Sukhumvit Rd, Khlong Tan, Bangkok'));
+t('cc_usa', ltCcFromText('Seattle, WA, USA'));
+t('cc_paris', ltCcFromText('12 Rue de Rivoli, Paris, France'));
+t('cc_empty', ltCcFromText(''));
+t('cc_kr_ko', ltCcFromText('부산 해운대구 우동 123'));
 /* ---- ⑥ 네이버 지도 · 구글 지도 ---- */
 ltState = { distM:104000, kind:'inter', trainMin:92, coachMin:119, subMin:1, busMin:1, travelMin:92,
             origin:{ lat:35.8617, lon:128.6100, src:'gps' }, dest:{ lat:35.1796, lon:129.0756, name:'부산 호텔' },
@@ -407,6 +417,7 @@ check('같은 도시 줄 이름', res.get('same_subname') == '🚇 지하철' an
 check('같은 도시 택시', res.get('same_taxi') == '🚕 택시 부르기', res.get('same_taxi'))
 check('같은 도시 = 네이버 지도만', '네이버 지도' in str(res.get('same_prov')) and '코레일' not in str(res.get('same_prov')))
 check('같은 도시엔 예상 줄 없음', res.get('same_est_hidden') is True)
+check('숙소 주소로 나라 = 한국', res.get('same_destcc') == 'KR', res.get('same_destcc'))
 
 # ③ 다른 도시
 check('다른 도시 배지', '다른 도시' in str(res.get('inter_badge')) and '104.0km' in str(res.get('inter_badge')),
@@ -440,6 +451,12 @@ check('US 목록', res.get('prov_us') == 'Amtrak|Greyhound', res.get('prov_us'))
 check('EU 목록', res.get('prov_eu') == 'Omio|Trainline', res.get('prov_eu'))
 check('모르는 나라 = 12Go·Omio', res.get('prov_world') == '12Go Asia|Omio', res.get('prov_world'))
 check('JP 같은 도시 = NAVITIME', res.get('prov_jp_same') == 'NAVITIME 乗換案内', res.get('prov_jp_same'))
+check('Busan = 한국 (USA 아님)', res.get('cc_busan') == 'KR', res.get('cc_busan'))
+check('Bangkok = 태국', res.get('cc_bangkok') == 'TH', res.get('cc_bangkok'))
+check('Seattle USA = 미국', res.get('cc_usa') == 'US', res.get('cc_usa'))
+check('Paris = 유럽', res.get('cc_paris') == 'EU', res.get('cc_paris'))
+check('빈 글자 = 모름', res.get('cc_empty') == '', res.get('cc_empty'))
+check('한글 부산 = 한국', res.get('cc_kr_ko') == 'KR', res.get('cc_kr_ko'))
 
 # ⑥ 링크
 check('네이버 길찾기 좌표 순서', str(res.get('naver', '')).startswith(

@@ -25801,9 +25801,41 @@ window.addEventListener('unhandledrejection', function(e){
     try{ var d = v168LodgingGet(); return String(((d && d.addr) || '') + ' ' + ((d && d.name) || '')).trim(); }catch(e2){}
     return '';
   }
-  // 숙소가 있는 나라 — 숙소 주소 글자(한글·태국어·가나 …) → GPS 나라 → 도시 선택 순
+  // 숙소 주소 글자로 나라 알아내기 — v187 전용
+  //   · 낱개 영어 낱말은 '단어 경계'로만 본다 — 'Busan' 안의 "usa" 때문에 부산이 미국이 되던 문제(v186 taxiCountryFromText)
+  //   · 한글·태국어·가나 같은 글자는 그대로 찾는다
+  var LT_CC_WORDS = [
+    { cc:'KR', keys:['korea','south korea','seoul','busan','pusan','incheon','daegu','daejeon','gwangju','ulsan','jeju','suwon','changwon','gimhae','haeundae','gangnam','myeongdong','hongdae','한국','서울','부산','인천','대구','대전','광주','울산','제주','수원','해운대','김해','한라'] },
+    { cc:'JP', keys:['japan','tokyo','osaka','kyoto','fukuoka','hakata','sapporo','nagoya','yokohama','kobe','hiroshima','okinawa','naha','narita','haneda','shinjuku','shibuya','namba','umeda','일본','도쿄','오사카','교토','후쿠오카','하카타','삿포로','오키나와','나하','나고야','요코하마','고베','일본'] },
+    { cc:'TH', keys:['thailand','bangkok','krung thep','phuket','chiang mai','chiang rai','pattaya','krabi','samui','hua hin','sukhumvit','silom','sathon','asok','태국','방콕','푸켓','치앙마이','파타야','끄라비','후아힌'] },
+    { cc:'VN', keys:['vietnam','hanoi','ho chi minh','saigon','da nang','hoi an','nha trang','phu quoc','hue','dalat','can tho','베트남','하노이','호치민','다낭','호이안','나트랑','푸꾸옥'] },
+    { cc:'TW', keys:['taiwan','taipei','taoyuan','taichung','tainan','kaohsiung','hsinchu','keelung','대만','타이베이','타오위안','타이중','가오슝'] },
+    { cc:'CN', keys:['china','beijing','shanghai','guangzhou','shenzhen','hangzhou','chengdu','chongqing','nanjing','suzhou','wuhan','xiamen','hong kong','kowloon','macau','macao','중국','베이징','상하이','광저우','선전','홍콩','마카오'] },
+    { cc:'SG', keys:['singapore','changi','sentosa','orchard road','marina bay','싱가포르','창이','센토사'] },
+    { cc:'MY', keys:['malaysia','kuala lumpur','penang','johor','kota kinabalu','langkawi','말레이시아','쿠알라룸푸르','페낭'] },
+    { cc:'ID', keys:['indonesia','jakarta','bali','denpasar','surabaya','yogyakarta','bandung','인도네시아','자카르타','발리'] },
+    { cc:'PH', keys:['philippines','manila','makati','cebu','boracay','palawan','davao','clark','필리핀','마닐라','마카티','세부','보라카이'] },
+    { cc:'US', keys:['united states','usa','new york','manhattan','los angeles','san francisco','san diego','las vegas','seattle','chicago','boston','washington','miami','orlando','dallas','houston','atlanta','denver','phoenix','honolulu','waikiki','hawaii','guam','saipan','미국','뉴욕','로스앤젤레스','샌프란시스코','라스베가스','시애틀','시카고','하와이','호놀룰루','와이키키','괌','사이판'] },
+    { cc:'EU', keys:['europe','france','paris','london','england','united kingdom','scotland','italy','rome','milan','venice','florence','naples','spain','barcelona','madrid','valencia','portugal','lisbon','porto','germany','berlin','munich','frankfurt','hamburg','netherlands','amsterdam','rotterdam','belgium','brussels','austria','vienna','salzburg','czech','prague','hungary','budapest','poland','warsaw','krakow','greece','athens','santorini','switzerland','zurich','geneva','lucerne','croatia','dubrovnik','denmark','copenhagen','sweden','stockholm','norway','oslo','finland','helsinki','ireland','dublin','iceland','reykjavik','romania','bucharest','bulgaria','sofia','프랑스','파리','런던','영국','이탈리아','로마','밀라노','베네치아','피렌체','스페인','바르셀로나','마드리드','포르투갈','리스본','독일','베를린','뮌헨','프랑크푸르트','네덜란드','암스테르담','벨기에','브뤼셀','오스트리아','빈','잘츠부르크','체코','프라하','헝가리','부다페스트','폴란드','바르샤바','그리스','아테네','산토리니','스위스','취리히','제네바','루체른','크로아티아','덴마크','코펜하겐','스웨덴','스톡홀름','노르웨이','오슬로','핀란드','헬싱키','아일랜드','더블린','아이슬란드','레이캬비크'] }
+  ];
+  function ltCcHasWord(t, w){
+    if(!/^[a-z0-9 '\-]+$/.test(w)) return t.indexOf(w) >= 0;          // 한글·태국어·가나는 그대로
+    var re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)');
+    return re.test(t);
+  }
+  function ltCcFromText(txt){
+    var t = String(txt == null ? '' : txt).toLowerCase();
+    if(!t) return '';
+    for(var i = 0; i < LT_CC_WORDS.length; i++){
+      var row = LT_CC_WORDS[i];
+      for(var j = 0; j < row.keys.length; j++){ if(ltCcHasWord(t, row.keys[j])) return row.cc; }
+    }
+    return '';
+  }
+  // 숙소가 있는 나라 — 숙소 주소·이름 글자 → (v186) taxiCountryFromText → GPS 나라 → 도시 선택 순
   function ltDestCc(){
     var t = ltDestText();
+    try{ var c0 = ltCcFromText(t); if(c0) return c0; }catch(e0){}
     try{ if(t && typeof taxiCountryFromText === 'function'){ var c = taxiCountryFromText(t, { place:t, addr:t }); if(c) return c; } }catch(e){}
     try{
       var g = String((typeof taxiGeoRead === 'function') ? (taxiGeoRead() || '') : '').toUpperCase();
