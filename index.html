@@ -14076,7 +14076,15 @@ window.addEventListener('unhandledrejection', function(e){
        · v189 앱은 B.postJsonAsync(url, headers, body, token) 으로 즉시 돌아가고,
          끝나면 'postResult' 이벤트로 알려 준다 — 페이지는 한 번도 멈추지 않는다.
        · 옛 앱(이 다리가 없음)이면 예전처럼 postJson 으로 넘어간다 (웹은 그냥 fetch). */
-  var jbPostAsyncReady = !!(B && typeof B.postJsonAsync === 'function');
+  /* v189 ⚠️ 이 블록은 3번 <script> (전역)이다 — 2번 <script> 안의 `B` 는 거기서만 쓰는 이름이라
+     여기서 B 를 부르면 ReferenceError 로 이 스크립트가 통째로 멈춘다 (실제로 웹에서 그랬다).
+     그래서 다리는 window.AndroidBridge 에서 그때그때 확인한다. */
+  function jbPostBridge(){
+    var br = null;
+    try{ br = window.AndroidBridge || null; }catch(e){ br = null; }
+    if(!br) return null;
+    try{ return (typeof br.postJsonAsync === 'function') ? br : null; }catch(e){ return null; }
+  }
   var jbPostSeq = 0, jbPostWait = {};
   on('postResult', function(d){
     var t = d && d.token ? String(d.token) : '';
@@ -14087,7 +14095,8 @@ window.addEventListener('unhandledrejection', function(e){
     try{ w.done({ status: Number(d.status) || 0, body: String(d.body == null ? '' : d.body) }); }catch(e){}
   });
   function aiPostNativeAsync(url, headers, bodyText){
-    if(!jbPostAsyncReady || !B || typeof B.postJsonAsync !== 'function') return null;
+    var br = jbPostBridge();
+    if(!br) return null;
     var token = 'p' + (++jbPostSeq) + '_' + (new Date()).getTime();
     return new Promise(function(done){
       var timer = null;
@@ -14097,8 +14106,8 @@ window.addEventListener('unhandledrejection', function(e){
           if(jbPostWait[token]){ delete jbPostWait[token]; try{ done(null); }catch(e){} }
         }, 30000);
         jbPostWait[token] = { done: done, timer: timer };
-        B.postJsonAsync(String(url), JSON.stringify(headers || {}),
-                        String(bodyText == null ? '' : bodyText), token);
+        br.postJsonAsync(String(url), JSON.stringify(headers || {}),
+                         String(bodyText == null ? '' : bodyText), token);
       }catch(e){
         if(jbPostWait[token]) delete jbPostWait[token];
         try{ clearTimeout(timer); }catch(e2){}
