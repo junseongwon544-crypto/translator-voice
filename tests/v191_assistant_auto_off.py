@@ -156,7 +156,8 @@ check('quiet_exists', QUIET != '', '인식기 거는 자리에서 부른다')
 check('quiet_auto_only', 'if (!autoQuiet || ttsBusy) return' in QUIET, 'v192: 자동 대화 모드에서만 · 읽는 중엔 안 건드림')
 check('quiet_music_guard', 'if (am.isMusicActive) return' in QUIET, 'v192: 음악을 듣고 있으면 안 건드림 (음소거↔소리 반복 방지)')
 check('quiet_saves_volume', 'beepSaved[s] = am.getStreamVolume(s)' in QUIET, '내리기 전 음량을 기억')
-check('quiet_restore_timer', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' in QUIET, 'BEEP_MUTE_MS 뒤 반드시 되돌린다')
+check('quiet_restore_timer', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' not in QUIET,
+      'v194: 350ms 뒤 되돌리지 않는다 — 듣는 동안 계속 0 으로 둔다')
 check('quiet_short_mute', 'const val BEEP_MUTE_MS = 350L' in main, 'v192: 700 → 350ms (음악이 끊겨 들리지 않게)')
 check('quiet_callers', main.count('quietRecognizerBeep()') >= 3,
       '인식기 시작·재시작 자리에서 그대로 부른다 (%d회)' % main.count('quietRecognizerBeep()'))

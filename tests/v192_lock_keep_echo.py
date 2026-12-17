@@ -199,7 +199,11 @@ if not QUIET:
 check('kt:억제가 다시 음량을 내린다', 'am.setStreamVolume(s, 0, 0)' in QUIET)
 check('kt:자동모드에서만 · 읽는 중엔 안 건드림', 'if (!autoQuiet || ttsBusy) return' in QUIET)
 check('kt:음악 재생 중이면 안 건드림', 'if (am.isMusicActive) return' in QUIET)
-check('kt:내린 음량은 예약해 되돌린다', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' in QUIET)
+check('kt:내린 음량은 예약해 되돌린다', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' not in QUIET)
+# v194: 삼성 늦은 시작음·5~9초 끝음을 덮으려고 듣는 동안 계속 0 으로 둔다 — 350ms 되돌리기는 없앴다
+check('kt:v194 듣는 동안 계속 억제', 'ui.removeCallbacks(beepRestore)' in QUIET
+      and 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' not in QUIET, '350ms 뒤 되돌리지 않는다')
+check('kt:읽기 전에 음량 복구', 'restoreBeepVolumes()' in kblock('private fun doSpeak(', 'startTtsSession()'))
 check('kt:억제 시간 350ms', 'const val BEEP_MUTE_MS = 350L' in KT)
 check('kt:onPause·onDestroy 에서 되돌림',
       'restoreBeepVolumes()' in kblock('override fun onPause()', 'super.onPause()')

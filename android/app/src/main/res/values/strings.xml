@@ -3,6 +3,13 @@
     <string name="app_name">June bee</string>
     <!-- v186: 바깥 링크(지도·카카오톡·텔레그램)를 열 앱이 없을 때 한 줄 안내 -->
     <string name="open_link_fail">이 링크를 열 앱을 찾지 못했어요 · 브라우저를 설치했는지 확인해 주세요</string>
+    <!-- v194: 처음 실행할 때 한 번만 — 🫧 플로팅 대기 아이콘의 '다른 앱 위에 표시' 권한 -->
+    <string name="overlay_title">🐝 플로팅 대기 아이콘</string>
+    <string name="overlay_msg">다른 앱을 쓰는 동안에도 화면 위에 🐝 아이콘을 띄워 두려면 ‘다른 앱 위에 표시’ 권한이 필요해요.</string>
+    <string name="overlay_go">허용하러 가기</string>
+    <string name="overlay_later">나중에</string>
+    <!-- v194: 입국서류 QR 자동 크롭 -->
+    <string name="entry_qr_cropped">🛂 QR만 따로 잘라 저장했어요 · 서류 칸에서 눌러 크게 보세요</string>
     <!-- v165: 홈 화면 위젯 🐝 June bee 빠른 번역 -->
     <string name="widget_quick_title">🐝 June bee 빠른 번역</string>
     <string name="widget_quick_desc">한 카드 안에 최근 한국어·영어 번역을 같이 보고, 버튼을 누르면 바탕화면 위 미니 팝업에서 바로 번역해요</string>

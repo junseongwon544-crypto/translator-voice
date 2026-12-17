@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
+import android.app.AlertDialog
 import android.app.Dialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,6 +22,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.pdf.PdfRenderer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -41,6 +45,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
@@ -89,6 +94,10 @@ import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
@@ -125,6 +134,9 @@ import java.util.concurrent.atomic.AtomicInteger
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    // v194: WebView 를 담는 바탕 틀 — 상태바·내비게이션 바·키보드 자리만큼 '틀'에 여백을 주어
+    //   WebView 자체를 안전한 영역 안으로 줄인다 (고정 창이 상태바·3버튼 바에 겹치지 않게)
+    private lateinit var rootFrame: FrameLayout
     private lateinit var assetLoader: WebViewAssetLoader
     private val ui = Handler(Looper.getMainLooper())
 
@@ -325,6 +337,8 @@ class MainActivity : Activity() {
         const val SR_RESUME_MS = 30L
         // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
         // v192: 700 → 350ms — startListening() 의 '띠' 를 덮을 만큼만 내렸다 바로 되돌린다 (음악이 끊겨 들리지 않게)
+        // v194: 이제는 타이머로 되돌리지 않는다 (삼성의 늦은 시작음·5~9초 끝음을 덮으려고 듣는 동안 계속 0)
+        //   — 값은 기록으로만 남겨 둔다 (v192 검사가 이 상수를 본다)
         const val BEEP_MUTE_MS = 350L
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
         //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
@@ -357,6 +371,8 @@ class MainActivity : Activity() {
         const val TAG = "TranslatorVoice"
         // v171: 🫧 플로팅 대기 아이콘 켜짐/꺼짐 (jb_ai_prefs 에 남는다)
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
+        // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
+        const val KEY_OVERLAY_PROMPTED = "overlay_prompted_v194"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
@@ -409,22 +425,45 @@ class MainActivity : Activity() {
      * 그 아래 기기는 예전 applyStatusBarInsetNow() 가 상태바만 처리한다.
      */
     private fun applyEdgeToEdgeInsets() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val host: View = if (::rootFrame.isInitialized) rootFrame else webView
         try {
-            webView.setOnApplyWindowInsetsListener { v, insets ->
-                val bars = insets.getInsets(
-                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-                )
-                val ime = insets.getInsets(WindowInsets.Type.ime())
-                val bottom = if (ime.bottom > bars.bottom) ime.bottom else bars.bottom
-                if (v.paddingLeft != bars.left || v.paddingTop != bars.top ||
-                    v.paddingRight != bars.right || v.paddingBottom != bottom
+            if (host is ViewGroup) host.clipToPadding = true
+            host.setOnApplyWindowInsetsListener { v, insets ->
+                var left: Int
+                var top: Int
+                var right: Int
+                var bottom: Int
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val bars = insets.getInsets(
+                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                    )
+                    val ime = insets.getInsets(WindowInsets.Type.ime())
+                    left = bars.left
+                    top = bars.top
+                    right = bars.right
+                    bottom = if (ime.bottom > bars.bottom) ime.bottom else bars.bottom
+                } else {
+                    // v194: Android 10 이하도 같은 방식으로 — systemWindowInset(예전 창 여백)으로 잰다
+                    @Suppress("DEPRECATION")
+                    run {
+                        left = insets.systemWindowInsetLeft
+                        top = insets.systemWindowInsetTop
+                        right = insets.systemWindowInsetRight
+                        bottom = insets.systemWindowInsetBottom
+                    }
+                }
+                if (left < 0) left = 0
+                if (top < 0) top = 0
+                if (right < 0) right = 0
+                if (bottom < 0) bottom = 0
+                if (v.paddingLeft != left || v.paddingTop != top ||
+                    v.paddingRight != right || v.paddingBottom != bottom
                 ) {
-                    v.setPadding(bars.left, bars.top, bars.right, bottom)
+                    v.setPadding(left, top, right, bottom)
                 }
                 insets
             }
-            webView.requestApplyInsets()
+            host.requestApplyInsets()
         } catch (t: Throwable) {
             Log.w(TAG, "edge-to-edge inset 실패: ${t.message}")
         }
@@ -502,9 +541,26 @@ class MainActivity : Activity() {
         // v166: ✈️ 공항 · 비행기 버튼으로 열렸으면 공항 혼잡도 · 내 비행기 창을 연다
         widgetAirportFromIntent(intent)
 
+        // v194: WebView 를 바탕 틀(rootFrame)에 담는다 — 여백은 이 틀에 주고, WebView 는 틀 안쪽으로 줄어든다.
+        //   (예전처럼 WebView 에 padding 을 주면 CSS position:fixed; height:100dvh 인 창들이 padding 을 무시해
+        //    닫기 단추가 상태바·3버튼 내비게이션 바 밑에 깔렸다 — 준 제보 2026-12-18)
         webView = WebView(this)
-        setContentView(
+        rootFrame = FrameLayout(this)
+        try {
+            rootFrame.setBackgroundColor(android.graphics.Color.parseColor("#F2ECE1"))
+        } catch (e: Exception) {
+            // 무시
+        }
+        rootFrame.clipToPadding = true
+        rootFrame.addView(
             webView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(
+            rootFrame,
             FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -512,6 +568,7 @@ class MainActivity : Activity() {
         )
 
         // v185(Play targetSdk 36): Android 15+ 엣지투엣지 강제 — 상태바·내비게이션 바·노치·키보드 자리를 피한다
+        // v194: 여백은 webView 가 아니라 바탕 틀(rootFrame)에 준다
         applyEdgeToEdgeInsets()
         // v185(Play targetSdk 36): Android 16 부터 예측형 뒤로 가기가 기본 — 콜백으로 받는다
         registerPredictiveBack()
@@ -597,6 +654,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverWidgetAirport() }, 650)
                 // v185: 미니 팝업의 📸 카메라 번역 요청
                 ui.postDelayed({ deliverWidgetCamera() }, 650)
+                // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
+                ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
             }
 
             /**
@@ -1293,6 +1352,57 @@ class MainActivity : Activity() {
             }
         } catch (e: Exception) {
             Log.w(TAG, "플로팅 아이콘 동기화 실패: ${e.message}")
+        }
+    }
+
+    /* ==== v194 🫧 설치 뒤 처음 한 번 — '다른 앱 위에 표시' 권한 안내 ====
+       준 요청(2026-12-17): "처음 앱 설치할 때 바로 다른 앱 위에 허용 띄워 줄 수도 있어?"
+         · 이 화면이 처음 뜬 뒤 한 번만 묻는다 (jb_ai_prefs 의 overlay_prompted_v194)
+         · 이미 권한이 있으면 묻지 않고, 물어봤으면 다시는 묻지 않는다
+         · '허용하러 가기' → 설정의 '다른 앱 위에 표시' → 돌아오면 onResume → syncFloatingBubble() 이 아이콘을 띄운다
+         · '나중에' → 그대로 두고, 헤더의 🫧 플로팅 단추를 직접 켜면 그때 설정 화면이 열린다 */
+    @Volatile private var overlayPromptDone = false
+
+    private fun maybeAskOverlayPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        if (overlayPromptDone) return
+        overlayPromptDone = true
+        try {
+            if (FloatingBubbleService.canDraw(this)) {
+                aiPrefs.edit().putBoolean(KEY_OVERLAY_PROMPTED, true).apply()
+                return
+            }
+            if (aiPrefs.getBoolean(KEY_OVERLAY_PROMPTED, false)) return
+            // 물어보기 전에 먼저 적어 둔다 — 대화상자를 띄우지 못하는 기기에서도 다시 물지 않게
+            aiPrefs.edit().putBoolean(KEY_OVERLAY_PROMPTED, true).apply()
+            AlertDialog.Builder(this)
+                .setTitle(getString(R.string.overlay_title))
+                .setMessage(getString(R.string.overlay_msg))
+                .setPositiveButton(getString(R.string.overlay_go)) { _, _ -> openOverlayPermissionSettings() }
+                .setNegativeButton(getString(R.string.overlay_later), null)
+                .setCancelable(true)
+                .show()
+        } catch (t: Throwable) {
+            Log.w(TAG, "'다른 앱 위에 표시' 안내 열기 실패: ${t.message}")
+        }
+    }
+
+    /** '다른 앱 위에 표시' 설정 화면으로 보낸다 (화면이 없는 기기에서는 목록으로). */
+    private fun openOverlayPermissionSettings() {
+        try {
+            val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+        } catch (t: Throwable) {
+            Log.w(TAG, "'다른 앱 위에 표시' 설정 열기 실패: ${t.message}")
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "'다른 앱 위에 표시' 목록도 열 수 없음: ${e.message}")
+            }
         }
     }
 
@@ -2995,6 +3105,8 @@ class MainActivity : Activity() {
         fun stopListening() {
             // v177: 아직 걸리지 않은(읽기 뒤로 미뤄 둔) 듣기 요청은 여기서 버린다
             listenReqSeq++
+            // v194: 자동 대화 모드에서 듣는 동안 0 으로 두었던 미디어 음량을 되돌린다
+            try { restoreBeepVolumes() } catch (e: Exception) { }
             ui.post {
                 val ws = speech
                 if (ws != null && ws.isRunning) {
@@ -3012,6 +3124,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun cancelListening() {
             listenReqSeq++
+            // v194: 자동 대화 모드에서 듣는 동안 0 으로 두었던 미디어 음량을 되돌린다
+            try { restoreBeepVolumes() } catch (e: Exception) { }
             ui.post {
                 srGeneration++
                 try {
@@ -3799,7 +3913,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v192: 자동 대화 모드의 인식기 '띠' 소리 억제 — **음악을 듣고 있지 않을 때만** 미디어 음량을 잠깐 내린다.
+     * v192: 자동 대화 모드의 인식기 '띠' 소리 억제 — **음악을 듣고 있지 않을 때만** 미디어 음량을 내린다.
      *
      *  v191 은 제보("소리가 음소거됐다가 켜졌다가 반복이야") 때문에 이 함수를 no-op 으로 만들었다.
      *  그랬더니 자동 대화 모드에서 startListening() 마다 '띠리띡' 소리가 다시 났다
@@ -3809,12 +3923,21 @@ class MainActivity : Activity() {
      *    ① 자동 대화 모드(autoQuiet)에서만, 읽어 주는 중(ttsBusy)에는 절대 건드리지 않는다
      *    ② 사용자가 음악을 듣고 있으면(am.isMusicActive) 건드리지 않는다 — 음악이 끊겨 들리던 원인
      *    ③ 내리는 시간을 700ms → BEEP_MUTE_MS(350ms) 로 줄여 '띠' 만 덮는다
-     *  `restoreBeepVolumes()` 가 onPause · onDestroy · setAutoQuiet(false) · 350ms 뒤에 반드시 되돌린다.
+     *
+     *  → v194 준 제보(영상 1000031958 — 삼성 OneUI 갤럭시): 그래도 4.2초 · 13.3~13.8초 · 18.7~19.2초에
+     *    '띠리띡' 이 남았다. 두 가지 때문이었다
+     *      ① 삼성은 startListening() 뒤 400~800ms 사이에 **늦게** 시작음을 낸다 — 350ms 뒤에 소리를
+     *         되돌리면 그 늦은 소리가 그대로 들린다
+     *      ② 삼성은 EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS 를 무시하고 5~9초에 스스로 시간을
+     *         끊으며 **끝음**을 낸다 — 그때는 beepMuted 가 이미 false 라 그 소리도 그대로 들린다
+     *    → 자동 대화 모드로 듣는 **동안 내내** STREAM_MUSIC 을 0 으로 두고, 350ms 타이머로 되돌리지 않는다.
+     *      되돌리는 곳은 ①읽기 시작(doSpeak) ②setAutoQuiet(false) ③stopListening ④onPause ⑤onDestroy 뿐이다.
+     *      (듣는 동안 음악은 autoQuiet 에서 이미 멈춰 있으므로 화면은 소리 없이 조용하다 — v177 정책 그대로)
      */
     private fun quietRecognizerBeep() {
         if (!autoQuiet || ttsBusy) return
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        // 음악·영상이 흐르는 중이면 미디어 음량을 건드리지 않는다 (350ms 라도 끊겨 들린다)
+        // 음악·영상이 흐르는 중이면 미디어 음량을 건드리지 않는다 (음악이 끊겨 들리면 안 된다)
         try {
             if (am.isMusicActive) return
         } catch (e: Exception) {
@@ -3831,8 +3954,9 @@ class MainActivity : Activity() {
                 }
                 beepMuted = true
             }
+            // v194: 350ms 타이머로 되돌리지 않는다 — 듣는 세션 내내 0 으로 둔다
+            //   (삼성의 늦은 시작음과 5~9초 끝음까지 덮으려면 그때까지 내려 두어야 한다)
             ui.removeCallbacks(beepRestore)
-            ui.postDelayed(beepRestore, BEEP_MUTE_MS)
         } catch (e: Exception) {
             Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
         }
@@ -3859,6 +3983,9 @@ class MainActivity : Activity() {
     }
 
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
+        // v194: 읽어 줄 때는 내려 두었던 미디어 음량을 **먼저** 되돌린다
+        //   (자동 대화 모드에서 듣는 동안 0 으로 두었으므로 그대로 읽으면 소리가 나지 않는다)
+        try { restoreBeepVolumes() } catch (e: Exception) { }
         // v177: 읽는 동안은 마이크를 닫아 둔다 — 스피커 소리를 다시 먹어 두 번 말하지 않게
         startTtsSession()
         val engine = tts
@@ -5080,18 +5207,185 @@ class MainActivity : Activity() {
             ui.post { Toast.makeText(this, "저장할 파일을 가져오지 못했어요", Toast.LENGTH_SHORT).show() }
             return
         }
+        postEntryFile(d, nm, "🛂 입국심사 서류에 저장했어요")
+        // v194: 서류 안에 QR 이 섞여 있으면 QR 만 따로 잘라 한 장 더 보관한다 (원본은 그대로)
+        try {
+            maybeCropEntryQr(d, nm)
+        } catch (t: Throwable) {
+            Log.w(TAG, "QR 자동 크롭 예약 실패: ${t.message}")
+        }
+    }
+
+    /** 페이지의 입국심사 서류 칸(window.jb176EntryFileSaved)에 한 장 넘기고 안내를 띄운다. */
+    private fun postEntryFile(dataUrl: String, name: String, toastMsg: String) {
         ui.post {
             try {
                 webView.evaluateJavascript(
                     "window.jb176EntryFileSaved&&window.jb176EntryFileSaved(" +
-                        JSONObject.quote(d) + "," + JSONObject.quote(nm) + ")",
+                        JSONObject.quote(dataUrl) + "," + JSONObject.quote(name) + ")",
                     null
                 )
-                Toast.makeText(this, "🛂 입국심사 서류에 저장했어요", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, toastMsg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Log.w(TAG, "입국서류 페이지 전달 실패: ${e.message}")
             }
         }
+    }
+
+    /* ==== v194 🛂 QR 자동 크롭 ====
+       준 요청(2026-12-17): "서류 밑에 큐알이 섞여 있으면 큐알만 따로 뽑아서 큐알칸에 저장은 안되?"
+         · 전자입국신고서를 내려받거나 화면을 저장하면 그 안에서 QR 을 찾아(ML Kit Barcode Scanning)
+           QR 부분만 정사각형으로 잘라 흰 여백(quiet zone)을 두고 '전자입국신고 QR (자동 크롭)' 한 장을 더 보관한다
+         · 원본 서류(QR·PDF·화면)는 그대로 두고 한 장만 더 — 입국심사에서 QR 만 크게 보여 줄 수 있다
+         · 사진(jpeg/png/webp)과 PDF(첫 2쪽을 PdfRenderer 로 그림) 모두 본다
+         · 그림 전체가 이미 QR 하나뿐이면(바코드 칸이 그림의 65% 이상 · 정사각형) 또 만들지 않는다 */
+    private fun maybeCropEntryQr(dataUrl: String, name: String) {
+        val d = dataUrl.trim()
+        if (!d.startsWith("data:") || !d.contains(";base64,")) return
+        if (name.contains("자동 크롭")) return          // 우리가 방금 만든 QR 사본
+        Thread {
+            val scanner = try {
+                BarcodeScanning.getClient(
+                    BarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                        .build()
+                )
+            } catch (t: Throwable) {
+                Log.w(TAG, "QR 스캐너를 열지 못했어요: ${t.message}")
+                return@Thread
+            }
+            try {
+                val comma = d.indexOf(',')
+                val head = d.substring(0, comma)
+                val bytes = Base64.decode(d.substring(comma + 1), Base64.DEFAULT)
+                if (bytes.size < 64) return@Thread
+                val isPdf = head.contains("pdf", ignoreCase = true) ||
+                    (bytes.size > 4 && bytes[0] == 0x25.toByte() && bytes[1] == 0x50.toByte() &&
+                        bytes[2] == 0x44.toByte() && bytes[3] == 0x46.toByte())
+                val pages: List<Bitmap> = if (isPdf) {
+                    renderPdfPages(bytes, 2)
+                } else {
+                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    if (bmp != null) listOf(bmp) else emptyList()
+                }
+                if (pages.isEmpty()) return@Thread
+                for (bmp in pages) {
+                    val codes = try {
+                        Tasks.await(scanner.process(InputImage.fromBitmap(bmp, 0)), 15, TimeUnit.SECONDS)
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "QR 을 읽지 못했어요: ${t.message}")
+                        null
+                    }
+                    if (codes == null || codes.isEmpty()) continue
+                    var box: Rect? = null
+                    for (c in codes) {
+                        val bb = c.boundingBox
+                        if (bb != null && bb.width() > 0 && bb.height() > 0) { box = bb; break }
+                    }
+                    val b = box ?: continue
+                    if (!qrNeedsCrop(bmp, b)) continue
+                    val crop = qrSquareCrop(bmp, b) ?: continue
+                    val out = ByteArrayOutputStream()
+                    crop.compress(Bitmap.CompressFormat.PNG, 100, out)
+                    try { crop.recycle() } catch (e: Exception) { }
+                    val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                    val qrName = "전자입국신고 QR (자동 크롭) " +
+                        SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date()) + ".png"
+                    postEntryFile("data:image/png;base64,$b64", qrName, getString(R.string.entry_qr_cropped))
+                    Log.i(TAG, "v194: QR 자동 크롭 저장 (${b.width()}x${b.height()})")
+                    break
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "QR 자동 크롭 실패: ${t.message}")
+            } finally {
+                try { scanner.close() } catch (e: Exception) { }
+            }
+        }.start()
+    }
+
+    /** 그림 전체가 이미 QR 하나뿐이면(칸이 65% 이상 · 거의 정사각형) 잘라 낼 필요가 없다. */
+    private fun qrNeedsCrop(src: Bitmap, box: Rect): Boolean {
+        val w = src.width
+        val h = src.height
+        if (w <= 0 || h <= 0) return false
+        val bw = kotlin.math.abs(box.width())
+        val bh = kotlin.math.abs(box.height())
+        if (bw <= 0 || bh <= 0) return false
+        val cover = (bw.toLong() * bh.toLong()).toDouble() / (w.toLong() * h.toLong()).toDouble()
+        val ratio = if (w > h) w.toFloat() / h.toFloat() else h.toFloat() / w.toFloat()
+        return !(cover >= 0.65 && ratio < 1.45f)
+    }
+
+    /** QR 상자 둘레를 조금 남겨(조용한 여백) 정사각형으로 자른다 — 그림 밖으로 나가면 흰 바탕을 덧댄다. */
+    private fun qrSquareCrop(src: Bitmap, box: Rect): Bitmap? {
+        val bw = src.width
+        val bh = src.height
+        if (bw <= 0 || bh <= 0) return null
+        var l = box.left
+        var t = box.top
+        var r = box.right
+        var b = box.bottom
+        if (r < l) { val x = l; l = r; r = x }
+        if (b < t) { val y = t; t = b; b = y }
+        if (r <= l || b <= t) return null
+        // 조용한 여백(quiet zone) — QR 한 변의 12% (최소 10px · 최대 60px)
+        val side0 = maxOf(r - l, b - t)
+        val pad = (side0 * 0.12f).toInt().coerceIn(10, 60)
+        val cl = (l - pad).coerceIn(0, bw - 1)
+        val ct = (t - pad).coerceIn(0, bh - 1)
+        val cr = (r + pad).coerceIn(cl + 1, bw)
+        val cb = (b + pad).coerceIn(ct + 1, bh)
+        val cw = cr - cl
+        val ch = cb - ct
+        val outSide = maxOf(cw, ch).coerceAtLeast(32)
+        val out = Bitmap.createBitmap(outSide, outSide, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawColor(Color.WHITE)
+        val dx = (outSide - cw) / 2
+        val dy = (outSide - ch) / 2
+        canvas.drawBitmap(src, Rect(cl, ct, cr, cb), Rect(dx, dy, dx + cw, dy + ch), Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
+    }
+
+    /** PDF 첫 쪽들을 QR 을 찾을 만큼만 그림으로 만든다 (긴 쪽 1600px). */
+    private fun renderPdfPages(bytes: ByteArray, maxPages: Int): List<Bitmap> {
+        val out = ArrayList<Bitmap>()
+        var pfd: ParcelFileDescriptor? = null
+        var renderer: PdfRenderer? = null
+        var tmp: File? = null
+        try {
+            tmp = File(cacheDir, "entry_qr_scan.pdf")
+            FileOutputStream(tmp).use { it.write(bytes) }
+            pfd = ParcelFileDescriptor.open(tmp, ParcelFileDescriptor.MODE_READ_ONLY)
+            renderer = PdfRenderer(pfd)
+            val n = minOf(renderer.pageCount, maxPages.coerceAtLeast(1))
+            for (i in 0 until n) {
+                var page: PdfRenderer.Page? = null
+                try {
+                    page = renderer.openPage(i)
+                    val w = page.width.coerceAtLeast(1)
+                    val h = page.height.coerceAtLeast(1)
+                    val scale = 1600f / maxOf(w, h).toFloat()
+                    val pw = (w * scale).toInt().coerceAtLeast(1)
+                    val ph = (h * scale).toInt().coerceAtLeast(1)
+                    val bmp = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888)
+                    bmp.eraseColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    out.add(bmp)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "PDF 쪽을 그리지 못했어요: ${t.message}")
+                } finally {
+                    try { page?.close() } catch (e: Exception) { }
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "PDF 를 열지 못했어요: ${t.message}")
+        } finally {
+            try { renderer?.close() } catch (e: Exception) { }
+            try { pfd?.close() } catch (e: Exception) { }
+            try { tmp?.delete() } catch (e: Exception) { }
+        }
+        return out
     }
 
     /** blob: 을 페이지 JS 가 읽어 data URL 로 돌려줄 때 쓰는 다리. */

@@ -346,9 +346,16 @@ for k, b in enumerate(re.findall(r'<script>(.*?)</script>', html, re.S)):
     except Exception as e:          # noqa: BLE001
         bad.append('%d:%s' % (k, str(e)[:60]))
 check('esprima — 모든 <script>', not bad, ', '.join(bad))
-check('versionCode 193', re.search(r'versionCode\s*=\s*193\b', GRADLE_TXT) is not None)
-check('versionName 1.9.3', 'versionName = "1.9.3"' in GRADLE_TXT)
-check('화면 버전 1.9.3', 'June bee Version 1.9.3' in html and 'June bee Version 1.9.2' not in html)
+# v194 에서 versionCode 194 · 1.9.4 로 올렸다 — 이 검사는 'v193 기능이 들어간 이전 버전 이상'을 본다
+#   (정확한 현재 버전은 tests/v194_insets_overlay_lasttrain_qr.py 가 194 / 1.9.4 로 확인한다)
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥193', _vc is not None and int(_vc.group(1)) >= 193, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+check('versionName ≥1.9.3', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 9, 3),
+      _vn.group(1) if _vn else '')
+_fv = re.search(r'class="footver">June bee Version ([\d.]+)', html)
+check('화면 버전 ≥1.9.3', _fv is not None and tuple(int(x) for x in _fv.group(1).split('.')) >= (1, 9, 3),
+      _fv.group(1) if _fv else '')
 check('공지 v193 카드 7개 국어', html.count('June bee v193') == len(LANGS),
       '%d개' % html.count('June bee v193'))
 NB = block("noticeBody:{ko:'", "', en:'")
