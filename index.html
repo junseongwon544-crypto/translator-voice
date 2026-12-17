@@ -6104,6 +6104,9 @@ window.addEventListener('unhandledrejection', function(e){
     v187ProvTrain:{ko:'기차 시간표 · 예매', en:'Train times · booking', ja:'電車の時刻表・予約', zh:'火车时刻表·购票', th:'ตารางรถไฟ · จองตั๋ว', vi:'Giờ tàu · đặt vé', es:'Horarios de tren · reserva'},
     v187ProvBus:{ko:'시외 · 고속버스 예매', en:'Intercity · express bus booking', ja:'高速バスの予約', zh:'长途·高速汽车购票', th:'จองรถทัวร์ · รถบัสระหว่างเมือง', vi:'Đặt vé xe khách liên tỉnh', es:'Reserva de autocar interurbano'},
     v187ProvInter:{ko:'기차 · 시외버스 · 페리 예매', en:'Train · coach · ferry booking', ja:'電車・高速バス・フェリーの予約', zh:'火车·长途汽车·渡轮购票', th:'จองรถไฟ · รถทัวร์ · เรือเฟอร์รี', vi:'Đặt tàu · xe khách · phà', es:'Reserva de tren · autocar · ferry'},
+    v187FarNote:{ko:'📐 거리가 너무 멀어요 · 출발지나 숙소 위치가 맞는지 한 번 봐 주세요', en:'📐 That is very far · check the start point and hotel location', ja:'📐 距離がとても遠いです · 出発地や宿の場所を確かめてください', zh:'📐 距离太远了 · 请确认出发地或酒店位置', th:'📐 ไกลมาก · ลองตรวจจุดออกเดินทางหรือที่พัก', vi:'📐 Xa quá · kiểm tra lại điểm đi hoặc khách sạn', es:'📐 Está muy lejos · revisa el punto de salida o el hotel'},
+    v187FarSub:{ko:'📐 거리가 너무 멀어 예상 시간은 보여 드리지 않아요 · 출발지·숙소 위치를 확인해 주세요', en:'📐 Too far to estimate · check the start point and hotel location', ja:'📐 遠すぎるため予想時間は出しません · 出発地・宿の場所を確認してください', zh:'📐 太远，不显示预计时间 · 请确认出发地·酒店位置', th:'📐 ไกลเกินกว่าจะประเมิน · ตรวจจุดออกเดินทางและที่พัก', vi:'📐 Quá xa nên không ước tính · kiểm tra điểm đi và khách sạn', es:'📐 Demasiado lejos para estimar · revisa el punto de salida y el hotel'},
+    v187FarTravelFmt:{ko:'📏 {from} → {to} · 직선 {dist} · 너무 먼 거리예요', en:'📏 {from} → {to} · straight {dist} · very far', ja:'📏 {from} → {to} · 直線 {dist} · とても遠いです', zh:'📏 {from} → {to} · 直线 {dist} · 距离太远', th:'📏 {from} → {to} · เส้นตรง {dist} · ไกลมาก', vi:'📏 {from} → {to} · đường thẳng {dist} · rất xa', es:'📏 {from} → {to} · en línea recta {dist} · muy lejos'},
     v187TaxiSame:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
     v187TaxiInter:{ko:'🚕 택시 부르기 (역 · 터미널 ↔ 숙소)', en:'🚕 Call a taxi (station ↔ hotel)', ja:'🚕 タクシーを呼ぶ（駅・ターミナル ↔ 宿）', zh:'🚕 叫出租车（车站↔酒店）', th:'🚕 เรียกแท็กซี่ (สถานี ↔ ที่พัก)', vi:'🚕 Gọi taxi (ga ↔ khách sạn)', es:'🚕 Pedir taxi (estación ↔ hotel)'},
     v187AlarmNeedTime:{ko:'장거리 구간이에요 · 🚆 기차 · 🚌 시외버스 막차 시각을 직접 넣어 주세요', en:'Long-distance trip · enter the real last 🚆 train / 🚌 coach time', ja:'長距離区間です · 🚆 電車・🚌 高速バスの最終便時刻を入れてください', zh:'长途区间 · 请填入 🚆 火车·🚌 长途汽车的末班时间', th:'เป็นช่วงทางไกล · ใส่เวลารถ 🚆 รถไฟ / 🚌 รถทัวร์ เที่ยวสุดท้าย', vi:'Đoạn đường xa · hãy nhập giờ chuyến cuối 🚆 tàu / 🚌 xe khách', es:'Trayecto largo · escribe la hora real del último 🚆 tren / 🚌 autocar'},
@@ -25310,7 +25313,8 @@ window.addEventListener('unhandledrejection', function(e){
     if(cdB){ if(inter && !mB.custom) cdB.textContent = needTime; else cdB.textContent = ltFmtRemain(rB); }
     function baseTag(m){
       if(!inter) return ltT('v179AvgTag', '도시 평균') + ' ' + m.time;
-      return m.custom ? (ltT('v187SetTimeTag', '직접 지정') + ' ' + m.time) : ltT('v187SetTimeTag', '직접 지정');
+      // 장거리에서는 도시 평균을 안 쓴다 — 직접 지정한 때만 옆에 시각을 적는다(안 넣었으면 아무것도 안 보인다)
+      return m.custom ? (ltT('v187SetTimeTag', '직접 지정') + ' ' + m.time) : '';
     }
     if(v168El('ltSubBase')) v168El('ltSubBase').textContent = baseTag(mS);
     if(v168El('ltBusBase')) v168El('ltBusBase').textContent = baseTag(mB);
@@ -25318,6 +25322,7 @@ window.addEventListener('unhandledrejection', function(e){
       var m = (kind === 'bus') ? mB : mS, r = (kind === 'bus') ? rB : rS;
       var min = ltTravelMinFor(kind);
       if(inter){
+        if(ltState && ltState.far) return ltT('v187FarSub', '📐 거리가 너무 멀어 예상 시간은 보여 드리지 않아요 · 출발지·숙소 위치를 확인해 주세요');
         var s0 = (kind === 'bus')
           ? ltF('v187CoachTakes', { min:min }, '🚌 시외버스 약 ' + min + '분')
           : ltF('v187TrainTakes', { min:min }, '🚆 기차 약 ' + min + '분');
@@ -25355,9 +25360,14 @@ window.addEventListener('unhandledrejection', function(e){
     if(tr){
       if(ltState && ltState.distM != null && isFinite(ltState.distM)){
         if(inter){
+          if(ltState.far){
+            tr.textContent = ltF('v187FarTravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소', dist:jbDistText(ltState.distM) },
+              '📏 ' + ltOriginShort(ltState.origin) + ' → ' + ((ltState.dest && ltState.dest.name) || '오늘의 숙소') + ' · 직선 ' + jbDistText(ltState.distM) + ' · 너무 먼 거리예요');
+          }else{
           tr.textContent = ltF('v187InterTravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소',
               dist:jbDistText(ltState.distM), train:ltTravelMinFor('metro'), coach:ltTravelMinFor('bus') },
             '📏 ' + ltOriginShort(ltState.origin) + ' → ' + ((ltState.dest && ltState.dest.name) || '오늘의 숙소') + ' · 직선 ' + jbDistText(ltState.distM) + ' · 🚆 기차 약 ' + ltTravelMinFor('metro') + '분 · 🚌 시외버스 약 ' + ltTravelMinFor('bus') + '분');
+          }
         }else{
         tr.textContent = ltF('v179TravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소',
             dist:jbDistText(ltState.distM), road:jbDistText(ltState.distM * 1.3), min:ltState.travelMin, sub:ltState.subMin, bus:ltState.busMin },
@@ -25411,7 +25421,7 @@ window.addEventListener('unhandledrejection', function(e){
         // v187: 같은 도시인지 다른 도시인지 — 25km 를 기준으로 자동 판단
         var kind = ltKindOf(dist), est = ltInterEstMins(dist);
         if(kind === 'inter') travelMin = Math.min(est.train, est.coach);
-        ltState = { distM:dist, kind:kind, trainMin:est.train, coachMin:est.coach,
+        ltState = { distM:dist, kind:kind, far:(dist > (LT_FAR_M || 1500000)), trainMin:est.train, coachMin:est.coach,
                     subMin:subMin, busMin:busMin, travelMin:travelMin, origin:origin, dest:dest, place:place };
         ltSetPlaceNote('🏨 숙소: ' + (dest.name || place) + ' · 출발: ' + ltOriginShort(origin));
         ltPaint();
@@ -25775,6 +25785,7 @@ window.addEventListener('unhandledrejection', function(e){
         그 밖의 나라는 12Go·Omio(WORLD) — 나라는 숙소 주소 글자 → GPS 나라 순으로 알아낸다(ltDestCc)
      tests/v187_global_last_train.py 가 이 블록과 #lastTrainModal 을 그대로 실행해 검사한다. */
   var LT_INTER_M = 25000;
+  var LT_FAR_M = 1500000;   // 1,500km 넘으면 '막차'가 아니라 입력이 틀렸을 가능성이 크다 — 예상 시간을 보여 주지 않는다
   var ltKindKey = '';
   function ltKindOf(distM){
     var d = Number(distM);
@@ -25918,7 +25929,7 @@ window.addEventListener('unhandledrejection', function(e){
     var distM = (ltState && ltState.distM != null && isFinite(Number(ltState.distM))) ? Number(ltState.distM) : null;
     var cc = ltDestCc();
     var kmTxt = (distM != null) ? jbDistText(distM) : '';
-    var key = kind + '|' + String(distM) + '|' + cc + '|' + String(ltState && ltState.trainMin) + '|' + String(ltState && ltState.coachMin);
+    var key = kind + '|' + String(distM) + '|' + cc + '|' + String(ltState && ltState.trainMin) + '|' + String(ltState && ltState.coachMin) + '|' + String(ltState && ltState.far ? 1 : 0);
     if(card) card.hidden = false;
     if(boxS) boxS.hidden = (kind === 'inter');
     if(boxI) boxI.hidden = (kind === 'same');
@@ -25939,12 +25950,13 @@ window.addEventListener('unhandledrejection', function(e){
         : ltT('v187UnknownNote', '숙소 주소를 더 자세히 적거나 위치를 허용하면 같은 도시인지 다른 도시인지 알려 드려요 · 아래에 🚇 지하철·버스와 🚆 기차·시외버스를 모두 보여 드려요'));
     }
     if(est){
-      if(kind === 'inter' && ltState && ltState.trainMin){
+      if(kind === 'inter' && ltState && ltState.trainMin && !ltState.far){
         est.hidden = false;
         est.textContent = ltF('v187InterEstFmt', { train:ltState.trainMin, coach:ltState.coachMin },
           '🚆 기차 약 ' + ltState.trainMin + '분 · 🚌 시외버스 약 ' + ltState.coachMin + '분 (역·터미널까지 이동 포함)');
       }else{ est.hidden = true; est.textContent = ''; }
     }
+    if(note && kind === 'inter' && ltState && ltState.far) note.textContent = ltT('v187FarNote', '📐 거리가 너무 멀어요 · 출발지나 숙소 위치가 맞는지 한 번 봐 주세요');
     if(prov) prov.innerHTML = ltProvHTML(cc, kind);
     return true;
   }

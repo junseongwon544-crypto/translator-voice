@@ -160,7 +160,7 @@ KEYS = ['v187SameCity', 'v187InterCity', 'v187KindUnknown', 'v187SameNote', 'v18
         'v187CoachName', 'v187TrainTakes', 'v187CoachTakes', 'v187CheckProvider', 'v187MayMiss',
         'v187NeedTimeCd', 'v187SetTimeTag', 'v187CityNoteInter', 'v187InterTravelFmt', 'v187InterBtn',
         'v187ProvHead', 'v187ProvTransit', 'v187ProvTrain', 'v187ProvBus', 'v187ProvInter',
-        'v187TaxiSame', 'v187TaxiInter', 'v187AlarmNeedTime']
+        'v187TaxiSame', 'v187TaxiInter', 'v187AlarmNeedTime', 'v187FarNote', 'v187FarSub', 'v187FarTravelFmt']
 bad = []
 for k in KEYS:
     seg = block('    %s:{' % k, '},', DICT_PART, DICT_PART.find('    %s:{' % k))
@@ -384,6 +384,16 @@ ltPaintKind();
 t('open_korail', ltProvOpen('https://www.letskorail.com/'));
 t('open_bad', ltProvOpen('javascript:alert(1)'));
 t('opened_url', __opened);
+/* ---- ⑬ 1,500km 넘는 터무니없는 거리는 예상 시간을 보여 주지 않는다 ---- */
+ltState = { distM:16953500, kind:'inter', far:true, trainMin:8517, coachMin:14562, subMin:1, busMin:1, travelMin:8517,
+            origin:{ lat:-34.6, lon:-58.4, src:'manual', name:'해운대해수욕장' }, dest:{ lat:35.1587, lon:129.1604, name:'부산 호텔' },
+            place:'부산 해운대구 우동 123' };
+ltKindKey = '';
+ltPaintKind(); ltPaint();
+t('far_est_hidden', __els.ltKindEst.hidden);
+t('far_note', __els.ltKindNote.textContent);
+t('far_sub', __els.ltSub.textContent);
+t('far_travel', __els.ltTravel.textContent);
 JSON.stringify(r);
 '''
 
@@ -506,6 +516,12 @@ check('장거리 알림 안내', '직접 넣어 주세요' in str(res.get('alarm
 check('코레일 링크 열기', res.get('open_korail') is True)
 check('이상한 링크는 막는다', res.get('open_bad') is False)
 check('연 링크 = 코레일', res.get('opened_url') == 'https://www.letskorail.com/', res.get('opened_url'))
+
+# ⑬ 너무 먼 거리
+check('너무 멀면 예상 시간 숨김', res.get('far_est_hidden') is True)
+check('너무 멀면 확인 안내', '너무 멀' in str(res.get('far_note')), res.get('far_note'))
+check('너무 멀면 줄 안내', '예상 시간은 보여 드리지 않아요' in str(res.get('far_sub')), str(res.get('far_sub'))[:60])
+check('너무 멀면 여행 줄', '너무 먼 거리' in str(res.get('far_travel')) and '8517' not in str(res.get('far_travel')), str(res.get('far_travel'))[:70])
 
 # ======================================================================
 # ⑥ 버전 · assets
