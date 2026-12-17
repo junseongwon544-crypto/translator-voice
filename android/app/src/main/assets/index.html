@@ -2433,6 +2433,30 @@ window.addEventListener('unhandledrejection', function(e){
   .ltalarm_tog.on{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
   .ltalarm_tog:active{filter:brightness(.96)}
   .ltalarm_info{margin:8px 0 0;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.55;white-space:pre-line;word-break:keep-all}
+  /* ==== v187 css — 🌍 같은 도시 / 다른 도시(장거리) 배지 · 나라별 기차·버스 예매처 ==== */
+  .ltkind_badge{display:block;margin:2px 0 0;padding:9px 11px;border-radius:12px;font-size:13px;font-weight:900;
+    line-height:1.4;letter-spacing:-.2px;word-break:keep-all}
+  .ltkind_badge.same{color:#0B5F52;background:#E7F6F1;border:1.5px solid rgba(15,123,108,.35)}
+  .ltkind_badge.inter{color:#8A3B00;background:#FFF1E6;border:1.5px solid rgba(232,98,42,.4)}
+  .ltkind_badge.unknown{color:var(--sub);background:var(--fill);border:1.5px solid var(--line)}
+  html[data-theme="dark"] .ltkind_badge.same{color:#7FE3CE;background:rgba(15,123,108,.22);border-color:rgba(15,123,108,.55)}
+  html[data-theme="dark"] .ltkind_badge.inter{color:#FFC49B;background:rgba(232,98,42,.2);border-color:rgba(232,98,42,.55)}
+  .ltkind_note{margin:8px 0 0;font-size:12px;font-weight:800;color:var(--sub);line-height:1.5;word-break:keep-all}
+  .ltkind_est{margin:6px 0 0;font-size:12.5px;font-weight:900;color:var(--accent-ink);line-height:1.45;word-break:keep-all}
+  .ltprov_head{margin:12px 0 6px;font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+  .ltprov{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+  .ltprovbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--fill);color:var(--ink);font-family:inherit;cursor:pointer;padding:8px 12px;
+    text-align:left;-webkit-tap-highlight-color:transparent}
+  .ltprovbtn:active{filter:brightness(.96)}
+  .ltprovbtn .lpico{flex:0 0 auto;font-size:18px;line-height:1}
+  .ltprovbtn .lptx{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-width:0}
+  .ltprovbtn .lpname{font-size:13px;font-weight:900;letter-spacing:-.2px}
+  .ltprovbtn .lpsub{font-size:11px;font-weight:800;color:var(--sub);line-height:1.35}
+  .ltprovbtn .lparrow{flex:0 0 auto;font-size:15px;font-weight:900;color:var(--sub)}
+  .ltinterbtn{background:#0F7B6C}
+  html[data-theme="dark"] .ltinterbtn{background:#0B6357}
+  /* ==== /v187 css ==== */
   /* ==== /v179 css ==== */
 
   /* ==== v179 css(a) — 🛫 공항 혼잡도 큰 칸: 스카이→네이비 그라데이션 · 큰 아이콘·글씨 · 서브 라벨 ==== */
@@ -2987,7 +3011,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.8.6</div>
+    <div class="footver">June bee Version 1.8.7</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3725,8 +3749,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.6) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.8.6</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.8.7) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.8.7</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -3948,18 +3972,25 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="ltorigin" id="ltOriginInfo"></div>
       <p class="p168tip" id="ltOriginNote"></p>
     </div>
+    <!-- ==== v187 🌍 이동 종류 — 지금 위치 ↔ 오늘의 숙소 직선 거리로 같은 도시 / 다른 도시를 자동으로 가른다 ==== -->
+    <div class="p168card" id="ltKindCard" hidden>
+      <div class="p168cardhead">🌍 이동 종류 <span class="ltstay_auto" id="ltKindTag">자동</span></div>
+      <div class="ltkind_badge unknown" id="ltKindBadge"></div>
+      <p class="ltkind_note" id="ltKindNote"></p>
+      <div class="ltkind_est" id="ltKindEst" hidden></div>
+    </div>
     <!-- ==== v179: 🕒 막차 기준 — 🚇 지하철과 🚌 버스를 나눠 두 줄로 비교 (도시 평균 · 직접 지정 가능) ==== -->
     <div class="p168card" id="ltTransitCard">
       <div class="p168cardhead">🕒 막차 기준 <span class="ltstay_auto">도시 평균</span></div>
       <div class="p168field2"><select id="ltCitySel" aria-label="도시"></select></div>
       <div class="ltmode" id="ltRowSubway">
-        <div class="ltmode_head"><span class="ltmode_name">🚇 지하철</span><span class="ltmode_avg" id="ltSubBase"></span></div>
+        <div class="ltmode_head"><span class="ltmode_name" id="ltSubName">🚇 지하철</span><span class="ltmode_avg" id="ltSubBase"></span></div>
         <div class="ltmode_cd" id="ltCountdown">막차 시간을 계산하고 있어요…</div>
         <div class="ltmode_sub" id="ltSub"></div>
         <label class="ltmode_custom"><span id="ltCustomLabel">직접 지정</span><input id="ltCustomTime" type="time" aria-label="지하철 직접 지정 막차 시각"></label>
       </div>
       <div class="ltmode" id="ltRowBus">
-        <div class="ltmode_head"><span class="ltmode_name">🚌 버스</span><span class="ltmode_avg" id="ltBusBase"></span></div>
+        <div class="ltmode_head"><span class="ltmode_name" id="ltBusName">🚌 버스</span><span class="ltmode_avg" id="ltBusBase"></span></div>
         <div class="ltmode_cd" id="ltBusCountdown">막차 시간을 계산하고 있어요…</div>
         <div class="ltmode_sub" id="ltBusSub"></div>
         <label class="ltmode_custom"><span id="ltBusCustomLabel">직접 지정</span><input id="ltBusCustomTime" type="time" aria-label="버스 직접 지정 막차 시각"></label>
@@ -3977,8 +4008,17 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="ltalarm_info" id="ltAlarmInfo"></div>
       <p class="p168tip" id="ltAlarmNote">막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요</p>
     </div>
-    <button type="button" class="p168primary" id="ltSubwayBtn">🚇 지하철 경로 (구글 지도)</button>
-    <button type="button" class="p168primary ltbusbtn" id="ltBusBtn">🚌 버스 경로 (구글 지도)</button>
+    <!-- ==== v187 🌍 나라별 기차 · 시외버스 시간표 · 예매 (같은 도시 = 네이버 지도 같은 시내 대중교통만) ==== -->
+    <div id="ltProvBox"></div>
+    <!-- v187 같은 도시 / 근거리 — 🚇 지하철 · 🚌 시내버스 막차 경로 -->
+    <div id="ltSameBox">
+      <button type="button" class="p168primary" id="ltSubwayBtn">🚇 지하철 경로 (구글 지도)</button>
+      <button type="button" class="p168primary ltbusbtn" id="ltBusBtn">🚌 버스 경로 (구글 지도)</button>
+    </div>
+    <!-- v187 다른 도시 / 장거리 — 🚆 기차 · 🚌 시외버스 · 대중교통 한꺼번에 -->
+    <div id="ltInterBox" hidden>
+      <button type="button" class="p168primary ltinterbtn" id="ltInterBtn">🚆 기차 · 시외버스 · 대중교통 한눈에 (구글 지도)</button>
+    </div>
     <button type="button" class="p168primary p168taxi" id="ltTaxiBtn">🚕 택시 호출로 이동</button>
   </div>
   <div class="p168bar"><button type="button" id="ltCloseBtn">✕ 닫기</button></div>
@@ -5897,7 +5937,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.8.6', en:'June bee Version 1.8.6', ja:'June bee Version 1.8.6', zh:'June bee Version 1.8.6', th:'June bee Version 1.8.6', vi:'June bee Version 1.8.6', es:'June bee Version 1.8.6'},
+    appVersion:{ko:'June bee Version 1.8.7', en:'June bee Version 1.8.7', ja:'June bee Version 1.8.7', zh:'June bee Version 1.8.7', th:'June bee Version 1.8.7', vi:'June bee Version 1.8.7', es:'June bee Version 1.8.7'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -6039,6 +6079,34 @@ window.addEventListener('unhandledrejection', function(e){
     v179AlarmNotifTitle:{ko:'June bee · 숙소 막차 알림', en:'June bee · Last train alert', ja:'June bee · 宿の終電通知', zh:'June bee · 回酒店末班车提醒', th:'June bee · แจ้งเตือนรถเที่ยวสุดท้าย', vi:'June bee · Nhắc chuyến cuối về khách sạn', es:'June bee · Aviso del último tren'},
     v179AlarmNote:{ko:'막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요', en:'Alerts 1 hour before the departure deadline (last service time − travel time) · works even with the app closed', ja:'出発リミット（終電・終バス時刻 − 移動時間）の1時間前に知らせます · アプリを閉じても通知します', zh:'在最晚出发时间（末班车时间 − 车程）前1小时提醒 · 关闭应用也会提醒', th:'แจ้งเตือนก่อนเวลาออกล่าสุด (เวลารถเที่ยวสุดท้าย − เวลาเดินทาง) 1 ชั่วโมง · ปิดแอปก็ยังแจ้ง', vi:'Nhắc trước giờ xuất phát muộn nhất (giờ chuyến cuối − thời gian đi) 1 tiếng · đóng ứng dụng vẫn nhắc', es:'Avisa 1 hora antes del límite de salida (hora del último − tiempo de viaje) · funciona con la app cerrada'},
     v179AlarmBodyFmt:{ko:'{kind} 막차 {time} · 출발 마지노선 {deadline} · 숙소까지 약 {min}분', en:'{kind} last service {time} · leave by {deadline} · about {min} min to the hotel', ja:'{kind} 終電・終バス {time} · 出発リミット {deadline} · 宿まで約 {min}分', zh:'{kind} 末班车 {time} · 最晚出发 {deadline} · 到酒店约 {min} 分钟', th:'{kind} เที่ยวสุดท้าย {time} · ออกล่าสุด {deadline} · ถึงที่พักประมาณ {min} นาที', vi:'{kind} chuyến cuối {time} · xuất phát muộn nhất {deadline} · đến khách sạn khoảng {min} phút', es:'{kind} último {time} · salir como mucho {deadline} · unos {min} min al hotel'},
+    v187SameCity:{ko:'🏙️ 같은 도시 · 근거리 이동 ({km})', en:'🏙️ Same city · short trip ({km})', ja:'🏙️ 同じ都市 · 近距離移動（{km}）', zh:'🏙️ 同城 · 短途移动（{km}）', th:'🏙️ เมืองเดียวกัน · ใกล้（{km}）', vi:'🏙️ Cùng thành phố · đi gần ({km})', es:'🏙️ Misma ciudad · trayecto corto ({km})'},
+    v187InterCity:{ko:'🚆 다른 도시 · 장거리 이동 ({km}) — 기차 · 시외버스 막차 확인 필요', en:'🚆 Different city · long-distance ({km}) — check the last train or coach', ja:'🚆 別の都市 · 長距離移動（{km}）— 終電・高速バスの確認が必要', zh:'🚆 其他城市 · 长途移动（{km}）— 需确认末班火车·长途汽车', th:'🚆 คนละเมือง · เดินทางไกล（{km}）— ต้องตรวจรถไฟ/รถทัวร์เที่ยวสุดท้าย', vi:'🚆 Khác thành phố · đi xa ({km}) — cần kiểm tra chuyến tàu/xe khách cuối', es:'🚆 Otra ciudad · largo recorrido ({km}) — comprueba el último tren o autocar'},
+    v187KindUnknown:{ko:'🌍 이동 거리를 아직 확인하지 못했어요', en:'🌍 We could not confirm the travel distance yet', ja:'🌍 移動距離をまだ確認できていません', zh:'🌍 还不能确认移动距离', th:'🌍 ยังตรวจระยะทางไม่ได้', vi:'🌍 Chưa xác định được khoảng cách', es:'🌍 Aún no se pudo confirmar la distancia'},
+    v187SameNote:{ko:'🚇 지하철 · 🚌 시내버스 막차와 🚕 택시로 숙소까지 갈 수 있어요', en:'🚇 Subway, 🚌 city bus last services and 🚕 taxi all reach your hotel', ja:'🚇 地下鉄・🚌 市内バス・🚕 タクシーで宿まで行けます', zh:'🚇 地铁 · 🚌 市内公交末班车与 🚕 出租车都能到酒店', th:'🚇 รถไฟใต้ดิน · 🚌 รถเมล์ในเมือง และ 🚕 แท็กซี่ไปถึงที่พักได้', vi:'🚇 Tàu điện · 🚌 xe buýt nội thành chuyến cuối và 🚕 taxi đều đến khách sạn', es:'🚇 Metro, 🚌 último autobús urbano y 🚕 taxi llegan al hotel'},
+    v187InterNote:{ko:'지금 위치와 숙소가 다른 도시예요 · 🚆 기차 · 🚌 시외버스 마지막 편을 먼저 확인하고, 역·터미널까지는 🚇 지하철이나 🚕 택시로 움직이세요', en:'Your hotel is in another city · check the last 🚆 train or 🚌 coach first, then take the 🚇 subway or 🚕 taxi to the station or terminal', ja:'今いる場所と宿が別の都市です · まず 🚆 電車・🚌 高速バスの最新便を確認し、駅・ターミナルまでは 🚇 地下鉄か 🚕 タクシーで動いてください', zh:'现在位置与酒店不在同一城市 · 请先确认 🚆 火车·🚌 长途汽车末班，再到车站/客运站用 🚇 地铁或 🚕 出租车', th:'ตำแหน่งตอนนี้กับที่พักอยู่คนละเมือง · ดูเที่ยวสุดท้ายของ 🚆 รถไฟ · 🚌 รถทัวร์ก่อน แล้วไปสถานี/หมอชิตด้วย 🚇 รถไฟใต้ดินหรือ 🚕 แท็กซี่', vi:'Vị trí hiện tại và khách sạn ở khác thành phố · xem chuyến cuối 🚆 tàu · 🚌 xe khách trước, rồi ra ga/bến bằng 🚇 tàu điện hoặc 🚕 taxi', es:'Tu hotel está en otra ciudad · mira primero el último 🚆 tren o 🚌 autocar y llega a la estación o terminal en 🚇 metro o 🚕 taxi'},
+    v187UnknownNote:{ko:'숙소 주소를 더 자세히 적거나 위치를 허용하면 같은 도시인지 다른 도시인지 알려 드려요 · 아래에 🚇 지하철·버스와 🚆 기차·시외버스를 모두 보여 드려요', en:'Add a more detailed hotel address or allow location and we will tell you if it is in the same city · below we show both 🚇 subway/bus and 🚆 train/coach', ja:'宿の住所を詳しくするか位置を許可すると、同じ都市か別の都市かをお知らせします · 下に 🚇 地下鉄・バスと 🚆 電車・高速バスの両方を表示します', zh:'填写更详细的酒店地址或允许定位，就会告诉你是同一个城市还是不同城市 · 下面同时显示 🚇 地铁·公交和 🚆 火车·长途汽车', th:'กรอกที่พักละเอียดขึ้นหรืออนุญาตตำแหน่ง แล้วเราจะบอกว่าเมืองเดียวกันหรือคนละเมือง · ด้านล่างแสดงทั้ง 🚇 รถไฟใต้ดิน/รถเมล์ และ 🚆 รถไฟ/รถทัวร์', vi:'Nhập địa chỉ khách sạn chi tiết hơn hoặc cho phép vị trí để biết cùng hay khác thành phố · bên dưới hiện cả 🚇 tàu điện/xe buýt và 🚆 tàu/xe khách', es:'Escribe una dirección más detallada del hotel o permite la ubicación y te diremos si es la misma ciudad · abajo mostramos 🚇 metro/autobús y 🚆 tren/autocar'},
+    v187InterEstFmt:{ko:'🚆 기차 약 {train}분 · 🚌 시외버스 약 {coach}분 (역·터미널까지 이동 포함)', en:'🚆 train about {train} min · 🚌 coach about {coach} min (including getting to the station)', ja:'🚆 電車 約 {train}分 · 🚌 高速バス 約 {coach}分（駅・ターミナルまでの移動を含む）', zh:'🚆 火车约 {train} 分钟 · 🚌 长途汽车约 {coach} 分钟（含到车站时间）', th:'🚆 รถไฟประมาณ {train} นาที · 🚌 รถทัวร์ประมาณ {coach} นาที (รวมเวลาไปสถานี)', vi:'🚆 tàu khoảng {train} phút · 🚌 xe khách khoảng {coach} phút (gồm cả ra ga/bến)', es:'🚆 tren unos {train} min · 🚌 autocar unos {coach} min (incluye llegar a la estación)'},
+    v187TrainName:{ko:'🚆 기차', en:'🚆 Train', ja:'🚆 電車', zh:'🚆 火车', th:'🚆 รถไฟ', vi:'🚆 Tàu', es:'🚆 Tren'},
+    v187SubwayName:{ko:'🚇 지하철', en:'🚇 Subway', ja:'🚇 地下鉄', zh:'🚇 地铁', th:'🚇 รถไฟใต้ดิน', vi:'🚇 Tàu điện', es:'🚇 Metro'},
+    v187BusName:{ko:'🚌 버스', en:'🚌 Bus', ja:'🚌 バス', zh:'🚌 公交', th:'🚌 รถเมล์', vi:'🚌 Xe buýt', es:'🚌 Autobús'},
+    v187CoachName:{ko:'🚌 시외버스', en:'🚌 Coach', ja:'🚌 高速バス', zh:'🚌 长途汽车', th:'🚌 รถทัวร์', vi:'🚌 Xe khách', es:'🚌 Autocar'},
+    v187TrainTakes:{ko:'🚆 기차 약 {min}분', en:'About {min} min by 🚆 train', ja:'🚆 電車で約 {min}分', zh:'🚆 乘火车约 {min} 分钟', th:'🚆 รถไฟประมาณ {min} นาที', vi:'🚆 Tàu khoảng {min} phút', es:'Unos {min} min en 🚆 tren'},
+    v187CoachTakes:{ko:'🚌 시외버스 약 {min}분', en:'About {min} min by 🚌 coach', ja:'🚌 高速バスで約 {min}分', zh:'🚌 乘长途汽车约 {min} 分钟', th:'🚌 รถทัวร์ประมาณ {min} นาที', vi:'🚌 Xe khách khoảng {min} phút', es:'Unos {min} min en 🚌 autocar'},
+    v187CheckProvider:{ko:'실제 마지막 편은 아래 예매처 · 구글 지도에서 확인하세요', en:'Check the real last departure on the booking links below or Google Maps', ja:'実際の最終便は下の予約先・Google マップで確認してください', zh:'实际末班请在下方购票处或 Google 地图确认', th:'เที่ยวสุดท้ายจริงดูได้ที่ช่องจองด้านล่างหรือ Google Maps', vi:'Xem chuyến cuối thực tế ở mục đặt vé bên dưới hoặc Google Maps', es:'Consulta la última salida real en los enlaces de abajo o en Google Maps'},
+    v187MayMiss:{ko:'지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천', en:'Leaving now you may miss the last departure · 🚕 taxi advised', ja:'今出ると最終便に遅れるおそれ · 🚕 タクシーがおすすめ', zh:'现在出发可能赶不上末班 · 🚕 建议打车', th:'ออกตอนนี้อาจไม่ทันเที่ยวสุดท้าย · 🚕 แนะนำแท็กซี่', vi:'Đi ngay có thể lỡ chuyến cuối · 🚕 nên đi taxi', es:'Si sales ahora puedes perder la última salida · 🚕 taxi recomendado'},
+    v187NeedTimeCd:{ko:'실제 막차 시각을 직접 넣으면 출발 알림까지 맞춰 드려요', en:'Enter the real last departure time and we set the leave-by alert too', ja:'実際の最終便の時刻を入れると出発通知まで合わせます', zh:'填入实际末班时间，连出发提醒一起帮你算', th:'ใส่เวลารถเที่ยวสุดท้ายจริง แล้วเราตั้งแจ้งเตือนก่อนออกให้ด้วย', vi:'Nhập giờ chuyến cuối thực tế để chúng tôi canh nhắc giờ xuất phát', es:'Escribe la hora real de la última salida y también preparamos el aviso'},
+    v187SetTimeTag:{ko:'직접 지정', en:'You set', ja:'指定', zh:'手动指定', th:'ระบุเอง', vi:'Tự chọn', es:'Elegido'},
+    v187CityNoteInter:{ko:'🏙️ 장거리 구간이라 도시 평균 막차 시각은 쓰지 않아요 · 아래 🚆 기차 · 🚌 시외버스 예매처와 구글 지도에서 실제 마지막 편을 확인하세요', en:'🏙️ Long-distance, so city-average last times do not apply · check the real last departure on the 🚆 train / 🚌 coach links below and Google Maps', ja:'🏙️ 長距離区間なので都市平均の終電時刻は使いません · 下の 🚆 電車・🚌 高速バスの予約先と Google マップで実際の最終便を確認してください', zh:'🏙️ 长途区间不适用城市平均末班时间 · 请在下方 🚆 火车·🚌 长途汽车购票处和 Google 地图确认实际末班', th:'🏙️ เป็นช่วงทางไกล จึงไม่ใช้ค่าเฉลี่ยเมือง · ดูเที่ยวสุดท้ายจริงที่ช่อง 🚆 รถไฟ · 🚌 รถทัวร์ ด้านล่างและ Google Maps', vi:'🏙️ Đoạn đường xa nên không dùng giờ trung bình thành phố · xem chuyến cuối thực tế ở mục 🚆 tàu · 🚌 xe khách bên dưới và Google Maps', es:'🏙️ Es largo recorrido, no se usan los promedios de la ciudad · mira la última salida real en los enlaces de 🚆 tren / 🚌 autocar y en Google Maps'},
+    v187InterTravelFmt:{ko:'📏 {from} → {to} · 직선 {dist} · 🚆 기차 약 {train}분 · 🚌 시외버스 약 {coach}분', en:'📏 {from} → {to} · straight {dist} · 🚆 train about {train} min · 🚌 coach about {coach} min', ja:'📏 {from} → {to} · 直線 {dist} · 🚆 電車 約 {train}分 · 🚌 高速バス 約 {coach}分', zh:'📏 {from} → {to} · 直线 {dist} · 🚆 火车约 {train} 分钟 · 🚌 长途汽车约 {coach} 分钟', th:'📏 {from} → {to} · เส้นตรง {dist} · 🚆 รถไฟประมาณ {train} นาที · 🚌 รถทัวร์ประมาณ {coach} นาที', vi:'📏 {from} → {to} · đường thẳng {dist} · 🚆 tàu khoảng {train} phút · 🚌 xe khách khoảng {coach} phút', es:'📏 {from} → {to} · en línea recta {dist} · 🚆 tren unos {train} min · 🚌 autocar unos {coach} min'},
+    v187InterBtn:{ko:'🚆 기차 · 시외버스 · 대중교통 한눈에 (구글 지도)', en:'🚆 Trains · coaches · all transit (Google Maps)', ja:'🚆 電車・高速バス・公共交通をまとめて（Google マップ）', zh:'🚆 火车·长途汽车·公共交通一览（Google 地图）', th:'🚆 รถไฟ · รถทัวร์ · ขนส่งสาธารณะทั้งหมด (Google Maps)', vi:'🚆 Tàu · xe khách · mọi phương tiện (Google Maps)', es:'🚆 Trenes · autocares · todo el transporte (Google Maps)'},
+    v187ProvHead:{ko:'🎫 나라별 기차 · 버스 시간표 · 예매', en:'🎫 Trains & buses by country · times & booking', ja:'🎫 国別の電車・バスの時刻表・予約', zh:'🎫 各国火车·汽车时刻表·购票', th:'🎫 ตารางรถไฟ · รถบัสตามประเทศ · จองตั๋ว', vi:'🎫 Tàu · xe khách theo nước · giờ và đặt vé', es:'🎫 Trenes y autocares por país · horarios y reserva'},
+    v187ProvTransit:{ko:'지하철 · 버스 · 기차 길찾기', en:'Subway · bus · train directions', ja:'地下鉄・バス・電車の経路', zh:'地铁·公交·火车路线', th:'เส้นทางรถไฟใต้ดิน · รถเมล์ · รถไฟ', vi:'Đường tàu điện · xe buýt · tàu', es:'Rutas de metro · autobús · tren'},
+    v187ProvTrain:{ko:'기차 시간표 · 예매', en:'Train times · booking', ja:'電車の時刻表・予約', zh:'火车时刻表·购票', th:'ตารางรถไฟ · จองตั๋ว', vi:'Giờ tàu · đặt vé', es:'Horarios de tren · reserva'},
+    v187ProvBus:{ko:'시외 · 고속버스 예매', en:'Intercity · express bus booking', ja:'高速バスの予約', zh:'长途·高速汽车购票', th:'จองรถทัวร์ · รถบัสระหว่างเมือง', vi:'Đặt vé xe khách liên tỉnh', es:'Reserva de autocar interurbano'},
+    v187ProvInter:{ko:'기차 · 시외버스 · 페리 예매', en:'Train · coach · ferry booking', ja:'電車・高速バス・フェリーの予約', zh:'火车·长途汽车·渡轮购票', th:'จองรถไฟ · รถทัวร์ · เรือเฟอร์รี', vi:'Đặt tàu · xe khách · phà', es:'Reserva de tren · autocar · ferry'},
+    v187TaxiSame:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
+    v187TaxiInter:{ko:'🚕 택시 부르기 (역 · 터미널 ↔ 숙소)', en:'🚕 Call a taxi (station ↔ hotel)', ja:'🚕 タクシーを呼ぶ（駅・ターミナル ↔ 宿）', zh:'🚕 叫出租车（车站↔酒店）', th:'🚕 เรียกแท็กซี่ (สถานี ↔ ที่พัก)', vi:'🚕 Gọi taxi (ga ↔ khách sạn)', es:'🚕 Pedir taxi (estación ↔ hotel)'},
+    v187AlarmNeedTime:{ko:'장거리 구간이에요 · 🚆 기차 · 🚌 시외버스 막차 시각을 직접 넣어 주세요', en:'Long-distance trip · enter the real last 🚆 train / 🚌 coach time', ja:'長距離区間です · 🚆 電車・🚌 高速バスの最終便時刻を入れてください', zh:'长途区间 · 请填入 🚆 火车·🚌 长途汽车的末班时间', th:'เป็นช่วงทางไกล · ใส่เวลารถ 🚆 รถไฟ / 🚌 รถทัวร์ เที่ยวสุดท้าย', vi:'Đoạn đường xa · hãy nhập giờ chuyến cuối 🚆 tàu / 🚌 xe khách', es:'Trayecto largo · escribe la hora real del último 🚆 tren / 🚌 autocar'},
     v179AllBtnRet:{ko:'🛫 출국심사 한꺼번에 보기', en:'🛫 Show departure documents at once', ja:'🛫 出国審査の書類をまとめて見る', zh:'🛫 一次查看出境证件', th:'🛫 ดูเอกสารขาออกทั้งหมดในครั้งเดียว', vi:'🛫 Xem một lần giấy tờ xuất cảnh', es:'🛫 Ver de una vez los documentos de salida'},
     v179AllTitleRet:{ko:'🛫 출국심사 서류', en:'🛫 Departure documents', ja:'🛫 出国審査の書類', zh:'🛫 出境证件', th:'🛫 เอกสารขาออก', vi:'🛫 Giấy tờ xuất cảnh', es:'🛫 Documentos de salida'},
     v179AllPassHeadRet:{ko:'① 🛂 여권 사본', en:'① 🛂 Passport copy', ja:'① 🛂 パスポートのコピー', zh:'① 🛂 护照复印件', th:'① 🛂 สำเนาหนังสือเดินทาง', vi:'① 🛂 Bản sao hộ chiếu', es:'① 🛂 Copia del pasaporte'},
@@ -25235,16 +25303,32 @@ window.addEventListener('unhandledrejection', function(e){
     var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
     var mS = ltModeTime('metro'), mB = ltModeTime('bus');
     var rS = ltRemainSec(), rB = ltRemainSecFor('bus');
-    cd.textContent = ltFmtRemain(rS);
-    if(cdB) cdB.textContent = ltFmtRemain(rB);
-    if(v168El('ltSubBase')) v168El('ltSubBase').textContent = ltT('v179AvgTag', '도시 평균') + ' ' + mS.time;
-    if(v168El('ltBusBase')) v168El('ltBusBase').textContent = ltT('v179AvgTag', '도시 평균') + ' ' + mB.time;
+    // v187: 장거리(다른 도시)일 때는 도시 평균 막차 시각을 쓰지 않는다 — 직접 지정한 시각만 카운트다운
+    var inter = !!(ltState && ltState.kind === 'inter');
+    var needTime = ltT('v187NeedTimeCd', '실제 막차 시각을 직접 넣으면 출발 알림까지 맞춰 드려요');
+    if(inter && !mS.custom) cd.textContent = needTime; else cd.textContent = ltFmtRemain(rS);
+    if(cdB){ if(inter && !mB.custom) cdB.textContent = needTime; else cdB.textContent = ltFmtRemain(rB); }
+    function baseTag(m){
+      if(!inter) return ltT('v179AvgTag', '도시 평균') + ' ' + m.time;
+      return m.custom ? (ltT('v187SetTimeTag', '직접 지정') + ' ' + m.time) : ltT('v187SetTimeTag', '직접 지정');
+    }
+    if(v168El('ltSubBase')) v168El('ltSubBase').textContent = baseTag(mS);
+    if(v168El('ltBusBase')) v168El('ltBusBase').textContent = baseTag(mB);
     function subLine(kind){
       var m = (kind === 'bus') ? mB : mS, r = (kind === 'bus') ? rB : rS;
+      var min = ltTravelMinFor(kind);
+      if(inter){
+        var s0 = (kind === 'bus')
+          ? ltF('v187CoachTakes', { min:min }, '🚌 시외버스 약 ' + min + '분')
+          : ltF('v187TrainTakes', { min:min }, '🚆 기차 약 ' + min + '분');
+        if(!m.custom) return s0 + ' · ' + ltT('v187CheckProvider', '실제 마지막 편은 아래 예매처 · 구글 지도에서 확인하세요');
+        if(r <= 0) return s0 + ' · ' + ltT('v179Ended', '지금은 막차가 끊겼어요 · 🚕 택시 이용 추천');
+        if(min && r < (min + 5) * 60) return s0 + ' · ' + ltF('v187MayMiss', { min:min }, '지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천');
+        return s0;
+      }
       var s = (kind === 'bus')
         ? ltF('v179BusFmt', { city:cur.name, time:m.time }, cur.name + ' 버스 · 도시 평균 막차 ' + m.time)
         : ltF('v179SubFmt', { city:cur.name, time:m.time }, cur.name + ' 지하철 · 도시 평균 막차 ' + m.time);
-      var min = ltState ? (kind === 'bus' ? ltState.busMin : ltState.subMin) : 0;
       if(r <= 0) s += ' · ' + ltT('v179Ended', '지금은 막차가 끊겼어요 · 🚕 택시 이용 추천');
       else if(min && r < (min + 5) * 60) s += ' · ' + ltF(kind === 'bus' ? 'v179BusMayMiss' : 'v179SubMayMiss', { min:min },
         (kind === 'bus' ? '🚌 버스' : '🚇 지하철') + '로 약 ' + min + '분 걸려요 · 지금 출발하면 막차를 놓칠 수 있어요 · 🚕 택시 추천');
@@ -25255,21 +25339,34 @@ window.addEventListener('unhandledrejection', function(e){
     if(sub) sub.textContent = subLine('metro');
     if(subB) subB.textContent = subLine('bus');
     if(v168El('ltCityNote')){
+      if(inter){
+        v168El('ltCityNote').textContent = ltT('v187CityNoteInter', '🏙️ 장거리 구간이라 도시 평균 막차 시각은 쓰지 않아요 · 아래 🚆 기차 · 🚌 시외버스 예매처와 구글 지도에서 실제 마지막 편을 확인하세요')
+          + (mS.custom ? (' · ' + ltF('v179CustomSub', { time:mS.custom }, '🚇 지하철 직접 지정 ' + mS.custom)) : '')
+          + (mB.custom ? (' · ' + ltF('v179CustomBus', { time:mB.custom }, '🚌 버스 직접 지정 ' + mB.custom)) : '');
+      }else{
       var cn = ltF('v179CityNote', { city:cur.name, sub:mS.time, bus:mB.time }, '🏙️ ' + cur.name + ' 도시 평균 · 🚇 지하철 ' + mS.time + ' 무렵 · 🚌 버스 ' + mB.time + ' 무렵');
       if(cur.note) cn += ' · 🚇 ' + cur.note;
       if(cur.busNote) cn += ' · 🚌 ' + cur.busNote;
       if(mS.custom) cn += ' · ' + ltF('v179CustomSub', { time:mS.custom }, '🚇 지하철 직접 지정 ' + mS.custom);
       if(mB.custom) cn += ' · ' + ltF('v179CustomBus', { time:mB.custom }, '🚌 버스 직접 지정 ' + mB.custom);
       v168El('ltCityNote').textContent = cn;
+      }
     }
     if(tr){
       if(ltState && ltState.distM != null && isFinite(ltState.distM)){
+        if(inter){
+          tr.textContent = ltF('v187InterTravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소',
+              dist:jbDistText(ltState.distM), train:ltTravelMinFor('metro'), coach:ltTravelMinFor('bus') },
+            '📏 ' + ltOriginShort(ltState.origin) + ' → ' + ((ltState.dest && ltState.dest.name) || '오늘의 숙소') + ' · 직선 ' + jbDistText(ltState.distM) + ' · 🚆 기차 약 ' + ltTravelMinFor('metro') + '분 · 🚌 시외버스 약 ' + ltTravelMinFor('bus') + '분');
+        }else{
         tr.textContent = ltF('v179TravelFmt', { from:ltOriginShort(ltState.origin), to:(ltState.dest && ltState.dest.name) || ltState.place || '오늘의 숙소',
             dist:jbDistText(ltState.distM), road:jbDistText(ltState.distM * 1.3), min:ltState.travelMin, sub:ltState.subMin, bus:ltState.busMin },
           '📏 ' + ltOriginShort(ltState.origin) + ' → ' + ((ltState.dest && ltState.dest.name) || '오늘의 숙소') + ' · 직선 ' + jbDistText(ltState.distM) + ' · 예상 도로 ' + jbDistText(ltState.distM * 1.3) + ' · 대중교통 약 ' + ltState.travelMin + '분 (🚇 지하철 약 ' + ltState.subMin + '분 · 🚌 버스 약 ' + ltState.busMin + '분)');
+        }
       } else if(ltState && ltState.msg) tr.textContent = ltState.msg;
       else tr.textContent = '';
     }
+    ltPaintKind();
     ltPaintAlarm();
     return true;
   }
@@ -25311,7 +25408,11 @@ window.addEventListener('unhandledrejection', function(e){
         var subMin = Math.max(5, Math.round(road / 1000 / 22 * 60) + 10);   // 🚇 지하철: 도로 1.3배 · 22km/h · 대기·도보 10분
         var busMin = Math.max(5, Math.round(road / 1000 / 15 * 60) + 8);    // 🚌 버스: 15km/h · 대기 8분
         var travelMin = Math.min(subMin, busMin);
-        ltState = { distM:dist, subMin:subMin, busMin:busMin, travelMin:travelMin, origin:origin, dest:dest, place:place };
+        // v187: 같은 도시인지 다른 도시인지 — 25km 를 기준으로 자동 판단
+        var kind = ltKindOf(dist), est = ltInterEstMins(dist);
+        if(kind === 'inter') travelMin = Math.min(est.train, est.coach);
+        ltState = { distM:dist, kind:kind, trainMin:est.train, coachMin:est.coach,
+                    subMin:subMin, busMin:busMin, travelMin:travelMin, origin:origin, dest:dest, place:place };
         ltSetPlaceNote('🏨 숙소: ' + (dest.name || place) + ' · 출발: ' + ltOriginShort(origin));
         ltPaint();
       });
@@ -25349,7 +25450,7 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function ltRouteUrl(mode){
-    var bus = (mode === 'bus');
+    var bus = (mode === 'bus'), all = (mode === 'all');
     var o = (ltOriginMode === 'manual' && ltManualOrigin) ? ltManualOrigin : ((ltState && ltState.origin) || ltOrigin);
     var d = ltState && ltState.dest;
     var place = (ltState && ltState.place) || '';
@@ -25361,9 +25462,17 @@ window.addEventListener('unhandledrejection', function(e){
     else return '';
     // travelmode=transit 은 Google Maps URLs 공식 값 · transit_mode(subway|bus) 는 Directions API 공식 값이라
     // 소비자용 구글 지도에서는 '선호 힌트'로만 쓰인다 (무시돼도 대중교통 길찾기는 그대로 열린다)
+    // v187: mode 'all' 은 기차·시외버스·지하철·버스를 가리지 않고 전부 — transit_mode 를 넣지 않는다
     url += '&travelmode=transit';
-    url += bus ? '&transit_mode=bus' : '&transit_mode=subway';
+    if(!all) url += bus ? '&transit_mode=bus' : '&transit_mode=subway';
     return url + '&dir_action=navigate';
+  }
+  function ltOpenTransitAll(){
+    var url = ltRouteUrl('all');
+    if(!url){ v168Toast(ltT('v179LtNoStay', '아직 오늘의 숙소가 없어요 · 🏨 숙소 창에서 숙소를 저장하거나, 일차 탭을 꾹 눌러 오늘의 숙소로 정해 주세요.')); return false; }
+    try{ if(typeof v163Open === 'function') return !!v163Open(url); }catch(e){}
+    try{ if(typeof taxiWeb === 'function') return !!taxiWeb(url); }catch(e2){}
+    return false;
   }
   function ltOpenRoute(mode){
     var url = ltRouteUrl(mode);
@@ -25373,8 +25482,21 @@ window.addEventListener('unhandledrejection', function(e){
     return false;
   }
   function ltOpenTaxi(){
+    // v187: 장거리든 같은 도시든 — 오늘의 숙소를 목적지로 미리 채운 택시 창을 연다 (역·터미널 ↔ 숙소)
+    var place = (ltState && ltState.place) || '';
+    var name = (ltState && ltState.dest && ltState.dest.name) || place;
+    var cc = ltDestCc();
     ltClose();
-    try{ if(typeof taxiOpen === 'function') return !!taxiOpen(ltCc); }catch(e){ return false; }
+    var ok = false;
+    try{ ok = (typeof taxiOpen === 'function') ? !!taxiOpen(cc) : false; }catch(e){ return false; }
+    if(ok && name){
+      try{
+        if(typeof window !== 'undefined' && window.jbTaxi && typeof window.jbTaxi.setLast === 'function'){
+          window.jbTaxi.setLast({ place:name, addr:(place || name), say1:'', say2:'' });
+        }
+      }catch(e2){}
+    }
+    return ok;
   }
   /* ---- v179 🔔 출발 1시간 전 알림 ---- */
   function ltAlarmOn(){ return !!ltSettingsGet().alarmOn; }
@@ -25390,13 +25512,16 @@ window.addEventListener('unhandledrejection', function(e){
     return ltT('v179AlarmToday', '오늘');
   }
   function ltModeTravelMin(kind){
-    if(!ltState) return 0;
-    var m = (kind === 'bus') ? ltState.busMin : ltState.subMin;
+    var m = ltTravelMinFor(kind);
     return (m && isFinite(m)) ? Number(m) : 0;
   }
   // 알림 계획 — 출발 마지노선(막차 시각 − 이동 시간)이 가장 먼저 닥치는 막차(지하철/버스) 기준
   //   알림 시각 = 출발 마지노선 − 1시간
   function ltAlarmPlan(){
+    // v187: 장거리(다른 도시)에서는 도시 평균 막차 시각 대신 반드시 직접 지정한 시각으로 계산한다
+    if(ltState && ltState.kind === 'inter' && !ltCustomVal('ltCustomTime') && !ltCustomVal('ltBusCustomTime')){
+      return { ok:false, why:'needtime' };
+    }
     var cur = LT_CITIES[ltCc] || LT_CITIES.TH;
     var tz = cur.tz || 'Asia/Bangkok';
     var now = ltLocalSecs(tz);
@@ -25431,6 +25556,7 @@ window.addEventListener('unhandledrejection', function(e){
   function ltAlarmInfoText(plan, on){
     if(!on) return ltT('v179AlarmOffHint', '켜면 막차 출발 마지노선 1시간 전에 알려 드려요');
     if(!plan || !plan.ok){
+      if(plan && plan.why === 'needtime') return ltT('v187AlarmNeedTime', '장거리 구간이에요 · 🚆 기차 · 🚌 시외버스 막차 시각을 직접 넣어 주세요');
       if(plan && plan.why === 'notime') return ltT('v179AlarmNoTime', '출발지와 오늘의 숙소 위치를 먼저 확인해 주세요');
       if(plan && plan.why === 'past') return ltT('v179AlarmPast', '이미 출발 1시간 전이 지나 알림을 예약할 수 없어요 · 지금 출발을 준비하세요');
       return ltT('v179AlarmEnded', '오늘은 막차가 끊겨 알림을 예약할 수 없어요 · 막차 시각을 직접 지정해 보세요');
@@ -25569,6 +25695,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = v168El('lastTrainModal'); if(!m) return false;
     // 출발지는 열 때마다 기본 = 현재 위치(GPS)
     ltOriginMode = 'gps'; ltManualOrigin = null; ltOrigin = null; ltOriginMsg = ''; ltOriginSeq++;
+    ltKindKey = '';
     ltAlarmSchedAt = 0; ltAlarmSchedKind = ''; ltAlarmPermToast = 0;
     ltSettingsLoad(); ltApplyLang(); m.hidden = false;
     try{ document.body.classList.add('ltOpen'); }catch(e){}
@@ -25593,6 +25720,7 @@ window.addEventListener('unhandledrejection', function(e){
     ph('ltOriginInput', 'v179OriginPh', '출발지 주소 또는 장소 (예: BTS 아속역)');
     txt('ltSubwayBtn', 'v179SubwayRoute', '🚇 지하철 경로 (구글 지도)');
     txt('ltBusBtn', 'v179BusRoute', '🚌 버스 경로 (구글 지도)');
+    txt('ltInterBtn', 'v187InterBtn', '🚆 기차 · 시외버스 · 대중교통 한눈에 (구글 지도)');
     txt('ltCustomLabel', 'v179CustomTime', '직접 지정');
     txt('ltBusCustomLabel', 'v179CustomTime', '직접 지정');
     txt('ltAlarmNote', 'v179AlarmNote', '막차 출발 마지노선(막차 시각 − 이동 시간)의 1시간 전에 알려 드려요 · 앱을 닫아도 알려 드려요');
@@ -25608,6 +25736,16 @@ window.addEventListener('unhandledrejection', function(e){
     var bt = v168El('ltBusCustomTime'); if(bt && bt.addEventListener) bt.addEventListener('change', ltCityChange);
     var sb = v168El('ltSubwayBtn'); if(sb && sb.addEventListener) sb.addEventListener('click', function(){ ltOpenRoute('metro'); });
     var bb = v168El('ltBusBtn'); if(bb && bb.addEventListener) bb.addEventListener('click', function(){ ltOpenRoute('bus'); });
+    // v187: 장거리 — 🚆 기차·시외버스·대중교통 전부(구글 지도) · 나라별 예매처 버튼
+    var ib = v168El('ltInterBtn'); if(ib && ib.addEventListener) ib.addEventListener('click', ltOpenTransitAll);
+    var pv = v168El('ltProvBox'); if(pv && pv.addEventListener) pv.addEventListener('click', function(e){
+      var n = e && e.target, depth = 0, url = '';
+      while(n && depth < 6){
+        try{ if(n.getAttribute){ url = String(n.getAttribute('data-url') || ''); if(url) break; } }catch(err){}
+        n = n.parentNode; depth++;
+      }
+      if(url) ltProvOpen(url);
+    });
     var tb = v168El('ltTaxiBtn'); if(tb && tb.addEventListener) tb.addEventListener('click', ltOpenTaxi);
     var oh = v168El('ltOriginHereBtn'); if(oh && oh.addEventListener) oh.addEventListener('click', ltOriginUseHere);
     var op = v168El('ltOriginPickBtn'); if(op && op.addEventListener) op.addEventListener('click', ltOriginPickToggle);
@@ -25616,6 +25754,169 @@ window.addEventListener('unhandledrejection', function(e){
     var al = v168El('ltAlarmToggle'); if(al && al.addEventListener) al.addEventListener('click', ltAlarmToggle);
     try{ ltAlarmResume(); }catch(eR){}
   })();
+
+  /* ==== v187 🌍 글로벌 막차 — 같은 도시(🚇 지하철·🚌 시내버스) / 다른 도시(🚆 기차·🚌 시외버스) 자동 판단 ====
+     준 요청(2026-12-17 17:21 KST)
+       "내가 부산에 숙소를 잡고 대구에서 놀다가 막차시간을 확인해 보니 어떻게 가야 할지 모르겠어.
+        버스·기차를 중심으로 하고 같은 도시나 지하철이 있으면 지하철까지 안내해 주고 택시도 뜨면 좋겠는데
+        시외버스랑 기차 정보도 불러올 수 있어?"
+       "한국에서만 쓰는 게 아니니까 각 나라 버스 기차 지하철 정보가 나와야 하는데 불가능 하겠지?"
+     ① 지금 위치 ↔ 오늘의 숙소 직선 거리(jbHaversineM)로 자동 판단 — ltKindOf()
+        · 25km 미만 = 같은 도시 / 근거리 → 🚇 지하철 · 🚌 시내버스 막차 경로 + 🚕 택시 (+한국은 🗺️ 네이버 지도 대중교통)
+        · 25km 이상 = 다른 도시 / 장거리 → "기차 · 시외버스 막차 확인 필요" 안내 카드
+              + 🚆 구글 지도 대중교통(전 세계 기차·버스·지하철·막차) + 나라별 기차·시외버스 시간표·예매 + 🚕 택시
+        · 거리를 모르면(GPS·숙소 위치 없음) 두 갈래를 모두 보여 주고 숙소·위치 설정을 안내
+     ② 장거리 예상 소요 — 🚆 기차(직선 120km/h + 역까지 40분) · 🚌 시외버스(직선 70km/h + 터미널까지 30분)
+        장거리에서는 도시 평균 막차 시각을 쓰지 않는다 — 실제 마지막 편은 예매처·구글 지도에서 확인,
+        원하면 ltCustomTime/ltBusCustomTime 에 직접 넣으면 카운트다운·출발 1시간 전 알림이 그 시각으로 계산된다
+     ③ 🚕 택시는 두 경우 모두 — 누르면 오늘의 숙소를 목적지로 미리 채운 택시 창이 열린다(jbTaxi.setLast)
+     ④ 나라별 시간표·예매 — KR 네이버 지도·코레일·버스타고·코버스 / JP NAVITIME·Yahoo乗換 / TH·VN·ID·PH 12Go
+        / SG·MY 12Go·Easybook / TW THSR·TRA / CN 12306·Trip.com / US Amtrak·Greyhound / EU·UK Omio·Trainline
+        그 밖의 나라는 12Go·Omio(WORLD) — 나라는 숙소 주소 글자 → GPS 나라 순으로 알아낸다(ltDestCc)
+     tests/v187_global_last_train.py 가 이 블록과 #lastTrainModal 을 그대로 실행해 검사한다. */
+  var LT_INTER_M = 25000;
+  var ltKindKey = '';
+  function ltKindOf(distM){
+    var d = Number(distM);
+    if(!isFinite(d) || d <= 0) return 'unknown';
+    return (d >= LT_INTER_M) ? 'inter' : 'same';
+  }
+  // 장거리 예상 소요 — 역·터미널까지 이동·대기 시간을 넣는다 (앱 안 시내 속도 공식과 따로)
+  function ltInterEstMins(distM){
+    var d = Number(distM);
+    if(!isFinite(d) || d <= 0) return { train:0, coach:0 };
+    return { train:Math.max(15, Math.round(d / 1000 / 120 * 60) + 40),
+             coach:Math.max(20, Math.round(d / 1000 / 70 * 60) + 30) };
+  }
+  function ltTravelMinFor(kind){
+    if(!ltState) return 0;
+    if(ltState.kind === 'inter') return (kind === 'bus') ? (Number(ltState.coachMin) || 0) : (Number(ltState.trainMin) || 0);
+    return (kind === 'bus') ? (Number(ltState.busMin) || 0) : (Number(ltState.subMin) || 0);
+  }
+  function ltDestText(){
+    try{
+      var pick = ltStayPick(), h = pick && pick.hotel;
+      if(h) return String((h.addr || '') + ' ' + (h.name || '')).trim();
+    }catch(e){}
+    try{ var d = v168LodgingGet(); return String(((d && d.addr) || '') + ' ' + ((d && d.name) || '')).trim(); }catch(e2){}
+    return '';
+  }
+  // 숙소가 있는 나라 — 숙소 주소 글자(한글·태국어·가나 …) → GPS 나라 → 도시 선택 순
+  function ltDestCc(){
+    var t = ltDestText();
+    try{ if(t && typeof taxiCountryFromText === 'function'){ var c = taxiCountryFromText(t, { place:t, addr:t }); if(c) return c; } }catch(e){}
+    try{
+      var g = String((typeof taxiGeoRead === 'function') ? (taxiGeoRead() || '') : '').toUpperCase();
+      if(g && typeof taxiNormalizeCc === 'function'){ var n = taxiNormalizeCc(g); if(n) return n; }
+    }catch(e2){}
+    return LT_CITIES[ltCc] ? ltCc : 'TH';
+  }
+  // 나라별 기차·시외버스 시간표·예매 — same:true 는 같은 도시에서도 쓸모 있는 것(시내 대중교통까지)
+  var LT_PROVIDERS = {
+    KR:[ { icon:'🗺️', name:'네이버 지도 대중교통', sub:'v187ProvTransit', url:'naver', same:true },
+         { icon:'🚄', name:'코레일 KTX · ITX', sub:'v187ProvTrain', url:'https://www.letskorail.com/' },
+         { icon:'🚌', name:'버스타고 시외버스', sub:'v187ProvBus', url:'https://www.bustago.or.kr/' },
+         { icon:'🚌', name:'코버스 고속버스', sub:'v187ProvBus', url:'https://www.kobus.co.kr/' } ],
+    JP:[ { icon:'🧭', name:'NAVITIME 乗換案内', sub:'v187ProvTrain', url:'https://www.navitime.co.jp/transfer/', same:true },
+         { icon:'🚃', name:'Yahoo! 乗換案内', sub:'v187ProvTrain', url:'https://transit.yahoo.co.jp/' } ],
+    TH:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' } ],
+    VN:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' } ],
+    ID:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' } ],
+    PH:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' } ],
+    SG:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' },
+         { icon:'🚌', name:'EasyBook', sub:'v187ProvBus', url:'https://www.easybook.com/' } ],
+    MY:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' },
+         { icon:'🚌', name:'EasyBook', sub:'v187ProvBus', url:'https://www.easybook.com/' } ],
+    TW:[ { icon:'🚄', name:'대만고속철 THSR', sub:'v187ProvTrain', url:'https://www.thsrc.com.tw/' },
+         { icon:'🚆', name:'대만철도 TRA', sub:'v187ProvTrain', url:'https://www.railway.gov.tw/' } ],
+    CN:[ { icon:'🚄', name:'12306 중국철도', sub:'v187ProvTrain', url:'https://www.12306.cn/' },
+         { icon:'🚌', name:'Trip.com 기차 · 버스', sub:'v187ProvInter', url:'https://www.trip.com/trains/' } ],
+    US:[ { icon:'🚆', name:'Amtrak', sub:'v187ProvTrain', url:'https://www.amtrak.com/' },
+         { icon:'🚌', name:'Greyhound', sub:'v187ProvBus', url:'https://www.greyhound.com/' } ],
+    EU:[ { icon:'🚆', name:'Omio', sub:'v187ProvInter', url:'https://www.omio.com/' },
+         { icon:'🚆', name:'Trainline', sub:'v187ProvTrain', url:'https://www.thetrainline.com/' } ],
+    WORLD:[ { icon:'🚌', name:'12Go Asia', sub:'v187ProvInter', url:'https://12go.asia/' },
+            { icon:'🚆', name:'Omio', sub:'v187ProvInter', url:'https://www.omio.com/' } ]
+  };
+  function ltProvList(cc, kind){
+    var list = LT_PROVIDERS[String(cc || '').toUpperCase()] || LT_PROVIDERS.WORLD;
+    if(kind !== 'same') return list;
+    var out = [], i;
+    for(i = 0; i < list.length; i++){ if(list[i].same) out.push(list[i]); }
+    return out;
+  }
+  // 네이버 지도 대중교통 — 좌표가 있으면 길찾기(x=경도,y=위도), 없으면 숙소 이름 검색
+  function ltNaverUrl(){
+    var o = (ltOriginMode === 'manual' && ltManualOrigin) ? ltManualOrigin : ((ltState && ltState.origin) || ltOrigin);
+    var d = ltState && ltState.dest;
+    if(o && d && isFinite(Number(o.lat)) && isFinite(Number(o.lon)) && isFinite(Number(d.lat)) && isFinite(Number(d.lon))){
+      return 'https://map.naver.com/p/directions/' + Number(o.lon).toFixed(6) + ',' + Number(o.lat).toFixed(6)
+        + ',' + Number(d.lon).toFixed(6) + ',' + Number(d.lat).toFixed(6) + '/-/transit';
+    }
+    var q = (ltState && ltState.place) || '';
+    return q ? ('https://map.naver.com/p/search/' + encodeURIComponent(q)) : 'https://map.naver.com/p';
+  }
+  function ltProvHTML(cc, kind){
+    var list = ltProvList(cc, kind), out = '', i;
+    if(!list.length) return '';
+    for(i = 0; i < list.length; i++){
+      var p = list[i], url = (p.url === 'naver') ? ltNaverUrl() : p.url;
+      out += '<button type="button" class="ltprovbtn" data-url="' + ltEsc(url) + '">'
+        + '<span class="lpico">' + p.icon + '</span>'
+        + '<span class="lptx"><span class="lpname">' + ltEsc(p.name) + '</span>'
+        + '<span class="lpsub">' + ltEsc(ltT(p.sub, '')) + '</span></span>'
+        + '<span class="lparrow">›</span></button>';
+    }
+    return '<div class="ltprov_head">' + ltEsc(ltT('v187ProvHead', '🎫 나라별 기차 · 버스 시간표 · 예매')) + '</div>'
+      + '<div class="ltprov">' + out + '</div>';
+  }
+  function ltProvOpen(url){
+    var u = String(url == null ? '' : url);
+    if(!/^https:\/\/[^\s"'<>]+$/i.test(u)) return false;
+    try{ if(typeof v163Open === 'function') return !!v163Open(u); }catch(e){}
+    try{ if(typeof taxiWeb === 'function') return !!taxiWeb(u); }catch(e2){}
+    return false;
+  }
+  // 🌍 이동 종류 카드 · 아래 버튼 갈래 · 나라별 예매처 — 상태가 바뀔 때만 다시 그린다 (1초 타이머 부담 없게)
+  function ltPaintKind(){
+    var card = v168El('ltKindCard'), badge = v168El('ltKindBadge'), note = v168El('ltKindNote'), est = v168El('ltKindEst');
+    var boxS = v168El('ltSameBox'), boxI = v168El('ltInterBox'), prov = v168El('ltProvBox');
+    var taxiBtn = v168El('ltTaxiBtn'), subName = v168El('ltSubName'), busName = v168El('ltBusName');
+    var kind = (ltState && ltState.kind) ? ltState.kind : 'unknown';
+    var distM = (ltState && ltState.distM != null && isFinite(Number(ltState.distM))) ? Number(ltState.distM) : null;
+    var cc = ltDestCc();
+    var kmTxt = (distM != null) ? jbDistText(distM) : '';
+    var key = kind + '|' + String(distM) + '|' + cc + '|' + String(ltState && ltState.trainMin) + '|' + String(ltState && ltState.coachMin);
+    if(card) card.hidden = false;
+    if(boxS) boxS.hidden = (kind === 'inter');
+    if(boxI) boxI.hidden = (kind === 'same');
+    if(subName) subName.textContent = (kind === 'inter') ? ltT('v187TrainName', '🚆 기차') : ltT('v187SubwayName', '🚇 지하철');
+    if(busName) busName.textContent = (kind === 'inter') ? ltT('v187CoachName', '🚌 시외버스') : ltT('v187BusName', '🚌 버스');
+    if(taxiBtn) taxiBtn.textContent = (kind === 'inter') ? ltT('v187TaxiInter', '🚕 택시 부르기 (역 · 터미널 ↔ 숙소)') : ltT('v187TaxiSame', '🚕 택시 부르기');
+    if(key === ltKindKey) return true;   // 글자·버튼 갈래가 그대로면 다시 안 그린다
+    ltKindKey = key;
+    if(badge){
+      badge.className = 'ltkind_badge ' + kind;
+      if(kind === 'same') badge.textContent = ltF('v187SameCity', { km:kmTxt }, '🏙️ 같은 도시 · 근거리 이동 (' + kmTxt + ')');
+      else if(kind === 'inter') badge.textContent = ltF('v187InterCity', { km:kmTxt }, '🚆 다른 도시 · 장거리 이동 (' + kmTxt + ') — 기차 · 시외버스 막차 확인 필요');
+      else badge.textContent = ltT('v187KindUnknown', '🌍 이동 거리를 아직 확인하지 못했어요');
+    }
+    if(note){
+      note.textContent = (kind === 'same') ? ltT('v187SameNote', '🚇 지하철 · 🚌 시내버스 막차와 🚕 택시로 숙소까지 갈 수 있어요')
+        : (kind === 'inter' ? ltT('v187InterNote', '지금 위치와 숙소가 다른 도시예요 · 🚆 기차 · 🚌 시외버스 마지막 편을 먼저 확인하고, 역·터미널까지는 🚇 지하철이나 🚕 택시로 움직이세요')
+        : ltT('v187UnknownNote', '숙소 주소를 더 자세히 적거나 위치를 허용하면 같은 도시인지 다른 도시인지 알려 드려요 · 아래에 🚇 지하철·버스와 🚆 기차·시외버스를 모두 보여 드려요'));
+    }
+    if(est){
+      if(kind === 'inter' && ltState && ltState.trainMin){
+        est.hidden = false;
+        est.textContent = ltF('v187InterEstFmt', { train:ltState.trainMin, coach:ltState.coachMin },
+          '🚆 기차 약 ' + ltState.trainMin + '분 · 🚌 시외버스 약 ' + ltState.coachMin + '분 (역·터미널까지 이동 포함)');
+      }else{ est.hidden = true; est.textContent = ''; }
+    }
+    if(prov) prov.innerHTML = ltProvHTML(cc, kind);
+    return true;
+  }
+  /* ==== /v187 🌍 글로벌 막차 ==== */
 
   /* ---- 16 ⛈️ 비 올 때 실내 피신처 (Overpass) + 5초 유리 배너 ---- */
   function v168RainCode(code){
