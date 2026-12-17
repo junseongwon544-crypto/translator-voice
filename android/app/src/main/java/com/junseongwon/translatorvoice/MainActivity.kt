@@ -324,7 +324,8 @@ class MainActivity : Activity() {
         // v188: 같은 인식기를 그대로 다시 걸 때의 간격 — 0 에 가깝게 두어 마이크가 꺼진 틈을 없앤다
         const val SR_RESUME_MS = 30L
         // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
-        const val BEEP_MUTE_MS = 700L
+        // v192: 700 → 350ms — startListening() 의 '띠' 를 덮을 만큼만 내렸다 바로 되돌린다 (음악이 끊겨 들리지 않게)
+        const val BEEP_MUTE_MS = 350L
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
         //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
         const val TTS_MIC_GAP_MS = 1000L
@@ -334,6 +335,9 @@ class MainActivity : Activity() {
         const val TTS_ECHO_SIM = 0.70
         const val TTS_ECHO_SIM_LATE = 0.85
         const val TTS_ECHO_MIN_LEN = 4
+        // v192: 읽던 문장의 앞부분 조각("I love" ⊂ "I love you so much")을 에코로 보는 시간 · 손누름 뒤 스피커 배출 대기
+        const val TTS_ECHO_FRAG_MS = 2000L
+        const val TTS_TAP_FLUSH_MS = 450L
         // v177: 비프음이 섞여 들리는 스트림 (인식기의 '⯀' 소리) — 자동 대화에서 잠깐 0 으로 내려 지운다
         // v186 제보(샤오미 MIUI): 알림(STREAM_NOTIFICATION)·벨소리(STREAM_RING) 스트림을 0 으로 내렸다
         //   되돌리면 MIUI 가 이를 '링거 모드 변경'으로 보고 5초마다 "무음 모드 꺼짐 ⯀" 배너를 띄웠다.
@@ -3795,21 +3799,46 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v191: 자동 대화 모드의 인식기 '띠' 소리 억제 — 이제 **미디어 음량을 전혀 건드리지 않는다**.
+     * v192: 자동 대화 모드의 인식기 '띠' 소리 억제 — **음악을 듣고 있지 않을 때만** 미디어 음량을 잠깐 내린다.
      *
-     *  제보(2026-12-17): "소리가 음소거됐다가 켜졌다가 반복이야"
-     *    v177 은 인식기를 걸 때마다 STREAM_MUSIC 을 0 으로 내렸다가 BEEP_MUTE_MS(700ms) 뒤 되돌렸다.
-     *    그 700ms 동안 폰·차량 블루투스의 음악까지 통째로 음소거됐다 켜졌다 반복했다.
+     *  v191 은 제보("소리가 음소거됐다가 켜졌다가 반복이야") 때문에 이 함수를 no-op 으로 만들었다.
+     *  그랬더니 자동 대화 모드에서 startListening() 마다 '띠리띡' 소리가 다시 났다
+     *  (제보 2026-12-18: "자동모드에서 마이크가 계속 켜졌다 꺼졋다 해서 띠리 띡 띠리 띡 소리가 계속나").
      *
-     *  → v191 부터는 아무 것도 하지 않는다 (음량 무변경 · 예약된 복구도 없음).
-     *    이 함수를 부르는 자리(인식기 시작·재시작)와 옛 시험이 이 이름을 그대로 보므로 남겨 둔다.
+     *  → v192: 다시 내리되 세 가지를 지킨다
+     *    ① 자동 대화 모드(autoQuiet)에서만, 읽어 주는 중(ttsBusy)에는 절대 건드리지 않는다
+     *    ② 사용자가 음악을 듣고 있으면(am.isMusicActive) 건드리지 않는다 — 음악이 끊겨 들리던 원인
+     *    ③ 내리는 시간을 700ms → BEEP_MUTE_MS(350ms) 로 줄여 '띠' 만 덮는다
+     *  `restoreBeepVolumes()` 가 onPause · onDestroy · setAutoQuiet(false) · 350ms 뒤에 반드시 되돌린다.
      */
-    @Suppress("UNUSED_PARAMETER")
     private fun quietRecognizerBeep() {
-        // v191: 음량을 0 으로 내리는 동작을 없앴다 — 음소거↔소리 반복 현상 제거. 아무 것도 하지 않는다.
+        if (!autoQuiet || ttsBusy) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        // 음악·영상이 흐르는 중이면 미디어 음량을 건드리지 않는다 (350ms 라도 끊겨 들린다)
+        try {
+            if (am.isMusicActive) return
+        } catch (e: Exception) {
+            return
+        }
+        try {
+            if (!beepMuted) {
+                beepSaved.clear()
+                for (s in BEEP_STREAMS) {
+                    beepSaved[s] = am.getStreamVolume(s)
+                }
+                for (s in BEEP_STREAMS) {
+                    am.setStreamVolume(s, 0, 0)
+                }
+                beepMuted = true
+            }
+            ui.removeCallbacks(beepRestore)
+            ui.postDelayed(beepRestore, BEEP_MUTE_MS)
+        } catch (e: Exception) {
+            Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
+        }
     }
 
-    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (v191: 내린 적이 없으므로 그냥 돌아간다) */
+    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (v192: autoQuiet 일 때만 · 음악이 없을 때만 내린다) */
     private fun restoreBeepVolumes() {
         try {
             ui.removeCallbacks(beepRestore)
@@ -3893,7 +3922,12 @@ class MainActivity : Activity() {
             return
         }
         // v188: 손으로 마이크 버튼을 눌렀다면 읽기 잔향 대기(1초)를 기다리지 않는다 — 앞말을 먹지 않게
-        if (userTap) clearTtsEchoBlock()
+        // v192: 단, '읽던 소리가 아직 스피커·이어폰에 남아 있는' 순간이면 그 자리에서 열지 않는다
+        //   제보(2026-12-17 화면 녹화): "I love you so much" 를 읽는 중에 🔒 켜놓기를 누르자 마이크가
+        //   0ms 에 열려 스피커가 흘려보내던 그 소리를 "I love" 로 받아 적었다 → 짧은 배출 시간만 기다린다
+        val tapRecentTts = userTap && (ttsBusy || (ttsEndedAt > 0L &&
+                SystemClock.uptimeMillis() - ttsEndedAt < TTS_TAP_FLUSH_MS))
+        if (userTap && !tapRecentTts) clearTtsEchoBlock()
         // v189: 자동 대화 모드는 읽기가 끝난 그 자리에서 마이크를 다시 연다 (1초 쉬지 않는다) —
         //   매 문장 '마이크 꺼짐' 구간이 길어 말이 사라지고 표시가 깜빡이던 원인
         //   (에코는 ttsEchoCheck·v180IsTtsEcho 가 방금 읽은 문장과 비교해 걸러 낸다)
@@ -3909,11 +3943,16 @@ class MainActivity : Activity() {
             }, 250L)
             return
         }
-        val gapLeft = if (userTap || (continuing && autoQuiet)) 0L
-                      else TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        val gapLeft = when {
+            // v192: 읽던 소리를 끊은 직후의 손누름 — 0ms 가 아니라 스피커가 비워질 만큼(450ms)만 기다린다
+            tapRecentTts -> if (ttsBusy || ttsEndedAt <= 0L) TTS_TAP_FLUSH_MS
+                           else (TTS_TAP_FLUSH_MS - (SystemClock.uptimeMillis() - ttsEndedAt)).coerceAtLeast(0L)
+            userTap || (continuing && autoQuiet) -> 0L
+            else -> TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        }
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({
-                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
+                if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1, userTap)
             }, gapLeft)
             return
         }
@@ -4100,9 +4139,10 @@ class MainActivity : Activity() {
      * v188: 인식기 인텐트 — 다시 걸 때(resumeRecognizer)도 같은 설정을 쓰도록 한 곳에서 만든다.
      *   · 말이 끝난 걸 빨리 알아채도록 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
      *   · v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
-     *   · v188: 🔒 켜놓기(이어 듣기 · 자동 대화가 아닌)에서는 말 사이 쉼에서 인식기가 스스로 끝나
+     *   · v188: 🔒 켜놓기(이어 듣기)에서는 말 사이 쉼에서 인식기가 스스로 끝나
      *     마이크 표시가 0.5~0.8초 꺼졌다 켜지고 그 사이 말이 사라졌다 → 무음 판정을 8초/6초로 길게 준다.
      *     문장이 끝났는지는 화면의 대기속도 타이머가 정하고, 그때 페이지가 인식기를 닫는다(finishPartialNow).
+     *   · v192: 자동 대화 모드도 같은 '이어 듣기'다 (예전엔 autoQuiet 이면 0.7초로 줄어 1초마다 다시 걸렸다 — '띠리띡')
      */
     private fun recognizerIntent(tag: String, continuing: Boolean, wantInterim: Boolean): Intent {
         val silenceMs = if (WhisperSpeech.bluetoothMic) {
@@ -4110,7 +4150,12 @@ class MainActivity : Activity() {
         } else {
             whisperSilenceMs.toLong().coerceIn(450L, 2000L)
         }
-        val lockMode = continuing && !autoQuiet
+        // v192 제보(2026-12-18): "자동모드에서 마이크가 계속 켜졌다 꺼졋다 해서 띠리 띡 띠리 띡 소리가 계속나"
+        //   예전에는 autoQuiet(자동 대화 모드)이면 lockMode 가 false 라 무음 판정이 화면 대기속도(0.7초)로 줄었고,
+        //   그 0.7초 무음에 구글 인식기가 스스로 끝나(NO_MATCH) resumeRecognizer 로 1초마다 다시 걸렸다 → 그때마다 '띠' 소리.
+        //   자동 대화도 '이어 듣기'다 — 무음 판정을 8초/6초로 길게 주고, 문장 끝은 화면 타이머가 정한다
+        //   (자동 대화는 armDialogSilence 0.7초 + v152CutPartial 이 바로 끊어 번역하므로 느려지지 않는다).
+        val lockMode = continuing
         val completeSilence = if (lockMode) 8000L else silenceMs
         val possibleSilence = if (lockMode) 6000L else silenceMs
         return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -4468,6 +4513,9 @@ class MainActivity : Activity() {
             val short = minOf(raw.length, said.length)
             val long = maxOf(raw.length, said.length)
             if (short.toDouble() / long.toDouble() >= 0.5) return true
+            // v192: 읽던 문장의 '앞부분 조각'("ilove" ⊂ "iloveyousomuch") — 짧아서 위의 절반 규칙(5/14)에 안 걸린다.
+            //   읽은 문장의 첫머리이거나, 끊은 지 2초 안의 조각이면 에코로 보고 화면에 넘기지 않는다
+            if (said.contains(raw) && (said.startsWith(raw) || gap <= TTS_ECHO_FRAG_MS)) return true
         }
         val sim = ttsEchoSim(raw, said)
         return sim >= (if (tight) TTS_ECHO_SIM else TTS_ECHO_SIM_LATE)

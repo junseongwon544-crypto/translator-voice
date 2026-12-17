@@ -171,7 +171,8 @@ check('켜놓기를 끄면 틈도 끝', "window.jbSrGapEnd()" in block('  functi
 LOCK = block('  function startListen(w, isLocked, keepText){', '  function finishListenTranslation(w){')
 check("이어 듣기는 '준비 중' 으로 안 되돌린다", 'if(!keepText) lockPendingLabel(w);' in LOCK and 'else lockLiveLabel(w);' in LOCK)
 BEGIN = kblock('private fun beginListen(', 'private fun startListenNow(')
-check('자동모드는 읽기 뒤 1초 안 쉰다', 'if (userTap || (continuing && autoQuiet)) 0L' in BEGIN)
+check('자동모드는 읽기 뒤 1초 안 쉰다', 'userTap || (continuing && autoQuiet) -> 0L' in BEGIN,
+      'v192: when 식으로 바뀌어도 자동 대화는 1초를 쉬지 않는다')
 check('그 이유를 적어 둔다', 'v189: 자동 대화 모드는 읽기가 끝난 그 자리에서' in BEGIN)
 
 # ======================================================================

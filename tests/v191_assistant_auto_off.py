@@ -145,22 +145,29 @@ check('resume_guard', 'v191AssistantOpen' in func_src(html, 'v177ResumeAuto'), '
 check('wake_guard', 'v191AssistantOpen' in func_src(html, 'v177WakeAuto'), '조용한 재듣기도 비서 화면에서는 안 함')
 
 # ======================================================================
-# ② 앱 — quietRecognizerBeep 는 이제 음량을 건드리지 않는다
+# ② 앱 — v192: 비프음 억제가 돌아왔다 (음악이 없을 때만 · 350ms)
+#   v191 은 이 함수를 no-op 으로 만들었지만, 그러자 자동 대화 모드에서 인식기를 걸 때마다
+#   '띠리띡' 소리가 다시 났다 (제보 2026-12-18). v192 가 아래처럼 되살렸다:
+#     ① autoQuiet 이고 ttsBusy 가 아닐 때만  ② am.isMusicActive 면 건너뛴다  ③ BEEP_MUTE_MS 350ms
 # ======================================================================
-print('\n[② 앱(MainActivity.kt) — 비프음 억제 no-op]')
+print('\n[② 앱(MainActivity.kt) — 비프음 억제 (v192: 음악 없을 때만)]')
 QUIET = kblock('private fun quietRecognizerBeep()', '\n    }\n')
-check('quiet_exists', QUIET != '', '부르는 자리를 그대로 두기 위해 이름은 남긴다')
-check('quiet_no_volume', 'setStreamVolume' not in QUIET, '음량을 0 으로 내리지 않는다')
-check('quiet_no_save', 'beepSaved' not in QUIET and 'getStreamVolume' not in QUIET, '음량을 기억하지도 않는다')
-check('quiet_no_restore', 'postDelayed' not in QUIET, '되돌릴 예약도 걸지 않는다 (음소거↔소리 반복 없음)')
-check('quiet_noop', re.search(r'private fun quietRecognizerBeep\(\) \{\s*(//[^\n]*\n\s*)*\}', QUIET) is not None,
-      '몸통이 비어 있다 (no-op)')
+check('quiet_exists', QUIET != '', '인식기 거는 자리에서 부른다')
+check('quiet_auto_only', 'if (!autoQuiet || ttsBusy) return' in QUIET, 'v192: 자동 대화 모드에서만 · 읽는 중엔 안 건드림')
+check('quiet_music_guard', 'if (am.isMusicActive) return' in QUIET, 'v192: 음악을 듣고 있으면 안 건드림 (음소거↔소리 반복 방지)')
+check('quiet_saves_volume', 'beepSaved[s] = am.getStreamVolume(s)' in QUIET, '내리기 전 음량을 기억')
+check('quiet_restore_timer', 'ui.postDelayed(beepRestore, BEEP_MUTE_MS)' in QUIET, 'BEEP_MUTE_MS 뒤 반드시 되돌린다')
+check('quiet_short_mute', 'const val BEEP_MUTE_MS = 350L' in main, 'v192: 700 → 350ms (음악이 끊겨 들리지 않게)')
 check('quiet_callers', main.count('quietRecognizerBeep()') >= 3,
       '인식기 시작·재시작 자리에서 그대로 부른다 (%d회)' % main.count('quietRecognizerBeep()'))
 RESUME = kblock('private fun resumeRecognizer(gen: Int)', 'SR_RESUME_MS)')
-check('resume_quiet', 'quietRecognizerBeep()' in RESUME, 'resumeRecognizer 도 (이제 no-op) 를 지난다')
+check('resume_quiet', 'quietRecognizerBeep()' in RESUME, 'resumeRecognizer 도 지난다')
 check('restore_kept', 'private fun restoreBeepVolumes()' in main and 'setAutoQuiet(on: Boolean)' in main,
-      '되돌리기·다리는 그대로 (내린 적이 없어 아무 일도 안 한다)')
+      '되돌리기·다리는 그대로')
+check('restore_on_pause', 'restoreBeepVolumes()' in kblock('override fun onPause()', 'super.onPause()'),
+      '화면을 벗어나면 원래 음량으로')
+check('restore_on_destroy', 'restoreBeepVolumes()' in main[main.find('override fun onDestroy()'):main.find('override fun onDestroy()') + 500],
+      '앱을 닫아도 되돌린다')
 
 # ======================================================================
 # ③ 실행 검사 (quickjs) — 진입하면 자동모드·듣기·억제·SCO 가 모두 꺼진다
@@ -273,9 +280,10 @@ check('run_web', res['no_bridge_guard'] is True, '다리 없는 웹에서도 안
 # ④ 버전 · 파일 · 문법
 # ======================================================================
 print('\n[④ 버전 · 파일 · 문법]')
-check('ver_code', 'versionCode = 191' in GRADLE and 'versionCode = 190' not in GRADLE, 'versionCode 191')
-check('ver_name', 'versionName = "1.9.1"' in GRADLE, 'versionName 1.9.1')
-check('ver_footer', 'June bee Version 1.9.1' in html and 'June bee Version 1.9.0' not in html, '하단 1.9.1')
+check('ver_code', re.search(r'versionCode\s*=\s*(19[12])\b', GRADLE) is not None, 'versionCode 191+ (v192 에서 192)')
+check('ver_name', re.search(r'versionName = "1\.9\.[12]"', GRADLE) is not None, 'versionName 1.9.1+ (v192 에서 1.9.2)')
+check('ver_footer', re.search(r'June bee Version 1\.9\.[12]', html) is not None
+      and 'June bee Version 1.9.0' not in html, '하단 1.9.1+ (v192 에서 1.9.2)')
 check('notice_v191', html.count('June bee v191') == 7, '공지 v191 카드 7개 국어 (%d)' % html.count('June bee v191'))
 check('notice_ko', '여행 비서로 넘어가면 자동모드가 바로 꺼지고' in html, '공지에 자동모드 정지 안내')
 check('notice_vol', '음소거' in html and '음량을 건드리지 않아요' in html, '공지에 음소거 반복 수정 안내')

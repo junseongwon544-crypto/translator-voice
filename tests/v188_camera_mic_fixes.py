@@ -191,12 +191,15 @@ print('\n[⑤ 안드로이드 — 마이크]')
 check('손누름 전용 다리', 'fun startListeningTap(' in main and 'clearTtsEchoBlock()' in main)
 BEGIN = blockof(main, 'private fun beginListen(', 'private fun startListenNow(')
 check('beginListen 이 손누름을 받음', 'userTap: Boolean = false' in BEGIN)
-check('손누름은 잔향 대기 없이', 'if (userTap) clearTtsEchoBlock()' in BEGIN and 'if (!userTap && ttsBusy)' in BEGIN and 'if (userTap || (continuing && autoQuiet)) 0L' in BEGIN)
+# v192: 읽던 소리를 끊은 직후의 손누름은 그 자리에서 열지 않는다 (스피커 잔향 "I love") — 아래 v192 조건으로 바뀌었다
+check('손누름은 잔향 대기 없이', 'if (userTap && !tapRecentTts) clearTtsEchoBlock()' in BEGIN and 'if (!userTap && ttsBusy)' in BEGIN
+      and 'userTap || (continuing && autoQuiet) -> 0L' in BEGIN)
 ECHO = blockof(main, 'private fun clearTtsEchoBlock()', 'private fun ttsEchoNorm(')
 check('잔향 대기 지우기', 'ttsBusy = false' in ECHO and 'ttsEndedAt = 0L' in ECHO)
 check('에코 판별은 그대로', 'ttsEchoAt' not in ECHO)
 INTENT = blockof(main, 'private fun recognizerIntent(', 'private fun resumeRecognizer(')
-check('켜놓기 무음 8초 / 6초', 'val lockMode = continuing && !autoQuiet' in INTENT and '8000L else silenceMs' in INTENT and '6000L else silenceMs' in INTENT)
+check('켜놓기 무음 8초 / 6초', 'val lockMode = continuing' in INTENT and '8000L else silenceMs' in INTENT and '6000L else silenceMs' in INTENT,
+      'v192: 자동 대화 모드도 이어 듣기')
 check('자동모드는 기존 대기속도', 'val silenceMs = if (WhisperSpeech.bluetoothMic)' in INTENT)
 RESUME = blockof(main, 'private fun resumeRecognizer(', 'private fun startNewRecognizer(')
 check('같은 인식기를 다시 건다', 'r.startListening(recognizerIntent(srLangTag, true, srWantInterim))' in RESUME)
