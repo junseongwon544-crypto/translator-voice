@@ -2658,8 +2658,20 @@ window.addEventListener('unhandledrejection', function(e){
   #v186RcpAlbumBtn{border:1.5px solid var(--line);background:var(--soft);color:var(--accent-ink)}
   #v186RcpImg{display:block;width:100%;max-height:150px;object-fit:contain;border-radius:12px;margin-top:9px;background:#111}
   #v186RcpImg[hidden]{display:none}
-  #v186RcpBusy{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--sub)}
+  #v186RcpBusy{margin:8px 0 0;padding:11px 12px;border:1.5px solid #7c3aed;border-radius:12px;background:rgba(124,58,237,.12);color:#5b21b6;font-size:14.5px;font-weight:900;line-height:1.4;text-align:center}
   #v186RcpBusy[hidden]{display:none}
+  /* v197: 맨 위 한 줄 대조 요약 + 추가 주문·수량 수정 + 메뉴 창을 판독기 위에 올릴 때 */
+  #v186Summary{margin:0 0 8px;padding:12px 13px;border-radius:14px;border:1.5px solid #16a34a;background:rgba(22,163,74,.14);color:#15803d;font-size:15.5px;font-weight:900;line-height:1.35}
+  #v186Summary.v197sumBad{border-color:#f59e0b;background:rgba(245,158,11,.18);color:#7c2d12}
+  #v186Summary.v197sumRip{border-color:#dc2626;background:rgba(220,38,38,.12);color:#b91c1c}
+  #v186Summary[hidden]{display:none}
+  #v186MenuEditBtn{border-color:#f59e0b;background:rgba(245,158,11,.14);color:#92400e}
+  #v186MenuEditBtn[hidden]{display:none}
+  #menuFullModal.v197Edit{z-index:1390}
+  #menuFullSaveHint{margin:5px 2px 0;font-size:11.5px;font-weight:700;line-height:1.4;color:var(--sub);text-align:center}
+  html[data-theme="dark"] #v186Summary{background:rgba(34,197,94,.18);color:#86efac}
+  html[data-theme="dark"] #v186Summary.v197sumBad{background:rgba(245,158,11,.22);color:#fcd34d}
+  html[data-theme="dark"] #v186Summary.v197sumRip{background:rgba(220,38,38,.24);color:#fca5a5}
   #v186CheckBtn{width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.22)}
   #v186CheckBtn:active{filter:brightness(.95)}
   #v186Result{margin-top:11px}
@@ -3157,7 +3169,7 @@ window.addEventListener('unhandledrejection', function(e){
   <!-- ==== v149 footer ==== 준 요청(2026-12-16): "맨 아래 배너 없애고, 배너 없애면 딱 끝맺어 보이게 뭔가로 채워 줘"
        · 광고 배너(.adslot)와 큰 주황 업그레이드 줄을 없애고 브랜드 마감 푸터로 바꿨다
        · 광고·협찬 문의와 💎 Pro 는 작은 알약 링크로만 남긴다 (#adSlot · #footerUpgradeBtn id 는 그대로)
-       · 'June bee Version 1.6.7' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5, v166 에서 1.6.6, v189 에서 1.8.9, v190 에서 1.9.0, v191 에서 1.9.1, v192 에서 1.9.2, v193 에서 1.9.3, v194 에서 1.9.4, v195 에서 1.9.5, v196 에서 1.9.6 으로 올림) -->
+       · 'June bee Version 1.6.7' 문구는 기존 테스트가 찾으므로 그대로 둔다 (v153 에서 1.5.3, v154 에서 1.5.4, v155 에서 1.5.5, v156 에서 1.5.6, v157 에서 1.5.7, v158 에서 1.5.8, v159 에서 1.5.9, v160 에서 1.6.0, v162 에서 1.6.2, v163 에서 1.6.3, v164 에서 1.6.4, v165 에서 1.6.5, v166 에서 1.6.6, v189 에서 1.8.9, v190 에서 1.9.0, v191 에서 1.9.1, v192 에서 1.9.2, v193 에서 1.9.3, v194 에서 1.9.4, v195 에서 1.9.5, v196 에서 1.9.6, v197 에서 1.9.7 으로 올림) -->
   <footer class="appfoot" id="appFooter">
     <div class="footbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
     <p class="footline">말이 통하면 여행이 조금 더 가벼워져요</p>
@@ -3165,7 +3177,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.9.6</div>
+    <div class="footver">June bee Version 1.9.7</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3489,7 +3501,9 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <!-- v152: 💾 이 내역 저장 — 지금 체크한 메뉴·세금·팁·환산 금액을 여행 지출 장부에 넣는다 -->
   <div id="menuFullSaveWrap">
+    <!-- v197: 이 버튼은 지출 합산에 넣지 않는다 — 영수증과 대조할 「주문 내역」만 저장한다 -->
     <button type="button" id="menuFullSaveBtn">💾 이 내역 저장</button>
+    <p id="menuFullSaveHint">💾 주문 내역은 영수증 대조에 쓰여요 · 실제 지출 합산은 🧾 영수증을 찍으면 올라가요</p>
   </div>
   <div id="menuFullBar">
     <button type="button" id="menuFullOrderBtn">✅ 주문하기</button>
@@ -3668,6 +3682,8 @@ window.addEventListener('unhandledrejection', function(e){
       <p class="v186empty" id="v186MenuEmpty">아직 주문 메뉴가 없어요 · 🍽️ 메뉴판 사진찍기에서 메뉴를 체크하면 여기에 담겨요</p>
       <div class="v186tot" id="v186MenuTot" hidden><b id="v186MenuTotLab">주문 예상 금액</b><span id="v186MenuTotTx"></span></div>
       <button type="button" class="v186go" id="v186MenuGoBtn">🍽️ 메뉴판에서 주문 고르기</button>
+      <!-- v197: 지금 체크한 메뉴·수량을 그대로 안고 메뉴 번역판을 다시 연다 — 추가 주문·수량 수정 -->
+      <button type="button" class="v186go" id="v186MenuEditBtn" hidden>✏️ 추가 주문 / 수량 수정</button>
     </div>
     <!-- ② 영수증 (찍거나 앨범에서 고르면 바로 읽는다 · 지출에도 자동 저장) -->
     <div class="v186card" id="v186RcpCard">
@@ -3699,6 +3715,8 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" id="v193FlowRipoff">④ 💸 판정</button>
     </div>
     <div id="v186Result" hidden>
+      <!-- v197: 맨 위 한 줄 요약 배너 — 정확히 일치 / 수량 다름·주문에 없던 품목·빠진 품목 개수 -->
+      <div id="v186Summary" hidden></div>
       <div id="v186Verdict" hidden></div>
       <div id="v186Diff" hidden></div>
       <ul class="v186rows" id="v186ResultRows"></ul>
@@ -3963,8 +3981,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.9.6) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.9.6</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.9.7) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 1.9.7</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -5631,7 +5649,7 @@ window.addEventListener('unhandledrejection', function(e){
     camHandle:{ko:'📷 카메라', en:'📷 Camera', ja:'📷 カメラ', zh:'📷 相机', th:'📷 กล้อง', vi:'📷 Máy ảnh', es:'📷 Cámara'},
     noticeTitle:{ko:'📢 공지사항', en:'📢 Notices', ja:'📢 お知らせ', zh:'📢 公告', th:'📢 ประกาศ', vi:'📢 Thông báo', es:'📢 Avisos'},
     noticeClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    noticeBody:{ko:'<div class="ncard"><b class="nttl">✨ June bee v196 업데이트</b><span class="ntx">🎙️ 음성·읽기(TTS)·마이크를 어제 v184 그대로 되돌렸어요 — v185~v195 에서 음성 쪽만 손댄 것이 마이크·읽기 문제를 만들었습니다. 여행 비서·메뉴판·숙소·막차·QR·카메라 등 v185~v194 기능은 모두 그대로 있어요 | 🏨 숙소를 저장하면 다음 일차로 넘어가던 것 수정 — 1일차에서 저장하면 1일차에 그대로 머물러 방금 넣은 숙소가 보여요 (2일차 등록도 2일차에 머물러요)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 업데이트</b><span class="ntx">🔇 소리가 음소거됐다 켜졌다 하지 않아요 — 번역기가 미디어 음량을 아예 건드리지 않아서, 듣던 음악·영상이 끊기거나 작아지지 않아요 | 🎤 누르고 말하기 · 🔒 켜놓기 — 읽어 주는 중이거나 읽은 직후에 눌러도 1.1초를 기다렸다 마이크를 열어요(스피커 소리를 다시 먹지 않음) · 읽는 동안에는 어떤 경우에도 마이크를 열지 않는 규칙은 그대로예요</span></div><b class="nttl">✨ June bee v194 업데이트</b><span class="ntx">🫧 앱을 처음 설치하면 ‘다른 앱 위에 표시’ 권한을 한 번에 물어봐요 (허용하러 가기 / 나중에) | 📱 위·아래 여백 — 상태바와 3버튼 내비게이션 바에 창의 닫기 단추가 가려지지 않게, 화면 전체를 안전한 영역 안에 맞췄어요 | 🚇 숙소 막차 — 무료 지도가 숙소 위치를 못 찾으면 AI가 실제 주소·좌표를 추정해 계산하고(대략적인 위치), ✏️ 도착지 변경으로 직접 검색·바꾸기 · 🗺️ 구글 지도로 보기 | 🛂 전자입국신고 QR — 서류 안에 QR이 섞여 있으면 QR만 정사각형으로 따로 잘라 저장해, 입국심사에서 누르면 크게 보여 줄 수 있어요 | 🏨 오늘의 숙소 — 숙소 사진을 3~4칸으로 작게 나열 · 사진을 누르면 주소 복사·택시·지도·막차·사진 바꾸기 · 꾹 누르면 그 숙소가 오늘의 숙소(파란 테두리) | 🎙️ 자동 대화 모드의 ‘띠리띡’ — 삼성이 늦게 내는 시작음과 5~9초 끝음까지 안 들리게, 듣는 동안 계속 무음으로 둬요 | 🔊 읽어 준 말이 마이크로 되돌아오면 버림 — 발음만 비슷한 경우(“write”→“right”)도 단어가 겹치면 에코로 보고, 삼성처럼 결과가 늦게(6초까지) 와도 잡아요</span></div><div class="ncard"><b class="nttl">✨ June bee v193 업데이트</b><span class="ntx">🍽️ 메뉴판 — 사진 글자로 현지 통화를 알아내 계산해요(태국 메뉴판이 원화로 계산되던 것 수정) · 메뉴가 5~6개에서 잘리던 것 수정(답 길이 2048 · 전부 읽기) · 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 빠른 담기 · ✅ 주문하기를 누르면 현지 말 주문서가 전체화면으로 | 🧾 영수증을 찍으면 주문 메뉴와 대조하고 → 지출 합산 → 💸 바가지 판정까지 한 번에 · 카메라로 찍은 사진이 유실되지 않게 보호 | 💰 지출 합산은 날짜별로 묶어 일별 합계와 합산 지출 | 📷 사진을 읽는 AI마다 초록 진행 링 + 못 읽으면 ‘다시 사진을 넣어 주세요’(7개 국어) | 💾 사진 번역을 사진첩에 저장하는 단추를 크게 | 🏨 숙소를 저장하면 다음 일차 칸으로 넘어가고 📋 전날과 같은 숙소 단추 · 숙소 가격도 지출로 · 호텔 이름은 크게 | 🚕 택시 창의 🏨 호텔로 돌아가기 | 🛂 전자입국신고 안에서 항공권 등록·확인 · QR이 저장되면 올리기 칸은 접히고 미리보기는 누르면 크게 | 🏨 숙소·항공권은 열면 숙소가 먼저 보이고 항공권은 접혀 있어요 · 여권정보 창은 서류/숙소 바로가기 반반 단추</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 업데이트</b><span class="ntx">🎙️ 자동모드에서 마이크가 켜졌다 꺼졌다 하며 ‘띠리띡’ 소리가 계속 나던 문제 수정(무음 판정을 이어 듣기로 길게 — 문장 끝은 화면 대기속도 타이머가 정해요) · 🔒 켜놓기를 누른 직후 지난 문장이 새 말 앞에 붙던 문제 수정(‘기원 여기’) · 🔊 읽는 중에 마이크를 누르면 읽던 소리의 꼬리(‘I love’)가 입력칸에 적히던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v191 업데이트</b><span class="ntx">🎙️ 자동모드를 켠 채 여행 비서로 넘어가면 자동모드가 바로 꺼지고 마이크·비프음도 함께 멈춰요 · 🔇 자동모드에서 소리가 음소거됐다 켜졌다 반복하던 현상 수정(음량을 건드리지 않아요)</span></div><b class="nttl">✨ June bee v185 업데이트</b><span class="ntx">🛫 공항 혼잡도 · 내 등록한 항공권(출발·리턴)이나 편명을 넣으면 <b>출발 공항(출국)</b>과 <b>도착 공항(입국)</b> 두 칸이 ±30분·±1시간 안에 도착·출발하는 항공편 수로 혼잡도를 바로 보여 줘요 (🟢 한산 · 🟡 보통 · 🔴 혼잡) · 추천 공항 도착 시각(2시간·2시간 30분·3시간 전)과 예상 출국수속·입국심사 대기까지 · 아래 칸에서 공항 코드를 직접 넣어 조회도 돼요 | 🐝 위젯 미니 번역 팝업 안에서 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 눌러 언어를 바로 바꾸고 ⇄ 로 맞바꿀 수 있어요 · 아래 📸 카메라 번역 버튼으로 앱을 열지 않고 바로 카메라 번역 | 🫧 플로팅 아이콘을 꾹 눌러 끄면 화면을 옮겼다 돌아와도 다시 살아나지 않아요 (앱에서 직접 켜면 다시 떠요)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 업데이트</b><span class="ntx">🐝 PRO 플로팅 토글을 맨 위 공지(📢) 바로 앞으로 — 번역기 첫 화면 왼쪽 아래에 떠 있던 동그란 버튼을 헤더로 옮기고, 다른 앱 위에 뜨는 플로팅 아이콘과 같은 벌 모양 PRO 동그라미로 바꿨어요 · 누를 때마다 켜짐/꺼짐 (켜짐 노란색 · 꺼짐 회색) · 🧳 여행 비서는 오른쪽으로 밀었을 때만 닫혀요(아래로 밀어 닫기 제거) · 비서 맨 위에 🎥 라이브 · 🛫 공항 혼잡도 · 🪪 입국심사 한꺼번에 보기를 큰 카드로 나란히, 나머지 버튼은 빈 칸 없이 2×2 로 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v178 업데이트</b><span class="ntx">📷 카메라·앨범 번역을 번역기 첫 화면(자주 쓰는 말 위)으로 · 사진 위에 원문 자리 그대로 번역을 얹고 💾 저장 | 왼쪽 책갈피(대화·대중교통)는 번역 결과 옆으로 · 오른쪽 비서 책갈피는 얇게 잡아서 왼쪽으로 밀어 열기 · 열린 창은 좌우로 밀면 닫힘 | 핸드폰 뒤로 가기로 창만 닫기(앱은 안 꺼짐) | ⛈️ 비 예보 30분 전에 뜨고 비가 오면 사라지는 아이콘 · 누르면 🏨 호텔로 / 🍽️ 식당 카페로 | 🫧 플로팅 대기 아이콘 PRO · 첫 화면에서 켜고 끄기 · 자동 대화 모드에서 지금 차례 언어 버튼 두근두근</span></div><div class="ncard"><b class="nttl">✨ June bee v177 업데이트</b><span class="ntx">🎙️ 자동 대화 모드 — 무음 5초마다 나던 비프음 제거 · 5분 동안 말이 없으면 자동으로 꺼짐 · 여행비서·설정·낙서장·다른 앱으로 가면 멈추고 돌아오면 다시 켜짐 | 🎤 누르고 말하기는 손을 떼면 바로 꺼짐(짧게 탭해도 안 남음) | 🔊 읽어 준 목소리를 마이크가 다시 먹어 두 번 말하던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v176 업데이트</b><span class="ntx">🛂 입국심사 사이트를 앱 안에서 열고 QR·PDF·화면을 자동 저장 · 🎫 항공권·🏨 숙소 입력칸은 ▾ 직접 입력으로 접기 · 📋 숙소 등록 안에서 호텔명·주소·전화 한 번에 복사 · 🍽️ 메뉴판·💸 바가지 판독기를 여행비서 맨 위로 · ✈️ 공항 혼잡도 아이콘 · 여행비서 버튼 카드 디자인</span></div><div class="ncard"><b class="nttl">✨ June bee v175 업데이트</b><span class="ntx">🔄 설정에서 시작 화면 전환(PRO) — 🎙️ 번역기 기본 ↔ 🧳 여행비서 기본 · 여행비서 화면의 🎙️ 번역기로 버튼 · 왼쪽 스와이프로도 번역기로 돌아와요</span></div><div class="ncard"><b class="nttl">✨ June bee v174 업데이트</b><span class="ntx">🧭 여행비서 첫 줄~4번 아이콘 정리 — ① 🪪 입국심사 한꺼번에 보기 ② 🛂 입국심사(전자입국신고서 사이트 + QR·문서 올리기) ③ 🏨 숙소·항공권(항공권 등록 · 일자별 숙소 등록) ④ 🚇 숙소 막차 | 🍽️ 주변 맛집 · 뷰어를 열면 빠진 서류를 알려 줘요</span></div><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선·거리·시간을 지도에 바로 · 🔒 서류 금고는 여권만(AI가 여권 정보 자동 인식) · 🛂 입국신고서 안 일자별 호텔(1·2·3일차 기본) · 🎫 종이 항공권 촬영 / E-티켓 불러오기</span></div><div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div class="ncard"><b class="nttl">✨ June bee v196 update</b><span class="ntx">🎙️ Voice, reading (TTS) and the mic are back to yesterday’s v184 exactly — the voice-only changes in v185–v195 were what broke the mic and the reading. Every v185–v194 feature (travel assistant, menu, hotel, last train, QR, camera) is still here | 🏨 Saving a hotel no longer jumps to the next day — save on Day 1 and you stay on Day 1 with the hotel you just added (Day 2 stays on Day 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 update</b><span class="ntx">🔇 The sound no longer mutes and comes back — the translator never touches the media volume, so the music or video you are playing never cuts out or fades | 🎤 Hold to talk · 🔒 Keep listening — even if you tap during or right after a reading, the mic waits 1.1 s before it opens, so it never picks up the speaker again · the rule that the mic never opens while the app is reading stays the same</span></div><b class="nttl">✨ June bee v194 update</b><span class="ntx">🫧 On first launch the app asks once for the ‘display over other apps’ permission (Allow / Later) | 📱 Top and bottom spacing — the whole screen now sits inside the safe area, so a window’s close button is never hidden behind the status bar or the 3-button navigation bar | 🚇 Last train — when the free map cannot find the hotel, the AI estimates the real address and approximate coordinates, and ✏️ Change destination lets you search it yourself · 🗺️ Open in Google Maps | 🛂 e-arrival QR — if a QR code is mixed into a saved document, just the QR is cropped into a clean square so you can tap it and show it large at immigration | 🏨 Today’s hotel — hotel photos in a compact 3–4 tile row · tap a tile for copy address · taxi · map · last train · change photo · long-press to set it as today’s hotel (blue border) | 🎙️ Auto dialog’s “beep-beep” — Samsung’s late start chime and the 5–9 s end chime are silent too: the media volume stays muted for the whole listening turn | 🔊 If a sentence the app just read comes back through the mic it is dropped — even a sound-alike (“write” heard as “right”) when the words overlap, and Samsung’s late results (up to 6 s) are caught too</span></div><div class="ncard"><b class="nttl">✨ June bee v193 update</b><span class="ntx">🍽️ Menu — the local currency is now read from the menu’s own script (a Thai menu no longer converts as KRW) · menus are no longer cut off at 5-6 items (answer length 2048 · read every line) · quick add for 💧 water · 🥤 drink · 🍺 beer · 🧊 ice · ✅ Order opens a full-screen order sheet in the local language | 🧾 Photograph the receipt to compare it with your order → add it to spending → 💸 rip-off check, all in one flow · the camera shot is protected so it never gets lost | 💰 Spending is grouped by date with a daily subtotal and a grand total | 📷 Every photo AI shows a green progress ring, and says “Please add the photo again” when it cannot read it (7 languages) | 💾 A big button to save the translated photo to your gallery | 🏨 Saving a hotel moves you to the next day, with 📋 Same as yesterday · the hotel price goes into spending · the hotel name is shown large | 🚕 🏨 Back to the hotel in the taxi screen | 🛂 Register and check your ticket inside the e-arrival screen · once a QR is saved the upload area folds away and the preview opens full screen when tapped | 🏨 Hotel · ticket opens with the hotel first (the ticket is folded) · the passport screen has half-width shortcuts to the docs and to the hotel</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 update</b><span class="ntx">🎙️ fixed the mic turning on and off in auto dialog with ‘beep-beep’ chimes non-stop (silence is now judged as a long listen — the on-screen wait timer ends each sentence) · 🔒 tapping keep-listening no longer glues the previous sentence in front of your new words (‘기원 여기’) · 🔊 tapping the mic while a sentence is being read no longer types the tail of that reading (‘I love’) into the box</span></div><div class="ncard"><b class="nttl">✨ June bee v191 update</b><span class="ntx">🎙️ If you open the travel assistant with auto dialog on, it now turns off right away and the mic and beeps stop with it · 🔇 fixed the sound muting and unmuting over and over in auto dialog (the volume is no longer touched)</span></div><b class="nttl">✨ June bee v185 update</b><span class="ntx">🛫 Airport queues — with your saved ticket (outbound or return) or a flight number, two cards show <b>departure airport (outbound)</b> and <b>arrival airport (inbound)</b> traffic counted from flights arriving or leaving within ±30 min and ±1 hour (🟢 quiet · 🟡 moderate · 🔴 busy) · plus the recommended time to reach the airport (2, 2.5 or 3 hours before) and the expected security or immigration wait · you can also type any airport code below | 🐝 In the widget mini popup, tap 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ to change languages right there and ⇄ to swap · the 📸 camera translation button opens camera translation without the full app | 🫧 If you turn the floating bubble off by long-pressing it, it no longer comes back when you switch screens (turn it on in the app to bring it back)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 update</b><span class="ntx">🐝 The PRO floating toggle now sits at the top right before the notice 📢 — the round button that floated at the bottom left of the translator moved to the header and became a bee PRO circle like the bubble icon · tap to turn it on and off (yellow = on, gray = off) · the travel assistant now closes only when you swipe it to the right · its top row holds 🎥 live, 🛫 airport queues and 🪪 all entry docs as big cards, with the rest in tidy 2×2 groups</span></div><div class="ncard"><b class="nttl">✨ June bee v178 update</b><span class="ntx">📷 Camera and album translation moved to the first screen of the translator (above your phrases) · the translation is drawn in place on the photo with 💾 save | the left tabs (chat · transit) sit beside the result card, the thin assistant tab opens by dragging left, and every open page closes with a left or right swipe | the phone back button now closes the open page instead of the app | ⛈️ rain icon shows 30 minutes before rain and disappears when it starts · tap it for 🏨 To the hotel / 🍽️ Food or café | 🫧 floating bubble with PRO · on/off on the first screen · the language button of the current turn beats in auto dialog</span></div><div class="ncard"><b class="nttl">✨ June bee v177 update</b><span class="ntx">🎙️ Auto dialog — the beep every 5 quiet seconds is gone · turns itself off after 5 quiet minutes · pauses when you open the assistant, settings, notepad or another app and comes back when you return | 🎤 push to talk now always stops the moment you lift your finger (short taps no longer stay on) | 🔊 the mic no longer picks up its own reading and says everything twice</span></div><div class="ncard"><b class="nttl">✨ June bee v176 update</b><span class="ntx">🛂 Entry sites open inside the app and QR · PDF · screen captures are saved for you · 🎫 ticket and 🏨 hotel typing fields fold behind ▾ · 📋 copy hotel name, address and phone right inside the hotel card · 🍽️ menu photo and 💸 rip-off checker moved to the top of the assistant · ✈️ airport queue icon · softer card design for the assistant buttons</span></div><div class="ncard"><b class="nttl">✨ June bee v175 update</b><span class="ntx">🔄 Start screen switch in Settings (PRO) — 🎙️ Translator default ↔ 🧳 Travel assistant default · a 🎙️ To translator button on the assistant screen · swipe left to return to the translator</span></div><div class="ncard"><b class="nttl">✨ June bee v174 update</b><span class="ntx">🧭 Travel assistant first 4 icons — ① 🪪 All entry docs at once ② 🛂 Immigration (e-arrival sites + QR/doc upload) ③ 🏨 Hotel · ticket (ticket and day-by-day hotel registration) ④ 🚇 Last train | 🍽️ Nearby food · the full-screen viewer now tells you which documents are missing</span></div><b class="nttl">✨ June bee v173 update</b><span class="ntx">🚕 Taxi map — the route from today GPS path to the destination with distance and time on the map · 🔒 vault now holds only the passport (AI reads its details) · 🛂 hotels by day moved into the arrival card (day 1·2·3 by default) · 🎫 paper ticket photo or E-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div class="ncard"><b class="nttl">✨ June bee v196 更新</b><span class="ntx">🎙️ 音声・読み上げ（TTS）・マイクを昨日の v184 にそのまま戻しました — v185〜v195 で音声だけに加えた変更がマイクと読み上げの問題を起こしていました。旅行アシスタント・メニュー・宿・終電・QR・カメラなど v185〜v194 の機能はすべてそのままです | 🏨 宿を保存すると次の日タブへ移っていたのを修正 — 1日目で保存すれば1日目にそのまま残り、いま入れた宿が表示されます（2日目の登録も2日目に残ります）</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 更新</b><span class="ntx">🔇 音がミュートされたり戻ったりしなくなりました — 翻訳アプリがメディアの音量に一切触れないので、聞いていた音楽・動画が途切れたり小さくなったりしません | 🎤 押して話す · 🔒 聞きっぱなし — 読み上げ中や読み上げ直後に押しても 1.1 秒待ってからマイクを開くので、スピーカーの音を拾い直しません · 読み上げ中は絶対にマイクを開かない決まりはそのままです</span></div><b class="nttl">✨ June bee v194 更新</b><span class="ntx">🫧 アプリを初めて起動したときに「他のアプリの上に表示」権限を一度だけ尋ねます（許可する／後で） | 📱 上下の余白 — ステータスバーや3ボタンのナビゲーションバーにウィンドウの閉じるボタンが隠れないよう、画面全体を安全な領域に収めました | 🚇 宿の終電 — 無料地図で宿の位置が見つからないときは AI が実際の住所・おおよその座標を推定して計算し、✏️ 目的地を変更 で直接検索・変更 · 🗺️ Google マップで見る | 🛂 電子入国QR — 書類に QR が混ざっているときは QR だけを正方形に切り抜いて保存し、入国審査でタップすると大きく表示できます | 🏨 今日の宿 — 宿の写真を3〜4枚のタイルで並べ、タップで住所コピー・タクシー・地図・終電・写真変更、長押しでその宿が今日の宿に（青い枠） | 🎙️ 自動会話モードの「ピピッ」 — サムスンが遅れて鳴らす開始音と5〜9秒の終了音も聞こえないよう、聞いている間ずっと無音にします | 🔊 読み上げた文がマイクに戻ってきたら捨てます — 発音だけ似た場合（“write”→“right”）も単語が重なればエコーとみなし、サムスンのように結果が遅く（6秒まで）来ても捕まえます</span></div><div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ メニュー — 写真の文字から現地通貨を判断して計算します（タイのメニューがウォンで計算されていたのを修正） · メニューが5〜6品で切れていたのを修正（回答長2048・全部読む） · 💧 水 · 🥤 飲み物 · 🍺 ビール · 🧊 氷のクイック追加 · ✅ 注文するで現地語の注文書を全画面表示 | 🧾 レシートを撮ると注文メニューと照合 → 支出に合算 → 💸 ぼったくり判定まで一度に · カメラ写真が失われないよう保護 | 💰 支出は日付ごとにまとめ、日別合計と合計支出 | 📷 写真AIごとに緑の進行リング＋読めないときは「もう一度写真を入れてください」（7か国語） | 💾 翻訳写真を保存するボタンを大きく | 🏨 宿を保存すると次の日タブへ · 📋 前日と同じ宿 · 宿の価格も支出へ · ホテル名は大きく | 🚕 タクシーの🏨 ホテルへ戻る | 🛂 電子入国申告の中で航空券の登録・確認 · QRが保存されるとアップロード欄は折りたたみ、プレビューはタップで拡大 | 🏨 宿・航空券は開くと宿が先（航空券は折りたたみ） · パスポート画面は書類／宿への半々ショートカット</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 自動会話モードでマイクがオンオフを繰り返し「ピピッ」という音が鳴り続ける問題を修正（無音の判定を長い聞き取りに — 文の終わりは画面の待ち時間タイマーが決めます） · 🔒 聞きっぱなしを押した直後に前の文が新しい言葉の前についていた問題を修正（‘기원 여기’） · 🔊 読み上げ中にマイクを押すと読み上げの尻尾（‘I love’）が入力欄に入っていた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 修复自动对话模式中麦克风反复开关、「滴滴」提示音不停的问题（把静音判定改为长时间聆听 — 句子结束由画面的等待计时器决定） · 🔒 点按保持聆听后上一句会粘在新话前面（‘기원 여기’）的问题已修复 · 🔊 朗读中点麦克风会把朗读的尾音（‘I love’）写进输入框的问题已修复</span></div><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 自動会話モードを入れたまま旅行アシスタントへ移ると自動でオフになり、マイクとビープ音も一緒に止まります · 🔇 自動会話モードで音がミュートされたり戻ったりを繰り返していた問題を修正（音量には触れません）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO フローティング切り替えを上部のお知らせ(📢)のすぐ隣へ — 翻訳の最初の画面の左下に浮いていた丸ボタンをヘッダーへ移し、フローティングアイコンと同じ蜂の PRO 丸にしました · 押すたびにオン/オフ（オンは黄色・オフはグレー） · 旅行アシスタントは右へスワイプしたときだけ閉じます · アシスタントの一番上に 🎥 ライブ・🛫 空港混雑・🪪 入国審査を大きなカードで並べ、残りは 2×2 に整理</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 カメラ・アルバム翻訳を翻訳の最初の画面（よく使う言葉の上）へ · 写真の元の位置にそのまま翻訳をのせて 💾 保存 | 左タブ（会話・公共交通）は結果カードの横へ、右の薄い助手タブはつかんで左へスライドで開く、開いた画面は左右スワイプで閉じる | スマホの戻るボタンは画面だけ閉じる（アプリは終了しない） | ⛈️ 雨の30分前に出て雨が降り始めると消えるアイコン · 押すと 🏨 ホテルへ / 🍽️ 食事・カフェへ | 🫧 フローティングアイコン PRO · 最初の画面でオン/オフ · 自動会話モードでは今の番の言語ボタンが鼓動</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自動会話モード — 無音5秒ごとに出ていたビープ音をなくしました · 5分話さないと自動でオフ · 旅行アシスタント・設定・落書き帳・他のアプリに移ると止まり、戻るとまたオン | 🎤 押して話すは指を離すと必ず止まります（短いタップでも残りません） | 🔊 読み上げた声をマイクが拾って二度話していた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入国審査サイトをアプリ内で開き、QR・PDF・画面を自動保存 · 🎫 航空券・🏨 宿の入力欄は ▾ で折りたたみ · 📋 宿カード内でホテル名・住所・電話をコピー · 🍽️ メニュー撮影と 💸 ぼったくり判定を旅行アシスタントの一番上へ · ✈️ 空港混雑アイコン · アシスタントのボタンをカードデザインに</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 設定で起動画面を切り替え（PRO）— 🎙️ 翻訳を既定 ↔ 🧳 旅行アシスタントを既定 · アシスタント画面の 🎙️ 翻訳へボタン · 左スワイプでも翻訳へ戻れます</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行アシスタントの最初の4アイコンを整理 — ① 🪪 入国審査をまとめて見る ② 🛂 入国審査（電子入国カードサイト + QR・書類アップロード） ③ 🏨 宿・航空券（航空券登録・日別の宿登録） ④ 🚇 宿の終電 | 🍽️ 近くのグルメ · ビューアに足りない書類を知らせます</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 タクシーの地図 — 今日の足取りから目的地までの経路線・距離・時間を地図に表示 · 🔒 書類金庫はパスポートだけ（AIが情報を読み取り） · 🛂 日別ホテルは入国カード内へ（1・2・3日目が基本） · 🎫 紙の航空券撮影／Eチケット読み込み</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div class="ncard"><b class="nttl">✨ June bee v196 更新</b><span class="ntx">🎙️ 语音、朗读（TTS）和麦克风已完全恢复到昨天的 v184 — v185~v195 中只改语音部分的做法导致了麦克风和朗读问题。旅行助手、菜单、住宿、末班车、QR、相机等 v185~v194 功能全部保留 | 🏨 修复保存住宿后跳到下一天的问题 — 在第1天保存就停在第1天，能看到刚添加的住宿（第2天登记也停在第2天）</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 更新</b><span class="ntx">🔇 声音不再被静音又恢复 — 翻译应用完全不碰媒体音量，所以在听的音乐、视频不会中断或变小 | 🎤 按住说话 · 🔒 保持聆听 — 即使在朗读中或刚读完时按下，也会等 1.1 秒再打开麦克风，不会再听到扬声器的声音 · 朗读期间绝不打开麦克风的规则保持不变</span></div><b class="nttl">✨ June bee v194 更新</b><span class="ntx">🫧 首次启动时会询问一次「显示在其他应用上层」权限（去允许／以后） | 📱 上下留白 — 整个画面现在都放在安全区域内，窗口的关闭按钮不再被状态栏或三键导航栏遮住 | 🚇 酒店末班车 — 免费地图找不到酒店位置时，AI 会推断真实地址和大致坐标来计算，并可用 ✏️ 更改目的地 自行搜索 · 🗺️ 在谷歌地图中查看 | 🛂 电子入境 QR — 文件里混有 QR 时只把 QR 裁成正方形单独保存，在入境审查处点一下即可放大 | 🏨 今日酒店 — 酒店照片以3~4格小图排列，点一下可复制地址·打车·地图·末班车·换照片，长按即设为今日酒店（蓝色边框） | 🎙️ 自动对话模式的「滴滴」— 连三星延迟响起的开始音和5~9秒的结束音也不再响：聆听期间一直保持静音 | 🔊 刚读过的话又被麦克风听到就丢弃 — 连发音相近（“write”听成“right”）只要单词重合也算回声，三星那样结果来得晚（6秒内）也能抓到</span></div><div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ 菜单 — 根据照片里的文字判断当地货币再计算（泰文菜单不再按韩元计算） · 修复菜单只出5~6道就截断的问题（回答长度2048 · 全部读取） · 💧 水 · 🥤 饮料 · 🍺 啤酒 · 🧊 冰块快速添加 · ✅ 点单后全屏显示当地语言的点单页 | 🧾 拍小票即可与本单菜单对照 → 自动记入支出 → 💸 宰客判断一次完成 · 保护相机拍摄的照片不丢失 | 💰 支出按日期分组，显示每日小计和总计 | 📷 每个照片AI都有绿色进度环，读不出时提示「请重新放入照片」（7种语言） | 💾 保存翻译照片的按钮放大 | 🏨 保存住宿后自动跳到下一天 · 📋 与前一天相同 · 住宿价格也记入支出 · 酒店名放大显示 | 🚕 出租车界面的🏨 回酒店 | 🛂 电子入境申报内登记·查看机票 · QR保存后上传区自动收起，预览点击放大 | 🏨 住宿·机票打开时住宿在前（机票折叠） · 护照界面有文件／住宿半宽快捷键</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 开着自动对话模式进入旅行助手时，现在会立刻关闭，麦克风和提示音也一起停止 · 🔇 修复自动对话模式中声音反复静音又恢复的问题（不再改动音量）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO 悬浮开关移到顶部通知(📢)旁边 — 翻译首页左下角浮着的圆形按钮移到顶栏，改成与悬浮图标相同的蜜蜂 PRO 圆形 · 点一下开、再点一下关（开为黄色 · 关为灰色） · 旅行助手只在向右滑动时关闭 · 助手顶部将 🎥 直播、🛫 机场拥堵、🪪 入境文件并排成大卡片，其余按钮整理为 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 相机·相册翻译移到翻译首页（常用语上方）· 在原文字位置直接叠上译文并可 💾 保存 | 左侧标签（对话·公共交通）移到结果卡片旁，右侧细助手标签需按住向左滑动打开，打开的页面左右滑动即可关闭 | 手机返回键只关掉打开的页面（不会退出应用）| ⛈️ 下雨前30分钟出现、开始下雨就消失的图标 · 点击可选 🏨 去酒店 / 🍽️ 去餐厅或咖啡店 | 🫧 悬浮图标 PRO · 首页可开关 · 自动对话模式中当前轮到的语言按钮会跳动</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自动对话模式 — 去掉每5秒静音后出现的提示音 · 5分钟没说话自动关闭 · 进入旅行助手、设置、记事板或其他应用时暂停，回来后自动开启 | 🎤 按住说话松手就停（轻点也不会一直开着） | 🔊 修复麦克风把读出的声音再听一遍、说两遍的问题</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入境网站应用内打开，QR·PDF·画面自动保存 · 🎫 机票·🏨 住宿输入栏用 ▾ 折叠 · 📋 住宿卡片内一键复制酒店名·地址·电话 · 🍽️ 拍菜单与 💸 宰客判断移到旅行助手最上方 · ✈️ 机场拥堵图标 · 助手按钮改为卡片设计</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 在设置中切换启动画面（PRO）— 🎙️ 翻译为主屏 ↔ 🧳 旅行助手为主屏 · 旅行助手画面的 🎙️ 去翻译按钮 · 左滑也能回到翻译</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行助手首行至第4格图标整理 — ① 🪪 一次看全部入境文件 ② 🛂 入境审查（电子入境卡网站 + 上传QR/文件） ③ 🏨 酒店·机票（登记机票·按天酒店） ④ 🚇 回酒店末班车 | 🍽️ 附近美食 · 打开查看器会提示缺少的文件</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 出租车地图 — 按今天的路线画出到目的地的路线、距离和时间 · 🔒 证件保险箱只留护照（AI 读取护照信息） · 🛂 按天酒店移入入境卡（默认第1·2·3天） · 🎫 拍纸质机票／导入电子票</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div class="ncard"><b class="nttl">✨ June bee v196 อัปเดต</b><span class="ntx">🎙️ เสียง การอ่านออกเสียง (TTS) และไมค์กลับไปเป็น v184 ของเมื่อวานแบบเป๊ะๆ — การแก้เฉพาะฝั่งเสียงใน v185~v195 นั่นเองที่ทำให้ไมค์และการอ่านมีปัญหา ฟีเจอร์ v185~v194 ทั้งผู้ช่วยท่องเที่ยว เมนู ที่พัก รถเที่ยวสุดท้าย QR กล้อง ยังอยู่ครบ | 🏨 แก้การบันทึกที่พักแล้วข้ามไปวันถัดไป — บันทึกในวันที่ 1 ก็อยู่วันที่ 1 และเห็นที่พักที่เพิ่งใส่ (วันที่ 2 ก็อยู่วันที่ 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 อัปเดต</b><span class="ntx">🔇 เสียงไม่ถูกปิดแล้วเปิดอีกต่อไป — แอปแปลไม่แตะระดับเสียงของสื่อเลย เพลงหรือวิดีโอที่ฟังอยู่จึงไม่ขาดหรือเบาลง | 🎤 กดค้างพูด · 🔒 ฟังค้าง — แม้จะกดระหว่างหรือหลังการอ่านทันที ไมค์จะรอ 1.1 วินาทีก่อนเปิด จึงไม่รับเสียงจากลำโพงซ้ำ · กฎที่ว่าไมค์จะไม่เปิดระหว่างการอ่านยังเหมือนเดิม</span></div><b class="nttl">✨ June bee v194 อัปเดต</b><span class="ntx">🫧 เปิดแอปครั้งแรกจะถามสิทธิ์ ‘แสดงเหนือแอปอื่น’ หนึ่งครั้ง (ไปอนุญาต / ภายหลัง) | 📱 ระยะขอบบน-ล่าง — ทั้งหน้าจออยู่ในพื้นที่ปลอดภัยแล้ว ปุ่มปิดของหน้าต่างจึงไม่ถูกซ่อนใต้แถบสถานะหรือแถบนำทางแบบ 3 ปุ่ม | 🚇 รถเที่ยวสุดท้าย — ถ้าแผนที่ฟรีหาที่พักไม่เจอ AI จะประมาณที่อยู่จริงและพิกัดคร่าวๆ ให้ และ ✏️ เปลี่ยนปลายทาง เพื่อค้นหาเอง · 🗺️ เปิดใน Google Maps | 🛂 QR เข้าเมือง — ถ้าในเอกสารมี QR ปนอยู่ จะตัดเฉพาะ QR เป็นสี่เหลี่ยมจัตุรัสเก็บไว้ แตะเพื่อดูเต็มจอได้ที่ด่านตรวจคนเข้าเมือง | 🏨 ที่พักวันนี้ — รูปที่พักเรียงเป็นช่อง 3~4 ช่อง แตะเพื่อคัดลอกที่อยู่ · เรียกแท็กซี่ · แผนที่ · รถเที่ยวสุดท้าย · เปลี่ยนรูป กดค้างเพื่อตั้งเป็นที่พักวันนี้ (ขอบสีฟ้า) | 🎙️ เสียง ‘ติ๊ดติ๊ด’ ของโหมดสนทนาอัตโนมัติ — ทั้งเสียงเริ่มที่ซัมซุงเล่นช้าและเสียงจบที่ 5~9 วินาที เงียบไปด้วย เพราะปิดเสียงตลอดช่วงที่ฟัง | 🔊 ถ้าประโยคที่อ่านไปแล้วเด้งกลับเข้าไมค์จะทิ้ง — แม้ฟังคล้ายกัน (“write”→“right”) ถ้าคำซ้ำกันก็ถือเป็นเสียงสะท้อน และผลที่มาช้า (ถึง 6 วินาที) แบบซัมซุงก็จับได้</span></div><div class="ncard"><b class="nttl">✨ June bee v193 อัปเดต</b><span class="ntx">🍽️ เมนู — อ่านสกุลเงินท้องถิ่นจากตัวอักษรในรูปก่อนคำนวณ (เมนูไทยไม่ถูกคิดเป็นวอนอีกแล้ว) · แก้เมนูที่ถูกตัดเหลือ 5-6 รายการ (ความยาวคำตอบ 2048 · อ่านทั้งหมด) · เพิ่มเร็ว 💧 น้ำ · 🥤 เครื่องดื่ม · 🍺 เบียร์ · 🧊 น้ำแข็ง · ✅ สั่งเลย เปิดใบสั่งภาษาท้องถิ่นเต็มจอ | 🧾 ถ่ายใบเสร็จแล้วเทียบกับเมนูที่สั่ง → เข้าบันทึกการใช้จ่าย → 💸 ตรวจราคาโดนโก่ง ในครั้งเดียว · ป้องกันรูปจากกล้องไม่ให้หาย | 💰 บันทึกการใช้จ่ายแยกตามวันที่ พร้อมยอดรวมรายวันและยอดรวมทั้งหมด | 📷 AI อ่านรูปทุกตัวมีวงแหวนเขียว และบอก “กรุณาใส่รูปอีกครั้ง” เมื่ออ่านไม่ได้ (7 ภาษา) | 💾 ปุ่มบันทึกรูปแปลลงอัลบั้มใหญ่ขึ้น | 🏨 บันทึกที่พักแล้วข้ามไปวันที่ถัดไป · 📋 เหมือนเมื่อวาน · ราคาที่พักเข้าบันทึกการใช้จ่าย · ชื่อโรงแรมตัวใหญ่ | 🚕 ปุ่ม 🏨 กลับไปโรงแรมในหน้าแท็กซี่ | 🛂 ลงทะเบียน·ตรวจตั๋วเครื่องบินได้ในหน้าตรวจคนเข้าเมือง · พอเซฟ QR แล้วช่องอัปโหลดจะพับเก็บ กดรูปย่อเพื่อดูเต็มจอ | 🏨 หน้า ที่พัก · ตั๋ว เปิดมาเห็นที่พักก่อน (ตั๋วพับอยู่) · หน้าพาสปอร์ตมีปุ่มทางลัดครึ่งความกว้าง</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 อัปเดต</b><span class="ntx">🎙️ แก้ปัญหาไมค์เปิดปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติพร้อมเสียง ‘ติ๊ดติ๊ด’ ไม่หยุด (ตัดสินความเงียบแบบฟังยาว — จบประโยคด้วยตัวจับเวลารอของหน้าจอ) · 🔒 กดฟังค้างแล้วประโยคเก่าไปต่อหน้าคำใหม่อีกแล้ว (‘기원 여기’) · 🔊 กดไมค์ระหว่างอ่านออกเสียงแล้วหางเสียงที่อ่าน (‘I love’) ถูกพิมพ์ลงช่องแก้ไขแล้ว</span></div><div class="ncard"><b class="nttl">✨ June bee v191 อัปเดต</b><span class="ntx">🎙️ เปิดโหมดสนทนาอัตโนมัติแล้วเข้าผู้ช่วยท่องเที่ยว ตอนนี้จะปดให้เองทันที พร้อมไมค์และเสียงปี๊บที่หยุดตาม · 🔇 แก้เสียงที่ปิดแล้วเปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติ (ไม่แตะระดับเสียงแล้ว)</span></div><b class="nttl">✨ June bee v180 อัปเดต</b><span class="ntx">🐝 ปุ่มสลับ PRO ไอคอนลอยย้ายไปข้างการแจ้งเตือน (📢) ด้านบน — ปุ่มวงกลมที่ลอยอยู่มุมล่างซ้ายของหน้าแรกย้ายขึ้นหัวแอปและเป็นวงกลมผึ้ง PRO เหมือนไอคอนลอย · แตะเพื่อเปิด/ปิด (เปิดสีเหลือง · ปิดสีเทา) · ผู้ช่วยท่องเที่ยวปิดเมื่อปัดไปทางขวาเท่านั้น · ด้านบนของผู้ช่วยมี 🎥 ไลฟ์ · 🛫 ความแออัดสนามบิน · 🪪 เอกสารเข้าเมือง เป็นการ์ดใหญ่เรียงกัน ที่เหลือจัดเป็น 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 อัปเดต</b><span class="ntx">📷 ย้ายการแปลด้วยกล้องและอัลบั้มมาที่หน้าแรกของTranslator (เหนือประโยคใช้บ่อย) · วางคำแปลทับตำแหน่งเดิมบนรูปและ 💾 บันทึกได้ | แท็บซ้าย (สนทนา · ขนส่ง) ย้ายไปข้างการ์ดผลลัพธ์ แท็บผู้ช่วยด้านขวาบาง ๆ ต้องจับลากไปทางซ้ายจึงเปิด และหน้าที่เปิดอยู่ปัดซ้ายขวาเพื่อปิดได้ | ปุ่มย้อนกลับของมือถือปิดเฉพาะหน้าที่เปิดอยู่ (ไม่ปิดแอป) | ⛈️ ไอคอนฝนขึ้นก่อนฝนตก 30 นาทีและหายเมื่อฝนเริ่ม · แตะเพื่อเลือก 🏨 ไปโรงแรม / 🍽️ ไปร้านอาหารหรือคาเฟ่ | 🫧 ไอคอนลอย PRO · เปิดปิดได้ที่หน้าแรก · ในโหมดสนทนาอัตโนมัติปุ่มภาษาของตาจะเต้น</span></div><div class="ncard"><b class="nttl">✨ June bee v177 อัปเดต</b><span class="ntx">🎙️ โหมดสนทนาอัตโนมัติ — ไม่มีเสียงปี๊บทุก 5 วินาทีแล้ว · เงียบ 5 นาทีจะปิดเอง · ไปหน้าผู้ช่วย ตั้งค่า สมุดขีดเขียน หรือแอปอื่นจะหยุด แล้วกลับมาเปิดเองเมื่อกลับมา | 🎤 กดค้างพูด ปล่อยนิ้วแล้วหยุดทันที (แตะสั้นๆ ก็ไม่ค้าง) | 🔊 แก้ปัญหาไมค์รับเสียงที่อ่านออกลำโพงแล้วพูดซ้ำสองครั้ง</span></div><div class="ncard"><b class="nttl">✨ June bee v176 อัปเดต</b><span class="ntx">🛂 เปิดเว็บไซต์ตรวจคนเข้าเมืองในแอป พร้อมบันทึก QR · PDF · ภาพหน้าจออัตโนมัติ · 🎫 ช่องกรอกตั๋วและ 🏨 ที่พักพับด้วย ▾ · 📋 คัดลอกชื่อ ที่อยู่ เบอร์โทรในบัตรที่พัก · 🍽️ ถ่ายเมนูและ 💸 ตรวจราคาโดนโก่งขึ้นบนสุดของผู้ช่วย · ✈️ ไอคอนสนามบิน · ปรับปุ่มของผู้ช่วยเป็นดีไซน์การ์ด</span></div><div class="ncard"><b class="nttl">✨ June bee v175 อัปเดต</b><span class="ntx">🔄 สลับหน้าเริ่มต้นในตั้งค่า (PRO) — 🎙️ หน้าแปลเป็นค่าเริ่มต้น ↔ 🧳 ผู้ช่วยท่องเที่ยวเป็นค่าเริ่มต้น · ปุ่ม 🎙️ ไปหน้าแปล ในหน้าผู้ช่วย · ปัดซ้ายก็กลับไปหน้าแปลได้</span></div><div class="ncard"><b class="nttl">✨ June bee v174 อัปเดต</b><span class="ntx">🧭 จัดไอคอนแถวแรกถึงช่องที่ 4 ของผู้ช่วยท่องเที่ยว — ① 🪪 ดูเอกสารเข้าเมืองทั้งหมด ② 🛂 ตรวจคนเข้าเมือง (เว็บไซต์บัตรขาเข้าอิเล็กทรอนิกส์ + อัปโหลด QR/เอกสาร) ③ 🏨 ที่พัก · ตั๋วเครื่องบิน (ลงทะเบียนตั๋ว · ที่พักรายวัน) ④ 🚇 รถไฟขากลับ | 🍽️ ร้านอร่อยใกล้ๆ · เปิดตัวดูเอกสารแล้วจะแจ้งเอกสารที่ยังขาด</span></div><b class="nttl">✨ June bee v173 อัปเดต</b><span class="ntx">🚕 แผนที่แท็กซี่ — ลากเส้นทางจากเส้นทางวันนี้ถึงปลายทาง พร้อมระยะทางและเวลา · 🔒 ตู้เซฟเหลือแค่พาสปอร์ต (AI อ่านข้อมูลให้) · 🛂 โรงแรมรายวันย้ายไปในบัตรขาเข้า (วันที่ 1·2·3 เป็นค่าเริ่มต้น) · 🎫 ถ่ายตั๋วกระดาษ / เลือกอีทิกเก็ต</span></div><div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div class="ncard"><b class="nttl">✨ June bee v196 cập nhật</b><span class="ntx">🎙️ Giọng nói, đọc (TTS) và mic đã trở lại đúng bản v184 của hôm qua — chính những thay đổi chỉ ở phần giọng trong v185~v195 đã làm mic và phần đọc gặp lỗi. Mọi tính năng v185~v194 (trợ lý du lịch, thực đơn, khách sạn, chuyến cuối, QR, camera) vẫn còn nguyên | 🏨 Sửa lỗi lưu khách sạn là nhảy sang ngày kế — lưu ở Ngày 1 thì vẫn ở Ngày 1 và thấy khách sạn vừa nhập (Ngày 2 cũng ở lại Ngày 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 cập nhật</b><span class="ntx">🔇 Âm thanh không còn bị tắt rồi bật lại — ứng dụng dịch không đụng đến âm lượng media, nên nhạc hay video đang nghe không bị ngắt hay nhỏ đi | 🎤 Nhấn giữ để nói · 🔒 Giữ nghe — dù nhấn ngay trong lúc đọc hay vừa đọc xong, mic cũng chờ 1,1 giây rồi mới mở nên không thu lại tiếng loa · quy tắc không mở mic trong lúc đọc vẫn giữ nguyên</span></div><b class="nttl">✨ June bee v194 cập nhật</b><span class="ntx">🫧 Lần đầu mở ứng dụng sẽ hỏi một lần quyền ‘hiển thị trên ứng dụng khác’ (Đi cấp quyền / Để sau) | 📱 Lề trên-dưới — toàn bộ màn hình nằm trong vùng an toàn nên nút đóng của cửa sổ không còn bị thanh trạng thái hay thanh điều hướng 3 nút che mất | 🚇 Chuyến cuối về khách sạn — nếu bản đồ miễn phí không tìm thấy khách sạn, AI sẽ ước lượng địa chỉ thật và tọa độ gần đúng, và ✏️ Đổi điểm đến để tự tìm · 🗺️ Xem trên Google Maps | 🛂 QR nhập cảnh — nếu trong tài liệu có lẫn QR, chỉ phần QR được cắt thành hình vuông riêng để chạm xem lớn tại cửa khẩu | 🏨 Khách sạn hôm nay — ảnh khách sạn xếp 3~4 ô nhỏ, chạm để sao chép địa chỉ · taxi · bản đồ · chuyến cuối · đổi ảnh, nhấn giữ để đặt làm khách sạn hôm nay (viền xanh) | 🎙️ Tiếng ‘bíp bíp’ ở hội thoại tự động — cả tiếng bắt đầu mà Samsung phát chậm và tiếng kết thúc ở 5~9 giây cũng im: âm lượng giữ tắt suốt lượt nghe | 🔊 Câu vừa đọc mà lọt lại vào mic thì bỏ — kể cả nghe gần giống (“write” thành “right”) khi các từ trùng nhau, và kết quả về muộn (tới 6 giây) kiểu Samsung cũng bắt được</span></div><div class="ncard"><b class="nttl">✨ June bee v193 cập nhật</b><span class="ntx">🍽️ Thực đơn — đọc tiền tệ địa phương từ chính chữ trên ảnh (thực đơn Thái không còn tính bằng KRW) · sửa lỗi thực đơn bị cắt ở 5-6 món (độ dài 2048 · đọc hết) · thêm nhanh 💧 nước · 🥤 nước ngọt · 🍺 bia · 🧊 đá · ✅ Gọi món mở phiếu gọi món tiếng địa phương toàn màn hình | 🧾 Chụp hóa đơn để đối chiếu với món đã gọi → ghi vào chi tiêu → 💸 kiểm tra giá hớ, tất cả trong một lượt · bảo vệ ảnh chụp không bị mất | 💰 Chi tiêu gom theo ngày, có tổng từng ngày và tổng chung | 📷 Mọi AI đọc ảnh đều có vòng tròn xanh, và báo “Hãy đưa ảnh vào lại” khi không đọc được (7 ngôn ngữ) | 💾 Nút lưu ảnh đã dịch lớn hơn | 🏨 Lưu khách sạn thì chuyển sang ngày kế · 📋 Giống hôm qua · giá khách sạn cũng vào chi tiêu · tên khách sạn hiển thị lớn | 🚕 Nút 🏨 Về khách sạn trong màn hình taxi | 🛂 Đăng ký và xem vé ngay trong màn hình khai nhập cảnh · lưu QR xong thì phần tải lên tự thu gọn, chạm ảnh nhỏ để xem toàn màn hình | 🏨 Màn hình Khách sạn · vé mở ra thấy khách sạn trước (vé thu gọn) · màn hình hộ chiếu có nút tắt nửa chiều rộng</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 cập nhật</b><span class="ntx">🎙️ Sửa lỗi mic bật tắt liên tục ở chế độ hội thoại tự động kèm tiếng ‘bíp bíp’ không dứt (xét im lặng theo kiểu nghe dài — hết câu do bộ đếm chờ trên màn hình quyết định) · 🔒 Nhấn giữ nghe không còn dính câu trước vào trước lời mới (‘기원 여기’) · 🔊 Nhấn mic khi đang đọc không còn chép đuôi giọng đọc (‘I love’) vào ô nhập</span></div><div class="ncard"><b class="nttl">✨ June bee v191 cập nhật</b><span class="ntx">🎙️ Bật hội thoại tự động rồi mở trợ lý du lịch thì chế độ sẽ tắt ngay, mic và tiếng bíp cũng dừng theo · 🔇 Sửa lỗi âm thanh bị tắt rồi bật lặp lại ở chế độ hội thoại tự động (không đụng vào âm lượng nữa)</span></div><b class="nttl">✨ June bee v180 cập nhật</b><span class="ntx">🐝 Nút bật/tắt PRO biểu tượng nổi chuyển lên cạnh thông báo (📢) ở trên — nút tròn nổi ở góc dưới bên trái màn hình đầu đã lên thanh trên và thành vòng tròn ong PRO giống biểu tượng nổi · chạm để bật/tắt (bật màu vàng · tắt màu xám) · trợ lý du lịch chỉ đóng khi vuốt sang phải · phía trên trợ lý có 🎥 trực tiếp, 🛫 sân bay đông và 🪪 giấy tờ nhập cảnh dạng thẻ lớn, phần còn lại xếp 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 cập nhật</b><span class="ntx">📷 Chuyển dịch bằng camera và album ra màn hình đầu của trình dịch (trên cụm từ hay dùng) · đặt bản dịch đúng vị trí trên ảnh và 💾 lưu | tab trái (trò chuyện · giao thông) nằm cạnh thẻ kết quả, tab trợ lý mỏng bên phải mở bằng cách giữ và kéo sang trái, mọi trang đang mở đóng bằng vuốt trái hoặc phải | nút quay lại của điện thoại chỉ đóng trang đang mở (không thoát ứng dụng) | ⛈️ biểu tượng mưa hiện trước 30 phút và biến mất khi mưa bắt đầu · chạm để chọn 🏨 Về khách sạn / 🍽️ Quán ăn, quán cà phê | 🫧 biểu tượng nổi PRO · bật tắt ở màn hình đầu · ở chế độ hội thoại tự động nút ngôn ngữ của lượt hiện tại sẽ nhấp nháy</span></div><div class="ncard"><b class="nttl">✨ June bee v177 cập nhật</b><span class="ntx">🎙️ Hội thoại tự động — không còn tiếng bíp mỗi 5 giây im lặng · im lặng 5 phút thì tự tắt · mở trợ lý, cài đặt, sổ vẽ hay ứng dụng khác thì tạm dừng, quay lại thì tự bật | 🎤 Nhấn giữ để nói: nhả tay là tắt ngay (chạm ngắn cũng không bị kẹt) | 🔊 Sửa lỗi mic nghe lại chính giọng đọc và nói hai lần</span></div><div class="ncard"><b class="nttl">✨ June bee v176 cập nhật</b><span class="ntx">🛂 Mở trang nhập cảnh ngay trong ứng dụng, tự lưu QR · PDF · ảnh màn hình · 🎫 ô nhập vé và 🏨 khách sạn gấp lại bằng ▾ · 📋 sao chép tên, địa chỉ, điện thoại ngay trong thẻ khách sạn · 🍽️ chụp thực đơn và 💸 kiểm tra giá hớ lên đầu trợ lý · ✈️ biểu tượng sân bay · nút của trợ lý thành thiết kế thẻ</span></div><div class="ncard"><b class="nttl">✨ June bee v175 cập nhật</b><span class="ntx">🔄 Chuyển màn hình khởi động trong Cài đặt (PRO) — 🎙️ Dịch mặc định ↔ 🧳 Trợ lý du lịch mặc định · nút 🎙️ Về trang dịch trên màn hình trợ lý · vuốt trái cũng về trang dịch</span></div><div class="ncard"><b class="nttl">✨ June bee v174 cập nhật</b><span class="ntx">🧭 Sắp xếp 4 biểu tượng đầu của trợ lý du lịch — ① 🪪 Xem tất cả giấy tờ nhập cảnh ② 🛂 Nhập cảnh (trang tờ khai điện tử + tải QR/tài liệu lên) ③ 🏨 Khách sạn · vé máy bay (đăng ký vé · khách sạn theo ngày) ④ 🚇 Chuyến cuối về khách sạn | 🍽️ Quán ngon gần đây · trình xem toàn màn hình sẽ nhắc giấy tờ còn thiếu</span></div><b class="nttl">✨ June bee v173 cập nhật</b><span class="ntx">🚕 Bản đồ taxi — vẽ đường đi từ lộ trình hôm nay đến điểm đến kèm khoảng cách và thời gian · 🔒 két hồ sơ chỉ còn hộ chiếu (AI đọc thông tin) · 🛂 khách sạn theo ngày chuyển vào tờ khai nhập cảnh (ngày 1·2·3 mặc định) · 🎫 chụp vé giấy / chọn vé điện tử</span></div><div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div class="ncard"><b class="nttl">✨ June bee v196 actualización</b><span class="ntx">🎙️ La voz, la lectura (TTS) y el micrófono vuelven exactamente al v184 de ayer — los cambios solo de voz de v185~v195 eran los que rompían el micrófono y la lectura. Todas las funciones de v185~v194 (asistente de viaje, menú, hotel, último tren, QR, cámara) siguen ahí | 🏨 Guardar un hotel ya no salta al día siguiente: si guardas en el Día 1 te quedas en el Día 1 con el hotel que acabas de añadir (el Día 2 se queda en el Día 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 actualización</b><span class="ntx">🔇 El sonido ya no se silencia y vuelve — el traductor no toca nunca el volumen multimedia, así que la música o el vídeo que estés escuchando no se corta ni baja | 🎤 Mantener para hablar · 🔒 Escucha continua — aunque toques durante la lectura o justo después, el micrófono espera 1,1 s antes de abrirse y no vuelve a captar el altavoz · la regla de no abrir el micrófono mientras se lee sigue igual</span></div><b class="nttl">✨ June bee v194 actualización</b><span class="ntx">🫧 Al abrir la app por primera vez se pide una vez el permiso ‘mostrar sobre otras apps’ (Ir a permitir / Después) | 📱 Márgenes arriba y abajo — toda la pantalla queda dentro del área segura, así el botón de cerrar de una ventana no queda oculto tras la barra de estado ni la barra de 3 botones | 🚇 Último transporte — si el mapa gratuito no encuentra el hotel, la IA estima la dirección real y unas coordenadas aproximadas, y ✏️ Cambiar destino permite buscarlo tú · 🗺️ Ver en Google Maps | 🛂 QR de entrada — si un documento trae un QR mezclado, solo el QR se recorta en un cuadrado limpio para tocarlo y verlo grande en inmigración | 🏨 Hotel de hoy — fotos del hotel en 3~4 mosaicos, toca para copiar dirección · taxi · mapa · último transporte · cambiar foto, mantén pulsado para fijarlo como hotel de hoy (borde azul) | 🎙️ El “bip-bip” del diálogo automático — también se callan el tono de inicio tardío de Samsung y el de fin a los 5–9 s: el volumen queda silenciado durante toda la escucha | 🔊 Si vuelve al micro una frase que la app acaba de leer, se descarta — también si suena parecido (“write” oído como “right”) cuando coinciden las palabras, y se atrapan los resultados tardíos (hasta 6 s) de Samsung</span></div><div class="ncard"><b class="nttl">✨ June bee v193 actualización</b><span class="ntx">🍽️ Menú — la moneda local se lee del propio texto del menú (un menú tailandés ya no se calcula como KRW) · los menús ya no se cortan en 5-6 platos (longitud 2048 · leer todo) · añadir rápido 💧 agua · 🥤 refresco · 🍺 cerveza · 🧊 hielo · ✅ Pedir abre la hoja de pedido en el idioma local a pantalla completa | 🧾 Fotografía el recibo para compararlo con tu pedido → pasa a gastos → 💸 detector de abusos, todo en un flujo · la foto de la cámara queda protegida | 💰 Los gastos se agrupan por fecha con subtotal diario y total | 📷 Cada IA de fotos muestra un anillo verde y avisa “Vuelve a poner la foto” cuando no puede leerla (7 idiomas) | 💾 Botón grande para guardar la foto traducida | 🏨 Al guardar un hotel pasas al día siguiente, con 📋 Igual que ayer · el precio del hotel entra en gastos · el nombre del hotel se ve grande | 🚕 🏨 Volver al hotel en la pantalla del taxi | 🛂 Registra y revisa el billete dentro de la tarjeta de entrada · al guardar el QR la zona de subida se pliega y la miniatura se abre a pantalla completa | 🏨 Hotel · billete se abre con el hotel primero (el billete plegado) · la pantalla del pasaporte tiene atajos a media anchura</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 actualización</b><span class="ntx">🎙️ Corregido el micrófono que se encendía y apagaba en el diálogo automático con pitidos ‘bip-bip’ sin parar (el silencio se mide como escucha larga — el temporizador de la pantalla cierra cada frase) · 🔒 Pulsar mantener escucha ya no pega la frase anterior delante de tus palabras nuevas (‘기원 여기’) · 🔊 Pulsar el micrófono mientras se lee ya no escribe la cola de la lectura (‘I love’) en la caja</span></div><div class="ncard"><b class="nttl">✨ June bee v191 actualización</b><span class="ntx">🎙️ Si abres el asistente de viaje con el diálogo automático encendido, ahora se apaga al momento y el micrófono y los pitidos se detienen · 🔇 Corregido el sonido que se silenciaba y volvía una y otra vez en el diálogo automático (ya no se toca el volumen)</span></div><b class="nttl">✨ June bee v180 actualización</b><span class="ntx">🐝 El interruptor PRO del icono flotante pasa arriba, justo antes del aviso (📢) — el botón redondo que flotaba abajo a la izquierda de la pantalla inicial subió a la cabecera y ahora es un círculo de abeja PRO como el icono flotante · toca para encender y apagar (amarillo = encendido, gris = apagado) · el asistente de viaje solo se cierra al deslizarlo a la derecha · arriba van 🎥 en vivo, 🛫 colas del aeropuerto y 🪪 documentos de entrada como tarjetas grandes, y el resto en grupos 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 actualización</b><span class="ntx">📷 La traducción con cámara y álbum pasa a la primera pantalla del traductor (sobre tus frases) · la traducción se dibuja en su sitio sobre la foto y se puede 💾 guardar | las pestañas izquierdas (chat · transporte) quedan junto a la tarjeta del resultado, la pestaña fina del asistente se abre arrastrando a la izquierda y toda página abierta se cierra deslizando a izquierda o derecha | el botón atrás del teléfono ahora cierra la página abierta, no la app | ⛈️ el icono de lluvia aparece 30 minutos antes y desaparece cuando empieza · tócalo para 🏨 Al hotel / 🍽️ Restaurante o café | 🫧 icono flotante con PRO · encendido y apagado en la primera pantalla · en el diálogo automático late el botón del idioma del turno</span></div><div class="ncard"><b class="nttl">✨ June bee v177 actualización</b><span class="ntx">🎙️ Diálogo automático — ya no suena el pitido cada 5 segundos de silencio · se apaga solo tras 5 minutos sin hablar · se pausa al abrir el asistente, ajustes, el bloc u otra app y vuelve al regresar | 🎤 Pulsar para hablar ahora se detiene siempre al levantar el dedo (un toque corto ya no se queda encendido) | 🔊 El micrófono ya no capta su propia lectura y lo dice todo dos veces</span></div><div class="ncard"><b class="nttl">✨ June bee v176 actualización</b><span class="ntx">🛂 Las webs de entrada se abren dentro de la app y el QR · PDF · captura se guarda solo · 🎫 los campos de billete y 🏨 hotel se pliegan con ▾ · 📋 copia nombre, dirección y teléfono dentro de la tarjeta del hotel · 🍽️ foto del menú y 💸 detector de abusos arriba del asistente · ✈️ icono de aeropuerto · botones del asistente con diseño de tarjeta</span></div><div class="ncard"><b class="nttl">✨ June bee v175 actualización</b><span class="ntx">🔄 Cambio de pantalla de inicio en Ajustes (PRO) — 🎙️ Traductor por defecto ↔ 🧳 Asistente de viaje por defecto · botón 🎙️ Al traductor en el asistente · desliza a la izquierda para volver al traductor</span></div><div class="ncard"><b class="nttl">✨ June bee v174 actualización</b><span class="ntx">🧭 Primeros 4 iconos del asistente de viaje — ① 🪪 Todos los documentos de entrada ② 🛂 Inmigración (webs de tarjeta electrónica + subir QR/documento) ③ 🏨 Hotel · billete (registrar billete y hoteles por día) ④ 🚇 Último tren | 🍽️ Comida cerca · el visor avisa qué documentos faltan</span></div><b class="nttl">✨ June bee v173 actualización</b><span class="ntx">🚕 Mapa del taxi — dibuja la ruta desde el recorrido de hoy hasta el destino con distancia y tiempo · 🔒 la caja de documentos ahora solo guarda el pasaporte (la IA lee los datos) · 🛂 hoteles por día dentro de la tarjeta de entrada (día 1·2·3 por defecto) · 🎫 foto del billete en papel o e-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
+    noticeBody:{ko:'<div<div class="ncard"><b class="nttl">✨ June bee v197 업데이트</b><span class="ntx">🧾 지출 합산은 이제 영수증만 올라가요 — 메뉴판의 💾 이 내역 저장은 영수증과 대조할 주문만 저장하고 지출에는 넣지 않아요 (영수증과 두 번 더해지던 것 수정) | 🔎 주문↔영수증 대조 — 맨 위 한 줄 요약(정확히 일치해요 / 수량 다름·주문에 없던 품목·빠진 품목 개수) · 줄마다 ✅ 일치 · 🔢 수량 다름 · ➕ 주문에 없던 품목 · ➖ 빠진 품목 | ✏️ 추가 주문 / 수량 수정 — 판독기·주문서에서 돌아가면 체크·수량 그대로 메뉴 번역판이 열리고, 바꾸면 영수증과 바로 다시 대조해요 | 🧾 영수증을 찍는 동안 1️⃣ 영수증 사진 읽는 중 → 2️⃣ 주문 메뉴와 대조 중 진행 표시 | 🔇 자동 대화 모드에서 삼성 미디어 음량이 0 으로 내려갔다 올라오던 것 수정 — 이제 음량을 전혀 건드리지 않아요</span></div> class="ncard"><b class="nttl">✨ June bee v196 업데이트</b><span class="ntx">🎙️ 음성·읽기(TTS)·마이크를 어제 v184 그대로 되돌렸어요 — v185~v195 에서 음성 쪽만 손댄 것이 마이크·읽기 문제를 만들었습니다. 여행 비서·메뉴판·숙소·막차·QR·카메라 등 v185~v194 기능은 모두 그대로 있어요 | 🏨 숙소를 저장하면 다음 일차로 넘어가던 것 수정 — 1일차에서 저장하면 1일차에 그대로 머물러 방금 넣은 숙소가 보여요 (2일차 등록도 2일차에 머물러요)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 업데이트</b><span class="ntx">🔇 소리가 음소거됐다 켜졌다 하지 않아요 — 번역기가 미디어 음량을 아예 건드리지 않아서, 듣던 음악·영상이 끊기거나 작아지지 않아요 | 🎤 누르고 말하기 · 🔒 켜놓기 — 읽어 주는 중이거나 읽은 직후에 눌러도 1.1초를 기다렸다 마이크를 열어요(스피커 소리를 다시 먹지 않음) · 읽는 동안에는 어떤 경우에도 마이크를 열지 않는 규칙은 그대로예요</span></div><b class="nttl">✨ June bee v194 업데이트</b><span class="ntx">🫧 앱을 처음 설치하면 ‘다른 앱 위에 표시’ 권한을 한 번에 물어봐요 (허용하러 가기 / 나중에) | 📱 위·아래 여백 — 상태바와 3버튼 내비게이션 바에 창의 닫기 단추가 가려지지 않게, 화면 전체를 안전한 영역 안에 맞췄어요 | 🚇 숙소 막차 — 무료 지도가 숙소 위치를 못 찾으면 AI가 실제 주소·좌표를 추정해 계산하고(대략적인 위치), ✏️ 도착지 변경으로 직접 검색·바꾸기 · 🗺️ 구글 지도로 보기 | 🛂 전자입국신고 QR — 서류 안에 QR이 섞여 있으면 QR만 정사각형으로 따로 잘라 저장해, 입국심사에서 누르면 크게 보여 줄 수 있어요 | 🏨 오늘의 숙소 — 숙소 사진을 3~4칸으로 작게 나열 · 사진을 누르면 주소 복사·택시·지도·막차·사진 바꾸기 · 꾹 누르면 그 숙소가 오늘의 숙소(파란 테두리) | 🎙️ 자동 대화 모드의 ‘띠리띡’ — 삼성이 늦게 내는 시작음과 5~9초 끝음까지 안 들리게, 듣는 동안 계속 무음으로 둬요 | 🔊 읽어 준 말이 마이크로 되돌아오면 버림 — 발음만 비슷한 경우(“write”→“right”)도 단어가 겹치면 에코로 보고, 삼성처럼 결과가 늦게(6초까지) 와도 잡아요</span></div><div class="ncard"><b class="nttl">✨ June bee v193 업데이트</b><span class="ntx">🍽️ 메뉴판 — 사진 글자로 현지 통화를 알아내 계산해요(태국 메뉴판이 원화로 계산되던 것 수정) · 메뉴가 5~6개에서 잘리던 것 수정(답 길이 2048 · 전부 읽기) · 💧 물 · 🥤 음료수 · 🍺 맥주 · 🧊 얼음 빠른 담기 · ✅ 주문하기를 누르면 현지 말 주문서가 전체화면으로 | 🧾 영수증을 찍으면 주문 메뉴와 대조하고 → 지출 합산 → 💸 바가지 판정까지 한 번에 · 카메라로 찍은 사진이 유실되지 않게 보호 | 💰 지출 합산은 날짜별로 묶어 일별 합계와 합산 지출 | 📷 사진을 읽는 AI마다 초록 진행 링 + 못 읽으면 ‘다시 사진을 넣어 주세요’(7개 국어) | 💾 사진 번역을 사진첩에 저장하는 단추를 크게 | 🏨 숙소를 저장하면 다음 일차 칸으로 넘어가고 📋 전날과 같은 숙소 단추 · 숙소 가격도 지출로 · 호텔 이름은 크게 | 🚕 택시 창의 🏨 호텔로 돌아가기 | 🛂 전자입국신고 안에서 항공권 등록·확인 · QR이 저장되면 올리기 칸은 접히고 미리보기는 누르면 크게 | 🏨 숙소·항공권은 열면 숙소가 먼저 보이고 항공권은 접혀 있어요 · 여권정보 창은 서류/숙소 바로가기 반반 단추</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 업데이트</b><span class="ntx">🎙️ 자동모드에서 마이크가 켜졌다 꺼졌다 하며 ‘띠리띡’ 소리가 계속 나던 문제 수정(무음 판정을 이어 듣기로 길게 — 문장 끝은 화면 대기속도 타이머가 정해요) · 🔒 켜놓기를 누른 직후 지난 문장이 새 말 앞에 붙던 문제 수정(‘기원 여기’) · 🔊 읽는 중에 마이크를 누르면 읽던 소리의 꼬리(‘I love’)가 입력칸에 적히던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v191 업데이트</b><span class="ntx">🎙️ 자동모드를 켠 채 여행 비서로 넘어가면 자동모드가 바로 꺼지고 마이크·비프음도 함께 멈춰요 · 🔇 자동모드에서 소리가 음소거됐다 켜졌다 반복하던 현상 수정(음량을 건드리지 않아요)</span></div><b class="nttl">✨ June bee v185 업데이트</b><span class="ntx">🛫 공항 혼잡도 · 내 등록한 항공권(출발·리턴)이나 편명을 넣으면 <b>출발 공항(출국)</b>과 <b>도착 공항(입국)</b> 두 칸이 ±30분·±1시간 안에 도착·출발하는 항공편 수로 혼잡도를 바로 보여 줘요 (🟢 한산 · 🟡 보통 · 🔴 혼잡) · 추천 공항 도착 시각(2시간·2시간 30분·3시간 전)과 예상 출국수속·입국심사 대기까지 · 아래 칸에서 공항 코드를 직접 넣어 조회도 돼요 | 🐝 위젯 미니 번역 팝업 안에서 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 눌러 언어를 바로 바꾸고 ⇄ 로 맞바꿀 수 있어요 · 아래 📸 카메라 번역 버튼으로 앱을 열지 않고 바로 카메라 번역 | 🫧 플로팅 아이콘을 꾹 눌러 끄면 화면을 옮겼다 돌아와도 다시 살아나지 않아요 (앱에서 직접 켜면 다시 떠요)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 업데이트</b><span class="ntx">🐝 PRO 플로팅 토글을 맨 위 공지(📢) 바로 앞으로 — 번역기 첫 화면 왼쪽 아래에 떠 있던 동그란 버튼을 헤더로 옮기고, 다른 앱 위에 뜨는 플로팅 아이콘과 같은 벌 모양 PRO 동그라미로 바꿨어요 · 누를 때마다 켜짐/꺼짐 (켜짐 노란색 · 꺼짐 회색) · 🧳 여행 비서는 오른쪽으로 밀었을 때만 닫혀요(아래로 밀어 닫기 제거) · 비서 맨 위에 🎥 라이브 · 🛫 공항 혼잡도 · 🪪 입국심사 한꺼번에 보기를 큰 카드로 나란히, 나머지 버튼은 빈 칸 없이 2×2 로 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v178 업데이트</b><span class="ntx">📷 카메라·앨범 번역을 번역기 첫 화면(자주 쓰는 말 위)으로 · 사진 위에 원문 자리 그대로 번역을 얹고 💾 저장 | 왼쪽 책갈피(대화·대중교통)는 번역 결과 옆으로 · 오른쪽 비서 책갈피는 얇게 잡아서 왼쪽으로 밀어 열기 · 열린 창은 좌우로 밀면 닫힘 | 핸드폰 뒤로 가기로 창만 닫기(앱은 안 꺼짐) | ⛈️ 비 예보 30분 전에 뜨고 비가 오면 사라지는 아이콘 · 누르면 🏨 호텔로 / 🍽️ 식당 카페로 | 🫧 플로팅 대기 아이콘 PRO · 첫 화면에서 켜고 끄기 · 자동 대화 모드에서 지금 차례 언어 버튼 두근두근</span></div><div class="ncard"><b class="nttl">✨ June bee v177 업데이트</b><span class="ntx">🎙️ 자동 대화 모드 — 무음 5초마다 나던 비프음 제거 · 5분 동안 말이 없으면 자동으로 꺼짐 · 여행비서·설정·낙서장·다른 앱으로 가면 멈추고 돌아오면 다시 켜짐 | 🎤 누르고 말하기는 손을 떼면 바로 꺼짐(짧게 탭해도 안 남음) | 🔊 읽어 준 목소리를 마이크가 다시 먹어 두 번 말하던 문제 수정</span></div><div class="ncard"><b class="nttl">✨ June bee v176 업데이트</b><span class="ntx">🛂 입국심사 사이트를 앱 안에서 열고 QR·PDF·화면을 자동 저장 · 🎫 항공권·🏨 숙소 입력칸은 ▾ 직접 입력으로 접기 · 📋 숙소 등록 안에서 호텔명·주소·전화 한 번에 복사 · 🍽️ 메뉴판·💸 바가지 판독기를 여행비서 맨 위로 · ✈️ 공항 혼잡도 아이콘 · 여행비서 버튼 카드 디자인</span></div><div class="ncard"><b class="nttl">✨ June bee v175 업데이트</b><span class="ntx">🔄 설정에서 시작 화면 전환(PRO) — 🎙️ 번역기 기본 ↔ 🧳 여행비서 기본 · 여행비서 화면의 🎙️ 번역기로 버튼 · 왼쪽 스와이프로도 번역기로 돌아와요</span></div><div class="ncard"><b class="nttl">✨ June bee v174 업데이트</b><span class="ntx">🧭 여행비서 첫 줄~4번 아이콘 정리 — ① 🪪 입국심사 한꺼번에 보기 ② 🛂 입국심사(전자입국신고서 사이트 + QR·문서 올리기) ③ 🏨 숙소·항공권(항공권 등록 · 일자별 숙소 등록) ④ 🚇 숙소 막차 | 🍽️ 주변 맛집 · 뷰어를 열면 빠진 서류를 알려 줘요</span></div><b class="nttl">✨ June bee v173 업데이트</b><span class="ntx">🚕 택시 지도열기 — 오늘 동선을 따라 목적지까지 경로선·거리·시간을 지도에 바로 · 🔒 서류 금고는 여권만(AI가 여권 정보 자동 인식) · 🛂 입국신고서 안 일자별 호텔(1·2·3일차 기본) · 🎫 종이 항공권 촬영 / E-티켓 불러오기</span></div><div class="ncard"><b class="nttl">✨ June bee v172 업데이트</b><span class="ntx">화면 맨 아래에 빨간 진단 줄이 뜨던 문제 수정 · 상단 준비된 해외여행 문구가 잘려 보이지 않게 정리</span></div><div class="ncard"><b class="nttl">✨ June bee v171 업데이트</b><span class="ntx">🔒 서류 금고 4칸(여권·항공권·입국서류·일자별 호텔) · 일차별 호텔 탭에서 사진 한 장으로 호텔명·주소·전화·체크인 날짜·결제 가격 자동 인식 · 전체화면 좌우 스와이프 서류 뷰어 · ⛈️ 비 예보 원형 아이콘(끌어서 빼기·어디로 갈까요) · 🫧 플로팅 대기 아이콘(설정)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 업데이트</b><span class="ntx">📷 사진 번역 인쇄 스타일 — 주변 종이 배경색을 자동으로 뽑아 원문 자리에 번역문을 깔끔하게 · 글자가 작아져도 박스 안에 맞춰 절대 안 겹침 · 문단 전체를 한 번에 묶어 더 빠른 사진 번역</span></div><div class="ncard"><b class="nttl">🎁 오픈 기념 Pro 30일 무료 체험</b><span class="ntx">지금은 자동 대화 모드 · 택시 호출 · 공항 혼잡도를 모두 무료로 써요. 30일이 지나면 요금제 안내가 떠요.</span></div><div class="ncard"><b class="nttl">🤖 여행 비서 AI 3일 무료 체험</b><span class="ntx">처음 3일은 키 없이 여행 비서 AI를 써요. 3일 뒤에도 계속 쓰려면 무료 Gemini API 키를 연결해 주세요.</span></div>', en:'<div<div class="ncard"><b class="nttl">✨ June bee v197 update</b><span class="ntx">🧾 Spending now comes from receipts only — 💾 Save order on the menu screen only stores the order for comparing with the receipt and no longer adds it to spending (fixes double counting with the receipt) | 🔎 Order ↔ receipt check — a one-line summary on top (exact match! / counts of qty differs, not ordered, missing) · each row shows ✅ Match · 🔢 Qty differs · ➕ Not ordered · ➖ Missing item | ✏️ Add more / edit quantities — from the checker or order sheet the menu opens with your ticks and quantities intact, and any change re-compares with the receipt right away | 🧾 While photographing the receipt: 1️⃣ Reading the receipt photo → 2️⃣ Comparing with your order | 🔇 Fixed the Samsung media volume dropping to 0 and coming back in auto dialog — the volume is no longer touched at all</span></div> class="ncard"><b class="nttl">✨ June bee v196 update</b><span class="ntx">🎙️ Voice, reading (TTS) and the mic are back to yesterday’s v184 exactly — the voice-only changes in v185–v195 were what broke the mic and the reading. Every v185–v194 feature (travel assistant, menu, hotel, last train, QR, camera) is still here | 🏨 Saving a hotel no longer jumps to the next day — save on Day 1 and you stay on Day 1 with the hotel you just added (Day 2 stays on Day 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 update</b><span class="ntx">🔇 The sound no longer mutes and comes back — the translator never touches the media volume, so the music or video you are playing never cuts out or fades | 🎤 Hold to talk · 🔒 Keep listening — even if you tap during or right after a reading, the mic waits 1.1 s before it opens, so it never picks up the speaker again · the rule that the mic never opens while the app is reading stays the same</span></div><b class="nttl">✨ June bee v194 update</b><span class="ntx">🫧 On first launch the app asks once for the ‘display over other apps’ permission (Allow / Later) | 📱 Top and bottom spacing — the whole screen now sits inside the safe area, so a window’s close button is never hidden behind the status bar or the 3-button navigation bar | 🚇 Last train — when the free map cannot find the hotel, the AI estimates the real address and approximate coordinates, and ✏️ Change destination lets you search it yourself · 🗺️ Open in Google Maps | 🛂 e-arrival QR — if a QR code is mixed into a saved document, just the QR is cropped into a clean square so you can tap it and show it large at immigration | 🏨 Today’s hotel — hotel photos in a compact 3–4 tile row · tap a tile for copy address · taxi · map · last train · change photo · long-press to set it as today’s hotel (blue border) | 🎙️ Auto dialog’s “beep-beep” — Samsung’s late start chime and the 5–9 s end chime are silent too: the media volume stays muted for the whole listening turn | 🔊 If a sentence the app just read comes back through the mic it is dropped — even a sound-alike (“write” heard as “right”) when the words overlap, and Samsung’s late results (up to 6 s) are caught too</span></div><div class="ncard"><b class="nttl">✨ June bee v193 update</b><span class="ntx">🍽️ Menu — the local currency is now read from the menu’s own script (a Thai menu no longer converts as KRW) · menus are no longer cut off at 5-6 items (answer length 2048 · read every line) · quick add for 💧 water · 🥤 drink · 🍺 beer · 🧊 ice · ✅ Order opens a full-screen order sheet in the local language | 🧾 Photograph the receipt to compare it with your order → add it to spending → 💸 rip-off check, all in one flow · the camera shot is protected so it never gets lost | 💰 Spending is grouped by date with a daily subtotal and a grand total | 📷 Every photo AI shows a green progress ring, and says “Please add the photo again” when it cannot read it (7 languages) | 💾 A big button to save the translated photo to your gallery | 🏨 Saving a hotel moves you to the next day, with 📋 Same as yesterday · the hotel price goes into spending · the hotel name is shown large | 🚕 🏨 Back to the hotel in the taxi screen | 🛂 Register and check your ticket inside the e-arrival screen · once a QR is saved the upload area folds away and the preview opens full screen when tapped | 🏨 Hotel · ticket opens with the hotel first (the ticket is folded) · the passport screen has half-width shortcuts to the docs and to the hotel</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 update</b><span class="ntx">🎙️ fixed the mic turning on and off in auto dialog with ‘beep-beep’ chimes non-stop (silence is now judged as a long listen — the on-screen wait timer ends each sentence) · 🔒 tapping keep-listening no longer glues the previous sentence in front of your new words (‘기원 여기’) · 🔊 tapping the mic while a sentence is being read no longer types the tail of that reading (‘I love’) into the box</span></div><div class="ncard"><b class="nttl">✨ June bee v191 update</b><span class="ntx">🎙️ If you open the travel assistant with auto dialog on, it now turns off right away and the mic and beeps stop with it · 🔇 fixed the sound muting and unmuting over and over in auto dialog (the volume is no longer touched)</span></div><b class="nttl">✨ June bee v185 update</b><span class="ntx">🛫 Airport queues — with your saved ticket (outbound or return) or a flight number, two cards show <b>departure airport (outbound)</b> and <b>arrival airport (inbound)</b> traffic counted from flights arriving or leaving within ±30 min and ±1 hour (🟢 quiet · 🟡 moderate · 🔴 busy) · plus the recommended time to reach the airport (2, 2.5 or 3 hours before) and the expected security or immigration wait · you can also type any airport code below | 🐝 In the widget mini popup, tap 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ to change languages right there and ⇄ to swap · the 📸 camera translation button opens camera translation without the full app | 🫧 If you turn the floating bubble off by long-pressing it, it no longer comes back when you switch screens (turn it on in the app to bring it back)</span></div><div class="ncard"><b class="nttl">✨ June bee v180 update</b><span class="ntx">🐝 The PRO floating toggle now sits at the top right before the notice 📢 — the round button that floated at the bottom left of the translator moved to the header and became a bee PRO circle like the bubble icon · tap to turn it on and off (yellow = on, gray = off) · the travel assistant now closes only when you swipe it to the right · its top row holds 🎥 live, 🛫 airport queues and 🪪 all entry docs as big cards, with the rest in tidy 2×2 groups</span></div><div class="ncard"><b class="nttl">✨ June bee v178 update</b><span class="ntx">📷 Camera and album translation moved to the first screen of the translator (above your phrases) · the translation is drawn in place on the photo with 💾 save | the left tabs (chat · transit) sit beside the result card, the thin assistant tab opens by dragging left, and every open page closes with a left or right swipe | the phone back button now closes the open page instead of the app | ⛈️ rain icon shows 30 minutes before rain and disappears when it starts · tap it for 🏨 To the hotel / 🍽️ Food or café | 🫧 floating bubble with PRO · on/off on the first screen · the language button of the current turn beats in auto dialog</span></div><div class="ncard"><b class="nttl">✨ June bee v177 update</b><span class="ntx">🎙️ Auto dialog — the beep every 5 quiet seconds is gone · turns itself off after 5 quiet minutes · pauses when you open the assistant, settings, notepad or another app and comes back when you return | 🎤 push to talk now always stops the moment you lift your finger (short taps no longer stay on) | 🔊 the mic no longer picks up its own reading and says everything twice</span></div><div class="ncard"><b class="nttl">✨ June bee v176 update</b><span class="ntx">🛂 Entry sites open inside the app and QR · PDF · screen captures are saved for you · 🎫 ticket and 🏨 hotel typing fields fold behind ▾ · 📋 copy hotel name, address and phone right inside the hotel card · 🍽️ menu photo and 💸 rip-off checker moved to the top of the assistant · ✈️ airport queue icon · softer card design for the assistant buttons</span></div><div class="ncard"><b class="nttl">✨ June bee v175 update</b><span class="ntx">🔄 Start screen switch in Settings (PRO) — 🎙️ Translator default ↔ 🧳 Travel assistant default · a 🎙️ To translator button on the assistant screen · swipe left to return to the translator</span></div><div class="ncard"><b class="nttl">✨ June bee v174 update</b><span class="ntx">🧭 Travel assistant first 4 icons — ① 🪪 All entry docs at once ② 🛂 Immigration (e-arrival sites + QR/doc upload) ③ 🏨 Hotel · ticket (ticket and day-by-day hotel registration) ④ 🚇 Last train | 🍽️ Nearby food · the full-screen viewer now tells you which documents are missing</span></div><b class="nttl">✨ June bee v173 update</b><span class="ntx">🚕 Taxi map — the route from today GPS path to the destination with distance and time on the map · 🔒 vault now holds only the passport (AI reads its details) · 🛂 hotels by day moved into the arrival card (day 1·2·3 by default) · 🎫 paper ticket photo or E-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 update</b><span class="ntx">Fixed the red diagnostic line that appeared at the bottom of the screen · the travel phrase at the top no longer shows cut off</span></div><div class="ncard"><b class="nttl">✨ June bee v171 update</b><span class="ntx">🔒 Four-slot document vault (passport · flight · arrival docs · hotel by day) · day hotel tabs with AI reading hotel name, address, phone, check-in and price from a photo · full-screen swipe document viewer · ⛈️ rain circle icon (drag away · where to go) · 🫧 floating bubble (Settings)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 update</b><span class="ntx">📷 Print-style photo translation — samples the paper background around each text box, covers the original in place and draws the translation · shrinks text to fit its box so nothing ever overlaps · one batched translation request for the whole page</span></div><div class="ncard"><b class="nttl">🎁 30-day Pro free trial</b><span class="ntx">Auto dialog mode, taxi calling and airport queues are free during the trial.</span></div><div class="ncard"><b class="nttl">🤖 3-day AI guide trial</b><span class="ntx">Use the AI guide for 3 days without a key, then connect your free Gemini API key.</span></div>', ja:'<div<div class="ncard"><b class="nttl">✨ June bee v197 更新</b><span class="ntx">🧾 支出への合算はレシートだけになりました — メニュー画面の 💾 この内容を保存 はレシート照合用の注文を保存するだけで、支出には入れません（レシートと二重に加算されていたのを修正） | 🔎 注文↔レシート照合 — 一番上に一行の要約（正確に一致！／数量違い・注文外・抜けの件数）・行ごとに ✅ 一致 · 🔢 数量違い · ➕ 注文外 · ➖ 抜け | ✏️ 追加注文・数量を修正 — 判定画面・注文書から戻るとチェックと数量のままメニューが開き、変えるとレシートとすぐ再照合 | 🧾 レシートを撮る間 1️⃣ レシート写真を読み取り中 → 2️⃣ 注文メニューと照合中 の進行表示 | 🔇 自動会話モードでサムスンのメディア音量が0に下がって戻る問題を修正 — 音量には一切触れません</span></div> class="ncard"><b class="nttl">✨ June bee v196 更新</b><span class="ntx">🎙️ 音声・読み上げ（TTS）・マイクを昨日の v184 にそのまま戻しました — v185〜v195 で音声だけに加えた変更がマイクと読み上げの問題を起こしていました。旅行アシスタント・メニュー・宿・終電・QR・カメラなど v185〜v194 の機能はすべてそのままです | 🏨 宿を保存すると次の日タブへ移っていたのを修正 — 1日目で保存すれば1日目にそのまま残り、いま入れた宿が表示されます（2日目の登録も2日目に残ります）</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 更新</b><span class="ntx">🔇 音がミュートされたり戻ったりしなくなりました — 翻訳アプリがメディアの音量に一切触れないので、聞いていた音楽・動画が途切れたり小さくなったりしません | 🎤 押して話す · 🔒 聞きっぱなし — 読み上げ中や読み上げ直後に押しても 1.1 秒待ってからマイクを開くので、スピーカーの音を拾い直しません · 読み上げ中は絶対にマイクを開かない決まりはそのままです</span></div><b class="nttl">✨ June bee v194 更新</b><span class="ntx">🫧 アプリを初めて起動したときに「他のアプリの上に表示」権限を一度だけ尋ねます（許可する／後で） | 📱 上下の余白 — ステータスバーや3ボタンのナビゲーションバーにウィンドウの閉じるボタンが隠れないよう、画面全体を安全な領域に収めました | 🚇 宿の終電 — 無料地図で宿の位置が見つからないときは AI が実際の住所・おおよその座標を推定して計算し、✏️ 目的地を変更 で直接検索・変更 · 🗺️ Google マップで見る | 🛂 電子入国QR — 書類に QR が混ざっているときは QR だけを正方形に切り抜いて保存し、入国審査でタップすると大きく表示できます | 🏨 今日の宿 — 宿の写真を3〜4枚のタイルで並べ、タップで住所コピー・タクシー・地図・終電・写真変更、長押しでその宿が今日の宿に（青い枠） | 🎙️ 自動会話モードの「ピピッ」 — サムスンが遅れて鳴らす開始音と5〜9秒の終了音も聞こえないよう、聞いている間ずっと無音にします | 🔊 読み上げた文がマイクに戻ってきたら捨てます — 発音だけ似た場合（“write”→“right”）も単語が重なればエコーとみなし、サムスンのように結果が遅く（6秒まで）来ても捕まえます</span></div><div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ メニュー — 写真の文字から現地通貨を判断して計算します（タイのメニューがウォンで計算されていたのを修正） · メニューが5〜6品で切れていたのを修正（回答長2048・全部読む） · 💧 水 · 🥤 飲み物 · 🍺 ビール · 🧊 氷のクイック追加 · ✅ 注文するで現地語の注文書を全画面表示 | 🧾 レシートを撮ると注文メニューと照合 → 支出に合算 → 💸 ぼったくり判定まで一度に · カメラ写真が失われないよう保護 | 💰 支出は日付ごとにまとめ、日別合計と合計支出 | 📷 写真AIごとに緑の進行リング＋読めないときは「もう一度写真を入れてください」（7か国語） | 💾 翻訳写真を保存するボタンを大きく | 🏨 宿を保存すると次の日タブへ · 📋 前日と同じ宿 · 宿の価格も支出へ · ホテル名は大きく | 🚕 タクシーの🏨 ホテルへ戻る | 🛂 電子入国申告の中で航空券の登録・確認 · QRが保存されるとアップロード欄は折りたたみ、プレビューはタップで拡大 | 🏨 宿・航空券は開くと宿が先（航空券は折りたたみ） · パスポート画面は書類／宿への半々ショートカット</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 自動会話モードでマイクがオンオフを繰り返し「ピピッ」という音が鳴り続ける問題を修正（無音の判定を長い聞き取りに — 文の終わりは画面の待ち時間タイマーが決めます） · 🔒 聞きっぱなしを押した直後に前の文が新しい言葉の前についていた問題を修正（‘기원 여기’） · 🔊 読み上げ中にマイクを押すと読み上げの尻尾（‘I love’）が入力欄に入っていた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v192 更新</b><span class="ntx">🎙️ 修复自动对话模式中麦克风反复开关、「滴滴」提示音不停的问题（把静音判定改为长时间聆听 — 句子结束由画面的等待计时器决定） · 🔒 点按保持聆听后上一句会粘在新话前面（‘기원 여기’）的问题已修复 · 🔊 朗读中点麦克风会把朗读的尾音（‘I love’）写进输入框的问题已修复</span></div><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 自動会話モードを入れたまま旅行アシスタントへ移ると自動でオフになり、マイクとビープ音も一緒に止まります · 🔇 自動会話モードで音がミュートされたり戻ったりを繰り返していた問題を修正（音量には触れません）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO フローティング切り替えを上部のお知らせ(📢)のすぐ隣へ — 翻訳の最初の画面の左下に浮いていた丸ボタンをヘッダーへ移し、フローティングアイコンと同じ蜂の PRO 丸にしました · 押すたびにオン/オフ（オンは黄色・オフはグレー） · 旅行アシスタントは右へスワイプしたときだけ閉じます · アシスタントの一番上に 🎥 ライブ・🛫 空港混雑・🪪 入国審査を大きなカードで並べ、残りは 2×2 に整理</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 カメラ・アルバム翻訳を翻訳の最初の画面（よく使う言葉の上）へ · 写真の元の位置にそのまま翻訳をのせて 💾 保存 | 左タブ（会話・公共交通）は結果カードの横へ、右の薄い助手タブはつかんで左へスライドで開く、開いた画面は左右スワイプで閉じる | スマホの戻るボタンは画面だけ閉じる（アプリは終了しない） | ⛈️ 雨の30分前に出て雨が降り始めると消えるアイコン · 押すと 🏨 ホテルへ / 🍽️ 食事・カフェへ | 🫧 フローティングアイコン PRO · 最初の画面でオン/オフ · 自動会話モードでは今の番の言語ボタンが鼓動</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自動会話モード — 無音5秒ごとに出ていたビープ音をなくしました · 5分話さないと自動でオフ · 旅行アシスタント・設定・落書き帳・他のアプリに移ると止まり、戻るとまたオン | 🎤 押して話すは指を離すと必ず止まります（短いタップでも残りません） | 🔊 読み上げた声をマイクが拾って二度話していた問題を修正</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入国審査サイトをアプリ内で開き、QR・PDF・画面を自動保存 · 🎫 航空券・🏨 宿の入力欄は ▾ で折りたたみ · 📋 宿カード内でホテル名・住所・電話をコピー · 🍽️ メニュー撮影と 💸 ぼったくり判定を旅行アシスタントの一番上へ · ✈️ 空港混雑アイコン · アシスタントのボタンをカードデザインに</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 設定で起動画面を切り替え（PRO）— 🎙️ 翻訳を既定 ↔ 🧳 旅行アシスタントを既定 · アシスタント画面の 🎙️ 翻訳へボタン · 左スワイプでも翻訳へ戻れます</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行アシスタントの最初の4アイコンを整理 — ① 🪪 入国審査をまとめて見る ② 🛂 入国審査（電子入国カードサイト + QR・書類アップロード） ③ 🏨 宿・航空券（航空券登録・日別の宿登録） ④ 🚇 宿の終電 | 🍽️ 近くのグルメ · ビューアに足りない書類を知らせます</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 タクシーの地図 — 今日の足取りから目的地までの経路線・距離・時間を地図に表示 · 🔒 書類金庫はパスポートだけ（AIが情報を読み取り） · 🛂 日別ホテルは入国カード内へ（1・2・3日目が基本） · 🎫 紙の航空券撮影／Eチケット読み込み</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">画面下に赤い診断行が出ていた問題を修正 · 上部の旅行フレーズが切れて見えないように調整</span></div><div class="ncard"><b class="nttl">✨ June bee v172 更新</b><span class="ntx">修复屏幕底部出现红色诊断行的问题 · 顶部旅行短语不再被截断显示</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 書類金庫4枠（パスポート・航空券・入国書類・日別ホテル） · 日別ホテルタブで写真1枚からホテル名・住所・電話・チェックイン日・支払価格を自動認識 · 全画面左右スワイプ書類ビューア · ⛈️ 雨予報の丸アイコン（外へドラッグ・どこへ行く？） · 🫧 フローティングアイコン（設定）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 写真翻訳プリント風 — 周囲の紙の背景色を自動で抜き出し、元の位置に翻訳文をきれいに · 文字が小さくなってもボックス内に収めて絶対に重ねない · 段落をまとめて1回で翻訳して高速化</span></div><div class="ncard"><b class="nttl">🎁 Pro 30日間無料体験</b><span class="ntx">自動会話モード・タクシー呼び出し・空港の混雑度が無料で使えます。</span></div><div class="ncard"><b class="nttl">🤖 AI ガイド 3日間無料体験</b><span class="ntx">最初の3日はキーなしで使えます。その後は無料 Gemini API キーを接続してください。</span></div>', zh:'<div<div class="ncard"><b class="nttl">✨ June bee v197 更新</b><span class="ntx">🧾 记账现在只由小票记入 — 菜单页的 💾 保存此内容 只保存用于和小票核对的点单，不再记入支出（修复与小票重复相加的问题） | 🔎 点单↔小票对照 — 顶部一行摘要（完全一致！／数量不同·未点·缺少的个数）· 每行显示 ✅ 一致 · 🔢 数量不同 · ➕ 未点 · ➖ 缺少 | ✏️ 追加点单·修改数量 — 从判定器或点单页返回时按原有勾选和数量打开菜单，修改后立即与小票重新对照 | 🧾 拍小票时显示 1️⃣ 正在读取小票照片 → 2️⃣ 正在和点单对照 进度 | 🔇 修复自动对话模式中三星媒体音量降到0又恢复的问题 — 现在完全不碰音量</span></div> class="ncard"><b class="nttl">✨ June bee v196 更新</b><span class="ntx">🎙️ 语音、朗读（TTS）和麦克风已完全恢复到昨天的 v184 — v185~v195 中只改语音部分的做法导致了麦克风和朗读问题。旅行助手、菜单、住宿、末班车、QR、相机等 v185~v194 功能全部保留 | 🏨 修复保存住宿后跳到下一天的问题 — 在第1天保存就停在第1天，能看到刚添加的住宿（第2天登记也停在第2天）</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 更新</b><span class="ntx">🔇 声音不再被静音又恢复 — 翻译应用完全不碰媒体音量，所以在听的音乐、视频不会中断或变小 | 🎤 按住说话 · 🔒 保持聆听 — 即使在朗读中或刚读完时按下，也会等 1.1 秒再打开麦克风，不会再听到扬声器的声音 · 朗读期间绝不打开麦克风的规则保持不变</span></div><b class="nttl">✨ June bee v194 更新</b><span class="ntx">🫧 首次启动时会询问一次「显示在其他应用上层」权限（去允许／以后） | 📱 上下留白 — 整个画面现在都放在安全区域内，窗口的关闭按钮不再被状态栏或三键导航栏遮住 | 🚇 酒店末班车 — 免费地图找不到酒店位置时，AI 会推断真实地址和大致坐标来计算，并可用 ✏️ 更改目的地 自行搜索 · 🗺️ 在谷歌地图中查看 | 🛂 电子入境 QR — 文件里混有 QR 时只把 QR 裁成正方形单独保存，在入境审查处点一下即可放大 | 🏨 今日酒店 — 酒店照片以3~4格小图排列，点一下可复制地址·打车·地图·末班车·换照片，长按即设为今日酒店（蓝色边框） | 🎙️ 自动对话模式的「滴滴」— 连三星延迟响起的开始音和5~9秒的结束音也不再响：聆听期间一直保持静音 | 🔊 刚读过的话又被麦克风听到就丢弃 — 连发音相近（“write”听成“right”）只要单词重合也算回声，三星那样结果来得晚（6秒内）也能抓到</span></div><div class="ncard"><b class="nttl">✨ June bee v193 更新</b><span class="ntx">🍽️ 菜单 — 根据照片里的文字判断当地货币再计算（泰文菜单不再按韩元计算） · 修复菜单只出5~6道就截断的问题（回答长度2048 · 全部读取） · 💧 水 · 🥤 饮料 · 🍺 啤酒 · 🧊 冰块快速添加 · ✅ 点单后全屏显示当地语言的点单页 | 🧾 拍小票即可与本单菜单对照 → 自动记入支出 → 💸 宰客判断一次完成 · 保护相机拍摄的照片不丢失 | 💰 支出按日期分组，显示每日小计和总计 | 📷 每个照片AI都有绿色进度环，读不出时提示「请重新放入照片」（7种语言） | 💾 保存翻译照片的按钮放大 | 🏨 保存住宿后自动跳到下一天 · 📋 与前一天相同 · 住宿价格也记入支出 · 酒店名放大显示 | 🚕 出租车界面的🏨 回酒店 | 🛂 电子入境申报内登记·查看机票 · QR保存后上传区自动收起，预览点击放大 | 🏨 住宿·机票打开时住宿在前（机票折叠） · 护照界面有文件／住宿半宽快捷键</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v191 更新</b><span class="ntx">🎙️ 开着自动对话模式进入旅行助手时，现在会立刻关闭，麦克风和提示音也一起停止 · 🔇 修复自动对话模式中声音反复静音又恢复的问题（不再改动音量）</span></div><b class="nttl">✨ June bee v180 更新</b><span class="ntx">🐝 PRO 悬浮开关移到顶部通知(📢)旁边 — 翻译首页左下角浮着的圆形按钮移到顶栏，改成与悬浮图标相同的蜜蜂 PRO 圆形 · 点一下开、再点一下关（开为黄色 · 关为灰色） · 旅行助手只在向右滑动时关闭 · 助手顶部将 🎥 直播、🛫 机场拥堵、🪪 入境文件并排成大卡片，其余按钮整理为 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 更新</b><span class="ntx">📷 相机·相册翻译移到翻译首页（常用语上方）· 在原文字位置直接叠上译文并可 💾 保存 | 左侧标签（对话·公共交通）移到结果卡片旁，右侧细助手标签需按住向左滑动打开，打开的页面左右滑动即可关闭 | 手机返回键只关掉打开的页面（不会退出应用）| ⛈️ 下雨前30分钟出现、开始下雨就消失的图标 · 点击可选 🏨 去酒店 / 🍽️ 去餐厅或咖啡店 | 🫧 悬浮图标 PRO · 首页可开关 · 自动对话模式中当前轮到的语言按钮会跳动</span></div><div class="ncard"><b class="nttl">✨ June bee v177 更新</b><span class="ntx">🎙️ 自动对话模式 — 去掉每5秒静音后出现的提示音 · 5分钟没说话自动关闭 · 进入旅行助手、设置、记事板或其他应用时暂停，回来后自动开启 | 🎤 按住说话松手就停（轻点也不会一直开着） | 🔊 修复麦克风把读出的声音再听一遍、说两遍的问题</span></div><div class="ncard"><b class="nttl">✨ June bee v176 更新</b><span class="ntx">🛂 入境网站应用内打开，QR·PDF·画面自动保存 · 🎫 机票·🏨 住宿输入栏用 ▾ 折叠 · 📋 住宿卡片内一键复制酒店名·地址·电话 · 🍽️ 拍菜单与 💸 宰客判断移到旅行助手最上方 · ✈️ 机场拥堵图标 · 助手按钮改为卡片设计</span></div><div class="ncard"><b class="nttl">✨ June bee v175 更新</b><span class="ntx">🔄 在设置中切换启动画面（PRO）— 🎙️ 翻译为主屏 ↔ 🧳 旅行助手为主屏 · 旅行助手画面的 🎙️ 去翻译按钮 · 左滑也能回到翻译</span></div><div class="ncard"><b class="nttl">✨ June bee v174 更新</b><span class="ntx">🧭 旅行助手首行至第4格图标整理 — ① 🪪 一次看全部入境文件 ② 🛂 入境审查（电子入境卡网站 + 上传QR/文件） ③ 🏨 酒店·机票（登记机票·按天酒店） ④ 🚇 回酒店末班车 | 🍽️ 附近美食 · 打开查看器会提示缺少的文件</span></div><b class="nttl">✨ June bee v173 更新</b><span class="ntx">🚕 出租车地图 — 按今天的路线画出到目的地的路线、距离和时间 · 🔒 证件保险箱只留护照（AI 读取护照信息） · 🛂 按天酒店移入入境卡（默认第1·2·3天） · 🎫 拍纸质机票／导入电子票</span></div><div class="ncard"><b class="nttl">✨ June bee v171 更新</b><span class="ntx">🔒 证件保险箱4格（护照·机票·入境文件·按天酒店） · 每日酒店标签用一张照片自动识别酒店名·地址·电话·入住日期·支付价格 · 全屏左右滑动证件查看器 · ⛈️ 雨预报圆形图标（拖出消失·去哪里？） · 🫧 悬浮图标（设置）</span></div><div class="ncard"><b class="nttl">✨ June bee v170 更新</b><span class="ntx">📷 照片翻译印刷风格 — 自动提取周围纸张背景色，在原位置干净地显示译文 · 字变小也要装进框内，绝不重叠 · 整页段落合并一次翻译，更快</span></div><div class="ncard"><b class="nttl">🎁 Pro 30 天免费试用</b><span class="ntx">自动对话模式、叫出租车、机场拥堵都可以免费使用。</span></div><div class="ncard"><b class="nttl">🤖 AI 助手 3 天免费试用</b><span class="ntx">前 3 天无需密钥，之后请连接免费的 Gemini API 密钥。</span></div>', th:'<div<div class="ncard"><b class="nttl">✨ June bee v197 อัปเดต</b><span class="ntx">🧾 บันทึกการใช้จ่ายตอนนี้มาจากใบเสร็จเท่านั้น — ปุ่ม 💾 บันทึกที่สั่ง ในหน้าเมนูจะเก็บแค่ที่สั่งไว้เทียบกับใบเสร็จ ไม่ใส่เข้าบันทึกการใช้จ่ายแล้ว (แก้ที่ถูกบวกซ้ำกับใบเสร็จ) | 🔎 เทียบที่สั่ง↔ใบเสร็จ — สรุปหนึ่งบรรทัดด้านบน (ตรงกันเป๊ะ! / จำนวนต่าง·ไม่ได้สั่ง·ขาด กี่รายการ) · แต่ละแถว ✅ ตรงกัน · 🔢 จำนวนต่าง · ➕ ไม่ได้สั่ง · ➖ ขาด | ✏️ สั่งเพิ่ม / แก้จำนวน — กลับมาจากตัวตรวจหรือใบสั่งจะเปิดเมนูพร้อมช่องที่ติ๊กและจำนวนเดิม และพอแก้จะเทียบกับใบเสร็จใหม่ทันที | 🧾 ระหว่างถ่ายใบเสร็จ แสดง 1️⃣ กำลังอ่านรูปใบเสร็จ → 2️⃣ กำลังเทียบกับเมนูที่สั่ง | 🔇 แก้เสียงสื่อของซัมซุงในโหมดสนทนาอัตโนมัติที่ลดเป็น 0 แล้วเด้งกลับ — ตอนนี้ไม่แตะระดับเสียงเลย</span></div> class="ncard"><b class="nttl">✨ June bee v196 อัปเดต</b><span class="ntx">🎙️ เสียง การอ่านออกเสียง (TTS) และไมค์กลับไปเป็น v184 ของเมื่อวานแบบเป๊ะๆ — การแก้เฉพาะฝั่งเสียงใน v185~v195 นั่นเองที่ทำให้ไมค์และการอ่านมีปัญหา ฟีเจอร์ v185~v194 ทั้งผู้ช่วยท่องเที่ยว เมนู ที่พัก รถเที่ยวสุดท้าย QR กล้อง ยังอยู่ครบ | 🏨 แก้การบันทึกที่พักแล้วข้ามไปวันถัดไป — บันทึกในวันที่ 1 ก็อยู่วันที่ 1 และเห็นที่พักที่เพิ่งใส่ (วันที่ 2 ก็อยู่วันที่ 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 อัปเดต</b><span class="ntx">🔇 เสียงไม่ถูกปิดแล้วเปิดอีกต่อไป — แอปแปลไม่แตะระดับเสียงของสื่อเลย เพลงหรือวิดีโอที่ฟังอยู่จึงไม่ขาดหรือเบาลง | 🎤 กดค้างพูด · 🔒 ฟังค้าง — แม้จะกดระหว่างหรือหลังการอ่านทันที ไมค์จะรอ 1.1 วินาทีก่อนเปิด จึงไม่รับเสียงจากลำโพงซ้ำ · กฎที่ว่าไมค์จะไม่เปิดระหว่างการอ่านยังเหมือนเดิม</span></div><b class="nttl">✨ June bee v194 อัปเดต</b><span class="ntx">🫧 เปิดแอปครั้งแรกจะถามสิทธิ์ ‘แสดงเหนือแอปอื่น’ หนึ่งครั้ง (ไปอนุญาต / ภายหลัง) | 📱 ระยะขอบบน-ล่าง — ทั้งหน้าจออยู่ในพื้นที่ปลอดภัยแล้ว ปุ่มปิดของหน้าต่างจึงไม่ถูกซ่อนใต้แถบสถานะหรือแถบนำทางแบบ 3 ปุ่ม | 🚇 รถเที่ยวสุดท้าย — ถ้าแผนที่ฟรีหาที่พักไม่เจอ AI จะประมาณที่อยู่จริงและพิกัดคร่าวๆ ให้ และ ✏️ เปลี่ยนปลายทาง เพื่อค้นหาเอง · 🗺️ เปิดใน Google Maps | 🛂 QR เข้าเมือง — ถ้าในเอกสารมี QR ปนอยู่ จะตัดเฉพาะ QR เป็นสี่เหลี่ยมจัตุรัสเก็บไว้ แตะเพื่อดูเต็มจอได้ที่ด่านตรวจคนเข้าเมือง | 🏨 ที่พักวันนี้ — รูปที่พักเรียงเป็นช่อง 3~4 ช่อง แตะเพื่อคัดลอกที่อยู่ · เรียกแท็กซี่ · แผนที่ · รถเที่ยวสุดท้าย · เปลี่ยนรูป กดค้างเพื่อตั้งเป็นที่พักวันนี้ (ขอบสีฟ้า) | 🎙️ เสียง ‘ติ๊ดติ๊ด’ ของโหมดสนทนาอัตโนมัติ — ทั้งเสียงเริ่มที่ซัมซุงเล่นช้าและเสียงจบที่ 5~9 วินาที เงียบไปด้วย เพราะปิดเสียงตลอดช่วงที่ฟัง | 🔊 ถ้าประโยคที่อ่านไปแล้วเด้งกลับเข้าไมค์จะทิ้ง — แม้ฟังคล้ายกัน (“write”→“right”) ถ้าคำซ้ำกันก็ถือเป็นเสียงสะท้อน และผลที่มาช้า (ถึง 6 วินาที) แบบซัมซุงก็จับได้</span></div><div class="ncard"><b class="nttl">✨ June bee v193 อัปเดต</b><span class="ntx">🍽️ เมนู — อ่านสกุลเงินท้องถิ่นจากตัวอักษรในรูปก่อนคำนวณ (เมนูไทยไม่ถูกคิดเป็นวอนอีกแล้ว) · แก้เมนูที่ถูกตัดเหลือ 5-6 รายการ (ความยาวคำตอบ 2048 · อ่านทั้งหมด) · เพิ่มเร็ว 💧 น้ำ · 🥤 เครื่องดื่ม · 🍺 เบียร์ · 🧊 น้ำแข็ง · ✅ สั่งเลย เปิดใบสั่งภาษาท้องถิ่นเต็มจอ | 🧾 ถ่ายใบเสร็จแล้วเทียบกับเมนูที่สั่ง → เข้าบันทึกการใช้จ่าย → 💸 ตรวจราคาโดนโก่ง ในครั้งเดียว · ป้องกันรูปจากกล้องไม่ให้หาย | 💰 บันทึกการใช้จ่ายแยกตามวันที่ พร้อมยอดรวมรายวันและยอดรวมทั้งหมด | 📷 AI อ่านรูปทุกตัวมีวงแหวนเขียว และบอก “กรุณาใส่รูปอีกครั้ง” เมื่ออ่านไม่ได้ (7 ภาษา) | 💾 ปุ่มบันทึกรูปแปลลงอัลบั้มใหญ่ขึ้น | 🏨 บันทึกที่พักแล้วข้ามไปวันที่ถัดไป · 📋 เหมือนเมื่อวาน · ราคาที่พักเข้าบันทึกการใช้จ่าย · ชื่อโรงแรมตัวใหญ่ | 🚕 ปุ่ม 🏨 กลับไปโรงแรมในหน้าแท็กซี่ | 🛂 ลงทะเบียน·ตรวจตั๋วเครื่องบินได้ในหน้าตรวจคนเข้าเมือง · พอเซฟ QR แล้วช่องอัปโหลดจะพับเก็บ กดรูปย่อเพื่อดูเต็มจอ | 🏨 หน้า ที่พัก · ตั๋ว เปิดมาเห็นที่พักก่อน (ตั๋วพับอยู่) · หน้าพาสปอร์ตมีปุ่มทางลัดครึ่งความกว้าง</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 อัปเดต</b><span class="ntx">🎙️ แก้ปัญหาไมค์เปิดปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติพร้อมเสียง ‘ติ๊ดติ๊ด’ ไม่หยุด (ตัดสินความเงียบแบบฟังยาว — จบประโยคด้วยตัวจับเวลารอของหน้าจอ) · 🔒 กดฟังค้างแล้วประโยคเก่าไปต่อหน้าคำใหม่อีกแล้ว (‘기원 여기’) · 🔊 กดไมค์ระหว่างอ่านออกเสียงแล้วหางเสียงที่อ่าน (‘I love’) ถูกพิมพ์ลงช่องแก้ไขแล้ว</span></div><div class="ncard"><b class="nttl">✨ June bee v191 อัปเดต</b><span class="ntx">🎙️ เปิดโหมดสนทนาอัตโนมัติแล้วเข้าผู้ช่วยท่องเที่ยว ตอนนี้จะปดให้เองทันที พร้อมไมค์และเสียงปี๊บที่หยุดตาม · 🔇 แก้เสียงที่ปิดแล้วเปิดซ้ำๆ ในโหมดสนทนาอัตโนมัติ (ไม่แตะระดับเสียงแล้ว)</span></div><b class="nttl">✨ June bee v180 อัปเดต</b><span class="ntx">🐝 ปุ่มสลับ PRO ไอคอนลอยย้ายไปข้างการแจ้งเตือน (📢) ด้านบน — ปุ่มวงกลมที่ลอยอยู่มุมล่างซ้ายของหน้าแรกย้ายขึ้นหัวแอปและเป็นวงกลมผึ้ง PRO เหมือนไอคอนลอย · แตะเพื่อเปิด/ปิด (เปิดสีเหลือง · ปิดสีเทา) · ผู้ช่วยท่องเที่ยวปิดเมื่อปัดไปทางขวาเท่านั้น · ด้านบนของผู้ช่วยมี 🎥 ไลฟ์ · 🛫 ความแออัดสนามบิน · 🪪 เอกสารเข้าเมือง เป็นการ์ดใหญ่เรียงกัน ที่เหลือจัดเป็น 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 อัปเดต</b><span class="ntx">📷 ย้ายการแปลด้วยกล้องและอัลบั้มมาที่หน้าแรกของTranslator (เหนือประโยคใช้บ่อย) · วางคำแปลทับตำแหน่งเดิมบนรูปและ 💾 บันทึกได้ | แท็บซ้าย (สนทนา · ขนส่ง) ย้ายไปข้างการ์ดผลลัพธ์ แท็บผู้ช่วยด้านขวาบาง ๆ ต้องจับลากไปทางซ้ายจึงเปิด และหน้าที่เปิดอยู่ปัดซ้ายขวาเพื่อปิดได้ | ปุ่มย้อนกลับของมือถือปิดเฉพาะหน้าที่เปิดอยู่ (ไม่ปิดแอป) | ⛈️ ไอคอนฝนขึ้นก่อนฝนตก 30 นาทีและหายเมื่อฝนเริ่ม · แตะเพื่อเลือก 🏨 ไปโรงแรม / 🍽️ ไปร้านอาหารหรือคาเฟ่ | 🫧 ไอคอนลอย PRO · เปิดปิดได้ที่หน้าแรก · ในโหมดสนทนาอัตโนมัติปุ่มภาษาของตาจะเต้น</span></div><div class="ncard"><b class="nttl">✨ June bee v177 อัปเดต</b><span class="ntx">🎙️ โหมดสนทนาอัตโนมัติ — ไม่มีเสียงปี๊บทุก 5 วินาทีแล้ว · เงียบ 5 นาทีจะปิดเอง · ไปหน้าผู้ช่วย ตั้งค่า สมุดขีดเขียน หรือแอปอื่นจะหยุด แล้วกลับมาเปิดเองเมื่อกลับมา | 🎤 กดค้างพูด ปล่อยนิ้วแล้วหยุดทันที (แตะสั้นๆ ก็ไม่ค้าง) | 🔊 แก้ปัญหาไมค์รับเสียงที่อ่านออกลำโพงแล้วพูดซ้ำสองครั้ง</span></div><div class="ncard"><b class="nttl">✨ June bee v176 อัปเดต</b><span class="ntx">🛂 เปิดเว็บไซต์ตรวจคนเข้าเมืองในแอป พร้อมบันทึก QR · PDF · ภาพหน้าจออัตโนมัติ · 🎫 ช่องกรอกตั๋วและ 🏨 ที่พักพับด้วย ▾ · 📋 คัดลอกชื่อ ที่อยู่ เบอร์โทรในบัตรที่พัก · 🍽️ ถ่ายเมนูและ 💸 ตรวจราคาโดนโก่งขึ้นบนสุดของผู้ช่วย · ✈️ ไอคอนสนามบิน · ปรับปุ่มของผู้ช่วยเป็นดีไซน์การ์ด</span></div><div class="ncard"><b class="nttl">✨ June bee v175 อัปเดต</b><span class="ntx">🔄 สลับหน้าเริ่มต้นในตั้งค่า (PRO) — 🎙️ หน้าแปลเป็นค่าเริ่มต้น ↔ 🧳 ผู้ช่วยท่องเที่ยวเป็นค่าเริ่มต้น · ปุ่ม 🎙️ ไปหน้าแปล ในหน้าผู้ช่วย · ปัดซ้ายก็กลับไปหน้าแปลได้</span></div><div class="ncard"><b class="nttl">✨ June bee v174 อัปเดต</b><span class="ntx">🧭 จัดไอคอนแถวแรกถึงช่องที่ 4 ของผู้ช่วยท่องเที่ยว — ① 🪪 ดูเอกสารเข้าเมืองทั้งหมด ② 🛂 ตรวจคนเข้าเมือง (เว็บไซต์บัตรขาเข้าอิเล็กทรอนิกส์ + อัปโหลด QR/เอกสาร) ③ 🏨 ที่พัก · ตั๋วเครื่องบิน (ลงทะเบียนตั๋ว · ที่พักรายวัน) ④ 🚇 รถไฟขากลับ | 🍽️ ร้านอร่อยใกล้ๆ · เปิดตัวดูเอกสารแล้วจะแจ้งเอกสารที่ยังขาด</span></div><b class="nttl">✨ June bee v173 อัปเดต</b><span class="ntx">🚕 แผนที่แท็กซี่ — ลากเส้นทางจากเส้นทางวันนี้ถึงปลายทาง พร้อมระยะทางและเวลา · 🔒 ตู้เซฟเหลือแค่พาสปอร์ต (AI อ่านข้อมูลให้) · 🛂 โรงแรมรายวันย้ายไปในบัตรขาเข้า (วันที่ 1·2·3 เป็นค่าเริ่มต้น) · 🎫 ถ่ายตั๋วกระดาษ / เลือกอีทิกเก็ต</span></div><div class="ncard"><b class="nttl">✨ June bee v172 อัปเดต</b><span class="ntx">แก้บรรทัดวินิจฉัยสีแดงที่ขึ้นด้านล่างจอ · ข้อความท่องเที่ยวด้านบนไม่ถูกตัดอีกต่อไป</span></div><div class="ncard"><b class="nttl">✨ June bee v171 อัปเดต</b><span class="ntx">🔒 ตู้เซฟเอกสาร 4 ช่อง (พาสปอร์ต · ตั๋วเครื่องบิน · เอกสารเข้าเมือง · โรงแรมรายวัน) · แท็บโรงแรมรายวันอ่านชื่อโรงแรม ที่อยู่ โทรศัพท์ วันเช็กอิน ราคาจากรูปเดียว · ตัวดูเอกสารปัดซ้ายขวาเต็มจอ · ⛈️ ไอคอนวงกลมฝน (ลากออก · ไปไหนดี) · 🫧 ไอคอนลอย (ตั้งค่า)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 อัปเดต</b><span class="ntx">📷 แปลรูปถ่ายสไตล์พิมพ์ — สุ่มสีพื้นกระดาษรอบกรอบข้อความมาแทนที่ต้นฉบับอย่างเนียน · ย่อตัวอักษรให้พอดีกรอบไม่ให้ทับกัน · รวมย่อหน้าทั้งหน้าแปลครั้งเดียวเร็วขึ้น</span></div><div class="ncard"><b class="nttl">🎁 ทดลอง Pro ฟรี 30 วัน</b><span class="ntx">โหมดสนทนาอัตโนมัติ · เรียกแท็กซี่ · ความแออัดสนามบิน ใช้ได้ฟรีระหว่างทดลอง</span></div><div class="ncard"><b class="nttl">🤖 ทดลองผู้ช่วย AI ฟรี 3 วัน</b><span class="ntx">ใช้ได้ 3 วันแรกโดยไม่ต้องใช้คีย์ จากนั้นเชื่อมคีย์ Gemini API ฟรี</span></div>', vi:'<div<div class="ncard"><b class="nttl">✨ June bee v197 cập nhật</b><span class="ntx">🧾 Chi tiêu giờ chỉ ghi từ hóa đơn — nút 💾 Lưu món đã gọi ở màn hình thực đơn chỉ lưu món để đối chiếu với hóa đơn, không còn cộng vào chi tiêu (sửa lỗi bị cộng hai lần với hóa đơn) | 🔎 Đối chiếu món↔hóa đơn — một dòng tóm tắt ở trên (khớp chính xác! / số lượng khác·không gọi·thiếu) · mỗi dòng ✅ Khớp · 🔢 Số lượng khác · ➕ Không gọi · ➖ Thiếu | ✏️ Gọi thêm / sửa số lượng — từ công cụ kiểm tra hoặc phiếu gọi món mở thực đơn với tích chọn và số lượng cũ, sửa là đối chiếu lại ngay | 🧾 Khi chụp hóa đơn hiện 1️⃣ Đang đọc ảnh hóa đơn → 2️⃣ Đang đối chiếu với món đã gọi | 🔇 Sửa âm lượng media Samsung bị hạ về 0 rồi trở lại trong chế độ hội thoại tự động — không còn chạm vào âm lượng nữa</span></div> class="ncard"><b class="nttl">✨ June bee v196 cập nhật</b><span class="ntx">🎙️ Giọng nói, đọc (TTS) và mic đã trở lại đúng bản v184 của hôm qua — chính những thay đổi chỉ ở phần giọng trong v185~v195 đã làm mic và phần đọc gặp lỗi. Mọi tính năng v185~v194 (trợ lý du lịch, thực đơn, khách sạn, chuyến cuối, QR, camera) vẫn còn nguyên | 🏨 Sửa lỗi lưu khách sạn là nhảy sang ngày kế — lưu ở Ngày 1 thì vẫn ở Ngày 1 và thấy khách sạn vừa nhập (Ngày 2 cũng ở lại Ngày 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 cập nhật</b><span class="ntx">🔇 Âm thanh không còn bị tắt rồi bật lại — ứng dụng dịch không đụng đến âm lượng media, nên nhạc hay video đang nghe không bị ngắt hay nhỏ đi | 🎤 Nhấn giữ để nói · 🔒 Giữ nghe — dù nhấn ngay trong lúc đọc hay vừa đọc xong, mic cũng chờ 1,1 giây rồi mới mở nên không thu lại tiếng loa · quy tắc không mở mic trong lúc đọc vẫn giữ nguyên</span></div><b class="nttl">✨ June bee v194 cập nhật</b><span class="ntx">🫧 Lần đầu mở ứng dụng sẽ hỏi một lần quyền ‘hiển thị trên ứng dụng khác’ (Đi cấp quyền / Để sau) | 📱 Lề trên-dưới — toàn bộ màn hình nằm trong vùng an toàn nên nút đóng của cửa sổ không còn bị thanh trạng thái hay thanh điều hướng 3 nút che mất | 🚇 Chuyến cuối về khách sạn — nếu bản đồ miễn phí không tìm thấy khách sạn, AI sẽ ước lượng địa chỉ thật và tọa độ gần đúng, và ✏️ Đổi điểm đến để tự tìm · 🗺️ Xem trên Google Maps | 🛂 QR nhập cảnh — nếu trong tài liệu có lẫn QR, chỉ phần QR được cắt thành hình vuông riêng để chạm xem lớn tại cửa khẩu | 🏨 Khách sạn hôm nay — ảnh khách sạn xếp 3~4 ô nhỏ, chạm để sao chép địa chỉ · taxi · bản đồ · chuyến cuối · đổi ảnh, nhấn giữ để đặt làm khách sạn hôm nay (viền xanh) | 🎙️ Tiếng ‘bíp bíp’ ở hội thoại tự động — cả tiếng bắt đầu mà Samsung phát chậm và tiếng kết thúc ở 5~9 giây cũng im: âm lượng giữ tắt suốt lượt nghe | 🔊 Câu vừa đọc mà lọt lại vào mic thì bỏ — kể cả nghe gần giống (“write” thành “right”) khi các từ trùng nhau, và kết quả về muộn (tới 6 giây) kiểu Samsung cũng bắt được</span></div><div class="ncard"><b class="nttl">✨ June bee v193 cập nhật</b><span class="ntx">🍽️ Thực đơn — đọc tiền tệ địa phương từ chính chữ trên ảnh (thực đơn Thái không còn tính bằng KRW) · sửa lỗi thực đơn bị cắt ở 5-6 món (độ dài 2048 · đọc hết) · thêm nhanh 💧 nước · 🥤 nước ngọt · 🍺 bia · 🧊 đá · ✅ Gọi món mở phiếu gọi món tiếng địa phương toàn màn hình | 🧾 Chụp hóa đơn để đối chiếu với món đã gọi → ghi vào chi tiêu → 💸 kiểm tra giá hớ, tất cả trong một lượt · bảo vệ ảnh chụp không bị mất | 💰 Chi tiêu gom theo ngày, có tổng từng ngày và tổng chung | 📷 Mọi AI đọc ảnh đều có vòng tròn xanh, và báo “Hãy đưa ảnh vào lại” khi không đọc được (7 ngôn ngữ) | 💾 Nút lưu ảnh đã dịch lớn hơn | 🏨 Lưu khách sạn thì chuyển sang ngày kế · 📋 Giống hôm qua · giá khách sạn cũng vào chi tiêu · tên khách sạn hiển thị lớn | 🚕 Nút 🏨 Về khách sạn trong màn hình taxi | 🛂 Đăng ký và xem vé ngay trong màn hình khai nhập cảnh · lưu QR xong thì phần tải lên tự thu gọn, chạm ảnh nhỏ để xem toàn màn hình | 🏨 Màn hình Khách sạn · vé mở ra thấy khách sạn trước (vé thu gọn) · màn hình hộ chiếu có nút tắt nửa chiều rộng</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 cập nhật</b><span class="ntx">🎙️ Sửa lỗi mic bật tắt liên tục ở chế độ hội thoại tự động kèm tiếng ‘bíp bíp’ không dứt (xét im lặng theo kiểu nghe dài — hết câu do bộ đếm chờ trên màn hình quyết định) · 🔒 Nhấn giữ nghe không còn dính câu trước vào trước lời mới (‘기원 여기’) · 🔊 Nhấn mic khi đang đọc không còn chép đuôi giọng đọc (‘I love’) vào ô nhập</span></div><div class="ncard"><b class="nttl">✨ June bee v191 cập nhật</b><span class="ntx">🎙️ Bật hội thoại tự động rồi mở trợ lý du lịch thì chế độ sẽ tắt ngay, mic và tiếng bíp cũng dừng theo · 🔇 Sửa lỗi âm thanh bị tắt rồi bật lặp lại ở chế độ hội thoại tự động (không đụng vào âm lượng nữa)</span></div><b class="nttl">✨ June bee v180 cập nhật</b><span class="ntx">🐝 Nút bật/tắt PRO biểu tượng nổi chuyển lên cạnh thông báo (📢) ở trên — nút tròn nổi ở góc dưới bên trái màn hình đầu đã lên thanh trên và thành vòng tròn ong PRO giống biểu tượng nổi · chạm để bật/tắt (bật màu vàng · tắt màu xám) · trợ lý du lịch chỉ đóng khi vuốt sang phải · phía trên trợ lý có 🎥 trực tiếp, 🛫 sân bay đông và 🪪 giấy tờ nhập cảnh dạng thẻ lớn, phần còn lại xếp 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 cập nhật</b><span class="ntx">📷 Chuyển dịch bằng camera và album ra màn hình đầu của trình dịch (trên cụm từ hay dùng) · đặt bản dịch đúng vị trí trên ảnh và 💾 lưu | tab trái (trò chuyện · giao thông) nằm cạnh thẻ kết quả, tab trợ lý mỏng bên phải mở bằng cách giữ và kéo sang trái, mọi trang đang mở đóng bằng vuốt trái hoặc phải | nút quay lại của điện thoại chỉ đóng trang đang mở (không thoát ứng dụng) | ⛈️ biểu tượng mưa hiện trước 30 phút và biến mất khi mưa bắt đầu · chạm để chọn 🏨 Về khách sạn / 🍽️ Quán ăn, quán cà phê | 🫧 biểu tượng nổi PRO · bật tắt ở màn hình đầu · ở chế độ hội thoại tự động nút ngôn ngữ của lượt hiện tại sẽ nhấp nháy</span></div><div class="ncard"><b class="nttl">✨ June bee v177 cập nhật</b><span class="ntx">🎙️ Hội thoại tự động — không còn tiếng bíp mỗi 5 giây im lặng · im lặng 5 phút thì tự tắt · mở trợ lý, cài đặt, sổ vẽ hay ứng dụng khác thì tạm dừng, quay lại thì tự bật | 🎤 Nhấn giữ để nói: nhả tay là tắt ngay (chạm ngắn cũng không bị kẹt) | 🔊 Sửa lỗi mic nghe lại chính giọng đọc và nói hai lần</span></div><div class="ncard"><b class="nttl">✨ June bee v176 cập nhật</b><span class="ntx">🛂 Mở trang nhập cảnh ngay trong ứng dụng, tự lưu QR · PDF · ảnh màn hình · 🎫 ô nhập vé và 🏨 khách sạn gấp lại bằng ▾ · 📋 sao chép tên, địa chỉ, điện thoại ngay trong thẻ khách sạn · 🍽️ chụp thực đơn và 💸 kiểm tra giá hớ lên đầu trợ lý · ✈️ biểu tượng sân bay · nút của trợ lý thành thiết kế thẻ</span></div><div class="ncard"><b class="nttl">✨ June bee v175 cập nhật</b><span class="ntx">🔄 Chuyển màn hình khởi động trong Cài đặt (PRO) — 🎙️ Dịch mặc định ↔ 🧳 Trợ lý du lịch mặc định · nút 🎙️ Về trang dịch trên màn hình trợ lý · vuốt trái cũng về trang dịch</span></div><div class="ncard"><b class="nttl">✨ June bee v174 cập nhật</b><span class="ntx">🧭 Sắp xếp 4 biểu tượng đầu của trợ lý du lịch — ① 🪪 Xem tất cả giấy tờ nhập cảnh ② 🛂 Nhập cảnh (trang tờ khai điện tử + tải QR/tài liệu lên) ③ 🏨 Khách sạn · vé máy bay (đăng ký vé · khách sạn theo ngày) ④ 🚇 Chuyến cuối về khách sạn | 🍽️ Quán ngon gần đây · trình xem toàn màn hình sẽ nhắc giấy tờ còn thiếu</span></div><b class="nttl">✨ June bee v173 cập nhật</b><span class="ntx">🚕 Bản đồ taxi — vẽ đường đi từ lộ trình hôm nay đến điểm đến kèm khoảng cách và thời gian · 🔒 két hồ sơ chỉ còn hộ chiếu (AI đọc thông tin) · 🛂 khách sạn theo ngày chuyển vào tờ khai nhập cảnh (ngày 1·2·3 mặc định) · 🎫 chụp vé giấy / chọn vé điện tử</span></div><div class="ncard"><b class="nttl">✨ June bee v172 cập nhật</b><span class="ntx">Sửa dòng chẩn đoán màu đỏ hiện ở cuối màn hình · cụm từ du lịch phía trên không còn bị cắt</span></div><div class="ncard"><b class="nttl">✨ June bee v171 cập nhật</b><span class="ntx">🔒 Két hồ sơ 4 ngăn (hộ chiếu · vé máy bay · giấy tờ nhập cảnh · khách sạn theo ngày) · tab khách sạn theo ngày đọc tên, địa chỉ, điện thoại, ngày nhận phòng, giá từ một ảnh · trình xem hồ sơ vuốt trái phải toàn màn hình · ⛈️ biểu tượng tròn mưa (kéo ra · đi đâu) · 🫧 biểu tượng nổi (Cài đặt)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 cập nhật</b><span class="ntx">📷 Dịch ảnh kiểu in ấn — tự lấy màu nền giấy quanh khung chữ để che bản gốc rồi đặt bản dịch đúng chỗ · thu chữ cho vừa khung, không bao giờ chồng nhau · gom cả trang dịch một lần cho nhanh hơn</span></div><div class="ncard"><b class="nttl">🎁 Dùng thử Pro 30 ngày</b><span class="ntx">Hội thoại tự động, gọi taxi và tình trạng sân bay đều miễn phí trong thời gian dùng thử.</span></div><div class="ncard"><b class="nttl">🤖 Dùng thử trợ lý AI 3 ngày</b><span class="ntx">Dùng 3 ngày đầu không cần khóa, sau đó kết nối khóa Gemini API miễn phí.</span></div>', es:'<div<div class="ncard"><b class="nttl">✨ June bee v197 actualización</b><span class="ntx">🧾 El gasto ahora solo se anota con el recibo — el botón 💾 Guardar pedido de la pantalla del menú solo guarda el pedido para compararlo con el recibo y ya no lo añade al gasto (corrige el doble conteo con el recibo) | 🔎 Pedido ↔ recibo — resumen en una línea arriba (¡coincide exactamente! / cantidad distinta·no pedido·falta) · cada fila ✅ Coincide · 🔢 Cantidad distinta · ➕ No pedido · ➖ Falta | ✏️ Añadir más / editar cantidades — desde el comprobador o la hoja de pedido el menú se abre con tus marcas y cantidades, y al cambiarlas se vuelve a comparar con el recibo al instante | 🧾 Mientras fotografías el recibo: 1️⃣ Leyendo la foto del recibo → 2️⃣ Comparando con tu pedido | 🔇 Corregido el volumen multimedia Samsung que bajaba a 0 y volvía en el modo de conversación automática — ya no se toca el volumen</span></div> class="ncard"><b class="nttl">✨ June bee v196 actualización</b><span class="ntx">🎙️ La voz, la lectura (TTS) y el micrófono vuelven exactamente al v184 de ayer — los cambios solo de voz de v185~v195 eran los que rompían el micrófono y la lectura. Todas las funciones de v185~v194 (asistente de viaje, menú, hotel, último tren, QR, cámara) siguen ahí | 🏨 Guardar un hotel ya no salta al día siguiente: si guardas en el Día 1 te quedas en el Día 1 con el hotel que acabas de añadir (el Día 2 se queda en el Día 2)</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v195 actualización</b><span class="ntx">🔇 El sonido ya no se silencia y vuelve — el traductor no toca nunca el volumen multimedia, así que la música o el vídeo que estés escuchando no se corta ni baja | 🎤 Mantener para hablar · 🔒 Escucha continua — aunque toques durante la lectura o justo después, el micrófono espera 1,1 s antes de abrirse y no vuelve a captar el altavoz · la regla de no abrir el micrófono mientras se lee sigue igual</span></div><b class="nttl">✨ June bee v194 actualización</b><span class="ntx">🫧 Al abrir la app por primera vez se pide una vez el permiso ‘mostrar sobre otras apps’ (Ir a permitir / Después) | 📱 Márgenes arriba y abajo — toda la pantalla queda dentro del área segura, así el botón de cerrar de una ventana no queda oculto tras la barra de estado ni la barra de 3 botones | 🚇 Último transporte — si el mapa gratuito no encuentra el hotel, la IA estima la dirección real y unas coordenadas aproximadas, y ✏️ Cambiar destino permite buscarlo tú · 🗺️ Ver en Google Maps | 🛂 QR de entrada — si un documento trae un QR mezclado, solo el QR se recorta en un cuadrado limpio para tocarlo y verlo grande en inmigración | 🏨 Hotel de hoy — fotos del hotel en 3~4 mosaicos, toca para copiar dirección · taxi · mapa · último transporte · cambiar foto, mantén pulsado para fijarlo como hotel de hoy (borde azul) | 🎙️ El “bip-bip” del diálogo automático — también se callan el tono de inicio tardío de Samsung y el de fin a los 5–9 s: el volumen queda silenciado durante toda la escucha | 🔊 Si vuelve al micro una frase que la app acaba de leer, se descarta — también si suena parecido (“write” oído como “right”) cuando coinciden las palabras, y se atrapan los resultados tardíos (hasta 6 s) de Samsung</span></div><div class="ncard"><b class="nttl">✨ June bee v193 actualización</b><span class="ntx">🍽️ Menú — la moneda local se lee del propio texto del menú (un menú tailandés ya no se calcula como KRW) · los menús ya no se cortan en 5-6 platos (longitud 2048 · leer todo) · añadir rápido 💧 agua · 🥤 refresco · 🍺 cerveza · 🧊 hielo · ✅ Pedir abre la hoja de pedido en el idioma local a pantalla completa | 🧾 Fotografía el recibo para compararlo con tu pedido → pasa a gastos → 💸 detector de abusos, todo en un flujo · la foto de la cámara queda protegida | 💰 Los gastos se agrupan por fecha con subtotal diario y total | 📷 Cada IA de fotos muestra un anillo verde y avisa “Vuelve a poner la foto” cuando no puede leerla (7 idiomas) | 💾 Botón grande para guardar la foto traducida | 🏨 Al guardar un hotel pasas al día siguiente, con 📋 Igual que ayer · el precio del hotel entra en gastos · el nombre del hotel se ve grande | 🚕 🏨 Volver al hotel en la pantalla del taxi | 🛂 Registra y revisa el billete dentro de la tarjeta de entrada · al guardar el QR la zona de subida se pliega y la miniatura se abre a pantalla completa | 🏨 Hotel · billete se abre con el hotel primero (el billete plegado) · la pantalla del pasaporte tiene atajos a media anchura</span></div><div class="ncard"><div class="ncard"><b class="nttl">✨ June bee v192 actualización</b><span class="ntx">🎙️ Corregido el micrófono que se encendía y apagaba en el diálogo automático con pitidos ‘bip-bip’ sin parar (el silencio se mide como escucha larga — el temporizador de la pantalla cierra cada frase) · 🔒 Pulsar mantener escucha ya no pega la frase anterior delante de tus palabras nuevas (‘기원 여기’) · 🔊 Pulsar el micrófono mientras se lee ya no escribe la cola de la lectura (‘I love’) en la caja</span></div><div class="ncard"><b class="nttl">✨ June bee v191 actualización</b><span class="ntx">🎙️ Si abres el asistente de viaje con el diálogo automático encendido, ahora se apaga al momento y el micrófono y los pitidos se detienen · 🔇 Corregido el sonido que se silenciaba y volvía una y otra vez en el diálogo automático (ya no se toca el volumen)</span></div><b class="nttl">✨ June bee v180 actualización</b><span class="ntx">🐝 El interruptor PRO del icono flotante pasa arriba, justo antes del aviso (📢) — el botón redondo que flotaba abajo a la izquierda de la pantalla inicial subió a la cabecera y ahora es un círculo de abeja PRO como el icono flotante · toca para encender y apagar (amarillo = encendido, gris = apagado) · el asistente de viaje solo se cierra al deslizarlo a la derecha · arriba van 🎥 en vivo, 🛫 colas del aeropuerto y 🪪 documentos de entrada como tarjetas grandes, y el resto en grupos 2×2</span></div><div class="ncard"><b class="nttl">✨ June bee v178 actualización</b><span class="ntx">📷 La traducción con cámara y álbum pasa a la primera pantalla del traductor (sobre tus frases) · la traducción se dibuja en su sitio sobre la foto y se puede 💾 guardar | las pestañas izquierdas (chat · transporte) quedan junto a la tarjeta del resultado, la pestaña fina del asistente se abre arrastrando a la izquierda y toda página abierta se cierra deslizando a izquierda o derecha | el botón atrás del teléfono ahora cierra la página abierta, no la app | ⛈️ el icono de lluvia aparece 30 minutos antes y desaparece cuando empieza · tócalo para 🏨 Al hotel / 🍽️ Restaurante o café | 🫧 icono flotante con PRO · encendido y apagado en la primera pantalla · en el diálogo automático late el botón del idioma del turno</span></div><div class="ncard"><b class="nttl">✨ June bee v177 actualización</b><span class="ntx">🎙️ Diálogo automático — ya no suena el pitido cada 5 segundos de silencio · se apaga solo tras 5 minutos sin hablar · se pausa al abrir el asistente, ajustes, el bloc u otra app y vuelve al regresar | 🎤 Pulsar para hablar ahora se detiene siempre al levantar el dedo (un toque corto ya no se queda encendido) | 🔊 El micrófono ya no capta su propia lectura y lo dice todo dos veces</span></div><div class="ncard"><b class="nttl">✨ June bee v176 actualización</b><span class="ntx">🛂 Las webs de entrada se abren dentro de la app y el QR · PDF · captura se guarda solo · 🎫 los campos de billete y 🏨 hotel se pliegan con ▾ · 📋 copia nombre, dirección y teléfono dentro de la tarjeta del hotel · 🍽️ foto del menú y 💸 detector de abusos arriba del asistente · ✈️ icono de aeropuerto · botones del asistente con diseño de tarjeta</span></div><div class="ncard"><b class="nttl">✨ June bee v175 actualización</b><span class="ntx">🔄 Cambio de pantalla de inicio en Ajustes (PRO) — 🎙️ Traductor por defecto ↔ 🧳 Asistente de viaje por defecto · botón 🎙️ Al traductor en el asistente · desliza a la izquierda para volver al traductor</span></div><div class="ncard"><b class="nttl">✨ June bee v174 actualización</b><span class="ntx">🧭 Primeros 4 iconos del asistente de viaje — ① 🪪 Todos los documentos de entrada ② 🛂 Inmigración (webs de tarjeta electrónica + subir QR/documento) ③ 🏨 Hotel · billete (registrar billete y hoteles por día) ④ 🚇 Último tren | 🍽️ Comida cerca · el visor avisa qué documentos faltan</span></div><b class="nttl">✨ June bee v173 actualización</b><span class="ntx">🚕 Mapa del taxi — dibuja la ruta desde el recorrido de hoy hasta el destino con distancia y tiempo · 🔒 la caja de documentos ahora solo guarda el pasaporte (la IA lee los datos) · 🛂 hoteles por día dentro de la tarjeta de entrada (día 1·2·3 por defecto) · 🎫 foto del billete en papel o e-ticket</span></div><div class="ncard"><b class="nttl">✨ June bee v172 actualización</b><span class="ntx">Corregida la línea roja de diagnóstico al pie de la pantalla · la frase de viaje superior ya no se ve cortada</span></div><div class="ncard"><b class="nttl">✨ June bee v171 actualización</b><span class="ntx">🔒 Caja de documentos de 4 ranuras (pasaporte · billete · documentos de entrada · hotel por día) · pestañas de hotel por día que leen nombre, dirección, teléfono, fecha de entrada y precio de una foto · visor de documentos a pantalla completa con deslizamiento · ⛈️ icono circular de lluvia (arrastra para quitar · adónde ir) · 🫧 icono flotante (Ajustes)</span></div><div class="ncard"><b class="nttl">✨ June bee v170 actualización</b><span class="ntx">📷 Traducción de fotos estilo impreso — toma el color de fondo del papel alrededor de cada cuadro y escribe la traducción en su sitio · reduce la letra para que quepa en su cuadro sin solaparse nunca · traduce todos los párrafos en una sola petición, más rápido</span></div><div class="ncard"><b class="nttl">🎁 Prueba Pro de 30 días</b><span class="ntx">El modo de diálogo automático, llamar un taxi y las colas del aeropuerto son gratis durante la prueba.</span></div><div class="ncard"><b class="nttl">🤖 Prueba de asistente IA de 3 días</b><span class="ntx">Usa el asistente IA 3 días sin clave y luego conecta tu clave gratuita de Gemini API.</span></div>'},
     taxiSayHint:{ko:'🔊 문장을 누르면 도착지 언어 목소리로 읽어 줘요', en:'🔊 Tap a sentence to hear it in the destination language', ja:'🔊 文を押すと目的地の言語の声で読み上げます', zh:'🔊 点击句子会用目的地语言朗读', th:'🔊 แตะประโยคเพื่อฟังเสียงภาษาปลายทาง', vi:'🔊 Chạm vào câu để nghe bằng ngôn ngữ điểm đến', es:'🔊 Toca una frase para oírla en el idioma del destino'},
     mapDistHead:{ko:'🚕 목적지까지 거리', en:'🚕 Distance to destination', ja:'🚕 目的地までの距離', zh:'🚕 到目的地的距离', th:'🚕 ระยะทางถึงจุดหมาย', vi:'🚕 Khoảng cách đến điểm đến', es:'🚕 Distancia al destino'},
     mapDistCalc:{ko:'📏 목적지까지 거리를 계산하고 있어요…', en:'📏 Calculating the distance to the destination…', ja:'📏 目的地までの距離を計算しています…', zh:'📏 正在计算到目的地的距离…', th:'📏 กำลังคำนวณระยะทางถึงจุดหมาย…', vi:'📏 Đang tính khoảng cách đến điểm đến…', es:'📏 Calculando la distancia al destino…'},
@@ -6239,7 +6257,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.9.6', en:'June bee Version 1.9.6', ja:'June bee Version 1.9.6', zh:'June bee Version 1.9.6', th:'June bee Version 1.9.6', vi:'June bee Version 1.9.6', es:'June bee Version 1.9.6'},
+    appVersion:{ko:'June bee Version 1.9.7', en:'June bee Version 1.9.7', ja:'June bee Version 1.9.7', zh:'June bee Version 1.9.7', th:'June bee Version 1.9.7', vi:'June bee Version 1.9.7', es:'June bee Version 1.9.7'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -15968,6 +15986,9 @@ window.addEventListener('unhandledrejection', function(e){
   var aiPhotoFileStored = null, aiPhotoMenuReady = false;   // v153: 더 큰 해상도(메뉴판)로 다시 줄일 원본
   function attachAiPhoto(file, src){
     if(!file) return;
+    // v197: 앱이 밀어 넣은 사진의 종류를 먼저 기억한다 — 영수증이면 바가지 판독기 「주문·영수증」 탭에서 읽는다
+    var v197CamKind = '';
+    try{ v197CamKind = String(window.jbPendingCamKind || ''); }catch(eP0){}
     // v190: 사진이 정상으로(change 로) 붙었다 — 앱이 같은 사진을 한 번 더 밀어 넣지 않게 표시를 지운다
     try{ window.jbPendingCamKind = ''; }catch(eP){}
     stopAiLive();
@@ -16003,6 +16024,11 @@ window.addEventListener('unhandledrejection', function(e){
            && (Date.now() - Number(window.v193RipoffPendingAt || 0)) < 60000){
           window.v193RipoffPending = false;
           if(typeof window.v193RipoffAttach === 'function'){ window.v193RipoffAttach(file); return; }
+        }
+        // v197: 🧾 영수증 찍기(jbCamArm('receipt')) 사진이 앱의 jbFallbackCamShot 으로 밀려 들어온 경우 —
+        //   바가지 판독기 「주문 메뉴 · 영수증」 탭에서 읽고 대조한다 (사진 설명 창으로 새지 않게)
+        if(v197CamKind === 'receipt' && typeof window.v186RcpAttach === 'function'){
+          try{ window.v186RcpAttach(file); return; }catch(eRcp197){}
         }
         // v152: 일반 사진이면 화면 전체(#photoFullModal)에 사진을 깔고 그 위에 설명을 띄운다
         if(typeof photoFullOpen === 'function') photoFullOpen(r.dataUrl);
@@ -19542,21 +19568,53 @@ window.addEventListener('unhandledrejection', function(e){
     // 이 창에서 쓰는 글자 — 앱 언어(uiLang)에 맞춰
     var MFU_L10N = {
       ko:{ title:'🍽️ 메뉴 번역판', sub:'체크하고 수량·옵션을 고르세요', retake:'📷 다시 찍기',
-           orderGo:'✅ 주문하기', quickHint:'사진에 없어도 자주 시키는 건 여기서 바로 담아요' },
+           orderGo:'✅ 주문하기', quickHint:'사진에 없어도 자주 시키는 건 여기서 바로 담아요',
+           saveOrder:'💾 주문 내역 저장', saveHint:'💾 주문 내역은 영수증 대조에 쓰여요 · 실제 지출 합산은 🧾 영수증을 찍으면 올라가요',
+           saveOrderDone:'💾 주문 내역을 저장했어요 · 실제 지출 합산은 영수증을 찍으면 올라가요',
+           saveNeed:'먼저 메뉴를 체크해 주세요',
+           editOpen:'✏️ 주문을 고쳐요 · ✕ 닫기를 누르면 영수증과 다시 대조해요' },
       en:{ title:'🍽️ Menu', sub:'Tick the dishes, then set quantity and options', retake:'📷 Retake',
-           orderGo:'✅ Order this', quickHint:'Common extras not on the photo — add them right here' },
+           orderGo:'✅ Order this', quickHint:'Common extras not on the photo — add them right here',
+           saveOrder:'💾 Save order', saveHint:'💾 The order is used to compare with the receipt · the real spending is added when you photo the 🧾 receipt',
+           saveOrderDone:'💾 Order saved · actual spending is added when you photo the receipt',
+           saveNeed:'Tick the dishes first',
+           editOpen:'✏️ Edit your order · tap ✕ Close to compare with the receipt again' },
       ja:{ title:'🍽️ メニュー', sub:'チェックして数量・オプションを選ぶ', retake:'📷 撮り直す',
-           orderGo:'✅ 注文する', quickHint:'写真になくてもよく頼むものはここから' },
+           orderGo:'✅ 注文する', quickHint:'写真になくてもよく頼むものはここから',
+           saveOrder:'💾 注文を保存', saveHint:'💾 注文はレシート照合に使います · 実際の支出は 🧾 レシートを撮ると合算されます',
+           saveOrderDone:'💾 注文を保存しました · 実際の支出はレシートを撮ると合算されます',
+           saveNeed:'先にメニューをチェックしてください',
+           editOpen:'✏️ 注文を修正 · ✕ 閉じるとレシートと再照合します' },
       zh:{ title:'🍽️ 菜单', sub:'勾选菜品后选择数量和选项', retake:'📷 重拍',
-           orderGo:'✅ 点单', quickHint:'照片里没有但常点的，可以在这里直接加' },
+           orderGo:'✅ 点单', quickHint:'照片里没有但常点的，可以在这里直接加',
+           saveOrder:'💾 保存点单', saveHint:'💾 点单用于和小票对照 · 实际支出在拍 🧾 小票时记入',
+           saveOrderDone:'💾 已保存点单 · 实际支出在拍小票时记入',
+           saveNeed:'请先勾选菜单',
+           editOpen:'✏️ 修改点单 · 点 ✕ 关闭后会和小票重新对照' },
       th:{ title:'🍽️ เมนู', sub:'ติ๊กเมนู แล้วเลือกจำนวน·ตัวเลือก', retake:'📷 ถ่ายใหม่',
-           orderGo:'✅ สั่งเลย', quickHint:'ของที่ไม่ได้อยู่ในรูปแต่สั่งบ่อย เพิ่มตรงนี้ได้เลย' },
+           orderGo:'✅ สั่งเลย', quickHint:'ของที่ไม่ได้อยู่ในรูปแต่สั่งบ่อย เพิ่มตรงนี้ได้เลย',
+           saveOrder:'💾 บันทึกที่สั่ง', saveHint:'💾 ที่สั่งใช้เทียบกับใบเสร็จ · ของจริงจะเข้าบันทึกการใช้จ่ายเมื่อถ่าย 🧾 ใบเสร็จ',
+           saveOrderDone:'💾 บันทึกที่สั่งแล้ว · ของจริงจะเข้าบันทึกการใช้จ่ายเมื่อถ่ายใบเสร็จ',
+           saveNeed:'ติ๊กเมนูก่อน',
+           editOpen:'✏️ แก้ที่สั่ง · กด ✕ ปิด แล้วจะเทียบกับใบเสร็จอีกครั้ง' },
       vi:{ title:'🍽️ Thực đơn', sub:'Tích món rồi chọn số lượng·tuỳ chọn', retake:'📷 Chụp lại',
-           orderGo:'✅ Gọi món', quickHint:'Món quen không có trên ảnh — thêm ngay tại đây' },
+           orderGo:'✅ Gọi món', quickHint:'Món quen không có trên ảnh — thêm ngay tại đây',
+           saveOrder:'💾 Lưu món đã gọi', saveHint:'💾 Món đã gọi dùng để đối chiếu hóa đơn · chi tiêu thật được ghi khi chụp 🧾 hóa đơn',
+           saveOrderDone:'💾 Đã lưu món đã gọi · chi tiêu thật được ghi khi chụp hóa đơn',
+           saveNeed:'Hãy tích món trước',
+           editOpen:'✏️ Sửa món đã gọi · bấm ✕ đóng để đối chiếu lại với hóa đơn' },
       es:{ title:'🍽️ Menú', sub:'Marca los platos y elige cantidad y opciones', retake:'📷 Repetir la foto',
-           orderGo:'✅ Pedir', quickHint:'Lo que sueles pedir y no está en la foto: añádelo aquí' },
+           orderGo:'✅ Pedir', quickHint:'Lo que sueles pedir y no está en la foto: añádelo aquí',
+           saveOrder:'💾 Guardar pedido', saveHint:'💾 El pedido sirve para comparar con el recibo · el gasto real se añade al fotografiar el 🧾 recibo',
+           saveOrderDone:'💾 Pedido guardado · el gasto real se añade al fotografiar el recibo',
+           saveNeed:'Marca primero los platos',
+           editOpen:'✏️ Edita tu pedido · pulsa ✕ Cerrar para comparar otra vez con el recibo' },
       ru:{ title:'🍽️ Меню', sub:'Отметьте блюда, количество и опции', retake:'📷 Переснять',
-           orderGo:'✅ Заказать', quickHint:'То, что заказывают часто, но нет на фото — добавьте здесь' }
+           orderGo:'✅ Заказать', quickHint:'То, что заказывают часто, но нет на фото — добавьте здесь',
+           saveOrder:'💾 Сохранить заказ', saveHint:'💾 Заказ используется для сверки с чеком · реальный расход попадёт при фото 🧾 чека',
+           saveOrderDone:'💾 Заказ сохранён · реальный расход попадёт при фото чека',
+           saveNeed:'Сначала отметьте блюда',
+           editOpen:'✏️ Изменить заказ · нажмите ✕ Закрыть, чтобы снова сверить с чеком' }
     };
     function mfuTxt(key){
       var p = MFU_L10N[uiLang] || MFU_L10N.ko;
@@ -19762,6 +19820,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('menuFullCloseBtn')) q('menuFullCloseBtn').textContent = '✕ ' + txt('close');
       if(q('menuFullTopClose')) q('menuFullTopClose').textContent = '✕ ' + txt('close');   // v144: 위쪽에도 닫기
       if(q('menuFullNote')) q('menuFullNote').textContent = txt('menuNote');
+      if(q('menuFullSaveBtn')) q('menuFullSaveBtn').textContent = mfuTxt('saveOrder');
+      if(q('menuFullSaveHint')) q('menuFullSaveHint').textContent = mfuTxt('saveHint');
     }
     // 큰 창 그리기 — menuPaint 가 작은 상자와 함께 부른다
     function menuFullPaint(){
@@ -19815,6 +19875,61 @@ window.addEventListener('unhandledrejection', function(e){
       if(q('menuFullCount')) q('menuFullCount').textContent = '0';
       menuFullOpen();
     }
+    /* ==== v197 추가 주문·수량 수정 — 판독기·주문서에서 메뉴 번역판을 체크 그대로 다시 연다 ====
+       · menuFullClose 는 체크된 menuItems 를 지우지 않는다 (닫았다 열어도 그대로)
+       · 저장된 주문(jbOrderMenu)만 있고 화면 메뉴가 없을 때(앱을 다시 켠 뒤 등)는 그 주문으로 되살린다
+       · 판독기(#ripoffModal)에서 열었으면 닫을 때 판독기의 「주문·영수증」 탭으로 돌아가 곧바로 다시 대조한다 */
+    var v197ReturnRipoff = false;
+    function v197RestoreMenuFromSaved(){
+      try{
+        if(menuItems && menuItems.length) return true;
+        var saved = (typeof window !== 'undefined' && window.jbOrderMenu && typeof window.jbOrderMenu.load === 'function')
+          ? window.jbOrderMenu.load() : null;
+        if(!saved || !saved.items || !saved.items.length) return false;
+        var out = [], i, k;
+        for(i = 0; i < saved.items.length && i < 60; i++){
+          var it = saved.items[i] || {};
+          var raw = String(it.priceText || '').trim();
+          if(!raw && it.price > 0) raw = String(it.price);
+          out.push({ ko:String(it.ko || ''), native:String(it.native || ''), price:raw,
+                     qty:Math.max(1, parseInt(it.qty, 10) || 1), sel:true });
+        }
+        if(!out.length) return false;
+        try{ v193QuickQty = { water:0, drink:0, beer:0, soju:0, whisky:0 }; }catch(eQ){}
+        for(i = 0; i < out.length; i++){
+          for(k = 0; k < V193_QUICK_SPEC.length; k++){
+            var sp = V193_QUICK_SPEC[k];
+            if(out[i].ko === sp.ko){ out[i].quick = sp.key; try{ v193QuickQty[sp.key] = out[i].qty; }catch(eQ2){} }
+          }
+        }
+        menuItems = out;
+        menuOptKeys = (saved.options && saved.options.length) ? saved.options.slice(0) : [];
+        try{
+          var tx = Number(saved.taxPct) || 0, tp = Number(saved.tipPct) || 0;
+          var J = mcApi();
+          mcTax = J ? J.mcPct(tx) : tx; mcTip = J ? J.mcPct(tp) : tp;
+          if(q('menuFullTax')) q('menuFullTax').value = String(mcTax);
+          if(q('menuFullTip')) q('menuFullTip').value = String(mcTip);
+        }catch(eT){}
+        return true;
+      }catch(e){ return false; }
+    }
+    function v197MenuEdit(){
+      var mEl = q('menuFullModal');
+      if(!mEl) return false;
+      try{ v197RestoreMenuFromSaved(); }catch(eR){}
+      if(!menuItems || !menuItems.length) return false;
+      try{
+        var rp = q('ripoffModal');
+        v197ReturnRipoff = !!(rp && !rp.hidden);
+        if(v197ReturnRipoff){ rp.hidden = true; }          // 아래에 깔지 않고 닫을 때 판독기로 돌아간다
+        mEl.classList.add('v197Edit');
+        menuFullPaint();                                    // 체크·수량 그대로 다시 그린다
+        menuFullOpen();
+        try{ toast(mfuTxt('editOpen')); }catch(eT){}
+        return true;
+      }catch(e){ return false; }
+    }
     function menuFullOpen(){
       var m = q('menuFullModal');
       if(!m) return false;
@@ -19823,19 +19938,31 @@ window.addEventListener('unhandledrejection', function(e){
       try{ if(document.body && document.body.classList) document.body.classList.add('menuFullOpen'); }catch(e){}
       return true;
     }
-    // 닫기 — 창을 닫고 여행 비서 화면으로 자연스럽게 돌아간다
+    // 닫기 — 창을 닫고 여행 비서 화면으로 자연스럽게 돌아간다 (판독기에서 열었으면 판독기로 · 바로 다시 대조)
     function menuFullClose(){
       var m = q('menuFullModal');
-      if(m) m.hidden = true;
+      if(m){ m.hidden = true; try{ m.classList.remove('v197Edit'); }catch(eC){} }
       menuFullOn = false;
       try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('menuClose'); }catch(e){}   // v157: 읽던 설명 즉시 중단
       try{ if(document.body && document.body.classList) document.body.classList.remove('menuFullOpen'); }catch(e){}
+      if(v197ReturnRipoff){
+        v197ReturnRipoff = false;
+        var rp = q('ripoffModal');
+        if(rp){
+          rp.hidden = false;
+          try{ if(document.body && document.body.classList) document.body.classList.add('ripoffOpen'); }catch(eB){}
+        }
+        try{ if(typeof v186Tab === 'function') v186Tab('check'); }catch(eT){}
+        try{ if(typeof v186RefreshCompare === 'function') v186RefreshCompare(); }catch(eR){}
+        return true;
+      }
       var ai = q('aiModal');
       if(ai && ai.hidden) ai.hidden = false;
       return true;
     }
     // 📷 다시 찍기 — 사진·목록을 비우고 카메라를 다시 연다 (새 사진이 붙으면 곧바로 다시 읽는다)
     function menuFullRetake(){
+      v197ReturnRipoff = false;
       menuFullClose();
       menuItems = []; menuOptKeys = [];
       try{ v193QuickQty = { water:0, drink:0, beer:0, soju:0, whisky:0 }; }catch(eQ){}   // v193: 빠른 담기도 비운다 (v196: 소주·양주)
@@ -19853,19 +19980,19 @@ window.addEventListener('unhandledrejection', function(e){
     // 📋 주문하기 — 주문서를 현지 말 큰 글씨 전체화면(#v193OrderCard)으로 보여 준다 (점원에게 그대로)
     var V193_ORDER_L10N = {
       ko:{ title:'🍽️ 주문서', intro:'이 화면을 점원에게 보여 주세요', big:'📺 크게 보기', speak:'🔊 읽어 주기',
-           rcp:'🧾 영수증 찍기', back:'← 메뉴로 돌아가기', total:'결제 예상', qty:'×' },
+           rcp:'🧾 영수증 찍기', back:'✏️ 추가 주문 / 수량 수정', total:'결제 예상', qty:'×' },
       en:{ title:'🍽️ Order', intro:'Show this screen to the staff', big:'📺 Show big', speak:'🔊 Read aloud',
-           rcp:'🧾 Photo receipt', back:'← Back to menu', total:'Estimated total', qty:'×' },
+           rcp:'🧾 Photo receipt', back:'✏️ Add more / edit quantities', total:'Estimated total', qty:'×' },
       ja:{ title:'🍽️ 注文書', intro:'この画面を店員に見せてください', big:'📺 大きく見る', speak:'🔊 読み上げ',
-           rcp:'🧾 レシートを撮る', back:'← メニューに戻る', total:'支払い予想', qty:'×' },
+           rcp:'🧾 レシートを撮る', back:'✏️ 追加注文・数量を修正', total:'支払い予想', qty:'×' },
       zh:{ title:'🍽️ 点单', intro:'请把这一屏给店员看', big:'📺 放大看', speak:'🔊 朗读',
-           rcp:'🧾 拍小票', back:'← 回到菜单', total:'预计金额', qty:'×' },
+           rcp:'🧾 拍小票', back:'✏️ 追加点单·修改数量', total:'预计金额', qty:'×' },
       th:{ title:'🍽️ ใบสั่ง', intro:'โชว์หน้านี้ให้พนักงานดู', big:'📺 ดูใหญ่', speak:'🔊 อ่านออกเสียง',
-           rcp:'🧾 ถ่ายใบเสร็จ', back:'← กลับไปเมนู', total:'ยอดที่คาด', qty:'×' },
+           rcp:'🧾 ถ่ายใบเสร็จ', back:'✏️ สั่งเพิ่ม / แก้จำนวน', total:'ยอดที่คาด', qty:'×' },
       vi:{ title:'🍽️ Phiếu gọi món', intro:'Đưa màn hình này cho nhân viên', big:'📺 Xem lớn', speak:'🔊 Đọc lên',
-           rcp:'🧾 Chụp hóa đơn', back:'← Về thực đơn', total:'Tổng dự kiến', qty:'×' },
+           rcp:'🧾 Chụp hóa đơn', back:'✏️ Gọi thêm / sửa số lượng', total:'Tổng dự kiến', qty:'×' },
       es:{ title:'🍽️ Pedido', intro:'Muestra esta pantalla al personal', big:'📺 Ver grande', speak:'🔊 Leer en voz alta',
-           rcp:'🧾 Fotografiar recibo', back:'← Volver al menú', total:'Total previsto', qty:'×' }
+           rcp:'🧾 Fotografiar recibo', back:'✏️ Añadir más / editar cantidades', total:'Total previsto', qty:'×' }
     };
     function v193OT(key){
       var p = V193_ORDER_L10N[uiLang] || V193_ORDER_L10N.ko;
@@ -19875,6 +20002,7 @@ window.addEventListener('unhandledrejection', function(e){
       var picked = mfuPicked();
       if(!picked.length){ toast(txt('menuPick')); return false; }
       try{ v186MenuSnapshot(); }catch(e){}    // v186: 주문을 남긴다 (영수증 대조·바가지·지출이 이걸 본다)
+      try{ var _mf = q('menuFullModal'); if(_mf) _mf.classList.remove('v197Edit'); }catch(eZ){}   // v197: 주문서가 위에 오게
       menuOrder();                            // 주문표 글(현지어 + 모국어) 만들기
       var oc = q('orderCardModal'); if(oc) oc.hidden = true;
       var card = q('v193OrderCard');
@@ -19941,7 +20069,12 @@ window.addEventListener('unhandledrejection', function(e){
       var cb = q('v193OrderClose');
       if(cb) cb.addEventListener('click', function(){ var m = q('v193OrderCard'); if(m) m.hidden = true; });
       var back = q('v193OrderBackBtn');
-      if(back) back.addEventListener('click', function(){ var m = q('v193OrderCard'); if(m) m.hidden = true; menuFullOpen(); });
+      if(back) back.addEventListener('click', function(){
+        var m = q('v193OrderCard'); if(m) m.hidden = true;
+        // v197: 체크·수량이 그대로 남아 있는 메뉴 번역판을 다시 그려서 연다 (추가 주문·수량 수정)
+        try{ v197RestoreMenuFromSaved(); if(typeof menuFullPaint === 'function') menuFullPaint(); }catch(eP){}
+        menuFullOpen();
+      });
       var big = q('v193OrderBigBtn');
       if(big) big.addEventListener('click', function(){ if(orderForeign) openBigShow(orderForeign, orderHome, orderLang, false); });
       var sp = q('v193OrderSpeakBtn');
@@ -20184,6 +20317,7 @@ window.addEventListener('unhandledrejection', function(e){
       return mfcFoldPaint();
     }
     try{ window.jb196 = { fold: mfcFoldToggle, folded: mfcFoldGet, paint: mfcFoldPaint, init: mfcFoldInit }; }catch(e196){}
+    try{ window.jb197Menu = { edit:v197MenuEdit, restore:v197RestoreMenuFromSaved, paint:menuFullPaint, open:menuFullOpen, close:menuFullClose }; }catch(e197){}
     try{ mfcFoldInit(); }catch(e196i){}          // 막대 단추 연결 (기억해 둔 접힘 상태도 여기서)
     if(q('menuFullTax')) q('menuFullTax').addEventListener('input', function(){
       var J = mcApi();
@@ -20233,39 +20367,17 @@ window.addEventListener('unhandledrejection', function(e){
          · 지금 체크한 메뉴 요약(이름 ×수량) · 현지 통화 총액 · 내 통화 환산액 · 날짜를 저장
          · 저장은 localStorage['jb_trip_expenses_v1'] — 장부 코드(window.jbTripLedger)에 맡긴다 */
     function v152MenuSave(){
-      try{ v186MenuSnapshot(); }catch(e){}      // v186: 저장하는 순간의 주문을 남긴다
-      var L = null;
-      try{ L = window.jbTripLedger; }catch(e){ L = null; }
-      if(!L || typeof L.add !== 'function'){ toast('지출 장부를 열 수 없어요'); return false; }
+      /* v197: 이 단추는 지출 합산 장부에 넣지 않는다 — 영수증과 대조할 「주문 내역」만 남긴다.
+         실제 지출은 🧾 영수증을 찍을 때 v186AutoReceipt 가 한 번만 올린다 (예전에는 메뉴 저장+영수증이 둘 다 올라 두 번 더해졌다) */
+      var snap = null;
+      try{ snap = v186MenuSnapshot(); }catch(e){ snap = null; }
+      if(!snap){ toast(mfuTxt('saveNeed')); return false; }
       var r = null;
-      try{ r = mcCal(); }catch(e){ r = null; }
-      if(!r || !r.ok){ toast('먼저 메뉴를 체크해 주세요 · 가격을 읽어야 합계가 나와요'); return false; }
-      var picked = mfuPicked(), names = [], i;
-      for(i = 0; i < picked.length && names.length < 6; i++){
-        var it = picked[i] || {};
-        var nm = String(it.ko || it.native || '').trim();
-        if(nm) names.push(nm + ' ×' + Math.max(1, parseInt(it.qty, 10) || 1));
-      }
-      var more = (picked.length > names.length) ? (' 외 ' + (picked.length - names.length)) : '';
-      var ok = L.add({
-        from: 'menu',
-        shop: '🍽️ 메뉴',
-        cur: r.cur,
-        amount: r.total,
-        items: names.join(', ') + more,
-        home: r.home,
-        homeCur: r.homeCur
-      });
-      if(!ok){ toast('저장하지 못했어요'); return false; }
-      // v158: 장부와 함께 폰 사진첩(Pictures/JuneBee)에 PNG 영수증 카드로 저장한다
-      var shot = (typeof v158GallerySave === 'function') ? v158GallerySave({
-        kind:'menu', title:'🍽️ 메뉴 주문·계산', shop:'메뉴판', date:jbTripToday(),
-        cur:r.cur, lines:(typeof v158MenuLines === 'function') ? v158MenuLines(picked) : [],
-        total:r.local, homeLine:r.homeLine
-      }) : false;
-      toast(shot ? ('📸 장부 + 사진첩(JuneBee)에 저장했어요 · ' + r.local + (r.homeLine ? ' · ' + r.homeLine : ''))
-                 : ('💾 지출 장부에 저장했어요 · ' + r.local + (r.homeLine ? ' · ' + r.homeLine : '')));
-      if(q('menuFullSaveBtn')) q('menuFullSaveBtn').textContent = '💾 이 내역 저장 ✓';
+      try{ r = mcCal(); }catch(e2){ r = null; }
+      var totalTx = '';
+      try{ if(r && r.ok) totalTx = r.local + (r.homeLine ? (' · ' + r.homeLine) : ''); }catch(e3){ totalTx = ''; }
+      toast(mfuTxt('saveOrderDone') + (totalTx ? (' · ' + totalTx) : ''));
+      if(q('menuFullSaveBtn')) q('menuFullSaveBtn').textContent = mfuTxt('saveOrder') + ' ✓';
       return true;
     }
     // v158: 사진첩 카드에 넣을 품목 줄 (이름 ×수량 · 금액)
@@ -20291,7 +20403,11 @@ window.addEventListener('unhandledrejection', function(e){
       try{
         if(typeof window === 'undefined' || !window.jbOrderMenu) return false;
         var picked = mfuPicked();
-        if(!picked || !picked.length) return false;
+        if(!picked || !picked.length){
+          // v197: 메뉴를 다 풀어 체크가 0개가 되면 저장된 주문도 비운다 (앱 시작 때 menuItems 가 비어 있을 때는 건드리지 않는다)
+          if(menuItems && menuItems.length){ try{ window.jbOrderMenu.clear(); }catch(eC){} }
+          return false;
+        }
         var items = [], i;
         for(i = 0; i < picked.length && items.length < 60; i++){
           var it = picked[i] || {};
@@ -31755,20 +31871,20 @@ var V186_I18N = {
   diffLess:{ ko:'영수증이 {d} 적어요 ({p}%)', en:'The receipt is {d} lower ({p}%)', ja:'レシートが {d} 少ないです（{p}%）', zh:'小票少 {d}（{p}%）', th:'ใบเสร็จน้อยกว่า {d} ({p}%)', vi:'Hóa đơn thấp hơn {d} ({p}%)', es:'El recibo es {d} menos ({p}%)' },
   diffZero:{ ko:'차액 없음', en:'No difference', ja:'差額なし', zh:'没有差额', th:'ไม่ต่างกัน', vi:'Không chênh lệch', es:'Sin diferencia' },
   diffUnknown:{ ko:'금액을 비교하지 못했어요 · 품목만 맞춰 봤어요', en:'Amounts could not be compared · only the items were matched', ja:'金額は比べられません · 品目だけ照合しました', zh:'金额无法比较 · 只核对了品项', th:'เทียบยอดไม่ได้ · เทียบแค่รายการ', vi:'Không so được số tiền · chỉ đối chiếu món', es:'No se pudieron comparar importes · solo las líneas' },
-  rowOk:{ ko:'맞음', en:'OK', ja:'一致', zh:'一致', th:'ตรง', vi:'Khớp', es:'OK' },
-  rowMissing:{ ko:'빠짐', en:'Missing', ja:'抜け', zh:'缺少', th:'ขาด', vi:'Thiếu', es:'Falta' },
-  rowExtra:{ ko:'안 시킴', en:'Not ordered', ja:'注文外', zh:'未点', th:'ไม่ได้สั่ง', vi:'Không gọi', es:'No pedido' },
-  rowPrice:{ ko:'가격', en:'Price', ja:'価格', zh:'价格', th:'ราคา', vi:'Giá', es:'Precio' },
-  rowQty:{ ko:'수량', en:'Qty', ja:'数量', zh:'数量', th:'จำนวน', vi:'SL', es:'Cant.' },
-  rowCharge:{ ko:'추가 요금', en:'Extra charge', ja:'追加料金', zh:'额外费用', th:'ค่าใช้จ่ายเพิ่ม', vi:'Phụ phí', es:'Cargo extra' },
+  rowOk:{ ko:'✅ 일치', en:'✅ Match', ja:'✅ 一致', zh:'✅ 一致', th:'✅ ตรงกัน', vi:'✅ Khớp', es:'✅ Coincide' },
+  rowMissing:{ ko:'➖ 빠진 품목', en:'➖ Missing item', ja:'➖ 抜け', zh:'➖ 缺少', th:'➖ ขาด', vi:'➖ Thiếu', es:'➖ Falta' },
+  rowExtra:{ ko:'➕ 주문에 없던 품목', en:'➕ Not ordered', ja:'➕ 注文外', zh:'➕ 未点', th:'➕ ไม่ได้สั่ง', vi:'➕ Không gọi', es:'➕ No pedido' },
+  rowPrice:{ ko:'💰 가격 다름', en:'💰 Price differs', ja:'💰 価格違い', zh:'💰 价格不同', th:'💰 ราคาต่าง', vi:'💰 Giá khác', es:'💰 Precio distinto' },
+  rowQty:{ ko:'🔢 수량 다름', en:'🔢 Qty differs', ja:'🔢 数量違い', zh:'🔢 数量不同', th:'🔢 จำนวนต่าง', vi:'🔢 Số lượng khác', es:'🔢 Cantidad distinta' },
+  rowCharge:{ ko:'🧾 세금·봉사료', en:'🧾 Tax/service', ja:'🧾 税金・サービス料', zh:'🧾 税/服务费', th:'🧾 ภาษี/เซอร์วิส', vi:'🧾 Thuế/phí', es:'🧾 Impuesto/servicio' },
   rChargeExp:{ ko:'주문할 때 넣어 둔 요금이에요', en:'the charge you already allowed for', ja:'注文時に入れておいた料金です', zh:'下单时已计入的费用', th:'ค่าใช้จ่ายที่คุณเผื่อไว้แล้ว', vi:'khoản bạn đã dự tính', es:'el cargo que ya habías previsto' },
   diffCharge:{ ko:'세금·봉사료 {d} 포함', en:'includes {d} of tax/service', ja:'税金・サービス料 {d} を含む', zh:'含税/服务费 {d}', th:'รวมภาษี/เซอร์วิส {d}', vi:'gồm thuế/phí phục vụ {d}', es:'incluye {d} de impuestos/servicio' },
   onlyTotal:{ ko:'영수증 품목을 읽지 못해 총액만 비교했어요', en:'Receipt lines could not be read, so only the totals were compared', ja:'レシートの品目を読めなかったので合計だけ比べました', zh:'未能读取小票品项，只比较了总额', th:'อ่านรายการในใบเสร็จไม่ได้ เทียบแค่ยอดรวม', vi:'Không đọc được dòng trên hóa đơn nên chỉ so tổng', es:'No se pudieron leer las líneas: solo se comparó el total' },
   rowOkN:{ ko:'{n}개', en:'x{n}', ja:'{n}個', zh:'{n}份', th:'{n} ที่', vi:'x{n}', es:'x{n}' },
-  rMissing:{ ko:'주문 {n}개 · 영수증에 없음', en:'ordered {n}, not on the receipt', ja:'注文{n}個 · レシートにありません', zh:'点了{n}份 · 小票上没有', th:'สั่ง {n} แต่ไม่มีในใบเสร็จ', vi:'gọi {n} nhưng không có trên hóa đơn', es:'pediste {n} y no está en el recibo' },
-  rExtra:{ ko:'시키지 않았는데 찍혔어요', en:'charged but never ordered', ja:'注文していないのに載っています', zh:'没点却被计入', th:'ไม่ได้สั่งแต่ถูกคิดเงิน', vi:'không gọi mà vẫn bị tính', es:'cobrado sin pedirlo' },
+  rMissing:{ ko:'주문 {n}개 → 영수증 0개', en:'ordered {n} → receipt 0', ja:'注文{n}個 → レシート0個', zh:'点了{n}份 → 小票0份', th:'สั่ง {n} → ใบเสร็จ 0', vi:'gọi {n} → hóa đơn 0', es:'pediste {n} → recibo 0' },
+  rExtra:{ ko:'영수증에만 있음', en:'on the receipt only', ja:'レシートにのみ', zh:'仅小票上有', th:'มีเฉพาะในใบเสร็จ', vi:'chỉ có trên hóa đơn', es:'solo en el recibo' },
   rPrice:{ ko:'메뉴 {a} · 영수증 {b}', en:'menu {a} · receipt {b}', ja:'メニュー {a} · レシート {b}', zh:'菜单 {a} · 小票 {b}', th:'เมนู {a} · ใบเสร็จ {b}', vi:'menu {a} · hóa đơn {b}', es:'menú {a} · recibo {b}' },
-  rQty:{ ko:'{n}개인데 1개 값만 찍혔어요', en:'{n} ordered but charged once', ja:'{n}個なのに1個分しかありません', zh:'点了{n}份却只算1份', th:'สั่ง {n} แต่คิดแค่ 1', vi:'gọi {n} nhưng chỉ tính 1', es:'pediste {n} y solo cobran uno' },
+  rQty:{ ko:'주문 {a}개 → 영수증 {b}개', en:'ordered {a} → receipt {b}', ja:'注文{a}個 → レシート{b}個', zh:'点了{a}份 → 小票{b}份', th:'สั่ง {a} → ใบเสร็จ {b}', vi:'gọi {a} → hóa đơn {b}', es:'pediste {a} → recibo {b}' },
   rCharge:{ ko:'예상에 없던 요금이에요', en:'a charge that was not expected', ja:'予想外の料金です', zh:'预料之外的费用', th:'ค่าใช้จ่ายที่ไม่ได้คาดไว้', vi:'khoản không dự tính', es:'un cargo no previsto' },
   noMenu:{ ko:'먼저 🍽️ 메뉴판에서 주문할 메뉴를 체크해 주세요', en:'First tick what you ordered in 🍽️ menu scanner', ja:'先に 🍽️ メニュー撮影で注文を選んでください', zh:'请先在🍽️菜单拍照里勾选点的菜', th:'ก่อนอื่นติ๊กเมนูที่สั่งใน 🍽️ ถ่ายเมนู', vi:'Trước hết hãy tích món đã gọi trong 🍽️ chụp thực đơn', es:'Primero marca lo pedido en 🍽️ escanear menú' },
   noRcp:{ ko:'영수증을 찍거나 금액을 읽어 주세요', en:'Photo the receipt or read the amount first', ja:'先にレシートを撮ってください', zh:'请先拍小票', th:'ถ่ายใบเสร็จก่อน', vi:'Hãy chụp hóa đơn trước', es:'Haz foto del recibo primero' },
@@ -31794,6 +31910,14 @@ var V186_I18N = {
   listen:{ ko:'🔊 듣기', en:'🔊 Listen', ja:'🔊 聞く', zh:'🔊 听', th:'🔊 ฟัง', vi:'🔊 Nghe', es:'🔊 Escuchar' },
   big:{ ko:'📺 크게 보기', en:'📺 Show big', ja:'📺 大きく見る', zh:'📺 放大看', th:'📺 ดูใหญ่', vi:'📺 Xem lớn', es:'📺 Ver grande' },
   unitQty:{ ko:'×{n}', en:'×{n}', ja:'×{n}', zh:'×{n}', th:'×{n}', vi:'×{n}', es:'×{n}' },
+  rOk:{ ko:'주문 {a}개 = 영수증 {b}개', en:'ordered {a} = receipt {b}', ja:'注文{a}個 = レシート{b}個', zh:'点了{a}份 = 小票{b}份', th:'สั่ง {a} = ใบเสร็จ {b}', vi:'gọi {a} = hóa đơn {b}', es:'pediste {a} = recibo {b}' },
+  sumOk:{ ko:'✅ 주문한 메뉴와 영수증이 정확히 일치해요!', en:'✅ Your order exactly matches the receipt!', ja:'✅ 注文したメニューとレシートが正確に一致します！', zh:'✅ 点的菜单和小票完全一致！', th:'✅ เมนูที่สั่งกับใบเสร็จตรงกันทุกอย่าง!', vi:'✅ Món đã gọi khớp chính xác với hóa đơn!', es:'✅ ¡El pedido coincide exactamente con el recibo!' },
+  sumBad:{ ko:'⚠️ 수량 다름 {q}개 · 주문에 없던 품목 {e}개 · 빠진 품목 {m}개', en:'⚠️ Qty differs {q} · Not ordered {e} · Missing {m}', ja:'⚠️ 数量違い {q}件 · 注文外 {e}件 · 抜け {m}件', zh:'⚠️ 数量不同 {q}个 · 未点 {e}个 · 缺少 {m}个', th:'⚠️ จำนวนต่าง {q} · ไม่ได้สั่ง {e} · ขาด {m}', vi:'⚠️ SL khác {q} · Không gọi {e} · Thiếu {m}', es:'⚠️ Cantidad distinta {q} · No pedido {e} · Falta {m}' },
+  sumPrice:{ ko:' · 가격 다름 {p}개', en:' · Price differs {p}', ja:' · 価格違い {p}件', zh:' · 价格不同 {p}个', th:' · ราคาต่าง {p}', vi:' · Giá khác {p}', es:' · Precio distinto {p}' },
+  sumCheck:{ ko:'⚠️ 영수증 금액을 다시 확인해 주세요', en:'⚠️ Please check the receipt total again', ja:'⚠️ レシートの金額をもう一度確認してください', zh:'⚠️ 请再确认小票金额', th:'⚠️ กรุณาตรวจยอดในใบเสร็จอีกครั้ง', vi:'⚠️ Hãy kiểm tra lại tổng tiền hóa đơn', es:'⚠️ Revisa de nuevo el total del recibo' },
+  rcpStep1:{ ko:'1️⃣ 영수증 사진 읽는 중…', en:'1️⃣ Reading the receipt photo…', ja:'1️⃣ レシート写真を読み取り中…', zh:'1️⃣ 正在读取小票照片…', th:'1️⃣ กำลังอ่านรูปใบเสร็จ…', vi:'1️⃣ Đang đọc ảnh hóa đơn…', es:'1️⃣ Leyendo la foto del recibo…' },
+  rcpStep2:{ ko:'2️⃣ 주문 메뉴와 대조 중…', en:'2️⃣ Comparing with your order…', ja:'2️⃣ 注文メニューと照合中…', zh:'2️⃣ 正在和点单对照…', th:'2️⃣ กำลังเทียบกับเมนูที่สั่ง…', vi:'2️⃣ Đang đối chiếu với món đã gọi…', es:'2️⃣ Comparando con tu pedido…' },
+  editGo:{ ko:'✏️ 추가 주문 / 수량 수정', en:'✏️ Add more / edit quantities', ja:'✏️ 追加注文・数量を修正', zh:'✏️ 追加点单·修改数量', th:'✏️ สั่งเพิ่ม / แก้จำนวน', vi:'✏️ Gọi thêm / sửa số lượng', es:'✏️ Añadir más / editar cantidades' },
   openFail:{ ko:'이 링크를 열 앱을 찾지 못했어요 · 브라우저를 설치했는지 확인해 주세요', en:'No app could open this link · check that a browser is installed', ja:'このリンクを開けるアプリが見つかりません · ブラウザを確認してください', zh:'找不到能打开这个链接的应用 · 请检查浏览器', th:'ไม่พบแอปที่เปิดลิงก์นี้ได้ · ตรวจสอบว่าได้ติดตั้งเบราว์เซอร์', vi:'Không có ứng dụng mở liên kết này · hãy kiểm tra trình duyệt', es:'Ninguna aplicación pudo abrir este enlace · comprueba el navegador' }
 };
 
@@ -31970,6 +32094,17 @@ function v186Budget(total){
 }
 
 /* ---- ③ 주문 vs 영수증 대조 (화면 없이 도는 순수 계산) ---- */
+/* 영수증 줄 이름에 적힌 수량 — "Pad Thai x2" · "2 x Pad Thai" · "맥주 2개" · "Beer ×2" */
+function v186RecQtyInName(s){
+  var t = String(s == null ? '' : s);
+  var m = t.match(/(?:^|[^0-9a-z])[x×*]\s*(\d{1,2})\b/i) || t.match(/\b(\d{1,2})\s*[x×*](?:\s|$)/i)
+       || t.match(/(\d{1,2})\s*(?:개|인분|병|잔|장|pcs?|ea)(?![0-9a-z])/i);
+  if(m){
+    var n = parseInt(m[1], 10);
+    if(n >= 1 && n <= 20) return n;
+  }
+  return 0;
+}
 function v186CrossCheck(order, receipt, opt){
   var o = order || {}, r = receipt || {}, op = opt || {}, i, j;
   var oi = o.items || [], ri = r.items || [];
@@ -31985,45 +32120,87 @@ function v186CrossCheck(order, receipt, opt){
     var ck = v186ChargeKind(ri[i].ko || ri[i].native);
     if(ck){ charges.push({ kind:ck, item:ri[i] }); used[i] = 2; }
   }
+  // 짝짓기: 주문 줄 × 영수증 줄 점수를 모두 재어 가장 잘 맞는 짝부터 전역으로 고른다
+  //   (예전에는 주문 순서대로 먼저 닿는 줄을 가져가서 「팟타이」 와 「팟타이 새우」 가 서로 줄을 뺏길 수 있었다)
+  var hits = [], hi;
+  for(i = 0; i < (itemless ? 0 : oi.length); i++){
+    for(j = 0; j < ri.length; j++){
+      if(used[j]) continue;
+      var it0 = oi[i] || {}, rr0 = ri[j] || {};
+      var sc = Math.max(v186NameHit(it0.ko, rr0.ko), v186NameHit(it0.native, rr0.native),
+                        v186NameHit(it0.ko, rr0.native), v186NameHit(it0.native, rr0.ko));
+      if(sc >= 0.6) hits.push({ i:i, j:j, s:sc });
+    }
+  }
+  hits.sort(function(a, b){ return (b.s - a.s) || (a.i - b.i) || (a.j - b.j); });
+  var matchOf = {}, moreOf = {};
+  for(hi = 0; hi < hits.length; hi++){
+    var h = hits[hi];
+    if(matchOf[h.i] != null || used[h.j]) continue;
+    matchOf[h.i] = h.j; used[h.j] = 1;
+  }
+  // 같은 이름이 영수증에 여러 줄 찍힌 경우 — 한 주문 줄로 합쳐 수량·금액을 맞춘다
+  for(i = 0; i < oi.length; i++){
+    if(matchOf[i] == null) continue;
+    var itm = oi[i] || {};
+    for(j = 0; j < ri.length; j++){
+      if(used[j]) continue;
+      var sc2 = Math.max(v186NameHit(itm.ko, ri[j].ko), v186NameHit(itm.native, ri[j].native),
+                         v186NameHit(itm.ko, ri[j].native), v186NameHit(itm.native, ri[j].ko));
+      if(sc2 >= 0.8){
+        if(!moreOf[i]) moreOf[i] = [];
+        moreOf[i].push(j); used[j] = 1;
+      }
+    }
+  }
   for(i = 0; i < (itemless ? 0 : oi.length); i++){
     var it = oi[i] || {};
     var qty = Math.max(1, parseInt(it.qty, 10) || 1);
     var unit = v186Num(it.price);
-    var best = -1, bestS = 0, s;
-    for(j = 0; j < ri.length; j++){
-      if(used[j]) continue;
-      s = Math.max(v186NameHit(it.ko, ri[j].ko), v186NameHit(it.native, ri[j].native),
-                   v186NameHit(it.ko, ri[j].native), v186NameHit(it.native, ri[j].ko));
-      if(s > bestS){ bestS = s; best = j; }
-    }
     var nm = String(it.ko || it.native || ''), nat = String(it.native || '');
-    if(best < 0 || bestS < 0.6){
-      rows.push({ kind:'missing', name:nm, native:nat, qty:qty, unit:unit,
+    if(matchOf[i] == null){
+      rows.push({ kind:'missing', name:nm, native:nat, qty:qty, recQty:0, unit:unit,
                   expected:Math.round(unit * qty * 100) / 100, actual:0 });
       continue;
     }
-    used[best] = 1;
-    var paid = v186Num(ri[best].price);
+    var lineIdx = [matchOf[i]].concat(moreOf[i] || []);
+    var paid = 0, explicitQty = 0, implicitQty = 0;
+    for(j = 0; j < lineIdx.length; j++){
+      paid += v186Num(ri[lineIdx[j]].price);
+      var qn = v186RecQtyInName((ri[lineIdx[j]].native || '') + ' ' + (ri[lineIdx[j]].ko || ''));
+      if(qn > 0) explicitQty += qn; else implicitQty++;
+    }
+    paid = Math.round(paid * 100) / 100;
     var exp = Math.round(unit * qty * 100) / 100;
     var tol = v186Budget(exp);
+    // 영수증 수량: 이름에 적힌 수량이 있으면 그것, 없으면 줄 수 → 그래도 한 줄이면 (찍힌 금액 ÷ 메뉴 단가) 로 짐작
+    var recQty;
+    if(explicitQty > 0) recQty = explicitQty + implicitQty;
+    else if(implicitQty > 1) recQty = implicitQty;
+    else if(unit > 0 && paid > 0){
+      var ratio = paid / unit, near = Math.round(ratio);
+      if(near >= 1 && near <= 20 && Math.abs(paid - unit * near) <= tol * near) recQty = near;
+      else recQty = qty;
+    } else recQty = qty;
     var kind = 'ok';
-    if(unit > 0 && paid > 0 && Math.abs(paid - exp) > tol){
-      kind = (qty > 1 && Math.abs(paid - unit) <= tol) ? 'qty' : 'price';
-    }
-    rows.push({ kind:kind, name:nm, native:nat, qty:qty, unit:unit, expected:exp, actual:paid,
-                unitPaid:(paid > 0) ? Math.round(paid / qty * 100) / 100 : 0 });
+    if(recQty !== qty) kind = 'qty';
+    else if(unit > 0 && paid > 0 && Math.abs(paid - exp) > tol) kind = 'price';
+    rows.push({ kind:kind, name:nm, native:nat, qty:qty, recQty:recQty, unit:unit, expected:exp, actual:paid,
+                unitPaid:(paid > 0) ? Math.round(paid / qty * 100) / 100 : 0,
+                recvPaid:(paid > 0 && recQty > 0) ? Math.round(paid / recQty * 100) / 100 : 0 });
   }
   for(j = 0; j < ri.length; j++){
     if(used[j]) continue;
+    var rq = v186RecQtyInName((ri[j].native || '') + ' ' + (ri[j].ko || '')) || 1;
     rows.push({ kind:'extra', name:String(ri[j].ko || ri[j].native || ''), native:String(ri[j].native || ''),
-                qty:1, unit:v186Num(ri[j].price), expected:0, actual:v186Num(ri[j].price) });
+                qty:0, recQty:rq, unit:v186Num(ri[j].price), expected:0, actual:v186Num(ri[j].price) });
   }
   for(i = 0; i < charges.length; i++){
     var ch = charges[i], paidC = v186Num(ch.item.price), expd = false;
     if(ch.kind === 'tax' && v186Num(o.taxPct) > 0) expd = true;
     if(ch.kind === 'service' && v186Num(o.tipPct) > 0) expd = true;
     rows.push({ kind:'charge', name:String(ch.item.ko || ch.item.native || ''),
-                native:String(ch.item.native || ''), qty:1, unit:paidC, expected:0, actual:paidC,
+                native:String(ch.item.native || ''), qty:1, recQty:1, unit:paidC, expected:0, actual:paidC,
                 charge:ch.kind, exp:expd });
   }
   for(i = 0; i < rows.length; i++) kinds[rows[i].kind] = (kinds[rows[i].kind] || 0) + 1;
@@ -32056,9 +32233,13 @@ function v186CrossCheck(order, receipt, opt){
     if(y == null) y = 5;
     return x - y;
   });
+  var qtyN = kinds.qty || 0, extraN = kinds.extra || 0, missN = kinds.missing || 0, priceN = kinds.price || 0;
+  // 정확히 일치 = 수량 다름·안 시킨 품목·빠진 품목·가격 다름이 하나도 없고 총액 차이도 예상 금액 안
+  var exact = (qtyN + extraN + missN + priceN === 0) && (rest == null || Math.abs(rest) <= bud);
   return { ok:true, level:level, rows:rows, kinds:kinds, bad:bad, cur:cur,
            expected:oTotal, receipt:rTotal, diff:diff, diffPct:pct, qty:v186Num(o.qty),
-           itemless:itemless, chargeSum:chargeSum, extraSum:extraSum, priceSum:priceSum, rest:rest };
+           itemless:itemless, chargeSum:chargeSum, extraSum:extraSum, priceSum:priceSum, rest:rest,
+           exact:exact, qtyN:qtyN, extraN:extraN, missN:missN, priceN:priceN };
 }
 /* 같은 영수증인지 알아보는 지문 — 같은 사진을 두 번 저장하지 않는다 */
 function v186RcptSig(s){
@@ -32217,6 +32398,8 @@ function v186PaintMenu(){
   var rowsEl = v186El('v186MenuRows'), empty = v186El('v186MenuEmpty'), tot = v186El('v186MenuTot');
   var totTx = v186El('v186MenuTotTx'), when = v186El('v186MenuWhen');
   var m = v186MenuLoad();
+  var ed = v186El('v186MenuEditBtn');
+  if(ed){ ed.hidden = !m; ed.textContent = v186T('editGo'); }
   if(when) when.textContent = m ? v186DateTx(m.ts) : '';
   if(!rowsEl) return false;
   rowsEl.innerHTML = '';
@@ -32338,12 +32521,12 @@ function v186RowClass(kind){
 }
 function v186RowNote(row, cur){
   var r = row || {};
-  if(r.kind === 'missing') return v186T('rMissing', { n:r.qty });
+  if(r.kind === 'missing') return v186T('rMissing', { n:r.qty, a:r.qty });
   if(r.kind === 'extra') return v186T('rExtra');
   if(r.kind === 'price') return v186T('rPrice', { a:v186Money(r.unit, cur), b:v186Money(r.unitPaid, cur) });
-  if(r.kind === 'qty') return v186T('rQty', { n:r.qty });
+  if(r.kind === 'qty') return v186T('rQty', { a:r.qty, b:(r.recQty == null ? 0 : r.recQty) });
   if(r.kind === 'charge') return r.exp ? v186T('rChargeExp') : v186T('rCharge');
-  return v186T('rowOkN', { n:r.qty });
+  return v186T('rOk', { a:r.qty, b:(r.recQty == null ? r.qty : r.recQty) });
 }
 function v186RowPrice(row, cur){
   var r = row || {};
@@ -32360,14 +32543,33 @@ function v186DiffText(res){
 }
 function v186PaintResult(res){
   var box = v186El('v186Result'), vd = v186El('v186Verdict'), df = v186El('v186Diff');
-  var rowsEl = v186El('v186ResultRows');
+  var rowsEl = v186El('v186ResultRows'), sm = v186El('v186Summary');
   if(!box) return false;
   if(!res || !res.ok){
     box.hidden = true;
     if(rowsEl) rowsEl.innerHTML = '';
+    if(sm){ sm.hidden = true; sm.textContent = ''; sm.className = ''; }
     return false;
   }
   box.hidden = false;
+  // v197: 맨 위 한 줄 요약 — 정확히 일치 / 개수별 어긋남
+  if(sm){
+    sm.hidden = false;
+    sm.className = '';
+    if(res.exact){
+      sm.textContent = v186T('sumOk');
+    } else {
+      var qn = res.qtyN || 0, en = res.extraN || 0, mn = res.missN || 0, pn = res.priceN || 0;
+      if(qn || en || mn || pn){
+        var stx = v186T('sumBad', { q:qn, e:en, m:mn });
+        if(pn) stx += v186T('sumPrice', { p:pn });
+        sm.textContent = stx;
+      } else {
+        sm.textContent = v186T('sumCheck');
+      }
+      sm.className = (res.level === 'rip') ? 'v197sumRip' : 'v197sumBad';
+    }
+  }
   if(vd){
     var lv = res.level;
     vd.textContent = (lv === 'rip') ? v186T('vRip') : (lv === 'check') ? v186T('vCheck') : v186T('vOk');
@@ -32666,11 +32868,43 @@ function v186PaintLocalAns(p){
 }
 
 /* ---- 영수증 찍기·앨범 (이 창 안에서 바로) ---- */
+/* v197: 영수증을 찍는 동안 판독기 창이 「주문 메뉴 · 영수증」 탭으로 열려 있게 한다 */
+function v186EnsureCheck(){
+  var m = v186El('ripoffModal');
+  if(m && m.hidden && typeof ripoffOpen === 'function'){ try{ ripoffOpen(); }catch(e0){} }
+  try{ if(typeof v186Tab === 'function') v186Tab('check'); }catch(e1){}
+  return true;
+}
+/* v197: 주문 메뉴를 고친 뒤 — 같은 영수증과 곧바로 다시 대조한다 (AI 답을 기다리지 않고 구조 대조부터) */
+function v186RefreshCompare(){
+  var m = v186MenuLoad(), r = v186RcptLoad();
+  if(!m || !r) return false;
+  var res = v186CrossCheck(m, r, { cur:m.cur || r.cur });
+  v186LastRes = res;
+  try{ v186PaintAll(); }catch(e0){}
+  v186PaintResult(res);
+  try{ v186PaintChips(); }catch(e1){}
+  var ans = v186El('v186AiAns');
+  if(ans && !ans.hidden){ ans.hidden = false; ans.textContent = v186DiffText(res); }
+  try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(e2){}
+  return true;
+}
+/* v197: 영수증 사진을 읽는 동안 보이는 단계 표시 (1️⃣ 사진 읽는 중 → 2️⃣ 주문 메뉴와 대조 중) */
+function v186BusyStep(step){
+  var b = v186El('v186RcpBusy');
+  if(!b) return false;
+  if(step === 2){ b.hidden = false; b.textContent = v186T('rcpStep2'); b.setAttribute('data-step', '2'); }
+  else if(step === 1){ b.hidden = false; b.textContent = v186T('rcpStep1'); b.setAttribute('data-step', '1'); }
+  else { b.hidden = true; b.textContent = ''; try{ b.setAttribute('data-step', ''); }catch(e){} }
+  return true;
+}
 function v186RcpAttach(file){
   if(!file) return false;
   if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ try{ toast(v186T('rcpFail')); }catch(e){} return false; }
+  try{ window.jbPendingCamKind = ''; }catch(ePk){}   // v197: change 로 붙었으니 앱이 같은 사진을 또 밀지 않게
+  try{ v186EnsureCheck(); }catch(eC0){}      // v197: 판독기「주문·영수증」탭에서 진행 표시가 보이게
+  v186BusyStep(1);
   var busy = v186El('v186RcpBusy');
-  if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
   try{ if(typeof v193RetryHide === 'function') v193RetryHide('v186RcpRetry'); }catch(eR0){}
   try{ if(typeof aiRingShow === 'function') aiRingShow('v186RcpRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
   // v193: 영수증은 작은 글씨·숫자가 많아 메뉴판과 같은 해상도(800px · 22만자 이하)로 줄인다
@@ -32691,31 +32925,32 @@ function v186RcpAttach(file){
     v186RcpPhoto = res.b;
     v186RcpRun(res.b);
   }, function(){
-    if(busy) busy.hidden = true;
+    v186BusyStep(0);
     try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e2){}
     try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); else toast(v186T('rcpFail')); }catch(e3){}
   });
   return true;
 }
 function v186RcpRun(b64){
-  var busy = v186El('v186RcpBusy');
+  try{ v186EnsureCheck(); }catch(eC1){}      // v197: 영수증을 읽는 동안 판독기「주문·영수증」탭 유지
   var ready = v186AiReady();
   if(!ready.ok){
-    if(busy) busy.hidden = true;
+    v186BusyStep(0);
     try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e0){}
     var ans0 = v186El('v186AiAns');
     if(ans0){ ans0.hidden = false; ans0.textContent = v186T('rcpNoAi'); }
     try{ toast(v186T('rcpNoAi')); }catch(e){}
     return false;
   }
-  if(busy){ busy.hidden = false; busy.textContent = v186T('rcpBusy'); }
+  v186BusyStep(1);
   try{ if(typeof v193RetryHide === 'function') v193RetryHide('v186RcpRetry'); }catch(eH){}
   try{ if(typeof aiRingShow === 'function') aiRingShow('v186RcpRing'); }catch(eS){}   // v193: 기다리는 동안 초록 링
   var langName = v186LangName(v186LangCode());
   var maxTok = (typeof AI_MENU_MAX_TOKENS === 'number') ? AI_MENU_MAX_TOKENS : 2048;
   var prompt = (typeof v152ReceiptPrompt === 'function') ? v152ReceiptPrompt(langName) : v186ReceiptPrompt(langName);
   callAiProvider(prompt, b64 || '', { maxTokens:maxTok }).then(function(raw){
-    if(busy) busy.hidden = true;
+    // v197: 1️⃣ 사진 읽기 끝 → 2️⃣ 주문 메뉴와 대조 중
+    v186BusyStep(2);
     try{ if(typeof aiRingDone === 'function') aiRingDone('v186RcpRing'); }catch(e1){}
     var L = null;
     try{ L = window.jbTripLedger; }catch(e){ L = null; }
@@ -32723,6 +32958,7 @@ function v186RcpRun(b64){
     try{ if(L && typeof L.parse === 'function') e = L.parse(raw); }catch(err){ e = null; }
     try{ if(L && typeof L.receiptParseItems === 'function') items = L.receiptParseItems(raw); }catch(err){ items = []; }
     if(!e && !items.length){
+      v186BusyStep(0);
       try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); else toast(v186T('rcpFail')); }catch(err){}
       return;
     }
@@ -32731,13 +32967,16 @@ function v186RcpRun(b64){
     v186PaintAll();
     try{ if(typeof v193FlowPaint === 'function') v193FlowPaint(); }catch(eF){}
     if(!auto || !auto.ok){
+      v186BusyStep(0);
       // 금액을 못 읽었어도 품목은 보여 준다 — 다시 찍을 수 있게
       if(!e || !(v186Num(e.amount) > 0)){ try{ if(typeof v193RetryShow === 'function') v193RetryShow('v186RcpRetry'); }catch(err){} }
       return;
     }
     try{ v186CheckRun(); }catch(err){}
+    // 대조까지 끝났으니 잠깐 뒤 단계 표시를 내린다 (결과 줄이 그 자리에 남는다)
+    try{ setTimeout(function(){ try{ v186BusyStep(0); }catch(eB){} }, 700); }catch(eT){}
   }).catch(function(err){
-    if(busy) busy.hidden = true;
+    v186BusyStep(0);
     try{ if(typeof aiRingHide === 'function') aiRingHide('v186RcpRing'); }catch(e2){}
     var reason = '';
     try{ reason = aiErrorText(err); }catch(e2){ reason = ''; }
@@ -32810,7 +33049,7 @@ function v186OnClose(){
 }
 function v186Lang(){
   var map = { ripoffTabPrice:'tabPrice', ripoffTabCheck:'tabCheck', v186MenuHead:'menuHead', v186MenuEmpty:'menuEmpty',
-    v186MenuGoBtn:'menuGo', v186MenuTotLab:'expected', v186RcpHead:'rcpHead', v186RcpEmpty:'rcpEmpty',
+    v186MenuGoBtn:'menuGo', v186MenuEditBtn:'editGo', v186MenuTotLab:'expected', v186RcpHead:'rcpHead', v186RcpEmpty:'rcpEmpty',
     v186RcpCamBtn:'rcpCam', v186RcpAlbumBtn:'rcpAlbum', v186RcpBusy:'rcpBusy', v186CheckBtn:'checkBtn',
     v186AskToggle:'askToggle', v186AskSend:'askSend' };
   for(var id in map){
@@ -32829,11 +33068,25 @@ function v186Lang(){
 
 /* ---- 연결 ---- */
 function v186GoMenu(){
+  // v197: 지금 주문이 있으면 사진을 다시 읽지 않고 그 체크·수량 그대로 메뉴 번역판을 다시 연다
+  var has = null;
+  try{ has = v186MenuLoad(); }catch(eH){ has = null; }
+  if(has){
+    try{ if(typeof window !== 'undefined' && window.jb197Menu && typeof window.jb197Menu.edit === 'function'){
+      if(window.jb197Menu.edit()) return true;
+    } }catch(eE){}
+  }
   try{ if(typeof ripoffClose === 'function') ripoffClose(); }catch(e){}
   var b = v186El('aiMenuOrderBtn');
   if(b && b.click){ b.click(); return true; }
   try{ if(typeof menuRun === 'function'){ menuRun(); return true; } }catch(e){}
   return false;
+}
+function v186EditOrder(){
+  try{ if(typeof window !== 'undefined' && window.jb197Menu && typeof window.jb197Menu.edit === 'function'){
+    if(window.jb197Menu.edit()) return true;
+  } }catch(eE1){}
+  return v186GoMenu();
 }
 (function v186Wire(){
   function on(id, ev, fn){
@@ -32843,7 +33096,9 @@ function v186GoMenu(){
   on('ripoffTabPrice', 'click', function(){ v186Tab('price'); });
   on('ripoffTabCheck', 'click', function(){ v186Tab('check'); v186PaintAll(); v186PaintResult(v186LastRes); });
   on('v186MenuGoBtn', 'click', v186GoMenu);
+  on('v186MenuEditBtn', 'click', v186EditOrder);
   on('v186RcpCamBtn', 'click', function(){
+    try{ v186EnsureCheck(); }catch(eCk){}     // v197: 판독기「주문·영수증」탭을 유지한 채 카메라
     var i = v186El('v186RcpCamInput');
     // v193 ④ 카메라를 열기 전에 앱에 알린다 — 찍은 사진이 <input> change 로 안 돌아와도 앱이 직접 밀어 넣는다
     try{ if(typeof jbCamArm === 'function') jbCamArm('receipt'); }catch(e0){}
@@ -32880,7 +33135,8 @@ function v186GoMenu(){
         chargeKind:v186ChargeKind, prompt:v186Prompt, askPrompt:v186AskPrompt, localPrompt:v186LocalPrompt,
         parseLocal:v186ParseLocal, autoReceipt:v186AutoReceipt, updateAuto:v186UpdateAuto, undoAuto:v186UndoAuto,
         paintAll:v186PaintAll, paintResult:v186PaintResult, tab:v186Tab, checkRun:v186CheckRun,
-        askRun:v186AskRun, lang:v186Lang, onOpen:v186OnOpen, onClose:v186OnClose, diffText:v186DiffText
+        askRun:v186AskRun, lang:v186Lang, onOpen:v186OnOpen, onClose:v186OnClose, diffText:v186DiffText,
+        recompare:v186RefreshCompare, ensureCheck:v186EnsureCheck, recQty:v186RecQtyInName, busyStep:v186BusyStep
       };
       window.v186Lang = v186Lang;
     }

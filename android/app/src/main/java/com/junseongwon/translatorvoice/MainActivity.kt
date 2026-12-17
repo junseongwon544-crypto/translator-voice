@@ -206,9 +206,9 @@ class MainActivity : Activity() {
     @Volatile private var ttsEchoText = ""           // v180: 방금 읽어 준 문장(공백·문장부호 제거·소문자)
     @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
     private var listenReqSeq = 0                     // 듣기 요청 번호 — 늦게 도착한 시작을 버린다
-    private var beepMuted = false
-    private val beepSaved = HashMap<Int, Int>()
-    private val beepRestore = Runnable { restoreBeepVolumes() }
+    // v197: 자동 대화 모드에서 인식기 '띠' 소리를 지우려고 음량을 0으로 내렸다 되돌리던 장치는 없앴다.
+    //   준 제보(2026-12-18 영상 1000031974): 자동모드에서 삼성 미디어 음량 막대(♪)) 가 0으로 내려갔다
+    //   다시 올라왔다 — 미디어·시스템·알림 어느 음량 스트림도 이제 건드리지 않는다 (quietRecognizerBeep 은 no-op).
 
     // ---- v159: 🎙️ 오프라인 음성 녹음기 ----
     //  준 요청(2026-12-16): "낙서장이랑 녹음기 넣자" → filesDir/voice_recs/rec_YYYYMMDD_HHmmss.m4a
@@ -329,8 +329,6 @@ class MainActivity : Activity() {
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
-        // v177: 자동 대화 모드에서 인식기를 걸 때 나는 '띠' 소리를 지우는 시간 · 읽기 뒤 마이크 재개 간격
-        const val BEEP_MUTE_MS = 700L
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 1초 — 스피커 잔향을 받아 적지 않는다
         //   (350ms 로는 폰 스피커·이어폰 잔향이 남아 "집에 가고 싶어요" 를 그대로 다시 먹었다)
         const val TTS_MIC_GAP_MS = 1000L
@@ -340,10 +338,7 @@ class MainActivity : Activity() {
         const val TTS_ECHO_SIM = 0.70
         const val TTS_ECHO_SIM_LATE = 0.85
         const val TTS_ECHO_MIN_LEN = 4
-        // v177: 비프음이 섞여 들리는 스트림 (알림·시스템 + 미디어)
-        val BEEP_STREAMS = intArrayOf(
-            AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION
-        )
+        // v197: 비프음 억제용으로 스트림 음량을 내리던 목록은 없앴다 — 음량을 건드리지 않는다
         const val REQ_LOC = 1003
         const val REQ_PICK_FILE = 3001
         const val REQ_TAKE_PICTURE = 3002
@@ -1407,9 +1402,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "onPause tts stop: ${e.message}")
         }
-        // v177: 화면을 벗어나면 읽기 상태를 내리고, 비프음 때문에 내려 둔 음량도 바로 되돌린다
+        // v177: 화면을 벗어나면 읽기 상태를 내린다 (v197: 음량은 건드리지 않으므로 되돌릴 것도 없다)
         ttsBusy = false
-        restoreBeepVolumes()
         try {
             webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
         } catch (e: Exception) {
@@ -1432,8 +1426,6 @@ class MainActivity : Activity() {
         srGeneration++
         bridgeProbeToken++
         pageLoaded = false
-        // v177: 비프음 억제로 내려 둔 음량을 반드시 되돌린다 (앱을 닫아도 제 음량으로)
-        restoreBeepVolumes()
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -2866,9 +2858,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setAutoQuiet(on: Boolean) {
             autoQuiet = on
-            if (!on) {
-                ui.post { restoreBeepVolumes() }
-            }
+            // v197: 음량을 내려 두지 않으므로 되돌릴 것도 없다 (미디어 음량 무변경)
         }
 
         /** 사진 글자 인식 (ML Kit). 결과는 ocr 이벤트로 블록별 글자·좌표 JSON 을 보낸다. */
@@ -3875,57 +3865,17 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v177: 인식기를 걸기 직전 잠깐 소리 스트림을 0 으로 — 구글 인식기의 '띠' 소리를 지운다.
-     *  · 자동 대화 모드(setAutoQuiet(true))일 때만, 그리고 읽어 주는 중에는 절대 건드리지 않는다
-     *  · BEEP_MUTE_MS(700ms) 뒤에 원래 음량으로 스스로 되돌린다 — 사용자가 맞춰 둔 음량은 그대로 남는다
+     * v197: 자동 대화 모드의 인식기 '띠' 소리 억제 — **아무것도 하지 않는다 (no-op)**.
+     *  · v177·v184 는 인식기를 걸기 직전 STREAM_MUSIC·STREAM_SYSTEM·STREAM_NOTIFICATION 음량을
+     *    0 으로 내렸다 0.7초 뒤에 되돌렸다.
+     *  · 준 제보(2026-12-18 영상 1000031974): 자동모드에서 삼성 미디어 음량 막대가 0 으로 내려갔다
+     *    다시 ~60% 로 올라왔다 — 사용자가 듣던 음악·영상이 끊기고, 되돌리는 순간 '음소거' 표시가 뜬다.
+     *  · v195 처럼 음량을 아예 건드리지 않는다 — 음량을 읽거나 바꾸는 호출을 하지 않는다.
+     *    (인식기 '띠' 소리는 감수하고, 스피커 에코는 ttsEchoCheck 와 화면의 에코 필터가 막는다)
+     *  · 부르는 자리는 그대로 둔다 — 다시 필요해지면 여기만 고치면 된다.
      */
     private fun quietRecognizerBeep() {
-        if (!autoQuiet || ttsBusy) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        try {
-            if (!beepMuted) {
-                beepSaved.clear()
-                for (s in BEEP_STREAMS) {
-                    try {
-                        beepSaved[s] = am.getStreamVolume(s)
-                    } catch (e: Exception) {
-                        // 무시
-                    }
-                }
-                beepMuted = true
-            }
-            for (s in BEEP_STREAMS) {
-                try {
-                    am.setStreamVolume(s, 0, 0)
-                } catch (e: Exception) {
-                    // 무시
-                }
-            }
-            ui.removeCallbacks(beepRestore)
-            ui.postDelayed(beepRestore, BEEP_MUTE_MS)
-        } catch (e: Exception) {
-            Log.w(TAG, "비프음 억제 실패(무시): ${e.message}")
-        }
-    }
-
-    /** v177: 내려 두었던 소리 스트림을 원래 음량으로 되돌린다 (실패해도 앱은 그대로) */
-    private fun restoreBeepVolumes() {
-        try {
-            ui.removeCallbacks(beepRestore)
-        } catch (e: Exception) {
-            // 무시
-        }
-        if (!beepMuted) return
-        beepMuted = false
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        for ((s, v) in beepSaved) {
-            try {
-                am.setStreamVolume(s, v, 0)
-            } catch (e: Exception) {
-                // 무시
-            }
-        }
-        beepSaved.clear()
+        // v197: 음량을 건드리지 않는다 (미디어·시스템·알림 스트림 모두 그대로)
     }
 
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {

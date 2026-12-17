@@ -83,13 +83,15 @@ print('v196 검사 —', path)
 # ① 코틀린 — 음성/TTS/마이크/에코가 v184 그대로
 # ======================================================================
 print('\n[① MainActivity.kt — v184 음성 상수·동작]')
-check('kt: BEEP_MUTE_MS = 700L', 'const val BEEP_MUTE_MS = 700L' in KT_TXT)
+# v197: 영상 1000031974 (삼성 미디어 음량 막대가 0↔60% 로 오르내림) → 비프음 억제용 음량 조작은 없앴다.
+#   v184 의 나머지 음성/TTS/마이크/에코 로직은 그대로다. 아래 검사는 v197 기준(음량 무변경)이다.
 check('kt: TTS_MIC_GAP_MS = 1000L', 'const val TTS_MIC_GAP_MS = 1000L' in KT_TXT)
 check('kt: TTS_ECHO_WINDOW_MS = 3500L', 'const val TTS_ECHO_WINDOW_MS = 3500L' in KT_TXT)
-check('kt: BEEP_STREAMS (미디어·시스템·알림) 되살아남',
-      'val BEEP_STREAMS = intArrayOf(' in KT_TXT
-      and all(s in KT_TXT for s in ['AudioManager.STREAM_MUSIC', 'AudioManager.STREAM_SYSTEM',
-                                    'AudioManager.STREAM_NOTIFICATION']))
+check('kt(v197): 음량을 바꾸는 호출이 없다 (set/getStreamVolume 없음)',
+      'setStreamVolume' not in KT_TXT and 'getStreamVolume' not in KT_TXT)
+check('kt(v197): 비프음 억제 상수·상태 모두 없다',
+      not any(g in KT_TXT for g in ['BEEP_STREAMS', 'BEEP_MUTE_MS', 'beepMuted', 'beepSaved',
+                                    'beepRestore', 'restoreBeepVolumes']))
 GONE = ['TTS_MANUAL_GAP_MS', 'TTS_ECHO_FRAG_MS', 'SR_RESUME_MS', 'ttsEchoWords', 'ttsEchoWordList',
         'srLastEventAt', 'recognizerIntent(', 'resumeRecognizer', 'startListeningTap', 'userTap',
         'emit("srReady")']
@@ -97,17 +99,15 @@ check('kt: v188·v192·v194·v195 음성 패치가 모두 없다', not any(g in 
       '남음: %s' % [g for g in GONE if g in KT_TXT])
 
 QUIET = fun_src(KT_TXT, 'quietRecognizerBeep')
-check('kt: quietRecognizerBeep 이 다시 음량을 내린다 (v177)',
-      'setStreamVolume(s, 0, 0)' in QUIET and 'if (!autoQuiet || ttsBusy) return' in QUIET
-      and 'BEEP_MUTE_MS' in QUIET)
-RESTORE = fun_src(KT_TXT, 'restoreBeepVolumes')
-check('kt: restoreBeepVolumes 가 되돌린다 (v177)', 'beepMuted = false' in RESTORE and 'beepSaved' in RESTORE)
-check('kt: setAutoQuiet(false) 에서 음량을 되돌린다',
-      'ui.post { restoreBeepVolumes() }' in fun_src(KT_TXT, 'setAutoQuiet'))
-check('kt: onPause 에서 음량을 되돌린다',
-      'restoreBeepVolumes()' in KT_TXT[KT_TXT.find('override fun onPause()'):][:1500])
-check('kt: onDestroy 에서 음량을 되돌린다',
-      'restoreBeepVolumes()' in KT_TXT[KT_TXT.find('override fun onDestroy()'):][:1500])
+check('kt(v197): quietRecognizerBeep 은 no-op (음량·AudioManager 안 건드림)',
+      QUIET != '' and 'AudioManager' not in QUIET and 'StreamVolume' not in QUIET
+      and 'getSystemService' not in QUIET and 'autoQuiet' not in QUIET)
+check('kt(v197): setAutoQuiet 은 autoQuiet 만 바꾼다',
+      'autoQuiet = on' in fun_src(KT_TXT, 'setAutoQuiet')
+      and 'restoreBeepVolumes' not in fun_src(KT_TXT, 'setAutoQuiet'))
+check('kt(v197): onPause·onDestroy 에 음량 되돌리기 없음',
+      'restoreBeepVolumes' not in KT_TXT[KT_TXT.find('override fun onPause()'):][:1500]
+      and 'restoreBeepVolumes' not in KT_TXT[KT_TXT.find('override fun onDestroy()'):][:1500])
 
 BEGIN = fun_src(KT_TXT, 'beginListen')
 check('kt: beginListen 이 v184 (손누름 예외 없음)',
@@ -321,13 +321,18 @@ except Exception as e:                          # noqa: BLE001
     check('run: 접기/펴기 실행', False, str(e)[:120])
 
 print('\n[④ 버전 · 공지 · 파일]')
-check('versionCode 196', re.search(r'versionCode\s*=\s*196\b', GRADLE_TXT) is not None)
-check('versionName "1.9.6"', 'versionName = "1.9.6"' in GRADLE_TXT)
-check('푸터 1.9.6', 'June bee Version 1.9.6' in html)
-check('여행비서 버전 표기 1.9.6', 'id="aiTripVer"' in html and
-      re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.9\.6<', html) is not None)
-check('appVersion 7개 국어 = 1.9.6', html.count('June bee Version 1.9.6') >= 9,
-      '%d회' % html.count('June bee Version 1.9.6'))
+# v197 에서 versionCode 197 · 1.9.7 로 올렸다 — 이 검사는 'v196 이상'을 본다 (정확한 현재 버전은 v197 검사가 본다)
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
+check('versionCode ≥196', _vc is not None and int(_vc.group(1)) >= 196, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
+check('versionName ≥1.9.6', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 9, 6),
+      _vn.group(1) if _vn else '')
+_ver = _vn.group(1) if _vn else ''
+check('푸터 ' + _ver, ('June bee Version ' + _ver) in html)
+check('여행비서 버전 표기 ' + _ver, 'id="aiTripVer"' in html and
+      re.search(r'id="aiTripVer"[^>]*>June bee Version ' + re.escape(_ver) + '<', html) is not None)
+check('appVersion 7개 국어 = ' + _ver, html.count('June bee Version ' + _ver) >= 9,
+      '%d회' % html.count('June bee Version ' + _ver))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v196 카드 7개 국어', html.count('✨ June bee v196') >= 7
       and all(('✨ June bee v196 %s' % w) in html for w in WORDS), '%d개' % html.count('✨ June bee v196'))

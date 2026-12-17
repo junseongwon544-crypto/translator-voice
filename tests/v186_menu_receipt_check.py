@@ -474,20 +474,20 @@ START = block('  function dialogStart(keepText){', '    if(listening || speaking
 check('dialogStart 에서도 되돌린다', "v177Touch('start')" in START)
 WIRE = block('  (function v177Wire(){', '    try{ if(typeof setInterval === \'function\')')
 check('버튼 청취기 순서에 안 기대게', 'v186Settle' in WIRE and 'setTimeout(v186Settle, 0)' in WIRE)
-# 샤오미 MIUI "무음 모드 꺼짐" 배너 — 알림·벨소리 스트림은 건드리지 않는다
-BEEP = blockof(main, 'val BEEP_STREAMS = intArrayOf(', ')')
-check('미디어 스트림은 내린다', 'AudioManager.STREAM_MUSIC' in BEEP)
-check('알림 스트림 제외 (MIUI 배너)', 'STREAM_NOTIFICATION' not in BEEP)
-check('벨소리 스트림 제외', 'STREAM_RING' not in BEEP)
-check('시스템 스트림도 제외', 'STREAM_SYSTEM' not in BEEP)
+# v197(영상 1000031974): 자동모드에서 미디어 음량이 0↔60% 로 오르내리던 것 → 비프음 억제 음량 조작은 없앴다
+check('v197: 음량 스트림을 아예 건드리지 않는다', 'setStreamVolume' not in main and 'BEEP_STREAMS' not in main)
 
 # ======================================================================
 # ⑨ 버전 · assets
 # ======================================================================
 print('\n[⑨ 버전 · assets]')
 g = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('versionCode 186', re.search(r'versionCode\s*=\s*186\b', g) is not None)
-check('versionName 1.8.6', 'versionName = "1.8.6"' in g)
+# v197 에서 197 · 1.9.7 로 올렸다 — 이 검사는 'v186 이상'을 본다
+_vc = re.search(r'versionCode\s*=\s*(\d+)\b', g)
+check('versionCode ≥186', _vc is not None and int(_vc.group(1)) >= 186, _vc.group(1) if _vc else '')
+_vn = re.search(r'versionName\s*=\s*"([\d.]+)"', g)
+check('versionName ≥1.8.6', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 8, 6),
+      _vn.group(1) if _vn else '')
 if os.path.exists(ASSETS):
     check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
 else:
