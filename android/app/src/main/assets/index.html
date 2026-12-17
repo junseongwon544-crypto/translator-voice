@@ -1307,7 +1307,8 @@ window.addEventListener('unhandledrejection', function(e){
   #taxiCard{padding:12px;border:1.5px solid var(--accent);border-radius:16px;background:var(--card);
     margin:0 0 10px}
   #taxiCard[hidden]{display:none}
-  #taxiDest{margin:0 0 8px;font-size:13px;font-weight:900;color:var(--accent-ink);line-height:1.4;
+  /* v185: 읽어 낸 목적지를 크게 — 기사님께 화면째 보여 줄 수 있게 */
+  #taxiDest{margin:0 0 10px;font-size:21px;font-weight:900;color:var(--accent-ink);line-height:1.32;letter-spacing:-.3px;
     overflow-wrap:anywhere}
   .taxisay{padding:9px 11px;border-radius:12px;background:var(--soft);color:var(--ink);
     font-size:16px;font-weight:900;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}
@@ -1332,6 +1333,22 @@ window.addEventListener('unhandledrejection', function(e){
     font-weight:900;white-space:nowrap;cursor:pointer}
   #taxiMapFullBtn:active{filter:brightness(.94)}
   #taxiMapFrame{display:block;width:100%;height:220px;border:0;background:var(--fill)}
+  /* v185 📷 올린 사진 접기 — 알아본 뒤에는 미리보기를 접고 작은 토글만 남긴다 */
+  #taxiPicToggle{margin:0 0 8px;min-height:34px;padding:0 12px;border-radius:10px;
+    border:1.2px solid rgba(15,23,42,.14);background:rgba(15,23,42,.04);color:#334155;
+    font-size:12px;font-weight:800}
+  html[data-theme="dark"] #taxiPicToggle{background:rgba(255,255,255,.07);color:#cbd5e1;border-color:rgba(255,255,255,.14)}
+  /* ==== v185 🚕 복사 알림 — 화면 위에 잠깐 떠오르는 반투명 유리(블러) 알약, 4초 뒤 사라진다 ==== */
+  #v185Glass{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:2200;
+    max-width:min(86vw,380px);padding:16px 20px;border-radius:18px;text-align:center;
+    background:rgba(17,24,39,.62);border:1px solid rgba(255,255,255,.30);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+    color:#fff;font-size:14px;font-weight:800;line-height:1.45;letter-spacing:-.1px;
+    box-shadow:0 14px 40px rgba(15,23,42,.34);opacity:0;pointer-events:none;
+    transition:opacity .35s ease, transform .35s ease}
+  #v185Glass.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #v185Glass .v185gico{font-size:15px;margin-right:5px}
+  html[data-theme="dark"] #v185Glass{background:rgba(8,10,14,.66);border-color:rgba(255,255,255,.22)}
   /* ==== v161 📋 예약 캡처 자동 복사 — tests/taxi_autocopy_v161.py 가 이 블록을 그대로 확인한다 ====
      AI 가 [TAXI: 목적지 | 주소] 를 읽자마자 클립보드에 넣고, 카드 맨 위 초록 배지로
      "'호텔명' 복사됨! 택시 앱 목적지에 붙여넣기 하세요" 라고 알린다. 호텔명과 주소가 다르면 두 버튼을 나란히. */
@@ -4133,9 +4150,10 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <input type="file" id="taxiShotInput" accept="image/*" hidden>
     <img id="taxiPic" alt="아고다 예약 캡처" hidden>
+    <!-- v185: 사진을 알아본 뒤에는 미리보기를 접고 이 토글만 남긴다 (버튼은 그대로 보인다) -->
+    <button type="button" id="taxiPicToggle" hidden>▾ 올린 사진 보기</button>
     <div id="taxiCard" hidden>
-      <!-- v161 📋 AI 가 목적지를 읽자마자 복사됨 — 카드 맨 위에 붙여넣기 안내 배지 -->
-      <div id="taxiCopyBanner" hidden></div>
+      <!-- v185: 붙여넣기 안내는 카드 안 고정 줄 대신 화면 위 유리 알림(#v185Glass)으로 4초만 뜬다 -->
       <p id="taxiDest"></p>
       <div id="taxiCopyBtns" hidden>
         <button type="button" class="taxicopybtn" id="taxiCopyNameBtn">📋 호텔명 복사</button>
@@ -4170,6 +4188,7 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 <!-- ==== /v158 🚕 택시 ==== -->
 
+<div id="v185Glass" aria-live="polite"></div>
 <!-- ==== v158 🆘 긴급·대사관 — 🧳 여행 비서의 #aiSosBtn 과 🚆 교통의 #transitSosBtn 이 연다
      준 요청(2026-12-16) "각국 대사관 연락처랑 전화가 안 될 시 연락할 수 있는 방법. 대사관 아이콘 하나 만들어 놓을까?"
        · 나라 칩 10개 — 지금 있는 나라(GPS) 가 맨 앞
@@ -5673,6 +5692,8 @@ window.addEventListener('unhandledrejection', function(e){
     micErrorF2:{ko:'음성인식 오류: {c}', en:'Speech recognition error: {c}', ja:'音声認識エラー: {c}', zh:'语音识别错误：{c}', th:'ข้อผิดพลาดการรู้จำเสียง: {c}', vi:'Lỗi nhận dạng giọng nói: {c}', es:'Error de reconocimiento de voz: {c}'},
     micReconnecting:{ko:'음성인식을 다시 연결하고 있어요', en:'Reconnecting speech recognition', ja:'音声認識を再接続しています', zh:'正在重新连接语音识别', th:'กำลังเชื่อมต่อการรู้จำเสียงใหม่', vi:'Đang kết nối lại nhận dạng giọng nói', es:'Reconectando el reconocimiento de voz'},
     netOffline:{ko:'📡 인터넷 연결을 확인해 주세요', en:'📡 Please check your internet connection', ja:'📡 インターネット接続を確認してください', zh:'📡 请检查网络连接', th:'📡 ตรวจการเชื่อมต่ออินเทอร์เน็ต', vi:'📡 Hãy kiểm tra kết nối internet', es:'📡 Revisa tu conexión a internet'},
+    taxiPicOpen:{ko:'▾ 올린 사진 보기', en:'▾ Show the photo', ja:'▾ 写真を見る', zh:'▾ 查看照片', th:'▾ ดูรูปที่อัปโหลด', vi:'▾ Xem ảnh đã tải lên', es:'▾ Ver la foto'},
+    taxiPicHide:{ko:'▴ 사진 접기', en:'▴ Hide the photo', ja:'▴ 写真を閉じる', zh:'▴ 收起照片', th:'▴ ซ่อนรูป', vi:'▴ Ẩn ảnh', es:'▴ Ocultar la foto'},
     taxiNoShot:{ko:'예약 캡처나 호텔 사진을 먼저 골라 주세요', en:'Pick a booking capture or hotel photo first', ja:'予約キャプチャかホテルの写真を先に選んでください', zh:'请先选择预订截图或酒店照片', th:'เลือกรูปการจองหรือรูปโรงแรมก่อน', vi:'Hãy chọn ảnh đặt phòng hoặc ảnh khách sạn trước', es:'Elige primero una captura de la reserva o una foto del hotel'},
     apNoShot:{ko:'티켓이나 보딩패스 사진을 먼저 골라 주세요', en:'Pick a ticket or boarding pass photo first', ja:'チケットか搭乗券の写真を先に選んでください', zh:'请先选择机票或登机牌照片', th:'เลือกรูปตั๋วหรือบอร์ดดิ้งพาสก่อน', vi:'Hãy chọn ảnh vé hoặc thẻ lên máy bay trước', es:'Elige primero una foto del billete o de la tarjeta de embarque'},
     rpNeedItem:{ko:'물건·가격표를 찍거나 가격을 적어 주세요', en:'Photo the item or the price tag, or type the price', ja:'品物や値札を撮るか、値段を書いてください', zh:'请拍下物品或价签，或写下价格', th:'ถ่ายรูปสินค้าหรือป้ายราคา หรือพิมพ์ราคา', vi:'Chụp món đồ hoặc bảng giá, hay gõ giá', es:'Fotografía el artículo o la etiqueta, o escribe el precio'},
@@ -20192,6 +20213,46 @@ window.addEventListener('unhandledrejection', function(e){
     taxiPaintHint();
     return true;
   }
+  /* v185: 예약 캡처·호텔 사진에서 읽은 글자로 나라를 알아내 그 나라 칩을 자동으로 고른다
+     (손으로 고른 나라가 있으면 건드리지 않는다 — taxiManual) */
+  var TAXI_CC_KEYS = [
+    { cc:'TH', keys:['thailand','bangkok','suvarnabhumi','sukhumvit','phuket','chiang mai','pattaya','krabi','koh samui','태국','방콕','수완나품','푸껫','푸켓','치앙마이','파타야','끄라비','코사무이','ประเทศไทย','กรุงเทพ','ภูเก็ต'] },
+    { cc:'JP', keys:['japan','tokyo','osaka','kyoto','shinjuku','shibuya','shinsaibashi','namba','umeda','sapporo','fukuoka','okinawa','nagoya','일본','도쿄','오사카','교토','신주쿠','시부야','신사이바시','난바','우메다','삿포로','후쿠오카','오키나와','나고야','日本','東京','大阪','京都'] },
+    { cc:'VN', keys:['vietnam','hanoi','ho chi minh','saigon','da nang','hoi an','nha trang','phu quoc','베트남','하노이','호치민','다낭','호이안','나트랑','푸꾸옥','việt nam','đà nẵng'] },
+    { cc:'TW', keys:['taiwan','taipei','taichung','kaohsiung','xinyi','daan','대만','타이베이','타이중','가오슝','타이난','台灣','台北','台中','高雄'] },
+    { cc:'CN', keys:['china','beijing','shanghai','guangzhou','shenzhen','hangzhou','chengdu','chongqing','중국','베이징','상하이','광저우','선전','항저우','청두','충칭','中国','上海','北京'] },
+    { cc:'PH', keys:['philippines','manila','cebu','boracay','makati','bgc','tagbilaran','필리핀','마닐라','세부','보라카이','마카티','타그빌라란'] },
+    { cc:'SG', keys:['singapore','orchard road','marina bay','sentosa','clarke quay','싱가포르','오차드','마리나베이','센토사','클락키'] },
+    { cc:'US', keys:['united states',' usa','new york','los angeles','san francisco','las vegas','honolulu','hawaii','guam','seattle','chicago','boston','미국','뉴욕','로스앤젤레스','샌프란시스코','라스베이거스','호놀룰루','하와이','괌','시애틀','시카고','보스턴'] },
+    { cc:'KR', keys:['korea','seoul','busan','incheon','jeju','gangnam','myeongdong','hongdae','한국','서울','부산','인천','제주','강남','명동','홍대','대구'] },
+    { cc:'EU', keys:['france','paris','london','england','italy','rome','milan','venice','spain','barcelona','madrid','germany','berlin','munich','amsterdam','netherlands','vienna','prague','lisbon','portugal','greece','athens','switzerland','zurich','프랑스','파리','런던','영국','이탈리아','로마','밀라노','베네치아','스페인','바르셀로나','마드리드','독일','베를린','뮌헨','네덜란드','암스테르담','오스트리아','빈','체코','프라하','포르투갈','리스본','그리스','아테네','스위스','취리히'] }
+  ];
+  function taxiCountryFromText(txt){
+    var t = String(txt == null ? '' : txt).toLowerCase();
+    if(!t) return '';
+    for(var i = 0; i < TAXI_CC_KEYS.length; i++){
+      var row = TAXI_CC_KEYS[i];
+      for(var j = 0; j < row.keys.length; j++){
+        if(t.indexOf(row.keys[j]) >= 0) return row.cc;
+      }
+    }
+    return '';
+  }
+  function taxiAutoCountry(e){
+    if(taxiManual) return false;             // 손으로 고른 나라는 그대로 둔다
+    var t = [(e && e.place) || '', (e && e.addr) || '', (e && e.say1) || '', (e && e.say2) || ''].join(' ');
+    var cc = taxiCountryFromText(t);
+    if(!cc) return false;
+    if(cc === taxiCc) return true;
+    var ok = taxiSetCountry(cc, false);
+    if(ok){
+      try{
+        var cf = taxiFind(cc);
+        v185GlassToast('<span class="v185gico">' + (cf ? cf.flag : '📍') + '</span>' + taxiEsc((cf ? cf.name : cc) + ' 택시 앱으로 바꿨어요'), 4000);
+      }catch(eG){}
+    }
+    return ok;
+  }
   function taxiSetCountry(cc, manual){
     var c = String(cc == null ? '' : cc).toUpperCase();
     if(!taxiFind(c)) return false;
@@ -20371,6 +20432,24 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof taxiCopyPaintBtns === 'function') taxiCopyPaintBtns(); }catch(eB){}
     return true;
   }
+  /* v185: 사진을 알아본 뒤에는 미리보기(#taxiPic)를 접고 '▾ 올린 사진 보기' 토글만 남긴다 */
+  function taxiPicCollapse(){
+    var im = $('taxiPic'), tg = $('taxiPicToggle');
+    if(im && im.getAttribute('src')){ im.hidden = true; }
+    if(tg && im && im.getAttribute('src')){
+      tg.hidden = false;
+      tg.textContent = taxiVt('taxiPicOpen', '▾ 올린 사진 보기');
+    }
+    return true;
+  }
+  function taxiPicToggleDo(){
+    var im = $('taxiPic'), tg = $('taxiPicToggle');
+    if(!im || !tg) return false;
+    var show = !!im.hidden;
+    im.hidden = !show;
+    tg.textContent = show ? taxiVt('taxiPicHide', '▴ 사진 접기') : taxiVt('taxiPicOpen', '▾ 올린 사진 보기');
+    return true;
+  }
   function taxiAttach(file){
     if(!file) return false;
     if(typeof resizePhoto !== 'function' || typeof aiB64Of !== 'function'){ toast(v164T('photoReadFail', '사진을 읽지 못했어요')); return false; }
@@ -20434,7 +20513,11 @@ window.addEventListener('unhandledrejection', function(e){
       }
       taxiLast = e;
       taxiPaintCard();
-      // v161: 목적지(호텔명)를 읽자마자 클립보드에 넣고 "붙여넣기 하세요" 배지를 띄운다
+      // v185: 알아봤으니 미리보기는 접고, 읽어 낸 목적지를 크게 보여 준다
+      try{ if(typeof taxiPicCollapse === 'function') taxiPicCollapse(); }catch(ePC){}
+      // v185: 읽은 주소·호텔명에서 나라를 알아내 그 나라 칩을 자동으로 고른다
+      try{ if(typeof taxiAutoCountry === 'function') taxiAutoCountry(e); }catch(eCC){}
+      // v161: 목적지(호텔명)를 읽자마자 클립보드에 넣고 안내를 띄운다
       try{ if(typeof taxiAutoCopy === 'function') taxiAutoCopy(e); }catch(eC){}
       taxiPaintHint();
       // v168 추가 지시: 목소리는 처음에 자동으로 나오지 않는다 — 소리(🔊) 버튼을 눌렀을 때만
@@ -20670,13 +20753,29 @@ window.addEventListener('unhandledrejection', function(e){
     return (ok ? '' : '<span class="v161ico">⚠️</span>')
          + '<span class="v161tx">' + v161CopyEsc(txt) + '</span>';
   }
+  /* v185: 카드 안 고정 줄 대신 화면 위에 반투명 유리 알림을 4초 띄운다 (살짝 떠오르며 나타나고 부드럽게 사라진다) */
+  var v185GlassTimer = 0;
+  function v185GlassToast(html, ms){
+    try{
+      var el = document.getElementById('v185Glass');
+      if(!el){
+        el = document.createElement('div');
+        el.id = 'v185Glass';
+        el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+      }
+      el.innerHTML = String(html == null ? '' : html);
+      try{ clearTimeout(v185GlassTimer); }catch(eT){}
+      el.classList.add('show');
+      v185GlassTimer = setTimeout(function(){
+        try{ el.classList.remove('show'); }catch(eA){}
+        setTimeout(function(){ try{ if(el && !el.classList.contains('show')) el.innerHTML = ''; }catch(eB){} }, 420);
+      }, (Number(ms) > 0 ? Number(ms) : 4000));
+      return true;
+    }catch(e){ return false; }
+  }
   function taxiCopyPaintBanner(kind, val, ok){
-    var b = null;
-    try{ b = $('taxiCopyBanner'); }catch(e){ b = null; }
-    if(!b) return false;
-    b.innerHTML = taxiCopyBannerHTML(kind, val, ok);
-    b.hidden = false;
-    return true;
+    return v185GlassToast(taxiCopyBannerHTML(kind, val, ok), 4000);
   }
   // 호텔명과 주소가 다를 때만 두 버튼을 나란히 보여 준다
   function taxiCopyPaintBtns(){
@@ -20692,8 +20791,8 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiCopyReset(){
     v161CopyLast = null;
     var b = null, w = null, bn = null, ba = null;
-    try{ b = $('taxiCopyBanner'); w = $('taxiCopyBtns'); bn = $('taxiCopyNameBtn'); ba = $('taxiCopyAddrBtn'); }catch(e){}
-    if(b){ b.innerHTML = ''; b.hidden = true; }
+    try{ b = document.getElementById('v185Glass'); w = $('taxiCopyBtns'); bn = $('taxiCopyNameBtn'); ba = $('taxiCopyAddrBtn'); }catch(e){}
+    if(b){ try{ b.classList.remove('show'); }catch(eR){} b.innerHTML = ''; }
     if(w) w.hidden = true;
     if(bn) bn.hidden = true;
     if(ba) ba.hidden = true;
@@ -20738,15 +20837,12 @@ window.addEventListener('unhandledrejection', function(e){
   }
   // 화면 언어를 바꾸면 떠 있는 배지도 그 언어로 다시 그린다 (applyUiLang → v160ApplyExtraUi 가 부른다)
   function taxiCopyRepaint(){
-    var b = null;
-    try{ b = $('taxiCopyBanner'); }catch(e){ b = null; }
-    if(v161CopyLast && v161CopyLast.val && b && !b.hidden){
-      taxiCopyPaintBanner(v161CopyLast.kind, v161CopyLast.val, true);
-    }
+    // v185: 유리 알림은 4초만 떠 있다 사라지므로 언어를 바꿔도 다시 띄우지 않는다 (버튼 문구만 갱신)
     taxiCopyPaintBtns();
     return true;
   }
   try{
+    if($('taxiPicToggle')) $('taxiPicToggle').addEventListener('click', function(){ return taxiPicToggleDo(); });
     if($('taxiCopyNameBtn')) $('taxiCopyNameBtn').addEventListener('click', function(){ return taxiCopyDo('name'); });
     if($('taxiCopyAddrBtn')) $('taxiCopyAddrBtn').addEventListener('click', function(){ return taxiCopyDo('addr'); });
   }catch(e){}
@@ -20758,6 +20854,9 @@ window.addEventListener('unhandledrejection', function(e){
     // applyUiLang → v160ApplyExtraUi 가 window 로 찾아 부를 수 있게 (화면 언어를 바꾸면 배지도 다시)
     window.taxiCopyRepaint = taxiCopyRepaint;
     window.taxiAutoCopy = taxiAutoCopy;
+    window.taxiAutoCountry = taxiAutoCountry;
+    window.taxiCountryFromText = taxiCountryFromText;
+    window.v185GlassToast = v185GlassToast;
   }catch(e){}
   /* ==== /v161 📋 택시 자동 복사 ==== */
 

@@ -210,6 +210,54 @@ check('다시 띄우지 않음', 'FloatingBubbleService.dismissedForSession' in 
 check('직접 켜면 해제', 'FloatingBubbleService.dismissedForSession = false' in main)
 
 # ======================================================================
+# ⑤-d 🚕 택시 창 — 사진에서 나라 자동 선택 · 복사 유리 알림 4초
+# ======================================================================
+print('\n[⑤-d 택시 창 — 나라 자동 선택 · 유리 알림]')
+_ti = html.find('  var TAXI_CC_KEYS = [')
+_tj = html.find('  function taxiSetCountry(cc, manual){', _ti)
+TAXI = html[_ti:_tj] if (_ti >= 0 and _tj > _ti) else ''
+check('나라 낱말표', TAXI.count("cc:'") >= 10)
+check('자동 선택 함수', 'function taxiCountryFromText(' in TAXI and 'function taxiAutoCountry(' in TAXI)
+check('손으로 고른 나라 보호', 'if(taxiManual) return false;' in TAXI)
+check('AI 읽은 뒤 자동 선택', 'taxiAutoCountry(e)' in block('  function taxiRun(){', '    }).catch(function(err){'))
+check('유리 알림 존재', 'id="v185Glass"' in html and '#v185Glass{' in block('<style>', '</style>'))
+check('블러 유리', 'backdrop-filter:blur(14px)' in html and 'rgba(17,24,39,.62)' in html)
+check('화면 한가운데', 'top:50%' in block('#v185Glass{', '#v185Glass .v185gico') and 'translate(-50%,-50%)' in block('#v185Glass{', '#v185Glass .v185gico'))
+check('4초 뒤 사라짐', 'v185GlassToast(taxiCopyBannerHTML(kind, val, ok), 4000)' in html)
+check('부드럽게 사라짐', 'transition:opacity .35s ease' in html and "classList.remove('show')" in html)
+check('고정 안내 줄 제거', 'id="taxiCopyBanner"' not in html)
+check('사진 접기 토글', 'id="taxiPicToggle"' in html and 'function taxiPicToggleDo(' in html)
+check('알아본 뒤 사진 접기', 'taxiPicCollapse()' in block('  function taxiRun(){', '    }).catch(function(err){'))
+check('큰 목적지 글씨', '#taxiDest{margin:0 0 10px;font-size:21px' in html)
+
+ctx2 = quickjs.Context()
+ctx2.eval("""
+var taxiCc = '', taxiManual = false;
+var window = {};
+function taxiEsc(s){ return String(s == null ? '' : s); }
+function taxiFind(cc){ return { flag:'🚕', name:String(cc) }; }
+function taxiSetCountry(cc, manual){ taxiCc = cc; return true; }
+function v185GlassToast(){ return true; }
+""")
+ctx2.eval(TAXI)
+tx = json.loads(ctx2.eval("""
+JSON.stringify({
+  bkk: taxiCountryFromText('Sukhumvit Soi 11, Bangkok, Thailand'),
+  tokyo: taxiCountryFromText('신주쿠 워싱턴호텔 도쿄'),
+  danang: taxiCountryFromText('Furama Resort, Da Nang'),
+  paris: taxiCountryFromText('9 Rue de Rivoli, Paris'),
+  cebu: taxiCountryFromText('Cebu City, Philippines'),
+  none: taxiCountryFromText('어딘지 모르는 주소')
+})
+"""))
+check('방콕 → TH', tx['bkk'] == 'TH', tx['bkk'])
+check('도쿄 → JP', tx['tokyo'] == 'JP', tx['tokyo'])
+check('다낭 → VN', tx['danang'] == 'VN', tx['danang'])
+check('파리 → EU', tx['paris'] == 'EU', tx['paris'])
+check('세부 → PH', tx['cebu'] == 'PH', tx['cebu'])
+check('모르면 그대로', tx['none'] == '', tx['none'])
+
+# ======================================================================
 # ⑥ 버전 · assets
 # ======================================================================
 print('\n[⑥ 버전 · assets]')
