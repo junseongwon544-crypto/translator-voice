@@ -2134,10 +2134,10 @@ class MainActivity : Activity() {
                     } catch (t: ActivityNotFoundException) {
                         Log.w(TAG, "외부 링크를 열 앱이 없습니다 (${u}): ${t.message}")
                         showOpenFailNotice()
-                        notifyWebOpenFailed(u)
+                        notifyWebOpenFailed(u.toString())
                     } catch (t: Exception) {
                         Log.w(TAG, "외부 링크 열기 실패 (${u}): ${t.message}")
-                        notifyWebOpenFailed(u)
+                        notifyWebOpenFailed(u.toString())
                     }
                 }
                 true

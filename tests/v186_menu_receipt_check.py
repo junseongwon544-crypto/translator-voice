@@ -460,6 +460,20 @@ check('open_link_fail 문구', 'name="open_link_fail"' in strs)
 check('페이지 쪽 jbOpenFail', 'window.jbOpenFail = function' in BLK)
 
 # ======================================================================
+# ⑩ 자동 대화 — 5분 무사용 뒤 다시 켜도 바로 꺼지지 않게 (v177 제보)
+# ======================================================================
+print('\n[⑩ 자동 대화 5분 뒤 다시 켜기]')
+DLG = block("  dialogBtn.addEventListener('click', function(){", "  function flipListen(){")
+check('dialogBtn 청취기 있음', 'dialogOn = true;' in DLG)
+check('켜는 순간 타이머 새로', "v177Touch('start')" in DLG)
+check('켠 뒤에 되돌린다', 0 <= DLG.find('dialogOn = true;') < DLG.find("v177Touch('start')"))
+check('돌아와도 다시 안 켜지게 리셋', 'v177Resume = false;' in DLG and 'v177Away = false;' in DLG)
+START = block('  function dialogStart(keepText){', '    if(listening || speaking) return;')
+check('dialogStart 에서도 되돌린다', "v177Touch('start')" in START)
+WIRE = block('  (function v177Wire(){', '    try{ if(typeof setInterval === \'function\')')
+check('버튼 청취기 순서에 안 기대게', 'v186Settle' in WIRE and 'setTimeout(v186Settle, 0)' in WIRE)
+
+# ======================================================================
 # ⑨ 버전 · assets
 # ======================================================================
 print('\n[⑨ 버전 · assets]')
