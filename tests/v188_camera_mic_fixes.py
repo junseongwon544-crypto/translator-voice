@@ -222,8 +222,8 @@ for k, b in enumerate(re.findall(r'<script>(.*?)</script>', html, re.S)):
 check('esprima — 모든 <script>', not bad, ', '.join(bad))
 g = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
 check('versionCode 188+', re.search(r'versionCode\s*=\s*(18[89]|19\d)\b', g) is not None)
-check('versionName 1.8.8+', re.search(r'versionName = "1\.8\.(8|9)"', g) is not None)
-check('화면 버전 표기 1.8.8+', re.search(r'June bee Version 1\.8\.[89]', html) is not None and 'June bee Version 1.8.7' not in html)
+check('versionName 1.8.8+', re.search(r'versionName = "1\.(8\.(8|9)|9\.\d)"', g) is not None)
+check('화면 버전 표기 1.8.8+', re.search(r'June bee Version 1\.(8\.[89]|9\.\d)', html) is not None and 'June bee Version 1.8.7' not in html)
 if os.path.exists(ASSETS):
     check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
 else:

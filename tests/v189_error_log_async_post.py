@@ -132,7 +132,8 @@ check('복사 뒤 안내', 'bugCopied' in BUG)
 check('빈 글자는 복사하지 않는다', "if(!s || !s.replace(/\\s/g, ''))" in BUG)
 BUNDLE = kblock('private fun crashBundleText()', 'private fun appVersionLabel()')
 check('앱: 최근+그 전+동작 기록', '=== 최근 오류 ===' in BUNDLE and '=== 그 전 오류 ===' in BUNDLE and '=== 지금까지 동작 ===' in BUNDLE)
-check('앱: 기록 없으면 빈 글자', 'if (!hasCrash) return ""' in BUNDLE)
+# v190: 오류 파일이 없어도 jb_trace.txt(동작 기록)가 있으면 돌려준다 — 아무 기록도 없을 때만 빈 글자
+check('앱: 아무 기록도 없을 때만 빈 글자', 'if (!hasCrash && tr.isBlank()) return ""' in BUNDLE)
 check('다리 메서드 getLastCrash', 'fun getLastCrash(): String' in main)
 check('다리 메서드 trace', 'fun trace(name: String?)' in main)
 
@@ -237,9 +238,10 @@ for k, b in enumerate(re.findall(r'<script>(.*?)</script>', html, re.S)):
         bad.append('%d:%s' % (k, str(e)[:60]))
 check('esprima — 모든 <script>', not bad, ', '.join(bad))
 g = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('versionCode 189', re.search(r'versionCode\s*=\s*189\b', g) is not None)
-check('versionName 1.8.9', 'versionName = "1.8.9"' in g)
-check('화면 버전 표기 1.8.9', 'June bee Version 1.8.9' in html and 'June bee Version 1.8.8' not in html)
+check('versionCode 189+', re.search(r'versionCode\s*=\s*(189|19\d)\b', g) is not None)
+check('versionName 1.8.9+', re.search(r'versionName = "1\.(8\.9|9\.\d)"', g) is not None)
+check('화면 버전 표기 1.8.9+', re.search(r'June bee Version 1\.(8\.9|9\.\d)', html) is not None
+      and 'June bee Version 1.8.8' not in html)
 if os.path.exists(ASSETS):
     check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
 else:

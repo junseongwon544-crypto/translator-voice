@@ -250,6 +250,11 @@ class MainActivity : Activity() {
     // v140: 📷 사진찍기 — 카메라 권한을 물어보는 동안 "이 요청이 사진찍기였다" 를 기억해 둔다.
     //   (권한 대화상자에 답이 오면 그때 카메라 앱을 연다 — 예전에는 권한 없이 바로 열어 앱이 꺼졌다)
     private var pendingCameraChooser = false
+    // v190: 📷 카메라 직통 — 찍은 사진이 페이지 <input> change 로 안 돌아와도(콜백 유실·null) 앱이 직접 밀어 넣는다.
+    //   shrinkCameraShot 이 만든 가벼운 JPEG 경로를 기억해 두었다가, 800ms 뒤에도 페이지가 사진을 못 받았으면
+    //   base64 dataURL 로 window.jbFallbackCamShot() 에 넘긴다. 더 새로운 촬영이 오면 옛 예약은 스스로 물러난다(seq).
+    @Volatile private var lastSmallShotPath: String? = null
+    @Volatile private var camFallbackSeq = 0
 
     // ---- v189 🩺 최근 동작 기록(사진 → AI → 화면 순서) ----
     //   "사진 확인을 누르면 앱이 꺼져요" 처럼 재현이 안 되는 제보를 잡으려면, 꺼지기 **직전까지 무엇을 했는지**가
@@ -763,8 +768,12 @@ class MainActivity : Activity() {
                 finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
                 if (callback == null) return false
                 filePathCallback = callback
-                jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true))
-                if (params?.isCaptureEnabled != true) return startPhotoPicker()
+                jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true) +
+                        " accept=" + (params?.acceptTypes?.joinToString(",") ?: ""))
+                if (params?.isCaptureEnabled != true) {
+                    jbTrace("앨범(문서 선택기) 열기")
+                    return startPhotoPicker()
+                }
                 // v140: 카메라 권한이 없으면 카메라 앱을 부르기 전에 먼저 물어본다.
                 //   예전에는 권한 확인 없이 startCameraCapture() 를 불러 SecurityException 으로 앱이 꺼졌다.
                 //   권한을 묻는 동안에도 WebView 는 우리 답을 기다리므로 여기서는 반드시 true 로 답하고
@@ -1022,18 +1031,37 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { }
     }
 
-    /** 🐛 최근 오류 로그 복사 — last_crash.txt(그 전 것) + 최근 동작 기록. 없으면 "" */
+    /**
+     * 🐛 최근 오류 로그 복사 — last_crash.txt(그 전 것) + 최근 동작 기록.
+     *
+     * v190: 앱이 **꺼지지 않았는데 아무 일도 안 일어나는** 증상(예: "메뉴판 사진 확인을 눌러도 그대로")은
+     *  last_crash.txt 가 없어서 지금까지는 "저장된 오류 없음" 만 나왔다 — 그런데 그때 필요한 것은
+     *  오류가 아니라 **어디까지 했는지**다. 그래서 오류 파일이 없어도 jb_trace.txt(동작 기록)가 있으면
+     *  반드시 돌려준다. 아무 기록도 없을 때만 "" (화면은 '저장된 오류 없음').
+     */
     private fun crashBundleText(): String {
         try {
             val f = File(filesDir, "last_crash.txt")
             val p = File(filesDir, "last_crash_prev.txt")
             val hasCrash = f.exists() || p.exists()
-            if (!hasCrash) return ""
+            // 동작 기록: 이번에 켜진 뒤의 메모리 기록이 우선, 없으면 지난번 실행이 남긴 파일(jb_trace.txt)
+            var tr = traceText()
+            if (tr.isBlank()) {
+                tr = try {
+                    val tf = File(filesDir, "jb_trace.txt")
+                    if (tf.exists()) tf.readText() else ""
+                } catch (t: Throwable) { "" }
+            }
+            if (!hasCrash && tr.isBlank()) return ""
             val sb = StringBuilder()
             sb.append("June bee ").append(appVersionLabel()).append("\n")
             sb.append("model=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                 .append(" / Android ").append(Build.VERSION.RELEASE)
                 .append(" (API ").append(Build.VERSION.SDK_INT).append(")\n")
+            sb.append("cameraFallbackSeq=").append(camFallbackSeq)
+                .append(" pageLoaded=").append(pageLoaded)
+                .append(" traceLines=").append(traceLines.size).append("\n")
+            if (!hasCrash) sb.append("\n(앱이 꺼진 기록은 없습니다 — 동작 기록만 있습니다)\n")
             if (f.exists()) {
                 sb.append("\n=== 최근 오류 ===\n")
                 var t = try { f.readText() } catch (e: Throwable) { "" }
@@ -1046,8 +1074,10 @@ class MainActivity : Activity() {
                 if (t.length > 6000) t = t.substring(0, 6000)
                 sb.append(t).append("\n")
             }
-            val tr = traceText()
-            if (tr.isNotBlank()) sb.append("\n=== 지금까지 동작 ===\n").append(tr).append("\n")
+            if (tr.isNotBlank()) {
+                if (tr.length > 12000) tr = tr.substring(tr.length - 12000)
+                sb.append("\n=== 지금까지 동작 ===\n").append(tr).append("\n")
+            }
             return sb.toString()
         } catch (t: Throwable) { return "" }
     }
@@ -1389,6 +1419,83 @@ class MainActivity : Activity() {
         }
     }
 
+    /* =====================================================================
+       v190 📷 카메라 직통 — 페이지가 사진을 못 받았으면 앱이 직접 밀어 넣는다
+         제보(2026-12-17, 화면 녹화 25초): "🍽️ 메뉴판 / 🧾 영수증 사진찍기 → 카메라로 찍고 ✓ →
+           여행비서 화면으로는 멀쩡히 돌아오는데 그 뒤 아무 일도 안 일어난다" (크래시도 없었다)
+           · 앱은 찍은 사진을 1200px 로 줄여 finishFileChooser 로 넘기고 있었다 — 그런데 페이지의
+             #aiCamInput change 가 MIUI WebView 에서 유실되거나 filePathCallback 이 늦게/null 이면
+             attachAiPhoto 가 영영 안 불려 "아무 일도 안 일어나는" 화면이 된다.
+           · 페이지는 카메라를 열기 전에 window.jbPendingCamKind('menu'|'receipt'|'photo') 를 적어 두고,
+             attachAiPhoto 가 불리면 그 값을 지운다. 그래서
+               800ms 뒤에도 값이 남아 있으면 = 사진이 안 붙었다 → 줄인 사진을 dataURL 로 직접 넘긴다.
+               값이 비어 있으면 = 이미 붙었다 → 아무 일도 하지 않는다 (사진이 두 번 붙지 않는다).
+       ===================================================================== */
+    private fun armCamFallback(path: String?, cbWasNull: Boolean) {
+        val seq = ++camFallbackSeq
+        jbTrace("cam:fallback 예약 800ms cb=" + (if (cbWasNull) "없음" else "있음") + " path=" + (path != null))
+        ui.postDelayed({ camFallbackCheck(seq, path, 0) }, 800L)
+    }
+
+    private fun camFallbackCheck(seq: Int, path: String?, attempt: Int) {
+        if (seq != camFallbackSeq) return                        // 더 새로운 촬영이 있으면 그쪽 몫이다
+        if (path.isNullOrBlank()) { jbTrace("cam:fallback 건너뜀 — 축소본 경로 없음"); return }
+        if (!pageLoaded) { jbTrace("cam:fallback 건너뜀 — 페이지 없음"); return }
+        try {
+            webView.evaluateJavascript("(window.jbCamState ? window.jbCamState() : '')") { raw ->
+                val kind = (raw ?: "").trim().trim('"').substringBefore('|').trim()
+                if (kind.isEmpty()) {
+                    jbTrace("cam:fallback 불필요 — 페이지가 사진을 받음")
+                    return@evaluateJavascript
+                }
+                jbTrace("cam:fallback 밀어 넣기 kind=" + kind + " try=" + (attempt + 1))
+                pushCamShotToPage(seq, kind, path, attempt)
+            }
+        } catch (t: Throwable) {
+            jbTrace("cam:fallback 확인 실패 " + t.javaClass.simpleName + ":" + t.message)
+        }
+    }
+
+    /** 줄인 사진(shot_small_*.jpg)을 base64 dataURL 로 만들어 페이지의 window.jbFallbackCamShot 으로 넘긴다 */
+    private fun pushCamShotToPage(seq: Int, kind: String, path: String, attempt: Int) {
+        Thread {
+            var script = ""
+            try {
+                val f = File(path)
+                if (!f.exists() || f.length() <= 0L) {
+                    jbTrace("cam:fallback 파일 없음 " + f.length() + "B")
+                    return@Thread
+                }
+                if (f.length() > 3L * 1024L * 1024L) {
+                    jbTrace("cam:fallback 너무 큼 " + f.length() + "B")
+                    return@Thread
+                }
+                val b64 = android.util.Base64.encodeToString(f.readBytes(), android.util.Base64.NO_WRAP)
+                val dataUrl = "data:image/jpeg;base64," + b64
+                jbTrace("cam:fallback dataUrl " + dataUrl.length + "자 " + f.length() + "B")
+                script = "window.jbFallbackCamShot && window.jbFallbackCamShot(" +
+                        org.json.JSONObject.quote(dataUrl) + "," + org.json.JSONObject.quote(kind) + ")"
+            } catch (t: Throwable) {
+                jbTrace("cam:fallback 읽기 실패 " + t.javaClass.simpleName + ":" + t.message)
+                return@Thread
+            }
+            val js = script
+            ui.post {
+                try {
+                    webView.evaluateJavascript(js) { raw ->
+                        val res = (raw ?: "").trim().trim('"')
+                        jbTrace("cam:fallback 결과 " + (if (res.length > 70) res.substring(0, 70) else res))
+                        if (!res.startsWith("ok") && attempt < 1 && seq == camFallbackSeq) {
+                            ui.postDelayed({ camFallbackCheck(seq, path, attempt + 1) }, 1500L)
+                        }
+                    }
+                } catch (t: Throwable) {
+                    jbTrace("cam:fallback 주입 실패 " + t.javaClass.simpleName + ":" + t.message)
+                }
+            }
+        }.start()
+    }
+
     /** 🖼️ 사진 올리기 · 앨범 — 저장소 권한 없이도 열리는 시스템 문서 선택기 */
     private fun startPhotoPicker(): Boolean {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -1426,7 +1533,7 @@ class MainActivity : Activity() {
                 putExtra(MediaStore.EXTRA_OUTPUT, uri)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            jbTrace("카메라 앱 열기")
+            jbTrace("카메라 앱 열기 path=" + (if (shot.absolutePath.length > 120) shot.absolutePath.substring(shot.absolutePath.length - 120) else shot.absolutePath))
             startActivityForResult(take, REQ_TAKE_PICTURE)
             true
         } catch (t: Throwable) {
@@ -1470,7 +1577,20 @@ class MainActivity : Activity() {
                 // v188: 사진을 받아 왔으니 기기에 적어 둔 '찍는 중' 표시를 지운다
                 try { camPrefs.edit().clear().apply() } catch (t: Throwable) { }
                 val ok = resultCode == RESULT_OK && uri != null
-                jbTrace("카메라 결과 ok=" + ok + " uri=" + (uri != null))
+                jbTrace("카메라 결과 ok=" + ok + " uri=" + (uri != null) + " result=" + resultCode)
+                // v190: 원본 경로가 비었거나 파일이 비어 있는 경우를 그대로 남긴다 (FileProvider URI 만 남은 경우)
+                if (uri != null) {
+                    if (origPath.isNullOrBlank()) {
+                        jbTrace("cam:원본 경로 없음 — URI 로만 진행")
+                    } else {
+                        try {
+                            val of = File(origPath)
+                            if (!of.exists()) jbTrace("cam:원본 파일 없음")
+                            else if (of.length() <= 0L) jbTrace("cam:원본 파일 비어 있음 0B")
+                            else jbTrace("cam:원본 " + of.length() + "B")
+                        } catch (t: Throwable) { jbTrace("cam:원본 확인 실패 " + t.message) }
+                    }
+                }
                 if (!ok) {
                     finishFileChooser(null)
                 } else {
@@ -1492,13 +1612,20 @@ class MainActivity : Activity() {
                             } catch (t: Throwable) { }
                         }
                         val deliver = out
-                        jbTrace("사진 축소 " + (if (deliver != null) "ok" else "fail") + " cb=" + (filePathCallback != null))
+                        // v190: 페이지가 사진을 받을 자리(filePathCallback)가 있든 없든, 넘긴 뒤에 정말 붙었는지 확인한다
+                        val fbPath = if (deliver != null) (lastSmallShotPath ?: origPath) else null
+                        val cbNull = filePathCallback == null
+                        jbTrace("사진 축소 " + (if (deliver != null) "ok" else "fail") + " cb=" + (!cbNull) +
+                                (if (deliver != null) " 결과=" + deliver else ""))
                         // v188: 화면이 새로 만들어져 페이지가 사진을 받을 자리(filePathCallback)가 없어졌어도
                         //   축소본은 cacheDir/cam 에 남겨 두고(6시간 뒤 정리) 앱을 꺼뜨리지 않는다
-                        if (deliver != null && filePathCallback == null) {
+                        if (deliver != null && cbNull) {
                             Log.i(TAG, "v188: 페이지가 다시 만들어져 사진을 넘길 자리가 없다 — 축소본을 캐시에 남긴다")
                         }
                         ui.post { finishFileChooser(if (deliver != null) arrayOf(deliver) else null) }
+                        // v190: 800ms 뒤에도 페이지가 사진을 못 받았으면(dataURL 로 직접 밀어 넣어 메뉴판·영수증이 이어지게)
+                        if (deliver != null) armCamFallback(fbPath, cbNull)
+                        else jbTrace("cam:fallback 없음 — 넘길 사진이 없음")
                     }.start()
                 }
             }
@@ -1532,19 +1659,24 @@ class MainActivity : Activity() {
     private fun shrinkCameraShot(uri: Uri, origPath: String?): Uri? {
         val dir = File(cacheDir, "cam")
         if (!dir.exists()) dir.mkdirs()
+        lastSmallShotPath = null
         // ① 원본 크기만 먼저 읽어 inSampleSize 결정 (메모리에 통째로 올리지 않는다)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         try {
-            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            openShotStream(uri, origPath)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         } catch (t: Throwable) { Log.w(TAG, "사진 크기 읽기 실패: ${t.message}") }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        jbTrace("cam:축소 시작 " + bounds.outWidth + "x" + bounds.outHeight)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            jbTrace("cam:축소 실패 — 사진 크기를 못 읽음")
+            return null
+        }
         val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
         var sample = 1
         // v188: 1600 → 1200 — 메뉴판·영수증 글씨는 그대로 읽히는데 원본 픽셀이 44% 줄어 메모리가 모자라지 않는다
         while (maxSide / (sample * 2) >= 1200) sample *= 2
         var decoded: Bitmap? = try {
             val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            openShotStream(uri, origPath)?.use { BitmapFactory.decodeStream(it, null, opts) }
         } catch (t: Throwable) { Log.w(TAG, "사진 디코딩 실패: ${t.message}"); null }
         if (decoded == null) {
             // v188: OOM(OutOfMemoryError)까지 Throwable 로 잡고, 메모리를 절반만 쓰는 RGB_565 · 한 단계 더 줄인
@@ -1554,13 +1686,18 @@ class MainActivity : Activity() {
                     inSampleSize = sample * 2
                     inPreferredConfig = Bitmap.Config.RGB_565
                 }
-                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
+                openShotStream(uri, origPath)?.use { BitmapFactory.decodeStream(it, null, o2) }
             } catch (t: Throwable) { Log.w(TAG, "사진 디코딩(RGB_565) 실패: ${t.message}"); null }
         }
-        val src: Bitmap = decoded ?: return null
+        val src: Bitmap = decoded ?: run {
+            jbTrace("cam:축소 실패 — 디코딩 실패(메모리 부족 포함)")
+            return null
+        }
         // ② EXIF 회전 정방향 보정 ③ 최대 변 1200px 이하
         val rotated = try { applyShotExifRotation(uri, src) } catch (t: Throwable) { src }
         val bmp = try { fitShotMaxSide(rotated, 1200) } catch (t: Throwable) { rotated }
+        val outW = bmp.width
+        val outH = bmp.height
         val outFile = File(dir, "shot_small_${System.currentTimeMillis()}.jpg")
         var ok = false
         try {
@@ -1575,9 +1712,11 @@ class MainActivity : Activity() {
         try { if (rotated !== src && rotated !== bmp) rotated.recycle() } catch (t: Throwable) { }
         try { bmp.recycle() } catch (t: Throwable) { }
         if (!ok || !outFile.exists() || outFile.length() <= 0L) {
+            jbTrace("cam:축소 실패 — 저장 안 됨")
             try { outFile.delete() } catch (t: Throwable) { }
             return null
         }
+        jbTrace("cam:축소 ok " + outFile.length() + "B " + outW + "x" + outH)
         // ④ 원본 임시 파일 정리 + 오래된 축소본 정리 (오류는 무시)
         try { if (!origPath.isNullOrBlank()) { val f = File(origPath); if (f.exists()) f.delete() } } catch (t: Throwable) { }
         try { contentResolver.delete(uri, null, null) } catch (t: Throwable) { }
@@ -1589,7 +1728,41 @@ class MainActivity : Activity() {
                 }
             }
         } catch (t: Throwable) { }
-        return try { FileProvider.getUriForFile(this, "$packageName.fileprovider", outFile) } catch (t: Throwable) { null }
+        lastSmallShotPath = outFile.absolutePath     // v190: 페이지가 사진을 못 받으면 이 파일을 직접 밀어 넣는다
+        return try {
+            FileProvider.getUriForFile(this, "$packageName.fileprovider", outFile)
+        } catch (t: Throwable) {
+            jbTrace("cam:FileProvider URI 만들기 실패 " + t.javaClass.simpleName + ":" + t.message)
+            null
+        }
+    }
+
+    /**
+     * v190: 카메라가 찍은 사진을 여는 통로 — ContentResolver(FileProvider URI)가 안 열리면
+     *  카메라가 적어 둔 실제 파일 경로(origPath)로 한 번 더 시도한다.
+     *  (MIUI 에서 FileProvider URI 디코딩이 실패해 "사진은 찍혔는데 아무 일도 안 일어나는" 경우의 안전망)
+     */
+    private fun openShotStream(uri: Uri, origPath: String?): java.io.InputStream? {
+        try {
+            val ins = contentResolver.openInputStream(uri)
+            if (ins != null) return ins
+            jbTrace("cam:ContentResolver 가 빈 통로 — 파일 경로로 대체")
+        } catch (t: Throwable) {
+            jbTrace("cam:ContentResolver 열기 실패 " + t.javaClass.simpleName + ":" + t.message)
+        }
+        try {
+            if (!origPath.isNullOrBlank()) {
+                val f = File(origPath)
+                if (f.exists() && f.length() > 0L) {
+                    jbTrace("cam:파일 경로로 대체 열기 " + f.length() + "B")
+                    return java.io.FileInputStream(f)
+                }
+                jbTrace("cam:파일 경로도 비어 있음")
+            }
+        } catch (t: Throwable) {
+            jbTrace("cam:파일 경로 열기 실패 " + t.javaClass.simpleName + ":" + t.message)
+        }
+        return null
     }
 
     /** EXIF 방향(90/180/270)만큼 돌려 바로 세운다 — 회전이 없으면 원본 그대로 */
