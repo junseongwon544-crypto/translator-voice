@@ -152,7 +152,7 @@ check('v193QuickMerge / Paint / Set', 'function v193QuickMerge(){' in html
       and 'function v193QuickPaint(){' in html and 'function v193QuickSet(key, qty){' in html)
 check('담은 것은 menuItems 에 quick 으로', 'quick:s.key' in html and 'sel:true, quick:' in html)
 check('큰 창 그리기에서 빠른 담기를 같이 그린다', 'try{ v193QuickPaint(); }' in MENU_PAINT)
-check('다시 찍으면 빠른 담기도 비운다', 'v193QuickQty = { water:0, drink:0, beer:0, ice:0 }' in html)
+check('다시 찍으면 빠른 담기도 비운다', 'v193QuickQty = { water:0, drink:0, beer:0, soju:0, whisky:0 }' in html)   # v196: 얼음 → 소주·양주
 check('#v193OrderCard 전체화면', 'id="v193OrderCard"' in html and '#v193OrderCard{position:fixed;inset:0;' in html)
 check('주문서 — 현지 말 큰 글씨 + ×수량', "bb.textContent = String(it.native || it.ko || '')" in MENU_ORDER
       and "qq.textContent = v193OT('qty')" in MENU_ORDER)
@@ -233,8 +233,10 @@ check('v178PhotoSave 로 연결', 'window.jb178.photoSave' in html)
 # ⑧ 숙소 — 다음 일차 · 전날과 같은 숙소 · 지출
 # ======================================================================
 print('\n[⑧ 숙소]')
-check('저장 뒤 후처리 3종', 'v193HotelExpense(rec)' in V171_AFTER
-      and 'v193StayAdvance(rec)' in V171_AFTER and 'v193PrevStayPaint()' in V171_AFTER)
+# v196: 저장 뒤 '다음 일차 탭으로 자동 이동'(v193StayAdvance)은 없앴다 — 저장한 일차에 그대로 머문다
+#   (준 제보 2026-12-18 영상 1000031968: "1일차 숙소 저장하기 전에 2일차로 넘어가서 1일차가 화면에 안 보여")
+check('저장 뒤 후처리 3종 (v196: 자동 넘김 없음)', 'v193HotelExpense(rec)' in V171_AFTER
+      and 'v193StayAdvance(rec)' not in V171_AFTER and 'v193PrevStayPaint()' in V171_AFTER)
 ADV = func_src(html, 'v193StayAdvance')
 check('다음 일차 탭으로', 'window.jb171.daySelect(next)' in ADV)
 check('저장 중에는 넘어가지 않는다 (복사 저장)', 'v193StayAdvanceHold' in html)
