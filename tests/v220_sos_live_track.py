@@ -239,6 +239,9 @@ check('워커 지도 페이지 — 현재 위치 마커(L.marker) · 이동 경�
       and '마지막 수신:' in WORKER_TXT and "'📡 실시간 추적 중'" in WORKER_TXT and "'⏹️ 추적 종료됨'" in WORKER_TXT)
 check('워커 저장소 — 기존 US_PROXY Durable Object(sos-store-v1) storage · 키 sos:<id>',
       "idFromName('sos-store-v1')" in WORKER_TXT and "st.put('sos:' + id, rec)" in WORKER_TXT and 'this.state.storage' in WORKER_TXT)
+check('워커 지도 페이지 — Referrer-Policy strict-origin-when-cross-origin (OSM 타일 정책) · OSM 타일 오류 시 CARTO(OSM 데이터) 대체 레이어',
+      "'Referrer-Policy': 'strict-origin-when-cross-origin'" in WORKER_TXT and 'no-referrer' not in WORKER_TXT
+      and 'basemaps.cartocdn.com/rastertiles/voyager' in WORKER_TXT and "osmLayer.on('tileerror'" in WORKER_TXT and 'backupLayer.addTo(map)' in WORKER_TXT)
 check('워커 실패 코드 — 404 not_found · 403 bad_token · 409 stopped · 400 bad_coords',
       "error: 'not_found' }, 404" in WORKER_TXT and "error: 'bad_token' }, 403" in WORKER_TXT
       and "error: 'stopped'" in WORKER_TXT and "error: 'bad_coords' }, 400" in WORKER_TXT)
