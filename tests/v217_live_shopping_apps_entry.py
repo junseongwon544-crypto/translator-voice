@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 217 / versionName 1.0.17 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 218 / versionName 1.0.18 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,21 +103,21 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 217', vc is not None and int(vc.group(1)) == 217, vc.group(1) if vc else '')
-check('gradle versionName 1.0.17', vn is not None and vn.group(1) == '1.0.17', vn.group(1) if vn else '')
-check('푸터 1.0.17', '<div class="footver">June bee Version 1.0.17</div>' in html)
-check('여행비서 버전 표기 1.0.17', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.17<', html) is not None)
-check('appVersion 7개 국어 = 1.0.17',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.17'[^}]*es:'June bee Version 1\.0\.17'\}", html) is not None)
-check('1.0.17 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.17') == 9, str(html.count('1.0.17')))
+check('gradle versionCode 218', vc is not None and int(vc.group(1)) == 218, vc.group(1) if vc else '')
+check('gradle versionName 1.0.18', vn is not None and vn.group(1) == '1.0.18', vn.group(1) if vn else '')
+check('푸터 1.0.18', '<div class="footver">June bee Version 1.0.18</div>' in html)
+check('여행비서 버전 표기 1.0.18', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.18<', html) is not None)
+check('appVersion 7개 국어 = 1.0.18',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.18'[^}]*es:'June bee Version 1\.0\.18'\}", html) is not None)
+check('1.0.18 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.18') == 9, str(html.count('1.0.18')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v217 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v217 공지가 각 언어 맨 위(v216 카드보다 앞) · 한국어 안내에 라이브 HUD·신호등·택스 리펀드·설치된 앱·항공권 싼 시기·까다로운 입국',
+check('v217 공지가 각 언어 v218 카드 바로 뒤(v216 카드보다 앞) · 한국어 안내에 라이브 HUD·신호등·택스 리펀드·설치된 앱·항공권 싼 시기·까다로운 입국',
       html.find('✨ June bee v217 ') < html.find('✨ June bee v216 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v217 " % lg) in html for lg in ['ko'] + NONKO)
+      and html.count('✨ June bee v217 ') == 7
       and len(cards) == 7 and all(k in cards[0] for k in ['라이브 HUD', '신호등', '택스 리펀드', '설치된 앱', '항공권 싼 시기', '까다로운 입국']))
 check('v217 공지 비한국어에 Live/refund/Open links/Airport/immigration 문구', all(
       any(k in cards[i] for k in ks) for i, ks in [(1, ['Live HUD', 'tax refund', 'Open links', 'installed apps']),

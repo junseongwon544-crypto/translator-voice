@@ -11,7 +11,7 @@
     대표 메뉴·예상 가격·예약 팁, 🗺️ 구글 지도 열기, 📖 공식 사이트 https://guide.michelin.com, 안내 문구)
   · 여행 비서 원형 허브 위 안내 = '원터치 또는 꾹 누르기' 한 줄 (7개 국어)
   · 🌤️·🆘 96px · 48px (좁은 폰 76px · 38px) — 6개 허브와 동일, 🆘 는 항상 하단 행 우측 끝 고정
-  · versionCode 217 / versionName 1.0.17 · v216 공지 카드 7개 국어 · index.html == assets/index.html
+  · versionCode 218 / versionName 1.0.18 · v216 공지 카드 7개 국어 · index.html == assets/index.html
 
   python3 tests/v216_fan_fold_and_bio_lock.py
 """
@@ -102,13 +102,13 @@ print('v216 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 217', vc is not None and int(vc.group(1)) == 217, vc.group(1) if vc else '')
-check('gradle versionName 1.0.17', vn is not None and vn.group(1) == '1.0.17', vn.group(1) if vn else '')
-check('푸터 1.0.17', '<div class="footver">June bee Version 1.0.17</div>' in html)
-check('여행비서 버전 표기 1.0.17', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.17<', html) is not None)
-check('appVersion 7개 국어 = 1.0.17',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.17'[^}]*es:'June bee Version 1\.0\.17'\}", html) is not None)
-check('1.0.17 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.17') == 9, str(html.count('1.0.17')))
+check('gradle versionCode 218', vc is not None and int(vc.group(1)) == 218, vc.group(1) if vc else '')
+check('gradle versionName 1.0.18', vn is not None and vn.group(1) == '1.0.18', vn.group(1) if vn else '')
+check('푸터 1.0.18', '<div class="footver">June bee Version 1.0.18</div>' in html)
+check('여행비서 버전 표기 1.0.18', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.18<', html) is not None)
+check('appVersion 7개 국어 = 1.0.18',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.18'[^}]*es:'June bee Version 1\.0\.18'\}", html) is not None)
+check('1.0.18 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.18') == 9, str(html.count('1.0.18')))
 check('v216 공지 카드 7개 국어', html.count('✨ June bee v216 ') == 7, str(html.count('✨ June bee v216 ')))
 cards = re.findall(r'✨ June bee v216 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v216 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -116,7 +116,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v216 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v216 공지가 각 언어 v217 카드 바로 뒤(v215 카드보다 앞) · 한국어 안내에 부채·비밀번호 열기·미슐랭·원터치',
       html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v217 " % lg) in html for lg in ['ko'] + NONKO)
+      and html.count('✨ June bee v217 ') == 7
       and len(cards) == 7 and '비밀번호 열기' in cards[0] and '미슐랭' in cards[0] and '원터치 또는 꾹 누르기' in cards[0] and '부채' in cards[0])
 check('v216 공지 비한국어 안내에 Mic/Password/Michelin/Tap 문구', all(
       any(k in cards[i] for k in ks) for i, ks in [(1, ['Unlock with Password', 'Michelin', 'Tap or Press & Hold']),

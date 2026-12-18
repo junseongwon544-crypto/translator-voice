@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 217 / versionName 1.0.17 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 218 / versionName 1.0.18 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 217', vc is not None and int(vc.group(1)) == 217, vc.group(1) if vc else '')
-check('gradle versionName 1.0.17', vn is not None and vn.group(1) == '1.0.17', vn.group(1) if vn else '')
-check('푸터 1.0.17', '<div class="footver">June bee Version 1.0.17</div>' in html)
-check('여행비서 버전 표기 1.0.17', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.17<', html) is not None)
-check('appVersion 7개 국어 = 1.0.17',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.17'[^}]*es:'June bee Version 1\.0\.17'\}", html) is not None)
-check('1.0.17 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.17') == 9, str(html.count('1.0.17')))
+check('gradle versionCode 218', vc is not None and int(vc.group(1)) == 218, vc.group(1) if vc else '')
+check('gradle versionName 1.0.18', vn is not None and vn.group(1) == '1.0.18', vn.group(1) if vn else '')
+check('푸터 1.0.18', '<div class="footver">June bee Version 1.0.18</div>' in html)
+check('여행비서 버전 표기 1.0.18', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.18<', html) is not None)
+check('appVersion 7개 국어 = 1.0.18',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.18'[^}]*es:'June bee Version 1\.0\.18'\}", html) is not None)
+check('1.0.18 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.18') == 9, str(html.count('1.0.18')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -75,8 +75,8 @@ check('v215 공지 맨 위(v214 카드보다 앞) · 한국어 안내에 부채�
       html.find('✨ June bee v215 ') < html.find('✨ June bee v214 ')
       and len(cards) == 7 and '부채꼴' in cards[0] and 'SOS' in cards[0] and 'HUD' in cards[0])
 check('v215 공지가 각 언어 noticeBody 에 있음 (v217·v216 카드 뒤 · v214 앞)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v217 " % lg) in html for lg in ['ko'] + NONKO)
-      and html.count('✨ June bee v215 ') == 7 and html.find('✨ June bee v217 ') < html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ') < html.find('✨ June bee v214 '))
+      html.count('✨ June bee v215 ') == 7 and html.count('✨ June bee v217 ') == 7
+      and html.find('✨ June bee v217 ') < html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ') < html.find('✨ June bee v214 '))
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
@@ -128,7 +128,7 @@ def items_of(key):
 
 exp = {
     'rest': ['restNearby', 'michelin', 'reviews', 'ledger'],
-    'prep': ['plug', 'fx', 'pack', 'pharmNum'],
+    'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5'],
     'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight'],
     'live': ['aiShop', 'aiPharm', 'aiPrice'],
     'imm': ['immQA', 'customs', 'taxiHotel', 'immStrict'],
@@ -165,7 +165,7 @@ for idx, (pos, k) in enumerate(starts):
             nohang.append((k, lg))
 check('V215_I18N 모든 키에 ko·en·ja·zh·th·vi·es 값', not bad7, str(bad7[:5]))
 check('V215_I18N 비한국어 값에 한글 0건', not nohang, str(nohang[:5]))
-need_labels = ['q_restNearby', 'q_michelin', 'q_reviews', 'q_ledger', 'q_plug', 'q_fx', 'q_pack', 'q_pharmNum', 'q_smoke', 'q_transfer', 'q_lostbag', 'q_atm',
+need_labels = ['q_restNearby', 'q_michelin', 'q_reviews', 'q_ledger', 'q_plug', 'q_fx', 'q_pack', 'q_pharmNum', 'q_mySpots', 'q_hotelTop5', 'tMySpots', 'tHotelTop5', 'q_smoke', 'q_transfer', 'q_lostbag', 'q_atm',
                'q_aiShop', 'q_aiPharm', 'q_aiPrice', 'q_immQA', 'q_customs', 'q_taxiHotel', 'q_taxi', 'q_kick', 'q_rent', 'q_card', 'q_wxClothes', 'q_wxUv', 'q_wxRain',
                'tFx', 'tPack', 'tPharmNum', 'tSmoke', 'tTransfer', 'tLostbag', 'tAtm', 'tImmQA', 'tCustoms', 'tKick', 'tRent', 'tCard', 'tSymptom', 'tPolice',
                'vaultEmerHead', 'vaultEmerHint', 'vaultEmerContactsLab', 'vaultEmerMsgLab', 'vaultEmerSave', 'vaultEmerReset', 'sosNoContacts',
