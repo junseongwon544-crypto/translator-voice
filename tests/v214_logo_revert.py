@@ -182,6 +182,7 @@ check('#aiModal .procard 세로 flex · #aiMainBox 가 남는 높이를 채워 �
       '#aiModal .procard{display:flex;flex-direction:column}' in html
       and '#aiModal .procard > #aiMainBox{display:flex;flex-direction:column;flex:1 0 auto' in html
       and '#aiMainBox[hidden]{display:none}' in html)
+check('#aiMainBox 세로 flex 후에도 하단 🌤️·🆘 줄은 440px 가로 꽉', '#aiMainBox > #aiTripRow3.v210fork{width:100%}' in html)
 check('여행 비서 푸터 💎 Pro 버튼 연결 (앱에서는 메인처럼 숨김)',
       "aiTripProBtn = $('aiTripProBtn')" in html
       and 'if(AND && aiTripProBtn){ aiTripProBtn.hidden = true; }' in html

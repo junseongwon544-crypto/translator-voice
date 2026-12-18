@@ -1567,6 +1567,8 @@ window.addEventListener('unhandledrejection', function(e){
   #aiMainBox{display:flex;flex-direction:column;min-height:0}
   #aiMainBox[hidden]{display:none}
   #aiMainBox > *{flex:0 0 auto}
+  /* v214: #aiMainBox 가 세로 flex 가 되어도 하단 🌤️·🆘 줄은 예전처럼 가로 꽉(440px) 차게 */
+  #aiMainBox > #aiTripRow3.v210fork{width:100%}
   #v210AiFooter .aitripbrand{justify-content:center;margin:0 auto 0}
   /* v214: 🐝 마크·TRAVEL VOICE 글씨 크기도 메인 번역기 .footmark(26px) · .foottag(9px) 와 똑같이 둔다 */
   #v210AiFooter .footline{margin:0}
