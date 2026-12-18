@@ -6238,6 +6238,19 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 <!-- ==== /v158 🆘 긴급·대사관 ==== -->
+<!-- ==== v220 🔒 실시간 위치 추적 중지 PIN 창 — 지문/생체인증 절대 없음 · 오직 4자리 PIN만 ==== -->
+<div id="v220PinModal" hidden>
+  <div id="v220PinCard" role="dialog" aria-modal="true" aria-labelledby="v220PinTitle">
+    <h3 id="v220PinTitle">⏹️ 실시간 위치 추적 중지</h3>
+    <p id="v220PinDesc">4자리 추적 중지 PIN을 입력해 주세요</p>
+    <input id="v220PinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 PIN" aria-label="4자리 추적 중지 PIN">
+    <p id="v220PinMsg" hidden></p>
+    <div id="v220PinBtnRow">
+      <button type="button" id="v220PinOkBtn">⏹️ 추적 중지</button>
+      <button type="button" id="v220PinCancelBtn">✕ 닫기</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==== v163 🌤️ 지금 여기 날씨 · 시차 · 콘센트 — 🧳 여행 비서의 #hubWeatherBtn 이 연다
      준 요청(2026-12-16) "GPS 로 지금 있는 동네 날씨·시차·콘센트를 한 번에"
@@ -44777,19 +44790,6 @@ try{ v206ApplyLang(); }catch(e206L){}
 <div id="rainQuickPop" hidden>
   <button type="button" class="v178rqbtn" id="rainQuickHotel">🏨 호텔로</button>
   <button type="button" class="v178rqbtn" id="rainQuickFood">🍽️ 식당 카페로</button>
-</div>
-<!-- ==== v220 🔒 실시간 위치 추적 중지 PIN 창 — 지문/생체인증 절대 없음 · 오직 4자리 PIN만 ==== -->
-<div id="v220PinModal" hidden>
-  <div id="v220PinCard" role="dialog" aria-modal="true" aria-labelledby="v220PinTitle">
-    <h3 id="v220PinTitle">⏹️ 실시간 위치 추적 중지</h3>
-    <p id="v220PinDesc">4자리 추적 중지 PIN을 입력해 주세요</p>
-    <input id="v220PinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 PIN" aria-label="4자리 추적 중지 PIN">
-    <p id="v220PinMsg" hidden></p>
-    <div id="v220PinBtnRow">
-      <button type="button" id="v220PinOkBtn">⏹️ 추적 중지</button>
-      <button type="button" id="v220PinCancelBtn">✕ 닫기</button>
-    </div>
-  </div>
 </div>
 <!-- ==== v180 · v178 🫧 플로팅 토글은 헤더 공지(📢) 앞으로 옮겼다 (위 .brandline 안 #v178FloatBtn) ====
      준 요청(2026-12-17): "번역기 메인 화면에도 플로팅 아이콘 모양 버튼을 두고 눌러서 바로 켜고 끄게"(v178)

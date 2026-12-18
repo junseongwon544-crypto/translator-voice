@@ -200,13 +200,15 @@ ai_m = cut('<div class="promodal" id="aiModal" hidden>', '<div id="aiTrialBanner
 check('여행 비서 상단(#aiModal · #aiContext 바로 뒤)에 같은 배너(#v220TrackBannerAi · #v220TrackStopBtnAi)',
       'id="v220TrackBannerAi"' in ai_m and 'id="v220TrackBannerAiTx"' in ai_m and 'id="v220TrackStopBtnAi"' in ai_m
       and ai_m.find('id="aiContext"') < ai_m.find('id="v220TrackBannerAi"'), '')
-pin_m = cut('<div id="v220PinModal" hidden>', '<!-- ==== v180 · v178', html)
+pin_m = cut('<div id="v220PinModal" hidden>', '<!-- ==== v163 🌤️ 지금 여기 날씨', html)
 check('PIN 전용 창 #v220PinModal — 4자리 숫자 입력(maxlength=4 · inputmode=numeric · type=password) · 확인/닫기',
       'id="v220PinModal"' in pin_m and 'id="v220PinInput"' in pin_m and re.search(r'id="v220PinInput"[^>]*maxlength="4"', pin_m) is not None
       and 'inputmode="numeric"' in pin_m and 'type="password"' in pin_m
       and 'id="v220PinOkBtn"' in pin_m and 'id="v220PinCancelBtn"' in pin_m and 'id="v220PinMsg"' in pin_m)
 check('PIN 창 · 배너 · 토글 CSS (v220 블록)', '/* ==== v220 📡 SOS 실시간 위치 추적' in html and '#v220PinModal{' in html
       and '.v220trackbar{' in html and '#v220SosTrackAllowRow{' in html and '/* ==== /v220 ==== */' in html)
+check('PIN 창 #v220PinModal 이 v215/v220 스크립트보다 앞(HTML)에 있어 클릭·입력 리스너가 붙는다',
+      html.find('id="v220PinModal"') < html.find('/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날씨/🆘 SOS'))
 check('PIN 창에는 지문/생체인증 요소·안내 없음 (BiometricPrompt · 지문 다시 열기 없음)',
       'BiometricPrompt' not in pin_m and 'vaultLockBio' not in pin_m and 'passportUnlock' not in pin_m
       and 'v202Lock' not in pin_m and 'vaultOpen' not in pin_m)
