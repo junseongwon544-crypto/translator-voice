@@ -3648,7 +3648,7 @@ window.addEventListener('unhandledrejection', function(e){
     font-size:34px;line-height:1;background:var(--card);border:2.5px solid var(--accent);box-sizing:border-box;
     box-shadow:0 12px 30px rgba(8,12,22,.30),0 0 0 8px rgba(255,255,255,.16);
     opacity:0;transform:translate(-50%,-50%) scale(.5);transition:transform .34s cubic-bezier(.22,.72,.2,1),opacity .22s ease;pointer-events:none}
-  #v215Fan.on #v215FanHub{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #v215Fan.show #v215FanHub{opacity:1;transform:translate(-50%,-50%) scale(1)}
   /* v216 🪭 진짜 부채 펴기 — transform-origin 을 허브 중심에 두고, 첫 아이콘은 허브에서 반지름 방향으로 스르륵,
      다음 아이콘은 앞 아이콘의 각도(--da)에서 출발해 rotate(0deg)까지 부챗살처럼 한 겹씩 순차적으로 펴진다
      (80ms 간격 · .30s · 4개 전체 0.54s / 3개 0.46s) */
@@ -3662,8 +3662,9 @@ window.addEventListener('unhandledrejection', function(e){
     transition:transform .30s cubic-bezier(.22,.72,.2,1),opacity .18s ease,box-shadow .18s ease;
     transition-delay:calc(var(--i,0) * 80ms)}
   .v215fanItem.v216fanFirst{transform:rotate(0deg) translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.3)}
-  #v215Fan.on .v215fanItem{opacity:1;transform:rotate(0deg) translate(-50%,-50%) scale(1)}
-  #v215Fan:not(.on) .v215fanItem{transition-delay:0s;transition-duration:.14s}
+  /* v216: .show 는 .on(표시) 뒤에 한 프레임(reflow) 뒤에 붙어 실제 CSS 트랜지션이 출발한다 */
+  #v215Fan.show .v215fanItem{opacity:1;transform:rotate(0deg) translate(-50%,-50%) scale(1)}
+  #v215Fan:not(.show) .v215fanItem{transition-delay:0s;transition-duration:.14s}
   .v215fanItem:active{transform:translate(-50%,-50%) scale(.94) !important}
   .v215fanItem .v215fanIco{font-size:22px;line-height:1}
   .v215fanItem .v215fanTxt{display:block;max-width:58px;font-size:8.4px;font-weight:900;line-height:1.12;letter-spacing:-.1px;

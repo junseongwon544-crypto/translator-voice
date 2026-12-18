@@ -151,10 +151,11 @@ check('v216 부채 펴기 — transform-origin 허브 중심 · rotate(--da) 시
       and 'opacity:0' in v215css)
 check('첫 아이콘은 허브에서 반지름 방향(.v216fanFirst) · 나온 뒤 rotate(0deg) translate(-50%,-50%) scale(1)',
       '.v215fanItem.v216fanFirst{transform:rotate(0deg) translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.3)}' in v215css
-      and '#v215Fan.on .v215fanItem{opacity:1;transform:rotate(0deg) translate(-50%,-50%) scale(1)}' in v215css)
+      and '#v215Fan.show .v215fanItem{opacity:1;transform:rotate(0deg) translate(-50%,-50%) scale(1)}' in v215css
+      and '#v215Fan.show #v215FanHub{opacity:1;transform:translate(-50%,-50%) scale(1)}' in v215css)
 check('겹침 순서 z-index(앞 아이콘이 위) · 닫을 때는 지연 없이 .14s 로 접힘 · 감속 모션 배려',
       'z-index:calc(20 - var(--i,0))' in v215css
-      and '#v215Fan:not(.on) .v215fanItem{transition-delay:0s;transition-duration:.14s}' in v215css
+      and '#v215Fan:not(.show) .v215fanItem{transition-delay:0s;transition-duration:.14s}' in v215css
       and 'prefers-reduced-motion:reduce' in v215css)
 check('예전 한꺼번에 팡 튀어나오던 26ms 스태거 · .38s 없음', '26ms' not in v215css and 'transform .38s' not in v215css)
 check('JS — 첫 아이콘 data-v216-from="hub" · 다음은 "prev" + 앞 아이콘 각도 차이 --da 계산(atan2, -180~180 정규화)',
