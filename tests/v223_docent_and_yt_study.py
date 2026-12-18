@@ -133,10 +133,10 @@ check('#v215LiveModes 칩 5개 — 일반 · shop · pharm · price · docent �
 check('🏛️ 도슨트 칩 — data-v215lbl="liveDocent" · 기본 라벨 🏛️ 도슨트',
       'data-v215mode="docent"' in modes_mk and 'data-v215lbl="liveDocent"' in modes_mk
       and '>🏛️ 도슨트</button>' in modes_mk)
-check('5칩 한 줄 컴팩트 CSS — #v215LiveModes flex nowrap · .v215lmode 32px/10.5px/패딩 9px · ≤380px 더 작게',
-      '#v215LiveModes{gap:4px;overflow-x:auto;flex-wrap:nowrap' in html
-      and '.v215lmode{min-height:32px !important;padding:5px 9px !important;font-size:10.5px !important' in html
-      and '@media (max-width:380px){ #v215LiveModes{gap:3px} .v215lmode{padding:5px 7px !important;font-size:10px !important} }' in html)
+check('5칩 한 줄 컴팩트 CSS — #v215LiveModes flex nowrap · .v215lmode 30px/10px/패딩 6px · ≤380px 9.5px/5px (' + '실브라우저 360px 측정: ko 5칩 336px 안에 들어옴)' + ')',
+      '#v215LiveModes{gap:3px;overflow-x:auto;flex-wrap:nowrap' in html
+      and '.v215lmode{min-height:30px !important;padding:4px 6px !important;font-size:10px !important;letter-spacing:-.3px !important}' in html
+      and '@media (max-width:380px){ #v215LiveModes{gap:2px} .v215lmode{padding:4px 5px !important;font-size:9.5px !important;letter-spacing:-.4px !important} }' in html)
 check("v215LiveModeSet — 'docent' 허용", "if(m !== 'shop' && m !== 'pharm' && m !== 'price' && m !== 'docent') m = '';" in html)
 check('v215LiveHintPaint — 도슨트 안내(liveHintDocent) 로 분기',
       "V215_LIVE_MODE === 'docent' ? 'liveHintDocent' : 'liveHintGeneral'" in html)

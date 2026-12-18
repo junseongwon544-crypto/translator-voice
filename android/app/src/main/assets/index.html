@@ -4076,9 +4076,9 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v222 ==== */
   /* ==== v223 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습 · ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지/주의 문구 ==== */
   /* 라이브 HUD 모드 칩 5개(일반·🛍️ AI 쇼핑·💊 약국·화장품·🏷️ 가격·면세·🏛️ 도슨트)를 모바일 360px 에서도 한 줄에 */
-  #v215LiveModes{gap:4px;overflow-x:auto;flex-wrap:nowrap;padding:1px 0 2px;margin:0 -2px}
-  .v215lmode{min-height:32px !important;padding:5px 9px !important;font-size:10.5px !important;letter-spacing:-.25px}
-  @media (max-width:380px){ #v215LiveModes{gap:3px} .v215lmode{padding:5px 7px !important;font-size:10px !important} }
+  #v215LiveModes{gap:3px;overflow-x:auto;flex-wrap:nowrap;padding:1px 0 2px;margin:0 -2px}
+  .v215lmode{min-height:30px !important;padding:4px 6px !important;font-size:10px !important;letter-spacing:-.3px !important}
+  @media (max-width:380px){ #v215LiveModes{gap:2px} .v215lmode{padding:4px 5px !important;font-size:9.5px !important;letter-spacing:-.4px !important} }
   /* 🆘 꾹~ 주의 — #aiSosBtn 하단 테두리에 겹치는 선명한 빨간 알약 배지 */
   #aiSosBtn{position:relative}
   #v223SosHoldBadge{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:2;pointer-events:none;
@@ -41195,10 +41195,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     sosDefaultMsg:{ko:'[긴급] 도움이 필요합니다. 제 현재 위치입니다.', en:'[EMERGENCY] I need help. This is my current location.', ja:'【緊急】助けが必要です。今の私の位置です。', zh:'【紧急】我需要帮助。这是我当前的位置。', th:'[ฉุกเฉิน] ฉันต้องการความช่วยเหลือ นี่คือตำแหน่งปัจจุบันของฉัน', vi:'[KHẨN CẤP] Tôi cần giúp đỡ. Đây là vị trí hiện tại của tôi.', es:'[EMERGENCIA] Necesito ayuda. Esta es mi ubicación actual.'},
 
     /* ---- 라이브 모드 ---- */
-    liveGeneral:{ko:'✨ 일반', en:'✨ General', ja:'✨ 一般', zh:'✨ 一般', th:'✨ ทั่วไป', vi:'✨ Tổng quát', es:'✨ General'},
-    liveShop:{ko:'🛍️ AI 쇼핑', en:'🛍️ AI shop', ja:'🛍️ AIショップ', zh:'🛍️ AI购物', th:'🛍️ ช้อป AI', vi:'🛍️ Mua sắm AI', es:'🛍️ Compra IA'},
-    livePharm:{ko:'💊 약국·화장품', en:'💊 Pharmacy·cosmetics', ja:'💊 薬局・化粧品', zh:'💊 药店·化妆品', th:'💊 ร้านยา·เครื่องสำอาง', vi:'💊 Nhà thuốc·mỹ phẩm', es:'💊 Farmacia·cosmética'},
-    livePrice:{ko:'🏷️ 가격·면세', en:'🏷️ Price·tax-free', ja:'🏷️ 価格・免税', zh:'🏷️ 价格·免税', th:'🏷️ ราคา·ปลอดภาษี', vi:'🏷️ Giá·hoàn thuế', es:'🏷️ Precio·libre de impuestos'},
+    liveGeneral:{ko:'✨ 일반', en:'✨ General', ja:'✨ 一般', zh:'✨ 一般', th:'✨ ทั่วไป', vi:'✨ Chung', es:'✨ General'},
+    liveShop:{ko:'🛍️ AI 쇼핑', en:'🛍️ Shop', ja:'🛍️ ショップ', zh:'🛍️ AI购物', th:'🛍️ ช้อป AI', vi:'🛍️ Mua sắm', es:'🛍️ Compras'},
+    livePharm:{ko:'💊 약국·화장품', en:'💊 Pharmacy', ja:'💊 薬局', zh:'💊 药店·化妆品', th:'💊 ร้านยา', vi:'💊 Nhà thuốc', es:'💊 Farmacia'},
+    livePrice:{ko:'🏷️ 가격·면세', en:'🏷️ Price·tax', ja:'🏷️ 価格・免税', zh:'🏷️ 价格·免税', th:'🏷️ ราคา·ปลอดภาษี', vi:'🏷️ Giá·hoàn thuế', es:'🏷️ Precio·libre'},
     liveHintGeneral:{ko:'👀 이 화면 설명을 누르면 지금 비추는 것을 말로 설명해 드려요', en:'Tap “Explain view” to hear what the camera sees', ja:'「この画面を説明」を押すと今映っているものを話します', zh:'点击“说明画面”会用语音讲解镜头前的内容', th:'แตะ “อธิบายภาพนี้” เพื่อฟังสิ่งที่กล้องเห็น', vi:'Nhấn “Giải thích màn hình” để nghe những gì camera thấy', es:'Pulsa “Explicar vista” para oír lo que ve la cámara'},
     liveHintShop:{ko:'🛍️ AI 쇼핑 모드 — 화면 설명을 누르면 AI가 상품·성분·인기·가성비를 알려 줘요', en:'🛍️ AI shopping mode — tap Explain view and AI tells you what it is, key features and whether it is worth buying', ja:'🛍️ AIショッピングモード — 「この画面を説明」で商品・特徴・お得かどうかをAIが教えます', zh:'🛍️ AI购物模式 — 点击“说明画面”，AI会告诉你商品、成分、人气和是否值得买', th:'🛍️ โหมดช้อป AI — แตะอธิบายภาพนี้ AI จะบอกว่าคืออะไร จุดเด่น และคุ้มไหม', vi:'🛍️ Chế độ mua sắm AI — nhấn Giải thích màn hình, AI cho biết đó là gì, đặc điểm và có đáng mua không', es:'🛍️ Modo compra IA — pulsa Explicar vista y la IA dice qué es, características y si merece la pena'},
     liveHintPharm:{ko:'💊 약국·화장품 판독 모드 — 화면 설명을 누르면 AI가 용도·성분·사용법·주의를 알려 줘요', en:'💊 Pharmacy·cosmetics mode — tap Explain view and AI tells you the use, ingredients, how to use and cautions', ja:'💊 薬局・化粧品モード — 「この画面を説明」で用途・成分・使い方・注意をAIが教えます', zh:'💊 药店·化妆品解读模式 — 点击“说明画面”，AI会告诉你用途、成分、用法和注意事项', th:'💊 โหมดอ่านร้านยา·เครื่องสำอาง — แตะอธิบายภาพนี้ AI จะบอกสรรพคุณ ส่วนผสม วิธีใช้ ข้อควรระวัง', vi:'💊 Chế độ nhà thuốc·mỹ phẩm — nhấn Giải thích màn hình, AI cho biết công dụng, thành phần, cách dùng, lưu ý', es:'💊 Modo farmacia·cosmética — pulsa Explicar vista y la IA dice uso, ingredientes, cómo usarlo y precauciones'},
