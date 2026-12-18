@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v215 visual check harness</title>
+<style>html,body{margin:0;padding:0;background:#222;overflow:hidden} iframe{border:0;display:block;background:#fff}</style></head>
+<body>
+<iframe id="f"></iframe>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var W = parseInt(q.get('w') || '420', 10), H = parseInt(q.get('h') || '760', 10);
+  var fr = document.getElementById('f');
+  fr.style.width = W + 'px'; fr.style.height = H + 'px';
+  fr.src = 'index.html?v=215h' + Date.now();
+  fr.onload = function(){
+    var w = fr.contentWindow, d = w.document;
+    setTimeout(function(){
+      try{ if (typeof w.jbSplashHide === 'function') w.jbSplashHide(); }catch(e){}
+      try{
+        var act = q.get('act') || 'fan';
+        if (act === 'fan'){
+          var el = d.getElementById(q.get('id') || 'v205RestFolder');
+          if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+          if (el && w.__v215FanOpen) w.__v215FanOpen(el, el.id);
+        } else if (act === 'tool'){
+          try{ if (d.getElementById('aiModal')) d.getElementById('aiModal').hidden = true; }catch(e){}
+          if (w.jb215) w.jb215.toolOpen(q.get('tool') || 'smoke');
+        } else if (act === 'live'){
+          try{ if (d.getElementById('aiModal')) d.getElementById('aiModal').hidden = true; }catch(e){}
+          var m = d.getElementById('liveFullModal'); if (m) m.hidden = false;
+          if (w.jb215 && q.get('mode')) w.jb215.liveHintPaint ? 0 : 0;
+          if (w.jb215){ try{ w.__jb215LiveMode = q.get('mode') || ''; }catch(e){} }
+          var btns = d.querySelectorAll('.v215lmode');
+          for (var i = 0; i < btns.length; i++){ if ((btns[i].getAttribute('data-v215mode') || '') === (q.get('mode') || '')) btns[i].classList.add('on'); else btns[i].classList.remove('on'); }
+          if (q.get('mode') && w.jb215 && w.jb215.t){ var h = d.getElementById('liveFullHint'); if (h) h.textContent = w.jb215.t(q.get('mode') === 'shop' ? 'liveHintShop' : (q.get('mode') === 'pharm' ? 'liveHintPharm' : 'liveHintPrice')); }
+        } else if (act === 'sos'){
+          var b = d.getElementById('aiSosBtn'); if (b) b.click();
+        } else if (act === 'total'){
+          try{ if (d.getElementById('aiModal')) d.getElementById('aiModal').hidden = true; }catch(e){}
+          var t = d.getElementById('totalOrderModal'); if (t) t.hidden = false;
+        } else if (act === 'weather'){
+          if (w.jb215) w.jb215.wxOpenMode(q.get('mode') || 'clothes');
+        } else if (act === 'toolclose'){
+          if (w.jb215) w.jb215.toolOpen(q.get('tool') || 'fx');
+        }
+      }catch(e){ document.title = 'ERR:' + e.message; }
+    }, 1500);
+  };
+})();
+</script>
+</body></html>
