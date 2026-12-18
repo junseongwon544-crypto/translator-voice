@@ -4,7 +4,8 @@
 준 요청(2026-12-18): 삼성에서 '띠리띡' 소리·OS 음량 바 없이, 한국어·영어·태국어·일본어·중국어·
 베트남어·스페인어를 빠르고 정확하게 받아 적기.
   → 구글 SpeechRecognizer 를 거치지 않고 AudioRecord(VOICE_RECOGNITION) 로 16kHz PCM 을 받아
-    말이 끝나면(VAD) 44바이트 WAV 로 감싸 Deepgram Nova-3 에 한 번 POST 한다.
+    v204 부터는 읽은 PCM 을 실시간 WebSocket(wss) 바이너리로 보내고, 말이 끝나면
+    Finalize/speech_final 로 최종 결과를 받는다.
 
   ① .gitignore — local.properties · android/local.properties (키가 git 에 올라가지 않는다)
   ② build.gradle.kts — buildFeatures buildConfig · local.properties → BuildConfig.DEEPGRAM_API_KEY
@@ -215,8 +216,8 @@ check('getProperty("DEEPGRAM_API_KEY")', 'getProperty("DEEPGRAM_API_KEY")' in GR
 check('buildConfigField("String", "DEEPGRAM_API_KEY", …)',
       re.search(r'buildConfigField\("String",\s*"DEEPGRAM_API_KEY"', GRADLE_TXT) is not None)
 check('키가 없으면 빈 문자열 (?: "")', '?: ""' in GRADLE_TXT)
-check('versionCode 201', re.search(r'versionCode\s*=\s*201\b', GRADLE_TXT) is not None)
-check('versionName "2.0.1"', 'versionName = "2.0.1"' in GRADLE_TXT)
+check('versionCode 204', re.search(r'versionCode\s*=\s*204\b', GRADLE_TXT) is not None)
+check('versionName "1.0.4"', 'versionName = "1.0.4"' in GRADLE_TXT)
 
 # ======================================================================
 # ③ DeepgramSpeech.kt — 직접 마이크 · Nova-3 · 무음(음량·포커스 없음)
@@ -242,20 +243,22 @@ check('MODE_IN_COMMUNICATION 없음', 'MODE_IN_COMMUNICATION' not in DG_TXT)
 check('MODE_NORMAL · adjustVolume · setSpeakerphoneOn 없음',
       all(k not in DG_TXT for k in ['adjustStreamVolume', 'setSpeakerphoneOn', 'AudioManager.MODE_NORMAL']))
 check('nova-3 엔드포인트 (model=nova-3)', 'model=nova-3' in DG_TXT)
-check('api.deepgram.com/v1/listen', 'https://api.deepgram.com/v1/listen' in DG_TXT)
+check('api.deepgram.com/v1/listen (wss 스트리밍)', 'wss://api.deepgram.com/v1/listen' in DG_TXT)
 check('smart_format=true · punctuate=true', 'smart_format=true' in DG_TXT and 'punctuate=true' in DG_TXT)
-check('Authorization: Token <key>', '"Authorization", "Token $apiKey"' in DG_TXT)
-check('Content-Type: audio/wav', '"Content-Type", "audio/wav"' in DG_TXT)
-check('connectTimeout 5000 · readTimeout 8000',
-      'CONNECT_TIMEOUT_MS = 5000' in DG_TXT and 'READ_TIMEOUT_MS = 8000' in DG_TXT)
-check('44바이트 WAV 헤더 (RIFF/WAVE/fmt/data)',
-      all(k in DG_TXT for k in ['"RIFF"', '"WAVE"', '"fmt "', '"data"', '36 + dataSize']))
-check('transcript 파싱 — results.channels[0].alternatives[0]',
-      all(k in DG_TXT for k in ['"results"', '"channels"', '"alternatives"', '"transcript"']))
+check('Authorization: Token <key>', '"Authorization", "Token ${s.apiKey}"' in DG_TXT)
+check('OkHttp WebSocket (WebSocketListener · newWebSocket)',
+      'WebSocketListener' in DG_TXT and 'newWebSocket(' in DG_TXT and 'import okhttp3.WebSocket' in DG_TXT)
+check('connectTimeout 5000 · writeTimeout 8000 · 스트리밍 읽기 타임아웃 없음',
+      'CONNECT_TIMEOUT_MS = 5000' in DG_TXT and 'WRITE_TIMEOUT_MS = 8000' in DG_TXT
+      and 'readTimeout(0, TimeUnit.MILLISECONDS)' in DG_TXT)
+check('linear16 PCM 바이트 (pcm16Bytes · n * 2)',
+      'fun pcm16Bytes(' in DG_TXT and 'ByteArray(n * 2)' in DG_TXT)
+check('Results 파싱 — channel.alternatives[0].transcript · is_final · speech_final',
+      all(k in DG_TXT for k in ['"channel"', '"alternatives"', '"transcript"', '"is_final"', '"speech_final"']))
 check('stop() · cancel() · isRunning', 'fun stop()' in DG_TXT and 'fun cancel()' in DG_TXT
       and 'val isRunning' in DG_TXT)
 check('VAD 무음 종료 (silenceMs) · 최대 35초 (DEFAULT_MAX_MS = 35_000L)',
-      'silenceMs' in DG_TXT and 'elapsedMs - lastVoicedMs >= silenceMs' in DG_TXT
+      'silenceMs' in DG_TXT and 'elapsedMs - lastVoicedMs >= s.silenceMs' in DG_TXT
       and 'DEFAULT_MAX_MS = 35_000L' in DG_TXT)
 LANG = fun_src(DG_TXT, 'langFor')
 check('langFor 있는지', LANG != '')
@@ -270,7 +273,8 @@ CL = fun_src(DG_TXT, 'cleanupTranscript')
 check('cleanupTranscript 있음 · 태국어(th)만 손댄다', CL != '' and 'if (lang != "th")' in CL)
 check('태국 글자 범위 U+0E00~U+0E7F', '\\u0E00' in DG_TXT and '\\u0E7F' in DG_TXT)
 check('태국 글자끼리 사이의 공백만 지운다 (양쪽 isThai)', 'isThai(text[i - 1]) && isThai(text[i + 1])' in CL)
-check('transcribe 가 cleanupTranscript(언어, 글) 를 거친다', 'return cleanupTranscript(dgLang, raw)' in DG_TXT)
+check('최종·중간 결과가 cleanupTranscript(언어, 글) 를 거친다',
+      'cleanupTranscript(dgLang, raw)' in DG_TXT and 'cleanupTranscript(dgLang, all)' in DG_TXT)
 
 
 def _py_thai_cleanup(t):
@@ -501,13 +505,13 @@ check('js: v199 Whisper 토글 · v200 온디바이스 토글 유지',
 check('kt: v199 WhisperSpeech · v200 온디바이스 인식기 유지',
       'private fun startWhisper(' in KT_TXT and 'canUseOnDeviceRecognizer(' in KT_TXT)
 check('kt: v198 에코 상수 유지', 'TTS_MIC_GAP_MS' in KT_TXT and 'TTS_ECHO_WINDOW_MS' in KT_TXT)
-check('versionCode 201', re.search(r'versionCode\s*=\s*201\b', GRADLE_TXT) is not None)
-check('versionName "2.0.1"', 'versionName = "2.0.1"' in GRADLE_TXT)
-check('푸터 2.0.1', 'June bee Version 2.0.1' in html and 'June bee Version 2.0.0' not in html)
-check('여행비서 버전 표기 2.0.1',
-      re.search(r'id="aiTripVer"[^>]*>June bee Version 2\.0\.1<', html) is not None)
-check('appVersion 7개 국어 = 2.0.1', html.count('June bee Version 2.0.1') >= 9,
-      '%d회' % html.count('June bee Version 2.0.1'))
+check('versionCode 204', re.search(r'versionCode\s*=\s*204\b', GRADLE_TXT) is not None)
+check('versionName "1.0.4"', 'versionName = "1.0.4"' in GRADLE_TXT)
+check('푸터 1.0.4', 'June bee Version 1.0.4' in html and 'June bee Version 1.0.3' not in html)
+check('여행비서 버전 표기 1.0.4',
+      re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.4<', html) is not None)
+check('appVersion 7개 국어 = 1.0.4', html.count('June bee Version 1.0.4') >= 9,
+      '%d회' % html.count('June bee Version 1.0.4'))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지: v201 카드 7개 국어', html.count('✨ June bee v201') >= 7
       and all(('✨ June bee v201 %s' % w) in html for w in WORDS),

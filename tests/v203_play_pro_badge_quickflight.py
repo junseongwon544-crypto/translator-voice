@@ -264,11 +264,11 @@ check('🔔 닫힘 저장 그대로', "JB202_FLIGHT_NOTE_KEY = 'jb202_flight_not
 # ======================================================================
 print('\n[④ 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
-check('versionCode 203', vc is not None and int(vc.group(1)) == 203, vc.group(1) if vc else '')
+check('versionCode 204', vc is not None and int(vc.group(1)) == 204, vc.group(1) if vc else '')
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('versionName 1.0.3', vn is not None and vn.group(1) == '1.0.3', vn.group(1) if vn else '')
-check('푸터 1.0.3', '<div class="footver">June bee Version 1.0.3</div>' in html
-      and 'June bee Version 2.0.3' not in html)
+check('versionName 1.0.4', vn is not None and vn.group(1) == '1.0.4', vn.group(1) if vn else '')
+check('푸터 1.0.4', '<div class="footver">June bee Version 1.0.4</div>' in html
+      and 'June bee Version 1.0.3' not in html)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
 else:

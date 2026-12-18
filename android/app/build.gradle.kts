@@ -29,8 +29,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 203
-        versionName = "1.0.3"
+        versionCode = 204
+        versionName = "1.0.4"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
@@ -139,6 +139,8 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
+    // v204: ⚡ Deepgram 실시간 WebSocket 스트리밍 (wss://api.deepgram.com/v1/listen)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // v202: ✈️ 출발 당일 항공편 지연·결항 알림 (15분 주기 백그라운드 조회)
     implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.google.mlkit:translate:17.0.3")

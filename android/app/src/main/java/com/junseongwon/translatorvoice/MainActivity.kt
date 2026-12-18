@@ -3285,6 +3285,7 @@ class MainActivity : Activity() {
             listenReqSeq++
             ui.post {
                 // v201: Deepgram 직접 마이크 — 지금까지 들은 것만으로 인식하고 올린다
+                // v204: 실시간 스트리밍 — stop() 이 Finalize 로 남은 오디오의 최종 결과를 바로 받아 온다
                 val ds = deepgramSpeech
                 if (ds != null && ds.isRunning) {
                     ds.stop()
@@ -4331,7 +4332,9 @@ class MainActivity : Activity() {
     }
 
     /**
-     * v201 ⚡ Deepgram Nova-3 로 한 문장 듣는다 — 직접 마이크(AudioRecord) + VAD, 서버는 Nova-3.
+     * v201→v204 ⚡ Deepgram Nova-3 로 한 문장 듣는다 — 직접 마이크(AudioRecord) + VAD, 서버는 Nova-3.
+     *  · v204: 실시간 WebSocket 스트리밍 — 말하는 동안 중간 결과(srPartial)가 화면에 바로 보이고,
+     *    말이 끝나면(speech_final 또는 stop() 의 Finalize→is_final) 최종 발화를 srFinal 로 넘긴다
      *  · 결과가 오면 whisper 와 같이 ttsEchoCheck(6초+낱말 겹침)로 스피커 에코를 버린다
      *  · 말이 없으면 srNoSpeech(+srError no-speech) · srEnd
      *  · HTTP·네트워크·키 오류면 **조용히** 구글 인식기로 넘어간다 — 인식이 멈추지 않게
@@ -4354,6 +4357,15 @@ class MainActivity : Activity() {
         var fellBack = false        // 오류로 구글 인식기로 넘어갔는지 (그때는 srEnd 를 또 보내지 않는다)
         var echoDropped = false     // 읽어 준 목소리가 되돌아와 버렸는지
         ds.start(key, langTag, object : DeepgramSpeech.Callback {
+            // v204: 실시간 스트리밍 중간 결과(!is_final) → 구글 인식기의 onPartialResults 와 같은 화면 계약(srPartial)
+            override fun onPartial(text: String) {
+                if (gen != srGeneration) return
+                if (text.isBlank()) return
+                // v180 규칙 그대로: 읽어 준 문장이 조각조각 되돌아오는 중이면 화면에 넘기지 않는다 (에코가 문장으로 자라는 걸 막는다)
+                if (ttsEchoCheck(text)) return
+                emit("srPartial", "text" to text)
+            }
+
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
                 // v180 규칙 그대로: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
