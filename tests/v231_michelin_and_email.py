@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 233 / versionName 1.0.33 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 234 / versionName 1.0.34 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -114,13 +114,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33 · 1.0.33 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None
-      and html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
+      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -243,8 +243,8 @@ print('\n[④ 🛵 현지 배달 앱 = 🍽️ 레스토랑 부채꼴 index 0]')
 fans = cut('  var V215_FANS = [', '  var V215_WX_FAN', html)
 rest_fan = cut("{ id:'v205RestFolder'", "{ id:'v205PrepFolder'", fans)
 rest_ids = [x for x in re.findall(r"\{ id:'(\w+)'", rest_fan) if x != 'v205RestFolder']
-check('rest 부채꼴 순서 = delivery · restNearby · michelin · reviews · ledger',
-      rest_ids == ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger'], str(rest_ids))
+check('rest 부채꼴 순서(v234 다이어트) = delivery · restNearby · michelin · drawer',
+      rest_ids == ['delivery', 'restNearby', 'michelin', 'drawer'], str(rest_ids))
 
 # ======================================================================
 print('\n[⑤ 🗺️ AI 여행 코스 — 정적 구조 (링 · 숙소 기준 · 페이스/시간 · km/별점 · 레일 · 저장/삭제/추가 · 복귀 · 요약)')

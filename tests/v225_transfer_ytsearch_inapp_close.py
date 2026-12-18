@@ -131,13 +131,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
-check('1.0.33 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None)
+check('1.0.34 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('v225 공지 카드 7개 국어', html.count('✨ June bee v225 ') == 7, str(html.count('✨ June bee v225 ')))
 cards = re.findall(r'✨ June bee v225 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v225 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -145,7 +145,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v225 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v224 카드도 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v224 ') == 7)
 check('v225 공지 한국어 — 환승 플래너·실시간 게이트·접이식 3개·유튜브 검색·추천 학습 칩·인앱 브라우저·상품 미리보기·검정 동그라미 닫기·4.5초',
       len(cards) == 7 and all(k in cards[0] for k in ['환승 플래너', '실시간 게이트', '접이식 카드 3개', '유튜브 검색', '추천 학습 영상 칩', '인앱', '상품 미리보기', '검정 동그라미', '4.5초']),
@@ -229,11 +229,14 @@ check('#v215Tool — 하단 ✕ 닫기 막대(#v215ToolBar/#v215ToolCloseBtn) �
 check('#v223YtModal · #v223AllergyModal — 상단 ✕ 닫기 버튼 삭제 (v223YtCloseBtn · v223AlCloseBtn)',
       'id="v223YtCloseBtn"' not in html and 'id="v223AlCloseBtn"' not in html
       and 'v223YtCloseBtn' not in html and 'v223AlCloseBtn' not in html)
-check('V178_LAYERS 맨 앞 — v223YtModal · v223AllergyModal (좌우 스와이프·뒤로가기 닫기) → v215Tool 순서',
+check('V178_LAYERS 맨 앞 — v234 서랍 → v223YtModal · v223AllergyModal (좌우 스와이프·뒤로가기 닫기) → v215Tool 순서',
       "var V178_LAYERS = [\n"
-      "    // v225: 🎓 유튜브 학습 · ⚠️ 알레르기 스캔 — 상단 ✕ 삭제 · 좌우로 밀거나 뒤로 가기로 닫는다 (z 1465 로 가장 위)\n"
-      "    { id:'v223YtModal', close:function(){ try{ v223YtClose(); }catch(e){} } },\n"
-      "    { id:'v223AllergyModal', close:function(){ try{ v223AllergyClose(); }catch(e){} } },\n" in html)
+      "    // v234: 🧰 전체 여행 도구 서랍 — 뒤로 가기로 가장 먼저 닫는다\n"
+      "    { id:'v234DrawerModal', close:function(){ try{ if(typeof window.v234DrawerClose === 'function') window.v234DrawerClose(); }catch(e){} } },\n"
+      in html
+      and "    { id:'v223YtModal', close:function(){ try{ v223YtClose(); }catch(e){} } },\n"
+      "    { id:'v223AllergyModal', close:function(){ try{ v223AllergyClose(); }catch(e){} } },\n" in html
+      and html.find("id:'v223AllergyModal'") < html.find("id:'v215Tool', close"))
 check('v178SwipeEnd — 좌우 50px 이상 밀면 v178CloseLayer(L) 로 닫힘 (유튜브·알레르기 공통)',
       'v178CloseLayer(L); return (dx < 0) ? \'left\' : \'right\';' in html and "function v178SwipeEnd(ev){" in html)
 fe_toast = func_src(html, 'v217LiveToastShow')

@@ -109,20 +109,20 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33 · 1.0.33 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None
-      and html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
+      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('v233 공지 카드 7개 국어', html.count('✨ June bee v233 ') == 7, str(html.count('✨ June bee v233 ')))
 cards = re.findall(r'✨ June bee v233 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v233 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v233 공지가 각 언어 맨 위(v232 카드보다 앞) · 7개 국어',
       html.find('✨ June bee v233 ') < html.find('✨ June bee v232 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS))
 check('v233 공지 한국어 — 이어폰 1.6초 · 비서 슬라이더 · 환율 계산기 · 타오바오 자동 번역',
       len(cards) == 7 and all(k in cards[0] for k in ['1.6', '이어폰', '비서 슬라이더', '환율 계산기', 'taobao.com', '자동 번역']),
       (cards[0][:80] if cards else ''))
@@ -151,9 +151,10 @@ check('DeepgramSpeech — MAX 2500 · MIN 300 그대로 · 이어폰은 기본 1
       'private const val MAX_ENDPOINTING_MS = 2500L' in DG_KT and 'private const val MIN_ENDPOINTING_MS = 300L' in DG_KT
       and 'if (s.silenceMs <= EARPHONE_MIN_ENDPOINTING_MS) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs' in DG_KT
       and 'v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)' in DG_KT)
-check('DeepgramSpeech — 로컬 침묵 판정도 이어폰은 endpointingMs(1.6초) 기준 (기존 s.silenceMs 줄도 남아 있다)',
-      'if (s.earphone && speechFound && elapsedMs - lastVoicedMs >= endpointingMs) break' in DG_KT
-      and 'if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break' in DG_KT)
+check('DeepgramSpeech — v234 로컬 침묵 판정: 이어폰은 endpointingMs(1.6초) · 일반 자동 대화는 silenceBreakMs(최소 NORMAL_MIN_ENDPOINTING_MS 1500ms)',
+      'val silenceBreakMs = if (s.earphone) endpointingMs else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)' in DG_KT
+      and 'if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) break' in DG_KT
+      and 'const val NORMAL_MIN_ENDPOINTING_MS = 1500L' in DG_KT)
 check('TTS 뒤 마이크 재개 속도 유지 — MainActivity EARPHONE_TTS_MIC_GAP_MS 250L · 일반 1500L',
       'const val EARPHONE_TTS_MIC_GAP_MS = 250L' in MAIN_KT and 'const val TTS_MIC_GAP_MS = 1500L' in MAIN_KT
       and 'val ttsGapMs = if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS' in MAIN_KT)

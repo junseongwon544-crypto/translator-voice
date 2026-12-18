@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 233 / versionName 1.0.33 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 234 / versionName 1.0.34 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -103,13 +103,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33 · 1.0.33 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None
-      and html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
+      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -117,7 +117,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v229 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v229 공지가 각 언어 맨 위(v228 카드보다 앞)',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v228 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS))
 check('v229 한국어 공지 — 배달 앱·택배·AI 여행 코스·점심/저녁 맛집 2~3곳·택시·대중교통·전통시장·나이트 마켓·라운지·주변 맛집 정리',
       len(cards) == 7 and all(k in cards[0] for k in ['현지 배달 앱', '현지 택배', 'AI 여행 코스', '점심 맛집', '저녁 맛집', '택시', '대중교통',
                                                      '전통시장', '나이트 마켓', '공항 라운지', '주변 맛집']),
@@ -146,9 +146,9 @@ air_fan = cut("{ id:'v210AirFolder'", "{ id:'aiLiveBtn'", fans)
 check('🍽️ 레스토랑 부채꼴 맨 첫 번째(index 0)에 delivery(🛵, q_delivery) — v231',
       "{ id:'delivery', ico:'🛵', k:'q_delivery' }" in rest_fan
       and rest_fan.find("id:'delivery'") < rest_fan.find("id:'restNearby'"))
-check('🧳 여행 준비 부채꼴에 parcel(📦, q_parcel) · course(🗺️, q_course) — hotelTop5 뒤',
-      "{ id:'parcel', ico:'📦', k:'q_parcel' }" in prep_fan and "{ id:'course', ico:'🗺️', k:'q_course' }" in prep_fan
-      and prep_fan.find("id:'hotelTop5'") < prep_fan.find("id:'parcel'") < prep_fan.find("id:'course'"))
+check('📦 parcel · 🗺️ course · 🏨 hotelTop5 는 v234 서랍 도구(move 그룹)로 이동',
+      "{ id:'parcel', ico:'📦', k:'q_parcel', g:'move' }" in html and "{ id:'course', ico:'🗺️', k:'q_course', g:'move' }" in html
+      and "{ id:'hotelTop5', ico:'🏨', k:'q_hotelTop5', g:'move' }" in html)
 check('✈️ 공항 부채꼴에 lounge(🛋️, q_lounge) — cheapFlight 뒤',
       "{ id:'lounge', ico:'🛋️', k:'q_lounge' }" in air_fan
       and air_fan.find("id:'cheapFlight'") < air_fan.find("id:'lounge'"))

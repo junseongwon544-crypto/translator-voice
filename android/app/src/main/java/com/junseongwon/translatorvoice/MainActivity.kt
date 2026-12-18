@@ -50,6 +50,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
@@ -2863,6 +2866,36 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): Int = 4
+
+        /**
+         * v234 ⚡ 즉각 진동 — 수동 마이크 버튼(위 #micBtn · 아래 #micBtn2)의 pointerdown 0ms 순간에
+         *   손가락이 눌렸다는 느낌을 준다. WebView 의 navigator.vibrate 보다 확실하게
+         *   Vibrator 를 ui 스레드에서 바로 울린다 (VIBRATE 권한 있음 · 실패해도 조용히 false).
+         */
+        @JavascriptInterface
+        fun haptic(ms: Int): Boolean {
+            val dur = ms.coerceIn(1, 80).toLong()
+            return try {
+                val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val vm = getSystemService(VibratorManager::class.java)
+                    vm?.defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    getSystemService(Vibrator::class.java)
+                }
+                if (v == null || !v.hasVibrator()) return false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    v.vibrate(dur)
+                }
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "haptic 실패: ${t.message}")
+                false
+            }
+        }
 
         /**
          * v189: 화면(페이지)에서 남기는 동작 기록 — "사진 확인을 누르면 꺼져요" 의 그 직전 단계를 본다.

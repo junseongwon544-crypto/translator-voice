@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 233 / versionName 1.0.33 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 234 / versionName 1.0.34 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
-check('1.0.33 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None)
+check('1.0.34 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -127,17 +127,18 @@ def items_of(key):
 
 
 exp = {
-    'rest': ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger'],   # v231: 🛵 현지 배달 앱을 맨 첫 번째로
-    'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course'],   # v229: 📦 현지 택배·퀵 · 🗺️ AI 여행 코스
-    'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge'],   # v229: 🛋️ 공항 라운지
-    'live': ['aiShop', 'aiPharm', 'aiPrice', 'ytStudy', 'allergyScan'],
-    'imm': ['immStrict', 'visa', 'immQA', 'customs', 'taxiHotel', 'vault'],   # v224: 여권 정보 ↔ 까다로운 입국 대비 자리 맞바꿈 · 🌐 비자·전자허가 추가(6칸)
-    'transit': ['taxi', 'kick', 'rent', 'card', 'lastTrain'],   # v228: 숙소 막차를 여행 준비에서 대중교통 부채꼴로 이동
+    # v234: 부채꼴 다이어트 — 핵심 3개 + 🧰 전체 도구(앱 서랍) 하나씩
+    'rest': ['delivery', 'restNearby', 'michelin', 'drawer'],
+    'prep': ['fx', 'pack', 'pharmNum', 'drawer'],
+    'air': ['smoke', 'transfer', 'lounge', 'drawer'],
+    'live': ['aiShop', 'aiPharm', 'aiPrice', 'drawer'],
+    'imm': ['immStrict', 'visa', 'immQA', 'drawer'],
+    'transit': ['taxi', 'lastTrain', 'card', 'drawer'],
 }
 for k, v in exp.items():
     got = items_of(k)
     check('부채꼴 구성 %-8s = %s' % (k, ' · '.join(v)), got == v, str(got))
-check('대중교통 순서 엄수: 택시 → 공유 킥보드·바이크 → 렌터카·카셰어링 → 교통카드·패스 → 숙소 막차 (v228)', items_of('transit') == ['taxi', 'kick', 'rent', 'card', 'lastTrain'])
+check('대중교통 순서 (v234 다이어트): 택시 → 숙소 막차 → 교통카드·패스 → 🧰 전체 도구', items_of('transit') == ['taxi', 'lastTrain', 'card', 'drawer'])
 wxfan = cut('  var V215_WX_FAN = {', '  /* ---- v215 데이터 ②', html)
 check('🌤️ 날씨 부채꼴 = 옷차림·우산 / 자외선·미세먼지 / 주간 비 예보', re.findall(r"id:'(wx\w+)'", wxfan) == ['wxClothes', 'wxUv', 'wxRain'], str(re.findall(r"id:'(wx\w+)'", wxfan)))
 check('날씨 부채꼴 대상 = #v210HubBtn (드래그 불가 · 짧게 누르면 기존 가로 펼침 그대로)',
@@ -188,9 +189,10 @@ check('공항 흡연실 — 인천 T1 3F 9·12·15·40·45 + 탑승동 108·112�
       "name:'인천 Incheon T1'" in air and "fl:'3F', zone:'air', gates:'9 · 12 · 15 · 40 · 45'" in air and "gates:'108 · 112 · 127'" in air
       and "name:'인천 Incheon T2'" in air and "gates:'208 · 220 · 223 · 225 · 235 · 254 · 264 · 274 · 276 · 279 · 291'" in air
       and "fl:'2F', zone:'air', gates:'212 · 287'" in air)
-check('공항 흡연실 — 돈므앙(DMK) 실내·보안검색 후 흡연실 없음 전면 금연 + 보안검색 전 실외(3F Door 8 · 1F · T2 1F Door 10)',
+check('공항 흡연실 — 돈므앙(DMK) 실내·보안검색 후 흡연실 없음 전면 금연 + 보안검색 전 실외 1F(T1 주차장 사이 · T2 끝) (v234 공식 확인만)',
       "name:'방콕 돈므앙 DMK'" in air and "zone:'none'" in air and '전면 금연' in air
-      and "fl:'3F', zone:'land', gates:'Door 8'" in air and "fl:'1F', zone:'land'" in air and "gates:'Door 10'" in air)
+      and "fl:'1F', zone:'land'" in air and "터미널 1과 주차빌딩 사이" in air and "터미널 2 끝 주차장 쪽" in air
+      and "Door 8" not in air)
 check('공항 흡연실 — v227 zone none/zt/note 렌더러', "s.zone === 'none'" in html and 'v227ZoneNo' in html and 'v227smokeNote' in html and 'v227SM' in html.replace('V227_SM', 'v227SM'))
 check('공항 흡연실 — 그 외 공항은 구글 지도 검색 + AI 최신 안내 + 표지판 확인 안내',
       'airport smoking area' in html and 'smokeAskAi' in html and "data-v215-act=\"smokeAi\"" in html and "data-v215-act=\"map\"" in html
@@ -407,9 +409,9 @@ var r0 = __rect('v205RestFolder');
 __pd('v205RestFolder', r0.left + 48, r0.top + 55);
 __runTimers(350, 350);
 __out.fanOpened = __fanOn();
-__out.fanItemsRest = ['delivery','restNearby','michelin','reviews','ledger'].map(__fanCount);
+__out.fanItemsRest = ['delivery','restNearby','michelin','drawer'].map(__fanCount);
 __out.fanHub = __els['v215FanHub'].textContent;
-__out.fanLabelsRest = __els['v215FanItems'].innerHTML.indexOf('주변 맛집') >= 0 && __els['v215FanItems'].innerHTML.indexOf('지출 합산') >= 0;
+__out.fanLabelsRest = __els['v215FanItems'].innerHTML.indexOf('주변 맛집') >= 0 && __els['v215FanItems'].innerHTML.indexOf('미슐랭') >= 0;
 __out.vibOnFan = __vib.length;
 __out.dragNotActiveOnFan = (window.__v214DragActive !== true && !document.body.classList.contains('v214dragging'));
 /* ② 손을 떼어도 부채꼴은 열려 있고 click 은 삼킨다 */
@@ -602,7 +604,7 @@ def run_v215(saved=None):
 
 o = run_v215({})
 check('quickjs: 350ms 꾹 누르면 부채꼴 열림 (v214 드래그는 아직 아님)', o.get('fanOpened') is True and o.get('dragNotActiveOnFan') is True, str(o.get('fanOpened')))
-check('quickjs: 레스토랑 부채꼴 = 주변 맛집·미슐랭·유저 후기·지출 합산·현지 배달 앱 5개 (7개 국어 라벨)', o.get('fanItemsRest') == [1, 1, 1, 1, 1] and o.get('fanLabelsRest') is True, str(o.get('fanItemsRest')))
+check('quickjs: 레스토랑 부채꼴(v234 다이어트) = 현지 배달·주변 맛집·미슐랭·🧰 전체 도구 4개 (7개 국어 라벨)', o.get('fanItemsRest') == [1, 1, 1, 1] and o.get('fanLabelsRest') is True, str(o.get('fanItemsRest')))
 check('quickjs: 부채꼴 열 때 허브 아이콘 · 진동', o.get('fanHub') == '🍽️' and o.get('vibOnFan', 0) >= 1, str(o.get('fanHub')))
 check('quickjs: 손을 떼어도 부채꼴 유지 · 직후 click 한 번은 삼킨다', o.get('fanStaysAfterUp') is True and o.get('clickSwallowedAfterFan') is True)
 check('quickjs: 바깥(마스크) 누르면 닫힘', o.get('fanClosedByMask') is True)
@@ -611,9 +613,9 @@ check('quickjs: 부채꼴 연 채 >14px 끌면 접히고 v214 드래그 순서 �
 exp_order = ['v205RestFolder', 'v205PrepFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210AirFolder', 'v210TransitBtn']
 check('quickjs: 끌어다 놓으면 그 자리로 재배치 · 저장 · 드래그 종료', o.get('orderAfterFanDrag') == exp_order and json.loads(o.get('savedOrder') or 'null') == exp_order and o.get('dragEndedAfterDrop') is True, str(o.get('orderAfterFanDrag')))
 check('quickjs: 짧은 탭은 부채꼴 없이 기존 동작 그대로', o.get('tapNoFan') is True)
-check('quickjs: 부채꼴 항목 5개/5개 · 날씨 3개 · 모두 화면 안(clamp)', o.get('layRest', {}).get('n') == 5 and o.get('layTransit', {}).get('n') == 5 and o.get('layWeather', {}).get('n') == 3
+check('quickjs: 부채꼴 항목 4개/4개 (v234 다이어트) · 날씨 3개 · 모두 화면 안(clamp)', o.get('layRest', {}).get('n') == 4 and o.get('layTransit', {}).get('n') == 4 and o.get('layWeather', {}).get('n') == 3
       and o.get('layRest', {}).get('inside') is True and o.get('layWeather', {}).get('inside') is True and o.get('edgeInside') is True and o.get('layWeather', {}).get('ids') == ['wxClothes', 'wxUv', 'wxRain'], str(o.get('layTransit')))
-check('quickjs: 대중교통 부채꼴 순서 = taxi → kick → rent → card → lastTrain (v228)', o.get('layTransit', {}).get('ids') == ['taxi', 'kick', 'rent', 'card', 'lastTrain'], str(o.get('layTransit', {}).get('ids')))
+check('quickjs: 대중교통 부채꼴 순서(v234) = taxi → lastTrain → card → drawer', o.get('layTransit', {}).get('ids') == ['taxi', 'lastTrain', 'card', 'drawer'], str(o.get('layTransit', {}).get('ids')))
 check('quickjs: 부채꼴 아이콘 탭 → 공항 흡연실 도구 열림 (30개 공항 목록 · 검색 버튼)', o.get('toolAfterFanTap') == 'smoke' and o.get('toolOpened') is True and o.get('smokeHtmlHasList') is True)
 check('quickjs: 🌤️ 날씨 꾹 → 옷차림·우산 / 자외선·미세먼지 / 주간 비 예보 부채꼴 3개', o.get('wxFanOpen') is True and o.get('wxFanItems') == [1, 1, 1] and o.get('wxFanLabels') is True, str(o.get('wxFanItems')))
 check('quickjs: 비상연락처 기본 문구(한국어) 미리 채움 · 사용자 수정 전 custom=false', '도움이 필요합니다' in (o.get('emergDefaultMsg') or '') and o.get('emergDefaultCustom') is False)

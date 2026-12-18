@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 #dialogBtn 잠금(disabled) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 233 / versionName 1.0.33
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 234 / versionName 1.0.34
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: 이어폰 모드 중 #dialogBtn disabled + opacity .45 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 233 / versionName 1.0.33 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 234 / versionName 1.0.34 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33 · 1.0.33 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None
-      and html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
+      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -145,7 +145,7 @@ check('v232 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v232 공지가 각 언어 맨 위(v231 카드보다 앞) · 한국어 안내에 검색 결과 접기·내부 오디오·Whisper·이어폰 모드·A2DP·Keeta',
       html.find('✨ June bee v232 ') < html.find('✨ June bee v231 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
       and len(cards) == 7 and all(k in cards[0] for k in ['검색 결과', '접', '0원 오프라인', 'Android 10+', 'Whisper', '이어폰 모드', 'A2DP', 'Keeta']),
       (cards[0][:50] if cards else ''))
 check('v232 공지 비한국어에도 auto-pause/capture/fold 문구', all(
@@ -318,22 +318,22 @@ check('MainActivity — releaseBluetoothMic: Android 12+ clearCommunicationDevic
 cmt = nocomment(func_src(html, 'v221EarCommit'))
 check('index.html v221EarCommit — autoRead 조건 없이 항상 v221EarSpeak 호출 (이어폰 모드면 항상 읽어 줌)',
       'v221EarSpeak(tx, to, who)' in cmt and 'autoRead' not in cmt)
-check('DeepgramSpeech.kt — 소프트웨어 0-무음 게이트 비활성화 (NOISE_GATE_ENABLED=false · 실제 PCM 전송 · 0 PCM silence 없음)',
-      'private const val NOISE_GATE_ENABLED = false' in DG_KT
-      and 'if (!NOISE_GATE_ENABLED || !s.noiseGate)' in DG_KT
-      and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT
-      and 'val silence = ByteArray(bytes.size)' not in DG_KT
-      and 'for (st in streams) sendAudio(s, st, silence)' not in DG_KT)
-check('DeepgramSpeech.kt — BT_GAIN 2.8f · EAR_VOICED_DB -54.0 · EAR_PEAK_MARGIN_DB 8.0 · earTuned 완화 적용',
-      'private const val BT_GAIN = 2.8f' in DG_KT
+check('DeepgramSpeech.kt — v234 분리: 이어폰 모드에서만 0-무음 게이트 끔(softGateOn = NOISE_GATE_ENABLED && !s.earphone → 실제 PCM) · 일반은 게이트 유지',
+      'private const val NOISE_GATE_ENABLED = true' in DG_KT
+      and 'val softGateOn = NOISE_GATE_ENABLED && !s.earphone' in DG_KT
+      and 'if (!softGateOn) {' in DG_KT
+      and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT)
+check('DeepgramSpeech.kt — 이어폰 완화 기준은 s.earphone 에만 (EAR_VOICED_DB -54.0 · EAR_PEAK_MARGIN_DB 8.0 · EAR_BT_GAIN 2.8) · 일반은 BT_GAIN 2.0 그대로',
+      'private const val EAR_BT_GAIN = 2.8f' in DG_KT and 'private const val BT_GAIN = 2.0f' in DG_KT
       and 'private const val EAR_VOICED_DB = -54.0' in DG_KT
       and 'private const val EAR_PEAK_MARGIN_DB = 8.0' in DG_KT
-      and 'val earTuned = btTuned || s.earphone' in DG_KT
+      and 'val earTuned = s.earphone' in DG_KT
       and 'val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB' in DG_KT
       and 'db > noiseDb + marginDb && db > voicedDb' in DG_KT)
-check('DeepgramSpeech.kt — Deepgram 이 final/interim 텍스트를 돌려줬으면 speechOk=false 여도 버리지 않는다 (dgHeard)',
+check('DeepgramSpeech.kt — dgHeard 완화는 이어폰 모드에만 (speechOk = strictSpeechOk || (s.earphone && dgHeard)) · 일반은 v231 이전 판정 그대로',
       'var dgHeard = false' in DG_KT
-      and 'val speechOk = (speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb) || dgHeard' in DG_KT
+      and 'val strictSpeechOk = speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb' in DG_KT
+      and 'val speechOk = strictSpeechOk || (s.earphone && dgHeard)' in DG_KT
       and 'val hasInterim = cleanupTranscript(st.dgLang, st.interimRaw).isNotBlank()' in DG_KT)
 check('index.html — v221EarSpeak split 모드: ttsDone 콜백 받는 window.AndroidNative.speakStereo 래퍼 · done → v221EarKick(80)',
       'NSt.speakStereo(tx, v221LangSpeak(code), plan.left, plan.right, done)' in nocomment(func_src(html, 'v221EarSpeak'))

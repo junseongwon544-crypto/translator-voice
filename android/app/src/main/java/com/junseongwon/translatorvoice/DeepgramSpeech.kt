@@ -96,7 +96,10 @@ class DeepgramSpeech(private val context: Context) {
         private const val VOICED_RUN_FRAMES = 3
         private const val PEAK_MARGIN_DB = 16.0
         private const val NOISE_RISE_MAX_DB = 6.0
-        private const val BT_GAIN = 2.8f                     // v232: 2.0 → 2.8 — 작은 이어폰 마이크 소리도 선명하게
+        /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
+        private const val BT_GAIN = 2.0f
+        /** v232 🎧 이어폰 모드 전용 게인 2.8배 — 이어폰 모드(s.earphone)에서만 */
+        private const val EAR_BT_GAIN = 2.8f
         private const val BT_VAD_SCALE = 0.65f
         /** v232 🎧 이어폰·블루투스 마이크용 완화 기준 — 부드러운/작은 음성을 소음으로 오판해 버리지 않게 */
         private const val EAR_VOICED_DB = -54.0
@@ -105,7 +108,12 @@ class DeepgramSpeech(private val context: Context) {
          *  (VOICE_COMMUNICATION + NoiseSuppressor/AEC 가 이미 배경 소음을 줄이고, Deepgram Nova-3 의
          *   신경망 VAD 가 작은 음절도 놓치지 않게 한다. 예전에는 게이트가 닫히면 0 PCM 을 보내
          *   부드러운 이어폰 음성이 잘려 무반응·부분 인식이 잦았다) */
-        private const val NOISE_GATE_ENABLED = false
+        /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 — 다시 켠다 (이어폰에서는 사용 안 함) */
+        private const val NOISE_GATE_ENABLED = true
+        /** v230 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 */
+        private const val NOISE_GATE_MARGIN_DB = 8.0
+        /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — 너무 빨리 번역으로 넘어가지 않게 넉넉히 (이어폰은 별도 1,300~2,500ms) */
+        const val NORMAL_MIN_ENDPOINTING_MS = 1500L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
         /** v230: 이보다 낮은 confidence 의 1~2글자/단어 조각은 환각성으로 본다 */
@@ -602,8 +610,10 @@ class DeepgramSpeech(private val context: Context) {
             val v = if (s.silenceMs <= EARPHONE_MIN_ENDPOINTING_MS) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs
             v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
         } else {
-            s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+            /* v234: 일반 자동 대화 모드·수동 마이크는 넉넉한 최소 1,500ms — 이어폰의 빠른 설정과 완전히 분리 */
+            s.silenceMs.coerceIn(NORMAL_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
         }
+        val silenceBreakMs = if (s.earphone) endpointingMs else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)
         val streams = dgLangs.map { Stream(it) }
         s.streams = streams
         var created = 0
@@ -653,10 +663,13 @@ class DeepgramSpeech(private val context: Context) {
         var noiseSeeded = false
         var warmedUp = false
         val btTuned = btInput
-        val earTuned = btTuned || s.earphone
+        /* v234: 완화 기준(EAR_*)은 이어폰 모드(s.earphone)에만 — 일반 자동 대화 모드·수동 마이크는 v231 이전 그대로 */
+        val earTuned = s.earphone
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
-        val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else PEAK_MARGIN_DB
+        val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else (if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB)
         val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB
+        /* v234: 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)에서는 정상 동작, 이어폰 모드에서만 끈다(실제 PCM) */
+        val softGateOn = NOISE_GATE_ENABLED && !s.earphone
         var speechFound = false
         // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
         val preRoll = ArrayDeque<ByteArray>()
@@ -694,7 +707,7 @@ class DeepgramSpeech(private val context: Context) {
                 readErrors = 0
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
-                if (btTuned) applyBluetoothGain(copy)
+                if (btTuned) applyBluetoothGain(copy, if (s.earphone) EAR_BT_GAIN else BT_GAIN)
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
                 if (!s.anyOpen() && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
@@ -711,11 +724,16 @@ class DeepgramSpeech(private val context: Context) {
                 // ★ v232: 🎧 소프트웨어 0-무음 게이트 비활성화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
                 //   (이어폰 마이크의 작은/부드러운 음성을 0 으로 잘라 보내 무반응·부분 인식이 나던 문제 수정.
                 //    NOISE_GATE_ENABLED=false 이고, Deepgram Nova-3 자체 VAD 가 모든 음절을 판단한다)
-                if (!NOISE_GATE_ENABLED || !s.noiseGate) {
+                if (!softGateOn) {
+                    // v232 🎧 이어폰 모드: 완화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
+                    for (st in streams) sendAudio(s, st, bytes)
+                } else if (!warmedUp) {
+                    // 워밍업(방 소음 측정) 프레임은 그대로 보낸다
                     for (st in streams) sendAudio(s, st, bytes)
                 } else {
-                    // (예전 v230 게이트 경로 — v232 에서는 위 분기로 늘 실제 PCM 이 나간다)
-                    val loudNow = db > noiseDb + NOISE_MARGIN_DB
+                    // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
+                    //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
+                    val loudNow = db > noiseDb + NOISE_GATE_MARGIN_DB
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
                     val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
                     if (gateOpen) {
@@ -727,7 +745,8 @@ class DeepgramSpeech(private val context: Context) {
                     } else {
                         while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()
                         preRoll.addLast(bytes)
-                        for (st in streams) sendAudio(s, st, bytes)     // v232: 0 PCM 대신 실제 PCM
+                        val silence = ByteArray(bytes.size)
+                        for (st in streams) sendAudio(s, st, silence)
                     }
                 }
 
@@ -787,8 +806,8 @@ class DeepgramSpeech(private val context: Context) {
                 if (s.allFailed() || s.allDone()) break
                 if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
                 // v233: 이어폰 모드는 서버 endpointing 과 같은 1.6초 기준으로 로컬 침묵을 판정한다 (950ms 에서 먼저 끊기지 않게)
-                if (s.earphone && speechFound && elapsedMs - lastVoicedMs >= endpointingMs) break
-                if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break
+                /* v234: 이어폰 = endpointing(1.6초) · 일반 자동 대화·수동 = 넉넉한 최소 1.5초 기준 — 서로 섞이지 않게 */
+                if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) break
                 if (elapsedMs >= s.maxMs) break
             }
         } finally {
@@ -825,7 +844,9 @@ class DeepgramSpeech(private val context: Context) {
                 if (hasFinal || hasInterim) { dgHeard = true; break }
             }
         }
-        val speechOk = (speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb) || dgHeard
+        val strictSpeechOk = speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb
+        /* v234: dgHeard 완화(작은 이어폰 음성 살리기)는 이어폰 모드에만 — 일반 모드는 v231 이전의 판정 그대로 */
+        val speechOk = strictSpeechOk || (s.earphone && dgHeard)
         if (!speechOk) {
             Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms, noise=$noiseDb, peak=$peakDb)")
             closeWebSocket(s, abort = !s.anyOpen())
@@ -1162,12 +1183,12 @@ class DeepgramSpeech(private val context: Context) {
         Log.w(TAG, "이어폰 링크 대기 초과 — 그래도 녹음을 시작한다")
     }
 
-    /** v146 규칙: 이어폰 마이크의 작은 소리를 2배로 (Short 범위로 클리핑) */
-    private fun applyBluetoothGain(frame: ShortArray) {
+    /** v146 규칙: 블루투스 마이크의 작은 소리를 gain 배로 (Short 범위로 클리핑) — 일반 2.0 · 이어폰 2.8 */
+    private fun applyBluetoothGain(frame: ShortArray, gain: Float = BT_GAIN) {
         val lo = Short.MIN_VALUE.toInt()
         val hi = Short.MAX_VALUE.toInt()
         for (i in frame.indices) {
-            val v = (frame[i] * BT_GAIN).toInt()
+            val v = (frame[i] * gain).toInt()
             frame[i] = (if (v > hi) hi else if (v < lo) lo else v).toShort()
         }
     }

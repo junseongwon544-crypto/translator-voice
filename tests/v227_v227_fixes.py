@@ -6,7 +6,7 @@
   ④ 🛴 공유 킥보드·바이크 — 패키지명·앱 열기/Play 스토어 버튼
   ⑤ 💊 약국(라이브·증상 카드) 안 🛡️ 여행자 보험 청구 팁 & 바로가기 + 짐 체크리스트에 삼성화재·현대해상·DB·KB 추가
   ⑥ 🚬 공항 흡연실 30곳+ — 돈므앙 실내·보안검색 후 전면 금연 · 인천/나리타/하네다/방콕/히드로 등 2025~2026 검증
-  ⑦ versionCode 233 / versionName 1.0.33 · v227 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 234 / versionName 1.0.34 · v227 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v227_v227_fixes.py
 """
@@ -83,13 +83,13 @@ def func_src(src, name):
 print('\n[① 버전 · 공지 · esprima · assets 일치]')
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33 · 1.0.33 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None
-      and html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
+      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
 
 cards = re.findall(r'✨ June bee v227 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v227 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -97,7 +97,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v227 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v227 공지가 각 언어 맨 위(v226 카드보다 앞) · v226 카드 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v226 ') == 7)
 check('v227 한국어 공지 — 맞춤 스팟·✕·thinking·200~500바트·500~1,200바트·여권 국적·바이크·여행자 보험·공항 흡연실',
       len(cards) == 7 and all(k in cards[0] for k in ['내 직업·취향 맞춤 스팟', '+ 추가 입력칸·버튼 한 줄', '✕로 바로 삭제', 'thinking',
@@ -277,10 +277,9 @@ if dmk and dmk[0].get('spots'):
     none_sp = [x for x in sp if x.get('zone') == 'none']
     dmk_ok = (len(none_sp) >= 1 and '전면 금연' in (none_sp[0].get('zt') or {}).get('ko', '')
               and all(x.get('zone') != 'air' for x in sp)
-              and any(x.get('zone') == 'land' and x.get('fl') == '3F' and 'Door 8' in (x.get('gates') or '') for x in sp)
-              and any(x.get('zone') == 'land' and x.get('fl') == '1F' for x in sp)
-              and any(x.get('zone') == 'land' and 'Door 10' in (x.get('gates') or '') for x in sp))
-check('돈므앙(DMK) — 실내·보안검색 후 흡연실 없음(전면 금연) · 보안검색 전 실외 3F Door 8 · 1F · T2 1F Door 10 (zone air 0건)',
+              and sum(1 for x in sp if x.get('zone') == 'land' and x.get('fl') == '1F') >= 2
+              and all(x.get('zone') in ('land', 'none') for x in sp))
+check('돈므앙(DMK) — 실내·보안검색 후 흡연실 없음(전면 금연) · 보안검색 전 실외 1F 2곳 (v234 공식 확인만 · zone air 0건)',
       dmk_ok, str([(x.get('zone'), x.get('fl'), x.get('gates')) for x in (dmk[0]['spots'] if dmk else [])]))
 
 icn1 = [a for a in airports if a['code'] == 'ICN' and 'T1' in a['name']]

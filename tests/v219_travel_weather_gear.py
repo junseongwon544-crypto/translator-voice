@@ -10,7 +10,7 @@
   · 추천 카드 아래 🛍️ 쿠팡 · 💚 네이버 쇼핑 · 🖤 무신사 버튼(data-v215-act="url" → v215OpenUrl → AND.openExternalUrl)
   · 🎒 짐 체크리스트 카드: 📶 eSIM·유심(유심사·Airalo·말톡) · 🛡️ 여행자 보험(마이뱅크·카카오페이손해보험·어시스트카드) · 🧳 짐 보관(Bounce)
   · 🎒 짐 체크리스트 카드 아래: eSIM·보험·짐 보관 / 🛫 공항 혼잡도 창 아래: 🎫 공항 픽업·투어(클룩·마이리얼트립) — v229에서 🛋️ 공항 라운지는 ✈️ 공항 부채꼴로 이동
-  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 233 / versionName 1.0.33 · v219 공지 7개 국어 · 7개 국어 한글 0건
+  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 234 / versionName 1.0.34 · v219 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v219_travel_weather_gear.py
 """
@@ -92,13 +92,13 @@ print('v219 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
-check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
-check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
-check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
-check('appVersion 7개 국어 = 1.0.33',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
-check('1.0.33 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.33') == 9, str(html.count('1.0.33')))
+check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
+check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
+check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
+check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
+check('appVersion 7개 국어 = 1.0.34',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None)
+check('1.0.34 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.34') == 9, str(html.count('1.0.34')))
 check('v219 공지 카드 7개 국어', html.count('✨ June bee v219 ') == 7, str(html.count('✨ June bee v219 ')))
 cards = re.findall(r'✨ June bee v219 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v219 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -106,7 +106,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v219 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v219 공지가 각 언어 맨 위(v218 카드보다 앞) · 한국어 안내에 여행지 도시·옷차림·쿠팡·네이버·무신사·eSIM·라운지',
       html.find('✨ June bee v219 ') < html.find('✨ June bee v218 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in ['ko'] + NONKO)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in ['ko'] + NONKO)
       and len(cards) == 7 and all(k in cards[0] for k in ['도시 검색', '옷차림·신발', '쿠팡', '네이버 쇼핑', '무신사', 'eSIM', '유심', '여행자 보험', '짐 보관', '라운지', '클룩', '마이리얼트립']))
 check('v219 공지 비한국어에 city/weather/outfit/Coupang/Naver/Musinsa/eSIM/insurance/lounge 문구', all(
       any(k in cards[i] for k in ks) for i, ks in [(1, ['destination city', 'Weather', 'Outfit & shoes', 'Coupang', 'Naver Shopping', 'Musinsa', 'eSIM', 'Travel insurance', 'Luggage storage', 'lounge', 'Klook', 'MyRealTrip']),
@@ -247,8 +247,8 @@ check('v215EmerPaint — 여권 정보 카드와 SOS 창 카드(#v219SosEmer*)�
       and 'v219EmerSave' not in html and 'function v219SosEmerSave(' in html and 'function v219SosEmerPaint(' in html
       and 'v215EmerSave(' in func_src(html, 'v219SosEmerSave') and 'v215EmerGet()' in func_src(html, 'v219SosEmerPaint'))
 imm_seg = cut("key:'imm'", '] },', cut('  var V215_FANS = [', '  var V215_WX_FAN =', html))
-check('🪪 입국심사 부채꼴(V215_FANS)에 🔒 여권 정보(vault) 항목 — v224: 마지막 항목 · q_vault',
-      "{ id:'vault', ico:'🔒', k:'q_vault' }" in imm_seg and "q_vault:{ko:'🔒 여권 정보'" in i18n_txt)
+check('🔒 여권 정보(vault)는 v234 서랍 도구(prep 그룹)로 이동 · q_vault',
+      "{ id:'vault', ico:'🔒', k:'q_vault', g:'prep' }" in html and "q_vault:{ko:'🔒 여권 정보'" in i18n_txt)
 v215run_src = func_src(html, 'v215Run')
 check('부채꼴 여권 정보 항목 클릭(v215Run(\'vault\')) → vaultOpen()',
       "if(a === 'vault')" in v215run_src and 'vaultOpen()' in v215run_src)
@@ -774,9 +774,8 @@ check('quickjs: 연락처를 저장한 뒤 🆘 꾹 → 긴급 문자(sms) 열�
       and d12s.get('vault2') == 0 and d12s.get('bio2') == 0, str([d12s.get('smsP'), d12s.get('vault2'), d12s.get('bio2')]))
 check('quickjs: 여권 정보 쪽 저장 → SOS 창 카드도 같은 값으로 동기화 · SOS 창 카드 입력값 불러오기',
       d12s.get('syncContacts') == '+82 10-9999-0000' and d12s.get('syncVault') == '+82 10-9999-0000', str(d12s.get('syncContacts')))
-check('quickjs: 🪪 입국심사 부채꼴(V215_FANS) 5개 — 🔒 여권 정보(vault) 항목과 라벨 · 클릭(v215Run(\'vault\')) → vaultOpen() 호출',
-      d12s.get('immFanHasVault') is True and d12s.get('immFanLabel') is True and d12s.get('immFanCount') == 6
-      and d12s.get('runVault') is True and d12s.get('vaultRunN') == 1,
+check('quickjs: 🪪 입국심사 부채꼴(v234 다이어트) 4개 · 클릭(v215Run(\'vault\')) → vaultOpen() 호출', 
+      d12s.get('immFanCount') == 4 and d12s.get('runVault') is True and d12s.get('vaultRunN') == 1,
       str([d12s.get('immFanCount'), d12s.get('vaultRunN')]))
 
 # ---- ③-8 v163WxParse — apparent_temperature_max 파싱 (실제 파서 함수 소스 실행) ----
