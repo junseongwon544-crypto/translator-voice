@@ -180,7 +180,7 @@ check('#v210AiFooter 가운데 정렬 + 아래로 자연스럽게 (margin:auto 0
       and 'position:sticky' not in foot_css)
 check('#aiModal .procard 세로 flex · #aiMainBox 가 남는 높이를 채워 푸터를 맨 아래로',
       '#aiModal .procard{display:flex;flex-direction:column}' in html
-      and '#aiMainBox{display:flex;flex-direction:column;flex:1 0 auto' in html
+      and '#aiModal .procard > #aiMainBox{display:flex;flex-direction:column;flex:1 0 auto' in html
       and '#aiMainBox[hidden]{display:none}' in html)
 check('여행 비서 푸터 💎 Pro 버튼 연결 (앱에서는 메인처럼 숨김)',
       "aiTripProBtn = $('aiTripProBtn')" in html
@@ -211,6 +211,7 @@ check('배경 그라데이션은 #aiModal 에만 — 메인 body 배경 규칙�
 circle_css = cut2('#aiPhotoGrid.v211circle .aigicon{', 'transition:transform .2s ease}', html)
 check('중간 3칸 원형 아이콘 = 위쪽 허브와 똑같은 96px · 48px · 2.5px',
       'width:96px;height:96px' in circle_css and 'font-size:48px' in circle_css
+      and '#aiPhotoGrid.v211circle > button .aigicon{width:96px;height:96px;font-size:48px}' in html
       and 'border:2.5px solid' in circle_css and 'border-radius:999px' in circle_css
       and 'width:96px;height:96px;border:2.5px solid #16a34a' in html
       and 'width:96px;height:96px;border:2.5px solid #0284c7' not in html  # 허브 색은 v205pficon 에

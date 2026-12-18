@@ -1563,12 +1563,12 @@ window.addEventListener('unhandledrejection', function(e){
      푸터가 화면 중간에 붕 뜨지 않고 맨 아래에 자연스럽게 자리 잡는다 (sticky 아님 · 일반 흐름) */
   #aiModal .procard{display:flex;flex-direction:column}
   #aiModal .procard > *{flex:0 0 auto}
-  #aiMainBox{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+  #aiModal .procard > #aiMainBox{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+  #aiMainBox{display:flex;flex-direction:column;min-height:0}
   #aiMainBox[hidden]{display:none}
   #aiMainBox > *{flex:0 0 auto}
   #v210AiFooter .aitripbrand{justify-content:center;margin:0 auto 0}
-  #v210AiFooter .aitripbrand .footmark{width:22px;height:22px;font-size:12px;border-radius:8px}
-  #v210AiFooter .aitripbrand .foottag{font-size:8.5px;letter-spacing:1px}
+  /* v214: 🐝 마크·TRAVEL VOICE 글씨 크기도 메인 번역기 .footmark(26px) · .foottag(9px) 와 똑같이 둔다 */
   #v210AiFooter .footline{margin:0}
   #v210AiFooter .footlinks{margin-top:0}
   /* --- v164 택시 예약 캡처 진행 링 — 밝은/어두운 테마 모두에서 읽히게 --- */
@@ -3427,6 +3427,8 @@ window.addEventListener('unhandledrejection', function(e){
   #aiPhotoGrid.v211circle > #hubViewerBtn:active,
   #aiPhotoGrid.v211circle > #v210TransitBtn:active{transform:scale(.96);filter:none;box-shadow:none}
   /* v214: 중간 3칸 원형 아이콘을 위쪽 3열 허브(.v205rficon 등 96px · 48px)와 똑같은 크기·비율로 키워 3×2 대칭 */
+  /* v214: v180core > button .aigicon(46px) 보다 우선하도록 > button .aigicon 로도 한 번 더 (같은 96px · 48px) */
+  #aiPhotoGrid.v211circle > button .aigicon{width:96px;height:96px;font-size:48px}
   #aiPhotoGrid.v211circle .aigicon{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border:2.5px solid #e11d48;
     border-radius:999px;font-size:48px;line-height:1;box-shadow:0 10px 22px rgba(225,29,72,.26),inset 0 2px 8px rgba(255,255,255,.6);
     transition:transform .2s ease}
