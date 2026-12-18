@@ -29,8 +29,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 218
-        versionName = "1.0.18"
+        versionCode = 219
+        versionName = "1.0.19"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")

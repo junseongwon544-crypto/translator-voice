@@ -13,7 +13,7 @@
   · 스팟 카드: 이름 · 평점/특징 · 추천 포인트 · ⭐ 구글 리뷰 확인 · 🗺️ 지도 열기 (설치 앱 우선 openExternalUrl)
   · 숙소 TOP 5: 💕 커플 · 👨‍👩‍👧 가족 · 🎒 나홀로 · 💰 최저가 가성비 · 정확히 5개 · 가격 유저 통화 병기
     · 🏨 아고다 · 🌐 부킹닷컴 · ✈️ 트립닷컴 · 🗺️ 지도·리뷰
-  · versionCode 218 / versionName 1.0.18 · v218 공지 7개 국어 · 7개 국어 한글 0건
+  · versionCode 219 / versionName 1.0.19 · v218 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v218_interests_and_hotels.py
 """
@@ -95,21 +95,22 @@ print('v218 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 218', vc is not None and int(vc.group(1)) == 218, vc.group(1) if vc else '')
-check('gradle versionName 1.0.18', vn is not None and vn.group(1) == '1.0.18', vn.group(1) if vn else '')
-check('푸터 1.0.18', '<div class="footver">June bee Version 1.0.18</div>' in html)
-check('여행비서 버전 표기 1.0.18', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.18<', html) is not None)
-check('appVersion 7개 국어 = 1.0.18',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.18'[^}]*es:'June bee Version 1\.0\.18'\}", html) is not None)
-check('1.0.18 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.18') == 9, str(html.count('1.0.18')))
+check('gradle versionCode 219', vc is not None and int(vc.group(1)) == 219, vc.group(1) if vc else '')
+check('gradle versionName 1.0.19', vn is not None and vn.group(1) == '1.0.19', vn.group(1) if vn else '')
+check('푸터 1.0.19', '<div class="footver">June bee Version 1.0.19</div>' in html)
+check('여행비서 버전 표기 1.0.19', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.19<', html) is not None)
+check('appVersion 7개 국어 = 1.0.19',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.19'[^}]*es:'June bee Version 1\.0\.19'\}", html) is not None)
+check('1.0.19 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.19') == 9, str(html.count('1.0.19')))
 check('v218 공지 카드 7개 국어', html.count('✨ June bee v218 ') == 7, str(html.count('✨ June bee v218 ')))
 cards = re.findall(r'✨ June bee v218 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v218 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v218 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v218 공지가 각 언어 맨 위(v217 카드보다 앞) · 한국어 안내에 내 취향 스팟·추천 숙소 TOP 5·실시간 구글 검색·아고다·부킹닷컴·트립닷컴',
+check('v218 공지가 각 언어 v219 카드 바로 뒤(v217 카드보다 앞) · 한국어 안내에 내 취향 스팟·추천 숙소 TOP 5·실시간 구글 검색·아고다·부킹닷컴·트립닷컴',
       html.find('✨ June bee v218 ') < html.find('✨ June bee v217 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v218 " % lg) in html for lg in ['ko'] + NONKO)
+      and html.count('✨ June bee v218 ') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v219 " % lg) in html for lg in ['ko'] + NONKO)
       and len(cards) == 7 and all(k in cards[0] for k in ['내 취향 스팟', '추천 숙소 TOP 5', '실시간 구글 검색', '아고다', '부킹닷컴', '트립닷컴']))
 check('v218 공지 비한국어에 taste spots/hotels/Google Search/Agoda/Booking/Trip 문구', all(
       any(k in cards[i] for k in ks) for i, ks in [(1, ['taste spots', 'Top 5 hotels', 'Google Search', 'Agoda', 'Booking', 'Trip']),
