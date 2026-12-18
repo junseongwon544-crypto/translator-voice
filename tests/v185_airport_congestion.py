@@ -179,11 +179,15 @@ main = open(os.path.join(JAVA, 'MainActivity.kt'), encoding='utf-8').read()
 lay = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'layout', 'dialog_widget_mini_translate.xml'), encoding='utf-8').read()
 strs = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml'), encoding='utf-8').read()
 
-check('⇄ 버튼 id', 'miniSwapBtn' in lay and 'miniSwapBtn' in mini)
-check('언어 칸 클릭', 'srcLangView.setOnClickListener' in mini and 'tgtLangView.setOnClickListener' in mini)
+# v208: 위쪽 언어 선택 줄(🇰🇷 한국어 ▾ ⇄ 🇺🇸 영어 ▾)은 없애고, 아래 🎤 언어 버튼을 꾹~ 누르면 언어를 고른다
+check('위 언어 줄 제거(v208)', 'miniSrcLang' not in lay and 'miniSwapBtn' not in lay and 'miniTgtLang' not in lay
+      and 'srcLangView' not in mini and 'tgtLangView' not in mini and 'swapBtn' not in mini)
+check('꾹 누르면 언어 고르기', 'leftBtn.setOnLongClickListener' in mini and 'rightBtn.setOnLongClickListener' in mini
+      and 'openLangPicker("left")' in mini and 'openLangPicker("right")' in mini)
 check('언어 목록(40개)', mini.count(' to "🇰🇷 한국어"') == 1 and mini.count(' to "') >= 30)
 check('언어 고르기 창', 'openLangPicker' in mini and 'AlertDialog' in mini)
-check('맞바꾸기', 'fun swapLangs()' in mini)
+check('진동 + 길게 누르기 안내', 'performHapticFeedback' in mini and 'widget_mini_longpress_hint' in mini
+      and 'widget_mini_longpress_hint' in strs)
 check('🎤 버튼 글자 즉시', 'leftBtn.text = "🎤 "' in mini and 'paintLangLabels' in mini)
 check('위젯 prefs 저장', 'QuickTranslateWidget.saveMiniLangs' in mini)
 check('prefs 함수', 'fun saveMiniLangs(' in widg and 'fun widgetLangsJson(' in widg)

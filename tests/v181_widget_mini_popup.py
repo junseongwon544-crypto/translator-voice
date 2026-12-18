@@ -159,8 +159,8 @@ check('theme_outside_close', 'android:windowCloseOnTouchOutside' in THEMES, '바
 
 check('mini_xml', os.path.exists(MINI_XML_PATH), 'dialog_widget_mini_translate.xml')
 check('mini_xml_ids', all(('id="@+id/%s"' % i) in MINI_XML for i in
-      ['miniTitle', 'miniCloseBtn', 'miniStatus', 'miniSrcLang', 'miniSrcText',
-       'miniTgtLang', 'miniTgtText', 'miniLeftBtn', 'miniRightBtn']), '카드 안 모든 요소')
+      ['miniTitle', 'miniCloseBtn', 'miniStatus', 'miniSrcText',
+       'miniTgtText', 'miniLeftBtn', 'miniRightBtn', 'miniLangHint']), '카드 안 모든 요소 (v208: 위 언어 줄 대신 miniLangHint)')
 check('mini_xml_order', MINI_XML.find('miniSrcText') < MINI_XML.find('miniTgtText')
       < MINI_XML.find('miniLeftBtn') < MINI_XML.find('miniRightBtn'), '원문 → 번역문 → 언어 버튼')
 check('mini_xml_bg', '@drawable/widget_mini_bg' in MINI_XML, '둥근 흰 카드 바탕')

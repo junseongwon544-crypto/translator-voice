@@ -63,74 +63,13 @@
             android:maxLines="2"
             android:ellipsize="end" />
 
-        <!-- v185: 🇰🇷 한국어 ▾ | ⇄ | 🇺🇸 영어 ▾ — 카드 안에서 바로 언어를 바꾼다 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/miniSrcLang"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/widget_mini_btn_idle"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:minHeight="34dp"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp"
-                android:text="@string/widget_quick_src_tag"
-                android:textColor="#16181D"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end" />
-
-            <TextView
-                android:id="@+id/miniSwapBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="6dp"
-                android:layout_marginRight="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:minWidth="38dp"
-                android:minHeight="34dp"
-                android:text="⇄"
-                android:textColor="#1B4FD8"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/miniTgtLang"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/widget_mini_btn_idle"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:minHeight="34dp"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp"
-                android:text="@string/widget_quick_tgt_tag"
-                android:textColor="#1B4FD8"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end" />
-        </LinearLayout>
-
+        <!-- v208: 위쪽 언어 선택 줄(🇰🇷 한국어 ▾ ⇄ 🇺🇸 영어 ▾)을 없앴다 —
+             아래 🎤 언어 버튼을 꾹~ 누르면 그 버튼의 언어를 바꾼다 -->
         <TextView
             android:id="@+id/miniSrcText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="10dp"
             android:text="@string/widget_mini_src_ph"
             android:textColor="#16181D"
             android:textSize="23sp"
@@ -159,6 +98,7 @@
             android:maxLines="4"
             android:ellipsize="end" />
 
+        <!-- v208: 🎤 언어 버튼 — 짧게 탭 = 듣기 시작 · 꾹~ 누르기 = 그 버튼의 언어 바꾸기 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -180,7 +120,8 @@
                 android:ellipsize="end"
                 android:background="@drawable/widget_mini_btn_idle"
                 android:clickable="true"
-                android:focusable="true" />
+                android:focusable="true"
+                android:longClickable="true" />
 
             <TextView
                 android:id="@+id/miniRightBtn"
@@ -198,8 +139,22 @@
                 android:ellipsize="end"
                 android:background="@drawable/widget_mini_btn_idle"
                 android:clickable="true"
-                android:focusable="true" />
+                android:focusable="true"
+                android:longClickable="true" />
         </LinearLayout>
+
+        <!-- v208: 꾹~ 누르면 언어가 바뀐다는 아주 작은 안내 -->
+        <TextView
+            android:id="@+id/miniLangHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/widget_mini_longpress_hint"
+            android:textColor="#9AA0A8"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <!-- v185: 아래 파란 버튼 — 미니 팝업을 닫고 메인 앱의 📸 카메라 번역으로 바로 간다 -->
         <TextView

@@ -15,6 +15,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import android.widget.TextView
 import org.json.JSONArray
@@ -45,19 +46,20 @@ import java.util.concurrent.Executors
  *   · ✕ 닫기 / 바깥 터치 / 뒤로 가기 → 바로 바탕화면으로 돌아간다
  *   · 번역이 끝나면 QuickTranslateWidget.saveRecent() 로 위젯 카드의
  *     최근 한국어/영어 텍스트도 함께 업데이트한다
+ *
+ *   · v208(2026-12-18 준 요청): 위쪽 🇰🇷 한국어 ▾ ⇄ 🇺🇸 영어 ▾ 언어 선택 줄은 없앤다.
+ *     대신 아래 🎤 언어 버튼을 **꾹~ 누르면**(setOnLongClickListener) 그 버튼의 언어 목록이 뜨고,
+ *     고르면 버튼 국기·이름과 번역 방향이 바로 바뀐다(짧게 탭은 그대로 그 언어로 듣기).
  */
 class WidgetMiniTranslateActivity : Activity() {
 
     private lateinit var titleView: TextView
     private lateinit var closeBtn: TextView
     private lateinit var statusView: TextView
-    private lateinit var srcLangView: TextView
     private lateinit var srcView: TextView
-    private lateinit var tgtLangView: TextView
     private lateinit var tgtView: TextView
     private lateinit var leftBtn: TextView
     private lateinit var rightBtn: TextView
-    private lateinit var swapBtn: TextView
     private lateinit var camBtn: TextView
 
     private var leftLabel = QuickTranslateWidget.DEFAULT_LEFT
@@ -107,13 +109,10 @@ class WidgetMiniTranslateActivity : Activity() {
         titleView = findViewById(R.id.miniTitle)
         closeBtn = findViewById(R.id.miniCloseBtn)
         statusView = findViewById(R.id.miniStatus)
-        srcLangView = findViewById(R.id.miniSrcLang)
         srcView = findViewById(R.id.miniSrcText)
-        tgtLangView = findViewById(R.id.miniTgtLang)
         tgtView = findViewById(R.id.miniTgtText)
         leftBtn = findViewById(R.id.miniLeftBtn)
         rightBtn = findViewById(R.id.miniRightBtn)
-        swapBtn = findViewById(R.id.miniSwapBtn)
         camBtn = findViewById(R.id.miniCamBtn)
 
         leftLabel = QuickTranslateWidget.leftLabel(this)
@@ -124,12 +123,20 @@ class WidgetMiniTranslateActivity : Activity() {
         paintLangLabels()
 
         closeBtn.setOnClickListener { finish() }
+        // v208: 짧게 탭 = 그 버튼 언어로 듣기 시작 (기존과 같다)
         leftBtn.setOnClickListener { startListening("left") }
         rightBtn.setOnClickListener { startListening("right") }
-        // v185: 카드 안에서 바로 언어 바꾸기 — 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 눌러 고르고 ⇄ 로 맞바꾼다
-        srcLangView.setOnClickListener { openLangPicker(if (listeningSide == "right") "right" else "left") }  // 위쪽 칸 = 지금 듣는 언어
-        tgtLangView.setOnClickListener { openLangPicker(if (listeningSide == "right") "left" else "right") }   // 아래 칸 = 번역될 언어
-        swapBtn.setOnClickListener { swapLangs() }
+        // v208: 꾹~ 누르기 = 그 버튼의 언어 고르기 (진동 살짝 → 고르면 국기·이름·번역 방향이 바로 바뀐다)
+        leftBtn.setOnLongClickListener { v ->
+            try { v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } catch (e: Exception) { }
+            openLangPicker("left")
+            true
+        }
+        rightBtn.setOnLongClickListener { v ->
+            try { v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } catch (e: Exception) { }
+            openLangPicker("right")
+            true
+        }
         // v185: 아래 파란 버튼 — 이 팝업을 닫고 메인 앱의 📸 카메라 번역을 바로 연다
         camBtn.setOnClickListener { openCameraTranslate() }
 
@@ -168,28 +175,33 @@ class WidgetMiniTranslateActivity : Activity() {
     }
 
     // ------------------------------------------------------------------
-    // v185 언어 바꾸기 — 미니 팝업 안에서 바로 (앱을 열지 않고)
-    //   · 🇰🇷 한국어 ▾ / 🇺🇸 영어 ▾ 를 누르면 언어 목록이 뜬다
-    //   · 가운데 ⇄ 는 두 언어를 맞바꾼다
+    // v208 언어 바꾸기 — 미니 팝업 안에서 바로 (앱을 열지 않고)
+    //   · 아래 🎤 언어 버튼을 꾹~ 누르면 그 버튼의 언어 목록이 뜬다 (지금 언어에 체크)
+    //   · 고르면 버튼 국기·이름과 번역 방향이 바로 바뀐다
     //   · 고른 언어는 위젯과 같은 SharedPreferences(jb_widget_prefs)에 그대로 적어
     //     위젯 카드·메인 앱이 같은 언어를 본다 (QuickTranslateWidget.saveMiniLangs)
     // ------------------------------------------------------------------
     private fun paintLangLabels() {
-        try { leftBtn.text = "🎤 " + leftLabel } catch (e: Exception) { }
-        try { rightBtn.text = "🎤 " + rightLabel } catch (e: Exception) { }
-        val speak = if (listeningSide == "right") rightLabel else leftLabel
-        val to = if (listeningSide == "right") leftLabel else rightLabel
-        try { srcLangView.text = speak + " ▾" } catch (e: Exception) { }
-        try { tgtLangView.text = to + " ▾" } catch (e: Exception) { }
+        try { leftBtn.text = "🎤 " + leftLabel + " ▾" } catch (e: Exception) { }
+        try { rightBtn.text = "🎤 " + rightLabel + " ▾" } catch (e: Exception) { }
+        // 꾹~ 누르면 언어가 바뀐다는 것을 접근성 설명에도 적어 둔다
+        try {
+            val hint = getString(R.string.widget_mini_longpress_hint)
+            leftBtn.contentDescription = leftLabel + " · " + hint
+            rightBtn.contentDescription = rightLabel + " · " + hint
+        } catch (e: Exception) { }
     }
 
     private fun openLangPicker(side: String) {
         val labels = Array(MINI_LANGS.size) { MINI_LANGS[it].second }
+        val cur = if (side == "right") rightCode else leftCode
+        val checked = MINI_LANGS.indexOfFirst { it.first == cur }.let { if (it < 0) 0 else it }
         try {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.widget_mini_pick_lang))
-                .setItems(labels) { _, which ->
-                    if (which < 0 || which >= MINI_LANGS.size) return@setItems
+                .setSingleChoiceItems(labels, checked) { dialog, which ->
+                    try { dialog.dismiss() } catch (e: Exception) { }
+                    if (which < 0 || which >= MINI_LANGS.size) return@setSingleChoiceItems
                     val pick = MINI_LANGS[which]
                     applyLang(side, pick.first, pick.second)
                 }
@@ -214,18 +226,6 @@ class WidgetMiniTranslateActivity : Activity() {
         try { QuickTranslateWidget.saveMiniLangs(applicationContext, leftLabel, rightLabel, leftCode, rightCode) } catch (e: Exception) { }
         paintLangLabels()
         startListening(side)
-    }
-
-    private fun swapLangs() {
-        val lc = leftCode
-        val ll = leftLabel
-        leftCode = rightCode
-        leftLabel = rightLabel
-        rightCode = lc
-        rightLabel = ll
-        try { QuickTranslateWidget.saveMiniLangs(applicationContext, leftLabel, rightLabel, leftCode, rightCode) } catch (e: Exception) { }
-        paintLangLabels()
-        startListening(listeningSide)
     }
 
     // ------------------------------------------------------------------
