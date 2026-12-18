@@ -203,8 +203,9 @@ check('js_ap_ai', 'callAiProvider(v163ApPrompt()' in HUB and 'resizePhoto(' in H
 check('js_repaint', 'v163WeatherRepaint' in HUB and 'v163TipRepaint' in HUB and 'v163AirportRepaint' in HUB,
       '언어를 바꾸면 다시 그린다')
 check('js_apply_hook', "'v163WeatherRepaint'" in APPLY and "'v163AirportRepaint'" in APPLY, 'applier 가 부른다')
-for bid in ['hubWeatherBtn', 'hubTipBtn', 'hubChatBtn']:
-    check('js_apply_' + bid, ("txt('%s'" % bid) in APPLY, bid + ' 글자도 7개 국어')
+# v210: 맨 아래 줄은 아이콘만 보이는 단추라 글자 대신 title · aria-label 을 7개 국어로 바꾼다
+for bid, key in [('hubWeatherBtn', 'hubWeatherBtnTitle'), ('hubTipBtn', 'hubTipBtnTitle'), ('hubChatBtn', 'hubChatBtnTitle')]:
+    check('js_apply_' + bid, (("tip('%s', '%s'" % (bid, key)) in APPLY), bid + ' 이름도 7개 국어')
 check('js_apply_hubAirportBtn', "sub('hubAirportBtn', '.hubline1'" in APPLY
       and "sub('hubAirportBtn', '.hubline2'" in APPLY, 'hubAirportBtn 두 줄 모두 7개 국어')
 

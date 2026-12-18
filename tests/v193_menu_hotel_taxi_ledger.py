@@ -178,15 +178,16 @@ check('영수증 사진은 메뉴판 해상도(800px)로', 'aiPhotoResizeOpts(tr
 check('더 작게 한 번 더 (OOM 방지)', 'maxDim:640' in V186_TAIL)
 check('영수증 읽는 동안 초록 링', "aiRingShow('v186RcpRing')" in V186_TAIL and "aiRingDone('v186RcpRing')" in V186_TAIL)
 check('못 읽으면 다시 사진 안내', "v193RetryShow('v186RcpRetry'" in V186_TAIL)
-check('한 번에 흐름 4칸', 'id="v193FlowBar"' in html
-      and all(('id="%s"' % i) in html for i in ['v193FlowMenu', 'v193FlowRcp', 'v193FlowExpense', 'v193FlowRipoff']))
+# v210: ①메뉴 ②영수증 ③지출 ④판정 알약 줄은 바가지 판독기 화면에서 없앴다 (배선 함수는 그대로)
+check('v210 한 번에 흐름 알약 줄 제거', 'id="v193FlowBar"' not in html
+      and 'function v193FlowPaint(' in html)
 ORC = func_src(html, 'v193OpenReceiptCheck')
 check('openReceiptCheck — 바가지 창 + 주문·영수증 탭 + 카메라', 'ripoffOpen' in ORC
       and "v186Tab('check')" in ORC
       and ("v186RcpCamBtn" in ORC or "jbCamArm('receipt')" in ORC))
 check('카메라는 손누름 흐름 안에서 바로 (setTimeout 미룸 없음)', 'setTimeout(function' not in ORC)
 check('지출 장부에 같은 영수증 중복 방지', 'v193LedgerDup(amount, cur' in html)
-check('지출 보기 · 판정 탭 연결', 'v193FlowExpense' in html and 'v193FlowRipoff' in html)
+check('지출 보기 · 판정 탭 배선 유지', 'v193FlowExpense' in html and 'v193FlowRipoff' in html)
 
 # ======================================================================
 # ⑤ 지출 장부 날짜별 묶음

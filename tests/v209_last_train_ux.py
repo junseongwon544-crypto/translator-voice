@@ -22,6 +22,7 @@
 
   python3 tests/v209_last_train_ux.py [index.html 경로]
 """
+import datetime as _DT
 import html as _H
 import json
 import os
@@ -138,16 +139,16 @@ print('v209 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 209', vc is not None and int(vc.group(1)) == 209, vc.group(1) if vc else '')
-check('gradle versionName 1.0.9', vn is not None and vn.group(1) == '1.0.9', vn.group(1) if vn else '')
-check('푸터 1.0.9', '<div class="footver">June bee Version 1.0.9</div>' in html)
-check('여행비서 버전 표기 1.0.9', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.9<', html) is not None)
-check('appVersion 7개 국어 = 1.0.9',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.9'[^}]*es:'June bee Version 1\.0\.9'\}", html) is not None)
-check('1.0.8 잔존 0', '1.0.8' not in html)
+check('gradle versionCode 210', vc is not None and int(vc.group(1)) == 210, vc.group(1) if vc else '')
+check('gradle versionName 1.0.10', vn is not None and vn.group(1) == '1.0.10', vn.group(1) if vn else '')
+check('푸터 1.0.10', '<div class="footver">June bee Version 1.0.10</div>' in html)
+check('여행비서 버전 표기 1.0.10', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.10<', html) is not None)
+check('appVersion 7개 국어 = 1.0.10',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.10'[^}]*es:'June bee Version 1\.0\.10'\}", html) is not None)
+check('1.0.8·1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v209 공지 카드 7개 국어', html.count('✨ June bee v209') == 7, str(html.count('✨ June bee v209')))
-check('v208·v207·v206·v205 공지 카드 유지 7개 국어',
-      all(html.count('✨ June bee v20%d' % n) == 7 for n in (5, 6, 7, 8)))
+check('v210·v208·v207·v206·v205 공지 카드 유지 7개 국어',
+      all(html.count('✨ June bee ' + v) == 7 for v in ('v205', 'v206', 'v207', 'v208', 'v210')))
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
@@ -186,7 +187,7 @@ for k in V209_KEYS:
             bad.append('%s.%s=%s' % (k, L, m.group(1)[:16]))
 check('v209 키 7개 국어 완비 · 비한국어 한국어 0건', not bad, str(bad[:5]))
 for k in ['v209SigGreen', 'v209SigYellow', 'v209SigRed', 'v209SigInter', 'v209SigTimetable',
-          'v209GoRoute', 'v209NightRoute', 'v209MapFind', 'v209MapOk', 'v209DetailShow', 'v209DetailHide',
+          'v209NightRoute', 'v210NightHint', 'v209MapFind', 'v209MapOk', 'v209DetailShow', 'v209DetailHide',
           'v209SosLocHead', 'v209SosCopyLoc', 'v209SosCopyAll', 'v209TaxiShow', 'v209DestBigLab', 'v209OriginBigLab']:
     check('사전 키 ' + k, k in D)
 
@@ -250,24 +251,29 @@ check('js ltApplyLang — 큰 배지 라벨 키', "txt('ltDestBigLab', 'v209Dest
       and "txt('ltOriginBigLab', 'v209OriginBigLab'" in func_src(LT_JS, 'ltApplyLang'))
 
 # ======================================================================
-# ⑤ 🧭 경로 · 🌙 밤 11시 막차 버튼 (출발지 바로 아래)
+# ⑤ 🌙 막차 노선 버튼 하나 (출발지 바로 아래) — v210 에서 🧭 일반 경로 버튼 제거 · 마지막(막차) 출발 규격
 # ======================================================================
-print('\n[⑤ 🧭 경로 · 🌙 밤 11시 막차 버튼]')
+print('\n[⑤ 🌙 막차 노선 버튼 · 마지막(막차) 출발]')
 check('mk 출발지 카드 바로 아래 #ltQuickBox', LT_MK.find('id="ltOriginCard"') < LT_MK.find('id="ltQuickBox"') < LT_MK.find('id="ltDetails"'))
-check('mk 🧭 경로 · 🌙 밤 11시 막차 버튼 글자', 'id="ltGoRouteBtn"' in LT_MK and 'id="ltNightBtn"' in LT_MK
-      and '🧭 구글 지도로 경로 검색' in LT_MK and '🌙 밤 11시 막차 노선 보기' in LT_MK)
-check('js ltOpenQuickRoute = ltRouteUrl(all) (travelmode=transit)', "ltRouteUrl('all')" in func_src(V209_JS, 'ltOpenQuickRoute')
-      and 'v163Open' in func_src(V209_JS, 'ltOpenQuickRoute'))
+check('mk 🌙 막차 노선 버튼 하나만 (🧭 일반 경로 버튼 없음)', 'id="ltNightBtn"' in LT_MK
+      and '🌙 막차 노선 보기' in LT_MK and 'id="ltGoRouteBtn"' not in LT_MK and '🧭 구글 지도로 경로 검색' not in LT_MK)
+check('mk 🌙 버튼 아래 안내 한 줄 (#ltNightHint)', 'id="ltNightHint"' in LT_MK and 'ltnighthint' in LT_MK)
+check('js ltOpenQuickRoute 제거', ('function ltOpenQuickRoute(' not in V209_JS)
+      and "v168El('ltGoRouteBtn')" not in LT_JS)
 check('js ltOpenNightRoute = ltNightRouteUrl', 'ltNightRouteUrl()' in func_src(V209_JS, 'ltOpenNightRoute'))
-check('js ltNightRouteUrl — 23:00 출발 기준 data=…6e0!7e2!8j<epoch>!3e3', "data=!4m6!4m5!2m3!6e0!7e2!8j" in func_src(V209_JS, 'ltNightRouteUrl')
-      and "!3e3" in func_src(V209_JS, 'ltNightRouteUrl') and 'ltEpochTodayAt(tz, 23, 0)' in func_src(V209_JS, 'ltNightRouteUrl'))
-check('js ltEpochTodayAt — 도시 시간대 오프셋 보정', 'timeZone:tz' in func_src(V209_JS, 'ltEpochTodayAt')
+check('js ltNightRouteUrl — data=!4m10!4m9!2m7!5e0!5e1!5e2!5e3!6e2!7e2!8j<sec>!3e3',
+      "data=!4m10!4m9!2m7!5e0!5e1!5e2!5e3!6e2!7e2!8j" in func_src(V209_JS, 'ltNightRouteUrl')
+      and "!3e3" in func_src(V209_JS, 'ltNightRouteUrl') and 'ltNightWallSec(tz)' in func_src(V209_JS, 'ltNightRouteUrl'))
+check('js ltNightWallSec — 현지 날짜·23:00 을 UTC 로 읽은 초', 'timeZone:tz' in func_src(V209_JS, 'ltNightWallSec')
+      and 'Date.UTC(y, mo - 1, d, 23, 0, 0)' in func_src(V209_JS, 'ltNightWallSec')
+      and 'getMonth() + 1' in func_src(V209_JS, 'ltNightWallSec'))
+check('js ltEpochTodayAt — 도시 시간대 오프셋 보정(알림·실제 epoch 용)', 'timeZone:tz' in func_src(V209_JS, 'ltEpochTodayAt')
       and 'getMonth() + 1' in func_src(V209_JS, 'ltEpochTodayAt'))
-check('wire 🧭 경로 · 🌙 막차 버튼', "v168El('ltGoRouteBtn')" in func_src(LT_JS, 'ltWire')
-      and "v168El('ltNightBtn')" in func_src(LT_JS, 'ltWire'))
-check('js ltApplyLang — 경로 · 밤 11시 버튼 키', "txt('ltGoRouteBtn', 'v209GoRoute'" in func_src(LT_JS, 'ltApplyLang')
-      and "txt('ltNightBtn', 'v209NightRoute'" in func_src(LT_JS, 'ltApplyLang'))
-check('css 경로·야간 버튼', '#ltQuickBox{' in CSS and '.ltquickbtn{' in CSS and '.ltnightbtn{' in CSS)
+check('wire 🌙 막차 버튼', "v168El('ltNightBtn')" in func_src(LT_JS, 'ltWire'))
+check('js ltApplyLang — 막차 버튼 · 안내 키', "txt('ltNightBtn', 'v209NightRoute'" in func_src(LT_JS, 'ltApplyLang')
+      and "txt('ltNightHint', 'v210NightHint'" in func_src(LT_JS, 'ltApplyLang'))
+check('css 경로·야간 버튼', '#ltQuickBox{' in CSS and '.ltquickbtn{' in CSS and '.ltnightbtn{' in CSS
+      and '.ltnighthint{' in CSS)
 
 # ======================================================================
 # ⑥ 📂 상세 정보 기본 접힘
@@ -370,14 +376,16 @@ check('mk 여행 준비 4개 항목 · --i 0..3 · PRO 배지 4개', all(('--i:%
 check('mk 여행 준비 4개 순서 = 전자입국 · 숙소·항공권 · 여권 · 숙소 막차',
       PREP_PANEL.find('id="hubEntryBtn"') < PREP_PANEL.find('id="hubStayBtn"')
       < PREP_PANEL.find('id="hubVaultBtn"') < PREP_PANEL.find('id="hubLastTrainBtn"'))
-check('css 원형 아이콘 허브 (나란히 2칸 · 96px 둥근 아이콘)', '#v205FolderHub{display:grid;grid-template-columns:1fr 1fr' in CSS
+# v210: 원형 허브는 🌤️ 3칸(레스토랑 · 여행 준비 · 공항 혼잡도)으로 늘었다
+check('css 원형 아이콘 허브 (3칸 · 96px 둥근 아이콘)', '#v205FolderHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in CSS
       and 'width:96px;height:96px' in CSS and 'border-radius:999px' in CSS and 'font-size:48px' in CSS)
 check('css 접시 살짝 회전 @keyframes v209PlateTurn', '@keyframes v209PlateTurn' in CSS and 'rotate(26deg)' in CSS
       and '#v205RestFolder.open .v205rficon{animation:v209PlateTurn' in CSS)
 check('css 캐리어 살짝 흔들림 @keyframes v209BagWiggle', '@keyframes v209BagWiggle' in CSS and 'rotate(-13deg)' in CSS
       and '#v205PrepFolder.open .v205pficon{animation:v209BagWiggle' in CSS)
-check('css 세로 목록 펼침 — #v205RestPanel.open,#v205PrepPanel.open', '#v205RestPanel,#v205PrepPanel{max-height:0;overflow:hidden' in CSS
-      and '#v205RestPanel.open,#v205PrepPanel.open{max-height:620px' in CSS)
+check('css 세로 목록 펼침 — #v205RestPanel.open,#v205PrepPanel.open (+ v210 #v210AirPanel)',
+      '#v205RestPanel,#v205PrepPanel,#v210AirPanel{max-height:0;overflow:hidden' in CSS
+      and '#v205RestPanel.open,#v205PrepPanel.open,#v210AirPanel.open{max-height:620px' in CSS)
 check('css 위→아래로 톡톡 튀어나오기 @keyframes v209PopDown + stagger', '@keyframes v209PopDown' in CSS
       and 'translateY(-16px) scale(.35)' in CSS and 'animation-delay:calc(var(--i,0) * 85ms)' in CSS)
 check('css 라벨 스르륵 번역:translateX(-18px) + opacity (stagger +140ms)', '@keyframes v209LabelSlide' in CSS
@@ -424,7 +432,7 @@ function mkEl(id){
  'ltAlarmNote','ltHint','ltTitle','ltCloseTop','ltCloseBtn','hubLastTrainBtn','toast',
  // v209 새 요소
  'ltSignal','ltSignalTx','ltSignalTimetableBtn','ltDestBigName','ltOriginBigName','ltDestBigLab','ltOriginBigLab',
- 'ltGoRouteBtn','ltNightBtn','ltDestMapBtn','ltOriginMapBtn','ltDetails','ltDetailLabel','ltDetailToggle',
+ 'ltGoRouteBtn','ltNightBtn','ltNightHint','ltDestMapBtn','ltOriginMapBtn','ltDetails','ltDetailLabel','ltDetailToggle',
  'ltMapModal','ltMapTitle','ltMapInput','ltMapSearchBtn','ltMapResults','ltMapBox','ltMapMsg','ltMapPick',
  'ltMapOkBtn','ltMapCancelBtn','ltMapCloseTop','ltDestSearchBtn','ltDestInput','ltDestFindRow','ltDestAutoBtn',
  'ltDestPickBtn','ltDestInfo','ltDestTag','ltDestHead','ltOriginHead','ltTransitHead','ltDestCard','ltOriginCard',
@@ -518,13 +526,11 @@ t('sig_inter_tb_hidden', __els.ltSignalTimetableBtn.hidden);
 ltCc = 'KR';
 t('night_url', ltNightRouteUrl(1700000000));
 t('night_url_today', ltNightRouteUrl());
+t('night_sec', ltNightWallSec('Asia/Seoul'));
 t('epoch_today', ltEpochTodayAt('Asia/Seoul', 23, 0));
 __opened = '';
 ltOpenNightRoute();
 t('night_opened', __opened);
-__opened = '';
-ltOpenQuickRoute();
-t('quick_opened', __opened);
 
 /* ---- 🗺️ 지도 팝업 → 검색 결과 → ✓ 확인(도착지) ---- */
 ltDestMode = 'auto'; ltManualDest = null; ltDestMsg = '';
@@ -573,7 +579,7 @@ ltState = { distM:104000, kind:'inter', trainMin:92, coachMin:119, subMin:400, b
             origin:__origin, dest:{ lat:14.3531, lon:100.5681, name:'Sunday Ayothaya Hotel' }, place:'Ayutthaya' };
 ltKindKey = '';
 var HANG = /[가-힣]/;
-var NEW_IDS = ['ltSignalTx','ltDestBigLab','ltOriginBigLab','ltDestMapBtn','ltOriginMapBtn','ltGoRouteBtn','ltNightBtn',
+var NEW_IDS = ['ltSignalTx','ltDestBigLab','ltOriginBigLab','ltDestMapBtn','ltOriginMapBtn','ltNightBtn','ltNightHint',
                'ltSignalTimetableBtn','ltDetailLabel','ltDestHead','ltOriginHead','ltHint','ltTitle','ltDestAutoBtn',
                'ltDestPickBtn','ltOriginHereBtn','ltOriginPickBtn','ltDestBigName','ltOriginBigName','ltTravel'];
 function snapNew(){
@@ -640,13 +646,19 @@ check('run 장거리 신호등 — 🚆 다른 도시 (약 104km) + 시간표 �
       and '다른 도시 장거리 이동' in str(res.get('sig_inter_tx')) and '104km' in str(res.get('sig_inter_tx'))
       and res.get('sig_inter_tb_hidden') is False, res.get('sig_inter_tx'))
 nu = str(res.get('night_url') or '')
-check('run 🌙 밤 11시 링크 — data=!…6e0!7e2!8j<epoch>!3e3 · 좌표', nu.startswith('https://www.google.com/maps/dir/35.86170,128.61000/35.17960,129.07560/data=!4m6!4m5!2m3!6e0!7e2!8j1700000000!3e3'), nu[:110])
-check('run 🌙 밤 11시 링크 오늘 — epoch 정수 · 23시 기준', re.search(r'!8j\d{10}!3e3$', str(res.get('night_url_today'))) is not None
-      and int(res.get('epoch_today') or 0) > 1766000000, str(res.get('epoch_today')))
-check('run ltOpenNightRoute 열림', '6e0!7e2' in str(res.get('night_opened')) and '!3e3' in str(res.get('night_opened')))
-check('run 🧭 경로 검색 — travelmode=transit · transit_mode 없음', 'travelmode=transit' in str(res.get('quick_opened'))
-      and 'transit_mode' not in str(res.get('quick_opened')) and 'origin=35.86170,128.61000' in str(res.get('quick_opened')),
-      str(res.get('quick_opened'))[:90])
+check('run 🌙 막차 링크 — data=!4m10!4m9!2m7!5e0!5e1!5e2!5e3!6e2!7e2!8j<sec>!3e3 · 좌표',
+      nu.startswith('https://www.google.com/maps/dir/35.86170,128.61000/35.17960,129.07560/'
+                    'data=!4m10!4m9!2m7!5e0!5e1!5e2!5e3!6e2!7e2!8j1700000000!3e3'), nu[:150])
+check('run 🌙 막차 링크 오늘 — 23:00 현지 벽시계(UTC 로 읽은) 초', re.search(r'!8j\d{10}!3e3$', str(res.get('night_url_today'))) is not None
+      and int(res.get('night_sec') or 0) > 1766000000, str(res.get('night_sec')))
+_now = _DT.datetime.now(_DT.timezone.utc) + _DT.timedelta(hours=9)
+_exp = int(_DT.datetime(_now.year, _now.month, _now.day, 23, 0, 0, tzinfo=_DT.timezone.utc).timestamp())
+# quickjs 에는 Intl 이 없어 ltEpochTodayAt 은 폴백(오프셋 0)으로 계산된다 — 여기서는 벽시계 초만 확인한다
+check('run 🌙 막차 초 = 오늘(KST) 23:00 을 UTC 로 읽은 초',
+      int(res.get('night_sec') or 0) == _exp, '%s / wall %s' % (res.get('night_sec'), _exp))
+check('run ltOpenNightRoute 열림 — 마지막(막차) 출발 링크', '6e2!7e2' in str(res.get('night_opened'))
+      and '!4m10!4m9!2m7' in str(res.get('night_opened')) and '!3e3' in str(res.get('night_opened')),
+      str(res.get('night_opened'))[:120])
 check('run 지도 팝업 열림 · 제목 도착지 · 확인 버튼 처음엔 꺼짐', res.get('map_open_hidden') is False
       and res.get('map_target') == 'dest' and '도착지' in str(res.get('map_title')) and res.get('map_ok_disabled0') is True)
 check('run 지도 검색 결과 고르기 → 핀 · 확인 켜짐', 'Sunday Ayothaya Hotel' in str(res.get('map_pick_tx'))

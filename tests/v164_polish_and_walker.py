@@ -199,8 +199,9 @@ check('lit_mic', "lab.textContent = v164T('micHoldLab'" in html
 AP = APPLY
 check('apply_keyRow', "aiKeyRowPaint" in AP and "aiSyncAutoStatus" in AP, 'applier 가 키 상태 줄을 다시 칠한다')
 check('apply_cf_hint', "html('aiCfHint', 'aiCfHintHtml')" in AP, 'Cloudflare 안내문도 사전으로')
-check('apply_hub_short', "txt('hubTipBtn', 'hubTipShort')" in AP and "txt('hubChatBtn', 'hubChatShort')" in AP,
-      'Bento 반칸은 짧은 이름')
+# v210: 맨 아래 줄이 아이콘만 보이는 단추로 바뀌어 이름은 title·aria-label 로 간다
+check('apply_hub_short', "tip('hubTipBtn', 'hubTipBtnTitle')" in AP and "tip('hubChatBtn', 'hubChatBtnTitle')" in AP,
+      '아이콘 단추 이름(title·aria)도 7개 국어')
 check('apply_version', "txt('aiTripVer', 'appVersion')" in AP, '격자 밑 버전 표기')
 check('apply_walker', "'v164WalkPaint'" in AP, '화면 언어가 바뀌면 소녀 캡션도 다시')
 check('settings_not_hidden', "aiConnectOpen(false); return true;" in func_src(html, 'aiShowSettings'),

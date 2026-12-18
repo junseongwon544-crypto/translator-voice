@@ -69,12 +69,16 @@ print('\n[① 마크업]')
 for i in ['ripoffTabs', 'ripoffTabPrice', 'ripoffTabCheck', 'v186TabBadge',
           'ripoffPanePrice', 'ripoffPaneCheck',
           'v186MenuCard', 'v186MenuRows', 'v186MenuEmpty', 'v186MenuTot', 'v186MenuTotTx', 'v186MenuGoBtn',
-          'v186RcpCard', 'v186RcpRows', 'v186RcpEmpty', 'v186RcpCamBtn', 'v186RcpAlbumBtn',
+          'v186RcpCard', 'v186RcpRows',
           'v186RcpCamInput', 'v186RcpAlbumInput', 'v186RcpBusy',
-          'v186CheckBtn', 'v186Result', 'v186Verdict', 'v186Diff', 'v186ResultRows', 'v186AiAns',
+          'v186Result', 'v186Verdict', 'v186Diff', 'v186ResultRows', 'v186AiAns',
           'v186AskDock', 'v186AskToggle', 'v186AskChips', 'v186AskInputRow', 'v186AskInput',
           'v186AskMic', 'v186AskSend', 'v186AskAns']:
     check('id ' + i, ('id="%s"' % i) in MODAL)
+# v210: 영수증 찍기 카드 · 대조하기 · 총주문 내역 · ①②③④ 줄은 화면에서 없앴다 (사진 입력은 hidden input 으로 남긴다)
+for _gone in ['v186RcpShotCard', 'v186RcpCamBtn', 'v186RcpAlbumBtn', 'v186RcpEmpty', 'v186CheckBtn', 'v186TotalBtn', 'v193FlowBar']:
+    check('v210 제거 ' + _gone, ('id="%s"' % _gone) not in MODAL)
+check('사진 입력은 hidden input 으로 남는다', 'id="v186RcpCamInput"' in MODAL and 'id="v186RcpAlbumInput"' in MODAL)
 check('가격 판정 칸이 먼저', MODAL.find('id="ripoffPanePrice"') < MODAL.find('id="ripoffPaneCheck"'))
 check('기존 가격 판정 내용이 그 안에', MODAL.find('id="ripoffPanePrice"') < MODAL.find('id="ripoffHint"') < MODAL.find('id="ripoffPaneCheck"'))
 check('질문 창은 결과 아래·아래 줄 위', MODAL.find('id="v186AskDock"') < MODAL.find('id="ripoffBar"'))
@@ -87,7 +91,7 @@ check('탭 글자', '💸 가격 판정' in MODAL and '🍽️ 주문 메뉴 · 
 print('\n[② CSS]')
 for sel in ['#ripoffTabs', '#ripoffTabs button.on', '#v186TabBadge', '#ripoffPaneCheck',
             '.v186card', '.v186rows li', '.v186bdg', '#v186Verdict', '#v186Diff', '#v186AskDock',
-            '#v186AskToggle', '#v186AskChips button', '#v186AskAns', '#aircAuto', '#v186CheckBtn']:
+            '#v186AskToggle', '#v186AskChips button', '#v186AskAns', '#aircAuto']:
     check('css ' + sel, sel + '{' in CSS or (sel + ' ') in CSS or (sel + '.') in CSS or (sel + ':') in CSS or (sel + '[') in CSS)
 check('칸 숨김 규칙 (탭)', '#ripoffPanePrice[hidden]' in CSS and '#ripoffPaneCheck[hidden]' in CSS)
 check('칸을 display:block 으로 덮지 않음', '#ripoffPanePrice{display:block}' not in CSS and '#ripoffPaneCheck{display:block}' not in CSS)

@@ -108,7 +108,7 @@ print('v202 검사 —', path)
 # ======================================================================
 print('\n[① 판독기 마크업]')
 for i in ['v186MenuFold', 'v186MenuBody', 'v186MenuFoldSum', 'v186MenuCaret',
-          'v186RcpShotCard', 'v186RcpPhotoBox', 'v186RcpPhotoToggle', 'v186RcpPhotoLab',
+          'v186RcpPhotoBox', 'v186RcpPhotoToggle', 'v186RcpPhotoLab',
           'v186RcpPhotoCaret', 'v186RcpImg', 'v186DetailToggle', 'v186DetailLab', 'v186DetailBody',
           'v186RcpCard', 'v186RcpListHead', 'v186Summary', 'v186Verdict', 'v186Diff',
           'v186ResultRows', 'v186AiAns']:
@@ -119,9 +119,10 @@ check('주문한 메뉴 제목이 접기 단추', PANE.find('<button type="butto
 check('제목 단추가 aria-controls 로 본문을 가리킨다', 'aria-controls="v186MenuBody"' in PANE)
 check('주문 카드 본문이 한 덩이 (#v186MenuBody)', PANE.find('id="v186MenuBody"') < PANE.find('id="v186MenuRows"')
       < PANE.find('id="v186MenuEditBtn"'), '목록·합계·단추 전부')
-check('영수증 찍기·앨범이 자기 카드로 (#v186RcpShotCard)', PANE.find('id="v186RcpShotCard"')
-      < PANE.find('id="v186ShotRow"') < PANE.find('id="v186RcpCamBtn"') < PANE.find('id="v186RcpAlbumBtn"')
-      < PANE.find('id="v186CheckBtn"'), '찍기 카드 → 찍기·앨범 단추 → 대조 단추')
+# v210: 영수증 찍기 카드·찍기/앨범 단추·대조 단추는 없애고 사진 입력만 hidden 으로 남긴다
+check('v210 영수증 찍기 카드 제거 · 사진 입력만 남김', 'id="v186RcpShotCard"' not in PANE
+      and 'id="v186RcpCamBtn"' not in PANE and 'id="v186RcpAlbumBtn"' not in PANE
+      and 'id="v186CheckBtn"' not in PANE and 'id="v186RcpCamInput"' in PANE, 'hidden input 유지')
 check('영수증 사진은 접힌 상자 안 (#v186RcpPhotoBox > #v186RcpImg)',
       PANE.find('id="v186RcpPhotoBox"') < PANE.find('id="v186RcpPhotoToggle"') < PANE.find('id="v186RcpImg"'))
 check('사진 단추 aria-expanded=false (기본 접힘)', 'id="v186RcpPhotoToggle" aria-expanded="false"' in PANE)
@@ -131,13 +132,13 @@ check('상세 본문이 금액·품목·AI 답을 감싼다 (#v186DetailBody)',
 check('상세 단추 aria-expanded=false (기본 접힘)', 'id="v186DetailToggle" aria-expanded="false"' in PANE)
 check('요약이 배지보다 먼저 (맨 위)', PANE.find('id="v186Summary"') < PANE.find('id="v186Verdict"'))
 check('대조 결과가 영수증 목록 위로 왔다', PANE.find('id="v186Result"') < PANE.find('id="v186RcpCard"'))
-check('대조 결과가 찍기·앨범·대조 단추 아래', PANE.find('id="v186ShotRow"') < PANE.find('id="v186CheckBtn"')
-      < PANE.find('id="v186Result"'), '단추 영역과 목록 사이')
+check('v210 대조 결과가 주문 카드 아래 · 영수증 품목 위', PANE.find('id="v186MenuCard"') < PANE.find('id="v186Result"')
+      < PANE.find('id="v186RcpCard"'), '주문 → 결과 → 품목')
 check('영수증 품목 카드는 기본 숨김 (#v186RcpCard hidden)', 'id="v186RcpCard" hidden' in PANE)
 check('품목 카드 제목 = 영수증 품목', 'id="v186RcpListHead">영수증 품목<' in PANE)
 check('품목 목록이 결과 아래에 남아 있다', PANE.find('id="v186RcpRows"') > PANE.find('id="v186Result"'))
-check('진행 표시(링·1️⃣2️⃣)는 찍기 카드 안', PANE.find('id="v186RcpRing"') < PANE.find('id="v186CheckBtn"')
-      and PANE.find('id="v186RcpBusy"') < PANE.find('id="v186CheckBtn"'))
+check('v210 진행 표시(링·1️⃣2️⃣)는 품목 카드 아래에서 보인다', PANE.find('id="v186RcpCard"') < PANE.find('id="v186RcpRing"')
+      and PANE.find('id="v186RcpRing"') < PANE.find('id="v186RcpBusy"'))
 
 print('\n[① CSS]')
 check('접기 제목 단추가 단추 모양을 벗는다', '.v186head.v186fold{' in html and 'background:none' in html)

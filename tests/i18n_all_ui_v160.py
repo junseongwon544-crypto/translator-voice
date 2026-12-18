@@ -232,7 +232,6 @@ var IDS_TEXT = [
   ['aiReceiptBtn', '🧾 영수증 사진찍기'],
   ['aiLedgerBtn', '🧾 지출 합산 보기'],
   ['aiRipoffBtn', '💸 바가지 판독기'],
-  ['aiSosBtn', '🆘 긴급 · 대사관 연락처'],
   ['aiClearBtn', '✕ 사진·메뉴 지우기'],
   ['aiSpeakBtn', '🔊 다시 듣기'],
   ['aiStopBtn', '🔇 멈추기'],
