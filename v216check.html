@@ -39,6 +39,7 @@
 <script>
 (function(){
   var ifr = document.getElementById('app');
+  try{ ifr.src = './?v=216&cb=' + Date.now(); }catch(eCb){}
   var logEl = document.getElementById('log');
   function W(){ return ifr.contentWindow; }
   function D(){ return ifr.contentDocument; }
