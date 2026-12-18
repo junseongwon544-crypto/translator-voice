@@ -17,6 +17,8 @@
     <string name="widget_quick_right">🎤 영어</string>
     <!-- v166: ✈️ 공항 · 비행기 — 누르면 공항 혼잡도 · 내 비행기 지연/게이트 창이 열린다 -->
     <string name="widget_quick_airport">✈️ 공항 · 비행기</string>
+    <!-- v202: 위젯 아래 줄 반반 — 📸 카메라 번역 | ✈️ 공항 · 비행기 -->
+    <string name="widget_quick_cam">📸 카메라 번역</string>
     <!-- v181: 위젯 최근 번역 자리 (원문 위 / 번역문 아래) -->
     <string name="widget_quick_src_tag">🇰🇷 한국어</string>
     <string name="widget_quick_tgt_tag">🇺🇸 영어</string>

@@ -95,41 +95,54 @@ print('v197 검사 —', path)
 # ① 영수증만 지출 합산 — 메뉴 💾 저장은 주문만 남긴다
 # ======================================================================
 print('\n[① 영수증만 지출 합산]')
-SAVE = func_src(html, 'v152MenuSave')
-check('v152MenuSave 있음', SAVE != '')
-check('주문은 남긴다 (v186MenuSnapshot)', 'v186MenuSnapshot()' in SAVE)
-check('지출 장부에 넣지 않는다 (L.add 없음)', 'L.add(' not in SAVE and 'jbTripLedger' not in SAVE)
-check('사진첩 지출 카드 저장도 뺐다', 'v158GallerySave' not in SAVE)
-check('안내 문구 — 실제 지출 합산은 영수증',
-      '실제 지출 합산은 영수증을 찍으면 올라가요' in html)
-check('버튼 아래 안내 줄이 보인다', 'id="menuFullSaveHint"' in html
-      and '실제 지출 합산은 🧾 영수증을 찍으면 올라가요' in html)
-check('버튼은 주문 내역 저장으로 바뀐다', "saveOrder:'💾 주문 내역 저장'" in html)
+# v202: 💾 저장 단추는 없어졌다 — ✅ 주문하기 / ➕ 추가주문이 주문을 남긴다 (지출에는 넣지 않는다)
+ORDER = func_src(html, 'menuFullOrder')
+COMMIT = func_src(html, 'v202OrderCommit')
+SNAP = func_src(html, 'v186MenuSnapshot')
+check('✅ 주문하기가 주문을 남긴다', ORDER != '' and 'v202OrderCommit()' in ORDER)
+check('주문 저장이 한 곳(v202OrderCommit)으로 모였다', COMMIT != '' and 'v186MenuSnapshot()' in COMMIT)
+check('지출 장부에 넣지 않는다 (L.add 없음)',
+      'L.add(' not in COMMIT and 'jbTripLedger' not in COMMIT and 'L.add(' not in SNAP)
+check('사진첩 지출 카드 저장도 없다', 'v158GallerySave' not in COMMIT)
+check('💾 저장 바는 완전히 없어졌다', 'menuFullSaveWrap' not in html and 'menuFullSaveBtn' not in html
+      and 'menuFullSaveHint' not in html)
 check('영수증 자동 저장은 그대로 단일 창구', 'v186AutoReceipt' in BLK
       and "from:'receipt'" in BLK)
 
-# quickjs — v152MenuSave 실행: ledger.add 0번, jbOrderMenu.save 1번
+# quickjs — v186MenuSnapshot 실행: ledger.add 0번, jbOrderMenu.save 1번
 ctx = quickjs.Context()
 ctx.eval("""
 var window = { jbTripLedger: { add:function(){ ledgerAdds++; return true; }, load:function(){ return []; } } };
 var ledgerAdds = 0;
-var snaps = 0, toasts = [];
-function v186MenuSnapshot(){ snaps++; return { ok:true }; }
-function toast(m){ toasts.push(String(m)); }
-function mfuTxt(k){ return k === 'saveNeed' ? '먼저 메뉴를 체크해 주세요'
-  : (k === 'saveOrderDone' ? '💾 주문 내역을 저장했어요 · 실제 지출 합산은 영수증을 찍으면 올라가요' : k); }
-function mcCal(){ return { ok:true, local:'฿300', homeLine:'약 11,000원' }; }
-var els = { menuFullSaveBtn: { textContent:'' } };
-function q(id){ return els[id] || null; }
-""" + SAVE + """
-var r1 = v152MenuSave();
-var out = { r:r1, ledgerAdds:ledgerAdds, snaps:snaps, toast:toasts[0] || '', btn:els.menuFullSaveBtn.textContent };
+var savedOut = null, cleared = 0;
+window.jbOrderMenu = { save:function(o){ savedOut = o; return o; }, clear:function(){ cleared++; }, load:function(){ return savedOut; } };
+var menuItems = [ { ko:'팟타이', native:'ผัดไทย', price:'90', qty:2, sel:true } ];
+var menuOptKeys = [], mcTax = 0, mcTip = 0, uiLang = 'ko';
+var v202RoundItems = [], v202RoundOn = false, v202LastAddTx = '';
+function mfuPicked(){ return menuItems.filter(function(x){ return x.sel; }); }
+function mfuLocalCur(){ return 'THB'; }
+function fxHomeCur(){ return 'KRW'; }
+var JB136 = { fxParsePrice:function(p, cur){ return { cur:cur, amount:Number(String(p).replace(/[^0-9.]/g, '')) }; },
+              fxAmtLabel:function(n, c){ return (c === 'THB' ? '฿' : (c ? c + ' ' : '')) + n; } };
+""" + func_src(html, 'v202ItemOf') + func_src(html, 'v202NameKey') + func_src(html, 'v202MergeItems')
+      + func_src(html, 'v202ItemsSub') + func_src(html, 'v202ItemCal') + SNAP + """
+var r1 = v186MenuSnapshot();
+var out = { saved: savedOut, ledgerAdds:ledgerAdds, cleared:cleared };
+// 체크를 다 풀어도 지난 주문은 지우지 않는다 (v202)
+var before = savedOut;
+for(var i = 0; i < menuItems.length; i++){ menuItems[i].sel = false; }
+var r2 = v186MenuSnapshot();
+out.r2 = r2;
+out.clearedAfter = cleared;
+out.kept = (before !== null);
 JSON.stringify(out);
 """)
 sv = json.loads(ctx.eval("JSON.stringify(out)"))
-check('run: 저장하면 주문만 남긴다 (ledger.add 0번)', sv['r'] is True and sv['snaps'] == 1 and sv['ledgerAdds'] == 0,
-      json.dumps(sv, ensure_ascii=False))
-check('run: 토스트에 실제 지출은 영수증 안내', '실제 지출 합산은 영수증을 찍으면 올라가요' in sv['toast'], sv['toast'])
+check('run: 주문을 남긴다 (jbOrderMenu.save 1번 · 지출 0번)',
+      sv['saved'] is not None and sv['saved']['items'][0]['qty'] == 2 and sv['ledgerAdds'] == 0,
+      json.dumps(sv.get('saved'), ensure_ascii=False)[:160])
+check('run: 다 풀어 체크 0개면 주문 내역을 건드리지 않는다',
+      sv['r2'] is False and sv['clearedAfter'] == 0 and sv['kept'] is True, json.dumps(sv, ensure_ascii=False)[:200])
 
 # ======================================================================
 # ② 직관적인 주문↔영수증 대조 — 요약 배너 + 배지 + 수량 대조
@@ -369,12 +382,14 @@ var window = { jbOrderMenu: { save:function(o){ savedOut = o; return o; }, clear
 var menuItems = [ { ko:'팟타이', native:'ผัดไทย', price:'90', qty:3, sel:true },
                   { ko:'망고밥', native:'ข้าวเหนียวมะม่วง', price:'120', qty:1, sel:true } ];
 var menuOptKeys = ['mild'], mcTax = 0, mcTip = 0;
+var v202RoundItems = [], v202RoundOn = false, v202LastAddTx = '';
 function mfuPicked(){ return menuItems.filter(function(x){ return x.sel; }); }
 function mfuLocalCur(){ return 'THB'; }
-var JB136 = { fxParsePrice:function(p, cur){ return { cur:cur, amount:Number(String(p).replace(/[^0-9.]/g, '')) }; } };
-function mcCal(){ return { ok:true, cur:'THB', total:390, home:14000, sub:390 }; }
+var JB136 = { fxParsePrice:function(p, cur){ return { cur:cur, amount:Number(String(p).replace(/[^0-9.]/g, '')) }; },
+              fxAmtLabel:function(n, c){ return (c === 'THB' ? '฿' : (c ? c + ' ' : '')) + n; } };
 function fxHomeCur(){ return 'KRW'; }
-""" + func_src(html, 'v186MenuSnapshot') + """
+""" + func_src(html, 'v202ItemOf') + func_src(html, 'v202NameKey') + func_src(html, 'v202MergeItems')
+      + func_src(html, 'v202ItemsSub') + func_src(html, 'v202ItemCal') + func_src(html, 'v186MenuSnapshot') + """
 var r1 = v186MenuSnapshot();
 var out = { saved: savedOut, cleared:cleared };
 menuItems = [ { ko:'팟타이', price:'90', qty:3, sel:false } ];
@@ -387,7 +402,8 @@ e4 = json.loads(ctx4.eval("JSON.stringify(out)"))
 check('run: 수량 3 으로 바꾸면 주문 저장에도 3 이 들어간다',
       e4['saved'] and e4['saved']['items'][0]['qty'] == 3 and e4['saved']['total'] == 390,
       json.dumps(e4['saved'] and e4['saved']['items'][0], ensure_ascii=False))
-check('run: 다 풀어 체크 0개면 저장된 주문을 비운다', e4['clearedAfter'] is True and e4['r2'] is False)
+check('run: 다 풀어 체크 0개면 주문 내역을 건드리지 않는다',
+      e4['clearedAfter'] is False and e4['r2'] is False, json.dumps(e4, ensure_ascii=False)[:160])
 
 # ======================================================================
 # ④ 영수증 촬영 진행 표시

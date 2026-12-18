@@ -161,7 +161,8 @@ check('주문서 버튼 4개 (크게·읽기·영수증·돌아가기)',
       all(('id="%s"' % i) in html for i in ['v193OrderBigBtn', 'v193OrderSpeakBtn', 'v193OrderReceiptBtn', 'v193OrderBackBtn']))
 check('✅ 주문하기 라벨 (7개 국어 사전)', "orderGo:'✅ 주문하기'" in html and "orderGo:'✅ Order this'" in html
       and "orderGo:'✅ สั่งเลย'" in html)
-check('주문서를 열 때 주문을 남긴다 (jbOrderMenu)', 'v186MenuSnapshot()' in MENU_ORDER)
+check('주문서를 열 때 주문을 남긴다 (jbOrderMenu)', 'v202OrderCommit()' in MENU_ORDER
+      and 'v186MenuSnapshot()' in func_src(html, 'v202OrderCommit'))
 
 # ======================================================================
 # ④ 영수증 카메라 보호 · 원스톱
@@ -286,7 +287,9 @@ print('\n[⑪ QR 접기 · 미리보기]')
 check('올리기 칸을 감싼 #v193EntryUpload', 'id="v193EntryUpload"' in ENTRY)
 check('접기 단추 #v193EntryUploadToggle', 'id="v193EntryUploadToggle"' in ENTRY
       and 'aria-controls="v193EntryUpload"' in ENTRY)
-check('서류가 있으면 접힌다', 'function v193EntryUploadSync(count){' in html and 'Number(n) > 0' in html)
+# v202: 기본이 '접힘' 으로 바뀌었다 — 서류가 있든 없든 손으로 펴기 전에는 접혀 있다
+check('올리기 칸은 기본 접힘 (v202)', 'function v193EntryUploadSync(count){' in html
+      and '(v193EntryUploadManual === null) ? true :' in html)
 check('서류 목록을 그릴 때 같이 맞춘다', 'v193EntryUploadSync(list.length)' in V171_PAINT_ENTRY)
 check('미리보기는 단추 안의 그림 (누르면 뷰어)', 'class="v171entrythumbbtn"' in html
       and 'data-v171entryview="' in V171_PAINT_ENTRY)
@@ -326,9 +329,10 @@ check('일차 이름 7개 국어', "'Day ' + num" in html and 'วันที�
 # ======================================================================
 print('\n[⑭ 반반 단추]')
 VAULT = html[html.find('<div id="vaultModal"'):html.find('<!-- ==== /v169 🔒 오프라인 서류 금고')]
-check('두 줄 반반 (#v193halfrow)', VAULT.count('class="p168btnrow v193halfrow"') == 2)
-check('전자입국 서류 열기 + 서류 바로가기', 'id="vaultGoEntryBtn"' in VAULT and 'id="vaultGoEntryDocsBtn"' in VAULT)
-check('항공권 열기 + 숙소 바로가기', 'id="vaultGoTicketBtn"' in VAULT and 'id="vaultGoStayBtn"' in VAULT)
+# v202: 이 네 단추는 여권 정보 화면에서 빠졌다 (그 자리에 신분증 저장 + 잠금)
+check('v202: 전자입국·숙소 바로가기는 뺐다', all(x not in VAULT for x in
+      ['vaultGoEntryBtn', 'vaultGoEntryDocsBtn', 'vaultGoTicketBtn', 'vaultGoStayBtn']))
+check('v202: 신분증 저장 카드', 'id="vaultCardId"' in VAULT and 'id="v202IdSaveBtn"' in VAULT)
 check('반반 CSS (flex 1)', '.v193halfrow button{flex:1 1 0' in html)
 check('서류 바로가기 → 전자입국신고', "on('vaultGoEntryDocsBtn', 'click'" in html
       and 'entryOpen();' in block("on('vaultGoEntryDocsBtn', 'click'", "on('hubEntryBtn'"))

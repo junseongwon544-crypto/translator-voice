@@ -83,7 +83,9 @@ check('mk_total', 'id="menuFullTotalTx"' in MODAL, '첫째 줄 = 총 결제 금�
 check('mk_home', 'id="menuFullHomeTx"' in MODAL, '둘째 줄 = 내 통화 환산')
 check('mk_chips', 'id="mfcChips"' in MODAL, '세금·팁 빠른 칩 자리')
 check('mk_calc_in_scroll', MODAL.index('menuFullCalc') < MODAL.index('id="menuFullBar"'),
-      '목록 스크롤 안 (목록 아래에 붙박이)')
+      '아래 고정 줄 위 (v202: 스크롤 밖 하단 막대)')
+check('mk_calc_outside_scroll', MODAL.index('id="menuFullScroll"') < MODAL.index('id="menuFullCalc"')
+      < MODAL.index('id="menuFullBar"'), 'v202: 목록 스크롤 밖 — 품목을 가리지 않는다')
 check('mk_opt_tx', 'id="menuFullOptTx" hidden' in MODAL, '옵션 현지어 문장 자리 (큰 창)')
 check('mk_opt_tx_under_chips', MODAL.index('id="menuFullOpts"') < MODAL.index('id="menuFullOptTx"'),
       '옵션 칩 바로 아래')
@@ -101,7 +103,11 @@ check('mk_clear_top', html.index('id="aiMenuOrderBtn"') < html.index('id="aiClea
 # =====================================================================
 # ② CSS
 # =====================================================================
-check('css_sticky', '#menuFullCalc{position:sticky;bottom:0' in CSS, '목록을 스크롤해도 늘 보인다')
+check('css_calc_bar', '#menuFullCalc{position:relative;z-index:1;flex:0 0 auto' in CSS,
+      'v202: 스크롤 밖 하단 막대 (예전에는 sticky 로 목록을 덮었다)')
+check('css_calc_cap', 'max-height:42vh;overflow-y:auto' in CSS, '펼쳐도 화면 절반을 넘지 않는다')
+check('css_order_sum', '#menuFullOrderSum{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line)' in html,
+      'v202: 주문 금액 줄 (➕ 추가 · 🧾 총액)')
 check('css_total_20', '#menuFullTotalTx{margin-top:2px;font-size:20px;font-weight:900' in CSS,
       '총 결제 금액 20px 900')
 check('css_home_17', '#menuFullHomeTx{margin-top:1px;font-size:17px;font-weight:900' in CSS,

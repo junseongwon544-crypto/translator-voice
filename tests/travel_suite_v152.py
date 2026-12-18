@@ -320,9 +320,12 @@ check('run_busy_native', net['busy_native'] == '200|native-ok', '502 → 네이�
 # ④ 🧾 지출 장부 (메뉴 저장 · 영수증 합산 · 항목 삭제)
 # ======================================================================
 print('\n[④ 지출 장부]')
-check('mk_save_menu', 'id="menuFullSaveBtn"' in html and '💾 이 내역 저장' in html, '메뉴판 계산기 💾 이 내역 저장')
-check('mk_save_wrap', 'id="menuFullSaveWrap"' in html, '계산기 하단 고정 줄')
-check('src_menu_save', 'function v152MenuSave()' in html and "from: 'menu'" in html, '메뉴 내역을 장부로')
+# v202: 💾 이 내역 저장 단추는 없앴다 — ✅ 주문하기 / ➕ 추가주문이 주문을 남긴다
+check('mk_save_menu', 'id="menuFullSaveBtn"' not in html and 'id="menuFullSaveWrap"' not in html
+      and 'id="menuFullSaveHint"' not in html, '메뉴판 💾 저장 단추는 v202 에서 제거')
+check('mk_save_wrap', 'id="menuFullOrderSum"' in html, 'v202: 주문 금액 줄 (➕ 추가 · 🧾 총액)')
+check('src_menu_save', 'function v202OrderCommit()' in html and 'v186MenuSnapshot()' in html
+      and 'window.jbOrderMenu.save(' in html, '주문 내역을 대조용으로 저장')
 check('mk_receipt_box', 'id="aiReceiptBox"' in html and 'id="aircSaveBtn"' in html, '영수증 확인·수정 카드')
 check('mk_receipt_save', '💾 지출 장부에 합산 저장' in html, '합산 저장 버튼')
 check('mk_ledger', 'id="ledgerModal"' in html and 'id="jbLedgerList"' in html and 'id="jbLedgerSum"' in html, '🧾 지출 합산 창')

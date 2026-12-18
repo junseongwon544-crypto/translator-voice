@@ -102,7 +102,9 @@ check('mk_pass_ai_note', 'id="vaultPassAiNote"' in VAULT_MK and 'AI' in VAULT_MK
 check('mk_only_passport', all(('id="%s"' % x) not in VAULT_MK for x in
       ['vaultDayTabs', 'vaultEticketImg', 'vaultEntryDocsList', 'vaultToday', 'vaultHotelAddBtn']),
       '호텔·항공권·입국서류 칸은 금고에 없다')
-check('mk_go_entry', 'id="vaultGoEntryBtn"' in VAULT_MK, '입국신고서로 넘어가는 버튼')
+# v202: 여권 정보 화면에서 전자입국·숙소 바로가기 버튼은 뺐다 — 그 자리에 🪪 신분증 저장하기
+check('mk_go_entry', 'id="vaultGoEntryBtn"' not in VAULT_MK and 'id="vaultCardId"' in VAULT_MK,
+      'v202: 입국신고/숙소 바로가기 뺌 · 신분증 카드')
 
 # ======================================================================
 # ② 입국신고서 안 — 일자별 호텔 · 항공권 · 입국서류

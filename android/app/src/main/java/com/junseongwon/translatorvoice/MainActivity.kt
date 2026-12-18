@@ -328,6 +328,8 @@ class MainActivity : Activity() {
         const val REQ_BT = 2002
         // v179: 🔔 숙소 막차 출발 1시간 전 알림 (AlarmManager + NotificationCompat)
         const val REQ_LT_ALARM = 1801
+        // v202: 🔒 여백·신분증 잠금 — 기기 화면 잠금(비밀번호·패턴) 확인 창
+        const val REQ_PASS_UNLOCK = 2021
         const val LT_ALARM_REQ_CODE = 17901
         const val LT_NOTIF_ID = 17902
         const val LT_CHANNEL_ID = "jb_last_train_alarm"
@@ -1704,6 +1706,11 @@ class MainActivity : Activity() {
     }
 
     private fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        // v202: 여권·신분증 잠금 — 기기 화면 잠금(비밀번호·패턴) 확인 결과
+        if (requestCode == REQ_PASS_UNLOCK) {
+            postPassUnlockResult(if (resultCode == RESULT_OK) "ok" else "fail")
+            return
+        }
         when (requestCode) {
             REQ_TAKE_PICTURE -> {
                 val uri = cameraOutputUri
@@ -2303,7 +2310,91 @@ class MainActivity : Activity() {
         }
     }
 
+    // =====================================================================
+    //  v202 🔒 여권 · 신분증 잠금 — 폰 지문·얼굴·기기 비밀번호
+    //    준 요청(2026-12-18): "여권·신분증을 열 때만 잠금 인증 · 앱은 지문/얼굴/기기 비밀번호"
+    //    · 페이지: window.AndroidNative.passportUnlock() → 결과는 window.jbPassUnlockResult('ok'|'fail'|'nocred')
+    //    · 안드로이드 10(29) 이상 = BiometricPrompt(BIOMETRIC_WEAK | DEVICE_CREDENTIAL)
+    //      그 아래 = KeyguardManager 확인 창 (지문을 못 쓰면 기기 비밀번호로)
+    // =====================================================================
+    private var passAuthRunning = false
+
+    /** 페이지가 부른다 — 잠금 창을 띄우고 결과를 자바스크립트로 돌려준다 */
+    private fun passportUnlockStart() {
+        if (passAuthRunning) return
+        passAuthRunning = true
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                val builder = android.hardware.biometrics.BiometricPrompt.Builder(this)
+                    .setTitle("🔒 여권 · 신분증")
+                    .setSubtitle("지문 · 얼굴 · 기기 비밀번호로 열어 주세요")
+                try {
+                    builder.setAllowedAuthenticators(
+                        android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                            android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    )
+                } catch (t: Throwable) {
+                    try { builder.setDeviceCredentialAllowed(true) } catch (t2: Throwable) { }
+                }
+                val prompt = builder.build()
+                prompt.authenticate(
+                    android.os.CancellationSignal(),
+                    mainExecutor,
+                    object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) {
+                            passAuthRunning = false
+                            postPassUnlockResult("ok")
+                        }
+                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
+                            passAuthRunning = false
+                            // 12 = 어떤 인증도 등록돼 있지 않음 / 11 = 등록된 게 없음
+                            val noCred = errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS ||
+                                errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT
+                            postPassUnlockResult(if (noCred) "nocred" else "fail")
+                        }
+                    }
+                )
+                return
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "지문 창을 열지 못했어요: ${t.message}")
+        }
+        // 지문 API 가 없거나 창을 못 열면 — 기기 화면 잠금(비밀번호·패턴) 창
+        passAuthRunning = false
+        try {
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+            if (km.isKeyguardSecure) {
+                val i = km.createConfirmDeviceCredentialIntent("🔒 여권 · 신분증", "기기 비밀번호를 넣어 주세요")
+                if (i != null) { startActivityForResult(i, REQ_PASS_UNLOCK); return }
+            }
+            postPassUnlockResult("nocred")
+        } catch (t: Throwable) {
+            postPassUnlockResult("fail")
+        }
+    }
+
+    /** 결과를 페이지로 — window.jbPassUnlockResult('ok'|'fail'|'nocred') */
+    private fun postPassUnlockResult(r: String) {
+        ui.post {
+            try {
+                webView.evaluateJavascript(
+                    "window.jbPassUnlockResult&&window.jbPassUnlockResult(" +
+                        org.json.JSONObject.quote(r) + ")", null
+                )
+            } catch (t: Throwable) {
+                Log.w(TAG, "잠금 결과 전달 실패: ${t.message}")
+            }
+        }
+    }
+
     inner class JsBridge {
+
+        /** v202 🔒 여권·신분증 잠금 — 지문·얼굴·기기 비밀번호 창을 띄운다 (결과는 jbPassUnlockResult) */
+        @JavascriptInterface
+        fun passportUnlock(): String {
+            ui.post { try { passportUnlockStart() } catch (t: Throwable) { postPassUnlockResult("fail") } }
+            return "asked"
+        }
 
         @JavascriptInterface
         fun ping(): String = "ok"

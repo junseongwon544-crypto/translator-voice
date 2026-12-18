@@ -29,7 +29,11 @@ import android.widget.RemoteViews
  *     페이지가 언어를 바꿀 때마다 JsBridge.updateWidgetLangs(left, right) → saveLangs() → 위젯 다시 그리기.
  *   · 앱이 이미 떠 있으면 launchMode=singleTop 이라 onNewIntent 로 들어가 곧바로 마이크가 켜진다.
  *
- * 위젯은 앱이 꺼져 있어도 홈 화면에 남으므로, 마지막으로 고른 언어 이름은 SharedPreferences 에 적어 둔다
+ *   · v202(2026-12-18): 아래 한 줄을 반반으로 — 📸 카메라 번역 | ✈️ 공항 · 비행기
+ *       - 📸 카메라 번역 → EXTRA_WIDGET_ACTION = "camera" 로 MainActivity 를 열고 → window.jbWidgetAction('camera')
+ *         → 앱이 바로 카메라 번역으로 뜼다 (미니 팝업의 카메라 번역과 같은 길)
+ *       - ✈️ 공항 · 비행기 버튼은 그대로 (바로 옆 반반)
+ *   · 위젯은 앱이 꺼져 있어도 홈 화면에 남으므로 마지막 언어는 SharedPreferences 에 적어 둔다
  * (jb_widget_prefs — 앱을 지웠다 깔면 기본값 🇰🇷 한국어 / 🇹🇭 태국어).
  */
 class QuickTranslateWidget : AppWidgetProvider() {
@@ -66,7 +70,6 @@ class QuickTranslateWidget : AppWidgetProvider() {
 
         /** v185: 미니 팝업의 📸 카메라 번역 버튼이 넘기는 값 — MainActivity 가 카메라 번역을 바로 연다 */
         const val WIDGET_ACTION_CAMERA = "camera"
-
         /** v181: 미니 번역 팝업 카드(WidgetMiniTranslateActivity)가 읽는 extra — "left" / "right" */
         const val EXTRA_MINI_SIDE = "widget_mic_side"
 
@@ -94,6 +97,8 @@ class QuickTranslateWidget : AppWidgetProvider() {
         private const val REQ_LEFT = 10
         private const val REQ_RIGHT = 11
         private const val REQ_AIRPORT = 12
+        /** v202: 위젯 아래 📸 카메라 번역 버튼 */
+        private const val REQ_CAMERA = 13
 
         private fun prefs(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -146,6 +151,25 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
         }
 
+        /**
+         * v202 📸 카메라 번역 — 앱을 열면서 "camera" 를 넘긴다 (MainActivity → window.jbWidgetAction('camera'))
+         * 안드로이드 12+ 에서는 앱을 이미 열어 둔 채로 눌러도 새 창이 쌓이지 않게 REORDER_TO_FRONT 를 붙인다.
+         */
+        private fun cameraIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = ACTION_QUICK_MIC
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_CAMERA)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            }
+            return PendingIntent.getActivity(
+                context,
+                REQ_CAMERA,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         /** 지금 언어 이름표로 카드 한 장을 그린다 */
         fun buildViews(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_translate)
@@ -183,6 +207,13 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(
                 R.id.widgetAirportBtn, airportIntent(context)
+            )
+            // v202: 📸 카메라 번역 — 앱이 열리자마자 카메라 번역 (반반 나란히)
+            views.setTextViewText(
+                R.id.widgetCamBtn, context.getString(R.string.widget_quick_cam)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetCamBtn, cameraIntent(context)
             )
             return views
         }
