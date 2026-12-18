@@ -186,6 +186,12 @@ class MainActivity : Activity() {
     private var pendingWidgetCamera = false  // 아직 페이지에 넘기지 못한 카메라 번역 요청
     private var widgetCameraSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
 
+    // ---- v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문("menu") · 🚕 택시("taxi") · 🪪 출국심사("exam") ----
+    //  · 위젯 → EXTRA_WIDGET_ACTION(action) → 페이지 부팅 뒤 window.jbWidgetAction(action)
+    //  · exam 은 페이지에서 기존 지문·비밀번호 잠금을 먼저 통과한 뒤 출국심사 한꺼번에 보기 창을 연다
+    private var pendingWidgetPageAction = ""   // 아직 페이지에 넘기지 못한 위젯 버튼 요청 (menu/taxi/exam)
+    private var widgetPageActionSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
+
     // ---- v199: 🔇 무음 직접 마이크(Whisper) 모델 준비 상태 ----
     //   설정이 켜져 있는데 모델이 아직 없으면(첫 실행·업데이트 직후) 한 번만 내려받는다 — 받는 동안
     //   여러 번 듣기를 눌러도 같은 다운로드를 겹쳐 시작하지 않는다.
@@ -668,6 +674,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverWidgetAirport() }, 650)
                 // v185: 미니 팝업의 📸 카메라 번역 요청
                 ui.postDelayed({ deliverWidgetCamera() }, 650)
+                // v205: 위젯 하단 3버튼(메뉴주문 · 택시 · 출국심사) 요청
+                ui.postDelayed({ deliverWidgetPageAction() }, 650)
                 // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
                 ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
             }
@@ -1182,6 +1190,17 @@ class MainActivity : Activity() {
             if (pageLoaded) deliverWidgetCamera()
             return
         }
+        // v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사
+        if (act == QuickTranslateWidget.WIDGET_ACTION_MENU ||
+            act == QuickTranslateWidget.WIDGET_ACTION_TAXI ||
+            act == QuickTranslateWidget.WIDGET_ACTION_EXAM
+        ) {
+            pendingWidgetPageAction = act
+            try { intent.removeExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION) } catch (e: Exception) { }
+            Log.i(TAG, "위젯 $act 요청 (pageLoaded=$pageLoaded)")
+            if (pageLoaded) deliverWidgetPageAction()
+            return
+        }
         if (act != QuickTranslateWidget.WIDGET_ACTION_AIRPORT) return
         pendingWidgetAirport = true
         try {
@@ -1211,6 +1230,28 @@ class MainActivity : Activity() {
             }
         } catch (t: Throwable) {
             Log.w(TAG, "위젯 카메라 번역 전달 실패: ${t.message}")
+        }
+    }
+
+    /** v205: 위젯 하단 3버튼(menu/taxi/exam) — 페이지 부팅 뒤 window.jbWidgetAction(action) 을 부른다 */
+    private fun deliverWidgetPageAction() {
+        val act = pendingWidgetPageAction
+        if (act.isNullOrBlank()) return
+        pendingWidgetPageAction = ""
+        val token = ++widgetPageActionSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jbWidgetAction === 'function'){ return window.jbWidgetAction('$act'); } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != widgetPageActionSent) return@evaluateJavascript
+                Log.i(TAG, "위젯 $act 전달: $r")
+                if (r != null && r.contains("no") && pendingWidgetPageAction.isBlank()) {
+                    pendingWidgetPageAction = act
+                    ui.postDelayed({ deliverWidgetPageAction() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "위젯 $act 전달 실패: ${t.message}")
         }
     }
 

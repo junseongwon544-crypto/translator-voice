@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v205 위젯 🚕 택시 바탕 — 주황 둥근 버튼 (누르면 바로 택시 부르기 창) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#D97706" />
+    <corners android:radius="12dp" />
+</shape>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v205 위젯 🍽️ 메뉴주문 바탕 — 초록 둥근 버튼 (누르면 바로 책자형 메뉴주문 창) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#16A34A" />
+    <corners android:radius="12dp" />
+</shape>

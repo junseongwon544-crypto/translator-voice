@@ -33,6 +33,10 @@ import android.widget.RemoteViews
  *       - 📸 카메라 번역 → EXTRA_WIDGET_ACTION = "camera" 로 MainActivity 를 열고 → window.jbWidgetAction('camera')
  *         → 앱이 바로 카메라 번역으로 뜼다 (미니 팝업의 카메라 번역과 같은 길)
  *       - ✈️ 공항 · 비행기 버튼은 그대로 (바로 옆 반반)
+ *   · v205(2026-12-18 최종): 위젯 하단 줄을 3버튼으로 확정 — 이전 📸 카메라 · ✈️ 공항은 뺀다
+ *       - 🍽️ 메뉴주문 → EXTRA_WIDGET_ACTION = "menu" → window.jbWidgetAction('menu') → 책자형 메뉴주문 창
+ *       - 🚕 택시 → "taxi" → window.jbWidgetAction('taxi') → 택시 부르기 창
+ *       - 🪪 출국심사 → "exam" → window.jbWidgetAction('exam') → 기존 지문/비밀번호 잠금 먼저 → 출국심사 한꺼번에 보기
  *   · 위젯은 앱이 꺼져 있어도 홈 화면에 남으므로 마지막 언어는 SharedPreferences 에 적어 둔다
  * (jb_widget_prefs — 앱을 지웠다 깔면 기본값 🇰🇷 한국어 / 🇹🇭 태국어).
  */
@@ -70,6 +74,11 @@ class QuickTranslateWidget : AppWidgetProvider() {
 
         /** v185: 미니 팝업의 📸 카메라 번역 버튼이 넘기는 값 — MainActivity 가 카메라 번역을 바로 연다 */
         const val WIDGET_ACTION_CAMERA = "camera"
+
+        /** v205 하단 3버튼 — 🍽️ 메뉴주문 = "menu" · 🚕 택시 = "taxi" · 🪪 출국심사 = "exam" */
+        const val WIDGET_ACTION_MENU = "menu"
+        const val WIDGET_ACTION_TAXI = "taxi"
+        const val WIDGET_ACTION_EXAM = "exam"
         /** v181: 미니 번역 팝업 카드(WidgetMiniTranslateActivity)가 읽는 extra — "left" / "right" */
         const val EXTRA_MINI_SIDE = "widget_mic_side"
 
@@ -99,6 +108,10 @@ class QuickTranslateWidget : AppWidgetProvider() {
         private const val REQ_AIRPORT = 12
         /** v202: 위젯 아래 📸 카메라 번역 버튼 */
         private const val REQ_CAMERA = 13
+        /** v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사 */
+        private const val REQ_MENU = 14
+        private const val REQ_TAXI = 15
+        private const val REQ_EXAM = 16
 
         private fun prefs(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -170,6 +183,55 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
         }
 
+        /** v205 🍽️ 메뉴주문 — 앱을 열면서 "menu" 를 넘긴다 → window.jbWidgetAction('menu') → 책자형 메뉴주문 창 */
+        private fun menuIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = ACTION_QUICK_MIC
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_MENU)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            }
+            return PendingIntent.getActivity(
+                context,
+                REQ_MENU,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        /** v205 🚕 택시 — 앱을 열면서 "taxi" 를 넘긴다 → window.jbWidgetAction('taxi') → 택시 부르기 창 */
+        private fun taxiIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = ACTION_QUICK_MIC
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_TAXI)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            }
+            return PendingIntent.getActivity(
+                context,
+                REQ_TAXI,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        /** v205 🪪 출국심사 — 앱을 열면서 "exam" 을 넘긴다 → window.jbWidgetAction('exam')
+         *  → 지문/비밀번호 잠금을 먼저 통과한 뒤 출국심사 한꺼번에 보기 창을 연다 */
+        private fun examIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = ACTION_QUICK_MIC
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_EXAM)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            }
+            return PendingIntent.getActivity(
+                context,
+                REQ_EXAM,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         /** 지금 언어 이름표로 카드 한 장을 그린다 */
         fun buildViews(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_translate)
@@ -201,19 +263,25 @@ class QuickTranslateWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(
                 R.id.widgetRightBtn, micIntent(context, "right", REQ_RIGHT)
             )
-            // v166: ✈️ 공항 · 비행기 — 공항 혼잡도 · 내 비행기 창으로
+            // v205(최종): 하단 3버튼 — 🍽️ 메뉴주문 | 🚕 택시 | 🪪 출국심사(잠금 먼저)
+            //   (이전 v202 📸 카메라 번역 · v166 ✈️ 공항 버튼은 위젯에서 뺐다)
             views.setTextViewText(
-                R.id.widgetAirportBtn, context.getString(R.string.widget_quick_airport)
+                R.id.widgetMenuBtn, context.getString(R.string.widget_quick_menu)
             )
             views.setOnClickPendingIntent(
-                R.id.widgetAirportBtn, airportIntent(context)
+                R.id.widgetMenuBtn, menuIntent(context)
             )
-            // v202: 📸 카메라 번역 — 앱이 열리자마자 카메라 번역 (반반 나란히)
             views.setTextViewText(
-                R.id.widgetCamBtn, context.getString(R.string.widget_quick_cam)
+                R.id.widgetTaxiBtn, context.getString(R.string.widget_quick_taxi)
             )
             views.setOnClickPendingIntent(
-                R.id.widgetCamBtn, cameraIntent(context)
+                R.id.widgetTaxiBtn, taxiIntent(context)
+            )
+            views.setTextViewText(
+                R.id.widgetExamBtn, context.getString(R.string.widget_quick_exam)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetExamBtn, examIntent(context)
             )
             return views
         }

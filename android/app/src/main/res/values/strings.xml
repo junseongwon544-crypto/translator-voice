@@ -19,6 +19,10 @@
     <string name="widget_quick_airport">✈️ 공항 · 비행기</string>
     <!-- v202: 위젯 아래 줄 반반 — 📸 카메라 번역 | ✈️ 공항 · 비행기 -->
     <string name="widget_quick_cam">📸 카메라 번역</string>
+    <!-- v205: 위젯 하단 줄 3버튼 — 🍽️ 메뉴주문 | 🚕 택시 | 🪪 출국심사 -->
+    <string name="widget_quick_menu">🍽️ 메뉴주문</string>
+    <string name="widget_quick_taxi">🚕 택시</string>
+    <string name="widget_quick_exam">🪪 출국심사</string>
     <!-- v181: 위젯 최근 번역 자리 (원문 위 / 번역문 아래) -->
     <string name="widget_quick_src_tag">🇰🇷 한국어</string>
     <string name="widget_quick_tgt_tag">🇺🇸 영어</string>
