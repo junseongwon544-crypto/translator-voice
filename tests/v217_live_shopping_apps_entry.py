@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 226 / versionName 1.0.26 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 227 / versionName 1.0.27 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 226', vc is not None and int(vc.group(1)) == 226, vc.group(1) if vc else '')
-check('gradle versionName 1.0.26', vn is not None and vn.group(1) == '1.0.26', vn.group(1) if vn else '')
-check('푸터 1.0.26', '<div class="footver">June bee Version 1.0.26</div>' in html)
-check('여행비서 버전 표기 1.0.26', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.26<', html) is not None)
-check('appVersion 7개 국어 = 1.0.26',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.26'[^}]*es:'June bee Version 1\.0\.26'\}", html) is not None)
-check('1.0.26 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.26') == 9, str(html.count('1.0.26')))
+check('gradle versionCode 227', vc is not None and int(vc.group(1)) == 227, vc.group(1) if vc else '')
+check('gradle versionName 1.0.27', vn is not None and vn.group(1) == '1.0.27', vn.group(1) if vn else '')
+check('푸터 1.0.27', '<div class="footver">June bee Version 1.0.27</div>' in html)
+check('여행비서 버전 표기 1.0.27', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.27<', html) is not None)
+check('appVersion 7개 국어 = 1.0.27',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.27'[^}]*es:'June bee Version 1\.0\.27'\}", html) is not None)
+check('1.0.27 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.27') == 9, str(html.count('1.0.27')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -458,9 +458,11 @@ __out.pricePlainTax = __els['v217LiveCard'].innerHTML.indexOf('2,000 THB') >= 0 
 J215.liveMode('shop');
 J217.liveTake('그냥 평범한 답', '그냥 평범한 답');
 __out.shopPlainNoCard = __els['v217LiveCard'].hidden === true;
-/* 모드 바꾸면 카드 정리 */
+/* 모드 바꾸면 카드 정리 (v227: 💊 약국 모드는 쇼핑·가격 카드를 지우고 🛡️ 여행자 보험 카드만 보여 준다) */
 J215.liveMode('price'); J217.liveTake(PRICE, 'x');
 J215.liveMode('pharm');
+__out.pharmInsCard = __els['v217LiveCard'].hidden === false && __els['v217LiveCard'].innerHTML.indexOf('v227InsCardLive') >= 0 && __els['v217LiveCard'].innerHTML.indexOf('v217badge') < 0;
+J215.liveMode('');
 __out.switchClears = __els['v217LiveCard'].hidden === true;
 /* ⑥ 💳 교통카드·패스 팁 도구 — 나라별 결제·교통 앱 */
 __cc = 'JP'; v215ToolOpen('card');
@@ -616,8 +618,9 @@ check('quickjs: KRW → 한국 15,000 KRW·ICN T1·CubeRefund / SGD → SIN / TW
       str([o.get('priceKrw'), o.get('priceSgd'), o.get('priceTwd'), o.get('priceGbp')]))
 check('quickjs: 가격표 통화가 없으면 현재 국가(태국) 기준으로 택스 리펀드 카드 · JSON 아니어도 안내 · 신호등 없음',
       o.get('pricePlainText') == '가격표가 잘 안 보여요' and o.get('pricePlainTax') is True)
-check('quickjs: 쇼핑 평문 답 → 카드 없음 · 모드 바꾸면 카드 정리',
-      o.get('shopPlainNoCard') is True and o.get('switchClears') is True)
+check('quickjs: 쇼핑 평문 답 → 카드 없음 · 모드 바꾸면 카드 정리 · v227 💊 약국 모드 = 🛡️ 여행자 보험 카드',
+      o.get('shopPlainNoCard') is True and o.get('switchClears') is True and o.get('pharmInsCard') is True,
+      str([o.get('shopPlainNoCard'), o.get('switchClears'), o.get('pharmInsCard')]))
 check('quickjs: 💳 교통카드·패스 팁 — 제목 · 나라 칩 4개(TH/JP/KR/GL) · 현재 국가(JP) 자동 선택 · 모바일 Suica·PayPay·Google Maps·일본 팁',
       o.get('cardTitle') is True and o.get('cardChips') is True and o.get('cardJp') is True)
 check('quickjs: 💳 태국 칩 → GLN·Grab·트래블월렛 + BTS·MRT 팁 / 한국 칩 → 삼성페이·카카오페이·카카오T / 미국·유럽 칩 → Uber·Google Wallet + Visa·Mastercard 팁 / FR 자동 → GL',

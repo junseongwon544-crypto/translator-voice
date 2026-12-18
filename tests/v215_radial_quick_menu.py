@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 226 / versionName 1.0.26 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 227 / versionName 1.0.27 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 226', vc is not None and int(vc.group(1)) == 226, vc.group(1) if vc else '')
-check('gradle versionName 1.0.26', vn is not None and vn.group(1) == '1.0.26', vn.group(1) if vn else '')
-check('푸터 1.0.26', '<div class="footver">June bee Version 1.0.26</div>' in html)
-check('여행비서 버전 표기 1.0.26', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.26<', html) is not None)
-check('appVersion 7개 국어 = 1.0.26',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.26'[^}]*es:'June bee Version 1\.0\.26'\}", html) is not None)
-check('1.0.26 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.26') == 9, str(html.count('1.0.26')))
+check('gradle versionCode 227', vc is not None and int(vc.group(1)) == 227, vc.group(1) if vc else '')
+check('gradle versionName 1.0.27', vn is not None and vn.group(1) == '1.0.27', vn.group(1) if vn else '')
+check('푸터 1.0.27', '<div class="footver">June bee Version 1.0.27</div>' in html)
+check('여행비서 버전 표기 1.0.27', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.27<', html) is not None)
+check('appVersion 7개 국어 = 1.0.27',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.27'[^}]*es:'June bee Version 1\.0\.27'\}", html) is not None)
+check('1.0.27 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.27') == 9, str(html.count('1.0.27')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -178,15 +178,20 @@ check('기본 SOS 문구 7개 국어 존재', all(re.search(r"sosDefaultMsg:\{[^
 # ---- 데이터 ----
 air = cut('  var V215_AIRPORTS = [', '  /* ---- v215 데이터 ③', html)
 aircodes = re.findall(r"code:'([A-Z]{3})'", air)
-check('공항 흡연실 데이터 20~30곳 (주요 공항)', 20 <= len(aircodes) <= 30, str(len(aircodes)))
+check('공항 흡연실 데이터 20~40곳 (주요 공항 · v227 터미널별 분리)', 20 <= len(aircodes) <= 40, str(len(aircodes)))
 for a in ['ICN', 'GMP', 'PUS', 'BKK', 'DMK', 'NRT', 'HND', 'KIX', 'FUK', 'DAD', 'HAN', 'SGN', 'SIN', 'TPE']:
     if a not in aircodes:
         check('공항 흡연실 포함 ' + a, False)
 check('공항 흡연실 — 주요 공항 코드 모두 포함 (ICN·GMP·PUS·BKK·DMK·NRT·HND·KIX·FUK·DAD·HAN·SGN·SIN·TPE)',
       all(a in aircodes for a in ['ICN', 'GMP', 'PUS', 'BKK', 'DMK', 'NRT', 'HND', 'KIX', 'FUK', 'DAD', 'HAN', 'SGN', 'SIN', 'TPE']))
-check('공항 흡연실 — 인천 T1 4F 11·25·29·42 · T2 4F 231·249·268 (터미널·층·게이트)',
-      "name:'인천 Incheon T1'" in air and "fl:'4F', zone:'air', gates:'11 · 25 · 29 · 42'" in air
-      and "name:'인천 Incheon T2'" in air and "gates:'231 · 249 · 268'" in air)
+check('공항 흡연실 — 인천 T1 3F 9·12·15·40·45 + 탑승동 108·112·127 · T2 3F 208~291 + 2F 212·287 (v227 2025~2026 검증 반영)',
+      "name:'인천 Incheon T1'" in air and "fl:'3F', zone:'air', gates:'9 · 12 · 15 · 40 · 45'" in air and "gates:'108 · 112 · 127'" in air
+      and "name:'인천 Incheon T2'" in air and "gates:'208 · 220 · 223 · 225 · 235 · 254 · 264 · 274 · 276 · 279 · 291'" in air
+      and "fl:'2F', zone:'air', gates:'212 · 287'" in air)
+check('공항 흡연실 — 돈므앙(DMK) 실내·보안검색 후 흡연실 없음 전면 금연 + 보안검색 전 실외(3F Door 8 · 1F · T2 1F Door 10)',
+      "name:'방콕 돈므앙 DMK'" in air and "zone:'none'" in air and '전면 금연' in air
+      and "fl:'3F', zone:'land', gates:'Door 8'" in air and "fl:'1F', zone:'land'" in air and "gates:'Door 10'" in air)
+check('공항 흡연실 — v227 zone none/zt/note 렌더러', "s.zone === 'none'" in html and 'v227ZoneNo' in html and 'v227smokeNote' in html and 'v227SM' in html.replace('V227_SM', 'v227SM'))
 check('공항 흡연실 — 그 외 공항은 구글 지도 검색 + AI 최신 안내 + 표지판 확인 안내',
       'airport smoking area' in html and 'smokeAskAi' in html and "data-v215-act=\"smokeAi\"" in html and "data-v215-act=\"map\"" in html
       and 'smokeCheckSign' in html)
