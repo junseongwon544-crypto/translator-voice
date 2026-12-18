@@ -26186,6 +26186,7 @@ window.addEventListener('unhandledrejection', function(e){
     for(k in o){ if(Object.prototype.hasOwnProperty.call(o, k)) cur[k] = o[k]; }
     cur.updatedAt = Date.now();
     m.passport = cur; v173bMetaSave(m);
+    try{ if(typeof v202NotePassSaved === 'function') v202NotePassSaved(); }catch(eP){}
     return cur;
   }
   function v173bTicketGet(){
@@ -28395,6 +28396,13 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ---- 사진 넣기 ---- */
   function v169ShotKind(kind){ return (String(kind) === JB169_TICKET) ? JB169_TICKET : JB169_PASS; }
+  // v202: 여권 사진이 금고에 저장되면 이 화면 잠금을 자동으로 켠다
+  function v202PassPhotoSaved(kind){
+    try{
+      var k = v169ShotKind(kind);
+      if(k === JB169_PASS && typeof v202NotePassSaved === 'function') v202NotePassSaved();
+    }catch(e){}
+  }
   function v169ImgTaken(kind, dataUrl, name, mime, cb){
     var k = v169ShotKind(kind), d = String(dataUrl || '');
     if(!d){ if(cb) cb(false); return false; }
@@ -28406,6 +28414,7 @@ window.addEventListener('unhandledrejection', function(e){
       v169MetaSave(m);
       v169PaintImg(kind);
       v169AllPaint();
+      try{ if(typeof v202PassPhotoSaved === 'function') v202PassPhotoSaved(kind); }catch(eP){}   // v202: 여권 잠금 자동 켜기
       v169Toast(ok ? v169T('v169SavedPhone', '🔒 폰 안에만 저장했어요') : v169T('v169SavedWeb', '🔒 이번 화면에는 저장했어요 (폰 저장은 다음에 다시)'));
       if(cb) cb(true);
     });
@@ -34451,23 +34460,21 @@ function v202IdGet(){
 }
 function v202IdStore(o){ return v202LsSet(JB202_ID_KEY, JSON.stringify(o || {})); }
 function v202PassportExists(){
-  // 사진만 넣어도 여권이 있는 것으로 본다 — 화면의 <img> 는 늦게 불러와서 잠금 판단에 늦다
+  // 여권이 있는지만 본다 — 화면의 <img> 는 늦게 불러와 잠금 판단에 늦으므로 저장된 값으로 판단한다
+  //   · 금고 메타(jb169_vault_meta_v1)의 passport = 여권 칸(이름·번호·생년월일·국적·만료일)
   try{
-    if(typeof v169MetaGet === 'function'){
-      var m = v169MetaGet() || {};
-      var p = (m.passport && typeof m.passport === 'object') ? m.passport : null;
-      if(p && (p.name || p.no || p.birth || p.nat || p.exp)) return true;
-      if(m.passportImg || m.hasPassport) return true;
+    var m = JSON.parse(v202LsGet('jb169_vault_meta_v1') || '{}') || {};
+    var arr = [m.passport, m.passportInfo, m.passportSrc];
+    for(var i = 0; i < arr.length; i++){
+      var p = arr[i];
+      if(!p) continue;
+      if(typeof p === 'string'){ if(p.trim()) return true; continue; }
+      if(typeof p === 'object' && (p.name || p.no || p.birth || p.nat || p.exp)) return true;
     }
+    if(m.hasPassport || m.passportImg || m.passportFile) return true;
+    // 금고 사진 기록은 m.passport = { has:true, name:'v169_passport.jpg' } 로도 남는다
+    if(m.passport && m.passport.has) return true;
   }catch(e1){}
-  try{
-    // 금고 사진은 IndexedDB(v169ImgSave('passport'))에 있다 — 메타에 사진 표시가 없어도 한 번 확인한다
-    if(typeof v169ImgLoad === 'function'){
-      var seen = false;
-      v169ImgLoad('passport', function(d){ if(d) seen = true; });
-      return !!seen;
-    }
-  }catch(e2){}
   try{ var e = document.getElementById('vaultPassportImg'); if(e && !e.hidden && e.getAttribute && e.getAttribute('src')) return true; }catch(e0){}
   return false;
 }
@@ -34625,6 +34632,11 @@ function v202IdSave(){
   }
   done();
   return true;
+}
+function v202NotePassSaved(){
+  // 여권·신분증이 저장되면 잠금을 자동으로 켠다 — 사용자가 직접 끈 적이 있으면(NULL 이 아님) 그 선택을 지킨다
+  if(v202LsGet(JB202_LOCK_KEY) === null){ v202LsSet(JB202_LOCK_KEY, '1'); v202LockPaintBtn(); return true; }
+  return false;
 }
 function a202MaybeAutoLock(){
   if(v202LsGet(JB202_LOCK_KEY) === null){ v202LsSet(JB202_LOCK_KEY, '1'); return true; }
