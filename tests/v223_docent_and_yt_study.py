@@ -2,7 +2,7 @@
 """v223 검사 — 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습(공유 인텐트 · 한 문장 병합 · 문장별 자동 멈춤 · 문장 노트) ·
 ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지 + 주의 문구
 
-  ① 버전: versionCode 225 / versionName 1.0.25 · 1.0.25 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 226 / versionName 1.0.26 · 1.0.26 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🏛️ AI 여행 도슨트: #v215LiveModes 5칩(일반·AI 쇼핑·약국·화장품·가격·면세·🏛️ 도슨트) 한 줄 컴팩트 CSS ·
        v215LiveModeSet('docent') · 라이브 안내 문구 · 토스트("박물관·유적지·작품을 찍으면 10초 오디오 도슨트 해설을 들려줘요") ·
        aiTravelPhotoPrompt 도슨트 분기(이름/시대 · 핵심 역사 · 감상 포인트 · 10초 해설) · i18n 7개 국어
@@ -84,22 +84,22 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 225', vc is not None and int(vc.group(1)) == 225, vc.group(1) if vc else '')
-check('gradle versionName 1.0.25', vn is not None and vn.group(1) == '1.0.25', vn.group(1) if vn else '')
-check('푸터 1.0.25', '<div class="footver">June bee Version 1.0.25</div>' in html)
-check('여행비서 버전 표기 1.0.25', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.25<', html) is not None)
-check('appVersion 7개 국어 = 1.0.25',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.25'[^}]*es:'June bee Version 1\.0\.25'\}", html) is not None)
-check('1.0.25 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.25') == 9, str(html.count('1.0.25')))
+check('gradle versionCode 226', vc is not None and int(vc.group(1)) == 226, vc.group(1) if vc else '')
+check('gradle versionName 1.0.26', vn is not None and vn.group(1) == '1.0.26', vn.group(1) if vn else '')
+check('푸터 1.0.26', '<div class="footver">June bee Version 1.0.26</div>' in html)
+check('여행비서 버전 표기 1.0.26', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.26<', html) is not None)
+check('appVersion 7개 국어 = 1.0.26',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.26'[^}]*es:'June bee Version 1\.0\.26'\}", html) is not None)
+check('1.0.26 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.26') == 9, str(html.count('1.0.26')))
 check('1.0.22 잔재 0', html.count('1.0.22') == 0, str(html.count('1.0.22')))
 check('v223 공지 카드 7개 국어', html.count('✨ June bee v223 ') == 7, str(html.count('✨ June bee v223 ')))
 cards = re.findall(r'✨ June bee v223 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v223 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v223 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v225 공지가 각 언어 맨 위(v224 카드보다 앞) · v223·v222 카드도 7개 국어 유지',
-      html.find('✨ June bee v225 ') < html.find('✨ June bee v224 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v225 " % lg) in html for lg in LANGS)
+check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v223·v222 카드도 7개 국어 유지',
+      html.find('✨ June bee v226 ') < html.find('✨ June bee v225 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v226 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v223 ') == 7 and html.count('✨ June bee v222 ') == 7)
 check('v223 공지 한국어 — 유튜브 학습·도슨트·알레르기·꾹~ 주의·번역 보기·문장 노트',
       len(cards) == 7 and all(k in cards[0] for k in ['유튜브 학습', '번역 보기 ON/OFF', '한 문장', '자동으로 멈춰요', '문장 기록 노트', '북마크', '도슨트', '10초', '알레르기 스캔', '경고', '안전 배너', '꾹~ 주의']),

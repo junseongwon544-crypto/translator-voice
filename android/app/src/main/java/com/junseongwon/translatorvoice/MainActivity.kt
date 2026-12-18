@@ -220,6 +220,9 @@ class MainActivity : Activity() {
     @Volatile private var earphoneNoise = true
     @Volatile private var earphoneOutMode = "both"     // both | split
     @Volatile private var earphoneMonitor = true
+    // v226 🎧 이어폰 모드 듀얼 스트림 — 화면이 넘긴 두 언어(sl·tl, 예: ko + en)
+    @Volatile private var earphoneSl = ""
+    @Volatile private var earphoneTl = ""
     @Volatile private var stereoTrack: AudioTrack? = null
     @Volatile private var stereoPlaying = false
     @Volatile private var sirenOn = false
@@ -369,6 +372,8 @@ class MainActivity : Activity() {
         //   · BT_SETTLE_MS     : 블루투스 중 인식기를 destroy 한 뒤 새 인스턴스를 만드는 간격
         const val BT_SCO_WAIT_MS = 850L
         const val BT_SCO_POLL_MS = 50L
+        // v226 🎧 이어폰 스테레오 L/R 재생 소프트 게인 — 일반 TTS 와 체감 음량을 맞춘다 (1.35배 · 클리핑 클램프)
+        const val STEREO_SOFT_GAIN = 1.35f
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
@@ -898,8 +903,15 @@ class MainActivity : Activity() {
                 finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
                 if (callback == null) return false
                 filePathCallback = callback
+                val accepts = params?.acceptTypes?.joinToString(",") ?: ""
                 jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true) +
-                        " accept=" + (params?.acceptTypes?.joinToString(",") ?: ""))
+                        " accept=" + accepts)
+                // v226 🎵 내 음악 플레이어 — <input type="file" accept="audio…" multiple> (audio MIME 전체)
+                //   예전에는 무조건 사진 선택기(image/*)만 열어서 음악 파일을 고를 수 없었다
+                if (accepts.contains("audio", ignoreCase = true)) {
+                    jbTrace("음악 선택기 열기")
+                    return startAudioPicker(multiple = true)
+                }
                 if (params?.isCaptureEnabled != true) {
                     jbTrace("앨범(문서 선택기) 열기")
                     return startPhotoPicker()
@@ -1817,6 +1829,26 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * v226 🎵 내 음악 플레이어 — 폰에 저장된 음악 파일(audio MIME 전체)을 (여러 곡도) 고르는 시스템 문서 선택기.
+     *   고른 결과는 onActivityResult(REQ_PICK_FILE) 에서 URI 들(clipData 포함)로 페이지에 넘긴다.
+     */
+    private fun startAudioPicker(multiple: Boolean = true): Boolean {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+            if (multiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(pick, "음악 선택"), REQ_PICK_FILE)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "음악 선택기 열기 실패: ${e.message}")
+            finishFileChooser(null)
+            false
+        }
+    }
+
     /** 📷 카메라 번역 — 카메라 앱으로 찍어서 그 파일을 페이지로 넘긴다. */
     private fun startCameraCapture(): Boolean {
         return try {
@@ -1940,8 +1972,21 @@ class MainActivity : Activity() {
                 }
             }
             REQ_PICK_FILE -> {
-                val uri = if (resultCode == RESULT_OK) data?.data else null
-                finishFileChooser(if (uri != null) arrayOf(uri) else null)
+                // v226: 음악은 여러 곡을 한 번에 고를 수 있다 — clipData 를 펼쳐 모든 URI 를 넘긴다
+                val uris = ArrayList<Uri>()
+                if (resultCode == RESULT_OK) {
+                    val d = data
+                    val clip = d?.clipData
+                    if (clip != null && clip.itemCount > 0) {
+                        for (i in 0 until clip.itemCount) {
+                            val u = clip.getItemAt(i)?.uri
+                            if (u != null) uris.add(u)
+                        }
+                    } else if (d?.data != null) {
+                        uris.add(d!!.data!!)
+                    }
+                }
+                finishFileChooser(if (uris.isNotEmpty()) uris.toTypedArray() else null)
             }
             REQ_ENTRY_PICK -> {
                 // v176: 🛂 입국사이트 안의 파일 선택 — 페이지 창이 아니라 인앱 브라우저로 돌려준다
@@ -3617,6 +3662,11 @@ class MainActivity : Activity() {
                     out = o.optString("out", "both")
                     if (out != "split") out = "both"
                     monitor = o.optBoolean("monitor", true)
+                    // v226: 이어폰 모드에서 동시에 들을 두 언어(sl·tl)
+                    val sl = o.optString("sl", "").trim()
+                    val tl = o.optString("tl", "").trim()
+                    if (sl.isNotEmpty()) earphoneSl = sl
+                    if (tl.isNotEmpty()) earphoneTl = tl
                 } catch (t: Throwable) {
                     Log.w(TAG, "setEarphoneMode opts: ${t.message}")
                 }
@@ -3627,6 +3677,7 @@ class MainActivity : Activity() {
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
+                    ds.setEarphoneLangs(earphoneSl, earphoneTl)
                 } catch (t: Throwable) {
                     Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
                 }
@@ -3637,10 +3688,29 @@ class MainActivity : Activity() {
                     try { deepgramSpeech?.cancel() } catch (t: Throwable) { }
                     stopStereoPlayback()
                 }
-                Log.i(TAG, "setEarphoneMode on=$on noise=$noise out=$out monitor=$monitor")
+                Log.i(TAG, "setEarphoneMode on=$on noise=$noise out=$out monitor=$monitor sl=$earphoneSl tl=$earphoneTl")
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "setEarphoneMode 실패: ${t.message}")
+                false
+            }
+        }
+
+        /**
+         * v226: 이어폰 모드에서 동시에 들을 두 언어를 넘긴다 (예: ko, en).
+         *   DeepgramSpeech 가 이 둘로 별도 WebSocket 스트림 2개를 열어 같은 PCM 을 양쪽에 보내고,
+         *   상호 배타적 문자 스크립트(한글 vs 라틴 등) 또는 더 높은 confidence 결과만 채택한다.
+         */
+        @JavascriptInterface
+        fun setEarphoneLangs(sl: String?, tl: String?): Boolean {
+            return try {
+                earphoneSl = (sl ?: "").trim()
+                earphoneTl = (tl ?: "").trim()
+                try { deepgramSpeech?.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
+                Log.i(TAG, "setEarphoneLangs sl=$earphoneSl tl=$earphoneTl")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "setEarphoneLangs 실패: ${t.message}")
                 false
             }
         }
@@ -4708,6 +4778,16 @@ class MainActivity : Activity() {
     }
 
     /** v221: WAV PCM 을 좌(L)·우(R) 볼륨을 각각 곱해 스테레오로 재생한다. AudioTrack.setStereoVolume 도 함께 건다. */
+    /** v226: 스테레오 재생 소프트 게인 — 일반 TTS 와 체감 음량을 맞춘다 (1.35배 · 클리핑 클램프) */
+    private fun stereoTrackVolumeZero(): Boolean {
+        return try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+            am.getStreamVolume(AudioManager.STREAM_MUSIC) <= 0
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
     private fun playStereoWav(wav: WavPcm, leftVol: Float, rightVol: Float, stopAt: Int): Boolean {
         val ch = wav.channels
         val bytes = wav.pcm
@@ -4717,14 +4797,16 @@ class MainActivity : Activity() {
         val out = ShortArray(frames * 2)
         val lv = leftVol.coerceIn(0f, 1f)
         val rv = rightVol.coerceIn(0f, 1f)
+        // v226: 소프트 게인 1.35배(클리핑 클램프) — 예전에는 WAV 원음 그대로라 일반 TTS 보다 작게 들렸다
+        val gain = STEREO_SOFT_GAIN
         // 원음 그대로 좌우 스테레오로 펼친다 — 볼륨은 AudioTrack.setStereoVolume(lv, rv) 로 건다
         //   (setStereoVolume 이 실패하는 기기에서만 PCM 에 직접 좌우 볼륨을 곱한다 — 두 번 곱해 0.3 이 0.09 로 줄지 않게)
         for (i in 0 until frames) {
             val o = i * frameBytes
             val s0 = ((bytes[o + 1].toInt() shl 8) or (bytes[o].toInt() and 0xFF)).toShort()
             val s1 = if (ch == 2) ((bytes[o + 3].toInt() shl 8) or (bytes[o + 2].toInt() and 0xFF)).toShort() else s0
-            out[i * 2] = s0
-            out[i * 2 + 1] = s1
+            out[i * 2] = (s0 * gain).toInt().coerceIn(-32768, 32767).toShort()
+            out[i * 2 + 1] = (s1 * gain).toInt().coerceIn(-32768, 32767).toShort()
         }
         val minBuf = AudioTrack.getMinBufferSize(wav.sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         val bufSize = maxOf(minBuf, out.size * 2)
@@ -4757,6 +4839,18 @@ class MainActivity : Activity() {
         stereoTrack = track
         stereoPlaying = true
         try {
+            // v226: AudioTrack 전체 음량 1.0 — 기기 기본값이 낮아 소리가 작게 들리지 않게
+            try { track.setVolume(1.0f) } catch (t: Throwable) { }
+            // v226: 미디어 음량이 0 이면 소리가 안 들린다 — 안내를 띄우고 화면에 알린다
+            if (stereoTrackVolumeZero()) {
+                Log.w(TAG, "STREAM_MUSIC 볼륨 0 — 이어폰 소리가 들리지 않을 수 있다")
+                emit("v226VolZero", "stream" to "music")
+                ui.post {
+                    try {
+                        Toast.makeText(this@MainActivity, "🔊 미디어 음량이 0이에요 — 볼륨을 올려 주세요", Toast.LENGTH_SHORT).show()
+                    } catch (t: Throwable) { }
+                }
+            }
             val sv = try { track.setStereoVolume(lv, rv) } catch (t: Throwable) { AudioTrack.ERROR }
             if (sv != AudioTrack.SUCCESS) {
                 // setStereoVolume 미지원 기기 — PCM 에 좌우 볼륨을 직접 적용
@@ -5061,6 +5155,10 @@ class MainActivity : Activity() {
             return
         }
         val ds = deepgramSpeech ?: DeepgramSpeech(this).also { deepgramSpeech = it }
+        // v226 🎧 이어폰 모드 — 화면이 넘긴 두 언어(sl·tl)를 넘겨 두면 Deepgram 듀얼 스트림으로 정확히 인식한다
+        if (earphoneMode) {
+            try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
+        }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
         val silenceMs = if (WhisperSpeech.bluetoothMic) {

@@ -3,7 +3,7 @@
 
   · 🎧 이어폰 모드 PRO (기존 자동 대화 모드와 별도)
       - #v221EarBtn(PRO) + 설정 시트 #v221EarSheet — 출력 방식(양쪽/좌우 분리) · 잡음 억제 · 내 번역 모니터 30%
-      - Deepgram Nova-3 WebSocket language=multi · 내 말/상대 말 자동 판별 → 반대 언어로 번역·음성 출력
+      - Deepgram Nova-3 WebSocket 듀얼 스트림(v226: sl·tl 두 언어를 따로 듣고 스크립트/confidence 로 채택) · 내 말/상대 말 자동 판별 → 반대 언어로 번역·음성 출력
       - EarphoneForegroundService (foregroundServiceType="microphone" + PARTIAL_WAKE_LOCK) · 화면 꺼져도 계속
       - DeepgramSpeech: VOICE_COMMUNICATION · NoiseSuppressor · AcousticEchoCanceler · 소프트웨어 노이즈 게이트
       - MainActivity speakStereo: TextToSpeech.synthesizeToFile → WAV → AudioTrack.setStereoVolume (실패 시 일반 TTS 폴백)
@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 225 / versionName 1.0.25 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 226 / versionName 1.0.26 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -138,22 +138,22 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 225', vc is not None and int(vc.group(1)) == 225, vc.group(1) if vc else '')
-check('gradle versionName 1.0.25', vn is not None and vn.group(1) == '1.0.25', vn.group(1) if vn else '')
-check('푸터 1.0.25', '<div class="footver">June bee Version 1.0.25</div>' in html)
-check('여행비서 버전 표기 1.0.25', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.25<', html) is not None)
-check('appVersion 7개 국어 = 1.0.25',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.25'[^}]*es:'June bee Version 1\.0\.25'\}", html) is not None)
-check('1.0.25 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.25') == 9, str(html.count('1.0.25')))
+check('gradle versionCode 226', vc is not None and int(vc.group(1)) == 226, vc.group(1) if vc else '')
+check('gradle versionName 1.0.26', vn is not None and vn.group(1) == '1.0.26', vn.group(1) if vn else '')
+check('푸터 1.0.26', '<div class="footver">June bee Version 1.0.26</div>' in html)
+check('여행비서 버전 표기 1.0.26', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.26<', html) is not None)
+check('appVersion 7개 국어 = 1.0.26',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.26'[^}]*es:'June bee Version 1\.0\.26'\}", html) is not None)
+check('1.0.26 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.26') == 9, str(html.count('1.0.26')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v221 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v221 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v225 공지가 각 언어 맨 위(v224 카드보다 앞) · v223·v222·v221 카드도 7개 국어 유지',
-      html.find('✨ June bee v225 ') < html.find('✨ June bee v224 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v225 " % lg) in html for lg in LANGS)
+check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v223·v222·v221 카드도 7개 국어 유지',
+      html.find('✨ June bee v226 ') < html.find('✨ June bee v225 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v226 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v223 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v221 공지 한국어 — 이어폰 모드·양방향 자동·화면을 꺼도·잡음 억제·L/R·모니터 30%·음성 SOS·살려주세요 살려주세요 Help me·사이렌·4자리 PIN',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드 PRO', '양향', '화면을 꺼도', '잡음 억제', 'L=내 언어 · R=상대 언어', '모니터 30%', '음성 SOS 감지', '살려주세요 살려주세요 Help me', '살려', '헬프미', '경보 사이렌', '4자리 PIN', '지문 없이'] if k != '양향')
@@ -196,10 +196,12 @@ check('EarphoneForegroundService.kt — PARTIAL_WAKE_LOCK 획득/해제 · start
       and 'wl.release()' in EAR_KT and 'FOREGROUND_SERVICE_TYPE_MICROPHONE' in EAR_KT
       and 'override fun onDestroy()' in EAR_KT and 'releaseWakeLock()' in EAR_KT
       and 'onStartCommand' in EAR_KT and 'START_NOT_STICKY' in EAR_KT)
-check('DeepgramSpeech.kt — NoiseSuppressor·AcousticEchoCanceler·VOICE_COMMUNICATION·multi·소음 게이트',
+check('DeepgramSpeech.kt — NoiseSuppressor·AcousticEchoCanceler·VOICE_COMMUNICATION·듀얼 스트림·소음 게이트',
       'NoiseSuppressor' in DG_KT and 'AcousticEchoCanceler' in DG_KT
       and 'MediaRecorder.AudioSource.VOICE_COMMUNICATION' in DG_KT
-      and 'if (s.earphone) "multi" else langFor(s.langTag)' in DG_KT
+      and 'private fun earphoneStreamLangs(' in DG_KT and 'fun setEarphoneLangs(' in DG_KT
+      and 'fun langMatchesScript(' in DG_KT and 'fun pickBetter(' in DG_KT
+      and 'if (s.earphone) "multi" else langFor(s.langTag)' not in DG_KT
       and 'NOISE_GATE_MARGIN_DB' in DG_KT and 'gateOpen' in DG_KT
       and 'setEarphoneMode(on: Boolean, noise: Boolean)' in DG_KT
       and 'ns.enabled = true' in DG_KT and 'aec.enabled = true' in DG_KT)
@@ -311,12 +313,16 @@ check('v220StopOpen — 사이렌만 울리는 중에도 PIN 창을 거친다 (�
       'v221SirenOn()' in open_src and 'vaultOpen' not in open_src and 'passportUnlock' not in open_src
       and 'v220PinOpen(' in open_src)
 ear_src = nocomment(func_src(html, 'v221EarStart'))
-check('v221EarStart — 자동 대화 모드와 분리(별도 상태) · AND.setEarphoneMode(true, opts) · Deepgram multi',
+check('v221EarStart — 자동 대화 모드 끄기(stopDialog·dialogLabel) · 블루투스 SCO 자동 OFF · AND.setEarphoneMode(true, opts) · setEarphoneLangs',
       'v221EarOn = true' in ear_src and "AND.setEarphoneMode(true, v221EarOpts())" in ear_src
-      and 'stopDialog()' in ear_src and 'btKeep(true)' in ear_src)
+      and 'stopDialog()' in ear_src and 'dialogLabel()' in ear_src
+      and 'setBluetoothPreferred(false)' in ear_src and 'btKeep(false)' in ear_src
+      and 'AND.setEarphoneLangs(' in ear_src)
 listen_src = nocomment(func_src(html, 'v221EarListen'))
-check("v221EarListen — SR lang = 'multi' (AND.sr) · 중간/최종 텍스트 v221VoiceSosFeed + v221EarCommit",
-      "r.lang = (typeof AND !== 'undefined' && AND && AND.sr) ? 'multi'" in listen_src
+check("v221EarListen — v226: 두 언어 setEarphoneLangs(sl·tl) · SR lang = 내 언어(ko-KR) · 중간/최종 텍스트 v221VoiceSosFeed + v221EarCommit",
+      'AND.setEarphoneLangs(earpair[0], earpair[1])' in listen_src
+      and "r.lang = v221LangSpeak(earpair[0])" in listen_src
+      and "'multi'" not in listen_src
       and 'v221VoiceSosFeed(interim.trim(), false)' in listen_src and 'v221EarCommit(tx.trim())' in listen_src)
 plan_src = nocomment(func_src(html, 'v221SpeakPlan'))
 check('v221SpeakPlan — split: 내 말 → L 모니터 30%/R 1.0 · 상대 말 → L 1.0/R 0 · both: 1.0/1.0',
@@ -400,8 +406,16 @@ function fetch(url, opts){
 
 /* v221: 네이티브 다리 모의 — 이어폰 모드 · 스테레오 · 사이렌 · 블루투스 유지 */
 var __earCalls = [], __stereoCalls = [], __sirenCalls = [], __btKeepCalls = [], __spokenStop = 0;
+var __earLangCalls = [], __btPrefCalls = [], __speakTextCalls = [];
+window.__earLangCalls = __earLangCalls; window.__btPrefCalls = __btPrefCalls; window.__speakTextCalls = __speakTextCalls;
+var btOn = true;
+function paintBt(){ __btPrefCalls.push('paint'); }
+function dialogLabel(){}
+var dialogBtn = __el2('dialogBtn');
 AND.sr = true;
 AND.setEarphoneMode = function(on, opts){ __earCalls.push({ on: !!on, opts: opts }); return true; };
+AND.setEarphoneLangs = function(sl, tl){ __earLangCalls.push([sl, tl]); return true; };
+AND.setBluetoothPreferred = function(on){ __btPrefCalls.push(!!on); return true; };
 AND.speakStereo = function(text, langTag, l, r, done){
   var rec = { text:text, lang:langTag, left:l, right:r, done:done, doneAt:null };
   __stereoCalls.push(rec); return 'st' + __stereoCalls.length;
@@ -436,6 +450,8 @@ function autoGrow(){}
 function pushRecent(){}
 function showEnglish(){}
 function btKeep(on){ if(AND.setBluetoothKeep) AND.setBluetoothKeep(!!on); return !!on; }
+function speakText(text, lang, done, opts){ __speakTextCalls.push({ text:text, lang:lang, opts:opts || null, done:done }); return 'spk' + __speakTextCalls.length; }
+window.__speakTextCalls = __speakTextCalls;
 function stopDialog(){ dialogOn = false; }
 function stopRecog(){}
 
@@ -518,15 +534,23 @@ check('quickjs: 기본 암호 7개 국어 — ko 살려주세요 살려주세요
       and d0.get('phrases', {}).get('vi') == 'Cứu tôi Cứu tôi Help me'
       and d0.get('phrases', {}).get('es') == 'Ayuda Ayuda Help me')
 
-# ---- ⑤-2 이어폰 모드 ON — Native 연동 · language=multi · 설정 변경 ---- #
+# ---- ⑤-2 이어폰 모드 ON — Native 연동 · 듀얼 언어 sl·tl · SC0 OFF · 설정 변경 ---- #
 d1 = J(r'''
 __out = {};
 var J21 = window.jb221;
 __earCalls.length = 0; __btKeepCalls.length = 0; __srInsts.length = 0;
+__earLangCalls.length = 0; __btPrefCalls.length = 0;
+dialogOn = true; __els['dialogBtn'].classList.add('on');
+btOn = true;
 __out.start = J21.earStart();
 __out.on = J21.earOn();
 __runTimers(0, 100);
 __out.earCalls = __earCalls.slice();
+__out.earLangs = __earLangCalls.slice();
+__out.btPref = __btPrefCalls.slice();
+__out.btOnAfter = btOn;
+__out.dialogOnAfter = dialogOn;
+__out.dialogBtnOn = __els['dialogBtn'].classList.contains('on');
 __out.btKeep = __btKeepCalls.slice();
 __out.srN = __srInsts.length;
 __out.srLang = __lastSr() ? __lastSr().lang : '';
@@ -536,20 +560,22 @@ __out.btnTx = __els['v221EarBtn'].textContent;
 __out.btnOn = __els['v221EarBtn'].classList.contains('on');
 JSON.stringify(__out);
 ''')
-check('quickjs: 이어폰 모드 켜기 — AND.setEarphoneMode(true, {noise:true,out:both,monitor:true}) · 블루투스 유지',
+check('quickjs: 이어폰 모드 켜기 — AND.setEarphoneMode(true, {noise:true,out:both,monitor:true,sl:ko,tl:en}) · setEarphoneLangs(ko,en) · SCO OFF · 자동모드 꺼짐',
       d1.get('start') is True and d1.get('on') is True
       and len(d1.get('earCalls') or []) == 1 and d1.get('earCalls')[0].get('on') is True
-      and d1['earCalls'][0].get('opts') == {'noise': True, 'out': 'both', 'monitor': True}
-      and d1.get('btKeep') == [True]
+      and d1['earCalls'][0].get('opts') == {'noise': True, 'out': 'both', 'monitor': True, 'sl': 'ko', 'tl': 'en'}
+      and d1.get('earLangs') and d1.get('earLangs')[-1] == ['ko', 'en']
+      and d1.get('btKeep') == [False] and d1.get('btOnAfter') is False
+      and False in (d1.get('btPref') or []) and d1.get('dialogOnAfter') is False and d1.get('dialogBtnOn') is False
       and d1.get('btnTx') == '🎧 이어폰' and d1.get('btnOn') is True, str(d1))
-check('quickjs: 이어폰 모드 SR — lang=multi · continuous=true · interimResults=true',
-      d1.get('srN') == 1 and d1.get('srLang') == 'multi' and d1.get('srCont') is True and d1.get('srInterim') is True)
+check('quickjs: 이어폰 모드 SR — v226 lang=내 언어(ko-KR) · continuous=true · interimResults=true',
+      d1.get('srN') == 1 and d1.get('srLang') == 'ko-KR' and d1.get('srCont') is True and d1.get('srInterim') is True)
 
-# ---- ⑤-3 양방향 자동 언어 인식 — 내 말(ko→en) · 상대 말(en→ko) → speakStereo ---- #
+# ---- ⑤-3 양방향 자동 언어 인식 — 내 말(ko→en) · 상대 말(en→ko) → 양쪽 모두(기본)는 일반 speakText ---- #
 d2 = J(r'''
 __out = {};
 var J21 = window.jb221;
-__trCalls.length = 0; __stereoCalls.length = 0; speaking = false;
+__trCalls.length = 0; __stereoCalls.length = 0; __speakTextCalls.length = 0; speaking = false;
 __srEmit('안녕하세요 반갑습니다', true);
 JSON.stringify(__out);
 ''')
@@ -564,19 +590,21 @@ d2c = J(r'''
 __out = {};
 __out.tr = __trCalls.slice();
 __out.st = __stereoCalls.map(function(c){ return { text:c.text, lang:c.lang, left:c.left, right:c.right }; });
+__out.sp = __speakTextCalls.map(function(c){ return { text:c.text, lang:c.lang }; });
 __out.speakFlag = speaking;
 JSON.stringify(__out);
 ''')
-check('quickjs: 내 말(한국어) → 반대 언어(en)로 번역 · 양쪽 모두(기본) L 1.0 / R 1.0 으로 speakStereo',
+check('quickjs: 내 말(한국어) → 반대 언어(en)로 번역 · 양쪽 모두(기본)는 v226 speakText 경로(최대 음량) · speakStereo 안 씀',
       len(d2c.get('tr') or []) == 1 and d2c['tr'][0] == {'t': '안녕하세요 반갑습니다', 'from': 'ko', 'to': 'en'}
-      and len(d2c.get('st') or []) == 1 and d2c['st'][0] == {'text': '[en]안녕하세요 반갑습니다', 'lang': 'en-US', 'left': 1.0, 'right': 1.0}
+      and len(d2c.get('st') or []) == 0
+      and len(d2c.get('sp') or []) == 1 and d2c['sp'][0] == {'text': '[en]안녕하세요 반갑습니다', 'lang': 'en'}
       and d2c.get('speakFlag') is True)
 
 d3 = J(r'''
 __out = {};
-__stereoCalls[__stereoCalls.length - 1].done();
+__speakTextCalls[__speakTextCalls.length - 1].done();
 __out.speakAfterDone = speaking;
-__trCalls.length = 0; __stereoCalls.length = 0;
+__trCalls.length = 0; __stereoCalls.length = 0; __speakTextCalls.length = 0;
 __runTimers(200, 300);
 __out.srN = __srInsts.length;
 __srEmit('Where is the station?', true);
@@ -588,18 +616,20 @@ d3b = J(r'''
 __out = {};
 __out.tr = __trCalls.slice();
 __out.st = __stereoCalls.map(function(c){ return { text:c.text, lang:c.lang, left:c.left, right:c.right }; });
+__out.sp = __speakTextCalls.map(function(c){ return { text:c.text, lang:c.lang }; });
 JSON.stringify(__out);
 ''')
-check('quickjs: 상대 말(영어) → 반대 언어(ko)로 번역 · speakStereo(en→ko)',
+check('quickjs: 상대 말(영어) → 반대 언어(ko)로 번역 · 양쪽 모두(기본) speakText(ko)',
       d3.get('speakAfterDone') is False
       and len(d3b.get('tr') or []) == 1 and d3b['tr'][0] == {'t': 'Where is the station?', 'from': 'en', 'to': 'ko'}
-      and len(d3b.get('st') or []) == 1 and d3b['st'][0] == {'text': '[ko]Where is the station?', 'lang': 'ko-KR', 'left': 1.0, 'right': 1.0})
+      and len(d3b.get('st') or []) == 0
+      and len(d3b.get('sp') or []) == 1 and d3b['sp'][0] == {'text': '[ko]Where is the station?', 'lang': 'ko'})
 
 # ---- ⑤-4 L/R 분리 + 모니터 30% ---- #
 d4 = J(r'''
 __out = {};
 var J21 = window.jb221;
-__stereoCalls[__stereoCalls.length - 1].done();
+if(__speakTextCalls.length) __speakTextCalls[__speakTextCalls.length - 1].done();
 __earCalls.length = 0;
 __out.mode = J21.setOutMode('split');
 __out.earCalls = __earCalls.slice();

@@ -32,6 +32,13 @@ import kotlin.math.sqrt
  *   · v204: AudioRecord 로 읽은 20ms PCM(linear16)을 **읽는 즉시** wss://api.deepgram.com/v1/listen
  *     바이너리 프레임으로 보낸다. 말이 끝나는 순간(endpointing) 서버가 speech_final 을 돌려주므로
  *     최종 결과가 거의 바로 온다.
+ *   · v221: 🎧 이어폰 모드 — VOICE_COMMUNICATION 소스 · NoiseSuppressor/AEC · 소프트웨어 노이즈 게이트
+ *   · v226: 🎧 이어폰 모드 듀얼 스트림 — language=multi 는 한국어(ko)를 지원하지 않아 아랍/페르시아어
+ *     환각을 일으켰다("집에 가는데?" → چی به قانونه؟). 그래서 이어폰 모드에서는 화면이 넘긴
+ *     두 언어(sl·tl, 예: ko + en)를 각각 **별도의 Deepgram 세션 2개**로 동시에 열어 같은 PCM 을
+ *     양쪽에 보내고, **서로 배타적인 문자 스크립트(한글/라틴/가나/태국 등) 또는 더 높은 confidence**
+ *     를 가진 결과만 채택한다. 발화 턴당 최종 결과는 하나만 전달한다.
+ *     · sl == tl 이거나 한쪽이 Deepgram 미지원이면 안전하게 단일 스트림으로 동작한다.
  *
  *   · 연결: OkHttp WebSocket · Authorization: Token <key> · nova-3 · linear16 16kHz mono
  *     · interim_results=true → 중간 결과(!is_final)는 onPartial → 화면 srPartial 미리보기
@@ -82,6 +89,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val BT_VAD_SCALE = 0.65f
         /** v221 🎧 이어폰 모드 소프트웨어 노이즈 게이트 — 적응 소음 바닥보다 이만큼(dB) 큰 프레임만 Deepgram 으로 보낸다 */
         private const val NOISE_GATE_MARGIN_DB = 8.0
+        /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
+        private const val CONFIDENCE_MARGIN = 0.05
 
         /** v204: 실시간 스트리밍 WebSocket 엔드포인트 (v201 의 HTTPS POST 를 대신한다) */
         const val WS_ENDPOINT = "wss://api.deepgram.com/v1/listen"
@@ -100,7 +109,7 @@ class DeepgramSpeech(private val context: Context) {
         /**
          * 화면의 언어 태그(BCP-47)를 Deepgram 언어 코드로 바꾼다.
          *   ko-KR → ko · en-US → en · ja-JP → ja · zh-TW/zh-Hant → zh-TW · zh-CN → zh-CN
-         *   th-TH → th · vi-VN → vi · es-ES → es · 그 밖(자동) → multi (Nova-3 다국어)
+         *   th-TH → th · vi-VN → vi · es-ES → es · 그 밖(자동·미지원) → multi (Nova-3 다국어)
          */
         fun langFor(langTag: String?): String {
             val t = (langTag ?: "").trim().lowercase()
@@ -115,6 +124,66 @@ class DeepgramSpeech(private val context: Context) {
                 t.startsWith("es") -> "es"
                 else -> "multi"
             }
+        }
+
+        /**
+         * v226: 글자가 어떤 문자 스크립트인지 판별한다 (상호 배타적 — 한글/태국/가나/한자/라틴).
+         *   두 스트림(예: ko·en)이 같은 한국어 발화에 각각 전혀 다른 결과를 내놓을 때
+         *   "이 스트림의 언어가 기대하는 글자인가"를 가리는 데 쓴다.
+         */
+        fun scriptOf(text: String): String {
+            if (text.isEmpty()) return "other"
+            for (c in text) {
+                if (c in '\uAC00'..'\uD7AF' || c in '\u1100'..'\u11FF' || c in '\u3130'..'\u318F') return "hangul"
+                if (c in '\u0E00'..'\u0E7F') return "thai"
+                if (c in '\u3040'..'\u30FF' || c in '\u31F0'..'\u31FF' || c in '\uFF66'..'\uFF9F') return "kana"
+            }
+            for (c in text) {
+                if (c in '\u4E00'..'\u9FFF' || c in '\u3400'..'\u4DBF') return "han"
+            }
+            for (c in text) {
+                if ((c in 'a'..'z') || (c in 'A'..'Z') || c in '\u00C0'..'\u024F' || c in '\u1E00'..'\u1EFF') return "latin"
+            }
+            return "other"
+        }
+
+        /** v226: 이 글자가 그 Deepgram 언어의 기대 스크립트와 맞는가 (multi·그 외는 제한 없음) */
+        fun langMatchesScript(dgLang: String, text: String): Boolean {
+            val sc = scriptOf(text)
+            if (sc == "other") return false
+            return when (dgLang) {
+                "ko" -> sc == "hangul"
+                "th" -> sc == "thai"
+                "ja" -> sc == "kana" || sc == "han"
+                "zh-CN", "zh-TW" -> sc == "han"
+                "en", "es", "vi" -> sc == "latin"
+                else -> true
+            }
+        }
+
+        /**
+         * v226: 두 스트림 후보(A=0, B=1) 중 더 나은 쪽을 고른다. (없으면 -1)
+         *   ① 한쪽만 비어 있지 않으면 그쪽
+         *   ② 이 발화의 스크립트가 그 스트림 언어와 맞는 쪽(배타적 스크립트)을 채택
+         *   ③ 둘 다 맞거나 둘 다 안 맞으면 confidence 가 CONFIDENCE_MARGIN 이상 높은 쪽
+         *   ④ 그래도 비슷하면 더 긴 쪽 (동률이면 A)
+         */
+        fun pickBetter(
+            dgLangA: String, textA: String, confA: Double,
+            dgLangB: String, textB: String, confB: Double
+        ): Int {
+            val aOk = textA.isNotBlank()
+            val bOk = textB.isNotBlank()
+            if (!aOk && !bOk) return -1
+            if (aOk && !bOk) return 0
+            if (!aOk && bOk) return 1
+            val aMatch = langMatchesScript(dgLangA, textA)
+            val bMatch = langMatchesScript(dgLangB, textB)
+            if (aMatch && !bMatch) return 0
+            if (bMatch && !aMatch) return 1
+            if (confA > confB + CONFIDENCE_MARGIN) return 0
+            if (confB > confA + CONFIDENCE_MARGIN) return 1
+            return if (textA.length >= textB.length) 0 else 1
         }
 
         /**
@@ -170,7 +239,29 @@ class DeepgramSpeech(private val context: Context) {
     }
 
     /**
-     * 한 번의 듣기 세션 — 오디오 스레드와 OkHttp WebSocket 리더 스레드가 같이 쓰는 상태.
+     * v226: Deepgram 스트림 하나의 상태 (한 언어 = WebSocket 하나).
+     *   이어폰 모드에서는 sl 용·tl 용 스트림 2개를 동시에 열어 같은 PCM 을 양쪽에 보낸다.
+     */
+    private class Stream(val dgLang: String) {
+        val pending = ArrayList<ByteArray>()
+        var pendingBytes = 0
+        @Volatile var ws: WebSocket? = null
+        @Volatile var socketOpen = false
+        @Volatile var socketClosed = false
+        @Volatile var failed = false
+        @Volatile var failCode = "deepgram-ws"
+        @Volatile var failMessage = ""
+        val finalSegments = ArrayList<String>()
+        @Volatile var interimRaw = ""
+        @Volatile var preview = ""
+        @Volatile var confidence = 0.0
+        @Volatile var endpointed = false      // 서버 speech_final 도착 (말 끝 확정)
+        @Volatile var finalized = false       // Finalize 요청 뒤 최종 is_final 도착
+        @Volatile var delivered = false       // 결과를 이미 넘겼다
+    }
+
+    /**
+     * 한 번의 듣기 세션 — 오디오 스레드와 OkHttp WebSocket 리더 스레드들이 같이 쓰는 상태.
      *   잠금은 lock 하나로 모으고, 자주 읽는 깃발은 @Volatile 로 둔다.
      */
     private class Session(
@@ -186,30 +277,26 @@ class DeepgramSpeech(private val context: Context) {
         var ns: NoiseSuppressor? = null
         var aec: AcousticEchoCanceler? = null
         val lock = Any()
-        val pending = ArrayList<ByteArray>()
-        var pendingBytes = 0
-        @Volatile var ws: WebSocket? = null
-        @Volatile var socketOpen = false
-        @Volatile var socketClosed = false
+        /** v226: 이번 듣기의 Deepgram 스트림들 (보통 1개, 이어폰 듀얼이면 2개) */
+        var streams: List<Stream> = emptyList()
         @Volatile var closeRequested = false
-        @Volatile var failed = false
-        @Volatile var failCode = "deepgram-ws"
-        @Volatile var failMessage = ""
-        val finalSegments = ArrayList<String>()
-        @Volatile var interimRaw = ""
-        @Volatile var endpointed = false      // 서버 speech_final 도착 (말 끝 확정)
-        @Volatile var finalized = false       // Finalize 요청 뒤 최종 is_final 도착
-        @Volatile var delivered = false       // 결과를 이미 넘겼다
         @Volatile var stopRequested = false
         @Volatile var cancelled = false
+        /** v226: 마지막으로 화면에 보낸 중간 미리보기 (두 스트림이 같은 글자를 겹쳐 보내지 않게) */
+        @Volatile var lastPartial = ""
 
-        fun fail(code: String, message: String) {
-            synchronized(lock) {
-                if (failed) return
-                failed = true
-                failCode = code
-                failMessage = message
-            }
+        fun anyOpen(): Boolean = synchronized(lock) { streams.any { it.socketOpen } }
+        fun allFailed(): Boolean = synchronized(lock) { streams.isNotEmpty() && streams.all { it.failed } }
+        fun anyEndpointed(): Boolean = synchronized(lock) { streams.any { it.endpointed } }
+        fun anyFinalized(): Boolean = synchronized(lock) { streams.any { it.finalized } }
+        fun allDone(): Boolean = synchronized(lock) {
+            streams.all { it.endpointed || it.finalized || it.socketClosed || it.failed }
+        }
+        fun firstFailCode(): String = synchronized(lock) {
+            streams.firstOrNull { it.failed }?.failCode ?: "deepgram-ws"
+        }
+        fun firstFailMessage(): String = synchronized(lock) {
+            streams.firstOrNull { it.failed }?.failMessage ?: ""
         }
     }
 
@@ -217,14 +304,41 @@ class DeepgramSpeech(private val context: Context) {
     private var record: AudioRecord? = null
     private var worker: Thread? = null
 
-    /** v221 🎧 이어폰 모드 PRO — 켜진 동안 VOICE_COMMUNICATION 소스 · NoiseSuppressor/AEC · 소음 게이트 · language=multi */
+    /** v221 🎧 이어폰 모드 PRO — 켜진 동안 VOICE_COMMUNICATION 소스 · NoiseSuppressor/AEC · 소음 게이트 · 듀얼 스트림 */
     @Volatile private var earphoneMode = false
     @Volatile private var earphoneNoise = false
+    /** v226: 이어폰 모드에서 동시에 들을 두 언어 (화면의 sl·tl — 예: ko, en) */
+    @Volatile private var earphoneSl = ""
+    @Volatile private var earphoneTl = ""
 
     /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
     fun setEarphoneMode(on: Boolean, noise: Boolean) {
         earphoneMode = on
         earphoneNoise = noise
+    }
+
+    /** v226: 이어폰 모드에서 동시에 들을 두 언어를 넘긴다. MainActivity.setEarphoneMode / setEarphoneLangs 가 부른다. */
+    fun setEarphoneLangs(sl: String?, tl: String?) {
+        earphoneSl = (sl ?: "").trim()
+        earphoneTl = (tl ?: "").trim()
+    }
+
+    /**
+     * v226: 이번 이어폰 듣기에서 열 Deepgram 언어 목록을 고른다.
+     *   · 두 언어가 서로 다르고 둘 다 Deepgram 지원(ko/en/ja/zh/th/vi/es)이면 → [sl, tl] 두 개 (듀얼 스트림)
+     *   · sl == tl 이거나 한쪽이 미지원(multi)이면 → 지원되는 한 언어로 단일 스트림
+     *   · 둘 다 미지원이면 → 화면이 준 langTag(지원 언어면 그것) 아니면 기존 'multi'
+     */
+    private fun earphoneStreamLangs(langTag: String?): List<String> {
+        val a = langFor(earphoneSl)
+        val b = langFor(earphoneTl)
+        return when {
+            a != "multi" && b != "multi" && a != b -> listOf(a, b)
+            a != "multi" -> listOf(a)
+            b != "multi" -> listOf(b)
+            !langTag.isNullOrBlank() && langTag != "multi" -> listOf(langFor(langTag))
+            else -> listOf("multi")
+        }
     }
 
     /** v204: OkHttp WebSocket 클라이언트 — 연결 5초 · 읽기 타임아웃 없음(스트리밍) · 쓰기 8초 */
@@ -278,10 +392,14 @@ class DeepgramSpeech(private val context: Context) {
         if (s != null) {
             s.cancelled = true
             s.stopRequested = true
-            try {
-                s.ws?.cancel()
-            } catch (t: Throwable) {
-                // 무시
+            synchronized(s.lock) {
+                for (st in s.streams) {
+                    try {
+                        st.ws?.cancel()
+                    } catch (t: Throwable) {
+                        // 무시
+                    }
+                }
             }
         }
         val w = worker
@@ -355,38 +473,53 @@ class DeepgramSpeech(private val context: Context) {
 
         // ==== v204: 실시간 WebSocket 연결 — 오디오를 읽는 동안 핸드셰이크를 같이 진행한다 ====
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
-        // v221: 이어폰 모드는 두 언어를 자동으로 판별하도록 Deepgram Nova-3 다국어 인식(language=multi)으로 연결한다
-        val dgLang = if (s.earphone) "multi" else langFor(s.langTag)
+        // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
+        val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
         val endpointingMs = s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
-        val url = streamUrl(dgLang, endpointingMs)
-        val request = Request.Builder()
-            .url(url)
-            .header("Authorization", "Token ${s.apiKey}")
-            .header("User-Agent", USER_AGENT)
-            .build()
-        val ws = try {
-            httpClient.newWebSocket(request, StreamListener(s, dgLang))
-        } catch (t: Throwable) {
-            Log.w(TAG, "WebSocket 생성 실패: ${t.message}")
+        val streams = dgLangs.map { Stream(it) }
+        s.streams = streams
+        var created = 0
+        for (st in streams) {
+            val url = streamUrl(st.dgLang, endpointingMs)
+            val request = Request.Builder()
+                .url(url)
+                .header("Authorization", "Token ${s.apiKey}")
+                .header("User-Agent", USER_AGENT)
+                .build()
+            val ws = try {
+                httpClient.newWebSocket(request, StreamListener(s, st))
+            } catch (t: Throwable) {
+                Log.w(TAG, "WebSocket 생성 실패(${st.dgLang}): ${t.message}")
+                streamFail(s, st, "deepgram-ws", t.message ?: "ws_create")
+                null
+            }
+            if (ws != null) {
+                synchronized(s.lock) {
+                    if (s.cancelled) {
+                        try {
+                            ws.cancel()
+                        } catch (t: Throwable) {
+                            // 무시
+                        }
+                    } else {
+                        st.ws = ws
+                    }
+                }
+                created++
+            }
+        }
+        if (created == 0) {
+            Log.w(TAG, "WebSocket 을 하나도 열지 못함 — ${s.firstFailMessage()}")
             closeRecorder(rec)
             if (record === rec) record = null
-            callback.onError("deepgram-ws", t.message ?: "ws_create")
+            if (!s.cancelled) {
+                callback.onError(s.firstFailCode(), s.firstFailMessage())
+            }
             callback.onEnd()
             return
         }
-        synchronized(s.lock) {
-            if (s.cancelled) {
-                try {
-                    ws.cancel()
-                } catch (t: Throwable) {
-                    // 무시
-                }
-            } else {
-                s.ws = ws
-            }
-        }
         val connectStarted = System.currentTimeMillis()
-        Log.i(TAG, "실시간 스트리밍 시작: lang=$dgLang endpointing=${endpointingMs}ms max=${s.maxMs}ms")
+        Log.i(TAG, "실시간 스트리밍 시작: lang=${dgLangs.joinToString("+")} endpointing=${endpointingMs}ms max=${s.maxMs}ms")
 
         var noiseDb = -62.0
         var noiseSeeded = false
@@ -407,18 +540,18 @@ class DeepgramSpeech(private val context: Context) {
 
         try {
             while (true) {
-                if (s.cancelled || s.failed) break
+                if (s.cancelled || s.allFailed()) break
                 val n = try {
                     rec.read(shorts, 0, FRAME)
                 } catch (t: Throwable) {
                     -1
                 }
                 if (n <= 0) {
-                    if (s.stopRequested || s.cancelled || s.failed || s.endpointed) break
+                    if (s.stopRequested || s.cancelled || s.allFailed() || s.anyEndpointed()) break
                     readErrors++
                     if (readErrors > 25) {
                         Log.w(TAG, "마이크 읽기 실패가 계속돼서 중단")
-                        s.fail("audio-capture", "read_failed")
+                        for (st in streams) streamFail(s, st, "audio-capture", "read_failed")
                         break
                     }
                     Thread.sleep(20)
@@ -430,8 +563,8 @@ class DeepgramSpeech(private val context: Context) {
                 if (btTuned) applyBluetoothGain(copy)
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
-                if (!s.socketOpen && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
-                    s.fail("deepgram-ws", "connect_timeout")
+                if (!s.anyOpen() && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
+                    for (st in streams) streamFail(s, st, "deepgram-ws", "connect_timeout")
                     break
                 }
 
@@ -442,8 +575,12 @@ class DeepgramSpeech(private val context: Context) {
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
                 // v221: 이어폰 모드 소프트웨어 노이즈 게이트 — 워밍업·발화 중이 아니면
                 //   적응 소음 바닥(noiseDb)보다 NOISE_GATE_MARGIN_DB 이상 큰 음성 프레임만 Deepgram 으로 보낸다
+                // v226: 스트림이 둘이면 같은 PCM 바이트를 양쪽(ko·en)에 똑같이 보낸다
                 val gateOpen = !s.noiseGate || !warmedUp || speechFound || db > noiseDb + NOISE_GATE_MARGIN_DB
-                if (gateOpen) sendAudio(s, pcm16Bytes(copy, n))
+                if (gateOpen) {
+                    val bytes = pcm16Bytes(copy, n)
+                    for (st in streams) sendAudio(s, st, bytes)
+                }
 
                 if (!warmedUp) {
                     if (!noiseSeeded) {
@@ -456,7 +593,7 @@ class DeepgramSpeech(private val context: Context) {
                         warmedUp = true
                         if (noiseDb > NOISE_FLOOR_MAX_DB) noiseDb = NOISE_FLOOR_MAX_DB
                     }
-                    if (s.cancelled || s.stopRequested || s.failed) break
+                    if (s.cancelled || s.stopRequested || s.allFailed()) break
                     if (elapsedMs >= NO_SPEECH_MAX_MS) break
                     continue
                 }
@@ -497,7 +634,7 @@ class DeepgramSpeech(private val context: Context) {
 
                 if (s.cancelled || s.stopRequested) break
                 // 서버가 말 끝(speech_final)을 알려 왔거나 Finalize 결과가 오면 여기서 끝낸다
-                if (s.failed || s.endpointed || s.finalized) break
+                if (s.allFailed() || s.anyEndpointed() || s.anyFinalized()) break
                 if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
                 if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break
                 if (elapsedMs >= s.maxMs) break
@@ -508,12 +645,12 @@ class DeepgramSpeech(private val context: Context) {
             if (record === rec) record = null
         }
 
-        if (s.failed) {
+        if (s.allFailed()) {
             // 네트워크·WebSocket·인증 오류 → 조용히 구글 인식기로 폴백 (onError → listenWithRecognizer)
-            closeWebSocket(s, abort = !s.socketOpen)
+            closeWebSocket(s, abort = !s.anyOpen())
             if (!s.cancelled) {
-                Log.w(TAG, "스트리밍 실패(${s.failCode}: ${s.failMessage})")
-                callback.onError(s.failCode, s.failMessage)
+                Log.w(TAG, "스트리밍 실패(${s.firstFailCode()}: ${s.firstFailMessage()})")
+                callback.onError(s.firstFailCode(), s.firstFailMessage())
                 callback.onEnd()
             } else {
                 callback.onEnd()
@@ -529,47 +666,47 @@ class DeepgramSpeech(private val context: Context) {
         val speechOk = speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb
         if (!speechOk) {
             Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms, noise=$noiseDb, peak=$peakDb)")
-            closeWebSocket(s, abort = !s.socketOpen)
+            closeWebSocket(s, abort = !s.anyOpen())
             callback.onNoSpeech()
             callback.onEnd()
             return
         }
 
-        // 서버가 speech_final 을 보내지 않았으면 Finalize 로 남은 오디오를 정리해 최종 결과를 받는다
-        if (!s.endpointed) {
-            requestFinalize(s)
-            val deadline = System.currentTimeMillis() + FINALIZE_WAIT_MS
-            while (System.currentTimeMillis() < deadline) {
-                val done = synchronized(s.lock) {
-                    s.finalized || s.endpointed || s.socketClosed || s.failed || s.cancelled
-                }
-                if (done) break
-                try {
-                    Thread.sleep(15)
-                } catch (e: InterruptedException) {
-                    break
-                }
+        // v226: 아직 끝나지 않은 스트림(둘 중 하나가 먼저 speech_final 을 줬어도)에 Finalize 를 보내
+        //   두 후보를 모두 받은 뒤 스크립트·confidence 로 하나만 고른다
+        for (st in streams) {
+            if (!st.endpointed && !st.finalized && !st.failed && !st.socketClosed) {
+                requestFinalize(s, st)
             }
         }
-        val text = synchronized(s.lock) {
-            s.delivered = true
-            val raw = if (s.finalSegments.isNotEmpty()) s.finalSegments.joinToString(" ")
-                      else s.interimRaw
-            cleanupTranscript(dgLang, raw)
+        val deadline = System.currentTimeMillis() + FINALIZE_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            val done = synchronized(s.lock) { s.allDone() || s.cancelled }
+            if (done) break
+            try {
+                Thread.sleep(15)
+            } catch (e: InterruptedException) {
+                break
+            }
         }
-        val failedNow = s.failed && text.isBlank()
-        closeWebSocket(s, abort = !s.socketOpen || failedNow)
+        val picked: Pair<Stream, String>? = synchronized(s.lock) {
+            for (st in s.streams) st.delivered = true
+            bestCandidate(s)
+        }
+        val text = picked?.second ?: ""
+        val failedNow = s.allFailed() && text.isBlank()
+        closeWebSocket(s, abort = !s.anyOpen() || failedNow)
         if (s.cancelled) {
             callback.onEnd()
             return
         }
         if (failedNow) {
-            Log.w(TAG, "스트리밍 실패(${s.failCode}: ${s.failMessage})")
-            callback.onError(s.failCode, s.failMessage)
+            Log.w(TAG, "스트리밍 실패(${s.firstFailCode()}: ${s.firstFailMessage()})")
+            callback.onError(s.firstFailCode(), s.firstFailMessage())
             callback.onEnd()
             return
         }
-        Log.i(TAG, "인식 끝(스트리밍): \"$text\"")
+        Log.i(TAG, "인식 끝(스트리밍): \"$text\" (${picked?.first?.dgLang ?: "-"})")
         if (text.isBlank()) {
             callback.onNoSpeech()
         } else {
@@ -578,37 +715,73 @@ class DeepgramSpeech(private val context: Context) {
         callback.onEnd()
     }
 
+    /** v226: 잠금 안에서 — 스트림들의 지금 미리보기 중 가장 나은 후보를 고른다 */
+    private fun bestCandidate(s: Session): Pair<Stream, String>? {
+        var best: Stream? = null
+        var bestText = ""
+        for (st in s.streams) {
+            val raw = if (st.finalSegments.isNotEmpty()) st.finalSegments.joinToString(" ")
+                      else st.interimRaw
+            val tx = cleanupTranscript(st.dgLang, raw)
+            if (tx.isBlank()) continue
+            val cur = best
+            if (cur == null) {
+                best = st
+                bestText = tx
+                continue
+            }
+            val pick = pickBetter(cur.dgLang, bestText, cur.confidence, st.dgLang, tx, st.confidence)
+            if (pick == 1) {
+                best = st
+                bestText = tx
+            }
+        }
+        val b = best ?: return null
+        return Pair(b, bestText)
+    }
+
     /**
      * v204: 서버에서 오는 Results 메시지를 처리한다 (OkHttp 리더 스레드).
      *   · !is_final (중간 결과) → 지금까지 최종 조각 + 이번 중간 조각을 cleanup 해서 onPartial
      *   · is_final → finalSegments 에 쌓는다 (최종 발화는 오디오 스레드가 onResult 로 넘긴다)
      *   · speech_final → 말 끝 확정(endpointed) · from_finalize → Finalize 응답 도착(finalized)
+     *   · v226: 두 스트림이면 각 스트림의 미리보기 중 스크립트·confidence 로 고른 하나만 onPartial 로 보낸다
      */
-    private fun handleResults(s: Session, dgLang: String, obj: JSONObject) {
+    private fun handleResults(s: Session, st: Stream, obj: JSONObject) {
         val alt = obj.optJSONObject("channel")
             ?.optJSONArray("alternatives")
             ?.optJSONObject(0)
         val raw = alt?.optString("transcript", "") ?: ""
+        val conf = alt?.optDouble("confidence", 0.0) ?: 0.0
         val isFinal = obj.optBoolean("is_final", false)
         val speechFinal = obj.optBoolean("speech_final", false)
         val fromFinalize = obj.optBoolean("from_finalize", false)
         var preview: String? = null
         synchronized(s.lock) {
-            if (s.delivered || s.cancelled || s.failed) return
+            if (st.delivered || s.cancelled || st.failed) return
             if (isFinal) {
-                if (raw.isNotBlank()) s.finalSegments.add(raw)
-                s.interimRaw = ""
-                if (speechFinal) s.endpointed = true
-                if (fromFinalize) s.finalized = true
-                // 최종 조각은 화면 미리보기로만 알린다 (진짜 최종 발화는 오디오 스레드가 srFinal 로 보낸다)
-                if (!speechFinal && !fromFinalize && s.finalSegments.isNotEmpty()) {
-                    preview = cleanupTranscript(dgLang, s.finalSegments.joinToString(" "))
+                if (raw.isNotBlank()) {
+                    st.finalSegments.add(raw)
+                    if (conf > st.confidence) st.confidence = conf
                 }
+                st.interimRaw = ""
+                if (speechFinal) st.endpointed = true
+                if (fromFinalize) st.finalized = true
             } else if (raw.isNotBlank()) {
-                s.interimRaw = raw
-                val all = if (s.finalSegments.isEmpty()) raw
-                          else s.finalSegments.joinToString(" ") + " " + raw
-                preview = cleanupTranscript(dgLang, all)
+                st.interimRaw = raw
+                if (conf > st.confidence) st.confidence = conf
+            }
+            val parts = if (st.finalSegments.isEmpty()) st.interimRaw
+                        else if (st.interimRaw.isBlank()) st.finalSegments.joinToString(" ")
+                        else st.finalSegments.joinToString(" ") + " " + st.interimRaw
+            if (parts.isNotBlank()) {
+                st.preview = cleanupTranscript(st.dgLang, parts)
+                val best = bestCandidate(s)
+                val bestText = best?.second ?: ""
+                if (bestText.isNotBlank() && bestText != s.lastPartial) {
+                    s.lastPartial = bestText
+                    preview = bestText
+                }
             }
         }
         val p = preview
@@ -622,18 +795,18 @@ class DeepgramSpeech(private val context: Context) {
     }
 
     /**
-     * v204: 딥그램 실시간 WebSocket 수신기 —
+     * v204: 딥그램 실시간 WebSocket 수신기 — 스트림(언어)마다 하나씩 붙는다.
      *   onOpen 에서 그동안 모아 둔 오디오(pending)를 순서대로 흘려보내고,
-     *   연결이 끊기거나 실패하면 세션을 failed 로 표시해 오디오 스레드가 onError → 구글 폴백을 부르게 한다.
+     *   연결이 끊기거나 실패하면 그 스트림을 failed 로 표시한다 (모든 스트림이 실패하면 오디오 스레드가 onError → 구글 폴백).
      */
     private inner class StreamListener(
         private val s: Session,
-        private val dgLang: String
+        private val st: Stream
     ) : WebSocketListener() {
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
             synchronized(s.lock) {
-                if (s.cancelled || s.failed) {
+                if (s.cancelled || st.failed) {
                     try {
                         webSocket.cancel()
                     } catch (t: Throwable) {
@@ -641,18 +814,18 @@ class DeepgramSpeech(private val context: Context) {
                     }
                     return
                 }
-                s.ws = webSocket
-                s.socketOpen = true
-                for (chunk in s.pending) {
+                st.ws = webSocket
+                st.socketOpen = true
+                for (chunk in st.pending) {
                     if (!webSocket.send(chunk.toByteString())) {
-                        s.fail("deepgram-ws", "send_failed")
+                        streamFail(s, st, "deepgram-ws", "send_failed")
                         break
                     }
                 }
-                s.pending.clear()
-                s.pendingBytes = 0
+                st.pending.clear()
+                st.pendingBytes = 0
             }
-            Log.i(TAG, "WebSocket 연결됨 (${response.code})")
+            Log.i(TAG, "WebSocket 연결됨 (${st.dgLang} · ${response.code})")
         }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
@@ -665,13 +838,13 @@ class DeepgramSpeech(private val context: Context) {
                 return
             }
             when (obj.optString("type")) {
-                "Results" -> handleResults(s, dgLang, obj)
+                "Results" -> handleResults(s, st, obj)
                 "SpeechStarted" -> {}                      // vad_events — 서버가 말 시작을 알려 준다
                 "UtteranceEnd" -> {}                       // vad_events — 최종 결과는 speech_final/CloseStream 으로 온다
                 "Error" -> {
                     val msg = obj.optString("message", obj.optString("err_msg", "error"))
-                    Log.w(TAG, "deepgram stream error: $msg")
-                    s.fail("deepgram-ws", msg)
+                    Log.w(TAG, "deepgram stream error(${st.dgLang}): $msg")
+                    streamFail(s, st, "deepgram-ws", msg)
                     try {
                         webSocket.cancel()
                     } catch (t: Throwable) {
@@ -696,14 +869,14 @@ class DeepgramSpeech(private val context: Context) {
 
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
             synchronized(s.lock) {
-                s.socketClosed = true
-                // 우리가 닫으라고 한 게 아닌데 결과도 없이 끊겼으면 실패로 본다 (→ 구글 폴백)
-                if (!s.closeRequested && !s.cancelled && !s.delivered &&
-                    !s.endpointed && !s.finalized && !s.failed
+                st.socketClosed = true
+                // 우리가 닫으라고 한 게 아닌데 결과도 없이 끊겼으면 실패로 본다
+                if (!s.closeRequested && !s.cancelled && !st.delivered &&
+                    !st.endpointed && !st.finalized && !st.failed
                 ) {
-                    s.failed = true
-                    s.failCode = "deepgram-ws"
-                    s.failMessage = "closed_$code"
+                    st.failed = true
+                    st.failCode = "deepgram-ws"
+                    st.failMessage = "closed_$code"
                 }
             }
         }
@@ -712,60 +885,71 @@ class DeepgramSpeech(private val context: Context) {
             if (s.cancelled) return
             val httpCode = response?.code ?: 0
             synchronized(s.lock) {
-                s.socketClosed = true
-                if (s.failed || s.delivered || s.closeRequested || s.endpointed || s.finalized) return
-                s.failed = true
-                s.failCode = if (httpCode == 401 || httpCode == 403) "deepgram-auth" else "deepgram-ws"
-                s.failMessage = if (httpCode != 0) "http_$httpCode" else (t.message ?: "ws_failure")
+                st.socketClosed = true
+                if (st.failed || st.delivered || s.closeRequested || st.endpointed || st.finalized) return
+                st.failed = true
+                st.failCode = if (httpCode == 401 || httpCode == 403) "deepgram-auth" else "deepgram-ws"
+                st.failMessage = if (httpCode != 0) "http_$httpCode" else (t.message ?: "ws_failure")
             }
-            Log.w(TAG, "WebSocket 실패: ${s.failMessage}")
+            Log.w(TAG, "WebSocket 실패(${st.dgLang}): ${st.failMessage}")
+        }
+    }
+
+    /** v226: 스트림 하나를 실패로 표시한다 */
+    private fun streamFail(s: Session, st: Stream, code: String, message: String) {
+        synchronized(s.lock) {
+            if (st.failed) return
+            st.failed = true
+            st.failCode = code
+            st.failMessage = message
         }
     }
 
     /**
-     * v204: 읽은 PCM(linear16)을 WebSocket 바이너리 프레임으로 보낸다.
+     * v204: 읽은 PCM(linear16)을 이 스트림의 WebSocket 바이너리 프레임으로 보낸다.
      *   아직 핸드셰이크(onOpen) 전이면 pending 에 순서대로 모아 둔다 (최대 5초).
      *   onOpen 플러시와 순서가 꼬이지 않도록 전송·적재 모두 lock 안에서 한다.
      */
-    private fun sendAudio(s: Session, bytes: ByteArray) {
+    private fun sendAudio(s: Session, st: Stream, bytes: ByteArray) {
         synchronized(s.lock) {
-            if (s.cancelled || s.failed || s.socketClosed) return
-            val ws = s.ws
-            if (s.socketOpen && ws != null && s.pending.isEmpty()) {
-                if (!ws.send(bytes.toByteString())) s.fail("deepgram-ws", "send_failed")
-            } else if (s.pendingBytes + bytes.size <= MAX_PENDING_BYTES) {
-                s.pending.add(bytes)
-                s.pendingBytes += bytes.size
+            if (s.cancelled || st.failed || st.socketClosed) return
+            val ws = st.ws
+            if (st.socketOpen && ws != null && st.pending.isEmpty()) {
+                if (!ws.send(bytes.toByteString())) streamFail(s, st, "deepgram-ws", "send_failed")
+            } else if (st.pendingBytes + bytes.size <= MAX_PENDING_BYTES) {
+                st.pending.add(bytes)
+                st.pendingBytes += bytes.size
             }
         }
     }
 
     /** v204: 말이 끝났으니 지금까지 보낸 오디오의 최종 결과를 내 달라고 요청한다 */
-    private fun requestFinalize(s: Session) {
+    private fun requestFinalize(s: Session, st: Stream) {
         synchronized(s.lock) {
-            val ws = s.ws
-            if (s.socketOpen && ws != null) {
+            val ws = st.ws
+            if (st.socketOpen && ws != null) {
                 val ok = ws.send("{\"type\":\"Finalize\"}")
-                Log.i(TAG, "Finalize 전송 ok=$ok")
+                Log.i(TAG, "Finalize 전송(${st.dgLang}) ok=$ok")
             }
         }
     }
 
-    /** v204: CloseStream 후 연결을 닫는다 (abort=true 면 남은 것을 버리고 바로 끊는다) */
+    /** v204: 모든 스트림에 CloseStream 을 보내고 연결을 닫는다 (abort=true 면 남은 것을 버리고 바로 끊는다) */
     private fun closeWebSocket(s: Session, abort: Boolean) {
         synchronized(s.lock) {
             s.closeRequested = true
-            val ws = s.ws
-            if (ws == null) return
-            try {
-                if (abort) {
-                    ws.cancel()
-                } else {
-                    if (s.socketOpen) ws.send("{\"type\":\"CloseStream\"}")
-                    ws.close(1000, "done")
+            for (st in s.streams) {
+                val ws = st.ws ?: continue
+                try {
+                    if (abort) {
+                        ws.cancel()
+                    } else {
+                        if (st.socketOpen) ws.send("{\"type\":\"CloseStream\"}")
+                        ws.close(1000, "done")
+                    }
+                } catch (t: Throwable) {
+                    // 무시
                 }
-            } catch (t: Throwable) {
-                // 무시
             }
         }
     }
