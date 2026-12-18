@@ -132,13 +132,13 @@ print('v205 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-# v208: 버전이 1.0.8(v208)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 208', vc is not None and int(vc.group(1)) == 208, vc.group(1) if vc else '')
-check('gradle versionName 1.0.8', vn is not None and vn.group(1) == '1.0.8', vn.group(1) if vn else '')
-check('푸터 1.0.8', '<div class="footver">June bee Version 1.0.8</div>' in html)
-check('여행비서 버전 표기 1.0.8', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.8<', html) is not None)
-check('appVersion 7개 국어 = 1.0.8', len(re.findall(r"appVersion:\{[^}]*1\.0\.8[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.8" in html) for _ in [0]))
+# v208: 버전이 1.0.9(v209)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
+check('gradle versionCode 209', vc is not None and int(vc.group(1)) == 209, vc.group(1) if vc else '')
+check('gradle versionName 1.0.9', vn is not None and vn.group(1) == '1.0.9', vn.group(1) if vn else '')
+check('푸터 1.0.9', '<div class="footver">June bee Version 1.0.9</div>' in html)
+check('여행비서 버전 표기 1.0.9', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.9<', html) is not None)
+check('appVersion 7개 국어 = 1.0.9', len(re.findall(r"appVersion:\{[^}]*1\.0\.9[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.9" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
@@ -205,7 +205,8 @@ check('캐리어 아이콘 + 여행 준비 라벨', 'class="v205pficon"' in AI_M
 check('4개 버튼이 #v205PrepPanel 안 #aiTripRowV174 에 있다', 'id="v205PrepPanel"' in PREP and 'id="aiTripRowV174"' in PREP
       and all(('id="%s"' % i) in PREP for i in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn', 'hubLastTrainBtn']))
 check('4개 버튼 각각 기존 PRO 배지 포함', PREP.count('class="p168pro">PRO</span>') == 4)
-check('위치: 공항·라이브·입국심사 한꺼번에 보기(#aiPhotoGrid) 아래', AI.find('id="aiPhotoGrid"') < AI.find('id="v205PrepFolder"'))
+check('위치: 🍽️ 레스토랑 · 🧳 여행 준비 두 아이콘이 #aiPhotoGrid 위 상단 허브에 나란히', 'id="v205FolderHub"' in AI_MAIN
+      and AI.find('id="v205RestFolder"') < AI.find('id="v205PrepFolder"') < AI.find('id="aiPhotoGrid"'))
 check('CSS: 캐리어 살짝 회전 + 애니메이션(@keyframes v205BagOpen)', '@keyframes v205BagOpen' in html
       and '#v205PrepFolder.open .v205pficon{animation:v205BagOpen' in html and 'rotate(-12deg)' in html)
 check('CSS: 여행 준비 패널 펼침/접힘', '#v205PrepPanel{max-height:0;overflow:hidden' in html
