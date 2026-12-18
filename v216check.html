@@ -32,6 +32,7 @@
   <button type="button" id="bMiHere">미슐랭 현재위치</button>
   <button type="button" id="bToolClose">도구 닫기</button>
   <button type="button" id="bSizes">크기 측정</button>
+  <button type="button" id="bProbe">AI</button>
 </div>
 <div id="sp"></div>
 <iframe id="app" src="./?v=216"></iframe>
@@ -144,6 +145,13 @@
   });
   on('bToolClose', function(){ W().jb215.toolClose(); });
   on('bSizes', function(){ sizes(); });
+  on('bProbe', function(){
+    log('probe...');
+    fetch('https://june-bee-ai.junseongwon544.workers.dev', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ provider:'gemini', prompt:'Return ONLY a JSON array with one object: [{"name":"Test","grade":"star1"}]', imageBase64:'' }) })
+      .then(function(r){ return r.text().then(function(t){ log('probe ' + r.status + ' len=' + t.length + ' ' + t.slice(0, 400)); }); })
+      .catch(function(e){ log('probe ERR ' + e.message); });
+  });
 })();
 </script>
 </body>
