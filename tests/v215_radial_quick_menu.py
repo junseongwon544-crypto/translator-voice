@@ -131,7 +131,7 @@ exp = {
     'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5'],
     'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight'],
     'live': ['aiShop', 'aiPharm', 'aiPrice'],
-    'imm': ['immQA', 'customs', 'taxiHotel', 'immStrict'],
+    'imm': ['vault', 'immQA', 'customs', 'taxiHotel', 'immStrict'],
     'transit': ['taxi', 'kick', 'rent', 'card'],
 }
 for k, v in exp.items():

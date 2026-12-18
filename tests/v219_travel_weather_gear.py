@@ -220,6 +220,37 @@ check('모든 바로가기 버튼 — data-v215-act="url" → v215OpenUrl → AN
       and "AND.openExternalUrl" in func_src(html, 'v215OpenUrl')
       and "addEventListener('click', v219OnModalClick)" in html)
 
+# ---- v219 추가 지시: 🆘 SOS 와 여권 지문잠금 분리 · 🪪 입국심사 부채꼴에 🔒 여권 정보 ----
+sos_m = cut('<div id="sosModal" hidden>', '<!-- ==== /v158 🆘 긴급·대사관 ==== -->', html)
+check('🆘 #sosModal 안에 비상 연락처·SOS 문구 설정 카드(#v219SosEmerCard) — 입력칸 2개 + 💾 저장 · ↺ 기본 문구',
+      'id="v215SosQuick"' in sos_m and 'id="v219SosEmerCard"' in sos_m and 'id="v219SosEmerContacts"' in sos_m
+      and 'id="v219SosEmerMsg"' in sos_m and 'id="v219SosEmerSaveBtn"' in sos_m and 'id="v219SosEmerResetBtn"' in sos_m
+      and sos_m.find('id="v215SosQuick"') < sos_m.find('id="v219SosEmerCard"') < sos_m.find('id="sosHint"'))
+def nocomment(src):
+    return re.sub(r'/\*.*?\*/', '', re.sub(r'(?m)^\s*//.*$', '', src or ''), flags=re.S)
+sos_open_emer = nocomment(func_src(html, 'v215SosOpenEmer'))
+check('v215SosOpenEmer — vaultOpen() 대신 #sosModal(sosOpen) + #v219SosEmerCard 로 안내 · vaultOpen 미호출',
+      'vaultOpen' not in sos_open_emer and 'sosOpen' in sos_open_emer and 'v219SosEmerCard' in sos_open_emer and 'v219SosEmerContacts' in sos_open_emer,
+      sos_open_emer[:90].replace('\n', ' '))
+sos_hold = nocomment(func_src(html, 'v215SosHold'))
+sos_open = nocomment(func_src(html, 'sosOpen'))
+check('v215SosHold · sosOpen — 지문/여권 잠금(vaultOpen · v202LockGate · passportUnlock) 없음 · sosOpen 이 비상연락처 카드 칠함',
+      'vaultOpen' not in sos_hold and 'v202LockGate' not in sos_hold and 'passportUnlock' not in sos_hold
+      and 'v215SosOpenEmer' in sos_hold
+      and 'vaultOpen' not in sos_open and 'v202LockGate' not in sos_open and 'passportUnlock' not in sos_open
+      and 'v215EmerPaint' in sos_open)
+emer_paint = func_src(html, 'v215EmerPaint')
+check('v215EmerPaint — 여권 정보 카드와 SOS 창 카드(#v219SosEmer*)를 같은 저장소(jb215_sos_v1 · v215EmerGet)로 함께 칠한다',
+      'v219SosEmerPaint' in emer_paint and "V215_EMERG_KEY = 'jb215_sos_v1'" in html
+      and 'v219EmerSave' not in html and 'function v219SosEmerSave(' in html and 'function v219SosEmerPaint(' in html
+      and 'v215EmerSave(' in func_src(html, 'v219SosEmerSave') and 'v215EmerGet()' in func_src(html, 'v219SosEmerPaint'))
+imm_seg = cut("key:'imm'", '} ] },', cut('  var V215_FANS = [', '  var V215_WX_FAN =', html))
+check('🪪 입국심사 부채꼴(V215_FANS)에 🔒 여권 정보(vault) 항목 — 첫 항목 · q_vault',
+      "{ id:'vault', ico:'🔒', k:'q_vault' }" in imm_seg and "q_vault:{ko:'🔒 여권 정보'" in i18n_txt)
+v215run_src = func_src(html, 'v215Run')
+check('부채꼴 여권 정보 항목 클릭(v215Run(\'vault\')) → vaultOpen()',
+      "if(a === 'vault')" in v215run_src and 'vaultOpen()' in v215run_src)
+
 # ======================================================================
 print('\n[③ quickjs — 도시 검색 · 맞춤 옷차림·신발 카드 · 쇼핑/서비스 링크 · 클릭 경로]')
 _s = html.find('/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날씨/🆘 SOS 퀵 메뉴 · 비상 연락처 · 라이브 HUD')
@@ -270,7 +301,9 @@ function __el2(id){ if(!__els[id]) __els[id]=__mkEl(id); return __els[id]; }
  'v218IntChips','v218AddRow','v218AddInp','v218Tabs','v218SpotPlace','v218SpotLocMsg','v218SpotKeyNoticeWrap','v218SpotStatus','v218SpotList','v218SpotCity',
  'v218HotelKeyNoticeWrap','v218HotelCity','v218HotelPlace','v218HotelLocMsg','v218HotelTabs','v218HotelStatus','v218HotelList',
  'weatherModal','airportModal','v219WxSearchHead','v219WxCity','v219WxSearchBtn','v219WxHereBtn','v219WxMsg','v219WxGear','v219AirSvc',
- 'weatherPlace','weatherStatus'].forEach(__el2);
+ 'weatherPlace','weatherStatus',
+ 'sosModal','vaultModal','v219SosEmerCard','v219SosEmerHead','v219SosEmerHint','v219SosEmerContactsLab','v219SosEmerContacts',
+ 'v219SosEmerMsgLab','v219SosEmerMsg','v219SosEmerSaveBtn','v219SosEmerResetBtn'].forEach(__el2);
 __els['v205PrepFolder'].getBoundingClientRect = function(){ return { left:24, top:180, width:96, height:110, right:120, bottom:290 }; };
 var __store = {};
 var localStorage = { getItem:function(k){ return __store[k]==null ? null : __store[k]; }, setItem:function(k,v){ __store[k]=String(v); }, removeItem:function(k){ delete __store[k]; } };
@@ -284,7 +317,12 @@ function __runTimers(minMs, maxMs){ var list=__timers.slice(); for(var i=0;i<lis
 var document = { getElementById:function(id){ return __els[id] || null; }, body:{ classList:__mkClass() }, documentElement:{ clientWidth:400, clientHeight:800 }, activeElement:null, addEventListener:function(){}, querySelectorAll:function(){ return []; } };
 var __winL = {};
 var __opened = [], __vib = [], __copied = [], __toasts = [], __sms = [], __ext = [], __calls = [], __big = [], __spoke = [], __aiLive = 0;
-var window = { innerWidth:400, innerHeight:800, addEventListener:function(t,f){ (__winL[t]=__winL[t]||[]).push(f); }, open:function(u){ __opened.push(u); return true; } };
+var __vaultCalls = [], __bioCalls = [], __sosOpenCalls = [];
+var window = { innerWidth:400, innerHeight:800, addEventListener:function(t,f){ (__winL[t]=__winL[t]||[]).push(f); }, open:function(u){ __opened.push(u); return true; },
+  AndroidNative:{ passportUnlock:function(){ __bioCalls.push(1); return 'asked'; } } };
+function vaultOpen(){ __vaultCalls.push(1); try{ __els['vaultModal'].hidden = false; }catch(e){} return true; }
+function sosOpen(cc){ __sosOpenCalls.push(cc); try{ __els['sosModal'].hidden = false; }catch(e){} try{ if(typeof v215EmerPaint === 'function') v215EmerPaint(); }catch(e2){} return true; }
+function sosClose(){ try{ __els['sosModal'].hidden = true; }catch(e){} return true; }
 var __geoCity = 'Bangkok';
 var navigator = { vibrate:function(ms){ __vib.push(ms); }, clipboard:{ writeText:function(t){ __copied.push(t); return Promise.resolve(); } },
   geolocation:{ getCurrentPosition:function(ok, err, o){ ok({coords:{latitude:35.8333, longitude:128.6199}}); } } };
@@ -659,7 +697,86 @@ check('quickjs: data-v215-act="url" 버튼(중첩 자식 포함) → v215OpenUrl
       d11.get('ext1') == 'https://m.coupang.com/nm/search?q=%EB%B0%98%ED%8C%94'
       and d11.get('ext2') == 'https://www.theloungemembers.com/' and d11.get('clicked') is False, str(d11))
 
-# ---- ③-7 v163WxParse — apparent_temperature_max 파싱 (실제 파서 함수 소스 실행) ----
+# ---- ③-7 🆘 SOS ↔ 여권 지문잠금 분리 · SOS 창 비상 연락처 카드 · 🪪 부채꼴 여권 정보 ----
+S7S = r'''
+__out = {};
+var J = window.jb215;
+try{ localStorage.setItem('jb215_sos_v1', '{}'); }catch(e0){}
+__els['sosModal'].hidden = true;
+__vaultCalls.length = 0; __bioCalls.length = 0; __sosOpenCalls.length = 0; __sms.length = 0; __toasts.length = 0;
+__out.hold1 = J.sosHold(false);
+__out.vault0 = __vaultCalls.length; __out.bio0 = __bioCalls.length;
+__out.sosOpenN = __sosOpenCalls.length; __out.sosHidden = __els['sosModal'].hidden;
+__out.toast = __toasts.length ? __toasts[__toasts.length - 1] : '';
+__out.head = __els['v219SosEmerHead'].textContent;
+__out.contactsLab = __els['v219SosEmerContactsLab'].textContent;
+__out.saveBtn = __els['v219SosEmerSaveBtn'].textContent;
+__out.resetBtn = __els['v219SosEmerResetBtn'].textContent;
+__out.cardContacts0 = __els['v219SosEmerContacts'].value;
+__out.sms0 = __sms.length;
+/* SOS 창 카드에서 연락처·문구 저장 → 같은 저장소(jb215_sos_v1) + 여권 정보 카드도 같이 바뀜 */
+__els['v219SosEmerContacts'].value = '+82 10-1111-2222';
+__els['v219SosEmerMsg'].value = '도와주세요 SOS';
+__els['v219SosEmerSaveBtn']._l['click'][0]();
+__out.stored = JSON.parse(__store['jb215_sos_v1'] || '{}');
+__out.em = J.emergGet();
+__out.vaultCardContacts = __els['v215EmerContacts'].value;
+__out.vaultCardMsg = __els['v215SosMsg'].value;
+__out.saveToast = __toasts[__toasts.length - 1];
+/* 이제 🆘 꾹 → 위치·지도 링크·문구가 채워진 긴급 문자(sms) — 잠금 없음 */
+__out.hold2 = J.sosHold(false);
+__out.smsN = __sms.length; __out.smsP = __sms.length ? __sms[__sms.length - 1].p : ''; __out.smsB = __sms.length ? __sms[__sms.length - 1].b : '';
+__out.vault1 = __vaultCalls.length; __out.bio1 = __bioCalls.length;
+/* 위젯 🆘(jb215SosHoldFromWidget) → 연락처 없음 → SOS 창 카드로 · 잠금 0 */
+try{ localStorage.setItem('jb215_sos_v1', '{}'); }catch(e1){}
+__els['sosModal'].hidden = true;
+__out.widgetHold = J.sosHoldFromWidget();
+__out.vault2 = __vaultCalls.length; __out.bio2 = __bioCalls.length; __out.sosOpenN2 = __sosOpenCalls.length;
+__out.widgetToast = __toasts.length ? __toasts[__toasts.length - 1] : '';
+/* 여권 정보 카드 쪽에서 저장해도 SOS 창 카드와 동기화 — SOS 창을 열면(sosOpen → v215EmerPaint) 같은 값 */
+J.emergSave('+82 10-9999-0000', '');
+sosOpen('TH');
+__out.syncContacts = __els['v219SosEmerContacts'].value;
+__out.syncVault = __els['v215EmerContacts'].value;
+/* 🪪 입국심사 부채꼴 — 🔒 여권 정보 항목 · 클릭 → vaultOpen() */
+window.__v215FanOpen(__els['hubViewerBtn'], 'hubViewerBtn');
+var fi = __els['v215FanItems'].innerHTML;
+__out.immFanHasVault = fi.indexOf('data-v215-item="vault"') >= 0;
+__out.immFanLabel = fi.indexOf('🔒 여권 정보') >= 0;
+__out.immFanCount = fi.split('class="v215fanItem').length - 1;
+window.__v215FanClose();
+__vaultCalls.length = 0;
+__out.runVault = J.run('vault');
+__out.vaultRunN = __vaultCalls.length;
+JSON.stringify(__out);
+'''
+d12s = json.loads(ctx.eval(S7S))
+check('quickjs: 🆘 꾹 · 위젯 🆘 — 연락처 없으면 여권 지문잠금(vaultOpen·BiometricPrompt) 0회 · #sosModal 의 비상 연락처 카드 + 안내',
+      d12s.get('hold1') is True and d12s.get('vault0') == 0 and d12s.get('bio0') == 0
+      and d12s.get('sosOpenN') == 1 and d12s.get('sosHidden') is False and d12s.get('sms0') == 0
+      and '비상 연락처' in (d12s.get('toast') or '')
+      and d12s.get('head') == '🆘 비상 연락처 · SOS 문구' and '비상 연락처' in (d12s.get('contactsLab') or '')
+      and d12s.get('saveBtn') == '💾 저장' and d12s.get('resetBtn') == '↺ 기본 문구',
+      str([d12s.get('vault0'), d12s.get('bio0'), d12s.get('sosOpenN')]))
+check('quickjs: SOS 창 카드에서 저장 → 같은 저장소(jb215_sos_v1) · 여권 정보 카드(#v215Emer*)도 값 동기화',
+      (d12s.get('stored') or {}).get('contacts') == '+82 10-1111-2222' and (d12s.get('stored') or {}).get('msg') == '도와주세요 SOS'
+      and (d12s.get('em') or {}).get('contacts') == '+82 10-1111-2222'
+      and d12s.get('vaultCardContacts') == '+82 10-1111-2222' and d12s.get('vaultCardMsg') == '도와주세요 SOS'
+      and '저장' in (d12s.get('saveToast') or ''), str(d12s.get('stored'))[:120])
+check('quickjs: 연락처를 저장한 뒤 🆘 꾹 → 긴급 문자(sms) 열림 · 잠금 0회 · 위젯 🆘 연락처 없음 → SOS 카드 · 잠금 0회',
+      d12s.get('hold2') is True and d12s.get('smsN') == 1 and d12s.get('smsP') == '+821011112222'
+      and '도와주세요 SOS' in (d12s.get('smsB') or '') and 'https://www.google.com/maps?q=' in (d12s.get('smsB') or '')
+      and d12s.get('vault1') == 0 and d12s.get('bio1') == 0
+      and d12s.get('widgetHold') is True and d12s.get('sosOpenN2') == 2
+      and d12s.get('vault2') == 0 and d12s.get('bio2') == 0, str([d12s.get('smsP'), d12s.get('vault2'), d12s.get('bio2')]))
+check('quickjs: 여권 정보 쪽 저장 → SOS 창 카드도 같은 값으로 동기화 · SOS 창 카드 입력값 불러오기',
+      d12s.get('syncContacts') == '+82 10-9999-0000' and d12s.get('syncVault') == '+82 10-9999-0000', str(d12s.get('syncContacts')))
+check('quickjs: 🪪 입국심사 부채꼴(V215_FANS) 5개 — 🔒 여권 정보(vault) 항목과 라벨 · 클릭(v215Run(\'vault\')) → vaultOpen() 호출',
+      d12s.get('immFanHasVault') is True and d12s.get('immFanLabel') is True and d12s.get('immFanCount') == 5
+      and d12s.get('runVault') is True and d12s.get('vaultRunN') == 1,
+      str([d12s.get('immFanCount'), d12s.get('vaultRunN')]))
+
+# ---- ③-8 v163WxParse — apparent_temperature_max 파싱 (실제 파서 함수 소스 실행) ----
 ctx2 = quickjs.Context()
 ctx2.eval('function v163WxDateDow(dateStr){ var p = String(dateStr || "").split("-"); if(p.length < 3) return 0; var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return isNaN(d.getTime()) ? 0 : d.getDay(); }')
 ctx2.eval(func_src(html, 'v163WxParse'))

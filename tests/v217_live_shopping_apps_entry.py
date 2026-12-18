@@ -637,8 +637,8 @@ check('quickjs: 🎤 현장 실시간 통역 버튼 → 도구 닫고 라이브 
       o.get('interpOpenedLive') is True)
 check('quickjs: 5개 부채꼴 — 여러 허브 위치(가운데·모서리·좁은 폰)에서 겹침 없음(최소 간격 ≥ 62px) · 모두 화면 안',
       o.get('fan5') is True, 'minD=' + str(o.get('fanMin')))
-check('quickjs: 공항 부채꼴 5개 아이콘 · 마지막 cheapFlight / 입국심사 부채꼴 4개 · 마지막 immStrict',
-      o.get('airFanN') == 5 and o.get('airFanCheap') is True and o.get('immFanN') == 4 and o.get('immFanStrict') is True,
+check('quickjs: 공항 부채꼴 5개 아이콘 · 마지막 cheapFlight / 입국심사 부채꼴 5개(v219 여권 정보 포함) · 마지막 immStrict',
+      o.get('airFanN') == 5 and o.get('airFanCheap') is True and o.get('immFanN') == 5 and o.get('immFanStrict') is True,
       str([o.get('airFanN'), o.get('immFanN')]))
 
 # ======================================================================
