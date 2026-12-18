@@ -41639,11 +41639,20 @@ try{ v206ApplyLang(); }catch(e206L){}
       try{ if(typeof langDisplayName === 'function') langName = langDisplayName(v215UiLang(), 'en') || 'English'; }catch(e2){}
       callAiProvider(v216MichPrompt(placeDesc, langName), null, { maxTokens: 1400 }).then(function(ans){
         v216MichBusy = false;
-        var list = v216MichParse(ans);
-        if(list === null){ v216MichItems = []; v216MichSetState('fail'); return; }
-        if(!list.length){ v216MichItems = []; v216MichSetState('empty'); return; }
-        v216MichItems = list; v216MichSetState('ok');
-      }, function(){ v216MichBusy = false; v216MichItems = []; v216MichSetState('fail'); });
+        try{
+          var list = v216MichParse(ans);
+          if(list === null){ v216MichItems = []; v216MichSetState('fail'); return; }
+          if(!list.length){ v216MichItems = []; v216MichSetState('empty'); return; }
+          v216MichItems = list; v216MichSetState('ok');
+        }catch(eT){
+          try{ window.__v216MichErr = 'T:' + String(eT && eT.message || eT); }catch(eT2){}
+          v216MichItems = []; v216MichSetState('fail');
+        }
+      }, function(err){
+        v216MichBusy = false; v216MichItems = [];
+        try{ window.__v216MichErr = 'R:' + String(err && (err.apiMessage || err.message || err)); }catch(eE){}
+        v216MichSetState('fail');
+      });
       return true;
     }catch(e4){ v216MichBusy = false; v216MichSetState('fail'); return false; }
   }
