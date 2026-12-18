@@ -38,7 +38,8 @@ class EarphoneForegroundService : Service() {
         const val ACTION_STOP = "com.junseongwon.translatorvoice.STOP_EARPHONE_MODE"
         // v222 👆 이어폰 원터치 차례 바꾸기 — MediaSession 태그
         const val MEDIA_TAG = "JuneBeeEarphoneMode"
-        private const val WAKELOCK_TIMEOUT_MS = 4 * 60 * 60 * 1000L   // 안전 상한 4시간
+        // v230: 서비스가 시작~종료로 살아 있는 동안 CPU 가 잠들지 않게 — 만료 타임아웃 없이 잡고 onDestroy 에서 해제한다
+        private const val WAKELOCK_TAG = "JuneBee:EarphoneMode"
 
         @Volatile
         var running: Boolean = false
@@ -141,6 +142,7 @@ class EarphoneForegroundService : Service() {
         val n = buildNotification()
         if (Build.VERSION.SDK_INT >= 29) {
             try {
+                // v230: 포그라운드 마이크 서비스 — FOREGROUND_SERVICE_TYPE_MICROPHONE 으로 동작 (매니페스트 foregroundServiceType="microphone")
                 startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
                 return
             } catch (e: Exception) {
@@ -159,14 +161,15 @@ class EarphoneForegroundService : Service() {
         try {
             if (wakeLock == null) {
                 val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "JuneBee:EarphoneMode").apply {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG).apply {
                     setReferenceCounted(false)
                 }
             }
             val wl = wakeLock
             if (wl != null && !wl.isHeld) {
-                wl.acquire(WAKELOCK_TIMEOUT_MS)
-                Log.i(TAG, "PARTIAL_WAKE_LOCK 획득")
+                // v230: 서비스 시작~종료까지 확실히 유지 (타임아웃 없이) · 해제는 onDestroy 에서
+                wl.acquire()
+                Log.i(TAG, "PARTIAL_WAKE_LOCK 획득 (서비스 종료까지 유지)")
             }
         } catch (e: Exception) {
             Log.w(TAG, "WakeLock 획득 실패: ${e.message}")

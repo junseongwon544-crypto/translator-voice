@@ -229,6 +229,13 @@ class MainActivity : Activity() {
     private var sirenThread: Thread? = null
     @Volatile private var sirenTrack: AudioTrack? = null
     private var sirenPrevAlarmVol = -1
+    // ---- v230 🎧 이어폰 모드: 화면 꺼짐 워치독 · 🔔 턴 알림음 ----
+    //  · earWatchdogSeq: Deepgram onEnd/TTS onDone 뒤 1.5초 안에 JS 가 다음 startListen 을 부르지 않으면
+    //    webView.evaluateJavascript("window.jb230EarKick && window.jb230EarKick()") 로 듣기 루프를 깨운다
+    private val earWatchdogSeq = AtomicInteger(0)
+    @Volatile private var earCuePlaying = false
+    private var earCueTrack: AudioTrack? = null
+    private var earCueThread: Thread? = null
 
     // ---- v177: 자동 대화 모드 비프음 억제 · 읽기↔마이크 동시 금지 ----
     //  준 요청(2026-12-17)
@@ -374,6 +381,14 @@ class MainActivity : Activity() {
         const val BT_SCO_POLL_MS = 50L
         // v226 🎧 이어폰 스테레오 L/R 재생 소프트 게인 — 일반 TTS 와 체감 음량을 맞춘다 (1.35배 · 클리핑 클램프)
         const val STEREO_SOFT_GAIN = 1.35f
+        /** v230: 이어폰 모드 — TTS 직전 SCO 를 풀고 A2DP 스테레오로 전환하기까지 잠깐 쉬는 시간 */
+        const val EARPHONE_A2DP_SWITCH_MS = 150L
+        /** v230: 화면이 꺼져 JS 타이머가 멈췄을 때 Kotlin 이 다음 듣기 루프를 깨우는 워치독 간격 */
+        const val EARPHONE_WATCHDOG_MS = 1500L
+        /** v230: 🎧 이어폰 모드 문장 끝 대기 최소값 — 문장 중간 짧은 쉼에서 끊기지 않게 */
+        const val EARPHONE_MIN_SILENCE_MS = 1450L
+        /** v230: 이어폰 모드 문장 끝 대기 최대값 */
+        const val EARPHONE_MAX_SILENCE_MS = 2500L
         const val BT_SETTLE_MS = 220L
         const val BT_STABILIZE_MS = 250L
         const val SR_REUSE_MS = 90L
@@ -1489,12 +1504,14 @@ class MainActivity : Activity() {
         recognizerFails = 0
         try {
             webView.onResume()
+            if (earphoneMode) webView.resumeTimers()     // v230: 화면 꺼짐 중에도 JS 타이머 유지
         } catch (e: Exception) {
             // 무시
         }
         // v135: 돌아왔을 때는 통화(SCO) 라우팅을 걸지 않는다 — 앱을 켜 둔 동안 이어폰 음악이 계속 나오게.
         //   이어폰 마이크는 실제로 '듣기를 시작할 때'(beginListen → acquireBluetoothMic)만 켠다.
-        releaseBluetoothMic(force = true)
+        // v230: 이어폰 모드에서는 듣기(SCO)·읽기(A2DP)가 자동 스위칭하므로 화면을 다시 켜도 SCO 를 풀지 않는다
+        if (!earphoneMode) releaseBluetoothMic(force = true)
         // 폰 블루투스가 켜졌는지 꺼졌는지 돌아올 때마다 페이지에 알려 준다
         registerBtReceiver()
         emitBtState()
@@ -1604,10 +1621,18 @@ class MainActivity : Activity() {
             // v177: 화면을 벗어나면 읽기 상태를 내린다 (v197: 음량은 건드리지 않으므로 되돌릴 것도 없다)
             ttsBusy = false
         }
-        try {
-            webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
-        } catch (e: Exception) {
-            Log.w(TAG, "onPause cleanup: ${e.message}")
+        if (!earphoneMode) {
+            try {
+                webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
+            } catch (e: Exception) {
+                Log.w(TAG, "onPause cleanup: ${e.message}")
+            }
+        } else {
+            // v230: 🎧 이어폰 모드 — 화면이 꺼져도 JS 타이머·렌더러가 멈추지 않게 __onAppPause 를 부르지 않고
+            //   WebView 타이머를 되살려 둔다. 1.5초 뒤에도 JS 가 다음 듣기를 시작하지 않았으면 워치독이 깨운다
+            try { webView.onResume() } catch (e: Exception) { }
+            try { webView.resumeTimers() } catch (e: Exception) { }
+            scheduleEarphoneWatchdog("onPause")
         }
         if (!earphoneMode) {
             // v201: 화면을 벗어나면 Deepgram 직접 마이크도 그 자리에서 닫는다 (마이크를 잡고 있지 않게)
@@ -1643,6 +1668,8 @@ class MainActivity : Activity() {
         try { EarphoneForegroundService.stop(this) } catch (e: Exception) { }
         try { sirenStop() } catch (e: Exception) { }
         try { stopStereoPlayback() } catch (e: Exception) { }
+        try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
+        cancelEarphoneWatchdog()
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -3442,7 +3469,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setSilenceMs(ms: Int) {
             whisperSilenceMs = ms.coerceIn(300, WhisperSpeech.MAX_MS)
-            WhisperSpeech.silenceEndMs = whisperSilenceMs
+            // v230: 이어폰 모드에서는 대기속도가 최소 1,450ms 이상으로 넘어가게 보장한다
+            WhisperSpeech.silenceEndMs = if (earphoneMode)
+                maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceAtMost(EARPHONE_MAX_SILENCE_MS).toInt()
+            else whisperSilenceMs
         }
 
         /**
@@ -3621,7 +3651,16 @@ class MainActivity : Activity() {
             ttsEchoAt = 0L
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
-                if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck) else endTtsSession()
+                if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
+                if (earphoneMode) {
+                    // v230 🎧 이어폰 모드 — 읽어 줄 때는 이어폰 마이크(SCO)를 잠깐 풀어(150ms) A2DP 스테레오로 선명하게 출력
+                    releaseBluetoothMic(force = true)
+                    ui.postDelayed({
+                        if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck) else endTtsSession()
+                    }, EARPHONE_A2DP_SWITCH_MS)
+                } else {
+                    doSpeak(text, langTag, id, duck)
+                }
             }
             return id
         }
@@ -3674,6 +3713,8 @@ class MainActivity : Activity() {
                 earphoneNoise = noise
                 earphoneOutMode = out
                 earphoneMonitor = monitor
+                cancelEarphoneWatchdog()
+                if (!on) try { stopEarCue() } catch (t: Throwable) { }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
@@ -3728,9 +3769,30 @@ class MainActivity : Activity() {
             val lv = leftVol.toFloat().coerceIn(0f, 1f)
             val rv = rightVol.toFloat().coerceIn(0f, 1f)
             ui.post {
-                if (speakStopSeq.get() == stopAt) doSpeakStereo(text, langTag, id, lv, rv, stopAt) else endTtsSession()
+                if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
+                if (earphoneMode) {
+                    // v230 🎧 이어폰 모드 — 스테레오 TTS 도 SCO 를 잠깐 풀고 A2DP 스테레오로 선명하게
+                    releaseBluetoothMic(force = true)
+                    ui.postDelayed({
+                        if (speakStopSeq.get() == stopAt) doSpeakStereo(text, langTag, id, lv, rv, stopAt) else endTtsSession()
+                    }, EARPHONE_A2DP_SWITCH_MS)
+                } else {
+                    doSpeakStereo(text, langTag, id, lv, rv, stopAt)
+                }
             }
             return id
+        }
+
+        /**
+         * v230 🔔 이어폰 턴 알림음 — 화면을 보지 않아도 지금이 누구 차례인지 귀로 구분한다.
+         *   · kind == "other" (상대 언어 tl 턴) → 밝고 경퀘한 2음 "딩동!" (660Hz → 880Hz)
+         *   · 그 밖(내 언어 sl 턴)        → 낮고 부드러운 1음 "딩~" (440Hz)
+         */
+        @JavascriptInterface
+        fun playTurnCue(kind: String): Boolean {
+            val other = (kind == "other" || kind == "tl")
+            ui.post { playEarCue(other) }
+            return true
         }
 
         @JavascriptInterface
@@ -3753,6 +3815,13 @@ class MainActivity : Activity() {
             // v177: 듣기 요청마다 번호를 매긴다 — 읽기 때문에 미뤄 둔 시작이 뒤늦게 살아나지 않게
             listenReqSeq++
             val seq = listenReqSeq
+            // v230 🎧 이어폰 모드 — NativeSpeechRecognition 브리지: 대기속도(silenceMs)가 최소 1,450ms 이상으로 넘어가게 보장
+            //   (WhisperSpeech.silenceEndMs 를 포함해 모든 인식 경로가 문장 중간 쉼에서 끊기지 않게)
+            if (earphoneMode) {
+                val minMs = maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong())
+                    .coerceAtMost(EARPHONE_MAX_SILENCE_MS)
+                WhisperSpeech.silenceEndMs = minMs.toInt()
+            }
             ui.post {
                 if (seq != listenReqSeq) return@post
                 beginListen(langTag, continuing = continuous, wantInterim = interim)
@@ -4522,6 +4591,7 @@ class MainActivity : Activity() {
                                 abandonDuckFocus()          // v148: 다 읽었으면 배경 음악 음량을 되돌린다
                                 endTtsSession()             // v177: 읽기 끝 — 잠시 뒤 마이크를 열어도 된다
                                 emit("ttsDone", "id" to utteranceId)
+                                scheduleEarphoneWatchdog("ttsDone")   // v230: 화면 꺼짐 중 JS 가 다음 듣기를 못 걸면 1.5초 뒤 깨운다
                             }
 
                             @Deprecated("Deprecated in Java")
@@ -4530,6 +4600,7 @@ class MainActivity : Activity() {
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to -1)
+                                scheduleEarphoneWatchdog("ttsError")
                             }
 
                             override fun onError(utteranceId: String?, errorCode: Int) {
@@ -4537,6 +4608,7 @@ class MainActivity : Activity() {
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to errorCode)
+                                scheduleEarphoneWatchdog("ttsError")
                             }
                         })
                         // v148: 번역기 목소리키우기 — TTS 출력 세션에만 거는 증폭(다른 앱 음악·볼륨은 그대로).
@@ -4637,6 +4709,7 @@ class MainActivity : Activity() {
             //   음악이 잠깐 작아졌다가 이어지고, 이어폰에서는 HFP 통화음이 아닌 깨끗한 소리로 나온다.
             //   (자동 대화·AI 음성 대화에서는 마이크 링크를 유지해야 해서 여기서 풀지 않는다)
             if (!btKeepSession) releaseBluetoothMic()
+            if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 읽어 줄 때는 SCO 를 풀어 A2DP 스테레오로
             // v148: 일반 번역 읽기는 포커스를 잡지 않는다 → 이어폰 음악이 그대로 계속 나온다.
             //   여행 비서 AI 설명(duck=true)만 배경 음악을 살짝 숙인다(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).
             if (duck) requestDuckFocus() else abandonDuckFocus()
@@ -4737,6 +4810,7 @@ class MainActivity : Activity() {
             engine.setSpeechRate(0.9f)
             if (loudness == null) applyLoudness(ttsSessionId(engine))
             if (!btKeepSession) releaseBluetoothMic()
+            if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 스테레오 읽기도 SCO 를 풀어 A2DP 스테레오로
             abandonDuckFocus()
             val f = File(cacheDir, "jb_stereo_$id.wav")
             try { if (f.exists()) f.delete() } catch (e: Exception) { }
@@ -4885,6 +4959,94 @@ class MainActivity : Activity() {
         try { stereoTrack?.stop() } catch (e: Exception) { }
     }
 
+    /* ==== v230 🔔 이어폰 턴 알림음 — 화면을 보지 않아도 차례를 귀로 구분한다 ====
+       · 내 언어(sl) 턴 → 낮고 부드러운 1음 "딩~" (440Hz · 220ms)
+       · 상대 언어(tl) 턴 → 밝고 경퀘한 2음 "딩동!" (660Hz → 880Hz)
+       짧은 사인파를 AudioTrack(USAGE_MEDIA · CONTENT_TYPE_SONIFICATION) 로 직접 재생한다 */
+    private fun stopEarCue() {
+        earCuePlaying = false
+        try { earCueTrack?.stop() } catch (e: Exception) { }
+        try { earCueThread?.interrupt() } catch (e: Exception) { }
+        earCueThread = null
+    }
+
+    private fun playEarCue(otherTurn: Boolean) {
+        stopEarCue()
+        earCuePlaying = true
+        val th = Thread({
+            val rate = 44100
+            val parts: List<Pair<Double, Int>> = if (otherTurn)
+                listOf(660.0 to 120, 0.0 to 60, 880.0 to 170)
+            else
+                listOf(440.0 to 220)
+            val total = parts.sumOf { it.second } * rate / 1000
+            val pcm = ShortArray(total)
+            var pos = 0
+            for ((freq, ms) in parts) {
+                val n = ms * rate / 1000
+                if (freq > 0.0) {
+                    val amp = if (otherTurn) 0.26 else 0.20
+                    val fade = rate * 12 / 1000          // 12ms 페이드 인/아웃 — 딸깝 소리 없이 부드럽게
+                    for (i in 0 until n) {
+                        val env = when {
+                            i < fade -> i.toDouble() / fade
+                            i > n - fade -> (n - i).toDouble() / fade
+                            else -> 1.0
+                        }
+                        val v = Math.sin(2.0 * Math.PI * freq * i / rate) * amp * env * 32767.0
+                        pcm[pos + i] = v.toInt().coerceIn(-32768, 32767).toShort()
+                    }
+                }
+                pos += n
+            }
+            var track: AudioTrack? = null
+            try {
+                val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                val bufSize = maxOf(minBuf, pcm.size * 2)
+                val t = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(rate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setBufferSizeInBytes(bufSize)
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build()
+                if (t.state != AudioTrack.STATE_INITIALIZED) {
+                    try { t.release() } catch (e: Exception) { }
+                    return@Thread
+                }
+                track = t
+                earCueTrack = t
+                try { t.setVolume(1.0f) } catch (e: Exception) { }
+                t.write(pcm, 0, pcm.size)
+                t.play()
+                val durMs = total * 1000L / rate + 80L
+                val end = SystemClock.uptimeMillis() + durMs
+                while (earCuePlaying && SystemClock.uptimeMillis() < end) {
+                    try { Thread.sleep(20) } catch (e: InterruptedException) { break }
+                }
+                try { t.stop() } catch (e: Exception) { }
+            } catch (t: Throwable) {
+                Log.w(TAG, "v230 턴 알림음 재생 실패: ${t.message}")
+            } finally {
+                if (earCueTrack === track) earCueTrack = null
+                try { track?.release() } catch (e: Exception) { }
+                earCuePlaying = false
+            }
+        }, "jb-ear-cue")
+        earCueThread = th
+        th.start()
+    }
+
     /** v221: 🚨 SOS 경보 사이렌 — 알람 최대 볼륨, 1900Hz↔2700Hz 고음 반복 (사용자가 PIN 으로 끌 때까지 계속) */
     private fun sirenStart() {
         if (sirenOn) return
@@ -4995,6 +5157,7 @@ class MainActivity : Activity() {
         //    (그래도 안 끝나면 이번 시작은 버린다 · 화면이 곧 다시 요청한다)
         //  · 기다리는 사이 새 듣기 요청·중지가 오면 이 요청은 버린다 (listenReqSeq)
         val seq = listenReqSeq
+        cancelEarphoneWatchdog()          // v230: 새 듣기 요청이 들어왔으니 워치독을 끈다
         if (ttsBusy) {
             if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
             ui.postDelayed({
@@ -5104,6 +5267,11 @@ class MainActivity : Activity() {
     /** whisper.cpp 로 한 문장 듣는다 — 말이 끝난 건 소리 크기(VAD)로 스스로 안다. */
     private fun startWhisper(gen: Int, langTag: String) {
         val ws = speech ?: WhisperSpeech(this).also { speech = it }
+        if (earphoneMode) {
+            // v230: 이어폰 모드에서는 Whisper 대기속도도 최소 1,450ms 이상으로
+            WhisperSpeech.silenceEndMs = maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong())
+                .coerceAtMost(EARPHONE_MAX_SILENCE_MS).toInt()
+        }
         ws.start(langTag, object : WhisperSpeech.Callback {
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
@@ -5161,7 +5329,10 @@ class MainActivity : Activity() {
         }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
-        val silenceMs = if (WhisperSpeech.bluetoothMic) {
+        val silenceMs = if (earphoneMode) {
+            // v230 🎧 이어폰 모드 — 문장 중간 짧은 쉼표에서 끊기지 않도록 endpointing 최소 1,450ms · 최대 2,500ms
+            maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceIn(EARPHONE_MIN_SILENCE_MS, EARPHONE_MAX_SILENCE_MS).toInt()
+        } else if (WhisperSpeech.bluetoothMic) {
             whisperSilenceMs.toLong().coerceIn(450L, 1200L).toInt()
         } else {
             whisperSilenceMs.toLong().coerceIn(450L, 2000L).toInt()
@@ -5248,7 +5419,10 @@ class MainActivity : Activity() {
         // 말이 끝난 걸 빨리 알아채도록 — 페이지의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         // v146: 이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연이 된다 — 상한을 1.2초로 줄인다
         //   (수동·자동 모드에서 말이 끝난 뒤 결과가 나오기까지 길게 기다리던 원인)
-        val silenceMs = if (WhisperSpeech.bluetoothMic) {
+        val silenceMs = if (earphoneMode) {
+            // v230 🎧 이어폰 모드 — 대기속도 최소 1,450ms (문장 중간 쉼에서 끊기지 않게)
+            maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceIn(EARPHONE_MIN_SILENCE_MS, EARPHONE_MAX_SILENCE_MS)
+        } else if (WhisperSpeech.bluetoothMic) {
             whisperSilenceMs.toLong().coerceIn(450L, 1200L)
         } else {
             whisperSilenceMs.toLong().coerceIn(450L, 2000L)
@@ -5661,6 +5835,31 @@ class MainActivity : Activity() {
     private fun srFinish() {
         srActive = false
         emit("srEnd")
+        // v230: 이어폰 모드에서 듣기·읽기가 끝나면 1.5초 뒤 워치독 — 화면이 꺼져 JS 가 다음 듣기를 못 걸면 깨운다
+        scheduleEarphoneWatchdog("srFinish")
+    }
+
+    /* ==== v230 🎧 이어폰 모드 화면 꺼짐 워치독 ================================================
+       화면이 꺼지면 WebView 가 JS 타이머를 스로틀 해 v221EarLoop 가 다음 듣기 턴으로 못 넘어간다.
+       DeepgramSpeech onEnd / TTS onDone 뒤 1.5초 안에 JS 가 새 startListening 을 부르지 않았으면
+       Kotlin Handler 가 window.jb230EarKick() 을 직접 불러 다음 듣기를 이어 간다. */
+    private fun cancelEarphoneWatchdog() {
+        earWatchdogSeq.incrementAndGet()
+    }
+
+    private fun scheduleEarphoneWatchdog(reason: String) {
+        if (!earphoneMode) return
+        val token = earWatchdogSeq.incrementAndGet()
+        ui.postDelayed({
+            if (!earphoneMode || token != earWatchdogSeq.get()) return@postDelayed
+            if (srActive) return@postDelayed
+            try {
+                webView.evaluateJavascript("window.jb230EarKick && window.jb230EarKick()", null)
+                Log.i(TAG, "v230 화면 꺼짐 워치독 → JS 듣기 루프 깨우기 ($reason)")
+            } catch (t: Throwable) {
+                Log.w(TAG, "v230 워치독 호출 실패: ${t.message}")
+            }
+        }, EARPHONE_WATCHDOG_MS)
     }
 
     /**
@@ -6730,9 +6929,29 @@ class MainActivity : Activity() {
      * 이어폰 입력 장치를 setPreferredDevice 로 직접 지정한다.
      * 돌려주는 값: 이번에 이어폰 마이크로 듣는지 (SCO 링크가 열릴 때까지 조금 기다리는 데 쓴다).
      */
+    /** v230: 이어폰 모드 — 지금 블루투스 이어폰이 붙어 있는지 (입력 장치 또는 통신 장치 기준) */
+    private fun isBluetoothHeadsetConnected(): Boolean {
+        if (!bluetoothEnabled()) return false
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        try {
+            if (hasBluetoothCommDevice(am)) return true
+            val ins = am.getDevices(AudioManager.GET_DEVICES_INPUTS)
+            return ins.any {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+            }
+        } catch (e: Exception) {
+            return false
+        }
+    }
+
     private fun acquireBluetoothMic(): Boolean {
         btColdStart = false
-        if (!btPreferred) {
+        // v230 🎧 이어폰 모드 — 이어폰이 연결돼 있으면 듣기 시작 때마다 이어폰 마이크(SCO)를 잡는다
+        //   (v226 에서 btPreferred=false 로 잠가 둔 탓에 이어폰 마이크가 꺼지고 폰 본체 마이크로만 듣던 문제 수정)
+        val earphoneBt = earphoneMode && isBluetoothHeadsetConnected()
+        if (!btPreferred && !earphoneBt) {
             WhisperSpeech.bluetoothMic = false
             return false
         }
@@ -6752,6 +6971,7 @@ class MainActivity : Activity() {
                 //   — 전화나 다른 앱이 가져가거나 시스템이 풀어 버리면 플래그만 남고 마이크가 죽는다.
                 if (btSessionActive && WhisperSpeech.bluetoothMic && isBluetoothCommOpen(am)) {
                     Log.i(TAG, "이어폰 마이크 이미 열려 있음 → 대기 없이 듣기")
+                    try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                     return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
                 }
                 val dev = am.availableCommunicationDevices.firstOrNull {
@@ -6767,6 +6987,7 @@ class MainActivity : Activity() {
                 val ok = am.setCommunicationDevice(dev)
                 btSessionActive = true
                 WhisperSpeech.bluetoothMic = ok
+                try { deepgramSpeech?.setEarphoneBtMic(ok) } catch (t: Throwable) { }
                 // v143: 이번에 새로 켰으면(cold start) 실제 SCO 링크가 열릴 때까지 기다려야 한다
                 btColdStart = ok
                 // v148: 수동 모드는 오디오 포커스를 잡지 않는다 (음악 계속 재생) — 상시 포커스는 setBluetoothKeep 뿐
@@ -6788,6 +7009,7 @@ class MainActivity : Activity() {
             btSessionActive = true
             WhisperSpeech.bluetoothMic = true
             btColdStart = true                 // 새로 켰다 — SCO 링크를 기다린다
+            try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
             Log.i(TAG, "이어폰 마이크 켬 (SCO)")
             return true
         } catch (e: Exception) {
@@ -6848,6 +7070,7 @@ class MainActivity : Activity() {
     private fun releaseBluetoothMic(force: Boolean = false) {
         if (!force && btKeepSession) return
         WhisperSpeech.bluetoothMic = false
+        try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
         // v148: 수동 모드는 포커스를 잡지 않으므로 여기서 반납할 것도 없다
         //   (상시 포커스는 btKeepSession 이 끝날 때 setBluetoothKeep(false) 가 반납한다)
         if (!btSessionActive && !force) return

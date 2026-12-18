@@ -7,7 +7,7 @@
            🐝 플로팅 아이콘 끄는 방법 · 📱 홈 화면 위젯 사용법
   ② 7개 국어(ko/en/ja/zh/th/vi/es) 모두 HELP_PACKS 에 내장 · 6개 외국어 전환 시 한국어 0건
   ③ 이메일 건의 버튼 라벨 → 📩 이메일 (7개 국어 현지화)
-  ④ v207 공지 카드 7개 국어 · versionCode 229 / versionName 1.0.29 (v209 에서도 통과)
+  ④ v207 공지 카드 7개 국어 · versionCode 230 / versionName 1.0.30 (v209 에서도 통과)
      · index.html == assets/index.html · esprima 문법
 
   python3 tests/v207_manual_summary.py [index.html 경로]
@@ -54,11 +54,11 @@ print('v207 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
-check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
-check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
-check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
-check('appVersion 7개 국어 = 1.0.29', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None)
+check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
+check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
+check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
+check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
+check('appVersion 7개 국어 = 1.0.30', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.30'[^}]*es:'June bee Version 1\.0\.30'\}", html) is not None)
 check('v207 공지 카드 7개 국어', html.count('✨ June bee v207') == 7, str(html.count('✨ June bee v207')))
 check('v206·v205 공지 카드 유지 7개 국어', html.count('✨ June bee v206') == 7 and html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):

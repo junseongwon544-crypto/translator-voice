@@ -18,6 +18,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.json.JSONObject
+import java.util.ArrayDeque
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
@@ -40,6 +41,14 @@ import kotlin.math.sqrt
  *     를 가진 결과만 채택한다. 발화 턴당 최종 결과는 하나만 전달한다.
  *     · sl == tl 이거나 한쪽이 Deepgram 미지원이면 안전하게 단일 스트림으로 동작한다.
  *   · v228: langFor 가 Nova-3 공식 30여 개국어를 모두 명시 매핑하고, 미지원 언어는 isSupported=false / multi.
+ *   · v230: 🎧 이어폰 모드 문장 절단·오인식 수정
+ *     - 게이트가 닫혀 있던 직전 300ms(15프레임)를 **프리롤 링버퍼**에 모아 두었다가 게이트가 열리는 순간 먼저 전송
+ *     - 게이트가 닫혀 있어도 **무음(0) PCM** 을 흘려보내 Deepgram 오디오 클럭이 끊기지 않게
+ *     - 말이 잦아들어도 **600ms 행오버** 동안 게이트를 열어 두어 어미·자음이 안 잘리게
+ *     - 이어폰 모드 endpointing 은 최소 1,350ms · 기본 1,450ms (MAX 2,500ms)
+ *     - 이어폰 모드에서 블루투스 이어폰 마이크(SCO)가 연결돼 있으면 SCO 대기 + preferBluetoothInput + gain 적용
+ *     - 듀얼 스트림 승자 판정 보강: 스크립트 일치를 강하게 우선하고, 1~2글자/단어의 저신뢰(<0.55) 환각 조각은
+ *       다른 스트림의 정상 문장에 진다
  *
  *   · 연결: OkHttp WebSocket · Authorization: Token <key> · nova-3 · linear16 16kHz mono
  *     · interim_results=true → 중간 결과(!is_final)는 onPartial → 화면 srPartial 미리보기
@@ -92,17 +101,30 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_GATE_MARGIN_DB = 8.0
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
+        /** v230: 이보다 낮은 confidence 의 1~2글자/단어 조각은 환각성으로 본다 */
+        private const val LOW_CONF_HALLUCINATION = 0.55
+        /** v230: 게이트가 닫혀 있는 동안 모아 두는 프리롤 링버퍼 — 15프레임 × 20ms = 300ms */
+        private const val PREROLL_FRAMES = 15
+        /** v230: 프리롤 링버퍼가 담는 시간(ms) */
+        private const val PREROLL_MS = PREROLL_FRAMES * 20
+        /** v230: 게이트가 열린 뒤 말이 잦아들어도 어미·자음이 잘리지 않게 더 열어 두는 행오버(ms) */
+        private const val GATE_HANGOVER_MS = 600L
+        /** v230: 이어폰 모드 endpointing 최소값 — 문장 중간의 짧은 쉼에서 끊기지 않게 */
+        private const val EARPHONE_MIN_ENDPOINTING_MS = 1350L
+        /** v230: 이어폰 모드 endpointing 기본값 */
+        private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1450L
 
         /** v204: 실시간 스트리밍 WebSocket 엔드포인트 (v201 의 HTTPS POST 를 대신한다) */
         const val WS_ENDPOINT = "wss://api.deepgram.com/v1/listen"
         const val MODEL = "nova-3"
-        private const val CONNECT_TIMEOUT_MS = 5000
+        private const val CONNECT_TIMEOUT_MS = 5000    // v230: 듀얼 스트림 동시 핸드셰이크를 넉넉히 기다린다 (≥ 4500ms)
         private const val WRITE_TIMEOUT_MS = 8000
         /** v204: Finalize 뒤 최종 is_final 을 기다리는 상한 (그 안에 안 오면 지금까지 받은 것으로 마무리) */
         private const val FINALIZE_WAIT_MS = 1200
         /** v204: 서버 endpointing(말 끝 판정) — 화면 대기속도(silenceMs)를 그대로 넘긴다 */
         private const val MIN_ENDPOINTING_MS = 300L
-        private const val MAX_ENDPOINTING_MS = 2000L
+        /** v230: 이어폰 모드 1,450ms 기본을 받도록 상한을 2,500ms 로 올린다 */
+        private const val MAX_ENDPOINTING_MS = 2500L
         /** v204: 핸드셰이크가 끝나기 전까지 모아 두는 오디오 상한 (5초) */
         private const val MAX_PENDING_BYTES = SAMPLE_RATE * 2 * 5
         private const val USER_AGENT = "JuneBee/1.0.4 (Android)"
@@ -203,11 +225,26 @@ class DeepgramSpeech(private val context: Context) {
         }
 
         /**
-         * v226: 두 스트림 후보(A=0, B=1) 중 더 나은 쪽을 고른다. (없으면 -1)
+         * v230: 1~2글자/단어 수준의 저신뢰(confidence < 0.55) 환각성 조각인지 판별한다.
+         *   이어폰 모드 두 스트림 중 엉뚱한 스트림이 짧게 튀는 단어("예", "그", "the" 등)를 내면
+         *   다른 쪽의 정상 문장이 이긴다.
+         */
+        fun isWeakHallucination(text: String, confidence: Double): Boolean {
+            val t = text.trim()
+            if (t.isEmpty()) return true
+            if (confidence >= LOW_CONF_HALLUCINATION) return false
+            val words = t.split(Regex("\\s+")).filter { it.isNotBlank() }
+            val letters = t.count { it.isLetterOrDigit() }
+            return words.size <= 2 || letters <= 2
+        }
+
+        /**
+         * v226→v230: 두 스트림 후보(A=0, B=1) 중 더 나은 쪽을 고른다. (없으면 -1)
          *   ① 한쪽만 비어 있지 않으면 그쪽
-         *   ② 이 발화의 스크립트가 그 스트림 언어와 맞는 쪽(배타적 스크립트)을 채택
-         *   ③ 둘 다 맞거나 둘 다 안 맞으면 confidence 가 CONFIDENCE_MARGIN 이상 높은 쪽
-         *   ④ 그래도 비슷하면 더 긴 쪽 (동률이면 A)
+         *   ② 이 발화의 스크립트가 그 스트림 언어와 맞는 쪽(배타적 스크립트)을 **강하게** 우선
+         *   ③ 한쪽이 1~2글자/단어의 저신뢰(<0.55) 환각 조각이면, 다른 쪽 정상 문장을 채택
+         *   ④ 둘 다 맞거나 둘 다 안 맞으면 confidence 가 CONFIDENCE_MARGIN 이상 높은 쪽
+         *   ⑤ 그래도 비슷하면 더 긴 쪽 (동률이면 A)
          */
         fun pickBetter(
             dgLangA: String, textA: String, confA: Double,
@@ -222,6 +259,10 @@ class DeepgramSpeech(private val context: Context) {
             val bMatch = langMatchesScript(dgLangB, textB)
             if (aMatch && !bMatch) return 0
             if (bMatch && !aMatch) return 1
+            val aWeak = isWeakHallucination(textA, confA)
+            val bWeak = isWeakHallucination(textB, confB)
+            if (aWeak && !bWeak) return 1
+            if (bWeak && !aWeak) return 0
             if (confA > confB + CONFIDENCE_MARGIN) return 0
             if (confB > confA + CONFIDENCE_MARGIN) return 1
             return if (textA.length >= textB.length) 0 else 1
@@ -351,6 +392,13 @@ class DeepgramSpeech(private val context: Context) {
     /** v226: 이어폰 모드에서 동시에 들을 두 언어 (화면의 sl·tl — 예: ko, en) */
     @Volatile private var earphoneSl = ""
     @Volatile private var earphoneTl = ""
+    /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
+    @Volatile private var earphoneBtMic = false
+
+    /** v230: 이어폰 마이크(SCO) 사용 여부를 MainActivity 가 넘긴다 */
+    fun setEarphoneBtMic(on: Boolean) {
+        earphoneBtMic = on
+    }
 
     /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
     fun setEarphoneMode(on: Boolean, noise: Boolean) {
@@ -397,6 +445,28 @@ class DeepgramSpeech(private val context: Context) {
     )
 
     val isRunning: Boolean get() = worker?.isAlive == true
+
+    /** v230: 지금 블루투스 이어폰 입력 장치(SCO·BLE 헤드셋)가 붙어 있는지 (AudioManager 기준) */
+    private fun hasBluetoothInputDevice(): Boolean {
+        return try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+            val ins = am.getDevices(AudioManager.GET_DEVICES_INPUTS)
+            ins.any {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+            }
+        } catch (t: Throwable) {
+            false
+        }
+    }
+
+    /**
+     * v230: 이번 듣기에서 블루투스 이어폰 마이크(SCO)를 쓸지.
+     *   WhisperSpeech.bluetoothMic 뿐 아니라 이어폰 모드 + 연결된 블루투스 이어폰이면 SCO 대기·preferBluetoothInput·gain 을 적용한다.
+     */
+    private fun useBluetoothInput(s: Session): Boolean =
+        WhisperSpeech.bluetoothMic || (s.earphone && (earphoneBtMic || hasBluetoothInputDevice()))
 
     /**
      * 한 문장 듣는다.
@@ -464,8 +534,9 @@ class DeepgramSpeech(private val context: Context) {
             callback.onEnd()
             return
         }
-        // 이어폰 마이크면 SCO 링크가 실제로 열린 뒤에 녹음을 시작한다 (WhisperSpeech 와 같은 규칙)
-        if (WhisperSpeech.bluetoothMic) waitForBluetoothLink(s)
+        // v230: 이어폰 마이크면 SCO 링크가 실제로 열린 뒤에 녹음을 시작한다 (이어폰 모드 + 연결된 블루투스 이어폰 포함)
+        val btInput = useBluetoothInput(s)
+        if (btInput) waitForBluetoothLink(s)
         if (s.cancelled) {
             callback.onEnd()
             return
@@ -480,7 +551,8 @@ class DeepgramSpeech(private val context: Context) {
             @Suppress("MissingPermission")
             AudioRecord(
                 // v221: 이어폰 모드·고소음 억제 — 통화용 마이크 소스(VOICE_COMMUNICATION)로 주변 소음·에코를 줄인다
-                if (WhisperSpeech.bluetoothMic || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                // v230: 블루투스 이어폰 마이크(SCO·BLE)로 듣는 중이면 VOICE_COMMUNICATION 을 강제한다
+                if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
                 else MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -499,7 +571,7 @@ class DeepgramSpeech(private val context: Context) {
             return
         }
         record = rec
-        if (WhisperSpeech.bluetoothMic || s.earphone) preferBluetoothInput(rec)
+        if (btInput) preferBluetoothInput(rec)
         // v221: 이어폰 모드(또는 고소음 억제 ON) — Android NoiseSuppressor + AcousticEchoCanceler (미지원 기기는 안전 무시)
         if (s.earphone || s.noiseGate) enableAudioEffects(rec, s)
         try {
@@ -516,7 +588,13 @@ class DeepgramSpeech(private val context: Context) {
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
-        val endpointingMs = s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+        // v230: 이어폰 모드 endpointing — 최소 1,350ms · 기본 1,450ms · 최대 2,500ms (문장 중간 짧은 쉼에서 끊기지 않게)
+        val endpointingMs = if (s.earphone) {
+            val v = if (s.silenceMs <= 0L) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs
+            v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+        } else {
+            s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+        }
         val streams = dgLangs.map { Stream(it) }
         s.streams = streams
         var created = 0
@@ -565,10 +643,13 @@ class DeepgramSpeech(private val context: Context) {
         var noiseDb = -62.0
         var noiseSeeded = false
         var warmedUp = false
-        val btTuned = WhisperSpeech.bluetoothMic
+        val btTuned = btInput
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
         val peakMarginDb = if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB
         var speechFound = false
+        // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
+        val preRoll = ArrayDeque<ByteArray>()
+        var gateHoldUntilMs = -1L
         var voicedRun = 0
         var candPeakDb = -90.0
         var peakDb = -90.0
@@ -588,7 +669,8 @@ class DeepgramSpeech(private val context: Context) {
                     -1
                 }
                 if (n <= 0) {
-                    if (s.stopRequested || s.cancelled || s.allFailed() || s.anyEndpointed()) break
+                    // v230: 한 스트림이 먼저 끝(endpointed)나도 듣기는 계속 — 모든 스트림이 끝났을 때만 나간다
+                    if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) break
                     readErrors++
                     if (readErrors > 25) {
                         Log.w(TAG, "마이크 읽기 실패가 계속돼서 중단")
@@ -612,15 +694,37 @@ class DeepgramSpeech(private val context: Context) {
                 val frameMs = n * 1000L / SAMPLE_RATE
                 elapsedMs += frameMs
                 val db = frameDb(copy)
+                val bytes = pcm16Bytes(copy, n)
 
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
-                // v221: 이어폰 모드 소프트웨어 노이즈 게이트 — 워밍업·발화 중이 아니면
-                //   적응 소음 바닥(noiseDb)보다 NOISE_GATE_MARGIN_DB 이상 큰 음성 프레임만 Deepgram 으로 보낸다
+                // ★ v230: 🎧 이어폰 모드 노이즈 게이트 — 말소리를 너무 빨리 끊던 문제를 고진다
+                //   ① 게이트가 닫혀 있던 직전 300ms(PREROLL_FRAMES=15프레임)를 preRoll 링버퍼에 모아 두었다가
+                //      게이트가 열리는 순간(첫 음절) 링버퍼를 **먼저 한 번에** 보낸 뒤 현재 프레임을 이어 보낸다
+                //   ② 게이트가 닫혀 있어도 무음(0) PCM 을 흘려보내 Deepgram 서버의 오디오 클럭이 끊기지 않게
+                //   ③ 게이트가 열린 뒤 말이 잦아들어도 GATE_HANGOVER_MS(600ms) 동안은 열어 두어 어미·자음이 안 잘리게
                 // v226: 스트림이 둘이면 같은 PCM 바이트를 양쪽(ko·en)에 똑같이 보낸다
-                val gateOpen = !s.noiseGate || !warmedUp || speechFound || db > noiseDb + NOISE_GATE_MARGIN_DB
-                if (gateOpen) {
-                    val bytes = pcm16Bytes(copy, n)
+                if (!s.noiseGate) {
                     for (st in streams) sendAudio(s, st, bytes)
+                } else if (!warmedUp) {
+                    for (st in streams) sendAudio(s, st, bytes)     // 워밍업(방 소음 측정) 프레임도 그대로
+                } else {
+                    val loudNow = db > noiseDb + NOISE_GATE_MARGIN_DB
+                    if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
+                    val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
+                    if (gateOpen) {
+                        // 프리롤 링버퍼에 있던 직전 300ms 를 먼저 한 번에 전송 (문장 첫 단어 절단 0%)
+                        while (preRoll.isNotEmpty()) {
+                            val chunk = preRoll.removeFirst()
+                            for (st in streams) sendAudio(s, st, chunk)
+                        }
+                        for (st in streams) sendAudio(s, st, bytes)
+                    } else {
+                        while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()
+                        preRoll.addLast(bytes)
+                        // 게이트가 닫혀 있을 때는 무음(0) PCM 을 보내 오디오 클럭을 유지한다
+                        val silence = ByteArray(bytes.size)
+                        for (st in streams) sendAudio(s, st, silence)
+                    }
                 }
 
                 if (!warmedUp) {
@@ -674,8 +778,9 @@ class DeepgramSpeech(private val context: Context) {
                 }
 
                 if (s.cancelled || s.stopRequested) break
-                // 서버가 말 끝(speech_final)을 알려 왔거나 Finalize 결과가 오면 여기서 끝낸다
-                if (s.allFailed() || s.anyEndpointed() || s.anyFinalized()) break
+                // v230: 서버가 말 끝(speech_final)을 알려 왔거나 Finalize 결과가 오면 — 모든 스트림이 끝났을 때만 나간다
+                //   (이어폰 듀얼 스트림에서 한쪽이 먼저 endpointed 되거나 실패해도 다른 스트림은 계속 듣는다)
+                if (s.allFailed() || s.allDone()) break
                 if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
                 if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break
                 if (elapsedMs >= s.maxMs) break

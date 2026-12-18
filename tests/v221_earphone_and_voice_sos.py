@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 229 / versionName 1.0.29 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 230 / versionName 1.0.30 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -138,13 +138,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
-check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
-check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
-check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
-check('appVersion 7개 국어 = 1.0.29',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None)
-check('1.0.29 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.29') == 9, str(html.count('1.0.29')))
+check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
+check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
+check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
+check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
+check('appVersion 7개 국어 = 1.0.30',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.30'[^}]*es:'June bee Version 1\.0\.30'\}", html) is not None)
+check('1.0.30 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.30') == 9, str(html.count('1.0.30')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -153,7 +153,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v221 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v223·v222·v221 카드도 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v229 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v230 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v223 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v221 공지 한국어 — 이어폰 모드·양방향 자동·화면을 꺼도·잡음 억제·L/R·모니터 30%·음성 SOS·살려주세요 살려주세요 Help me·사이렌·4자리 PIN',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드 PRO', '양향', '화면을 꺼도', '잡음 억제', 'L=내 언어 · R=상대 언어', '모니터 30%', '음성 SOS 감지', '살려주세요 살려주세요 Help me', '살려', '헬프미', '경보 사이렌', '4자리 PIN', '지문 없이'] if k != '양향')
@@ -313,10 +313,10 @@ check('v220StopOpen — 사이렌만 울리는 중에도 PIN 창을 거친다 (�
       'v221SirenOn()' in open_src and 'vaultOpen' not in open_src and 'passportUnlock' not in open_src
       and 'v220PinOpen(' in open_src)
 ear_src = nocomment(func_src(html, 'v221EarStart'))
-check('v221EarStart — 자동 대화 모드 끄기(stopDialog·dialogLabel) · 블루투스 SCO 자동 OFF · AND.setEarphoneMode(true, opts) · setEarphoneLangs',
+check('v221EarStart — 자동 대화 모드 끄기(stopDialog·dialogLabel) · v230: btOn/setBluetoothPreferred 강제 OFF 제거(듣기 SCO↔읽기 A2DP 자동) · AND.setEarphoneMode(true, opts) · setEarphoneLangs',
       'v221EarOn = true' in ear_src and "AND.setEarphoneMode(true, v221EarOpts())" in ear_src
       and 'stopDialog()' in ear_src and 'dialogLabel()' in ear_src
-      and 'setBluetoothPreferred(false)' in ear_src and 'btKeep(false)' in ear_src
+      and 'setBluetoothPreferred(false)' not in ear_src and 'btKeep(false)' in ear_src
       and 'AND.setEarphoneLangs(' in ear_src)
 listen_src = nocomment(func_src(html, 'v221EarListen'))
 check("v221EarListen — v226: 두 언어 setEarphoneLangs(sl·tl) · SR lang = 내 언어(ko-KR) · 중간/최종 텍스트 v221VoiceSosFeed + v221EarCommit",
@@ -565,8 +565,8 @@ check('quickjs: 이어폰 모드 켜기 — AND.setEarphoneMode(true, {noise:tru
       and len(d1.get('earCalls') or []) == 1 and d1.get('earCalls')[0].get('on') is True
       and d1['earCalls'][0].get('opts') == {'noise': True, 'out': 'both', 'monitor': True, 'sl': 'ko', 'tl': 'en'}
       and d1.get('earLangs') and d1.get('earLangs')[-1] == ['ko', 'en']
-      and d1.get('btKeep') == [False] and d1.get('btOnAfter') is False
-      and False in (d1.get('btPref') or []) and d1.get('dialogOnAfter') is False and d1.get('dialogBtnOn') is False
+      and d1.get('btKeep') == [False] and d1.get('btOnAfter') is True
+      and False not in (d1.get('btPref') or []) and d1.get('dialogOnAfter') is False and d1.get('dialogBtnOn') is False
       and d1.get('btnTx') == '🎧 이어폰' and d1.get('btnOn') is True, str(d1))
 check('quickjs: 이어폰 모드 SR — v226 lang=내 언어(ko-KR) · continuous=true · interimResults=true',
       d1.get('srN') == 1 and d1.get('srLang') == 'ko-KR' and d1.get('srCont') is True and d1.get('srInterim') is True)
@@ -582,7 +582,7 @@ JSON.stringify(__out);
 flush(ctx)
 d2b = J(r'''
 __out = {};
-__runTimers(200, 400);
+__runTimers(200, 800);
 JSON.stringify(__out);
 ''')
 flush(ctx)
@@ -608,7 +608,7 @@ __trCalls.length = 0; __stereoCalls.length = 0; __speakTextCalls.length = 0;
 __runTimers(200, 300);
 __out.srN = __srInsts.length;
 __srEmit('Where is the station?', true);
-__runTimers(200, 400);
+__runTimers(200, 800);
 JSON.stringify(__out);
 ''')
 flush(ctx)
