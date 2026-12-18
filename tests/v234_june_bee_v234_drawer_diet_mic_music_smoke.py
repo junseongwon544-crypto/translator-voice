@@ -198,7 +198,8 @@ brand = cut('<div class="brandline">', '<div class="topacts">', html)
 topacts = cut('<div class="topacts">', '<span id="uiLangProbe"', html)
 check('맨 위 줄 — 🐝 June bee 로고 · 🚕 택시 · 🐝 PRO · ⚙️ 설정 만 (Travel Voice·📱 위젯·📢 공지·여행 문구는 v234moved)',
       'id="topTaxiBtn"' in brand and 'id="v178FloatBtn"' in brand and 'id="setBtn"' in brand
-      and brand.find('v178FloatBtn') < brand.find('id="setBtn"')
+      and brand.find('v178FloatBtn') < brand.find('id="v234TopPro"') < brand.find('id="setBtn"')
+      and 'id="v234TopPro"' in brand and '#v178FloatBtn:not([hidden]) + #v234TopPro{display:none}' in html
       and 'class="jbtag v234moved"' in brand and 'id="v184WidgetBtn"' in brand and 'class="jbwidget v234moved"' in brand
       and 'id="topNoticeBtn"' in brand and 'class="jbnotice v234moved"' in brand and 'id="jbTail"' in brand and 'jbtail v234moved' in brand)
 check('둘째 줄 — 📥 오프라인팩(#proBtn) · 🗺️ 지도 · 🌙 다크 · 🤖 말 보정 4개만 (🌐 언어·📖 설명서는 v234moved)',

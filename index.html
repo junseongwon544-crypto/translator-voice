@@ -4467,6 +4467,11 @@ window.addEventListener('unhandledrejection', function(e){
   .brandline > #v178FloatBtn{margin-left:0}
   .v234setbtn{flex:0 0 auto;width:34px;height:34px;min-height:34px;padding:0;font-size:16px;border-radius:11px;background:var(--fill);border:1px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
   .v234setbtn:active{filter:brightness(.94)}
+  .v234toppro{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 8px 0 6px;border-radius:999px;border:1px solid #FF9A1F;background:linear-gradient(155deg,#FFD43B,#FFB020);color:#4a2300;font-family:Pretendard,system-ui,sans-serif;font-weight:900;font-size:9.5px;letter-spacing:.2px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(255,154,31,.35)}
+  .v234toppro:active{filter:brightness(.95)}
+  .v234toppro .v234tpemoji{font-size:13px;line-height:1}
+  #v178FloatBtn:not([hidden]) + #v234TopPro{display:none}
+  html[data-theme="dark"] .v234toppro{color:#3a1c00}
   /* ② 둘째 줄: 📥 오프라인팩 · 🗺️ 지도 · 🌙 다크 · 🤖 말 보정 — 넷이 폭을 고르게 나눈다 */
   .topacts{gap:6px}
   .topacts > .probtn{flex:1.25 1 0;padding:0 6px;font-size:11px;font-weight:900;border:1px solid var(--line);border-radius:11px;height:38px;min-height:38px}
@@ -4643,6 +4648,8 @@ window.addEventListener('unhandledrejection', function(e){
           <span class="v178fbee">🐝</span><span class="v178fpro">PRO</span>
         </button>
         <!-- v234: ⚙️ 설정을 맨 위 줄(로고 · 🚕 택시 · 🐝 PRO 다음)으로 -->
+        <!-- v234: 웹·미지원 기기에서는 앱 안 플로팅 🐝 PRO(#v178FloatBtn)가 숨겨지므로, 같은 자리에 🐝 PRO 버튼을 보여 준다 (앱에서는 #v178FloatBtn 이 보이면 자동 숨김) -->
+        <button type="button" class="v234toppro" id="v234TopPro" aria-label="🐝 PRO 혜택과 요금제 보기" title="🐝 PRO · 혜택과 요금제 보기"><span class="v234tpemoji">🐝</span><span class="v234tppro">PRO</span></button>
         <button type="button" class="mapbtn v234setbtn" id="setBtn" aria-label="설정" title="설정">⚙️</button>
         <!-- v168: 그 옆 공지 아이콘 (📢) — 누르면 공지사항 모달(#noticeModal) · v234: ⚙️ 설정 안내로 이동 -->
         <button type="button" class="jbnotice v234moved" id="topNoticeBtn" title="📢 공지사항 · 새 소식" aria-label="📢 공지사항">📢</button>
@@ -51866,6 +51873,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   (function wire(){
     function on(id, ev, fn){ var e = document.getElementById(id); if(e && e.addEventListener) e.addEventListener(ev, fn); return e; }
     on('v234DrawerBtn', 'click', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); window.v234Haptic && window.v234Haptic(8); window.v234DrawerOpen(); });
+  /* v234: 웹에서 보이는 🐝 PRO 버튼 → Pro 혜택·요금제 */
+  on('v234TopPro', 'click', function(){ try{ if(typeof v228ProOpen === 'function') v228ProOpen(); else clickId('proTrialBar'); }catch(e){} });
     on('v234DrawerBack', 'click', function(){ window.v234DrawerClose(); });
     on('v234DrawerSearch', 'input', function(){ var s = document.getElementById('v234DrawerSearch'); state.q = s ? String(s.value || '') : ''; renderSearch(); });
     on('v234FavEdit', 'click', function(){
