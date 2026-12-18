@@ -133,12 +133,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 227', vc is not None and int(vc.group(1)) == 227, vc.group(1) if vc else '')
-check('gradle versionName 1.0.27', vn is not None and vn.group(1) == '1.0.27', vn.group(1) if vn else '')
-check('푸터 1.0.27', '<div class="footver">June bee Version 1.0.27</div>' in html)
-check('여행비서 버전 표기 1.0.27', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.27<', html) is not None)
-check('appVersion 7개 국어 = 1.0.27', len(re.findall(r"appVersion:\{[^}]*1\.0\.27[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.27" in html) for _ in [0]))
+check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
+check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
+check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
+check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
+check('appVersion 7개 국어 = 1.0.28', len(re.findall(r"appVersion:\{[^}]*1\.0\.28[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.28" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
@@ -202,9 +202,10 @@ check('🧳 여행 준비 상위 폴더 마크업 (#v205PrepFolder · #v205PrepT
       and 'id="v205PrepToggle"' in AI_MAIN and 'aria-controls="v205PrepPanel"' in AI_MAIN)
 check('캐리어 아이콘 + 여행 준비 라벨', 'class="v205pficon"' in AI_MAIN and '🧳' in block('id="v205PrepToggle"', '</button>', html)
       and 'id="v205PrepLab">여행 준비<' in AI_MAIN)
-check('4개 버튼이 #v205PrepPanel 안 #aiTripRowV174 에 있다', 'id="v205PrepPanel"' in PREP and 'id="aiTripRowV174"' in PREP
-      and all(('id="%s"' % i) in PREP for i in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn', 'hubLastTrainBtn']))
-check('4개 버튼 각각 기존 PRO 배지 포함', PREP.count('class="p168pro">PRO</span>') == 4)
+check('3개 버튼이 #v205PrepPanel 안 #aiTripRowV174 에 있다 (v228: 숙소 막차는 🚇 대중교통 부채꼴로 이동)', 'id="v205PrepPanel"' in PREP and 'id="aiTripRowV174"' in PREP
+      and all(('id="%s"' % i) in PREP for i in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn'])
+      and 'id="hubLastTrainBtn"' not in PREP)
+check('3개 버튼 각각 기존 PRO 배지 포함', PREP.count('class="p168pro">PRO</span>') == 3)
 check('위치: 🍽️ 레스토랑 · 🧳 여행 준비 두 아이콘이 #aiPhotoGrid 위 상단 허브에 나란히', 'id="v205FolderHub"' in AI_MAIN
       and AI.find('id="v205RestFolder"') < AI.find('id="v205PrepFolder"') < AI.find('id="aiPhotoGrid"'))
 check('CSS: 캐리어 살짝 회전 + 애니메이션(@keyframes v205BagOpen)', '@keyframes v205BagOpen' in html

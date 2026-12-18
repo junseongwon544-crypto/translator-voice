@@ -139,12 +139,12 @@ print('v209 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 227', vc is not None and int(vc.group(1)) == 227, vc.group(1) if vc else '')
-check('gradle versionName 1.0.27', vn is not None and vn.group(1) == '1.0.27', vn.group(1) if vn else '')
-check('푸터 1.0.27', '<div class="footver">June bee Version 1.0.27</div>' in html)
-check('여행비서 버전 표기 1.0.27', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.27<', html) is not None)
-check('appVersion 7개 국어 = 1.0.27',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.27'[^}]*es:'June bee Version 1\.0\.27'\}", html) is not None)
+check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
+check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
+check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
+check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
+check('appVersion 7개 국어 = 1.0.28',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None)
 check('1.0.8·1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v209 공지 카드 7개 국어', html.count('✨ June bee v209') == 7, str(html.count('✨ June bee v209')))
 check('v210·v208·v207·v206·v205 공지 카드 유지 7개 국어',
@@ -370,12 +370,15 @@ rp = REST_PANEL
 check('mk 5개 항목 순서 = 메뉴주문 · 총주문 · 영수증 · 지출 합산 · 바가지 판독기',
       rp.find('id="aiMenuOrderBtn"') < rp.find('id="aiTotalOrderBtn"') < rp.find('id="aiReceiptBtn"')
       < rp.find('id="aiLedgerBtn"') < rp.find('id="aiRipoffBtn"'))
-check('mk 여행 준비 4개 항목 · --i 0..3 · PRO 배지 4개', all(('--i:%d' % i) in PREP_PANEL for i in range(4))
-      and PREP_PANEL.count('class="p168pro">PRO</span>') == 4
-      and all(('id="%s"' % x) in PREP_PANEL for x in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn', 'hubLastTrainBtn']))
-check('mk 여행 준비 4개 순서 = 전자입국 · 숙소·항공권 · 여권 · 숙소 막차',
+check('mk 여행 준비 3개 항목 · --i 0..2 · PRO 배지 3개 (v228: 숙소 막차는 🚇 대중교통 부채꼴로 이동)', all(('--i:%d' % i) in PREP_PANEL for i in range(3))
+      and PREP_PANEL.count('class="p168pro">PRO</span>') == 3
+      and all(('id="%s"' % x) in PREP_PANEL for x in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn'])
+      and 'id="hubLastTrainBtn"' not in PREP_PANEL)
+check('mk 여행 준비 3개 순서 = 전자입국 · 숙소·항공권 · 여권',
       PREP_PANEL.find('id="hubEntryBtn"') < PREP_PANEL.find('id="hubStayBtn"')
-      < PREP_PANEL.find('id="hubVaultBtn"') < PREP_PANEL.find('id="hubLastTrainBtn"'))
+      < PREP_PANEL.find('id="hubVaultBtn"'))
+check('v228 숙소 막차 — 🚇 대중교통 부채꼴 마지막 항목(lastTrain) · v215Run → ltOpen',
+      "{ id:'lastTrain', ico:'🚇', k:'q_lastTrain' }" in html and "a === 'lastTrain'" in html and 'ltOpen()' in html)
 # v210: 원형 허브는 🌤️ 3칸(레스토랑 · 여행 준비 · 공항 혼잡도)으로 늘었다
 check('css 원형 아이콘 허브 (3칸 · 96px 둥근 아이콘)', '#v205FolderHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in CSS
       and 'width:96px;height:96px' in CSS and 'border-radius:999px' in CSS and 'font-size:48px' in CSS)

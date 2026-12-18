@@ -39,6 +39,7 @@ import kotlin.math.sqrt
  *     양쪽에 보내고, **서로 배타적인 문자 스크립트(한글/라틴/가나/태국 등) 또는 더 높은 confidence**
  *     를 가진 결과만 채택한다. 발화 턴당 최종 결과는 하나만 전달한다.
  *     · sl == tl 이거나 한쪽이 Deepgram 미지원이면 안전하게 단일 스트림으로 동작한다.
+ *   · v228: langFor 가 Nova-3 공식 30여 개국어를 모두 명시 매핑하고, 미지원 언어는 isSupported=false / multi.
  *
  *   · 연결: OkHttp WebSocket · Authorization: Token <key> · nova-3 · linear16 16kHz mono
  *     · interim_results=true → 중간 결과(!is_final)는 onPartial → 화면 srPartial 미리보기
@@ -107,23 +108,49 @@ class DeepgramSpeech(private val context: Context) {
         private const val USER_AGENT = "JuneBee/1.0.4 (Android)"
 
         /**
+         * v228: Deepgram Nova-3 가 공식 지원하는 30여 개국어 (화면의 v228EarSupported 와 같은 목록).
+         *   ko, en, ja, zh-CN, zh-TW, th, vi, es, fr, de, it, pt, ru, id, ms, hi, nl, tr, pl,
+         *   sv, da, no, fi, uk, cs, el, ro, hu, bg, sk, hr, lt, lv, et
+         *   그 외(km 캄보디아·lo 라오·mn 몽골·my 미얀마·ne 네팔·si 스리랑카·ar 아랍·fa 페르시아 등)는 multi 로 떨어진다.
+         */
+        val SUPPORTED_LANGS = setOf(
+            "ko", "en", "ja", "zh-CN", "zh-TW", "th", "vi", "es", "fr", "de", "it", "pt", "ru",
+            "id", "ms", "hi", "nl", "tr", "pl", "sv", "da", "no", "fi", "uk", "cs", "el", "ro",
+            "hu", "bg", "sk", "hr", "lt", "lv", "et"
+        )
+
+        /** 화면 언어 태그(BCP-47) → 정규화된 Deepgram 코드 (지원하지 않으면 null) — v228 */
+        fun supportedCode(langTag: String?): String? {
+            val t = (langTag ?: "").trim().lowercase()
+            if (t.isEmpty() || t == "auto" || t == "multi") return null
+            if (t.startsWith("zh")) {
+                val z = if (t.contains("tw") || t.contains("hant") || t.contains("hk")) "zh-TW" else "zh-CN"
+                return if (SUPPORTED_LANGS.contains(z)) z else null
+            }
+            var b = t.split('-', '_')[0]
+            if (b == "nb" || b == "nn") b = "no"
+            if (b == "iw") b = "he"
+            for (code in SUPPORTED_LANGS) { if (code.lowercase() == b) return code }
+            return null
+        }
+
+        /** v228: 이 언어 태그를 이어폰 양방향 자동 인식(Deepgram Nova-3)이 지원하는가 */
+        fun isSupported(langTag: String?): Boolean {
+            val t = (langTag ?: "").trim().lowercase()
+            if (t.isEmpty() || t == "auto") return true
+            return supportedCode(langTag) != null
+        }
+
+        /**
          * 화면의 언어 태그(BCP-47)를 Deepgram 언어 코드로 바꾼다.
          *   ko-KR → ko · en-US → en · ja-JP → ja · zh-TW/zh-Hant → zh-TW · zh-CN → zh-CN
-         *   th-TH → th · vi-VN → vi · es-ES → es · 그 밖(자동·미지원) → multi (Nova-3 다국어)
+         *   th-TH → th · vi-VN → vi · es-ES → es · fr-FR → fr · de-DE → de · pt-BR → pt …
+         *   v228: 30여 개국어를 모두 명시 매핑 · 그 밖(자동·미지원) → multi (Nova-3 다국어)
          */
         fun langFor(langTag: String?): String {
             val t = (langTag ?: "").trim().lowercase()
             if (t.isEmpty()) return "multi"
-            return when {
-                t.startsWith("ko") -> "ko"
-                t.startsWith("en") -> "en"
-                t.startsWith("ja") -> "ja"
-                t.startsWith("zh") -> if (t.contains("tw") || t.contains("hant") || t.contains("hk")) "zh-TW" else "zh-CN"
-                t.startsWith("th") -> "th"
-                t.startsWith("vi") -> "vi"
-                t.startsWith("es") -> "es"
-                else -> "multi"
-            }
+            return supportedCode(langTag) ?: "multi"
         }
 
         /**
@@ -142,7 +169,16 @@ class DeepgramSpeech(private val context: Context) {
                 if (c in '\u4E00'..'\u9FFF' || c in '\u3400'..'\u4DBF') return "han"
             }
             for (c in text) {
-                if ((c in 'a'..'z') || (c in 'A'..'Z') || c in '\u00C0'..'\u024F' || c in '\u1E00'..'\u1EFF') return "latin"
+                if (c in '\u0400'..'\u04FF') return "cyrillic"
+            }
+            for (c in text) {
+                if (c in '\u0370'..'\u03FF') return "greek"
+            }
+            for (c in text) {
+                if (c in '\u0900'..'\u097F') return "devanagari"
+            }
+            for (c in text) {
+                if ((c in 'a'..'z') || (c in 'A'..'Z') || c in '\u00C0'..'\u024F' || c in '\u1E00'..'\u1EFF' || c in '\u0100'..'\u017F') return "latin"
             }
             return "other"
         }
@@ -156,7 +192,12 @@ class DeepgramSpeech(private val context: Context) {
                 "th" -> sc == "thai"
                 "ja" -> sc == "kana" || sc == "han"
                 "zh-CN", "zh-TW" -> sc == "han"
+                "ru", "uk", "bg" -> sc == "cyrillic"
+                "el" -> sc == "greek"
+                "hi" -> sc == "devanagari"
                 "en", "es", "vi" -> sc == "latin"
+                "fr", "de", "it", "pt", "id", "ms", "nl", "tr", "pl", "sv", "da", "no",
+                "fi", "cs", "ro", "hu", "sk", "hr", "lt", "lv", "et" -> sc == "latin"
                 else -> true
             }
         }

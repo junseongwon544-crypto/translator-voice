@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v222 검사 — 🔊 읽어주기·🎧 이어폰 한 줄 배치 · 👆 이어폰 원터치 차례 바꾸기 · 🎵 여행 BGM + 자동 덕킹
 
-  ① 버전: versionCode 227 / versionName 1.0.27 · 1.0.27 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 228 / versionName 1.0.28 · 1.0.28 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 한 줄 배치: .v222mgmtrow (🔊 읽어주기 · 🎧 이어폰 PRO · 🎵 BGM · ⚙️) — 컴팩트 패딩/폰트/nowrap · 짧은 라벨
        · 자동 대화 모드(.dlgrow)는 그대로 · #v221EarBtn::after PRO 배지 유지
   ③ 👆 이어폰 원터치: #v221EarCard 안 #v222OneTouchChk(기본 checked) · 7개 국어 i18n
@@ -139,13 +139,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지 · BGM 파일]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 227', vc is not None and int(vc.group(1)) == 227, vc.group(1) if vc else '')
-check('gradle versionName 1.0.27', vn is not None and vn.group(1) == '1.0.27', vn.group(1) if vn else '')
-check('푸터 1.0.27', '<div class="footver">June bee Version 1.0.27</div>' in html)
-check('여행비서 버전 표기 1.0.27', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.27<', html) is not None)
-check('appVersion 7개 국어 = 1.0.27',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.27'[^}]*es:'June bee Version 1\.0\.27'\}", html) is not None)
-check('1.0.27 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.27') == 9, str(html.count('1.0.27')))
+check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
+check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
+check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
+check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
+check('appVersion 7개 국어 = 1.0.28',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None)
+check('1.0.28 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.28') == 9, str(html.count('1.0.28')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v222 공지 카드 7개 국어', html.count('✨ June bee v222 ') == 7, str(html.count('✨ June bee v222 ')))
 cards = re.findall(r'✨ June bee v222 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -153,8 +153,8 @@ check('v222 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v222 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v223·v222·v221 카드도 7개 국어 유지',
-      html.find('✨ June bee v227 ') < html.find('✨ June bee v226 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v227 " % lg) in html for lg in LANGS)
+      html.find('✨ June bee v228 ') < html.find('✨ June bee v227 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v228 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v223 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v222 공지 한국어 — 한 줄 배치·여행 BGM 3곡·6% 덕킹·1분 회복·이어폰 원터치',
       len(cards) == 7 and all(k in cards[0] for k in ['읽어주기', '이어폰 모드', '같은 줄', '여행 BGM', '카페 로파이', '해변 힐링', '밤 비행기', '재생', '볼륨', '6%', '1분', '원래 볼륨', '이어폰 원터치', '화면 꺼짐']),
