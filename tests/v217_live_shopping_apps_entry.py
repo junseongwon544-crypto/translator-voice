@@ -3,14 +3,14 @@
    · 📱 설치된 앱 우선 연결(MainActivity) · 💳 나라별 결제·교통 앱 바로가기 · 💸 항공권 싼 시기 · 🛂 까다로운 입국 대비
 
   · 라이브 HUD: 타이핑 입력칸(#liveFullAskRow)과 ✕ 끄기(#liveFullCloseBtn) 숨김(CSS) · 스와이프/뒤로가기로 닫힘(v215LiveBackClose → stopAiLive + 모드 초기화)
-  · 모드 칩 선택 → 아이콘 위 #v217LiveToast 반투명 안내가 2.4초 뒤 스르륵 사라짐
+  · 모드 칩 선택 → 아이콘 위 #v217LiveToast 반투명 안내가 4.5초 뒤 스르륵 사라짐
   · 🛍️ AI 쇼핑 · 🏷️ 가격·면세: AI JSON 구조화 → 유저 언어 통화(krw/usd/jpy/thb/cny/vnd/eur) 환산,
     🔴🟡🟢 신호등 배지, 투명 '링크 열기' 글씨 버튼 → 탭할 때만 유저 언어별 국민 쇼핑몰 2곳 검색 링크
   · 🧾 택스 리펀드: 국가(가격표 통화 기준 우선)별 면세 최소 구매 금액 + 3단계 + 주요 공항 세관·환급 카운터(ICN T1/T2·BKK·NRT·HND·KIX·CDG·SIN·TPE·LHR)
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 224 / versionName 1.0.24 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 225 / versionName 1.0.25 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 224', vc is not None and int(vc.group(1)) == 224, vc.group(1) if vc else '')
-check('gradle versionName 1.0.24', vn is not None and vn.group(1) == '1.0.24', vn.group(1) if vn else '')
-check('푸터 1.0.24', '<div class="footver">June bee Version 1.0.24</div>' in html)
-check('여행비서 버전 표기 1.0.24', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.24<', html) is not None)
-check('appVersion 7개 국어 = 1.0.24',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.24'[^}]*es:'June bee Version 1\.0\.24'\}", html) is not None)
-check('1.0.24 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.24') == 9, str(html.count('1.0.24')))
+check('gradle versionCode 225', vc is not None and int(vc.group(1)) == 225, vc.group(1) if vc else '')
+check('gradle versionName 1.0.25', vn is not None and vn.group(1) == '1.0.25', vn.group(1) if vn else '')
+check('푸터 1.0.25', '<div class="footver">June bee Version 1.0.25</div>' in html)
+check('여행비서 버전 표기 1.0.25', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.25<', html) is not None)
+check('appVersion 7개 국어 = 1.0.25',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.25'[^}]*es:'June bee Version 1\.0\.25'\}", html) is not None)
+check('1.0.25 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.25') == 9, str(html.count('1.0.25')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -167,9 +167,9 @@ check('CSS — 신호등 배지 red/yellow/green · 링크·택스 리펀드 카
       and '.v217badge-green{background:rgba(22,163,74,.34)' in v217css
       and '#v217LiveCard .v217links{' in v217css and '#v217LiveCard .v217apchip{' in v217css)
 TOAST_FN = func_src(html, 'v217LiveToastShow')
-check('JS — 모드 칩 안내 토스트 2.4초 뒤 숨김(2400ms → 페이드아웃 320ms → hidden) · 칩 선택 시 호출',
+check('JS — 모드 칩 안내 토스트 4.5초 뒤 숨김(4500ms → 페이드아웃 320ms → hidden) · 칩 선택 시 호출',
       'el.textContent = v217LiveToastText(mode || \'\');' in TOAST_FN and 'el.hidden = false;' in TOAST_FN
-      and 'el.classList.add(\'show\')' in TOAST_FN and '}, 2400);' in TOAST_FN and '}, 320);' in TOAST_FN
+      and 'el.classList.add(\'show\')' in TOAST_FN and '}, 4500);' in TOAST_FN and '}, 320);' in TOAST_FN
       and 'e3.hidden = true;' in TOAST_FN
       and 'v217LiveToastShow(m);' in func_src(html, 'v215LiveModeSet')
       and "v217LiveToastShow('');" in html)
@@ -350,19 +350,19 @@ __V215_JS__
 var __out = {};
 var J217 = window.jb217, J215 = window.jb215;
 __out.has217 = !!J217 && !!J215;
-/* ① 모드 칩 → 반투명 토스트 2.4초 뒤 사라짐 */
+/* ① 모드 칩 → 반투명 토스트 4.5초 뒤 사라짐 */
 J215.liveMode('shop');
 __out.toast1Hidden = __els['v217LiveToast'].hidden;
 __out.toast1Text = __els['v217LiveToast'].textContent;
 __out.toast1Show = __els['v217LiveToast'].classList.contains('show');
-__runTimers(2400, 2400);
+__runTimers(4500, 4500);
 __out.toast1AfterFade = __els['v217LiveToast'].classList.contains('show');
 __out.toast1StillShown = __els['v217LiveToast'].hidden;
 __runTimers(320, 320);
 __out.toast1Done = __els['v217LiveToast'].hidden;
 J215.liveMode('');
 __out.toastGeneral = __els['v217LiveToast'].textContent;
-__runTimers(2400, 2440); __runTimers(320, 400);
+__runTimers(4500, 4540); __runTimers(320, 400);
 /* ② 🛍️ AI 쇼핑 구조화 결과 — 환산·신호등·링크 열기 */
 uiLang = 'ko'; __cc = 'TH'; J215.liveMode('shop');
 var SHOP = JSON.stringify({ product:'보조배터리 10000mAh', price:350, currency:'THB', verdict:'green', text:'가성비가 좋은 보조배터리예요.' });
@@ -560,7 +560,7 @@ def run():
 
 
 o = run()
-check('quickjs: 모드 칩 shop 선택 → 토스트 반투명 표시(.show) · 안내 문구 · 2.4초 뒤 페이드아웃 → 320ms 뒤 hidden',
+check('quickjs: 모드 칩 shop 선택 → 토스트 반투명 표시(.show) · 안내 문구 · 4.5초 뒤 페이드아웃 → 320ms 뒤 hidden',
       o.get('toast1Hidden') is False and o.get('toast1Text') == '제품·가격표를 비추고 셔터나 음성으로 물어보세요' and o.get('toast1Show') is True
       and o.get('toast1AfterFade') is False and o.get('toast1StillShown') is False and o.get('toast1Done') is True,
       str([o.get('toast1Hidden'), o.get('toast1AfterFade'), o.get('toast1Done')]))

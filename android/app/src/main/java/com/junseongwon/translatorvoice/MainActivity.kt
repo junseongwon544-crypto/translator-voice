@@ -1703,6 +1703,8 @@ class MainActivity : Activity() {
         }
         // v176: 앱을 닫을 때 입국심사 인앱 브라우저도 같이 정리한다
         try { closeEntryWebView() } catch (e: Exception) { }
+        // v225: 라이브 쇼핑·약국·면세 인앱 팝업 브라우저도 같이 정리한다
+        try { closeAppBrowser() } catch (e: Exception) { }
         super.onDestroy()
     }
 
@@ -3076,6 +3078,20 @@ class MainActivity : Activity() {
             if (!u.startsWith("http://") && !u.startsWith("https://")) return false
             val t = (title ?: "").trim()
             ui.post { showEntryWebView(u, t) }
+            return true
+        }
+
+        /* ---- v225 🛍️ 인앱 팝업 브라우저 — 라이브 쇼핑·약국·면세 링크용
+           준 요청(2026-12-19): "쇼핑·약국·면세 링크를 앱 안에서 열고 뒤로 가기 한 번에 라이브로 복귀"
+             · 외부 브라우저 대신 앱 안 WebView 팝업(상단 ← 닫기) — androidx.browser CustomTabs 가 캐시에 없어
+               안드로이드 기본 WebView Dialog 로 구현 (뒤로 가기 한 번에 닫고 라이브로 돌아온다)
+             · 돌려주는 값: 앱 안에서 열었는지 (false 면 페이지가 window.open 으로 넘어간다) */
+        @JavascriptInterface
+        fun openInAppBrowser(url: String?, title: String?): Boolean {
+            val u = (url ?: "").trim()
+            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val t = (title ?: "").trim()
+            ui.post { showAppBrowser(u, t) }
             return true
         }
 
@@ -5900,6 +5916,10 @@ class MainActivity : Activity() {
     private var entryWebView: WebView? = null
     private var entryFileCallback: ValueCallback<Array<Uri>>? = null
 
+    // v225 🛍️ 인앱 팝업 브라우저 (라이브 쇼핑·약국·면세 링크) — 외부 브라우저 대신 앱 안 WebView 다이얼로그
+    private var appBrowserDialog: Dialog? = null
+    private var appBrowserWebView: WebView? = null
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     private fun showEntryWebView(url: String, title: String) {
@@ -6046,6 +6066,130 @@ class MainActivity : Activity() {
         try { wv?.destroy() } catch (e: Exception) { }
         val dlg = entryDialog
         entryDialog = null
+        try { dlg?.dismiss() } catch (e: Exception) { }
+    }
+
+    // =====================================================================
+    //  v225 🛍️ 인앱 팝업 브라우저 — 라이브 쇼핑·약국·면세 링크
+    //   · 상단 줄 = ← 닫기 · 제목 · 나머지 전체가 WebView
+    //   · 뒤로 가기 한 번 — 페이지 안에 뒤로 갈 기록이 있으면 한 칸 뒤로, 없으면 닫아서 라이브로 복귀
+    // =====================================================================
+    private fun showAppBrowser(url: String, title: String) {
+        try {
+            closeAppBrowser()
+            val dlg = Dialog(this)
+            dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            appBrowserDialog = dlg
+            val root = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.WHITE)
+            }
+            val bar = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                setBackgroundColor(Color.parseColor("#0F172A"))
+            }
+            val backBtn = TextView(this).apply {
+                text = "← 닫기"
+                setTextColor(Color.WHITE)
+                textSize = 13.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(9), dp(7), dp(9), dp(7))
+                setBackgroundColor(Color.parseColor("#334155"))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { closeAppBrowser() }
+            }
+            val head = TextView(this).apply {
+                text = if (title.isNotEmpty()) title else "🌐"
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(8), 0, dp(6), 0)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val wv = WebView(this)
+            appBrowserWebView = wv
+            val st = wv.settings
+            st.javaScriptEnabled = true
+            st.domStorageEnabled = true
+            st.databaseEnabled = true
+            st.setSupportZoom(true)
+            st.builtInZoomControls = true
+            st.displayZoomControls = false
+            st.loadWithOverviewMode = true
+            st.useWideViewPort = true
+            st.javaScriptCanOpenWindowsAutomatically = true
+            st.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            try { st.userAgentString = (st.userAgentString ?: "").replace("; wv", "") } catch (e: Exception) { }
+            try {
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+            } catch (e: Exception) { }
+            wv.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val u = request?.url ?: return false
+                    val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
+                    if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") return false
+                    return openExternal(u)
+                }
+
+                @Deprecated("API 24 미만 호출 — minSdk 24 라 위 함수만 쓴다")
+                override fun shouldOverrideUrlLoading(view: WebView?, u: String?): Boolean {
+                    val s = u ?: ""
+                    if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
+                    return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
+                }
+            }
+            wv.webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                    try { callback?.onReceiveValue(null) } catch (e: Exception) { }
+                    return false
+                }
+            }
+            wv.setDownloadListener(DownloadListener { dUrl, _ua, _cd, _mt, _ ->
+                try { if (!dUrl.isNullOrBlank()) openExternal(Uri.parse(dUrl)) } catch (t: Throwable) { Log.w(TAG, "v225 인앱 브라우저 내려받기 실패: ${t.message}") }
+            })
+            bar.addView(backBtn)
+            bar.addView(head)
+            root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            root.addView(wv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            dlg.setContentView(root)
+            dlg.setCanceledOnTouchOutside(false)
+            // 뒤로 가기 한 번 — 페이지 안에 뒤로 갈 기록이 있으면 한 칸 뒤로, 아니면 닫아서 라이브로 복귀
+            dlg.setOnKeyListener { _, keyCode, event ->
+                if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event != null && event.action == android.view.KeyEvent.ACTION_UP) {
+                    try {
+                        val w = appBrowserWebView
+                        if (w != null && w.canGoBack()) { w.goBack(); true } else { closeAppBrowser(); true }
+                    } catch (e: Exception) { closeAppBrowser(); true }
+                } else false
+            }
+            dlg.setOnDismissListener {
+                try { appBrowserWebView?.stopLoading() } catch (e: Exception) { }
+                try { appBrowserWebView?.destroy() } catch (e: Exception) { }
+                appBrowserWebView = null
+                appBrowserDialog = null
+            }
+            dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            dlg.window?.setBackgroundDrawableResource(android.R.color.white)
+            dlg.show()
+            wv.loadUrl(url)
+        } catch (t: Throwable) {
+            Log.w(TAG, "v225 인앱 브라우저 열기 실패: ${t.message}")
+            try { openExternal(Uri.parse(url)) } catch (e2: Exception) { }
+        }
+    }
+
+    private fun closeAppBrowser() {
+        val wv = appBrowserWebView
+        appBrowserWebView = null
+        try { wv?.stopLoading() } catch (e: Exception) { }
+        try { wv?.destroy() } catch (e: Exception) { }
+        val dlg = appBrowserDialog
+        appBrowserDialog = null
         try { dlg?.dismiss() } catch (e: Exception) { }
     }
 

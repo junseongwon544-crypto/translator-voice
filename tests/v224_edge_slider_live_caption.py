@@ -111,23 +111,23 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 224', vc is not None and int(vc.group(1)) == 224, vc.group(1) if vc else '')
-check('gradle versionName 1.0.24', vn is not None and vn.group(1) == '1.0.24', vn.group(1) if vn else '')
-check('푸터 1.0.24', '<div class="footver">June bee Version 1.0.24</div>' in html)
-check('여행비서 버전 표기 1.0.24', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.24<', html) is not None)
-check('appVersion 7개 국어 = 1.0.24',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.24'[^}]*es:'June bee Version 1\.0\.24'\}", html) is not None)
-check('1.0.24 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.24') == 9, str(html.count('1.0.24')))
+check('gradle versionCode 225', vc is not None and int(vc.group(1)) == 225, vc.group(1) if vc else '')
+check('gradle versionName 1.0.25', vn is not None and vn.group(1) == '1.0.25', vn.group(1) if vn else '')
+check('푸터 1.0.25', '<div class="footver">June bee Version 1.0.25</div>' in html)
+check('여행비서 버전 표기 1.0.25', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.25<', html) is not None)
+check('appVersion 7개 국어 = 1.0.25',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.25'[^}]*es:'June bee Version 1\.0\.25'\}", html) is not None)
+check('1.0.25 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.25') == 9, str(html.count('1.0.25')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v224 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v224 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v224 공지가 각 언어 맨 위(v223 카드보다 앞) · v223 카드도 7개 국어 유지',
-      html.find('✨ June bee v224 ') < html.find('✨ June bee v223 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v224 " % lg) in html for lg in LANGS)
-      and html.count('✨ June bee v223 ') == 7)
+check('v225 공지가 각 언어 맨 위(v224 카드보다 앞) · v224 카드도 7개 국어 유지',
+      html.find('✨ June bee v225 ') < html.find('✨ June bee v224 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v225 " % lg) in html for lg in LANGS)
+      and html.count('✨ June bee v224 ') == 7)
 check('v224 공지 한국어 — 엣지 슬라이더·레일·비서·글래스 카드·자막·여권·까다로운 입국 대비',
       len(cards) == 7 and all(k in cards[0] for k in ['엣지', '레일', '비서', '글래스', '자막', '여권 정보', '까다로운 입국 대비']),
       (cards[0][:90] if cards else ''))

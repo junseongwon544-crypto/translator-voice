@@ -11,7 +11,7 @@
     대표 메뉴·예상 가격·예약 팁, 🗺️ 구글 지도 열기, 📖 공식 사이트 https://guide.michelin.com, 안내 문구)
   · 여행 비서 원형 허브 위 안내 = '원터치 또는 꾹 누르기' 한 줄 (7개 국어)
   · 🌤️·🆘 96px · 48px (좁은 폰 76px · 38px) — 6개 허브와 동일, 🆘 는 항상 하단 행 우측 끝 고정
-  · versionCode 224 / versionName 1.0.24 · v216 공지 카드 7개 국어 · index.html == assets/index.html
+  · versionCode 225 / versionName 1.0.25 · v216 공지 카드 7개 국어 · index.html == assets/index.html
 
   python3 tests/v216_fan_fold_and_bio_lock.py
 """
@@ -102,13 +102,13 @@ print('v216 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 224', vc is not None and int(vc.group(1)) == 224, vc.group(1) if vc else '')
-check('gradle versionName 1.0.24', vn is not None and vn.group(1) == '1.0.24', vn.group(1) if vn else '')
-check('푸터 1.0.24', '<div class="footver">June bee Version 1.0.24</div>' in html)
-check('여행비서 버전 표기 1.0.24', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.24<', html) is not None)
-check('appVersion 7개 국어 = 1.0.24',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.24'[^}]*es:'June bee Version 1\.0\.24'\}", html) is not None)
-check('1.0.24 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.24') == 9, str(html.count('1.0.24')))
+check('gradle versionCode 225', vc is not None and int(vc.group(1)) == 225, vc.group(1) if vc else '')
+check('gradle versionName 1.0.25', vn is not None and vn.group(1) == '1.0.25', vn.group(1) if vn else '')
+check('푸터 1.0.25', '<div class="footver">June bee Version 1.0.25</div>' in html)
+check('여행비서 버전 표기 1.0.25', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.25<', html) is not None)
+check('appVersion 7개 국어 = 1.0.25',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.25'[^}]*es:'June bee Version 1\.0\.25'\}", html) is not None)
+check('1.0.25 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.25') == 9, str(html.count('1.0.25')))
 check('v216 공지 카드 7개 국어', html.count('✨ June bee v216 ') == 7, str(html.count('✨ June bee v216 ')))
 cards = re.findall(r'✨ June bee v216 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v216 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -334,10 +334,12 @@ check('도구 창 — 상단 제목 tMichelin · 도시 검색 입력·🔎 찾�
       "michelin:'tMichelin'" in html and "if(id === 'michelin') return v215HtmlMichelin();" in html
       and 'id="v216MichCity"' in html and 'data-v215-act="michSearch"' in html and 'data-v215-act="michHere"' in html
       and 'id="v216MichStatus"' in html and 'id="v216MichList"' in html)
-check('닫기 규칙(v215) — 카드 모달 안에 상단 ✕ 없음 · 하단 ✕ 닫기(#v215ToolCloseBtn) 그대로 · V178_LAYERS 맨 앞에 v215Tool(뒤로가기)',
+check('닫기 규칙(v225) — 카드 모달 안에 상단 ✕ 없음 · v215Tool 하단 ✕ 닫기(#v215ToolCloseBtn) 삭제 · 상단 ← 뒤로가기(#v225ToolBack) · V178_LAYERS 에 v215Tool(뒤로가기)',
       'CloseTop' not in cut('function v215HtmlMichelin(){', 'function v215Run(', html) + cut('function v215HtmlMichelin(){', 'function v215ToolHtml', html)
-      and html.count('id="v215ToolCloseBtn"') == 1
-      and "var V178_LAYERS = [\n    // v216: v215 공용 퀵 도구 창(미슐랭·흡연실·환율 등) — 뒤로 가기로 먼저 닫는다 (가장 위에 뜨는 창)\n    { id:'v215Tool', close:function(){ try{ if(typeof v215ToolClose === 'function') v215ToolClose(); }catch(e){} } }," in html)
+      and html.count('id="v215ToolCloseBtn"') == 0
+      and 'id="v225ToolBack"' in html
+      and "    { id:'v215Tool', close:function(){ try{ if(typeof v215ToolClose === 'function') v215ToolClose(); }catch(e){} } }," in html
+      and 'var V178_LAYERS = [' in html)
 
 # ======================================================================
 print('\n[⑤ 🧳 원형 허브 위 안내 = \'원터치 또는 꾹 누르기\' 한 줄]')
