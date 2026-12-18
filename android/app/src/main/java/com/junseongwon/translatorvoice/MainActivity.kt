@@ -4657,7 +4657,9 @@ class MainActivity : Activity() {
      *   껐다 켠 적이 없으면 켜짐이다 (설정을 건드리지 않은 사용자는 앱을 열자마자 Deepgram 으로 듣는다).
      */
     private fun deepgramFirstOn(): Boolean = try {
-        aiPrefs.getBoolean(KEY_DEEPGRAM_FIRST, true)
+        // v206: ⚙️ 설정에서 마이크 토글 3개를 UI에서 없앴다 — Deepgram 무음 고성능 마이크는 항상 기본 활성화.
+        //       (예전에 꺼 둔 값이 남아 있어도 항상 켜짐으로 본다 · 키가 없거나 오프라인이면 기존 폴백이 자동으로 처리)
+        true
     } catch (e: Exception) {
         true
     }
