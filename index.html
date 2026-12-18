@@ -46224,6 +46224,12 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v223YtSegText(t){
     return String(t == null ? '' : t).replace(/\r/g, ' ').replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  function v223YtNoise(t){
+    /* [♪♪♪] · [Music] · ♪ 같은 비-말소리 자막 조각은 문장에서 뺀다 */
+    var s = String(t == null ? '' : t).replace(/\[[^\]]*\]/g, '').replace(/\([^)]*\)/g, '');
+    s = s.replace(/[♪♫♬♩\s.,!?~…\-]/g, '');
+    return s.length === 0;
+  }
   function v223YtSentences(segs){
     var out = [], cur = null;
     var list = (segs && segs.length) ? segs : [];
@@ -46240,6 +46246,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       var g = list[i] || {};
       var tx = v223YtSegText(g.t != null ? g.t : (g.text != null ? g.text : ''));
       if(!tx) continue;
+      if(v223YtNoise(tx)) continue;
       var s = Math.max(0, Number(g.s != null ? g.s : g.start) || 0);
       var d = Number(g.d != null ? g.d : g.dur) || 0;
       var e = s + (d > 0 ? d : 1500);
@@ -46552,7 +46559,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     V223_YT.cur = -1; V223_YT.playFrom = -1; V223_YT.replay = null; V223_YT.loading = true;
     v223YtShowCurBox(false);
     v223YtSetStatus(v215T('v223YtLoading'));
-    v223YtSetTitle('🎓 ' + v215T('v223YtTitle'));
+    v223YtSetTitle(v215T('v223YtTitle'));
     v223YtMountPlayer(id, autoPlay !== false);
     var ui = v215UiLang() || 'en';
     v223YtFetchCap(id, ui).then(function(d){
@@ -46646,7 +46653,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     var nx = v215El('v223YtNextBtn'); if(nx) nx.textContent = v215T('v223YtNextBtn');
     var nh = v215El('v223YtNotesHeadLab'); if(nh) nh.textContent = v215T('v223YtNotesHead');
     var cl = v215El('v223YtClearBtn'); if(cl) cl.textContent = v215T('v223YtClearAll');
-    if(!V223_YT.videoId || !V223_YT.sents.length) v223YtSetTitle('🎓 ' + v215T('v223YtTitle'));
+    if(!V223_YT.videoId || !V223_YT.sents.length) v223YtSetTitle(v215T('v223YtTitle'));
     v223YtNotesPaint();
     return true;
   }

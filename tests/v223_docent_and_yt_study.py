@@ -187,6 +187,10 @@ check('YouTube IFrame Player API — https://www.youtube.com/iframe_api · windo
 check("자막 조회 — AI_PROXY_URL + '?ytcap=' + id + '&lang='", "base + '?ytcap=' + encodeURIComponent(id) + '&lang=' + encodeURIComponent(lang || v215UiLang() || 'en')" in html)
 check('자막 없음 안내 — "자막이 없는 영상이에요" (v223YtNoCaption ko)', "v223YtNoCaption:{ko:'자막이 없는 영상이에요'" in i_txt)
 merge_src = nocomment(cut('  function v223YtSentences(segs){', '\n  /* ---- v223 ③', html))
+check('v223YtNoise — [♪♪♪] · [Music] · ♪ 같은 비-말소리 자막 조각은 건너뜀 · 모달 제목 🎓 중복 없음',
+      'function v223YtNoise(t){' in html and 'if(v223YtNoise(tx)) continue;' in html
+      and "v223YtSetTitle('🎓 ' + v215T('v223YtTitle'))" not in html
+      and "v223YtSetTitle(v215T('v223YtTitle'));" in html)
 check('v223YtSentences — 마침표(. ? !) 기준 문장 병합 · 큰 공백(>2500ms) 문장 분리 · 220자 상한',
       "/[.?!。？！…][\"'”’)\\]]*$/.test(cur.w)" in merge_src and '(s - cur.e) > 2500' in merge_src
       and 'cur.w.length >= 220' in merge_src and 'cur.e = e;' in merge_src and 'cur.s = s' not in merge_src)
@@ -544,6 +548,7 @@ __out.id5 = J23.parseId('공유 문구 https://youtu.be/dQw4w9WgXcQ 입니다');
 __out.id6 = J23.parseId('dQw4w9WgXcQ');
 __out.idBad = J23.parseId('https://example.com/hello');
 var segs = [
+  { s:-100, d:100, t:'[♪♪♪]' },
   { s:0, d:3000, t:'Never gonna' },
   { s:3000, d:3000, t:'give you up.' },
   { s:6000, d:3000, t:'Never gonna let' },
