@@ -558,6 +558,8 @@ check('신분증을 저장하면 잠금이 켜진다', 'a202MaybeAutoLock()' in 
 check('앱 결과 창구 (jbPassUnlockResult)', 'window.jbPassUnlockResult = function(r)' in html
       and 'function v202LockBio(' in html)
 check('AndroidNative.passportUnlock 노출', 'Native.passportUnlock = function()' in html)
+check('창을 닫으면 다시 잠근다 (열 때마다)', 'v202LockRelock()' in func_src(html, 'vaultClose')
+      and 'function v202LockRelock(' in html)
 check('웹은 4자리 PIN 으로 (지문 버튼 숨김)', "bio.hidden = !(N && typeof N.passportUnlock === 'function')" in html)
 
 KT_TXT2 = open(os.path.join(ANDROID, 'app', 'src', 'main', 'java', 'com', 'junseongwon',

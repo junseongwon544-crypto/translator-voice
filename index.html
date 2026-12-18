@@ -28801,6 +28801,8 @@ window.addEventListener('unhandledrejection', function(e){
   function vaultClose(){
     var m = v169El('vaultModal');
     if(m) m.hidden = true;
+    // v202: 창을 닫으면 다시 잠근다 — 열 때마다 잠금을 푼다 (사용자가 잠금을 끄면 관계 없음)
+    try{ if(typeof v202LockRelock === 'function') v202LockRelock(); }catch(eL){}
     try{ document.body.classList.remove('vaultOpen'); }catch(e){}
     jb169PendingVoucher = null;
     jb169VoucherTarget = '';
@@ -34520,6 +34522,12 @@ function v202LockGate(){
     var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
     bio.hidden = !(N && typeof N.passportUnlock === 'function');
   }
+  return true;
+}
+function v202LockRelock(){
+  v202Unlocked = false;
+  var box = document.getElementById('vaultLock');
+  if(box) box.hidden = true;
   return true;
 }
 function v202LockFail(msg){
