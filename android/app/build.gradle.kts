@@ -139,6 +139,8 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
+    // v202: ✈️ 출발 당일 항공편 지연·결항 알림 (15분 주기 백그라운드 조회)
+    implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.google.mlkit:translate:17.0.3")
     // 파파고식 사진 번역: 기기 안 글자 인식 (ML Kit Text Recognition)
     implementation("com.google.mlkit:text-recognition:16.0.0")

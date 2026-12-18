@@ -1990,6 +1990,25 @@ window.addEventListener('unhandledrejection', function(e){
   #vaultLockCard .p168ghost{min-height:44px}
   #v202IdImg{width:120px;height:76px;object-fit:cover}
   #vaultCardLock .p168ghost{min-height:44px}
+  /* ==== v202 🛫 인천공항 실시간 출국장 대기 ==== */
+  #apIcnLive{margin:10px 0 4px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+  #apIcnLive[hidden]{display:none}
+  .apIcnHead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+  .apIcnHead b{font-size:14px;font-weight:900;color:var(--ink)}
+  .apIcnHead span{margin-left:auto;font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .apIcnCards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .apIcnCard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--soft)}
+  .apIcnT{font-size:12px;font-weight:900;color:var(--sub)}
+  .apIcnP{font-size:22px;font-weight:900;color:var(--ink);line-height:1.15}
+  .apIcnL{font-size:11.5px;font-weight:800;color:var(--accent-ink)}
+  .apIcnCard.apIcnBusy{border-color:#dc2626;background:rgba(220,38,38,.10)}
+  .apIcnCard.apIcnMid{border-color:#f59e0b;background:rgba(245,158,11,.12)}
+  .apIcnCard.apIcnCalm{border-color:#16a34a;background:rgba(22,163,74,.10)}
+  .apIcnSum{margin:8px 0 0;font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.4}
+  .apIcnNote{margin:2px 0 0;font-size:11px;font-weight:700;color:var(--sub);line-height:1.4}
+  #v202ApLists[hidden]{display:none}
+  #v202ApListFold{width:100%;margin:10px 0 4px}
   /* ==== v202 숙소 폼 — ▲ 직접 입력 / 수정 · 💾 숙소 저장 반반 한 줄 · 주소지 현지 통화 환산 ==== */
   .v202stayRow{display:flex;gap:8px;align-items:stretch;margin-top:2px}
   .v202stayRow > button{flex:1 1 0;min-width:0;width:auto}
@@ -5094,11 +5113,34 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="apxOne" hidden></div>
     </div>
     <!-- ==== /v185 🛫 동시간대 도착·출발 혼잡도 ==== -->
+    <!-- ==== v202 🛫 인천공항 실시간 출국장 대기 (T1 · T2) — 한국 공항 목록 위에 ====
+         워커 ?icn_wait=1 이 airport.kr 공개 JSON 을 정리해 준다 (60초 캐시) -->
+    <div id="apIcnLive" hidden>
+      <div class="apIcnHead"><b id="apIcnTitle">🛫 인천공항 실시간 출국장 대기</b><span id="apIcnWhen"></span></div>
+      <div class="apIcnCards">
+        <div class="apIcnCard" id="apIcnT1Card">
+          <span class="apIcnT">T1</span>
+          <b class="apIcnP" id="apIcnT1People">—</b>
+          <span class="apIcnL" id="apIcnT1Min">—</span>
+        </div>
+        <div class="apIcnCard" id="apIcnT2Card">
+          <span class="apIcnT">T2</span>
+          <b class="apIcnP" id="apIcnT2People">—</b>
+          <span class="apIcnL" id="apIcnT2Min">—</span>
+        </div>
+      </div>
+      <p class="apIcnSum" id="apIcnSum"></p>
+      <p class="apIcnNote" id="apIcnNote">인천국제공항이 공개하는 실시간 출국장 대기예요 · 1분마다 새로 고쳐요</p>
+    </div>
+    <!-- ==== v202 한국·해외 공항 목록은 기본 접기 — 토글로 펀다 ==== -->
+    <button type="button" class="v176fold" id="v202ApListFold" aria-expanded="false" aria-controls="v202ApLists"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx" id="v202ApListFoldTx">🇰🇷 한국 공항 · 🌏 해외 공항 목록</span></button>
+    <div id="v202ApLists" hidden>
     <p id="airportKrTitle">🇰🇷 한국 공항</p>
     <div id="airportKr"></div>
     <p id="airportIntlTitle">🌏 해외 공항</p>
     <div id="airportIntl"></div>
     <p id="airportNote">공항이 공개하는 실시간 혼잡도·보안검색 대기 안내로 바로 이동해요 · 공항마다 제공 범위가 달라요</p>
+    </div>
   </div>
   <div id="airportBar">
     <button type="button" id="airportCloseBtn">✕ 닫기</button>
@@ -5230,6 +5272,17 @@ window.addEventListener('unhandledrejection', function(e){
     }
   }catch(e){}
   try{ Native.passportLock = !!(Native.passportUnlock); }catch(e){}
+  /* ==== v202 ✈️ 항공권 알림 — 등록된 항공권(편명·날짜)을 앱에 넘긴다
+     · 앱은 15분마다 june-bee-ai?flight= 로 지연·결항·게이트 변경을 보고 알림을 띄운다 (FlightAlertWorker)
+     · 빈 목록을 넘기면 앱이 예약을 취소한다 */
+  try{
+    if(typeof B.setFlightAlerts === 'function'){
+      Native.setFlightAlerts = function(js, mode){
+        try{ return String(B.setFlightAlerts(String(js == null ? '[]' : js), String(mode || 'out')) || ''); }catch(e){ return 'err'; }
+      };
+      Native.flightAlerts = true;
+    }
+  }catch(e){}
 
   /* ==== v147 prefs — tests/key_persist_photo_v147.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 신고(2026-12-16): "업데이트할 때마다 key를 재설정해 줘야 하는 것 같은데 자동으로 설정 안 돼?"
@@ -32089,6 +32142,7 @@ window.addEventListener('unhandledrejection', function(e){
                     ret: (m.returnTicket && typeof m.returnTicket === 'object') ? v179TicketNorm(m.returnTicket) : null,
                     returnMode: !!m.returnMode };
       v168LodgingSave(d);
+      try{ if(typeof v202SyncFlightAlerts === 'function') v202SyncFlightAlerts(); }catch(e2){}   // v202: 앱 알림용 목록도 같이
       return true;
     }catch(e){ return false; }
   }
@@ -34600,6 +34654,133 @@ function v202IdView(){
   on('v202IdViewBtn', 'click', v202IdView);
   try{ v202IdPaint(); }catch(e){}
 })();
+/* ==== v202 🛫 인천공항 실시간 출국장 대기 + 공항 목록 접기 ====
+   준 요청(2026-12-18): "인천공항 T1·T2 실시간 출국장 대기인원을 공항 혼잡도 화면에, 한국·해외 공항 목록은 접어서"
+     · 워커 https://june-bee-ai.junseongwon544.workers.dev/?icn_wait=1 이 airport.kr 공개 JSON 을 정리해 준다
+       (CORS 때문에 웹이 직접 못 부른다 · 워커가 60초 캐시)
+     · 값: T1/T2 각각 { people, gates, avgMin, maxMin, regDt } · 전체 totalPeople/avgMin/maxMin
+     · 너무 잦은 호출을 막으려 60초에 한 번만 새로 받는다 (창을 열 때 · 접었다 펼 때) */
+var v202IcnCache = null, v202IcnAt = 0, v202IcnBusy = false;
+function v202IcnEl(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+function v202IcnLevel(people, gates){
+  var p = Number(people) || 0, g = Number(gates) || 1;
+  var per = p / Math.max(1, g);
+  if(per >= 280 || p >= 2200) return 'busy';
+  if(per >= 150 || p >= 1200) return 'mid';
+  return 'calm';
+}
+function v202IcnPaint(){
+  var box = v202IcnEl('apIcnLive');
+  if(!box) return false;
+  var d = v202IcnCache;
+  if(!d || !d.ok){ box.hidden = true; return false; }
+  box.hidden = false;
+  var when = v202IcnEl('apIcnWhen');
+  if(when){
+    var t = '';
+    try{
+      var raw = String(d.regDt || '');
+      var m = raw.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if(m) t = m[4] + ':' + m[5];
+    }catch(e){}
+    when.textContent = t ? (t + ' 기준') : '';
+  }
+  [['1','T1'],['2','T2']].forEach(function(pair){
+    var key = 'T' + pair[0], t = d[key] || {};
+    var card = v202IcnEl('apIcn' + key + 'Card'), ppl = v202IcnEl('apIcn' + key + 'People'), mn = v202IcnEl('apIcn' + key + 'Min');
+    if(card){
+      card.className = 'apIcnCard' + (t.error ? '' : (' apIcn' + (v202IcnLevel(t.people, t.gates) === 'busy' ? 'Busy' : (v202IcnLevel(t.people, t.gates) === 'mid' ? 'Mid' : 'Calm'))));
+    }
+    if(ppl) ppl.textContent = t.error ? '—' : (Number(t.people || 0).toLocaleString() + '명');
+    if(mn) mn.textContent = t.error ? '조회 실패' : ('평균 ' + (Number(t.avgMin) || 0) + '분 · 최대 ' + (Number(t.maxMin) || 0) + '분');
+  });
+  var sum = v202IcnEl('apIcnSum');
+  if(sum){
+    var total = Number(d.totalPeople) || 0;
+    sum.textContent = '전체 대기 ' + total.toLocaleString() + '명 · 평균 ' + (Number(d.avgMin) || 0) + '분 · 최대 ' + (Number(d.maxMin) || 0) + '분';
+  }
+  return true;
+}
+function v202IcnLoad(force){
+  var nowMs = Date.now();
+  if(!force && v202IcnCache && (nowMs - v202IcnAt) < 60000){ v202IcnPaint(); return true; }
+  if(v202IcnBusy) return false;
+  v202IcnBusy = true;
+  var base = '';
+  try{ base = String(AI_PROXY_URL || ''); }catch(e){ base = ''; }
+  if(!base){ v202IcnBusy = false; return false; }
+  try{
+    fetch(base.replace(/\/$/, '') + '/?icn_wait=1', { method:'GET' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        v202IcnBusy = false;
+        if(d && d.ok){ v202IcnCache = d; v202IcnAt = Date.now(); v202IcnPaint(); }
+      })
+      .catch(function(){ v202IcnBusy = false; });
+  }catch(e){ v202IcnBusy = false; return false; }
+  return true;
+}
+function v202ApListFoldSet(open){
+  var body = v202IcnEl('v202ApLists'), tg = v202IcnEl('v202ApListFold');
+  if(!body || !tg) return false;
+  body.hidden = !open;
+  tg.className = 'v176fold' + (open ? ' on' : '');
+  try{ tg.setAttribute('aria-expanded', open ? 'true' : 'false'); }catch(e){}
+  return !!open;
+}
+function v202ApListToggle(){
+  var body = v202IcnEl('v202ApLists');
+  var open = !!(body && body.hidden);
+  v202ApListFoldSet(open);
+  if(open) v202IcnLoad(false);
+  return open;
+}
+(function v202IcnWire(){
+  var tg = v202IcnEl('v202ApListFold');
+  if(tg && tg.addEventListener) tg.addEventListener('click', v202ApListToggle);
+  // 창을 열 때(Travel hub 코드가 airportOpen 클래스를 붙인다) — 1분에 한 번만
+  try{
+    var mo = new MutationObserver(function(){
+      var m = v202IcnEl('airportModal');
+      if(m && !m.hidden) v202IcnLoad(false);
+    });
+    var modal = v202IcnEl('airportModal');
+    if(modal) mo.observe(modal, { attributes:true, attributeFilter:['hidden'] });
+  }catch(e){}
+})();
+/* ==== v202 ✈️ 항공권 알림 동기화 — 앱(FlightAlertWorker)이 15분마다 지연·결항·게이트를 본다 ====
+   준 요청(2026-12-18): "등록된 항공권을 네이티브에 동기화하고, 출발 당일 지연·결항을 알림으로"
+     · v179Tickets() 의 출발·리턴 항공권(편명·날짜·출발·도착)을 JSON 으로 넘긴다
+     · 항공권이 없으면 빈 배열 — 앱이 예약을 취소한다
+     · 웹에는 다리가 없으니 아무 일도 하지 않는다 (그대로 조용히 지나간다) */
+function v202FlightAlertList(){
+  var out = [];
+  try{
+    var t = (typeof v179Tickets === 'function') ? v179Tickets() : null;
+    ['outbound', 'ret'].forEach(function(k){
+      var x = t && t[k];
+      if(!x || !x.flight) return;
+      out.push({ flight:String(x.flight || '').toUpperCase(), date:String(x.date || ''),
+                 from:String(x.from || ''), to:String(x.to || '') });
+    });
+  }catch(e){}
+  return out;
+}
+function v202SyncFlightAlerts(){
+  var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
+  if(!N || typeof N.setFlightAlerts !== 'function') return false;
+  var list = v202FlightAlertList();
+  var mode = 'out';
+  try{ mode = (typeof v179IsReturnMode === 'function' && v179IsReturnMode()) ? 'ret' : 'out'; }catch(e){}
+  try{ N.setFlightAlerts(JSON.stringify(list), mode); return true; }catch(e2){ return false; }
+}
+try{ setTimeout(function(){ try{ v202SyncFlightAlerts(); }catch(e){} }, 2500); }catch(e0){}
+try{
+  document.addEventListener('visibilitychange', function(){
+    try{ if(!document.hidden) v202SyncFlightAlerts(); }catch(e){}
+  });
+}catch(e1){}
+
 function v202El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
 /* ==== v202 숙소 화면 두 가지 — ① 일차는 '3일차' 로 고르기 ② 결제 가격 옆에 주소지 현지 통화 환산 ====
    준 요청(2026-12-18 사진): "일차 칸이 숫자 3 으로만 나온다 → 1일차·2일차·3일차"

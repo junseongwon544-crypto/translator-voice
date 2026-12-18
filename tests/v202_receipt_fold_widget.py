@@ -610,6 +610,50 @@ try:
 except Exception as e:                          # noqa: BLE001
     check('run: 잠금 실행', False, str(e)[:160])
 
+
+print('\n[⑪ 공항 혼잡도 — 인천 실시간 · 목록 접기]')
+AP = block('<div id="airportModal" hidden>', '<!-- ==== /v163 🛫 공항 혼잡도 ==== -->')
+check('인천 T1·T2 실시간 칸 (#apIcnLive)', 'id="apIcnLive"' in AP and 'id="apIcnT1People"' in AP
+      and 'id="apIcnT2People"' in AP and 'id="apIcnSum"' in AP)
+check('한국공항 섹션 위에 온다', AP.find('id="apIcnLive"') < AP.find('id="airportKrTitle"'))
+check('한국·해외 공항 목록은 기본 접기', 'id="v202ApListFold"' in AP
+      and 'id="v202ApLists" hidden' in AP and AP.find('id="v202ApLists"') < AP.find('id="airportKrTitle"'))
+check('접기 토글이 목록을 연다', 'function v202ApListToggle(' in html
+      and "addEventListener('click', v202ApListToggle)" in html
+      and 'body.hidden = !open' in func_src(html, 'v202ApListFoldSet'))
+check('워커 ?icn_wait=1 을 부른다', "\/?icn_wait=1" in html or '/?icn_wait=1' in html)
+check('60초에 한 번만 새로 받는다', '(nowMs - v202IcnAt) < 60000' in html)
+check('대기인원·평균/최대 분 표시', "평균 ' + (Number(t.avgMin) || 0) + '분 · 최대" in html)
+
+print('\n[⑫ 항공편 지연·결항 알림 (앱 백그라운드)]')
+check('js: 항공권 목록을 앱에 넘긴다', 'function v202SyncFlightAlerts(' in html
+      and 'Native.setFlightAlerts = function(' in html)
+check('js: v179Tickets 의 출발·리턴을 담는다', 'v179Tickets()' in func_src(html, 'v202FlightAlertList')
+      and "'outbound', 'ret'" in func_src(html, 'v202FlightAlertList'))
+check('js: 항공권 저장 때 동기화', 'v202SyncFlightAlerts()' in func_src(html, 'v179MirrorFlights'))
+check('kt: FlightAlertWorker 파일', os.path.exists(os.path.join(
+      ANDROID, 'app', 'src', 'main', 'java', 'com', 'junseongwon', 'translatorvoice', 'FlightAlertWorker.kt')))
+FL = open(os.path.join(ANDROID, 'app', 'src', 'main', 'java', 'com', 'junseongwon', 'translatorvoice',
+                       'FlightAlertWorker.kt'), encoding='utf-8').read() if os.path.exists(os.path.join(
+      ANDROID, 'app', 'src', 'main', 'java', 'com', 'junseongwon', 'translatorvoice', 'FlightAlertWorker.kt')) else ''
+check('kt: WorkManager 15분 주기', 'PeriodicWorkRequestBuilder<FlightAlertWorker>(15, TimeUnit.MINUTES)' in FL)
+check('kt: 네트워크 연결일 때만', 'NetworkType.CONNECTED' in FL)
+check('kt: ?flight= 로 조회', '?flight=' in FL and 'june-bee-ai' in FL)
+check('kt: 결항·회항·게이트 알림 문구', '결항' in FL and '회항' in FL and '게이트' in FL)
+check('kt: 같은 내용은 한 번만 (서명 저장)', 'KEY_SIG' in FL and 'sigMap.put(flight, sig)' in FL)
+check('kt: 오늘·내일 편만', 'todayOrTomorrow' in FL)
+check('kt: 항공권 없으면 예약 취소', 'cancel(ctx)' in FL and 'fun cancel(' in FL)
+check('kt: 브리지 setFlightAlerts', 'fun setFlightAlerts(json: String?, mode: String?)' in KT_TXT2)
+RAW = os.path.join(ANDROID, 'app', 'src', 'main', 'res', 'raw')
+check('kt: 새 채널 ID (소리를 바꾸려면 채널을 새로)', 'jb_flight_alert_cute_v1' in FL)
+check('kt: 귀여운 알림음 R.raw.flight_alert + USAGE_NOTIFICATION',
+      'R.raw.flight_alert' in FL and 'AudioAttributes.USAGE_NOTIFICATION' in FL)
+check('kt: IMPORTANCE_HIGH · 진동', 'IMPORTANCE_HIGH' in FL and 'enableVibration(true)' in FL)
+check('res: flight_alert.mp3 있음', os.path.exists(os.path.join(RAW, 'flight_alert.mp3')))
+check('res: flight_alert.wav 는 없다 (중복 리소스 방지)', not os.path.exists(os.path.join(RAW, 'flight_alert.wav')))
+check('gradle: androidx.work', 'androidx.work:work-runtime' in open(
+      os.path.join(ANDROID, 'app', 'build.gradle.kts'), encoding='utf-8').read())
+
 print('\n[⑦ 버전 · 공지 · 파일]')
 _vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 check('versionCode 202', _vc is not None and int(_vc.group(1)) == 202, _vc.group(1) if _vc else '')

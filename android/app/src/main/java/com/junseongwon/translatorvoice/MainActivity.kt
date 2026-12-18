@@ -2389,6 +2389,22 @@ class MainActivity : Activity() {
 
     inner class JsBridge {
 
+        /**
+         * v202 ✈️ 항공권 목록을 네이티브에 넘긴다 — 출발 당일 지연·결항·게이트 변경 알림(FlightAlertWorker)
+         *   · 페이지: window.AndroidNative.setFlightAlerts(JSON.stringify([{flight:'KE651', date:'2027-03-02'}, …]), mode)
+         *   · 빈 목록이면 예약을 취소한다 (등록된 항공권 없음)
+         */
+        @JavascriptInterface
+        fun setFlightAlerts(json: String?, mode: String?): String {
+            return try {
+                FlightAlertWorker.sync(this@MainActivity, json ?: "[]", mode ?: "out")
+                "ok"
+            } catch (t: Throwable) {
+                Log.w(TAG, "항공권 알림 동기화 실패: ${t.message}")
+                "err"
+            }
+        }
+
         /** v202 🔒 여권·신분증 잠금 — 지문·얼굴·기기 비밀번호 창을 띄운다 (결과는 jbPassUnlockResult) */
         @JavascriptInterface
         fun passportUnlock(): String {
