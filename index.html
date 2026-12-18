@@ -43435,7 +43435,12 @@ try{ v206ApplyLang(); }catch(e206L){}
   /* ---- 링크 빌더 (설치된 앱 우선 openExternalUrl · 제휴 파라미터는 V218_AFFILIATE 에) ---- */
   var V218_AFFILIATE = { agoda:'', booking:'', trip:'' };
   function v218Enc(s){ try{ return encodeURIComponent(String(s == null ? '' : s).trim()); }catch(e){ return ''; } }
-  function v218SpotQuery(it, place){ return [v218Str(it && it.name), v218Str(place)].filter(function(x){ return !!x; }).join(' '); }
+  function v218SpotQuery(it, place){
+    var n = v218Str(it && it.name), pl = v218Str(place);
+    if(!pl) return n;
+    if(n && n.toLowerCase().indexOf(pl.toLowerCase()) >= 0) return n;
+    return (n + ' ' + pl).trim();
+  }
   function v218SpotMapUrl(it, place){
     if(it && it.osm && isFinite(Number(it.osm.lat)) && isFinite(Number(it.osm.lon))){
       return 'https://www.google.com/maps/search/?api=1&query=' + Number(it.osm.lat).toFixed(6) + ',' + Number(it.osm.lon).toFixed(6);
