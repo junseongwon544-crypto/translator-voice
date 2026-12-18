@@ -6,6 +6,8 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import android.util.Log
 import okhttp3.OkHttpClient
@@ -78,6 +80,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0
         private const val BT_GAIN = 2.0f                     // 이어폰 마이크는 작게 들어온다
         private const val BT_VAD_SCALE = 0.65f
+        /** v221 🎧 이어폰 모드 소프트웨어 노이즈 게이트 — 적응 소음 바닥보다 이만큼(dB) 큰 프레임만 Deepgram 으로 보낸다 */
+        private const val NOISE_GATE_MARGIN_DB = 8.0
 
         /** v204: 실시간 스트리밍 WebSocket 엔드포인트 (v201 의 HTTPS POST 를 대신한다) */
         const val WS_ENDPOINT = "wss://api.deepgram.com/v1/listen"
@@ -174,8 +178,13 @@ class DeepgramSpeech(private val context: Context) {
         val langTag: String,
         val callback: Callback,
         val silenceMs: Long,
-        val maxMs: Long
+        val maxMs: Long,
+        val earphone: Boolean = false,
+        val noiseGate: Boolean = false
     ) {
+        /** v221: AudioRecord 오디오 세션에 건 소음 억제·에코 제거 효과 (기기 미지원이면 null) */
+        var ns: NoiseSuppressor? = null
+        var aec: AcousticEchoCanceler? = null
         val lock = Any()
         val pending = ArrayList<ByteArray>()
         var pendingBytes = 0
@@ -208,6 +217,16 @@ class DeepgramSpeech(private val context: Context) {
     private var record: AudioRecord? = null
     private var worker: Thread? = null
 
+    /** v221 🎧 이어폰 모드 PRO — 켜진 동안 VOICE_COMMUNICATION 소스 · NoiseSuppressor/AEC · 소음 게이트 · language=multi */
+    @Volatile private var earphoneMode = false
+    @Volatile private var earphoneNoise = false
+
+    /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
+    fun setEarphoneMode(on: Boolean, noise: Boolean) {
+        earphoneMode = on
+        earphoneNoise = noise
+    }
+
     /** v204: OkHttp WebSocket 클라이언트 — 연결 5초 · 읽기 타임아웃 없음(스트리밍) · 쓰기 8초 */
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -239,7 +258,8 @@ class DeepgramSpeech(private val context: Context) {
         maxMs: Long = DEFAULT_MAX_MS
     ) {
         cancel()
-        val s = Session(apiKey.trim(), langTag, callback, silenceMs.toLong(), maxMs)
+        val s = Session(apiKey.trim(), langTag, callback, silenceMs.toLong(), maxMs,
+            earphone = earphoneMode, noiseGate = earphoneMode && earphoneNoise)
         session = s
         worker = Thread({
             runSession(s)
@@ -300,7 +320,8 @@ class DeepgramSpeech(private val context: Context) {
         val rec = try {
             @Suppress("MissingPermission")
             AudioRecord(
-                if (WhisperSpeech.bluetoothMic) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                // v221: 이어폰 모드·고소음 억제 — 통화용 마이크 소스(VOICE_COMMUNICATION)로 주변 소음·에코를 줄인다
+                if (WhisperSpeech.bluetoothMic || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
                 else MediaRecorder.AudioSource.VOICE_RECOGNITION,
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -319,7 +340,9 @@ class DeepgramSpeech(private val context: Context) {
             return
         }
         record = rec
-        if (WhisperSpeech.bluetoothMic) preferBluetoothInput(rec)
+        if (WhisperSpeech.bluetoothMic || s.earphone) preferBluetoothInput(rec)
+        // v221: 이어폰 모드(또는 고소음 억제 ON) — Android NoiseSuppressor + AcousticEchoCanceler (미지원 기기는 안전 무시)
+        if (s.earphone || s.noiseGate) enableAudioEffects(rec, s)
         try {
             rec.startRecording()
         } catch (t: Throwable) {
@@ -332,7 +355,8 @@ class DeepgramSpeech(private val context: Context) {
 
         // ==== v204: 실시간 WebSocket 연결 — 오디오를 읽는 동안 핸드셰이크를 같이 진행한다 ====
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
-        val dgLang = langFor(s.langTag)
+        // v221: 이어폰 모드는 두 언어를 자동으로 판별하도록 Deepgram Nova-3 다국어 인식(language=multi)으로 연결한다
+        val dgLang = if (s.earphone) "multi" else langFor(s.langTag)
         val endpointingMs = s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
         val url = streamUrl(dgLang, endpointingMs)
         val request = Request.Builder()
@@ -404,8 +428,6 @@ class DeepgramSpeech(private val context: Context) {
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
                 if (btTuned) applyBluetoothGain(copy)
-                // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
-                sendAudio(s, pcm16Bytes(copy, n))
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
                 if (!s.socketOpen && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
@@ -416,6 +438,12 @@ class DeepgramSpeech(private val context: Context) {
                 val frameMs = n * 1000L / SAMPLE_RATE
                 elapsedMs += frameMs
                 val db = frameDb(copy)
+
+                // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
+                // v221: 이어폰 모드 소프트웨어 노이즈 게이트 — 워밍업·발화 중이 아니면
+                //   적응 소음 바닥(noiseDb)보다 NOISE_GATE_MARGIN_DB 이상 큰 음성 프레임만 Deepgram 으로 보낸다
+                val gateOpen = !s.noiseGate || !warmedUp || speechFound || db > noiseDb + NOISE_GATE_MARGIN_DB
+                if (gateOpen) sendAudio(s, pcm16Bytes(copy, n))
 
                 if (!warmedUp) {
                     if (!noiseSeeded) {
@@ -475,6 +503,7 @@ class DeepgramSpeech(private val context: Context) {
                 if (elapsedMs >= s.maxMs) break
             }
         } finally {
+            releaseAudioEffects(s)
             closeRecorder(rec)
             if (record === rec) record = null
         }
@@ -806,6 +835,46 @@ class DeepgramSpeech(private val context: Context) {
         }
         val rms = sqrt(sum / frame.size)
         return 20.0 * log10(max(rms, 1.0) / 32768.0)
+    }
+
+    /**
+     * v221: AudioRecord 오디오 세션에 NoiseSuppressor · AcousticEchoCanceler 를 건다.
+     *  기기가 지원하지 않거나 예외가 나면 조용히 넘어간다 (녹음은 그대로 진행).
+     */
+    private fun enableAudioEffects(rec: AudioRecord, s: Session) {
+        val sid = try { rec.audioSessionId } catch (t: Throwable) { 0 }
+        if (sid <= 0) return
+        try {
+            if (NoiseSuppressor.isAvailable()) {
+                val ns = NoiseSuppressor.create(sid)
+                if (ns != null) {
+                    ns.enabled = true
+                    s.ns = ns
+                    Log.i(TAG, "NoiseSuppressor 켬 (session=$sid)")
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "NoiseSuppressor 무시: ${t.message}")
+        }
+        try {
+            if (AcousticEchoCanceler.isAvailable()) {
+                val aec = AcousticEchoCanceler.create(sid)
+                if (aec != null) {
+                    aec.enabled = true
+                    s.aec = aec
+                    Log.i(TAG, "AcousticEchoCanceler 켬 (session=$sid)")
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "AcousticEchoCanceler 무시: ${t.message}")
+        }
+    }
+
+    private fun releaseAudioEffects(s: Session) {
+        try { s.ns?.release() } catch (t: Throwable) { }
+        try { s.aec?.release() } catch (t: Throwable) { }
+        s.ns = null
+        s.aec = null
     }
 
     private fun releaseRecorder() {

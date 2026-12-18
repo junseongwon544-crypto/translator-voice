@@ -1,0 +1,186 @@
+package com.junseongwon.translatorvoice
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import android.util.Log
+
+/**
+ * v221 🎧 이어폰 모드 PRO — 화면을 끄거나 주머니에 넣어도 Deepgram 스트리밍과 TTS 통역이
+ * 끊기지 않게 해 주는 포그라운드 마이크 서비스 + PARTIAL_WAKE_LOCK.
+ *
+ *  · foregroundServiceType="microphone" — 매니페스트의 FOREGROUND_SERVICE_MICROPHONE(일반 권한)과
+ *    이미 있던 RECORD_AUDIO 런타임 권한을 쓴다. 새 민감 권한은 추가하지 않는다.
+ *  · PARTIAL_WAKE_LOCK — CPU 를 깨워 둔다 (화면은 그대로 꺼진 상태).
+ *  · 모드를 끄면 MainActivity.setEarphoneMode(false) 가 즉시 stop() → onDestroy 에서 WakeLock 해제.
+ *  · 알림의 ⏹️ 끄기 동작은 페이지(jb221EarStop)로 보내 PIN 없이도 일반 종료가 되지만
+ *    사이렌·SOS 추적 중지는 이 서비스가 아니라 #v220PinModal(4자리 PIN)이 담당한다.
+ */
+class EarphoneForegroundService : Service() {
+
+    companion object {
+        private const val TAG = "EarphoneFGS"
+        const val CHANNEL_ID = "june_bee_earphone_mode"
+        const val NOTIF_ID = 71072
+        const val ACTION_STOP = "com.junseongwon.translatorvoice.STOP_EARPHONE_MODE"
+        private const val WAKELOCK_TIMEOUT_MS = 4 * 60 * 60 * 1000L   // 안전 상한 4시간
+
+        @Volatile
+        var running: Boolean = false
+            private set
+
+        fun start(ctx: Context): Boolean {
+            return try {
+                val i = Intent(ctx, EarphoneForegroundService::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(i)
+                } else {
+                    ctx.startService(i)
+                }
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "start 실패: ${e.message}")
+                false
+            }
+        }
+
+        fun stop(ctx: Context) {
+            try {
+                ctx.stopService(Intent(ctx, EarphoneForegroundService::class.java))
+            } catch (e: Exception) {
+                Log.w(TAG, "stop 실패: ${e.message}")
+            }
+        }
+    }
+
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            // 알림에서 끄기 — 서비스만 내린다 (사이렌·SOS 추적은 PIN 전용 그대로)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        running = true
+        createChannel()
+        startForegroundCompat()
+        acquireWakeLock()
+        Log.i(TAG, "이어폰 모드 포그라운드 서비스 시작")
+        return START_NOT_STICKY
+    }
+
+    private fun createChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val nm = getSystemService(NotificationManager::class.java)
+                if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+                    val ch = NotificationChannel(
+                        CHANNEL_ID,
+                        "June bee 이어폰 모드",
+                        NotificationManager.IMPORTANCE_LOW
+                    )
+                    ch.description = "화면을 꺼도 이어폰 모드 통역이 계속 동작해요"
+                    ch.setShowBadge(false)
+                    nm.createNotificationChannel(ch)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "channel: ${e.message}")
+            }
+        }
+    }
+
+    private fun pendingFlags(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+    }
+
+    private fun buildNotification(): Notification {
+        val open = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        }
+        val pi = PendingIntent.getActivity(this, 0, open, pendingFlags())
+        val stopIntent = Intent(this, EarphoneForegroundService::class.java).apply { action = ACTION_STOP }
+        val stopPi = PendingIntent.getService(this, 1, stopIntent, pendingFlags())
+        val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        return b
+            .setContentTitle("🎧 June bee 이어폰 모드")
+            .setContentText("말하면 자동으로 통역해요 · 화면을 꺼도 계속 동작")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentIntent(pi)
+            .addAction(0, "끄기", stopPi)
+            .setOngoing(true)
+            .build()
+    }
+
+    private fun startForegroundCompat() {
+        val n = buildNotification()
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "startForeground microphone: ${e.message}")
+            }
+        }
+        try {
+            startForeground(NOTIF_ID, n)
+        } catch (e: Exception) {
+            Log.w(TAG, "startForeground: ${e.message}")
+            stopSelf()
+        }
+    }
+
+    private fun acquireWakeLock() {
+        try {
+            if (wakeLock == null) {
+                val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "JuneBee:EarphoneMode").apply {
+                    setReferenceCounted(false)
+                }
+            }
+            val wl = wakeLock
+            if (wl != null && !wl.isHeld) {
+                wl.acquire(WAKELOCK_TIMEOUT_MS)
+                Log.i(TAG, "PARTIAL_WAKE_LOCK 획득")
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "WakeLock 획득 실패: ${e.message}")
+        }
+    }
+
+    private fun releaseWakeLock() {
+        try {
+            val wl = wakeLock
+            if (wl != null && wl.isHeld) wl.release()
+            Log.i(TAG, "PARTIAL_WAKE_LOCK 해제")
+        } catch (e: Exception) {
+            Log.w(TAG, "WakeLock 해제 실패: ${e.message}")
+        }
+        wakeLock = null
+    }
+
+    override fun onDestroy() {
+        running = false
+        releaseWakeLock()
+        Log.i(TAG, "이어폰 모드 포그라운드 서비스 종료")
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}

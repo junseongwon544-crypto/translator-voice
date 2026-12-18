@@ -29,6 +29,8 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -205,6 +207,19 @@ class MainActivity : Activity() {
     private val uttSeq = AtomicInteger(0)
     // 멈추기 횟수 — speak 요청이 화면 스레드에 줄 서 있는 사이에 멈추기를 누르면 그 요청은 버린다
     private val speakStopSeq = AtomicInteger(0)
+
+    // ---- v221 🎧 이어폰 모드 PRO · 스테레오 L/R TTS · 🚨 SOS 사이렌 ----
+    //  이어폰 모드가 켜진 동안 화면이 꺼져도 onPause 에서 Deepgram 스트림을 끊지 않고 유지한다.
+    @Volatile private var earphoneMode = false
+    @Volatile private var earphoneNoise = true
+    @Volatile private var earphoneOutMode = "both"     // both | split
+    @Volatile private var earphoneMonitor = true
+    @Volatile private var stereoTrack: AudioTrack? = null
+    @Volatile private var stereoPlaying = false
+    @Volatile private var sirenOn = false
+    private var sirenThread: Thread? = null
+    @Volatile private var sirenTrack: AudioTrack? = null
+    private var sirenPrevAlarmVol = -1
 
     // ---- v177: 자동 대화 모드 비프음 억제 · 읽기↔마이크 동시 금지 ----
     //  준 요청(2026-12-17)
@@ -1468,39 +1483,47 @@ class MainActivity : Activity() {
         // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
         // v157: 창을 닫거나 뒤로가기로 앱을 나갈 때도 읽던 AI 설명(TTS)이 남지 않게 여기서 바로 끊는다.
         //   (웹 쪽 window.__onAppPause 가 늦게 돌거나 WebView 가 곧 사라지는 순간에도 확실히 멈추게 하는 안전 가드)
-        try {
-            speakStopSeq.incrementAndGet()
-        } catch (e: Exception) {
-            Log.w(TAG, "onPause stop seq: ${e.message}")
+        // v221 🎧 이어폰 모드 PRO — 화면을 꺼도(주머니 속에서도) Deepgram 스트리밍·TTS 가 이어지도록
+        //   이어폰 모드인 동안에는 onPause 에서 마이크·TTS·포커스를 끊지 않는다 (WakeLock 은 EarphoneForegroundService 가 잡는다)
+        if (!earphoneMode) {
+            try {
+                speakStopSeq.incrementAndGet()
+            } catch (e: Exception) {
+                Log.w(TAG, "onPause stop seq: ${e.message}")
+            }
+            try {
+                if (tts != null) tts?.stop()
+            } catch (e: Exception) {
+                Log.w(TAG, "onPause tts stop: ${e.message}")
+            }
+            // v177: 화면을 벗어나면 읽기 상태를 내린다 (v197: 음량은 건드리지 않으므로 되돌릴 것도 없다)
+            ttsBusy = false
         }
-        try {
-            if (tts != null) tts?.stop()
-        } catch (e: Exception) {
-            Log.w(TAG, "onPause tts stop: ${e.message}")
-        }
-        // v177: 화면을 벗어나면 읽기 상태를 내린다 (v197: 음량은 건드리지 않으므로 되돌릴 것도 없다)
-        ttsBusy = false
         try {
             webView.evaluateJavascript("window.__onAppPause && window.__onAppPause()", null)
         } catch (e: Exception) {
             Log.w(TAG, "onPause cleanup: ${e.message}")
         }
-        // v201: 화면을 벗어나면 Deepgram 직접 마이크도 그 자리에서 닫는다 (마이크를 잡고 있지 않게)
-        try {
-            deepgramSpeech?.cancel()
-        } catch (e: Exception) {
-            Log.w(TAG, "onPause deepgram cancel: ${e.message}")
-        }
-        try {
-            webView.onPause()
-        } catch (e: Exception) {
-            // 무시
+        if (!earphoneMode) {
+            // v201: 화면을 벗어나면 Deepgram 직접 마이크도 그 자리에서 닫는다 (마이크를 잡고 있지 않게)
+            try {
+                deepgramSpeech?.cancel()
+            } catch (e: Exception) {
+                Log.w(TAG, "onPause deepgram cancel: ${e.message}")
+            }
+            try {
+                webView.onPause()
+            } catch (e: Exception) {
+                // 무시
+            }
         }
         unregisterBtReceiver()
-        // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
-        releaseBluetoothMic(force = true)
-        abandonDuckFocus()          // v148: 덕킹도 함께 돌려준다 (백그라운드에서 음악이 숙인 채로 남지 않게)
-        abandonAudioFocus()
+        if (!earphoneMode) {
+            // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
+            releaseBluetoothMic(force = true)
+            abandonDuckFocus()          // v148: 덕킹도 함께 돌려준다 (백그라운드에서 음악이 숙인 채로 남지 않게)
+            abandonAudioFocus()
+        }
         super.onPause()
     }
 
@@ -1508,6 +1531,10 @@ class MainActivity : Activity() {
         srGeneration++
         bridgeProbeToken++
         pageLoaded = false
+        // v221: 이어폰 모드 서비스·WakeLock · SOS 사이렌 · 스테레오 재생 정리
+        try { EarphoneForegroundService.stop(this) } catch (e: Exception) { }
+        try { sirenStop() } catch (e: Exception) { }
+        try { stopStereoPlayback() } catch (e: Exception) { }
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -3404,9 +3431,90 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     // 무시
                 }
+                stopStereoPlayback()        // v221: 스테레오 AudioTrack 재생도 함께 멈춘다
                 abandonDuckFocus()          // v148: 읽기를 멈추면 배경 음악 음량도 바로 되돌린다
             }
         }
+
+        /* ==== v221 🎧 이어폰 모드 PRO · 스테레오 L/R 출력 · 🚨 음성 SOS 사이렌 ====
+           · setEarphoneMode(on, optsJson) — {noise, out:'both'|'split', monitor} 를 받아
+             EarphoneForegroundService(마이크 포그라운드 + PARTIAL_WAKE_LOCK) 시작/종료,
+             DeepgramSpeech 에 이어폰 모드(소음 억제·소음 게이트·language=multi)를 넘긴다
+           · speakStereo(text, lang, leftVol, rightVol) — TTS synthesizeToFile → WAV → AudioTrack
+             setStereoVolume 으로 좌우 볼륨을 따로 재생 (실패하면 일반 TTS 로 폴백)
+           · startSosSiren() / stopSosSiren() / isSosSirenOn() — 최대 볼륨 고음 SOS 사이렌 반복 */
+        @JavascriptInterface
+        fun setEarphoneMode(on: Boolean, optsJson: String): Boolean {
+            return try {
+                var noise = true
+                var out = "both"
+                var monitor = true
+                try {
+                    val o = org.json.JSONObject(if (optsJson.isNullOrBlank()) "{}" else optsJson)
+                    noise = o.optBoolean("noise", true)
+                    out = o.optString("out", "both")
+                    if (out != "split") out = "both"
+                    monitor = o.optBoolean("monitor", true)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "setEarphoneMode opts: ${t.message}")
+                }
+                earphoneMode = on
+                earphoneNoise = noise
+                earphoneOutMode = out
+                earphoneMonitor = monitor
+                try {
+                    val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
+                    ds.setEarphoneMode(on, on && noise)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
+                }
+                if (on) {
+                    EarphoneForegroundService.start(this@MainActivity)
+                } else {
+                    EarphoneForegroundService.stop(this@MainActivity)
+                    try { deepgramSpeech?.cancel() } catch (t: Throwable) { }
+                    stopStereoPlayback()
+                }
+                Log.i(TAG, "setEarphoneMode on=$on noise=$noise out=$out monitor=$monitor")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "setEarphoneMode 실패: ${t.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isEarphoneMode(): Boolean = earphoneMode
+
+        @JavascriptInterface
+        fun speakStereo(text: String, langTag: String, leftVol: Double, rightVol: Double): String {
+            val id = "st" + uttSeq.incrementAndGet()
+            val stopAt = speakStopSeq.get()
+            ttsBusy = true
+            ttsEchoText = ttsEchoNorm(text)
+            ttsEchoAt = 0L
+            val lv = leftVol.toFloat().coerceIn(0f, 1f)
+            val rv = rightVol.toFloat().coerceIn(0f, 1f)
+            ui.post {
+                if (speakStopSeq.get() == stopAt) doSpeakStereo(text, langTag, id, lv, rv, stopAt) else endTtsSession()
+            }
+            return id
+        }
+
+        @JavascriptInterface
+        fun startSosSiren(): Boolean {
+            ui.post { sirenStart() }
+            return true
+        }
+
+        @JavascriptInterface
+        fun stopSosSiren(): Boolean {
+            ui.post { sirenStop() }
+            return true
+        }
+
+        @JavascriptInterface
+        fun isSosSirenOn(): Boolean = sirenOn
 
         @JavascriptInterface
         fun startListening(langTag: String, continuous: Boolean, interim: Boolean) {
@@ -4177,6 +4285,8 @@ class MainActivity : Activity() {
                             }
 
                             override fun onDone(utteranceId: String?) {
+                                // v221: synthesizeToFile 합성 완료 신호(syn_...)는 실제 재생이 아니라서 화면에 알리지 않는다
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()          // v148: 다 읽었으면 배경 음악 음량을 되돌린다
                                 endTtsSession()             // v177: 읽기 끝 — 잠시 뒤 마이크를 열어도 된다
                                 emit("ttsDone", "id" to utteranceId)
@@ -4184,12 +4294,14 @@ class MainActivity : Activity() {
 
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to -1)
                             }
 
                             override fun onError(utteranceId: String?, errorCode: Int) {
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to errorCode)
@@ -4310,6 +4422,306 @@ class MainActivity : Activity() {
             endTtsSession()
             emit("ttsError", "id" to id, "code" to -1)
         }
+    }
+
+    /* ==== v221 🎧 이어폰 모드 스테레오 TTS · 🚨 SOS 사이렌 ==== */
+    private class WavPcm(val sampleRate: Int, val channels: Int, val pcm: ByteArray)
+
+    private fun parseWav(bytes: ByteArray): WavPcm? {
+        if (bytes.size < 44) return null
+        if (bytes[0] != 'R'.code.toByte() || bytes[1] != 'I'.code.toByte() ||
+            bytes[2] != 'F'.code.toByte() || bytes[3] != 'F'.code.toByte()) return null
+        var pos = 12
+        var sampleRate = 0
+        var channels = 0
+        var bits = 0
+        var dataOff = -1
+        var dataLen = 0
+        while (pos + 8 <= bytes.size) {
+            val id = String(bytes, pos, 4, Charsets.US_ASCII)
+            val sz = (bytes[pos + 4].toInt() and 0xFF) or ((bytes[pos + 5].toInt() and 0xFF) shl 8) or
+                ((bytes[pos + 6].toInt() and 0xFF) shl 16) or ((bytes[pos + 7].toInt() and 0xFF) shl 24)
+            val body = pos + 8
+            if (id == "fmt " && body + 16 <= bytes.size) {
+                val fmt = (bytes[body].toInt() and 0xFF) or ((bytes[body + 1].toInt() and 0xFF) shl 8)
+                if (fmt != 1) return null                    // PCM 만 지원 (실패 시 일반 TTS 폴백)
+                channels = (bytes[body + 2].toInt() and 0xFF) or ((bytes[body + 3].toInt() and 0xFF) shl 8)
+                sampleRate = (bytes[body + 4].toInt() and 0xFF) or ((bytes[body + 5].toInt() and 0xFF) shl 8) or
+                    ((bytes[body + 6].toInt() and 0xFF) shl 16) or ((bytes[body + 7].toInt() and 0xFF) shl 24)
+                bits = (bytes[body + 14].toInt() and 0xFF) or ((bytes[body + 15].toInt() and 0xFF) shl 8)
+            } else if (id == "data") {
+                dataOff = body
+                dataLen = minOf(sz, bytes.size - body)
+                break
+            }
+            if (sz < 0) break
+            pos = body + sz + (sz and 1)
+        }
+        if (dataOff < 0 || sampleRate <= 0 || bits != 16 || (channels != 1 && channels != 2)) return null
+        if (dataLen <= 1) return null
+        return WavPcm(sampleRate, channels, java.util.Arrays.copyOfRange(bytes, dataOff, dataOff + dataLen))
+    }
+
+    private fun waitForWavFile(f: File, timeoutMs: Long): ByteArray? {
+        val end = SystemClock.uptimeMillis() + timeoutMs
+        var lastSize = -1L
+        var stable = 0
+        while (SystemClock.uptimeMillis() < end) {
+            try {
+                if (f.exists() && f.length() > 44) {
+                    val len = f.length()
+                    if (len == lastSize) {
+                        stable++
+                        if (stable >= 2) return f.readBytes()
+                    } else {
+                        lastSize = len
+                        stable = 0
+                    }
+                }
+            } catch (t: Throwable) { }
+            try { Thread.sleep(40) } catch (e: InterruptedException) { return null }
+        }
+        return try { if (f.exists() && f.length() > 44) f.readBytes() else null } catch (t: Throwable) { null }
+    }
+
+    private fun doSpeakStereo(text: String, langTag: String, id: String, leftVol: Float, rightVol: Float, stopAt: Int) {
+        startTtsSession()
+        val engine = tts
+        if (engine == null || !ttsReady) {
+            endTtsSession()
+            emit("ttsError", "id" to id, "code" to -1)
+            return
+        }
+        val tag = if (langTag.isBlank()) "ko-KR" else langTag
+        val locale = try { Locale.forLanguageTag(tag) } catch (e: Exception) { Locale.KOREAN }
+        val res = try { engine.setLanguage(locale) } catch (e: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
+        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            abandonDuckFocus()
+            endTtsSession()
+            emit("ttsError", "id" to id, "code" to -2, "lang" to tag)
+            return
+        }
+        try {
+            engine.setSpeechRate(0.9f)
+            if (loudness == null) applyLoudness(ttsSessionId(engine))
+            if (!btKeepSession) releaseBluetoothMic()
+            abandonDuckFocus()
+            val f = File(cacheDir, "jb_stereo_$id.wav")
+            try { if (f.exists()) f.delete() } catch (e: Exception) { }
+            val params = Bundle()
+            // 합성용 utteranceId 는 syn_ 으로 분리 — onDone 이 실제 재생 전에 화면에 ttsDone 을 보내지 않게
+            val synId = "syn_$id"
+            params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, synId)
+            val r = engine.synthesizeToFile(text, params, f, synId)
+            if (r != TextToSpeech.SUCCESS) {
+                Log.w(TAG, "synthesizeToFile 실패($r) → 일반 TTS 폴백")
+                doSpeak(text, tag, id, false)
+                return
+            }
+            Thread({
+                val bytes = waitForWavFile(f, 3500L)
+                val wav = if (bytes != null) parseWav(bytes) else null
+                val ok = if (wav != null && speakStopSeq.get() == stopAt) playStereoWav(wav, leftVol, rightVol, stopAt) else false
+                try { if (f.exists()) f.delete() } catch (e: Exception) { }
+                ui.post {
+                    if (ok) {
+                        abandonDuckFocus()
+                        endTtsSession()
+                        emit("ttsDone", "id" to id)
+                    } else if (speakStopSeq.get() == stopAt) {
+                        // WAV 해석·AudioTrack 실패 → 일반 TTS 폴백 (한쪽 귀로라도 들리게)
+                        Log.w(TAG, "스테레오 재생 실패 → 일반 TTS 폴백")
+                        doSpeak(text, tag, id, false)
+                    } else {
+                        endTtsSession()
+                        emit("ttsDone", "id" to id)
+                    }
+                }
+            }, "jb-stereo-tts").start()
+        } catch (e: Exception) {
+            abandonDuckFocus()
+            endTtsSession()
+            emit("ttsError", "id" to id, "code" to -1)
+        }
+    }
+
+    /** v221: WAV PCM 을 좌(L)·우(R) 볼륨을 각각 곱해 스테레오로 재생한다. AudioTrack.setStereoVolume 도 함께 건다. */
+    private fun playStereoWav(wav: WavPcm, leftVol: Float, rightVol: Float, stopAt: Int): Boolean {
+        val ch = wav.channels
+        val bytes = wav.pcm
+        val frameBytes = ch * 2
+        val frames = bytes.size / frameBytes
+        if (frames <= 0) return false
+        val out = ShortArray(frames * 2)
+        val lv = leftVol.coerceIn(0f, 1f)
+        val rv = rightVol.coerceIn(0f, 1f)
+        // 원음 그대로 좌우 스테레오로 펼친다 — 볼륨은 AudioTrack.setStereoVolume(lv, rv) 로 건다
+        //   (setStereoVolume 이 실패하는 기기에서만 PCM 에 직접 좌우 볼륨을 곱한다 — 두 번 곱해 0.3 이 0.09 로 줄지 않게)
+        for (i in 0 until frames) {
+            val o = i * frameBytes
+            val s0 = ((bytes[o + 1].toInt() shl 8) or (bytes[o].toInt() and 0xFF)).toShort()
+            val s1 = if (ch == 2) ((bytes[o + 3].toInt() shl 8) or (bytes[o + 2].toInt() and 0xFF)).toShort() else s0
+            out[i * 2] = s0
+            out[i * 2 + 1] = s1
+        }
+        val minBuf = AudioTrack.getMinBufferSize(wav.sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
+        val bufSize = maxOf(minBuf, out.size * 2)
+        val track = try {
+            AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(wav.sampleRate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                        .build()
+                )
+                .setBufferSizeInBytes(bufSize)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+        } catch (t: Throwable) {
+            Log.w(TAG, "스테레오 AudioTrack 생성 실패: ${t.message}")
+            return false
+        }
+        if (track.state != AudioTrack.STATE_INITIALIZED) {
+            try { track.release() } catch (e: Exception) { }
+            return false
+        }
+        stereoTrack = track
+        stereoPlaying = true
+        try {
+            val sv = try { track.setStereoVolume(lv, rv) } catch (t: Throwable) { AudioTrack.ERROR }
+            if (sv != AudioTrack.SUCCESS) {
+                // setStereoVolume 미지원 기기 — PCM 에 좌우 볼륨을 직접 적용
+                for (i in 0 until frames) {
+                    out[i * 2] = (out[i * 2] * lv).toInt().coerceIn(-32768, 32767).toShort()
+                    out[i * 2 + 1] = (out[i * 2 + 1] * rv).toInt().coerceIn(-32768, 32767).toShort()
+                }
+            }
+            track.write(out, 0, out.size)
+            track.play()
+            val durMs = frames * 1000L / wav.sampleRate
+            val end = SystemClock.uptimeMillis() + durMs + 250L
+            while (SystemClock.uptimeMillis() < end) {
+                if (speakStopSeq.get() != stopAt) break
+                if (!stereoPlaying) break
+                try { Thread.sleep(40) } catch (e: InterruptedException) { break }
+            }
+            try { track.stop() } catch (e: Exception) { }
+            return true
+        } catch (t: Throwable) {
+            Log.w(TAG, "스테레오 재생 실패: ${t.message}")
+            return false
+        } finally {
+            stereoPlaying = false
+            if (stereoTrack === track) stereoTrack = null
+            try { track.release() } catch (e: Exception) { }
+        }
+    }
+
+    private fun stopStereoPlayback() {
+        stereoPlaying = false
+        try { stereoTrack?.stop() } catch (e: Exception) { }
+    }
+
+    /** v221: 🚨 SOS 경보 사이렌 — 알람 최대 볼륨, 1900Hz↔2700Hz 고음 반복 (사용자가 PIN 으로 끌 때까지 계속) */
+    private fun sirenStart() {
+        if (sirenOn) return
+        sirenOn = true
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (am != null) {
+                val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                sirenPrevAlarmVol = am.getStreamVolume(AudioManager.STREAM_ALARM)
+                am.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
+                Log.i(TAG, "SOS 사이렌 시작 — 알람 볼륨 $sirenPrevAlarmVol → $max")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "사이렌 볼륨 설정 실패: ${t.message}")
+        }
+        val th = Thread({
+            var track: AudioTrack? = null
+            try {
+                val rate = 44100
+                val chunk = 2205                         // 50ms
+                val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                val bufSize = maxOf(minBuf * 2, chunk * 2 * 4)
+                val t = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(rate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setBufferSizeInBytes(bufSize)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+                if (t.state != AudioTrack.STATE_INITIALIZED) {
+                    try { t.release() } catch (e: Exception) { }
+                    return@Thread
+                }
+                track = t
+                sirenTrack = t
+                t.setVolume(1.0f)
+                t.play()
+                val chunkShorts = ShortArray(chunk)
+                var phase = 0.0
+                val started = SystemClock.uptimeMillis()
+                while (sirenOn && !Thread.currentThread().isInterrupted) {
+                    val mod = (SystemClock.uptimeMillis() - started) % 700L
+                    val freq = if (mod < 350L) 1900.0 else 2700.0
+                    for (i in 0 until chunk) {
+                        val v = Math.sin(2.0 * Math.PI * freq * phase / rate) * 30000.0
+                        chunkShorts[i] = v.toInt().coerceIn(-32768, 32767).toShort()
+                        phase += 1.0
+                    }
+                    val w = try { t.write(chunkShorts, 0, chunk) } catch (e: Exception) { -1 }
+                    if (w < 0) break
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "사이렌 재생 오류: ${t.message}")
+            } finally {
+                try { track?.stop() } catch (e: Exception) { }
+                try { track?.release() } catch (e: Exception) { }
+                if (sirenTrack === track) sirenTrack = null
+            }
+        }, "jb-sos-siren")
+        sirenThread = th
+        th.start()
+    }
+
+    private fun sirenStop() {
+        val was = sirenOn
+        sirenOn = false
+        try { sirenTrack?.stop() } catch (e: Exception) { }
+        try { sirenTrack?.release() } catch (e: Exception) { }
+        sirenTrack = null
+        val th = sirenThread
+        sirenThread = null
+        try { th?.interrupt() } catch (e: Exception) { }
+        try { th?.join(300) } catch (e: Exception) { }
+        try {
+            if (sirenPrevAlarmVol >= 0) {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                am?.setStreamVolume(AudioManager.STREAM_ALARM, sirenPrevAlarmVol, 0)
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "사이렌 볼륨 복원 실패: ${t.message}")
+        }
+        sirenPrevAlarmVol = -1
+        if (was) Log.i(TAG, "SOS 사이렌 중지")
     }
 
     // =====================================================================
