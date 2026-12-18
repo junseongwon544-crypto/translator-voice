@@ -259,6 +259,9 @@ check('CSS — 패널은 그리드 아래 전체 폭 (grid-column 1/-1 · order 
       '#v214IconPanels{grid-column:1 / -1;order:10' in html
       and '#v214IconGrid > .v214cell.v214drag{position:relative;z-index:8;will-change:transform}' in html
       and 'body.v214dragging{overscroll-behavior:contain}' in html)
+check('다크 모드에서 v205 폴더 버튼 옛 카드 배경 제거 (원형 뒤 네모 박스 없음)',
+      'html[data-theme="dark"] #v214IconGrid #v205RestToggle,html[data-theme="dark"] #v214IconGrid #v205PrepToggle,' in html
+      and 'html[data-theme="dark"] #v214IconGrid #v210AirToggle{background:transparent;border:0}' in html)
 check('JS — 350ms 롱프레스 · 10px 이동 취소 · localStorage 키 · 6개 ID · 탭 보호',
       'LONG_MS = 350, MOVE_PX = 10' in html and "KEY = 'jb_v214_icon_order_v1'" in html
       and "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html

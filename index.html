@@ -3635,6 +3635,9 @@ window.addEventListener('unhandledrejection', function(e){
     -webkit-tap-highlight-color:transparent}
   #v214IconGrid > .v214cell.v214pressing{transform:scale(.97)}
   #v214IconGrid > .v214cell.v214drag{position:relative;z-index:8;will-change:transform}
+  /* v214: 다크 모드에서 v205 폴더 버튼의 옛 카드 배경·테두리가 원형 뒤에 네모 박스로 비치던 것 제거 */
+  html[data-theme="dark"] #v214IconGrid #v205RestToggle,html[data-theme="dark"] #v214IconGrid #v205PrepToggle,
+  html[data-theme="dark"] #v214IconGrid #v210AirToggle{background:transparent;border:0}
   body.v214dragging{overscroll-behavior:contain}
   /* ==== /v214 🎛️ 아이콘 드래그 정렬 ==== */
 </style>
