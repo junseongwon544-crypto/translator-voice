@@ -119,6 +119,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- v223 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 "공유 → June bee" 로 유튜브 링크를 받는다 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- 페이지의 <input type="file" capture> 촬영 사진을 카메라 앱과 주고받기 위한 통로 -->

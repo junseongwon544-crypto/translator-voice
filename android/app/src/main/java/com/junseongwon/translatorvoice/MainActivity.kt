@@ -183,6 +183,12 @@ class MainActivity : Activity() {
     private var pendingWidgetAirport = false // 아직 페이지에 넘기지 못한 공항 요청
     private var widgetAirportSent = 0        // 늦게 도착한 예전 요청을 버리기 위한 번호
 
+    // ---- v223 🎓 유튜브 학습 — 유튜브·Clipdown 앱 '공유 → June bee' (ACTION_SEND text/plain) ----
+    //  · EXTRA_TEXT 의 유튜브 링크를 적어 두고, 페이지가 준비되면 window.jb223OnSharedUrl(url)
+    //  · 「이 영상을 학습할까요?」 확인 팝업 → 확인 시 🎓 유튜브 학습 모달 자동 로드·재생
+    private var pendingSharedUrl = ""       // 아직 페이지에 넘기지 못한 공유 링크
+    private var sharedUrlSent = 0           // 늦게 도착한 예전 요청을 버리기 위한 번호
+
     // ---- v185: 📸 위젯 미니 팝업 '카메라 번역' ----
     //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
     private var pendingWidgetCamera = false  // 아직 페이지에 넘기지 못한 카메라 번역 요청
@@ -595,6 +601,8 @@ class MainActivity : Activity() {
         widgetMicFromIntent(intent)
         // v166: ✈️ 공항 · 비행기 버튼으로 열렸으면 공항 혼잡도 · 내 비행기 창을 연다
         widgetAirportFromIntent(intent)
+        // v223: 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 공유로 열렸으면 링크를 받아 둔다
+        sharedUrlFromIntent(intent)
 
         // v194: WebView 를 바탕 틀(rootFrame)에 담는다 — 여백은 이 틀에 주고, WebView 는 틀 안쪽으로 줄어든다.
         //   (예전처럼 WebView 에 padding 을 주면 CSS position:fixed; height:100dvh 인 창들이 padding 을 무시해
@@ -711,6 +719,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverWidgetCamera() }, 650)
                 // v205: 위젯 하단 3버튼(메뉴주문 · 택시 · 출국심사) 요청
                 ui.postDelayed({ deliverWidgetPageAction() }, 650)
+                // v223: 공유 인텐트로 받은 🎓 유튜브 링크
+                ui.postDelayed({ deliverSharedUrl() }, 650)
                 // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
                 ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
             }
@@ -1207,6 +1217,7 @@ class MainActivity : Activity() {
         try { if (intent != null) setIntent(intent) } catch (e: Exception) { }
         widgetMicFromIntent(intent)
         widgetAirportFromIntent(intent)
+        sharedUrlFromIntent(intent)
     }
 
     // =====================================================================
@@ -1310,6 +1321,68 @@ class MainActivity : Activity() {
             }
         } catch (t: Throwable) {
             Log.w(TAG, "위젯 공항·비행기 전달 실패: ${t.message}")
+        }
+    }
+
+    // =====================================================================
+    //  v223 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 "공유 → June bee"
+    //    · ACTION_SEND(text/plain) 의 EXTRA_TEXT 에서 유튜브 링크를 찾아 두고
+    //    · 페이지가 준비되면 window.jb223OnSharedUrl(url) → 「이 영상을 학습할까요?」 확인 팝업
+    // =====================================================================
+
+    /** 공유 인텐트(ACTION_SEND)의 EXTRA_TEXT 에서 유튜브 링크를 찾아 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun sharedUrlFromIntent(intent: Intent?) {
+        if (intent == null) return
+        try {
+            if (intent.action != Intent.ACTION_SEND) return
+            val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+            val url = extractYoutubeUrl(text)
+            if (url.isBlank()) return
+            pendingSharedUrl = url
+            try { intent.removeExtra(Intent.EXTRA_TEXT) } catch (e: Exception) { }
+            Log.i(TAG, "v223 공유 링크 수신: $url (pageLoaded=$pageLoaded)")
+            if (pageLoaded) deliverSharedUrl()
+        } catch (t: Throwable) {
+            Log.w(TAG, "v223 공유 링크 처리 실패: ${t.message}")
+        }
+    }
+
+    /** 공유 문구 안에서 유튜브 링크(또는 11자 영상 ID)를 찾는다 */
+    private fun extractYoutubeUrl(text: String): String {
+        val s = text.trim()
+        if (s.isEmpty()) return ""
+        val m = Regex("https?://[^\\s]+").find(s)
+        if (m != null) {
+            val u = m.value
+            if (u.contains("youtu.be/") || u.contains("youtube.com/watch") || u.contains("youtube.com/shorts")
+                || u.contains("youtube.com/embed") || u.contains("youtube.com/live") || u.contains("youtube.com/v/")) return u
+        }
+        if (Regex("^[A-Za-z0-9_-]{11}$").matches(s)) return s
+        val v = Regex("[?&]v=([A-Za-z0-9_-]{11})").find(s)
+        if (v != null) return v.groupValues[1]
+        return ""
+    }
+
+    /** 페이지 부팅 뒤 window.jb223OnSharedUrl(url) 를 부른다 (없으면 조금 뒤 한 번 더) */
+    private fun deliverSharedUrl() {
+        val url = pendingSharedUrl
+        if (url.isEmpty()) return
+        pendingSharedUrl = ""
+        val token = ++sharedUrlSent
+        val esc = url.replace("\\", "\\\\").replace("'", "\\'")
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb223OnSharedUrl === 'function'){ return window.jb223OnSharedUrl('$esc') ? 'ok' : 'no'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != sharedUrlSent) return@evaluateJavascript
+                Log.i(TAG, "v223 공유 링크 전달: $r")
+                if (r != null && r.contains("no") && pendingSharedUrl.isEmpty()) {
+                    pendingSharedUrl = url
+                    ui.postDelayed({ deliverSharedUrl() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v223 공유 링크 전달 실패: ${t.message}")
         }
     }
 
