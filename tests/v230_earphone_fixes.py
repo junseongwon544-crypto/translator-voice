@@ -4,7 +4,7 @@
   ① 절단 (DeepgramSpeech.kt + index.html)
      - 300ms(15프레임) 프리롤 링버퍼: 게이트가 열리는 순간 직전 300ms 를 먼저 전송
      - 게이트가 닫혀 있어도 무음(0) PCM 바이트 전송 (오디오 클럭 유지) · 600ms 행오버
-     - 이어폰 모드 endpointing 최소 950ms · 기본 1,050ms · MAX 2,500ms (v232: 1350/1450 → 단축)
+     - 이어폰 모드 endpointing 최소 1,300ms · 기본 1,600ms · MAX 2,500ms (v233: 말 끝 대기 1.6초 상향)
      - v221EarListen 문장 마감 대기 260ms → 650ms → v232: 220ms
   ② 이어폰 마이크 (MainActivity.kt + DeepgramSpeech.kt + index.html)
      - isBluetoothHeadsetConnected() · v232 부터 acquireBluetoothMic 은 이어폰 모드에서 SCO 를 아예 켜지 않는다
@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 232 / versionName 1.0.32 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 233 / versionName 1.0.33 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,19 +160,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 232', vc is not None and int(vc.group(1)) == 232, vc.group(1) if vc else '')
-check('gradle versionName 1.0.32', vn is not None and vn.group(1) == '1.0.32', vn.group(1) if vn else '')
-check('푸터 1.0.32', '<div class="footver">June bee Version 1.0.32</div>' in html)
-check('여행비서 버전 표기 1.0.32', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.32<', html) is not None)
-check('appVersion 7개 국어 = 1.0.32', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.32'[^}]*es:'June bee Version 1\.0\.32'\}", html) is not None)
-check('1.0.32 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.32') == 9, str(html.count('1.0.32')))
+check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
+check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
+check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
+check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
+check('appVersion 7개 국어 = 1.0.33', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
+check('1.0.33 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.33') == 9, str(html.count('1.0.33')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v230 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v230 공지가 각 언어 맨 위 · 기존 v229 카드도 7개 국어 유지',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v232 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v229 ') == 7)
 check('v230 공지 한국어 — 절단·이어폰 마이크·화면 꺼짐·턴 알림음·오인식 판정',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드', '프리롤', '600ms', '1.45초', '이어폰 마이크', 'SCO',
@@ -219,9 +219,9 @@ check('DeepgramSpeech.kt — 600ms 행오버 (GATE_HANGOVER_MS = 600L · gateHol
       and 'var gateHoldUntilMs = -1L' in DG_KT
       and 'if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS' in DG_KT
       and 'val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs' in DG_KT)
-check('DeepgramSpeech.kt — v232 이어폰 endpointing 최소 950ms · 기본 1,050ms · MAX 2,500ms',
-      'private const val EARPHONE_MIN_ENDPOINTING_MS = 950L' in DG_KT
-      and 'private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1050L' in DG_KT
+check('DeepgramSpeech.kt — v233 이어폰 endpointing 최소 1,300ms · 기본 1,600ms · MAX 2,500ms',
+      'private const val EARPHONE_MIN_ENDPOINTING_MS = 1300L' in DG_KT
+      and 'private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1600L' in DG_KT
       and 'private const val MAX_ENDPOINTING_MS = 2500L' in DG_KT
       and 'private const val MIN_ENDPOINTING_MS = 300L' in DG_KT
       and 'val endpointingMs = if (s.earphone) {' in DG_KT

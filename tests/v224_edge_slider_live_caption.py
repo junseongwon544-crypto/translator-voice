@@ -111,13 +111,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 232', vc is not None and int(vc.group(1)) == 232, vc.group(1) if vc else '')
-check('gradle versionName 1.0.32', vn is not None and vn.group(1) == '1.0.32', vn.group(1) if vn else '')
-check('푸터 1.0.32', '<div class="footver">June bee Version 1.0.32</div>' in html)
-check('여행비서 버전 표기 1.0.32', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.32<', html) is not None)
-check('appVersion 7개 국어 = 1.0.32',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.32'[^}]*es:'June bee Version 1\.0\.32'\}", html) is not None)
-check('1.0.32 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.32') == 9, str(html.count('1.0.32')))
+check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
+check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
+check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
+check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
+check('appVersion 7개 국어 = 1.0.33',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
+check('1.0.33 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.33') == 9, str(html.count('1.0.33')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -126,7 +126,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v224 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v224 카드도 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v232 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v233 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v224 ') == 7)
 check('v224 공지 한국어 — 엣지 슬라이더·레일·비서·글래스 카드·자막·여권·까다로운 입국 대비',
       len(cards) == 7 and all(k in cards[0] for k in ['엣지', '레일', '비서', '글래스', '자막', '여권 정보', '까다로운 입국 대비']),
@@ -175,13 +175,17 @@ check('paintSwipeHints — 레일도 두 핸들과 함께 숨긴다 (v224EdgeRai
       "try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }" in html
       and 'setSwipeHintHidden(rail, hide);' in html)
 place_src = func_src(html, 'v178PlaceSideTabs')
-check('v178PlaceSideTabs v224 — 화면 높이 비율(12% ~ 28% · 가운데 50%) · outBubble 의존 제거',
-      'Math.round(h * 0.12)' in place_src and 'Math.round(h * 0.28)' in place_src and 'Math.round(h * 0.50)' in place_src
+check('v178PlaceSideTabs v233 — 비서는 위 110px 부터 대화 버튼 바로 위까지 길게 · › 대화는 bottom 84px · outBubble 의존 제거',
+      'V233_TAB_BOTTOM = 84' in html and 'V233_ASSIST_TOP = 110' in html and 'V233_ASSIST_GAP = 10' in html
+      and 'Math.round(h - V233_TAB_BOTTOM - V178_TAB_H / 2)' in place_src
       and 'outBubble' not in place_src and 'assist.style.height = aH' in place_src)
+check('v233 CSS — 레일·비서가 위에서 대화 버튼 위까지 이어지고 대화 핸들은 화면 아래(bottom 84px)',
+      '#v224EdgeRail{top:110px;bottom:84px}' in html)
 
 PLACE = r'''
 var window = globalThis; window.addEventListener = function(){};
 var V178_TAB_H = 96, V178_TAB_GAP = 36, V178_ASSIST_H = 168;
+var V233_TAB_BOTTOM = 84, V233_ASSIST_TOP = 110, V233_ASSIST_GAP = 10;
 var __style = { swipeHintLeft:{}, swipeHintRight:{}, swipeHintTransit:{} };
 function v178El(id){ return (__style[id] ? { style: __style[id], hidden:false } : null); }
 function setTimeout(){ return 0; }
@@ -203,11 +207,15 @@ except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 p800 = next((x for x in pl if x['h'] == 800), {})
 p640 = next((x for x in pl if x['h'] == 640), {})
-check('h=800 — 비서 슬라이더 96~320 (가운데 208 · 길이 224 = 화면 28%)', abs((p800.get('at') or 0) - 208) < 0.01 and abs((p800.get('ah') or 0) - 224) < 0.01, str(p800))
-check('h=800 — › 대화 버튼 가운데 400 (352~448) = 화면 세로 정중앙 50%', abs((p800.get('lt') or 0) - 400) < 0.01 and abs((p800.get('ret') or 0) - 400) < 0.01, str(p800.get('lt')))
-check('h=800 — 비서(아래 320)와 대화(위 352)가 32px 떨어져 겹치지 않는다', (p800.get('at') or 0) + (p800.get('ah') or 0) / 2 + 8 <= (p800.get('lt') or 0) - 48 + 0.01)
-check('h=640 — 비서 77~256 · 대화 272~368 (겹침 0 · 화면 안)', abs((p640.get('at') or 0) - 167) < 0.01 and abs((p640.get('ah') or 0) - 179) < 0.01
-      and abs((p640.get('lt') or 0) - 320) < 0.01, str(p640))
+check('h=800 — 비서 슬라이더 110~610 (가운데 360 · 길이 500) — 위에서 대화 버튼 바로 위까지 쭉 길게',
+      abs((p800.get('at') or 0) - 360) < 0.01 and abs((p800.get('ah') or 0) - 500) < 0.01, str(p800))
+check('h=800 — › 대화 버튼은 화면 아래 (가운데 668 · 620~716 · bottom 84px)',
+      abs((p800.get('lt') or 0) - 668) < 0.01 and abs((p800.get('ret') or 0) - 668) < 0.01, str(p800.get('lt')))
+check('h=800 — 비서 아래(610)와 대화 위(620)가 10px 틈으로 겹치지 않는다',
+      abs((p800.get('at') or 0) + (p800.get('ah') or 0) / 2 - 610) < 0.01 and (p800.get('at') or 0) + (p800.get('ah') or 0) / 2 + 10 <= (p800.get('lt') or 0) - 48 + 0.01)
+check('h=640 — 비서 110~450 (가운데 280 · 길이 340) · 대화 가운데 508 (460~556)',
+      abs((p640.get('at') or 0) - 280) < 0.01 and abs((p640.get('ah') or 0) - 340) < 0.01
+      and abs((p640.get('lt') or 0) - 508) < 0.01, str(p640))
 ok_layout = True
 for x in pl:
     H = x['h']

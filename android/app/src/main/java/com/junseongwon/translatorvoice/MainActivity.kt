@@ -65,6 +65,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -406,6 +407,143 @@ class MainActivity : Activity() {
         const val TTS_MIC_GAP_MS = 1500L
         /** v232: 🎧 이어폰 모드는 폰 스피커 울림이 없으므로 TTS 뒤 마이크 대기를 250ms 로 짧게 (문장 간 15초 지연 수정) */
         const val EARPHONE_TTS_MIC_GAP_MS = 250L
+        /** v233 🌐 인앱 브라우저 자동 번역 — WebView 안에서 도는 스크립트 (onPageFinished 마다 evaluateJavascript 로 주입).
+         *  · TreeWalker 로 화면의 텍스트 노드를 모아 8개씩 JbTrBridge.translateBatch(JSON, tl) 로 번역 → nodeValue 치환
+         *  · 원문은 노드의 __jbTrSrc · 부모의 data-jb-orig 에 기억해 두고, OFF 로 바꾸면 그대로 되돌린다
+         *  · SCRIPT/STYLE/NOSCRIPT/TEXTAREA/CODE/PRE/OPTION · contenteditable · translate="no" 는 건드리지 않는다
+         *  · MutationObserver 로 동적 로딩(SPA) 글자도 500ms 디바운스로 따라 번역한다 */
+        private const val V233_TR_JS = """(function(){
+  try{
+    var W = window;
+    if(W.__jbTrInstall) return;
+    W.__jbTrInstall = true;
+    var ST = W.__jbTrState = { on:true, tl:'ko', obs:null, timer:null, applying:false };
+    function hasLetters(s){ return /[A-Za-z\u00C0-\uFFFF]/.test(s); }
+    function skipTextNode(n){
+      try{
+        var el = n.parentNode;
+        if(!el || el.nodeType !== 1) return true;
+        var tag = String(el.tagName || '').toUpperCase();
+        if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE' || tag === 'OPTION') return true;
+        try{ if(el.isContentEditable) return true; }catch(e0){}
+        try{ if(el.closest && el.closest('script,style,noscript,textarea,code,pre,option,[contenteditable="true"],[translate="no"],.notranslate')) return true; }catch(e1){}
+      }catch(e2){ return true; }
+      return false;
+    }
+    function collect(){
+      var out = [];
+      try{
+        if(!document.body) return out;
+        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        var n;
+        while((n = w.nextNode())){
+          var v = n.nodeValue;
+          if(!v) continue;
+          var s = String(v).trim();
+          if(s.length < 2 || s.length > 1500) continue;
+          if(!hasLetters(s)) continue;
+          if(n.__jbTrOut != null && n.nodeValue === n.__jbTrOut) continue;
+          if(skipTextNode(n)) continue;
+          out.push(n);
+        }
+      }catch(e){}
+      return out;
+    }
+    function applyChunk(list){
+      if(!list.length) return;
+      ST.applying = true;
+      try{
+        var texts = [];
+        for(var i=0;i<list.length;i++) texts.push(String(list[i].nodeValue).trim());
+        var raw = null;
+        try{ if(W.JbTrBridge && W.JbTrBridge.translateBatch) raw = W.JbTrBridge.translateBatch(JSON.stringify(texts), ST.tl); }catch(e0){ raw = null; }
+        var res = [];
+        try{ res = JSON.parse(raw || '[]'); }catch(e1){ res = []; }
+        for(var k=0;k<list.length;k++){
+          var n = list[k];
+          if(!n || !res || typeof res[k] !== 'string' || !res[k]) continue;
+          var orig = String(n.nodeValue);
+          var src = orig.trim();
+          var tr = String(res[k]).trim();
+          if(!tr || tr === src) continue;
+          var pos = orig.indexOf(src);
+          var pre = pos > 0 ? orig.substring(0, pos) : '';
+          var post = pos >= 0 ? orig.substring(pos + src.length) : '';
+          n.nodeValue = pre + tr + post;
+          n.__jbTrSrc = orig;
+          n.__jbTrOut = n.nodeValue;
+          try{ if(n.parentNode && n.parentNode.setAttribute) n.parentNode.setAttribute('data-jb-orig', src); }catch(e2){}
+        }
+      }catch(e3){} finally { ST.applying = false; }
+    }
+    function work(){
+      if(!ST.on) return;
+      var all = collect();
+      if(!all.length) return;
+      var idx = 0;
+      function step(){
+        try{
+          if(!ST.on || idx >= all.length) return;
+          var chunk = all.slice(idx, idx + 8);
+          idx += 8;
+          applyChunk(chunk);
+          if(idx < all.length) setTimeout(step, 40);
+        }catch(e){}
+      }
+      step();
+    }
+    function schedule(){
+      if(!ST.on) return;
+      try{ if(ST.timer) clearTimeout(ST.timer); }catch(e){}
+      ST.timer = setTimeout(function(){ ST.timer = null; try{ work(); }catch(e){} }, 500);
+    }
+    function restore(){
+      try{
+        var w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null, false);
+        var n; var arr = [];
+        while((n = w.nextNode())){ if(n.__jbTrSrc != null) arr.push(n); }
+        for(var i=0;i<arr.length;i++){
+          try{ if(arr[i].__jbTrOut == null || arr[i].nodeValue === arr[i].__jbTrOut) arr[i].nodeValue = arr[i].__jbTrSrc; }catch(e1){}
+          try{ if(arr[i].parentNode && arr[i].parentNode.removeAttribute) arr[i].parentNode.removeAttribute('data-jb-orig'); }catch(e2){}
+          try{ arr[i].__jbTrOut = null; }catch(e3){}
+        }
+      }catch(e){}
+    }
+    function observe(){
+      try{
+        if(ST.obs) return;
+        ST.obs = new MutationObserver(function(muts){
+          if(ST.applying || !ST.on) return;
+          for(var i=0;i<muts.length;i++){
+            var m = muts[i];
+            if(m.type === 'characterData' && m.target && m.target.__jbTrOut != null && m.target.nodeValue === m.target.__jbTrOut) continue;
+            schedule(); break;
+          }
+        });
+        ST.obs.observe(document.documentElement || document.body, { childList:true, subtree:true, characterData:true });
+      }catch(e){}
+    }
+    function stop(){
+      ST.on = false;
+      try{ if(ST.timer) clearTimeout(ST.timer); ST.timer = null; }catch(e){}
+      try{ if(ST.obs) ST.obs.disconnect(); ST.obs = null; }catch(e){}
+      restore();
+    }
+    function start(tl){
+      if(tl) ST.tl = String(tl);
+      ST.on = true;
+      observe();
+      schedule();
+    }
+    W.jbTrSet = function(onFlag, tl){
+      try{ if(onFlag) start(tl); else stop(); }catch(e){}
+      return !!onFlag;
+    };
+    if(document.readyState === 'loading'){
+      try{ document.addEventListener('DOMContentLoaded', function(){ try{ start(ST.tl); }catch(e){} }); }catch(e){}
+    } else { try{ start(ST.tl); }catch(e){} }
+  }catch(e){}
+})();"""
         // v180: 방금 읽은 문장을 '에코 후보'로 기억하는 시간 · 그 안에서 70% 만 닮아도 에코로 버린다
         //   v198: 3500 → 6000ms — 삼성 인식기 결과가 늦게(최대 6초) 돌아와도 에코를 잡는다
         const val TTS_ECHO_WINDOW_MS = 6000L
@@ -3233,6 +3371,19 @@ class MainActivity : Activity() {
             if (!u.startsWith("http://") && !u.startsWith("https://")) return false
             val t = (title ?: "").trim()
             ui.post { showAppBrowser(u, t) }
+            return true
+        }
+
+        /* ---- v233 🌐 인앱 브라우저 자동 번역 — 도착 언어(tl: ko·en·ja·zh·th·vi·es)를 함께 받는다
+             · 위 2인자 openInAppBrowser 는 기존 그대로 두고(이름이 달라야 WebView JS 브리지에서 확실히 불린다)
+             · 페이지는 Native.openInAppBrowser(url, title) 안에서 지금 앱 언어를 골라 이 함수를 먼저 부른다 */
+        @JavascriptInterface
+        fun openInAppBrowserLang(url: String?, title: String?, targetLang: String?): Boolean {
+            val u = (url ?: "").trim()
+            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val t = (title ?: "").trim()
+            val tl = (targetLang ?: "").trim()
+            ui.post { showAppBrowser(u, t, tl) }
             return true
         }
 
@@ -6500,10 +6651,17 @@ class MainActivity : Activity() {
 
     // =====================================================================
     //  v225 🛍️ 인앱 팝업 브라우저 — 라이브 쇼핑·약국·면세 링크
-    //   · 상단 줄 = ← 닫기 · 제목 · 나머지 전체가 WebView
+    //   · v233: 주소창(직접 입력·검색) + 🌐 자동 번역 ON/OFF + 앱 언어로 번역
+    //   · 상단 줄 = ← 뒤로(기록 없으면 닫기) · 제목 · 🌐 자동 번역 ON/OFF · ✕ 닫기
+    //   · 둘째 줄 = 주소/검색어 입력칸 + 이동 (taobao.com → https://taobao.com · 검색어 → Google 검색)
     //   · 뒤로 가기 한 번 — 페이지 안에 뒤로 갈 기록이 있으면 한 칸 뒤로, 없으면 닫아서 라이브로 복귀
+    //   · 🌐 자동 번역 — 전용 JavascriptInterface(JbTrBridge)가 Kotlin HttpURLConnection 으로
+    //     translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=...&dt=t 를 불러
+    //     외부 사이트의 CORS·CSP 를 피해 화면 글자를 앱 언어로 바꾼다 (끄면 원문 복원)
     // =====================================================================
-    private fun showAppBrowser(url: String, title: String) {
+    private fun showAppBrowser(url: String, title: String) = showAppBrowser(url, title, "")
+
+    private fun showAppBrowser(url: String, title: String, targetLang: String) {
         try {
             closeAppBrowser()
             val dlg = Dialog(this)
@@ -6516,31 +6674,125 @@ class MainActivity : Activity() {
             val bar = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                setPadding(dp(6), dp(6), dp(6), dp(6))
                 setBackgroundColor(Color.parseColor("#0F172A"))
             }
-            val backBtn = TextView(this).apply {
-                text = "← 닫기"
+            val wv = WebView(this)
+            appBrowserWebView = wv
+            var trOn = true
+            val trTl = v233TrLang(targetLang)
+            val addrEdit = EditText(this).apply {
                 setTextColor(Color.WHITE)
+                setHintTextColor(Color.parseColor("#94A3B8"))
+                hint = if (trTl == "ko") "주소 또는 검색어 (예: taobao.com)" else "URL or search (e.g. taobao.com)"
                 textSize = 13.5f
+                isSingleLine = true
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1E293B"))
+                    cornerRadius = dp(18).toFloat()
+                }
+                setSelectAllOnFocus(false)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val goBtn = TextView(this).apply {
+                text = "이동"
+                setTextColor(Color.WHITE)
+                textSize = 13f
                 gravity = Gravity.CENTER
-                setPadding(dp(9), dp(7), dp(9), dp(7))
+                setPadding(dp(12), dp(8), dp(12), dp(8))
+                setBackgroundColor(Color.parseColor("#F97316"))
+                isClickable = true
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6) }
+            }
+            val backBtn = TextView(this).apply {
+                text = "←"
+                setTextColor(Color.WHITE)
+                textSize = 19f
+                gravity = Gravity.CENTER
+                setPadding(dp(11), dp(4), dp(11), dp(4))
                 setBackgroundColor(Color.parseColor("#334155"))
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { closeAppBrowser() }
+                contentDescription = "뒤로 가기"
+                setOnClickListener {
+                    try {
+                        if (wv.canGoBack()) wv.goBack() else closeAppBrowser()
+                    } catch (e: Exception) { closeAppBrowser() }
+                }
             }
             val head = TextView(this).apply {
                 text = if (title.isNotEmpty()) title else "🌐"
                 setTextColor(Color.WHITE)
-                textSize = 14f
+                textSize = 13f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                setPadding(dp(8), 0, dp(6), 0)
+                setPadding(dp(6), 0, dp(4), 0)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
-            val wv = WebView(this)
-            appBrowserWebView = wv
+            val trBtn = TextView(this).apply {
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
+            }
+            fun v233PaintTr() {
+                trBtn.text = if (trOn) "🌐 자동 번역 ON" else "🌐 자동 번역 OFF"
+                trBtn.setBackgroundColor(if (trOn) Color.parseColor("#F97316") else Color.parseColor("#334155"))
+            }
+            v233PaintTr()
+            trBtn.setOnClickListener {
+                trOn = !trOn
+                v233PaintTr()
+                try { wv.evaluateJavascript(v233TrScript(trOn, trTl), null) } catch (e: Exception) { }
+            }
+            val closeBtn = TextView(this).apply {
+                text = "✕"
+                setTextColor(Color.WHITE)
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setPadding(dp(11), dp(4), dp(11), dp(4))
+                setBackgroundColor(Color.parseColor("#334155"))
+                isClickable = true
+                isFocusable = true
+                contentDescription = "닫기"
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
+                setOnClickListener { closeAppBrowser() }
+            }
+            val addrRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+                setBackgroundColor(Color.parseColor("#0B1220"))
+            }
+            val v233Go = {
+                val raw = addrEdit.text?.toString() ?: ""
+                val target = v233BrowserTarget(raw)
+                if (target.isNotEmpty()) {
+                    try {
+                        addrEdit.clearFocus()
+                        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                        imm?.hideSoftInputFromWindow(addrEdit.windowToken, 0)
+                    } catch (e: Exception) { }
+                    try { addrEdit.setText(target) } catch (e: Exception) { }
+                    wv.loadUrl(target)
+                }
+            }
+            goBtn.setOnClickListener { v233Go() }
+            addrEdit.setOnEditorActionListener { _, actionId, event ->
+                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_GO ||
+                    (event != null && event.keyCode == android.view.KeyEvent.KEYCODE_ENTER && event.action == android.view.KeyEvent.ACTION_DOWN)
+                ) {
+                    v233Go()
+                    true
+                } else false
+            }
+            try { addrEdit.setText(url) } catch (e: Exception) { }
             val st = wv.settings
             st.javaScriptEnabled = true
             st.domStorageEnabled = true
@@ -6557,6 +6809,7 @@ class MainActivity : Activity() {
                 CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
             } catch (e: Exception) { }
+            try { wv.addJavascriptInterface(JbTrBridge(), "JbTrBridge") } catch (e: Exception) { }
             wv.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val u = request?.url ?: return false
@@ -6571,6 +6824,25 @@ class MainActivity : Activity() {
                     if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
                     return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
                 }
+
+                override fun onPageStarted(view: WebView?, u: String?, favicon: Bitmap?) {
+                    super.onPageStarted(view, u, favicon)
+                    try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
+                }
+
+                override fun doUpdateVisitedHistory(view: WebView?, u: String?, isReload: Boolean) {
+                    super.doUpdateVisitedHistory(view, u, isReload)
+                    try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
+                }
+
+                override fun onPageFinished(view: WebView?, u: String?) {
+                    super.onPageFinished(view, u)
+                    try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
+                    val su = (u ?: "").lowercase(Locale.ROOT)
+                    if (su.startsWith("http")) {
+                        try { wv.evaluateJavascript(v233TrScript(trOn, trTl), null) } catch (e: Exception) { }
+                    }
+                }
             }
             wv.webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
@@ -6583,7 +6855,12 @@ class MainActivity : Activity() {
             })
             bar.addView(backBtn)
             bar.addView(head)
+            bar.addView(trBtn)
+            bar.addView(closeBtn)
+            addrRow.addView(addrEdit)
+            addrRow.addView(goBtn)
             root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            root.addView(addrRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             root.addView(wv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             dlg.setContentView(root)
             dlg.setCanceledOnTouchOutside(false)
@@ -6605,10 +6882,137 @@ class MainActivity : Activity() {
             dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             dlg.window?.setBackgroundDrawableResource(android.R.color.white)
             dlg.show()
-            wv.loadUrl(url)
+            wv.loadUrl(if (url.isBlank()) "about:blank" else url)
         } catch (t: Throwable) {
             Log.w(TAG, "v225 인앱 브라우저 열기 실패: ${t.message}")
-            try { openExternal(Uri.parse(url)) } catch (e2: Exception) { }
+            try { if (url.isNotBlank()) openExternal(Uri.parse(url)) } catch (e2: Exception) { }
+        }
+    }
+
+    /** v233: 화면 언어 코드(ko·en·ja·zh·th·vi·es)를 구글 번역 tl 코드로 (zh → zh-CN) */
+    private fun v233TrLang(code: String): String {
+        val c = (code ?: "").trim().lowercase(Locale.ROOT)
+        return when {
+            c.startsWith("zh") -> "zh-CN"
+            c == "ko" || c == "en" || c == "ja" || c == "th" || c == "vi" || c == "es" -> c
+            else -> "ko"
+        }
+    }
+
+    /** v233: 주소창에 친 글자 → 이동할 URL. http(s) 는 그대로, 도메인이면 https:// 를 붙이고, 그 밖의 검색어는 Google 검색. */
+    private fun v233BrowserTarget(raw: String): String {
+        val s = (raw ?: "").trim()
+        if (s.isEmpty()) return ""
+        val scheme = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*)://").find(s)
+        if (scheme != null) {
+            val sc = scheme.groupValues[1].lowercase(Locale.ROOT)
+            if (sc == "http" || sc == "https") return s
+            return "https://www.google.com/search?q=" + Uri.encode(s)
+        }
+        val noSpace = !s.contains(" ") && !s.contains("\n")
+        val host = Regex("^[A-Za-z0-9][A-Za-z0-9.-]*\\.[A-Za-z]{2,}(:\\d+)?([/?#].*)?$").matches(s) ||
+            Regex("^\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?([/?#].*)?$").matches(s) ||
+            s.startsWith("localhost", ignoreCase = true)
+        if (noSpace && host) return "https://$s"
+        return "https://www.google.com/search?q=" + Uri.encode(s)
+    }
+
+    /** v233: 구글 번역 응답(gtx·clients5)을 한 덩어리 번역문으로 — index.html gtxParse 와 같은 모양 처리 */
+    private fun v233ParseGtx(a: JSONArray): String {
+        if (a.length() == 0) return ""
+        var flat = true
+        for (i in 0 until a.length()) { if (a.opt(i) !is String) { flat = false; break } }
+        if (flat) {
+            val sb = StringBuilder()
+            for (i in 0 until a.length()) { if (i > 0) sb.append(' '); sb.append(a.optString(i)) }
+            return sb.toString().trim()
+        }
+        val sb = StringBuilder()
+        for (k in 0 until a.length()) {
+            val seg = a.optJSONArray(k) ?: continue
+            if (seg.length() > 0 && seg.opt(0) is JSONArray) {
+                for (j in 0 until seg.length()) {
+                    val s = seg.optJSONArray(j) ?: continue
+                    sb.append(s.optString(0, ""))
+                }
+            } else if (seg.opt(0) is String) {
+                sb.append(seg.optString(0, ""))
+            }
+        }
+        return sb.toString().trim()
+    }
+
+    /** v233: 한 덩어리 글을 구글 번역으로 — translate.googleapis.com(gtx) 우선, clients5 두 주소 폴백 */
+    private fun v233TranslateText(text: String, tl: String): String? {
+        val enc = Uri.encode(text)
+        val lt = Uri.encode(tl)
+        val urls = listOf(
+            "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=$lt&q=$enc",
+            "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=$lt&q=$enc",
+            "https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t&sl=auto&tl=$lt&q=$enc"
+        )
+        for (u in urls) {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 3500
+                    readTimeout = 4500
+                    setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) JuneBee")
+                    setRequestProperty("Accept", "application/json")
+                }
+                val code = conn.responseCode
+                val body = if (code in 200..299) conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() } else ""
+                if (body.isBlank() || body.trimStart().startsWith("<")) continue
+                val t = v233ParseGtx(JSONArray(body))
+                if (t.isNotEmpty() && t != "null") return t
+            } catch (t: Throwable) {
+                Log.w(TAG, "v233 페이지 번역 실패: ${t.message}")
+            } finally {
+                try { conn?.disconnect() } catch (e: Exception) { }
+            }
+        }
+        return null
+    }
+
+    /** v233: 인앱 브라우저 자동 번역 스크립트 — 설치돼 있으면 그대로 두고, 마지막에 jbTrSet(on, tl) 만 부른다 */
+    private fun v233TrScript(on: Boolean, tl: String): String {
+        val tlQ = JSONObject.quote(v233TrLang(tl))
+        return V233_TR_JS + "\n;try{ if(window.jbTrSet) window.jbTrSet(" + (if (on) "true" else "false") + "," + tlQ + "); }catch(e){}"
+    }
+
+    /** v233 🌐 인앱 브라우저 자동 번역 다리 — 외부 사이트의 CORS·CSP 를 피해 Kotlin HttpURLConnection 으로 번역한다 */
+    private inner class JbTrBridge {
+        private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+        @JavascriptInterface
+        fun translateBatch(jsonArrayStr: String?, tl: String?): String {
+            val out = JSONArray()
+            try {
+                val lang = v233TrLang(tl ?: "ko")
+                val arr = JSONArray(if (jsonArrayStr.isNullOrBlank()) "[]" else jsonArrayStr)
+                var ok = 0
+                var fail = 0
+                for (i in 0 until arr.length()) {
+                    val s = arr.optString(i, "")
+                    if (s.isBlank()) { out.put(""); continue }
+                    val key = lang + "|" + s
+                    val hit = cache[key]
+                    if (hit != null) { out.put(hit); continue }
+                    if (fail >= 2 && ok == 0) { out.put(s); continue }
+                    val tr = try { v233TranslateText(s, lang) } catch (t: Throwable) { null }
+                    if (!tr.isNullOrBlank()) {
+                        ok++
+                        if (cache.size > 4000) { try { cache.clear() } catch (e: Exception) { } }
+                        cache[key] = tr
+                        out.put(tr)
+                    } else {
+                        fail++
+                        out.put(s)
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "v233 translateBatch: ${t.message}")
+            }
+            return out.toString()
         }
     }
 

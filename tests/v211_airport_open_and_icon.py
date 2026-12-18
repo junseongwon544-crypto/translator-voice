@@ -332,11 +332,11 @@ check('#v210AiFooter = position:static', '#v210AiFooter{position:static' in FOOT
 check('bottom 고정 없음 (bottom:auto · sticky/-20px 없음)',
       'bottom:auto' in FOOT_CSS and 'position:sticky' not in FOOT_CSS and 'bottom:-20px' not in FOOT_CSS and 'z-index:7' not in FOOT_CSS)
 check('sticky 고정용 그라데이션 배경 제거', 'linear-gradient' not in FOOT_CSS and 'background:none' in FOOT_CSS)
-# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.32)
+# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.33)
 check('#v210AiFooter 안에 버전 표기 · 여행자 소녀 애니메이션은 삭제',
       html.find('<div id="v210AiFooter">') < html.find('id="aiTripVer"')
       < html.find('</div><!-- /#v210AiFooter -->') and 'id="aiTravelWalker"' not in html
-      and 'id="aiTripVer">June bee Version 1.0.32<' in html)
+      and 'id="aiTripVer">June bee Version 1.0.33<' in html)
 check('v210AiFooter 인라인 sticky 없음 · sticky 규칙이 v210AiFooter 를 가리키지 않는다',
       'style="position:sticky' not in html
       and not re.search(r'[^{}]*#v210AiFooter[^{}]*\{[^}]*position\s*:\s*sticky', CSS))
@@ -436,15 +436,15 @@ for nm, xx in (('foreground', fg_xml), ('background', bg_xml), ('legacy', lg_xml
 check('FloatingBubbleService 의 플로팅 아이콘 색(#FFD43B)과 같은 계열의 노란 바탕', '#FFD43B' in bg_xml and '#FFD43B' in open(FLOAT, encoding='utf-8').read())
 
 # ======================================================================
-print('\n[⑤ 버전 215 / 1.0.32 · 공지 카드 7개 국어 · assets 일치]')
+print('\n[⑤ 버전 215 / 1.0.33 · 공지 카드 7개 국어 · assets 일치]')
 gradle = open(GRADLE, encoding='utf-8').read()
 vc = re.search(r'versionCode\s*=\s*(\d+)', gradle)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-check('gradle versionCode 232', vc is not None and int(vc.group(1)) == 232, vc.group(1) if vc else '')
-check('gradle versionName 1.0.32', vn is not None and vn.group(1) == '1.0.32', vn.group(1) if vn else '')
-check('푸터 1.0.32', '<div class="footver">June bee Version 1.0.32</div>' in html)
-check('여행비서 버전 표기 1.0.32', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.32<', html) is not None)
-check('appVersion 7개 국어 = 1.0.32', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.32'[^}]*es:'June bee Version 1\.0\.32'\}", html) is not None)
+check('gradle versionCode 233', vc is not None and int(vc.group(1)) == 233, vc.group(1) if vc else '')
+check('gradle versionName 1.0.33', vn is not None and vn.group(1) == '1.0.33', vn.group(1) if vn else '')
+check('푸터 1.0.33', '<div class="footver">June bee Version 1.0.33</div>' in html)
+check('여행비서 버전 표기 1.0.33', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.33<', html) is not None)
+check('appVersion 7개 국어 = 1.0.33', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.33'[^}]*es:'June bee Version 1\.0\.33'\}", html) is not None)
 check('v211 공지 카드 7개 국어', html.count('✨ June bee v211') >= 7 and
       all(('June bee v211' in html) for _ in [0]))
 for lg, word in (('ko', '업데이트'), ('en', 'update'), ('ja', '更新'), ('zh', '更新'), ('th', 'อัปเดต'), ('vi', 'cập nhật'), ('es', 'actualización')):
@@ -504,9 +504,9 @@ check('#swipeHintLeft 마크업은 그대로 (탭으로 열림 · 안내 문구 
 check('shLeftAria 7개 국어 = 누르면 열림 (스와이프 문구 제거)',
       "shLeftAria:{ko:'누르면 AI 음성 대화가 열려요'" in html and 'Swipe left to right for AI voice talk' not in html)
 check('여행 비서 CSS 기본 자리도 위로 (top:46%)', '.v178assist{position:fixed;right:0;top:46%' in html)
-check('v178PlaceSideTabs — v224: 비서 슬라이더 위쪽(12%~40%) · › 대화 버튼 가운데 50%',
-      'Math.round(h * 0.12)' in func_src(html, 'v178PlaceSideTabs') and 'Math.round(h * 0.50)' in func_src(html, 'v178PlaceSideTabs')
-      and 'Math.round(h * 0.28)' in func_src(html, 'v178PlaceSideTabs')
+check('v178PlaceSideTabs — v233: 비서 슬라이더 위 110px~대화 버튼 바로 위 · › 대화 버튼은 화면 아래(bottom 84px)',
+      'V233_TAB_BOTTOM = 84' in html and 'V233_ASSIST_TOP = 110' in html
+      and 'Math.round(h - V233_TAB_BOTTOM - V178_TAB_H / 2)' in func_src(html, 'v178PlaceSideTabs')
       and 'left.style.top = tCenter' in func_src(html, 'v178PlaceSideTabs')
       and 'assist.style.top = aCenter' in func_src(html, 'v178PlaceSideTabs'))
 
@@ -562,6 +562,7 @@ check('탭(click)으로는 대화가 열린다 (swipeHintTap left → voice)', s
 PLACE = r'''
 var window = globalThis; window.innerHeight = 800; window.addEventListener = function(){};
 var V178_TAB_H = 96, V178_TAB_GAP = 36, V178_ASSIST_H = 168;
+var V233_TAB_BOTTOM = 84, V233_ASSIST_TOP = 110, V233_ASSIST_GAP = 10;
 var __style = { swipeHintLeft:{}, swipeHintRight:{}, swipeHintTransit:{} };
 function v178El(id){ return (__style[id] ? { style: __style[id], hidden:false } : null); }
 function setTimeout(){ return 0; }
@@ -580,11 +581,11 @@ try:
 except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 lt, at, ah = pl.get('leftTop'), pl.get('assistTop'), pl.get('assistH')
-# v224: h=800 → 비서 슬라이더 96..320 (가운데 208 · 12%~40%) · › 대화 버튼 352..448 (가운데 400 · 50%)
-check('v224 비서 슬라이더 — 위 12%부터 화면의 28% 길이 (가운데 208 · 96~320)', at is not None and abs(at - 208) < 0.01 and ah is not None and abs(ah - 224) < 0.01,
+# v233: h=800 → 비서 슬라이더 110..610 (가운데 360 · 길이 500) · › 대화 버튼 620..716 (가운데 668 · bottom 84px)
+check('v233 비서 슬라이더 — 위 110px 부터 › 대화 버튼 바로 위 10px 까지 (가운데 360 · 길이 500)', at is not None and abs(at - 360) < 0.01 and ah is not None and abs(ah - 500) < 0.01,
       'top %s · h %s' % (at, ah))
-check('v224 대화 / AI 버튼 — 화면 세로 정중앙 (가운데 400 · 352~448) · 화면 안', lt is not None and abs(lt - 400) < 0.01 and lt - 48 >= 0 and lt + 48 <= 800 - 12, str(lt))
-check('비서 슬라이더(96~320)와 대화 버튼(352~448)이 8px 이상 떨어져 겹치지 않는다', at is not None and lt is not None and ah is not None and (at + ah/2) + 8 <= (lt - 48) + 0.01,
+check('v233 대화 / AI 버튼 — 화면 아래 (가운데 668 · 620~716 · bottom 84px)', lt is not None and abs(lt - 668) < 0.01 and lt - 48 >= 0 and lt + 48 <= 800, str(lt))
+check('비서 슬라이더(110~610)와 대화 버튼(620~716)이 10px 떨어져 겹치지 않는다', at is not None and lt is not None and ah is not None and (at + ah/2) + 10 <= (lt - 48) + 0.01,
       'assist %s..%s · left %s..%s' % (at - ah/2, at + ah/2, lt - 48, lt + 48))
 check('슬림 엣지 — 대화 width:14px · height:96px · 화면 끝에 붙음(right:0)',
       '#swipeHintLeft{left:auto;right:0;width:14px;min-width:14px;height:96px;min-height:96px' in V211CSS

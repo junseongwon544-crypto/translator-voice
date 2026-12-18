@@ -45,7 +45,8 @@ import kotlin.math.sqrt
  *     - 게이트가 닫혀 있던 직전 300ms(15프레임)를 **프리롤 링버퍼**에 모아 두었다가 게이트가 열리는 순간 먼저 전송
  *     - 게이트가 닫혀 있어도 **무음(0) PCM** 을 흘려보내 Deepgram 오디오 클럭이 끊기지 않게
  *     - 말이 잦아들어도 **600ms 행오버** 동안 게이트를 열어 두어 어미·자음이 안 잘리게
- *     - 이어폰 모드 endpointing 은 최소 1,350ms · 기본 1,450ms (MAX 2,500ms)
+ *     - 이어폰 모드 endpointing 은 v233 부터 최소 1,300ms · 기본 1,600ms (MAX 2,500ms) — 말 끝을 1.6초까지 기다려
+ *       "말을 잠시라도 쉬면 바로 마이크가 끊기는" 문제를 막는다 (TTS 뒤 마이크 재개 속도는 250ms 로 빠르게 유지)
  *     - 이어폰 모드에서 블루투스 이어폰 마이크(SCO)가 연결돼 있으면 SCO 대기 + preferBluetoothInput + gain 적용
  *     - 듀얼 스트림 승자 판정 보강: 스크립트 일치를 강하게 우선하고, 1~2글자/단어의 저신뢰(<0.55) 환각 조각은
  *       다른 스트림의 정상 문장에 진다
@@ -115,10 +116,10 @@ class DeepgramSpeech(private val context: Context) {
         private const val PREROLL_MS = PREROLL_FRAMES * 20
         /** v230: 게이트가 열린 뒤 말이 잦아들어도 어미·자음이 잘리지 않게 더 열어 두는 행오버(ms) */
         private const val GATE_HANGOVER_MS = 600L
-        /** v230: 이어폰 모드 endpointing 최소값 — v232: 1350 → 950ms (반응성 있게) */
-        private const val EARPHONE_MIN_ENDPOINTING_MS = 950L
-        /** v230: 이어폰 모드 endpointing 기본값 — v232: 1450 → 1050ms (문장 간 15초 지연 수정) */
-        private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1050L
+        /** v230: 이어폰 모드 endpointing 최소값 — v233: 950 → 1300ms (잠깐 숨 고를 때 중간 절단 방지) */
+        private const val EARPHONE_MIN_ENDPOINTING_MS = 1300L
+        /** v230: 이어폰 모드 endpointing 기본값 — v233: 1050 → 1600ms (말을 잠시 쉬어도 바로 끊기지 않게) */
+        private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1600L
 
         /** v204: 실시간 스트리밍 WebSocket 엔드포인트 (v201 의 HTTPS POST 를 대신한다) */
         const val WS_ENDPOINT = "wss://api.deepgram.com/v1/listen"
@@ -595,9 +596,10 @@ class DeepgramSpeech(private val context: Context) {
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
-        // v230: 이어폰 모드 endpointing — 최소 1,350ms · 기본 1,450ms · 최대 2,500ms (문장 중간 짧은 쉼에서 끊기지 않게)
+        // v233: 이어폰 모드 endpointing — 기본 1,600ms · 최소 1,300ms · 최대 2,500ms (말을 잠시 쉬어도 바로 끊기지 않게)
+        //   화면의 대기속도(silenceMs, 보통 700~950ms)가 기본값보다 짧으면 기본 1,600ms 를 쓴다 — 사용자가 더 길게(2초 등) 골랐을 때만 그 값을 따른다
         val endpointingMs = if (s.earphone) {
-            val v = if (s.silenceMs <= 0L) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs
+            val v = if (s.silenceMs <= EARPHONE_MIN_ENDPOINTING_MS) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs
             v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
         } else {
             s.silenceMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
@@ -784,6 +786,8 @@ class DeepgramSpeech(private val context: Context) {
                 //   (이어폰 듀얼 스트림에서 한쪽이 먼저 endpointed 되거나 실패해도 다른 스트림은 계속 듣는다)
                 if (s.allFailed() || s.allDone()) break
                 if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
+                // v233: 이어폰 모드는 서버 endpointing 과 같은 1.6초 기준으로 로컬 침묵을 판정한다 (950ms 에서 먼저 끊기지 않게)
+                if (s.earphone && speechFound && elapsedMs - lastVoicedMs >= endpointingMs) break
                 if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break
                 if (elapsedMs >= s.maxMs) break
             }
