@@ -152,6 +152,8 @@ check('v163WxOpen · v163WxSetCountry — 도시 검색 상태 초기화(v219WxR
       'v219WxReset' in wxopen and 'v219WxReset' in wxset
       and 'v219WxCityRefresh' in func_src(html, 'v163WxRefresh')
       and 'v219WxPaint' in func_src(html, 'v163WxPaint'))
+check('도시 날씨가 도착하면 로딩 안내(v219Searching)도 지운다 — v163WxClearLoading',
+      'v219Searching' in func_src(html, 'v163WxClearLoading'))
 check('공항 혼잡도 창 아래 #v219AirSvc (airportScroll 안 · airportBar 앞)',
       'id="v219AirSvc"' in html and html.find('id="v202ApLists"') < html.find('id="v219AirSvc"') < html.find('id="airportBar"'))
 check('공항 다시 칠하기(v163AirportRepaint) · 공항 열기(v163ApOpenModal) → v219AirSvcPaint',

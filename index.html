@@ -27247,7 +27247,9 @@ window.addEventListener('unhandledrejection', function(e){
   function v163WxClearLoading(){
     var el = $('weatherStatus');
     if(!el) return false;
-    if(String(el.textContent || '') === v163T('wxLoading', '지금 위치와 날씨를 가져오고 있어요…')) v163WxStatus('');
+    var tx = String(el.textContent || '');
+    // v219: 도시 검색 안내(v219Searching)도 날씨가 도착하면 지운다
+    if(tx === v163T('wxLoading', '지금 위치와 날씨를 가져오고 있어요…') || tx === v215T('v219Searching')) v163WxStatus('');
     return true;
   }
   function v163WxSelectPaint(){
