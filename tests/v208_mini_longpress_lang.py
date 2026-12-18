@@ -12,7 +12,7 @@
      꾹 누르기(setOnLongClickListener) = 진동 + openLangPicker("left"|"right") → applyLang →
      버튼 국기·이름( ▾ ) + 번역 방향 즉시 변경 + saveMiniLangs
   ③ strings.xml — widget_mini_longpress_hint
-  ④ versionCode 213 / versionName 1.0.13 · 푸터·여행비서·appVersion 7개 국어 · v208 공지 카드 7개 국어
+  ④ versionCode 214 / versionName 1.0.14 · 푸터·여행비서·appVersion 7개 국어 · v208 공지 카드 7개 국어
      · index.html == assets/index.html · esprima 문법
 
   python3 tests/v208_mini_longpress_lang.py [index.html 경로]
@@ -59,12 +59,12 @@ print('v208 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 213', vc is not None and int(vc.group(1)) == 213, vc.group(1) if vc else '')
-check('gradle versionName 1.0.13', vn is not None and vn.group(1) == '1.0.13', vn.group(1) if vn else '')
-check('푸터 1.0.13', '<div class="footver">June bee Version 1.0.13</div>' in html)
-check('여행비서 버전 표기 1.0.13', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.13<', html) is not None)
-check('appVersion 7개 국어 = 1.0.13',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.13'[^}]*es:'June bee Version 1\.0\.13'\}", html) is not None)
+check('gradle versionCode 214', vc is not None and int(vc.group(1)) == 214, vc.group(1) if vc else '')
+check('gradle versionName 1.0.14', vn is not None and vn.group(1) == '1.0.14', vn.group(1) if vn else '')
+check('푸터 1.0.14', '<div class="footver">June bee Version 1.0.14</div>' in html)
+check('여행비서 버전 표기 1.0.14', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.14<', html) is not None)
+check('appVersion 7개 국어 = 1.0.14',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.14'[^}]*es:'June bee Version 1\.0\.14'\}", html) is not None)
 check('1.0.7 잔존 0', '1.0.7' not in html)
 check('v208 공지 카드 7개 국어', html.count('✨ June bee v208') == 7, str(html.count('✨ June bee v208')))
 check('v207·v206·v205 공지 카드 유지 7개 국어',

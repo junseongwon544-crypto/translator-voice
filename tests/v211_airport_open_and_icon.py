@@ -332,11 +332,11 @@ check('#v210AiFooter = position:static', '#v210AiFooter{position:static' in FOOT
 check('bottom 고정 없음 (bottom:auto · sticky/-20px 없음)',
       'bottom:auto' in FOOT_CSS and 'position:sticky' not in FOOT_CSS and 'bottom:-20px' not in FOOT_CSS and 'z-index:7' not in FOOT_CSS)
 check('sticky 고정용 그라데이션 배경 제거', 'linear-gradient' not in FOOT_CSS and 'background:none' in FOOT_CSS)
-# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.13)
+# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.14)
 check('#v210AiFooter 안에 버전 표기 · 여행자 소녀 애니메이션은 삭제',
       html.find('<div id="v210AiFooter">') < html.find('id="aiTripVer"')
       < html.find('</div><!-- /#v210AiFooter -->') and 'id="aiTravelWalker"' not in html
-      and 'id="aiTripVer">June bee Version 1.0.13<' in html)
+      and 'id="aiTripVer">June bee Version 1.0.14<' in html)
 check('v210AiFooter 인라인 sticky 없음 · sticky 규칙이 v210AiFooter 를 가리키지 않는다',
       'style="position:sticky' not in html
       and not re.search(r'[^{}]*#v210AiFooter[^{}]*\{[^}]*position\s*:\s*sticky', CSS))
@@ -436,15 +436,15 @@ for nm, xx in (('foreground', fg_xml), ('background', bg_xml), ('legacy', lg_xml
 check('FloatingBubbleService 의 플로팅 아이콘 색(#FFD43B)과 같은 계열의 노란 바탕', '#FFD43B' in bg_xml and '#FFD43B' in open(FLOAT, encoding='utf-8').read())
 
 # ======================================================================
-print('\n[⑤ 버전 213 / 1.0.13 · 공지 카드 7개 국어 · assets 일치]')
+print('\n[⑤ 버전 214 / 1.0.14 · 공지 카드 7개 국어 · assets 일치]')
 gradle = open(GRADLE, encoding='utf-8').read()
 vc = re.search(r'versionCode\s*=\s*(\d+)', gradle)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-check('gradle versionCode 213', vc is not None and int(vc.group(1)) == 213, vc.group(1) if vc else '')
-check('gradle versionName 1.0.13', vn is not None and vn.group(1) == '1.0.13', vn.group(1) if vn else '')
-check('푸터 1.0.13', '<div class="footver">June bee Version 1.0.13</div>' in html)
-check('여행비서 버전 표기 1.0.13', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.13<', html) is not None)
-check('appVersion 7개 국어 = 1.0.13', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.13'[^}]*es:'June bee Version 1\.0\.13'\}", html) is not None)
+check('gradle versionCode 214', vc is not None and int(vc.group(1)) == 214, vc.group(1) if vc else '')
+check('gradle versionName 1.0.14', vn is not None and vn.group(1) == '1.0.14', vn.group(1) if vn else '')
+check('푸터 1.0.14', '<div class="footver">June bee Version 1.0.14</div>' in html)
+check('여행비서 버전 표기 1.0.14', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.14<', html) is not None)
+check('appVersion 7개 국어 = 1.0.14', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.14'[^}]*es:'June bee Version 1\.0\.14'\}", html) is not None)
 check('v211 공지 카드 7개 국어', html.count('✨ June bee v211') >= 7 and
       all(('June bee v211' in html) for _ in [0]))
 for lg, word in (('ko', '업데이트'), ('en', 'update'), ('ja', '更新'), ('zh', '更新'), ('th', 'อัปเดต'), ('vi', 'cập nhật'), ('es', 'actualización')):
@@ -459,22 +459,26 @@ print('\n[⑥ v211 UI — 중간 3칸 원형 아이콘 · 라이트/다크 배�
 V211CSS = cut('/* ==== v211 🎨 UI 다듬기', '/* ==== /v211 🎨 UI 다듬기')
 check('v211 CSS 블록 존재 · #aiPhotoGrid 에 v211circle 클래스',
       bool(V211CSS) and 'id="aiPhotoGrid" class="v178liveonly v180core v211circle"' in html)
-check('3열 원형 아이콘 버튼 — 82px 원형 .aigicon · 둥근 테두리',
-      '#aiPhotoGrid.v211circle .aigicon{' in V211CSS and 'width:82px;height:82px' in V211CSS
-      and 'border-radius:999px' in V211CSS and 'border:2.5px solid' in V211CSS)
+# v214: 위쪽 3열 허브(.v205rficon 등 96px · 48px)와 똑같은 크기·비율로 확대
+check('3열 원형 아이콘 버튼 — 96px 원형 .aigicon · 둥근 테두리 (v214: 허브와 같은 96px · 48px)',
+      '#aiPhotoGrid.v211circle .aigicon{' in V211CSS and 'width:96px;height:96px' in V211CSS
+      and 'font-size:48px' in V211CSS
+      and 'border-radius:999px' in V211CSS and 'border:2.5px solid' in V211CSS
+      and 'width:96px;height:96px;border:2.5px solid #16a34a' in html
+      and 'font-size:48px;line-height:1;transform:rotate(0deg)' in html)
 check('네모 카드 → 투명 버튼 + 아래 라벨 (테두리·카드 배경 제거)',
       'background:transparent;box-shadow:none' in V211CSS and 'aspect-ratio:auto;min-height:0' in V211CSS
       and '#aiPhotoGrid.v211circle .aiglab{display:block' in V211CSS)
 check('세 칸 고유 그라데이션 — 라이브 로즈 · 입국심사 틸 · 대중교통 인디고',
       all(k in V211CSS for k in ('#e11d48', '#0d9488', '#4f46e5'))
       and V211CSS.count('radial-gradient(circle at 32% 26%') >= 6)
-check('입국심사 한꺼번에 보기 PRO 배지 유지 (원형 위 오른쪽)',
+check('입국심사 한꺼번에 보기 PRO 배지 유지 (원형 위 오른쪽 · 96px 기준 48px)',
       "#aiPhotoGrid.v211circle #hubViewerBtn::after{content:'PRO'" in V211CSS
-      and 'right:calc(50% - 41px)' in V211CSS)
+      and 'right:calc(50% - 48px)' in V211CSS)
 check('다크 모드 원형 색 · 라벨 가독성 (var(--ink))',
       'html[data-theme="dark"] #aiPhotoGrid.v211circle #aiLiveBtn .aigicon' in V211CSS
       and 'html[data-theme="dark"] #aiPhotoGrid.v211circle .aiglab' in V211CSS)
-check('좁은 폰(360px 이하) 원형 72px', 'width:72px;height:72px;font-size:34px' in V211CSS)
+check('좁은 폰(360px 이하) 원형 76px (허브 76px 와 같음)', 'width:76px;height:76px;font-size:38px' in V211CSS)
 check('라이트 모드 — 따뜻한 크림·아이보리 #FBF6EC + 골드·스카이 파스텔 라디얼',
       '--bg:#FBF6EC' in html and 'body,#aiModal{background-color:var(--bg)' in V211CSS
       and 'radial-gradient(1100px 640px at 10% -8%,rgba(255,206,84,.34)' in V211CSS
