@@ -49922,14 +49922,14 @@ try{ v206ApplyLang(); }catch(e206L){}
       var st = V229_COURSE_STYLES[i], on = v229CourseStyles.indexOf(st.id) >= 0;
       sh += '<button type="button" class="v215chip' + (on ? ' on' : '') + '" data-v229-sty="' + st.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + st.ico + ' ' + v215Esc(v215T(st.k)) + '</button>';
     }
-    h += '<div class="v215card accent"><h4>🗓️ ' + v215Esc(v215T('c229DurH')) + '</h4><div class="v215chips" style="margin:0 0 10px">' + dh + '</div>'
-      + '<h4>🎨 ' + v215Esc(v215T('c229StyleH')) + '</h4><div class="v215chips" style="margin:0">' + sh + '</div></div>';
+    h += '<div class="v215card accent"><h4>' + v215Esc(v215T('c229DurH')) + '</h4><div class="v215chips" style="margin:0 0 10px">' + dh + '</div>'
+      + '<h4>' + v215Esc(v215T('c229StyleH')) + '</h4><div class="v215chips" style="margin:0">' + sh + '</div></div>';
     var ctx = v229CourseCtxLines();
-    h += '<div class="v215card"><h4>📌 ' + v215Esc(v215T('c229CtxH')) + '</h4>';
+    h += '<div class="v215card"><h4>' + v215Esc(v215T('c229CtxH')) + '</h4>';
     if(ctx.length){ for(i = 0; i < ctx.length; i++) h += '<p class="v215sub" style="margin:0 0 4px">' + v215Esc(ctx[i]) + '</p>'; }
     else h += '<p class="v215sub" style="margin:0">' + v215Esc(v215T('c229CtxNone')) + '</p>';
     h += '</div>';
-    h += '<div class="v215card"><h4>✍️ ' + v215Esc(v215T('c229InputH')) + '</h4>'
+    h += '<div class="v215card"><h4>' + v215Esc(v215T('c229InputH')) + '</h4>'
       + '<textarea id="v229CourseIn" class="v215inp" rows="3" style="line-height:1.45" placeholder="' + v215Esc(v215T('c229StylePh')) + '" aria-label="' + v215Esc(v215T('c229StylePh')) + '">' + v215Esc(v229CourseText) + '</textarea>'
       + '<div class="v215btnrow" style="margin-top:8px">'
       + '<button type="button" class="v215btn sm" data-v215-act="v229CourseVoice">' + v215Esc(v215T('c229Voice')) + '</button>'
