@@ -8,10 +8,15 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
+import android.view.KeyEvent
 
 /**
  * v221 🎧 이어폰 모드 PRO — 화면을 끄거나 주머니에 넣어도 Deepgram 스트리밍과 TTS 통역이
@@ -31,6 +36,8 @@ class EarphoneForegroundService : Service() {
         const val CHANNEL_ID = "june_bee_earphone_mode"
         const val NOTIF_ID = 71072
         const val ACTION_STOP = "com.junseongwon.translatorvoice.STOP_EARPHONE_MODE"
+        // v222 👆 이어폰 원터치 차례 바꾸기 — MediaSession 태그
+        const val MEDIA_TAG = "JuneBeeEarphoneMode"
         private const val WAKELOCK_TIMEOUT_MS = 4 * 60 * 60 * 1000L   // 안전 상한 4시간
 
         @Volatile
@@ -62,6 +69,7 @@ class EarphoneForegroundService : Service() {
     }
 
     private var wakeLock: PowerManager.WakeLock? = null
+    private var mediaSession: MediaSession? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -73,6 +81,7 @@ class EarphoneForegroundService : Service() {
         createChannel()
         startForegroundCompat()
         acquireWakeLock()
+        startMediaSession()
         Log.i(TAG, "이어폰 모드 포그라운드 서비스 시작")
         return START_NOT_STICKY
     }
@@ -175,8 +184,81 @@ class EarphoneForegroundService : Service() {
         wakeLock = null
     }
 
+    /* ==== v222 👆 이어폰 원터치 차례 바꾸기 — MediaSession 미디어 버튼 → MainActivity WebView JS ====
+       · setActive(true) + PlaybackState.STATE_PLAYING 으로 안드로이드가 미디어 버튼을 이 세션으로 보내게 한다
+       · KEYCODE_MEDIA_PLAY_PAUSE · PLAY · PAUSE · HEADSETHOOK · NEXT · PREVIOUS 를 가로채
+         MainActivity.dispatchEarphoneOneTouch(keyCode) 로 넘긴다 (JS window.jb222EarphoneSwapTurn)
+       · 이어폰 모드 OFF → stopSelf → onDestroy → setActive(false) + release() */
+    private fun startMediaSession() {
+        if (mediaSession != null) return
+        try {
+            val ms = MediaSession(this, MEDIA_TAG)
+            ms.setCallback(object : MediaSession.Callback() {
+                override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                    val ev = keyEventOf(mediaButtonIntent)
+                    val code = ev?.keyCode ?: 0
+                    if (ev != null && isOneTouchKey(code)) {
+                        if (ev.action == KeyEvent.ACTION_DOWN) {
+                            MainActivity.dispatchEarphoneOneTouch(code)
+                        }
+                        return true
+                    }
+                    return super.onMediaButtonEvent(mediaButtonIntent)
+                }
+                override fun onPlay() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PLAY) }
+                override fun onPause() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PAUSE) }
+                override fun onSkipToNext() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_NEXT) }
+                override fun onSkipToPrevious() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+                override fun onStop() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+            }, Handler(Looper.getMainLooper()))
+            val actions = PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or
+                PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
+                PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP
+            val state = PlaybackState.Builder()
+                .setActions(actions)
+                .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build()
+            ms.setPlaybackState(state)
+            try {
+                ms.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
+            } catch (e0: Exception) { }
+            ms.isActive = true
+            mediaSession = ms
+            Log.i(TAG, "v222 MediaSession 활성 — 이어폰 원터치 차례 바꾸기")
+        } catch (e: Exception) {
+            Log.w(TAG, "MediaSession 시작 실패: ${e.message}")
+        }
+    }
+
+    private fun stopMediaSession() {
+        val ms = mediaSession ?: return
+        mediaSession = null
+        try { ms.isActive = false } catch (e0: Exception) { }
+        try { ms.setCallback(null) } catch (e1: Exception) { }
+        try { ms.release() } catch (e2: Exception) { }
+        Log.i(TAG, "v222 MediaSession 해제")
+    }
+
+    private fun keyEventOf(intent: Intent?): KeyEvent? {
+        if (intent == null) return null
+        return try {
+            if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+            else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+            }
+        } catch (e: Exception) { null }
+    }
+
+    private fun isOneTouchKey(code: Int): Boolean {
+        return code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY ||
+            code == KeyEvent.KEYCODE_MEDIA_PAUSE || code == KeyEvent.KEYCODE_HEADSETHOOK ||
+            code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS
+    }
+
     override fun onDestroy() {
         running = false
+        stopMediaSession()
         releaseWakeLock()
         Log.i(TAG, "이어폰 모드 포그라운드 서비스 종료")
         super.onDestroy()

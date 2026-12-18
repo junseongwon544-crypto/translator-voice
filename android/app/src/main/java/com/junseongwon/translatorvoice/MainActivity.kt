@@ -389,6 +389,23 @@ class MainActivity : Activity() {
         //   너무 큰 파일(수십 MB PDF)은 WebView JS 문자열 한계에 걸리므로 12MB 넘으면 저장하지 않는다
         const val MAX_ENTRY_FILE_BYTES = 12 * 1024 * 1024
         const val TAG = "TranslatorVoice"
+        // v222 👆 이어폰 원터치 차례 바꾸기 — 현재 MainActivity(WebView) 약한 참조
+        @Volatile private var earphoneHostRef: java.lang.ref.WeakReference<MainActivity>? = null
+        /** EarphoneForegroundService MediaSession 미디어 버튼 → 페이지 JS window.jb222EarphoneSwapTurn(keyCode) */
+        @JvmStatic
+        fun dispatchEarphoneOneTouch(keyCode: Int) {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb222EarphoneSwapTurn && window.jb222EarphoneSwapTurn(" + keyCode + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v222 이어폰 원터치 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
         // v171: 🫧 플로팅 대기 아이콘 켜짐/꺼짐 (jb_ai_prefs 에 남는다)
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
@@ -547,6 +564,9 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // v222 👆 이어폰 원터치 — EarphoneForegroundService 의 MediaSession 미디어 버튼을 이 Activity 로 넘긴다
+        earphoneHostRef = java.lang.ref.WeakReference(this)
 
         // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
         installCrashLog()
@@ -1529,6 +1549,9 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         srGeneration++
+        try {
+            if (earphoneHostRef?.get() === this) earphoneHostRef = null
+        } catch (e0: Exception) { }
         bridgeProbeToken++
         pageLoaded = false
         // v221: 이어폰 모드 서비스·WakeLock · SOS 사이렌 · 스테레오 재생 정리
