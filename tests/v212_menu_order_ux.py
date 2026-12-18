@@ -1223,6 +1223,32 @@ except Exception as e:
     check('quickjs: 잠금 화면 지문 우선·비밀번호 글자 실행', False, str(e)[:240])
 
 # ======================================================================
+# ⑩ 🧳 여행 비서 하단 — 여자아이 애니메이션 삭제 · 메인 번역기와 같은 푸터 형식
+# ======================================================================
+print('\n[⑩ 🧳 여행 비서 하단 — 소녀 애니메이션 삭제 · 메인 번역기와 같은 푸터]')
+AIFOOT = block('<div id="v210AiFooter">', '</div><!-- /#v210AiFooter -->', html)
+MAINFOOT = block('<footer class="appfoot" id="appFooter">', '</footer>', html)
+check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모두 없음',
+      'id="aiTravelWalker"' not in html and '#aiTravelWalker' not in CSS
+      and '@keyframes wstep' not in html and 'class="wbg' not in html and 'class="wsvg' not in html
+      and 'v164WalkNext' not in html and 'function v164WalkPaint' not in html)
+check('mk #v210AiFooter — 버튼 없이 브랜드(🐝 Travel Voice) + 버전 표기만',
+      'id="v210AiFooter"' in AIFOOT and '<button' not in AIFOOT
+      and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.12<' in AIFOOT)
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.12',
+      'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.12<' in MAINFOOT
+      and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
+      and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
+check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',
+      '.aitripver{font-size:9.5px;font-weight:700;letter-spacing:.6px;color:var(--sub);opacity:.72;text-align:center;' in CSS
+      and '#v210AiFooter .aitripbrand{justify-content:center' in CSS
+      and '#v210AiFooter #aiTripVer{margin:0}' in CSS)
+check('js v164Walk 제거 · i18n 버전 라벨(aiTripVer → appVersion) 유지',
+      'v164Walk' not in html and "txt('aiTripVer', 'appVersion');" in html)
+
+# ======================================================================
 print('\n%d개 검사 · 실패 %d개' % (checks[0], len(fails)))
 if fails:
     print('실패:', ', '.join(fails))

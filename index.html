@@ -1553,75 +1553,13 @@ window.addEventListener('unhandledrejection', function(e){
      일반 문서 흐름(position:static)으로 맨 아래에 자연스럽게 붙어 같이 스크롤된다 */
   #v210AiFooter{position:static;bottom:auto;z-index:auto;margin:10px 0 0;padding:8px 0 max(8px, env(safe-area-inset-bottom));
     background:none;pointer-events:auto}
-  #v210AiFooter #aiTravelWalker{margin-bottom:2px}
   #v210AiFooter #aiTripVer{margin:0}
-  #aiTravelWalker{position:relative;display:block;width:100%;max-width:440px;margin:0 auto 10px;
-    height:104px;padding:0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
-    background:linear-gradient(180deg,#EAF4FF 0%,#F7FBFF 62%,#FFF6E8 100%);cursor:pointer;
-    font-family:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
-  #aiTravelWalker:active{filter:brightness(.97)}
-  #aiTravelWalker .wbgtop{position:absolute;inset:0;display:block;pointer-events:none}
-  #aiTravelWalker .wcloud{position:absolute;display:block;border-radius:999px;background:#fff;opacity:.92}
-  #aiTravelWalker .wc1{width:42px;height:13px;left:-46px;top:14px;animation:wdrift 11s linear infinite}
-  #aiTravelWalker .wc2{width:28px;height:10px;left:-30px;top:34px;animation:wdrift 15s linear infinite;animation-delay:-6s;opacity:.75}
-  #aiTravelWalker .wc3{width:52px;height:16px;left:-60px;top:22px;animation:wdrift 19s linear infinite;animation-delay:-11s;opacity:.6}
-  #aiTravelWalker .wplane{position:absolute;right:-24px;top:12px;font-size:13px;opacity:.85;
-    animation:wfly 16s linear infinite}
-  #aiTravelWalker .wstage{position:absolute;left:0;right:0;bottom:20px;height:82px;display:block}
-  #aiTravelWalker .wsvg{position:absolute;left:50%;bottom:0;width:120px;height:86px;
-    margin-left:-60px;opacity:0;transition:opacity .45s ease}
-  #aiTravelWalker .wstage[data-scene="1"] .wsvg.w1,
-  #aiTravelWalker .wstage[data-scene="2"] .wsvg.w2,
-  #aiTravelWalker .wstage[data-scene="3"] .wsvg.w3{opacity:1}
-  #aiTravelWalker .wshadow{fill:rgba(60,80,120,.16)}
-  #aiTravelWalker .whead{fill:#FFE0C7}
-  #aiTravelWalker .whair{fill:#5A3B2E}
-  #aiTravelWalker .weye{fill:#3A2A20}
-  #aiTravelWalker .wmouth{stroke:#C4606A;stroke-width:1.1;stroke-linecap:round}
-  #aiTravelWalker .wdress{fill:#FF8A6B}
-  #aiTravelWalker .wleg,#aiTravelWalker .warm{stroke:#8A5A44;stroke-width:3.4;stroke-linecap:round}
-  #aiTravelWalker .wshoe{stroke:#2F2A3A;stroke-width:3.2;stroke-linecap:round}
-  #aiTravelWalker .wbag{fill:#4FA3E3}
-  #aiTravelWalker .wbagline{fill:#2E7CBE}
-  #aiTravelWalker .whandle{stroke:#2E7CBE;stroke-width:2.6;stroke-linecap:round}
-  #aiTravelWalker .wwheel{fill:#2F2A3A}
-  #aiTravelWalker .wcamp{fill:#33405A}
-  #aiTravelWalker .wcamg{fill:#9AD9FF;stroke:#22304A;stroke-width:1.4}
-  #aiTravelWalker .wflash{fill:#FFE58A}
-  #aiTravelWalker .wspark path{fill:#FFD34D;animation:wtwin 1.4s ease-in-out infinite}
-  #aiTravelWalker .wmap{fill:#F6E6B8;stroke:#C8A96A;stroke-width:1.2}
-  #aiTravelWalker .wmapfold{stroke:#C8A96A;stroke-width:1}
-  #aiTravelWalker .wpin{fill:#E24A3B}
-  /* 다리·ψ·바퀴 움직임 — 각 장면이 스스로 움직인다 */
-  #aiTravelWalker .wleg,#aiTravelWalker .wshoe{transform-box:fill-box;transform-origin:50% 0}
-  #aiTravelWalker .w1 .wleg-a{animation:wstep .72s ease-in-out infinite}
-  #aiTravelWalker .w1 .wleg-b{animation:wstep .72s ease-in-out infinite;animation-delay:-.36s}
-  #aiTravelWalker .w1 .ws-a{animation:wstep .72s ease-in-out infinite}
-  #aiTravelWalker .w1 .ws-b{animation:wstep .72s ease-in-out infinite;animation-delay:-.36s}
-  #aiTravelWalker .w1 .warm-a{transform-box:fill-box;transform-origin:50% 0;animation:wswing .72s ease-in-out infinite}
-  #aiTravelWalker .wgirl{transform-box:fill-box;transform-origin:50% 100%;animation:wbob .72s ease-in-out infinite}
-  #aiTravelWalker .wwheel{transform-box:fill-box;transform-origin:50% 50%;animation:wspinz .72s linear infinite}
-  #aiTravelWalker .w2 .warm-b{transform-box:fill-box;transform-origin:50% 0;animation:wpress 1.9s ease-in-out infinite}
-  #aiTravelWalker .w3 .wmapg{transform-box:fill-box;transform-origin:50% 50%;animation:wwave 2.4s ease-in-out infinite}
-  @keyframes wstep{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
-  @keyframes wswing{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-8deg)}}
-  @keyframes wbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
-  @keyframes wspinz{to{transform:rotate(360deg)}}
-  @keyframes wpress{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(1.4px)}}
-  @keyframes wwave{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-  @keyframes wtwin{0%,100%{opacity:.25}50%{opacity:1}}
-  @keyframes wdrift{0%{transform:translateX(0)}100%{transform:translateX(320px)}}
-  @keyframes wfly{0%{transform:translate(0,0)}100%{transform:translate(-300px,10px)}}
-  @media (prefers-reduced-motion: reduce){
-    #aiTravelWalker .wsvg,#aiTravelWalker .wcloud,#aiTravelWalker .wplane,
-    #aiTravelWalker .wleg,#aiTravelWalker .warm,#aiTravelWalker .wshoe,
-    #aiTravelWalker .wgirl,#aiTravelWalker .wwheel,#aiTravelWalker .wmapg,
-    #aiTravelWalker .wspark path{animation:none}
-  }
-  #aiTravelWalker .wcap{position:absolute;left:0;right:0;bottom:4px;display:block;
-    font-size:11.5px;font-weight:900;color:#41506B;text-align:center;letter-spacing:.1px}
-  .aitripver{font-size:11px;font-weight:700;color:var(--sub);opacity:.72;text-align:center;
-    margin:2px 0 8px;letter-spacing:.2px}
+  /* v212: 여행 비서 하단 푸터 — 메인 번역기 푸터(.footbrand · .footver)와 같은 형식 */
+  .aitripver{font-size:9.5px;font-weight:700;letter-spacing:.6px;color:var(--sub);opacity:.72;text-align:center;
+    margin:0;line-height:1.4}
+  #v210AiFooter .aitripbrand{justify-content:center;margin:0 auto 3px}
+  #v210AiFooter .aitripbrand .footmark{width:22px;height:22px;font-size:12px;border-radius:8px}
+  #v210AiFooter .aitripbrand .foottag{font-size:8.5px;letter-spacing:1px}
   /* --- v164 택시 예약 캡처 진행 링 — 밝은/어두운 테마 모두에서 읽히게 --- */
   #taxiRing{background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.30);
     border-radius:14px;padding:8px 10px;margin:0 0 10px}
@@ -2464,7 +2402,6 @@ window.addEventListener('unhandledrejection', function(e){
        ① 헤더 🐝 PRO 바로 앞에 📱 위젯 버튼 (홈 화면 위젯 바로 추가)
        ② 🧳 여행 비서 맨 아래 줄 = 🆘 긴급·대사관(왼쪽 절반) | 💵 팁(오른쪽 1/4) | 💬 수다방(오른쪽 1/4)
           · 네 칸짜리 격자로 바꿔 긴급·대사관이 두 칸(50%), 팁·수다방이 한 칸(25%)씩 차지한다
-          · 캐리어 소녀(#aiTravelWalker)는 그 줄 바로 아래(격자 맨 아래)로 내려온다
        ③ 🛫 공항 혼잡도 창 아래 3버튼(🛬 리턴 티켓 등록 | 🛫 출발(입국) 모드 | 🛬 리턴(출국) 모드)을
           393px 폰에서도 줄바꿈 없이 3등분 한 줄로 */
   .jbwidget{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:2px;
@@ -4834,7 +4771,7 @@ window.addEventListener('unhandledrejection', function(e){
            준 요청(2026-12-17): "아래쪽 행을 긴급·대사관 반, 팁·수다방 반씩 한 줄로"
              · 팁·수다방을 반 줄이고 긴급·대사관을 앞에 둔다 (네 칸 격자 · span 2 / 1 / 1)
              · #aiSosBtn 은 예전처럼 격자 아래 따로 서지 않고 이 줄의 첫 칸으로 들어왔다 (id·빨간 색 그대로)
-             · 캐리어 소녀 애니메이션(#aiTravelWalker)은 이 줄 바로 아래로 — 아래에 따로 짠다 ==== -->
+             · v212: 캐리어 소녀 애니메이션은 삭제 ==== -->
       <!-- v205(추가 요청 3): 하단 5개 버튼을 한 줄 5칸 · 아이콘만 — 🌤️ 날씨 · 🍽️ 맛집 · 💵 팁 · 💬 수다방 · 🆘 긴급(맨 오른쪽)
            글씨는 화면에 없앴고 접근성을 위해 title · aria-label 을 유지한다 -->
       <!-- ==== v210 맨 아래 줄 — 기본은 🌤️(왼쪽) · 🆘(맨 오른쪽) 둘만 보인다
@@ -4857,92 +4794,10 @@ window.addEventListener('unhandledrejection', function(e){
              · 글자는 짧은 다국어 캡션(V160_T walkScene1~3) 하나뿐 — 그림 중심 ==== -->
       <!-- ==== v210 ✨👧🧳 여행자 소녀 · 버전 표기 — 여행 비서 맨 아래에 묶어 두었다
            v211: sticky 를 없애고 일반 흐름(static)으로 되돌렸다 — 위 버튼들을 가리지 않고 같이 스크롤된다 ==== -->
+      <!-- ==== v212: 여행자 소녀 애니메이션 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.12) ==== -->
       <div id="v210AiFooter">
-      <button type="button" id="aiTravelWalker" title="" aria-label="">
-        <span class="wbgtop">
-          <span class="wcloud wc1"></span><span class="wcloud wc2"></span><span class="wcloud wc3"></span>
-          <span class="wplane">✈️</span>
-        </span>
-        <span class="wstage" data-scene="1">
-          <!-- ① 캐리어 끌고 걷는 소녀 -->
-          <svg class="wsvg w1" viewBox="0 0 120 86" aria-hidden="true">
-            <ellipse class="wshadow" cx="60" cy="79" rx="30" ry="4"></ellipse>
-            <g class="wbagp">
-              <rect class="wbag" x="80" y="46" width="24" height="30" rx="5"></rect>
-              <rect class="wbagline" x="86" y="52" width="12" height="3" rx="1.5"></rect>
-              <circle class="wwheel wwh1" cx="85" cy="78" r="3.2"></circle>
-              <circle class="wwheel wwh2" cx="99" cy="78" r="3.2"></circle>
-              <path class="whandle" d="M84 46 L84 36 L76 33" fill="none"></path>
-            </g>
-            <g class="wgirl">
-              <path class="wleg wleg-a" d="M56 64 L54 76" fill="none"></path>
-              <path class="wleg wleg-b" d="M62 64 L64 76" fill="none"></path>
-              <path class="wshoe ws-a" d="M54 76 L49 79" fill="none"></path>
-              <path class="wshoe ws-b" d="M64 76 L69 79" fill="none"></path>
-              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
-              <circle class="whead" cx="61" cy="34" r="11"></circle>
-              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
-              <path class="whair wtail" d="M51 33 q-6 6 -3 14 q5 -4 6 -10 Z"></path>
-              <circle class="weye" cx="58" cy="35" r="1.6"></circle>
-              <circle class="weye" cx="65" cy="35" r="1.6"></circle>
-              <path class="wmouth" d="M60 39 q2 2 4 0" fill="none"></path>
-              <path class="warm warm-a" d="M66 47 L76 33" fill="none"></path>
-            </g>
-          </svg>
-          <!-- ② 카메라 들고 사진 찍는 소녀 -->
-          <svg class="wsvg w2" viewBox="0 0 120 86" aria-hidden="true">
-            <ellipse class="wshadow" cx="60" cy="79" rx="26" ry="4"></ellipse>
-            <g class="wgirl">
-              <path class="wleg wleg-a" d="M56 64 L55 76" fill="none"></path>
-              <path class="wleg wleg-b" d="M63 64 L64 76" fill="none"></path>
-              <path class="wshoe ws-a" d="M55 76 L50 79" fill="none"></path>
-              <path class="wshoe ws-b" d="M64 76 L69 79" fill="none"></path>
-              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
-              <circle class="whead" cx="61" cy="34" r="11"></circle>
-              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
-              <circle class="weye" cx="58" cy="34" r="1.6"></circle>
-              <circle class="weye" cx="65" cy="34" r="1.6"></circle>
-              <path class="wmouth" d="M60 39 q2 2 4 0" fill="none"></path>
-              <path class="warm warm-a" d="M55 48 L51 38" fill="none"></path>
-              <path class="warm warm-b" d="M67 48 L72 40" fill="none"></path>
-              <g class="wcam">
-                <rect class="wcamp" x="52" y="28" width="20" height="13" rx="3"></rect>
-                <circle class="wcamg" cx="62" cy="34.5" r="4.2"></circle>
-                <circle class="wflash" cx="68" cy="31" r="1.3"></circle>
-              </g>
-              <g class="wspark">
-                <path d="M74 22 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 Z"></path>
-              </g>
-            </g>
-          </svg>
-          <!-- ③ 지도 보며 신난 소녀 -->
-          <svg class="wsvg w3" viewBox="0 0 120 86" aria-hidden="true">
-            <ellipse class="wshadow" cx="60" cy="79" rx="26" ry="4"></ellipse>
-            <g class="wgirl">
-              <path class="wleg wleg-a" d="M56 64 L53 76" fill="none"></path>
-              <path class="wleg wleg-b" d="M63 64 L66 76" fill="none"></path>
-              <path class="wshoe ws-a" d="M53 76 L48 79" fill="none"></path>
-              <path class="wshoe ws-b" d="M66 76 L71 79" fill="none"></path>
-              <path class="wdress" d="M55 44 L67 44 L71 66 L51 66 Z"></path>
-              <circle class="whead" cx="61" cy="34" r="11"></circle>
-              <path class="whair" d="M50 33 a11 11 0 0 1 22 0 q0 -13 -11 -13 q-11 0 -11 13 Z"></path>
-              <circle class="weye" cx="58" cy="35" r="1.6"></circle>
-              <circle class="weye" cx="65" cy="35" r="1.6"></circle>
-              <path class="wmouth" d="M59 39 q3 3 6 -1" fill="none"></path>
-              <path class="warm warm-a" d="M55 48 L46 44" fill="none"></path>
-              <path class="warm warm-b" d="M67 48 L76 44" fill="none"></path>
-              <g class="wmapg">
-                <path class="wmap" d="M44 40 L58 35 L76 41 L76 53 L62 57 L44 52 Z"></path>
-                <path class="wmapfold" d="M53 36.5 L53 55.5 M66 38 L66 55.5" fill="none"></path>
-                <path class="wpin" d="M62 44 a3.2 3.2 0 1 1 0 6.4 a3.2 3.2 0 1 1 0 -6.4 Z"></path>
-              </g>
-            </g>
-          </svg>
-        </span>
-        <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
-      </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 1.0.12) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 1.0.12</div>
+        <div class="footbrand aitripbrand"><span class="footmark">🐝</span><span class="foottag">Travel Voice</span></div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.12</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
@@ -8392,7 +8247,7 @@ window.addEventListener('unhandledrejection', function(e){
                    'jbTripPaint', 'recRefresh', 'recPaintButton', 'v157ReceiptPaint', 'mcRefresh',
                    'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
                    'v166FlightRepaint',
-                   'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v164WalkPaint', 'v171ApplyLang', 'v175Paint',
+                   'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v171ApplyLang', 'v175Paint',
                    'v176ApplyLang', 'v178ApplyLang', 'v186Lang', 'v205ApplyLang', 'v206ApplyLang'];
     for(var i = 0; i < repaint.length; i++){
       try{
@@ -18073,7 +17928,6 @@ window.addEventListener('unhandledrejection', function(e){
       aiModal.hidden = false;
       applyAiLangUi(uiLang || 'ko');
       if(typeof paintAiTrialBanner === 'function'){ try{ paintAiTrialBanner(); }catch(eB){} }
-      if(typeof v164WalkNext === 'function'){ try{ v164WalkNext(); }catch(eW){} }   // v164: 열 때마다 다음 장면
       // 사진을 올리기 전에는 카메라 · 앨범 · 라이브 3개 버튼만 보인다
       if($('aiResultBox')) $('aiResultBox').hidden = true;
       if(aiThumb){ aiThumb.hidden = true; }
@@ -26631,50 +26485,7 @@ window.addEventListener('unhandledrejection', function(e){
   padHistPaint();
   /* ==== /v165 pad undo/redo ==== */
 
-  /* ==== v164 여행자 소녀 — tests/v164_polish_and_walker.py 가 이 블록을 그대로 실행해 검사한다 ====
-     준 요청(2026-12-16): "카메라 끌고 아장아장 걷는 귀여운 여자아이 · 가끔 그림도 바뀌면 재밌겠다"
-       · 3장면 = ① 캐리어 끌고 걷기 ② 카메라로 찍기 ③ 지도 보며 좋아하기 (#aiTravelWalker .wstage[data-scene])
-       · 여행 비서를 열 때(openAiModal)와 박스를 탭할 때 다음 장면으로 (v164WalkNext)
-       · 캡션은 화면 언어 한 줄(V160_T walkScene1~3) — 그림은 글자 없이도 통한다 */
-  var V164_WALK_SCENES = 3;
-  var v164WalkScene = 1;
-  function v164WalkKey(n){
-    return (n === 2) ? 'walkScene2' : ((n === 3) ? 'walkScene3' : 'walkScene1');
-  }
-  function v164WalkStage(){
-    var b = $('aiTravelWalker');
-    try{ if(b && b.querySelector) return b.querySelector('.wstage'); }catch(e){}
-    return null;
-  }
-  function v164WalkPaint(){
-    var st = v164WalkStage();
-    try{ if(st && st.setAttribute) st.setAttribute('data-scene', String(v164WalkScene)); }catch(e){}
-    var cap = $('aiTravelCap');
-    var t = v164T(v164WalkKey(v164WalkScene), '🧳 다음 여행은 어디로 갈까?');
-    if(cap) cap.textContent = t;
-    var b = $('aiTravelWalker');
-    if(b){
-      try{ b.title = t; b.setAttribute('aria-label', t); }catch(e1){}
-    }
-    return v164WalkScene;
-  }
-  function v164WalkSet(n){
-    var v = Number(n) || 1;
-    if(v < 1 || v > V164_WALK_SCENES) v = 1;
-    v164WalkScene = v;
-    return v164WalkPaint();
-  }
-  function v164WalkNext(){
-    v164WalkScene = (v164WalkScene % V164_WALK_SCENES) + 1;
-    return v164WalkPaint();
-  }
-  if($('aiTravelWalker')){
-    // 박스를 누르면 다음 장면으로 (버튼이라 손가락으로도 편하게)
-    $('aiTravelWalker').addEventListener('click', function(){ v164WalkNext(); });
-    v164WalkPaint();
-  }
-  try{ if(typeof window !== 'undefined'){ window.v164WalkPaint = v164WalkPaint; window.v164WalkNext = v164WalkNext; window.v164WalkSet = v164WalkSet; } }catch(e){}
-  /* ==== /v164 여행자 소녀 ==== */
+
 
   /* ==== v163 여행 허브 — tests/travel_hub_v163.py 가 이 블록을 그대로 실행해 검사한다 ====
      준 요청(2026-12-16) "여행 비서 아래 빈 공간을 실전 기능으로 채워 줘"
@@ -33671,7 +33482,6 @@ window.addEventListener('unhandledrejection', function(e){
       m.hidden = false;
       try{ if(typeof applyAiLangUi === 'function') applyAiLangUi((typeof uiLang === 'string' ? uiLang : 'ko')); }catch(e3){}
       try{ if(typeof paintAiTrialBanner === 'function') paintAiTrialBanner(); }catch(e4){}
-      try{ if(typeof v164WalkNext === 'function') v164WalkNext(); }catch(e5){}
       try{
         if(typeof aiHasKey === 'function' && aiHasKey()){ if(typeof aiShowMain === 'function') aiShowMain(); }
         else if(typeof aiShowSettings === 'function') aiShowSettings();

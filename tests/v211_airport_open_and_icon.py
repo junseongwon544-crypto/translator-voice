@@ -332,9 +332,11 @@ check('#v210AiFooter = position:static', '#v210AiFooter{position:static' in FOOT
 check('bottom 고정 없음 (bottom:auto · sticky/-20px 없음)',
       'bottom:auto' in FOOT_CSS and 'position:sticky' not in FOOT_CSS and 'bottom:-20px' not in FOOT_CSS and 'z-index:7' not in FOOT_CSS)
 check('sticky 고정용 그라데이션 배경 제거', 'linear-gradient' not in FOOT_CSS and 'background:none' in FOOT_CSS)
-check('#v210AiFooter 안에 여행자 소녀 + 버전 표기가 그대로 있다',
-      html.find('<div id="v210AiFooter">') < html.find('id="aiTravelWalker"') < html.find('id="aiTripVer"')
-      < html.find('</div><!-- /#v210AiFooter -->'))
+# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.12)
+check('#v210AiFooter 안에 버전 표기 · 여행자 소녀 애니메이션은 삭제',
+      html.find('<div id="v210AiFooter">') < html.find('id="aiTripVer"')
+      < html.find('</div><!-- /#v210AiFooter -->') and 'id="aiTravelWalker"' not in html
+      and 'id="aiTripVer">June bee Version 1.0.12<' in html)
 check('v210AiFooter 인라인 sticky 없음 · sticky 규칙이 v210AiFooter 를 가리키지 않는다',
       'style="position:sticky' not in html
       and not re.search(r'[^{}]*#v210AiFooter[^{}]*\{[^}]*position\s*:\s*sticky', CSS))
