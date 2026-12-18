@@ -139,12 +139,12 @@ print('v209 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 211', vc is not None and int(vc.group(1)) == 211, vc.group(1) if vc else '')
-check('gradle versionName 1.0.11', vn is not None and vn.group(1) == '1.0.11', vn.group(1) if vn else '')
-check('푸터 1.0.11', '<div class="footver">June bee Version 1.0.11</div>' in html)
-check('여행비서 버전 표기 1.0.11', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.11<', html) is not None)
-check('appVersion 7개 국어 = 1.0.11',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.11'[^}]*es:'June bee Version 1\.0\.11'\}", html) is not None)
+check('gradle versionCode 212', vc is not None and int(vc.group(1)) == 212, vc.group(1) if vc else '')
+check('gradle versionName 1.0.12', vn is not None and vn.group(1) == '1.0.12', vn.group(1) if vn else '')
+check('푸터 1.0.12', '<div class="footver">June bee Version 1.0.12</div>' in html)
+check('여행비서 버전 표기 1.0.12', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.12<', html) is not None)
+check('appVersion 7개 국어 = 1.0.12',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.12'[^}]*es:'June bee Version 1\.0\.12'\}", html) is not None)
 check('1.0.8·1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v209 공지 카드 7개 국어', html.count('✨ June bee v209') == 7, str(html.count('✨ June bee v209')))
 check('v210·v208·v207·v206·v205 공지 카드 유지 7개 국어',
@@ -827,19 +827,25 @@ check('mk ① 버튼 순서 = 사진 추가 → 앨범 → 새 식당 → 확인
       < PAGES_MK.find('id="v205MenuAddAlbum"') < PAGES_MK.find('id="v205MenuNewBtn"') < PAGES_MK.find('id="v209MenuViewBtn"'))
 check('mk 상단 🛒 장바구니 (N) 아이콘 버튼', 'id="v209CartBtn"' in MENU_HTML and '🛒 장바구니' in MENU_HTML
       and MENU_HTML.find('id="v209CartBtn"') < MENU_HTML.find('id="v205MenuTotalBtn"') < MENU_HTML.find('id="menuFullTopClose"'))
-check('mk ② 전체화면 메뉴 뷰(#v209Stage hidden) — ‹ › 버튼 · 사진 · 장 표시 · 점',
+# v212: 뭉툭한 ‹ [사진] 1장 / 3장 › 박스는 없애고 — 메뉴 맨 위에 겹친 작은 페이지 번호(1/3)와 스와이프 영역만
+check('mk ② 전체화면 메뉴 뷰(#v209Stage hidden) — 맨 위 겹친 장 표시 · 스와이프 영역',
       'id="v209Stage" hidden' in MENU_HTML and all(('id="%s"' % i) in STAGE_MK for i in
-      ['v209StagePrev', 'v209StageNext', 'v209StagePhoto', 'v209StagePageLab', 'v209StageDots', 'v209StageSlide']))
+      ['v209StagePageLab', 'v209StageSlide']) and 'id="v209StageTop"' not in STAGE_MK
+      and 'id="v209StagePrev"' not in MENU_HTML and 'id="v209StageDots"' not in MENU_HTML)
 check('mk ② 메뉴 리스트·옵션·빠른 담기는 전체화면 메뉴 뷰 안 (첫 화면 아님)',
       'id="menuFullList"' in STAGE_MK and 'id="menuFullOpts"' in STAGE_MK and 'id="menuFullOptTx"' in STAGE_MK
       and 'id="v193Quick"' in STAGE_MK and 'id="menuFullNote"' in STAGE_MK)
-check('mk ② 🛒 장바구니 담기 버튼', 'id="v209CartAddBtn">🛒 장바구니 담기<' in STAGE_MK)
+# v212: 가로로 길던 🛒 장바구니 담기 바 → 오른쪽 동그란 🛒 담기 버튼 (+ 바로 아래 동그란 📋 주문)
+check('mk ② 오른쪽 동그란 🛒 담기 · 📋 주문 버튼', 'id="v212StageFab"' in MENU_HTML
+      and 'id="v209CartAddBtn"' in MENU_HTML and 'id="v212StageOrderBtn"' in MENU_HTML
+      and 'id="v209StageBuyRow"' not in MENU_HTML)
 check('mk ③ 장바구니 뷰(#v209CartView hidden) — ← 이전단계 · 목록 · 합계 · ✅ 주문하기',
       'id="v209CartView" hidden' in MENU_HTML and 'id="v209CartPrevBtn">← 이전단계<' in CART_MK
       and all(('id="%s"' % i) in CART_MK for i in ['v209CartTitle', 'v209CartList', 'v209CartEmpty', 'v209CartSum', 'v209CartOrderBtn'])
       and 'id="v209CartOrderBtn">✅ 주문하기<' in CART_MK)
-check('css 첫 화면 사진 카드 그리드 (2열 · 3:4 큰 카드)', '#v205MenuPages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in CSS
-      and 'aspect-ratio:3/4' in CSS and '#v205MenuTools{display:grid;grid-template-columns:1fr 1fr' in CSS)
+# v212: 3×3 컴팩트 썸네일 한 화면 + 도구 버튼 한 줄(4칸)
+check('css 첫 화면 사진 카드 그리드 (3열 3×3 · 컴팩트)', '#v205MenuPages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in CSS
+      and 'aspect-ratio:1/1' in CSS and '#v205MenuTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))' in CSS)
 check('css 첫 화면에선 주문 버튼 숨김 · 장바구니 뷰에선 하단 막대 숨김',
       '#menuFullModal.v209ViewPages #menuFullOrderBtn{display:none}' in CSS
       and '#menuFullModal.v209ViewCart #menuFullBar{display:none}' in CSS)
@@ -857,9 +863,8 @@ check('js 장바구니 localStorage 키 jb_menu_cart_v1 저장·복원',
       and 'localStorage.getItem(V209_CART_KEY)' in func_src(V209_MENU_JS, 'v209CartLoad'))
 check('js 사진 카드 클릭 → v205BookSwitch(idx) + 전체화면 메뉴 뷰(v209StageOpen)',
       "b.addEventListener('click', function(){ v205BookSwitch(idx); try{ v209StageOpen(idx); }catch(eS){} });" in func_src(html, 'v205PaintPages'))
-check('js 좌우 스와이프 — 터치 슬라이드 → v209StageGo · ‹ › 버튼', 'touchstart' in func_src(V209_MENU_JS, 'v209MenuWire')
-      and 'touchend' in func_src(V209_MENU_JS, 'v209MenuWire') and 'v209StageGo(dx < 0 ? 1 : -1)' in func_src(V209_MENU_JS, 'v209MenuWire')
-      and "v209StageGo(-1)" in func_src(V209_MENU_JS, 'v209MenuWire') and "v209StageGo(1)" in func_src(V209_MENU_JS, 'v209MenuWire'))
+check('js 좌우 스와이프 — 터치 슬라이드 → v209StageGo', 'touchstart' in func_src(V209_MENU_JS, 'v209MenuWire')
+      and 'touchend' in func_src(V209_MENU_JS, 'v209MenuWire') and 'v209StageGo(dx < 0 ? 1 : -1)' in func_src(V209_MENU_JS, 'v209MenuWire'))
 check('js 장바구니 담기 — 체크한 메뉴 + 추가옵션(menuOptKeys) · 같은 메뉴 합치기 · 체크 풀기',
       'menuOptKeys' in func_src(V209_MENU_JS, 'v209CartAdd') and 'v209CartKeyOf' in func_src(V209_MENU_JS, 'v209CartAdd')
       and 'it.sel = false' in func_src(V209_MENU_JS, 'v209CartAdd') and 'v209CartSave()' in func_src(V209_MENU_JS, 'v209CartAdd'))
@@ -872,8 +877,9 @@ check('js 주문하기 → 총주문(jb_total_order_v1) 누적 + 📋 총주문 
 check('js ← 이전단계 → 전체화면 메뉴 뷰(v209StageOpen)', 'v209StageOpen(null)' in func_src(V209_MENU_JS, 'v209CartPrev'))
 check('js 첫 화면 열면 pages 뷰', "v209MenuSetView('pages')" in func_src(html, 'menuFullOpen'))
 check('js v205NewRestaurant → jb_menu_cart_v1 삭제', 'localStorage.removeItem(V209_CART_KEY)' in func_src(html, 'v205NewRestaurant'))
+# v212: 예전엔 없는 짧은 키(stageView·cartAdd·cartPrev·stageHint)를 불러 실제 V205_I18N 키(v209…)로 고친다
 check('js v205PaintMenuLabels — 새 버튼 글자 7개 국어 키', all(x in func_src(html, 'v205PaintMenuLabels') for x in
-      ["T('stageView')", "T('cartAdd')", "T('cartPrev')", "T('stageHint')", "T('addPhoto')"]))
+      ["T('v209StageView')", "T('v209CartAdd')", "T('v209CartPrev')", "T('v209StageHint')", "T('addPhoto')"]))
 check('i18n V205_I18N — v209 장바구니·메뉴 뷰 키 16개 7개 국어 · 비한국어 한국어 0건',
       all(all((L + ":'") in V205_I18N for L in ALL_LANGS) for k in
           ['v209CartBtn', 'v209CartAdd', 'v209CartEmpty', 'v209CartOrder', 'v209CartOrderAdd', 'v209CartPrev',
@@ -915,7 +921,8 @@ var uiLang = 'ko';
 var V205_TXT = { v209CartBtn:'🛒 장바구니 ({n})', v209CartPickFirst:'먼저 담을 메뉴를 체크해 주세요', v209CartAdded:'🛒 장바구니에 {n}개 담았어요',
   v209CartRemoved:'장바구니에서 뺐어요', v209CartEmpty:'🛒 장바구니가 비어 있어요', v209CartOrder:'✅ 주문하기', v209CartOrderAdd:'➕ 추가주문',
   v209CartOrdered:'✅ 주문을 총주문에 담았어요', v209CartPrev:'← 이전단계', v209CartTotalLab:'합계', v209StageView:'✓ 확인 · 메뉴 보기',
-  v209StagePageOf:'{n}장 / {m}장', v209PrevPage:'이전 장', v209NextPage:'다음 장', v209StageHint:'← → 넘기기', v209CartAdd:'🛒 장바구니 담기', menuEmpty:'메뉴판 사진을 찍어 주세요' };
+  v209StagePageOf:'{n}장 / {m}장', v212StagePageNum:'{n}/{m}', v212AddShort:'담기', v212OrderShort:'주문',
+  v209PrevPage:'이전 장', v209NextPage:'다음 장', v209StageHint:'← → 넘기기', v209CartAdd:'🛒 장바구니 담기', menuEmpty:'메뉴판 사진을 찍어 주세요' };
 function v205T(k){ return V205_TXT[k] || k; }
 var JB136 = { fxParsePrice:function(raw, cur){ var n = Number(String(raw||'').replace(/[^0-9.]/g,'')); return n > 0 ? { amount:n, cur:cur || 'THB' } : null; },
   fxAmtLabel:function(a, c){ return String(c) + ' ' + Math.round(a); } };
@@ -972,9 +979,9 @@ r.cart_title = __el.v209CartTitle.textContent;
 v209CartPrev();
 r.view_after_prev = [ v209MenuView, __el.v209Stage.hidden, __el.v209CartView.hidden ];
 v209StageOpen(0);
-r.stage0 = [ v205Cur, __el.v209StagePageLab.textContent, __el.v209StagePrev.disabled, __el.v209StageNext.disabled ];
+r.stage0 = [ v205Cur, __el.v209StagePageLab.textContent ];
 v209StageGo(1);
-r.stage1 = [ v205Cur, __el.v209StagePageLab.textContent, __el.v209StagePrev.disabled, __el.v209StageNext.disabled ];
+r.stage1 = [ v205Cur, __el.v209StagePageLab.textContent ];
 r.go_oob = v209StageGo(1);
 r.stage1b = v205Cur;
 v209StageGo(-1); r.stage_back = v205Cur;
@@ -1007,8 +1014,8 @@ try:
           and '합계' in str(out['row_sum']) and '1' in str(out['cart_btn_lab']) and '장바구니' in str(out['cart_title']),
           '%s / %s' % (out['row_sum'], out['cart_btn_lab']))
     check('run ← 이전단계 → 전체화면 메뉴 뷰', out['view_after_prev'] == ['stage', False, True], str(out['view_after_prev']))
-    check('run 전체화면 메뉴 뷰 장 표시 1장 / 2장 · ‹ › 경계 비활성', out['stage0'] == [0, '1장 / 2장', True, False], str(out['stage0']))
-    check('run 다음 장 넘기기 2장 / 2장 · 끝에서 더 안 넘어감', out['stage1'] == [1, '2장 / 2장', False, True]
+    check('run 전체화면 메뉴 뷰 장 표시 1/2 (v212: 1/3 꼴)', out['stage0'] == [0, '1/2'], str(out['stage0']))
+    check('run 다음 장 넘기기 2/2 · 끝에서 더 안 넘어감', out['stage1'] == [1, '2/2']
           and out['go_oob'] is False and out['stage1b'] == 1 and out['stage_back'] == 0, str(out['stage1']))
     check('run ✅ 주문하기 → 총주문 누적 저장 + 총주문 화면 열기', out['order'] is True and out['round_on'] is True
           and json.loads(out['round_items'])[0]['ko'] == '팟타이' and json.loads(out['round_items'])[0]['qty'] == 1

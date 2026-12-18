@@ -434,15 +434,15 @@ for nm, xx in (('foreground', fg_xml), ('background', bg_xml), ('legacy', lg_xml
 check('FloatingBubbleService 의 플로팅 아이콘 색(#FFD43B)과 같은 계열의 노란 바탕', '#FFD43B' in bg_xml and '#FFD43B' in open(FLOAT, encoding='utf-8').read())
 
 # ======================================================================
-print('\n[⑤ 버전 211 / 1.0.11 · 공지 카드 7개 국어 · assets 일치]')
+print('\n[⑤ 버전 211 / 1.0.12 · 공지 카드 7개 국어 · assets 일치]')
 gradle = open(GRADLE, encoding='utf-8').read()
 vc = re.search(r'versionCode\s*=\s*(\d+)', gradle)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-check('gradle versionCode 211', vc is not None and int(vc.group(1)) == 211, vc.group(1) if vc else '')
-check('gradle versionName 1.0.11', vn is not None and vn.group(1) == '1.0.11', vn.group(1) if vn else '')
-check('푸터 1.0.11', '<div class="footver">June bee Version 1.0.11</div>' in html)
-check('여행비서 버전 표기 1.0.11', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.11<', html) is not None)
-check('appVersion 7개 국어 = 1.0.11', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.11'[^}]*es:'June bee Version 1\.0\.11'\}", html) is not None)
+check('gradle versionCode 212', vc is not None and int(vc.group(1)) == 212, vc.group(1) if vc else '')
+check('gradle versionName 1.0.12', vn is not None and vn.group(1) == '1.0.12', vn.group(1) if vn else '')
+check('푸터 1.0.12', '<div class="footver">June bee Version 1.0.12</div>' in html)
+check('여행비서 버전 표기 1.0.12', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.12<', html) is not None)
+check('appVersion 7개 국어 = 1.0.12', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.12'[^}]*es:'June bee Version 1\.0\.12'\}", html) is not None)
 check('v211 공지 카드 7개 국어', html.count('✨ June bee v211') >= 7 and
       all(('June bee v211' in html) for _ in [0]))
 for lg, word in (('ko', '업데이트'), ('en', 'update'), ('ja', '更新'), ('zh', '更新'), ('th', 'อัปเดต'), ('vi', 'cập nhật'), ('es', 'actualización')):
