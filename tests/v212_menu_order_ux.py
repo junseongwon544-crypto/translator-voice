@@ -129,12 +129,12 @@ print('v212 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 215', vc is not None and int(vc.group(1)) == 215, vc.group(1) if vc else '')
-check('gradle versionName 1.0.15', vn is not None and vn.group(1) == '1.0.15', vn.group(1) if vn else '')
-check('푸터 1.0.15', '<div class="footver">June bee Version 1.0.15</div>' in html)
-check('여행비서 버전 표기 1.0.15', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.15<', html) is not None)
-check('appVersion 7개 국어 = 1.0.15',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.15'[^}]*es:'June bee Version 1\.0\.15'\}", html) is not None)
+check('gradle versionCode 216', vc is not None and int(vc.group(1)) == 216, vc.group(1) if vc else '')
+check('gradle versionName 1.0.16', vn is not None and vn.group(1) == '1.0.16', vn.group(1) if vn else '')
+check('푸터 1.0.16', '<div class="footver">June bee Version 1.0.16</div>' in html)
+check('여행비서 버전 표기 1.0.16', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.16<', html) is not None)
+check('appVersion 7개 국어 = 1.0.16',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.16'[^}]*es:'June bee Version 1\.0\.16'\}", html) is not None)
 check('v212 공지 카드 7개 국어', html.count('✨ June bee v212') == 7, str(html.count('✨ June bee v212')))
 cards = re.findall(r'✨ June bee v212 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v212 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -1138,13 +1138,15 @@ check('mk 지문 안내(#vaultLockBioNote) · 지문 버튼(#vaultLockBio) 이 P
       'id="vaultLockBioNote"' in LOCK_CARD and 'id="vaultLockBio"' in LOCK_CARD
       and LOCK_CARD.find('id="vaultLockBioNote"') < LOCK_CARD.find('id="vaultLockBio"')
       < LOCK_CARD.find('id="vaultLockPinBox"'))
-check('mk 화면 아래 투명 글자 버튼 #vaultLockPinLink = 비밀번호 (PIN 칸 다음)',
-      'id="vaultLockPinLink"' in LOCK_CARD and '>비밀번호<' in LOCK_CARD
+check('mk 화면 아래 투명 글자 버튼 #vaultLockPinLink = 비밀번호 열기 (PIN 칸 다음 · v216)',
+      'id="vaultLockPinLink"' in LOCK_CARD and '>비밀번호 열기<' in LOCK_CARD
       and LOCK_CARD.find('id="vaultLockPinBox"') < LOCK_CARD.find('id="vaultLockPinLink"'))
-check('css PIN 칸 숨김 규칙 · 비밀번호 글자 버튼 투명 배경(transparent) · 작은 글씨(12.5px)',
-      '#vaultLockPinBox[hidden]{display:none}' in CSS
-      and '#vaultLockPinLink{align-self:center;border:0;background:transparent;color:var(--sub);font-family:inherit;\n    font-size:12.5px;font-weight:800' in CSS
-      and '#vaultLockPinLink[hidden]{display:none}' in CSS and '#vaultLockBioNote{' in CSS)
+check('css v216 — 투명 백드롭 위 글씨만(카드 투명 · 아이콘/설명/닫기 숨김) · 비밀번호 열기 글씨 버튼(테두리·배경 없음)',
+      '#vaultLockCard{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;align-items:center;\n    background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}' in CSS
+      and '#vaultLockIcon,#vaultLockTx,#vaultLockBioNote,#vaultLockClose{display:none}' in CSS
+      and '#vaultLockPinLink{align-self:center;border:0;background:transparent;box-shadow:none;color:#fff;font-family:inherit;' in CSS
+      and '#vaultLockPinBox[hidden]{display:none}' in CSS and '#vaultLockPinLink[hidden]{display:none}' in CSS
+      and '#vaultLockBio[hidden]{display:none}' in CSS)
 lock_keys = ['v212LockPinLink', 'v212LockBioNote', 'v212LockBioBtn']
 lock_ok = True
 for k in lock_keys:
@@ -1162,16 +1164,18 @@ for k in lock_keys:
         if mm and HANGUL.search(mm.group(1)):
             lock_bad.append((k, L))
 check('V160_T 잠금 화면 키 비한국어 6개 국어 한국어 0건', not lock_bad, str(lock_bad[:3]))
-check('V160_T v212LockPinLink ko = 비밀번호', "v212LockPinLink:{ko:'비밀번호'" in V160_DICT)
+check('V160_T v212LockPinLink ko = 비밀번호 열기 · en = Unlock with Password (v216)',
+      "v212LockPinLink:{ko:'비밀번호 열기', en:'Unlock with Password'" in V160_DICT)
 check('js v212LockShowPin — PIN 칸 보이고 · 비밀번호 글자 숨기고 · 입력칸 포커스',
       'function v212LockShowPin(){' in html
       and "pb.hidden = false" in func_src(html, 'v212LockShowPin')
       and "lnk.hidden = true" in func_src(html, 'v212LockShowPin')
       and 'pin.focus()' in func_src(html, 'v212LockShowPin'))
 GATE = func_src(html, 'v202LockGate')
-check('js v202LockGate — 열 때 PIN 칸 숨김 · 비밀번호 글자 보임 · 지문 버튼/안내는 앱에서만',
+check('js v202LockGate — 열 때 PIN 칸 숨김 · 비밀번호 열기 글씨 보임 · 잠금이면 지문·얼굴 인증을 바로 호출(v216)',
       "pb.hidden = true" in GATE and "lnk.hidden = false" in GATE and 'canBio' in GATE
-      and "bio.hidden = !canBio" in GATE and "bnote.hidden = !canBio" in GATE)
+      and "bio.hidden = true" in GATE and "bnote.hidden = true" in GATE
+      and 'if(canBio){ try{ v202LockBio(); }catch(eAuto){} }' in GATE)
 check('js v202LockFail(지문 실패 포함) → PIN 칸을 보여 주고 안내', 'v212LockShowPin()' in func_src(html, 'v202LockFail'))
 check('js v202LockBio 웹 폴백 → PIN 칸 보여 주기', 'v212LockShowPin()' in func_src(html, 'v202LockBio'))
 check('js #vaultLockPinLink 클릭 → v212LockShowPin · i18n 라벨 txt 배선',
@@ -1236,12 +1240,12 @@ check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모
 check('mk #v210AiFooter — 브랜드(🐝 Travel Voice) + 문구 + 링크 + 버전 표기 4줄 (v214)',
       'id="v210AiFooter"' in AIFOOT
       and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
-      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.15<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.16<' in AIFOOT
       and 'class="footline"' in AIFOOT and 'class="footlinks"' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer'))
-check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.15',
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.16',
       'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
-      and 'class="footver">June bee Version 1.0.15<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.16<' in MAINFOOT
       and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
 check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',

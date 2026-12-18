@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 215 / versionName 1.0.15 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 216 / versionName 1.0.16 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 215', vc is not None and int(vc.group(1)) == 215, vc.group(1) if vc else '')
-check('gradle versionName 1.0.15', vn is not None and vn.group(1) == '1.0.15', vn.group(1) if vn else '')
-check('푸터 1.0.15', '<div class="footver">June bee Version 1.0.15</div>' in html)
-check('여행비서 버전 표기 1.0.15', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.15<', html) is not None)
-check('appVersion 7개 국어 = 1.0.15',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.15'[^}]*es:'June bee Version 1\.0\.15'\}", html) is not None)
-check('1.0.15 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.15') == 9, str(html.count('1.0.15')))
+check('gradle versionCode 216', vc is not None and int(vc.group(1)) == 216, vc.group(1) if vc else '')
+check('gradle versionName 1.0.16', vn is not None and vn.group(1) == '1.0.16', vn.group(1) if vn else '')
+check('푸터 1.0.16', '<div class="footver">June bee Version 1.0.16</div>' in html)
+check('여행비서 버전 표기 1.0.16', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.16<', html) is not None)
+check('appVersion 7개 국어 = 1.0.16',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.16'[^}]*es:'June bee Version 1\.0\.16'\}", html) is not None)
+check('1.0.16 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.16') == 9, str(html.count('1.0.16')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -74,7 +74,9 @@ check('v215 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not ba
 check('v215 공지 맨 위(v214 카드보다 앞) · 한국어 안내에 부채꼴·SOS·라이브 HUD',
       html.find('✨ June bee v215 ') < html.find('✨ June bee v214 ')
       and len(cards) == 7 and '부채꼴' in cards[0] and 'SOS' in cards[0] and 'HUD' in cards[0])
-check('v215 공지가 각 언어 noticeBody 맨 앞', all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v215 " % lg) in html for lg in ['ko'] + NONKO))
+check('v215 공지가 각 언어 noticeBody 에 있음 (v216 카드 바로 뒤 · v214 앞)',
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v216 " % lg) in html for lg in ['ko'] + NONKO)
+      and html.count('✨ June bee v215 ') == 7 and html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ') < html.find('✨ June bee v214 '))
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
@@ -94,11 +96,14 @@ print('\n[② 부채꼴 퀵 메뉴 — CSS · HTML · 6개 구성]')
 css = html[:html.find('</style>')]
 v215css = cut('/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴', '/* ==== /v215 ==== */', css)
 check('v215 CSS 블록 존재', len(v215css) > 2500, str(len(v215css)))
-check('부채꼴 부드러운 곡선 cubic-bezier(.22,.72,.2,1) · .38s', 'cubic-bezier(.22,.72,.2,1)' in v215css
-      and 'transition:transform .38s cubic-bezier(.22,.72,.2,1)' in v215css)
-check('부채꼴 아이템 원형 66px + 스태거(--i * 26ms) + 허브에서 펼쳐짐(--dx/--dy)', '.v215fanItem{position:absolute' in v215css
+check('부채꼴 부드러운 곡선 cubic-bezier(.22,.72,.2,1) · v216 부채 펴기 .30s', 'cubic-bezier(.22,.72,.2,1)' in v215css
+      and 'transition:transform .30s cubic-bezier(.22,.72,.2,1)' in v215css)
+check('부채꼴 아이템 원형 66px + 스태거 80ms + 허브 중심 transform-origin(--dx/--dy) + 앞 아이콘 각도(--da) + 첫 아이콘 v216fanFirst',
+      '.v215fanItem{position:absolute' in v215css
       and 'width:66px;height:66px' in v215css and 'border-radius:999px' in v215css
-      and 'transition-delay:calc(var(--i,0) * 26ms)' in v215css and 'var(--dx,0px)' in v215css)
+      and 'transition-delay:calc(var(--i,0) * 80ms)' in v215css and 'var(--dx,0px)' in v215css
+      and 'transform-origin:var(--dx,0px) var(--dy,0px)' in v215css and 'rotate(var(--da,0deg))' in v215css
+      and '.v215fanItem.v216fanFirst' in v215css)
 check('부채꼴 배경 마스크 · 좁은 폰(≤360px) 60px · 감속 모션 배려', '#v215FanMask{' in v215css
       and '@media (max-width:360px){' in v215css and 'prefers-reduced-motion:reduce' in v215css)
 check('HTML — #v215Fan(마스크·허브·아이템) · #v215Tool(제목·스크롤·닫기)', 'id="v215Fan"' in html and 'id="v215FanMask"' in html
@@ -571,6 +576,7 @@ __out.wxPlugHtml = __els['v215WxAdvice'].innerHTML;
 /* ㉒ 부채꼴 밖 액션 — 주변 맛집 · 수다방 · 지출 합산 · 택시 · 미슐랭(지도 검색) */
 window.jb215.run('restNearby'); window.jb215.run('reviews'); window.jb215.run('ledger'); window.jb215.run('taxi');
 window.jb215.run('michelin');
+__out.michelinTool = window.jb215.toolCur();
 __out.actions = __calls2.slice();
 __out.openedMap = __opened.length ? __opened[__opened.length - 1] : '';
 JSON.stringify(__out);
@@ -637,8 +643,8 @@ check('quickjs: ☀️ 자외선·미세먼지 — 자외선 지수 7 (높음) �
 check('quickjs: ☔ 주간 비 예보 — 화요일 강수확률 80% · 5.2mm (비 오는 날만)', '화요일' in rn and '80%' in rn and '5.2mm' in rn and rn.count('요일') == 1, rn[:70])
 check('quickjs: ⚡ 전압·콘센트 — 태국 220V·50Hz·A/B/C/O 그대로 꽂기', '220V' in pl and '그대로 꽂아도 돼요' in pl, pl[:60])
 acts = o.get('actions') or []
-check('quickjs: 액션 — 주변 맛집(places:food) · 수다방(chat) · 지출 합산(ledger) · 택시(taxi) · 미슐랭(구글 지도 검색)',
-      'places:food' in acts and 'chat' in acts and 'ledger' in acts and 'taxi' in acts and 'google.com/maps/search/michelin%20restaurant' in (o.get('openedMap') or ''), str(acts) + ' ' + str(o.get('openedMap'))[:60])
+check('quickjs: 액션 — 주변 맛집(places:food) · 수다방(chat) · 지출 합산(ledger) · 택시(taxi) · 미슐랭(v216 앱 안 카드 도구)',
+      'places:food' in acts and 'chat' in acts and 'ledger' in acts and 'taxi' in acts and o.get('michelinTool') == 'michelin', str(acts) + ' ' + str(o.get('michelinTool')))
 
 o2 = run_v215({'jb215_sos_v1': json.dumps({'contacts': '+82 10-5555-6666', 'msg': '저장된 문구', 'custom': True, 'updatedAt': 1}, ensure_ascii=False)})
 check('quickjs: 저장된 비상연락처·사용자 문구를 다시 읽어 🆘 꾹에 사용', o2.get('emergInitContacts') == '+82 10-5555-6666' and o2.get('emergInitMsg') == '저장된 문구' and o2.get('emergInitCustom') is True, str(o2.get('emergInitContacts')))
