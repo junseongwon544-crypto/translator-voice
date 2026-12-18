@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 230 / versionName 1.0.30 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 231 / versionName 1.0.31 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
-check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
-check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
-check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
-check('appVersion 7개 국어 = 1.0.30',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.30'[^}]*es:'June bee Version 1\.0\.30'\}", html) is not None)
-check('1.0.30 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.30') == 9, str(html.count('1.0.30')))
+check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
+check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
+check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
+check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
+check('appVersion 7개 국어 = 1.0.31',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.31'[^}]*es:'June bee Version 1\.0\.31'\}", html) is not None)
+check('1.0.31 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.31') == 9, str(html.count('1.0.31')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -374,8 +374,14 @@ __out.shopHasProduct = ch.indexOf('보조배터리 10000mAh') >= 0;
 __out.shopHasOrig = ch.indexOf('350 THB') >= 0;
 __out.shopHasConv = ch.indexOf('13,300 KRW') >= 0 && ch.indexOf('유저 통화 환산') >= 0;
 __out.shopBadgeGreen = ch.indexOf('🟢 온라인보다 저렴·괜찮음') >= 0 && ch.indexOf('v217badge-green') >= 0;
-__out.shopLinkBtnOnly = ch.indexOf('링크 열기') >= 0 && ch.indexOf('v217mall') < 0 && ch.indexOf('msearch.shopping.naver.com') < 0 && ch.indexOf('v217links') < 0;
-/* 링크 열기 탭 → 네이버 쇼핑·쿠팡 검색 링크 펼침 */
+/* v231: 🛍️ AI 쇼핑은 링크가 기본 펼침(linksOpen=true) */
+__out.shopLinkBtnOnly = ch.indexOf('링크 열기') >= 0 && ch.indexOf('aria-expanded="true"') >= 0 && ch.indexOf('v217mall') >= 0
+  && ch.indexOf('msearch.shopping.naver.com') >= 0 && ch.indexOf('v217links') >= 0;
+/* 링크 열기 탭 → 접힘 */
+J217.liveCardClick({ target:{ getAttribute:function(k){ return k === 'data-v217-act' ? 'links' : null; } } });
+var chClosed = __els['v217LiveCard'].innerHTML;
+__out.shopClosedOnce = chClosed.indexOf('v217mall') < 0 && chClosed.indexOf('aria-expanded="false"') >= 0;
+/* 다시 탭 → 펼침 (네이버 쇼핑·쿠팡 검색 링크) */
 J217.liveCardClick({ target:{ getAttribute:function(k){ return k === 'data-v217-act' ? 'links' : null; } } });
 var ch2 = __els['v217LiveCard'].innerHTML;
 __out.linksKo = ch2.indexOf('네이버 쇼핑') >= 0 && ch2.indexOf('쿠팡') >= 0
@@ -403,8 +409,8 @@ J217.liveTake(SHOP, 'x');
 var che = __els['v217LiveCard'].innerHTML;
 __out.enHasUsd = che.indexOf('9.5 USD') >= 0 && che.indexOf('In your currency') >= 0 && che.indexOf('Open links') >= 0 && che.indexOf('🔴') < 0 && che.indexOf('🟢 Cheaper than online') >= 0;
 __out.enNoHangul = !/[\uac00-\ud7af]/.test(che.replace(/보조배터리 10000mAh/g, ''));
-J217.liveCardClick({ target:{ getAttribute:function(k){ return k === 'data-v217-act' ? 'links' : null; } } });
-var che2 = __els['v217LiveCard'].innerHTML;
+/* v231: shop 기본 펼침이라 바로 enLinks 가 보인다 (탭하면 접힘) */
+var che2 = che;
 __out.enLinks = che2.indexOf('https://www.amazon.com/s?k=') >= 0 && che2.indexOf('https://www.google.com/search?tbm=shop&amp;q=') >= 0;
 uiLang = 'ja'; J217.liveTake(SHOP, 'x'); __out.jaConv = __els['v217LiveCard'].innerHTML.indexOf('1,430 JPY') >= 0;
 uiLang = 'zh'; J217.liveTake(SHOP, 'x'); __out.zhConv = __els['v217LiveCard'].innerHTML.indexOf('68.21 CNY') >= 0;
@@ -454,10 +460,12 @@ __cc = 'TH';
 var r3 = J217.liveTake('가격표가 잘 안 보여요', '가격표가 잘 안 보여요');
 __out.pricePlainText = r3 && r3.text;
 __out.pricePlainTax = __els['v217LiveCard'].innerHTML.indexOf('2,000 THB') >= 0 && __els['v217LiveCard'].innerHTML.indexOf('v217badge') < 0;
-/* AI 가 JSON 이 아닌 쇼핑 답 → 카드 없음 */
+/* v231: AI 가 JSON 이 아닌 쇼핑 답 → 설명에서 상품명을 뽑아 폴백 카드+링크 (카드가 사라지지 않는다) */
 J215.liveMode('shop');
 J217.liveTake('그냥 평범한 답', '그냥 평범한 답');
-__out.shopPlainNoCard = __els['v217LiveCard'].hidden === true;
+var cplain = __els['v217LiveCard'].innerHTML;
+__out.shopPlainNoCard = __els['v217LiveCard'].hidden === false && cplain.indexOf('그냥 평범한 답') >= 0 && cplain.indexOf('v217mall') >= 0
+  && cplain.indexOf('aria-expanded="true"') >= 0;
 /* 모드 바꾸면 카드 정리 (v227: 💊 약국 모드는 쇼핑·가격 카드를 지우고 🛡️ 여행자 보험 카드만 보여 준다) */
 J215.liveMode('price'); J217.liveTake(PRICE, 'x');
 J215.liveMode('pharm');
@@ -571,10 +579,10 @@ check('quickjs: 🛍️ AI 쇼핑 JSON → text 반환 · 카드 표시 · 제�
       o.get('shopText') == '가성비가 좋은 보조배터리예요.' and o.get('shopCardHidden') is False and o.get('shopHasProduct') is True
       and o.get('shopHasOrig') is True and o.get('shopHasConv') is True and o.get('shopBadgeGreen') is True,
       str([o.get('shopText'), o.get('shopHasConv'), o.get('shopBadgeGreen')]))
-check('quickjs: 처음엔 신호등 옆 투명 「링크 열기」 글씨만 (검색 링크는 숨김 — 네이버·쿠팡 URL 없음)',
+check('quickjs: v231 — 🛍️ AI 쇼핑은 링크가 기본 펼침(aria-expanded=true) · 네이버·쿠팡 URL 보임',
       o.get('shopLinkBtnOnly') is True)
-check('quickjs: 「링크 열기」 탭 → ko 네이버 쇼핑+쿠팡 최저가 검색 링크 펼침(검색어 인코딩) · 링크 탭 → AND.openExternalUrl · 다시 탭 → 접힘',
-      o.get('linksKo') is True and o.get('urlOpened') == 'https://m.coupang.com/nm/search?q=x' and o.get('linksClosed') is True,
+check('quickjs: 「링크 열기」 탭 → 접힘 · 다시 탭 → ko 네이버 쇼핑+쿠팡 최저가 검색 링크 펼침(검색어 인코딩) · 링크 탭 → AND.openExternalUrl · 다시 탭 → 접힘',
+      o.get('shopClosedOnce') is True and o.get('linksKo') is True and o.get('urlOpened') == 'https://m.coupang.com/nm/search?q=x' and o.get('linksClosed') is True,
       str([o.get('linksKo'), o.get('linksClosed')]))
 check('quickjs: 신호등 판정 정규화 — red/expens → red · yellow/normal → yellow · green/cheap → green',
       o.get('vRed') == ['red', 'red'] and o.get('vYellow') == ['yellow', 'yellow'] and o.get('vGreen') == ['green', 'green'],
@@ -618,7 +626,7 @@ check('quickjs: KRW → 한국 15,000 KRW·ICN T1·CubeRefund / SGD → SIN / TW
       str([o.get('priceKrw'), o.get('priceSgd'), o.get('priceTwd'), o.get('priceGbp')]))
 check('quickjs: 가격표 통화가 없으면 현재 국가(태국) 기준으로 택스 리펀드 카드 · JSON 아니어도 안내 · 신호등 없음',
       o.get('pricePlainText') == '가격표가 잘 안 보여요' and o.get('pricePlainTax') is True)
-check('quickjs: 쇼핑 평문 답 → 카드 없음 · 모드 바꾸면 카드 정리 · v227 💊 약국 모드 = 🛡️ 여행자 보험 카드',
+check('quickjs: v231 — 쇼핑 평문 답도 설명 속 상품명으로 폴백 카드+링크 · 모드 바꾸면 카드 정리 · v227 💊 약국 모드 = 🛡️ 여행자 보험 카드',
       o.get('shopPlainNoCard') is True and o.get('switchClears') is True and o.get('pharmInsCard') is True,
       str([o.get('shopPlainNoCard'), o.get('switchClears'), o.get('pharmInsCard')]))
 check('quickjs: 💳 교통카드·패스 팁 — 제목 · 나라 칩 4개(TH/JP/KR/GL) · 현재 국가(JP) 자동 선택 · 모바일 Suica·PayPay·Google Maps·일본 팁',

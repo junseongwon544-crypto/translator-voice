@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 230 / versionName 1.0.30 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 231 / versionName 1.0.31 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -103,13 +103,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
-check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
-check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
-check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
-check('appVersion 7개 국어 = 1.0.30 · 1.0.30 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.30'[^}]*es:'June bee Version 1\.0\.30'\}", html) is not None
-      and html.count('1.0.30') == 9, str(html.count('1.0.30')))
+check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
+check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
+check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
+check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
+check('appVersion 7개 국어 = 1.0.31 · 1.0.31 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.31'[^}]*es:'June bee Version 1\.0\.31'\}", html) is not None
+      and html.count('1.0.31') == 9, str(html.count('1.0.31')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -117,7 +117,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v229 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v229 공지가 각 언어 맨 위(v228 카드보다 앞)',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v228 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v230 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v231 " % lg) in html for lg in LANGS))
 check('v229 한국어 공지 — 배달 앱·택배·AI 여행 코스·점심/저녁 맛집 2~3곳·택시·대중교통·전통시장·나이트 마켓·라운지·주변 맛집 정리',
       len(cards) == 7 and all(k in cards[0] for k in ['현지 배달 앱', '현지 택배', 'AI 여행 코스', '점심 맛집', '저녁 맛집', '택시', '대중교통',
                                                      '전통시장', '나이트 마켓', '공항 라운지', '주변 맛집']),
@@ -143,9 +143,9 @@ fans = cut('  var V215_FANS = [', '  var V215_WX_FAN', html)
 rest_fan = cut("{ id:'v205RestFolder'", "{ id:'v205PrepFolder'", fans)
 prep_fan = cut("{ id:'v205PrepFolder'", "{ id:'v210AirFolder'", fans)
 air_fan = cut("{ id:'v210AirFolder'", "{ id:'aiLiveBtn'", fans)
-check('🍽️ 레스토랑 부채꼴 마지막에 delivery(🛵, q_delivery)',
+check('🍽️ 레스토랑 부채꼴 맨 첫 번째(index 0)에 delivery(🛵, q_delivery) — v231',
       "{ id:'delivery', ico:'🛵', k:'q_delivery' }" in rest_fan
-      and rest_fan.find("id:'ledger'") < rest_fan.find("id:'delivery'"))
+      and rest_fan.find("id:'delivery'") < rest_fan.find("id:'restNearby'"))
 check('🧳 여행 준비 부채꼴에 parcel(📦, q_parcel) · course(🗺️, q_course) — hotelTop5 뒤',
       "{ id:'parcel', ico:'📦', k:'q_parcel' }" in prep_fan and "{ id:'course', ico:'🗺️', k:'q_course' }" in prep_fan
       and prep_fan.find("id:'hotelTop5'") < prep_fan.find("id:'parcel'") < prep_fan.find("id:'course'"))
@@ -198,13 +198,13 @@ check('v215HtmlDelivery — 오늘의 숙소 주소 카드 · 나라 칩(data-v2
       and "v215T('v227OpenApp')" in func_src(html, 'v215HtmlDelivery') and "v215T('v227PlayStore')" in func_src(html, 'v215HtmlDelivery'))
 
 PRC = cut('  var V229_PARCEL_APPS = {', '  function v215HtmlParcel()', html)
-need_prc = [('KR', 'com.cjlogistics.mobile'), ('KR', 'kr.go.epost.app'), ('KR', 'com.hanjin.app'), ('KR', 'com.kakao.taxi'),
-            ('JP', 'jp.co.kuronekoyamato.kuroneko_members'),
-            ('TH', 'com.grabtaxi.passenger'), ('TH', 'hk.easyvan.app.client'), ('TH', 'com.kerryexpress.th'),
-            ('TH', 'com.flashexpress.th'),
-            ('VN', 'com.viettel.viettelpost'), ('VN', 'vn.ghtk.app'),
-            ('US', 'com.ups.mobile.android'), ('US', 'com.fedex.ida.android'),
-            ('EU', 'com.dhl.exp.dhlmobile'), ('CN', 'com.sf.activity')]
+need_prc = [('KR', 'com.cjkoreaexpress'), ('KR', 'kr.go.epost.app.findZip'), ('KR', 'com.hanjintransportation.oneclick'), ('KR', 'com.kakao.taxi'),
+            ('JP', 'jp.co.kuronekoyamato.KuronekoyamatoOfficialApp'),
+            ('TH', 'com.grabtaxi.passenger'), ('TH', 'hk.easyvan.app.client'), ('TH', 'kerry.express.th.mobile.tracking'),
+            ('TH', 'com.flashexpress.express'),
+            ('VN', 'com.viettel.ViettelPost'), ('VN', 'vn.giaohangtietkiem.ghtk_pro'),
+            ('US', 'com.ups.mobile.android'), ('US', 'com.fedex.ida.android'), ('US', 'com.usps.app'),
+            ('EU', 'com.dhl.exp.dhlmobile'), ('CN', 'com.sf.iapp')]
 missp = [pk for cc, pk in need_prc if pk not in PRC]
 check('V229_PARCEL_APPS — 한국·일본·태국·베트남·대만·미국·유럽·동남아·중국 패키지명 (브리프 15개) 모두 포함', not missp, str(missp[:5]))
 check('V229_PARCEL_ORDER 13개국 · GPS 현재 국가 기본 · 택배/빠른배송 앱 + track(배송조회/예약 웹)',
@@ -425,11 +425,11 @@ __out.dlvTh = h2.indexOf('GrabFood') >= 0 && h2.indexOf('com.linecorp.linemanth'
 window.jb215.toolOpen('parcel');
 var p1 = __els['v215ToolScroll'].innerHTML;
 __out.parJp = p1.indexOf('Yamato') >= 0 && p1.indexOf('Sagawa') >= 0 && p1.indexOf('Japan Post') >= 0
-  && p1.indexOf('jp.co.kuronekoyamato.kuroneko_members') >= 0 && p1.indexOf('data-v215-act="app"') >= 0 && p1.indexOf('toi.kuronekoyamato') >= 0;
+  && p1.indexOf('jp.co.kuronekoyamato.KuronekoyamatoOfficialApp') >= 0 && p1.indexOf('data-v215-act="app"') >= 0 && p1.indexOf('toi.kuronekoyamato') >= 0;
 __out.parPkg = p1.indexOf('play.google.com/store/apps/details?id=jp.jppost.pfapp') >= 0;
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v229-parcc' ? 'KR' : null; } } });
 var p2 = __els['v215ToolScroll'].innerHTML;
-__out.parKr = p2.indexOf('CJ대한통운') >= 0 && p2.indexOf('com.cjlogistics.mobile') >= 0 && p2.indexOf('kr.go.epost.app') >= 0 && p2.indexOf('com.kakao.taxi') >= 0 && p2.indexOf('cjlogistics.com/ko/tool/parcel/tracking') >= 0;
+__out.parKr = p2.indexOf('CJ대한통운') >= 0 && p2.indexOf('com.cjkoreaexpress') >= 0 && p2.indexOf('kr.go.epost.app.findZip') >= 0 && p2.indexOf('com.hanjintransportation.oneclick') >= 0 && p2.indexOf('com.kakao.taxi') >= 0 && p2.indexOf('cjlogistics.com/ko/tool/parcel/tracking') >= 0;
 window.jb215.toolOpen('lounge');
 var l1 = __els['v215ToolScroll'].innerHTML;
 __out.lounge = l1.indexOf('하나 트래블로그') >= 0 && l1.indexOf('더 라운지') >= 0 && l1.indexOf('com.ebridge.thelounge') >= 0 && l1.indexOf('com.prioritypass3') >= 0
@@ -507,10 +507,10 @@ check('quickjs: 🛋️ 공항 라운지 — 무료 카드 꿀팁 · 출발 2~3�
 check('quickjs: 🗺️ 코스 뷰 — 입력칸·일정/스타일 칩·음성 입력 · 저장된 항공편(LJ001)·숙소(시암 호텔) 자동 표시', o.get('course0') is True)
 check('quickjs: 칩 선택(3박4일·힐링·마사지·맛집·야시장) → 완성 멘트 "BKK 3박 4일, 힐링·마사지, 맛집·야시장 위주로 …" 자동 입력 · 선택 칩 on', o.get('composedInHtml') is True and o.get('durOn') is True and o.get('styOn') is True and (o.get('composed') or '').startswith('방콕 3박 4일, 힐링·마사지, 맛집·야시장 위주로'), str(o.get('composed'))[:60])
 check('quickjs: 코스 짜기 → 1일차 카드 · 5슬롯(오전·점심 맛집·오후·저녁 맛집·밤) · 점심·저녁 맛집 2곳씩 옵션(대표 메뉴·팁·시각 12:00~13:30)', o.get('courseResult') is True and o.get('courseId') == '방콕 힐링 여행', str(o.get('courseId')))
-check('quickjs: 하루 전체 동선 — 다중 경유지 URL(origin·destination·waypoints) · 확정 전에는 점심·저녁 옵션 4곳만 🚕 택시 버튼', o.get('dayMap') is True and o.get('beforeConfirm') is True and o.get('mealOptBtns') == 4, '%s %s' % (o.get('dayMap'), o.get('mealOptBtns')))
+check('quickjs: 하루 전체 동선 — 다중 경유지 URL(origin·destination·waypoints) · 확정 전에는 이동 바 5 + 점심·저녁 옵션 4 + 숙소 복귀 1 = 🚕 택시 10개', o.get('dayMap') is True and o.get('beforeConfirm') is True and o.get('mealOptBtns') == 10, '%s %s' % (o.get('dayMap'), o.get('mealOptBtns')))
 check('quickjs: localStorage jb229_course_v1 저장', (o.get('savedLS') or 0) > 100 and (o.get('lsObj') or {}).get('title') == '방콕 힐링 여행', str(o.get('savedLS')))
-check('quickjs: ✅ 확정 → 확정 배지 · 장소마다 🚕 택시 · 🚇 대중교통(travelmode=transit) · 🗺️ 지도 (택시 버튼 7개, 대중교통 7개)',
-      o.get('afterConfirm') is True and o.get('taxiCount') == 7 and o.get('transitCount') == 7, '%s/%s' % (o.get('taxiCount'), o.get('transitCount')))
+check('quickjs: ✅ 확정 → 확정 배지 · 장소마다 🚕 택시 · 🚇 대중교통(travelmode=transit) · 🗺️ 지도 (v231 이동 바·복귀 포함 택시 13개, 대중교통 13개)',
+      o.get('afterConfirm') is True and o.get('taxiCount') == 13 and o.get('transitCount') == 13, '%s/%s' % (o.get('taxiCount'), o.get('transitCount')))
 check('quickjs: 🚕 택시 — 목적지 자동 복사 · "📋 목적지가 복사됐어요" 토스트 · v215ToolClose → taxiOpen() → v193TaxiApply({왓 아룬, 158 Wang Doem Rd})',
       o.get('taxiOpened') == 1 and isinstance(o.get('taxiApplied'), dict) and o.get('taxiApplied', {}).get('name') == '왓 아룬'
       and o.get('taxiApplied', {}).get('addr') == '158 Wang Doem Rd' and o.get('toastCopied') is True
@@ -568,10 +568,11 @@ o4 = json.loads(ctx.eval(S3b))
 o.update(o4)
 check('quickjs: 🔁 추가 요청 다시 짜기 → 이전 코스 + 요청 반영한 새 코스로 교체 · 확정 해제', o3.get('rev') is True and o.get('revised') is True and o.get('confirmReset') is True)
 check('quickjs: 파서 — 슬롯 순서 정렬(morning→lunch→dinner) · lunch 옵션 3곳 · JSON 아님 null', o.get('parsedOrder') == 'morning,lunch,dinner' and o.get('parsedOpts') == 3 and o.get('parsedBad') is None, str(o.get('parsedOrder')) + ' raw=' + str(o.get('parsedRaw'))[:80])
-check('quickjs: 지도 URL — search?api=1&query= · 대중교통 URL — dir + origin + destination + travelmode=transit · 하루 동선 — waypoints=B',
+check('quickjs: 지도 URL — search?api=1&query= · 대중교통 URL — dir + origin + destination + travelmode=transit · 하루 동선 — v231 저장 숙소가 origin·destination, 장소 A·B·C 가 waypoints',
       str(o.get('mapUrl') or '').startswith('https://www.google.com/maps/search/?api=1&query=')
       and 'origin=' in (o.get('transitUrl') or '') and 'travelmode=transit' in (o.get('transitUrl') or '')
-      and 'waypoints=B' in (o.get('dayUrl') or ''), str(o.get('dayUrl'))[:90])
+      and ('waypoints=' in (o.get('dayUrl') or '')) and ('A%20%EB%B0%A9%EC%BD%95%7CB' in (o.get('dayUrl') or ''))
+      and (o.get('dayUrl') or '').count('123%20Sukhumvit%20Rd') >= 2, str(o.get('dayUrl'))[:120])
 L7 = o.get('lang7') or {}
 check('quickjs: 7개 국어 완성 멘트 — 각 언어 일정+스타일 문장 (ko 3박 4일 / en 3 nights 4 days / ja 3泊4日 / zh 3晚4天 / th 3 คืน 4 วัน / vi 3 đêm 4 ngày / es 3 noches 4 días)',
       all(any(k in (L7.get(lg) or '') for k in ks) for lg, ks in [

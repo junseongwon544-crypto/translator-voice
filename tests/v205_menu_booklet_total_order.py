@@ -133,12 +133,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
-check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
-check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
-check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
-check('appVersion 7개 국어 = 1.0.30', len(re.findall(r"appVersion:\{[^}]*1\.0\.30[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.30" in html) for _ in [0]))
+check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
+check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
+check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
+check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
+check('appVersion 7개 국어 = 1.0.31', len(re.findall(r"appVersion:\{[^}]*1\.0\.31[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.31" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
@@ -242,7 +242,7 @@ check('CSS: 기본은 2개(폭 0 상자) · 펼치면 한 줄 · 아이콘 27px 
       and 'font-size:0 !important' in html and '#v210HubMore > button .v205bico{display:block;font-size:26px' in html)
 check('JS: v205BottomRowPaint — 아이콘만 다시 칠하고 title/aria-label 유지 · v205ApplyLang 에서 호출',
       'function v205BottomRowPaint(){' in V205_JS and 'v205BottomRowPaint();' in func_src(V205_JS, 'v205ApplyLang')
-      and "['hubWeatherBtn', '🌤️'], ['hubTipBtn', '💵'], ['hubChatBtn', '💬'], ['aiSosBtn', '🆘']" in V205_JS)
+      and "['hubWeatherBtn', '🌤️'], ['hubTipBtn', '💵'], ['hubChatBtn', '✉️'], ['aiSosBtn', '🆘']" in V205_JS)
 
 # ======================================================================
 # ④ 책자형 메뉴주문 — 여러 장 페이지 · 상태 유지 · TTS/영수증찍기 삭제

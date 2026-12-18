@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 230 / versionName 1.0.30 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 231 / versionName 1.0.31 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 230', vc is not None and int(vc.group(1)) == 230, vc.group(1) if vc else '')
-check('gradle versionName 1.0.30', vn is not None and vn.group(1) == '1.0.30', vn.group(1) if vn else '')
-check('푸터 1.0.30', '<div class="footver">June bee Version 1.0.30</div>' in html)
-check('여행비서 버전 표기 1.0.30', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.30<', html) is not None)
-check('appVersion 7개 국어 = 1.0.30',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.30'[^}]*es:'June bee Version 1\.0\.30'\}", html) is not None)
-check('1.0.30 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.30') == 9, str(html.count('1.0.30')))
+check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
+check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
+check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
+check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
+check('appVersion 7개 국어 = 1.0.31',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.31'[^}]*es:'June bee Version 1\.0\.31'\}", html) is not None)
+check('1.0.31 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.31') == 9, str(html.count('1.0.31')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -127,7 +127,7 @@ def items_of(key):
 
 
 exp = {
-    'rest': ['restNearby', 'michelin', 'reviews', 'ledger', 'delivery'],   # v229: 🛵 현지 배달 앱
+    'rest': ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger'],   # v231: 🛵 현지 배달 앱을 맨 첫 번째로
     'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course'],   # v229: 📦 현지 택배·퀵 · 🗺️ AI 여행 코스
     'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge'],   # v229: 🛋️ 공항 라운지
     'live': ['aiShop', 'aiPharm', 'aiPrice', 'ytStudy', 'allergyScan'],
@@ -363,6 +363,7 @@ function v163WxDowName(d){ return ['일','월','화','수','목','금','토'][d]
 function v163T(k, d){ return d; }
 function v169PlacesOpen(k){ __calls2.push('places:'+k); return true; }
 function v163Chat(l){ __calls2.push('chat'); return true; }
+function v231ContactMail(){ __calls2.push('mail'); return true; }
 function jbTripOpen(){ __calls2.push('ledger'); return true; }
 function taxiOpen(cc){ __calls2.push('taxi'); return true; }
 function v163Open(u){ __opened.push(u); return true; }
@@ -406,7 +407,7 @@ var r0 = __rect('v205RestFolder');
 __pd('v205RestFolder', r0.left + 48, r0.top + 55);
 __runTimers(350, 350);
 __out.fanOpened = __fanOn();
-__out.fanItemsRest = ['restNearby','michelin','reviews','ledger','delivery'].map(__fanCount);
+__out.fanItemsRest = ['delivery','restNearby','michelin','reviews','ledger'].map(__fanCount);
 __out.fanHub = __els['v215FanHub'].textContent;
 __out.fanLabelsRest = __els['v215FanItems'].innerHTML.indexOf('주변 맛집') >= 0 && __els['v215FanItems'].innerHTML.indexOf('지출 합산') >= 0;
 __out.vibOnFan = __vib.length;
@@ -649,7 +650,7 @@ check('quickjs: ☔ 주간 비 예보 — 화요일 강수확률 80% · 5.2mm (�
 check('quickjs: ⚡ 전압·콘센트 — 태국 220V·50Hz·A/B/C/O 그대로 꽂기', '220V' in pl and '그대로 꽂아도 돼요' in pl, pl[:60])
 acts = o.get('actions') or []
 check('quickjs: 액션 — 주변 맛집(places:food) · 수다방(chat) · 지출 합산(ledger) · 택시(taxi) · 미슐랭(v216 앱 안 카드 도구)',
-      'places:food' in acts and 'chat' in acts and 'ledger' in acts and 'taxi' in acts and o.get('michelinTool') == 'michelin', str(acts) + ' ' + str(o.get('michelinTool')))
+      'places:food' in acts and 'mail' in acts and 'ledger' in acts and 'taxi' in acts and o.get('michelinTool') == 'michelin', str(acts) + ' ' + str(o.get('michelinTool')))
 
 o2 = run_v215({'jb215_sos_v1': json.dumps({'contacts': '+82 10-5555-6666', 'msg': '저장된 문구', 'custom': True, 'updatedAt': 1}, ensure_ascii=False)})
 check('quickjs: 저장된 비상연락처·사용자 문구를 다시 읽어 🆘 꾹에 사용', o2.get('emergInitContacts') == '+82 10-5555-6666' and o2.get('emergInitMsg') == '저장된 문구' and o2.get('emergInitCustom') is True, str(o2.get('emergInitContacts')))
