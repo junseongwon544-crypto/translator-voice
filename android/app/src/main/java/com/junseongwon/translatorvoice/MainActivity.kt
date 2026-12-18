@@ -3018,21 +3018,89 @@ class MainActivity : Activity() {
                 }
                 if (!can) Log.w(TAG, "외부 링크 resolveActivity null — 그래도 열어 본다: $u")
                 ui.post {
-                    try {
-                        startActivity(i)
-                    } catch (t: ActivityNotFoundException) {
-                        Log.w(TAG, "외부 링크를 열 앱이 없습니다 (${u}): ${t.message}")
-                        showOpenFailNotice()
-                        notifyWebOpenFailed(u.toString())
-                    } catch (t: Exception) {
-                        Log.w(TAG, "외부 링크 열기 실패 (${u}): ${t.message}")
-                        notifyWebOpenFailed(u.toString())
-                    }
+                    // v217 📱 설치된 앱 우선 연결 — 전용 앱이 있으면 앱으로 먼저, 없으면 기존 기본 브라우저로 폴백
+                    openWithInstalledAppFirst(u, i)
                 }
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "외부 링크 열기 예외: ${t.message}")
                 false
+            }
+        }
+
+        /** v217: 흔한 브라우저 앱 패키지인지 (API 24~29 에서 전용 앱을 고를 때 건너뛴다) */
+        private fun isBrowserPackage(pkg: String): Boolean {
+            val p = pkg.lowercase(Locale.ROOT)
+            if (p in setOf(
+                    "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary",
+                    "org.mozilla.firefox", "org.mozilla.firefox_beta", "com.microsoft.emmx",
+                    "com.opera.browser", "com.opera.mini.native", "com.brave.browser",
+                    "com.sec.android.app.sbrowser", "com.samsung.android.sbrowser", "com.android.browser",
+                    "com.duckduckgo.mobile.android", "com.vivaldi.browser", "com.yandex.browser",
+                    "com.kiwibrowser.browser", "com.ecosia.android", "com.google.android.googlequicksearchbox",
+                    "com.android.webview", "com.google.android.webview"
+                )) return true
+            return p.contains("browser") || p.contains("chrome") || p.contains("firefox") || p.contains("samsung.android.sbrowser")
+        }
+
+        /** v217: 기본 브라우저 패키지 (API 24~29 폴백 판별용) */
+        private fun defaultBrowserPackage(): String? {
+            return try {
+                val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                probe.resolveActivity(packageManager)?.packageName
+            } catch (e: Exception) { null }
+        }
+
+        /**
+         * v217 📱 설치된 앱 우선 연결 + 기본 브라우저 폴백.
+         *   http/https: API 30+ 는 FLAG_ACTIVITY_REQUIRE_NON_BROWSER 로 브라우저 외 전용 앱을 먼저 시도,
+         *   API 24~29 는 PackageManager 로 브라우저 외 처리 앱을 찾아 그 앱으로 먼저 실행한다.
+         *   전용 앱이 없거나 실패하면(ActivityNotFoundException) 기존 기본 브라우저 Intent(i)로 연다.
+         */
+        private fun openWithInstalledAppFirst(u: Uri, i: Intent) {
+            val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
+            if (scheme == "http" || scheme == "https") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    try {
+                        val appOnly = Intent(Intent.ACTION_VIEW, u)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+                        startActivity(appOnly)
+                        Log.i(TAG, "설치된 앱으로 열기(FLAG_ACTIVITY_REQUIRE_NON_BROWSER): $u")
+                        return
+                    } catch (t: ActivityNotFoundException) {
+                        Log.d(TAG, "전용 앱 없음 — 기본 브라우저로 폴백: $u")
+                    } catch (t: Exception) {
+                        Log.d(TAG, "전용 앱 실행 실패 — 기본 브라우저로 폴백: ${t.message}")
+                    }
+                } else {
+                    try {
+                        val defBrowser = defaultBrowserPackage()
+                        val cands = packageManager.queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY)
+                        for (ri in cands) {
+                            val pkg = ri.activityInfo?.packageName ?: continue
+                            if (pkg == defBrowser || isBrowserPackage(pkg)) continue
+                            val direct = Intent(Intent.ACTION_VIEW, u)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                .setPackage(pkg)
+                            startActivity(direct)
+                            Log.i(TAG, "설치된 전용 앱으로 열기: $pkg $u")
+                            return
+                        }
+                    } catch (t: Exception) {
+                        Log.d(TAG, "전용 앱 검색 실패 — 기본 브라우저로 폴백: ${t.message}")
+                    }
+                }
+            }
+            try {
+                startActivity(i)
+            } catch (t: ActivityNotFoundException) {
+                Log.w(TAG, "외부 링크를 열 앱이 없습니다 (${u}): ${t.message}")
+                showOpenFailNotice()
+                notifyWebOpenFailed(u.toString())
+            } catch (t: Exception) {
+                Log.w(TAG, "외부 링크 열기 실패 (${u}): ${t.message}")
+                notifyWebOpenFailed(u.toString())
             }
         }
 

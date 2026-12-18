@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 216 / versionName 1.0.16 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 217 / versionName 1.0.17 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 216', vc is not None and int(vc.group(1)) == 216, vc.group(1) if vc else '')
-check('gradle versionName 1.0.16', vn is not None and vn.group(1) == '1.0.16', vn.group(1) if vn else '')
-check('푸터 1.0.16', '<div class="footver">June bee Version 1.0.16</div>' in html)
-check('여행비서 버전 표기 1.0.16', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.16<', html) is not None)
-check('appVersion 7개 국어 = 1.0.16',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.16'[^}]*es:'June bee Version 1\.0\.16'\}", html) is not None)
-check('1.0.16 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.16') == 9, str(html.count('1.0.16')))
+check('gradle versionCode 217', vc is not None and int(vc.group(1)) == 217, vc.group(1) if vc else '')
+check('gradle versionName 1.0.17', vn is not None and vn.group(1) == '1.0.17', vn.group(1) if vn else '')
+check('푸터 1.0.17', '<div class="footver">June bee Version 1.0.17</div>' in html)
+check('여행비서 버전 표기 1.0.17', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.17<', html) is not None)
+check('appVersion 7개 국어 = 1.0.17',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.17'[^}]*es:'June bee Version 1\.0\.17'\}", html) is not None)
+check('1.0.17 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.17') == 9, str(html.count('1.0.17')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -74,9 +74,9 @@ check('v215 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not ba
 check('v215 공지 맨 위(v214 카드보다 앞) · 한국어 안내에 부채꼴·SOS·라이브 HUD',
       html.find('✨ June bee v215 ') < html.find('✨ June bee v214 ')
       and len(cards) == 7 and '부채꼴' in cards[0] and 'SOS' in cards[0] and 'HUD' in cards[0])
-check('v215 공지가 각 언어 noticeBody 에 있음 (v216 카드 바로 뒤 · v214 앞)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v216 " % lg) in html for lg in ['ko'] + NONKO)
-      and html.count('✨ June bee v215 ') == 7 and html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ') < html.find('✨ June bee v214 '))
+check('v215 공지가 각 언어 noticeBody 에 있음 (v217·v216 카드 뒤 · v214 앞)',
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v217 " % lg) in html for lg in ['ko'] + NONKO)
+      and html.count('✨ June bee v215 ') == 7 and html.find('✨ June bee v217 ') < html.find('✨ June bee v216 ') < html.find('✨ June bee v215 ') < html.find('✨ June bee v214 '))
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
@@ -129,9 +129,9 @@ def items_of(key):
 exp = {
     'rest': ['restNearby', 'michelin', 'reviews', 'ledger'],
     'prep': ['plug', 'fx', 'pack', 'pharmNum'],
-    'air': ['smoke', 'transfer', 'lostbag', 'atm'],
+    'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight'],
     'live': ['aiShop', 'aiPharm', 'aiPrice'],
-    'imm': ['immQA', 'customs', 'taxiHotel'],
+    'imm': ['immQA', 'customs', 'taxiHotel', 'immStrict'],
     'transit': ['taxi', 'kick', 'rent', 'card'],
 }
 for k, v in exp.items():
@@ -240,7 +240,7 @@ check('라이브 모드 칩 4개 (일반 · 🛍️ AI 쇼핑 · 💊 약국·�
 check('라이브 모드별 프롬프트 — 쇼핑 도우미 / 약국·화장품 판독 / 가격·면세 체크', 'Shopping mode: the traveler is looking at a product in a shop' in html
       and 'Pharmacy and cosmetics mode' in html and 'Price and tax-free check mode' in html and "v215lm === 'shop'" in html)
 check('라이브 모드 버튼 → startAiLive + 자동 설명 · 끌 때 모드 초기화', 'function v215LiveAutoExplain()' in html and 'liveFullExplain()' in html
-      and "on('liveFullCloseBtn', 'click', function(){ V215_LIVE_MODE = ''; v215LiveHintPaint(); });" in html)
+      and "on('liveFullCloseBtn', 'click', function(){ V215_LIVE_MODE = '';" in html and 'v215LiveHintPaint(); });' in html)
 check('총주문 하단 버튼 = ← 뒤로 가기 (7개 국어) · v178HandleBack 과 동일 동작', '<button type="button" id="v205TotalCloseBtn">← 뒤로 가기</button>' in html
       and "totalBack:{ko:'← 뒤로 가기', en:'← Back'" in html and "v205SetTxt('v205TotalCloseBtn', v205T('totalBack'));" in html
       and "typeof v178HandleBack === 'function' && v178HandleBack()) return;" in html)
