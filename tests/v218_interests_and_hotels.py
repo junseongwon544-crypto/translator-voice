@@ -5,7 +5,7 @@
 
   · 여행 준비 부채꼴 = plug · fx · pack · pharmNum · mySpots(🎯) · hotelTop5(🏨) 6개
   · v215FanLayout 6개 — 여러 화면·허브 위치(모서리 포함)에서 겹침 0 · 모두 화면 안(필요 시 격자 마무리)
-  · 관심사 8종 + 직접 입력(+ 추가) · 최대 4개 복수 선택 · localStorage jb218_interests_v1 · 선택한 관심사 탭
+  · 관심사 10종(v229: + 🏮 전통시장 · 🌃 나이트 마켓) + 직접 입력(+ 추가) · 최대 4개 복수 선택 · localStorage jb218_interests_v1 · 선택한 관심사 탭
   · 개인 Gemini API 키가 있을 때만 tools:[{google_search:{}}] (responseMimeType 없이 텍스트 안 JSON 블록 파싱)
     · 파싱 실패/호출 실패 → 일반 호출 폴백 · 체험 프록시(개인 키 없음)는 google_search 없이 일반 호출 + Nominatim 실존 확인
     · 상단 안내 '🔑 내 무료 Gemini API 키를 연결하면 실시간 구글 검색으로 최신 평점·영업 여부를 검증해요' + 설정 버튼
@@ -13,7 +13,7 @@
   · 스팟 카드: 이름 · 평점/특징 · 추천 포인트 · ⭐ 구글 리뷰 확인 · 🗺️ 지도 열기 (설치 앱 우선 openExternalUrl)
   · 숙소 TOP 5: 💕 커플 · 👨‍👩‍👧 가족 · 🎒 나홀로 · 💰 최저가 가성비 · 정확히 5개 · 가격 유저 통화 병기
     · 🏨 아고다 · 🌐 부킹닷컴 · ✈️ 트립닷컴 · 🗺️ 지도·리뷰
-  · versionCode 228 / versionName 1.0.28 · v218 공지 7개 국어 · 7개 국어 한글 0건
+  · versionCode 229 / versionName 1.0.29 · v218 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v218_interests_and_hotels.py
 """
@@ -95,13 +95,13 @@ print('v218 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
-check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
-check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
-check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
-check('appVersion 7개 국어 = 1.0.28',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None)
-check('1.0.28 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.28') == 9, str(html.count('1.0.28')))
+check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
+check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
+check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
+check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
+check('appVersion 7개 국어 = 1.0.29',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None)
+check('1.0.29 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.29') == 9, str(html.count('1.0.29')))
 check('v218 공지 카드 7개 국어', html.count('✨ June bee v218 ') == 7, str(html.count('✨ June bee v218 ')))
 cards = re.findall(r'✨ June bee v218 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v218 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -110,7 +110,7 @@ check('v218 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not ba
 check('v218 공지가 각 언어 v219 카드 바로 뒤(v217 카드보다 앞) · 한국어 안내에 내 취향 스팟·추천 숙소 TOP 5·실시간 구글 검색·아고다·부킹닷컴·트립닷컴',
       html.find('✨ June bee v218 ') < html.find('✨ June bee v217 ')
       and html.count('✨ June bee v218 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v228 " % lg) in html for lg in ['ko'] + NONKO)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v229 " % lg) in html for lg in ['ko'] + NONKO)
       and len(cards) == 7 and all(k in cards[0] for k in ['내 취향 스팟', '추천 숙소 TOP 5', '실시간 구글 검색', '아고다', '부킹닷컴', '트립닷컴']))
 check('v218 공지 비한국어에 taste spots/hotels/Google Search/Agoda/Booking/Trip 문구', all(
       any(k in cards[i] for k in ks) for i, ks in [(1, ['taste spots', 'Top 5 hotels', 'Google Search', 'Agoda', 'Booking', 'Trip']),
@@ -138,26 +138,26 @@ print('\n[② 🧳 여행 준비 부채꼴 6개 · 🎯 관심사 · 🏨 숙소
 fans = cut('  var V215_FANS = [', '  var V215_WX_FAN =', html)
 prep_seg = cut("key:'prep'", '} ] },', fans)
 prep_ids = [x for x in re.findall(r"id:'([^']+)'", prep_seg) if x != 'v205PrepFolder']
-check('🧳 여행 준비 부채꼴 6개 = plug·fx·pack·pharmNum·mySpots·hotelTop5',
-      prep_ids == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5'], str(prep_ids))
+check('🧳 여행 준비 부채꼴 8개 = plug·fx·pack·pharmNum·mySpots·hotelTop5·parcel·course (v229: 📦 택배 · 🗺️ AI 코스)',
+      prep_ids == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course'], str(prep_ids))
 check('5번째 🎯 mySpots(q_mySpots) · 6번째 🏨 hotelTop5(q_hotelTop5)',
       "{ id:'mySpots', ico:'🎯', k:'q_mySpots' }" in fans and "{ id:'hotelTop5', ico:'🏨', k:'q_hotelTop5' }" in fans
       and fans.find("id:'mySpots'") < fans.find("id:'hotelTop5'"))
 check('V215_TOOL_ACTIONS · 제목 키 · v215ToolHtml · v215ToolAfter 연결',
-      "mySpots:'mySpots', hotelTop5:'hotelTop5' };" in html
-      and "mySpots:'tMySpots', hotelTop5:'tHotelTop5', plug:'tPlug' };" in html
+      "mySpots:'mySpots', hotelTop5:'hotelTop5', delivery:'delivery', parcel:'parcel', course:'course', lounge:'lounge' };" in html
+      and "mySpots:'tMySpots', hotelTop5:'tHotelTop5', plug:'tPlug'," in html and "delivery:'tDelivery', parcel:'tParcel', course:'tCourse', lounge:'tLounge' };" in html
       and "if(id === 'mySpots') return v218HtmlSpots();" in html and "if(id === 'hotelTop5') return v218HtmlHotels();" in html
       and "if(id === 'mySpots'){ v218SpotsAfter(); }" in html and "if(id === 'hotelTop5'){ v218HotelsAfter(); }" in html)
 
 INTS = cut('  var V218_INTERESTS = [', '  var V218_HOTEL_TYPES = [', html)
 int_ids = re.findall(r"\{ id:'(\w+)'", INTS)
 int_kos = re.findall(r"ico:'[^']+', n:\['([^']+)'", INTS)
-check('관심사 8종 = 건축·디자인 / 뷰티·헤어 / 나이트라이프 / 카페·로스터리 / 사진 스팟 / 자동차·모터 / 미술·전시 / 골프·액티비티',
-      int_ids == ['arch', 'beauty', 'night', 'cafe', 'photo', 'auto', 'art', 'golf']
-      and int_kos == ['건축·디자인', '뷰티·헤어', '나이트라이프', '카페·로스터리', '사진 스팟', '자동차·모터', '미술·전시', '골프·액티비티'],
+check('관심사 10종 = 기존 8 + 🏮 전통시장(market) · 🌃 나이트 마켓(nightmarket)',
+      int_ids == ['arch', 'beauty', 'night', 'cafe', 'photo', 'auto', 'art', 'golf', 'market', 'nightmarket']
+      and int_kos == ['건축·디자인', '뷰티·헤어', '나이트라이프', '카페·로스터리', '사진 스팟', '자동차·모터', '미술·전시', '골프·액티비티', '전통시장', '나이트 마켓'],
       str(int_kos))
 int_icos = re.findall(r"\{ id:'\w+', ico:'([^']+)'", INTS)
-check('관심사 아이콘 = 🏗️ ✂️ 🍸 ☕ 📸 🚗 🎨 ⛳', int_icos == ['🏗️', '✂️', '🍸', '☕', '📸', '🚗', '🎨', '⛳'], str(int_icos))
+check('관심사 아이콘 = 🏗️ ✂️ 🍸 ☕ 📸 🚗 🎨 ⛳ 🏮 🌃', int_icos == ['🏗️', '✂️', '🍸', '☕', '📸', '🚗', '🎨', '⛳', '🏮', '🌃'], str(int_icos))
 HT = cut('  var V218_HOTEL_TYPES = [', '  var v218IntSel', html)
 ht_ids = re.findall(r"\{ id:'(\w+)'", HT)
 check('숙소 유형 탭 4종 = couple · family · solo · value',
@@ -414,19 +414,19 @@ window.__v215FanOpen(__els['v205PrepFolder'], 'v205PrepFolder');
 var fi = __els['v215FanItems'].innerHTML;
 __out.fan6Count = fi.split('class="v215fanItem').length - 1;
 __out.fan6Order = (fi.indexOf('data-v215-item="mySpots"') >= 0 && fi.indexOf('data-v215-item="hotelTop5"') > fi.indexOf('data-v215-item="mySpots"')
-  && fi.indexOf('data-v215-item="mySpots"') > fi.indexOf('data-v215-item="pharmNum"'));
+  && fi.indexOf('data-v215-item="mySpots"') > fi.indexOf('data-v215-item="pharmNum"') && fi.indexOf('data-v215-item="parcel"') > fi.indexOf('data-v215-item="hotelTop5"') && fi.indexOf('data-v215-item="course"') > fi.indexOf('data-v215-item="parcel"'));
 __out.fan6Labels = (fi.indexOf('내 취향 스팟') >= 0 && fi.indexOf('추천 숙소 TOP 5') >= 0);
 window.__v215FanClose();
 /* v215FanLayout 6개 — 여러 화면·허브 위치(가운데·가장자리·모서리·좁은 폰)에서 겹침 0 · 화면 안 */
-var def6 = prep || { items:[{id:'plug'},{id:'fx'},{id:'pack'},{id:'pharmNum'},{id:'mySpots'},{id:'hotelTop5'}] };
+var def6 = prep || { items:[{id:'plug'},{id:'fx'},{id:'pack'},{id:'pharmNum'},{id:'mySpots'},{id:'hotelTop5'},{id:'parcel'},{id:'course'}] };
 var cases6 = [[180,300,360,640],[180,560,360,640],[90,200,360,640],[270,200,360,640],[60,100,360,640],[300,560,360,640],
   [200,300,400,800],[60,100,400,800],[200,600,400,800],[206,300,412,915],[160,300,320,640],[80,580,360,640],[180,420,360,640]];
 var fan6OK = true, fan6Min = 999, fan6In = true, fan6N = true, fan6Ids = true, gridUsed = 0;
 for(var c=0; c<cases6.length; c++){
   var A = cases6[c], LAY = J215.fanLayout(def6, A[0], A[1], A[2], A[3]);
-  if(LAY.length !== 6) fan6N = false;
+  if(LAY.length !== 8) fan6N = false;
   var idsL = LAY.map(function(p){ return p.id; });
-  if(idsL.join(',') !== 'plug,fx,pack,pharmNum,mySpots,hotelTop5') fan6Ids = false;
+  if(idsL.join(',') !== 'plug,fx,pack,pharmNum,mySpots,hotelTop5,parcel,course') fan6Ids = false;
   for(var x=0; x<LAY.length; x++){
     if(LAY[x].x < 33 || LAY[x].x > A[2] - 33 || LAY[x].y < 33 || LAY[x].y > A[3] - 33) fan6In = false;
     for(var y=x+1; y<LAY.length; y++){
@@ -452,16 +452,16 @@ __out.pHotCur = hp.cur; __out.pHotNum = hp.priceNum;
 JSON.stringify(__out);
 '''
 d = json.loads(ctx.eval(S1))
-check('quickjs: jb218 · jb215 초기화 · 관심사 8종 · 숙소 유형 4종', d.get('has218') is True and len(d.get('ints', [])) == 8 and len(d.get('htypes', [])) == 4)
+check('quickjs: jb218 · jb215 초기화 · 관심사 10종(v229) · 숙소 유형 4종', d.get('has218') is True and len(d.get('ints', [])) == 10 and len(d.get('htypes', [])) == 4)
 ints = d.get('ints', [])
 ok_n7 = all(len(x.get('n', [])) == 7 for x in ints) and all(not HANGUL.search(n) for x in ints for n in x['n'][1:])
-check('quickjs: 관심사 8종 이름 7개 국어 · 비한국어 한글 0건', ok_n7,
+check('quickjs: 관심사 10종 이름 7개 국어 · 비한국어 한글 0건', ok_n7,
       str([x['n'][1] for x in ints[:3]]))
-check('quickjs: 관심사 한국어 라벨 = 건축·디자인 … 골프·액티비티 · 아이콘', [x['n'][0] for x in ints] == ['건축·디자인', '뷰티·헤어', '나이트라이프', '카페·로스터리', '사진 스팟', '자동차·모터', '미술·전시', '골프·액티비티']
-      and [x['ico'] for x in ints] == ['🏗️', '✂️', '🍸', '☕', '📸', '🚗', '🎨', '⛳'], str([x['ico'] for x in ints]))
-check('quickjs: 🧳 부채꼴 6개 항목 = plug·fx·pack·pharmNum·mySpots·hotelTop5 (🎯 · 🏨)', d.get('prepIds') == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5'] and d.get('prepIcos', [])[4:] == ['🎯', '🏨'], str(d.get('prepIds')))
-check('quickjs: 🧳 부채꼴 열면 6개 아이콘 · 마지막 두 개가 mySpots → hotelTop5 · 한국어 라벨', d.get('fan6Count') == 6 and d.get('fan6Order') is True and d.get('fan6Labels') is True)
-check('quickjs: 6개 부채꼴 — 13개 허브/화면(모서리·좁은 폰 포함) 모두 6개 · 화면 안 · 겹침 0 (최소 간격 ≥ 62px)',
+check('quickjs: 관심사 한국어 라벨 = 건축·디자인 … 골프·액티비티 · 전통시장 · 나이트 마켓 · 아이콘', [x['n'][0] for x in ints] == ['건축·디자인', '뷰티·헤어', '나이트라이프', '카페·로스터리', '사진 스팟', '자동차·모터', '미술·전시', '골프·액티비티', '전통시장', '나이트 마켓']
+      and [x['ico'] for x in ints] == ['🏗️', '✂️', '🍸', '☕', '📸', '🚗', '🎨', '⛳', '🏮', '🌃'], str([x['ico'] for x in ints]))
+check('quickjs: 🧳 부채꼴 8개 항목 (v229: 📦 parcel · 🗺️ course 추가)', d.get('prepIds') == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course'] and d.get('prepIcos', [])[4:6] == ['🎯', '🏨'] and d.get('prepIcos', [])[6:] == ['📦', '🗺️'], str(d.get('prepIds')))
+check('quickjs: 🧳 부채꼴 열면 8개 아이콘 · mySpots → hotelTop5 → parcel → course · 한국어 라벨', d.get('fan6Count') == 8 and d.get('fan6Order') is True and d.get('fan6Labels') is True)
+check('quickjs: 8개 부채꼴 — 13개 허브/화면(모서리·좁은 폰 포함) 모두 8개 · 화면 안 · 겹침 0 (최소 간격 ≥ 62px)',
       d.get('fan6') is True and (d.get('fan6Min') or 0) >= 62, 'minD=%s detail=%s' % (d.get('fan6Min'), d.get('fan6Detail')))
 check('quickjs: parseSpots — 배열/객체 · 최대 6개 · 빈 이름 건너뜀 · JSON 아님 null',
       d.get('pSpotsArr') == 1 and d.get('pSpotsCap') == 6 and d.get('pSpotsSkip') == 'B' and d.get('pSpotsBad') is None,
@@ -518,9 +518,9 @@ JSON.stringify(__out);
 '''
 d2 = json.loads(ctx.eval(S2))
 flush(ctx)
-check('quickjs: v215Run(mySpots) → 🎯 내 직업·취향 맞춤 스팟 도구 · 위치 입력 + 🔎 찾기 + 📍 현재 위치 + 관심사 8칩 + + 추가 · 키 연결 안내',
+check('quickjs: v215Run(mySpots) → 🎯 내 직업·취향 맞춤 스팟 도구 · 위치 입력 + 🔎 찾기 + 📍 현재 위치 + 관심사 10칩 + + 추가 · 키 연결 안내',
       d2.get('runSpots') is True and d2.get('toolCur') == 'mySpots' and d2.get('title') == '🎯 내 직업·취향 맞춤 스팟' and d2.get('shell') is True
-      and d2.get('keyNoticeOff') is True and d2.get('noChipCount') == 8, str([d2.get('title'), d2.get('noChipCount')]))
+      and d2.get('keyNoticeOff') is True and d2.get('noChipCount') == 10, str([d2.get('title'), d2.get('noChipCount')]))
 check('quickjs: 관심사 선택 → localStorage(jb218_interests_v1) 저장 · 탭 바로 생성',
       d2.get('sel1') == ['arch'] and d2.get('active1') == 'arch'
       and 'data-v218-tab="arch"' in (d2.get('tab1') or '') and '🏗️ 건축·디자인' in (d2.get('tab1') or '')

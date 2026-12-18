@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 228 / versionName 1.0.28 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 229 / versionName 1.0.29 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
-check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
-check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
-check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
-check('appVersion 7개 국어 = 1.0.28',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None)
-check('1.0.28 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.28') == 9, str(html.count('1.0.28')))
+check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
+check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
+check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
+check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
+check('appVersion 7개 국어 = 1.0.29',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None)
+check('1.0.29 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.29') == 9, str(html.count('1.0.29')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -210,9 +210,9 @@ check('http/https 만 전용 앱 우선 (mailto·tel·geo 등은 기존 그대�
 # ======================================================================
 print('\n[④ 💳 나라별 결제·교통 앱 · 💸 항공권 싼 시기 · 🛂 까다로운 입국 대비 — 정적]')
 v215js = cut('/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날씨/🆘 SOS 퀵 메뉴 · 비상 연락처 · 라이브 HUD', '/* ==== /v215 ==== */', html)
-check('V215_FANS — 공항 부채꼴 5번째 cheapFlight(💸) · 입국심사 부채꼴은 v224 에서 immStrict(🛂)가 첫째 · vault(🔒)가 마지막',
-      "{ id:'cheapFlight', ico:'💸', k:'q_cheapFlight' }" in v215js and "{ id:'immStrict', ico:'🛂', k:'q_immStrict' }" in v215js
-      and v215js.find("id:'atm'") < v215js.find("id:'cheapFlight'") < v215js.find("id:'aiShop'")
+check('V215_FANS — 공항 부채꼴 5번째 cheapFlight(💸) · v229 6번째 lounge(🛋️) · 입국심사 부채꼴은 immStrict(🛂)가 첫째 · vault(🔒)가 마지막',
+      "{ id:'cheapFlight', ico:'💸', k:'q_cheapFlight' }" in v215js and "{ id:'lounge', ico:'🛋️', k:'q_lounge' }" in v215js and "{ id:'immStrict', ico:'🛂', k:'q_immStrict' }" in v215js
+      and v215js.find("id:'atm'") < v215js.find("id:'cheapFlight'") < v215js.find("id:'lounge'") < v215js.find("id:'aiShop'")
       and v215js.find("id:'immStrict'") < v215js.find("id:'immQA'") < v215js.find("id:'customs'") < v215js.find("id:'taxiHotel'") < v215js.find("id:'vault'") < v215js.find("id:'v210TransitBtn'"))
 check('도구 연결 — cheapFlight → tCheapFlight / immStrict → tImmStrict · V215_TOOL_ACTIONS · v215Run',
       "cheapFlight:'cheapFlight', immStrict:'immStrict'" in html and "cheapFlight:'tCheapFlight'" in html and "immStrict:'tImmStrict'" in html
@@ -640,8 +640,8 @@ check('quickjs: 🎤 현장 실시간 통역 버튼 → 도구 닫고 라이브 
       o.get('interpOpenedLive') is True)
 check('quickjs: 5개 부채꼴 — 여러 허브 위치(가운데·모서리·좁은 폰)에서 겹침 없음(최소 간격 ≥ 62px) · 모두 화면 안',
       o.get('fan5') is True, 'minD=' + str(o.get('fanMin')))
-check('quickjs: 공항 부채꼴 5개 아이콘 · 마지막 cheapFlight / 입국심사 부채꼴 6개(v224: immStrict → visa → immQA → customs → taxiHotel → vault)',
-      o.get('airFanN') == 5 and o.get('airFanCheap') is True and o.get('immFanN') == 6 and o.get('immFanStrict') is True,
+check('quickjs: 공항 부채꼴 6개 아이콘 (v229: + 🛋️ lounge) · cheapFlight 유지 / 입국심사 부채꼴 6개(immStrict → visa → immQA → customs → taxiHotel → vault)',
+      o.get('airFanN') == 6 and o.get('airFanCheap') is True and o.get('immFanN') == 6 and o.get('immFanStrict') is True,
       str([o.get('airFanN'), o.get('immFanN')]))
 
 # ======================================================================

@@ -13,7 +13,7 @@
   ⑤ 👑 PRO 배지 — 체험 D-30 알약 바로 옆 · 누르면 앱 안 PRO 혜택 · 출시 예정 요금제 안내(#v228ProModal) ·
        외부 결제 링크 없음 · Play 앱(jbPlayApp)에서는 가격표 숨김
   ⑥ 🚇 숙소 막차 — 🧳 여행 준비 패널에서 제거 → 🚇 대중교통 부채꼴 마지막 항목(lastTrain) → ltOpen()
-  ⑦ versionCode 228 / versionName 1.0.28 · 1.0.28 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 229 / versionName 1.0.29 · 1.0.29 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v228_v228_features.py
 """
@@ -97,21 +97,21 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
-check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
-check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
-check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
-check('appVersion 7개 국어 = 1.0.28 · 1.0.28 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None
-      and html.count('1.0.28') == 9, str(html.count('1.0.28')))
+check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
+check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
+check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
+check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
+check('appVersion 7개 국어 = 1.0.29 · 1.0.29 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None
+      and html.count('1.0.29') == 9, str(html.count('1.0.29')))
 check('1.0.27 잔재 0', html.count('1.0.27') == 0)
 cards = re.findall(r'✨ June bee v228 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v228 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v228 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
-check('v228 공지가 각 언어 맨 위(v227 카드보다 앞)',
+check('v228 공지 7개 국어 유지 · v227 카드보다 앞 (v229가 그 위에 추가됨)',
       html.find('✨ June bee v228 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v228 " % lg) in html for lg in LANGS))
+      and html.count('✨ June bee v228 ') == 7 and html.count('✨ June bee v229 ') == 7)
 check('v228 한국어 공지 — 공항 ATM·전압·콘센트·환율·이어폰 30여·숙소 막차 이동·PRO 배지',
       len(cards) == 7 and all(k in cards[0] for k in ['공항 ATM', '국제공항', '제휴 은행', '전압·콘센트', '플러그 모양',
                                                        '환율 계산기', '맞바꾸기', '이어폰 모드', '30여 개국어',

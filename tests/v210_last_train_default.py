@@ -11,7 +11,7 @@
          !8j = Unix UTC 가 아니라 현지 날짜·시각을 UTC 로 읽은 초
                Math.floor(Date.UTC(y, mo - 1, d, 23, 0, 0) / 1000)
          3e3 = 대중교통
-  ③ versionCode 228 / versionName 1.0.28 · 7개 국어 · index.html == assets/index.html
+  ③ versionCode 229 / versionName 1.0.29 · 7개 국어 · index.html == assets/index.html
 
   python3 tests/v210_last_train_default.py [index.html 경로]
 """
@@ -122,12 +122,12 @@ print('v210 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 228', vc is not None and int(vc.group(1)) == 228, vc.group(1) if vc else '')
-check('gradle versionName 1.0.28', vn is not None and vn.group(1) == '1.0.28', vn.group(1) if vn else '')
-check('푸터 1.0.28', '<div class="footver">June bee Version 1.0.28</div>' in html)
-check('여행비서 버전 표기 1.0.28', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.28<', html) is not None)
-check('appVersion 7개 국어 = 1.0.28',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.28'[^}]*es:'June bee Version 1\.0\.28'\}", html) is not None)
+check('gradle versionCode 229', vc is not None and int(vc.group(1)) == 229, vc.group(1) if vc else '')
+check('gradle versionName 1.0.29', vn is not None and vn.group(1) == '1.0.29', vn.group(1) if vn else '')
+check('푸터 1.0.29', '<div class="footver">June bee Version 1.0.29</div>' in html)
+check('여행비서 버전 표기 1.0.29', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.29<', html) is not None)
+check('appVersion 7개 국어 = 1.0.29',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.29'[^}]*es:'June bee Version 1\.0\.29'\}", html) is not None)
 check('1.0.8 · 1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v210 공지 카드 7개 국어', html.count('✨ June bee v210') == 7, str(html.count('✨ June bee v210')))
 check('v209·v208·v207·v206·v205 공지 카드 유지 7개 국어',
@@ -319,7 +319,7 @@ check('run 날짜가 다르면 초도 그 날짜 차이만큼 (%d일)' % _days,
       str((res2.get('bkk') or 0) - (res2.get('seoul') or 0)))
 
 # 벽시계 초 vs 실제 UTC epoch — 23:00 현지 = UTC 로는 다른 시각
-_now = _DT.datetime.now(_DT.timezone.utc)
+_now = _DT.datetime.now(_DT.timezone(_DT.timedelta(hours=9)))   # 브라우저(한국) 로컬 날짜 기준
 _exp_wall = int(_DT.datetime(_now.year, _now.month, _now.day, 23, 0, 0, tzinfo=_DT.timezone.utc).timestamp())
 check('run 폴백 초 = 오늘 23:00 을 UTC 로 읽은 값 (Python 대조)', res.get('nointl') == _exp_wall,
       '%s / %s' % (res.get('nointl'), _exp_wall))

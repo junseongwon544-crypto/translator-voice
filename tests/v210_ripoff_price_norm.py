@@ -211,9 +211,9 @@ check('mk 한 줄 그릇 #aiTripRow3.v210fork', 'id="aiTripRow3" class="v210fork
 check('mk 왼쪽 🌤️ 허브 단추 #v210HubBtn', 'id="v210HubBtn"' in FORK and '🌤️' in FORK
       and 'aria-expanded="false"' in FORK and 'aria-controls="v210HubMore"' in FORK)
 check('mk 오른쪽 🆘 단추 #aiSosBtn', 'id="aiSosBtn"' in FORK and '🆘' in FORK)
-check('mk 펼침 상자 #v210HubMore 안 4칸 = 🌤️ 날씨 · 🍽️ 맛집 · 💵 팁 · 💬 수다방',
+check('mk 펼침 상자 #v210HubMore 안 3칸 = 🌤️ 날씨 · 💵 팁 · 💬 수다방 (v229: 🍽️ 맛집은 🍽️ 레스토랑 부채꼴로 이동)',
       'id="v210HubMore"' in FORK
-      and [x for x in re.findall(r'id="(hub\w+Btn)"', FORK)] == ['hubWeatherBtn', 'hubPlacesBtn', 'hubTipBtn', 'hubChatBtn'])
+      and [x for x in re.findall(r'id="(hub\w+Btn)"', FORK)] == ['hubWeatherBtn', 'hubTipBtn', 'hubChatBtn'])
 check('mk 기본은 허브·긴급만 보이게 — 펼침 상자는 폭 0', '#v210HubMore{display:flex' in CSS
       and 'max-width:0' in CSS)
 check('mk 허브가 맨 앞 · 긴급이 맨 뒤(오른쪽 자동)', FORK.find('id="v210HubBtn"') < FORK.find('id="v210HubMore"')
