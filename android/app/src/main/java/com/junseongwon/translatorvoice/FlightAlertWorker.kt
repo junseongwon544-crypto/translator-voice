@@ -147,7 +147,7 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
                 set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             }
-            val diff = target.time.time - today0.time.time
+            val diff = target.time - today0.timeInMillis
             val days = Math.floor(diff / (24.0 * 60 * 60 * 1000)).toInt()
             days == 0 || days == 1
         } catch (e: Exception) {
