@@ -109,20 +109,20 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
-check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
-check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
-check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
-check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
-      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
+check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
+check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
+check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
+check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
+check('appVersion 7개 국어 = 1.0.35 · 1.0.35 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None
+      and html.count('1.0.35') == 9, str(html.count('1.0.35')))
 check('v233 공지 카드 7개 국어', html.count('✨ June bee v233 ') == 7, str(html.count('✨ June bee v233 ')))
 cards = re.findall(r'✨ June bee v233 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v233 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v233 공지가 각 언어 맨 위(v232 카드보다 앞) · 7개 국어',
       html.find('✨ June bee v233 ') < html.find('✨ June bee v232 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS))
+      and html.count('✨ June bee v234 ') == 7)
 check('v233 공지 한국어 — 이어폰 1.6초 · 비서 슬라이더 · 환율 계산기 · 타오바오 자동 번역',
       len(cards) == 7 and all(k in cards[0] for k in ['1.6', '이어폰', '비서 슬라이더', '환율 계산기', 'taobao.com', '자동 번역']),
       (cards[0][:80] if cards else ''))

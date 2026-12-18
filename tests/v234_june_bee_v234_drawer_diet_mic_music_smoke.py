@@ -108,18 +108,18 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
-check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
-check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
-check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
-check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
-      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
+check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
+check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
+check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
+check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
+check('appVersion 7개 국어 = 1.0.35 · 1.0.35 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None
+      and html.count('1.0.35') == 9, str(html.count('1.0.35')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v234 공지가 각 언어 맨 위(v233 카드보다 앞) · 7개 국어',
-      html.find('✨ June bee v234 ') < html.find('✨ June bee v233 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS))
+check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
+      html.count('✨ June bee v234 ') == 7
+      and html.find('✨ June bee v234 ') < html.find('✨ June bee v233 '))
 check('v234 공지 한국어 — 앱 서랍 · 첫 화면 다이어트 · 아래 마이크 · 음악 · 흡연실 · 자동 대화 1.5초',
       len(cards) == 7 and all(k in cards[0] for k in ['전체 여행 도구', '첫 화면', '아래 마이크', '0ms', '음악', '흡연실', '자동 대화 모드 말 끝 대기 1.5초']),
       (cards[0][:80] if cards else ''))
@@ -358,7 +358,7 @@ check('공항 흡연실 데이터 31곳 · 모든 note/zt 7개 국어 완비 · 
 print('\n[⑧ 🎧 자동 대화 모드 · 수동 마이크 · 이어폰 모드 분리 (v234 긴급 복구)')
 # ======================================================================
 check('DeepgramSpeech — 일반(!s.earphone)은 노이즈 게이트 정상 동작(NOISE_GATE_ENABLED=true · softGateOn=NOISE_GATE_ENABLED && !s.earphone · 조용하면 0 PCM) · 이어폰만 실제 PCM',
-      'private const val NOISE_GATE_ENABLED = true' in DG_KT and 'private const val NOISE_GATE_MARGIN_DB = 8.0' in DG_KT
+      'private const val NOISE_GATE_ENABLED = true' in DG_KT and 'private const val NOISE_GATE_MARGIN_DB = 12.0' in DG_KT
       and 'val softGateOn = NOISE_GATE_ENABLED && !s.earphone' in DG_KT and 'if (!softGateOn) {' in DG_KT
       and 'val silence = ByteArray(bytes.size)' in DG_KT and 'for (st in streams) sendAudio(s, st, silence)' in DG_KT)
 check('DeepgramSpeech — 완화 기준(EAR_VOICED_DB -54 · EAR_PEAK_MARGIN_DB 8 · dgHeard)은 s.earphone 에만 · 일반은 v231 이전 그대로(BT_GAIN 2.0 · strictSpeechOk)',
@@ -378,8 +378,8 @@ check('index dialogSilenceMs — 일반 자동 대화 모드 최소 1,500ms (V23
       'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'Math.max(V234_DIALOG_SILENCE_MIN_MS, v)' in ds
       and "if(typeof v221EarOn !== 'undefined' && v221EarOn) return v;" in ds)
 sync = func_src(html, 'v232SyncEarDialogLock')
-check('v232SyncEarDialogLock — 이어폰이 꺼져 있으면 disabled=false · pointerEvents="" · opacity="" 로 자동 대화 버튼 확실히 복구',
-      "b.style.pointerEvents = ear ? 'none' : '';" in sync and 'b.disabled = ear;' in sync)
+check('v235 — v232SyncEarDialogLock 은 이제 잠그지 않는다: disabled=false · pointerEvents="" · opacity="" (이어폰 모드에서도 자동 대화 버튼을 누를 수 있다)',
+      "b.style.pointerEvents = '';" in sync and 'b.disabled = false' in sync and 'b.disabled = ear' not in sync)
 es = func_src(html, 'v221EarStop')
 check('v221EarStop — 이어폰을 끄면 자동 대화 버튼 잠금 해제 호출 + 일반 모드 대기값(700ms)으로 복귀',
       'v232SyncEarDialogLock();' in es and 'AND.setSilenceMs(typeof GATHER_MS' in es)
@@ -401,8 +401,8 @@ except Exception as exc:
     print('  quickjs dialogSilenceMs 실패:', str(exc)[:200])
 check('quickjs: dialogSilenceMs — 일반 자동 대화 1500ms · 이어폰 모드 700ms (서로 분리)',
       qd.get('normal') == 1500 and qd.get('ear') == 700, str(qd))
-check('수동 마이크 hold-to-talk 영향 없음 — startListen 은 GATHER_MS(700) / 손 누르는 중 HOLD_SILENCE_MS(12000) 그대로',
-      "var holdSilMs = (w === 'tgt') ? GATHER_MS_2 : GATHER_MS;" in sl and 'if(!isLocked && pointerHolding) holdSilMs = HOLD_SILENCE_MS;' in sl)
+check('수동 마이크 hold-to-talk 영향 없음 — 수동·자동은 GATHER_MS(700) / 손 누르는 중 HOLD_SILENCE_MS(12000) 그대로 (v235: 🔒 켜놓기만 1.6초)',
+      "var holdSilMs = isLocked ? lockWaitMs(w) : ((w === 'tgt') ? GATHER_MS_2 : GATHER_MS);" in sl and 'if(!isLocked && pointerHolding) holdSilMs = HOLD_SILENCE_MS;' in sl)
 
 print('\n' + '=' * 74)
 print('%d개 검사 · 실패 %d개' % (checks[0], len(fails)))

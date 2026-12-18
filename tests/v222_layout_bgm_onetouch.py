@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v222 검사 — 🔊 읽어주기·🎧 이어폰 한 줄 배치 · 👆 이어폰 원터치 차례 바꾸기 · 🎵 여행 BGM + 자동 덕킹
 
-  ① 버전: versionCode 234 / versionName 1.0.34 · 1.0.34 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 235 / versionName 1.0.35 · 1.0.35 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 한 줄 배치: .v222mgmtrow (🔊 읽어주기 · 🎧 이어폰 PRO · 🎵 BGM · ⚙️) — 컴팩트 패딩/폰트/nowrap · 짧은 라벨
        · 자동 대화 모드(.dlgrow)는 그대로 · #v221EarBtn::after PRO 배지 유지
   ③ 👆 이어폰 원터치: #v221EarCard 안 #v222OneTouchChk(기본 checked) · 7개 국어 i18n
@@ -139,13 +139,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지 · BGM 파일]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
-check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
-check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
-check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
-check('appVersion 7개 국어 = 1.0.34',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None)
-check('1.0.34 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.34') == 9, str(html.count('1.0.34')))
+check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
+check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
+check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
+check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
+check('appVersion 7개 국어 = 1.0.35',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None)
+check('1.0.35 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.35') == 9, str(html.count('1.0.35')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v222 공지 카드 7개 국어', html.count('✨ June bee v222 ') == 7, str(html.count('✨ June bee v222 ')))
 cards = re.findall(r'✨ June bee v222 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -154,7 +154,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v222 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · v223·v222·v221 카드도 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
+      and html.count('✨ June bee v234 ') == 7
       and html.count('✨ June bee v223 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v222 공지 한국어 — 한 줄 배치·여행 BGM 3곡·6% 덕킹·1분 회복·이어폰 원터치',
       len(cards) == 7 and all(k in cards[0] for k in ['읽어주기', '이어폰 모드', '같은 줄', '여행 BGM', '카페 로파이', '해변 힐링', '밤 비행기', '재생', '볼륨', '6%', '1분', '원래 볼륨', '이어폰 원터치', '화면 꺼짐']),
@@ -187,9 +187,10 @@ check('v226 내장 BGM 3곡 제거 — cafe/beach/flight-loop.mp3 · V222_BGM_TR
 # ======================================================================
 print('\n[② 한 줄 배치 — 마크업 · CSS · 라벨]')
 # ======================================================================
-row = cut('<div class="dlgrow v222mgmtrow" id="v222ModeRow">', '<div id="v222BgmBar"', html)
-check('#v222ModeRow — 🔊 읽어주기 · 🎧 이어폰(PRO) · 🎵 BGM · ⚙️ 가 같은 한 줄 안에',
-      all(x in row for x in ['id="autoReadBtn"', 'id="v221EarBtn"', 'id="v221EarSetBtn"', 'id="v222BgmBtn"'])
+row = cut('<div class="dlgrow v222mgmtrow" id="v222ModeRow">', '<div class="offpack" id="offpack"', html)
+check('#v222ModeRow — 🔊 읽어주기 · 🎧 이어폰(PRO) · ⚙️ 가 같은 한 줄 안에 (v235: 🎵 BGM 버튼 제거)',
+      all(x in row for x in ['id="autoReadBtn"', 'id="v221EarBtn"', 'id="v221EarSetBtn"'])
+      and 'id="v222BgmBtn"' not in row
       and row.find('id="autoReadBtn"') < row.find('id="v221EarBtn"') < row.find('id="v221EarSetBtn"'))
 check('v234 첫 화면 다이어트 — 📣 읽어주기 아이콘만 · 🎧 이어폰 모드 (긴 옛 문구 제거)',
       'id="autoReadBtn" aria-pressed="true" aria-label="읽어주기" title="읽어주기">📣</button>' in html
@@ -203,18 +204,16 @@ check('CSS — .dlgrow.v222mgmtrow 한 줄 flex · 컴팩트 패딩/폰트(12px)
       and '.v222mgmtrow .dlg{flex:1 1 0;min-width:0;padding:9px 5px;border-radius:12px;font-size:12px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' in html
       and '.v222mgmtrow #v221EarBtn::after{' in html
       and '#v221EarBtn::after{content:\'👑 PREMIUM\'' in html
-      and '.v222mgmtrow #v222BgmBtn,.v222mgmtrow #v221EarSetBtn{flex:0 0 34px' in html
+      and '.v222mgmtrow #v221EarSetBtn{flex:0 0 34px' in html and '#v222BgmBtn' not in html
       and '/* ==== v222 ' in html and '/* ==== /v222 ==== */' in html)
 check('paintAutoRead — v222ReadOn/Off 사용 · paintEar — v222Ear 사용',
       "v215T(autoRead ? 'v222ReadOn' : 'v222ReadOff')" in html and "btn.textContent = v215T('v222Ear');" in html)
-check('#v222BgmBar (v226) — ▶️/⏸️ · ⏮️/⏭️ · 🔁 반복 · 📂 내 음악 열기(input audio/* multiple) · 곡 이름 · <audio> · 볼륨 · 닫기',
-      all(x in html for x in ['id="v222BgmBar" hidden', 'id="v222BgmPlayBtn"', 'id="v222BgmPrevBtn"',
-                              'id="v222BgmNextBtn"', 'id="v222BgmRepeatBtn"', 'id="v222BgmOpenBtn"',
-                              'id="v222BgmFile" accept="audio/*" multiple', '<audio id="v222BgmAudio"',
-                              'id="v222BgmNow"', 'id="v222BgmVol" min="0" max="100"', 'id="v222BgmClose"'])
-      and '>📂 내 음악 열기</button>' in html
-      and html.find('id="v222BgmBar"') < html.find('id="offpack"'))
-check('🎵 BGM 버튼은 모드 줄 안 — aria-pressed · title/aria-label 갱신', 'id="v222BgmBtn" aria-pressed="false"' in html)
+check('v235 — 앱 안 음악 플레이어 UI 제거: #v222BgmBar · 재생/이전/다음/반복/열기/곡이름/볼륨/닫기 · <audio> · 파일 입력 모두 화면에서 빠졌다',
+      all(x not in html for x in ['id="v222BgmBar"', 'id="v222BgmPlayBtn"', 'id="v222BgmPrevBtn"',
+                                  'id="v222BgmNextBtn"', 'id="v222BgmRepeatBtn"', 'id="v222BgmOpenBtn"',
+                                  'id="v222BgmFile"', 'id="v222BgmAudio"', 'id="v222BgmNow"',
+                                  'id="v222BgmVol"', 'id="v222BgmClose"']))
+check('v235 — 🎵 BGM 버튼도 화면에서 제거 (모드 줄은 📣 · 🎧 · ⚙️ 만)', 'id="v222BgmBtn"' not in html)
 
 # ======================================================================
 print('\n[③ i18n — v222 키 7개 국어 · 한글 0건]')
@@ -299,10 +298,11 @@ print('\n[⑤ 🎵 여행 BGM — 상수 · 덕킹 6% · 60초 유지 · 부드�
 # ======================================================================
 check('상수 — V222_BGM_DUCK = 0.06 (5~8%) · V222_BGM_HOLD_MS = 60000 (1분)',
       'var V222_BGM_DUCK = 0.06;' in html and 'var V222_BGM_HOLD_MS = 60000;' in html)
-check('v226 내 음악 — <audio> 엘리먼트 · URL.createObjectURL · accept=audio/* multiple · 반복/다음 곡',
-      'id="v222BgmAudio"' in html and 'URL.createObjectURL' in html and 'accept="audio/*" multiple' in html
+check('v235 — 음악 플레이어 엔진(재생·다음 곡·반복·덕킹)은 코드에만 남고 화면 요소는 없다 (null-safe)',
+      'id="v222BgmAudio"' not in html and 'id="v222BgmFile"' not in html
       and 'function v222BgmSetFiles(files)' in html and 'function v222BgmOnEnded()' in html
-      and 'function v222BgmToggleRepeat()' in html)
+      and 'function v222BgmEnsure()' in html and 'if(v222BgmAudio) return v222BgmAudio;' in html
+      and 'var el = v215El(\'v222BgmAudio\');' in html)
 duck_src = nocomment(func_src(html, 'v222BgmDuckTouch'))
 check('v222BgmDuckTouch — 즉시 6% 로 낮춤(v222BgmApply(40)) · 60초 타이머 리셋(setTimeout(..., V222_BGM_HOLD_MS)) · 만료 시 ducked=false + 500ms 부드러운 회복',
       'v222BgmDucked = true;' in duck_src and 'clearTimeout(v222BgmDuckTimer)' in duck_src

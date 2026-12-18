@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v226 검사 — 🎧 이어폰 모드 3대 버그 수정 + 상단 블루투스 버튼 제거 + 🎵 내 음악 플레이어
 
-  ① 버전: versionCode 234 / versionName 1.0.34 · 1.0.34 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 235 / versionName 1.0.35 · 1.0.35 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🎧 Deepgram 듀얼 스트림 (language=multi 제거):
        - DeepgramSpeech.kt: setEarphoneLangs(sl, tl) · earphoneStreamLangs → 서로 다르고 둘 다 지원이면 [sl, tl] 두 스트림
        - 같은 AudioRecord PCM 을 두 WebSocket 에 동시 전송 · scriptOf / langMatchesScript / pickBetter 로
@@ -148,13 +148,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
-check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
-check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
-check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
-check('appVersion 7개 국어 = 1.0.34',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None)
-check('1.0.34 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.34') == 9, str(html.count('1.0.34')))
+check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
+check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
+check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
+check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
+check('appVersion 7개 국어 = 1.0.35',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None)
+check('1.0.35 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.35') == 9, str(html.count('1.0.35')))
 check('1.0.25 잔재 0', html.count('1.0.25') == 0, str(html.count('1.0.25')))
 check('v226 공지 카드 7개 국어', html.count('✨ June bee v226 ') == 7, str(html.count('✨ June bee v226 ')))
 cards = re.findall(r'✨ June bee v226 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -163,7 +163,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v226 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · 기존 카드 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
+      and html.count('✨ June bee v234 ') == 7
       and html.count('✨ June bee v225 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v226 공지 한국어 — 이어폰 모드 3가지 문제 · 듀얼 스트림 · SCO 자동 OFF · A2DP · 볼륨 · 📂 내 음악 열기 · 반복 · 블루투스 버튼',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드', '두 개의 인식 스트림', '외국어', '자동 대화 모드', 'SCO', 'A2DP', '볼륨', '내 음악 열기', '반복', '블루투스 버튼']),
@@ -276,8 +276,8 @@ check('v221EarStart — v230: btOn 강제 OFF·setBluetoothPreferred(false) 제�
 check('v221EarStart — 두 언어 sl·tl 전달 (AND.setEarphoneLangs · v221EarOpts 에 sl/tl)',
       'AND.setEarphoneLangs(__ep0[0], __ep0[1])' in ear_src and 'AND.setEarphoneMode(true, v221EarOpts())' in ear_src
       and 'sl: p[0], tl: p[1]' in nocomment(func_src(html, 'v221EarOpts')))
-check('dialogBtn 클릭 / dialogStart — v221EarOn 이면 v221EarStop() 호출 (반대 방향 충돌도 차단)',
-      'v221EarStop()' in nocomment(cut("dialogBtn.addEventListener('click', function(){", 'dialogOn = true;', html))
+check('dialogBtn 클릭 / dialogStart — 이어폰 모드면 v235EarOffForMode(이어폰 OFF) 로 먼저 끄고 자동 대화로 (반대 방향 충돌도 차단)',
+      "v235EarOffForMode('dialog')" in nocomment(cut("dialogBtn.addEventListener('click', function(){", 'dialogOn = true;', html))
       and 'if(typeof v221EarOn !== \'undefined\' && v221EarOn){ try{ if(typeof v221EarStop === \'function\') v221EarStop(); }catch(eEar1){} return; }' in nocomment(func_src(html, 'dialogStart')))
 check('상단 블루투스 버튼(#btBtn) 제거 — .langbar 안에는 언어 버튼 2개 + ⇄ 만 남는다',
       'id="btBtn"' not in html and 'id="btBtn"' not in cut('<div class="langbar">', '<div class="dlgrow">', html)
@@ -306,10 +306,10 @@ check('v221EarSpeak — 양쪽 모두(기본)는 speakStereo 안 거치고 일�
       and spk_src.index('if(split){') < spk_src.index('NSt.speakStereo(tx,'))
 check('v221EarSpeak — 덕킹 훅 2회 유지 · speaking 해제 후 이어폰 다음 듣기',
       spk_src.count('v222BgmDuckTouch()') >= 2 and 'v221SetSpeaking(false)' in spk_src and 'v221EarKick(80)' in spk_src)
-check('🎵 내 음악 — #v222BgmBar 마크업: 📂 내 음악 열기 · input accept=audio/* multiple · <audio> · ⏮️⏭️🔁 · 곡 이름 · 볼륨 · 닫기',
-      all(x in html for x in ['id="v222BgmOpenBtn">📂 내 음악 열기<', 'id="v222BgmFile" accept="audio/*" multiple hidden',
-                              '<audio id="v222BgmAudio" preload="auto" hidden></audio>', 'id="v222BgmPrevBtn"', 'id="v222BgmNextBtn"',
-                              'id="v222BgmRepeatBtn"', 'id="v222BgmNow"', 'id="v222BgmPlayBtn"', 'id="v222BgmClose"', 'id="v222BgmVol"'])
+check('v235 — 🎵 내 음악 플레이어 UI 는 화면에서 제거 (#v222BgmBar·열기·파일 입력·audio·⏮️⏭️🔁·곡 이름·볼륨·닫기 모두 없음)',
+      all(x not in html for x in ['id="v222BgmBar"', 'id="v222BgmOpenBtn"', 'id="v222BgmFile"', 'id="v222BgmAudio"',
+                                  'id="v222BgmPrevBtn"', 'id="v222BgmNextBtn"', 'id="v222BgmRepeatBtn"', 'id="v222BgmNow"',
+                                  'id="v222BgmPlayBtn"', 'id="v222BgmClose"', 'id="v222BgmVol"', 'id="v222BgmBtn"'])
       and 'id="v222BgmTrack"' not in html and 'v222BgmT1' not in html and 'V222_BGM_TRACKS' not in html
       and 'bgm/cafe-loop.mp3' not in html)
 check('🎵 내 음악 JS — setFiles(URL.createObjectURL) · <audio> ended→다음 곡/반복 · select/prev/next · toggleRepeat',

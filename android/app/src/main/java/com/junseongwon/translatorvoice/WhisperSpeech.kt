@@ -54,7 +54,7 @@ class WhisperSpeech(private val context: Context) {
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
         private const val MIN_VOICED_MS = 180               // 이보다 짧으면 "못 들었어요" (숨소리·잡음을 발화로 안 친다)
-        private const val VOICED_DB = -44.0                 // 이보다 조용하면 말소리 아님 (작게 말하는 한국어·태국어도 담는다)
+        private const val VOICED_DB = -40.0                 // v235: -44 → -40 — TV·옆방 소리를 말로 보지 않게 (가까운 목소리는 넉넉히 넘는다)
         private const val NOISE_MARGIN_DB = 10.0            // 주변 소음보다 이만큼 커야 발화로 본다
         private const val VOICED_RUN_FRAMES = 3             // 20ms×3 = 60ms 연속돼야 말로 친다 (말 첫소리·짧은 음절을 놓치지 않게)
         private const val PEAK_MARGIN_DB = 16.0             // 실제 말소리는 잰 소음보다 이만큼은 커야 한다

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
-  · 🎧 이어폰 모드 #dialogBtn 잠금(disabled) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 234 / versionName 1.0.34
+  · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 235 / versionName 1.0.35
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -9,8 +9,8 @@
      → window.jb232YtOnSentence(text, lang) → 일시정지 + 번역 + 📝 문장 기록 노트 · ⏱️ 3초 뒤 자동 이어보기(옵션)
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
-  ④ v232 스티어링: 이어폰 모드 중 #dialogBtn disabled + opacity .45 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 234 / versionName 1.0.34 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
+  ⑤ versionCode 235 / versionName 1.0.35 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 234', vc is not None and int(vc.group(1)) == 234, vc.group(1) if vc else '')
-check('gradle versionName 1.0.34', vn is not None and vn.group(1) == '1.0.34', vn.group(1) if vn else '')
-check('푸터 1.0.34', '<div class="footver">June bee Version 1.0.34</div>' in html)
-check('여행비서 버전 표기 1.0.34', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.34<', html) is not None)
-check('appVersion 7개 국어 = 1.0.34 · 1.0.34 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.34'[^}]*es:'June bee Version 1\.0\.34'\}", html) is not None
-      and html.count('1.0.34') == 9, str(html.count('1.0.34')))
+check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
+check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
+check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
+check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
+check('appVersion 7개 국어 = 1.0.35 · 1.0.35 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None
+      and html.count('1.0.35') == 9, str(html.count('1.0.35')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -145,7 +145,7 @@ check('v232 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v232 공지가 각 언어 맨 위(v231 카드보다 앞) · 한국어 안내에 검색 결과 접기·내부 오디오·Whisper·이어폰 모드·A2DP·Keeta',
       html.find('✨ June bee v232 ') < html.find('✨ June bee v231 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v234 " % lg) in html for lg in LANGS)
+      and html.count('✨ June bee v234 ') == 7
       and len(cards) == 7 and all(k in cards[0] for k in ['검색 결과', '접', '0원 오프라인', 'Android 10+', 'Whisper', '이어폰 모드', 'A2DP', 'Keeta']),
       (cards[0][:50] if cards else ''))
 check('v232 공지 비한국어에도 auto-pause/capture/fold 문구', all(
@@ -297,12 +297,16 @@ check('404 옛 패키지 4개 잔재 0 (com.sankuai.keeta · me.ele · au.com.me
 print('\n[⑤ 스티어링 — #dialogBtn disabled · A2DP 폴링 · Deepgram 게이트 제거]')
 # ======================================================================
 lock_src = func_src(html, 'v232SyncEarDialogLock')
-check('index.html — v232SyncEarDialogLock: 이어폰 모드면 disabled=true · opacity 0.45 · aria-disabled, 끄면 즉시 해제',
-      'b.disabled = ear' in lock_src and "ear ? '0.45' : ''" in lock_src
-      and 'aria-disabled' in lock_src and 'removeAttribute' in lock_src)
-check('index.html — v221PaintEar 가 v232SyncEarDialogLock 호출 (켜짐·꺼짐 모두 즉시 반영) · #dialogBtn 클릭 핸들러 최상단 ear 가드',
+check('index.html — v235: v232SyncEarDialogLock 은 더 이상 #dialogBtn 을 잠그지 않는다 (disabled=false · opacity·pointerEvents 해제 · aria-disabled 제거)',
+      'b.disabled = false' in lock_src and "b.style.opacity = ''" in lock_src
+      and "b.style.pointerEvents = ''" in lock_src and 'removeAttribute' in lock_src)
+check('index.html — v235: 이어폰 모드에서 #dialogBtn · 수동 마이크를 누르면 v235EarOffForMode 가 이어폰 모드를 먼저 끄고 그 모드로 넘어간다',
       'v232SyncEarDialogLock' in func_src(html, 'v221PaintEar')
-      and re.search(r"dialogBtn\.addEventListener\('click', function\(\)\{\s*/\* v232:.*?\*/\s*if\(typeof v221EarOn !== 'undefined' && v221EarOn\) return;", html, re.S) is not None)
+      and 'function v235EarOffForMode' in html and 'v221EarStop' in func_src(html, 'v235EarOffForMode')
+      and "v235EarOffForMode('dialog')" in html
+      and html.count("v235EarOffForMode('mic')") >= 1
+      and html.count("v235EarOffForMode('mic-lock')") >= 2
+      and "if(typeof v221EarOn !== 'undefined' && v221EarOn) return;" not in html)
 check('MainActivity — v232 이어폰 모드는 SCO 미사용: acquireBluetoothMic 이 earphoneMode 면 즉시 false (폰 본체 마이크)',
       'if (earphoneMode) {\n            WhisperSpeech.bluetoothMic = false\n            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }\n            return false\n        }' in MAIN_KT)
 check('MainActivity — 이어폰 모드 TTS 는 SCO 대기 없이 바로 doSpeak/doSpeakStereo · setEarphoneMode 진입 시 남은 SCO 해제',
@@ -514,11 +518,12 @@ AND = null;
 __out.noAppRet = v232YtCapToggle();
 __out.statusNoApp = __els['v232YtCapStatus'].textContent;
 __out.toasts = __toasts.slice();
-/* ⑨ 이어폰 모드 중 #dialogBtn disabled + opacity .45 */
+/* ⑨ v235 — 이어폰 모드 중에도 #dialogBtn 은 잠기지 않는다 */
 v221EarOn = true; v232SyncEarDialogLock();
 __out.dlgDisabledOn = __els['dialogBtn'].disabled;
 __out.dlgOpacityOn = __els['dialogBtn'].style.opacity;
 __out.dlgAriaOn = __els['dialogBtn'].getAttribute('aria-disabled');
+__out.dlgLockedRet = v232EarDialogLocked();
 v221EarOn = false; v232SyncEarDialogLock();
 __out.dlgDisabledOff = __els['dialogBtn'].disabled;
 __out.dlgOpacityOff = __els['dialogBtn'].style.opacity;
@@ -573,8 +578,9 @@ check('quickjs — denied → "화면·소리 캡처 권한이 필요해요" · 
 check('quickjs — Android 9 이하(unsupported) 토글 → false · 안내 배지 · 앱 아닌 곳 → "앱(June bee)에서만" 안내',
       o.get('unsupRet') is False and 'Android 10' in (o.get('statusUnsupToggle') or '')
       and o.get('noAppRet') is False and '앱(June bee)에서만' in (o.get('statusNoApp') or ''))
-check('quickjs — 이어폰 모드 중 #dialogBtn disabled=true · opacity 0.45 · aria-disabled=true, 끄면 즉시 해제',
-      o.get('dlgDisabledOn') is True and o.get('dlgOpacityOn') == '0.45' and o.get('dlgAriaOn') == 'true'
+check('quickjs — v235: 이어폰 모드 중에도 #dialogBtn disabled=false · opacity 없음 · aria-disabled 없음 (누르면 이어폰 모드가 꺼진다)',
+      o.get('dlgDisabledOn') is False and o.get('dlgOpacityOn') == '' and o.get('dlgAriaOn') is None
+      and o.get('dlgLockedRet') is False
       and o.get('dlgDisabledOff') is False and o.get('dlgOpacityOff') == '' and o.get('dlgAriaOff') is None,
       str([o.get('dlgDisabledOn'), o.get('dlgOpacityOn'), o.get('dlgDisabledOff'), o.get('dlgOpacityOff')]))
 

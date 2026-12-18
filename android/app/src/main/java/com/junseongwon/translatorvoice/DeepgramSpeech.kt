@@ -91,7 +91,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
         private const val MIN_VOICED_MS = 180
-        private const val VOICED_DB = -44.0
+        /** v235: 일반 모드(수동·🔒 켜놓기·자동 대화) 최소 발화 음량 — v234 의 -44dB 는 TV·옆방 소리까지 말로 봤다 */
+        private const val VOICED_DB = -40.0
         private const val NOISE_MARGIN_DB = 10.0
         private const val VOICED_RUN_FRAMES = 3
         private const val PEAK_MARGIN_DB = 16.0
@@ -110,8 +111,13 @@ class DeepgramSpeech(private val context: Context) {
          *   부드러운 이어폰 음성이 잘려 무반응·부분 인식이 잦았다) */
         /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 — 다시 켠다 (이어폰에서는 사용 안 함) */
         private const val NOISE_GATE_ENABLED = true
-        /** v230 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 */
-        private const val NOISE_GATE_MARGIN_DB = 8.0
+        /** v235 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 (v234 8dB → 12dB, 멀리서 나는 소리 컷) */
+        private const val NOISE_GATE_MARGIN_DB = 12.0
+        /** v235: 일반 모드 절대 최소 음량 — 이보다 조용한 프레임은 Deepgram 에 보내지 않는다.
+         *  방이 조용하면 소음 바닥이 -50dB 로 고정돼 게이트 문턱이 -38dB 까지 내려가는데,
+         *  TV·옆방·길거리처럼 멀리서 들리는 소리가 그 위로 올라와 다 받아 적히던 문제를 막는다.
+         *  (핸드폰을 들고 20~30cm 에서 말하는 목소리는 보통 -30~-12dB 라 넉넉히 통과한다) */
+        private const val NORMAL_FLOOR_DB = -38.0
         /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — 너무 빨리 번역으로 넘어가지 않게 넉넉히 (이어폰은 별도 1,300~2,500ms) */
         const val NORMAL_MIN_ENDPOINTING_MS = 1500L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
@@ -733,7 +739,9 @@ class DeepgramSpeech(private val context: Context) {
                 } else {
                     // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                     //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
-                    val loudNow = db > noiseDb + NOISE_GATE_MARGIN_DB
+                    /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 */
+                    val gateFloorDb = maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
+                    val loudNow = db > gateFloorDb
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
                     val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
                     if (gateOpen) {
