@@ -169,8 +169,10 @@ check('js 셋은 서로 배타 — 레스토랑·여행 준비가 공항을 닫�
       'v210AirSet(false)' in func_src(html, 'v205RestSet') and 'v210AirSet(false)' in func_src(html, 'v205PrepSet'))
 check('js 공항이 다른 둘을 닫는다', 'v205RestSet(false)' in func_src(V210B, 'v210AirSet')
       and 'v205PrepSet(false)' in func_src(V210B, 'v210AirSet'))
-check('js 모드별로 창을 연다 (jb179.setReturnMode + jb163.apOpenModal)', 'jb179.setReturnMode' in func_src(V210B, 'v210AirOpenMode')
-      and 'jb163.apOpenModal' in func_src(V210B, 'v210AirOpenMode'))
+# v211: window.jb163 은 없던 이름이었다 — 여행 허브가 내보낸 window.jbTravelHub.apOpenModal 로 연다
+check('js 모드별로 창을 연다 (jb179.setReturnMode + jbTravelHub.apOpenModal)', 'jb179.setReturnMode' in func_src(V210B, 'v210AirOpenMode')
+      and 'jbTravelHub' in func_src(V210B, 'v210AirOpenMode') and 'apOpenModal' in func_src(V210B, 'v210AirOpenMode')
+      and 'window.jb163' not in func_src(V210B, 'v210AirOpenMode'))
 check('큰 공항 카드 제거 (#hubAirportBtn)', 'id="hubAirportBtn"' not in html)
 check('맨 위 줄은 3칸 — 🎥 라이브 | 🪪 입국심사 | 🚇 대중교통',
       AI.find('id="aiPhotoGrid"') < AI.find('id="aiLiveBtn"') < AI.find('id="hubViewerBtn"') < AI.find('id="v210TransitBtn"'))
