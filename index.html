@@ -1993,6 +1993,15 @@ window.addEventListener('unhandledrejection', function(e){
   #vaultLockOk{min-height:46px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;
     font-size:14px;font-weight:900;cursor:pointer}
   #vaultLockCard .p168ghost{min-height:44px}
+  /* v212: 지문 우선 잠금 화면 — PIN 칸은 ‘비밀번호’ 글자를 눌렀을 때만 */
+  #vaultLockBioNote{margin:0;text-align:center;font-size:12px;font-weight:800;color:var(--sub);line-height:1.4}
+  #vaultLockBioNote[hidden]{display:none}
+  #vaultLockPinBox{display:flex;flex-direction:column;gap:8px}
+  #vaultLockPinBox[hidden]{display:none}
+  #vaultLockPinLink{align-self:center;border:0;background:transparent;color:var(--sub);font-family:inherit;
+    font-size:12.5px;font-weight:800;line-height:1.2;min-height:34px;padding:6px 10px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px}
+  #vaultLockPinLink[hidden]{display:none}
   #v202IdImg{width:120px;height:76px;object-fit:cover}
   #vaultCardLock .p168ghost{min-height:44px}
   /* ==== v202 🛫 인천공항 실시간 출국장 대기 ==== */
@@ -5498,13 +5507,18 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="p168bar"><button type="button" id="vaultCloseBtn">✕ 닫기</button></div>
   <!-- ==== v202 잠금 화면 — 이 창(#vaultModal) 안에서만 가린다 ==== -->
   <div id="vaultLock" hidden>
+    <!-- v212: 지문 인증 먼저 — 지문 안내만 깔끔하게. 비밀번호 입력칸/열기 버튼은 아래 '비밀번호' 글자를 누를 때만 보인다 -->
     <div id="vaultLockCard">
-      <div id="vaultLockIcon" aria-hidden="true">🛂</div>
+      <div id="vaultLockIcon" aria-hidden="true">👆</div>
       <p id="vaultLockTx">여권·신분증을 열려면 잠금을 풀어 주세요</p>
-      <input id="vaultLockPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 비밀번호" aria-label="4자리 비밀번호">
-      <p id="vaultLockMsg" hidden></p>
-      <button type="button" id="vaultLockOk">🔓 열기</button>
-      <button type="button" class="p168ghost" id="vaultLockBio">🔒 지문 · 얼굴로 열기</button>
+      <p id="vaultLockBioNote">지문 · 얼굴로 열어 주세요</p>
+      <button type="button" class="p168ghost" id="vaultLockBio">👆 지문 · 얼굴로 열기</button>
+      <div id="vaultLockPinBox" hidden>
+        <input id="vaultLockPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 비밀번호" aria-label="4자리 비밀번호">
+        <p id="vaultLockMsg" hidden></p>
+        <button type="button" id="vaultLockOk">🔓 열기</button>
+      </div>
+      <button type="button" id="vaultLockPinLink">비밀번호</button>
       <button type="button" class="p168ghost" id="vaultLockClose">✕ 닫기</button>
     </div>
   </div>
@@ -6949,6 +6963,9 @@ window.addEventListener('unhandledrejection', function(e){
     v212CopyFailToast:{ko:'복사하지 못했어요 · 길게 눌러 복사해 주세요', en:'Could not copy · press and hold to copy', ja:'コピーできませんでした · 長押ししてコピーしてください', zh:'无法复制 · 请长按复制', th:'คัดลอกไม่ได้ · กดค้างเพื่อคัดลอก', vi:'Không sao chép được · nhấn giữ để sao chép', es:'No se pudo copiar · mantén pulsado para copiar'},
     v212CopyEmpty:{ko:'먼저 여권번호를 넣어 주세요', en:'Enter the passport number first', ja:'先にパスポート番号を入力してください', zh:'请先填写护照号码', th:'กรุณาใส่เลขพาสปอร์ตก่อน', vi:'Hãy nhập số hộ chiếu trước', es:'Introduce primero el número de pasaporte'},
     v212CopyBtn:{ko:'📋 복사', en:'📋 Copy', ja:'📋 コピー', zh:'📋 复制', th:'📋 คัดลอก', vi:'📋 Sao chép', es:'📋 Copiar'},
+    v212LockPinLink:{ko:'비밀번호', en:'PIN', ja:'暗証番号', zh:'密码', th:'รหัส PIN', vi:'Mã PIN', es:'PIN'},
+    v212LockBioNote:{ko:'지문 · 얼굴로 열어 주세요', en:'Unlock with fingerprint · face', ja:'指紋・顔で開けてください', zh:'请用指纹·面容解锁', th:'ปลดล็อกด้วยลายนิ้วมือ · ใบหน้า', vi:'Mở khóa bằng vân tay · khuôn mặt', es:'Desbloquear con huella · rostro'},
+    v212LockBioBtn:{ko:'👆 지문 · 얼굴로 열기', en:'👆 Open with fingerprint · face', ja:'👆 指紋・顔で開く', zh:'👆 用指纹·面容打开', th:'👆 ปลดล็อกด้วยลายนิ้วมือ · ใบหน้า', vi:'👆 Mở bằng vân tay · khuôn mặt', es:'👆 Abrir con huella · rostro'},
     ldDayCount:{ko:'일별 {n}건', en:'{n} items that day', ja:'日別 {n}件', zh:'当日 {n} 条', th:'วันนั้น {n} รายการ', vi:'{n} mục ngày đó', es:'{n} registros ese día'},
     ldDaySum:{ko:'일별 합계', en:'Day total', ja:'日別合計', zh:'当日合计', th:'ยอดรวมวันนั้น', vi:'Tổng ngày', es:'Total del día'},
     ldTotalLab:{ko:'합산 지출', en:'Spending total', ja:'支出合計', zh:'支出合计', th:'ยอดรวมรายจ่าย', vi:'Tổng chi tiêu', es:'Total de gastos'},
@@ -37677,6 +37694,16 @@ function v202LockPaintBtn(){
   if(note) note.hidden = !on;
   return on;
 }
+/* v212: ‘비밀번호’ 글자를 눌렀을 때만 PIN 입력칸 + 열기 버튼을 보여 준다 */
+function v212LockShowPin(){
+  var pb = document.getElementById('vaultLockPinBox');
+  if(pb) pb.hidden = false;
+  var lnk = document.getElementById('vaultLockPinLink');
+  if(lnk) lnk.hidden = true;
+  var pin = document.getElementById('vaultLockPin');
+  if(pin){ try{ pin.value = ''; }catch(e0){} try{ if(pin.focus) pin.focus(); }catch(e1){} }
+  return true;
+}
 /* 잠금 화면 보이기 — 이번에 아직 안 풀었으면 true 를 돌려주고 창 내용을 가린다 */
 function v202LockGate(){
   var __T = (typeof v206T === 'function') ? v206T : function(k, d){ return (d == null) ? String(k) : d; };
@@ -37694,12 +37721,16 @@ function v202LockGate(){
   if(pin){ try{ pin.value = ''; }catch(e0){} }
   var msg = document.getElementById('vaultLockMsg');
   if(msg){ msg.hidden = true; msg.textContent = ''; }
-  // 앱(안드로이드)이면 지문·얼굴 버튼을 보여 준다
+  // v212: 처음엔 지문 인증 화면만 — PIN 칸은 숨기고 ‘비밀번호’ 글자만 아래에 둔다
+  var pb = document.getElementById('vaultLockPinBox'); if(pb) pb.hidden = true;
+  var lnk = document.getElementById('vaultLockPinLink'); if(lnk) lnk.hidden = false;
+  // 앱(안드로이드)이면 지문·얼굴 버튼과 안내를 보여 준다
   var bio = document.getElementById('vaultLockBio');
-  if(bio){
-    var N = (typeof window !== 'undefined') ? window.AndroidNative : null;
-    bio.hidden = !(N && typeof N.passportUnlock === 'function');
-  }
+  var bnote = document.getElementById('vaultLockBioNote');
+  var canBio = false;
+  try{ var N = (typeof window !== 'undefined') ? window.AndroidNative : null; canBio = !!(N && typeof N.passportUnlock === 'function'); }catch(eB0){ canBio = false; }
+  if(bio) bio.hidden = !canBio;
+  if(bnote) bnote.hidden = !canBio;
   return true;
 }
 function v202LockRelock(){
@@ -37712,6 +37743,8 @@ function v202LockFail(msg){
   var __T = (typeof v206T === 'function') ? v206T : function(k, d){ return (d == null) ? String(k) : d; };
   var __F = (typeof v206F === 'function') ? v206F : function(k, vars, d){ var s = (d == null) ? String(k) : d; if(vars){ for(var x in vars){ s = s.split('{' + x + '}').join(String(vars[x])); } } return s; };
 
+  // v212: 지문 인증이 실패했거나 PIN 이 틀렸으면 PIN 입력칸을 보여 주고 안내한다
+  try{ if(typeof v212LockShowPin === 'function') v212LockShowPin(); }catch(eSP){}
   var m = document.getElementById('vaultLockMsg');
   if(m){ m.textContent = msg || __T('v202LockWrong', '비밀번호가 달라요'); m.hidden = false; }
   try{ if(navigator && navigator.vibrate) navigator.vibrate(60); }catch(e){}
@@ -37749,8 +37782,8 @@ function v202LockBio(){
   if(N && typeof N.passportUnlock === 'function'){
     try{ N.passportUnlock(); return true; }catch(e){ return false; }
   }
-  // 웹 — 지문 대신 4자리 비밀번호를 쓴다
-  try{ var pin = document.getElementById('vaultLockPin'); if(pin && pin.focus) pin.focus(); }catch(e2){}
+  // 웹 — 지문 대신 4자리 비밀번호를 쓴다 (PIN 칸을 보여 주고 포커스)
+  try{ if(typeof v212LockShowPin === 'function') v212LockShowPin(); }catch(e2){}
   return false;
 }
 function v202LockCloseAll(){
@@ -37884,6 +37917,7 @@ function v202IdView(){
   on('vaultLockOk', 'click', function(){ var i = document.getElementById('vaultLockPin'); v202LockTry(i ? i.value : ''); });
   on('vaultLockPin', 'keydown', function(ev){ if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} v202LockTry(this.value); } });
   on('vaultLockBio', 'click', v202LockBio);
+  on('vaultLockPinLink', 'click', function(){ v212LockShowPin(); });
   on('vaultLockClose', 'click', v202LockCloseAll);
   on('v202LockToggle', 'click', function(){ v202LockSet(!v202LockEnabled()); });
   on('v202IdCamBtn', 'click', function(){ var i = document.getElementById('v202IdCam'); if(i){ try{ i.value = ''; }catch(e){} if(i.click) i.click(); } });
@@ -39731,7 +39765,9 @@ function v206ApplyLang(){
   txt('v202IdDelBtn', 'vaultDelBtn');
   ph('vaultLockPin', 'v202LockPinPh'); aria('vaultLockPin', 'v202LockPinPh');
   txt('vaultLockOk', 'v202LockOkBtn');
-  txt('vaultLockBio', 'v202LockBioBtn');
+  txt('vaultLockBio', 'v212LockBioBtn');
+  txt('vaultLockBioNote', 'v212LockBioNote');
+  txt('vaultLockPinLink', 'v212LockPinLink');
   txt('vaultLockClose', 'xClose');
   var ltx = el('vaultLockTx');
   if(ltx){ var hasPin = false; try{ hasPin = !!v202LsGet('jb202_pass_pin_v1'); }catch(eLP){} ltx.textContent = v206T(hasPin ? 'v202LockTxHas' : 'v202LockTxNew'); }

@@ -1125,6 +1125,104 @@ except Exception as e:
     check('quickjs: 여권번호 복사 실행', False, str(e)[:240])
 
 # ======================================================================
+# ⑨ 🔒 여권 정보 잠금 해제 — 지문 우선 · 아래 투명 ‘비밀번호’ 글자를 누를 때만 PIN 칸
+# ======================================================================
+print('\n[⑨ 🔒 여권 정보 잠금 해제 — 지문 먼저 · 비밀번호는 눌렀을 때만]')
+LOCK_MK = block('<div id="vaultLock" hidden>', '<div id="vaultLockCard">', VAULT_MK)
+LOCK_CARD = block('<div id="vaultLockCard">', '</div>\n  </div>\n</div>', VAULT_MK)
+PINBOX = block('<div id="vaultLockPinBox" hidden>', '</div>', LOCK_CARD)
+check('mk 잠금 화면 — PIN 입력칸·열기 버튼은 #vaultLockPinBox(hidden) 안 (처음엔 숨김)',
+      'id="vaultLockPinBox" hidden' in LOCK_CARD and 'id="vaultLockPin"' in PINBOX
+      and 'id="vaultLockOk"' in PINBOX and 'id="vaultLockMsg"' in PINBOX)
+check('mk 지문 안내(#vaultLockBioNote) · 지문 버튼(#vaultLockBio) 이 PIN 칸보다 먼저',
+      'id="vaultLockBioNote"' in LOCK_CARD and 'id="vaultLockBio"' in LOCK_CARD
+      and LOCK_CARD.find('id="vaultLockBioNote"') < LOCK_CARD.find('id="vaultLockBio"')
+      < LOCK_CARD.find('id="vaultLockPinBox"'))
+check('mk 화면 아래 투명 글자 버튼 #vaultLockPinLink = 비밀번호 (PIN 칸 다음)',
+      'id="vaultLockPinLink"' in LOCK_CARD and '>비밀번호<' in LOCK_CARD
+      and LOCK_CARD.find('id="vaultLockPinBox"') < LOCK_CARD.find('id="vaultLockPinLink"'))
+check('css PIN 칸 숨김 규칙 · 비밀번호 글자 버튼 투명 배경(transparent) · 작은 글씨(12.5px)',
+      '#vaultLockPinBox[hidden]{display:none}' in CSS
+      and '#vaultLockPinLink{align-self:center;border:0;background:transparent;color:var(--sub);font-family:inherit;\n    font-size:12.5px;font-weight:800' in CSS
+      and '#vaultLockPinLink[hidden]{display:none}' in CSS and '#vaultLockBioNote{' in CSS)
+lock_keys = ['v212LockPinLink', 'v212LockBioNote', 'v212LockBioBtn']
+lock_ok = True
+for k in lock_keys:
+    m = re.search(r'\n    %s:\{([^\n]*)\}' % k, V160_DICT)
+    if not m or not all(('%s:' % L) in m.group(1) for L in LANGS):
+        lock_ok = False
+check('V160_T 잠금 화면 키 3개 × 7개 국어 완비', lock_ok)
+lock_bad = []
+for k in lock_keys:
+    m = re.search(r'\n    %s:\{([^\n]*)\}' % k, V160_DICT)
+    if not m:
+        continue
+    for L in NONKO:
+        mm = re.search(r"%s:'([^']*)'" % L, m.group(1))
+        if mm and HANGUL.search(mm.group(1)):
+            lock_bad.append((k, L))
+check('V160_T 잠금 화면 키 비한국어 6개 국어 한국어 0건', not lock_bad, str(lock_bad[:3]))
+check('V160_T v212LockPinLink ko = 비밀번호', "v212LockPinLink:{ko:'비밀번호'" in V160_DICT)
+check('js v212LockShowPin — PIN 칸 보이고 · 비밀번호 글자 숨기고 · 입력칸 포커스',
+      'function v212LockShowPin(){' in html
+      and "pb.hidden = false" in func_src(html, 'v212LockShowPin')
+      and "lnk.hidden = true" in func_src(html, 'v212LockShowPin')
+      and 'pin.focus()' in func_src(html, 'v212LockShowPin'))
+GATE = func_src(html, 'v202LockGate')
+check('js v202LockGate — 열 때 PIN 칸 숨김 · 비밀번호 글자 보임 · 지문 버튼/안내는 앱에서만',
+      "pb.hidden = true" in GATE and "lnk.hidden = false" in GATE and 'canBio' in GATE
+      and "bio.hidden = !canBio" in GATE and "bnote.hidden = !canBio" in GATE)
+check('js v202LockFail(지문 실패 포함) → PIN 칸을 보여 주고 안내', 'v212LockShowPin()' in func_src(html, 'v202LockFail'))
+check('js v202LockBio 웹 폴백 → PIN 칸 보여 주기', 'v212LockShowPin()' in func_src(html, 'v202LockBio'))
+check('js #vaultLockPinLink 클릭 → v212LockShowPin · i18n 라벨 txt 배선',
+      "on('vaultLockPinLink', 'click', function(){ v212LockShowPin(); });" in html
+      and "txt('vaultLockPinLink', 'v212LockPinLink');" in html
+      and "txt('vaultLockBioNote', 'v212LockBioNote');" in html and "txt('vaultLockBio', 'v212LockBioBtn');" in html)
+
+LOCK_PRE = r"""
+var JB202_PIN_KEY = 'jb202_pass_pin_v1';
+var __el = {
+  vaultLock:{ hidden:false }, vaultLockPinBox:{ hidden:true }, vaultLockPinLink:{ hidden:false, textContent:'' },
+  vaultLockPin:{ value:'', focused:false, focus:function(){ this.focused = true; } },
+  vaultLockTx:{ textContent:'' }, vaultLockMsg:{ hidden:true, textContent:'' }, vaultLockBio:{ hidden:false },
+  vaultLockBioNote:{ hidden:false, textContent:'' }, vaultLockOk:{}
+};
+var document = { getElementById:function(id){ return __el[id] || null; } };
+var window = {};
+function v202LockEnabled(){ return true; }
+function v202LockPaintBtn(){ return true; }
+function v202LsGet(k){ return 'hash123'; }
+function v206T(k, d){ var m = { v202LockTxHas:'여권·신분증을 열려면 잠금을 풀어 주세요', v202LockWrong:'비밀번호가 달라요' }; return m[k] || d; }
+var v202Unlocked = false;
+var navigator = {};
+""" + func_src(html, 'v212LockShowPin') + func_src(html, 'v202LockGate') + func_src(html, 'v202LockFail') + r"""
+var r = {};
+v202LockGate();
+r.gate = [ __el.vaultLock.hidden, __el.vaultLockPinBox.hidden, __el.vaultLockPinLink.hidden, __el.vaultLockBio.hidden, __el.vaultLockBioNote.hidden ];
+v212LockShowPin();
+r.after_link = [ __el.vaultLockPinBox.hidden, __el.vaultLockPinLink.hidden, __el.vaultLockPin.focused ];
+v202LockGate();
+r.gate_again = [ __el.vaultLockPinBox.hidden, __el.vaultLockPinLink.hidden ];
+v202LockShowPin_check = 1;
+v212LockShowPin();
+v202LockFail('지문 인증 실패');
+r.after_fail = [ __el.vaultLockPinBox.hidden, __el.vaultLockMsg.hidden, __el.vaultLockMsg.textContent ];
+JSON.stringify(r);
+"""
+try:
+    esprima.parseScript(LOCK_PRE)
+    lk = json.loads(quickjs.Context().eval(LOCK_PRE))
+    check('run 잠금 열 때 — 지문 화면만: PIN 칸 숨김 · 비밀번호 글자 보임 (웹: 지문 버튼/안내 숨김)',
+          lk['gate'] == [False, True, False, True, True], str(lk.get('gate')))
+    check('run 비밀번호 글자 누르면 PIN 칸 보이고 글자 숨김 · 입력칸 포커스',
+          lk['after_link'] == [False, True, True], str(lk.get('after_link')))
+    check('run 다시 잠그면 PIN 칸 숨김 · 비밀번호 글자 복귀', lk['gate_again'] == [True, False], str(lk.get('gate_again')))
+    check('run 지문 실패 안내 때 PIN 칸을 보여 주고 메시지', lk['after_fail'] == [False, False, '지문 인증 실패'],
+          str(lk.get('after_fail')))
+except Exception as e:
+    check('quickjs: 잠금 화면 지문 우선·비밀번호 글자 실행', False, str(e)[:240])
+
+# ======================================================================
 print('\n%d개 검사 · 실패 %d개' % (checks[0], len(fails)))
 if fails:
     print('실패:', ', '.join(fails))
