@@ -40497,15 +40497,24 @@ function v205BottomRowPaint(){
     if(!el) continue;
     var cur = String(el.textContent || '').trim();
     var label = '';
-    if(list[i][0] === 'aiSosBtn'){ if(cur && cur.length > 4) label = cur; }
-    if(!label) label = el.getAttribute('title') || el.getAttribute('aria-label') || '';
-    if(!label) label = cur;
-    if(label){ try{ el.setAttribute('title', label); el.setAttribute('aria-label', label); }catch(e0){} }
+    /* v223: 🆘 버튼에는 하단 배지(#v223SosHoldBadge)가 함께 있어 글자로 label 을 덮지 않고 title/aria-label 만 유지한다 */
+    if(list[i][0] !== 'aiSosBtn'){ if(!label) label = el.getAttribute('title') || el.getAttribute('aria-label') || ''; if(!label) label = cur; }
+    else if(!label) label = el.getAttribute('title') || el.getAttribute('aria-label') || '';
+    if(label && list[i][0] !== 'aiSosBtn'){ try{ el.setAttribute('title', label); el.setAttribute('aria-label', label); }catch(e0){} }
     try{
       el.innerHTML = '';
       var ic = document.createElement('span'); ic.className = 'v205bico'; ic.setAttribute('aria-hidden', 'true');
       ic.textContent = list[i][1];
       el.appendChild(ic);
+      /* v223: 🆘 꾹~ 주의 배지를 다시 붙인다 (v223SosPaint 가 언어별 문구를 칠한다) */
+      if(list[i][0] === 'aiSosBtn'){
+        var hb = document.createElement('span'); hb.id = 'v223SosHoldBadge'; hb.setAttribute('aria-hidden', 'true');
+        var ht = '⚠️ 꾹~ 주의';
+        try{ if(typeof v215T === 'function') ht = v215T('v223SosHold'); }catch(eH){}
+        hb.textContent = ht;
+        el.appendChild(hb);
+        try{ if(typeof v223SosPaint === 'function') v223SosPaint(); }catch(eH2){}
+      }
     }catch(e1){ el.textContent = list[i][1]; }
   }
   return true;

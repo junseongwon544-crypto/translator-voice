@@ -273,6 +273,10 @@ check('직접 추가 — v223AllergyAddCustom (24자 제한 · 중복 방지 · 
 # ======================================================================
 print('\n[⑥ 🆘 꾹~ 주의 배지 · SOS 주의 문구 — 7개 국어]')
 # ======================================================================
+brp = cut('function v205BottomRowPaint(){', '\n}\n', html)
+check('v205BottomRowPaint — 🆘 아이콘을 다시 칠해도 #v223SosHoldBadge 배지를 다시 붙이고 title/aria-label 유지(배지 글자가 label 로 새지 않음)',
+      "hb.id = 'v223SosHoldBadge'" in brp and "el.appendChild(hb)" in brp and "v215T('v223SosHold')" in brp
+      and "list[i][0] !== 'aiSosBtn'" in brp and 'cur.length > 4' not in brp)
 check('#aiSosBtn 안 #v223SosHoldBadge — ⚠️ 꾹~ 주의 · 선명한 빨간 알약 배지 CSS + 다크모드',
       '<span id="v223SosHoldBadge" aria-hidden="true">⚠️ 꾹~ 주의</span>' in html
       and '#v223SosHoldBadge{position:absolute;left:50%;bottom:-9px' in html
