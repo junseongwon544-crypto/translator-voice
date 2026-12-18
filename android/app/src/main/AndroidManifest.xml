@@ -95,6 +95,14 @@
         <package android:name="com.sdu.didi.psnger" />
         <package android:name="com.kakao.taxi" />
         <package android:name="com.lyft.android" />
+        <!-- v224: 📲 v217 결제·교통 앱 — 깔려 있는지 확인하고 앱 → 없으면 Google Play 설치 화면으로 -->
+        <package android:name="jp.co.jreast.suica" />
+        <package android:name="jp.ne.paypay.android.app" />
+        <package android:name="com.travelwallet" />
+        <package android:name="com.hanapass.gln" />
+        <package android:name="com.samsung.android.spay" />
+        <package android:name="com.kakaopay.app" />
+        <package android:name="com.google.android.apps.walletnfcrel" />
     </queries>
 
     <application

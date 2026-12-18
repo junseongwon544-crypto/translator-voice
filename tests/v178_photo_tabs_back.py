@@ -130,8 +130,8 @@ check('photo_progressive', 'V178_PHOTO_CHUNKS' in html and 'groups.forEach(funct
 print('\n[③ 책갈피 · 스와이프]')
 check('css_left_down', 'top:31%' not in CSS178 and '.swipehint.left{top:58%}' in CSS178,
       '왼쪽 책갈피를 31% → 58%(번역 결과 카드 옆)로 내렸다')
-check('js_tab_place', 'function v178PlaceSideTabs(' in JS178 and "v178El('outBubble')" in JS178,
-      '번역 결과 카드 위치에 맞춰 배치')
+check('js_tab_place', 'function v178PlaceSideTabs(' in JS178 and 'window.innerHeight' in JS178,
+      'v224: 화면 높이 비율로 오른쪽 엣지 자리(비서 위 12~40% · 대화 가운데 50%)를 잡는다')
 check('mk_assist_tab', 'class="v178assist" id="swipeHintRight"' in html, '#swipeHintRight = 얇은 책갈피')
 check('css_assist_thin', 'width:18px' in CSS178 and 'height:144px' in CSS178,
       '번역칸 여백(18px) 만큼 얇게 · 왼쪽 두 칸 높이 합 144px')

@@ -3140,6 +3140,17 @@ class MainActivity : Activity() {
                     true
                 }
                 if (!can) Log.w(TAG, "외부 링크 resolveActivity null — 그래도 열어 본다: $u")
+                // v224 📲 앱 링크(카카오 T·Grab·Uber·PayPay 등 회사 홈페이지)는 앱 또는 Google Play 설치 화면으로
+                val v224Pkg = v224AppPackageForUrl(u)
+                if (v224Pkg != null) {
+                    ui.post {
+                        val r = try { launchAppOrStore(v224Pkg, "") } catch (t: Throwable) { "fail" }
+                        Log.i(TAG, "v224 앱/스토어 열기: $v224Pkg ($r) ← $u")
+                        // 앱도 스토어도 못 열었을 때만 기존 기본 브라우저로 폴백
+                        if (r != "app" && r != "store") openWithInstalledAppFirst(u, i)
+                    }
+                    return true
+                }
                 ui.post {
                     // v217 📱 설치된 앱 우선 연결 — 전용 앱이 있으면 앱으로 먼저, 없으면 기존 기본 브라우저로 폴백
                     openWithInstalledAppFirst(u, i)
@@ -3149,6 +3160,45 @@ class MainActivity : Activity() {
                 Log.w(TAG, "외부 링크 열기 예외: ${t.message}")
                 false
             }
+        }
+
+        /**
+         * v224 📲 앱 링크 → 앱 또는 Google Play 설치 화면 (회사 홍보 웹페이지 금지)
+         *   준 요청(2026-12-19): "열기하면 구글 앱 다운받기로는 못 들어가?" — 카카오 T 를 열면 kakaocorp.com 이 뜨던 문제
+         *   · 앱 패키지가 정해진 회사 홈페이지(카카오 T·Grab·Uber·Bolt·PayPay 등)는 launchAppOrStore(pkg) 로
+         *     깔려 있으면 앱을, 없으면 Google Play 설치 페이지(https://play.google.com/store/apps/details?id=pkg)를 연다.
+         *   · 지도 길찾기·검색·예약 사이트처럼 웹 자체가 목적인 링크는 이 명단에 없으니 그대로 기본 브라우저로 연다.
+         */
+        private val v224AppHosts: List<Pair<String, String>> = listOf(
+            "kakaocorp.com" to "com.kakao.taxi",
+            "kakaomobility.com" to "com.kakao.taxi",
+            "kakaopay.com" to "com.kakaopay.app",
+            "grab.com" to "com.grabtaxi.passenger",
+            "bolt.eu" to "ee.mtakso.client",
+            "uber.com" to "com.ubercab",
+            "lyft.com" to "com.lyft.android",
+            "didiglobal.com" to "com.didiglobal.passenger",
+            "go.mo-t.com" to "com.dena.automotive.taxibell",
+            "travel-wallet.com" to "com.travelwallet",
+            "jreast.co.jp" to "jp.co.jreast.suica",
+            "paypay.ne.jp" to "jp.ne.paypay.android.app",
+            "glninternational.com" to "com.hanapass.gln",
+            "samsung.com" to "com.samsung.android.spay",
+            "wallet.google.com" to "com.google.android.apps.walletnfcrel"
+        )
+
+        /** v224: 이 URL 이 어느 앱의 회사 홈페이지인지 (없으면 null) */
+        private fun v224AppPackageForUrl(u: Uri): String? {
+            val host = (u.host ?: "").lowercase(Locale.ROOT)
+            if (host.isEmpty()) return null
+            for ((h, pkg) in v224AppHosts) {
+                if (host == h || host.endsWith("." + h)) {
+                    // samsung.com 은 삼성페이 페이지만 (다른 삼성 페이지는 웹 그대로)
+                    if (h == "samsung.com" && !(u.path ?: "").startsWith("/sec/samsung-pay")) continue
+                    return pkg
+                }
+            }
+            return null
         }
 
         /** v217: 흔한 브라우저 앱 패키지인지 (API 24~29 에서 전용 앱을 고를 때 건너뛴다) */
