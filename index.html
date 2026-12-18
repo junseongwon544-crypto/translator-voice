@@ -2013,6 +2013,8 @@ window.addEventListener('unhandledrejection', function(e){
   .v202nbar{display:flex;align-items:flex-start;gap:8px;padding:10px 10px 10px 12px;margin:2px 0 6px;
     border:1.5px solid var(--accent);border-radius:12px;background:rgba(37,99,235,.08)}
   .v202nbar[hidden]{display:none}
+  /* v203: 모달 맨 위 알림 배너 — 옛 안내 문구 자리 (위 여백만 살짝) */
+  .v203topbar{margin:0 0 10px}
   .v202nbarIc{font-size:15px;line-height:1.2}
   .v202nbarTx{flex:1 1 auto;font-size:12.5px;font-weight:900;line-height:1.45;color:var(--ink)}
   .v202nbarX{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--sub);
@@ -2026,6 +2028,30 @@ window.addEventListener('unhandledrejection', function(e){
   #v202QuickTicketRow #v202QuickTicketSave{flex:0 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:10px;
     background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
   @media (max-width:360px){ #v202QuickTicketRow #v202QuickFlight{flex:1 1 42%} #v202QuickTicketRow #v202QuickDate{flex:1 1 40%} }
+  /* ==== v203 🅿️ Play 배포판 PRO 알약 — 가격표 자리에 'PRO · 지금은 무료 체험 중!' ====
+     준 요청(2026-12-18): "심사용에 가격 붙으면 안 되는 거야? 난 지금 프로마크 붙은 게 더 나은 것 같아"
+       · 앱(jbPlayApp)에서만 보인다 · 웹 버전은 예전처럼 요금제 카드가 그대로 보인다 */
+  .v203probadge{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding:9px 12px;border:1.5px solid #2563EB;
+    border-radius:12px;background:linear-gradient(135deg,rgba(59,130,246,.13),rgba(37,99,235,.05))}
+  .v203probadge[hidden]{display:none}
+  .v203propill{flex:0 0 auto;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;font-size:11px;font-weight:900;
+    letter-spacing:.3px;line-height:1.2;padding:3px 8px;border-radius:7px;box-shadow:0 1px 5px rgba(37,99,235,.35)}
+  #proPlayBadgeTx{font-size:12.5px;font-weight:900;color:#1D4ED8;line-height:1.3}
+  /* ==== v203 ✈️ 숙소 · 항공권 안 '출발편 · 리턴편' 간편 등록 (기본 접힘) ====
+     준 요청(2026-12-18): "숙소·항공권 모달 안에도 출발편/리턴편을 나눠 편명+출발 날짜만으로 저장"
+       · 저장하면 v202 항공권 목록 · FlightAlertWorker 지연·결항 알림 대상에 바로 들어간다 */
+  #v203FlightCard .p168cardhead{gap:6px}
+  #v203FlightCard .p168cardhead .p168pro{position:static;margin-left:6px;background:linear-gradient(135deg,#3B82F6,#2563EB);
+    color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.3px;line-height:1.2;padding:2px 5px;border-radius:5px}
+  #v203FlightBody[hidden]{display:none}
+  #v203FlightLine{margin:6px 2px 0;font-size:12px;font-weight:800;color:var(--sub);line-height:1.45}
+  .v203fqrow{display:flex;gap:6px;align-items:center;margin:6px 0 0}
+  .v203fqlab{flex:0 0 auto;min-width:56px;font-size:11.5px;font-weight:900;color:var(--accent-ink);white-space:nowrap}
+  .v203fqrow input{flex:1 1 0;min-width:0;min-height:40px;padding:8px 10px;border:1.5px solid var(--line);
+    border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800}
+  .v203fqrow .v203fqno{flex:0 1 38%}
+  .v203fqrow .v203fqdate{flex:1 1 0}
+  #v203FlightSave{width:100%;margin-top:8px}
   /* ==== v202 숙소 폼 — ▲ 직접 입력 / 수정 · 💾 숙소 저장 반반 한 줄 · 주소지 현지 통화 환산 ==== */
   .v202stayRow{display:flex;gap:8px;align-items:stretch;margin-top:2px}
   .v202stayRow > button{flex:1 1 0;min-width:0;width:auto}
@@ -3283,7 +3309,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 2.0.2</div>
+    <div class="footver">June bee Version 2.0.3</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -3343,6 +3369,10 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="promodal" id="proModal" hidden>
   <div class="procard procard-scroll">
     <h3>💎 June bee 🐝 <span id="proTravelWord">해외여행</span> Pro</h3>
+    <!-- ==== v203 🅿️ Play 배포판 — PRO 마크는 그대로, 가격표·결제·외부 APK 링크만 가린다 ====
+         준 요청(2026-12-18): "가격표만 빼고 PRO 마크는 살려 둬" → 앱에서만 이 알약이 보이고,
+         웹 버전에서는 hidden 인 채로 아래 요금제 카드(#proPlans)가 그대로 보인다 -->
+    <div class="v203probadge" id="proPlayBadge" hidden><span class="v203propill">PRO</span><span id="proPlayBadgeTx">지금은 무료 체험 중!</span></div>
     <!-- ==== v133 pro subscription markup ==== v167: 오픈 기념 30일 무료 체험 + 새 요금표
          · 1개월 3,800원 · 1년 9,900원 · 2년 14,900원 · 평생 30,000원
          · 체험 중에는 모든 Pro 기능이 열리고, 체험 뒤 잠기면 이 창이 뜬다. 실제 청구·결제 없음
@@ -4132,8 +4162,8 @@ window.addEventListener('unhandledrejection', function(e){
         </span>
         <span class="wcap" id="aiTravelCap">🧳 다음 여행은 어디로 갈까?</span>
       </button>
-      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 2.0.2) -->
-      <div class="aitripver" id="aiTripVer">June bee Version 2.0.2</div>
+      <!-- v164: 격자 밑 작은 버전 표기 — 메인 푸터와 같은 문구(June bee Version 2.0.3) -->
+      <div class="aitripver" id="aiTripVer">June bee Version 2.0.3</div>
     </div>
     <div id="aiSettingsBox" hidden style="border-top:1px dashed var(--line);padding-top:10px;margin-top:4px">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -4297,7 +4327,15 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="stayCloseTop">✕ 닫기</button>
   </div>
   <div class="p168scroll">
-    <p class="p168hint" id="stayHint">위쪽에서 항공권을, 아래쪽에서 숙소를 등록해요 · 사진을 올리면 AI가 자동으로 읽어 저장해요</p>
+    <!-- ==== v203 ✈️ 모달 맨 위 — 옛 안내 문구를 빼고, 숙소 칸에 있던 알림 배너를 이리로 올렸다 ====
+         준 요청(2026-12-18): "숙소·항공권 모달 맨 위의 옛 안내 문구를 지우고,
+           숙소 등록 칸(사진 등록/바우처 아래)에 잘못 들어간 🔔 알림 배너를 맨 위로 옮겨라"
+           · 배너는 ✕ 로 닫으면 다시 안 뜨다(#v202FlightNotice · 닫힘 저장 jb202_flight_notice_closed_v1) -->
+    <div class="v202nbar v203topbar" id="v202FlightNotice" hidden>
+      <span class="v202nbarIc" aria-hidden="true">🔔</span>
+      <span class="v202nbarTx" id="v202FlightNoticeTx">✈️ 항공권을 등록하면 지연·결항 시 자동으로 알림을 받을 수 있어요.</span>
+      <button type="button" class="v202nbarX" id="v202FlightNoticeX" aria-label="닫기">✕</button>
+    </div>
     <!-- ==== v173 🎫 항공권(E-티켓) — 종이 항공권 촬영 / E-티켓 불러오기 · AI 가 편명·날짜·구간을 읽는다 ==== -->
     <div class="p168card" id="vaultCardTicket">
       <div class="p168cardhead" id="vaultEticketHead">🎫 항공권 등록</div>
@@ -4340,6 +4378,33 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       </div>
     </div>
+    <!-- ==== v203 ✈️ 항공권 간편 등록 (출발편 · 리턴편) — 기본은 접어 둔다 ====
+         준 요청(2026-12-18): "🏨 숙소 · 항공권 모달 안에도 항공권 등록(출발편 / 리턴편 분리) 섹션을 추가하고
+           기본 상태는 접어 두기 · 편명 + 출발 날짜를 넣어 저장하면 v202 항공권 목록과 FlightAlertWorker
+           지연·결항 알림 대상에 바로 연동"
+           · 출발편 = 금고 항공권(v173bTicketSave) — 사진 등록과 같은 한 생짜 저장소
+           · 리턴편 = v179 리턴 티켓(v179ReturnSave) — 저장해도 앱의 입국/출국 모드는 끌리지 않는다
+           · 저장하면 jb168_lodging_v1.flights 사본 + 앱 알림 목록(v202SyncFlightAlerts)까지 같이 맞춘다 -->
+    <div class="p168card" id="v203FlightCard">
+      <div class="p168cardhead"><span>✈️ 항공권 간편 등록</span><span class="p168pro">PRO</span></div>
+      <button type="button" class="v176fold" id="v203FlightFold" aria-expanded="false" aria-controls="v203FlightBody"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx">출발편 · 리턴편 편명으로 등록</span></button>
+      <p id="v203FlightLine">아직 없어요 · ▾ 를 눌러 편명과 날짜만 넣으면 지연·결항 알림 대상이 돼요</p>
+      <div id="v203FlightBody" hidden>
+        <p class="p168tip" id="v203FlightTip">✈️ 편명(예: KE660)과 출발 날짜만 넣으면 돼요 · 등록하면 출발 당일 지연·결항을 소리로 알려 드려요</p>
+        <div class="v203fqrow">
+          <span class="v203fqlab">🛫 출발편</span>
+          <input id="v203OutFlight" class="v203fqno" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="편명 (예: KE660)" aria-label="출발편 편명">
+          <input id="v203OutDate" class="v203fqdate" type="date" aria-label="출발편 출발 날짜">
+        </div>
+        <div class="v203fqrow">
+          <span class="v203fqlab">🛬 리턴편</span>
+          <input id="v203RetFlight" class="v203fqno" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="편명 (예: KE661)" aria-label="리턴편 편명">
+          <input id="v203RetDate" class="v203fqdate" type="date" aria-label="리턴편 출발 날짜">
+        </div>
+        <button type="button" class="p168primary" id="v203FlightSave">💾 저장 · 지연·결항 알림 대상</button>
+        <p class="p168tip" id="v203FlightNote">출발편만 넣어도 되고, 리턴편까지 넣으면 둘 다 알림 대상이 돼요</p>
+      </div>
+    </div>
     <!-- ==== v173 🗓️ 일자별 호텔 (서류 금고에서 이리로 · 1일차·2일차·3일차 기본) ==== -->
     <div class="p168card" id="vaultCardHotel">
       <div class="p168cardhead"><span id="vaultHotelsHead">🏨 숙소 등록</span> <span id="vaultDayHint">1일차 · 2일차…</span></div>
@@ -4359,12 +4424,7 @@ window.addEventListener('unhandledrejection', function(e){
           <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록</button>
           <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
         </div>
-        <!-- ==== v202 ✈️ 알림 안내 배너 — 저절로 사라지지 않고 ✕ 로 닫는다 (닫으면 다시 안 뜬다) ==== -->
-        <div class="v202nbar" id="v202FlightNotice" hidden>
-          <span class="v202nbarIc" aria-hidden="true">🔔</span>
-          <span class="v202nbarTx" id="v202FlightNoticeTx">✈️ 항공권을 등록하면 지연·결항 시 자동으로 알림을 받을 수 있어요.</span>
-          <button type="button" class="v202nbarX" id="v202FlightNoticeX" aria-label="닫기">✕</button>
-        </div>
+        <!-- ==== v203: 🔔 알림 배너는 모달 맨 위(#v202FlightNotice)로 옮겼다 — 숙소 칸을 가리지 않게 ==== -->
         <!-- ==== v193 ④ 숙소 사진을 읽는 동안 초록 링 + 못 읽었을 때 '다시 사진을 넣어 주세요' ==== -->
         <div class="aiRing" id="v171StayRing" hidden aria-live="polite">
           <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v171StayRingFg" cx="22" cy="22" r="18"></circle></svg>
@@ -6576,7 +6636,7 @@ window.addEventListener('unhandledrejection', function(e){
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 2.0.2', en:'June bee Version 2.0.2', ja:'June bee Version 2.0.2', zh:'June bee Version 2.0.2', th:'June bee Version 2.0.2', vi:'June bee Version 2.0.2', es:'June bee Version 2.0.2'},
+    appVersion:{ko:'June bee Version 2.0.3', en:'June bee Version 2.0.3', ja:'June bee Version 2.0.3', zh:'June bee Version 2.0.3', th:'June bee Version 2.0.3', vi:'June bee Version 2.0.3', es:'June bee Version 2.0.3'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -6594,6 +6654,8 @@ window.addEventListener('unhandledrejection', function(e){
     proPlayEndedSub:{ko:'한 달 무료 체험이 끝났어요. Pro 이용 안내는 다음 업데이트에서 알려 드릴게요.', en:'Your 30-day free trial has ended. We will let you know how to continue with Pro in the next update.', ja:'30日間の無料体験が終わりました。Pro のご案内は次のアップデートでお知らせします。', zh:'30天免费试用已结束。Pro 的使用说明将在下次更新中告知。', th:'สิ้นสุดการทดลองใช้ฟรี 30 วันแล้ว รายละเอียดการใช้งาน Pro จะแจ้งในอัปเดตถัดไป', vi:'Đã hết 30 ngày dùng thử miễn phí. Thông tin sử dụng Pro sẽ có trong bản cập nhật tiếp theo.', es:'La prueba gratuita de 30 días terminó. Te contaremos cómo seguir con Pro en la próxima actualización.'},
     proPlayEndedNote:{ko:'무료 체험이 끝났어요 · 이용 안내는 다음 업데이트에서 알려 드릴게요', en:'Your free trial has ended · Look for how to continue in the next update', ja:'無料体験が終わりました · ご案内は次のアップデートでお知らせします', zh:'免费试用已结束 · 使用说明将在下次更新中告知', th:'สิ้นสุดการทดลองใช้ฟรีแล้ว · รายละเอียดจะแจ้งในอัปเดตถัดไป', vi:'Đã hết dùng thử miễn phí · Thông tin sẽ có trong bản cập nhật tiếp theo', es:'La prueba gratis terminó · Te contaremos cómo seguir en la próxima actualización'},
     proPlayTrialToast:{ko:'🎁 지금은 오픈 기념 한 달(30일) 무료 체험 중이에요', en:'🎁 30-day launch free trial is active', ja:'🎁 開設記念・30日間の無料体験中です', zh:'🎁 开业纪念30天免费试用中', th:'🎁 กำลังทดลองใช้ฟรี 30 วันฉลองเปิดตัว', vi:'🎁 Đang trong 30 ngày dùng thử miễn phí khai trương', es:'🎁 Prueba gratis de lanzamiento de 30 días activa'},
+    /* v203: Play 배포판에서 PRO 마크는 살리고 가격표만 가린다 — 그 옆에 붙는 한 줄 */
+    proPlayBadgeTx:{ko:'지금은 무료 체험 중!', en:'Free trial is on now!', ja:'いまは無料体験中！', zh:'现在免费试用中！', th:'ตอนนี้ทดลองใช้ฟรี!', vi:'Đang dùng thử miễn phí!', es:'¡Prueba gratis en curso!'},
     proPlayEndedToast:{ko:'⏰ 무료 체험이 끝났어요', en:'⏰ Your free trial has ended', ja:'⏰ 無料体験が終わりました', zh:'⏰ 免费试用已结束', th:'⏰ หมดช่วงทดลองใช้ฟรีแล้ว', vi:'⏰ Đã hết thời gian dùng thử miễn phí', es:'⏰ La prueba gratuita terminó'},
     /* ---- v175 🔄 시작 화면 전환 (번역기 ↔ 여행비서) — PRO ---- */
     v175HomeLab:{ko:'🔄 시작 화면 전환 (번역기 ↔ 여행비서)', en:'🔄 Start screen (Translator ↔ Travel assistant)', ja:'🔄 起動画面の切り替え（翻訳 ↔ 旅行アシスタント）', zh:'🔄 启动画面切换（翻译 ↔ 旅行助手）', th:'🔄 สลับหน้าเริ่มต้น (นักแปล ↔ ผู้ช่วยท่องเที่ยว)', vi:'🔄 Chuyển màn hình khởi động (Dịch ↔ Trợ lý du lịch)', es:'🔄 Pantalla de inicio (Traductor ↔ Asistente de viaje)'},
@@ -7153,7 +7215,7 @@ window.addEventListener('unhandledrejection', function(e){
     sub('hubStayBtn', '.p168lab', 'hubStayBtn');
     tip('hubStayBtn', 'hubStayBtnTitle');
     txt('stayTitle', 'stayTitle');
-    txt('stayHint', 'stayHint');
+    /* v203: stayHint 안내 문구는 모달에서 지웠다 — 그 자리에 🔔 지연·결항 알림 배너가 온다 */
     txt('entryHint', 'entryHint');
     txt('vaultGoStayBtn', 'vaultGoStayBtn');
     txt('vaultEntryDocCamBtn', 'v174EntryCamBtn');
@@ -11903,6 +11965,20 @@ window.addEventListener('unhandledrejection', function(e){
   //   Play 배포판은 오픈 기념 한 달(30일) 무료 체험판이고 아직 인앱 결제(Play Billing)가 없다.
   //   앱 안(window.AndroidNative.ok)에서는 요금제 카드 · 결제 안내 버튼 · 문의 이메일 · 외부 APK 다운로드 링크를 감춘다.
   function jbPlayApp(){ try{ return (typeof AND !== 'undefined') && !!AND; }catch(e){ return false; } }
+  /* v203: 기능에 붙은 PRO 배지/마크는 앱에서도 그대로 보인다 — 가리는 것은 가격표·결제·외부 APK 링크뿐
+     준 요청(2026-12-18): "가격표만 빼고 PRO 마크는 살려 둬" (나중에 결제를 붙였을 때 자연스럽게 이어지도록) */
+  function jbPlayProMarksPaint(){
+    try{
+      var marks = document.querySelectorAll('.p168pro, .v175pro, .v178fpro, .ppbadge');
+      for(var m = 0; m < marks.length; m++){
+        var mk = marks[m];
+        if(!mk) continue;
+        if(mk.hidden) mk.hidden = false;
+        try{ if(mk.style && mk.style.display === 'none') mk.style.display = ''; }catch(eS){}
+      }
+    }catch(e){}
+    return true;
+  }
   function jbPlayFreePaint(){
     if(!jbPlayApp()) return false;
     var ids = ['proPlans', 'proPlanHead', 'proSubPayBtn', 'proDlLink'];
@@ -11910,6 +11986,7 @@ window.addEventListener('unhandledrejection', function(e){
       var el = $(ids[i]);
       if(el){ el.hidden = true; try{ if(el.style) el.style.display = 'none'; }catch(e){} }
     }
+    jbPlayProMarksPaint();     // v203: PRO 배지는 그대로 (가격표만 숨김)
     return true;
   }
   // Pro 창의 안내 문구 — 체험 중 / 체험 종료 / 잠금 해제(수동·개발) 에 맞춰 바꾼다
@@ -11917,6 +11994,10 @@ window.addEventListener('unhandledrejection', function(e){
     var notice = $('proPackNotice'), head = $('proNoticeHead'), sub = $('proNoticeSub');
     var active = (typeof jbProTrialActive === 'function') ? !!jbProTrialActive(now) : false;
     var expired = (typeof jbProTrialExpired === 'function') ? !!jbProTrialExpired(now) : !active;
+    // v203: 'PRO · 지금은 무료 체험 중!' 알약은 Play 배포판에서만 (웹은 요금제 카드가 그 자리에 보인다)
+    var pbadge = $('proPlayBadge'), pbadgeTx = $('proPlayBadgeTx');
+    if(pbadge) pbadge.hidden = !jbPlayApp();
+    if(pbadge && pbadgeTx) pbadgeTx.textContent = v164T('proPlayBadgeTx', '지금은 무료 체험 중!');
     if(notice) notice.hidden = false;
     if(jbPlayApp()){
       if(head) head.textContent = v164T(active ? 'proTrialHead' : 'proTrialEndedHead', active ? '🎁 오픈 기념 Pro 30일 무료 체험 중' : '⏰ 무료 체험이 끝났어요');
@@ -26580,6 +26661,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof v173bEntryPaint === 'function') v173bEntryPaint(); }catch(e2){}
     try{ if(typeof v176StayPaint === 'function') v176StayPaint(); }catch(e2b){}   // v176: 저장된 항공권·숙소면 입력칸 펼침
     try{ if(typeof v193TicketFoldPaint === 'function') v193TicketFoldPaint(); }catch(e2c){}   // v193 ⑫ 항공권은 기본으로 접힌 채 (열면 숙소가 맨 위)
+    try{ if(typeof v203FqFill === 'function') v203FqFill(); }catch(e2e){}   // v203 ✈️ 출발편 · 리턴편 간편 등록 줄 (기본은 접힘)
     try{ if(typeof v193PrevStayPaint === 'function') v193PrevStayPaint(); }catch(e2d){}
     m.hidden = false;
     try{ document.body.classList.add('stayOpen'); }catch(e3){}
@@ -26598,7 +26680,7 @@ window.addEventListener('unhandledrejection', function(e){
     function txt(id, key, dflt){ var e = v174El(id); if(e) e.textContent = v174T(key, dflt); }
     function tip(id, key, dflt){ var e = v174El(id); if(!e) return; try{ e.title = v174T(key, dflt); }catch(e1){} }
     txt('stayTitle', 'stayTitle', '🏨 숙소 · 항공권');
-    txt('stayHint', 'stayHint', '위쪽에서 항공권을, 아래쪽에서 숙소를 등록해요 · 사진을 올리면 AI가 자동으로 읽어 저장해요');
+    /* v203: 옛 안내 문구(#stayHint)는 모달에서 삭제 — 위에 올린 🔔 알림 배너가 그 자리를 대신한다 */
     txt('entryHint', 'entryHint', '각국 공식 전자입국신고서 사이트에서 신고한 뒤, QR·문서를 올려 저장해 두세요 · 외부 사이트는 보안상 자동으로 가져올 수 없어요');
     txt('vaultEntryDocCamBtn', 'v174EntryCamBtn', '📷 QR·문서 바로 찍기');
     txt('vaultGoStayBtn', 'v193GoStay', '🏨 숙소 바로가기');
@@ -34913,6 +34995,120 @@ function v202QuickTicketSave(){
     if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} v202QuickTicketSave(); }
   });
 })();
+
+/* ==== v203 ✈️ 숙소 · 항공권 안 '출발편 · 리턴편' 간편 등록 (기본 접힘) ====
+   준 요청(2026-12-18): "🏨 숙소 · 항공권 모달 안에도 항공권 등록(출발편 / 리턴편 분리) 섹션을 추가,
+     기본은 접어 두기 · 편명 + 출발 날짜만 넣어 저장하면 v202 항공권 목록과 FlightAlertWorker 알림 대상에 연동"
+     · 출발편 → v173bTicketSave (금고 항공권 · v202 간편 등록·사진 등록과 같은 한 생짜 저장소)
+     · 리턴편 → jb179.returnSave (저장해도 앱의 입국/출국 모드는 건드리지 않는다 — 원래 모드로 조용히 되돌림)
+     · 저장 뒤 v179MirrorFlights 가 jb168_lodging_v1.flights 사본과 앱 알림 목록(v202SyncFlightAlerts)까지 맞춘다 */
+function v203FqEl(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+function v203FqVal(id){ var e = v203FqEl(id); return e ? String(e.value || '').trim() : ''; }
+function v203FqNorm(id){ return v203FqVal(id).toUpperCase().replace(/\s+/g, ''); }
+function v203FqDate(id){ var v = v203FqVal(id); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+function v203FqTickets(){
+  var out = null, ret = null;
+  try{
+    if(window.jb179 && typeof window.jb179.tickets === 'function'){
+      var t = window.jb179.tickets() || {};
+      out = t.outbound || null; ret = t.ret || null;
+    }
+  }catch(e){}
+  return { outbound: out, ret: ret };
+}
+function v203FqLinePaint(){
+  var line = v203FqEl('v203FlightLine');
+  var t = v203FqTickets(), parts = [];
+  if(t.outbound && t.outbound.flight) parts.push('🛫 ' + t.outbound.flight + (t.outbound.date ? ' · ' + t.outbound.date : ''));
+  if(t.ret && t.ret.flight) parts.push('🛬 ' + t.ret.flight + (t.ret.date ? ' · ' + t.ret.date : ''));
+  if(line) line.textContent = parts.length
+    ? (parts.join('  |  ') + ' · 지연·결항 알림 대상이에요')
+    : '아직 없어요 · ▾ 를 눌러 편명과 날짜만 넣으면 지연·결항 알림 대상이 돼요';
+  return parts.length > 0;
+}
+function v203FqFill(){
+  var t = v203FqTickets();
+  function put(id, v){ var e = v203FqEl(id); if(e) e.value = v || ''; }
+  put('v203OutFlight', t.outbound ? t.outbound.flight : '');
+  put('v203OutDate', t.outbound ? t.outbound.date : '');
+  put('v203RetFlight', t.ret ? t.ret.flight : '');
+  put('v203RetDate', t.ret ? t.ret.date : '');
+  return v203FqLinePaint();
+}
+function v203FqFoldSet(open){
+  var body = v203FqEl('v203FlightBody'), btn = v203FqEl('v203FlightFold');
+  var on = !!open;
+  if(body) body.hidden = !on;
+  if(btn){
+    try{ if(btn.classList){ if(on) btn.classList.add('on'); else btn.classList.remove('on'); } }catch(e){}
+    try{ btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }catch(e2){}
+  }
+  if(on) v203FqFill();
+  return on;
+}
+function v203FqFoldToggle(){
+  var b = v203FqEl('v203FlightBody');
+  var open = !!(b && b.hidden);
+  v203FqFoldSet(open);
+  return open;
+}
+function v203FqToast(msg){ try{ if(typeof toast === 'function') toast(msg); }catch(e){} return msg; }
+function v203QuickFlightSave(){
+  var outF = v203FqNorm('v203OutFlight'), outD = v203FqDate('v203OutDate');
+  var retF = v203FqNorm('v203RetFlight'), retD = v203FqDate('v203RetDate');
+  if(!outF && !retF){ v203FqToast('편명을 넣어 주세요 (예: KE660)'); return false; }
+  if(outF && !outD){ v203FqToast('🛫 출발편 출발 날짜를 같이 넣어 주세요'); return false; }
+  if(outD && !outF){ v203FqToast('🛫 출발편 편명을 같이 넣어 주세요'); return false; }
+  if(retF && !retD){ v203FqToast('🛬 리턴편 출발 날짜를 같이 넣어 주세요'); return false; }
+  if(retD && !retF){ v203FqToast('🛬 리턴편 편명을 같이 넣어 주세요'); return false; }
+  var saved = [];
+  if(outF){
+    try{
+      if(window.jb173b && typeof window.jb173b.ticketSave === 'function'){
+        window.jb173b.ticketSave({ flight:outF, date:outD });
+        saved.push('🛫 ' + outF);
+      }
+    }catch(e1){}
+  }
+  if(retF){
+    var prevMode = false;
+    try{ prevMode = !!(window.jb179 && typeof window.jb179.isReturnMode === 'function' && window.jb179.isReturnMode()); }catch(e2){}
+    try{
+      if(window.jb179 && typeof window.jb179.returnSave === 'function'){
+        window.jb179.returnSave({ flight:retF, date:retD });
+        saved.push('🛬 ' + retF);
+      }
+    }catch(e3){}
+    // 리턴편을 넣었다고 앱 전체를 출국심사(리턴) 모드로 바꾸지는 않는다 — 원래 모드로 조용히 되돌린다
+    try{ if(window.jb179 && typeof window.jb179.setReturnMode === 'function') window.jb179.setReturnMode(prevMode, true); }catch(e4){}
+  }
+  try{ if(window.jb173b && typeof window.jb173b.ticketPaint === 'function') window.jb173b.ticketPaint(); }catch(e5){}
+  try{ if(typeof v193EntryTicketPaint === 'function') v193EntryTicketPaint(); }catch(e6){}
+  try{ if(typeof v202SyncFlightAlerts === 'function') v202SyncFlightAlerts(); }catch(e7){}
+  v203FqFill();
+  v203FqLinePaint();
+  if(!saved.length){ v203FqToast('저장할 항공편이 없어요'); return false; }
+  v203FqToast('✈️ ' + saved.join(' · ') + ' 를 등록했어요 · 지연·결항 알림 대상이에요');
+  return true;
+}
+(function v203FqWire(){
+  var fold = v203FqEl('v203FlightFold');
+  if(fold && fold.addEventListener) fold.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} v203FqFoldToggle(); });
+  var save = v203FqEl('v203FlightSave');
+  if(save && save.addEventListener) save.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} v203QuickFlightSave(); });
+  ['v203OutFlight', 'v203OutDate', 'v203RetFlight', 'v203RetDate'].forEach(function(id){
+    var e = v203FqEl(id);
+    if(!e || !e.addEventListener) return;
+    e.addEventListener('keydown', function(ev){
+      if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(eX){} v203QuickFlightSave(); }
+    });
+  });
+  try{ v203FqLinePaint(); }catch(eW){}
+})();
+if(typeof window !== 'undefined'){
+  window.jb203 = { fill:v203FqFill, linePaint:v203FqLinePaint, foldSet:v203FqFoldSet, foldToggle:v203FqFoldToggle,
+                   save:v203QuickFlightSave, tickets:v203FqTickets };
+}
 
 function v202El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
 /* ==== v202 숙소 화면 두 가지 — ① 일차는 '3일차' 로 고르기 ② 결제 가격 옆에 주소지 현지 통화 환산 ====

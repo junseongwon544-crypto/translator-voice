@@ -184,7 +184,11 @@ check('entry_hint', 'id="entryHint"' in ENTRY_B and '보안상 자동으로' in 
 print('\n[③ 3번 🏨 숙소 · 항공권 모달]')
 check('stay_modal', '<div id="stayModal" class="p168modal" hidden>' in STAY_B and 'id="stayTitle">🏨 숙소 · 항공권<' in STAY_B,
       '#stayModal · 제목 🏨 숙소 · 항공권')
-check('stay_hint', 'id="stayHint"' in STAY_B and '항공권' in STAY_B and '숙소를 등록' in STAY_B, '안내 문구')
+check('stay_hint_removed', 'id="stayHint"' not in STAY_B and '위쪽에서 항공권을' not in STAY_B,
+      '옛 안내 문구는 v203 에서 지웠다 (그 자리 = 🔔 알림 배너)')
+check('stay_notice_top', STAY_B.find('id="v202FlightNotice"') >= 0
+      and STAY_B.find('id="v202FlightNotice"') < STAY_B.find('id="vaultCardTicket"'),
+      '🔔 지연·결항 알림 배너는 모달 맨 위 (🎫 항공권 등록 위)')
 ti = STAY_B.find('id="vaultCardTicket"')
 hi = STAY_B.find('id="vaultCardHotel"')
 check('stay_ticket_top', ti >= 0 and hi > ti and '항공권 등록' in STAY_B, '위 = 🎫 항공권 등록 → 아래 = 🏨 숙소 등록')
@@ -288,7 +292,8 @@ for k, ko in KO_EXACT.items():
     check('i18n_ko_' + k, langs_of(k).get('ko', '').strip("'") == ko, ko)
 check('applier_v174', "sub('hubViewerBtn', '.aiglab', 'v180ViewLab')" in html
       and "sub('hubStayBtn', '.p168lab', 'hubStayBtn')" in html
-      and "txt('stayTitle', 'stayTitle')" in html and "txt('stayHint', 'stayHint')" in html
+      and "txt('stayTitle', 'stayTitle')" in html
+      and "txt('stayHint', 'stayHint')" not in html      # v203 에서 안내 문구·연결 문구 모두 삭제
       and "txt('entryHint', 'entryHint')" in html and "txt('vaultEntryDocCamBtn', 'v174EntryCamBtn')" in html,
       '화면 언어 갈아 끼우기')
 NB = block('    noticeBody:{', '\n', html, html.find('    noticeBody:{'))

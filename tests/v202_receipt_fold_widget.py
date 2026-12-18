@@ -673,14 +673,14 @@ check('v202: 편명·날짜 없으면 안내하고 멈춘다', '편명을 넣어
 
 print('\n[⑦ 버전 · 공지 · 파일]')
 _vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
-check('versionCode 202', _vc is not None and int(_vc.group(1)) == 202, _vc.group(1) if _vc else '')
+check('versionCode 203 이상 (v203 에서 올림)', _vc is not None and int(_vc.group(1)) >= 203, _vc.group(1) if _vc else '')
 _vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('versionName 2.0.2', _vn is not None and _vn.group(1) == '2.0.2', _vn.group(1) if _vn else '')
-check('푸터 2.0.2', '<div class="footver">June bee Version 2.0.2</div>' in html
-      and 'June bee Version 2.0.1' not in html)
-check('여행비서 버전 표기', re.search(r'id="aiTripVer"[^>]*>June bee Version 2\.0\.2<', html) is not None)
-check('appVersion 7개 국어', html.count('June bee Version 2.0.2') >= 9,
-      '%d회' % html.count('June bee Version 2.0.2'))
+check('versionName 2.0.3 이상', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (2, 0, 3), _vn.group(1) if _vn else '')
+check('푸터 최신 버전', '<div class="footver">June bee Version 2.0.3</div>' in html
+      and 'June bee Version 2.0.2' not in html)
+check('여행비서 버전 표기', re.search(r'id="aiTripVer"[^>]*>June bee Version 2\.0\.3<', html) is not None)
+check('appVersion 7개 국어', html.count('June bee Version 2.0.3') >= 9,
+      '%d회' % html.count('June bee Version 2.0.3'))
 WORDS = ['업데이트', 'update', '更新', 'อัปเดต', 'cập nhật', 'actualización']
 check('공지 v202 카드 7개 국어', all(('✨ June bee v202 %s' % w) in html for w in WORDS),
       '%d개' % html.count('✨ June bee v202'))
