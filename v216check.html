@@ -58,8 +58,11 @@
   }
   function scrollToId(id, block){
     var el = D().getElementById(id);
-    if(el) el.scrollIntoView({ block: block || 'start' });
+    if(!el) return;
+    var top = el.getBoundingClientRect().top;
+    ifr.style.marginTop = (-Math.max(0, Math.round(top) - 12)) + 'px';
   }
+  function top0(){ ifr.style.marginTop = '0px'; }
   function sizes(){
     var d = D(), w = W(), out = {};
     var ids = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];
@@ -113,6 +116,7 @@
   on('bCloseFan', function(){ W().__v215FanClose(); });
   on('bTapWeather', function(){ D().getElementById('v210HubBtn').click(); });
   on('bVault', function(){
+    top0();
     var d = D(), w = W();
     try{ w.localStorage.setItem('jb202_pass_lock', '1'); }catch(e){}
     try{ w.localStorage.removeItem('jb202_pass_pin_v1'); }catch(e2){}
@@ -121,8 +125,9 @@
   });
   on('bPin', function(){ D().getElementById('vaultLockPinLink').click(); setTimeout(function(){ sizes(); }, 150); });
   on('bVaultClose', function(){ D().getElementById('vaultLockClose').click(); setTimeout(function(){ log('closed vault hidden=' + D().getElementById('vaultModal').hidden); }, 100); });
-  on('bMi', function(){ W().jb215.run('michelin'); });
+  on('bMi', function(){ top0(); W().jb215.run('michelin'); });
   on('bMiBkk', function(){
+    top0();
     var d = D(), w = W();
     var inp = d.getElementById('v216MichCity'); if(inp) inp.value = 'Bangkok';
     w.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? 'michSearch' : null; } } });
