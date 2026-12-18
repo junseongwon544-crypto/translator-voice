@@ -34451,8 +34451,24 @@ function v202IdGet(){
 }
 function v202IdStore(o){ return v202LsSet(JB202_ID_KEY, JSON.stringify(o || {})); }
 function v202PassportExists(){
+  // 사진만 넣어도 여권이 있는 것으로 본다 — 화면의 <img> 는 늦게 불러와서 잠금 판단에 늦다
+  try{
+    if(typeof v169MetaGet === 'function'){
+      var m = v169MetaGet() || {};
+      var p = (m.passport && typeof m.passport === 'object') ? m.passport : null;
+      if(p && (p.name || p.no || p.birth || p.nat || p.exp)) return true;
+      if(m.passportImg || m.hasPassport) return true;
+    }
+  }catch(e1){}
+  try{
+    // 금고 사진은 IndexedDB(v169ImgSave('passport'))에 있다 — 메타에 사진 표시가 없어도 한 번 확인한다
+    if(typeof v169ImgLoad === 'function'){
+      var seen = false;
+      v169ImgLoad('passport', function(d){ if(d) seen = true; });
+      return !!seen;
+    }
+  }catch(e2){}
   try{ var e = document.getElementById('vaultPassportImg'); if(e && !e.hidden && e.getAttribute && e.getAttribute('src')) return true; }catch(e0){}
-  try{ var o = JSON.parse(v202LsGet('jb173_passport_v1') || '{}'); if(o && (o.name || o.no)) return true; }catch(e1){}
   return false;
 }
 function v202LockToggled(){ return v202LsGet(JB202_LOCK_KEY) === '1'; }
