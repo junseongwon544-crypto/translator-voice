@@ -2009,6 +2009,23 @@ window.addEventListener('unhandledrejection', function(e){
   .apIcnNote{margin:2px 0 0;font-size:11px;font-weight:700;color:var(--sub);line-height:1.4}
   #v202ApLists[hidden]{display:none}
   #v202ApListFold{width:100%;margin:10px 0 4px}
+  /* ==== v202 ✈️ 숙소·항공권 알림 안내 배너 (✕ 로 닫으면 다시 안 뜬다) ==== */
+  .v202nbar{display:flex;align-items:flex-start;gap:8px;padding:10px 10px 10px 12px;margin:2px 0 6px;
+    border:1.5px solid var(--accent);border-radius:12px;background:rgba(37,99,235,.08)}
+  .v202nbar[hidden]{display:none}
+  .v202nbarIc{font-size:15px;line-height:1.2}
+  .v202nbarTx{flex:1 1 auto;font-size:12.5px;font-weight:900;line-height:1.45;color:var(--ink)}
+  .v202nbarX{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--sub);
+    font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;line-height:1}
+  /* ==== v202 ✈️ 항공권 간편 입력 (편명 + 출발 날짜 → 바로 등록) ==== */
+  #v202QuickTicketRow{display:flex;gap:6px;align-items:center;margin:4px 0 8px}
+  #v202QuickTicketRow input{flex:1 1 0;min-width:0;min-height:40px;padding:8px 10px;border:1.5px solid var(--line);
+    border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800}
+  #v202QuickTicketRow #v202QuickFlight{flex:0 1 40%}
+  #v202QuickTicketRow #v202QuickDate{flex:0 1 34%}
+  #v202QuickTicketRow #v202QuickTicketSave{flex:0 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:10px;
+    background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+  @media (max-width:360px){ #v202QuickTicketRow #v202QuickFlight{flex:1 1 42%} #v202QuickTicketRow #v202QuickDate{flex:1 1 40%} }
   /* ==== v202 숙소 폼 — ▲ 직접 입력 / 수정 · 💾 숙소 저장 반반 한 줄 · 주소지 현지 통화 환산 ==== */
   .v202stayRow{display:flex;gap:8px;align-items:stretch;margin-top:2px}
   .v202stayRow > button{flex:1 1 0;min-width:0;width:auto}
@@ -4240,6 +4257,15 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="p168card" id="v193EntryTicketCard">
       <button type="button" class="v176fold" id="v202EntryTicketFold" aria-expanded="false" aria-controls="v202EntryTicketBody"><span class="v176foldArrow" aria-hidden="true">▾</span><span class="v176foldTx">✈️ 항공권 등록·확인</span><span id="v193EntryTicketTag"></span></button>
       <p id="v193EntryTicketLine">아직 없어요 · 사진 한 장이면 편명·날짜·구간을 읽어 저장해요</p>
+      <!-- ==== v202 ✈️ 사진 없이 편명 + 출발 날짜만으로 바로 등록 (간편 입력) ====
+           준 요청(2026-12-18): "사진/E-티켓 없이 항공편명(KE660)과 출발 날짜만 넣어 바로 등록"
+             · 접힌 몸통 안까지 들어가지 않아도 한 줄에서 바로 저장 — 저장은 사진 등록과 같은 곳 -->
+      <div id="v202QuickTicketRow">
+        <input id="v202QuickFlight" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               maxlength="8" placeholder="편명 (예: KE660)" aria-label="편명">
+        <input id="v202QuickDate" type="date" aria-label="출발 날짜">
+        <button type="button" id="v202QuickTicketSave">✈️ 등록</button>
+      </div>
       <div id="v202EntryTicketBody" class="v176foldbody" hidden>
       <input type="file" id="v193EntryTicketCam" accept="image/*" capture="environment" hidden>
       <input type="file" id="v193EntryTicketPick" accept="image/*" hidden>
@@ -4333,7 +4359,12 @@ window.addEventListener('unhandledrejection', function(e){
           <button type="button" class="p168primary" id="vaultDayPhotoBtn">📷 사진 등록</button>
           <button type="button" class="p168ghost" id="vaultHVoucherPickBtn">🖼️ 바우처 사진</button>
         </div>
-        <p class="p168tip" id="vaultDayPhotoNote">사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요</p>
+        <!-- ==== v202 ✈️ 알림 안내 배너 — 저절로 사라지지 않고 ✕ 로 닫는다 (닫으면 다시 안 뜬다) ==== -->
+        <div class="v202nbar" id="v202FlightNotice" hidden>
+          <span class="v202nbarIc" aria-hidden="true">🔔</span>
+          <span class="v202nbarTx" id="v202FlightNoticeTx">✈️ 항공권을 등록하면 지연·결항 시 자동으로 알림을 받을 수 있어요.</span>
+          <button type="button" class="v202nbarX" id="v202FlightNoticeX" aria-label="닫기">✕</button>
+        </div>
         <!-- ==== v193 ④ 숙소 사진을 읽는 동안 초록 링 + 못 읽었을 때 '다시 사진을 넣어 주세요' ==== -->
         <div class="aiRing" id="v171StayRing" hidden aria-live="polite">
           <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="v171StayRingFg" cx="22" cy="22" r="18"></circle></svg>
@@ -34816,6 +34847,72 @@ try{
     try{ if(!document.hidden) v202SyncFlightAlerts(); }catch(e){}
   });
 }catch(e1){}
+
+/* ==== v202 ✈️ 숙소·항공권 안내 배너 — ✕ 로 닫으면 다시 안 뜬다 ====
+   준 요청(2026-12-18): "숙소·항공권 상단 AI 안내 문구를 빼고, 자동으로 사라지지 않고 ✕ 로 닫는
+     '✈️ 항공권을 등록하면 지연·결항 시 자동으로 알림을 받을 수 있어요.' 배너를 넣어라 (닫힘 저장)" */
+var JB202_FLIGHT_NOTE_KEY = 'jb202_flight_notice_closed_v1';
+function v202FlightNoticePaint(){
+  var box = document.getElementById('v202FlightNotice');
+  if(!box) return false;
+  var closed = false;
+  try{ closed = localStorage.getItem(JB202_FLIGHT_NOTE_KEY) === '1'; }catch(e){}
+  box.hidden = !!closed;
+  return !closed;
+}
+function v202FlightNoticeClose(){
+  try{ localStorage.setItem(JB202_FLIGHT_NOTE_KEY, '1'); }catch(e){}
+  var box = document.getElementById('v202FlightNotice');
+  if(box) box.hidden = true;
+  try{ if(typeof toast === 'function') toast('알림 안내를 닫았어요'); }catch(e2){}
+  return true;
+}
+(function v202FlightNoticeWire(){
+  var x = document.getElementById('v202FlightNoticeX');
+  if(x && x.addEventListener) x.addEventListener('click', function(ev){ try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e){} v202FlightNoticeClose(); });
+  try{ v202FlightNoticePaint(); }catch(e){}
+})();
+
+/* ==== v202 ✈️ 항공권 간편 등록 — 편명 + 출발 날짜만으로 (사진·E-티켓 없이) ====
+   준 요청(2026-12-18): "사진/E-티켓 업로드뿐 아니라 항공편명(KE660)과 출발 날짜만 직접 넣어
+     바로 등록할 수 있게 — 사진이 없어도 지연·결항 알림 대상이 되게"
+   · 저장은 사진 등록과 같은 곳(jb173b.ticketSave) → 숙소·항공권 칸·금고도 같이 본다
+   · 저장하면 앱 알림(FlightAlertWorker) 목록도 다시 넘긴다 */
+function v202QuickTicketSave(){
+  var f = document.getElementById('v202QuickFlight');
+  var d = document.getElementById('v202QuickDate');
+  var flight = f ? String(f.value || '').trim().toUpperCase() : '';
+  var date = d ? String(d.value || '').trim() : '';
+  if(!flight){
+    try{ if(typeof toast === 'function') toast('편명을 넣어 주세요 (예: KE660)'); }catch(e){}
+    try{ if(f && f.focus) f.focus(); }catch(e2){}
+    return false;
+  }
+  if(!date){
+    try{ if(typeof toast === 'function') toast('출발 날짜를 넣어 주세요'); }catch(e){}
+    try{ if(d && d.focus) d.focus(); }catch(e2){}
+    return false;
+  }
+  var o = { flight:flight, date:date, from:'', to:'' };
+  try{
+    if(window.jb173b && typeof window.jb173b.ticketSave === 'function'){
+      window.jb173b.ticketSave(o);
+      if(typeof window.jb173b.ticketPaint === 'function') window.jb173b.ticketPaint();
+    }
+  }catch(e3){}
+  try{ if(typeof v193EntryTicketPaint === 'function') v193EntryTicketPaint(); }catch(e4){}
+  try{ if(typeof v202SyncFlightAlerts === 'function') v202SyncFlightAlerts(); }catch(e5){}
+  try{ if(typeof toast === 'function') toast('✈️ ' + flight + ' ' + date + ' 를 등록했어요 · 지연·결항 알림 대상이에요'); }catch(e6){}
+  return true;
+}
+(function v202QuickTicketWire(){
+  var b = document.getElementById('v202QuickTicketSave');
+  if(b && b.addEventListener) b.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} v202QuickTicketSave(); });
+  var f = document.getElementById('v202QuickFlight');
+  if(f && f.addEventListener) f.addEventListener('keydown', function(ev){
+    if(ev && (ev.key === 'Enter' || ev.keyCode === 13)){ try{ ev.preventDefault(); }catch(e){} v202QuickTicketSave(); }
+  });
+})();
 
 function v202El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
 /* ==== v202 숙소 화면 두 가지 — ① 일차는 '3일차' 로 고르기 ② 결제 가격 옆에 주소지 현지 통화 환산 ====

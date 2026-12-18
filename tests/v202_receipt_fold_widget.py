@@ -656,6 +656,21 @@ check('res: flight_alert.wav 는 없다 (중복 리소스 방지)', not os.path.
 check('gradle: androidx.work', 'androidx.work:work-runtime' in open(
       os.path.join(ANDROID, 'app', 'build.gradle.kts'), encoding='utf-8').read())
 
+
+print('\n[⑬ 숙소·항공권 안내 배너 · 항공권 간편 등록]')
+STAY = block('<div id="stayModal"', '<!-- ==== /v174 🏨 숙소 · 항공권')
+check('v202: 옛 AI 안내 문구는 뺐다', 'id="vaultDayPhotoNote"' not in STAY)
+check('v202: ✕ 로 닫는 알림 배너', 'id="v202FlightNotice"' in STAY and 'id="v202FlightNoticeX"' in STAY)
+check('v202: 배너 문구 그대로', '✈️ 항공권을 등록하면 지연·결항 시 자동으로 알림을 받을 수 있어요.' in STAY)
+check('v202: 닫힘을 저장해 다시 안 뜬다', "JB202_FLIGHT_NOTE_KEY = 'jb202_flight_notice_closed_v1'" in html
+      and 'function v202FlightNoticeClose(' in html)
+ENTRY = block('<div id="entryModal"', '<!-- ==== /v176')
+check('v202: 편명 + 출발 날짜 간편 입력', 'id="v202QuickFlight"' in ENTRY and 'id="v202QuickDate"' in ENTRY
+      and 'id="v202QuickTicketSave"' in ENTRY)
+check('v202: 간편 등록이 알림 목록도 갱신', 'v202SyncFlightAlerts()' in func_src(html, 'v202QuickTicketSave'))
+check('v202: 편명·날짜 없으면 안내하고 멈춘다', '편명을 넣어 주세요' in func_src(html, 'v202QuickTicketSave')
+      and '출발 날짜를 넣어 주세요' in func_src(html, 'v202QuickTicketSave'))
+
 print('\n[⑦ 버전 · 공지 · 파일]')
 _vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 check('versionCode 202', _vc is not None and int(_vc.group(1)) == 202, _vc.group(1) if _vc else '')
