@@ -120,7 +120,8 @@
     </LinearLayout>
 
     <!-- v205(최종): 위젯 하단 줄 3버튼 — 이전 📸 카메라 · ✈️ 공항은 빼고
-         🍽️ 메뉴주문 | 🚕 택시 | 🪪 출국심사(지문·비밀번호 잠금 먼저) 를 나란히 둔다 -->
+         🍽️ 메뉴주문 | 🪪 출국심사(지문·비밀번호 잠금 먼저) 를 나란히 둔다
+         v215: 🚕 택시 버튼을 🆘 SOS 로 교체 — 🍽️ 메뉴주문 | 🆘 SOS | 🪪 출국심사 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -144,8 +145,9 @@
             android:ellipsize="end"
             android:background="@drawable/widget_menu_bg" />
 
+        <!-- v215: 🚕 택시 → 🆘 SOS (여권 정보의 비상 연락처·위치·문구로 긴급 문자 발송) -->
         <TextView
-            android:id="@+id/widgetTaxiBtn"
+            android:id="@+id/widgetSosBtn"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -154,13 +156,13 @@
             android:gravity="center"
             android:paddingLeft="3dp"
             android:paddingRight="3dp"
-            android:text="@string/widget_quick_taxi"
+            android:text="@string/widget_quick_sos"
             android:textColor="#FFFFFF"
             android:textSize="11.5sp"
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end"
-            android:background="@drawable/widget_taxi_bg" />
+            android:background="@drawable/widget_sos_bg" />
 
         <TextView
             android:id="@+id/widgetExamBtn"

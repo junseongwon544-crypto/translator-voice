@@ -189,7 +189,7 @@ class MainActivity : Activity() {
     // ---- v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문("menu") · 🚕 택시("taxi") · 🪪 출국심사("exam") ----
     //  · 위젯 → EXTRA_WIDGET_ACTION(action) → 페이지 부팅 뒤 window.jbWidgetAction(action)
     //  · exam 은 페이지에서 기존 지문·비밀번호 잠금을 먼저 통과한 뒤 출국심사 한꺼번에 보기 창을 연다
-    private var pendingWidgetPageAction = ""   // 아직 페이지에 넘기지 못한 위젯 버튼 요청 (menu/taxi/exam)
+    private var pendingWidgetPageAction = ""   // 아직 페이지에 넘기지 못한 위젯 버튼 요청 (menu/sos/exam)
     private var widgetPageActionSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
 
     // ---- v199: 🔇 무음 직접 마이크(Whisper) 모델 준비 상태 ----
@@ -1190,9 +1190,10 @@ class MainActivity : Activity() {
             if (pageLoaded) deliverWidgetCamera()
             return
         }
-        // v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사
+        // v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🪪 출국심사
+        // v215: 🚕 택시 → 🆘 SOS (여권 정보 비상 연락처·위치·문구로 긴급 문자 발송)
         if (act == QuickTranslateWidget.WIDGET_ACTION_MENU ||
-            act == QuickTranslateWidget.WIDGET_ACTION_TAXI ||
+            act == QuickTranslateWidget.WIDGET_ACTION_SOS ||
             act == QuickTranslateWidget.WIDGET_ACTION_EXAM
         ) {
             pendingWidgetPageAction = act
@@ -1233,7 +1234,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v205: 위젯 하단 3버튼(menu/taxi/exam) — 페이지 부팅 뒤 window.jbWidgetAction(action) 을 부른다 */
+    /** v205/v215: 위젯 하단 3버튼(menu/sos/exam) — 페이지 부팅 뒤 window.jbWidgetAction(action) 을 부른다 */
     private fun deliverWidgetPageAction() {
         val act = pendingWidgetPageAction
         if (act.isNullOrBlank()) return
@@ -2966,6 +2967,36 @@ class MainActivity : Activity() {
          *     (AndroidManifest 의 <queries> 에 https·http·geo·tel·mailto 를 적어 두었다)
          *     정말로 열 앱이 없어 ActivityNotFoundException 이 났을 때만 안내를 띄운다.
          */
+        /**
+         * v215 🆘 긴급 문자 — 여권 정보에 저장한 비상 연락처(phone, 여러 명은 쉼표 구분)와
+         * 위치·지도 링크·사용자 문구가 채워진 문자 앱 작성 화면을 바로 연다 (sms:).
+         * phone 이 비어 있으면 받는 사람 없이 문자 앱만 연다.
+         */
+        @JavascriptInterface
+        fun openSms(phone: String, body: String): Boolean {
+            val p = (phone ?: "").trim().replace(" ", "")
+            val text = body ?: ""
+            return try {
+                val uri = android.net.Uri.parse("sms:" + p)
+                val i = Intent(Intent.ACTION_SENDTO, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (text.isNotEmpty()) i.putExtra("sms_body", text)
+                startActivity(i)
+                true
+            } catch (e1: Exception) {
+                try {
+                    // 일부 문자 앱은 ACTION_SENDTO 대신 ACTION_VIEW 로 sms: URI 를 연다
+                    val u = android.net.Uri.parse(
+                        "sms:" + p + "?body=" + android.net.Uri.encode(text)
+                    )
+                    startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                } catch (e2: Exception) {
+                    Log.w(TAG, "긴급 문자 열기 실패: ${e2.message}")
+                    false
+                }
+            }
+        }
+
         @JavascriptInterface
         fun openExternalUrl(url: String): Boolean {
             val u = try {
@@ -2975,7 +3006,7 @@ class MainActivity : Activity() {
             }
             val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
             if (scheme != "http" && scheme != "https" && scheme != "mailto" &&
-                scheme != "tel" && scheme != "geo" && scheme != "intent"
+                scheme != "tel" && scheme != "geo" && scheme != "intent" && scheme != "sms"
             ) return false
             return try {
                 val i = Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

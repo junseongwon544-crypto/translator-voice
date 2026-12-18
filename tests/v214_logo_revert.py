@@ -4,7 +4,7 @@
   · v213 에서 </style> 직전에 덧붙인 .jbword / .jbword::after 3D CSS 블록을 제거해
     v212 때의 원래 깔끔한 워드마크(.jbword) 스타일로 되돌린다
   · 🐝 아이콘(.jbmark) · 상단 마크업 · 나머지 기능은 그대로
-  · versionCode 214 / versionName 1.0.14 · 7개 국어 appVersion · v214 공지 카드 7개 국어
+  · versionCode 215 / versionName 1.0.15 · 7개 국어 appVersion · v214 공지 카드 7개 국어
   · index.html == assets/index.html 바이트 일치 · esprima 문법 검사
 
   python3 tests/v214_logo_revert.py [index.html 경로]
@@ -68,13 +68,13 @@ print('v214 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 214', vc is not None and int(vc.group(1)) == 214, vc.group(1) if vc else '')
-check('gradle versionName 1.0.14', vn is not None and vn.group(1) == '1.0.14', vn.group(1) if vn else '')
-check('푸터 1.0.14', '<div class="footver">June bee Version 1.0.14</div>' in html)
-check('여행비서 버전 표기 1.0.14', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.14<', html) is not None)
-check('appVersion 7개 국어 = 1.0.14',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.14'[^}]*es:'June bee Version 1\.0\.14'\}", html) is not None)
-check('1.0.14 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.14') == 9, str(html.count('1.0.14')))
+check('gradle versionCode 215', vc is not None and int(vc.group(1)) == 215, vc.group(1) if vc else '')
+check('gradle versionName 1.0.15', vn is not None and vn.group(1) == '1.0.15', vn.group(1) if vn else '')
+check('푸터 1.0.15', '<div class="footver">June bee Version 1.0.15</div>' in html)
+check('여행비서 버전 표기 1.0.15', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.15<', html) is not None)
+check('appVersion 7개 국어 = 1.0.15',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.15'[^}]*es:'June bee Version 1\.0\.15'\}", html) is not None)
+check('1.0.15 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.15') == 9, str(html.count('1.0.15')))
 check('v214 공지 카드 7개 국어', html.count('✨ June bee v214 ') == 7, str(html.count('✨ June bee v214 ')))
 cards = re.findall(r'✨ June bee v214 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v214 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -84,10 +84,11 @@ check('v214 공지 한국어: 앱 이름 원래 모양으로 원복 · 아이콘
       len(cards) == 7 and 'June bee' in cards[0] and '되돌렸' in cards[0] and '아이콘' in cards[0])
 check('v214 공지가 맨 위(v213 카드보다 앞)',
       html.find('✨ June bee v214 ') < html.find('✨ June bee v213 '))
-check('v214 공지 7개 국어 모두 각 언어 noticeBody 맨 앞에 붙음',
-      all(html.find('%s:\'<div class="ncard"><b class="nttl">✨ June bee v214 ' % lang) >= 0
+check('v214 공지 7개 국어 모두 각 언어 noticeBody 에 붙음 (v215 카드 바로 뒤 · v213 보다 앞)',
+      all(html.find('%s:\'<div class="ncard"><b class="nttl">✨ June bee v215 ' % lang) >= 0
           for lang in ['ko'] + NONKO)
-      and html.count('✨ June bee v213 ') == 7)
+      and html.count('✨ June bee v214 ') == 7 and html.count('✨ June bee v213 ') == 7
+      and all(html.find('✨ June bee v215 ') < html.find('✨ June bee v214 ') for _ in [0]))
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
@@ -108,8 +109,8 @@ check('esprima — 모든 <script>', ok_js, '스크립트 %d블록' % len(blocks
 print('\n[② v213 3D 로고 CSS 완전 원복]')
 style = html[:html.find('</style>')]
 check('v213 3D CSS 블록 없음 (시작·끝 표식)', '/* ==== v213' not in html and '/v213' not in html)
-check('v213 블록이 있던 </style> 직전 자리는 이제 v214 드래그 정렬 블록 끝 표식',
-      '/* ==== /v214 🎛️ 아이콘 드래그 정렬 ==== */\n</style>' in html
+check('v213 블록 자리에는 v214 드래그 정렬 블록이 있고 (v215 블록은 그 뒤 · </style> 직전)',
+      '/* ==== /v214 🎛️ 아이콘 드래그 정렬 ==== */' in html and '/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴' in html and html.find('/* ==== /v215 ==== */') < html.find('</style>')
       and '/* ==== /v214 🎨 여행 비서 배경 그라데이션 ==== */' in html
       and '/* ==== /v212 🧾 지출 합산 css ==== */' in html)
 check('.jbword::after 규칙 없음', '.jbword::after' not in html)
@@ -163,7 +164,7 @@ check('#v210AiFooter = 메인 .appfoot 과 같은 4줄 구조 (브랜드 → 문
       and 'class="foottag">Travel Voice<' in AIFOOT
       and 'class="footline">말이 통하면 여행이 조금 더 가벼워져요<' in AIFOOT
       and 'class="footlinks"' in AIFOOT and 'id="aiTripAdSlot"' in AIFOOT and 'id="aiTripProBtn"' in AIFOOT
-      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.14<' in AIFOOT
+      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.15<' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer')
       and AIFOOT.count('class="footbrand') == 1 and AIFOOT.count('class="footline"') == 1
       and AIFOOT.count('class="footlinks"') == 1 and AIFOOT.count('id="aiTripVer"') == 1)
@@ -262,8 +263,8 @@ check('CSS — 패널은 그리드 아래 전체 폭 (grid-column 1/-1 · order 
 check('다크 모드에서 v205 폴더 버튼 옛 카드 배경 제거 (원형 뒤 네모 박스 없음)',
       'html[data-theme="dark"] #v214IconGrid #v205RestToggle,html[data-theme="dark"] #v214IconGrid #v205PrepToggle,' in html
       and 'html[data-theme="dark"] #v214IconGrid #v210AirToggle{background:transparent;border:0}' in html)
-check('JS — 350ms 롱프레스 · 10px 이동 취소 · localStorage 키 · 6개 ID · 탭 보호',
-      'LONG_MS = 350, MOVE_PX = 10' in html and "KEY = 'jb_v214_icon_order_v1'" in html
+check('JS — 350ms 롱프레스 · 14px 이동 취소(v215) · localStorage 키 · 6개 ID · 탭 보호',
+      'LONG_MS = 350, MOVE_PX = 14' in html and "KEY = 'jb_v214_icon_order_v1'" in html
       and "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html
       and 'window.jb214IconSort = {' in html
       and "if(suppressClick){" in html and 'ev.stopPropagation();' in html)

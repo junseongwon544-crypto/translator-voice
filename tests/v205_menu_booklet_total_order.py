@@ -133,12 +133,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 214', vc is not None and int(vc.group(1)) == 214, vc.group(1) if vc else '')
-check('gradle versionName 1.0.14', vn is not None and vn.group(1) == '1.0.14', vn.group(1) if vn else '')
-check('푸터 1.0.14', '<div class="footver">June bee Version 1.0.14</div>' in html)
-check('여행비서 버전 표기 1.0.14', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.14<', html) is not None)
-check('appVersion 7개 국어 = 1.0.14', len(re.findall(r"appVersion:\{[^}]*1\.0\.14[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.14" in html) for _ in [0]))
+check('gradle versionCode 215', vc is not None and int(vc.group(1)) == 215, vc.group(1) if vc else '')
+check('gradle versionName 1.0.15', vn is not None and vn.group(1) == '1.0.15', vn.group(1) if vn else '')
+check('푸터 1.0.15', '<div class="footver">June bee Version 1.0.15</div>' in html)
+check('여행비서 버전 표기 1.0.15', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.15<', html) is not None)
+check('appVersion 7개 국어 = 1.0.15', len(re.findall(r"appVersion:\{[^}]*1\.0\.15[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.15" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
@@ -576,33 +576,37 @@ WXML = open(WXML_P, encoding='utf-8').read() if os.path.exists(WXML_P) else ''
 WKT = open(WKT_P, encoding='utf-8').read() if os.path.exists(WKT_P) else ''
 MAIN_KT = open(MAIN_P, encoding='utf-8').read() if os.path.exists(MAIN_P) else ''
 STR_TXT = open(STR_P, encoding='utf-8').read() if os.path.exists(STR_P) else ''
-check('위젯 하단: 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사 3버튼', all(('id="@+id/%s"' % i) in WXML for i in ['widgetMenuBtn', 'widgetTaxiBtn', 'widgetExamBtn'])
-      and WXML.find('widgetMenuBtn') < WXML.find('widgetTaxiBtn') < WXML.find('widgetExamBtn'))
+# v215: 🚕 택시 버튼 → 🆘 SOS 로 교체 (여권 정보 비상 연락처 + 위치·문구 긴급 문자)
+check('위젯 하단: 🍽️ 메뉴주문 · 🆘 SOS · 🪪 출국심사 3버튼 (v215: 택시 → SOS)', all(('id="@+id/%s"' % i) in WXML for i in ['widgetMenuBtn', 'widgetSosBtn', 'widgetExamBtn'])
+      and WXML.find('widgetMenuBtn') < WXML.find('widgetSosBtn') < WXML.find('widgetExamBtn')
+      and 'widgetTaxiBtn' not in WXML)
 check('위젯에서 이전 📸 카메라 · ✈️ 공항 버튼 제거', 'widgetCamBtn' not in WXML and 'widgetAirportBtn' not in WXML)
-check('위젯 3버튼 모두 layout_weight=1 (3칸 나란히) · 배경 drawable',
-      all(re.search(r'id="@\+id/%s"[\s\S]{0,260}?layout_weight="1"' % i, WXML) for i in ['widgetMenuBtn', 'widgetTaxiBtn', 'widgetExamBtn'])
-      and all(os.path.exists(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable', f)) for f in ['widget_menu_bg.xml', 'widget_taxi_bg.xml', 'widget_exam_bg.xml']))
-check('위젯 문자열: 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사',
+check('위젯 3버튼 모두 layout_weight=1 (3칸 나란히) · 배경 drawable (SOS 빨강)', 
+      all(re.search(r'id="@\+id/%s"[\s\S]{0,260}?layout_weight="1"' % i, WXML) for i in ['widgetMenuBtn', 'widgetSosBtn', 'widgetExamBtn'])
+      and all(os.path.exists(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable', f)) for f in ['widget_menu_bg.xml', 'widget_sos_bg.xml', 'widget_exam_bg.xml'])
+      and '#DC2626' in open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable', 'widget_sos_bg.xml'), encoding='utf-8').read())
+check('위젯 문자열: 🍽️ 메뉴주문 · 🆘 SOS · 🪪 출국심사',
       '<string name="widget_quick_menu">🍽️ 메뉴주문</string>' in STR_TXT
-      and '<string name="widget_quick_taxi">🚕 택시</string>' in STR_TXT
+      and '<string name="widget_quick_sos">🆘 SOS</string>' in STR_TXT
       and '<string name="widget_quick_exam">🪪 출국심사</string>' in STR_TXT)
-check('위젯 핸들러: WIDGET_ACTION_MENU/TAXI/EXAM 상수 + PendingIntent 3종',
-      all(('const val WIDGET_ACTION_%s = "%s"' % (n, v)) in WKT for n, v in [('MENU', 'menu'), ('TAXI', 'taxi'), ('EXAM', 'exam')])
-      and all(('private fun %sIntent(context: Context): PendingIntent' % n) in WKT for n in ['menu', 'taxi', 'exam'])
+check('위젯 핸들러: WIDGET_ACTION_MENU/SOS/EXAM 상수 + PendingIntent 3종',
+      all(('const val WIDGET_ACTION_%s = "%s"' % (n, v)) in WKT for n, v in [('MENU', 'menu'), ('SOS', 'sos'), ('EXAM', 'exam')])
+      and all(('private fun %sIntent(context: Context): PendingIntent' % n) in WKT for n in ['menu', 'sos', 'exam'])
       and WKT.count('PendingIntent.getActivity(') >= 6)
-check('위젯 buildViews: 세 버튼 클릭·글자 연결 (카메라·공항 연결 없음)',
-      all(('R.id.widget%sBtn, %sIntent(context)' % (n, n.lower())) in WKT for n in ['Menu', 'Taxi', 'Exam'])
-      and all(('R.string.widget_quick_%s' % n) in WKT for n in ['menu', 'taxi', 'exam'])
-      and 'R.id.widgetCamBtn' not in WKT and 'R.id.widgetAirportBtn' not in WKT)
-check('MainActivity: 위젯 3버튼 요청 대기 필드 + deliverWidgetPageAction',
+check('위젯 buildViews: 세 버튼 클릭·글자 연결 (카메라·공항 연결 없음 · v215 SOS)',
+      all(('R.id.widget%sBtn, %sIntent(context)' % (n, n.lower())) in WKT for n in ['Menu', 'Sos', 'Exam'])
+      and all(('R.string.widget_quick_%s' % n) in WKT for n in ['menu', 'sos', 'exam'])
+      and 'R.id.widgetTaxiBtn' not in WKT and 'R.id.widgetCamBtn' not in WKT and 'R.id.widgetAirportBtn' not in WKT)
+check('MainActivity: 위젯 3버튼 요청 대기 필드 + deliverWidgetPageAction (v215 SOS 포함)',
       'pendingWidgetPageAction' in MAIN_KT and 'fun deliverWidgetPageAction()' in MAIN_KT
-      and 'WIDGET_ACTION_MENU' in MAIN_KT and 'WIDGET_ACTION_TAXI' in MAIN_KT and 'WIDGET_ACTION_EXAM' in MAIN_KT
+      and 'WIDGET_ACTION_MENU' in MAIN_KT and 'WIDGET_ACTION_SOS' in MAIN_KT and 'WIDGET_ACTION_EXAM' in MAIN_KT
       and MAIN_KT.count('deliverWidgetPageAction()') >= 3)
-check('MainActivity: window.jbWidgetAction(action) 호출', "window.jbWidgetAction('$act')" in MAIN_KT)
-check('JS: v185WidgetAction 에 menu · taxi · exam 연결',
+check('MainActivity: window.jbWidgetAction(action) 호출 + openSms 브리지 (sms: 긴급 문자)', "window.jbWidgetAction('$act')" in MAIN_KT
+      and 'fun openSms(phone: String, body: String): Boolean' in MAIN_KT and '"sms:"' in MAIN_KT and 'ACTION_SENDTO' in MAIN_KT)
+check('JS: v185WidgetAction 에 menu · sos · exam 연결 (v215: sos → jb215SosHoldFromWidget)',
       "if(a === 'menu')" in v185_src and "window.jb205Menu.open" in v185_src
-      and "if(a === 'taxi')" in v185_src and "window.jbTaxi.open" in v185_src
-      and "if(a === 'exam')" in v185_src and "window.v205ExamOpen" in v185_src)
+      and "if(a === 'exam')" in v185_src and "window.v205ExamOpen" in v185_src
+      and "if(a === 'sos')" in v185_src and "window.jb215SosHoldFromWidget" in v185_src)
 check('JS: 출국심사 잠금 게이트 함수 + 잠금 콜백 연결',
       all(('function %s(' % f) in V205_JS for f in ['v205ExamOpen', 'v205ExamOpenNow', 'v205OnLockOk', 'v205OnLockCancel', 'v202OnViewerClose'.replace('v202', 'v205')])
       and 'if(typeof window.v205OnLockOk === \'function\') window.v205OnLockOk();' in func_src(html, 'v202LockOk')

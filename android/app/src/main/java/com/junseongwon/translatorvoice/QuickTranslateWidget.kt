@@ -75,10 +75,14 @@ class QuickTranslateWidget : AppWidgetProvider() {
         /** v185: 미니 팝업의 📸 카메라 번역 버튼이 넘기는 값 — MainActivity 가 카메라 번역을 바로 연다 */
         const val WIDGET_ACTION_CAMERA = "camera"
 
-        /** v205 하단 3버튼 — 🍽️ 메뉴주문 = "menu" · 🚕 택시 = "taxi" · 🪪 출국심사 = "exam" */
+        /** v205 하단 3버튼 — 🍽️ 메뉴주문 = "menu" · 🪪 출국심사 = "exam"
+         *  v215: 🚕 택시 버튼을 🆘 SOS 로 교체 — "sos" → window.jbWidgetAction('sos') → 여권 정보의 비상 연락처·위치·문구로 긴급 문자(sms:) */
         const val WIDGET_ACTION_MENU = "menu"
-        const val WIDGET_ACTION_TAXI = "taxi"
+        const val WIDGET_ACTION_SOS = "sos"
         const val WIDGET_ACTION_EXAM = "exam"
+        /** v215 이전 이름 (호환용 — 이제 쓰지 않는다) */
+        @Deprecated("v215: replaced by WIDGET_ACTION_SOS")
+        const val WIDGET_ACTION_TAXI = "taxi"
         /** v181: 미니 번역 팝업 카드(WidgetMiniTranslateActivity)가 읽는 extra — "left" / "right" */
         const val EXTRA_MINI_SIDE = "widget_mic_side"
 
@@ -108,9 +112,10 @@ class QuickTranslateWidget : AppWidgetProvider() {
         private const val REQ_AIRPORT = 12
         /** v202: 위젯 아래 📸 카메라 번역 버튼 */
         private const val REQ_CAMERA = 13
-        /** v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사 */
+        /** v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🚕 택시 · 🪪 출국심사
+         *  v215: 🚕 택시 → 🆘 SOS */
         private const val REQ_MENU = 14
-        private const val REQ_TAXI = 15
+        private const val REQ_SOS = 15
         private const val REQ_EXAM = 16
 
         private fun prefs(context: Context) =
@@ -199,17 +204,19 @@ class QuickTranslateWidget : AppWidgetProvider() {
             )
         }
 
-        /** v205 🚕 택시 — 앱을 열면서 "taxi" 를 넘긴다 → window.jbWidgetAction('taxi') → 택시 부르기 창 */
-        private fun taxiIntent(context: Context): PendingIntent {
+        /** v215 🆘 SOS — 앱을 열면서 "sos" 를 넘긴다 → window.jbWidgetAction('sos')
+         *  → 여권 정보에 저장된 비상 연락처 + 현재 GPS 위치/구글 지도 링크 + 사용자 문구가 채워진 긴급 문자(sms:) 발송을 바로 실행.
+         *  비상 연락처가 아직 없으면 앱의 여권 정보 비상연락처 입력으로 안내한다. */
+        private fun sosIntent(context: Context): PendingIntent {
             val intent = Intent(context, MainActivity::class.java).apply {
                 action = ACTION_QUICK_MIC
-                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_TAXI)
+                putExtra(EXTRA_WIDGET_ACTION, WIDGET_ACTION_SOS)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
             }
             return PendingIntent.getActivity(
                 context,
-                REQ_TAXI,
+                REQ_SOS,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -272,10 +279,10 @@ class QuickTranslateWidget : AppWidgetProvider() {
                 R.id.widgetMenuBtn, menuIntent(context)
             )
             views.setTextViewText(
-                R.id.widgetTaxiBtn, context.getString(R.string.widget_quick_taxi)
+                R.id.widgetSosBtn, context.getString(R.string.widget_quick_sos)
             )
             views.setOnClickPendingIntent(
-                R.id.widgetTaxiBtn, taxiIntent(context)
+                R.id.widgetSosBtn, sosIntent(context)
             )
             views.setTextViewText(
                 R.id.widgetExamBtn, context.getString(R.string.widget_quick_exam)

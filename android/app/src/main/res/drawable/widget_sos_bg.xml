@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v215 위젯 🆘 SOS 바탕 — 빨간 둥근 버튼 (누르면 여권 정보 비상 연락처로 위치·문구가 채워진 긴급 문자) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#DC2626" />
+    <corners android:radius="12dp" />
+</shape>
