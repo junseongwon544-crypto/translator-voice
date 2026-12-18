@@ -38,6 +38,7 @@ import android.media.ExifInterface
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import android.media.projection.MediaProjectionManager
 import android.media.audiofx.LoudnessEnhancer
 import android.location.Address
 import android.location.Geocoder
@@ -214,6 +215,12 @@ class MainActivity : Activity() {
     // 멈추기 횟수 — speak 요청이 화면 스레드에 줄 서 있는 사이에 멈추기를 누르면 그 요청은 버린다
     private val speakStopSeq = AtomicInteger(0)
 
+    // ---- v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(MediaProjection + AudioPlaybackCapture)
+    //  · 요청: "그냥 노스피커로 가야지" — 스피커를 틀지 않고 이어폰을 낀 채로도 영상 소리를 받아
+    //    한 문장이 끝나면 자동으로 멈추고 오프라인 Whisper(0원)로 전사 → 번역·문장 기록 노트
+    //  · 원가 0원: Deepgram 등 유료 API 는 절대 부르지 않는다 (WhisperEngine 만 쓴다)
+    @Volatile private var ytCaptureLang = "auto"
+
     // ---- v221 🎧 이어폰 모드 PRO · 스테레오 L/R TTS · 🚨 SOS 사이렌 ----
     //  이어폰 모드가 켜진 동안 화면이 꺼져도 onPause 에서 Deepgram 스트림을 끊지 않고 유지한다.
     @Volatile private var earphoneMode = false
@@ -362,6 +369,8 @@ class MainActivity : Activity() {
     companion object {
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
+        const val REQ_YT_AUDIO_PERM = 1004   // v232 🎧 내부 오디오 캡처용 RECORD_AUDIO 런타임 권한
+        const val REQ_YT_CAPTURE = 3006      // v232 🎧 MediaProjection 화면/오디오 캡처 동의
         const val REQ_BT = 2002
         // v179: 🔔 숙소 막차 출발 1시간 전 알림 (AlarmManager + NotificationCompat)
         const val REQ_LT_ALARM = 1801
@@ -381,12 +390,12 @@ class MainActivity : Activity() {
         const val BT_SCO_POLL_MS = 50L
         // v226 🎧 이어폰 스테레오 L/R 재생 소프트 게인 — 일반 TTS 와 체감 음량을 맞춘다 (1.35배 · 클리핑 클램프)
         const val STEREO_SOFT_GAIN = 1.35f
-        /** v230: 이어폰 모드 — TTS 직전 SCO 를 풀고 A2DP 스테레오로 전환하기까지 잠깐 쉬는 시간 */
-        const val EARPHONE_A2DP_SWITCH_MS = 150L
+        /** v232 🎧 이어폰 모드 — 항상 폰 본체 마이크 + 고음질 A2DP 스테레오 (SCO 를 아예 안 켜 음질이 왔다갔다하지 않는다) */
+        const val EARPHONE_A2DP_SWITCH_MS = 0L
         /** v230: 화면이 꺼져 JS 타이머가 멈췄을 때 Kotlin 이 다음 듣기 루프를 깨우는 워치독 간격 */
         const val EARPHONE_WATCHDOG_MS = 1500L
-        /** v230: 🎧 이어폰 모드 문장 끝 대기 최소값 — 문장 중간 짧은 쉼에서 끊기지 않게 */
-        const val EARPHONE_MIN_SILENCE_MS = 1450L
+        /** v230: 🎧 이어폰 모드 문장 끝 대기 최소값 — v232: 1450 → 950ms (Deepgram endpointing 이 이미 침솔을 기다렸다) */
+        const val EARPHONE_MIN_SILENCE_MS = 950L
         /** v230: 이어폰 모드 문장 끝 대기 최대값 */
         const val EARPHONE_MAX_SILENCE_MS = 2500L
         const val BT_SETTLE_MS = 220L
@@ -395,6 +404,8 @@ class MainActivity : Activity() {
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 대기 — 스피커 잔향을 받아 적지 않는다
         //   v198: 1000 → 1500ms — 삼성 TTS 스피커 꼬리가 onDone 뒤에도 1초 넘게 남아 두 번 읽혔다
         const val TTS_MIC_GAP_MS = 1500L
+        /** v232: 🎧 이어폰 모드는 폰 스피커 울림이 없으므로 TTS 뒤 마이크 대기를 250ms 로 짧게 (문장 간 15초 지연 수정) */
+        const val EARPHONE_TTS_MIC_GAP_MS = 250L
         // v180: 방금 읽은 문장을 '에코 후보'로 기억하는 시간 · 그 안에서 70% 만 닮아도 에코로 버린다
         //   v198: 3500 → 6000ms — 삼성 인식기 결과가 늦게(최대 6초) 돌아와도 에코를 잡는다
         const val TTS_ECHO_WINDOW_MS = 6000L
@@ -429,6 +440,53 @@ class MainActivity : Activity() {
                     )
                 } catch (t: Throwable) {
                     Log.w(TAG, "v222 이어폰 원터치 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
+        /** v232 🎧 내부 오디오 캡처 상태 → 페이지 JS window.jb232YtAudioEvent(kind, detail) */
+        @JvmStatic
+        fun dispatchYtAudioEvent(kind: String, detail: String) {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb232YtAudioEvent && window.jb232YtAudioEvent(" +
+                            org.json.JSONObject.quote(kind) + "," + org.json.JSONObject.quote(detail) + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v232 캡처 이벤트 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
+        /** v232: 문장이 끝난 순간 영상을 즉시 멈춘다 → 페이지 JS window.jb232YtPauseNow() */
+        @JvmStatic
+        fun dispatchYtAudioPauseNow() {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb232YtPauseNow && window.jb232YtPauseNow()) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v232 일시정지 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
+        /** v232: 오프라인 Whisper 전사 결과 → 페이지 JS window.jb232YtOnSentence(text, srcLang) */
+        @JvmStatic
+        fun dispatchYtAudioSentence(text: String, lang: String) {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb232YtOnSentence && window.jb232YtOnSentence(" +
+                            org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(lang) + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v232 전사 JS 전달 실패: ${t.message}")
                 }
             }
         }
@@ -1666,6 +1724,7 @@ class MainActivity : Activity() {
         pageLoaded = false
         // v221: 이어폰 모드 서비스·WakeLock · SOS 사이렌 · 스테레오 재생 정리
         try { EarphoneForegroundService.stop(this) } catch (e: Exception) { }
+        try { YoutubeAudioCaptureService.stop(this) } catch (e: Exception) { }   // v232 내부 오디오 캡처 정리
         try { sirenStop() } catch (e: Exception) { }
         try { stopStereoPlayback() } catch (e: Exception) { }
         try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
@@ -2022,6 +2081,16 @@ class MainActivity : Activity() {
             REQ_ALBUM -> {
                 // v123: AI 도우미 🖼️ 앨범 — 고른 사진과 찍힌 위치를 페이지로 보낸다
                 deliverAlbumPhoto(if (resultCode == RESULT_OK) data?.data else null)
+            }
+            REQ_YT_CAPTURE -> {
+                // v232 🎧 유튜브 학습 내부 오디오 캡처 — 동의하면 mediaProjection 포그라운드 서비스 시작
+                if (resultCode == RESULT_OK && data != null) {
+                    val ok = YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang)
+                    if (!ok) dispatchYtAudioEvent("error", "")
+                } else {
+                    Log.i(TAG, "v232 MediaProjection 동의 취소 — 캡처 권한 거절")
+                    dispatchYtAudioEvent("denied", "")
+                }
             }
             else -> {
                 // 나머지 요청은 여기서 할 일 없음
@@ -3653,11 +3722,8 @@ class MainActivity : Activity() {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
                 if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
                 if (earphoneMode) {
-                    // v230 🎧 이어폰 모드 — 읽어 줄 때는 이어폰 마이크(SCO)를 잠깐 풀어(150ms) A2DP 스테레오로 선명하게 출력
-                    releaseBluetoothMic(force = true)
-                    ui.postDelayed({
-                        if (speakStopSeq.get() == stopAt) doSpeak(text, langTag, id, duck) else endTtsSession()
-                    }, EARPHONE_A2DP_SWITCH_MS)
+                    // v232 🎧 이어폰 모드 — SCO 를 쓰지 않으므로 A2DP 대기 없이 바로 고음질 스테레오로 읽는다
+                    doSpeak(text, langTag, id, duck)
                 } else {
                     doSpeak(text, langTag, id, duck)
                 }
@@ -3715,6 +3781,8 @@ class MainActivity : Activity() {
                 earphoneMonitor = monitor
                 cancelEarphoneWatchdog()
                 if (!on) try { stopEarCue() } catch (t: Throwable) { }
+                // v232 🎧 이어폰 모드는 SCO 를 아예 쓰지 않는다 — 혹시 남아 있는 SCO 라우팅을 즉시 풀어 A2DP 스테레오로 되돌린다
+                if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
@@ -3759,6 +3827,55 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
 
+        /* ==== v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(Android 10+ MediaProjection + AudioPlaybackCapture)
+           · 원가 0원: Deepgram 등 유료 API 는 절대 부르지 않고 기기 안 WhisperEngine(whisper.cpp)만 쓴다
+           · startYtAudioCapture(lang) → "asking" | "unsupported" | "error" | "denied"
+               1) RECORD_AUDIO 런타임 권한(없으면 REQ_YT_AUDIO_PERM) → 2) 화면/오디오 캡처 동의(REQ_YT_CAPTURE)
+               → 3) YoutubeAudioCaptureService(mediaProjection FGS) 시작 → 페이지에 window.jb232YtAudioEvent('started') */
+        @JavascriptInterface
+        fun startYtAudioCapture(lang: String?): String {
+            return try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unsupported"
+                ytCaptureLang = (lang ?: "auto").trim().ifBlank { "auto" }
+                ui.post {
+                    try {
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_YT_AUDIO_PERM)
+                        } else {
+                            launchYtProjectionConsent()
+                        }
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "v232 캡처 시작 처리 실패: ${t.message}")
+                        dispatchYtAudioEvent("error", "")
+                    }
+                }
+                "asking"
+            } catch (t: Throwable) {
+                Log.w(TAG, "startYtAudioCapture 실패: ${t.message}")
+                "error"
+            }
+        }
+
+        @JavascriptInterface
+        fun stopYtAudioCapture(): Boolean {
+            return try {
+                YoutubeAudioCaptureService.stop(this@MainActivity)
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "stopYtAudioCapture 실패: ${t.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isYtAudioCapturing(): Boolean = YoutubeAudioCaptureService.running
+
+        @JavascriptInterface
+        fun setYtAudioPlaying(on: Boolean): Boolean {
+            YoutubeAudioCaptureService.playerPlaying = on
+            return true
+        }
+
         @JavascriptInterface
         fun speakStereo(text: String, langTag: String, leftVol: Double, rightVol: Double): String {
             val id = "st" + uttSeq.incrementAndGet()
@@ -3771,11 +3888,8 @@ class MainActivity : Activity() {
             ui.post {
                 if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
                 if (earphoneMode) {
-                    // v230 🎧 이어폰 모드 — 스테레오 TTS 도 SCO 를 잠깐 풀고 A2DP 스테레오로 선명하게
-                    releaseBluetoothMic(force = true)
-                    ui.postDelayed({
-                        if (speakStopSeq.get() == stopAt) doSpeakStereo(text, langTag, id, lv, rv, stopAt) else endTtsSession()
-                    }, EARPHONE_A2DP_SWITCH_MS)
+                    // v232 🎧 이어폰 모드 — SCO 를 쓰지 않으므로 A2DP 대기 없이 바로 고음질 스테레오로 출력
+                    doSpeakStereo(text, langTag, id, lv, rv, stopAt)
                 } else {
                     doSpeakStereo(text, langTag, id, lv, rv, stopAt)
                 }
@@ -5165,7 +5279,8 @@ class MainActivity : Activity() {
             }, 250L)
             return
         }
-        val gapLeft = TTS_MIC_GAP_MS - (SystemClock.uptimeMillis() - ttsEndedAt)
+        val ttsGapMs = if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS
+        val gapLeft = ttsGapMs - (SystemClock.uptimeMillis() - ttsEndedAt)
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
@@ -6033,6 +6148,17 @@ class MainActivity : Activity() {
     //  권한 · 네트워크 · 인텐트 도우미
     // =====================================================================
 
+    /** v232 🎧 MediaProjection 화면/오디오 캡처 동의 창 (결과는 onActivityResult REQ_YT_CAPTURE) */
+    private fun launchYtProjectionConsent() {
+        try {
+            val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            startActivityForResult(mpm.createScreenCaptureIntent(), REQ_YT_CAPTURE)
+        } catch (t: Throwable) {
+            Log.w(TAG, "v232 MediaProjection 동의 화면 열기 실패: ${t.message}")
+            dispatchYtAudioEvent("error", "")
+        }
+    }
+
     private fun hasMic(): Boolean =
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
@@ -6101,6 +6227,12 @@ class MainActivity : Activity() {
                 resolvePendingMedia()
             }
             REQ_MEDIA -> resolvePendingMedia()
+            REQ_YT_AUDIO_PERM -> {
+                // v232 🎧 내부 오디오 캡처 — RECORD_AUDIO 를 허용하면 이어서 화면/오디오 캡처 동의 창을 연다
+                val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                if (granted) launchYtProjectionConsent()
+                else dispatchYtAudioEvent("denied", "")
+            }
             REQ_BT -> {
                 // v135: 블루투스 권한을 받았으면 다음 듣기부터 이어폰 마이크로 듣는다 (지금 라우팅은 걸지 않는다)
                 WhisperSpeech.bluetoothMic = false
@@ -6948,11 +7080,12 @@ class MainActivity : Activity() {
 
     private fun acquireBluetoothMic(): Boolean {
         btColdStart = false
-        // v230 🎧 이어폰 모드 — 이어폰이 연결돼 있으면 듣기 시작 때마다 이어폰 마이크(SCO)를 잡는다
-        //   (v226 에서 btPreferred=false 로 잠가 둔 탓에 이어폰 마이크가 꺼지고 폰 본체 마이크로만 듣던 문제 수정)
-        val earphoneBt = earphoneMode && isBluetoothHeadsetConnected()
-        if (!btPreferred && !earphoneBt) {
+        // v232 🎧 이어폰 모드 — SCO(이어폰 통화 마이크)를 아예 켜지 않는다!
+        //   항상 폰 본체 마이크로 듣고 고음질 A2DP 스테레오로 출력해 음질이 왔다갔다하지 않게 한다
+        //   (제보: "음질이 왔다갔다해 ㅋㅋ 폰마이크로 해야지")
+        if (earphoneMode) {
             WhisperSpeech.bluetoothMic = false
+            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
             return false
         }
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -7079,12 +7212,12 @@ class MainActivity : Activity() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 am.clearCommunicationDevice()
-            } else {
-                @Suppress("DEPRECATION")
-                am.stopBluetoothSco()
-                @Suppress("DEPRECATION")
-                am.isBluetoothScoOn = false
             }
+            // v232: Android 12+ 에서도 stopBluetoothSco() 를 한 번 더 불러 SCO 링크를 확실히 끊는다
+            @Suppress("DEPRECATION")
+            try { am.stopBluetoothSco() } catch (t: Throwable) { }
+            @Suppress("DEPRECATION")
+            try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
             am.mode = AudioManager.MODE_NORMAL
             Log.i(TAG, "이어폰 마이크 끔 → 일반 모드 (음악 재생)")
         } catch (e: Exception) {

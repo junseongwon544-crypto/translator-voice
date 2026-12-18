@@ -22,6 +22,8 @@
     <!-- v221 🎧 이어폰 모드 PRO — 화면이 꺼져도 Deepgram 스트리밍·TTS 가 계속 되도록 포그라운드 마이크 서비스 + PARTIAL_WAKE_LOCK.
          둘 다 설치 시 부여되는 일반 권한이며 RECORD_AUDIO(이미 있음)와 함께 쓴다. 새 런타임/민감 권한은 추가하지 않는다 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(MediaProjection + AudioPlaybackCapture) 포그라운드 서비스 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- v222 👆 이어폰 원터치 — 짧은 진동 안내용 일반 권한 (런타임 권한 아님) -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -193,6 +195,12 @@
             android:name=".EarphoneForegroundService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- v232 🎧 내부 오디오 캡처 + 오프라인 Whisper — 스피커 없이(이어폰 낀 채로도) 영상 소리를 받아 한 문장 끝나면 자동 멈춤 -->
+        <service
+            android:name=".YoutubeAudioCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 
 </manifest>

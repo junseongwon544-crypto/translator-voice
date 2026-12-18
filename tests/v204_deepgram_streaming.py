@@ -404,8 +404,8 @@ check('sendAudio — 아직 연결 전이면 pending 에 순서대로 모은다 
 check('오디오 소스 — VOICE_RECOGNITION · 이어폰일 때만 VOICE_COMMUNICATION',
       'if (WhisperSpeech.bluetoothMic) MediaRecorder.AudioSource.VOICE_COMMUNICATION' in DG_TXT
       and 'MediaRecorder.AudioSource.VOICE_RECOGNITION' in DG_TXT)
-check('이어폰 규칙 유지 — BT_GAIN 2배 · BT_VAD_SCALE · preferBluetoothInput · waitForBluetoothLink',
-      'BT_GAIN = 2.0f' in DG_TXT and 'BT_VAD_SCALE = 0.65f' in DG_TXT
+check('이어폰 규칙 유지 — BT_GAIN 2.8배(v232) · BT_VAD_SCALE · preferBluetoothInput · waitForBluetoothLink',
+      'BT_GAIN = 2.8f' in DG_TXT and 'BT_VAD_SCALE = 0.65f' in DG_TXT
       and 'preferBluetoothInput(rec)' in DG_TXT and 'waitForBluetoothLink(s)' in DG_TXT
       and 'applyBluetoothGain(copy)' in DG_TXT)
 check('음량·포커스·통화모드·SpeechRecognizer 없음',
@@ -417,8 +417,9 @@ check('VAD 규칙 유지 — 기본 0.7초 · 최대 35초 · 무음 8초 · 최
       and 'NO_SPEECH_MAX_MS = 8_000L' in DG_TXT and 'MIN_VOICED_MS = 180' in DG_TXT
       and 'VOICED_DB = -44.0' in DG_TXT and 'NOISE_MARGIN_DB = 10.0' in DG_TXT
       and 'PEAK_MARGIN_DB = 16.0' in DG_TXT and 'VOICED_RUN_FRAMES = 3' in DG_TXT)
-check('말 없음·약한 소리 규칙 유지 (speechOk → onNoSpeech)',
-      'val speechOk = speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb' in RS
+check('말 없음·약한 소리 규칙 유지 (v232: Deepgram 이 텍스트를 돌려줬으면 speechOk=false 여도 살린다 → onNoSpeech)',
+      'val speechOk = (speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb) || dgHeard' in RS
+      and 'var dgHeard = false' in RS
       and 'callback.onNoSpeech()' in RS)
 check('무음 종료·최대 35초·무음 8초 종료 조건 유지',
       'if (speechFound && elapsedMs - lastVoicedMs >= s.silenceMs) break' in RS

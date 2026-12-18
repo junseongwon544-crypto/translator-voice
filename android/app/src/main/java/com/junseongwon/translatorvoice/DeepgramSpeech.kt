@@ -95,24 +95,30 @@ class DeepgramSpeech(private val context: Context) {
         private const val VOICED_RUN_FRAMES = 3
         private const val PEAK_MARGIN_DB = 16.0
         private const val NOISE_RISE_MAX_DB = 6.0
-        private const val BT_GAIN = 2.0f                     // 이어폰 마이크는 작게 들어온다
+        private const val BT_GAIN = 2.8f                     // v232: 2.0 → 2.8 — 작은 이어폰 마이크 소리도 선명하게
         private const val BT_VAD_SCALE = 0.65f
-        /** v221 🎧 이어폰 모드 소프트웨어 노이즈 게이트 — 적응 소음 바닥보다 이만큼(dB) 큰 프레임만 Deepgram 으로 보낸다 */
-        private const val NOISE_GATE_MARGIN_DB = 8.0
+        /** v232 🎧 이어폰·블루투스 마이크용 완화 기준 — 부드러운/작은 음성을 소음으로 오판해 버리지 않게 */
+        private const val EAR_VOICED_DB = -54.0
+        private const val EAR_PEAK_MARGIN_DB = 8.0
+        /** v232 🎧 소프트웨어 0-무음 게이트 비활성화 — 실제 PCM 을 그대로 Deepgram 으로 보낸다
+         *  (VOICE_COMMUNICATION + NoiseSuppressor/AEC 가 이미 배경 소음을 줄이고, Deepgram Nova-3 의
+         *   신경망 VAD 가 작은 음절도 놓치지 않게 한다. 예전에는 게이트가 닫히면 0 PCM 을 보내
+         *   부드러운 이어폰 음성이 잘려 무반응·부분 인식이 잦았다) */
+        private const val NOISE_GATE_ENABLED = false
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
         /** v230: 이보다 낮은 confidence 의 1~2글자/단어 조각은 환각성으로 본다 */
         private const val LOW_CONF_HALLUCINATION = 0.55
         /** v230: 게이트가 닫혀 있는 동안 모아 두는 프리롤 링버퍼 — 15프레임 × 20ms = 300ms */
         private const val PREROLL_FRAMES = 15
-        /** v230: 프리롤 링버퍼가 담는 시간(ms) */
+        /** v230: 프리롤 링버퍼가 담는 시간(ms) — v232 부터는 게이트를 쓰지 않아 참고용으로만 남긴다 */
         private const val PREROLL_MS = PREROLL_FRAMES * 20
         /** v230: 게이트가 열린 뒤 말이 잦아들어도 어미·자음이 잘리지 않게 더 열어 두는 행오버(ms) */
         private const val GATE_HANGOVER_MS = 600L
-        /** v230: 이어폰 모드 endpointing 최소값 — 문장 중간의 짧은 쉼에서 끊기지 않게 */
-        private const val EARPHONE_MIN_ENDPOINTING_MS = 1350L
-        /** v230: 이어폰 모드 endpointing 기본값 */
-        private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1450L
+        /** v230: 이어폰 모드 endpointing 최소값 — v232: 1350 → 950ms (반응성 있게) */
+        private const val EARPHONE_MIN_ENDPOINTING_MS = 950L
+        /** v230: 이어폰 모드 endpointing 기본값 — v232: 1450 → 1050ms (문장 간 15초 지연 수정) */
+        private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1050L
 
         /** v204: 실시간 스트리밍 WebSocket 엔드포인트 (v201 의 HTTPS POST 를 대신한다) */
         const val WS_ENDPOINT = "wss://api.deepgram.com/v1/listen"
@@ -462,11 +468,12 @@ class DeepgramSpeech(private val context: Context) {
     }
 
     /**
-     * v230: 이번 듣기에서 블루투스 이어폰 마이크(SCO)를 쓸지.
-     *   WhisperSpeech.bluetoothMic 뿐 아니라 이어폰 모드 + 연결된 블루투스 이어폰이면 SCO 대기·preferBluetoothInput·gain 을 적용한다.
+     * v232 🎧 이번 듣기에서 블루투스 이어폰 마이크(SCO)를 쓸지.
+     *   이어폰 모드는 SCO 를 아예 쓰지 않는다 — 항상 폰 본체 마이크(VOICE_COMMUNICATION)로 듣고 고음질 A2DP 스테레오로 출력한다.
+     *   (일반 모드에서만 WhisperSpeech.bluetoothMic / earphoneBtMic 를 따른다)
      */
     private fun useBluetoothInput(s: Session): Boolean =
-        WhisperSpeech.bluetoothMic || (s.earphone && (earphoneBtMic || hasBluetoothInputDevice()))
+        if (s.earphone) false else (WhisperSpeech.bluetoothMic || earphoneBtMic)
 
     /**
      * 한 문장 듣는다.
@@ -644,8 +651,10 @@ class DeepgramSpeech(private val context: Context) {
         var noiseSeeded = false
         var warmedUp = false
         val btTuned = btInput
+        val earTuned = btTuned || s.earphone
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
-        val peakMarginDb = if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB
+        val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else PEAK_MARGIN_DB
+        val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB
         var speechFound = false
         // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
         val preRoll = ArrayDeque<ByteArray>()
@@ -697,22 +706,17 @@ class DeepgramSpeech(private val context: Context) {
                 val bytes = pcm16Bytes(copy, n)
 
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
-                // ★ v230: 🎧 이어폰 모드 노이즈 게이트 — 말소리를 너무 빨리 끊던 문제를 고진다
-                //   ① 게이트가 닫혀 있던 직전 300ms(PREROLL_FRAMES=15프레임)를 preRoll 링버퍼에 모아 두었다가
-                //      게이트가 열리는 순간(첫 음절) 링버퍼를 **먼저 한 번에** 보낸 뒤 현재 프레임을 이어 보낸다
-                //   ② 게이트가 닫혀 있어도 무음(0) PCM 을 흘려보내 Deepgram 서버의 오디오 클럭이 끊기지 않게
-                //   ③ 게이트가 열린 뒤 말이 잦아들어도 GATE_HANGOVER_MS(600ms) 동안은 열어 두어 어미·자음이 안 잘리게
-                // v226: 스트림이 둘이면 같은 PCM 바이트를 양쪽(ko·en)에 똑같이 보낸다
-                if (!s.noiseGate) {
+                // ★ v232: 🎧 소프트웨어 0-무음 게이트 비활성화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
+                //   (이어폰 마이크의 작은/부드러운 음성을 0 으로 잘라 보내 무반응·부분 인식이 나던 문제 수정.
+                //    NOISE_GATE_ENABLED=false 이고, Deepgram Nova-3 자체 VAD 가 모든 음절을 판단한다)
+                if (!NOISE_GATE_ENABLED || !s.noiseGate) {
                     for (st in streams) sendAudio(s, st, bytes)
-                } else if (!warmedUp) {
-                    for (st in streams) sendAudio(s, st, bytes)     // 워밍업(방 소음 측정) 프레임도 그대로
                 } else {
-                    val loudNow = db > noiseDb + NOISE_GATE_MARGIN_DB
+                    // (예전 v230 게이트 경로 — v232 에서는 위 분기로 늘 실제 PCM 이 나간다)
+                    val loudNow = db > noiseDb + NOISE_MARGIN_DB
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
                     val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
                     if (gateOpen) {
-                        // 프리롤 링버퍼에 있던 직전 300ms 를 먼저 한 번에 전송 (문장 첫 단어 절단 0%)
                         while (preRoll.isNotEmpty()) {
                             val chunk = preRoll.removeFirst()
                             for (st in streams) sendAudio(s, st, chunk)
@@ -721,9 +725,7 @@ class DeepgramSpeech(private val context: Context) {
                     } else {
                         while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()
                         preRoll.addLast(bytes)
-                        // 게이트가 닫혀 있을 때는 무음(0) PCM 을 보내 오디오 클럭을 유지한다
-                        val silence = ByteArray(bytes.size)
-                        for (st in streams) sendAudio(s, st, silence)
+                        for (st in streams) sendAudio(s, st, bytes)     // v232: 0 PCM 대신 실제 PCM
                     }
                 }
 
@@ -743,7 +745,7 @@ class DeepgramSpeech(private val context: Context) {
                     continue
                 }
 
-                val voicedFrame = db > noiseDb + marginDb && db > VOICED_DB
+                val voicedFrame = db > noiseDb + marginDb && db > voicedDb
                 if (voicedFrame) {
                     voicedMs += frameMs
                     if (speechFound) {
@@ -771,7 +773,7 @@ class DeepgramSpeech(private val context: Context) {
                         if (elapsedMs < NOISE_CLAMP_UNTIL_MS && noiseDb > NOISE_FLOOR_MAX_DB) {
                             noiseDb = NOISE_FLOOR_MAX_DB
                         }
-                    } else if (db < noiseDb + NOISE_MARGIN_DB && db < VOICED_DB && noiseDb < speechNoiseCapDb) {
+                    } else if (db < noiseDb + NOISE_MARGIN_DB && db < voicedDb && noiseDb < speechNoiseCapDb) {
                         noiseDb = noiseDb * 0.95 + db * 0.05
                         if (noiseDb > speechNoiseCapDb) noiseDb = speechNoiseCapDb
                     }
@@ -809,7 +811,17 @@ class DeepgramSpeech(private val context: Context) {
             return
         }
 
-        val speechOk = speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb
+        // v232 🎧 이미 Deepgram 스트림 중 하나라도 유효한 텍스트(final/interim)를 돌려줬으면
+        //   로컬 speechOk 가 false 여도 버리지 않고 그 결과를 살린다 (작은 이어폰 음성으로 무반응·부분 인식이 나던 문제)
+        var dgHeard = false
+        synchronized(s.lock) {
+            for (st in s.streams) {
+                val hasFinal = st.finalSegments.any { cleanupTranscript(st.dgLang, it).isNotBlank() }
+                val hasInterim = cleanupTranscript(st.dgLang, st.interimRaw).isNotBlank()
+                if (hasFinal || hasInterim) { dgHeard = true; break }
+            }
+        }
+        val speechOk = (speechFound && voicedMs >= MIN_VOICED_MS && peakDb >= noiseDb + peakMarginDb) || dgHeard
         if (!speechOk) {
             Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms, noise=$noiseDb, peak=$peakDb)")
             closeWebSocket(s, abort = !s.anyOpen())

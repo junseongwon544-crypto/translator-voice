@@ -4,13 +4,13 @@
   ① 절단 (DeepgramSpeech.kt + index.html)
      - 300ms(15프레임) 프리롤 링버퍼: 게이트가 열리는 순간 직전 300ms 를 먼저 전송
      - 게이트가 닫혀 있어도 무음(0) PCM 바이트 전송 (오디오 클럭 유지) · 600ms 행오버
-     - 이어폰 모드 endpointing 최소 1,350ms · 기본 1,450ms · MAX 2,500ms
-     - v221EarListen 문장 마감 대기 260ms → 650ms
+     - 이어폰 모드 endpointing 최소 950ms · 기본 1,050ms · MAX 2,500ms (v232: 1350/1450 → 단축)
+     - v221EarListen 문장 마감 대기 260ms → 650ms → v232: 220ms
   ② 이어폰 마이크 (MainActivity.kt + DeepgramSpeech.kt + index.html)
-     - isBluetoothHeadsetConnected() · acquireBluetoothMic 이 이어폰 모드에서 SCO 를 잡는다
-     - DeepgramSpeech: setEarphoneBtMic · useBluetoothInput (WhisperSpeech.bluetoothMic 포함) →
-       SCO 대기 · preferBluetoothInput · applyBluetoothGain
-     - TTS 전 releaseBluetoothMic(force=true) + 150ms 뒤 A2DP 스테레오 출력 (speak / speakStereo)
+     - isBluetoothHeadsetConnected() · v232 부터 acquireBluetoothMic 은 이어폰 모드에서 SCO 를 아예 켜지 않는다
+       (항상 폰 본체 마이크 + 고음질 A2DP 스테레오 — 제보 "음질이 왔다갔다해 폰마이크로 해야지")
+     - DeepgramSpeech: setEarphoneBtMic · useBluetoothInput — 이어폰 모드(s.earphone)면 false (폰 마이크)
+     - TTS 전 releaseBluetoothMic(force=true) · v232 부터는 SCO 를 안 쓰므로 A2DP 대기 없이 바로 출력 (speak / speakStereo)
      - v221EarStart 에서 btOn 강제 OFF·setBluetoothPreferred(false) 제거, v221EarStop 의 (true) 제거
   ③ 화면 꺼짐 (MainActivity.kt + EarphoneForegroundService.kt + index.html)
      - onPause: 이어폰 모드면 __onAppPause 를 부르지 않고 webView.onResume()/resumeTimers()
@@ -31,9 +31,9 @@
      - 루프 종료는 allDone() (한 스트림이 먼저 endpointed/실패해도 다른 스트림은 계속)
      - CONNECT_TIMEOUT_MS ≥ 4500ms (5000ms) — 불필요한 구글 1언어 폴백 방지
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
-       earphoneMode 면 silenceMs 최소 1,450ms (EARPHONE_MIN_SILENCE_MS)
+       earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 231 / versionName 1.0.31 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 232 / versionName 1.0.32 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,19 +160,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
-check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
-check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
-check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
-check('appVersion 7개 국어 = 1.0.31', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.31'[^}]*es:'June bee Version 1\.0\.31'\}", html) is not None)
-check('1.0.31 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.31') == 9, str(html.count('1.0.31')))
+check('gradle versionCode 232', vc is not None and int(vc.group(1)) == 232, vc.group(1) if vc else '')
+check('gradle versionName 1.0.32', vn is not None and vn.group(1) == '1.0.32', vn.group(1) if vn else '')
+check('푸터 1.0.32', '<div class="footver">June bee Version 1.0.32</div>' in html)
+check('여행비서 버전 표기 1.0.32', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.32<', html) is not None)
+check('appVersion 7개 국어 = 1.0.32', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.32'[^}]*es:'June bee Version 1\.0\.32'\}", html) is not None)
+check('1.0.32 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.32') == 9, str(html.count('1.0.32')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
 badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v230 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v230 공지가 각 언어 맨 위 · 기존 v229 카드도 7개 국어 유지',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v231 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v232 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v229 ') == 7)
 check('v230 공지 한국어 — 절단·이어폰 마이크·화면 꺼짐·턴 알림음·오인식 판정',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드', '프리롤', '600ms', '1.45초', '이어폰 마이크', 'SCO',
@@ -208,30 +208,31 @@ check('DeepgramSpeech.kt — 프리롤 300ms 상수 (PREROLL_FRAMES 15 · 20ms =
 check('DeepgramSpeech.kt — 게이트가 열리는 순간 링버퍼 직전 300ms 를 먼저 한 번에 전송 (while preRoll.isNotEmpty)',
       'while (preRoll.isNotEmpty())' in DG_KT and 'val chunk = preRoll.removeFirst()' in DG_KT
       and 'for (st in streams) sendAudio(s, st, chunk)' in DG_KT)
-check('DeepgramSpeech.kt — 게이트가 닫혀 있으면 최근 15프레임 저장 + 무음(0) PCM 전송 (오디오 클럭 유지)',
-      'while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()' in DG_KT
-      and 'preRoll.addLast(bytes)' in DG_KT
-      and 'val silence = ByteArray(bytes.size)' in DG_KT
-      and 'for (st in streams) sendAudio(s, st, silence)' in DG_KT)
+check('DeepgramSpeech.kt — v232 소프트웨어 0-무음 게이트 비활성화: 게이트가 닫혀도 실제 PCM 전송 (0 PCM · silence 제거)',
+      'private const val NOISE_GATE_ENABLED = false' in DG_KT
+      and 'if (!NOISE_GATE_ENABLED || !s.noiseGate)' in DG_KT
+      and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT
+      and 'val silence = ByteArray(bytes.size)' not in DG_KT
+      and 'for (st in streams) sendAudio(s, st, silence)' not in DG_KT)
 check('DeepgramSpeech.kt — 600ms 행오버 (GATE_HANGOVER_MS = 600L · gateHoldUntilMs · gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs)',
       'private const val GATE_HANGOVER_MS = 600L' in DG_KT
       and 'var gateHoldUntilMs = -1L' in DG_KT
       and 'if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS' in DG_KT
       and 'val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs' in DG_KT)
-check('DeepgramSpeech.kt — 이어폰 endpointing 최소 1,350ms · 기본 1,450ms · MAX 2,500ms',
-      'private const val EARPHONE_MIN_ENDPOINTING_MS = 1350L' in DG_KT
-      and 'private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1450L' in DG_KT
+check('DeepgramSpeech.kt — v232 이어폰 endpointing 최소 950ms · 기본 1,050ms · MAX 2,500ms',
+      'private const val EARPHONE_MIN_ENDPOINTING_MS = 950L' in DG_KT
+      and 'private const val EARPHONE_DEFAULT_ENDPOINTING_MS = 1050L' in DG_KT
       and 'private const val MAX_ENDPOINTING_MS = 2500L' in DG_KT
       and 'private const val MIN_ENDPOINTING_MS = 300L' in DG_KT
       and 'val endpointingMs = if (s.earphone) {' in DG_KT
       and 'v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)' in DG_KT)
-check('MainActivity.kt — 이어폰 모드 silenceMs 최소 1,450ms · 최대 2,500ms (EARPHONE_MIN_SILENCE_MS 1450 · EARPHONE_MAX_SILENCE_MS 2500)',
-      'const val EARPHONE_MIN_SILENCE_MS = 1450L' in MAIN_KT
+check('MainActivity.kt — v232 이어폰 모드 silenceMs 최소 950ms · 최대 2,500ms (EARPHONE_MIN_SILENCE_MS 950 · EARPHONE_MAX_SILENCE_MS 2500)',
+      'const val EARPHONE_MIN_SILENCE_MS = 950L' in MAIN_KT
       and 'const val EARPHONE_MAX_SILENCE_MS = 2500L' in MAIN_KT
       and 'maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceIn(EARPHONE_MIN_SILENCE_MS, EARPHONE_MAX_SILENCE_MS).toInt()' in MAIN_KT)
 listen_src = nocomment(func_src(html, 'v221EarListen'))
-check('index.html v221EarListen — 문장 마감 대기 v221EarTimer 260ms → 650ms', '}, 650);' in listen_src and '}, 260);' not in listen_src)
-check('index.html v221EarStart — setSilenceMs(700) 유지 (이어폰 최소 1,450ms 는 네이티브가 보장)',
+check('index.html v221EarListen — v232 문장 마감 대기 v221EarTimer 220ms (Deepgram endpointing 이 이미 침묵을 기다림)', '}, 220);' in listen_src and '}, 650);' not in listen_src)
+check('index.html v221EarStart — setSilenceMs(700) 유지 (이어폰 최소 950ms 는 네이티브가 보장)',
       'AND.setSilenceMs(700)' in nocomment(func_src(html, 'v221EarStart')))
 
 # ======================================================================
@@ -243,31 +244,31 @@ check('MainActivity.kt — isBluetoothHeadsetConnected() (블루투스 통신장
       and 'AudioManager.GET_DEVICES_INPUTS' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLUETOOTH_SCO' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLE_HEADSET' in MAIN_KT)
-check('MainActivity.kt — acquireBluetoothMic: earphoneMode && isBluetoothHeadsetConnected() 이면 btPreferred=false 여도 이어폰 마이크(SCO)를 잡는다',
-      'val earphoneBt = earphoneMode && isBluetoothHeadsetConnected()' in MAIN_KT
-      and 'if (!btPreferred && !earphoneBt) {' in MAIN_KT
-      and 'val earphoneBt = earphoneMode && isBluetoothHeadsetConnected()\n        if (!btPreferred && !earphoneBt)' in MAIN_KT)
+check('MainActivity.kt — v232 acquireBluetoothMic: earphoneMode 이면 SCO 를 아예 켜지 않는다 (폰 본체 마이크 · A2DP)',
+      'private fun acquireBluetoothMic(): Boolean {' in MAIN_KT
+      and 'if (earphoneMode) {\n            WhisperSpeech.bluetoothMic = false\n            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }\n            return false\n        }' in MAIN_KT)
 check('MainActivity.kt — acquireBluetoothMic / releaseBluetoothMic 이 deepgramSpeech.setEarphoneBtMic(true/false) 를 넘긴다',
       'deepgramSpeech?.setEarphoneBtMic(ok)' in MAIN_KT
       and 'deepgramSpeech?.setEarphoneBtMic(true)' in MAIN_KT
       and 'deepgramSpeech?.setEarphoneBtMic(false)' in MAIN_KT)
-check('DeepgramSpeech.kt — setEarphoneBtMic · useBluetoothInput = WhisperSpeech.bluetoothMic || (s.earphone && (earphoneBtMic || hasBluetoothInputDevice()))',
+check('DeepgramSpeech.kt — v232 useBluetoothInput: 이어폰 모드(s.earphone)면 false (폰 본체 마이크) · setEarphoneBtMic 유지',
       'fun setEarphoneBtMic(on: Boolean)' in DG_KT
       and 'private fun hasBluetoothInputDevice(): Boolean' in DG_KT
       and 'private fun useBluetoothInput(s: Session): Boolean =' in DG_KT
-      and 'WhisperSpeech.bluetoothMic || (s.earphone && (earphoneBtMic || hasBluetoothInputDevice()))' in DG_KT)
+      and 'if (s.earphone) false else (WhisperSpeech.bluetoothMic || earphoneBtMic)' in DG_KT)
 check('DeepgramSpeech.kt — runSession: btInput 이면 SCO 대기 · VOICE_COMMUNICATION 소스 · preferBluetoothInput · applyBluetoothGain 적용',
       'val btInput = useBluetoothInput(s)' in DG_KT
       and 'if (btInput) waitForBluetoothLink(s)' in DG_KT
       and 'if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION' in DG_KT
       and 'if (btInput) preferBluetoothInput(rec)' in DG_KT
       and 'val btTuned = btInput' in DG_KT)
-check('MainActivity.kt — TTS 직전 SCO 를 풀고 150ms 뒤 출력 (EARPHONE_A2DP_SWITCH_MS = 150L · releaseBluetoothMic(force = true) · postDelayed)',
-      'const val EARPHONE_A2DP_SWITCH_MS = 150L' in MAIN_KT
-      and 'releaseBluetoothMic(force = true)' in MAIN_KT
-      and MAIN_KT.count('EARPHONE_A2DP_SWITCH_MS') >= 3
-      and 'doSpeak(text, langTag, id, duck) else endTtsSession()' in MAIN_KT
-      and 'doSpeakStereo(text, langTag, id, lv, rv, stopAt) else endTtsSession()' in MAIN_KT)
+check('MainActivity.kt — v232 이어폰 모드 TTS: SCO 대기 없이 바로 doSpeak/doSpeakStereo · setEarphoneMode 진입 시 남은 SCO 해제',
+      'private fun onEarphoneA2dpReady' not in MAIN_KT
+      and 'if (earphoneMode) {\n                    // v232 🎧 이어폰 모드 — SCO 를 쓰지 않으므로 A2DP 대기 없이 바로 고음질 스테레오로 읽는다\n                    doSpeak(text, langTag, id, duck)' in MAIN_KT
+      and 'doSpeakStereo(text, langTag, id, lv, rv, stopAt)' in MAIN_KT
+      and 'if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT
+      and MAIN_KT.count('doSpeak(text, langTag, id, duck)') >= 2
+      and MAIN_KT.count('doSpeakStereo(text, langTag, id, lv, rv, stopAt)') >= 2)
 check('MainActivity.kt — doSpeak / doSpeakStereo 에서도 earphoneMode 면 releaseBluetoothMic(force = true)',
       'if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 읽어 줄 때는 SCO 를 풀어 A2DP 스테레오로' in MAIN_KT
       and 'if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 스테레오 읽기도 SCO 를 풀어 A2DP 스테레오로' in MAIN_KT)
@@ -680,14 +681,15 @@ sl = 'en'; tl = 'ko';
 __out.en3 = v221DetectLang('Thank you');
 __out.ko3 = v221DetectLang('감사합니다');
 __runTimers(0, 100);
-/* 문장 마감 타이머 650ms 확인 — 유휴 상태에서 다음 듣기 SR 을 연다 */
+/* v232 문장 마감 타이머 220ms 확인 — 유휴 상태에서 다음 듣기 SR 을 연다 */
 window.jb230EarKick();
 __trCalls.length = 0; __speakTextCalls.length = 0;
 __srEmit('안녕하세요', true);
+__out.t220 = __aliveTimersN(220);
 __out.t650 = __aliveTimersN(650);
 __out.t260 = __aliveTimersN(260);
 __out.before = __trCalls.length;
-__runTimers(600, 700);
+__runTimers(200, 300);
 __out.after = __trCalls.length;
 J21.earStop();
 JSON.stringify(__out);
@@ -698,10 +700,10 @@ __out = {};
 __out.tr = __trCalls.slice();
 JSON.stringify(__out);
 ''')
-check('quickjs: v221DetectLang — ko↔en 에서 라틴=en · ko↔th 에서 태국어=th · en↔ko 에서 한글=ko / 문장 마감은 650ms 타이머(260ms 아님)',
+check('quickjs: v221DetectLang — ko↔en 에서 라틴=en · ko↔th 에서 태국어=th · en↔ko 에서 한글=ko / 문장 마감은 220ms 타이머(v232)',
       q4.get('ko') == 'ko' and q4.get('en') == 'en' and q4.get('th') == 'th' and q4.get('thLat') == 'th' and q4.get('en2') == 'en'
       and q4.get('en3') == 'en' and q4.get('ko3') == 'ko'
-      and q4.get('t650') == 1 and q4.get('t260') == 0
+      and q4.get('t220') == 1 and q4.get('t260') == 0 and q4.get('t650') == 0
       and q4.get('before') == 0 and q4.get('after') == 1
       and len(q4b.get('tr') or []) >= 1 and q4b['tr'][-1]['from'] == 'ko' and q4b['tr'][-1]['to'] == 'en', str(q4)[:400])
 

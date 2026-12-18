@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v226 검사 — 🎧 이어폰 모드 3대 버그 수정 + 상단 블루투스 버튼 제거 + 🎵 내 음악 플레이어
 
-  ① 버전: versionCode 231 / versionName 1.0.31 · 1.0.31 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 232 / versionName 1.0.32 · 1.0.32 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🎧 Deepgram 듀얼 스트림 (language=multi 제거):
        - DeepgramSpeech.kt: setEarphoneLangs(sl, tl) · earphoneStreamLangs → 서로 다르고 둘 다 지원이면 [sl, tl] 두 스트림
        - 같은 AudioRecord PCM 을 두 WebSocket 에 동시 전송 · scriptOf / langMatchesScript / pickBetter 로
@@ -148,13 +148,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 231', vc is not None and int(vc.group(1)) == 231, vc.group(1) if vc else '')
-check('gradle versionName 1.0.31', vn is not None and vn.group(1) == '1.0.31', vn.group(1) if vn else '')
-check('푸터 1.0.31', '<div class="footver">June bee Version 1.0.31</div>' in html)
-check('여행비서 버전 표기 1.0.31', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.31<', html) is not None)
-check('appVersion 7개 국어 = 1.0.31',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.31'[^}]*es:'June bee Version 1\.0\.31'\}", html) is not None)
-check('1.0.31 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.31') == 9, str(html.count('1.0.31')))
+check('gradle versionCode 232', vc is not None and int(vc.group(1)) == 232, vc.group(1) if vc else '')
+check('gradle versionName 1.0.32', vn is not None and vn.group(1) == '1.0.32', vn.group(1) if vn else '')
+check('푸터 1.0.32', '<div class="footver">June bee Version 1.0.32</div>' in html)
+check('여행비서 버전 표기 1.0.32', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.32<', html) is not None)
+check('appVersion 7개 국어 = 1.0.32',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.32'[^}]*es:'June bee Version 1\.0\.32'\}", html) is not None)
+check('1.0.32 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.32') == 9, str(html.count('1.0.32')))
 check('1.0.25 잔재 0', html.count('1.0.25') == 0, str(html.count('1.0.25')))
 check('v226 공지 카드 7개 국어', html.count('✨ June bee v226 ') == 7, str(html.count('✨ June bee v226 ')))
 cards = re.findall(r'✨ June bee v226 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -163,7 +163,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v226 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v226 공지가 각 언어 맨 위(v225 카드보다 앞) · 기존 카드 7개 국어 유지',
       html.find('✨ June bee v229 ') < html.find('✨ June bee v227 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v231 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v232 " % lg) in html for lg in LANGS)
       and html.count('✨ June bee v225 ') == 7 and html.count('✨ June bee v222 ') == 7 and html.count('✨ June bee v221 ') == 7)
 check('v226 공지 한국어 — 이어폰 모드 3가지 문제 · 듀얼 스트림 · SCO 자동 OFF · A2DP · 볼륨 · 📂 내 음악 열기 · 반복 · 블루투스 버튼',
       len(cards) == 7 and all(k in cards[0] for k in ['이어폰 모드', '두 개의 인식 스트림', '외국어', '자동 대화 모드', 'SCO', 'A2DP', '볼륨', '내 음악 열기', '반복', '블루투스 버튼']),
@@ -300,11 +300,12 @@ print('\n[⑤ index.html — 이어폰 출력 볼륨 정상화 · 🎵 내 음�
 spk_src = nocomment(func_src(html, 'v221EarSpeak'))
 check('v221EarSpeak — 양쪽 모두(기본)는 speakStereo 안 거치고 일반 speakText 경로 · L/R 분리일 때만 speakStereo',
       "var split = (v221OutMode() === 'split');" in spk_src
-      and 'if(split){' in spk_src and 'AND.speakStereo(tx, v221LangSpeak(code), plan.left, plan.right, done)' in spk_src
+      and 'if(split){' in spk_src and 'NSt.speakStereo(tx, v221LangSpeak(code), plan.left, plan.right, done)' in spk_src
+      and 'window.AndroidNative' in spk_src
       and "speakText(tx, code, done, { replay: true })" in spk_src
-      and spk_src.index('if(split){') < spk_src.index('AND.speakStereo(tx,'))
+      and spk_src.index('if(split){') < spk_src.index('NSt.speakStereo(tx,'))
 check('v221EarSpeak — 덕킹 훅 2회 유지 · speaking 해제 후 이어폰 다음 듣기',
-      spk_src.count('v222BgmDuckTouch()') >= 2 and 'v221SetSpeaking(false)' in spk_src and 'v221EarKick(260)' in spk_src)
+      spk_src.count('v222BgmDuckTouch()') >= 2 and 'v221SetSpeaking(false)' in spk_src and 'v221EarKick(80)' in spk_src)
 check('🎵 내 음악 — #v222BgmBar 마크업: 📂 내 음악 열기 · input accept=audio/* multiple · <audio> · ⏮️⏭️🔁 · 곡 이름 · 볼륨 · 닫기',
       all(x in html for x in ['id="v222BgmOpenBtn">📂 내 음악 열기<', 'id="v222BgmFile" accept="audio/*" multiple hidden',
                               '<audio id="v222BgmAudio" preload="auto" hidden></audio>', 'id="v222BgmPrevBtn"', 'id="v222BgmNextBtn"',
