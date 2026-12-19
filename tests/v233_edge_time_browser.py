@@ -109,13 +109,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57 · 1.0.57 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None
-      and html.count('1.0.57') == 9, str(html.count('1.0.57')))
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58 · 1.0.58 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None
+      and html.count('1.0.58') == 9, str(html.count('1.0.58')))
 check('v233 공지 카드 7개 국어', html.count('✨ June bee v233 ') == 7, str(html.count('✨ June bee v233 ')))
 cards = re.findall(r'✨ June bee v233 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v233 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
@@ -168,11 +168,11 @@ print('\n[③ 🎚️ 오른쪽 엣지 — 비서 슬라이더 위→대화 바�
 # ======================================================================
 V233CSS = cut('  /* ==== v233 🎚️ 오른쪽 엣지 재배치', '  /* ==== /v233 ==== */', html)
 place_src = func_src(html, 'v178PlaceSideTabs')
-check('v256 CSS — 레일 v233 규칙(top:110px;bottom:84px)은 남고, v256 이 top:110px;bottom:calc(50% + 58px) 로 덮는다 (대화 = 가장자리 가운데)',
-      '#v224EdgeRail{top:110px;bottom:84px}' in V233CSS and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' in html)
-check('v178PlaceSideTabs v256 — V233_ASSIST_TOP 110 · V233_ASSIST_GAP 10 · 대화는 h/2 가운데 · outBubble 의존 제거',
+check('v257 CSS — 레일은 v233 규칙(top:110px;bottom:84px) 그대로 (v256 의 calc(50% + 58px) 덮어쓰기 없음)',
+      '#v224EdgeRail{top:110px;bottom:84px}' in V233CSS and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' not in html)
+check('v178PlaceSideTabs v257 — V233_ASSIST_TOP 110 · V233_ASSIST_GAP 10 · › AI 대화는 왼쪽 가장자리 세로 가운데(h/2) · 비서는 화면 아래 84px 까지 · outBubble 의존 제거',
       'V233_ASSIST_TOP = 110' in html and 'V233_ASSIST_GAP = 10' in html
-      and 'Math.round(h / 2)' in place_src
+      and 'Math.round(h / 2)' in place_src and 'h - V233_TAB_BOTTOM' in place_src
       and 'outBubble' not in place_src and 'assist.style.height = aH' in place_src)
 
 PLACE = r'''
@@ -200,22 +200,22 @@ except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 p800 = next((x for x in pl if x['h'] == 800), {})
 p640 = next((x for x in pl if x['h'] == 640), {})
-check('h=800 — › 대화(AI 대화) 버튼은 오른쪽 가장자리 가운데 (가운데 400 · 352~448)',
+check('h=800 — › AI 대화 버튼은 왼쪽 가장자리 세로 가운데 (가운데 400 · 352~448)',
       abs((p800.get('lt') or 0) - 400) < 0.01 and abs((p800.get('ret') or 0) - 400) < 0.01, str(p800.get('lt')))
-check('h=800 — 비서 슬라이더 110~342 (가운데 226 · 길이 232) 한 조각으로 길게',
-      abs((p800.get('at') or 0) - 226) < 0.01 and abs((p800.get('ah') or 0) - 232) < 0.01, str(p800))
-check('h=640 — 비서 110~262 (가운데 186 · 길이 152) · 대화 가운데 320 (272~368)',
-      abs((p640.get('at') or 0) - 186) < 0.01 and abs((p640.get('ah') or 0) - 152) < 0.01
+check('h=800 — 비서 슬라이더 110~716 (가운데 413 · 길이 606) 한 조각으로 길게',
+      abs((p800.get('at') or 0) - 413) < 0.01 and abs((p800.get('ah') or 0) - 606) < 0.01, str(p800))
+check('h=640 — 비서 110~556 (가운데 333 · 길이 446) · 대화 가운데 320 (272~368)',
+      abs((p640.get('at') or 0) - 333) < 0.01 and abs((p640.get('ah') or 0) - 446) < 0.01
       and abs((p640.get('lt') or 0) - 320) < 0.01, str(p640))
 ok_layout = True
 for x in pl:
     H = x['h']
     a_top = x['at'] - x['ah'] / 2; a_bot = x['at'] + x['ah'] / 2
     t_top = x['lt'] - 48; t_bot = x['lt'] + 48
-    if a_top < 0 or abs((t_top - 10) - a_bot) > 0.01 or t_bot > H:
+    if abs(a_top - 110) > 0.01 or abs(a_bot - (H - 84)) > 0.01 or t_top < 0 or t_bot > H:
         ok_layout = False
         print('   layout bad:', x)
-check('h=800·640·500·420 모두 — 비서 아래 끝 = 대화 위 끝 − 10px · 대화는 화면 가운데 · 화면 안에 들어온다',
+check('h=800·640·500·420 모두 — 비서는 110~화면 아래 84 · › AI 대화는 왼쪽 가장자리 세로 가운데 · 화면 안에 들어온다',
       ok_layout and len(pl) == 4, str(len(pl)))
 
 # ======================================================================

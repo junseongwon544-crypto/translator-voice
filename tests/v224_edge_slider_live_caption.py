@@ -111,13 +111,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None)
-check('1.0.57 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.57') == 9, str(html.count('1.0.57')))
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None)
+check('1.0.58 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.58') == 9, str(html.count('1.0.58')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -175,12 +175,13 @@ check('paintSwipeHints — 레일도 두 핸들과 함께 숨긴다 (v224EdgeRai
       "try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }" in html
       and 'setSwipeHintHidden(rail, hide);' in html)
 place_src = func_src(html, 'v178PlaceSideTabs')
-check('v178PlaceSideTabs v256 — › 대화(AI 대화)는 오른쪽 가장자리 가운데(h/2) · 비서는 위 110px 부터 대화 탭 위끝 10px 위까지 길게 · outBubble 의존 제거',
+check('v178PlaceSideTabs v257 — › AI 대화는 왼쪽 가장자리 세로 가운데(h/2) · 비서는 위 110px 부터 화면 아래 84px 까지 길게 · outBubble 의존 제거',
       'V233_ASSIST_TOP = 110' in html and 'V233_ASSIST_GAP = 10' in html
-      and 'Math.round(h / 2)' in place_src
+      and 'Math.round(h / 2)' in place_src and 'h - V233_TAB_BOTTOM' in place_src
       and 'outBubble' not in place_src and 'assist.style.height = aH' in place_src)
-check('v256 CSS — 레일이 위 110px ~ 대화 탭 위끝까지(#v224EdgeRail{top:110px;bottom:calc(50% + 58px)})',
-      '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' in html)
+check('v257 CSS — 레일은 v233 값 그대로(top:110px;bottom:84px) · › AI 대화 탭은 왼쪽 가장자리(#swipeHintLeft{left:0;right:auto;top:50%)',
+      '#v224EdgeRail{top:110px;bottom:84px}' in html and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' not in html
+      and '#swipeHintLeft{left:0;right:auto;top:50%' in html and '#swipeHintLeft .sharrow{transform:none}' in html)
 
 PLACE = r'''
 var window = globalThis; window.addEventListener = function(){};
@@ -207,24 +208,22 @@ except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 p800 = next((x for x in pl if x['h'] == 800), {})
 p640 = next((x for x in pl if x['h'] == 640), {})
-check('h=800 — 비서 슬라이더 110~342 (가운데 226 · 길이 232) — 위에서 대화 탭 바로 위까지 이어서 길게',
-      abs((p800.get('at') or 0) - 226) < 0.01 and abs((p800.get('ah') or 0) - 232) < 0.01, str(p800))
-check('h=800 — › 대화(AI 대화) 버튼은 오른쪽 가장자리 가운데 (가운데 400 · 352~448)',
+check('h=800 — 비서 슬라이더 110~716 (가운데 413 · 길이 606) — 화면 아래 84px 까지 길게',
+      abs((p800.get('at') or 0) - 413) < 0.01 and abs((p800.get('ah') or 0) - 606) < 0.01, str(p800))
+check('h=800 — › AI 대화 버튼은 왼쪽 가장자리 세로 가운데 (가운데 400 · 352~448)',
       abs((p800.get('lt') or 0) - 400) < 0.01 and abs((p800.get('ret') or 0) - 400) < 0.01, str(p800.get('lt')))
-check('h=800 — 비서 아래(342)와 대화 위(352)가 10px 틈으로 겹치지 않는다',
-      abs((p800.get('at') or 0) + (p800.get('ah') or 0) / 2 - 342) < 0.01 and (p800.get('at') or 0) + (p800.get('ah') or 0) / 2 + 10 <= (p800.get('lt') or 0) - 48 + 0.01)
-check('h=640 — 비서 110~262 (가운데 186 · 길이 152) · 대화 가운데 320 (272~368)',
-      abs((p640.get('at') or 0) - 186) < 0.01 and abs((p640.get('ah') or 0) - 152) < 0.01
+check('h=640 — 비서 110~556 (가운데 333 · 길이 446) · 대화 가운데 320 (272~368)',
+      abs((p640.get('at') or 0) - 333) < 0.01 and abs((p640.get('ah') or 0) - 446) < 0.01
       and abs((p640.get('lt') or 0) - 320) < 0.01, str(p640))
 ok_layout = True
 for x in pl:
     H = x['h']
     a_top = x['at'] - x['ah'] / 2; a_bot = x['at'] + x['ah'] / 2
     t_top = x['lt'] - 48; t_bot = x['lt'] + 48
-    if a_top < 0 or t_bot > H or a_bot + 6 > t_top:
+    if abs(a_top - 110) > 0.01 or abs(a_bot - (H - 84)) > 0.01 or t_top < 0 or t_bot > H:
         ok_layout = False
         print('   layout bad:', x)
-check('낮은 화면(500·420) 포함 — 비서·대화가 화면 안에서 겹치지 않는다', ok_layout and len(pl) == 4, str(len(pl)))
+check('낮은 화면(500·420) 포함 — 비서는 110~화면 아래 84 · AI 대화는 세로 가운데 · 화면 안에 들어온다', ok_layout and len(pl) == 4, str(len(pl)))
 
 # ======================================================================
 print('\n[③ 🎥 라이브 카메라 자막 — 하단 버튼 바로 위 다크 글래스 카드 · 페이드 인]')

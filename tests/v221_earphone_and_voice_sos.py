@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.57 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.58 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -138,13 +138,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None)
-check('1.0.57 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.57') == 9, str(html.count('1.0.57')))
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None)
+check('1.0.58 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.58') == 9, str(html.count('1.0.58')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -225,7 +225,7 @@ check('MainActivity.onPause — 이어폰 모드 동안 Deepgram 취소·TTS 정
 # ======================================================================
 print('\n[③ HTML 마크업 — 이어폰 모드 버튼·설정 시트 · 음성 SOS 카드]')
 # ======================================================================
-dlg_m = cut('<div class="dlgrow v256dlgrow">', 'id="v222BgmBar"', html)   # v256: v256dlgrow — 📷/🖼️ 양옆 버튼이 같은 줄에   # v222: 같은 줄(.v222mgmtrow) 배치이므로 컨트롤 바 앞까지
+dlg_m = cut('<div class="dlgrow">', 'id="v222BgmBar"', html)   # v222: 같은 줄(.v222mgmtrow) 배치이므로 컨트롤 바 앞까지 (v257: v255 dlgrow 로 되돌림)
 check('이어폰 모드 PRO 버튼(#v221EarBtn) + 설정 버튼(#v221EarSetBtn) — v222 한 줄 배치 · PRO CSS',
       'id="v221EarBtn"' in dlg_m and 'id="v221EarSetBtn"' in dlg_m and 'id="dialogBtn"' in dlg_m
       and '#v221EarBtn::after{content:\'👑 PREMIUM\'' in html)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v226 검사 — 🎧 이어폰 모드 3대 버그 수정 + 상단 블루투스 버튼 제거 + 🎵 내 음악 플레이어
 
-  ① 버전: versionCode 248 / versionName 1.0.57 · 1.0.57 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.58 · 1.0.58 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🎧 Deepgram 듀얼 스트림 (language=multi 제거):
        - DeepgramSpeech.kt: setEarphoneLangs(sl, tl) · earphoneStreamLangs → 서로 다르고 둘 다 지원이면 [sl, tl] 두 스트림
        - 같은 AudioRecord PCM 을 두 WebSocket 에 동시 전송 · scriptOf / langMatchesScript / pickBetter 로
@@ -148,13 +148,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None)
-check('1.0.57 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.57') == 9, str(html.count('1.0.57')))
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None)
+check('1.0.58 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.58') == 9, str(html.count('1.0.58')))
 check('1.0.25 잔재 0', html.count('1.0.25') == 0, str(html.count('1.0.25')))
 check('v226 공지 카드 7개 국어', html.count('✨ June bee v226 ') == 7, str(html.count('✨ June bee v226 ')))
 cards = re.findall(r'✨ June bee v226 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -280,11 +280,11 @@ check('dialogBtn 클릭 / dialogStart — 이어폰 모드면 v235EarOffForMode(
       "v235EarOffForMode('dialog')" in nocomment(cut("dialogBtn.addEventListener('click', function(){", 'dialogOn = true;', html))
       and 'if(typeof v221EarOn !== \'undefined\' && v221EarOn){ try{ if(typeof v221EarStop === \'function\') v221EarStop(); }catch(eEar1){} return; }' in nocomment(func_src(html, 'dialogStart')))
 check('상단 블루투스 버튼(#btBtn) 제거 — .langbar 안에는 언어 버튼 2개 + ⇄ 만 남는다',
-      'id="btBtn"' not in html and 'id="btBtn"' not in cut('<div class="langbar">', '<div class="dlgrow v256dlgrow">', html)
+      'id="btBtn"' not in html and 'id="btBtn"' not in cut('<div class="langbar">', '<div class="dlgrow">', html)
       and '#btBtn{display:none!important}' in html
-      and cut('<div class="langbar">', '<div class="dlgrow v256dlgrow">', html).count('class="lang"') == 2
-      and 'id="srcBtn"' in cut('<div class="langbar">', '<div class="dlgrow v256dlgrow">', html)
-      and 'id="tgtBtn"' in cut('<div class="langbar">', '<div class="dlgrow v256dlgrow">', html))
+      and cut('<div class="langbar">', '<div class="dlgrow">', html).count('class="lang"') == 2
+      and 'id="srcBtn"' in cut('<div class="langbar">', '<div class="dlgrow">', html)
+      and 'id="tgtBtn"' in cut('<div class="langbar">', '<div class="dlgrow">', html))
 check('v221EarListen — 듣기 전 setEarphoneLangs(sl·tl) · SR lang = 내 언어(ko-KR) · multi 제거',
       'AND.setEarphoneLangs(earpair[0], earpair[1])' in nocomment(func_src(html, 'v221EarListen'))
       and 'r.lang = v221LangSpeak(earpair[0])' in nocomment(func_src(html, 'v221EarListen'))

@@ -6,7 +6,7 @@
  B) 🔇 번역 소리(TTS) 읽는 중에는 새 말을 듣지 않는다 (v256EarBusy)
  C) 🎚️ 이어폰 고정값 — 📱 폰 마이크(기존 값 1.8x · -42dB · 1300ms) / 👖 주머니 모드(SCO 고정 1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기) · 테스트 UI 제거
  D) 🐛 「최근 오류 로그 복사」에 오류 코드 — jbTraceJs('yt:error E1 …') · ear:sco-route S1 등
- E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.57) · 본문 getLastCrash)
+ E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.58) · 본문 getLastCrash)
  F) 🧹 헤더 정리 — 「💎 Pro」 · 둘째 줄 3버튼 → 헤더 줄 작은 아이콘 3개 · 🚕 택시 PRO 배지 제거
  G) 🎧 이어폰 모드 버튼 켜짐/꺼짐 구분 — 초록+흰 글씨 · 「켜짐」/「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치
  H) 🏷️ 아이콘 이름표 — 「사진 찍어 번역」/「앨범에서 번역」 · 오른쪽 › 탭 「AI 대화」 세로 이름표
@@ -135,16 +135,17 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57 · 1.0.57 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
-      len(re.findall(r"appVersion:\{[^}]*1\.0\.57[^}]*\}", html)) >= 1 and html.count('1.0.57') == 9, html.count('1.0.57'))
-check('v256 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위(v255 카드보다 앞)',
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58 · 1.0.58 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
+      len(re.findall(r"appVersion:\{[^}]*1\.0\.58[^}]*\}", html)) >= 1 and html.count('1.0.58') == 9, html.count('1.0.58'))
+check('v256 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v255 카드보다 앞 (v258 카드가 그 위에 붙는다)',
       html.count('✨ June bee v256 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v257 " % lg) in html) for lg in LANGS)
+      and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') < html.find('✨ June bee v256 ')
       and html.find('✨ June bee v256 ') < html.find('✨ June bee v255 '))
+
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -294,7 +295,7 @@ check('#v256ErrMailBtn — 「🐛 최근 오류 로그 복사」 바로 아래 
 check('i18n v256ErrMailBtn · Opened · Fail · Subject 7개 국어 (비한국어 한글 0) · Subject 에 {ver}',
       all(i18n_has(k)[0] for k in ['v256ErrMailBtn', 'v256ErrMailOpened', 'v256ErrMailFail', 'v256ErrMailSubject'])
       and "{ver}" in re.search(r"v256ErrMailSubject:\{([^\n]*)\}", html).group(1))
-check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.57)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
+check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.58)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
       'v256ErrMailSubject' in html and "v215T('appVersion')" in func_src(html, 'v256ErrMailSubject')
       and "'June bee 오류 로그 (v' + ver + ')'" in func_src(html, 'v256ErrMailSubject')
       and 'AND.getLastCrash()' in func_src(html, 'v256ErrMailBody')
@@ -317,24 +318,26 @@ check('AndroidManifest <queries> 에 mailto 스킴 (메일 앱 조회)', 'androi
 print('\n[⑦ F) 🧹 헤더 정리]')
 # ======================================================================
 brand = cut('<div class="brandline">', '<span id="uiLangProbe"', html)
+brandline = cut('<div class="brandline">', '<div class="topacts">', html)
 topacts = cut('<div class="topacts">', '<span id="uiLangProbe"', html)
 check('F① 「💎 Pro 업그레이드」 → 「💎 Pro」 — #v240TrProLink 글씨 · v240ProUp 7개 국어 모두 💎 Pro · aria-label/title 유지',
       'aria-label="💎 Pro" title="💎 Pro · 요금제와 혜택 보기">💎 Pro</button>' in brand
       and "v240ProUp:{ko:'💎 Pro', en:'💎 Pro', ja:'💎 Pro', zh:'💎 Pro', th:'💎 Pro', vi:'💎 Pro', es:'💎 Pro'}" in html
       and 'Pro 업그레이드</button>' not in html)
-check('F② 둘째 줄 큰 3버튼(📥 오프라인팩 · 🗺️ 지도 · 🌙 다크) 제거 → 맨 위 헤더 줄에 작은 아이콘 3개(.v256hicon) — 택시·Pro 옆 · 기능(id) 그대로 · 글씨 없이 아이콘만',
-      all(x not in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"'])
-      and all(x in brand for x in ['class="v256hicon" id="proBtn" aria-label="📥 오프라인 언어팩" title="📥 오프라인 언어팩">📥</button>',
-                                    'class="v256hicon" id="mapToggleBtn" aria-label="🗺️ 지도" title="🗺️ 지도">🗺️</button>',
-                                    'class="v256hicon" id="themeBtn" aria-label="🌙 다크 모드로 바꾸기" title="🌙 다크 모드로 바꾸기">🌙</button>'])
-      and brand.find('id="topTaxiBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="proBtn"') < brand.find('id="mapToggleBtn"')
-      < brand.find('id="themeBtn"') < brand.find('id="v178FloatBtn"'))
-check('F② 7개 국어 aria-label — UI_I18N themeDark · themeLight · offline 8개 언어(ko·en·th·ja·zh·vi·es·ru) · JS 는 아이콘만 칠한다',
+check('F② v258 ↩️ 둘째 줄 3버튼(📥 오프라인팩 · 🗺️ 지도 · 🌙 다크) 되돌림 — .topacts 는 v255 버튼 3개를 품고 CSS 로 숨긴다(.topacts{display:none!important}) · 맨 위 헤더 줄의 작은 아이콘(.v256hicon)은 없앰 · 기능(id) 그대로',
+      all(x in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"'])
+      and 'v256hicon' not in html
+      and 'id="proBtn"' not in brandline and 'id="mapToggleBtn"' not in brandline and 'id="themeBtn"' not in brandline
+      and '.topacts{display:none!important}' in html
+      and brandline.find('id="topTaxiBtn"') < brandline.find('id="v240TrProLink"') < brandline.find('id="v178FloatBtn"'))
+check('F② 7개 국어 aria-label 표는 남아 있고(UI_I18N themeDark · themeLight · offline 8개 언어 ko·en·th·ja·zh·vi·es·ru) · v258 은 숨긴 버튼을 v255 처럼 칠하고 ⚙️ 설정 · ⚙️ 꾹 누르기 부채꼴이 대신 누른다',
       all(("%s: {pro:'" % lg) in html for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru'])
-      and all(((" themeDark:'" in cut('%s: {pro:' % lg, '},\n', html)) for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru']))
-      and "el.textContent = '📥';" in html and "$('mapToggleBtn').textContent = '🗺️';" in html
-      and "themeBtn.textContent = dark ? '☀️' : '🌙';" in html
-      and "uiT(dark ? 'themeLight' : 'themeDark')" in html)
+      and all((" themeDark:'" in cut('%s: {pro:' % lg, '},\n', html)) for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru'])
+      and "el.textContent = packTopLabel();" in html
+      and "$('mapToggleBtn').textContent = uiT('map') || '🗺️ 지도';" in html
+      and "themeBtn.textContent = dark ? '☀️ 라이트' : '🌙 다크';" in html
+      and all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크 모드</button>'])
+      and 'V215_SET_FAN' in html and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html)
 check('F-추가 🚕 택시 PRO 배지 제거 — #topTaxiBtn::after 없음 (자동 대화 모드 버튼의 PRO 배지는 그대로)',
       '#topTaxiBtn::after' not in html and "#dialogBtn::after{content:'PRO';" in html)
 
@@ -360,37 +363,50 @@ check('v221PaintEar — 꺼짐 「🎧 이어폰 모드」 / 켜짐 「🎧 이�
       and "earLabEl && earStEl && earLvEl" in pe)
 
 # ======================================================================
-print('\n[⑨ H) 🏷️ 아이콘에 이름 붙이기 + 레이아웃 최종 — 📷·🖼️ 는 자동 대화 모드 줄 양옆 · › AI 대화 는 오른쪽 가장자리 가운데]')
+print('\n[⑨ H) ↩️ v258 첫 화면 되돌리기 — 📷·🖼️ 사진 줄 복귀(아이콘만·더 크게) · › AI 대화 왼쪽 · ⚙️ 꾹 누르기 부채꼴 · 왼→오른쪽 스와이프로 AI 대화 열기]')
 # ======================================================================
-dlg = cut('<div class="dlgrow v256dlgrow">', '</div>', html)
-check('H 레이아웃 — 📷 사진 찍어 번역(#v178CamBtn)이 「🔁 자동 대화 모드」(#dialogBtn) 왼쪽 · 🖼️ 앨범에서 번역(#v178AlbumBtn)이 오른쪽 · 같은 .dlgrow 안 · 따로 서 있던 #v178PhotoRow 없앰',
-      'id="v178CamBtn"' in dlg and 'id="v178AlbumBtn"' in dlg and 'id="dialogBtn"' in dlg
-      and dlg.find('id="v178CamBtn"') < dlg.find('id="dialogBtn"') < dlg.find('id="v178AlbumBtn"')
-      and 'id="v178PhotoRow"' not in html and 'class="v178photorow"' not in html)
-check('아이콘 아래 짧은 이름표 — #v178CamLab 「사진 찍어 번역」 · #v178AlbumLab 「앨범에서 번역」 (.v256PhotoLab) · aria-label/title 유지 · 둘 다 class="v178photobtn v256photoSide"',
-      'id="v178CamLab">사진 찍어 번역</span></button>' in dlg and 'id="v178AlbumLab">앨범에서 번역</span></button>' in dlg
-      and 'class="v178photobtn v256photoSide" id="v178CamBtn" aria-label="📷 카메라 번역" title="📷 카메라 번역">' in dlg
-      and 'class="v178photobtn v256photoSide" id="v178AlbumBtn" aria-label="🖼️ 앨범 번역" title="🖼️ 앨범 번역">' in dlg)
-check('CSS — .dlgrow.v256dlgrow 양옆 버튼(.v256photoSide 세로 배치 · 74px · 370px 이하 62px) · .v256PhotoLab 9.5px · .v234pico 21px',
-      '.dlgrow.v256dlgrow{gap:6px!important;align-items:stretch}' in html
-      and '.dlgrow.v256dlgrow > .v256photoSide{flex:0 0 74px!important;display:flex!important;flex-direction:column!important;' in html
-      and '.dlgrow.v256dlgrow > .v256photoSide .v256PhotoLab{display:block!important;font-size:9.5px!important;' in html
-      and '@media (max-width:370px){' in html and '.dlgrow.v256dlgrow > .v256photoSide{flex:0 0 62px!important}' in html)
-check('v160T — v256CamLabel · v256AlbumLabel 7개 국어 (비한국어 한글 0) · shLeft = 「AI 대화 / AI Talk / AI 会話 …」',
-      i18n_has('v256CamLabel', '사진 찍어 번역')[0] and i18n_has('v256AlbumLabel', '앨범에서 번역')[0]
-      and "shLeft:{ko:'AI 대화', en:'AI Talk', ja:'AI 会話', zh:'AI 对话', th:'AI สนทนา', vi:'AI Trò chuyện', es:'Charla IA'}" in html)
-check('› 대화(AI 대화) 슬라이더 — 오른쪽 가장자리 가운데(h/2)로 되돌림 · 비서 슬라이더는 위 110px 부터 대화 탭 위끝 10px 위까지 길게 (V233_ASSIST_TOP 110 · V233_ASSIST_GAP 10 · assist.style.height = aH) · 레일 #v224EdgeRail{top:110px;bottom:calc(50% + 58px)}',
+dlg = cut('<div class="dlgrow">', '</div>', html)
+check('H① 자동 대화 모드 .dlgrow — v256dlgrow 철회 · 「🔁 자동 대화 모드」(#dialogBtn) 만 · 📷·🖼️ 는 다시 따로 선 #v178PhotoRow',
+      'id="dialogBtn"' in dlg and 'id="v178CamBtn"' not in dlg and 'id="v178AlbumBtn"' not in dlg
+      and 'v256dlgrow' not in html
+      and '<section class="v178photorow" id="v178PhotoRow">' in html
+      and html.find('id="v178PhotoRow"') < html.find('id="v178PhraseToggle"'))
+check('H② #v178PhotoRow — 📷 #v178CamBtn · 🖼️ #v178AlbumBtn (v255 마크업 그대로 · 이름표 없음 · aria-label/title 7개 국어)',
+      'class="v178photobtn" id="v178CamBtn" aria-label="📷 카메라 번역" title="📷 카메라 번역">' in html
+      and 'class="v178photobtn" id="v178AlbumBtn" aria-label="🖼️ 앨범 번역" title="🖼️ 앨범 번역">' in html
+      and 'v256PhotoLab' not in html and 'v256photoSide' not in html
+      and 'v178CamLab' not in html and 'v178AlbumLab' not in html
+      and "v178El('v178CamBtn')" in func_src(html, 'v178ApplyLang') and "v178T('v178CamTr'" in func_src(html, 'v178ApplyLang')
+      and "v178El('v178AlbumBtn')" in func_src(html, 'v178ApplyLang') and "v178T('v178AlbumTr'" in func_src(html, 'v178ApplyLang'))
+check('H③ 아이콘 크게 — v255 .v234pico 32px 위에 v258 이 46px 로 덮는다 (.v178photorow .v178photobtn .v234pico{width:46px!important;height:46px!important}) · 최소 높이 70px',
+      '.v178photorow .v178photobtn .v234pico{width:46px!important;height:46px!important}' in html
+      and '.v178photorow .v178photobtn{min-height:70px!important}' in html
+      and '.v234pico{width:32px;height:32px;display:block}' in html)
+check('H④ › AI 대화 슬라이더 — 왼쪽 가장자리 세로 가운데(#swipeHintLeft{left:0;right:auto;top:50% · .sharrow{transform:none} · .shlabel{display:none}) · 이름표 없음 · v160T shLeft = 「대화 / Talk / 会話 …」 · v256CamLabel/v256AlbumLabel 제거',
+      '<span class="shlabel">대화</span>' in html
+      and '#swipeHintLeft{left:0;right:auto;top:50%' in html and '#swipeHintLeft .sharrow{transform:none}' in html
+      and '#swipeHintLeft .shlabel{display:block;writing-mode:vertical-rl;' not in html
+      and "shLeft:{ko:'대화', en:'Talk', ja:'会話', zh:'对话', th:'สนทนา', vi:'Trò chuyện', es:'Hablar'}" in html
+      and 'v256CamLabel' not in html and 'v256AlbumLabel' not in html)
+check('H⑤ 비서 슬라이더는 오른쪽에 길게 · › AI 대화는 왼쪽 세로 가운데(h/2) · 비서는 위 110px ~ 아래 84px · 레일 #v224EdgeRail{top:110px;bottom:84px} · v256 의 calc(50% + 58px) 덮어쓰기 없음',
       'var tCenter = Math.round(h / 2);' in func_src(html, 'v178PlaceSideTabs')
       and 'var aTop = V233_ASSIST_TOP;' in func_src(html, 'v178PlaceSideTabs')
-      and 'var aBottom = tCenter - V178_TAB_H / 2 - V233_ASSIST_GAP;' in func_src(html, 'v178PlaceSideTabs')
+      and 'var aBottom = h - V233_TAB_BOTTOM;' in func_src(html, 'v178PlaceSideTabs')
       and 'assist.style.height = aH' in func_src(html, 'v178PlaceSideTabs')
-      and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' in html)
-check('세로 이름표 — 오른쪽 › 탭 .shlabel「AI 대화」 writing-mode:vertical-rl (v211 숨김 규칙을 덮는 마지막 규칙) · v178ApplyLang 이 카메라/앨범 이름표도 화면 언어로',
-      '<span class="shlabel">AI 대화</span>' in html
-      and '#swipeHintLeft .shlabel{display:block;writing-mode:vertical-rl;' in html
-      and html.rfind('#swipeHintLeft .shlabel{display:block;writing-mode:vertical-rl;') > html.find('#swipeHintLeft .shlabel{display:none}')
-      and "txt('v178CamLab', 'v256CamLabel', '사진 찍어 번역');" in func_src(html, 'v178ApplyLang')
-      and "txt('v178AlbumLab', 'v256AlbumLabel', '앨범에서 번역');" in func_src(html, 'v178ApplyLang'))
+      and '#v224EdgeRail{top:110px;bottom:84px}' in html and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' not in html)
+check('H⑥ ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN) — 📥 오프라인팩(offlinePack) · 🗺️ 지도(mapToggle) · 🌙 다크(themeToggle) · 7개 국어 q_ 키 · v215FanDefById · v215Run 이 숨긴 버튼(.click())을 누른다 · v215HoldAttach setfan',
+      all(x in html for x in ["{ id:'offlinePack', ico:'📥', k:'q_offlinePack' }", "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }", "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }"])
+      and all(i18n_has(k)[0] for k in ['q_offlinePack', 'q_mapToggle', 'q_themeToggle'])
+      and 'if(V215_SET_FAN.id === id) return V215_SET_FAN;' in html
+      and "a === 'offlinePack' || a === 'mapToggle' || a === 'themeToggle'" in func_src(html, 'v215Run')
+      and "(a === 'offlinePack') ? 'proBtn' : ((a === 'mapToggle') ? 'mapToggleBtn' : 'themeBtn')" in func_src(html, 'v215Run')
+      and "v215FanOpen(el, 'setBtn');" in html
+      and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html)
+check('H⑦ 메인 스와이프 — 왼쪽→오른쪽으로 밀면 AI 대화(aiSwipeOpenVoice → openAiVoiceModal)가 열리고 · AI 대화(#aiVoiceModal)는 V178_LAYERS 에 있어 오른쪽→왼쪽 스와이프로 닫힌다 (v178SwipeEnd → v178CloseLayer → closeAiVoiceModal)',
+      "if(dir === 'right'){" in func_src(html, 'aiSwipeFire') and 'aiSwipeOpenVoice()' in func_src(html, 'aiSwipeFire')
+      and 'aiSwipeOpenAssistant' not in func_src(html, 'aiSwipeFire')
+      and "{ id:'aiVoiceModal',  close:function(){ try{ closeAiVoiceModal(); }catch(e){} } }" in html
+      and "if(typeof aiSwipeOpenVoice === 'function'){ aiSwipeOpenVoice(); return 'right'; }" in html)
 
 # ======================================================================
 print('\n[⑩ quickjs 실동작 — 책자 · 수정 · 다음 코스 · TTS 중 듣기 · 그리기]')
@@ -709,7 +725,7 @@ __toasts.length = 0; __mailCalls.length = 0; __crashText = '';
 __o.s0 = window.jb256ErrMail.send();
 __o.t0 = __toasts[__toasts.length - 1];
 __o.n0 = __mailCalls.length;
-__crashText = 'June bee 1.0.57\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
+__crashText = 'June bee 1.0.58\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
 __o.s1 = window.jb256ErrMail.send();
 __o.m1 = __mailCalls[0];
 __o.t1 = __toasts[__toasts.length - 1];
@@ -719,9 +735,9 @@ __o.t2 = __toasts[__toasts.length - 1];
 window.__mailOk = true;
 JSON.stringify(__o);
 ''')
-check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.57)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
+check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.58)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
       q8.get('s0') is False and q8.get('n0') == 0 and '저장된 오류 없음' in (q8.get('t0') or '')
-      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.57)'
+      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.58)'
       and 'yt:error E1' in (q8.get('m1', {}).get('b') or '') and '메일' in (q8.get('t1') or '')
       and q8.get('s2') is False and '메일' in (q8.get('t2') or ''), str(q8)[:300])
 

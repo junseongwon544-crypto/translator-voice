@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
-check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
-check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
-check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
-check('appVersion 7개 국어 = 1.0.57 · 1.0.57 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None
-      and html.count('1.0.57') == 9, str(html.count('1.0.57')))
+check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
+check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
+check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
+check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
+check('appVersion 7개 국어 = 1.0.58 · 1.0.58 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None
+      and html.count('1.0.58') == 9, str(html.count('1.0.58')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -203,15 +203,20 @@ check('맨 위 줄 — 🐝 June bee 로고 · 🚕 택시 · 🐝 PRO · ⚙️
       and 'id="v234TopPro"' in brand and '#v178FloatBtn:not([hidden]) + #v234TopPro{display:none}' in html
       and 'class="jbtag v234moved"' in brand and 'id="v184WidgetBtn"' in brand and 'class="jbwidget v234moved"' in brand
       and 'id="topNoticeBtn"' in brand and 'class="jbnotice v234moved"' in brand and 'id="jbTail"' in brand and 'jbtail v234moved' in brand)
-check('v256 🧹 헤더 정리 — 둘째 줄 .topacts 의 큰 3버튼(📥 오프라인팩 · 🗺️ 지도 · 🌙 다크)은 맨 위 헤더 줄(brandline)의 작은 아이콘 3개로 이동 · .topacts 에는 v234moved 숨김 요소만',
-      all(x not in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"', 'id="aiCleanChip"', 'id="setBtn"'])
+check('v257 ↩️ 헤더 되돌리기 — 둘째 줄 .topacts 는 v255 버튼 3개(📥 오프라인팩 · 🗺️ 지도 · 🌙 다크)를 품고 CSS 로 숨긴다(.topacts{display:none!important}) · 맨 위 헤더 줄(brandline)엔 🚕 택시 · 💎 Pro · 🐝 PRO · ⚙️ 설정만 (v256hicon 없음)',
+      all(x in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"'])
+      and 'id="aiCleanChip"' not in topacts and 'id="setBtn"' not in topacts
       and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts
-      and all(x in brand for x in ['class="v256hicon" id="proBtn"', 'class="v256hicon" id="mapToggleBtn"', 'class="v256hicon" id="themeBtn"'])
-      and brand.find('id="v240TrProLink"') < brand.find('id="proBtn"') < brand.find('id="mapToggleBtn"') < brand.find('id="themeBtn"')
-      and 'aria-label="📥 오프라인 언어팩" title="📥 오프라인 언어팩">📥</button>' in brand
-      and '>🗺️</button>' in brand and '>🌙</button>' in brand
-      and '.brandline > .v256hicon{' in html
-      and "el.textContent = '📥';" in html and "$('mapToggleBtn').textContent = '🗺️';" in html and "themeBtn.textContent = dark ? '☀️' : '🌙';" in html)
+      and '.topacts{display:none!important}' in html and 'v256hicon' not in html
+      and 'id="proBtn"' not in brand and 'id="mapToggleBtn"' not in brand and 'id="themeBtn"' not in brand
+      and 'id="v240TrProLink"' in brand and 'id="topTaxiBtn"' in brand and 'id="setBtn"' in brand
+      and "el.textContent = packTopLabel();" in html and "$('mapToggleBtn').textContent = uiT('map') || '🗺️ 지도';" in html
+      and "themeBtn.textContent = dark ? '☀️ 라이트' : '🌙 다크';" in html)
+check('v257 ⚙️ 설정 원클릭 — 📥 오프라인팩 · 🗺️ 지도 · 🌙 다크 모드 버튼(#v258SetOffline · #v258SetMap · #v258SetTheme)이 ⚙️ 설정 더보기 안에 있고 숨긴 첫 화면 버튼을 대신 누른다',
+      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크 모드</button>'])
+      and "on('v258SetOffline', 'click', function(){ v258SetRun('proBtn'); });" in html
+      and "on('v258SetMap', 'click', function(){ v258SetRun('mapToggleBtn'); });" in html
+      and "on('v258SetTheme', 'click', function(){ v258SetRun('themeBtn'); });" in html)
 check('v256 F-추가 — 🚕 택시 버튼의 PRO 배지 제거 (#topTaxiBtn::after 없음 · #dialogBtn::after 는 그대로)',
       '#topTaxiBtn::after' not in html and "#dialogBtn::after{content:'PRO';" in html)
 check('📣 읽어주기 — 글씨 빼고 아이콘만 (paintAutoRead → 📣 · aria-label/title v222ReadOn/Off)',

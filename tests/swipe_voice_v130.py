@@ -152,33 +152,33 @@ aiSwipeEnd(upEv(panel, 100, 405));
 __out.call_left = __calls.ai === 0 && __calls.voice === 0;      // v252: 오른쪽 → 왼쪽은 메인에서 아무것도 열지 않는다
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 260, 397));
-__out.call_right = __calls.ai === 1 && __calls.voice === 0;     // v252: 왼쪽 → 오른쪽 = 🧳 여행 비서 (v165~v251 은 반대)
+__out.call_right = __calls.ai === 0 && __calls.voice === 1;     // v257: 왼쪽 → 오른쪽 = 🎙️ AI 대화
 // v131: 60px 만 밀어도 열린다
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 120, 402));
-__out.call_60 = __calls.ai === 2;
+__out.call_60 = __calls.voice === 2;
 // v131: 손날 터치는 touchend 대신 touchcancel 로 끝난다
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd({ touches: [], changedTouches: [{ clientX:120, clientY:402 }], target: panel });
-__out.call_cancel = __calls.ai === 3;
+__out.call_cancel = __calls.voice === 3;
 // touchcancel 에 좌표가 없으면 touchmove 로 적어 둔 마지막 좌표로 판정 (여기선 15px 라 안 열린다)
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeMove({ touches: [], changedTouches: [{ clientX:75, clientY:401 }], target: panel });
-var aiMid = __calls.ai;
+var aiMid = __calls.voice;
 aiSwipeEnd({ touches: [], changedTouches: [], target: panel });
-__out.cancel_last = __calls.ai === aiMid && aiSwipeArmed === false;
+__out.cancel_last = __calls.voice === aiMid && aiSwipeArmed === false;
 // v131: touchmove 에서 이미 확실하면 손을 떼기 전에 바로 열린다 (그리고 한 번만)
 var aiBefore = __calls.ai, voiceBefore = __calls.voice;
 aiSwipeBegin(ev(panel, 240, 400));
 var midDir = aiSwipeMove({ touches: [{ clientX:300, clientY:402 }], changedTouches: [{ clientX:300, clientY:402 }] });
-__out.move_fire = midDir === 'right' && __calls.ai === aiBefore + 1 && aiSwipeArmed === false;
+__out.move_fire = midDir === 'right' && __calls.voice === voiceBefore + 1 && aiSwipeArmed === false;
 aiSwipeEnd(upEv(panel, 240, 400));
-__out.move_once = __calls.ai === aiBefore + 1 && __calls.voice === voiceBefore;   // 떼도 두 번 열지 않는다
+__out.move_once = __calls.voice === voiceBefore + 1 && __calls.ai === aiBefore;   // 떼도 두 번 열지 않는다
 // 손날 터치로 순간 2점이 잡혀도 된다 (3손가락 이상만 제외)
 aiSwipeBegin({ touches: [{ clientX:240, clientY:400 }, { clientX:232, clientY:406 }], target: panel });
 __out.begin_two = aiSwipeArmed === true;
 aiSwipeEnd(upEv(panel, 300, 402));
-__out.call_two = __calls.ai === aiBefore + 2;
+__out.call_two = __calls.voice === voiceBefore + 2;
 aiSwipeBegin({ touches: [{ clientX:300, clientY:400 }, { clientX:292, clientY:406 }, { clientX:310, clientY:395 }], target: panel });
 __out.begin_three = aiSwipeArmed === false;
 // 제외되는 제스처는 아무 것도 열지 않는다
@@ -219,7 +219,7 @@ __out.call_vertical = __calls.ai === aiNow && __calls.voice === voiceNow;
 // v131: 가운데 흰 입력칸(textarea#input) 위에서도 손날로 넘기면 열린다
 aiSwipeBegin(ev(node('TEXTAREA', '', node('SECTION', 'panel', node('BODY'))), 60, 400));
 aiSwipeEnd(upEv(panel, 120, 402));
-__out.call_textarea = __calls.ai === aiNow + 1;
+__out.call_textarea = __calls.voice === voiceNow + 1;
 JSON.stringify(__out);"""
 
 ctx = quickjs.Context()
@@ -279,7 +279,7 @@ ok('modal_closed', 'modal_closed')
 ok('modal_open', 'modal_open', '모달이 열려 있으면 무시')
 ok('begin_armed', 'begin_ok', '터치를 받아 둔다')
 ok('no_open_left', 'call_left', 'v252: 메인에서 오른쪽→왼쪽은 아무것도 열지 않는다')
-ok('open_right', 'call_right', 'v252: 왼쪽→오른쪽 = aiSwipeOpenAssistant (🧳 여행 비서)')
+ok('open_right', 'call_right', 'v257: 왼쪽→오른쪽 = 🎙️ AI 대화')
 ok('open_60px', 'call_60', '60px 만 밀어도 연다 (v131)')
 ok('open_cancel', 'call_cancel', 'touchend 없이 touchcancel 로 끝나도 연다 (v131)')
 ok('cancel_last_xy', 'cancel_last', 'cancel 에 좌표가 없으면 마지막 좌표로 판정')
