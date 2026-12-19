@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 248 / versionName 1.0.61
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 248 / versionName 1.0.62
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 248 / versionName 1.0.61 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 248 / versionName 1.0.62 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
-check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
-check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
-check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
-check('appVersion 7개 국어 = 1.0.61 · 1.0.61 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.61'[^}]*es:'June bee Version 1\.0\.61'\}", html) is not None
-      and html.count('1.0.61') == 9, str(html.count('1.0.61')))
+check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
+check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
+check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
+check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
+check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
+      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -251,14 +251,14 @@ check('16kHz mono PCM16 · startForeground FOREGROUND_SERVICE_TYPE_MEDIA_PROJECT
 check('VAD 문장 끝 — silenceEndMs 650(550~700ms)·MAX_SENTENCE_MS 8000·MIN_VOICED_MS 180·LEAD/TAIL 프리롤',
       'var silenceEndMs: Int = 650' in CAP_KT and 'MAX_SENTENCE_MS = 8_000' in CAP_KT
       and 'MIN_VOICED_MS = 180' in CAP_KT and 'ring.size > 15' in CAP_KT)
-check('문장 끝 → dispatchYtAudioPauseNow() 즉시 멈춤 → (v236) 개인 Gemini 키 있으면 Gemini 2.5 Flash · 없으면 WhisperEngine.transcribe(pcm, srcSnap) 로컬 전사(0원) → dispatchYtAudioSentence',
+check('문장 끝 → dispatchYtAudioPauseNow() 즉시 멈춤 → (v259) 개인 Gemini 키로 Gemini 3.5 Flash-Lite(실패 시 2.5 Flash 1회 폴백) 전사 · Whisper 폴백 없음 → dispatchYtAudioSentence',
       'dispatchYtAudioPauseNow()' in CAP_KT and 'geminiTranscribe(keySnap, wav, srcSnap, toSnap)' in CAP_KT
-      and 'WhisperEngine.transcribe(pcm, srcSnap)' in CAP_KT
+      and 'WhisperEngine' not in CAP_KT
       and 'dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)' in CAP_KT)
-check('원가 0원 — YoutubeAudioCaptureService 코드에 Deepgram 없음 · 유일한 https 는 개인 Gemini 키(generativelanguage.googleapis.com) 뿐 · 키가 없으면 WhisperEngine 만',
+check('원가 0원 — YoutubeAudioCaptureService 코드에 Deepgram 없음 · 유일한 https 는 개인 Gemini 키(generativelanguage.googleapis.com) 뿐 · (v259) WhisperEngine 없음 · 키 없으면 GEMINI_KEY_REQUIRED',
       'Deepgram' not in nocomment(CAP_KT) and 'deepgram' not in nocomment(CAP_KT)
       and 'api.deepgram.com' not in CAP_KT
-      and 'WhisperEngine.transcribe' in CAP_KT
+      and 'WhisperEngine' not in CAP_KT and 'GEMINI_KEY_REQUIRED' in CAP_KT
       and [u for u in re.findall(r'https://[A-Za-z0-9./_-]+', nocomment(CAP_KT)) if 'generativelanguage.googleapis.com' not in u] == [])
 check('무음(0)만 들어오면 SILENT_CHECK_MS(10초) 뒤 silent 이벤트로 안내 후 종료 (에러로 죽지 않음)',
       'SILENT_CHECK_MS = 10_000' in CAP_KT and 'dispatchYtAudioEvent("silent", "")' in CAP_KT

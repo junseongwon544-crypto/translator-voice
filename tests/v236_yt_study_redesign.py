@@ -8,7 +8,7 @@
   · 버그 수정: 영상 언어(src)를 startYtAudioCapture 로 정확히 전달 · Whisper 빈 값/타임아웃/오류에도 상태 해제
   · v236 추가: 개인 Gemini API 키가 있으면 16kHz mono PCM → WAV base64 → Gemini 2.5 Flash generateContent(inlineData audio/wav)로
     원문 + 핵심 단어 뜻(4~8개) + 전체 번역을 1회 호출로 받고, 키가 없거나 실패하면 오프라인 WhisperEngine 폴백(0원)
-  · versionCode 248 / versionName 1.0.61 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.62 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v236_yt_study_redesign.py [index.html 경로]
 """
@@ -123,19 +123,19 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
-check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
-check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
-check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
-check('appVersion 7개 국어 = 1.0.61 · 1.0.61 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.61'[^}]*es:'June bee Version 1\.0\.61'\}", html) is not None
-      and html.count('1.0.61') == 9, str(html.count('1.0.61')))
+check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
+check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
+check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
+check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
+check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
+      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
 cards = re.findall(r'✨ June bee v236 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v236 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v236 공지가 v235 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v236 ') < html.find('✨ June bee v235 ')
       and html.count('✨ June bee v236 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v261 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " % lg) in html for lg in LANGS))
 check('v236 공지 한국어 — 유튜브 학습 전면 개편 · 추천 학습 영상 · AI 마이크 · URL · 이어보기 · 번역 중 · 영상 언어 → 번역 언어 · Gemini 2.5 Flash',
       len(cards) == 7 and all(k in cards[0] for k in ['유튜브 학습', '추천 학습 영상', 'AI 마이크', 'URL', '이어보기', '번역 중', '영상 언어', '번역 언어', 'Gemini 2.5 Flash']),
       (cards[0][:80] if cards else ''))
@@ -291,8 +291,8 @@ check('Service — EXTRA_TO_LANG/EXTRA_GEM_KEY · liveLangTag/liveToLang/liveGem
       and 'var liveLangTag' in CAP_KT and 'var liveToLang' in CAP_KT and 'var liveGemKey' in CAP_KT
       and 'fun setOptions(srcLang: String?, toLang: String?, gemKey: String?)' in CAP_KT
       and 'fun start(ctx: Context, resultCode: Int, data: Intent, lang: String, toLang: String = "", gemKey: String = "")' in CAP_KT)
-check('Service — 개인 Gemini 키 있으면 Gemini 2.5 Flash generateContent · 16kHz mono PCM → WAV → Base64 · inlineData mimeType audio/wav',
-      'GEMINI_MODEL = "gemini-2.5-flash"' in CAP_KT
+check('Service — (v259) 개인 Gemini 키로 Gemini 3.5 Flash-Lite 우선(실패 시 Gemini 2.5 Flash 1회 폴백) generateContent · 16kHz mono PCM → WAV → Base64 · inlineData mimeType audio/wav',
+      'GEMINI_MODEL = "gemini-3.5-flash-lite"' in CAP_KT and 'GEMINI_FALLBACK_MODEL = "gemini-2.5-flash"' in CAP_KT
       and 'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=' in CAP_KT
       and 'Base64.encodeToString(wav, Base64.NO_WRAP)' in CAP_KT
       and 'put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", b64))' in CAP_KT
@@ -303,10 +303,10 @@ check('Gemini 프롬프트 — 원문 받아쓰기 + 핵심 단어 4~8개 단어
 check('parseGeminiJson — text/translation/words 배열 파싱 · w 와 g 둘 다 있는 것 최대 8개 · 코드 펜스 제거',
       'val wordsIn = o.optJSONArray("words")' in CAP_KT and 'if (clean.length() >= 8) break' in CAP_KT
       and 'removePrefix("```json")' in CAP_KT and 'Triple(text, tr, if (clean.length() > 0) clean.toString() else "")' in CAP_KT)
-check('개인 키 — 기기의 jb_ai_prefs(gemini_key_v1 · ai_key_gemini) 폴백 · 키 없으면 WhisperEngine.transcribe(pcm, srcSnap) 오프라인 0원 폴백',
+check('(v259) 개인 키 — 기기의 jb_ai_prefs(gemini_key_v1 · ai_key_gemini) 폴백 · 키 없으면 Whisper 폴백 없이 GEMINI_KEY_REQUIRED(E17) 안내',
       'effectiveGeminiKey' in CAP_KT and 'getSharedPreferences("jb_ai_prefs"' in CAP_KT
-      and '"gemini_key_v1"' in CAP_KT and 'WhisperEngine.transcribe(pcm, srcSnap)' in CAP_KT
-      and 'if (clean.isEmpty())' in CAP_KT and 'Gemini 전사 실패 → 오프라인 Whisper 폴백' in CAP_KT)
+      and '"gemini_key_v1"' in CAP_KT and 'WhisperEngine' not in CAP_KT
+      and 'GEMINI_KEY_REQUIRED' in CAP_KT and 'FAIL_KEY_REQUIRED' in CAP_KT)
 check('실패/빈 값/타임아웃에도 상태 해제 — GEMINI_TOTAL_TIMEOUT_MS 20초 watchdog · dispatchYtAudioFail · 빈 결과도 dispatchYtAudioFail',
       'GEMINI_TOTAL_TIMEOUT_MS = 20_000L' in CAP_KT and 'watchdogHandler.postDelayed(timeoutTask' in CAP_KT
       and 'MainActivity.dispatchYtAudioFail(srcSnap, FAIL_TIMEOUT)' in CAP_KT

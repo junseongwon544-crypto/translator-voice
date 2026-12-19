@@ -35,15 +35,17 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * v232/v236 🎧 🎓 유튜브 학습 — 노스피커(이어폰 낀 채로도 OK) 내부 오디오 캡처 + (개인 Gemini 키가 있으면 Gemini 2.5 Flash · 없으면 오프라인 Whisper 0원).
+ * v232/v236/v262 🎧 🎓 유튜브 학습 — 노스피커(이어폰 낀 채로도 OK) 내부 오디오 캡처 + 개인 Gemini 키 필수
+ *   (v262: Whisper 오프라인 폴백 제거 · 키가 없으면 GEMINI_KEY_REQUIRED 로 안내하고 시작하지 않는다. PRO·체험 여부와 무관하게 모두 동일)
+ *   (v262: Gemini 3.5 Flash-Lite 우선 → 실패(400/404 등)할 때만 Gemini 2.5 Flash 로 1회 폴백)
  *
  *  · Android 10+ (API 29) MediaProjection + AudioPlaybackCaptureConfiguration(USAGE_MEDIA) 로
  *    스피커를 틀지 않고도 유튜브 플레이어(다른 앱·웹뷰 모두)의 내부 오디오를 16kHz mono PCM 으로 직접 받는다.
  *  · 실시간 에너지(RMS) 로 말이 시작되고 → 한 문장이 끝날 만큼 조용해지면(기본 650ms, 최대 8초)
  *    ① 즉시 페이지에 window.jb232YtPauseNow() 를 보내 영상을 멈추고
- *    ② 모은 PCM 을 WhisperEngine(whisper.cpp, 기기 안 · 0원 · 인터넷 불필요)로 전사해
- *       window.jb232YtOnSentence(text, lang) 로 넘긴다 (페이지가 번역·문장 기록 노트에 저장).
- *  · 절대 Deepgram 등 유료 API 를 부르지 않는다 (원가 0원).
+ *    ② 모은 PCM 을 개인 Gemini 키로 전사·번역해 window.jb232YtOnSentence(text, lang, translated, words) 로 넘긴다
+ *       (페이지가 단어 뜻·번역·문장 기록 노트에 저장). 키는 유저 본인 무료 쿼터 · 개발자 비용 0원.
+ *  · 절대 Deepgram 등 유료 API 를 부르지 않는다.
  *  · 사용자가 화면/오디오 캡처를 거절했거나, Android 9 이하거나, 영상이 캡처를 막아
  *    무음(0)만 들어오면 에러로 죽지 않고 window.jb232YtAudioEvent(kind) 로 안내한 뒤 스스로 종료한다.
  */
@@ -62,9 +64,14 @@ class YoutubeAudioCaptureService : Service() {
         const val EXTRA_GEM_KEY = "yt_gem_key"
 
         const val SAMPLE_RATE = 16000
-        /** v236: 개인 Gemini 키가 있을 때 Gemini 2.5 Flash 오디오 전사·번역 1회 호출 제한 시간 */
+        /** v236: 개인 Gemini 키 오디오 전사·번역 1회 호출 제한 시간 */
         private const val GEMINI_TOTAL_TIMEOUT_MS = 20_000L
-        private const val GEMINI_MODEL = "gemini-2.5-flash"
+        /** v262: Gemini 3.5 Flash-Lite 우선 · 실패(400/404 등 오디오 미지원·일시 오류)할 때만 Gemini 2.5 Flash 로 1회 폴백 */
+        private const val GEMINI_MODEL = "gemini-3.5-flash-lite"
+        private const val GEMINI_FALLBACK_MODEL = "gemini-2.5-flash"
+        /** v262: 개인 Gemini 키 필수 — 키가 없을 때 이벤트 kind/detail 과 전사 실패 코드 */
+        const val EVENT_KEY_REQUIRED = "key_required"
+        const val GEMINI_KEY_REQUIRED = "GEMINI_KEY_REQUIRED"
         /**
          * v249: Gemini HTTP 제한 시간. 예전 connect 12초 + read 22초 = 최대 34초가 전체 watchdog(20초)보다 길어
          *  응답이 오기 전에 '빈 전사'로 먼저 실패 처리됐다. 합(6+12=18초)이 watchdog 안에 들어오도록 맞춘다.
@@ -72,9 +79,10 @@ class YoutubeAudioCaptureService : Service() {
         private const val GEMINI_CONNECT_TIMEOUT_MS = 6_000
         private const val GEMINI_READ_TIMEOUT_MS = 12_000
         /** v249: 전사 실패 이유 코드 — JS 상태 줄에 「소리는 들었는데 문장을 못 알아들었어요 · 빈 전사(E14)」처럼 보인다 */
-        const val FAIL_EMPTY = "E14"       // 소리는 들었지만 전사 결과가 비어 있음 (Whisper 필터·무음 판정)
+        const val FAIL_EMPTY = "E14"       // 소리는 들었지만 전사 결과가 비어 있음 (무음·잡음 판정)
         const val FAIL_TIMEOUT = "E15"     // 전사 제한 시간(20초) 초과
-        const val FAIL_MODEL = "E16"       // 오프라인 Whisper 모델을 아직 열지 못함
+        const val FAIL_MODEL = "E16"       // (예전 Whisper 모델 준비 코드 · v262 부터는 쓰지 않음)
+        const val FAIL_KEY_REQUIRED = "E17"   // v262: 개인 Gemini 키 없음 — Whisper 폴백 없이 안내 (GEMINI_KEY_REQUIRED)
 
         /** v236: 캡처 중에도 바뀔 수 있는 영상 언어(src) · 번역 언어(to) · 개인 Gemini API 키 */
         @Volatile var liveLangTag: String = "auto"
@@ -203,6 +211,13 @@ class YoutubeAudioCaptureService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        /* v262: 개인 Gemini 키 필수 — 키가 없으면 Whisper 로 폴백하지 않고 시작하지 않는다 (PRO·체험 여부와 무관 · 예외 없음) */
+        if (effectiveGeminiKey().isEmpty()) {
+            Log.w(TAG, "v262 개인 Gemini 키 없음 — 유튜브 학습을 시작하지 않음 ($GEMINI_KEY_REQUIRED)")
+            MainActivity.dispatchYtAudioEvent(EVENT_KEY_REQUIRED, GEMINI_KEY_REQUIRED)
+            finishStop(false)
+            return START_NOT_STICKY
+        }
         running = true
         stopRequested = false
         finishing.set(false)
@@ -223,10 +238,7 @@ class YoutubeAudioCaptureService : Service() {
                 }
             }, Handler(Looper.getMainLooper()))
             projection = mp
-            // 오프라인 Whisper(0원) 준비 — 이미 준비되어 있으면 그대로
-            try { WhisperEngine.preload(applicationContext) } catch (t: Throwable) {
-                Log.w(TAG, "Whisper preload 실패: ${t.message}")
-            }
+            /* v262: Whisper 오프라인 폴백 제거 — 개인 Gemini 키 경로만 쓴다 */
             startCapture(mp)
         } catch (t: Throwable) {
             val c = codeOf("mp-exc", t)
@@ -280,7 +292,7 @@ class YoutubeAudioCaptureService : Service() {
         }
         return b
             .setContentTitle("🎧 영상 소리 듣는 중 · 한 문장 끝나면 자동 멈춤")
-            .setContentText("🎓 유튜브 학습 · 0원 오프라인 Whisper")
+            .setContentText("🎓 유튜브 학습 · 내 Gemini 키로 듣는 중")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pi)
             .addAction(0, "끄기", stopPi)
@@ -498,7 +510,7 @@ class YoutubeAudioCaptureService : Service() {
                         val srcSnap = liveLangTag
                         val toSnap = liveToLang
                         val keySnap = effectiveGeminiKey()
-                        Log.i(TAG, "문장 끝 (${durMs}ms, voiced=${voicedSnapshot}ms) — 즉시 멈추고 전사(${if (keySnap.isNotEmpty()) "개인 Gemini 키 → Gemini 2.5 Flash" else "오프라인 Whisper 0원"})")
+                        Log.i(TAG, "문장 끝 (${durMs}ms, voiced=${voicedSnapshot}ms) — 즉시 멈추고 전사(${if (keySnap.isNotEmpty()) "개인 Gemini 키 → $GEMINI_MODEL (실패 시 $GEMINI_FALLBACK_MODEL 1회 폴백)" else "개인 Gemini 키 없음 → $GEMINI_KEY_REQUIRED"})")
                         MainActivity.dispatchYtAudioPauseNow()
                         val reqId = sentenceSeq.incrementAndGet()
                         pendingReq.set(reqId)
@@ -514,34 +526,26 @@ class YoutubeAudioCaptureService : Service() {
                             var translated = ""
                             var wordsJson = ""
                             var gemErr = ""
+                            if (keySnap.isEmpty()) {
+                                // v262: 개인 Gemini 키 필수 — Whisper 폴백 없이 전사하지 않고 GEMINI_KEY_REQUIRED(E17) 안내
+                                watchdogHandler.removeCallbacks(timeoutTask)
+                                val stillK = pendingReq.compareAndSet(reqId, 0)
+                                Log.w(TAG, "v262 개인 Gemini 키 없음 — 전사하지 않고 $GEMINI_KEY_REQUIRED(Fail $FAIL_KEY_REQUIRED) 알림 · still=$stillK")
+                                if (stillK) MainActivity.dispatchYtAudioFail(srcSnap, FAIL_KEY_REQUIRED)
+                                return@execute
+                            }
                             try {
-                                if (keySnap.isNotEmpty()) {
-                                    // ① 개인 Gemini API 키(유저 본인 무료 쿼터 · 개발자 비용 0원) → Gemini 2.5 Flash 로 원문 받아쓰기 + 핵심 단어 뜻 + 번역 1회 호출
-                                    try {
-                                        val wav = wavFromPcm16(pcm16FromFloats(pcm))
-                                        val g = geminiTranscribe(keySnap, wav, srcSnap, toSnap)
-                                        clean = g.first.replace(Regex("\\s+"), " ").trim()
-                                        translated = g.second.replace(Regex("\\s+"), " ").trim()
-                                        wordsJson = g.third
-                                        Log.i(TAG, "Gemini 2.5 Flash 전사 성공 (원문 ${clean.length}자 · 번역 ${translated.length}자 · 단어 ${wordsJson.length}자)")
-                                    } catch (t: Throwable) {
-                                        gemErr = (t.message ?: t.javaClass.simpleName)
-                                        Log.w(TAG, "Gemini 전사 실패 → 오프라인 Whisper 폴백: ${t.message}")
-                                        clean = ""
-                                        translated = ""
-                                        wordsJson = ""
-                                    }
-                                }
-                                if (clean.isEmpty()) {
-                                    // ② 키가 없거나 Gemini 실패 → 오프라인 WhisperEngine(whisper.cpp · 기기 안 · 0원) 폴백 (단어 뜻 줄 없음)
-                                    val text = WhisperEngine.transcribe(pcm, srcSnap)
-                                    clean = text.replace(Regex("\\s+"), " ").trim()
-                                    translated = ""
-                                    wordsJson = ""
-                                    Log.i(TAG, "Whisper 전사 결과: \"$clean\"")
-                                }
+                                // ① 개인 Gemini API 키(유저 본인 무료 쿼터 · 개발자 비용 0원) → Gemini 3.5 Flash-Lite 우선(실패 시 Gemini 2.5 Flash 1회 폴백)로
+                                //    원문 받아쓰기 + 핵심 단어 뜻 + 번역 1회 호출. v262 부터 실패해도 Whisper 로 폴백하지 않는다.
+                                val wav = wavFromPcm16(pcm16FromFloats(pcm))
+                                val g = geminiTranscribe(keySnap, wav, srcSnap, toSnap)
+                                clean = g.first.replace(Regex("\\s+"), " ").trim()
+                                translated = g.second.replace(Regex("\\s+"), " ").trim()
+                                wordsJson = g.third
+                                Log.i(TAG, "Gemini 3.5 Flash-Lite(→2.5 Flash 폴백) 전사 성공 (원문 ${clean.length}자 · 번역 ${translated.length}자 · 단어 ${wordsJson.length}자)")
                             } catch (t: Throwable) {
-                                Log.w(TAG, "전사 실패: ${t.message}")
+                                gemErr = (t.message ?: t.javaClass.simpleName)
+                                Log.w(TAG, "v262 Gemini 전사 실패 (Whisper 폴백 없음): ${t.message}")
                                 clean = ""
                                 translated = ""
                                 wordsJson = ""
@@ -552,10 +556,9 @@ class YoutubeAudioCaptureService : Service() {
                                 // v236: 전사·번역이 끝났으면 '번역 중' 오버레이를 닫고 원문·단어 뜻·번역을 보낸다 (타임아웃 뒤 늦게 끝나도 결과가 있으면 보여 준다)
                                 if (still || pendingReq.get() == 0) MainActivity.dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)
                             } else if (still) {
-                                // v249: 빈 값·오류 — 반드시 오버레이를 닫고 이유 코드(E14 빈 전사 · E16 모델 준비 안 됨)를 붙여 알린다
-                                val ready = try { WhisperEngine.isReady() } catch (t: Throwable) { false }
-                                val failCode = if (keySnap.isEmpty() && !ready) FAIL_MODEL else FAIL_EMPTY
-                                Log.w(TAG, "v249 빈 전사($failCode) — whisperReady=$ready · geminiKey=${keySnap.isNotEmpty()} · dur=${durMs}ms · voiced=${voicedSnapshot}ms · gem=$gemErr")
+                                // v249/v262: 빈 값·오류 — 반드시 오버레이를 닫고 이유 코드(E14 빈 전사 · E17 키 없음)를 붙여 알린다
+                                val failCode = if (keySnap.isEmpty()) FAIL_KEY_REQUIRED else FAIL_EMPTY
+                                Log.w(TAG, "v249 빈 전사($failCode) — v262 geminiKey=${keySnap.isNotEmpty()} · dur=${durMs}ms · voiced=${voicedSnapshot}ms · gem=$gemErr")
                                 MainActivity.dispatchYtAudioFail(srcSnap, failCode)
                             }
                         }
@@ -577,7 +580,7 @@ class YoutubeAudioCaptureService : Service() {
         }
     }
 
-    /* ---- v236: 개인 Gemini 키(기기에 저장된 gemini_key_v1 · ai_key_gemini 포함) · 오디오 WAV · Gemini 2.5 Flash 전사+번역 ---- */
+    /* ---- v236/v262: 개인 Gemini 키(기기에 저장된 gemini_key_v1 · ai_key_gemini 포함) · 오디오 WAV · Gemini 3.5 Flash-Lite 우선(실패 시 2.5 Flash 1회 폴백) 전사+번역 ---- */
     private fun effectiveGeminiKey(): String {
         val k = liveGemKey.trim()
         if (k.isNotEmpty()) return k
@@ -621,7 +624,8 @@ class YoutubeAudioCaptureService : Service() {
         return bb.array()
     }
 
-    /** 16kHz mono PCM16(WAV) → Gemini 2.5 Flash generateContent(inlineData audio/wav) 로 원문·핵심 단어 뜻·번역을 한 번에
+    /** 16kHz mono PCM16(WAV) → Gemini 3.5 Flash-Lite generateContent(inlineData audio/wav) 로 원문·핵심 단어 뜻·번역을 한 번에.
+     *  v262: 3.5 호출이 실패(400/404 등 오디오 미지원 또는 일시 오류)하면 Gemini 2.5 Flash 로 1회 폴백한다.
      *  @return Triple(원문, 전체 번역, 단어 뜻 JSON 문자열 [{"w":"원문단어","g":"도착어뜻"}, ...]) */
     private fun geminiTranscribe(key: String, wav: ByteArray, srcLang: String, toLang: String): Triple<String, String, String> {
         val b64 = Base64.encodeToString(wav, Base64.NO_WRAP)
@@ -648,7 +652,14 @@ class YoutubeAudioCaptureService : Service() {
             .put("contents", JSONArray().put(JSONObject().put("parts", parts)))
             .put("generationConfig", JSONObject().put("temperature", 0).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
             .toString()
-        val resp = geminiRequest(GEMINI_MODEL, key, body)
+        var resp = ""
+        try {
+            resp = geminiRequest(GEMINI_MODEL, key, body)
+        } catch (t: Throwable) {
+            // v262: 3.5 모델이 오디오를 못 읽거나(400·404 등) 일시 오류면 2.5 Flash 로 딱 한 번만 다시 시도한다
+            Log.w(TAG, "v262 $GEMINI_MODEL 실패 → $GEMINI_FALLBACK_MODEL 1회 폴백: ${t.message}")
+            resp = geminiRequest(GEMINI_FALLBACK_MODEL, key, body)
+        }
         val parsed = parseGeminiJson(resp)
         val text = parsed.first.replace(Regex("\\s+"), " ").trim()
         val tr = if (doTranslate) parsed.second.replace(Regex("\\s+"), " ").trim() else ""

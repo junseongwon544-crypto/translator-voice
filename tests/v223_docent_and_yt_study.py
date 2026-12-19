@@ -2,7 +2,7 @@
 """v223 검사 — 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습(공유 인텐트 · 한 문장 병합 · 문장별 자동 멈춤 · 문장 노트) ·
 ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지 + 주의 문구
 
-  ① 버전: versionCode 248 / versionName 1.0.61 · 1.0.61 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.62 · 1.0.62 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🏛️ AI 여행 도슨트: #v215LiveModes 5칩(일반·AI 쇼핑·약국·화장품·가격·면세·🏛️ 도슨트) 한 줄 컴팩트 CSS ·
        v215LiveModeSet('docent') · 라이브 안내 문구 · 토스트("박물관·유적지·작품을 찍으면 10초 오디오 도슨트 해설을 들려줘요") ·
        aiTravelPhotoPrompt 도슨트 분기(이름/시대 · 핵심 역사 · 감상 포인트 · 10초 해설) · i18n 7개 국어
@@ -84,13 +84,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
-check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
-check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
-check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
-check('appVersion 7개 국어 = 1.0.61',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.61'[^}]*es:'June bee Version 1\.0\.61'\}", html) is not None)
-check('1.0.61 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.61') == 9, str(html.count('1.0.61')))
+check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
+check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
+check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
+check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
+check('appVersion 7개 국어 = 1.0.62',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None)
+check('1.0.62 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.62') == 9, str(html.count('1.0.62')))
 check('1.0.22 잔재 0', html.count('1.0.22') == 0, str(html.count('1.0.22')))
 check('v223 공지 카드 7개 국어', html.count('✨ June bee v223 ') == 7, str(html.count('✨ June bee v223 ')))
 cards = re.findall(r'✨ June bee v223 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -580,6 +580,9 @@ check('quickjs: 조각 자막(3초) → 마침표(. ? !) 기준 완전한 한 �
       and d2.get('s0') == {'s': 0, 'e': 6000, 'w': 'Never gonna give you up.', 'i': 0}
       and d2.get('s1') == {'s': 6000, 'e': 12000, 'w': 'Never gonna let you down!', 'i': 1}
       and d2.get('s2') == {'s': 12000, 'e': 16000, 'w': '질문 있나요?', 'i': 2}, str(d2)[:400])
+
+# v259: 유튜브 학습은 개인 Gemini 키 필수 — 이 동작 검사들은 키를 연결한 상태로 돈다 (키 없음 차단은 v259 테스트가 검사)
+ctx.eval("localStorage.setItem('gemini_key_v1', 'TEST_KEY_V259')")
 
 # ---- ⑧-4 🎓 유튜브 학습 — 불러오기 → 재생 → 문장 끝 자동 정지 → 노트 저장 ----
 d3 = J(r'''

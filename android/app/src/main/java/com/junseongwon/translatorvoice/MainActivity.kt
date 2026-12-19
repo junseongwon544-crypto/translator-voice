@@ -4406,8 +4406,8 @@ class MainActivity : Activity() {
         }
 
         /* ==== v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(Android 10+ MediaProjection + AudioPlaybackCapture)
-           · 원가 0원: Deepgram 등 유료 API 는 절대 부르지 않고 기기 안 WhisperEngine(whisper.cpp)만 쓴다
-           · startYtAudioCapture(lang) → "asking" | "unsupported" | "error" | "denied"
+           · v262: 개인 Gemini 키 필수 (Deepgram 등 유료 API 는 부르지 않고, Whisper 폴백도 없다 · PRO·체험 예외 없음)
+           · startYtAudioCapture(lang) → "asking" | "unsupported" | "error" | "denied" | "key_required"
                1) RECORD_AUDIO 런타임 권한(없으면 REQ_YT_AUDIO_PERM) → 2) 화면/오디오 캡처 동의(REQ_YT_CAPTURE)
                → 3) YoutubeAudioCaptureService(mediaProjection FGS) 시작 → 페이지에 window.jb232YtAudioEvent('started') */
         @JavascriptInterface
@@ -4422,6 +4422,12 @@ class MainActivity : Activity() {
                     ytCaptureGemKey = try {
                         (aiPrefs.getString("gemini_key_v1", "") ?: "").trim().ifBlank { (aiPrefs.getString("ai_key_gemini", "") ?: "").trim() }
                     } catch (t0: Throwable) { "" }
+                }
+                // v262: 유튜브 학습은 개인 Gemini 키 필수 — PRO·무료 체험 여부와 무관하게 예외 없음 (Whisper 폴백 없음)
+                if (ytCaptureGemKey.isBlank()) {
+                    Log.w(TAG, "v262 개인 Gemini 키 없음 — startYtAudioCapture 중단 (GEMINI_KEY_REQUIRED)")
+                    dispatchYtAudioEvent(YoutubeAudioCaptureService.EVENT_KEY_REQUIRED, YoutubeAudioCaptureService.GEMINI_KEY_REQUIRED)
+                    return "key_required"
                 }
                 ui.post {
                     try {
