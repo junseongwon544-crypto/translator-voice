@@ -92,6 +92,9 @@ class DeepgramSpeech(private val context: Context) {
         /** v248 🎧 유지하던 이어폰 마이크(SCO) 세션이 약 4초 동안 프레임을 하나도 받지 못했다 — MainActivity 가 SCO 라우팅을 force 로 풀고
          *  다음 듣기 턴에 처음부터(setCommunicationDevice) 다시 열게 한다 (기본 구현은 아무 일도 안 함) */
         fun onScoStale() {}
+        /** v251 ⚠️ 확신도 낮은 단어 — 최종 결과.onResult 직전에 낱말별 confidence < LOW_CONF_THRESHOLD(0.70) 인 단어들을 넘긴다
+         *  (예: ["감삼각", "누계약"] · 낮은 단어가 없으면 부르지 않는다 · 기본 구현은 아무 일도 안 함) */
+        fun onConfidence(lowWords: List<String>) {}
     }
 
     companion object {
@@ -187,6 +190,10 @@ class DeepgramSpeech(private val context: Context) {
         const val NORMAL_MIN_ENDPOINTING_MS = 1500L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
+        /** v251 ⚠️ 단어 확신도(Deepgram words[].confidence)가 이보다 낮으면 「틀렸을 수 있어요」로 표시한다 */
+        const val LOW_CONF_THRESHOLD = 0.70
+        /** v251 ⚠️ 한 문장에서 표시할 최대 단어 수 */
+        const val LOW_CONF_MAX_WORDS = 6
         /** v230: 이보다 낮은 confidence 의 1~2글자/단어 조각은 환각성으로 본다 */
         private const val LOW_CONF_HALLUCINATION = 0.55
         /** v230: 게이트가 닫혀 있는 동안 모아 두는 프리롤 링버퍼 — 15프레임 × 20ms = 300ms */
@@ -289,6 +296,23 @@ class DeepgramSpeech(private val context: Context) {
                 if ((c in 'a'..'z') || (c in 'A'..'Z') || c in '\u00C0'..'\u024F' || c in '\u1E00'..'\u1EFF' || c in '\u0100'..'\u017F') return "latin"
             }
             return "other"
+        }
+
+        /** v251 ⚠️ 최종 결과 words[]{word, confidence} 중 confidence 가 threshold 미만인 단어만 순서대로 (중복 제거 · 최대 LOW_CONF_MAX_WORDS 개)
+         *   Deepgram nova-3 는 낱말마다 confidence 를 준다 — 예: ("감삼각", 0.41) · ("누계약", 0.52) → ["감삼각", "누계약"] */
+        fun lowConfWords(words: List<Pair<String, Double>>, threshold: Double = LOW_CONF_THRESHOLD): List<String> {
+            val out = ArrayList<String>()
+            val seen = HashSet<String>()
+            for (p in words) {
+                val w = p.first.trim()
+                if (w.isEmpty()) continue
+                if (p.second >= threshold) continue
+                val k = w.lowercase()
+                if (!seen.add(k)) continue
+                out.add(w)
+                if (out.size >= LOW_CONF_MAX_WORDS) break
+            }
+            return out
         }
 
         /** v226: 이 글자가 그 Deepgram 언어의 기대 스크립트와 맞는가 (multi·그 외는 제한 없음) */
@@ -424,6 +448,8 @@ class DeepgramSpeech(private val context: Context) {
         @Volatile var failCode = "deepgram-ws"
         @Volatile var failMessage = ""
         val finalSegments = ArrayList<String>()
+        /** v251 ⚠️ 최종(is_final) 결과의 낱말별 확신도 — Deepgram words[]{word, confidence} · 「틀렸을 수 있어요」 표시용 */
+        val finalWords = ArrayList<Pair<String, Double>>()
         @Volatile var interimRaw = ""
         @Volatile var preview = ""
         @Volatile var confidence = 0.0
@@ -1236,6 +1262,13 @@ class DeepgramSpeech(private val context: Context) {
             return
         }
         Log.i(TAG, "인식 끝(스트리밍): \"$text\" (${picked?.first?.dgLang ?: "-"})")
+        /* v251 ⚠️ 고른 스트림의 최종 결과에서 확신도가 낮은 단어만 — 있으면 onResult 직전에 onConfidence 로 넘긴다 */
+        val lowWords: List<String> = if (picked != null) {
+            synchronized(s.lock) { lowConfWords(picked.first.finalWords) }
+        } else emptyList()
+        if (lowWords.isNotEmpty()) {
+            try { callback.onConfidence(lowWords) } catch (t: Throwable) { }
+        }
         if (text.isBlank()) {
             callback.onNoSpeech()
         } else {
@@ -1282,6 +1315,8 @@ class DeepgramSpeech(private val context: Context) {
             ?.optJSONObject(0)
         val raw = alt?.optString("transcript", "") ?: ""
         val conf = alt?.optDouble("confidence", 0.0) ?: 0.0
+        /* v251 ⚠️ 낱말별 확신도 — channel.alternatives[0].words[] = {word, confidence, …} */
+        val wordsArr = alt?.optJSONArray("words")
         val isFinal = obj.optBoolean("is_final", false)
         val speechFinal = obj.optBoolean("speech_final", false)
         val fromFinalize = obj.optBoolean("from_finalize", false)
@@ -1292,6 +1327,16 @@ class DeepgramSpeech(private val context: Context) {
                 if (raw.isNotBlank()) {
                     st.finalSegments.add(raw)
                     if (conf > st.confidence) st.confidence = conf
+                    /* v251 ⚠️ 이 최종 조각의 낱말별 확신도도 모아 둔다 (words[] 가 없으면 그냥 건너뜀) */
+                    if (wordsArr != null) {
+                        for (wi in 0 until wordsArr.length()) {
+                            val w = wordsArr.optJSONObject(wi) ?: continue
+                            val wd = w.optString("word", "").trim().ifEmpty { w.optString("punctuated_word", "").trim() }
+                            if (wd.isEmpty()) continue
+                            val wc = w.optDouble("confidence", 1.0)
+                            st.finalWords.add(Pair(wd, if (wc.isNaN()) 1.0 else wc))
+                        }
+                    }
                 }
                 st.interimRaw = ""
                 if (speechFinal) st.endpointed = true

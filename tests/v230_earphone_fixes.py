@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.50 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.51 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 250', vc is not None and int(vc.group(1)) == 250, vc.group(1) if vc else '')
-check('gradle versionName 1.0.50', vn is not None and vn.group(1) == '1.0.50', vn.group(1) if vn else '')
-check('푸터 1.0.50', '<div class="footver">June bee Version 1.0.50</div>' in html)
-check('여행비서 버전 표기 1.0.50', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.50<', html) is not None)
-check('appVersion 7개 국어 = 1.0.50', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.50'[^}]*es:'June bee Version 1\.0\.50'\}", html) is not None)
-check('1.0.50 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.50') == 9, str(html.count('1.0.50')))
+check('gradle versionCode 251', vc is not None and int(vc.group(1)) == 251, vc.group(1) if vc else '')
+check('gradle versionName 1.0.51', vn is not None and vn.group(1) == '1.0.51', vn.group(1) if vn else '')
+check('푸터 1.0.51', '<div class="footver">June bee Version 1.0.51</div>' in html)
+check('여행비서 버전 표기 1.0.51', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.51<', html) is not None)
+check('appVersion 7개 국어 = 1.0.51', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.51'[^}]*es:'June bee Version 1\.0\.51'\}", html) is not None)
+check('1.0.51 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.51') == 9, str(html.count('1.0.51')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -385,8 +385,8 @@ swap_src = nocomment(func_src(html, 'v222EarSwapTurn'))
 commit_src = nocomment(func_src(html, 'v221EarCommit'))
 check('v222EarSwapTurn — 원터치 턴 전환 시 v230EarSwapCue(after[0]) 재생 (없으면 v222SwapBeep 폴백)',
       'cueOk = v230EarSwapCue(after[0])' in swap_src and 'if(!cueOk){ try{ v222SwapBeep(); }catch(eB){} }' in swap_src)
-check('v221EarCommit — 인식된 실제 언어(from) 로 턴이 바뀌면 v230EarTurnChanged(from) 로 알림음',
-      'v230EarTurnChanged(from)' in commit_src and 'var det = v221DetectLang(t);' in commit_src)
+check('v221EarCommit — 인식된 실제 언어(from) 로 턴이 바뀌면 v230EarTurnChanged(from) 로 알림음 (v251: 방향은 v251EarDir(t, pair) 가 정한다)',
+      'v230EarTurnChanged(from)' in commit_src and 'v251EarDir(t, pair)' in commit_src and 'var det = v221DetectLang(t);' not in commit_src)
 check('v221EarStart — v230EarMineLang = __ep0[0] · v230EarTurnWho 초기화 / v221EarStop 초기화',
       'v230EarMineLang = __ep0[0] || \'ko\';' in esrc and 'v230EarTurnWho = \'\';' in esrc
       and 'v230EarMineLang = \'\'; v230EarTurnWho = \'\';' in estop)

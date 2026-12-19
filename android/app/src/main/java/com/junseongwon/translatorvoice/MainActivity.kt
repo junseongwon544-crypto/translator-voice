@@ -6023,6 +6023,7 @@ class MainActivity : Activity() {
         }
         var fellBack = false        // 오류로 구글 인식기로 넘어갔는지 (그때는 srEnd 를 또 보내지 않는다)
         var echoDropped = false     // 읽어 준 목소리가 되돌아와 버렸는지
+        var pendingLowWords: List<String> = emptyList()   // v251 ⚠️ onConfidence 가 넘긴 낮은 확신도 단어 — onResult 에서 srConf 로 보낸다
         ds.start(key, langTag, object : DeepgramSpeech.Callback {
             // v204: 실시간 스트리밍 중간 결과(!is_final) → 구글 인식기의 onPartialResults 와 같은 화면 계약(srPartial)
             override fun onPartial(text: String) {
@@ -6092,17 +6093,28 @@ class MainActivity : Activity() {
                 emit("micSource", "src" to "none")
             }
 
+            // v251 ⚠️ 확신도 낮은 단어 — DeepgramSpeech 가 최종 결과 직전에 넘긴다. 에코로 버리는 문장이면 srConf 도 보내지 않는다
+            override fun onConfidence(lowWords: List<String>) {
+                if (gen != srGeneration) return
+                pendingLowWords = lowWords
+            }
+
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
                 // v180 규칙 그대로: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
                 if (ttsEchoCheck(text)) {
                     Log.i(TAG, "deepgram 에코 무시: $text")
                     echoDropped = true
+                    pendingLowWords = emptyList()
                     releaseBluetoothMic()
                     emit("srError", "code" to "no-speech")
                     srFinish()
                     return
                 }
+                /* v251 ⚠️ 낮은 확신도 단어가 있으면 srFinal 보다 먼저 srConf 로 넘긴다 (화면: #v251Conf 「⚠️ 틀렸을 수 있어요: …」) */
+                val low = pendingLowWords
+                pendingLowWords = emptyList()
+                if (low.isNotEmpty()) emit("srConf", "words" to org.json.JSONArray(low))
                 emit("srFinal", "text" to text)
             }
 
