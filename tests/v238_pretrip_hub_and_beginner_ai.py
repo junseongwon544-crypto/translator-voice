@@ -320,7 +320,7 @@ check('기존 저장 경로 100% 호환 — aiKeySave 핸들러의 ai_key_ + gem
       and 'function aiKeyRowPaint()' in html and 'function aiSyncAutoStatus()' in html)
 cssai = cut('  /* 🔰 초보자용 AI 연결 — 쉬운 말 카드 2장', '  /* ==== /v238 ==== */', html)
 check('CSS — .ai238card(.on/.locked) · .ai238pick · #ai238KeyPane · #ai238GetKeyBtn · .ai238steps · .ai238advtoggle · #ai238AdvBox',
-      all(x in cssai for x in ['.ai238card{', '.ai238card.on{', '.ai238card.locked{', '.ai238pick{', '#ai238KeyPane{', '#ai238GetKeyBtn{', '.ai238steps{', '.ai238advtoggle{', '#ai238AdvBox{']))
+      all(x in cssai for x in ['.ai238card{', '.ai238card.on{', '.ai238card.locked{', '.ai238pick{', '#ai238KeyPane{', '#ai238GetKeyBtn{', '.ai238steps{', '.ai238advtoggle{', '#ai238AdvBox{', '#aiSettingsBox [hidden]{display:none!important}']))
 
 # ======================================================================
 print('\n[⑤ quickjs 실동작 — 여행 전 필수 허브]')
