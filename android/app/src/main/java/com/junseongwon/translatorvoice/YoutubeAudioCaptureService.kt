@@ -18,15 +18,24 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.Base64
 import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * v232 🎧 🎓 유튜브 학습 — 노스피커(이어폰 낀 채로도 OK) 내부 오디오 캡처 + 오프라인 Whisper(0원).
+ * v232/v236 🎧 🎓 유튜브 학습 — 노스피커(이어폰 낀 채로도 OK) 내부 오디오 캡처 + (개인 Gemini 키가 있으면 Gemini 2.5 Flash · 없으면 오프라인 Whisper 0원).
  *
  *  · Android 10+ (API 29) MediaProjection + AudioPlaybackCaptureConfiguration(USAGE_MEDIA) 로
  *    스피커를 틀지 않고도 유튜브 플레이어(다른 앱·웹뷰 모두)의 내부 오디오를 16kHz mono PCM 으로 직접 받는다.
@@ -49,8 +58,26 @@ class YoutubeAudioCaptureService : Service() {
         const val EXTRA_RESULT_CODE = "yt_result_code"
         const val EXTRA_RESULT_DATA = "yt_result_data"
         const val EXTRA_LANG = "yt_lang"
+        const val EXTRA_TO_LANG = "yt_to_lang"
+        const val EXTRA_GEM_KEY = "yt_gem_key"
 
         const val SAMPLE_RATE = 16000
+        /** v236: 개인 Gemini 키가 있을 때 Gemini 2.5 Flash 오디오 전사·번역 1회 호출 제한 시간 */
+        private const val GEMINI_TOTAL_TIMEOUT_MS = 20_000L
+        private const val GEMINI_MODEL = "gemini-2.5-flash"
+
+        /** v236: 캡처 중에도 바뀔 수 있는 영상 언어(src) · 번역 언어(to) · 개인 Gemini API 키 */
+        @Volatile var liveLangTag: String = "auto"
+        @Volatile var liveToLang: String = ""
+        @Volatile var liveGemKey: String = ""
+
+        fun setOptions(srcLang: String?, toLang: String?, gemKey: String?) {
+            try {
+                if (!srcLang.isNullOrBlank()) liveLangTag = srcLang.trim()
+                if (toLang != null) liveToLang = toLang.trim()
+                if (gemKey != null) liveGemKey = gemKey.trim()
+            } catch (t: Throwable) { }
+        }
         private const val FRAME = 320                    // 20ms @16kHz mono
         /** 한 문장이 끝났다고 보는 침묵 길이 (550~700ms) */
         @Volatile var silenceEndMs: Int = 650
@@ -72,13 +99,18 @@ class YoutubeAudioCaptureService : Service() {
         @Volatile var running: Boolean = false
             private set
 
-        fun start(ctx: Context, resultCode: Int, data: Intent, lang: String): Boolean {
+        fun start(ctx: Context, resultCode: Int, data: Intent, lang: String, toLang: String = "", gemKey: String = ""): Boolean {
             return try {
+                liveLangTag = lang.ifBlank { "auto" }
+                liveToLang = toLang
+                liveGemKey = gemKey
                 val i = Intent(ctx, YoutubeAudioCaptureService::class.java).apply {
                     action = ACTION_START
                     putExtra(EXTRA_RESULT_CODE, resultCode)
                     putExtra(EXTRA_RESULT_DATA, data)
                     putExtra(EXTRA_LANG, lang)
+                    putExtra(EXTRA_TO_LANG, toLang)
+                    putExtra(EXTRA_GEM_KEY, gemKey)
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i)
                 else ctx.startService(i)
@@ -104,7 +136,9 @@ class YoutubeAudioCaptureService : Service() {
     @Volatile private var stopRequested = false
     private val finishing = AtomicBoolean(false)
     private val transcribeExecutor = Executors.newSingleThreadExecutor { r -> Thread(r, "yt-whisper-transcribe") }
-    private var langTag = "auto"
+    private val sentenceSeq = AtomicInteger(0)
+    private val pendingReq = AtomicInteger(0)
+    private val watchdogHandler = Handler(Looper.getMainLooper())
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -128,7 +162,10 @@ class YoutubeAudioCaptureService : Service() {
             @Suppress("DEPRECATION")
             intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         }
-        langTag = (intent?.getStringExtra(EXTRA_LANG) ?: "auto").ifBlank { "auto" }
+        liveLangTag = (intent?.getStringExtra(EXTRA_LANG) ?: "auto").ifBlank { "auto" }
+        liveToLang = intent?.getStringExtra(EXTRA_TO_LANG) ?: ""
+        val keyExtra = intent?.getStringExtra(EXTRA_GEM_KEY) ?: ""
+        if (keyExtra.isNotBlank()) liveGemKey = keyExtra.trim()
         if (resultCode == 0 || data == null) {
             Log.w(TAG, "MediaProjection 결과가 없음 (권한 거절)")
             MainActivity.dispatchYtAudioEvent("denied", "")
@@ -295,8 +332,8 @@ class YoutubeAudioCaptureService : Service() {
             finishStop(false)
             return
         }
-        Log.i(TAG, "내부 오디오 캡처 시작 (16kHz mono PCM · lang=$langTag · silence=${silenceEndMs}ms)")
-        MainActivity.dispatchYtAudioEvent("started", langTag)
+        Log.i(TAG, "내부 오디오 캡처 시작 (16kHz mono PCM · lang=$liveLangTag · to=$liveToLang · gemini=${effectiveGeminiKey().isNotEmpty()} · silence=${silenceEndMs}ms)")
+        MainActivity.dispatchYtAudioEvent("started", liveLangTag)
 
         val frames = ArrayList<ShortArray>(MAX_SENTENCE_MS / 20 + 24)
         val ring = ArrayList<ShortArray>(16)
@@ -417,16 +454,63 @@ class YoutubeAudioCaptureService : Service() {
                     framesStartElapsed = 0L
 
                     if (voicedSnapshot >= MIN_VOICED_MS && pcm.size >= SAMPLE_RATE / 3) {
-                        Log.i(TAG, "문장 끝 (${durMs}ms, voiced=${voicedSnapshot}ms) — 즉시 멈추고 오프라인 전사")
+                        val srcSnap = liveLangTag
+                        val toSnap = liveToLang
+                        val keySnap = effectiveGeminiKey()
+                        Log.i(TAG, "문장 끝 (${durMs}ms, voiced=${voicedSnapshot}ms) — 즉시 멈추고 전사(${if (keySnap.isNotEmpty()) "개인 Gemini 키 → Gemini 2.5 Flash" else "오프라인 Whisper 0원"})")
                         MainActivity.dispatchYtAudioPauseNow()
+                        val reqId = sentenceSeq.incrementAndGet()
+                        pendingReq.set(reqId)
+                        val timeoutTask = Runnable {
+                            if (pendingReq.compareAndSet(reqId, 0)) {
+                                Log.w(TAG, "전사 타임아웃 (${GEMINI_TOTAL_TIMEOUT_MS}ms) — '번역 중' 오버레이 닫기")
+                                MainActivity.dispatchYtAudioFail(srcSnap)
+                            }
+                        }
+                        watchdogHandler.postDelayed(timeoutTask, GEMINI_TOTAL_TIMEOUT_MS)
                         transcribeExecutor.execute {
+                            var clean = ""
+                            var translated = ""
+                            var wordsJson = ""
                             try {
-                                val text = WhisperEngine.transcribe(pcm, langTag)
-                                val clean = text.replace(Regex("\\s+"), " ").trim()
-                                Log.i(TAG, "전사 결과: \"$clean\"")
-                                if (clean.isNotEmpty()) MainActivity.dispatchYtAudioSentence(clean, langTag)
+                                if (keySnap.isNotEmpty()) {
+                                    // ① 개인 Gemini API 키(유저 본인 무료 쿼터 · 개발자 비용 0원) → Gemini 2.5 Flash 로 원문 받아쓰기 + 핵심 단어 뜻 + 번역 1회 호출
+                                    try {
+                                        val wav = wavFromPcm16(pcm16FromFloats(pcm))
+                                        val g = geminiTranscribe(keySnap, wav, srcSnap, toSnap)
+                                        clean = g.first.replace(Regex("\\s+"), " ").trim()
+                                        translated = g.second.replace(Regex("\\s+"), " ").trim()
+                                        wordsJson = g.third
+                                        Log.i(TAG, "Gemini 2.5 Flash 전사 성공 (원문 ${clean.length}자 · 번역 ${translated.length}자 · 단어 ${wordsJson.length}자)")
+                                    } catch (t: Throwable) {
+                                        Log.w(TAG, "Gemini 전사 실패 → 오프라인 Whisper 폴백: ${t.message}")
+                                        clean = ""
+                                        translated = ""
+                                        wordsJson = ""
+                                    }
+                                }
+                                if (clean.isEmpty()) {
+                                    // ② 키가 없거나 Gemini 실패 → 오프라인 WhisperEngine(whisper.cpp · 기기 안 · 0원) 폴백 (단어 뜻 줄 없음)
+                                    val text = WhisperEngine.transcribe(pcm, srcSnap)
+                                    clean = text.replace(Regex("\\s+"), " ").trim()
+                                    translated = ""
+                                    wordsJson = ""
+                                    Log.i(TAG, "Whisper 전사 결과: \"$clean\"")
+                                }
                             } catch (t: Throwable) {
-                                Log.w(TAG, "Whisper 전사 실패: ${t.message}")
+                                Log.w(TAG, "전사 실패: ${t.message}")
+                                clean = ""
+                                translated = ""
+                                wordsJson = ""
+                            }
+                            watchdogHandler.removeCallbacks(timeoutTask)
+                            val still = pendingReq.compareAndSet(reqId, 0)
+                            if (clean.isNotEmpty()) {
+                                // v236: 전사·번역이 끝났으면 '번역 중' 오버레이를 닫고 원문·단어 뜻·번역을 보낸다 (타임아웃 뒤 늦게 끝나도 결과가 있으면 보여 준다)
+                                if (still || pendingReq.get() == 0) MainActivity.dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)
+                            } else if (still) {
+                                // v236: 빈 값·오류 — 반드시 '번역 중' 오버레이를 닫아 상태를 푼다
+                                MainActivity.dispatchYtAudioFail(srcSnap)
                             }
                         }
                     }
@@ -439,6 +523,150 @@ class YoutubeAudioCaptureService : Service() {
             try { rec.release() } catch (t: Throwable) { }
             if (record === rec) record = null
             Log.i(TAG, "내부 오디오 캡처 루프 종료")
+        }
+    }
+
+    /* ---- v236: 개인 Gemini 키(기기에 저장된 gemini_key_v1 · ai_key_gemini 포함) · 오디오 WAV · Gemini 2.5 Flash 전사+번역 ---- */
+    private fun effectiveGeminiKey(): String {
+        val k = liveGemKey.trim()
+        if (k.isNotEmpty()) return k
+        return try {
+            val sp = getSharedPreferences("jb_ai_prefs", Context.MODE_PRIVATE)
+            (sp.getString("gemini_key_v1", "") ?: "").trim().ifBlank { (sp.getString("ai_key_gemini", "") ?: "").trim() }
+        } catch (t: Throwable) { "" }
+    }
+
+    private fun normLang(lang: String): String {
+        val l = lang.trim().lowercase()
+        if (l.isEmpty() || l == "auto") return "auto"
+        return l.split('-', '_')[0].ifBlank { "auto" }
+    }
+
+    private fun langLabel(code: String): String = when (code.trim().lowercase()) {
+        "ko" -> "Korean"; "en" -> "English"; "ja" -> "Japanese"; "zh" -> "Chinese"; "th" -> "Thai"
+        "vi" -> "Vietnamese"; "es" -> "Spanish"; "fr" -> "French"; "de" -> "German"; "ru" -> "Russian"
+        "id" -> "Indonesian"; "pt" -> "Portuguese"; "it" -> "Italian"; "ar" -> "Arabic"; "hi" -> "Hindi"
+        else -> code
+    }
+
+    private fun pcm16FromFloats(pcm: FloatArray): ByteArray {
+        val out = ByteArray(pcm.size * 2)
+        for (i in pcm.indices) {
+            val v = (pcm[i] * 32767f).toInt().coerceIn(-32768, 32767)
+            out[i * 2] = (v and 0xFF).toByte()
+            out[i * 2 + 1] = ((v shr 8) and 0xFF).toByte()
+        }
+        return out
+    }
+
+    private fun wavFromPcm16(pcm: ByteArray): ByteArray {
+        val total = 44 + pcm.size
+        val bb = ByteBuffer.allocate(total).order(ByteOrder.LITTLE_ENDIAN)
+        bb.put("RIFF".toByteArray(Charsets.US_ASCII)); bb.putInt(36 + pcm.size); bb.put("WAVE".toByteArray(Charsets.US_ASCII))
+        bb.put("fmt ".toByteArray(Charsets.US_ASCII)); bb.putInt(16)
+        bb.putShort(1.toShort()); bb.putShort(1.toShort()); bb.putInt(SAMPLE_RATE)
+        bb.putInt(SAMPLE_RATE * 2); bb.putShort(2.toShort()); bb.putShort(16.toShort())
+        bb.put("data".toByteArray(Charsets.US_ASCII)); bb.putInt(pcm.size); bb.put(pcm)
+        return bb.array()
+    }
+
+    /** 16kHz mono PCM16(WAV) → Gemini 2.5 Flash generateContent(inlineData audio/wav) 로 원문·핵심 단어 뜻·번역을 한 번에
+     *  @return Triple(원문, 전체 번역, 단어 뜻 JSON 문자열 [{"w":"원문단어","g":"도착어뜻"}, ...]) */
+    private fun geminiTranscribe(key: String, wav: ByteArray, srcLang: String, toLang: String): Triple<String, String, String> {
+        val b64 = Base64.encodeToString(wav, Base64.NO_WRAP)
+        val src = normLang(srcLang)
+        val to = normLang(toLang)
+        val doTranslate = to != "auto" && to.isNotEmpty() && to != src
+        val prompt = StringBuilder()
+            .append("You are a precise subtitle transcriber and translator for a language-learning app.\n")
+            .append("Listen carefully to this short audio clip from a video (it may contain background music, noise or movie dialogue).\n")
+            .append("1) Transcribe exactly what is said in the original language")
+            .apply { if (src != "auto") append(" (language code: $src)") else append(" (detect the original language)") }
+            .append(".\n").apply {
+                if (doTranslate) append("2) Translate the transcript naturally and accurately into ${langLabel(to)} (language code: $to).\n")
+            }
+            .append("3) Pick 4 to 8 key words or short phrases from the original transcript that a learner should know, and give each one a short meaning in ${langLabel(to)}.\n")
+            .append("Respond with ONLY one compact JSON object, no markdown, no code fence:\n")
+            .append("{\"text\":\"<original transcript>\",\"translation\":\"<full translation>\",\"words\":[{\"w\":\"<original word or phrase>\",\"g\":\"<meaning in ${langLabel(to)}>\"}]}\n")
+            .append("If the audio has no clear speech, respond exactly: {\"text\":\"\",\"translation\":\"\",\"words\":[]}\n")
+            .append("Do not add notes or explanations.").toString()
+        val parts = JSONArray()
+        parts.put(JSONObject().put("text", prompt))
+        parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", b64)))
+        val body = JSONObject()
+            .put("contents", JSONArray().put(JSONObject().put("parts", parts)))
+            .put("generationConfig", JSONObject().put("temperature", 0).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
+            .toString()
+        val resp = geminiRequest(GEMINI_MODEL, key, body)
+        val parsed = parseGeminiJson(resp)
+        val text = parsed.first.replace(Regex("\\s+"), " ").trim()
+        val tr = if (doTranslate) parsed.second.replace(Regex("\\s+"), " ").trim() else ""
+        val words = if (doTranslate) parsed.third else ""
+        return Triple(text, tr, words)
+    }
+
+    private fun geminiRequest(model: String, key: String, bodyJson: String): String {
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=" + URLEncoder.encode(key, "UTF-8"))
+        val conn = url.openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 12000
+            conn.readTimeout = 22000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            conn.outputStream.use { it.write(bodyJson.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+            val raw = stream.use { it.readBytes().toString(Charsets.UTF_8) }
+            if (code !in 200..299) throw IllegalStateException("HTTP $code: ${raw.take(180)}")
+            val root = JSONObject(raw)
+            val cands = root.optJSONArray("candidates") ?: throw IllegalStateException("no candidates")
+            val c0 = cands.optJSONObject(0) ?: throw IllegalStateException("no candidate")
+            val parts = c0.optJSONObject("content")?.optJSONArray("parts") ?: throw IllegalStateException("no parts")
+            val sb = StringBuilder()
+            for (i in 0 until parts.length()) {
+                val tx = parts.optJSONObject(i)?.optString("text", "") ?: ""
+                if (tx.isNotEmpty()) sb.append(tx)
+            }
+            val out = sb.toString().trim()
+            if (out.isEmpty()) throw IllegalStateException("empty response")
+            return out
+        } finally {
+            try { conn.disconnect() } catch (t: Throwable) { }
+        }
+    }
+
+    private fun parseGeminiJson(raw: String): Triple<String, String, String> {
+        var t = raw.trim()
+        if (t.startsWith("```")) {
+            t = t.removePrefix("```json").removePrefix("```JSON").removePrefix("```").trim()
+            val end = t.lastIndexOf("```")
+            if (end >= 0) t = t.substring(0, end).trim()
+        }
+        val a = t.indexOf('{'); val b = t.lastIndexOf('}')
+        if (a >= 0 && b > a) t = t.substring(a, b + 1)
+        return try {
+            val o = JSONObject(t)
+            val text = o.optString("text", "")
+            val tr = o.optString("translation", "")
+            // 핵심 단어 목록 — 최대 8개 · 원문단어 w 와 도착어 뜻 g 가 둘 다 있는 것만
+            val wordsIn = o.optJSONArray("words")
+            val clean = JSONArray()
+            if (wordsIn != null) {
+                for (i in 0 until minOf(wordsIn.length(), 12)) {
+                    val it = wordsIn.optJSONObject(i) ?: continue
+                    val w = it.optString("w", "").trim()
+                    val g = it.optString("g", "").ifBlank { it.optString("meaning", "") }.trim()
+                    if (w.isNotEmpty() && g.isNotEmpty()) {
+                        clean.put(JSONObject().put("w", w).put("g", g))
+                        if (clean.length() >= 8) break
+                    }
+                }
+            }
+            Triple(text, tr, if (clean.length() > 0) clean.toString() else "")
+        } catch (t2: Throwable) {
+            // JSON 이 아니면 원문 텍스트만이라도 살린다 (번역은 JS 가 다시 시도)
+            Triple(t.replace(Regex("^[\\s\"']+|[\\s\"']+$"), ""), "", "")
         }
     }
 
@@ -470,6 +698,8 @@ class YoutubeAudioCaptureService : Service() {
         stopRequested = true
         if (!finishing.compareAndSet(false, true)) return
         running = false
+        try { watchdogHandler.removeCallbacksAndMessages(null) } catch (t0: Throwable) { }
+        pendingReq.set(0)
         val t = captureThread
         if (t != null && t !== Thread.currentThread()) {
             try { t.join(250) } catch (e: InterruptedException) { }
@@ -491,6 +721,8 @@ class YoutubeAudioCaptureService : Service() {
     override fun onDestroy() {
         stopRequested = true
         running = false
+        try { watchdogHandler.removeCallbacksAndMessages(null) } catch (t0: Throwable) { }
+        pendingReq.set(0)
         try { record?.stop() } catch (t: Throwable) { }
         try { record?.release() } catch (t2: Throwable) { }
         record = null

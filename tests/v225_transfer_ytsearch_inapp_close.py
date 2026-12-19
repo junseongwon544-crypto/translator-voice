@@ -131,13 +131,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
-check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
-check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
-check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
-check('appVersion 7개 국어 = 1.0.35',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None)
-check('1.0.35 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.35') == 9, str(html.count('1.0.35')))
+check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
+check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
+check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
+check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
+check('appVersion 7개 국어 = 1.0.36',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None)
+check('1.0.36 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.36') == 9, str(html.count('1.0.36')))
 check('v225 공지 카드 7개 국어', html.count('✨ June bee v225 ') == 7, str(html.count('✨ June bee v225 ')))
 cards = re.findall(r'✨ June bee v225 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v225 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -257,9 +257,9 @@ check('메뉴 닫기 버튼 — 누르면 menuFullClose() (전체화면 메뉴�
 # ======================================================================
 print('\n[④ 🎓 유튜브 학습 인앱 검색 + 추천 학습 영상 칩]')
 # ======================================================================
-check('#v223YtModal — 검색 입력칸(#v223YtSearch) · 검색 버튼(#v223YtSearchBtn) · 추천 칩(#v223YtRecChips) · 결과(#v223YtResults)',
-      'id="v223YtSearch"' in html and 'id="v223YtSearchBtn"' in html
-      and 'id="v223YtRecChips"' in html and 'id="v223YtResults"' in html
+check('#v223YtModal (v236) — 검색 입력칸(#v223YtSearch) · 🎤 AI 마이크(#v223YtMicBtn) · 검색 버튼(#v223YtSearchBtn) · 결과(#v223YtResults) · 추천 칩 삭제',
+      'id="v223YtSearch"' in html and 'id="v223YtSearchBtn"' in html and 'id="v223YtMicBtn"' in html
+      and 'id="v223YtRecChips"' not in html and 'id="v223YtResults"' in html
       and html.find('id="v223YtSearch"') < html.find('id="v223YtUrl"'))
 check('검색 실행 — v225YtSearchRun → 워커 ?ytsearch=<query>&lang=<ui>', "base.replace(/\\/+$/, '') + '/?ytsearch=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(v215UiLang())" in V225JS)
 check('검색 결과 항목 — 썸네일(img) · 제목 · 채널 · 길이 · data-v223-yt-pick (누르면 URL 채우고 v223YtLoad 로 자막 로드·재생)',
@@ -267,11 +267,13 @@ check('검색 결과 항목 — 썸네일(img) · 제목 · 채널 · 길이 · 
       and 'v223ytresttl' in V225JS and 'v223ytresmeta' in V225JS
       and "var url = 'https://www.youtube.com/watch?v=' + id;" in V225JS
       and 'return v223YtLoad(url, true);' in V225JS and "if(inp) inp.value = url;" in V225JS)
-check('추천 학습 영상 칩 4개 × 7개 국어 — V225_YT_CHIPS · data-v223-yt-chip · 누르면 검색 실행',
-      V225JS.count('V225_YT_CHIPS') >= 2 and "data-v223-yt-chip=\"' + v215Esc(arr[i])" in V225JS
-      and "var inp = v215El('v223YtSearch'); if(inp) inp.value = String(q);" in V225JS)
-check('유튜브 검색 배선 — 검색 버튼·Enter·추천 칩·결과 클릭', "on('v223YtSearchBtn', 'click'" in html and "on('v223YtSearch', 'keydown'" in html
-      and "on('v223YtRecChips', 'click', v225YtChipsClick);" in html and "on('v223YtResults', 'click', v225YtResultsClick);" in html)
+check('v236 — 추천 학습 영상 칩 삭제(V225_YT_CHIPS·v225YtChipsPaint·v223YtRecChips 0) · 검색 결과 최대 6개(slice(0, 6))로 콤팩트',
+      'V225_YT_CHIPS' not in V225JS and 'v225YtChips' not in V225JS and 'data-v223-yt-chip' not in V225JS
+      and "fin(d.items.slice(0, 6), '');" in V225JS)
+check('유튜브 검색 배선 — 검색 버튼·Enter·🎤 AI 마이크·결과 클릭 (추천 칩 배선 없음)',
+      "on('v223YtSearchBtn', 'click'" in html and "on('v223YtSearch', 'keydown'" in html
+      and "on('v223YtMicBtn', 'click'" in html and "on('v223YtResults', 'click', v225YtResultsClick);" in html
+      and "on('v223YtRecChips'" not in html)
 miss, hang = i18n_keys_ok(['v223YtSearch', 'v223YtRecHead', 'v223YtOpenVideo'], None)
 check('V215_I18N 유튜브 검색 키 7개 국어 완비 · 비한국어 한글 0건', not miss and not hang, str(miss[:3]) + str(hang[:2]))
 
@@ -312,13 +314,12 @@ pieces.append(cut('  var V215_TR_CARDS = [', '\n  ];', html) + '\n  ];')
 pieces.append(cut('  var V225_TR = {', '\n', html))
 for _vl in ['  var v225GateSeq = 0;', '  var v225PvSeq = 0;', '  var v225YtSeq = 0;']:
     pieces.append(_vl)
-pieces.append(cut('  var V225_YT_CHIPS = {', '\n  };', html) + '\n  };')
 pieces.append(cut('  var V225_YT_SEARCH = {', '\n', html))
 for fn in ['v215UiLang', 'v215LangIdx', 'v215Pick', 'v215T', 'v215Tr', 'v215DestLang', 'v215El', 'v215Toast', 'v215Note', 'v215GuideCard', 'v215CardBtn',
            'v225FlightNorm', 'v225FlightOk', 'v225FlightAdd', 'v225SavedFlights', 'v225TrGateCardHtml', 'v225TrPaintGate', 'v225TrFetchGate', 'v225TrFlightPick',
            'v225TransferAfter', 'v225TrBagOutHtml', 'v225TrFirstOutHtml', 'v225TrBagHtml', 'v225TrTimeOutHtml', 'v225TrTimeHtml', 'v225TrTipsHtml',
            'v225TransferHtml', 'v225TrBagPick', 'v225TrFirstPick', 'v225TrTimePick', 'v225OpenInApp', 'v225ShopPreviewStart',
-           'v225YtChips', 'v225YtChipsPaint', 'v225YtResultsHtml', 'v225YtResultsPaint', 'v225YtSearchRun', 'v225YtChipsClick', 'v225YtResultsClick']:
+           'v225YtResultsHtml', 'v225YtResultsPaint', 'v225YtSearchRun', 'v225YtResultsClick']:
     if fn == 'v225OpenInApp':
         # brace_from 은 /^https?:\/\//i 안의 '//' 를 한 줄 주석으로 잘못 읽는다 — 직접 잘라 낸다
         src = cut('  function v225OpenInApp(url, title){', '\n  }\n', html) + '\n  }'
@@ -429,13 +430,7 @@ v225TrTimePick('3'); __out.t3 = __els['v225TrTimeBox'].innerHTML;
 __out.t1ok = __out.t1.indexOf('약 1시간 0분') >= 0 && __out.t1.indexOf('3시간 이하 — 공항 안에서만') >= 0;
 __out.t2ok = __out.t2.indexOf('약 3시간 0분') >= 0 && __out.t2.indexOf('4~6시간 — 무료 환승 투어') >= 0;
 __out.t3ok = __out.t3.indexOf('약 5시간 0분') >= 0 && __out.t3.indexOf('6시간+ — 근교 시내 반나절') >= 0;
-/* ⑧ 유튜브 검색 — 추천 칩 · 검색 · 결과 클릭 시 URL 채우고 로드 */
-v225YtChipsPaint();
-__out.chipsKo = (__els['v223YtRecChips'].innerHTML.split('data-v223-yt-chip="').length - 1);
-__out.chipLab = __els['v223YtRecChips'].innerHTML.indexOf('영어 회화 기초') >= 0;
-uiLang = 'en'; v225YtChipsPaint();
-__out.chipsEn = __els['v223YtRecChips'].innerHTML.indexOf('English conversation practice') >= 0;
-uiLang = 'ko';
+/* ⑧ 유튜브 검색 (v236: 추천 칩 삭제) — 검색 · 결과 클릭 시 URL 채우고 로드 */
 v225YtSearchRun('영어 회화');
 __out.ytCall = __fetchCalls[__fetchCalls.length - 1] || '';
 __out.ytResHtml = __els['v223YtResults'].innerHTML;
@@ -495,9 +490,8 @@ check('quickjs: 짐 판별 — 연결발권 "짐 찾지 않아요" · 별도 발
 check('quickjs: 대기 시간 — 3시간 이하=1시간 0분/공항 안 · 4~6시간=3시간 0분/무료 환승 투어 · 6시간+=5시간 0분/근교 시내',
       o.get('t1ok') is True and o.get('t2ok') is True and o.get('t3ok') is True,
       str([o.get('t1ok'), o.get('t2ok'), o.get('t3ok')]))
-check('quickjs: 유튜브 추천 칩 4개(ko/en) · v225YtSearchRun → ?ytsearch=영어 회화&lang=ko',
-      o.get('chipsKo') == 4 and o.get('chipLab') is True and o.get('chipsEn') is True
-      and ('ytsearch=' in (o.get('ytCall') or '') and 'lang=ko' in (o.get('ytCall') or '')), str(o.get('ytCall')))
+check('quickjs: v225YtSearchRun → ?ytsearch=영어 회화&lang=ko · 결과 1개 표시(추천 칩 없음)',
+      ('ytsearch=' in (o.get('ytCall') or '') and 'lang=ko' in (o.get('ytCall') or '')), str(o.get('ytCall')))
 check('quickjs: 유튜브 결과 — 썸네일·제목·채널·data-v223-yt-pick 항목 표시',
       o.get('ytHas') is True, str((o.get('ytResHtml') or '')[:160]))
 check('quickjs: 결과 클릭 → 입력칸에 youtube.com/watch?v=abc12345678 채우고 v223YtLoad(url, true) 즉시 로드·재생',

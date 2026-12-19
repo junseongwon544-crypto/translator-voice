@@ -224,6 +224,9 @@ class MainActivity : Activity() {
     //    한 문장이 끝나면 자동으로 멈추고 오프라인 Whisper(0원)로 전사 → 번역·문장 기록 노트
     //  · 원가 0원: Deepgram 등 유료 API 는 절대 부르지 않는다 (WhisperEngine 만 쓴다)
     @Volatile private var ytCaptureLang = "auto"
+    // v236: 학습 창에서 고른 번역 도착 언어 + 사용자가 등록한 개인 Gemini API 키(있으면 Gemini 2.5 Flash 로 전사·번역, 없으면 Whisper)
+    @Volatile private var ytCaptureToLang = ""
+    @Volatile private var ytCaptureGemKey = ""
 
     // ---- v221 🎧 이어폰 모드 PRO · 스테레오 L/R TTS · 🚨 SOS 사이렌 ----
     //  이어폰 모드가 켜진 동안 화면이 꺼져도 onPause 에서 Deepgram 스트림을 끊지 않고 유지한다.
@@ -615,19 +618,37 @@ class MainActivity : Activity() {
                 }
             }
         }
-        /** v232: 오프라인 Whisper 전사 결과 → 페이지 JS window.jb232YtOnSentence(text, srcLang) */
+        /** v232/v236: 전사(또는 Gemini 전사+번역+단어 뜻) 결과 → 페이지 JS window.jb232YtOnSentence(text, srcLang, translated, wordsJson) */
         @JvmStatic
-        fun dispatchYtAudioSentence(text: String, lang: String) {
+        fun dispatchYtAudioSentence(text: String, lang: String, translated: String = "", wordsJson: String = "") {
             val act = earphoneHostRef?.get() ?: return
             act.runOnUiThread {
                 try {
                     act.webView.evaluateJavascript(
                         "(function(){try{return (window.jb232YtOnSentence && window.jb232YtOnSentence(" +
-                            org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(lang) + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                            org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(lang) + "," +
+                            org.json.JSONObject.quote(translated) + "," + org.json.JSONObject.quote(wordsJson) +
+                            ")) ? '1' : '0';}catch(e){return '0';}})()",
                         null
                     )
                 } catch (t: Throwable) {
                     Log.w(TAG, "v232 전사 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
+        /** v236: 전사 결과가 비었거나 타임아웃·오류 — 페이지 JS window.jb232YtSentenceFail() 로 '번역 중' 오버레이를 닫는다 */
+        @JvmStatic
+        fun dispatchYtAudioFail(lang: String = "") {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb232YtSentenceFail && window.jb232YtSentenceFail(" +
+                            org.json.JSONObject.quote(lang) + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v236 전사 실패 JS 전달 실패: ${t.message}")
                 }
             }
         }
@@ -2226,7 +2247,7 @@ class MainActivity : Activity() {
             REQ_YT_CAPTURE -> {
                 // v232 🎧 유튜브 학습 내부 오디오 캡처 — 동의하면 mediaProjection 포그라운드 서비스 시작
                 if (resultCode == RESULT_OK && data != null) {
-                    val ok = YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang)
+                    val ok = YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)
                     if (!ok) dispatchYtAudioEvent("error", "")
                 } else {
                     Log.i(TAG, "v232 MediaProjection 동의 취소 — 캡처 권한 거절")
@@ -4017,10 +4038,18 @@ class MainActivity : Activity() {
                1) RECORD_AUDIO 런타임 권한(없으면 REQ_YT_AUDIO_PERM) → 2) 화면/오디오 캡처 동의(REQ_YT_CAPTURE)
                → 3) YoutubeAudioCaptureService(mediaProjection FGS) 시작 → 페이지에 window.jb232YtAudioEvent('started') */
         @JavascriptInterface
-        fun startYtAudioCapture(lang: String?): String {
+        fun startYtAudioCapture(lang: String?, gemKey: String?, toLang: String?): String {
             return try {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "unsupported"
                 ytCaptureLang = (lang ?: "auto").trim().ifBlank { "auto" }
+                ytCaptureToLang = (toLang ?: "").trim()
+                ytCaptureGemKey = (gemKey ?: "").trim()
+                // v236: 키를 페이지가 안 넘겼으면 기기에 저장된 개인 Gemini 키(gemini_key_v1 · ai_key_gemini)를 쓴다
+                if (ytCaptureGemKey.isBlank()) {
+                    ytCaptureGemKey = try {
+                        (aiPrefs.getString("gemini_key_v1", "") ?: "").trim().ifBlank { (aiPrefs.getString("ai_key_gemini", "") ?: "").trim() }
+                    } catch (t0: Throwable) { "" }
+                }
                 ui.post {
                     try {
                         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -4037,6 +4066,21 @@ class MainActivity : Activity() {
             } catch (t: Throwable) {
                 Log.w(TAG, "startYtAudioCapture 실패: ${t.message}")
                 "error"
+            }
+        }
+
+        /** v236: 캡처 중에 영상 언어 · 번역 언어 · 개인 Gemini 키가 바뀌면 서비스에 바로 반영 */
+        @JavascriptInterface
+        fun setYtAudioOptions(srcLang: String?, toLang: String?, gemKey: String?): Boolean {
+            return try {
+                if (srcLang != null && srcLang.isNotBlank()) ytCaptureLang = srcLang.trim()
+                if (toLang != null) ytCaptureToLang = toLang.trim()
+                if (gemKey != null) ytCaptureGemKey = gemKey.trim()
+                YoutubeAudioCaptureService.setOptions(ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "setYtAudioOptions 실패: ${t.message}")
+                false
             }
         }
 

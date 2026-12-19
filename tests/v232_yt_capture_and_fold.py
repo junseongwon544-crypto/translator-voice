@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 235 / versionName 1.0.35
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 236 / versionName 1.0.36
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 235 / versionName 1.0.35 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 236 / versionName 1.0.36 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
-check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
-check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
-check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
-check('appVersion 7개 국어 = 1.0.35 · 1.0.35 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None
-      and html.count('1.0.35') == 9, str(html.count('1.0.35')))
+check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
+check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
+check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
+check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
+check('appVersion 7개 국어 = 1.0.36 · 1.0.36 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None
+      and html.count('1.0.36') == 9, str(html.count('1.0.36')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -209,24 +209,26 @@ check('v225YtResultsPaint → v232YtFoldPaint 호출 · v225YtSearchRun → 새 
 check('v225YtResultsClick → v232YtAfterPick(접고 스크롤) · v223YtPaintTexts → v232YtPaintTexts',
       'v232YtAfterPick' in func_src(html, 'v225YtResultsClick')
       and 'v232YtPaintTexts' in func_src(html, 'v223YtPaintTexts'))
-check('v223Wire — #v232YtFoldBtn · #v232YtCapBtn · #v232YtAutoResumeBtn 클릭 연결',
+check('v223Wire — #v232YtFoldBtn · #v232YtCapBtn 클릭 · #v232YtAutoResumeBtn(v236 <select>) change 연결',
       "on('v232YtFoldBtn', 'click'" in html and "on('v232YtCapBtn', 'click'" in html
-      and "on('v232YtAutoResumeBtn', 'click'" in html)
+      and "on('v232YtAutoResumeBtn', 'change'" in html)
 check('v223YtTick — 캡처 모드면 자막 자동 멈춤은 쉼 · v223YtOnState → AND.setYtAudioPlaying',
       'V232_YT_CAP.on) return true' in func_src(html, 'v223YtTick')
       and 'setYtAudioPlaying' in func_src(html, 'v223YtOnState'))
 check('v223YtNext — 캡처 모드 + 자막 없음이면 playVideo 이어보기 · v223YtClose → v232YtCapStop',
       'v232YtCapStatusSet(v215T(\'v232YtCapOn\'))' in func_src(html, 'v223YtNext')
       and 'v232YtCapStop(true)' in func_src(html, 'v223YtClose'))
-check('Native 래퍼 — startYtAudioCapture · stopYtAudioCapture · isYtAudioCapturing · setYtAudioPlaying',
+check('Native 래퍼 — startYtAudioCapture · stopYtAudioCapture · isYtAudioCapturing · setYtAudioPlaying · v236 setYtAudioOptions',
       'Native.startYtAudioCapture' in html and 'Native.stopYtAudioCapture' in html
-      and 'Native.isYtAudioCapturing' in html and 'Native.setYtAudioPlaying' in html)
-check('window.jb232YtOnSentence · window.jb232YtPauseNow · window.jb232YtAudioEvent 노출',
-      'window.jb232YtOnSentence' in html and 'window.jb232YtPauseNow' in html and 'window.jb232YtAudioEvent' in html)
+      and 'Native.isYtAudioCapturing' in html and 'Native.setYtAudioPlaying' in html
+      and 'Native.setYtAudioOptions' in html)
+check('window.jb232YtOnSentence(4인자) · window.jb232YtSentenceFail(v236) · window.jb232YtPauseNow · window.jb232YtAudioEvent 노출',
+      'window.jb232YtOnSentence' in html and 'window.jb232YtSentenceFail' in html and 'window.jb232YtPauseNow' in html and 'window.jb232YtAudioEvent' in html)
 cap_src = nocomment(func_src(html, 'v232YtCapStart'))
-check('v232YtCapStart — 브리지 없으면 앱 전용 안내 · unsupported/denied/error 안내 · lang 은 V223_YT.lang 또는 auto',
+check('v232YtCapStart (v236) — 브리지 없으면 앱 전용 안내 · unsupported/denied/error 안내 · 영상 언어(src)·개인 Gemini 키·번역 언어(to) 를 startYtAudioCapture 에 넘김',
       'v232YtCapNoApp' in cap_src and 'v232YtCapUnsupported' in cap_src and 'v232YtCapDenied' in cap_src
-      and "'auto'" in cap_src and 'startYtAudioCapture' in cap_src)
+      and "'auto'" in cap_src and 'v236YtSrcLangNow' in cap_src and 'v236YtGemKey' in cap_src
+      and 'N.startYtAudioCapture(lg, gk, to)' in cap_src)
 
 # ======================================================================
 print('\n[③ Android 네이티브 — MediaProjection · AudioPlaybackCapture · 오프라인 Whisper(0원)]')
@@ -249,22 +251,25 @@ check('16kHz mono PCM16 · startForeground FOREGROUND_SERVICE_TYPE_MEDIA_PROJECT
 check('VAD 문장 끝 — silenceEndMs 650(550~700ms)·MAX_SENTENCE_MS 8000·MIN_VOICED_MS 180·LEAD/TAIL 프리롤',
       'var silenceEndMs: Int = 650' in CAP_KT and 'MAX_SENTENCE_MS = 8_000' in CAP_KT
       and 'MIN_VOICED_MS = 180' in CAP_KT and 'ring.size > 15' in CAP_KT)
-check('문장 끝 → dispatchYtAudioPauseNow() 즉시 멈춤 → WhisperEngine.transcribe(pcm, langTag) 로컬 전사(0원) → dispatchYtAudioSentence',
-      'dispatchYtAudioPauseNow()' in CAP_KT and 'WhisperEngine.transcribe(pcm, langTag)' in CAP_KT
-      and 'dispatchYtAudioSentence(clean, langTag)' in CAP_KT)
-check('원가 0원 — YoutubeAudioCaptureService 코드에 Deepgram/유료 API 호출 없음 (WhisperEngine 만)',
+check('문장 끝 → dispatchYtAudioPauseNow() 즉시 멈춤 → (v236) 개인 Gemini 키 있으면 Gemini 2.5 Flash · 없으면 WhisperEngine.transcribe(pcm, srcSnap) 로컬 전사(0원) → dispatchYtAudioSentence',
+      'dispatchYtAudioPauseNow()' in CAP_KT and 'geminiTranscribe(keySnap, wav, srcSnap, toSnap)' in CAP_KT
+      and 'WhisperEngine.transcribe(pcm, srcSnap)' in CAP_KT
+      and 'dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)' in CAP_KT)
+check('원가 0원 — YoutubeAudioCaptureService 코드에 Deepgram 없음 · 유일한 https 는 개인 Gemini 키(generativelanguage.googleapis.com) 뿐 · 키가 없으면 WhisperEngine 만',
       'Deepgram' not in nocomment(CAP_KT) and 'deepgram' not in nocomment(CAP_KT)
       and 'api.deepgram.com' not in CAP_KT
-      and 'https://' not in nocomment(CAP_KT))
+      and 'WhisperEngine.transcribe' in CAP_KT
+      and [u for u in re.findall(r'https://[A-Za-z0-9./_-]+', nocomment(CAP_KT)) if 'generativelanguage.googleapis.com' not in u] == [])
 check('무음(0)만 들어오면 SILENT_CHECK_MS(10초) 뒤 silent 이벤트로 안내 후 종료 (에러로 죽지 않음)',
       'SILENT_CHECK_MS = 10_000' in CAP_KT and 'dispatchYtAudioEvent("silent", "")' in CAP_KT
       and 'if (db > -85.0) everHeard = true' in CAP_KT)
 check('서비스 정리 — onDestroy · finishStop · stopForeground · projection.stop() · transcribeExecutor.shutdownNow()',
       'override fun onDestroy()' in CAP_KT and 'private fun finishStop(' in CAP_KT
       and 'projection?.stop()' in CAP_KT and 'transcribeExecutor.shutdownNow()' in CAP_KT)
-check('MainActivity — REQ_YT_AUDIO_PERM(1004)·REQ_YT_CAPTURE(3006) · startYtAudioCapture/stopYtAudioCapture/isYtAudioCapturing/setYtAudioPlaying 브리지',
+check('MainActivity — REQ_YT_AUDIO_PERM(1004)·REQ_YT_CAPTURE(3006) · startYtAudioCapture(lang, gemKey, toLang) · setYtAudioOptions · stop/isCapturing/setPlaying 브리지',
       'const val REQ_YT_AUDIO_PERM = 1004' in MAIN_KT and 'const val REQ_YT_CAPTURE = 3006' in MAIN_KT
-      and 'fun startYtAudioCapture(lang: String?): String' in MAIN_KT
+      and 'fun startYtAudioCapture(lang: String?, gemKey: String?, toLang: String?): String' in MAIN_KT
+      and 'fun setYtAudioOptions(srcLang: String?, toLang: String?, gemKey: String?): Boolean' in MAIN_KT
       and 'fun stopYtAudioCapture(): Boolean' in MAIN_KT
       and 'fun isYtAudioCapturing(): Boolean' in MAIN_KT
       and 'fun setYtAudioPlaying(on: Boolean): Boolean' in MAIN_KT)
@@ -272,17 +277,19 @@ check('MainActivity — Android 9 이하 unsupported · RECORD_AUDIO 권한 → 
       'Build.VERSION.SDK_INT < Build.VERSION_CODES.Q' in MAIN_KT and 'return "unsupported"' in MAIN_KT
       and 'requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_YT_AUDIO_PERM)' in MAIN_KT
       and 'mpm.createScreenCaptureIntent()' in MAIN_KT
-      and 'YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang)' in MAIN_KT)
+      and 'YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)' in MAIN_KT)
 check('MainActivity — REQ_YT_CAPTURE 동의 거절 → dispatchYtAudioEvent("denied") · REQ_YT_AUDIO_PERM 거절도 denied',
       re.search(r'REQ_YT_CAPTURE -> \{.*?dispatchYtAudioEvent\("denied", ""\)', MAIN_KT, re.S) is not None
       and re.search(r'REQ_YT_AUDIO_PERM -> \{.*?dispatchYtAudioEvent\("denied", ""\)', MAIN_KT, re.S) is not None)
-check('MainActivity — dispatchYtAudioEvent/PauseNow/Sentence → window.jb232YtAudioEvent/jb232YtPauseNow/jb232YtOnSentence',
+check('MainActivity — dispatchYtAudioEvent/PauseNow/Sentence(번역·단어 뜻 포함)/Fail → window.jb232YtAudioEvent/jb232YtPauseNow/jb232YtOnSentence/jb232YtSentenceFail',
       'window.jb232YtAudioEvent' in MAIN_KT and 'window.jb232YtPauseNow' in MAIN_KT and 'window.jb232YtOnSentence' in MAIN_KT
+      and 'window.jb232YtSentenceFail' in MAIN_KT
       and 'fun dispatchYtAudioEvent(kind: String, detail: String)' in MAIN_KT
       and 'fun dispatchYtAudioPauseNow()' in MAIN_KT
-      and 'fun dispatchYtAudioSentence(text: String, lang: String)' in MAIN_KT)
-check('MainActivity — v232 캡처 경로에 Deepgram 호출 없음 (startYtAudioCapture 본문)',
-      'Deepgram' not in re.search(r'fun startYtAudioCapture\(lang: String\?\): String \{.*?\n        \}', MAIN_KT, re.S).group(0))
+      and 'fun dispatchYtAudioSentence(text: String, lang: String, translated: String = "", wordsJson: String = "")' in MAIN_KT
+      and 'fun dispatchYtAudioFail(lang: String = "")' in MAIN_KT)
+check('MainActivity — v232/v236 캡처 경로에 Deepgram 호출 없음 (startYtAudioCapture 본문)',
+      'Deepgram' not in re.search(r'fun startYtAudioCapture\(lang: String\?, gemKey: String\?, toLang: String\?\): String \{.*?\n        \}', MAIN_KT, re.S).group(0))
 
 # ======================================================================
 print('\n[④ 404 패키지 ID 4개 수정]')
@@ -361,7 +368,10 @@ print('\n[⑥ quickjs — 접기/펼치기 · 캡처 문장 처리 · 자동 이
 # ======================================================================
 i18n_map = {}
 for k in v232_keys + ['v223YtTranslating', 'v223YtReplay', 'v223YtSpeakBtn', 'v223YtBookedOn', 'v223AlRemove',
-                      'v223YtNotesEmpty', 'v223YtCapOn', 'v225YtFoldX']:
+                      'v223YtNotesEmpty', 'v223YtCapOn', 'v225YtFoldX',
+                      'v236YtTransPrefix', 'v236YtBuf', 'v232YtAutoResumeOff', 'v232YtAutoResumeSecs',
+                      'v236YtSrcLang', 'v236YtToLang', 'v236YtSrcAuto', 'v223YtTrOn', 'v223YtTrOff',
+                      'v232YtAutoResumeBtn', 'v223YtUrlToggle', 'v236YtMic', 'v236YtVoiceNo']:
     m = re.search(r'\n    %s:\{([^\n]*)\},?[ \t]*\n' % re.escape(k), I18N)
     if not m:
         continue
@@ -375,18 +385,23 @@ for k in v232_keys + ['v223YtTranslating', 'v223YtReplay', 'v223YtSpeakBtn', 'v2
 pieces = [cut('  var V223_YT = {', '\n  };', html) + '\n  };']
 for ln in ['  var V223_LS_YT_NOTES = ', '  var V223_LS_YT_TR = ', '  var V223_YT_MAX_NOTES = ',
            '  var V232_YT_FOLD = ', '  var V232_LS_AUTORESUME = ', '  var V232_YT_CAP = ',
+           '  var V232_AUTORESUME_STEPS = ', '  var V236_LS_SRCLANG = ', '  var V236_LS_TOLANG = ',
+           '  var V236_YT_LANG_ALL = null;', '  var V236_YT_BUF_TIMEOUT_MS = ', '  var v236YtVoiceRecog = null',
            '  var V225_YT_SEARCH = {']:
     pieces.append(cut(ln, '\n', html))
 for fn in ['v232YtFoldPaint', 'v232YtFoldToggle', 'v232YtScrollToPlayer', 'v232YtAfterPick',
            'v232SyncEarDialogLock', 'v232EarDialogLocked',
-           'v232YtAutoResumeOn', 'v232YtCapStatusPaint', 'v232YtCapStatusSet', 'v232YtPaintTexts',
-           'v232YtCancelResume', 'v232YtArmResume', 'v232YtAutoResumeToggle',
+           'v232YtNormalizeSecs', 'v232YtAutoResumeSecs', 'v232YtAutoResumeOn', 'v232YtCapStatusPaint', 'v232YtCapStatusSet', 'v232YtPaintTexts',
+           'v232YtCancelResume', 'v232YtArmResume', 'v232YtAutoResumeSet', 'v232YtAutoResumeToggle',
            'v232YtCapStart', 'v232YtCapStop', 'v232YtCapToggle', 'v232YtAudioEvent',
-           'v232YtPauseNow', 'v232YtHandleSentence',
+           'v232YtPauseNow', 'v232YtHandleSentence', 'v232YtSentenceFail',
            'v225YtResultsHtml', 'v225YtResultsPaint',
            'v223YtLsGet', 'v223YtLsSet', 'v223YtTime', 'v223YtTimeMs',
            'v223YtNotesLoad', 'v223YtNotesSave', 'v223YtNoteFind', 'v223YtNoteAdd', 'v223YtNotesHtml', 'v223YtNotesPaint',
-           'v223YtTrOn', 'v223YtTranslate']:
+           'v223YtTrOn', 'v223YtTranslate',
+           'v236YtEsc', 'v236YtWordsList', 'v236YtNormTok', 'v236YtWordsText', 'v236YtOrigHtml', 'v236YtOrigPaint',
+           'v236YtLangCodes', 'v236YtLangName', 'v236YtSrcLangNow', 'v236YtToLangNow', 'v236YtGemKey', 'v236YtLangPaint', 'v236YtSetSrcLang',
+           'v223YtBufHide', 'v223YtBufShow']:
     src = func_src(html, fn)
     if not src:
         print('  !! missing function', fn)
@@ -415,7 +430,8 @@ function __mkEl(id){
   return e;
 }
 function __el(id){ if(!__els[id]) __els[id]=__mkEl(id); return __els[id]; }
-['v223YtResults','v232YtFoldBtn','v223YtStatus','v223YtFrame','v232YtCapBtn','v232YtAutoResumeBtn','v232YtCapStatus','v223YtCurBox','v223YtOrig','v223YtTrans','v223YtNotes','dialogBtn','v223YtUrl','v223YtSearch'].forEach(__el);
+['v223YtResults','v232YtFoldBtn','v223YtStatus','v223YtFrame','v232YtCapBtn','v232YtAutoResumeBtn','v232YtCapStatus','v223YtCurBox','v223YtOrig','v223YtTrans','v223YtNotes','dialogBtn','v223YtUrl','v223YtSearch','v223YtBufOverlay','v223YtBufText','v236YtSrcLang','v236YtToLang','v223YtUrlToggle','v223YtUrlRow','v223YtMicBtn','v223YtSearchBtn'].forEach(__el);
+__els['v223YtBufOverlay'].hidden = true; __els['v223YtUrlRow'].hidden = true;
 function v215El(id){ return __els[id] || null; }
 var document = { getElementById:function(id){ return __els[id] || null; }, body:{ classList:{ add:function(){}, remove:function(){} } }, createElement:function(){ return __mkEl('x'); }, head:{ appendChild:function(){} } };
 var __store = {};
@@ -462,7 +478,7 @@ __out.pickCollapsed = V232_YT_FOLD.collapsed;
 __out.pickBoxHidden = __els['v223YtResults'].hidden;
 __out.pickBtnText = __els['v232YtFoldBtn'].textContent;
 __out.scrolled = __scrolled.slice();
-/* ③ 캡처 문장 처리 — 일시정지 + 원문/번역 + 문장 기록 노트 */
+/* ③ 캡처 문장 처리 — 일시정지 + "원문"(따옴표) + 번역 : 번역문 + 문장 기록 노트 */
 V223_YT.open = true; V223_YT.videoId = 'abc12345678'; V223_YT.srcLang = 'en'; V223_YT.trOn = true;
 V223_YT.player = { getCurrentTime:function(){ return 12.5; }, pauseVideo:function(){ __paused++; }, playVideo:function(){ __playing++; } };
 window.jb232YtPauseNow();
@@ -475,29 +491,57 @@ __out.transHidden = __els['v223YtTrans'].hidden;
 __out.curBoxHidden = __els['v223YtCurBox'].hidden;
 __out.notes = JSON.parse(localStorage.getItem('jb223_yt_notes_v1') || '[]');
 __out.transCalls = __transCalls.slice();
-/* ④ 번역 보기 OFF 면 번역 숨김 */
+/* ③-b v236 개인 Gemini 키 경로 — 원문 + 단어별 뜻(ruby 스택) + 번역 한 번에 */
+window.jb232YtOnSentence('I am learning English every day.', 'en', '저는 매일 영어를 배워요.', '[{"w":"learning","g":"배우는"},{"w":"every day","g":"매일"}]');
+__out.wordsHtml = __els['v223YtOrig'].innerHTML;
+__out.wordsTrans = __els['v223YtTrans'].textContent;
+__out.wordsOrig = __els['v223YtOrig'].textContent;
+/* ③-c v236 오버레이 — PauseNow 면 켜지고 전사 실패/빈 문장이면 반드시 닫힌다 */
+V232_YT_CAP.on = true;
+window.jb232YtPauseNow();
+__out.overlayOnAtPause = (__els['v223YtBufOverlay'].hidden === false);
+__out.bufText = __els['v223YtBufText'].textContent;
+window.jb232YtSentenceFail('en');
+__out.overlayOffAtFail = (__els['v223YtBufOverlay'].hidden === true);
+window.jb232YtPauseNow();
+__out.overlayOn2 = (__els['v223YtBufOverlay'].hidden === false);
+window.jb232YtOnSentence('', 'en');
+__out.overlayOffAtEmpty = (__els['v223YtBufOverlay'].hidden === true);
+V232_YT_CAP.on = false;
+/* ④ 번역 OFF 면 번역 숨김 */
 V223_YT.trOn = false;
 window.jb232YtOnSentence('Second sentence.', 'en');
 __out.transHiddenOff = __els['v223YtTrans'].hidden;
-/* ⑤ ⏱️ 3초 뒤 자동 이어보기 */
+__out.wordsHiddenOff = (__els['v223YtOrig'].textContent === '"Second sentence."');   /* 번역 OFF — 단어 뜻 없이 원문만 */
+/* ⑤ ⏱️ 이어보기 시간 설정 (꺼짐/2/3/5/8초 · localStorage) */
 V223_YT.trOn = true;
 V232_YT_CAP.on = true;
-v232YtAutoResumeToggle();
+v232YtAutoResumeSet(5);
 __out.autoOn = V232_YT_CAP.autoResume;
+__out.autoSecs = V232_YT_CAP.resumeSecs;
 __out.autoStored = localStorage.getItem('jb232_yt_autoresume_v1');
+__out.selVal = __els['v232YtAutoResumeBtn'].value;
 var playingBefore = __playing;
 window.jb232YtOnSentence('Auto resume sentence.', 'en');
 __out.resumeTimerSet = !!V232_YT_CAP.resumeTimer;
 __out.resumeTimerMs = (__timers.length ? __timers[__timers.length-1].ms : 0);
-__runTimers(3000);
+__runTimers(5000);
 __out.autoPlayed = __playing - playingBefore;
-v232YtAutoResumeToggle();
+v232YtAutoResumeSet(0);
 __out.autoOff = V232_YT_CAP.autoResume;
+__out.autoStoredOff = localStorage.getItem('jb232_yt_autoresume_v1');
+v232YtAutoResumeToggle();
+__out.cycle1 = V232_YT_CAP.resumeSecs;
+v232YtAutoResumeSet(0);
 V232_YT_CAP.on = false;
 /* ⑥ 캡처 상태 이벤트 — started / silent / denied / unsupported / stopped */
-AND = { startYtAudioCapture:function(l){ __out.startLang = l; return 'asking'; }, stopYtAudioCapture:function(){ __out.stoppedNative = true; return true; } };
+AND = { startYtAudioCapture:function(l, k, t){ __out.startLang = l; __out.startKey = k; __out.startTo = t; return 'asking'; }, stopYtAudioCapture:function(){ __out.stoppedNative = true; return true; } };
+localStorage.setItem('gemini_key_v1', 'MY_GEMINI_KEY');
 v232YtCapToggle();
 __out.startCalled = __out.startLang;
+__out.startKeyUsed = __out.startKey;
+__out.startToUsed = __out.startTo;
+localStorage.removeItem('gemini_key_v1');
 window.jb232YtAudioEvent('started', '');
 __out.onStarted = V232_YT_CAP.on;
 __out.statusStarted = __els['v232YtCapStatus'].textContent;
@@ -555,23 +599,36 @@ check('quickjs — 영상 선택(v232YtAfterPick) → 자동 접힘 · 결과 �
       and any(s.startswith('v223YtStatus:smooth') for s in o.get('scrolled', [])), str(o.get('scrolled')))
 check('quickjs — jb232YtPauseNow → player.pauseVideo() 즉시 호출',
       o.get('pauseNowPaused') == 1, str(o.get('pauseNowPaused')))
-check('quickjs — jb232YtOnSentence → 일시정지 + 원문 표시 + 번역([번역] …) + 문장 기록 노트 저장',
-      o.get('sentPaused') == 2 and o.get('orig') == 'Hello, how are you?'
-      and o.get('trans') == '[번역] Hello, how are you?' and o.get('transHidden') is False
+check('quickjs — jb232YtOnSentence → 일시정지 + "원문" + 번역 : [번역] … + 문장 기록 노트 저장',
+      o.get('sentPaused') == 2 and o.get('orig') == '"Hello, how are you?"'
+      and o.get('trans') == '번역 : [번역] Hello, how are you?' and o.get('transHidden') is False
       and o.get('curBoxHidden') is False and len(o.get('notes', [])) >= 1
       and o.get('notes', [{}])[0].get('w') == 'Hello, how are you?'
       and o.get('notes', [{}])[0].get('t') == '[번역] Hello, how are you?',
       str(o.get('trans')) + ' / notes=' + str(len(o.get('notes', []))))
+check('quickjs — v236 Gemini 키 경로(번역·단어 뜻) → 원문 단어 바로 아래 ruby 스택 v236ytw(learning/배우는 · every day/매일) + 번역 : … · 번역 OFF 면 뜻 숨김',
+      'v236ytw' in (o.get('wordsHtml') or '') and 'v236ytwt' in (o.get('wordsHtml') or '') and 'v236ytwg' in (o.get('wordsHtml') or '')
+      and '<span class="v236ytwt">learning</span><span class="v236ytwg">배우는</span>' in (o.get('wordsHtml') or '')
+      and '<span class="v236ytwt">every day.</span><span class="v236ytwg">매일</span>' in (o.get('wordsHtml') or '')
+      and o.get('wordsTrans') == '번역 : 저는 매일 영어를 배워요.'
+      and (o.get('wordsHtml') or '').startswith('"I am ')
+      and o.get('wordsHiddenOff') is True, str(o.get('wordsHtml'))[:200])
+check('quickjs — v236 가운데 번역 중 오버레이: PauseNow 켜짐 · jb232YtSentenceFail 닫힘 · 빈 문장 닫힘',
+      o.get('overlayOnAtPause') is True and o.get('bufText') == '번역 중'
+      and o.get('overlayOffAtFail') is True and o.get('overlayOn2') is True and o.get('overlayOffAtEmpty') is True,
+      str([o.get('overlayOnAtPause'), o.get('bufText'), o.get('overlayOffAtFail'), o.get('overlayOffAtEmpty')]))
 check('quickjs — 번역 보기 OFF 면 #v223YtTrans 숨김 (원문만 + 노트)',
       o.get('transHiddenOff') is True)
-check('quickjs — ⏱️ 3초 뒤 자동 이어보기 ON → localStorage 저장 · 3000ms 타이머 · 타이머 후 playVideo',
-      o.get('autoOn') is True and o.get('autoStored') == '1' and o.get('resumeTimerSet') is True
-      and o.get('resumeTimerMs') == 3000 and o.get('autoPlayed') == 1 and o.get('autoOff') is False,
-      'ms=%s played=%s' % (o.get('resumeTimerMs'), o.get('autoPlayed')))
-check('quickjs — 캡처 토글 → startYtAudioCapture(lang) 호출 · started 이벤트 → on + "영상 음성 듣는 중" 배지',
+check('quickjs — ⏱️ 이어보기 시간 설정(v236): 5초 → localStorage "5" · select 값 "5" · 5000ms 타이머 · 타이머 후 playVideo · 꺼짐(0) 저장 · 토글 순환(0→2)',
+      o.get('autoOn') is True and o.get('autoSecs') == 5 and o.get('autoStored') == '5' and o.get('selVal') == '5'
+      and o.get('resumeTimerSet') is True and o.get('resumeTimerMs') == 5000 and o.get('autoPlayed') == 1
+      and o.get('autoOff') is False and o.get('autoStoredOff') == '0' and o.get('cycle1') == 2,
+      'ms=%s played=%s sel=%s' % (o.get('resumeTimerMs'), o.get('autoPlayed'), o.get('selVal')))
+check('quickjs — 캡처 토글 → startYtAudioCapture(영상 언어, 개인 Gemini 키, 번역 언어) 호출 · started 이벤트 → on + "영상 음성 듣는 중" 배지',
       o.get('startCalled') in ('auto', 'en') and o.get('onStarted') is True
+      and o.get('startKeyUsed') == 'MY_GEMINI_KEY' and o.get('startToUsed') == 'ko'
       and '영상 음성 듣는 중' in (o.get('statusStarted') or '') and o.get('statusStartedHidden') is False,
-      str(o.get('startCalled')))
+      str([o.get('startCalled'), o.get('startKeyUsed'), o.get('startToUsed')]))
 check('quickjs — silent 이벤트 → on=false + "이 영상은 내부 소리 캡처가 제한돼 있어요" 배지 · stopped 뒤에도 유지',
       o.get('onSilent') is False and '내부 소리 캡처가 제한돼 있어요' in (o.get('statusSilent') or '')
       and '내부 소리 캡처가 제한돼 있어요' in (o.get('statusAfterStopped') or ''), str(o.get('statusSilent'))[:40])

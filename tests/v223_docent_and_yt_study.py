@@ -2,7 +2,7 @@
 """v223 검사 — 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습(공유 인텐트 · 한 문장 병합 · 문장별 자동 멈춤 · 문장 노트) ·
 ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지 + 주의 문구
 
-  ① 버전: versionCode 235 / versionName 1.0.35 · 1.0.35 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 236 / versionName 1.0.36 · 1.0.36 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🏛️ AI 여행 도슨트: #v215LiveModes 5칩(일반·AI 쇼핑·약국·화장품·가격·면세·🏛️ 도슨트) 한 줄 컴팩트 CSS ·
        v215LiveModeSet('docent') · 라이브 안내 문구 · 토스트("박물관·유적지·작품을 찍으면 10초 오디오 도슨트 해설을 들려줘요") ·
        aiTravelPhotoPrompt 도슨트 분기(이름/시대 · 핵심 역사 · 감상 포인트 · 10초 해설) · i18n 7개 국어
@@ -84,13 +84,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 235', vc is not None and int(vc.group(1)) == 235, vc.group(1) if vc else '')
-check('gradle versionName 1.0.35', vn is not None and vn.group(1) == '1.0.35', vn.group(1) if vn else '')
-check('푸터 1.0.35', '<div class="footver">June bee Version 1.0.35</div>' in html)
-check('여행비서 버전 표기 1.0.35', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.35<', html) is not None)
-check('appVersion 7개 국어 = 1.0.35',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.35'[^}]*es:'June bee Version 1\.0\.35'\}", html) is not None)
-check('1.0.35 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.35') == 9, str(html.count('1.0.35')))
+check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
+check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
+check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
+check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
+check('appVersion 7개 국어 = 1.0.36',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None)
+check('1.0.36 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.36') == 9, str(html.count('1.0.36')))
 check('1.0.22 잔재 0', html.count('1.0.22') == 0, str(html.count('1.0.22')))
 check('v223 공지 카드 7개 국어', html.count('✨ June bee v223 ') == 7, str(html.count('✨ June bee v223 ')))
 cards = re.findall(r'✨ June bee v223 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -169,12 +169,16 @@ check('v215Run — ytStudy → v223YtOpen() · allergyScan → v223AllergyOpen()
       "if(a === 'ytStudy'){ try{ if(typeof v223YtOpen === 'function') return v223YtOpen(); }catch(eYt0){} return false; }" in html
       and "if(a === 'allergyScan'){ try{ if(typeof v223AllergyOpen === 'function') return v223AllergyOpen(); }catch(eAl0){} return false; }" in html)
 yt_mk = cut('<div id="v223YtModal" hidden', '<!-- ==== v223 🎓 유튜브 공유 확인 팝업', html)
-check('🎓 유튜브 학습 모달 마크업 — 링크 입력 · 불러오기 · 🌐 번역 보기 ON/OFF · IFrame 자리 · 문장 상자 · 노트',
-      all(x in yt_mk for x in ['id="v223YtUrl"', 'placeholder="유튜브 링크 붙여넣기"', 'id="v223YtLoadBtn"', '>불러오기</button>',
-                                'id="v223YtTrBtn"', '>🌐 번역 보기 ON</button>', 'id="v223YtStatus"', 'id="v223YtFrame"',
-                                'id="v223YtCurBox"', 'id="v223YtOrig"', 'id="v223YtTrans"', 'id="v223YtSpeakBtn"', '>🔊 발음 듣기</button>',
-                                'id="v223YtNextBtn"', '>▶️ 다음 문장</button>', 'id="v223YtNotesHeadLab"', '>📝 문장 기록 노트<',
-                                'id="v223YtClearBtn"', '>🗑️ 전체 비우기</button>', 'id="v223YtNotes"']))
+check('🎓 유튜브 학습 모달 마크업 (v236) — 🎤 AI 마이크 · [🔗 URL][📥 불러오기][🌐 번역 ON] · 접힌 URL · 가운데 번역 중 오버레이 · 언어 선택 · 카드 · 노트',
+      all(x in yt_mk for x in ['id="v223YtUrl"', 'placeholder="유튜브 링크 붙여넣기"', 'id="v223YtUrlRow" hidden', 'id="v223YtUrlToggle"',
+                                'id="v223YtMicBtn"', 'id="v223YtSearch"', 'id="v223YtSearchBtn"',
+                                'id="v223YtLoadBtn"', '>📥 불러오기</button>', 'id="v223YtTrBtn"', '>🌐 번역 ON</button>',
+                                'id="v223YtStatus"', 'id="v223YtFrame"', 'id="v223YtBufOverlay" hidden', 'id="v223YtBufText">번역 중<',
+                                'id="v236YtSrcLang"', 'id="v236YtToLang"', 'id="v232YtCapBtn"', '>🎧 영상 자동 멈춤</button>',
+                                'id="v232YtAutoResumeBtn"', 'id="v223YtCurBox"', 'id="v223YtOrig"', 'id="v223YtTrans"',
+                                'id="v223YtSpeakBtn"', '>🔊 발음 듣기</button>', 'id="v223YtNextBtn"', '>▶️ 다음 문장</button>',
+                                'id="v223YtNotesHeadLab"', '>📝 문장 기록 노트<', 'id="v223YtClearBtn"', '>🗑️ 전체 비우기</button>', 'id="v223YtNotes"'])
+      and 'id="v223YtRecChips"' not in yt_mk and '추천 학습 영상' not in yt_mk)
 share_mk = cut('<div id="v223YtSharePrompt" hidden', '<!-- ==== v223 ⚠️ 알레르기 스캔', html)
 check('공유 확인 팝업 — "이 영상을 학습할까요?" · 취소/학습하기',
       'id="v223YtShareTitle"' in share_mk and '이 영상을 학습할까요?' in share_mk
@@ -216,7 +220,7 @@ check('window.jb223OnSharedUrl = v223YtShareAsk 노출 · 확인 시 v223YtOpen(
 check('번역 — gtxTranslate(s.w, from, to) 재사용 · 번역 결과 노트에도 저장',
       "gtxTranslate(s.w, from, to)" in html and 'list[noteIdx].t = s.t; v223YtNotesSave(list); v223YtNotesPaint();' in html)
 check('유튜브 학습 i18n 키 — v223Yt* 7개 국어 (v223YtTitle · v223YtTrOn/Off · v223YtSpeakBtn · v223YtNextBtn · v223YtNotesHead · v223YtReplay · v223YtShareAsk 등)',
-      all(k in i_txt for k in ['v223YtTitle:{', 'v223YtUrlPh:{', 'v223YtLoadBtn:{', 'v223YtTrOn:{ko:\'🌐 번역 보기 ON\'', 'v223YtTrOff:{ko:\'🌐 번역 보기 OFF\'',
+      all(k in i_txt for k in ['v223YtTitle:{', 'v223YtUrlPh:{', 'v223YtLoadBtn:{', 'v223YtTrOn:{ko:\'🌐 번역 ON\'', 'v223YtTrOff:{ko:\'🌐 번역 OFF\'',
                                 'v223YtSpeakBtn:{ko:\'🔊 발음 듣기\'', 'v223YtNextBtn:{ko:\'▶️ 다음 문장\'', 'v223YtNotesHead:{ko:\'📝 문장 기록 노트\'',
                                 'v223YtShareAsk:{ko:\'이 영상을 학습할까요?\'', 'v223YtReplay:{', 'v223YtClearAll:{']))
 
@@ -341,7 +345,9 @@ hj = v222_src.find("'''", hi + len("HARNESS = r'''"))
 HARNESS = v222_src[hi + len("HARNESS = r'''"):hj]
 
 MY_HARNESS = r'''
-['v223YtModal','v223YtTitle','v223YtUrl','v223YtLoadBtn','v223YtTrBtn','v223YtStatus','v223YtFrame',
+['v223YtModal','v223YtTitle','v223YtUrl','v223YtUrlRow','v223YtUrlToggle','v223YtLoadBtn','v223YtTrBtn','v223YtStatus','v223YtFrame',
+ 'v223YtBufOverlay','v223YtBufText','v236YtSrcLang','v236YtToLang','v223YtMicBtn','v223YtSearch','v223YtSearchBtn','v223YtResults',
+ 'v232YtFoldBtn','v232YtCapBtn','v232YtCapStatus','v232YtAutoResumeBtn',
  'v223YtCurBox','v223YtOrig','v223YtTrans','v223YtSpeakBtn','v223YtNextBtn','v223YtNotesHead','v223YtNotesHeadLab','v223YtClearBtn','v223YtNotes',
  'v223YtSharePrompt','v223YtShareTitle','v223YtShareUrl','v223YtShareNo','v223YtShareYes',
  'v223AllergyModal','v223AlTitle','v223AlIntro','v223AlChips','v223AlCustomInp','v223AlCustomAdd','v223AlCamBtn','v223AlAlbumBtn','v223AlCam','v223AlAlbum','v223AlBusy','v223AlThumb','v223AlBanner','v223AlResult',
@@ -351,6 +357,8 @@ __els['v223YtSharePrompt'].hidden = true;
 __els['v223AllergyModal'].hidden = true;
 __els['v223YtCurBox'].hidden = true;
 __els['v223YtTrans'].hidden = true;
+__els['v223YtUrlRow'].hidden = true;
+__els['v223YtBufOverlay'].hidden = true;
 __els['v223AlBanner'].hidden = true;
 __els['v223AlBusy'].hidden = true;
 Object.keys(__els).forEach(function(k){ var e = __els[k]; if(!e.appendChild) e.appendChild = function(c){ this._kids = this._kids || []; this._kids.push(c); }; });
@@ -612,7 +620,7 @@ check('quickjs: 🎓 유튜브 학습 열기 — 모달 표시 · 워커 ?ytcap=
 check('quickjs: 자막 준비 — 문장 2개 · 제목 "🎓 Test Video" · 상태 "✅ 자막 2문장 …" · 번역 보기 기본 ON · playFrom 0',
       d3b.get('sents') == 2 and d3b.get('title') == '🎓 Test Video'
       and '2문장' in (d3b.get('status') or '') and d3b.get('statusHidden') is False
-      and d3b.get('trOn') is True and d3b.get('trBtn') == '🌐 번역 보기 ON' and d3b.get('playFrom') == 0, str(d3b)[:300])
+      and d3b.get('trOn') is True and d3b.get('trBtn') == '🌐 번역 ON' and d3b.get('playFrom') == 0, str(d3b)[:300])
 
 d4 = J(r'''
 __out = {};
@@ -639,7 +647,7 @@ flush(ctx)
 check('quickjs: 문장 끝 자동 멈춤 — 재생 중(2초) 안 멈춤 · 광고 길이(15초)면 무시 · 60초 영상 6.2초 → pauseVideo() · cur 0 · 원문 표시',
       d4.get('midPause') == 0 and d4.get('midCur') == -1 and d4.get('adPause') == 0 and d4.get('adCur') == -1
       and d4.get('pause1') == 1 and d4.get('cur1') == 0 and d4.get('playFrom1') == -1
-      and d4.get('orig') == 'Never gonna give you up.' and d4.get('curBoxHidden') is False, str(d4)[:400])
+      and d4.get('orig') == '"Never gonna give you up."' and d4.get('curBoxHidden') is False, str(d4)[:400])
 check('quickjs: 멈춘 문장을 문장 노트에 경량 저장 — {w, t, s, e, v, b:0} · localStorage jb223_yt_notes_v1',
       len(d4.get('notes') or []) == 1 and (d4.get('note0') or {}).get('w') == 'Never gonna give you up.'
       and (d4.get('note0') or {}).get('s') == 0 and (d4.get('note0') or {}).get('e') == 6000
@@ -686,7 +694,7 @@ flush(ctx)
 check('quickjs: ▶️ 다음 문장 — seekTo(6초) · cur 1 · playFrom 1 → 12.2초에서 다시 자동 정지 · 원문 "Never gonna let you down!" · 노트 2개',
       d5.get('next') is True and abs((d5.get('seek') or -1) - 6.0) < 1e-6 and d5.get('curAfterNext') == 1
       and d5.get('playFromAfterNext') == 1 and d5.get('pause2') == 2 and d5.get('cur2') == 1
-      and d5.get('orig2') == 'Never gonna let you down!' and d5.get('notesN') == 2, str(d5)[:400])
+      and d5.get('orig2') == '"Never gonna let you down!"' and d5.get('notesN') == 2, str(d5)[:400])
 check('quickjs: 🔊 발음 듣기 — 원문을 자막 언어(en)로 TTS(speakText · duck:true)',
       bool(d5.get('spoken')) and (d5.get('spoken') or {}).get('t') == 'Never gonna let you down!'
       and (d5.get('spoken') or {}).get('lang') == 'en' and ((d5.get('spoken') or {}).get('o') or {}).get('duck') is True)
@@ -792,9 +800,9 @@ __out.status = __els['v223YtStatus'].textContent;
 __out.sents = Y.state().sents.length;
 JSON.stringify(__out);
 ''')
-check('quickjs: 🌐 번역 보기 ON/OFF 토글 — OFF 면 번역 숨김 + 저장(jb223_yt_tr_v1="0") · 다시 ON',
-      d8.get('trOff') is False and d8.get('trBtnOff') == '🌐 번역 보기 OFF' and d8.get('transHidden') is True
-      and d8.get('storedTr') == '0' and d8.get('trOn2') is True and d8.get('trBtnOn') == '🌐 번역 보기 ON' and d8.get('storedTr2') == '1')
+check('quickjs: 🌐 번역 ON/OFF 토글 — OFF 면 번역 숨김 + 저장(jb223_yt_tr_v1="0") · 다시 ON',
+      d8.get('trOff') is False and d8.get('trBtnOff') == '🌐 번역 OFF' and d8.get('transHidden') is True
+      and d8.get('storedTr') == '0' and d8.get('trOn2') is True and d8.get('trBtnOn') == '🌐 번역 ON' and d8.get('storedTr2') == '1')
 check('quickjs: 자막 없는 영상 → "자막이 없는 영상이에요" 안내 · 문장 0',
       d8b.get('status') == '자막이 없는 영상이에요' and d8b.get('sents') == 0)
 
