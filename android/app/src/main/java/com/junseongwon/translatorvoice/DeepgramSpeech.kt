@@ -74,6 +74,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onEnd()
         /** v239 🔄 자동 감도 프리셋 — 워밍업 동안 잰 주변 소음 평균(db) · 한 듣기 턴에 한 번 (기본 구현은 아무 일도 안 함) */
         fun onAmbient(db: Double) {}
+        /** v241 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어옴 — 폰 본체 마이크로 바꾸고 화면에 알린다 (기본 구현은 아무 일도 안 함) */
+        fun onScoSilent() {}
     }
 
     companion object {
@@ -89,7 +91,11 @@ class DeepgramSpeech(private val context: Context) {
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 */
         private const val WARMUP_MS = 220L
         /** v135 규칙 그대로: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 */
-        private const val BT_LINK_WAIT_MS = 250L
+        private const val BT_LINK_WAIT_MS = 600L
+        /** v241 🎧 이어폰 마이크(SCO) 무음 감시 — 이만큼 지나도 소리(db > -78)가 한 번도 안 들어오면 폰 본체 마이크로 전환 */
+        private const val BT_SILENCE_CHECK_MS = 3_000L
+        /** v241: SCO 이어폰 마이크는 작게 들어오므로 최소 이만큼 증폭해서 쓴다 */
+        private const val SCO_GAIN_MIN = 2.4f
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
         private const val MIN_VOICED_MS = 180
@@ -517,15 +523,28 @@ class DeepgramSpeech(private val context: Context) {
     }
 
     /**
-     * v232 🎧 이번 듣기에서 블루투스 이어폰 마이크(SCO)를 쓸지.
-     *   이어폰 모드는 SCO 를 아예 쓰지 않는다 — 항상 폰 본체 마이크(VOICE_COMMUNICATION)로 듣고 고음질 A2DP 스테레오로 출력한다.
-     *   (일반 모드에서만 WhisperSpeech.bluetoothMic / earphoneBtMic 를 따른다)
+     * v241 🎧 지금 이어폰 통화 장치(SCO·BLE)가 실제로 열려 있는지 (AudioManager 기준)
+     *   · v235: SCO 는 쓰지 않는다 (수동·🔒 켜놓기·자동 대화·이어폰 기본 — 폰 본체 마이크만)
+     *   · v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF): s.earphone && earBtMicTestOn 일 때만 SCO 입력 경로
+     *   · v241 🐛 이어폰 모드 + 테스트 토글이어도, 통신 장치가 이어폰으로 실제로 열려 있을 때만 true.
+     *          예전에는 hasBluetoothInputDevice() 만으로 SCO 라고 판단해서 — 라우팅이 실패해도 VOICE_COMMUNICATION + BT 입력 지정으로
+     *          무음만 잡았다. 라우팅이 안 됐으면 폰 본체 마이크로 듣는다.
      */
     private fun useBluetoothInput(s: Session): Boolean {
-        /* v235: SCO 는 쓰지 않는다 (수동·🔒 켜놓기·자동 대화·이어폰 기본 — 폰 본체 마이크만)
-           v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF): s.earphone && earBtMicTestOn 일 때만 SCO 입력 경로 */
-        if (s.earphone && earBtMicTestOn) return WhisperSpeech.bluetoothMic || earphoneBtMic || hasBluetoothInputDevice()
-        return false
+        if (!(s.earphone && earBtMicTestOn)) return false
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val cur = am.communicationDevice
+                cur != null && (cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    cur.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+            } else {
+                @Suppress("DEPRECATION")
+                am.isBluetoothScoOn
+            }
+        } catch (t: Throwable) {
+            false
+        }
     }
 
     /**
@@ -601,39 +620,16 @@ class DeepgramSpeech(private val context: Context) {
             callback.onEnd()
             return
         }
-        val minBuf = AudioRecord.getMinBufferSize(
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_16BIT
-        )
-        val bufSize = max(minBuf * 2, FRAME * 8)
-        val rec = try {
-            @Suppress("MissingPermission")
-            AudioRecord(
-                // v221: 이어폰 모드·고소음 억제 — 통화용 마이크 소스(VOICE_COMMUNICATION)로 주변 소음·에코를 줄인다
-                // v230: 블루투스 이어폰 마이크(SCO·BLE)로 듣는 중이면 VOICE_COMMUNICATION 을 강제한다
-                if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
-                else MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                bufSize
-            )
-        } catch (t: Throwable) {
-            callback.onError("audio-capture", t.message ?: "audio_record")
-            callback.onEnd()
-            return
-        }
-        if (rec.state != AudioRecord.STATE_INITIALIZED) {
-            rec.release()
-            callback.onError("audio-capture", "record_not_initialized")
+        var rec: AudioRecord = openRecord(btInput, s) ?: run {
+            callback.onError("audio-capture", lastRecordError.ifBlank { "audio_record" })
             callback.onEnd()
             return
         }
         record = rec
         if (btInput) preferBluetoothInput(rec)
         // v221: 이어폰 모드(또는 고소음 억제 ON) — Android NoiseSuppressor + AcousticEchoCanceler (미지원 기기는 안전 무시)
-        if (s.earphone || s.noiseGate) enableAudioEffects(rec, s)
+        // v241 🐛 블루투스 이어폰 마이크(SCO) 입력에는 걸지 않는다 — 삼성 일부 기기에서 SCO 입력에 이 효과를 걸면 녹음이 통째로 무음이 된다
+        if ((s.earphone || s.noiseGate) && !btInput) enableAudioEffects(rec, s)
         try {
             rec.startRecording()
         } catch (t: Throwable) {
@@ -649,8 +645,9 @@ class DeepgramSpeech(private val context: Context) {
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
         // v237 🎛️ 테스트 튜닝 스냅샷 — 듣기 턴이 시작될 때 현재 슬라이더 값을 한 번 읽는다 (다음 턴부터 즉시 반영)
-        val earGainCfg = earGain
-        val earGateCfg = earGateOn
+        /* v241 🎧 이어폰 마이크(SCO) 입력이면 — 게이트를 끄고(raw PCM 전송) 증폭을 최소 2.4배로 올린다 */
+        val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain
+        val earGateCfg = if (btInput) false else earGateOn
         val earFloorCfg = earFloorDb
         val earEndpointCfg = earEndpointMs.toLong()
         // v237 🎛️ 이어폰 모드 endpointing — 테스트 튜닝의 사용자 설정값(기본 1,300ms · 700~2,000ms)을 우선 사용한다
@@ -735,6 +732,10 @@ class DeepgramSpeech(private val context: Context) {
         var speechNoiseCapDb = -90.0
         var readErrors = 0
         val shorts = ShortArray(FRAME)
+        /* v241 🎧 이어폰 마이크(SCO) 무음 감시 — 소리(db > -78)가 한 번이라도 들어왔는지 · 3초 뒤 한 번만 검사 */
+        var scoHeard = false
+        var scoChecked = !btInput
+        var forceRaw = btInput
 
         try {
             while (true) {
@@ -774,12 +775,42 @@ class DeepgramSpeech(private val context: Context) {
                 val db = frameDb(copy)
                 val bytes = pcm16Bytes(copy, n)
 
+                /* v241 🐛 이어폰 마이크(SCO)로 3초 동안 소리가 한 프레임도 안 들어옴 — 폰 본체 마이크로 바로 바꿔서 같은 스트림으로 계속 듣는다 */
+                if (!scoChecked && elapsedMs >= BT_SILENCE_CHECK_MS) {
+                    scoChecked = true
+                    if (scoHeard) {
+                        // 소리는 들어오고 있다 — 아무 일도 안 함
+                    } else {
+                        Log.w(TAG, "v241 이어폰 마이크(SCO) 3초 무음 — 폰 본체 마이크로 자동 전환")
+                        try { callback.onScoSilent() } catch (t: Throwable) { }
+                        val phoneRec = openRecord(false, s)
+                        if (phoneRec != null) {
+                            try { rec.stop() } catch (t: Throwable) { }
+                            closeRecorder(rec)
+                            rec = phoneRec
+                            record = phoneRec
+                            try {
+                                phoneRec.startRecording()
+                            } catch (t: Throwable) {
+                                Log.w(TAG, "v241 폰 마이크 재시작 실패: ${t.message}")
+                            }
+                            forceRaw = true
+                        } else {
+                            Log.w(TAG, "v241 폰 마이크 대체 레코더 생성 실패 (${lastRecordError})")
+                        }
+                    }
+                }
+                if (db > -78.0) scoHeard = true
+
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
                 // ★ v232: 🎧 소프트웨어 0-무음 게이트 비활성화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
                 //   (이어폰 마이크의 작은/부드러운 음성을 0 으로 잘라 보내 무반응·부분 인식이 나던 문제 수정.
                 //    NOISE_GATE_ENABLED=false 이고, Deepgram Nova-3 자체 VAD 가 모든 음절을 판단한다)
                 if (!softGateOn) {
                     // v232 🎧 이어폰 모드: 완화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
+                    for (st in streams) sendAudio(s, st, bytes)
+                } else if (forceRaw) {
+                    // v241: SCO 무음 폴백 뒤에는 게이트를 건너뛰고 실제 PCM 을 그대로 보낸다
                     for (st in streams) sendAudio(s, st, bytes)
                 } else if (!warmedUp) {
                     // 워밍업(방 소음 측정) 프레임은 그대로 보낸다
@@ -1201,15 +1232,56 @@ class DeepgramSpeech(private val context: Context) {
         }
     }
 
+    /** v241: 마지막 openRecord 실패 이유 (audio_record / record_not_initialized) */
+    @Volatile private var lastRecordError: String = ""
+
+    /**
+     * v241: AudioRecord 생성 — btInput 이면 SCO 입력(VOICE_COMMUNICATION + 선호 장치), 아니면 폰 본체 마이크.
+     *  실패하면 null + lastRecordError. (이어폰 마이크가 무음일 때 폰 마이크로 갈아끼우는 데에도 쓴다)
+     */
+    private fun openRecord(btInput: Boolean, s: Session): AudioRecord? {
+        lastRecordError = ""
+        val minBuf = AudioRecord.getMinBufferSize(
+            SAMPLE_RATE,
+            AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT
+        )
+        val bufSize = max(if (minBuf > 0) minBuf * 2 else 0, FRAME * 8)
+        val rec = try {
+            @Suppress("MissingPermission")
+            AudioRecord(
+                // v221: 이어폰 모드·고소음 억제 — 통화용 마이크 소스(VOICE_COMMUNICATION)로 주변 소음·에코를 줄인다
+                // v230: 블루투스 이어폰 마이크(SCO·BLE)로 듣는 중이면 VOICE_COMMUNICATION 을 강제한다
+                if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                else MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufSize
+            )
+        } catch (t: Throwable) {
+            lastRecordError = t.message ?: "audio_record"
+            Log.w(TAG, "AudioRecord 생성 실패: ${t.message}")
+            return null
+        }
+        if (rec.state != AudioRecord.STATE_INITIALIZED) {
+            try { rec.release() } catch (t: Throwable) { }
+            lastRecordError = "record_not_initialized"
+            return null
+        }
+        return rec
+    }
+
     /** v135 규칙: 이어폰 입력 장치를 AudioRecord 에 직접 지정한다 */
     private fun preferBluetoothInput(rec: AudioRecord) {
         try {
             val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-            val input = am.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull { d ->
-                d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        d.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
-            }
+            /* v241: SCO 를 먼저 고른다 — BLE_HEADSET(LE Audio) 이 함께 보여도 실제 입력은 SCO 인 이어폰이 많다 */
+            val ins = am.getDevices(AudioManager.GET_DEVICES_INPUTS)
+            val input = ins.firstOrNull { d -> d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                ?: ins.firstOrNull { d ->
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && d.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                }
             if (input == null) {
                 Log.w(TAG, "이어폰 입력 장치를 못 찾음 — 통화 장치·SCO 상태를 확인해야 한다")
                 return
@@ -1229,7 +1301,10 @@ class DeepgramSpeech(private val context: Context) {
             if (s.cancelled || s.stopRequested) return
             val ready = try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    am.communicationDevice != null
+                    /* v241: 통신 장치가 '무언가'가 아니라 이어폰(SCO·BLE)인지 확인한다 */
+                    val cur = am.communicationDevice
+                    cur != null && (cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        cur.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
                 } else {
                     @Suppress("DEPRECATION")
                     am.isBluetoothScoOn

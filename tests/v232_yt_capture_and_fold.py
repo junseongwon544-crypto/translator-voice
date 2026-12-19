@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 240 / versionName 1.0.40
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 241 / versionName 1.0.41
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 240 / versionName 1.0.40 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 241 / versionName 1.0.41 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
-check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
-check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
-check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
-check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
-      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
+check('gradle versionCode 241', vc is not None and int(vc.group(1)) == 241, vc.group(1) if vc else '')
+check('gradle versionName 1.0.41', vn is not None and vn.group(1) == '1.0.41', vn.group(1) if vn else '')
+check('푸터 1.0.41', '<div class="footver">June bee Version 1.0.41</div>' in html)
+check('여행비서 버전 표기 1.0.41', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.41<', html) is not None)
+check('appVersion 7개 국어 = 1.0.41 · 1.0.41 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.41'[^}]*es:'June bee Version 1\.0\.41'\}", html) is not None
+      and html.count('1.0.41') == 9, str(html.count('1.0.41')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -322,10 +322,10 @@ check('MainActivity — 이어폰 모드 TTS 는 SCO 대기 없이 바로 doSpea
       'private fun onEarphoneA2dpReady' not in MAIN_KT
       and MAIN_KT.count('doSpeak(text, langTag, id, duck)') >= 2
       and 'doSpeakStereo(text, langTag, id, lv, rv, stopAt)' in MAIN_KT
-      and 'if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT)
+      and 'if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT)
 check('DeepgramSpeech — v239 useBluetoothInput: 이어폰 모드 + 테스트 토글(s.earphone && earBtMicTestOn)일 때만 SCO · 기본은 false',
       'private fun useBluetoothInput(s: Session): Boolean {' in DG_KT
-      and 'if (s.earphone && earBtMicTestOn) return WhisperSpeech.bluetoothMic || earphoneBtMic || hasBluetoothInputDevice()' in DG_KT
+      and 'if (!(s.earphone && earBtMicTestOn)) return false' in DG_KT and 'val cur = am.communicationDevice' in DG_KT
       and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1)
 check('MainActivity — releaseBluetoothMic: Android 12+ clearCommunicationDevice + stopBluetoothSco + isBluetoothScoOn=false',
       'am.clearCommunicationDevice()' in MAIN_KT and 'am.stopBluetoothSco()' in MAIN_KT
@@ -388,6 +388,7 @@ for k in v232_keys + ['v223YtTranslating', 'v223YtReplay', 'v223YtSpeakBtn', 'v2
 pieces = [cut('  var V223_YT = {', '\n  };', html) + '\n  };']
 for ln in ['  var V223_LS_YT_NOTES = ', '  var V223_LS_YT_TR = ', '  var V223_YT_MAX_NOTES = ',
            '  var V232_YT_FOLD = ', '  var V232_LS_AUTORESUME = ', '  var V232_YT_CAP = ',
+           '  var V232_YT_SPK = ', '  var V232_YT_CAP_START_TIMEOUT_MS = ',
            '  var V232_AUTORESUME_STEPS = ', '  var V236_LS_SRCLANG = ', '  var V236_LS_TOLANG = ',
            '  var V236_YT_LANG_ALL = null;', '  var V236_YT_BUF_TIMEOUT_MS = ', '  var v236YtVoiceRecog = null',
            '  var V225_YT_SEARCH = {']:
@@ -397,7 +398,9 @@ for fn in ['v232YtFoldPaint', 'v232YtFoldToggle', 'v232YtScrollToPlayer', 'v232Y
            'v232YtNormalizeSecs', 'v232YtAutoResumeSecs', 'v232YtAutoResumeOn', 'v232YtCapStatusPaint', 'v232YtCapStatusSet', 'v232YtPaintTexts',
            'v232YtCancelResume', 'v232YtArmResume', 'v232YtAutoResumeSet', 'v232YtAutoResumeToggle',
            'v232YtCapStart', 'v232YtCapStop', 'v232YtCapToggle', 'v232YtAudioEvent',
-           'v232YtPauseNow', 'v232YtHandleSentence', 'v232YtSentenceFail',
+           'v232YtPauseNow', 'v232YtHandleSentence', 'v232YtSentenceFail', 'v232YtErrCode',
+           'v232YtSpkSR', 'v232YtSpkLangTag', 'v232YtSpkPlaying', 'v232YtSpkAbortRecog', 'v232YtSpkStopTimer',
+           'v232YtSpkKick', 'v232YtSpkStart', 'v232YtSpkStop', 'v232YtSpkToggle', 'v232YtSpkListen', 'v232YtSpkCommit',
            'v225YtResultsHtml', 'v225YtResultsPaint',
            'v223YtLsGet', 'v223YtLsSet', 'v223YtTime', 'v223YtTimeMs',
            'v223YtNotesLoad', 'v223YtNotesSave', 'v223YtNoteFind', 'v223YtNoteAdd', 'v223YtNotesHtml', 'v223YtNotesPaint',
@@ -640,9 +643,10 @@ check('quickjs — denied → "화면·소리 공유를 허용해야" · unsuppo
 check('quickjs — Android 9 이하(unsupported) 토글 → false · 안내 배지 · 앱 아닌 곳 → "앱(June bee)에서만" 안내',
       o.get('unsupRet') is False and 'Android 10' in (o.get('statusUnsupToggle') or '')
       and o.get('noAppRet') is False and '앱(June bee)에서만' in (o.get('statusNoApp') or ''))
-check('v240 — v232YtCap 5개 안내 문구에 없는 버튼 「스피커 듣기」 표현 없음 · 7개 국어',
-      '스피커 듣기' not in html and 'listen on the speaker' not in html
-      and all(('v232YtCap' + x + ':') in html for x in ['Unsupported', 'Denied', 'Silent', 'NoApp', 'Error']))
+check('v240 — v232YtCap 5개 안내 문구에는 「스피커 듣기」 표현 없음 · 7개 국어 (v241에서 진짜 「스피커 듣기」 버튼이 생겼다)',
+      all(('v232YtCap' + x + ':') in html for x in ['Unsupported', 'Denied', 'Silent', 'NoApp', 'Error'])
+      and all(('스피커 듣기' not in re.search(r'\n    v232YtCap' + x + r':\{(.*)\},?[ \t]*\n', html).group(1))
+              for x in ['Unsupported', 'Denied', 'Silent', 'NoApp', 'Error']))
 check('quickjs — v235: 이어폰 모드 중에도 #dialogBtn disabled=false · opacity 없음 · aria-disabled 없음 (누르면 이어폰 모드가 꺼진다)',
       o.get('dlgDisabledOn') is False and o.get('dlgOpacityOn') == '' and o.get('dlgAriaOn') is None
       and o.get('dlgLockedRet') is False

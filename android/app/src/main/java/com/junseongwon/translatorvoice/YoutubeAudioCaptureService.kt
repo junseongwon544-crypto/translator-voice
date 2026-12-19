@@ -71,6 +71,15 @@ class YoutubeAudioCaptureService : Service() {
         @Volatile var liveToLang: String = ""
         @Volatile var liveGemKey: String = ""
 
+        /** v241: 캡처 시작 실패 원인 코드 — 마지막 start() 실패 코드 (svc-start:ForegroundServiceStartNotAllowedException 등) */
+        @Volatile var lastStartCode: String = ""
+
+        /** v241: 실패 코드에 예외 클래스 이름을 붙인다 (예: "fgs-perm:SecurityException") — JS 상태 배지에 「· E1」로 보인다 */
+        fun codeOf(base: String, t: Throwable? = null): String {
+            if (t == null) return base
+            val n = t.javaClass.simpleName.take(28)
+            return if (n.isEmpty()) base else base + ":" + n
+        }
         fun setOptions(srcLang: String?, toLang: String?, gemKey: String?) {
             try {
                 if (!srcLang.isNullOrBlank()) liveLangTag = srcLang.trim()
@@ -100,6 +109,7 @@ class YoutubeAudioCaptureService : Service() {
             private set
 
         fun start(ctx: Context, resultCode: Int, data: Intent, lang: String, toLang: String = "", gemKey: String = ""): Boolean {
+            lastStartCode = ""
             return try {
                 liveLangTag = lang.ifBlank { "auto" }
                 liveToLang = toLang
@@ -116,7 +126,9 @@ class YoutubeAudioCaptureService : Service() {
                 else ctx.startService(i)
                 true
             } catch (e: Exception) {
-                Log.w(TAG, "start 실패: ${e.message}")
+                // v241: Android 12+ ForegroundServiceStartNotAllowedException 등 — 원인 코드를 남긴다
+                lastStartCode = codeOf("svc-start", e)
+                Log.w(TAG, "v241 start 실패($lastStartCode): ${e.message}")
                 false
             }
         }
@@ -173,8 +185,11 @@ class YoutubeAudioCaptureService : Service() {
             return START_NOT_STICKY
         }
         createChannel()
-        if (!startForegroundCompat()) {
-            MainActivity.dispatchYtAudioEvent("error", "")
+        /* v241: startForeground 실패는 원인 코드(fgs-perm / fgs-other)로 알린다 — Android 14+ 는 mediaProjection FGS 권한 검사를 한다 */
+        val fgsCode = startForegroundCompat()
+        if (fgsCode != null) {
+            Log.w(TAG, "v241 startForeground 실패 코드=$fgsCode")
+            MainActivity.dispatchYtAudioEvent("error", fgsCode)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -186,8 +201,8 @@ class YoutubeAudioCaptureService : Service() {
             val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val mp = mpm.getMediaProjection(resultCode, data)
             if (mp == null) {
-                Log.w(TAG, "MediaProjection 이 null")
-                MainActivity.dispatchYtAudioEvent("error", "")
+                Log.w(TAG, "v241 MediaProjection 이 null")
+                MainActivity.dispatchYtAudioEvent("error", "mp-null")
                 finishStop(false)
                 return START_NOT_STICKY
             }
@@ -204,8 +219,9 @@ class YoutubeAudioCaptureService : Service() {
             }
             startCapture(mp)
         } catch (t: Throwable) {
-            Log.w(TAG, "MediaProjection 시작 실패: ${t.message}")
-            MainActivity.dispatchYtAudioEvent("error", "")
+            val c = codeOf("mp-exc", t)
+            Log.w(TAG, "v241 MediaProjection 시작 실패($c): ${t.message}")
+            MainActivity.dispatchYtAudioEvent("error", c)
             finishStop(false)
         }
         return START_NOT_STICKY
@@ -262,22 +278,33 @@ class YoutubeAudioCaptureService : Service() {
             .build()
     }
 
-    private fun startForegroundCompat(): Boolean {
+    /** v241: 성공이면 null, 실패면 원인 코드(fgs-perm / fgs-other)를 돌려준다 */
+    private fun startForegroundCompat(): String? {
         val n = buildNotification()
+        var firstCode: String? = null
         if (Build.VERSION.SDK_INT >= 29) {
             try {
                 startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-                return true
+                return null
+            } catch (e: SecurityException) {
+                firstCode = codeOf("fgs-perm", e)
+                Log.w(TAG, "v241 startForeground mediaProjection 권한 실패($firstCode): ${e.message}")
             } catch (e: Exception) {
-                Log.w(TAG, "startForeground mediaProjection: ${e.message}")
+                firstCode = codeOf("fgs-other", e)
+                Log.w(TAG, "v241 startForeground mediaProjection($firstCode): ${e.message}")
             }
         }
         return try {
             startForeground(NOTIF_ID, n)
-            true
+            null
+        } catch (e: SecurityException) {
+            val c = codeOf("fgs-perm", e)
+            Log.w(TAG, "v241 startForeground 폴백 권한 실패($c): ${e.message}")
+            firstCode ?: c
         } catch (e: Exception) {
-            Log.w(TAG, "startForeground: ${e.message}")
-            false
+            val c = codeOf("fgs-other", e)
+            Log.w(TAG, "v241 startForeground 폴백 실패($c): ${e.message}")
+            firstCode ?: c
         }
     }
 
@@ -301,24 +328,26 @@ class YoutubeAudioCaptureService : Service() {
             val minBuf = AudioRecord.getMinBufferSize(
                 SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
             )
-            val bufSize = max(minBuf * 2, FRAME * 8)
+            /* v241: 최소 버퍼가 0/음수로 오는 기기도 있다 — 400ms(FRAME×2×20바이트 × 20프레임) 여유를 둬 오버런을 막는다 */
+            val bufSize = max(if (minBuf > 0) minBuf * 4 else 0, FRAME * 2 * 20)
             val r = AudioRecord.Builder()
                 .setAudioFormat(format)
                 .setBufferSizeInBytes(bufSize)
                 .setAudioPlaybackCaptureConfig(config)
                 .build()
             if (r.state != AudioRecord.STATE_INITIALIZED) {
-                Log.w(TAG, "AudioRecord 초기화 실패")
+                Log.w(TAG, "v241 AudioRecord 초기화 실패 (state=${r.state})")
                 try { r.release() } catch (t: Throwable) { }
-                MainActivity.dispatchYtAudioEvent("error", "")
+                MainActivity.dispatchYtAudioEvent("error", "ar-init")
                 finishStop(false)
                 return
             }
             recOpt = r
             record = r
         } catch (t: Throwable) {
-            Log.w(TAG, "AudioPlaybackCapture 설정 실패: ${t.message}")
-            MainActivity.dispatchYtAudioEvent("error", "")
+            val c = codeOf("ar-exc", t)
+            Log.w(TAG, "v241 AudioPlaybackCapture 설정 실패($c): ${t.message}")
+            MainActivity.dispatchYtAudioEvent("error", c)
             finishStop(false)
             return
         }
@@ -327,8 +356,9 @@ class YoutubeAudioCaptureService : Service() {
             @Suppress("MissingPermission")
             rec.startRecording()
         } catch (t: Throwable) {
-            Log.w(TAG, "startRecording 실패: ${t.message}")
-            MainActivity.dispatchYtAudioEvent("error", "")
+            val c = codeOf("rec-exc", t)
+            Log.w(TAG, "v241 startRecording 실패($c): ${t.message}")
+            MainActivity.dispatchYtAudioEvent("error", c)
             finishStop(false)
             return
         }
@@ -517,7 +547,12 @@ class YoutubeAudioCaptureService : Service() {
                 }
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "캡처 루프 오류: ${t.message}")
+            val c = codeOf("cap-exc", t)
+            Log.w(TAG, "v241 캡처 루프 오류($c): ${t.message}")
+            if (!stopRequested && !finishing.get()) {
+                MainActivity.dispatchYtAudioEvent("error", c)
+                finishStop(false)
+            }
         } finally {
             try { rec.stop() } catch (t: Throwable) { }
             try { rec.release() } catch (t: Throwable) { }

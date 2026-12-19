@@ -261,6 +261,8 @@ class MainActivity : Activity() {
     @Volatile private var earTuneEndpointMs = 1300
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false
+    // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
+    @Volatile private var scoBlockedUntil = 0L
     //  · 📞 통화 감지: READ_PHONE_STATE 권한을 새로 요구하지 않고 AudioManager.getMode() 폴링
     //    (+ 이미 권한이 있으면 TelephonyManager.callState · AudioFocus LOSS_TRANSIENT/LOSS) 으로 판단한다
     //  · 통화 중이면 earphonePausedByCall=true → Deepgram.cancel() · TTS 중지 · 워치독 재시도 금지
@@ -446,6 +448,8 @@ class MainActivity : Activity() {
         /** v237 📞 통화 감지 폴링 간격 · 통화가 끝난 뒤 자동 재개까지의 안정화 시간 */
         const val EARPHONE_CALL_POLL_MS = 500L
         const val EARPHONE_CALL_RESUME_SETTLE_MS = 600L
+        /** v241 🎧 이어폰 마이크(SCO)가 3초 동안 무음이면 이 시간 동안 폰 본체 마이크로 자동 전환 */
+        const val SCO_FALLBACK_MS = 120_000L
         /** v230: 이어폰 모드 문장 끝 대기 최대값 */
         const val EARPHONE_MAX_SILENCE_MS = 2500L
         const val BT_SETTLE_MS = 220L
@@ -2292,8 +2296,8 @@ class MainActivity : Activity() {
             REQ_YT_CAPTURE -> {
                 // v232 🎧 유튜브 학습 내부 오디오 캡처 — 동의하면 mediaProjection 포그라운드 서비스 시작
                 if (resultCode == RESULT_OK && data != null) {
-                    val ok = YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)
-                    if (!ok) dispatchYtAudioEvent("error", "")
+                    // v241: 시작 실패를 원인 코드로 알리고, Android 12+ FGS 시작 제한이면 한 번 더 시도한다
+                    startYtCaptureService(resultCode, data, 1)
                 } else {
                     Log.i(TAG, "v232 MediaProjection 동의 취소 — 캡처 권한 거절")
                     dispatchYtAudioEvent("denied", "")
@@ -4036,7 +4040,8 @@ class MainActivity : Activity() {
                 earCallStableSince = 0L
                 if (on) startEarphoneCallWatch() else stopEarphoneCallWatch()
                 // v232 🎧 이어폰 모드는 SCO 를 아예 쓰지 않는다 — 혹시 남아 있는 SCO 라우팅을 즉시 풀어 A2DP 스테레오로 되돌린다
-                if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                // v241: 🎧 이어폰 마이크로 듣기(테스트)가 켜져 있는 동안에는 듣던 SCO 라우팅을 끊지 않는다 (설정을 바꿀 때마다 듣기가 끊기던 문제)
+                if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
@@ -4110,6 +4115,7 @@ class MainActivity : Activity() {
         fun setEarphoneBtMic(on: Boolean): Boolean {
             return try {
                 earphoneBtMicTest = on
+                if (on) scoBlockedUntil = 0L          // v241: 다시 켜면 이어폰 마이크(SCO)부터 다시 시도
                 try { deepgramSpeech?.setEarphoneBtMicTest(on) } catch (t: Throwable) { }
                 if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 Log.i(TAG, "setEarphoneBtMicTest on=$on")
@@ -4150,12 +4156,13 @@ class MainActivity : Activity() {
                         }
                     } catch (t: Throwable) {
                         Log.w(TAG, "v232 캡처 시작 처리 실패: ${t.message}")
-                        dispatchYtAudioEvent("error", "")
+                        dispatchYtAudioEvent("error", "act-exc:" + t.javaClass.simpleName)
                     }
                 }
                 "asking"
             } catch (t: Throwable) {
                 Log.w(TAG, "startYtAudioCapture 실패: ${t.message}")
+                dispatchYtAudioEvent("error", "act-exc:" + t.javaClass.simpleName)
                 "error"
             }
         }
@@ -5801,6 +5808,15 @@ class MainActivity : Activity() {
                 emit("ambientLevel", "db" to db)
             }
 
+            // v241 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
+            override fun onScoSilent() {
+                if (gen != srGeneration) return
+                scoBlockedUntil = SystemClock.uptimeMillis() + SCO_FALLBACK_MS
+                Log.w(TAG, "v241 이어폰 마이크(SCO) 무음 감지 → 폰 본체 마이크로 자동 전환 (코드 S2)")
+                try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                emit("scoFallback", "code" to "S2")
+            }
+
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
                 // v180 규칙 그대로: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
@@ -6339,7 +6355,12 @@ class MainActivity : Activity() {
         try {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             val mode = try { am?.mode ?: AudioManager.MODE_NORMAL } catch (t: Throwable) { AudioManager.MODE_NORMAL }
-            if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE) return true
+            /* v241 🐛 이어폰 마이크로 듣기(테스트)를 켜면 acquireBluetoothMic 이 SCO 링크를 열려고 직접 MODE_IN_COMMUNICATION 을 건다.
+               v237 통화 감시가 그걸 통화로 오인해 500ms 만에 pauseEarphoneForCall → 듣기가 영영 멈추던 버그
+               → 우리가 건 통신 모드(btSessionActive + 통신 장치가 이어폰)은 통화가 아니다 */
+            val ownSco = btSessionActive && am != null && isBluetoothCommOpen(am)
+            if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE) return true
+            if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownSco) return true
         } catch (t: Throwable) { }
         // READ_PHONE_STATE 가 이미 허용된 기기에서만 TelephonyManager.callState 도 참고한다 (새로 요구하지 않는다)
         try {
@@ -6568,8 +6589,32 @@ class MainActivity : Activity() {
             startActivityForResult(mpm.createScreenCaptureIntent(), REQ_YT_CAPTURE)
         } catch (t: Throwable) {
             Log.w(TAG, "v232 MediaProjection 동의 화면 열기 실패: ${t.message}")
-            dispatchYtAudioEvent("error", "")
+            dispatchYtAudioEvent("error", "consent-exc:" + t.javaClass.simpleName)
         }
+    }
+
+    /**
+     * v241 🎧 캡처 포그라운드 서비스 시작 + 실패 코드 보고
+     *  · Android 12+ 에서는 onActivityResult 직후 시작이 백그라운드 제한에 걸릴 수 있다(ForegroundServiceStartNotAllowedException)
+     *    → 180ms 뒤(액티비티가 다시 앞에 온 뒤) 한 번 더 시도한다
+     *  · 그래도 실패하면 원인 코드(svc-start:…)를 JS 로 보내 상태 배지에 「· E8」로 보인다
+     */
+    private fun startYtCaptureService(resultCode: Int, data: Intent, attempt: Int) {
+        val ok = YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)
+        if (ok) return
+        val code = YoutubeAudioCaptureService.lastStartCode.ifBlank { "svc-start" }
+        Log.w(TAG, "v241 YoutubeAudioCaptureService.start 실패 코드=$code (시도 $attempt)")
+        if (code.contains("NotAllowed") && attempt < 2) {
+            ui.postDelayed({
+                try {
+                    startYtCaptureService(resultCode, data, attempt + 1)
+                } catch (t: Throwable) {
+                    dispatchYtAudioEvent("error", "svc-start:" + t.javaClass.simpleName)
+                }
+            }, 180L)
+            return
+        }
+        dispatchYtAudioEvent("error", code)
     }
 
     private fun hasMic(): Boolean =
@@ -7752,6 +7797,13 @@ class MainActivity : Activity() {
         if (earphoneMode && earphoneBtMicTest) {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (am == null) return false
+            /* v241: 방금 SCO 가 무음이라 자동 폴백된 직후(SCO_FALLBACK_MS)에는 폰 본체 마이크로 듣는다 (코드 S2) */
+            if (scoBlockedNow()) {
+                WhisperSpeech.bluetoothMic = false
+                try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                return false
+            }
             if (!bluetoothEnabled()) {                 // 폰 블루투스가 꺼져 있으면 이어폰이 없다
                 WhisperSpeech.bluetoothMic = false
                 return false
@@ -7768,10 +7820,10 @@ class MainActivity : Activity() {
                         try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                         return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
                     }
-                    val dev = am.availableCommunicationDevices.firstOrNull {
-                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                    }
+                    /* v241: SCO 를 먼저 고른다 — BLE_HEADSET(LE Audio)이 함께 보여도 실제 통화 라우팅은 SCO 로 열리는 이어폰이 많다 */
+                    val commDevs = am.availableCommunicationDevices
+                    val dev = commDevs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                        ?: commDevs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET }
                     if (dev == null) {                 // 연결된 이어폰이 없다 → 폰 본체 마이크로
                         WhisperSpeech.bluetoothMic = false
                         btSessionActive = false
@@ -7779,10 +7831,16 @@ class MainActivity : Activity() {
                     }
                     am.mode = AudioManager.MODE_IN_COMMUNICATION
                     val ok = am.setCommunicationDevice(dev)
-                    btSessionActive = true
+                    btSessionActive = ok
                     WhisperSpeech.bluetoothMic = ok
                     try { deepgramSpeech?.setEarphoneBtMic(ok) } catch (t: Throwable) { }
                     btColdStart = ok                 // v143: 이번에 새로 켰으면 SCO 링크를 기다린다
+                    if (!ok) {
+                        // v241: 라우팅 실패(코드 S1) — 이번 턴은 폰 본체 마이크로 듣는다
+                        try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
+                        Log.w(TAG, "이어폰 마이크 켜기 실패(코드 S1): ${dev.productName} set=false")
+                        return false
+                    }
                     Log.i(TAG, "이어폰 마이크 켬(테스트): ${dev.productName} set=$ok")
                     return ok
                 }
@@ -7822,6 +7880,8 @@ class MainActivity : Activity() {
         try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
         return false
     }
+
+    private fun scoBlockedNow(): Boolean = scoBlockedUntil > SystemClock.uptimeMillis()
 
     /**
      * v143: 지금 오디오가 이어폰 통화(SCO·BLE) 링크로 열려 있는지.

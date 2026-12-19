@@ -8,7 +8,7 @@
   · 버그 수정: 영상 언어(src)를 startYtAudioCapture 로 정확히 전달 · Whisper 빈 값/타임아웃/오류에도 상태 해제
   · v236 추가: 개인 Gemini API 키가 있으면 16kHz mono PCM → WAV base64 → Gemini 2.5 Flash generateContent(inlineData audio/wav)로
     원문 + 핵심 단어 뜻(4~8개) + 전체 번역을 1회 호출로 받고, 키가 없거나 실패하면 오프라인 WhisperEngine 폴백(0원)
-  · versionCode 240 / versionName 1.0.40 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
+  · versionCode 241 / versionName 1.0.41 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v236_yt_study_redesign.py [index.html 경로]
 """
@@ -123,19 +123,19 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
-check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
-check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
-check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
-check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
-      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
+check('gradle versionCode 241', vc is not None and int(vc.group(1)) == 241, vc.group(1) if vc else '')
+check('gradle versionName 1.0.41', vn is not None and vn.group(1) == '1.0.41', vn.group(1) if vn else '')
+check('푸터 1.0.41', '<div class="footver">June bee Version 1.0.41</div>' in html)
+check('여행비서 버전 표기 1.0.41', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.41<', html) is not None)
+check('appVersion 7개 국어 = 1.0.41 · 1.0.41 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.41'[^}]*es:'June bee Version 1\.0\.41'\}", html) is not None
+      and html.count('1.0.41') == 9, str(html.count('1.0.41')))
 cards = re.findall(r'✨ June bee v236 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v236 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v236 공지가 v235 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v236 ') < html.find('✨ June bee v235 ')
       and html.count('✨ June bee v236 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v240 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v241 " % lg) in html for lg in LANGS))
 check('v236 공지 한국어 — 유튜브 학습 전면 개편 · 추천 학습 영상 · AI 마이크 · URL · 이어보기 · 번역 중 · 영상 언어 → 번역 언어 · Gemini 2.5 Flash',
       len(cards) == 7 and all(k in cards[0] for k in ['유튜브 학습', '추천 학습 영상', 'AI 마이크', 'URL', '이어보기', '번역 중', '영상 언어', '번역 언어', 'Gemini 2.5 Flash']),
       (cards[0][:80] if cards else ''))
@@ -354,6 +354,7 @@ for extra in ['v223YtTrOn', 'v223YtTrOff', 'v223YtLoadBtn', 'v223YtSearchBtn', '
 pieces = [cut('  var V223_YT = {', '\n  };', html) + '\n  };']
 for ln in ['  var V223_LS_YT_NOTES = ', '  var V223_LS_YT_TR = ', '  var V223_YT_MAX_NOTES = ',
            '  var V232_YT_FOLD = ', '  var V232_LS_AUTORESUME = ', '  var V232_YT_CAP = ',
+           '  var V232_YT_SPK = ', '  var V232_YT_CAP_START_TIMEOUT_MS = ',
            '  var V232_AUTORESUME_STEPS = ', '  var V236_LS_SRCLANG = ', '  var V236_LS_TOLANG = ',
            '  var V236_YT_LANG_ALL = null;', '  var V236_YT_BUF_TIMEOUT_MS = ', '  var v236YtVoiceRecog = null',
            '  var V225_YT_SEARCH = {', '  var v225YtSeq = 0;', '  var V223_YT_WORKER = ']:
@@ -372,7 +373,9 @@ for fn in ['v223YtLsGet', 'v223YtLsSet', 'v223YtTrOn', 'v223YtPaintTrBtn', 'v223
            'v232YtNormalizeSecs', 'v232YtAutoResumeSecs', 'v232YtAutoResumeOn', 'v232YtCapStatusPaint', 'v232YtCapStatusSet', 'v232YtPaintTexts',
            'v232YtCancelResume', 'v232YtArmResume', 'v232YtAutoResumeSet', 'v232YtAutoResumeToggle',
            'v232YtCapStart', 'v232YtCapStop', 'v232YtCapToggle', 'v232YtAudioEvent',
-           'v232YtPauseNow', 'v232YtHandleSentence', 'v232YtSentenceFail',
+           'v232YtPauseNow', 'v232YtHandleSentence', 'v232YtSentenceFail', 'v232YtErrCode',
+           'v232YtSpkSR', 'v232YtSpkLangTag', 'v232YtSpkPlaying', 'v232YtSpkAbortRecog', 'v232YtSpkStopTimer',
+           'v232YtSpkKick', 'v232YtSpkStart', 'v232YtSpkStop', 'v232YtSpkToggle', 'v232YtSpkListen', 'v232YtSpkCommit',
            'v225YtResultsHtml', 'v225YtResultsPaint', 'v225YtSearchRun', 'v225YtResultsClick']:
     src = func_src(html, fn)
     if not src:
