@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v244 harness</title>
+<style>html,body{margin:0;padding:0;background:#222}iframe#f{width:360px;height:1500px;border:0;display:block;background:#fff}</style></head>
+<body><iframe id="f" src="index.html?v=244"></iframe>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  function ready(){
+    try{
+      var w = f.contentWindow, d = w.document;
+      if(!(w.jb215 && w.jb214IconSort)){ setTimeout(ready, 250); return; }
+      var h = {};
+      h.ai = function(){ var m=d.getElementById('aiModal'); if(m) m.hidden=false; try{ w.openAiModal && w.openAiModal(); }catch(e){} };
+      h.rects = function(){
+        var ids = ['v214IconGrid','v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn','aiSosBtn','v210HubMore','aiTripRow3'];
+        var out = {};
+        ids.forEach(function(id){ var e=d.getElementById(id); if(!e) return; var r=e.getBoundingClientRect(); out[id]=[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; });
+        return out;
+      };
+      h.state = function(){
+        var g = d.getElementById('v214IconGrid');
+        return { order: w.jb214IconSort.order(), cols: w.getComputedStyle(g).gridTemplateColumns,
+          row3Parent: (d.getElementById('aiTripRow3').parentNode||{}).id,
+          row3Display: w.getComputedStyle(d.getElementById('aiTripRow3')).display,
+          hubOrderVar: d.getElementById('v210HubBtn').style.getPropertyValue('--v244o'),
+          sosGridColumn: w.getComputedStyle(d.getElementById('aiSosBtn')).gridColumn,
+          sosOrder: w.getComputedStyle(d.getElementById('aiSosBtn')).order,
+          docW: d.documentElement.scrollWidth, winW: w.innerWidth,
+          cells: Array.prototype.map.call(d.querySelectorAll('#v214IconGrid .v214cell'), function(e){ return e.id; })
+        };
+      };
+      function ev(el, type, x, y){
+        var o = { bubbles:true, cancelable:true, composed:true, pointerId:1, pointerType:'touch', isPrimary:true, button:0, buttons:1, clientX:x, clientY:y };
+        try{ el.dispatchEvent(new w.PointerEvent(type, o)); }catch(e){ }
+      }
+      h.press = function(id){ var e=d.getElementById(id), r=e.getBoundingClientRect(); ev(e.querySelector('button,span')||e, 'pointerdown', r.left+r.width/2, r.top+r.height/2); return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)]; };
+      h.move = function(x,y){ ev(d.body, 'pointermove', x, y); };
+      h.up = function(x,y){ ev(d.body, 'pointerup', x, y); };
+      h.dragTo = function(fromId, toId){
+        var a = h.press(fromId);
+        var t = d.getElementById(toId).getBoundingClientRect();
+        var tx = t.left + t.width/2, ty = t.top + t.height/2;
+        return { a:a, t:[Math.round(tx), Math.round(ty)] };
+      };
+      h.click = function(id){ var e=d.getElementById(id); if(e) e.click(); };
+      h.fanOn = function(){ var r=d.getElementById('v215Fan'); return r && r.classList.contains('show'); };
+      h.hubMore = function(){ var e=d.getElementById('v210HubMore'); var r=e.getBoundingClientRect(); var cs=w.getComputedStyle(e); return {display:cs.display, x:Math.round(r.left), y:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height), open: d.getElementById('aiTripRow3').classList.contains('open')}; };
+      w.__h244 = h;
+      document.title = 'v244 harness ready';
+    }catch(e){ setTimeout(ready, 300); }
+  }
+  ready();
+})();
+</script>
+</body></html>
