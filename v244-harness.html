@@ -2,6 +2,8 @@
 <html><head><meta charset="utf-8"><title>v244 harness</title>
 <style>html,body{margin:0;padding:0;background:#222}iframe#f{width:360px;height:1500px;border:0;display:block;background:#fff}</style></head>
 <body><iframe id="f" src="index.html?v=244"></iframe>
+<button id="run" onclick="document.getElementById('f').contentWindow.__h244.runDragTest()">run drag test</button>
+<pre id="out" style="color:#fff;white-space:pre-wrap"></pre>
 <script>
 (function(){
   var f = document.getElementById('f');
@@ -45,6 +47,44 @@
       h.click = function(id){ var e=d.getElementById(id); if(e) e.click(); };
       h.fanOn = function(){ var r=d.getElementById('v215Fan'); return r && r.classList.contains('show'); };
       h.hubMore = function(){ var e=d.getElementById('v210HubMore'); var r=e.getBoundingClientRect(); var cs=w.getComputedStyle(e); return {display:cs.display, x:Math.round(r.left), y:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height), open: d.getElementById('aiTripRow3').classList.contains('open')}; };
+      /* v244: 실제 크롬에서 롱프레스 드래그를 돌려 보는 버튼 — harness 자신이 누른 버튼으로 실행한다 */
+      function ev(el, type, x, y){
+        var o = { bubbles:true, cancelable:true, composed:true, pointerId:1, pointerType:'touch', isPrimary:true, button:0, buttons:1, clientX:x, clientY:y };
+        try{ el.dispatchEvent(new w.PointerEvent(type, o)); }catch(e){ }
+      }
+      h.runDragTest = function(){
+        var out = { steps: [] };
+        var log = function(){ out.steps.push(Array.prototype.slice.call(arguments).join(' ')); };
+        var rest = d.getElementById('v205RestFolder');
+        var r = rest.getBoundingClientRect();
+        var sx = r.left + r.width/2, sy = r.top + 30;
+        ev(rest.querySelector('button') || rest, 'pointerdown', sx, sy);
+        log('pointerdown rest', Math.round(sx), Math.round(sy));
+        setTimeout(function(){
+          out.fanOnAfterHold = h.fanOn();
+          out.dragActiveOnFan = !!w.__v214DragActive;
+          var target = d.getElementById('v210TransitBtn').getBoundingClientRect();
+          var tx = target.left + target.width/2, ty = target.top + target.height/2;
+          ev(d.body, 'pointermove', tx, ty);
+          log('moved to transit', Math.round(tx), Math.round(ty));
+          setTimeout(function(){
+            out.fanOnAfterMove = h.fanOn();
+            out.dragActive = !!w.__v214DragActive;
+            var restNow = d.getElementById('v205RestFolder').getBoundingClientRect();
+            out.restRectAfterMove = [Math.round(restNow.left), Math.round(restNow.top)];
+            ev(d.body, 'pointerup', tx, ty);
+            setTimeout(function(){
+              out.dragActiveAfterUp = !!w.__v214DragActive;
+              out.order = w.jb214IconSort.order();
+              out.saved = w.localStorage.getItem('jb_v214_icon_order_v1');
+              out.restRectFinal = (function(){ var q = d.getElementById('v205RestFolder').getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width)]; })();
+              var pre = document.getElementById('out'); pre.textContent = JSON.stringify(out, null, 1);
+              document.title = 'v244 drag test done';
+            }, 400);
+          }, 120);
+        }, 480);
+        return 'started';
+      };
       w.__h244 = h;
       document.title = 'v244 harness ready';
     }catch(e){ setTimeout(ready, 300); }
