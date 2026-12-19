@@ -160,9 +160,10 @@ check('useBluetoothInput — s.earphone && earBtMicTestOn 아닐 때 false · �
       and ub.count('return false') >= 2)
 op = kt_fun(DG_KT, 'openRecord')
 run = kt_fun(DG_KT, 'runSession')
-check('openRecord(btInput, s) — AudioRecord 생성 도우미 · 실패 이유 lastRecordError(audio_record/record_not_initialized) · runSession 이 var rec: AudioRecord = openRecord(btInput, s) 로 씀',
-      'private fun openRecord(btInput: Boolean, s: Session): AudioRecord?' in DG_KT
-      and 'if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION' in op
+check('openRecord(btInput, s) — AudioRecord 생성 도우미 · 실패 이유 lastRecordError(audio_record/record_not_initialized) · runSession 이 var rec: AudioRecord = openRecord(btInput, s) 로 씀 (v242: source 인자 추가)',
+      'private fun openRecord(btInput: Boolean, s: Session, source: Int = 0): AudioRecord?' in DG_KT
+      and 'btInput || s.earphone || s.noiseGate -> MediaRecorder.AudioSource.VOICE_COMMUNICATION' in op
+      and 'source > 0 -> source' in op
       and 'var rec: AudioRecord = openRecord(btInput, s)' in run
       and 'record_not_initialized' in op and 'lastRecordError' in DG_KT)
 check('NoiseSuppressor/AEC — 블루투스 이어폰 마이크(SCO) 입력에는 걸지 않는다: if ((s.earphone || s.noiseGate) && !btInput) enableAudioEffects(rec, s)',
@@ -174,11 +175,12 @@ check('게이트·증폭 — btInput 이면 게이트 OFF(raw PCM)·증폭 최�
       and 'private const val SCO_GAIN_MIN = 2.4f' in DG_KT
       and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
       and 'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT)
-check('3초 무음 감시 — BT_SILENCE_CHECK_MS 3_000 · scoHeard(db > -78) · elapsedMs >= BT_SILENCE_CHECK_MS 에서 callback.onScoSilent()',
+check('3초 무음 감시 — BT_SILENCE_CHECK_MS 3_000 · scoHeard(db > SCO_HEARD_DB) · v242 벽시계(scoWallClockTick · wall >= BT_SILENCE_CHECK_MS) 에서 callback.onScoSilent()',
       'private const val BT_SILENCE_CHECK_MS = 3_000L' in DG_KT
       and 'var scoHeard = false' in DG_KT and 'var scoChecked = !btInput' in DG_KT
-      and 'if (!scoChecked && elapsedMs >= BT_SILENCE_CHECK_MS) {' in DG_KT
-      and 'if (db > -78.0) scoHeard = true' in DG_KT
+      and 'if (btInput && db > SCO_HEARD_DB) scoHeard = true' in DG_KT
+      and 'scoWallClockTick()' in DG_KT
+      and 'if (wall >= BT_SILENCE_CHECK_MS) {' in DG_KT
       and 'callback.onScoSilent()' in DG_KT)
 check('같은 세션에서 폰 마이크로 갈아끼움 — openRecord(false, s) → rec.stop() · closeRecorder(rec) · rec = phoneRec · record = phoneRec · startRecording · forceRaw = true (게이트 건너뛰고 실제 PCM)',
       'val phoneRec = openRecord(false, s)' in DG_KT

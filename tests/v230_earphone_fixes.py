@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 241 / versionName 1.0.41 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 242 / versionName 1.0.42 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 241', vc is not None and int(vc.group(1)) == 241, vc.group(1) if vc else '')
-check('gradle versionName 1.0.41', vn is not None and vn.group(1) == '1.0.41', vn.group(1) if vn else '')
-check('푸터 1.0.41', '<div class="footver">June bee Version 1.0.41</div>' in html)
-check('여행비서 버전 표기 1.0.41', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.41<', html) is not None)
-check('appVersion 7개 국어 = 1.0.41', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.41'[^}]*es:'June bee Version 1\.0\.41'\}", html) is not None)
-check('1.0.41 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.41') == 9, str(html.count('1.0.41')))
+check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
+check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
+check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
+check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
+check('appVersion 7개 국어 = 1.0.42', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None)
+check('1.0.42 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.42') == 9, str(html.count('1.0.42')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -267,7 +267,7 @@ check('DeepgramSpeech.kt — v235 useBluetoothInput 은 어떤 모드든 false (
 check('DeepgramSpeech.kt — runSession: btInput 이면 SCO 대기 · VOICE_COMMUNICATION 소스 · preferBluetoothInput · applyBluetoothGain 적용',
       'val btInput = useBluetoothInput(s)' in DG_KT
       and 'if (btInput) waitForBluetoothLink(s)' in DG_KT
-      and 'if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION' in DG_KT
+      and 'btInput || s.earphone || s.noiseGate -> MediaRecorder.AudioSource.VOICE_COMMUNICATION' in DG_KT
       and 'if (btInput) preferBluetoothInput(rec)' in DG_KT
       and 'val btTuned = btInput' in DG_KT)
 check('MainActivity.kt — v232 이어폰 모드 TTS: SCO 대기 없이 바로 doSpeak/doSpeakStereo · setEarphoneMode 진입 시 남은 SCO 해제',

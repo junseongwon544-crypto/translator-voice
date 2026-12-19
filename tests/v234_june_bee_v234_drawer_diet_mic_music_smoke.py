@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 241', vc is not None and int(vc.group(1)) == 241, vc.group(1) if vc else '')
-check('gradle versionName 1.0.41', vn is not None and vn.group(1) == '1.0.41', vn.group(1) if vn else '')
-check('푸터 1.0.41', '<div class="footver">June bee Version 1.0.41</div>' in html)
-check('여행비서 버전 표기 1.0.41', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.41<', html) is not None)
-check('appVersion 7개 국어 = 1.0.41 · 1.0.41 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.41'[^}]*es:'June bee Version 1\.0\.41'\}", html) is not None
-      and html.count('1.0.41') == 9, str(html.count('1.0.41')))
+check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
+check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
+check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
+check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
+check('appVersion 7개 국어 = 1.0.42 · 1.0.42 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None
+      and html.count('1.0.42') == 9, str(html.count('1.0.42')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -203,8 +203,9 @@ check('맨 위 줄 — 🐝 June bee 로고 · 🚕 택시 · 🐝 PRO · ⚙️
       and 'id="v234TopPro"' in brand and '#v178FloatBtn:not([hidden]) + #v234TopPro{display:none}' in html
       and 'class="jbtag v234moved"' in brand and 'id="v184WidgetBtn"' in brand and 'class="jbwidget v234moved"' in brand
       and 'id="topNoticeBtn"' in brand and 'class="jbnotice v234moved"' in brand and 'id="jbTail"' in brand and 'jbtail v234moved' in brand)
-check('둘째 줄 — 📥 오프라인팩(#proBtn) · 🗺️ 지도 · 🌙 다크 · 🤖 말 보정 4개만 (🌐 언어·📖 설명서는 v234moved)',
-      all(x in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"', 'id="aiCleanChip"'])
+check('둘째 줄 — 📥 오프라인팩(#proBtn) · 🗺️ 지도 · 🌙 다크 3개만 (v242: 🤖 말 보정 칩 제거 · 🌐 언어·📖 설명서는 v234moved)',
+      all(x in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"'])
+      and 'id="aiCleanChip"' not in topacts
       and 'id="setBtn"' not in topacts
       and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts)
 check('📣 읽어주기 — 글씨 빼고 아이콘만 (paintAutoRead → 📣 · aria-label/title v222ReadOn/Off)',

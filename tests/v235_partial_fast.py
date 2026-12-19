@@ -89,7 +89,8 @@ check('DeepgramSpeech — 16kHz · 20ms(320샘플) 프레임 (요청한 40~60ms 
       re.search(r'private const val SAMPLE_RATE = 16000\b', DG_KT) is not None
       and re.search(r'private const val FRAME = 320\b', DG_KT) is not None)
 check('DeepgramSpeech — 읽는 즉시 linear16 바이너리로 send (모아 두지 않는다)',
-      'val n = try {\n                    rec.read(shorts, 0, FRAME)' in DG_KT
+      'val n = try {' in DG_KT
+      and 'rec.read(shorts, 0, FRAME)' in DG_KT
       and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT)
 check('DeepgramSpeech — 소켓이 열려 있으면 큐에 넣지 않고 그 자리에서 ws.send',
       'if (st.socketOpen && ws != null && st.pending.isEmpty()) {' in DG_KT

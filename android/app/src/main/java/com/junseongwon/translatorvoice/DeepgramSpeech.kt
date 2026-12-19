@@ -9,6 +9,7 @@ import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -76,6 +77,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onAmbient(db: Double) {}
         /** v241 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어옴 — 폰 본체 마이크로 바꾸고 화면에 알린다 (기본 구현은 아무 일도 안 함) */
         fun onScoSilent() {}
+        /** v242 🎚️ 지금 마이크 소리(db) 실시간 — 약 10번/초, 이어폰 설정 시트의 dB 표시용 (기본 구현은 아무 일도 안 함) */
+        fun onLevelDb(db: Double) {}
     }
 
     companion object {
@@ -92,8 +95,16 @@ class DeepgramSpeech(private val context: Context) {
         private const val WARMUP_MS = 220L
         /** v135 규칙 그대로: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 */
         private const val BT_LINK_WAIT_MS = 600L
-        /** v241 🎧 이어폰 마이크(SCO) 무음 감시 — 이만큼 지나도 소리(db > -78)가 한 번도 안 들어오면 폰 본체 마이크로 전환 */
+        /** v241→v242 🎧 이어폰 마이크(SCO) 무음 감시 — 벽시계로 이만큼 지나도 소리(db > SCO_HEARD_DB)가 한 번도 안 들어오면 폰 본체 마이크로 전환 */
         private const val BT_SILENCE_CHECK_MS = 3_000L
+        /** v242: SCO 첫 소스(VOICE_COMMUNICATION)에서 이만큼 소리가 없으면 MIC 소스로 한 번 더 시도 */
+        private const val SCO_SOURCE_RETRY_MS = 1_200L
+        /** v242: SCO 입력에서 이보다 큰 소리가 들어오면 '들렸다'로 본다 (0-무음은 -90dB) */
+        private const val SCO_HEARD_DB = -70.0
+        /** v242: 화면 dB 표시(onLevelDb) 를 보내는 간격 — 약 10번/초 */
+        private const val LEVEL_EMIT_INTERVAL_MS = 100L
+        /** v242: SCO 입력은 논블로킹 read — 데이터가 없으면 이만큼 쉬었다 다시 읽는다 */
+        private const val SCO_READ_IDLE_MS = 10L
         /** v241: SCO 이어폰 마이크는 작게 들어오므로 최소 이만큼 증폭해서 쓴다 */
         private const val SCO_GAIN_MIN = 2.4f
         private const val NOISE_FLOOR_MAX_DB = -50.0
@@ -615,6 +626,14 @@ class DeepgramSpeech(private val context: Context) {
         }
         // v230: 이어폰 마이크면 SCO 링크가 실제로 열린 뒤에 녹음을 시작한다 (이어폰 모드 + 연결된 블루투스 이어폰 포함)
         val btInput = useBluetoothInput(s)
+        /* v242: SCO 입력 판정 로그 — 이어폰 모드 + 테스트 토글일 때 communicationDevice 가 정말 SCO/BLE 인지 확인 */
+        if (s.earphone && earBtMicTestOn) {
+            val amLog = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val commType = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) amLog?.communicationDevice?.type else null
+            } catch (t: Throwable) { null }
+            Log.i(TAG, "v242 이어폰 마이크 테스트: btInput=$btInput commDevType=$commType")
+        }
         if (btInput) waitForBluetoothLink(s)
         if (s.cancelled) {
             callback.onEnd()
@@ -639,6 +658,8 @@ class DeepgramSpeech(private val context: Context) {
             callback.onEnd()
             return
         }
+        /* v242 🎧 SCO 무음 감시 기준 시각 — 벽시계(uptimeMillis). 프레임이 아예 안 들어와도 1.2초·3초를 셀 수 있다 */
+        val scoStartWall = if (btInput) SystemClock.uptimeMillis() else 0L
 
         // ==== v204: 실시간 WebSocket 연결 — 오디오를 읽는 동안 핸드셰이크를 같이 진행한다 ====
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
@@ -732,24 +753,93 @@ class DeepgramSpeech(private val context: Context) {
         var speechNoiseCapDb = -90.0
         var readErrors = 0
         val shorts = ShortArray(FRAME)
-        /* v241 🎧 이어폰 마이크(SCO) 무음 감시 — 소리(db > -78)가 한 번이라도 들어왔는지 · 3초 뒤 한 번만 검사 */
+        /* v242 🎧 이어폰 마이크(SCO) 무음 감시 — 소리(db > SCO_HEARD_DB)가 한 번이라도 들어왔는지 · 벽시계로 1.2초·3초를 센다 */
         var scoHeard = false
         var scoChecked = !btInput
+        var scoRetried = !btInput
         var forceRaw = btInput
+        var lastLevelWall = 0L
+
+        /* v242 🎧 SCO 무음 감시(벽시계 기준) — 블루투스 SCO 입력은 기기에 따라 rec.read 가 영원히 멈추거나
+           n=0 만 돌려준다. 그래서 '읽은 프레임 시간(elapsedMs)' 대신 벽시계(uptimeMillis)로 잰다.
+             ① 1.2초 동안 소리가 없으면 → 같은 SCO 장치를 MIC 소스로 한 번 더 열어 본다 (삼성 일부 기기 대비)
+             ② 3초 동안 소리가 없으면 → 폰 본체 마이크로 갈아끼우고 계속 듣는다 (onScoSilent → 코드 S2)
+           SCO 세션은 논블로킹 read 라서 n=0 이 와도 이 검사가 매 바퀴 불린다. */
+        fun scoRetryWithMicSource() {
+            Log.w(TAG, "v242 이어폰 마이크(SCO) 1.2초 무음 — MIC 소스로 한 번 더 시도")
+            val alt = openRecord(true, s, MediaRecorder.AudioSource.MIC)
+            if (alt == null) {
+                Log.w(TAG, "v242 SCO MIC 소스 레코더 생성 실패 (${lastRecordError})")
+                return
+            }
+            preferBluetoothInput(alt)
+            try {
+                alt.startRecording()
+            } catch (t: Throwable) {
+                Log.w(TAG, "v242 SCO MIC 소스 시작 실패: ${t.message}")
+                closeRecorder(alt)
+                return
+            }
+            try { rec.stop() } catch (t: Throwable) { }
+            closeRecorder(rec)
+            rec = alt
+            record = alt
+            Log.i(TAG, "v242 SCO MIC 소스로 다시 시작")
+        }
+        fun scoFallbackToPhone() {
+            Log.w(TAG, "v242 이어폰 마이크(SCO) 3초 무음 — 폰 본체 마이크로 자동 전환")
+            // 순서 중요: onScoSilent() 가 MainActivity 에서 통신 장치를 먼저 풀고(MODE_NORMAL) → 그다음 폰 마이크를 연다
+            try { callback.onScoSilent() } catch (t: Throwable) { }
+            val phoneRec = openRecord(false, s)
+            if (phoneRec != null) {
+                try { rec.stop() } catch (t: Throwable) { }
+                closeRecorder(rec)
+                rec = phoneRec
+                record = phoneRec
+                try {
+                    phoneRec.startRecording()
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v242 폰 마이크 재시작 실패: ${t.message}")
+                }
+                forceRaw = true
+                Log.i(TAG, "v242 폰 본체 마이크로 전환 완료")
+            } else {
+                Log.w(TAG, "v242 폰 마이크 대체 레코더 생성 실패 (${lastRecordError})")
+            }
+        }
+        fun scoWallClockTick() {
+            if (!btInput || scoChecked) return
+            if (scoHeard) { scoChecked = true; return }
+            val wall = SystemClock.uptimeMillis() - scoStartWall
+            if (wall >= SCO_SOURCE_RETRY_MS && !scoRetried) {
+                scoRetried = true
+                scoRetryWithMicSource()
+            }
+            if (wall >= BT_SILENCE_CHECK_MS) {
+                scoChecked = true
+                scoFallbackToPhone()
+            }
+        }
 
         try {
             while (true) {
                 if (s.cancelled || s.allFailed()) break
                 val n = try {
-                    rec.read(shorts, 0, FRAME)
+                    // v242: SCO 세션은 논블로킹 read — 소리가 안 들어와도 read 가 영원히 멈추지 않아 아래 벽시계 감시가 돌 수 있다
+                    if (btInput) rec.read(shorts, 0, FRAME, AudioRecord.READ_NON_BLOCKING)
+                    else rec.read(shorts, 0, FRAME)
                 } catch (t: Throwable) {
                     -1
                 }
                 if (n <= 0) {
                     // v230: 한 스트림이 먼저 끝(endpointed)나도 듣기는 계속 — 모든 스트림이 끝났을 때만 나간다
                     if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) break
+                    // v242: 프레임이 안 들어와도 벽시계로 SCO 무음 감시 (1.2초 MIC 재시도 · 3초 폰 마이크 전환)
+                    scoWallClockTick()
+                    if (n == 0) { Thread.sleep(SCO_READ_IDLE_MS); continue }
                     readErrors++
-                    if (readErrors > 25) {
+                    // v242: SCO 는 3초 무음 감시가 기다릴 수 있게 read 오류를 넉넉히 (25 → 150)
+                    if (readErrors > (if (btInput) 150 else 25)) {
                         Log.w(TAG, "마이크 읽기 실패가 계속돼서 중단")
                         for (st in streams) streamFail(s, st, "audio-capture", "read_failed")
                         break
@@ -775,32 +865,16 @@ class DeepgramSpeech(private val context: Context) {
                 val db = frameDb(copy)
                 val bytes = pcm16Bytes(copy, n)
 
-                /* v241 🐛 이어폰 마이크(SCO)로 3초 동안 소리가 한 프레임도 안 들어옴 — 폰 본체 마이크로 바로 바꿔서 같은 스트림으로 계속 듣는다 */
-                if (!scoChecked && elapsedMs >= BT_SILENCE_CHECK_MS) {
-                    scoChecked = true
-                    if (scoHeard) {
-                        // 소리는 들어오고 있다 — 아무 일도 안 함
-                    } else {
-                        Log.w(TAG, "v241 이어폰 마이크(SCO) 3초 무음 — 폰 본체 마이크로 자동 전환")
-                        try { callback.onScoSilent() } catch (t: Throwable) { }
-                        val phoneRec = openRecord(false, s)
-                        if (phoneRec != null) {
-                            try { rec.stop() } catch (t: Throwable) { }
-                            closeRecorder(rec)
-                            rec = phoneRec
-                            record = phoneRec
-                            try {
-                                phoneRec.startRecording()
-                            } catch (t: Throwable) {
-                                Log.w(TAG, "v241 폰 마이크 재시작 실패: ${t.message}")
-                            }
-                            forceRaw = true
-                        } else {
-                            Log.w(TAG, "v241 폰 마이크 대체 레코더 생성 실패 (${lastRecordError})")
-                        }
-                    }
+                /* v242: 소리가 들어왔는지 — SCO 가 실제로 소리를 보내는지 판정 (0-무음은 -90dB) */
+                if (btInput && db > SCO_HEARD_DB) scoHeard = true
+                /* v242 🎚️ 지금 마이크 소리(db) — 약 10번/초 화면(이어폰 설정 시트)에 보낸다 */
+                val nowWall = SystemClock.uptimeMillis()
+                if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {
+                    lastLevelWall = nowWall
+                    try { callback.onLevelDb(db) } catch (t: Throwable) { }
                 }
-                if (db > -78.0) scoHeard = true
+                /* v242: 프레임이 들어오는 중에도 벽시계 SCO 무음 감시 (소리가 아주 작아 scoHeard 가 안 될 수 있다) */
+                scoWallClockTick()
 
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
                 // ★ v232: 🎧 소프트웨어 0-무음 게이트 비활성화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다
@@ -1236,10 +1310,11 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var lastRecordError: String = ""
 
     /**
-     * v241: AudioRecord 생성 — btInput 이면 SCO 입력(VOICE_COMMUNICATION + 선호 장치), 아니면 폰 본체 마이크.
+     * v241→v242: AudioRecord 생성 — btInput 이면 SCO 입력(VOICE_COMMUNICATION + 선호 장치), 아니면 폰 본체 마이크.
      *  실패하면 null + lastRecordError. (이어폰 마이크가 무음일 때 폰 마이크로 갈아끼우는 데에도 쓴다)
+     *  source > 0 이면 그 소스로 만든다 (v242: SCO MIC 소스 재시도 = MediaRecorder.AudioSource.MIC)
      */
-    private fun openRecord(btInput: Boolean, s: Session): AudioRecord? {
+    private fun openRecord(btInput: Boolean, s: Session, source: Int = 0): AudioRecord? {
         lastRecordError = ""
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE,
@@ -1252,8 +1327,12 @@ class DeepgramSpeech(private val context: Context) {
             AudioRecord(
                 // v221: 이어폰 모드·고소음 억제 — 통화용 마이크 소스(VOICE_COMMUNICATION)로 주변 소음·에코를 줄인다
                 // v230: 블루투스 이어폰 마이크(SCO·BLE)로 듣는 중이면 VOICE_COMMUNICATION 을 강제한다
-                if (btInput || s.earphone || s.noiseGate) MediaRecorder.AudioSource.VOICE_COMMUNICATION
-                else MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                // v242: source > 0 이면 그 소스로 (SCO 소리 없음 → MIC 소스 재시도)
+                when {
+                    source > 0 -> source
+                    btInput || s.earphone || s.noiseGate -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                    else -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+                },
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,

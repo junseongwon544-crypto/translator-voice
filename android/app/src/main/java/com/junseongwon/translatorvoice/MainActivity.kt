@@ -5808,11 +5808,19 @@ class MainActivity : Activity() {
                 emit("ambientLevel", "db" to db)
             }
 
-            // v241 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
+            // v242 🎚️ 지금 마이크 소리(db) 실시간 — 이어폰 설정 시트의 dB 표시 (micLevelDb 이벤트 · 약 10번/초)
+            override fun onLevelDb(db: Double) {
+                if (gen != srGeneration) return
+                emit("micLevelDb", "db" to db)
+            }
+
+            // v241→v242 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
+            //   Deepgram 워커 스레드에서 불리며, releaseBluetoothMic(force=true) 가 통신 장치 해제·MODE_NORMAL 을 먼저 한다
+            //   → 그다음 DeepgramSpeech 가 폰 마이크 AudioRecord 를 열어 같은 스트림으로 계속 듣는다
             override fun onScoSilent() {
                 if (gen != srGeneration) return
                 scoBlockedUntil = SystemClock.uptimeMillis() + SCO_FALLBACK_MS
-                Log.w(TAG, "v241 이어폰 마이크(SCO) 무음 감지 → 폰 본체 마이크로 자동 전환 (코드 S2)")
+                Log.w(TAG, "v242 이어폰 마이크(SCO) 무음 감지 → 폰 본체 마이크로 자동 전환 (코드 S2)")
                 try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
                 emit("scoFallback", "code" to "S2")
             }

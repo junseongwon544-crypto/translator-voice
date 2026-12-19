@@ -2,7 +2,7 @@
 """v239 검사 — 🎚️ 이어폰 감도 프리셋(🎧 일반 · 👖 주머니 · 📢 시끄러운 곳 · 🔄 자동) + 🎧 이어폰 마이크로 듣기 (테스트)
 
  ① 버전 · 공지 · i18n · esprima · assets
-    - versionCode 241 / versionName 1.0.41 · 푸터·여행비서·appVersion 7개 국어 · 1.0.41 정확히 9군데
+    - versionCode 242 / versionName 1.0.42 · 푸터·여행비서·appVersion 7개 국어 · 1.0.42 정확히 9군데
     - v239 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v238 카드보다 앞) · 한국어에 감도 모드·일반·주머니·시끄러운 곳·자동·이어폰 마이크로 듣기
     - v239 i18n 키 23개 × 7개 국어(비한국어 한글 0)
     - v237 테스트 튜닝 제목 그대로 (🎛️ 테스트 튜닝 (출시 전 제거용) · 슬라이더 그대로)
@@ -127,20 +127,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 241', vc is not None and int(vc.group(1)) == 241, vc.group(1) if vc else '')
-check('gradle versionName 1.0.41', vn is not None and vn.group(1) == '1.0.41', vn.group(1) if vn else '')
-check('푸터 1.0.41', '<div class="footver">June bee Version 1.0.41</div>' in html)
-check('여행비서 버전 표기 1.0.41', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.41<', html) is not None)
-check('appVersion 7개 국어 = 1.0.41 · 1.0.41 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.41'[^}]*es:'June bee Version 1\.0\.41'\}", html) is not None
-      and html.count('1.0.41') == 9, str(html.count('1.0.41')))
+check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
+check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
+check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
+check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
+check('appVersion 7개 국어 = 1.0.42 · 1.0.42 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None
+      and html.count('1.0.42') == 9, str(html.count('1.0.42')))
 cards = re.findall(r'✨ June bee v239 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v239 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v239 공지가 각 언어 맨 위(v238 카드보다 앞) · 7개 국어',
       html.find('✨ June bee v239 ') < html.find('✨ June bee v238 ')
       and html.count('✨ June bee v239 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v241 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v242 " % lg) in html for lg in LANGS))
 check('v239 공지 한국어 — 감도 모드 · 일반 · 주머니 · 시끄러운 곳 · 자동 · 이어폰 마이크로 듣기',
       len(cards) == 7 and all(k in cards[0] for k in ['감도 모드', '일반 모드', '주머니 모드', '시끄러운 곳', '자동', '이어폰 마이크로 듣기', 'SCO']),
       (cards[0][:90] if cards else ''))
@@ -243,9 +243,9 @@ print('\n[③ index.html JS — 프리셋 · 자동 · 이어폰 마이크로 �
 check("localStorage 키 — V239_LS_EAR_PRESET 'jb239_ear_preset_v1' · V239_LS_EAR_BTMIC 'jb239_ear_btmic_v1'",
       "var V239_LS_EAR_PRESET = 'jb239_ear_preset_v1';" in html
       and "var V239_LS_EAR_BTMIC = 'jb239_ear_btmic_v1';" in html)
-check('프리셋 값 — normal(1.8/-42/1300) · pocket(2.8/-50/1500) · noisy(1.4/-34/1100) · gateOn 모두 true',
+check('프리셋 값 — normal(1.8/-42/1300) · pocket(3.2/-56/1100) · noisy(1.4/-34/1100) · gateOn 모두 true',
       'normal: { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 }' in html
-      and 'pocket: { gain: 2.8, gateOn: true, floorDb: -50, endpointMs: 1500 }' in html
+      and 'pocket: { gain: 3.2, gateOn: true, floorDb: -56, endpointMs: 1100 }' in html
       and 'noisy:  { gain: 1.4, gateOn: true, floorDb: -34, endpointMs: 1100 }' in html)
 check('자동 문턱 상수 — V239_AUTO_NOISY_DB = -40 · V239_AUTO_POCKET_DB = -50 (≥ -40 시끄러운 곳 · ≥ -50 주머니 · 그 아래 일반)',
       'var V239_AUTO_NOISY_DB = -40;' in html and 'var V239_AUTO_POCKET_DB = -50;' in html
@@ -441,7 +441,7 @@ check('quickjs: 시작 상태 — 키 jb239_ear_preset_v1 · 프리셋 normal(�
 check('quickjs: 프리셋 표 · 문턱 — normal/pocket/noisy/id 목록 · noisyDb -40 · pocketDb -50',
       q0.get('ids') == ['normal', 'pocket', 'noisy']
       and q0.get('presets') == {'normal': {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300},
-                                'pocket': {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500},
+                                'pocket': {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100},
                                 'noisy': {'gain': 1.4, 'gateOn': True, 'floorDb': -34, 'endpointMs': 1100}}
       and q0.get('th') == {'noisyDb': -40, 'pocketDb': -50}, str(q0.get('th')))
 check('quickjs: 화면 문구 — 🎚️ 감도 모드 · 4버튼 라벨/설명 · 지금: 일반 모드 · 일반 버튼만 on/aria-pressed=true',
@@ -486,12 +486,12 @@ __out.bad = J39.apply('whatever');
 __out.autoPick = [J39.autoPick(-50), J39.autoPick(-50.1), J39.autoPick(-40), J39.autoPick(-40.1), J39.autoPick(-55), J39.autoPick(-30), J39.autoPick(null), J39.autoPick(undefined), J39.autoPick('x')];
 JSON.stringify(__out);
 ''')
-check('quickjs: 👖 주머니 모드 탭 → {2.8, true, -50, 1500} 저장·슬라이더·라벨 · AND.setEarphoneTune(2.8, true, -50, 1500) 호출 · id pocket',
-      q1.get('p1') == {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500}
-      and q1.get('p1call') == [2.8, True, -50, 1500]
-      and q1.get('p1ls') == {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500}
+check('quickjs: 👖 주머니 모드 탭 → {3.2, true, -56, 1100} 저장·슬라이더·라벨 · AND.setEarphoneTune(3.2, true, -56, 1100) 호출 · id pocket',
+      q1.get('p1') == {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100}
+      and q1.get('p1call') == [3.2, True, -56, 1100]
+      and q1.get('p1ls') == {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100}
       and q1.get('p1id') == 'pocket' and q1.get('p1ps') == 'pocket'
-      and q1.get('p1sl') == ['2.8', '-50', '1500', True] and q1.get('p1val') == ['2.8x', '-50dB', '1500ms'], str(q1)[:260])
+      and q1.get('p1sl') == ['3.2', '-56', '1100', True] and q1.get('p1val') == ['3.2x', '-56dB', '1100ms'], str(q1)[:260])
 check('quickjs: 주머니 모드 — 주머니 버튼만 활성 · 상태 "지금: 주머니 모드" · 토스트에 주머니 모드',
       q1.get('p1on') == [False, True, False, False] and q1.get('p1state') == '지금: 주머니 모드'
       and '주머니 모드' in (q1.get('p1toast') or ''), q1.get('p1toast'))
@@ -535,14 +535,14 @@ check('quickjs: 🔄 자동 + ambientLevel(-56) → 일반 값 {1.8,true,-42,130
       and q2.get('t56') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
       and q2.get('id56') == 'auto' and q2.get('ps56') == 'auto'
       and q2.get('s56') == '🔄 자동 · 지금 일반 모드 (-56dB)' and q2.get('on56') == [False, False, False, True], str(q2.get('s56')))
-check('quickjs: 🔄 자동 + ambientLevel(-45) → 주머니 {2.8,true,-50,1500} · AND.setEarphoneTune(2.8,true,-50,1500) · auto 유지 · 상태 "🔄 자동 · 지금 주머니 모드 (-45dB)"',
-      q2.get('c45') == [[2.8, True, -50, 1500]] and q2.get('t45') == {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500}
+check('quickjs: 🔄 자동 + ambientLevel(-45) → 주머니 {3.2,true,-56,1100} · AND.setEarphoneTune(3.2,true,-56,1100) · auto 유지 · 상태 "🔄 자동 · 지금 주머니 모드 (-45dB)"',
+      q2.get('c45') == [[3.2, True, -56, 1100]] and q2.get('t45') == {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100}
       and q2.get('id45') == 'auto' and q2.get('s45') == '🔄 자동 · 지금 주머니 모드 (-45dB)', str(q2.get('s45')))
 check('quickjs: 🔄 자동 + ambientLevel(-35) → 시끄러운 곳 {1.4,true,-34,1100} · AND.setEarphoneTune(1.4,true,-34,1100) · auto 유지 · 상태에 시끄러운 곳',
       q2.get('c35') == [[1.4, True, -34, 1100]] and q2.get('t35') == {'gain': 1.4, 'gateOn': True, 'floorDb': -34, 'endpointMs': 1100}
       and q2.get('id35') == 'auto' and q2.get('s35') == '🔄 자동 · 지금 시끄러운 곳 (-35dB)', str(q2.get('s35')))
 check('quickjs: 자동 문턱 경계 — ambient -50 → 주머니 · -40 → 시끄러운 곳(이상 포함) · onAmbient(-56) 직접 호출도 일반 값 적용',
-      q2.get('a50') == [[2.8, True, -50, 1500]] and q2.get('t50')['gain'] == 2.8
+      q2.get('a50') == [[3.2, True, -56, 1100]] and q2.get('t50')['gain'] == 3.2
       and q2.get('a40') == [[1.4, True, -34, 1100]] and q2.get('t40')['gain'] == 1.4
       and q2.get('d') == 'normal' and q2.get('idD') == 'auto'
       and q2.get('tD') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300})
@@ -581,7 +581,7 @@ __out.rOn = ['v239BtnNormal','v239BtnPocket','v239BtnNoisy','v239BtnAuto'].map(f
 JSON.stringify(__out);
 ''')
 check('quickjs: 고정 프리셋(주머니)일 때 ambientLevel(-35) → 튜닝값·프리셋 그대로 · AND.setEarphoneTune 호출 없음 · 마지막 ambient db 는 기억(-35)',
-      q3.get('fixT') == {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500}
+      q3.get('fixT') == {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100}
       and q3.get('fixCalls') == [] and q3.get('fixId') == 'pocket'
       and q3.get('fixState') == '지금: 주머니 모드' and q3.get('fixAmb') == -35, str([q3.get('fixCalls'), q3.get('fixAmb')]))
 check('quickjs: 슬라이더(증폭 2.2) 움직이면 → custom · jb239 에 custom 기록 · 버튼 모두 해제 · 상태 "지금: 직접 조절" · 값은 2.2 유지',
@@ -601,7 +601,7 @@ __out = {};
 var J37 = window.jb237, J39 = window.jb239;
 function put(tuneObj, preset){ __store['jb237_ear_tune_v1'] = JSON.stringify(tuneObj); if(preset === undefined) delete __store['jb239_ear_preset_v1']; else __store['jb239_ear_preset_v1'] = preset; }
 /* 1) 저장값 없음 + 값이 주머니와 일치 → 추론 pocket */
-put({gain:2.8, gateOn:true, floorDb:-50, endpointMs:1500});
+put({gain:3.2, gateOn:true, floorDb:-56, endpointMs:1100});
 __out.i1 = J39.preset(); __out.i1ps = __store['jb239_ear_preset_v1']; J39.paint(); __out.i1state = __els['v239PresetState'].textContent;
 __out.i1on = ['v239BtnNormal','v239BtnPocket','v239BtnNoisy','v239BtnAuto'].map(function(id){ return __els[id].classList.contains('on'); });
 /* 2) 저장값이 틀림(normal) + 값은 noisy → noisy 로 바로잡음 */
@@ -611,10 +611,10 @@ __out.i2 = J39.preset(); __out.i2ps = __store['jb239_ear_preset_v1'];
 put({gain:2.0, gateOn:true, floorDb:-40, endpointMs:1200});
 __out.i3 = J39.preset(); __out.i3ps = __store['jb239_ear_preset_v1']; J39.paint(); __out.i3state = __els['v239PresetState'].textContent;
 /* 4) 저장값이 깨진 문자열 · 값은 주머니 → 값으로 추론 */
-put({gain:2.8, gateOn:true, floorDb:-50, endpointMs:1500}, 'garbage!!!');
+put({gain:3.2, gateOn:true, floorDb:-56, endpointMs:1100}, 'garbage!!!');
 __out.i4 = J39.preset(); __out.i4ps = __store['jb239_ear_preset_v1'];
 /* 5) 저장값 auto · 값이 주머니여도 auto 유지 · 상태 줄은 auto 표시 */
-put({gain:2.8, gateOn:true, floorDb:-50, endpointMs:1500}, 'auto');
+put({gain:3.2, gateOn:true, floorDb:-56, endpointMs:1100}, 'auto');
 __out.i5 = J39.preset(); J39.paint(); __out.i5state = __els['v239PresetState'].textContent;
 __out.i5on = ['v239BtnNormal','v239BtnPocket','v239BtnNoisy','v239BtnAuto'].map(function(id){ return __els[id].classList.contains('on'); });
 /* 6) 망가진 jb237 + 쓰레기 jb239 → 기본값(normal)으로 안전하게 */
@@ -706,7 +706,7 @@ JSON.stringify(__out);
 check('quickjs: 저장값만 1 로 바꿔 두고 시트 열기 → 체크박스 켜짐 · AND.setEarphoneBtMic(true) 동기화',
       q6.get('chk') is True and q6.get('lastCall') is True)
 check('quickjs: 마무리 — 자동 + ambient -45 → 주머니 값 · 프리셋 auto 유지 · 상태 "🔄 자동 · 지금 주머니 모드 (-45dB)"',
-      q6.get('finalTune') == {'gain': 2.8, 'gateOn': True, 'floorDb': -50, 'endpointMs': 1500}
+      q6.get('finalTune') == {'gain': 3.2, 'gateOn': True, 'floorDb': -56, 'endpointMs': 1100}
       and q6.get('finalPreset') == 'auto' and q6.get('finalState') == '🔄 자동 · 지금 주머니 모드 (-45dB)', str(q6.get('finalState')))
 
 # ======================================================================
