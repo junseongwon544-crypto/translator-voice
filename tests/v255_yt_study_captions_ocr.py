@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""v255 검사 — 🎓 June bee v255 (1.0.56) 유튜브 학습 보강
+"""v255 검사 — 🎓 June bee v255 유튜브 학습 보강 (v257 화면 자막 OCR 제거 반영)
+
+v257 (1.0.57) 에서 v255 의 화면 속 자막(하드 자막) OCR 파이프라인을 제거했다.
+(앱 화면 아래 번역 카드·버튼 글씨까지 다시 읽어 카드를 무한히 만들던 문제)
+이 파일은 v255 에서 지금도 남아 있는 것과, OCR 이 완전히 빠졌는지를 검사한다:
 
 ① 화면·소리 공유 허용 창 '전체 화면' 기본 유도 + 허용 창 전 안내
    · MainActivity.launchYtProjectionConsent — Android 14+ (API 34) MediaProjectionConfig.createConfigForDefaultDisplay()
-     → '단일 앱' 선택 없이 '전체 화면'이 바로 뜬다 (Android 13 이하 mpm.createScreenCaptureIntent() 유지)
    · index.html #v255YtCapGuide — 「전체 화면을 선택하고 오디오 공유 스위치를 켠 뒤 확인(지금 시작)」 안내 카드
      (v232YtCapBtn → 안내 먼저 → ✅ 전체 화면으로 시작 → v232YtCapToggle)
 
-② 영상 속 자막 읽기 + 문장 끝 자동 멈춤·번역
-   · 유튜브 자막(CC) 트랙이 있는 영상(?ytcap= segs 있음) → 기존 자막 트랙 자동 멈춤 유지 · OCR 끔
-   · 자막 트랙이 없는 영상 → MediaProjection VirtualDisplay + ImageReader(600ms 스로틀링) 하단 자막 크롭
-     + ML Kit TextRecognition OCR → 문장부호 .?! · 자막 전환 · 무변화 구간 → pauseVideo() + 원문·번역(기존 번역 경로)
-
-③ 검색 목록 「💬 자막 있음」 표시
-   · Cloudflare 워커 june-bee-ai ?ytsearch= 응답 각 항목 hasCaptions(boolean) — videoRenderer.badges(CC·자막·Closed captions…)
+② 검색 목록 「💬 자막 있음」 표시
+   · Cloudflare 워커 june-bee-ai ?ytsearch= 응답 각 항목 hasCaptions(boolean)
    · index.html v225YtResultsHtml — hasCaptions === true 이면 💬 자막 있음 배지(.v255ytcc)
+
+③ v257 확인 — 화면 자막 OCR 코드(서비스 VirtualDisplay·ImageReader·ML Kit / 브리지 / JS) 모두 제거
 
   python3 tests/v255_yt_study_captions_ocr.py [index.html 경로]
 """
@@ -131,30 +131,27 @@ def nocomment(s):
     return re.sub(r'//[^\n]*', '', s)
 
 
-print('v255 검사 — 유튜브 학습 보강 (전체 화면 유도 · 하드 자막 OCR · 💬 자막 있음) —', path)
+print('v255 검사 — 유튜브 학습 보강 (전체 화면 유도 · 💬 자막 있음 · v257 OCR 제거) —', path)
 
 # ======================================================================
 print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
-check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
-check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
-check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
-check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
-      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
+check('gradle versionCode 257', vc is not None and int(vc.group(1)) == 257, vc.group(1) if vc else '')
+check('gradle versionName 1.0.57', vn is not None and vn.group(1) == '1.0.57', vn.group(1) if vn else '')
+check('푸터 1.0.57', '<div class="footver">June bee Version 1.0.57</div>' in html)
+check('여행비서 버전 표기 1.0.57', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.57<', html) is not None)
+check('appVersion 7개 국어 = 1.0.57 · 1.0.57 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.57'[^}]*es:'June bee Version 1\.0\.57'\}", html) is not None
+      and html.count('1.0.57') == 9, str(html.count('1.0.57')))
 cards = re.findall(r'✨ June bee v255 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v255 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v255 공지가 각 언어 맨 위 (v254 카드보다 앞)',
+check('v255 공지가 각 언어 v254 카드보다 앞 · 맨 위는 v257 카드',
       html.count('✨ June bee v255 ') == 7
       and html.find('✨ June bee v255 ') < html.find('✨ June bee v254 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
-ko_card = cards[0] if cards else ''
-check('v255 공지 한국어 — 전체 화면 · 오디오 공유 · 하드 자막 · OCR · 자막 전환 · 💬 자막 있음',
-      all(k in ko_card for k in ['전체 화면', '오디오 공유', '하드 자막', 'OCR', '자막 전환', '자막 있음']), ko_card[:80])
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v257 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -172,7 +169,7 @@ else:
     check('assets/index.html 존재', False)
 
 # ======================================================================
-print('\n[② MainActivity.kt — 전체 화면 기본 유도 · OCR 브리지]')
+print('\n[② MainActivity.kt — 전체 화면 기본 유도 (유지) · OCR 브리지 없음]')
 # ======================================================================
 check('import android.media.projection.MediaProjectionConfig', 'import android.media.projection.MediaProjectionConfig' in MAIN_KT)
 lp = kt_fun(MAIN_KT, 'launchYtProjectionConsent')
@@ -181,77 +178,35 @@ check('launchYtProjectionConsent — Build.VERSION.SDK_INT >= 34 에서 MediaPro
       and 'mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())' in lp)
 check('launchYtProjectionConsent — Android 13 이하 기존 mpm.createScreenCaptureIntent() 유지 · startActivityForResult(consentIntent, REQ_YT_CAPTURE)',
       'mpm.createScreenCaptureIntent()' in lp and 'startActivityForResult(consentIntent, REQ_YT_CAPTURE)' in lp)
-check('setYtScreenOcr(enabled, srcLang) @JavascriptInterface → YoutubeAudioCaptureService.setOcrEnabled(enabled, srcLang)',
-      'fun setYtScreenOcr(enabled: Boolean, srcLang: String?): Boolean' in MAIN_KT
-      and 'YoutubeAudioCaptureService.setOcrEnabled(enabled, srcLang)' in MAIN_KT)
-ocr_disp = kt_fun(MAIN_KT, 'dispatchYtAudioOcr')
-check('dispatchYtAudioOcr(text, lang) → window.jb255YtOnOcrSentence(text, lang)',
-      'fun dispatchYtAudioOcr(text: String, lang: String = "")' in MAIN_KT
-      and 'window.jb255YtOnOcrSentence' in ocr_disp and 'org.json.JSONObject.quote(text)' in ocr_disp
-      and 'org.json.JSONObject.quote(lang)' in ocr_disp)
+check('v257 OCR 브리지 제거 — setYtScreenOcr · dispatchYtAudioOcr · jb255YtOnOcrSentence 없음',
+      'setYtScreenOcr' not in MAIN_KT and 'dispatchYtAudioOcr' not in MAIN_KT
+      and 'jb255YtOnOcrSentence' not in MAIN_KT)
 
 # ======================================================================
-print('\n[③ YoutubeAudioCaptureService.kt — VirtualDisplay + ImageReader + ML Kit OCR]')
+print('\n[③ YoutubeAudioCaptureService.kt — v255 화면 자막 OCR 파이프라인 제거 (v254 오디오 캡처 전용)]')
 # ======================================================================
-check('import — VirtualDisplay · ImageReader · DisplayManager · Image · PixelFormat · Bitmap',
-      all(x in CAP_KT for x in ['import android.hardware.display.VirtualDisplay', 'import android.media.ImageReader',
-                                'import android.hardware.display.DisplayManager', 'import android.media.Image',
-                                'import android.graphics.PixelFormat', 'import android.graphics.Bitmap']))
-check('import — ML Kit TextRecognition/TextRecognizer · Korean/Japanese/Chinese/Latin 옵션 · InputImage · Tasks',
-      all(x in CAP_KT for x in ['import com.google.mlkit.vision.text.TextRecognition', 'TextRecognizer',
-                                'KoreanTextRecognizerOptions', 'JapaneseTextRecognizerOptions',
-                                'ChineseTextRecognizerOptions', 'TextRecognizerOptions',
-                                'import com.google.mlkit.vision.common.InputImage', 'import com.google.android.gms.tasks.Tasks']))
-check('OCR_INTERVAL_MS = 600L (500~700ms 주기 스로틀링) · OCR_STABLE_SENTENCE_MS · OCR_PUNCT_STABLE_MS · OCR_MIN_HOLD_MS · OCR_DEDUPE_MS',
-      'const val OCR_INTERVAL_MS = 600L' in CAP_KT and 'const val OCR_STABLE_SENTENCE_MS = 1800L' in CAP_KT
-      and 'const val OCR_PUNCT_STABLE_MS = 500L' in CAP_KT and 'const val OCR_MIN_HOLD_MS = 600L' in CAP_KT
-      and 'const val OCR_DEDUPE_MS = 8000L' in CAP_KT)
-check('ocrEnabled 기본 true · setOcrEnabled(enabled, lang) · ocrLangHint',
-      'var ocrEnabled: Boolean = true' in CAP_KT and 'fun setOcrEnabled(enabled: Boolean, lang: String?)' in CAP_KT
-      and 'var ocrLangHint: String = "auto"' in CAP_KT)
-osc = nocomment(kt_fun(CAP_KT, 'startScreenOcr'))
-check('startScreenOcr — VirtualDisplay + ImageReader(RGBA_8888 · 2) · VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR · thread yt-screen-ocr',
-      'ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)' in osc
-      and 'mp.createVirtualDisplay(' in osc and 'DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR' in osc
-      and '"yt-screen-ocr"' in osc)
-check('onStartCommand — startCapture(mp) 뒤 startScreenOcr(mp) (이미 허용된 MediaProjection 세션 재사용)',
-      'startCapture(mp)\n            startScreenOcr(mp)' in CAP_KT)
-rso = nocomment(kt_fun(CAP_KT, 'runScreenOcr'))
-check('runScreenOcr — acquireLatestImage · OCR_INTERVAL_MS 스로틀 · crop → ocrBitmap → cleanOcrText',
-      'reader.acquireLatestImage()' in rso and 'OCR_INTERVAL_MS' in rso and 'imageToSubtitleCrop(img, w, h)' in rso
-      and 'ocrBitmap(crop)' in rso and 'cleanOcrText(raw)' in rso)
-check('자막 하단 영역 크롭 — 가로 0.06~0.94 · 세로 0.62~0.97 (화면 하단 자막 영역 중심)',
-      '0.06f' in kt_fun(CAP_KT, 'imageToSubtitleCrop') and '0.94f' in kt_fun(CAP_KT, 'imageToSubtitleCrop')
-      and '0.62f' in kt_fun(CAP_KT, 'imageToSubtitleCrop') and '0.97f' in kt_fun(CAP_KT, 'imageToSubtitleCrop'))
-ob = nocomment(kt_fun(CAP_KT, 'ocrBitmap'))
-check('ocrBitmap — InputImage.fromBitmap · Tasks.await(rec.process(input), …) · textFromOcr',
-      'InputImage.fromBitmap(bmp, 0)' in ob and 'Tasks.await(rec.process(input)' in ob and 'textFromOcr(result)' in ob)
-rf = kt_fun(CAP_KT, 'recognizerFor')
-check('recognizerFor — ko/ja/zh 별 ML Kit 인식기 · 그 외 Latin TextRecognizerOptions.DEFAULT_OPTIONS',
-      'KoreanTextRecognizerOptions' in rf and 'JapaneseTextRecognizerOptions' in rf
-      and 'ChineseTextRecognizerOptions' in rf and 'TextRecognizerOptions.DEFAULT_OPTIONS' in rf)
-check('문장 끝 판정 — endsWithSentencePunct(. ? ! 。 ？ ！) · 자막 전환(OCR_MIN_HOLD_MS) · 무변화 구간(OCR_STABLE_SENTENCE_MS) · 문장부호(OCR_PUNCT_STABLE_MS)',
-      all(x in kt_fun(CAP_KT, 'endsWithSentencePunct') for x in ["'.', '?', '!'", "'。', '？', '！'"])
-      and 'endsWithSentencePunct(txt)' in rso and 'stable >= OCR_STABLE_SENTENCE_MS' in rso
-      and 'punct && stable >= OCR_PUNCT_STABLE_MS' in rso and 'held >= OCR_MIN_HOLD_MS' in rso
-      and 'txt == prevText' in rso and 'prevText = txt' in rso)
-check('연속 동일 텍스트 중복 제거 — lastDispatched / lastDispatchedAt / OCR_DEDUPE_MS',
-      'txt == lastDispatched && (tNow - lastDispatchedAt) < OCR_DEDUPE_MS' in rso
-      and 'prevText == lastDispatched && (tNow - lastDispatchedAt) < OCR_DEDUPE_MS' in rso
-      and 'lastDispatched = txt' in rso)
-ds = nocomment(kt_fun(CAP_KT, 'dispatchOcrSentence'))
-check('dispatchOcrSentence — 영상 일시정지(dispatchYtAudioPauseNow) + 원문·번역(dispatchYtAudioOcr)',
-      'MainActivity.dispatchYtAudioPauseNow()' in ds and 'MainActivity.dispatchYtAudioOcr(txt, ocrLangHint)' in ds
-      and 'ocrLastDispatchAt = SystemClock.elapsedRealtime()' in ds)
-check('OCR 직후 같은 문장 오디오 전사 생략 — OCR_AUDIO_SUPPRESS_MS 10000L',
-      'const val OCR_AUDIO_SUPPRESS_MS = 10000L' in CAP_KT
-      and '(SystemClock.elapsedRealtime() - ocrLastDispatchAt) < OCR_AUDIO_SUPPRESS_MS' in CAP_KT)
-check('정리 — finishStop · onDestroy 에서 stopScreenOcr() · release/close/close',
-      CAP_KT.count('stopScreenOcr()') >= 4 and 'ocrVirtualDisplay?.release()' in CAP_KT
-      and 'ocrReader?.close()' in CAP_KT and 'ocrRecognizer?.close()' in CAP_KT)
+check('OCR imports 없음 — VirtualDisplay · ImageReader · DisplayManager · Image · ML Kit TextRecognition',
+      all(x not in CAP_KT for x in ['import android.hardware.display.VirtualDisplay', 'import android.media.ImageReader',
+                                     'import android.hardware.display.DisplayManager', 'import android.media.Image',
+                                     'import com.google.mlkit.vision.text.TextRecognition', 'TextRecognizer',
+                                     'KoreanTextRecognizerOptions', 'JapaneseTextRecognizerOptions',
+                                     'ChineseTextRecognizerOptions', 'import com.google.mlkit.vision.common.InputImage',
+                                     'import com.google.android.gms.tasks.Tasks']))
+check('OCR 상수·상태 없음 — OCR_INTERVAL_MS · OCR_STABLE_SENTENCE_MS · OCR_AUDIO_SUPPRESS_MS · ocrEnabled · setOcrEnabled · ocrLangHint',
+      all(x not in CAP_KT for x in ['OCR_INTERVAL_MS', 'OCR_STABLE_SENTENCE_MS', 'OCR_PUNCT_STABLE_MS', 'OCR_MIN_HOLD_MS',
+                                     'OCR_DEDUPE_MS', 'OCR_AUDIO_SUPPRESS_MS', 'ocrEnabled', 'setOcrEnabled', 'ocrLangHint',
+                                     'ocrVirtualDisplay', 'ocrReader', 'ocrThread', 'ocrRecognizer']))
+check('OCR 함수 없음 — startScreenOcr · stopScreenOcr · runScreenOcr · dispatchOcrSentence · imageToSubtitleCrop · ocrBitmap · recognizerFor · yt-screen-ocr',
+      all(x not in CAP_KT for x in ['fun startScreenOcr', 'fun stopScreenOcr', 'fun runScreenOcr', 'fun dispatchOcrSentence',
+                                     'fun imageToSubtitleCrop', 'fun ocrBitmap', 'fun recognizerFor', 'yt-screen-ocr',
+                                     'startScreenOcr(mp)', 'dispatchYtAudioOcr']))
+check('v254 오디오 캡처 전용으로 복구 — startCapture(mp) · AudioPlaybackCaptureConfiguration · transcribeExecutor 유지',
+      'startCapture(mp)' in CAP_KT and 'AudioPlaybackCaptureConfiguration' in CAP_KT
+      and 'transcribeExecutor' in CAP_KT and 'MIN_VOICED_MS' in CAP_KT
+      and 'voicedSnapshot >= MIN_VOICED_MS && pcm.size >= SAMPLE_RATE / 3' in CAP_KT)
 
 # ======================================================================
-print('\n[④ index.html 정적 — 전체 화면 안내 · OCR 훅 · 💬 자막 있음 배지]')
+print('\n[④ index.html 정적 — 전체 화면 안내 · 💬 자막 있음 배지 (유지) · OCR 훅 제거]')
 # ======================================================================
 yt_mk = cut('<div id="v223YtModal"', '<div id="v223YtSharePrompt"', html)
 check('모달에 #v255YtCapGuide(hidden) · 전체 화면 · 오디오 공유 · 확인(지금 시작) 안내 · 버튼 #v255YtCapGo/#v255YtCapCancel',
@@ -260,6 +215,8 @@ check('모달에 #v255YtCapGuide(hidden) · 전체 화면 · 오디오 공유 ·
 check('안내 카드 위치 — #v232YtCapStatus 아래 · #v249YtTextOnly 위 · 영상(.v223ytvidwrap) 위',
       yt_mk.find('id="v232YtCapStatus"') < yt_mk.find('id="v255YtCapGuide"') < yt_mk.find('id="v249YtTextOnly"')
       < yt_mk.find('class="v223ytvidwrap"'))
+check('안내 문구에 OCR 언급 없음 — 전체 화면 + 오디오 공유 기준',
+      'OCR' not in cut('id="v255YtCapGuide"', 'id="v249YtTextOnly"', html))
 check('CSS — #v255YtCapGuide · .v255ytcc 배지 · #v255YtCapGuide[hidden]{display:none}',
       '#v255YtCapGuide{' in html and '#v255YtCapGuide[hidden]{display:none}' in html
       and '.v255ytcc{' in html and '#v255YtCapGo{background:var(--accent);color:#fff}' in html)
@@ -277,16 +234,14 @@ for line in I18N.split('\n'):
             d[lg] = mm.group(1).replace("\\'", "'")
     if d:
         i18n_vals[k] = d
-new_keys = ['v255YtCapGuide', 'v255YtCapGuideGo', 'v255YtCapGuideCancel', 'v255YtCaptions', 'v255YtOcrOn']
+new_keys = ['v255YtCapGuide', 'v255YtCapGuideGo', 'v255YtCapGuideCancel', 'v255YtCaptions']
 bad = [k for k in new_keys if not (all(i18n_vals.get(k, {}).get(lg, '').strip() for lg in LANGS))]
-check('i18n 키 5개 × 7개 국어 — v255YtCapGuide/Go/Cancel · v255YtCaptions · v255YtOcrOn', not bad, str(bad))
-check('i18n 한국어 — 안내(전체 화면 · 오디오 공유 · 확인(지금 시작)) · 💬 자막 있음 · OCR 안내',
+check('i18n 키 4개 × 7개 국어 — v255YtCapGuide/Go/Cancel · v255YtCaptions (v255YtOcrOn 없음)', not bad and 'v255YtOcrOn' not in html, str(bad))
+check('i18n 한국어 — 안내(전체 화면 · 오디오 공유 · 확인(지금 시작)) · 💬 자막 있음',
       '전체 화면' in i18n_vals.get('v255YtCapGuide', {}).get('ko', '')
       and '오디오 공유' in i18n_vals.get('v255YtCapGuide', {}).get('ko', '')
       and '확인(지금 시작)' in i18n_vals.get('v255YtCapGuide', {}).get('ko', '')
-      and i18n_vals.get('v255YtCaptions', {}).get('ko') == '💬 자막 있음'
-      and '화면 자막' in i18n_vals.get('v255YtOcrOn', {}).get('ko', '')
-      and '자동으로 멈춰' in i18n_vals.get('v255YtOcrOn', {}).get('ko', ''))
+      and i18n_vals.get('v255YtCaptions', {}).get('ko') == '💬 자막 있음')
 check('와이어 — #v232YtCapBtn → v255YtCapBtnClick · #v255YtCapGo → v255YtCapGuideGo · #v255YtCapCancel → v255YtCapGuideHide',
       "on('v232YtCapBtn', 'click', function(){ if(typeof v255YtCapBtnClick === 'function') return v255YtCapBtnClick();" in html
       and "on('v255YtCapGo', 'click', function(){ if(typeof v255YtCapGuideGo === 'function') return v255YtCapGuideGo();" in html
@@ -305,36 +260,27 @@ check('검색 결과 카드 — it.hasCaptions === true 이면 <span class="v255
       "it.hasCaptions === true" in rhtml and "v255ytcc" in rhtml and "v255YtCaptions" in rhtml
       and "v223ytresmeta" in rhtml)
 ld = nocomment(func_src(html, 'v223YtLoad'))
-check('v223YtLoad — 자막 트랙 없는 영상(v223YtNoCaption) → v255YtSetScreenOcr(true) · 자막 트랙(segs) 있으면 v255YtSetScreenOcr(false)',
-      'v255YtSetScreenOcr(true)' in ld and 'v255YtSetScreenOcr(false)' in ld
-      and ld.find('v255YtSetScreenOcr(true)') < ld.find('v255YtSetScreenOcr(false)'))
-check('Native.setYtScreenOcr 래퍼 — B.setYtScreenOcr(on, srcLang)',
-      'Native.setYtScreenOcr = function(on, srcLang){ try{ return !!B.setYtScreenOcr(!!on, String(srcLang == null ? \'\' : srcLang)); }' in html
-      and 'Native.ytScreenOcr = true;' in html)
-check('window.jb255YtOnOcrSentence · window.jb255.ocr 노출',
-      'window.jb255YtOnOcrSentence = function(text, lang){ return v255YtOnOcrSentence(text, lang); };' in html
-      and 'window.jb255 = {' in html and 'ocr: {' in html)
-en = nocomment(func_src(html, 'v255YtOcrEnabledNow'))
-check('v255YtOcrEnabledNow — on = want && V232_YT_CAP.on · N.setYtScreenOcr(on, v236YtSrcLangNow())',
-      'V255_YT_OCR.want && (typeof V232_YT_CAP' in en and 'V232_YT_CAP.on' in en
-      and 'N.setYtScreenOcr(on, lang)' in en and 'v236YtSrcLangNow' in en)
-os_js = nocomment(func_src(html, 'v255YtOnOcrSentence'))
-check("v255YtOnOcrSentence — 빈 값 무시 · 8초 중복 제거 · v232YtPauseNow + v232YtHandleSentence(t, sl, '', '') (기존 번역 경로)",
-      "if(!t) return false;" in os_js and '< 8000' in os_js and 'V255_YT_OCR.lastText === t' in os_js
-      and 'v232YtPauseNow()' in os_js and "v232YtHandleSentence(t, sl, '', '')" in os_js)
-check('v232YtAudioEvent started — v255YtApplyScreenOcr() · v255YtOnCaptureStarted() · v236YtApplyAudioOptions → v255YtApplyScreenOcr',
-      'v255YtApplyScreenOcr' in func_src(html, 'v232YtAudioEvent')
-      and 'v255YtOnCaptureStarted' in func_src(html, 'v232YtAudioEvent')
-      and 'v255YtApplyScreenOcr' in func_src(html, 'v236YtApplyAudioOptions'))
+check('v257 OCR 훅 제거 — v223YtLoad 에 v255YtSetScreenOcr 없음 · 자막 트랙 없으면 안내만 (오디오 캡처는 기존 경로)',
+      'v255YtSetScreenOcr' not in ld and 'v255YtApplyScreenOcr' not in ld
+      and "if(!segs.length || d.noCaption){" in ld and "v223YtSetStatus(v215T('v223YtNoCaption'))" in ld)
+check('v257 OCR 훅 제거 — Native.setYtScreenOcr 래퍼 · Native.ytScreenOcr · window.jb255YtOnOcrSentence · window.jb255.ocr 모두 없음',
+      'setYtScreenOcr' not in html and 'Native.ytScreenOcr' not in html
+      and 'jb255YtOnOcrSentence' not in html and 'v255YtOnOcrSentence' not in html
+      and 'v255YtApplyScreenOcr' not in html and 'v255YtSetScreenOcr' not in html
+      and 'v255YtOnCaptureStarted' not in html and 'V255_YT_OCR' not in html and 'jb255.ocr' not in html)
+check('v257 OCR 훅 제거 — v232YtAudioEvent started · v236YtApplyAudioOptions 에 OCR 훅 없음',
+      'v255YtApplyScreenOcr' not in func_src(html, 'v232YtAudioEvent')
+      and 'v255YtOnCaptureStarted' not in func_src(html, 'v232YtAudioEvent')
+      and 'v255YtApplyScreenOcr' not in func_src(html, 'v236YtApplyAudioOptions'))
+check('v257 안내 카드 유지 — v223YtOpen → v255YtCapGuideHide · window.jb255.guide 노출',
+      'v255YtCapGuideHide()' in func_src(html, 'v223YtOpen') and 'window.jb255 = {' in html and 'guide: {' in html)
 
 # ======================================================================
-print('\n[⑤ quickjs — 안내 카드 · OCR 켜기/끄기 · OCR 문장 핸들러 · 💬 자막 있음 배지]')
+print('\n[⑤ quickjs — 안내 카드 · 💬 자막 있음 배지]')
 # ======================================================================
 pieces = []
 pieces.append(func_src(html, 'v225YtResultsHtml'))
-for fn in ['v255YtCapGuideShow', 'v255YtCapGuideHide', 'v255YtCapBtnClick', 'v255YtCapGuideGo',
-           'v255YtOcrReset', 'v255YtOcrEnabledNow', 'v255YtApplyScreenOcr', 'v255YtSetScreenOcr',
-           'v255YtOcrStatusPaint', 'v255YtOnCaptureStarted', 'v255YtOnOcrSentence']:
+for fn in ['v255YtCapGuideShow', 'v255YtCapGuideHide', 'v255YtCapBtnClick', 'v255YtCapGuideGo']:
     src = func_src(html, fn)
     if not src:
         print('  !! missing function', fn)
@@ -343,7 +289,7 @@ for fn in ['v255YtCapGuideShow', 'v255YtCapGuideHide', 'v255YtCapBtnClick', 'v25
 MOCK_HEAD = r'''
 var __I18N = {
   v255YtCapGuide:{ko:'A', en:'B'}, v255YtCapGuideGo:{ko:'GO', en:'GO'}, v255YtCapGuideCancel:{ko:'CANCEL', en:'CANCEL'},
-  v255YtCaptions:{ko:'💬 자막 있음', en:'💬 CC available'}, v255YtOcrOn:{ko:'OCR-ON', en:'OCR-ON'},
+  v255YtCaptions:{ko:'💬 자막 있음', en:'💬 CC available'},
   v223YtOpenVideo:{ko:'이 영상 학습하기', en:'Study'}
 };
 var uiLang = 'ko';
@@ -363,17 +309,9 @@ function v215El(id){ return __els[id] || null; }
 var V223_YT = { srcLang:'en', toLang:'ko', cur:-1, sents:[] };
 var V232_YT_CAP = { on:false, starting:false };
 var V225_YT_SEARCH = { q:'', items:[], busy:false, shown:false, err:'' };
-var V255_YT_OCR = { want:true, lastText:'', lastAt:0 };
-var __guideGo = 0, __pause = 0, __sent = [], __status = [], __ocrCalls = [], __handleRet = true;
+var __guideGo = 0;
 function v232YtCapToggle(){ __guideGo++; return 'toggled'; }
-function v232YtPauseNow(){ __pause++; return true; }
-function v232YtHandleSentence(t, l, pt, w){ __sent.push([t, l, pt, w]); return __handleRet; }
-function v232YtCapStatusSet(s){ __status.push(String(s)); return true; }
-function v236YtSrcLangNow(){ return V223_YT.srcLang || 'auto'; }
-var AND = { setYtScreenOcr: function(on, lang){ __ocrCalls.push([on, lang]); return true; } };
 var window = {};
-var Date = { now: function(){ return __now; } };
-var __now = 1000000;
 '''
 
 RUN = r'''
@@ -396,32 +334,7 @@ V232_YT_CAP.on = true;
 __out.clickWhenOn = v255YtCapBtnClick();
 __out.guideHiddenWhenOn = __els['v255YtCapGuide'].hidden;
 __out.toggledWhenOn = __guideGo;
-/* ④ OCR 켜기/끄기 — on = want && CAP.on · 언어 = v236YtSrcLangNow() */
-__ocrCalls.length = 0;
-V223_YT.srcLang = 'ko';
-v255YtSetScreenOcr(true);
-__out.ocrHooks1 = __ocrCalls.slice();
-v255YtSetScreenOcr(false);
-__out.ocrHooks2 = __ocrCalls.slice();
-V232_YT_CAP.on = false;
-v255YtApplyScreenOcr();
-__out.ocrHooks3 = __ocrCalls.slice();
-/* ⑤ OCR 문장 → pauseVideo + 기존 번역 경로(v232YtHandleSentence(t, sl, '', '')) · 8초 중복 제거 */
-V232_YT_CAP.on = true; V255_YT_OCR.want = true; __pause = 0; __sent = []; __status = [];
-__out.ocr1 = window.jb255 ? 'no-window' : v255YtOnOcrSentence('Hello world.', 'en');
-__out.pause1 = __pause; __out.sent1 = __sent.slice();
-__now += 1000;
-__out.ocrDup = v255YtOnOcrSentence('Hello world.', 'en');
-__out.pauseDup = __pause; __out.sentCountDup = __sent.length;
-__now += 9000;
-__out.ocrAgainAfter9s = v255YtOnOcrSentence('Hello world.', 'en');
-__out.sentCountAgain = __sent.length;
-__now += 1000;
-__out.ocr2 = v255YtOnOcrSentence('  How are you?  ', 'en');
-__out.sent2 = __sent[__sent.length - 1];
-__out.ocrEmpty = v255YtOnOcrSentence('   ', 'en');
-__out.statusAfter = __status[__status.length - 1];
-/* ⑥ 자막 있음 배지 — hasCaptions true 만 💬 자막 있음 */
+/* ④ 자막 있음 배지 — hasCaptions true 만 💬 자막 있음 */
 V225_YT_SEARCH = { q:'q', shown:true, busy:false, err:'', items:[
   { id:'aaaaaaaaaaa', title:'Captioned', channel:'Ch', duration:'1:00', thumb:'t1', hasCaptions:true },
   { id:'bbbbbbbbbbb', title:'Plain', channel:'Ch', duration:'2:00', thumb:'t2', hasCaptions:false },
@@ -449,19 +362,6 @@ check('quickjs — ✅ 전체 화면으로 시작 → 안내 숨김 + v232YtCapT
       o.get('guideHiddenAfterGo') is True and o.get('toggledAfterGo') == 1
       and o.get('guideHiddenWhenOn') is True and o.get('toggledWhenOn') == 2,
       str([o.get('toggledAfterGo'), o.get('toggledWhenOn')]))
-check('quickjs — v255YtSetScreenOcr(true/false) → AND.setYtScreenOcr(on = want && CAP.on, lang=ko) · CAP.on=false 면 false',
-      o.get('ocrHooks1') == [[True, 'ko']]
-      and o.get('ocrHooks2') == [[True, 'ko'], [False, 'ko']]
-      and o.get('ocrHooks3') == [[True, 'ko'], [False, 'ko'], [False, 'ko']],
-      str([o.get('ocrHooks1'), o.get('ocrHooks2'), o.get('ocrHooks3')]))
-check('quickjs — OCR 문장 → v232YtPauseNow 1회 + v232YtHandleSentence("Hello world.", "en", "", "") (기존 원문·번역 경로)',
-      o.get('ocr1') is True and o.get('pause1') == 1
-      and o.get('sent1') == [['Hello world.', 'en', '', '']], str(o.get('sent1')))
-check('quickjs — 연속 같은 OCR 문장 중복 제거(8초) · 9초 뒤에는 다시 표시 · 다른 문장은 공백 정리 후 전달 · 빈 값 무시',
-      o.get('ocrDup') is False and o.get('pauseDup') == 1 and o.get('sentCountDup') == 1
-      and o.get('ocrAgainAfter9s') is True and o.get('sentCountAgain') == 2
-      and o.get('ocr2') is True and o.get('sent2') == ['How are you?', 'en', '', '']
-      and o.get('ocrEmpty') is False, str([o.get('ocrDup'), o.get('sentCountAgain'), o.get('sent2')]))
 check('quickjs — v225YtResultsHtml: hasCaptions === true 인 카드에만 .v255ytcc 💬 자막 있음 배지 (2개 중 1개)',
       o.get('badgeCount') == 1 and o.get('badgeText') == 1 and o.get('badgeInCaptioned') is True,
       str([o.get('badgeCount'), o.get('badgeText'), o.get('badgeInCaptioned')]))

@@ -743,24 +743,6 @@ class MainActivity : Activity() {
                 }
             }
         }
-        /** v255 🎓 유튜브 학습 — 무자막 영상 화면 속 자막(하드 자막) OCR 문장 → 페이지 JS window.jb255YtOnOcrSentence(text, srcLang)
-         *  · 페이지가 원문을 바로 보여 주고 기존 번역 경로(v223YtTranslate → gtxTranslate)로 번역을 붙인다 */
-        @JvmStatic
-        fun dispatchYtAudioOcr(text: String, lang: String = "") {
-            val act = earphoneHostRef?.get() ?: return
-            act.runOnUiThread {
-                try {
-                    act.webView.evaluateJavascript(
-                        "(function(){try{return (window.jb255YtOnOcrSentence && window.jb255YtOnOcrSentence(" +
-                            org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(lang) +
-                            ")) ? '1' : '0';}catch(e){return '0';}})()",
-                        null
-                    )
-                } catch (t: Throwable) {
-                    Log.w(TAG, "v255 OCR 자막 JS 전달 실패: ${t.message}")
-                }
-            }
-        }
         // v171: 🫧 플로팅 대기 아이콘 켜짐/꺼짐 (jb_ai_prefs 에 남는다)
         const val KEY_FLOATING_BUBBLE = "floating_bubble_enabled"
         // v194: 설치 뒤 '다른 앱 위에 표시' 권한을 한 번만 물어봤는지 (준 요청 2026-12-18)
@@ -4474,19 +4456,6 @@ class MainActivity : Activity() {
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "setYtAudioOptions 실패: ${t.message}")
-                false
-            }
-        }
-
-        /** v255 🎓 유튜브 학습 — 화면 속 자막(하드 자막) OCR 켜기/끄기 + 자막 언어 힌트
-         *  · 무자막 영상(캡처 모드)이면 true, 유튜브 자막(CC) 트랙이 있는 영상이면 false (기존 자막 트랙 자동 멈춤 유지) */
-        @JavascriptInterface
-        fun setYtScreenOcr(enabled: Boolean, srcLang: String?): Boolean {
-            return try {
-                YoutubeAudioCaptureService.setOcrEnabled(enabled, srcLang)
-                true
-            } catch (t: Throwable) {
-                Log.w(TAG, "v255 setYtScreenOcr 실패: ${t.message}")
                 false
             }
         }
