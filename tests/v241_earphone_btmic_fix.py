@@ -173,7 +173,7 @@ check('NoiseSuppressor/AEC — 블루투스 이어폰 마이크(SCO) 입력에�
       and 'enableAudioEffects(rec, s)' in DG_KT and 'private fun enableAudioEffects(rec: AudioRecord, s: Session)' in DG_KT)
 check('게이트·증폭 — btInput 이면 게이트 OFF(raw PCM)·증폭 최소 2.4배: earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain · earGateCfg = if (btInput) false else earGateOn · SCO_GAIN_MIN 2.4f',
       'val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain' in DG_KT
-      and 'val earGateCfg = if (btInput) false else earGateOn' in DG_KT
+      and 'val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn' in DG_KT   # v254 SCO 자동 증폭 끄기 ON 이면 수동 문턱 게이트
       and 'private const val SCO_GAIN_MIN = 2.4f' in DG_KT
       and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
       and 'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT)

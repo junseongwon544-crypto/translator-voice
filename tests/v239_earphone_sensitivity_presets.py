@@ -2,7 +2,7 @@
 """v239 검사 — 🎚️ 이어폰 감도 프리셋(🎧 일반 · 👖 주머니 · 📢 시끄러운 곳 · 🔄 자동) + 🎧 이어폰 마이크로 듣기 (테스트)
 
  ① 버전 · 공지 · i18n · esprima · assets
-    - versionCode 248 / versionName 1.0.52 · 푸터·여행비서·appVersion 7개 국어 · 1.0.52 정확히 9군데
+    - versionCode 248 / versionName 1.0.54 · 푸터·여행비서·appVersion 7개 국어 · 1.0.54 정확히 9군데
     - v239 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v238 카드보다 앞) · 한국어에 감도 모드·일반·주머니·시끄러운 곳·자동·이어폰 마이크로 듣기
     - v239 i18n 키 23개 × 7개 국어(비한국어 한글 0)
     - v237 테스트 튜닝 제목 그대로 (🎛️ 테스트 튜닝 (출시 전 제거용) · 슬라이더 그대로)
@@ -127,20 +127,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52 · 1.0.52 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None
-      and html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54 · 1.0.54 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None
+      and html.count('1.0.54') == 9, str(html.count('1.0.54')))
 cards = re.findall(r'✨ June bee v239 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v239 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v239 공지가 각 언어 맨 위(v238 카드보다 앞) · 7개 국어',
       html.find('✨ June bee v239 ') < html.find('✨ June bee v238 ')
       and html.count('✨ June bee v239 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v252 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v254 " % lg) in html for lg in LANGS))
 check('v239 공지 한국어 — 감도 모드 · 일반 · 주머니 · 시끄러운 곳 · 자동 · 이어폰 마이크로 듣기',
       len(cards) == 7 and all(k in cards[0] for k in ['감도 모드', '일반 모드', '주머니 모드', '시끄러운 곳', '자동', '이어폰 마이크로 듣기', 'SCO']),
       (cards[0][:90] if cards else ''))
@@ -715,14 +715,14 @@ print('\n[⑥ 🧳 여행 전 필수 등록 — 라벨 · 여행 비서 펼침 �
 # --- 라벨: prepFolder 7개 국어 (여행 준비 → 여행 전 필수 등록) ---
 m_pf = re.search(r"prepFolder:\{ko:'([^']*)', en:'([^']*)', ja:'([^']*)', zh:'([^']*)', th:'([^']*)', vi:'([^']*)', es:'([^']*)'\}", html)
 prep_vals = dict(zip(LANGS, m_pf.groups())) if m_pf else {}
-check('prepFolder 라벨 7개 국어 — 여행 전 필수 등록 / Before-trip essentials / 旅行前の必須登録 / 行前必办登记 / … (비한국어 한글 0)',
-      prep_vals.get('ko') == '여행 전 필수 등록' and prep_vals.get('en') == 'Before-trip essentials'
-      and prep_vals.get('ja') == '旅行前の必須登録' and prep_vals.get('zh') == '行前必办登记'
-      and prep_vals.get('th') == 'สิ่งที่ต้องลงทะเบียนก่อนเดินทาง' and prep_vals.get('vi') == 'Bắt buộc đăng ký trước chuyến đi'
-      and prep_vals.get('es') == 'Registro obligatorio antes del viaje'
+check('prepFolder 라벨 7개 국어 — v254 출국준비서류 / Departure documents / 出国準備書類 / 出境准备文件 / … (비한국어 한글 0)',
+      prep_vals.get('ko') == '출국준비서류' and prep_vals.get('en') == 'Departure documents'
+      and prep_vals.get('ja') == '出国準備書類' and prep_vals.get('zh') == '出境准备文件'
+      and prep_vals.get('th') == 'เอกสารเตรียมออกเดินทาง' and prep_vals.get('vi') == 'Giấy tờ chuẩn bị xuất cảnh'
+      and prep_vals.get('es') == 'Documentos para la salida'
       and not [lg for lg in LANGS if lg != 'ko' and HANGUL.search(prep_vals.get(lg, ''))], str(prep_vals)[:200])
-check('#v205PrepLab 기본 글자 = 여행 전 필수 등록 · aria-label 은 v205ApplyLang 이 🧳 + prepFolder 로 설정 (그대로)',
-      'id="v205PrepLab">여행 전 필수 등록<' in html and "v205T('prepFolder')" in func_src(html, 'v205ApplyLang')
+check('#v205PrepLab 기본 글자 = 출국준비서류 (v254) · aria-label 은 v205ApplyLang 이 🧳 + prepFolder 로 설정 (그대로)',
+      'id="v205PrepLab">출국준비서류<' in html and "v205T('prepFolder')" in func_src(html, 'v205ApplyLang')
       and "'🧳 ' + v205T('prepFolder')" in func_src(html, 'v205ApplyLang'))
 man4 = re.findall(r"s4t: '4\. 🧳 ([^']*)'", html)
 check('사용설명서 4번 제목 7개 국어 — 여행 전 필수 등록 / Before-trip essentials / 旅行前の必須登録 / 行前必办登记 / … (한국어 1 + 비한국어 6)',

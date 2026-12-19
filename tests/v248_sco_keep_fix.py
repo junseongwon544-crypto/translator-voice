@@ -27,7 +27,7 @@ v248 고침
      · JS lockWaitMs → v248KeepSilenceMs() (자동 대화 dialogSilenceMs 는 그대로 1,500ms) · startListen 이 AND.setKeepListen(!!isLocked) ·
      clearMicLock/dialogStart 는 false · MainActivity setKeepListen/setKeepSilenceMs → DeepgramSpeech keepMode 세션만 500~2500ms 그대로 (1,500ms 클램프 없음)
   ⑤ 🧰 맨 아래 4버튼 .btbtn — v243 높이 고정(26px)을 풀고 v243 이전 padding(6px 11px · ≤380 6px 7px) 크기로 되돌림
-  ⑥ versionCode 248 / versionName 1.0.52 (9군데) · v248 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ⑥ versionCode 248 / versionName 1.0.54 (9군데) · v248 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v248_sco_keep_fix.py [index.html 경로]
 """
@@ -146,20 +146,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52 · 1.0.52 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None
-      and html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54 · 1.0.54 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None
+      and html.count('1.0.54') == 9, str(html.count('1.0.54')))
 cards = re.findall(r'✨ June bee v248 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v248 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v248 공지가 각 언어 맨 위 (v247 카드보다 앞 · lang:\'<div class="ncard">…v248)',
       html.count('✨ June bee v248 ') == 7
       and html.find('✨ June bee v248 ') < html.find('✨ June bee v247 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v252 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v254 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v248 공지 한국어 — SCO 멈춤 수정 · 4초 · 7초 · 켜놓기 전용 대기시간 (테스트) · 0.6 · 1.5초 · 맨 아래 4버튼 원래 크기',
       all(k in ko_card for k in ['SCO', '멈춤', '소리가 안 들어와요', '4초', '7초', '켜놓기 전용 대기시간', '0.6', '1.5초', '맨 아래 4버튼', '원래 크기']),
@@ -179,10 +179,10 @@ check('assets/index.html 과 바이트 동일', os.path.exists(ASSETS) and open(
 print('\n[② DeepgramSpeech.kt — stale 감시(4초 0프레임) · onScoStale · 켜놓기 keepMode]')
 # ======================================================================
 check('Callback.onScoStale() 기본 구현', 'fun onScoStale() {}' in DG_KT)
-check('SCO_STALE_MS = 4_000L · KEEP_ENDPOINT_MIN_MS 500L · MAX 2500L · DEFAULT 1500',
+check('SCO_STALE_MS = 4_000L · KEEP_ENDPOINT_MIN_MS 500L · MAX 2500L · DEFAULT 1300 (v254 고정)',
       'private const val SCO_STALE_MS = 4_000L' in DG_KT
       and 'const val KEEP_ENDPOINT_MIN_MS = 500L' in DG_KT and 'const val KEEP_ENDPOINT_MAX_MS = 2500L' in DG_KT
-      and 'const val KEEP_ENDPOINT_DEFAULT_MS = 1500' in DG_KT)
+      and 'const val KEEP_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
 tick = kt_fun(DG_KT, 'scoWallClockTick')
 check('scoWallClockTick — scoStaleDone && micOnSco && !scoGotFrame && wall >= SCO_STALE_MS → onScoStale() + streamFail("sco-stale")',
       'if (!scoStaleDone && micOnSco && !scoGotFrame && wall >= SCO_STALE_MS) {' in tick
@@ -232,10 +232,10 @@ check('acquireBluetoothMic 통신 장치 null 유지 — v248: availableCommunic
 check('acquireBluetoothMic — isBluetoothCommOpen(am) 이면 이미 열려 있음(대기 없이) 그대로 · earScoKeep/force 해제 등 v247 유지 그대로',
       'if (btSessionActive && WhisperSpeech.bluetoothMic && isBluetoothCommOpen(am)) {' in acq
       and '이어폰 마이크 이미 열려 있음 → 대기 없이 듣기' in acq)
-check('MainActivity — setKeepListen(on) · setKeepSilenceMs(ms) 브리지 + keepListenActive/keepSilenceMs 기본 1500',
+check('MainActivity — setKeepListen(on) · setKeepSilenceMs(ms) 브리지 + keepListenActive/keepSilenceMs 기본 1300 (v254)',
       'fun setKeepListen(on: Boolean): Boolean {' in MAIN_KT and 'fun setKeepSilenceMs(ms: Int): Boolean {' in MAIN_KT
       and 'keepSilenceMs = ms.coerceIn(500, 2500)' in MAIN_KT
-      and '@Volatile private var keepListenActive = false' in MAIN_KT and '@Volatile private var keepSilenceMs = 1500' in MAIN_KT)
+      and '@Volatile private var keepListenActive = false' in MAIN_KT and '@Volatile private var keepSilenceMs = 1300' in MAIN_KT)
 check('startDeepgram — keepListenActive && !earphoneMode 이면 ds.setKeepSilence(true, keepTestMs) · silenceMs = keepTestMs (1,500 클램프 없음) · 이어폰·블루투스·일반 가지 그대로',
       'val keepTestMs = keepSilenceMs.coerceIn(500, 2500)' in sd
       and 'ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs)' in sd
@@ -274,68 +274,40 @@ check('v248EarStuck — OFF/통화중/speaking/4초 재시도 간격 가드 · 7
 mic_lv = cut('(function v242WireMicLevel(){', '})();', html)
 check('micLevelDb·micSource 이벤트에서도 v248EarTouch() (프레임이 들어오는 동안은 정체가 아니다)',
       'if(typeof v248EarTouch === \'function\') v248EarTouch();' in mic_lv)
-check('window.jb248 공개 훅 — keepMs/setKeep/earStuck 등', 'window.jb248 = {' in html and 'earStuck:v248EarStuck };' in html)
+check('window.jb248 공개 훅 — keepMs/syncNativeKeep/earStuck 등 (v254: keepFixedMs)', 'window.jb248 = {' in html and 'earStuck:v248EarStuck };' in html
+      and 'keepFixedMs:function(){ return V254_KEEP_WAIT_MS; }' in html and 'keepMs:v248KeepSilenceMs, syncNativeKeep:v248SyncNativeKeep,' in html)
 
 # ======================================================================
-print('\n[⑤ index.html — 🔒 켜놓기 전용 대기시간 (테스트) UI · 저장 · 네이티브 연결]')
+print('\n[⑤ index.html — v254 🔒 켜놓기 말 끝 대기시간 1,300ms 고정 · v248 테스트 슬라이더 제거]')
 # ======================================================================
-box = cut('<div id="v248KeepBox">', '<!-- ==== v234 ⚙️ 설정 더보기', html)
-check('#setModal 안에 #v248KeepBox — 라벨 · 값 · 슬라이더(500~2500 · step 100 · 기본 1500) · 프리셋 5개(0.6·0.8·1.0·1.2·1.5초) · 안내',
-      'id="v248KeepLab"' in box and 'id="v248KeepVal"' in box
-      and 'id="v248KeepRange" min="500" max="2500" step="100" value="1500"' in box
-      and len(re.findall(r'class="v248kpreset[ "]', box)) == 5
-      and all(('data-v248-ms="%d"' % m) in box for m in [600, 800, 1000, 1200, 1500])
-      and 'id="v248KeepHint"' in box
-      and html.find('<div id="v248KeepBox">') > html.find('<div class="promodal" id="setModal"')
-      and html.find('<div id="v248KeepBox">') < html.find('<div id="v234SetMore"'))
-check('CSS — #v248KeepBox 점선 상자 · #v248KeepRange · .v248kpresets 가로 5개 flex · .v248kpreset.on 강조',
-      '#v248KeepBox{' in html and '#v248KeepRange{' in html and '.v248kpresets{display:flex;gap:6px}' in html
-      and '.v248kpreset.on{border-color:var(--accent);background:var(--accent);color:#fff}' in html)
-nat = cut('/* v248 🔒 켜놓기 전용 대기시간 (테스트) — 지금 듣기가', 'Native.isEarphoneMode', html)
+check('v254 — #v248KeepBox 슬라이더·프리셋·CSS·i18n 키 제거 (버튼 없애버리고)',
+      'id="v248KeepBox"' not in html and 'id="v248KeepRange"' not in html and 'id="v248KeepPresets"' not in html
+      and '#v248KeepBox{' not in html and '.v248kpreset' not in html
+      and not any((k + ':{') in html for k in ['v248KeepLab', 'v248KeepHint', 'v248KeepSec', 'v248KeepToast']))
+check('V235_LOCK_WAIT_MS = 1300 · V254_KEEP_WAIT_MS = 1300 고정',
+      'var V235_LOCK_WAIT_MS = 1300;' in html and 'var V254_KEEP_WAIT_MS = 1300;' in html)
+nat = cut('Native.setKeepListen = function(on){', 'Native.isEarphoneMode', html)
 check('Native.setKeepListen / setKeepSilenceMs 래퍼 — B.setKeepListen · B.setKeepSilenceMs',
       'Native.setKeepListen = function(on){' in nat and 'B.setKeepListen(!!on)' in nat
       and 'Native.setKeepSilenceMs = function(ms){' in nat and 'B.setKeepSilenceMs(Math.round(Number(ms) || 0))' in nat)
-check('v248KeepSilenceMs/v248KeepClean — localStorage jb248_keep_silence_v1 · 기본 1500 · 500~2500 · 100 단위 반올림',
+check('v248KeepSilenceMs/v248SyncNativeKeep — 1300 고정 (옛 localStorage jb248_keep_silence_v1 값은 무시)',
       "var V248_LS_KEEP_SILENCE = 'jb248_keep_silence_v1';" in html
-      and 'var V248_KEEP_DEF_MS = 1500, V248_KEEP_MIN_MS = 500, V248_KEEP_MAX_MS = 2500;' in html
-      and 'n = Math.round(n / 100) * 100;' in js_fun(html, 'v248KeepClean')
-      and 'if(n < V248_KEEP_MIN_MS) n = V248_KEEP_MIN_MS;' in js_fun(html, 'v248KeepClean')
-      and 'if(n > V248_KEEP_MAX_MS) n = V248_KEEP_MAX_MS;' in js_fun(html, 'v248KeepClean')
-      and 'if(raw === null || raw === undefined || raw === \'\') return V248_KEEP_DEF_MS;' in js_fun(html, 'v248KeepSilenceMs'))
+      and 'function v248KeepSilenceMs(){ return V254_KEEP_WAIT_MS; }' in js_fun(html, 'v248KeepSilenceMs')
+      and 'var v = V254_KEEP_WAIT_MS;' in js_fun(html, 'v248SyncNativeKeep')
+      and 'AND.setKeepSilenceMs(v)' in js_fun(html, 'v248SyncNativeKeep'))
 check('startListen — r.start() 직전에 AND.setKeepListen(!!isLocked) · 켜놓기면 v248SyncNativeKeep() · holdSilMs = lockWaitMs(w) 그대로',
       'AND.setKeepListen(!!isLocked)' in html
       and html.find('AND.setKeepListen(!!isLocked)') < html.find("try{ if(isLocked) v248SyncNativeKeep(); }catch(eK248b){}\n      r.start();")
-      and 'var holdSilMs = isLocked ? lockWaitMs(w) : ((w === \'tgt\') ? GATHER_MS_2 : GATHER_MS);' in html)
-check('lockWaitMs — v248KeepSilenceMs() 우선 (없으면 예전 V235_LOCK_WAIT_MS 폴백) · 자동 대화 dialogSilenceMs() 는 최소 1,500ms 그대로',
-      'if(typeof v248KeepSilenceMs === \'function\'){ try{ return v248KeepSilenceMs(); }catch(e248){} }' in js_fun(html, 'lockWaitMs')
+      and "var holdSilMs = isLocked ? lockWaitMs(w) : ((w === 'tgt') ? GATHER_MS_2 : GATHER_MS);" in html)
+check('lockWaitMs — v248KeepSilenceMs() 우선 (1300 고정) · 자동 대화 dialogSilenceMs() 는 최소 1,500ms 그대로',
+      "if(typeof v248KeepSilenceMs === 'function'){ try{ return v248KeepSilenceMs(); }catch(e248){} }" in js_fun(html, 'lockWaitMs')
       and 'return Math.max(V234_DIALOG_SILENCE_MIN_MS, v);' in js_fun(html, 'dialogSilenceMs'))
 check('clearMicLock — 켜놓기를 끄면 AND.setKeepListen(false) · dialogStart — 자동 대화는 setKeepListen(false)',
       'AND.setKeepListen(false); }catch(eK248){}' in js_fun(html, 'clearMicLock')
       and 'AND.setKeepListen(false); }catch(eK248d){}' in js_fun(html, 'dialogStart'))
-check('v221Wire — 슬라이더 input/change + 프리셋 5개 click 배선 · 초기 v248PaintKeep()+v248SyncNativeKeep()',
-      "on('v248KeepRange', 'input', v248OnKeepRangeInput);" in html
-      and "on('v248KeepRange', 'change', v248OnKeepRangeInput);" in html
-      and 'v248OnKeepPreset(Number(btn.getAttribute && btn.getAttribute(\'data-v248-ms\'))' in html
-      and 'try{ v248PaintKeep(); v248SyncNativeKeep(); }catch(eK248w){}' in html)
-i18n_keys = ['v248KeepLab', 'v248KeepHint', 'v248KeepSec', 'v248KeepToast']
-ok_i18n = True
-detail = ''
-for k in i18n_keys:
-    m = re.search(r'\b' + k + r":\{([^\n]*)\},", html)
-    if not m:
-        ok_i18n, detail = False, k + ' 없음'; break
-    row = m.group(1)
-    if not all((lg + ':') in row for lg in LANGS):
-        ok_i18n, detail = False, k + ' 언어 누락'; break
-    for lg in LANGS:
-        mm = re.search(re.escape(lg) + r":'((?:[^'\\]|\\.)*)'", row)
-        if not mm:
-            ok_i18n, detail = False, k + ' ' + lg + ' 추출 실패'; break
-        if lg != 'ko' and HANGUL.search(mm.group(1)):
-            ok_i18n, detail = False, k + ' ' + lg + ' 한글'; break
-    if not ok_i18n:
-        break
-check('i18n 4키 (v248KeepLab · v248KeepHint · v248KeepSec · v248KeepToast) 7개 국어 · 비한국어 한글 0', ok_i18n, detail)
+check('v254 — 슬라이더 배선 없음 · 초기 v248SyncNativeKeep() 는 그대로 (원격 1300 전달)',
+      "on('v248KeepRange'" not in html and 'v248OnKeepPreset' not in html
+      and 'try{ v248SyncNativeKeep(); }catch(eK248w){}' in html)
 
 # ======================================================================
 print('\n[⑥ index.html — 🧰 맨 아래 4버튼 v243 이전 크기로 되돌림]')
@@ -357,16 +329,13 @@ check('v248 주석 · 4버튼 class="btbtn" 구성 그대로 (카메라·낙서�
       and all(x in html for x in ['class="btbtn" id="camHandle"', 'class="btbtn" id="padHandle"', 'class="btbtn" id="recHandle"', 'class="btbtn v234drawerbtn" id="v234DrawerBtn"']))
 
 # ======================================================================
-print('\n[⑦ quickjs — 켜놓기 대기값 정리/저장/네이티브 전달 · lockWaitMs · 이어폰 루프 정체 복구]')
+print('\n[⑦ quickjs — 켜놓기 대기값 1300 고정/네이티브 전달 · lockWaitMs · 이어폰 루프 정체 복구]')
 # ======================================================================
 V248_JS = ''
-for fn in ['v248KeepClean', 'v248KeepSilenceMs', 'v248KeepSecText', 'v248SyncNativeKeep', 'v248SetKeepSilence',
-           'v248OnKeepRangeInput', 'v248OnKeepPreset', 'v248EarTouch', 'v248EarStuck']:
+for fn in ['v248KeepClean', 'v248KeepSilenceMs', 'v248SyncNativeKeep', 'v248EarTouch', 'v248EarStuck']:
     V248_JS += js_fun(html, fn) + '\n'
-# var declarations used by those functions
-V248_VARS = '''var V248_LS_KEEP_SILENCE = 'jb248_keep_silence_v1';
-var V248_KEEP_DEF_MS = 1500, V248_KEEP_MIN_MS = 500, V248_KEEP_MAX_MS = 2500;
-var V248_KEEP_PRESETS = [600, 800, 1000, 1200, 1500];
+V248_VARS = '''var V254_KEEP_WAIT_MS = 1300;
+var V248_LS_KEEP_SILENCE = 'jb248_keep_silence_v1';
 var V248_EAR_STUCK_MS = 7000, v248EarLastTouch = 0, v248EarRecoverAt = 0;
 '''
 HARNESS = r'''
@@ -377,15 +346,6 @@ var console = { log: function(s){ __logs.push(String(s)); } };
 var __ls = {};
 function v221LsGet(k){ return Object.prototype.hasOwnProperty.call(__ls, k) ? __ls[k] : null; }
 function v221LsSet(k, v){ if(v == null) delete __ls[k]; else __ls[k] = String(v); }
-var __T = {
-  v248KeepLab:{ko:'🔒 켜놓기 전용 대기시간 (테스트)'},
-  v248KeepHint:{ko:'힌트'},
-  v248KeepSec:{ko:'{s}초'},
-  v248KeepToast:{ko:'🔒 켜놓기 전용 대기시간 (테스트) — {s} · 다음 듣기부터 바로 반영돼요'}
-};
-function v215T(k, vars){ var s = (__T[k] && __T[k].ko) || k; if(vars){ for(var p in vars){ s = s.split('{'+p+'}').join(String(vars[p])); } } return s; }
-var __tx = {};
-function v221SetTx(id, txt){ __tx[id] = txt; }
 function v215El(id){ return null; }
 var __native = { keep: null, silence: null, silenceSet: null };
 var AND = {
@@ -399,8 +359,6 @@ var __calls = [];
 function v221EarStopTimers(){ __calls.push('timers'); }
 function v221EarStopRecog(){ __calls.push('stoprecog'); }
 function v221EarKick(ms){ __calls.push('kick:' + ms); return true; }
-var __toasts = [];
-function v215Toast(m){ __toasts.push(String(m)); }
 var __out = {};
 '''
 TESTS = r'''
@@ -409,21 +367,10 @@ __ls[V248_LS_KEEP_SILENCE] = '800';
 __out.saved = v248KeepSilenceMs();
 __out.cleanLo = v248KeepClean(100);
 __out.cleanHi = v248KeepClean(9999);
-__out.cleanRound = v248KeepClean(1249);
-__out.cleanNaN = v248KeepClean('abc');
-__out.sec15 = v248KeepSecText(1500);
-__out.sec06 = v248KeepSecText(600);
-__out.sec123 = v248KeepSecText(1230);
-__out.sync = v248SyncNativeKeep(1200);
+__out.sync = v248SyncNativeKeep();
 __out.nativeKeep = __native.keep;
-__out.set = v248SetKeepSilence(1000, true);
-__out.savedAfter = v221LsGet(V248_LS_KEEP_SILENCE);
-__out.toast = __toasts.length ? __toasts[0] : '';
-lockedListen = true;
-var __prevSil = __native.silenceSet;
-__out.setWhileLocked = v248SetKeepSilence(700, false);
-__out.silenceWhileLocked = __native.silenceSet;
-lockedListen = false;
+__out.syncArg = v248SyncNativeKeep(700);
+__out.nativeKeep2 = __native.keep;
 /* 이어폰 루프 정체 복구 */
 __now = 9000000;
 __out.stuckOff = v248EarStuck();
@@ -456,19 +403,12 @@ try:
     ctx.eval(V248_VARS)
     ctx.eval(V248_JS)
     o = json.loads(ctx.eval(TESTS))
-    check('quickjs: 기본 1500ms · 저장값 800 · 정리(500 아래→500 · 2500 위→2500 · 1249→1200 · NaN→1500)',
-          o.get('def') == 1500 and o.get('saved') == 800 and o.get('cleanLo') == 500 and o.get('cleanHi') == 2500
-          and o.get('cleanRound') == 1200 and o.get('cleanNaN') == 1500,
-          str([o.get('def'), o.get('saved'), o.get('cleanLo'), o.get('cleanHi'), o.get('cleanRound'), o.get('cleanNaN')]))
-    check('quickjs: 초 문구 — 1500→1.5초 · 600→0.6초 · 1230→1.2초',
-          o.get('sec15') == '1.5초' and o.get('sec06') == '0.6초' and o.get('sec123') == '1.2초',
-          str([o.get('sec15'), o.get('sec06'), o.get('sec123')]))
-    check('quickjs: v248SyncNativeKeep(1200) → AND.setKeepSilenceMs(1200) · v248SetKeepSilence(1000, true) → 저장 · 토스트 · 켜놓기 중이면 AND.setSilenceMs 도 바로 700',
-          o.get('sync') == 1200 and o.get('nativeKeep') == 1200
-          and o.get('set') == 1000 and o.get('savedAfter') == '1000'
-          and '1초' in o.get('toast', '')
-          and o.get('setWhileLocked') == 700 and o.get('silenceWhileLocked') == 700,
-          str([o.get('sync'), o.get('set'), o.get('savedAfter'), o.get('toast'), o.get('silenceWhileLocked')]))
+    check('quickjs: v254 — 옛 저장값 800 이 있어도 항상 1300 · v248KeepClean 도 1300',
+          o.get('def') == 1300 and o.get('saved') == 1300 and o.get('cleanLo') == 1300 and o.get('cleanHi') == 1300,
+          str([o.get('def'), o.get('saved'), o.get('cleanLo'), o.get('cleanHi')]))
+    check('quickjs: v248SyncNativeKeep() / (700) → AND.setKeepSilenceMs(1300) 고정 (인자 무시)',
+          o.get('sync') == 1300 and o.get('nativeKeep') == 1300 and o.get('syncArg') == 1300 and o.get('nativeKeep2') == 1300,
+          str([o.get('sync'), o.get('nativeKeep'), o.get('syncArg'), o.get('nativeKeep2')]))
     check('quickjs: v248EarStuck — OFF false · 첫 호출 false · 3초 뒤 false · 8초 정체면 true → stopTimers·stopRecog·kick:150',
           o.get('stuckOff') is False and o.get('stuckFirst') is False and o.get('stuckRecent') is False
           and o.get('stuckAfter8s') is True and o.get('calls1') == ['timers', 'stoprecog', 'kick:150'],
@@ -479,18 +419,18 @@ try:
           and o.get('logs') == 2,
           str([o.get('stuckAgainSoon'), o.get('stuckPaused'), o.get('stuckSpeaking'), o.get('stuckAgain'), o.get('calls2'), o.get('logs')]))
 except Exception as e:
-    check('quickjs: v248 켜놓기 대기값 · 이어폰 정체 복구 실행', False, str(e)[:300])
+    check('quickjs: v248 켜놓기 대기값 1300 고정 · 이어폰 정체 복구 실행', False, str(e)[:300])
 
-# lockWaitMs quickjs — v248KeepSilenceMs 가 있으면 그 값, 없으면 1600 폴백
+# lockWaitMs quickjs — v254: v248KeepSilenceMs 가 있으면 그 값(1300), 없으면 V235_LOCK_WAIT_MS(1300) 폴백
 try:
     c2 = quickjs.Context()
-    c2.eval("var V235_LOCK_WAIT_MS = 1600; var GATHER_MS = 700, GATHER_MS_2 = 700; var __o = {};")
+    c2.eval("var V235_LOCK_WAIT_MS = 1300; var GATHER_MS = 700, GATHER_MS_2 = 700; var __o = {};")
     c2.eval(js_fun(html, 'lockWaitMs'))
     c2.eval("__o.fallback = lockWaitMs('src');")
-    c2.eval("var v248KeepSilenceMs = function(){ return 900; }; __o.withKeep = lockWaitMs('src'); __o.withKeepTgt = lockWaitMs('tgt');")
+    c2.eval("var v248KeepSilenceMs = function(){ return 1300; }; __o.withKeep = lockWaitMs('src'); __o.withKeepTgt = lockWaitMs('tgt');")
     o2 = json.loads(c2.eval('JSON.stringify(__o)'))
-    check('quickjs: lockWaitMs — v248KeepSilenceMs 없으면 1600 폴백(v235 그대로) · 있으면 900 를 켜놓기 양쪽 패널에 그대로',
-          o2.get('fallback') == 1600 and o2.get('withKeep') == 900 and o2.get('withKeepTgt') == 900, str(o2))
+    check('quickjs: lockWaitMs — v248KeepSilenceMs 없으면 V235_LOCK_WAIT_MS(1300) 폴백 · 있으면 1300 를 켜놓기 양쪽 패널에 그대로',
+          o2.get('fallback') == 1300 and o2.get('withKeep') == 1300 and o2.get('withKeepTgt') == 1300, str(o2))
 except Exception as e:
     check('quickjs: lockWaitMs 실행', False, str(e)[:200])
 

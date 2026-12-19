@@ -111,19 +111,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52 · 1.0.52 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None
-      and html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54 · 1.0.54 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None
+      and html.count('1.0.54') == 9, str(html.count('1.0.54')))
 cards = re.findall(r'✨ June bee v235 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v235 공지 카드 7개 국어 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v235 공지가 v234 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v235 ') < html.find('✨ June bee v234 ') and html.count('✨ June bee v235 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v252 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v254 " % lg) in html for lg in LANGS))
 check('v235 공지 한국어 — 켜놓기 계속 · 1.6초 · 감도(먼 소리 컷)',
       len(cards) == 7 and all(k in cards[0] for k in ['켜놓기', '계속', '1.6초', '감도', 'TV']),
       (cards[0][:90] if cards else ''))
@@ -346,7 +346,7 @@ except Exception as e:
     print('quickjs 실행 실패:', e)
     sys.exit(1)
 
-check('lockWaitMs — 켜놓기 1.6초 (GATHER_MS 0.7초가 아니다)', got.get('w_wait') == 1600, repr(got.get('w_wait')))
+check('lockWaitMs — v254 켜놓기 1.3초 고정 (v235 1.6초 · GATHER_MS 0.7초가 아니다)', got.get('w_wait') == 1300, repr(got.get('w_wait')))
 check('문장을 번역해도 켜놓기가 켜져 있다 (v121 의 한 문장용을 되돌림)', got.get('a_locked_still') is True)
 check('버튼도 ⏹ 멈추기 그대로', got.get('a_label_keep') == '⏹ 멈추기', repr(got.get('a_label_keep')))
 check('그 문장은 한 번 번역한다', got.get('a_translate') == ['src'], repr(got.get('a_translate')))
@@ -404,8 +404,8 @@ check('finishLockedTurn — clearMicLock() 을 부르지 않는다 (끄지 않�
       and 'v235LockContinue(w)' in func_src(html, 'finishLockedTurn'))
 check('v235LockContinue — 읽어 주는 중(v177Blocked)이면 그 뒤로 미룬다',
       'v177Blocked()' in grab('  function v235LockContinue(', '/* ==== /v235 lock continue'))
-check('V235_LOCK_WAIT_MS = 1600 · 재시작 250ms · 재시도 700ms · 최대 5번',
-      'var V235_LOCK_WAIT_MS = 1600;' in html and 'var V235_LOCK_RESTART_MS = 250;' in html
+check('V235_LOCK_WAIT_MS = 1300 (v254) · 재시작 250ms · 재시도 700ms · 최대 5번',
+      'var V235_LOCK_WAIT_MS = 1300;' in html and 'var V235_LOCK_RESTART_MS = 250;' in html
       and 'var V235_LOCK_RETRY_MS = 700;' in html and 'var V235_LOCK_MAX_ERRORS = 5;' in html)
 
 # ======================================================================

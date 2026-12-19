@@ -252,6 +252,8 @@ class MainActivity : Activity() {
     @Volatile private var earCuePlaying = false
     private var earCueTrack: AudioTrack? = null
     private var earCueThread: Thread? = null
+    /** v254: 알림음 세대 번호 — 새 알림음이 이전 스레드를 멈출 때 이전 스레드의 finally 가 새 알림음의 earCuePlaying 을 꺼 버리지 않게 */
+    @Volatile private var earCueGen = 0
 
     // ---- v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용) + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · 🎛️ 슬라이더 조절 → JsBridge.setEarphoneTune(gain, gateOn, floorDb, endpointMs) → DeepgramSpeech.setEarphoneTune
@@ -264,10 +266,12 @@ class MainActivity : Activity() {
     @Volatile private var earphoneBtMicTest = false
     // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
     @Volatile private var earphoneBtOnly = false
-    // v248 🔒 켜놓기 전용 대기시간 (테스트) — 지금 듣기 세션이 🔒 켜놓기 모드인지(JS setKeepListen) + 그 대기값(ms · 기본 1,500)
+    // v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 AGC 게인을 건너뛰고 수동 증폭·문턱이 직접 동작 (JS jb254_sco_agc_off_v1)
+    @Volatile private var scoAgcOff = false
+    // v248 🔒 켜놓기 전용 대기시간 — v254 부터 1,300ms 고정 (JS v248KeepSilenceMs() → setKeepSilenceMs(1300), 테스트 슬라이더 제거)
     //   · 켜놓기 세션만 Deepgram endpointing 최소 1,500ms 를 건너뛰고 이 값을 그대로 쓴다 (자동 대화·수동은 종전 그대로)
     @Volatile private var keepListenActive = false
-    @Volatile private var keepSilenceMs = 1500
+    @Volatile private var keepSilenceMs = 1300
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
@@ -4287,6 +4291,38 @@ class MainActivity : Activity() {
             }
         }
 
+        /** v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 DeepgramSpeech 가 AGC 게인을 건너뛰고
+         *  사용자가 고른 수동 증폭·소음 차단 문턱이 직접 동작한다 · 저장은 JS localStorage(jb254_sco_agc_off_v1) */
+        @JavascriptInterface
+        fun setScoAgcOff(on: Boolean): Boolean {
+            return try {
+                scoAgcOff = on
+                try { deepgramSpeech?.setScoAgcOff(on) } catch (t: Throwable) { }
+                Log.i(TAG, "v254 SCO 자동 증폭 끄기 on=$on")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v254 setScoAgcOff 실패: ${t.message}")
+                false
+            }
+        }
+
+        /** v254 🔔 자동 대화 + 블루투스 헤드셋 차례 알림음 — 블루투스 이어폰·헤드셋이 연결돼 있는지 (A2DP·SCO·BLE 출력 또는 SCO 입력) */
+        @JavascriptInterface
+        fun isBluetoothHeadphoneOn(): Boolean {
+            return try {
+                if (!bluetoothEnabled()) return false
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+                if (hasBluetoothCommDevice(am)) return true
+                val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                outs.any {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
+                }
+            } catch (t: Throwable) { false }
+        }
+
         /** v248 🔒 켜놓기 모드로 듣는 중인지 — JS startListen 이 켜놓기일 때만 true, 그 밖(누르고 말하기·자동 대화)은 false 로 알려 준다 */
         @JavascriptInterface
         fun setKeepListen(on: Boolean): Boolean {
@@ -5630,6 +5666,7 @@ class MainActivity : Activity() {
        · 상대 언어(tl) 턴 → 밝고 경퀘한 2음 "딩동!" (660Hz → 880Hz)
        짧은 사인파를 AudioTrack(USAGE_MEDIA · CONTENT_TYPE_SONIFICATION) 로 직접 재생한다 */
     private fun stopEarCue() {
+        earCueGen++
         earCuePlaying = false
         try { earCueTrack?.stop() } catch (e: Exception) { }
         try { earCueThread?.interrupt() } catch (e: Exception) { }
@@ -5638,6 +5675,7 @@ class MainActivity : Activity() {
 
     private fun playEarCue(otherTurn: Boolean) {
         stopEarCue()
+        val myGen = earCueGen
         earCuePlaying = true
         val th = Thread({
             val rate = 44100
@@ -5706,7 +5744,8 @@ class MainActivity : Activity() {
             } finally {
                 if (earCueTrack === track) earCueTrack = null
                 try { track?.release() } catch (e: Exception) { }
-                earCuePlaying = false
+                /* v254: 이 스레드가 아직 최신 알림음일 때만 끈다 — 새 알림음이 바꿔 단 earCuePlaying 을 덮어쓰지 않게 */
+                if (earCueGen == myGen) earCuePlaying = false
             }
         }, "jb-ear-cue")
         earCueThread = th
@@ -6005,6 +6044,8 @@ class MainActivity : Activity() {
         try { ds.setEarphoneBtMic(WhisperSpeech.bluetoothMic) } catch (t: Throwable) { }
         /* v243 📵 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 넘어가지 않는다 */
         try { ds.setEarphoneBtOnly(earphoneBtOnly) } catch (t: Throwable) { }
+        /* v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 — 매 세션 시작 때 현재 설정을 넘긴다 */
+        try { ds.setScoAgcOff(scoAgcOff) } catch (t: Throwable) { }
         /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기 세션만 1,500ms 최소값을 건너뛴다 (이어폰·자동 대화는 종전 그대로) */
         val keepTestMs = keepSilenceMs.coerceIn(500, 2500)
         try { ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs) } catch (t: Throwable) { }

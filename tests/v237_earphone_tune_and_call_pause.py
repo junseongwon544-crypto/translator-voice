@@ -2,7 +2,7 @@
 """v237 검사 — 🎛️ 이어폰 모드 실시간 테스트 튜닝(출시 전 제거용) + 📞 전화 통화 시 자동 일시정지 → 통화 종료 후 자동 재개
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.52 · 푸터·여행비서·appVersion 7개 국어 · 1.0.52 정확히 9군데
+    - versionCode 248 / versionName 1.0.54 · 푸터·여행비서·appVersion 7개 국어 · 1.0.54 정확히 9군데
     - v237 공지 카드 7개 국어(비한국어 한글 0) · v236 카드보다 앞(v239 카드가 위) · §
     - v237 i18n 키 7개 국어
  ② 이어폰 설정 시트 안 🎛️ 테스트 튜닝 패널 UI
@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52 · 1.0.52 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None
-      and html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54 · 1.0.54 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None
+      and html.count('1.0.54') == 9, str(html.count('1.0.54')))
 cards = re.findall(r'✨ June bee v237 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v237 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v237 공지가 v236 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v237 ') < html.find('✨ June bee v236 ')
       and html.count('✨ June bee v237 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v252 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v254 " % lg) in html for lg in LANGS))
 check('v237 공지 한국어 — 테스트 튜닝 · 마이크 증폭 · 소음 차단 · 말 끝 대기 · 기본값 복원 · 전화 일시정지 · 자동 재개',
       len(cards) == 7 and all(k in cards[0] for k in ['테스트 튜닝', '마이크 증폭', '소음 차단', '말 끝 대기', '기본값 복원', '전화', '일시', '재개']),
       (cards[0][:100] if cards else ''))
@@ -341,8 +341,8 @@ check('fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpo
       and 'gain.toFloat().coerceIn(EAR_GAIN_MIN, EAR_GAIN_MAX)' in DG_KT
       and 'floorDb.coerceIn(EAR_FLOOR_DB_MIN, EAR_FLOOR_DB_MAX)' in DG_KT
       and 'endpointMs.coerceIn(EAR_ENDPOINT_MIN_MS, EAR_ENDPOINT_MAX_MS)' in DG_KT)
-check('듣기 턴 스냅샷 — val earGainCfg = earGain · earGateCfg = earGateOn · earFloorCfg = earFloorDb · earEndpointCfg = earEndpointMs.toLong()',
-      'val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain' in DG_KT and 'val earGateCfg = if (btInput) false else earGateOn' in DG_KT
+check('듣기 턴 스냅샷 — val earGainCfg = earGain · earGateCfg = earGateOn (btInput 면 v254 scoAgcOff && earGateOn) · earFloorCfg = earFloorDb · earEndpointCfg = earEndpointMs.toLong()',
+      'val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain' in DG_KT and 'val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn' in DG_KT   # v254 SCO 자동 증폭 끄기
       and 'val earFloorCfg = earFloorDb' in DG_KT and 'val earEndpointCfg = earEndpointMs.toLong()' in DG_KT)
 check('이어폰 게인 — if (s.earphone) applyBluetoothGain(copy, earGainCfg) else if (btTuned) applyBluetoothGain(copy, BT_GAIN)',
       'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT

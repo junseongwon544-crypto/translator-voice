@@ -145,20 +145,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52 · 1.0.52 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None
-      and html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54 · 1.0.54 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None
+      and html.count('1.0.54') == 9, str(html.count('1.0.54')))
 cards = re.findall(r'✨ June bee v251 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v251 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v251 공지가 각 언어 맨 위 (v250 카드보다 앞 · lang:\'<div class="ncard">…v251)',
       html.count('✨ June bee v251 ') == 7
       and html.find('✨ June bee v251 ') < html.find('✨ June bee v250 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v252 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v254 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v251 공지 한국어 — 언어 방향 고정 · 자동 감지 끄기 · ⚠️ 확신 · 0.70 · 틀렸을 수 있어요',
       all(k in ko_card for k in ['언어 방향 고정', '자동 감지 끄기', '확신', '0.70', '틀렸을 수 있어요', 'TV']), ko_card[:70])
@@ -252,7 +252,7 @@ check('v221EarCommit — v251EarDir(t, pair) 로 from/to/who 결정 · 예전 v2
       and 'var det = v221DetectLang(t);' not in commit_src
       and 'if(det === other)' not in commit_src)
 check('v221EarCommit — 나머지 흐름 그대로: v230EarTurnChanged(from) · input.value=t · v221EarSpeak(tx, to, who) · detectTag from→to',
-      'v230EarTurnChanged(from)' in commit_src and 'input.value = t;' in commit_src
+      'v230EarTurnChanged(cueLang254)' in commit_src and 'var cueLang254 = dir.locked ? v221DetectLang(t) : from;' in commit_src and 'input.value = t;' in commit_src
       and 'v221EarSpeak(tx, to, who)' in commit_src
       and "langInfo(from).name : from) + ' → ' + ((typeof langInfo === 'function') ? langInfo(to).name : to)" in commit_src)
 listen_src = nocomment(js_fun(html, 'v221EarListen'))
@@ -277,8 +277,8 @@ check('DeepgramSpeech.Callback — onConfidence(lowWords: List<String>) {} 기�
       'fun onConfidence(lowWords: List<String>) {}' in IF
       and all(k in IF for k in ['fun onPartial(text: String)', 'fun onResult(text: String)',
                                 'fun onNoSpeech()', 'fun onError(code: String, message: String)', 'fun onEnd()']))
-check('상수 — LOW_CONF_THRESHOLD = 0.70 · LOW_CONF_MAX_WORDS = 6',
-      'const val LOW_CONF_THRESHOLD = 0.70' in DG_KT and 'const val LOW_CONF_MAX_WORDS = 6' in DG_KT)
+check('상수 — v254: LOW_CONF_THRESHOLD = 0.60 · LOW_CONF_MAX_WORDS = 3 (0.70·6 은 남발)',
+      'const val LOW_CONF_THRESHOLD = 0.60' in DG_KT and 'const val LOW_CONF_MAX_WORDS = 3' in DG_KT)
 lcw = kt_fun(DG_KT, 'lowConfWords')
 check('lowConfWords(words, threshold=LOW_CONF_THRESHOLD) — 빈 글자 건너뜀 · conf >= threshold 는 통과 · 대소문자 중복 제거 · 최대 LOW_CONF_MAX_WORDS',
       'fun lowConfWords(words: List<Pair<String, Double>>, threshold: Double = LOW_CONF_THRESHOLD): List<String>' in DG_KT
@@ -324,15 +324,15 @@ check('#v251Conf 요소 — 원문 입력칸 아래(.panel-foot 다음) · hidde
 check('CSS — #v251Conf 작은 경고 줄 · [hidden] 숨김',
       '#v251Conf{margin:0 0 4px;font-size:12px;font-weight:800;color:#c2410c;line-height:1.4}' in html
       and '#v251Conf[hidden]{display:none}' in html)
-check('상수 — V251_LOW_CONF = 0.70 · v251ConfWords', 'var V251_LOW_CONF = 0.70;' in html and 'var v251ConfWords = [];' in html)
+check('상수 — v254: V251_LOW_CONF = 0.60 · v251ConfWords', 'var V251_LOW_CONF = 0.60;' in html and 'var v251ConfWords = [];' in html)
 cclean = nocomment(js_fun(html, 'v251ConfClean'))
 cset = nocomment(js_fun(html, 'v251ConfSet'))
 cclr = nocomment(js_fun(html, 'v251ConfClear'))
 ctxt = nocomment(js_fun(html, 'v251ConfText'))
 cconf = nocomment(js_fun(html, 'v251OnConf'))
-check('v251ConfClean — 빈 값 건너뜀 · 대소문자 중복 제거 · 최대 8개 · 문자열이면 쉼표로 나눔',
+check('v251ConfClean — 빈 값 건너뜀 · 대소문자 중복 제거 · v254 최대 3개 · 문자열이면 쉼표로 나눔',
       "words = words.split(/[,，]/);" in cclean and 'if(!w) continue;' in cclean
-      and 'if(seen[k]) continue;' in cclean and 'if(out.length >= 8) break;' in cclean)
+      and 'if(seen[k]) continue;' in cclean and 'if(out.length >= 3) break;' in cclean)
 check('v251ConfSet — 단어가 없으면 숨김(false) · 있으면 v215T(\'v251LowConf\', { w: list.join(\', \') }) · hidden=false',
       "var msg = v215T('v251LowConf', { w: list.join(', ') });" in cset
       and 'el.textContent = msg; el.hidden = false;' in cset
@@ -476,7 +476,7 @@ except Exception as e:
 # ======================================================================
 print('\n[⑥ DeepgramSpeech.lowConfWords · words[] 파싱 — Python 복제로 경계 검사]')
 # ======================================================================
-def low_conf_words(words, threshold=0.70, maxw=6):
+def low_conf_words(words, threshold=0.60, maxw=3):
     out, seen = [], set()
     for w, c in words:
         w = w.strip()
@@ -494,11 +494,11 @@ def low_conf_words(words, threshold=0.70, maxw=6):
     return out
 
 
-check('lowConfWords 복제 — 0.70 미만만: 감삼각(0.41)·누계약(0.52) → [감삼각, 누계약] · 경계 0.70 은 제외 · 0.69 는 포함',
-      low_conf_words([('감삼각', 0.41), ('누계약', 0.52), ('틀리지않은', 0.70), ('아슬아슬', 0.69)]) == ['감삼각', '누계약', '아슬아슬'])
-check('lowConfWords 복제 — 빈 글자·대소문자 중복 제거 · 최대 6개',
+check('lowConfWords 복제 — v254 0.60 미만만: 감삼각(0.41)·누계약(0.52)·아슬아슬(0.59) → 3개 · 경계 0.60 은 제외 · 0.61 도 제외',
+      low_conf_words([('감삼각', 0.41), ('누계약', 0.52), ('틀리지않은', 0.60), ('아슬아슬', 0.59), ('괜찮은단어', 0.61)]) == ['감삼각', '누계약', '아슬아슬'])
+check('lowConfWords 복제 — 빈 글자·대소문자 중복 제거 · v254 최대 3개',
       low_conf_words([('', 0.1), ('A', 0.2), ('a', 0.3), ('b', 0.2), ('c', 0.2), ('d', 0.2), ('e', 0.2), ('f', 0.2), ('g', 0.2)])
-      == ['A', 'b', 'c', 'd', 'e', 'f'])
+      == ['A', 'b', 'c'])
 check('lowConfWords 복제 — 모두 높으면 빈 목록 (onConfidence 를 아예 부르지 않는다)',
       low_conf_words([('Hello', 0.98), ('world', 0.91)]) == [])
 check('runSession — lowWords.isNotEmpty() 일 때만 onConfidence → onResult (낮은 단어가 없으면 srConf 이벤트 없음)',

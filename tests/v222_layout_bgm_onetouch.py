@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v222 검사 — 🔊 읽어주기·🎧 이어폰 한 줄 배치 · 👆 이어폰 원터치 차례 바꾸기 · 🎵 여행 BGM + 자동 덕킹
 
-  ① 버전: versionCode 248 / versionName 1.0.52 · 1.0.52 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.54 · 1.0.54 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 한 줄 배치: .v222mgmtrow (🔊 읽어주기 · 🎧 이어폰 PRO · 🎵 BGM · ⚙️) — 컴팩트 패딩/폰트/nowrap · 짧은 라벨
        · 자동 대화 모드(.dlgrow)는 그대로 · #v221EarBtn::after PRO 배지 유지
   ③ 👆 이어폰 원터치: #v221EarCard 안 #v222OneTouchChk(기본 checked) · 7개 국어 i18n
@@ -139,13 +139,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지 · BGM 파일]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None)
-check('1.0.52 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None)
+check('1.0.54 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.54') == 9, str(html.count('1.0.54')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v222 공지 카드 7개 국어', html.count('✨ June bee v222 ') == 7, str(html.count('✨ June bee v222 ')))
 cards = re.findall(r'✨ June bee v222 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -546,6 +546,7 @@ sl = 'ko'; tl = 'en';
 __out.off = window.jb222EarphoneSwapTurn();
 __out.pairOff = [sl, tl];
 J21.earStart();
+v221SetOutMode('split');   /* v254 🔔 차례 알림음 — L/R 분리(split)일 때만 울린다 */
 __toasts.length = 0; __vib.length = 0; __beepStart = 0;
 sl = 'ko'; tl = 'en';
 __out.on = window.jb222EarphoneSwapTurn();

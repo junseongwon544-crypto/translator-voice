@@ -133,12 +133,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52', len(re.findall(r"appVersion:\{[^}]*1\.0\.52[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.52" in html) for _ in [0]))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54', len(re.findall(r"appVersion:\{[^}]*1\.0\.54[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.54" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
@@ -200,8 +200,8 @@ print('\n[③ 🧳 여행 준비 상위 폴더 (4개 PRO 버튼)]')
 PREP = block('<div id="v205PrepFolder">', '<!-- v205: 여행비서 메인 화면에서', html)
 check('🧳 여행 준비 상위 폴더 마크업 (#v205PrepFolder · #v205PrepToggle)', 'id="v205PrepFolder"' in AI_MAIN
       and 'id="v205PrepToggle"' in AI_MAIN and 'aria-controls="v205PrepPanel"' in AI_MAIN)
-check('캐리어 아이콘 + 여행 준비 라벨', 'class="v205pficon"' in AI_MAIN and '🧳' in block('id="v205PrepToggle"', '</button>', html)
-      and 'id="v205PrepLab">여행 전 필수 등록<' in AI_MAIN)
+check('캐리어 아이콘 + 출국준비서류 라벨 (v254: 여행 전 필수 등록 → 출국준비서류)', 'class="v205pficon"' in AI_MAIN and '🧳' in block('id="v205PrepToggle"', '</button>', html)
+      and 'id="v205PrepLab">출국준비서류<' in AI_MAIN)
 check('3개 버튼이 #v205PrepPanel 안 #aiTripRowV174 에 있다 (v228: 숙소 막차는 🚇 대중교통 부채꼴로 이동)', 'id="v205PrepPanel"' in PREP and 'id="aiTripRowV174"' in PREP
       and all(('id="%s"' % i) in PREP for i in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn'])
       and 'id="hubLastTrainBtn"' not in PREP)
@@ -216,7 +216,7 @@ check('JS: v205PrepSet/open 클래스 토글', 'function v205PrepSet(open){' in 
       and "f.classList.add('open')" in func_src(V205_JS, 'v205PrepSet')
       and "on('v205PrepToggle', 'click'" in V205_JS)
 check('i18n: restFolder · prepFolder 7개 국어', all(l in V205_JS for l in ["restFolder:{", "prepFolder:{"])
-      and all(("ko:'레스토랑'" in V205_JS and "ko:'여행 전 필수 등록'" in V205_JS) for _ in [0]))
+      and all(("ko:'레스토랑'" in V205_JS and "ko:'출국준비서류'" in V205_JS) for _ in [0]))   # v254 타일 이름 변경
 
 # ---- 추가 요청 3: 여행비서 하단 5버튼 → 아이콘만 한 줄 (5칸) ----
 print('\n[③-2 하단 5버튼 아이콘만 한 줄]')

@@ -165,10 +165,10 @@ class DeepgramSpeech(private val context: Context) {
         private const val EAR_ENDPOINT_DEFAULT_MS = 1300
         private const val EAR_ENDPOINT_MIN_MS = 700
         private const val EAR_ENDPOINT_MAX_MS = 2000
-        /** v248 🔒 켜놓기 전용 대기시간 (테스트) — 자동 대화 모드의 최소 1,500ms 를 건너뛰고 500~2,500ms 를 그대로 쓴다 */
+        /** v248 🔒 켜놓기 전용 대기시간 — v254 부터 1,300ms 고정 (준 요청 2026-12-20 04:07 "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고") */
         const val KEEP_ENDPOINT_MIN_MS = 500L
         const val KEEP_ENDPOINT_MAX_MS = 2500L
-        const val KEEP_ENDPOINT_DEFAULT_MS = 1500
+        const val KEEP_ENDPOINT_DEFAULT_MS = 1300
         private const val BT_VAD_SCALE = 0.65f
         /** v232 🎧 이어폰·블루투스 마이크용 완화 기준 — 부드러운/작은 음성을 소음으로 오판해 버리지 않게 */
         private const val EAR_VOICED_DB = -54.0
@@ -190,10 +190,10 @@ class DeepgramSpeech(private val context: Context) {
         const val NORMAL_MIN_ENDPOINTING_MS = 1500L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
-        /** v251 ⚠️ 단어 확신도(Deepgram words[].confidence)가 이보다 낮으면 「틀렸을 수 있어요」로 표시한다 */
-        const val LOW_CONF_THRESHOLD = 0.70
-        /** v251 ⚠️ 한 문장에서 표시할 최대 단어 수 */
-        const val LOW_CONF_MAX_WORDS = 6
+        /** v251 ⚠️ 단어 확신도(Deepgram words[].confidence)가 이보다 낮으면 「틀렸을 수 있어요」로 표시한다 — v254: 0.70 → 0.60 (경고 남발 줄임) */
+        const val LOW_CONF_THRESHOLD = 0.60
+        /** v251 ⚠️ 한 문장에서 표시할 최대 단어 수 — v254: 6 → 3 (한 문장에 6개씩 뜨던 것 줄임) */
+        const val LOW_CONF_MAX_WORDS = 3
         /** v230: 이보다 낮은 confidence 의 1~2글자/단어 조각은 환각성으로 본다 */
         private const val LOW_CONF_HALLUCINATION = 0.55
         /** v230: 게이트가 닫혀 있는 동안 모아 두는 프리롤 링버퍼 — 15프레임 × 20ms = 300ms */
@@ -483,6 +483,9 @@ class DeepgramSpeech(private val context: Context) {
         @Volatile var cancelled = false
         /** v226: 마지막으로 화면에 보낸 중간 미리보기 (두 스트림이 같은 글자를 겹쳐 보내지 않게) */
         @Volatile var lastPartial = ""
+        /** v254 🐛 말하는 도중 끊김 방지 — 마지막으로 Deepgram 에서 글자(interim·final)가 온 벽시계 시각(SystemClock.uptimeMillis).
+         *  이게 silenceBreakMs 안이면 아직 Deepgram 이 듣고 있다는 뜻 → 로컬 voicedFrame 침묵으로 세션을 끊지 않는다 */
+        @Volatile var lastResultAtMs = 0L
 
         fun anyOpen(): Boolean = synchronized(lock) { streams.any { it.socketOpen } }
         fun allFailed(): Boolean = synchronized(lock) { streams.isNotEmpty() && streams.all { it.failed } }
@@ -542,6 +545,14 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var earBtOnlyOn = false
     fun setEarphoneBtOnly(on: Boolean) {
         earBtOnlyOn = on
+    }
+
+    /** v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 AGC 게인을 건너뛰고
+     *  사용자가 고른 수동 증폭(earGain)·문턱(earGateOn·earFloorDb)이 직접 동작한다.
+     *  scoHeardNow(3초 무음 감지) 계산식은 그대로 둔다 — AGC 를 꺼도 3초 무음 폴백이 계속 동작한다 */
+    @Volatile private var scoAgcOffOn = false
+    fun setScoAgcOff(on: Boolean) {
+        scoAgcOffOn = on
     }
 
     /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기(lock) 모드 세션만 1,500ms 최소값을 건너뛴다 (자동 대화 모드는 종전 그대로) */
@@ -775,7 +786,10 @@ class DeepgramSpeech(private val context: Context) {
         // v237 🎛️ 테스트 튜닝 스냅샷 — 듣기 턴이 시작될 때 현재 슬라이더 값을 한 번 읽는다 (다음 턴부터 즉시 반영)
         /* v241 🎧 이어폰 마이크(SCO) 입력이면 — 게이트를 끄고(raw PCM 전송) 증폭을 최소 2.4배로 올린다 */
         val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain
-        val earGateCfg = if (btInput) false else earGateOn
+        /* v254 🔇 SCO 자동 증폭 끄기 ON — AGC 를 건너뛰고 사용자가 고른 증폭(earGainCfg)·문턱(earGateOn·earFloorDb)을 그대로 쓴다.
+           OFF(기본) 면 v241~v243 그대로: SCO 는 게이트 없이 raw PCM + AGC 자동 증폭 */
+        val scoAgcOff = btInput && scoAgcOffOn
+        val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn
         val earFloorCfg = earFloorDb
         val earEndpointCfg = earEndpointMs.toLong()
         // v237 🎛️ 이어폰 모드 endpointing — 테스트 튜닝의 사용자 설정값(기본 1,300ms · 700~2,000ms)을 우선 사용한다
@@ -873,7 +887,7 @@ class DeepgramSpeech(private val context: Context) {
         var scoReopened = !btInput
         var scoGotFrame = false
         var scoStaleDone = !btInput
-        var forceRaw = btInput
+        var forceRaw = btInput && !(scoAgcOffOn)   // v254: SCO 자동 증폭 끄기 ON 이면 게이트를 쓰므로 raw 강제 해제
         var lastLevelWall = 0L
         /* v246 🎧 실제 입력 장치 마지막 확인 시각 — 0.5초에 한 번 (프레임이 안 들어오는 SCO 대기 중에도) */
         var lastRouteWall = 0L
@@ -1045,10 +1059,14 @@ class DeepgramSpeech(private val context: Context) {
                     if (!scoAgcInit) { scoNoiseDb = dbIn; scoAgcInit = true }
                     if (dbIn < scoNoiseDb) scoNoiseDb = dbIn else scoNoiseDb += (dbIn - scoNoiseDb) * SCO_AGC_NOISE_RISE
                     scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)
-                    val goalDb = if (scoHeardNow) SCO_AGC_TARGET_DB else SCO_AGC_NOISE_CAP_DB
-                    val want = 10.0.pow((goalDb - dbIn) / 20.0).toFloat().coerceIn(1.0f, SCO_AGC_MAX_GAIN)
-                    scoAgcGain += (want - scoAgcGain) * (if (want > scoAgcGain) SCO_AGC_ATTACK else SCO_AGC_RELEASE)
-                    if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)
+                    /* v254 🔇 자동 증폭 끄기 ON 이면 AGC 게인을 건너뛴다 — 수동 증폭(earGainCfg)과 문턱(earFloorCfg 게이트)이 직접 동작.
+                       scoHeardNow 계산은 그대로 두어 3초 무음 폴백·scoHeard 판정이 계속 동작한다 */
+                    if (!scoAgcOff) {
+                        val goalDb = if (scoHeardNow) SCO_AGC_TARGET_DB else SCO_AGC_NOISE_CAP_DB
+                        val want = 10.0.pow((goalDb - dbIn) / 20.0).toFloat().coerceIn(1.0f, SCO_AGC_MAX_GAIN)
+                        scoAgcGain += (want - scoAgcGain) * (if (want > scoAgcGain) SCO_AGC_ATTACK else SCO_AGC_RELEASE)
+                        if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)
+                    }
                 }
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
@@ -1179,7 +1197,14 @@ class DeepgramSpeech(private val context: Context) {
                 if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
                 // v233: 이어폰 모드는 서버 endpointing 과 같은 1.6초 기준으로 로컬 침묵을 판정한다 (950ms 에서 먼저 끊기지 않게)
                 /* v234: 이어폰 = endpointing(1.6초) · 일반 자동 대화·수동 = 넉넉한 최소 1.5초 기준 — 서로 섞이지 않게 */
-                if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) break
+                if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) {
+                    /* v254 🐛 🔒 켜놓기 말하는 도중 끊김 — 목소리가 잠깐 작아져 voicedFrame(db > -40)이 안 서도
+                       Deepgram 이 아직 받아 적고 있으면(최근 interim·final 결과가 silenceBreakMs 안) 문장이 끝난 게 아니다 → 끊지 않는다.
+                       진짜로 말이 멈추면 Deepgram endpointing(speech_final) 또는 결과가 silenceBreakMs 동안 없을 때 세션이 끝난다 */
+                    val dgLast = s.lastResultAtMs
+                    val dgQuietFor = if (dgLast > 0L) SystemClock.uptimeMillis() - dgLast else Long.MAX_VALUE
+                    if (dgQuietFor >= silenceBreakMs) break
+                }
                 if (elapsedMs >= s.maxMs) break
             }
         } finally {
@@ -1323,6 +1348,8 @@ class DeepgramSpeech(private val context: Context) {
         var preview: String? = null
         synchronized(s.lock) {
             if (st.delivered || s.cancelled || st.failed) return
+            /* v254 🐛 말하는 도중 끊김 방지 — 글자가 조금이라도 들어오면 Deepgram 이 아직 듣고 있다는 신호 */
+            if (raw.isNotBlank()) s.lastResultAtMs = SystemClock.uptimeMillis()
             if (isFinal) {
                 if (raw.isNotBlank()) {
                     st.finalSegments.add(raw)

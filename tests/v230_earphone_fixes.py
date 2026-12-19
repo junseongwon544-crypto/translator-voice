@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.52 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.54 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 252', vc is not None and int(vc.group(1)) == 252, vc.group(1) if vc else '')
-check('gradle versionName 1.0.52', vn is not None and vn.group(1) == '1.0.52', vn.group(1) if vn else '')
-check('푸터 1.0.52', '<div class="footver">June bee Version 1.0.52</div>' in html)
-check('여행비서 버전 표기 1.0.52', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.52<', html) is not None)
-check('appVersion 7개 국어 = 1.0.52', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.52'[^}]*es:'June bee Version 1\.0\.52'\}", html) is not None)
-check('1.0.52 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.52') == 9, str(html.count('1.0.52')))
+check('gradle versionCode 254', vc is not None and int(vc.group(1)) == 254, vc.group(1) if vc else '')
+check('gradle versionName 1.0.54', vn is not None and vn.group(1) == '1.0.54', vn.group(1) if vn else '')
+check('푸터 1.0.54', '<div class="footver">June bee Version 1.0.54</div>' in html)
+check('여행비서 버전 표기 1.0.54', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.54<', html) is not None)
+check('appVersion 7개 국어 = 1.0.54', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.54'[^}]*es:'June bee Version 1\.0\.54'\}", html) is not None)
+check('1.0.54 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.54') == 9, str(html.count('1.0.54')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -385,8 +385,9 @@ swap_src = nocomment(func_src(html, 'v222EarSwapTurn'))
 commit_src = nocomment(func_src(html, 'v221EarCommit'))
 check('v222EarSwapTurn — 원터치 턴 전환 시 v230EarSwapCue(after[0]) 재생 (없으면 v222SwapBeep 폴백)',
       'cueOk = v230EarSwapCue(after[0])' in swap_src and 'if(!cueOk){ try{ v222SwapBeep(); }catch(eB){} }' in swap_src)
-check('v221EarCommit — 인식된 실제 언어(from) 로 턴이 바뀌면 v230EarTurnChanged(from) 로 알림음 (v251: 방향은 v251EarDir(t, pair) 가 정한다)',
-      'v230EarTurnChanged(from)' in commit_src and 'v251EarDir(t, pair)' in commit_src and 'var det = v221DetectLang(t);' not in commit_src)
+check('v221EarCommit — 턴이 바뀌면 v230EarTurnChanged(cueLang254) 로 알림음 (v251: 방향은 v251EarDir(t, pair) · v254: 방향 고정 ON 이어도 감지 언어 v221DetectLang(t) 로 화자를 가른다)',
+      'v230EarTurnChanged(cueLang254)' in commit_src and 'v251EarDir(t, pair)' in commit_src
+      and 'var cueLang254 = dir.locked ? v221DetectLang(t) : from;' in commit_src)
 check('v221EarStart — v230EarMineLang = __ep0[0] · v230EarTurnWho 초기화 / v221EarStop 초기화',
       'v230EarMineLang = __ep0[0] || \'ko\';' in esrc and 'v230EarTurnWho = \'\';' in esrc
       and 'v230EarMineLang = \'\'; v230EarTurnWho = \'\';' in estop)
@@ -593,6 +594,7 @@ q1 = J(r'''
 __out = {};
 var J21 = window.jb221, J22 = window.jb222, J30 = window.jb230;
 sl = 'ko'; tl = 'en';
+v221SetOutMode('split');   /* v254 🔔 차례 알림음은 L/R 분리(split) 출력일 때만 울린다 */
 __cueCalls.length = 0; __srInsts.length = 0;
 J21.earStart();
 __runTimers(0, 100);
@@ -646,6 +648,22 @@ check('quickjs: 🔔 토글 OFF 저장(0)·재생 0회 · 다시 ON 뒤 언어 �
       and q2.get('afterOff') == [] and q2.get('on') is True
       and q2.get('afterOn') == ['my'] and q2.get('same') is False
       and q2.get('afterSame') == ['my'], str(q2)[:400])
+
+q2b = J(r'''
+__out = {};
+var J30 = window.jb230;
+v221SetOutMode('both');
+__cueCalls.length = 0;
+__out.ch = v230EarTurnChanged('en');
+__out.afterBoth = __cueCalls.slice();
+v221SetOutMode('split');
+__out.ch2 = v230EarTurnChanged('ko');
+__out.afterSplit = __cueCalls.slice();
+JSON.stringify(__out);
+''')
+flush(ctx)
+check('quickjs: v254 🔔 차례 알림음은 「L/R 분리(split)」일 때만 울리고 「양쪽 모두(both)」에서는 안 울린다',
+      q2b.get('afterBoth') == [] and q2b.get('afterSplit') == ['my'], str(q2b)[:300])
 
 q3 = J(r'''
 __out = {};
