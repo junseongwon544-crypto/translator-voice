@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 236 / versionName 1.0.36 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 237 / versionName 1.0.37 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
-check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
-check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
-check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
-check('appVersion 7개 국어 = 1.0.36', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None)
-check('1.0.36 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.36') == 9, str(html.count('1.0.36')))
+check('gradle versionCode 237', vc is not None and int(vc.group(1)) == 237, vc.group(1) if vc else '')
+check('gradle versionName 1.0.37', vn is not None and vn.group(1) == '1.0.37', vn.group(1) if vn else '')
+check('푸터 1.0.37', '<div class="footver">June bee Version 1.0.37</div>' in html)
+check('여행비서 버전 표기 1.0.37', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.37<', html) is not None)
+check('appVersion 7개 국어 = 1.0.37', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.37'[^}]*es:'June bee Version 1\.0\.37'\}", html) is not None)
+check('1.0.37 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.37') == 9, str(html.count('1.0.37')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -210,7 +210,7 @@ check('DeepgramSpeech.kt — 게이트가 열리는 순간 링버퍼 직전 300m
       and 'for (st in streams) sendAudio(s, st, chunk)' in DG_KT)
 check('DeepgramSpeech.kt — v234 분리: 일반 자동 대화·수동 마이크는 노이즈 게이트 정상(NOISE_GATE_ENABLED=true · softGateOn=NOISE_GATE_ENABLED && !s.earphone) · 이어폰만 실제 PCM',
       'private const val NOISE_GATE_ENABLED = true' in DG_KT
-      and 'val softGateOn = NOISE_GATE_ENABLED && !s.earphone' in DG_KT
+      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
       and 'if (!softGateOn) {' in DG_KT
       and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT
       and 'val silence = ByteArray(bytes.size)' in DG_KT
@@ -226,7 +226,7 @@ check('DeepgramSpeech.kt — v233 이어폰 endpointing 최소 1,300ms · 기본
       and 'private const val MAX_ENDPOINTING_MS = 2500L' in DG_KT
       and 'private const val MIN_ENDPOINTING_MS = 300L' in DG_KT
       and 'val endpointingMs = if (s.earphone) {' in DG_KT
-      and 'v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)' in DG_KT)
+      and 'earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toLong(), EAR_ENDPOINT_MAX_MS.toLong())' in DG_KT)
 check('MainActivity.kt — v232 이어폰 모드 silenceMs 최소 950ms · 최대 2,500ms (EARPHONE_MIN_SILENCE_MS 950 · EARPHONE_MAX_SILENCE_MS 2500)',
       'const val EARPHONE_MIN_SILENCE_MS = 950L' in MAIN_KT
       and 'const val EARPHONE_MAX_SILENCE_MS = 2500L' in MAIN_KT
@@ -302,7 +302,7 @@ check('MainActivity.kt onPause — 이어폰 모드면 webView.onResume() · web
 check('MainActivity.kt — EARPHONE_WATCHDOG_MS 1500ms · scheduleEarphoneWatchdog → window.jb230EarKick && window.jb230EarKick()',
       'const val EARPHONE_WATCHDOG_MS = 1500L' in MAIN_KT
       and 'private fun scheduleEarphoneWatchdog(reason: String)' in MAIN_KT
-      and 'if (!earphoneMode) return' in MAIN_KT
+      and 'if (!earphoneMode || earphonePausedByCall) return' in MAIN_KT
       and 'earWatchdogSeq.incrementAndGet()' in MAIN_KT
       and 'if (srActive) return@postDelayed' in MAIN_KT
       and 'webView.evaluateJavascript("window.jb230EarKick && window.jb230EarKick()", null)' in MAIN_KT
@@ -325,7 +325,7 @@ check('EarphoneForegroundService.kt + Manifest — FOREGROUND_SERVICE_TYPE_MICRO
 wsrc = nocomment(func_src(html, 'v230EarKick'))
 check('index.html window.jb230EarKick = v230EarKick — v221EarOn && !v221EarListening && !speaking 이면 즉시 다음 듣기',
       'window.jb230EarKick = v230EarKick;' in html
-      and 'if(!v221EarOn || v221EarListening || v221EarRecog) return false;' in wsrc
+      and 'if(!v221EarOn || v221EarListening || v221EarRecog || v237EarPausedByCall) return false;' in wsrc
       and 'speakNow = (typeof speaking !== \'undefined\' && speaking)' in wsrc
       and 'if(speakNow) return false;' in wsrc
       and 'return !!v221EarListen();' in wsrc)

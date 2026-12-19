@@ -99,8 +99,19 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
-        /** v232 🎧 이어폰 모드 전용 게인 2.8배 — 이어폰 모드(s.earphone)에서만 */
-        private const val EAR_BT_GAIN = 2.8f
+        /** v237 🎛️ 이어폰 모드 테스트 튜닝 — 마이크 증폭 기본 1.8배 · 범위 1.0~3.5배 (0.1 단위 슬라이더).
+         *  v232 의 하드코딩 2.8배 게인 대신 사용자가 정한 earGain 을 쓴다 */
+        private const val EAR_GAIN_DEFAULT = 1.8f
+        private const val EAR_GAIN_MIN = 1.0f
+        private const val EAR_GAIN_MAX = 3.5f
+        /** v237 🎛️ 소음 차단 문턱 — 절대 최소 음량 기본 -42dB · 범위 -56~-26dB (2dB 단위 슬라이더) */
+        private const val EAR_FLOOR_DB_DEFAULT = -42.0
+        private const val EAR_FLOOR_DB_MIN = -56.0
+        private const val EAR_FLOOR_DB_MAX = -26.0
+        /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 기본 1,300ms · 범위 700~2,000ms */
+        private const val EAR_ENDPOINT_DEFAULT_MS = 1300
+        private const val EAR_ENDPOINT_MIN_MS = 700
+        private const val EAR_ENDPOINT_MAX_MS = 2000
         private const val BT_VAD_SCALE = 0.65f
         /** v232 🎧 이어폰·블루투스 마이크용 완화 기준 — 부드러운/작은 음성을 소음으로 오판해 버리지 않게 */
         private const val EAR_VOICED_DB = -54.0
@@ -416,6 +427,21 @@ class DeepgramSpeech(private val context: Context) {
     /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
     @Volatile private var earphoneBtMic = false
 
+    /* v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용) — MainActivity.setEarphoneTune 이 넘긴 값.
+       슬라이더를 움직이면 다음 듣기 턴(runSession)부터 앱 재빌드 없이 즉시 새 값으로 동작한다. */
+    @Volatile private var earGain = EAR_GAIN_DEFAULT
+    @Volatile private var earGateOn = true
+    @Volatile private var earFloorDb = EAR_FLOOR_DB_DEFAULT
+    @Volatile private var earEndpointMs = EAR_ENDPOINT_DEFAULT_MS
+
+    /** v237 🎛️ 이어폰 모드 테스트 튜닝값 설정 — 범위 밖 값은 안전하게 잘라 저장한다 */
+    fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpointMs: Int) {
+        earGain = gain.toFloat().coerceIn(EAR_GAIN_MIN, EAR_GAIN_MAX)
+        earGateOn = gateOn
+        earFloorDb = floorDb.coerceIn(EAR_FLOOR_DB_MIN, EAR_FLOOR_DB_MAX)
+        earEndpointMs = endpointMs.coerceIn(EAR_ENDPOINT_MIN_MS, EAR_ENDPOINT_MAX_MS)
+    }
+
     /** v230: 이어폰 마이크(SCO) 사용 여부를 MainActivity 가 넘긴다 */
     fun setEarphoneBtMic(on: Boolean) {
         earphoneBtMic = on
@@ -614,11 +640,15 @@ class DeepgramSpeech(private val context: Context) {
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
-        // v233: 이어폰 모드 endpointing — 기본 1,600ms · 최소 1,300ms · 최대 2,500ms (말을 잠시 쉬어도 바로 끊기지 않게)
-        //   화면의 대기속도(silenceMs, 보통 700~950ms)가 기본값보다 짧으면 기본 1,600ms 를 쓴다 — 사용자가 더 길게(2초 등) 골랐을 때만 그 값을 따른다
+        // v237 🎛️ 테스트 튜닝 스냅샷 — 듣기 턴이 시작될 때 현재 슬라이더 값을 한 번 읽는다 (다음 턴부터 즉시 반영)
+        val earGainCfg = earGain
+        val earGateCfg = earGateOn
+        val earFloorCfg = earFloorDb
+        val earEndpointCfg = earEndpointMs.toLong()
+        // v237 🎛️ 이어폰 모드 endpointing — 테스트 튜닝의 사용자 설정값(기본 1,300ms · 700~2,000ms)을 우선 사용한다
+        //   (슬라이더 조절 뒤 다음 듣기 턴부터 재빌드 없이 즉시 반영 · 일반 모드는 종전 최소 1,500ms 그대로)
         val endpointingMs = if (s.earphone) {
-            val v = if (s.silenceMs <= EARPHONE_MIN_ENDPOINTING_MS) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs
-            v.coerceIn(EARPHONE_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+            earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toLong(), EAR_ENDPOINT_MAX_MS.toLong())
         } else {
             /* v234: 일반 자동 대화 모드·수동 마이크는 넉넉한 최소 1,500ms — 이어폰의 빠른 설정과 완전히 분리 */
             s.silenceMs.coerceIn(NORMAL_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
@@ -678,8 +708,9 @@ class DeepgramSpeech(private val context: Context) {
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
         val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else (if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB)
         val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB
-        /* v234: 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)에서는 정상 동작, 이어폰 모드에서만 끈다(실제 PCM) */
-        val softGateOn = NOISE_GATE_ENABLED && !s.earphone
+        /* v237 🎛️ 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)은 항상 켬(NOISE_GATE_ENABLED),
+           이어폰 모드는 테스트 튜닝의 소음 차단 ON/OFF(earGateCfg, 기본 ON)를 따른다. OFF 면 실제 PCM 을 그대로 보낸다 */
+        val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED
         var speechFound = false
         // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
         val preRoll = ArrayDeque<ByteArray>()
@@ -717,7 +748,9 @@ class DeepgramSpeech(private val context: Context) {
                 readErrors = 0
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
-                if (btTuned) applyBluetoothGain(copy, if (s.earphone) EAR_BT_GAIN else BT_GAIN)
+                /* v237 🎛️ 테스트 튜닝 — 이어폰 모드는 하드코딩 2.8배 게인 대신 설정된 earGain(기본 1.8배)을 적용 */
+                if (s.earphone) applyBluetoothGain(copy, earGainCfg)
+                else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
                 if (!s.anyOpen() && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
@@ -744,7 +777,10 @@ class DeepgramSpeech(private val context: Context) {
                     // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                     //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
                     /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 */
-                    val gateFloorDb = maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
+                    /* v237 🎛️ 이어폰 모드 — 테스트 튜닝의 소음 차단 문턱(earFloorCfg, 기본 -42dB)을 절대 최소 음량 문턱으로 적용
+                       (300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
+                    val gateFloorDb = if (s.earphone) earFloorCfg
+                                      else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
                     val loudNow = db > gateFloorDb
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
                     val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs

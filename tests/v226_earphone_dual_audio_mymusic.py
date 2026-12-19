@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v226 검사 — 🎧 이어폰 모드 3대 버그 수정 + 상단 블루투스 버튼 제거 + 🎵 내 음악 플레이어
 
-  ① 버전: versionCode 236 / versionName 1.0.36 · 1.0.36 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 237 / versionName 1.0.37 · 1.0.37 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🎧 Deepgram 듀얼 스트림 (language=multi 제거):
        - DeepgramSpeech.kt: setEarphoneLangs(sl, tl) · earphoneStreamLangs → 서로 다르고 둘 다 지원이면 [sl, tl] 두 스트림
        - 같은 AudioRecord PCM 을 두 WebSocket 에 동시 전송 · scriptOf / langMatchesScript / pickBetter 로
@@ -148,13 +148,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
-check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
-check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
-check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
-check('appVersion 7개 국어 = 1.0.36',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None)
-check('1.0.36 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.36') == 9, str(html.count('1.0.36')))
+check('gradle versionCode 237', vc is not None and int(vc.group(1)) == 237, vc.group(1) if vc else '')
+check('gradle versionName 1.0.37', vn is not None and vn.group(1) == '1.0.37', vn.group(1) if vn else '')
+check('푸터 1.0.37', '<div class="footver">June bee Version 1.0.37</div>' in html)
+check('여행비서 버전 표기 1.0.37', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.37<', html) is not None)
+check('appVersion 7개 국어 = 1.0.37',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.37'[^}]*es:'June bee Version 1\.0\.37'\}", html) is not None)
+check('1.0.37 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.37') == 9, str(html.count('1.0.37')))
 check('1.0.25 잔재 0', html.count('1.0.25') == 0, str(html.count('1.0.25')))
 check('v226 공지 카드 7개 국어', html.count('✨ June bee v226 ') == 7, str(html.count('✨ June bee v226 ')))
 cards = re.findall(r'✨ June bee v226 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -240,7 +240,7 @@ check('MainActivity.kt — @JavascriptInterface setEarphoneLangs(sl, tl) → dee
 check('MainActivity.kt — setEarphoneMode opts 에서 sl/tl 읽고 DeepgramSpeech 에 전달 · startDeepgram 연결',
       'o.optString("sl", "")' in MAIN_KT and 'o.optString("tl", "")' in MAIN_KT
       and 'ds.setEarphoneLangs(earphoneSl, earphoneTl)' in MAIN_KT
-      and 'if (earphoneMode) {\n            try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }\n        }' in MAIN_KT)
+      and 'if (earphoneMode) {\n            try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }\n            /* v237 🎛️ startListen 시에도 현재 테스트 튜닝값을 DeepgramSpeech 에 적용 */\n            try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }\n        }' in MAIN_KT)
 check('MainActivity.kt — speakStereo STEREO_SOFT_GAIN 1.35f · 클리핑 클램프 · setVolume(1.0f) · USAGE_MEDIA/CONTENT_TYPE_SPEECH',
       'const val STEREO_SOFT_GAIN = 1.35f' in MAIN_KT
       and 'val gain = STEREO_SOFT_GAIN' in MAIN_KT

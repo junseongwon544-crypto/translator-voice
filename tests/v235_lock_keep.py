@@ -111,19 +111,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
-check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
-check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
-check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
-check('appVersion 7개 국어 = 1.0.36 · 1.0.36 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None
-      and html.count('1.0.36') == 9, str(html.count('1.0.36')))
+check('gradle versionCode 237', vc is not None and int(vc.group(1)) == 237, vc.group(1) if vc else '')
+check('gradle versionName 1.0.37', vn is not None and vn.group(1) == '1.0.37', vn.group(1) if vn else '')
+check('푸터 1.0.37', '<div class="footver">June bee Version 1.0.37</div>' in html)
+check('여행비서 버전 표기 1.0.37', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.37<', html) is not None)
+check('appVersion 7개 국어 = 1.0.37 · 1.0.37 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.37'[^}]*es:'June bee Version 1\.0\.37'\}", html) is not None
+      and html.count('1.0.37') == 9, str(html.count('1.0.37')))
 cards = re.findall(r'✨ June bee v235 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v235 공지 카드 7개 국어 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v235 공지가 각 언어 맨 위(v234 카드보다 앞) · 7개 국어 (v236 카드가 그 위에 붙는다)',
+check('v235 공지가 v234 카드보다 앞 · 7개 국어 (v237 카드가 그 위에 붙는다)',
       html.find('✨ June bee v235 ') < html.find('✨ June bee v234 ') and html.count('✨ June bee v235 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v236 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v237 " % lg) in html for lg in LANGS))
 check('v235 공지 한국어 — 켜놓기 계속 · 1.6초 · 감도(먼 소리 컷)',
       len(cards) == 7 and all(k in cards[0] for k in ['켜놓기', '계속', '1.6초', '감도', 'TV']),
       (cards[0][:90] if cards else ''))
@@ -413,17 +413,19 @@ print('\n[④ 🔇 마이크 감도 — 일반 모드는 먼 소리를 받아 �
 # ======================================================================
 check('DeepgramSpeech — 일반 모드 절대 최소 음량 -38dB (방이 조용해도 게이트가 -38 아래로 안 내려간다)',
       'private const val NORMAL_FLOOR_DB = -38.0' in DG_KT
-      and 'val gateFloorDb = maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in DG_KT
+      and 'val gateFloorDb = if (s.earphone) earFloorCfg' in DG_KT
+      and 'maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in DG_KT
       and 'val loudNow = db > gateFloorDb' in DG_KT)
 check('DeepgramSpeech — 일반 게이트 마진 8dB → 12dB', 'private const val NOISE_GATE_MARGIN_DB = 12.0' in DG_KT)
 check('DeepgramSpeech — 일반 최소 발화 -44dB → -40dB (말 아닌 소리를 말로 안 본다)',
       'private const val VOICED_DB = -40.0' in DG_KT)
-check('DeepgramSpeech — 이어폰 모드 완화 기준(EAR_-54 · 8dB · 게이트 끔)은 그대로',
+check('DeepgramSpeech — 이어폰 모드 완화 기준(EAR_-54 · 8dB)은 그대로 · 게이트는 v237 튜닝값(earGateCfg)을 따른다',
       'private const val EAR_VOICED_DB = -54.0' in DG_KT and 'private const val EAR_PEAK_MARGIN_DB = 8.0' in DG_KT
-      and 'val softGateOn = NOISE_GATE_ENABLED && !s.earphone' in DG_KT)
-check('DeepgramSpeech — 일반 모드 과증폭 없음 (BT 입력만 2.0배 · 이어폰 2.8배)',
-      'private const val BT_GAIN = 2.0f' in DG_KT and 'private const val EAR_BT_GAIN = 2.8f' in DG_KT
-      and 'if (btTuned) applyBluetoothGain(copy, if (s.earphone) EAR_BT_GAIN else BT_GAIN)' in DG_KT)
+      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT)
+check('DeepgramSpeech — 일반 모드 과증폭 없음 (BT 입력만 2.0배 · 이어폰은 v237 earGain 기본 1.8배)',
+      'private const val BT_GAIN = 2.0f' in DG_KT and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT
+      and 'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT
+      and 'else if (btTuned) applyBluetoothGain(copy, BT_GAIN)' in DG_KT)
 check('WhisperSpeech — 최소 발화 음량 -44dB → -40dB (오프라인·키 없음 경로도 같은 기준)',
       'private const val VOICED_DB = -40.0' in WH_KT)
 check('MainActivity — setSilenceMs 는 그대로 (수동·자동 0.7초, 이어폰 최소 1,450ms)',

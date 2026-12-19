@@ -60,6 +60,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.telephony.TelephonyManager
 import android.text.TextUtils
 import android.util.Base64
 import android.util.Log
@@ -251,6 +252,39 @@ class MainActivity : Activity() {
     private var earCueTrack: AudioTrack? = null
     private var earCueThread: Thread? = null
 
+    // ---- v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용) + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
+    //  · 🎛️ 슬라이더 조절 → JsBridge.setEarphoneTune(gain, gateOn, floorDb, endpointMs) → DeepgramSpeech.setEarphoneTune
+    //    (값은 여기 보관하고 startListen 때마다 다시 넘긴다 — 다음 듣기 턴부터 재빌드 없이 즉시 반영)
+    @Volatile private var earTuneGain = 1.8
+    @Volatile private var earTuneGateOn = true
+    @Volatile private var earTuneFloorDb = -42.0
+    @Volatile private var earTuneEndpointMs = 1300
+    //  · 📞 통화 감지: READ_PHONE_STATE 권한을 새로 요구하지 않고 AudioManager.getMode() 폴링
+    //    (+ 이미 권한이 있으면 TelephonyManager.callState · AudioFocus LOSS_TRANSIENT/LOSS) 으로 판단한다
+    //  · 통화 중이면 earphonePausedByCall=true → Deepgram.cancel() · TTS 중지 · 워치독 재시도 금지
+    //  · MODE_NORMAL 로 돌아온 뒤 약 600ms 안정화하면(earphoneMode 가 여전히 켜져 있으면) 자동으로 듣기 재개
+    @Volatile private var earphonePausedByCall = false
+    private var earCallStableSince = 0L
+    @Volatile private var earCallWatchOn = false
+    private val earCallWatchRunnable = object : Runnable {
+        override fun run() {
+            if (!earphoneMode || !earCallWatchOn) { earCallWatchOn = false; return }
+            val calling = isCallActiveNow()
+            if (calling) {
+                earCallStableSince = 0L
+                pauseEarphoneForCall("call-poll")
+            } else if (earphonePausedByCall) {
+                val now = SystemClock.uptimeMillis()
+                if (earCallStableSince == 0L) {
+                    earCallStableSince = now
+                } else if (now - earCallStableSince >= EARPHONE_CALL_RESUME_SETTLE_MS) {
+                    resumeEarphoneAfterCall("call-ended")
+                }
+            }
+            if (earphoneMode && earCallWatchOn) ui.postDelayed(this, EARPHONE_CALL_POLL_MS)
+        }
+    }
+
     // ---- v177: 자동 대화 모드 비프음 억제 · 읽기↔마이크 동시 금지 ----
     //  준 요청(2026-12-17)
     //   ① "자동 대화 모드가 5초마다 꺼졌다 켜졌다 하면서 비프음이 계속 나요"
@@ -371,6 +405,10 @@ class MainActivity : Activity() {
             focusHeld = false
             focusKind = 0
         }
+        /* v237 📞 통화 등으로 오디오를 빼앗기면(AUDIOFOCUS_LOSS_TRANSIENT · AUDIOFOCUS_LOSS) 이어폰 모드를 일시정지 */
+        if ((change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || change == AudioManager.AUDIOFOCUS_LOSS) && earphoneMode) {
+            pauseEarphoneForCall(if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) "audiofocus-transient" else "audiofocus-loss")
+        }
     }
 
     companion object {
@@ -403,6 +441,9 @@ class MainActivity : Activity() {
         const val EARPHONE_WATCHDOG_MS = 1500L
         /** v230: 🎧 이어폰 모드 문장 끝 대기 최소값 — v232: 1450 → 950ms (Deepgram endpointing 이 이미 침솔을 기다렸다) */
         const val EARPHONE_MIN_SILENCE_MS = 950L
+        /** v237 📞 통화 감지 폴링 간격 · 통화가 끝난 뒤 자동 재개까지의 안정화 시간 */
+        const val EARPHONE_CALL_POLL_MS = 500L
+        const val EARPHONE_CALL_RESUME_SETTLE_MS = 600L
         /** v230: 이어폰 모드 문장 끝 대기 최대값 */
         const val EARPHONE_MAX_SILENCE_MS = 2500L
         const val BT_SETTLE_MS = 220L
@@ -1891,6 +1932,8 @@ class MainActivity : Activity() {
         try { stopStereoPlayback() } catch (e: Exception) { }
         try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
         cancelEarphoneWatchdog()
+        stopEarphoneCallWatch()                             // v237 📞 통화 감시 정리
+        earphonePausedByCall = false
         unregisterBtReceiver()
         try {
             speech?.cancel()
@@ -3986,12 +4029,18 @@ class MainActivity : Activity() {
                 earphoneMonitor = monitor
                 cancelEarphoneWatchdog()
                 if (!on) try { stopEarCue() } catch (t: Throwable) { }
+                // v237 📞 통화 감시 — 이어폰 모드가 켜진 동안만 폴링하고, 끄면 일시정지 상태도 초기화한다
+                earphonePausedByCall = false
+                earCallStableSince = 0L
+                if (on) startEarphoneCallWatch() else stopEarphoneCallWatch()
                 // v232 🎧 이어폰 모드는 SCO 를 아예 쓰지 않는다 — 혹시 남아 있는 SCO 라우팅을 즉시 풀어 A2DP 스테레오로 되돌린다
                 if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
                     ds.setEarphoneLangs(earphoneSl, earphoneTl)
+                    /* v237 🎛️ 현재 테스트 튜닝값도 함께 넘긴다 */
+                    ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)
                 } catch (t: Throwable) {
                     Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
                 }
@@ -4025,6 +4074,27 @@ class MainActivity : Activity() {
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "setEarphoneLangs 실패: ${t.message}")
+                false
+            }
+        }
+
+        /**
+         * v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용)
+         *   gain 1.0~3.5 · gateOn · floorDb -56~-26 · endpointMs 700~2000 (범위 밖은 잘라 저장)
+         *   DeepgramSpeech 에 즉시 넘겨 다음 듣기 턴부터 재빌드 없이 적용 · startListen 때도 현재 값을 다시 넘긴다
+         */
+        @JavascriptInterface
+        fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpointMs: Int): Boolean {
+            return try {
+                earTuneGain = gain.coerceIn(1.0, 3.5)
+                earTuneGateOn = gateOn
+                earTuneFloorDb = floorDb.coerceIn(-56.0, -26.0)
+                earTuneEndpointMs = endpointMs.coerceIn(700, 2000)
+                try { deepgramSpeech?.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
+                Log.i(TAG, "setEarphoneTune gain=$earTuneGain gateOn=$earTuneGateOn floorDb=$earTuneFloorDb endpointMs=$earTuneEndpointMs")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "setEarphoneTune 실패: ${t.message}")
                 false
             }
         }
@@ -4166,6 +4236,12 @@ class MainActivity : Activity() {
             }
             ui.post {
                 if (seq != listenReqSeq) return@post
+                /* v237 📞 통화 중에는 이어폰 모드 듣기를 열지 않는다 (통화가 끝나면 자동 재개) */
+                if (earphoneMode && earphonePausedByCall) {
+                    emit("srError", "code" to "no-speech")
+                    emit("srEnd")
+                    return@post
+                }
                 beginListen(langTag, continuing = continuous, wantInterim = interim)
             }
         }
@@ -5489,6 +5565,8 @@ class MainActivity : Activity() {
     // =====================================================================
 
     private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0) {
+        // v237 📞 통화 중에는 이어폰 모드 듣기를 시작하지 않는다
+        if (earphoneMode && earphonePausedByCall) return
         if (!hasMic()) {
             askMicIfNeeded()
             emit("srError", "code" to "not-allowed", "message" to "permission")
@@ -5669,6 +5747,8 @@ class MainActivity : Activity() {
         // v226 🎧 이어폰 모드 — 화면이 넘긴 두 언어(sl·tl)를 넘겨 두면 Deepgram 듀얼 스트림으로 정확히 인식한다
         if (earphoneMode) {
             try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
+            /* v237 🎛️ startListen 시에도 현재 테스트 튜닝값을 DeepgramSpeech 에 적용 */
+            try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
         }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
@@ -6191,10 +6271,11 @@ class MainActivity : Activity() {
     }
 
     private fun scheduleEarphoneWatchdog(reason: String) {
-        if (!earphoneMode) return
+        if (!earphoneMode || earphonePausedByCall) return      // v237 📞 통화 중에는 재시도하지 않는다
         val token = earWatchdogSeq.incrementAndGet()
         ui.postDelayed({
             if (!earphoneMode || token != earWatchdogSeq.get()) return@postDelayed
+            if (earphonePausedByCall) return@postDelayed       // v237 📞 통화 중이면 깨우지 않는다
             if (srActive) return@postDelayed
             try {
                 webView.evaluateJavascript("window.jb230EarKick && window.jb230EarKick()", null)
@@ -6203,6 +6284,81 @@ class MainActivity : Activity() {
                 Log.w(TAG, "v230 워치독 호출 실패: ${t.message}")
             }
         }, EARPHONE_WATCHDOG_MS)
+    }
+
+    /* ==== v237 📞 전화 통화 시 이어폰 모드 자동 일시정지 → 통화 종료 후 자동 재개 ==========================
+       · READ_PHONE_STATE 권한을 새로 요구하지 않는다 — AudioManager.getMode() 를 500ms 마다 확인하고
+         (이미 권한이 있으면 TelephonyManager.callState 도 참고) AudioFocus LOSS_TRANSIENT/LOSS 도 함께 본다
+       · 통화 중이면 earphonePausedByCall=true → DeepgramSpeech.cancel() · TTS/스테레오 중지 · 워치독 재시도 금지
+       · MODE_NORMAL 로 돌아온 뒤 약 600ms 안정화하면(earphoneMode 가 여전히 켜져 있으면) 자동으로 듣기를 재개한다 */
+    private fun startEarphoneCallWatch() {
+        earCallWatchOn = true
+        earCallStableSince = 0L
+        try { ui.removeCallbacks(earCallWatchRunnable) } catch (t: Throwable) { }
+        ui.post(earCallWatchRunnable)
+    }
+
+    private fun stopEarphoneCallWatch() {
+        earCallWatchOn = false
+        earCallStableSince = 0L
+        try { ui.removeCallbacks(earCallWatchRunnable) } catch (t: Throwable) { }
+    }
+
+    /** v237 📞 지금 통화 중(벨 울림 · 일반 통화 · 인터넷 통화)인지 — 권한 없이 되는 AudioManager.getMode() 로 먼저 판단 */
+    @SuppressLint("MissingPermission")
+    private fun isCallActiveNow(): Boolean {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val mode = try { am?.mode ?: AudioManager.MODE_NORMAL } catch (t: Throwable) { AudioManager.MODE_NORMAL }
+            if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE) return true
+        } catch (t: Throwable) { }
+        // READ_PHONE_STATE 가 이미 허용된 기기에서만 TelephonyManager.callState 도 참고한다 (새로 요구하지 않는다)
+        try {
+            if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                val tm = getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                @Suppress("DEPRECATION")
+                val st = tm?.callState ?: TelephonyManager.CALL_STATE_IDLE
+                if (st == TelephonyManager.CALL_STATE_RINGING || st == TelephonyManager.CALL_STATE_OFFHOOK) return true
+            }
+        } catch (t: Throwable) { }
+        return false
+    }
+
+    /** v237 📞 통화 감지 → 이어폰 모드 듣기(Deepgram)·TTS 를 깔끔하게 일시정지한다 (워치독도 재시도하지 않는다) */
+    private fun pauseEarphoneForCall(reason: String) {
+        if (!earphoneMode || earphonePausedByCall) return
+        earphonePausedByCall = true
+        earCallStableSince = 0L
+        try { cancelEarphoneWatchdog() } catch (t: Throwable) { }
+        ui.post {
+            try { stopEarCue() } catch (t: Throwable) { }
+            try { speakStopSeq.incrementAndGet() } catch (t: Throwable) { }
+            try { tts?.stop() } catch (t: Throwable) { }
+            try { stopStereoPlayback() } catch (t: Throwable) { }
+            ttsBusy = false
+            ttsEndedAt = SystemClock.uptimeMillis()
+            srGeneration++
+            listenReqSeq++
+            srActive = false
+            try { deepgramSpeech?.cancel() } catch (t: Throwable) { }
+            try { speech?.cancel() } catch (t: Throwable) { }
+            destroyRecognizer()
+            try { webView.evaluateJavascript("window.jb237EarCallPause && window.jb237EarCallPause()", null) } catch (t: Throwable) { }
+            emit("srEnd")
+            Log.i(TAG, "v237 📞 통화 감지 → 이어폰 모드 일시정지 ($reason)")
+        }
+    }
+
+    /** v237 📞 통화 종료(약 600ms 안정화) → 이어폰 모드가 켜져 있으면 자동으로 듣기 재개 */
+    private fun resumeEarphoneAfterCall(reason: String) {
+        if (!earphoneMode || !earphonePausedByCall) return
+        earphonePausedByCall = false
+        earCallStableSince = 0L
+        Log.i(TAG, "v237 📞 통화 종료 → 이어폰 모드 자동 재개 ($reason)")
+        ui.post {
+            try { webView.evaluateJavascript("window.jb237EarCallResume && window.jb237EarCallResume()", null) } catch (t: Throwable) { }
+            scheduleEarphoneWatchdog("callResumed")   // 1.5초 안에 JS 가 듣기를 못 걸면 Kotlin 워치독이 깨운다
+        }
     }
 
     /**

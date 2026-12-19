@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 236', vc is not None and int(vc.group(1)) == 236, vc.group(1) if vc else '')
-check('gradle versionName 1.0.36', vn is not None and vn.group(1) == '1.0.36', vn.group(1) if vn else '')
-check('푸터 1.0.36', '<div class="footver">June bee Version 1.0.36</div>' in html)
-check('여행비서 버전 표기 1.0.36', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.36<', html) is not None)
-check('appVersion 7개 국어 = 1.0.36 · 1.0.36 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.36'[^}]*es:'June bee Version 1\.0\.36'\}", html) is not None
-      and html.count('1.0.36') == 9, str(html.count('1.0.36')))
+check('gradle versionCode 237', vc is not None and int(vc.group(1)) == 237, vc.group(1) if vc else '')
+check('gradle versionName 1.0.37', vn is not None and vn.group(1) == '1.0.37', vn.group(1) if vn else '')
+check('푸터 1.0.37', '<div class="footver">June bee Version 1.0.37</div>' in html)
+check('여행비서 버전 표기 1.0.37', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.37<', html) is not None)
+check('appVersion 7개 국어 = 1.0.37 · 1.0.37 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.37'[^}]*es:'June bee Version 1\.0\.37'\}", html) is not None
+      and html.count('1.0.37') == 9, str(html.count('1.0.37')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -359,7 +359,7 @@ print('\n[⑧ 🎧 자동 대화 모드 · 수동 마이크 · 이어폰 모드 
 # ======================================================================
 check('DeepgramSpeech — 일반(!s.earphone)은 노이즈 게이트 정상 동작(NOISE_GATE_ENABLED=true · softGateOn=NOISE_GATE_ENABLED && !s.earphone · 조용하면 0 PCM) · 이어폰만 실제 PCM',
       'private const val NOISE_GATE_ENABLED = true' in DG_KT and 'private const val NOISE_GATE_MARGIN_DB = 12.0' in DG_KT
-      and 'val softGateOn = NOISE_GATE_ENABLED && !s.earphone' in DG_KT and 'if (!softGateOn) {' in DG_KT
+      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT and 'if (!softGateOn) {' in DG_KT
       and 'val silence = ByteArray(bytes.size)' in DG_KT and 'for (st in streams) sendAudio(s, st, silence)' in DG_KT)
 check('DeepgramSpeech — 완화 기준(EAR_VOICED_DB -54 · EAR_PEAK_MARGIN_DB 8 · dgHeard)은 s.earphone 에만 · 일반은 v231 이전 그대로(BT_GAIN 2.0 · strictSpeechOk)',
       'val earTuned = s.earphone' in DG_KT and 'private const val BT_GAIN = 2.0f' in DG_KT
@@ -372,7 +372,7 @@ check('DeepgramSpeech — 일반 자동 대화 말 끝 대기 최소 1,500ms (NO
       and 'if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) break' in DG_KT)
 check('DeepgramSpeech — 이어폰 endpointing 1.3~2.5초(기본 1.6초)는 그대로 · 이어폰 일반 대화에 영향 없음(자동 대화는 이어폰 모드에서 잠김)',
       'EARPHONE_MIN_ENDPOINTING_MS = 1300L' in DG_KT and 'EARPHONE_DEFAULT_ENDPOINTING_MS = 1600L' in DG_KT
-      and 'if (s.silenceMs <= EARPHONE_MIN_ENDPOINTING_MS) EARPHONE_DEFAULT_ENDPOINTING_MS else s.silenceMs' in DG_KT)
+      and 'earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toLong(), EAR_ENDPOINT_MAX_MS.toLong())' in DG_KT)
 ds = func_src(html, 'dialogSilenceMs')
 check('index dialogSilenceMs — 일반 자동 대화 모드 최소 1,500ms (V234_DIALOG_SILENCE_MIN_MS = 1500) · 이어폰 모드(v221EarOn)는 예전 값 그대로',
       'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'Math.max(V234_DIALOG_SILENCE_MIN_MS, v)' in ds
