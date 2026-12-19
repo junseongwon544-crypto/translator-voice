@@ -85,6 +85,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onMicSource(src: String) {}
         /** v243 📵 이어폰 마이크만 사용 ON — 3초 무음이어도 폰 마이크로 넘어가지 않고 SCO 로 계속 듣는다 (기본 구현은 아무 일도 안 함) */
         fun onScoSilentBlocked() {}
+        /** v245 🎧 이어폰 마이크 상태 알림 — "S1" = 📵 이어폰 마이크만 사용 중인데 SCO 라우팅을 열지 못해 폰 마이크로도 듣지 않는다 (기본 구현은 아무 일도 안 함) */
+        fun onMicStatus(code: String) {}
     }
 
     companion object {
@@ -105,6 +107,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val BT_SILENCE_CHECK_MS = 3_000L
         /** v242: SCO 첫 소스(VOICE_COMMUNICATION)에서 이만큼 소리가 없으면 MIC 소스로 한 번 더 시도 */
         private const val SCO_SOURCE_RETRY_MS = 1_200L
+        /** v245: SCO 가 열려 있는데 프레임이 하나도 안 들어올 때 — 이만큼 지나면 AudioRecord 를 한 번 닫았다 다시 연다 (SCO 링크 자극) */
+        private const val SCO_REOPEN_MS = 1_800L
         /** v242: SCO 입력에서 이보다 큰 소리가 들어오면 '들렸다'로 본다 (0-무음은 -90dB) */
         private const val SCO_HEARD_DB = -70.0
         /** v242: 화면 dB 표시(onLevelDb) 를 보내는 간격 — 약 10번/초 */
@@ -660,6 +664,15 @@ class DeepgramSpeech(private val context: Context) {
         val btInput = useBluetoothInput(s)
         /* v244 🎧📱 지금 실제로 어느 마이크로 듣고 있는지 — btInput 으로 시작하고, SCO 3초 무음 폴백(scoFallbackToPhone) 뒤에는 false(폰 마이크) */
         var micOnSco = btInput
+        /* v245 📵 이어폰 마이크만 사용 — 이어폰 마이크로 듣기(테스트) 중인데 SCO 라우팅이 안 됐으면(acquire 실패 S1 · 플래그 없음)
+           폰 마이크로 몰래 듣지 않는다. 이유(S1)를 알리고 이번 턴은 쉰다 — 화면(이어폰 모드 루프)이 잠시 뒤 다시 시작해 SCO 부터 다시 연다 */
+        if (s.earphone && earBtMicTestOn && earBtOnlyOn && !btInput) {
+            Log.w(TAG, "v245 이어폰 마이크만 사용 — SCO 라우팅 실패(S1) · 폰 마이크로 듣지 않는다")
+            try { callback.onMicStatus("S1") } catch (t: Throwable) { }
+            callback.onError("sco-route", "s1")
+            callback.onEnd()
+            return
+        }
         /* v242: SCO 입력 판정 로그 — 이어폰 모드 + 테스트 토글일 때 communicationDevice 가 정말 SCO/BLE 인지 확인 */
         if (s.earphone && earBtMicTestOn) {
             val amLog = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -795,6 +808,9 @@ class DeepgramSpeech(private val context: Context) {
         var scoHeard = false
         var scoChecked = !btInput
         var scoRetried = !btInput
+        /* v245: SCO 레코더를 한 번 닫았다 다시 열었는지 · 이번 SCO 세션에서 프레임이 한 번이라도 들어왔는지 */
+        var scoReopened = !btInput
+        var scoGotFrame = false
         var forceRaw = btInput
         var lastLevelWall = 0L
         /* v243 🎧 이어폰(SCO) 자동 증폭(AGC) — 소음 바닥 추정값 · 첫 프레임으로 초기화 · 추가 증폭 배율 */
@@ -828,6 +844,29 @@ class DeepgramSpeech(private val context: Context) {
             record = alt
             Log.i(TAG, "v242 SCO MIC 소스로 다시 시작")
         }
+        /* v245 🎧 SCO 는 열려 있는데 프레임이 영영 안 들어올 때(「연결 중… (마지막 — dB)」) — 같은 SCO 경로로 AudioRecord 를 한 번
+           닫았다 다시 열어 SCO 링크를 자극한다 (어떤 기기는 다시 열어야 소리를 보내기 시작한다) */
+        fun scoReopenRecord() {
+            Log.w(TAG, "v245 이어폰 마이크(SCO) 프레임 0 — AudioRecord 를 닫았다 다시 연다")
+            val alt = openRecord(true, s)
+            if (alt == null) {
+                Log.w(TAG, "v245 SCO 레코더 다시 열기 실패 (${lastRecordError})")
+                return
+            }
+            preferBluetoothInput(alt)
+            try {
+                alt.startRecording()
+            } catch (t: Throwable) {
+                Log.w(TAG, "v245 SCO 레코더 다시 열기 시작 실패: ${t.message}")
+                closeRecorder(alt)
+                return
+            }
+            try { rec.stop() } catch (t: Throwable) { }
+            closeRecorder(rec)
+            rec = alt
+            record = alt
+            Log.i(TAG, "v245 SCO 레코더 다시 열기 완료")
+        }
         fun scoFallbackToPhone() {
             Log.w(TAG, "v242 이어폰 마이크(SCO) 3초 무음 — 폰 본체 마이크로 자동 전환")
             // 순서 중요: onScoSilent() 가 MainActivity 에서 통신 장치를 먼저 풀고(MODE_NORMAL) → 그다음 폰 마이크를 연다
@@ -856,6 +895,11 @@ class DeepgramSpeech(private val context: Context) {
             if (!btInput || scoChecked) return
             if (scoHeard) { scoChecked = true; return }
             val wall = SystemClock.uptimeMillis() - scoStartWall
+            /* v245 🎧 SCO 는 열려 있는데 프레임이 하나도 안 들어옴 — 1.8초 뒤 AudioRecord 를 한 번 닫았다 다시 열어 SCO 링크를 자극 */
+            if (wall >= SCO_REOPEN_MS && !scoReopened && !scoGotFrame) {
+                scoReopened = true
+                scoReopenRecord()
+            }
             if (wall >= SCO_SOURCE_RETRY_MS && !scoRetried) {
                 scoRetried = true
                 scoRetryWithMicSource()
@@ -899,6 +943,7 @@ class DeepgramSpeech(private val context: Context) {
                     continue
                 }
                 readErrors = 0
+                if (btInput) scoGotFrame = true
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
                 /* v237 🎛️ 테스트 튜닝 — 이어폰 모드는 하드코딩 2.8배 게인 대신 설정된 earGain(기본 1.8배)을 적용 */

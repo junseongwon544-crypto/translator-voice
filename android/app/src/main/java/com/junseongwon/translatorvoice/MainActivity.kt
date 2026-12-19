@@ -5922,6 +5922,12 @@ class MainActivity : Activity() {
                 emit("micSource", "src" to src)
             }
 
+            // v245 🎧 이어폰 마이크 상태 — "S1" = 📵 이어폰 마이크만 사용 중인데 SCO 라우팅을 열지 못함 (micStatus 이벤트)
+            override fun onMicStatus(code: String) {
+                if (gen != srGeneration) return
+                emit("micStatus", "code" to code)
+            }
+
             // v241→v242 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
             //   Deepgram 워커 스레드에서 불리며, releaseBluetoothMic(force=true) 가 통신 장치 해제·MODE_NORMAL 을 먼저 한다
             //   → 그다음 DeepgramSpeech 가 폰 마이크 AudioRecord 를 열어 같은 스트림으로 계속 듣는다
@@ -5968,6 +5974,14 @@ class MainActivity : Activity() {
                 fellBack = true
                 /* v244 🎧📱 Deepgram 세션은 끝났다 — 화면의 마이크 표시를 비운다 */
                 emit("micSource", "src" to "none")
+                /* v245 📵 이어폰 마이크만 사용 — SCO 라우팅 실패(S1)로 폰 마이크를 막은 턴: 구글 인식기(폰 마이크)로 넘어가지 않고
+                   이유를 알린 뒤 srEnd 로 끝낸다 — 이어폰 모드 루프가 잠시 뒤 다시 시작해 SCO 부터 다시 연다 */
+                if (code == "sco-route") {
+                    Log.w(TAG, "v245 이어폰 마이크만 사용 — SCO 라우팅 실패(S1) · 폰 마이크로 안 넘어감 · 잠시 뒤 다시 시도")
+                    emit("srError", "code" to "sco-route", "message" to message)
+                    srFinish()
+                    return
+                }
                 Log.w(TAG, "Deepgram($code: $message) → 구글 인식기로 이어 듣는다")
                 listenWithRecognizer(gen, srLangTag, srContinuing, srWantInterim)
             }
@@ -7940,10 +7954,14 @@ class MainActivity : Activity() {
             if (am == null) return false
             /* v241: 방금 SCO 가 무음이라 자동 폴백된 직후(SCO_FALLBACK_MS)에는 폰 본체 마이크로 듣는다 (코드 S2) */
             if (scoBlockedNow()) {
-                WhisperSpeech.bluetoothMic = false
-                try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
-                try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
-                return false
+                if (!earphoneBtOnly) {
+                    WhisperSpeech.bluetoothMic = false
+                    try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                    try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                    return false
+                }
+                /* v245 📵 이어폰 마이크만 사용 — 방금 폰 마이크로 폴백된 기록이 있어도 SCO 를 다시 연다 (폰 마이크로는 안 간다) */
+                scoBlockedUntil = 0L
             }
             if (!bluetoothEnabled()) {                 // 폰 블루투스가 꺼져 있으면 이어폰이 없다
                 WhisperSpeech.bluetoothMic = false
@@ -7968,18 +7986,39 @@ class MainActivity : Activity() {
                     if (dev == null) {                 // 연결된 이어폰이 없다 → 폰 본체 마이크로
                         WhisperSpeech.bluetoothMic = false
                         btSessionActive = false
+                        /* v245 📵 이어폰 마이크만 사용 — 이어폰이 없다고 폰 마이크로 몰래 듣지 않는다 · 이유(S1)를 화면에 알린다 */
+                        if (earphoneBtOnly) { try { emit("micStatus", "code" to "S1") } catch (t: Throwable) { } }
                         return false
                     }
                     am.mode = AudioManager.MODE_IN_COMMUNICATION
+                    /* v245: 일부 기기는 setCommunicationDevice 만으로 SCO 링크가 안 열려 startBluetoothSco() 로 한 번 밀어 준다 (실패 무시) */
+                    kickBluetoothSco(am)
                     val ok = am.setCommunicationDevice(dev)
                     btSessionActive = ok
                     WhisperSpeech.bluetoothMic = ok
                     try { deepgramSpeech?.setEarphoneBtMic(ok) } catch (t: Throwable) { }
                     btColdStart = ok                 // v143: 이번에 새로 켰으면 SCO 링크를 기다린다
                     if (!ok) {
-                        // v241: 라우팅 실패(코드 S1) — 이번 턴은 폰 본체 마이크로 듣는다
+                        /* v245 🎧 첫 호출이 false 여도 곧바로 한 번 더 시도한다 (startBluetoothSco kick + setCommunicationDevice 재시도) —
+                           어떤 기기는 첫 setCommunicationDevice 가 false 를 주고 바로 다음 호출에 성공한다 */
+                        val okRetry = try {
+                            kickBluetoothSco(am)
+                            am.mode = AudioManager.MODE_IN_COMMUNICATION
+                            am.setCommunicationDevice(dev)
+                        } catch (t: Throwable) { false }
+                        if (okRetry) {
+                            btSessionActive = true
+                            WhisperSpeech.bluetoothMic = true
+                            try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
+                            btColdStart = true
+                            Log.i(TAG, "v245 이어폰 마이크 켬(테스트·재시도 성공): ${dev.productName}")
+                            return true
+                        }
+                        // v241: 라우팅 실패(코드 S1)
                         try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
                         Log.w(TAG, "이어폰 마이크 켜기 실패(코드 S1): ${dev.productName} set=false")
+                        /* v245 📵 이어폰 마이크만 사용 — 라우팅 실패(S1)를 화면에 알린다 (DeepgramSpeech 도 폰 마이크로 듣지 않는다) */
+                        if (earphoneBtOnly) { try { emit("micStatus", "code" to "S1") } catch (t: Throwable) { } }
                         return false
                     }
                     Log.i(TAG, "이어폰 마이크 켬(테스트): ${dev.productName} set=$ok")
@@ -8023,6 +8062,13 @@ class MainActivity : Activity() {
     }
 
     private fun scoBlockedNow(): Boolean = scoBlockedUntil > SystemClock.uptimeMillis()
+
+    /** v245 🎧 startBluetoothSco() kick — 일부 기기에서 setCommunicationDevice 만으로는 SCO 링크가 안 열려 한 번 밀어 준다 (deprecated · 실패는 무시)
+     *  해제는 releaseBluetoothMic 이 stopBluetoothSco() + isBluetoothScoOn=false 로 한다 */
+    @Suppress("DEPRECATION")
+    private fun kickBluetoothSco(am: AudioManager) {
+        try { am.startBluetoothSco() } catch (t: Throwable) { }
+    }
 
     /**
      * v143: 지금 오디오가 이어폰 통화(SCO·BLE) 링크로 열려 있는지.
