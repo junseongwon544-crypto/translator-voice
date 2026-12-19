@@ -39,6 +39,7 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.media.projection.MediaProjectionManager
+import android.media.projection.MediaProjectionConfig
 import android.media.audiofx.LoudnessEnhancer
 import android.location.Address
 import android.location.Geocoder
@@ -740,6 +741,24 @@ class MainActivity : Activity() {
                     )
                 } catch (t: Throwable) {
                     Log.w(TAG, "v236 전사 실패 JS 전달 실패: ${t.message}")
+                }
+            }
+        }
+        /** v255 🎓 유튜브 학습 — 무자막 영상 화면 속 자막(하드 자막) OCR 문장 → 페이지 JS window.jb255YtOnOcrSentence(text, srcLang)
+         *  · 페이지가 원문을 바로 보여 주고 기존 번역 경로(v223YtTranslate → gtxTranslate)로 번역을 붙인다 */
+        @JvmStatic
+        fun dispatchYtAudioOcr(text: String, lang: String = "") {
+            val act = earphoneHostRef?.get() ?: return
+            act.runOnUiThread {
+                try {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{return (window.jb255YtOnOcrSentence && window.jb255YtOnOcrSentence(" +
+                            org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(lang) +
+                            ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        null
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v255 OCR 자막 JS 전달 실패: ${t.message}")
                 }
             }
         }
@@ -4436,6 +4455,19 @@ class MainActivity : Activity() {
             }
         }
 
+        /** v255 🎓 유튜브 학습 — 화면 속 자막(하드 자막) OCR 켜기/끄기 + 자막 언어 힌트
+         *  · 무자막 영상(캡처 모드)이면 true, 유튜브 자막(CC) 트랙이 있는 영상이면 false (기존 자막 트랙 자동 멈춤 유지) */
+        @JavascriptInterface
+        fun setYtScreenOcr(enabled: Boolean, srcLang: String?): Boolean {
+            return try {
+                YoutubeAudioCaptureService.setOcrEnabled(enabled, srcLang)
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v255 setYtScreenOcr 실패: ${t.message}")
+                false
+            }
+        }
+
         @JavascriptInterface
         fun stopYtAudioCapture(): Boolean {
             return try {
@@ -6951,11 +6983,18 @@ class MainActivity : Activity() {
     //  권한 · 네트워크 · 인텐트 도우미
     // =====================================================================
 
-    /** v232 🎧 MediaProjection 화면/오디오 캡처 동의 창 (결과는 onActivityResult REQ_YT_CAPTURE) */
+    /** v232/v255 🎧 MediaProjection 화면/오디오 캡처 동의 창 (결과는 onActivityResult REQ_YT_CAPTURE)
+     *  · v255: Android 14+ (API 34) 는 MediaProjectionConfig.createConfigForDefaultDisplay() 로 요청해
+     *    '단일 앱' 선택 없이 '전체 화면'이 바로 기본으로 뜨게 한다 (Android 13 이하는 기존 호출 유지) */
     private fun launchYtProjectionConsent() {
         try {
             val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            startActivityForResult(mpm.createScreenCaptureIntent(), REQ_YT_CAPTURE)
+            val consentIntent = if (Build.VERSION.SDK_INT >= 34) {
+                mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                mpm.createScreenCaptureIntent()
+            }
+            startActivityForResult(consentIntent, REQ_YT_CAPTURE)
         } catch (t: Throwable) {
             Log.w(TAG, "v232 MediaProjection 동의 화면 열기 실패: ${t.message}")
             dispatchYtAudioEvent("error", "consent-exc:" + t.javaClass.simpleName)

@@ -12,14 +12,32 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
+import android.graphics.Bitmap
+import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.Image
+import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Base64
+import android.util.DisplayMetrics
 import android.util.Log
+import android.view.WindowManager
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text as MlText
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -28,6 +46,7 @@ import java.net.URLEncoder
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.log10
@@ -75,6 +94,31 @@ class YoutubeAudioCaptureService : Service() {
         const val FAIL_EMPTY = "E14"       // 소리는 들었지만 전사 결과가 비어 있음 (Whisper 필터·무음 판정)
         const val FAIL_TIMEOUT = "E15"     // 전사 제한 시간(20초) 초과
         const val FAIL_MODEL = "E16"       // 오프라인 Whisper 모델을 아직 열지 못함
+
+        // ---- v255 🎓 유튜브 학습 — 무자막 영상 화면 속 자막(하드 자막) OCR ----
+        /** 화면 프레임 캡처(OCR) 주기 — 500~700ms 스로틀링 */
+        const val OCR_INTERVAL_MS = 600L
+        /** 같은 자막이 이만큼 그대로 보이면 문장이 끝난 것(무변화 구간)으로 본다 */
+        const val OCR_STABLE_SENTENCE_MS = 1800L
+        /** 문장부호(. ? !)가 있는 자막은 한 번 더 읽히면 문장 끝으로 본다 */
+        const val OCR_PUNCT_STABLE_MS = 500L
+        /** 자막이 바뀌었을 때 이전 자막이 이만큼 보였으면 그 문장이 끝난 것으로 본다 */
+        const val OCR_MIN_HOLD_MS = 600L
+        /** 같은 자막 문장 중복 표시 방지(연속 동일 텍스트 중복 제거) */
+        const val OCR_DEDUPE_MS = 8000L
+        /** OCR 가 자막 문장을 표시한 직후 같은 문장을 오디오 Whisper 로 또 전사하지 않는 시간 */
+        const val OCR_AUDIO_SUPPRESS_MS = 10000L
+
+        /** v255: 화면 자막 OCR 켜짐 여부 — 무자막 영상일 때 JS 가 true, 자막 트랙(CC)이 있으면 false */
+        @Volatile var ocrEnabled: Boolean = true
+        /** v255: OCR 자막 언어 힌트 (auto · ko · en · ja · zh …) */
+        @Volatile var ocrLangHint: String = "auto"
+
+        fun setOcrEnabled(enabled: Boolean, lang: String?) {
+            ocrEnabled = enabled
+            if (!lang.isNullOrBlank()) ocrLangHint = lang.trim()
+            Log.i(TAG, "v255 화면 자막 OCR ${if (enabled) "ON" else "OFF"} · lang=$ocrLangHint")
+        }
 
         /** v236: 캡처 중에도 바뀔 수 있는 영상 언어(src) · 번역 언어(to) · 개인 Gemini API 키 */
         @Volatile var liveLangTag: String = "auto"
@@ -162,6 +206,14 @@ class YoutubeAudioCaptureService : Service() {
     private val pendingReq = AtomicInteger(0)
     private val watchdogHandler = Handler(Looper.getMainLooper())
 
+    // v255 🎓 무자막 영상 화면 속 자막(하드 자막) OCR — MediaProjection VirtualDisplay + ImageReader + ML Kit TextRecognition
+    private var ocrVirtualDisplay: VirtualDisplay? = null
+    private var ocrReader: ImageReader? = null
+    private var ocrThread: Thread? = null
+    private var ocrRecognizer: TextRecognizer? = null
+    private var ocrRecognizerKey: String = ""
+    @Volatile private var ocrLastDispatchAt: Long = 0L
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             Log.i(TAG, "알림에서 끄기")
@@ -228,6 +280,7 @@ class YoutubeAudioCaptureService : Service() {
                 Log.w(TAG, "Whisper preload 실패: ${t.message}")
             }
             startCapture(mp)
+            startScreenOcr(mp)
         } catch (t: Throwable) {
             val c = codeOf("mp-exc", t)
             Log.w(TAG, "v241 MediaProjection 시작 실패($c): ${t.message}")
@@ -494,7 +547,10 @@ class YoutubeAudioCaptureService : Service() {
                     elapsedMs = 0L
                     framesStartElapsed = 0L
 
-                    if (voicedSnapshot >= MIN_VOICED_MS && pcm.size >= SAMPLE_RATE / 3) {
+                    if (voicedSnapshot >= MIN_VOICED_MS && pcm.size >= SAMPLE_RATE / 3 && ocrEnabled && (SystemClock.elapsedRealtime() - ocrLastDispatchAt) < OCR_AUDIO_SUPPRESS_MS) {
+                        /* v255: 화면 자막 OCR 가 방금 같은 문장을 표시했다 — 같은 말을 오디오 Whisper 로 또 전사하지 않는다 */
+                        Log.i(TAG, "v255 OCR 자막 표시 직후 — 같은 문장 오디오 전사 생략")
+                    } else if (voicedSnapshot >= MIN_VOICED_MS && pcm.size >= SAMPLE_RATE / 3) {
                         val srcSnap = liveLangTag
                         val toSnap = liveToLang
                         val keySnap = effectiveGeminiKey()
@@ -771,6 +827,245 @@ class YoutubeAudioCaptureService : Service() {
         return 20.0 * log10(max(rms, 1.0) / 32768.0)
     }
 
+    /* ==== v255 🎓 유튜브 학습 — 무자막 영상 화면 속 자막(하드 자막) OCR ====
+       · 이미 허용된 MediaProjection 세션에 VirtualDisplay + ImageReader(600ms 주기 스로틀링) 를 만들고
+         화면 하단 자막 영역 중심(가로 6~94% · 세로 62~97%)을 크롭해 ML Kit TextRecognition 으로 읽는다
+       · 연속 동일 텍스트 중복 제거 · 문장부호(. ? !) · 자막 전환 · 무변화 구간(1.8초) 이면 문장 끝으로 보고
+         영상을 일시정지(dispatchYtAudioPauseNow) + 원문·번역 표시(dispatchYtAudioOcr → 기존 번역 경로) */
+    private fun startScreenOcr(mp: MediaProjection) {
+        if (ocrReader != null) return
+        try {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val dm = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealMetrics(dm)
+            val realW = dm.widthPixels.coerceAtLeast(1)
+            val realH = dm.heightPixels.coerceAtLeast(1)
+            val scale = if (realW > 1080) 1080f / realW else 1f
+            val w = (realW * scale).toInt().coerceAtLeast(1)
+            val h = (realH * scale).toInt().coerceAtLeast(1)
+            val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+            val vd = mp.createVirtualDisplay(
+                "JuneBeeYtSubtitleOcr", w, h, dm.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.surface, null, null
+            )
+            if (vd == null) {
+                try { reader.close() } catch (t: Throwable) { }
+                Log.w(TAG, "v255 VirtualDisplay 가 null — 화면 자막 OCR 생략")
+                return
+            }
+            ocrReader = reader
+            ocrVirtualDisplay = vd
+            ocrThread = Thread({ runScreenOcr(reader, w, h) }, "yt-screen-ocr").also { it.start() }
+            Log.i(TAG, "v255 화면 자막 OCR 시작 (${w}x${h} · ${OCR_INTERVAL_MS}ms 주기 · ML Kit TextRecognition)")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v255 화면 자막 OCR 시작 실패: ${t.message}")
+            stopScreenOcr()
+        }
+    }
+
+    private fun stopScreenOcr() {
+        try { ocrThread?.interrupt() } catch (t0: Throwable) { }
+        try { ocrVirtualDisplay?.release() } catch (t1: Throwable) { }
+        ocrVirtualDisplay = null
+        try { ocrReader?.close() } catch (t2: Throwable) { }
+        ocrReader = null
+        try { ocrRecognizer?.close() } catch (t3: Throwable) { }
+        ocrRecognizer = null
+        ocrRecognizerKey = ""
+        ocrThread = null
+    }
+
+    private fun runScreenOcr(reader: ImageReader, w: Int, h: Int) {
+        var prevText = ""
+        var prevSince = 0L
+        var lastDispatched = ""
+        var lastDispatchedAt = 0L
+        var emptyCount = 0
+        var lastRunAt = 0L
+        while (!stopRequested) {
+            try {
+                if (!ocrEnabled) {
+                    try { reader.acquireLatestImage()?.close() } catch (t0: Throwable) { }
+                    try { Thread.sleep(200) } catch (ie: InterruptedException) { break }
+                    continue
+                }
+                val img: Image? = try { reader.acquireLatestImage() } catch (t1: Throwable) { null }
+                if (img == null) {
+                    try { Thread.sleep(120) } catch (ie2: InterruptedException) { break }
+                    continue
+                }
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastRunAt < OCR_INTERVAL_MS) {
+                    try { img.close() } catch (t2: Throwable) { }
+                    try { Thread.sleep(80) } catch (ie3: InterruptedException) { break }
+                    continue
+                }
+                lastRunAt = now
+                val crop = try {
+                    imageToSubtitleCrop(img, w, h)
+                } catch (t3: Throwable) {
+                    null
+                } finally {
+                    try { img.close() } catch (t4: Throwable) { }
+                }
+                if (crop == null) continue
+                val raw: String? = try {
+                    ocrBitmap(crop)
+                } catch (t5: Throwable) {
+                    if (!stopRequested) Log.w(TAG, "v255 OCR 실패: ${t5.message}")
+                    null
+                } finally {
+                    try { crop.recycle() } catch (t6: Throwable) { }
+                }
+                if (raw == null || stopRequested) continue
+                val txt = cleanOcrText(raw)
+                val tNow = SystemClock.elapsedRealtime()
+                if (txt.isEmpty() || isOcrNoise(txt)) {
+                    emptyCount++
+                    if (emptyCount >= 2 && prevText.isNotEmpty()) {
+                        val held = tNow - prevSince
+                        val dup = prevText == lastDispatched && (tNow - lastDispatchedAt) < OCR_DEDUPE_MS
+                        if (!dup && held >= OCR_MIN_HOLD_MS) {
+                            lastDispatched = prevText
+                            lastDispatchedAt = tNow
+                            dispatchOcrSentence(prevText)
+                        }
+                        prevText = ""
+                    }
+                    continue
+                }
+                emptyCount = 0
+                if (txt == prevText) {
+                    val stable = tNow - prevSince
+                    val dup = txt == lastDispatched && (tNow - lastDispatchedAt) < OCR_DEDUPE_MS
+                    if (!dup) {
+                        val punct = endsWithSentencePunct(txt)
+                        if ((punct && stable >= OCR_PUNCT_STABLE_MS) || stable >= OCR_STABLE_SENTENCE_MS) {
+                            lastDispatched = txt
+                            lastDispatchedAt = tNow
+                            dispatchOcrSentence(txt)
+                        }
+                    }
+                } else {
+                    /* 자막 전환 — 이전 자막이 충분히 보였다면 그 문장이 끝난 것으로 보고 표시 */
+                    if (prevText.isNotEmpty()) {
+                        val held = tNow - prevSince
+                        val dup = prevText == lastDispatched && (tNow - lastDispatchedAt) < OCR_DEDUPE_MS
+                        if (!dup && held >= OCR_MIN_HOLD_MS && !isOcrNoise(prevText)) {
+                            lastDispatched = prevText
+                            lastDispatchedAt = tNow
+                            dispatchOcrSentence(prevText)
+                        }
+                    }
+                    prevText = txt
+                    prevSince = tNow
+                }
+            } catch (t: Throwable) {
+                if (stopRequested) break
+                Log.w(TAG, "v255 화면 자막 OCR 루프 오류: ${t.message}")
+                try { Thread.sleep(300) } catch (ie: InterruptedException) { break }
+            }
+        }
+        Log.i(TAG, "v255 화면 자막 OCR 루프 종료")
+    }
+
+    private fun dispatchOcrSentence(txt: String) {
+        ocrLastDispatchAt = SystemClock.elapsedRealtime()
+        Log.i(TAG, "v255 OCR 자막 문장 끝 → 영상 일시정지 + 번역 전달: \"$txt\"")
+        MainActivity.dispatchYtAudioPauseNow()
+        MainActivity.dispatchYtAudioOcr(txt, ocrLangHint)
+    }
+
+    private fun imageToSubtitleCrop(img: Image, w: Int, h: Int): Bitmap? {
+        val iw = (if (img.width > 0) img.width else w).coerceAtLeast(1)
+        val ih = (if (img.height > 0) img.height else h).coerceAtLeast(1)
+        val plane = img.planes[0]
+        val buffer = plane.buffer
+        try { buffer.rewind() } catch (t0: Throwable) { }
+        val pixelStride = plane.pixelStride.coerceAtLeast(1)
+        val rowStride = plane.rowStride
+        val rowPadding = rowStride - pixelStride * iw
+        val bmpW = iw + rowPadding / pixelStride
+        val full = Bitmap.createBitmap(bmpW, ih, Bitmap.Config.ARGB_8888)
+        full.copyPixelsFromBuffer(buffer)
+        /* 영상 하단 자막 영역 중심 크롭 — 가로 6~94% · 세로 62~97% */
+        val x0 = (iw * 0.06f).toInt().coerceIn(0, iw - 1)
+        val x1 = (iw * 0.94f).toInt().coerceIn(x0 + 1, iw)
+        val y0 = (ih * 0.62f).toInt().coerceIn(0, ih - 1)
+        val y1 = (ih * 0.97f).toInt().coerceIn(y0 + 1, ih)
+        val crop = Bitmap.createBitmap(full, x0, y0, x1 - x0, y1 - y0)
+        if (crop !== full) {
+            try { full.recycle() } catch (t1: Throwable) { }
+        }
+        return crop
+    }
+
+    @Synchronized
+    private fun recognizerFor(lang: String): TextRecognizer {
+        val key = when {
+            lang.startsWith("ko", true) -> "ko"
+            lang.startsWith("ja", true) -> "ja"
+            lang.startsWith("zh", true) || lang.startsWith("cn", true) -> "zh"
+            else -> "lat"
+        }
+        val cur = ocrRecognizer
+        if (cur != null && ocrRecognizerKey == key) return cur
+        try { cur?.close() } catch (t0: Throwable) { }
+        val client = when (key) {
+            "ko" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+            "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+            "zh" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+            else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        }
+        ocrRecognizer = client
+        ocrRecognizerKey = key
+        Log.i(TAG, "v255 OCR 인식기 준비 key=$key (lang=$lang)")
+        return client
+    }
+
+    private fun ocrBitmap(bmp: Bitmap): String {
+        val lang = ocrLangHint.ifBlank { liveLangTag }
+        val rec = recognizerFor(lang)
+        val input = InputImage.fromBitmap(bmp, 0)
+        val result: MlText = Tasks.await(rec.process(input), 4, TimeUnit.SECONDS)
+        return textFromOcr(result)
+    }
+
+    private fun textFromOcr(result: MlText): String {
+        val sb = StringBuilder()
+        for (block in result.textBlocks) {
+            for (line in block.lines) {
+                val t = line.text.trim()
+                if (t.isEmpty()) continue
+                if (sb.isNotEmpty()) sb.append(' ')
+                sb.append(t)
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun cleanOcrText(raw: String): String {
+        var s = raw.replace('\n', ' ').replace(Regex("\\s+"), " ").trim()
+        s = s.replace(Regex("^[|\\[\\]{}<>~*•·]+|[|\\[\\]{}<>~*•·]+$"), "").trim()
+        return s
+    }
+
+    private fun isOcrNoise(t: String): Boolean {
+        var letters = 0
+        for (c in t) if (c.isLetterOrDigit()) letters++
+        return letters < 2
+    }
+
+    private fun endsWithSentencePunct(t: String): Boolean {
+        val s = t.trimEnd()
+        if (s.isEmpty()) return false
+        return when (s.last()) {
+            '.', '?', '!', '。', '？', '！' -> true
+            else -> false
+        }
+    }
+
     private fun finishStop(emitStopped: Boolean) {
         stopRequested = true
         if (!finishing.compareAndSet(false, true)) return
@@ -785,6 +1080,7 @@ class YoutubeAudioCaptureService : Service() {
         try { record?.stop() } catch (t2: Throwable) { }
         try { record?.release() } catch (t3: Throwable) { }
         record = null
+        stopScreenOcr()
         try { projection?.stop() } catch (t4: Throwable) { }
         projection = null
         if (emitStopped) MainActivity.dispatchYtAudioEvent("stopped", "")
@@ -803,6 +1099,7 @@ class YoutubeAudioCaptureService : Service() {
         try { record?.stop() } catch (t: Throwable) { }
         try { record?.release() } catch (t2: Throwable) { }
         record = null
+        stopScreenOcr()
         try { projection?.stop() } catch (t3: Throwable) { }
         projection = null
         try { transcribeExecutor.shutdownNow() } catch (t4: Throwable) { }
