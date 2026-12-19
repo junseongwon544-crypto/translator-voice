@@ -432,11 +432,11 @@ out.count = O.v238PreTripCount.textContent;
 out.bar = O.v238PreTripBarFill.style.width;
 out.doneBadges = (h.split('v238badge done').length - 1);
 out.todoBadges = (h.split('v238badge todo').length - 1);
-out.hasPassSum = (h.indexOf('🇰🇷 KR') >= 0 && h.indexOf('M12345678') >= 0 && h.indexOf('2030-01-01') >= 0);
+out.hasPassSum = (h.indexOf('🇰🇷') >= 0 && h.indexOf('M12345678') >= 0 && h.indexOf('2030-01-01') >= 0);
 out.hasTickSum = (h.indexOf('KE660') >= 0 && h.indexOf('KE661') >= 0 && h.indexOf('2027-03-01') >= 0);
 out.hasHotelSum = (h.indexOf('Bangkok Riverside Hotel') >= 0 && h.indexOf('2027-03-01') >= 0);
 out.hasEntrySum = (h.indexOf('Thailand TDAC QR') >= 0);
-out.visaTodoSum = (h.indexOf('🇰🇷 KR') >= 0 && h.indexOf('비자·전자허가를 확인') >= 0);
+out.visaTodoSum = (h.indexOf('🇰🇷') >= 0 && h.indexOf('비자·전자허가를 확인') >= 0);
 out.hasVisaMark = (h.indexOf('data-v238-act="visaDone"') >= 0);
 /* 비자 확인 완료로 표시 */
 window.v238MarkVisa(true);
@@ -460,13 +460,13 @@ JSON.stringify(out);
 d2 = json.loads(ctx.eval(S2))
 check('저장소 연동 — 여권 · 항공권(왕복) · 숙소 · 입국 QR 4개 완료로 인식 (비자 제외)',
       d2['done'] == {'passport': True, 'ticket': True, 'hotel': True, 'entry': True, 'visa': False} and d2['doneCount'] == 4, str(d2['done']))
-check('요약 한 줄 — 여권 "🇰🇷 KR · 여권번호 M12345678 · 만료 2030-01-01" · 항공권 🛫 KE660 / 🛬 KE661 · 숙소 이름 · 입국 QR 은 QR 문서 제목',
+check('요약 한 줄 — 여권 "🇰🇷 · 여권번호 M12345678 · 만료 2030-01-01" · 항공권 🛫 KE660 / 🛬 KE661 · 숙소 이름 · 입국 QR 은 QR 문서 제목',
       d2['hasPassSum'] and d2['hasTickSum'] and d2['hasHotelSum'] and d2['hasEntrySum']
-      and '🇰🇷 KR' in d2['sums']['passport'] and 'M12345678' in d2['sums']['passport'] and '2030-01-01' in d2['sums']['passport']
+      and '🇰🇷' in d2['sums']['passport'] and 'M12345678' in d2['sums']['passport'] and '2030-01-01' in d2['sums']['passport']
       and '🛫 KE660' in d2['sums']['ticket'] and '🛬 KE661' in d2['sums']['ticket']
       and 'Bangkok Riverside Hotel' in d2['sums']['hotel'] and 'Thailand TDAC QR' in d2['sums']['entry'], d2['sums']['passport'])
-check('비자 요약 — 여권 국적 연동 (🇰🇷 KR) · 미확인 안내 문구',
-      d2['visaTodoSum'] is True and '🇰🇷 KR' in d2['sums']['visa'], d2['sums']['visa'])
+check('비자 요약 — 여권 국적 연동 (🇰🇷) · 미확인 안내 문구',
+      d2['visaTodoSum'] is True and '🇰🇷' in d2['sums']['visa'], d2['sums']['visa'])
 check('4/5 표시 — 완료 배지 4 · 미등록 배지 1 · 4/5 · 막대 80%', d2['count'] == '4/5' and d2['bar'] == '80%'
       and d2['doneBadges'] == 4 and d2['todoBadges'] == 1, str([d2['count'], d2['bar'], d2['doneBadges'], d2['todoBadges']]))
 check('✅ 확인 완료로 표시 — 5/5 · ✅ 여행 준비 완료 (5/5) · .done/.allDone · 저장(jb238_pretrip_v1.visa.done) · 토스트',

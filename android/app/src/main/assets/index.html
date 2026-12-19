@@ -52812,8 +52812,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     v238VisaUnmark:{ko:'↺ 확인 완료 해제', en:'↺ Undo checked', ja:'↺ 確認済みを解除', zh:'↺ 取消已确认', th:'↺ ยกเลิกว่าตรวจแล้ว', vi:'↺ Bỏ đánh dấu', es:'↺ Quitar confirmado'},
     v238VisaChecked:{ko:'✅ 확인 완료로 표시했어요', en:'✅ Marked as checked', ja:'✅ 確認済みにしました', zh:'✅ 已标记为确认完成', th:'✅ ทำเครื่องหมายว่าตรวจแล้ว', vi:'✅ Đã đánh dấu kiểm tra xong', es:'✅ Marcado como revisado'},
     v238VisaUnchecked:{ko:'확인 완료를 해제했어요', en:'Checked mark removed', ja:'確認済みを解除しました', zh:'已取消确认完成', th:'ยกเลิกเครื่องหมายว่าตรวจแล้ว', vi:'Đã bỏ đánh dấu kiểm tra', es:'Marca de revisado quitada'},
-    v238VisaDoneSum:{ko:'✅ {flag} {nat} 여권 기준 비자·전자허가 확인 완료', en:'✅ Checked visa · e-permit for a {flag} {nat} passport', ja:'✅ {flag} {nat} パスポートのビザ・電子許可を確認済み', zh:'✅ {flag} {nat} 护照的签证·电子许可已确认', th:'✅ ตรวจวีซ่า · e-permit สำหรับพาสปอร์ต {flag} {nat} แล้ว', vi:'✅ Đã kiểm tra visa · giấy phép điện tử cho hộ chiếu {flag} {nat}', es:'✅ Visa · e-permiso revisado para pasaporte {flag} {nat}'},
-    v238VisaTodoSum:{ko:'{flag} {nat} 여권 기준 · 나라별 비자·전자허가를 확인해 보세요', en:'For a {flag} {nat} passport · check the visa · e-permit for each country', ja:'{flag} {nat} パスポート基準 · 国ごとのビザ・電子許可を確認しましょう', zh:'{flag} {nat} 护照基准 · 请确认各国签证·电子许可', th:'สำหรับพาสปอร์ต {flag} {nat} · ตรวจวีซ่า · e-permit ของแต่ละประเทศ', vi:'Theo hộ chiếu {flag} {nat} · hãy kiểm tra visa · giấy phép điện tử từng nước', es:'Para pasaporte {flag} {nat} · revisa la visa · e-permiso de cada país'},
+    v238VisaDoneSum:{ko:'✅ {flag} 여권 기준 비자·전자허가 확인 완료', en:'✅ Checked visa · e-permit for a {flag} passport', ja:'✅ {flag} パスポートのビザ・電子許可を確認済み', zh:'✅ {flag} 护照的签证·电子许可已确认', th:'✅ ตรวจวีซ่า · e-permit สำหรับพาสปอร์ต {flag} แล้ว', vi:'✅ Đã kiểm tra visa · giấy phép điện tử cho hộ chiếu {flag}', es:'✅ Visa · e-permiso revisado para pasaporte {flag}'},
+    v238VisaTodoSum:{ko:'{flag} 여권 기준 · 나라별 비자·전자허가를 확인해 보세요', en:'For a {flag} passport · check the visa · e-permit for each country', ja:'{flag} パスポート基準 · 国ごとのビザ・電子許可を確認しましょう', zh:'{flag} 护照基准 · 请确认各国签证·电子许可', th:'สำหรับพาสปอร์ต {flag} · ตรวจวีซ่า · e-permit ของแต่ละประเทศ', vi:'Theo hộ chiếu {flag} · hãy kiểm tra visa · giấy phép điện tử từng nước', es:'Para pasaporte {flag} · revisa la visa · e-permiso de cada país'},
 
     /* ---- 🔰 초보자용 AI 연결 화면 ---- */
     ai238Head:{ko:'어떻게 시작할까요?', en:'How would you like to start?', ja:'どのように始めますか？', zh:'想怎么开始？', th:'จะเริ่มอย่างไรดี?', vi:'Bạn muốn bắt đầu thế nào?', es:'¿Cómo quieres empezar?'},
@@ -52899,7 +52899,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function natText(raw){
     var c = normNat(raw);
-    if(c) return { code:c, txt:NAT_FLAG[c] + ' ' + c };
+    if(c) return { code:c, txt:NAT_FLAG[c] || '' };
     return { code:'', txt:String(raw == null ? '' : raw).trim() };
   }
 
@@ -52954,7 +52954,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(!vcode){ try{ var ov = String(localStorage.getItem('jb227_visa_nat_v1') || '').toUpperCase(); if(NAT_FLAG[ov]) vcode = ov; }catch(eV){} }
     if(!vcode) vcode = LANG_NAT[uiLang()] || 'US';
     var vflag = NAT_FLAG[vcode] || '🌐';
-    var visaSum = visaDone ? tr('v238VisaDoneSum', { flag:vflag, nat:vcode }) : tr('v238VisaTodoSum', { flag:vflag, nat:vcode });
+    var visaSum = visaDone ? tr('v238VisaDoneSum', { flag:vflag }) : tr('v238VisaTodoSum', { flag:vflag });
 
     var done = { passport:passDone, ticket:tickDone, hotel:hotelDone, entry:entryDone, visa:visaDone };
     var cnt = 0; for(var kd in done){ if(Object.prototype.hasOwnProperty.call(done, kd) && done[kd]) cnt++; }
