@@ -149,20 +149,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 258', vc is not None and int(vc.group(1)) == 258, vc.group(1) if vc else '')
-check('gradle versionName 1.0.58', vn is not None and vn.group(1) == '1.0.58', vn.group(1) if vn else '')
-check('푸터 1.0.58', '<div class="footver">June bee Version 1.0.58</div>' in html)
-check('여행비서 버전 표기 1.0.58', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.58<', html) is not None)
-check('appVersion 7개 국어 = 1.0.58 · 1.0.58 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.58'[^}]*es:'June bee Version 1\.0\.58'\}", html) is not None
-      and html.count('1.0.58') == 9, str(html.count('1.0.58')))
+check('gradle versionCode 259', vc is not None and int(vc.group(1)) == 259, vc.group(1) if vc else '')
+check('gradle versionName 1.0.59', vn is not None and vn.group(1) == '1.0.59', vn.group(1) if vn else '')
+check('푸터 1.0.59', '<div class="footver">June bee Version 1.0.59</div>' in html)
+check('여행비서 버전 표기 1.0.59', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.59<', html) is not None)
+check('appVersion 7개 국어 = 1.0.59 · 1.0.59 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.59'[^}]*es:'June bee Version 1\.0\.59'\}", html) is not None
+      and html.count('1.0.59') == 9, str(html.count('1.0.59')))
 cards = re.findall(r'✨ June bee v252 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v252 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v252 공지가 각 언어 맨 위 (v251 카드보다 앞 · lang:\'<div class="ncard">…v252)',
       html.count('✨ June bee v252 ') == 7
       and html.find('✨ June bee v252 ') < html.find('✨ June bee v251 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v258 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v259 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v252 공지 한국어 — 여행 비서 스와이프 방향 · 왼쪽→오른쪽 · 하위 페이지 좌우 스와이프 · 꾹 누르면 부채꼴 퀵 메뉴',
       all(k in ko_card for k in ['여행 비서 스와이프 방향', '왼쪽→오른쪽', '하위 페이지', '좌우 스와이프', '꾹 누르면 부채꼴 퀵 메뉴'])
