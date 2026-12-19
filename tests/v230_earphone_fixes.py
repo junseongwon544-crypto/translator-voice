@@ -245,18 +245,20 @@ check('MainActivity.kt — isBluetoothHeadsetConnected() (블루투스 통신장
       and 'AudioManager.GET_DEVICES_INPUTS' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLUETOOTH_SCO' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLE_HEADSET' in MAIN_KT)
-check('MainActivity.kt — v232 acquireBluetoothMic: earphoneMode 이면 SCO 를 아예 켜지 않는다 (폰 본체 마이크 · A2DP)',
+check('MainActivity.kt — v235 acquireBluetoothMic: 어떤 모드든 SCO 를 켜지 않고 항상 폰 본체 마이크 (releaseBluetoothMic(force=true) 후 false)',
       'private fun acquireBluetoothMic(): Boolean {' in MAIN_KT
-      and 'if (earphoneMode) {\n            WhisperSpeech.bluetoothMic = false\n            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }\n            return false\n        }' in MAIN_KT)
-check('MainActivity.kt — acquireBluetoothMic / releaseBluetoothMic 이 deepgramSpeech.setEarphoneBtMic(true/false) 를 넘긴다',
-      'deepgramSpeech?.setEarphoneBtMic(ok)' in MAIN_KT
-      and 'deepgramSpeech?.setEarphoneBtMic(true)' in MAIN_KT
-      and 'deepgramSpeech?.setEarphoneBtMic(false)' in MAIN_KT)
-check('DeepgramSpeech.kt — v232 useBluetoothInput: 이어폰 모드(s.earphone)면 false (폰 본체 마이크) · setEarphoneBtMic 유지',
+      and 'WhisperSpeech.bluetoothMic = false' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900]
+      and 'releaseBluetoothMic(force = true)' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900]
+      and 'return false' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900])
+check('MainActivity.kt — v235 acquireBluetoothMic / releaseBluetoothMic 은 deepgramSpeech.setEarphoneBtMic(false) 만 넘긴다 (SCO 를 켜지 않는다)',
+      'deepgramSpeech?.setEarphoneBtMic(false)' in MAIN_KT
+      and 'deepgramSpeech?.setEarphoneBtMic(true)' not in MAIN_KT
+      and 'deepgramSpeech?.setEarphoneBtMic(ok)' not in MAIN_KT)
+check('DeepgramSpeech.kt — v235 useBluetoothInput 은 어떤 모드든 false (폰 본체 마이크) · setEarphoneBtMic 은 남아 있다',
       'fun setEarphoneBtMic(on: Boolean)' in DG_KT
       and 'private fun hasBluetoothInputDevice(): Boolean' in DG_KT
-      and 'private fun useBluetoothInput(s: Session): Boolean =' in DG_KT
-      and 'if (s.earphone) false else (WhisperSpeech.bluetoothMic || earphoneBtMic)' in DG_KT)
+      and 'private fun useBluetoothInput(s: Session): Boolean {' in DG_KT
+      and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1)
 check('DeepgramSpeech.kt — runSession: btInput 이면 SCO 대기 · VOICE_COMMUNICATION 소스 · preferBluetoothInput · applyBluetoothGain 적용',
       'val btInput = useBluetoothInput(s)' in DG_KT
       and 'if (btInput) waitForBluetoothLink(s)' in DG_KT

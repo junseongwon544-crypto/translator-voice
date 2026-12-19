@@ -307,15 +307,17 @@ check('index.html — v235: 이어폰 모드에서 #dialogBtn · 수동 마이�
       and html.count("v235EarOffForMode('mic')") >= 1
       and html.count("v235EarOffForMode('mic-lock')") >= 2
       and "if(typeof v221EarOn !== 'undefined' && v221EarOn) return;" not in html)
-check('MainActivity — v232 이어폰 모드는 SCO 미사용: acquireBluetoothMic 이 earphoneMode 면 즉시 false (폰 본체 마이크)',
-      'if (earphoneMode) {\n            WhisperSpeech.bluetoothMic = false\n            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }\n            return false\n        }' in MAIN_KT)
+check('MainActivity — v235 모든 모드 SCO 미사용: acquireBluetoothMic 이 항상 releaseBluetoothMic(force=true) 후 false (폰 본체 마이크)',
+      'private fun acquireBluetoothMic(): Boolean {' in MAIN_KT
+      and 'releaseBluetoothMic(force = true)' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900])
 check('MainActivity — 이어폰 모드 TTS 는 SCO 대기 없이 바로 doSpeak/doSpeakStereo · setEarphoneMode 진입 시 남은 SCO 해제',
       'private fun onEarphoneA2dpReady' not in MAIN_KT
       and MAIN_KT.count('doSpeak(text, langTag, id, duck)') >= 2
       and 'doSpeakStereo(text, langTag, id, lv, rv, stopAt)' in MAIN_KT
       and 'if (on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT)
-check('DeepgramSpeech — 이어폰 모드(s.earphone)면 useBluetoothInput=false (SCO · preferBluetoothInput 안 씀)',
-      'if (s.earphone) false else (WhisperSpeech.bluetoothMic || earphoneBtMic)' in DG_KT)
+check('DeepgramSpeech — v235 useBluetoothInput 은 항상 false (SCO · preferBluetoothInput 안 씀 — 모든 모드)',
+      'private fun useBluetoothInput(s: Session): Boolean {' in DG_KT
+      and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1)
 check('MainActivity — releaseBluetoothMic: Android 12+ clearCommunicationDevice + stopBluetoothSco + isBluetoothScoOn=false',
       'am.clearCommunicationDevice()' in MAIN_KT and 'am.stopBluetoothSco()' in MAIN_KT
       and 'am.isBluetoothScoOn = false' in MAIN_KT)

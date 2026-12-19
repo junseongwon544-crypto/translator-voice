@@ -487,8 +487,12 @@ class DeepgramSpeech(private val context: Context) {
      *   이어폰 모드는 SCO 를 아예 쓰지 않는다 — 항상 폰 본체 마이크(VOICE_COMMUNICATION)로 듣고 고음질 A2DP 스테레오로 출력한다.
      *   (일반 모드에서만 WhisperSpeech.bluetoothMic / earphoneBtMic 를 따른다)
      */
-    private fun useBluetoothInput(s: Session): Boolean =
-        if (s.earphone) false else (WhisperSpeech.bluetoothMic || earphoneBtMic)
+    private fun useBluetoothInput(s: Session): Boolean {
+        /* v235: 블루투스 이어폰 마이크(SCO)는 쓰지 않는다 — 어떤 모드(수동·🔒 켜놓기·자동 대화·이어폰)든
+           폰 본체 마이크로만 듣는다. 이어폰이 붙어 있어도 SCO 핸드셰이크(1초 지연)·통화 음질·오인식이 없다.
+           (MainActivity.acquireBluetoothMic 도 항상 SCO 를 풀고 false 를 돌려준다) */
+        return false
+    }
 
     /**
      * 한 문장 듣는다.

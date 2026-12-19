@@ -7517,76 +7517,16 @@ class MainActivity : Activity() {
 
     private fun acquireBluetoothMic(): Boolean {
         btColdStart = false
-        // v232 🎧 이어폰 모드 — SCO(이어폰 통화 마이크)를 아예 켜지 않는다!
-        //   항상 폰 본체 마이크로 듣고 고음질 A2DP 스테레오로 출력해 음질이 왔다갔다하지 않게 한다
-        //   (제보: "음질이 왔다갔다해 ㅋㅋ 폰마이크로 해야지")
-        if (earphoneMode) {
-            WhisperSpeech.bluetoothMic = false
-            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
-            return false
-        }
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        if (am == null) return false
-        if (!bluetoothEnabled()) {                 // 폰 블루투스가 꺼져 있으면 이어폰이 없다
-            WhisperSpeech.bluetoothMic = false
-            return false
-        }
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                    WhisperSpeech.bluetoothMic = false
-                    return false
-                }
-                // v143: btSessionActive 가 true 여도 실제 통신 장치가 아직/지금 이어폰인지 다시 본다
-                //   — 전화나 다른 앱이 가져가거나 시스템이 풀어 버리면 플래그만 남고 마이크가 죽는다.
-                if (btSessionActive && WhisperSpeech.bluetoothMic && isBluetoothCommOpen(am)) {
-                    Log.i(TAG, "이어폰 마이크 이미 열려 있음 → 대기 없이 듣기")
-                    try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
-                    return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
-                }
-                val dev = am.availableCommunicationDevices.firstOrNull {
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                }
-                if (dev == null) {                 // 연결된 이어폰이 없다
-                    WhisperSpeech.bluetoothMic = false
-                    btSessionActive = false
-                    return false
-                }
-                am.mode = AudioManager.MODE_IN_COMMUNICATION
-                val ok = am.setCommunicationDevice(dev)
-                btSessionActive = true
-                WhisperSpeech.bluetoothMic = ok
-                try { deepgramSpeech?.setEarphoneBtMic(ok) } catch (t: Throwable) { }
-                // v143: 이번에 새로 켰으면(cold start) 실제 SCO 링크가 열릴 때까지 기다려야 한다
-                btColdStart = ok
-                // v148: 수동 모드는 오디오 포커스를 잡지 않는다 (음악 계속 재생) — 상시 포커스는 setBluetoothKeep 뿐
-                Log.i(TAG, "이어폰 마이크 켬: ${dev.productName} set=$ok")
-                return ok
-            }
-            // v143: API <31 도 이미 열려 있으면 바로 듣는다
-            @Suppress("DEPRECATION")
-            val scoOn = am.isBluetoothScoOn
-            if (btSessionActive && WhisperSpeech.bluetoothMic && scoOn) {
-                Log.i(TAG, "이어폰 마이크 이미 열려 있음(SCO) → 대기 없이 듣기")
-                return true
-            }
-            @Suppress("DEPRECATION")
-            am.isBluetoothScoOn = true
-            @Suppress("DEPRECATION")
-            am.startBluetoothSco()
-            am.mode = AudioManager.MODE_IN_COMMUNICATION
-            btSessionActive = true
-            WhisperSpeech.bluetoothMic = true
-            btColdStart = true                 // 새로 켰다 — SCO 링크를 기다린다
-            try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
-            Log.i(TAG, "이어폰 마이크 켬 (SCO)")
-            return true
-        } catch (e: Exception) {
-            WhisperSpeech.bluetoothMic = false
-            Log.w(TAG, "이어폰 마이크 켜기 실패: ${e.message}")
-            return false
-        }
+        /* ==== v235: 블루투스 이어폰 마이크(SCO)는 이제 어떤 모드에서도 쓰지 않는다 ====
+           준 제보(2026-12-19): "블루투스가 켜져 있으면 자동 모드와 수동 모드가 잘 안 돼.
+                              수동 모드, 자동 모드 상태에서는 블루투스(마이크 SCO)가 자동으로 꺼져야 할 것 같아"
+             · 수동 마이크(micBtn·micBtn2) · 🔒 켜놓기 · 자동 대화 모드 · 이어폰 모드 — 모두 폰 본체 마이크로만 듣는다
+             · 이어폰이 붙어 있어도 SCO 핸드셰이크(1초 지연) · 통화 음질 · 오인식이 없고, 이어폰은 A2DP 로 소리만 낸다
+             · 남아 있던 SCO 라우팅은 부를 때마다 즉시 푼다 (다른 앱·이전 세션이 잡아 둔 것까지) */
+        WhisperSpeech.bluetoothMic = false
+        try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+        try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+        return false
     }
 
     /**
