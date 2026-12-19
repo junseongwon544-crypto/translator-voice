@@ -21,7 +21,7 @@ v247 고침
      · 360px 폰에서 잘리지 않게 칩 안 둘째 줄 <span class="v247micdev"> 작은 글씨 (CSS display:block) — DOM 이면 innerHTML, 구형/목 DOM 이면 textContent
      · 이벤트 이름 일치: emit("micInputDev") ↔ __jbOn('micInputDev', onInputDev) / android:micInputDev
   ③ index.html — S1 재시도 간격: 400ms → 700ms (연속 3회부터 1000ms) · console.log 로 남김 · 결과가 들어오면 횟수 초기화
-  ④ versionCode 248 / versionName 1.0.49 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ④ versionCode 248 / versionName 1.0.50 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v247_sco_keep_session.py [index.html 경로]
 """
@@ -135,20 +135,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 249', vc is not None and int(vc.group(1)) == 249, vc.group(1) if vc else '')
-check('gradle versionName 1.0.49', vn is not None and vn.group(1) == '1.0.49', vn.group(1) if vn else '')
-check('푸터 1.0.49', '<div class="footver">June bee Version 1.0.49</div>' in html)
-check('여행비서 버전 표기 1.0.49', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.49<', html) is not None)
-check('appVersion 7개 국어 = 1.0.49 · 1.0.49 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.49'[^}]*es:'June bee Version 1\.0\.49'\}", html) is not None
-      and html.count('1.0.49') == 9, str(html.count('1.0.49')))
+check('gradle versionCode 250', vc is not None and int(vc.group(1)) == 250, vc.group(1) if vc else '')
+check('gradle versionName 1.0.50', vn is not None and vn.group(1) == '1.0.50', vn.group(1) if vn else '')
+check('푸터 1.0.50', '<div class="footver">June bee Version 1.0.50</div>' in html)
+check('여행비서 버전 표기 1.0.50', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.50<', html) is not None)
+check('appVersion 7개 국어 = 1.0.50 · 1.0.50 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.50'[^}]*es:'June bee Version 1\.0\.50'\}", html) is not None
+      and html.count('1.0.50') == 9, str(html.count('1.0.50')))
 cards = re.findall(r'✨ June bee v247 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v247 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v247 공지가 각 언어 맨 위 (v246 카드보다 앞 · lang:\'<div class="ncard">…v247)',
       html.count('✨ June bee v247 ') == 7
       and html.find('✨ June bee v247 ') < html.find('✨ June bee v246 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v249 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v250 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v247 공지 한국어 — SCO 세션 유지 · 턴 사이 · 입력 장치 표시 · OPPO Enco Air2i · S1 700ms · 둘째 줄',
       all(k in ko_card for k in ['SCO', '유지', '턴 사이', '입력', 'OPPO Enco Air2i', '알 수 없음', '700ms', '둘째 줄']),
@@ -179,13 +179,14 @@ check('releaseBluetoothMic — force 일 때는 기존대로 해제 (WhisperSpee
       'WhisperSpeech.bluetoothMic = false' in rel and 'deepgramSpeech?.setEarphoneBtMic(false)' in rel
       and 'am.clearCommunicationDevice()' in rel and 'am.mode = AudioManager.MODE_NORMAL' in rel)
 sem = cut('fun setEarphoneMode(on: Boolean, optsJson: String): Boolean {', 'fun setEarphoneLangs(', MAIN_KT)
-check('setEarphoneMode(false) — 유지하던 SCO 세션을 force 로 반드시 푼다 (if (!on) ui.post { releaseBluetoothMic(force = true) }) · 기존 if (on) 줄 유지',
-      'if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in sem
+check('setEarphoneMode(false) — 유지하던 SCO 세션을 force 로 반드시 푼다 (v250: if (!on) { … releaseBluetoothMic(force = true) }) · 기존 if (on) 줄 유지',
+      'ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in sem
+      and 'if (!on) {\n                    scoBlockedUntil = 0L' in sem
       and 'if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in sem)
 sbm = cut('fun setEarphoneBtMic(on: Boolean): Boolean {', 'fun setEarphoneBtOnly(', MAIN_KT)
-check('setEarphoneBtMic(false) — 토글 OFF 면 force 로 해제 · 다시 켜면 scoBlockedUntil = 0',
-      'if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in sbm
-      and 'if (on) scoBlockedUntil = 0L' in sbm)
+check('setEarphoneBtMic(false) — 토글 OFF 면 force 로 해제 · 다시 켜면 scoBlockedUntil = 0 (v250: OFF→ON 이면 라우팅 상태도 초기화)',
+      'if (!on) {' in sbm and 'releaseBluetoothMic(force = true)' in sbm
+      and 'if (on) {\n                    scoBlockedUntil = 0L' in sbm)
 pc = kt_fun(MAIN_KT, 'pauseEarphoneForCall')
 check('pauseEarphoneForCall — 통화 일시정지에서 유지하던 SCO 를 force 로 해제',
       'releaseBluetoothMic(force = true)' in pc)
@@ -217,7 +218,7 @@ check('acquireBluetoothMic — 토글 OFF·수동·자동 대화의 v235 기본(
 ic = kt_fun(MAIN_KT, 'isCallActiveNow')
 check('isCallActiveNow — ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep()) · 통화 아님 판정',
       'val ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep())' in ic
-      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept) return true' in ic)
+      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept && !ownStaleNoBt) return true' in ic)
 check('doSpeak / doSpeakStereo — earphoneMode && !earScoKeep() 일 때만 SCO 를 풀어 A2DP 스테레오로 (유지 중에는 풀지 않는다)',
       MAIN_KT.count('if (earphoneMode && !earScoKeep()) releaseBluetoothMic(force = true)     // v230: 읽어 줄 때는 SCO 를 풀어 A2DP 스테레오로') == 1
       and MAIN_KT.count('if (earphoneMode && !earScoKeep()) releaseBluetoothMic(force = true)     // v230: 스테레오 읽기도 SCO 를 풀어 A2DP 스테레오로') == 1)

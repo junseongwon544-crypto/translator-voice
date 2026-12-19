@@ -106,7 +106,8 @@ check('isCallActiveNow — 우리가 연 SCO 통신 모드는 통화가 아니�
       'val ownSco = btSessionActive && am != null && isBluetoothCommOpen(am)' in ic
       and 'val ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep())' in ic
       and 'if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE) return true' in ic
-      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept) return true' in ic
+      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept && !ownStaleNoBt) return true' in ic
+      and 'val ownStaleNoBt = btSessionActive && !bluetoothEnabled()' in ic
       and 'v241' in ic)
 acq = kt_fun(MAIN_KT, 'acquireBluetoothMic')
 gate = acq.find('if (earphoneMode && earphoneBtMicTest) {')
@@ -115,7 +116,7 @@ check('acquireBluetoothMic — scoBlockedUntil 필드 · scoBlockedNow() 면 SCO
       and 'private fun scoBlockedNow(): Boolean = scoBlockedUntil > SystemClock.uptimeMillis()' in MAIN_KT
       and gate >= 0 and acq.find('if (scoBlockedNow()) {') > gate
       and acq.find('if (scoBlockedNow()) {') < acq.find('am.setCommunicationDevice(dev)')
-      and 'if (on) scoBlockedUntil = 0L' in MAIN_KT)
+      and 'if (on) {\n                    scoBlockedUntil = 0L' in MAIN_KT)
 check('acquireBluetoothMic — SCO 장치를 먼저, 그다음 BLE_HEADSET (LE Audio 오선택 방지)',
       "val commDevs = am.availableCommunicationDevices" in acq
       and "commDevs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }" in acq
@@ -142,7 +143,7 @@ check('v239 브리지 유지 — earphoneBtMicTest 기본 false · setEarphoneBt
       '@Volatile private var earphoneBtMicTest = false' in MAIN_KT
       and 'fun setEarphoneBtMic(on: Boolean): Boolean {' in MAIN_KT
       and 'earphoneBtMicTest = on' in MAIN_KT and 'deepgramSpeech?.setEarphoneBtMicTest(on)' in MAIN_KT
-      and 'if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT
+      and 'if (!on) {\n                    /* v250 🎧 껐을 때' in MAIN_KT and 'ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }' in MAIN_KT
       and 'ds.setEarphoneBtMicTest(earphoneBtMicTest)' in MAIN_KT)
 
 # ======================================================================

@@ -163,9 +163,11 @@ check('MODEL = "nova-3"', 'const val MODEL = "nova-3"' in DG_TXT)
 SU = fun_src(DG_TXT, 'streamUrl')
 check('streamUrl(dgLang, endpointingMs) 가 있다', SU != '')
 for frag in ['model=$MODEL', 'language=$dgLang', 'encoding=linear16', 'sample_rate=$SAMPLE_RATE',
-             'channels=1', 'interim_results=true', 'punctuate=true', 'smart_format=true',
+             'channels=1', 'interim_results=true', 'punctuate=true', 'smart_format=$smartFormat',
              'endpointing=$ep', 'vad_events=true']:
     check('streamUrl 파라미터 %s' % frag, frag in SU)
+check('v250 smart_format — dgLang 이 ko 로 시작하면 false · 그 외 true (한국어 「구조」가 숫자로 바뀌던 것)',
+      'val smartFormat = if (dgLang.trim().lowercase().startsWith("ko")) "false" else "true"' in SU)
 check('endpointing 은 300~2000ms 로 자른다 (MIN_ENDPOINTING_MS/MAX_ENDPOINTING_MS)',
       'MIN_ENDPOINTING_MS = 300L' in DG_TXT and 'MAX_ENDPOINTING_MS = 2000L' in DG_TXT
       and 'coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)' in SU)
@@ -176,11 +178,11 @@ sr = int(re.search(r'SAMPLE_RATE = (\d+)', DG_TXT).group(1))
 model = re.search(r'const val MODEL = "([^"]+)"', DG_TXT).group(1)
 _ep = lambda ms: max(300, min(2000, ms))
 _py_url = ('wss://api.deepgram.com/v1/listen?model=%s&language=ko&encoding=linear16'
-           '&sample_rate=%d&channels=1&interim_results=true&punctuate=true&smart_format=true'
+           '&sample_rate=%d&channels=1&interim_results=true&punctuate=true&smart_format=false'
            '&endpointing=%d&vad_events=true' % (model, sr, _ep(700)))
-check('복제 URL — ko / 700ms', _py_url ==
+check('복제 URL — ko / 700ms (v250: 한국어 smart_format=false)', _py_url ==
       'wss://api.deepgram.com/v1/listen?model=nova-3&language=ko&encoding=linear16'
-      '&sample_rate=16000&channels=1&interim_results=true&punctuate=true&smart_format=true'
+      '&sample_rate=16000&channels=1&interim_results=true&punctuate=true&smart_format=false'
       '&endpointing=700&vad_events=true', _py_url[:70] + '…')
 check('endpointing clamp — 100→300 · 5000→2000 · 700→700',
       _ep(100) == 300 and _ep(5000) == 2000 and _ep(700) == 700)

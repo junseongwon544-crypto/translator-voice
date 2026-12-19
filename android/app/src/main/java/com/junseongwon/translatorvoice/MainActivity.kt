@@ -1268,6 +1268,11 @@ class MainActivity : Activity() {
         initTts()
         askMicIfNeeded()
 
+        /* v250 🎧 블루투스 상태 리시버 — onCreate 에서 등록하고 onDestroy 에서 해제한다.
+           예전에는 onResume/onPause 에서 등록·해제해, 이어폰 모드로 화면이 꺼진(onPause) 동안
+           블루투스를 껐다 켜면 아무 일도 일어나지 않았다 (SCO 라우팅·통화 오인 상태가 그대로 남음) */
+        registerBtReceiver()
+
         // 페이지는 TTS 가 준비된 뒤에 띄운다 (페이지가 canSpeak 을 한 번만 판단하기 때문)
         // 1.5초 안에 준비되지 않으면 그냥 띄운다.
         loadPageWhenReady()
@@ -1960,7 +1965,7 @@ class MainActivity : Activity() {
                 // 무시
             }
         }
-        unregisterBtReceiver()
+        /* v250 🎧 블루투스 리시버는 onDestroy 까지 유지한다 (이어폰 모드 화면 꺼짐 중에도 BT 껐다 켜기를 받는다) */
         if (!earphoneMode) {
             // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
             releaseBluetoothMic(force = true)
@@ -2799,7 +2804,26 @@ class MainActivity : Activity() {
         val filter = android.content.IntentFilter(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
         val r = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context?, intent: android.content.Intent?) {
-                if (intent?.action == android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED) emitBtState()
+                if (intent?.action != android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED) return
+                /* v250 🎧 블루투스 껐다 켜기 — 예전에는 아이콘(JS __onBtState)만 갱신해서,
+                   btSessionActive · WhisperSpeech.bluetoothMic · scoBlockedUntil · MODE_IN_COMMUNICATION ·
+                   DeepgramSpeech.earphoneBtMic 같은 SCO 상태가 그대로 남아 이어폰 모드·폰 마이크가
+                   앱을 다시 켤 때까지 막혔다. 상태가 바뀌면 네이티브 상태를 먼저 초기화하고 화면에 알린다 */
+                val st = try {
+                    intent.getIntExtra(android.bluetooth.BluetoothAdapter.EXTRA_STATE, -1)
+                } catch (t: Throwable) { -1 }
+                when (st) {
+                    android.bluetooth.BluetoothAdapter.STATE_TURNING_OFF,
+                    android.bluetooth.BluetoothAdapter.STATE_OFF -> {
+                        resetBluetoothAudioState("off", false)
+                        emit("btState", "on" to false)
+                    }
+                    android.bluetooth.BluetoothAdapter.STATE_ON -> {
+                        resetBluetoothAudioState("on", true)
+                        emit("btState", "on" to true)
+                    }
+                }
+                emitBtState()
             }
         }
         try {
@@ -2822,6 +2846,45 @@ class MainActivity : Activity() {
             // 무시
         }
         btReceiver = null
+    }
+
+    /**
+     * v250 🎧 블루투스 껐다 켜기 · 이어폰 연결 해제 · 토글 OFF — 이어폰(SCO) 라우팅에 남아 있는 상태를 모두 초기화한다.
+     *   · btSessionActive / WhisperSpeech.bluetoothMic / btColdStart / scoBlockedUntil(2분 폴백 타이머)
+     *   · DeepgramSpeech.earphoneBtMic 플래그
+     *   · AudioManager 통신 장치(clearCommunicationDevice) · stopBluetoothSco · MODE_NORMAL
+     *   · 통화 오인으로 걸린 earphonePausedByCall (실제 통화면 500ms 통화 감시가 곧바로 다시 잡는다)
+     *   · 화면에는 micSource none 을 보내고, 리시버가 이어서 btState(on/off) 를 보낸다 (JS 가 이어폰 루프를 다시 민다)
+     */
+    private fun resetBluetoothAudioState(reason: String, btOn: Boolean) {
+        try {
+            scoBlockedUntil = 0L
+            btColdStart = false
+            WhisperSpeech.bluetoothMic = false
+            btSessionActive = false
+            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (am != null) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.clearCommunicationDevice()
+                } catch (t: Throwable) { }
+                try {
+                    @Suppress("DEPRECATION")
+                    am.stopBluetoothSco()
+                } catch (t: Throwable) { }
+                try {
+                    @Suppress("DEPRECATION")
+                    am.isBluetoothScoOn = false
+                } catch (t: Throwable) { }
+                try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
+            }
+            earphonePausedByCall = false
+            earCallStableSince = 0L
+            try { emit("micSource", "src" to "none") } catch (t: Throwable) { }
+            Log.i(TAG, "v250 BT $reason → state reset (btOn=$btOn) btSessionActive=false bluetoothMic=false scoBlockedUntil=0 mode=NORMAL")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v250 BT state reset 실패: ${t.message}")
+        }
     }
 
     // =====================================================================
@@ -3371,6 +3434,9 @@ class MainActivity : Activity() {
             if (!enabled) {
                 // v135: 끄면 지금 걸려 있는 이어폰 통화 라우팅도 바로 풀어 기본 스피커·마이크로 돌린다
                 // v198: 이어폰 우선을 끄면 통화(VOICE_COMMUNICATION) 포커스도 함께 반납한다
+                // v250 🎧 다시 켰을 때 바로 쓸 수 있게 SCO 폴백 타이머·cold start 도 초기화
+                scoBlockedUntil = 0L
+                btColdStart = false
                 ui.post { abandonAudioFocus(); releaseBluetoothMic(force = true) }
                 return true
             }
@@ -4092,7 +4158,15 @@ class MainActivity : Activity() {
                 // v241: 🎧 이어폰 마이크로 듣기(테스트)가 켜져 있는 동안에는 듣던 SCO 라우팅을 끊지 않는다 (설정을 바꿀 때마다 듣기가 끊기던 문제)
                 if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 /* v247 🎧 이어폰 모드를 끄면 유지하던 SCO 세션도 반드시 푼다 (force) */
-                if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                /* v250 🎧 이어폰 모드를 끄면 남은 SCO 관련 플래그(2분 폴백 타이머·cold start)도 모두 초기화한다 —
+                   다시 켰을 때 앱을 재시작하지 않아도 이어폰 마이크가 바로 살아나게 */
+                if (!on) {
+                    scoBlockedUntil = 0L
+                    btColdStart = false
+                    earphonePausedByCall = false
+                    earCallStableSince = 0L
+                    ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
@@ -4165,11 +4239,28 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setEarphoneBtMic(on: Boolean): Boolean {
             return try {
+                val was = earphoneBtMicTest
                 earphoneBtMicTest = on
-                if (on) scoBlockedUntil = 0L          // v241: 다시 켜면 이어폰 마이크(SCO)부터 다시 시도
+                if (on) {
+                    scoBlockedUntil = 0L          // v241: 다시 켜면 이어폰 마이크(SCO)부터 다시 시도
+                    /* v250 🎧 OFF→ON 으로 다시 켰을 때 — 예전 SCO 라우팅에 남은 상태를 깨끗이 풀고
+                       다음 듣기 턴이 처음부터 새로 SCO 를 열게 한다 (켜져 있을 때 다시 불러도 끊지 않는다) */
+                    if (!was) {
+                        btColdStart = false
+                        btSessionActive = false
+                        WhisperSpeech.bluetoothMic = false
+                        try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                        ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                    }
+                }
                 try { deepgramSpeech?.setEarphoneBtMicTest(on) } catch (t: Throwable) { }
-                if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
-                Log.i(TAG, "setEarphoneBtMicTest on=$on")
+                if (!on) {
+                    /* v250 🎧 껐을 때 — 2분 폴백 타이머·cold start 표시도 함께 지워 다시 켰을 때 막히지 않게 */
+                    scoBlockedUntil = 0L
+                    btColdStart = false
+                    ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                }
+                Log.i(TAG, "setEarphoneBtMicTest on=$on (was=$was)")
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "setEarphoneBtMic 실패: ${t.message}")
@@ -4184,6 +4275,9 @@ class MainActivity : Activity() {
         fun setEarphoneBtOnly(on: Boolean): Boolean {
             return try {
                 earphoneBtOnly = on
+                /* v250 🎧 껐다 켜도 SCO 폴백 타이머(2분)·cold start 에 막히지 않게 함께 초기화한다 */
+                scoBlockedUntil = 0L
+                btColdStart = false
                 try { deepgramSpeech?.setEarphoneBtOnly(on) } catch (t: Throwable) { }
                 Log.i(TAG, "setEarphoneBtOnly on=$on")
                 true
@@ -6576,8 +6670,11 @@ class MainActivity : Activity() {
             val ownSco = btSessionActive && am != null && isBluetoothCommOpen(am)
             /* v247 🎧 통신 장치가 null 로 읽히는 기기에서도, 우리가 유지 중인 SCO(btSessionActive + bluetoothMic)는 통화가 아니다 */
             val ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep())
+            /* v250 🎧 블루투스가 꺼졌는데 우리 SCO 표시(btSessionActive)가 남아 있으면 그 통신 모드는 통화가 아니라 우리 잔재다
+               — 예전에는 earScoKeep()(블루투스 켜짐 조건)이 false 가 되어 통화로 오인 → pauseEarphoneForCall 로 이어폰 모드가 멈췄다 */
+            val ownStaleNoBt = btSessionActive && !bluetoothEnabled()
             if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE) return true
-            if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept) return true
+            if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept && !ownStaleNoBt) return true
         } catch (t: Throwable) { }
         // READ_PHONE_STATE 가 이미 허용된 기기에서만 TelephonyManager.callState 도 참고한다 (새로 요구하지 않는다)
         try {

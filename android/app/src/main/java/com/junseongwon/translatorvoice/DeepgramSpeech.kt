@@ -55,7 +55,7 @@ import kotlin.math.sqrt
  *
  *   · 연결: OkHttp WebSocket · Authorization: Token <key> · nova-3 · linear16 16kHz mono
  *     · interim_results=true → 중간 결과(!is_final)는 onPartial → 화면 srPartial 미리보기
- *     · punctuate=true · smart_format=true · endpointing=<대기속도> · vad_events=true
+ *     · punctuate=true · smart_format=<ko면 false 그 외 true> · endpointing=<대기속도> · vad_events=true
  *   · 최종 발화(speech_final / Finalize 뒤 is_final) → onResult → 화면 srFinal
  *   · 연결 실패·타임아웃·인증 오류 → onError → MainActivity 가 조용히 구글 인식기로 폴백
  *   · 녹음 라우팅·무음 판정은 v201 와 같은 규칙:
@@ -357,14 +357,18 @@ class DeepgramSpeech(private val context: Context) {
         /**
          * v204: 실시간 스트리밍 WebSocket 주소를 만든다.
          *   model=nova-3 · language=.. · encoding=linear16 · sample_rate=16000 · channels=1
-         *   interim_results=true · punctuate=true · smart_format=true · endpointing=<ms> · vad_events=true
+         *   interim_results=true · punctuate=true · smart_format=<ko면 false, 그 외 true> · endpointing=<ms> · vad_events=true
          *   endpointing 은 화면 대기속도(ms)를 300~2000ms 안으로 맞춘다 (Deepgram 범위 10~5000ms).
+         *   v250 🐛 한국어는 smart_format 을 끈다 — smart_format=true 가 한국어 낱말 「구조」(구조기술자)을
+         *     큰 숫자 10000000000000 로 바꿔 버렸다 (준 제보 2026-12-20 02:26: "건축가구 10000000000000 기술사").
+         *     구두점(punctuate)은 그대로 켠다. 다른 언어는 smart_format=true 그대로.
          */
         fun streamUrl(dgLang: String, endpointingMs: Long): String {
             val ep = endpointingMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
+            val smartFormat = if (dgLang.trim().lowercase().startsWith("ko")) "false" else "true"
             return "$WS_ENDPOINT?model=$MODEL&language=$dgLang&encoding=linear16" +
                 "&sample_rate=$SAMPLE_RATE&channels=1&interim_results=true" +
-                "&punctuate=true&smart_format=true&endpointing=$ep&vad_events=true"
+                "&punctuate=true&smart_format=$smartFormat&endpointing=$ep&vad_events=true"
         }
 
         /**

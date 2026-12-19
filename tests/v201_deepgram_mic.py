@@ -244,7 +244,8 @@ check('MODE_NORMAL · adjustVolume · setSpeakerphoneOn 없음',
       all(k not in DG_TXT for k in ['adjustStreamVolume', 'setSpeakerphoneOn', 'AudioManager.MODE_NORMAL']))
 check('nova-3 엔드포인트 (model=nova-3)', 'model=nova-3' in DG_TXT)
 check('api.deepgram.com/v1/listen (wss 스트리밍)', 'wss://api.deepgram.com/v1/listen' in DG_TXT)
-check('smart_format=true · punctuate=true', 'smart_format=true' in DG_TXT and 'punctuate=true' in DG_TXT)
+check('smart_format=$smartFormat(ko false) · punctuate=true', 'smart_format=$smartFormat' in DG_TXT and 'punctuate=true' in DG_TXT
+      and 'startsWith("ko")) "false" else "true"' in DG_TXT)
 check('Authorization: Token <key>', '"Authorization", "Token ${s.apiKey}"' in DG_TXT)
 check('OkHttp WebSocket (WebSocketListener · newWebSocket)',
       'WebSocketListener' in DG_TXT and 'newWebSocket(' in DG_TXT and 'import okhttp3.WebSocket' in DG_TXT)
