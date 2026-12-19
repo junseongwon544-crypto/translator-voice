@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.60 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.61 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -103,13 +103,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 260', vc is not None and int(vc.group(1)) == 260, vc.group(1) if vc else '')
-check('gradle versionName 1.0.60', vn is not None and vn.group(1) == '1.0.60', vn.group(1) if vn else '')
-check('푸터 1.0.60', '<div class="footver">June bee Version 1.0.60</div>' in html)
-check('여행비서 버전 표기 1.0.60', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.60<', html) is not None)
-check('appVersion 7개 국어 = 1.0.60 · 1.0.60 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.60'[^}]*es:'June bee Version 1\.0\.60'\}", html) is not None
-      and html.count('1.0.60') == 9, str(html.count('1.0.60')))
+check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
+check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
+check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
+check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
+check('appVersion 7개 국어 = 1.0.61 · 1.0.61 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.61'[^}]*es:'June bee Version 1\.0\.61'\}", html) is not None
+      and html.count('1.0.61') == 9, str(html.count('1.0.61')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -259,10 +259,11 @@ check('일정 칩 5개(당일치기·1박2일·2박3일·3박4일·4박5일) · 
       all(k in CO for k in ['c229DurDay', 'c229Dur1n2d', 'c229Dur2n3d', 'c229Dur3n4d', 'c229Dur4n5d',
                             'c229StyHeal', 'c229StyFood', 'c229StyShop', 'c229StyLand', 'c229StyNight', 'c229StyFamily', 'c229StyRain'])
       and "data-v229-dur=" in func_src(html, 'v215HtmlCourse') and "data-v229-sty=" in func_src(html, 'v215HtmlCourse'))
-check('v215HtmlCourse — 입력칸(#v229CourseIn) · 🎤 음성 입력(v229CourseVoice) · 🗺️ 코스 짜기(v229CourseGo) · 추가 요청(#v229CourseMod)/다시 짜기(v229CourseRevise)',
-      'id="v229CourseIn"' in func_src(html, 'v215HtmlCourse') and 'data-v215-act="v229CourseVoice"' in func_src(html, 'v215HtmlCourse')
-      and 'data-v215-act="v229CourseGo"' in func_src(html, 'v215HtmlCourse') and 'id="v229CourseMod"' in func_src(html, 'v215HtmlCourse')
-      and 'data-v215-act="v229CourseRevise"' in func_src(html, 'v215HtmlCourse') and 'id="v229CourseClear"' not in func_src(html, 'v215HtmlCourse'))
+HC = func_src(html, 'v215HtmlCourse')
+check('v215HtmlCourse (v261) — 입력칸(#v229CourseIn) · 🎤 음성(v229CourseVoice) · 🗺️ 코스 짜기(v229CourseGo)만 · 안내 문단/결과/추가요청/지우기 없음 · 📚 저장한 코스 버튼',
+      'id="v229CourseIn"' in HC and 'data-v215-act="v229CourseVoice"' in HC and 'data-v215-act="v229CourseGo"' in HC
+      and 'c229Intro' not in HC and 'v229CourseResultHtml(cur)' not in HC and 'id="v229CourseMod"' not in HC
+      and 'data-v215-act="v229CourseRevise"' not in HC and 'id="v229CourseClear"' not in HC and 'id="v261SavedBtn"' in HC)
 check('저장 키 jb229_course_v1 · localStorage 저장/불러오기 · v229CourseLoad 는 v229CourseGet',
       "var V229_COURSE_KEY = 'jb229_course_v1';" in CO and 'localStorage.setItem(V229_COURSE_KEY' in CO
       and 'localStorage.getItem(V229_COURSE_KEY)' in CO)
@@ -273,8 +274,9 @@ check('프롬프트 — 5슬롯(morning·lunch·afternoon·dinner·night) · 점
 check('프롬프트 — 저장된 항공편(v179Tickets)·일자별 숙소(v169MetaGet)·도시(v218PlaceName) 자동 포함 · 추가 요청(Revision request) 포함',
       'v179Tickets()' in func_src(html, 'v229CourseCtxLines') and 'v169MetaGet()' in func_src(html, 'v229CourseCtxLines')
       and 'v218PlaceName()' in func_src(html, 'v229CourseDest') and 'Revision request' in prompt and 'Previous itinerary JSON' in prompt)
-check('생성 호출 — callAiProvider(prompt, null, { maxTokens: 4096 }) · 실패/무료체험 만료 안내',
-      'callAiProvider(prompt, null, { maxTokens: 4096 })' in func_src(html, 'v229CourseGo')
+check('생성 호출 — callAiProvider(prompt, null, { maxTokens: 8192 }) · v218GeminiGround(prompt, ownKey, 8192) (v261) · 실패/무료체험 만료 안내',
+      'callAiProvider(prompt, null, { maxTokens: 8192 })' in func_src(html, 'v229CourseGo')
+      and 'v218GeminiGround(prompt, ownKey, 8192)' in func_src(html, 'v229CourseGo')
       and 'ai_trial_expired' in func_src(html, 'v229CourseGo') and "c229NoAi" in func_src(html, 'v229CourseGo'))
 check('파서 — 슬롯 정렬(morning→lunch→afternoon→dinner→night) · options 2~3곳 · meal 은 name 없어도 options 로 유효',
       'function v229ParseCourse(ans){' in html and 'function v229SlotKey(s){' in html
@@ -469,7 +471,17 @@ flush(ctx)
 S2 = r'''
 var __out = {};
 __out.busyAfter = window.jb215.v229.courseBusy();
-var c2 = __els['v215ToolScroll'].innerHTML;
+/* v261: 결과 화면 없이 바로 책자(#v256BookOverlay) — 1일차 책자 페이지 */
+__out.bookOpen = __els['v256BookOverlay'].hidden === false;
+var bp = __els['v256BookPage'].innerHTML || '';
+__out.bookDay1 = bp.indexOf('올드시티') >= 0 && bp.indexOf('왓 아룬') >= 0 && bp.indexOf('탐나하우스') >= 0 && bp.indexOf('왓 포') >= 0
+  && bp.indexOf('쭐라롱껀 대학교 야시장') >= 0 && bp.indexOf('아시아티크') >= 0 && bp.indexOf('12:00~13:30') >= 0
+  && bp.indexOf('🍜 점심 맛집') >= 0 && bp.indexOf('🍽️ 저녁 맛집') >= 0 && bp.indexOf('🌅 오전') >= 0
+  && bp.indexOf('☀️ 오후') >= 0 && bp.indexOf('🌙 밤') >= 0 && bp.indexOf('⏰ 12:00~13:30') >= 0;
+var toolH = __els['v215ToolScroll'].innerHTML || '';
+__out.toolInputOnly = toolH.indexOf('id="v229CourseIn"') >= 0 && toolH.indexOf('v229CourseConfirm') < 0 && toolH.indexOf('v229CourseRevise') < 0;
+/* v229 결과 빌더는 그대로 (v256 책자 기능이 얹혀 있음) */
+var c2 = v229CourseResultHtml(v229CourseGet());
 __out.courseResult = c2.indexOf('방콕 힐링 여행') >= 0 && c2.indexOf('왓 아룬') >= 0 && c2.indexOf('탐나하우스') >= 0 && c2.indexOf('Jay Fai') >= 0
   && c2.indexOf('12:00~13:30') >= 0 && c2.indexOf('🍜 점심 맛집') >= 0 && c2.indexOf('🍽️ 저녁 맛집') >= 0 && c2.indexOf('똠얌꿍') >= 0
   && c2.indexOf('🌅 오전') >= 0 && c2.indexOf('☀️ 오후') >= 0 && c2.indexOf('🌙 밤') >= 0 && c2.indexOf('⏰ 12:00~13:30') >= 0;
@@ -480,7 +492,7 @@ __out.mealOptBtns = (c2.split('data-v215-act="v229Taxi"').length - 1);
 __out.savedLS = (__store['jb229_course_v1'] || '').length;
 __out.courseId = window.jb215.v229.courseData().title;
 __out.confirmRet = window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? 'v229CourseConfirm' : null; } } });
-var c3 = __els['v215ToolScroll'].innerHTML;
+var c3 = v229CourseResultHtml(v229CourseGet());
 __out.afterConfirm = c3.indexOf('data-v215-act="v229Taxi"') >= 0 && c3.indexOf('travelmode=transit') >= 0 && c3.indexOf('확정된 코스') >= 0;
 __out.taxiCount = c3.split('data-v215-act="v229Taxi"').length - 1;
 __out.transitCount = c3.split('travelmode=transit').length - 1;
@@ -506,7 +518,9 @@ check('quickjs: 📦 택배 앱 — GPS(JP) 기본 → Yamato·Sagawa·Japan Pos
 check('quickjs: 🛋️ 공항 라운지 — 무료 카드 꿀팁 · 출발 2~3일 전 체크 · 앱 3종(더 라운지·Priority Pass·클룩) · LoungeKey/DragonPass', o.get('lounge') is True)
 check('quickjs: 🗺️ 코스 뷰 — 입력칸·일정/스타일 칩·음성 입력 · 저장된 항공편(LJ001)·숙소(시암 호텔) 자동 표시', o.get('course0') is True)
 check('quickjs: 칩 선택(3박4일·힐링·마사지·맛집·야시장) → 완성 멘트 "BKK 3박 4일, 힐링·마사지, 맛집·야시장 위주로 …" 자동 입력 · 선택 칩 on', o.get('composedInHtml') is True and o.get('durOn') is True and o.get('styOn') is True and (o.get('composed') or '').startswith('방콕 3박 4일, 힐링·마사지, 맛집·야시장 위주로'), str(o.get('composed'))[:60])
-check('quickjs: 코스 짜기 → 1일차 카드 · 5슬롯(오전·점심 맛집·오후·저녁 맛집·밤) · 점심·저녁 맛집 2곳씩 옵션(대표 메뉴·팁·시각 12:00~13:30)', o.get('courseResult') is True and o.get('courseId') == '방콕 힐링 여행', str(o.get('courseId')))
+check('quickjs(v261): 코스 짜기 → 결과 화면 없이 바로 📖 책자 열림 — 1일차 5슬롯(오전·점심 맛집·오후·저녁 맛집·밤) · 시각 12:00~13:30 · 입력 화면은 입력칸만',
+      o.get('bookOpen') is True and o.get('bookDay1') is True and o.get('toolInputOnly') is True, str((o.get('bookOpen'), o.get('bookDay1'), o.get('toolInputOnly'))))
+check('quickjs: v229 결과 빌더 — 1일차 카드 · 5슬롯 · 점심·저녁 맛집 옵션(대표 메뉴·팁) · 제목', o.get('courseResult') is True and o.get('courseId') == '방콕 힐링 여행', str(o.get('courseId')))
 check('quickjs: 하루 전체 동선 — 다중 경유지 URL(origin·destination·waypoints) · 확정 전에는 이동 바 5 + 점심·저녁 옵션 4 + 숙소 복귀 1 = 🚕 택시 10개', o.get('dayMap') is True and o.get('beforeConfirm') is True and o.get('mealOptBtns') == 10, '%s %s' % (o.get('dayMap'), o.get('mealOptBtns')))
 check('quickjs: localStorage jb229_course_v1 저장', (o.get('savedLS') or 0) > 100 and (o.get('lsObj') or {}).get('title') == '방콕 힐링 여행', str(o.get('savedLS')))
 check('quickjs: ✅ 확정 → 확정 배지 · 장소마다 🚕 택시 · 🚇 대중교통(travelmode=transit) · 🗺️ 지도 (v231 이동 바·복귀 포함 택시 13개, 대중교통 13개)',
@@ -539,8 +553,10 @@ o3 = json.loads(ctx.eval(S3))
 flush(ctx)
 S3b = r'''
 var __out = {};
-var c4 = __els['v215ToolScroll'].innerHTML;
+var c4 = v229CourseResultHtml(v229CourseGet());
 __out.revised = c4.indexOf('방콕 비 오는 날') >= 0 && c4.indexOf('시암 파라곤') >= 0 && c4.indexOf('Baan Ice') >= 0;
+var bp4 = __els['v256BookPage'].innerHTML || '';
+__out.revisedBook = bp4.indexOf('시암 파라곤') >= 0 && bp4.indexOf('Baan Ice') >= 0;
 __out.confirmReset = c4.indexOf('v229CourseConfirm') >= 0 && c4.indexOf('확정된 코스') < 0;
 /* 파서 단위 */
 var P = window.jb215.v229;
@@ -566,7 +582,7 @@ JSON.stringify(__out);
 '''
 o4 = json.loads(ctx.eval(S3b))
 o.update(o4)
-check('quickjs: 🔁 추가 요청 다시 짜기 → 이전 코스 + 요청 반영한 새 코스로 교체 · 확정 해제', o3.get('rev') is True and o.get('revised') is True and o.get('confirmReset') is True)
+check('quickjs: 🔁 추가 요청 다시 짜기 → 이전 코스 + 요청 반영한 새 코스로 교체 · 확정 해제 · 책자에도 새 코스', o3.get('rev') is True and o.get('revised') is True and o.get('confirmReset') is True and o.get('revisedBook') is True)
 check('quickjs: 파서 — 슬롯 순서 정렬(morning→lunch→dinner) · lunch 옵션 3곳 · JSON 아님 null', o.get('parsedOrder') == 'morning,lunch,dinner' and o.get('parsedOpts') == 3 and o.get('parsedBad') is None, str(o.get('parsedOrder')) + ' raw=' + str(o.get('parsedRaw'))[:80])
 check('quickjs: 지도 URL — search?api=1&query= · 대중교통 URL — dir + origin + destination + travelmode=transit · 하루 동선 — v231 저장 숙소가 origin·destination, 장소 A·B·C 가 waypoints',
       str(o.get('mapUrl') or '').startswith('https://www.google.com/maps/search/?api=1&query=')

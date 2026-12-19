@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.60 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.61 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -114,13 +114,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 260', vc is not None and int(vc.group(1)) == 260, vc.group(1) if vc else '')
-check('gradle versionName 1.0.60', vn is not None and vn.group(1) == '1.0.60', vn.group(1) if vn else '')
-check('푸터 1.0.60', '<div class="footver">June bee Version 1.0.60</div>' in html)
-check('여행비서 버전 표기 1.0.60', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.60<', html) is not None)
-check('appVersion 7개 국어 = 1.0.60 · 1.0.60 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.60'[^}]*es:'June bee Version 1\.0\.60'\}", html) is not None
-      and html.count('1.0.60') == 9, str(html.count('1.0.60')))
+check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
+check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
+check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
+check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
+check('appVersion 7개 국어 = 1.0.61 · 1.0.61 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.61'[^}]*es:'June bee Version 1\.0\.61'\}", html) is not None
+      and html.count('1.0.61') == 9, str(html.count('1.0.61')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -298,12 +298,12 @@ check('프롬프트 규칙 — 저장된 숙소 기준(ALWAYS use this saved lod
       and 'rating' in RULE and 'Never invent a rating' in RULE)
 check('프롬프트 — 선택된 출발·복귀 시각 + 페이스 단어가 그대로 들어간다',
       'v229CourseStart' in RULE and 'v229CourseEnd' in RULE and 'c229PacePackedWord' in RULE)
-check('파서 — distKm · returnKm · rating 파싱 (장소·맛집 옵션) · saved',
-      'distKm:v229NumOrNull' in func_src(html, 'v229ParseCourse') and 'returnKm:v229NumOrNull' in func_src(html, 'v229ParseCourse')
-      and 'rating:v229RatingText' in func_src(html, 'v229ParseCourse') and 'saved:!!d.saved' in func_src(html, 'v229ParseCourse'))
+check('파서 — distKm · returnKm · rating 파싱 (장소·맛집 옵션) · saved (v261: v229ParseCourseFromJson)',
+      'distKm:v229NumOrNull' in func_src(html, 'v229ParseCourseFromJson') and 'returnKm:v229NumOrNull' in func_src(html, 'v229ParseCourseFromJson')
+      and 'rating:v229RatingText' in func_src(html, 'v229ParseCourseFromJson') and 'saved:!!d.saved' in func_src(html, 'v229ParseCourseFromJson'))
 check('v230CourseGo — 내 Gemini 키 있으면 v218GeminiGround 그라운딩으로 실제 구글 평점 우선 반영',
       'v218GeminiGround' in func_src(html, 'v229CourseGo') and 'v218OwnGeminiKey' in func_src(html, 'v229CourseGo')
-      and 'callAiProvider(prompt, null, { maxTokens: 4096 })' in func_src(html, 'v229CourseGo'))
+      and 'callAiProvider(prompt, null, { maxTokens: 8192 })' in func_src(html, 'v229CourseGo'))
 check('카드 제목 옆 ⭐ 4.x 배지(별점 있을 때만) + ⭐ 구글 리뷰 링크 (v229RatingHtml·v229GoogleReviewUrl·c229ReviewBtn)',
       'function v229RatingHtml(v)' in CO and 'if(!r) return' in func_src(html, 'v229RatingHtml')
       and "class=\"v229rate\">⭐ '" in func_src(html, 'v229RatingHtml') and 'function v229GoogleReviewUrl(' in CO
@@ -670,7 +670,12 @@ flush(ctx2)
 CS2 = r'''
 var __out = {};
 __out.busy = window.jb215.v229.courseBusy();
-var c = __els['v215ToolScroll'].innerHTML;
+__out.bookShown = __els['v256BookOverlay'].hidden === false;
+var bp = __els['v256BookPage'].innerHTML || '';
+__out.bookDay1 = bp.indexOf('왓 아룬') >= 0 && bp.indexOf('왓 루앙') < 0 && bp.indexOf('탐나하우스') >= 0 && bp.indexOf('v261sketchCard') >= 0;
+var toolNow = __els['v215ToolScroll'].innerHTML || '';
+__out.toolInputOnly = toolNow.indexOf('id="v229CourseIn"') >= 0 && toolNow.indexOf('v229CourseConfirm') < 0 && toolNow.indexOf('v229CourseResultHtml') < 0;
+var c = v229CourseResultHtml(v229CourseGet());
 __out.title = c.indexOf('방콕 힐링 여행') >= 0;
 __out.rail = c.indexOf('class="v229cols"') >= 0 && c.indexOf('class="v229rail"') >= 0 && c.indexOf('data-v229-day="0"') >= 0 && c.indexOf('data-v229-day="1"') >= 0;
 __out.railOn = c.indexOf('class="v229railtab on" role="tab" aria-selected="true" data-v229-day="0"') >= 0;
@@ -691,7 +696,7 @@ __out.saveBtn = c.indexOf('data-v215-act="v229CourseSaveDay"') >= 0 && c.indexOf
 __out.redoBtn = c.indexOf('data-v215-act="v229CourseRedoDay"') >= 0;
 /* --- 일차 레일: 2일차 선택 --- */
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v229-day' ? '1' : null; } } });
-var c2 = __els['v215ToolScroll'].innerHTML;
+var c2 = v229CourseResultHtml(v229CourseGet());
 var c2d = c2.slice(c2.indexOf('id="v229DayCard"'));
 __out.day2Only = c2d.indexOf('왓 루앙') >= 0 && c2d.indexOf('왓 아룬') < 0 && c2.indexOf('data-v229-day="1"') >= 0
   && c2.indexOf('v256BookBtn') >= 0 && c2.indexOf('v256NextBanner') >= 0;
@@ -699,7 +704,7 @@ __out.day2ret = c2.indexOf('🏨 시암 호텔 복귀 · 예상 도착 21:30') >
 __out.day2sum = c2.indexOf('📊 오늘 약 10.1 km · 09:30 ~ 21:30 · 12시간') >= 0 && c2.indexOf('🧳 전체 여행 총 이동 약 25.4 km') >= 0;
 /* --- 2일차 저장 → 레일 ✓ · 버튼 문구 변경 · localStorage --- */
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? 'v229CourseSaveDay' : null; } } });
-var c3 = __els['v215ToolScroll'].innerHTML;
+var c3 = v229CourseResultHtml(v229CourseGet());
 __out.savedUI = c3.indexOf('class="v229railchk"') >= 0 && c3.indexOf('✓ 2일차 저장됨 · 해제') >= 0;
 __out.lsSaved = JSON.parse(__store['jb229_course_v1'] || '{}').days[1].saved === true;
 /* 저장된 2일차는 다시 짜기 잠금 */
@@ -724,7 +729,9 @@ check('quickjs: 자동 멘트 — 저장 숙소 도시 방콕 + 여유롭게 + 0
       and '알차게' in (co.get('comp2') or '') and co.get('paceNow') == 'packed'
       and '08:00에 숙소에서 출발해 20:00까지' in (co.get('comp3') or '') and co.get('timeNow') == ['08:00', '20:00'],
       str((co.get('comp1') or '')[:60]))
-check('quickjs: 코스 생성 → 왼쪽 세로 일차 레일(2탭·1일차 선택) + 오른쪽에 1일차만 · 2일차 장소 없음',
+check('quickjs: 코스 생성 → 결과 화면 없이 바로 📖 책자(1일차: 왓 아룬·탐나하우스·손그림) · 입력 화면은 입력칸만 (v261)',
+      co.get('bookShown') is True and co.get('bookDay1') is True and co.get('toolInputOnly') is True, str(co.get('bookShown')) + '/' + str(co.get('bookDay1')))
+check('quickjs: v229 결과 빌더(레일) — 왼쪽 세로 일차 레일(2탭·1일차 선택) + 오른쪽에 1일차만 · 2일차 장소 없음',
       co.get('title') is True and co.get('rail') is True and co.get('railOn') is True and co.get('onlyDay1') is True)
 check('quickjs: 이동 바 km — 숙소→첫 장소 4.5 km · 오전→점심 1.2 km · 🚕 택시 부르기 · 🚇 대중교통',
       co.get('moveBar') is True and co.get('taxiGo') is True and co.get('transit') is True)
@@ -751,12 +758,12 @@ window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v229-del' ? '1:2' : null; } } });
 var d2 = JSON.parse(__store['jb229_course_v1'] || '{}').days[1];
 __out.afterDel = d2.stops.length === 4 && d2.stops[2].name === '짐 톰슨 하우스' ? true : (d2.stops.length === 4 && d2.stops[2].slot === 'dinner');
-var c4 = __els['v215ToolScroll'].innerHTML;
+var c4 = v229CourseResultHtml(v229CourseGet());
 /* 삭제로 2일차 거리 1.8+0.9+1.3+2.8+1.1 = 7.9 km, 전체 = 15.3 + 7.9 = 23.2 km */
 __out.sumAfterDel = c4.indexOf('📊 오늘 약 7.9 km') >= 0 && c4.indexOf('🧳 전체 여행 총 이동 약 23.2 km') >= 0;
 /* ➕ 추가: 접이식 열기 → 이름 입력 + 오전 선택 → 추가 */
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? 'v229CourseAddToggle' : null; } } });
-var c5 = __els['v215ToolScroll'].innerHTML;
+var c5 = v229CourseResultHtml(v229CourseGet());
 __out.addOpen = c5.indexOf('id="v229CourseAddName"') >= 0 && c5.indexOf('id="v229CourseAddSlot"') >= 0 && c5.indexOf('data-v215-act="v229CourseAddConfirm"') >= 0;
 __el('v229CourseAddName').value = '방콕 국립 박물관';
 __el('v229CourseAddSlot').value = 'afternoon';
@@ -764,7 +771,7 @@ window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data
 var d2b = JSON.parse(__store['jb229_course_v1'] || '{}').days[1];
 __out.added = d2b.stops.length === 5 && d2b.stops.some(function(s){ return s.name === '방콕 국립 박물관' && s.slot === 'afternoon'; });
 __out.addToast = __toasts.indexOf('➕ 장소를 추가했어요 · 방콕 국립 박물관') >= 0;
-var c6 = __els['v215ToolScroll'].innerHTML;
+var c6 = v229CourseResultHtml(v229CourseGet());
 __out.addedUi = c6.indexOf('방콕 국립 박물관') >= 0;
 __out.sumAfterAdd = c6.indexOf('📊 오늘 약 7.9 km') >= 0;
 /* 저장 안 된 2일차만 다시 짜기 → AI 호출로 2일차만 교체, 1일차 보존 */
@@ -789,7 +796,7 @@ var __out = {};
 var cur = JSON.parse(__store['jb229_course_v1'] || '{}');
 __out.redoDay2 = cur.days && cur.days[1] && cur.days[1].title === '새 2일차' && cur.days[1].stops[0].name === '새 아침 장소';
 __out.keepDay1 = cur.days && cur.days[0] && cur.days[0].stops[0].name === '왓 아룬' && cur.days[0].title === '올드시티';
-__out.redoSum = __els['v215ToolScroll'].innerHTML.indexOf('📊 오늘 약 11 km') >= 0;
+__out.redoSum = v229CourseResultHtml(v229CourseGet()).indexOf('📊 오늘 약 11 km') >= 0;
 /* 저장된 1일차 보존 확인: 1일차 저장 후 전체 다시 짜기 */
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v229-day' ? '0' : null; } } });
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? 'v229CourseSaveDay' : null; } } });

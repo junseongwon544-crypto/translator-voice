@@ -6,7 +6,7 @@
  B) 🔇 번역 소리(TTS) 읽는 중에는 새 말을 듣지 않는다 (v256EarBusy)
  C) 🎚️ 이어폰 고정값 — 📱 폰 마이크(기존 값 1.8x · -42dB · 1300ms) / 👖 주머니 모드(SCO 고정 1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기) · 테스트 UI 제거
  D) 🐛 「최근 오류 로그 복사」에 오류 코드 — jbTraceJs('yt:error E1 …') · ear:sco-route S1 등
- E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.60) · 본문 getLastCrash)
+ E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.61) · 본문 getLastCrash)
  F) 🧹 헤더 정리 — 「💎 Pro」 · 둘째 줄 3버튼 → 헤더 줄 작은 아이콘 3개 · 🚕 택시 PRO 배지 제거
  G) 🎧 이어폰 모드 버튼 켜짐/꺼짐 구분 — 초록+흰 글씨 · 「켜짐」/「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치
  H) 🏷️ 아이콘 이름표 — 「사진 찍어 번역」/「앨범에서 번역」 · 오른쪽 › 탭 「AI 대화」 세로 이름표
@@ -135,12 +135,12 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 260', vc is not None and int(vc.group(1)) == 260, vc.group(1) if vc else '')
-check('gradle versionName 1.0.60', vn is not None and vn.group(1) == '1.0.60', vn.group(1) if vn else '')
-check('푸터 1.0.60', '<div class="footver">June bee Version 1.0.60</div>' in html)
-check('여행비서 버전 표기 1.0.60', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.60<', html) is not None)
-check('appVersion 7개 국어 = 1.0.60 · 1.0.60 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
-      len(re.findall(r"appVersion:\{[^}]*1\.0\.60[^}]*\}", html)) >= 1 and html.count('1.0.60') == 9, html.count('1.0.60'))
+check('gradle versionCode 261', vc is not None and int(vc.group(1)) == 261, vc.group(1) if vc else '')
+check('gradle versionName 1.0.61', vn is not None and vn.group(1) == '1.0.61', vn.group(1) if vn else '')
+check('푸터 1.0.61', '<div class="footver">June bee Version 1.0.61</div>' in html)
+check('여행비서 버전 표기 1.0.61', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.61<', html) is not None)
+check('appVersion 7개 국어 = 1.0.61 · 1.0.61 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
+      len(re.findall(r"appVersion:\{[^}]*1\.0\.61[^}]*\}", html)) >= 1 and html.count('1.0.61') == 9, html.count('1.0.61'))
 check('v256 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v255 카드보다 앞 (v258 카드가 그 위에 붙는다)',
       html.count('✨ June bee v256 ') == 7
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') < html.find('✨ June bee v256 ')
@@ -161,9 +161,10 @@ check('assets/index.html 과 바이트 동일', os.path.exists(ASSETS) and open(
 print('\n[② A) 📖 AI 여행 코스 책자 보기 · 수정 · 다음 코스]')
 # ======================================================================
 book = cut('<div id="v256BookOverlay" hidden>', '<!-- ==== v221 🎧 이어폰 모드 PRO 설정 시트', html)
-check('#v256BookOverlay 책자 — #v256BookTop(#v256BookTitle · #v256BookClose) · #v256BookNext(다음 코스 배너) · #v256BookPage · #v256BookHint · #v256BookNav(#v256BookPrev · #v256BookDayInd · #v256BookNextDay)',
-      all(x in book for x in ['id="v256BookOverlay"', 'id="v256BookTitle"', 'id="v256BookClose"', 'id="v256BookNext"', 'id="v256BookPage"', 'id="v256BookHint"',
-                               'id="v256BookNav"', 'id="v256BookPrev"', 'id="v256BookDayInd"', 'id="v256BookNextDay"']))
+check('#v256BookOverlay 책자 — #v256BookTop(#v256BookTitle · #v261BookSave · #v256BookClose) · #v256BookPage · #v256BookHint · #v256BookNav(#v256BookPrev · #v256BookDayInd · #v256BookNextDay) (v261: 다음 코스 배너 줄 삭제)',
+      all(x in book for x in ['id="v256BookOverlay"', 'id="v256BookTitle"', 'id="v261BookSave"', 'id="v256BookClose"', 'id="v256BookPage"', 'id="v256BookHint"',
+                               'id="v256BookNav"', 'id="v256BookPrev"', 'id="v256BookDayInd"', 'id="v256BookNextDay"'])
+      and 'id="v256BookNext"' not in book)
 check('#v256EditSheet 수정 시트 — #v256EdTitle · #v256EdName · #v256EdTime · #v256EdDesc · #v256EdUp · #v256EdDown · #v256EdDel · #v256EdSave · #v256EdCancel',
       all(x in book for x in ['id="v256EditSheet"', 'id="v256EdTitle"', 'id="v256EdName"', 'id="v256EdTime"', 'id="v256EdDesc"',
                                'id="v256EdUp"', 'id="v256EdDown"', 'id="v256EdDel"', 'id="v256EdSave"', 'id="v256EdCancel"']))
@@ -295,7 +296,7 @@ check('#v256ErrMailBtn — 「🐛 최근 오류 로그 복사」 바로 아래 
 check('i18n v256ErrMailBtn · Opened · Fail · Subject 7개 국어 (비한국어 한글 0) · Subject 에 {ver}',
       all(i18n_has(k)[0] for k in ['v256ErrMailBtn', 'v256ErrMailOpened', 'v256ErrMailFail', 'v256ErrMailSubject'])
       and "{ver}" in re.search(r"v256ErrMailSubject:\{([^\n]*)\}", html).group(1))
-check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.60)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
+check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.61)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
       'v256ErrMailSubject' in html and "v215T('appVersion')" in func_src(html, 'v256ErrMailSubject')
       and "'June bee 오류 로그 (v' + ver + ')'" in func_src(html, 'v256ErrMailSubject')
       and 'AND.getLastCrash()' in func_src(html, 'v256ErrMailBody')
@@ -728,7 +729,7 @@ __toasts.length = 0; __mailCalls.length = 0; __crashText = '';
 __o.s0 = window.jb256ErrMail.send();
 __o.t0 = __toasts[__toasts.length - 1];
 __o.n0 = __mailCalls.length;
-__crashText = 'June bee 1.0.60\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
+__crashText = 'June bee 1.0.61\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
 __o.s1 = window.jb256ErrMail.send();
 __o.m1 = __mailCalls[0];
 __o.t1 = __toasts[__toasts.length - 1];
@@ -738,9 +739,9 @@ __o.t2 = __toasts[__toasts.length - 1];
 window.__mailOk = true;
 JSON.stringify(__o);
 ''')
-check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.60)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
+check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.61)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
       q8.get('s0') is False and q8.get('n0') == 0 and '저장된 오류 없음' in (q8.get('t0') or '')
-      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.60)'
+      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.61)'
       and 'yt:error E1' in (q8.get('m1', {}).get('b') or '') and '메일' in (q8.get('t1') or '')
       and q8.get('s2') is False and '메일' in (q8.get('t2') or ''), str(q8)[:300])
 
