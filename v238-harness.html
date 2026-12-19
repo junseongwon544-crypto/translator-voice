@@ -25,6 +25,12 @@
         w.localStorage.removeItem('jb238_pretrip_v1');
         w.v238PaintBanner();
       };
+      h.newTrial = function(){
+        try{ w.localStorage.setItem('june_bee_trial_start_ms', String(Date.now())); w.localStorage.removeItem('jb_ai_trial_hide_v202'); }catch(e){}
+        var am = d.getElementById('aiModal'); if(am) am.hidden = true;
+        var box = d.getElementById('aiSettingsBox'); if(box) box.hidden = true;
+        w.ai238Init();
+      };
       h.drawer = function(){ try{ w.v234DrawerClose(); }catch(e){} w.v234DrawerOpen(); };
       h.closeDrawer = function(){ try{ w.v234DrawerClose(); }catch(e){} };
       h.hub = function(){ w.v238PreTripOpen(); };
