@@ -1490,7 +1490,7 @@ class DeepgramSpeech(private val context: Context) {
         try {
             if (rec == null) return null
             val d: AudioDeviceInfo = rec.routedDevice ?: return null
-            val nm = try { String(d.productName ?: "") } catch (t: Throwable) { "" }
+            val nm = try { d.productName?.toString() ?: "" } catch (t: Throwable) { "" }
             return Pair(if (nm.isBlank()) ("type:" + d.type) else nm, d.type)
         } catch (t: Throwable) {
             return null
