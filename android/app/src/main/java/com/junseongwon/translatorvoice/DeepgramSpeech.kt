@@ -72,6 +72,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onNoSpeech()
         fun onError(code: String, message: String)
         fun onEnd()
+        /** v239 🔄 자동 감도 프리셋 — 워밍업 동안 잰 주변 소음 평균(db) · 한 듣기 턴에 한 번 (기본 구현은 아무 일도 안 함) */
+        fun onAmbient(db: Double) {}
     }
 
     companion object {
@@ -447,6 +449,12 @@ class DeepgramSpeech(private val context: Context) {
         earphoneBtMic = on
     }
 
+    /** v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO 입력을 되살린다 (setEarphoneBtMic 와 별개) */
+    @Volatile private var earBtMicTestOn = false
+    fun setEarphoneBtMicTest(on: Boolean) {
+        earBtMicTestOn = on
+    }
+
     /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
     fun setEarphoneMode(on: Boolean, noise: Boolean) {
         earphoneMode = on
@@ -514,9 +522,9 @@ class DeepgramSpeech(private val context: Context) {
      *   (일반 모드에서만 WhisperSpeech.bluetoothMic / earphoneBtMic 를 따른다)
      */
     private fun useBluetoothInput(s: Session): Boolean {
-        /* v235: 블루투스 이어폰 마이크(SCO)는 쓰지 않는다 — 어떤 모드(수동·🔒 켜놓기·자동 대화·이어폰)든
-           폰 본체 마이크로만 듣는다. 이어폰이 붙어 있어도 SCO 핸드셰이크(1초 지연)·통화 음질·오인식이 없다.
-           (MainActivity.acquireBluetoothMic 도 항상 SCO 를 풀고 false 를 돌려준다) */
+        /* v235: SCO 는 쓰지 않는다 (수동·🔒 켜놓기·자동 대화·이어폰 기본 — 폰 본체 마이크만)
+           v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF): s.earphone && earBtMicTestOn 일 때만 SCO 입력 경로 */
+        if (s.earphone && earBtMicTestOn) return WhisperSpeech.bluetoothMic || earphoneBtMic || hasBluetoothInputDevice()
         return false
     }
 
@@ -702,6 +710,9 @@ class DeepgramSpeech(private val context: Context) {
         var noiseDb = -62.0
         var noiseSeeded = false
         var warmedUp = false
+        /* v239 🔄 자동 감도 프리셋 — 워밍업 동안 원본 db 평균 (조용한 방 ≈ -60~-55 · 시끄러운 길 ≈ -40~-30) */
+        var warmupSum = 0.0
+        var warmupN = 0
         val btTuned = btInput
         /* v234: 완화 기준(EAR_*)은 이어폰 모드(s.earphone)에만 — 일반 자동 대화 모드·수동 마이크는 v231 이전 그대로 */
         val earTuned = s.earphone
@@ -799,6 +810,9 @@ class DeepgramSpeech(private val context: Context) {
                 }
 
                 if (!warmedUp) {
+                    /* v239 🔄 자동 — 워밍업 프레임의 원본 db 를 모아 평균을 낸다 (소음 문턱용 noiseDb 는 종전처럼 최솟값 · -50 자름) */
+                    warmupSum += db
+                    warmupN++
                     if (!noiseSeeded) {
                         noiseDb = db
                         noiseSeeded = true
@@ -807,6 +821,8 @@ class DeepgramSpeech(private val context: Context) {
                     }
                     if (elapsedMs >= WARMUP_MS) {
                         warmedUp = true
+                        val ambientDb = if (warmupN > 0) warmupSum / warmupN else db
+                        try { callback.onAmbient(ambientDb) } catch (t: Throwable) { }
                         if (noiseDb > NOISE_FLOOR_MAX_DB) noiseDb = NOISE_FLOOR_MAX_DB
                     }
                     if (s.cancelled || s.stopRequested || s.allFailed()) break

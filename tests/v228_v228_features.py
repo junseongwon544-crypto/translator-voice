@@ -13,7 +13,7 @@
   ⑤ 👑 PRO 배지 — 체험 D-30 알약 바로 옆 · 누르면 앱 안 PRO 혜택 · 출시 예정 요금제 안내(#v228ProModal) ·
        외부 결제 링크 없음 · Play 앱(jbPlayApp)에서는 가격표 숨김
   ⑥ 🚇 숙소 막차 — 🧳 여행 준비 패널에서 제거 → 🚇 대중교통 부채꼴 마지막 항목(lastTrain) → ltOpen()
-  ⑦ versionCode 238 / versionName 1.0.38 · 1.0.38 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 239 / versionName 1.0.39 · 1.0.39 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v228_v228_features.py
 """
@@ -97,13 +97,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38 · 1.0.38 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None
-      and html.count('1.0.38') == 9, str(html.count('1.0.38')))
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
+      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
 check('1.0.27 잔재 0', html.count('1.0.27') == 0)
 cards = re.findall(r'✨ June bee v228 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v228 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

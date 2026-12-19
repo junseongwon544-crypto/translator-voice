@@ -139,12 +139,12 @@ print('v209 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None)
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
 check('1.0.8·1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v209 공지 카드 7개 국어', html.count('✨ June bee v209') == 7, str(html.count('✨ June bee v209')))
 check('v210·v208·v207·v206·v205 공지 카드 유지 7개 국어',
@@ -363,7 +363,7 @@ check('mk #v205FolderHub 안 두 폴더 나란히', 'id="v205FolderHub"' in AI_M
       and AI_MAIN.find('id="v205FolderHub"') < AI_MAIN.find('id="v205RestFolder"') < AI_MAIN.find('id="v205PrepFolder"')
       and AI_MAIN.find('id="v205PrepFolder"') < AI_MAIN.find('id="aiPhotoGrid"'))
 check('mk 접시·캐리어 원형 아이콘 · 라벨', 'class="v205rficon"' in HUB and 'class="v205pficon"' in HUB
-      and 'id="v205RestLab">레스토랑<' in HUB and 'id="v205PrepLab">여행 준비<' in HUB)
+      and 'id="v205RestLab">레스토랑<' in HUB and 'id="v205PrepLab">여행 전 필수 등록<' in HUB)
 check('mk 레스토랑 5개 항목이 세로 목록 · --i 0..4 순서', re.search(r'id="v205RestPanel"[\s\S]*?id="v205PrepPanel"', html) is not None
       and all(('--i:%d' % i) in REST_PANEL for i in range(5)))
 rp = REST_PANEL

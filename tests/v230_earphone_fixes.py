@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 238 / versionName 1.0.38 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 239 / versionName 1.0.39 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None)
-check('1.0.38 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.38') == 9, str(html.count('1.0.38')))
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
+check('1.0.39 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.39') == 9, str(html.count('1.0.39')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -245,15 +245,20 @@ check('MainActivity.kt — isBluetoothHeadsetConnected() (블루투스 통신장
       and 'AudioManager.GET_DEVICES_INPUTS' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLUETOOTH_SCO' in MAIN_KT
       and 'AudioDeviceInfo.TYPE_BLE_HEADSET' in MAIN_KT)
-check('MainActivity.kt — v235 acquireBluetoothMic: 어떤 모드든 SCO 를 켜지 않고 항상 폰 본체 마이크 (releaseBluetoothMic(force=true) 후 false)',
+_acq230 = MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1]
+_acq230_end = _acq230.find('private fun isBluetoothCommOpen')
+_acq230 = _acq230[:_acq230_end if _acq230_end > 0 else 4000]
+check('MainActivity.kt — v239 acquireBluetoothMic: 기본(토글 OFF)은 v235 그대로 폰 본체 마이크 (releaseBluetoothMic(force=true) 후 false) · SCO 는 earphoneMode && earphoneBtMicTest 가지에서만',
       'private fun acquireBluetoothMic(): Boolean {' in MAIN_KT
-      and 'WhisperSpeech.bluetoothMic = false' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900]
-      and 'releaseBluetoothMic(force = true)' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900]
-      and 'return false' in MAIN_KT.split('private fun acquireBluetoothMic(): Boolean {')[1][:900])
-check('MainActivity.kt — v235 acquireBluetoothMic / releaseBluetoothMic 은 deepgramSpeech.setEarphoneBtMic(false) 만 넘긴다 (SCO 를 켜지 않는다)',
+      and 'if (earphoneMode && earphoneBtMicTest) {' in _acq230
+      and 'WhisperSpeech.bluetoothMic = false' in _acq230
+      and 'releaseBluetoothMic(force = true)' in _acq230
+      and 'return false' in _acq230)
+check('MainActivity.kt — v239 acquireBluetoothMic: SCO 켜기(setEarphoneBtMic(true)/(ok))는 earphoneMode && earphoneBtMicTest 가지 안에만 · releaseBluetoothMic 은 false 만',
       'deepgramSpeech?.setEarphoneBtMic(false)' in MAIN_KT
-      and 'deepgramSpeech?.setEarphoneBtMic(true)' not in MAIN_KT
-      and 'deepgramSpeech?.setEarphoneBtMic(ok)' not in MAIN_KT)
+      and _acq230.find('if (earphoneMode && earphoneBtMicTest) {') < _acq230.find('deepgramSpeech?.setEarphoneBtMic(true)')
+      and _acq230.find('if (earphoneMode && earphoneBtMicTest) {') < _acq230.find('deepgramSpeech?.setEarphoneBtMic(ok)')
+      and 'deepgramSpeech?.setEarphoneBtMic(false)' in MAIN_KT.split('private fun releaseBluetoothMic')[1][:600])
 check('DeepgramSpeech.kt — v235 useBluetoothInput 은 어떤 모드든 false (폰 본체 마이크) · setEarphoneBtMic 은 남아 있다',
       'fun setEarphoneBtMic(on: Boolean)' in DG_KT
       and 'private fun hasBluetoothInputDevice(): Boolean' in DG_KT

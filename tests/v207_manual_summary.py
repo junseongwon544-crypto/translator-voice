@@ -7,7 +7,7 @@
            🐝 플로팅 아이콘 끄는 방법 · 📱 홈 화면 위젯 사용법
   ② 7개 국어(ko/en/ja/zh/th/vi/es) 모두 HELP_PACKS 에 내장 · 6개 외국어 전환 시 한국어 0건
   ③ 이메일 건의 버튼 라벨 → 📩 이메일 (7개 국어 현지화)
-  ④ v207 공지 카드 7개 국어 · versionCode 238 / versionName 1.0.38 (v209 에서도 통과)
+  ④ v207 공지 카드 7개 국어 · versionCode 239 / versionName 1.0.39 (v209 에서도 통과)
      · index.html == assets/index.html · esprima 문법
 
   python3 tests/v207_manual_summary.py [index.html 경로]
@@ -54,11 +54,11 @@ print('v207 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None)
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
 check('v207 공지 카드 7개 국어', html.count('✨ June bee v207') == 7, str(html.count('✨ June bee v207')))
 check('v206·v205 공지 카드 유지 7개 국어', html.count('✨ June bee v206') == 7 and html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
@@ -189,7 +189,7 @@ var KO_MUST = [
   '3. 🍽️ 레스토랑', '메뉴주문', '책자형 메뉴판 여러 장 찍고 체크 → 주문/추가주문 자동 누적',
   '총주문', '시킨 메뉴와 합계 금액을 한눈에 확인', '영수증', '영수증 번역 + 총주문과 자동 대조(다르면 알림)',
   '지출 합산 · 바가지 판독기', '지출 기록 및 수량·가격 이상 점검',
-  '4. 🧳 여행 준비', '전자입국신고', '주요국 공식 신고서 열기 및 QR·문서 저장',
+  '4. 🧳 여행 전 필수 등록', '전자입국신고', '주요국 공식 신고서 열기 및 QR·문서 저장',
   '숙소·항공권', '일차별 숙소 저장 + 항공편 등록 시 지연·결항 자동 알림',
   '여권 정보', '여권·신분증을 폰 안에만 안전 보관(지문/PIN 잠금 지원)', '숙소 막차', '현재 위치에서 오늘 숙소까지 막차·이동 안내',
   '5. 🐝 플로팅 아이콘 끄는 방법', '⚙️ 설정', '플로팅 대기 아이콘', '작은 벌 아이콘이 사라져요',

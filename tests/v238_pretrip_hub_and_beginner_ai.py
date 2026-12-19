@@ -2,7 +2,7 @@
 """v238 검사 — 📋 여행 전 필수 등록 5종 통합 허브 + 🔰 초보자용 AI 연결 화면
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 238 / versionName 1.0.38 · 푸터·여행비서·appVersion 7개 국어 · 1.0.38 정확히 9군데
+    - versionCode 239 / versionName 1.0.39 · 푸터·여행비서·appVersion 7개 국어 · 1.0.39 정확히 9군데
     - v238 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v237 카드보다 앞)
     - V238_I18N 전 키 × 7개 국어(비한국어 한글 0) · jb215.i18n 에 합쳐짐
  ② 📋 여행 전 필수 등록 — 진입 위치
@@ -114,19 +114,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38 · 1.0.38 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None
-      and html.count('1.0.38') == 9, str(html.count('1.0.38')))
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
+      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
 cards = re.findall(r'✨ June bee v238 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v238 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
-check('v238 공지가 각 언어 맨 위(v237 카드보다 앞) · 7개 국어',
+check('v238 공지가 v237 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v238 ') < html.find('✨ June bee v237 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v238 " % lg) in html for lg in LANGS))
+      and html.count('✨ June bee v238 ') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v239 " % lg) in html for lg in LANGS))
 check('v238 공지 한국어 — 여행 전 필수 등록 · 여권 · 항공권 · 숙소 · 입국 QR · 비자 · 3일 무료 체험 · 구글 무료 AI · 고급 설정',
       len(cards) == 7 and all(k in cards[0] for k in ['여행 전 필수 등록', '여권', '항공권', '숙소', '입국 QR', '비자', '3일 무료 체험', '구글 무료 AI', '고급 설정']),
       (cards[0][:90] if cards else ''))
@@ -232,7 +233,7 @@ V238_JS = cut('/* ==============================================================
 check('v238 전용 스크립트 블록 추출', len(V238_JS) > 10000 and 'function v238PreTripPaint' in V238_JS and 'window.ai238Init = function' in V238_JS and V238_JS.count('<script') == 0, str(len(V238_JS)))
 check('저장소 — META_KEY jb169_vault_meta_v1 (기존 금고) · PRETRIP_KEY jb238_pretrip_v1 (비자 확인 상태)',
       "var META_KEY = 'jb169_vault_meta_v1';" in V238_JS and "var PRETRIP_KEY = 'jb238_pretrip_v1';" in V238_JS)
-paint = func_src(V238_JS, 'v238PreTripPaint')
+paint = func_src(V238_JS, 'v238StepsHtml') or func_src(V238_JS, 'v238PreTripPaint')
 check('5단계 카드 1→5 순서 — 🔒 여권 · ✈️ 항공권 · 🏨 숙소 · 📲 입국 QR · 🌐 비자',
       all(('stepHtml(%d, tr(\'v238Step%dName\')' % (i, i)) in paint for i in range(1, 6))
       and paint.find("stepHtml(1,") < paint.find("stepHtml(2,") < paint.find("stepHtml(3,") < paint.find("stepHtml(4,") < paint.find("stepHtml(5,"))

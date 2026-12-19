@@ -111,19 +111,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 238', vc is not None and int(vc.group(1)) == 238, vc.group(1) if vc else '')
-check('gradle versionName 1.0.38', vn is not None and vn.group(1) == '1.0.38', vn.group(1) if vn else '')
-check('푸터 1.0.38', '<div class="footver">June bee Version 1.0.38</div>' in html)
-check('여행비서 버전 표기 1.0.38', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.38<', html) is not None)
-check('appVersion 7개 국어 = 1.0.38 · 1.0.38 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.38'[^}]*es:'June bee Version 1\.0\.38'\}", html) is not None
-      and html.count('1.0.38') == 9, str(html.count('1.0.38')))
+check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
+check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
+check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
+check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
+check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
+      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
 cards = re.findall(r'✨ June bee v235 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v235 공지 카드 7개 국어 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v235 공지가 v234 카드보다 앞 · 7개 국어 (v238 카드가 그 위에 붙는다)',
+check('v235 공지가 v234 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v235 ') < html.find('✨ June bee v234 ') and html.count('✨ June bee v235 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v238 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v239 " % lg) in html for lg in LANGS))
 check('v235 공지 한국어 — 켜놓기 계속 · 1.6초 · 감도(먼 소리 컷)',
       len(cards) == 7 and all(k in cards[0] for k in ['켜놓기', '계속', '1.6초', '감도', 'TV']),
       (cards[0][:90] if cards else ''))
@@ -497,18 +497,24 @@ check('전환 뒤에는 이어폰 모드·켜놓기가 모두 꺼진 상태', eo
 print('\n[⑥ 🎧 블루투스 이어폰 마이크(SCO) — 어떤 모드에서도 쓰지 않는다]')
 # ======================================================================
 acq = kt_fun(MAIN_KT, 'acquireBluetoothMic')
-check('MainActivity — acquireBluetoothMic 은 SCO 를 켜지 않는다 (startBluetoothSco · setCommunicationDevice · isBluetoothScoOn=true 없음)',
-      bool(acq) and 'startBluetoothSco' not in acq and 'setCommunicationDevice' not in acq
-      and 'isBluetoothScoOn = true' not in acq)
-check('MainActivity — acquireBluetoothMic 은 부를 때마다 남은 SCO 를 즉시 풀고(releaseBluetoothMic(force=true)) 항상 false (폰 본체 마이크)',
-      'releaseBluetoothMic(force = true)' in acq and 'WhisperSpeech.bluetoothMic = false' in acq
-      and re.search(r'return false\s*\}', acq) is not None)
-check('MainActivity — beginListen 은 여전히 acquireBluetoothMic() 를 거친다 (이제 항상 폰 마이크)',
+# v239: SCO 경로는 '이어폰 모드 + 🎧 이어폰 마이크로 듣기(테스트) 토글(기본 OFF)' 일 때만 — 그 밖은 v235 그대로 폰 본체 마이크
+_gate = acq.find('if (earphoneMode && earphoneBtMicTest) {')
+check('MainActivity — acquireBluetoothMic: SCO(startBluetoothSco·setCommunicationDevice·isBluetoothScoOn=true)는 earphoneMode && earphoneBtMicTest 가지 안에만 있다',
+      bool(acq) and _gate >= 0
+      and _gate < acq.find('startBluetoothSco') and _gate < acq.find('setCommunicationDevice')
+      and _gate < acq.find('isBluetoothScoOn = true'))
+check('MainActivity — acquireBluetoothMic: 토글 밖(기본)은 v235 그대로 — releaseBluetoothMic(force=true) + WhisperSpeech.bluetoothMic = false + return false',
+      acq.rfind('releaseBluetoothMic(force = true)') > _gate and acq.rfind('WhisperSpeech.bluetoothMic = false') > _gate
+      and re.search(r'return false\s*\}\s*$', acq) is not None)
+check('MainActivity — beginListen 은 여전히 acquireBluetoothMic() 를 거친다 (기본은 폰 마이크, 테스트 토글 때만 SCO)',
       'acquireBluetoothMic()' in kt_fun(MAIN_KT, 'beginListen'))
-check('DeepgramSpeech — useBluetoothInput 은 항상 false (수동 · 🔒 켜놓기 · 자동 대화 · 이어폰 모두)',
+check('DeepgramSpeech — useBluetoothInput: s.earphone && earBtMicTestOn 일 때만 SCO 입력 · 그 밖은 false (수동 · 🔒 켜놓기 · 자동 대화 · 이어폰 기본)',
       'private fun useBluetoothInput(s: Session): Boolean {' in DG_KT
-      and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1)
-check('WhisperSpeech — bluetoothMic 은 false 로만 유지 (SCO 대기·VOICE_COMMUNICATION·BT 게인 경로는 죽은 코드)',
+      and 'if (s.earphone && earBtMicTestOn) return WhisperSpeech.bluetoothMic || earphoneBtMic || hasBluetoothInputDevice()' in DG_KT
+      and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1
+      and '@Volatile private var earBtMicTestOn = false' in DG_KT
+      and 'fun setEarphoneBtMicTest(on: Boolean)' in DG_KT)
+check('WhisperSpeech — bluetoothMic 은 false 로만 유지 (SCO 대기·VOICE_COMMUNICATION·BT 게인 경로는 기본 꺼짐)',
       'return false' in DG_KT and 'WhisperSpeech.bluetoothMic = false' in MAIN_KT)
 check('v235 공지 — 블루투스 이어폰을 끼고 있어도 폰 마이크로만 듣는다는 안내 (7개 국어)',
       len(cards) == 7 and all(('SCO' in c) for c in cards))
