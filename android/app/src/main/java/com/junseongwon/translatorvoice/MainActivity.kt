@@ -49,6 +49,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -261,6 +262,8 @@ class MainActivity : Activity() {
     @Volatile private var earTuneEndpointMs = 1300
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false
+    // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
+    @Volatile private var earphoneBtOnly = false
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
     @Volatile private var scoBlockedUntil = 0L
     //  · 📞 통화 감지: READ_PHONE_STATE 권한을 새로 요구하지 않고 AudioManager.getMode() 폴링
@@ -286,6 +289,26 @@ class MainActivity : Activity() {
                 }
             }
             if (earphoneMode && earCallWatchOn) ui.postDelayed(this, EARPHONE_CALL_POLL_MS)
+        }
+    }
+
+    // ---- v243 📴 화면 꺼짐 이어폰 파이프라인 펄스 ----
+    //  · 화면이 꺼지면 WebView 가 JS 타이머(setTimeout)를 얼려 220ms 문장 마감 디바운스·다음 듣기 예약이
+    //    화면을 켤 때까지 멈춘다 (준 제보 2026-12-19: "폰을 화면을 다시 켜면 얘기했던 목소리가 변한 번역이 돼")
+    //  · 이어폰 모드가 켜진 동안 1.5초마다 window.jb243EarPulse() 를 직접 불러(타이머 없이 실행)
+    //    남은 문장이 있으면 바로 commit · 다음 듣기가 안 걸렸으면 바로 v221EarListen 하게 민다
+    @Volatile private var earPulseOn = false
+    private val earPulseRunnable = object : Runnable {
+        override fun run() {
+            if (!earphoneMode || !earPulseOn) { earPulseOn = false; return }
+            if (!earphonePausedByCall) {
+                try {
+                    webView.evaluateJavascript("try{window.jb243EarPulse&&window.jb243EarPulse()}catch(e){}", null)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v243 이어폰 펄스 호출 실패: ${t.message}")
+                }
+            }
+            if (earphoneMode && earPulseOn) ui.postDelayed(this, EARPHONE_PULSE_MS)
         }
     }
 
@@ -441,6 +464,8 @@ class MainActivity : Activity() {
         const val STEREO_SOFT_GAIN = 1.35f
         /** v232 🎧 이어폰 모드 — 항상 폰 본체 마이크 + 고음질 A2DP 스테레오 (SCO 를 아예 안 켜 음질이 왔다갔다하지 않는다) */
         const val EARPHONE_A2DP_SWITCH_MS = 0L
+        /** v243: 📴 화면 꺼짐 JS 타이머 정지 우회 — 1.5초마다 window.jb243EarPulse() 펄스 간격 */
+        const val EARPHONE_PULSE_MS = 1500L
         /** v230: 화면이 꺼져 JS 타이머가 멈췄을 때 Kotlin 이 다음 듣기 루프를 깨우는 워치독 간격 */
         const val EARPHONE_WATCHDOG_MS = 1500L
         /** v230: 🎧 이어폰 모드 문장 끝 대기 최소값 — v232: 1450 → 950ms (Deepgram endpointing 이 이미 침솔을 기다렸다) */
@@ -1788,6 +1813,12 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // 무시
         }
+        // v243 🔋 배터리 절전 제외 설정에서 돌아오면 이어폰 시트의 '지금 상태'를 다시 그린다
+        try {
+            webView.evaluateJavascript("try{window.jb243BattPaint&&window.jb243BattPaint()}catch(e){}", null)
+        } catch (e: Exception) {
+            // 무시
+        }
         // v128: 다른 앱(카톡 등)에 갔다 오면 다리가 끊겨 있을 수 있다 — 살아 있는지 확인하고 끊겼으면 다시 붙인다
         ui.postDelayed({ verifyBridge("resume") }, 400)
         // v171: 🫧 플로팅 대기 아이콘 — 권한 설정 화면에서 돌아왔을 때 등, 켜 둔 상태면 다른 앱 위에 띄운다
@@ -1939,6 +1970,7 @@ class MainActivity : Activity() {
         try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
         cancelEarphoneWatchdog()
         stopEarphoneCallWatch()                             // v237 📞 통화 감시 정리
+        stopEarphonePulse()                                 // v243 📴 화면 꺼짐 펄스 정리
         earphonePausedByCall = false
         unregisterBtReceiver()
         try {
@@ -4039,6 +4071,8 @@ class MainActivity : Activity() {
                 earphonePausedByCall = false
                 earCallStableSince = 0L
                 if (on) startEarphoneCallWatch() else stopEarphoneCallWatch()
+                // v243 📴 화면 꺼짐 펄스 — 이어폰 모드가 켜진 동안 1.5초마다 window.jb243EarPulse()
+                if (on) startEarphonePulse() else stopEarphonePulse()
                 // v232 🎧 이어폰 모드는 SCO 를 아예 쓰지 않는다 — 혹시 남아 있는 SCO 라우팅을 즉시 풀어 A2DP 스테레오로 되돌린다
                 // v241: 🎧 이어폰 마이크로 듣기(테스트)가 켜져 있는 동안에는 듣던 SCO 라우팅을 끊지 않는다 (설정을 바꿀 때마다 듣기가 끊기던 문제)
                 if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
@@ -4126,8 +4160,63 @@ class MainActivity : Activity() {
             }
         }
 
+        /** v243 📵 이어폰 마이크만 사용 (기본 OFF)
+         *  · ON  → DeepgramSpeech 가 SCO 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
+         *  · OFF → v242 그대로: 3초 무음이면 폰 마이크로 자동 전환 */
+        @JavascriptInterface
+        fun setEarphoneBtOnly(on: Boolean): Boolean {
+            return try {
+                earphoneBtOnly = on
+                try { deepgramSpeech?.setEarphoneBtOnly(on) } catch (t: Throwable) { }
+                Log.i(TAG, "setEarphoneBtOnly on=$on")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "setEarphoneBtOnly 실패: ${t.message}")
+                false
+            }
+        }
+
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
+
+        /* ==== v243 🔋 배터리 절전 제외 — 화면이 꺼진 뒤 삼성 배터리 최적화·잠자는 앱이 June bee 를 재우지 않게 ====
+           · openBatteryOptimizationSettings() — 시스템 '배터리 최적화 제외(절전 제외)' 앱 목록을 연다
+             (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS · 실패하면 이 앱 상세 설정으로 대체)
+           · isIgnoringBatteryOptimizations() — 지금 이 앱이 절전 제외됐는지 (PowerManager · Android 6.0+)
+             화면 #v243BattState 가 이 값으로 '지금: 절전 제외됨 ✅ / 최적화됨 — 눌러서 바꾸기' 를 그린다 */
+        @JavascriptInterface
+        fun openBatteryOptimizationSettings(): Boolean {
+            return try {
+                val i = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+                Log.i(TAG, "v243 🔋 배터리 절전 제외 설정 열기")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v243 배터리 최적화 목록 열기 실패 → 앱 상세 설정: ${t.message}")
+                try {
+                    val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                    true
+                } catch (t2: Throwable) {
+                    Log.w(TAG, "v243 앱 상세 설정도 열기 실패: ${t2.message}")
+                    false
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun isIgnoringBatteryOptimizations(): Boolean {
+            return try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+                val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                pm?.isIgnoringBatteryOptimizations(packageName) ?: false
+            } catch (t: Throwable) {
+                Log.w(TAG, "v243 배터리 최적화 상태 확인 실패: ${t.message}")
+                false
+            }
+        }
 
         /* ==== v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(Android 10+ MediaProjection + AudioPlaybackCapture)
            · 원가 0원: Deepgram 등 유료 API 는 절대 부르지 않고 기기 안 WhisperEngine(whisper.cpp)만 쓴다
@@ -5780,6 +5869,8 @@ class MainActivity : Activity() {
         }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
         try { ds.setEarphoneBtMicTest(earphoneBtMicTest) } catch (t: Throwable) { }
+        /* v243 📵 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 넘어가지 않는다 */
+        try { ds.setEarphoneBtOnly(earphoneBtOnly) } catch (t: Throwable) { }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
         val silenceMs = if (earphoneMode) {
@@ -5823,6 +5914,13 @@ class MainActivity : Activity() {
                 Log.w(TAG, "v242 이어폰 마이크(SCO) 무음 감지 → 폰 본체 마이크로 자동 전환 (코드 S2)")
                 try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
                 emit("scoFallback", "code" to "S2")
+            }
+
+            // v243 📵 이어폰 마이크만 사용 ON — 3초 무음이어도 폰 마이크로 넘어가지 않고 SCO 로 계속 듣는다 (코드 S3)
+            override fun onScoSilentBlocked() {
+                if (gen != srGeneration) return
+                Log.w(TAG, "v243 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 안 넘어감 (코드 S3)")
+                emit("scoBlocked", "code" to "S3")
             }
 
             override fun onResult(text: String) {
@@ -6355,6 +6453,20 @@ class MainActivity : Activity() {
         earCallWatchOn = false
         earCallStableSince = 0L
         try { ui.removeCallbacks(earCallWatchRunnable) } catch (t: Throwable) { }
+    }
+
+    /* ==== v243 📴 화면 꺼짐 이어폰 펄스 — setEarphoneMode(on) 에서 켜고 끈다 ==========================
+       · evaluateJavascript 는 JS 타이머가 얼어 있어도 실행되므로 1.5초마다 v243EarPulse 로 파이프라인을 민다
+       · 통화 일시정지(earphonePausedByCall) 중에는 부르지 않는다 (v237 통화 감시가 재개를 맡는다) */
+    private fun startEarphonePulse() {
+        earPulseOn = true
+        try { ui.removeCallbacks(earPulseRunnable) } catch (t: Throwable) { }
+        ui.postDelayed(earPulseRunnable, EARPHONE_PULSE_MS)
+    }
+
+    private fun stopEarphonePulse() {
+        earPulseOn = false
+        try { ui.removeCallbacks(earPulseRunnable) } catch (t: Throwable) { }
     }
 
     /** v237 📞 지금 통화 중(벨 울림 · 일반 통화 · 인터넷 통화)인지 — 권한 없이 되는 AudioManager.getMode() 로 먼저 판단 */

@@ -218,7 +218,7 @@ check('mk 기본은 허브·긴급만 보이게 — 펼침 상자는 폭 0', '#v
       and 'max-width:0' in CSS)
 check('mk 허브가 맨 앞 · 긴급이 맨 뒤(오른쪽 자동)', FORK.find('id="v210HubBtn"') < FORK.find('id="v210HubMore"')
       < FORK.find('id="aiSosBtn"') and '#aiTripRow3.v210fork > #aiSosBtn{margin-left:auto' in CSS)
-check('css 펼치면 폭이 늘어난다', '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 120px);opacity:1}' in CSS)
+check('css 펼치면 폭이 늘어난다', '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 168px);opacity:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}' in CSS)
 check('css PPT 처럼 왼쪽→오른쪽 stagger (translateX + opacity + delay)',
       '@keyframes v210ForkIn' in CSS and 'translateX(-26px)' in CSS
       and 'animation-delay:calc(var(--i,0) * 70ms)' in CSS)

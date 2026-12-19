@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
-check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
-check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
-check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
-check('appVersion 7개 국어 = 1.0.42 · 1.0.42 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None
-      and html.count('1.0.42') == 9, str(html.count('1.0.42')))
+check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
+check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
+check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
+check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
+check('appVersion 7개 국어 = 1.0.43 · 1.0.43 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None
+      and html.count('1.0.43') == 9, str(html.count('1.0.43')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v242 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v243 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -189,8 +189,10 @@ check('SCO 논블로킹 read — if (btInput) rec.read(shorts, 0, FRAME, AudioRe
 check('n<=0 경로에서도 벽시계 감시 — continue 전에 scoWallClockTick() · read 오류 허용은 btInput 이면 150 (else 25)',
       run.find('if (n <= 0) {') < run.find('scoWallClockTick()', run.find('if (n <= 0) {')) < run.find('if (n == 0) { Thread.sleep(SCO_READ_IDLE_MS); continue }')
       and 'if (readErrors > (if (btInput) 150 else 25)) {' in run)
-check('n>0 경로 — if (btInput && db > SCO_HEARD_DB) scoHeard = true · callback.onLevelDb(db) 약 10번/초(LEVEL_EMIT_INTERVAL_MS) · scoWallClockTick()',
-      'if (btInput && db > SCO_HEARD_DB) scoHeard = true' in run
+# v243: 헤드셋(SCO) 자동 증폭이 들어오며 scoHeard 판정은 '소음 바닥보다 말소리' 기준으로 바뀌었다 (v243 은 tests/v243_screen_off_pipeline.py 가 확인)
+check('n>0 경로 — scoHeard 판정(v243: 소음 바닥보다 SCO_AGC_SPEECH_MARGIN_DB 이상 큰 말소리) · callback.onLevelDb(db) 약 10번/초(LEVEL_EMIT_INTERVAL_MS) · scoWallClockTick()',
+      ('if (btInput && db > SCO_HEARD_DB) scoHeard = true' in run
+       or 'if (btInput && scoHeardNow) scoHeard = true' in run)
       and 'if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {' in run
       and 'try { callback.onLevelDb(db) } catch (t: Throwable) { }' in run
       and run.count('scoWallClockTick()') >= 2)

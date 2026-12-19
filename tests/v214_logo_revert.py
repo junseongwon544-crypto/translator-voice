@@ -4,7 +4,7 @@
   · v213 에서 </style> 직전에 덧붙인 .jbword / .jbword::after 3D CSS 블록을 제거해
     v212 때의 원래 깔끔한 워드마크(.jbword) 스타일로 되돌린다
   · 🐝 아이콘(.jbmark) · 상단 마크업 · 나머지 기능은 그대로
-  · versionCode 242 / versionName 1.0.42 · 7개 국어 appVersion · v214 공지 카드 7개 국어
+  · versionCode 243 / versionName 1.0.43 · 7개 국어 appVersion · v214 공지 카드 7개 국어
   · index.html == assets/index.html 바이트 일치 · esprima 문법 검사
 
   python3 tests/v214_logo_revert.py [index.html 경로]
@@ -68,13 +68,13 @@ print('v214 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
-check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
-check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
-check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
-check('appVersion 7개 국어 = 1.0.42',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None)
-check('1.0.42 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.42') == 9, str(html.count('1.0.42')))
+check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
+check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
+check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
+check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
+check('appVersion 7개 국어 = 1.0.43',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
+check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
 check('v214 공지 카드 7개 국어', html.count('✨ June bee v214 ') == 7, str(html.count('✨ June bee v214 ')))
 cards = re.findall(r'✨ June bee v214 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v214 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -162,7 +162,7 @@ check('#v210AiFooter = 메인 .appfoot 과 같은 4줄 구조 (브랜드 → 문
       and 'class="foottag">Travel Voice<' in AIFOOT
       and 'class="footline">말이 통하면 여행이 조금 더 가벼워져요<' in AIFOOT
       and 'class="footlinks"' in AIFOOT and 'id="aiTripAdSlot"' in AIFOOT and 'id="aiTripProBtn"' in AIFOOT
-      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.42<' in AIFOOT
+      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.43<' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer')
       and AIFOOT.count('class="footbrand') == 1 and AIFOOT.count('class="footline"') == 1
       and AIFOOT.count('class="footlinks"') == 1 and AIFOOT.count('id="aiTripVer"') == 1)
@@ -226,19 +226,21 @@ check('PRO 배지 위치 · 좁은 폰 크기(76px · 38px)도 96px 비율에 �
       and '#aiPhotoGrid.v211circle #hubViewerBtn::after{right:calc(50% - 38px)}' in html)
 fork_css = cut2('#aiTripRow3.v210fork > button{', '#aiTripRow3.v210fork > button:active', html)
 more_css = cut2('#v210HubMore > button{', '#v210HubMore > button:active', html)
-check('하단 🌤️ · 🍽️ · 💵 · 💬 · 🆘 모두 완전한 동그라미(999px) · 같은 52px 크기',
-      'border-radius:999px !important' in fork_css and 'width:52px !important' in fork_css
-      and 'height:52px !important' in fork_css and 'min-height:52px !important' in fork_css
-      and 'border-radius:999px' in more_css and 'width:52px' in more_css and 'height:52px' in more_css
+# v243: 하단 🌤️ · 🆘 를 위 4열 격자 원(v240: 78px/36px · ≤380px 70px/34px)과 같은 크기로 (종전 52px/26px · 48px/24px)
+check('하단 🌤️ · 🆘 모두 완전한 동그라미(999px) · 같은 78px 크기 (v243: 위 격자 원과 통일)',
+      'border-radius:999px !important' in fork_css and 'width:78px !important' in fork_css
+      and 'height:78px !important' in fork_css and 'min-height:78px !important' in fork_css
+      and 'border-radius:999px' in more_css and 'width:78px' in more_css and 'height:78px' in more_css
       and 'border-radius:15px' not in fork_css and 'border-radius:15px' not in more_css)
-check('🆘 도 다른 원형과 같은 52px · 좁은 폰(≤360px)은 모두 48px 동그라미',
-      '#aiTripRow3.v210fork > #aiSosBtn{margin-left:auto !important;width:52px !important;min-width:52px !important}' in html
-      and '#aiTripRow3.v210fork > button{width:48px !important;min-width:48px !important;height:48px !important}' in html
-      and '#v210HubMore > button{width:48px;min-width:48px;height:48px;min-height:48px}' in html
-      and '#v210HubMore > button .v205bico{font-size:24px}' in html)
-check('하단 아이콘 글자 크기 통일 — 26px · 좁은 폰 24px',
-      '#aiTripRow3.v210fork > button .v205bico{display:block;font-size:26px' in html
-      and '#v210HubMore > button .v205bico{display:block;font-size:26px' in html)
+check('🆘 도 다른 원형과 같은 78px · 좁은 폰(≤380px)은 모두 70px 동그라미',
+      '#aiTripRow3.v210fork > #aiSosBtn{margin-left:auto !important;width:78px !important;min-width:78px !important}' in html
+      and '#aiTripRow3.v210fork > button{width:70px !important;min-width:70px !important;height:70px !important;min-height:70px !important}' in html
+      and '#v210HubMore > button{width:70px;min-width:70px;height:70px;min-height:70px}' in html
+      and '#v210HubMore > button .v205bico{font-size:34px}' in html)
+check('하단 아이콘 글자 크기 통일 — 36px · 좁은 폰(≤380px) 34px',
+      '#aiTripRow3.v210fork > button .v205bico{display:block;font-size:36px' in html
+      and '#v210HubMore > button .v205bico{display:block;font-size:36px' in html
+      and '#aiTripRow3.v210fork > button .v205bico{font-size:34px}' in html)
 
 # ======================================================================
 # ⑤ v214 추가 — 6개 원형 아이콘 3×2 드래그 정렬 · localStorage · 스와이프 충돌 방지

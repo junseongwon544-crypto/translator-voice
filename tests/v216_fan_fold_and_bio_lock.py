@@ -11,7 +11,7 @@
     대표 메뉴·예상 가격·예약 팁, 🗺️ 구글 지도 열기, 📖 공식 사이트 https://guide.michelin.com, 안내 문구)
   · 여행 비서 원형 허브 위 안내 = '원터치 또는 꾹 누르기' 한 줄 (7개 국어)
   · 🌤️·🆘 96px · 48px (좁은 폰 76px · 38px) — 6개 허브와 동일, 🆘 는 항상 하단 행 우측 끝 고정
-  · versionCode 242 / versionName 1.0.42 · v216 공지 카드 7개 국어 · index.html == assets/index.html
+  · versionCode 243 / versionName 1.0.43 · v216 공지 카드 7개 국어 · index.html == assets/index.html
 
   python3 tests/v216_fan_fold_and_bio_lock.py
 """
@@ -102,13 +102,13 @@ print('v216 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
-check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
-check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
-check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
-check('appVersion 7개 국어 = 1.0.42',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None)
-check('1.0.42 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.42') == 9, str(html.count('1.0.42')))
+check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
+check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
+check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
+check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
+check('appVersion 7개 국어 = 1.0.43',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
+check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
 check('v216 공지 카드 7개 국어', html.count('✨ June bee v216 ') == 7, str(html.count('✨ June bee v216 ')))
 cards = re.findall(r'✨ June bee v216 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v216 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -361,12 +361,13 @@ check('허브 6개 원형 아이콘 기준 크기 = 96px · 아이콘 48px (좁�
       and '.v205rficon,.v205pficon,.v205aficon{width:76px;height:76px;font-size:38px}' in css
       and '#aiPhotoGrid.v211circle .aigicon{width:76px;height:76px;font-size:38px}' in css)
 v216css = cut('/* ==== v216 ⭐ 미슐랭 가이드 인앱 카드', '/* ==== /v216 ==== */', css)
-check('v216 — 🌤️(#v210HubBtn) · 🆘(#aiSosBtn) 96px · 48px · 테두리 2.5px · 원형(999px) · 좁은 폰 76px · 38px',
-      '#aiTripRow3.v210fork > #v210HubBtn,\n  #aiTripRow3.v210fork > #aiSosBtn{width:96px !important;min-width:96px !important;height:96px !important;min-height:96px !important;' in v216css
+# v243: 🌤️ · 🆘 를 위 4열 격자 원(v240: 78px/36px · ≤380px 70px/34px)과 같은 크기로 (종전 96/48 · 76/38)
+check('v243 — 🌤️(#v210HubBtn) · 🆘(#aiSosBtn) 78px · 36px · 테두리 2.5px · 원형(999px) · 좁은 폰 70px · 34px',
+      '#aiTripRow3.v210fork > #v210HubBtn,\n  #aiTripRow3.v210fork > #aiSosBtn{width:78px !important;min-width:78px !important;height:78px !important;min-height:78px !important;' in v216css
       and 'border-radius:999px !important;border-width:2.5px !important' in v216css
-      and '#aiTripRow3.v210fork > #v210HubBtn .v205bico,\n  #aiTripRow3.v210fork > #aiSosBtn .v205bico{font-size:48px !important;line-height:1 !important}' in v216css
-      and '#aiTripRow3.v210fork > #aiSosBtn{width:76px !important;min-width:76px !important;height:76px !important;min-height:76px !important}' in v216css
-      and '#aiTripRow3.v210fork > #aiSosBtn .v205bico{font-size:38px !important}' in v216css)
+      and '#aiTripRow3.v210fork > #v210HubBtn .v205bico,\n  #aiTripRow3.v210fork > #aiSosBtn .v205bico{font-size:36px !important;line-height:1 !important}' in v216css
+      and '#aiTripRow3.v210fork > #aiSosBtn{width:70px !important;min-width:70px !important;height:70px !important;min-height:70px !important}' in v216css
+      and '#aiTripRow3.v210fork > #aiSosBtn .v205bico{font-size:34px !important}' in v216css)
 check('🆘 SOS — 항상 하단 행 우측 끝 고정 (order:2 · margin-left:auto · flex:0 0 auto) · 🌤️ order:0 · 펼침 order:1',
       '#aiTripRow3.v210fork > #v210HubBtn{order:0 !important}' in v216css
       and '#aiTripRow3.v210fork > #v210HubMore{order:1 !important;flex:0 1 auto !important;min-width:0 !important}' in v216css
@@ -375,8 +376,8 @@ check('🆘 SOS — 드래그 순서 바꾸기 대상 아님(6개 IDS 에 없음
       "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html
       and 'aiSosBtn' not in cut("var IDS = ['v205RestFolder'", '];', html)
       and html.find('id="aiSosBtn"') > html.find('</div><!-- /#v214IconGrid -->')
-      and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 204px);overflow-x:auto;-webkit-overflow-scrolling:touch}' in v216css
-      and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 164px)}' in v216css)
+      and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 168px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}' in v216css
+      and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 152px)}' in v216css)
 check('🆘 꾹 누르기(비상 문자) · 🌤️ 꾹 누르기(부채꼴) 그대로 연결', "v215HoldAttach(v215El('aiSosBtn'), 'sos');" in html
       and "v215HoldAttach(v215El('v210HubBtn'), 'weather');" in html)
 

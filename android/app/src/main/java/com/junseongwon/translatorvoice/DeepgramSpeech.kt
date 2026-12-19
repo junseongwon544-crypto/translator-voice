@@ -25,6 +25,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
@@ -79,6 +80,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onScoSilent() {}
         /** v242 🎚️ 지금 마이크 소리(db) 실시간 — 약 10번/초, 이어폰 설정 시트의 dB 표시용 (기본 구현은 아무 일도 안 함) */
         fun onLevelDb(db: Double) {}
+        /** v243 📵 이어폰 마이크만 사용 ON — 3초 무음이어도 폰 마이크로 넘어가지 않고 SCO 로 계속 듣는다 (기본 구현은 아무 일도 안 함) */
+        fun onScoSilentBlocked() {}
     }
 
     companion object {
@@ -107,6 +110,17 @@ class DeepgramSpeech(private val context: Context) {
         private const val SCO_READ_IDLE_MS = 10L
         /** v241: SCO 이어폰 마이크는 작게 들어오므로 최소 이만큼 증폭해서 쓴다 */
         private const val SCO_GAIN_MIN = 2.4f
+        /** v243 🎧 이어폰 마이크(SCO) 자동 증폭(AGC) — 3.2배 증폭 뒤에도 -70~-50dB 로 너무 작던 SCO 입력을 말소리 -20dB 대로 끌어올린다 */
+        private const val SCO_AGC_TARGET_DB = -20.0
+        /** v243: 소음 바닥 수준 프레임은 이 dB 를 넘지 않게만 올린다 (바닥을 크게 키우면 Deepgram 이 잡음에 환각한다) */
+        private const val SCO_AGC_NOISE_CAP_DB = -52.0
+        /** v243: 소음 바닥보다 이만큼(dB) 큰 프레임만 '말소리(heard)' 로 본다 — -70~-50dB 잡음 바닥에 속지 않게 */
+        private const val SCO_AGC_SPEECH_MARGIN_DB = 12.0
+        /** v243: AGC 최대 추가 증폭 — 64배(+36dB) · 클램프로 찌그러짐 방지 */
+        private const val SCO_AGC_MAX_GAIN = 64.0f
+        private const val SCO_AGC_ATTACK = 0.25f
+        private const val SCO_AGC_RELEASE = 0.03f
+        private const val SCO_AGC_NOISE_RISE = 0.01
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
         private const val MIN_VOICED_MS = 180
@@ -472,6 +486,12 @@ class DeepgramSpeech(private val context: Context) {
         earBtMicTestOn = on
     }
 
+    /** v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 */
+    @Volatile private var earBtOnlyOn = false
+    fun setEarphoneBtOnly(on: Boolean) {
+        earBtOnlyOn = on
+    }
+
     /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
     fun setEarphoneMode(on: Boolean, noise: Boolean) {
         earphoneMode = on
@@ -759,6 +779,10 @@ class DeepgramSpeech(private val context: Context) {
         var scoRetried = !btInput
         var forceRaw = btInput
         var lastLevelWall = 0L
+        /* v243 🎧 이어폰(SCO) 자동 증폭(AGC) — 소음 바닥 추정값 · 첫 프레임으로 초기화 · 추가 증폭 배율 */
+        var scoNoiseDb = -90.0
+        var scoAgcInit = false
+        var scoAgcGain = 1.0f
 
         /* v242 🎧 SCO 무음 감시(벽시계 기준) — 블루투스 SCO 입력은 기기에 따라 rec.read 가 영원히 멈추거나
            n=0 만 돌려준다. 그래서 '읽은 프레임 시간(elapsedMs)' 대신 벽시계(uptimeMillis)로 잰다.
@@ -817,7 +841,13 @@ class DeepgramSpeech(private val context: Context) {
             }
             if (wall >= BT_SILENCE_CHECK_MS) {
                 scoChecked = true
-                scoFallbackToPhone()
+                /* v243 📵 이어폰 마이크만 사용 — 폰 본체 마이크로 갈아끼우지 않고 SCO 로 계속 듣는다 (onScoSilent · 폰 마이크 교체 없음) */
+                if (earBtOnlyOn) {
+                    Log.w(TAG, "v243 이어폰 마이크만 사용 — 3초 무음이어도 폰 마이크로 넘어가지 않는다 (SCO 유지)")
+                    try { callback.onScoSilentBlocked() } catch (t: Throwable) { }
+                } else {
+                    scoFallbackToPhone()
+                }
             }
         }
 
@@ -854,6 +884,21 @@ class DeepgramSpeech(private val context: Context) {
                 if (s.earphone) applyBluetoothGain(copy, earGainCfg)
                 else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
 
+                /* v243 🎧 이어폰 마이크(SCO) 자동 증폭(AGC) — 3.2배 증폭 뒤에도 -70~-50dB 로 너무 작아 Deepgram 이 받아 적지 못하던 문제
+                   (준 제보 2026-12-19: "데시벨은 70에서 50 사이 왔다 갔다 하는데") — 소음 바닥을 따라가며
+                   말소리 프레임(바닥보다 SCO_AGC_SPEECH_MARGIN_DB 이상 큼)은 -20dB 대로, 바닥 프레임은 -52dB 를 넘지 않게만 올린다 */
+                var scoHeardNow = false
+                if (btInput) {
+                    val dbIn = frameDb(copy)
+                    if (!scoAgcInit) { scoNoiseDb = dbIn; scoAgcInit = true }
+                    if (dbIn < scoNoiseDb) scoNoiseDb = dbIn else scoNoiseDb += (dbIn - scoNoiseDb) * SCO_AGC_NOISE_RISE
+                    scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)
+                    val goalDb = if (scoHeardNow) SCO_AGC_TARGET_DB else SCO_AGC_NOISE_CAP_DB
+                    val want = 10.0.pow((goalDb - dbIn) / 20.0).toFloat().coerceIn(1.0f, SCO_AGC_MAX_GAIN)
+                    scoAgcGain += (want - scoAgcGain) * (if (want > scoAgcGain) SCO_AGC_ATTACK else SCO_AGC_RELEASE)
+                    if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)
+                }
+
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
                 if (!s.anyOpen() && System.currentTimeMillis() - connectStarted > CONNECT_TIMEOUT_MS) {
                     for (st in streams) streamFail(s, st, "deepgram-ws", "connect_timeout")
@@ -865,8 +910,9 @@ class DeepgramSpeech(private val context: Context) {
                 val db = frameDb(copy)
                 val bytes = pcm16Bytes(copy, n)
 
-                /* v242: 소리가 들어왔는지 — SCO 가 실제로 소리를 보내는지 판정 (0-무음은 -90dB) */
-                if (btInput && db > SCO_HEARD_DB) scoHeard = true
+                /* v242: 소리가 들어왔는지 — SCO 가 실제로 소리를 보내는지 판정 (0-무음은 -90dB)
+                   v243: -70~-50dB 소음 바닥에 속지 않게 '소음 바닥보다 SCO_AGC_SPEECH_MARGIN_DB 이상 큰 말소리'만 들렸다고 본다 */
+                if (btInput && scoHeardNow) scoHeard = true
                 /* v242 🎚️ 지금 마이크 소리(db) — 약 10번/초 화면(이어폰 설정 시트)에 보낸다 */
                 val nowWall = SystemClock.uptimeMillis()
                 if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {

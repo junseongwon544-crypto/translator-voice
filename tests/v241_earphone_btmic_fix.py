@@ -178,7 +178,7 @@ check('게이트·증폭 — btInput 이면 게이트 OFF(raw PCM)·증폭 최�
 check('3초 무음 감시 — BT_SILENCE_CHECK_MS 3_000 · scoHeard(db > SCO_HEARD_DB) · v242 벽시계(scoWallClockTick · wall >= BT_SILENCE_CHECK_MS) 에서 callback.onScoSilent()',
       'private const val BT_SILENCE_CHECK_MS = 3_000L' in DG_KT
       and 'var scoHeard = false' in DG_KT and 'var scoChecked = !btInput' in DG_KT
-      and 'if (btInput && db > SCO_HEARD_DB) scoHeard = true' in DG_KT
+      and ('if (btInput && db > SCO_HEARD_DB) scoHeard = true' in DG_KT or 'if (btInput && scoHeardNow) scoHeard = true' in DG_KT)   # v243: 소음 바닥보다 큰 말소리 기준
       and 'scoWallClockTick()' in DG_KT
       and 'if (wall >= BT_SILENCE_CHECK_MS) {' in DG_KT
       and 'callback.onScoSilent()' in DG_KT)

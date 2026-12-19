@@ -10,7 +10,7 @@
   · #v214IconGrid 한 줄 4개 (repeat(4,minmax(0,1fr))) · 원 78px(좁은 화면 70px) · 긴 라벨 줄바꿈
   · 💎 Pro 업그레이드 링크 — 번역기 헤더(#v240TrProLink) · 여행 비서 헤더(#v240AiProLink) → proSubOpen('upgrade') · 7개 국어
   · 🎓 유튜브 학습 캡처 실패 안내 5종 — 「스피커 듣기」 표현 제거 · 7개 국어 · 쉬운 말
-  · versionCode 242 / versionName 1.0.42 · 1.0.42 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
+  · versionCode 243 / versionName 1.0.43 · 1.0.43 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
 
   python3 tests/v240_fan_restore_grid4_drawer_icon.py [index.html 경로]
 """
@@ -118,13 +118,13 @@ print('\n[① 버전 · 파일 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 242', vc is not None and int(vc.group(1)) == 242, vc.group(1) if vc else '')
-check('gradle versionName 1.0.42', vn is not None and vn.group(1) == '1.0.42', vn.group(1) if vn else '')
-check('푸터 1.0.42', '<div class="footver">June bee Version 1.0.42</div>' in html)
-check('여행비서 버전 표기 1.0.42', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.42<', html) is not None)
-check('appVersion 7개 국어 = 1.0.42',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.42'[^}]*es:'June bee Version 1\.0\.42'\}", html) is not None)
-check('1.0.42 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.42') == 9, str(html.count('1.0.42')))
+check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
+check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
+check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
+check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
+check('appVersion 7개 국어 = 1.0.43',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
+check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
 check('1.0.39 잔재 없음', html.count('1.0.39') == 0, str(html.count('1.0.39')))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -149,7 +149,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v240 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v240 공지가 각 언어 맨 위(v239 카드보다 앞)',
       len(cards) == 7 and html.find('✨ June bee v240 ') < html.find('✨ June bee v239 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v242 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v243 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v240 공지 한국어 — 퀵 메뉴 복원 · 전체 도구 아이콘 · 4개씩 · 크게 · Pro 업그레이드 링크 · 유튜브 학습 오류 안내',
       all(k in ko_card for k in ['퀵 메뉴', '복원', '전체 도구', '4개', '크게', 'Pro 업그레이드', '유튜브 학습 오류']),
@@ -294,17 +294,21 @@ check('드래그 IDS 는 6개 그대로 (새 타일은 드래그 대상 아님) 
 print('\n[⑥ 💎 Pro 업그레이드 링크 — 번역기 화면 · 여행 비서 화면]')
 # ======================================================================
 brand = cut('<div class="brandline">', '<span id="uiLangProbe"', html)
-check('번역기 화면 — 헤더 안 #v240TrProLink · .v240prolink · aria-label "💎 Pro 업그레이드"',
+# v243: 💎 Pro 업그레이드 알약을 맨 위 줄 🚕 택시 바로 옆으로 옮겼다 (따로 서던 .v240probar 줄 제거)
+check('번역기 화면 — 맨 위 줄(brandline) 안 #v240TrProLink · .v240prolink · aria-label "💎 Pro 업그레이드" · 🚕 택시 바로 옆 · .v240probar 줄 없음',
       'id="v240TrProLink"' in brand and 'class="v240prolink"' in brand
-      and 'aria-label="💎 Pro 업그레이드"' in brand and 'v240probar' in brand)
+      and 'aria-label="💎 Pro 업그레이드"' in brand
+      and brand.find('id="topTaxiBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"')
+      and 'class="v240probar"' not in html and 'v240probar{' not in html)
 aihead = cut('<div class="aihead">', '</div>', html)
 check('여행 비서 화면 — .aihead 안 #v240AiProLink (제목과 ⚙️ 사이)',
       'id="v240AiProLink"' in aihead and 'class="v240prolink"' in aihead
       and aihead.find('id="aiModalTitle"') < aihead.find('id="v240AiProLink"') < aihead.find('id="aiSettingsBtn"'))
-check('CSS — .v240prolink 금빛 알약 · 다크 모드 · #v240AiProLink · 좁은 화면 글씨',
+check('CSS — .v240prolink 금빛 알약 · 다크 모드 · #v240AiProLink · 맨 위 줄 컴팩트 알약(v243) · 좁은 화면 글씨',
       '.v240prolink{flex:0 0 auto;display:inline-flex' in html and 'html[data-theme="dark"] .v240prolink{' in html
       and '#v240AiProLink{min-height:32px;padding:0 10px;font-size:11px}' in html
-      and '@media (max-width:360px){\n    #v240TrProLink{font-size:10.5px' in html)
+      and '.brandline > #v240TrProLink{flex:0 0 auto;height:22px;min-height:0;padding:0 7px;font-size:9.5px' in html
+      and '.brandline > #v240TrProLink{height:21px;padding:0 5px;font-size:8.5px}' in html)
 w_tr = "if(v240TrProLink) v240TrProLink.addEventListener('click', function(){ if(proSubOpen('upgrade')) return; if(proModal) proModal.hidden = false; });"
 w_ai = "if(v240AiProLink) v240AiProLink.addEventListener('click', function(){ if(proSubOpen('upgrade')) return; if(proModal) proModal.hidden = false; });"
 check('클릭 연결 — 두 링크 모두 proSubOpen(\'upgrade\') → 폴백 proModal.hidden = false (푸터 💎 Pro 와 같은 동작)',
