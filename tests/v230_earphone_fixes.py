@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.55 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.56 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None)
-check('1.0.55 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None)
+check('1.0.56 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.56') == 9, str(html.count('1.0.56')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -332,7 +332,7 @@ check('index.html window.jb230EarKick = v230EarKick — v221EarOn && !v221EarLis
       'window.jb230EarKick = v230EarKick;' in html
       and 'if(!v221EarOn || v221EarListening || v221EarRecog || v237EarPausedByCall) return false;' in wsrc
       and 'speakNow = (typeof speaking !== \'undefined\' && speaking)' in wsrc
-      and 'if(speakNow) return false;' in wsrc
+      and 'if(speakNow || v256EarBusyNow()) return false;' in wsrc   # v256: 번역·읽기 진행 중(busy)도 기다린다
       and 'return !!v221EarListen();' in wsrc)
 mute = nocomment(func_src(html, 'v157MuteSpeech'))
 check('index.html v157MuteSpeech / onAppPause — 이어폰 모드에서는 화면 꺼짐·blur 로 TTS 를 끊지 않는다',

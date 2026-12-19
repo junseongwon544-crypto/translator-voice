@@ -10,7 +10,7 @@
   · #v214IconGrid 한 줄 4개 (repeat(4,minmax(0,1fr))) · 원 78px(좁은 화면 70px) · 긴 라벨 줄바꿈
   · 💎 Pro 업그레이드 링크 — 번역기 헤더(#v240TrProLink) · 여행 비서 헤더(#v240AiProLink) → proSubOpen('upgrade') · 7개 국어
   · 🎓 유튜브 학습 캡처 실패 안내 5종 — 「스피커 듣기」 표현 제거 · 7개 국어 · 쉬운 말
-  · versionCode 248 / versionName 1.0.55 · 1.0.55 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.56 · 1.0.56 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
 
   python3 tests/v240_fan_restore_grid4_drawer_icon.py [index.html 경로]
 """
@@ -118,13 +118,13 @@ print('\n[① 버전 · 파일 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None)
-check('1.0.55 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None)
+check('1.0.56 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.56') == 9, str(html.count('1.0.56')))
 check('1.0.39 잔재 없음', html.count('1.0.39') == 0, str(html.count('1.0.39')))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -149,7 +149,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v240 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v240 공지가 각 언어 맨 위(v239 카드보다 앞)',
       len(cards) == 7 and html.find('✨ June bee v240 ') < html.find('✨ June bee v239 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v240 공지 한국어 — 퀵 메뉴 복원 · 전체 도구 아이콘 · 4개씩 · 크게 · Pro 업그레이드 링크 · 유튜브 학습 오류 안내',
       all(k in ko_card for k in ['퀵 메뉴', '복원', '전체 도구', '4개', '크게', 'Pro 업그레이드', '유튜브 학습 오류']),
@@ -297,7 +297,7 @@ brand = cut('<div class="brandline">', '<span id="uiLangProbe"', html)
 # v243: 💎 Pro 업그레이드 알약을 맨 위 줄 🚕 택시 바로 옆으로 옮겼다 (따로 서던 .v240probar 줄 제거)
 check('번역기 화면 — 맨 위 줄(brandline) 안 #v240TrProLink · .v240prolink · aria-label "💎 Pro 업그레이드" · 🚕 택시 바로 옆 · .v240probar 줄 없음',
       'id="v240TrProLink"' in brand and 'class="v240prolink"' in brand
-      and 'aria-label="💎 Pro 업그레이드"' in brand
+      and 'aria-label="💎 Pro"' in brand and '>💎 Pro</button>' in brand   # v256: 「업그레이드」 글씨 제거
       and brand.find('id="topTaxiBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"')
       and 'class="v240probar"' not in html and 'v240probar{' not in html)
 aihead = cut('<div class="aihead">', '</div>', html)
@@ -314,8 +314,8 @@ w_ai = "if(v240AiProLink) v240AiProLink.addEventListener('click', function(){ if
 check('클릭 연결 — 두 링크 모두 proSubOpen(\'upgrade\') → 폴백 proModal.hidden = false (푸터 💎 Pro 와 같은 동작)',
       w_tr in html and w_ai in html and "var v240TrProLink = $('v240TrProLink'), v240AiProLink = $('v240AiProLink');" in html
       and "function proSubOpen(reason){" in html and "if(reason === 'pack'" in html)
-check('i18n v240ProUp 7개 국어 — 💎 Pro 업그레이드 / Upgrade to Pro / Pro にアップグレード / 升级 Pro / อัปเกรดเป็น Pro / Nâng cấp Pro / Mejorar a Pro',
-      "v240ProUp:{ko:'💎 Pro 업그레이드', en:'💎 Upgrade to Pro', ja:'💎 Pro にアップグレード', zh:'💎 升级 Pro', th:'💎 อัปเกรดเป็น Pro', vi:'💎 Nâng cấp Pro', es:'💎 Mejorar a Pro'}" in html)
+check('i18n v240ProUp 7개 국어 — v256: 「💎 Pro」 (업그레이드 글씨 제거)',
+      "v240ProUp:{ko:'💎 Pro', en:'💎 Pro', ja:'💎 Pro', zh:'💎 Pro', th:'💎 Pro', vi:'💎 Pro', es:'💎 Pro'}" in html)
 body_pro = cut('v240ProUp:{', '},', html).split('{', 1)[1]
 bad_pro = [lg for lg in NONKO if HANGUL.search(re.search(r"(?:^|, )%s:'([^']*)'" % lg, body_pro).group(1))]
 check('v240ProUp 비한국어 6개 국어 한글 0건 · 라벨 앞 💎', not bad_pro and all(('💎' in re.search(r"(?:^|, )%s:'([^']*)'" % lg, body_pro).group(1)) for lg in LANGS), str(bad_pro))
@@ -341,10 +341,9 @@ JSON.stringify(out);
 except Exception as exc:
     labs = {}
     print('  v160T 실행 실패:', str(exc)[:300])
-check('quickjs — 화면 언어(uiLang)를 바꾸면 💎 Pro 업그레이드 라벨이 7개 국어로 바뀐다',
-      labs.get('ko') == '💎 Pro 업그레이드' and labs.get('en') == '💎 Upgrade to Pro' and labs.get('ja') == '💎 Pro にアップグレード'
-      and labs.get('zh') == '💎 升级 Pro' and labs.get('th') == '💎 อัปเกรดเป็น Pro' and labs.get('vi') == '💎 Nâng cấp Pro'
-      and labs.get('es') == '💎 Mejorar a Pro' and not [l for l in NONKO if HANGUL.search(labs.get(l, ''))], str(labs))
+check('quickjs — 화면 언어(uiLang)를 바꾸면 💎 Pro 라벨이 7개 국어로 그대로 유지된다 (v256)',
+      all(labs.get(l) == '💎 Pro' for l in ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'])
+      and not [l for l in NONKO if HANGUL.search(labs.get(l, ''))], str(labs))
 
 # ======================================================================
 print('\n[⑦ 🎓 유튜브 학습 캡처 실패 안내 — 쉬운 말로 · 「스피커 듣기」 제거]')

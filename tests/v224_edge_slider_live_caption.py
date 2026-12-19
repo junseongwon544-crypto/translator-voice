@@ -111,13 +111,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None)
-check('1.0.55 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None)
+check('1.0.56 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.56') == 9, str(html.count('1.0.56')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -175,12 +175,12 @@ check('paintSwipeHints — 레일도 두 핸들과 함께 숨긴다 (v224EdgeRai
       "try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }" in html
       and 'setSwipeHintHidden(rail, hide);' in html)
 place_src = func_src(html, 'v178PlaceSideTabs')
-check('v178PlaceSideTabs v233 — 비서는 위 110px 부터 대화 버튼 바로 위까지 길게 · › 대화는 bottom 84px · outBubble 의존 제거',
-      'V233_TAB_BOTTOM = 84' in html and 'V233_ASSIST_TOP = 110' in html and 'V233_ASSIST_GAP = 10' in html
-      and 'Math.round(h - V233_TAB_BOTTOM - V178_TAB_H / 2)' in place_src
+check('v178PlaceSideTabs v256 — › 대화(AI 대화)는 오른쪽 가장자리 가운데(h/2) · 비서는 위 110px 부터 대화 탭 위끝 10px 위까지 길게 · outBubble 의존 제거',
+      'V233_ASSIST_TOP = 110' in html and 'V233_ASSIST_GAP = 10' in html
+      and 'Math.round(h / 2)' in place_src
       and 'outBubble' not in place_src and 'assist.style.height = aH' in place_src)
-check('v233 CSS — 레일·비서가 위에서 대화 버튼 위까지 이어지고 대화 핸들은 화면 아래(bottom 84px)',
-      '#v224EdgeRail{top:110px;bottom:84px}' in html)
+check('v256 CSS — 레일이 위 110px ~ 대화 탭 위끝까지(#v224EdgeRail{top:110px;bottom:calc(50% + 58px)})',
+      '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' in html)
 
 PLACE = r'''
 var window = globalThis; window.addEventListener = function(){};
@@ -207,15 +207,15 @@ except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 p800 = next((x for x in pl if x['h'] == 800), {})
 p640 = next((x for x in pl if x['h'] == 640), {})
-check('h=800 — 비서 슬라이더 110~610 (가운데 360 · 길이 500) — 위에서 대화 버튼 바로 위까지 쭉 길게',
-      abs((p800.get('at') or 0) - 360) < 0.01 and abs((p800.get('ah') or 0) - 500) < 0.01, str(p800))
-check('h=800 — › 대화 버튼은 화면 아래 (가운데 668 · 620~716 · bottom 84px)',
-      abs((p800.get('lt') or 0) - 668) < 0.01 and abs((p800.get('ret') or 0) - 668) < 0.01, str(p800.get('lt')))
-check('h=800 — 비서 아래(610)와 대화 위(620)가 10px 틈으로 겹치지 않는다',
-      abs((p800.get('at') or 0) + (p800.get('ah') or 0) / 2 - 610) < 0.01 and (p800.get('at') or 0) + (p800.get('ah') or 0) / 2 + 10 <= (p800.get('lt') or 0) - 48 + 0.01)
-check('h=640 — 비서 110~450 (가운데 280 · 길이 340) · 대화 가운데 508 (460~556)',
-      abs((p640.get('at') or 0) - 280) < 0.01 and abs((p640.get('ah') or 0) - 340) < 0.01
-      and abs((p640.get('lt') or 0) - 508) < 0.01, str(p640))
+check('h=800 — 비서 슬라이더 110~342 (가운데 226 · 길이 232) — 위에서 대화 탭 바로 위까지 이어서 길게',
+      abs((p800.get('at') or 0) - 226) < 0.01 and abs((p800.get('ah') or 0) - 232) < 0.01, str(p800))
+check('h=800 — › 대화(AI 대화) 버튼은 오른쪽 가장자리 가운데 (가운데 400 · 352~448)',
+      abs((p800.get('lt') or 0) - 400) < 0.01 and abs((p800.get('ret') or 0) - 400) < 0.01, str(p800.get('lt')))
+check('h=800 — 비서 아래(342)와 대화 위(352)가 10px 틈으로 겹치지 않는다',
+      abs((p800.get('at') or 0) + (p800.get('ah') or 0) / 2 - 342) < 0.01 and (p800.get('at') or 0) + (p800.get('ah') or 0) / 2 + 10 <= (p800.get('lt') or 0) - 48 + 0.01)
+check('h=640 — 비서 110~262 (가운데 186 · 길이 152) · 대화 가운데 320 (272~368)',
+      abs((p640.get('at') or 0) - 186) < 0.01 and abs((p640.get('ah') or 0) - 152) < 0.01
+      and abs((p640.get('lt') or 0) - 320) < 0.01, str(p640))
 ok_layout = True
 for x in pl:
     H = x['h']

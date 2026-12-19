@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v243 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v243 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check("v243 공지가 각 언어 맨 위 (v242 카드보다 앞 · lang:'<div class=\"ncard\">…v243)",
       html.count('✨ June bee v243 ') == 7
       and html.find('✨ June bee v243 ') < html.find('✨ June bee v242 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v243 공지 한국어 — 화면 꺼짐 바로 번역 · 배터리 절전 제외 · 맨 아래 줄 4버튼 · Pro 업그레이드 택시 옆 · 🌤️·🆘 같은 크기 · 부채꼴 v234 이전 복원 · 이어폰 마이크만 사용 · SCO 자동 증폭 · dB 연결 중',
       all(k in ko_card for k in ['화면이 꺼져', '바로 번역', '배터리 절전 제외', '맨 아래 줄', 'Pro 업그레이드', '탑시 옆'.replace('탑', '택'), '🌤️', '같은 크기', '부채꼴 퀵 메뉴는 v234 이전', '이어폰 마이크만 사용', '자동 증폭', '연결 중']),
@@ -180,7 +180,7 @@ check('v221EarKick — v237 통화 일시정지 가드 그대로 · 숨김이면
 kn = func_src(html, 'v243EarKickNow')
 check('v243EarKickNow — 이어폰 ON·듣는 중·recog·통화중·speaking 이면 false · 재궤 상한 2 · 120ms 직접킥 새법 · v221EarListen 호출',
       'if(!v221EarOn || v221EarListening || v221EarRecog || v237EarPausedByCall) return false;' in kn
-      and 'if(speakNow) return false;' in kn and 'if(v243EarKickDepth >= 2) return false;' in kn
+      and 'if(speakNow || v256EarBusyNow()) return false;' in kn and 'if(v243EarKickDepth >= 2) return false;' in kn
       and 'now - v243LastDirectKickAt < 120' in kn and 'v221EarListen();' in kn)
 listen_src = func_src(html, 'v221EarListen')
 check('v221EarListen r.onresult 확정 — 화면 꺼짐이면 220ms 디바운스 없이 즉시 v221EarCommit(txH) · 보이면 setTimeout(220) 유지',
@@ -242,7 +242,7 @@ check('Native.openBatteryOptimizationSettings / Native.isIgnoringBatteryOptimiza
       and 'Native.isIgnoringBatteryOptimizations = function(){ try{ return !!B.isIgnoringBatteryOptimizations(); }' in html)
 check("배선 — on('v243BattBtn', 'click', v243OpenBattery) · 시트 열 때 v243PaintBattery · v221PaintEar · 반영 표시",
       "on('v243BattBtn', 'click', v243OpenBattery);" in html
-      and 'try{ v243PaintBattery(); }catch(eB243){} try{ v243PaintBtOnly(); v243SyncNativeBtOnly(); }catch(eB243o){} v237SyncNativeTune(); return true; }' in cut('function v221EarSheetOpen(){', '\n', html)
+      and 'try{ v243PaintBattery(); }catch(eB243){} try{ v243PaintBtOnly(); v243SyncNativeBtOnly(); }catch(eB243o){} return true; }' in cut('function v221EarSheetOpen(){', '\n', html)
       and 'try{ v243PaintBattery(); }catch(eB243){}   // v243 🔋' in html)
 openbat = kt_fun(MAIN_KT, 'openBatteryOptimizationSettings')
 check('MainActivity JsBridge openBatteryOptimizationSettings() — @JavascriptInterface · ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS · 실패 시 ACTION_APPLICATION_DETAILS_SETTINGS(package:…)',
@@ -286,9 +286,9 @@ i18n_check('v243MicScoWait', '{db}')
 # ======================================================================
 print('\n[④ 📵 이어폰 마이크만 사용 · 🎧 SCO 자동 증폭(AGC) · dB 연결 중]')
 # ======================================================================
-check('시트 HTML — 「🎧 이어폰 마이크로 듣기」 #v239BtMicHint 바로 아래 #v243BtOnlyChk · 라벨/힌트 · 기본 미체크 (기본 OFF)',
-      'id="v239BtMicHint"' in sheet and 'id="v243BtOnlyChk"' in sheet
-      and sheet.find('id="v239BtMicHint"') < sheet.find('id="v243BtOnlyChk"') < sheet.find('id="v242MicLevel"')
+check('시트 HTML — v256 🎙️ 듣는 방법 카드(#v256MicPocket) 아래 #v243BtOnlyChk · 라벨/힌트 · 기본 미체크 (기본 OFF)',
+      'id="v256MicPocket"' in sheet and 'id="v243BtOnlyChk"' in sheet
+      and sheet.find('id="v256MicPocket"') < sheet.find('id="v243BtOnlyChk"') < sheet.find('id="v242MicLevel"')
       and '<input type="checkbox" id="v243BtOnlyChk">' in sheet
       and '📵 이어폰 마이크만 사용 (폰 마이크로 안 넘어감)' in sheet
       and 'id="v243BtOnlyLab"' in sheet and 'id="v243BtOnlyHint"' in sheet)
@@ -319,24 +319,19 @@ check('scoWallClockTick — earBtOnlyOn 이면 callback.onScoSilentBlocked() · 
       and re.search(r'else \{\s*scoFallbackToPhone\(\)\s*\}', tick) is not None
       and 'wall >= SCO_SOURCE_RETRY_MS && !scoRetried' in tick)
 
-check('AGC 상수 — SCO_AGC_TARGET_DB -20 · SCO_AGC_NOISE_CAP_DB -52 · SCO_AGC_SPEECH_MARGIN_DB 12 · SCO_AGC_MAX_GAIN 64.0f · ATTACK 0.25f · RELEASE 0.03f · NOISE_RISE 0.01',
-      'private const val SCO_AGC_TARGET_DB = -20.0' in DG_KT
-      and 'private const val SCO_AGC_NOISE_CAP_DB = -52.0' in DG_KT
+check('v256 SCO 고정값 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · scoHeardNow 판정용 SCO_AGC_SPEECH_MARGIN_DB 12.0 · SCO_AGC_NOISE_RISE 0.01 (AGC 게인 상수는 제거)',
+      'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT
+      and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
+      and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
       and 'private const val SCO_AGC_SPEECH_MARGIN_DB = 12.0' in DG_KT
-      and 'private const val SCO_AGC_MAX_GAIN = 64.0f' in DG_KT
-      and 'private const val SCO_AGC_ATTACK = 0.25f' in DG_KT
-      and 'private const val SCO_AGC_RELEASE = 0.03f' in DG_KT
       and 'private const val SCO_AGC_NOISE_RISE = 0.01' in DG_KT
-      and 'import kotlin.math.pow' in DG_KT)
+      and 'SCO_AGC_TARGET_DB' not in DG_KT and 'SCO_AGC_MAX_GAIN' not in DG_KT and 'scoAgcGain' not in DG_KT)
 run = kt_fun(DG_KT, 'runSession')
-check('runSession — btInput 이면 기본 증폭 뒤 AGC: dbIn = frameDb(copy) · scoNoiseDb 추적 · scoHeardNow = dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB · goalDb(말=-20 / 바닥=-52) · want = 10^((goal-db)/20).coerceIn(1, 64) · attack/release · applyBluetoothGain(copy, scoAgcGain)',
+check('runSession — v256: SCO 자동 증폭(AGC) 영구 끔 · scoNoiseDb 추적 · scoHeardNow = dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB 그대로 · goalDb/scoAgcGain 없음',
       'val dbIn = frameDb(copy)' in run
       and 'if (dbIn < scoNoiseDb) scoNoiseDb = dbIn else scoNoiseDb += (dbIn - scoNoiseDb) * SCO_AGC_NOISE_RISE' in run
       and 'scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)' in run
-      and 'val goalDb = if (scoHeardNow) SCO_AGC_TARGET_DB else SCO_AGC_NOISE_CAP_DB' in run
-      and 'val want = 10.0.pow((goalDb - dbIn) / 20.0).toFloat().coerceIn(1.0f, SCO_AGC_MAX_GAIN)' in run
-      and '(if (want > scoAgcGain) SCO_AGC_ATTACK else SCO_AGC_RELEASE)' in run
-      and 'if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)' in run)
+      and 'goalDb' not in run and 'scoAgcGain' not in run)
 check('scoHeard 는 v243: 소음 바닥보다 확실히 큰 말소리만 (if (btInput && scoHeardNow) scoHeard = true) · 옛 if (btInput && db > SCO_HEARD_DB) 없음',
       'if (btInput && scoHeardNow) scoHeard = true' in run and 'if (btInput && db > SCO_HEARD_DB) scoHeard = true' not in run)
 mtext = func_src(html, 'v242MicLevelText')
@@ -368,7 +363,7 @@ brand = cut('<div class="brandline">', '<span id="uiLangProbe"', html)
 check('💎 Pro 업그레이드 — 맨 위 줄 brandline 안 🚕 택시 바로 뒤 · 🐝 PRO(#v178FloatBtn) 앞 · .v240probar 줄은 없음 · aria-label / title 유지',
       brand.find('id="topTaxiBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"')
       and 'class="v240prolink" id="v240TrProLink"' in brand
-      and 'aria-label="💎 Pro 업그레이드"' in brand
+      and 'aria-label="💎 Pro"' in brand and '>💎 Pro</button>' in brand   # v256: 「업그레이드」 글씨 제거
       and '<div class="v240probar">' not in html and '.v240probar{' not in html)
 check('CSS — .brandline > #v240TrProLink 컴팩트 금밈 알약(height 22px · 9.5px · padding 0 7px) · ≤400px 9px · ≤360px 21px/8.5px · 클릭 proSubOpen(\'upgrade\') 그대로',
       '.brandline > #v240TrProLink{flex:0 0 auto;height:22px;min-height:0;padding:0 7px;font-size:9.5px' in html
@@ -503,7 +498,7 @@ JSON.stringify(__out);
 flush(ctx)
 check('quickjs: 화면 꺼짐 — TTS 중엔 다음 듣기를 기다렸다가(v243EarKickNow 가 speaking 이면 false) TTS 끝(done) → 타이머 없이 바로 다음 듣기 시작',
       q2.get('speaking') is True and q2.get('speakCalls') == 1 and q2.get('srWhileSpeaking') == 1
-      and q2.get('timerDuringSpeak') is True and q2.get('srAfterDone') == 2 and q2.get('speakingAfter') is False, str(q2)[:300])
+      and q2.get('timerDuringSpeak') is False and q2.get('srAfterDone') == 2 and q2.get('speakingAfter') is False, str(q2)[:300])
 
 # 2) 화면이 보일 때는 v242 그대로 — 220ms 디바운스
 q3 = J(r'''
@@ -554,9 +549,11 @@ check('quickjs: visibilitychange(숨김) — 남아 있던 pending 문장을 타
 q5 = J(r'''
 __out = {};
 __srInsts.length = 0;
+if(__speakTextCalls.length) __speakTextCalls[__speakTextCalls.length - 1].done();   /* v256: 이전 턴 TTS 끝(busy 해제) */
 v221EarStopRecog();
 v221EarStopTimers();
 speaking = false;
+if(typeof v256EarSetBusy === 'function') v256EarSetBusy(false);
 v221EarPending = '';
 v221EarRestartTimer = setTimeout(function(){}, 250);
 document.hidden = true;
@@ -574,13 +571,19 @@ check('quickjs: visibilitychange(숨김, pending 없음) — 예약된 다음 �
 q6 = J(r'''
 __out = {};
 v221EarStopRecog(); v221EarStopTimers(); speaking = false; v221EarPending = '';
+if(typeof v256EarSetBusy === 'function') v256EarSetBusy(false);
 document.hidden = true;
 __srInsts.length = 0; __trCalls.length = 0;
 v221EarPending = '펄스 확인 문장';
 __out.p1 = window.jb243EarPulse();
 __out.tr1 = __trCalls.length;
 __out.pending1 = v221EarPending;
-__speakTextCalls[__speakTextCalls.length - 1].done();
+JSON.stringify(__out);
+''')
+flush(ctx)
+q6b = J(r'''
+__out = __out || {};
+__speakTextCalls[__speakTextCalls.length - 1].done();   /* v256: 이 턴 TTS 끝 → busy 해제 */
 v221EarStopRecog(); v221EarStopTimers(); speaking = false; v221EarPending = '';
 __out.p2 = window.jb243EarPulse();
 __out.sr2 = __srInsts.length;
@@ -594,6 +597,7 @@ v221EarStopRecog();
 JSON.stringify(__out);
 ''')
 flush(ctx)
+q6 = q6b
 check('quickjs: jb243EarPulse — pending 남으면 그 자리에서 commit(true) · 유휴면 바로 v221EarListen(true) · speaking 이면 false · 통화 일시정지면 false',
       q6.get('p1') is True and q6.get('tr1') == 1 and q6.get('pending1') == ''
       and q6.get('p2') is True and q6.get('sr2') == 1

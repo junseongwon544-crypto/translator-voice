@@ -2,7 +2,7 @@
 """v237 검사 — 🎛️ 이어폰 모드 실시간 테스트 튜닝(출시 전 제거용) + 📞 전화 통화 시 자동 일시정지 → 통화 종료 후 자동 재개
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.55 · 푸터·여행비서·appVersion 7개 국어 · 1.0.55 정확히 9군데
+    - versionCode 248 / versionName 1.0.56 · 푸터·여행비서·appVersion 7개 국어 · 1.0.56 정확히 9군데
     - v237 공지 카드 7개 국어(비한국어 한글 0) · v236 카드보다 앞(v239 카드가 위) · §
     - v237 i18n 키 7개 국어
  ② 이어폰 설정 시트 안 🎛️ 테스트 튜닝 패널 UI
@@ -134,26 +134,26 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v237 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v237 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v237 공지가 v236 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v237 ') < html.find('✨ June bee v236 ')
       and html.count('✨ June bee v237 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 check('v237 공지 한국어 — 테스트 튜닝 · 마이크 증폭 · 소음 차단 · 말 끝 대기 · 기본값 복원 · 전화 일시정지 · 자동 재개',
       len(cards) == 7 and all(k in cards[0] for k in ['테스트 튜닝', '마이크 증폭', '소음 차단', '말 끝 대기', '기본값 복원', '전화', '일시', '재개']),
       (cards[0][:100] if cards else ''))
 
 I18N = cut('  var V215_I18N = {', '\n  };', html)
-new_keys = ['v237TuneTitle', 'v237TuneHint', 'v237GainLab', 'v237FloorLab', 'v237GateLab', 'v237EndpointLab', 'v237Reset', 'v237ResetDone']
+new_keys = ['v256MicModeHead', 'v256MicModeHint', 'v256MicPhone', 'v256MicPhoneSub', 'v256MicPocket', 'v256MicPocketSub', 'v256MicNowPhone', 'v256MicNowPocket', 'v256PocketOnToast', 'v256PocketOffToast']
 bad_i18n = []
 i18n_vals = {}
 for k in new_keys:
@@ -173,13 +173,14 @@ for k in new_keys:
             d[lg] = mm.group(1).replace("\\'", "'")
     i18n_vals[k] = d
 check('v237 i18n %d개 키 × 7개 국어 (비한국어 한글 0)' % len(new_keys), not bad_i18n, str(bad_i18n[:4]))
-check('v237 제목 = 🎛️ 테스트 튜닝 (출시 전 제거용) · 기본값 복원 · 증폭·문턱·게이트·말 끝 대기 라벨',
-      i18n_vals.get('v237TuneTitle', {}).get('ko') == '🎛️ 테스트 튜닝 (출시 전 제거용)'
-      and i18n_vals.get('v237Reset', {}).get('ko') == '↺ 기본값 복원'
-      and '마이크 증폭' in i18n_vals.get('v237GainLab', {}).get('ko', '')
-      and '소음 차단 문턱' in i18n_vals.get('v237FloorLab', {}).get('ko', '')
-      and '소음 차단' in i18n_vals.get('v237GateLab', {}).get('ko', '')
-      and '말 끝 대기' in i18n_vals.get('v237EndpointLab', {}).get('ko', ''))
+check('v256 문구 — 🎙️ 듣는 방법 · 📱 폰 마이크 · 👖 주머니 모드 · 한 줄 설명은 인식 표현(음질 표현 X) · 「지금:」 상태 줄',
+      i18n_vals.get('v256MicModeHead', {}).get('ko') == '🎙️ 듣는 방법'
+      and i18n_vals.get('v256MicPhone', {}).get('ko') == '📱 폰 마이크'
+      and i18n_vals.get('v256MicPocket', {}).get('ko') == '👖 주머니 모드'
+      and i18n_vals.get('v256MicPhoneSub', {}).get('ko') == '폰을 꺼내서 말할 때 · 또렷하게 알아들어요'
+      and i18n_vals.get('v256MicPocketSub', {}).get('ko') == '폰은 주머니에, 이어폰 마이크로 듣기 · 인식이 조금 떨어질 수 있어요'
+      and '음질' not in (i18n_vals.get('v256MicPhoneSub', {}).get('ko', '') + i18n_vals.get('v256MicPocketSub', {}).get('ko', ''))
+      and i18n_vals.get('v256MicNowPhone', {}).get('ko', '').startswith('지금:'))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -193,66 +194,68 @@ check('esprima — 모든 <script>', ok_js, err or ('%d블록' % len(blocks_js))
 check('assets/index.html 과 바이트 동일', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read())
 
 # ======================================================================
-print('\n[② 🎛️ 이어폰 설정 시트 안 테스트 튜닝 패널 UI]')
+print('\n[② v256 🎙️ 듣는 방법 카드 — 테스트 튜닝 패널 제거 · 📱 폰 마이크 / 👖 주머니 모드]')
 # ======================================================================
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163', html)
-check('#v221EarSheet 안에 #v237TuneBox — #v230EarCueHint 아래 · #v221EarCloseBtn 위',
-      all(x in sheet for x in ['id="v237TuneBox"', 'id="v230EarCueHint"', 'id="v221EarCloseBtn"'])
-      and sheet.find('id="v230EarCueHint"') < sheet.find('id="v237TuneBox"') < sheet.find('id="v221EarCloseBtn"'))
-check('패널 제목 = 🎛️ 테스트 튜닝 (출시 전 제거용) · 안내 문구 · 기본값 복원 버튼',
-      '🎛️ 테스트 튜닝 (출시 전 제거용)' in sheet and 'id="v237TuneHint"' in sheet
-      and 'id="v237TuneReset"' in sheet and '↺ 기본값 복원' in sheet)
-g_in = re.search(r'<input[^>]*id="v237Gain"[^>]*>', sheet)
-check('마이크 증폭 슬라이더 #v237Gain — range · min 1.0 · max 3.5 · step 0.1 · 기본 1.8',
-      g_in is not None and all(a in g_in.group(0) for a in ['type="range"', 'min="1.0"', 'max="3.5"', 'step="0.1"', 'value="1.8"']),
-      g_in.group(0) if g_in else '')
-f_in = re.search(r'<input[^>]*id="v237FloorDb"[^>]*>', sheet)
-check('소음 차단 문턱 슬라이더 #v237FloorDb — range · min -56 · max -26 · step 2 · 기본 -42',
-      f_in is not None and all(a in f_in.group(0) for a in ['type="range"', 'min="-56"', 'max="-26"', 'step="2"', 'value="-42"']),
-      f_in.group(0) if f_in else '')
-gc_in = re.search(r'<input[^>]*id="v237GateChk"[^>]*>', sheet)
-check('소음 차단 ON/OFF 토글 #v237GateChk — checkbox · 기본 checked',
-      gc_in is not None and 'type="checkbox"' in gc_in.group(0) and 'checked' in gc_in.group(0))
-e_in = re.search(r'<input[^>]*id="v237Endpoint"[^>]*>', sheet)
-check('말 끝 대기 시간 슬라이더 #v237Endpoint — range · min 700 · max 2000 · step 100 · 기본 1300',
-      e_in is not None and all(a in e_in.group(0) for a in ['type="range"', 'min="700"', 'max="2000"', 'step="100"', 'value="1300"']),
-      e_in.group(0) if e_in else '')
-check('기본값 표시 라벨 — 1.8x · -42dB · 1300ms · 증폭/문턱/게이트/말 끝 대기 라벨 요소',
-      'id="v237GainVal">1.8x<' in sheet and 'id="v237FloorVal">-42dB<' in sheet and 'id="v237EndpointVal">1300ms<' in sheet
-      and all(x in sheet for x in ['id="v237GainLab"', 'id="v237FloorLab"', 'id="v237GateLab"', 'id="v237EndpointLab"']))
-css237 = cut('/* v237 🎛️ 이어폰 모드 테스트 튜닝', '#v222BgmPlayBtn', html)
-check('CSS — #v237TuneBox · .v237row · #v237TuneReset 스타일', all(x in css237 for x in ['#v237TuneBox{', '.v237row{', '#v237TuneReset{', '#v237TuneHead{']))
+check('v237 테스트 튜닝 패널 제거 — #v237TuneBox·#v237Gain·#v237FloorDb·#v237GateChk·#v237Endpoint·#v237TuneReset · v237 i18n 키 없음',
+      all(x not in html for x in ['id="v237TuneBox"', 'id="v237Gain"', 'id="v237FloorDb"', 'id="v237GateChk"', 'id="v237Endpoint"', 'id="v237TuneReset"',
+                                   'v237TuneTitle', 'v237TuneHint', 'v237GainLab', 'v237FloorLab', 'v237GateLab', 'v237EndpointLab', 'v237Reset', 'v237ResetDone']))
+check('v239 감도 프리셋 4버튼 · 이어폰 마이크 체크박스 · v254 자동 증폭 토글도 제거 (카드 두 장으로 합침)',
+      all(x not in html for x in ['id="v239PresetBox"', 'id="v239BtnNormal"', 'id="v239BtnPocket"', 'id="v239BtnNoisy"', 'id="v239BtnAuto"',
+                                   'id="v239BtMicChk"', 'id="v254ScoAgcChk"', 'V239_EAR_PRESETS', 'V254_LS_SCO_AGC_OFF']))
+check('#v256MicModeBox — #v228EarSupportNote 바로 아래 · #v243BattBox 보다 앞 · 제목 🎙️ 듣는 방법 · 안내 · 상태 줄 #v239PresetState',
+      all(x in sheet for x in ['id="v256MicModeBox"', 'id="v256MicModeHead"', 'id="v256MicModeHint"', 'id="v239PresetState"'])
+      and sheet.find('id="v228EarSupportNote"') < sheet.find('id="v256MicModeBox"') < sheet.find('id="v243BattBox"')
+      and '🎙️ 듣는 방법' in sheet and '지금: 📱 폰 마이크' in sheet)
+check('두 카드 — 📱 폰 마이크(#v256MicPhone · .on · aria-checked true) / 👖 주머니 모드(#v256MicPocket) · 한 줄 설명은 인식 표현(음질 표현 X)',
+      'class="v256micmode on" id="v256MicPhone" role="radio" aria-checked="true"' in sheet
+      and 'class="v256micmode" id="v256MicPocket" role="radio" aria-checked="false"' in sheet
+      and '📱 폰 마이크' in sheet and '폰을 꺼내서 말할 때 · 또렷하게 알아들어요' in sheet
+      and '👖 주머니 모드' in sheet and '폰은 주머니에, 이어폰 마이크로 듣기 · 인식이 조금 떨어질 수 있어요' in sheet
+      and '음질' not in cut('id="v256MicModeBox"', 'id="v243BattBox"'))
+check('i18n v256 듣는 방법 키 7개 국어 (비한국어 한글 0) — v256MicModeHead · Hint · Phone · PhoneSub · Pocket · PocketSub · NowPhone · NowPocket · PocketOnToast · PocketOffToast',
+      all(('%s:{' % k) in html for k in ['v256MicModeHead', 'v256MicModeHint', 'v256MicPhone', 'v256MicPhoneSub', 'v256MicPocket', 'v256MicPocketSub',
+                                           'v256MicNowPhone', 'v256MicNowPocket', 'v256PocketOnToast', 'v256PocketOffToast'])
+      and all(len(re.findall(r"(?:^|\n    )%s:\{[^\n]*\}" % k, html)) == 1 for k in ['v256MicPhone', 'v256MicPocket', 'v256MicPhoneSub', 'v256MicPocketSub'])
+      and all((not HANGUL.search(re.search(r"%s:\{[^\n]*?%s:'([^']*)'" % (k, lg), html).group(1)))
+              for k in ['v256MicPhone', 'v256MicPocket', 'v256MicPhoneSub', 'v256MicPocketSub', 'v256MicNowPhone', 'v256MicNowPocket', 'v256PocketOnToast', 'v256PocketOffToast']
+              for lg in ['en', 'ja', 'zh', 'th', 'vi', 'es']))
+css256 = cut('/* ==== v256 🎙️ 듣는 방법', '#v242MicLevel{')
+check('CSS — .v256micmode (카드 두 장) · .v256micmode.on 강조 · #v256MicModeBox · #v239PresetState 유지',
+      all(x in html for x in ['.v256micmode{', '.v256micmode.on{', '#v256MicModeBox{', '#v239PresetState{']))
 
 # ======================================================================
 print('\n[③ index.html JS — 저장·네이티브 전달·통화 일시정지 훅]')
 # ======================================================================
-check("localStorage 키 V237_LS_EAR_TUNE = 'jb237_ear_tune_v1' · 기본값 { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 }",
-      "var V237_LS_EAR_TUNE = 'jb237_ear_tune_v1';" in html
-      and 'var V237_EAR_TUNE_DEF = { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 };' in html)
-check('v237 함수 모음 — v237EarTune · v237SaveEarTune · v237ResetEarTune · v237PaintTune · 입력 핸들러 4개 · 호출 훅 2개',
+check('v256 고정값 — V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 } · v256FixedTune() · localStorage jb237_ear_tune_v1 제거 (값은 고정)',
+      "var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };" in html
+      and 'function v256FixedTune(){' in html
+      and 'jb237_ear_tune_v1' not in html and 'V237_LS_EAR_TUNE' not in html)
+check('v256 함수 모음 — v256MicMode · v256PaintMicMode · v256SetMicMode · v256OnMicPhone · v256OnMicPocket · v239BtMicOn · v239SetBtMic · v239SyncNativeBtMic · v239PaintBtMic · v256FixedTune',
       all(('function ' + f + '(') in html for f in [
-          'v237EarTune', 'v237SyncNativeTune', 'v237SaveEarTune', 'v237ResetEarTune', 'v237PaintTune',
-          'v237OnGainInput', 'v237OnFloorInput', 'v237OnGateChange', 'v237OnEndpointInput', 'v237EarCallPause', 'v237EarCallResume']))
-sync_src = func_src(html, 'v237SyncNativeTune')
-check('v237SyncNativeTune — AND.setEarphoneTune(q.gain, !!q.gateOn, q.floorDb, q.endpointMs) 호출',
-      'AND.setEarphoneTune' in sync_src and 'q.gain, !!q.gateOn, q.floorDb, q.endpointMs' in sync_src)
-save_src = func_src(html, 'v237SaveEarTune')
-check('v237SaveEarTune — 범위 클램프(v237TuneClean) → localStorage 저장(v221LsSet) → 네이티브 동기화 → 다시 그리기',
-      'v237TuneClean(cur)' in save_src and 'v221LsSet(V237_LS_EAR_TUNE' in save_src
-      and 'v237SyncNativeTune(t)' in save_src and 'v237PaintTune(t)' in save_src)
-check('Native.setEarphoneTune 래퍼 — B.setEarphoneTune(Number(gain), !!gateOn, Number(floorDb), Math.round(Number(endpointMs)))',
+          'v256FixedTune', 'v239BtMicOn', 'v256MicMode', 'v239SyncNativeBtMic', 'v256PaintMicMode', 'v239PaintBtMic', 'v239SetBtMic',
+          'v256SetMicMode', 'v256OnMicPhone', 'v256OnMicPocket', 'v237EarCallPause', 'v237EarCallResume']))
+check('v256PaintMicMode — 📱/👖 카드 .on·aria-checked · 라벨 6개(v256Mic*) · 상태 줄 #v239PresetState (v256MicNowPhone/NowPocket)',
+      "v215El('v256MicPhone')" in func_src(html, 'v256PaintMicMode') and "v215El('v256MicPocket')" in func_src(html, 'v256PaintMicMode')
+      and "aria-checked" in func_src(html, 'v256PaintMicMode') and "v221SetTx('v239PresetState'" in func_src(html, 'v256PaintMicMode')
+      and "'v256MicPhoneSub'" in func_src(html, 'v256PaintMicMode') and "'v256MicPocketSub'" in func_src(html, 'v256PaintMicMode'))
+check('v239SetBtMic — localStorage jb239_ear_btmic_v1 (1/0) · v239SyncNativeBtMic · v256PaintMicMode · 토스트 · JS 는 AND.setEarphoneTune 을 부르지 않는다 (폰 마이크 기본값 보존 · SCO 고정값은 Kotlin)',
+      "v221LsSet(V239_LS_EAR_BTMIC, on ? '1' : '0')" in func_src(html, 'v239SetBtMic')
+      and 'v239SyncNativeBtMic(on);' in func_src(html, 'v239SetBtMic')
+      and 'v256PaintMicMode();' in func_src(html, 'v239SetBtMic')
+      and "'v256PocketOnToast'" in func_src(html, 'v239SetBtMic') and "'v256PocketOffToast'" in func_src(html, 'v239SetBtMic')
+      and 'setEarphoneTune' not in func_src(html, 'v256FixedTune') and 'setEarphoneTune' not in func_src(html, 'v239SetBtMic')
+      and 'setEarphoneTune' not in func_src(html, 'v256PaintMicMode'))
+check('Native.setEarphoneTune 래퍼 — B.setEarphoneTune(Number(gain), !!gateOn, Number(floorDb), Math.round(Number(endpointMs))) (기존 그대로)',
       'Native.setEarphoneTune = function(gain, gateOn, floorDb, endpointMs)' in html
       and 'B.setEarphoneTune(Number(gain), !!gateOn, Number(floorDb), Math.round(Number(endpointMs)))' in html)
-check('v221Wire — #v237Gain/#v237FloorDb/#v237Endpoint input·change · #v237GateChk change · #v237TuneReset click 연결',
-      all(s in html for s in [
-          "on('v237Gain', 'input', v237OnGainInput)", "on('v237Gain', 'change', v237OnGainInput)",
-          "on('v237FloorDb', 'input', v237OnFloorInput)", "on('v237FloorDb', 'change', v237OnFloorInput)",
-          "on('v237GateChk', 'change', v237OnGateChange)", "on('v237Endpoint', 'input', v237OnEndpointInput)",
-          "on('v237Endpoint', 'change', v237OnEndpointInput)", "on('v237TuneReset', 'click', v237ResetEarTune)"]))
-check('v221EarStart → v237SyncNativeTune() · v221EarSheetOpen → v237PaintTune() · v221Wire 시작 시 v237PaintTune()+v237SyncNativeTune()',
-      'v237SyncNativeTune(); }catch(eT237){}' in func_src(html, 'v221EarStart')
-      and 'v237PaintTune(); }catch(eT){' in func_src(html, 'v221EarSheetOpen')
-      and 'try{ v237PaintTune(); v237SyncNativeTune(); }catch(eT237w){}' in html)
+check("v221Wire — on('v256MicPhone','click',v256OnMicPhone) · on('v256MicPocket','click',v256OnMicPocket) · v237 슬라이더 배선 없음",
+      "on('v256MicPhone', 'click', v256OnMicPhone);" in html and "on('v256MicPocket', 'click', v256OnMicPocket);" in html
+      and "on('v237Gain'" not in html and "on('v239BtnNormal'" not in html and "on('v254ScoAgcChk'" not in html)
+check('v221EarSheetOpen → v256PaintMicMode()+v239SyncNativeBtMic() · v221Wire 시작 시에도 같은 초기 반영 · v221EarStart 에서 v237SyncNativeTune 제거',
+      'try{ v256PaintMicMode(); v239SyncNativeBtMic(); }catch(eB239)' in func_src(html, 'v221EarSheetOpen')
+      and 'try{ v256PaintMicMode(); v239SyncNativeBtMic(); }catch(eB239w){}' in html
+      and 'v237SyncNativeTune' not in html)
 check('통화 중 재듣기 차단 — v221EarKick · v221EarListen · v230EarKick 모두 v237EarPausedByCall 이면 멈춘다',
       'if(v237EarPausedByCall) return false;' in func_src(html, 'v221EarKick')
       and 'v221EarRecog || v237EarPausedByCall) return false;' in func_src(html, 'v221EarListen')
@@ -341,9 +344,17 @@ check('fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpo
       and 'gain.toFloat().coerceIn(EAR_GAIN_MIN, EAR_GAIN_MAX)' in DG_KT
       and 'floorDb.coerceIn(EAR_FLOOR_DB_MIN, EAR_FLOOR_DB_MAX)' in DG_KT
       and 'endpointMs.coerceIn(EAR_ENDPOINT_MIN_MS, EAR_ENDPOINT_MAX_MS)' in DG_KT)
-check('듣기 턴 스냅샷 — val earGainCfg = earGain · earGateCfg = earGateOn (btInput 면 v254 scoAgcOff && earGateOn) · earFloorCfg = earFloorDb · earEndpointCfg = earEndpointMs.toLong()',
-      'val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain' in DG_KT and 'val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn' in DG_KT   # v254 SCO 자동 증폭 끄기
-      and 'val earFloorCfg = earFloorDb' in DG_KT and 'val earEndpointCfg = earEndpointMs.toLong()' in DG_KT)
+check('듣기 턴 스냅샷 — v256: 폰 마이크(기본)는 기존 값 그대로 · 이어폰 마이크(SCO = scoPocket = btInput)는 고정값 1.0x(최소 2.4배)·-26dB·700ms·게이트 ON',
+      'val scoPocket = btInput' in DG_KT
+      and 'val earGainCfg = if (scoPocket) maxOf(SCO_FIXED_GAIN, SCO_GAIN_MIN) else earGain' in DG_KT
+      and 'val earGateCfg = if (scoPocket) true else earGateOn' in DG_KT
+      and 'val earFloorCfg = if (scoPocket) SCO_FIXED_FLOOR_DB else earFloorDb' in DG_KT
+      and 'val earEndpointCfg = if (scoPocket) SCO_FIXED_ENDPOINT_MS.toLong() else earEndpointMs.toLong()' in DG_KT)
+check('v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · 폰 마이크 기본 상수는 기존 그대로(1.8f / -42.0 / 1300)',
+      'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
+      and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
 check('이어폰 게인 — if (s.earphone) applyBluetoothGain(copy, earGainCfg) else if (btTuned) applyBluetoothGain(copy, BT_GAIN)',
       'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT
       and 'else if (btTuned) applyBluetoothGain(copy, BT_GAIN)' in DG_KT
@@ -385,12 +396,18 @@ hj = v221_src.find("'''", hi + len("HARNESS = r'''"))
 HARNESS = v221_src[hi + len("HARNESS = r'''"):hj]
 
 EXTRA = r'''
-/* v237 추가 — 🎛️ 테스트 튜닝 요소 · AND.setEarphoneTune 모의 */
-['v237TuneBox','v237TuneHead','v237TuneHint','v237Gain','v237GainLab','v237GainVal','v237FloorDb','v237FloorLab','v237FloorVal','v237GateChk','v237GateLab','v237Endpoint','v237EndpointLab','v237EndpointVal','v237TuneReset'].forEach(__el2);
-__els['v237GateChk'].checked = true;
+/* v256 듣는 방법 카드 요소 · AND.setEarphoneBtMic 모의 · AND.setEarphoneTune 기록 */
+['v256MicModeBox','v256MicModeHead','v256MicModeHint','v256MicPhone','v256MicPhoneLab','v256MicPhoneSub','v256MicPocket','v256MicPocketLab','v256MicPocketSub','v239PresetState'].forEach(__el2);
+__els['v256MicPhoneLab'].textContent = '📱 폰 마이크';
+__els['v256MicPhoneSub'].textContent = '폰을 꺼내서 말할 때 · 또렷하게 알아들어요';
+__els['v256MicPocketLab'].textContent = '👖 주머니 모드';
+__els['v256MicPocketSub'].textContent = '폰은 주머니에, 이어음 마이크로 듣기 · 인식이 조금 떨어질 수 있어요';
 var __tuneCalls = [];
 window.__tuneCalls = __tuneCalls;
 AND.setEarphoneTune = function(gain, gateOn, floorDb, endpointMs){ __tuneCalls.push([gain, gateOn, floorDb, endpointMs]); return true; };
+var __btMicCalls = [];
+window.__btMicCalls = __btMicCalls;
+AND.setEarphoneBtMic = function(on){ __btMicCalls.push(!!on); return true; };
 '''
 
 ctx = quickjs.Context()
@@ -417,107 +434,84 @@ def J(code):
     return json.loads(ctx.eval(code))
 
 
+def _keep(text):
+    return text
+
 q0 = J(r'''
 __out = {};
-var J37 = window.jb237;
-__out.has = (typeof J37 === 'object' && J37 !== null);
-__out.key = J37.tuneKey();
-__out.defs = J37.defaults();
-__out.tune0 = J37.tune();
-__out.ls0 = (__store['jb237_ear_tune_v1'] === undefined) ? null : __store['jb237_ear_tune_v1'];
-__out.head = __els['v237TuneHead'].textContent;
-__out.hint = __els['v237TuneHint'].textContent;
-__out.labs = [__els['v237GainLab'].textContent, __els['v237FloorLab'].textContent, __els['v237GateLab'].textContent, __els['v237EndpointLab'].textContent];
-__out.vals = [__els['v237GainVal'].textContent, __els['v237FloorVal'].textContent, __els['v237EndpointVal'].textContent];
-__out.sliders = [String(__els['v237Gain'].value), String(__els['v237FloorDb'].value), String(__els['v237Endpoint'].value)];
-__out.gateChk = __els['v237GateChk'].checked;
-__out.resetLab = __els['v237TuneReset'].textContent;
-__out.calls0 = __tuneCalls.slice();
+var J37 = window.jb237, J39 = window.jb239;
+__out.has37 = (typeof J37 === 'object' && J37 !== null);
+__out.has39 = (typeof J39 === 'object' && J39 !== null);
+__out.mode0 = J39.micMode();
+__out.bt0 = J39.btMicOn();
+__out.fixed = J39.fixedTune();
+__out.fixedConst = J39.fixed;
+__out.state = __els['v239PresetState'].textContent;
+__out.phoneOn = __els['v256MicPhone'].classList.contains('on');
+__out.pocketOn = __els['v256MicPocket'].classList.contains('on');
+__out.phoneAria = __els['v256MicPhone'].getAttribute ? __els['v256MicPhone'].getAttribute('aria-checked') : null;
+__out.pocketAria = __els['v256MicPocket'].getAttribute ? __els['v256MicPocket'].getAttribute('aria-checked') : null;
+__out.tuneCalls0 = __tuneCalls.slice();
 __out.hasPauseHook = (typeof window.jb237EarCallPause === 'function');
 __out.hasResumeHook = (typeof window.jb237EarCallResume === 'function');
 JSON.stringify(__out);
 ''')
-check('quickjs: 초기 — jb237 · 키 jb237_ear_tune_v1 · 기본값 {1.8, true, -42, 1300} · 화면 라벨 1.8x / -42dB / 1300ms',
-      q0.get('has') is True and q0.get('key') == 'jb237_ear_tune_v1'
-      and q0.get('defs') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
-      and q0.get('tune0') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
-      and q0.get('vals') == ['1.8x', '-42dB', '1300ms'] and q0.get('sliders') == ['1.8', '-42', '1300']
-      and q0.get('gateChk') is True and q0.get('head') == '🎛️ 테스트 튜닝 (출시 전 제거용)'
-      and q0.get('resetLab') == '↺ 기본값 복원' and q0.get('hasPauseHook') is True and q0.get('hasResumeHook') is True,
-      str(q0)[:300])
-check('quickjs: 시작 시 네이티브에 기본값 전달 — AND.setEarphoneTune(1.8, true, -42, 1300)',
-      (q0.get('calls0') or [None])[-1] == [1.8, True, -42, 1300], str(q0.get('calls0')))
+check('quickjs: 초기 — 기본은 📱 폰 마이크(btMicOff) · 고정값 {1.0, true, -26, 700} · 상태 줄 「지금: 📱 폰 마이크」 · 카드 .on/aria',
+      q0.get('has37') is True and q0.get('has39') is True and q0.get('mode0') == 'phone' and q0.get('bt0') is False
+      and q0.get('fixed') == {'gain': 1.0, 'gateOn': True, 'floorDb': -26, 'endpointMs': 700}
+      and q0.get('fixedConst') == {'gain': 1.0, 'gateOn': True, 'floorDb': -26, 'endpointMs': 700}
+      and q0.get('state') == '지금: 📱 폰 마이크' and q0.get('phoneOn') is True and q0.get('pocketOn') is False
+      and q0.get('hasPauseHook') is True and q0.get('hasResumeHook') is True, str(q0)[:300])
+check('quickjs: 시작 시 JS 는 AND.setEarphoneTune 을 부르지 않는다 (폰 마이크 기본값 1.8/-42/1300 은 Kotlin 기본값)',
+      len(q0.get('tuneCalls0') or []) == 0, str(q0.get('tuneCalls0')))
 
 q1 = J(r'''
 __out = {};
-var J37 = window.jb237;
-__tuneCalls.length = 0;
-__els['v237Gain'].value = '2.6'; J37.onGain();
-__out.g1 = J37.tune(); __out.g1lab = __els['v237GainVal'].textContent; __out.g1call = __tuneCalls[__tuneCalls.length - 1];
-__out.ls1 = __store['jb237_ear_tune_v1'];
-__els['v237Gain'].value = '9'; J37.onGain(); __out.gHi = J37.tune().gain;
-__els['v237Gain'].value = '0.2'; J37.onGain(); __out.gLo = J37.tune().gain;
-__els['v237Gain'].value = '2.4'; J37.onGain();
-__els['v237FloorDb'].value = '-54'; J37.onFloor();
-__out.f1 = J37.tune().floorDb; __out.f1lab = __els['v237FloorVal'].textContent; __out.f1call = __tuneCalls[__tuneCalls.length - 1];
-__els['v237FloorDb'].value = '-80'; J37.onFloor(); __out.fLo = J37.tune().floorDb;
-__els['v237FloorDb'].value = '0'; J37.onFloor(); __out.fHi = J37.tune().floorDb;
-__els['v237GateChk'].checked = false; J37.onGate();
-__out.gate1 = J37.tune().gateOn; __out.gate1call = __tuneCalls[__tuneCalls.length - 1];
-__els['v237Endpoint'].value = '1800'; J37.onEndpoint();
-__out.e1 = J37.tune().endpointMs; __out.e1lab = __els['v237EndpointVal'].textContent; __out.e1call = __tuneCalls[__tuneCalls.length - 1];
-__els['v237Endpoint'].value = '5000'; J37.onEndpoint(); __out.eHi = J37.tune().endpointMs;
-__els['v237Endpoint'].value = '100'; J37.onEndpoint(); __out.eLo = J37.tune().endpointMs;
-__out.finalTune = J37.tune();
-__out.finalLs = JSON.parse(__store['jb237_ear_tune_v1']);
+var J39 = window.jb239;
+__btMicCalls.length = 0;
+__out.p = J39.setMicMode('pocket');
+__out.ls1 = __store['jb239_ear_btmic_v1'];
+__out.mode1 = J39.micMode();
+__out.btc = __btMicCalls.slice();
+__out.phoneOn1 = __els['v256MicPhone'].classList.contains('on');
+__out.pocketOn1 = __els['v256MicPocket'].classList.contains('on');
+__out.state1 = __els['v239PresetState'].textContent;
+__out.toast1 = __toasts[__toasts.length - 1];
+__out.tuneCalls1 = __tuneCalls.slice();
+__out.ph = J39.setMicMode('phone');
+__out.ls0 = __store['jb239_ear_btmic_v1'];
+__out.mode0 = J39.micMode();
+__out.btc2 = __btMicCalls.slice();
+__out.state0 = __els['v239PresetState'].textContent;
+__out.toast0 = __toasts[__toasts.length - 1];
 JSON.stringify(__out);
 ''')
-check('quickjs: 마이크 증폭 2.6 → 저장·라벨 2.6x·전달 [2.6,true,-42,1300] · 범위 밖 9→3.5 · 0.2→1.0',
-      q1.get('g1') == {'gain': 2.6, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300} and q1.get('g1lab') == '2.6x'
-      and q1.get('g1call') == [2.6, True, -42, 1300] and '"gain":2.6' in (q1.get('ls1') or '')
-      and q1.get('gHi') == 3.5 and q1.get('gLo') == 1.0, str(q1)[:260])
-check('quickjs: 소음 차단 문턱 -54 → 라벨 -54dB·전달 [2.4,true,-54,1300] · 범위 밖 -80→-56 · 0→-26',
-      q1.get('f1') == -54 and q1.get('f1lab') == '-54dB' and q1.get('f1call') == [2.4, True, -54, 1300]
-      and q1.get('fLo') == -56 and q1.get('fHi') == -26, str([q1.get('f1'), q1.get('f1call'), q1.get('fLo'), q1.get('fHi')]))
-check('quickjs: 소음 차단 토글 OFF → gateOn false 가 저장·전달 · 말 끝 대기 1800 → 1800ms·전달 · 5000→2000 · 100→700',
-      q1.get('gate1') is False and q1.get('gate1call') == [2.4, False, -26, 1300]
-      and q1.get('e1') == 1800 and q1.get('e1lab') == '1800ms' and q1.get('e1call') == [2.4, False, -26, 1800]
-      and q1.get('eHi') == 2000 and q1.get('eLo') == 700, str([q1.get('gate1call'), q1.get('e1call'), q1.get('eHi'), q1.get('eLo')]))
-check('quickjs: 최종 저장값 = { gain 2.4, gateOn false, floorDb -26, endpointMs 700 } · localStorage 와 일치',
-      q1.get('finalTune') == {'gain': 2.4, 'gateOn': False, 'floorDb': -26, 'endpointMs': 700}
-      and q1.get('finalLs') == {'gain': 2.4, 'gateOn': False, 'floorDb': -26, 'endpointMs': 700}, str(q1.get('finalLs')))
+check('quickjs: 👖 주머니 모드 선택 — 저장 1 · AND.setEarphoneBtMic(true) · 카드 .on 이동 · 상태 줄/토스트 주머니 모드 · setEarphoneTune 호출 없음',
+      q1.get('p') is True and q1.get('ls1') == '1' and q1.get('mode1') == 'pocket' and q1.get('btc') == [True]
+      and q1.get('phoneOn1') is False and q1.get('pocketOn1') is True
+      and ('주머니' in (q1.get('state1') or '')) and ('주머니' in (q1.get('toast1') or ''))
+      and len(q1.get('tuneCalls1') or []) == 0, str(q1)[:300])
+check('quickjs: 📱 폰 마이크 선택 — 저장 0 · AND.setEarphoneBtMic(false) · 상태 줄/토스트 폰 마이크',
+      q1.get('ph') is False and q1.get('ls0') == '0' and q1.get('mode0') == 'phone' and q1.get('btc2') == [True, False]
+      and ('폰 마이크' in (q1.get('state0') or '')) and ('폰 마이크' in (q1.get('toast0') or '')), str(q1)[:300])
 
 q2 = J(r'''
 __out = {};
-var J37 = window.jb237, J21 = window.jb221;
-__tuneCalls.length = 0;
-__out.r = J37.reset();
-__out.ls = JSON.parse(__store['jb237_ear_tune_v1']);
-__out.call = __tuneCalls[__tuneCalls.length - 1];
-__out.chk = __els['v237GateChk'].checked;
-__out.sl = [String(__els['v237Gain'].value), String(__els['v237FloorDb'].value), String(__els['v237Endpoint'].value)];
-__out.val = [__els['v237GainVal'].textContent, __els['v237FloorVal'].textContent, __els['v237EndpointVal'].textContent];
-__out.toast = __toasts[__toasts.length - 1];
-__store['jb237_ear_tune_v1'] = '{broken';
-__out.bad = J37.tune();
-__store['jb237_ear_tune_v1'] = JSON.stringify({ gain: 3.0, gateOn: false, floorDb: -50, endpointMs: 1900 });
-__out.beforeOpen = __els['v237GainVal'].textContent;
+var J21 = window.jb221, J39 = window.jb239;
+__store['jb239_ear_btmic_v1'] = '1';
+__btMicCalls.length = 0;
 __out.open = J21.earSheetOpen();
-__out.afterOpen = [__els['v237GainVal'].textContent, __els['v237FloorVal'].textContent, __els['v237EndpointVal'].textContent, __els['v237GateChk'].checked, String(__els['v237Gain'].value)];
 __out.sheetShown = (__els['v221EarSheet'].hidden === false);
+__out.mode = J39.micMode();
+__out.phoneOn = __els['v256MicPhone'].classList.contains('on');
+__out.pocketOn = __els['v256MicPocket'].classList.contains('on');
+__out.sync = __btMicCalls.slice();
 J21.earSheetClose();
 JSON.stringify(__out);
 ''')
-check('quickjs: ↺ 기본값 복원 — 저장·네이티브 [1.8,true,-42,1300]·슬라이더·라벨·체크박스 복귀 · 안내 토스트',
-      q2.get('r') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
-      and q2.get('ls') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
-      and q2.get('call') == [1.8, True, -42, 1300] and q2.get('chk') is True
-      and q2.get('sl') == ['1.8', '-42', '1300'] and q2.get('val') == ['1.8x', '-42dB', '1300ms']
-      and q2.get('toast') == '튜닝값을 기본값으로 되돌렸어요', str(q2)[:300])
-check('quickjs: 망가진 저장값 → 기본값 · 시트 열면 저장된 값(3.0x / -50dB / 1900ms / gate OFF)으로 다시 그린다',
-      q2.get('bad') == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300}
-      and q2.get('open') is True and q2.get('sheetShown') is True
-      and q2.get('afterOpen') == ['3.0x', '-50dB', '1900ms', False, '3'], str(q2.get('afterOpen')))
+check('quickjs: 시트를 열면 저장된 주머니 모드(jb239_ear_btmic_v1=1)를 읽어 카드·네이티브(AND.setEarphoneBtMic(true))에 반영',
+      q2.get('open') is True and q2.get('sheetShown') is True and q2.get('mode') == 'pocket'
+      and q2.get('phoneOn') is False and q2.get('pocketOn') is True and q2.get('sync') == [True], str(q2)[:300])
 
 q3 = J(r'''
 __out = {};

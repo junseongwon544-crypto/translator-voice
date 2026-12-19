@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.55 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.56 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -138,13 +138,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None)
-check('1.0.55 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None)
+check('1.0.56 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.56') == 9, str(html.count('1.0.56')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -225,7 +225,7 @@ check('MainActivity.onPause — 이어폰 모드 동안 Deepgram 취소·TTS 정
 # ======================================================================
 print('\n[③ HTML 마크업 — 이어폰 모드 버튼·설정 시트 · 음성 SOS 카드]')
 # ======================================================================
-dlg_m = cut('<div class="dlgrow">', 'id="v222BgmBar"', html)   # v222: 같은 줄(.v222mgmtrow) 배치이므로 컨트롤 바 앞까지
+dlg_m = cut('<div class="dlgrow v256dlgrow">', 'id="v222BgmBar"', html)   # v256: v256dlgrow — 📷/🖼️ 양옆 버튼이 같은 줄에   # v222: 같은 줄(.v222mgmtrow) 배치이므로 컨트롤 바 앞까지
 check('이어폰 모드 PRO 버튼(#v221EarBtn) + 설정 버튼(#v221EarSetBtn) — v222 한 줄 배치 · PRO CSS',
       'id="v221EarBtn"' in dlg_m and 'id="v221EarSetBtn"' in dlg_m and 'id="dialogBtn"' in dlg_m
       and '#v221EarBtn::after{content:\'👑 PREMIUM\'' in html)
@@ -571,7 +571,7 @@ check('quickjs: 이어폰 모드 켜기 — AND.setEarphoneMode(true, {noise:tru
       and d1.get('earLangs') and d1.get('earLangs')[-1] == ['ko', 'en']
       and d1.get('btKeep') == [False] and d1.get('btOnAfter') is True
       and False not in (d1.get('btPref') or []) and d1.get('dialogOnAfter') is False and d1.get('dialogBtnOn') is False
-      and d1.get('btnTx') == '🎧 이어폰 모드' and d1.get('btnOn') is True, str(d1))
+      and d1.get('btnTx') == '🎧 이어폰 모드 · 켜짐' and d1.get('btnOn') is True, str(d1))   # v256: 켜짐 상태 글씨
 check('quickjs: 이어폰 모드 SR — v226 lang=내 언어(ko-KR) · continuous=true · interimResults=true',
       d1.get('srN') == 1 and d1.get('srLang') == 'ko-KR' and d1.get('srCont') is True and d1.get('srInterim') is True)
 
@@ -609,7 +609,7 @@ __out = {};
 __speakTextCalls[__speakTextCalls.length - 1].done();
 __out.speakAfterDone = speaking;
 __trCalls.length = 0; __stereoCalls.length = 0; __speakTextCalls.length = 0;
-__runTimers(200, 300);
+__runTimers(0, 300);   /* v256: 확정 때 인식기를 닫으므로 done() 뒤 80ms kick 으로 새 듣기(SR)가 시작된다 */
 __out.srN = __srInsts.length;
 __srEmit('Where is the station?', true);
 __runTimers(200, 800);

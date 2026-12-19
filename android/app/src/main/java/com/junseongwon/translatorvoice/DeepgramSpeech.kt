@@ -130,16 +130,9 @@ class DeepgramSpeech(private val context: Context) {
         private const val SCO_READ_IDLE_MS = 10L
         /** v241: SCO 이어폰 마이크는 작게 들어오므로 최소 이만큼 증폭해서 쓴다 */
         private const val SCO_GAIN_MIN = 2.4f
-        /** v243 🎧 이어폰 마이크(SCO) 자동 증폭(AGC) — 3.2배 증폭 뒤에도 -70~-50dB 로 너무 작던 SCO 입력을 말소리 -20dB 대로 끌어올린다 */
-        private const val SCO_AGC_TARGET_DB = -20.0
-        /** v243: 소음 바닥 수준 프레임은 이 dB 를 넘지 않게만 올린다 (바닥을 크게 키우면 Deepgram 이 잡음에 환각한다) */
-        private const val SCO_AGC_NOISE_CAP_DB = -52.0
-        /** v243: 소음 바닥보다 이만큼(dB) 큰 프레임만 '말소리(heard)' 로 본다 — -70~-50dB 잡음 바닥에 속지 않게 */
+        /** v243: 소음 바닥보다 이만큼(dB) 큰 프레임만 '말소리(heard)' 로 본다 — -70~-50dB 잡음 바닥에 속지 않게 (3초 무음 폴백 판정) */
         private const val SCO_AGC_SPEECH_MARGIN_DB = 12.0
-        /** v243: AGC 최대 추가 증폭 — 64배(+36dB) · 클램프로 찌그러짐 방지 */
-        private const val SCO_AGC_MAX_GAIN = 64.0f
-        private const val SCO_AGC_ATTACK = 0.25f
-        private const val SCO_AGC_RELEASE = 0.03f
+        /** v243: 소음 바닥(scoNoiseDb) 추적 상승률 — scoHeardNow 판정용. v256 부터 SCO 자동 증폭(AGC) 게인은 쓰지 않는다(영구 끔) */
         private const val SCO_AGC_NOISE_RISE = 0.01
         private const val NOISE_FLOOR_MAX_DB = -50.0
         private const val NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500L
@@ -152,8 +145,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
-        /** v237 🎛️ 이어폰 모드 테스트 튜닝 — 마이크 증폭 기본 1.8배 · 범위 1.0~3.5배 (0.1 단위 슬라이더).
-         *  v232 의 하드코딩 2.8배 게인 대신 사용자가 정한 earGain 을 쓴다 */
+        /** v256 🎙️ 이어폰 모드 기본(📱 폰 마이크) 값 — 원래 쓰던 값 그대로: 증폭 1.8배 · 문턱 -42dB · 말 끝 대기 1,300ms
+         *  (v237 테스트 슬라이더는 v256 에서 제거 — 폰 마이크 경로는 이 기본값을 그대로 쓴다) */
         private const val EAR_GAIN_DEFAULT = 1.8f
         private const val EAR_GAIN_MIN = 1.0f
         private const val EAR_GAIN_MAX = 3.5f
@@ -161,10 +154,16 @@ class DeepgramSpeech(private val context: Context) {
         private const val EAR_FLOOR_DB_DEFAULT = -42.0
         private const val EAR_FLOOR_DB_MIN = -56.0
         private const val EAR_FLOOR_DB_MAX = -26.0
-        /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 기본 1,300ms · 범위 700~2,000ms */
+        /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,300ms · 범위 700~2,000ms */
         private const val EAR_ENDPOINT_DEFAULT_MS = 1300
         private const val EAR_ENDPOINT_MIN_MS = 700
         private const val EAR_ENDPOINT_MAX_MS = 2000
+        /** v256 👖 주머니 모드(이어폰 마이크 SCO = btInput) 전용 고정값 — 준 실측(2026-12-20 03:41 · 자동 증폭 끄고 테스트):
+         *  증폭 1.0x · 소음 차단 문턱 -26dB · 말 끝 대기 700ms (소음 차단 켜기 · SCO 자동 증폭 끄기는 고정)
+         *  폰 마이크(이어폰 모드 기본)는 위의 기존 값(1.8x · -42dB · 1,300ms) 그대로다 */
+        private const val SCO_FIXED_GAIN = 1.0f
+        private const val SCO_FIXED_FLOOR_DB = -26.0
+        private const val SCO_FIXED_ENDPOINT_MS = 700
         /** v248 🔒 켜놓기 전용 대기시간 — v254 부터 1,300ms 고정 (준 요청 2026-12-20 04:07 "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고") */
         const val KEEP_ENDPOINT_MIN_MS = 500L
         const val KEEP_ENDPOINT_MAX_MS = 2500L
@@ -515,8 +514,8 @@ class DeepgramSpeech(private val context: Context) {
     /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
     @Volatile private var earphoneBtMic = false
 
-    /* v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용) — MainActivity.setEarphoneTune 이 넘긴 값.
-       슬라이더를 움직이면 다음 듣기 턴(runSession)부터 앱 재빌드 없이 즉시 새 값으로 동작한다. */
+    /* v237 🎛️ 이어폰 모드(📱 폰 마이크 기본) 값 — 기본은 기존 값(1.8x · -42dB · 1,300ms) 그대로.
+       v256: 테스트 슬라이더 제거 · 이어폰 마이크(SCO = 👖 주머니 모드)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
     @Volatile private var earGain = EAR_GAIN_DEFAULT
     @Volatile private var earGateOn = true
     @Volatile private var earFloorDb = EAR_FLOOR_DB_DEFAULT
@@ -547,13 +546,8 @@ class DeepgramSpeech(private val context: Context) {
         earBtOnlyOn = on
     }
 
-    /** v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 AGC 게인을 건너뛰고
-     *  사용자가 고른 수동 증폭(earGain)·문턱(earGateOn·earFloorDb)이 직접 동작한다.
-     *  scoHeardNow(3초 무음 감지) 계산식은 그대로 둔다 — AGC 를 꺼도 3초 무음 폴백이 계속 동작한다 */
-    @Volatile private var scoAgcOffOn = false
-    fun setScoAgcOff(on: Boolean) {
-        scoAgcOffOn = on
-    }
+    /* v256 🔇 이어폰 마이크(SCO) 자동 증폭(AGC)은 영구히 끈다 (v254 토글 제거) — 수동 증폭(earGainCfg)·문턱(-26dB 게이트)이 직접 동작.
+       소음 바닥(scoNoiseDb)·scoHeardNow 계산은 그대로 두어 3초 무음 폴백이 계속 동작한다 */
 
     /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기(lock) 모드 세션만 1,500ms 최소값을 건너뛴다 (자동 대화 모드는 종전 그대로) */
     @Volatile private var keepListenOn = false
@@ -783,17 +777,15 @@ class DeepgramSpeech(private val context: Context) {
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
-        // v237 🎛️ 테스트 튜닝 스냅샷 — 듣기 턴이 시작될 때 현재 슬라이더 값을 한 번 읽는다 (다음 턴부터 즉시 반영)
-        /* v241 🎧 이어폰 마이크(SCO) 입력이면 — 게이트를 끄고(raw PCM 전송) 증폭을 최소 2.4배로 올린다 */
-        val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain
-        /* v254 🔇 SCO 자동 증폭 끄기 ON — AGC 를 건너뛰고 사용자가 고른 증폭(earGainCfg)·문턱(earGateOn·earFloorDb)을 그대로 쓴다.
-           OFF(기본) 면 v241~v243 그대로: SCO 는 게이트 없이 raw PCM + AGC 자동 증폭 */
-        val scoAgcOff = btInput && scoAgcOffOn
-        val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn
-        val earFloorCfg = earFloorDb
-        val earEndpointCfg = earEndpointMs.toLong()
-        // v237 🎛️ 이어폰 모드 endpointing — 테스트 튜닝의 사용자 설정값(기본 1,300ms · 700~2,000ms)을 우선 사용한다
-        //   (슬라이더 조절 뒤 다음 듣기 턴부터 재빌드 없이 즉시 반영 · 일반 모드는 종전 최소 1,500ms 그대로)
+        /* v256 🎚️ 이어폰 값 — 폰 마이크(이어폰 모드 기본)는 기존 값(1.8x · -42dB · 1,300ms) 그대로,
+           이어폰 마이크(SCO = 👖 주머니 모드, btInput) 로 들을 때만 고정값(1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기)을 쓴다
+           · v241: SCO 입력은 작게 들어오므로 증폭은 최소 2.4배(SCO_GAIN_MIN)로 올린다 */
+        val scoPocket = btInput
+        val earGainCfg = if (scoPocket) maxOf(SCO_FIXED_GAIN, SCO_GAIN_MIN) else earGain
+        val earGateCfg = if (scoPocket) true else earGateOn
+        val earFloorCfg = if (scoPocket) SCO_FIXED_FLOOR_DB else earFloorDb
+        val earEndpointCfg = if (scoPocket) SCO_FIXED_ENDPOINT_MS.toLong() else earEndpointMs.toLong()
+        // v237 🎛️ 이어폰 모드 endpointing — 700~2,000ms 클램프 (SCO 고정 700ms · 폰 마이크 기본 1,300ms) · 일반 모드는 종전 최소 1,500ms 그대로
         val endpointingMs = if (s.earphone) {
             earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toLong(), EAR_ENDPOINT_MAX_MS.toLong())
         } else if (s.keepMode) {
@@ -863,8 +855,8 @@ class DeepgramSpeech(private val context: Context) {
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
         val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else (if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB)
         val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB
-        /* v237 🎛️ 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)은 항상 켬(NOISE_GATE_ENABLED),
-           이어폰 모드는 테스트 튜닝의 소음 차단 ON/OFF(earGateCfg, 기본 ON)를 따른다. OFF 면 실제 PCM 을 그대로 보낸다 */
+        /* v237 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)은 항상 켬(NOISE_GATE_ENABLED),
+           이어폰 모드는 earGateCfg 를 따른다 (폰 마이크 기본 ON · 👖 주머니 모드(SCO) 고정 ON) */
         val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED
         var speechFound = false
         // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
@@ -887,14 +879,13 @@ class DeepgramSpeech(private val context: Context) {
         var scoReopened = !btInput
         var scoGotFrame = false
         var scoStaleDone = !btInput
-        var forceRaw = btInput && !(scoAgcOffOn)   // v254: SCO 자동 증폭 끄기 ON 이면 게이트를 쓰므로 raw 강제 해제
+        var forceRaw = false   // v256: SCO(주머니 모드)도 문턱 게이트를 쓴다 — 3초 무음 폴백(scoFallbackToPhone) 뒤에만 true
         var lastLevelWall = 0L
         /* v246 🎧 실제 입력 장치 마지막 확인 시각 — 0.5초에 한 번 (프레임이 안 들어오는 SCO 대기 중에도) */
         var lastRouteWall = 0L
-        /* v243 🎧 이어폰(SCO) 자동 증폭(AGC) — 소음 바닥 추정값 · 첫 프레임으로 초기화 · 추가 증폭 배율 */
+        /* v243 🎧 이어폰(SCO) 소음 바닥 추정값 — 첫 프레임으로 초기화 · scoHeardNow(3초 무음 폴백) 판정용 (v256: AGC 게인은 끔) */
         var scoNoiseDb = -90.0
         var scoAgcInit = false
-        var scoAgcGain = 1.0f
 
         /* v242 🎧 SCO 무음 감시(벽시계 기준) — 블루투스 SCO 입력은 기기에 따라 rec.read 가 영원히 멈추거나
            n=0 만 돌려준다. 그래서 '읽은 프레임 시간(elapsedMs)' 대신 벽시계(uptimeMillis)로 잰다.
@@ -1046,7 +1037,7 @@ class DeepgramSpeech(private val context: Context) {
                 if (btInput) scoGotFrame = true
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
-                /* v237 🎛️ 테스트 튜닝 — 이어폰 모드는 하드코딩 2.8배 게인 대신 설정된 earGain(기본 1.8배)을 적용 */
+                /* v237 이어폰 모드 게인 — 폰 마이크는 earGain(기본 1.8배), 👖 주머니 모드(SCO)는 SCO_FIXED_GAIN(1.0x → 최소 2.4배) */
                 if (s.earphone) applyBluetoothGain(copy, earGainCfg)
                 else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
 
@@ -1055,18 +1046,12 @@ class DeepgramSpeech(private val context: Context) {
                    말소리 프레임(바닥보다 SCO_AGC_SPEECH_MARGIN_DB 이상 큼)은 -20dB 대로, 바닥 프레임은 -52dB 를 넘지 않게만 올린다 */
                 var scoHeardNow = false
                 if (btInput) {
+                    /* v256 🔇 SCO 자동 증폭(AGC) 영구 끔 (v254 토글 제거) — 수동 증폭(earGainCfg, 최소 2.4배)과 문턱(earFloorCfg -26dB 게이트)이 직접 동작한다.
+                       소음 바닥(scoNoiseDb) 추적과 scoHeardNow 계산은 그대로 두어 3초 무음 폴백·scoHeard 판정이 계속 동작한다 */
                     val dbIn = frameDb(copy)
                     if (!scoAgcInit) { scoNoiseDb = dbIn; scoAgcInit = true }
                     if (dbIn < scoNoiseDb) scoNoiseDb = dbIn else scoNoiseDb += (dbIn - scoNoiseDb) * SCO_AGC_NOISE_RISE
                     scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)
-                    /* v254 🔇 자동 증폭 끄기 ON 이면 AGC 게인을 건너뛴다 — 수동 증폭(earGainCfg)과 문턱(earFloorCfg 게이트)이 직접 동작.
-                       scoHeardNow 계산은 그대로 두어 3초 무음 폴백·scoHeard 판정이 계속 동작한다 */
-                    if (!scoAgcOff) {
-                        val goalDb = if (scoHeardNow) SCO_AGC_TARGET_DB else SCO_AGC_NOISE_CAP_DB
-                        val want = 10.0.pow((goalDb - dbIn) / 20.0).toFloat().coerceIn(1.0f, SCO_AGC_MAX_GAIN)
-                        scoAgcGain += (want - scoAgcGain) * (if (want > scoAgcGain) SCO_AGC_ATTACK else SCO_AGC_RELEASE)
-                        if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)
-                    }
                 }
 
                 // 핸드셰이크가 CONNECT_TIMEOUT_MS 를 넘기면 실패로 보고 구글 인식기로 넘어간다
@@ -1114,8 +1099,8 @@ class DeepgramSpeech(private val context: Context) {
                     // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                     //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
                     /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 */
-                    /* v237 🎛️ 이어폰 모드 — 테스트 튜닝의 소음 차단 문턱(earFloorCfg, 기본 -42dB)을 절대 최소 음량 문턱으로 적용
-                       (300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
+                    /* v237 이어폰 모드 — 소음 차단 문턱(earFloorCfg)을 절대 최소 음량 문턱으로 적용
+                       (폰 마이크 기본 -42dB · 👖 주머니 모드(SCO) 고정 -26dB · 300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
                     val gateFloorDb = if (s.earphone) earFloorCfg
                                       else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
                     val loudNow = db > gateFloorDb

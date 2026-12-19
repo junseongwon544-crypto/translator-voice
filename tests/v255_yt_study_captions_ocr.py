@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v255 검사 — 🎓 June bee v255 (1.0.55) 유튜브 학습 보강
+"""v255 검사 — 🎓 June bee v255 (1.0.56) 유튜브 학습 보강
 
 ① 화면·소리 공유 허용 창 '전체 화면' 기본 유도 + 허용 창 전 안내
    · MainActivity.launchYtProjectionConsent — Android 14+ (API 34) MediaProjectionConfig.createConfigForDefaultDisplay()
@@ -138,20 +138,20 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v255 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v255 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v255 공지가 각 언어 맨 위 (v254 카드보다 앞)',
       html.count('✨ June bee v255 ') == 7
       and html.find('✨ June bee v255 ') < html.find('✨ June bee v254 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v255 공지 한국어 — 전체 화면 · 오디오 공유 · 하드 자막 · OCR · 자막 전환 · 💬 자막 있음',
       all(k in ko_card for k in ['전체 화면', '오디오 공유', '하드 자막', 'OCR', '자막 전환', '자막 있음']), ko_card[:80])

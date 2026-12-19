@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v254 검사 — June bee v254 (1.0.55)
+"""v254 검사 — June bee v254 (1.0.56)
 
 준 요청 (2026-12-20 03:40~04:24 KST)
   A) 🔒 켜놓기 대기시간 1,300ms 고정 + v248 테스트 슬라이더 제거 — "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고"
@@ -133,20 +133,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v254 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v254 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v254 공지가 각 언어 맨 위 (v252 카드보다 앞)',
       html.count('✨ June bee v254 ') == 7
       and html.find('✨ June bee v254 ') < html.find('✨ June bee v252 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v254 공지 한국어 — 1.3초 · 자동 증폭 · 끊기 · 한국어 → 한국어 · L/R 분리 · 블루투스',
       all(k in ko_card for k in ['1.3초', '자동 증폭', '끊기', '한국어 → 한국어', 'L/R 분리', '블루투스']), ko_card[:70])
@@ -192,38 +192,44 @@ check('window.jb248 — keepFixedMs(1300) · keepMs · syncNativeKeep · earStuc
       and 'earStuck:v248EarStuck };' in html)
 
 # ======================================================================
-print('\n[③ B) 🔇 이어폰 SCO 자동 증폭(AGC) 끄기 토글]')
+print('\n[③ B) 🔇 v256 — 이어폰 SCO 자동 증폭(AGC) 영구 끔 · v254 토글 제거 · 🎙️ 듣는 방법 카드 두 장]')
 # ======================================================================
-check('DeepgramSpeech — scoAgcOffOn + setScoAgcOff(on) · 기본 false(AGC 켜짐)',
-      '@Volatile private var scoAgcOffOn = false' in DG_KT
-      and 'fun setScoAgcOff(on: Boolean) {' in DG_KT and 'scoAgcOffOn = on' in DG_KT)
+check('v254 AGC 토글 제거 — DeepgramSpeech scoAgcOffOn/setScoAgcOff 없음 · SCO 자동 증폭 게인(scoAgcGain·goalDb·SCO_AGC_TARGET_DB) 없음',
+      'scoAgcOffOn' not in DG_KT and 'fun setScoAgcOff(' not in DG_KT
+      and 'scoAgcGain' not in DG_KT and 'goalDb' not in DG_KT and 'SCO_AGC_TARGET_DB' not in DG_KT and 'SCO_AGC_MAX_GAIN' not in DG_KT)
 rs = cut('private fun runSession(s: Session) {', 'private fun bestCandidate(', DG_KT)
-check('runSession — scoAgcOff = btInput && scoAgcOffOn · OFF 면 AGC 게인 블록 그대로 · ON 이면 게인 생략 (scoHeardNow 계산은 그대로)',
-      'val scoAgcOff = btInput && scoAgcOffOn' in rs
-      and 'scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)' in rs
-      and 'if (!scoAgcOff) {' in rs
-      and rs.find('scoHeardNow = (dbIn') < rs.find('if (!scoAgcOff) {') < rs.find('if (scoAgcGain > 1.0f) applyBluetoothGain(copy, scoAgcGain)'))
-check('runSession — scoAgcOff ON 이면 수동 문턱 게이트(earGateCfg = scoAgcOff && earGateOn) · forceRaw 도 해제',
-      'val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn' in rs
-      and 'var forceRaw = btInput && !(scoAgcOffOn)' in rs)
-check('runSession — 게이트 문턱은 이어폰이면 earFloorCfg (수동 문턱) 그대로',
+check('runSession — SCO 자동 증폭(AGC) 영구 끔 · scoNoiseDb 추적 · scoHeardNow 계산 그대로 (3초 무음 폴백 판정) · applyBluetoothGain(copy, scoAgcGain) 없음',
+      'scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)' in rs
+      and 'if (dbIn < scoNoiseDb) scoNoiseDb = dbIn else scoNoiseDb += (dbIn - scoNoiseDb) * SCO_AGC_NOISE_RISE' in rs
+      and 'applyBluetoothGain(copy, scoAgcGain)' not in rs)
+check('runSession — v256: scoPocket = btInput 이면 고정값(증폭 1.0x→최소 2.4배 · 게이트 ON · 문턱 -26dB · 말 끝 대기 700ms), 아니면 폰 마이크 기존 값(1.8x · -42dB · 1300ms)',
+      'val scoPocket = btInput' in rs
+      and 'val earGainCfg = if (scoPocket) maxOf(SCO_FIXED_GAIN, SCO_GAIN_MIN) else earGain' in rs
+      and 'val earGateCfg = if (scoPocket) true else earGateOn' in rs
+      and 'val earFloorCfg = if (scoPocket) SCO_FIXED_FLOOR_DB else earFloorDb' in rs
+      and 'val earEndpointCfg = if (scoPocket) SCO_FIXED_ENDPOINT_MS.toLong() else earEndpointMs.toLong()' in rs)
+check('runSession — 게이트 문턱은 이어폰이면 earFloorCfg · 게이트 ON/OFF 는 earGateCfg · forceRaw 기본 false (3초 무음 폴백 뒤에만 true)',
       'val gateFloorDb = if (s.earphone) earFloorCfg' in rs
-      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in rs)
-check('MainActivity — scoAgcOff 필드 · @JavascriptInterface setScoAgcOff(on) · startDeepgram ds.setScoAgcOff(scoAgcOff)',
-      '@Volatile private var scoAgcOff = false' in MAIN_KT
-      and 'fun setScoAgcOff(on: Boolean): Boolean {' in MAIN_KT
-      and 'try { ds.setScoAgcOff(scoAgcOff) } catch (t: Throwable) { }' in cut('private fun startDeepgram(gen: Int, langTag: String) {', 'private fun listenWithRecognizer(', MAIN_KT))
-check('index.html — Native.setScoAgcOff 래퍼 · V254_LS_SCO_AGC_OFF = jb254_sco_agc_off_v1 · 기본 OFF(=== \'1\')',
-      'Native.setScoAgcOff = function(on){' in html and 'B.setScoAgcOff(!!on)' in html
-      and "var V254_LS_SCO_AGC_OFF = 'jb254_sco_agc_off_v1';" in html
-      and "v221LsGet(V254_LS_SCO_AGC_OFF) === '1'" in js_fun(html, 'v254ScoAgcOffOn'))
+      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in rs
+      and 'var forceRaw = false' in rs and 'forceRaw = true' in rs)
+check('DeepgramSpeech v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · EAR_GAIN_DEFAULT 1.8f / EAR_FLOOR_DB_DEFAULT -42.0 / EAR_ENDPOINT_DEFAULT_MS 1300 그대로',
+      'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
+      and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
+check('MainActivity — scoAgcOff 필드·setScoAgcOff JsBridge·ds.setScoAgcOff 없음 (v254 토글 제거) · 폰 마이크 기본값 earTuneGain 1.8 · earTuneFloorDb -42.0 · earTuneEndpointMs 1300 그대로',
+      'scoAgcOff' not in MAIN_KT and 'setScoAgcOff' not in MAIN_KT
+      and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneFloorDb = -42.0' in MAIN_KT
+      and 'private var earTuneEndpointMs = 1300' in MAIN_KT)
+check('index.html — Native.setScoAgcOff 래퍼 · V254_LS_SCO_AGC_OFF · v254ScoAgc* 함수 없음 (v254 토글 제거)',
+      'Native.setScoAgcOff' not in html and 'V254_LS_SCO_AGC_OFF' not in html and 'v254ScoAgc' not in html and 'jb254_sco_agc_off_v1' not in html)
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163', html)
-check('#v221EarSheet 안 #v254ScoAgcChk 체크박스(기본 unchecked · #v239BtMicChk 와 #v243BtOnlyChk 아래) · 라벨/힌트 id',
-      'id="v254ScoAgcChk"' in sheet and 'id="v254ScoAgcLab"' in sheet and 'id="v254ScoAgcHint"' in sheet
-      and '<input type="checkbox" id="v254ScoAgcChk">' in sheet
-      and sheet.find('v239BtMicChk') < sheet.find('v254ScoAgcChk') and sheet.find('v243BtOnlyChk') < sheet.find('v254ScoAgcChk'))
+check('#v221EarSheet 안 #v254ScoAgcChk · #v239BtMicChk · #v237TuneBox 없음 · 대신 #v256MicModeBox 카드 두 장(#v256MicPhone · #v256MicPocket)',
+      'v254ScoAgcChk' not in sheet and 'v254ScoAgcLab' not in sheet and 'v239BtMicChk' not in sheet and 'v237TuneBox' not in sheet
+      and 'id="v256MicModeBox"' in sheet and 'id="v256MicPhone"' in sheet and 'id="v256MicPocket"' in sheet)
 ok_i18n, detail = True, ''
-for k in ['v254ScoAgcLab', 'v254ScoAgcHint', 'v254ScoAgcOnToast', 'v254ScoAgcOffToast', 'v221EarOutHint']:
+for k in ['v256MicModeHead', 'v256MicModeHint', 'v256MicPhone', 'v256MicPhoneSub', 'v256MicPocket', 'v256MicPocketSub',
+          'v256MicNowPhone', 'v256MicNowPocket', 'v256PocketOnToast', 'v256PocketOffToast', 'v221EarOutHint']:
     m = re.search(r'\b' + k + r":\{([^\n]*)\},", html)
     if not m:
         ok_i18n, detail = False, k + ' 없음'
@@ -242,11 +248,12 @@ for k in ['v254ScoAgcLab', 'v254ScoAgcHint', 'v254ScoAgcOnToast', 'v254ScoAgcOff
             break
     if not ok_i18n:
         break
-check('i18n 5키 (v254ScoAgcLab · Hint · OnToast · OffToast · v221EarOutHint) 7개 국어 · 비한국어 한글 0', ok_i18n, detail)
-check('v221PaintEar — v254PaintScoAgcOff() 호출 · v221Wire — on(v254ScoAgcChk, change) · 초기 paint+sync',
-      'try{ v254PaintScoAgcOff(); }catch(eP254a){}' in js_fun(html, 'v221PaintEar')
-      and "on('v254ScoAgcChk', 'change', v254OnScoAgcChange);" in html
-      and 'try{ v254PaintScoAgcOff(); v254SyncNativeScoAgcOff(); }catch(eP254w){}' in html)
+check('i18n 11키 (v256 듣는 방법 10키 · v221EarOutHint) 7개 국어 · 비한국어 한글 0 · v254ScoAgc* 키 제거', ok_i18n and 'v254ScoAgcLab' not in html, detail)
+check('v221PaintEar → v256PaintMicMode() · v221Wire — on(v256MicPhone/v256MicPocket click) · 초기 v256PaintMicMode()+v239SyncNativeBtMic()',
+      'try{ v256PaintMicMode(); }catch(eB239){}' in js_fun(html, 'v221PaintEar')
+      and "on('v256MicPhone', 'click', v256OnMicPhone);" in html and "on('v256MicPocket', 'click', v256OnMicPocket);" in html
+      and 'try{ v256PaintMicMode(); v239SyncNativeBtMic(); }catch(eB239w){}' in html
+      and 'v254PaintScoAgcOff' not in html and 'v254OnScoAgcChange' not in html)
 
 # ======================================================================
 print('\n[④ C) 🐛 맨 위 언어 「한국어 → 한국어」 표시 버그 — fixLangPair]')
@@ -400,43 +407,48 @@ JSON.stringify({ a: v248KeepSilenceMs(), b: v248SyncNativeKeep(), sent: __sent, 
 except Exception as e:
     check('quickjs: A 켜놓기 1300 실행', False, str(e)[:200])
 
-# B: AGC toggle
+# B: v256 🎙️ 듣는 방법 — 📱 폰 마이크 / 👖 주머니 모드 (AGC 토글 대신 고정값)
 try:
     c = quickjs.Context()
     c.eval("""
-var __ls = {}; var __tx = {}; var __toasts = []; var __nativeAgc = null;
+var __ls = {}; var __tx = {}; var __toasts = []; var __bt = [];
 function v221LsGet(k){ return Object.prototype.hasOwnProperty.call(__ls, k) ? __ls[k] : null; }
 function v221LsSet(k, v){ if(v == null) delete __ls[k]; else __ls[k] = String(v); }
 function v215T(k){ return k; }
 function v221SetTx(id, txt){ __tx[id] = txt; }
 function v215Toast(m){ __toasts.push(m); }
 function v215El(id){ return null; }
-var AND = { setScoAgcOff: function(on){ __nativeAgc = on; return true; } };
-var V254_LS_SCO_AGC_OFF = 'jb254_sco_agc_off_v1';
+var AND = { setEarphoneBtMic: function(on){ __bt.push(!!on); return true; }, setEarphoneTune: function(){ __bt.push('tune'); return true; } };
+var V239_LS_EAR_BTMIC = 'jb239_ear_btmic_v1';
+var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };
 """)
-    for fn in ['v254ScoAgcOffOn', 'v254SyncNativeScoAgcOff', 'v254PaintScoAgcOff', 'v254SetScoAgcOff', 'v254OnScoAgcChange']:
+    for fn in ['v239BtMicOn', 'v256MicMode', 'v239SyncNativeBtMic', 'v256FixedTune', 'v256SetMicMode', 'v239SetBtMic', 'v256PaintMicMode']:
         c.eval(js_fun(html, fn))
     r = json.loads(c.eval("""
 var o = {};
-o['default'] = v254ScoAgcOffOn();
-o.sync0 = v254SyncNativeScoAgcOff();
-o.native0 = __nativeAgc;
-o.set1 = v254SetScoAgcOff(true);
-o.stored = __ls['jb254_sco_agc_off_v1'];
-o.native1 = __nativeAgc;
-o.on1 = v254ScoAgcOffOn();
-o.txt = __tx.v254ScoAgcLab;
-o.set0 = v254SetScoAgcOff(false);
-o.stored0 = __ls['jb254_sco_agc_off_v1'];
-o.native2 = __nativeAgc;
+o['default'] = v239BtMicOn();
+o.fixed = v256FixedTune();
+o.mode0 = v256MicMode();
+o.p = v256SetMicMode('pocket');
+o.ls1 = __ls['jb239_ear_btmic_v1'];
+o.bt1 = __bt.slice();
+o.mode1 = v256MicMode();
+o.state1 = __tx.v239PresetState;
+o.toast1 = __toasts[__toasts.length - 1];
+o.ph = v256SetMicMode('phone');
+o.ls0 = __ls['jb239_ear_btmic_v1'];
+o.bt2 = __bt.slice();
+o.state0 = __tx.v239PresetState;
 JSON.stringify(o);
 """))
-    check('quickjs: 기본 OFF(AGC 켜짐) · ON 저장 \'1\' + AND.setScoAgcOff(true) · OFF 저장 \'0\' + false',
-          r.get('default') is False and r.get('native0') is False and r.get('set1') is True and r.get('stored') == '1'
-          and r.get('native1') is True and r.get('on1') is True and r.get('set0') is False
-          and r.get('stored0') == '0' and r.get('native2') is False, str(r))
+    check('quickjs: v256 — 기본 📱 폰 마이크 · 고정값 {1.0,true,-26,700} · 👖 주머니 모드 저장 1 + AND.setEarphoneBtMic(true) · 📱 폰 마이크 저장 0 + false · JS 는 setEarphoneTune 을 부르지 않는다',
+          r.get('default') is False and r.get('fixed') == {'gain': 1.0, 'gateOn': True, 'floorDb': -26, 'endpointMs': 700}
+          and r.get('mode0') == 'phone' and r.get('p') is True and r.get('ls1') == '1' and r.get('bt1') == [True]
+          and r.get('mode1') == 'pocket' and r.get('state1') == 'v256MicNowPocket' and r.get('toast1') == 'v256PocketOnToast'
+          and r.get('ph') is False and r.get('ls0') == '0' and r.get('bt2') == [True, False]
+          and r.get('state0') == 'v256MicNowPhone', str(r))
 except Exception as e:
-    check('quickjs: B AGC 토글 실행', False, str(e)[:200])
+    check('quickjs: B 듣는 방법 실행', False, str(e)[:200])
 
 # C: fixLangPair
 try:

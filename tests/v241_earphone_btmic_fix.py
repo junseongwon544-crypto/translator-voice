@@ -171,9 +171,11 @@ check('openRecord(btInput, s) — AudioRecord 생성 도우미 · 실패 이유 
 check('NoiseSuppressor/AEC — 블루투스 이어폰 마이크(SCO) 입력에는 걸지 않는다: if ((s.earphone || s.noiseGate) && !btInput) enableAudioEffects(rec, s)',
       'if ((s.earphone || s.noiseGate) && !btInput) enableAudioEffects(rec, s)' in run
       and 'enableAudioEffects(rec, s)' in DG_KT and 'private fun enableAudioEffects(rec: AudioRecord, s: Session)' in DG_KT)
-check('게이트·증폭 — btInput 이면 게이트 OFF(raw PCM)·증폭 최소 2.4배: earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain · earGateCfg = if (btInput) false else earGateOn · SCO_GAIN_MIN 2.4f',
-      'val earGainCfg = if (btInput) maxOf(earGain, SCO_GAIN_MIN) else earGain' in DG_KT
-      and 'val earGateCfg = if (btInput) (scoAgcOff && earGateOn) else earGateOn' in DG_KT   # v254 SCO 자동 증폭 끄기 ON 이면 수동 문턱 게이트
+check('게이트·증폭 — v256: btInput(SCO = 주머니 모드)이면 고정 증폭 최소 2.4배(SCO_FIXED_GAIN 1.0 → SCO_GAIN_MIN) · 게이트 ON · 문턱 -26dB: earGainCfg = if (scoPocket) maxOf(SCO_FIXED_GAIN, SCO_GAIN_MIN) else earGain · earGateCfg = if (scoPocket) true else earGateOn · SCO_GAIN_MIN 2.4f',
+      'val scoPocket = btInput' in DG_KT
+      and 'val earGainCfg = if (scoPocket) maxOf(SCO_FIXED_GAIN, SCO_GAIN_MIN) else earGain' in DG_KT
+      and 'val earGateCfg = if (scoPocket) true else earGateOn' in DG_KT
+      and 'val earFloorCfg = if (scoPocket) SCO_FIXED_FLOOR_DB else earFloorDb' in DG_KT
       and 'private const val SCO_GAIN_MIN = 2.4f' in DG_KT
       and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
       and 'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT)
@@ -220,7 +222,8 @@ else:
 check('v241ScoFallback i18n 7개 국어 (비한국어 한글 0)', not bad, str(bad))
 check('v235 기본 동작 유지 — 토글 OFF(jb239_ear_btmic_v1="0")면 v239SyncNativeBtMic(false) → AND.setEarphoneBtMic(false) · 이어폰 모드 버튼/토글 그대로',
       'function v239BtMicOn()' in html and "v221LsGet(V239_LS_EAR_BTMIC) === '1'" in html
-      and 'AND.setEarphoneBtMic(on)' in html and "on('v239BtMicChk', 'change', v239OnBtMicChange)" in html)
+      and 'AND.setEarphoneBtMic(on)' in html
+      and "on('v256MicPhone', 'click', v256OnMicPhone)" in html and "on('v256MicPocket', 'click', v256OnMicPocket)" in html)
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''

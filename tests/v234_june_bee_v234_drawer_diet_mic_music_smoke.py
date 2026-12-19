@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -203,16 +203,23 @@ check('맨 위 줄 — 🐝 June bee 로고 · 🚕 택시 · 🐝 PRO · ⚙️
       and 'id="v234TopPro"' in brand and '#v178FloatBtn:not([hidden]) + #v234TopPro{display:none}' in html
       and 'class="jbtag v234moved"' in brand and 'id="v184WidgetBtn"' in brand and 'class="jbwidget v234moved"' in brand
       and 'id="topNoticeBtn"' in brand and 'class="jbnotice v234moved"' in brand and 'id="jbTail"' in brand and 'jbtail v234moved' in brand)
-check('둘째 줄 — 📥 오프라인팩(#proBtn) · 🗺️ 지도 · 🌙 다크 3개만 (v242: 🤖 말 보정 칩 제거 · 🌐 언어·📖 설명서는 v234moved)',
-      all(x in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"'])
-      and 'id="aiCleanChip"' not in topacts
-      and 'id="setBtn"' not in topacts
-      and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts)
+check('v256 🧹 헤더 정리 — 둘째 줄 .topacts 의 큰 3버튼(📥 오프라인팩 · 🗺️ 지도 · 🌙 다크)은 맨 위 헤더 줄(brandline)의 작은 아이콘 3개로 이동 · .topacts 에는 v234moved 숨김 요소만',
+      all(x not in topacts for x in ['id="proBtn"', 'id="mapToggleBtn"', 'id="themeBtn"', 'id="aiCleanChip"', 'id="setBtn"'])
+      and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts
+      and all(x in brand for x in ['class="v256hicon" id="proBtn"', 'class="v256hicon" id="mapToggleBtn"', 'class="v256hicon" id="themeBtn"'])
+      and brand.find('id="v240TrProLink"') < brand.find('id="proBtn"') < brand.find('id="mapToggleBtn"') < brand.find('id="themeBtn"')
+      and 'aria-label="📥 오프라인 언어팩" title="📥 오프라인 언어팩">📥</button>' in brand
+      and '>🗺️</button>' in brand and '>🌙</button>' in brand
+      and '.brandline > .v256hicon{' in html
+      and "el.textContent = '📥';" in html and "$('mapToggleBtn').textContent = '🗺️';" in html and "themeBtn.textContent = dark ? '☀️' : '🌙';" in html)
+check('v256 F-추가 — 🚕 택시 버튼의 PRO 배지 제거 (#topTaxiBtn::after 없음 · #dialogBtn::after 는 그대로)',
+      '#topTaxiBtn::after' not in html and "#dialogBtn::after{content:'PRO';" in html)
 check('📣 읽어주기 — 글씨 빼고 아이콘만 (paintAutoRead → 📣 · aria-label/title v222ReadOn/Off)',
       'id="autoReadBtn" aria-pressed="true" aria-label="읽어주기" title="읽어주기">📣</button>' in html
       and "autoReadBtn.textContent = '📣';" in html and "autoReadBtn.setAttribute('aria-label', v222tx);" in html)
-check('🎧 이어폰 모드 — 👑 PREMIUM 배지 · 다크·골드 그라데이션(샴페인 골드 테두리) · 🎧 이어폰 모드 라벨',
-      "id=\"v221EarBtn\" aria-pressed=\"false\">🎧 이어폰 모드</button>" in html
+check('🎧 이어폰 모드 — 👑 PREMIUM 배지 · 다크·골드 그라데이션(샴페인 골드 테두리) · 🎧 이어폰 모드 라벨 (v256: 켜짐/꺼짐 표시용 span + 토글 스위치)',
+      "id=\"v221EarBtn\" aria-pressed=\"false\"><span class=\"v256EarIn\"><span class=\"v256EarLab\" id=\"v256EarLab\">🎧 이어폰 모드</span>" in html
+      and 'v256EarSw' in html and 'v256EarState' in html
       and "#v221EarBtn::after{content:'👑 PREMIUM'!important" in html
       and 'background:linear-gradient(135deg,#17161c 0%,#2c2416 52%,#14131a 100%)!important' in html
       and 'border:1.5px solid #e7c877!important' in html

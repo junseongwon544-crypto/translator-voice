@@ -256,9 +256,9 @@ class MainActivity : Activity() {
     /** v254: 알림음 세대 번호 — 새 알림음이 이전 스레드를 멈출 때 이전 스레드의 finally 가 새 알림음의 earCuePlaying 을 꺼 버리지 않게 */
     @Volatile private var earCueGen = 0
 
-    // ---- v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용) + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
-    //  · 🎛️ 슬라이더 조절 → JsBridge.setEarphoneTune(gain, gateOn, floorDb, endpointMs) → DeepgramSpeech.setEarphoneTune
-    //    (값은 여기 보관하고 startListen 때마다 다시 넘긴다 — 다음 듣기 턴부터 재빌드 없이 즉시 반영)
+    // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
+    //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
+    //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
     @Volatile private var earTuneGain = 1.8
     @Volatile private var earTuneGateOn = true
     @Volatile private var earTuneFloorDb = -42.0
@@ -267,8 +267,7 @@ class MainActivity : Activity() {
     @Volatile private var earphoneBtMicTest = false
     // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
     @Volatile private var earphoneBtOnly = false
-    // v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 AGC 게인을 건너뛰고 수동 증폭·문턱이 직접 동작 (JS jb254_sco_agc_off_v1)
-    @Volatile private var scoAgcOff = false
+    // v256 🔇 이어폰 마이크(SCO) 자동 증폭(AGC)은 영구히 끈다 (v254 토글·JsBridge 제거)
     // v248 🔒 켜놓기 전용 대기시간 — v254 부터 1,300ms 고정 (JS v248KeepSilenceMs() → setKeepSilenceMs(1300), 테스트 슬라이더 제거)
     //   · 켜놓기 세션만 Deepgram endpointing 최소 1,500ms 를 건너뛰고 이 값을 그대로 쓴다 (자동 대화·수동은 종전 그대로)
     @Volatile private var keepListenActive = false
@@ -3667,6 +3666,45 @@ class MainActivity : Activity() {
             }
         }
 
+        /**
+         * v256 ✉️ 오류 로그 보내기 — 최근 오류 로그(getLastCrash · 오류 코드 포함)를 메일 앱 작성 화면에 채워 연다.
+         *  받는사람 junseongwon544@gmail.com · 제목·본문은 화면(JS v256ErrMailSend)이 넘긴다.
+         *  1) ACTION_SENDTO mailto:…?subject=&body= (메일 앱만 받는다)
+         *  2) 실패하면 ACTION_SEND text/plain + EXTRA_EMAIL/EXTRA_SUBJECT/EXTRA_TEXT
+         *  3) 둘 다 실패하면 false → 화면이 「메일 앱을 찾을 수 없어요」 토스트
+         */
+        @JavascriptInterface
+        fun sendErrorMail(subject: String?, body: String?): Boolean {
+            val subj = subject ?: ""
+            val text = body ?: ""
+            val to = "junseongwon544@gmail.com"
+            return try {
+                val uri = Uri.parse("mailto:" + to + "?subject=" + Uri.encode(subj) + "&body=" + Uri.encode(text))
+                val i = Intent(Intent.ACTION_SENDTO, uri)
+                i.putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                i.putExtra(Intent.EXTRA_SUBJECT, subj)
+                i.putExtra(Intent.EXTRA_TEXT, text)
+                startActivity(i)
+                Log.i(TAG, "v256 오류 로그 메일 작성 열기 mailto len=" + text.length)
+                try { jbTrace("mail:open mailto " + text.length) } catch (t: Throwable) { }
+                true
+            } catch (e1: Exception) {
+                try {
+                    val i2 = Intent(Intent.ACTION_SEND)
+                    i2.type = "text/plain"
+                    i2.putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                    i2.putExtra(Intent.EXTRA_SUBJECT, subj)
+                    i2.putExtra(Intent.EXTRA_TEXT, text)
+                    startActivity(Intent.createChooser(i2, "오류 로그 보내기"))
+                    Log.i(TAG, "v256 오류 로그 메일 작성 열기 ACTION_SEND len=" + text.length)
+                    true
+                } catch (e2: Exception) {
+                    Log.w(TAG, "v256 오류 로그 메일 열기 실패: ${e2.message}")
+                    false
+                }
+            }
+        }
+
         @JavascriptInterface
         fun openExternalUrl(url: String): Boolean {
             val u = try {
@@ -4194,7 +4232,7 @@ class MainActivity : Activity() {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
                     ds.setEarphoneLangs(earphoneSl, earphoneTl)
-                    /* v237 🎛️ 현재 테스트 튜닝값도 함께 넘긴다 */
+                    /* v237 이어폰 모드(폰 마이크 기본) 값 — 기존 기본값(1.8x · -42dB · 1,300ms) 그대로 넘긴다 (SCO 는 DeepgramSpeech 고정값) */
                     ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)
                 } catch (t: Throwable) {
                     Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
@@ -4234,9 +4272,9 @@ class MainActivity : Activity() {
         }
 
         /**
-         * v237 🎛️ 이어폰 모드 실시간 테스트 튜닝 (출시 전 제거용)
+         * v237 이어폰 모드(📱 폰 마이크 기본) 값 — v256 테스트 슬라이더 제거 뒤로는 기본값(1.8x · true · -42dB · 1,300ms)만 쓴다
          *   gain 1.0~3.5 · gateOn · floorDb -56~-26 · endpointMs 700~2000 (범위 밖은 잘라 저장)
-         *   DeepgramSpeech 에 즉시 넘겨 다음 듣기 턴부터 재빌드 없이 적용 · startListen 때도 현재 값을 다시 넘긴다
+         *   · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값을 따로 쓴다
          */
         @JavascriptInterface
         fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpointMs: Int): Boolean {
@@ -4306,21 +4344,6 @@ class MainActivity : Activity() {
                 true
             } catch (t: Throwable) {
                 Log.w(TAG, "setEarphoneBtOnly 실패: ${t.message}")
-                false
-            }
-        }
-
-        /** v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 (기본 OFF = AGC 켜짐) — ON 이면 DeepgramSpeech 가 AGC 게인을 건너뛰고
-         *  사용자가 고른 수동 증폭·소음 차단 문턱이 직접 동작한다 · 저장은 JS localStorage(jb254_sco_agc_off_v1) */
-        @JavascriptInterface
-        fun setScoAgcOff(on: Boolean): Boolean {
-            return try {
-                scoAgcOff = on
-                try { deepgramSpeech?.setScoAgcOff(on) } catch (t: Throwable) { }
-                Log.i(TAG, "v254 SCO 자동 증폭 끄기 on=$on")
-                true
-            } catch (t: Throwable) {
-                Log.w(TAG, "v254 setScoAgcOff 실패: ${t.message}")
                 false
             }
         }
@@ -6066,7 +6089,7 @@ class MainActivity : Activity() {
         // v226 🎧 이어폰 모드 — 화면이 넘긴 두 언어(sl·tl)를 넘겨 두면 Deepgram 듀얼 스트림으로 정확히 인식한다
         if (earphoneMode) {
             try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
-            /* v237 🎛️ startListen 시에도 현재 테스트 튜닝값을 DeepgramSpeech 에 적용 */
+            /* v237 startListen 시에도 폰 마이크 기본값(1.8x · -42dB · 1,300ms)을 DeepgramSpeech 에 적용 (SCO 는 고정값) */
             try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
         }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
@@ -6076,8 +6099,6 @@ class MainActivity : Activity() {
         try { ds.setEarphoneBtMic(WhisperSpeech.bluetoothMic) } catch (t: Throwable) { }
         /* v243 📵 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 넘어가지 않는다 */
         try { ds.setEarphoneBtOnly(earphoneBtOnly) } catch (t: Throwable) { }
-        /* v254 🔇 이어폰 마이크(SCO) 자동 증폭(AGC) 끄기 — 매 세션 시작 때 현재 설정을 넘긴다 */
-        try { ds.setScoAgcOff(scoAgcOff) } catch (t: Throwable) { }
         /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기 세션만 1,500ms 최소값을 건너뛴다 (이어폰·자동 대화는 종전 그대로) */
         val keepTestMs = keepSilenceMs.coerceIn(500, 2500)
         try { ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs) } catch (t: Throwable) { }

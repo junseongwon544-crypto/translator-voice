@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 255', vc is not None and int(vc.group(1)) == 255, vc.group(1) if vc else '')
-check('gradle versionName 1.0.55', vn is not None and vn.group(1) == '1.0.55', vn.group(1) if vn else '')
-check('푸터 1.0.55', '<div class="footver">June bee Version 1.0.55</div>' in html)
-check('여행비서 버전 표기 1.0.55', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.55<', html) is not None)
-check('appVersion 7개 국어 = 1.0.55 · 1.0.55 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.55'[^}]*es:'June bee Version 1\.0\.55'\}", html) is not None
-      and html.count('1.0.55') == 9, str(html.count('1.0.55')))
+check('gradle versionCode 256', vc is not None and int(vc.group(1)) == 256, vc.group(1) if vc else '')
+check('gradle versionName 1.0.56', vn is not None and vn.group(1) == '1.0.56', vn.group(1) if vn else '')
+check('푸터 1.0.56', '<div class="footver">June bee Version 1.0.56</div>' in html)
+check('여행비서 버전 표기 1.0.56', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.56<', html) is not None)
+check('appVersion 7개 국어 = 1.0.56 · 1.0.56 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.56'[^}]*es:'June bee Version 1\.0\.56'\}", html) is not None
+      and html.count('1.0.56') == 9, str(html.count('1.0.56')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v255 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v256 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -247,9 +247,9 @@ check('onScoSilent 유지 — scoBlockedUntil = now + SCO_FALLBACK_MS · release
 print('\n[④ index.html — 이어폰 설정 시트의 실시간 dB 표시 · i18n · quickjs 실동작]')
 # ======================================================================
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163', html)
-check('시트 HTML — #v239BtMicHint 바로 아래 #v242MicLevel (🎚️ 지금 마이크 소리) · #v237TuneBox 보다 앞',
-      'id="v239BtMicHint"' in sheet and 'id="v242MicLevel"' in sheet
-      and sheet.find('id="v239BtMicHint"') < sheet.find('id="v242MicLevel"') < sheet.find('id="v237TuneBox"')
+check('시트 HTML — v256 🎙️ 듣는 방법 카드(#v256MicPocket) 아래 #v242MicLevel (🎚️ 지금 마이크 소리)',
+      'id="v256MicPocket"' in sheet and 'id="v242MicLevel"' in sheet
+      and sheet.find('id="v256MicPocket"') < sheet.find('id="v242MicLevel"')
       and '🎚️ 지금 마이크 소리' in sheet)
 check('CSS — #v242MicLevel 규칙 (.v242quiet 포함)', '#v242MicLevel{' in html and '#v242MicLevel.v242quiet{' in html)
 wire = cut('(function v242WireMicLevel(){', '})();', html)
@@ -412,13 +412,15 @@ check('quickjs: polishSpeech 는 AI 를 부르지 않고(0회 · 타이머 0) cl
 # ======================================================================
 print('\n[⑥ 👖 주머니 모드 기본값 3.2x · -56dB · 1100ms]')
 # ======================================================================
-check('V239_EAR_PRESETS.pocket = { gain: 3.2, gateOn: true, floorDb: -56, endpointMs: 1100 } (문턱 최저 · normal/noisy 그대로)',
-      'pocket: { gain: 3.2, gateOn: true, floorDb: -56, endpointMs: 1100 }' in html
-      and 'normal: { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 }' in html
-      and 'noisy:  { gain: 1.4, gateOn: true, floorDb: -34, endpointMs: 1100 }' in html)
-check('V239_AUTO_POCKET_DB(-50) 자동 문턱은 그대로 — 값이 아니라 주변 소음 기준',
-      'var V239_AUTO_POCKET_DB = -50;' in html and 'var V239_AUTO_NOISY_DB = -40;' in html)
-check('자동 프리셋 배너 숫자 주석도 새 값 (pocket 3.2x -56dB 1100ms) · 문턱 최저 코멘트', 'pocket 3.2x -56dB 1100ms' in html and '문턱이 최저(-56dB' in html)
+check('v256 고정값 — V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 } (👖 주머니 모드 = 이어폰 마이크 SCO 전용) · 옛 v239 프리셋 표는 제거',
+      'var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };' in html
+      and 'function v256FixedTune(){' in html
+      and 'V239_EAR_PRESETS' not in html and 'V239_AUTO_POCKET_DB' not in html)
+check('폰 마이크(기본) 기본값은 그대로 — DeepgramSpeech EAR_GAIN_DEFAULT 1.8f · EAR_FLOOR_DB_DEFAULT -42.0 · EAR_ENDPOINT_DEFAULT_MS 1300 · SCO 고정값 SCO_FIXED_FLOOR_DB -26.0 / SCO_FIXED_ENDPOINT_MS 700',
+      'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT
+      and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
+      and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT)
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
 if fails:
