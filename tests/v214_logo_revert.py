@@ -4,7 +4,7 @@
   · v213 에서 </style> 직전에 덧붙인 .jbword / .jbword::after 3D CSS 블록을 제거해
     v212 때의 원래 깔끔한 워드마크(.jbword) 스타일로 되돌린다
   · 🐝 아이콘(.jbmark) · 상단 마크업 · 나머지 기능은 그대로
-  · versionCode 243 / versionName 1.0.43 · 7개 국어 appVersion · v214 공지 카드 7개 국어
+  · versionCode 244 / versionName 1.0.44 · 7개 국어 appVersion · v214 공지 카드 7개 국어
   · index.html == assets/index.html 바이트 일치 · esprima 문법 검사
 
   python3 tests/v214_logo_revert.py [index.html 경로]
@@ -68,13 +68,13 @@ print('v214 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
-check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
-check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
-check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
-check('appVersion 7개 국어 = 1.0.43',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
-check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
+check('gradle versionCode 244', vc is not None and int(vc.group(1)) == 244, vc.group(1) if vc else '')
+check('gradle versionName 1.0.44', vn is not None and vn.group(1) == '1.0.44', vn.group(1) if vn else '')
+check('푸터 1.0.44', '<div class="footver">June bee Version 1.0.44</div>' in html)
+check('여행비서 버전 표기 1.0.44', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.44<', html) is not None)
+check('appVersion 7개 국어 = 1.0.44',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.44'[^}]*es:'June bee Version 1\.0\.44'\}", html) is not None)
+check('1.0.44 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.44') == 9, str(html.count('1.0.44')))
 check('v214 공지 카드 7개 국어', html.count('✨ June bee v214 ') == 7, str(html.count('✨ June bee v214 ')))
 cards = re.findall(r'✨ June bee v214 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v214 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -162,7 +162,7 @@ check('#v210AiFooter = 메인 .appfoot 과 같은 4줄 구조 (브랜드 → 문
       and 'class="foottag">Travel Voice<' in AIFOOT
       and 'class="footline">말이 통하면 여행이 조금 더 가벼워져요<' in AIFOOT
       and 'class="footlinks"' in AIFOOT and 'id="aiTripAdSlot"' in AIFOOT and 'id="aiTripProBtn"' in AIFOOT
-      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.43<' in AIFOOT
+      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.44<' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer')
       and AIFOOT.count('class="footbrand') == 1 and AIFOOT.count('class="footline"') == 1
       and AIFOOT.count('class="footlinks"') == 1 and AIFOOT.count('id="aiTripVer"') == 1)
@@ -258,14 +258,14 @@ check('CSS — 3열 3×2 그리드 (허브·사진격자는 display:contents 로
       and '#v214IconGrid > #v205FolderHub,#v214IconGrid > #aiPhotoGrid{display:contents}' in html)
 check('CSS — 패널은 그리드 아래 전체 폭 (grid-column 1/-1 · order 10) · 드래그 모양',
       '#v214IconPanels{grid-column:1 / -1;order:10' in html
-      and '#v214IconGrid > .v214cell.v214drag{position:relative;z-index:8;will-change:transform}' in html
+      and '#v214IconGrid .v214cell.v214drag{position:relative;z-index:8;will-change:transform}' in html
       and 'body.v214dragging{overscroll-behavior:contain}' in html)
 check('다크 모드에서 v205 폴더 버튼 옛 카드 배경 제거 (원형 뒤 네모 박스 없음)',
       'html[data-theme="dark"] #v214IconGrid #v205RestToggle,html[data-theme="dark"] #v214IconGrid #v205PrepToggle,' in html
       and 'html[data-theme="dark"] #v214IconGrid #v210AirToggle{background:transparent;border:0}' in html)
 check('JS — 350ms 롱프레스 · 14px 이동 취소(v215) · localStorage 키 · 6개 ID · 탭 보호',
       'LONG_MS = 350, MOVE_PX = 14' in html and "KEY = 'jb_v214_icon_order_v1'" in html
-      and "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html
+      and "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn'];" in html
       and 'window.jb214IconSort = {' in html
       and "if(suppressClick){" in html and 'ev.stopPropagation();' in html)
 check('JS — v178 뒤로가기 스와이프가 드래그 중에는 무시된다 (__v214DragActive)',
@@ -275,7 +275,7 @@ check('JS — v178 뒤로가기 스와이프가 드래그 중에는 무시된다
 
 # ---- quickjs: 길게 눌러 드래그 → 순서 바뀜 · 저장 · 다음 로드 유지 · 짧은 탭은 그대로 ----
 print('\n[⑤-2 quickjs — 롱프레스 드래그 정렬 · localStorage 저장/복원 · 탭 보호]')
-_sort_s = html.find('/* ==== v214 🎛️ 여행 비서 6개 원형 아이콘 — 길게 눌러(350ms) 드래그 정렬')
+_sort_s = html.find('/* ==== v244 🎛️ 여행 비서 아이콘 꾹 눌러(350ms) 드래그 순서 바꾸기')
 _sort_i = html.find('(function(){', _sort_s)
 _depth, _k = 0, _sort_i + len('(function(){') - 1
 while _k < len(html):
@@ -330,7 +330,7 @@ var __docL = {};
 var document = { getElementById:function(id){ return __els[id] || null; }, body:{ classList:__mkClass() },
   addEventListener:function(t,f){ __docL[t] = f; } };
 var __winL = {};
-var window = { addEventListener:function(t,f){ __winL[t] = f; } };
+var window = { addEventListener:function(t,f){ (__winL[t] = __winL[t] || []).push(f); } };
 var navigator = { vibrate:function(){} };
 __SORT_JS__
 var __out = {};
@@ -339,8 +339,8 @@ function __pd(id, x, y){
   var cell = __els[id]; var child = { parentElement:cell, id:id + 'Child' };
   __gridL.pointerdown({ target:child, pointerId:1, button:0, clientX:x, clientY:y });
 }
-function __pm(x, y){ __gridL.pointermove({ clientX:x, clientY:y, cancelable:true, preventDefault:function(){} }); }
-function __pu(x, y){ __winL.pointerup({ clientX:x, clientY:y }); }
+function __pm(x, y){ var L = __winL.pointermove || []; for(var i=0;i<L.length;i++) L[i]({ clientX:x, clientY:y, cancelable:true, preventDefault:function(){} }); }
+function __pu(x, y){ var L = __winL.pointerup || []; for(var i=0;i<L.length;i++) L[i]({ clientX:x, clientY:y }); }
 var c0 = __els['v205RestFolder'].getBoundingClientRect();
 __pd('v205RestFolder', c0.left + 48, c0.top + 55);
 __runTimers(350, 350);

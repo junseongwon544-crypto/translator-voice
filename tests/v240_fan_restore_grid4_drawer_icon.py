@@ -10,7 +10,7 @@
   · #v214IconGrid 한 줄 4개 (repeat(4,minmax(0,1fr))) · 원 78px(좁은 화면 70px) · 긴 라벨 줄바꿈
   · 💎 Pro 업그레이드 링크 — 번역기 헤더(#v240TrProLink) · 여행 비서 헤더(#v240AiProLink) → proSubOpen('upgrade') · 7개 국어
   · 🎓 유튜브 학습 캡처 실패 안내 5종 — 「스피커 듣기」 표현 제거 · 7개 국어 · 쉬운 말
-  · versionCode 243 / versionName 1.0.43 · 1.0.43 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
+  · versionCode 244 / versionName 1.0.44 · 1.0.44 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
 
   python3 tests/v240_fan_restore_grid4_drawer_icon.py [index.html 경로]
 """
@@ -118,13 +118,13 @@ print('\n[① 버전 · 파일 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
-check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
-check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
-check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
-check('appVersion 7개 국어 = 1.0.43',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
-check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
+check('gradle versionCode 244', vc is not None and int(vc.group(1)) == 244, vc.group(1) if vc else '')
+check('gradle versionName 1.0.44', vn is not None and vn.group(1) == '1.0.44', vn.group(1) if vn else '')
+check('푸터 1.0.44', '<div class="footver">June bee Version 1.0.44</div>' in html)
+check('여행비서 버전 표기 1.0.44', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.44<', html) is not None)
+check('appVersion 7개 국어 = 1.0.44',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.44'[^}]*es:'June bee Version 1\.0\.44'\}", html) is not None)
+check('1.0.44 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.44') == 9, str(html.count('1.0.44')))
 check('1.0.39 잔재 없음', html.count('1.0.39') == 0, str(html.count('1.0.39')))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -149,7 +149,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v240 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v240 공지가 각 언어 맨 위(v239 카드보다 앞)',
       len(cards) == 7 and html.find('✨ June bee v240 ') < html.find('✨ June bee v239 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v243 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v244 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v240 공지 한국어 — 퀵 메뉴 복원 · 전체 도구 아이콘 · 4개씩 · 크게 · Pro 업그레이드 링크 · 유튜브 학습 오류 안내',
       all(k in ko_card for k in ['퀵 메뉴', '복원', '전체 도구', '4개', '크게', 'Pro 업그레이드', '유튜브 학습 오류']),
@@ -286,8 +286,8 @@ check('i18n v240AllTools 7개 국어 (라벨 · 비한국어 한글 0)',
       and not HANGUL.search(cut("v240AllTools:{", '},', html).split("ko:'")[1].split("', en:")[1]))
 check('doLangApply — sub(v240AllToolsBtn .v240alllab v240AllTools) · tip(v240AllToolsBtn v240AllToolsTitle)',
       "sub('v240AllToolsBtn', '.v240alllab', 'v240AllTools'); tip('v240AllToolsBtn', 'v240AllToolsTitle');" in html)
-check('드래그 IDS 는 6개 그대로 (새 타일은 드래그 대상 아님) · 기존 6칸·패널 그대로',
-      "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html
+check('드래그 IDS — v244 에서 🧰 전체 도구(#v240AllToolsCell) · 🌤️(#v210HubBtn) 까지 8칸으로 확장 (🆘 제외) · 기존 6칸·패널 그대로',
+      "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn'];" in html
       and '#v214IconPanels{grid-column:1 / -1;order:10' in html)
 
 # ======================================================================

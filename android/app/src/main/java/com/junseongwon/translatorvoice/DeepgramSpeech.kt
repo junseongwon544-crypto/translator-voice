@@ -78,8 +78,11 @@ class DeepgramSpeech(private val context: Context) {
         fun onAmbient(db: Double) {}
         /** v241 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어옴 — 폰 본체 마이크로 바꾸고 화면에 알린다 (기본 구현은 아무 일도 안 함) */
         fun onScoSilent() {}
-        /** v242 🎚️ 지금 마이크 소리(db) 실시간 — 약 10번/초, 이어폰 설정 시트의 dB 표시용 (기본 구현은 아무 일도 안 함) */
-        fun onLevelDb(db: Double) {}
+        /** v242 🎚️ 지금 마이크 소리(db) 실시간 — 약 10번/초, 이어폰 설정 시트의 dB 표시용 (기본 구현은 아무 일도 안 함)
+         *  v244 🎧📱 src = 지금 듣는 마이크 — "sco"(이어폰 마이크) / "phone"(폰 본체 마이크) */
+        fun onLevelDb(db: Double, src: String) {}
+        /** v244 🎧📱 지금 듣는 마이크가 바뀌었을 때 — 세션 시작("sco" / "phone") · SCO 무음 폴백 뒤("phone") (기본 구현은 아무 일도 안 함) */
+        fun onMicSource(src: String) {}
         /** v243 📵 이어폰 마이크만 사용 ON — 3초 무음이어도 폰 마이크로 넘어가지 않고 SCO 로 계속 듣는다 (기본 구현은 아무 일도 안 함) */
         fun onScoSilentBlocked() {}
     }
@@ -564,8 +567,13 @@ class DeepgramSpeech(private val context: Context) {
     private fun useBluetoothInput(s: Session): Boolean {
         if (!(s.earphone && earBtMicTestOn)) return false
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        /* v244 🎧 통신 장치(communicationDevice) 판정 — 어떤 기기는 SCO 가 열려 있는데도 null/다른 형식으로 나온다
+           (준 실기기 v243: 이어폰 마이크로 듣기 · 이어폰 마이크만 사용 ON 인데 dB 가 -80~-82 = 폰 마이크 수준 → AGC 가 안 돌았다)
+           → MainActivity.acquireBluetoothMic 이 SCO 라우팅에 성공하면 setEarphoneBtMic(true) 로 earphoneBtMic 을 켠다.
+             통신 장치 판정이 false 여도 earphoneBtMic=true 면 SCO 로 본다. 어느 근거로 골랐는지 로그로 남긴다. */
+        var comm = false
+        try {
+            comm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val cur = am.communicationDevice
                 cur != null && (cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                     cur.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
@@ -574,8 +582,12 @@ class DeepgramSpeech(private val context: Context) {
                 am.isBluetoothScoOn
             }
         } catch (t: Throwable) {
-            false
+            comm = false
         }
+        val flag = earphoneBtMic
+        if (!comm && flag) Log.i(TAG, "v244 useBluetoothInput: communicationDevice 판정 false · earphoneBtMic=true → SCO 로 진행")
+        if (comm && !flag) Log.i(TAG, "v244 useBluetoothInput: communicationDevice 판정 true · earphoneBtMic=false → SCO 로 진행")
+        return comm || flag
     }
 
     /**
@@ -646,6 +658,8 @@ class DeepgramSpeech(private val context: Context) {
         }
         // v230: 이어폰 마이크면 SCO 링크가 실제로 열린 뒤에 녹음을 시작한다 (이어폰 모드 + 연결된 블루투스 이어폰 포함)
         val btInput = useBluetoothInput(s)
+        /* v244 🎧📱 지금 실제로 어느 마이크로 듣고 있는지 — btInput 으로 시작하고, SCO 3초 무음 폴백(scoFallbackToPhone) 뒤에는 false(폰 마이크) */
+        var micOnSco = btInput
         /* v242: SCO 입력 판정 로그 — 이어폰 모드 + 테스트 토글일 때 communicationDevice 가 정말 SCO/BLE 인지 확인 */
         if (s.earphone && earBtMicTestOn) {
             val amLog = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -653,6 +667,8 @@ class DeepgramSpeech(private val context: Context) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) amLog?.communicationDevice?.type else null
             } catch (t: Throwable) { null }
             Log.i(TAG, "v242 이어폰 마이크 테스트: btInput=$btInput commDevType=$commType")
+            /* v244 🎧 어느 근거로 SCO 를 골랐는지 — communicationDevice(commDevType) · MainActivity SCO 성공(earphoneBtMic) · 결과(btInput) */
+            Log.i(TAG, "v244 이어폰 마이크 판정: btInput=$btInput commDevType=$commType earphoneBtMic=$earphoneBtMic earphoneBtOnly=$earBtOnlyOn")
         }
         if (btInput) waitForBluetoothLink(s)
         if (s.cancelled) {
@@ -678,6 +694,8 @@ class DeepgramSpeech(private val context: Context) {
             callback.onEnd()
             return
         }
+        /* v244 🎧📱 세션 시작 — 지금 어느 마이크로 듣는지 화면에 알린다 ("sco" / "phone") */
+        try { callback.onMicSource(if (micOnSco) "sco" else "phone") } catch (t: Throwable) { }
         /* v242 🎧 SCO 무음 감시 기준 시각 — 벽시계(uptimeMillis). 프레임이 아예 안 들어와도 1.2초·3초를 셀 수 있다 */
         val scoStartWall = if (btInput) SystemClock.uptimeMillis() else 0L
 
@@ -826,6 +844,9 @@ class DeepgramSpeech(private val context: Context) {
                     Log.w(TAG, "v242 폰 마이크 재시작 실패: ${t.message}")
                 }
                 forceRaw = true
+                micOnSco = false
+                /* v244 🎧📱 폰 본체 마이크로 바뀌었음을 화면에 알린다 */
+                try { callback.onMicSource("phone") } catch (t: Throwable) { }
                 Log.i(TAG, "v242 폰 본체 마이크로 전환 완료")
             } else {
                 Log.w(TAG, "v242 폰 마이크 대체 레코더 생성 실패 (${lastRecordError})")
@@ -917,7 +938,7 @@ class DeepgramSpeech(private val context: Context) {
                 val nowWall = SystemClock.uptimeMillis()
                 if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {
                     lastLevelWall = nowWall
-                    try { callback.onLevelDb(db) } catch (t: Throwable) { }
+                    try { callback.onLevelDb(db, if (micOnSco) "sco" else "phone") } catch (t: Throwable) { }
                 }
                 /* v242: 프레임이 들어오는 중에도 벽시계 SCO 무음 감시 (소리가 아주 작아 scoHeard 가 안 될 수 있다) */
                 scoWallClockTick()

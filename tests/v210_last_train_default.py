@@ -11,7 +11,7 @@
          !8j = Unix UTC 가 아니라 현지 날짜·시각을 UTC 로 읽은 초
                Math.floor(Date.UTC(y, mo - 1, d, 23, 0, 0) / 1000)
          3e3 = 대중교통
-  ③ versionCode 243 / versionName 1.0.43 · 7개 국어 · index.html == assets/index.html
+  ③ versionCode 244 / versionName 1.0.44 · 7개 국어 · index.html == assets/index.html
 
   python3 tests/v210_last_train_default.py [index.html 경로]
 """
@@ -122,12 +122,12 @@ print('v210 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
-check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
-check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
-check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
-check('appVersion 7개 국어 = 1.0.43',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
+check('gradle versionCode 244', vc is not None and int(vc.group(1)) == 244, vc.group(1) if vc else '')
+check('gradle versionName 1.0.44', vn is not None and vn.group(1) == '1.0.44', vn.group(1) if vn else '')
+check('푸터 1.0.44', '<div class="footver">June bee Version 1.0.44</div>' in html)
+check('여행비서 버전 표기 1.0.44', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.44<', html) is not None)
+check('appVersion 7개 국어 = 1.0.44',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.44'[^}]*es:'June bee Version 1\.0\.44'\}", html) is not None)
 check('1.0.8 · 1.0.9 잔존 0', '1.0.8' not in html and '1.0.9' not in html)
 check('v210 공지 카드 7개 국어', html.count('✨ June bee v210') == 7, str(html.count('✨ June bee v210')))
 check('v209·v208·v207·v206·v205 공지 카드 유지 7개 국어',

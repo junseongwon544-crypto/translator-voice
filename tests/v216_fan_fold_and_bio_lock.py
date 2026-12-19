@@ -11,7 +11,7 @@
     대표 메뉴·예상 가격·예약 팁, 🗺️ 구글 지도 열기, 📖 공식 사이트 https://guide.michelin.com, 안내 문구)
   · 여행 비서 원형 허브 위 안내 = '원터치 또는 꾹 누르기' 한 줄 (7개 국어)
   · 🌤️·🆘 96px · 48px (좁은 폰 76px · 38px) — 6개 허브와 동일, 🆘 는 항상 하단 행 우측 끝 고정
-  · versionCode 243 / versionName 1.0.43 · v216 공지 카드 7개 국어 · index.html == assets/index.html
+  · versionCode 244 / versionName 1.0.44 · v216 공지 카드 7개 국어 · index.html == assets/index.html
 
   python3 tests/v216_fan_fold_and_bio_lock.py
 """
@@ -102,13 +102,13 @@ print('v216 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
-check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
-check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
-check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
-check('appVersion 7개 국어 = 1.0.43',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None)
-check('1.0.43 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.43') == 9, str(html.count('1.0.43')))
+check('gradle versionCode 244', vc is not None and int(vc.group(1)) == 244, vc.group(1) if vc else '')
+check('gradle versionName 1.0.44', vn is not None and vn.group(1) == '1.0.44', vn.group(1) if vn else '')
+check('푸터 1.0.44', '<div class="footver">June bee Version 1.0.44</div>' in html)
+check('여행비서 버전 표기 1.0.44', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.44<', html) is not None)
+check('appVersion 7개 국어 = 1.0.44',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.44'[^}]*es:'June bee Version 1\.0\.44'\}", html) is not None)
+check('1.0.44 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.44') == 9, str(html.count('1.0.44')))
 check('v216 공지 카드 7개 국어', html.count('✨ June bee v216 ') == 7, str(html.count('✨ June bee v216 ')))
 cards = re.findall(r'✨ June bee v216 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v216 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -372,8 +372,8 @@ check('🆘 SOS — 항상 하단 행 우측 끝 고정 (order:2 · margin-left:
       '#aiTripRow3.v210fork > #v210HubBtn{order:0 !important}' in v216css
       and '#aiTripRow3.v210fork > #v210HubMore{order:1 !important;flex:0 1 auto !important;min-width:0 !important}' in v216css
       and '#aiTripRow3.v210fork > #aiSosBtn{order:2 !important;margin-left:auto !important;flex:0 0 auto !important}' in v216css)
-check('🆘 SOS — 드래그 순서 바꾸기 대상 아님(6개 IDS 에 없음 · #v214IconGrid 바깥) · 펼침 폭 제한으로 밀리지 않음',
-      "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn'];" in html
+check('🆘 SOS — 드래그 순서 바꾸기 대상 아님(8개 IDS 에 없음 · 격자 안으로 옮겨진 #aiTripRow3 안이지만 order 999 · justify-self:end 로 고정) · 펼침 폭 제한으로 밀리지 않음',
+      "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn'];" in html
       and 'aiSosBtn' not in cut("var IDS = ['v205RestFolder'", '];', html)
       and html.find('id="aiSosBtn"') > html.find('</div><!-- /#v214IconGrid -->')
       and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 168px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}' in v216css
@@ -388,7 +388,7 @@ _e = html.find('/* ==== /v215 ==== */', _s)
 V215_JS = html[_s:_e]
 check('v215 JS 블록 추출 (v216 코드 포함)', len(V215_JS) > 50000 and V215_JS.startswith('/* ==== v215'), str(len(V215_JS)))
 
-_s2 = html.find('/* ==== v214 🎛️ 여행 비서 6개 원형 아이콘 — 길게 눌러(350ms) 드래그 정렬')
+_s2 = html.find('/* ==== v244 🎛️ 여행 비서 아이콘 꾹 눌러(350ms) 드래그 순서 바꾸기')
 _i2 = html.find('(function(){', _s2)
 _d, _k = 0, _i2 + len('(function(){') - 1
 while _k < len(html):
@@ -498,7 +498,7 @@ __V215_JS__
 var __out = {};
 function __rect(id){ return __els[id].getBoundingClientRect(); }
 function __pd(id, x, y){ var cell = __els[id]; __gridL.pointerdown({ target:{ parentElement:cell, id:id+'Child' }, pointerId:1, button:0, clientX:x, clientY:y }); }
-function __pm(x, y){ __gridL.pointermove({ clientX:x, clientY:y, cancelable:true, preventDefault:function(){} }); }
+function __pm(x, y){ var L = __winL.pointermove || []; for(var i=0;i<L.length;i++) L[i]({ clientX:x, clientY:y, cancelable:true, preventDefault:function(){} }); }
 function __pu(x, y){ var L = __winL.pointerup || []; for(var i=0;i<L.length;i++) L[i]({ clientX:x, clientY:y }); }
 function __fanOn(){ return __els['v215Fan'].classList.contains('show') === true; }
 /* ① 레스토랑 부채꼴 — 첫 아이콘은 허브에서, 다음은 앞 아이콘 각도에서 */

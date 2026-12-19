@@ -662,7 +662,12 @@ class MainActivity : Activity() {
         /** v232 🎧 내부 오디오 캡처 상태 → 페이지 JS window.jb232YtAudioEvent(kind, detail) */
         @JvmStatic
         fun dispatchYtAudioEvent(kind: String, detail: String) {
-            val act = earphoneHostRef?.get() ?: return
+            val act = earphoneHostRef?.get()
+            if (act == null) {
+                /* v244: 호스트가 없으면 이벤트가 JS 에 닿지 못한다 — 그동안은 코드 없는 오류로 보였다 */
+                Log.w(TAG, "v244 dispatchYtAudioEvent($kind/$detail): host 없음 — JS 이벤트를 못 보냄")
+                return
+            }
             act.runOnUiThread {
                 try {
                     act.webView.evaluateJavascript(
@@ -4250,7 +4255,9 @@ class MainActivity : Activity() {
                 }
                 "asking"
             } catch (t: Throwable) {
+                /* v244: 이 catch 가 곧 JS 의 「· E12」 — 왜 'error' 를 돌려줬는지(어느 클래스의 예외인지) 남긴다 */
                 Log.w(TAG, "startYtAudioCapture 실패: ${t.message}")
+                Log.w(TAG, "v244 startYtAudioCapture → error (E12) ${t.javaClass.simpleName}: ${t.message}")
                 dispatchYtAudioEvent("error", "act-exc:" + t.javaClass.simpleName)
                 "error"
             }
@@ -5869,6 +5876,9 @@ class MainActivity : Activity() {
         }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
         try { ds.setEarphoneBtMicTest(earphoneBtMicTest) } catch (t: Throwable) { }
+        /* v244 🎧 MainActivity.acquireBluetoothMic 이 SCO 라우팅에 성공했는지(WhisperSpeech.bluetoothMic)를 매번 다시 넘긴다 —
+           처음 만들어지는 deepgramSpeech 에는 이 flag 가 false 로 남아 communicationDevice 판정이 흔들리는 기기에서 SCO 가 풀렸다 */
+        try { ds.setEarphoneBtMic(WhisperSpeech.bluetoothMic) } catch (t: Throwable) { }
         /* v243 📵 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 넘어가지 않는다 */
         try { ds.setEarphoneBtOnly(earphoneBtOnly) } catch (t: Throwable) { }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
@@ -5900,9 +5910,16 @@ class MainActivity : Activity() {
             }
 
             // v242 🎚️ 지금 마이크 소리(db) 실시간 — 이어폰 설정 시트의 dB 표시 (micLevelDb 이벤트 · 약 10번/초)
-            override fun onLevelDb(db: Double) {
+            // v244 🎧📱 src = 지금 듣는 마이크 ("sco" 이어폰 마이크 / "phone" 폰 본체 마이크) — dB 줄에 함께 보여 준다
+            override fun onLevelDb(db: Double, src: String) {
                 if (gen != srGeneration) return
-                emit("micLevelDb", "db" to db)
+                emit("micLevelDb", "db" to db, "src" to src)
+            }
+
+            // v244 🎧📱 세션 시작·SCO 무음 폴백 때 듣는 마이크가 바뀌었다 (micSource 이벤트 — "sco" / "phone")
+            override fun onMicSource(src: String) {
+                if (gen != srGeneration) return
+                emit("micSource", "src" to src)
             }
 
             // v241→v242 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
@@ -5949,6 +5966,8 @@ class MainActivity : Activity() {
                 if (gen != srGeneration) return
                 if (fellBack) return
                 fellBack = true
+                /* v244 🎧📱 Deepgram 세션은 끝났다 — 화면의 마이크 표시를 비운다 */
+                emit("micSource", "src" to "none")
                 Log.w(TAG, "Deepgram($code: $message) → 구글 인식기로 이어 듣는다")
                 listenWithRecognizer(gen, srLangTag, srContinuing, srWantInterim)
             }
@@ -5956,6 +5975,8 @@ class MainActivity : Activity() {
             override fun onEnd() {
                 if (fellBack || echoDropped) return     // 그 경로는 각자가 끝냈다
                 if (gen != srGeneration) return
+                // v244 🎧📱 Deepgram 세션은 끝났다 — 화면의 마이크 표시를 비운다
+                emit("micSource", "src" to "none")
                 // 한 문장 들었으면 바로 이어폰 통화 라우팅을 풀어 음악이 다시 나오게 한다
                 releaseBluetoothMic()
                 srFinish()

@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 243', vc is not None and int(vc.group(1)) == 243, vc.group(1) if vc else '')
-check('gradle versionName 1.0.43', vn is not None and vn.group(1) == '1.0.43', vn.group(1) if vn else '')
-check('푸터 1.0.43', '<div class="footver">June bee Version 1.0.43</div>' in html)
-check('여행비서 버전 표기 1.0.43', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.43<', html) is not None)
-check('appVersion 7개 국어 = 1.0.43 · 1.0.43 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.43'[^}]*es:'June bee Version 1\.0\.43'\}", html) is not None
-      and html.count('1.0.43') == 9, str(html.count('1.0.43')))
+check('gradle versionCode 244', vc is not None and int(vc.group(1)) == 244, vc.group(1) if vc else '')
+check('gradle versionName 1.0.44', vn is not None and vn.group(1) == '1.0.44', vn.group(1) if vn else '')
+check('푸터 1.0.44', '<div class="footver">June bee Version 1.0.44</div>' in html)
+check('여행비서 버전 표기 1.0.44', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.44<', html) is not None)
+check('appVersion 7개 국어 = 1.0.44 · 1.0.44 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.44'[^}]*es:'June bee Version 1\.0\.44'\}", html) is not None
+      and html.count('1.0.44') == 9, str(html.count('1.0.44')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v243 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v244 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -169,8 +169,8 @@ check('assets/index.html 과 바이트 동일', os.path.exists(ASSETS) and open(
 print('\n[② DeepgramSpeech.kt — 벽시계 SCO 무음 감시 · 논블로킹 read · MIC 소스 재시도 · onLevelDb]')
 # ======================================================================
 cb = cut('interface Callback {', '\n    }', DG_KT)
-check('Callback — fun onLevelDb(db: Double) {} 기본 구현 (onAmbient · onScoSilent 유지)',
-      'fun onLevelDb(db: Double) {}' in cb and 'fun onAmbient(db: Double) {}' in cb and 'fun onScoSilent() {}' in cb)
+check('Callback — fun onLevelDb(db: Double, src: String) {} · fun onMicSource(src: String) {} 기본 구현 (v244: 어느 마이크인지 함께) (onAmbient · onScoSilent 유지)',
+      'fun onLevelDb(db: Double, src: String) {}' in cb and 'fun onMicSource(src: String) {}' in cb and 'fun onAmbient(db: Double) {}' in cb and 'fun onScoSilent() {}' in cb)
 check('상수 — BT_SILENCE_CHECK_MS 3_000 · SCO_SOURCE_RETRY_MS 1_200 · SCO_HEARD_DB -70 · LEVEL_EMIT_INTERVAL_MS 100 · SCO_READ_IDLE_MS 10',
       'private const val BT_SILENCE_CHECK_MS = 3_000L' in DG_KT
       and 'private const val SCO_SOURCE_RETRY_MS = 1_200L' in DG_KT
@@ -194,7 +194,7 @@ check('n>0 경로 — scoHeard 판정(v243: 소음 바닥보다 SCO_AGC_SPEECH_M
       ('if (btInput && db > SCO_HEARD_DB) scoHeard = true' in run
        or 'if (btInput && scoHeardNow) scoHeard = true' in run)
       and 'if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {' in run
-      and 'try { callback.onLevelDb(db) } catch (t: Throwable) { }' in run
+      and 'try { callback.onLevelDb(db, if (micOnSco) "sco" else "phone") } catch (t: Throwable) { }' in run
       and run.count('scoWallClockTick()') >= 2)
 check('옛 elapsedMs 기준 3초 감시 제거 — elapsedMs >= BT_SILENCE_CHECK_MS · db > -78.0 잔재 없음',
       'elapsedMs >= BT_SILENCE_CHECK_MS' not in DG_KT and 'db > -78.0' not in DG_KT)
@@ -231,10 +231,11 @@ print('\n[③ MainActivity.kt — micLevelDb emit · onScoSilent 순서]')
 # ======================================================================
 sd = MAIN_KT[MAIN_KT.find('private fun startDeepgram(gen: Int, langTag: String)'):]
 sd = sd[:sd.find('private fun listenWithRecognizer(')]
-check('startDeepgram Callback — override fun onLevelDb(db: Double): 세대 확인 뒤 emit("micLevelDb", "db" to db)',
-      'override fun onLevelDb(db: Double) {' in sd
-      and 'if (gen != srGeneration) return' in sd.split('override fun onLevelDb(db: Double) {')[1][:120]
-      and 'emit("micLevelDb", "db" to db)' in sd)
+check('startDeepgram Callback — override fun onLevelDb(db: Double, src: String): 세대 확인 뒤 emit("micLevelDb", "db" to db, "src" to src) · override fun onMicSource(src: String) → emit("micSource", "src" to src)',
+      'override fun onLevelDb(db: Double, src: String) {' in sd
+      and 'if (gen != srGeneration) return' in sd.split('override fun onLevelDb(db: Double, src: String) {')[1][:120]
+      and 'emit("micLevelDb", "db" to db, "src" to src)' in sd
+      and 'override fun onMicSource(src: String) {' in sd and 'emit("micSource", "src" to src)' in sd)
 check('onScoSilent 유지 — scoBlockedUntil = now + SCO_FALLBACK_MS · releaseBluetoothMic(force = true) · emit("scoFallback", "code" to "S2") · v242 로그',
       'scoBlockedUntil = SystemClock.uptimeMillis() + SCO_FALLBACK_MS' in sd
       and 'releaseBluetoothMic(force = true)' in sd and 'emit("scoFallback", "code" to "S2")' in sd
@@ -260,13 +261,13 @@ check('v242WireMicLevel — __jbOn(\'micLevelDb\', onLv) + android:micLevelDb �
 mlt = func_src(html, 'v242MicLevelText')
 check('v242MicLevelText — 1.5초(V242_MIC_STALE_MS) 안에 dB 가 오면 {db} dB · 턴 시작 뒤 1.5초 안이면 … · 그 밖엔 소리가 안 들어와요',
       'var V242_MIC_STALE_MS = 1500;' in html
-      and "return v215T('v242MicLevel', { db: String(Math.round(v242MicDb)) });" in mlt
-      and "if(since > 0 && (now - since) < V242_MIC_STALE_MS) return v215T('v242MicWait');" in mlt
-      and "return v215T('v242MicNoFrames');" in mlt)
+      and "return v244WithMicSrc(v215T('v242MicLevel', { db: String(Math.round(v242MicDb)) }));" in mlt
+      and "if(since > 0 && (now - since) < V242_MIC_STALE_MS) return v244WithMicSrc(v215T('v242MicWait'));" in mlt
+      and "return v244WithMicSrc(v215T('v242MicNoFrames'));" in mlt)
 check('v221EarSheetOpen · v221ApplyLang — v242PaintMicLevel 호출 · 테스트 API 에 micDb · micLevelText · resetMicLevel 노출',
       'v242PaintMicLevel()' in cut('function v221EarSheetOpen(){', '\n', html)
       and 'v242PaintMicLevel()' in func_src(html, 'v221ApplyLang')
-      and 'micDb:function(){ return v242MicDb; }, micLevelText:v242MicLevelText, resetMicLevel:v242ResetMicLevel,' in html)
+      and 'micDb:function(){ return v242MicDb; }, micSrc:function(){ return v244MicSrc; }, micSrcText:v244MicSrcText, micLevelText:v242MicLevelText, resetMicLevel:v242ResetMicLevel,' in html)
 
 I18N = html[html.find('  var V215_I18N = {'):]
 I18N = I18N[:I18N.find('\n  };')]
