@@ -13,7 +13,7 @@
   ⑤ 👑 PRO 배지 — 체험 D-30 알약 바로 옆 · 누르면 앱 안 PRO 혜택 · 출시 예정 요금제 안내(#v228ProModal) ·
        외부 결제 링크 없음 · Play 앱(jbPlayApp)에서는 가격표 숨김
   ⑥ 🚇 숙소 막차 — 🧳 여행 준비 패널에서 제거 → 🚇 대중교통 부채꼴 마지막 항목(lastTrain) → ltOpen()
-  ⑦ versionCode 239 / versionName 1.0.39 · 1.0.39 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 240 / versionName 1.0.40 · 1.0.40 9군데 · v228 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v228_v228_features.py
 """
@@ -97,13 +97,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
-      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
+      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('1.0.27 잔재 0', html.count('1.0.27') == 0)
 cards = re.findall(r'✨ June bee v228 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v228 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -260,9 +260,9 @@ prep_fan = cut("{ id:'v205PrepFolder'", "{ id:'v210AirFolder'", fans)
 transit_fan = cut("{ id:'v210TransitBtn'", '  ];', fans)
 check('여행 준비 패널(#v205PrepPanel)에서 숙소 막차 제거 · 남은 3버튼', 'hubLastTrainBtn' not in prep_panel
       and all(('id="%s"' % i) in prep_panel for i in ['hubEntryBtn', 'hubStayBtn', 'hubVaultBtn']))
-check('여행 준비 부채꼴(prep) 에 lastTrain 없음 · 대중교통 부채꼴(transit) 두 번째에 lastTrain(🚇, q_lastTrain) (v234)',
+check('여행 준비 부채꼴(prep) 에 lastTrain 없음 · 대중교통 부채꼴(transit) 첫째 taxi(🚕) → 마지막 lastTrain(🚇, q_lastTrain) (v240 복원)',
       "id:'lastTrain'" not in prep_fan and "id:'lastTrain', ico:'🚇', k:'q_lastTrain'" in transit_fan
-      and transit_fan.find("id:'taxi'") < transit_fan.find("id:'lastTrain'") < transit_fan.find("id:'card'"))
+      and transit_fan.find("id:'taxi'") < transit_fan.find("id:'kick'") < transit_fan.find("id:'card'") < transit_fan.find("id:'lastTrain'"))
 check('v215Run(\'lastTrain\') → ltOpen() 그대로 연결 · q_lastTrain 7개 국어', "if(a === 'lastTrain')" in html
       and 'ltOpen()' in func_src(html, 'v215Run') and re.search(r'\n    q_lastTrain:\{ko:.*\}', html) is not None)
 
@@ -430,7 +430,7 @@ check('quickjs: 💱 USD→THB 100 자유 계산 = 1400/38×100 ≈ 3,684.21THB'
 check('quickjs: 💱 ⇄ 맞바꾸기 → THB→USD · 100 THB ≈ 2.71USD',
       o.get('fxCur2') == 'THB>USD' and o.get('fxSwappedOut') == '2.71USD', '%s %s' % (o.get('fxCur2'), o.get('fxSwappedOut')))
 check('quickjs: 💱 같은 통화 선택 시 반대쪽 자동 교체(THB>USD 상태에서 to=THB → from=USD)', o.get('fxSameAuto') == 'USD>THB', str(o.get('fxSameAuto')))
-check('quickjs: 🚇 대중교통 부채꼴 순서(v234) = taxi·lastTrain·card·drawer', o.get('transitIds') == ['taxi', 'lastTrain', 'card', 'drawer'], str(o.get('transitIds')))
+check('quickjs: 🚇 대중교통 부채꼴 순서(v240 복원) = taxi·kick·rent·card·lastTrain', o.get('transitIds') == ['taxi', 'kick', 'rent', 'card', 'lastTrain'], str(o.get('transitIds')))
 check('quickjs: lastTrain 실행 → ltOpen() 호출', o.get('lastTrainRun') is True and o.get('ltOpened') == 1, str(o.get('ltOpened')))
 check('quickjs: 🎧 이어폰 지원 판별 — ko·fr-FR·zh-TW 지원 / km·lo·my·ar 미지원',
       o.get('earKo') is True and o.get('earFr') is True and o.get('earZhTw') is True

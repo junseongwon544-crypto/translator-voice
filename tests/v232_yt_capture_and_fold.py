@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 239 / versionName 1.0.39
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 240 / versionName 1.0.40
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 239 / versionName 1.0.39 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 240 / versionName 1.0.40 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
-      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
+      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -632,14 +632,17 @@ check('quickjs — 캡처 토글 → startYtAudioCapture(영상 언어, 개인 G
       and o.get('startKeyUsed') == 'MY_GEMINI_KEY' and o.get('startToUsed') == 'ko'
       and '영상 음성 듣는 중' in (o.get('statusStarted') or '') and o.get('statusStartedHidden') is False,
       str([o.get('startCalled'), o.get('startKeyUsed'), o.get('startToUsed')]))
-check('quickjs — silent 이벤트 → on=false + "이 영상은 내부 소리 캡처가 제한돼 있어요" 배지 · stopped 뒤에도 유지',
-      o.get('onSilent') is False and '내부 소리 캡처가 제한돼 있어요' in (o.get('statusSilent') or '')
-      and '내부 소리 캡처가 제한돼 있어요' in (o.get('statusAfterStopped') or ''), str(o.get('statusSilent'))[:40])
-check('quickjs — denied → "화면·소리 캡처 권한이 필요해요" · unsupported → "Android 10 이상 필요"',
-      '권한이 필요해요' in (o.get('statusDenied') or '') and 'Android 10' in (o.get('statusUnsupported') or ''))
+check('quickjs — silent 이벤트 → on=false + "이 영상은 소리 가져오기가 막혀 있어요" 배지 · stopped 뒤에도 유지',
+      o.get('onSilent') is False and '소리 가져오기가 막혀 있어요' in (o.get('statusSilent') or '')
+      and '소리 가져오기가 막혀 있어요' in (o.get('statusAfterStopped') or ''), str(o.get('statusSilent'))[:40])
+check('quickjs — denied → "화면·소리 공유를 허용해야" · unsupported → "Android 10 이상 필요"',
+      '화면·소리 공유를 허용해야' in (o.get('statusDenied') or '') and 'Android 10' in (o.get('statusUnsupported') or ''))
 check('quickjs — Android 9 이하(unsupported) 토글 → false · 안내 배지 · 앱 아닌 곳 → "앱(June bee)에서만" 안내',
       o.get('unsupRet') is False and 'Android 10' in (o.get('statusUnsupToggle') or '')
       and o.get('noAppRet') is False and '앱(June bee)에서만' in (o.get('statusNoApp') or ''))
+check('v240 — v232YtCap 5개 안내 문구에 없는 버튼 「스피커 듣기」 표현 없음 · 7개 국어',
+      '스피커 듣기' not in html and 'listen on the speaker' not in html
+      and all(('v232YtCap' + x + ':') in html for x in ['Unsupported', 'Denied', 'Silent', 'NoApp', 'Error']))
 check('quickjs — v235: 이어폰 모드 중에도 #dialogBtn disabled=false · opacity 없음 · aria-disabled 없음 (누르면 이어폰 모드가 꺼진다)',
       o.get('dlgDisabledOn') is False and o.get('dlgOpacityOn') == '' and o.get('dlgAriaOn') is None
       and o.get('dlgLockedRet') is False

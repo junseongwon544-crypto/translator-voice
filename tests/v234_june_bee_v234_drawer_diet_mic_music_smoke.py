@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
-      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
+      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -185,9 +185,10 @@ check('서랍 도구 실행 — airport → 공항 혼잡도 · sos → #aiSosBt
 print('\n[③ 부채꼴 퀵 메뉴 다이어트 — 부채꼴당 핵심 3개 + 🧰 전체 도구]')
 # ======================================================================
 fans = cut('  var V215_FANS = [', '  var V215_WX_FAN =', html)
-check('부채꼴 6개 모두 4개 항목 이하(핵심 3 + drawer) · 5~8개씩 있던 옛 목록 정리',
+check('v240 — 부채꼴은 v234 이전 목록으로 복원(drawer 항목 없음) · 🧰 전체 도구는 여행 비서 상위 아이콘 타일(#v240AllToolsBtn)이 v234 서랍을 연다',
       len(re.findall(r"\{ id:'v205RestFolder'|\{ id:'v205PrepFolder'|\{ id:'v210AirFolder'|\{ id:'aiLiveBtn', key|\{ id:'hubViewerBtn', key|\{ id:'v210TransitBtn', key", fans)) == 6
-      and fans.count("{ id:'drawer', ico:'🧰', k:'q_drawer' }") == 6)
+      and fans.count("{ id:'drawer', ico:'🧰', k:'q_drawer' }") == 0
+      and 'id="v240AllToolsBtn"' in html and "on('v240AllToolsBtn', 'click'" in html)
 check('v215Run drawrer → v234DrawerOpen · 날씨 부채꼴 3개 유지', "if(a === 'drawer'){" in func_src(html, 'v215Run')
       and re.findall(r"id:'(wx\w+)'", cut('  var V215_WX_FAN = {', '/* ---- v215 데이터 ②', html)) == ['wxClothes', 'wxUv', 'wxRain'])
 

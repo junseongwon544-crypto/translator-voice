@@ -4,7 +4,7 @@
   · v213 에서 </style> 직전에 덧붙인 .jbword / .jbword::after 3D CSS 블록을 제거해
     v212 때의 원래 깔끔한 워드마크(.jbword) 스타일로 되돌린다
   · 🐝 아이콘(.jbmark) · 상단 마크업 · 나머지 기능은 그대로
-  · versionCode 239 / versionName 1.0.39 · 7개 국어 appVersion · v214 공지 카드 7개 국어
+  · versionCode 240 / versionName 1.0.40 · 7개 국어 appVersion · v214 공지 카드 7개 국어
   · index.html == assets/index.html 바이트 일치 · esprima 문법 검사
 
   python3 tests/v214_logo_revert.py [index.html 경로]
@@ -68,13 +68,13 @@ print('v214 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
-check('1.0.39 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None)
+check('1.0.40 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('v214 공지 카드 7개 국어', html.count('✨ June bee v214 ') == 7, str(html.count('✨ June bee v214 ')))
 cards = re.findall(r'✨ June bee v214 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v214 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -162,7 +162,7 @@ check('#v210AiFooter = 메인 .appfoot 과 같은 4줄 구조 (브랜드 → 문
       and 'class="foottag">Travel Voice<' in AIFOOT
       and 'class="footline">말이 통하면 여행이 조금 더 가벼워져요<' in AIFOOT
       and 'class="footlinks"' in AIFOOT and 'id="aiTripAdSlot"' in AIFOOT and 'id="aiTripProBtn"' in AIFOOT
-      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.39<' in AIFOOT
+      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.40<' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer')
       and AIFOOT.count('class="footbrand') == 1 and AIFOOT.count('class="footline"') == 1
       and AIFOOT.count('class="footlinks"') == 1 and AIFOOT.count('id="aiTripVer"') == 1)
@@ -218,8 +218,8 @@ check('중간 3칸 원형 아이콘 = 위쪽 허브와 똑같은 96px · 48px ·
       and '.v205rficon,.v205pficon,.v205aficon{display:flex;align-items:center;justify-content:center;width:96px;height:96px' in html
       and 'font-size:48px;line-height:1;transform:rotate(0deg)' in html)
 check('3×2 대칭 — 허브 3열(#v205FolderHub) · 중간 3열(#aiPhotoGrid.v211circle) 모두 3열 그리드 gap 8px',
-      '#v205FolderHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px' in html
-      and '#aiPhotoGrid.v211circle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px' in html)
+      '#v205FolderHub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px' in html
+      and '#aiPhotoGrid.v211circle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px' in html)
 check('PRO 배지 위치 · 좁은 폰 크기(76px · 38px)도 96px 비율에 맞춤',
       'right:calc(50% - 48px)' in html
       and '#aiPhotoGrid.v211circle .aigicon{width:76px;height:76px;font-size:38px}' in html
@@ -252,7 +252,7 @@ check('마크업 — #v214IconGrid 안에 위 허브 · 아래 패널 묶음 · 
       < html.find('<div id="aiPhotoGrid" class="v178liveonly v180core v211circle">')
       < html.find('</div><!-- /#v214IconGrid -->'))
 check('CSS — 3열 3×2 그리드 (허브·사진격자는 display:contents 로 6칸이 한 그리드에)',
-      '#v214IconGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px' in html
+      '#v214IconGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px' in html
       and '#v214IconGrid > #v205FolderHub,#v214IconGrid > #aiPhotoGrid{display:contents}' in html)
 check('CSS — 패널은 그리드 아래 전체 폭 (grid-column 1/-1 · order 10) · 드래그 모양',
       '#v214IconPanels{grid-column:1 / -1;order:10' in html

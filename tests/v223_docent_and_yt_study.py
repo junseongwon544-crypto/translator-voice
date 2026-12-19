@@ -2,7 +2,7 @@
 """v223 검사 — 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습(공유 인텐트 · 한 문장 병합 · 문장별 자동 멈춤 · 문장 노트) ·
 ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지 + 주의 문구
 
-  ① 버전: versionCode 239 / versionName 1.0.39 · 1.0.39 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 240 / versionName 1.0.40 · 1.0.40 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🏛️ AI 여행 도슨트: #v215LiveModes 5칩(일반·AI 쇼핑·약국·화장품·가격·면세·🏛️ 도슨트) 한 줄 컴팩트 CSS ·
        v215LiveModeSet('docent') · 라이브 안내 문구 · 토스트("박물관·유적지·작품을 찍으면 10초 오디오 도슨트 해설을 들려줘요") ·
        aiTravelPhotoPrompt 도슨트 분기(이름/시대 · 핵심 역사 · 감상 포인트 · 10초 해설) · i18n 7개 국어
@@ -84,13 +84,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
-check('1.0.39 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None)
+check('1.0.40 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('1.0.22 잔재 0', html.count('1.0.22') == 0, str(html.count('1.0.22')))
 check('v223 공지 카드 7개 국어', html.count('✨ June bee v223 ') == 7, str(html.count('✨ June bee v223 ')))
 cards = re.findall(r'✨ June bee v223 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -162,8 +162,9 @@ print('\n[③ 🎓 유튜브 학습 — 부채꼴 · 모달 · 자막 · 문장 
 # ======================================================================
 fans = cut('  var V215_FANS = [', '  var V215_WX_FAN', html)
 live_fan = cut("{ id:'aiLiveBtn', key:'live'", '] },', fans)
-check('v234 — 🎥 라이브 부채꼴은 핵심 3개(쇼핑·약국·가격)+drawer, 🎓 유튜브 학습 · ⚠️ 알레르기 스캔은 서랍 도구(food 그룹)로 이동',
-      all(x in live_fan for x in ["{ id:'aiShop'", "{ id:'aiPharm'", "{ id:'aiPrice'", "{ id:'drawer'",])
+check('v240 — 🎥 라이브 부채꼴 복원: aiShop·aiPharm·aiPrice·ytStudy·allergyScan (drawer 없음), 서랍 도구 목록에도 유지',
+      all(x in live_fan for x in ["{ id:'aiShop'", "{ id:'aiPharm'", "{ id:'aiPrice'", "{ id:'ytStudy', ico:'🎓', k:'q_ytStudy' }", "{ id:'allergyScan', ico:'⚠️', k:'q_allergyScan' }"])
+      and "{ id:'drawer', ico:'🧰'" not in live_fan
       and "{ id:'ytStudy', ico:'🎓', k:'q_ytStudy', g:'prep' }" in html and "{ id:'allergyScan', ico:'⚠️', k:'q_allergyScan', g:'food' }" in html)
 check('v215Run — ytStudy → v223YtOpen() · allergyScan → v223AllergyOpen()',
       "if(a === 'ytStudy'){ try{ if(typeof v223YtOpen === 'function') return v223YtOpen(); }catch(eYt0){} return false; }" in html

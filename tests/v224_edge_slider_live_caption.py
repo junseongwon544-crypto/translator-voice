@@ -111,13 +111,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
-check('1.0.39 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None)
+check('1.0.40 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -298,8 +298,8 @@ print('\n[④ 🪪 입국심사 부채꼴 — v224: immStrict → visa → immQA
 fans = cut('  var V215_FANS = [', '  var V215_WX_FAN =', html)
 imm_seg = cut("key:'imm'", '] },', fans)
 imm_ids = re.findall(r"id:'([^']+)'", imm_seg)
-check('🪪 입국심사 부채꼴(v234 다이어트) 4칸 — immStrict · visa(🌐) · immQA · 🧰 전체 도구',
-      imm_ids == ['immStrict', 'visa', 'immQA', 'drawer'], str(imm_ids))
+check('🪪 입국심사 부채꼴(v240 복원) 6칸 — immStrict · visa(🌐) · immQA · customs · taxiHotel · vault',
+      imm_ids == ['immStrict', 'visa', 'immQA', 'customs', 'taxiHotel', 'vault'], str(imm_ids))
 check('🌐 비자·전자허가 항목 — ico 🌐 · q_visa · i18n 7개 국어',
       "{ id:'visa', ico:'🌐', k:'q_visa' }" in imm_seg and "q_visa:{ko:'비자·전자허가'" in html and "tVisa:{ko:'🌐 비자·전자허가" in html)
 check('🔒 여권 정보 강조 스타일 그대로 — data-v215-item="vault" 남색(#1e3a8a) + 금빛(#fbbf24)',

@@ -149,7 +149,7 @@ check('죽은 배선 없음 — airportShotBtn', 'airportShotBtn' not in func_sr
 # ======================================================================
 print('\n[② 3열 원형 허브 + 공항 폴더]')
 HUB = block('<div id="v205FolderHub">', '<div id="v205RestPanel"', AI)
-check('허브 3칸 CSS', '#v205FolderHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in CSS)
+check('허브 3칸 CSS', '#v205FolderHub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))' in CSS)
 check('허브 순서 = 🍽️ 레스토랑 · 🧳 여행 준비 · 🛫 공항 혼잡도',
       HUB.find('id="v205RestFolder"') < HUB.find('id="v205PrepFolder"') < HUB.find('id="v210AirFolder"'))
 check('🛫 공항 혼잡도 원형 아이콘 + PRO 배지', 'id="v210AirToggle"' in HUB and 'class="v205aficon"' in HUB

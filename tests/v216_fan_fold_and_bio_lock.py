@@ -11,7 +11,7 @@
     대표 메뉴·예상 가격·예약 팁, 🗺️ 구글 지도 열기, 📖 공식 사이트 https://guide.michelin.com, 안내 문구)
   · 여행 비서 원형 허브 위 안내 = '원터치 또는 꾹 누르기' 한 줄 (7개 국어)
   · 🌤️·🆘 96px · 48px (좁은 폰 76px · 38px) — 6개 허브와 동일, 🆘 는 항상 하단 행 우측 끝 고정
-  · versionCode 239 / versionName 1.0.39 · v216 공지 카드 7개 국어 · index.html == assets/index.html
+  · versionCode 240 / versionName 1.0.40 · v216 공지 카드 7개 국어 · index.html == assets/index.html
 
   python3 tests/v216_fan_fold_and_bio_lock.py
 """
@@ -102,13 +102,13 @@ print('v216 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None)
-check('1.0.39 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None)
+check('1.0.40 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.40') == 9, str(html.count('1.0.40')))
 check('v216 공지 카드 7개 국어', html.count('✨ June bee v216 ') == 7, str(html.count('✨ June bee v216 ')))
 cards = re.findall(r'✨ June bee v216 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v216 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -635,11 +635,11 @@ o = run_v216()
 check('quickjs: 350ms 꾹 → 부채 열림 · 첫 아이콘은 data-v216-from="hub" + v216fanFirst (맨 앞) · 1개만',
       o.get('fanOn') is True and o.get('firstHub') is True and o.get('firstHubAt') is True
       and o.get('firstClassCount') == 1, str([o.get('fanOn'), o.get('firstHub'), o.get('firstClassCount')]))
-check('quickjs: 나머지 3개는 data-v216-from="prev" (앞 아이콘 각도에서 출발) · --dx/--dy 로 허브 중심 transform-origin',
-      o.get('prevCount') == 3 and o.get('originVars') is True, str(o.get('prevCount')))
+check('quickjs: 나머지 4개는 data-v216-from="prev" (앞 아이콘 각도에서 출발) · --dx/--dy 로 허브 중심 transform-origin (v240 복원 5개 부채꼴)',
+      o.get('prevCount') == 4 and o.get('originVars') is True, str(o.get('prevCount')))
 das = o.get('das') or []
-check('quickjs: --da 각도 — 첫 아이콘 0deg · 다음 3개는 0이 아닌 음수(앞 아이콘 각도에서 자기 각도로 회전, 스마트 배치 각도 · v234 4개 부채꼴)',
-      len(das) == 4 and das[0] == 0 and all(-90 < x < -5 for x in das[1:]),
+check('quickjs: --da 각도 — 첫 아이콘 0deg · 다음 4개는 0이 아닌 음수(앞 아이콘 각도에서 자기 각도로 회전, 스마트 배치 각도 · v240 복원 5개 부채꼴)',
+      len(das) == 5 and das[0] == 0 and all(-90 < x < -5 for x in das[1:]),
       str(das))
 check('quickjs: 부채꼴 연 채 >14px 끌면 접히고 v214 드래그 순서 바꾸기로 전환',
       o.get('fanOpenedAir') is True and o.get('fanClosedOnDrag') is True and o.get('dragActive') is True,

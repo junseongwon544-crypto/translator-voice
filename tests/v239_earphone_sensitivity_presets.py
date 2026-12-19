@@ -2,7 +2,7 @@
 """v239 검사 — 🎚️ 이어폰 감도 프리셋(🎧 일반 · 👖 주머니 · 📢 시끄러운 곳 · 🔄 자동) + 🎧 이어폰 마이크로 듣기 (테스트)
 
  ① 버전 · 공지 · i18n · esprima · assets
-    - versionCode 239 / versionName 1.0.39 · 푸터·여행비서·appVersion 7개 국어 · 1.0.39 정확히 9군데
+    - versionCode 240 / versionName 1.0.40 · 푸터·여행비서·appVersion 7개 국어 · 1.0.40 정확히 9군데
     - v239 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v238 카드보다 앞) · 한국어에 감도 모드·일반·주머니·시끄러운 곳·자동·이어폰 마이크로 듣기
     - v239 i18n 키 23개 × 7개 국어(비한국어 한글 0)
     - v237 테스트 튜닝 제목 그대로 (🎛️ 테스트 튜닝 (출시 전 제거용) · 슬라이더 그대로)
@@ -127,20 +127,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 239', vc is not None and int(vc.group(1)) == 239, vc.group(1) if vc else '')
-check('gradle versionName 1.0.39', vn is not None and vn.group(1) == '1.0.39', vn.group(1) if vn else '')
-check('푸터 1.0.39', '<div class="footver">June bee Version 1.0.39</div>' in html)
-check('여행비서 버전 표기 1.0.39', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.39<', html) is not None)
-check('appVersion 7개 국어 = 1.0.39 · 1.0.39 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.39'[^}]*es:'June bee Version 1\.0\.39'\}", html) is not None
-      and html.count('1.0.39') == 9, str(html.count('1.0.39')))
+check('gradle versionCode 240', vc is not None and int(vc.group(1)) == 240, vc.group(1) if vc else '')
+check('gradle versionName 1.0.40', vn is not None and vn.group(1) == '1.0.40', vn.group(1) if vn else '')
+check('푸터 1.0.40', '<div class="footver">June bee Version 1.0.40</div>' in html)
+check('여행비서 버전 표기 1.0.40', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.40<', html) is not None)
+check('appVersion 7개 국어 = 1.0.40 · 1.0.40 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.40'[^}]*es:'June bee Version 1\.0\.40'\}", html) is not None
+      and html.count('1.0.40') == 9, str(html.count('1.0.40')))
 cards = re.findall(r'✨ June bee v239 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v239 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v239 공지가 각 언어 맨 위(v238 카드보다 앞) · 7개 국어',
       html.find('✨ June bee v239 ') < html.find('✨ June bee v238 ')
       and html.count('✨ June bee v239 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v239 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v240 " % lg) in html for lg in LANGS))
 check('v239 공지 한국어 — 감도 모드 · 일반 · 주머니 · 시끄러운 곳 · 자동 · 이어폰 마이크로 듣기',
       len(cards) == 7 and all(k in cards[0] for k in ['감도 모드', '일반 모드', '주머니 모드', '시끄러운 곳', '자동', '이어폰 마이크로 듣기', 'SCO']),
       (cards[0][:90] if cards else ''))
