@@ -5932,6 +5932,12 @@ class MainActivity : Activity() {
                 emit("micStatus", "code" to code)
             }
 
+            // v246 🎧 실제 입력 장치 — AudioRecord.getRoutedDevice() 의 productName · type (micInputDev 이벤트 · 없으면 name="" type=-1)
+            override fun onInputDevice(name: String, type: Int) {
+                if (gen != srGeneration) return
+                emit("micInputDev", "name" to name, "type" to type)
+            }
+
             // v241→v242 🎧 이어폰 마이크(SCO)로 3초 동안 소리가 안 들어오면 — 폰 본체 마이크로 바로 바꾸고 화면에 알린다 (코드 S2)
             //   Deepgram 워커 스레드에서 불리며, releaseBluetoothMic(force=true) 가 통신 장치 해제·MODE_NORMAL 을 먼저 한다
             //   → 그다음 DeepgramSpeech 가 폰 마이크 AudioRecord 를 열어 같은 스트림으로 계속 듣는다

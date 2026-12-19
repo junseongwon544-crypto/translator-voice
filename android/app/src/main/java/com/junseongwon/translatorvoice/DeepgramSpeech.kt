@@ -83,6 +83,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onLevelDb(db: Double, src: String) {}
         /** v244 🎧📱 지금 듣는 마이크가 바뀌었을 때 — 세션 시작("sco" / "phone") · SCO 무음 폴백 뒤("phone") (기본 구현은 아무 일도 안 함) */
         fun onMicSource(src: String) {}
+        /** v246 🎧 실제 입력 장치 — AudioRecord.getRoutedDevice() 의 productName · type (TYPE_BLUETOOTH_SCO=7 · TYPE_BUILTIN_MIC=15) · null 이면 name="" type=-1 (기본 구현은 아무 일도 안 함) */
+        fun onInputDevice(name: String, type: Int) {}
         /** v243 📵 이어폰 마이크만 사용 ON — 3초 무음이어도 폰 마이크로 넘어가지 않고 SCO 로 계속 듣는다 (기본 구현은 아무 일도 안 함) */
         fun onScoSilentBlocked() {}
         /** v245 🎧 이어폰 마이크 상태 알림 — "S1" = 📵 이어폰 마이크만 사용 중인데 SCO 라우팅을 열지 못해 폰 마이크로도 듣지 않는다 (기본 구현은 아무 일도 안 함) */
@@ -113,6 +115,8 @@ class DeepgramSpeech(private val context: Context) {
         private const val SCO_HEARD_DB = -70.0
         /** v242: 화면 dB 표시(onLevelDb) 를 보내는 간격 — 약 10번/초 */
         private const val LEVEL_EMIT_INTERVAL_MS = 100L
+        /** v246: 실제 입력 장치(onInputDevice · routedDevice) 를 다시 읽어 보내는 간격 — 0.5초 */
+        private const val ROUTED_DEVICE_MS = 500L
         /** v242: SCO 입력은 논블로킹 read — 데이터가 없으면 이만큼 쉬었다 다시 읽는다 */
         private const val SCO_READ_IDLE_MS = 10L
         /** v241: SCO 이어폰 마이크는 작게 들어오므로 최소 이만큼 증폭해서 쓴다 */
@@ -709,6 +713,8 @@ class DeepgramSpeech(private val context: Context) {
         }
         /* v244 🎧📱 세션 시작 — 지금 어느 마이크로 듣는지 화면에 알린다 ("sco" / "phone") */
         try { callback.onMicSource(if (micOnSco) "sco" else "phone") } catch (t: Throwable) { }
+        /* v246 🎧 실제 입력 장치 — startRecording 직후 한 번 (SCO 인데 소리가 0 인 이유 찾기) */
+        emitInputDevice(callback, rec, "start")
         /* v242 🎧 SCO 무음 감시 기준 시각 — 벽시계(uptimeMillis). 프레임이 아예 안 들어와도 1.2초·3초를 셀 수 있다 */
         val scoStartWall = if (btInput) SystemClock.uptimeMillis() else 0L
 
@@ -813,6 +819,8 @@ class DeepgramSpeech(private val context: Context) {
         var scoGotFrame = false
         var forceRaw = btInput
         var lastLevelWall = 0L
+        /* v246 🎧 실제 입력 장치 마지막 확인 시각 — 0.5초에 한 번 (프레임이 안 들어오는 SCO 대기 중에도) */
+        var lastRouteWall = 0L
         /* v243 🎧 이어폰(SCO) 자동 증폭(AGC) — 소음 바닥 추정값 · 첫 프레임으로 초기화 · 추가 증폭 배율 */
         var scoNoiseDb = -90.0
         var scoAgcInit = false
@@ -843,6 +851,7 @@ class DeepgramSpeech(private val context: Context) {
             rec = alt
             record = alt
             Log.i(TAG, "v242 SCO MIC 소스로 다시 시작")
+            emitInputDevice(callback, rec, "micsource")
         }
         /* v245 🎧 SCO 는 열려 있는데 프레임이 영영 안 들어올 때(「연결 중… (마지막 — dB)」) — 같은 SCO 경로로 AudioRecord 를 한 번
            닫았다 다시 열어 SCO 링크를 자극한다 (어떤 기기는 다시 열어야 소리를 보내기 시작한다) */
@@ -866,6 +875,7 @@ class DeepgramSpeech(private val context: Context) {
             rec = alt
             record = alt
             Log.i(TAG, "v245 SCO 레코더 다시 열기 완료")
+            emitInputDevice(callback, rec, "reopen")
         }
         fun scoFallbackToPhone() {
             Log.w(TAG, "v242 이어폰 마이크(SCO) 3초 무음 — 폰 본체 마이크로 자동 전환")
@@ -886,6 +896,7 @@ class DeepgramSpeech(private val context: Context) {
                 micOnSco = false
                 /* v244 🎧📱 폰 본체 마이크로 바뀌었음을 화면에 알린다 */
                 try { callback.onMicSource("phone") } catch (t: Throwable) { }
+                emitInputDevice(callback, rec, "phone")
                 Log.i(TAG, "v242 폰 본체 마이크로 전환 완료")
             } else {
                 Log.w(TAG, "v242 폰 마이크 대체 레코더 생성 실패 (${lastRecordError})")
@@ -931,6 +942,12 @@ class DeepgramSpeech(private val context: Context) {
                     if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) break
                     // v242: 프레임이 안 들어와도 벽시계로 SCO 무음 감시 (1.2초 MIC 재시도 · 3초 폰 마이크 전환)
                     scoWallClockTick()
+                    /* v246 🎧 프레임이 0 이어도 0.5초마다 실제 입력 장치(routedDevice)를 확인해 보낸다 */
+                    val noFrameWall = SystemClock.uptimeMillis()
+                    if (noFrameWall - lastRouteWall >= ROUTED_DEVICE_MS) {
+                        lastRouteWall = noFrameWall
+                        emitInputDevice(callback, rec, "idle")
+                    }
                     if (n == 0) { Thread.sleep(SCO_READ_IDLE_MS); continue }
                     readErrors++
                     // v242: SCO 는 3초 무음 감시가 기다릴 수 있게 read 오류를 넉넉히 (25 → 150)
@@ -984,6 +1001,11 @@ class DeepgramSpeech(private val context: Context) {
                 if (nowWall - lastLevelWall >= LEVEL_EMIT_INTERVAL_MS) {
                     lastLevelWall = nowWall
                     try { callback.onLevelDb(db, if (micOnSco) "sco" else "phone") } catch (t: Throwable) { }
+                }
+                /* v246 🎧 실제 입력 장치 — 0.5초마다 한 번 (routedDevice 이름·종류) */
+                if (nowWall - lastRouteWall >= ROUTED_DEVICE_MS) {
+                    lastRouteWall = nowWall
+                    emitInputDevice(callback, rec, "tick")
                 }
                 /* v242: 프레임이 들어오는 중에도 벽시계 SCO 무음 감시 (소리가 아주 작아 scoHeard 가 안 될 수 있다) */
                 scoWallClockTick()
@@ -1461,6 +1483,27 @@ class DeepgramSpeech(private val context: Context) {
             return null
         }
         return rec
+    }
+
+    /** v246 🎧 실제 입력 장치 읽기 — AudioRecord.getRoutedDevice() (API 24+) 의 productName · type. 없으면 null */
+    private fun routedDeviceOf(rec: AudioRecord?): Pair<String, Int>? {
+        try {
+            if (rec == null) return null
+            val d: AudioDeviceInfo = rec.routedDevice ?: return null
+            val nm = try { String(d.productName ?: "") } catch (t: Throwable) { "" }
+            return Pair(if (nm.isBlank()) ("type:" + d.type) else nm, d.type)
+        } catch (t: Throwable) {
+            return null
+        }
+    }
+
+    /** v246 🎧 실제 입력 장치를 로그 + 화면에 알린다 — routedDevice=OPPO Enco Air2i type=7 (TYPE_BLUETOOTH_SCO) · 없으면 name="" type=-1 */
+    private fun emitInputDevice(callback: Callback, rec: AudioRecord?, tag: String) {
+        val p = routedDeviceOf(rec)
+        val name = p?.first ?: ""
+        val type = p?.second ?: -1
+        try { Log.i(TAG, "v246 routedDevice=$tag name=$name type=$type") } catch (t: Throwable) { }
+        try { callback.onInputDevice(name, type) } catch (t: Throwable) { }
     }
 
     /** v135 규칙: 이어폰 입력 장치를 AudioRecord 에 직접 지정한다 */

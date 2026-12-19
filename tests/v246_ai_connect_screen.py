@@ -41,6 +41,8 @@ GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
 MAIN_KT = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'junseongwon',
                             'translatorvoice', 'MainActivity.kt'), encoding='utf-8').read()
+DG_KT = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'junseongwon',
+                          'translatorvoice', 'DeepgramSpeech.kt'), encoding='utf-8').read()
 
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[가-힣]')
@@ -111,8 +113,8 @@ check('v246 공지가 각 언어 맨 위 (v245 카드보다 앞)',
       and html.find('✨ June bee v246 ') < html.find('✨ June bee v245 ')
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v246 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
-check('v246 공지 한국어 — 비서 설정 AI 연결 화면 · 어떻게 시작할까요? · 통일 · 블루투스 "근처 기기" 권한 안내',
-      all(k in ko_card for k in ['AI 연결', '어떻게 시작할까요?', '통일', '블루투스', '근처 기기', '권한']),
+check('v246 공지 한국어 — 비서 설정 AI 연결 화면 · 어떻게 시작할까요? · 통일 · 블루투스 "근처 기기" 권한 안내 · 실제 입력 장치',
+      all(k in ko_card for k in ['AI 연결', '어떻게 시작할까요?', '통일', '블루투스', '근처 기기', '권한', '입력', 'OPPO Enco Air2i']),
       ko_card[:70])
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -274,6 +276,48 @@ check('v242MicLevelText — S0 이면 v246BtPermNeed · 그다음 S1 이면 v245
 check('dB · micSource 가 들어오면 S0 도 지운다 (그대로 v245MicStatus = \'\')',
       "if(isFinite(n)){ v242MicDb = n; v242MicDbAt = Date.now(); v245MicStatus = ''; }" in MIC_JS
       and "if(v244MicSrc) v245MicStatus = '';" in MIC_JS)
+
+# ---- v246 🎧 실제 입력 장치 (routedDevice) ----
+run_s = DG_KT[DG_KT.find('private fun runSession(s: Session) {'):]
+check('DeepgramSpeech Callback — onInputDevice(name: String, type: Int) 기본 구현',
+      'fun onInputDevice(name: String, type: Int) {}' in DG_KT and 'private const val ROUTED_DEVICE_MS = 500L' in DG_KT)
+rd_i = DG_KT.find('private fun routedDeviceOf(')
+rd = brace_block(DG_KT, rd_i) if rd_i >= 0 else ''
+em_i = DG_KT.find('private fun emitInputDevice(')
+em = brace_block(DG_KT, em_i) if em_i >= 0 else ''
+check('routedDeviceOf — rec.routedDevice 의 productName · type (없으면 null) · emitInputDevice — Log.i "v246 routedDevice=… name=… type=…" + callback.onInputDevice(name, type)',
+      'rec.routedDevice' in rd and 'd.productName' in rd and 'd.type' in rd
+      and 'Log.i(TAG, "v246 routedDevice=$tag name=$name type=$type")' in em
+      and 'callback.onInputDevice(name, type)' in em and 'val type = p?.second ?: -1' in em)
+check('runSession — startRecording 뒤 emitInputDevice("start") · 루프 0.5초마다 "tick" · 프레임 0 대기 중에도 "idle" · reopen/micsource/phone 때도 보냄',
+      'emitInputDevice(callback, rec, "start")' in DG_KT
+      and 'emitInputDevice(callback, rec, "tick")' in DG_KT and 'emitInputDevice(callback, rec, "idle")' in DG_KT
+      and 'emitInputDevice(callback, rec, "reopen")' in DG_KT and 'emitInputDevice(callback, rec, "micsource")' in DG_KT
+      and 'emitInputDevice(callback, rec, "phone")' in DG_KT)
+check('runSession — start 는 onMicSource 직후 · tick 은 LEVEL_EMIT_INTERVAL_MS 다음 (nowWall - lastRouteWall >= ROUTED_DEVICE_MS)',
+      run_s.find('callback.onMicSource(if (micOnSco)') < run_s.find('emitInputDevice(callback, rec, "start")')
+      and run_s.find('callback.onLevelDb(db, if (micOnSco)') < run_s.find('emitInputDevice(callback, rec, "tick")')
+      and 'if (nowWall - lastRouteWall >= ROUTED_DEVICE_MS) {' in DG_KT
+      and 'var lastRouteWall = 0L' in DG_KT)
+check('MainActivity — onInputDevice → emit("micInputDev", "name" to name, "type" to type) · gen 가드',
+      'override fun onInputDevice(name: String, type: Int) {' in MAIN_KT
+      and 'emit("micInputDev", "name" to name, "type" to type)' in MAIN_KT)
+mi = re.search(r'^    v246InputDev:\{(.*)\},$', html, re.M)
+mk = re.search(r'^    v246InputUnknown:\{(.*)\},$', html, re.M)
+mi_l = mi.group(0) if mi else ''
+mk_l = mk.group(0) if mk else ''
+check('JS i18n — v246InputDev 「입력: {n}」 · v246InputUnknown 「알 수 없음」 7개 국어 · 비한국어 한글 0건',
+      all(("%s:" % lg) in mi_l for lg in LANGS) and all(("%s:" % lg) in mk_l for lg in LANGS)
+      and "ko:'입력: {n}'" in mi_l and "ko:'알 수 없음'" in mk_l
+      and not [s for s in re.findall(r"(?:en|ja|zh|th|vi|es):'([^']*)'", mi_l + mk_l) if HANGUL.search(s)])
+check('JS v244WithMicSrc — v246MicInputSeen 뒤에만 「· 입력: 이름」(이름 없으면 v246InputUnknown) 붙임 · v242ResetMicLevel 이 새 듣기 턴에 비움',
+      "var v246MicInputDev = '', v246MicInputType = -1, v246MicInputSeen = false;" in MIC_JS
+      and "if(src && v246MicInputSeen){" in MIC_JS
+      and "var dev = v246MicInputDev || v215T('v246InputUnknown');" in MIC_JS
+      and "src += ' · ' + v215T('v246InputDev', { n: dev });" in MIC_JS
+      and "v246MicInputDev = ''; v246MicInputType = -1; v246MicInputSeen = false;" in MIC_JS
+      and "function onInputDev(d){" in MIC_JS
+      and "__jbOn('micInputDev', onInputDev)" in MIC_JS and "addEventListener('android:micInputDev'" in MIC_JS)
 
 # ======================================================================
 print('\n[④ quickjs — #aiSettingsBox 옮기기/돌려놓기 · S0/S1 문구]')
@@ -479,7 +523,9 @@ var __T = {
   v244MicSrcPhone:{ko:'📱 폰 마이크'},
   v245EarScoFail:{ko:'🎧 이어폰 마이크를 열지 못했어요 · 라우팅 실패(S1) — 잠시 뒤 다시 시도할게요'},
   v245PhoneWhileBtOnly:{ko:'📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요'},
-  v246BtPermNeed:{ko:'🎧 블루투스 "근처 기기" 권한을 허용해 주세요'}
+  v246BtPermNeed:{ko:'🎧 블루투스 "근처 기기" 권한을 허용해 주세요'},
+  v246InputDev:{ko:'입력: {n}'},
+  v246InputUnknown:{ko:'알 수 없음'}
 };
 function v215T(k, vars){ var s = (__T[k] && __T[k].ko) || k; if(vars){ for(var p in vars){ s = s.split('{'+p+'}').join(String(vars[p])); } } return s; }
 var __mkCls = function(){ var set={}; return { add:function(c){ set[c]=1; }, remove:function(c){ delete set[c]; }, contains:function(c){ return !!set[c]; } }; };
@@ -549,6 +595,46 @@ try:
           str([mo.get('s0AfterS1Text'), mo.get('toastNAfter'), mo.get('s0ToastAgain')]))
 except Exception as e:
     check('quickjs: v246 S0 마이크 상태 실행', False, str(e)[:300])
+
+# ---- v246 실제 입력 장치 quickjs ----
+DEV_TESTS = r'''
+__now = 3000000;
+__ons['micSource']({ src:'sco' });
+__ons['micLevelDb']({ db:-90, src:'sco' });
+__out.beforeDev = __els['v242MicLevel'].textContent;
+__ons['micInputDev']({ name:'OPPO Enco Air2i', type:7, src:'sco' });
+__out.withDev = __els['v242MicLevel'].textContent;
+__out.devStored = [v246MicInputDev, v246MicInputType, v246MicInputSeen];
+__ons['micInputDev']({ name:'', type:-1 });
+__out.unknownDev = __els['v242MicLevel'].textContent;
+__now = 3001000;
+var r = v242ResetMicLevel();
+__out.afterReset = __els['v242MicLevel'].textContent;
+__out.resetSeen = v246MicInputSeen;
+__ons['micLevelDb']({ db:-45, src:'phone' });
+__out.noDevNoSuffix = __els['v242MicLevel'].textContent;
+__ons['micInputDev']({ name:'폰 마이크', type:15 });
+__out.phoneWithDev = __els['v242MicLevel'].textContent;
+JSON.stringify(__out);
+'''
+try:
+    ctx3 = quickjs.Context()
+    ctx3.eval(MIC_HARNESS)
+    ctx3.eval(MIC_JS)
+    do = json.loads(ctx3.eval(DEV_TESTS))
+    check('quickjs: micInputDev 전에는 예전 그대로 「🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO)」',
+          do.get('beforeDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO)', str(do.get('beforeDev')))
+    check('quickjs: micInputDev(OPPO Enco Air2i, 7) → 「🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: OPPO Enco Air2i」',
+          do.get('withDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: OPPO Enco Air2i'
+          and do.get('devStored') == ['OPPO Enco Air2i', 7, True], str(do.get('withDev')))
+    check('quickjs: 장치 이름이 없으면(null) 「· 입력: 알 수 없음」',
+          do.get('unknownDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음', str(do.get('unknownDev')))
+    check('quickjs: 새 듣기 턴(v242ResetMicLevel)은 장치 정보를 비운다 · 다음 턴에도 micInputDev 받으면 폰 마이크 줄에 붙는다',
+          do.get('resetSeen') is False and do.get('noDevNoSuffix') == '🎚️ 지금 마이크 소리: -45 dB · 📱 폰 마이크'
+          and do.get('phoneWithDev') == '🎚️ 지금 마이크 소리: -45 dB · 📱 폰 마이크 · 입력: 폰 마이크',
+          str([do.get('noDevNoSuffix'), do.get('phoneWithDev')]))
+except Exception as e:
+    check('quickjs: v246 입력 장치 표시 실행', False, str(e)[:300])
 
 # ======================================================================
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
