@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 247', vc is not None and int(vc.group(1)) == 247, vc.group(1) if vc else '')
-check('gradle versionName 1.0.47', vn is not None and vn.group(1) == '1.0.47', vn.group(1) if vn else '')
-check('푸터 1.0.47', '<div class="footver">June bee Version 1.0.47</div>' in html)
-check('여행비서 버전 표기 1.0.47', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.47<', html) is not None)
-check('appVersion 7개 국어 = 1.0.47 · 1.0.47 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.47'[^}]*es:'June bee Version 1\.0\.47'\}", html) is not None
-      and html.count('1.0.47') == 9, str(html.count('1.0.47')))
+check('gradle versionCode 248', vc is not None and int(vc.group(1)) == 248, vc.group(1) if vc else '')
+check('gradle versionName 1.0.48', vn is not None and vn.group(1) == '1.0.48', vn.group(1) if vn else '')
+check('푸터 1.0.48', '<div class="footver">June bee Version 1.0.48</div>' in html)
+check('여행비서 버전 표기 1.0.48', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.48<', html) is not None)
+check('appVersion 7개 국어 = 1.0.48 · 1.0.48 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.48'[^}]*es:'June bee Version 1\.0\.48'\}", html) is not None
+      and html.count('1.0.48') == 9, str(html.count('1.0.48')))
 cards = re.findall(r'✨ June bee v243 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v243 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check("v243 공지가 각 언어 맨 위 (v242 카드보다 앞 · lang:'<div class=\"ncard\">…v243)",
       html.count('✨ June bee v243 ') == 7
       and html.find('✨ June bee v243 ') < html.find('✨ June bee v242 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v247 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v248 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v243 공지 한국어 — 화면 꺼짐 바로 번역 · 배터리 절전 제외 · 맨 아래 줄 4버튼 · Pro 업그레이드 택시 옆 · 🌤️·🆘 같은 크기 · 부채꼴 v234 이전 복원 · 이어폰 마이크만 사용 · SCO 자동 증폭 · dB 연결 중',
       all(k in ko_card for k in ['화면이 꺼져', '바로 번역', '배터리 절전 제외', '맨 아래 줄', 'Pro 업그레이드', '탑시 옆'.replace('탑', '택'), '🌤️', '같은 크기', '부채꼴 퀵 메뉴는 v234 이전', '이어폰 마이크만 사용', '자동 증폭', '연결 중']),
@@ -351,16 +351,14 @@ check('dB 표시 — 이어폰 마이크(SCO) 듣기 중에는 5초(V243_SCO_MIC
 print('\n[⑤ 🧰 맨 아래 줄 4버튼 균일 · 💎 Pro 업그레이드 맨 위 줄 · 🌤️/🆘 크기 · 🪭 부채꼴 순서]')
 # ======================================================================
 bt_css = cut('  .btbtn{border:0;background:var(--soft)', '  .btbtn:active', html)
-check('맨 아래 줄 .btbtn — 높이 고정 height:26px · min-height:0 · padding:0 11px · nowrap · inline-flex center · overflow:hidden (글씨/이모지 상자로 커지지 않는다)',
-      'height:26px;min-height:0;padding:0 11px;' in bt_css and 'white-space:nowrap' in bt_css
-      and 'align-items:center;justify-content:center' in bt_css and 'overflow:hidden' in bt_css
-      and 'box-sizing:border-box' in bt_css)
-check('좁은 화면(≤400px · ≤380px) — 4버튼 같은 글씨 크기(10.5px → 10px) · 같은 높이(24px) · 전체 도구 버튼도 가로 여백만 다르고 높이/글씨 같다',
-      '.btools .btbtn{padding:0 8px;font-size:10.5px}' in html
-      and '.btools .btbtn{height:24px;padding:0 7px;font-size:10px}' in html
-      and '.btools .v234drawerbtn{background:linear-gradient(135deg,var(--accent),#ff8f4d);color:#fff;font-weight:900;border-radius:999px;padding:0 12px;' in html
-      and '.btools .v234drawerbtn{padding:0 9px}' in html
-      and 'padding:6px 7px;font-size:10.5px' not in html)
+check('맨 아래 줄 .btbtn — v248: v243 의 높이 고정(26px)을 풀고 v243 이전의 padding(6px 11px) 크기로 되돌림 (준 요청 「여기도 원래대로 줄여줘」) · line-height:1 · inline-flex center',
+      'padding:6px 11px;' in bt_css and 'height:26px' not in bt_css and 'min-height:0' not in bt_css
+      and 'line-height:1;' in bt_css and 'align-items:center' in bt_css)
+check('좁은 화면(≤400px · ≤380px) — v243 이전의 padding/글씨 그대로 (6px 8px·11px / 6px 7px·10.5px) · 전체 도구 버튼 padding 7px 12px / 6px 9px',
+      '.btools .btbtn{padding:6px 8px;font-size:11px}' in html
+      and '.btools .btbtn{padding:6px 7px;font-size:10.5px}' in html
+      and '.btools .v234drawerbtn{background:linear-gradient(135deg,var(--accent),#ff8f4d);color:#fff;font-weight:900;border-radius:999px;padding:7px 12px;' in html
+      and '.btools .v234drawerbtn{padding:6px 9px}' in html)
 bar_mk = cut('<div class="btools" id="bottomToolsBar">', '<div class="toolmodal" id="padModal"', html)
 check('#bottomToolsBar — 카메라 · 낙서장 · 녹음기 · 전체 도구 모두 class="btbtn…" (같은 규칙을 받는다) · 순서 그대로',
       all(x in bar_mk for x in ['class="btbtn" id="camHandle"', 'class="btbtn" id="padHandle"', 'class="btbtn" id="recHandle"', 'class="btbtn v234drawerbtn" id="v234DrawerBtn"'])

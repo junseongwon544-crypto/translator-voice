@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 247', vc is not None and int(vc.group(1)) == 247, vc.group(1) if vc else '')
-check('gradle versionName 1.0.47', vn is not None and vn.group(1) == '1.0.47', vn.group(1) if vn else '')
-check('푸터 1.0.47', '<div class="footver">June bee Version 1.0.47</div>' in html)
-check('여행비서 버전 표기 1.0.47', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.47<', html) is not None)
-check('appVersion 7개 국어 = 1.0.47 · 1.0.47 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.47'[^}]*es:'June bee Version 1\.0\.47'\}", html) is not None
-      and html.count('1.0.47') == 9, str(html.count('1.0.47')))
+check('gradle versionCode 248', vc is not None and int(vc.group(1)) == 248, vc.group(1) if vc else '')
+check('gradle versionName 1.0.48', vn is not None and vn.group(1) == '1.0.48', vn.group(1) if vn else '')
+check('푸터 1.0.48', '<div class="footver">June bee Version 1.0.48</div>' in html)
+check('여행비서 버전 표기 1.0.48', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.48<', html) is not None)
+check('appVersion 7개 국어 = 1.0.48 · 1.0.48 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.48'[^}]*es:'June bee Version 1\.0\.48'\}", html) is not None
+      and html.count('1.0.48') == 9, str(html.count('1.0.48')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -370,7 +370,7 @@ check('DeepgramSpeech — 완화 기준(EAR_VOICED_DB -54 · EAR_PEAK_MARGIN_DB 
 check('DeepgramSpeech — 일반 자동 대화 말 끝 대기 최소 1,500ms (NORMAL_MIN_ENDPOINTING_MS = 1500L) · endpointingMs·로컬 침묵(silenceBreakMs) 모두 적용',
       'const val NORMAL_MIN_ENDPOINTING_MS = 1500L' in DG_KT
       and 's.silenceMs.coerceIn(NORMAL_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)' in DG_KT
-      and 'val silenceBreakMs = if (s.earphone) endpointingMs else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)' in DG_KT
+      and 'val silenceBreakMs = if (s.earphone) endpointingMs\n            else if (s.keepMode) endpointingMs\n            else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)' in DG_KT
       and 'if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) break' in DG_KT)
 check('DeepgramSpeech — 이어폰 endpointing 1.3~2.5초(기본 1.6초)는 그대로 · 이어폰 일반 대화에 영향 없음(자동 대화는 이어폰 모드에서 잠김)',
       'EARPHONE_MIN_ENDPOINTING_MS = 1300L' in DG_KT and 'EARPHONE_DEFAULT_ENDPOINTING_MS = 1600L' in DG_KT

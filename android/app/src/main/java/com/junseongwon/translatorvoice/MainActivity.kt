@@ -264,6 +264,10 @@ class MainActivity : Activity() {
     @Volatile private var earphoneBtMicTest = false
     // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
     @Volatile private var earphoneBtOnly = false
+    // v248 🔒 켜놓기 전용 대기시간 (테스트) — 지금 듣기 세션이 🔒 켜놓기 모드인지(JS setKeepListen) + 그 대기값(ms · 기본 1,500)
+    //   · 켜놓기 세션만 Deepgram endpointing 최소 1,500ms 를 건너뛰고 이 값을 그대로 쓴다 (자동 대화·수동은 종전 그대로)
+    @Volatile private var keepListenActive = false
+    @Volatile private var keepSilenceMs = 1500
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
@@ -4187,6 +4191,22 @@ class MainActivity : Activity() {
             }
         }
 
+        /** v248 🔒 켜놓기 모드로 듣는 중인지 — JS startListen 이 켜놓기일 때만 true, 그 밖(누르고 말하기·자동 대화)은 false 로 알려 준다 */
+        @JavascriptInterface
+        fun setKeepListen(on: Boolean): Boolean {
+            keepListenActive = on
+            Log.i(TAG, "v248 켜놓기 듣기 모드 on=$on")
+            return true
+        }
+
+        /** v248 🔒 켜놓기 전용 대기시간 (테스트) — 500~2,500ms · 저장은 JS(localStorage)가 하고 앱에는 값만 넘긴다 */
+        @JavascriptInterface
+        fun setKeepSilenceMs(ms: Int): Boolean {
+            keepSilenceMs = ms.coerceIn(500, 2500)
+            Log.i(TAG, "v248 켜놓기 전용 대기시간(테스트) = ${keepSilenceMs}ms")
+            return true
+        }
+
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
 
@@ -5889,11 +5909,17 @@ class MainActivity : Activity() {
         try { ds.setEarphoneBtMic(WhisperSpeech.bluetoothMic) } catch (t: Throwable) { }
         /* v243 📵 이어폰 마이크만 사용 — SCO 3초 무음이어도 폰 마이크로 넘어가지 않는다 */
         try { ds.setEarphoneBtOnly(earphoneBtOnly) } catch (t: Throwable) { }
+        /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기 세션만 1,500ms 최소값을 건너뛴다 (이어폰·자동 대화는 종전 그대로) */
+        val keepTestMs = keepSilenceMs.coerceIn(500, 2500)
+        try { ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs) } catch (t: Throwable) { }
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
         val silenceMs = if (earphoneMode) {
             // v230 🎧 이어폰 모드 — 문장 중간 짧은 쉼표에서 끊기지 않도록 endpointing 최소 1,450ms · 최대 2,500ms
             maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceIn(EARPHONE_MIN_SILENCE_MS, EARPHONE_MAX_SILENCE_MS).toInt()
+        } else if (keepListenActive) {
+            // v248 🔒 켜놓기 전용 테스트 대기시간 — DeepgramSpeech.runSession 이 500~2,500ms 그대로 쓴다 (최소 1,500ms 클램프 없음)
+            keepTestMs
         } else if (WhisperSpeech.bluetoothMic) {
             whisperSilenceMs.toLong().coerceIn(450L, 1200L).toInt()
         } else {
@@ -5960,6 +5986,16 @@ class MainActivity : Activity() {
                 emit("scoBlocked", "code" to "S3")
             }
 
+            // v248 🎧 유지하던 이어폰 마이크(SCO) 세션이 4초 동안 0프레임 — 라우팅을 force 로 풀어 다음 턴에 처음부터 다시 연다
+            //   (v247 회귀: 턴 사이에 SCO 를 유지한 뒤 「— (소리가 안 들어와요)」에서 영영 안 넘어가던 것)
+            //   · scoBlockedUntil 은 세우지 않는다 — 다음 턴 acquireBluetoothMic 이 곧바로 cold start 로 SCO 를 다시 연다
+            override fun onScoStale() {
+                if (gen != srGeneration) return
+                Log.w(TAG, "v248 이어폰 마이크(SCO) 유지 세션 낡음 → 라우팅 해제(force) · 다음 턴에 처음부터 다시 연다")
+                try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                emit("micSource", "src" to "none")
+            }
+
             override fun onResult(text: String) {
                 if (gen != srGeneration) return
                 // v180 규칙 그대로: 방금 읽어 준 문장이 스피커에서 되돌아온 것뿐이면 번역하지 않고 버린다
@@ -5993,6 +6029,14 @@ class MainActivity : Activity() {
                 if (code == "sco-route") {
                     Log.w(TAG, "v245 이어폰 마이크만 사용 — SCO 라우팅 실패(S1) · 폰 마이크로 안 넘어감 · 잠시 뒤 다시 시도")
                     emit("srError", "code" to "sco-route", "message" to message)
+                    srFinish()
+                    return
+                }
+                /* v248 🎧 유지한 SCO 세션이 낡음(4초 0프레임) — 구글 인식기(폰 마이크)로 넘어가지 않고 이번 턴을 끝낸다.
+                   라우팅은 이미 onScoStale 에서 force 로 풀었다 — 화면이 곧 다시 듣기를 걸면 acquireBluetoothMic 이 SCO 를 처음부터 새로 연다 */
+                if (code == "sco-stale") {
+                    Log.w(TAG, "v248 이어폰 마이크(SCO) 세션 낡음 · 이번 턴을 끝내고 다음 턴에 라우팅을 새로 연다")
+                    emit("srError", "code" to "sco-stale", "message" to message)
                     srFinish()
                     return
                 }
@@ -8005,9 +8049,21 @@ class MainActivity : Activity() {
                         return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
                     }
                     /* v247 🎧 통신 장치(communicationDevice)가 null 로 읽히는 기기에서도, 턴 사이에 유지 중인 SCO(btSessionActive +
-                       WhisperSpeech.bluetoothMic = v244 earphoneBtMic 플래그)가 있으면 이미 열린 것으로 본다 → setCommunicationDevice 를 다시 부르지 않는다 */
+                       WhisperSpeech.bluetoothMic = v244 earphoneBtMic 플래그)가 있으면 이미 열린 것으로 본다 → 대기 없이 듣는다.
+                       v248 🐛 v247 은 여기서 setCommunicationDevice 를 아예 건너뛰어, 시스템이 SCO 를 살짝 놓친 뒤로는 다시 열지 못하고
+                       0프레임(「— (소리가 안 들어와요)」)으로 멈췄다 — 유지 중이어도 라우팅을 한 번 더 멱등하게 밀어 준다 (끊지 않고 재지정) */
                     if (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep() && communicationDeviceNull(am)) {
-                        Log.i(TAG, "v247 이어폰 마이크 이미 열려 있음(통신 장치 null · SCO 유지) → 대기 없이 듣기")
+                        val commDevs2 = try { am.availableCommunicationDevices } catch (t: Throwable) { null }
+                        val dev2 = commDevs2?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                            ?: commDevs2?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET }
+                        if (dev2 != null) {
+                            try {
+                                am.mode = AudioManager.MODE_IN_COMMUNICATION
+                                kickBluetoothSco(am)
+                                am.setCommunicationDevice(dev2)
+                            } catch (t: Throwable) { }
+                        }
+                        Log.i(TAG, "v248 이어폰 마이크 유지 중(통신 장치 null) — 라우팅 다시 밀어 줌: ${dev2?.productName}")
                         try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                         return true
                     }

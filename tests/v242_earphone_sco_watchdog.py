@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 247', vc is not None and int(vc.group(1)) == 247, vc.group(1) if vc else '')
-check('gradle versionName 1.0.47', vn is not None and vn.group(1) == '1.0.47', vn.group(1) if vn else '')
-check('푸터 1.0.47', '<div class="footver">June bee Version 1.0.47</div>' in html)
-check('여행비서 버전 표기 1.0.47', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.47<', html) is not None)
-check('appVersion 7개 국어 = 1.0.47 · 1.0.47 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.47'[^}]*es:'June bee Version 1\.0\.47'\}", html) is not None
-      and html.count('1.0.47') == 9, str(html.count('1.0.47')))
+check('gradle versionCode 248', vc is not None and int(vc.group(1)) == 248, vc.group(1) if vc else '')
+check('gradle versionName 1.0.48', vn is not None and vn.group(1) == '1.0.48', vn.group(1) if vn else '')
+check('푸터 1.0.48', '<div class="footver">June bee Version 1.0.48</div>' in html)
+check('여행비서 버전 표기 1.0.48', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.48<', html) is not None)
+check('appVersion 7개 국어 = 1.0.48 · 1.0.48 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.48'[^}]*es:'June bee Version 1\.0\.48'\}", html) is not None
+      and html.count('1.0.48') == 9, str(html.count('1.0.48')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v247 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v248 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -199,12 +199,14 @@ check('n>0 경로 — scoHeard 판정(v243: 소음 바닥보다 SCO_AGC_SPEECH_M
 check('옛 elapsedMs 기준 3초 감시 제거 — elapsedMs >= BT_SILENCE_CHECK_MS · db > -78.0 잔재 없음',
       'elapsedMs >= BT_SILENCE_CHECK_MS' not in DG_KT and 'db > -78.0' not in DG_KT)
 tick = kt_fun(DG_KT, 'scoWallClockTick')
-check('scoWallClockTick — scoHeard 면 scoChecked=true · wall >= SCO_SOURCE_RETRY_MS && !scoRetried → MIC 재시도 · wall >= BT_SILENCE_CHECK_MS → 폰 마이크 전환',
-      'if (!btInput || scoChecked) return' in tick and 'if (scoHeard) { scoChecked = true; return }' in tick
+check('scoWallClockTick — (v248 재구성) scoHeard 면 scoChecked=true · wall >= SCO_SOURCE_RETRY_MS && !scoRetried → MIC 재시도 · wall >= BT_SILENCE_CHECK_MS → 폰 마이크 전환 · 4초 프레임 0 이면 유지 세션 폐기(onScoStale)',
+      'if (!btInput) return' in tick and 'if (!scoChecked) {' in tick and 'if (scoHeard) { scoChecked = true }' in tick
       and 'val wall = SystemClock.uptimeMillis() - scoStartWall' in tick
       and 'if (wall >= SCO_SOURCE_RETRY_MS && !scoRetried) {' in tick
       and 'scoRetryWithMicSource()' in tick
-      and 'if (wall >= BT_SILENCE_CHECK_MS) {' in tick and 'scoFallbackToPhone()' in tick)
+      and 'if (wall >= BT_SILENCE_CHECK_MS) {' in tick and 'scoFallbackToPhone()' in tick
+      and 'if (!scoStaleDone && micOnSco && !scoGotFrame && wall >= SCO_STALE_MS)' in tick
+      and 'callback.onScoStale()' in tick and 'streamFail(s, st, "sco-stale", "stale")' in tick)
 retry = kt_fun(DG_KT, 'scoRetryWithMicSource')
 check('scoRetryWithMicSource — openRecord(true, s, MediaRecorder.AudioSource.MIC) → preferBluetoothInput(alt) → alt.startRecording() → 옛 rec 닫고 rec = alt · record = alt',
       'openRecord(true, s, MediaRecorder.AudioSource.MIC)' in retry

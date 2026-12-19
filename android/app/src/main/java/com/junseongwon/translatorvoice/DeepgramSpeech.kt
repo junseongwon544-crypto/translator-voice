@@ -89,6 +89,9 @@ class DeepgramSpeech(private val context: Context) {
         fun onScoSilentBlocked() {}
         /** v245 🎧 이어폰 마이크 상태 알림 — "S1" = 📵 이어폰 마이크만 사용 중인데 SCO 라우팅을 열지 못해 폰 마이크로도 듣지 않는다 (기본 구현은 아무 일도 안 함) */
         fun onMicStatus(code: String) {}
+        /** v248 🎧 유지하던 이어폰 마이크(SCO) 세션이 약 4초 동안 프레임을 하나도 받지 못했다 — MainActivity 가 SCO 라우팅을 force 로 풀고
+         *  다음 듣기 턴에 처음부터(setCommunicationDevice) 다시 열게 한다 (기본 구현은 아무 일도 안 함) */
+        fun onScoStale() {}
     }
 
     companion object {
@@ -111,6 +114,9 @@ class DeepgramSpeech(private val context: Context) {
         private const val SCO_SOURCE_RETRY_MS = 1_200L
         /** v245: SCO 가 열려 있는데 프레임이 하나도 안 들어올 때 — 이만큼 지나면 AudioRecord 를 한 번 닫았다 다시 연다 (SCO 링크 자극) */
         private const val SCO_REOPEN_MS = 1_800L
+        /** v248 🎧 유지 세션이 낡았는지 보는 기준 — SCO 경로인데 이만큼(4초) 프레임이 하나도 안 들어오면 세션을 끝내고 라우팅을 처음부터 다시 연다
+         *   · v247 에서 턴 사이에 SCO 를 유지한 뒤 다음 턴이 0프레임으로 멈춰 「— (소리가 안 들어와요)」에서 영영 안 넘어가던 회귀 수정 */
+        private const val SCO_STALE_MS = 4_000L
         /** v242: SCO 입력에서 이보다 큰 소리가 들어오면 '들렸다'로 본다 (0-무음은 -90dB) */
         private const val SCO_HEARD_DB = -70.0
         /** v242: 화면 dB 표시(onLevelDb) 를 보내는 간격 — 약 10번/초 */
@@ -156,6 +162,10 @@ class DeepgramSpeech(private val context: Context) {
         private const val EAR_ENDPOINT_DEFAULT_MS = 1300
         private const val EAR_ENDPOINT_MIN_MS = 700
         private const val EAR_ENDPOINT_MAX_MS = 2000
+        /** v248 🔒 켜놓기 전용 대기시간 (테스트) — 자동 대화 모드의 최소 1,500ms 를 건너뛰고 500~2,500ms 를 그대로 쓴다 */
+        const val KEEP_ENDPOINT_MIN_MS = 500L
+        const val KEEP_ENDPOINT_MAX_MS = 2500L
+        const val KEEP_ENDPOINT_DEFAULT_MS = 1500
         private const val BT_VAD_SCALE = 0.65f
         /** v232 🎧 이어폰·블루투스 마이크용 완화 기준 — 부드러운/작은 음성을 소음으로 오판해 버리지 않게 */
         private const val EAR_VOICED_DB = -54.0
@@ -429,7 +439,8 @@ class DeepgramSpeech(private val context: Context) {
         val silenceMs: Long,
         val maxMs: Long,
         val earphone: Boolean = false,
-        val noiseGate: Boolean = false
+        val noiseGate: Boolean = false,
+        val keepMode: Boolean = false
     ) {
         /** v221: AudioRecord 오디오 세션에 건 소음 억제·에코 제거 효과 (기기 미지원이면 null) */
         var ns: NoiseSuppressor? = null
@@ -501,6 +512,14 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var earBtOnlyOn = false
     fun setEarphoneBtOnly(on: Boolean) {
         earBtOnlyOn = on
+    }
+
+    /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기(lock) 모드 세션만 1,500ms 최소값을 건너뛴다 (자동 대화 모드는 종전 그대로) */
+    @Volatile private var keepListenOn = false
+    @Volatile private var keepSilenceMs = KEEP_ENDPOINT_DEFAULT_MS.toInt()
+    fun setKeepSilence(on: Boolean, ms: Int) {
+        keepListenOn = on
+        keepSilenceMs = ms.coerceIn(KEEP_ENDPOINT_MIN_MS.toInt(), KEEP_ENDPOINT_MAX_MS.toInt())
     }
 
     /** v221: 이어폰 모드(또는 고소음 억제)를 켜고 끈다. MainActivity.setEarphoneMode 가 부른다. */
@@ -614,7 +633,8 @@ class DeepgramSpeech(private val context: Context) {
     ) {
         cancel()
         val s = Session(apiKey.trim(), langTag, callback, silenceMs.toLong(), maxMs,
-            earphone = earphoneMode, noiseGate = earphoneMode && earphoneNoise)
+            earphone = earphoneMode, noiseGate = earphoneMode && earphoneNoise,
+            keepMode = keepListenOn && !earphoneMode)
         session = s
         worker = Thread({
             runSession(s)
@@ -732,11 +752,16 @@ class DeepgramSpeech(private val context: Context) {
         //   (슬라이더 조절 뒤 다음 듣기 턴부터 재빌드 없이 즉시 반영 · 일반 모드는 종전 최소 1,500ms 그대로)
         val endpointingMs = if (s.earphone) {
             earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toLong(), EAR_ENDPOINT_MAX_MS.toLong())
+        } else if (s.keepMode) {
+            /* v248 🔒 켜놓기 전용 테스트 대기시간 — 1,500ms 최소값을 건너뛰고 500~2,500ms 그대로 (자동 대화 모드는 아래 그대로) */
+            s.silenceMs.coerceIn(KEEP_ENDPOINT_MIN_MS, KEEP_ENDPOINT_MAX_MS)
         } else {
             /* v234: 일반 자동 대화 모드·수동 마이크는 넉넉한 최소 1,500ms — 이어폰의 빠른 설정과 완전히 분리 */
             s.silenceMs.coerceIn(NORMAL_MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
         }
-        val silenceBreakMs = if (s.earphone) endpointingMs else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)
+        val silenceBreakMs = if (s.earphone) endpointingMs
+            else if (s.keepMode) endpointingMs
+            else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)
         val streams = dgLangs.map { Stream(it) }
         s.streams = streams
         var created = 0
@@ -817,6 +842,7 @@ class DeepgramSpeech(private val context: Context) {
         /* v245: SCO 레코더를 한 번 닫았다 다시 열었는지 · 이번 SCO 세션에서 프레임이 한 번이라도 들어왔는지 */
         var scoReopened = !btInput
         var scoGotFrame = false
+        var scoStaleDone = !btInput
         var forceRaw = btInput
         var lastLevelWall = 0L
         /* v246 🎧 실제 입력 장치 마지막 확인 시각 — 0.5초에 한 번 (프레임이 안 들어오는 SCO 대기 중에도) */
@@ -903,27 +929,40 @@ class DeepgramSpeech(private val context: Context) {
             }
         }
         fun scoWallClockTick() {
-            if (!btInput || scoChecked) return
-            if (scoHeard) { scoChecked = true; return }
+            if (!btInput) return
             val wall = SystemClock.uptimeMillis() - scoStartWall
-            /* v245 🎧 SCO 는 열려 있는데 프레임이 하나도 안 들어옴 — 1.8초 뒤 AudioRecord 를 한 번 닫았다 다시 열어 SCO 링크를 자극 */
-            if (wall >= SCO_REOPEN_MS && !scoReopened && !scoGotFrame) {
-                scoReopened = true
-                scoReopenRecord()
-            }
-            if (wall >= SCO_SOURCE_RETRY_MS && !scoRetried) {
-                scoRetried = true
-                scoRetryWithMicSource()
-            }
-            if (wall >= BT_SILENCE_CHECK_MS) {
-                scoChecked = true
-                /* v243 📵 이어폰 마이크만 사용 — 폰 본체 마이크로 갈아끼우지 않고 SCO 로 계속 듣는다 (onScoSilent · 폰 마이크 교체 없음) */
-                if (earBtOnlyOn) {
-                    Log.w(TAG, "v243 이어폰 마이크만 사용 — 3초 무음이어도 폰 마이크로 넘어가지 않는다 (SCO 유지)")
-                    try { callback.onScoSilentBlocked() } catch (t: Throwable) { }
-                } else {
-                    scoFallbackToPhone()
+            if (!scoChecked) {
+                if (scoHeard) { scoChecked = true }
+                else {
+                    /* v245 🎧 SCO 는 열려 있는데 프레임이 하나도 안 들어옴 — 1.8초 뒤 AudioRecord 를 한 번 닫았다 다시 열어 SCO 링크를 자극 */
+                    if (wall >= SCO_REOPEN_MS && !scoReopened && !scoGotFrame) {
+                        scoReopened = true
+                        scoReopenRecord()
+                    }
+                    if (wall >= SCO_SOURCE_RETRY_MS && !scoRetried) {
+                        scoRetried = true
+                        scoRetryWithMicSource()
+                    }
+                    if (wall >= BT_SILENCE_CHECK_MS) {
+                        scoChecked = true
+                        /* v243 📵 이어폰 마이크만 사용 — 폰 본체 마이크로 갈아끼우지 않고 SCO 로 계속 듣는다 (onScoSilent · 폰 마이크 교체 없음) */
+                        if (earBtOnlyOn) {
+                            Log.w(TAG, "v243 이어폰 마이크만 사용 — 3초 무음이어도 폰 마이크로 넘어가지 않는다 (SCO 유지)")
+                            try { callback.onScoSilentBlocked() } catch (t: Throwable) { }
+                        } else {
+                            scoFallbackToPhone()
+                        }
+                    }
                 }
+            }
+            /* v248 🎧 유지하던 SCO 세션이 낡음 — 라우팅은 열려 있다는데 4초 넘게 프레임이 하나도 안 온다.
+               v247 은 턴 사이에 SCO 를 유지한 뒤 이런 세션에서 영영 0프레임으로 돌아 「— (소리가 안 들어와요)」에서 멈췄다
+               (특히 📵 이어폰 마이크만 사용 ON 이면 폰 폴백도 없어 영원히 안 끝났다) → 세션을 실패로 끝내고 라우팅을 force 로 풀게 알린다 */
+            if (!scoStaleDone && micOnSco && !scoGotFrame && wall >= SCO_STALE_MS) {
+                scoStaleDone = true
+                Log.w(TAG, "v248 이어폰 마이크(SCO) 4초 프레임 0 — 유지 세션 폐기 · 라우팅을 처음부터 다시 연다")
+                try { callback.onScoStale() } catch (t: Throwable) { }
+                for (st in streams) streamFail(s, st, "sco-stale", "stale")
             }
         }
 
