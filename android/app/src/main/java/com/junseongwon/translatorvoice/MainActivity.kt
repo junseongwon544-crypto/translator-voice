@@ -4085,6 +4085,8 @@ class MainActivity : Activity() {
                 // v232 🎧 이어폰 모드는 SCO 를 아예 쓰지 않는다 — 혹시 남아 있는 SCO 라우팅을 즉시 풀어 A2DP 스테레오로 되돌린다
                 // v241: 🎧 이어폰 마이크로 듣기(테스트)가 켜져 있는 동안에는 듣던 SCO 라우팅을 끊지 않는다 (설정을 바꿀 때마다 듣기가 끊기던 문제)
                 if (on) ui.post { try { if (!earphoneBtMicTest) releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                /* v247 🎧 이어폰 모드를 끄면 유지하던 SCO 세션도 반드시 푼다 (force) */
+                if (!on) ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
                 try {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
@@ -5255,7 +5257,8 @@ class MainActivity : Activity() {
             //   음악이 잠깐 작아졌다가 이어지고, 이어폰에서는 HFP 통화음이 아닌 깨끗한 소리로 나온다.
             //   (자동 대화·AI 음성 대화에서는 마이크 링크를 유지해야 해서 여기서 풀지 않는다)
             if (!btKeepSession) releaseBluetoothMic()
-            if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 읽어 줄 때는 SCO 를 풀어 A2DP 스테레오로
+            /* v247 🎧 이어폰 마이크로 듣기(테스트)로 SCO 세션을 유지하는 중에는 읽어 줄 때도 SCO 를 풀지 않는다 — 턴마다 다시 잡다 S1·-90 dB 로 실패하던 문제 */
+            if (earphoneMode && !earScoKeep()) releaseBluetoothMic(force = true)     // v230: 읽어 줄 때는 SCO 를 풀어 A2DP 스테레오로
             // v148: 일반 번역 읽기는 포커스를 잡지 않는다 → 이어폰 음악이 그대로 계속 나온다.
             //   여행 비서 AI 설명(duck=true)만 배경 음악을 살짝 숙인다(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).
             if (duck) requestDuckFocus() else abandonDuckFocus()
@@ -5356,7 +5359,8 @@ class MainActivity : Activity() {
             engine.setSpeechRate(0.9f)
             if (loudness == null) applyLoudness(ttsSessionId(engine))
             if (!btKeepSession) releaseBluetoothMic()
-            if (earphoneMode) releaseBluetoothMic(force = true)     // v230: 스테레오 읽기도 SCO 를 풀어 A2DP 스테레오로
+            /* v247 🎧 이어폰 마이크로 듣기(테스트)로 SCO 세션을 유지하는 중에는 스테레오 읽기도 SCO 를 풀지 않는다 */
+            if (earphoneMode && !earScoKeep()) releaseBluetoothMic(force = true)     // v230: 스테레오 읽기도 SCO 를 풀어 A2DP 스테레오로
             abandonDuckFocus()
             val f = File(cacheDir, "jb_stereo_$id.wav")
             try { if (f.exists()) f.delete() } catch (e: Exception) { }
@@ -6524,8 +6528,10 @@ class MainActivity : Activity() {
                v237 통화 감시가 그걸 통화로 오인해 500ms 만에 pauseEarphoneForCall → 듣기가 영영 멈추던 버그
                → 우리가 건 통신 모드(btSessionActive + 통신 장치가 이어폰)은 통화가 아니다 */
             val ownSco = btSessionActive && am != null && isBluetoothCommOpen(am)
+            /* v247 🎧 통신 장치가 null 로 읽히는 기기에서도, 우리가 유지 중인 SCO(btSessionActive + bluetoothMic)는 통화가 아니다 */
+            val ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep())
             if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE) return true
-            if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownSco) return true
+            if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept) return true
         } catch (t: Throwable) { }
         // READ_PHONE_STATE 가 이미 허용된 기기에서만 TelephonyManager.callState 도 참고한다 (새로 요구하지 않는다)
         try {
@@ -6558,6 +6564,8 @@ class MainActivity : Activity() {
             try { deepgramSpeech?.cancel() } catch (t: Throwable) { }
             try { speech?.cancel() } catch (t: Throwable) { }
             destroyRecognizer()
+            /* v247 🎧 통화 중에는 유지하던 이어폰 마이크(SCO) 세션도 반드시 푼다 — 통화가 끝나면 다음 턴에 다시 연다 */
+            try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
             try { webView.evaluateJavascript("window.jb237EarCallPause && window.jb237EarCallPause()", null) } catch (t: Throwable) { }
             emit("srEnd")
             Log.i(TAG, "v237 📞 통화 감지 → 이어폰 모드 일시정지 ($reason)")
@@ -7996,6 +8004,13 @@ class MainActivity : Activity() {
                         try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                         return true                   // 이미 붙어 있다 — 기다리지 않고 바로 듣는다
                     }
+                    /* v247 🎧 통신 장치(communicationDevice)가 null 로 읽히는 기기에서도, 턴 사이에 유지 중인 SCO(btSessionActive +
+                       WhisperSpeech.bluetoothMic = v244 earphoneBtMic 플래그)가 있으면 이미 열린 것으로 본다 → setCommunicationDevice 를 다시 부르지 않는다 */
+                    if (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep() && communicationDeviceNull(am)) {
+                        Log.i(TAG, "v247 이어폰 마이크 이미 열려 있음(통신 장치 null · SCO 유지) → 대기 없이 듣기")
+                        try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
+                        return true
+                    }
                     /* v241: SCO 를 먼저 고른다 — BLE_HEADSET(LE Audio)이 함께 보여도 실제 통화 라우팅은 SCO 로 열리는 이어폰이 많다 */
                     val commDevs = am.availableCommunicationDevices
                     val dev = commDevs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
@@ -8044,7 +8059,7 @@ class MainActivity : Activity() {
                 // API <31: startBluetoothSco 경로
                 @Suppress("DEPRECATION")
                 val scoOn = am.isBluetoothScoOn
-                if (btSessionActive && WhisperSpeech.bluetoothMic && scoOn) {
+                if (btSessionActive && WhisperSpeech.bluetoothMic && (scoOn || earScoKeep())) {
                     Log.i(TAG, "이어폰 마이크 이미 열려 있음(SCO) → 대기 없이 듣기")
                     try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                     return true
@@ -8152,14 +8167,34 @@ class MainActivity : Activity() {
         return isBluetoothCommOpen(am)
     }
 
+    /** v247 🎧 이어폰 모드 + 이어폰 마이크로 듣기(테스트) — SCO 세션을 듣기 턴 사이에도 유지할지
+     *   · 턴마다 onEnd → releaseBluetoothMic() 가 SCO 를 풀어 버려, 다음 턴에 setCommunicationDevice 를 새로 잡다가
+     *     성공(실제 소리)과 실패(S1 · -90 dB)가 번갈아 나던 문제 → 이 모드에서는 btKeepSession 처럼 턴 사이에 유지한다
+     *   · SCO 가 막힌 상태(scoBlockedNow) 이거나 블루투스가 꺼졌으면 유지하지 않는다 (다음 턴에 다시 잡는다) */
+    private fun earScoKeep(): Boolean = try {
+        earphoneMode && earphoneBtMicTest && !scoBlockedNow() && bluetoothEnabled()
+    } catch (t: Throwable) { false }
+
+    /** v247 🎧 API 31+ 에서 communicationDevice 가 null 로 읽히는 기기인지 (이 기기에서도 SCO 가 열려 있을 때 null 이 나온다) */
+    private fun communicationDeviceNull(am: AudioManager): Boolean = try {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.communicationDevice == null
+    } catch (t: Throwable) { false }
+
     /**
      * v135: 듣기가 끝나면 곧바로 이어폰 통화(SCO) 라우팅을 풀고 MODE_NORMAL 로 되돌린다 —
      * 이어폰이 다시 A2DP 로 돌아가 음악이 이어서 나온다.
      *  · force=false 이고 btKeepSession(자동 대화·AI 음성 대화)이면 그대로 유지한다 (턴마다 끊었다 켜지 않게).
+     *  · v247: earphoneMode + earphoneBtMicTest(이어폰 마이크로 듣기) 도 턴 사이에 유지한다 (earScoKeep).
      *  · force=true 는 onPause·onDestroy·이어폰 우선 끄기처럼 반드시 풀어야 하는 자리에서 쓴다.
      */
     private fun releaseBluetoothMic(force: Boolean = false) {
-        if (!force && btKeepSession) return
+        /* v247 🎧 이어폰 모드 + 이어폰 마이크로 듣기 — 턴 사이에 SCO 세션을 유지한다
+           · 끄는 자리는 반드시 force=true — setEarphoneMode(false) · setEarphoneBtMic(false) · onScoSilent(폰 폴백) ·
+             pauseEarphoneForCall · scoBlockedNow · onPause(일반 모드) · onDestroy */
+        if (!force && (btKeepSession || earScoKeep())) {
+            if (!btKeepSession) Log.i(TAG, "v247 이어폰 마이크(SCO) 세션 유지 — 턴 사이에 끊지 않는다")
+            return
+        }
         WhisperSpeech.bluetoothMic = false
         try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
         // v148: 수동 모드는 포커스를 잡지 않으므로 여기서 반납할 것도 없다

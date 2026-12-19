@@ -102,10 +102,11 @@ print('v241 이어폰 마이크 검사 —', path)
 print('\n[① MainActivity — 통화 감시 오인 · SCO 라우팅 · 자동 폴백]')
 # ======================================================================
 ic = kt_fun(MAIN_KT, 'isCallActiveNow')
-check('isCallActiveNow — 우리가 연 SCO 통신 모드는 통화가 아니다: ownSco = btSessionActive && isBluetoothCommOpen(am) · MODE_IN_CALL/RINGTONE 은 통화 · MODE_IN_COMMUNICATION 은 !ownSco 일 때만 통화',
+check('isCallActiveNow — 우리가 연 SCO 통신 모드는 통화가 아니다: ownSco = btSessionActive && isBluetoothCommOpen(am) · v247 ownScoKept(통신 장치 null 기기에서도 유지 중 SCO) · MODE_IN_CALL/RINGTONE 은 통화 · MODE_IN_COMMUNICATION 은 !ownScoKept 일 때만 통화',
       'val ownSco = btSessionActive && am != null && isBluetoothCommOpen(am)' in ic
+      and 'val ownScoKept = ownSco || (btSessionActive && WhisperSpeech.bluetoothMic && earScoKeep())' in ic
       and 'if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE) return true' in ic
-      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownSco) return true' in ic
+      and 'if (mode == AudioManager.MODE_IN_COMMUNICATION && !ownScoKept) return true' in ic
       and 'v241' in ic)
 acq = kt_fun(MAIN_KT, 'acquireBluetoothMic')
 gate = acq.find('if (earphoneMode && earphoneBtMicTest) {')

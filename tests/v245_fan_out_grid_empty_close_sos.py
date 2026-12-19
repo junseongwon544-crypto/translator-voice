@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v245 검사 — 🪭 퀵 메뉴 ↔ 격자 꺼내기/다시 넣기 · 빈 화면 눌러 열린 메뉴 닫기 · 🆘 오른쪽 아래 고정 + 🎧 이어폰 마이크 후속(S1 · 재열기)
 
-  ① 버전: versionCode 246 / versionName 1.0.46 · 1.0.46 9군데 · v245 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 247 / versionName 1.0.47 · 1.0.47 9군데 · v245 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🪭 퀵 메뉴 ↔ 격자 꺼내기 (index.html v245 블록)
      · 부채꼴 항목을 꾹 누르면(350ms) #v245Sheet 「📌 격자로 꺼내기」 → #v245FanOutWrap 격자 칸(.v245outcell.v214cell)으로
        · 원래 부채꼴 목록(v245FanItems)에서 빠진다 · localStorage jb245_fan_out_v1 · v244 드래그 엔진 addCell/removeCell/reload
@@ -109,20 +109,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 246', vc is not None and int(vc.group(1)) == 246, vc.group(1) if vc else '')
-check('gradle versionName 1.0.46', vn is not None and vn.group(1) == '1.0.46', vn.group(1) if vn else '')
-check('푸터 1.0.46', '<div class="footver">June bee Version 1.0.46</div>' in html)
-check('여행비서 버전 표기 1.0.46', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.46<', html) is not None)
-check('appVersion 7개 국어 = 1.0.46 · 1.0.46 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.46'[^}]*es:'June bee Version 1\.0\.46'\}", html) is not None
-      and html.count('1.0.46') == 9, str(html.count('1.0.46')))
+check('gradle versionCode 247', vc is not None and int(vc.group(1)) == 247, vc.group(1) if vc else '')
+check('gradle versionName 1.0.47', vn is not None and vn.group(1) == '1.0.47', vn.group(1) if vn else '')
+check('푸터 1.0.47', '<div class="footver">June bee Version 1.0.47</div>' in html)
+check('여행비서 버전 표기 1.0.47', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.47<', html) is not None)
+check('appVersion 7개 국어 = 1.0.47 · 1.0.47 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.47'[^}]*es:'June bee Version 1\.0\.47'\}", html) is not None
+      and html.count('1.0.47') == 9, str(html.count('1.0.47')))
 cards = re.findall(r'✨ June bee v245 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v245 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v245 공지가 각 언어 맨 위 (v244 카드보다 앞)',
       html.count('✨ June bee v245 ') == 7
       and html.find('✨ June bee v245 ') < html.find('✨ June bee v244 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v246 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v247 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v245 공지 한국어 — 퀵 메뉴↔격자 꺼내기·다시 넣기 · 빈 화면 눌러 닫기 · SOS 오른쪽 아래 고정 · S1 · 1.8초',
       all(k in ko_card for k in ['퀵 메뉴', '격자로 꺼내기', '퀵 메뉴로 다시 넣기', '빈 화면', '오른쪽 아래', '고정', '라우팅 실패(S1)', '1.8초']),
@@ -614,7 +614,9 @@ var __T = {
   v244MicSrcSco:{ko:'🎧 이어폰 마이크(SCO)'},
   v244MicSrcPhone:{ko:'📱 폰 마이크'},
   v245EarScoFail:{ko:'🎧 이어폰 마이크를 열지 못했어요 · 라우팅 실패(S1) — 잠시 뒤 다시 시도할게요'},
-  v245PhoneWhileBtOnly:{ko:'📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요'}
+  v245PhoneWhileBtOnly:{ko:'📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요'},
+  v246InputDev:{ko:'입력: {n}'},
+  v246InputUnknown:{ko:'알 수 없음'}
 };
 function v215T(k, vars){ var s = (__T[k] && __T[k].ko) || k; if(vars){ for(var p in vars){ s = s.split('{'+p+'}').join(String(vars[p])); } } return s; }
 var __mkCls = function(){ var set={}; return { add:function(c){ set[c]=1; }, remove:function(c){ delete set[c]; }, contains:function(c){ return !!set[c]; } }; };
@@ -673,15 +675,15 @@ check('quickjs: micStatus S1 → dB 줄 「🎧 이어폰 마이크를 열지 �
       mo.get('s1Text') == '🎧 이어폰 마이크를 열지 못했어요 · 라우팅 실패(S1) — 잠시 뒤 다시 시도할게요'
       and mo.get('s1ToastN') == 1 and mo.get('s1ToastMsg') == mo.get('s1Text'), str(mo.get('s1Text')))
 check('quickjs: S1 토스트는 10초에 한 번 (같은 S1 이 또 와도 토스트 안 늘어남)', mo.get('s1ToastThrottled') == 1)
-check('quickjs: dB 가 들어오면 S1 지우고 「-50 dB · 🎧 이어폰 마이크(SCO)」',
-      mo.get('afterDbText') == '🎚️ 지금 마이크 소리: -50 dB · 🎧 이어폰 마이크(SCO)' and mo.get('s1Cleared') == '',
+check('quickjs: dB 가 들어오면 S1 지우고 「-50 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음」 (v247)',
+      mo.get('afterDbText') == '🎚️ 지금 마이크 소리: -50 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음' and mo.get('s1Cleared') == '',
       str(mo.get('afterDbText')))
-check('quickjs: 📱 폰 마이크 + 📵 이어폰 마이크만 사용 ON 이면 「📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요」 · OFF 면 원래 라벨',
-      mo.get('phoneBtOnly') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요'
-      and mo.get('phoneNormal') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크',
+check('quickjs: 📱 폰 마이크 + 📵 이어폰 마이크만 사용 ON 이면 「📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요」 · OFF 면 원래 라벨 (v247: 끝에 입력 줄)',
+      mo.get('phoneBtOnly') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크 — 📵 이어폰 마이크만 사용 ON 인데 폰 마이크로 들려요 · 입력: 알 수 없음'
+      and mo.get('phoneNormal') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크 · 입력: 알 수 없음',
       str(mo.get('phoneBtOnly')))
 check('quickjs: 신선한 dB 가 있으면 S1 보다 dB 문구 먼저 · 1.5초 지나면 S1 문구 · 10초 지난 뒤 새 S1 은 토스트 다시',
-      mo.get('freshDbWins') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크'
+      mo.get('freshDbWins') == '🎚️ 지금 마이크 소리: -50 dB · 📱 폰 마이크 · 입력: 알 수 없음'
       and mo.get('s1Later') == '🎧 이어폰 마이크를 열지 못했어요 · 라우팅 실패(S1) — 잠시 뒤 다시 시도할게요'
       and mo.get('s1ToastAgain') == 2 and mo.get('clearedByEmpty') == '', str(mo.get('s1Later')))
 

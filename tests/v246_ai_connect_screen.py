@@ -2,7 +2,7 @@
 """v246 검사 — 🔗 AI 연결 화면을 v238 「어떻게 시작할까요?」 화면(#aiSettingsBox)으로 통일
                + 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한 안내(S0) · S1 catch 보강
 
-  ① 버전: versionCode 246 / versionName 1.0.46 · 1.0.46 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 247 / versionName 1.0.47 · 1.0.47 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🔗 AI 연결 화면 통일 (index.html)
      · #aiConnectModal 안: 예전 화면 #aiConnectLegacy(hidden) + #aiConnectHost(hidden) — v238 #aiSettingsBox 가 열 때 여기로 옮겨 온다
      · #aiSettingsBox 는 #aiModal 안에 그대로 (v238 마크업·ID 그대로 — 중복 ID 없음)
@@ -98,20 +98,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 246', vc is not None and int(vc.group(1)) == 246, vc.group(1) if vc else '')
-check('gradle versionName 1.0.46', vn is not None and vn.group(1) == '1.0.46', vn.group(1) if vn else '')
-check('푸터 1.0.46', '<div class="footver">June bee Version 1.0.46</div>' in html)
-check('여행비서 버전 표기 1.0.46', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.46<', html) is not None)
-check('appVersion 7개 국어 = 1.0.46 · 1.0.46 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.46'[^}]*es:'June bee Version 1\.0\.46'\}", html) is not None
-      and html.count('1.0.46') == 9, str(html.count('1.0.46')))
+check('gradle versionCode 247', vc is not None and int(vc.group(1)) == 247, vc.group(1) if vc else '')
+check('gradle versionName 1.0.47', vn is not None and vn.group(1) == '1.0.47', vn.group(1) if vn else '')
+check('푸터 1.0.47', '<div class="footver">June bee Version 1.0.47</div>' in html)
+check('여행비서 버전 표기 1.0.47', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.47<', html) is not None)
+check('appVersion 7개 국어 = 1.0.47 · 1.0.47 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.47'[^}]*es:'June bee Version 1\.0\.47'\}", html) is not None
+      and html.count('1.0.47') == 9, str(html.count('1.0.47')))
 cards = re.findall(r'✨ June bee v246 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v246 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v246 공지가 각 언어 맨 위 (v245 카드보다 앞)',
+check('v246 공지가 v245 카드보다 앞 (v247 카드 아래)',
       html.count('✨ June bee v246 ') == 7
       and html.find('✨ June bee v246 ') < html.find('✨ June bee v245 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v246 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v247 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v246 공지 한국어 — 비서 설정 AI 연결 화면 · 어떻게 시작할까요? · 통일 · 블루투스 "근처 기기" 권한 안내 · 실제 입력 장치',
       all(k in ko_card for k in ['AI 연결', '어떻게 시작할까요?', '통일', '블루투스', '근처 기기', '권한', '입력', 'OPPO Enco Air2i']),
@@ -310,11 +310,12 @@ check('JS i18n — v246InputDev 「입력: {n}」 · v246InputUnknown 「알 수
       all(("%s:" % lg) in mi_l for lg in LANGS) and all(("%s:" % lg) in mk_l for lg in LANGS)
       and "ko:'입력: {n}'" in mi_l and "ko:'알 수 없음'" in mk_l
       and not [s for s in re.findall(r"(?:en|ja|zh|th|vi|es):'([^']*)'", mi_l + mk_l) if HANGUL.search(s)])
-check('JS v244WithMicSrc — v246MicInputSeen 뒤에만 「· 입력: 이름」(이름 없으면 v246InputUnknown) 붙임 · v242ResetMicLevel 이 새 듣기 턴에 비움',
+check('JS v244WithMicSrc — v247: 마이크를 알면 micInputDev 전에도 항상 「· 입력: 이름」(이름 없으면 v246InputUnknown) 붙임 · v242ResetMicLevel 이 새 듣기 턴에 비움',
       "var v246MicInputDev = '', v246MicInputType = -1, v246MicInputSeen = false;" in MIC_JS
-      and "if(src && v246MicInputSeen){" in MIC_JS
+      and "function v247MicDevText(){" in MIC_JS
       and "var dev = v246MicInputDev || v215T('v246InputUnknown');" in MIC_JS
-      and "src += ' · ' + v215T('v246InputDev', { n: dev });" in MIC_JS
+      and "return v215T('v246InputDev', { n: dev });" in MIC_JS
+      and "return base + ' · ' + src + ' · ' + v247MicDevText();" in MIC_JS
       and "v246MicInputDev = ''; v246MicInputType = -1; v246MicInputSeen = false;" in MIC_JS
       and "function onInputDev(d){" in MIC_JS
       and "__jbOn('micInputDev', onInputDev)" in MIC_JS and "addEventListener('android:micInputDev'" in MIC_JS)
@@ -583,8 +584,8 @@ try:
           mo.get('s0Text') == '🎧 블루투스 "근처 기기" 권한을 허용해 주세요'
           and mo.get('s0ToastN') == 1 and mo.get('s0ToastMsg') == mo.get('s0Text'), str(mo.get('s0Text')))
     check('quickjs: S0 토스트도 10초에 한 번 (같은 S0 이 또 와도 토스트 안 늘어남)', mo.get('s0ToastThrottled') == 1)
-    check('quickjs: dB 가 들어오면 S0 지우고 dB 문구 · micSource·빈 코드로도 지워진다',
-          mo.get('afterDbText') == '🎚️ 지금 마이크 소리: -50 dB · 🎧 이어폰 마이크(SCO)'
+    check('quickjs: dB 가 들어오면 S0 지우고 dB 문구 (v247: · 입력: 알 수 없음) · micSource·빈 코드로도 지워진다',
+          mo.get('afterDbText') == '🎚️ 지금 마이크 소리: -50 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음'
           and mo.get('s0ClearedByDb') == '' and mo.get('s0ClearedBySrc') == '' and mo.get('s0ClearedByEmpty') == '',
           str(mo.get('afterDbText')))
     check('quickjs: S1 문구는 그대로 「🎧 이어폰 마이크를 열지 못했어요 · 라우팅 실패(S1) — 잠시 뒤 다시 시도할게요」',
@@ -622,15 +623,15 @@ try:
     ctx3.eval(MIC_HARNESS)
     ctx3.eval(MIC_JS)
     do = json.loads(ctx3.eval(DEV_TESTS))
-    check('quickjs: micInputDev 전에는 예전 그대로 「🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO)」',
-          do.get('beforeDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO)', str(do.get('beforeDev')))
+    check('quickjs: micInputDev 전에도 마이크를 알면 입력 줄이 보인다 (v247) — 「🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음」',
+          do.get('beforeDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음', str(do.get('beforeDev')))
     check('quickjs: micInputDev(OPPO Enco Air2i, 7) → 「🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: OPPO Enco Air2i」',
           do.get('withDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: OPPO Enco Air2i'
           and do.get('devStored') == ['OPPO Enco Air2i', 7, True], str(do.get('withDev')))
     check('quickjs: 장치 이름이 없으면(null) 「· 입력: 알 수 없음」',
           do.get('unknownDev') == '🎚️ 지금 마이크 소리: -90 dB · 🎧 이어폰 마이크(SCO) · 입력: 알 수 없음', str(do.get('unknownDev')))
-    check('quickjs: 새 듣기 턴(v242ResetMicLevel)은 장치 정보를 비운다 · 다음 턴에도 micInputDev 받으면 폰 마이크 줄에 붙는다',
-          do.get('resetSeen') is False and do.get('noDevNoSuffix') == '🎚️ 지금 마이크 소리: -45 dB · 📱 폰 마이크'
+    check('quickjs: 새 듣기 턴(v242ResetMicLevel)은 장치 정보를 비운다 · 다음 턴에도 장치 이름 전에는 「입력: 알 수 없음」, 받으면 폰 마이크 줄에 붙는다',
+          do.get('resetSeen') is False and do.get('noDevNoSuffix') == '🎚️ 지금 마이크 소리: -45 dB · 📱 폰 마이크 · 입력: 알 수 없음'
           and do.get('phoneWithDev') == '🎚️ 지금 마이크 소리: -45 dB · 📱 폰 마이크 · 입력: 폰 마이크',
           str([do.get('noDevNoSuffix'), do.get('phoneWithDev')]))
 except Exception as e:
