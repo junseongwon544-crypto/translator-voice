@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v232 검사 — 🎓 유튜브 학습 검색 결과 접기 · 🎧 노스피커 내부 오디오 캡처(0원 Whisper) 자동 멈춤·번역
   · 🎧 이어폰 모드 → 자동/수동 전환 시 이어폰 자동 OFF(v235) · 🔊 이어폰 TTS A2DP 전환 대기 · Deepgram 소프트웨어 게이트 제거
-  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 248 / versionName 1.0.48
+  · 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 수정 · versionCode 248 / versionName 1.0.49
 
   ① 🔼 검색 결과 접기 / 🔽 펼치기 (N개) 버튼 · 영상 선택 시 자동 접힘 + 플레이어로 스크롤
   ② 🎧 영상 소리 자동 멈춤 (0원 오프라인) — Android 10+ MediaProjection + AudioPlaybackCapture(USAGE_MEDIA)
@@ -10,7 +10,7 @@
      · 절대 Deepgram 등 유료 API 호출 없음 · 권한 거절/Android 9 이하/무음(0) 차단 → 깔끔한 토스트·배지
   ③ 🛵 배달·🛋️ 라운지 404 패키지 ID 4개 → Play 200 공식 ID
   ④ v232 스티어링: (v235 갱신) 이어폰 모드 중 #dialogBtn 잠금 없음 · A2DP 폴링 대기 · Deepgram 게이트 비활성화
-  ⑤ versionCode 248 / versionName 1.0.48 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑤ versionCode 248 / versionName 1.0.49 · v232 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v232_yt_capture_and_fold.py [index.html 경로]
 """
@@ -131,13 +131,13 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 248', vc is not None and int(vc.group(1)) == 248, vc.group(1) if vc else '')
-check('gradle versionName 1.0.48', vn is not None and vn.group(1) == '1.0.48', vn.group(1) if vn else '')
-check('푸터 1.0.48', '<div class="footver">June bee Version 1.0.48</div>' in html)
-check('여행비서 버전 표기 1.0.48', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.48<', html) is not None)
-check('appVersion 7개 국어 = 1.0.48 · 1.0.48 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.48'[^}]*es:'June bee Version 1\.0\.48'\}", html) is not None
-      and html.count('1.0.48') == 9, str(html.count('1.0.48')))
+check('gradle versionCode 249', vc is not None and int(vc.group(1)) == 249, vc.group(1) if vc else '')
+check('gradle versionName 1.0.49', vn is not None and vn.group(1) == '1.0.49', vn.group(1) if vn else '')
+check('푸터 1.0.49', '<div class="footver">June bee Version 1.0.49</div>' in html)
+check('여행비서 버전 표기 1.0.49', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.49<', html) is not None)
+check('appVersion 7개 국어 = 1.0.49 · 1.0.49 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.49'[^}]*es:'June bee Version 1\.0\.49'\}", html) is not None
+      and html.count('1.0.49') == 9, str(html.count('1.0.49')))
 check('1.0.31 잔재 0', html.count('1.0.31') == 0)
 check('v232 공지 카드 7개 국어', html.count('✨ June bee v232 ') == 7, str(html.count('✨ June bee v232 ')))
 cards = re.findall(r'✨ June bee v232 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -287,7 +287,7 @@ check('MainActivity — dispatchYtAudioEvent/PauseNow/Sentence(번역·단어 �
       and 'fun dispatchYtAudioEvent(kind: String, detail: String)' in MAIN_KT
       and 'fun dispatchYtAudioPauseNow()' in MAIN_KT
       and 'fun dispatchYtAudioSentence(text: String, lang: String, translated: String = "", wordsJson: String = "")' in MAIN_KT
-      and 'fun dispatchYtAudioFail(lang: String = "")' in MAIN_KT)
+      and 'fun dispatchYtAudioFail(lang: String = "", reason: String = "")' in MAIN_KT)
 check('MainActivity — v232/v236 캡처 경로에 Deepgram 호출 없음 (startYtAudioCapture 본문)',
       'Deepgram' not in re.search(r'fun startYtAudioCapture\(lang: String\?, gemKey: String\?, toLang: String\?\): String \{.*?\n        \}', MAIN_KT, re.S).group(0))
 

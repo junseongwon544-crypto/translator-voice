@@ -65,6 +65,16 @@ class YoutubeAudioCaptureService : Service() {
         /** v236: 개인 Gemini 키가 있을 때 Gemini 2.5 Flash 오디오 전사·번역 1회 호출 제한 시간 */
         private const val GEMINI_TOTAL_TIMEOUT_MS = 20_000L
         private const val GEMINI_MODEL = "gemini-2.5-flash"
+        /**
+         * v249: Gemini HTTP 제한 시간. 예전 connect 12초 + read 22초 = 최대 34초가 전체 watchdog(20초)보다 길어
+         *  응답이 오기 전에 '빈 전사'로 먼저 실패 처리됐다. 합(6+12=18초)이 watchdog 안에 들어오도록 맞춘다.
+         */
+        private const val GEMINI_CONNECT_TIMEOUT_MS = 6_000
+        private const val GEMINI_READ_TIMEOUT_MS = 12_000
+        /** v249: 전사 실패 이유 코드 — JS 상태 줄에 「소리는 들었는데 문장을 못 알아들었어요 · 빈 전사(E14)」처럼 보인다 */
+        const val FAIL_EMPTY = "E14"       // 소리는 들었지만 전사 결과가 비어 있음 (Whisper 필터·무음 판정)
+        const val FAIL_TIMEOUT = "E15"     // 전사 제한 시간(20초) 초과
+        const val FAIL_MODEL = "E16"       // 오프라인 Whisper 모델을 아직 열지 못함
 
         /** v236: 캡처 중에도 바뀔 수 있는 영상 언어(src) · 번역 언어(to) · 개인 Gemini API 키 */
         @Volatile var liveLangTag: String = "auto"
@@ -468,7 +478,8 @@ class YoutubeAudioCaptureService : Service() {
                 if (quietMs >= silenceMs || sentenceMs >= MAX_SENTENCE_MS) {
                     val totalMs = elapsedMs - framesStartElapsed
                     val toMs = minOf(totalMs, max(0L, lastVoicedMs - framesStartElapsed + TAIL_MS))
-                    val pcm = framesToFloat(frames, toMs)
+                    /* v249: 내부 오디오 캡처는 영상 음량이 작으면 PCM 이 아주 작게 들어와 Whisper 가 빈 값을 돌려줬다 → 전사 전에 음량을 키운다 */
+                    val pcm = normalizePcm(framesToFloat(frames, toMs))
                     val voicedSnapshot = voicedMs
                     val durMs = pcm.size * 1000 / SAMPLE_RATE
 
@@ -493,8 +504,8 @@ class YoutubeAudioCaptureService : Service() {
                         pendingReq.set(reqId)
                         val timeoutTask = Runnable {
                             if (pendingReq.compareAndSet(reqId, 0)) {
-                                Log.w(TAG, "전사 타임아웃 (${GEMINI_TOTAL_TIMEOUT_MS}ms) — '번역 중' 오버레이 닫기")
-                                MainActivity.dispatchYtAudioFail(srcSnap)
+                                Log.w(TAG, "v249 전사 타임아웃 (${GEMINI_TOTAL_TIMEOUT_MS}ms) — '번역 중' 오버레이 닫고 E15 알림")
+                                MainActivity.dispatchYtAudioFail(srcSnap, FAIL_TIMEOUT)
                             }
                         }
                         watchdogHandler.postDelayed(timeoutTask, GEMINI_TOTAL_TIMEOUT_MS)
@@ -502,6 +513,7 @@ class YoutubeAudioCaptureService : Service() {
                             var clean = ""
                             var translated = ""
                             var wordsJson = ""
+                            var gemErr = ""
                             try {
                                 if (keySnap.isNotEmpty()) {
                                     // ① 개인 Gemini API 키(유저 본인 무료 쿼터 · 개발자 비용 0원) → Gemini 2.5 Flash 로 원문 받아쓰기 + 핵심 단어 뜻 + 번역 1회 호출
@@ -513,6 +525,7 @@ class YoutubeAudioCaptureService : Service() {
                                         wordsJson = g.third
                                         Log.i(TAG, "Gemini 2.5 Flash 전사 성공 (원문 ${clean.length}자 · 번역 ${translated.length}자 · 단어 ${wordsJson.length}자)")
                                     } catch (t: Throwable) {
+                                        gemErr = (t.message ?: t.javaClass.simpleName)
                                         Log.w(TAG, "Gemini 전사 실패 → 오프라인 Whisper 폴백: ${t.message}")
                                         clean = ""
                                         translated = ""
@@ -539,8 +552,11 @@ class YoutubeAudioCaptureService : Service() {
                                 // v236: 전사·번역이 끝났으면 '번역 중' 오버레이를 닫고 원문·단어 뜻·번역을 보낸다 (타임아웃 뒤 늦게 끝나도 결과가 있으면 보여 준다)
                                 if (still || pendingReq.get() == 0) MainActivity.dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)
                             } else if (still) {
-                                // v236: 빈 값·오류 — 반드시 '번역 중' 오버레이를 닫아 상태를 푼다
-                                MainActivity.dispatchYtAudioFail(srcSnap)
+                                // v249: 빈 값·오류 — 반드시 오버레이를 닫고 이유 코드(E14 빈 전사 · E16 모델 준비 안 됨)를 붙여 알린다
+                                val ready = try { WhisperEngine.isReady() } catch (t: Throwable) { false }
+                                val failCode = if (keySnap.isEmpty() && !ready) FAIL_MODEL else FAIL_EMPTY
+                                Log.w(TAG, "v249 빈 전사($failCode) — whisperReady=$ready · geminiKey=${keySnap.isNotEmpty()} · dur=${durMs}ms · voiced=${voicedSnapshot}ms · gem=$gemErr")
+                                MainActivity.dispatchYtAudioFail(srcSnap, failCode)
                             }
                         }
                     }
@@ -645,8 +661,8 @@ class YoutubeAudioCaptureService : Service() {
         val conn = url.openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
-            conn.connectTimeout = 12000
-            conn.readTimeout = 22000
+            conn.connectTimeout = GEMINI_CONNECT_TIMEOUT_MS
+            conn.readTimeout = GEMINI_READ_TIMEOUT_MS
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.outputStream.use { it.write(bodyJson.toByteArray(Charsets.UTF_8)) }
@@ -703,6 +719,32 @@ class YoutubeAudioCaptureService : Service() {
             // JSON 이 아니면 원문 텍스트만이라도 살린다 (번역은 JS 가 다시 시도)
             Triple(t.replace(Regex("^[\\s\"']+|[\\s\"']+$"), ""), "", "")
         }
+    }
+
+    /**
+     * v249: 조용한 캡처 음량 정규화 — peak 가 0.5 미만이면 0.85 가 되도록 키운다 (최대 24배 = +27.6dB · 클리핑 방지).
+     *  내부 오디오 캡처(AudioPlaybackCapture)는 영상 음량이 작으면 PCM 이 0.01~0.1 수준으로 들어와 Whisper 가 말을 못 알아듣고
+     *  빈 문자열을 돌려줬다. peak 가 이미 0.5 이상이면 그대로 둔다.
+     */
+    private fun normalizePcm(pcm: FloatArray): FloatArray {
+        var peak = 0f
+        for (i in pcm.indices) {
+            val a = if (pcm[i] < 0f) -pcm[i] else pcm[i]
+            if (a > peak) peak = a
+        }
+        if (peak <= 0.0001f || peak >= 0.5f) return pcm
+        val gain = minOf(0.85f / peak, 24f)
+        val out = FloatArray(pcm.size)
+        for (i in pcm.indices) {
+            val v = pcm[i] * gain
+            out[i] = when {
+                v > 1f -> 1f
+                v < -1f -> -1f
+                else -> v
+            }
+        }
+        Log.i(TAG, "v249 조용한 캡처 음량 정규화 peak=%.3f → %.2fx (%dms)".format(peak, gain, pcm.size * 1000 / SAMPLE_RATE))
+        return out
     }
 
     private fun framesToFloat(frames: List<ShortArray>, maxMs: Long): FloatArray {

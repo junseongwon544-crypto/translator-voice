@@ -8,7 +8,7 @@
   · 버그 수정: 영상 언어(src)를 startYtAudioCapture 로 정확히 전달 · Whisper 빈 값/타임아웃/오류에도 상태 해제
   · v236 추가: 개인 Gemini API 키가 있으면 16kHz mono PCM → WAV base64 → Gemini 2.5 Flash generateContent(inlineData audio/wav)로
     원문 + 핵심 단어 뜻(4~8개) + 전체 번역을 1회 호출로 받고, 키가 없거나 실패하면 오프라인 WhisperEngine 폴백(0원)
-  · versionCode 248 / versionName 1.0.48 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.49 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v236_yt_study_redesign.py [index.html 경로]
 """
@@ -123,19 +123,19 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 248', vc is not None and int(vc.group(1)) == 248, vc.group(1) if vc else '')
-check('gradle versionName 1.0.48', vn is not None and vn.group(1) == '1.0.48', vn.group(1) if vn else '')
-check('푸터 1.0.48', '<div class="footver">June bee Version 1.0.48</div>' in html)
-check('여행비서 버전 표기 1.0.48', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.48<', html) is not None)
-check('appVersion 7개 국어 = 1.0.48 · 1.0.48 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.48'[^}]*es:'June bee Version 1\.0\.48'\}", html) is not None
-      and html.count('1.0.48') == 9, str(html.count('1.0.48')))
+check('gradle versionCode 249', vc is not None and int(vc.group(1)) == 249, vc.group(1) if vc else '')
+check('gradle versionName 1.0.49', vn is not None and vn.group(1) == '1.0.49', vn.group(1) if vn else '')
+check('푸터 1.0.49', '<div class="footver">June bee Version 1.0.49</div>' in html)
+check('여행비서 버전 표기 1.0.49', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.49<', html) is not None)
+check('appVersion 7개 국어 = 1.0.49 · 1.0.49 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.49'[^}]*es:'June bee Version 1\.0\.49'\}", html) is not None
+      and html.count('1.0.49') == 9, str(html.count('1.0.49')))
 cards = re.findall(r'✨ June bee v236 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v236 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v236 공지가 v235 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v236 ') < html.find('✨ June bee v235 ')
       and html.count('✨ June bee v236 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v248 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v249 " % lg) in html for lg in LANGS))
 check('v236 공지 한국어 — 유튜브 학습 전면 개편 · 추천 학습 영상 · AI 마이크 · URL · 이어보기 · 번역 중 · 영상 언어 → 번역 언어 · Gemini 2.5 Flash',
       len(cards) == 7 and all(k in cards[0] for k in ['유튜브 학습', '추천 학습 영상', 'AI 마이크', 'URL', '이어보기', '번역 중', '영상 언어', '번역 언어', 'Gemini 2.5 Flash']),
       (cards[0][:80] if cards else ''))
@@ -243,7 +243,7 @@ check('오버레이 반드시 닫힘 — v223YtOnState 재생(st===1) 시 v223Yt
 check('jb232YtOnSentence(text, lang, translated, words) 4인자 · 빈 문장이면 v223YtBufHide + autoResume 면 v232YtArmResume · window.jb232YtSentenceFail 노출',
       'function v232YtHandleSentence(text, srcLang, preTrans, preWords)' in html
       and 'window.jb232YtOnSentence = function(text, lang, translated, words)' in html
-      and 'window.jb232YtSentenceFail' in html and 'function v232YtSentenceFail(srcLang)' in html
+      and 'window.jb232YtSentenceFail' in html and 'function v232YtSentenceFail(srcLang, reason)' in html
       and 'v223YtBufHide();' in nocomment(func_src(html, 'v232YtHandleSentence')))
 check('원문/번역 표시 — v236YtTransPrefix + 번역문 · 원문은 "따옴표" · v236YtOrigPaint(s.w, words, trOn) 로 단어 아래 뜻',
       "v215T('v236YtTransPrefix')" in html and 'v236YtOrigPaint' in func_src(html, 'v232YtHandleSentence')
@@ -309,7 +309,8 @@ check('개인 키 — 기기의 jb_ai_prefs(gemini_key_v1 · ai_key_gemini) 폴�
       and 'if (clean.isEmpty())' in CAP_KT and 'Gemini 전사 실패 → 오프라인 Whisper 폴백' in CAP_KT)
 check('실패/빈 값/타임아웃에도 상태 해제 — GEMINI_TOTAL_TIMEOUT_MS 20초 watchdog · dispatchYtAudioFail · 빈 결과도 dispatchYtAudioFail',
       'GEMINI_TOTAL_TIMEOUT_MS = 20_000L' in CAP_KT and 'watchdogHandler.postDelayed(timeoutTask' in CAP_KT
-      and 'MainActivity.dispatchYtAudioFail(srcSnap)' in CAP_KT and 'else if (still) {' in CAP_KT
+      and 'MainActivity.dispatchYtAudioFail(srcSnap, FAIL_TIMEOUT)' in CAP_KT
+      and 'MainActivity.dispatchYtAudioFail(srcSnap, failCode)' in CAP_KT and 'else if (still) {' in CAP_KT
       and 'watchdogHandler.removeCallbacksAndMessages(null)' in CAP_KT)
 check('성공 시 dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson) · Whisper 폴백이면 wordsJson 빈 문자열',
       'MainActivity.dispatchYtAudioSentence(clean, srcSnap, translated, wordsJson)' in CAP_KT
@@ -323,7 +324,7 @@ check('MainActivity — startYtAudioCapture(lang, gemKey, toLang) · setYtAudioO
       and 'aiPrefs.getString("gemini_key_v1", "")' in MAIN_KT and 'aiPrefs.getString("ai_key_gemini", "")' in MAIN_KT)
 check('MainActivity — dispatchYtAudioSentence(text, lang, translated, wordsJson) 4인자 · dispatchYtAudioFail → window.jb232YtSentenceFail',
       'fun dispatchYtAudioSentence(text: String, lang: String, translated: String = "", wordsJson: String = "")' in MAIN_KT
-      and 'fun dispatchYtAudioFail(lang: String = "")' in MAIN_KT
+      and 'fun dispatchYtAudioFail(lang: String = "", reason: String = "")' in MAIN_KT
       and 'window.jb232YtSentenceFail' in MAIN_KT
       and 'org.json.JSONObject.quote(wordsJson)' in MAIN_KT)
 check('MainActivity — REQ_YT_CAPTURE → YoutubeAudioCaptureService.start(this, resultCode, data, ytCaptureLang, ytCaptureToLang, ytCaptureGemKey)',

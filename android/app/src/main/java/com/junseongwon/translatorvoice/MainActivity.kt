@@ -721,15 +721,17 @@ class MainActivity : Activity() {
                 }
             }
         }
-        /** v236: 전사 결과가 비었거나 타임아웃·오류 — 페이지 JS window.jb232YtSentenceFail() 로 '번역 중' 오버레이를 닫는다 */
+        /** v236/v249: 전사 결과가 비었거나 타임아웃·오류 — 페이지 JS window.jb232YtSentenceFail(lang, reason) 로 '번역 중' 오버레이를 닫고
+         *  이유 코드(E14 빈 전사 · E15 시간 초과 · E16 모델 준비 안 됨)를 같이 넘겨 상태 줄에 표시하게 한다 */
         @JvmStatic
-        fun dispatchYtAudioFail(lang: String = "") {
+        fun dispatchYtAudioFail(lang: String = "", reason: String = "") {
             val act = earphoneHostRef?.get() ?: return
             act.runOnUiThread {
                 try {
                     act.webView.evaluateJavascript(
                         "(function(){try{return (window.jb232YtSentenceFail && window.jb232YtSentenceFail(" +
-                            org.json.JSONObject.quote(lang) + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                            org.json.JSONObject.quote(lang) + "," + org.json.JSONObject.quote(reason) +
+                            ")) ? '1' : '0';}catch(e){return '0';}})()",
                         null
                     )
                 } catch (t: Throwable) {
