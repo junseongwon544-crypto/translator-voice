@@ -5,6 +5,7 @@
 <script>
 (function(){
   var f = document.getElementById('f');
+  try{ f.src = 'index.html?v=238&t=' + Date.now(); }catch(e){}
   function ready(){
     try{
       var w = f.contentWindow, d = w.document;
