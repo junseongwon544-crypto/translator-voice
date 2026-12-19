@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v238 360px harness</title>
+<style>html,body{margin:0;padding:0;background:#222}iframe#f{width:360px;height:1500px;border:0;display:block;background:#fff}</style></head>
+<body><iframe id="f" src="index.html?v=238"></iframe>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  function ready(){
+    try{
+      var w = f.contentWindow, d = w.document;
+      if(!(w.jb215 && w.v238PreTripOpen && w.ai238Init && w.v234DrawerOpen)){ setTimeout(ready, 250); return; }
+      var h = {};
+      h.reset = function(){
+        try{ w.localStorage.removeItem('jb169_vault_meta_v1'); w.localStorage.removeItem('jb238_pretrip_v1'); w.localStorage.setItem('ui_lang_v1','ko'); }catch(e){}
+        w.v238PaintBanner();
+      };
+      h.seed = function(){
+        w.localStorage.setItem('jb169_vault_meta_v1', JSON.stringify({
+          passport:{ nat:'KOR', no:'M12345678', exp:'2030-01-01', name:'WON JUNSEONG' },
+          ticket:{ flight:'KE660', date:'2027-03-01', from:'ICN', to:'BKK' },
+          returnTicket:{ flight:'KE661', date:'2027-03-09' },
+          hotels:[ { id:'h1', name:'Bangkok Riverside Hotel', addr:'123 Riverside', date:'2027-03-01', day:1 } ],
+          entryDocs:[ { id:'d2', title:'Thailand TDAC QR', kind:'qr', name:'qr.png' } ]
+        }));
+        w.localStorage.removeItem('jb238_pretrip_v1');
+        w.v238PaintBanner();
+      };
+      h.drawer = function(){ try{ w.v234DrawerClose(); }catch(e){} w.v234DrawerOpen(); };
+      h.closeDrawer = function(){ try{ w.v234DrawerClose(); }catch(e){} };
+      h.hub = function(){ w.v238PreTripOpen(); };
+      h.closeHub = function(){ w.v238PreTripClose(); };
+      h.markVisa = function(on){ w.v238MarkVisa(!!on); };
+      h.ai = function(){
+        var am = d.getElementById('aiModal'); am.hidden = false;
+        var sb = d.getElementById('aiSettingsBtn'); if(sb) sb.click();
+        w.ai238Init();
+      };
+      h.aiKey = function(){ var c = d.getElementById('ai238CardKey'); if(c) c.click(); };
+      h.aiTrial = function(){ var c = d.getElementById('ai238CardTrial'); if(c) c.click(); };
+      h.aiAdv = function(){ var c = d.getElementById('ai238AdvToggle'); if(c) c.click(); };
+      h.aiClose = function(){ var am = d.getElementById('aiModal'); if(am) am.hidden = true; };
+      h.status = function(){
+        var q = function(id){ var e = d.getElementById(id); return e ? (e.textContent || '').trim() : null; };
+        var list = d.getElementById('v238PreTripList');
+        var ai = d.getElementById('aiSettingsBox');
+        return {
+          banner: q('v238BannerTitle'), bannerSub: q('v238BannerSub'),
+          bannerDone: d.getElementById('v238PreTripBanner') ? d.getElementById('v238PreTripBanner').classList.contains('done') : null,
+          hubHidden: d.getElementById('v238PreTripModal') ? d.getElementById('v238PreTripModal').hidden : null,
+          count: q('v238PreTripCount'),
+          steps: list ? (list.innerHTML.split('data-v238-step=').length - 1) : 0,
+          done: list ? (list.innerHTML.split('v238badge done').length - 1) : 0,
+          todo: list ? (list.innerHTML.split('v238badge todo').length - 1) : 0,
+          listLen: list ? list.innerHTML.length : 0,
+          aiTrialT: q('ai238TrialT'), aiKeyT: q('ai238KeyT'),
+          aiKeyPaneHidden: d.getElementById('ai238KeyPane') ? d.getElementById('ai238KeyPane').hidden : null,
+          aiAdvHidden: d.getElementById('ai238AdvBox') ? d.getElementById('ai238AdvBox').hidden : null,
+          aiAdvText: q('ai238AdvToggle'),
+          aiMode: (typeof w.ai238GetMode === 'function') ? w.ai238GetMode() : null,
+          aiQuickH: d.getElementById('ai238Quick') ? d.getElementById('ai238Quick').offsetHeight : null,
+          drawerHidden: d.getElementById('v234DrawerModal') ? d.getElementById('v234DrawerModal').hidden : null
+        };
+      };
+      w.__h238 = h;
+      document.title = 'v238 harness ready';
+    }catch(e){ setTimeout(ready, 300); }
+  }
+  ready();
+})();
+</script>
+</body></html>
