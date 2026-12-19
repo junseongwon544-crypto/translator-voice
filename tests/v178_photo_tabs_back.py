@@ -142,11 +142,13 @@ check('js_assist_no_click', "if(which === 'right')" in html and "return '';" in 
 check('ho_no_click_wiring', "jbWireEl(h.el, 'click'" in html and "{ el: r, which: 'right' }" not in html,
       '오른쪽 책갈피에는 click 배선을 걸지 않는다')
 SW = func_src(html, 'aiSwipeFire')
-check('sw_right_removed', "if(aiSwipeMode === 'close') return '';" in SW
-      and "aiSwipeOpenVoice();" not in SW, '번역 화면 오른쪽 스와이프 → 대화 열기 제거')
+check('sw_right_removed', "aiSwipeOpenVoice();" not in SW and "aiSwipeOpenAssistant();" in SW
+      and "if(aiSwipeMode === 'close')" in SW and "dir === 'left' || dir === 'right'" in SW,
+      'v252: 번역 화면 왼쪽→오른쪽 스와이프 → 여행 비서 열기 · 비서만 열려 있으면 좌우 어느 쪽이든 닫기 (대화 열기 없음)')
 check('js_modal_swipe', 'function v178SwipeEnd(' in JS178 and 'adx >= 50' in JS178
-      and "L.id === 'aiModal' && dx < 0" in JS178 and 'dy >= 60' not in JS178,
-      '모든 창 좌우 스와이프 닫기 · v180: 비서는 오른쪽으로만 (아래로 밑기 제거)')
+      and "L.id === 'aiModal' && dx < 0" not in JS178 and 'dy >= 60' not in JS178
+      and 'v178AiInnerClose()' in JS178 and "touchcancel', v178SwipeEnd" in JS178,
+      'v252: 모든 창 좌우 스와이프 닫기 · 비서도 좌우 어느 쪽이든 (안쪽 화면은 안쪽만) · touchcancel 도 받는다')
 check('js_canvas_guard', 'function v178SwipeBlocked(' in JS178 and "'CANVAS'" in JS178
       and 'padCanvas' in JS178, '낙서장 캔버스 · 가로 스크롤은 건드리지 않는다')
 check('js_layer_list', 'var V178_LAYERS = [' in JS178 and "'transitModal'" in JS178

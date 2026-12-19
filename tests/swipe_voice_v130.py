@@ -65,10 +65,11 @@ def check(name, cond, detail=''):
 # ① 스와이프 판정 — quickjs 로 그대로 실행
 # =====================================================================
 SWIPE_PRE = r"""
-var __calls = { ai: 0, voice: 0, transit: 0 };
+var __calls = { ai: 0, voice: 0, transit: 0, close: 0 };
 function openAiModal(){ __calls.ai++; }
 function openTransitModal(){ __calls.ai++; }   // 왼쪽→오른쪽(위쪽 절반) = 대중교통 (v165)
-function aiSwipeOpenAssistant(){ __calls.ai++; return true; }   // v165: 오른쪽→왼쪽 = 🧳 여행 비서
+function aiSwipeOpenAssistant(){ __calls.ai++; return true; }   // v252: 왼쪽→오른쪽 = 🧳 여행 비서
+function closeAiModal(){ __calls.close++; }
 function openAiVoiceModal(){ __calls.voice++; }
 var __els = {};
 function __mk(id){
@@ -148,70 +149,76 @@ var panel = node('DIV', 'panel', node('DIV', 'wrap'));
 aiSwipeBegin(ev(panel, 300, 400));
 __out.begin_ok = aiSwipeArmed === true;
 aiSwipeEnd(upEv(panel, 100, 405));
-__out.call_left = __calls.ai === 1 && __calls.voice === 0;      // 오른쪽 → 왼쪽 = 🚆 나라별 교통·예약 (v141)
+__out.call_left = __calls.ai === 0 && __calls.voice === 0;      // v252: 오른쪽 → 왼쪽은 메인에서 아무것도 열지 않는다
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 260, 397));
-__out.call_right = __calls.voice === 0;                        // v178: 왼쪽 → 오른쪽으로 밀어도 대화가 열리지 않는다
+__out.call_right = __calls.ai === 1 && __calls.voice === 0;     // v252: 왼쪽 → 오른쪽 = 🧳 여행 비서 (v165~v251 은 반대)
 // v131: 60px 만 밀어도 열린다
-aiSwipeBegin(ev(panel, 300, 400));
-aiSwipeEnd(upEv(panel, 238, 402));
+aiSwipeBegin(ev(panel, 60, 400));
+aiSwipeEnd(upEv(panel, 120, 402));
 __out.call_60 = __calls.ai === 2;
 // v131: 손날 터치는 touchend 대신 touchcancel 로 끝난다
-aiSwipeBegin(ev(panel, 300, 400));
-aiSwipeEnd({ touches: [], changedTouches: [{ clientX:238, clientY:402 }], target: panel });
+aiSwipeBegin(ev(panel, 60, 400));
+aiSwipeEnd({ touches: [], changedTouches: [{ clientX:120, clientY:402 }], target: panel });
 __out.call_cancel = __calls.ai === 3;
 // touchcancel 에 좌표가 없으면 touchmove 로 적어 둔 마지막 좌표로 판정 (여기선 15px 라 안 열린다)
-aiSwipeBegin(ev(panel, 300, 400));
-aiSwipeMove({ touches: [], changedTouches: [{ clientX:315, clientY:401 }], target: panel });
+aiSwipeBegin(ev(panel, 60, 400));
+aiSwipeMove({ touches: [], changedTouches: [{ clientX:75, clientY:401 }], target: panel });
 var aiMid = __calls.ai;
 aiSwipeEnd({ touches: [], changedTouches: [], target: panel });
 __out.cancel_last = __calls.ai === aiMid && aiSwipeArmed === false;
 // v131: touchmove 에서 이미 확실하면 손을 떼기 전에 바로 열린다 (그리고 한 번만)
 var aiBefore = __calls.ai, voiceBefore = __calls.voice;
-aiSwipeBegin(ev(panel, 300, 400));
-var midDir = aiSwipeMove({ touches: [{ clientX:240, clientY:402 }], changedTouches: [{ clientX:240, clientY:402 }] });
-__out.move_fire = midDir === 'left' && __calls.ai === aiBefore + 1 && aiSwipeArmed === false;
-aiSwipeEnd(upEv(panel, 100, 400));
+aiSwipeBegin(ev(panel, 240, 400));
+var midDir = aiSwipeMove({ touches: [{ clientX:300, clientY:402 }], changedTouches: [{ clientX:300, clientY:402 }] });
+__out.move_fire = midDir === 'right' && __calls.ai === aiBefore + 1 && aiSwipeArmed === false;
+aiSwipeEnd(upEv(panel, 240, 400));
 __out.move_once = __calls.ai === aiBefore + 1 && __calls.voice === voiceBefore;   // 떼도 두 번 열지 않는다
 // 손날 터치로 순간 2점이 잡혀도 된다 (3손가락 이상만 제외)
-aiSwipeBegin({ touches: [{ clientX:300, clientY:400 }, { clientX:292, clientY:406 }], target: panel });
+aiSwipeBegin({ touches: [{ clientX:240, clientY:400 }, { clientX:232, clientY:406 }], target: panel });
 __out.begin_two = aiSwipeArmed === true;
-aiSwipeEnd(upEv(panel, 240, 402));
+aiSwipeEnd(upEv(panel, 300, 402));
 __out.call_two = __calls.ai === aiBefore + 2;
 aiSwipeBegin({ touches: [{ clientX:300, clientY:400 }, { clientX:292, clientY:406 }, { clientX:310, clientY:395 }], target: panel });
 __out.begin_three = aiSwipeArmed === false;
 // 제외되는 제스처는 아무 것도 열지 않는다
 var aiNow = __calls.ai, voiceNow = __calls.voice;
-aiSwipeBegin(ev(node('BUTTON', '', panel), 300, 400));
-aiSwipeEnd(upEv(node('BUTTON', '', panel), 100, 400));
+aiSwipeBegin(ev(node('BUTTON', '', panel), 60, 400));
+aiSwipeEnd(upEv(node('BUTTON', '', panel), 260, 400));
 __out.call_button = __calls.ai === aiNow && __calls.voice === voiceNow;
 aiSwipeBegin(ev(panel, 10, 400));
 aiSwipeEnd(upEv(panel, 200, 400));
 __out.call_edge = __calls.ai === aiNow && __calls.voice === voiceNow;
-aiSwipeBegin(ev(node('DIV', 'topacts'), 300, 400));
-aiSwipeEnd(upEv(node('DIV', 'topacts'), 100, 400));
+aiSwipeBegin(ev(node('DIV', 'topacts'), 60, 400));
+aiSwipeEnd(upEv(node('DIV', 'topacts'), 260, 400));
 __out.call_topacts = __calls.ai === aiNow && __calls.voice === voiceNow;
+// v252: 여행 비서만 열려 있을 때(아무것도 위에 없음) — 좌우 어느 쪽으로 밀어도 닫힌다
 __els['aiModal'].hidden = false;
+var closeBefore = __calls.close;
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 100, 400));
+__out.close_left = __calls.close === closeBefore + 1 && __calls.ai === aiNow && __calls.voice === voiceNow;
+aiSwipeBegin(ev(panel, 60, 400));
+aiSwipeEnd(upEv(panel, 260, 400));
+__out.close_right = __calls.close === closeBefore + 2 && __calls.ai === aiNow && __calls.voice === voiceNow;
 __out.call_modal = __calls.ai === aiNow && __calls.voice === voiceNow;
 __els['aiModal'].hidden = true;
 // 느린 끌기는 제스처가 아니다 (touchmove 에서도 접힌다)
-aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeStartMs = aiSwipeStartMs - 2000;
-aiSwipeEnd(upEv(panel, 100, 400));
+aiSwipeEnd(upEv(panel, 260, 400));
 __out.call_slow = __calls.ai === aiNow && __calls.voice === voiceNow;
-aiSwipeBegin(ev(panel, 300, 400));
+aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeStartMs = aiSwipeStartMs - 2000;
-aiSwipeMove({ touches: [{ clientX:240, clientY:400 }], changedTouches: [{ clientX:240, clientY:400 }] });
+aiSwipeMove({ touches: [{ clientX:120, clientY:400 }], changedTouches: [{ clientX:120, clientY:400 }] });
 __out.slow_move_off = aiSwipeArmed === false && __calls.ai === aiNow;
 // 세로로 밀기(스크롤)는 제스처가 아니다
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 290, 100));
 __out.call_vertical = __calls.ai === aiNow && __calls.voice === voiceNow;
 // v131: 가운데 흰 입력칸(textarea#input) 위에서도 손날로 넘기면 열린다
-aiSwipeBegin(ev(node('TEXTAREA', '', node('SECTION', 'panel', node('BODY'))), 300, 400));
-aiSwipeEnd(upEv(panel, 240, 402));
+aiSwipeBegin(ev(node('TEXTAREA', '', node('SECTION', 'panel', node('BODY'))), 60, 400));
+aiSwipeEnd(upEv(panel, 120, 402));
 __out.call_textarea = __calls.ai === aiNow + 1;
 JSON.stringify(__out);"""
 
@@ -271,8 +278,8 @@ ok('allow_body2', 'tg_body')
 ok('modal_closed', 'modal_closed')
 ok('modal_open', 'modal_open', '모달이 열려 있으면 무시')
 ok('begin_armed', 'begin_ok', '터치를 받아 둔다')
-ok('open_transit', 'call_left', '오른쪽→왼쪽 = aiSwipeOpenAssistant (v165 · 🧳 여행 비서)')
-ok('no_open_voice', 'call_right', 'v178: 왼쪽→오른쪽 스와이프로 대화가 열리지 않는다')
+ok('no_open_left', 'call_left', 'v252: 메인에서 오른쪽→왼쪽은 아무것도 열지 않는다')
+ok('open_right', 'call_right', 'v252: 왼쪽→오른쪽 = aiSwipeOpenAssistant (🧳 여행 비서)')
 ok('open_60px', 'call_60', '60px 만 밀어도 연다 (v131)')
 ok('open_cancel', 'call_cancel', 'touchend 없이 touchcancel 로 끝나도 연다 (v131)')
 ok('cancel_last_xy', 'cancel_last', 'cancel 에 좌표가 없으면 마지막 좌표로 판정')
@@ -284,7 +291,9 @@ ok('begin_three_touch', 'begin_three', '3손가락 핀치는 제외')
 ok('no_call_button', 'call_button', '버튼 위 제스처는 아무 것도 열지 않음')
 ok('no_call_edge', 'call_edge')
 ok('no_call_topacts', 'call_topacts')
-ok('no_call_modal', 'call_modal')
+ok('close_left', 'close_left', 'v252: 비서만 열려 있을 때 왼쪽 스와이프로 닫힘')
+ok('close_right', 'close_right', 'v252: 비서만 열려 있을 때 오른쪽 스와이프로도 닫힘')
+ok('no_call_modal', 'call_modal', '모달이 열려 있으면 열기 호출은 없다 (닫기만)')
 ok('no_call_slow', 'call_slow')
 ok('slow_move_off', 'slow_move_off', '느린 끌기는 touchmove 에서 접힌다')
 ok('no_call_vertical', 'call_vertical', '세로 스크롤은 제스처 아님')
