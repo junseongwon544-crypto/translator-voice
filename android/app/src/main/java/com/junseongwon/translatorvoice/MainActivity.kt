@@ -264,6 +264,8 @@ class MainActivity : Activity() {
     @Volatile private var earphoneBtMicTest = false
     // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
     @Volatile private var earphoneBtOnly = false
+    // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
+    @Volatile private var btPermAskedAt = 0L
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
     @Volatile private var scoBlockedUntil = 0L
     //  · 📞 통화 감지: READ_PHONE_STATE 권한을 새로 요구하지 않고 AudioManager.getMode() 폴링
@@ -444,6 +446,8 @@ class MainActivity : Activity() {
         const val REQ_YT_AUDIO_PERM = 1004   // v232 🎧 내부 오디오 캡처용 RECORD_AUDIO 런타임 권한
         const val REQ_YT_CAPTURE = 3006      // v232 🎧 MediaProjection 화면/오디오 캡처 동의
         const val REQ_BT = 2002
+        // v246 🎧 블루투스 "근처 기기" 권한을 다시 묻는 최소 간격 (ms) — 권한 창이 떠 있는 동안 반복해서 묻지 않는다
+        const val BT_PERM_ASK_GAP_MS = 8000L
         // v179: 🔔 숙소 막차 출발 1시간 전 알림 (AlarmManager + NotificationCompat)
         const val REQ_LT_ALARM = 1801
         // v202: 🔒 여백·신분증 잠금 — 기기 화면 잠금(비밀번호·패턴) 확인 창
@@ -6849,6 +6853,11 @@ class MainActivity : Activity() {
             REQ_BT -> {
                 // v135: 블루투스 권한을 받았으면 다음 듣기부터 이어폰 마이크로 듣는다 (지금 라우팅은 걸지 않는다)
                 WhisperSpeech.bluetoothMic = false
+                /* v246 🎧 권한 결과 — 허용이면 S0(권한 필요) 안내를 지우고, 거부면 다시 S0 로 알린다 · 다음 요청을 위해 간격 초기화 */
+                val btGranted = grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                btPermAskedAt = 0L
+                try { emit("micStatus", "code" to (if (btGranted) "" else "S0")) } catch (t: Throwable) { }
             }
             REQ_LOC -> {
                 locDenied = !hasLocation()
@@ -7971,6 +7980,8 @@ class MainActivity : Activity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                         WhisperSpeech.bluetoothMic = false
+                        /* v246 🎧 권한이 없으면 조용히 S1 이 되지 않게 — UI 스레드에서 한 번 물어보고, 화면에는 S0(블루투스 권한이 필요해요)를 알린다 */
+                        askBtConnectPermission()
                         return false
                     }
                     // v143: btSessionActive 가 true 여도 실제 통신 장치가 아직/지금 이어폰인지 다시 본다
@@ -8046,6 +8057,8 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 WhisperSpeech.bluetoothMic = false
                 Log.w(TAG, "이어폰 마이크 켜기 실패: ${e.message}")
+                /* v246 📵 이어폰 마이크만 사용 — 예외로 실패해도 라우팅 실패(S1)를 화면에 알린다 */
+                if (earphoneBtOnly) { try { emit("micStatus", "code" to "S1") } catch (t: Throwable) { } }
                 return false
             }
         }
@@ -8062,6 +8075,27 @@ class MainActivity : Activity() {
     }
 
     private fun scoBlockedNow(): Boolean = scoBlockedUntil > SystemClock.uptimeMillis()
+
+    /** v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한 요청 — 이어폰 마이크(SCO)를 여는 데 필요하다
+     *  · 이어폰 루프(400ms 재시도)가 부를 때마다 권한 창을 띄우지 않게 BT_PERM_ASK_GAP_MS 마다 한 번만 묻는다
+     *  · 화면에는 micStatus "S0"(= 블루투스 "근처 기기" 권한을 허용해 주세요)를 보낸다 · 결과는 onRequestPermissionsResult(REQ_BT) 가 알린다 */
+    private fun askBtConnectPermission() {
+        try {
+            val now = SystemClock.uptimeMillis()
+            if (btPermAskedAt > 0L && (now - btPermAskedAt) < BT_PERM_ASK_GAP_MS) return
+            btPermAskedAt = now
+            try { emit("micStatus", "code" to "S0") } catch (t: Throwable) { }
+            ui.post {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
+                    }
+                } catch (t: Throwable) { }
+            }
+        } catch (t: Throwable) { }
+    }
 
     /** v245 🎧 startBluetoothSco() kick — 일부 기기에서 setCommunicationDevice 만으로는 SCO 링크가 안 열려 한 번 밀어 준다 (deprecated · 실패는 무시)
      *  해제는 releaseBluetoothMic 이 stopBluetoothSco() + isBluetoothScoOn=false 로 한다 */
