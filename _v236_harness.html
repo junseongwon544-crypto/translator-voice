@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v236 360px harness</title>
+<style>html,body{margin:0;padding:0;background:#222}iframe#f{width:360px;height:1060px;border:0;display:block;background:#fff}</style></head>
+<body><iframe id="f" src="index.html?v=236"></iframe>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  function boot(){
+    try{
+      var w = f.contentWindow, d = w.document;
+      if(!(w.jb223 && w.jb223.yt)){ setTimeout(boot, 300); return; }
+      var Y = w.jb223.yt;
+      Y.open();
+      Y.setSrcLang('ko'); Y.setToLang('en'); Y.langPaint();
+      Y.state().videoId = 'dQw4w9WgXcQ';
+      d.getElementById('v223YtTitle').textContent = '🎓 English Listening Practice';
+      d.getElementById('v223YtSearch').value = '영어 회화 기초';
+      var resBox = d.getElementById('v223YtResults');
+      var items = [
+        ['영어 회화 기초 1탄 — 원어민이 매일 쓰는 표현', 'English Class 101', '12:34'],
+        ['여행 영어 표현 50문장', 'Travel English', '20:10'],
+        ['영어 듣기 연습 — 짧은 문장 반복', 'Listen Daily', '8:45'],
+        ['한국어로 배우는 생활영어', '생활영어 TV', '15:02'],
+        ['영어 회화 기초 문법 총정리', 'Grammar Easy', '32:11'],
+        ['초보자를 위한 영어 회화', 'Speak Now', '10:00']
+      ];
+      var thumb = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="116" height="66"><rect width="116" height="66" fill="#1f2937"/><circle cx="58" cy="33" r="13" fill="#ffd43b"/><path d="M54 26 L66 33 L54 40 Z" fill="#111"/></svg>');
+      var h = '';
+      for(var i=0;i<items.length;i++){
+        h += '<button type="button" class="v223ytres" data-v223-yt-pick="vid' + i + '0000000"><img class="v223ytresthumb" src="' + thumb + '" alt=""><span class="v223ytresinfo"><b class="v223ytresttl">' + items[i][0] + '</b><span class="v223ytresmeta">' + items[i][1] + ' · ' + items[i][2] + '</span><span class="v223ytresgo">▶️ 이 영상 학습하기</span></span></button>';
+      }
+      resBox.innerHTML = h; resBox.hidden = false;
+      var fb = d.getElementById('v232YtFoldBtn'); fb.hidden = false; fb.textContent = '🔼 검색 결과 접기';
+      w.jb232YtOnSentence('I am learning English every day.', 'ko', '저는 매일 영어를 배워요.', JSON.stringify([{w:'learning',g:'배우는'},{w:'English',g:'영어'},{w:'every day',g:'매일'},{w:'am',g:'~이다'}]));
+      Y.bufShow(true);
+      d.title = 'v236 harness ready';
+    }catch(e){ d && (d.title = 'err ' + e); setTimeout(boot, 500); }
+  }
+  f.addEventListener('load', function(){ setTimeout(boot, 700); });
+})();
+</script>
+</body></html>
