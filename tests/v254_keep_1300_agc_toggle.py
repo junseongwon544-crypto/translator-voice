@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v254 검사 — June bee v254 (1.0.62)
+"""v254 검사 — June bee v254 (1.0.63)
 
 준 요청 (2026-12-20 03:40~04:24 KST)
   A) 🔒 켜놓기 대기시간 1,300ms 고정 + v248 테스트 슬라이더 제거 — "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고"
@@ -133,20 +133,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
-      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None
+      and html.count('1.0.63') == 9, str(html.count('1.0.63')))
 cards = re.findall(r'✨ June bee v254 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v254 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v254 공지가 각 언어 맨 위 (v252 카드보다 앞)',
       html.count('✨ June bee v254 ') == 7
       and html.find('✨ June bee v254 ') < html.find('✨ June bee v252 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v263 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v254 공지 한국어 — 1.3초 · 자동 증폭 · 끊기 · 한국어 → 한국어 · L/R 분리 · 블루투스',
       all(k in ko_card for k in ['1.3초', '자동 증폭', '끊기', '한국어 → 한국어', 'L/R 분리', '블루투스']), ko_card[:70])
@@ -228,8 +228,8 @@ check('#v221EarSheet 안 #v254ScoAgcChk · #v239BtMicChk · #v237TuneBox 없음 
       'v254ScoAgcChk' not in sheet and 'v254ScoAgcLab' not in sheet and 'v239BtMicChk' not in sheet and 'v237TuneBox' not in sheet
       and 'id="v256MicModeBox"' in sheet and 'id="v256MicPhone"' in sheet and 'id="v256MicPocket"' in sheet)
 ok_i18n, detail = True, ''
-for k in ['v256MicModeHead', 'v256MicModeHint', 'v256MicPhone', 'v256MicPhoneSub', 'v256MicPocket', 'v256MicPocketSub',
-          'v256MicNowPhone', 'v256MicNowPocket', 'v256PocketOnToast', 'v256PocketOffToast', 'v221EarOutHint']:
+for k in ['v256MicPhone', 'v256MicPhoneSub', 'v256MicPocket', 'v256MicPocketSub',
+          'v256PocketOnToast', 'v256PocketOffToast', 'v221EarOutHint']:  # v263: Head·Hint·NowPhone·NowPocket 삭제
     m = re.search(r'\b' + k + r":\{([^\n]*)\},", html)
     if not m:
         ok_i18n, detail = False, k + ' 없음'
@@ -444,9 +444,8 @@ JSON.stringify(o);
     check('quickjs: v256 — 기본 📱 폰 마이크 · 고정값 {1.0,true,-26,700} · 👖 주머니 모드 저장 1 + AND.setEarphoneBtMic(true) · 📱 폰 마이크 저장 0 + false · JS 는 setEarphoneTune 을 부르지 않는다',
           r.get('default') is False and r.get('fixed') == {'gain': 1.0, 'gateOn': True, 'floorDb': -26, 'endpointMs': 700}
           and r.get('mode0') == 'phone' and r.get('p') is True and r.get('ls1') == '1' and r.get('bt1') == [True]
-          and r.get('mode1') == 'pocket' and r.get('state1') == 'v256MicNowPocket' and r.get('toast1') == 'v256PocketOnToast'
-          and r.get('ph') is False and r.get('ls0') == '0' and r.get('bt2') == [True, False]
-          and r.get('state0') == 'v256MicNowPhone', str(r))
+          and r.get('mode1') == 'pocket' and r.get('toast1') == 'v256PocketOnToast'
+          and r.get('ph') is False and r.get('ls0') == '0' and r.get('bt2') == [True, False], str(r))
 except Exception as e:
     check('quickjs: B 듣는 방법 실행', False, str(e)[:200])
 

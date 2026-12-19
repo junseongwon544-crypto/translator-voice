@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
-      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None
+      and html.count('1.0.63') == 9, str(html.count('1.0.63')))
 cards = re.findall(r'✨ June bee v243 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v243 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check("v243 공지가 각 언어 맨 위 (v242 카드보다 앞 · lang:'<div class=\"ncard\">…v243)",
       html.count('✨ June bee v243 ') == 7
       and html.find('✨ June bee v243 ') < html.find('✨ June bee v242 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v263 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v243 공지 한국어 — 화면 꺼짐 바로 번역 · 배터리 절전 제외 · 맨 아래 줄 4버튼 · Pro 업그레이드 택시 옆 · 🌤️·🆘 같은 크기 · 부채꼴 v234 이전 복원 · 이어폰 마이크만 사용 · SCO 자동 증폭 · dB 연결 중',
       all(k in ko_card for k in ['화면이 꺼져', '바로 번역', '배터리 절전 제외', '맨 아래 줄', 'Pro 업그레이드', '탑시 옆'.replace('탑', '택'), '🌤️', '같은 크기', '부채꼴 퀵 메뉴는 v234 이전', '이어폰 마이크만 사용', '자동 증폭', '연결 중']),
@@ -240,9 +240,9 @@ check('v243OpenBattery — AND.openBatteryOptimizationSettings() 호출 · 실�
 check('Native.openBatteryOptimizationSettings / Native.isIgnoringBatteryOptimizations 래퍼 (1번 스크립트)',
       'Native.openBatteryOptimizationSettings = function(){ try{ return !!B.openBatteryOptimizationSettings(); }' in html
       and 'Native.isIgnoringBatteryOptimizations = function(){ try{ return !!B.isIgnoringBatteryOptimizations(); }' in html)
-check("배선 — on('v243BattBtn', 'click', v243OpenBattery) · 시트 열 때 v243PaintBattery · v221PaintEar · 반영 표시",
-      "on('v243BattBtn', 'click', v243OpenBattery);" in html
-      and 'try{ v243PaintBattery(); }catch(eB243){} try{ v243PaintBtOnly(); v243SyncNativeBtOnly(); }catch(eB243o){} return true; }' in cut('function v221EarSheetOpen(){', '\n', html)
+check("배선 — v263 on('v243BattBtn', 'click', v263BattToggle) · on('v263BattGoBtn', 'click', v243OpenBattery) · 시트 열 때 v243PaintBattery · v221PaintEar · 반영 표시",
+      "on('v243BattBtn', 'click', v263BattToggle);" in html and "on('v263BattGoBtn', 'click', v243OpenBattery);" in html
+      and 'try{ v243PaintBattery(); }catch(eB243){} try{ v243SyncNativeBtOnly(true); }catch(eB243o){} return true; }' in cut('function v221EarSheetOpen(){', '\n', html)
       and 'try{ v243PaintBattery(); }catch(eB243){}   // v243 🔋' in html)
 openbat = kt_fun(MAIN_KT, 'openBatteryOptimizationSettings')
 check('MainActivity JsBridge openBatteryOptimizationSettings() — @JavascriptInterface · ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS · 실패 시 ACTION_APPLICATION_DETAILS_SETTINGS(package:…)',
@@ -279,29 +279,26 @@ def i18n_check(key, need_ph=None):
 
 
 for key in ['v243BattBtn', 'v243BattStateOn', 'v243BattStateOff', 'v243BattStateUnknown', 'v243BattHint', 'v243BattNoApp',
-            'v243BtOnly', 'v243BtOnlyHint', 'v243BtOnlyOnToast', 'v243BtOnlyOffToast', 'v243BtOnlyToast']:
+            'v243BtOnlyToast']:  # v263: v243BtOnly·Hint·OnToast·OffToast 는 설정 목록에서 빠져 삭제
     i18n_check(key)
 i18n_check('v243MicScoWait', '{db}')
 
 # ======================================================================
 print('\n[④ 📵 이어폰 마이크만 사용 · 🎧 SCO 자동 증폭(AGC) · dB 연결 중]')
 # ======================================================================
-check('시트 HTML — v256 🎙️ 듣는 방법 카드(#v256MicPocket) 아래 #v243BtOnlyChk · 라벨/힌트 · 기본 미체크 (기본 OFF)',
-      'id="v256MicPocket"' in sheet and 'id="v243BtOnlyChk"' in sheet
-      and sheet.find('id="v256MicPocket"') < sheet.find('id="v243BtOnlyChk"') < sheet.find('id="v242MicLevel"')
-      and '<input type="checkbox" id="v243BtOnlyChk">' in sheet
-      and '📵 이어폰 마이크만 사용 (폰 마이크로 안 넘어감)' in sheet
-      and 'id="v243BtOnlyLab"' in sheet and 'id="v243BtOnlyHint"' in sheet)
-check("저장 키 — V243_LS_EAR_BT_ONLY 'jb243_ear_bt_only_v1' · v243BtOnlyOn 은 === '1' 만 true (기본 OFF)",
+check('v263 시트 HTML — 📵 이어폰 마이크만 사용 체크박스는 목록에서 빠졌고 항상 켜짐', 'id="v256MicPocket"' in sheet
+      and 'id="v243BtOnlyChk"' not in sheet and 'id="v243BtOnlyLab"' not in sheet and 'id="v243BtOnlyHint"' not in sheet
+      and '📵 이어폰 마이크만 사용 (폰 마이크로 안 넘어감)' not in sheet)
+check("저장 키 — V243_LS_EAR_BT_ONLY 'jb243_ear_bt_only_v1' · v263 v243BtOnlyOn 은 항상 true (저장값 무시 · 항상 켜짐)",
       "var V243_LS_EAR_BT_ONLY = 'jb243_ear_bt_only_v1';" in html
-      and "try{ return v221LsGet(V243_LS_EAR_BT_ONLY) === '1'; }catch(e){ return false; }" in func_src(html, 'v243BtOnlyOn'))
+      and "function v243BtOnlyOn(){ return true; }" in html)
 check('v243SetBtOnly — 저장·AND.setEarphoneBtOnly 동기화·다시 그리기·토스트(On/Off) · Native.setEarphoneBtOnly 래퍼 · 배선·초기 반영·시트 열기 반영',
       "v221LsSet(V243_LS_EAR_BT_ONLY, on ? '1' : '0')" in func_src(html, 'v243SetBtOnly')
       and "AND.setEarphoneBtOnly(on)" in func_src(html, 'v243SyncNativeBtOnly')
       and "Native.setEarphoneBtOnly = function(on){\n    try { if(B && typeof B.setEarphoneBtOnly === 'function') return !!B.setEarphoneBtOnly(!!on); } catch(e){}\n    return false;\n  };" in html
-      and "on('v243BtOnlyChk', 'change', v243OnBtOnlyChange);" in html
-      and 'try{ v243PaintBtOnly(); v243SyncNativeBtOnly(); }catch(eB243w){}' in html
-      and 'try{ v243PaintBtOnly(); v243SyncNativeBtOnly(); }catch(eB243o){}' in html)
+      and "on('v243BtOnlyChk', 'change', v243OnBtOnlyChange);" not in html
+      and 'try{ v243SyncNativeBtOnly(true); }catch(eB243w){}' in html
+      and 'try{ v243SyncNativeBtOnly(true); }catch(eB243o){}' in html)
 check('scoBlocked 이벤트 배선 — window.__jbOn(\'scoBlocked\') / android:scoBlocked 폴백 → v243ScoBlockedNotice (1분에 한 번 토스트)',
       "window.__jbOn('scoBlocked', onBlk)" in html and "android:scoBlocked" in html
       and "now - v243ScoBlockedAt < 60000" in func_src(html, 'v243ScoBlockedNotice'))
@@ -394,13 +391,13 @@ fan_blocks = re.findall(r"key:'([a-z]+)'.*?items:\[(.*?)\] \}", fans_src, re.S)
 fan_order = {k: re.findall(r"id:'([A-Za-z0-9_]+)'", body) for k, body in fan_blocks}
 EXPECT_FANS = {
     'rest': ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger'],
-    'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course'],
+    'prep': ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course', 'docent'],
     'air': ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge'],
-    'live': ['aiShop', 'aiPharm', 'aiPrice', 'ytStudy', 'allergyScan'],
-    'imm': ['immStrict', 'visa', 'immQA', 'customs', 'taxiHotel', 'vault'],
+    'live': ['aiShop', 'aiPharm', 'aiPrice', 'ytStudy', 'allergyScan', 'webTr'],
+    'imm': ['immStrict', 'visa', 'taxRefund', 'customs', 'taxiHotel', 'vault'],
     'transit': ['taxi', 'kick', 'rent', 'card', 'lastTrain'],
 }
-check('🪭 V215_FANS 6개 부채꼴 — 항목 집합·순서(index)까지 v234 이전 그대로 (rest 5 · prep 8 · air 6 · live 5 · imm 6 · transit 5 = 35)',
+check('🪭 V215_FANS 6개 부채꼴 — v263: rest 5 · prep 9(docent) · air 6 · live 6(webTr) · imm 6(taxRefund) · transit 5 = 37',
       fan_order == EXPECT_FANS, str({k: len(v) for k, v in fan_order.items()}))
 wx = cut('var V215_WX_FAN = {', '};', html)
 check('🌤️ V215_WX_FAN — wxClothes → wxUv → wxRain 순서 그대로 · 6개 부채꼴 id 순서도 v234 이전 그대로',
@@ -645,10 +642,10 @@ __out.off = J43.btOnlyOn();
 __out.calls = __btOnlyCalls.slice();
 JSON.stringify(__out);
 ''')
-check('quickjs: 📵 이어폰 마이크만 사용 — 기본 OFF · 키 jb243_ear_bt_only_v1 · setBtOnly(true) 저장(1)·체크·AND.setEarphoneBtOnly(true) · 체크 해제 → 0/false · 호출 [true,false]',
-      q8.get('def') is False and q8.get('key') == 'jb243_ear_bt_only_v1' and q8.get('chk0') is False
-      and q8.get('on') is True and q8.get('ls1') == '1' and q8.get('chk1') is True
-      and q8.get('chg') is False and q8.get('ls0') == '0' and q8.get('off') is False
+check('quickjs: v263 📵 이어폰 마이크만 사용 — 항상 ON(저장값 무시) · setBtOnly 저장·AND.setEarphoneBtOnly 동기화',
+      q8.get('def') is True and q8.get('key') == 'jb243_ear_bt_only_v1'
+      and q8.get('on') is True and q8.get('ls1') == '1'
+      and q8.get('chg') is False and q8.get('ls0') == '0' and q8.get('off') is True
       and q8.get('calls') == [True, False], str(q8)[:300])
 
 # 7) dB 표시 — SCO 는 5초까지 「연결 중」 · 보통 모드는 1.5초

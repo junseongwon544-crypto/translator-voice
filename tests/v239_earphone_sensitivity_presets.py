@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
-      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.62[^}]*\}", html)) >= 1
-      and html.count('1.0.62') == 9)
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데',
+      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.63[^}]*\}", html)) >= 1
+      and html.count('1.0.63') == 9)
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -151,19 +151,19 @@ check('옛 프리셋 UI 없음 — #v239PresetBox · #v239BtnNormal · #v239BtnP
       all(x not in html for x in ['id="v239PresetBox"', 'id="v239BtnNormal"', 'id="v239BtnPocket"', 'id="v239BtnNoisy"', 'id="v239BtnAuto"',
                                    'id="v239BtMicChk"', 'id="v237TuneBox"', 'id="v254ScoAgcChk"']))
 box = cut('id="v256MicModeBox"', 'id="v243BattBox"', html)
-check('#v256MicModeBox — role=radiogroup · 제목 🎙️ 듣는 방법 · 안내 · 상태 줄 #v239PresetState',
-      'role="radiogroup"' in box and 'id="v256MicModeHead">🎙️ 듣는 방법<' in box and 'id="v256MicModeHint"' in box
-      and 'id="v239PresetState">지금: 📱 폰 마이크<' in box)
-check('카드 두 장 — 📱 폰 마이크(#v256MicPhone · .v256micmode.on · role=radio · aria-checked=true · data-v256-mic="phone")',
-      'class="v256micmode on" id="v256MicPhone" role="radio" aria-checked="true" data-v256-mic="phone"' in box
-      and 'id="v256MicPhoneLab">📱 폰 마이크<' in box
-      and 'id="v256MicPhoneSub">폰을 꺼내서 말할 때 · 또렷하게 알아들어요<' in box)
-check('카드 두 장 — 👖 주머니 모드(#v256MicPocket · role=radio · aria-checked=false · data-v256-mic="pocket") · 설명은 인식 표현(음질 표현 X)',
-      'class="v256micmode" id="v256MicPocket" role="radio" aria-checked="false" data-v256-mic="pocket"' in box
+check('v263 #v256MicModeBox — role=radiogroup · 제목·안내·「지금:」 줄 삭제하고 두 카드만',
+      'role="radiogroup"' in box and 'id="v256MicModeHead"' not in box and 'id="v256MicModeHint"' not in box
+      and 'id="v239PresetState"' not in box and '📱 일반모드' in box)
+check('카드 두 장 — v263 📱 일반모드(#v256MicPhone · .v256micmode.on · role=radio · aria-checked=true · aria-expanded=false)',
+      'class="v256micmode on" id="v256MicPhone" role="radio" aria-checked="true" aria-expanded="false" data-v256-mic="phone"' in box
+      and 'id="v256MicPhoneLab">📱 일반모드<' in box
+      and 'id="v256MicPhoneSub" hidden>폰을 꺼내서 말할 때 · 또렷하게 알아들어요<' in box)
+check('카드 두 장 — 👖 주머니 모드(#v256MicPocket · role=radio · aria-checked=false · aria-expanded=false) · 설명은 인식 표현(음질 표현 X)',
+      'class="v256micmode" id="v256MicPocket" role="radio" aria-checked="false" aria-expanded="false" data-v256-mic="pocket"' in box
       and 'id="v256MicPocketLab">👖 주머니 모드<' in box
-      and 'id="v256MicPocketSub">폰은 주머니에, 이어폰 마이크로 듣기 · 인식이 조금 떨어질 수 있어요<' in box
+      and 'id="v256MicPocketSub" hidden>폰은 주머니에, 이어폰 마이크로 듣기 · 인식이 조금 떨어질 수 있어요<' in box
       and '음질' not in box)
-check('CSS — .v256micmode 카드(.on 강조 · name/sub 줄) · #v256MicModeBox · #v239PresetState', all(x in html for x in ['.v256micmode{', '.v256micmode.on{', '.v256micmodeName{', '.v256micmodeSub{', '#v256MicModeBox{', '#v239PresetState{']))
+check('CSS — .v256micmode 카드(.on 강조 · name/sub 줄) · #v256MicModeBox · v263 .v256micmodeSub[hidden]', all(x in html for x in ['.v256micmode{', '.v256micmode.on{', '.v256micmodeName{', '.v256micmodeSub{', '#v256MicModeBox{', '.v256micmodeSub[hidden]{display:none!important}']))
 
 # ======================================================================
 print('\n[③ index.html JS — 주머니 모드(jb239_ear_btmic_v1) · v256MicMode · V256_FIXED_TUNE · Native.setEarphoneBtMic]')
@@ -181,10 +181,11 @@ check('v256 함수 모음 — v256MicMode · v239SyncNativeBtMic · v256PaintMic
 check('v256MicMode — 주머니 모드면 pocket · 아니면 phone · v256SetMicMode(mode) → v239SetBtMic(mode === pocket)',
       "return v239BtMicOn() ? 'pocket' : 'phone';" in func_src(html, 'v256MicMode')
       and "String(mode) === 'pocket'" in func_src(html, 'v256SetMicMode'))
-check('v256PaintMicMode — #v256MicPhone/#v256MicPocket .on·aria-checked · 라벨 6개 v221SetTx · #v239PresetState 상태 줄(지금: 📱/👖)',
+check('v256PaintMicMode — v263 #v256MicPhone/#v256MicPocket .on·aria-checked·aria-expanded · 라벨·설명 4개 v221SetTx · 아코디언 hidden',
       "v215El('v256MicPhone')" in func_src(html, 'v256PaintMicMode') and "v215El('v256MicPocket')" in func_src(html, 'v256PaintMicMode')
       and "ph.classList" in func_src(html, 'v256PaintMicMode') and 'pk.classList' in func_src(html, 'v256PaintMicMode')
-      and "v221SetTx('v239PresetState', v215T(pocket ? 'v256MicNowPocket' : 'v256MicNowPhone'))" in func_src(html, 'v256PaintMicMode')
+      and "v221SetTx('v239PresetState'" not in func_src(html, 'v256PaintMicMode')
+      and "aria-expanded" in func_src(html, 'v256PaintMicMode')
       and "v256MicPhoneSub" in func_src(html, 'v256PaintMicMode') and "v256MicPocketSub" in func_src(html, 'v256PaintMicMode'))
 check("v239SetBtMic — jb239_ear_btmic_v1 저장('1'/'0') · v239SyncNativeBtMic · v256PaintMicMode · 토스트 v256PocketOnToast/OffToast",
       "v221LsSet(V239_LS_EAR_BTMIC, on ? '1' : '0')" in func_src(html, 'v239SetBtMic')
@@ -274,7 +275,7 @@ HARNESS = v221_src[hi + len("HARNESS = r'''"):hj]
 EXTRA = r'''
 /* v256 듣는 방법 카드 요소 · AND.setEarphoneBtMic 모의 */
 ['v256MicModeBox','v256MicModeHead','v256MicModeHint','v256MicPhone','v256MicPhoneLab','v256MicPhoneSub','v256MicPocket','v256MicPocketLab','v256MicPocketSub','v239PresetState'].forEach(__el2);
-__els['v256MicPhoneLab'].textContent = '📱 폰 마이크';
+__els['v256MicPhoneLab'].textContent = '📱 일반모드';
 __els['v256MicPhoneSub'].textContent = '폰을 꺼내서 말할 때 · 또렷하게 알아들어요';
 __els['v256MicPocketLab'].textContent = '👖 주머니 모드';
 __els['v256MicPocketSub'].textContent = '폰은 주머니에, 이어폰 마이크로 듣기 · 인식이 조금 떨어질 수 있어요';
@@ -328,7 +329,7 @@ JSON.stringify(__out);
 check('quickjs: 시작 상태 — 📱 폰 마이크(btMicOn false · 키 jb239_ear_btmic_v1) · 고정값 {1.0, true, -26, 700} · 상태 「지금: 📱 폰 마이크」 · 카드 .on/aria',
       q0.get('has') is True and q0.get('mode') == 'phone' and q0.get('on0') is False and q0.get('key') == 'jb239_ear_btmic_v1'
       and q0.get('fixed') == {'gain': 1.0, 'gateOn': True, 'floorDb': -26, 'endpointMs': 700}
-      and q0.get('state') == '지금: 📱 폰 마이크' and q0.get('phoneOn') is True and q0.get('pocketOn') is False
+      and q0.get('state') == '' and q0.get('phoneOn') is True and q0.get('pocketOn') is False
       and str(q0.get('phoneAria')) == 'true' and str(q0.get('pocketAria')) == 'false', str(q0)[:300])
 
 q1 = J(r'''
@@ -353,11 +354,11 @@ JSON.stringify(__out);
 check('quickjs: 👖 주머니 모드 → 저장 1 · AND.setEarphoneBtMic(true) · 카드 이동 · 상태 줄/토스트에 주머니 모드 (setEarphoneTune 은 부르지 않는다)',
       q1.get('pocket') is True and q1.get('ls1') == '1' and q1.get('bt1') == [True]
       and q1.get('phoneOn') is False and q1.get('pocketOn') is True
-      and ('주머니' in (q1.get('state1') or '')) and ('주머니' in (q1.get('toast1') or ''))
+      and q1.get('state1') == '' and ('주머니' in (q1.get('toast1') or ''))
       and q1.get('tuneCalls') == 0, str(q1)[:300])
 check('quickjs: 📱 폰 마이크 → 저장 0 · AND.setEarphoneBtMic(false) · 상태 줄/토스트에 폰 마이크',
       q1.get('phone') is False and q1.get('ls0') == '0' and q1.get('bt2') == [True, False]
-      and ('폰 마이크' in (q1.get('state0') or '')) and ('폰 마이크' in (q1.get('toast0') or '')), str(q1)[:300])
+      and q1.get('state0') == '' and ('폰 마이크' in (q1.get('toast0') or '')), str(q1)[:300])
 
 q2 = J(r'''
 __out = {};
@@ -375,7 +376,7 @@ JSON.stringify(__out);
 ''')
 check('quickjs: 시트를 열면 저장된 주머니 모드(1)를 읽어 카드·네이티브(AND.setEarphoneBtMic(true))에 반영',
       q2.get('open') is True and q2.get('mode') == 'pocket' and q2.get('phoneOn') is False and q2.get('pocketOn') is True
-      and ('주머니' in (q2.get('state') or '')) and q2.get('sync') == [True], str(q2)[:300])
+      and q2.get('state') == '' and q2.get('sync') == [True], str(q2)[:300])
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
 if fails:

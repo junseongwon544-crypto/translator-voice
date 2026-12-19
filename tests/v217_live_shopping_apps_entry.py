@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.62 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.63 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None)
-check('1.0.62 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None)
+check('1.0.63 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.63') == 9, str(html.count('1.0.63')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -213,7 +213,7 @@ v215js = cut('/* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날
 check('V215_FANS(v234 다이어트) — 공항 부채꼴 = smoke·transfer·lounge·drawer · 입국심사 부채꼴은 immStrict(🛂)가 첫째 · 🧰 전체 도구가 마지막 · cheapFlight 는 서랍으로',
       "{ id:'smoke', ico:'🚬', k:'q_smoke' }" in v215js and "{ id:'lounge', ico:'🛋️', k:'q_lounge' }" in v215js and "{ id:'immStrict', ico:'🛂', k:'q_immStrict' }" in v215js
       and v215js.find("id:'smoke'") < v215js.find("id:'transfer'") < v215js.find("id:'lounge'") < v215js.find("id:'aiShop'")
-      and v215js.find("id:'immStrict'") < v215js.find("id:'visa'") < v215js.find("id:'immQA'") < v215js.find("id:'v210TransitBtn'")
+      and v215js.find("id:'immStrict'") < v215js.find("id:'visa'") < v215js.find("id:'taxRefund'") < v215js.find("id:'v210TransitBtn'")
       and "{ id:'cheapFlight', ico:'💸', k:'q_cheapFlight', g:'air' }" in html and "{ id:'customs', ico:'🛃', k:'q_customs', g:'air' }" in html
       and "{ id:'vault', ico:'🔒', k:'q_vault', g:'prep' }" in html)
 check('도구 연결 — cheapFlight → tCheapFlight / immStrict → tImmStrict · V215_TOOL_ACTIONS · v215Run',
@@ -554,7 +554,7 @@ v215FanClose();
 v215FanOpen(__els['hubViewerBtn'], 'hubViewerBtn');
 var fi2 = __els['v215FanItems'].innerHTML;
 __out.immFanN = fi2.split('class="v215fanItem').length - 1;
-__out.immFanStrict = fi2.indexOf('data-v215-item="immStrict"') >= 0 && fi2.indexOf('data-v215-item="customs"') >= 0 && fi2.indexOf('data-v215-item="vault"') >= 0 && fi2.indexOf('data-v215-item="drawer"') < 0 && fi2.indexOf('data-v215-item="immStrict"') < fi2.indexOf('data-v215-item="immQA"');
+__out.immFanStrict = fi2.indexOf('data-v215-item="immStrict"') >= 0 && fi2.indexOf('data-v215-item="customs"') >= 0 && fi2.indexOf('data-v215-item="vault"') >= 0 && fi2.indexOf('data-v215-item="drawer"') < 0 && fi2.indexOf('data-v215-item="immStrict"') < fi2.indexOf('data-v215-item="taxRefund"');
 /* ⑩ 언어별 데이터 한글 0건 (비한국어) */
 JSON.stringify(__out);
 '''
@@ -650,7 +650,7 @@ check('quickjs: 🎤 현장 실시간 통역 버튼 → 도구 닫고 라이브 
       o.get('interpOpenedLive') is True)
 check('quickjs: 5개 부채꼴 — 여러 허브 위치(가운데·모서리·좁은 폰)에서 겹침 없음(최소 간격 ≥ 62px) · 모두 화면 안',
       o.get('fan5') is True, 'minD=' + str(o.get('fanMin')))
-check('quickjs: v234 다이어트 — 공항 부채꼴 4개(lounge·drawer 포함) / 입국심사 부채꼴 4개(immStrict → visa → immQA → drawer)',
+check('quickjs: v234 다이어트 — 공항 부채꼴 4개(lounge·drawer 포함) / 입국심사 부채꼴 6개(immStrict → visa → taxRefund → …)',
       o.get('airFanN') == 6 and o.get('airFanCheap') is True and o.get('immFanN') == 6 and o.get('immFanStrict') is True,
       str([o.get('airFanN'), o.get('immFanN')]))
 

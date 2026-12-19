@@ -3432,6 +3432,30 @@ class MainActivity : Activity() {
             ui.post { askMicIfNeeded() }
         }
 
+        /* ==== v263 🔐 처음 핸즈프리(주머니) 모드 켤 때 시스템 창으로 바로 권한을 묻는다 (준 요청 2026-12-20 07:44) ====
+           · hasBtPermission() — 블루투스 "근처 기기"(BLUETOOTH_CONNECT · Android 12+) 가 이미 허용됐는지
+           · requestBtPermission() — 없으면 시스템 권한 창을 띄우고 false · 이미 있으면 true */
+        @JavascriptInterface
+        fun hasBtPermission(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+            return try {
+                checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+            } catch (t: Throwable) { false }
+        }
+
+        @JavascriptInterface
+        fun requestBtPermission(): Boolean {
+            if (hasBtPermission()) return true
+            ui.post {
+                try {
+                    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v263 블루투스 권한 요청 실패: ${t.message}")
+                }
+            }
+            return false
+        }
+
         @JavascriptInterface
         fun setBluetoothPreferred(enabled: Boolean): Boolean {
             btPreferred = enabled
@@ -4402,6 +4426,26 @@ class MainActivity : Activity() {
             } catch (t: Throwable) {
                 Log.w(TAG, "v243 배터리 최적화 상태 확인 실패: ${t.message}")
                 false
+            }
+        }
+
+        /* v263 🔋 배터리 절전 제외 — 시스템 '배터리 최적화에서 제외' 확인 창을 바로 띄운다 (목록 화면이 아니라 이 앱에 대한 허용 창)
+           · ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS + REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한(Manifest 선언)
+           · 이미 제외돼 있으면 true · 창을 못 띄우면 기존 openBatteryOptimizationSettings() 목록으로 대체 */
+        @JavascriptInterface
+        fun requestBatteryExemption(): Boolean {
+            return try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+                val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                if (pm != null && pm.isIgnoringBatteryOptimizations(packageName)) return true
+                val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+                Log.i(TAG, "v263 🔋 배터리 절전 제외 확인 창 요청")
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v263 배터리 제외 확인 창 실패 → 설정 목록으로 대체: ${t.message}")
+                try { openBatteryOptimizationSettings() } catch (t2: Throwable) { false }
             }
         }
 

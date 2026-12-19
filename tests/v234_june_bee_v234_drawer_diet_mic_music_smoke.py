@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
-      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None
+      and html.count('1.0.63') == 9, str(html.count('1.0.63')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -226,12 +226,12 @@ check('📣 읽어주기 — 글씨 빼고 아이콘만 (paintAutoRead → 📣 
       'id="autoReadBtn" aria-pressed="true" aria-label="읽어주기" title="읽어주기">📣</button>' in html
       and "autoReadBtn.textContent = '📣';" in html and "autoReadBtn.setAttribute('aria-label', v222tx);" in html)
 check('🎧 이어폰 모드 — 👑 PREMIUM 배지 · 다크·골드 그라데이션(샴페인 골드 테두리) · 🎧 이어폰 모드 라벨 (v256: 켜짐/꺼짐 표시용 span + 토글 스위치)',
-      "id=\"v221EarBtn\" aria-pressed=\"false\"><span class=\"v256EarIn\"><span class=\"v256EarLab\" id=\"v256EarLab\">🎧 이어폰 모드</span>" in html
+      "id=\"v221EarBtn\" aria-pressed=\"false\"><span class=\"v256EarIn\"><span class=\"v256EarLab\" id=\"v256EarLab\">🎧 핸즈프리 모드</span>" in html
       and 'v256EarSw' in html and 'v256EarState' in html
       and "#v221EarBtn::after{content:'👑 PREMIUM'!important" in html
       and 'background:linear-gradient(135deg,#17161c 0%,#2c2416 52%,#14131a 100%)!important' in html
       and 'border:1.5px solid #e7c877!important' in html
-      and "v222Ear:{ko:'🎧 이어폰 모드'" in html)
+      and "v222Ear:{ko:'🎧 핸즈프리 모드'" in html)
 check('주황 번역 카드 — 📺 전체화면 · 복사 · 🔊 읽기/⏹️ 정지만 (가- · 가+ · 읽기속도는 v234moved → ⚙️ 설정으로)',
       'id="fontDown" class="v234moved"' in html and 'id="fontUp" class="v234moved"' in html and 'id="rateSel" class="v234moved"' in html
       and 'id="bigShowBtn"' in html and 'id="copyBtn"' in html and 'id="speakBtn"' in html and 'id="stopSpeakBtn"' in html)

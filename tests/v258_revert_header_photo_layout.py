@@ -128,20 +128,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.62 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.63 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None
-      and html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None
+      and html.count('1.0.63') == 9, str(html.count('1.0.63')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v263 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -238,8 +238,8 @@ check('D 🐛 오류 코드 trace — jbTraceJs(\'yt:error\' …) · ear:error S
 check('E ✉️ 오류 로그 보내기 — #v256ErrMailBtn · v256ErrMailSend · Native.sendErrorMail · MainActivity sendErrorMail (유지)',
       'id="v256ErrMailBtn"' in html and 'AND.sendErrorMail(subj, body)' in func_src(html, 'v256ErrMailSend')
       and 'Native.sendErrorMail = function(subject, body){' in html and 'fun sendErrorMail(subject: String?, body: String?)' in MAIN_KT)
-check('G 🎧 이어폰 모드 버튼 켜짐/꺼짐 — 초록 그라데이션 · 「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치 · v221PaintEar 상태 글씨 (유지)',
-      '.v222mgmtrow #v221EarBtn.on{background:linear-gradient(135deg,#34d399 0%,#22c55e 48%,#16a34a 100%)!important;border-color:#d1fae5!important;color:#fff!important;' in html
+check('G 🎧 핸즈프리 모드 버튼 켜짐/꺼짐 — v263 그레이 그라데이션 · 「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치 · v221PaintEar 상태 글씨 (유지)',
+      '.v222mgmtrow #v221EarBtn.on{background:linear-gradient(135deg,#9aa5b1 0%,#6b7684 48%,#4b5563 100%)!important;border-color:#e5e7eb!important;color:#fff!important;' in html
       and '@keyframes v256EarBlink{' in html and '.v256EarSw{' in html
       and "var earSt256 = ' · ' + v215T('v256EarOn');" in func_src(html, 'v221PaintEar')
       and all(i18n_has(k)[0] for k in ['v256EarOn', 'v256EarLive']))

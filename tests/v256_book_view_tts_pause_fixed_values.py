@@ -6,7 +6,7 @@
  B) 🔇 번역 소리(TTS) 읽는 중에는 새 말을 듣지 않는다 (v256EarBusy)
  C) 🎚️ 이어폰 고정값 — 📱 폰 마이크(기존 값 1.8x · -42dB · 1300ms) / 👖 주머니 모드(SCO 고정 1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기) · 테스트 UI 제거
  D) 🐛 「최근 오류 로그 복사」에 오류 코드 — jbTraceJs('yt:error E1 …') · ear:sco-route S1 등
- E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.62) · 본문 getLastCrash)
+ E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.63) · 본문 getLastCrash)
  F) 🧹 헤더 정리 — 「💎 Pro」 · 둘째 줄 3버튼 → 헤더 줄 작은 아이콘 3개 · 🚕 택시 PRO 배지 제거
  G) 🎧 이어폰 모드 버튼 켜짐/꺼짐 구분 — 초록+흰 글씨 · 「켜짐」/「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치
  H) 🏷️ 아이콘 이름표 — 「사진 찍어 번역」/「앨범에서 번역」 · 오른쪽 › 탭 「AI 대화」 세로 이름표
@@ -135,12 +135,12 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62 · 1.0.62 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
-      len(re.findall(r"appVersion:\{[^}]*1\.0\.62[^}]*\}", html)) >= 1 and html.count('1.0.62') == 9, html.count('1.0.62'))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63 · 1.0.63 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
+      len(re.findall(r"appVersion:\{[^}]*1\.0\.63[^}]*\}", html)) >= 1 and html.count('1.0.63') == 9, html.count('1.0.63'))
 check('v256 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v255 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v256 ') == 7
       and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') < html.find('✨ June bee v256 ')
@@ -261,8 +261,9 @@ check('카드 설명 — 📱 「폰을 꺼내서 말할 때 · 또렷하게 알
 check('테스트 UI 삭제 — #v237TuneBox · #v237Gain · #v237FloorDb · #v237GateChk · #v237Endpoint · #v237TuneReset · #v239PresetBox · #v239BtMicChk · #v254ScoAgcChk · Native.setScoAgcOff 없음',
       all(x not in html for x in ['id="v237TuneBox"', 'id="v237Gain"', 'id="v237FloorDb"', 'id="v237GateChk"', 'id="v237Endpoint"', 'id="v237TuneReset"',
                                    'id="v239PresetBox"', 'id="v239BtMicChk"', 'id="v254ScoAgcChk"', 'Native.setScoAgcOff', 'V237_LS_EAR_TUNE', 'V254_LS_SCO_AGC_OFF']))
-check('(테스트) 문구 제거 — 「🎧 이어폰 마이크로 듣기 (테스트)」·「테스트 튜닝 (출시 전 제거용)」 없음 · 📵 이어폰 마이크만 사용 체크박스는 일반 설정으로 유지',
-      '이어폰 마이크로 듣기 (테스트)' not in html and '테스트 튜닝 (출시 전 제거용)' not in html and 'id="v243BtOnlyChk"' in html)
+check('(테스트) 문구 제거 — 「🎧 이어폰 마이크로 듣기 (테스트)」·「테스트 튜닝 (출시 전 제거용)」 없음 · v263 📵 이어폰 마이크만 사용 체크박스는 목록에서 빠지고 항상 켜짐',
+      '이어폰 마이크로 듣기 (테스트)' not in html and '테스트 튜닝 (출시 전 제거용)' not in html
+      and 'id="v243BtOnlyChk"' not in html and 'function v243BtOnlyOn(){ return true; }' in html)
 
 # ======================================================================
 print('\n[⑤ D) 🐛 최근 오류 로그 복사에 오류 코드가 보인다 — jbTraceJs]')
@@ -296,7 +297,7 @@ check('#v256ErrMailBtn — 「🐛 최근 오류 로그 복사」 바로 아래 
 check('i18n v256ErrMailBtn · Opened · Fail · Subject 7개 국어 (비한국어 한글 0) · Subject 에 {ver}',
       all(i18n_has(k)[0] for k in ['v256ErrMailBtn', 'v256ErrMailOpened', 'v256ErrMailFail', 'v256ErrMailSubject'])
       and "{ver}" in re.search(r"v256ErrMailSubject:\{([^\n]*)\}", html).group(1))
-check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.62)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
+check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.63)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
       'v256ErrMailSubject' in html and "v215T('appVersion')" in func_src(html, 'v256ErrMailSubject')
       and "'June bee 오류 로그 (v' + ver + ')'" in func_src(html, 'v256ErrMailSubject')
       and 'AND.getLastCrash()' in func_src(html, 'v256ErrMailBody')
@@ -349,8 +350,8 @@ print('\n[⑧ G) 🎧 이어폰 모드 버튼 켜짐/꺼짐 구분]')
 eb = cut('<button type="button" class="dlg v222ear" id="v221EarBtn"', '</button>', html)
 check('버튼 속 — 이름(#v256EarLab) · 상태(#v256EarState) · 「듣는 중」(#v256EarLive + 점 .v256EarDot) · ON/OFF 토글 스위치(.v256EarSw > i)',
       all(x in eb for x in ['id="v256EarLab"', 'id="v256EarState"', 'id="v256EarLive"', 'class="v256EarDot"', 'id="v256EarLiveTx"', 'class="v256EarSw"']))
-check('CSS — 꺼짐은 기존 다크·골드 그대로 · 켜짐(.on) = 밝은 초록 그라데이션(#34d399→#22c55e→#16a34a) + 흰 글씨 · 「듣는 중」 점 깜빡임(v256EarBlink) · 스위치 손잡이 이동(left:13px)',
-      '.v222mgmtrow #v221EarBtn.on{background:linear-gradient(135deg,#34d399 0%,#22c55e 48%,#16a34a 100%)!important;border-color:#d1fae5!important;color:#fff!important;' in html
+check('CSS — 꺼짐은 기존 다크·골드 그대로 · v263 켜짐(.on) = 그레이 그라데이션(#9aa5b1→#6b7684→#4b5563) + 흰 글씨 · 「듣는 중」 점 깜빡임(v256EarBlink) · 스위치 손잡이 이동(left:13px)',
+      '.v222mgmtrow #v221EarBtn.on{background:linear-gradient(135deg,#9aa5b1 0%,#6b7684 48%,#4b5563 100%)!important;border-color:#e5e7eb!important;color:#fff!important;' in html
       and '@keyframes v256EarBlink{' in html and '.v256EarDot{' in html and 'animation:v256EarBlink 1s ease-in-out infinite' in html
       and '.v222mgmtrow #v221EarBtn.on .v256EarLive{display:inline-flex' in html and '.v256EarSw{' in html
       and '.v222mgmtrow #v221EarBtn.on .v256EarSw > i{left:13px;background:#fff}' in html
@@ -729,7 +730,7 @@ __toasts.length = 0; __mailCalls.length = 0; __crashText = '';
 __o.s0 = window.jb256ErrMail.send();
 __o.t0 = __toasts[__toasts.length - 1];
 __o.n0 = __mailCalls.length;
-__crashText = 'June bee 1.0.62\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
+__crashText = 'June bee 1.0.63\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
 __o.s1 = window.jb256ErrMail.send();
 __o.m1 = __mailCalls[0];
 __o.t1 = __toasts[__toasts.length - 1];
@@ -739,9 +740,9 @@ __o.t2 = __toasts[__toasts.length - 1];
 window.__mailOk = true;
 JSON.stringify(__o);
 ''')
-check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.62)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
+check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.63)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
       q8.get('s0') is False and q8.get('n0') == 0 and '저장된 오류 없음' in (q8.get('t0') or '')
-      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.62)'
+      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.63)'
       and 'yt:error E1' in (q8.get('m1', {}).get('b') or '') and '메일' in (q8.get('t1') or '')
       and q8.get('s2') is False and '메일' in (q8.get('t2') or ''), str(q8)[:300])
 
@@ -763,10 +764,10 @@ __o.off2 = __els['v221EarBtn'].textContent;
 JSON.stringify(__o);
 ''')
 flush(ctx)
-check('quickjs(G): 이어폰 모드 버튼 글씨 — 꺼짐 「🎧 이어폰 모드」 / 켜짐 「🎧 이어폰 모드 · 켜짐」 + .on + aria-pressed=true',
-      q9.get('off') == '🎧 이어폰 모드' and q9.get('offOn') is False
-      and q9.get('on') == '🎧 이어폰 모드 · 켜짐' and q9.get('onOn') is True and q9.get('pressed') == 'true'
-      and q9.get('off2') == '🎧 이어폰 모드', str(q9)[:300])
+check('quickjs(G): v263 핸즈프리 모드 버튼 글씨 — 꺼짐 「🎧 핸즈프리 모드」 / 켜짐 「🎧 핸즈프리 모드 · 켜짐」 + .on + aria-pressed=true',
+      q9.get('off') == '🎧 핸즈프리 모드' and q9.get('offOn') is False
+      and q9.get('on') == '🎧 핸즈프리 모드 · 켜짐' and q9.get('onOn') is True and q9.get('pressed') == 'true'
+      and q9.get('off2') == '🎧 핸즈프리 모드', str(q9)[:300])
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
 if fails:

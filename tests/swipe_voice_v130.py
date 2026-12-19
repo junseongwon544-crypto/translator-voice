@@ -129,8 +129,8 @@ __out.tg_topacts = aiSwipeBlockedByTarget(node('DIV', 'topacts')) === true;
 __out.tg_langgrid = aiSwipeBlockedByTarget(node('DIV', 'langgrid langall')) === true;
 __out.tg_langsearch = aiSwipeBlockedByTarget(node('INPUT', 'langsearch')) === true;   // input 이라도 언어검색은 막는다
 __out.tg_chips = aiSwipeBlockedByTarget(node('DIV', 'chips')) === true;
-__out.tg_recent = aiSwipeBlockedByTarget(node('DIV', 'recent')) === true;
-__out.tg_child = aiSwipeBlockedByTarget(node('SPAN', 'chip', node('DIV', 'recent'))) === true;
+__out.tg_recent = aiSwipeBlockedByTarget(node('DIV', 'recent')) === false;   // v263: .recent 는 막지 않는다
+__out.tg_child = aiSwipeBlockedByTarget(node('SPAN', 'chip', node('DIV', 'recent'))) === false;
 __out.tg_ok = aiSwipeBlockedByTarget(node('DIV', 'panel', node('DIV', 'wrap'))) === false;
 __out.tg_body = aiSwipeBlockedByTarget(node('BODY')) === false;
 // 모달 열림
@@ -188,7 +188,8 @@ aiSwipeEnd(upEv(node('BUTTON', '', panel), 260, 400));
 __out.call_button = __calls.ai === aiNow && __calls.voice === voiceNow;
 aiSwipeBegin(ev(panel, 10, 400));
 aiSwipeEnd(upEv(panel, 200, 400));
-__out.call_edge = __calls.ai === aiNow && __calls.voice === voiceNow;
+__out.call_edge = __calls.voice === voiceNow + 1 && __calls.ai === aiNow;   // v263: 왼쪽 가장자리(› AI 대화 슬라이더 자리)에서도 열린다
+aiNow = __calls.ai; voiceNow = __calls.voice;
 aiSwipeBegin(ev(node('DIV', 'topacts'), 60, 400));
 aiSwipeEnd(upEv(node('DIV', 'topacts'), 260, 400));
 __out.call_topacts = __calls.ai === aiNow && __calls.voice === voiceNow;
@@ -271,7 +272,7 @@ ok('skip_topacts', 'tg_topacts', '.topacts 위에서는 무시')
 ok('skip_langgrid', 'tg_langgrid', '.langgrid 위에서는 무시')
 ok('skip_langsearch', 'tg_langsearch', '언어 검색 input 은 여전히 제외')
 ok('skip_chips', 'tg_chips')
-ok('skip_recent', 'tg_recent', '.recent 위에서는 무시')
+ok('skip_recent', 'tg_recent', 'v263: .recent 위에서도 스와이프 허용')
 ok('skip_child', 'tg_child', '자식 요소에서 시작해도 부모로 올라가 판정')
 ok('allow_body', 'tg_ok', '본문 위에서는 제스처 인정')
 ok('allow_body2', 'tg_body')
@@ -289,7 +290,7 @@ ok('begin_two_touch', 'begin_two', '손날 터치 2점까지 허용 (v131)')
 ok('open_two_touch', 'call_two')
 ok('begin_three_touch', 'begin_three', '3손가락 핀치는 제외')
 ok('no_call_button', 'call_button', '버튼 위 제스처는 아무 것도 열지 않음')
-ok('no_call_edge', 'call_edge')
+ok('call_edge_open', 'call_edge', 'v263: 왼쪽 가장자리에서 시작한 왼→오른 스와이프도 연다')
 ok('no_call_topacts', 'call_topacts')
 ok('close_left', 'close_left', 'v252: 비서만 열려 있을 때 왼쪽 스와이프로 닫힘')
 ok('close_right', 'close_right', 'v252: 비서만 열려 있을 때 오른쪽 스와이프로도 닫힘')

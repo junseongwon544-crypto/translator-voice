@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v222 검사 — 🔊 읽어주기·🎧 이어폰 한 줄 배치 · 👆 이어폰 원터치 차례 바꾸기 · 🎵 여행 BGM + 자동 덕킹
 
-  ① 버전: versionCode 248 / versionName 1.0.62 · 1.0.62 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.63 · 1.0.63 9군데 · v222 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 한 줄 배치: .v222mgmtrow (🔊 읽어주기 · 🎧 이어폰 PRO · 🎵 BGM · ⚙️) — 컴팩트 패딩/폰트/nowrap · 짧은 라벨
        · 자동 대화 모드(.dlgrow)는 그대로 · #v221EarBtn::after PRO 배지 유지
   ③ 👆 이어폰 원터치: #v221EarCard 안 #v222OneTouchChk(기본 checked) · 7개 국어 i18n
@@ -139,13 +139,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지 · BGM 파일]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 262', vc is not None and int(vc.group(1)) == 262, vc.group(1) if vc else '')
-check('gradle versionName 1.0.62', vn is not None and vn.group(1) == '1.0.62', vn.group(1) if vn else '')
-check('푸터 1.0.62', '<div class="footver">June bee Version 1.0.62</div>' in html)
-check('여행비서 버전 표기 1.0.62', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.62<', html) is not None)
-check('appVersion 7개 국어 = 1.0.62',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.62'[^}]*es:'June bee Version 1\.0\.62'\}", html) is not None)
-check('1.0.62 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.62') == 9, str(html.count('1.0.62')))
+check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
+check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
+check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
+check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
+check('appVersion 7개 국어 = 1.0.63',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None)
+check('1.0.63 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.63') == 9, str(html.count('1.0.63')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v222 공지 카드 7개 국어', html.count('✨ June bee v222 ') == 7, str(html.count('✨ June bee v222 ')))
 cards = re.findall(r'✨ June bee v222 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -194,7 +194,7 @@ check('#v222ModeRow — 🔊 읽어주기 · 🎧 이어폰(PRO) · ⚙️ 가 �
       and row.find('id="autoReadBtn"') < row.find('id="v221EarBtn"') < row.find('id="v221EarSetBtn"'))
 check('v234 첫 화면 다이어트 — 📣 읽어주기 아이콘만 · 🎧 이어폰 모드 (긴 옛 문구 제거)',
       'id="autoReadBtn" aria-pressed="true" aria-label="읽어주기" title="읽어주기">📣</button>' in html
-      and 'id="v221EarBtn" aria-pressed="false"><span class="v256EarIn"><span class="v256EarLab" id="v256EarLab">🎧 이어폰 모드</span>' in html
+      and 'id="v221EarBtn" aria-pressed="false"><span class="v256EarIn"><span class="v256EarLab" id="v256EarLab">🎧 핸즈프리 모드</span>' in html
       and 'v256EarState' in html and 'v256EarLive' in html and 'v256EarSw' in html
       and '번역되면 자동으로 읽어 줌 · 켜짐</button>' not in html)
 check('자동 대화 모드 .dlgrow 는 그대로 (별도 첫 줄 · v258: v256dlgrow 철회 · 📷·🖼️ 는 아래 사진 줄로)', '<div class="dlgrow">\n      <button class="dlg" id="dialogBtn">🔁 자동 대화 모드</button>' in html
@@ -221,7 +221,7 @@ check('v235 — 🎵 BGM 버튼도 화면에서 제거 (모드 줄은 📣 · �
 print('\n[③ i18n — v222 키 7개 국어 · 한글 0건]')
 # ======================================================================
 i_txt = cut('  var V215_I18N = {', '\n  };', html)
-v222k = ['v222ReadOn', 'v222ReadOff', 'v222Ear', 'v222OneTouch', 'v222OneTouchHint', 'v222Swapped',
+v222k = ['v222ReadOn', 'v222ReadOff', 'v222Ear', 'v222Swapped',
          'v222BgmTip', 'v222BgmPlay', 'v222BgmPause', 'v222BgmOpen', 'v222BgmEmpty', 'v222BgmRepeat',
          'v222BgmPrev', 'v222BgmNext', 'v222BgmVol', 'v222BgmClose']
 lines = i_txt.split('\n')
@@ -242,8 +242,7 @@ for k in v222k:
             nohang.append(k + '.' + lg)
 check('V215_I18N v222 키 — 7개 국어 값 완비 · 비한국어 한글 0건', not bad7 and not nohang, str((bad7[:3], nohang[:3])))
 check('v222 라벨 문구 — 🔊 읽어주기 · 🎧 이어폰 · 👆 이어폰 원터치로 순서 바꾸기 · 🔄 순서 바꿈 · v226 📂 내 음악 열기/반복/이전/다음',
-      "v222ReadOn:{ko:'🔊 읽어주기'" in i_txt and "v222Ear:{ko:'🎧 이어폰 모드'" in i_txt
-      and "v222OneTouch:{ko:'👆 이어폰 원터치로 순서 바꾸기'" in i_txt
+      "v222ReadOn:{ko:'🔊 읽어주기'" in i_txt and "v222Ear:{ko:'🎧 핸즈프리 모드'" in i_txt
       and "v222Swapped:{ko:'🔄 순서 바꿈: {my} → {other}'" in i_txt
       and "v222BgmOpen:{ko:'📂 내 음악 열기'" in i_txt and "v222BgmEmpty:{ko:'📂 음악을 불러와 주세요'" in i_txt
       and "v222BgmRepeat:{ko:'🔁 반복'" in i_txt and "v222BgmPrev:{ko:'⏮️ 이전 곡'" in i_txt
@@ -253,14 +252,11 @@ check('v222 라벨 문구 — 🔊 읽어주기 · 🎧 이어폰 · 👆 이어
 print('\n[④ 👆 이어폰 원터치 — 시트 · JS · Android MediaSession]')
 # ======================================================================
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163 🌤️ 지금 여기 날씨', html)
-check('#v221EarCard 안 👆 이어폰 원터치 체크박스(기본 checked) + 안내',
-      'id="v222OneTouchChk"' in sheet and re.search(r'id="v222OneTouchChk"[^>]*checked', sheet) is not None
-      and 'id="v222OneTouchLab">👆 이어폰 원터치로 순서 바꾸기<' in sheet
-      and 'id="v222OneTouchHint"' in sheet
-      and sheet.find('id="v222OneTouchChk"') < sheet.find('id="v221EarCloseBtn"'))
-check('저장 키 — V222_LS_EAR_ONE = jb222_ear_oneswap_v1 · 기본 ON(값 !== \'0\')',
+check('v263: 👆 이어폰 원터치 체크박스는 시트 목록에서 빠졌고 항상 켜짐 (저장값 무시)', 'id="v222OneTouchChk"' not in sheet
+      and 'id="v222OneTouchLab"' not in sheet and 'id="v222OneTouchHint"' not in sheet)
+check('저장 키 — V222_LS_EAR_ONE = jb222_ear_oneswap_v1 · v263 항상 켜짐(true 반환 · 저장값 무시)',
       "V222_LS_EAR_ONE = 'jb222_ear_oneswap_v1'" in html
-      and "function v222OneTouchOn(){ return v221LsGet(V222_LS_EAR_ONE) !== '0'; }" in html)
+      and "function v222OneTouchOn(){ return true; }" in html)
 swap_src = nocomment(func_src(html, 'v222EarSwapTurn'))
 check('v222EarSwapTurn — 이어폰 모드 + 토글 ON 일 때만 · swapLangs() · 토스트 {my}→{other} · 진동 45 · 짧은 비프',
       'if(!v221EarOn) return false;' in swap_src and 'if(!v222OneTouchOn()) return false;' in swap_src
@@ -270,10 +266,9 @@ check('window.jb222EarphoneSwapTurn = v222EarSwapTurn 노출', 'window.jb222Earp
 beep_src = nocomment(func_src(html, 'v222SwapBeep'))
 check('v222SwapBeep — WebAudio 오실레이터 880Hz ~0.1초 조용한 확인음 (실패 시 무시)',
       'createOscillator' in beep_src and '880' in beep_src and '0.05' in beep_src and 'try{' in beep_src)
-check('paintEar — 원터치 체크박스 상태·라벨·안내 7개 국어 갱신',
-      "v221SetTx('v222OneTouchLab', v215T('v222OneTouch'))" in html
-      and "v221SetTx('v222OneTouchHint', v215T('v222OneTouchHint'))" in html)
-check('v222Wire — v222OneTouchChk change 연결', "on('v222OneTouchChk', 'change', v222OneTouchChange)" in html)
+check('paintEar — v263 원터치 체크박스가 없어져 라벨·안내 갱신 제거 · change 연결도 제거', 
+      "v221SetTx('v222OneTouchLab'" not in html and "v221SetTx('v222OneTouchHint'" not in html
+      and "on('v222OneTouchChk', 'change', v222OneTouchChange)" not in html)
 
 # Android — EarphoneForegroundService MediaSession
 check('EarphoneForegroundService.kt — MediaSession + PlaybackState.STATE_PLAYING + setActive(true) · onDestroy → setActive(false)+release()',
@@ -533,8 +528,8 @@ __out.repeatOn = J22.bgm.repeatOn();
 JSON.stringify(__out);
 ''')
 check('quickjs: 초기 — 🎧 이어폰(짧은 라벨) · 원터치 기본 ON · 내 음악 0곡/바 숨김 · 📂 내 음악 열기 · 덕킹 0.06 · 60000ms',
-      d0.get('has') is True and d0.get('earTx') == '🎧 이어폰 모드' and d0.get('oneChk') is True and d0.get('oneOn') is True
-      and d0.get('oneLab') == '👆 이어폰 원터치로 순서 바꾸기' and d0.get('bgmIdx') == 0
+      d0.get('has') is True and d0.get('earTx') == '🎧 핸즈프리 모드' and d0.get('oneChk') is True and d0.get('oneOn') is True
+      and d0.get('oneLab') == '' and d0.get('bgmIdx') == 0
       and abs(d0.get('bgmVol', 0) - 0.45) < 1e-9 and d0.get('bgmPlaying') is False and d0.get('barHidden') is True
       and abs(d0.get('duckPct', 0) - 0.06) < 1e-9 and d0.get('holdMs') == 60000
       and d0.get('count') == 0 and d0.get('list') == [] and d0.get('now') == '📂 음악을 불러와 주세요'
@@ -575,9 +570,9 @@ check('quickjs: 원터치 — 이어폰 OFF 면 false · 이어폰 ON 이면 차
       and (d1.get('toast') or '').startswith('🔄 순서 바꿈: ') and 'English' in (d1.get('toast') or '') and '한국어' in (d1.get('toast') or '')
       and d1.get('vib') == [45] and d1.get('beep') == 2
       and d1.get('on2') is True and d1.get('pair2') == ['ko', 'en'], str(d1)[:400])
-check('quickjs: 원터치 토글 OFF — 설정 저장(0) · swapTurn false · 차례 유지 · 다시 ON 복원',
-      d1.get('setOff') is False and d1.get('oneOff') is False and d1.get('swOff') is False
-      and d1.get('pair3') == ['ko', 'en'] and d1.get('oneBack') is True)
+check('quickjs: v263 원터치 항상 켜짐 — setOneTouch(false) 저장값 무시 · oneTouchOn true · 차례 반전 유지',
+      d1.get('setOff') is False and d1.get('oneOff') is True and d1.get('swOff') is True
+      and d1.get('pair3') == ['en', 'ko'] and d1.get('oneBack') is True)
 
 # ---- ⑥-3 내 음악 플레이어 (v226) — 📂 음악 불러오기 · 여러 곡 · ▶️/⏸️ · ⏮️/⏭️ · 🔁 · 볼륨 · 닫기 ----
 d2 = J(r"""
@@ -698,7 +693,7 @@ d4 = J(r"""
 __out = {};
 uiLang = 'en';
 window.jb221.applyLang(); window.jb221.paintEar(); window.jb222.bgm.paint();
-__out.labels = [__els['v221EarBtn'].textContent, __els['v222OneTouchLab'].textContent, __els['v222OneTouchHint'].textContent,
+__out.labels = [__els['v221EarBtn'].textContent,
   __els['v222BgmBtn'].title, __els['v222BgmPlayBtn'].title,
   window.jb215.t('v222ReadOn'), window.jb215.t('v222ReadOff'), window.jb215.t('v222BgmOpen'),
   window.jb215.t('v222BgmEmpty'), window.jb215.t('v222BgmRepeat'), window.jb215.t('v222BgmPrev'), window.jb215.t('v222BgmNext'),
@@ -713,8 +708,8 @@ JSON.stringify(__out);
 all4 = [x for x in (d4.get('labels') or []) if isinstance(x, str)] + [d4.get('openTx') or '', d4.get('nowTx') or '']
 check('quickjs: 영어 UI — 🎧 Earphone · one-touch · 내 음악 라벨 모두 영어(한글 0건) · 한국어 복원',
       all(x.strip() for x in all4) and not any(HANGUL.search(x) for x in all4)
-      and (d4.get('labels') or [''])[0] == '🎧 Earphone mode' and d4.get('labels', ['', '', '', '', '', '', '', '', '', '', '', '', ''])[5] == '🔊 Read aloud'
-      and d4.get('openTx') == '📂 Open my music' and d4.get('koEar') == '🎧 이어폰 모드'
+      and (d4.get('labels') or [''])[0] == '🎧 Hands-free mode' and d4.get('labels', ['', '', '', '', '', '', '', '', '', '', ''])[3] == '🔊 Read aloud'
+      and d4.get('openTx') == '📂 Open my music' and d4.get('koEar') == '🎧 핸즈프리 모드'
       and d4.get('koOpenTx') == '📂 내 음악 열기', str([x[:18] for x in all4[:5]]))
 
 # ======================================================================
