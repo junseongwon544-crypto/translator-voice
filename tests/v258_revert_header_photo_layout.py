@@ -128,20 +128,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.72 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.73 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 272', vc is not None and int(vc.group(1)) == 272, vc.group(1) if vc else '')
-check('gradle versionName 1.0.72', vn is not None and vn.group(1) == '1.0.72', vn.group(1) if vn else '')
-check('푸터 1.0.72', '<div class="footver">June bee Version 1.0.72</div>' in html)
-check('여행비서 버전 표기 1.0.72', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.72<', html) is not None)
-check('appVersion 7개 국어 = 1.0.72 · 1.0.72 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.72'[^}]*es:'June bee Version 1\.0\.72'\}", html) is not None
-      and html.count('1.0.72') == 9, str(html.count('1.0.72')))
+check('gradle versionCode 273', vc is not None and int(vc.group(1)) == 273, vc.group(1) if vc else '')
+check('gradle versionName 1.0.73', vn is not None and vn.group(1) == '1.0.73', vn.group(1) if vn else '')
+check('푸터 1.0.73', '<div class="footver">June bee Version 1.0.73</div>' in html)
+check('여행비서 버전 표기 1.0.73', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.73<', html) is not None)
+check('appVersion 7개 국어 = 1.0.73 · 1.0.73 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.73'[^}]*es:'June bee Version 1\.0\.73'\}", html) is not None
+      and html.count('1.0.73') == 9, str(html.count('1.0.73')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v272 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v273 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -266,13 +266,13 @@ check('v215HoldAttach — kind \'setfan\' → v215FanOpen(el, \'setBtn\') · v21
       "} else if(kind === 'setfan'){" in html and "v215FanOpen(el, 'setBtn');" in html
       and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html)
 check('⚙️ 설정 더보기 그리드에 원클릭 3버튼 — #v258SetOffline 📥 오프라인팩 · #v258SetMap 🗺️ 지도 · #v258SetTheme 🌙 다크 모드 (#setModal 안 · #v234SetLangLabel 뒤) · v258SetRun 이 설정 창을 닫고 대신 누른다',
-      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크 모드</button>'])
-      and html.find('id="v234SetLangLabel"') < html.find('id="v258SetOffline"') < html.find('id="v258SetMap"') < html.find('id="v258SetTheme"')
+      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크</button>'])
+      and html.find('id="setModal"') < html.find('id="v273SetTaxi"') < html.find('id="v258SetMap"') < html.find('id="v258SetTheme"') < html.find('id="v234SetLangLabel"') < html.find('id="v258SetOffline"')
       and html.find('id="setModal"') < html.find('id="v258SetOffline"') < html.find('id="setCloseBtn"')
       and "function v258SetRun(id){" in html
       and "on('v258SetOffline', 'click', function(){ v258SetRun('proBtn'); });" in html
       and "on('v258SetMap', 'click', function(){ v258SetRun('mapToggleBtn'); });" in html
-      and "on('v258SetTheme', 'click', function(){ v258SetRun('themeBtn'); });" in html
+      and "on('v258SetTheme', 'click'" in html and "window.applyTheme('dark')" in html
       and "var sm = document.getElementById('setModal');\n      if(sm) sm.hidden = true;\n      clickId(id);" in html)
 fire = nocomment(func_src(html, 'aiSwipeFire'))
 check('왼→오른쪽 스와이프(메인) → aiSwipeOpenVoice() (→ openAiVoiceModal = 🎙️ AI 음성 대화 · AI 대화) · 오른쪽→왼쪽은 메인에서 아무것도 열지 않음 · 여행 비서 열기는 없앰',

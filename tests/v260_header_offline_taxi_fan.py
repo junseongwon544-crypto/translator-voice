@@ -122,20 +122,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.72 9군데 · v260 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.73 9군데 · v260 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 272', vc is not None and int(vc.group(1)) == 272, vc.group(1) if vc else '')
-check('gradle versionName 1.0.72', vn is not None and vn.group(1) == '1.0.72', vn.group(1) if vn else '')
-check('푸터 1.0.72', '<div class="footver">June bee Version 1.0.72</div>' in html)
-check('여행비서 버전 표기 1.0.72', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.72<', html) is not None)
-check('appVersion 7개 국어 = 1.0.72 · 1.0.72 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.72'[^}]*es:'June bee Version 1\.0\.72'\}", html) is not None
-      and html.count('1.0.72') == 9, str(html.count('1.0.72')))
+check('gradle versionCode 273', vc is not None and int(vc.group(1)) == 273, vc.group(1) if vc else '')
+check('gradle versionName 1.0.73', vn is not None and vn.group(1) == '1.0.73', vn.group(1) if vn else '')
+check('푸터 1.0.73', '<div class="footver">June bee Version 1.0.73</div>' in html)
+check('여행비서 버전 표기 1.0.73', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.73<', html) is not None)
+check('appVersion 7개 국어 = 1.0.73 · 1.0.73 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.73'[^}]*es:'June bee Version 1\.0\.73'\}", html) is not None
+      and html.count('1.0.73') == 9, str(html.count('1.0.73')))
 check('v260 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v259 카드보다 앞)',
       html.count('✨ June bee v260 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v272 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v273 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 '))
 cards = re.findall(r'✨ June bee v260 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v260 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -173,7 +173,7 @@ check('CSS — .brandline > .v256hicon 작은 아이콘 스타일(26px · 400px 
       and '.brandline > #v240TrProLink{margin-left:auto}' in html
       and '.brandline > #topTaxiBtn{margin-left:auto}' not in html)
 check('🚕 택시 버튼 헤더에서 제거 — #topTaxiBtn 없음 · 🚕 택시 버튼 마크업 없음 · 🚕 택시 PRO 배지도 없음',
-      'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in html
+      'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in brand
       and 'id="topTaxiBtn"' not in topacts and '#topTaxiBtn::after' not in html)
 check('헤더 유지 — 💎 Pro(#v240TrProLink 「💎 Pro」) · 🐝 PRO(#v178FloatBtn · #v234TopPro) · ⚙️ 설정(#setBtn) · .topacts 숨김(.topacts{display:none!important}) · 숨긴 .topacts 에 🗺️ 지도(#mapToggleBtn) · 🌙 다크(#themeBtn)',
       'id="v240TrProLink"' in brand and '>💎 Pro</button>' in brand
@@ -216,11 +216,11 @@ check('v215Run — 🚕 택시(taxi)는 taxiOpen(\'\') · 🗺️ 지도·🌙 �
 check('taxiOpen 함수는 그대로 있다 (부채꼴 🚕 택시가 부른다) · #taxiModal 마크업 유지',
       'function taxiOpen(' in html and 'id="taxiModal"' in html)
 check('⚙️ 설정 원클릭 버튼 그대로 — #v258SetOffline · #v258SetMap · #v258SetTheme (setModal 안) · v258SetRun 이 설정 창을 닫고 대신 누른다',
-      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크 모드</button>'])
+      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크</button>'])
       and "function v258SetRun(id){" in html
       and "on('v258SetOffline', 'click', function(){ v258SetRun('proBtn'); });" in html
       and "on('v258SetMap', 'click', function(){ v258SetRun('mapToggleBtn'); });" in html
-      and "on('v258SetTheme', 'click', function(){ v258SetRun('themeBtn'); });" in html
+      and "on('v258SetTheme', 'click'" in html and "window.applyTheme('dark')" in html
       and "var sm = document.getElementById('setModal');\n      if(sm) sm.hidden = true;\n      clickId(id);" in html)
 
 # ======================================================================
