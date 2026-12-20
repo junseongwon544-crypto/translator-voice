@@ -18,10 +18,13 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.pdf.PdfRenderer
@@ -196,6 +199,10 @@ class MainActivity : Activity() {
     //  · 「이 영상을 학습할까요?」 확인 팝업 → 확인 시 🎓 유튜브 학습 모달 자동 로드·재생
     private var pendingSharedUrl = ""       // 아직 페이지에 넘기지 못한 공유 링크
     private var sharedUrlSent = 0           // 늦게 도착한 예전 요청을 버리기 위한 번호
+
+    // ---- v280 🆘 SOS 홈 화면 바로가기 — junebee://sos?sos=1 또는 extra 로 열리면 SOS 창을 바로 연다 ----
+    private var pendingSosShortcut = false  // 아직 페이지에 넘기지 못한 SOS 바로가기 요청
+    private var sosShortcutSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
 
     // ---- v185: 📸 위젯 미니 팝업 '카메라 번역' ----
     //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
@@ -769,6 +776,10 @@ class MainActivity : Activity() {
         const val TTS_BOOST_MB = 1000
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
+        // v280 🆘 SOS 홈 화면 바로가기 — ShortcutManager.requestPinShortcut (Android 8.0+) · junebee://sos?sos=1 딥링크
+        const val EXTRA_SOS_SHORTCUT = "jb_sos_shortcut"
+        const val SOS_SHORTCUT_ID = "jb280_sos_shortcut"
+        const val SOS_SHORTCUT_URI = "junebee://sos?sos=1"
         const val MAX_BRIDGE_REPAIRS = 2    // v128: 한 화면에서 다리를 다시 붙이는 최대 횟수
         // v128: 페이지가 보는 다리가 진짜 살아 있는지 (bridge + page 쪽 표시까지) 한 번에 확인
         // v129: 거기에 더해 화면 쪽 부트(2번 스크립트)가 끝까지 실행됐는지(window.__bootDone)까지
@@ -936,6 +947,8 @@ class MainActivity : Activity() {
         widgetAirportFromIntent(intent)
         // v223: 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 공유로 열렸으면 링크를 받아 둔다
         sharedUrlFromIntent(intent)
+        // v280: 🆘 SOS 홈 화면 바로가기·딥링크 — 앱이 열리자마자 SOS 창을 띄운다
+        sosShortcutFromIntent(intent)
 
         // v194: WebView 를 바탕 틀(rootFrame)에 담는다 — 여백은 이 틀에 주고, WebView 는 틀 안쪽으로 줄어든다.
         //   (예전처럼 WebView 에 padding 을 주면 CSS position:fixed; height:100dvh 인 창들이 padding 을 무시해
@@ -1054,6 +1067,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverWidgetPageAction() }, 650)
                 // v223: 공유 인텐트로 받은 🎓 유튜브 링크
                 ui.postDelayed({ deliverSharedUrl() }, 650)
+                // v280: 🆘 SOS 홈 화면 바로가기·딥링크
+                ui.postDelayed({ deliverSosShortcut() }, 600)
                 // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
                 ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
             }
@@ -1288,7 +1303,8 @@ class MainActivity : Activity() {
         val startedAt = System.currentTimeMillis()
         fun tick() {
             if (ttsReady || System.currentTimeMillis() - startedAt > 1500) {
-                webView.loadUrl(PAGE_URL)
+                // v280: SOS 바로가기로 열렸으면 ?sos=1 을 붙여 페이지에서도 바로 SOS 창을 연다
+                webView.loadUrl(if (pendingSosShortcut) PAGE_URL + "?sos=1" else PAGE_URL)
                 return
             }
             ui.postDelayed({ tick() }, 100)
@@ -1563,6 +1579,7 @@ class MainActivity : Activity() {
         widgetMicFromIntent(intent)
         widgetAirportFromIntent(intent)
         sharedUrlFromIntent(intent)
+        sosShortcutFromIntent(intent)
     }
 
     // =====================================================================
@@ -1730,6 +1747,47 @@ class MainActivity : Activity() {
             }
         } catch (t: Throwable) {
             Log.w(TAG, "v223 공유 링크 전달 실패: ${t.message}")
+        }
+    }
+
+    // =====================================================================
+    //  v280 🆘 SOS 홈 화면 바로가기 — junebee://sos?sos=1 · extra · ShortcutManager.requestPinShortcut
+    // =====================================================================
+
+    /** 홈 화면 SOS 바로가기·딥링크로 열렸는지 확인해 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun sosShortcutFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val hit = try {
+            val d = intent.data
+            (d != null && d.getQueryParameter("sos") == "1") ||
+                intent.getBooleanExtra(EXTRA_SOS_SHORTCUT, false) ||
+                intent.getStringExtra("sos") == "1"
+        } catch (e: Exception) { false }
+        if (!hit) return
+        pendingSosShortcut = true
+        try { intent.removeExtra(EXTRA_SOS_SHORTCUT); intent.removeExtra("sos") } catch (e: Exception) { }
+        Log.i(TAG, "v280 SOS 바로가기 열림 (pageLoaded=$pageLoaded)")
+        if (pageLoaded) deliverSosShortcut()
+    }
+
+    /** 페이지 부팅 뒤 window.jb280OpenSosFromShortcut() 을 부른다 (응답 없으면 0.7초 뒤 한 번 더) */
+    private fun deliverSosShortcut() {
+        if (!pendingSosShortcut) return
+        val token = ++sosShortcutSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb280OpenSosFromShortcut === 'function'){ return window.jb280OpenSosFromShortcut() ? 'ok' : 'no'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != sosShortcutSent) return@evaluateJavascript
+                Log.i(TAG, "v280 SOS 바로가기 전달: $r")
+                if (r != null && r.contains("ok")) {
+                    pendingSosShortcut = false
+                } else if (pendingSosShortcut) {
+                    ui.postDelayed({ deliverSosShortcut() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v280 SOS 바로가기 전달 실패: ${t.message}")
         }
     }
 
@@ -3054,6 +3112,37 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): Int = 4
+
+        /**
+         * v280 📌 홈 화면 SOS 바로가기 추가 — Android 8.0+ ShortcutManager.requestPinShortcut.
+         *   바로가기를 누르면 junebee://sos?sos=1 로 MainActivity 가 열려 SOS 모달이 바로 뜬다.
+         *   반환: "ok" | "unsupported" | "failed"
+         */
+        @JavascriptInterface
+        fun pinSosShortcut(): String {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "unsupported"
+            return try {
+                val mgr = getSystemService(ShortcutManager::class.java) ?: return "unsupported"
+                if (!mgr.isRequestPinShortcutSupported) return "unsupported"
+                val intent = Intent(this@MainActivity, MainActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    data = Uri.parse(SOS_SHORTCUT_URI)
+                    putExtra(EXTRA_SOS_SHORTCUT, true)
+                    putExtra("sos", "1")
+                    addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
+                val info = ShortcutInfo.Builder(this@MainActivity, SOS_SHORTCUT_ID)
+                    .setShortLabel("🆘 SOS")
+                    .setLongLabel("🆘 June bee SOS")
+                    .setIcon(Icon.createWithResource(this@MainActivity, R.mipmap.ic_launcher))
+                    .setIntent(intent)
+                    .build()
+                if (mgr.requestPinShortcut(info, null)) "ok" else "failed"
+            } catch (t: Throwable) {
+                Log.w(TAG, "v280 SOS 바로가기 실패: ${t.message}")
+                "failed"
+            }
+        }
 
         /**
          * v234 ⚡ 즉각 진동 — 수동 마이크 버튼(위 #micBtn · 아래 #micBtn2)의 pointerdown 0ms 순간에

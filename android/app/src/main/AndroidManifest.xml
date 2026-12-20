@@ -137,6 +137,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- v280 🆘 SOS 홈 화면 바로가기 · 딥링크 — junebee://sos?sos=1 로 열리면 SOS 창을 바로 띄운다 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="junebee" android:host="sos" />
+            </intent-filter>
         </activity>
 
         <!-- 페이지의 <input type="file" capture> 촬영 사진을 카메라 앱과 주고받기 위한 통로 -->

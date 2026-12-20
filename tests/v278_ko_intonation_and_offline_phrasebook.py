@@ -10,7 +10,7 @@
        웹 AudioContext PCM(v278WebPitchStart/Read) · 앱 PitchTail.kt(AudioRecord/Whisper/Deepgram → srPitch 이벤트)
   ② 오프라인(ML Kit) 번역 전 문장 자동 다듬기 — 얼마에여→얼마예요? · 화장실 어디→화장실이 어디예요? · 안맵게→안 맵게 해 주세요. …
   ③ 여행 필수 구어체 로컬 사전 — 한국어 152문장 × en/ja/zh/th/vi/es 즉시 매칭(0.01초) · 사전에 없으면 다듬기·? 보정 후 ML Kit/온라인
-  ④ 버전 278 / 1.0.79 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
+  ④ 버전 278 / 1.0.80 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
 
   python3 tests/v278_ko_intonation_and_offline_phrasebook.py
 """
@@ -70,22 +70,22 @@ def find_lt(html):
     return html.find('✨ June bee v278 업데이트')
 
 
-print('[① 버전 278 / 1.0.79 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.80 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 279 · versionName 1.0.79', vc is not None and int(vc.group(1)) == 279 and vn is not None and vn.group(1) == '1.0.79',
+check('gradle versionCode 280 · versionName 1.0.80', vc is not None and int(vc.group(1)) == 280 and vn is not None and vn.group(1) == '1.0.80',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.79 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.79') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '79'" in html and "var V265_VERSION = '1.0.' + '79', V265_VERSION_CODE = 279;" in html,
-      str(html.count('1.0.79')))
+check('1.0.80 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.80') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '80'" in html and "var V265_VERSION = '1.0.' + '80', V265_VERSION_CODE = 280;" in html,
+      str(html.count('1.0.80')))
 cards = re.findall(r'✨ June bee v278 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v278 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 억양/12%/?/얼마에여/안 맵게 해 주세요/152/6개 언어/0.01초',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['억양', '12%', '?', '얼마에여', '안 맵게 해 주세요', '152', '6개 언어', '0.01초']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v279 업데이트" % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v279 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v280 업데이트" % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v280 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')
       < html.find('✨ June bee v275 '))
@@ -450,8 +450,8 @@ try:
 except Exception as exc:  # noqa: BLE001
     q3 = {}
     print('  quickjs(v278 phrasebook) 오류:', str(exc)[:400])
-check('사전 120~200문장 (152문장) · 모든 문장 6개 언어 비어 있지 않음 · 비한국어 번역에 한글 0건 · 9개 분류(식당·알레르기·가격·결제·길·시설·숙소·긴급·기본)',
-      q3.get('cnt') == 152 and q3.get('badLang') == 0 and q3.get('hangulTarget') == 0 and q3.get('badKo') == 0
+check('사전 120~200문장 (v280 보강 후 161문장) · 모든 문장 6개 언어 비어 있지 않음 · 비한국어 번역에 한글 0건 · 9개 분류(식당·알레르기·가격·결제·길·시설·숙소·긴급·기본)',
+      q3.get('cnt') == 161 and q3.get('badLang') == 0 and q3.get('hangulTarget') == 0 and q3.get('badKo') == 0
       and len(q3.get('cats', {})) >= 9 and all(v >= 10 for v in (q3.get('cats') or {}).values()),
       str({k: q3.get(k) for k in ['cnt', 'badLang', 'hangulTarget', 'badKo']}) + ' ' + str(q3.get('cats')))
 check('사전 등록 문장 전부 — v278PhraseLookup(e.ko, ko, 각 언어) == 사전 값 (키 중복·정규화 충돌 없음)',
@@ -459,14 +459,14 @@ check('사전 등록 문장 전부 — v278PhraseLookup(e.ko, ko, 각 언어) ==
 check('구어체 말투도 즉시 매칭 — 얼마에여→How much is it? · 이거 얼마예요?→これはいくらですか？ · 화장실 어디→중국어 · 계산이여→La cuenta, por favor · 카드 되여→태국어',
       q3.get('a1') == 'How much is it?' and q3.get('a2') == 'これはいくらですか？'
       and q3.get('a3') == '洗手间在哪里？' and q3.get('a4') == 'La cuenta, por favor'
-      and q3.get('a5') == 'ใช้บัตรเครดิตได้ไหมครับ/คะ',
+      and q3.get('a5') == 'ใช้บัตรเครดิตได้ไหมครับ',
       str([q3.get(k) for k in ['a1', 'a2', 'a3', 'a4', 'a5']]))
 check('안맵게→베트남어 · 깎아줘요→할인 · 물 좀→영어 · 이거 뭐에여→What is this? · 도와주세요→助けてください',
-      q3.get('a6') == 'Xin đừng làm cay' and q3.get('a7') == 'Can you give me a discount?'
+      q3.get('a6') == 'Không cay nhé' and q3.get('a7') == 'Can you give me a discount?'
       and q3.get('a8') == 'Some water, please' and q3.get('a9') == 'What is this?' and q3.get('a10') == '助けてください',
       str([q3.get(k) for k in ['a6', 'a7', 'a8', 'a9', 'a10']]))
 check('분류별 대표 6개 언어 — 물 좀 주세요→태국어 · 땅콩 빼 주세요→베트남어 · 조금 깎아 주세요→스페인어 · 공항으로 가 주세요→중국어 · 체크인하고 싶어요→영어 · 여권을 잃어버렸어요→일본어',
-      q3.get('c1') == 'ขอน้ำหน่อยครับ/ค่ะ' and q3.get('c2') == 'Xin đừng cho đậu phộng' and q3.get('c3') == '¿Me lo puede dejar más barato?'
+      q3.get('c1') == 'ขอน้ำหน่อยครับ' and q3.get('c2') == 'Xin đừng cho đậu phộng' and q3.get('c3') == '¿Me lo puede dejar más barato?'
       and q3.get('c4') == '请去机场' and q3.get('c5') == "I'd like to check in" and q3.get('c6') == 'パスポートをなくしました',
       str([q3.get(k) for k in ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']]))
 check('사전에 없는 문장은 빈값(→ ML Kit/온라인으로) · 한국어→한국어·비한국어 출발·지원 밖 언어(de)·빈 문장 모두 빈값',
