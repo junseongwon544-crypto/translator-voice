@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 270', vc is not None and int(vc.group(1)) == 270, vc.group(1) if vc else '')
-check('gradle versionName 1.0.70', vn is not None and vn.group(1) == '1.0.70', vn.group(1) if vn else '')
-check('푸터 1.0.70', '<div class="footver">June bee Version 1.0.70</div>' in html)
-check('여행비서 버전 표기 1.0.70', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.70<', html) is not None)
-check('appVersion 7개 국어 = 1.0.70 · 1.0.70 정확히 9군데',
-      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.70[^}]*\}", html)) >= 1
-      and html.count('1.0.70') == 9)
+check('gradle versionCode 271', vc is not None and int(vc.group(1)) == 271, vc.group(1) if vc else '')
+check('gradle versionName 1.0.71', vn is not None and vn.group(1) == '1.0.71', vn.group(1) if vn else '')
+check('푸터 1.0.71', '<div class="footver">June bee Version 1.0.71</div>' in html)
+check('여행비서 버전 표기 1.0.71', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.71<', html) is not None)
+check('appVersion 7개 국어 = 1.0.71 · 1.0.71 정확히 9군데',
+      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.71[^}]*\}", html)) >= 1
+      and html.count('1.0.71') == 9)
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
