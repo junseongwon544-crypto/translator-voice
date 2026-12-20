@@ -478,7 +478,7 @@ aiVoiceTogglePause();
 R.pause_state = aiVoiceState === 'paused' && aiVoicePaused === true;
 R.pause_stop = __calls.stopSpeak >= 1;
 R.pause_noai = aiVoiceHandleUserSpeech('또 말 걸기') === false && __calls.aiCount === 1;
-R.pause_label = __els['aiVoicePauseBtn'].textContent === AI_VOICE_I18N.ko.resume;
+R.pause_label = (__els['aiVoicePauseBtn'].textContent === '▶' || __els['aiVoicePauseBtn'].title === AI_VOICE_I18N.ko.resume);
 aiVoiceTogglePause();
 R.resume_active = aiVoiceActive === true && aiVoicePaused === false;
 // ⑧ 닫기 — 인식·읽기를 멈추고 aiVoiceActive=false, 원래 자동모드 복구
@@ -584,12 +584,13 @@ vok('fail_stop', 'fail_state', '실패하면 한 번 멈추고 안내')
 # =====================================================================
 # ③ HTML · 파일 · 버전
 # =====================================================================
-for el_id in ['aiVoiceModal', 'aiVoiceStat', 'aiVoiceLog', 'aiVoiceMic', 'aiVoiceHint',
-              'aiVoicePauseBtn', 'aiVoiceCloseBtn', 'aiVoiceCloseBtn2', 'aiVoiceTitle']:
+for el_id in ['aiVoiceModal', 'aiVoiceMic', 'aiVoiceMicIcon', 'aiVoicePauseBtn', 'aiVoiceCloseBtn', 'aiVoiceTitle']:
     check('html_' + el_id, ('id="%s"' % el_id) in html, '#%s' % el_id)
+check('html_v265_simplified', all(('id="%s"' % x) not in html for x in ['aiVoiceStat', 'aiVoiceLog', 'aiVoiceHint', 'aiVoiceCloseBtn2']),
+      'v265: 위·아래 안내문/버튼 줄 제거 · 가운데 큰 마이크 아이콘만')
 check('html_hidden_default', re.search(r'<div class="promodal" id="aiVoiceModal" hidden>', html) is not None,
       '처음에는 닫혀 있다')
-check('html_pause_label', '⏸️ 일시정지' in html and '✕ 닫기' in html, '⏸️ 일시정지 / ✕ 닫기')
+check('html_pause_label', 'id="aiVoicePauseBtn" aria-label="⏸️ 일시정지"' in html and '✕ 닫기' in html, 'v265: ⏸ 버튼은 아이콘 안 (aria-label ⏸️ 일시정지)')
 check('html_pause_toggle', "id=\"aiVoicePauseBtn\"" in html and "aiVoicePauseBtn').addEventListener" in html,
       '일시정지/계속 버튼 배선')
 check('css_mic', '.aivoicemic' in html and '@keyframes aivpulse' in html, '가운데 🎙️ 원형 표시')
@@ -609,8 +610,8 @@ for i, b in enumerate(blocks):
 check('esprima', syntax_ok, 'script %d개' % len(blocks))
 
 gradle = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('ver_code', 'versionCode = 184' in gradle, 'versionCode 138')
-check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.3.8')
+check('ver_code', 'versionCode = 265' in gradle, 'versionCode 265')
+check('ver_name', 'versionName = "1.0.65"' in gradle, 'versionName 1.0.65')
 
 if os.path.exists(ASSETS):
     h1 = hashlib.sha256(open(path, 'rb').read()).hexdigest()

@@ -149,19 +149,19 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64 · 1.0.64 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None
-      and html.count('1.0.64') == 9, str(html.count('1.0.64')))
-check('버전 폴백 1.0.64', html.count('1.0.62') == 0 and "ver = '1.0.' + '64'" in html)
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65 · 1.0.65 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.65'[^}]*es:'June bee Version 1\.0\.65'\}", html) is not None
+      and html.count('1.0.65') == 9, str(html.count('1.0.65')))
+check('버전 폴백 1.0.65', html.count('1.0.62') == 0 and "ver = '1.0.' + '65'" in html)
 cards = re.findall(r'✨ June bee v263 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v263 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 각 언어 맨 위 · v263 카드 다음 자리 · v263 카드 7개 국어 유지', html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v264 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v265 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v263 공지 한국어 — 핸즈프리 모드 · 일반모드/주머니 모드 · 펼치기 · 그레이/파형 · 스와이프 AI 대화 · 구글 지도 언어 · 권한 · 도슨트/웹 번역/택스 리펀드',
       all(k in ko_card for k in ['핸즈프리 모드', '일반모드', '주머니 모드', '펼치기', '그레이', '파형', 'AI 대화', '구글 지도', '권한', 'AI 도슨트', '웹 번역', '택스 리펀드']), ko_card[:80])
@@ -219,10 +219,11 @@ check('배터리 아코디언 JS — v263BattToggle · v263PaintBatt · v263Batt
 check('긴 가로 구분선 — #v263EarDivider 가 배터리 박스 바로 아래 · #v263EarMoreBtn 앞',
       'id="v263EarDivider"' in sheet and sheet.find('id="v243BattBox"') < sheet.find('id="v263EarDivider"') < sheet.find('id="v263EarMoreBtn"')
       and '#v263EarDivider{' in html and 'height:2px' in cut('#v263EarDivider{', '}', html))
-check('아래 구역 디폴트 접힘 — #v263EarMore hidden · 안에 출력 방식 ~ 체크 2개 · #v263EarMoreBtn 「펼치기 ▾」 · v263EarMoreToggle',
+check('아래 구역 디폴트 접힘 — v265: 출력 방식 제목·두 버튼은 항상 보이고 체크 2개만 #v263EarMore hidden · #v263EarMoreBtn 「펼치기 ▾」 · v263EarMoreToggle',
       re.search(r'<div id="v263EarMore" hidden>', sheet) is not None
       and 'id="v263EarMoreBtn" aria-expanded="false" aria-controls="v263EarMore">펼치기 ▾<' in sheet
-      and sheet.find('id="v263EarMore"') < sheet.find('id="v221EarOutLabel"') < sheet.find('id="v221EarOutBoth"') < sheet.find('id="v230EarCueChk"') < sheet.find('id="v251DirLockChk"')
+      and sheet.find('id="v221EarOutLabel"') < sheet.find('id="v221EarOutBoth"') < sheet.find('id="v263EarMoreBtn"') < sheet.find('id="v263EarMore"')
+      and sheet.find('id="v263EarMore"') < sheet.find('id="v230EarCueChk"') < sheet.find('id="v251DirLockChk"')
       and sheet.find('id="v251DirLockHint"') > sheet.find('id="v263EarMore"')
       and 'function v263EarMoreToggle(){' in html and "on('v263EarMoreBtn', 'click', v263EarMoreToggle);" in html
       and 'v263EarMoreOpen = false' in html and '#v263EarMore[hidden]{display:none!important}' in html)
@@ -240,9 +241,10 @@ check('v221PaintEar — 삭제된 체크 라벨/힌트 갱신 제거 · 펼치�
 check('시트 열 때 아코디언 초기화 — v263MicOpen=\'\' · v263EarMoreOpen=false · v263BattOpen=false · v243SyncNativeBtOnly(true)',
       "try{ v263MicOpen = ''; v263EarMoreOpen = false; v263BattOpen = false; }catch(e263r){}" in func_src(html, 'v221EarSheetOpen')
       and 'try{ v243SyncNativeBtOnly(true); }catch(eB243o){}' in func_src(html, 'v221EarSheetOpen'))
-check('시트 순서 — mic box → 배터리 → 구분선 → 펼치기 → (접힌 설정) → dB(#v242MicLevel) → 닫기(#v221EarCloseBtn)',
+check('시트 순서 — v265: mic box → 배터리 → 구분선 → 출력 방식(제목·버튼) → 펼치기 버튼 → (접힌 체크 2개) · dB 줄·✕ 닫기 제거',
       card.find('id="v256MicModeBox"') < card.find('id="v243BattBox"') < card.find('id="v263EarDivider"')
-      < card.find('id="v263EarMoreBtn"') < card.find('id="v263EarMore"') < card.find('id="v242MicLevel"') < card.find('id="v221EarCloseBtn"'))
+      < card.find('id="v221EarOutLabel"') < card.find('id="v221EarOutBoth"') < card.find('id="v263EarMoreBtn"') < card.find('id="v263EarMore"')
+      and 'id="v242MicLevel"' not in card and 'id="v221EarCloseBtn"' not in card)
 check('삭제한 i18n 키 없음 (v221EarNoise · NoiseHint · Monitor · MonitorHint · v222OneTouch · OneTouchHint · v243BtOnly · Hint · OnToast · OffToast · v256MicModeHead · Hint · v256MicNowPhone · NowPocket)',
       all(i18n_row(k) is None for k in ['v221EarNoise', 'v221EarNoiseHint', 'v221EarMonitor', 'v221EarMonitorHint', 'v222OneTouch', 'v222OneTouchHint',
                                          'v243BtOnly', 'v243BtOnlyHint', 'v243BtOnlyOnToast', 'v243BtOnlyOffToast', 'v256MicModeHead', 'v256MicModeHint',
@@ -503,10 +505,13 @@ check('Native 래퍼 — requestBatteryExemption · hasBtPermission · requestBt
 flow = func_src(html, 'v263EarPermFlow')
 steps = func_src(html, 'v263EarPermSteps')
 runf = func_src(html, 'v263EarPermRun')
-check('JS — v263EarPermFlow 를 v221EarStart · v239SetBtMic(on=true) 에서 부른다 · localStorage jb263_ear_perm_v1 (설치 당 1회)',
+check('JS — v265: v263EarPermFlow 를 v221EarStart · v239SetBtMic(on=true) 에서 부른다 · 설치 당 1회 잠금 제거(매번 실제 상태 확인) · 세션 안 중복 방지',
       "var V263_LS_EAR_PERM = 'jb263_ear_perm_v1';" in html and 'v263EarPermFlow();' in func_src(html, 'v221EarStart')
       and 'if(on){ try{ v263EarPermFlow(); }catch(ePermP){} }' in func_src(html, 'v239SetBtMic')
-      and 'if(v263EarPermDone()) return false;' in flow and 'window.jb263EarPermFlow = v263EarPermFlow;' in html)
+      and 'function v263EarPermDone(){ return false; }' in html and 'if(v263EarPermDone()) return false;' not in flow
+      and 'if(v263EarPermBusy) return false;' in flow and 'v263EarPermLastAt' in flow
+      and 'v221LsSet(V263_LS_EAR_PERM' not in func_src(html, 'v263EarPermFinish')
+      and 'window.jb263EarPermFlow = v263EarPermFlow;' in html)
 check('순서 — ① battery(절전 제외) → ② bt(근처 기기) → ③ mic — 단계별 need() 로 이미 허용된 것은 건너뛴다 · 500ms 폴링 · 16~36회 시간제한',
       steps.find("key:'battery'") >= 0 and steps.find("key:'bt'") > steps.find("key:'battery'") and steps.find("key:'mic'") > steps.find("key:'bt'")
       and 'AND.isIgnoringBatteryOptimizations' in steps and 'AND.requestBatteryExemption' in steps
@@ -529,7 +534,7 @@ var AND = {
   hasMicPermission:function(){ return __mic; },
   requestMicPermission:function(){ __calls.push('mic'); return true; }
 };
-var V263_LS_EAR_PERM = 'jb263_ear_perm_v1', v263EarPermBusy = false;
+var V263_LS_EAR_PERM = 'jb263_ear_perm_v1', v263EarPermBusy = false, v263EarPermLastAt = 0;
 function setInterval(){ return 1; } function clearInterval(){}
 """ + '\n'.join(re.sub(r'function\s+' + re.escape(fn) + r'\s*\(', 'function ' + fn + '(', func_src(html, fn), count=1)
               for fn in ['v263EarPermDone', 'v263EarPermSteps', 'v263EarPermFinish', 'v263EarPermRun', 'v263EarPermFlow']) + r"""
@@ -541,9 +546,12 @@ __out.calls1 = __calls.slice();
 __out.done0 = v263EarPermDone();       /* 아직 폴링 끝나기 전 → false (타이머가 멈춰 있음) */
 __calls.length = 0;
 v263EarPermFinish();
-__out.done1 = v263EarPermDone();
-__out.flow2 = v263EarPermFlow();        /* 이미 완료 → false · 다시 묻지 않는다 */
+__out.done1 = v263EarPermDone();       /* v265: 항상 false — 매번 실제 상태로 다시 확인 */
+__out.flow2 = v263EarPermFlow();        /* 세션 안 800ms 중복 방지 → false */
 __out.calls2 = __calls.slice();
+v263EarPermLastAt = 0;                  /* 잠시 뒤 다시 켜면 */
+__out.flow3 = v263EarPermFlow();        /* 또 묻는다 (v265: 매번 확인) */
+__out.calls3 = __calls.slice();
 __bt = true; __mic = true; __batt = true;
 __out.needAll = v263EarPermSteps().map(function(s){ return s.need(); });
 JSON.stringify(__out);
@@ -557,9 +565,10 @@ except Exception as e:  # noqa: BLE001
     print('  (perm eval 실패: %s)' % str(e)[:200])
 check('quickjs: 단계 순서도 [battery, bt, mic] · 아무것도 허용 안 되면 셋 다 필요 · 허용되면 need=false',
       res_p.get('keys') == ['battery', 'bt', 'mic'] and res_p.get('need0') == [True, True, True] and res_p.get('needAll') == [False, False, False], str(res_p)[:200])
-check('quickjs: 처음 부르면 첫 단계(배터리 확인 창)만 띄운다 · 완료 표시 후에는 다시 묻지 않는다',
+check('quickjs: 처음 부르면 첫 단계(배터리 확인 창)만 띄운다 · v265: 1회 잠금 없음(다음에 또 물음) · 세션 안 중복 호출만 막는다',
       res_p.get('flow1') is True and res_p.get('calls1') == ['battery'] and res_p.get('done0') is False
-      and res_p.get('done1') is True and res_p.get('flow2') is False and res_p.get('calls2') == [], str(res_p)[:200])
+      and res_p.get('done1') is False and res_p.get('flow2') is False and res_p.get('calls2') == []
+      and res_p.get('flow3') is True and res_p.get('calls3') == ['battery'], str(res_p)[:260])
 
 # ======================================================================
 print('\n[⑧ G) 🪭 부채꼴 퀵 메뉴 — 🏛️ AI 도슨트 · 🌐 웹 번역 · 🧾 택스 리펀드]')

@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64 · 1.0.64 정확히 9군데',
-      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.64[^}]*\}", html)) >= 1
-      and html.count('1.0.64') == 9)
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65 · 1.0.65 정확히 9군데',
+      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.65[^}]*\}", html)) >= 1
+      and html.count('1.0.65') == 9)
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -143,10 +143,11 @@ print('\n[② 이어폰 설정 시트 UI — v256 🎙️ 듣는 방법 카드 �
 # ======================================================================
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163', html)
 card = cut('<div id="v221EarCard"', '<!-- ==== v163', html)
-check('#v221EarCard 안 — 맨 위 #v228EarSupportNote 바로 아래 #v256MicModeBox → #v243BattBox · #v221EarCloseBtn 이 맨 뒤',
+check('#v221EarCard 안 — 맨 위 #v228EarSupportNote 바로 아래 #v256MicModeBox → #v243BattBox → v265: 출력 방식(항상 보임) → 펼치기 · v242MicLevel·v221EarCloseBtn 제거',
       'id="v228EarSupportNote"' in card and 'id="v256MicModeBox"' in card
       and card.find('id="v228EarSupportNote"') < card.find('id="v256MicModeBox"') < card.find('id="v243BattBox"')
-      and card.find('id="v256MicModeBox"') < card.find('id="v242MicLevel"') < card.find('id="v221EarCloseBtn"'))
+      and card.find('id="v243BattBox"') < card.find('id="v221EarOutLabel"') < card.find('id="v263EarMoreBtn"') < card.find('id="v263EarMore"')
+      and 'id="v242MicLevel"' not in card and 'id="v221EarCloseBtn"' not in card)
 check('옛 프리셋 UI 없음 — #v239PresetBox · #v239BtnNormal · #v239BtnPocket · #v239BtnNoisy · #v239BtnAuto · #v239BtMicChk · #v237TuneBox · #v254ScoAgcChk',
       all(x not in html for x in ['id="v239PresetBox"', 'id="v239BtnNormal"', 'id="v239BtnPocket"', 'id="v239BtnNoisy"', 'id="v239BtnAuto"',
                                    'id="v239BtMicChk"', 'id="v237TuneBox"', 'id="v254ScoAgcChk"']))

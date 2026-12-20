@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64 · 1.0.64 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None
-      and html.count('1.0.64') == 9, str(html.count('1.0.64')))
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65 · 1.0.65 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.65'[^}]*es:'June bee Version 1\.0\.65'\}", html) is not None
+      and html.count('1.0.65') == 9, str(html.count('1.0.65')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v264 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v265 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -247,10 +247,9 @@ check('onScoSilent 유지 — scoBlockedUntil = now + SCO_FALLBACK_MS · release
 print('\n[④ index.html — 이어폰 설정 시트의 실시간 dB 표시 · i18n · quickjs 실동작]')
 # ======================================================================
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163', html)
-check('시트 HTML — v256 🎙️ 듣는 방법 카드(#v256MicPocket) 아래 #v242MicLevel (🎚️ 지금 마이크 소리)',
-      'id="v256MicPocket"' in sheet and 'id="v242MicLevel"' in sheet
-      and sheet.find('id="v256MicPocket"') < sheet.find('id="v242MicLevel"')
-      and '🎚️ 지금 마이크 소리' in sheet)
+check('시트 HTML — v265: v256 🎙️ 듣는 방법 카드(#v256MicPocket) 아래 dB 줄(#v242MicLevel) 제거 · JS 함수·i18n 은 그대로',
+      'id="v256MicPocket"' in sheet and 'id="v242MicLevel"' not in sheet
+      and 'function v242MicLevelText' in html)
 check('CSS — #v242MicLevel 규칙 (.v242quiet 포함)', '#v242MicLevel{' in html and '#v242MicLevel.v242quiet{' in html)
 wire = cut('(function v242WireMicLevel(){', '})();', html)
 check('v242WireMicLevel — __jbOn(\'micLevelDb\', onLv) + android:micLevelDb 폴백 + srStart → v242ResetMicLevel · 시트 열 때 v242MicTimerStart(250ms) · 닫을 때 Stop',

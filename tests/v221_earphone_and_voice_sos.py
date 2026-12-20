@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.64 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.65 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -138,13 +138,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None)
-check('1.0.64 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.64') == 9, str(html.count('1.0.64')))
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.65'[^}]*es:'June bee Version 1\.0\.65'\}", html) is not None)
+check('1.0.65 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.65') == 9, str(html.count('1.0.65')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -232,8 +232,9 @@ check('이어폰 모드 PRO 버튼(#v221EarBtn) + 설정 버튼(#v221EarSetBtn) 
 sheet = cut('<div id="v221EarSheet" hidden>', '<!-- ==== v163 🌤️ 지금 여기 날씨', html)
 check('설정 시트 #v221EarSheet — 출력 방식 양쪽/좌우 분리 · 체크는 🔔 턴 알림음·🔒 언어 방향 고정만 (v263) · 닫기',
       all(x in sheet for x in ['id="v221EarOutBoth"', 'id="v221EarOutSplit"', 'id="v230EarCueChk"', 'id="v251DirLockChk"',
-                               'type="checkbox"', 'id="v221EarCloseBtn"', 'L=내 언어 · R=상대 언어 (이어폰 나눠 끼기)',
-                               '양쪽 모두 (기본)'])
+                               'type="checkbox"', 'L=내 언어 · R=상대 언어 (이어폰 나눠 끼기)',
+                               '양쪽 모두 (기본)', 'id="v263EarMoreBtn"'])
+      and 'id="v221EarCloseBtn"' not in sheet and 'id="v242MicLevel"' not in sheet
       and sheet.find('id="v221EarOutBoth"') < sheet.find('id="v221EarOutSplit"')
       and 'id="v221EarNoiseChk"' not in sheet and 'id="v221EarMonChk"' not in sheet
       and 'id="v222OneTouchChk"' not in sheet and 'id="v243BtOnlyChk"' not in sheet)
@@ -1055,7 +1056,6 @@ uiLang = 'en';
 window.jb221.applyLang(); window.jb221.paintEar(); window.jb221.paintVoice();
 __out.labels = [__els['v221EarBtn'].textContent, __els['v221EarTitle'].textContent, __els['v221EarDesc'].textContent,
   __els['v221EarOutBoth'].textContent, __els['v221EarOutSplit'].textContent,
-  __els['v221EarCloseBtn'].textContent,
   __els['v221VoiceSosLab'].textContent, __els['v221VoiceSosHint'].textContent, __els['v221SirenLab'].textContent,
   __els['v221SirenHint'].textContent, __els['v221VosPhraseLab'].textContent, __els['v221VosPhraseHint'].textContent,
   __els['v221VosResetBtn'].textContent];
@@ -1070,7 +1070,7 @@ JSON.stringify(__out);
 all17 = [x for x in (d17.get('labels') or []) if isinstance(x, str)] + [d17.get('ph') or '', d17.get('stopT') or '', d17.get('firedT') or '', d17.get('sirenTx') or '']
 check('quickjs: 영어 UI — v221 이어폰·설정 시트·음성 SOS·사이렌·중지 문구 모두 영어 · 한글 0건',
       all(x.strip() for x in all17) and not any(HANGUL.search(x) for x in all17)
-      and d17['labels'][0] == '🎧 Hands-free mode' and d17['labels'][6] == '🎙️ Voice SOS detection'
+      and d17['labels'][0] == '🎧 Hands-free mode' and d17['labels'][5] == '🎙️ Voice SOS detection'
       and d17.get('stopT') == '⏹️ Stop' and 'PIN' in (d17.get('firedT') or ''),
       str([x[:20] for x in all17[:4]]))
 

@@ -145,20 +145,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64 · 1.0.64 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None
-      and html.count('1.0.64') == 9, str(html.count('1.0.64')))
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65 · 1.0.65 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.65'[^}]*es:'June bee Version 1\.0\.65'\}", html) is not None
+      and html.count('1.0.65') == 9, str(html.count('1.0.65')))
 cards = re.findall(r'✨ June bee v251 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v251 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v251 공지가 각 언어 맨 위 (v250 카드보다 앞 · lang:\'<div class="ncard">…v251)',
       html.count('✨ June bee v251 ') == 7
       and html.find('✨ June bee v251 ') < html.find('✨ June bee v250 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v264 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v265 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v251 공지 한국어 — 언어 방향 고정 · 자동 감지 끄기 · ⚠️ 확신 · 0.70 · 틀렸을 수 있어요',
       all(k in ko_card for k in ['언어 방향 고정', '자동 감지 끄기', '확신', '0.70', '틀렸을 수 있어요', 'TV']), ko_card[:70])
@@ -212,7 +212,8 @@ check('#v251DirLockChk 체크박스 (기본 unchecked · #v221EarSheet 안) · �
       '<input type="checkbox" id="v251DirLockChk">' in html
       and '<span id="v251DirLockLab">' in html
       and '<p id="v251DirLockHint">' in html
-      and html.find('id="v221EarSheet"') < html.find('id="v251DirLockChk"') < html.find('id="v221EarCloseBtn"'))
+      and html.find('id="v221EarSheet"') < html.find('id="v251DirLockChk"') < html.find('<!-- ==== v163 🌤️')
+      and 'id="v221EarCloseBtn"' not in html)
 check('v251DirLockChk 는 checked 속성이 없다 (기본 OFF)', '<input type="checkbox" id="v251DirLockChk">' in html
       and '<input type="checkbox" id="v251DirLockChk" checked' not in html)
 check('마크업 기본 문구 — 🔒 언어 방향 고정 (자동 감지 끄기)', '🔒 언어 방향 고정 (자동 감지 끄기)' in html)

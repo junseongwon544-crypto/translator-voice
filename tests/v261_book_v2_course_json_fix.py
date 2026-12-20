@@ -80,21 +80,21 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.64 9군데 · v261 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.65 9군데 · v261 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
-check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
-check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
-check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
-check('appVersion 7개 국어 = 1.0.64 · 1.0.64 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None
-      and html.count('1.0.64') == 9, str(html.count('1.0.64')))
-check('v260ErrMailSubject 폴백 1.0.64', "'1.0.' + '64'" in html)
+check('gradle versionCode 265', vc is not None and int(vc.group(1)) == 265, vc.group(1) if vc else '')
+check('gradle versionName 1.0.65', vn is not None and vn.group(1) == '1.0.65', vn.group(1) if vn else '')
+check('푸터 1.0.65', '<div class="footver">June bee Version 1.0.65</div>' in html)
+check('여행비서 버전 표기 1.0.65', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.65<', html) is not None)
+check('appVersion 7개 국어 = 1.0.65 · 1.0.65 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.65'[^}]*es:'June bee Version 1\.0\.65'\}", html) is not None
+      and html.count('1.0.65') == 9, str(html.count('1.0.65')))
+check('v260ErrMailSubject 폴백 1.0.65', "'1.0.' + '65'" in html)
 check('v261 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v260 카드보다 앞)',
       html.count('✨ June bee v261 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v264 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v265 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v263 ') < html.find('✨ June bee v261 ') < html.find('✨ June bee v260 '))
 cards = re.findall(r'✨ June bee v261 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v261 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -184,7 +184,7 @@ check('v261SavedRedo — 상세·목록 닫고 책자 닫고 코스 입력 화�
 check('v261CourseSave — 토스트 「코스 저장했어요」 · 같은 savedId 는 갱신 · v261SavedPaint', 'v261SavedToast' in v261_src and 'v261SavedPaint();' in v261_src
       and "if(v256Str(list[i] && list[i].savedId) === sid)" in v261_src)
 check('#v261BookSave 버튼 — 책자 위 막대(#v256BookTitle 과 #v256BookClose 사이) · 💾 코스 저장 · 클릭 → v261CourseSave',
-      re.search(r'<div id="v256BookTitle">[^<]*</div>\s*<button type="button" id="v261BookSave">💾 코스 저장</button>\s*<button type="button" id="v256BookClose">', html) is not None
+      re.search(r'<div id="v256BookTitle">[^<]*</div>\s*<button type="button" id="v265BookDiaryBtn"[^>]*>[^<]*</button>\s*<button type="button" id="v261BookSave">💾 코스 저장</button>\s*<button type="button" id="v256BookClose">', html) is not None
       and "on('v261BookSave', 'click', function(){ return v261CourseSave(); });" in v261_src)
 check('v256BookPaint — 💾 코스 저장 버튼 글씨/aria 갱신 · 페이지 스크롤 유지', 'var sv = v215El(\'v261BookSave\');' in html
       and 'pg.scrollTop = psc' in html and 'pg0.scrollTop = 0' in html)
