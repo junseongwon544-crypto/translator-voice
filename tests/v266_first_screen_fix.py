@@ -106,20 +106,20 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 267', vc is not None and int(vc.group(1)) == 267, vc.group(1) if vc else '')
-check('gradle versionName 1.0.67', vn is not None and vn.group(1) == '1.0.67', vn.group(1) if vn else '')
-check('1.0.67 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
-      html.count('1.0.67') == 9 and html.count('1.0.65') == 0
-      and "ver = '1.0.' + '67'" in html and "V265_VERSION = '1.0.' + '67', V265_VERSION_CODE = 267;" in html,
-      str(html.count('1.0.67')))
+check('gradle versionCode 268', vc is not None and int(vc.group(1)) == 268, vc.group(1) if vc else '')
+check('gradle versionName 1.0.68', vn is not None and vn.group(1) == '1.0.68', vn.group(1) if vn else '')
+check('1.0.68 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
+      html.count('1.0.68') == 9 and html.count('1.0.65') == 0
+      and "ver = '1.0.' + '68'" in html and "V265_VERSION = '1.0.' + '68', V265_VERSION_CODE = 268;" in html,
+      str(html.count('1.0.68')))
 cards = re.findall(r'✨ June bee v266 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국어에 눌리지 않던/구글 API(무료)/차분한 색',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['눌리지 않던', '구글 API(무료)', '차분한 색']), str(len(cards)))
-check('v267 공지가 각 언어 맨 위 · v266 카드 다음 자리 · v267 한국어에 「이 프로그램을」 문구',
-      html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7
-      and html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v267 " % lg) in html for lg in LANGS)
+check('v268 공지가 각 언어 맨 위 · v267 카드 다음 자리 · v267 한국어에 「프로그램을」 문구',
+      html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7
+      and html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v268 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면' in re.findall(r'✨ June bee v267 [^<]*</b><span class="ntx">([^<]*)</span>', html)[0])
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -188,13 +188,14 @@ closecss = cut('#v265FirstCloseBtn{', '}', html)
 check('CSS — 박스는 차분한 꿀빛(빨간색 #FF5A1F·#F0442A·#D92662 없음) · 다크 테마 대응',
       'linear-gradient(180deg,#FFF9EC' in box and all(c not in box for c in ['#FF5A1F', '#F0442A', '#D92662'])
       and 'html[data-theme="dark"] #v265FirstBox' in html)
-check('CSS — ✕ 는 오른쪽 위 36px 원(align-self:flex-end) · 배경은 차분한 반투명 한 색',
-      'align-self:flex-end' in closecss and 'width:36px;height:36px' in closecss and 'border-radius:50%' in closecss
+check('CSS — ✕ 는 윗줄(#v265FirstTop) 오른쪽 36px 원 · 🔔 아이콘은 왼쪽 44px 원 · 배경은 차분한 반투명 한 색',
+      'width:36px;height:36px' in closecss and 'border-radius:50%' in closecss and 'align-self:flex-end' not in closecss
+      and '#v265FirstTop{display:flex;align-items:center;justify-content:space-between}' in html
+      and 'width:44px;height:44px' in cut('#v265FirstIcon{', '}', html)
       and 'rgba(10,12,18,.6)' in cut('#v265First{', '}', html))
-sw = func_src(html, 'v266FirstSwipe')
-check('JS — v266FirstSwipe: #v265First 에 touchstart/touchmove/touchend · |dx|>=60 이고 |dx|>|dy|*1.2 면 v265FirstClose()',
-      'v265First' in sw and 'Math.abs(dx) >= 60' in sw and 'Math.abs(dy) * 1.2' in sw and 'v265FirstClose()' in sw
-      and 'touchend' in sw and 'touchcancel' in sw)
+noticetouch = cut('function v265FirstClose', 'F) 🔑 API 키 한 번에 연결', html)
+check('v268 — 첫 안내는 위 ✕ 로만 닫는다: 좌우 스와이프 닫기(v266FirstSwipe) 제거 · 안내 쪽에 touchmove 리스너 없음',
+      'v266FirstSwipe' not in html and 'touchmove' not in noticetouch)
 
 print('\n[④ 문구 — 「구글 API(무료)」 · 7개 국어]')
 V265T = cut('  var V265_T = {', '  (function(){ for(var k in V265_T)', html)

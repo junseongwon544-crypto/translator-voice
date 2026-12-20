@@ -146,23 +146,23 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 267', vc is not None and int(vc.group(1)) == 267, vc.group(1) if vc else '')
-check('gradle versionName 1.0.67', vn is not None and vn.group(1) == '1.0.67', vn.group(1) if vn else '')
-check('푸터 1.0.67', '<div class="footver">June bee Version 1.0.67</div>' in html)
-check('여행비서 버전 표기 1.0.67', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.67<', html) is not None)
-check('appVersion 7개 국어 = 1.0.67 · 1.0.67 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.67'[^}]*es:'June bee Version 1\.0\.67'\}", html) is not None
-      and html.count('1.0.67') == 9, str(html.count('1.0.67')))
-check('1.0.64 잔존 0 · 버전 폴백 1.0.67 · v265 상수는 문자열 분리(1.0.67 카운트에 안 잡힘)',
-      html.count('1.0.64') == 0 and "ver = '1.0.' + '67'" in html and "V265_VERSION = '1.0.' + '67'" in html)
+check('gradle versionCode 268', vc is not None and int(vc.group(1)) == 268, vc.group(1) if vc else '')
+check('gradle versionName 1.0.68', vn is not None and vn.group(1) == '1.0.68', vn.group(1) if vn else '')
+check('푸터 1.0.68', '<div class="footver">June bee Version 1.0.68</div>' in html)
+check('여행비서 버전 표기 1.0.68', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.68<', html) is not None)
+check('appVersion 7개 국어 = 1.0.68 · 1.0.68 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.68'[^}]*es:'June bee Version 1\.0\.68'\}", html) is not None
+      and html.count('1.0.68') == 9, str(html.count('1.0.68')))
+check('1.0.64 잔존 0 · 버전 폴백 1.0.68 · v265 상수는 문자열 분리(1.0.68 카운트에 안 잡힘)',
+      html.count('1.0.64') == 0 and "ver = '1.0.' + '68'" in html and "V265_VERSION = '1.0.' + '68'" in html)
 cards = re.findall(r'✨ June bee v265 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v265 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v265 공지 한국어 — 여행 사진 자동 일기 · AI 영어 통화 연습 · 무료 API를 연결 · 붙여넣으면 자동 · 다시 확인 · 배경',
       len(cards) == 7 and all(k in cards[0] for k in ['여행 사진 자동 일기', 'AI 영어 통화 연습', '무료 API를 연결하세요', '붙여넣으면 자동으로 들어가고', '권한을 다시 확인해요', '여행 비서 배경']))
-check('v267 공지가 각 언어 맨 위 · v266 카드 다음 자리 · v265/v264/v263 카드 7개 국어 유지',
-      html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7 and html.count('✨ June bee v265 ') == 7 and html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7
-      and html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ') < html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v267 " % lg) in html for lg in LANGS))
+check('v268 공지가 각 언어 맨 위 · v267 카드 다음 자리 · v266/v265/v264/v263 카드 7개 국어 유지',
+      html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7 and html.count('✨ June bee v265 ') == 7 and html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7
+      and html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ') < html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v268 " % lg) in html for lg in LANGS))
 cards266 = re.findall(r'✨ June bee v266 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국어에 닫기·스와이프·구글 API(무료) 안내', len(cards266) == 7 and not [c[:20] for i, c in enumerate(cards266) if i > 0 and HANGUL.search(c)]
       and all(k in cards266[0] for k in ['눌리지 않던', '구글 API(무료)', '차분한 색']))
@@ -201,13 +201,11 @@ check('CSS — #v265First z-index 2500 (스플래시 2000 위) · 차분한 꿀�
       '#v265First{position:fixed;inset:0;z-index:2500' in v265css and 'font-size:18.5px;font-weight:800' in cut('#v265FirstBox{', '}', html)
       and 'linear-gradient(180deg,#FFF9EC' in cut('#v265FirstBox{', '}', html)
       and all(c not in cut('#v265FirstBox{', '}', html) for c in ['#FF5A1F', '#F0442A', '#D92662'])
-      and 'width:36px;height:36px' in cut('#v265FirstCloseBtn{', '}', html) and 'align-self:flex-end' in cut('#v265FirstCloseBtn{', '}', html)
+      and 'width:36px;height:36px' in cut('#v265FirstCloseBtn{', '}', html) and '#v265FirstTop{display:flex' in html
       and 'min-height:56px' in cut('#v265FirstApiBtn{', '}', html))
 check('v266 — 버튼 연결 헬퍼 v265WireOn · v265SetTx 는 $(id) 로 찾는다 ($(\'id\') 리터럴 금지)',
       'function v265WireOn(id, ev, fn){ var e = $(id);' in html and 'function v265SetTx(id, key){ var e = $(id);' in html and "$('id')" not in html)
-sw = func_src(html, 'v266FirstSwipe')
-check('v266 — 첫 안내 좌우 스와이프로 닫기 (v266FirstSwipe · |dx|>=60 · |dx|>|dy|*1.2 · v265FirstClose)',
-      'Math.abs(dx) >= 60' in sw and 'v265FirstClose()' in sw and 'touchstart' in sw and 'touchend' in sw)
+check('v268 — 첫 안내 닫기는 위 ✕ 로만 (v266FirstSwipe 스와이프 닫기 제거)', 'v266FirstSwipe' not in html)
 check('JS — 첫 안내 함수 + localStorage jb265_first_notice_v1 · v265FirstApi→aiConnectOpen+ai238SetMode(key) · v265FirstClose→aiOnboardMarked',
       all(('function ' + n + '(') in html for n in ['v265FirstDone', 'v265FirstPending', 'v265FirstMark', 'v265FirstHide', 'v265FirstShow', 'v265FirstApi', 'v265FirstClose'])
       and "var V265_LS_FIRST = 'jb265_first_notice_v1';" in html
@@ -228,6 +226,8 @@ var window = {};
 var __ls = {};
 var localStorage = { getItem:function(k){ return __ls[k]===undefined?null:__ls[k]; }, setItem:function(k,v){ __ls[k]=String(v); } };
 var V265_LS_FIRST = 'jb265_first_notice_v1';
+var V268_NOTICE_KEY = 'jb268_notice_sched_v1';
+var V268_NOTICE_GAP = 3 * 60 * 60 * 1000;
 function aiPrefNative(k,v){ __ls['N_'+k] = String(v); }
 var __els = { v265First:{ hidden:true } };
 function $(id){ return __els[id] || null; }
@@ -238,7 +238,7 @@ var AND = { readClipboard:function(){ return ''; } };
 function aiConnectOpen(a){ __calls.push('connectOpen:' + String(a)); return true; }
 function ai238SetMode(m){ __calls.push('mode:' + m); return m; }
 function aiOnboardMarked(){ __calls.push('onboardMarked'); }
-''' + '\n'.join(func_src(html, fn) for fn in ['v265FirstDone', 'v265FirstPending', 'v265FirstMark', 'v265FirstHide', 'v265FirstShow', 'v265KeyExtract', 'v265KeyFill', 'v265KeyClipboardApply', 'v265FirstApi', 'v265FirstClose']) + r'''
+''' + '\n'.join(func_src(html, fn) for fn in ['v268NoticeToday', 'v268NoticeDayNo', 'v268NoticeLoad', 'v268NoticeSave', 'v268NoticeDue', 'v265FirstDone', 'v265FirstPending', 'v265FirstMark', 'v265FirstHide', 'v265FirstShow', 'v265KeyExtract', 'v265KeyFill', 'v265KeyClipboardApply', 'v265FirstApi', 'v265FirstClose']) + r'''
 var out = {};
 out.pending0 = v265FirstPending();
 out.show1 = v265FirstShow();
@@ -688,7 +688,7 @@ var __fetches = [];
 var fetch = function(url, opt){ __fetches.push({ url:url, opt:opt }); return { then:function(){ return { then:function(){} }; } }; };
 var __now = 1766190000000;
 Date.now = function(){ return __now; };
-var V265_VERSION = '1.0.' + '67', V265_VERSION_CODE = 267;
+var V265_VERSION = '1.0.' + '68', V265_VERSION_CODE = 268;
 ''' + cut('  var V265_ERRLOG_URL = ', '  function v265ErrClean(', html) + '\n' + '\n'.join(func_src(html, fn) for fn in ['v265ErrClean', 'v265ErrDevice', 'v265ErrTrace', 'jb265ErrSend']) + r'''
 var out = {};
 out.send1 = jb265ErrSend('S1', 'sco route fail key=AIzaSySecretKeyValue01234567890 phone 010-6632-9978 mail me@test.com');
@@ -716,11 +716,11 @@ try:
 except Exception as exc:  # noqa: BLE001
     qe = {}
     print('  quickjs(errlog) 오류:', str(exc)[:500])
-check('quickjs: 첫 오류 전송 — URL/HEADER/POST · 본문 필드 · version 1.0.67 · versionCode 267 · device SM-G991N · ts · 키/전화번호/메일 마스킹',
+check('quickjs: 첫 오류 전송 — URL/HEADER/POST · 본문 필드 · version 1.0.68 · versionCode 268 · device SM-G991N · ts · 키/전화번호/메일 마스킹',
       qe.get('send1') is True and qe.get('n1') == 1 and qe.get('url') == 'https://june-bee-ai.junseongwon544.workers.dev/errlog'
       and qe.get('method') == 'POST' and qe.get('ct') == 'application/json'
       and qe.get('fields') == ['code', 'device', 'message', 'trace', 'ts', 'version', 'versionCode']
-      and qe.get('code') == 'S1' and qe.get('version') == '1.0.67' and qe.get('vcode') == 267
+      and qe.get('code') == 'S1' and qe.get('version') == '1.0.68' and qe.get('vcode') == 268
       and 'SM-G991N' in (qe.get('device') or '') and qe.get('ts') == 1766190000000
       and 'AIza' not in (qe.get('msg') or '') and '010-6632' not in (qe.get('msg') or '') and 'me@test.com' not in (qe.get('msg') or ''), str(qe)[:300])
 check('quickjs: 같은 코드는 24시간 안 다시 안 보냄 · 다른 코드는 보냄 · 24시간 지나면 같은 코드도 다시 1회 보냄',
