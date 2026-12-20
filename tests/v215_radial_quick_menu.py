@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 248 / versionName 1.0.84 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 248 / versionName 1.0.85 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 284', vc is not None and int(vc.group(1)) == 284, vc.group(1) if vc else '')
-check('gradle versionName 1.0.84', vn is not None and vn.group(1) == '1.0.84', vn.group(1) if vn else '')
-check('푸터 1.0.84', '<div class="footver">June bee Version 1.0.84</div>' in html)
-check('여행비서 버전 표기 1.0.84', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.84<', html) is not None)
-check('appVersion 7개 국어 = 1.0.84',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.84'[^}]*es:'June bee Version 1\.0\.84'\}", html) is not None)
-check('1.0.84 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.84') == 9, str(html.count('1.0.84')))
+check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
+check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
+check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
+check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
+check('appVersion 7개 국어 = 1.0.85',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None)
+check('1.0.85 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.85') == 9, str(html.count('1.0.85')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -366,6 +366,7 @@ function v163T(k, d){ return d; }
 function v169PlacesOpen(k){ __calls2.push('places:'+k); return true; }
 function v163Chat(l){ __calls2.push('chat'); return true; }
 function v231ContactMail(){ __calls2.push('mail'); return true; }
+function v285FoodOpen(){ __calls2.push('food'); return true; }
 function jbTripOpen(){ __calls2.push('ledger'); return true; }
 function taxiOpen(cc){ __calls2.push('taxi'); return true; }
 function v163Open(u){ __opened.push(u); return true; }
@@ -655,7 +656,7 @@ check('quickjs: ☔ 주간 비 예보 — 화요일 강수확률 80% · 5.2mm (�
 check('quickjs: ⚡ 전압·콘센트 — 태국 220V·50Hz·A/B/C/O 그대로 꽂기', '220V' in pl and '그대로 꽂아도 돼요' in pl, pl[:60])
 acts = o.get('actions') or []
 check('quickjs: 액션 — 주변 맛집(places:food) · 수다방(chat) · 지출 합산(ledger) · 택시(taxi) · 미슐랭(v216 앱 안 카드 도구)',
-      'places:food' in acts and 'mail' in acts and 'ledger' in acts and 'taxi' in acts and o.get('michelinTool') == 'michelin', str(acts) + ' ' + str(o.get('michelinTool')))
+      'places:food' in acts and 'food' in acts and 'ledger' in acts and 'taxi' in acts and o.get('michelinTool') == 'michelin', str(acts) + ' ' + str(o.get('michelinTool')))
 
 o2 = run_v215({'jb215_sos_v1': json.dumps({'contacts': '+82 10-5555-6666', 'msg': '저장된 문구', 'custom': True, 'updatedAt': 1}, ensure_ascii=False)})
 check('quickjs: 저장된 비상연락처·사용자 문구를 다시 읽어 🆘 꾹에 사용', o2.get('emergInitContacts') == '+82 10-5555-6666' and o2.get('emergInitMsg') == '저장된 문구' and o2.get('emergInitCustom') is True, str(o2.get('emergInitContacts')))

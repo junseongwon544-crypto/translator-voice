@@ -2,7 +2,7 @@
 """v246 검사 — 🔗 AI 연결 화면을 v238 「어떻게 시작할까요?」 화면(#aiSettingsBox)으로 통일
                + 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한 안내(S0) · S1 catch 보강
 
-  ① 버전: versionCode 248 / versionName 1.0.84 · 1.0.84 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.85 · 1.0.85 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🔗 AI 연결 화면 통일 (index.html)
      · #aiConnectModal 안: 예전 화면 #aiConnectLegacy(hidden) + #aiConnectHost(hidden) — v238 #aiSettingsBox 가 열 때 여기로 옮겨 온다
      · #aiSettingsBox 는 #aiModal 안에 그대로 (v238 마크업·ID 그대로 — 중복 ID 없음)
@@ -98,20 +98,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 284', vc is not None and int(vc.group(1)) == 284, vc.group(1) if vc else '')
-check('gradle versionName 1.0.84', vn is not None and vn.group(1) == '1.0.84', vn.group(1) if vn else '')
-check('푸터 1.0.84', '<div class="footver">June bee Version 1.0.84</div>' in html)
-check('여행비서 버전 표기 1.0.84', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.84<', html) is not None)
-check('appVersion 7개 국어 = 1.0.84 · 1.0.84 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.84'[^}]*es:'June bee Version 1\.0\.84'\}", html) is not None
-      and html.count('1.0.84') == 9, str(html.count('1.0.84')))
+check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
+check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
+check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
+check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
+check('appVersion 7개 국어 = 1.0.85 · 1.0.85 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None
+      and html.count('1.0.85') == 9, str(html.count('1.0.85')))
 cards = re.findall(r'✨ June bee v246 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v246 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v246 공지가 v245 카드보다 앞 (v247 카드 아래)',
       html.count('✨ June bee v246 ') == 7
       and html.find('✨ June bee v246 ') < html.find('✨ June bee v245 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v246 공지 한국어 — 비서 설정 AI 연결 화면 · 어떻게 시작할까요? · 통일 · 블루투스 "근처 기기" 권한 안내 · 실제 입력 장치',
       all(k in ko_card for k in ['AI 연결', '어떻게 시작할까요?', '통일', '블루투스', '근처 기기', '권한', '입력', 'OPPO Enco Air2i']),
@@ -636,6 +636,93 @@ try:
           str([do.get('noDevNoSuffix'), do.get('phoneWithDev')]))
 except Exception as e:
     check('quickjs: v246 입력 장치 표시 실행', False, str(e)[:300])
+
+
+# ======================================================================
+print('\n[⑤ v285 보충 — 「어떻게 시작할까요?」 [취소] / [확인] 두 버튼 · 취소는 모달 자체를 닫는다]')
+# ======================================================================
+kp = cut('<div id="ai238KeyPane" hidden>', '<div id="aiConnStatus"', aibox)
+check('v285 — #ai238KeyPane 안에 [취소] #ai238GetKeyCancel · [확인] #ai238GetKeyBtn 두 버튼이 나란히 (v283firstBtns · 옛 주황 단일 버튼 제거)',
+      'class="ai238getBtns v283firstBtns"' in kp
+      and 'id="ai238GetKeyCancel" class="v283firstCancel">취소</button>' in kp
+      and 'id="ai238GetKeyBtn" class="v283firstOk">확인</button>' in kp
+      and kp.find('id="ai238GetKeyCancel"') < kp.find('id="ai238GetKeyBtn"')
+      and '🔗 구글 무료 키 받으러 가기 (1분)</button>' not in kp
+      and 'class="ai238get"' not in kp)
+check('v285 — CSS #ai238GetKeyBtn/#ai238GetKeyCancel 두 버튼(.ai238getBtns flex · v283firstOk/Cancel) · 주황 버튼 배경/최소높이 유지',
+      '.ai238getBtns{display:flex;gap:10px;align-items:stretch;margin:0 0 8px}' in html
+      and '#ai238GetKeyBtn{display:inline-flex' in html and '#ai238GetKeyCancel{display:inline-flex' in html
+      and '#ai238GetKeyBtn:active,#ai238GetKeyCancel:active{filter:brightness(.95)}' in html)
+for key, ko in [('ai238Cancel', '취소'), ('ai238Ok', '확인')]:
+    m = re.search(r'\n    %s:\{([^\n]*)\},' % key, html)
+    row = m.group(0) if m else ''
+    vals = re.findall(r"(ko|en|ja|zh|th|vi|es):'([^']*)'", row)
+    dvals = dict(vals)
+    check('v285 — V238_I18N %s 7개 국어 · ko=%s · 비한국어 한글 0' % (key, ko),
+          len(vals) == 7 and dvals.get('ko') == ko and not [v for k2, v in vals if k2 != 'ko' and HANGUL.search(v)], row[:120])
+apply238 = cut('window.ai238ApplyLang = function(){', '};', html)
+check('v285 — ai238ApplyLang: 취소 버튼은 ai238Cancel · 확인 버튼은 ai238Ok 로 갱신',
+      "setText('ai238GetKeyCancel', tr('ai238Cancel'));" in apply238
+      and "setText('ai238GetKeyBtn', tr('ai238Ok'));" in apply238)
+check('v285 — wire238: [취소] 클릭 → ai238Cancel() · [확인] 클릭 → openKeyPage238() (구글 AI Studio 무료 키 페이지)',
+      "on('ai238GetKeyCancel', 'click', function(){ ai238Cancel(); });" in html
+      and "on('ai238GetKeyBtn', 'click', function(){ openKeyPage238(); });" in html
+      and "var url = 'https://aistudio.google.com/app/apikey';" in func_src(html, 'openKeyPage238'))
+check('v285 — aiConnectClose · aiShowMain · aiConnectOpen 브리지를 window 에 노출(마지막 스크립트 v238 의 ai238Cancel 이 모달을 닫을 수 있게)',
+      "window.aiConnectBoxInModal = aiConnectBoxInModal; window.aiConnectOpen = aiConnectOpen; window.aiConnectClose = aiConnectClose; window.aiShowMain = aiShowMain;" in html
+      and 'window.aiConnectClose = aiConnectClose;' in html)
+check('v285 — aiConnectBoxInModal 이면 window.aiConnectClose(true) 로 모달을 닫고, 없으면 DOM 으로 aiConnectModal.hidden=true · aiConnectHost.hidden=true · aiConnectLegacy.hidden=false',
+      "if(typeof window.aiConnectClose === 'function'){ window.aiConnectClose(true); return true; }" in html
+      and "aiConnectModal'); if(mc) mc.hidden = true;" in html
+      and "aiConnectHost'); if(host) host.hidden = true;" in html
+      and "aiConnectLegacy'); if(leg) leg.hidden = false;" in html
+      and "window.aiShowMain" in html and 'function ai238Cancel()' in html)
+try:
+    C_H = r'''
+var window = {};
+var __els = {};
+function El(id, hidden){ return { id:id, hidden:!!hidden }; }
+function gid(id){ return __els[id] || null; }
+var __calls = [];
+function resetEls(modalHidden, hostHidden, legHidden, boxHidden){
+  __els = { aiConnectModal:El('aiConnectModal', modalHidden), aiConnectHost:El('aiConnectHost', hostHidden),
+    aiConnectLegacy:El('aiConnectLegacy', legHidden), aiSettingsBox:El('aiSettingsBox', boxHidden),
+    aiMainBox:El('aiMainBox', true), aiSetupHint:El('aiSetupHint', true) };
+}
+var out = {};
+/* A. #aiConnectModal 안 — 브리지 있음 → aiConnectClose(true) 호출 */
+resetEls(false, false, true, false);
+window.aiConnectBoxInModal = function(){ return true; };
+window.aiConnectClose = function(restore){ __calls.push('close:' + restore); return true; };
+out.a = ai238Cancel();
+out.aCalls = __calls.join(',');
+/* B. #aiConnectModal 안 — 브리지 없음 → DOM 으로 모달 자체를 닫는다 */
+resetEls(false, false, true, false);
+window.aiConnectBoxInModal = function(){ return true; };
+delete window.aiConnectClose;
+out.b = ai238Cancel();
+out.bModal = __els.aiConnectModal.hidden; out.bHost = __els.aiConnectHost.hidden; out.bLeg = __els.aiConnectLegacy.hidden; out.bBox = __els.aiSettingsBox.hidden;
+/* C. #aiModal 안 설정 화면 — aiShowMain() 호출 */
+resetEls(false, true, false, false);
+window.aiConnectBoxInModal = function(){ return false; };
+window.aiShowMain = function(){ __calls.push('showmain'); __els.aiSettingsBox.hidden = true; __els.aiMainBox.hidden = false; return true; };
+out.c = ai238Cancel(); out.cCalls = __calls.join(','); out.cBox = __els.aiSettingsBox.hidden; out.cMain = __els.aiMainBox.hidden;
+JSON.stringify(out);
+'''
+    CANCEL_SRC = func_src(html, 'ai238Cancel')
+    ctxc = quickjs.Context()
+    ctxc.eval(C_H + '\n' + CANCEL_SRC)
+    co = json.loads(ctxc.eval('JSON.stringify(out)'))
+    check('quickjs: ai238Cancel — #aiConnectModal 안(브리지) → aiConnectClose(true)',
+          co.get('a') is True and co.get('aCalls') == 'close:true', str(co.get('aCalls')))
+    check('quickjs: ai238Cancel — 브리지 없어도 aiConnectModal/host/box 숨김 · legacy 복원 (모달 자체가 닫힌다)',
+          co.get('b') is True and co.get('bModal') is True and co.get('bHost') is True and co.get('bLeg') is False and co.get('bBox') is True,
+          str([co.get('bModal'), co.get('bHost'), co.get('bLeg'), co.get('bBox')]))
+    check('quickjs: ai238Cancel — #aiModal 안 설정 화면이면 aiShowMain() 호출로 화면을 닫는다',
+          co.get('c') is True and 'showmain' in str(co.get('cCalls')) and co.get('cBox') is True and co.get('cMain') is False,
+          str([co.get('cCalls'), co.get('cBox'), co.get('cMain')]))
+except Exception as e:
+    check('quickjs: v285 ai238Cancel 실행', False, str(e)[:300])
 
 # ======================================================================
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))

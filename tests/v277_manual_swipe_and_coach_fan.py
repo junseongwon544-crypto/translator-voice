@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v277 검사 — 📖 설명서 스와이프(오른쪽=다음 스텝 · 왼쪽=절대 안 닫힘) + 👆 꾹 누르기 코치마크 부채꼴 연출·시간 연장
+"""v277 검사 — 📖 설명서 스와이프(v285: 오른쪽→왼쪽=다음 스텝 · 왼쪽→오른쪽=이전 스텝 · 절대 안 닫힘) + 👆 꾹 누르기 코치마크 부채꼴 연출·시간 연장
 
 원준성 님 실기기 피드백 (2026-12-20):
-  · 설명서(#v271TrManual · #v271AsstManual)를 오른쪽으로 밀면(dx > 28) 다음 스텝 · 왼쪽으로 밀면(dx < -28) 아무 일도 없음(절대 닫히지 않음)
-    마지막 스텝에서 오른쪽으로 밀어도 닫히지 않는다 · 닫기는 ✕ 또는 하단 「설명 닫기」로만 · 그림 탭 다음 스텝은 그대로
+  · 설명서(#v271TrManual · #v271AsstManual)를 오른쪽→왼쪽으로 밀면(dx < -28) 다음 스텝 · 왼쪽→오른쪽으로 밀면(dx > 28) 이전 스텝(첫 단계는 그대로)
+    마지막 스텝에서 더 밀어도 닫히지 않는다 · 닫기는 ✕ 또는 하단 「설명 닫기」로만 · 그림 탭 다음 스텝은 그대로
   · 👆 꾹 누르기 코치마크(#v275Coach) — 손가락이 목표 아이콘을 꾹 누른 직후 실제 하위 메뉴가 부채꼴로 펼쳐진다
       번역기 ⚙️ → 🚕 🗺️ 🌙 (실제 설정 부채꼴 V215_SET_FAN) · 비서 대표 🧳 → 🛂 🏨 🔒 (실제 하위 메뉴)
     표시 시간 3초 → 5.8초(5800ms, 5500~6000ms) · 터치 즉시 닫힘 · prefers-reduced-motion 유지
@@ -102,22 +102,22 @@ def func_src(src, name):
     return brace_from(src, i) if i >= 0 else ''
 
 
-print('[① 버전 278 / 1.0.84 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.85 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 284 · versionName 1.0.84', vc is not None and int(vc.group(1)) == 284 and vn is not None and vn.group(1) == '1.0.84',
+check('gradle versionCode 285 · versionName 1.0.85', vc is not None and int(vc.group(1)) == 285 and vn is not None and vn.group(1) == '1.0.85',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.84 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.84') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '84'" in html and "var V265_VERSION = '1.0.' + '84', V265_VERSION_CODE = 284;" in html,
-      str(html.count('1.0.84')))
+check('1.0.85 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.85') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '85'" in html and "var V265_VERSION = '1.0.' + '85', V265_VERSION_CODE = 285;" in html,
+      str(html.count('1.0.85')))
 cards = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v277 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 오른쪽/왼쪽/5.8초/부채꼴/🚕/🛂',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['오른쪽', '왼쪽', '5.8초', '부채꼴', '🚕', '🛂', '✕', '설명 닫기']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275 < v274 < v273',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')
@@ -137,7 +137,7 @@ if os.path.exists(ASSETS):
 else:
     check('android/app/src/main/assets/index.html 존재', False, '없음')
 
-print('\n[② 설명서 스와이프 — 오른쪽(dx > 28) 다음 스텝 · 왼쪽(dx < -28) 절대 닫힘 없음 · 닫기 차단 유지]')
+print('\n[② 설명서 스와이프 — v285: 오른쪽→왼쪽(dx < -28) 다음 스텝 · 왼쪽→오른쪽(dx > 28) 이전 스텝 · 절대 닫힘 없음 · 닫기 차단 유지]')
 sw = func_src(html, 'v271ManualSwipe')
 ns = func_src(html, 'v271ManualNextStep')
 check('상수 V277_MANUAL_SW = 28 · v271ManualNextStep — tr/as 모두 현재 스텝 < 전체일 때만 +1 (마지막 스텝에서는 닫지 않고 그대로 false)',
@@ -145,12 +145,18 @@ check('상수 V277_MANUAL_SW = 28 · v271ManualNextStep — tr/as 모두 현재 
       and "if(key === 'tr'){ if(v271TrStep < V271_TR_STEPS){ v271TrStep++; return v271TrPaint(); } return false; }" in ns
       and "if(key === 'as'){ if(v271AsStep < V271_AS_STEPS){ v271AsStep++; return v271AsPaint(); } return false; }" in ns
       and 'v271TrClose' not in ns and 'v271AsClose' not in ns)
-check('v271ManualSwipe — dx < 0 이면 아무 일도 하지 않고 return (닫기 호출 없음) · dx > 0 일 때만 v271ManualNextStep · 가로 우세(|dx| > |dy|*1.2) 만',
+prev = func_src(html, 'v271ManualPrevStep')
+check('v271ManualSwipe — v285: dx < 0(오른쪽→왼쪽) 이면 v271ManualNextStep · dx > 0(왼쪽→오른쪽) 이면 v271ManualPrevStep · 닫기 호출 없음 · 가로 우세(|dx| > |dy|*1.2) 만',
       'if(Math.abs(dx) < V277_MANUAL_SW) return;' in sw
       and 'if(Math.abs(dx) <= Math.abs(dy) * 1.2) return;' in sw
-      and 'if(dx < 0) return;' in sw
-      and 'v271ManualNextStep(key);' in sw
+      and 'if(dx < 0){ v271ManualNextStep(key); return; }' in sw
+      and 'if(dx > 0){ v271ManualPrevStep(key); return; }' in sw
       and 'Close()' not in sw and 'hidden = true' not in sw)
+check('v271ManualPrevStep — tr/as 모두 현재 스텝 > 1 일 때만 -1 (첫 스텝에서는 닫지 않고 그대로 false) · v271TrClose/v271AsClose 없음',
+      "if(key === 'tr'){ if(v271TrStep > 1){ v271TrStep--; return v271TrPaint(); } return false; }" in prev
+      and "if(key === 'as'){ if(v271AsStep > 1){ v271AsStep--; return v271AsPaint(); } return false; }" in prev
+      and 'v271TrClose' not in prev and 'v271AsClose' not in prev
+      and 'function v271ManualPrevStep(' in html)
 check('v271ManualSwipe — touchstart/touchmove/touchend/touchcancel(passive) · 버튼(BUTTON) 위에서 시작한 터치는 건너뜀 · 한 제스처에 한 번만(done)',
       "e.addEventListener('touchstart', start, { passive: true });" in sw
       and "e.addEventListener('touchmove', move, { passive: true });" in sw
@@ -221,48 +227,58 @@ var out = {};
 v271OnSplashGone();
 out.show1 = (__els.v271TrManual.hidden === false);
 var M = __els.v271TrManual, st = __els.v271TrStage;
-/* A. 오른쪽으로 60px 밀기 → 다음 스텝 (1→2) · 닫히지 않음 */
-M.fire('touchstart', __touch(100, 200));
-M.fire('touchmove', __touch(140, 200));
-M.fire('touchmove', __touch(160, 200));
-M.fire('touchend', __tend(160, 200));
-out.stepA = T('v271TrStep').textContent; out.hiddenA = __els.v271TrManual.hidden;
-/* B. 왼쪽으로 60px 밀기 → 아무 일 없음 · 절대 닫히지 않음 */
+/* A. v285: 오른쪽→왼쪽으로 60px 밀기(dx < 0) → 다음 스텝 (1→2) · 닫히지 않음 (터치 중 두 번 움직여도 한 번만) */
 M.fire('touchstart', __touch(300, 200));
 M.fire('touchmove', __touch(260, 200));
+M.fire('touchmove', __touch(240, 200));
 M.fire('touchend', __tend(240, 200));
+out.stepA = T('v271TrStep').textContent; out.hiddenA = __els.v271TrManual.hidden;
+/* B. 왼쪽→오른쪽으로 60px 밀기(dx > 0) → 이전 스텝 (2→1) · 닫히지 않음 */
+M.fire('touchstart', __touch(100, 200));
+M.fire('touchmove', __touch(140, 200));
+M.fire('touchend', __tend(160, 200));
 out.stepB = T('v271TrStep').textContent; out.hiddenB = __els.v271TrManual.hidden;
-/* C. 오른쪽으로 20px(28 미만) → 넘어가지 않음 */
-M.fire('touchstart', __touch(100, 200));
-M.fire('touchend', __tend(120, 200));
-out.stepC = T('v271TrStep').textContent;
-/* D. 세로로 더 많이 움직인 대각선(dx 40, dy 80) → 넘어가지 않음 */
-M.fire('touchstart', __touch(100, 200));
-M.fire('touchend', __tend(140, 280));
-out.stepD = T('v271TrStep').textContent;
-/* E. touchend 좌표만으로 오른쪽 40px(dx > 28) → 다음 스텝 3/3 */
-M.fire('touchstart', __touch(100, 200));
-M.fire('touchend', __tend(140, 200));
-out.stepE = T('v271TrStep').textContent; out.hiddenE = __els.v271TrManual.hidden;
-/* F. 마지막 3/3 에서 오른쪽으로 80px 밀기 → 닫히지 않음 · 스텝 그대로 · 완료 저장도 안 함 */
-M.fire('touchstart', __touch(50, 200));
-M.fire('touchmove', __touch(100, 200));
-M.fire('touchend', __tend(130, 200));
-out.stepF = T('v271TrStep').textContent; out.hiddenF = __els.v271TrManual.hidden; out.doneF = __ls['jb271_tr_manual_done'] || '';
-/* G. 마지막 3/3 왼쪽으로 밀기 → 닫히지 않음 */
+/* C. 왼쪽으로 20px(28 미만) → 넘어가지 않음 */
 M.fire('touchstart', __touch(300, 200));
-M.fire('touchend', __tend(200, 200));
+M.fire('touchend', __tend(280, 200));
+out.stepC = T('v271TrStep').textContent;
+/* D. 세로로 더 많이 움직인 대각선(dx -40, dy 80) → 넘어가지 않음 */
+M.fire('touchstart', __touch(300, 200));
+M.fire('touchend', __tend(260, 280));
+out.stepD = T('v271TrStep').textContent;
+/* E. touchend 좌표만으로 왼쪽 40px(dx < -28) → 다음 스텝 2/3 */
+M.fire('touchstart', __touch(300, 200));
+M.fire('touchend', __tend(260, 200));
+out.stepE = T('v271TrStep').textContent; out.hiddenE = __els.v271TrManual.hidden;
+/* F. 한 번 더 왼쪽(70px) → 마지막 3/3 · 닫히지 않음 */
+M.fire('touchstart', __touch(320, 200));
+M.fire('touchmove', __touch(280, 200));
+M.fire('touchend', __tend(250, 200));
+out.stepF = T('v271TrStep').textContent; out.hiddenF = __els.v271TrManual.hidden;
+/* G. 마지막 3/3 에서 왼쪽으로 80px 더 밀기 → 닫히지 않음 · 스텝 그대로 · 완료 저장 안 함 */
+M.fire('touchstart', __touch(320, 200));
+M.fire('touchmove', __touch(280, 200));
+M.fire('touchend', __tend(240, 200));
 out.stepG = T('v271TrStep').textContent; out.hiddenG = __els.v271TrManual.hidden; out.doneG = __ls['jb271_tr_manual_done'] || '';
-/* H. ★ 버튼 위에서 시작한 오른쪽 드래그는 스텝을 넘기지 않는다 */
-M.fire('touchstart', { target:__btn, touches:[{ clientX:100, clientY:200 }] });
-M.fire('touchmove', { target:__btn, touches:[{ clientX:160, clientY:200 }] });
-M.fire('touchend', { target:__btn, changedTouches:[{ clientX:160, clientY:200 }] });
-out.stepH = T('v271TrStep').textContent; out.hiddenH = __els.v271TrManual.hidden;
-/* I. touchcancel 로 끝난 드래그는 스텝을 넘기지 않는다 */
+/* H. 마지막 3/3 에서 왼쪽→오른쪽(이전) → 2/3 · 닫히지 않음 */
 M.fire('touchstart', __touch(100, 200));
+M.fire('touchmove', __touch(140, 200));
+M.fire('touchend', __tend(170, 200));
+out.stepH = T('v271TrStep').textContent; out.hiddenH = __els.v271TrManual.hidden;
+/* I. 다시 왼쪽으로 밀어 3/3 */
+M.fire('touchstart', __touch(300, 200));
+M.fire('touchend', __tend(240, 200));
+out.stepI = T('v271TrStep').textContent;
+/* J. ★ 버튼 위에서 시작한 왼쪽 드래그는 스텝을 넘기지 않는다 (3/3 그대로) */
+M.fire('touchstart', { target:__btn, touches:[{ clientX:300, clientY:200 }] });
+M.fire('touchmove', { target:__btn, touches:[{ clientX:240, clientY:200 }] });
+M.fire('touchend', { target:__btn, changedTouches:[{ clientX:240, clientY:200 }] });
+out.stepJ = T('v271TrStep').textContent; out.hiddenJ = __els.v271TrManual.hidden;
+/* K. touchcancel 로 끝난 드래그는 스텝을 넘기지 않는다 */
+M.fire('touchstart', __touch(300, 200));
 M.fire('touchcancel', { type:'touchcancel' });
-out.stepI = T('v271TrStep').textContent; out.hiddenI = __els.v271TrManual.hidden;
-/* J. 마지막 스텝에서 그림 탭 → 기존대로 닫힘 + 저장 */
+out.stepK = T('v271TrStep').textContent; out.hiddenK = __els.v271TrManual.hidden;
+/* L. 마지막 스텝에서 그림 탭 → 기존대로 닫힘 + 저장 */
 st.fire('touchstart', __touch(100, 200));
 st.fire('touchend', __tend(100, 200));
 st.fire('click', {});
@@ -273,18 +289,20 @@ try:
     q1 = json.loads(quickjs.Context().eval(Q1))
 except Exception as exc:  # noqa: BLE001
     q1 = {}
-    print('  quickjs(v277 manual tr) 오류:', str(exc)[:400])
-check('quickjs: 번역기 설명서 — 오른쪽 60px 밀기(터치 중 두 번 움직여도 한 번만) → 2/3 · 닫히지 않음 · 왼쪽 60px 밀기 → 2/3 그대로 · 닫히지 않음',
+    print('  quickjs(v285 manual tr) 오류:', str(exc)[:400])
+check('quickjs: 번역기 설명서 — 오른쪽→왼쪽 60px 밀기(터치 중 두 번 움직여도 한 번만) → 2/3 · 닫히지 않음 · 왼쪽→오른쪽 60px 밀기 → 이전 1/3 · 닫히지 않음',
       q1.get('show1') is True and q1.get('stepA') == '2 / 3' and q1.get('hiddenA') is False
-      and q1.get('stepB') == '2 / 3' and q1.get('hiddenB') is False, str({k: q1.get(k) for k in ['show1', 'stepA', 'hiddenA', 'stepB', 'hiddenB']}))
-check('quickjs: 20px(28 미만) · 세로 우세(40,80) 는 넘어가지 않음 · touchend 좌표만으로 40px → 3/3 · 닫히지 않음',
-      q1.get('stepC') == '2 / 3' and q1.get('stepD') == '2 / 3' and q1.get('stepE') == '3 / 3' and q1.get('hiddenE') is False,
+      and q1.get('stepB') == '1 / 3' and q1.get('hiddenB') is False, str({k: q1.get(k) for k in ['show1', 'stepA', 'hiddenA', 'stepB', 'hiddenB']}))
+check('quickjs: 왼쪽 20px(28 미만) · 세로 우세(-40,80) 는 넘어가지 않음 · touchend 좌표만으로 왼쪽 40px → 2/3 · 닫히지 않음',
+      q1.get('stepC') == '1 / 3' and q1.get('stepD') == '1 / 3' and q1.get('stepE') == '2 / 3' and q1.get('hiddenE') is False,
       str({k: q1.get(k) for k in ['stepC', 'stepD', 'stepE']}))
-check('quickjs: 마지막 3/3 오른쪽/왼쪽 밀기 → 닫히지 않고 스텝 그대로 · 완료 저장 안 함 · 버튼 위 드래그·touchcancel 은 스텝 넘김 없음',
-      q1.get('stepF') == '3 / 3' and q1.get('hiddenF') is False and q1.get('doneF') == ''
+check('quickjs: 마지막 3/3 왼쪽 밀기 → 닫히지 않고 3/3 그대로 · 완료 저장 안 함 · 왼쪽→오른쪽은 2/3(이전) · 버튼 위 드래그·touchcancel 은 넘김 없음',
+      q1.get('stepF') == '3 / 3' and q1.get('hiddenF') is False
       and q1.get('stepG') == '3 / 3' and q1.get('hiddenG') is False and q1.get('doneG') == ''
-      and q1.get('stepH') == '3 / 3' and q1.get('hiddenH') is False and q1.get('stepI') == '3 / 3' and q1.get('hiddenI') is False,
-      str({k: q1.get(k) for k in ['stepF', 'hiddenF', 'doneF', 'stepG', 'stepH', 'stepI']}))
+      and q1.get('stepH') == '2 / 3' and q1.get('hiddenH') is False
+      and q1.get('stepI') == '3 / 3' and q1.get('stepJ') == '3 / 3' and q1.get('hiddenJ') is False
+      and q1.get('stepK') == '3 / 3' and q1.get('hiddenK') is False,
+      str({k: q1.get(k) for k in ['stepF', 'hiddenF', 'doneF', 'stepG', 'stepH', 'stepI', 'stepJ', 'stepK']}))
 check('quickjs: 마지막 스텝에서 그림 탭 → 기존대로 닫힘 + 저장 (닫기는 버튼·탭으로만)', q1.get('lastTapHidden') is True and q1.get('lastTapDone') == '1')
 
 Q2 = HARNESS271 + V271_SRC + r'''
@@ -293,25 +311,33 @@ __els.aiModal.hidden = false;
 v271OnAssistantOpen(false);
 out.aShow = (__els.v271AsstManual.hidden === false);
 var A = __els.v271AsstManual;
-/* 비서 설명서 1/8 — 오른쪽 밀기 → 2/8 */
-A.fire('touchstart', __touch(100, 200));
-A.fire('touchmove', __touch(140, 200));
-A.fire('touchend', __tend(140, 200));
-out.a1 = T('v271AsStep').textContent;
-/* 왼쪽 밀기 → 그대로 2/8 · 닫히지 않음 */
+/* 비서 설명서 1/8 — v285: 오른쪽→왼쪽 밀기 → 2/8 */
 A.fire('touchstart', __touch(300, 200));
-A.fire('touchend', __tend(200, 200));
+A.fire('touchmove', __touch(260, 200));
+A.fire('touchend', __tend(240, 200));
+out.a1 = T('v271AsStep').textContent;
+/* 왼쪽→오른쪽 밀기 → 이전 1/8 · 닫히지 않음 */
+A.fire('touchstart', __touch(100, 200));
+A.fire('touchend', __tend(170, 200));
 out.a2 = T('v271AsStep').textContent; out.aHid2 = __els.v271AsstManual.hidden;
-/* 오른쪽으로 6번 더 밀어 8/8 로 (마지막 8/8 에서 한 번 더 밀어도 닫히지 않음) */
-for(var i = 0; i < 6; i++){
-  A.fire('touchstart', __touch(60, 200));
-  A.fire('touchmove', __touch(120, 200));
-  A.fire('touchend', __tend(130, 200));
+/* 왼쪽으로 7번 더 밀어 8/8 로 (마지막 8/8 에서 한 번 더 밀어도 닫히지 않음) */
+for(var i = 0; i < 7; i++){
+  A.fire('touchstart', __touch(320, 200));
+  A.fire('touchmove', __touch(280, 200));
+  A.fire('touchend', __tend(250, 200));
 }
 out.aLast = T('v271AsStep').textContent; out.aHidLast = __els.v271AsstManual.hidden; out.aDoneLast = __ls['jb271_asst_manual_done'] || '';
-/* ✕ 버튼 · 하단 「설명 닫기」 로만 닫힘 */
-A.fire('touchstart', { target:{ nodeName:'BUTTON', parentNode:null }, touches:[{ clientX:60, clientY:200 }] });
-A.fire('touchend', { target:{ nodeName:'BUTTON', parentNode:null }, changedTouches:[{ clientX:130, clientY:200 }] });
+/* 왼쪽→오른쪽(이전)으로 8/8 → 7/8 · 닫히지 않음 */
+A.fire('touchstart', __touch(100, 200));
+A.fire('touchend', __tend(170, 200));
+out.aPrev = T('v271AsStep').textContent; out.aHidPrev = __els.v271AsstManual.hidden;
+/* 다시 왼쪽으로 밀어 8/8 */
+A.fire('touchstart', __touch(320, 200));
+A.fire('touchend', __tend(250, 200));
+out.aLast2 = T('v271AsStep').textContent;
+/* 버튼 위에서 시작한 왼쪽 드래그는 스텝 무시(8/8) */
+A.fire('touchstart', { target:{ nodeName:'BUTTON', parentNode:null }, touches:[{ clientX:320, clientY:200 }] });
+A.fire('touchend', { target:{ nodeName:'BUTTON', parentNode:null }, changedTouches:[{ clientX:250, clientY:200 }] });
 out.aAfterBtnSwipe = T('v271AsStep').textContent;
 __els.v271AsOk.fire('click', {});
 out.aOkHidden = __els.v271AsstManual.hidden; out.aOkDone = __ls['jb271_asst_manual_done'] || '';
@@ -321,11 +347,12 @@ try:
     q2 = json.loads(quickjs.Context().eval(Q2))
 except Exception as exc:  # noqa: BLE001
     q2 = {}
-    print('  quickjs(v277 manual as) 오류:', str(exc)[:400])
-check('quickjs: 비서 설명서 — 오른쪽 밀기 1/8→2/8 · 왼쪽 밀기 그대로 · 8/8 마지막에서도 오른쪽 밀기로 닫히지 않음(완료 저장 0)',
-      q2.get('aShow') is True and q2.get('a1') == '2 / 8' and q2.get('a2') == '2 / 8' and q2.get('aHid2') is False
-      and q2.get('aLast') == '8 / 8' and q2.get('aHidLast') is False and q2.get('aDoneLast') == '',
-      str({k: q2.get(k) for k in ['aShow', 'a1', 'a2', 'aLast', 'aHidLast', 'aDoneLast']}))
+    print('  quickjs(v285 manual as) 오류:', str(exc)[:400])
+check('quickjs: 비서 설명서 — 오른쪽→왼쪽 밀기 1/8→2/8 · 왼쪽→오른쪽 밀기 이전 1/8 · 8/8 마지막에서도 밀기로 닫히지 않음(완료 저장 0) · 이전 7/8',
+      q2.get('aShow') is True and q2.get('a1') == '2 / 8' and q2.get('a2') == '1 / 8' and q2.get('aHid2') is False
+      and q2.get('aLast') == '8 / 8' and q2.get('aHidLast') is False and q2.get('aDoneLast') == ''
+      and q2.get('aPrev') == '7 / 8' and q2.get('aHidPrev') is False and q2.get('aLast2') == '8 / 8',
+      str({k: q2.get(k) for k in ['aShow', 'a1', 'a2', 'aHid2', 'aLast', 'aHidLast', 'aDoneLast', 'aPrev', 'aLast2']}))
 check('quickjs: 버튼 위 스와이프는 스텝 무시(8/8) · 하단 「설명 닫기」(v271AsOk) 즉시 닫힘 + 저장',
       q2.get('aAfterBtnSwipe') == '8 / 8' and q2.get('aOkHidden') is True and q2.get('aOkDone') == '1',
       str({k: q2.get(k) for k in ['aAfterBtnSwipe', 'aOkHidden', 'aOkDone']}))

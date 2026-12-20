@@ -2,7 +2,7 @@
 """v238 검사 — 📋 여행 전 필수 등록 5종 통합 허브 + 🔰 초보자용 AI 연결 화면
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.84 · 푸터·여행비서·appVersion 7개 국어 · 1.0.84 정확히 9군데
+    - versionCode 248 / versionName 1.0.85 · 푸터·여행비서·appVersion 7개 국어 · 1.0.85 정확히 9군데
     - v238 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v237 카드보다 앞)
     - V238_I18N 전 키 × 7개 국어(비한국어 한글 0) · jb215.i18n 에 합쳐짐
  ② 📋 여행 전 필수 등록 — 진입 위치
@@ -114,20 +114,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 284', vc is not None and int(vc.group(1)) == 284, vc.group(1) if vc else '')
-check('gradle versionName 1.0.84', vn is not None and vn.group(1) == '1.0.84', vn.group(1) if vn else '')
-check('푸터 1.0.84', '<div class="footver">June bee Version 1.0.84</div>' in html)
-check('여행비서 버전 표기 1.0.84', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.84<', html) is not None)
-check('appVersion 7개 국어 = 1.0.84 · 1.0.84 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.84'[^}]*es:'June bee Version 1\.0\.84'\}", html) is not None
-      and html.count('1.0.84') == 9, str(html.count('1.0.84')))
+check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
+check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
+check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
+check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
+check('appVersion 7개 국어 = 1.0.85 · 1.0.85 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None
+      and html.count('1.0.85') == 9, str(html.count('1.0.85')))
 cards = re.findall(r'✨ June bee v238 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v238 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v238 공지가 v237 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v238 ') < html.find('✨ June bee v237 ')
       and html.count('✨ June bee v238 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS))
 check('v238 공지 한국어 — 여행 전 필수 등록 · 여권 · 항공권 · 숙소 · 입국 QR · 비자 · 3일 무료 체험 · 구글 무료 AI · 고급 설정',
       len(cards) == 7 and all(k in cards[0] for k in ['여행 전 필수 등록', '여권', '항공권', '숙소', '입국 QR', '비자', '3일 무료 체험', '구글 무료 AI', '고급 설정']),
       (cards[0][:90] if cards else ''))
@@ -154,7 +154,7 @@ need_keys = ['v238Pretrip', 'v238Banner', 'v238BannerDone', 'v238BannerSub', 'v2
              'v238DoneBadge', 'v238TodoBadge', 'v238PassNoLab', 'v238PassExpLab',
              'v238GoPass', 'v238GoTicket', 'v238GoHotel', 'v238GoEntry', 'v238GoVisa',
              'v238VisaMark', 'v238VisaUnmark', 'v238VisaChecked', 'v238VisaUnchecked', 'v238VisaDoneSum', 'v238VisaTodoSum',
-             'ai238Head', 'ai238TrialT', 'ai238TrialD', 'ai238TrialLockedD', 'ai238KeyT', 'ai238KeyD', 'ai238GetKey',
+             'ai238Head', 'ai238TrialT', 'ai238TrialD', 'ai238TrialLockedD', 'ai238KeyT', 'ai238KeyD', 'ai238GetKey', 'ai238Cancel', 'ai238Ok',
              'ai238Step1', 'ai238Step2', 'ai238Step3', 'ai238AdvToggle', 'ai238AdvToggleOpen', 'ai238AdvHint',
              'ai238TrialPicked', 'ai238TrialLockedToast']
 miss = [k for k in need_keys if k not in i18n_vals]
@@ -165,10 +165,12 @@ check('v238 문구 — 📋 여행 전 필수 등록 · ✅ 여행 준비 완료
       and i18n_vals.get('v238BannerDone', {}).get('ko') == '✅ 여행 준비 완료 (5/5)'
       and i18n_vals.get('v238Pretrip', {}).get('ko') == '여행 전 필수'
       and '여행 전 필수 등록 ({n}/5)' in i18n_vals.get('v238Banner', {}).get('ko', ''))
-check('AI 문구 — 🎁 3일 무료 체험으로 바로 시작 · 🔑 내 구글 무료 AI 연결하기 (계속 무료) · 🔗 구글 무료 키 받으러 가기 (1분)',
+check('AI 문구 — 🎁 3일 무료 체험으로 바로 시작 · 🔑 내 구글 무료 AI 연결하기 (계속 무료) · v285 [취소]/[확인] (받으러 가기 버튼은 확인이 대신함)',
       i18n_vals.get('ai238TrialT', {}).get('ko') == '🎁 3일 무료 체험으로 바로 시작'
       and i18n_vals.get('ai238KeyT', {}).get('ko') == '🔑 내 구글 무료 AI 연결하기 (계속 무료)'
-      and i18n_vals.get('ai238GetKey', {}).get('ko') == '🔗 구글 무료 키 받으러 가기 (1분)')
+      and i18n_vals.get('ai238GetKey', {}).get('ko') == '🔗 구글 무료 키 받으러 가기 (1분)'
+      and i18n_vals.get('ai238Cancel', {}).get('ko') == '취소'
+      and i18n_vals.get('ai238Ok', {}).get('ko') == '확인')
 check('AI 3줄 안내 — ① 구글 로그인 → ② 파란 버튼 [API 키 만들기] 클릭 → ③ v265: 복사한 키를 붙여넣고 [확인] 한 번',
       i18n_vals.get('ai238Step1', {}).get('ko') == '구글 로그인'
       and '파란 버튼 [API 키 만들기] 클릭' in i18n_vals.get('ai238Step2', {}).get('ko', '')
@@ -286,8 +288,12 @@ check('카드 2 = 🔑 내 구글 무료 AI 연결하기 (계속 무료) — "�
       'id="ai238KeyT">내 구글 무료 AI 연결하기 (계속 무료)<' in aibox
       and 'id="ai238KeyD">구글 무료 열쇠(1분 발급)를 넣으면 3일 뒤에도 계속 무료로 쓸 수 있어요<' in aibox)
 kp = cut('<div id="ai238KeyPane" hidden>', '<div id="aiConnStatus"', aibox)
-check('#ai238KeyPane(기본 숨김) 안 — 1분 발급 버튼 #ai238GetKeyBtn "🔗 구글 무료 키 받으러 가기 (1분)"',
-      'id="ai238KeyPane" hidden>' in aibox and 'id="ai238GetKeyBtn"' in kp and '🔗 구글 무료 키 받으러 가기 (1분)</button>' in kp)
+check('#ai238KeyPane(기본 숨김) 안 — v285 [취소] #ai238GetKeyCancel + [확인] #ai238GetKeyBtn 두 버튼 (주황 단일 받으러 가기 버튼 제거)',
+      'id="ai238KeyPane" hidden>' in aibox and 'id="ai238GetKeyCancel"' in kp and 'id="ai238GetKeyBtn"' in kp
+      and 'id="ai238GetKeyCancel" class="v283firstCancel">취소</button>' in kp
+      and 'id="ai238GetKeyBtn" class="v283firstOk">확인</button>' in kp
+      and '🔗 구글 무료 키 받으러 가기 (1분)</button>' not in kp
+      and kp.find('id="ai238GetKeyCancel"') < kp.find('id="ai238GetKeyBtn"'))
 check('#ai238Steps 3줄 안내 — ① 구글 로그인 · ② 파란 버튼 [API 키 만들기] 클릭 · ③ v265: 복사한 키를 아래 칸에 붙여넣고 [확인] 한 번이면 끝나요',
       'id="ai238Steps"' in kp and 'id="ai238Step1">구글 로그인<' in kp and 'id="ai238Step2">파란 버튼 [API 키 만들기] 클릭<' in kp
       and 'id="ai238Step3">복사한 키를 아래 칸에 붙여넣고 [확인] 한 번이면 끝나요<' in kp)
@@ -307,9 +313,9 @@ first_view = re.sub(r'<!--.*?-->', '', aibox[:aibox.find('<div id="ai238AdvBox" 
 check('첫 화면(고급 설정 밖)에는 aiProviderSel · Cloudflare Account ID · API Token 이 보이지 않는다',
       'aiProviderSel' not in first_view and 'Cloudflare Account ID' not in first_view and 'API Token' not in first_view
       and 'Cloudflare Workers AI' not in first_view and '도구' not in first_view[:0])
-check('AI 화면 JS — ai238Init · ai238ApplyLang · ai238SetMode · ai238Paint · openKeyPage238',
+check('AI 화면 JS — ai238Init · ai238ApplyLang · ai238SetMode · ai238Paint · openKeyPage238 · ai238Cancel(v285)',
       all(('function ' + n + '(') in V238_JS or ('window.' + n + ' =') in V238_JS
-          for n in ['ai238ApplyLang', 'ai238Init', 'ai238SetMode', 'ai238Paint', 'openKeyPage238']))
+          for n in ['ai238ApplyLang', 'ai238Init', 'ai238SetMode', 'ai238Paint', 'openKeyPage238', 'ai238Cancel']))
 check('1분 발급 버튼 → https://aistudio.google.com/app/apikey (앱 AndroidNative.openExternalUrl → window.open → location)',
       "var url = 'https://aistudio.google.com/app/apikey';" in func_src(V238_JS, 'openKeyPage238')
       and 'AndroidNative' in func_src(V238_JS, 'openKeyPage238') and "window.open(url, '_blank')" in func_src(V238_JS, 'openKeyPage238'))
@@ -348,7 +354,7 @@ function __el(id){ if(!__els[id]) __els[id]=__mkEl(id); return __els[id]; }
 ['v238PreTripBanner','v238BannerTitle','v238BannerSub','v238PreTripModal','v238PreTripBack','v238PreTripTitle','v238PreTripCount',
  'v238PreTripClose','v238PreTripSub','v238PreTripBar','v238PreTripBarFill','v238PreTripList','v238PreTripFoot',
  'vaultCardTicket','vaultCardHotel','ai238CardTrial','ai238CardKey','ai238KeyPane','ai238AdvBox','ai238AdvToggle','ai238Head',
- 'ai238TrialT','ai238TrialD','ai238KeyT','ai238KeyD','ai238GetKeyBtn','ai238Step1','ai238Step2','ai238Step3','ai238AdvHint',
+ 'ai238TrialT','ai238TrialD','ai238KeyT','ai238KeyD','ai238GetKeyBtn','ai238GetKeyCancel','ai238Step1','ai238Step2','ai238Step3','ai238AdvHint',
  'aiProviderSel','aiKeyInput','aiKeySave','aiKeyClearBtn'].forEach(__el);
 __els['v238PreTripModal'].hidden = true;
 __els['ai238KeyPane'].hidden = true;

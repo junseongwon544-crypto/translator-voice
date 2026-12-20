@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v254 검사 — June bee v254 (1.0.84)
+"""v254 검사 — June bee v254 (1.0.85)
 
 준 요청 (2026-12-20 03:40~04:24 KST)
   A) 🔒 켜놓기 대기시간 1,300ms 고정 + v248 테스트 슬라이더 제거 — "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고"
@@ -133,20 +133,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 284', vc is not None and int(vc.group(1)) == 284, vc.group(1) if vc else '')
-check('gradle versionName 1.0.84', vn is not None and vn.group(1) == '1.0.84', vn.group(1) if vn else '')
-check('푸터 1.0.84', '<div class="footver">June bee Version 1.0.84</div>' in html)
-check('여행비서 버전 표기 1.0.84', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.84<', html) is not None)
-check('appVersion 7개 국어 = 1.0.84 · 1.0.84 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.84'[^}]*es:'June bee Version 1\.0\.84'\}", html) is not None
-      and html.count('1.0.84') == 9, str(html.count('1.0.84')))
+check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
+check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
+check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
+check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
+check('appVersion 7개 국어 = 1.0.85 · 1.0.85 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None
+      and html.count('1.0.85') == 9, str(html.count('1.0.85')))
 cards = re.findall(r'✨ June bee v254 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v254 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v254 공지가 각 언어 맨 위 (v252 카드보다 앞)',
       html.count('✨ June bee v254 ') == 7
       and html.find('✨ June bee v254 ') < html.find('✨ June bee v252 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v254 공지 한국어 — 1.3초 · 자동 증폭 · 끊기 · 한국어 → 한국어 · L/R 분리 · 블루투스',
       all(k in ko_card for k in ['1.3초', '자동 증폭', '끊기', '한국어 → 한국어', 'L/R 분리', '블루투스']), ko_card[:70])
