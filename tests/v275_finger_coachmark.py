@@ -3,7 +3,8 @@
   · 페이지/카드 모달이 아니라 투명 오버레이(#v275Coach) 위에서 손가락 아이콘(👆)만 화면 중앙 → 대상 아이콘으로 이동해 꾹 누르기(축소 + 파동 링)
   · 대상: 번역기 ⚙️ 설정 아이콘(#setBtn) · 여행 비서 대표 아이콘(#v205PrepToggle .v205pficon)
   · 그 아래 말풍선 「꾹 누르면 숨은 기능이 나와요」 (7개 국어)
-  · 표시 후 3초(setTimeout 3000ms) 자동으로 사라짐 · 화면 터치/대상 버튼 클릭 시 즉시 사라짐
+  · 표시 후 자동으로 사라짐 (v275: 3초 → v277: 5.8초 setTimeout(5800ms)) · 화면 터치/대상 버튼 클릭 시 즉시 사라짐
+  · v277: 꾹 누른 직후 대상 아이콘 주변으로 실제 하위 메뉴(🚕🗺️🌙 · 🛂🏨🔒)가 부채꼴로 펼쳐진다
   · prefers-reduced-motion: reduce 에서도 정적 손가락이 대상 아이콘 위에 그대로 보인다
   · v273 삐꼼 힌트(v273SetHintTry/v273AsHintTry) 코드는 호환용 유지, 실제 진입(v273OnSplashGone/v273OnAssistantOpen)은 v275 를 먼저 부른다
 
@@ -85,8 +86,9 @@ check('손가락 아이콘만 — #v275Finger 👆 · 파동 링 2개(#v275Ring 
       and '<span class="v275Ring" id="v275Ring" aria-hidden="true"></span>' in html
       and '<span class="v275Ring v275Ring2" id="v275Ring2" aria-hidden="true"></span>' in html
       and '<span class="v275Bubble" id="v275Bubble">꾹 누르면 숨은 기능이 나와요</span>' in html)
-check('손가락·링·말풍선 외에는 아무것도 없다 — #v275Coach 안에 span 4개뿐 · 기존 v273Peek 아이콘(🚕🗺️🌙)·비서 버블(🛂🏨🔒)을 그대로 복제하지 않음',
+check('손가락·링·말풍선 + v277 부채꼴 3개 — #v275Coach 안에 손가락 1 · 링 2 · 말풍선 1 · FanItem 3개뿐 · 옛 v273Peek 아이콘(🚕🗺️🌙)·비서 버블(🛂🏨🔒)을 그대로 복제하지 않음',
       html.count('<span class="v275Finger"') == 1 and html.count('<span class="v275Ring') == 2 and html.count('class="v275Bubble"') == 1
+      and html.count('class="v275FanItem"') == 3 and 'id="v275Fan"' in html
       and 'v275ahBub' not in html and ('id="v275Coach" class="v275coach"' in html))
 
 print('\n[③ CSS — 화면 중앙 출발 → 대상으로 이동(v275FingerMove) · 꾹 누르기 축소 · 파동 링 · 말풍선 페이드]')
@@ -117,17 +119,18 @@ check('말풍선 — var(--card) 배경 · 15px/900 · 가운데 정렬 · .on �
       and '#v275Coach.on .v275Bubble{animation:v275BubbleIn 2.8s ease both}' in css
       and '@keyframes v275BubbleIn{' in css and 'html[data-theme="dark"] #v275Coach .v275Bubble{' in css)
 rm = css[css.find('@media (prefers-reduced-motion:reduce){\n    #v275Coach.on .v275Finger'):css.find('/* ==== /v275 ==== */')]
-check('prefers-reduced-motion — 애니메이션 끄고 손가락은 대상 위에 정적으로 (opacity:1 · translate(var(--v275dx),var(--v275dy))) · 말풍선 보임 · 링 숨김',
+check('prefers-reduced-motion — 애니메이션 끄고 손가락은 대상 위에 정적으로 (opacity:1 · translate(var(--v275dx),var(--v275dy))) · 말풍선 보임 · 링 숨김 · v277 부채꼴은 자리에 정적으로 보임',
       '#v275Coach.on .v275Finger{animation:none;opacity:1;transform:translate(var(--v275dx),var(--v275dy)) rotate(-12deg) scale(.86)}' in rm
       and '#v275Coach.on .v275Bubble{animation:none;opacity:1;transform:translate(-50%,0)}' in rm
-      and '#v275Coach.on .v275Ring{animation:none;opacity:0}' in rm)
+      and '#v275Coach.on .v275Ring{animation:none;opacity:0}' in rm
+      and '#v275Coach.on .v275FanItem{animation:none;opacity:1;transform:translate(var(--v275fx),var(--v275fy)) scale(1)}' in rm)
 
 print('\n[④ JS — 대상 좌표 getBoundingClientRect · 중앙 출발 델타 · 3초 자동 닫힘 · 터치/클릭 즉시 닫힘]')
 v275 = html[html.find('  var V275_COACH_MS'):html.find("  try{ if(typeof window !== 'undefined') window.jb275")]
 show = func_src(html, 'v275CoachShow')
 tgt = func_src(html, 'v275CoachTarget')
-check('상수 — V275_COACH_MS = 3000 · setTimeout(function(){ v275CoachHide(); }, V275_COACH_MS) 로 3초 뒤 자동으로 사라짐',
-      'var V275_COACH_MS = 3000;' in html and 'v275CoachTimer = setTimeout(function(){ v275CoachHide(); }, V275_COACH_MS);' in show)
+check('상수 — V275_COACH_MS = 5800 (v277: 3초→5.8초) · setTimeout(function(){ v275CoachHide(); }, V275_COACH_MS) 로 자동으로 사라짐',
+      'var V275_COACH_MS = 5800;' in html and 'v275CoachTimer = setTimeout(function(){ v275CoachHide(); }, V275_COACH_MS);' in show)
 check('대상 — set → $(\'setBtn\') · as → document.querySelector(\'#v205PrepToggle .v205pficon\') || $(\'v205PrepToggle\')',
       "if(mode === 'set') return $('setBtn');" in tgt and "document.querySelector('#v205PrepToggle .v205pficon')" in tgt)
 check('좌표 — 대상 r.left+r.width/2 · r.top+r.height/2 · 손가락 시작은 화면 중앙(innerWidth/2, innerHeight*0.56) · --v275dx/dy = 대상 − 시작',
@@ -251,14 +254,14 @@ try:
 except Exception as exc:  # noqa: BLE001
     q = {}
     print('  quickjs(v275 coach) 오류:', str(exc)[:400])
-check('quickjs: ⚙️ 설정(setBtn) — 손가락 시작 (180,358) · 대상 중심 (340,50) → dx +160px · dy −308px · 타이머 3000ms · .on/hidden 해제 · 문구 T:v275CoachMsg',
-      q.get('set1') is True and q.get('hidden1') is False and q.get('on1') is True and q.get('timerMs') == 3000
+check('quickjs: ⚙️ 설정(setBtn) — 손가락 시작 (180,358) · 대상 중심 (340,50) → dx +160px · dy −308px · 타이머 5800ms · .on/hidden 해제 · 문구 T:v275CoachMsg',
+      q.get('set1') is True and q.get('hidden1') is False and q.get('on1') is True and q.get('timerMs') == 5800
       and q.get('fl') == '180px' and q.get('ft') == '358px' and q.get('dx') == '160px' and q.get('dy') == '-308px'
       and q.get('bub') == 'T:v275CoachMsg' and q.get('nSet1') == 1, str({k: q.get(k) for k in ['set1', 'dx', 'dy', 'timerMs', 'bub']}))
 check('quickjs: 말풍선은 아이콘 아래 (top 50+20+12=82px, x는 화면 안으로 clamp(196px)) · 링은 대상 중심 (340,50) · 크기 54px',
       q.get('bl') == '196px' and q.get('bt') == '82px' and q.get('rl') == '340px' and q.get('rt') == '50px' and q.get('rw') == '54px',
       str({k: q.get(k) for k in ['bl', 'bt', 'rl', 'rt', 'rw']}))
-check('quickjs: 3초 타이머가 실행되면 자동으로 숨김 (hidden true · .on 제거)',
+check('quickjs: 타이머가 실행되면 자동으로 숨김 (hidden true · .on 제거)',
       q.get('hidden2') is True and q.get('on2') is False)
 check('quickjs: 비서 대표 아이콘 — 시작 (180,358) · 대상 중심 (55,235) → dx −125px · dy −123px · 말풍선 top 235+35+12=282px · x는 화면 안으로 clamp(164px) · 링 x 55 · 비서 횟수 1',
       q.get('as1') is True and q.get('adx') == '-125px' and q.get('ady') == '-123px'
