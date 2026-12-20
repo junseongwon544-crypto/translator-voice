@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v226 검사 — 🎧 이어폰 모드 3대 버그 수정 + 상단 블루투스 버튼 제거 + 🎵 내 음악 플레이어
 
-  ① 버전: versionCode 248 / versionName 1.0.81 · 1.0.81 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.82 · 1.0.82 9군데 · v226 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🎧 Deepgram 듀얼 스트림 (language=multi 제거):
        - DeepgramSpeech.kt: setEarphoneLangs(sl, tl) · earphoneStreamLangs → 서로 다르고 둘 다 지원이면 [sl, tl] 두 스트림
        - 같은 AudioRecord PCM 을 두 WebSocket 에 동시 전송 · scriptOf / langMatchesScript / pickBetter 로
@@ -148,13 +148,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 281', vc is not None and int(vc.group(1)) == 281, vc.group(1) if vc else '')
-check('gradle versionName 1.0.81', vn is not None and vn.group(1) == '1.0.81', vn.group(1) if vn else '')
-check('푸터 1.0.81', '<div class="footver">June bee Version 1.0.81</div>' in html)
-check('여행비서 버전 표기 1.0.81', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.81<', html) is not None)
-check('appVersion 7개 국어 = 1.0.81',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.81'[^}]*es:'June bee Version 1\.0\.81'\}", html) is not None)
-check('1.0.81 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.81') == 9, str(html.count('1.0.81')))
+check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
+check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
+check('푸터 1.0.82', '<div class="footver">June bee Version 1.0.82</div>' in html)
+check('여행비서 버전 표기 1.0.82', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.82<', html) is not None)
+check('appVersion 7개 국어 = 1.0.82',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.82'[^}]*es:'June bee Version 1\.0\.82'\}", html) is not None)
+check('1.0.82 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.82') == 9, str(html.count('1.0.82')))
 check('1.0.25 잔재 0', html.count('1.0.25') == 0, str(html.count('1.0.25')))
 check('v226 공지 카드 7개 국어', html.count('✨ June bee v226 ') == 7, str(html.count('✨ June bee v226 ')))
 cards = re.findall(r'✨ June bee v226 [^<]*</b><span class="ntx">([^<]*)</span>', html)

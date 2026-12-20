@@ -12,7 +12,9 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
@@ -53,6 +55,27 @@ class FloatingBubbleService : Service() {
         const val CHANNEL_ID = "june_bee_bubble"
         const val NOTIF_ID = 71071
         const val ACTION_STOP = "com.junseongwon.translatorvoice.STOP_FLOATING_BUBBLE"
+        /* v282: 🐝 PRO 플로팅 배지는 '다른 앱 위에 뜨는 아이콘'이라 앱 화면(팝업 .procard 포함) 위에 겹치면 안 된다.
+           · 앱이 화면 앞에 있는 동안(onResume)에는 숨기고, 다른 앱으로 나가면(onPause) 다시 보여 준다.
+           · 기존에는 TYPE_APPLICATION_OVERLAY 창이 앱 안 팝업 위에도 그대로 떠서 노란 꿀벌 PRO 배지가
+             여행 사진 일기 카드의 설명 문구를 가렸다 (준 신고 2026-12-20 스크린샷). */
+        @Volatile
+        var appInForeground: Boolean = false
+            private set
+
+        @Volatile
+        private var serviceRef: FloatingBubbleService? = null
+
+        /** MainActivity 의 onResume(true) / onPause(false) 에서 불러 아이콘 표시를 맞춘다. */
+        fun notifyAppForeground(ctx: Context, foreground: Boolean) {
+            appInForeground = foreground
+            val svc = serviceRef ?: return
+            try {
+                svc.mainHandler.post { svc.applyVisibility() }
+            } catch (e: Exception) {
+                Log.w(TAG, "notifyAppForeground: ${e.message}")
+            }
+        }
 
         @Volatile
         var running: Boolean = false
@@ -102,7 +125,9 @@ class FloatingBubbleService : Service() {
     }
 
     private var wm: WindowManager? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var bubble: View? = null
+    private var bubbleVisible = false
     private var closeZone: View? = null
     private var closeLabel: TextView? = null
     private var params: WindowManager.LayoutParams? = null
@@ -134,6 +159,7 @@ class FloatingBubbleService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        serviceRef = this
         running = true
         startForegroundCompat()
         createBubble()
@@ -148,6 +174,7 @@ class FloatingBubbleService : Service() {
     }
 
     override fun onDestroy() {
+        if (serviceRef === this) serviceRef = null
         running = false
         try {
             removeViews()
@@ -314,12 +341,44 @@ class FloatingBubbleService : Service() {
             params = p
 
             root.setOnTouchListener { _, ev -> onBubbleTouch(ev) }
-            wm!!.addView(root, p)
             bubble = root
+            bubbleVisible = false
+            /* v282: 앱이 화면 앞에 있으면 보여 주지 않는다 — 다른 앱으로 나가면 showBubbleView() 가 띄운다 */
+            applyVisibility()
         } catch (e: Exception) {
             Log.w(TAG, "createBubble: ${e.message}")
             stopSelf()
         }
+    }
+
+    /* ==== v282 🐝 PRO 배지가 앱 안 팝업(.procard) 글씨를 가리지 않게 앱 앞에 있을 때 숨김 ==== */
+    private fun applyVisibility() {
+        if (appInForeground) hideBubbleView() else showBubbleView()
+    }
+
+    private fun showBubbleView() {
+        val root = bubble ?: return
+        val p = params ?: return
+        if (bubbleVisible) return
+        try {
+            wm?.addView(root, p)
+            bubbleVisible = true
+        } catch (e: Exception) {
+            Log.w(TAG, "showBubbleView: ${e.message}")
+        }
+    }
+
+    private fun hideBubbleView() {
+        val root = bubble ?: return
+        if (!bubbleVisible) return
+        try {
+            wm?.removeView(root)
+        } catch (e: Exception) {
+            Log.w(TAG, "hideBubbleView: ${e.message}")
+        }
+        bubbleVisible = false
+        hideCloseZone()
+        hideOffConfirm()
     }
 
     // ------------------------------------------------------------------ v178 꾹 누르면 끄기
@@ -633,10 +692,11 @@ class FloatingBubbleService : Service() {
         }
         closeVisible = false
         try {
-            if (bubble != null) wm?.removeView(bubble)
+            if (bubbleVisible && bubble != null) wm?.removeView(bubble)
         } catch (e: Exception) {
             // 무시
         }
+        bubbleVisible = false
         bubble = null
         closeZone = null
     }

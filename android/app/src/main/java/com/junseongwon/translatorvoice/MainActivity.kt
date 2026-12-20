@@ -1952,6 +1952,10 @@ class MainActivity : Activity() {
         }
         // v128: 다른 앱(카톡 등)에 갔다 오면 다리가 끊겨 있을 수 있다 — 살아 있는지 확인하고 끊겼으면 다시 붙인다
         ui.postDelayed({ verifyBridge("resume") }, 400)
+        // v282: 🐝 PRO 플로팅 배지는 다른 앱 위에 뜨는 아이콘이라 앱 화면(쪽지·팝업 .procard 포함) 위에 겹치면 안 된다.
+        //   앱이 앞에 있는 동안 숨기고, 다른 앱으로 나가면 onPause 에서 다시 보여 준다.
+        //   syncFloatingBubble 보다 먼저 알려야 새로 시작할 때도 숨은 채로 만든다.
+        FloatingBubbleService.notifyAppForeground(this, true)
         // v171: 🫧 플로팅 대기 아이콘 — 권한 설정 화면에서 돌아왔을 때 등, 켜 둔 상태면 다른 앱 위에 띄운다
         syncFloatingBubble()
     }
@@ -2031,6 +2035,8 @@ class MainActivity : Activity() {
     override fun onPause() {
         pageResumed = false
         jbTrace("onPause")
+        // v282: 다른 앱으로 나가면 🐝 PRO 플로팅 배지를 다시 보여 준다 (앱 안 팝업 위에 겹치지 않게 onResume 에서 숨겼다)
+        FloatingBubbleService.notifyAppForeground(this, false)
         // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
         // v157: 창을 닫거나 뒤로가기로 앱을 나갈 때도 읽던 AI 설명(TTS)이 남지 않게 여기서 바로 끊는다.
         //   (웹 쪽 window.__onAppPause 가 늦게 돌거나 WebView 가 곧 사라지는 순간에도 확실히 멈추게 하는 안전 가드)

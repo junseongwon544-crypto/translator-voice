@@ -2,7 +2,7 @@
 """v246 검사 — 🔗 AI 연결 화면을 v238 「어떻게 시작할까요?」 화면(#aiSettingsBox)으로 통일
                + 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한 안내(S0) · S1 catch 보강
 
-  ① 버전: versionCode 248 / versionName 1.0.81 · 1.0.81 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.82 · 1.0.82 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🔗 AI 연결 화면 통일 (index.html)
      · #aiConnectModal 안: 예전 화면 #aiConnectLegacy(hidden) + #aiConnectHost(hidden) — v238 #aiSettingsBox 가 열 때 여기로 옮겨 온다
      · #aiSettingsBox 는 #aiModal 안에 그대로 (v238 마크업·ID 그대로 — 중복 ID 없음)
@@ -98,20 +98,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 281', vc is not None and int(vc.group(1)) == 281, vc.group(1) if vc else '')
-check('gradle versionName 1.0.81', vn is not None and vn.group(1) == '1.0.81', vn.group(1) if vn else '')
-check('푸터 1.0.81', '<div class="footver">June bee Version 1.0.81</div>' in html)
-check('여행비서 버전 표기 1.0.81', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.81<', html) is not None)
-check('appVersion 7개 국어 = 1.0.81 · 1.0.81 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.81'[^}]*es:'June bee Version 1\.0\.81'\}", html) is not None
-      and html.count('1.0.81') == 9, str(html.count('1.0.81')))
+check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
+check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
+check('푸터 1.0.82', '<div class="footver">June bee Version 1.0.82</div>' in html)
+check('여행비서 버전 표기 1.0.82', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.82<', html) is not None)
+check('appVersion 7개 국어 = 1.0.82 · 1.0.82 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.82'[^}]*es:'June bee Version 1\.0\.82'\}", html) is not None
+      and html.count('1.0.82') == 9, str(html.count('1.0.82')))
 cards = re.findall(r'✨ June bee v246 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v246 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v246 공지가 v245 카드보다 앞 (v247 카드 아래)',
       html.count('✨ June bee v246 ') == 7
       and html.find('✨ June bee v246 ') < html.find('✨ June bee v245 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v281 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v282 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v246 공지 한국어 — 비서 설정 AI 연결 화면 · 어떻게 시작할까요? · 통일 · 블루투스 "근처 기기" 권한 안내 · 실제 입력 장치',
       all(k in ko_card for k in ['AI 연결', '어떻게 시작할까요?', '통일', '블루투스', '근처 기기', '권한', '입력', 'OPPO Enco Air2i']),
