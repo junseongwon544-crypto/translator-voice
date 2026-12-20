@@ -24,6 +24,9 @@ import kotlin.math.sqrt
  */
 class WhisperSpeech(private val context: Context) {
 
+    /** v278 🇰🇷 마지막 인식 문장의 말 끝 억양 — "rising" / "falling" / "flat" (MainActivity 가 srPitch 로 넘긴다) */
+    @Volatile var lastPitchDir: String = "flat"
+
     interface Callback {
         fun onResult(text: String)
         fun onNoSpeech()
@@ -323,6 +326,8 @@ class WhisperSpeech(private val context: Context) {
             return
         }
 
+        /* v278 🇰🇷 말 끝 억양(피치) — 발화 PCM 의 끝 0.35초 vs 앞 0.35초 → rising/falling/flat */
+        lastPitchDir = try { PitchTail.directionFloat(pcm, SAMPLE_RATE) } catch (t: Throwable) { "flat" }
         Log.i(TAG, "인식 시작: ${pcm.size * 1000 / SAMPLE_RATE}ms, lang=$langTag")
         val started = System.currentTimeMillis()
         val text = try {

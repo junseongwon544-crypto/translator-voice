@@ -6069,6 +6069,8 @@ class MainActivity : Activity() {
                     srFinish()
                     return
                 }
+                /* v278 🇰🇷 말 끝 억양(피치) — srFinal 직전에 srPitch{dir} 로 넘긴다 */
+                try { emit("srPitch", "dir" to ws.lastPitchDir) } catch (t: Throwable) { }
                 emit("srFinal", "text" to text)
             }
 
@@ -6232,6 +6234,8 @@ class MainActivity : Activity() {
                 val low = pendingLowWords
                 pendingLowWords = emptyList()
                 if (low.isNotEmpty()) emit("srConf", "words" to org.json.JSONArray(low))
+                /* v278 🇰🇷 말 끝 억양(피치) — srFinal 직전에 srPitch{dir} 로 넘긴다 */
+                try { emit("srPitch", "dir" to ds.lastPitchDir) } catch (t: Throwable) { }
                 emit("srFinal", "text" to text)
             }
 

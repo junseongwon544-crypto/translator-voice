@@ -67,6 +67,9 @@ import kotlin.math.sqrt
  */
 class DeepgramSpeech(private val context: Context) {
 
+    /** v278 🇰🇷 마지막 인식 문장의 말 끝 억양 — "rising" / "falling" / "flat" (MainActivity 가 srPitch 로 넘긴다) */
+    @Volatile var lastPitchDir: String = "flat"
+
     interface Callback {
         /** v204: 중간 결과 미리보기 (!is_final) — 화면은 srPartial 로 받는다 */
         fun onPartial(text: String)
@@ -95,6 +98,8 @@ class DeepgramSpeech(private val context: Context) {
         /** v251 ⚠️ 확신도 낮은 단어 — 최종 결과.onResult 직전에 낱말별 confidence < LOW_CONF_THRESHOLD(0.70) 인 단어들을 넘긴다
          *  (예: ["감삼각", "누계약"] · 낮은 단어가 없으면 부르지 않는다 · 기본 구현은 아무 일도 안 함) */
         fun onConfidence(lowWords: List<String>) {}
+        /** v278 🇰🇷 말 끝 억양 — onResult 직전에 "rising" / "falling" / "flat" (기본 구현은 아무 일도 안 함) */
+        fun onPitch(dir: String) {}
     }
 
     companion object {
@@ -871,6 +876,10 @@ class DeepgramSpeech(private val context: Context) {
         var speechNoiseCapDb = -90.0
         var readErrors = 0
         val shorts = ShortArray(FRAME)
+        /* v278 🇰🇷 말 끝 억양(피치) — 최근 ~1.4초 PCM 만 링버퍼에 모아 발화 끝 피치를 잰다 */
+        val recentPcm = ArrayDeque<ShortArray>()
+        var recentSamples = 0
+        val recentMaxSamples = SAMPLE_RATE * 14 / 10
         /* v242 🎧 이어폰 마이크(SCO) 무음 감시 — 소리(db > SCO_HEARD_DB)가 한 번이라도 들어왔는지 · 벽시계로 1.2초·3초를 센다 */
         var scoHeard = false
         var scoChecked = !btInput
@@ -1040,6 +1049,14 @@ class DeepgramSpeech(private val context: Context) {
                 /* v237 이어폰 모드 게인 — 폰 마이크는 earGain(기본 1.8배), 👖 주머니 모드(SCO)는 SCO_FIXED_GAIN(1.0x → 최소 2.4배) */
                 if (s.earphone) applyBluetoothGain(copy, earGainCfg)
                 else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
+                /* v278 🇰🇷 말 끝 억양용 최근 PCM — 마지막 ~1.4초만 남긴다 */
+                try {
+                    recentPcm.addLast(copy)
+                    recentSamples += copy.size
+                    while (recentSamples > recentMaxSamples && recentPcm.isNotEmpty()) {
+                        recentSamples -= recentPcm.removeFirst().size
+                    }
+                } catch (t: Throwable) { }
 
                 /* v243 🎧 이어폰 마이크(SCO) 자동 증폭(AGC) — 3.2배 증폭 뒤에도 -70~-50dB 로 너무 작아 Deepgram 이 받아 적지 못하던 문제
                    (준 제보 2026-12-19: "데시벨은 70에서 50 사이 왔다 갔다 하는데") — 소음 바닥을 따라가며
@@ -1279,6 +1296,8 @@ class DeepgramSpeech(private val context: Context) {
         if (lowWords.isNotEmpty()) {
             try { callback.onConfidence(lowWords) } catch (t: Throwable) { }
         }
+        /* v278 🇰🇷 말 끝 억양(피치) — 최근 PCM 의 발화 끝 0.35초 vs 앞 0.35초 → rising/falling/flat */
+        lastPitchDir = try { PitchTail.directionFrames(recentPcm, SAMPLE_RATE) } catch (t: Throwable) { "flat" }
         if (text.isBlank()) {
             callback.onNoSpeech()
         } else {
