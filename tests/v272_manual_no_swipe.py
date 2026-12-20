@@ -12,7 +12,7 @@
     · 뒤로 가기(V178_LAYERS · v271BackFirst)와 ✕ · 「설명 닫기」 · 그림 클릭 다음 스텝은 그대로.
  ② 그림 영역(#v271TrStage · #v271AsStage)을 좌우로 12px 넘게 끌었을 때는 클릭(다음 스텝)으로 오인하지 않는다.
  ③ 상단 ✕(.v271Close) — 38px 원형 배지, 라이트 다크 모두 고대비(라이트 검정+흰 ✕ / 다크 주황+검은 ✕).
- ④ 버전 272 / 1.0.74 · 최상단 v272 공지 카드 7개 국어 · assets 바이트 일치.
+ ④ 버전 272 / 1.0.75 · 최상단 v272 공지 카드 7개 국어 · assets 바이트 일치.
 
   python3 tests/v272_manual_no_swipe.py
 """
@@ -110,19 +110,19 @@ def func_src(src, name):
 print('[① 버전 · 최상단 v272 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 274 · versionName 1.0.74', vc is not None and int(vc.group(1)) == 274 and vn is not None and vn.group(1) == '1.0.74',
+check('gradle versionCode 275 · versionName 1.0.75', vc is not None and int(vc.group(1)) == 275 and vn is not None and vn.group(1) == '1.0.75',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.74 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.74') == 9 and html.count('1.0.71') == 0
-      and "ver = '1.0.' + '74'" in html and "var V265_VERSION = '1.0.' + '74', V265_VERSION_CODE = 274;" in html,
-      str(html.count('1.0.74')))
+check('1.0.75 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.75') == 9 and html.count('1.0.71') == 0
+      and "ver = '1.0.' + '75'" in html and "var V265_VERSION = '1.0.' + '75', V265_VERSION_CODE = 275;" in html,
+      str(html.count('1.0.75')))
 cards = re.findall(r'✨ June bee v272 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v272 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 좌우로 밀어도/✕/설명 닫기/오른쪽', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['좌우로 밀어도', '✕', '설명 닫기', '오른쪽']), str(len(cards)))
-check('v274 공지가 각 언어 맨 위 (그 아래 v273·v272·v271) · v273 카드 유지',
-      html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
-      and html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v274 " % lg) in html for lg in LANGS))
+check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272·v271) · v274 카드 유지',
+      html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
+      and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v275 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -414,9 +414,9 @@ try:
 except Exception as exc:  # noqa: BLE001
     q4 = {}
     print('  quickjs(drag as) 오류:', str(exc)[:400])
-check('quickjs: 비서 설명서 — 좌우 끌기+클릭 무시(1/5 유지·닫힘 없음) · 탭은 2/5 · 상단 ✕ 즉시 닫힘+저장 유지',
-      q4.get('aShow') is True and q4.get('aDragStep') == '1 / 5' and q4.get('aDragHidden') is False
-      and q4.get('aTapStep') == '2 / 5' and q4.get('aXHidden') is True and q4.get('aXDone') == '1', str(q4)[:220])
+check('quickjs: 비서 설명서 — 좌우 끌기+클릭 무시(1/8 유지·닫힘 없음) · 탭은 2/8 · 상단 ✕ 즉시 닫힘+저장 유지',
+      q4.get('aShow') is True and q4.get('aDragStep') == '1 / 8' and q4.get('aDragHidden') is False
+      and q4.get('aTapStep') == '2 / 8' and q4.get('aXHidden') is True and q4.get('aXDone') == '1', str(q4)[:220])
 
 print('\n[⑦ 보존 — v271 설명서 다시 뜨지 않음 · v270 카메라 폴더 · v268 안내 일정 · 자산 일치]')
 check('v271 저장 키·재진입 · v270 카메라 폴더(V269_KEY · v269CamFolder) · v268 안내 일정(jb268_notice_sched_v1) 유지',

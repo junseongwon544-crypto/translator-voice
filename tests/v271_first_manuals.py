@@ -110,20 +110,20 @@ def func_src(src, name):
 print('[① 버전 · 최상단 v271 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 274 · versionName 1.0.74', vc is not None and int(vc.group(1)) == 274 and vn is not None and vn.group(1) == '1.0.74',
+check('gradle versionCode 275 · versionName 1.0.75', vc is not None and int(vc.group(1)) == 275 and vn is not None and vn.group(1) == '1.0.75',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.74 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.74') == 9 and html.count('1.0.71') == 0
-      and "ver = '1.0.' + '74'" in html and "var V265_VERSION = '1.0.' + '74', V265_VERSION_CODE = 274;" in html,
-      str(html.count('1.0.74')))
+check('1.0.75 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.75') == 9 and html.count('1.0.71') == 0
+      and "ver = '1.0.' + '75'" in html and "var V265_VERSION = '1.0.' + '75', V265_VERSION_CODE = 275;" in html,
+      str(html.count('1.0.75')))
 cards = re.findall(r'✨ June bee v271 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v271 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 첫 실행/사용설명서/한 번만/핸즈프리/API',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['첫 실행 사용설명서', '한 번만', '핸즈프리', 'API']), str(len(cards)))
-check('v274 공지가 각 언어 맨 위 · 그 아래 v273·v272·v271 카드 · v274 카드 7개 국어',
-      html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
-      and html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ') < html.find('✨ June bee v268 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v274 " % lg) in html for lg in LANGS))
+check('v275 공지가 각 언어 맨 위 · 그 아래 v274·v273·v272·v271 카드 · v275 카드 7개 국어',
+      html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
+      and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v275 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -176,45 +176,54 @@ check('CSS — 모달 fixed inset 0 · z-index 2600 · hidden display none · �
       and '.v271StepPanel{display:none;flex-direction:column;gap:6px}' in html
       and '.v271StepPanel.on{display:flex}' in html)
 
-print('\n[③ 비서 설명서 — 5스텝 마크업 · 1번 퀵메뉴 꾹 누르기 장면]')
+print('\n[③ 비서 설명서 — v274: 8스텝 마크업 · 상위 폴더 → 하위 기능 · 1번 퀵메뉴 꾹 누르기 장면]')
 asst = cut('<!-- ==== v271 🧳 여행 비서', '<!-- ==== v269', html)
-check('#v271AsstManual — role=dialog aria-modal · hidden · ✕(#v271AsClose) · 스텝 표시(#v271AsStep "1 / 5") · 점 5개(#v271AsDot1~5)',
+check('#v271AsstManual — role=dialog aria-modal · hidden · ✕(#v271AsClose) · 스텝 표시(#v271AsStep "1 / 8") · 점 8개(#v271AsDot1~8)',
       'id="v271AsstManual" role="dialog" aria-modal="true" aria-labelledby="v271AsTitle" hidden' in html
-      and 'id="v271AsClose"' in asst and 'id="v271AsStep" class="v271StepNo">1 / 5</span>' in asst
-      and all(('id="v271AsDot%d"' % n) in asst for n in (1, 2, 3, 4, 5)))
-check('그림(본문) 영역 #v271AsStage(role=button) 안에 5개 패널 #v271AsP1~5 순서대로 · P1 만 .on · data-v271-step 1~5',
+      and 'id="v271AsClose"' in asst and 'id="v271AsStep" class="v271StepNo">1 / 8</span>' in asst
+      and all(('id="v271AsDot%d"' % n) in asst for n in range(1, 9)))
+check('그림(본문) 영역 #v271AsStage(role=button) 안에 8개 패널 #v271AsP1~8 순서대로 · P1 만 .on · data-v271-step 1~8',
       'id="v271AsStage" class="v271StageClick" role="button" tabindex="0"' in asst
       and 'class="v271StepPanel on" id="v271AsP1" data-v271-step="1"' in asst
-      and all(('class="v271StepPanel" id="v271AsP%d" data-v271-step="%d"' % (n, n)) in asst for n in (2, 3, 4, 5))
-      and asst.find('id="v271AsP1"') < asst.find('id="v271AsP2"') < asst.find('id="v271AsP3"')
-      < asst.find('id="v271AsP4"') < asst.find('id="v271AsP5"'))
+      and all(('class="v271StepPanel" id="v271AsP%d" data-v271-step="%d"' % (n, n)) in asst for n in range(2, 9))
+      and [asst.find('id="v271AsP%d"' % n) for n in range(1, 9)] == sorted(asst.find('id="v271AsP%d"' % n) for n in range(1, 9)))
 a1 = cut('id="v271AsP1"', 'id="v271AsP2"', asst)
 a2 = cut('id="v271AsP2"', 'id="v271AsP3"', asst)
 a3 = cut('id="v271AsP3"', 'id="v271AsP4"', asst)
 a4 = cut('id="v271AsP4"', 'id="v271AsP5"', asst)
-a5 = cut('id="v271AsP5"', 'class="v271Dots"', asst)
-check('1/5 (1번) 🪭 퀵메뉴 꾹 누르기 — 비서 원형 아이콘(#v271Hub 🍽️) · 손가락(#v271Finger 👆) · 눌림 파동 링 2개(#v271Ring / #v271Ring2) · 부채꼴 퀵메뉴 5개(#v271Fan1~5)',
-      'class="v271Hub"' in a1 and '🍽️' in a1 and 'class="v271Finger">👆</span>' in a1
+a5 = cut('id="v271AsP5"', 'id="v271AsP6"', asst)
+a6 = cut('id="v271AsP6"', 'id="v271AsP7"', asst)
+a7 = cut('id="v271AsP7"', 'id="v271AsP8"', asst)
+a8 = cut('id="v271AsP8"', 'class="v271Dots"', asst)
+check('1/8 꾹 누르기 — 상위 폴더 #v271AsF1 · 하위 기능 #v271As1T · 비서 원형 아이콘(#v271Hub 🍽️) · 손가락(#v271Finger 👆) · 파동 링 2개 · 부채꼴 5개(#v271Fan1~5)',
+      'id="v271AsF1">🧭 여행 비서 기본</span>' in a1 and 'id="v271As1T">🪭 비서 아이콘 꾹 누르기</b>' in a1
+      and 'id="v271As1D"' in a1 and '꾹 누르고 있으면 다른 기능이 나와요' in a1
+      and 'class="v271Hub"' in a1 and '🍽️' in a1 and 'class="v271Finger">👆</span>' in a1
       and 'class="v271Ring"' in a1 and 'class="v271Ring v271Ring2"' in a1
       and all(('v271Fan%d' % n) in a1 for n in (1, 2, 3, 4, 5)))
-check('1번 문구 — #v271As1T "꾹 누르고 있으면 다른 기능이 나와요" (그 아래 #v271As1D 설명)',
-      'id="v271As1T">꾹 누르고 있으면 다른 기능이 나와요</b>' in a1 and 'id="v271As1D"' in a1)
-check('2/5 📋 여행 전 필수 등록 — 5칸(#v271Chk1~5 각각 <i>✓</i>) · 진행 바(#v271Prog) · 자동 연동(#v271Link)',
-      all(('class="v271Chk v271Chk%d"' % n) in a2 for n in (1, 2, 3, 4, 5)) and a2.count('<i>✓</i>') == 5
-      and 'class="v271Prog"' in a2 and 'class="v271Link"' in a2
-      and 'id="v271As2T">📋 여행 전 필수 등록</b>' in a2 and '입국심사 · 환승 · 숙소 길찾기' in a2)
-check('3/5 🍽️ 메뉴판 주문 · 🧾 영수증 바가지 대조 — 메뉴판(#v271OrderMenu) + 스캔 줄 · 담기(#v271CartPop) · 영수증(#v271Receipt) · 대조 배지(#v271Compare)',
-      'class="v271OrderMenu"' in a3 and 'v271ScanLine' in a3 and 'class="v271CartPop"' in a3
-      and 'class="v271Receipt"' in a3 and 'class="v271Compare"' in a3
-      and 'id="v271As3T">🍽️ 메뉴판 주문 · 🧾 영수증 바가지 대조</b>' in a3)
-check('4/5 🗺️ AI 여행 코스 · 🚕 택시 · 숙소 막차 — 코스 동선(#v271Route + 핀 3개 #v271Pin1~3) · 기사님 큰 글씨 카드(#v271TaxiCard) · 막차 신호등(#v271Signal 3칸)',
-      'class="v271Route"' in a4 and all(('v271Pin%d' % n) in a4 for n in (1, 2, 3))
-      and 'class="v271TaxiCard"' in a4 and 'class="v271Signal"><i></i><i></i><i></i></span>' in a4
-      and 'id="v271As4T">🗺️ AI 여행 코스 · 🚕 택시 · 숙소 막차</b>' in a4)
-check('5/5 🎥 라이브 번역 · 🆘 긴급 SOS — 라이브 카메라(#v271Cam 🛍️ 💊 LIVE + 스캔 줄) · SOS 버튼(#v271Sos + 파동 2개) · 위치 핀(#v271Loc)',
-      'class="v271Cam"' in a5 and '🛍️' in a5 and '💊' in a5 and '>LIVE</b>' in a5 and 'v271ScanLine' in a5
-      and 'class="v271Sos"><i></i><i></i><b>🆘</b></span>' in a5 and 'class="v271Loc">📍</span>' in a5
-      and 'id="v271As5T">🎥 라이브 번역 · 🆘 긴급 SOS</b>' in a5)
+check('2/8 출국 준비 서류 — 상위 폴더 #v271AsF2 · #v271As2T 🧳 출국 준비 서류 · 5칸(#v271Chk1~5 ✓) · 진행 바(#v271Prog) · 연결(#v271Link)',
+      'id="v271AsF2">🧰 전체 메뉴 · 🧳 준비·안전</span>' in a2 and 'id="v271As2T">🧳 출국 준비 서류</b>' in a2
+      and all(('class="v271Chk v271Chk%d"' % n) in a2 for n in (1, 2, 3, 4, 5)) and a2.count('<i>✓</i>') == 5
+      and 'class="v271Prog"' in a2 and 'class="v271Link"' in a2 and '입국심사 · 환승 · 숙소 길찾기' in a2)
+check('3/8 입국심사 한꺼번에 보기 — 상위 폴더 ✈️ 공항·출입국 · #v271As3T 🪪 입국심사 한꺼번에 보기 · 서류 5장(#v274Doc1~5) · 모아 보기 카드(#v274AllCard) · 심사관(#v274Officer)',
+      'id="v271AsF3">✈️ 공항·출입국</span>' in a3 and 'id="v271As3T">🪪 입국심사 한꺼번에 보기</b>' in a3
+      and all(('v274Doc%d' % n) in a3 for n in (1, 2, 3, 4, 5)) and 'class="v274AllCard"' in a3 and 'class="v274Officer"' in a3)
+check('4/8 공항 혼잡도 — 상위 폴더 ✈️ 공항·출입국 · #v271As4T 🛫 공항 혼잡도 · 터미널(#v274Term) · 대기줄(#v274Queue 🧍4) · 게이지(#v274Gauge/#v274GFill) · 신호등(#v274Lights)',
+      'id="v271AsF4">✈️ 공항·출입국</span>' in a4 and 'id="v271As4T">🛫 공항 혼잡도</b>' in a4
+      and 'class="v274Term"' in a4 and 'class="v274Queue"' in a4 and a4.count('🧍') == 4
+      and 'class="v274Gauge"' in a4 and 'class="v274GFill"' in a4 and 'class="v274Lights"' in a4)
+check('5/8 레스토랑 — 상위 폴더 🍽️ 식사·쇼핑 · #v271As5T 🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조) · 메뉴판·담기·영수증·대조',
+      'id="v271AsF5">🍽️ 식사·쇼핑</span>' in a5 and 'id="v271As5T">🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조)</b>' in a5
+      and 'class="v271OrderMenu"' in a5 and 'class="v271CartPop"' in a5 and 'class="v271Receipt"' in a5 and 'class="v271Compare"' in a5)
+check('6/8 라이브 — 상위 폴더 🧳 준비·안전 · #v271As6T 🎥 라이브 (AI 쇼핑 · 약국 · 도슨트) · LIVE 카메라(#v271Cam) · 자막 바(#v274Subs)',
+      'id="v271AsF6">🧳 준비·안전</span>' in a6 and 'id="v271As6T">🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)</b>' in a6
+      and 'class="v271Cam"' in a6 and '>LIVE</b>' in a6 and '🛍️' in a6 and '💊' in a6 and '🏛️' in a6 and 'class="v274Subs"' in a6)
+check('7/8 여행·영어 일기 — 상위 폴더 🧳 여행 비서 · #v271As7T 📸 여행 일기 · 🗣️ 영어 일기(AI 통화) · 사진(#v274Photo) · 일기(#v274Book ✍️) · 통화(#v274Call)',
+      'id="v271AsF7">🧳 여행 비서</span>' in a7 and 'id="v271As7T">📸 여행 일기 · 🗣️ 영어 일기(AI 통화)</b>' in a7
+      and 'class="v274Photo"' in a7 and 'class="v274Book"' in a7 and 'class="v274Call"' in a7)
+check('8/8 대중교통 — 상위 폴더 🚇 이동·숙소 · #v271As8T 🚇 대중교통 · 숙소 막차 · 🚕 택시 · 노선 핀(#v271Pin1~3 🚇 🚌 📍) · 택시 카드(#v271TaxiCard) · 신호등(#v271Signal)',
+      'id="v271AsF8">🚇 이동·숙소</span>' in a8 and 'id="v271As8T">🚇 대중교통 · 숙소 막차 · 🚕 택시</b>' in a8
+      and all(('v271Pin%d' % n) in a8 for n in (1, 2, 3)) and 'class="v271TaxiCard"' in a8 and 'class="v271Signal"' in a8)
 check('힌트 #v271AsHint · 하단 「설명 닫기」 버튼(#v271AsOk)',
       'id="v271AsHint" class="v271Hint">그림을 누르면 다음 설명 · 아래 버튼으로 닫기</p>' in asst
       and 'id="v271AsOk" class="v271Ok">설명 닫기</button>' in asst)
@@ -276,12 +285,12 @@ check("저장 키 — V271_TR_KEY 'jb271_tr_manual_done' · V271_AS_KEY 'jb271_a
       "var V271_TR_KEY = 'jb271_tr_manual_done';" in html and "var V271_AS_KEY = 'jb271_asst_manual_done';" in html
       and "aiPrefNative(k, '1')" in func_src(html, 'v271Mark')
       and "'jb271_tr_manual_done', 'jb271_asst_manual_done'" in html)
-check('스텝 상수 — V271_TR_STEPS = 3, V271_AS_STEPS = 5 · 시작 1 · v271TrPaint/v271AsPaint 가 패널·점 .on 과 "n / N" 글자',
-      'var V271_TR_STEPS = 3, V271_AS_STEPS = 5;' in html and 'var v271TrStep = 1, v271AsStep = 1;' in html
+check('스텝 상수 — V271_TR_STEPS = 3, V271_AS_STEPS = 8 · 시작 1 · v271TrPaint/v271AsPaint 가 패널·점 .on 과 "n / N" 글자',
+      'var V271_TR_STEPS = 3, V271_AS_STEPS = 8;' in html and 'var v271TrStep = 1, v271AsStep = 1;' in html
       and "st.textContent = v271TrStep + ' / ' + V271_TR_STEPS;" in func_src(html, 'v271TrPaint')
       and "st.textContent = v271AsStep + ' / ' + V271_AS_STEPS;" in func_src(html, 'v271AsPaint')
       and "p.classList.add('on')" in func_src(html, 'v271TrPaint') and "d.classList.add('on')" in func_src(html, 'v271AsPaint'))
-check('다음 스텝 — v271TrNext: 3 미만이면 ++, 마지막이면 v271TrClose · v271AsNext: 5 미만이면 ++, 마지막이면 v271AsClose',
+check('다음 스텝 — v271TrNext: 3 미만이면 ++, 마지막이면 v271TrClose · v271AsNext: 8 미만이면 ++, 마지막이면 v271AsClose',
       'if(v271TrStep < V271_TR_STEPS){ v271TrStep++; return v271TrPaint(); }' in func_src(html, 'v271TrNext')
       and 'return v271TrClose();' in func_src(html, 'v271TrNext')
       and 'if(v271AsStep < V271_AS_STEPS){ v271AsStep++; return v271AsPaint(); }' in func_src(html, 'v271AsNext')
@@ -308,8 +317,7 @@ vt = cut('  var V271_T = {', '  (function(){ for(var k in V271_T)', html)
 keys = re.findall(r'\n    (v271\w+):\{', vt)
 need = ['v271Close', 'v271CloseAll', 'v271TrTitle', 'v271TrLead', 'v271TrHint',
         'v271Tr1T', 'v271Tr1D', 'v271Tr2T', 'v271Tr2D', 'v271Tr3T', 'v271Tr3D',
-        'v271AsTitle', 'v271AsHint', 'v271As1T', 'v271As1D', 'v271As2T', 'v271As2D',
-        'v271As3T', 'v271As3D', 'v271As4T', 'v271As4D', 'v271As5T', 'v271As5D']
+        'v271AsTitle', 'v271AsHint'] + [t % n for n in range(1, 9) for t in ('v271AsF%d', 'v271As%dT', 'v271As%dD')]
 all_ok = True
 bad = []
 for k in keys:
@@ -330,11 +338,15 @@ check('번역기 3스텝 문구 — 자동 대화 모드 (추천) · 핸즈프�
       "v271Tr1T:{ko:'🎙️ 자동 대화 모드 (추천)'" in vt and "v271Tr2T:{ko:'🎧 핸즈프리 모드'" in vt
       and "v271Tr3T:{ko:'🎤 수동 마이크 · 📷 사진 번역'" in vt
       and '일반 / 주머니 / 시끄러운 곳' in vt and 'Auto conversation mode' in vt and 'Hands-free mode' in vt)
-check('비서 5스텝 문구 — 1번 「꾹 누르고 있으면 다른 기능이 나와요」 · 여행 전 필수 등록 · 메뉴판 주문·영수증 바가지 대조 · AI 여행 코스·택시·숙소 막차 · 라이브 번역·긴급 SOS',
-      "v271As1T:{ko:'꾹 누르고 있으면 다른 기능이 나와요'" in vt
-      and "v271As2T:{ko:'📋 여행 전 필수 등록'" in vt and "v271As3T:{ko:'🍽️ 메뉴판 주문 · 🧾 영수증 바가지 대조'" in vt
-      and "v271As4T:{ko:'🗺️ AI 여행 코스 · 🚕 택시 · 숙소 막차'" in vt and "v271As5T:{ko:'🎥 라이브 번역 · 🆘 긴급 SOS'" in vt
-      and 'Press and hold to see more tools' in vt)
+check('비서 8스텝 문구 — 1 꾹 누르기 · 2 출국 준비 서류 · 3 입국심사 한꺼번에 보기 · 4 공항 혼잡도 · 5 레스토랑 · 6 라이브 · 7 여행·영어 일기 · 8 대중교통 · 상위 폴더 7개 국어',
+      "v271As1T:{ko:'🪭 비서 아이콘 꾹 누르기'" in vt and '꾹 누르고 있으면 다른 기능이 나와요' in vt
+      and "v271As2T:{ko:'🧳 출국 준비 서류'" in vt and "v271As3T:{ko:'🪪 입국심사 한꺼번에 보기'" in vt
+      and "v271As4T:{ko:'🛫 공항 혼잡도'" in vt and "v271As5T:{ko:'🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조)'" in vt
+      and "v271As6T:{ko:'🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)'" in vt and "v271As7T:{ko:'📸 여행 일기 · 🗣️ 영어 일기(AI 통화)'" in vt
+      and "v271As8T:{ko:'🚇 대중교통 · 숙소 막차 · 🚕 택시'" in vt
+      and "v271AsF2:{ko:'🧰 전체 메뉴 · 🧳 준비·안전'" in vt and "v271AsF3:{ko:'✈️ 공항·출입국'" in vt
+      and "v271AsF5:{ko:'🍽️ 식사·쇼핑'" in vt and "v271AsF8:{ko:'🚇 이동·숙소'" in vt
+      and 'Long-press an assistant icon' in vt and 'Departure documents' in vt)
 
 print('\n[⑦ quickjs — 번역기 3스텝: 그림 클릭 1→2→3→닫힘 · 「설명 닫기」/✕ 즉시 종료 · 재진입 미표시]')
 V271_SRC = cut('  var V271_TR_KEY = ', "  try{ if(typeof window !== 'undefined') window.jb269 = ", html)
@@ -459,7 +471,7 @@ check('quickjs: 비서 화면이 떠 있으면 번역기 설명서는 안 뜬다
       q2.get('eSplash') is False and q2.get('eTrHidden') is True
       and q2.get('fShow') is True and q2.get('fBack') is True and q2.get('fHidden') is True and q2.get('fDone') == '1')
 
-print('\n[⑧ quickjs — 비서 5스텝: API 안내 뒤 1회 표시 · 그림 클릭 1→2→3→4→5→닫힘 · 「설명 닫기」/✕ 즉시 종료]')
+print('\n[⑧ quickjs — 비서 8스텝: API 안내 뒤 1회 표시 · 그림 클릭 1→…→8→닫힘 · 「설명 닫기」/✕ 즉시 종료]')
 Q3 = HARNESS + V271_SRC + r'''
 var out = {};
 /* 비서 A — #v265First 가 떴다가 ✕ 닫힘 → 비서 설명서 1/5 부터 */
@@ -472,13 +484,16 @@ out.aVis1 = (__els.v271AsstManual.hidden === false);
 out.aStep0 = T('v271AsStep').textContent;
 out.aP1on = T('v271AsP1').classList.contains('on');
 out.aPress = T('v271As1T').textContent;
-/* 그림 클릭 1→2→3→4→5 */
+/* 그림 클릭 1→2→3→4→5→6→7→8 */
 __els.v271AsStage.handlers.click(); out.s2 = T('v271AsStep').textContent; out.p2 = T('v271AsP2').classList.contains('on'); out.p1off = !T('v271AsP1').classList.contains('on');
 __els.v271AsStage.handlers.click(); out.s3 = T('v271AsStep').textContent; out.p3 = T('v271AsP3').classList.contains('on');
 __els.v271AsStage.handlers.click(); out.s4 = T('v271AsStep').textContent; out.p4 = T('v271AsP4').classList.contains('on');
-__els.v271AsStage.handlers.click(); out.s5 = T('v271AsStep').textContent; out.p5 = T('v271AsP5').classList.contains('on'); out.dot5 = T('v271AsDot5').classList.contains('on');
+__els.v271AsStage.handlers.click(); out.s5 = T('v271AsStep').textContent; out.p5 = T('v271AsP5').classList.contains('on');
+__els.v271AsStage.handlers.click(); out.s6 = T('v271AsStep').textContent; out.p6 = T('v271AsP6').classList.contains('on');
+__els.v271AsStage.handlers.click(); out.s7 = T('v271AsStep').textContent; out.p7 = T('v271AsP7').classList.contains('on');
+__els.v271AsStage.handlers.click(); out.s8 = T('v271AsStep').textContent; out.p8 = T('v271AsP8').classList.contains('on'); out.dot8 = T('v271AsDot8').classList.contains('on');
 out.doneBefore = __ls['jb271_asst_manual_done'];
-/* 5/5 에서 그림 클릭 → 닫힘 + 저장 */
+/* 8/8 에서 그림 클릭 → 닫힘 + 저장 */
 __els.v271AsStage.handlers.click();
 out.aHidden = __els.v271AsstManual.hidden;
 out.aDone = __ls['jb271_asst_manual_done'];
@@ -493,15 +508,17 @@ try:
 except Exception as exc:  # noqa: BLE001
     q3 = {}
     print('  quickjs(as steps A) 오류:', str(exc)[:400])
-check('quickjs: #v265First 가 떴으면 닫기 전에는 안 뜨고(wait 1) · ✕ 닫은 직후 1/5 표시 ("1 / 5" · P1 on · 1번 문구 번역)',
+check('quickjs: #v265First 가 떴으면 닫기 전에는 안 뜨고(wait 1) · ✕ 닫은 직후 1/8 표시 ("1 / 8" · P1 on · 1번 문구 번역)',
       q3.get('aOpen') is False and q3.get('aVis0') is False and q3.get('aWait') == 1
-      and q3.get('aVis1') is True and q3.get('aStep0') == '1 / 5' and q3.get('aP1on') is True
+      and q3.get('aVis1') is True and q3.get('aStep0') == '1 / 8' and q3.get('aP1on') is True
       and q3.get('aPress') == 'T:v271As1T', str(q3)[:200])
-check('quickjs: 그림 클릭 → 2/5 → 3/5 → 4/5 → 5/5 (패널·점 이동) · 아직 저장 안 함',
-      q3.get('s2') == '2 / 5' and q3.get('p2') is True and q3.get('p1off') is True
-      and q3.get('s3') == '3 / 5' and q3.get('p3') is True and q3.get('s4') == '4 / 5' and q3.get('p4') is True
-      and q3.get('s5') == '5 / 5' and q3.get('p5') is True and q3.get('dot5') is True and q3.get('doneBefore') is None)
-check('quickjs: 마지막 5/5 에서 그림 클릭 → 닫힘 · jb271_asst_manual_done=1 저장 · 재진입이면 안 뜬다',
+check('quickjs: 그림 클릭 → 2/8 → 3/8 → … → 8/8 (패널·점 이동) · 아직 저장 안 함',
+      q3.get('s2') == '2 / 8' and q3.get('p2') is True and q3.get('p1off') is True
+      and q3.get('s3') == '3 / 8' and q3.get('p3') is True and q3.get('s4') == '4 / 8' and q3.get('p4') is True
+      and q3.get('s5') == '5 / 8' and q3.get('p5') is True and q3.get('s6') == '6 / 8' and q3.get('p6') is True
+      and q3.get('s7') == '7 / 8' and q3.get('p7') is True and q3.get('s8') == '8 / 8' and q3.get('p8') is True
+      and q3.get('dot8') is True and q3.get('doneBefore') is None)
+check('quickjs: 마지막 8/8 에서 그림 클릭 → 닫힘 · jb271_asst_manual_done=1 저장 · 재진입이면 안 뜬다',
       q3.get('aHidden') is True and q3.get('aDone') == '1' and q3.get('aPref') == '1'
       and q3.get('aOpen2') is False and q3.get('aVis2') is False)
 
@@ -553,13 +570,13 @@ try:
 except Exception as exc:  # noqa: BLE001
     q4 = {}
     print('  quickjs(as steps B/C/D) 오류:', str(exc)[:400])
-check('quickjs: 🔑 API 연결 바로가기 → API 연결 창이 닫힐 때까지 기다렸다(wait 2) · 닫힌 직후 1/5 표시',
-      q4.get('bWait') == 2 and q4.get('bVis0') is False and q4.get('bVis1') is True and q4.get('bStep') == '1 / 5')
-check('quickjs: 비서 2/5 에서 하단 「설명 닫기」 클릭 → 즉시 전체 종료 · 저장',
-      q4.get('bStep2') == '2 / 5' and q4.get('bHidden') is True and q4.get('bDone') == '1')
-check('quickjs: #v265First 가 안 뜨면 바로 1/5 표시 · 3/5 에서 ✕ 클릭 → 즉시 종료 · 저장',
-      q4.get('cOpen') is True and q4.get('cVis') is True and q4.get('cStep') == '1 / 5'
-      and q4.get('cStep3') == '3 / 5' and q4.get('cHidden') is True and q4.get('cDone') == '1')
+check('quickjs: 🔑 API 연결 바로가기 → API 연결 창이 닫힐 때까지 기다렸다(wait 2) · 닫힌 직후 1/8 표시',
+      q4.get('bWait') == 2 and q4.get('bVis0') is False and q4.get('bVis1') is True and q4.get('bStep') == '1 / 8')
+check('quickjs: 비서 2/8 에서 하단 「설명 닫기」 클릭 → 즉시 전체 종료 · 저장',
+      q4.get('bStep2') == '2 / 8' and q4.get('bHidden') is True and q4.get('bDone') == '1')
+check('quickjs: #v265First 가 안 뜨면 바로 1/8 표시 · 3/8 에서 ✕ 클릭 → 즉시 종료 · 저장',
+      q4.get('cOpen') is True and q4.get('cVis') is True and q4.get('cStep') == '1 / 8'
+      and q4.get('cStep3') == '3 / 8' and q4.get('cHidden') is True and q4.get('cDone') == '1')
 check('quickjs: #v265First 기다리는 중 비서를 닫으면 대기 해제 · 비서 설명서 숨김 · 번역기 화면이 보이니 번역기 설명서(아직이면) 표시',
       q4.get('dWait') == 1 and q4.get('dWait2') == 0 and q4.get('dAsHidden') is True and q4.get('dTrVis') is True)
 
