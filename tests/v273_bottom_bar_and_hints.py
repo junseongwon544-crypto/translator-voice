@@ -62,14 +62,14 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 275 · versionName 1.0.75', vc is not None and int(vc.group(1)) == 275 and vn is not None and vn.group(1) == '1.0.75')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.75 · 정확히 9군데 · 1.0.72 잔존 0',
-      '<div class="footver">June bee Version 1.0.75</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.75<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.75'[^}]*es:'June bee Version 1\.0\.75'\}", html) is not None
-      and html.count('1.0.75') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.75')))
-check('버전 폴백 1.0.75 · V265_VERSION 1.0.75 / versionCode 275',
-      "ver = '1.0.' + '75'" in html and "var V265_VERSION = '1.0.' + '75', V265_VERSION_CODE = 275;" in html)
+check('gradle versionCode 276 · versionName 1.0.76', vc is not None and int(vc.group(1)) == 276 and vn is not None and vn.group(1) == '1.0.76')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.76 · 정확히 9군데 · 1.0.72 잔존 0',
+      '<div class="footver">June bee Version 1.0.76</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.76<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.76'[^}]*es:'June bee Version 1\.0\.76'\}", html) is not None
+      and html.count('1.0.76') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.76')))
+check('버전 폴백 1.0.76 · V265_VERSION 1.0.76 / versionCode 276',
+      "ver = '1.0.' + '76'" in html and "var V265_VERSION = '1.0.' + '76', V265_VERSION_CODE = 276;" in html)
 cards = re.findall(r'✨ June bee v273 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 줄/카메라/바로가기/최대 3개/꾹 누르면 메뉴가 있어요/밝은 모드',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -77,7 +77,7 @@ check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272·v271) · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v275 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v276 " % lg) in html for lg in LANGS))
 check('v272 보존 — 설명서 좌우 스와이프 차단(v178SwipeBlocked · v271TrManual·v271AsstManual) · .v271Close 38px 고대비',
       'v272TrM' in html and 'v272AsM' in html and '.v271Close{' in html and "html[data-theme=\"dark\"] .v271Close{background:#FF7B32" in html)
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -119,7 +119,7 @@ fold = cut('#v269CamFolder{', '}', v273css)
 check('옆으로 펼쳐짐 — #v269CamFolder max-width 0 → .on 260px · opacity · transition max-width .3s · flex:0 0 auto',
       'max-width:0' in fold and 'overflow:hidden' in fold and 'transition:max-width .3s' in fold
       and '#v269CamFolder.on{max-width:260px;opacity:1;margin-left:0}' in html
-      and '#v269CamFolder .btbtn{flex:0 0 auto;min-height:26px;padding:3px 7px;font-size:10px;' in html
+      and '#v269CamFolder .btbtn{flex:0 0 auto;min-height:38px;padding:4px 8px;font-size:11.5px;' in html
       and "btn.setAttribute('aria-expanded', on ? 'true' : 'false');" in html)
 check('펼치면 옆 바로가기 접기 — #bottomToolsBar.v273camopen #v269QuickRow · v269CamWire syncBar(on/off) · 바깥 클릭 닫기 유지',
       '#bottomToolsBar.v273camopen #v269QuickRow{max-width:0;opacity:0;visibility:hidden;pointer-events:none;margin-left:-2px}' in html
@@ -135,8 +135,8 @@ check('한 줄 더 얇게 — .btools min-height 30px(+safe) · padding 1px · g
       and '.btools .btgrip{display:none}' in html)
 qbtn = cut('.v269qbtn{', '}', v273css)
 qico = cut('.v269qbtn .v269qico{', '}', v273css)
-check('비서 아이콘 모양 그대로 축소 — .v269qbtn 30px · .v269qico 26px 원(border-radius:50%) · 13px · radial-gradient(테두리·그림자)',
-      'width:30px;height:30px' in qbtn and 'width:26px;height:26px' in qico and 'border-radius:50%' in qico and 'font-size:13px' in qico
+check('비서 아이콘 모양 그대로 · v276 확대 — .v269qbtn 46px · .v269qico 42px 원(border-radius:50%) · 21px · radial-gradient(테두리·그림자)',
+      'width:46px;height:46px' in qbtn and 'width:42px;height:42px' in qico and 'border-radius:50%' in qico and 'font-size:21px' in qico
       and 'background:radial-gradient(circle at 32% 26%,var(--v273c1' in qico and 'box-shadow:0 2px 5px' in qico
       and 'border:1.5px solid var(--v273b' in qico)
 check('컬러 그라데이션(비서와 같은 색) — alltools 🟠 · airport 🔵 · prep 🌐 · cam 🟠 + 다크 테마 변형 존재',
@@ -149,7 +149,7 @@ check('낙서장 위로 밀기(padUpBegin) — 바로가기·카메라 폴더 �
       "v159InEl(ev.target, 'v269QuickRow') || v159InEl(ev.target, 'v269CamBtn') || v159InEl(ev.target, 'v269CamFolder')" in func_src(html, 'padUpBegin'))
 check('고르기 창 타일 아이콘도 비서 모양 원형 그라데이션(.v269ptile .v269qico[class*="v273i-"]) · ＋ dashed 원형 · 꾹 누름/끌기 표시 그대로',
       '.v269ptile .v269qico[class*="v273i-"]{width:40px;height:40px;font-size:19px;box-shadow:none}' in html
-      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;' in html
+      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--v273b,#d7d3c8);font-size:21px;' in html
       and '#v269AddBtn .v269qico{border:1.5px dashed var(--line);background:transparent;' in html
       and '.v269qbtn.v269arm .v269qico{transform:scale(1.12);' in html and '.v269qbtn.v269dragging .v269qico{' in html)
 

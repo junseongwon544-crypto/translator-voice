@@ -50,14 +50,14 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 275 · versionName 1.0.75', vc is not None and int(vc.group(1)) == 275 and vn is not None and vn.group(1) == '1.0.75')
+check('gradle versionCode 276 · versionName 1.0.76', vc is not None and int(vc.group(1)) == 276 and vn is not None and vn.group(1) == '1.0.76')
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v270 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 카메라/바로가기/최대 4개',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['하위 폴더', '바로가기', '최대 4개']), str(len(cards)))
 check('v270 공지가 각 언어 맨 위', html.count('✨ June bee v270 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v275 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v276 " % lg) in html for lg in LANGS))
 
 print('\n[② 자리 — v273: 맨 아래 한 줄 통합 — 왼쪽 고정 📷 카메라 폴더 + 비서 모양 작은 바로가기]')
 check('큰 사진 줄 숨김 — #v178PhotoRow{display:none !important} · 요소(#v178CamBtn·#v178AlbumBtn)는 남겨 둔다(전체 도구가 누른다)',
@@ -86,10 +86,10 @@ check('하위 폴더 항목 = 카메라 · 앨범 · 낙서장 · 녹음기 → 
       and 'clickId(target); close();' in html and "btn.setAttribute('aria-expanded', on ? 'true' : 'false');" in html)
 v273css = cut('/* ==== v273', '/* ==== /v273 ==== */', html)
 qbtn = cut('.v269qbtn{', '}', v273css); qico = cut('.v269qbtn .v269qico{', '}', v273css)
-check('v273 작게 — .v269qbtn 30px · .v269qico 26px 원(비서 아이콘 그라데이션·테두리·그림자, 다크 대응) · 도구줄 10px/3px 7px · 바 min-height 30px',
-      'width:30px;height:30px' in qbtn and 'width:26px;height:26px' in qico and 'border-radius:50%' in qico and 'font-size:13px' in qico
+check('v276 하단 바 아이콘 확대 — .v269qbtn 46px · .v269qico 42px 원(21px) · 펼침 하위 38px/11.5px · v273 바 min-height 30px 규칙 유지(v274 가 46px 로 덮음)',
+      'width:46px;height:46px' in qbtn and 'width:42px;height:42px' in qico and 'border-radius:50%' in qico and 'font-size:21px' in qico
       and '--v273c1' in v273css and '.v269qico.v273i-alltools{' in html and '--v273c1:#fff7ed' in v273css and 'html[data-theme="dark"] .v269qico.v273i-alltools{' in html
-      and '#v269CamFolder .btbtn{flex:0 0 auto;min-height:26px;padding:3px 7px;font-size:10px;' in html
+      and '#v269CamFolder .btbtn{flex:0 0 auto;min-height:38px;padding:4px 8px;font-size:11.5px;' in html
       and 'min-height:calc(30px + env(safe-area-inset-bottom))' in html and '.btools .btgrip{display:none}' in html)
 check('<section id="v269QuickRow"> · 고르기 창 #v269Picker · #v269PickerGrid · #v269PickerClose 마크업',
       'id="v269Picker"' in html and 'id="v269PickerGrid"' in html and 'id="v269PickerClose"' in html and 'id="v269PickerTitle"' in html)
