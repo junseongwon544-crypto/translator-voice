@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.71 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.72 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -160,12 +160,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 271', vc is not None and int(vc.group(1)) == 271, vc.group(1) if vc else '')
-check('gradle versionName 1.0.71', vn is not None and vn.group(1) == '1.0.71', vn.group(1) if vn else '')
-check('푸터 1.0.71', '<div class="footver">June bee Version 1.0.71</div>' in html)
-check('여행비서 버전 표기 1.0.71', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.71<', html) is not None)
-check('appVersion 7개 국어 = 1.0.71', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.71'[^}]*es:'June bee Version 1\.0\.71'\}", html) is not None)
-check('1.0.71 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.71') == 9, str(html.count('1.0.71')))
+check('gradle versionCode 272', vc is not None and int(vc.group(1)) == 272, vc.group(1) if vc else '')
+check('gradle versionName 1.0.72', vn is not None and vn.group(1) == '1.0.72', vn.group(1) if vn else '')
+check('푸터 1.0.72', '<div class="footver">June bee Version 1.0.72</div>' in html)
+check('여행비서 버전 표기 1.0.72', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.72<', html) is not None)
+check('appVersion 7개 국어 = 1.0.72', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.72'[^}]*es:'June bee Version 1\.0\.72'\}", html) is not None)
+check('1.0.72 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.72') == 9, str(html.count('1.0.72')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

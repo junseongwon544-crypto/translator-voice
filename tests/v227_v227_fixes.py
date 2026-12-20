@@ -6,7 +6,7 @@
   ④ 🛴 공유 킥보드·바이크 — 패키지명·앱 열기/Play 스토어 버튼
   ⑤ 💊 약국(라이브·증상 카드) 안 🛡️ 여행자 보험 청구 팁 & 바로가기 + 짐 체크리스트에 삼성화재·현대해상·DB·KB 추가
   ⑥ 🚬 공항 흡연실 30곳+ — 돈므앙 실내·보안검색 후 전면 금연 · 인천/나리타/하네다/방콕/히드로 등 2025~2026 검증
-  ⑦ versionCode 248 / versionName 1.0.71 · v227 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.72 · v227 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v227_v227_fixes.py
 """
@@ -83,13 +83,13 @@ def func_src(src, name):
 print('\n[① 버전 · 공지 · esprima · assets 일치]')
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 271', vc is not None and int(vc.group(1)) == 271, vc.group(1) if vc else '')
-check('gradle versionName 1.0.71', vn is not None and vn.group(1) == '1.0.71', vn.group(1) if vn else '')
-check('푸터 1.0.71', '<div class="footver">June bee Version 1.0.71</div>' in html)
-check('여행비서 버전 표기 1.0.71', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.71<', html) is not None)
-check('appVersion 7개 국어 = 1.0.71 · 1.0.71 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.71'[^}]*es:'June bee Version 1\.0\.71'\}", html) is not None
-      and html.count('1.0.71') == 9, str(html.count('1.0.71')))
+check('gradle versionCode 272', vc is not None and int(vc.group(1)) == 272, vc.group(1) if vc else '')
+check('gradle versionName 1.0.72', vn is not None and vn.group(1) == '1.0.72', vn.group(1) if vn else '')
+check('푸터 1.0.72', '<div class="footver">June bee Version 1.0.72</div>' in html)
+check('여행비서 버전 표기 1.0.72', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.72<', html) is not None)
+check('appVersion 7개 국어 = 1.0.72 · 1.0.72 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.72'[^}]*es:'June bee Version 1\.0\.72'\}", html) is not None
+      and html.count('1.0.72') == 9, str(html.count('1.0.72')))
 
 cards = re.findall(r'✨ June bee v227 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v227 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

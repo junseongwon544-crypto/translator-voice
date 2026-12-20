@@ -2,7 +2,7 @@
 """v237 검사 — 🎛️ 이어폰 모드 실시간 테스트 튜닝(출시 전 제거용) + 📞 전화 통화 시 자동 일시정지 → 통화 종료 후 자동 재개
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.71 · 푸터·여행비서·appVersion 7개 국어 · 1.0.71 정확히 9군데
+    - versionCode 248 / versionName 1.0.72 · 푸터·여행비서·appVersion 7개 국어 · 1.0.72 정확히 9군데
     - v237 공지 카드 7개 국어(비한국어 한글 0) · v236 카드보다 앞(v239 카드가 위) · §
     - v237 i18n 키 7개 국어
  ② 이어폰 설정 시트 안 🎛️ 테스트 튜닝 패널 UI
@@ -134,20 +134,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 271', vc is not None and int(vc.group(1)) == 271, vc.group(1) if vc else '')
-check('gradle versionName 1.0.71', vn is not None and vn.group(1) == '1.0.71', vn.group(1) if vn else '')
-check('푸터 1.0.71', '<div class="footver">June bee Version 1.0.71</div>' in html)
-check('여행비서 버전 표기 1.0.71', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.71<', html) is not None)
-check('appVersion 7개 국어 = 1.0.71 · 1.0.71 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.71'[^}]*es:'June bee Version 1\.0\.71'\}", html) is not None
-      and html.count('1.0.71') == 9, str(html.count('1.0.71')))
+check('gradle versionCode 272', vc is not None and int(vc.group(1)) == 272, vc.group(1) if vc else '')
+check('gradle versionName 1.0.72', vn is not None and vn.group(1) == '1.0.72', vn.group(1) if vn else '')
+check('푸터 1.0.72', '<div class="footver">June bee Version 1.0.72</div>' in html)
+check('여행비서 버전 표기 1.0.72', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.72<', html) is not None)
+check('appVersion 7개 국어 = 1.0.72 · 1.0.72 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.72'[^}]*es:'June bee Version 1\.0\.72'\}", html) is not None
+      and html.count('1.0.72') == 9, str(html.count('1.0.72')))
 cards = re.findall(r'✨ June bee v237 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v237 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v237 공지가 v236 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v237 ') < html.find('✨ June bee v236 ')
       and html.count('✨ June bee v237 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v271 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v272 " % lg) in html for lg in LANGS))
 check('v237 공지 한국어 — 테스트 튜닝 · 마이크 증폭 · 소음 차단 · 말 끝 대기 · 기본값 복원 · 전화 일시정지 · 자동 재개',
       len(cards) == 7 and all(k in cards[0] for k in ['테스트 튜닝', '마이크 증폭', '소음 차단', '말 끝 대기', '기본값 복원', '전화', '일시', '재개']),
       (cards[0][:100] if cards else ''))
