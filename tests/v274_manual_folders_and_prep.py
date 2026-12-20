@@ -64,20 +64,20 @@ def i18n_row(key):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 278 · versionName 1.0.78', vc is not None and int(vc.group(1)) == 278 and vn is not None and vn.group(1) == '1.0.78')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.78 · 정확히 9군데 · 버전 폴백/상수 275',
-      '<div class="footver">June bee Version 1.0.78</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.78<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.78'[^}]*es:'June bee Version 1\.0\.78'\}", html) is not None
-      and html.count('1.0.78') == 9 and html.count('1.0.73') == 0
-      and "ver = '1.0.' + '78'" in html and "var V265_VERSION = '1.0.' + '78', V265_VERSION_CODE = 278;" in html, str(html.count('1.0.78')))
+check('gradle versionCode 279 · versionName 1.0.79', vc is not None and int(vc.group(1)) == 279 and vn is not None and vn.group(1) == '1.0.79')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.79 · 정확히 9군데 · 버전 폴백/상수 275',
+      '<div class="footver">June bee Version 1.0.79</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.79<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.79'[^}]*es:'June bee Version 1\.0\.79'\}", html) is not None
+      and html.count('1.0.79') == 9 and html.count('1.0.73') == 0
+      and "ver = '1.0.' + '79'" in html and "var V265_VERSION = '1.0.' + '79', V265_VERSION_CODE = 279;" in html, str(html.count('1.0.79')))
 cards = re.findall(r'✨ June bee v275 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v275 공지 7개 국어 맨 위 · 비한국어 한글 0건 · 한국어에 설명서/폴더/8단계/출국준비서류/큰 글씨',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['설명서', '폴더', '8단계', '출국준비서류', '큰 글씨'])
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v273 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v278 " % lg) in html for lg in LANGS), str(len(cards)))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v279 " % lg) in html for lg in LANGS), str(len(cards)))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -233,9 +233,9 @@ check('상단 ✕(.v271Close 38px 고대비) · 하단 「설명 닫기」 버�
       'id="v271AsClose" class="v271Close"' in asst and 'id="v271AsOk" class="v271Ok">설명 닫기</button>' in asst
       and 'width:38px;height:38px;min-width:38px;min-height:38px' in cut('.v271Close{', '}', html)
       and "if(v271ModalOpen('v271AsstManual')) return v271AsClose();" in html)
-check('v272·v273 보존 — v271 저장 키 · V269_KEY jb273_quick_row_v1 · V269_DEF prep · v178 레이어에 두 설명서',
+check('v272·v273·v279 보존 — v271 저장 키 · V269_KEY jb279_quick_row_v1 · V269_DEF 5개(prep·taxi·fx) · v178 레이어에 두 설명서',
       "var V271_TR_KEY = 'jb271_tr_manual_done';" in html and "var V271_AS_KEY = 'jb271_asst_manual_done';" in html
-      and "var V269_KEY = 'jb273_quick_row_v1';" in html and "var V269_DEF = ['alltools', 'airport', 'prep'];" in html
+      and "var V269_KEY = 'jb279_quick_row_v1';" in html and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi', 'fx'];" in html
       and "id:'v271AsstManual'" in cut('  var V178_LAYERS = [', '\n  ];', html))
 
 print('\n' + '=' * 74)
