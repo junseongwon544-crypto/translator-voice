@@ -610,8 +610,8 @@ for i, b in enumerate(blocks):
 check('esprima', syntax_ok, 'script %d개' % len(blocks))
 
 gradle = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
-check('ver_code', 'versionCode = 265' in gradle, 'versionCode 265')
-check('ver_name', 'versionName = "1.0.65"' in gradle, 'versionName 1.0.65')
+check('ver_code', 'versionCode = 266' in gradle, 'versionCode 266')
+check('ver_name', 'versionName = "1.0.66"' in gradle, 'versionName 1.0.66')
 
 if os.path.exists(ASSETS):
     h1 = hashlib.sha256(open(path, 'rb').read()).hexdigest()
