@@ -111,25 +111,25 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 282 / 1.0.83 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 282 / 1.0.84 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 283 · versionName 1.0.83',
-      vc is not None and int(vc.group(1)) == 283 and vn is not None and vn.group(1) == '1.0.83',
+check('gradle versionCode 284 · versionName 1.0.84',
+      vc is not None and int(vc.group(1)) == 284 and vn is not None and vn.group(1) == '1.0.84',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.83 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.83') == 9 and html.count('1.0.80') == 0
-      and "ver = '1.0.' + '83'" in html and "var V265_VERSION = '1.0.' + '83', V265_VERSION_CODE = 283;" in html,
-      str(html.count('1.0.83')))
-cards = re.findall(r'✨ June bee v283 [^<]*</b><span class="ntx">([^<]*)</span>', html)
-check('v282 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 반투명·유리·쪽지·팝업·PRO 배지 안내',
+check('1.0.84 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.84') == 9 and html.count('1.0.80') == 0
+      and "ver = '1.0.' + '84'" in html and "var V265_VERSION = '1.0.' + '84', V265_VERSION_CODE = 284;" in html,
+      str(html.count('1.0.84')))
+cards = re.findall(r'⚡ June bee v284 [^<]*</b><span class="ntx">([^<]*)</span>', html)
+check('v284 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 반투명·유리·쪽지·팝업·PRO 배지 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['june-bee.pages.dev', '보안 토큰', '취소', '확인', 'AI 튜터', '오브', '스크랩북', '폴라로이드', '항공권', '순환']), str(len(cards)))
-check('v282 공지가 각 언어 맨 위 · 그 아래 v281·v280·v279 카드 그대로 7개 국어 · 순서 v282 < v281 < v280 < v279',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v283 " % lg) in html for lg in LANGS)
-      and html.count('✨ June bee v283 ') == 7 and html.count('✨ June bee v281 ') == 7 and html.count('✨ June bee v280 업데이트') == 7 and html.count('✨ June bee v279 업데이트') == 7
+      and all(k in cards[0] for k in ['무음', '과금 0원', '지연 연결', '0건', '프리롤', '첫 음절', '듀얼 스트림', 'SCO', '켜놓기']), str(len(cards)))
+check('v284 공지가 각 언어 맨 위 · 그 아래 v281·v280·v279 카드 그대로 7개 국어 · 순서 v282 < v281 < v280 < v279',
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">⚡ June bee v284 " % lg) in html for lg in LANGS)
+      and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v281 ') == 7 and html.count('✨ June bee v280 업데이트') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7
-      and html.find('✨ June bee v283 ') < html.find('✨ June bee v281 ') < html.find('✨ June bee v280 업데이트') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트'))
+      and html.find('⚡ June bee v284 ') < html.find('✨ June bee v281 ') < html.find('✨ June bee v280 업데이트') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트'))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):

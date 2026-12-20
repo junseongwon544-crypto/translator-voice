@@ -9,7 +9,7 @@
   · 여권 정보 안 비상 연락처 · SOS 문구 저장/수정
   · 🎥 라이브 HUD 다크 글래스모피즘 + 모드 칩 (일반 · AI 쇼핑 · 약국/화장품 · 가격/면세)
   · 총주문 ← 뒤로 가기 · 중복 ✕ 닫기 버튼 숨김 · 위젯 🆘 SOS 교체
-  · versionCode 248 / versionName 1.0.83 · 7개 국어 i18n · index.html == assets/index.html · esprima
+  · versionCode 248 / versionName 1.0.84 · 7개 국어 i18n · index.html == assets/index.html · esprima
 
   python3 tests/v215_radial_quick_menu.py
 """
@@ -59,13 +59,13 @@ print('v215 검사 —', path)
 print('\n[① 버전 · 파일 · 문법]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 283', vc is not None and int(vc.group(1)) == 283, vc.group(1) if vc else '')
-check('gradle versionName 1.0.83', vn is not None and vn.group(1) == '1.0.83', vn.group(1) if vn else '')
-check('푸터 1.0.83', '<div class="footver">June bee Version 1.0.83</div>' in html)
-check('여행비서 버전 표기 1.0.83', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.83<', html) is not None)
-check('appVersion 7개 국어 = 1.0.83',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.83'[^}]*es:'June bee Version 1\.0\.83'\}", html) is not None)
-check('1.0.83 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.83') == 9, str(html.count('1.0.83')))
+check('gradle versionCode 284', vc is not None and int(vc.group(1)) == 284, vc.group(1) if vc else '')
+check('gradle versionName 1.0.84', vn is not None and vn.group(1) == '1.0.84', vn.group(1) if vn else '')
+check('푸터 1.0.84', '<div class="footver">June bee Version 1.0.84</div>' in html)
+check('여행비서 버전 표기 1.0.84', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.84<', html) is not None)
+check('appVersion 7개 국어 = 1.0.84',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.84'[^}]*es:'June bee Version 1\.0\.84'\}", html) is not None)
+check('1.0.84 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.84') == 9, str(html.count('1.0.84')))
 check('v215 공지 카드 7개 국어', html.count('✨ June bee v215 ') == 7, str(html.count('✨ June bee v215 ')))
 cards = re.findall(r'✨ June bee v215 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v215 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
