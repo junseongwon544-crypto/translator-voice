@@ -106,12 +106,12 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
-check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
-check('1.0.82 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
-      html.count('1.0.82') == 9 and html.count('1.0.65') == 0
-      and "ver = '1.0.' + '82'" in html and "V265_VERSION = '1.0.' + '82', V265_VERSION_CODE = 282;" in html,
-      str(html.count('1.0.82')))
+check('gradle versionCode 283', vc is not None and int(vc.group(1)) == 283, vc.group(1) if vc else '')
+check('gradle versionName 1.0.83', vn is not None and vn.group(1) == '1.0.83', vn.group(1) if vn else '')
+check('1.0.83 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
+      html.count('1.0.83') == 9 and html.count('1.0.65') == 0
+      and "ver = '1.0.' + '83'" in html and "V265_VERSION = '1.0.' + '83', V265_VERSION_CODE = 283;" in html,
+      str(html.count('1.0.83')))
 cards = re.findall(r'✨ June bee v266 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국어에 눌리지 않던/구글 API(무료)/차분한 색',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -119,7 +119,7 @@ check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · v267 한국어에 「프로그램을」 문구',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v282 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v283 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면' in re.findall(r'✨ June bee v267 [^<]*</b><span class="ntx">([^<]*)</span>', html)[0])
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -141,8 +141,9 @@ check("v265WireOn · v265SetTx 가 $(id) 로 찾는다 · index.html 전체에 $
       'function v265WireOn(id, ev, fn){ var e = $(id); if(e && e.addEventListener) e.addEventListener(ev, fn); return e; }' in html
       and 'function v265SetTx(id, key){ var e = $(id); if(e) e.textContent = v215T(key); }' in html
       and "$('id')" not in html)
-check("첫 안내 두 버튼 연결 — v265WireOn('v265FirstApiBtn', 'click', …) · v265WireOn('v265FirstCloseBtn', 'click', …)",
-      "v265WireOn('v265FirstApiBtn', 'click', function(){ v265FirstApi(); });" in html
+check("첫 안내 버튼 연결 — v283WireOn('v283FirstOk', 'click', … → v283FirstOk) · v283WireOn('v283FirstCancel', 'click', … → v265FirstClose) · v265WireOn('v265FirstCloseBtn', 'click', …)",
+      "v265WireOn('v283FirstOk', 'click', function(){ v283FirstOk(); });" in html
+      and "v265WireOn('v283FirstCancel', 'click', function(){ v265FirstClose(); });" in html
       and "v265WireOn('v265FirstCloseBtn', 'click', function(){ v265FirstClose(); });" in html)
 
 Q_WIRE = r'''
@@ -178,11 +179,12 @@ check('비서 화면 openAiModal — aiModal.hidden = false 바로 다음에 v26
 
 print('\n[③ 차분한 첫 화면 · 위 ✕ · 좌우 스와이프]')
 first = cut('id="v265First" role="dialog"', '<!-- ==== v152', html)
-check('첫 안내 마크업 — 카드 안 첫 줄에 위 ✕ 버튼(#v265FirstCloseBtn ✕ · aria-label 닫기) · 아래 「✕ 닫기」 버튼 없음 · 🔑 API 연결 바로가기 그대로',
+check('첫 안내 마크업 — 카드 안 첫 줄에 위 ✕ 버튼(#v265FirstCloseBtn ✕ · aria-label 닫기) · 아래 「✕ 닫기」 버튼 없음 · v283 [취소] / [확인] 두 버튼',
       'id="v265FirstCloseBtn" aria-label="닫기" title="닫기">✕</button>' in first
       and '✕ 닫기</button>' not in first
-      and 'id="v265FirstApiBtn">🔑 API 연결 바로가기</button>' in first
-      and first.find('id="v265FirstCloseBtn"') < first.find('id="v265FirstBox"') < first.find('id="v265FirstApiBtn"'))
+      and 'id="v283FirstCancel" class="v283firstCancel">취소</button>' in first
+      and 'id="v283FirstOk" class="v283firstOk">확인</button>' in first
+      and first.find('id="v265FirstCloseBtn"') < first.find('id="v265FirstBox"') < first.find('id="v283FirstCancel"') < first.find('id="v283FirstOk"'))
 box = cut('#v265FirstBox{', '}', html)
 closecss = cut('#v265FirstCloseBtn{', '}', html)
 check('CSS — 박스는 차분한 꿀빛(빨간색 #FF5A1F·#F0442A·#D92662 없음) · 다크 테마 대응',

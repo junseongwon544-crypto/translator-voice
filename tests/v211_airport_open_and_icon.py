@@ -332,11 +332,11 @@ check('#v210AiFooter = position:static', '#v210AiFooter{position:static' in FOOT
 check('bottom 고정 없음 (bottom:auto · sticky/-20px 없음)',
       'bottom:auto' in FOOT_CSS and 'position:sticky' not in FOOT_CSS and 'bottom:-20px' not in FOOT_CSS and 'z-index:7' not in FOOT_CSS)
 check('sticky 고정용 그라데이션 배경 제거', 'linear-gradient' not in FOOT_CSS and 'background:none' in FOOT_CSS)
-# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.82)
+# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.83)
 check('#v210AiFooter 안에 버전 표기 · 여행자 소녀 애니메이션은 삭제',
       html.find('<div id="v210AiFooter">') < html.find('id="aiTripVer"')
       < html.find('</div><!-- /#v210AiFooter -->') and 'id="aiTravelWalker"' not in html
-      and 'id="aiTripVer">June bee Version 1.0.82<' in html)
+      and 'id="aiTripVer">June bee Version 1.0.83<' in html)
 check('v210AiFooter 인라인 sticky 없음 · sticky 규칙이 v210AiFooter 를 가리키지 않는다',
       'style="position:sticky' not in html
       and not re.search(r'[^{}]*#v210AiFooter[^{}]*\{[^}]*position\s*:\s*sticky', CSS))
@@ -436,15 +436,15 @@ for nm, xx in (('foreground', fg_xml), ('background', bg_xml), ('legacy', lg_xml
 check('FloatingBubbleService 의 플로팅 아이콘 색(#FFD43B)과 같은 계열의 노란 바탕', '#FFD43B' in bg_xml and '#FFD43B' in open(FLOAT, encoding='utf-8').read())
 
 # ======================================================================
-print('\n[⑤ 버전 215 / 1.0.82 · 공지 카드 7개 국어 · assets 일치]')
+print('\n[⑤ 버전 215 / 1.0.83 · 공지 카드 7개 국어 · assets 일치]')
 gradle = open(GRADLE, encoding='utf-8').read()
 vc = re.search(r'versionCode\s*=\s*(\d+)', gradle)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
-check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
-check('푸터 1.0.82', '<div class="footver">June bee Version 1.0.82</div>' in html)
-check('여행비서 버전 표기 1.0.82', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.82<', html) is not None)
-check('appVersion 7개 국어 = 1.0.82', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.82'[^}]*es:'June bee Version 1\.0\.82'\}", html) is not None)
+check('gradle versionCode 283', vc is not None and int(vc.group(1)) == 283, vc.group(1) if vc else '')
+check('gradle versionName 1.0.83', vn is not None and vn.group(1) == '1.0.83', vn.group(1) if vn else '')
+check('푸터 1.0.83', '<div class="footver">June bee Version 1.0.83</div>' in html)
+check('여행비서 버전 표기 1.0.83', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.83<', html) is not None)
+check('appVersion 7개 국어 = 1.0.83', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.83'[^}]*es:'June bee Version 1\.0\.83'\}", html) is not None)
 check('v211 공지 카드 7개 국어', html.count('✨ June bee v211') >= 7 and
       all(('June bee v211' in html) for _ in [0]))
 for lg, word in (('ko', '업데이트'), ('en', 'update'), ('ja', '更新'), ('zh', '更新'), ('th', 'อัปเดต'), ('vi', 'cập nhật'), ('es', 'actualización')):
@@ -537,7 +537,7 @@ try:
 except Exception as exc:
     print('  swipe 실행 실패:', str(exc)[:300])
 check('v263: 왼쪽→오른쪽 스와이프로 AI 대화가 열린다 (dir right → aiSwipeOpenVoice)', swr.get('right') == 'right' and swr.get('voiceAfterRight') == 1, str(swr.get('right')))
-check('v263: 오른쪽→왼쪽 스와이프는 열린 상태에서 AI 대화를 열지 않는다 (닫기만)', swr.get('left') == '' and swr.get('aiAfterLeft') == 0, str(swr.get('left')))
+check('v283: 번역기에서 오른쪽→왼쪽 스와이프는 여행 비서를 연다 (3단 순환 · AI 대화는 왼쪽→오른쪽만)', swr.get('left') == 'assistant' and swr.get('aiAfterLeft') == 1, str(swr.get('left')))
 check('여행 비서에서 왼쪽 스와이프 = 닫기 (기존)', swr.get('closeLeft') == 'close-assistant' and swr.get('closeAfter') == 1)
 
 # ② swipeHintTap('left') — 탭으로만 대화가 열린다

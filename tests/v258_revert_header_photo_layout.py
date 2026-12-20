@@ -128,20 +128,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.82 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.83 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
-check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
-check('푸터 1.0.82', '<div class="footver">June bee Version 1.0.82</div>' in html)
-check('여행비서 버전 표기 1.0.82', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.82<', html) is not None)
-check('appVersion 7개 국어 = 1.0.82 · 1.0.82 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.82'[^}]*es:'June bee Version 1\.0\.82'\}", html) is not None
-      and html.count('1.0.82') == 9, str(html.count('1.0.82')))
+check('gradle versionCode 283', vc is not None and int(vc.group(1)) == 283, vc.group(1) if vc else '')
+check('gradle versionName 1.0.83', vn is not None and vn.group(1) == '1.0.83', vn.group(1) if vn else '')
+check('푸터 1.0.83', '<div class="footver">June bee Version 1.0.83</div>' in html)
+check('여행비서 버전 표기 1.0.83', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.83<', html) is not None)
+check('appVersion 7개 국어 = 1.0.83 · 1.0.83 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.83'[^}]*es:'June bee Version 1\.0\.83'\}", html) is not None
+      and html.count('1.0.83') == 9, str(html.count('1.0.83')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v282 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v283 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -275,9 +275,9 @@ check('⚙️ 설정 더보기 그리드에 원클릭 3버튼 — #v258SetOfflin
       and "on('v258SetTheme', 'click'" in html and "window.applyTheme('dark')" in html
       and "var sm = document.getElementById('setModal');\n      if(sm) sm.hidden = true;\n      clickId(id);" in html)
 fire = nocomment(func_src(html, 'aiSwipeFire'))
-check('왼→오른쪽 스와이프(메인) → aiSwipeOpenVoice() (→ openAiVoiceModal = 🎙️ AI 음성 대화 · AI 대화) · 오른쪽→왼쪽은 메인에서 아무것도 열지 않음 · 여행 비서 열기는 없앰',
+check('왼→오른쪽 스와이프(메인) → aiSwipeOpenVoice() (→ openAiVoiceModal = 🎙️ AI 음성 대화 · AI 대화) · 오른쪽→왼쪽은 여행 비서(v283 3단 순환)',
       "if(dir === 'right'){" in fire and 'aiSwipeOpenVoice();' in fire
-      and 'aiSwipeOpenAssistant' not in fire and 'openTransitModal' not in fire)
+      and 'aiSwipeOpenAssistant' in fire and 'openTransitModal' not in fire)
 check('AI 대화 닫기 — #aiVoiceModal 은 V178_LAYERS 에 있어 v178 창 스와이프 스택이 오른쪽→왼쪽 스와이프로 닫는다 (closeAiVoiceModal · v178CloseLayer)',
       "{ id:'aiVoiceModal',  close:function(){ try{ closeAiVoiceModal(); }catch(e){} } }" in html
       and 'v178CloseLayer(L); return (dx < 0) ? \'left\' : \'right\';' in html)
@@ -368,9 +368,9 @@ try:
 except Exception as exc:
     q3 = {}
     print('  (aiSwipeFire eval 실패: %s)' % str(exc)[:200])
-check('quickjs: 메인에서 오른쪽 스와이프 = AI 대화 열기(voice +1 · 여행 비서 0) · 왼쪽 스와이프는 아무것도 안 열고 · 비서만 열려 있을 때는 닫는다',
+check('quickjs: 메인에서 왼쪽→오른쪽 스와이프 = AI 대화 열기(voice +1) · 오른쪽→왼쪽 = 여행 비서 열기(v283 assistant) · 비서만 열려 있을 때는 닫는다',
       q3.get('r1') == 'right' and q3.get('v1') == 1 and q3.get('a1') == 0
-      and q3.get('r2') == '' and q3.get('v2') == 1
+      and q3.get('r2') == 'assistant' and q3.get('v2') == 1
       and q3.get('r3') == 'close-assistant' and q3.get('c3') == 1, str(q3)[:200])
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))

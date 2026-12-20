@@ -165,6 +165,9 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
                 connectTimeout = 12000
                 readTimeout = 15000
                 setRequestProperty("Accept", "application/json")
+                try {
+                    if (BuildConfig.JB_APP_TOKEN.isNotBlank()) setRequestProperty("X-JB-App-Token", BuildConfig.JB_APP_TOKEN)
+                } catch (t: Throwable) { }
             }
             if (conn.responseCode != 200) return null
             val body = BufferedReader(conn.inputStream.bufferedReader()).use { it.readText() }

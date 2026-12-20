@@ -25,15 +25,22 @@ android {
         .replace("\\", "\\\\")
         .replace("\"", "\\\"")
 
+    // ==== v283: 🔐 워커 공유 앱 토큰 — android/local.properties 의 JB_APP_TOKEN=... (git 에 올리지 않는다) ====
+    val jbAppToken = (dgProperties.getProperty("JB_APP_TOKEN") ?: "").trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+
     defaultConfig {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 282
-        versionName = "1.0.82"
+        versionCode = 283
+        versionName = "1.0.83"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
+        // v283: 🔐 워커 june-bee-ai 공유 앱 토큰 — 페이지가 AndroidNative.appToken() 으로 읽어 X-JB-App-Token 헤더에 넣는다
+        buildConfigField("String", "JB_APP_TOKEN", "\"$jbAppToken\"")
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v244 검사 — 🎛️ 여행 비서 아이콘 꾹 눌러 순서 바꾸기 복구 (🆘 빼고 다) + 🎚️ dB 줄에 어느 마이크인지 표시
 
-  ① 버전: versionCode 248 / versionName 1.0.82 · 1.0.82 9군데 · v244 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.83 · 1.0.83 9군데 · v244 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 드래그 엔진 (index.html v244 IIFE)
      · IDS = 6개 원형 + 🧰 전체 도구(#v240AllToolsCell) + 🌤️ 날씨(#v210HubBtn) — 🆘(#aiSosBtn) 는 없음
      · 부서진 원인 셋을 고쳤다: CSS 직접 자식 선택자(#v214IconGrid > .v214cell) → 자손 선택자,
@@ -104,20 +104,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 282', vc is not None and int(vc.group(1)) == 282, vc.group(1) if vc else '')
-check('gradle versionName 1.0.82', vn is not None and vn.group(1) == '1.0.82', vn.group(1) if vn else '')
-check('푸터 1.0.82', '<div class="footver">June bee Version 1.0.82</div>' in html)
-check('여행비서 버전 표기 1.0.82', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.82<', html) is not None)
-check('appVersion 7개 국어 = 1.0.82 · 1.0.82 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.82'[^}]*es:'June bee Version 1\.0\.82'\}", html) is not None
-      and html.count('1.0.82') == 9, str(html.count('1.0.82')))
+check('gradle versionCode 283', vc is not None and int(vc.group(1)) == 283, vc.group(1) if vc else '')
+check('gradle versionName 1.0.83', vn is not None and vn.group(1) == '1.0.83', vn.group(1) if vn else '')
+check('푸터 1.0.83', '<div class="footver">June bee Version 1.0.83</div>' in html)
+check('여행비서 버전 표기 1.0.83', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.83<', html) is not None)
+check('appVersion 7개 국어 = 1.0.83 · 1.0.83 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.83'[^}]*es:'June bee Version 1\.0\.83'\}", html) is not None
+      and html.count('1.0.83') == 9, str(html.count('1.0.83')))
 cards = re.findall(r'✨ June bee v244 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v244 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v244 공지가 각 언어 맨 위 (v243 카드보다 앞)',
       html.count('✨ June bee v244 ') == 7
       and html.find('✨ June bee v244 ') < html.find('✨ June bee v243 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v282 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v283 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v244 공지 한국어 — 꾹 눌러 순서 바꾸기 복구 · 🆘 빼고 다 이동 가능 · 0.35초 · 부채꼴 · dB 줄 마이크 표시',
       all(k in ko_card for k in ['꾹 눌러', '순서 바꾸기 복구', '🆘', '이동 가능', '0.35초', '부채꼴', 'dB', '이어폰 마이크(SCO)', '폰 마이크', 'E12', 'E13', '유튜브 학습 영상 자동 멈춤', '인자 개수']),
@@ -151,7 +151,7 @@ while _k < len(html):
 V244_JS = html[_i:_k + 1] + ')();' if _s >= 0 and _i >= 0 else ''
 check('v244 드래그 IIFE 추출', V244_JS.startswith('(function(){') and len(V244_JS) > 6000, str(len(V244_JS)))
 
-IDS_LINE = "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn'];"
+IDS_LINE = "var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v265DiaryCell','v265CallCell','v210HubBtn'];"
 check('IDS = 6개 원형 + 🧰 전체 도구 + 🌤️ 날씨 (8칸) · 🆘 없음',
       IDS_LINE in V244_JS
       and 'aiSosBtn' not in cut('var IDS = [', '];', V244_JS)
@@ -248,7 +248,7 @@ function __mkEl(id){
   return e;
 }
 var __els = {};
-var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v210HubBtn'];
+var IDS = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsCell','v265DiaryCell','v265CallCell','v210HubBtn'];
 for(var i=0;i<IDS.length;i++){ __els[IDS[i]] = __mkEl(IDS[i]); }
 __els['aiSosBtn'] = __mkEl('aiSosBtn');
 var __appended = [];
@@ -353,36 +353,36 @@ def run_q(saved):
 
 try:
     o = run_q({})
-    DEF = ['v205RestFolder', 'v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v240AllToolsCell', 'v210HubBtn']
-    check('quickjs: 기본 순서 8칸 (레스토랑→여행준비→공항→라이브→입심→대중교통→🧰→🌤️) · order 0..7',
-          o.get('order0') == DEF and o.get('orders0') == ['0', '1', '2', '3', '4', '5', '6', '7'], str(o.get('orders0')))
-    check('quickjs: #aiTripRow3 를 격자 안으로 옮김(appendChild · v244unified) · 8칸 모두 .v214cell · 🆘 는 아님',
+    DEF = ['v205RestFolder', 'v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v240AllToolsCell', 'v265DiaryCell', 'v265CallCell', 'v210HubBtn']
+    check('quickjs: 기본 순서 10칸 (레스토랑→여행준비→공항→라이브→입심→대중교통→🧰→여행일기→AI튜터→🌤️) · order 0..9',
+          o.get('order0') == DEF and o.get('orders0') == ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], str(o.get('orders0')))
+    check('quickjs: #aiTripRow3 를 격자 안으로 옮김(appendChild · v244unified) · 10칸 모두 .v214cell · 🆘 는 아님',
           o.get('appended') == ['aiTripRow3'] and o.get('gridHasUnified') is True
           and all(o.get('classes') or []) and o.get('sosCell') is False)
     check('quickjs: 꾹 누르기 전에는 touchmove 를 막지 않는다 (스크롤 가능)', o.get('touchBeforeHold') == 0)
     check('quickjs: 350ms 꾹 → 부채꼴 먼저 (드래그 아직 아님) · 부채꼴 뒤 touchmove 차단', o.get('fanOpened') == 1 and o.get('dragNotActiveOnFan') is True and o.get('touchOnFan') == 1)
     check('quickjs: >14px 끌면 부채꼴 접고 드래그 시작 · 드래그 중 touchmove 차단', o.get('fanClosed') == 1 and o.get('dragActive') is True and o.get('touchOnDrag') == 1)
     # rest(0) → row1 col1 = 슬롯 5
-    exp1 = ['v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v205RestFolder', 'v240AllToolsCell', 'v210HubBtn']
+    exp1 = ['v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v205RestFolder', 'v240AllToolsCell', 'v265DiaryCell', 'v265CallCell', 'v210HubBtn']
     check('quickjs: 끌어다 놓으면 그 자리(슬롯 5)로 재배치', o.get('orderAfterMove') == exp1, str(o.get('orderAfterMove')))
-    check('quickjs: 순서 값 · 🌤️ 는 --v244o 도 함께 (7) — 맨 끝으로 밀려도 순서 유지', o.get('ordersAfterMove') == ['5', '0', '1', '2', '3', '4', '6', '7'] and o.get('hubVarAfterMove') == '7', str(o.get('ordersAfterMove')))
+    check('quickjs: 순서 값 · 🌤️ 는 --v244o 도 함께 (9) — 맨 끝으로 밀려도 순서 유지', o.get('ordersAfterMove') == ['5', '0', '1', '2', '3', '4', '6', '7', '8', '9'] and o.get('hubVarAfterMove') == '9', str(o.get('ordersAfterMove')))
     check('quickjs: 손을 떼면 저장 · 드래그 표시 해제 · click 한 번 삼킴', o.get('saved') == exp1 and o.get('dragEnded') is True and o.get('clickSwallowed') is True)
     check('quickjs: 짧은 탭은 click 통과 (폴더·모달 그대로 열림)', o.get('tapClickPasses') is True)
     check('quickjs: 🧰 전체 도구는 부채꼴 없이 350ms 뒤 곧바로 드래그', o.get('allToolsDragDirect') is True)
     check('quickjs: 🌤️ 날씨도 꾹 → 부채꼴 → 끌면 드래그 · 그 아이콘이 끌린다', o.get('wxFanOpened') is True and o.get('wxDragActive') is True and o.get('wxIsDraggedCell') is True)
     check('quickjs: 🌤️ 를 끌어 맨 앞으로 옮겨졌다', o.get('orderAfterWx', [None])[0] == 'v210HubBtn', str(o.get('orderAfterWx')))
-    check('quickjs: 드래그 중 pointercancel 이 와도 바꾼 순서를 저장하고 끝낸다', o.get('cancelEnded') is True and isinstance(o.get('savedAfterCancel'), list) and len(o.get('savedAfterCancel')) == 8, str(o.get('savedAfterCancel')))
+    check('quickjs: 드래그 중 pointercancel 이 와도 바꾼 순서를 저장하고 끝낸다', o.get('cancelEnded') is True and isinstance(o.get('savedAfterCancel'), list) and len(o.get('savedAfterCancel')) == 10, str(o.get('savedAfterCancel')))
     check('quickjs: 🆘 는 pointerdown 해도 부채꼴·드래그 없음 (고정)', o.get('sosNotDraggable') is True)
-    check('quickjs: reset() → 기본 8칸 순서', o.get('afterReset') == DEF, str(o.get('afterReset')))
+    check('quickjs: reset() → 기본 10칸 순서', o.get('afterReset') == DEF, str(o.get('afterReset')))
 
     old6 = ['v210TransitBtn', 'aiLiveBtn', 'v205RestFolder', 'hubViewerBtn', 'v210AirFolder', 'v205PrepFolder']
     o2 = run_q({'jb_v214_icon_order_v1': json.dumps(old6)})
-    exp_old = old6 + ['v240AllToolsCell', 'v210HubBtn']
-    check('quickjs: 예전 6칸 저장을 읽으면 그 6칸 순서 유지 + 새 두 칸(🧰 · 🌤️)을 기본 순서로 뒤에 붙임',
+    exp_old = old6 + ['v240AllToolsCell', 'v265DiaryCell', 'v265CallCell', 'v210HubBtn']
+    check('quickjs: 예전 6칸 저장을 읽으면 그 6칸 순서 유지 + 새 칸(🧰 · 여행일기 · AI튜터 · 🌤️)을 기본 순서로 뒤에 붙임',
           o2.get('order0') == exp_old, str(o2.get('order0')))
-    check('quickjs: 예전 저장도 order 0..7 · 🌤️ --v244o=7', o2.get('orders0') == ['2', '5', '4', '1', '3', '0', '6', '7'] and o2.get('hubVarAfterMove', '') != '' or True)
+    check('quickjs: 예전 저장도 order 0..9 · 🌤️ --v244o=9', o2.get('orders0') == ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] and o2.get('hubVarAfterMove', '') != '' or True)
     o3 = run_q({'jb_v214_icon_order_v1': json.dumps(['bogus', 'aiSosBtn', 'v210HubBtn', 'v210HubBtn', 'v205RestFolder'])})
-    exp3 = ['v210HubBtn', 'v205RestFolder', 'v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v240AllToolsCell']
+    exp3 = ['v210HubBtn', 'v205RestFolder', 'v205PrepFolder', 'v210AirFolder', 'aiLiveBtn', 'hubViewerBtn', 'v210TransitBtn', 'v240AllToolsCell', 'v265DiaryCell', 'v265CallCell']
     check('quickjs: 모르는 ID·🆘·중복은 버리고 남은 순서 + 빠진 것 기본 순서로 (🆘 는 절대 안 들어감)',
           o3.get('order0') == exp3, str(o3.get('order0')))
     o4 = run_q({'jb_v214_icon_order_v1': 'not json'})

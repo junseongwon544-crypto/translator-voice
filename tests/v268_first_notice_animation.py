@@ -47,23 +47,23 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 282 · versionName 1.0.82', vc is not None and int(vc.group(1)) == 282 and vn is not None and vn.group(1) == '1.0.82')
+check('gradle versionCode 283 · versionName 1.0.83', vc is not None and int(vc.group(1)) == 283 and vn is not None and vn.group(1) == '1.0.83')
 cards = re.findall(r'✨ June bee v268 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v268 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 내려와/위/✕ 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['내려와', '위 ✕', '3시간']), str(len(cards)))
 check('v269 공지가 각 언어 맨 위 (그 아래 v268 카드)', html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v282 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v283 " % lg) in html for lg in LANGS))
 
 print('\n[② 구조 — 윗줄에 🔔 아이콘 + ✕ · 아래 #v265FirstBody 안에 박스와 API 버튼]')
 first = cut('id="v265First" role="dialog"', '<!-- ==== v152', html)
-check('#v265FirstTop 안에 #v265FirstIcon(🔔) 과 #v265FirstCloseBtn(✕) · #v265FirstBody 안에 #v265FirstBox · #v265FirstApiBtn',
+check('#v265FirstTop 안에 #v265FirstIcon(🔔) 과 #v265FirstCloseBtn(✕) · #v265FirstBody 안에 #v265FirstBox · v283 [취소]/[확인] 버튼',
       'id="v265FirstTop"' in first and 'id="v265FirstIcon" aria-hidden="true">🔔</span>' in first
       and 'id="v265FirstCloseBtn" aria-label="닫기" title="닫기">✕</button>' in first
       and 'id="v265FirstBody"' in first
       and first.find('id="v265FirstTop"') < first.find('id="v265FirstBody"')
-      and first.find('id="v265FirstBody"') < first.find('id="v265FirstBox"') < first.find('id="v265FirstApiBtn"')
+      and first.find('id="v265FirstBody"') < first.find('id="v265FirstBox"') < first.find('id="v283FirstCancel"') < first.find('id="v283FirstOk"')
       and '✕ 닫기</button>' not in first)
 
 print('\n[③ 애니메이션 — 위에서 내려와 내용이 열린다 (PPT처럼) · 위치는 중간보다 조금 위]')

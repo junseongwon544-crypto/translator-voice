@@ -3161,6 +3161,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun ping(): String = "ok"
 
+        /** v283 🔐 워커 june-bee-ai 공유 앱 토큰 — 페이지가 AndroidNative.appToken() 으로 읽어 X-JB-App-Token 헤더에 넣는다 */
+        @JavascriptInterface
+        fun appToken(): String = try { BuildConfig.JB_APP_TOKEN } catch (t: Throwable) { "" }
+
         @JavascriptInterface
         fun version(): Int = 4
 
