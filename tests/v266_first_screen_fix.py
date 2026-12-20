@@ -106,20 +106,21 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 266', vc is not None and int(vc.group(1)) == 266, vc.group(1) if vc else '')
-check('gradle versionName 1.0.66', vn is not None and vn.group(1) == '1.0.66', vn.group(1) if vn else '')
-check('1.0.66 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
-      html.count('1.0.66') == 9 and html.count('1.0.65') == 0
-      and "ver = '1.0.' + '66'" in html and "V265_VERSION = '1.0.' + '66', V265_VERSION_CODE = 266;" in html,
-      str(html.count('1.0.66')))
+check('gradle versionCode 267', vc is not None and int(vc.group(1)) == 267, vc.group(1) if vc else '')
+check('gradle versionName 1.0.67', vn is not None and vn.group(1) == '1.0.67', vn.group(1) if vn else '')
+check('1.0.67 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
+      html.count('1.0.67') == 9 and html.count('1.0.65') == 0
+      and "ver = '1.0.' + '67'" in html and "V265_VERSION = '1.0.' + '67', V265_VERSION_CODE = 267;" in html,
+      str(html.count('1.0.67')))
 cards = re.findall(r'✨ June bee v266 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국어에 눌리지 않던/구글 API(무료)/차분한 색',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['눌리지 않던', '구글 API(무료)', '차분한 색']), str(len(cards)))
-check('v266 공지가 각 언어 맨 위 · v265 카드 다음 자리',
-      html.count('✨ June bee v266 ') == 7 and html.count('✨ June bee v265 ') == 7
-      and html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v266 " % lg) in html for lg in LANGS))
+check('v267 공지가 각 언어 맨 위 · v266 카드 다음 자리 · v267 한국어에 「이 프로그램을」 문구',
+      html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7
+      and html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v267 " % lg) in html for lg in LANGS)
+      and '프로그램을 효율적으로 사용하시려면' in re.findall(r'✨ June bee v267 [^<]*</b><span class="ntx">([^<]*)</span>', html)[0])
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -200,10 +201,10 @@ V265T = cut('  var V265_T = {', '  (function(){ for(var k in V265_T)', html)
 i = V265T.find('v265FirstMsg:{')
 row = brace_from(V265T, i) if i >= 0 else ''
 langs = dict(re.findall(r"(?:^|[{,\s])(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", row))
-check('HTML · i18n — 「June bee를 효율적으로 사용하시려면 구글 API(무료)를 연결하세요」 · 「반드시」 없음',
-      'id="v265FirstBox">June bee를 효율적으로 사용하시려면 구글 API(무료)를 연결하세요</div>' in html
-      and '반드시 무료 API' not in html and '반드시' not in row
-      and langs.get('ko') == 'June bee를 효율적으로 사용하시려면 구글 API(무료)를 연결하세요', langs.get('ko', '')[:40])
+check('HTML · i18n — 「프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요」 (v267: June bee → 프로그램) · 「반드시」 없음',
+      'id="v265FirstBox">프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요</div>' in html
+      and '반드시 무료 API' not in html and '반드시' not in row and 'June bee를 효율적으로' not in html
+      and langs.get('ko') == '프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요', langs.get('ko', '')[:40])
 check('i18n v265FirstMsg 7개 국어 · 비한국어 한글 0 · 모두 Google API 포함',
       set(langs.keys()) == set(LANGS) and all(not HANGUL.search(v) for k, v in langs.items() if k != 'ko')
       and all('Google API' in v for k, v in langs.items() if k != 'ko'))
