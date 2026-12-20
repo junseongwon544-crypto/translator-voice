@@ -129,12 +129,12 @@ print('v212 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 268', vc is not None and int(vc.group(1)) == 268, vc.group(1) if vc else '')
-check('gradle versionName 1.0.68', vn is not None and vn.group(1) == '1.0.68', vn.group(1) if vn else '')
-check('푸터 1.0.68', '<div class="footver">June bee Version 1.0.68</div>' in html)
-check('여행비서 버전 표기 1.0.68', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.68<', html) is not None)
-check('appVersion 7개 국어 = 1.0.68',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.68'[^}]*es:'June bee Version 1\.0\.68'\}", html) is not None)
+check('gradle versionCode 269', vc is not None and int(vc.group(1)) == 269, vc.group(1) if vc else '')
+check('gradle versionName 1.0.69', vn is not None and vn.group(1) == '1.0.69', vn.group(1) if vn else '')
+check('푸터 1.0.69', '<div class="footver">June bee Version 1.0.69</div>' in html)
+check('여행비서 버전 표기 1.0.69', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.69<', html) is not None)
+check('appVersion 7개 국어 = 1.0.69',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.69'[^}]*es:'June bee Version 1\.0\.69'\}", html) is not None)
 check('v212 공지 카드 7개 국어', html.count('✨ June bee v212') == 7, str(html.count('✨ June bee v212')))
 cards = re.findall(r'✨ June bee v212 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v212 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -499,8 +499,9 @@ check('V178_LAYERS — totalOrderModal 이 menuFullModal 보다 위(먼저) · r
       and (0 <= V178_JS.find("id:'totalOrderModal'") < V178_JS.find("id:'menuFullModal'") < V178_JS.find("id:'receiptModal'")
            or V178_JS.find("id:'totalOrderModal'") < V178_JS.find("id:'receiptModal'") < V178_JS.find("id:'menuFullModal'")))
 check('V178_LAYERS totalOrderModal close → v205TotalClose', "v205TotalClose" in V178_JS.split("id:'totalOrderModal'")[1].split('}')[0] + V178_JS.split("id:'totalOrderModal'")[1][:160])
-check('v178SwipeEnd — 영수증 오른쪽 밀기 → v212ReceiptToRipoff (창 안 닫힘)',
-      "L.id === 'receiptModal' && dx > 0" in SWIPE_END and 'window.v212ReceiptToRipoff' in SWIPE_END)
+check('v178SwipeEnd — 영수증 오른쪽→왼쪽(dx < 0) 밀기 → v267ReceiptToLedger (창 안 닫힘) · 왼쪽→오른쪽(dx > 0)은 기본 닫기(v178CloseLayer)',
+      "L.id === 'receiptModal' && dx < 0" in SWIPE_END and 'window.v267ReceiptToLedger' in SWIPE_END
+      and "L.id === 'receiptModal' && dx > 0" not in SWIPE_END and 'window.v212ReceiptToRipoff' not in SWIPE_END)
 
 BACK_JS = r"""
 var window = globalThis;
@@ -526,6 +527,8 @@ function v178AiInnerClose(){ return false; }
 var v178SwStart = null;
 function v212ReceiptToRipoff(){ log.push('toRipoff'); v205ReceiptClose(); return true; }
 window.v212ReceiptToRipoff = v212ReceiptToRipoff;
+function v267ReceiptToLedger(){ log.push('toLedger'); v205ReceiptClose(); return true; }
+window.v267ReceiptToLedger = v267ReceiptToLedger;
 window.v212MenuSwipeGate = function(dx){ return true; };
 function v178SwipeBegin(){} function v178SwipeMove(){}
 """ + V178_JS + r"""
@@ -559,11 +562,16 @@ out.after1 = { total:__els.totalOrderModal.hidden, menu:__els.menuFullModal.hidd
 // ② 이번엔 주문메뉴만 열려 있을 때 뒤로가기 → 메뉴주문 창이 닫힌다 (기존 유지)
 out.back2 = v178HandleBack();
 out.after2 = { menu:__els.menuFullModal.hidden, log:log.slice(0) };
-// ③ 영수증 화면에서 오른쪽으로 밀기 → 판독기로 전환 (영수증은 닫힘, 메뉴는 안 건드림)
+// ③ v269 영수증 화면에서 왼쪽→오른쪽(dx > 0)으로 밀기 → 창 닫기 (v178CloseLayer → v205ReceiptClose · 판독기 아님)
 __els.receiptModal.hidden = false; log.length = 0;
 v178SwStart = { x:100, y:300, ms:(new Date()).getTime(), id:'receiptModal' };
 var _sw = v178SwipeEnd({ changedTouches:[{ clientX:240, clientY:302 }] });
 out.swipeReceipt = [ _sw, __els.receiptModal.hidden, log.slice(0) ];
+// ③-b v269 영수증 화면에서 오른쪽→왼쪽(dx < 0)으로 밀기 → 창을 닫지 않고 지출 합산으로 (v267ReceiptToLedger)
+__els.receiptModal.hidden = false; log.length = 0;
+v178SwStart = { x:240, y:300, ms:(new Date()).getTime(), id:'receiptModal' };
+var _swL = v178SwipeEnd({ changedTouches:[{ clientX:100, clientY:302 }] });
+out.swipeReceiptLeft = [ _swL, __els.receiptModal.hidden, log.slice(0) ];
 // ④ 메뉴 화면(menuFullModal) 좌우 밀기 → 게이트가 막아 창이 안 닫힌다
 __els.menuFullModal.hidden = false; log.length = 0;
 v178SwStart = { x:100, y:300, ms:(new Date()).getTime(), id:'menuFullModal' };
@@ -581,9 +589,12 @@ try:
           and bo['after1']['log'] == ['totalClose'], str(bo.get('after1')))
     check('run 주문메뉴만 있을 때 뒤로가기 → 메뉴주문 창 닫힘 (기존 유지)',
           bo['after2']['menu'] is True and 'menuClose' in bo['after2']['log'], str(bo.get('after2')))
-    check('run 영수증에서 오른쪽 밀기 → v212ReceiptToRipoff · 영수증 닫힘 (창이 그냥 꺼지지 않음)',
-          bo['swipeReceipt'][0] == '' and bo['swipeReceipt'][1] is True and 'toRipoff' in bo['swipeReceipt'][2],
-          str(bo.get('swipeReceipt')))
+    check('run v269 영수증에서 왼쪽→오른쪽(dx > 0) 밀기 → 창 닫힘(receiptClose) · 판독기 전환 없음',
+          bo['swipeReceipt'][0] == 'right' and bo['swipeReceipt'][1] is True and 'receiptClose' in bo['swipeReceipt'][2]
+          and 'toRipoff' not in bo['swipeReceipt'][2], str(bo.get('swipeReceipt')))
+    check('run v269 영수증에서 오른쪽→왼쪽(dx < 0) 밀기 → v267ReceiptToLedger · 영수증 닫힘 (창이 그냥 꺼지지 않음)',
+          bo['swipeReceiptLeft'][0] == '' and bo['swipeReceiptLeft'][1] is True and 'toLedger' in bo['swipeReceiptLeft'][2],
+          str(bo.get('swipeReceiptLeft')))
     check('run 메뉴 화면 좌우 밀기 → v212MenuSwipeGate 가 막아 창 유지 (menuClose 없음)',
           bo['swipeMenu'][1] is False and 'menuClose' not in bo['swipeMenu'][2], str(bo.get('swipeMenu')))
 except Exception as e:
@@ -625,11 +636,15 @@ check('js 토글 버튼 → v212RcpHideDiff 반전 · v205ReceiptPaint',
 check('js v212ReceiptToRipoff — 영수증 닫고 → ripoffOpen · v186Tab(check) · paint',
       all(x in func_src(html, 'v212ReceiptToRipoff') for x in
           ['v205ReceiptClose()', 'ripoffOpen()', "v186Tab('check')", 'v186PaintAll()', 'v193FlowPaint()']))
-check('js 영수증 화면 오른쪽 슬라이드 → v212ReceiptToRipoff · 왼쪽은 그대로',
+check('js v269 영수증 화면 오른쪽→왼쪽(dx < 0) 슬라이드 → v267ReceiptToLedger (전역과 같은 방향) · 왼쪽→오른쪽 닫기는 전역 v178SwipeEnd 가 맡는다',
       'function v212ReceiptSwipeWire(){' in V205_JS and 'touchstart' in iife_src(V205_JS, 'v212ReceiptSwipeWire')
       and 'touchend' in iife_src(V205_JS, 'v212ReceiptSwipeWire')
-      and 'if(dx > 0) v212ReceiptToRipoff();' in iife_src(V205_JS, 'v212ReceiptSwipeWire')
+      and 'window.v267ReceiptToLedger' in iife_src(V205_JS, 'v212ReceiptSwipeWire')
+      and 'v212ReceiptToRipoff' not in iife_src(V205_JS, 'v212ReceiptSwipeWire')
       and 'window.v212ReceiptToRipoff = v212ReceiptToRipoff' in V205_JS)
+check('js v267ReceiptToLedger — 영수증 닫고 jbTripOpen() 으로 지출 합산(#ledgerModal) 화면 열기 · window 노출',
+      all(x in func_src(html, 'v267ReceiptToLedger') for x in ['v205ReceiptClose()', 'jbTripOpen()'])
+      and 'window.v267ReceiptToLedger = v267ReceiptToLedger' in html)
 check('js 영수증 새로 열기/찍기/읽을 때 숨기기 상태 초기화', func_src(html, 'v205ReceiptOpen').count('v212RcpHideDiff = false') >= 1)
 
 # ---- quickjs: 영수증 강조 · 숨기기 · 빠진 메뉴 · 판독기 전환 ----
@@ -767,28 +782,30 @@ var __el = {};
 function mkE(id){ var e = { id:id, hidden:false, _l:{}, addEventListener:function(t,f){ this._l[t]=f; },
   setAttribute:function(){}, style:{} }; __el[id] = e; return e; }
 ['receiptModal'].forEach(mkE);
-var __to = 0;
+var __to = 0, __led = 0;
 function v205El(id){ return __el[id] || null; }
 function v212ReceiptToRipoff(){ __to++; return true; }
 window.v212ReceiptToRipoff = v212ReceiptToRipoff;
+function v267ReceiptToLedger(){ __led++; return true; }
+window.v267ReceiptToLedger = v267ReceiptToLedger;
 """ + iife_src(V205_JS, 'v212ReceiptSwipeWire') + ')();' + r"""
 var r = {};
 __el.receiptModal._l.touchstart({ touches:[{ clientX:120, clientY:400 }] });
 __el.receiptModal._l.touchend({ changedTouches:[{ clientX:270, clientY:404 }] });
-r.right = __to;
+r.right = __to; r.rightLed = __led;
 __el.receiptModal._l.touchstart({ touches:[{ clientX:270, clientY:400 }] });
 __el.receiptModal._l.touchend({ changedTouches:[{ clientX:120, clientY:404 }] });
-r.left = __to;
+r.leftLed = __led; r.left = __to;
 __el.receiptModal._l.touchstart({ touches:[{ clientX:120, clientY:400 }] });
 __el.receiptModal._l.touchend({ changedTouches:[{ clientX:130, clientY:520 }] });
-r.vertical = __to;
+r.verticalLed = __led;
 JSON.stringify(r);
 """
 try:
     esprima.parseScript(RC_SWIPE)
     so = json.loads(quickjs.Context().eval(RC_SWIPE))
-    check('run 영수증 화면 오른쪽 스와이프 → 판독기 전환 1회 · 왼쪽/세로는 아님',
-          so['right'] == 1 and so['left'] == 1 and so['vertical'] == 1, str(so))
+    check('run v269 영수증 화면 오른쪽→왼쪽 스와이프 → v267ReceiptToLedger 1회 · 왼쪽→오른쪽 판독기 아님 · 세로 아님',
+          so['right'] == 0 and so['rightLed'] == 0 and so['leftLed'] == 1 and so['left'] == 0 and so['verticalLed'] == 1, str(so))
 except Exception as e:
     check('quickjs: 영수증 오른쪽 스와이프 실행', False, str(e)[:240])
 
@@ -1240,12 +1257,12 @@ check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모
 check('mk #v210AiFooter — 브랜드(🐝 Travel Voice) + 문구 + 링크 + 버전 표기 4줄 (v214)',
       'id="v210AiFooter"' in AIFOOT
       and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
-      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.68<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.69<' in AIFOOT
       and 'class="footline"' in AIFOOT and 'class="footlinks"' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer'))
-check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.68',
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.69',
       'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
-      and 'class="footver">June bee Version 1.0.68<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.69<' in MAINFOOT
       and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
 check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',

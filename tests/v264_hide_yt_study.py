@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v264 검사 — 🙈 June bee v264 (1.0.68) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
+"""v264 검사 — 🙈 June bee v264 (1.0.69) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
 
 합의 (2026-12-20):
   · 이번 Google Play 출시 버전에서는 🎓 유튜브 학습만 화면에서 잠시 숨긴다
@@ -121,24 +121,25 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 268', vc is not None and int(vc.group(1)) == 268, vc.group(1) if vc else '')
-check('gradle versionName 1.0.68', vn is not None and vn.group(1) == '1.0.68', vn.group(1) if vn else '')
-check('푸터 1.0.68', '<div class="footver">June bee Version 1.0.68</div>' in html)
-check('여행비서 버전 표기 1.0.68', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.68<', html) is not None)
-check('appVersion 7개 국어 = 1.0.68 · 1.0.68 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.68'[^}]*es:'June bee Version 1\.0\.68'\}", html) is not None
-      and html.count('1.0.68') == 9, str(html.count('1.0.68')))
-check('1.0.63 잔존 0 · 버전 폴백 1.0.68', html.count('1.0.63') == 0 and "ver = '1.0.' + '68'" in html)
+check('gradle versionCode 269', vc is not None and int(vc.group(1)) == 269, vc.group(1) if vc else '')
+check('gradle versionName 1.0.69', vn is not None and vn.group(1) == '1.0.69', vn.group(1) if vn else '')
+check('푸터 1.0.69', '<div class="footver">June bee Version 1.0.69</div>' in html)
+check('여행비서 버전 표기 1.0.69', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.69<', html) is not None)
+check('appVersion 7개 국어 = 1.0.69 · 1.0.69 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.69'[^}]*es:'June bee Version 1\.0\.69'\}", html) is not None
+      and html.count('1.0.69') == 9, str(html.count('1.0.69')))
+check('1.0.63 잔존 0 · 버전 폴백 1.0.69', html.count('1.0.63') == 0 and "ver = '1.0.' + '69'" in html)
 
 cards = re.findall(r'✨ June bee v264 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v264 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
-check('v264 공지 한국어 — 출시 준비 다듬기 · 유튜브 학습 메뉴를 잠시 숨겨 · 더 탄탄하게 다듬어서 추후 업데이트',
-      len(cards) == 7 and all(k in cards[0] for k in ['출시 준비 다듬기', '이번 버전에서는 유튜브 학습 메뉴를 잠시 숨겨 두었어요', '더 탄탄하게 다듬어서 추후 업데이트로 다시 찾아올게요']))
+check('v264 공지 한국어 — v269: 출시 준비 다듬기 · 일부 기능 정비 중 · 더 탄탄하게 다듬어서 추후 업데이트 (유튜브 학습 이름 노출 없음)',
+      len(cards) == 7 and all(k in cards[0] for k in ['출시 준비 다듬기', '일부 기능 정비 중', '더 탄탄하게 다듬어서 추후 업데이트로 다시 찾아올게요'])
+      and not any(('유튜브' in c or 'YouTube' in c) for c in cards))
 check('v264 공지가 각 언어 맨 위 · v263 다음 v262 카드 순서 · 7개 국어 모두',
       html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v268 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v269 " % lg) in html for lg in LANGS))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
