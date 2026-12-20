@@ -332,11 +332,11 @@ check('#v210AiFooter = position:static', '#v210AiFooter{position:static' in FOOT
 check('bottom 고정 없음 (bottom:auto · sticky/-20px 없음)',
       'bottom:auto' in FOOT_CSS and 'position:sticky' not in FOOT_CSS and 'bottom:-20px' not in FOOT_CSS and 'z-index:7' not in FOOT_CSS)
 check('sticky 고정용 그라데이션 배경 제거', 'linear-gradient' not in FOOT_CSS and 'background:none' in FOOT_CSS)
-# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.63)
+# v212: 여행자 소녀 애니메이션(#aiTravelWalker) 삭제 — 메인 번역기 푸터와 같은 형식(🐝 Travel Voice · June bee Version 1.0.64)
 check('#v210AiFooter 안에 버전 표기 · 여행자 소녀 애니메이션은 삭제',
       html.find('<div id="v210AiFooter">') < html.find('id="aiTripVer"')
       < html.find('</div><!-- /#v210AiFooter -->') and 'id="aiTravelWalker"' not in html
-      and 'id="aiTripVer">June bee Version 1.0.63<' in html)
+      and 'id="aiTripVer">June bee Version 1.0.64<' in html)
 check('v210AiFooter 인라인 sticky 없음 · sticky 규칙이 v210AiFooter 를 가리키지 않는다',
       'style="position:sticky' not in html
       and not re.search(r'[^{}]*#v210AiFooter[^{}]*\{[^}]*position\s*:\s*sticky', CSS))
@@ -436,15 +436,15 @@ for nm, xx in (('foreground', fg_xml), ('background', bg_xml), ('legacy', lg_xml
 check('FloatingBubbleService 의 플로팅 아이콘 색(#FFD43B)과 같은 계열의 노란 바탕', '#FFD43B' in bg_xml and '#FFD43B' in open(FLOAT, encoding='utf-8').read())
 
 # ======================================================================
-print('\n[⑤ 버전 215 / 1.0.63 · 공지 카드 7개 국어 · assets 일치]')
+print('\n[⑤ 버전 215 / 1.0.64 · 공지 카드 7개 국어 · assets 일치]')
 gradle = open(GRADLE, encoding='utf-8').read()
 vc = re.search(r'versionCode\s*=\s*(\d+)', gradle)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
-check('gradle versionCode 263', vc is not None and int(vc.group(1)) == 263, vc.group(1) if vc else '')
-check('gradle versionName 1.0.63', vn is not None and vn.group(1) == '1.0.63', vn.group(1) if vn else '')
-check('푸터 1.0.63', '<div class="footver">June bee Version 1.0.63</div>' in html)
-check('여행비서 버전 표기 1.0.63', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.63<', html) is not None)
-check('appVersion 7개 국어 = 1.0.63', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.63'[^}]*es:'June bee Version 1\.0\.63'\}", html) is not None)
+check('gradle versionCode 264', vc is not None and int(vc.group(1)) == 264, vc.group(1) if vc else '')
+check('gradle versionName 1.0.64', vn is not None and vn.group(1) == '1.0.64', vn.group(1) if vn else '')
+check('푸터 1.0.64', '<div class="footver">June bee Version 1.0.64</div>' in html)
+check('여행비서 버전 표기 1.0.64', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.64<', html) is not None)
+check('appVersion 7개 국어 = 1.0.64', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.64'[^}]*es:'June bee Version 1\.0\.64'\}", html) is not None)
 check('v211 공지 카드 7개 국어', html.count('✨ June bee v211') >= 7 and
       all(('June bee v211' in html) for _ in [0]))
 for lg, word in (('ko', '업데이트'), ('en', 'update'), ('ja', '更新'), ('zh', '更新'), ('th', 'อัปเดต'), ('vi', 'cập nhật'), ('es', 'actualización')):
@@ -504,9 +504,10 @@ check('#swipeHintLeft 마크업은 그대로 (탭으로 열림 · 안내 문구 
 check('shLeftAria 7개 국어 = 누르면 열림 (스와이프 문구 제거)',
       "shLeftAria:{ko:'누르면 AI 음성 대화가 열려요'" in html and 'Swipe left to right for AI voice talk' not in html)
 check('여행 비서 CSS 기본 자리도 위로 (top:46%)', '.v178assist{position:fixed;right:0;top:46%' in html)
-check('v178PlaceSideTabs — v233: 비서 슬라이더 위 110px~대화 버튼 바로 위 · › 대화 버튼은 화면 아래(bottom 84px)',
+check('v178PlaceSideTabs — v258/v263: 비서 슬라이더는 위 110px~아래 84px · › 대화 버튼은 왼쪽 가장자리 세로 가운데(반 높이)',
       'V233_TAB_BOTTOM = 84' in html and 'V233_ASSIST_TOP = 110' in html
-      and 'Math.round(h - V233_TAB_BOTTOM - V178_TAB_H / 2)' in func_src(html, 'v178PlaceSideTabs')
+      and 'var tCenter = Math.round(h / 2);' in func_src(html, 'v178PlaceSideTabs')
+      and 'var aBottom = h - V233_TAB_BOTTOM;' in func_src(html, 'v178PlaceSideTabs')
       and 'left.style.top = tCenter' in func_src(html, 'v178PlaceSideTabs')
       and 'assist.style.top = aCenter' in func_src(html, 'v178PlaceSideTabs'))
 
@@ -535,8 +536,8 @@ try:
     swr = json.loads(quickjs.Context().eval(swjs))
 except Exception as exc:
     print('  swipe 실행 실패:', str(exc)[:300])
-check('가로 스와이프(왼쪽→오른쪽)로는 대화가 열리지 않는다', swr.get('right') == '' and swr.get('voiceAfterRight') == 0, str(swr.get('right')))
-check('오른쪽→왼쪽 스와이프는 그대로 여행 비서 열기', swr.get('left') == 'left' and swr.get('aiAfterLeft') == 1)
+check('v263: 왼쪽→오른쪽 스와이프로 AI 대화가 열린다 (dir right → aiSwipeOpenVoice)', swr.get('right') == 'right' and swr.get('voiceAfterRight') == 1, str(swr.get('right')))
+check('v263: 오른쪽→왼쪽 스와이프는 열린 상태에서 AI 대화를 열지 않는다 (닫기만)', swr.get('left') == '' and swr.get('aiAfterLeft') == 0, str(swr.get('left')))
 check('여행 비서에서 왼쪽 스와이프 = 닫기 (기존)', swr.get('closeLeft') == 'close-assistant' and swr.get('closeAfter') == 1)
 
 # ② swipeHintTap('left') — 탭으로만 대화가 열린다
@@ -581,11 +582,12 @@ try:
 except Exception as exc:
     print('  place 실행 실패:', str(exc)[:300])
 lt, at, ah = pl.get('leftTop'), pl.get('assistTop'), pl.get('assistH')
-# v233: h=800 → 비서 슬라이더 110..610 (가운데 360 · 길이 500) · › 대화 버튼 620..716 (가운데 668 · bottom 84px)
-check('v233 비서 슬라이더 — 위 110px 부터 › 대화 버튼 바로 위 10px 까지 (가운데 360 · 길이 500)', at is not None and abs(at - 360) < 0.01 and ah is not None and abs(ah - 500) < 0.01,
+# v258/v263: h=800 → 비서 슬라이더 110..716 (가운데 413 · 길이 606) · › 대화 버튼은 왼쪽 가장자리 세로 가운데 400 (352..448)
+check('v258 비서 슬라이더 — 위 110px 부터 화면 아래 84px 까지 (가운데 413 · 길이 606)', at is not None and abs(at - 413) < 0.01 and ah is not None and abs(ah - 606) < 0.01,
       'top %s · h %s' % (at, ah))
-check('v233 대화 / AI 버튼 — 화면 아래 (가운데 668 · 620~716 · bottom 84px)', lt is not None and abs(lt - 668) < 0.01 and lt - 48 >= 0 and lt + 48 <= 800, str(lt))
-check('비서 슬라이더(110~610)와 대화 버튼(620~716)이 10px 떨어져 겹치지 않는다', at is not None and lt is not None and ah is not None and (at + ah/2) + 10 <= (lt - 48) + 0.01,
+check('v258 대화 / AI 버튼 — 왼쪽 가장자리 세로 가운데 (가운데 400)', lt is not None and abs(lt - 400) < 0.01 and lt - 48 >= 0 and lt + 48 <= 800, str(lt))
+check('비서 슬라이더(오른쪽 가장자리 110~716)와 대화 버튼(왼쪽 가장자리 352~448)은 서로 다른 쪽이라 겹치지 않는다', at is not None and lt is not None and ah is not None
+      and '#swipeHintLeft{left:0;right:auto;top:50%' in html and '.v178assist{position:fixed;right:0;' in html,
       'assist %s..%s · left %s..%s' % (at - ah/2, at + ah/2, lt - 48, lt + 48))
 check('슬림 엣지 — 대화 width:14px · height:96px · 화면 끝에 붙음(right:0)',
       '#swipeHintLeft{left:auto;right:0;width:14px;min-width:14px;height:96px;min-height:96px' in V211CSS
@@ -601,7 +603,7 @@ check('접근성 aria-label · title 유지', 'aria-label="누르면 AI 음성 �
 print('\n[⑧ v211 여행 비서 상단 헤더 — ⚙️ 설정만 남기고 번역기로 · ✕ 닫기 삭제]')
 AIMK = cut('<div class="promodal" id="aiModal" hidden>', '<p id="aiContext">')
 AIHEAD = cut('<div class="aihead">', '</div>', AIMK)
-check('#aiModal 헤더 버튼은 ⚙️ 설정 하나뿐', AIHEAD.count('<button') == 1 and 'id="aiSettingsBtn"' in AIHEAD)
+check('#aiModal 헤더 — ⚙️ 설정 + v240 💎 Pro 링크 두 버튼', AIHEAD.count('<button') == 2 and 'id="aiSettingsBtn"' in AIHEAD and 'id="v240AiProLink"' in AIHEAD)
 check('🎙️ 번역기로(#v175ToTranslator) · ✕ 닫기(#aiCloseBtn) 삭제',
       'id="v175ToTranslator"' not in AIMK and 'id="aiCloseBtn"' not in AIMK
       and 'id="v175ToTranslator"' not in html and 'id="aiCloseBtn"' not in html)

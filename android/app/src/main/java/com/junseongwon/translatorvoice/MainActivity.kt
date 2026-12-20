@@ -453,6 +453,8 @@ class MainActivity : Activity() {
         const val REQ_MEDIA = 1002
         const val REQ_YT_AUDIO_PERM = 1004   // v232 🎧 내부 오디오 캡처용 RECORD_AUDIO 런타임 권한
         const val REQ_YT_CAPTURE = 3006      // v232 🎧 MediaProjection 화면/오디오 캡처 동의
+        // v264: 🎓 유튜브 학습 화면 노출 잠금 — Google Play 출시 버전에서는 false (화면·코드는 유지, true 로 바꾸면 다시 켜짐)
+        const val JB_YT_STUDY_ENABLED = false
         const val REQ_BT = 2002
         // v246 🎧 블루투스 "근처 기기" 권한을 다시 묻는 최소 간격 (ms) — 권한 창이 떠 있는 동안 반복해서 묻지 않는다
         const val BT_PERM_ASK_GAP_MS = 8000L
@@ -1675,6 +1677,7 @@ class MainActivity : Activity() {
 
     /** 공유 인텐트(ACTION_SEND)의 EXTRA_TEXT 에서 유튜브 링크를 찾아 두고, 페이지가 준비됐으면 바로 넘긴다 */
     private fun sharedUrlFromIntent(intent: Intent?) {
+        if (!JB_YT_STUDY_ENABLED) return   // v264: 유튜브 학습 숨김 중에는 공유 인텐트를 조용히 무시
         if (intent == null) return
         try {
             if (intent.action != Intent.ACTION_SEND) return
@@ -1708,6 +1711,7 @@ class MainActivity : Activity() {
 
     /** 페이지 부팅 뒤 window.jb223OnSharedUrl(url) 를 부른다 (없으면 조금 뒤 한 번 더) */
     private fun deliverSharedUrl() {
+        if (!JB_YT_STUDY_ENABLED) { pendingSharedUrl = ""; return }   // v264: 숨김 중에는 페이지로 넘기지 않는다
         val url = pendingSharedUrl
         if (url.isEmpty()) return
         pendingSharedUrl = ""
