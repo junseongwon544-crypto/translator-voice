@@ -64,20 +64,20 @@ def i18n_row(key):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 280 · versionName 1.0.80', vc is not None and int(vc.group(1)) == 280 and vn is not None and vn.group(1) == '1.0.80')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.80 · 정확히 9군데 · 버전 폴백/상수 275',
-      '<div class="footver">June bee Version 1.0.80</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.80<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.80'[^}]*es:'June bee Version 1\.0\.80'\}", html) is not None
-      and html.count('1.0.80') == 9 and html.count('1.0.73') == 0
-      and "ver = '1.0.' + '80'" in html and "var V265_VERSION = '1.0.' + '80', V265_VERSION_CODE = 280;" in html, str(html.count('1.0.80')))
+check('gradle versionCode 281 · versionName 1.0.81', vc is not None and int(vc.group(1)) == 281 and vn is not None and vn.group(1) == '1.0.81')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.81 · 정확히 9군데 · 버전 폴백/상수 275',
+      '<div class="footver">June bee Version 1.0.81</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.81<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.81'[^}]*es:'June bee Version 1\.0\.81'\}", html) is not None
+      and html.count('1.0.81') == 9 and html.count('1.0.73') == 0
+      and "ver = '1.0.' + '81'" in html and "var V265_VERSION = '1.0.' + '81', V265_VERSION_CODE = 281;" in html, str(html.count('1.0.81')))
 cards = re.findall(r'✨ June bee v275 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v275 공지 7개 국어 맨 위 · 비한국어 한글 0건 · 한국어에 설명서/폴더/8단계/출국준비서류/큰 글씨',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['설명서', '폴더', '8단계', '출국준비서류', '큰 글씨'])
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v273 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v280 " % lg) in html for lg in LANGS), str(len(cards)))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v281 " % lg) in html for lg in LANGS), str(len(cards)))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -95,8 +95,9 @@ else:
 print('\n[② 🧰 전체 메뉴 — 🧳 준비·안전 맨 위에 🧳 출국준비서류 추가]')
 tools_blk = cut('  var TOOLS = [', '\n  ];', html)
 prep_entries = re.findall(r"\{ id:'([A-Za-z0-9]+)', ico:'([^']+)', k:'([A-Za-z0-9_]+)', g:'prep' \}", tools_blk)
-check('TOOLS — prep 그룹 맨 위에 { id:\'prepDocs\', ico:\'🧳\', k:\'v274PrepDocs\', g:\'prep\' } · 첫 4개 안에 보여 접기 상태에서도 노출',
-      prep_entries and prep_entries[0] == ('prepDocs', '🧳', 'v274PrepDocs')
+check('TOOLS — prep 그룹 맨 위(v281 🛡️ scamHub) 다음에 { id:\'prepDocs\', ico:\'🧳\', k:\'v274PrepDocs\', g:\'prep\' } · 첫 4개 안에 보여 접기 상태에서도 노출',
+      prep_entries and prep_entries[0] == ('scamHub', '🛡️', 'v281HubName') and prep_entries[1] == ('prepDocs', '🧳', 'v274PrepDocs')
+      and prep_entries.index(('prepDocs', '🧳', 'v274PrepDocs')) < 4
       and "{ id:'prepDocs', ico:'🧳', k:'v274PrepDocs', g:'prep' }," in html
       and "var show = open ? list : list.slice(0, 4);" in html)
 row = i18n_row('v274PrepDocs')

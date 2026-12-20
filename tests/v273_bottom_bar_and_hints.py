@@ -62,14 +62,14 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 280 · versionName 1.0.80', vc is not None and int(vc.group(1)) == 280 and vn is not None and vn.group(1) == '1.0.80')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.80 · 정확히 9군데 · 1.0.72 잔존 0',
-      '<div class="footver">June bee Version 1.0.80</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.80<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.80'[^}]*es:'June bee Version 1\.0\.80'\}", html) is not None
-      and html.count('1.0.80') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.80')))
-check('버전 폴백 1.0.80 · V265_VERSION 1.0.80 / versionCode 280',
-      "ver = '1.0.' + '80'" in html and "var V265_VERSION = '1.0.' + '80', V265_VERSION_CODE = 280;" in html)
+check('gradle versionCode 281 · versionName 1.0.81', vc is not None and int(vc.group(1)) == 281 and vn is not None and vn.group(1) == '1.0.81')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.81 · 정확히 9군데 · 1.0.72 잔존 0',
+      '<div class="footver">June bee Version 1.0.81</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.81<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.81'[^}]*es:'June bee Version 1\.0\.81'\}", html) is not None
+      and html.count('1.0.81') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.81')))
+check('버전 폴백 1.0.81 · V265_VERSION 1.0.81 / versionCode 281',
+      "ver = '1.0.' + '81'" in html and "var V265_VERSION = '1.0.' + '81', V265_VERSION_CODE = 281;" in html)
 cards = re.findall(r'✨ June bee v273 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 줄/카메라/바로가기/최대 3개/꾹 누르면 메뉴가 있어요/밝은 모드',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -77,7 +77,7 @@ check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272·v271) · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v280 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v281 " % lg) in html for lg in LANGS))
 check('v272 보존 — 설명서 좌우 스와이프 차단(v178SwipeBlocked · v271TrManual·v271AsstManual) · .v271Close 38px 고대비',
       'v272TrM' in html and 'v272AsM' in html and '.v271Close{' in html and "html[data-theme=\"dark\"] .v271Close{background:#FF7B32" in html)
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -110,8 +110,8 @@ check('왼쪽 고정 📷 카메라 토글은 비서 모양 아이콘(.v269qbtn 
       and '<span class="v269qico v273i-cam" aria-hidden="true">📷</span>' in bar
       and "id:'cam'" not in v269_items_blk and "id:'album'" not in v269_items_blk
       and 'V269_DEF' not in cut('id="v269QuickRow"', 'id="camHandle"', bar))
-check('하위 폴더 = 📷 카메라 · 🖼️ 앨범 · ✏️ 낙서장 · 🎙️ 녹음기 그대로 + clickId(camHandle · v178AlbumBtn · padHandle · recHandle) 후 닫힘',
-      all(t in bar for t in ['>📷 카메라</button>', '>🖼️ 앨범</button>', '>✏️ 낙서장</button>', '>🎙️ 녹음기</button>'])
+check('하위 폴더 = 📷 카메라 번역 · 🖼️ 앨범 번역 · ✏️ 낙서장 · 🎙️ 녹음기 그대로 + clickId(camHandle · v178AlbumBtn · padHandle · recHandle) 후 닫힘',
+      all(t in bar for t in ['>📷 카메라 번역</button>', '>🖼️ 앨범 번역</button>', '>✏️ 낙서장</button>', '>🎙️ 녹음기</button>'])
       and "item('v269CamItem', 'camHandle');" in html and "item('v269AlbumItem', 'v178AlbumBtn');" in html
       and "item('v269PadItem', 'padHandle');" in html and "item('v269RecItem', 'recHandle');" in html
       and 'clickId(target); close();' in html)

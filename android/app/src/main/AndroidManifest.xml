@@ -132,6 +132,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- v223 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 "공유 → June bee" 로 유튜브 링크를 받는다 -->
+            <!-- v279 🛡️ 공유 주소 판독 — 다른 앱에서 글·주소를 공유하면 TEXT_PLAIN 으로 받아 window.jb279OnSharedUrl(url) 판독 모달 (위험 권한 추가 없음) -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

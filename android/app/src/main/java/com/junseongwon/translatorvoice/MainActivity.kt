@@ -203,6 +203,9 @@ class MainActivity : Activity() {
     // ---- v280 🆘 SOS 홈 화면 바로가기 — junebee://sos?sos=1 또는 extra 로 열리면 SOS 창을 바로 연다 ----
     private var pendingSosShortcut = false  // 아직 페이지에 넘기지 못한 SOS 바로가기 요청
     private var sosShortcutSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
+    // ---- v279 🛡️ 공유 → 주소 판독 — 다른 앱에서 주소를 공유하면 window.jb279OnSharedUrl(url) 로 판독 모달 ----
+    private var pendingSharedInspect = ""   // 아직 페이지에 넘기지 못한 공유 주소
+    private var sharedInspectSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
 
     // ---- v185: 📸 위젯 미니 팝업 '카메라 번역' ----
     //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
@@ -1069,6 +1072,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverSharedUrl() }, 650)
                 // v280: 🆘 SOS 홈 화면 바로가기·딥링크
                 ui.postDelayed({ deliverSosShortcut() }, 600)
+                // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
+                ui.postDelayed({ deliverSharedInspect() }, 650)
                 // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
                 ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
             }
@@ -1694,11 +1699,20 @@ class MainActivity : Activity() {
 
     /** 공유 인텐트(ACTION_SEND)의 EXTRA_TEXT 에서 유튜브 링크를 찾아 두고, 페이지가 준비됐으면 바로 넘긴다 */
     private fun sharedUrlFromIntent(intent: Intent?) {
-        if (!JB_YT_STUDY_ENABLED) return   // v264: 유튜브 학습 숨김 중에는 공유 인텐트를 조용히 무시
         if (intent == null) return
         try {
             if (intent.action != Intent.ACTION_SEND) return
             val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+            // v279: 🛡️ 공유한 글 안에 http(s) 주소가 있으면 유튜브 여부와 상관없이 먼저 주소 판독 모달로 보낸다
+            val anyUrl = extractAnyUrl(text)
+            if (anyUrl.isNotBlank()) {
+                pendingSharedInspect = anyUrl
+                try { intent.removeExtra(Intent.EXTRA_TEXT) } catch (e: Exception) { }
+                Log.i(TAG, "v279 공유 주소 수신: $anyUrl (pageLoaded=$pageLoaded)")
+                if (pageLoaded) deliverSharedInspect()
+                return
+            }
+            if (!JB_YT_STUDY_ENABLED) return   // v264: 유튜브 학습 숨김 중에는 공유 인텐트를 조용히 무시
             val url = extractYoutubeUrl(text)
             if (url.isBlank()) return
             pendingSharedUrl = url
@@ -1724,6 +1738,37 @@ class MainActivity : Activity() {
         val v = Regex("[?&]v=([A-Za-z0-9_-]{11})").find(s)
         if (v != null) return v.groupValues[1]
         return ""
+    }
+
+    /** v279: 공유 문구 안에서 첫 http(s) 주소를 찾는다 (끝의 문장부호는 뗀다) */
+    private fun extractAnyUrl(text: String): String {
+        val t = text.trim()
+        if (t.isEmpty()) return ""
+        val m = Regex("https?://[^\\s\"'<>]+").find(t) ?: return ""
+        return m.value.trimEnd('.', ',', ')', ']', '}', '!', '?', ';', ':')
+    }
+
+    /** v279: 페이지 부팅 뒤 window.jb279OnSharedUrl(url) 를 부른다 (없으면 조금 뒤 한 번 더) */
+    private fun deliverSharedInspect() {
+        val url = pendingSharedInspect
+        if (url.isEmpty()) return
+        pendingSharedInspect = ""
+        val token = ++sharedInspectSent
+        val esc = url.replace("\\", "\\\\").replace("'", "\\'")
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb279OnSharedUrl === 'function'){ return window.jb279OnSharedUrl('$esc') ? 'ok' : 'no'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != sharedInspectSent) return@evaluateJavascript
+                Log.i(TAG, "v279 공유 주소 전달: $r")
+                if (r != null && r.contains("no") && pendingSharedInspect.isEmpty()) {
+                    pendingSharedInspect = url
+                    ui.postDelayed({ deliverSharedInspect() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v279 공유 주소 전달 실패: ${t.message}")
+        }
     }
 
     /** 페이지 부팅 뒤 window.jb223OnSharedUrl(url) 를 부른다 (없으면 조금 뒤 한 번 더) */
@@ -4087,6 +4132,14 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun recognizePhoto(dataUrl: String, langHint: String, reqId: String) {
             ui.post { runOcr(dataUrl, langHint, reqId) }
+        }
+
+        /** v279 📷 카메라 QR — 사진 속 QR(qr_code) 값을 읽어 'qr' 이벤트로 돌려준다 (http/https 주소 판독용) */
+        @JavascriptInterface
+        fun scanQr(dataUrl: String?, reqId: String?) {
+            val d = dataUrl ?: ""
+            val r = reqId ?: ""
+            ui.post { runQrScan(d, r) }
         }
 
         /**
@@ -8822,6 +8875,36 @@ class MainActivity : Activity() {
                 Log.w(TAG, "OCR 실패: ${e.message}")
                 emit("ocr", "reqId" to reqId, "error" to (e.message ?: "ocr_failed"))
             }
+    }
+
+    /* ==== v279 📷 카메라 QR — ML Kit Barcode(qr_code)로 사진 속 QR 값을 읽는다 ==== */
+    private fun runQrScan(dataUrl: String, reqId: String) {
+        try {
+            val b64 = if (dataUrl.contains("base64,")) dataUrl.substringAfter("base64,") else dataUrl
+            val bytes = Base64.decode(b64, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            if (bitmap == null) {
+                emit("qr", "reqId" to reqId, "value" to "")
+                return
+            }
+            val opts = BarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .build()
+            val scanner = BarcodeScanning.getClient(opts)
+            val image = InputImage.fromBitmap(bitmap, 0)
+            scanner.process(image)
+                .addOnSuccessListener { codes ->
+                    val v = codes.firstOrNull()?.rawValue ?: ""
+                    emit("qr", "reqId" to reqId, "value" to v)
+                }
+                .addOnFailureListener { e ->
+                    Log.w(TAG, "v279 QR 스캔 실패: ${e.message}")
+                    emit("qr", "reqId" to reqId, "value" to "", "error" to (e.message ?: "qr_failed"))
+                }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v279 QR 스캔 오류: ${t.message}")
+            emit("qr", "reqId" to reqId, "value" to "", "error" to (t.message ?: "qr_error"))
+        }
     }
 
     private fun openFirst(intents: List<Intent>, kind: String) {
