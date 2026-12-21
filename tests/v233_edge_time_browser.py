@@ -114,13 +114,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 310', vc is not None and int(vc.group(1)) == 310, vc.group(1) if vc else '')
-check('gradle versionName 1.0.110', vn is not None and vn.group(1) == '1.0.110', vn.group(1) if vn else '')
-check('푸터 1.0.110', '<div class="footver">June bee Version 1.0.110</div>' in html)
-check('여행비서 버전 표기 1.0.110', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.110<', html) is not None)
-check('appVersion 7개 국어 = 1.0.110 · 1.0.110 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.110'[^}]*es:'June bee Version 1\.0\.110'\}", html) is not None
-      and html.count('1.0.110') == 9, str(html.count('1.0.110')))
+check('gradle versionCode 311', vc is not None and int(vc.group(1)) == 311, vc.group(1) if vc else '')
+check('gradle versionName 1.0.111', vn is not None and vn.group(1) == '1.0.111', vn.group(1) if vn else '')
+check('푸터 1.0.111', '<div class="footver">June bee Version 1.0.111</div>' in html)
+check('여행비서 버전 표기 1.0.111', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.111<', html) is not None)
+check('appVersion 7개 국어 = 1.0.111 · 1.0.111 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.111'[^}]*es:'June bee Version 1\.0\.111'\}", html) is not None
+      and html.count('1.0.111') == 9, str(html.count('1.0.111')))
 check('v233 공지 카드 7개 국어', html.count('✨ June bee v233 ') == 7, str(html.count('✨ June bee v233 ')))
 cards = re.findall(r'✨ June bee v233 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v233 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',

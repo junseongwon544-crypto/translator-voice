@@ -81,6 +81,11 @@ class FloatingBubbleService : Service() {
         var running: Boolean = false
             private set
 
+        /** v311: 서비스가 실제로 살아 있는지 (running 플래그 + 서비스 객체 모두) */
+        fun isAlive(): Boolean {
+            return running && serviceRef != null
+        }
+
         /**
          * v185: 사용자가 아이콘을 '이번만' 껐다는 표시 (프로세스 안에서만 산다).
          *   · 꾹 눌러 끄기 · 화면 밖으로 끌어 빼기 · 닫기 영역에 놓기 → true

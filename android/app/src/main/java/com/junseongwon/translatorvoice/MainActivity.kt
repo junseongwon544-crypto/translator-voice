@@ -2026,20 +2026,27 @@ class MainActivity : Activity() {
         syncFloatingBubble()
     }
 
-    /** v171: 저장된 토글(pref)과 SYSTEM_ALERT_WINDOW 권한을 보고 플로팅 아이콘 서비스를 맞춘다. */
+    private var overlayWasGranted = false
+
+    /** v171: 저장된 토글(pref)과 SYSTEM_ALERT_WINDOW 권한을 보고 플로팅 아이콘 서비스를 맞춘다.
+     *  v311: 앱 시작·onResume 마다 — 켜 둔 상태(pref=true)이고 권한이 있으면(서비스가 죽어 있었어도)
+     *        자동으로 다시 시작해 아이콘이 바로 뜨게 복구한다. 권한이 새로 허용되면 이번 세션 껐던 표시도 푼다. */
     private fun syncFloatingBubble() {
         try {
             // v178: 플로팅 대기 아이콘은 기본이 켜짐 — 사용자가 끄면 그 값(false)을 그대로 따른다
             val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
             val can = FloatingBubbleService.canDraw(this)
+            // v311: 권한이 새로 허용되면(설정 화면에서 돌아옴) 이번만 껐음 표시를 풀고 자동으로 띄운다
+            if (can && !overlayWasGranted) FloatingBubbleService.dismissedForSession = false
+            overlayWasGranted = can
             // v185: 사용자가 아이콘을 이번만 껐으면(dismissedForSession) 화면을 옮겼다 돌아와도 다시 띄우지 않는다
             if (FloatingBubbleService.dismissedForSession) {
                 if (FloatingBubbleService.running) FloatingBubbleService.stop(this)
                 return
             }
             if (want && can) {
-                if (!FloatingBubbleService.running) FloatingBubbleService.start(this)
-            } else if (!want && FloatingBubbleService.running) {
+                if (!FloatingBubbleService.isAlive()) FloatingBubbleService.start(this)
+            } else if ((!want || !can) && FloatingBubbleService.running) {
                 FloatingBubbleService.stop(this)
             }
         } catch (e: Exception) {
@@ -4091,6 +4098,19 @@ class MainActivity : Activity() {
             return true
         }
 
+        /* ---- v311 🛍️ AI 쇼핑 링크 전용 인앱 브라우저 — ← 'AI 쇼핑으로' 버튼과 복귀 알림
+             · 링크 화면에서 ← 한 번(또는 ✕)으로 닫으면 메인 페이지에 jb311AfterLinkReturn() 을 알려
+               이전 AI 쇼핑 결과 카드 화면을 그대로 되살린다 */
+        @JavascriptInterface
+        fun openShopBrowser(url: String?, title: String?, targetLang: String?): Boolean {
+            val u = (url ?: "").trim()
+            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val t = (title ?: "").trim()
+            val tl = (targetLang ?: "").trim()
+            ui.post { showAppBrowser(u, t, tl, true) }
+            return true
+        }
+
         /**
          * 페이지에서 만든 바깥 링크(구글 지도 길찾기·카카오톡·텔레그램 등)를 기기 앱으로 연다.
          * v178: Boolean 을 돌려준다 — JS 의 `if(AND.openExternalUrl(url)) return;` 이
@@ -4401,6 +4421,15 @@ class MainActivity : Activity() {
         fun hasFloatingBubblePermission(): Boolean {
             return try {
                 FloatingBubbleService.canDraw(this@MainActivity)
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun isFloatingBubbleRunning(): Boolean {
+            return try {
+                FloatingBubbleService.isAlive()
             } catch (e: Exception) {
                 false
             }
@@ -8067,7 +8096,9 @@ class MainActivity : Activity() {
     // =====================================================================
     private fun showAppBrowser(url: String, title: String) = showAppBrowser(url, title, "")
 
-    private fun showAppBrowser(url: String, title: String, targetLang: String) {
+    private fun showAppBrowser(url: String, title: String, targetLang: String) { showAppBrowser(url, title, targetLang, false) }
+
+    private fun showAppBrowser(url: String, title: String, targetLang: String, shop: Boolean) {
         try {
             closeAppBrowser()
             val dlg = Dialog(this)
@@ -8113,16 +8144,36 @@ class MainActivity : Activity() {
                 isClickable = true
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6) }
             }
+            /* v311: 링크를 연 화면에서 이전 화면으로 돌아갈 버튼을 글자로 또렷하게 — AI 쇼핑 링크면 '← AI 쇼핑으로' */
+            val backWord = when {
+                shop && trTl == "ko" -> "← AI 쇼핑으로"
+                shop && trTl == "en" -> "← AI Shopping"
+                shop && trTl == "ja" -> "← AIショップ"
+                shop && trTl == "zh-CN" -> "← AI购物"
+                shop && trTl == "th" -> "← ช้อป AI"
+                shop && trTl == "vi" -> "← Mua sắm AI"
+                shop && trTl == "es" -> "← Compras IA"
+                trTl == "ko" -> "← 뒤로"
+                trTl == "en" -> "← Back"
+                trTl == "ja" -> "← 戻る"
+                trTl == "zh-CN" -> "← 返回"
+                trTl == "th" -> "← กลับ"
+                trTl == "vi" -> "← Quay lại"
+                trTl == "es" -> "← Atrás"
+                else -> "← 뒤로"
+            }
             val backBtn = TextView(this).apply {
                 text = "←"
+                text = backWord
                 setTextColor(Color.WHITE)
-                textSize = 19f
+                textSize = if (shop) 13.5f else 14.5f
                 gravity = Gravity.CENTER
-                setPadding(dp(11), dp(4), dp(11), dp(4))
-                setBackgroundColor(Color.parseColor("#334155"))
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setBackgroundColor(Color.parseColor(if (shop) "#F97316" else "#334155"))
                 isClickable = true
                 isFocusable = true
-                contentDescription = "뒤로 가기"
+                isSingleLine = true
+                contentDescription = backWord.replace("←", "").trim()
                 setOnClickListener {
                     try {
                         if (wv.canGoBack()) wv.goBack() else closeAppBrowser()
@@ -8162,11 +8213,11 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 textSize = 16f
                 gravity = Gravity.CENTER
-                setPadding(dp(11), dp(4), dp(11), dp(4))
+                setPadding(dp(11), dp(7), dp(11), dp(7))
                 setBackgroundColor(Color.parseColor("#334155"))
                 isClickable = true
                 isFocusable = true
-                contentDescription = "닫기"
+                contentDescription = if (trTl == "ko") "닫기" else "Close"
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
                 setOnClickListener { closeAppBrowser() }
             }
@@ -8291,10 +8342,30 @@ class MainActivity : Activity() {
                 try { appBrowserWebView?.destroy() } catch (e: Exception) { }
                 appBrowserWebView = null
                 appBrowserDialog = null
+                /* v311: AI 쇼핑 링크를 닫으면 메인 화면에 알려 이전 결과 카드 화면을 그대로 되살린다 */
+                if (shop) {
+                    try { webView.evaluateJavascript("window.jb311AfterLinkReturn&&window.jb311AfterLinkReturn()", null) } catch (e: Exception) { }
+                }
             }
             dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             dlg.window?.setBackgroundDrawableResource(android.R.color.white)
+            /* v311: Android 15+ 엣지투엣지에서도 상단 ← / 🌐 / ✕ 줄이 상태바·내비게이션 바에 가리지 않게 인셋 패딩 */
+            if (Build.VERSION.SDK_INT >= 30) {
+                try { dlg.window?.setDecorFitsSystemWindows(false) } catch (e: Exception) { }
+                try {
+                    root.setOnApplyWindowInsetsListener { v, insets ->
+                        val bars = insets.getInsets(
+                            android.view.WindowInsets.Type.systemBars() or
+                            android.view.WindowInsets.Type.displayCutout() or
+                            android.view.WindowInsets.Type.ime()
+                        )
+                        v.setPadding(0, bars.top, 0, bars.bottom)
+                        insets
+                    }
+                } catch (e: Exception) { }
+            }
             dlg.show()
+            try { root.requestApplyInsets() } catch (e: Exception) { }
             wv.loadUrl(if (url.isBlank()) "about:blank" else url)
         } catch (t: Throwable) {
             Log.w(TAG, "v225 인앱 브라우저 열기 실패: ${t.message}")

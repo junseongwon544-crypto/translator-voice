@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v255 검사 — 🎓 June bee v255 유튜브 학습 보강 (v257 화면 자막 OCR 제거 반영)
 
-v257 (1.0.110) 에서 v255 의 화면 속 자막(하드 자막) OCR 파이프라인을 제거했다.
+v257 (1.0.111) 에서 v255 의 화면 속 자막(하드 자막) OCR 파이프라인을 제거했다.
 (앱 화면 아래 번역 카드·버튼 글씨까지 다시 읽어 카드를 무한히 만들던 문제)
 이 파일은 v255 에서 지금도 남아 있는 것과, OCR 이 완전히 빠졌는지를 검사한다:
 
@@ -143,20 +143,20 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 310', vc is not None and int(vc.group(1)) == 310, vc.group(1) if vc else '')
-check('gradle versionName 1.0.110', vn is not None and vn.group(1) == '1.0.110', vn.group(1) if vn else '')
-check('푸터 1.0.110', '<div class="footver">June bee Version 1.0.110</div>' in html)
-check('여행비서 버전 표기 1.0.110', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.110<', html) is not None)
-check('appVersion 7개 국어 = 1.0.110 · 1.0.110 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.110'[^}]*es:'June bee Version 1\.0\.110'\}", html) is not None
-      and html.count('1.0.110') == 9, str(html.count('1.0.110')))
+check('gradle versionCode 311', vc is not None and int(vc.group(1)) == 311, vc.group(1) if vc else '')
+check('gradle versionName 1.0.111', vn is not None and vn.group(1) == '1.0.111', vn.group(1) if vn else '')
+check('푸터 1.0.111', '<div class="footver">June bee Version 1.0.111</div>' in html)
+check('여행비서 버전 표기 1.0.111', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.111<', html) is not None)
+check('appVersion 7개 국어 = 1.0.111 · 1.0.111 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.111'[^}]*es:'June bee Version 1\.0\.111'\}", html) is not None
+      and html.count('1.0.111') == 9, str(html.count('1.0.111')))
 cards = re.findall(r'✨ June bee v255 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v255 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v255 공지가 각 언어 v254 카드보다 앞 · 맨 위는 v257 카드',
       html.count('✨ June bee v255 ') == 7
       and html.find('✨ June bee v255 ') < html.find('✨ June bee v254 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v310 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v311 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
