@@ -93,6 +93,19 @@
     v291ClipNoFocus:{ko:'📋 지금은 클립보드를 읽을 수 없어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Cannot read the clipboard right now · press and hold the input field to paste', ja:'📋 今はクリップボードを読めません · 入力欄を長押しして貼り付けてください', zh:'📋 现在无法读取剪贴板 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดไม่ได้ในตอนนี้ · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Không thể đọc bảng nhớ tạm lúc này · nhấn giữ ô nhập để dán', es:'📋 No se puede leer el portapapeles ahora · mantén pulsado el campo para pegar'},
     v291ClipTimeout:{ko:'📋 클립보드를 읽는 데 시간이 너무 걸렸어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Reading the clipboard took too long · press and hold the input field to paste', ja:'📋 クリップボードの読み込みに時間がかかりすぎました · 入力欄を長押しして貼り付けてください', zh:'📋 读取剪贴板超时 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดใช้เวลานานเกินไป · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Đọc bảng nhớ tạm quá lâu · nhấn giữ ô nhập để dán', es:'📋 La lectura del portapapeles tardó demasiado · mantén pulsado el campo para pegar'},
     v291ClipError:{ko:'📋 클립보드를 읽지 못했어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Could not read the clipboard · press and hold the input field to paste', ja:'📋 クリップボードを読めませんでした · 入力欄を長押しして貼り付けてください', zh:'📋 无法读取剪贴板 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดไม่สำเร็จ · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Không đọc được bảng nhớ tạm · nhấn giữ ô nhập để dán', es:'📋 No se pudo leer el portapapeles · mantén pulsado el campo para pegar'},
+    /* v305 비자 승인서 첨부(기기에만 저장) */
+    visaDocBlock:{ko:'🌐 비자 승인서 · 전자허가 첨부 (기기에만 저장)', en:'🌐 Visa approval · e-permit attachment (saved on this device only)', ja:'🌐 ビザ承認書・電子許可の添付（この端末にのみ保存）', zh:'🌐 签证批准书·电子许可附件（仅保存在本机）', th:'🌐 แนบหนังสืออนุมัติวีซ่า · e-permit (บันทึกในเครื่องเท่านั้น)', vi:'🌐 Đính kèm thư chấp thuận visa · e-permit (chỉ lưu trên máy)', es:'🌐 Aprobación de visa · e-permiso adjunto (solo en este dispositivo)'},
+    visaDocCam:{ko:'📷 승인서 촬영', en:'📷 Photo of approval', ja:'📷 承認書を撮影', zh:'📷 拍摄批准书', th:'📷 ถ่ายภาพหนังสืออนุมัติ', vi:'📷 Chụp thư chấp thuận', es:'📷 Foto de la aprobación'},
+    visaDocFile:{ko:'🖼️ 승인서 · PDF · QR 올리기', en:'🖼️ Upload approval · PDF · QR', ja:'🖼️ 承認書・PDF・QRをアップロード', zh:'🖼️ 上传批准书·PDF·QR', th:'🖼️ อัปโหลดหนังสืออนุมัติ · PDF · QR', vi:'🖼️ Tải lên thư chấp thuận · PDF · QR', es:'🖼️ Subir aprobación · PDF · QR'},
+    visaDocQr:{ko:'🔲 QR 이미지 올리기', en:'🔲 Upload QR image', ja:'🔲 QR画像をアップロード', zh:'🔲 上传QR图片', th:'🔲 อัปโหลดภาพ QR', vi:'🔲 Tải lên ảnh QR', es:'🔲 Subir imagen QR'},
+    visaDocNone:{ko:'아직 올린 승인서가 없어요 · 올리면 🪪 입국·출국심사 한꺼번에 보기에 자동으로 보여요', en:'No approval uploaded yet · once uploaded it shows in 🪪 All immigration documents at once', ja:'まだ承認書がありません · 上げると🪪 入国・出国審査まとめて見るに自動で表示されます', zh:'还没有上传批准书 · 上传后会自动显示在🪪 入境·出境审查一次看中', th:'ยังไม่มีหนังสืออนุมัติ · เมื่ออัปโหลดแล้วจะแสดงใน 🪪 ดูเอกสารตรวจคนเข้าเมืองทั้งหมดพร้อมกัน', vi:'Chưa có thư chấp thuận · khi tải lên sẽ tự hiện trong 🪪 Xem toàn bộ giấy tờ nhập cảnh', es:'Aún no hay aprobación · al subirla aparecerá en 🪪 Ver todos los documentos de inmigración'},
+    visaDocLinked:{ko:'📎 올린 승인서 {n}장 · 🪪 입국·출국심사 한꺼번에 보기에 자동 연결됨', en:'📎 {n} approval file(s) · linked automatically to 🪪 All immigration documents at once', ja:'📎 承認書 {n}枚 · 🪪 入国・出国審査まとめて見るに自動連携', zh:'📎 已上传批准书 {n}张 · 已自动连接到🪪 入境·出境审查一次看', th:'📎 หนังสืออนุมัติ {n} ไฟล์ · เชื่อมต่ออัตโนมัติกับ 🪪 ดูเอกสารตรวจคนเข้าเมืองทั้งหมด', vi:'📎 {n} tệp chấp thuận · tự động liên kết với 🪪 Xem toàn bộ giấy tờ nhập cảnh', es:'📎 {n} archivo(s) de aprobación · enlazado automáticamente a 🪪 Ver todos los documentos de inmigración'},
+    visaDocSaved:{ko:'📎 비자 승인서를 기기에만 저장하고 입국심사 보기에 연결했어요', en:'📎 Saved the visa approval on this device only and linked it to the immigration viewer', ja:'📎 ビザ承認書を端末にのみ保存し、入国審査ビューアに連携しました', zh:'📎 已将签证批准书仅保存在本机，并关联到入境审查查看器', th:'📎 บันทึกหนังสืออนุมัติวีซ่าในเครื่องเท่านั้นและเชื่อมกับตัวดูการตรวจคนเข้าเมืองแล้ว', vi:'📎 Đã lưu thư chấp thuận visa chỉ trên máy và liên kết với trình xem nhập cảnh', es:'📎 Aprobación de visa guardada solo en este dispositivo y enlazada al visor de inmigración'},
+    visaDocFail:{ko:'파일을 읽지 못했어요 · 다시 시도해 주세요', en:'Could not read the file · please try again', ja:'ファイルを読み込めませんでした · もう一度お試しください', zh:'无法读取文件 · 请重试', th:'อ่านไฟล์ไม่ได้ · กรุณาลองอีกครั้ง', vi:'Không đọc được tệp · hãy thử lại', es:'No se pudo leer el archivo · inténtalo de nuevo'},
+    visaDocTitle:{ko:'🌐 비자 승인서', en:'🌐 Visa approval', ja:'🌐 ビザ承認書', zh:'🌐 签证批准书', th:'🌐 หนังสืออนุมัติวีซ่า', vi:'🌐 Thư chấp thuận visa', es:'🌐 Aprobación de visa'},
+    visaDocPdfCard:{ko:'📄 PDF 비자 승인서', en:'📄 Visa approval PDF', ja:'📄 ビザ承認書 PDF', zh:'📄 签证批准书 PDF', th:'📄 หนังสืออนุมัติวีซ่า PDF', vi:'📄 PDF thư chấp thuận visa', es:'📄 PDF de aprobación de visa'},
+    visaDocPdfStored:{ko:'기기에 저장됨 · 원본 PDF', en:'Saved on device · original PDF', ja:'端末に保存済み · 元のPDF', zh:'已保存在本机 · 原始PDF', th:'บันทึกในเครื่อง · PDF ต้นฉบับ', vi:'Đã lưu trên máy · PDF gốc', es:'Guardado en el dispositivo · PDF original'},
+    visaUndoStay:{ko:'확인 완료를 해제했어요', en:'Checked mark removed', ja:'確認済みを解除しました', zh:'已取消确认完成', th:'ยกเลิกเครื่องหมายว่าตรวจแล้ว', vi:'Đã bỏ đánh dấu kiểm tra', es:'Marca de revisado quitada'},
   };
   /* jb215 사전에 합친다 — 부채꼴 라벨(v215T) · 서랍(v234T)에서도 같은 키를 찾는다 */
   try{
@@ -120,6 +133,12 @@
     return s;
   }
   function esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function tr305(k, vars){
+    var row = V238_I18N[k], l = uiLang(), s = row ? (row[l] || row.ko || row.en || '') : '';
+    if(!s) s = String(k);
+    if(vars){ for(var p in vars){ if(Object.prototype.hasOwnProperty.call(vars, p)) s = s.split('{' + p + '}').join(String(vars[p])); } }
+    return s;
+  }
   function gid(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function setText(id, s){ var e = gid(id); if(e && e.textContent !== s) e.textContent = s; return e; }
   function toast238(m){ try{ if(typeof toast === 'function'){ toast(m); return; } }catch(e){} try{ if(window.v234Toast) window.v234Toast(m); }catch(e2){} }
@@ -233,14 +252,14 @@
     return done ? ('<span class="v238badge done">' + esc(tr('v238DoneBadge')) + '</span>')
                 : ('<span class="v238badge todo">' + esc(tr('v238TodoBadge')) + '</span>');
   }
-  function stepHtml(n, name, done, sum, todoDesc, goAct, goLabel, extra){
+  function stepHtml(n, name, done, sum, todoDesc, goAct, goLabel, extra, after){
     return '<div class="v238step' + (done ? ' done' : '') + '" data-v238-step="' + n + '">'
       + '<div class="v238stepno" aria-hidden="true">' + n + '</div>'
       + '<div class="v238stepmain">'
       + '<div class="v238stephead"><span class="v238stepname">' + esc(name) + '</span>' + badgeHtml(done) + '</div>'
       + (done ? ('<p class="v238stepsum">' + esc(sum) + '</p>') : ('<p class="v238stepdesc">' + esc(todoDesc) + '</p>'))
       + '<div class="v238stepbtns"><button type="button" class="v238go" data-v238-act="' + goAct + '">' + esc(goLabel) + '</button>' + (extra || '') + '</div>'
-      + '</div></div>';
+      + (after || '') + '</div></div>';
   }
 
   /* v239: 5단계 카드 HTML — v238 통합 허브(#v238PreTripList)와 🧳 여행 비서 펼침 목록(#v205PrepSteps)이 함께 쓴다 */
@@ -253,7 +272,7 @@
     var vx = st.done.visa
       ? '<button type="button" class="v238go ghost" data-v238-act="visaUndo">' + esc(tr('v238VisaUnmark')) + '</button>'
       : '<button type="button" class="v238go ghost" data-v238-act="visaDone">' + esc(tr('v238VisaMark')) + '</button>';
-    h += stepHtml(5, tr('v238Step5Name'), st.done.visa, st.sums.visa, st.sums.visa, 'visa', tr('v238GoVisa'), vx);
+    h += stepHtml(5, tr('v238Step5Name'), st.done.visa, st.sums.visa, st.sums.visa, 'visa', tr('v238GoVisa'), vx, v305VisaAttachHtml());
     return h;
   }
   /* v239: 🧳 여행 비서 펼침 목록 — 같은 5단계 · 같은 0/5 개수 · 같은 진행 막대 · 같은 data-v238-act 버튼 */
@@ -397,7 +416,10 @@
     try{ if(window.jb215 && typeof window.jb215.run === 'function') return !!window.jb215.run('visa'); }catch(e){}
     return false;
   }
-  function markVisa(done, silent){
+  var v238VisaExplicit = false;
+  function markVisa(done, silent, explicit){
+    /* v305: 비자 확인 완료는 사용자가 직접 눌렀을 때만(true) 체크한다 — 스와이프·자동 경로 차단 */
+    if(done && !explicit && !v238VisaExplicit) return false;
     var pt = readPreTrip();
     if(!pt.visa || typeof pt.visa !== 'object') pt.visa = {};
     pt.visa.done = !!done;
@@ -411,7 +433,8 @@
     }
     return true;
   }
-  window.v238MarkVisa = markVisa;
+  window.v238MarkVisa = function(done, silent){ return markVisa(done, silent, true); };
+  window.v238VisaExplicitClick = function(done){ v238VisaExplicit = true; var r = false; try{ r = markVisa(!!done, !!done, true); } finally { v238VisaExplicit = false; } return r; };
 
   /* ==== v290 📋 여행 전 필수 등록 1→5 연속 등록 — [닫기]/[다음]/[완료] · 오른쪽→왼쪽 스와이프로 다음 단계 ==== */
   var v290PrepStep = 0;
@@ -456,8 +479,8 @@
     return true;
   };
   window.v290PrepDone = function(){
-    /* 5단계 마지막 [완료] — 비자 확인 완료로 저장하고 비자 화면을 닫는다 */
-    try{ markVisa(true, true); }catch(e0){}
+    /* 5단계 마지막 [완료] — 비자 확인 완료로 저장하고 비자 화면을 닫는다 (v305: 버튼 클릭일 때만) */
+    try{ markVisa(true, true, true); }catch(e0){}
     try{ v290CloseModal('v215Tool'); }catch(e1){}
     v290PrepStep = 0;
     try{ window.v238PreTripRefresh(); }catch(e2){}
@@ -473,6 +496,8 @@
     /* 등록 화면에서 오른쪽→왼쪽 스와이프: 비서 창으로 나가지 않고 다음 단계로 */
     var step = v290StepOfModal(id);
     if(!step) return false;
+    /* v305: 5단계 비자 화면 스와이프는 창만 닫는다 — 확인 완료를 자동으로 체크하지 않는다 */
+    if(step >= 5){ try{ v290CloseModal('v215Tool'); }catch(e5a){} v290PrepStep = 0; try{ window.v238PreTripRefresh(); }catch(e5b){} return true; }
     window.v290PrepNext(step);
     return true;
   };
@@ -757,8 +782,8 @@
       else if(act === 'hotel') openHotel();
       else if(act === 'entry') openEntry();
       else if(act === 'visa') openVisa();
-      else if(act === 'visaDone') markVisa(true);
-      else if(act === 'visaUndo') markVisa(false);
+      else if(act === 'visaDone') markVisa(true, false, true);
+      else if(act === 'visaUndo'){ if(ev && ev.preventDefault) ev.preventDefault(); if(ev && ev.stopPropagation) ev.stopPropagation(); v305VisaUndoInPlace(); }
     }
     window.v238OnAct = v238OnAct;
     var list = gid('v238PreTripList');
@@ -1459,6 +1484,11 @@
         reportsLoad:v279ReportsLoad, haversine:v279Haversine, official:V279_OFFICIAL, targets:V279_TARGETS,
         reportKey:V279_REPORT_KEY, cityKey:V279_CITY_KEY, current:function(){ return v279Current; }
       };
+      /* v305 P1: index.html 의 typeof v279* 호출이 IIFE 밖에서도 닿도록 전역 별칭 노출 */
+      window.v279VisaBarHtml = v279VisaBarHtml; window.v279VisaInspectClipboard = v279VisaInspectClipboard;
+      window.v279VisaInspectFromInput = v279VisaInspectFromInput; window.v279QrGate = v279QrGate;
+      window.v279PaintAlert = v279PaintAlert; window.v279SosPaint = v279SosPaint; window.v279ApplyLang = v279ApplyLang;
+      window.v279InspectUrl = v279InspectUrl; window.v279ShowVerdict = v279ShowVerdict; window.v279CloseVerdict = v279CloseVerdict;
     }
   }catch(eJW279){}
 
@@ -1602,6 +1632,208 @@
     }
   }catch(eW286){}
   /* ==== /v286 ==== */
+
+  /* ================================================================
+     v305 🌐 비자 승인서 · 캡처 · PDF · QR 첨부 (기기에만 저장)
+       · 5단계 🌐 비자·전자허가 카드 안에서 업로드 → 🪪 입국·출국심사 한꺼번에 보기(entryDocs)로 자동 연결
+       · ↺ 확인 완료 해제는 #v238PreTripModal / #v205PrepPanel 을 닫지 않고 그 자리에서 다시 그린다
+     ================================================================ */
+  var v305VisaBound = false;
+  function v305VisaDocs(){
+    try{
+      var m = JSON.parse(localStorage.getItem(META_KEY) || '{}') || {};
+      var ds = (m.entryDocs && m.entryDocs.length) ? m.entryDocs : [], out = [];
+      for(var i = 0; i < ds.length; i++){ if(ds[i] && ds[i].visa) out.push(ds[i]); }
+      return out;
+    }catch(e){ return []; }
+  }
+  function v305VisaAttachHtml(){
+    var ds = v305VisaDocs();
+    var h = '<div class="v305visabox" id="v305VisaBox">';
+    h += '<p class="v305vtitle">' + esc(tr305('visaDocBlock')) + '</p>';
+    h += '<div class="v305vbtns">';
+    h += '<button type="button" class="v305vb" data-v305-visa="cam">' + esc(tr305('visaDocCam')) + '</button>';
+    h += '<button type="button" class="v305vb" data-v305-visa="file">' + esc(tr305('visaDocFile')) + '</button>';
+    h += '<button type="button" class="v305vb" data-v305-visa="qr">' + esc(tr305('visaDocQr')) + '</button>';
+    h += '</div>';
+    if(ds.length){
+      h += '<ul class="v305vlist">';
+      for(var i = 0; i < ds.length; i++){
+        h += '<li><span class="v305vnm">📎 ' + esc(String(ds[i].title || ds[i].name || tr305('visaDocTitle'))) + '</span>'
+          + '<button type="button" class="v305vdel" data-v305-visa-del="' + esc(String(ds[i].id)) + '" aria-label="' + esc(tr305('v290Close')) + '">🗑</button></li>';
+      }
+      h += '</ul>';
+      h += '<p class="v305vlinked">' + esc(tr305('visaDocLinked', { n:String(ds.length) })) + '</p>';
+    } else {
+      h += '<p class="v305vn">' + esc(tr305('visaDocNone')) + '</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function v305VisaTag(id, title){
+    if(!id) return false;
+    try{
+      var m = JSON.parse(localStorage.getItem(META_KEY) || '{}') || {};
+      if(!m.entryDocs || typeof m.entryDocs.length !== 'number') m.entryDocs = [];
+      for(var i = 0; i < m.entryDocs.length; i++){
+        if(String(m.entryDocs[i].id) === String(id)){
+          m.entryDocs[i].title = title; m.entryDocs[i].visa = true;
+          m.entryDocs[i].updatedAt = (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
+          break;
+        }
+      }
+      m.updatedAt = (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
+      localStorage.setItem(META_KEY, JSON.stringify(m));
+    }catch(e){}
+    try{ if(window.jb171 && typeof window.jb171.paintEntryDocs === 'function') window.jb171.paintEntryDocs(); }catch(e2){}
+    try{ if(window.jb171 && typeof window.jb171.viewerIsOpen === 'function' && window.jb171.viewerIsOpen() && typeof window.jb171.viewerPaint === 'function') window.jb171.viewerPaint(); }catch(e3){}
+    return true;
+  }
+  function v305VisaPdfCard(name){
+    try{
+      if(typeof document === 'undefined' || !document.createElement) return '';
+      var cv = document.createElement('canvas'); cv.width = 800; cv.height = 1120;
+      var cx = cv.getContext ? cv.getContext('2d') : null; if(!cx) return '';
+      cx.fillStyle = '#FFF8EC'; cx.fillRect(0, 0, 800, 1120);
+      cx.strokeStyle = '#FF7A1A'; cx.lineWidth = 10; cx.strokeRect(20, 20, 760, 1080);
+      cx.fillStyle = '#FF7A1A'; cx.font = 'bold 96px sans-serif'; cx.textAlign = 'center';
+      cx.fillText('🌐', 400, 300);
+      cx.fillStyle = '#3a2410'; cx.font = 'bold 44px sans-serif';
+      cx.fillText(tr305('visaDocPdfCard'), 400, 420);
+      cx.font = 'bold 30px sans-serif'; cx.fillStyle = '#8a5a2b';
+      cx.fillText(String(name || 'visa.pdf').slice(0, 42), 400, 500);
+      cx.font = 'bold 28px sans-serif'; cx.fillStyle = '#15803d';
+      cx.fillText(tr305('visaDocPdfStored'), 400, 580);
+      return String(cv.toDataURL('image/png') || '');
+    }catch(e){ return ''; }
+  }
+  function v305VisaHandle(file, mode){
+    if(!file) return false;
+    var name = String(file.name || '');
+    var isPdf = (String(file.type || '').toLowerCase().indexOf('pdf') >= 0) || /\.pdf$/i.test(name);
+    var jb = window.jb171, j169 = window.jb169;
+    if(!jb || typeof jb.entryAdd !== 'function' || !j169 || typeof j169.readFile !== 'function'){ toast238(tr305('visaDocFail')); return false; }
+    j169.readFile(file, function(dataUrl){
+      if(!dataUrl){ toast238(tr305('visaDocFail')); return; }
+      var title = tr305('visaDocTitle') + (name ? (' · ' + name) : '');
+      if(isPdf){
+        var card = v305VisaPdfCard(name);
+        var idp = jb.entryAdd(card || dataUrl, title, card ? 'image/png' : 'application/pdf');
+        try{ if(idp && j169.idb && typeof j169.idb.put === 'function') j169.idb.put('visadoc:' + idp, { dataUrl:dataUrl, name:name, mime:'application/pdf' }); }catch(e0){}
+        v305VisaTag(idp, title);
+      } else {
+        var nm = (mode === 'qr' ? 'QR ' : '') + (name || 'visa');
+        var id2 = jb.entryAdd(dataUrl, nm, String(file.type || 'image/jpeg'));
+        v305VisaTag(id2, (mode === 'qr' ? '🔲 ' : '') + title);
+      }
+      toast238(tr305('visaDocSaved'));
+      try{ if(window.jb290SavedToast) window.jb290SavedToast(); }catch(eS){}
+      try{ if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }catch(e1){}
+      try{ v238PaintInline(); }catch(e2){}
+      if(typeof window !== 'undefined' && window.console && console.log){ try{ console.log('v305 visa linked', title); }catch(e3){} }
+    });
+    return true;
+  }
+  function v305VisaUndoInPlace(){
+    var md = gid('v238PreTripModal'), pf = gid('v205PrepFolder'), pp = gid('v205PrepPanel');
+    var wasModal = !!(md && !md.hidden);
+    var wasPanel = !!(pp && pp.classList && pp.classList.contains('open'));
+    markVisa(false, true);
+    if(wasModal && md){
+      try{ md.hidden = false; v238PreTripPaint(); }catch(e0){}
+    }
+    if(wasPanel && pp){
+      try{ pp.classList.add('open'); pp.setAttribute('aria-hidden', 'false'); }catch(e1){}
+      try{ if(pf) pf.classList.add('open'); }catch(e2){}
+      try{ v238PaintInline(); }catch(e3){}
+    }
+    try{ toast238(tr305('visaUndoStay')); }catch(e4){}
+    return true;
+  }
+  function v305VisaCss(){
+    try{
+      if(typeof document === 'undefined' || gid('v305pStyle')) return false;
+      var st = document.createElement('style'); st.id = 'v305pStyle';
+      st.textContent = '.v305visabox{margin:8px 0 2px;padding:9px 10px;border:1.5px dashed #2FA36B;border-radius:12px;background:#ECFDF5;color:#0f2a1e}'
+        + 'html[data-theme="dark"] .v305visabox{background:#14342a;color:#e6f6ee;border-color:#34c38a}'
+        + '.v305vtitle{margin:0 0 6px;font-size:12px;font-weight:900}'
+        + '.v305vbtns{display:flex;flex-wrap:wrap;gap:5px}'
+        + '.v305vb{flex:1 1 110px;min-height:38px;padding:5px 8px;border:1.5px solid #2FA36B;border-radius:10px;background:#fff;color:#166534;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;line-height:1.25}'
+        + 'html[data-theme="dark"] .v305vb{background:#1d4335;color:#d1fae5;border-color:#34c38a}'
+        + '.v305vlist{list-style:none;margin:6px 0 0;padding:0}'
+        + '.v305vlist li{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px;font-weight:800}'
+        + '.v305vnm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}'
+        + '.v305vdel{flex:0 0 auto;min-height:32px;padding:0 8px;border:1px solid rgba(220,38,38,.45);border-radius:9px;background:rgba(220,38,38,.08);color:#b91c1c;cursor:pointer}'
+        + '.v305vn,.v305vlinked{margin:6px 0 0;font-size:11px;font-weight:800;line-height:1.45}'
+        + '.v305vlinked{color:#15803d}'
+        + 'html[data-theme="dark"] .v305vlinked{color:#86efac}';
+      (document.head || document.documentElement).appendChild(st);
+      return true;
+    }catch(e){ return false; }
+  }
+  function v305VisaWire(){
+    if(v305VisaBound || typeof document === 'undefined' || !document.addEventListener) return false;
+    v305VisaBound = true;
+    v305VisaCss();
+    function mkInput(id, accept, capture){
+      try{
+        var inp = gid(id); if(inp) return inp;
+        inp = document.createElement('input'); inp.type = 'file'; inp.id = id; inp.accept = accept; inp.hidden = true;
+        if(capture) inp.setAttribute('capture', capture);
+        inp.setAttribute('data-v305-visa-in', id);
+        document.body.appendChild(inp);
+        inp.addEventListener('change', function(){
+          var f = inp.files && inp.files[0];
+          try{ inp.value = ''; }catch(e0){}
+          if(!f) return;
+          var mode = (id === 'v305VisaCamInput') ? 'cam' : ((id === 'v305VisaQrInput') ? 'qr' : 'file');
+          v305VisaHandle(f, mode);
+        });
+        return inp;
+      }catch(e){ return null; }
+    }
+    mkInput('v305VisaCamInput', 'image/*', 'environment');
+    mkInput('v305VisaFileInput', 'image/*,application/pdf', '');
+    mkInput('v305VisaQrInput', 'image/*', '');
+    document.addEventListener('click', function(ev){
+      var n = ev && ev.target, d = 0;
+      while(n && d < 8){
+        try{
+          if(n.getAttribute){
+            var act = n.getAttribute('data-v305-visa');
+            if(act){
+              if(ev && ev.preventDefault) ev.preventDefault();
+              var id = (act === 'cam') ? 'v305VisaCamInput' : ((act === 'qr') ? 'v305VisaQrInput' : 'v305VisaFileInput');
+              var inp = gid(id) || mkInput(id, (act === 'file') ? 'image/*,application/pdf' : 'image/*', (act === 'cam') ? 'environment' : '');
+              if(inp){ try{ inp.value = ''; }catch(e0){} inp.click(); }
+              return;
+            }
+            var del = n.getAttribute('data-v305-visa-del');
+            if(del != null && del !== ''){
+              if(ev && ev.preventDefault) ev.preventDefault(); if(ev && ev.stopPropagation) ev.stopPropagation();
+              try{ if(window.jb171 && typeof window.jb171.entryDel === 'function') window.jb171.entryDel(del); }catch(e1){}
+              try{ if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }catch(e2){}
+              try{ v238PaintInline(); }catch(e3){}
+              return;
+            }
+          }
+        }catch(e4){}
+        n = n.parentNode; d++;
+      }
+    }, false);
+    return true;
+  }
+  try{ v305VisaWire(); }catch(eW305v){}
+  try{
+    if(typeof window !== 'undefined'){
+      window.v305VisaAttachHtml = v305VisaAttachHtml;
+      window.v305VisaDocs = v305VisaDocs;
+      window.v305VisaTag = v305VisaTag;
+      window.v305VisaHandle = v305VisaHandle;
+      window.v305VisaUndoInPlace = v305VisaUndoInPlace;
+      window.v305VisaPdfCard = v305VisaPdfCard;
+    }
+  }catch(eX305v){}
 
 })();
 

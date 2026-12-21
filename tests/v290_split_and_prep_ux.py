@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v290 검사 — June bee v290 (1.0.104) 📦 index.html 6.1MB 분리 다이어트 + 📋 여행 전 필수 등록 UX 4건
+"""v290 검사 — June bee v290 (1.0.105) 📦 index.html 6.1MB 분리 다이어트 + 📋 여행 전 필수 등록 UX 4건
 
   원준성 님 2026-12-21 요청 (v290)
    ① 📋 여행 전 필수 등록 1~5단계 연속 등록
@@ -83,17 +83,17 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 290 / 1.0.104 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 290 / 1.0.105 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 304 · versionName 1.0.104',
-      vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104')
-check('1.0.104 정확히 9군데(푸터 2 + appVersion 7) · 1.0.89 잔존 0 · 폴백/상수 290',
-      html.count('1.0.104') == 9 and html.count('1.0.89') == 0
-      and "ver = '1.0.' + '104'" in html
-      and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html
-      and "June bee Version 1.0.104" in html, str(html.count('1.0.104')))
+check('gradle versionCode 305 · versionName 1.0.105',
+      vc is not None and int(vc.group(1)) == 305 and vn is not None and vn.group(1) == '1.0.105')
+check('1.0.105 정확히 9군데(푸터 2 + appVersion 7) · 1.0.89 잔존 0 · 폴백/상수 290',
+      html.count('1.0.105') == 9 and html.count('1.0.89') == 0
+      and "ver = '1.0.' + '105'" in html
+      and "var V265_VERSION = '1.0.' + '105', V265_VERSION_CODE = 305;" in html
+      and "June bee Version 1.0.105" in html, str(html.count('1.0.105')))
 cards = re.findall(r'✨ June bee v290 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['index.html', '분리', '지연', '1→5', '[닫기]', '[다음]', '[완료]', '스와이프', '저장되었습니다',
            '여권번호', '마스킹', '4자리', '****', '비자']
@@ -186,7 +186,7 @@ check('로더가 채우는 전역 자리 + 모듈 footer 가 jb215/jb227/jbTrave
       and 'var V160_T = {' in mod('v160-i18n.js') and 'var V160_LANGS = ' in mod('v160-i18n.js')
       and 'window.V160_T = V160_T' in html
       and 'var V215_I18N = {' in mod('jb215-i18n.js') and 'window.V215_I18N = V215_I18N' in mod('jb215-i18n.js')
-      and 'window.JB290_NOTICES' in mod('notices.js') and '1.0.104' in mod('v160-i18n.js') and mod('v160-i18n.js').count('1.0.104') == 7)
+      and 'window.JB290_NOTICES' in mod('notices.js') and '1.0.105' in mod('v160-i18n.js') and mod('v160-i18n.js').count('1.0.105') == 7)
 
 
 # ======================================================================
@@ -221,8 +221,8 @@ check('다음 단계 라우팅 — 1→openTicket · 2→openHotel · 3→openEn
       and "else if(n >= 5){ window.v290PrepDone(); return true; }" in pn
       and "if(n === 2 && sm && !sm.hidden && v290PrepStep === 3) n = 3;" in pn)
 pdone = v238[v238.find('window.v290PrepDone = function'):v238.find('window.v290PrepClose = function')]
-check('5단계 [완료] — markVisa(true, true) 저장 + 비자 창 닫기 + 허브 갱신 + 토스트',
-      'markVisa(true, true);' in pdone and "v290CloseModal('v215Tool')" in pdone
+check('5단계 [완료] — markVisa(true, true, true) 저장(v305 명시 클릭만) + 비자 창 닫기 + 허브 갱신 + 토스트',
+      'markVisa(true, true, true);' in pdone and "v290CloseModal('v215Tool')" in pdone
       and 'window.v238PreTripRefresh();' in pdone and 'v290SavedToast()' in pdone)
 check('버튼 클릭 위임 — index 가 [data-v290-next]/[data-v290-visa] 를 찾아 prep 모듈 보장 후 v290PrepNext/PrepDone/PrepClose 호출',
       "n.getAttribute('data-v290-next') || ''" in raw_html

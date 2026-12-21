@@ -27,7 +27,7 @@ v248 고침
      · JS lockWaitMs → v248KeepSilenceMs() (자동 대화 dialogSilenceMs 는 그대로 1,500ms) · startListen 이 AND.setKeepListen(!!isLocked) ·
      clearMicLock/dialogStart 는 false · MainActivity setKeepListen/setKeepSilenceMs → DeepgramSpeech keepMode 세션만 500~2500ms 그대로 (1,500ms 클램프 없음)
   ⑤ 🧰 맨 아래 4버튼 .btbtn — v243 높이 고정(26px)을 풀고 v243 이전 padding(6px 11px · ≤380 6px 7px) 크기로 되돌림
-  ⑥ versionCode 248 / versionName 1.0.104 (9군데) · v248 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ⑥ versionCode 248 / versionName 1.0.105 (9군데) · v248 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v248_sco_keep_fix.py [index.html 경로]
 """
@@ -151,20 +151,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 304', vc is not None and int(vc.group(1)) == 304, vc.group(1) if vc else '')
-check('gradle versionName 1.0.104', vn is not None and vn.group(1) == '1.0.104', vn.group(1) if vn else '')
-check('푸터 1.0.104', '<div class="footver">June bee Version 1.0.104</div>' in html)
-check('여행비서 버전 표기 1.0.104', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.104<', html) is not None)
-check('appVersion 7개 국어 = 1.0.104 · 1.0.104 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.104'[^}]*es:'June bee Version 1\.0\.104'\}", html) is not None
-      and html.count('1.0.104') == 9, str(html.count('1.0.104')))
+check('gradle versionCode 305', vc is not None and int(vc.group(1)) == 305, vc.group(1) if vc else '')
+check('gradle versionName 1.0.105', vn is not None and vn.group(1) == '1.0.105', vn.group(1) if vn else '')
+check('푸터 1.0.105', '<div class="footver">June bee Version 1.0.105</div>' in html)
+check('여행비서 버전 표기 1.0.105', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.105<', html) is not None)
+check('appVersion 7개 국어 = 1.0.105 · 1.0.105 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.105'[^}]*es:'June bee Version 1\.0\.105'\}", html) is not None
+      and html.count('1.0.105') == 9, str(html.count('1.0.105')))
 cards = re.findall(r'✨ June bee v248 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v248 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v248 공지가 각 언어 맨 위 (v247 카드보다 앞 · lang:\'<div class="ncard">…v248)',
       html.count('✨ June bee v248 ') == 7
       and html.find('✨ June bee v248 ') < html.find('✨ June bee v247 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v305 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v248 공지 한국어 — SCO 멈춤 수정 · 4초 · 7초 · 켜놓기 전용 대기시간 (테스트) · 0.6 · 1.5초 · 맨 아래 4버튼 원래 크기',
       all(k in ko_card for k in ['SCO', '멈춤', '소리가 안 들어와요', '4초', '7초', '켜놓기 전용 대기시간', '0.6', '1.5초', '맨 아래 4버튼', '원래 크기']),
