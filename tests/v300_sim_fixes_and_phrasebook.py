@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v300 검사 — June bee v300 (1.0.100) 🛠️ 웹·공용JS·7개국어 사전 수정
+"""v300 검사 — June bee v300 (1.0.101) 🛠️ 웹·공용JS·7개국어 사전 수정
 
   python3 tests/v300_sim_fixes_and_phrasebook.py
 """
@@ -28,7 +28,7 @@ ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 GRADLE_TXT = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.100'
+VER = '1.0.101'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -88,17 +88,17 @@ def sha(fp):
     return hashlib.sha256(open(fp, 'rb').read()).hexdigest()
 
 
-print('\n[① 버전 300 / 1.0.100 · 자산 SHA · esprima · v300 공지]')
+print('\n[① 버전 300 / 1.0.101 · 자산 SHA · esprima · v300 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 300 · versionName 1.0.100',
-      vc is not None and int(vc.group(1)) == 300 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 301 · versionName 1.0.101',
+      vc is not None and int(vc.group(1)) == 301 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.100 정확히 9군데 · 1.0.99 잔존 0 · 폴백/상수 300',
+check('1.0.101 정확히 9군데 · 1.0.99 잔존 0 · 폴백/상수 301',
       html.count(VER) == 9 and html.count('1.0.99') == 0
-      and "ver = '1.0.' + '100'" in html
-      and "var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;" in html
-      and 'June bee Version 1.0.100' in html, str(html.count(VER)))
+      and "ver = '1.0.' + '101'" in html
+      and "var V265_VERSION = '1.0.' + '101', V265_VERSION_CODE = 301;" in html
+      and 'June bee Version 1.0.101' in html, str(html.count(VER)))
 check('index.html 4.3MB 이하', len(open(path, 'rb').read()) <= 4300000, str(len(open(path, 'rb').read())))
 check('assets/index.html SHA 일치', os.path.exists(os.path.join(ASSETS, 'index.html'))
       and sha(path) == sha(os.path.join(ASSETS, 'index.html')))
@@ -127,10 +127,10 @@ cards = re.findall(r'✨ June bee v300 [^<]*</b><span class="ntx">([^<]*)</span>
 check('v300 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵심어',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['땅콩', 'V227_SM', '스페인어', '오프라인', '여권']), str(len(cards)))
-check('v300 카드가 각 언어 noticeBody 맨 위 · 순서 v300 < v299',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 업데이트" in html
-      and html.find('✨ June bee v300 ') < html.find('✨ June bee v299 '))
+check('v301 카드가 각 언어 noticeBody 맨 위 (그 아래 v300·v299) · 순서 v301 < v299',
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v301 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v301 업데이트" in html
+      and html.find('✨ June bee v301 ') < html.find('✨ June bee v299 '))
 
 print('\n[② P0/P1 #proModal 이 #aiModal 위에 · 닫기(버튼·바깥·ESC) · jbBgLock]')
 m_ai = re.search(r'#aiModal\{([^}]*)\}', html)
@@ -342,7 +342,7 @@ check('callAiProvider·v218GeminiGround — 오프라인 즉시 reject(offline) 
       and "navigator.onLine === false" in gem and "new Error('offline')" in gem)
 check('translateQ 오프라인 — 기기 번역 없으면 webTranslateQ 대신 즉시 offline 거부 + 토스트 · runTranslate 오프라인 문구',
       "return Promise.reject(new Error('offline'));" in tq and 'webTranslateQ(q, from, to);' not in cut('if(!online){', 'if(allowAi){', tq)
-      and "e.message === 'offline'" in rt and 'v164OfflineText' in rt)
+      and "em301 === 'offline'" in rt and 'v164OfflineText' in rt)
 aie = func_src(raw_html, 'aiErrorText')
 check('aiErrorText — offline → v164T(netOffline) 📡 연결 확인', "m === 'offline'" in aie and 'netOffline' in aie)
 bad_fx = []

@@ -10,7 +10,7 @@
        웹 AudioContext PCM(v278WebPitchStart/Read) · 앱 PitchTail.kt(AudioRecord/Whisper/Deepgram → srPitch 이벤트)
   ② 오프라인(ML Kit) 번역 전 문장 자동 다듬기 — 얼마에여→얼마예요? · 화장실 어디→화장실이 어디예요? · 안맵게→안 맵게 해 주세요. …
   ③ 여행 필수 구어체 로컬 사전 — 한국어 152문장 × en/ja/zh/th/vi/es 즉시 매칭(0.01초) · 사전에 없으면 다듬기·? 보정 후 ML Kit/온라인
-  ④ 버전 278 / 1.0.100 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
+  ④ 버전 278 / 1.0.101 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
 
   python3 tests/v278_ko_intonation_and_offline_phrasebook.py
 """
@@ -75,22 +75,22 @@ def find_lt(html):
     return html.find('✨ June bee v278 업데이트')
 
 
-print('[① 버전 278 / 1.0.100 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.101 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 300 · versionName 1.0.100', vc is not None and int(vc.group(1)) == 300 and vn is not None and vn.group(1) == '1.0.100',
+check('gradle versionCode 301 · versionName 1.0.101', vc is not None and int(vc.group(1)) == 301 and vn is not None and vn.group(1) == '1.0.101',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.100 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.100') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '100'" in html and "var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;" in html,
-      str(html.count('1.0.100')))
+check('1.0.101 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.101') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '101'" in html and "var V265_VERSION = '1.0.' + '101', V265_VERSION_CODE = 301;" in html,
+      str(html.count('1.0.101')))
 cards = re.findall(r'✨ June bee v278 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v278 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 억양/12%/?/얼마에여/안 맵게 해 주세요/152/6개 언어/0.01초',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['억양', '12%', '?', '얼마에여', '안 맵게 해 주세요', '152', '6개 언어', '0.01초']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v301 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v301 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')
       < html.find('✨ June bee v275 '))
@@ -129,7 +129,7 @@ check('translateQ — 맨 앞 v278PhraseLookup(q, from, to) 즉시 반환(Promis
       and tq.find('v278Hit') < tq.find('var f = langInfo(from).mm')
       and 'var v278DevHit = v278PhraseLookup(q, from, to);' in tq
       and "v278q = v278PrepareOfflineText(q, from, to) || q;" in tq
-      and tq.find('v278PrepareOfflineText(q, from, to)') < tq.find('AND.translateText(v278q, f, t)'))
+      and tq.find('v278PrepareOfflineText(q, from, to)') < tq.find('AND.translateText(v278q, mf, mt)'))
 B2 = cut('  /* ---------- 음성인식 (Web Speech API 흉내) ---------- */', '/* ==== v129 boot selfcheck', html)
 check('2번 스크립트 — on(\'srPitch\') 로 네이티브 끝말 억양(window.__v278RawPitch) 기록 · 기존 srFinal 브리지 줄 그대로',
       "on('srPitch', function(d){ try{ window.__v278RawPitch = (d && d.dir) ? String(d.dir) : ''; }catch(e278p){} });" in B2

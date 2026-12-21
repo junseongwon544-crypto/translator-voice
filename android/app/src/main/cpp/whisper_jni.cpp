@@ -54,10 +54,11 @@ static bool is_noise_text(const std::string & t) {
             "[BLANK_AUDIO]", "(silence)", "[silence]", "(무음)", "[음악]", "[Music]",
             "(music)", "[SOUND]", "(sound)", "...", "…", "[ Silence ]", "(Silence)",
             // 무음 구간에서 되돌이로 나오던 대표 환각 문구 (한국어·영어)
-            "감사합니다", "고맙습니다", "감사합니다.", "고맙습니다.",
+            //   v301: 정상 인사말("감사합니다" · "고맙습니다" · "Thank you")은 이 무조건 목록에서 빼고
+            //         is_greeting_text + nativeTranscribe 의 신뢰도 조건으로 따로 판단한다.
             "시청해주셔서 감사합니다", "시청해 주셔서 감사합니다", "구독과 좋아요 부탁드립니다",
             "다음 영상에서 만나요", "자막 제공", "자막제공", "한국어 자막", "MBC 뉴스", "KBS 뉴스",
-            "Thank you.", "Thank you", "Thanks for watching.", "Thanks for watching!",
+            "Thanks for watching.", "Thanks for watching!",
             "Thank you for watching.", "Please subscribe.", "Subtitles by the Amara.org community",
             // 무음·잡음에서 Whisper 가 자주 지어내는 방송·유튜브 상투구 (v107)
             "MBC", "KBS", "SBS", "YTN", "MBN", "JTBC", "EBS",
@@ -89,6 +90,41 @@ static bool is_noise_text(const std::string & t) {
             }
             if (same) return true;
         }
+    }
+    return false;
+}
+
+// ---- v301: 정상 인사말은 실제 말이면 살린다 -----------------------------------
+//   예전에는 "감사합니다" · "고맙습니다" · "Thank you." 도 무음 환각 목록에 있어서
+//   오프라인(Whisper)에서 정확히 인식돼도 빈 문자열로 지워졌다.
+//   이제는 인사말인지만 판별하고, 버릴지는 nativeTranscribe 가 맥락으로 정한다:
+//     · 그 구간의 no_speech_prob > 0.30 (모델이 '말소리가 아니다'라고 봄)  또는
+//     · 들린 오디오가 0.6초 미만 (짧은 잡음·숨소리)                          또는
+//     · 같은 인사말이 되풀이됨 ("감사합니다. 감사합니다. …")
+static bool is_greeting_text(const std::string & t) {
+    static const char * greetings[] = {
+            "감사합니다", "감사합니다.", "고맙습니다", "고맙습니다.",
+            "Thank you", "Thank you.", "Thank you!",
+    };
+    const std::string n = norm_text(t);
+    if (n.empty()) return false;
+    for (const char * s : greetings) {
+        if (t == s || n == norm_text(s)) return true;
+    }
+    return false;
+}
+
+// 정규화한 글자가 같은 토막의 반복인지 확인 ("감사합니다감사합니다" 같은 되풀이 환각)
+static bool is_repeat_token_text(const std::string & t) {
+    const std::string n = norm_text(t);
+    if (n.size() < 4) return false;
+    for (size_t len = 2; len <= 8 && len * 2 <= n.size(); len++) {
+        if (n.size() % len != 0) continue;
+        bool same = true;
+        for (size_t i = len; i < n.size() && same; i++) {
+            if (n[i] != n[i % len]) same = false;
+        }
+        if (same) return true;
     }
     return false;
 }
@@ -368,6 +404,7 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
 
         std::string out;
         std::string acc_norm;               // 세그먼트를 넘나드는 되풀이를 잡으려고 정규화한 글자를 모아 둔다
+        float max_no_speech = 0.0f;         // v301: 남긴 세그먼트 중 가장 큰 '말소리 아님' 확률
         const int segs = whisper_full_n_segments(ctx);
         for (int i = 0; i < segs; i++) {
             // 무음·잡음 구간에서 Whisper 가 지어내는 문장(환각)을 버린다:
@@ -377,6 +414,7 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
                 LOGI("seg %d dropped: no_speech_prob=%.2f", i, no_speech);
                 continue;
             }
+            if (no_speech > max_no_speech) max_no_speech = no_speech;
             const char * t = whisper_full_get_segment_text(ctx, i);
             if (t == nullptr) continue;
             const std::string seg = t;
@@ -394,6 +432,8 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
             out += seg;
         }
         out = trim_text(out);
+        const std::string raw_out = out;    // v301: 접기 전 원문 — 인사말 되풀이 환각 판정용
+        const int audio_ms = (int) std::lround(secs * 1000.0);   // v301: 들린 오디오 길이(0.6초 미만 = 저신뢰)
         // decoder 되풀이("내가 하는 말 잘 들어. …" ×15) 를 하나로 접는다
         const std::string folded = dedupe_repeats(out);
         if (folded.size() != out.size()) {
@@ -404,6 +444,19 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
              (long long) (clock() * 1000 / CLOCKS_PER_SEC) - t0);
 
         if (is_noise_text(out)) return env->NewStringUTF("");
+        // v301: 정상 인사말(감사합니다 · 고맙습니다 · Thank you)은 실제 말이면 그대로 돌려준다.
+        //   무음 환각은 ① 모델이 말소리가 아니라고 본 확률이 높거나(no_speech_prob > 0.30)
+        //              ② 들린 구간이 너무 짧거나(audio_ms < 600 · voicedMs<600 대리값)
+        //              ③ 같은 인사말이 되풀이된 경우에만 버린다.
+        if (is_greeting_text(out)) {
+            const bool repeated = (folded.size() != raw_out.size()) || is_repeat_token_text(raw_out);
+            if (max_no_speech > 0.30f || audio_ms < 600 || repeated) {
+                LOGI("greeting dropped: no_speech=%.2f audio_ms=%d repeated=%d",
+                     max_no_speech, audio_ms, (int) repeated);
+                return env->NewStringUTF("");
+            }
+            LOGI("greeting kept: no_speech=%.2f audio_ms=%d", max_no_speech, audio_ms);
+        }
         return env->NewStringUTF(out.c_str());
     }
 }

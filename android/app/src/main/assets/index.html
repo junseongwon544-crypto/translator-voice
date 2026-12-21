@@ -7270,7 +7270,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.100</div>
+    <div class="footver">June bee Version 1.0.101</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8476,7 +8476,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.100</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.101</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -11538,6 +11538,24 @@ window.addEventListener('unhandledrejection', function(e){
     var v = row[l]; if(v == null || v === '') v = row.ko;
     return (v == null) ? ((dflt == null) ? String(k) : dflt) : v;
   }
+  /* v301: ML Kit 오프라인 번역(59개 언어) — 앱 언어 목록(mm)을 ML Kit 코드로 정규화.
+     ML Kit 에는 중국어가 'zh'(간체) 하나뿐이라 zh-CN·zh-TW 를 모두 'zh' 로 보낸다(번체는 간체 모델 사용).
+     지원하지 않는 34개 언어(km·lo·mn·my 등)는 null. */
+  var V301_MLKIT_LANGS = ['af','sq','ar','be','bg','bn','ca','zh','hr','cs','da','nl','en','eo','et','fi','fr','gl','ka','de','el','gu','ht','he','hi','hu','is','id','ga','it','ja','kn','ko','lt','lv','mk','ms','mt','mr','no','fa','pl','pt','ro','ru','sk','sl','es','sv','sw','tl','ta','te','th','tr','uk','ur','vi','cy'];
+  function v301MlkitCode(code){
+    var c = String(code == null ? '' : code).trim().replace(/_/g, '-').toLowerCase();
+    if(!c) return null;
+    if(c === 'zh' || c.indexOf('zh-') === 0) return 'zh';
+    if(c === 'iw') c = 'he'; else if(c === 'in') c = 'id'; else if(c === 'nb') c = 'no';
+    return V301_MLKIT_LANGS.indexOf(c) >= 0 ? c : null;
+  }
+  function v301T(k, dflt){
+    var row = (typeof V301_T !== 'undefined') ? V301_T[k] : null;
+    if(!row) return (dflt == null) ? String(k) : dflt;
+    var l = v300UiLang();
+    var v = row[l]; if(v == null || v === '') v = row.ko;
+    return (v == null) ? ((dflt == null) ? String(k) : dflt) : v;
+  }
   function v300LangHtml(code){
     var c = String(code == null ? '' : code).toLowerCase();
     if(c.indexOf('zh') === 0) return 'zh-CN';
@@ -13362,8 +13380,10 @@ window.addEventListener('unhandledrejection', function(e){
       }
     }catch(ePh278){}
     var f = langInfo(from).mm, t = langInfo(to).mm;
+    /* v301: ML Kit 오프라인 번역·팩 호출은 zh-CN/zh-TW → zh 정규화한 코드로 보낸다 (미지원이면 null) */
+    var mf = v301MlkitCode(f), mt = v301MlkitCode(t);
     var pro = isProMode();
-    if(pro && AND && AND.prepare) AND.prepare(f, t);   // 오프라인用 언어팩을 미리 받아 둔다
+    if(pro && AND && AND.prepare && mf && mt) AND.prepare(mf, mt);   // 오프라인用 언어팩을 미리 받아 둔다
     var online = (typeof navigator.onLine === 'boolean') ? navigator.onLine : true;
     var deviceTranslate = (pro && AND && AND.translateText)
       ? function(){
@@ -13376,7 +13396,8 @@ window.addEventListener('unhandledrejection', function(e){
           }catch(ePh278b){}
           var v278q = q;
           try{ if(typeof v278PrepareOfflineText === 'function') v278q = v278PrepareOfflineText(q, from, to) || q; }catch(ePh278c){ v278q = q; }
-          return AND.translateText(v278q, f, t).then(function(txt){
+          if(!mf || !mt) return Promise.reject(new Error('device_unsupported'));
+          return AND.translateText(v278q, mf, mt).then(function(txt){
             if(!txt) throw new Error('device_empty');
             return txt;
           });
@@ -13386,7 +13407,12 @@ window.addEventListener('unhandledrejection', function(e){
     // v250: 기기 번역이 먼저 이기면 onUpgrade(웹 번역) 로 화면 글씨만 나중에 바꿔 준다
     var web = function(){ return raceSlowDevice(webTranslateQ(q, from, to), deviceTranslate, onUpgrade); };
     if(!online){
-        if(deviceTranslate) return deviceTranslate().catch(function(){ throw new Error('offline'); });
+        if(deviceTranslate) return deviceTranslate().catch(function(err){
+          var em = (err && err.message) ? String(err.message) : '';
+          /* v301: 오프라인 실패는 이유에 따라 — 미지원 언어 / 팩 미설치 로 나눠 정확히 안내한다 */
+          if(em === 'device_unsupported' || em === 'unsupported') throw new Error('offline_pack_unsupported');
+          throw new Error('offline_pack_missing');
+        });
       try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOff0){}
       return Promise.reject(new Error('offline'));
     }
@@ -13499,9 +13525,14 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250rc){}
         if(mySeq !== seq) return;
         out.textContent = q; errEl.hidden = false;
-        errEl.textContent = (e && e.message === 'offline')
+        var em301 = (e && e.message) ? String(e.message) : '';
+        errEl.textContent = (em301 === 'offline_pack_unsupported' || em301 === 'device_unsupported' || em301 === 'unsupported')
+          ? v301T('offlinePackUnsupported')
+          : (em301 === 'offline_pack_missing' || em301 === 'device_empty' || em301 === 'timeout' || em301.indexOf('model:') === 0)
+          ? v301T('offlinePackNeeded')
+          : (em301 === 'offline')
           ? ((typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요')
-          : (e && e.message === 'quota')
+          : (em301 === 'quota')
           ? '오늘 무료 번역량을 다 썼어요. 내일 다시 되거나, 앱 안 번역기를 써 주세요.'
           : '번역을 못 했어요. 인터넷 연결을 확인해 주세요.';
       });
@@ -14610,16 +14641,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   /* ==== /v118 speech-clean helpers ==== */
 
-  /* ==== v278 🇰🇷 한국어 질문 억양(피치)·물음표 자동 보정·오프라인 번역 전 문장 다듬기·여행 구어체 로컬 사전 ====
-     tests/v278_ko_intonation_and_offline_phrasebook.py 가 이 블록을 그대로 실행해 검사한다.
-     ① 텍스트 의문문 보정: 의문형 어미(~나요·~가요·~까요·~니·~는지…) 또는 의문사(얼마·어디·언제·누구·뭐·무엇·왜·어떻게·몇·어느·무슨)
-        → 끝에 '?' 부착. 이미 ?/! 가 있거나 명백한 평서문(모르겠어요·알겠어요 …)은 제외.
-     ② 오디오 끝말 피치: 발화 끝 유성음 마지막 ~0.35초 vs 앞 ~0.35초 자기상관(autocorrelation) 피치 추정
-        · 12% 이상 오르면 rising · 11% 이상 내려가면 falling
-        · rising 이고 문장 끝이 '.' 또는 부호 없음 → '?' 로 보정 (예: "밥 먹었어" + rising → "밥 먹었어?")
-        · 웹 AudioContext PCM(v278WebPitchRead) · 앱 PitchTail.kt(srPitch 이벤트) 둘 다 같은 기준
-     ③ Whisper/STT 구어체 오타·축약·조사 누락 → 표준 문장 정규화 (예: 얼마에여→얼마예요? · 안맵게→안 맵게 해 주세요.)
-     ④ 여행 필수 구어체 로컬 사전 — 한국어 152문장 → en/ja/zh/th/vi/es 즉시 매칭 (ML Kit/온라인 앞단) */
+  /* ==== v278 🇰🇷 한국어 질문 억양(피치)·물음표 자동 보정·오프라인 번역 전 문장 다듬기·여행 구어체 로컬 사전 ==== */
 
   var V278_PITCH_WIN_MS = 40;          // 피치 한 점을 잴 창 (40ms)
   var V278_PITCH_TAIL_MS = 350;        // 발화 끝 유성음 구간 (~0.35초)
@@ -17801,7 +17823,9 @@ window.addEventListener('unhandledrejection', function(e){
       for(var i=0;i<want.length;i++){
         if(!want[i] || seen[want[i]]) continue;
         seen[want[i]] = 1;
-        if(AND.downloadModel) AND.downloadModel(want[i]);
+        var wmk = v301MlkitCode(want[i]);       /* v301: zh-CN/zh-TW → zh · 미지원 언어는 건너뛴다 */
+        if(!wmk) continue;
+        if(AND.downloadModel) AND.downloadModel(wmk);
       }
       packSay('번역팩을 내려받는 중… 처음 한 번만 받으면 인터넷 없이도 번역돼요.');
       toast('번역팩 내려받는 중…');
@@ -18134,7 +18158,9 @@ window.addEventListener('unhandledrejection', function(e){
     }
     function packOptLabel(it){
       var nat = (it.native && normHeard(it.native) !== normHeard(it.app)) ? it.native : '';
-      return it.fl + ' ' + (nat ? (nat + ' (' + it.app + ')') : it.app);
+      var base = it.fl + ' ' + (nat ? (nat + ' (' + it.app + ')') : it.app);
+      /* v301: ML Kit 오프라인 번역 미지원 언어는 목록에서도 미지원임을 보여 준다 */
+      return (v301MlkitCode(it.mm) ? base : base + ' · ' + v301T('packUnsupported'));
     }
     function packCurForeignMm(){
       if(typeof tl !== 'undefined' && tl && tl !== 'auto' && tl !== 'ko') return langInfo(tl).mm;
@@ -18195,11 +18221,23 @@ window.addEventListener('unhandledrejection', function(e){
       el.textContent = text;
     }
     var packStatusSeq = 0;
+    var packBtnLabel = ($('mPackTranslate') && $('mPackTranslate').textContent) || '';
     refreshPackStatus = function(){
       if(!$('pstTranslate')) return;
       var mm = (mPackLangSel && mPackLangSel.value) || '';
       if(!mm) return;                     // 검색 결과가 없을 때는 상태도 비어 둔다
       var nm = packLangName(mm);
+      /* v301: ML Kit 오프라인 번역 지원 여부 — zh-CN/zh-TW 는 zh 로 정규화, 미지원 34개 언어는 null */
+      var mk = v301MlkitCode(mm);
+      var trBtn = $('mPackTranslate');
+      if(trBtn){
+        if(mk){ trBtn.disabled = false; trBtn.style.opacity = ''; if(packBtnLabel) trBtn.textContent = packBtnLabel; }
+        else { trBtn.disabled = true; trBtn.style.opacity = '.45'; trBtn.textContent = '🚫 ' + v301T('packUnsupported'); }
+      }
+      if($('mPackNote')){
+        if(!mk) $('mPackNote').textContent = v301T('packUnsupportedNote');
+        else if($('mPackNote').textContent === v301T('packUnsupportedNote')) $('mPackNote').textContent = '';
+      }
       if(!AND || typeof AND.checkPackStatus !== 'function'){
         setPackBadge('pstTranslate', null, '🌐 웹에서는 구글 번역을 써요 (기기 안 팩 없음)');
         setPackBadge('pstWhisper', null, '🎙️ 웹은 브라우저 음성인식을 써요');
@@ -18207,14 +18245,20 @@ window.addEventListener('unhandledrejection', function(e){
         return;
       }
       var mySeq = ++packStatusSeq;
-      setPackBadge('pstTranslate', null, '⏳ ' + nm + ' 번역팩 확인 중…');
+      setPackBadge('pstTranslate', null, mk ? ('⏳ ' + nm + ' 번역팩 확인 중…') : ('🚫 ' + nm + ' · ' + v301T('packUnsupportedNote')));
       setPackBadge('pstWhisper', null, '⏳ Whisper 음성인식 확인 중…');
       setPackBadge('pstTts', null, '⏳ 음성읽기(TTS) 확인 중…');
-      AND.checkPackStatus(mm).then(function(d){
+      AND.checkPackStatus(mk || mm).then(function(d){
         if(mySeq !== packStatusSeq || !d) return;
         var tr = d.translate === 'ready', wh = d.whisper === 'ready', tt = d.tts === 'ready';
-        setPackBadge('pstTranslate', tr,
-          tr ? '✅ ' + nm + ' 번역팩 완료' : '⬜ ' + nm + ' 번역팩 미설치 · 아래 버튼으로 받으세요');
+        var trUnsup = (!mk) || d.translate === 'unsupported';
+        var trTxt;
+        if(trUnsup) trTxt = '🚫 ' + nm + ' · ' + v301T('packUnsupported') + ' — ' + v301T('packUnsupportedNote');
+        else {
+          trTxt = tr ? '✅ ' + nm + ' 번역팩 완료' : '⬜ ' + nm + ' 번역팩 미설치 · 아래 버튼으로 받으세요';
+          if(mm === 'zh-TW') trTxt += ' · ' + v301T('zhTwModel');
+        }
+        setPackBadge('pstTranslate', trUnsup ? false : tr, trTxt);
         setPackBadge('pstWhisper', wh,
           wh ? '✅ Whisper 음성인식 준비됨'
              : (d.whisper === 'unsupported' ? '⬜ 이 기기에서는 Whisper를 쓸 수 없어요'
@@ -18268,9 +18312,15 @@ window.addEventListener('unhandledrejection', function(e){
           toast('Pro 앱에서 내려받을 수 있어요');
           return;
         }
+        var chosenMk = v301MlkitCode(chosenMm);
+        if(!chosenMk){
+          if($('mPackNote')) $('mPackNote').textContent = v301T('packUnsupportedNote');
+          toast(v301T('packUnsupported'));
+          return;
+        }
         if(AND.downloadModel){
           AND.downloadModel('ko');
-          if(chosenMm !== 'ko') AND.downloadModel(chosenMm);
+          if(chosenMk !== 'ko') AND.downloadModel(chosenMk);
         }
         var packMsg = '🇰🇷 한국어 + ' + chosenName + ' 번역팩 내려받는 중…';
         if(typeof packSay === 'function'){ packSay(packMsg); }
@@ -19301,7 +19351,8 @@ window.addEventListener('unhandledrejection', function(e){
   // 사진을 열 때 필요한 기기 안 번역 언어팩을 미리 받아 둔다 (첫 사진에서 30MB 를 기다리지 않게)
   function photoWarmModel(from, to){
     try{
-      if(typeof AND === 'object' && AND && AND.prepare) AND.prepare(langInfo(from).mm || from, langInfo(to).mm || to);
+      var pf = v301MlkitCode(langInfo(from).mm || from), pt = v301MlkitCode(langInfo(to).mm || to);
+      if(typeof AND === 'object' && AND && AND.prepare && pf && pt) AND.prepare(pf, pt);
     }catch(e){}
   }
 
@@ -21010,7 +21061,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '100';
+    if(!ver) ver = '1.0.' + '101';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -41656,18 +41707,7 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(eW){}
   })();
 
-  /* ==== v179 🛬 리턴 티켓 · 출국심사 모드 · 공항 혼잡도 자동 연동 (출발·도착 공항) ====
-     준 요청(2026-12-17)
-       ① 공항 혼잡도 창에 🛬 리턴 티켓 등록 — 사진·편명·출발/도착 공항을 AI 로 읽어 저장 (직접 입력도 가능)
-       ② 리턴 티켓이 등록(저장)되면 자동으로 출국(귀국) 모드 returnMode = true
-          · 🪪 입국심사 한꺼번에 보기 → 🛫 출국심사 한꺼번에 보기 로 바뀌고
-          · 문서 미리보기(항공권 사진)가 출발 티켓 → 리턴 티켓 사진으로 바뀐다
-          · 출국 서류에는 입국 QR·숙소(바우처) 카드는 숨기고 여권 + 리턴 티켓만 보여 준다
-       ③ 숙소 창(#stayModal)·서류 금고에 등록된 출발/리턴 항공권이 공항 혼잡도 창을 열 때 자동 연동
-          (편명 · 공항 · 티켓 사진) · 티켓에 출발(from)과 도착(to) 공항이 있으면
-          출발 공항 혼잡도 + 도착 공항(입국) 혼잡도 두 버튼으로 바로 연다
-       ④ 언제든 🛫 출발(입국) 모드 / 🛬 리턴(출국) 모드 를 바꿀 수 있다
-     tests/v179_stay_lasttrain.py 가 이 블록을 그대로 실행해 검사한다. */
+  /* ==== v179 🛬 리턴 티켓 · 출국심사 모드 · 공항 혼잡도 자동 연동 (출발·도착 공항) ==== */
   var V179_RET_KEY = 'eticket_return';
   var apRetCode = '', apRetName = '', v179LinkedFromMeta = false;
   function v179El(id){ try{ if(typeof $ === 'function'){ var e = $(id); if(e) return e; } }catch(e){} try{ return document.getElementById(id); }catch(e2){ return null; } }
@@ -46618,18 +46658,7 @@ try{ if(typeof window !== 'undefined'){ window.v206T = v206T; window.v206F = v20
 try{ v206ApplyLang(); }catch(e206L){}
 /* ==== /v206 ==== */
 
-  /* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날씨/🆘 SOS 퀵 메뉴 · 비상 연락처 · 라이브 HUD ====
-     준 요청(2026-12-18)
-       · 6개 원형 아이콘(🍽️ 레스토랑 · 🧳 여행 준비 · 🛫 공항 혼잡도 · 🎥 라이브 · 🪪 입국심사 · 🚇 대중교통)을
-         꾹 누르면(~350ms) 아이콘 주변으로 작은 원형 퀵 아이콘이 부채꼴(radial fan)로 스르륵~ (cubic-bezier(.22,.72,.2,1))
-         · 그대로 손가락을 >14px 끌면 부채꼴이 접히면서 v214 드래그 순서 바꾸기로 전환
-         · 화면 경계에 따라 부채 방향을 자동으로 바꾼다 (아이콘 → 화면 가운데 방향)
-       · 🌤️ 날씨 꾹 → 옷차림·우산 / 자외선·미세먼지 / 주간 비 예보 (짧게 누르면 기존 가로 펼침 그대로)
-       · 🆘 SOS (드래그 불가 · 우측 하단 고정) — 꾹 누르면 저장한 비상 연락처 + GPS 위치·지도 링크 + SOS 문구가 채워진 sms: 화면
-         짧게 누르면 대사관 창 + 📍 위치 링크 복사 · 🚨 경찰·구급차 · 🏥 약국·병원 증상 카드 · 🇰🇷 대사관 퀵 버튼
-       · 여권 정보 안 비상 연락처 · SOS 전송 문구 저장
-       · 🎥 라이브 HUD 다크 글래스모피즘 리디자인 + 🛍️ AI 쇼핑 · 💊 약국·화장품 판독 · 🏷️ 가격·면세 체크 모드
-     tests/v215_radial_quick_menu.py 가 이 블록을 그대로 실행해 검사한다. */
+  /* ==== v215 🪭 부드러운 부채꼴 퀵 메뉴 · 🌤️ 날씨/🆘 SOS 퀵 메뉴 · 비상 연락처 · 라이브 HUD ==== */
   var V215_LANGS7 = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function v215UiLang(){
     try{ if(typeof v160UiLang === 'function'){ var l = v160UiLang(); if(l) return l; } }catch(e){}
@@ -50814,16 +50843,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 
 
 
-  /* ==== v219 👕 여행지 날씨 도시 검색 · 날씨 맞춤 옷차림·신발 추천 · 알짜 여행 서비스 바로가기 ====
-     준 요청(2026-12-18)
-       · 🌤️ 날씨 창 맨 위 — 여행 갈 도시 검색(Open-Meteo Geocoding API) + 📍 현재 위치
-       · 도시 좌표로 Open-Meteo 7일 예보(temperature_2m_max/min · apparent_temperature_max · precipitation_probability_max · weather_code)
-       · 기온·비 소식별 맞춤 옷차림·신발 추천 카드(더운 25°C+ · 선선 15~24°C · 쌀쌀 6~14°C · 추운 5°C 이하 · ☔ 비)
-       · 추천 카드 아래 🛍️ 쿠팡 · 💚 네이버 쇼핑 · 🖤 무신사 검색 바로가기(V219_AFFILIATE)
-       · 🎒 짐 체크리스트 아래 알짜 서비스 — 📶 eSIM·유심(유심사·Airalo·말톡) · 🛡️ 여행자 보험(마이뱅크·카카오페이손해보험·어시스트카드) · 🧳 짐 보관(Bounce)
-       · 🛫 공항 혼잡도 창 아래 알짜 서비스 — 🛋️ 공항 라운지(더라운지) · 🎫 공항 픽업·투어(클룩·마이리얼트립)
-       · 모든 바로가기 버튼은 data-v215-act="url" → v215OpenUrl → AND.openExternalUrl(설치 앱 우선)
-     tests/v219_travel_weather_gear.py 가 이 블록을 그대로 실행해 검사한다. */
+  /* ==== v219 👕 여행지 날씨 도시 검색 · 날씨 맞춤 옷차림·신발 추천 · 알짜 여행 서비스 바로가기 ==== */
   var V219_AFFILIATE = { coupang:'', naver:'', musinsa:'', usimsa:'', airalo:'', maltok:'', mybank:'', kakaoins:'', assistcard:'', bounce:'', thelounge:'', klook:'', myrealtrip:'' };
   var V219_SERVICES = {
     usimsa:{ grp:'esim', ico:'📶', k:'v219Usimsa', u:'https://www.usimsa.com/' },
@@ -53887,15 +53907,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }catch(eW222){}
 
 
-  /* ==== v223 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습 · ⚠️ 알레르기 스캔 · 🆘 주의 문구 ====
-     · 🏛️ 도슨트: 라이브 HUD 모드 칩(data-v215mode="docent") — 프롬프트(이름·시대 / 핵심 역사 / 감상 포인트, 10초 해설) + 토스트 + 설정 언어 TTS
-     · 🎓 유튜브 학습: V215_FANS 🎥 라이브 부채꼴 → 🎓 유튜브 학습 · Android 공유(ACTION_SEND) → window.jb223OnSharedUrl(url)
-         — IFrame Player · 자막(Cloudflare 워커 ?ytcap=) → 조각 자막을 마침표(. ? !) 기준 '완전한 한 문장'으로 병합
-         — 문장 끝에서 자동 일시정지(광고 시간 제외) → 원문(+번역) → 🔊 발음 듣기 / ▶️ 다음 문장
-         — 문장 기록 노트: (원문, 번역, start, end, videoId, bookmark) 경량 localStorage(0.2MB 미만) · 구간 반복 · TTS · ⭐ · ✕ · 🗑️ 전체 비우기
-     · ⚠️ 알레르기 스캔: 내 알레르기 칩 + 직접 추가(localStorage) → 성분표·메뉴 사진 → AI 대조 → 🚨 경고 / ✅ 안전 배너
-     · 🆘 #v223SosHoldBadge(⚠️ 꾹~ 주의) · #v223SosCaution(꼭 확인해 주세요) 7개 국어
-     tests/v223_docent_and_yt_study.py 가 이 블록을 그대로 실행해 검사한다. */
+  /* ==== v223 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습 · ⚠️ 알레르기 스캔 · 🆘 주의 문구 ==== */
   var V223_LS_YT_NOTES = 'jb223_yt_notes_v1';
   var V223_LS_YT_TR = 'jb223_yt_tr_v1';
   var V223_LS_ALLERGY = 'jb223_allergy_v1';
@@ -59718,7 +59730,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;
+  var V265_VERSION = '1.0.' + '101', V265_VERSION_CODE = 301;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -61358,19 +61370,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   try{ if(typeof window !== 'undefined') window.jb265 = { VERSION:265, firstShow:v265FirstShow, firstPending:v265FirstPending, firstApi:v265FirstApi, firstOk:v283FirstOk, firstClose:v265FirstClose, keyExtract:v265KeyExtract, keyFill:v265KeyFill, bgOpen:v265BgOpen, bgSetPreset:v265BgSetPreset, bgReset:v265BgResetAll, bgSetBlur:v265BgSetBlur, bg:function(){ return v265Bg; }, diaryPrompt:v265DiaryPrompt, groupPhotos:v265GroupPhotos, exifRead:v265ExifRead, parseExifDate:v265ParseExifDate, routePoints:v265RoutePoints, parseDiaryJson:v265ParseDiaryJson, tutorCode:v283TutorCode, tutorSetCode:v283TutorSetCode, tutorSync:v283TutorSync, tutorName:v283TutorName, nativeName:v283NativeName, nativeSpeechLang:v283NativeSpeechLang, callTimerText:v265CallTimerText, callParseEnKo:v265CallParseEnKo, callFinishPrompt:v265CallFinishPrompt, callStartPrompt:v265CallStartPrompt, callOpen:v265CallOpen, callFinish:v265CallFinish, callClose:v265CallClose, callSend:v265CallUserSay, callLangMode:v286CallLangMode, callLangSet:v286CallLangSet, callRecogLang:v286CallRecogLang, tutorListen:v265CallListen, tutorSilenceMs:V286_TUTOR_SILENCE_MS, errSend:jb265ErrSend, errClean:v265ErrClean, applyLang:v265ApplyLang, diaryOpen:v265DiaryOpen, diaryPaintExtras:v283DiaryPaintExtras, lightboxOpen:v283LightboxOpen, lightboxClose:v283LightboxClose, photoThumbs:v283PhotoThumbs, ticketInfo:v283TicketInfo, bgApply:v265BgApply }; }catch(eJW){}
 
 
-  /* ================================================================
-     v269 ⚡ 첫 화면 바로가기 — 비서의 자주 쓰는 기능 원형 아이콘
-       · 📷🖼 카메라 줄(#v178PhotoRow)은 그대로 둔다 (그 아래 남는 자리에 들어가는 작은 원형 아이콘 — 36px)
-       · 아이콘을 누르면 그 기능이 바로 열리고 · ＋ 를 누르면 고르는 창(#v269Picker)이 뜬다
-       · v273: 맨 아래 한 줄(#bottomToolsBar) 통합 · 저장 키 분리 jb273_quick_row_v1 · 새 기본 3개가 바로 적용
-       · v279: 하단 바 바로가기 6칸 확장 — 저장 키 분리 jb279_quick_row_v1 · 고정 📷 카메라 + 바로가기 최대 5개 = 총 6칸
-         (360px 화면에서도 42×6=252px + padding 16px, 92px 여유 · flex:1 1 0 로 6칸 균등 배치)
-       · v279 기본 5개: 🧰 전체 메뉴(alltools) · 🛫 공항 혼잡도(airport) · 🧳 출국준비서류(prep) · 🚕 택시(taxi) · 💱 환율(fx)
-       · v286: 하단 바 5칸으로 축소 + 아이콘 확대 — 저장 키 분리 jb286_quick_row_v1 · 고정 📷 카메라 + 바로가기 최대 4개 = 총 5칸
-         · 기본 4개: 🧰 전체 메뉴(alltools) · 🛫 공항 혼잡도(airport) · 🧳 출국준비서류(prep) · 🚕 택시(taxi) (fx 환율은 🧰 전체 메뉴에서)
-         · 원형 아이콘 42px → 52px 확대(360px 화면에서 52×5=260px + padding 16px, 84px 여유 · 겹침·잘림 없음)
-       · 아이콘을 꾹 눌러(0.38초) 끌어내면 삭제 · 4개 미만이면 ＋ 버튼이 떠서 고르기 창(#v269Picker)으로 추가
-     ================================================================ */
+  /* ================================================================ */
   /* v287: 🗺️ 지도를 고정 슬롯(📷 카메라 옆)으로 옮겨 5칸 유지 — 고정 📷 카메라 + 고정 🗺️ 지도 + 바로가기 최대 3개 = 총 5칸
      · 저장 키 분리 jb287_quick_row_v1 · 기본 3개: 🧰 전체 메뉴(alltools) · 🛫 공항 혼잡도(airport) · 🧳 출국준비서류(prep) */
   var V269_KEY = 'jb287_quick_row_v1';
@@ -61780,16 +61780,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ v273ApplyLang(); }catch(e8){}
     try{ v273PaintTheme(); }catch(e9){}
   })();
-  /* ================================================================
-     v275 👆 꾹 누르기 코치마크 — v273 삐꼼 힌트를 대신하는 손가락 이동 안내
-       · 번역기 ⚙️ 설정 버튼(setBtn) · 여행 비서 대표 아이콘(#v205PrepToggle .v205pficon)
-       · 투명 오버레이(#v275Coach) 위에서 손가락(👆)만 화면 중앙 → 대상 아이콘으로 이동해 꾹 누르기(축소+파동 링)
-       · 아래 말풍선 「꾹 누르면 숨은 기능이 나와요」(7개 국어) · v277: 5.8초 뒤 자동 사라짐 · 화면 터치/대상 클릭 시 즉시 사라짐
-       · v277: 손가락이 목표 아이콘을 꾹 누른 직후, 그 아이콘 주변으로 실제 하위 메뉴가 부채꼴로 쭉 펼쳐진다
-           - set(⚙️ 설정): 실제 설정 부채꼴(V215_SET_FAN) 🚕 택시 · 🗺️ 지도 · 🌙 다크
-           - as(🧳 출국준비서류): 실제 하위 메뉴 🛂 전자입국신고 · 🏨 숙소·항공권 · 🔒 여권 정보
-       · v273OnSplashGone · v273OnAssistantOpen 이 가장 먼저 v275CoachTry 를 부른다 (v273 삐꼼 힌트 함수·DOM 은 호환용으로 유지)
-     ================================================================ */
+  /* ================================================================ */
   var V275_COACH_MS = 5800;
   var v275CoachTimer = 0, v275CoachMode = '', v275CoachBound = false;
   var V275_T = {
@@ -61911,18 +61902,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   })();
   try{ if(typeof window !== 'undefined') window.jb273 = { FIRST_KEY:V273_FIRST_KEY, SET_DAY_KEY:V273_SET_DAY_KEY, AS_DAY_KEY:V273_AS_DAY_KEY, HINT_DAYS_MS:V273_HINT_DAYS_MS, SET_HINT_MAX:V273_SET_HINT_MAX, AS_HINT_MAX:V273_AS_HINT_MAX, firstRun:v273FirstRun, inFirstDays:v273InFirstDays, dayCount:v273DayCount, dayBump:v273DayBump, reducedMotion:v273ReducedMotion, openPrep:v273OpenPrep, paintTheme:v273PaintTheme, applyLang:v273ApplyLang, setHintShow:v273SetHintShow, setHintTry:v273SetHintTry, asHintShow:v273AsHintShow, asHintTry:v273AsHintTry, onSplashGone:v273OnSplashGone, onAssistantOpen:v273OnAssistantOpen, t:v273T, i18n:V273_T }; }catch(eJW273){}
   try{ if(typeof window !== 'undefined') window.jb275 = { MS:V275_COACH_MS, show:v275CoachShow, hide:v275CoachHide, tryShow:v275CoachTry, onTap:v275CoachOnTap, target:v275CoachTarget, blocked:v275CoachBlocked, fan:V277_COACH_FAN, fanDeg:V277_COACH_FAN_DEG, i18n:V275_T }; }catch(eJW275){}
-  /* ================================================================
-     v276 🌏 챕터 2 여행자 커뮤니티 — 📖 책자 공유 · 🗺️ 여행자 보드 · 💬 현지 Q&A · 🤝/🏆/🎁 준비 중
-       · 여행 비서(#aiModal) 첫 화면에서 오른쪽→왼쪽 스와이프(또는 헤더 챕터 탭) → #v276CommModal 스르륵 열림
-         챕터 2에서 왼쪽→오른쪽 스와이프(또는 뒤로 가기/닫기) → 여행 비서로 복귀
-         설명서·첫 안내·부채꼴·배경 메뉴·입력칸·가로 스크롤 위에서는 스와이프 차단(v178SwipeBlocked)
-       · 📖 책자 공유: jb261_saved_courses_v1 코스 → LZSS 압축 + base64url 코드(JB276-…) · 서버 없이 100% 왕복
-           (워커가 켜져 있으면 /community/share 로 6자리 짧은 코드도 자동 발급)
-       · 🗺️ 여행자 보드 · 💬 현지 Q&A: 워커 https://june-bee-ai.junseongwon544.workers.dev/community
-           익명 기기 ID jb276_comm_uid_v1 · 자동 닉네임 jb276_comm_nick_v1 · 로컬 저장 jb276_comm_local_v1
-           개인정보 안내 · 욕설/광고/PII 필터 · 🚩 신고 3회 숨김 · 🚫 로컬 차단 · 하루 5글 제한
-           워커 404/네트워크 오류 → "서버 연결 준비 중이에요 (로컬 미리보기 모드)" + 로컬 저장으로 실제 체험
-     ================================================================ */
+  /* ================================================================ */
   var V276_COMM_URL = 'https://june-bee-ai.junseongwon544.workers.dev/community';
   var V276_UID_KEY = 'jb276_comm_uid_v1';
   var V276_NICK_KEY = 'jb276_comm_nick_v1';
@@ -63464,19 +63444,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     };
   }catch(eW288){}
   /* ==== /v288 ==== */
-  /* ================================================================
-     v274 🎨 여행 비서 빈 배경 롱프레스 메뉴 · 🧩 하단 바 균등 배치 & 숨기기
-       · 헤더 🎨 버튼(#v265BgBtn)은 CSS 로 숨기고(DOM 유지), 여행 비서 빈 배경을 450ms 꾹 누르면
-         누른 자리 옆에 윈도우 바탕화면 메뉴처럼 상하 정렬 두 항목(#v274BgCtxMenu)이 스르륵 펼쳐진다
-           - 🎨 배경 화면 설정 → #v265BgModal 열기(v265BgOpen)
-           - ⚙️ AI 설정 → #aiSettingsBtn 클릭
-       · 버튼·아이콘 타일·폴더·카드·입력칸 위에서는 발동하지 않음 · 10px 넘게 움직이거나 스크롤하면 취소
-       · 다른 모달 · 설명서(#v271AsstManual) · 첫 안내(#v265First) · 부채꼴(#v215Fan) · 꺼내기 시트(#v245Sheet) 열림 시 차단
-       · 닫힘: 바깥 탭 · ESC · 항목 선택 · 여행 비서 닫힘 · 스크롤
-       · 하단 바(#bottomToolsBar): 4칸 균등(space-evenly + flex:1 1 0 · #v269QuickRow display:contents)
-         + 위쪽 가운데 ⌄(#v274BarHideBtn)로 숨기고 맨 아래 가운데 ⌃(#v274BarShowBtn)로 다시 펼침
-         - 숨김 상태 저장 jb274_bar_hidden_v1 (기본 펼침)
-     ================================================================ */
+  /* ================================================================ */
   var V274_LONGPRESS_MS = 450;
   var V274_MOVE_TOL = 10;
   var V274_EDGE_PAD = 8;
@@ -63775,20 +63743,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ v274ApplyLang(); }catch(eL){}
   })();
   try{ if(typeof window !== 'undefined') window.jb274 = { LONGPRESS_MS:V274_LONGPRESS_MS, MOVE_TOL:V274_MOVE_TOL, BAR_KEY:V274_BAR_KEY, i18n:V274_T, t:v274T, ctxCanStart:v274CtxCanStart, ctxBlockedTarget:v274CtxBlockedTarget, ctxOtherModalOpen:v274CtxOtherModalOpen, ctxDown:v274CtxDown, ctxMove:v274CtxMove, ctxUp:v274CtxUp, ctxOpenAt:v274CtxOpenAt, ctxClose:v274CtxClose, ctxIsOpen:v274CtxIsOpen, ctxOnContextMenu:v274CtxOnContextMenu, ctxOnOutside:v274CtxOnOutside, ctxOnClickCapture:v274CtxOnClickCapture, ctxOnEsc:v274CtxOnEsc, ctxOnScroll:v274CtxOnScroll, ctxPickBg:v274CtxPickBg, ctxPickSettings:v274CtxPickSettings, ctxPaint:v274CtxPaint, barSetHidden:v274BarSetHidden, barIsHidden:v274BarIsHidden, barHide:v274BarHide, barShow:v274BarShow, barInit:v274BarInit, applyLang:v274ApplyLang }; }catch(eJW274){}
-  /* ================================================================
-     v271 📖 설치 후 처음 한 번 — 번역기 사용설명서 · 여행 비서 핵심 기능 설명서
-       · 번역기 첫 화면(앱 첫 진입 · 스플래시가 사라진 뒤): jb271_tr_manual_done !== '1' 이면 딱 1회
-           - 사용 방법만 3항목 (🎙️ 자동 대화 모드 · 🎧 핸즈프리 모드 위주 + 🎤 수동·📷 사진 번역)
-           - ✕ · 「시작하기」 로 닫으면 jb271_tr_manual_done = '1' (localStorage + aiPrefNative)
-       · 여행 비서 화면(openAiModal): jb271_asst_manual_done !== '1' 이면 딱 1회
-           - #v265First(무료 API 연결 안내)가 떴으면 그게 닫히거나(✕ · v265FirstClose)
-             API 연결 화면에서 키 연결 완료 / 창 닫기(v265FirstApi → aiConnectClose)로
-             비서 화면에 돌아온 직후 표시
-           - #v265First 가 안 뜨면 비서 화면을 연 직후 바로 표시
-           - 중요한 프로그램 5항목 (📋 여행 전 필수 등록 · 🍽️ 메뉴판 주문·🧾 영수증 바가지 대조 ·
-             🗺️ AI 여행 코스·🚕 택시·숙소 막차 · 🎥 라이브 번역 · 🆘 긴급 SOS)
-           - ✕ · 「확인」 으로 닫으면 jb271_asst_manual_done = '1'
-     ================================================================ */
+  /* ================================================================ */
   var V271_TR_KEY = 'jb271_tr_manual_done';
   var V271_AS_KEY = 'jb271_asst_manual_done';
   var v271AsWait = 0;   /* 0 없음 · 1 #v265First 닫기 기다림 · 2 API 연결 창 닫기 기다림 */
@@ -64196,17 +64151,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 
   try{ if(typeof window !== 'undefined') window.jb269 = { render:v269Render, load:v269Load, save:v269Save, toggle:v269Toggle, remove:v269Remove, pickerOpen:v269PickerOpen, pickerClose:v269PickerClose, items:function(){ return V269_ITEMS.map(function(t){ return t.id; }); }, def:V269_DEF.slice(), max:V269_MAX, key:V269_KEY }; }catch(eJW269){}
 
-  /* ================================================================
-     v285 🧳 비서 모드 무료 ON/OFF 스위치 + 3단 순환 스와이프 모드 연동
-          🍽️ 맛집 후기 게시판 (q_reviews)
-            · 자동 지역 필터 우선순위: ① 현재 GPS 위치 도시/근처 → ② 등록된 항공권·여행지 도착 도시 → ③ 전체 최신순
-            · 상단 도시 칩 바로 직접 전환 · 가게명 · 도시/지역 · 별점 1~5 · 한줄 태그(#혼밥 #가성비 #한국어메뉴 #카드가능 #웨이팅)
-            · 짧은 후기 · 구글맵 링크 · 👍 도움됐어요 · 압축 사진 1장(Canvas 가로 최대 800px · JPEG · ~150KB 이하)
-            · 워커 https://june-bee-ai.junseongwon544.workers.dev/community/reviews (X-JB-App-Token 헤더 포함)
-            · 워커 미배포/오류 시 로컬 저장 미리보기 모드(jb285_food_reviews_v1)로 매끄럽게 폴백 · 사진은 로컬 data URL ·
-              저장 공간이 부족하면 사진만 빼고 저장 + 안내(v285FoodPhotoLocalWarn)
-            · v282 반투명 유리 테마(--v282-glass-*) · 다크 모드 스타일 유지
-       ================================================================ */
+  /* ================================================================ */
   var V285_FOOD_API = 'v285';
   var V285_FOOD_URL = 'https://june-bee-ai.junseongwon544.workers.dev/community/reviews';
   var V285_FOOD_LOCAL_KEY = 'jb285_food_reviews_v1';
@@ -65253,15 +65198,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   })();
   /* ==== /v287 ==== */
 
-  /* ==== v289 🧳 비서 모드 ON 부팅 첫 화면 고정 ====
-     제보(원준성 님 v287 실기기): "비서 모드 ON 상태에서도 번역기가 맨 첫 화면에 나와"
-       · 원인 ①: 비서 모드 저장값(jb175_home_mode_v1)이 WebView localStorage 에만 있어, 앱을 업데이트하면(localStorage 초기화)
-         기기 SharedPreferences 에서 되살아나지 않았다 → JB_PREF_KEYS 에 넣고 v175HomeModeSetRaw 가 aiPrefNative 로 미러
-       · 원인 ②: 부팅 첫 화면은 v175Wire 의 setTimeout(v175Boot, 0) 한 곳에만 기대었고, 무거운 스크립트 뒤에야 도는 그 타이머가
-         스플래시 1.2초 타이머보다 늦거나 실패하면 번역기 화면(·번역기 설명서)이 먼저 드러났다
-         · v180EnsureAssistantHome 은 스플래시를 눌러 넘기면(v180Touched) 또는 3초가 지나면 포기했다
-       → 스플래시가 사라지는 순간(jbSplashHide)과 스크립트 끝(v289Wire)에서, 그리고 잠시 뒤 몇 번 더 비서를 첫 화면으로 확인한다.
-         사용자가 비서를 직접 닫았거나(closeAiModal) 스플래시 뒤 화면을 만졌으면 되돌리지 않는다. */
+  /* ==== v289 🧳 비서 모드 ON 부팅 첫 화면 고정 ==== */
   var v289SplashGone = false, v289TouchedAfterSplash = false, v289Closed = false, v289GoneAt = 0;
   function v289MarkAssistantClosed(where){ v289Closed = true; return true; }
   function v289MarkAssistantOpened(where){ v289Closed = false; return true; }

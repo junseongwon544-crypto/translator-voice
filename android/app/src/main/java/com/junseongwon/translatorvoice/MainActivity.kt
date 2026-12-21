@@ -4381,7 +4381,8 @@ class MainActivity : Activity() {
         /** 한 언어의 기기 안 번역 언어팩(약 30MB)을 받는다. 끝나면 'model' 이벤트로 알린다. */
         @JavascriptInterface
         fun downloadModel(langCode: String) {
-            val code = TranslateLanguage.fromLanguageTag(langCode)
+            // v301: zh-CN·zh-TW → zh 정규화 (ML Kit 에는 zh 만 있다)
+            val code = mlkitLangCode(langCode)
             if (code == null) {
                 emit("model", "state" to "failed", "lang" to langCode, "message" to "unsupported")
                 return
@@ -4414,8 +4415,14 @@ class MainActivity : Activity() {
                         "error" to err
                     )
                 }
+                // v301: ML Kit 모델 코드로 정규화 — zh-CN/zh-TW → zh · 미지원 언어는 "unsupported"
+                val modelCode = mlkitLangCode(lang)
+                if (modelCode == null) {
+                    reply("unsupported")
+                    return@post
+                }
                 try {
-                    val model = TranslateRemoteModel.Builder(lang).build()
+                    val model = TranslateRemoteModel.Builder(modelCode).build()
                     RemoteModelManager.getInstance().isModelDownloaded(model)
                         .addOnSuccessListener { ok -> reply(if (ok) "ready" else "missing") }
                         .addOnFailureListener { e -> reply("unknown", e.message ?: "failed") }
@@ -4455,8 +4462,8 @@ class MainActivity : Activity() {
         /** 지금 번역 방향에 필요한 언어팩 두 개를 미리 받아 둔다 (이미 받았으면 조용히 넘어간다). */
         @JavascriptInterface
         fun prepareModel(from: String, to: String) {
-            val src = TranslateLanguage.fromLanguageTag(from)
-            val tgt = TranslateLanguage.fromLanguageTag(to)
+            val src = mlkitLangCode(from)
+            val tgt = mlkitLangCode(to)
             ui.post {
                 if (src != null) ensurePack(src, false)
                 if (tgt != null && tgt != src) ensurePack(tgt, false)
@@ -4494,8 +4501,8 @@ class MainActivity : Activity() {
         /** 기기 안 번역. 성공하면 tr{reqId,text}, 실패하면 tr{reqId,error} 를 page 로 보낸다. */
         @JavascriptInterface
         fun translate(text: String, from: String, to: String, reqId: String) {
-            val src = TranslateLanguage.fromLanguageTag(from)
-            val tgt = TranslateLanguage.fromLanguageTag(to)
+            val src = mlkitLangCode(from)
+            val tgt = mlkitLangCode(to)
             if (src == null || tgt == null) {
                 emit("tr", "reqId" to reqId, "error" to "unsupported")
                 return
@@ -5657,6 +5664,22 @@ class MainActivity : Activity() {
     // =====================================================================
     //  기기 안 번역 (ML Kit)
     // =====================================================================
+
+    /**
+     * v301: ML Kit TranslateLanguage 는 'zh' 만 지원하고 zh-CN·zh-TW 가 없다.
+     *   앱 언어 목록(mm)은 중국어를 zh-CN·zh-TW 로 넘기므로 zh · zh-* (대소문자·_ 포함) 를 모두 'zh' 로 정규화한다.
+     *   번체(zh-TW)는 ML Kit 에 별도 번체 모델이 없어 간체(zh) 모델로 처리한다.
+     *   그 밖의 태그는 ML Kit 의 기존 별칭 처리(iw→he · in→id · nb→no)를 그대로 쓰도록 fromLanguageTag 에 맡긴다.
+     *   미지원 언어(km·lo·mn·my 등 34개)는 null 을 돌려준다.
+     *   적용: downloadModel · checkPackStatus · prepareModel · translate(translateText) 전부.
+     */
+    private fun mlkitLangCode(tag: String?): String? {
+        val raw = (tag ?: "").trim().replace('_', '-')
+        if (raw.isEmpty()) return null
+        val low = raw.lowercase(Locale.ROOT)
+        if (low == "zh" || low.startsWith("zh-")) return TranslateLanguage.CHINESE
+        return TranslateLanguage.fromLanguageTag(raw)
+    }
 
     private fun translatorFor(src: String, tgt: String): Translator {
         val key = "$src->$tgt"
