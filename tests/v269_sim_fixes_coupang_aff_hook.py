@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v269 검사 — 🛠️ June bee v269 (1.0.88) v264 모바일 시뮬레이션 발견 수정 · 라이브 쇼핑 쿠팡 파트너스 변환 훅 · 영수증 스와이프 확정안
+"""v269 검사 — 🛠️ June bee v269 (1.0.89) v264 모바일 시뮬레이션 발견 수정 · 라이브 쇼핑 쿠팡 파트너스 변환 훅 · 영수증 스와이프 확정안
 
- ① 버전 269 / 1.0.88 (9군데) · 공지 v269 카드 7개 국어 맨 위 · v268/v267 유지 · v264 카드 「일부 기능 정비 중」 · esprima · assets 일치
+ ① 버전 269 / 1.0.89 (9군데) · 공지 v269 카드 7개 국어 맨 위 · v268/v267 유지 · v264 카드 「일부 기능 정비 중」 · esprima · assets 일치
  ② 🍽️ 메뉴주문 위 AI 안내 배너(#aiGlassBanner) 겹침 — body.menuFullOpen 일 때 배너 숨김
      (원준성 님 지시: 메뉴주문의 첫 화면 닫기 버튼 #menuFullTopClose 숨김·스와이프 닫기는 그대로 유지)
  ③ 🆘 sosOpen — 열 때마다 #sosScroll.scrollTop = 0 (맨 위 빠른 버튼 4개가 가려지지 않게)
@@ -121,16 +121,16 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 288', vc is not None and int(vc.group(1)) == 288, vc.group(1) if vc else '')
-check('gradle versionName 1.0.88', vn is not None and vn.group(1) == '1.0.88', vn.group(1) if vn else '')
-check('푸터 1.0.88', '<div class="footver">June bee Version 1.0.88</div>' in html)
-check('여행비서 버전 표기 1.0.88', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.88<', html) is not None)
-check('appVersion 7개 국어 = 1.0.88 · 1.0.88 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.88'[^}]*es:'June bee Version 1\.0\.88'\}", html) is not None
-      and html.count('1.0.88') == 9, str(html.count('1.0.88')))
-check('1.0.68 잔존 0 · 버전 폴백 1.0.88 · errlog 버전 상수 1.0.88 / 269',
-      html.count('1.0.68') == 0 and "ver = '1.0.' + '88'" in html
-      and "var V265_VERSION = '1.0.' + '88', V265_VERSION_CODE = 288;" in html)
+check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
+check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
+check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
+check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
+check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
+      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('1.0.68 잔존 0 · 버전 폴백 1.0.89 · errlog 버전 상수 1.0.89 / 269',
+      html.count('1.0.68') == 0 and "ver = '1.0.' + '89'" in html
+      and "var V265_VERSION = '1.0.' + '89', V265_VERSION_CODE = 289;" in html)
 
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v269 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -140,7 +140,7 @@ check('v269 공지 한국어 — 메뉴주문 AI 안내 배너 · 빠른 버튼 
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · 7개 국어 모두 (준 님 v268·v267 유지)',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v288 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요' in html
       and 'jb268_notice_sched_v1' in html and 'v266Drop' in html)
 
