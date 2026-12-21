@@ -237,7 +237,8 @@ check('오른쪽→왼쪽 스와이프 — v178SwipeEnd 에서 닫기 전에 win
       and "window.v290SwipeNext(L.id)" in raw_html
       and raw_html.find('window.v290SwipeNext(L.id)') < raw_html.find('v178CloseLayer(L); return (dx < 0)')
       and "v290CloseModal('v215Tool')" in v238 and "v290StepOfModal(id)" in v238
-      and "if(id === 'v215Tool'){ try{ if(window.jb215 && typeof window.jb215.toolCur === 'function' && window.jb215.toolCur() === 'visa') return 5; }" in v238)
+      and "if(id === 'v215Tool'){ try{ if(v290PrepStep === 5 && window.jb215 && typeof window.jb215.toolCur === 'function' && window.jb215.toolCur() === 'visa') return 5; }" in v238
+      and 'window.v290OnToolClosed = function' in v238 and "window.v290OnToolClosed()" in func_src(raw_html, 'v215ToolClose'))
 check('V178_LAYERS 에 #v238PreTripModal 추가 (등록 하위 창·비서 사이 z 순서) · 열기/닫기 open·ticket·hotel·entry·visa 가 단계 설정',
       "id:'v238PreTripModal', close:function(){ try{ if(typeof window.v238PreTripClose === 'function') window.v238PreTripClose(); }catch(e){} }" in raw_html
       and all(('v290PrepStep = %d;' % i) in func_src(v238, n) for i, n in [(1, 'openPassport'), (2, 'openTicket'), (3, 'openHotel'), (4, 'openEntry'), (5, 'openVisa')]))

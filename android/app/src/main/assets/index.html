@@ -45741,6 +45741,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v215ToolCur = '';
     try{ if(document.body && document.body.classList) document.body.classList.remove('v215ToolOpen'); }catch(eBC){}
     try{ if(typeof window.v290SyncVisaBar === 'function') window.v290SyncVisaBar(); }catch(eVB){}
+    try{ if(typeof window.v290OnToolClosed === 'function') window.v290OnToolClosed(); }catch(eVT290){}
     try{ if(typeof window.v238PreTripRefresh === 'function') window.v238PreTripRefresh(); }catch(e238F){}
     return true;
   }

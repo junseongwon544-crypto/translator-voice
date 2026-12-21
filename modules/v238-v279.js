@@ -409,7 +409,7 @@
     if(id === 'vaultModal') return 1;
     if(id === 'stayModal') return (v290PrepStep === 3) ? 3 : 2;
     if(id === 'entryModal') return 4;
-    if(id === 'v215Tool'){ try{ if(window.jb215 && typeof window.jb215.toolCur === 'function' && window.jb215.toolCur() === 'visa') return 5; }catch(e){} return 0; }
+    if(id === 'v215Tool'){ try{ if(v290PrepStep === 5 && window.jb215 && typeof window.jb215.toolCur === 'function' && window.jb215.toolCur() === 'visa') return 5; }catch(e){} return 0; }
     return 0;
   }
   function v290CloseModal(id){
@@ -475,6 +475,12 @@
     var vd = gid('v290VisaDone'); if(vd) vd.textContent = tr('v290Done');
     window.v290SyncVisaBar();
   }
+  /* 도구 창이 닫히면(v215ToolClose) — 비자 5단계 흐름 상태를 풀어 둔다 (도구 메뉴에서 바로 연 비자 창의 스와이프가 [완료] 로 오인되지 않게) */
+  window.v290OnToolClosed = function(){
+    try{ window.v290SyncVisaBar(); }catch(e0){}
+    if(v290PrepStep === 5) v290PrepStep = 0;
+    return true;
+  };
   window.v290SyncVisaBar = function(){
     var bar = gid('v290VisaBar'); if(!bar) return false;
     var m = gid('v215Tool');
