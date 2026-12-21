@@ -8,7 +8,7 @@
   · 버그 수정: 영상 언어(src)를 startYtAudioCapture 로 정확히 전달 · Whisper 빈 값/타임아웃/오류에도 상태 해제
   · v236 추가: 개인 Gemini API 키가 있으면 16kHz mono PCM → WAV base64 → Gemini 2.5 Flash generateContent(inlineData audio/wav)로
     원문 + 핵심 단어 뜻(4~8개) + 전체 번역을 1회 호출로 받고, 키가 없거나 실패하면 오프라인 WhisperEngine 폴백(0원)
-  · versionCode 248 / versionName 1.0.96 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.97 · v236 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v236_yt_study_redesign.py [index.html 경로]
 """
@@ -128,19 +128,19 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 296', vc is not None and int(vc.group(1)) == 296, vc.group(1) if vc else '')
-check('gradle versionName 1.0.96', vn is not None and vn.group(1) == '1.0.96', vn.group(1) if vn else '')
-check('푸터 1.0.96', '<div class="footver">June bee Version 1.0.96</div>' in html)
-check('여행비서 버전 표기 1.0.96', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.96<', html) is not None)
-check('appVersion 7개 국어 = 1.0.96 · 1.0.96 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.96'[^}]*es:'June bee Version 1\.0\.96'\}", html) is not None
-      and html.count('1.0.96') == 9, str(html.count('1.0.96')))
+check('gradle versionCode 297', vc is not None and int(vc.group(1)) == 297, vc.group(1) if vc else '')
+check('gradle versionName 1.0.97', vn is not None and vn.group(1) == '1.0.97', vn.group(1) if vn else '')
+check('푸터 1.0.97', '<div class="footver">June bee Version 1.0.97</div>' in html)
+check('여행비서 버전 표기 1.0.97', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.97<', html) is not None)
+check('appVersion 7개 국어 = 1.0.97 · 1.0.97 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.97'[^}]*es:'June bee Version 1\.0\.97'\}", html) is not None
+      and html.count('1.0.97') == 9, str(html.count('1.0.97')))
 cards = re.findall(r'✨ June bee v236 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v236 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v236 공지가 v235 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v236 ') < html.find('✨ June bee v235 ')
       and html.count('✨ June bee v236 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v296 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 " % lg) in html for lg in LANGS))
 check('v236 공지 한국어 — 유튜브 학습 전면 개편 · 추천 학습 영상 · AI 마이크 · URL · 이어보기 · 번역 중 · 영상 언어 → 번역 언어 · Gemini 2.5 Flash',
       len(cards) == 7 and all(k in cards[0] for k in ['유튜브 학습', '추천 학습 영상', 'AI 마이크', 'URL', '이어보기', '번역 중', '영상 언어', '번역 언어', 'Gemini 2.5 Flash']),
       (cards[0][:80] if cards else ''))

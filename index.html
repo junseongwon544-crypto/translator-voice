@@ -6594,6 +6594,23 @@ window.addEventListener('unhandledrejection', function(e){
   /* v296: 비서 모드 ON — 마지막 번역기 화면 오른쪽의 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail)를 CSS 로도 확실히 숨김 */
   html.jbAsstMode #swipeHintRight, html.jbAsstMode #v224EdgeRail{display:none !important; pointer-events:none !important}
   /* ==== /v294 ==== */
+  /* ==== v297 🧹 설정 정리 · 🎧 핸즈프리 알약 안 일반|주머니 · 🤖 AI 대화 첫 화면 왼쪽 고정 ==== */
+  /* ① 설정창 정리 — 숨긴 호환 버튼이 자리를 차지하지 않게 */
+  #v259AiTrBox[hidden], #v234SetWidget[hidden], #v273SetTaxi[hidden], #v258SetMap[hidden], .v273sqbtn[hidden]{display:none !important}
+  #v273SetQuick{grid-template-columns:repeat(1,minmax(0,1fr))}
+  .v234setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* ② 🎧 핸즈프리 모드 알약 버튼 안 — 둘째 줄에 📱 일반 | 👖 주머니 모드 선택 */
+  .v222mgmtrow #v221EarBtn{flex-wrap:wrap !important;row-gap:4px !important;column-gap:5px !important;padding:5px 6px !important}
+  .v297EarModes{flex:1 0 100%;order:9;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:0;max-width:100%;padding:2px;box-sizing:border-box;border-radius:999px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.28)}
+  .v297EarMode{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:20px;padding:2px 6px;border-radius:999px;font-family:inherit;font-size:10px;font-weight:900;line-height:1.15;letter-spacing:-.2px;white-space:nowrap;cursor:pointer;color:inherit;opacity:.72;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  .v297EarMode.on{background:linear-gradient(135deg,#ffe7a3,#f4c95d);color:#2a1d00;opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+  .v297EarMode:active{filter:brightness(.95)}
+  .v222mgmtrow #v221EarBtn.on .v297EarModes{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
+  .v222mgmtrow #v221EarBtn.on .v297EarMode.on{background:#fff;color:#374151}
+  @media (prefers-reduced-motion:reduce){.v297EarMode{transition:none}}
+  /* ③ 비서 모드 ON 의 여행 비서(#aiModal · z-index 90) 첫 화면 왼쪽에도 › 대화 탭이 보이게 — 다른 창이 열리면 paintSwipeHints 가 hidden 으로 숨긴다 */
+  html.jbAsstMode #swipeHintLeft{z-index:91}
+  /* ==== /v297 ==== */
 </style>
 <!-- v283 📸 여행 사진 일기 손글씨 느낌 웹폰트 (없으면 시스템 필기체로 대체) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6993,7 +7010,7 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- ==== v222 🔊 읽어주기 · 🎧 이어폰 모드 한 줄 배치 — 짧은 라벨 · PRO 배지 · 🎵 BGM · ⚙️ ==== -->
     <div class="dlgrow v222mgmtrow" id="v222ModeRow">
       <button type="button" class="dlg v222read on" id="autoReadBtn" aria-pressed="true" aria-label="읽어주기" title="읽어주기">📣</button>
-      <button type="button" class="dlg v222ear" id="v221EarBtn" aria-pressed="false"><span class="v256EarIn"><span class="v256EarLab" id="v256EarLab">🎧 핸즈프리 모드</span><span class="v256EarState" id="v256EarState"></span><span class="v256EarLive" id="v256EarLive"><i class="v256EarDot" aria-hidden="true"></i><span id="v256EarLiveTx">듣는 중</span><svg class="v263EarSquig" viewBox="0 0 26 10" aria-hidden="true" focusable="false"><path d="M1 6 Q 4 1.2 7 6 T 13 6 T 19 6 T 25 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3.5"/></svg></span></span><span class="v256EarSw" aria-hidden="true"><i></i></span></button>
+      <button type="button" class="dlg v222ear" id="v221EarBtn" aria-pressed="false"><span class="v256EarIn"><span class="v256EarLab" id="v256EarLab">🎧 핸즈프리 모드</span><span class="v256EarState" id="v256EarState"></span><span class="v256EarLive" id="v256EarLive"><i class="v256EarDot" aria-hidden="true"></i><span id="v256EarLiveTx">듣는 중</span><svg class="v263EarSquig" viewBox="0 0 26 10" aria-hidden="true" focusable="false"><path d="M1 6 Q 4 1.2 7 6 T 13 6 T 19 6 T 25 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3.5"/></svg></span></span><span class="v256EarSw" aria-hidden="true"><i></i></span><span class="v297EarModes" id="v297EarModes" role="group" aria-label="듣는 방법"><span class="v297EarMode on" id="v297EarModePhone" role="button" tabindex="0" aria-pressed="true" data-v297-mic="phone">📱 일반</span><span class="v297EarMode" id="v297EarModePocket" role="button" tabindex="0" aria-pressed="false" data-v297-mic="pocket">👖 주머니</span></span></button>
       <button type="button" class="dlg v222gear" id="v221EarSetBtn" aria-label="핸즈프리 모드 설정" title="핸즈프리 모드 설정">⚙️</button>
     </div>
     <div class="offpack" id="offpack" hidden>
@@ -7201,7 +7218,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.96</div>
+    <div class="footver">June bee Version 1.0.97</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -7391,8 +7408,9 @@ window.addEventListener('unhandledrejection', function(e){
     <p id="setLead">말한 그대로가 아니라, 알아들은 대로 다듬어서 번역해요.</p>
     <!-- ==== v273 ⚙️ 설정 맨 위 — 퀵 메뉴(🚕 택시 · 🗺️ 지도 · 🌙 다크) + 「⚙️ 꾹 누르면 메뉴가 있어요」 팁 + ☀️ 밝은 모드 / 🌙 다크 모드 ==== -->
     <div id="v273SetQuick" role="group" aria-label="빠른 메뉴">
-      <button type="button" class="v273sqbtn" id="v273SetTaxi">🚕 택시</button>
-      <button type="button" class="v273sqbtn" id="v258SetMap">🗺️ 지도</button>
+      <!-- v297: 설정창 정리 — 🚕 택시 · 🗺️ 지도 버튼은 설정에서 뺐다 (hidden 호환 유지 · 바깥 ⚙️ 꾹 누르기 부채꼴 퀵 메뉴와 하단 🗺️ 고정 버튼은 그대로) -->
+      <button type="button" class="v273sqbtn" hidden id="v273SetTaxi">🚕 택시</button>
+      <button type="button" class="v273sqbtn" hidden id="v258SetMap">🗺️ 지도</button>
       <button type="button" class="v273sqbtn" id="v258SetTheme">🌙 다크</button>
     </div>
     <p id="v273SetTip">⚙️ 꾹 누르면 메뉴가 있어요</p>
@@ -7409,7 +7427,8 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- ==== v206: ⚙️ 설정 화면 정리 — 마이크 토글 3개(⚡ 무음 고성능 마이크 Deepgram · 🔇 무음 직접 마이크 · 📱 기기 내 음성인식 우선)와 설명을 UI에서 모두 제거. Deepgram 무음 고성능 마이크는 내부적으로 항상 기본 활성화(오프라인/키 없음이면 백그라운드 자동 폴백). 아래 🔗 AI 연결 버튼은 유지 ==== -->
     <button type="button" id="aiConnectRow" title="키 없이 자동 연결로 쓰고 있어요 · 눌러서 내 키 넣기" style="width:100%;margin:0 0 12px;border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:9px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer">🔗 AI 연결 · 자동 연결</button>
     <!-- ==== v259 ✨ AI 고품질 번역 (Gemini) — 구글 번역 결과가 먼저 뜬 뒤 Gemini 2.5 Flash 가 자연스럽게 다듬는다 · 기본 ON(Gemini 키가 있을 때) · localStorage jb259_ai_translate_v1 ('1'/'0') ==== -->
-    <div id="v259AiTrBox" style="margin:0 0 12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 11px;background:var(--bg)">
+    <!-- v297: 설정창 정리 — ✨ AI 고품질 번역 (Gemini) 체크박스 UI 는 설정에서 숨겼다 (hidden 호환 DOM 유지 · 뒤에서는 v259AiRefineOn() 이 Gemini 키가 있으면 자동 ON) -->
+    <div id="v259AiTrBox" hidden style="margin:0 0 12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 11px;background:var(--bg)">
       <label class="v221earchk" for="v259AiTrChk" style="margin:0">
         <input type="checkbox" id="v259AiTrChk">
         <span id="v259AiTrLab">✨ AI 고품질 번역 (Gemini)</span>
@@ -7484,7 +7503,8 @@ window.addEventListener('unhandledrejection', function(e){
         </select>
       </div>
       <div class="v234setgrid">
-        <button type="button" class="v234setbtn3" id="v234SetWidget">📱 홈 화면 위젯</button>
+        <!-- v297: 설정창 정리 — 📱 홈 화면 위젯 항목은 빼서 4칸(2×2: 공지사항 · 사용 설명서 · 언어 바꾸기 · 오프라인 팩)으로 (hidden 호환 DOM 유지 · 헤더 📱 위젯 버튼은 그대로) -->
+        <button type="button" class="v234setbtn3" hidden id="v234SetWidget">📱 홈 화면 위젯</button>
         <button type="button" class="v234setbtn3" id="v234SetNotice">📢 공지사항</button>
         <button type="button" class="v234setbtn3" id="v234SetHelp">📖 사용설명서</button>
         <button type="button" class="v234setbtn3" id="v234SetLangLabel">🌐 언어 바꾸기</button>
@@ -8407,7 +8427,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.96</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.97</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -20816,7 +20836,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '96';
+    if(!ver) ver = '1.0.' + '97';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -23923,6 +23943,18 @@ window.addEventListener('unhandledrejection', function(e){
       return (typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant');
     }catch(e){ return false; }
   }
+  /* v297: 🤖 AI 대화(#swipeHintLeft · › 대화) 첫 화면 왼쪽 고정 — 어느 모드의 첫 화면에서 보이나
+     · 번역기 모드(mode !== 'assistant'): 번역기 첫 화면(모달 없음) 왼쪽에 표시
+     · 비서 모드 ON(mode === 'assistant'): 여행 비서(#aiModal)만 열린 첫 화면 왼쪽에 표시.
+       번역기 화면(모달 없음) 왼쪽은 🌏 커뮤니티 알약 탭 자리라 숨긴다 · 커뮤니티·다른 창 위에서도 숨김 */
+  function v297LeftHintHide(hide){
+    var asst = v292EdgeAsstMode();
+    if(!hide) return asst;                        /* 모달 없음 = 번역기 화면 — 비서 모드 ON 이면 왼쪽 커뮤니티 탭과 겹치므로 숨김 */
+    if(asst){
+      try{ if(typeof aiSwipeOnlyAssistantOpen === 'function' && aiSwipeOnlyAssistantOpen()) return false; }catch(e0){}   /* 여행 비서 첫 화면만 열림 */
+    }
+    return true;
+  }
   // 지금 상태를 반영한다 — 숨겼으면 true
   function paintSwipeHints(){
     if(_v292Painting) return swipeHintsHidden();
@@ -23930,7 +23962,8 @@ window.addEventListener('unhandledrejection', function(e){
     var hide = swipeHintsHidden();
     try{
       setSwipeHintHidden(swipeHintEl('transit'), hide);
-      setSwipeHintHidden(swipeHintEl('left'), hide);
+      /* v297: › 대화(#swipeHintLeft) — 모드별 첫 화면 왼쪽에만 (비서 모드 ON 의 번역기 화면은 🌏 커뮤니티 탭 자리라 숨김 · 여행 비서 첫 화면에서는 표시) */
+      setSwipeHintHidden(swipeHintEl('left'), v297LeftHintHide(hide));
       /* v292: #swipeHintRight(비서 탭)는 v291SyncEdgeTabs 가 비서 모드까지 반영해 최종값을 한 번에 쓴다.
          여기서 hide 만 쓰면 비서 모드 ON 일 때 false→true 왕복이 생겨 MutationObserver 가
          매 마이크로태스크마다 paintSwipeHints 를 다시 불러 100% CPU 무한 루프(앱 정지)가 났다. */
@@ -39618,6 +39651,8 @@ window.addEventListener('unhandledrejection', function(e){
       if(cur !== 'translator' && !silent){ try{ toast(v175T('v175HomeSavedTr', '시작 화면을 번역기로 바꿨어요')); }catch(e2){} }
     }
     try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(e3){}
+    /* v297: 모드가 바뀌면 › 대화 왼쪽 탭(#swipeHintLeft) 도 모드별 첫 화면 규칙으로 다시 칠한다 */
+    try{ if(typeof paintSwipeHints === 'function') paintSwipeHints(); }catch(e297p){}
     return true;
   }
   function v175Boot(){
@@ -51988,8 +52023,68 @@ try{ v206ApplyLang(); }catch(e206L){}
     v221SetTx('v256MicPhoneSub', v215T('v256MicPhoneSub'));
     v221SetTx('v256MicPocketLab', v215T('v256MicPocket'));
     v221SetTx('v256MicPocketSub', v215T('v256MicPocketSub'));
+    /* v297: 바깥 🎧 핸즈프리 알약 버튼 안 📱 일반 | 👖 주머니 모드 표시도 양방향 동기화 */
+    try{ if(typeof v297PaintEarMode === 'function') v297PaintEarMode(); }catch(eV297m){}
     return pocket ? 'pocket' : 'phone';
   }
+  /* ==== v297 🎧 핸즈프리 알약 안 일반 | 주머니 모드 통합 — 기본 일반 · 원터치 전환 · ⚙️ 설정 카드와 양방향 동기화 ==== */
+  function v297PaintEarMode(){
+    var pocket = false;
+    try{ pocket = !!v239BtMicOn(); }catch(e0){ pocket = false; }
+    var ph = v215El('v297EarModePhone'), pk = v215El('v297EarModePocket'), box = v215El('v297EarModes');
+    var tph = v215T('v297EarModePhone'), tpk = v215T('v297EarModePocket'), aria = v215T('v297EarModeAria');
+    if(box){ try{ box.setAttribute('aria-label', aria); box.title = aria; }catch(e1){} }
+    if(ph){
+      try{ ph.textContent = tph; }catch(e2){}
+      try{ if(ph.classList){ if(pocket) ph.classList.remove('on'); else ph.classList.add('on'); } }catch(e3){}
+      try{ ph.setAttribute('aria-pressed', pocket ? 'false' : 'true'); ph.setAttribute('aria-label', tph); ph.title = tph; }catch(e4){}
+    }
+    if(pk){
+      try{ pk.textContent = tpk; }catch(e5){}
+      try{ if(pk.classList){ if(pocket) pk.classList.add('on'); else pk.classList.remove('on'); } }catch(e6){}
+      try{ pk.setAttribute('aria-pressed', pocket ? 'true' : 'false'); pk.setAttribute('aria-label', tpk); pk.title = tpk; }catch(e7){}
+    }
+    return pocket ? 'pocket' : 'phone';
+  }
+  function v297SetEarMode(mode){
+    var want = (String(mode) === 'pocket') ? 'pocket' : 'phone';
+    var cur = 'phone';
+    try{ cur = (typeof v256MicMode === 'function') ? v256MicMode() : (v239BtMicOn() ? 'pocket' : 'phone'); }catch(e0){ cur = 'phone'; }
+    if(cur === want){ try{ v297PaintEarMode(); }catch(e1){} return want; }
+    try{ if(typeof v256SetMicMode === 'function') v256SetMicMode(want); else if(typeof v239SetBtMic === 'function') v239SetBtMic(want === 'pocket'); }catch(e2){}
+    try{ v297PaintEarMode(); }catch(e3){}
+    return want;
+  }
+  function v297EarModeFromEvent(ev){
+    var t = ev && ev.target, d = 0;
+    while(t && d < 4){
+      try{ if(t.getAttribute){ var v = t.getAttribute('data-v297-mic'); if(v === 'phone' || v === 'pocket') return v; } }catch(e0){}
+      t = t.parentNode; d++;
+    }
+    return '';
+  }
+  (function v297EarModeWire(){
+    var box = v215El('v297EarModes');
+    if(!box || !box.addEventListener) return;
+    box.addEventListener('click', function(ev){
+      var m = v297EarModeFromEvent(ev);
+      if(!m) return;
+      try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e0){}
+      try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e1){}
+      v297SetEarMode(m);
+    });
+    box.addEventListener('keydown', function(ev){
+      var k = ev && (ev.key || ev.keyCode);
+      if(!(k === 'Enter' || k === ' ' || k === 'Spacebar' || k === 13 || k === 32)) return;
+      var m = v297EarModeFromEvent(ev);
+      if(!m) return;
+      try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e2){}
+      try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e3){}
+      v297SetEarMode(m);
+    });
+  })();
+  try{ if(typeof window !== 'undefined'){ window.jb297 = { paintEarMode:v297PaintEarMode, setEarMode:v297SetEarMode, earModeFromEvent:v297EarModeFromEvent, leftHintHide:v297LeftHintHide }; window.v297PaintEarMode = v297PaintEarMode; window.v297LeftHintHide = v297LeftHintHide; } }catch(eW297){}
+  /* ==== /v297 ==== */
   function v239PaintBtMic(){ return v256PaintMicMode(); }
   function v239SetBtMic(on){
     on = !!on;
@@ -59260,7 +59355,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '96', V265_VERSION_CODE = 296;
+  var V265_VERSION = '1.0.' + '97', V265_VERSION_CODE = 297;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
