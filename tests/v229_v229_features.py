@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.94 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.95 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -108,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 294', vc is not None and int(vc.group(1)) == 294, vc.group(1) if vc else '')
-check('gradle versionName 1.0.94', vn is not None and vn.group(1) == '1.0.94', vn.group(1) if vn else '')
-check('푸터 1.0.94', '<div class="footver">June bee Version 1.0.94</div>' in html)
-check('여행비서 버전 표기 1.0.94', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.94<', html) is not None)
-check('appVersion 7개 국어 = 1.0.94 · 1.0.94 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.94'[^}]*es:'June bee Version 1\.0\.94'\}", html) is not None
-      and html.count('1.0.94') == 9, str(html.count('1.0.94')))
+check('gradle versionCode 295', vc is not None and int(vc.group(1)) == 295, vc.group(1) if vc else '')
+check('gradle versionName 1.0.95', vn is not None and vn.group(1) == '1.0.95', vn.group(1) if vn else '')
+check('푸터 1.0.95', '<div class="footver">June bee Version 1.0.95</div>' in html)
+check('여행비서 버전 표기 1.0.95', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.95<', html) is not None)
+check('appVersion 7개 국어 = 1.0.95 · 1.0.95 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.95'[^}]*es:'June bee Version 1\.0\.95'\}", html) is not None
+      and html.count('1.0.95') == 9, str(html.count('1.0.95')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

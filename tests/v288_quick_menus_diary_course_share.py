@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v288 검사 — June bee v288 (1.0.94) 🚀 구현 4건 + ⚡ 전환 랙 완화
+"""v288 검사 — June bee v288 (1.0.95) 🚀 구현 4건 + ⚡ 전환 랙 완화
 
-  ① 버전 288 / 1.0.94 · 최상단 v290 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 288 / 1.0.95 · 최상단 v290 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧰 전체 도구 · 📸 여행 일기 꾹 누르기 부채꼴 퀵 메뉴 (각 2개 · 7개 국어 · v245 격자 꺼내기와 충돌 없음)
   ③ 📔 일기·코스 공유 — 📖 책자 공유 개편 · 📤 AI 코스 업로드 → isAiCourse:true · 🤖 AI 코스 배지 · 📥 내 코스에 담기 · 일반 일기 직접 작성
   ④ 커뮤니티 하루 글 제한 — 여행자 보드·Q&A 3개 · 동행·번개 2개 (7개 국어 문구)
@@ -72,15 +72,15 @@ def i18n_row(key, src=None):
     return dict(re.findall(r"(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", m.group(1)))
 
 
-print('[① 버전 288 / 1.0.94 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 288 / 1.0.95 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 294 · versionName 1.0.94',
-      vc is not None and int(vc.group(1)) == 294 and vn is not None and vn.group(1) == '1.0.94')
-check('1.0.94 정확히 9군데 · 1.0.87 잔존 0 · 폴백/상수 288',
-      html.count('1.0.94') == 9 and html.count('1.0.87') == 0
-      and "ver = '1.0.' + '94'" in html and "var V265_VERSION = '1.0.' + '94', V265_VERSION_CODE = 294;" in html,
-      str(html.count('1.0.94')))
+check('gradle versionCode 295 · versionName 1.0.95',
+      vc is not None and int(vc.group(1)) == 295 and vn is not None and vn.group(1) == '1.0.95')
+check('1.0.95 정확히 9군데 · 1.0.87 잔존 0 · 폴백/상수 288',
+      html.count('1.0.95') == 9 and html.count('1.0.87') == 0
+      and "ver = '1.0.' + '95'" in html and "var V265_VERSION = '1.0.' + '95', V265_VERSION_CODE = 295;" in html,
+      str(html.count('1.0.95')))
 cards = re.findall(r'✨ June bee v288 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v288 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵심어 모두',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -88,9 +88,9 @@ check('v288 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
                                       'AI 여행 코스', '커뮤니티에 업로드', '후기', '내 코스에 담기', '일반 여행 일기', '🤖 AI 코스', '하루 3개', '하루 2개']),
       str(len(cards)))
 check('v290 카드가 각 언어 noticeBody 맨 위 (그 아래 v288·v287·v286 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v294 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v294 업데이트" in html
-      and html.find('✨ June bee v294 ') < html.find('✨ June bee v288 ') < html.find('✨ June bee v287 ') < html.find('✨ June bee v286 '))
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v295 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v295 업데이트" in html
+      and html.find('✨ June bee v295 ') < html.find('✨ June bee v288 ') < html.find('✨ June bee v287 ') < html.find('✨ June bee v286 '))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):

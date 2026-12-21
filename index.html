@@ -7175,7 +7175,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.94</div>
+    <div class="footver">June bee Version 1.0.95</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8381,7 +8381,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.94</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.95</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -11400,6 +11400,8 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return s;
   }
+  /* v295: v160ApplyExtraUi() 가 마지막으로 적용한 화면 언어 — openAiModal 전환 때 같은 언어면 통째로 다시 칠하지 않는다 */
+  var _v295ExtraUiLang = '';
   function v160ApplyExtraUi(){
     try{ if(typeof v215ApplyLang === 'function') v215ApplyLang(); }catch(e215L){}
     function el(id){ try{ return (typeof $ === 'function') ? $(id) : null; }catch(e){ return null; } }
@@ -11430,8 +11432,16 @@ window.addEventListener('unhandledrejection', function(e){
     tip('topNoticeBtn', 'noticeAria');
     txt('topNoticeBtn', 'noticeBtn');
     txt('noticeTitle', 'noticeTitle');
-    html('noticeBody', 'noticeBody');
+    /* v295: #noticeModal 이 숨겨져 있고 이미 이 화면 언어로 그려 둔 공지면 669KB 공지 HTML 재파싱을 건너뛴다
+       (공지를 열 때 noticeOpen → v267NoticeApply 가 다시 그리고, 언어가 바뀐 첫 적용은 marker 가 달라 그대로 칠한다) */
+    var _v295nM = el('noticeModal'), _v295nB = el('noticeBody'), _v295nL = v160UiLang(), _v295nHave = false;
+    try{ _v295nHave = !!(typeof window !== 'undefined' && window.V160_T && window.V160_T.noticeBody); }catch(e295nh){}
+    var _v295nSkip = !!(_v295nM && _v295nM.hidden && _v295nB && _v295nHave
+                        && typeof _v295nB.getAttribute === 'function' && _v295nB.getAttribute('data-v295-lang') === _v295nL);
+    if(!_v295nSkip){ html('noticeBody', 'noticeBody');
     try{ if(typeof window.jbNoticeApply === 'function') window.jbNoticeApply(); }catch(eN267L){}
+      try{ if(_v295nHave && _v295nB && typeof _v295nB.setAttribute === 'function') _v295nB.setAttribute('data-v295-lang', _v295nL); }catch(e295ns){}
+    }
     txt('noticeCloseBtn', 'noticeClose');
     txt('mapDistHead', 'mapDistHead');
     txt('camHandle', 'camHandle');
@@ -11891,6 +11901,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(typeof fn === 'function') fn();
       }catch(e){}
     }
+    /* v295: 이 화면 언어로 전부 칠했다고 기록 (언어를 바꾸면 applyUiLang 이 직접 불러 새 언어로 갱신된다) */
+    try{ _v295ExtraUiLang = v160UiLang(); }catch(e295m){}
     return true;
   }
   try{ if(typeof window !== 'undefined'){ window.v160T = v160T; window.v160F = v160F; window.v160ApplyExtraUi = v160ApplyExtraUi; window.V160_T = V160_T; } }catch(e){}
@@ -20749,7 +20761,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '94';
+    if(!ver) ver = '1.0.' + '95';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -22836,7 +22848,16 @@ window.addEventListener('unhandledrejection', function(e){
          · 예전에는 AI 답변 언어가 ko 이면 日本語 화면에서도 여기서 한국어를 다시 칠했다
          · 이제는 v160ApplyExtraUi 가 화면 언어로 칠하고, 여기서는 그걸 다시 부르기만 한다
          · 답변 언어에 따라 달라지는 것은 기다리는 동안의 안내(thinking)뿐이고 그건 askAi 가 고른다 */
-    if(typeof v160ApplyExtraUi === 'function'){ try{ v160ApplyExtraUi(); }catch(e){} }
+    /* v295: openAiModal 이 화면을 열 때마다 applyAiLangUi(uiLang) → 여기로 들어와 숨은 모달·669KB 공지까지 전부 다시 칠하던
+       v160ApplyExtraUi() 가 전환 8.1초의 거의 전부(lang 7.5~8.1초)를 먹었다. 이미 같은 화면 언어로 다 칠해 둔 상태면
+       다시 부르지 않고 키·제공자 줄(syncAiProviderUi)만 맞춘다. 언어가 바뀌면 applyUiLang → v160ApplyExtraUi 가 직접
+       다시 칠하며 _v295ExtraUiLang 을 새 언어로 올린다. */
+    var _v295cur = (typeof v160UiLang === 'function') ? v160UiLang()
+                 : ((typeof uiLang === 'string' && uiLang) ? uiLang : 'ko');
+    var _v295done = (typeof _v295ExtraUiLang === 'string') ? _v295ExtraUiLang : '';
+    if(typeof v160ApplyExtraUi === 'function' && _v295done !== _v295cur){
+      try{ v160ApplyExtraUi(); }catch(e){}
+    }
     if(typeof syncAiProviderUi === 'function'){ try{ syncAiProviderUi(); }catch(e2){} }
     return true;
   }
@@ -33053,6 +33074,8 @@ window.addEventListener('unhandledrejection', function(e){
     var parts = raw.match(/<div class="ncard">[\s\S]*?<\/div>/g) || [];
     if(parts.length <= v267NoticeShow){
       if(b.innerHTML !== raw) b.innerHTML = raw;
+      /* v295: 이 화면 언어로 그렸다고 표시 (숨은 동안 같은 언어 재파싱을 건너뛰는 표식) */
+      try{ if(typeof b.setAttribute === 'function' && typeof v160UiLang === 'function') b.setAttribute('data-v295-lang', v160UiLang()); }catch(e295n1){}
       return false;
     }
     var head = parts.slice(0, v267NoticeShow).join('');
@@ -33061,6 +33084,8 @@ window.addEventListener('unhandledrejection', function(e){
     b.innerHTML = head
       + '<button type="button" id="noticeMoreBtn" class="noticeMoreBtn" aria-expanded="' + (v267NoticeOldOpen ? 'true' : 'false') + '">' + lab + '</button>'
       + '<div id="noticeOldWrap" class="noticeOldWrap"' + (v267NoticeOldOpen ? '' : ' hidden') + '>' + tail + '</div>';
+    /* v295: 이 화면 언어로 그렸다고 표시 (숨은 동안 같은 언어 재파싱을 건너뛰는 표식) */
+    try{ if(typeof b.setAttribute === 'function' && typeof v160UiLang === 'function') b.setAttribute('data-v295-lang', v160UiLang()); }catch(e295n2){}
     var btn = v168El('noticeMoreBtn');
     if(btn && btn.addEventListener) btn.addEventListener('click', function(){ v267NoticeOldOpen = !v267NoticeOldOpen; v267NoticeApply(); return false; });
     return true;
@@ -59130,7 +59155,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '94', V265_VERSION_CODE = 294;
+  var V265_VERSION = '1.0.' + '95', V265_VERSION_CODE = 295;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {

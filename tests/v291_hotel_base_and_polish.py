@@ -92,16 +92,16 @@ def var_line(name):
     return m.group(0) if m else ''
 
 
-print('[① 버전 292 / 1.0.94 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.95 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 294 · versionName 1.0.94',
-      vc is not None and int(vc.group(1)) == 294 and vn is not None and vn.group(1) == '1.0.94')
-check('1.0.94 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.94') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '94'" in html
-      and "var V265_VERSION = '1.0.' + '94', V265_VERSION_CODE = 294;" in html
-      and "June bee Version 1.0.94" in html, str(html.count('1.0.94')))
+check('gradle versionCode 295 · versionName 1.0.95',
+      vc is not None and int(vc.group(1)) == 295 and vn is not None and vn.group(1) == '1.0.95')
+check('1.0.95 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.95') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '95'" in html
+      and "var V265_VERSION = '1.0.' + '95', V265_VERSION_CODE = 295;" in html
+      and "June bee Version 1.0.95" in html, str(html.count('1.0.95')))
 cards = re.findall(r'✨ June bee v291 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['퀵 메뉴', '배터리 제한 없음', '일직선', '알약 탭', '붙여넣기', '정오', '오늘의 숙소 기준', '3장', '90%']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -110,7 +110,7 @@ check('v291 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v291 카드가 각 언어 noticeBody 안에 유지 (v292 아래 · v290·v289·v288 위)',
       all(("✨ June bee v291 " in html) for lg in LANGS)
-      and html.find('✨ June bee v294 ') < html.find('✨ June bee v292 ') < html.find('✨ June bee v291 ') < html.find('✨ June bee v290 ') < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 '))
+      and html.find('✨ June bee v295 ') < html.find('✨ June bee v292 ') < html.find('✨ June bee v291 ') < html.find('✨ June bee v290 ') < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''
 for b in blocks:
