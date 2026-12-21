@@ -6418,6 +6418,62 @@ window.addEventListener('unhandledrejection', function(e){
   #v238PreTripModal .p168scroll{padding-bottom:calc(168px + env(safe-area-inset-bottom)) !important}
   #v238PreTripModal .v238step:last-child{margin-bottom:34px}
   /* ==== /v290 ==== */
+  /* ==== v291 🧳 오늘의 숙소 기준 · 엣지 알약 탭 통일 · AI 키 붙여넣기 배치 · 배터리 안내창 ==== */
+  .v283commtab.left{right:auto;left:0;padding:12px 4px 12px 2px;border-right:0;border-left:1.5px solid rgba(124,58,237,.45);border-radius:0 14px 14px 0;box-shadow:3px 3px 8px rgba(76,29,149,.18)}
+  html[data-theme="dark"] .v283commtab.left{border-left-color:rgba(196,181,253,.55);box-shadow:3px 3px 8px rgba(0,0,0,.35)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v283commtab.left{border-left-color:rgba(196,181,253,.55)}}
+  .v283commtab.triptab{background:linear-gradient(180deg,rgba(255,247,237,.96),rgba(254,215,170,.96));border-color:rgba(234,88,12,.45);color:#9a3412}
+  .v283commtab.triptab .v283commtabLab{color:#9a3412}
+  html[data-theme="dark"] .v283commtab.triptab{background:linear-gradient(180deg,rgba(124,45,18,.96),rgba(67,20,7,.96));border-color:rgba(253,186,116,.55)}
+  html[data-theme="dark"] .v283commtab.triptab .v283commtabLab{color:#fed7aa}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v283commtab.triptab{background:linear-gradient(180deg,rgba(124,45,18,.96),rgba(67,20,7,.96));border-color:rgba(253,186,116,.55)}}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v283commtab.triptab .v283commtabLab{color:#fed7aa}}
+  .v283commtab.trcomm{background:linear-gradient(180deg,rgba(240,253,244,.96),rgba(187,247,208,.96));border-color:rgba(22,163,74,.45);color:#166534}
+  .v283commtab.trcomm .v283commtabLab{color:#166534}
+  html[data-theme="dark"] .v283commtab.trcomm{background:linear-gradient(180deg,rgba(6,78,59,.96),rgba(20,83,45,.96));border-color:rgba(134,239,172,.5)}
+  html[data-theme="dark"] .v283commtab.trcomm .v283commtabLab{color:#bbf7d0}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v283commtab.trcomm{background:linear-gradient(180deg,rgba(6,78,59,.96),rgba(20,83,45,.96));border-color:rgba(134,239,172,.5)}}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v283commtab.trcomm .v283commtabLab{color:#bbf7d0}}
+  /* 번역기 왼쪽 주황색 AI 대화 버튼 — #v283CommTab 과 같은 둥근 알약 탭 모양으로 통일 (누르기 전용) */
+  #swipeHintLeft{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;left:0;right:auto;width:auto;min-width:24px;height:auto;min-height:0;top:50%;padding:12px 4px 12px 2px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.55);border-left:0;border-radius:0 14px 14px 0;background:linear-gradient(160deg,#FF9558,#FF7B32);box-shadow:2px 3px 8px rgba(232,98,42,.28);opacity:.92}
+  #swipeHintLeft .shcircle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  #swipeHintLeft .sharrow{display:inline-block;transform:none;font-size:15px;line-height:1;color:#fff}
+  #swipeHintLeft .shlabel{display:block;writing-mode:vertical-rl;text-orientation:upright;font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1.05;color:#fff;white-space:nowrap}
+  html[data-theme="dark"] #swipeHintLeft{background:linear-gradient(160deg,#f97316,#ea580c);border-color:rgba(255,255,255,.35)}
+  /* 오른쪽 비서 슬라이더(#swipeHintRight)도 같은 둥근 알약 탭 모양으로 통일 */
+  #swipeHintRight{height:96px !important;min-height:96px;width:auto;min-width:24px;padding:12px 2px 12px 4px;box-sizing:border-box;border-radius:14px 0 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  #swipeHintRight .v178alabel{writing-mode:vertical-rl;text-orientation:upright;font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1.05}
+  /* 기준 토글 (🏨 오늘의 숙소 / 📍 내 현재 위치) */
+  .v291srcbar{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
+  .v291srcbtn{flex:1 1 0;min-width:0;min-height:34px;padding:6px 8px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v291srcbtn.on{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+  .v291srcbtn[disabled]{opacity:.45;cursor:default}
+  #v291CommBaseBar{display:flex;flex-direction:column;gap:6px;max-width:440px;width:100%;margin:2px auto 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-sizing:border-box}
+  #v291CommBaseBar[hidden]{display:none!important}
+  .v291commbarTx{font-size:11.5px;font-weight:900;color:var(--accent-ink);line-height:1.35;text-align:center;word-break:keep-all}
+  .v291commbarBtns{display:flex;gap:6px}
+  #v291FoodSrc{margin:0 0 6px}
+  #v291PlacesSrc{margin:0 0 8px}
+  /* 2. 붙여넣기 — 입력칸 한 줄 전체 너비 + 아래 [📋 붙여넣기] [확인] 반반 */
+  #aiKeyRow.v291keyrow{display:block;padding-top:0;border-top:0;margin-bottom:6px}
+  #aiKeyRow.v291keyrow input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;outline:none}
+  #v291KeyBtns{display:flex;gap:8px;align-items:stretch;margin:0 0 2px}
+  #v291KeyBtns button{flex:1 1 50%;min-width:0;min-height:44px;margin:0;padding:9px 8px;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #v291KeyBtns #v286KeyPaste{width:auto;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink)}
+  #v291KeyBtns #aiKeySave{border:0;background:var(--accent);color:#fff}
+  #v291KeyBtns[hidden]{display:none!important}
+  /* v291 🔋 핸즈프리 ON — 배터리 제한 없음 안내창 */
+  #v291BattNotice{position:fixed;inset:0;z-index:1700;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,22,.45);box-sizing:border-box}
+  #v291BattNotice[hidden]{display:none!important}
+  #v291BattNoticeCard{width:min(420px,100%);padding:18px 16px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);box-shadow:0 18px 50px rgba(15,23,42,.3);box-sizing:border-box;text-align:center}
+  #v291BattNoticeIcon{font-size:34px;line-height:1;margin-bottom:6px}
+  #v291BattNoticeTitle{margin:0 0 8px;font-size:16px;font-weight:900;color:var(--ink);line-height:1.3;word-break:keep-all}
+  #v291BattNoticeMsg{margin:0 0 14px;font-size:13px;font-weight:800;color:var(--ink);line-height:1.5;word-break:keep-all}
+  #v291BattNoticeBtns{display:flex;gap:8px}
+  #v291BattNoticeBtns button{flex:1 1 50%;min-height:46px;border-radius:13px;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+  #v291BattCancel{border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+  #v291BattOk{border:0;background:var(--accent);color:#fff}
+  /* ==== /v291 ==== */
 </style>
 <!-- v283 📸 여행 사진 일기 손글씨 느낌 웹폰트 (없으면 시스템 필기체로 대체) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6697,6 +6753,18 @@ window.addEventListener('unhandledrejection', function(e){
   <div id="jbSplashText">🐝 June bee · <b>Travel Voice</b></div>
 </div>
 <!-- ==== /v152 ✈️ 비행기 스플래시 ==== -->
+<!-- ==== v291 🔋 핸즈프리 ON — 배터리 제한 없음 안내창 (확인 → 배터리 최적화 설정, 취소 → 닫기) ==== -->
+<div id="v291BattNotice" role="dialog" aria-modal="true" aria-labelledby="v291BattNoticeTitle" hidden>
+  <div id="v291BattNoticeCard">
+    <div id="v291BattNoticeIcon" aria-hidden="true">🔋</div>
+    <h3 id="v291BattNoticeTitle"></h3>
+    <p id="v291BattNoticeMsg"></p>
+    <div id="v291BattNoticeBtns">
+      <button type="button" id="v291BattCancel"></button>
+      <button type="button" id="v291BattOk"></button>
+    </div>
+  </div>
+</div>
 <!-- ==== v132 swipe hints markup — 화면 좌우 끝 둥근 사각 탭 안내 (밀지 않아도 탭하면 열린다) ====
      v165(2026-12-16): 왼쪽에 두 칸(› 대중교통 · › 대화), 오른쪽 한 칸(‹ 비서 = 🧳 여행 비서)
      v211: › 대화(#swipeHintLeft)는 화면 오른쪽으로 옮기고 **누르기(탭)로만** 연다 (가로 스와이프로는 열지 않는다)
@@ -6714,6 +6782,10 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="v178assist" id="swipeHintRight" role="separator" tabindex="-1"
      aria-label="잡아서 왼쪽으로 밀면 여행 비서" title="잡아서 왼쪽으로 밀면 여행 비서">
   <span class="v178aarrow">‹</span><span class="v178alabel">비서</span>
+</div>
+<!-- ==== v291 🌏 번역기 화면 왼쪽 알약 탭 — 비서 모드 ON 일 때 오른쪽 비서 탭 대신 이 탭으로 커뮤니티에 돌아간다 ==== -->
+<div class="v283commtab left" id="v291TrCommTab" role="button" tabindex="0" aria-label="눌러서 🌏 커뮤니티로" title="눌러서 🌏 커뮤니티로" hidden>
+  <span class="v283commtabIco" aria-hidden="true">🌏</span><span class="v283commtabLab" id="v291TrCommTabLab">커뮤니티</span>
 </div>
 <!-- v224 🎚️ 오른쪽 엣지 슬라이더 레일 — 화면 위 10% ~ 아래 10% 까지 이어지는 얇은 트랙.
      위쪽 12%~40% 에 비서 슬라이더(#swipeHintRight) · 가운데 50% 에 › 대화 버튼(#swipeHintLeft)이 선다 (v178PlaceSideTabs).
@@ -7009,7 +7081,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.90</div>
+    <div class="footver">June bee Version 1.0.91</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8213,7 +8285,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.90</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.91</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -8248,11 +8320,14 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
         <div class="v286keySec" id="v286KeySecPaste">
           <div class="v286keyHead"><span class="v286keyNo" aria-hidden="true">2</span><b id="v286KeyPasteHead">2. 붙여넣기</b></div>
-          <div class="aikeyrow" id="aiKeyRow" style="margin-bottom:6px;border-top:0;padding-top:0">
+          <div class="aikeyrow v291keyrow" id="aiKeyRow" style="margin-bottom:6px;border-top:0;padding-top:0">
             <input id="aiKeyInput" type="password" placeholder="Gemini 무료 API 키 (선택 · 추후 자동연결)">
+          </div>
+          <!-- v291: 입력칸 전체 너비 아래에 [📋 붙여넣기] [확인] 반반 나란히 -->
+          <div id="v291KeyBtns">
+            <button type="button" id="v286KeyPaste" class="proclose v286keyPasteBtn" aria-label="📋 붙여넣기">📋 붙여넣기</button>
             <button type="button" id="aiKeySave">확인</button>
           </div>
-          <button type="button" id="v286KeyPaste" class="proclose v286keyPasteBtn" aria-label="📋 붙여넣기">📋 붙여넣기</button>
         </div>
         <!-- v127: 키가 이미 있으면 새로 받지 않고 '내 키로 연결 중'만 보여 준다 (잠금 아님 — ⚙️ 설정 → 🔗 AI 연결에서 바꾼다) -->
         <div id="aiKeyMine" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink)">✅ 내 Gemini 키로 연결 중</div>
@@ -8313,6 +8388,8 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="v276tab on" id="v276TabComm" role="tab" aria-selected="true" data-v276-k="v276TabComm">🌏 커뮤니티</button>
     </div>
     <p id="v276CommSub" class="v276sub" data-v276-k="v276Sub">여행자들과 자유롭게 나누고 물어보세요 · 개인정보는 적지 마세요</p>
+    <!-- ==== v291 🏨 오늘의 숙소 도시 기준 필터 바 (호텔 / 내 위치 / 전체) ==== -->
+    <div id="v291CommBaseBar" class="v291commbar"></div>
     <!-- ==== v279 📍 이 근처 스캠 주의보 — 현재 GPS(V218_PLACE / v215CcNow) 또는 선택 도시 기준 ==== -->
     <section id="v279ScamAlert" hidden aria-label="📍 이 근처 스캠 주의보">
       <div class="v279saHead">
@@ -8427,6 +8504,13 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="footver" id="v287CommVer"></div>
     </footer>
   </div>
+  <!-- ==== v291 🌏 커뮤니티 엣지 알약 탭 — 왼쪽 🧳 비서 · 오른쪽 🎙️ 번역기 (#v283CommTab 스타일 통일) ==== -->
+  <div class="v283commtab left triptab" id="v291CommTripTab" role="button" tabindex="0" aria-label="눌러서 🧳 여행 비서로" title="눌러서 🧳 여행 비서로">
+    <span class="v283commtabIco" aria-hidden="true">🧳</span><span class="v283commtabLab" id="v291CommTripTabLab">비서</span>
+  </div>
+  <div class="v283commtab trcomm" id="v291CommTrTab" role="button" tabindex="0" aria-label="눌러서 🎙️ 번역기로" title="눌러서 🎙️ 번역기로">
+    <span class="v283commtabIco" aria-hidden="true">🎙️</span><span class="v283commtabLab" id="v291CommTrTabLab">번역기</span>
+  </div>
 </div>
 
 <!-- ==== v285 🍽️ 맛집 후기 게시판 — 🍽️ 레스토랑 부채꼴 「맛집 후기」 · 자동 지역 필터(① GPS → ② 항공권·여행지 도착 도시 → ③ 전체) · 별점 · 한줄 태그 · 압축 사진 1장 · 구글맵 · 👍 도움됐어요 · 워커 /community/reviews + 로컬 미리보기 폴백 ==== -->
@@ -8437,6 +8521,8 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="v285FoodClose" id="v285FoodClose" aria-label="✕ 닫기" title="✕ 닫기">✕</button>
     </div>
     <p class="v285FoodSub" id="v285FoodSub">현지에서 직접 먹어 본 맛집을 나눠 주세요 · 사진 1장은 자동으로 가로 800px로 줄여 올라가요</p>
+    <!-- ==== v291 🏨 오늘의 숙소 / 📍 내 현재 위치 기준 토글 ==== -->
+    <div id="v291FoodSrc"></div>
     <p class="v285FoodMode" id="v285FoodMode" hidden>🧪 서버 연결 준비 중이에요 (로컬 미리보기 모드)</p>
     <div class="v285FoodCityBar" id="v285FoodCityBar" role="tablist" aria-label="도시 선택"></div>
     <div class="v285Fform" id="v285FoodForm">
@@ -8715,7 +8801,7 @@ window.addEventListener('unhandledrejection', function(e){
           <span class="rgTx" id="v171StayRingTx" data-cap="🏨 숙소 정보를 읽고 있어요">🏨 숙소 정보를 읽고 있어요 · 0%</span>
         </div>
         <p class="p168tip v193retry" id="v193StayRetry" hidden>다시 사진을 넣어 주세요</p>
-        <input type="file" id="vaultDayPhotoInput" accept="image/*" hidden>
+        <input type="file" id="vaultDayPhotoInput" accept="image/*" multiple hidden>
         <input type="file" id="vaultHVoucherInput" accept="image/*" hidden>
         <p class="p168tip" id="vaultHVoucherNote">바우처 사진 (선택) · 폰 안에만 저장돼요</p>
         <!-- ==== v193 ⑬ 등록·저장이 끝나면 호텔 이름을 크게 — '직접 입력 / 수정' 단추 바로 위 ==== -->
@@ -9108,7 +9194,9 @@ window.addEventListener('unhandledrejection', function(e){
       <h3 id="placesTitle">🍽️ 주변 맛집</h3>
       <button type="button" id="placesCloseTop">✕</button>
     </div>
-    <p class="p168hint" id="placesHint">지금 위치에서 반경 2km · 평점 4.5 이상만 구글 지도로 바로 열어요</p>
+    <p class="p168hint" id="placesHint">오늘의 숙소(또는 내 위치)에서 반경 2km · 평점 4.5 이상만 구글 지도로 바로 열어요</p>
+    <!-- ==== v291 🏨 오늘의 숙소 / 📍 내 현재 위치 기준 토글 ==== -->
+    <div id="v291PlacesSrc"></div>
     <button type="button" class="p169bigbtn" id="placesFoodBtn">🍽️ 2km 평점 4.5+ 맛집</button>
     <button type="button" class="p169bigbtn" id="placesHotelBtn">🏨 2km 평점 4.5+ 호텔</button>
     <p class="p168tip" id="placesNote"></p>
@@ -9285,7 +9373,9 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="taxiCloseTop">✕ 닫기</button>
   </div>
   <div id="taxiScroll">
-    <p id="taxiHint">지금 있는 나라의 택시 앱을 먼저 보여 드려요 · 나라를 눌러 바꿀 수 있어요</p>
+    <!-- ==== v291 🏨 오늘의 숙소 / 📍 내 현재 위치 기준 토글 ==== -->
+    <div id="v291TaxiSrc"></div>
+    <p id="taxiHint">오늘의 숙소(또는 내 위치) 기준 나라의 택시 앱을 먼저 보여 드려요 · 나라를 눌러 바꿀 수 있어요</p>
     <div id="taxiChips"></div>
     <div id="taxiApps"></div>
     <div id="taxiShotRow">
@@ -20033,6 +20123,7 @@ window.addEventListener('unhandledrejection', function(e){
     var k = getAiKey(p);
     var nm = (p === 'gemini') ? 'Gemini' : ((typeof aiProviderName === 'function') ? aiProviderName(p) : 'AI');
     if(row) row.hidden = !!k;
+    try{ var v291kb = $('v291KeyBtns'); if(v291kb) v291kb.hidden = !!k; }catch(e291kb){}
     if(cfRow) cfRow.hidden = (p !== 'cloudflare') || !!k;
     if(cfHint) cfHint.hidden = (p !== 'cloudflare') || !!k;
     if(clearBtn) clearBtn.hidden = !k;
@@ -20069,6 +20160,24 @@ window.addEventListener('unhandledrejection', function(e){
       syncAiProviderUi(true);
     });
   }
+  /* v291: ⚙️ 설정/키 설정을 열면 스크롤 위치와 상관없이 화면 맨 위(헤더 바로 아래)에 바로 보이게 */
+  function v291ScrollAiTop(){
+    try{
+      var box = $('aiSettingsBox');
+      var el = box ? box.parentNode : null;
+      var guard = 0;
+      while(el && guard < 8){
+        try{ el.scrollTop = 0; }catch(e0){}
+        try{ if(el.scrollHeight > el.clientHeight + 4) break; }catch(e1){}
+        el = el.parentNode; guard++;
+      }
+      try{ var card = document.querySelector ? document.querySelector('#aiModal .procard') : null; if(card) card.scrollTop = 0; }catch(e2){}
+      try{ var cc = document.getElementById('aiConnectCard'); if(cc) cc.scrollTop = 0; }catch(e3){}
+      try{ var cm = document.getElementById('aiConnectModal'); if(cm && !cm.hidden){ var card2 = cm.querySelector ? cm.querySelector('.procard') : null; if(card2) card2.scrollTop = 0; } }catch(e4){}
+    }catch(e5){}
+    return true;
+  }
+  try{ if(typeof window !== 'undefined') window.v291ScrollAiTop = v291ScrollAiTop; }catch(eWTop){}
   if($('aiSettingsBtn') && $('aiSettingsBox')){
     $('aiSettingsBtn').addEventListener('click', function(){
       var box = $('aiSettingsBox');
@@ -20077,7 +20186,7 @@ window.addEventListener('unhandledrejection', function(e){
       if($('aiMainBox')) $('aiMainBox').hidden = opening;
       if($('aiSetupHint')) $('aiSetupHint').hidden = !opening;
       if(opening){ syncAiProviderUi(); aiSyncAutoStatus(); try{ if(typeof paintAiTrialBanner === 'function') paintAiTrialBanner(); }catch(e){} }
-      if(opening){ try{ if(typeof window.ai238Init === 'function') window.ai238Init(); }catch(e238a){} }
+      if(opening){ try{ if(typeof window.ai238Init === 'function') window.ai238Init(); }catch(e238a){} try{ v291ScrollAiTop(); }catch(eTop1){} }
       else if(!aiHasKey()){ /* 다시 입력 */ }
     });
   }
@@ -20153,6 +20262,7 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiMainBox')) $('aiMainBox').hidden = true;
     if($('aiSetupHint')) $('aiSetupHint').hidden = false;
     if($('aiKeyInput')){ try{ $('aiKeyInput').focus(); }catch(e){} }
+    try{ v291ScrollAiTop(); }catch(eTop2){}
     return true;
   }
   if($('aiSettingsDoneBtn')){
@@ -20388,24 +20498,29 @@ window.addEventListener('unhandledrejection', function(e){
     if(p) return p.then(function(r){ return r || aiPostNative(url, headers, bodyText); });
     return Promise.resolve(aiPostNative(url, headers, bodyText));
   }
-  function aiPostFetch(url, headers, bodyText, tries){
+  function aiPostFetch(url, headers, bodyText, tries, fetchOpts){
     /* v283: 워커(june-bee-ai)로 가는 요청이면 X-JB-App-Token 헤더를 붙인다 (fetch·네이티브 POST 둘 다 같은 headers) */
     try{ if(typeof jb283WorkerHeaders === 'function') headers = jb283WorkerHeaders(url, headers); }catch(e283h){}
     var left = (typeof tries === 'number') ? tries : AI_POST_RETRIES;
-    return fetch(url, { method:'POST', headers: headers, body: bodyText }).then(function(res){
+    /* v291: 타임아웃 AbortController signal — callAiProvider(opts.timeoutMs) 가 abort 하면 재시도·네이티브 폴백 없이 바로 끝낸다 */
+    var v291fOpt = { method:'POST', headers: headers, body: bodyText };
+    if(fetchOpts && fetchOpts.signal) v291fOpt.signal = fetchOpts.signal;
+    return fetch(url, v291fOpt).then(function(res){
+      if(fetchOpts && fetchOpts.signal && fetchOpts.signal.aborted) throw new Error('aborted');
       var status = Number(res && res.status) || 0;
       if(res && (res.ok || !aiPostStatusBusy(status))) return res;
       // 502·503·504 — 붐비는 서버다. 앱이면 네이티브로(다시 CORS 없이), 아니면 잠깐 쉬었다 다시
       return aiPostNativeAll(url, headers, bodyText).then(function(nat){
         if(nat) return nat;
-        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1, fetchOpts);   // 그 자리에서 다시 (최대 2번)
         return res;
       });
     }, function(err){
+      if(fetchOpts && fetchOpts.signal && fetchOpts.signal.aborted) throw err;
       // TypeError: Failed to fetch — CORS 헤더가 빠진 502 이거나 네트워크가 끊긴 것
       return aiPostNativeAll(url, headers, bodyText).then(function(nat){
         if(nat) return nat;
-        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1);   // 그 자리에서 다시 (최대 2번)
+        if(left > 0) return aiPostFetch(url, headers, bodyText, left - 1, fetchOpts);   // 그 자리에서 다시 (최대 2번)
         throw err;
       });
     });
@@ -20514,7 +20629,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '90';
+    if(!ver) ver = '1.0.' + '91';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -20702,10 +20817,12 @@ window.addEventListener('unhandledrejection', function(e){
       return txt;
     }catch(e){ return ''; }
   }
-  function v286GeminiSse(url, gBody, model, onDelta){
+  function v286GeminiSse(url, gBody, model, onDelta, signal){
     function failStream(msg){ var e = new Error(msg || 'stream_fail'); e.v286StreamFail = true; return e; }
     var p;
-    try{ p = fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: gBody }); }
+    var v291sseOpt = { method:'POST', headers:{'Content-Type':'application/json'}, body: gBody };
+    if(signal) v291sseOpt.signal = signal;
+    try{ p = fetch(url, v291sseOpt); }
     catch(e0){ return Promise.reject(failStream('stream_fetch')); }
     return Promise.resolve(p).then(function(res){
       if(!res || !res.ok){
@@ -20819,10 +20936,23 @@ window.addEventListener('unhandledrejection', function(e){
     var prov = getAiProvider();
     var key = getAiKey(prov);
     // v147: 사진은 data URL("data:image/jpeg;base64,...") 통째로 들어올 수도 있다 — base64 부분만 쓴다
-    var img = String(imageB64 == null ? '' : imageB64).trim();
-    if(img.indexOf(',') >= 0 && img.slice(0, 5) === 'data:') img = img.slice(img.indexOf(',') + 1);
-    img = img.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
-    var hasImg = !!img;
+    // v291: 사진 여러 장(배열)도 함께 보낸다 — 숙소 스크린샷 2~3장을 한 번에 읽어 하나로 합칠 때
+    var v291rawImgs = (Object.prototype.toString.call(imageB64) === '[object Array]') ? imageB64 : [imageB64];
+    var imgList = [];
+    for(var v291ii = 0; v291ii < v291rawImgs.length; v291ii++){
+      var v291one = String(v291rawImgs[v291ii] == null ? '' : v291rawImgs[v291ii]).trim();
+      if(v291one.indexOf(',') >= 0 && v291one.slice(0, 5) === 'data:') v291one = v291one.slice(v291one.indexOf(',') + 1);
+      v291one = v291one.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+      if(v291one) imgList.push(v291one);
+    }
+    var img = imgList[0] || '';
+    var hasImg = imgList.length > 0;
+    /* v291: opts.timeoutMs — 사진 읽기 등에서 90% 무한 대기 하지 않게 AbortController 로 끊는다 */
+    var v291Ctrl = null, v291Signal = null;
+    if(opts && Number(opts.timeoutMs) > 0 && typeof AbortController !== 'undefined'){
+      try{ v291Ctrl = new AbortController(); v291Signal = v291Ctrl.signal; }catch(e291ac){ v291Ctrl = null; v291Signal = null; }
+    }
+    var v291Fetch = v291Signal ? { signal: v291Signal } : null;
     var useProxy = aiUsingProxy(prov, key);
     if(!useProxy && !key) return Promise.reject(new Error('no_key'));
     // 서버가 돌려준 오류를 그대로 보존한다 (키 오류·한도·모델 없음 등을 화면에 보여 주기 위해)
@@ -20864,9 +20994,10 @@ window.addEventListener('unhandledrejection', function(e){
       // v152: fetch 가 CORS·502 로 죽으면 네이티브 POST 로 넘어가고 최대 2번 더 시도한다
       /* v261: 코스처럼 긴 답은 maxTokens 를 워커에도 전달한다 (옵션을 준 호출만) — 워커가 모르면 무시한다 */
       var proxyPayload = {provider: 'gemini', prompt: prompt, imageBase64: img};
+      if(imgList.length > 1) proxyPayload.images = imgList.slice();
       if(opts && opts.maxTokens) proxyPayload.maxTokens = maxTok;
       var proxyBody = JSON.stringify(proxyPayload);
-      return aiPostFetch(AI_PROXY_URL, {'Content-Type':'application/json'}, proxyBody).then(readJson).then(function(o){
+      return aiPostFetch(AI_PROXY_URL, {'Content-Type':'application/json'}, proxyBody, 2, v291Fetch).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)){
           var pe = apiError(o.res, o.data, o.raw);
           if(n < 1 && aiBusyStatus(pe.status, pe.apiMessage)) return proxyReq(n + 1);
@@ -20888,10 +21019,10 @@ window.addEventListener('unhandledrejection', function(e){
       var cfTok = key || getAiKeyRaw('cloudflare');
       if(!cfAcc || !cfTok) return Promise.reject(new Error('no_key'));
       var cfContent = [{type:'text', text: prompt}];
-      if(img) cfContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
+      for(var v291ci = 0; v291ci < imgList.length; v291ci++) cfContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + imgList[v291ci]}});
       req = aiPostFetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(cfAcc) + '/ai/run/' + AI_CF_MODEL,
         {'Content-Type':'application/json', 'Authorization':'Bearer ' + cfTok},
-        JSON.stringify({messages:[{role:'user', content: cfContent}], max_tokens: maxTok})).then(readJson).then(function(o){
+        JSON.stringify({messages:[{role:'user', content: cfContent}], max_tokens: maxTok}), 2, v291Fetch).then(readJson).then(function(o){
         var body = o.data || {};
         if(!o.res.ok || body.success === false || (body.errors && body.errors.length)){
           var cfMsg = (body.errors && body.errors[0] && (body.errors[0].message || String(body.errors[0].code))) || '';
@@ -20906,20 +21037,20 @@ window.addEventListener('unhandledrejection', function(e){
       });
     }else if(prov === 'openai'){
       var oContent = [{type:'text', text: prompt}];
-      if(img) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + img}});
+      for(var v291oi = 0; v291oi < imgList.length; v291oi++) oContent.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + imgList[v291oi]}});
       req = aiPostFetch('https://api.openai.com/v1/chat/completions',
         {'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
-        JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens: maxTok})).then(readJson).then(function(o){
+        JSON.stringify({model:'gpt-4o-mini', messages:[{role:'user', content: oContent}], max_tokens: maxTok}), 2, v291Fetch).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.choices && o.data.choices[0] && o.data.choices[0].message && o.data.choices[0].message.content) || '';
       });
     }else if(prov === 'claude'){
       var cContent = [];
-      if(img) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: img}});
+      for(var v291li = 0; v291li < imgList.length; v291li++) cContent.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: imgList[v291li]}});
       cContent.push({type:'text', text: prompt});
       req = aiPostFetch('https://api.anthropic.com/v1/messages',
         {'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-        JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens: maxTok, messages:[{role:'user', content: cContent}]})).then(readJson).then(function(o){
+        JSON.stringify({model:'claude-3-5-haiku-latest', max_tokens: maxTok, messages:[{role:'user', content: cContent}]}), 2, v291Fetch).then(readJson).then(function(o){
         if(!o.res.ok || (o.data && o.data.error)) throw apiError(o.res, o.data, o.raw);
         return (o.data && o.data.content && o.data.content[0] && o.data.content[0].text) || '';
       });
@@ -20933,7 +21064,7 @@ window.addEventListener('unhandledrejection', function(e){
         for(var v286mj = 0; v286mj < v286Base.length; v286mj++){ if(models.indexOf(v286Base[v286mj]) < 0) models.push(v286Base[v286mj]); }
       }
       var parts = [{text: prompt}];
-      if(img){ parts.push({inlineData:{mimeType:'image/jpeg', data: img}}); }
+      for(var v291pi = 0; v291pi < imgList.length; v291pi++){ parts.push({inlineData:{mimeType:'image/jpeg', data: imgList[v291pi]}}); }
       // 모델이 없거나 지원 종료면 다음 모델로 한 번 더 시도한다
       function isModelGone(err){
         if(!err) return false;
@@ -20970,7 +21101,7 @@ window.addEventListener('unhandledrejection', function(e){
           : {contents:[{parts: parts}]});
         /* v286: 비스트리밍(기존) 경로 — 스트림 실패·미지원·onDelta 없음일 때 그대로 쓴다 */
         function v286NonStream(){
-          return aiPostFetch(url, {'Content-Type':'application/json'}, gBody).then(readJson).then(function(o){
+          return aiPostFetch(url, {'Content-Type':'application/json'}, gBody, 2, v291Fetch).then(readJson).then(function(o){
             if(!o.res.ok || (o.data && o.data.error)){
               var err = apiError(o.res, o.data, o.raw, model);
               err.imageRequest = hasImg;
@@ -20991,7 +21122,7 @@ window.addEventListener('unhandledrejection', function(e){
         }
         if(opts && typeof opts.onDelta === 'function' && typeof fetch === 'function'){
           var sseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(key);
-          return v286GeminiSse(sseUrl, gBody, model, opts.onDelta).then(function(txt){
+          return v286GeminiSse(sseUrl, gBody, model, opts.onDelta, v291Signal).then(function(txt){
             if(txt && String(txt).trim()) return txt;
             return v286NonStream();
           }, function(err){
@@ -21028,6 +21159,25 @@ window.addEventListener('unhandledrejection', function(e){
         if(!fallback) throw err;
         aiNoteProxyFallback();
         return proxyReq(0);
+      });
+    }
+    /* v291: 타임아웃 — 약속한 시간 안에 답이 없으면 AbortController로 끊고 timeout 오류로 즉시 실패 처리 */
+    var v291TimeoutMs = (opts && Number(opts.timeoutMs) > 0) ? Number(opts.timeoutMs) : 0;
+    if(v291TimeoutMs > 0){
+      req = new Promise(function(resolve, reject){
+        var v291settled = false, v291Timer = null;
+        v291Timer = setTimeout(function(){
+          if(v291settled) return;
+          v291settled = true;
+          try{ if(v291Ctrl && v291Ctrl.abort) v291Ctrl.abort(); }catch(eAb){}
+          var te = new Error('timeout');
+          te.timeout = true; te.apiMessage = 'timeout'; te.status = 0;
+          reject(te);
+        }, Math.max(1000, v291TimeoutMs));
+        try{
+          req.then(function(v){ if(v291settled) return; v291settled = true; try{ clearTimeout(v291Timer); }catch(eC){} resolve(v); },
+                   function(e){ if(v291settled) return; v291settled = true; try{ clearTimeout(v291Timer); }catch(eC2){} reject(e); });
+        }catch(eW){ if(!v291settled){ v291settled = true; try{ clearTimeout(v291Timer); }catch(eC3){} reject(eW); } }
       });
     }
     return req.then(function(t){ return String(t == null ? '' : t).trim(); }, function(err){
@@ -21227,6 +21377,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof paintAiConnectText === 'function') paintAiConnectText(); }catch(e){}
     try{ aiConnectShow238(); }catch(e246a){}
     m.hidden = false;
+    try{ if(typeof window.v291ScrollAiTop === 'function') window.v291ScrollAiTop(); }catch(eTop3){}
     return true;
   }
   // 닫기 — ⚙️ 설정에서 열었을 때는 설정 화면으로 돌아간다
@@ -21708,7 +21859,18 @@ window.addEventListener('unhandledrejection', function(e){
            + ' Say whether the price looks usual or high, mention roughly the typical price in Korea if you know it, and whether it may qualify for a VAT refund (tax free) for a tourist.'
            + ' If no price is visible, say so.';
       } else if(v215lm === 'docent'){
-        s += '\nDocent mode: the traveler is standing in front of a museum piece, historic building, monument or heritage site and wants a short audio docent narration.'
+        /* v291: 오늘의 숙소 도시·국가를 도슨트 위치 힌트로 — 한국에 있어도 숙소 기준 */
+        var v291docCtx = '';
+        try{
+          if(typeof v291HotelBase === 'function'){
+            var v291dhb = v291HotelBase();
+            if(v291dhb){
+              var v291dcc = v291dhb.cc ? ((typeof v291CcName === 'function') ? v291CcName(v291dhb.cc) : v291dhb.cc) : '';
+              v291docCtx = [v291dhb.city || '', v291dcc, v291dhb.name || ''].filter(function(x){ return !!x; }).join(', ');
+            }
+          }
+        }catch(e291d){ v291docCtx = ''; }
+        s += (v291docCtx ? ('\nLocation context: the traveler is staying near ' + v291docCtx + ' (today\'s hotel). Use it as a hint for the city, country and style when naming the place or period.') : '') + '\nDocent mode: the traveler is standing in front of a museum piece, historic building, monument or heritage site and wants a short audio docent narration.'
            + ' First identify what is in the frame with its name and period or era.'
            + ' Then give the key history or background in one or two short sentences.'
            + ' Then point out the one detail the traveler must not miss when looking at it.'
@@ -23405,6 +23567,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(!dir || aiSwipeFired) return '';
     aiSwipeFired = true;
     aiSwipeArmed = false;
+    try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291){}
     /* v283: 3단 순환 스와이프 — 번역기 → 여행 비서 → 🌏 커뮤니티(챕터 2) → 번역기
        · 오른쪽→왼쪽(dir 'left'): 번역기 → 여행 비서 → 커뮤니티 → 번역기
        · 왼쪽→오른쪽(dir 'right'): 커뮤니티 → 여행 비서 → 번역기 (번역기에서는 기존대로 AI 음성 대화) */
@@ -23415,6 +23578,8 @@ window.addEventListener('unhandledrejection', function(e){
         return '';
       }
       if(dir === 'right'){
+        /* v291: 비서 모드 ON 은 여행 비서가 맨 왼쪽 끝 — 왼쪽→오른쪽('right')으로는 넘어가지 않는다(차단) */
+        try{ if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant') return ''; }catch(e291b){}
         if(typeof closeAiModal === 'function'){ closeAiModal(); return 'close-assistant'; }
       }
       return '';
@@ -23437,7 +23602,14 @@ window.addEventListener('unhandledrejection', function(e){
       return '';
     }
     if(dir === 'left'){
-      /* v283: 번역기 첫 화면에서 오른쪽→왼쪽으로 밀면 여행 비서가 열린다 */
+      /* v291: 비서 모드 ON 은 번역기가 맨 오른쪽 끝 — 오른쪽→왼쪽('left')으로는 넘어가지 않는다(차단) */
+      try{
+        var v291swMode = 'translator';
+        if(typeof v285SwipeMode === 'function') v291swMode = v285SwipeMode();
+        else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v291swMode = 'assistant';
+        if(v291swMode === 'assistant') return '';
+      }catch(e291c){}
+      /* v283: 번역기 첫 화면에서 오른쪽→왼쪽으로 밀면 여행 비서가 열린다 (비서 모드 OFF) */
       try{ if(typeof aiSwipeOpenAssistant === 'function' && aiSwipeOpenAssistant()) return 'assistant'; }catch(e283a){}
       try{ if(typeof openAiModal === 'function'){ openAiModal(); return 'assistant'; } }catch(e283b){}
     }
@@ -23521,6 +23693,8 @@ window.addEventListener('unhandledrejection', function(e){
     var rail = null;
     try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }
     setSwipeHintHidden(rail, hide);
+    /* v291: 번역기 오른쪽 비서 탭 ↔ 왼쪽 커뮤니티 알약 탭을 모드에 맞게 (비서 모드 ON = 비서 탭 숨김 · 커뮤니티 탭 표시) */
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(hide); }catch(eSync291){}
     return hide;
   }
   // 탭을 눌렀을 때 — 'transit' | 'voice' | 'assistant' | '' (창이 열려 있으면 아무 것도 하지 않는다)
@@ -23573,8 +23747,31 @@ window.addEventListener('unhandledrejection', function(e){
       for(var hi = 0; hi < hints.length; hi++){
         (function(h){
           if(!h.el) return;                      // v172: 마크업에 없는 손잡이는 건너뛴다
-          jbWireEl(h.el, 'click', function(){ swipeHintTap(h.which); });
+          jbWireEl(h.el, 'click', function(){
+            /* v291: #swipeHintLeft 는 탭 전용 — 가로 스와이프/화면 전환 직후의 따라오는 click 은 AI 대화를 열지 않는다 */
+            if(h.which === 'left' && typeof v291HintTapBlocked === 'function' && v291HintTapBlocked()) return;
+            swipeHintTap(h.which);
+          });
           jbWireEl(h.el, 'keydown', swipeHintKey(h.which));
+          if(h.which === 'left' && h.el && h.el.addEventListener){
+            h.el.addEventListener('touchstart', function(ev){
+              var t = ev && ev.touches && ev.touches[0];
+              try{ if(typeof v291HintMoved !== 'undefined') v291HintMoved = false; }catch(eM0){}
+              h.el.__v291sx = t ? (Number(t.clientX) || 0) : 0;
+              h.el.__v291sy = t ? (Number(t.clientY) || 0) : 0;
+            }, { passive:true });
+            h.el.addEventListener('touchmove', function(ev){
+              var t = ev && ev.touches && ev.touches[0]; if(!t) return;
+              var mx = (Number(t.clientX) || 0) - (h.el.__v291sx || 0);
+              var my = (Number(t.clientY) || 0) - (h.el.__v291sy || 0);
+              if(Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my)){
+                try{ if(typeof v291HintMoved !== 'undefined') v291HintMoved = true; if(typeof v291MarkHintSwipe === 'function') v291MarkHintSwipe(); }catch(eM1){}
+              }
+            }, { passive:true });
+            h.el.addEventListener('touchend', function(){
+              try{ if(typeof v291HintMoved !== 'undefined' && v291HintMoved && typeof v291MarkHintSwipe === 'function') v291MarkHintSwipe(); }catch(eM2){}
+            }, { passive:true });
+          }
         })(hints[hi]);
       }
     }
@@ -25695,6 +25892,8 @@ window.addEventListener('unhandledrejection', function(e){
     function fxReadGeo(){ try{ return JSON.parse(localStorage.getItem('fx_geo_v1') || 'null'); }catch(e){ return null; } }
     function fxLocalCur(){
       var p = fxLocalPref(); if(p) return p;
+      /* v291: 오늘의 숙소가 있으면 그 나라 통화를 현지 통화 기본값으로 (📍 내 현재 위치 모드면 기존 GPS/언어 기준) */
+      try{ if(typeof v291BaseCur === 'function'){ var hcur = v291BaseCur(); if(hcur) return hcur; } }catch(e291fx){}
       var g = fxReadGeo(); if(g && g.cur) return g.cur;
       var l = '';
       try{ l = JB136.FX_LANG_CUR[effectiveForeign()] || ''; }catch(e){ l = ''; }
@@ -29122,6 +29321,11 @@ window.addEventListener('unhandledrejection', function(e){
     if(g) return g;
     return taxiLangCc();
   }
+  /* v291: 택시 창 전용 — 오늘의 숙소 국가를 '지금 있는 나라'보다 우선 (📍 내 현재 위치 모드면 '') */
+  function taxiBaseHere(){
+    try{ if(typeof v291BaseCc === 'function') return taxiNormalizeCc(v291BaseCc()); }catch(e0){}
+    return '';
+  }
   function taxiInstalled(pkg){
     try{
       if(typeof AND !== 'undefined' && AND && typeof AND.isAppInstalled === 'function') return !!AND.isAppInstalled(pkg);
@@ -29146,7 +29350,7 @@ window.addEventListener('unhandledrejection', function(e){
     return m[String(s == null ? '' : s)] || '';
   }
   function taxiChipsHTML(){
-    var here = taxiNormalizeCc(taxiGeoRead()), out = '';
+    var here = ((typeof taxiBaseHere === 'function') ? taxiBaseHere() : '') || taxiNormalizeCc(taxiGeoRead()), out = '';
     for(var i = 0; i < TAXI_COUNTRIES.length; i++){
       var c = TAXI_COUNTRIES[i];
       var cn = taxiCcName(c.code, c.name);
@@ -29184,7 +29388,7 @@ window.addEventListener('unhandledrejection', function(e){
   function taxiPaintHint(){
     var el = $('taxiHint');
     if(!el) return false;
-    var here = taxiNormalizeCc(taxiGeoRead());
+    var here = ((typeof taxiBaseHere === 'function') ? taxiBaseHere() : '') || taxiNormalizeCc(taxiGeoRead());
     if(here){
       var cf = taxiFind(here);
       var where = cf ? (cf.flag + ' ' + taxiCcName(cf.code, cf.name)) : here;
@@ -29298,7 +29502,7 @@ window.addEventListener('unhandledrejection', function(e){
     taxiWatch = setInterval(function(){
       if(typeof v286Hidden === 'function' && v286Hidden()){ if(typeof v286PollSkip === 'function') v286PollSkip('taxiWatch'); return; }
       tries++;
-      var cc = taxiNormalizeCc(taxiGeoRead());
+      var cc = ((typeof taxiBaseHere === 'function') ? taxiBaseHere() : '') || taxiNormalizeCc(taxiGeoRead());
       if(cc && !taxiManual && cc !== taxiCc){ taxiCc = cc; taxiPaint(); }
       if(cc || tries >= 4){ try{ clearInterval(taxiWatch); }catch(e){} taxiWatch = null; }
     }, 1500);
@@ -29308,9 +29512,18 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof jbRequirePro === 'function' && !jbRequirePro('taxi')) return false;
     var m = $('taxiModal');
     if(!m) return false;
-    if(!taxiCc){ taxiCc = taxiNormalizeCc(cc) || taxiHere(); taxiManual = false; }
+    if(!taxiCc){ taxiCc = taxiNormalizeCc(cc) || ((typeof taxiBaseHere === 'function') ? taxiBaseHere() : '') || taxiHere(); taxiManual = false; }
     else if(cc && !taxiManual){ taxiCc = taxiNormalizeCc(cc) || taxiCc; }
     m.hidden = false;
+    /* v291: 오늘의 숙소가 있으면 택시 목적지 카드도 그 숙소로 자동 (비어 있을 때만) */
+    try{
+      if(!taxiLast && typeof v169TodayHotel === 'function'){
+        var v291tr = v169TodayHotel();
+        if(v291tr && v291tr.hotel && (v291tr.hotel.addr || v291tr.hotel.name) && typeof v193TaxiApply === 'function') v193TaxiApply(v291tr.hotel);
+      }
+    }catch(eT291){}
+    try{ var tbar = $('v291TaxiSrc'); if(tbar && typeof v291SrcBarHtml === 'function') tbar.innerHTML = v291SrcBarHtml('taxi'); }catch(eTB){}
+
     try{ document.body.classList.add('taxiOpen'); }catch(e){}
     try{ if(typeof v157MuteSpeech === 'function') v157MuteSpeech('taxiOpen'); }catch(e){}
     taxiPaint();
@@ -32761,20 +32974,39 @@ window.addEventListener('unhandledrejection', function(e){
       }catch(e){}
       finish(null);
     }
-    var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
-    if(!g || typeof g.getCurrentPosition !== 'function'){ fallbackTrip(); return; }
-    var guard = setTimeout(function(){ finish(null); }, 8500);
+    function gpsOrigin(){
+      var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
+      if(!g || typeof g.getCurrentPosition !== 'function'){ fallbackTrip(); return; }
+      var guard = setTimeout(function(){ finish(null); }, 8500);
+      try{
+        g.getCurrentPosition(function(pos){
+          clearTimeout(guard);
+          var c = pos && pos.coords;
+          if(c && isFinite(Number(c.latitude)) && isFinite(Number(c.longitude))){
+            try{ if(typeof tripTrackPos === 'function') tripTrackPos(pos); }catch(eT){}
+            finish({ lat:Number(c.latitude), lon:Number(c.longitude), src:'gps' });
+          }else fallbackTrip();
+        }, function(){ clearTimeout(guard); fallbackTrip(); },
+        { enableHighAccuracy:false, timeout:8000, maximumAge:120000 });
+      }catch(e2){ clearTimeout(guard); fallbackTrip(); }
+    }
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 좌표를 출발지로 — 📍 내 현재 위치 모드면 기존 GPS */
     try{
-      g.getCurrentPosition(function(pos){
-        clearTimeout(guard);
-        var c = pos && pos.coords;
-        if(c && isFinite(Number(c.latitude)) && isFinite(Number(c.longitude))){
-          try{ if(typeof tripTrackPos === 'function') tripTrackPos(pos); }catch(eT){}
-          finish({ lat:Number(c.latitude), lon:Number(c.longitude), src:'gps' });
-        }else fallbackTrip();
-      }, function(){ clearTimeout(guard); fallbackTrip(); },
-      { enableHighAccuracy:false, timeout:8000, maximumAge:120000 });
-    }catch(e2){ clearTimeout(guard); fallbackTrip(); }
+      if(typeof v291HotelBase === 'function'){
+        var v291ohb = v291HotelBase();
+        if(v291ohb){
+          if(v291ohb.lat != null && v291ohb.lon != null){ finish({ lat:Number(v291ohb.lat), lon:Number(v291ohb.lon), src:'hotel' }); return; }
+          if((v291ohb.addr || v291ohb.name) && typeof jbTaxiGeocode === 'function'){
+            jbTaxiGeocode(String(v291ohb.addr || v291ohb.name), function(g){
+              if(g && isFinite(Number(g.lat)) && isFinite(Number(g.lon))) finish({ lat:Number(g.lat), lon:Number(g.lon), src:'hotel' });
+              else { done = false; gpsOrigin(); }
+            });
+            return;
+          }
+        }
+      }
+    }catch(e291o){}
+    gpsOrigin();
   }
   function jbTaxiMapDistance(q){
     // v173: 거리 카드 + 오늘 동선 경로 지도까지 그리는 jb173Route 가 이어받는다
@@ -35914,6 +36146,488 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
 
+  /* ==== v291 🧳 오늘의 숙소 기준 · 항공권 도착일/정오 전환 · 이동 기준 토글 · 공통 7개 국어 ====
+     - v291T: 이번 버전에서 새로 쓰는 문구(7개 국어 · 비한국어 한글 0)
+     - v291ArrivalInfo / v291FlightDayNo: 등록 항공권의 도착 날짜·시간(00:00~05:59 새벽 도착 = 그 새벽부터 1일차)
+     - v169TodayHotel 이 쓰는 정오(12:00) 체크아웃 전환 기준 도우미
+     - v291GeoMode / v291HotelBase / v291BaseCc: 오늘의 숙소가 저장돼 있으면 앱 전역 조회 기준(위치·도시·국가)을
+       숙소로, 없거나 사용자가 '📍 내 현재 위치'로 바꾸면 기존 GPS 로 폴백 */
+  var V291_T = {
+    battTitle:{ko:'🔋 배터리 제한 없음 설정이 필요해요', en:'🔋 Battery unrestricted setting needed', ja:'🔋 バッテリー制限なしの設定が必要です', zh:'🔋 需要设置不受电池限制', th:'🔋 ต้องตั้งค่าไม่จำกัดแบตเตอรี่', vi:'🔋 Cần đặt không giới hạn pin', es:'🔋 Se necesita desactivar la restricción de batería'},
+    battMsg:{ko:'핸즈프리가 화면이 꺼져도 끊기지 않으려면 배터리 제한 없음 설정이 필요해요. [확인]을 누르면 배터리 최적화 설정 창으로 이동해요.', en:'To keep hands-free from stopping while the screen is off, turn off battery restrictions. Tap OK to open the battery settings.', ja:'画面が消えてもハンズフリーが止まらないように、バッテリー制限なしの設定が必要です。[OK] を押すとバッテリー最適化の設定画面に移動します。', zh:'为了让免提在熄屏时也不中断，需要设为不受电池限制。点 [确定] 将前往电池优化设置。', th:'เพื่อให้โหมดแฮนด์สฟรีไม่หยุดเมื่อหน้าจอดับ ต้องตั้งค่าไม่จำกัดแบตเตอรี่ แตะ [ตกลง] เพื่อไปที่การตั้งค่าการจัดการแบตเตอรี่', vi:'Để rảnh tay không bị dừng khi tắt màn hình, cần tắt giới hạn pin. Nhấn [OK] để mở cài đặt tối ưu hóa pin.', es:'Para que el modo manos libres no se detenga con la pantalla apagada, quita la restricción de batería. Pulsa [Aceptar] para abrir los ajustes de batería.'},
+    cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'},
+    ok:{ko:'확인', en:'OK', ja:'確認', zh:'确定', th:'ตกลง', vi:'OK', es:'Aceptar'},
+    clipEmpty:{ko:'📋 클립보드가 비어 있어요 · 키를 복사한 뒤 다시 눌러 주세요', en:'📋 The clipboard is empty · copy the key and tap again', ja:'📋 クリップボードが空です · キーをコピーしてからもう一度押してください', zh:'📋 剪贴板是空的 · 请复制密钥后再点一次', th:'📋 คลิปบอร์ดว่างอยู่ · คัดลอกคีย์แล้วแตะใหม่อีกครั้ง', vi:'📋 Bảng nhớ tạm đang trống · hãy sao chép khóa rồi bấm lại', es:'📋 El portapapeles está vacío · copia la clave y pulsa de nuevo'},
+    clipNotKey:{ko:'📋 클립보드에 있는 글자가 키 형식이 아니에요 · Gemini API 키(AIza…)를 복사해 주세요', en:'📋 The clipboard text is not a key · copy the Gemini API key (AIza…)', ja:'📋 クリップボードの文字はキーの形式ではありません · Gemini API キー（AIza…）をコピーしてください', zh:'📋 剪贴板里的文字不是密钥格式 · 请复制 Gemini API 密钥（AIza…）', th:'📋 ข้อความในคลิปบอร์ดไม่ใช่รูปแบบคีย์ · คัดลอกคีย์ Gemini API (AIza…)', vi:'📋 Văn bản trong bảng nhớ tạm không đúng định dạng khóa · hãy sao chép khóa Gemini API (AIza…)', es:'📋 El texto del portapapeles no tiene formato de clave · copia la clave de Gemini API (AIza…)'},
+    whyFlight:{ko:'항공권 도착일 기준', en:'Based on flight arrival', ja:'航空券の到着日基準', zh:'按机票抵达日', th:'ตามวันถึงของตั๋วเครื่องบิน', vi:'Theo ngày đến của vé máy bay', es:'Según la llegada del vuelo'},
+    srcHotel:{ko:'🏨 오늘의 숙소 기준', en:'🏨 Today\'s hotel', ja:'🏨 今日の宿', zh:'🏨 今日住宿', th:'🏨 ที่พักวันนี้', vi:'🏨 Khách sạn hôm nay', es:'🏨 Hotel de hoy'},
+    srcGps:{ko:'📍 내 현재 위치', en:'📍 My current location', ja:'📍 現在地', zh:'📍 我的当前位置', th:'📍 ตำแหน่งของฉันตอนนี้', vi:'📍 Vị trí hiện tại của tôi', es:'📍 Mi ubicación actual'},
+    srcAll:{ko:'전체 보기', en:'Show all', ja:'すべて表示', zh:'查看全部', th:'ดูทั้งหมด', vi:'Xem tất cả', es:'Ver todo'},
+    srcHotelToast:{ko:'🏨 오늘의 숙소 기준으로 조회해요', en:'🏨 Showing results based on today\'s hotel', ja:'🏨 今日の宿を基準に表示します', zh:'🏨 以今日住宿为基准显示', th:'🏨 แสดงผลตามที่พักวันนี้', vi:'🏨 Hiển thị theo khách sạn hôm nay', es:'🏨 Mostrando resultados según el hotel de hoy'},
+    srcGpsToast:{ko:'📍 내 현재 위치 기준으로 조회해요', en:'📍 Showing results based on your current location', ja:'📍 現在地を基準に表示します', zh:'📍 以我的当前位置为基准显示', th:'📍 แสดงผลตามตำแหน่งปัจจุบันของฉัน', vi:'📍 Hiển thị theo vị trí hiện tại của tôi', es:'📍 Mostrando resultados según tu ubicación actual'},
+    placesHotelNote:{ko:'🏨 오늘의 숙소 기준 · 반경 2km · 평점 4.5 이상', en:'🏨 Based on today\'s hotel · 2km radius · rating 4.5+', ja:'🏨 今日の宿基準 · 半径2km · 評価4.5以上', zh:'🏨 以今日住宿为基准 · 半径2km · 评分4.5以上', th:'🏨 ตามที่พักวันนี้ · รัศมี 2 กม. · คะแนน 4.5 ขึ้นไป', vi:'🏨 Theo khách sạn hôm nay · bán kính 2km · đánh giá 4.5+', es:'🏨 Según el hotel de hoy · radio 2 km · valoración 4.5+'},
+    commBarHotel:{ko:'🏨 오늘의 숙소 도시 기준 · {c}', en:'🏨 Today\'s hotel city · {c}', ja:'🏨 今日の宿の都市基準 · {c}', zh:'🏨 以今日住宿城市为基准 · {c}', th:'🏨 ตามเมืองของที่พักวันนี้ · {c}', vi:'🏨 Theo thành phố khách sạn hôm nay · {c}', es:'🏨 Según la ciudad del hotel de hoy · {c}'},
+    commBarGps:{ko:'📍 내 현재 위치 도시 기준 · {c}', en:'📍 Based on my current city · {c}', ja:'📍 現在地の都市基準 · {c}', zh:'📍 以我当前所在城市为基准 · {c}', th:'📍 ตามเมืองตำแหน่งปัจจุบันของฉัน · {c}', vi:'📍 Theo thành phố hiện tại của tôi · {c}', es:'📍 Según mi ciudad actual · {c}'},
+    commBarNone:{ko:'🏨 오늘의 숙소를 저장하면 그 도시 기준으로 보여요', en:'🏨 Save today\'s hotel to see posts for its city', ja:'🏨 今日の宿を登録するとその都市基準で表示します', zh:'🏨 保存今日住宿后按该城市显示', th:'🏨 บันทึกที่พักวันนี้แล้วจะแสดงตามเมืองนั้น', vi:'🏨 Lưu khách sạn hôm nay để xem theo thành phố đó', es:'🏨 Guarda el hotel de hoy para ver por su ciudad'},
+    ocrTimeout:{ko:'⏱️ 사진 읽는 시간이 오래 걸려 멈췄어요 · 다시 사진을 넣어 주세요', en:'⏱️ Reading took too long and stopped · please add the photo again', ja:'⏱️ 写真の読み取りに時間がかかり過ぎたため止めました · もう一度写真を入れてください', zh:'⏱️ 读取照片时间过长已停止 · 请重新放入照片', th:'⏱️ อ่านภาพนานเกินไปจึงหยุดแล้ว · กรุณาใส่ภาพอีกครั้ง', vi:'⏱️ Đọc ảnh quá lâu nên đã dừng · hãy thêm ảnh lại', es:'⏱️ La lectura tardó demasiado y se detuvo · vuelve a añadir la foto'},
+    ocrReadingMulti:{ko:'🤖 사진 {n}장에서 숙소 정보를 읽고 있어요…', en:'🤖 Reading hotel details from {n} photos…', ja:'🤖 {n}枚の写真から宿の情報を読み取っています…', zh:'🤖 正在从 {n} 张照片读取住宿信息…', th:'🤖 กำลังอ่านข้อมูลที่พักจากภาพ {n} รูป…', vi:'🤖 Đang đọc thông tin khách sạn từ {n} ảnh…', es:'🤖 Leyendo datos del hotel en {n} fotos…'},
+    ocrReadDoneMulti:{ko:'✨ 사진 {n}장에서 숙소 정보를 채웠어요', en:'✨ Filled hotel details from {n} photos', ja:'✨ {n}枚の写真から宿の情報を入れました', zh:'✨ 已从 {n} 张照片填入住宿信息', th:'✨ กรอกข้อมูลที่พักจากภาพ {n} รูปแล้ว', vi:'✨ Đã điền thông tin khách sạn từ {n} ảnh', es:'✨ Datos del hotel rellenados con {n} fotos'},
+    tabTrip:{ko:'비서', en:'Assistant', ja:'アシスタント', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Asistente'},
+    tabTranslator:{ko:'번역기', en:'Translator', ja:'翻訳', zh:'翻译', th:'นักแปล', vi:'Dịch', es:'Traductor'},
+    tabCommunity:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
+    tabTripAria:{ko:'눌러서 🧳 여행 비서로', en:'Tap to go to 🧳 Trip assistant', ja:'タップして 🧳 旅行アシスタントへ', zh:'点按前往 🧳 旅行助手', th:'แตะเพื่อไปที่ 🧳 ผู้ช่วยเดินทาง', vi:'Chạm để đến 🧳 Trợ lý du lịch', es:'Pulsa para ir al 🧳 Asistente de viaje'},
+    tabTrAria:{ko:'눌러서 🎙️ 번역기로', en:'Tap to go to 🎙️ Translator', ja:'タップして 🎙️ 翻訳へ', zh:'点按前往 🎙️ 翻译', th:'แตะเพื่อไปที่ 🎙️ นักแปล', vi:'Chạm để đến 🎙️ Dịch', es:'Pulsa para ir al 🎙️ Traductor'},
+    tabCommAria:{ko:'눌러서 🌏 커뮤니티로', en:'Tap to go to 🌏 Community', ja:'タップして 🌏 コミュニティへ', zh:'点按前往 🌏 社区', th:'แตะเพื่อไปที่ 🌏 ชุมชน', vi:'Chạm để đến 🌏 Cộng đồng', es:'Pulsa para ir a 🌏 Comunidad'}
+  };
+  function v291T(key, vars){
+    var l = 'ko';
+    try{ l = String((typeof uiLang === 'string' && uiLang) || localStorage.getItem('ui_lang_v1') || 'ko'); }catch(e0){}
+    if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
+    var row = V291_T[key] || null;
+    var s = row ? String(row[l] || row.en || row.ko || '') : String(key);
+    if(vars){ for(var k in vars){ if(Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k])); } }
+    return s;
+  }
+  try{ if(typeof window !== 'undefined') window.v291T = v291T; }catch(eT291){}
+
+  var V291_GEO_MODE_KEY = 'jb291_geo_src_v1';
+  var V291_PHOTO_MAX_DIM = 1600, V291_PHOTO_Q = 0.82, V291_OCR_TIMEOUT_MS = 25000;
+  var V291_NOON_HOUR = 12;
+  var V291_CITY_CC = { bangkok:'TH', chiangmai:'TH', phuket:'TH', pattaya:'TH', tokyo:'JP', osaka:'JP', fukuoka:'JP', sapporo:'JP', okinawa:'JP', seoul:'KR', busan:'KR', taipei:'TW', singapore:'SG', hanoi:'VN', danang:'VN', hochiminh:'VN', kualalumpur:'MY', manila:'PH', bali:'ID', paris:'FR', london:'GB', newyork:'US', guam:'GU', hongkong:'HK', macau:'MO' };
+  var V291_CITY_LATLON = { bangkok:[13.7563,100.5018], chiangmai:[18.7883,98.9853], phuket:[7.8804,98.3923], pattaya:[12.9236,100.8825], tokyo:[35.6762,139.6503], osaka:[34.6937,135.5023], fukuoka:[33.5902,130.4017], sapporo:[43.0618,141.3545], okinawa:[26.2124,127.6809], seoul:[37.5665,126.978], busan:[35.1796,129.0756], taipei:[25.033,121.5654], singapore:[1.3521,103.8198], hanoi:[21.0278,105.8342], danang:[16.0544,108.2022], hochiminh:[10.8231,106.6297], kualalumpur:[3.139,101.6869], manila:[14.5995,120.9842], bali:[-8.4095,115.1889], paris:[48.8566,2.3522], london:[51.5074,-0.1278], newyork:[40.7128,-74.006], guam:[13.4443,144.7937], hongkong:[22.3193,114.1694], macau:[22.1987,113.5439] };
+  var V291_AIR_CC = { BKK:'TH', DMK:'TH', CNX:'TH', HKT:'TH', KBV:'TH', USM:'TH', NRT:'JP', HND:'JP', KIX:'JP', FUK:'JP', CTS:'JP', OKA:'JP', NGO:'JP', ICN:'KR', GMP:'KR', PUS:'KR', CJU:'KR', TAE:'KR', TPE:'TW', KHH:'TW', TSA:'TW', SIN:'SG', HAN:'VN', SGN:'VN', DAD:'VN', CXR:'VN', PQC:'VN', KUL:'MY', MNL:'PH', CEB:'PH', DPS:'ID', CGK:'ID', HKG:'HK', MFM:'MO', CDG:'FR', LHR:'GB', JFK:'US', LAX:'US', SFO:'US', GUM:'GU', SYD:'AU', MEL:'AU', DXB:'AE' };
+  var V291_PHONE_CC = { '886':'TW', '852':'HK', '853':'MO', '84':'VN', '86':'CN', '81':'JP', '82':'KR', '66':'TH', '65':'SG', '63':'PH', '62':'ID', '61':'AU', '60':'MY', '49':'DE', '44':'GB', '39':'IT', '34':'ES', '33':'FR', '1':'US' };
+  var V291_TEXT_CC = [
+    ['TH', ['thailand','bangkok','chiang mai','chiangmai','phuket','pattaya','태국','방콕','치앙마이','푸껫','파타야','ประเทศไทย','กรุงเทพ','タイ','バンコク','泰国','曼谷']],
+    ['JP', ['japan','tokyo','osaka','kyoto','fukuoka','sapporo','okinawa','일본','도쿄','오사카','후쿠오카','삿포로','오키나와','日本','東京','大阪','日本','日本']],
+    ['VN', ['vietnam','hanoi','ha noi','ho chi minh','saigon','da nang','danang','nha trang','phu quoc','베트남','하노이','호치민','다낭','나트랑','푸꾸옥','ベトナム','ベトナム','越南','河内']],
+    ['TW', ['taiwan','taipei','kaohsiung','대만','타이베이','가오슝','台湾','台北','台湾']],
+    ['SG', ['singapore','싱가포르','新加坡','シンガポール']],
+    ['MY', ['malaysia','kuala lumpur','쿠알라룸푸르','マレーシア','马来西亚','吉隆坡']],
+    ['PH', ['philippines','manila','cebu','필리핀','마닐라','세부','フィリピン','菲律宾']],
+    ['ID', ['indonesia','bali','jakarta','인도네시아','발리','자카르타','インドネシア','印度尼西亚','巴厘']],
+    ['KR', ['korea','seoul','busan','한국','서울','부산','韓国','韩国']],
+    ['HK', ['hong kong','hongkong','홍콩','香港','ホンコン']],
+    ['MO', ['macau','macao','마카오','澳门','マカオ']],
+    ['US', ['united states','usa','new york','los angeles','san francisco','hawaii','미국','뉴욕','로스앤젤레스','ハワイ','美国']],
+    ['FR', ['france','paris','프랑스','파리','フランス','法国','巴黎']],
+    ['GB', ['united kingdom','england','london','영국','런던','イギリス','英国','伦敦']],
+    ['AU', ['australia','sydney','melbourne','호주','시드니','オーストラリア','澳大利亚']],
+    ['GU', ['guam','괌','グアム','关岛']]
+  ];
+  function v291Pad2(n){ n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+  function v291DateObj(now){
+    var d = (now == null) ? new Date() : ((now instanceof Date) ? now : new Date(Number(now)));
+    if(!d || !isFinite(d.getTime())) d = new Date();
+    return d;
+  }
+  function v291IsoOfDate(d){
+    d = v291DateObj(d);
+    return String(d.getFullYear()) + '-' + v291Pad2(d.getMonth() + 1) + '-' + v291Pad2(d.getDate());
+  }
+  function v291IsoFromAny(s){
+    var t = String(s == null ? '' : s).trim();
+    if(!t) return '';
+    var m = t.match(/(\d{4})[-\/.]\s*(\d{1,2})[-\/.]\s*(\d{1,2})/);
+    if(m) return m[1] + '-' + v291Pad2(m[2]) + '-' + v291Pad2(m[3]);
+    return '';
+  }
+  function v291IsoPlus(iso, days){
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    d.setDate(d.getDate() + (Number(days) || 0));
+    return v291IsoOfDate(d);
+  }
+  function v291ArrivalInfo(){
+    /* 등록된 항공권의 도착 날짜·시간 — ① 금고 티켓(v179Tickets/v173bTicketGet) ② 저장된 원본 티켓의 도착 필드
+       ③ 최근 편명 조회 결과(window.jbFlightData: arrivalLocal · gateArrivalTimes.scheduled + 도착 공항 TZ)
+       도착 시간이 없으면 티켓 날짜(출발일)를 도착일로 본다. 06시 전 도착은 early=true(그 새벽부터 1일차). */
+    var t = null, raw = null;
+    try{ if(typeof v179Tickets === 'function'){ var p = v179Tickets(); if(p && p.outbound) t = p.outbound; } }catch(e0){}
+    try{ var mm = JSON.parse(localStorage.getItem('jb169_vault_meta_v1') || 'null'); if(mm && mm.ticket){ raw = mm.ticket; if(!t) t = raw; } }catch(e1){}
+    try{ if(!t && typeof v173bTicketGet === 'function'){ var t0 = v173bTicketGet(); if(t0 && (t0.flight || t0.date || t0.from || t0.to)) t = t0; } }catch(e2){}
+    if(!t && !raw) return null;
+    var tt = t || {}, src = raw || tt;
+    function pickTime(v){ var m = String(v == null ? '' : v).match(/(\d{1,2})\s*[:시]\s*(\d{2})/); return m ? (v291Pad2(m[1]) + ':' + m[2]) : ''; }
+    var date = v291IsoFromAny(tt.date || src.date || '');
+    var time = pickTime(src.arrivalTime || src.arrTime || src.arriveTime || src.arrivalLocal || '') || pickTime(tt.arrivalTime || tt.arrTime || tt.arrivalLocal || '');
+    var arrDate = v291IsoFromAny(src.arrivalDate || src.arrDate || src.arriveDate || tt.arrivalDate || tt.arrDate || '');
+    try{
+      var fd = (typeof window !== 'undefined') ? window.jbFlightData : null;
+      if(fd){
+        var fi = String(fd.iata || '').toUpperCase().replace(/\s+/g, '');
+        var tf = String(tt.flight || src.flight || '').toUpperCase().replace(/\s+/g, '');
+        var match = (!tf || !fi || fi === tf || fi.indexOf(tf) === 0 || tf.indexOf(fi) === 0);
+        if(match){
+          var ft = pickTime(fd.arrivalLocal);
+          if(ft) time = ft;
+          var ga = fd.gateArrivalTimes || {};
+          var ep = Number(ga.scheduled || ga.estimated || ga.actual || 0);
+          if(isFinite(ep) && ep > 0){
+            var ms = ep < 1e12 ? ep * 1000 : ep;
+            var tz = '';
+            try{ tz = String((fd.destination && (fd.destination.TZ || fd.destination.tz)) || '').replace(/^:/, ''); }catch(eTz){}
+            var ds = '';
+            try{
+              if(tz && typeof Intl !== 'undefined'){
+                ds = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(ms));
+              }
+            }catch(eFmt){ ds = ''; }
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){
+              try{ ds = v291IsoOfDate(new Date(ms)); }catch(eD){ ds = ''; }
+            }
+            if(/^\d{4}-\d{2}-\d{2}$/.test(ds)) arrDate = ds;
+          }
+        }
+      }
+    }catch(e3){}
+    if(!date) date = arrDate;
+    if(!arrDate) arrDate = date;
+    if(!arrDate) return null;
+    var early = false;
+    if(time){ var hh = parseInt(time.slice(0, 2), 10); early = isFinite(hh) && hh >= 0 && hh < 6; }
+    return { date:arrDate, depDate:date, time:time, early:early, flight:String(tt.flight || src.flight || ''), to:String(tt.to || src.to || '') };
+  }
+  function v291FlightDayNo(info, now){
+    /* 항공권 도착일 A → 1일차. A+1 12:00 부터 2일차, A+2 12:00 부터 3일차 …
+       00:00~05:59 새벽 도착도 도착일(A) 0시부터 1일차로 친다. */
+    if(!info || !info.date) return 0;
+    var p = String(info.date).split('-');
+    if(p.length !== 3) return 0;
+    var nowD = v291DateObj(now);
+    var base = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), V291_NOON_HOUR, 0, 0, 0);
+    var ms = nowD.getTime();
+    if(ms < base.getTime()){
+      var iso = v291IsoOfDate(nowD);
+      if(iso < info.date) return 0;      // 아직 출발 전
+      return 1;                           // 도착일 0시 ~ 정오 전(새벽 포함) = 1일차
+    }
+    var k = Math.floor((ms - base.getTime()) / 86400000);
+    if(k < 0) k = 0;
+    return k + 1;
+  }
+  function v291NowHour(now){ return v291DateObj(now).getHours(); }
+  function v291CcName(cc){
+    cc = String(cc || '').toUpperCase();
+    if(!cc) return '';
+    try{ if(typeof v215T === 'function'){ var s = v215T('cc' + cc); if(s && s !== ('cc' + cc)) return String(s); } }catch(e0){}
+    try{ if(typeof v160T === 'function'){ var s2 = v160T('cc' + cc, ''); if(s2 && s2 !== ('cc' + cc)) return String(s2); } }catch(e1){}
+    return cc;
+  }
+  function v291CcFromText(text){
+    var low = String(text == null ? '' : text).toLowerCase();
+    if(!low) return '';
+    for(var i = 0; i < V291_TEXT_CC.length; i++){
+      var row = V291_TEXT_CC[i], keys = row[1];
+      for(var j = 0; j < keys.length; j++){ if(keys[j] && low.indexOf(String(keys[j]).toLowerCase()) >= 0) return row[0]; }
+    }
+    return '';
+  }
+  function v291CcFromPhone(phone){
+    var s = String(phone == null ? '' : phone).replace(/[^\d+]/g, '');
+    if(s.charAt(0) !== '+') return '';
+    var d = s.slice(1);
+    var keys = ['886','852','853','84','86','81','82','66','65','63','62','61','60','49','44','39','34','33','1'];
+    for(var i = 0; i < keys.length; i++){ if(d.indexOf(keys[i]) === 0) return V291_PHONE_CC[keys[i]] || ''; }
+    return '';
+  }
+  function v291CcOfHotel(h, text, cityKey){
+    h = h || {};
+    var c = String(h.cc || h.countryCode || '').trim().toUpperCase();
+    if(c && c !== 'KR') return c;
+    if(cityKey && V291_CITY_CC[cityKey]) return V291_CITY_CC[cityKey];
+    var fromText = v291CcFromText(text);
+    if(fromText) return fromText;
+    var fromPhone = v291CcFromPhone(h.phone);
+    if(fromPhone) return fromPhone;
+    var fromAddr = v291CcFromText(String(h.addr || '') + ' ' + String(h.name || ''));
+    if(fromAddr) return fromAddr;
+    try{
+      if(typeof v179Tickets === 'function'){
+        var p = v179Tickets(), to = p && p.outbound && p.outbound.to ? String(p.outbound.to) : '';
+        var code = '';
+        try{ if(typeof v185Code === 'function') code = String(v185Code(to) || '').toUpperCase(); }catch(e0){}
+        if(!code){ var m = to.toUpperCase().match(/(?:^|[^A-Z])([A-Z]{3})(?:$|[^A-Z])/); if(m) code = m[1]; }
+        if(code && V291_AIR_CC[code]) return V291_AIR_CC[code];
+        try{ if(typeof v285FoodCityFromText === 'function'){ var ck = (typeof v285FoodCityKey === 'function') ? v285FoodCityKey(v285FoodCityFromText(to)) : ''; if(ck && V291_CITY_CC[ck]) return V291_CITY_CC[ck]; } }catch(e1){}
+      }
+    }catch(e2){}
+    return '';
+  }
+  function v291GeoMode(){
+    var mode = 'hotel';
+    try{ mode = String(localStorage.getItem(V291_GEO_MODE_KEY) || 'hotel'); }catch(e0){}
+    return (mode === 'gps') ? 'gps' : 'hotel';
+  }
+  function v291HotelBase(){
+    /* 오늘의 숙소(📌 핀 > 정오 전환 > 항공권 도착일) — 모드가 'hotel' 이고 숙소가 있을 때만 반환,
+       없거나 '📍 내 현재 위치' 로 바꿨으면 null → 기존 GPS 로 폴백 */
+    if(v291GeoMode() !== 'hotel') return null;
+    var r = null;
+    try{ r = (typeof v169TodayHotel === 'function') ? v169TodayHotel() : null; }catch(e0){ r = null; }
+    if(!r || !r.hotel) return null;
+    var h = r.hotel;
+    var name = String(h.name || ''), addr = String(h.addr || '');
+    if(!name && !addr) return null;
+    var text = [name, addr, h.city || '', h.country || ''].join(' ');
+    var cityKey = '', city = '';
+    try{ if(typeof v285FoodCityFromText === 'function'){ var found = v285FoodCityFromText(text); if(found){ cityKey = (typeof v285FoodCityKey === 'function') ? v285FoodCityKey(found) : ''; city = found; } } }catch(e1){}
+    if(!city){
+      try{ if(h.city){ city = String(h.city); cityKey = (typeof v285FoodCityKey === 'function') ? v285FoodCityKey(city) : String(city).toLowerCase(); } }catch(e2){}
+    }
+    if(!city && cityKey){
+      try{ if(typeof v285FoodCityName === 'function') city = v285FoodCityName(cityKey); }catch(e3){}
+    }
+    if(!city){
+      /* 도시 이름을 못 찾으면 주소 첫 조각을 도시로 (예: "123 Sukhumvit Rd, Bangkok" → Bangkok) */
+      var parts = addr.split(',').map(function(x){ return String(x || '').trim(); }).filter(function(x){ return !!x; });
+      if(parts.length >= 2){ city = parts[parts.length - 2] || parts[parts.length - 1]; }
+    }
+    var cc = v291CcOfHotel(h, text, cityKey);
+    var lat = null, lon = null;
+    try{ if(h.lat != null && isFinite(Number(h.lat)) && h.lat !== '') lat = Number(h.lat); }catch(e4){}
+    try{ if(h.lon != null && isFinite(Number(h.lon)) && h.lon !== '') lon = Number(h.lon); }catch(e5){}
+    if((lat === null || lon === null) && cityKey && V291_CITY_LATLON[cityKey]){
+      lat = V291_CITY_LATLON[cityKey][0]; lon = V291_CITY_LATLON[cityKey][1];
+    }
+    return { hotel:h, why:r.why || '', name:name, addr:addr, city:city || '', cityKey:cityKey, cc:cc, lat:lat, lon:lon, text:text };
+  }
+  function v291BaseCc(){
+    try{ var hb = v291HotelBase(); return (hb && hb.cc) ? String(hb.cc).toUpperCase() : ''; }catch(e){ return ''; }
+  }
+  var V291_EU_SET = { AT:1, BE:1, BG:1, HR:1, CY:1, CZ:1, DK:1, EE:1, FI:1, FR:1, DE:1, GR:1, HU:1, IE:1, IT:1, LV:1, LT:1, LU:1, MT:1, NL:1, PL:1, PT:1, RO:1, SK:1, SI:1, ES:1, SE:1, GB:1, UK:1, CH:1, NO:1, IS:1 };
+  var V291_CC_CUR = { KR:'KRW', TH:'THB', JP:'JPY', VN:'VND', TW:'TWD', CN:'CNY', PH:'PHP', SG:'SGD', MY:'MYR', ID:'IDR', HK:'HKD', MO:'MOP', US:'USD', GU:'USD', FR:'EUR', DE:'EUR', IT:'EUR', ES:'EUR', NL:'EUR', AT:'EUR', BE:'EUR', PT:'EUR', GR:'EUR', FI:'EUR', IE:'EUR', EU:'EUR', GB:'GBP', CH:'CHF', AU:'AUD', NZ:'NZD', CA:'CAD', IN:'INR', RU:'RUB', BR:'BRL', MX:'MXN', AE:'AED', TR:'TRY', SA:'SAR', QA:'QAR', EG:'EGP', ZA:'ZAR', PL:'PLN', CZ:'CZK', HU:'HUF', DK:'DKK', SE:'SEK', NO:'NOK', IL:'ILS', AR:'ARS', KH:'KHR', LA:'LAK', MM:'MMK', NP:'NPR', LK:'LKR', BD:'BDT', MV:'MVR', MN:'MNT' };
+  function v291EuCc(cc){
+    var c = String(cc == null ? '' : cc).toUpperCase();
+    return !!V291_EU_SET[c];
+  }
+  function v291GroupCc(cc, mapObj){
+    var c = String(cc == null ? '' : cc).toUpperCase();
+    if(!c) return '';
+    if(mapObj && mapObj[c]) return c;
+    if(V291_EU_SET[c] && mapObj && mapObj.EU) return 'EU';
+    return c;
+  }
+  function v291BaseCur(){
+    try{
+      var hb = v291HotelBase();
+      if(!hb || !hb.cc) return '';
+      return V291_CC_CUR[String(hb.cc).toUpperCase()] || '';
+    }catch(e){ return ''; }
+  }
+  function v291V218PlaceFromHotel(){
+    var hb = null;
+    try{ hb = v291HotelBase(); }catch(e0){ hb = null; }
+    if(!hb) return null;
+    var nm = hb.city || hb.name || hb.addr || '';
+    if(!nm) return null;
+    var lat = (hb.lat != null) ? hb.lat : null, lon = (hb.lon != null) ? hb.lon : null;
+    var desc = nm + ((lat != null && lon != null) ? (' (latitude ' + Number(lat).toFixed(4) + ', longitude ' + Number(lon).toFixed(4) + ')') : (hb.cc ? (' · ' + v291CcName(hb.cc)) : ''));
+    return { name:nm, desc:desc, lat:lat, lon:lon, src:'hotel' };
+  }
+  function v291RefreshV218(){
+    try{
+      if(typeof v215ToolIsOpen !== 'function' || !v215ToolIsOpen()) return false;
+      var tid = String(v215ToolCur || '');
+      if(tid !== 'mySpots' && tid !== 'hotelTop5') return false;
+      var sc = (typeof v215El === 'function') ? v215El('v215ToolScroll') : null;
+      if(sc && typeof v215ToolHtml === 'function'){ sc.innerHTML = v215ToolHtml(tid, {}); sc.scrollTop = 0; }
+      var hbp = v291V218PlaceFromHotel();
+      if(hbp){
+        try{ V218_PLACE = hbp; }catch(e1){}
+        if(tid === 'mySpots'){ try{ if(v218ActiveTab) v218RunSpots(v218ActiveTab); }catch(e2){} try{ v218SpotsRepaint(); }catch(e3){} }
+        else { try{ v218RunHotels(v218HotelType); }catch(e4){} try{ v218HotelsRepaint(); }catch(e5){} }
+      } else {
+        try{ if(V218_PLACE && V218_PLACE.src === 'hotel') V218_PLACE = { name:'', desc:'', lat:null, lon:null, src:'' }; }catch(e6){}
+        if(tid === 'mySpots'){ try{ v218SpotsRepaint(); }catch(e7){} } else { try{ v218HotelsRepaint(); }catch(e8){} }
+        try{ v218Locate(tid === 'mySpots' ? 'spot' : 'hotel'); }catch(e9){}
+      }
+    }catch(e10){ return false; }
+    return true;
+  }
+  try{ if(typeof window !== 'undefined'){ window.v291BaseCur = v291BaseCur; window.v291EuCc = v291EuCc; window.v291GroupCc = v291GroupCc; window.v291V218PlaceFromHotel = v291V218PlaceFromHotel; window.v291RefreshV218 = v291RefreshV218; } }catch(eW9a){}
+  function v291Esc(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function v291SrcBarHtml(scope){
+    var hb = null; try{ hb = v291HotelBase(); }catch(e0){ hb = null; }
+    var mode = 'hotel'; try{ mode = v291GeoMode(); }catch(e1){ mode = 'hotel'; }
+    var hasHotel = !!hb;
+    var h = '<div class="v291srcbar" data-v291-srcbar="' + v291Esc(scope || '') + '">';
+    h += '<button type="button" class="v291srcbtn' + ((mode === 'hotel' && hasHotel) ? ' on' : '') + '" data-v291-src="hotel"' + (hasHotel ? '' : ' disabled') + '>'
+       + v291Esc(v291T('srcHotel')) + ((hasHotel && hb.city) ? (' · ' + v291Esc(hb.city)) : '') + '</button>';
+    h += '<button type="button" class="v291srcbtn' + ((mode === 'gps' || !hasHotel) ? ' on' : '') + '" data-v291-src="gps">' + v291Esc(v291T('srcGps')) + '</button>';
+    h += '</div>';
+    return h;
+  }
+  function v291BaseLabel(){
+    try{
+      var hb = v291HotelBase();
+      if(hb){ return v291T('srcHotel') + (hb.city ? (' · ' + hb.city) : (hb.cc ? (' · ' + v291CcName(hb.cc)) : '')); }
+    }catch(e0){}
+    return v291T('srcGps');
+  }
+  function v291SetGeoMode(mode, silent){
+    var m = (mode === 'gps') ? 'gps' : 'hotel';
+    try{ localStorage.setItem(V291_GEO_MODE_KEY, m); }catch(e0){}
+    try{ if(typeof aiPrefNative === 'function') aiPrefNative(V291_GEO_MODE_KEY, m); }catch(e1){}
+    try{ if(typeof v276State !== 'undefined' && v276State) v276State.cityFilterOff = false; }catch(e2){}
+    try{ if(typeof v285State !== 'undefined' && v285State){ v285State.cityManual = false; } }catch(e25){}
+    if(!silent){ try{ if(typeof toast === 'function') toast(v291T(m === 'gps' ? 'srcGpsToast' : 'srcHotelToast')); }catch(e3){} }
+    try{ v291RefreshAll(); }catch(e4){}
+    return m;
+  }
+  function v291PaintCommBar(){
+    var box = null;
+    try{ box = (typeof document !== 'undefined') ? document.getElementById('v291CommBaseBar') : null; }catch(e0){ box = null; }
+    if(!box) return false;
+    var mode = v291GeoMode();
+    var hb = null; try{ hb = v291HotelBase(); }catch(e1){ hb = null; }
+    var off = false;
+    try{ off = !!(typeof v276State !== 'undefined' && v276State && v276State.cityFilterOff); }catch(e2){}
+    var txt = '';
+    if(off) txt = v291T('srcAll');
+    else if(mode === 'hotel' && hb) txt = v291T('commBarHotel', { c:(hb.city || hb.name || hb.addr || '') });
+    else if(mode === 'gps'){
+      var gcity = '';
+      try{ if(typeof v285FoodCachedCity === 'function') gcity = v285FoodCachedCity(); }catch(e3){}
+      if(!gcity){ try{ if(typeof v285FoodGeoCc === 'function' && typeof v285FoodCityFromCc === 'function') gcity = v285FoodCityFromCc(v285FoodGeoCc()); }catch(e4){} }
+      txt = v291T('commBarGps', { c:(gcity || v291T('srcGps')) });
+    } else txt = v291T('commBarNone');
+    var h = '<div class="v291commbarTx" id="v291CommBaseTx">' + v291Esc(txt) + '</div>'
+      + '<div class="v291commbarBtns">'
+      + '<button type="button" class="v291srcbtn' + ((!off && mode === 'hotel' && hb) ? ' on' : '') + '" data-v291-src="hotel"' + (hb ? '' : ' disabled') + '>' + v291Esc(v291T('srcHotel')) + '</button>'
+      + '<button type="button" class="v291srcbtn' + ((!off && (mode === 'gps' || !hb)) ? ' on' : '') + '" data-v291-src="gps">' + v291Esc(v291T('srcGps')) + '</button>'
+      + '<button type="button" class="v291srcbtn' + (off ? ' on' : '') + '" data-v291-commfilter="all">' + v291Esc(v291T('srcAll')) + '</button>'
+      + '</div>';
+    box.innerHTML = h;
+    return true;
+  }
+  function v291CommFilterCity(){
+    try{
+      if(typeof v276State !== 'undefined' && v276State && v276State.cityFilterOff) return '';
+    }catch(e0){}
+    var mode = v291GeoMode();
+    if(mode === 'hotel'){
+      var hb = v291HotelBase();
+      if(!hb) return '';
+      return hb.cityKey || hb.city || '';
+    }
+    var gcity = '';
+    try{ if(typeof v285FoodCachedCity === 'function') gcity = v285FoodCachedCity(); }catch(e1){}
+    if(!gcity){ try{ if(typeof v285FoodGeoCc === 'function' && typeof v285FoodCityFromCc === 'function') gcity = v285FoodCityFromCc(v285FoodGeoCc()); }catch(e2){} }
+    if(!gcity) return '';
+    var key = gcity;
+    try{ if(typeof v285FoodCityKey === 'function') key = v285FoodCityKey(gcity) || gcity; }catch(e3){}
+    return key;
+  }
+  function v291CommPrefillCity(kind){
+    try{
+      if(typeof document === 'undefined') return false;
+      var id = (kind === 'qa') ? 'v276QaCity' : 'v276BoardCity';
+      var inp = document.getElementById(id);
+      if(!inp || String(inp.value || '').trim()) return false;
+      var hb = v291HotelBase();
+      var city = (hb && hb.city) ? hb.city : '';
+      if(!city) return false;
+      inp.value = city;
+      return true;
+    }catch(e0){ return false; }
+  }
+  function v291OnCommunityOpen(){
+    try{ v291PaintCommBar(); }catch(e0){}
+    try{ v291CommPrefillCity('board'); v291CommPrefillCity('qa'); }catch(e1){}
+    return true;
+  }
+  function v291OnToolClosed(){ return true; }
+  function v291RefreshAll(){
+    try{ var p = (typeof document !== 'undefined') ? document.getElementById('v291PlacesSrc') : null; if(p) p.innerHTML = v291SrcBarHtml('places'); }catch(e0){}
+    try{ var f = (typeof document !== 'undefined') ? document.getElementById('v291FoodSrc') : null; if(f) f.innerHTML = v291SrcBarHtml('food'); }catch(e1){}
+    try{ v291PaintCommBar(); }catch(e2){}
+    try{
+      if(typeof v215ToolCur === 'string' && v215ToolCur && typeof v215ToolIsOpen === 'function' && v215ToolIsOpen()){
+        var tid = v215ToolCur;
+        if(tid === 'michelin'){ try{ v216MichReset(); v216MichLoad(''); }catch(e3){} }
+        else if(tid === 'delivery' || tid === 'parcel' || tid === 'kick' || tid === 'card' || tid === 'rent' || tid === 'plug' || tid === 'pharmNum' || tid === 'fx' || tid === 'course' || tid === 'atm'){
+          var sc = (typeof v215El === 'function') ? v215El('v215ToolScroll') : null;
+          if(sc && typeof v215ToolHtml === 'function'){ sc.innerHTML = v215ToolHtml(tid, {}); sc.scrollTop = 0; if(typeof v215ToolAfter === 'function') v215ToolAfter(tid); }
+        }
+        else if(tid === 'mySpots' || tid === 'hotelTop5'){ try{ v291RefreshV218(); }catch(eV218){} }
+      }
+    }catch(e4){}
+    try{ var tsrc = (typeof document !== 'undefined') ? document.getElementById('v291TaxiSrc') : null; if(tsrc && typeof v291SrcBarHtml === 'function') tsrc.innerHTML = v291SrcBarHtml('taxi'); }catch(e5a){}
+    try{ var tm = (typeof document !== 'undefined') ? document.getElementById('taxiModal') : null; if(tm && !tm.hidden && typeof taxiPaint === 'function') taxiPaint(); }catch(e5){}
+    try{ if(typeof window !== 'undefined' && typeof window.v285FoodRetarget === 'function') window.v285FoodRetarget(); }catch(e6){}
+    try{
+      if(typeof document !== 'undefined'){
+        var cm = document.getElementById('v276CommModal');
+        if(cm && !cm.hidden && typeof v276PaintFeed === 'function'){
+          var kind = '';
+          try{ kind = (typeof v276State !== 'undefined' && v276State && v276State.panel) ? String(v276State.panel) : ''; }catch(e7){}
+          if(kind === 'board' || kind === 'qa') v276PaintFeed(kind);
+          try{ if(typeof v276PaintMode === 'function') v276PaintMode(); }catch(e8){}
+        }
+      }
+    }catch(e9){}
+    return true;
+  }
+  (function v291Wire(){
+    try{
+      if(typeof document !== 'undefined' && document && document.addEventListener){
+        document.addEventListener('click', function(ev){
+          var n = ev && ev.target, d = 0, src = '', cf = '';
+          while(n && d < 8){
+            try{
+              if(n.getAttribute){
+                src = String(n.getAttribute('data-v291-src') || '');
+                cf = String(n.getAttribute('data-v291-commfilter') || '');
+                if(src || cf) break;
+              }
+            }catch(e0){}
+            n = n.parentNode; d++;
+          }
+          if(src){
+            try{ if(n.disabled || n.getAttribute('aria-disabled') === 'true') return; }catch(e1){}
+            v291SetGeoMode(src === 'gps' ? 'gps' : 'hotel');
+            return;
+          }
+          if(cf === 'all'){
+            try{ if(typeof v276State !== 'undefined' && v276State) v276State.cityFilterOff = true; }catch(e2){}
+            try{ v291PaintCommBar(); }catch(e3){}
+            try{
+              if(typeof v276State !== 'undefined' && v276State && (v276State.panel === 'board' || v276State.panel === 'qa') && typeof v276PaintFeed === 'function') v276PaintFeed(v276State.panel);
+            }catch(e4){}
+            return;
+          }
+        });
+      }
+    }catch(e5){}
+    try{ v291PaintCommBar(); }catch(e6){}
+    try{
+      if(typeof window !== 'undefined'){
+        window.v291 = { T:v291T, t:v291T, V291_T:V291_T, geoMode:v291GeoMode, base:v291HotelBase, baseCc:v291BaseCc, baseLabel:v291BaseLabel,
+          setGeoMode:v291SetGeoMode, srcBarHtml:v291SrcBarHtml, refreshAll:v291RefreshAll, arrivalInfo:v291ArrivalInfo,
+          flightDayNo:v291FlightDayNo, nowHour:v291NowHour, ccOfHotel:v291CcOfHotel, ccName:v291CcName,
+          commBar:v291PaintCommBar, commFilterCity:v291CommFilterCity, commPrefillCity:v291CommPrefillCity,
+          commOpen:v291OnCommunityOpen, isoOfDate:v291IsoOfDate, isoPlus:v291IsoPlus, pad2:v291Pad2,
+          GEO_MODE_KEY:V291_GEO_MODE_KEY, PHOTO_MAX_DIM:V291_PHOTO_MAX_DIM, PHOTO_Q:V291_PHOTO_Q, OCR_TIMEOUT_MS:V291_OCR_TIMEOUT_MS,
+          NOON_HOUR:V291_NOON_HOUR };
+        window.v291T = v291T;
+        window.v291GeoMode = v291GeoMode;
+        window.v291HotelBase = v291HotelBase;
+        window.v291BaseCc = v291BaseCc;
+        window.v291SetGeoMode = v291SetGeoMode;
+        window.v291ArrivalInfo = v291ArrivalInfo;
+        window.v291FlightDayNo = v291FlightDayNo;
+        window.v291RefreshAll = v291RefreshAll;
+        window.v291PaintCommBar = v291PaintCommBar;
+        window.v291CommFilterCity = v291CommFilterCity;
+        window.v291OnCommunityOpen = v291OnCommunityOpen;
+      }
+    }catch(e7){}
+  })();
+
   /* ---- 글자 메타 — 여권/E-티켓 저장 여부 · 일차별 호텔 목록 ---- */
   function v169MetaGet(){
     var m = v169SGet(JB169_META_KEY, {});
@@ -35938,7 +36652,23 @@ window.addEventListener('unhandledrejection', function(e){
   // 일차 번호가 비어 있으면 날짜 순서대로 1일차·2일차… 를 채운다
   function v169DayFill(list){
     var arr = list || [], i;
-    arr.sort(function(a, b){ return String(a.date || '') < String(b.date || '') ? -1 : (String(a.date || '') > String(b.date || '') ? 1 : 0); });
+    /* v291: 날짜가 있는 카드 먼저(일차→날짜 순) · 날짜가 비어 있는 카드는 뒤로(일차 순)
+       — 날짜 없는 2일차 카드가 날짜 있는 1일차 카드보다 위로 올라오지 않게 정렬 */
+    arr.sort(function(a, b){
+      var da = String((a && a.date) || '').trim(), db = String((b && b.date) || '').trim();
+      var ha = !!da, hb = !!db;
+      var na = Number(a && a.day), nb = Number(b && b.day);
+      var va = (isFinite(na) && na > 0) ? na : 999, vb = (isFinite(nb) && nb > 0) ? nb : 999;
+      if(ha !== hb) return ha ? -1 : 1;
+      if(ha){
+        if(da !== db) return da < db ? -1 : 1;
+        if(va !== vb) return va - vb;
+        return 0;
+      }
+      if(va !== vb) return va - vb;
+      if(da !== db) return da < db ? -1 : 1;
+      return 0;
+    });
     for(i = 0; i < arr.length; i++){ var d = Number(arr[i].day); if(!(isFinite(d) && d > 0)) arr[i].day = i + 1; }
     return arr;
   }
@@ -35999,12 +36729,60 @@ window.addEventListener('unhandledrejection', function(e){
     if(m.pin){
       for(i = 0; i < list.length; i++){ if(String(list[i].id) === String(m.pin)) return { hotel:list[i], why:'pin' }; }
     }
-    for(i = 0; i < list.length; i++){ if(String(list[i].date || '') === t) return { hotel:list[i], why:'today' }; }
-    for(i = 0; i < list.length; i++){
-      var h = list[i];
-      if(h.checkin && h.checkout && t >= String(h.checkin) && t < String(h.checkout)) return { hotel:h, why:'stay' };
+    if(list.length){
+      var v291now = (typeof v291DateObj === 'function') ? v291DateObj(now) : new Date(now == null ? Date.now() : Number(now));
+      var v291nowMs = v291now.getTime();
+      var v291arr = null;
+      try{ v291arr = (typeof v291ArrivalInfo === 'function') ? v291ArrivalInfo() : null; }catch(eA291){ v291arr = null; }
+      function v291Noon(iso){ var p = String(iso || '').split('-'); if(p.length !== 3) return NaN; var dd = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), V291_NOON_HOUR, 0, 0, 0); return dd.getTime(); }
+      function v291Zero(iso){ var p = String(iso || '').split('-'); if(p.length !== 3) return NaN; var dd = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 0, 0, 0, 0); return dd.getTime(); }
+      /* ① 숙소에 체크인 날짜(h.date / h.checkin)가 직접 적혀 있으면 그 날짜 12:00 기준 우선 —
+           날짜 D 숙소는 D 00:00 부터 D+1 12:00 까지, D+1 12:00 이 되면 다음 일차 숙소로 넘어간다 (정오 체크아웃) */
+      var v291slotHit = null, v291slotWhy = '';
+      for(i = 0; i < list.length; i++){
+        var hs = list[i], ds = String(hs.date || hs.checkin || '').trim();
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)) continue;
+        var st0 = v291Zero(ds), en0 = v291Noon((typeof v291IsoPlus === 'function') ? v291IsoPlus(ds, 1) : '');
+        if(!isFinite(st0) || !isFinite(en0)) continue;
+        if(v291nowMs >= st0 && v291nowMs < en0){
+          v291slotHit = hs;
+          v291slotWhy = (ds === t) ? 'today' : 'stay';
+          break;
+        }
+      }
+      if(v291slotHit) return { hotel:v291slotHit, why:v291slotWhy };
+      /* ② 항공권 도착일·시간 기준 — 도착일 A 가 1일차(00:00~05:59 새벽 도착도 그 새벽부터 1일차)
+            · 다음 일차 전환은 A+k일 12:00 정오 — 그 날짜 숙소의 다음 날 12:00 이 지나면 다음 일차로
+            · 숙소에 체크인 날짜가 없으면 항공권 도착일 + (day-1) 일 기준 */
+      if(v291arr && v291arr.date){
+        var v291dayNo = 0;
+        try{ v291dayNo = (typeof v291FlightDayNo === 'function') ? v291FlightDayNo(v291arr, v291now) : 0; }catch(eD291){ v291dayNo = 0; }
+        if(v291dayNo >= 1){
+          var v291targetDate = (typeof v291IsoPlus === 'function') ? v291IsoPlus(v291arr.date, v291dayNo - 1) : '';
+          for(i = 0; i < list.length; i++){
+            var hd1 = String(list[i].date || list[i].checkin || '').trim();
+            if(hd1 && hd1 === v291targetDate) return { hotel:list[i], why:(v291targetDate === t ? 'today' : 'flight') };
+          }
+          var v291byDay = null;
+          for(i = 0; i < list.length; i++){
+            var hd2 = String(list[i].date || list[i].checkin || '').trim();
+            if(!hd2 && Number(list[i].day) === v291dayNo){ v291byDay = list[i]; break; }
+          }
+          if(v291byDay) return { hotel:v291byDay, why:(v291targetDate === t ? 'today' : 'flight') };
+          for(i = 0; i < list.length; i++){
+            if(Number(list[i].day) === v291dayNo) return { hotel:list[i], why:(v291targetDate === t ? 'today' : 'flight') };
+          }
+          if(v291nowMs < v291Zero(v291arr.date)) return { hotel:list[0], why:'first' };
+        }
+      }
+      /* ③ 항공권 정보가 없을 때의 기존 규칙 — 오늘 날짜 → 체크인 기간 → 첫 번째 */
+      for(i = 0; i < list.length; i++){ if(String(list[i].date || '') === t) return { hotel:list[i], why:'today' }; }
+      for(i = 0; i < list.length; i++){
+        var h2 = list[i];
+        if(h2.checkin && h2.checkout && t >= String(h2.checkin) && t < String(h2.checkout)) return { hotel:h2, why:'stay' };
+      }
+      return { hotel:list[0], why:'first' };
     }
-    if(list.length) return { hotel:list[0], why:'first' };
     var d = (typeof v168LodgingGet === 'function') ? v168LodgingGet() : {};
     if(d && (d.addr || d.name)){
       return { hotel:{ id:'manual', name:String(d.name || ''), addr:String(d.addr || ''), phone:String(d.phone || ''),
@@ -36119,6 +36897,7 @@ window.addEventListener('unhandledrejection', function(e){
     return t;
   }
   function v169WhyTag(why){
+    if(why === 'flight') return (typeof v291T === 'function') ? v291T('whyFlight') : v169T('v169TodayMatched', '오늘 날짜와 맞아요');
     if(why === 'today') return v169T('v169TodayMatched', '오늘 날짜와 맞아요');
     if(why === 'pin') return v169T('v169TodayPinned', '직접 고른 숙소');
     if(why === 'stay') return v169T('v169TodayStay', '체크인 기간 중');
@@ -36126,12 +36905,18 @@ window.addEventListener('unhandledrejection', function(e){
     if(why === 'first') return v169T('v169TodayFirst', '첫 번째 숙소');
     return '';
   }
+  function v169DayLabelSafe(h){
+    try{ if(typeof v193DayLabelText === 'function') return v193DayLabelText(h); }catch(e0){}
+    try{ if(typeof v169DayLabel === 'function') return v169DayLabel(h); }catch(e1){}
+    var d = Number(h && h.day);
+    return (isFinite(d) && d > 0) ? (d + '일차') : '';
+  }
   function v169TodayHtml(r){
     if(!r || !r.hotel){
       return '<p class="p168tip" id="vaultTodayEmpty">' + v169Esc(v169T('v169NoHotel', '아직 등록된 숙소가 없어요 · 아래에서 1일차 숙소를 넣어 주세요')) + '</p>';
     }
     var h = r.hotel, s = '';
-    s += '<div class="p169hrow"><span class="p169day">' + v169Esc(v193DayLabelText(h)) + '</span>'
+    s += '<div class="p169hrow"><span class="p169day">' + v169Esc(v169DayLabelSafe(h)) + '</span>'
        + '<span class="p169tag">' + v169Esc(v169WhyTag(r.why)) + '</span></div>';
     if(h.name) s += '<div class="p169hname">' + v169Esc(h.name) + '</div>';
     if(h.addr) s += '<div class="p169haddr">📍 ' + v169Esc(h.addr) + '</div>';
@@ -36153,7 +36938,7 @@ window.addEventListener('unhandledrejection', function(e){
     for(i = 0; i < list.length; i++){
       var h = list[i], on = !!(today && today.hotel && String(today.hotel.id) === String(h.id));
       out += '<div class="p169hcard' + (on ? ' on' : '') + '">'
-          + '<div class="p169hrow"><span class="p169day">' + v169Esc(v193DayLabelText(h)) + '</span>'
+          + '<div class="p169hrow"><span class="p169day">' + v169Esc(v169DayLabelSafe(h)) + '</span>'
           + (on ? '<span class="p169tag">' + v169Esc(v169T('v169TodayTag', '오늘 숙소')) + '</span>' : '')
           + (h.date ? '<span class="p169date">' + v169Esc(h.date) + '</span>' : '') + '</div>'
           + (h.name ? '<div class="p169hname">' + v169Esc(h.name) + '</div>' : '')
@@ -36472,7 +37257,20 @@ window.addEventListener('unhandledrejection', function(e){
     var price = v169Val('vaultHPrice');
     if(!name && !addr){ v169Toast(v169T('v169NeedName', '호텔 이름이나 영문 주소를 넣어 주세요')); return false; }
     if(!date && !day){ v169Toast(v169T('v169NeedDate', '날짜나 일차를 넣어 주세요 (예: 2027-03-01 · 1일차)')); return false; }
-    var rec = v169HotelSave({ day:day, date:date, name:name, addr:addr, phone:phone, price:price });
+    /* v291: 같은 일차에 이미 숙소가 있으면 새 항목으로 쌓지 않고 기존 카드에 덮어쓰기(수정) */
+    var v291existing = null;
+    try{
+      if(String(day || '') !== '' && typeof v171HotelOfDay === 'function') v291existing = v171HotelOfDay(Number(day));
+    }catch(eEx0){ v291existing = null; }
+    if(!v291existing && date){
+      try{
+        var v291hl = v169Hotels(), v291hi;
+        for(v291hi = 0; v291hi < v291hl.length; v291hi++){
+          if(String(v291hl[v291hi].date || '') === String(date)){ v291existing = v291hl[v291hi]; break; }
+        }
+      }catch(eEx1){ v291existing = null; }
+    }
+    var rec = v169HotelSave({ id:(v291existing ? v291existing.id : ''), day:day, date:date, name:name, addr:addr, phone:phone, price:price });
     var pend = jb169PendingVoucher;
     function done(){
       v169ClearForm();
@@ -36671,7 +37469,8 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function v169PlacesNote(url, src){
-    var t = (src === 'gps') ? v169T('v169PlacesGps', '📍 지금 위치 기준 · 반경 2km · 평점 4.5 이상')
+    var t = (src === 'hotel') ? ((typeof v291T === 'function') ? v291T('placesHotelNote') : '🏨 오늘의 숙소 기준 · 반경 2km · 평점 4.5 이상')
+            : (src === 'gps') ? v169T('v169PlacesGps', '📍 지금 위치 기준 · 반경 2km · 평점 4.5 이상')
             : (src === 'trip') ? v169T('v169PlacesTrip', '📍 오늘 동선 마지막 지점 기준 · 반경 2km · 평점 4.5 이상')
             : v169T('v169PlacesNoGps', '📍 위치를 못 잡아 검색으로 열어요 · 지도에서 내 위치를 눌러 주세요');
     v169Text('placesNote', t);
@@ -36691,13 +37490,32 @@ window.addEventListener('unhandledrejection', function(e){
       if(ok) v169PlacesClose();
       return ok;
     }
-    v169Geo(function(pos){
-      if(pos){ go(pos, 'gps'); return; }
-      if(typeof jbTaxiOrigin === 'function'){
-        try{ jbTaxiOrigin(function(o){ go(o, o ? 'trip' : ''); }); return; }catch(e){}
+    function v169PlacesGpsFlow(){
+      v169Geo(function(pos){
+        if(pos){ go(pos, 'gps'); return; }
+        if(typeof jbTaxiOrigin === 'function'){
+          try{ jbTaxiOrigin(function(o){ go(o, o ? 'trip' : ''); }); return; }catch(e){}
+        }
+        go(null, '');
+      });
+    }
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 위치를 기본 기준으로 — 📍 내 현재 위치 모드면 기존 GPS */
+    try{
+      if(typeof v291HotelBase === 'function'){
+        var v291plhb = v291HotelBase();
+        if(v291plhb){
+          if(v291plhb.lat != null && v291plhb.lon != null){ go({ lat:v291plhb.lat, lon:v291plhb.lon, src:'hotel' }, 'hotel'); return true; }
+          if((v291plhb.addr || v291plhb.name) && typeof jbTaxiGeocode === 'function'){
+            jbTaxiGeocode(String(v291plhb.addr || v291plhb.name), function(g){
+              if(g && isFinite(Number(g.lat)) && isFinite(Number(g.lon))) go({ lat:Number(g.lat), lon:Number(g.lon), src:'hotel' }, 'hotel');
+              else v169PlacesGpsFlow();
+            });
+            return true;
+          }
+        }
       }
-      go(null, '');
-    });
+    }catch(e291pl){}
+    v169PlacesGpsFlow();
     return true;
   }
   function v169PlacesSheet(){
@@ -36705,6 +37523,7 @@ window.addEventListener('unhandledrejection', function(e){
     var m = v169El('placesModal');
     if(!m) return false;
     v169Text('placesNote', '');
+    try{ var psrc = v169El('v291PlacesSrc'); if(psrc && typeof v291SrcBarHtml === 'function') psrc.innerHTML = v291SrcBarHtml('places'); }catch(ePS){}
     m.hidden = false;
     try{ document.body.classList.add('placesOpen'); }catch(e){}
     return true;
@@ -37222,7 +38041,7 @@ window.addEventListener('unhandledrejection', function(e){
       v171Text('vaultHVoucherNote', (h && h.hasVoucher) ? '' : v171T('v169VoucherNone', '바우처 사진 (선택) · 폰 안에만 저장돼요'));
       try{ var vhn = v171El('vaultHVoucherNote'); if(vhn) vhn.hidden = !!(h && h.hasVoucher); }catch(eVN){}
       try{ if(typeof v193StayNamePaint === 'function') v193StayNamePaint(); }catch(eSN){}
-      if(h) v171Text('vaultDayPhotoNote', v171T('v171DayPhotoNote', '사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요'));
+      if(h) v171Text('vaultDayPhotoNote', v171T('v171DayPhotoNote', '사진(최대 3장)을 올리면 AI가 호텔 영문명·주소·전화·체크인·체크아웃 날짜·결제 가격을 읽어 채워요'));
     }
     v171PaintDayTabs();
     try{ if(typeof v193PrevStayPaint === 'function') v193PrevStayPaint(); }catch(ePS){}   // v193: 2일차부터 '전날과 같은 숙소'
@@ -37279,19 +38098,40 @@ window.addEventListener('unhandledrejection', function(e){
     if(m2){ var mm = ('0' + m2[1]).slice(-2), dd = ('0' + m2[2]).slice(-2); return m2[3] + '-' + mm + '-' + dd; }
     return '';
   }
+  function v171ReadPhoto(file, cb){
+    /* v291: 사진 업로드 시 캔버스로 적정 해상도(최대 1600px · JPEG 0.82)로 리사이즈·압축해 전송 속도를 높인다 */
+    if(!file){ if(cb) cb(''); return false; }
+    try{
+      if(typeof resizePhoto === 'function'){
+        var pr = resizePhoto(file, 0, { maxDim: (typeof V291_PHOTO_MAX_DIM !== 'undefined') ? V291_PHOTO_MAX_DIM : 1600,
+                                        quality: (typeof V291_PHOTO_Q !== 'undefined') ? V291_PHOTO_Q : 0.82 });
+        if(pr && typeof pr.then === 'function'){
+          pr.then(function(r){ var d = (r && r.dataUrl) ? String(r.dataUrl) : ''; if(cb) cb(d); },
+                  function(){ if(cb) cb(''); });
+          return true;
+        }
+      }
+    }catch(e0){}
+    try{ v169ReadFile(file, cb); return true; }catch(e1){ if(cb) cb(''); return false; }
+  }
   function v171ExtractHotel(dataUrl, cb){
     if(typeof callAiProvider !== 'function'){ if(cb) cb(null, 'no_ai'); return false; }
+    var v291isMulti = (Object.prototype.toString.call(dataUrl) === '[object Array]');
+    var v291shotCount = v291isMulti ? dataUrl.length : 1;
     var prompt = 'Read this hotel booking voucher or Agoda / Booking.com screenshot for a traveler.'
       + ' Answer with ONLY one JSON object, no markdown, no code fence:'
-      + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty","photo":{"x":0,"y":0,"w":0,"h":0}}'
+      + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","checkout":"check-out date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty","photo":{"x":0,"y":0,"w":0,"h":0}}'
       + ' Rules: name and addr must be in English letters (transliterate if the voucher shows another script).'
-      + ' If the check-in date is not clearly visible, return an empty string for checkin — never guess.'
+      + ' If the check-in or check-out date is not clearly visible, return an empty string for it — never guess.'
       + ' Take the total paid amount shown on the voucher. Do not invent anything.'
       // v194: 숙소 사진만 잘라 쓰기 — 약속 캡처 안의 '호텔 사진' 영역을 0~1 비율로 (x,y = 왼쪽 위, w,h = 크기)
       + ' The "photo" object is the rectangle of the hotel photo inside this screenshot, as fractions of the image (0-1).'
-      + ' If the screenshot has no separate hotel photo, return 0 for w and h.';
+      + ' If the screenshot has no separate hotel photo, return 0 for w and h.'
+      // v291: 아고다(날짜 화면)·트립닷컴(주소 화면)처럼 정보가 여러 화면에 나뉜 경우 2~3장을 함께 읽어 하나로 병합
+      + (v291isMulti ? (' You are given ' + v291shotCount + ' screenshots of the SAME hotel booking from different app screens (for example a date screen, an address screen, a confirmation screen). Read ALL ' + v291shotCount + ' screenshots together and merge every piece of information found in any of them into ONE JSON object. Do not guess anything that is not visible in any screenshot.') : '');
+    var v291opts = { maxTokens: 800, timeoutMs: (typeof V291_OCR_TIMEOUT_MS !== 'undefined') ? V291_OCR_TIMEOUT_MS : 25000 };
     try{
-      callAiProvider(prompt, dataUrl, { maxTokens: 600 }).then(function(raw){
+      callAiProvider(prompt, dataUrl, v291opts).then(function(raw){
         var o = v171ParseJson(raw);
         if(!o || typeof o !== 'object'){ if(cb) cb(null, 'parse'); return; }
         var price = String(o.price || '').trim();
@@ -37303,6 +38143,7 @@ window.addEventListener('unhandledrejection', function(e){
           addr:String(o.addr || o.address || '').trim(),
           phone:String(o.phone || o.tel || '').trim(),
           checkin:v171DateISO(o.checkin || o.check_in || o.checkinDate || ''),
+          checkout:v171DateISO(o.checkout || o.check_out || o.checkoutDate || o.checkout_date || o.checkOut || ''),
           price:price,
           currency:String(o.currency || '').trim(),
           // v194: 캡처 안 호텔 사진 영역 (없으면 null → 바우처 사진 전체를 네모로 잘라 쓴다)
@@ -37311,7 +38152,8 @@ window.addEventListener('unhandledrejection', function(e){
         if(cb) cb(info, 'ok');
       }, function(err){
         var reason = '';
-        try{ reason = (typeof aiErrorText === 'function') ? aiErrorText(err) : ''; }catch(e){ reason = ''; }
+        try{ if(err && err.timeout) reason = 'timeout'; }catch(eT){}
+        if(!reason){ try{ reason = (typeof aiErrorText === 'function') ? aiErrorText(err) : ''; }catch(e){ reason = ''; } }
         if(cb) cb(null, reason || 'ai_fail');
       });
     }catch(e2){ if(cb) cb(null, 'err'); return false; }
@@ -37332,7 +38174,10 @@ window.addEventListener('unhandledrejection', function(e){
     var date = v171Val('vaultHDate'), nm = v171Val('vaultHName'), addr = v171Val('vaultHAddr');
     var phone = v171Val('vaultHPhone'), price = v171Val('vaultHPrice');
     if(!nm && !addr) return null;
-    var rec = v169HotelSave({ id: existing ? existing.id : '', day: day, date: date, name: nm, addr: addr, phone: phone, price: price });
+    var v291saveObj = { id: existing ? existing.id : '', day: day, date: date, name: nm, addr: addr, phone: phone, price: price };
+    if(info && info.checkin) v291saveObj.checkin = info.checkin;
+    if(info && info.checkout) v291saveObj.checkout = info.checkout;
+    var rec = v169HotelSave(v291saveObj);
     // v194: AI 가 찾은 '호텔 사진 영역'을 숙소에 기억해 둔다 — 오늘의 숙소 바둑판 썸네일이 그 부분만 보여 준다
     try{
       if(rec && info && info.photoBox && typeof v169HotelSave === 'function') v169HotelSave({ id: rec.id, photoBox: info.photoBox });
@@ -37348,37 +38193,65 @@ window.addEventListener('unhandledrejection', function(e){
     } else finish();
     return rec;
   }
-  function v171DayPhotoFile(file){
-    if(!file) return false;
+  function v171DayPhotoFile(fileOrList){
+    /* v291: 숙소 사진은 1~3장을 한 번에 골라 함께 AI에게 보낸다 (아고다 날짜 화면 + 트립닷컴 주소 화면 등)
+       · 파일 하나(옛 호출)도 그대로 받는다 · 최대 3장 · 각 사진은 최대 1600px JPEG 0.82 로 줄여 보낸다 */
+    var v291files = [];
+    try{
+      if(fileOrList && typeof fileOrList !== 'string' && typeof fileOrList.length === 'number' && !fileOrList.name){
+        for(var v291fi = 0; v291fi < fileOrList.length && v291files.length < 3; v291fi++){ if(fileOrList[v291fi]) v291files.push(fileOrList[v291fi]); }
+      } else if(fileOrList){ v291files.push(fileOrList); }
+    }catch(eFL){}
+    if(!v291files.length) return false;
+    var file = v291files[0];
     // v176: 바우처·캡처 사진을 올리면 접힌 입력칸을 펼쳐 AI가 읽은 값을 바로 확인·수정하게
     try{ if(typeof v176FoldOpen === 'function') v176FoldOpen('hotel'); }catch(e176){}
     var day = v171SelDay;
-    v169ReadFile(file, function(dataUrl){
-      if(!dataUrl){
+    var v291count = v291files.length;
+    /* 파일을 차례로 읽어(리사이즈·압축) dataUrl 배열로 */
+    var v291dataUrls = [], v291names = [], v291idx = 0;
+    function v291readNext(){
+      if(v291idx >= v291files.length){ v291afterRead(); return; }
+      var f = v291files[v291idx];
+      v171ReadPhoto(f, function(du){
+        if(du){ v291dataUrls.push(du); v291names.push(String((f && f.name) || '')); }
+        v291idx++;
+        v291readNext();
+      });
+    }
+    function v291afterRead(){
+      if(!v291dataUrls.length){
         try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193StayRetry'); else v171Toast(v171T('v169ReadFail', '사진을 읽지 못했어요 · 다른 사진으로 해 보세요')); }catch(e0){}
         return;
       }
-      var name = String(file.name || ''), mime = String(file.type || 'image/jpeg');
-      v171DayPhotoPending = { day:day, dataUrl:dataUrl, name:name, mime:mime };
-      v171Text('vaultDayPhotoNote', v171T('v171Reading', '🤖 사진에서 숙소 정보를 읽고 있어요…'));
+      var dataUrl = v291dataUrls[0];
+      var name = v291names[0] || String(file.name || ''), mime = String(file.type || 'image/jpeg');
+      var v291arg = (v291dataUrls.length === 1) ? dataUrl : v291dataUrls;
+      v171DayPhotoPending = { day:day, dataUrl:dataUrl, dataUrls:v291dataUrls.slice(), name:name, mime:mime };
+      v171Text('vaultDayPhotoNote', (v291count > 1) ? v291T('ocrReadingMulti', { n:String(v291count) }) : v171T('v171Reading', '🤖 사진에서 숙소 정보를 읽고 있어요…'));
       try{ if(typeof v193RetryHide === 'function') v193RetryHide('v193StayRetry'); }catch(eR0){}
       try{ if(typeof aiRingShow === 'function') aiRingShow('v171StayRing'); }catch(eR1){}   // v193: 읽는 동안 초록 링
-      v171ExtractHotel(dataUrl, function(info){
+      v171ExtractHotel(v291arg, function(info, reason){
         try{ if(typeof aiRingDone === 'function') aiRingDone('v171StayRing'); }catch(eR2){}
         if(info && (info.name || info.addr)){
           v171FillHotelForm(day, info);
           v171DayAutoSave(day, dataUrl, name, mime, info);
-          v171Text('vaultDayPhotoNote', v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
-          v171Toast(v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요'));
+          var doneTx = (v291count > 1) ? v291T('ocrReadDoneMulti', { n:String(v291count) }) : v171T('v171ReadDone', '✨ 사진에서 숙소 정보를 채웠어요');
+          v171Text('vaultDayPhotoNote', doneTx);
+          v171Toast(doneTx);
         } else {
           // AI를 못 쓰거나 읽지 못했을 때: 사진은 저장해 두고 직접 입력·수정
-          try{ jb169PendingVoucher = { dataUrl:dataUrl, name:name, mime:mime }; }catch(e){}
+          try{ jb169PendingVoucher = { dataUrl:dataUrl, dataUrls:v291dataUrls.slice(), name:name, mime:mime }; }catch(e){}
           v171Text('vaultHVoucherNote', '🖼️ ' + (name || v171T('v169VoucherSaved', '바우처 사진 저장됨')));
-          v171Text('vaultDayPhotoNote', v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요'));
-          try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193StayRetry'); else v171Toast(v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요')); }catch(e1){}
+          var failTx = (String(reason || '') === 'timeout' || /timeout/i.test(String(reason || '')))
+            ? v291T('ocrTimeout')
+            : v171T('v171ReadFail', 'AI로 읽지 못했어요 · 직접 입력해도 돼요');
+          v171Text('vaultDayPhotoNote', failTx);
+          try{ if(typeof v193RetryShow === 'function') v193RetryShow('v193StayRetry'); else v171Toast(failTx); }catch(e1){}
         }
       });
-    });
+    }
+    v291readNext();
     return true;
   }
   function v171AfterHotelSave(rec){
@@ -37814,7 +38687,7 @@ window.addEventListener('unhandledrejection', function(e){
     txt('vaultEntryDocCamBtn', 'v174EntryCamBtn', '📷 QR·문서 바로 찍기');
     txt('vaultEntryDocNote', 'v171EntryNote', 'QR 캡처나 문서를 올리면 제목·메모를 자동으로 알아봐요');
     ph('vaultHPrice', 'v171HPricePh', '결제 가격 (예: THB 2,450)');
-    txt('vaultDayPhotoNote', 'v171DayPhotoNote', '사진을 올리면 AI가 호텔 영문명·주소·전화·체크인 날짜·결제 가격을 읽어 채워요');
+    txt('vaultDayPhotoNote', 'v171DayPhotoNote', '사진(최대 3장)을 올리면 AI가 호텔 영문명·주소·전화·체크인·체크아웃 날짜·결제 가격을 읽어 채워요');
     txt('v171ViewClose', 'xClose', '✕ 닫기');
     txt('v171ViewDel', 'vaultDelBtn', '🗑️ 삭제');
     txt('v171ViewHint', 'v171ViewHint', '좌우로 밀어 넘겨 보세요');
@@ -37935,8 +38808,12 @@ window.addEventListener('unhandledrejection', function(e){
     });
     on('vaultDayPhotoInput', 'change', function(){
       var inp = v171El('vaultDayPhotoInput');
-      var f = (inp && inp.files && inp.files[0]) ? inp.files[0] : null;
-      if(f) v171DayPhotoFile(f);
+      var list = [];
+      if(inp && inp.files){
+        for(var v291ci = 0; v291ci < inp.files.length && list.length < 3; v291ci++){ if(inp.files[v291ci]) list.push(inp.files[v291ci]); }
+      }
+      if(list.length === 1) v171DayPhotoFile(list[0]);
+      else if(list.length > 1) v171DayPhotoFile(list);
     });
     // 입국심사 서류 (QR/문서)
     on('vaultEntryDocPickBtn', 'click', function(){
@@ -38470,6 +39347,7 @@ window.addEventListener('unhandledrejection', function(e){
       v175CloseAssistant();
       if(cur !== 'translator' && !silent){ try{ toast(v175T('v175HomeSavedTr', '시작 화면을 번역기로 바꿨어요')); }catch(e2){} }
     }
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(e3){}
     return true;
   }
   function v175Boot(){
@@ -39254,8 +40132,18 @@ window.addEventListener('unhandledrejection', function(e){
         //   비서 안쪽 화면(⚙️ 설정 · 메뉴 결과 · 라이브 · 사진 답)이 열려 있으면 비서 전체 대신 그 안쪽 화면만 닫는다 (뒤로 가기와 같은 순서)
         if(L.id === 'aiModal'){
           try{ if(v178AiInnerClose()) return (dx < 0) ? 'left' : 'right'; }catch(eIC){}
+          /* v291: 비서 모드 ON 은 여행 비서가 맨 왼쪽 끝 — 왼쪽→오른쪽(dx > 0)으로는 넘어가지 않는다(차단) */
+          if(dx > 0){
+            try{
+              if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant'){
+                try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291a){}
+                return '';
+              }
+            }catch(eM291b){}
+          }
           /* v276: 여행 비서 첫 화면에서 오른쪽→왼쪽(dx < 0)으로 밀면 챕터 2 🌏 여행자 커뮤니티가 스르륵 열린다 */
           if(dx < 0){
+            try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291c){}
             try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity('left')) return 'left'; } }catch(e276s){}
           }
         }
@@ -45327,6 +46215,21 @@ try{ v206ApplyLang(); }catch(e206L){}
   var v215Fan = null, v215FanHideTimer = null;
   /* v289: 부채꼴 항목 탭 추적 · 중복 실행 방지 — click 이 렉·재렌더로 유실돼도 pointerup 탭에서 같은 동작을 한 번만 실행한다 */
   var v215TapState = null, v215LastAct = { id:'', t:0 };
+  /* v291: 퀵 메뉴 항목을 pointerup 탭으로 실행한 직후 닫힘(pointer-events:none)으로 뒤따라오는 click 이
+     아래 화면(핸즈프리·배터리 설정 등)을 뚫고 누르는 click-through 차단 — 380ms 전역 click 캡처 방패 */
+  var v291ClickShieldUntil = 0;
+  function v291ArmClickShield(ms){ v291ClickShieldUntil = ((typeof Date !== 'undefined' && Date.now) ? Date.now() : (new Date()).getTime()) + (Number(ms) || 380); return v291ClickShieldUntil; }
+  function v291ClickShieldActive(){ var now = ((typeof Date !== 'undefined' && Date.now) ? Date.now() : (new Date()).getTime()); return now < v291ClickShieldUntil; }
+  try{
+    if(typeof window !== 'undefined' && window.addEventListener){
+      window.addEventListener('click', function(ev){
+        if(!v291ClickShieldActive()) return;
+        try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e0){}
+        try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e1){}
+        try{ if(ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e2){}
+      }, true);
+    }
+  }catch(eSh291){}
   function v215Note(){ return '<p class="v215sub" style="margin-top:10px">' + v215Esc(v215T('note')) + '</p>'; }
   function v215FanDefById(id){
     for(var i = 0; i < V215_FANS.length; i++){ if(V215_FANS[i].id === id) return V215_FANS[i]; }
@@ -45789,7 +46692,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v215HtmlFx(){
     var c = v215FxCur(), quick = [10, 50, 100, 500, 1000], chips = '';
     for(var i = 0; i < quick.length; i++) chips += '<button type="button" class="v215chip" data-v215-fxq="' + quick[i] + '">' + quick[i] + '</button>';
-    return '<div class="v215card accent">'
+    return (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('fx') : '') + '<div class="v215card accent">'
       + '<h4 id="v215FxHead">💱 ' + v215Esc(c.from) + ' → ' + v215Esc(c.to) + '</h4>'
       + '<div class="v228fxrow">'
       + '<label class="v228fxlab"><span>' + v215Esc(v215T('fxFrom')) + '</span>'
@@ -45896,9 +46799,18 @@ try{ v206ApplyLang(); }catch(e206L){}
 
   /* ③ 🏥 약국·긴급 번호 */
   var v215NumCc = '';
-  function v215CcNow(){ var c = ''; try{ if(typeof taxiHere === 'function') c = taxiHere(); }catch(e){} c = String(c || '').toUpperCase(); return c; }
+  function v215CcNow(){
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 국가를 기본 기준으로 — 📍 내 현재 위치 모드면 기존 GPS */
+    var c = '';
+    try{ if(typeof v291BaseCc === 'function'){ var hbc = v291BaseCc(); if(hbc) c = hbc; } }catch(e291){}
+    if(!c){ try{ if(typeof taxiHere === 'function') c = taxiHere(); }catch(e){} }
+    c = String(c || '').toUpperCase();
+    return c;
+  }
   function v215NumCcNow(){
     var cc = v215NumCc || v215CcNow();
+    /* v291: 유럽 숙소 국가(FR·DE·IT…)는 대사관·긴급 번호가 EU 묶음으로 들어 있다 */
+    if(!sosFind(cc) && (typeof v291EuCc === 'function') && v291EuCc(cc)) cc = 'EU';
     if(!sosFind(cc)) cc = 'TH';
     return cc;
   }
@@ -45927,7 +46839,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
     var ph = '';
     for(i = 0; i < V215_PHARM_PHRASES.length; i++) ph += v215CardBtn('💬', V215_PHARM_PHRASES[i]);
-    return '<div class="v215chips">' + chips + '</div>'
+    return (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('pharmNum') : '') + '<div class="v215chips">' + chips + '</div>'
       + '<div class="v215card accent">' + rows + '</div>'
       + '<div class="v215card"><h4>💊 ' + v215Esc(v215T('numPharm')) + '</h4>' + ph + '</div>'
       + '<div class="v215card"><h4>💡 ' + v215Esc(v215T('numTipH')) + '</h4>'
@@ -46070,7 +46982,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v215HtmlPlug(){
     var cur = v228PlugCcNow();
-    return '<p class="v215sub">' + v215Esc(v215T('plugIntro')) + '</p>'
+    return (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('plug') : '') + '<p class="v215sub">' + v215Esc(v215T('plugIntro')) + '</p>'
       + '<div class="v215card accent"><h4>🔎 ' + v215Esc(v215T('plugSearchH')) + '</h4>'
       + '<input id="v228PlugQ" class="v215inp" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="' + v215Esc(v215T('plugPh')) + '" aria-label="' + v215Esc(v215T('plugPh')) + '" value="' + v215Esc(v228PlugQ) + '">'
       + '<p class="v215sub" style="margin:8px 0 4px">' + v215Esc(v215T('plugMajor')) + '</p>'
@@ -46211,7 +47123,20 @@ try{ v206ApplyLang(); }catch(e206L){}
   /* ⑩ 🛴 공유 킥보드·바이크 */
   /* ==== JB290_SPLICED:jb215-data#7 ==== */
   var v215KickCc = '';
-  function v215KickCcNow(){ var c = v215KickCc || v215CcNow(); if(!V215_KICK[c]) c = 'TH'; return c; }
+  function v215KickCcNow(){
+    var c = v215KickCc;
+    if(!c){
+      try{
+        if(typeof v291BaseCc === 'function'){
+          var hbc = v291BaseCc();
+          if(hbc){ if(V215_KICK[hbc]) c = hbc; else if(typeof v291EuCc === 'function' && v291EuCc(hbc) && V215_KICK.EU) c = 'EU'; }
+        }
+      }catch(e291k){}
+      if(!c) c = v215CcNow();
+    }
+    if(!V215_KICK[c]) c = 'TH';
+    return c;
+  }
   function v215HtmlKick(){
     var cc = v215KickCcNow(), chips = '', i;
     for(i = 0; i < V215_KICK_ORDER.length; i++){
@@ -46231,7 +47156,7 @@ try{ v206ApplyLang(); }catch(e206L){}
         + '</span></div>';
     }
     var tip = V215_KICK_TIP[cc] ? v215Pick(V215_KICK_TIP[cc]) : '';
-    var h = '<div class="v215chips">' + chips + '</div>'
+    var h = (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('kick') : '') + '<div class="v215chips">' + chips + '</div>'
       + '<div class="v215card accent"><h4>📱 ' + v215Esc(v215T('appList')) + ' · ' + v215Esc(V215_CC_NAME[cc] || cc) + '</h4>'
       + '<p class="v215sub" style="margin:0 0 8px">' + v215Esc(v215T('v227KickHint')) + '</p>'
       + (list || '<p class="v215sub" style="margin:0">Grab · Bolt · Lime</p>')
@@ -46246,14 +47171,32 @@ try{ v206ApplyLang(); }catch(e206L){}
 
   /* ⑪ 🚗 렌터카·카셰어링 */
   function v215HtmlRent(){
-    var h = '<div class="v215card accent"><h4>💡 ' + v215Esc(v215L('렌터카 꼭 확인', 'Before you rent', 'レンタカーの確認', '租车必看', 'เช่ารถต้องเช็ก', 'Cần kiểm tra khi thuê xe', 'Antes de alquilar')) + '</h4>'
+    var v291rc = ''; try{ v291rc = (typeof v291BaseCc === 'function') ? v291BaseCc() : ''; }catch(e0){ v291rc = ''; }
+    var h = (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('rent') : '')
+      + '<div class="v215card accent"><h4>💡 ' + v215Esc(v215L('렌터카 꼭 확인', 'Before you rent', 'レンタカーの確認', '租车必看', 'เช่ารถต้องเช็ก', 'Cần kiểm tra khi thuê xe', 'Antes de alquilar')) + '</h4>'
       + '<p class="v215row"><span class="v215num">1</span><span>' + v215Esc(v215T('rentT1')) + '</span></p>'
       + '<p class="v215row"><span class="v215num">2</span><span>' + v215Esc(v215T('rentT2')) + '</span></p>'
       + '<p class="v215row"><span class="v215num">3</span><span>' + v215Esc(v215T('rentT3')) + '</span></p>'
       + '<p class="v215row"><span class="v215num">4</span><span>' + v215Esc(v215T('rentT4')) + '</span></p></div>'
       + '<div class="v215card"><h4>📱 ' + v215Esc(v215T('appList')) + '</h4>';
-    for(var i = 0; i < V215_RENT_LINKS.length; i++){
-      var L = V215_RENT_LINKS[i];
+    /* v291: 오늘의 숙소 국가에 맞는 렌터카 링크를 위로 — 한국=SOCAR/Green Car · 일본=Times/ORIX · 미국·유럽=Turo/Getaround/Share Now */
+    var v291rentOrder = [];
+    for(var i = 0; i < V215_RENT_LINKS.length; i++) v291rentOrder.push(V215_RENT_LINKS[i]);
+    try{
+      var v291rcKey = (v291rc === 'US' || v291rc === 'CA') ? 'US' : ((v291rc === 'KR') ? 'KR' : ((v291rc === 'JP') ? 'JP' : ((typeof v291EuCc === 'function' && v291EuCc(v291rc)) ? 'EU' : '')));
+      if(v291rcKey){
+        function v291rentPri(L){
+          var t = String(L.t || '');
+          if(v291rcKey === 'KR') return /SOCAR|Green Car/i.test(t) ? 0 : 1;
+          if(v291rcKey === 'JP') return /Times|ORIX/i.test(t) ? 0 : 1;
+          if(v291rcKey === 'US' || v291rcKey === 'EU') return /Turo|Getaround|Share Now/i.test(t) ? 0 : 1;
+          return 1;
+        }
+        v291rentOrder.sort(function(a, b){ return v291rentPri(a) - v291rentPri(b); });
+      }
+    }catch(eOrd){}
+    for(var i2 = 0; i2 < v291rentOrder.length; i2++){
+      var L = v291rentOrder[i2];
       h += '<button type="button" class="v215btn sm" data-v215-act="url" data-v215-val="' + v215Esc(L.u) + '" style="justify-content:flex-start;margin:6px 0 0;text-align:left">'
         + '<span style="flex:0 0 auto">' + L.ico + '</span><span style="flex:1 1 auto;min-width:0">' + v215Esc(L.t) + '</span><span style="flex:0 0 auto;font-size:12px">↗</span></button>';
     }
@@ -46263,9 +47206,14 @@ try{ v206ApplyLang(); }catch(e206L){}
 
   /* ⑫ 💳 교통카드·패스 팁 */
   function v215HtmlCard(){
-    var h = v217HtmlCardApps() + '<p class="v215sub" style="margin-top:4px">' + v215Esc(v215T('cardHint')) + '</p>';
-    for(var i = 0; i < V215_CARD_TIPS.length; i++){
-      var c = V215_CARD_TIPS[i];
+    var v291ccCard = ''; try{ v291ccCard = (typeof v215CcNow === 'function') ? String(v215CcNow() || '').toUpperCase() : ''; }catch(e0){ v291ccCard = ''; }
+    var v291ccGrp = (v291ccCard === 'TH' || v291ccCard === 'JP' || v291ccCard === 'KR') ? v291ccCard : ((typeof v291EuCc === 'function' && v291EuCc(v291ccCard)) ? 'EU' : v291ccCard);
+    var h = v217HtmlCardApps() + (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('card') : '') + '<p class="v215sub" style="margin-top:4px">' + v215Esc(v215T('cardHint')) + '</p>';
+    var v291tips = V215_CARD_TIPS.slice(0);
+    /* v291: 오늘의 숙소 국가 교통카드 팁을 맨 위로 */
+    try{ v291tips.sort(function(a, b){ return ((a && a.cc === v291ccGrp) ? 0 : 1) - ((b && b.cc === v291ccGrp) ? 0 : 1); }); }catch(eOrd2){}
+    for(var i = 0; i < v291tips.length; i++){
+      var c = v291tips[i];
       h += '<div class="v215card"><h4>' + c.flag + ' ' + v215Esc(v215Pick(c.name)) + '</h4><p class="v215row" style="margin:0">' + v215Esc(v215Pick(c.t)) + '</p></div>';
     }
     return h + v215Note();
@@ -46571,6 +47519,37 @@ try{ v206ApplyLang(); }catch(e206L){}
     var c = String(city == null ? '' : city).trim();
     if(c) return v216MichRun(c, c, c);
     v216MichCityVal = '';
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 위치·도시 기준 미슐랭 — 📍 내 현재 위치 모드면 기존 GPS */
+    try{
+      if(typeof v291HotelBase === 'function'){
+        var v291mhb = v291HotelBase();
+        if(v291mhb){
+          v216MichCityVal = '';
+          if(v291mhb.lat != null && v291mhb.lon != null){
+            v216MichState = 'locating'; v216MichRepaint();
+            var v291mnm = v291mhb.city || '';
+            var v291mdesc = v291mnm ? (v291mnm + ' (latitude ' + Number(v291mhb.lat).toFixed(4) + ', longitude ' + Number(v291mhb.lon).toFixed(4) + ')')
+              : ('latitude ' + Number(v291mhb.lat).toFixed(4) + ', longitude ' + Number(v291mhb.lon).toFixed(4) + ' (today\'s hotel)');
+            return v216MichRun(v291mdesc, v291mnm, '');
+          }
+          if((v291mhb.addr || v291mhb.name) && typeof jbTaxiGeocode === 'function'){
+            v216MichState = 'locating'; v216MichRepaint();
+            try{
+              jbTaxiGeocode(String(v291mhb.addr || v291mhb.name), function(g){
+                if(g && isFinite(Number(g.lat)) && isFinite(Number(g.lon))){
+                  var v291mnm2 = v291mhb.city || '';
+                  var v291mdesc2 = v291mnm2 ? (v291mnm2 + ' (latitude ' + Number(g.lat).toFixed(4) + ', longitude ' + Number(g.lon).toFixed(4) + ')')
+                    : ('latitude ' + Number(g.lat).toFixed(4) + ', longitude ' + Number(g.lon).toFixed(4) + ' (today\'s hotel)');
+                  v216MichRun(v291mdesc2, v291mnm2, '');
+                } else v216MichSetState('locfail');
+              });
+              return true;
+            }catch(eG291m){}
+          }
+          if(v291mhb.city){ return v216MichRun(v291mhb.city, v291mhb.city, ''); }
+        }
+      }
+    }catch(eH291m){}
     v216MichState = 'locating'; v216MichRepaint();
     var g = null; try{ g = (typeof navigator !== 'undefined') ? navigator.geolocation : null; }catch(eG){}
     if(!g || typeof g.getCurrentPosition !== 'function'){ return v216MichSetState('locfail'); }
@@ -46600,7 +47579,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
   }
   function v215HtmlMichelin(){
-    return '<div class="v215card accent">'
+    return (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('michelin') : '')
+      + '<div class="v215card accent">'
       + '<h4>' + v215Esc(v215T('miSearchHead')) + '</h4>'
       + '<input id="v216MichCity" class="v215inp" type="text" autocomplete="off" placeholder="' + v215Esc(v215T('miCityPh')) + '" aria-label="' + v215Esc(v215T('miCityPh')) + '">'
       + '<div class="v215btnrow">'
@@ -47305,6 +48285,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     on('v215FanItems', 'click', function(ev){
       var id = v215ItemIdOf(ev);
       if(!id) return;
+      try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(eP291){}
+      try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(eS291){}
+      try{ if(typeof v291ArmClickShield === 'function') v291ArmClickShield(380); }catch(eSh291a){}
       v215ActivateItem(id);
     });
     on('v215FanItems', 'pointerdown', function(ev){
@@ -47325,6 +48308,10 @@ try{ v206ApplyLang(); }catch(e206L){}
           if((dx * dx + dy * dy) > 14 * 14) return;   /* 꾹 눌러 끄는 동작(순서 바꾸기 등)은 탭이 아니다 */
         }
         if(((new Date()).getTime() - st.t) > 900) return;
+        /* v291: 이 pointerup 뒤에 뒤따라오는 click 이 닫힌 퀵 메뉴를 뚫고 아래 화면을 누르지 않게 */
+        try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(eP291t){}
+        try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(eS291t){}
+        try{ if(typeof v291ArmClickShield === 'function') v291ArmClickShield(380); }catch(eSh291a){}
         v215ActivateItem(st.id);
       }catch(e2){}
     }
@@ -48433,6 +49420,20 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v218GeoFail(){ v218Locating = false; v218LocMsg = 's218LocFail'; v218RepaintCur(); }
   function v218Locate(kind){
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 위치·도시 기준 — 📍 내 현재 위치 모드면 기존 GPS */
+    try{
+      if(typeof v291V218PlaceFromHotel === 'function'){
+        var v291hbp = v291V218PlaceFromHotel();
+        if(v291hbp){
+          V218_PLACE = v291hbp;
+          v218Locating = false; v218LocMsg = '';
+          v218RepaintCur();
+          if(kind === 'spot'){ if(v218ActiveTab) v218RunSpots(v218ActiveTab); }
+          else if(kind === 'hotel'){ v218RunHotels(v218HotelType); }
+          return true;
+        }
+      }
+    }catch(e291h){}
     var g = null; try{ g = (typeof navigator !== 'undefined') ? navigator.geolocation : null; }catch(eG){}
     if(!g || typeof g.getCurrentPosition !== 'function'){ v218GeoFail(); return false; }
     v218Locating = true; v218LocMsg = ''; v218RepaintCur();
@@ -48876,7 +49877,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     var msgId = isSpot ? 'v218SpotLocMsg' : 'v218HotelLocMsg';
     var searchAct = isSpot ? 'v218SpotSearch' : 'v218HotelSearch';
     var hereAct = isSpot ? 'v218SpotHere' : 'v218HotelHere';
-    return '<div class="v215card accent">'
+    return (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml(isSpot ? 'mySpots' : 'hotelTop5') : '')
+      + '<div class="v215card accent">'
       + '<h4>' + v215Esc(v215T('s218LocHead')) + '</h4>'
       + '<input id="' + inpId + '" class="v215inp" type="text" autocomplete="off" placeholder="' + v215Esc(v215T('s218CityPh')) + '" aria-label="' + v215Esc(v215T('s218CityPh')) + '">'
       + '<div class="v215btnrow">'
@@ -49050,8 +50052,25 @@ try{ v206ApplyLang(); }catch(e206L){}
     var list = v215El('v218HotelList'); if(list) list.innerHTML = v218HotelsListHtml();
     return true;
   }
-  function v218SpotsAfter(){ return v218SpotsRepaint(); }
-  function v218HotelsAfter(){ return v218HotelsRepaint(); }
+  function v218SpotsAfter(){
+    /* v291: 도구를 열면 오늘의 숙소 기준으로 자동 조회 (이미 장소를 직접 고른 경우는 그대로) */
+    try{
+      if(!v218PlaceName() && typeof v291V218PlaceFromHotel === 'function'){
+        var v291sbp = v291V218PlaceFromHotel();
+        if(v291sbp){ V218_PLACE = v291sbp; if(v218ActiveTab) v218RunSpots(v218ActiveTab); }
+      }
+    }catch(e291s){}
+    return v218SpotsRepaint();
+  }
+  function v218HotelsAfter(){
+    try{
+      if(!v218PlaceName() && typeof v291V218PlaceFromHotel === 'function'){
+        var v291hbp2 = v291V218PlaceFromHotel();
+        if(v291hbp2){ V218_PLACE = v291hbp2; v218RunHotels(v218HotelType); }
+      }
+    }catch(e291h2){}
+    return v218HotelsRepaint();
+  }
   function v218OpenKeyModal(){
     var had = !!v218OwnGeminiKey();
     try{ if(typeof aiConnectOpen === 'function') aiConnectOpen(false); }catch(e){}
@@ -50130,7 +51149,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v263EarPermSteps(){
     return [
       { key:'battery',
-        need:function(){ try{ return !!(typeof AND !== 'undefined' && AND && typeof AND.isIgnoringBatteryOptimizations === 'function' && typeof AND.requestBatteryExemption === 'function' && !AND.isIgnoringBatteryOptimizations()); }catch(e){ return false; } },
+        need:function(){ try{ if(typeof v291BattPromptHandled !== 'undefined' && v291BattPromptHandled) return false; return !!(typeof AND !== 'undefined' && AND && typeof AND.isIgnoringBatteryOptimizations === 'function' && typeof AND.requestBatteryExemption === 'function' && !AND.isIgnoringBatteryOptimizations()); }catch(e){ return false; } },
         ask:function(){ try{ return !!AND.requestBatteryExemption(); }catch(e){ return false; } }, wait:36 },
       { key:'bt',
         need:function(){ try{ return !!(typeof AND !== 'undefined' && AND && typeof AND.hasBtPermission === 'function' && typeof AND.requestBtPermission === 'function' && !AND.hasBtPermission()); }catch(e){ return false; } },
@@ -50143,6 +51162,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v263EarPermFinish(){
     v263EarPermBusy = false;
     v263EarPermLastAt = (typeof Date !== 'undefined') ? Date.now() : 0;
+    try{ if(typeof v291BattPromptHandled !== 'undefined') v291BattPromptHandled = false; }catch(eR291){}
     return true;
   }
   function v263EarPermRun(i){
@@ -50463,7 +51483,87 @@ try{ v206ApplyLang(); }catch(e206L){}
     v215Toast(v215T('v221EarStopped'));
     return true;
   }
-  function v221EarToggle(){ return v221EarOn ? v221EarStop() : v221EarStart(); }
+  /* ==== v291 🔋 핸즈프리 ON — 배터리 제한 없음 안내창 먼저 → [확인] 배터리 최적화 설정 이동 ====
+     · 배터리 최적화가 켜져(제한 없음 미설정) 있으면 스위치 ON 즉시 설정창으로 넘기지 않고 안내창을 먼저 띄운다
+     · [확인] → 설정창 이동 + 핸즈프리 이어서 켜기(배터리 단계는 이미 처리) · [취소] → 안내창만 닫음
+     · 이미 제한 없음(또는 다리 없는 웹)이면 안내창 없이 바로 켜짐 */
+  var v291BattPromptHandled = false;
+  function v291BattNoticeNeed(){
+    try{
+      if(typeof AND === 'undefined' || !AND) return false;
+      if(typeof AND.isIgnoringBatteryOptimizations !== 'function') return false;
+      return !AND.isIgnoringBatteryOptimizations();
+    }catch(e0){ return false; }
+  }
+  function v291BattNoticeEl(id){
+    try{ if(typeof v215El === 'function'){ var e = v215El(id); if(e) return e; } }catch(e0){}
+    try{ return (typeof document !== 'undefined' && document.getElementById) ? document.getElementById(id) : null; }catch(e1){ return null; }
+  }
+  function v291BattNoticePaint(){
+    var tt = v291BattNoticeEl('v291BattNoticeTitle'); if(tt) tt.textContent = v291T('battTitle');
+    var ms = v291BattNoticeEl('v291BattNoticeMsg'); if(ms) ms.textContent = v291T('battMsg');
+    var c = v291BattNoticeEl('v291BattCancel'); if(c) c.textContent = v291T('cancel');
+    var o = v291BattNoticeEl('v291BattOk'); if(o) o.textContent = v291T('ok');
+    return true;
+  }
+  function v291BattNoticeShow(){
+    var m = v291BattNoticeEl('v291BattNotice');
+    if(!m) return false;
+    v291BattNoticePaint();
+    m.hidden = false;
+    return true;
+  }
+  function v291BattNoticeClose(){
+    var m = v291BattNoticeEl('v291BattNotice');
+    if(m) m.hidden = true;
+    return true;
+  }
+  function v291OpenBatterySettings(){
+    var ok = false;
+    try{
+      if(typeof AND !== 'undefined' && AND){
+        if(typeof AND.requestBatteryExemption === 'function') ok = !!AND.requestBatteryExemption();
+        if(!ok && typeof AND.openBatteryOptimizationSettings === 'function') ok = !!AND.openBatteryOptimizationSettings();
+      }
+    }catch(e0){ ok = false; }
+    if(!ok){ try{ ok = !!v243OpenBattery(); }catch(e1){ ok = false; } }
+    return ok;
+  }
+  function v291BattNoticeCancel(){
+    v291BattNoticeClose();
+    return true;
+  }
+  function v291BattNoticeConfirm(){
+    v291BattNoticeClose();
+    v291BattPromptHandled = true;
+    v291OpenBatterySettings();
+    try{ v221EarStart(); }catch(e0){}
+    return true;
+  }
+  function v221EarToggle(){
+    if(v221EarOn) return v221EarStop();
+    if(v291BattNoticeNeed()){ try{ v291BattNoticeShow(); }catch(e0){} return false; }
+    return v221EarStart();
+  }
+  (function v291BattNoticeWire(){
+    var c = v291BattNoticeEl('v291BattCancel'), o = v291BattNoticeEl('v291BattOk'), m = v291BattNoticeEl('v291BattNotice');
+    if(c && c.addEventListener) c.addEventListener('click', v291BattNoticeCancel);
+    if(o && o.addEventListener) o.addEventListener('click', v291BattNoticeConfirm);
+    if(m && m.addEventListener) m.addEventListener('click', function(ev){ if(ev && ev.target === m) v291BattNoticeCancel(); });
+    try{
+      if(typeof window !== 'undefined'){
+        window.v291BattNoticeNeed = v291BattNoticeNeed;
+        window.v291BattNoticeShow = v291BattNoticeShow;
+        window.v291BattNoticeClose = v291BattNoticeClose;
+        window.v291BattNoticeConfirm = v291BattNoticeConfirm;
+        window.v291BattNoticeCancel = v291BattNoticeCancel;
+        window.v291OpenBatterySettings = v291OpenBatterySettings;
+        window.v291BattPaint = v291BattNoticePaint;
+        window.v291BattNoticeHandled = function(){ return !!v291BattPromptHandled; };
+        window.v291BattSetHandled = function(v){ v291BattPromptHandled = !!v; return v291BattPromptHandled; };
+      }
+    }catch(eW){}
+  })();
 
   /* ==== v230 🔔 이어폰 턴 알림음 · 화면 꺼짐 워치독 깨우기 ====
      · 원터치 턴 전환(jb222EarphoneSwapTurn)이나 발화 언어가 바뀔 때, 화면을 보지 않아도 귀로 구분하게
@@ -54442,6 +55542,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   var v229DelCc = '', v229ParCc = '';
   function v229DelCcNow(){
     if(v229DelCc && V229_DELIVERY[v229DelCc]) return v229DelCc;
+    /* v291: 오늘의 숙소 국가 기준 (📍 내 현재 위치 모드면 기존 GPS 국가) */
+    try{ if(typeof v291BaseCc === 'function'){ var hbc = v291BaseCc(); if(hbc){ var hb1 = v229NormCc(hbc, V229_DELIVERY); if(hb1) return hb1; } } }catch(e291d){}
     var c = v229NormCc(v215CcNow(), V229_DELIVERY);
     return c || 'TH';
   }
@@ -54466,7 +55568,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     var cc = v229DelCcNow();
     var info = v229TodayHotelInfo();
     var addr = info ? String(info.addr || info.name || '').trim() : '';
-    var h = '<p class="v215sub">' + v215Esc(v215T('dlvIntro')) + '</p>';
+    var h = (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('delivery') : '') + '<p class="v215sub">' + v215Esc(v215T('dlvIntro')) + '</p>';
     h += '<div class="v215card accent"><h4>' + v215Esc(v215T('dlvAddrH')) + '</h4>';
     if(addr) h += '<p class="v215row" style="margin:0"><span class="v215num">📍</span><span>' + v215Esc((info.name && info.addr) ? (info.name + ' · ' + info.addr) : addr) + '</span></p>';
     else h += '<p class="v215sub" style="margin:0">' + v215Esc(v215T('dlvAddrNone')) + '</p>';
@@ -54535,12 +55637,14 @@ try{ v206ApplyLang(); }catch(e206L){}
   };
   function v229ParCcNow(){
     if(v229ParCc && V229_PARCEL[v229ParCc]) return v229ParCc;
+    /* v291: 오늘의 숙소 국가 기준 (📍 내 현재 위치 모드면 기존 GPS 국가) */
+    try{ if(typeof v291BaseCc === 'function'){ var hbc = v291BaseCc(); if(hbc){ var hb1 = v229NormCc(hbc, V229_PARCEL); if(hb1) return hb1; } } }catch(e291p){}
     var c = v229NormCc(v215CcNow(), V229_PARCEL);
     return c || 'TH';
   }
   function v215HtmlParcel(){
     var cc = v229ParCcNow();
-    var h = '<p class="v215sub">' + v215Esc(v215T('prcIntro')) + '</p>';
+    var h = (typeof v291SrcBarHtml === 'function' ? v291SrcBarHtml('parcel') : '') + '<p class="v215sub">' + v215Esc(v215T('prcIntro')) + '</p>';
     var chips = '', i;
     for(i = 0; i < V229_PARCEL_ORDER.length; i++){
       var c0 = V229_PARCEL_ORDER[i];
@@ -54779,6 +55883,16 @@ try{ v206ApplyLang(); }catch(e206L){}
     return q;
   }
   function v229CourseDest(){
+    /* v291: 오늘의 숙소 기준(호텔 모드)이 최우선 — 도시 → 국가 이름 순 */
+    try{
+      if(typeof v291HotelBase === 'function'){
+        var v291chb = v291HotelBase();
+        if(v291chb){
+          if(v291chb.city) return v291chb.city;
+          if(v291chb.cc){ var v291cn = (typeof v229CcName === 'function') ? v229CcName(v291chb.cc) : ((typeof v291CcName === 'function') ? v291CcName(v291chb.cc) : ''); if(v291cn) return v291cn; }
+        }
+      }
+    }catch(e291cd){}
     /* v231: 저장된 숙소 도시가 있으면 언제나 그 숙소가 기준 (GPS 보다 우선) */
     var base = v229CourseBase();
     if(base && base.city) return base.city;
@@ -55577,6 +56691,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     var v261SavedNow = [];
     try{ if(typeof v261SavedLoad === 'function') v261SavedNow = v261SavedLoad(); }catch(eSL){}
     if(v261SavedNow.length) h += '<button type="button" class="v215btn v261savedTopBtn" id="v261SavedBtn" data-v215-act="v261SavedOpen">' + v215Esc(v215T('v261SavedBtn')) + ' <span class="v261savedCount">' + v261SavedNow.length + '</span></button>';
+    /* v291: 오늘의 숙소 / 📍 내 현재 위치 기준 토글 */
+    if(typeof v291SrcBarHtml === 'function') h += v291SrcBarHtml('course');
     /* v231: 🏨 기준 배지 — 저장된 숙소명 / 숙소 미등록 시 도시·GPS 기준 */
     h += '<div class="v229base" id="v229CourseBaseBadge">' + v215Esc(v229CourseBaseBadgeText()) + '</div>';
     var dh = '', i;
@@ -56937,7 +58053,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '90', V265_VERSION_CODE = 290;
+  var V265_VERSION = '1.0.' + '91', V265_VERSION_CODE = 291;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -59581,6 +60697,28 @@ try{ v206ApplyLang(); }catch(e206L){}
     var items;
     if(kind === 'diary') items = v276DiaryMergedItems(lo);
     else items = isServer ? (v276State.items[kind] || []) : (v276IsArr(lo[kind]) ? lo[kind] : []);
+    /* v291: 🏨 오늘의 숙소(또는 📍 내 위치) 도시 기준 필터 — 게시판 · 현지 Q&A */
+    try{
+      if((kind === 'board' || kind === 'qa') && typeof v291CommFilterCity === 'function'){
+        var v291flt = v291CommFilterCity();
+        if(v291flt && v276IsArr(items)){
+          var v291fl = String(v291flt).toLowerCase();
+          items = items.filter(function(it){
+            if(!it) return false;
+            var ic = String(it.city || '').trim();
+            if(!ic) return kind === 'qa';
+            var ik = ic.toLowerCase();
+            try{
+              if(typeof v285FoodCityKey === 'function'){
+                var ka = v285FoodCityKey(ic), kb = v285FoodCityKey(v291flt);
+                if(ka && kb && (ka === kb || ka.indexOf(kb) >= 0 || kb.indexOf(ka) >= 0)) return true;
+              }
+            }catch(eK){}
+            return ik.indexOf(v291fl) >= 0 || v291fl.indexOf(ik) >= 0;
+          });
+        }
+      }
+    }catch(e291f){}
     var blocked = lo.blocked || [];
     var likedSet = lo.liked || [];
     var h = v276FeedHtml(items, likedSet, blocked, isServer);
@@ -60207,6 +61345,64 @@ try{ v206ApplyLang(); }catch(e206L){}
     tab.addEventListener('touchcancel', tend, { passive:true });
     tab.addEventListener('keydown', function(ev){ if(ev && (ev.key === 'Enter' || ev.key === ' ')){ try{ ev.preventDefault(); }catch(e4){} openTab(); } });
   })();
+  /* ==== v291 엣지 알약 탭 배선 — 커뮤니티 왼쪽 🧳 비서(오른쪽 스와이프/탭) · 오른쪽 🎙️ 번역기(왼쪽 스와이프/탭) · 번역기 왼쪽 🌏 커뮤니티 ==== */
+  (function v291EdgeTabWire(){
+    function gid(id){ try{ return document.getElementById(id); }catch(e0){ return null; } }
+    function wireTab(id, swipeDir, act){
+      var el = gid(id);
+      if(!el || !el.addEventListener) return;
+      var drag = null, lastSwipeAt = 0;
+      function fire(){
+        var now = (typeof Date !== 'undefined' && Date.now) ? Date.now() : (new Date()).getTime();
+        lastSwipeAt = now;
+        try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM){}
+        try{ if(typeof act === 'function') act(); }catch(eA){}
+      }
+      el.addEventListener('click', function(ev){
+        try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(eP){}
+        var now = (typeof Date !== 'undefined' && Date.now) ? Date.now() : (new Date()).getTime();
+        if(lastSwipeAt && (now - lastSwipeAt) < 400) return;
+        if(el.hidden) return;
+        fire();
+      });
+      el.addEventListener('touchstart', function(ev){
+        var t = ev && ev.touches && ev.touches[0]; if(!t) return;
+        drag = { x:Number(t.clientX) || 0, y:Number(t.clientY) || 0 };
+        try{ el.classList.add('dragging'); }catch(e1){}
+      }, { passive:true });
+      el.addEventListener('touchmove', function(ev){
+        if(!drag) return;
+        var t = ev && ev.touches && ev.touches[0]; if(!t) return;
+        var dx = (Number(t.clientX) || 0) - drag.x, dy = (Number(t.clientY) || 0) - drag.y;
+        var ok = (swipeDir === 'right') ? (dx >= 22) : (dx <= -22);
+        if(ok && Math.abs(dx) > Math.abs(dy) * 1.1){
+          drag = null; try{ el.classList.remove('dragging'); }catch(e2){}
+          if(el.hidden) return;
+          fire();
+        }
+      }, { passive:true });
+      function tend(){ drag = null; try{ el.classList.remove('dragging'); }catch(e3){} }
+      el.addEventListener('touchend', tend, { passive:true });
+      el.addEventListener('touchcancel', tend, { passive:true });
+      el.addEventListener('keydown', function(ev){ if(ev && (ev.key === 'Enter' || ev.key === ' ')){ try{ ev.preventDefault(); }catch(e4){} if(!el.hidden) fire(); } });
+    }
+    /* 커뮤니티 왼쪽 🧳 비서 — 패널이 열려 있으면 패널만 닫고, 아니면 여행 비서로 복귀 */
+    wireTab('v291CommTripTab', 'right', function(){
+      try{ if(typeof v276PanelBack === 'function' && v276PanelBack()) return; }catch(e0){}
+      try{ if(typeof v276CommBack === 'function') v276CommBack(); }catch(e1){}
+    });
+    /* 커뮤니티 오른쪽 🎙️ 번역기 — 커뮤니티·비서를 닫고 번역기 첫 화면으로 */
+    wireTab('v291CommTrTab', 'left', function(){
+      try{ if(typeof v283CommToTranslator === 'function') v283CommToTranslator(); }catch(e0){}
+    });
+    /* 번역기 왼쪽 🌏 커뮤니티 (비서 모드 ON) — 커뮤니티로 이동 (탭 또는 왼쪽→오른쪽 스와이프) */
+    wireTab('v291TrCommTab', 'right', function(){
+      try{ if(typeof v285OpenCommunityFromTranslator === 'function' && v285OpenCommunityFromTranslator()) return true; }catch(e0){}
+      try{ if(typeof openAiModal === 'function') openAiModal(); if(typeof v276OpenCommunity === 'function') v276OpenCommunity('right'); }catch(e1){}
+      return true;
+    });
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(eS){}
+  })();
   /* ---- 화면 열기/닫기 · 패널 · 탭 ---- */
   function v276SetOn(el, on){
     if(!el) return;
@@ -60263,7 +61459,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276State.panel = name || '';
     if(name === 'share'){ v276SharePaint(); v276PaintFeed('diary'); }
     if(name === 'best') v276BestPaint();
-    if(name === 'board' || name === 'qa') v276LoadFeed(name);
+    if(name === 'board' || name === 'qa'){ if(typeof v291CommPrefillCity === 'function'){ v291CommPrefillCity(name); } v276LoadFeed(name); }
     if(!name) v276PaintMode();
     var card = v276El('v276CommCard'); if(card) try{ card.scrollTop = 0; }catch(e0){}
     try{ if(typeof v279PaintAlert === 'function' && (name === 'board' || !name)) v279PaintAlert(); }catch(e279a){}
@@ -60309,6 +61505,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ cm.classList.remove('v276slidein'); void cm.offsetWidth; cm.classList.add('v276slidein'); }catch(e0){}
     v276PaintTabs(true);
     v276PaintLabels();
+    try{ if(typeof v291OnCommunityOpen === 'function') v291OnCommunityOpen(); }catch(eC291){}
     v276SharePaint();
     try{ if(typeof v279PaintAlert === 'function') v279PaintAlert(); }catch(e279a2){}
     try{ var sp = v276ServerCheck(); if(sp && sp.then) sp.then(function(mode){ if(mode === 'off') v276PaintMode(); }, function(){}); }catch(e1){}
@@ -60328,6 +61525,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ var ai = v276El('aiModal'); if(ai) ai.hidden = false; }catch(e1){}
     v276PaintTabs(false);
     v276PaintMode();
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(eS291a){}
     return true;
   }
   /* v283: 🌏 커뮤니티 → 번역기 (커뮤니티와 여행 비서를 함께 닫고 번역기 첫 화면으로) */
@@ -60335,6 +61533,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ if(typeof v276CommBack === 'function') v276CommBack(); }catch(e0){}
     try{ if(typeof closeAiModal === 'function') closeAiModal(); }catch(e1){}
     try{ if(typeof v276ResetOnClose === 'function') v276ResetOnClose(); }catch(e2){}
+    try{ if(typeof paintSwipeHints === 'function') paintSwipeHints(); }catch(e3){}
     return true;
   }
   function v276ResetOnOpen(){
@@ -60366,6 +61565,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(v276State.panel === 'soon') v276SoonPaint();
     try{ if(typeof v279PaintAlert === 'function') v279PaintAlert(); }catch(e279a3){}
     v276PaintMode();
+    try{ if(typeof v291PaintCommBar === 'function') v291PaintCommBar(); }catch(eB291){}
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(eS291c){}
     return true;
   }
   (function v276Wire(){
@@ -61560,6 +62761,19 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v285FoodDetectCity(cb){
     var trip = ''; try{ trip = v285FoodTripCity(); }catch(e){}
     v285State.tripCity = trip;
+    /* v291: 오늘의 숙소가 저장돼 있으면 GPS(한국)보다 숙소 도시·위치 기준 맛집 후기 — 📍 내 현재 위치 모드면 기존 GPS */
+    try{
+      if(typeof v291HotelBase === 'function'){
+        var v291fhb = v291HotelBase();
+        if(v291fhb && (v291fhb.city || v291fhb.lat != null)){
+          var v291fcity = v291fhb.city || ((typeof v285FoodCityFromCc === 'function') ? v285FoodCityFromCc(v291fhb.cc) : '') || '';
+          v285State.gpsCity = '';
+          v285State.pos = (v291fhb.lat != null && v291fhb.lon != null) ? { lat:v291fhb.lat, lon:v291fhb.lon } : null;
+          if(cb) try{ cb(v285FoodPickInitialCity(v291fcity, trip), 'hotel'); }catch(eFH0){}
+          return;
+        }
+      }
+    }catch(eFH1){}
     var cached = v285FoodCachedCity();
     if(cached){
       v285State.gpsCity = cached;
@@ -61576,6 +62790,19 @@ try{ v206ApplyLang(); }catch(e206L){}
       });
     }catch(e4){ if(!cached && cb) try{ cb(v285FoodPickInitialCity('', trip), 'trip'); }catch(e5){} }
   }
+
+  function v285FoodRetarget(){
+    if(!v285State.open) return false;
+    try{ var fsrc = v285El('v291FoodSrc'); if(fsrc && typeof v291SrcBarHtml === 'function') fsrc.innerHTML = v291SrcBarHtml('food'); }catch(eFS){}
+    v285State.cityManual = false; v285State.city = ''; v285State.gpsCity = ''; v285State.pos = null;
+    v285FoodDetectCity(function(city){
+      if(!v285State.cityManual) v285State.city = city || v285State.tripCity || '';
+      try{ v285FoodPaint(); }catch(e1){}
+      var ci = v285El('v285FoodCity'); if(ci && !String(ci.value || '').trim()) ci.value = v285State.city || '';
+    });
+    return true;
+  }
+  try{ if(typeof window !== 'undefined') window.v285FoodRetarget = v285FoodRetarget; }catch(eWFR){}
 
   /* ---- 익명 닉네임 · 기기 해시 (v276 커뮤니티와 같은 값) ---- */
   function v285Uid(){
@@ -61906,6 +63133,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       chips.push({ city:disp, label:(prefix ? prefix + ' ' : '') + disp });
     }
     if(v285State.gpsCity) addChip(v285State.gpsCity, '📍');
+    try{ if(typeof v291HotelBase === 'function'){ var v291fhbc = v291HotelBase(); if(v291fhbc && v291fhbc.city) addChip(v291fhbc.city, '🏨'); } }catch(eFH2){}
     if(v285State.tripCity) addChip(v285State.tripCity, '✈️');
     for(var c = 0; c < shown.length; c++){ if(shown[c].city) addChip(shown[c].city, ''); }
     var selKey = v285FoodCityKey(v285State.city);
@@ -62039,6 +63267,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ v285FoodApplyLang(); }catch(eL){}
     v285FoodResetForm();
     m.hidden = false;
+    try{ var fsrc = v285El('v291FoodSrc'); if(fsrc && typeof v291SrcBarHtml === 'function') fsrc.innerHTML = v291SrcBarHtml('food'); }catch(eFS){}
     try{ document.body.classList.add('v285FoodOpen'); }catch(e0){}
     v285FoodPaintMode();
     v285FoodPaint();
@@ -62082,6 +63311,7 @@ try{ v206ApplyLang(); }catch(e206L){}
         var sb = st.querySelectorAll('[data-v285-star]');
         for(var q = 0; q < sb.length; q++){ var n = Number(sb[q].getAttribute('data-v285-star')) || 0; if(n) sb[q].setAttribute('aria-label', String(n)); }
       }
+      try{ var fsrc0 = v285El('v291FoodSrc'); if(fsrc0 && typeof v291SrcBarHtml === 'function') fsrc0.innerHTML = v291SrcBarHtml('food'); }catch(eFS0){}
     }catch(e0){}
     v285FoodPaintMode();
     if(v285State.open) try{ v285FoodPaint(); }catch(e1){}
@@ -62097,6 +63327,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     var ok = false;
     try{ ok = (typeof v175Switch === 'function') ? v175Switch(next, true) : false; }catch(e1){ ok = false; }
     if(ok){ try{ v215Toast(v215T(next === 'assistant' ? 'v285ModeToastOn' : 'v285ModeToastOff')); }catch(e2){} }
+    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(e3){}
     return ok;
   }
   function v285SwipeMode(){
@@ -62112,6 +63343,13 @@ try{ v206ApplyLang(); }catch(e206L){}
     var ring = v285SwipeRing(), i = ring.indexOf(String(from == null ? '' : from));
     if(i < 0) return '';
     var step = (String(dir) === 'right') ? -1 : 1;   // 오른쪽→왼쪽(left)=다음 · 왼쪽→오른쪽(right)=이전
+    /* v291: 비서 모드 ON 은 일직선 이동(순환하지 않음) —
+       번역기에서 오른쪽→왼쪽('left') / 여행 비서에서 왼쪽→오른쪽('right') 은 '' 로 막는다 */
+    if(v285SwipeMode() === 'assistant'){
+      var ni = i + step;
+      if(ni < 0 || ni >= ring.length) return '';
+      return ring[ni];
+    }
     return ring[(i + step + ring.length) % ring.length];
   }
   function v285OpenCommunityFromTranslator(){
@@ -62124,6 +63362,53 @@ try{ v206ApplyLang(); }catch(e206L){}
     }catch(e){}
     return false;
   }
+  /* v291: #swipeHintLeft 는 누르기(탭) 전용 — 위에서 시작한 가로 스와이프/화면 전환 직후 click 은 무시 */
+  var v291SwipeFireAt = 0, v291HintSwipeAt = 0, v291HintMoved = false;
+  function v291NowMs291(){ return (typeof Date !== 'undefined' && Date.now) ? Date.now() : (new Date()).getTime(); }
+  function v291MarkSwipeFire(){ v291SwipeFireAt = v291NowMs291(); return v291SwipeFireAt; }
+  function v291MarkHintSwipe(){ v291HintSwipeAt = v291NowMs291(); return v291HintSwipeAt; }
+  function v291HintTapBlocked(){
+    var now = v291NowMs291();
+    if(v291HintMoved){ v291HintMoved = false; return true; }
+    if(v291SwipeFireAt && (now - v291SwipeFireAt) < 600) return true;
+    if(v291HintSwipeAt && (now - v291HintSwipeAt) < 600) return true;
+    return false;
+  }
+  function v291EdgeSwipeTabAllowed(swipeHint){
+    var hide = false;
+    try{ if(typeof swipeHintsHidden === 'function') hide = !!swipeHintsHidden(); }catch(e0){}
+    return !hide;
+  }
+  function v291SyncEdgeTabs(hideOverride){
+    try{
+      if(typeof document === 'undefined' || !document.getElementById) return false;
+      var hide = (typeof hideOverride === 'boolean') ? hideOverride : null;
+      if(hide === null){ try{ hide = (typeof swipeHintsHidden === 'function') ? !!swipeHintsHidden() : false; }catch(e0){ hide = false; } }
+      var mode = 'translator';
+      try{ mode = (typeof v285SwipeMode === 'function') ? v285SwipeMode() : 'translator'; }catch(e1){}
+      var assist = document.getElementById('swipeHintRight');
+      var trcomm = document.getElementById('v291TrCommTab');
+      if(assist){
+        /* 비서 모드 ON: 번역기 오른쪽 비서 탭 숨김(오른쪽→왼쪽 스와이프도 차단). OFF: 기존 비서 탭 표시 */
+        var aHide = hide || (mode === 'assistant');
+        if(assist.hidden !== aHide){ try{ assist.hidden = aHide; }catch(e2){} }
+        if(assist.style){ try{ assist.style.display = aHide ? 'none' : ''; }catch(e3){} }
+      }
+      if(trcomm){
+        var tHide = hide || (mode !== 'assistant');
+        if(trcomm.hidden !== tHide){ try{ trcomm.hidden = tHide; }catch(e4){} }
+        if(trcomm.style){ try{ trcomm.style.display = tHide ? 'none' : ''; }catch(e5){} }
+      }
+      var lbl = document.getElementById('v291TrCommTabLab'); if(lbl){ var s0 = v291T('tabCommunity'); if(lbl.textContent !== s0) lbl.textContent = s0; }
+      var l1 = document.getElementById('v291CommTripTabLab'); if(l1){ var s1 = v291T('tabTrip'); if(l1.textContent !== s1) l1.textContent = s1; }
+      var l2 = document.getElementById('v291CommTrTabLab'); if(l2){ var s2 = v291T('tabTranslator'); if(l2.textContent !== s2) l2.textContent = s2; }
+      var a1 = document.getElementById('v291CommTripTab'); if(a1){ try{ a1.setAttribute('aria-label', v291T('tabTripAria')); a1.title = v291T('tabTripAria'); }catch(e6){} }
+      var a2 = document.getElementById('v291CommTrTab'); if(a2){ try{ a2.setAttribute('aria-label', v291T('tabTrAria')); a2.title = v291T('tabTrAria'); }catch(e7){} }
+      var a3 = document.getElementById('v291TrCommTab'); if(a3){ try{ a3.setAttribute('aria-label', v291T('tabCommAria')); a3.title = v291T('tabCommAria'); }catch(e8){} }
+    }catch(e9){ return false; }
+    return true;
+  }
+  try{ if(typeof window !== 'undefined'){ window.v291SyncEdgeTabs = v291SyncEdgeTabs; window.v291HintTapBlocked = v291HintTapBlocked; window.v291MarkSwipeFire = v291MarkSwipeFire; } }catch(eW291s){}
 
   /* ---- 연결 ---- */
   (function v285Wire(){

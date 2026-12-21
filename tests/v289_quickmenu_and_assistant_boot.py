@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v289 검사 — June bee v289 (1.0.90) 🧳 비서 모드 부팅 첫 화면 고정 + ⚙️ 꾹 누르기 부채꼴 탭 안정화
+"""v289 검사 — June bee v289 (1.0.91) 🧳 비서 모드 부팅 첫 화면 고정 + ⚙️ 꾹 누르기 부채꼴 탭 안정화
 
   원준성 님 v287 실기기 제보 2건 (2026-12-21)
    ① ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN)의 🧳 비서 모드 — 렉이 걸리면 눌러도 모드가 안 바뀌고 부채꼴이 펼쳐진 채 정지
@@ -20,7 +20,7 @@
                 → v289OnSplashGone(jbSplashHide) · v289Wire(스크립트 끝) · 0/450/1400ms · visibilitychange/pageshow 에서
                   비서 모드 ON 이면 여행 비서(#aiModal)를 첫 화면으로 확인한다 (사용자가 닫았거나 스플래시 뒤 화면을 만졌으면 되돌리지 않음)
                   · 비서 모드 ON 이면 v271TrScreenVisible 이 번역기 설명서를 끼워 넣지 않는다
-  + 버전 290 / 1.0.90 · 최상단 v290 공지 7개 국어 · esprima · assets 일치
+  + 버전 290 / 1.0.91 · 최상단 v290 공지 7개 국어 · esprima · assets 일치
   + 3단 순환 스와이프(비서 → 커뮤니티 → 번역기) 회귀 (quickjs)
 
   python3 tests/v289_quickmenu_and_assistant_boot.py
@@ -80,16 +80,16 @@ def func_src(src, name):
     return src[i:min(ends)]
 
 
-print('[① 버전 290 / 1.0.90 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 290 / 1.0.91 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 290 · versionName 1.0.90',
-      vc is not None and int(vc.group(1)) == 290 and vn is not None and vn.group(1) == '1.0.90')
-check('1.0.90 정확히 9군데 · 1.0.88 잔존 0 · 폴백/상수 290',
-      html.count('1.0.90') == 9 and html.count('1.0.88') == 0
-      and "ver = '1.0.' + '90'" in html
-      and "var V265_VERSION = '1.0.' + '90', V265_VERSION_CODE = 290;" in html,
-      str(html.count('1.0.90')))
+check('gradle versionCode 291 · versionName 1.0.91',
+      vc is not None and int(vc.group(1)) == 291 and vn is not None and vn.group(1) == '1.0.91')
+check('1.0.91 정확히 9군데 · 1.0.88 잔존 0 · 폴백/상수 290',
+      html.count('1.0.91') == 9 and html.count('1.0.88') == 0
+      and "ver = '1.0.' + '91'" in html
+      and "var V265_VERSION = '1.0.' + '91', V265_VERSION_CODE = 291;" in html,
+      str(html.count('1.0.91')))
 cards = re.findall(r'✨ June bee v289 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['비서 모드', '첫 화면', '여행 비서', '스플래시', '업데이트', '⚙️', '부채꼴', '렉', '바로 닫']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -97,9 +97,9 @@ check('v289 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v290 카드가 각 언어 noticeBody 맨 위 (그 아래 v288·v287·v286 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 업데이트" in html
-      and html.find('✨ June bee v290 ') < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 ') < html.find('✨ June bee v287 '))
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v291 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v291 업데이트" in html
+      and html.find('✨ June bee v291 ') < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 ') < html.find('✨ June bee v287 '))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -383,9 +383,9 @@ try:
 except Exception as exc:  # noqa: BLE001
     gq = {}
     print('  quickjs(ring) 오류:', str(exc)[:300])
-check('quickjs: 비서 모드 ON 3단 순환 — 여행 비서 →(다음) 커뮤니티 → 번역기 → 여행 비서 · 반대 방향도 정상 · OFF 는 번역기→비서→커뮤니티',
+check('quickjs: 비서 모드 ON 일직선 — 여행 비서 →(다음) 커뮤니티 → 번역기 · 번역기에서 계속 왼쪽은 차단('') · 여행 비서에서 오른쪽은 차단('') · OFF 는 순환 유지',
       gq.get('ringOn') == ['assistant', 'community', 'translator'] and gq.get('on1') == 'community' and gq.get('on2') == 'translator'
-      and gq.get('on3') == 'assistant' and gq.get('on4') == 'community' and gq.get('on5') == 'translator'
+      and gq.get('on3') == '' and gq.get('on4') == 'community' and gq.get('on5') == ''
       and gq.get('ringOff') == ['translator', 'assistant', 'community'] and gq.get('off1') == 'assistant'
       and gq.get('off2') == 'community' and gq.get('off3') == 'translator', str(gq.get('ringOn')))
 check('스와이프 실행 — 비서만 열림에서 왼쪽→커뮤니티(v276OpenCommunity) · 커뮤니티 왼쪽→번역기(v283CommToTranslator) · 번역기 왼쪽→비서(openAiModal) 연결 유지',

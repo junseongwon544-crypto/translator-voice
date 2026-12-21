@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v286 검사 — June bee v286 (1.0.90) 🚀 구현 1~11
+"""v286 검사 — June bee v286 (1.0.91) 🚀 구현 1~11
 
-  ① 버전 286 / 1.0.90 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 286 / 1.0.91 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
   ② ✈️ 공항 안내음 4종 — res/raw mp3 4개 크기 · FlightAlertWorker 채널 4개·상태 매핑
   ③ 📖 여행 비서 설명서 2/8 문구 보강(7개 국어) · 제목 중복 이모지 제거
   ④ ⚡ 라이브 AI 스트리밍(:streamGenerateContent?alt=sse) · 모델 우선순위 · 768px/0.70 · 문장 첫 TTS(quickjs)
@@ -84,17 +84,17 @@ def i18n_row(key, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 286 / 1.0.90 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 286 / 1.0.91 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 290 · versionName 1.0.90',
-      vc is not None and int(vc.group(1)) == 290 and vn is not None and vn.group(1) == '1.0.90',
+check('gradle versionCode 291 · versionName 1.0.91',
+      vc is not None and int(vc.group(1)) == 291 and vn is not None and vn.group(1) == '1.0.91',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.90 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
-      html.count('1.0.90') == 9 and html.count('1.0.85') == 0
-      and "ver = '1.0.' + '90'" in html and "var V265_VERSION = '1.0.' + '90', V265_VERSION_CODE = 290;" in html,
-      str(html.count('1.0.90')))
+check('1.0.91 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
+      html.count('1.0.91') == 9 and html.count('1.0.85') == 0
+      and "ver = '1.0.' + '91'" in html and "var V265_VERSION = '1.0.' + '91', V265_VERSION_CODE = 291;" in html,
+      str(html.count('1.0.91')))
 cards286 = re.findall(r'✨ June bee v286 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['4종', '스트리밍', 'gemini-2.5-flash-lite', '지연 예상', '실시간 교통', '5칸', '52px', 'Deepgram', '1.4초',
            'blur', 'PRO', 'PREMIUM', '무료 키 받기', '붙여넣기', '슬라이더']
@@ -103,10 +103,10 @@ check('v286 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 1~11 
       len(cards286) == 7 and not [c[:20] for i, c in enumerate(cards286) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards286)) + ' missing=' + str(missing[:4]))
 check('v287 카드가 각 언어 noticeBody 맨 위 (v286·v285·v284 아래로 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v291 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v291 업데이트" in html
       and html.count('✨ June bee v286 ') == 7
-      and html.find('✨ June bee v290 ') < html.find('✨ June bee v286 ') < html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 '))
+      and html.find('✨ June bee v291 ') < html.find('✨ June bee v286 ') < html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 '))
 check('v286 공지 비한국어 6장 한글 0건',
       all(not HANGUL.search(re.findall(r'✨ June bee v286 [^<]*</b><span class="ntx">([^<]*)</span>', html)[i]) for i in range(1, 7)))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -174,11 +174,11 @@ check('제목 중복 이모지 제거 — 🧳 여행 비서 핵심 기능 한 �
 print('\n[④ ⚡ 라이브 AI 속도 — SSE 스트리밍 · 모델 우선순위 · 768px/0.70]')
 # ======================================================================
 check('SSE — :streamGenerateContent?alt=sse 호출 · onDelta 콜백 · v286GeminiSse',
-      ':streamGenerateContent?alt=sse&key=' in html and 'function v286GeminiSse(url, gBody, model, onDelta){' in html
+      ':streamGenerateContent?alt=sse&key=' in html and 'function v286GeminiSse(url, gBody, model, onDelta, signal){' in html
       and "if(opts && typeof opts.onDelta === 'function' && typeof fetch === 'function')" in func_src(html, 'callAiProvider'))
 check('안전 폴백 — 스트림 실패/미지원 시 v286NonStream (:generateContent) 으로',
       'function v286NonStream(){' in func_src(html, 'callAiProvider')
-      and 'v286NonStream()' in func_src(html, 'callAiProvider') and 'aiPostFetch(url, {\'Content-Type\':\'application/json\'}, gBody)' in func_src(html, 'callAiProvider')
+      and 'v286NonStream()' in func_src(html, 'callAiProvider') and 'aiPostFetch(url, {\'Content-Type\':\'application/json\'}, gBody, 2, v291Fetch)' in func_src(html, 'callAiProvider')
       and 'v286StreamFail' in html and 'return v286NonStream();' in html)
 check('askAi — 라이브만 스트리밍 연결 · 첫 문장 즉시 TTS(v286NewLiveStream) · 마지막 꼬리만 이어 읽기',
       'v286NewLiveStream(aiLang, askGen, o)' in func_src(html, 'askAi')
