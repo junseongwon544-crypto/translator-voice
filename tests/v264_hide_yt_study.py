@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v264 검사 — 🙈 June bee v264 (1.0.86) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
+"""v264 검사 — 🙈 June bee v264 (1.0.87) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
 
 합의 (2026-12-20):
   · 이번 Google Play 출시 버전에서는 🎓 유튜브 학습만 화면에서 잠시 숨긴다
@@ -121,14 +121,14 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
-check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
-check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
-check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
-check('appVersion 7개 국어 = 1.0.86 · 1.0.86 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9, str(html.count('1.0.86')))
-check('1.0.63 잔존 0 · 버전 폴백 1.0.86', html.count('1.0.63') == 0 and "ver = '1.0.' + '86'" in html)
+check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
+check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
+check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
+check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
+check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9, str(html.count('1.0.87')))
+check('1.0.63 잔존 0 · 버전 폴백 1.0.87', html.count('1.0.63') == 0 and "ver = '1.0.' + '87'" in html)
 
 cards = re.findall(r'✨ June bee v264 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v264 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -139,7 +139,7 @@ check('v264 공지 한국어 — v269: 출시 준비 다듬기 · 일부 기능 
 check('v264 공지가 각 언어 맨 위 · v263 다음 v262 카드 순서 · 7개 국어 모두',
       html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -283,7 +283,7 @@ check('quickjs: 플래그 false — jbYtStudyEnabled() false · jbYtStudyHidden(
       o.get('flag') is False and o.get('enabledFn') is False and o.get('hiddenYt') is True and o.get('hiddenAllergy') is False, str(o)[:160])
 check('quickjs: 🎥 라이브 부채꼴(v245FanItems) — 숨김 false 면 ytStudy 빠지고 5개(aiShop·aiPharm·aiPrice·allergyScan·webTr) · 다른 부채꼴도 그대로',
       o.get('liveOff') == ['aiShop', 'aiPharm', 'aiPrice', 'allergyScan', 'webTr'] and o.get('allOffHasYt') is False
-      and o.get('wxOff') == ['wxClothes', 'wxUv', 'wxRain'] and o.get('setOff') == ['taxi', 'mapToggle', 'themeToggle'], str(o.get('liveOff')))
+      and o.get('wxOff') == ['wxClothes', 'wxUv', 'wxRain'] and o.get('setOff') == ['taxi', 'modeToggle', 'themeToggle'], str(o.get('liveOff')))
 check('quickjs: 플래그를 true 로 바꾸면 🎓 유튜브 학습이 원래 자리(index 3)에 그대로 다시 나타난다 (한 줄로 다시 켜기)',
       o.get('enabledFnOn') is True and o.get('hiddenYtOn') is False
       and o.get('liveOn') == ['aiShop', 'aiPharm', 'aiPrice', 'ytStudy', 'allergyScan', 'webTr'], str(o.get('liveOn')))

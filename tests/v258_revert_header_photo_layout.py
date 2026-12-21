@@ -128,20 +128,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.86 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.87 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
-check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
-check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
-check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
-check('appVersion 7개 국어 = 1.0.86 · 1.0.86 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9, str(html.count('1.0.86')))
+check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
+check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
+check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
+check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
+check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9, str(html.count('1.0.87')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -165,13 +165,13 @@ print('\n[② ↩️ v256 F·H 되돌리기 — 헤더 · 사진 줄 · 탭 · �
 # ======================================================================
 brand = cut('<div class="brandline">', '<div class="topacts">', html)
 topacts = cut('<div class="topacts">', '<span id="uiLangProbe"', html)
-check('v260 헤더 brandline — June bee 로고 옆 📥 오프라인팩(#proBtn · .v256hicon) · 💎 Pro · 🐝 PRO · ⚙️ 설정 · 🚕 택시 버튼 없음 · mapToggleBtn/themeBtn 없음',
-      'class="v256hicon" id="proBtn"' in brand and '>📥</button>' in brand
+check('v287 헤더 brandline — 💎 Pro · 🐝 PRO 옆 📥 오프라인팩(#proBtn · .v256hicon.v287packbtn · 글씨 포함) · ⚙️ 설정 · 🚕 택시 버튼 없음 · mapToggleBtn/themeBtn 없음',
+      'class="v256hicon v287packbtn" id="proBtn"' in brand and '📥 오프라인팩</span></button>' in brand
       and 'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in brand
       and 'id="v240TrProLink"' in brand and '>💎 Pro</button>' in brand
       and 'id="v178FloatBtn"' in brand and 'id="setBtn"' in brand
       and 'id="mapToggleBtn"' not in brand and 'id="themeBtn"' not in brand
-      and brand.find('id="proBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"'))
+      and brand.find('id="v240TrProLink"') < brand.find('id="proBtn"') < brand.find('id="setBtn"'))
 check('.topacts (숨긴 줄) — 🗺️ 지도(#mapToggleBtn) · 🌙 다크(#themeBtn) 를 품고 CSS 로 숨긴다(.topacts{display:none!important}) · 📥 오프라인팩(#proBtn)은 헤더로 나감 · 기능 배선(id) 유지',
       all(x in topacts for x in ['id="mapToggleBtn"', 'id="themeBtn"']) and 'id="proBtn"' not in topacts
       and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts
@@ -248,19 +248,19 @@ check('G 🎧 핸즈프리 모드 버튼 켜짐/꺼짐 — v263 그레이 그라
 print('\n[④ ⚙️ 꾹 누르기 부채꼴 + ⚙️ 설정 원클릭 (📥 오프라인팩 · 🗺️ 지도 · 🌙 다크) + 왼→오른쪽 스와이프로 AI 대화]')
 # ======================================================================
 setfan = cut("var V215_SET_FAN = {", "} ] };", html)
-check('V215_SET_FAN — id setBtn · ⚙️ · items taxi 🚕 / mapToggle 🗺️ / themeToggle 🌙 · offlinePack 없음 · q_ 키 7개 국어 (비한국어 한글 0)',
+check('v287 V215_SET_FAN — id setBtn · ⚙️ · items taxi 🚕 / modeToggle 🧳 비서 모드 / themeToggle 🌙 (🗺️ 지도는 맨 아래 바 고정) · offlinePack 없음 · q_ 키 7개 국어 (비한국어 한글 0)',
       "var V215_SET_FAN = { id:'setBtn', key:'set', icon:'⚙️', color:'#475569', items:[" in html
       and "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in setfan
-      and "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }" in setfan
+      and "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }" in setfan
       and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in html
-      and 'offlinePack' not in setfan
-      and all(i18n_has(k)[0] for k in ['q_taxi', 'q_mapToggle', 'q_themeToggle']))
+      and 'mapToggle' not in setfan and 'offlinePack' not in setfan
+      and all(i18n_has(k)[0] for k in ['q_taxi', 'q_modeToggle', 'q_modeToggleOn', 'q_themeToggle', 'q_mapToggle']))
 run_src = func_src(html, 'v215Run')
-check('v215FanDefById 가 V215_SET_FAN 을 돌려준다 · v215Run 이 🚕 택시 → taxiOpen() · mapToggle/themeToggle → 숨긴 버튼(#mapToggleBtn · #themeBtn)을 눌러 준다',
+check('v215FanDefById 가 V215_SET_FAN 을 돌려준다 · v215Run 이 🚕 택시 → taxiOpen() · 🧳 비서 모드 → v285ModeToggle() · 🌙 다크 → 숨긴 버튼(#themeBtn)을 눌러 준다',
       'if(V215_SET_FAN.id === id) return V215_SET_FAN;' in html
       and "if(a === 'taxi'){ try{ if(typeof taxiOpen === 'function'){ taxiOpen(''); return true; } }catch(e4){} return false; }" in run_src
-      and "a === 'mapToggle' || a === 'themeToggle'" in run_src
-      and "(a === 'mapToggle') ? 'mapToggleBtn' : 'themeBtn'" in run_src
+      and "if(a === 'modeToggle')" in run_src and 'v285ModeToggle()' in run_src
+      and "if(a === 'themeToggle')" in run_src and "var setFanId = 'themeBtn';" in run_src
       and 'setFanBtn.click()' in run_src)
 check('v215HoldAttach — kind \'setfan\' → v215FanOpen(el, \'setBtn\') · v215Wire 에서 v215HoldAttach(v215El(\'setBtn\'), \'setfan\') (⚙️ 길게 누르면 부채꼴 · 짧게 누르면 설정 창)',
       "} else if(kind === 'setfan'){" in html and "v215FanOpen(el, 'setBtn');" in html
@@ -308,13 +308,13 @@ try:
 except Exception as exc:
     q1 = {}
     print('  (fan layout eval 실패: %s)' % str(exc)[:200])
-check('quickjs: ⚙️ 꾹 누르기 부채꼴 3개(taxi · mapToggle · themeToggle)가 화면 안에 겹치지 않게 배치된다 (간격 ≥ 68px)',
-      q1.get('n') == 3 and q1.get('ids') == ['taxi', 'mapToggle', 'themeToggle'] and q1.get('inside') is True
+check('quickjs: ⚙️ 꾹 누르기 부채꼴 3개(taxi · modeToggle · themeToggle)가 화면 안에 겹치지 않게 배치된다 (간격 ≥ 68px)',
+      q1.get('n') == 3 and q1.get('ids') == ['taxi', 'modeToggle', 'themeToggle'] and q1.get('inside') is True
       and (q1.get('minD') or 0) >= 68, str(q1)[:200])
 
 run_js = """
 var __clicks = [];
-var __taxi = 0;
+var __taxi = 0, __mode = 0;
 var __els = { proBtn:{ click:function(){ __clicks.push('proBtn'); } },
               mapToggleBtn:{ click:function(){ __clicks.push('mapToggleBtn'); } },
               themeBtn:{ click:function(){ __clicks.push('themeBtn'); } } };
@@ -322,15 +322,19 @@ var V215_TOOL_ACTIONS = {};
 function v215ToolOpen(){ return 'tool'; }
 function v215El(id){ return __els[id] || null; }
 function taxiOpen(u){ __taxi++; return true; }
+function v285ModeToggle(){ __mode++; return true; }
+function v287SyncFanMode(){ return true; }
 """ + 'function v215Run(id)' + run_src + """
 var o = {};
 o.a = v215Run('taxi');
-o.b = v215Run('mapToggle');
+o.b = v215Run('modeToggle');
 o.c = v215Run('themeToggle');
 o.d = v215Run('noSuchThing');
 o.e = v215Run('offlinePack');
+o.f = v215Run('mapToggle');
 o.clicks = __clicks;
 o.taxi = __taxi;
+o.mode = __mode;
 JSON.stringify(o);
 """
 try:
@@ -339,10 +343,10 @@ try:
 except Exception as exc:
     q2 = {}
     print('  (v215Run eval 실패: %s)' % str(exc)[:200])
-check('quickjs: v215Run(taxi) → taxiOpen() · (mapToggle/themeToggle) → 숨긴 버튼을 차례로 클릭하고 true · offlinePack/모르는 항목은 false',
-      q2.get('a') is True and q2.get('taxi') == 1 and q2.get('b') is True and q2.get('c') is True
-      and q2.get('d') is False and q2.get('e') is False
-      and q2.get('clicks') == ['mapToggleBtn', 'themeBtn'], str(q2)[:200])
+check('quickjs: v215Run(taxi) → taxiOpen() · modeToggle → v285ModeToggle() · themeToggle → 숨긴 버튼 클릭하고 true · offlinePack/mapToggle(고정 버튼으로 이동)/모르는 항목은 false',
+      q2.get('a') is True and q2.get('taxi') == 1 and q2.get('b') is True and q2.get('mode') == 1 and q2.get('c') is True
+      and q2.get('d') is False and q2.get('e') is False and q2.get('f') is False
+      and q2.get('clicks') == ['themeBtn'], str(q2)[:200])
 
 fire_js = """
 var aiSwipeMode = 'open', aiSwipeFired = false, aiSwipeArmed = true;

@@ -122,20 +122,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.86 9군데 · v260 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.87 9군데 · v260 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
-check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
-check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
-check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
-check('appVersion 7개 국어 = 1.0.86 · 1.0.86 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9, str(html.count('1.0.86')))
+check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
+check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
+check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
+check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
+check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9, str(html.count('1.0.87')))
 check('v260 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v259 카드보다 앞)',
       html.count('✨ June bee v260 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 '))
 cards = re.findall(r'✨ June bee v260 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v260 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -158,19 +158,19 @@ print('\n[② 헤더 brandline — 📥 오프라인팩 로고 옆 작은 아이
 # ======================================================================
 brand = cut('<div class="brandline">', '<div class="topacts">', html)
 topacts = cut('<div class="topacts">', '<span id="uiLangProbe"', html)
-check('📥 오프라인팩(#proBtn) — 맨 위 헤더 줄 brandline 안 · class v256hicon · 글씨 없이 📥 만 · aria-label/title 「📥 오프라인 언어팩」',
-      '<button type="button" class="v256hicon" id="proBtn" aria-label="📥 오프라인 언어팩" title="📥 오프라인 언어팩">📥</button>' in brand
+check('v287 📥 오프라인팩(#proBtn) — 맨 위 헤더 줄 brandline 안 · class v256hicon v287packbtn · 글씨 📥 오프라인팩(7개 국어) · aria-label/title',
+      '<button type="button" class="v256hicon v287packbtn" id="proBtn" aria-label="📥 오프라인팩" title="📥 오프라인팩"><span id="proBtnLab">📥 오프라인팩</span></button>' in brand
       and 'id="proBtn"' not in topacts)
-check('자리 — June bee 로고(.jblogo) 바로 뒤 · 💎 Pro(#v240TrProLink) · 🐝 PRO(#v178FloatBtn) · ⚙️(#setBtn) 보다 앞',
+check('v287 자리 — 💎 Pro(#v240TrProLink) · 🐝 PRO(#v178FloatBtn · #v234TopPro) 옆 · ⚙️(#setBtn) 바로 앞',
       'class="jblogo"' in brand
-      and brand.find('class="jblogo"') < brand.find('id="proBtn"') < brand.find('id="v240TrProLink"')
-      < brand.find('id="v178FloatBtn"') < brand.find('id="setBtn"'))
+      and brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"') < brand.find('id="v234TopPro"') < brand.find('id="proBtn"') < brand.find('id="setBtn"'))
 check('CSS — .brandline > .v256hicon 작은 아이콘 스타일(26px · 400px 이하 24px · 360px 이하 22px) · .brandline > #v240TrProLink{margin-left:auto} 로 오른쪽 정렬',
       '.brandline > .v256hicon{flex:0 0 auto;width:26px;height:26px;min-width:26px;min-height:0;padding:0;' in html
       and '.brandline > .v256hicon:active{filter:brightness(.94)}' in html
       and '@media (max-width:400px){ .brandline > .v256hicon{width:24px;height:24px;min-width:24px;font-size:12px;gap:0} .brandline{gap:5px} }' in html
       and '@media (max-width:360px){ .brandline > .v256hicon{width:22px;height:22px;min-width:22px;font-size:11px} }' in html
       and '.brandline > #v240TrProLink{margin-left:auto}' in html
+      and '.brandline > .v287packbtn{width:auto;min-width:0;height:24px;padding:0 8px;' in html
       and '.brandline > #topTaxiBtn{margin-left:auto}' not in html)
 check('🚕 택시 버튼 헤더에서 제거 — #topTaxiBtn 없음 · 🚕 택시 버튼 마크업 없음 · 🚕 택시 PRO 배지도 없음',
       'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in brand
@@ -181,10 +181,11 @@ check('헤더 유지 — 💎 Pro(#v240TrProLink 「💎 Pro」) · 🐝 PRO(#v1
       and '.topacts{display:none!important}' in html
       and all(x in topacts for x in ['id="mapToggleBtn"', 'id="themeBtn"'])
       and 'id="mapToggleBtn"' not in brand and 'id="themeBtn"' not in brand)
-check('📥 아이콘은 글씨 없이 📥 만 — applyUiLang · 첫 로딩 모두 textContent = 📥 · title/aria-label 은 packTopLabel()(화면 언어 7개 국어) · 누르면 지금처럼 proTopClick',
-      "el.textContent = '📥';" in html and 'el.title = packTopLabel();' in html
-      and "proBtn.textContent = '📥';" in html and 'proBtn.title = packTopLabel();' in html
+check('v287 📥 글씨도 7개 국어 — applyUiLang · 첫 로딩 모두 v287PackTxt()(v281Offline) · title/aria-label 은 packTopLabel() · 누르면 지금처럼 proTopClick',
+      'el.textContent = v287PackTxt();' in html and 'el.title = packTopLabel();' in html
+      and 'proBtn.textContent = v287PackTxt();' in html and 'proBtn.title = packTopLabel();' in html
       and "proBtn.addEventListener('click', proTopClick);" in html
+      and 'function v287PackTxt(){' in html and "v160T('v281Offline')" in html
       and "function packTopLabel(){" in html and "return '📥 ' + (word || '오프라인팩');" in html
       and all(("offline:'" in cut('%s: {pro:' % lg, '},\n', html)) for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru']))
 
@@ -192,26 +193,28 @@ check('📥 아이콘은 글씨 없이 📥 만 — applyUiLang · 첫 로딩 �
 print('\n[③ ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN) — 🚕 택시 · 🗺️ 지도 · 🌙 다크 (오프라인팩 없음)]')
 # ======================================================================
 setfan = cut("var V215_SET_FAN = {", "} ] };", html)
-check('V215_SET_FAN — id setBtn · ⚙️ · items taxi 🚕 / mapToggle 🗺️ / themeToggle 🌙 · offlinePack 없음',
+check('v287 V215_SET_FAN — id setBtn · ⚙️ · items taxi 🚕 / modeToggle 🧳 비서 모드 / themeToggle 🌙 (🗺️ 지도는 맨 아래 바 고정 버튼으로 이동) · offlinePack 없음',
       "var V215_SET_FAN = { id:'setBtn', key:'set', icon:'⚙️', color:'#475569', items:[" in html
       and "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in setfan
-      and "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }" in setfan
+      and "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }" in setfan
       and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in html
+      and 'mapToggle' not in setfan
       and 'offlinePack' not in setfan and 'q_offlinePack' not in setfan)
-check('q_ 키 7개 국어 (비한국어 한글 0) — q_taxi(택시) · q_mapToggle(지도) · q_themeToggle(다크 모드)',
-      all(i18n_has(k)[0] for k in ['q_taxi', 'q_mapToggle', 'q_themeToggle'])
+check('q_ 키 7개 국어 (비한국어 한글 0) — q_taxi(택시) · q_modeToggle/q_modeToggleOn(비서 모드 OFF/ON) · q_themeToggle(다크 모드) · q_mapToggle',
+      all(i18n_has(k)[0] for k in ['q_taxi', 'q_modeToggle', 'q_modeToggleOn', 'q_themeToggle', 'q_mapToggle'])
       and i18n_has('q_taxi', '택시 부르기·주소 카드')[0]
+      and i18n_has('q_modeToggle', '비서 모드 OFF')[0] and i18n_has('q_modeToggleOn', '비서 모드 ON')[0]
       and i18n_has('q_mapToggle', '지도')[0] and i18n_has('q_themeToggle', '다크 모드')[0])
 run_src = func_src(html, 'v215Run')
 check('v215FanDefById 가 V215_SET_FAN 을 돌려준다 · v215HoldAttach(⚙️, setfan) 유지',
       'if(V215_SET_FAN.id === id) return V215_SET_FAN;' in html
       and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html
       and "} else if(kind === 'setfan'){" in html and "v215FanOpen(el, 'setBtn');" in html)
-check('v215Run — 🚕 택시(taxi)는 taxiOpen(\'\') · 🗺️ 지도·🌙 다크는 숨긴 버튼(#mapToggleBtn · #themeBtn).click() · offlinePack 분기 없음',
+check('v215Run — 🚕 택시(taxi)는 taxiOpen(\'\') · 🧳 비서 모드(modeToggle)는 v285ModeToggle() · 🌙 다크는 숨긴 버튼(#themeBtn).click() · offlinePack 분기 없음',
       "if(a === 'taxi'){ try{ if(typeof taxiOpen === 'function'){ taxiOpen(''); return true; } }catch(e4){} return false; }" in run_src
-      and "a === 'mapToggle' || a === 'themeToggle'" in run_src
-      and "(a === 'mapToggle') ? 'mapToggleBtn' : 'themeBtn'" in run_src
-      and 'setFanBtn.click()' in run_src
+      and "if(a === 'modeToggle')" in run_src and 'v285ModeToggle()' in run_src
+      and "if(a === 'themeToggle')" in run_src and "var setFanId = 'themeBtn';" in run_src
+      and 'setFanBtn.click()' in run_src and "a === 'mapToggle'" not in run_src
       and 'offlinePack' not in run_src and "'proBtn'" not in run_src)
 check('taxiOpen 함수는 그대로 있다 (부채꼴 🚕 택시가 부른다) · #taxiModal 마크업 유지',
       'function taxiOpen(' in html and 'id="taxiModal"' in html)
@@ -249,13 +252,13 @@ try:
 except Exception as exc:
     q1 = {}
     print('  (fan layout eval 실패: %s)' % str(exc)[:200])
-check('quickjs: ⚙️ 꾹 누르기 부채꼴 3개(taxi · mapToggle · themeToggle)가 화면 안에 겹치지 않게 배치된다 (간격 ≥ 68px)',
-      q1.get('n') == 3 and q1.get('ids') == ['taxi', 'mapToggle', 'themeToggle'] and q1.get('inside') is True
+check('quickjs: ⚙️ 꾹 누르기 부채꼴 3개(taxi · modeToggle · themeToggle)가 화면 안에 겹치지 않게 배치된다 (간격 ≥ 68px)',
+      q1.get('n') == 3 and q1.get('ids') == ['taxi', 'modeToggle', 'themeToggle'] and q1.get('inside') is True
       and (q1.get('minD') or 0) >= 68, str(q1)[:200])
 
 run_js = """
 var __clicks = [];
-var __taxi = 0;
+var __taxi = 0, __mode = 0;
 var __els = { proBtn:{ click:function(){ __clicks.push('proBtn'); } },
               mapToggleBtn:{ click:function(){ __clicks.push('mapToggleBtn'); } },
               themeBtn:{ click:function(){ __clicks.push('themeBtn'); } } };
@@ -263,15 +266,19 @@ var V215_TOOL_ACTIONS = {};
 function v215ToolOpen(){ return 'tool'; }
 function v215El(id){ return __els[id] || null; }
 function taxiOpen(u){ __taxi++; return true; }
+function v285ModeToggle(){ __mode++; return true; }
+function v287SyncFanMode(){ return true; }
 """ + 'function v215Run(id)' + run_src + """
 var o = {};
 o.a = v215Run('taxi');
-o.b = v215Run('mapToggle');
+o.b = v215Run('modeToggle');
 o.c = v215Run('themeToggle');
 o.d = v215Run('noSuchThing');
 o.e = v215Run('offlinePack');
+o.f = v215Run('mapToggle');
 o.clicks = __clicks;
 o.taxi = __taxi;
+o.mode = __mode;
 JSON.stringify(o);
 """
 try:
@@ -280,10 +287,10 @@ try:
 except Exception as exc:
     q2 = {}
     print('  (v215Run eval 실패: %s)' % str(exc)[:200])
-check('quickjs: v215Run(taxi) → taxiOpen() 한 번 · (mapToggle/themeToggle) → 숨긴 버튼을 차례로 클릭하고 true · offlinePack/모르는 항목은 false',
-      q2.get('a') is True and q2.get('taxi') == 1 and q2.get('b') is True and q2.get('c') is True
-      and q2.get('d') is False and q2.get('e') is False
-      and q2.get('clicks') == ['mapToggleBtn', 'themeBtn'], str(q2)[:200])
+check('quickjs: v215Run(taxi) → taxiOpen() 한 번 · modeToggle → v285ModeToggle() 한 번 · themeToggle → 숨긴 버튼 클릭하고 true · offlinePack/mapToggle(이동됨)/모르는 항목은 false',
+      q2.get('a') is True and q2.get('taxi') == 1 and q2.get('b') is True and q2.get('mode') == 1 and q2.get('c') is True
+      and q2.get('d') is False and q2.get('e') is False and q2.get('f') is False
+      and q2.get('clicks') == ['themeBtn'], str(q2)[:200])
 
 pack_js = """
 function uiT(k){ return ''; }

@@ -62,15 +62,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286 · versionName 1.0.86',
-      vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.86 · 정확히 9군데 · 1.0.73 잔존 0',
-      '<div class="footver">June bee Version 1.0.86</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9 and html.count('1.0.73') == 0, str(html.count('1.0.86')))
-check('버전 폴백 1.0.86 · V265_VERSION 1.0.86 / versionCode 286',
-      "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html)
+check('gradle versionCode 287 · versionName 1.0.87',
+      vc is not None and int(vc.group(1)) == 287 and vn is not None and vn.group(1) == '1.0.87')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.87 · 정확히 9군데 · 1.0.73 잔존 0',
+      '<div class="footver">June bee Version 1.0.87</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9 and html.count('1.0.73') == 0, str(html.count('1.0.87')))
+check('버전 폴백 1.0.87 · V265_VERSION 1.0.87 / versionCode 287',
+      "ver = '1.0.' + '87'" in html and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html)
 cards = re.findall(r'✨ June bee v274 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v274 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 빈 배경/꾹 누르면/배경 화면 설정/AI 설정/4칸/⌄/⌃',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -78,7 +78,7 @@ check('v274 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 빈 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272) · v274 카드 유지 · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -472,7 +472,7 @@ check('quickjs: barShow → 숨김 해제(body 포함) · ⌃ 탭 다시 hidden 
 print('\n[⑥ 보존 — v273 하단 한 줄 · 힌트 · v272 설명서 스와이프 차단 · v265 배경]')
 check('v273 유지 — jb279_quick_row_v1(v279 분리) · 카메라 폴더 4개 · 2일 힌트 · 설정 퀵 · 다크 모드 · v272 스와이프 차단 · v265 배경 함수',
       "var V273_FIRST_KEY = 'jb273_first_v1';" in html and 'v273SetHintTry' in html and 'v273AsHintTry' in html
-      and "var V269_KEY = 'jb286_quick_row_v1';" in html and 'v272TrM' in html
+      and "var V269_KEY = 'jb287_quick_row_v1';" in html and 'v272TrM' in html
       and 'function v265BgOpen()' in html and 'html[data-theme="dark"]' in html
       and 'id="v265BgModal"' in html and 'id="v273AsHint"' in html)
 

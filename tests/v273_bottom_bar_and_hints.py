@@ -62,14 +62,14 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286 · versionName 1.0.86', vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.86 · 정확히 9군데 · 1.0.72 잔존 0',
-      '<div class="footver">June bee Version 1.0.86</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.86')))
-check('버전 폴백 1.0.86 · V265_VERSION 1.0.86 / versionCode 286',
-      "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html)
+check('gradle versionCode 287 · versionName 1.0.87', vc is not None and int(vc.group(1)) == 287 and vn is not None and vn.group(1) == '1.0.87')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.87 · 정확히 9군데 · 1.0.72 잔존 0',
+      '<div class="footver">June bee Version 1.0.87</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.87')))
+check('버전 폴백 1.0.87 · V265_VERSION 1.0.87 / versionCode 287',
+      "ver = '1.0.' + '87'" in html and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html)
 cards = re.findall(r'✨ June bee v273 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 줄/카메라/바로가기/최대 3개/꾹 누르면 메뉴가 있어요/밝은 모드',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -77,7 +77,7 @@ check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272·v271) · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS))
 check('v272 보존 — 설명서 좌우 스와이프 차단(v178SwipeBlocked · v271TrManual·v271AsstManual) · .v271Close 38px 고대비',
       'v272TrM' in html and 'v272AsM' in html and '.v271Close{' in html and "html[data-theme=\"dark\"] .v271Close{background:#FF7B32" in html)
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -154,9 +154,9 @@ check('고르기 창 타일 아이콘도 비서 모양 원형 그라데이션(.v
       and '.v269qbtn.v269arm .v269qico{transform:scale(1.12);' in html and '.v269qbtn.v269dragging .v269qico{' in html)
 
 print('\n[③ 바로가기 5개(v279 6칸) — 기본 전체 메뉴·공항 혼잡도·출국준비서류·택시·환율 · 최대 5개 · ＋/− · prep 연결]')
-check('v286 — V269_KEY jb286_quick_row_v1 · V269_MAX 4 · 기본 [alltools, airport, prep, taxi] · 저장 키 분리',
-      "var V269_KEY = 'jb286_quick_row_v1';" in html and 'var V269_MAX = 4;' in html
-      and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi'];" in html and 'jb269_quick_row_v1' not in html)
+check('v287 — V269_KEY jb287_quick_row_v1 · V269_MAX 3 · 기본 [alltools, airport, prep] · 저장 키 분리',
+      "var V269_KEY = 'jb287_quick_row_v1';" in html and 'var V269_MAX = 3;' in html
+      and "var V269_DEF = ['alltools', 'airport', 'prep'];" in html and 'jb269_quick_row_v1' not in html)
 items = re.findall(r"\{ id:'(\w+)',\s+ico:'([^']+)',\s+k:'(\w+)'", cut('var V269_ITEMS = [', '];', html))
 check('후보 13개 — alltools·airport·prep·live·diary·call·viewer·transit·taxi·fx·sos·nearby·michelin (cam·album 은 고정 폴더로 제외)',
       len(items) == 13 and [x[0] for x in items] == ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'taxi', 'fx', 'sos', 'nearby', 'michelin'],
@@ -177,8 +177,8 @@ check('＋(#v269AddBtn) 5개 미만일 때만 · 누르면 v269PickerOpen · 타
       'id="v269AddBtn"' in html and 'if(arr.length < V269_MAX){' in html and 'v269PickerOpen(); return;' in html
       and "v269Toggle(n.getAttribute('data-v269-pick'))" in html
       and "arr.splice(i, 1); v269Save(arr); v269Render(); v269PickerPaint();" in html)
-check('안내 문구 최대 4개 — v269PickHint(최대 4개) · v269Full(4개까지)',
-      '최대 4개' in cut('    v269PickHint:{', '},', html) and '4개까지' in cut('    v269Full:{', '},', html))
+check('안내 문구 최대 3개 — v269PickHint(최대 3개) · v269Full(3개까지)',
+      '최대 3개' in cut('    v269PickHint:{', '},', html) and '3개까지' in cut('    v269Full:{', '},', html))
 for k in ['v269AddBtn', 'v269PickTitle', 'v269PickHint', 'v269Full', 'v269Removed']:
     row = cut('    ' + k + ':{', '},', html)
     langs = re.findall(r"(?:^|[{,\s])(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", row)
@@ -220,17 +220,17 @@ try:
 except Exception as exc:  # noqa: BLE001
     q1 = {}
     print('  quickjs(v269) 오류:', str(exc)[:300])
-check('기본값 — 저장 없으면 [alltools, airport, prep, taxi] · prep 아이콘 🧳 · run 이 v273OpenPrep',
-      q1.get('def') == ['alltools', 'airport', 'prep', 'taxi'] and q1.get('icoPrep') == '🧳' and 'v273OpenPrep()' in (q1.get('runSrc') or ''), str(q1.get('def')))
-check('4개일 때 toggle live → 안 들어가고 「4개까지」 토스트',
-      q1.get('t1') is False and '4개까지' in (q1.get('fullToast') or ''), str(q1.get('fullToast')))
-check('꾹 눌러 끌어내기(remove prep) → 3개 [alltools, airport, taxi] · toggle live → 4개 [alltools, airport, taxi, live]',
-      q1.get('r1') is True and q1.get('afterR1') == ['alltools', 'airport', 'taxi'] and q1.get('t2') is True
-      and q1.get('afterT2') == ['alltools', 'airport', 'taxi', 'live'], str(q1.get('afterT2')))
-check('이미 있는 live 다시 toggle → 빠짐(3개) · 없는 id remove → false',
-      q1.get('t3') is True and q1.get('afterT3') == ['alltools', 'airport', 'taxi'] and q1.get('r2') is False, str(q1.get('afterT3')))
-check('저장 목록 정리 — 모르는 id·중복 버리고 최대 4개만 ([live, diary, call, viewer])',
-      q1.get('clean') == ['live', 'diary', 'call', 'viewer'], str(q1.get('clean')))
+check('기본값 — 저장 없으면 [alltools, airport, prep] · prep 아이콘 🧳 · run 이 v273OpenPrep',
+      q1.get('def') == ['alltools', 'airport', 'prep'] and q1.get('icoPrep') == '🧳' and 'v273OpenPrep()' in (q1.get('runSrc') or ''), str(q1.get('def')))
+check('3개일 때 toggle live → 안 들어가고 「3개까지」 토스트',
+      q1.get('t1') is False and '3개까지' in (q1.get('fullToast') or ''), str(q1.get('fullToast')))
+check('꾹 눌러 끌어내기(remove prep) → 2개 [alltools, airport] · toggle live → 3개 [alltools, airport, live]',
+      q1.get('r1') is True and q1.get('afterR1') == ['alltools', 'airport'] and q1.get('t2') is True
+      and q1.get('afterT2') == ['alltools', 'airport', 'live'], str(q1.get('afterT2')))
+check('이미 있는 live 다시 toggle → 빠짐(2개) · 없는 id remove → false',
+      q1.get('t3') is True and q1.get('afterT3') == ['alltools', 'airport'] and q1.get('r2') is False, str(q1.get('afterT3')))
+check('저장 목록 정리 — 모르는 id·중복 버리고 최대 3개만 ([live, diary, call])',
+      q1.get('clean') == ['live', 'diary', 'call'], str(q1.get('clean')))
 
 Q2 = r'''
 var __els = { aiModal:{ hidden:true }, v205PrepToggle:{ click:function(){} } };
@@ -454,8 +454,8 @@ check('v272·v271·v268·v264·v269 유지 — 설명서 키·스와이프 차�
       "var V271_TR_KEY = 'jb271_tr_manual_done';" in html and "var V271_AS_KEY = 'jb271_asst_manual_done';" in html
       and 'v272TrM' in html and 'jb268_notice_sched_v1' in html
       and 'window.JB_YT_STUDY_ENABLED = false;' in html and 'jbAffConvertShoppingUrl' in html and 'v267ReceiptToLedger' in html)
-check('v270 사용자 요청 문구 보존 — V215_SET_FAN (taxi·mapToggle·themeToggle) · v215HoldAttach(setBtn, setfan) · v234DrawerBtn 클릭 배선 유지',
-      "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in html and "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }" in html
+check('v270 사용자 요청 문구 보존 — V215_SET_FAN (v287: taxi·modeToggle·themeToggle) · v215HoldAttach(setBtn, setfan) · v234DrawerBtn 클릭 배선 유지',
+      "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in html and "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }" in html
       and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in html
       and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html
       and "on('v234DrawerBtn', 'click'" in html)

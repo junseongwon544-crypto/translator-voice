@@ -108,13 +108,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
-check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
-check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
-check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
-check('appVersion 7개 국어 = 1.0.86 · 1.0.86 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
-      and html.count('1.0.86') == 9, str(html.count('1.0.86')))
+check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
+check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
+check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
+check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
+check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
+      and html.count('1.0.87') == 9, str(html.count('1.0.87')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -198,9 +198,9 @@ print('\n[④ ✨ 첫 화면 다이어트')
 brand = cut('<div class="brandline">', '<div class="topacts">', html)
 topacts = cut('<div class="topacts">', '<span id="uiLangProbe"', html)
 check('맨 위 줄 (v260) — 🐝 June bee 로고 옆 📥 오프라인팩(#proBtn, .v256hicon) · 💎 Pro · 🐝 PRO · ⚙️ 설정 만 (Travel Voice·📱 위젯·📢 공지·여행 문구는 v234moved · 🚕 택시는 헤더에서 빠져 ⚙️ 꾹 부채꼴로)',
-      'class="v256hicon" id="proBtn"' in brand and 'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in brand
+      'class="v256hicon v287packbtn" id="proBtn"' in brand and 'id="topTaxiBtn"' not in brand and '>🚕 택시</button>' not in brand
       and 'id="v240TrProLink"' in brand and 'id="v178FloatBtn"' in brand and 'id="setBtn"' in brand
-      and brand.find('id="proBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"') < brand.find('id="v234TopPro"') < brand.find('id="setBtn"')
+      and brand.find('id="v240TrProLink"') < brand.find('id="v178FloatBtn"') < brand.find('id="v234TopPro"') < brand.find('id="proBtn"') < brand.find('id="setBtn"')
       and 'id="v234TopPro"' in brand and '#v178FloatBtn:not([hidden]) + #v234TopPro{display:none}' in html
       and 'class="jbtag v234moved"' in brand and 'id="v184WidgetBtn"' in brand and 'class="jbwidget v234moved"' in brand
       and 'id="topNoticeBtn"' in brand and 'class="jbnotice v234moved"' in brand and 'id="jbTail"' in brand and 'jbtail v234moved' in brand)
@@ -211,10 +211,10 @@ check('v260 헤더 정리 — 둘째 줄 .topacts 는 🗺️ 지도 · 🌙 다
       and '.topacts{display:none!important}' in html and 'v256hicon' in html
       and 'id="proBtn"' in brand and 'id="mapToggleBtn"' not in brand and 'id="themeBtn"' not in brand
       and 'id="v240TrProLink"' in brand and 'id="setBtn"' in brand
-      and "el.textContent = '📥';" in html and 'el.title = packTopLabel();' in html
+      and 'el.textContent = v287PackTxt();' in html and 'el.title = packTopLabel();' in html
       and "$('mapToggleBtn').textContent = uiT('map') || '🗺️ 지도';" in html
       and "themeBtn.textContent = dark ? '☀️ 라이트' : '🌙 다크';" in html
-      and "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in html and "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }" in html and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in html)
+      and "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in html and "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }" in html and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in html)
 check('v257 ⚙️ 설정 원클릭 — 📥 오프라인팩 · 🗺️ 지도 · 🌙 다크 모드 버튼(#v258SetOffline · #v258SetMap · #v258SetTheme)이 ⚙️ 설정 더보기 안에 있고 숨긴 첫 화면 버튼을 대신 누른다',
       all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크</button>'])
       and "on('v258SetOffline', 'click', function(){ v258SetRun('proBtn'); });" in html

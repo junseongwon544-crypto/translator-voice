@@ -110,12 +110,12 @@ def func_src(src, name):
 print('[① 버전 · 최상단 v271 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286 · versionName 1.0.86', vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86',
+check('gradle versionCode 287 · versionName 1.0.87', vc is not None and int(vc.group(1)) == 287 and vn is not None and vn.group(1) == '1.0.87',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.86 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.86') == 9 and html.count('1.0.71') == 0
-      and "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html,
-      str(html.count('1.0.86')))
+check('1.0.87 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.87') == 9 and html.count('1.0.71') == 0
+      and "ver = '1.0.' + '87'" in html and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html,
+      str(html.count('1.0.87')))
 cards = re.findall(r'✨ June bee v271 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v271 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 첫 실행/사용설명서/한 번만/핸즈프리/API',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -123,7 +123,7 @@ check('v271 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 첫 �
 check('v275 공지가 각 언어 맨 위 · 그 아래 v274·v273·v272·v271 카드 · v275 카드 7개 국어',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -582,8 +582,8 @@ check('quickjs: #v265First 기다리는 중 비서를 닫으면 대기 해제 ·
 
 print('\n[⑨ 보존 — v270 카메라 폴더·바로가기 · v268 첫 안내 일정 · v269 시뮬레이션 수정 · JB_YT_STUDY_ENABLED=false]')
 check('v270·v273·v279·v286 유지 — V269_KEY jb286_quick_row_v1 · v269CamFolder · v269CamBar · V269_MAX 4 · 기본 4개',
-      "var V269_KEY = 'jb286_quick_row_v1';" in html and 'id="v269CamFolder"' in html and 'id="v269CamBar"' in html
-      and 'var V269_MAX = 4;' in html and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi'];" in html)
+      "var V269_KEY = 'jb287_quick_row_v1';" in html and 'id="v269CamFolder"' in html and 'id="v269CamBar"' in html
+      and 'var V269_MAX = 3;' in html and "var V269_DEF = ['alltools', 'airport', 'prep'];" in html)
 check('v268·v269·v264 유지 — jb268_notice_sched_v1 · menuFullOpen 배너 숨김 · JB_YT_STUDY_ENABLED = false · 쿠팡 파트너스 훅',
       'jb268_notice_sched_v1' in html and 'body.menuFullOpen #aiGlassBanner{display:none !important}' in html
       and 'window.JB_YT_STUDY_ENABLED = false;' in html and 'jbAffConvertShoppingUrl' in html)

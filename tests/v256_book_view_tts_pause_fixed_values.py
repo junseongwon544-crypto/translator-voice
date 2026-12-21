@@ -6,7 +6,7 @@
  B) 🔇 번역 소리(TTS) 읽는 중에는 새 말을 듣지 않는다 (v256EarBusy)
  C) 🎚️ 이어폰 고정값 — 📱 폰 마이크(기존 값 1.8x · -42dB · 1300ms) / 👖 주머니 모드(SCO 고정 1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기) · 테스트 UI 제거
  D) 🐛 「최근 오류 로그 복사」에 오류 코드 — jbTraceJs('yt:error E1 …') · ear:sco-route S1 등
- E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.86) · 본문 getLastCrash)
+ E) ✉️ 오류 로그 보내기 버튼 — 메일 앱 작성 화면 (junseongwon544@gmail.com · 제목 June bee 오류 로그 (v1.0.87) · 본문 getLastCrash)
  F) 🧹 헤더 정리 — 「💎 Pro」 · 둘째 줄 3버튼 → 헤더 줄 작은 아이콘 3개 · 🚕 택시 PRO 배지 제거
  G) 🎧 이어폰 모드 버튼 켜짐/꺼짐 구분 — 초록+흰 글씨 · 「켜짐」/「듣는 중」 점 깜빡임 · ON/OFF 토글 스위치
  H) 🏷️ 아이콘 이름표 — 「사진 찍어 번역」/「앨범에서 번역」 · 오른쪽 › 탭 「AI 대화」 세로 이름표
@@ -135,12 +135,12 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
-check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
-check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
-check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
-check('appVersion 7개 국어 = 1.0.86 · 1.0.86 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
-      len(re.findall(r"appVersion:\{[^}]*1\.0\.86[^}]*\}", html)) >= 1 and html.count('1.0.86') == 9, html.count('1.0.86'))
+check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
+check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
+check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
+check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
+check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데 (다른 하드코딩 없음 · E 의 메일 제목은 appVersion 에서 읽는다)',
+      len(re.findall(r"appVersion:\{[^}]*1\.0\.87[^}]*\}", html)) >= 1 and html.count('1.0.87') == 9, html.count('1.0.87'))
 check('v256 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v255 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v256 ') == 7
       and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') < html.find('✨ June bee v256 ')
@@ -297,7 +297,7 @@ check('#v256ErrMailBtn — 「🐛 최근 오류 로그 복사」 바로 아래 
 check('i18n v256ErrMailBtn · Opened · Fail · Subject 7개 국어 (비한국어 한글 0) · Subject 에 {ver}',
       all(i18n_has(k)[0] for k in ['v256ErrMailBtn', 'v256ErrMailOpened', 'v256ErrMailFail', 'v256ErrMailSubject'])
       and "{ver}" in re.search(r"v256ErrMailSubject:\{([^\n]*)\}", html).group(1))
-check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.86)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
+check('v256ErrMailSubject — appVersion 에서 버전을 읽어 「June bee 오류 로그 (v1.0.87)」 · v256ErrMailBody = AND.getLastCrash() · v256ErrMailSend → AND.sendErrorMail(subject, body) · 로그 없으면 bugNoLog 토스트 · window.jb256ErrMail',
       'v256ErrMailSubject' in html and "v215T('appVersion')" in func_src(html, 'v256ErrMailSubject')
       and "'June bee 오류 로그 (v' + ver + ')'" in func_src(html, 'v256ErrMailSubject')
       and 'AND.getLastCrash()' in func_src(html, 'v256ErrMailBody')
@@ -327,16 +327,16 @@ check('F① 「💎 Pro 업그레이드」 → 「💎 Pro」 — #v240TrProLink
       and "v240ProUp:{ko:'💎 Pro', en:'💎 Pro', ja:'💎 Pro', zh:'💎 Pro', th:'💎 Pro', vi:'💎 Pro', es:'💎 Pro'}" in html
       and 'Pro 업그레이드</button>' not in html)
 check('F② v260 ↩️ 헤더 정리 — 📥 오프라인팩(#proBtn)은 맨 위 헤더 줄 June bee 로고 옆 작은 아이콘(.v256hicon) · 🚕 택시는 헤더에서 빠져 ⚙️ 꾹 누르기 부채꼴로 · .topacts 는 🗺️ 지도(#mapToggleBtn) · 🌙 다크(#themeBtn) 그대로 품고 CSS 로 숨긴다(.topacts{display:none!important})',
-      'class="v256hicon" id="proBtn"' in brandline and 'v256hicon' in html
+      'class="v256hicon v287packbtn" id="proBtn"' in brandline and 'v256hicon' in html
       and 'id="topTaxiBtn"' not in brandline and '>🚕 택시</button>' not in brandline
       and all(x in topacts for x in ['id="mapToggleBtn"', 'id="themeBtn"']) and 'id="proBtn"' not in topacts
       and '.topacts{display:none!important}' in html
-      and brandline.find('id="proBtn"') < brandline.find('id="v240TrProLink"') < brandline.find('id="v178FloatBtn"'))
+      and brandline.find('id="v240TrProLink"') < brandline.find('id="proBtn"') < brandline.find('id="setBtn"'))
 check('F② 7개 국어 aria-label 표는 남아 있고(UI_I18N themeDark · themeLight · offline 8개 언어 ko·en·th·ja·zh·vi·es·ru) · v260 은 📥 아이콘 글씨는 📥 만 · title/aria-label 은 packTopLabel(7개 국어) · 🗺️·🌙 은 숨긴 버튼을 ⚙️ 설정 · ⚙️ 꾹 누르기 부채꼴이 대신 누른다',
       all(("%s: {pro:'" % lg) in html for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru'])
       and all((" themeDark:'" in cut('%s: {pro:' % lg, '},\n', html)) for lg in ['ko', 'en', 'th', 'ja', 'zh', 'vi', 'es', 'ru'])
-      and "el.textContent = '📥';" in html and 'el.title = packTopLabel();' in html
-      and "proBtn.textContent = '📥';" in html and 'proBtn.title = packTopLabel();' in html
+      and 'el.textContent = v287PackTxt();' in html and 'el.title = packTopLabel();' in html
+      and 'proBtn.textContent = v287PackTxt();' in html and 'proBtn.title = packTopLabel();' in html
       and "$('mapToggleBtn').textContent = uiT('map') || '🗺️ 지도';" in html
       and "themeBtn.textContent = dark ? '☀️ 라이트' : '🌙 다크';" in html
       and all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크</button>'])
@@ -397,14 +397,15 @@ check('H⑤ 비서 슬라이더는 오른쪽에 길게 · › AI 대화는 왼�
       and 'var aBottom = h - V233_TAB_BOTTOM;' in func_src(html, 'v178PlaceSideTabs')
       and 'assist.style.height = aH' in func_src(html, 'v178PlaceSideTabs')
       and '#v224EdgeRail{top:110px;bottom:84px}' in html and '#v224EdgeRail{top:110px;bottom:calc(50% + 58px)}' not in html)
-check('H⑥ ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN) v260 — 🚕 택시(taxi) · 🗺️ 지도(mapToggle) · 🌙 다크(themeToggle) · 📥 오프라인팩 없음 · 7개 국어 q_ 키 · v215FanDefById · v215Run 이 🚕 택시는 taxiOpen · 지도·다크는 숨긴 버튼(.click())을 누른다 · v215HoldAttach setfan',
-      all(x in html for x in ["{ id:'taxi', ico:'🚕', k:'q_taxi' }", "{ id:'mapToggle', ico:'🗺️', k:'q_mapToggle' }", "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }"])
+check('H⑥ ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN) v287 — 🚕 택시(taxi) · 🧳 비서 모드(modeToggle) · 🌙 다크(themeToggle) · 📥 오프라인팩 없음 · 7개 국어 q_ 키 · v215FanDefById · v215Run 이 🚕 택시는 taxiOpen · 비서 모드는 v285ModeToggle · 다크는 숨긴 버튼(.click()) · v215HoldAttach setfan',
+      all(x in html for x in ["{ id:'taxi', ico:'🚕', k:'q_taxi' }", "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }", "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }"])
       and 'offlinePack' not in cut('var V215_SET_FAN = {', '} ] };', html)
-      and all(i18n_has(k)[0] for k in ['q_taxi', 'q_mapToggle', 'q_themeToggle'])
+      and all(i18n_has(k)[0] for k in ['q_taxi', 'q_modeToggle', 'q_modeToggleOn', 'q_themeToggle'])
       and 'if(V215_SET_FAN.id === id) return V215_SET_FAN;' in html
-      and "a === 'mapToggle' || a === 'themeToggle'" in func_src(html, 'v215Run')
+      and "if(a === 'modeToggle')" in func_src(html, 'v215Run') and 'v285ModeToggle()' in func_src(html, 'v215Run')
+      and "if(a === 'themeToggle')" in func_src(html, 'v215Run')
       and "if(a === 'taxi'){ try{ if(typeof taxiOpen === 'function'){ taxiOpen(''); return true; } }catch(e4){} return false; }" in func_src(html, 'v215Run')
-      and "(a === 'mapToggle') ? 'mapToggleBtn' : 'themeBtn'" in func_src(html, 'v215Run')
+      and "var setFanId = 'themeBtn';" in func_src(html, 'v215Run')
       and "v215FanOpen(el, 'setBtn');" in html
       and "v215HoldAttach(v215El('setBtn'), 'setfan');" in html)
 check('H⑦ 메인 스와이프 — 왼쪽→오른쪽으로 밀면 AI 대화(aiSwipeOpenVoice → openAiVoiceModal) · 오른쪽→왼쪽은 여행 비서(v283) · AI 대화(#aiVoiceModal)는 V178_LAYERS 에 있어 오른쪽→왼쪽 스와이프로 닫힌다',
@@ -730,7 +731,7 @@ __toasts.length = 0; __mailCalls.length = 0; __crashText = '';
 __o.s0 = window.jb256ErrMail.send();
 __o.t0 = __toasts[__toasts.length - 1];
 __o.n0 = __mailCalls.length;
-__crashText = 'June bee 1.0.86\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
+__crashText = 'June bee 1.0.87\n=== 지금까지 동작 ===\njs: yt:error E1 fgs-perm:denied';
 __o.s1 = window.jb256ErrMail.send();
 __o.m1 = __mailCalls[0];
 __o.t1 = __toasts[__toasts.length - 1];
@@ -740,9 +741,9 @@ __o.t2 = __toasts[__toasts.length - 1];
 window.__mailOk = true;
 JSON.stringify(__o);
 ''')
-check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.86)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
+check('quickjs(E): 로그 없으면 「저장된 오류 없음」 토스트 · 로그 있으면 AND.sendErrorMail(제목 「June bee 오류 로그 (v1.0.87)」, 본문 로그) → 열림 토스트 · 메일 앱 없으면(false) 안내 토스트',
       q8.get('s0') is False and q8.get('n0') == 0 and '저장된 오류 없음' in (q8.get('t0') or '')
-      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.86)'
+      and q8.get('s1') is True and q8.get('m1', {}).get('s') == 'June bee 오류 로그 (v1.0.87)'
       and 'yt:error E1' in (q8.get('m1', {}).get('b') or '') and '메일' in (q8.get('t1') or '')
       and q8.get('s2') is False and '메일' in (q8.get('t2') or ''), str(q8)[:300])
 

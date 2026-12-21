@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v285 검사 — June bee v285 (1.0.86) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
+"""v285 검사 — June bee v285 (1.0.87) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
 
-  ① 버전 285 / 1.0.86 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 285 / 1.0.87 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧳 비서 모드 무료 ON/OFF 스위치 — 번역기 맨 위(#v285ModeSwitch) · v175 PRO 잠금 해제(다른 PRO 는 그대로)
      · 탭 전환 v175Switch(next, true) + 토스트 + v175Paint 동기화 (quickjs)
   ③ 3단 순환 스와이프 — OFF: 번역기→여행 비서→커뮤니티→번역기 · ON: 여행 비서→커뮤니티→번역기→여행 비서
@@ -119,17 +119,17 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 285 / 1.0.86 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 285 / 1.0.87 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 286 · versionName 1.0.86',
-      vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86',
+check('gradle versionCode 287 · versionName 1.0.87',
+      vc is not None and int(vc.group(1)) == 287 and vn is not None and vn.group(1) == '1.0.87',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.86 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
-      html.count('1.0.86') == 9 and html.count('1.0.84') == 0
-      and "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html,
-      str(html.count('1.0.86')))
+check('1.0.87 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
+      html.count('1.0.87') == 9 and html.count('1.0.84') == 0
+      and "ver = '1.0.' + '87'" in html and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html,
+      str(html.count('1.0.87')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_keys = ['비서 모드', '무료', 'ON/OFF', '여행 비서', '커뮤니티', '번역기', '맛집 후기', 'GPS', '항공권', '도착 도시',
            '별점', '#혼밥', '#가성비', '#한국어메뉴', '#카드가능', '#웨이팅', '구글맵', '도움됐어요', '800px', '로컬 미리보기',
@@ -139,8 +139,8 @@ check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:5]))
 check('v285 공지가 각 언어 맨 위 · 그 아래 v284·v283 유지 · 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 ') < html.find('✨ June bee v283 '))
 cards277 = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -164,12 +164,17 @@ check('index.html == android/app/src/main/assets/index.html 바이트 일치',
 print('\n[② 🧳 비서 모드 무료 ON/OFF 스위치 — 번역기 맨 위 · v175 무료 개방 · quickjs 전환]')
 # ======================================================================
 wrap_head = cut('<div class="wrap">', '<header>', html)
-check('#v285ModeBar 가 .wrap 맨 위 · header 바로 위 · #v285ModeSwitch role=switch aria-checked=false · 라벨/상태/트랙/노브',
-      'id="v285ModeBar"' in wrap_head and 'id="v285ModeSwitch"' in wrap_head
-      and html.find('id="v285ModeBar"') < html.find('<header>', html.find('<div class="wrap">'))
-      and html.find('<div class="wrap">') < html.find('id="v285ModeBar"')
-      and 'role="switch"' in wrap_head and 'aria-checked="false"' in wrap_head
-      and all(('id="%s"' % i) in wrap_head for i in ['v285ModeLab', 'v285ModeState']) and 'v285mswtrack' in wrap_head and 'v285mswknob' in wrap_head)
+fan_set = cut('  var V215_SET_FAN = {', '] };', html)
+check('v287 — 맨 위 #v285ModeBar/#v285ModeSwitch 제거 · ⚙️ 꾹 누르기 부채꼴(V215_SET_FAN) 🚕 택시 · 🧳 비서 모드(modeToggle) · 🌙 다크 로 이동',
+      'id="v285ModeBar"' not in html and 'id="v285ModeSwitch"' not in html
+      and 'id="v285ModeBar"' not in wrap_head
+      and "{ id:'taxi', ico:'🚕', k:'q_taxi' }" in fan_set and "{ id:'modeToggle', ico:'🧳', k:'q_modeToggle' }" in fan_set
+      and "{ id:'themeToggle', ico:'🌙', k:'q_themeToggle' }" in fan_set and 'mapToggle' not in fan_set)
+check('부채꼴 🧳 비서 모드 — ON/OFF 라벨(q_modeToggle/q_modeToggleOn 7개 국어) · .on 스타일 · v215Run(modeToggle) → v285ModeToggle · v175Paint → v287SyncFanMode 동기화',
+      all((k + ':{') in html for k in ['q_modeToggle', 'q_modeToggleOn'])
+      and '#v215FanItems .v215fanItem[data-v215-item="modeToggle"].on{' in html
+      and "if(a === 'modeToggle')" in html and 'v285ModeToggle()' in html and 'v287SyncFanMode()' in html
+      and "if(typeof v287SyncFanMode === 'function') v287SyncFanMode(mode);" in html)
 check('CSS — .v285modebar/.v285modesw/.v285mswtrack/.v285mswknob · ON(aria-checked=true) 색/노브 이동 · 무료 배지 #v175HomeBox .v285free',
       all(x in html for x in ['.v285modebar{', '.v285modesw{', '.v285mswtrack{', '.v285mswknob{',
                               '.v285modesw[aria-checked="true"]{', '.v285modesw[aria-checked="true"] .v285mswknob{transform:translateX(14px)}',
@@ -199,16 +204,18 @@ for k in mode_keys:
             bad7.append(k + ':' + lg)
 check('비서 모드 문구 7개 국어 (v285ModeLab/Aria/ToastOn/ToastOff/FreeBadge/v175HomeDesc) · 비한국어 한글 0',
       not bad7, str(bad7[:5]))
-check('v160ApplyExtraUi — txt v285ModeLab · v175HomePro v285FreeBadge · #v285ModeSwitch aria-label/title',
-      "txt('v285ModeLab', 'v285ModeLab');" in html and "txt('v175HomePro', 'v285FreeBadge');" in html
-      and "document.getElementById('v285ModeSwitch')" in html)
+check('v160ApplyExtraUi — v175HomePro v285FreeBadge · 부채꼴 모드 항목은 v287SyncFanMode 가 상태를 칠한다',
+      "txt('v175HomePro', 'v285FreeBadge');" in html and 'v285ModeSwitch' not in html)
 paint = func_src(html, 'v175Paint')
-check('v175Paint — #v285ModeSwitch aria-checked/on 클래스/aria-label · #v285ModeState ON/OFF · #v285ModeBar data-mode 동기화',
-      "v175El('v285ModeSwitch')" in paint and "setAttribute('aria-checked'" in paint
-      and "v175El('v285ModeState')" in paint and "v285ModeOn' : 'v285ModeOff'" in paint and "v175El('v285ModeBar')" in paint)
-check('v175Wire — #v285ModeSwitch 클릭 → v285ModeToggle() · v285ModeToggle 은 v175Switch(next, true) + 토스트(v285ModeToastOn/Off)',
-      "on('v285ModeSwitch', 'click', function(){ return v285ModeToggle(); });" in html
-      and 'function v285ModeToggle()' in html
+check('v175Paint — v287SyncFanMode(mode) 로 부채꼴 🧳 비서 모드 항목 라벨·스타일 동기화 (설정 여행비서 기본과 같은 저장값)',
+      "if(typeof v287SyncFanMode === 'function') v287SyncFanMode(mode);" in paint
+      and 'v285ModeSwitch' not in paint and 'v285ModeBar' not in paint)
+sync = func_src(html, 'v287SyncFanMode')
+check('v287SyncFanMode — [data-v215-item=modeToggle] 라벨 q_modeToggleOn/q_modeToggle · .on 클래스 · aria-label/title · .v215fanTxt 갱신',
+      '[data-v215-item="modeToggle"]' in sync and "v215T(on ? 'q_modeToggleOn' : 'q_modeToggle')" in sync
+      and "b.classList.add('on')" in sync and 'b.setAttribute(\'aria-label\', lab)' in sync and "querySelector('.v215fanTxt')" in sync)
+check('v285ModeToggle — v175Switch(next, true) + 토스트(v285ModeToastOn/Off) · 부채꼴 항목 클릭(v215Run modeToggle)이 바로 호출',
+      "if(a === 'modeToggle')" in html and 'function v285ModeToggle()' in html
       and "v175Switch(next, true)" in html and "v285ModeToastOn' : 'v285ModeToastOff'" in html)
 
 T175_H = r'''
@@ -224,9 +231,10 @@ var JB175_HOME_KEY = 'jb175_home_mode_v1';
 function EL(id){ var e = { id:id, textContent:'', title:'', attrs:{}, _cls:{},
   classList:{ add:function(c){ e._cls[c]=1; }, remove:function(c){ delete e._cls[c]; }, contains:function(c){ return !!e._cls[c]; } },
   setAttribute:function(k,v){ e.attrs[k]=String(v); } }; return e; }
-var __els = { v175HomeTranslator:EL('v175HomeTranslator'), v175HomeAssistant:EL('v175HomeAssistant'), v175HomeBox:EL('v175HomeBox'),
-  v285ModeSwitch:EL('v285ModeSwitch'), v285ModeState:EL('v285ModeState'), v285ModeBar:EL('v285ModeBar') };
+var __els = { v175HomeTranslator:EL('v175HomeTranslator'), v175HomeAssistant:EL('v175HomeAssistant'), v175HomeBox:EL('v175HomeBox') };
 function v175El(id){ return __els[id] || null; }
+var __syncMode = '';
+function v287SyncFanMode(mode){ __syncMode = String(mode || ''); return true; }
 function v175SetOn(el, on){ if(el){ if(on) el.classList.add('on'); else el.classList.remove('on'); el.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
 function v175CloseSettings(){ __calls.push('closeSet'); return true; }
 function v175OpenAssistant(){ __calls.push('openA'); return true; }
@@ -245,28 +253,25 @@ try:
       out.pro = v175ProUnlocked();
       out.sw1 = v175Switch('assistant', true);
       out.mode1 = localStorage.getItem(JB175_HOME_KEY);
-      out.aria1 = __els.v285ModeSwitch.attrs['aria-checked'];
-      out.state1 = __els.v285ModeState.textContent;
-      out.bar1 = __els.v285ModeBar.attrs['data-mode'];
+      out.sync1 = __syncMode;
       out.toasts1 = __toasts.length;
       out.calls1 = __calls.join(',');
       out.tog = v285ModeToggle();
       out.mode2 = localStorage.getItem(JB175_HOME_KEY);
-      out.aria2 = __els.v285ModeSwitch.attrs['aria-checked'];
-      out.state2 = __els.v285ModeState.textContent;
+      out.sync2 = __syncMode;
       out.lastToast = __toasts[__toasts.length - 1] || '';
       out.tog2 = v285ModeToggle();
       out.lastToast2 = __toasts[__toasts.length - 1] || '';
       return JSON.stringify(out);
     })()'''))
-    check('quickjs: v175ProUnlocked=true · jbRequirePro=false 여도 v175Switch(\'assistant\', true) → true · 저장 assistant · 스위치 aria-checked=true/ON · 설정 닫힘·비서 열림 · 조용히(토스트 0)',
+    check('quickjs: v175ProUnlocked=true · jbRequirePro=false 여도 v175Switch(\'assistant\', true) → true · 저장 assistant · 부채꼴 동기화(assistant) · 설정 닫힘·비서 열림 · 조용히(토스트 0)',
           q.get('pro') is True and q.get('sw1') is True and q.get('mode1') == 'assistant'
-          and q.get('aria1') == 'true' and q.get('state1') == 'ON' and q.get('bar1') == 'assistant'
-          and q.get('toasts1') == 0 and q.get('calls1') == 'closeSet,openA', str({k: q.get(k) for k in ['pro','sw1','mode1','aria1','state1','toasts1','calls1']}))
-    check('quickjs: v285ModeToggle — assistant→translator 전환 · 스위치 aria-checked=false/OFF · 토스트 v285ModeToastOff · 다시 누르면 ON 토스트',
-          q.get('tog') is True and q.get('mode2') == 'translator' and q.get('aria2') == 'false' and q.get('state2') == 'OFF'
+          and q.get('sync1') == 'assistant'
+          and q.get('toasts1') == 0 and q.get('calls1') == 'closeSet,openA', str({k: q.get(k) for k in ['pro','sw1','mode1','sync1','toasts1','calls1']}))
+    check('quickjs: v285ModeToggle — assistant→translator 전환 · 부채꼴 동기화(translator) · 토스트 v285ModeToastOff · 다시 누르면 ON 토스트',
+          q.get('tog') is True and q.get('mode2') == 'translator' and q.get('sync2') == 'translator'
           and q.get('lastToast') == 'v285ModeToastOff' and q.get('tog2') is True and q.get('lastToast2') == 'v285ModeToastOn',
-          str({k: q.get(k) for k in ['tog','mode2','aria2','state2','lastToast','lastToast2']}))
+          str({k: q.get(k) for k in ['tog','mode2','sync2','lastToast','lastToast2']}))
 except Exception as exc:  # noqa: BLE001
     check('quickjs: 비서 모드 무료 스위치 실행', False, str(exc)[:400])
 
