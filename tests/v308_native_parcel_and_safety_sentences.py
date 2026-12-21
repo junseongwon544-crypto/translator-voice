@@ -250,7 +250,7 @@ det_cases = [
     ('Γειά σου', 'el'), ('привіт', 'uk'), ('прывітанне', 'be'), ('сәлем', 'kk'), ('Љубав', 'sr'),
     ('Здравствуйте', 'ru'), ('سلام', 'fa') if False else ('پدر', 'fa'), ('ہیلو', 'ur'), ('څنګه', 'ps'),
     ('مرحبا', 'ar'), ('สวัสดี', 'th'), ('ສະບາຍດີ', 'lo'), ('안녕하세요', 'ko'), ('こんにちは', 'ja'),
-    ('你好', 'zh'), ('Xin chào', 'vi'), ('Hello', 'auto'), ('Hallo', 'auto'), ('Hola', 'auto'), ('Bonjour', 'auto'),
+    ('你好', 'zh'), ('Xin chào', 'auto'), ('Cảm ơn', 'vi'), ('phở', 'vi'), ('Hello', 'auto'), ('Hallo', 'auto'), ('Hola', 'auto'), ('Bonjour', 'auto'), ('Olá', 'auto'), ('Bună', 'auto'), ('Halló', 'auto'),
 ]
 bad_det = []
 for txt, want in det_cases:
@@ -367,6 +367,9 @@ check('P0 반전 4셀 실제 확인 — id/ms/ru 땅콩 "빼 주세요" → "넣
       and ROWS['noPeanut']['ru'] == 'Пожалуйста, не добавляйте арахис'
       and ROWS['notSweet']['tl'] == 'Mangyaring huwag gawin itong masyadong matamis'
       and ROWS['notSpicy']['tl'] == 'Mangyaring huwag gawin itong masyadong maanghang')
+check('ru "이거 뭐 들어 있어요?" — gtx 오역(Что в этом такого?) 대신 검증 문구 "Какие ингредиенты в нем?" 로 덮어쓰기',
+      ROWS_CHECK_PLACEHOLDER if False else ctx.eval('window.v308PhraseLookup("이거 뭐 들어 있어요?","ko","ru")') == 'Какие ингредиенты в нем?'
+      and ctx.eval('window.v308PhraseLookup("이거 뭐 들어 있어요?","ko","id")') == '')
 check('15개 여행 언어 밖(en/ja 등)은 "" 반환 → 기존 6개 국어 구문 사전·ML Kit·구글 번역 경로 그대로',
       ctx.eval('window.v308PhraseLookup("땅콩 빼 주세요","ko","en")') == ''
       and ctx.eval('window.v308PhraseLookup("땅콩 빼 주세요","ko","ja")') == ''

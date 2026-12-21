@@ -52,8 +52,10 @@
       if(/[\u04E9\u04AF]/.test(sc)) return 'mn';
       return 'ru';
     }
-    var viet = /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/;
-    if(viet.test(s.toLowerCase())) return 'vi';
+    var slow = s.toLowerCase();
+    var viStrong = /[đơướờởỡợưừứửữự]/;
+    var viMarks = slow.match(/[áàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/g);
+    if(viStrong.test(slow) || (viMarks && viMarks.length >= 2)) return 'vi';
     /* 라틴 문자 60여 언어는 글자만으로 구분이 안 되므로 구글 자동 감지(sl=auto)에 맡긴다 */
     return 'auto';
   }
@@ -65,14 +67,16 @@
     noPeanut: {fr:"S'il vous plaît, n'ajoutez pas de cacahuètes", de:"Bitte keine Erdnüsse hinzufügen", it:"Si prega di non aggiungere arachidi", pt:"Por favor, não adicione amendoim", id:"Tolong jangan tambahkan kacang", ms:"Tolong jangan tambah kacang tanah", ru:"Пожалуйста, не добавляйте арахис", tr:"Lütfen fıstık eklemeyin", ar:"من فضلك لا تضيف الفول السوداني", hi:"कृपया मूंगफली न डालें", tl:"Mangyaring huwag magdagdag ng mani", nl:"Voeg alstublieft geen pinda's toe", pl:"Proszę nie dodawać orzeszków ziemnych", el:"Μην προσθέτετε φιστίκια", sv:"Vänligen tillsätt inte jordnötter"},
     notSweet: {fr:"S'il te plaît, ne le rends pas trop sucré", de:"Bitte nicht zu süß machen", it:"Per favore, non renderlo troppo dolce", pt:"Por favor, não faça isso muito doce", id:"Tolong jangan membuatnya terlalu manis", ms:"Tolong jangan buat terlalu manis", ru:"Пожалуйста, не делай это слишком сладким", tr:"Lütfen çok tatlı yapmayın", ar:"من فضلك لا تجعلها حلوة جدا", hi:"कृपया इसे ज़्यादा मीठा न बनाएं", tl:"Mangyaring huwag gawin itong masyadong matamis", nl:"Maak het alsjeblieft niet te zoet", pl:"Proszę, nie rób tego zbyt słodko", el:"Παρακαλώ μην το κάνετε πολύ γλυκό", sv:"Snälla gör det inte för sött"},
     notSpicy: {fr:"S'il vous plaît, ne le rendez pas trop épicé", de:"Bitte nicht zu scharf machen", it:"Per favore, non renderlo troppo piccante", pt:"Por favor, não deixe isso muito picante", id:"Tolong jangan membuatnya terlalu pedas", ms:"Tolong jangan buat terlalu pedas", ru:"Пожалуйста, не делайте это слишком остро", tr:"Lütfen çok baharatlı yapmayın", ar:"من فضلك لا تجعلها حار جدا", hi:"कृपया इसे ज्यादा मसालेदार न बनायें", tl:"Mangyaring huwag gawin itong masyadong maanghang", nl:"Maak het alsjeblieft niet te pikant", pl:"Proszę, nie rób tego zbyt pikantnie", el:"Παρακαλώ μην το κάνετε πολύ πικάντικο", sv:"Snälla gör det inte för kryddigt"},
-    busNo: {fr:"Quel numéro de bus dois-je prendre ?", de:"Welche Busnummer soll ich nehmen?", it:"Che numero di autobus devo prendere?", pt:"Qual número de ônibus devo pegar?", id:"Nomor bus apa yang harus saya ambil?", ms:"Apakah nombor bas yang perlu saya ambil?", ru:"Какой номер автобуса мне следует сесть?", tr:"Hangi otobüs numarasını kullanmalıyım?", ar:"ما رقم الحافلة الذي يجب أن أستقله؟", hi:"मुझे कौन सी बस नंबर लेनी चाहिए?", tl:"Anong numero ng bus ang dapat kong sakyan?", nl:"Welk busnummer moet ik nemen?", pl:"Jaki numer autobusu powinienem wsiąść?", el:"Ποιον αριθμό λεωφορείου να πάρω;", sv:"Vilket bussnummer ska jag ta?"}
+    busNo: {fr:"Quel numéro de bus dois-je prendre ?", de:"Welche Busnummer soll ich nehmen?", it:"Che numero di autobus devo prendere?", pt:"Qual número de ônibus devo pegar?", id:"Nomor bus apa yang harus saya ambil?", ms:"Apakah nombor bas yang perlu saya ambil?", ru:"Какой номер автобуса мне следует сесть?", tr:"Hangi otobüs numarasını kullanmalıyım?", ar:"ما رقم الحافلة الذي يجب أن أستقله؟", hi:"मुझे कौन सी बस नंबर लेनी चाहिए?", tl:"Anong numero ng bus ang dapat kong sakyan?", nl:"Welk busnummer moet ik nemen?", pl:"Jaki numer autobusu powinienem wsiąść?", el:"Ποιον αριθμό λεωφορείου να πάρω;", sv:"Vilket bussnummer ska jag ta?"},
+    whatIn: {ru:"Какие ингредиенты в нем?"}
   };
   var V308_KEYS = {
     allergy: ['땅콩 알레르기가 있어요','저는 땅콩 알레르기가 있어요','땅콩 알레르기 있어요','저 땅콩 알레르기가 있어요','땅콩 알레르기예요'],
     noPeanut: ['땅콩 빼 주세요','땅콩은 빼 주세요','땅콩은 빼주세요','땅콩은 빼 주세여','땅콩은 빼줘요','땅콩은 빼줘','땅콩은 빼고 주세요','땅콩은 빼고 주세여','땅콩 빼고 주세요','땅콩 빼줘요','땅콩 빼줘','땅콩 빼고 주세여','땅콩 넣지 말아 주세요','땅콩 넣지 마세요','땅콩 넣지 말아주세요'],
     notSweet: ['덜 달게 해 주세요','덜 달게 해 주실 수 있나요','덜 달게 해 주실 수 있어요','덜 달게 해줄 수 있어요','덜 달게 해 주실 수 있어요?','덜 달게 해줘요','덜 달게 해줘','덜 달게','덜달게 해주세요','덜달게 해줘','덜달게 해줘요','이거 덜 달게 해 주세요','이거 덜 달게 해줘요','이거 덜 달게 해줘','이거 덜 달게 해 주세여','이거 덜 달게 해 주실 수 있어요','이거 덜 달게 해 주실 수 있나요','이거 덜 달게','이거 덜달게 해 주세요','너무 달지 않게 해 주세요','너무 달지 않게 해주세요'],
     notSpicy: ['덜 맵게 해 주세요','덜 맵게 해 주실 수 있나요','덜 맵게 해 주실 수 있어요','덜 맵게 해줄 수 있어요','덜맵게','덜 맵게','덜맵게 해줘','덜맵게 해줘요','덜맵게 해주세요','이거 덜 맵게 해 주세요','이거 덜 맵게 해줘요','이거 덜 맵게 해줘','이거 덜 맵게 해 주실 수 있어요','이거 덜 맵게 해 주실 수 있나요','이거 덜 맵게','너무 맵지 않게 해 주세요','너무 맵지 않게 해주세요'],
-    busNo: ['몇 번 버스를 타야 하나요?','몇 번 버스를 타야 해요?','몇 번 버스를 타야 하나여','몇 번 버스 타야 하나요?','몇 번 버스를 타야 돼요?','몇 번 버스 타야 해요?','버스 몇 번호를 타야 하나요?','버스 몇 번호를 타야 해요?','버스 몇 번을 타야 하나요?']
+    busNo: ['몇 번 버스를 타야 하나요?','몇 번 버스를 타야 해요?','몇 번 버스를 타야 하나여','몇 번 버스 타야 하나요?','몇 번 버스를 타야 돼요?','몇 번 버스 타야 해요?','버스 몇 번호를 타야 하나요?','버스 몇 번호를 타야 해요?','버스 몇 번을 타야 하나요?'],
+    whatIn: ['이거 뭐 들어 있어요?','이거 안에 뭐가 들어 있어요?','여기 뭐가 들어 있어요?','이거 뭐 들어있어요?']
   };
   function v308Key(s){
     try{ if(window.jb278 && window.jb278.phraseKey) return window.jb278.phraseKey(s); }catch(e2){}
