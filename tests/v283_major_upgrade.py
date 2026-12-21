@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v283 검사 — June bee v283 (1.0.92) 7가지 구현
+"""v283 검사 — June bee v283 (1.0.93) 7가지 구현
 
-  ① 버전 284 / 1.0.92 · 최상단 v283 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 284 / 1.0.93 · 최상단 v283 공지 7개 국어 · 문법 · assets 바이트 일치
   ② #proDlLink → https://june-bee.pages.dev/ · 남은 github.io/translator-voice 링크 0
   ③ 🔐 워커 X-JB-App-Token 헤더 — jb283WorkerHeaders · aiPostFetch + 모든 워커 fetch · Android 브리지/BuildConfig/FlightAlertWorker
   ④ 🔔 첫 안내 창 [취소]/[확인] 두 버튼 — 확인 → 구글 AI Studio 키 페이지 · 취소 → 닫기 (quickjs)
@@ -144,11 +144,11 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 292 · versionName 1.0.92', vc is not None and int(vc.group(1)) == 292 and vn is not None and vn.group(1) == '1.0.92')
-check('1.0.92 정확히 9군데 · 1.0.82 잔존 0 · 폴백/상수 283',
-      html.count('1.0.92') == 9 and html.count('1.0.82') == 0
-      and "ver = '1.0.' + '92'" in html and "var V265_VERSION = '1.0.' + '92', V265_VERSION_CODE = 292;" in html,
-      str(html.count('1.0.92')))
+check('gradle versionCode 293 · versionName 1.0.93', vc is not None and int(vc.group(1)) == 293 and vn is not None and vn.group(1) == '1.0.93')
+check('1.0.93 정확히 9군데 · 1.0.82 잔존 0 · 폴백/상수 283',
+      html.count('1.0.93') == 9 and html.count('1.0.82') == 0
+      and "ver = '1.0.' + '93'" in html and "var V265_VERSION = '1.0.' + '93', V265_VERSION_CODE = 293;" in html,
+      str(html.count('1.0.93')))
 cards = re.findall(r'✨ June bee v283 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v283 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 7가지 항목 모두',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -156,8 +156,8 @@ check('v283 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 7가�
                                       '음성 웨이브 오브', '스크랩북', '폴라로이드', '항공권 티켓', '순서', '3단 순환', '🌏 커뮤니티 슬라이드 탭']),
       str(len(cards)))
 check('v284 공지가 각 언어 맨 위 · 그 아래 v283·v282 유지 · v284 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v292 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v292 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v293 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v293 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v283 ') < html.find('✨ June bee v282 '))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)

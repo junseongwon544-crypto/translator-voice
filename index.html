@@ -6474,6 +6474,31 @@ window.addEventListener('unhandledrejection', function(e){
   #v291BattCancel{border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
   #v291BattOk{border:0;background:var(--accent);color:#fff}
   /* ==== /v291 ==== */
+  /* ==== v293 🚀 전환 성능 배지 · 여권/항공권/숙소 [✕ 닫기]/[다음 →] 복원 · 5번 비자 카드 잘림 근본 수정 · 저장 토스트 최상위 ==== */
+  /* ① 번역기 → 비서 전환 구간별 ms 진단 배지 (작게 · 모서리 · 탭 접힘 · 📋 복사) */
+  #v293PerfBadge{position:fixed;left:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:96;display:none;align-items:center;gap:3px;max-width:calc(100vw - 16px);padding:3px 4px 3px 8px;border-radius:999px;border:1px solid rgba(124,58,237,.5);background:rgba(15,23,42,.82);color:#f8fafc;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;font-weight:800;line-height:1.3;letter-spacing:-.1px;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:auto;user-select:none;-webkit-user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v293PerfBadge.on{display:inline-flex}
+  #v293PerfBadge .v293pfTxt{flex:0 0 auto;font-weight:900;cursor:pointer}
+  #v293PerfBadge .v293pfDetail{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:#e2e8f0}
+  #v293PerfBadge.collapsed .v293pfDetail{display:none}
+  #v293PerfBadge .v293pfCopy{flex:0 0 auto;border:0;border-radius:999px;padding:2px 5px;background:rgba(255,255,255,.16);color:#fff;font-family:inherit;font-size:10px;font-weight:900;line-height:1.2;cursor:pointer}
+  #v293PerfBadge .v293pfCopy:active{filter:brightness(1.3)}
+  /* ② v215 옛 숨김 규칙(#vaultCloseBtn·#stayCloseBtn·#entryCloseBtn · .p168bar display:none !important) 되살리기 — 이 3개 모달 안에서만 */
+  #vaultModal .p168bar,#stayModal .p168bar,#entryModal .p168bar{display:flex !important}
+  #vaultModal #vaultCloseBtn,#stayModal #stayCloseBtn,#entryModal #entryCloseBtn{display:inline-flex !important;align-items:center;justify-content:center}
+  #vaultModal .p168bar button.v290ghost,#stayModal .p168bar button.v290ghost,#entryModal .p168bar button.v290ghost{display:inline-flex !important;align-items:center;justify-content:center}
+  #vaultModal .p168bar button.v290next,#stayModal .p168bar button.v290next,#entryModal .p168bar button.v290next{display:inline-flex !important;align-items:center;justify-content:center}
+  /* ③ 5번 🌐 비자 카드 잘림 근본 수정 — #v205PrepPanel 은 #v205PrepFolder 의 자식이 아니라 #v214IconPanels 의 형제다.
+       옛 선택자(#v205PrepFolder.open #v205PrepPanel.open)는 절대 매칭되지 않아 max-height:620px · overflow:hidden 이 살아 있었고 카드가 잘렸다. */
+  #v214IconPanels > #v205PrepPanel.open{max-height:none !important;overflow:visible !important;height:auto !important;opacity:1 !important;pointer-events:auto !important;padding:8px 0 calc(24px + env(safe-area-inset-bottom)) !important}
+  #v214IconPanels > #v205PrepPanel:not(.open){max-height:0 !important;overflow:hidden !important;opacity:0 !important;pointer-events:none !important;padding:0 !important}
+  #v205PrepSteps{padding-bottom:calc(var(--jb293-footer-clear,120px) + env(safe-area-inset-bottom)) !important}
+  #v205PrepSteps .v238step:last-child{margin-bottom:20px !important}
+  #v238PreTripModal .p168scroll{padding-bottom:calc(var(--jb293-footer-clear,168px) + env(safe-area-inset-bottom)) !important;scroll-padding-bottom:calc(var(--jb293-footer-clear,168px) + env(safe-area-inset-bottom))}
+  #v238PreTripModal .v238step:last-child{margin-bottom:34px}
+  /* ④ 저장 토스트 — 어떤 모달(#v256BookOverlay 1700 · #aiModal 90 · v238PreTripModal 1520 등)보다 위 */
+  .toast{z-index:999999 !important}
+  /* ==== /v293 ==== */
 </style>
 <!-- v283 📸 여행 사진 일기 손글씨 느낌 웹폰트 (없으면 시스템 필기체로 대체) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7081,12 +7106,14 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.92</div>
+    <div class="footver">June bee Version 1.0.93</div>
   </footer>
   <div class="pad"></div>
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- ==== v293 ⏱ 번역기 → 비서 전환 구간별 ms 진단 배지 (탭 접힘 · 📋 원탭 복사 · 길게 누르면 끄기 · #aiModal 열려 있을 때만) ==== -->
+<div id="v293PerfBadge" role="status" aria-label="전환 성능 로그"><span class="v293pfTxt" id="v293PerfMain">⏱ --ms</span><span class="v293pfDetail" id="v293PerfDetail"></span><button type="button" id="v293PerfCopy" class="v293pfCopy" aria-label="성능 로그 복사" title="최근 10회 기록 복사">📋</button></div>
 
 <div class="mapdrawer" id="mapDrawer" hidden>
   <!-- ==== v178 지도 맨 위 닫기 줄 — 거리 카드(#mapDistBox)가 커도 ✕ 닫기가 늘 맨 위에 보인다 ====
@@ -8285,7 +8312,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.92</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.93</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -20629,7 +20656,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '92';
+    if(!ver) ver = '1.0.' + '93';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -22841,6 +22868,7 @@ window.addEventListener('unhandledrejection', function(e){
 
   var wasDialogOnBeforeAi = false;
   function openAiModal(){
+    try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('enter'); }catch(eP293a){}
     // v119: 키가 없고 AI 잠금 상태면 '무료 AI 연결' 화면을 먼저 띄운다 (v167: 3일 체험 뒤에는 끝났다는 안내와 함께)
     if(typeof aiLocked === 'function' && aiLocked()){
       var _lkTxt2 = (typeof jbAiTrialLocked === 'function' && jbAiTrialLocked())
@@ -22848,12 +22876,14 @@ window.addEventListener('unhandledrejection', function(e){
         : (uiT('aiConnectNeedToast') || 'AI 기능을 쓰려면 무료 키가 필요해요');
       try{ toast(_lkTxt2); }catch(e){}
       if(typeof aiConnectOpen === 'function') aiConnectOpen(false);
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.cancel(); }catch(eP293b){}
       return;
     }
     wasDialogOnBeforeAi = !!dialogOn;
     stopDialog();
     stopRecog();
     v191EnterAssistant('openAiModal');     // v191: 비서로 넘어가면 자동모드·듣기·이어폰 통화까지 정리
+    try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('stop'); }catch(eP293c){}
     if(aiModal){
       aiModal.hidden = false;
       try{ if(typeof v276ResetOnOpen === 'function') v276ResetOnOpen(); }catch(e276o){}
@@ -22872,6 +22902,13 @@ window.addEventListener('unhandledrejection', function(e){
       try{ var _v271nf = $('v265First'); if(typeof v271OnAssistantOpen === 'function') v271OnAssistantOpen(!!(_v271nf && !_v271nf.hidden)); }catch(eF2){}
       /* v273: 처음 2일 동안 비서 대표 아이콘(🧳) 삐꼼 힌트 — 설명서·첫 안내가 보이면 그게 닿을 때까지 잠시 기다렸다 보여 준다 */
       try{ if(typeof v273OnAssistantOpen === 'function') v273OnAssistantOpen(); }catch(eF273){}
+      /* v293: 전환 성능 로그 — DOM 표시 완료(dom) → 두 프레임 뒤 첫 페인트(paint) → 60ms 지연 작업 완료(late) */
+      try{
+        if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('dom');
+        if(typeof requestAnimationFrame === 'function'){
+          requestAnimationFrame(function(){ requestAnimationFrame(function(){ try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('paint'); }catch(eP293f){} }); });
+        } else if(typeof window !== 'undefined' && window.v293Perf){ window.v293Perf.mark('paint'); }
+      }catch(eP293d){}
       /* v288: 부가 UI(언어 전체 재칠 · SOS/라이브 배너 · 체험 띠)는 다음 박자로 — 그 사이 #aiModal 이 닫혔으면 건너뛴다 */
       setTimeout(function(){
         try{
@@ -22879,12 +22916,14 @@ window.addEventListener('unhandledrejection', function(e){
           try{ if(typeof v276ApplyLang === 'function') v276ApplyLang(); }catch(e276l){}
           try{ v220PaintBanners(); }catch(eV220a){}
           if(typeof paintAiTrialBanner === 'function'){ try{ paintAiTrialBanner(); }catch(eB){} }
+          try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('late'); }catch(eP293h){}
         }catch(e288d){}
       }, 60);
       try{ if(typeof rainBannerCheckAndShow === 'function') setTimeout(function(){ try{ rainBannerCheckAndShow(); }catch(eR2){} }, 700); }catch(eR){}
     }
   }
   function closeAiModal(){
+    try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.hide(); }catch(eP293i){}
     try{ if(typeof v276ResetOnClose === 'function') v276ResetOnClose(); }catch(e276c){}
     v191LeaveAssistant();          // v191: 비서를 닫으면 다시 번역기 화면 — 자동모드 재개를 막던 표시를 푼다
     try{ if(typeof v289MarkAssistantClosed === 'function') v289MarkAssistantClosed('closeAiModal'); }catch(e289m){}
@@ -23554,6 +23593,7 @@ window.addEventListener('unhandledrejection', function(e){
       aiSwipeLastY = aiSwipeStartY;
       aiSwipeStartMs = (new Date()).getTime();
       aiSwipeArmed = true;
+      try{ if(typeof window !== 'undefined' && window.v293Perf && aiSwipeMode === 'open') window.v293Perf.start('swipe'); }catch(eP293j){}
       return true;
     }catch(err){ aiSwipeArmed = false; return false; }
   }
@@ -40197,7 +40237,15 @@ window.addEventListener('unhandledrejection', function(e){
         }
         /* v290: 📋 여행 전 필수 등록 — 등록 화면에서 오른쪽→왼쪽(dx < 0) 스와이프는 창을 닫지 않고 다음 단계로 */
         if(dx < 0 && (L.id === 'vaultModal' || L.id === 'stayModal' || L.id === 'entryModal' || L.id === 'v215Tool')){
-          try{ if(typeof window.v290SwipeNext === 'function' && window.v290SwipeNext(L.id)) return 'left'; }catch(e290sw){}
+          try{
+            if(typeof window.v290SwipeNext === 'function'){ if(window.v290SwipeNext(L.id)) return 'left'; }
+            else if(L.id !== 'v215Tool' && typeof window.jb290Ensure === 'function'){
+              /* v293: 여행 전 준비 모듈(prep)이 아직 안 실렸어도 스와이프로 창이 닫히지 않고 다음 단계로 넘어가게 — 실린 뒤 이어서 실행 */
+              var v293swId = L.id;
+              window.jb290Ensure('prep', function(ok){ if(ok){ try{ if(typeof window.v290SwipeNext === 'function') window.v290SwipeNext(v293swId); }catch(e1){} } });
+              return 'left';
+            }
+          }catch(e290sw){}
         }
         v178CloseLayer(L); return (dx < 0) ? 'left' : 'right';
       }
@@ -40228,6 +40276,7 @@ window.addEventListener('unhandledrejection', function(e){
       if(!ev || !ev.touches || !ev.touches.length) return;
       var t = ev.touches[0];
       v178AssistDrag = { x:Number(t.clientX) || 0, y:Number(t.clientY) || 0, moved:false };
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.start('handle'); }catch(eP293k){}
       var el = v178El('swipeHintRight');
       try{ if(el && el.classList) el.classList.add('dragging'); }catch(e){}
     }catch(e2){ v178AssistDrag = null; }
@@ -40269,6 +40318,7 @@ window.addEventListener('unhandledrejection', function(e){
     // 누르기(클릭)로는 열지 않는다 — 마우스로 잡아 왼쪽으로 끄는 것도 같은 동작
     el.addEventListener('mousedown', function(ev){
       v178AssistDrag = { x:Number(ev.clientX) || 0, y:Number(ev.clientY) || 0, moved:false };
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.start('handle-drag'); }catch(eP293k2){}
       try{ if(el.classList) el.classList.add('dragging'); }catch(e){}
     });
     el.addEventListener('mousemove', function(ev){
@@ -46488,7 +46538,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     /* v233 🌐 앱 안 브라우저(주소창 · 자동 번역)가 있으면 http(s) 웹 링크는 그쪽으로 — 쇼핑몰·택배·배달·라운지 등 외국어 웹도 자동 번역으로 본다
          · Play 스토어 설치 화면(play.google.com) · 지도 링크(maps.google.com) · 앱 스킴은 예전 그대로 외부로 연다 */
     try{
-      if(/^https?:\/\//i.test(u) && !/^https?:\/\/(play\.google\.com|maps\.google\.com)/i.test(u)
+      /* v293: 🗺️ 구글 지도 링크는 인앱 브라우저로 보내지 않는다 — 구글 지도 페이지가 intent://… 로 넘겨 웹뷰에서 net::ERR_UNKNOWN_URL_SCHEME 이 났다
+         · www.google.com/maps · google.com/maps · maps.google.com · maps.app.goo.gl → AND.openExternalUrl (지도 앱/외부 브라우저) */
+      if(/^https?:\/\//i.test(u) && !/^https?:\/\/(play\.google\.com|maps\.google\.com|www\.google\.com\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i.test(u)
          && typeof AND !== 'undefined' && AND && typeof AND.openInAppBrowser === 'function'){
         if(AND.openInAppBrowser(u, '')) return true;
       }
@@ -58088,7 +58140,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '92', V265_VERSION_CODE = 292;
+  var V265_VERSION = '1.0.' + '93', V265_VERSION_CODE = 293;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -60381,7 +60433,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     v288Upload:{ko:'📤 업로드', en:'📤 Upload', ja:'📤 アップロード', zh:'📤 上传', th:'📤 อัปโหลด', vi:'📤 Đăng', es:'📤 Subir'},
     v288Uploaded:{ko:'📤 커뮤니티에 올렸어요', en:'📤 Uploaded to the community', ja:'📤 コミュニティに投稿しました', zh:'📤 已上传到社区', th:'📤 อัปโหลดขึ้นชุมชนแล้ว', vi:'📤 Đã đăng lên cộng đồng', es:'📤 Subido a la comunidad'},
     v288UploadNeedTitle:{ko:'제목을 적어 주세요', en:'Please enter a title', ja:'タイトルを入力してください', zh:'请填写标题', th:'กรุณากรอกชื่อเรื่อง', vi:'Hãy nhập tiêu đề', es:'Escribe un título'},
-    v288NoCourse:{ko:'올릴 코스가 없어요', en:'No course to upload', ja:'アップロードするコースがありません', zh:'没有可上传的路线', th:'ไม่มีเส้นทางที่จะอัปโหลด', vi:'Không có lộ trình để đăng', es:'No hay ruta para subir'}
+    v288NoCourse:{ko:'올릴 코스가 없어요', en:'No course to upload', ja:'アップロードするコースがありません', zh:'没有可上传的路线', th:'ไม่มีเส้นทางที่จะอัปโหลด', vi:'Không có lộ trình để đăng', es:'No hay ruta para subir'},
+    /* ---- v293 📤 커뮤니티 업로드 — 서버 반영 실패 사유 안내 · 서버 연결 불가 시 로컬에만 저장 ---- */
+    v288LocalOnly:{ko:'📶 서버에 연결하지 못해 로컬에만 저장했어요', en:'📶 Could not reach the server — saved on this device only', ja:'📶 サーバーに接続できず、この端末にだけ保存しました', zh:'📶 无法连接服务器，仅保存在本机', th:'📶 เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ บันทึกไว้ในเครื่องนี้เท่านั้น', vi:'📶 Không kết nối được máy chủ — chỉ lưu trên thiết bị này', es:'📶 No se pudo conectar al servidor: guardado solo en este dispositivo'},
+    v288UploadFail:{ko:'⚠️ 서버가 업로드를 거부했어요 · 잠시 후 다시 시도해 주세요', en:'⚠️ The server rejected the upload · please try again shortly', ja:'⚠️ サーバーがアップロードを拒否しました · しばらくしてからもう一度お試しください', zh:'⚠️ 服务器拒绝了上传 · 请稍后重试', th:'⚠️ เซิร์ฟเวอร์ปฏิเสธการอัปโหลด · โปรดลองใหม่อีกครั้งภายหลัง', vi:'⚠️ Máy chủ từ chối tải lên · vui lòng thử lại sau ít phút', es:'⚠️ El servidor rechazó la subida · inténtalo de nuevo en un momento'}
   };
   (function(){ for(var k in V276_T){ if(Object.prototype.hasOwnProperty.call(V276_T, k) && V215_I18N && !V215_I18N[k]) V215_I18N[k] = V276_T[k]; } })();
   function v276T(k, vars){ try{ return v215T(k, vars); }catch(e){ return k; } }
@@ -60792,7 +60847,9 @@ try{ v206ApplyLang(); }catch(e206L){}
       }, function(){ v276State.diaryServer = false; v276PaintFeed('diary'); v276BestPaint(); });
     });
   }
-  /* v288: 📤 코스/일기 업로드 — 서버 diary 지원 시 POST /posts(kind:diary + isAiCourse·courseJson·shareCode), 아니면 로컬 글 */
+  /* v288: 📤 코스/일기 업로드 — 서버 diary 지원 시 POST /posts(kind:diary + isAiCourse·courseJson·shareCode), 아니면 로컬 글
+     v293: diaryServer 플래그와 무관하게 서버가 on 이면 항상 POST (일기 탭을 먼저 안 열어도 서버로 올라가게)
+       · 실패 사유(daily_limit/filtered/pii/ad/서버 오류)는 토스트로 분명히 · 진짜 서버 연결 불가일 때만 로컬 폴백 + 「로컬에만 저장했어요」 */
   function v276DiaryPublish(f, onOk){
     f = f || {};
     var base = { title:String(f.title || '').trim().slice(0, 80), body:String(f.body || '').trim().slice(0, 2000),
@@ -60800,27 +60857,35 @@ try{ v206ApplyLang(); }catch(e206L){}
       shareCode:String(f.shareCode == null ? '' : f.shareCode), city:String(f.city || '').trim().slice(0, 40), room:'' };
     var toLocal = function(){
       var lr = v276LocalAddPost('diary', base);
-      if(lr.ok){ if(onOk) onOk(lr.item, 'local'); v276PaintFeed('diary'); v276BestPaint(); return lr; }
+      if(lr.ok){ v276PaintFeed('diary'); v276BestPaint(); v276Toast(v276T('v288LocalOnly')); return lr; }
       v276Toast(v276T(lr.err || 'v276FilterBad')); return lr;
     };
-    if(v276State.server === 'on' && v276State.diaryServer){
-      v276WithTimeout(v276FetchJson('POST', '/posts', { uid:v276EnsureUid(), nick:v276NickLoad(), kind:'diary', city:base.city, room:'', title:base.title, body:base.body, isAiCourse:base.isAiCourse, courseJson:base.courseJson, shareCode:base.shareCode }), 8000).then(function(r){
+    function v293DiaryPost(){
+      v276WithTimeout(v276FetchJson('POST', '/posts', { uid:v276EnsureUid(), nick:v276NickLoad(), kind:'diary', city:base.city, room:'', title:base.title, body:base.body, isAiCourse:base.isAiCourse, courseJson:base.courseJson, shareCode:base.shareCode }), 12000).then(function(r){
         if(r && r.ok && r.json && r.json.item){
           var it = r.json.item;
           it.isAiCourse = base.isAiCourse; it.courseJson = base.courseJson; it.shareCode = base.shareCode;
+          v276State.diaryServer = true;
           if(!v276IsArr(v276State.items.diary)) v276State.items.diary = [];
           v276State.items.diary.unshift(it);
           if(onOk) onOk(it, 'server');
           v276PaintFeed('diary'); v276BestPaint();
-        } else if(r && r.json && r.json.error === 'daily_limit'){ v276Toast(v276T('v276DailyLimit')); }
-        else if(r && r.json && r.json.error === 'filtered'){ v276Toast(v276T('v276FilterBad')); }
-        else if(r && r.json && r.json.error === 'pii'){ v276Toast(v276T('v276FilterPii')); }
-        else if(r && r.json && r.json.error === 'ad'){ v276Toast(v276T('v276FilterAd')); }
-        else { v276State.diaryServer = false; toLocal(); }
+          return;
+        }
+        var err = (r && r.json && r.json.error) || '';
+        if(err === 'daily_limit'){ v276Toast(v276T('v276DailyLimit')); return; }
+        if(err === 'filtered'){ v276Toast(v276T('v276FilterBad')); return; }
+        if(err === 'pii'){ v276Toast(v276T('v276FilterPii')); return; }
+        if(err === 'ad'){ v276Toast(v276T('v276FilterAd')); return; }
+        if(err === 'bad_kind'){ v276State.diaryServer = false; toLocal(); return; }
+        v276Toast(v276T('v288UploadFail'));
       }, function(){ toLocal(); });
-      return true;
     }
-    toLocal();
+    if(typeof fetch !== 'function' || typeof Promise === 'undefined'){ toLocal(); return true; }
+    if(v276State.server === 'on'){ v293DiaryPost(); return true; }
+    var v293sp = v276ServerCheck(false);
+    if(v293sp && v293sp.then){ v293sp.then(function(mode){ if(mode === 'on') v293DiaryPost(); else toLocal(); }, function(){ toLocal(); }); }
+    else toLocal();
     return true;
   }
   function v276DiarySubmit(){
@@ -63733,6 +63798,163 @@ try{ v206ApplyLang(); }catch(e206L){}
     }catch(e5){}
   })();
   /* ==== /v290 ==== */
+
+  /* ==== v293 🚀 번역기 → 비서 전환 구간별 ms 진단 로그 · 토스트 최상위 보장 · 푸터 여유 실측 ==== */
+  (function v293PerfInit(){
+    if(typeof window === 'undefined') return;
+    var KEY = 'jb293_perf_on';
+    var MAX = 10;
+    var recs = [];
+    var cur = null;
+    var collapsed = false;
+    function nowMs(){
+      try{ if(typeof performance !== 'undefined' && performance && typeof performance.now === 'function') return performance.now(); }catch(e){}
+      return (new Date()).getTime();
+    }
+    function isOn(){
+      try{ var raw = localStorage.getItem(KEY); if(raw === null) return true; return !(raw === '0' || raw === 'false' || raw === 'off'); }catch(e){ return true; }
+    }
+    function byId(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+    function pad2(n){ return (n < 10 ? '0' : '') + n; }
+    function clock(ts){
+      try{ var d = new Date(ts); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }catch(e){ return ''; }
+    }
+    function seg(a, b){ if(!a || !b) return 0; var d = b - a; return d < 0 ? 0 : d; }
+    function slowKey(rec){
+      var keys = ['stop', 'dom', 'paint', 'late'], best = 'paint', bv = -1;
+      for(var i = 0; i < keys.length; i++){ if(rec[keys[i]] > bv){ bv = rec[keys[i]]; best = keys[i]; } }
+      return best;
+    }
+    function recLine(rec, idx){
+      var slow = slowKey(rec);
+      function one(k){ return k + (slow === k ? '*' : '') + ' ' + rec[k]; }
+      return '#' + idx + ' ' + clock(rec.at) + ' · ' + rec.kind + ' · total ' + rec.total + 'ms · enter ' + rec.start
+        + ' · ' + one('stop') + ' · ' + one('dom') + ' · ' + one('paint') + ' · ' + one('late');
+    }
+    function render(rec){
+      if(!rec) return false;
+      var b = byId('v293PerfBadge'); if(!b) return false;
+      var main = byId('v293PerfMain'), det = byId('v293PerfDetail');
+      if(main) main.textContent = '⏱ ' + rec.total + 'ms';
+      if(det){
+        var slow = slowKey(rec);
+        det.textContent = ' · stop' + (slow === 'stop' ? '*' : '') + ' ' + rec.stop + ' · dom' + (slow === 'dom' ? '*' : '') + ' ' + rec.dom
+          + ' · paint' + (slow === 'paint' ? '*' : '') + ' ' + rec.paint + ' · late' + (slow === 'late' ? '*' : '') + ' ' + rec.late;
+      }
+      try{ b.title = recLine(rec, recs.length); }catch(e){}
+      try{ if(b.classList) b.classList.toggle('collapsed', !!collapsed); }catch(e2){}
+      var ai = byId('aiModal');
+      try{ if(ai && !ai.hidden && isOn()) b.classList.add('on'); }catch(e3){}
+      return true;
+    }
+    function finish(){
+      if(!cur) return null;
+      var c = cur; cur = null;
+      var endT = c.late || c.paint || c.dom || c.enter || c.t0;
+      var total = Math.max(0, endT - c.t0);
+      var rec = { at:(new Date()).getTime(), kind:c.kind || 'open', total:Math.round(total),
+        start:Math.round(seg(c.t0, c.enter)), stop:Math.round(seg(c.enter, c.stop)), dom:Math.round(seg(c.stop, c.dom)),
+        paint:Math.round(seg(c.dom, c.paint)), late:Math.round(seg(c.paint, c.late)) };
+      recs.push(rec); if(recs.length > MAX) recs.shift();
+      render(rec);
+      return rec;
+    }
+    function start(kind){
+      if(!isOn()) return;
+      cur = { kind:String(kind || 'open'), t0:nowMs(), enter:0, stop:0, dom:0, paint:0, late:0 };
+    }
+    function mark(name){
+      if(!isOn()) return;
+      var t = nowMs();
+      if(name === 'enter'){
+        if(!cur) cur = { kind:'open', t0:t };
+        cur.enter = t; return;
+      }
+      if(!cur) return;
+      if(name === 'stop' || name === 'dom' || name === 'paint'){ cur[name] = t; return; }
+      if(name === 'late'){ cur.late = t; finish(); }
+    }
+    function cancel(){ cur = null; }
+    function hide(){ cur = null; var b = byId('v293PerfBadge'); if(b) try{ b.classList.remove('on'); }catch(e){} }
+    function setShown(on){ var b = byId('v293PerfBadge'); if(!b) return; try{ if(on && isOn()) b.classList.add('on'); else b.classList.remove('on'); }catch(e){} }
+    function showLast(){ if(recs.length) render(recs[recs.length - 1]); }
+    function formatAll(){
+      var out = [];
+      if(!recs.length) return 'June bee v293 perf · 기록 없음';
+      for(var i = 0; i < recs.length; i++) out.push(recLine(recs[i], i + 1));
+      return out.join('\n');
+    }
+    function copyLog(){
+      var text = formatAll();
+      try{ if(typeof AND !== 'undefined' && AND && typeof AND.copyText === 'function' && AND.copyText(text)) return true; }catch(e0){}
+      try{ if(typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){ navigator.clipboard.writeText(text); return true; } }catch(e1){}
+      try{ if(typeof v161ExecCopy === 'function') return v161ExecCopy(text); }catch(e2){}
+      return false;
+    }
+    function setEnabled(on){
+      try{ localStorage.setItem(KEY, on ? '1' : '0'); }catch(e){}
+      if(!on){ hide(); try{ if(typeof toast === 'function') toast('⏱ 진단 배지 꺼짐'); }catch(e2){} }
+      else { showLast(); }
+      return !!on;
+    }
+    function toggleCollapsed(){
+      collapsed = !collapsed;
+      try{ var b = byId('v293PerfBadge'); if(b) b.classList.toggle('collapsed', collapsed); }catch(e){}
+      return collapsed;
+    }
+    /* 배지 탭 → 접힘/펼침 · 📋 원탭 복사 · 길게 누르면 끄기(jb293_perf_on=0) */
+    try{
+      var b0 = byId('v293PerfBadge');
+      if(b0 && b0.addEventListener){
+        var lpTimer = 0, lpFired = false;
+        b0.addEventListener('pointerdown', function(ev){
+          try{ if(ev && ev.target && ev.target.id === 'v293PerfCopy') return; }catch(e0){}
+          lpFired = false;
+          lpTimer = setTimeout(function(){ lpTimer = 0; lpFired = true; setEnabled(false); }, 650);
+        });
+        function lpEnd(){ if(lpTimer){ try{ clearTimeout(lpTimer); }catch(e){} lpTimer = 0; } }
+        b0.addEventListener('pointerup', lpEnd); b0.addEventListener('pointercancel', lpEnd); b0.addEventListener('pointerleave', lpEnd);
+        b0.addEventListener('click', function(ev){
+          try{
+            var t = ev && ev.target;
+            if(t && t.id === 'v293PerfCopy'){
+              var ok = copyLog();
+              t.textContent = ok ? '✅' : '⚠️';
+              setTimeout(function(){ try{ t.textContent = '📋'; }catch(e1){} }, 1200);
+              try{ if(typeof toast === 'function') toast(ok ? '📋 최근 ' + recs.length + '회 성능 로그를 복사했어요' : '복사하지 못했어요'); }catch(e2){}
+              return;
+            }
+            if(lpFired){ lpFired = false; return; }
+            toggleCollapsed();
+          }catch(e){}
+        });
+      }
+    }catch(eB){}
+    /* 토스트는 body 직속 + 최상위(CSS z-index) — 모달 뒤에 가려지지 않게 */
+    try{ var te = byId('toast'); if(te && te.parentNode !== document.body) document.body.appendChild(te); }catch(eT){}
+    /* 여행 비서 푸터 실측 높이 → --jb293-footer-clear (5번 비자 카드가 푸터·SOS 에 가리지 않게) */
+    function measureFooter(){
+      try{
+        var f = byId('v210AiFooter');
+        if(!f && typeof document.querySelector === 'function') f = document.querySelector('#v210AiFooter');
+        if(!f || !f.getBoundingClientRect) return 0;
+        var h = Math.max(0, Math.round(f.getBoundingClientRect().height) || 0);
+        if(h > 0 && document.documentElement && document.documentElement.style) document.documentElement.style.setProperty('--jb293-footer-clear', Math.max(120, h + 28) + 'px');
+        return h;
+      }catch(e){ return 0; }
+    }
+    try{
+      measureFooter(); setTimeout(measureFooter, 400); setTimeout(measureFooter, 1500);
+      if(typeof window.addEventListener === 'function') window.addEventListener('resize', function(){ setTimeout(measureFooter, 120); });
+    }catch(eM){}
+    window.v293Perf = {
+      start:start, mark:mark, cancel:cancel, hide:hide, show:setShown, showLast:showLast, toggleCollapsed:toggleCollapsed,
+      formatAll:formatAll, copyLog:copyLog, setEnabled:setEnabled, enabled:isOn, records:function(){ return recs.slice(); }, key:KEY
+    };
+    window.v293PerfEnable = function(){ return setEnabled(true); };
+    window.v293PerfClear = function(){ recs = []; cur = null; return true; };
+  })();
+  /* ==== /v293 ==== */
 
 })();
 </script>

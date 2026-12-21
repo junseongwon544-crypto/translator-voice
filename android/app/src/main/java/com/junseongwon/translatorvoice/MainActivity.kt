@@ -3873,6 +3873,8 @@ class MainActivity : Activity() {
             if (scheme != "http" && scheme != "https" && scheme != "mailto" &&
                 scheme != "tel" && scheme != "geo" && scheme != "intent" && scheme != "sms"
             ) return false
+            // v293: intent:// 는 Intent.parseUri 로 해석해서 연다 (ACTION_VIEW + Uri 는 intent 스킴을 열지 못한다)
+            if (scheme == "intent") return openIntentScheme(url)
             return try {
                 val i = Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 // v186: resolveActivity 는 참고만 한다 — null 이어도 그대로 열어 본다 (가시성 때문에 null 이 온다)
@@ -7417,12 +7419,83 @@ class MainActivity : Activity() {
 
     /** 페이지의 바깥 링크를 기기 앱으로 연다 (구글 지도 앱·메일·전화). */
     private fun openExternal(uri: Uri): Boolean {
+        val scheme = (uri.scheme ?: "").lowercase(Locale.ROOT)
+        // v293: intent:// 링크는 Intent.parseUri(URI_INTENT_SCHEME) 로 해석해야 기기 앱이 열린다
+        if (scheme == "intent") return openIntentScheme(uri.toString())
         return try {
             startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (e: Exception) {
             Log.w(TAG, "외부 링크 열기 실패 (${uri}): ${e.message}")
             false
+        }
+    }
+
+    /**
+     * v293 🗺️ intent://www.google.com/maps/...#Intent;scheme=https;package=com.google.android.apps.maps;...;end
+     *   구글 지도 페이지가 넘기는 intent:// 링크를 해석해 지도 앱으로 열고,
+     *   앱이 없으면 ① browser_fallback_url ② Play 스토어 ③ intent 안의 https 주소 순으로 폴백한다.
+     *   실패해도 웹뷰가 그 URL 을 직접 로드해 net::ERR_UNKNOWN_URL_SCHEME 페이지를 띄우지 않게 호출부가 true 를 돌려준다.
+     */
+    private fun openIntentScheme(url: String): Boolean {
+        return try {
+            val i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(i)
+                Log.i(TAG, "v293 intent 링크 열기: ${i.`package` ?: ""} $url")
+                true
+            } catch (t: ActivityNotFoundException) {
+                val fb = try { i.getStringExtra("browser_fallback_url") } catch (e: Exception) { null }
+                if (!fb.isNullOrBlank()) {
+                    try { return openExternal(Uri.parse(fb)) } catch (e1: Exception) { Log.w(TAG, "intent fallback_url 열기 실패: ${e1.message}") }
+                }
+                val pkg = i.`package`
+                if (!pkg.isNullOrBlank()) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        Log.i(TAG, "v293 intent → Play 스토어: $pkg")
+                        return true
+                    } catch (e2: Exception) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            return true
+                        } catch (e3: Exception) { Log.w(TAG, "v293 intent Play 스토어 열기 실패: ${e3.message}") }
+                    }
+                }
+                val data = try { i.dataString } catch (e4: Exception) { null }
+                if (!data.isNullOrBlank() && (data.startsWith("http://") || data.startsWith("https://"))) {
+                    try { return openExternal(Uri.parse(data)) } catch (e5: Exception) { Log.w(TAG, "v293 intent data 열기 실패: ${e5.message}") }
+                }
+                Log.w(TAG, "v293 intent 링크를 열 앱을 찾지 못했습니다: $url")
+                false
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v293 intent 링크 해석 실패 ($url): ${t.message}")
+            false
+        }
+    }
+
+    /** v293: 지도 앱 스킴(intent:// · google.navigation: · geo:)을 기기 지도 앱으로 열고, 없으면 구글 지도 웹으로 폴백 */
+    private fun openMapScheme(uri: Uri) {
+        val scheme = (uri.scheme ?: "").lowercase(Locale.ROOT)
+        val ok = if (scheme == "intent") openIntentScheme(uri.toString()) else openExternal(uri)
+        if (ok) return
+        try {
+            val ssp = uri.schemeSpecificPart ?: ""
+            val web = when (scheme) {
+                "geo" -> {
+                    val qi = ssp.indexOf('?')
+                    val query = if (qi >= 0) ssp.substring(qi + 1) else ssp
+                    "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(query)
+                }
+                "google.navigation" -> "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(ssp)
+                else -> "https://www.google.com/maps/"
+            }
+            openExternal(Uri.parse(web))
+            Log.i(TAG, "v293 지도 스킴 실패 → 웹 폴백: $web")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v293 지도 웹 폴백 실패: ${t.message}")
         }
     }
 
@@ -7516,6 +7589,8 @@ class MainActivity : Activity() {
                     val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
                     // 안에서 계속 (로그인 · 캡챠 · 동의 화면 · QR 페이지)
                     if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") return false
+                    // v293: intent:// · google.navigation: · geo: → 기기 지도 앱/브라우저로 (웹뷰에 ERR_UNKNOWN_URL_SCHEME 페이지를 띄우지 않는다)
+                    if (scheme == "intent" || scheme == "google.navigation" || scheme == "geo") { openMapScheme(u); return true }
                     // 카카오톡·전화·앱 열기 같은 바깥 앱 요청만 기기 앱으로 넘긴다
                     return openExternal(u)
                 }
@@ -7524,6 +7599,11 @@ class MainActivity : Activity() {
                 override fun shouldOverrideUrlLoading(view: WebView?, u: String?): Boolean {
                     val s = u ?: ""
                     if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
+                    val v293lo = s.lowercase(Locale.ROOT)
+                    if (v293lo.startsWith("intent:") || v293lo.startsWith("google.navigation:") || v293lo.startsWith("geo:")) {
+                        try { openMapScheme(Uri.parse(s)) } catch (e: Exception) { }
+                        return true
+                    }
                     return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
                 }
 
@@ -7757,6 +7837,8 @@ class MainActivity : Activity() {
                     val u = request?.url ?: return false
                     val scheme = (u.scheme ?: "").lowercase(Locale.ROOT)
                     if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") return false
+                    // v293: intent:// · google.navigation: · geo: → 기기 지도 앱/브라우저로 (웹뷰에 ERR_UNKNOWN_URL_SCHEME 페이지를 띄우지 않는다)
+                    if (scheme == "intent" || scheme == "google.navigation" || scheme == "geo") { openMapScheme(u); return true }
                     return openExternal(u)
                 }
 
@@ -7764,6 +7846,11 @@ class MainActivity : Activity() {
                 override fun shouldOverrideUrlLoading(view: WebView?, u: String?): Boolean {
                     val s = u ?: ""
                     if (s.startsWith("http") || s.startsWith("about:") || s.startsWith("blob:") || s.startsWith("data:")) return false
+                    val v293lo = s.lowercase(Locale.ROOT)
+                    if (v293lo.startsWith("intent:") || v293lo.startsWith("google.navigation:") || v293lo.startsWith("geo:")) {
+                        try { openMapScheme(Uri.parse(s)) } catch (e: Exception) { }
+                        return true
+                    }
                     return try { openExternal(Uri.parse(s)) } catch (e: Exception) { true }
                 }
 

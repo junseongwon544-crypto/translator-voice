@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v284 검사 — June bee v284 (1.0.92) ⚡ Deepgram 무음 대기 과금 차단 (Lazy WebSocket Connect)
+"""v284 검사 — June bee v284 (1.0.93) ⚡ Deepgram 무음 대기 과금 차단 (Lazy WebSocket Connect)
 
-  ① 버전 284 / 1.0.92 · 최상단 ⚡ June bee v284 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 284 / 1.0.93 · 최상단 ⚡ June bee v284 공지 7개 국어 · 문법 · assets 바이트 일치
   ② DeepgramSpeech.kt — 지연 WebSocket 연결: 말소리가 감지되기 전에는 openStreamsNow() 를 부르지 않는다
      (WARMUP_MS 방 소음 측정 · preRoll 400ms 저장만 하고 연결 0건 → 무음 대기 과금 0원)
   ③ 첫 음절 보존 — 말소리 감지 순간 연결 + preRoll 플러시 → 현재 프레임 순서로 전송 (pending 큐로 핸드셰이크 중 오디오 보존)
@@ -123,13 +123,13 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 292 · versionName 1.0.92',
-      vc is not None and int(vc.group(1)) == 292 and vn is not None and vn.group(1) == '1.0.92',
+check('gradle versionCode 293 · versionName 1.0.93',
+      vc is not None and int(vc.group(1)) == 293 and vn is not None and vn.group(1) == '1.0.93',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.92 정확히 9군데 · 1.0.83 잔존 0 · 폴백/상수 284',
-      html.count('1.0.92') == 9 and html.count('1.0.83') == 0
-      and "ver = '1.0.' + '92'" in html and "var V265_VERSION = '1.0.' + '92', V265_VERSION_CODE = 292;" in html,
-      str(html.count('1.0.92')))
+check('1.0.93 정확히 9군데 · 1.0.83 잔존 0 · 폴백/상수 284',
+      html.count('1.0.93') == 9 and html.count('1.0.83') == 0
+      and "ver = '1.0.' + '93'" in html and "var V265_VERSION = '1.0.' + '93', V265_VERSION_CODE = 293;" in html,
+      str(html.count('1.0.93')))
 cards = re.findall(r'⚡ June bee v284 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('⚡ v284 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 지연 연결·과금 0원·프리롤·첫 음절·이어폰 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -137,8 +137,8 @@ check('⚡ v284 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 �
                                       '이어폰', '듀얼 스트림', 'SCO', '켜놓기']),
       str(len(cards)))
 check('🍽️ v285 공지가 각 언어 맨 위 · 그 아래 v284·v283·v282 유지 · v285 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v292 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v292 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v293 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v293 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.count('✨ June bee v282 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 ') < html.find('✨ June bee v283 ') < html.find('✨ June bee v282 '))
