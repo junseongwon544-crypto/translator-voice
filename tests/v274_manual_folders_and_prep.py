@@ -69,20 +69,20 @@ def i18n_row(key):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 305 · versionName 1.0.105', vc is not None and int(vc.group(1)) == 305 and vn is not None and vn.group(1) == '1.0.105')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.105 · 정확히 9군데 · 버전 폴백/상수 275',
-      '<div class="footver">June bee Version 1.0.105</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.105<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.105'[^}]*es:'June bee Version 1\.0\.105'\}", html) is not None
-      and html.count('1.0.105') == 9 and html.count('1.0.73') == 0
-      and "ver = '1.0.' + '105'" in html and "var V265_VERSION = '1.0.' + '105', V265_VERSION_CODE = 305;" in html, str(html.count('1.0.105')))
+check('gradle versionCode 306 · versionName 1.0.106', vc is not None and int(vc.group(1)) == 306 and vn is not None and vn.group(1) == '1.0.106')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.106 · 정확히 9군데 · 버전 폴백/상수 275',
+      '<div class="footver">June bee Version 1.0.106</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
+      and html.count('1.0.106') == 9 and html.count('1.0.73') == 0
+      and "ver = '1.0.' + '106'" in html and "var V265_VERSION = '1.0.' + '106', V265_VERSION_CODE = 306;" in html, str(html.count('1.0.106')))
 cards = re.findall(r'✨ June bee v275 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v275 공지 7개 국어 맨 위 · 비한국어 한글 0건 · 한국어에 설명서/폴더/8단계/출국준비서류/큰 글씨',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['설명서', '폴더', '8단계', '출국준비서류', '큰 글씨'])
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v273 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v305 " % lg) in html for lg in LANGS), str(len(cards)))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v306 " % lg) in html for lg in LANGS), str(len(cards)))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -100,9 +100,11 @@ else:
 print('\n[② 🧰 전체 메뉴 — 🧳 준비·안전 맨 위에 🧳 출국준비서류 추가]')
 tools_blk = cut('  var TOOLS = [', '\n  ];', html)
 prep_entries = re.findall(r"\{ id:'([A-Za-z0-9]+)', ico:'([^']+)', k:'([A-Za-z0-9_]+)', g:'prep' \}", tools_blk)
-check('TOOLS — prep 그룹 맨 위(v281 🛡️ scamHub) 다음에 { id:\'prepDocs\', ico:\'🧳\', k:\'v274PrepDocs\', g:\'prep\' } · 첫 4개 안에 보여 접기 상태에서도 노출',
-      prep_entries and prep_entries[0] == ('scamHub', '🛡️', 'v281HubName') and prep_entries[1] == ('prepDocs', '🧳', 'v274PrepDocs')
-      and prep_entries.index(('prepDocs', '🧳', 'v274PrepDocs')) < 4
+safe_entries = re.findall(r"\{ id:'([A-Za-z0-9]+)', ico:'([^']+)', k:'([A-Za-z0-9_]+)', g:'safe' \}", tools_blk)
+check('TOOLS — v306 prep 그룹 맨 위 { id:\'prepDocs\', ico:\'🧳\', k:\'v274PrepDocs\', g:\'prep\' } · 첫 4개 안에 보여 접기 상태에서도 노출 (🛡️ scamHub 는 v306 안전·스캠 그룹 2번째)',
+      prep_entries and prep_entries[0] == ('prepDocs', '🧳', 'v274PrepDocs')
+      and prep_entries.index(('prepDocs', '🧳', 'v274PrepDocs')) == 0 < 4
+      and safe_entries and safe_entries[0] == ('qrSafe', '📷', 'v306QrName') and safe_entries[1] == ('scamHub', '🛡️', 'v281HubName')
       and "{ id:'prepDocs', ico:'🧳', k:'v274PrepDocs', g:'prep' }," in html
       and "var show = open ? list : list.slice(0, 4);" in html)
 row = i18n_row('v274PrepDocs')
@@ -132,11 +134,11 @@ check('#v271AsstManual — 8개 패널 #v271AsP1~8 순서 · P1 만 .on · data-
       and all(('id="v271AsDot%d"' % n) in asst for n in range(1, 9)))
 order = [
     ('1', '🧭 여행 비서 기본', '🪭 비서 아이콘 꾹 누르기', '꾹 누르고 있으면 다른 기능이 나와요'),
-    ('2', '🧰 전체 메뉴 · 🧳 준비·안전', '🧳 출국 준비 서류', '여권 · 항공권 · 숙소 · 입국 QR · 비자'),
+    ('2', '🧰 전체 메뉴 · 🧳 출발 준비', '🧳 출국 준비 서류', '여권 · 항공권 · 숙소 · 입국 QR · 비자'),
     ('3', '✈️ 공항·출입국', '🪪 입국심사 한꺼번에 보기', '심사관에게 바로 보여'),
     ('4', '✈️ 공항·출입국', '🛫 공항 혼잡도', '대기줄'),
     ('5', '🍽️ 식사·쇼핑', '🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조)', '영수증을 찍으면'),
-    ('6', '🧳 준비·안전', '🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)', '실시간으로 번역'),
+    ('6', '🧳 출발 준비', '🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)', '실시간으로 번역'),
     ('7', '🧳 여행 비서', '📸 여행 일기 · 🗣️ 영어 일기(AI 통화)', '영어 회화'),
     ('8', '🚇 이동·숙소', '🚇 대중교통 · 숙소 막차 · 🚕 택시', '막차 신호등'),
 ]
@@ -149,7 +151,7 @@ for n, par, sub, desc in order:
           ('id="v271AsF%s">%s</span>' % (n, par)) in p and ('id="v271As%sT">%s</b>' % (n, sub)) in p
           and ('id="v271As%sD"' % n) in p and desc in p
           and p.find('id="v271AsF%s"' % n) < p.find('id="v271As%sT"' % n) < p.find('id="v271As%sD"' % n) < p.find('class="v271Stage'))
-check('상위 폴더 라벨은 실제 v234 폴더명과 일치 — F2 포함 🧳 준비·안전 · F3/F4 = ✈️ 공항·출입국 · F5 = 🍽️ 식사·쇼핑 · F6 = 🧳 준비·안전 · F8 = 🚇 이동·숙소',
+check('상위 폴더 라벨은 실제 v234 폴더명과 일치 — F2 포함 🧳 출발 준비 · F3/F4 = ✈️ 공항·출입국 · F5 = 🍽️ 식사·쇼핑 · F6 = 🧳 출발 준비 · F8 = 🚇 이동·숙소',
       i18n_row('v271AsF2')['ko'].find(i18n_row('v234GPrep')['ko']) >= 0
       and i18n_row('v271AsF3')['ko'] == i18n_row('v234GAir')['ko']
       and i18n_row('v271AsF4')['ko'] == i18n_row('v234GAir')['ko']

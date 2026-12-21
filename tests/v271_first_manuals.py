@@ -115,12 +115,12 @@ def func_src(src, name):
 print('[① 버전 · 최상단 v271 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 305 · versionName 1.0.105', vc is not None and int(vc.group(1)) == 305 and vn is not None and vn.group(1) == '1.0.105',
+check('gradle versionCode 306 · versionName 1.0.106', vc is not None and int(vc.group(1)) == 306 and vn is not None and vn.group(1) == '1.0.106',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.105 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.105') == 9 and html.count('1.0.71') == 0
-      and "ver = '1.0.' + '105'" in html and "var V265_VERSION = '1.0.' + '105', V265_VERSION_CODE = 305;" in html,
-      str(html.count('1.0.105')))
+check('1.0.106 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.106') == 9 and html.count('1.0.71') == 0
+      and "ver = '1.0.' + '106'" in html and "var V265_VERSION = '1.0.' + '106', V265_VERSION_CODE = 306;" in html,
+      str(html.count('1.0.106')))
 cards = re.findall(r'✨ June bee v271 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v271 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 첫 실행/사용설명서/한 번만/핸즈프리/API',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -128,7 +128,7 @@ check('v271 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 첫 �
 check('v275 공지가 각 언어 맨 위 · 그 아래 v274·v273·v272·v271 카드 · v275 카드 7개 국어',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v305 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v306 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -207,7 +207,7 @@ check('1/8 꾹 누르기 — 상위 폴더 #v271AsF1 · 하위 기능 #v271As1T 
       and 'class="v271Ring"' in a1 and 'class="v271Ring v271Ring2"' in a1
       and all(('v271Fan%d' % n) in a1 for n in (1, 2, 3, 4, 5)))
 check('2/8 출국 준비 서류 — 상위 폴더 #v271AsF2 · #v271As2T 🧳 출국 준비 서류 · 5칸(#v271Chk1~5 ✓) · 진행 바(#v271Prog) · 연결(#v271Link)',
-      'id="v271AsF2">🧰 전체 메뉴 · 🧳 준비·안전</span>' in a2 and 'id="v271As2T">🧳 출국 준비 서류</b>' in a2
+      'id="v271AsF2">🧰 전체 메뉴 · 🧳 출발 준비</span>' in a2 and 'id="v271As2T">🧳 출국 준비 서류</b>' in a2
       and all(('class="v271Chk v271Chk%d"' % n) in a2 for n in (1, 2, 3, 4, 5)) and a2.count('<i>✓</i>') == 5
       and 'class="v271Prog"' in a2 and 'class="v271Link"' in a2 and '지연/결항 음성 알림 · 공항 혼잡도 · 입국심사 · 환승 · 택시 · 숙소 막차 · 배달 · AI 여행 코스 · 맛집까지 자동으로 이어져요' in a2)
 check('3/8 입국심사 한꺼번에 보기 — 상위 폴더 ✈️ 공항·출입국 · #v271As3T 🪪 입국심사 한꺼번에 보기 · 서류 5장(#v274Doc1~5) · 모아 보기 카드(#v274AllCard) · 심사관(#v274Officer)',
@@ -220,8 +220,8 @@ check('4/8 공항 혼잡도 — 상위 폴더 ✈️ 공항·출입국 · #v271A
 check('5/8 레스토랑 — 상위 폴더 🍽️ 식사·쇼핑 · #v271As5T 🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조) · 메뉴판·담기·영수증·대조',
       'id="v271AsF5">🍽️ 식사·쇼핑</span>' in a5 and 'id="v271As5T">🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조)</b>' in a5
       and 'class="v271OrderMenu"' in a5 and 'class="v271CartPop"' in a5 and 'class="v271Receipt"' in a5 and 'class="v271Compare"' in a5)
-check('6/8 라이브 — 상위 폴더 🧳 준비·안전 · #v271As6T 🎥 라이브 (AI 쇼핑 · 약국 · 도슨트) · LIVE 카메라(#v271Cam) · 자막 바(#v274Subs)',
-      'id="v271AsF6">🧳 준비·안전</span>' in a6 and 'id="v271As6T">🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)</b>' in a6
+check('6/8 라이브 — 상위 폴더 🧳 출발 준비 · #v271As6T 🎥 라이브 (AI 쇼핑 · 약국 · 도슨트) · LIVE 카메라(#v271Cam) · 자막 바(#v274Subs)',
+      'id="v271AsF6">🧳 출발 준비</span>' in a6 and 'id="v271As6T">🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)</b>' in a6
       and 'class="v271Cam"' in a6 and '>LIVE</b>' in a6 and '🛍️' in a6 and '💊' in a6 and '🏛️' in a6 and 'class="v274Subs"' in a6)
 check('7/8 여행·영어 일기 — 상위 폴더 🧳 여행 비서 · #v271As7T 📸 여행 일기 · 🗣️ 영어 일기(AI 통화) · 사진(#v274Photo) · 일기(#v274Book ✍️) · 통화(#v274Call)',
       'id="v271AsF7">🧳 여행 비서</span>' in a7 and 'id="v271As7T">📸 여행 일기 · 🗣️ 영어 일기(AI 통화)</b>' in a7
@@ -349,7 +349,7 @@ check('비서 8스텝 문구 — 1 꾹 누르기 · 2 출국 준비 서류 · 3 
       and "v271As4T:{ko:'🛫 공항 혼잡도'" in vt and "v271As5T:{ko:'🍽️ 레스토랑 (메뉴판 주문 · 영수증 대조)'" in vt
       and "v271As6T:{ko:'🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)'" in vt and "v271As7T:{ko:'📸 여행 일기 · 🗣️ 영어 일기(AI 통화)'" in vt
       and "v271As8T:{ko:'🚇 대중교통 · 숙소 막차 · 🚕 택시'" in vt
-      and "v271AsF2:{ko:'🧰 전체 메뉴 · 🧳 준비·안전'" in vt and "v271AsF3:{ko:'✈️ 공항·출입국'" in vt
+      and "v271AsF2:{ko:'🧰 전체 메뉴 · 🧳 출발 준비'" in vt and "v271AsF3:{ko:'✈️ 공항·출입국'" in vt
       and "v271AsF5:{ko:'🍽️ 식사·쇼핑'" in vt and "v271AsF8:{ko:'🚇 이동·숙소'" in vt
       and 'Long-press an assistant icon' in vt and 'Departure documents' in vt)
 

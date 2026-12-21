@@ -285,6 +285,8 @@ class MainActivity : Activity() {
     /* v286 ✨ AI 튜터 음성인식 — DeepgramSpeech 를 튜터용 1.4초 말 끝 대기로 쓰는 중인지 */
     @Volatile private var tutorListenActive = false
     @Volatile private var tutorSilenceMs = 1400
+    /* v306 🎤 AI 튜터 기본 음성인식 — 무료·본인 키 사용자는 폰 내장 SpeechRecognizer 우선 (Deepgram 비용 방어) */
+    @Volatile private var tutorBasicActive = false
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
@@ -1288,46 +1290,60 @@ class MainActivity : Activity() {
                 pendingGeoOrigin = null
             }
 
-            /** 📷 카메라 번역 · 🖼️ 사진 버튼(<input type="file">)이 실제로 열리도록. */
+            /** 📷 카메라 번역 · 🖼️ 사진 버튼(<input type="file">)이 실제로 열리도록.
+             *  v306: 메뉴주문 📷/🖼️ · 영수증 · 앨범 번역 등 모든 파일 버튼 공통 경로를 try/catch 로 감싸고,
+             *  예외가 나도 filePathCallback 을 반드시 onReceiveValue(null) 로 비워 WebView 가 이후
+             *  onShowFileChooser 를 영구 무시하지 않게 한다. (v306: 다중 선택은 startPhotoPicker(multiple) 로 전달) */
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
                 params: FileChooserParams?
             ): Boolean {
-                finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
-                if (callback == null) return false
-                filePathCallback = callback
-                val accepts = params?.acceptTypes?.joinToString(",") ?: ""
-                jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true) +
-                        " accept=" + accepts)
-                // v226 🎵 내 음악 플레이어 — <input type="file" accept="audio…" multiple> (audio MIME 전체)
-                //   예전에는 무조건 사진 선택기(image/*)만 열어서 음악 파일을 고를 수 없었다
-                if (accepts.contains("audio", ignoreCase = true)) {
-                    jbTrace("음악 선택기 열기")
-                    return startAudioPicker(multiple = true)
-                }
-                if (params?.isCaptureEnabled != true) {
-                    jbTrace("앨범(문서 선택기) 열기")
-                    return startPhotoPicker()
-                }
-                // v140: 카메라 권한이 없으면 카메라 앱을 부르기 전에 먼저 물어본다.
-                //   예전에는 권한 확인 없이 startCameraCapture() 를 불러 SecurityException 으로 앱이 꺼졌다.
-                //   권한을 묻는 동안에도 WebView 는 우리 답을 기다리므로 여기서는 반드시 true 로 답하고
-                //   (finishFileChooser(null) 을 부르면 콜백이 사라져 사진첩이 멈춘다), 답이 오면
-                //   onRequestPermissionsResult(REQ_CAMERA_PICK) 에서 카메라를 이어서 연다.
-                if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                    pendingCameraChooser = true
-                    try {
-                        requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA_PICK)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "카메라 권한 요청 실패: ${e.message}")
-                        pendingCameraChooser = false
-                        startCameraCapture()        // 물어보지도 못했으면 그대로 열어 본다 (안 되면 앨범으로)
+                return try {
+                    finishFileChooser(null)     // 이전 요청이 남아 있으면 먼저 비운다
+                    if (callback == null) return false
+                    filePathCallback = callback
+                    val accepts = params?.acceptTypes?.joinToString(",") ?: ""
+                    jbTrace("파일선택 요청 capture=" + (params?.isCaptureEnabled == true) +
+                            " accept=" + accepts + " mode=" + (params?.mode ?: -1))
+                    // v226 🎵 내 음악 플레이어 — <input type="file" accept="audio…" multiple> (audio MIME 전체)
+                    //   예전에는 무조건 사진 선택기(image/*)만 열어서 음악 파일을 고를 수 없었다
+                    if (accepts.contains("audio", ignoreCase = true)) {
+                        jbTrace("음악 선택기 열기")
+                        if (startAudioPicker(multiple = true)) return true
+                        finishFileChooser(null)
+                        return false
                     }
-                    return true
+                    if (params?.isCaptureEnabled != true) {
+                        val v306multi = params?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+                        jbTrace("앨범(문서 선택기) 열기 multiple=" + v306multi)
+                        val ok = try { startPhotoPicker(v306multi) } catch (e: Throwable) { Log.w(TAG, "사진 선택기 실패: ${e.message}"); false }
+                        if (!ok) finishFileChooser(null)
+                        return ok
+                    }
+                    // v140: 카메라 권한이 없으면 카메라 앱을 부르기 전에 먼저 물어본다.
+                    //   예전에는 권한 확인 없이 startCameraCapture() 를 불러 SecurityException 으로 앱이 꺼졌다.
+                    //   권한을 묻는 동안에도 WebView 는 우리 답을 기다리므로 여기서는 반드시 true 로 답하고
+                    //   (finishFileChooser(null) 을 부르면 콜백이 사라져 사진첩이 멈춘다), 답이 오면
+                    //   onRequestPermissionsResult(REQ_CAMERA_PICK) 에서 카메라를 이어서 연다.
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        pendingCameraChooser = true
+                        try {
+                            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA_PICK)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "카메라 권한 요청 실패: ${e.message}")
+                            pendingCameraChooser = false
+                            if (!startCameraCapture()) { finishFileChooser(null); return false }   // 물어보지 못하면 그대로 열어 본다
+                        }
+                        return true
+                    }
+                    if (!startCameraCapture()) { finishFileChooser(null); return false }
+                    true                             // 이미 콜백을 넘겨받았으므로 WebView 에 false 를 주지 않는다
+                } catch (t: Throwable) {
+                    Log.w(TAG, "v306 onShowFileChooser 오류 → 콜백 비움: ${t.message}")
+                    try { finishFileChooser(null) } catch (t2: Throwable) { }
+                    false
                 }
-                startCameraCapture()
-                return true                     // 이미 콜백을 넘겨받았으므로 WebView 에 false 를 주지 않는다
             }
         }
 
@@ -2238,6 +2254,11 @@ class MainActivity : Activity() {
 
     /** 사용자가 고르거나 찍은 사진을 페이지로 넘긴다. 넘길 게 없으면 null. */
     private fun finishFileChooser(uris: Array<Uri>?) {
+        // v306: WebView 의 filePathCallback 은 반드시 메인 스레드에서 답해야 한다 — 다른 스레드면 메인으로 넘긴다
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            ui.post { finishFileChooser(uris) }
+            return
+        }
         val cb = filePathCallback
         filePathCallback = null
         jbTrace("finishFileChooser " + (uris?.size ?: 0) + "개" + (if (cb == null) " (콜백없음)" else ""))
@@ -2325,11 +2346,34 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    /** 🖼️ 사진 올리기 · 앨범 — 저장소 권한 없이도 열리는 시스템 문서 선택기 */
-    private fun startPhotoPicker(): Boolean {
+    /**
+     * 🖼️ 사진 올리기 · 앨범 — 저장소 권한 없이도 열리는 시스템 선택기
+     * v306: `사진 여러 장 올리기`(<input type="file" multiple>) 다중 선택 —
+     *   · Android 13(API 33)+ : Photo Picker (MediaStore.ACTION_PICK_IMAGES + EXTRA_PICK_IMAGES_MAX)
+     *   · 하위 버전 : ACTION_OPEN_DOCUMENT + Intent.EXTRA_ALLOW_MULTIPLE
+     *   결과는 onActivityResult(REQ_PICK_FILE) 에서 clipData 를 펼쳐 고른 사진을 모두 넘긴다.
+     */
+    private fun startPhotoPicker(multiple: Boolean = false): Boolean {
+        if (multiple && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            try {
+                val pick = Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit())
+                }
+                startActivityForResult(pick, REQ_PICK_FILE)
+                Log.i(TAG, "v306 Photo Picker 다중 선택 열기 (ACTION_PICK_IMAGES)")
+                return true
+            } catch (e: Exception) {
+                Log.w(TAG, "v306 Photo Picker 열기 실패 → 문서 선택기로: ${e.message}")
+            }
+        }
+        return startPhotoPickerLegacy(multiple)
+    }
+
+    private fun startPhotoPickerLegacy(multiple: Boolean): Boolean {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "image/*"
+            if (multiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }
         return try {
             startActivityForResult(Intent.createChooser(pick, "사진 선택"), REQ_PICK_FILE)
@@ -3903,6 +3947,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun hasDeepgramKey(): Boolean = activeDeepgramKey().isNotBlank()
 
+        /** v306: 사용자가 직접 넣은 Deepgram 키가 있는지 — AI 튜터는 이 키가 있을 때만 정밀 음성인식(Deepgram)을 쓴다
+         *   (무료·본인 Gemini 키 사용자는 폰 내장 SpeechRecognizer 우선 — Deepgram 비용 방어) */
+        @JavascriptInterface
+        fun hasOwnDeepgramKey(): Boolean = try {
+            (aiPrefs.getString(KEY_DEEPGRAM_KEY, "") ?: "").isNotBlank()
+        } catch (e: Exception) {
+            false
+        }
+
         /**
          * v135: 자동 대화 모드(dialogOn) · AI 음성 대화(aiVoiceActive)처럼 턴을 이어서 듣는 중에는
          * 이어폰 마이크(SCO)를 턴 사이에 끊지 말고 유지한다. 수동 모드로 돌아오면 페이지가 false 로 알려 주고,
@@ -4778,6 +4831,17 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isTutorListen(): Boolean = tutorListenActive
+
+        /** v306 🎤 AI 튜터 기본 음성인식 — true 면 Deepgram(유료) 우선 경로를 건너뛰고 폰 내장 SpeechRecognizer 로 듣는다 */
+        @JavascriptInterface
+        fun setTutorBasic(on: Boolean): Boolean {
+            tutorBasicActive = on
+            Log.i(TAG, "v306 AI 튜터 기본 음성인식 on=$on")
+            return true
+        }
+
+        @JavascriptInterface
+        fun isTutorBasic(): Boolean = tutorBasicActive
 
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
@@ -6412,7 +6476,7 @@ class MainActivity : Activity() {
         //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
         //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
         //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
-        if ((deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return
         }

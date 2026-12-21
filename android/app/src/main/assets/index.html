@@ -6860,7 +6860,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       <div class="v271StepPanel" id="v271AsP2" data-v271-step="2">
         <div class="v271Cap v274Cap">
-          <span class="v274Par" id="v271AsF2">🧰 전체 메뉴 · 🧳 준비·안전</span>
+          <span class="v274Par" id="v271AsF2">🧰 전체 메뉴 · 🧳 출발 준비</span>
           <b id="v271As2T">🧳 출국 준비 서류</b>
           <p id="v271As2D">여권 · 항공권 · 숙소 · 입국 QR · 비자 5가지를 차례로 등록해요 — 서류를 미리 다 채워 놓으면 지연/결항 음성 알림 · 공항 혼잡도 · 입국심사 · 환승 · 택시 · 숙소 막차 · 배달 · AI 여행 코스 · 맛집까지 자동으로 이어져요</p>
         </div>
@@ -6920,7 +6920,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       <div class="v271StepPanel" id="v271AsP6" data-v271-step="6">
         <div class="v271Cap v274Cap">
-          <span class="v274Par" id="v271AsF6">🧳 준비·안전</span>
+          <span class="v274Par" id="v271AsF6">🧳 출발 준비</span>
           <b id="v271As6T">🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)</b>
           <p id="v271As6D">카메라를 켜고 비추면 AI가 쇼핑 · 약국 · 도슨트를 실시간으로 번역해 줘요</p>
         </div>
@@ -7310,7 +7310,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.105</div>
+    <div class="footver">June bee Version 1.0.106</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8492,7 +8492,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.105</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.106</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -21103,7 +21103,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '105';
+    if(!ver) ver = '1.0.' + '106';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -56278,14 +56278,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }catch(eW249){}
 
 
-  /* ==== v229 🛵 현지 배달 앱 · 📦 현지 택배·퀵 · 🛋️ 공항 라운지 · 🗺️ AI 여행 코스 ====
-     · 🛵 배달(rest 부채꼴 · delivery) — 나라별 인기 배달 앱 (앱 열기 · Play 스토어 · 오늘의 숙소 주소 원탭 복사), 기본 나라는 GPS 현재 국가
-     · 📦 택배·퀵(prep 부채꼴 · parcel) — GPS 현재 국가의 현지 택배·퀵 앱 (앱 열기 · Play 스토어 · 배송조회/예약 웹)
-     · 🛋️ 공항 라운지(air 부채꼴 · lounge) — 무료 라운지 카드 꿀팁 · 출발 2~3일 전 더 라운지 앱 등록 확인 · 반값 이용권 대안
-     · 🗺️ AI 여행 코스(prep 부채꼴 · course) — 일정·스타일 칩 → 완성 멘트 자동 입력 · callAiProvider 로 구글 지도 동선 일정
-       (매일 🌅 오전 · 🍜 점심 맛집(2~3곳 선택) · ☀️ 오후 · 🍽️ 저녁 맛집(2~3곳 선택) · 🌙 밤) · 장소별 🚕 택시(목적지 자동 복사+택시 열기) · 🚇 대중교통 · 🗺️ 지도
-       · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
-     tests/v229_v229_features.py 가 이 블록을 그대로 실행해 검사한다. */
+  /* ==== v229 🛵 현지 배달 앱 · 📦 현지 택배·퀵 · 🛋️ 공항 라운지 · 🗺️ AI 여행 코스 ==== (tests/v229_v229_features.py 가 이 블록을 검사) */
   var V229_EU_CC = { GB:1, UK:1, FR:1, DE:1, IT:1, ES:1, NL:1, BE:1, AT:1, CH:1, SE:1, NO:1, DK:1, FI:1, PL:1, CZ:1, HU:1, PT:1, IE:1, GR:1, RO:1, HR:1, SK:1, BG:1, LT:1, LV:1, EE:1, IS:1, LU:1, MT:1, CY:1, SI:1 };
   var V229_CC_FLAGS = { KR:'🇰🇷', JP:'🇯🇵', TH:'🇹🇭', VN:'🇻🇳', TW:'🇹🇼', US:'🇺🇸', EU:'🇪🇺', SG:'🇸🇬', HK:'🇭🇰', MY:'🇲🇾', PH:'🇵🇭', ID:'🇮🇩', CN:'🇨🇳', AU:'🇦🇺' };
   function v229CcName(cc){
@@ -59782,7 +59775,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '105', V265_VERSION_CODE = 305;
+  var V265_VERSION = '1.0.' + '106', V265_VERSION_CODE = 306;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -60904,19 +60897,19 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
     el.innerHTML = '<span class="en"></span>' + (ko ? '<span class="ko"></span>' : '');
     var enEl = el.querySelector ? el.querySelector('.en') : null;
-    if(enEl) enEl.textContent = en; else el.textContent = en;
-    if(ko){ var koEl = el.querySelector ? el.querySelector('.ko') : null; if(koEl) koEl.textContent = ko; }
+    if(enEl) enEl.textContent = v306U(en); else el.textContent = v306U(en);
+    if(ko){ var koEl = el.querySelector ? el.querySelector('.ko') : null; if(koEl) koEl.textContent = v306U(ko); }
     /* v283: 모국어 설명 — 💡 원어민 표현·상황 코칭 · 🗣️ 발음 교정 */
     if(!partial && coach && (coach.tip || coach.pron) && el.appendChild){
       var ch = document.createElement('span'); ch.className = 'v283coach';
       if(coach.tip){
         var b1 = document.createElement('b'); b1.textContent = '💡'; try{ b1.title = v215T('v283TutorCoachTip'); }catch(e1){}
-        var t1 = document.createElement('span'); t1.textContent = String(coach.tip);
+        var t1 = document.createElement('span'); t1.textContent = v306U(String(coach.tip));
         ch.appendChild(b1); ch.appendChild(t1);
       }
       if(coach.pron){
         var b2 = document.createElement('b'); b2.className = 'v283pron'; b2.textContent = '🗣️'; try{ b2.title = v215T('v283TutorCoachPron'); }catch(e2){}
-        var t2 = document.createElement('span'); t2.className = 'v283pron'; t2.textContent = String(coach.pron);
+        var t2 = document.createElement('span'); t2.className = 'v283pron'; t2.textContent = v306U(String(coach.pron));
         ch.appendChild(b2); ch.appendChild(t2);
       }
       el.appendChild(ch);
@@ -60926,7 +60919,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ box.scrollTop = box.scrollHeight; }catch(e){}
     return el;
   }
+  /* v306: AI 튜터 응답·프롬프트·화면에 \uXXXX 유니코드 이스케이프가 그대로 보이지 않게 디코딩 */
+  function v306U(s){s=String(s==null?'':s);for(var i=0;i<3&&s.indexOf('\\u')>=0;i++){var n=s.replace(/\\u([0-9a-fA-F]{4})/g,function(m,h){return String.fromCharCode(parseInt(h,16));});if(n===s)break;s=n;}return s;}
   function v265CallParseEnKo(raw){
+    function v306U(s){ if(typeof window !== 'undefined' && window && typeof window.v306Unesc === 'function') return window.v306Unesc(s); s = String(s == null ? '' : s); return s.replace(/\\u([0-9a-fA-F]{4})/g, function(m, h){ return String.fromCharCode(parseInt(h, 16)); }); }   /* v306: 단독 실행(테스트)에서도 \uXXXX 디코드 */
     /* v280: Gemini 응답이 ```json 코드펜스로 감싸지거나 maxOutputTokens 부족으로 중간에 잘려도
        껍데기(```json · { · "en":)가 말풍선에 그대로 보이지 않게 정리한다
        v283: AI 튜터는 {say,tr,tip,pron} / 옛 형식 {en,ko} 둘 다 받는다 */
@@ -60937,8 +60933,8 @@ try{ v206ApplyLang(); }catch(e206L){}
       var tip = o.tip || o.coach || o.native || '';
       var pron = o.pron || o.pronunciation || o.pronTip || '';
       if(o.pronunciation && typeof o.pronunciation === 'string') pron = o.pronunciation;
-      return { en:String(en == null ? '' : en).trim(), ko:String(ko == null ? '' : ko).trim(),
-               tip:String(tip == null ? '' : tip).trim(), pron:String(pron == null ? '' : pron).trim() };
+      return { en:v306U(en).trim(), ko:v306U(ko).trim(),
+               tip:v306U(tip).trim(), pron:v306U(pron).trim() };
     }
     var s = String(raw == null ? '' : raw).replace(/\r/g, '').trim();
     if(!s) return { en:'', ko:'', tip:'', pron:'' };
@@ -60956,7 +60952,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(o2 && typeof o2 === 'object'){ var r2 = outOf(o2); if(r2.en) return r2; }
     }catch(e2){}
     /* 잘린 JSON — "en" 또는 "say" 값만이라도 정규식으로 건져 낸다 (ko/tr/tip/pron 도 있으면 함께) */
-    function unf(v){ return String(v || '').replace(/\\"/g, '"').replace(/\\n/g, ' ').replace(/\\\\/g, '\\').replace(/["\s]+$/g, '').trim(); }
+    function unf(v){ return v306U(String(v || '')).replace(/\\"/g, '"').replace(/\\n/g, ' ').replace(/\\\\/g, '\\').replace(/["\s]+$/g, '').trim(); }
     function pick(k){ var m = stripped.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)', 'i')); return m && m[1] ? unf(m[1]) : ''; }
     var en3 = pick('en') || pick('say') || pick('reply') || pick('text');
     if(en3) return { en:en3, ko:(pick('ko') || pick('tr')), tip:pick('tip'), pron:(pick('pron') || pick('pronunciation')) };
@@ -60970,7 +60966,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(!t || /^[\{\}\[\]":,\s`]+$/.test(t)) return { en:'', ko:'', tip:'', pron:'' };
     if(/^"?(?:en|ko|say|tr|awkward|pronunciation|reply)"?\s*:/i.test(t)) return { en:'', ko:'', tip:'', pron:'' };
     if(/^```/.test(t)) return { en:'', ko:'', tip:'', pron:'' };
-    return { en: t.slice(0, 300), ko:'', tip:'', pron:'' };
+    return { en: v306U(t.slice(0, 300)), ko:'', tip:'', pron:'' };
   }
   function v265CallStartPrompt(){
     var T = v283TutorName(), N = v283NativeName();
@@ -60991,14 +60987,14 @@ try{ v206ApplyLang(); }catch(e206L){}
       + '- tr: translation of say in ' + N + '.\n'
       + '- tip: friendly coaching in ' + N + ' — introduce a native expression or nuance that fits the situation and explain why.\n'
       + '- pron: pronunciation correction tip in ' + N + ' for 1-2 words in say that ' + N + ' speakers find hard (stress, linking, ending sounds).\n'
-      + 'Recent conversation:\n' + hist.join('\n') + '\nLearner just said (' + N + '): "' + String(userLine || '') + '"\n'
+      + 'Recent conversation:\n' + hist.join('\n') + '\nLearner just said (' + N + '): "' + v306U(String(userLine || '')) + '"\n'
       + 'Reply with ONLY one JSON object: {"say":"' + T + ' reply","tr":"translation in ' + N + '","tip":"native expression and coaching in ' + N + '","pron":"pronunciation tip in ' + N + '"}';
   }
   function v265CallFinishPrompt(){
     var T = v283TutorName(), N = v283NativeName();
     var arr = v265Call.userLines.slice(0, 20);
     return 'You are a friendly ' + T + ' speaking coach. A ' + N + '-speaking learner just finished a 5-minute ' + T + ' practice call. These are the things the learner said (in ' + N + ' or ' + T + '):\n'
-      + arr.map(function(s, i){ return (i + 1) + '. ' + s; }).join('\n') + '\n'
+      + arr.map(function(s, i){ return (i + 1) + '. ' + v306U(s); }).join('\n') + '\n'
       + 'Give friendly feedback in ' + N + ' (for example Korean when the learner UI language is Korean). Return ONLY one JSON object: '
       + '{"native":[{"intent":"what the learner meant","say":"natural ' + T + ' expression native speakers often use here","note":"short explanation in ' + N + '"}],'
       + '"awkward":[{"you":"learner phrase","better":"natural ' + T + '","why":"short explanation in ' + N + '"}],'
@@ -61018,6 +61014,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v265CallStopRecog(){
     /* v286: 듣기 턴이 끝나면 DeepgramSpeech 튜터 모드(1.4초 말 끝 대기)를 끈다 */
     try{ if(typeof AND !== 'undefined' && AND && typeof AND.setTutorListen === 'function') AND.setTutorListen(false, 0); }catch(eT){}
+    try{ if(typeof AND !== 'undefined' && AND && typeof AND.setTutorBasic === 'function') AND.setTutorBasic(false); }catch(eTb){}
     try{ if(v265Call.recog){ var r = v265Call.recog; v265Call.recog = null; try{ r.onresult = null; r.onerror = null; r.onend = null; r.abort(); }catch(e0){} } }catch(e){}
   }
   function v265CallStopSpeak(){
@@ -61094,6 +61091,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{
       if(typeof AND === 'undefined' || !AND) return false;
       if(typeof AND.startListening !== 'function') return false;
+      if(!(typeof AND.hasOwnDeepgramKey === 'function' && AND.hasOwnDeepgramKey())) return false;   /* v306: 무료·본인 키는 폰 내장 SpeechRecognizer 우선 */
       if(!(typeof AND.hasDeepgramKey === 'function' && AND.hasDeepgramKey())) return false;
       if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return false;
       return true;
@@ -61131,6 +61129,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     /* v286: 앱에서는 DeepgramSpeech(v284 지연 연결·무음 대기 과금 0원) 로 듣는다 — 키/네트워크 불가 시 기존 SpeechRecognizer 로 폴백 */
     var v286Native = v286TutorNativeReady();
+    try{ if(typeof AND !== 'undefined' && AND && typeof AND.setTutorBasic === 'function') AND.setTutorBasic(!v286Native); }catch(eN2){}
     if(v286Native){
       try{ if(typeof AND.setTutorListen === 'function') AND.setTutorListen(true, V286_TUTOR_SILENCE_MS); }catch(eN0){}
       try{ if(typeof AND.setSilenceMs === 'function') AND.setSilenceMs(V286_TUTOR_SILENCE_MS); }catch(eN1){}
@@ -61275,15 +61274,15 @@ try{ v206ApplyLang(); }catch(e206L){}
       var pr = Array.isArray(o.pronunciation) ? o.pronunciation : [];
       var h = '<div class="v265crSec"><b>' + v215Esc(v215T('v283TutorSecNative')) + '</b>';
       if(nat.length){
-        h += '<ul>' + nat.map(function(n){ return '<li>' + v215Esc(String(n.intent || '')) + ' → <b>' + v215Esc(String(n.say || '')) + '</b>' + (n.note ? '<small>' + v215Esc(String(n.note)) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+        h += '<ul>' + nat.map(function(n){ return '<li>' + v215Esc(v306U(String(n.intent || ''))) + ' → <b>' + v215Esc(v306U(String(n.say || ''))) + '</b>' + (n.note ? '<small>' + v215Esc(v306U(String(n.note))) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
       }else h += '<ul><li>' + v215Esc(v215T('v283TutorNativeNone')) + '</li></ul>';
       h += '</div><div class="v265crSec"><b>' + v215Esc(v215T('v265CallSecAwkward')) + '</b>';
       if(awk.length){
-        h += '<ul>' + awk.map(function(a){ return '<li>' + v215Esc(String(a.you || '')) + ' → <b>' + v215Esc(String(a.better || '')) + '</b>' + (a.why ? '<small>' + v215Esc(String(a.why)) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+        h += '<ul>' + awk.map(function(a){ return '<li>' + v215Esc(v306U(String(a.you || ''))) + ' → <b>' + v215Esc(v306U(String(a.better || ''))) + '</b>' + (a.why ? '<small>' + v215Esc(v306U(String(a.why))) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
       }else h += '<ul><li>' + v215Esc(v215T('v265CallAwkNone')) + '</li></ul>';
       h += '</div><div class="v265crSec"><b>' + v215Esc(v215T('v265CallSecPron')) + '</b>';
       if(pr.length){
-        h += '<ul>' + pr.map(function(p){ return '<li>' + v215Esc(String(p.word || '')) + (p.tip ? '<small>' + v215Esc(String(p.tip)) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+        h += '<ul>' + pr.map(function(p){ return '<li>' + v215Esc(v306U(String(p.word || ''))) + (p.tip ? '<small>' + v215Esc(v306U(String(p.tip))) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
       }else h += '<ul><li>' + v215Esc(v215T('v265CallPronNone')) + '</li></ul>';
       h += '</div>';
       var corr = $('v265CallCorrSec'); if(corr && corr.parentNode){ corr.parentNode.removeChild(corr); }
@@ -63885,7 +63884,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       vi:'Nhấn giữ sẽ hiện tính năng khác — giữ biểu tượng trợ lý để xòe menu hình quạt',
       es:'Mantén pulsado y aparecen más funciones — mantén un icono del asistente para abrir el menú en abanico'},
     /* 2/8 — 🧰 전체 메뉴 · 🧳 준비·안전 · 출국 준비 서류 */
-    v271AsF2:{ko:'🧰 전체 메뉴 · 🧳 준비·안전', en:'🧰 All tools · 🧳 Prep·safety', ja:'🧰 すべてのツール · 🧳 準備・安全', zh:'🧰 全部工具 · 🧳 准备·安全', th:'🧰 เครื่องมือทั้งหมด · 🧳 เตรียมตัว·ความปลอดภัย', vi:'🧰 Tất cả công cụ · 🧳 Chuẩn bị·an toàn', es:'🧰 Todas las herramientas · 🧳 Preparar·seguridad'},
+    v271AsF2:{ko:'🧰 전체 메뉴 · 🧳 출발 준비', en:'🧰 All tools · 🧳 Prep·safety', ja:'🧰 すべてのツール · 🧳 準備・安全', zh:'🧰 全部工具 · 🧳 准备·安全', th:'🧰 เครื่องมือทั้งหมด · 🧳 เตรียมตัว·ความปลอดภัย', vi:'🧰 Tất cả công cụ · 🧳 Chuẩn bị·an toàn', es:'🧰 Todas las herramientas · 🧳 Preparar·seguridad'},
     v271As2T:{ko:'🧳 출국 준비 서류', en:'🧳 Departure documents', ja:'🧳 出国準備書類', zh:'🧳 出境准备文件', th:'🧳 เอกสารเตรียมออกเดินทาง', vi:'🧳 Giấy tờ chuẩn bị xuất cảnh', es:'🧳 Documentos para la salida'},
     v271As2D:{ko:'여권 · 항공권 · 숙소 · 입국 QR · 비자 5가지를 차례로 등록해요 — 서류를 미리 다 채워 놓으면 지연/결항 음성 알림 · 공항 혼잡도 · 입국심사 · 환승 · 택시 · 숙소 막차 · 배달 · AI 여행 코스 · 맛집까지 자동으로 이어져요',
       en:'Register passport · flight · hotel · arrival QR · visa one by one — fill the documents in advance and delay/cancellation voice alerts, airport congestion, immigration, transit, taxi, last train to your hotel, delivery, AI trip course and food reviews all follow automatically',
@@ -63925,7 +63924,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       vi:'Chụp thực đơn để thêm và gọi, rồi chụp hóa đơn để đối chiếu tổng gọi và tìm khoản tính thừa',
       es:'Haz foto al menú para añadir y pedir, y al recibo para compararlo con tu pedido y detectar cobros de más'},
     /* 6/8 — 🧳 준비·안전 · 라이브 */
-    v271AsF6:{ko:'🧳 준비·안전', en:'🧳 Prep·safety', ja:'🧳 準備・安全', zh:'🧳 准备·安全', th:'🧳 เตรียมตัว·ความปลอดภัย', vi:'🧳 Chuẩn bị·an toàn', es:'🧳 Preparar·seguridad'},
+    v271AsF6:{ko:'🧳 출발 준비', en:'🧳 Prep·safety', ja:'🧳 準備・安全', zh:'🧳 准备·安全', th:'🧳 เตรียมตัว·ความปลอดภัย', vi:'🧳 Chuẩn bị·an toàn', es:'🧳 Preparar·seguridad'},
     v271As6T:{ko:'🎥 라이브 (AI 쇼핑 · 약국 · 도슨트)', en:'🎥 Live (AI shopping · pharmacy · docent)', ja:'🎥 ライブ（AIショッピング・薬局・ドーセント）', zh:'🎥 实时（AI购物·药店·讲解）', th:'🎥 ไลฟ์ (ช้อปปิ้ง AI · ร้านยา · ไกด์นำเที่ยว)', vi:'🎥 Trực tiếp (mua sắm AI · nhà thuốc · thuyết minh)', es:'🎥 En vivo (compras IA · farmacia · guía)'},
     v271As6D:{ko:'카메라를 켜고 비추면 AI가 쇼핑 · 약국 · 도슨트를 실시간으로 번역해 줘요',
       en:'Turn on the camera and point — AI translates shopping, pharmacy and docent views live',

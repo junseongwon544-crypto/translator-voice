@@ -113,13 +113,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 305', vc is not None and int(vc.group(1)) == 305, vc.group(1) if vc else '')
-check('gradle versionName 1.0.105', vn is not None and vn.group(1) == '1.0.105', vn.group(1) if vn else '')
-check('푸터 1.0.105', '<div class="footver">June bee Version 1.0.105</div>' in html)
-check('여행비서 버전 표기 1.0.105', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.105<', html) is not None)
-check('appVersion 7개 국어 = 1.0.105 · 1.0.105 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.105'[^}]*es:'June bee Version 1\.0\.105'\}", html) is not None
-      and html.count('1.0.105') == 9, str(html.count('1.0.105')))
+check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
+check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
+check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
+check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
+check('appVersion 7개 국어 = 1.0.106 · 1.0.106 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
+      and html.count('1.0.106') == 9, str(html.count('1.0.106')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -151,17 +151,19 @@ check('맨 아래 줄 #bottomToolsBar — 📷 카메라 · ✏️ 낙서장 · 
       all(x in html for x in ['id="camHandle"', 'id="padHandle"', 'id="recHandle"', 'id="v234DrawerBtn"'])
       and html.find('id="recHandle"') < html.find('id="v234DrawerBtn"')
       and 'class="protrialbar v234moved"' in html and 'class="v228probtn v234moved"' in html)
-check('서랍 도구 목록 — 4개 그룹(공항·출입국 / 식사·쇼핑 / 이동·숙소 / 준비·안전) · 40개 이상 도구',
-      all(x in html for x in ["g:'air'", "g:'food'", "g:'move'", "g:'prep'", "v234GAir:{ko:'✈️ 공항·출입국'",
-                                "v234GFood:{ko:'🍽️ 식사·쇼핑'", "v234GMove:{ko:'🚇 이동·숙소'", "v234GPrep:{ko:'🧳 준비·안전'"])
-      and html.count("{ id:'") >= 40 and len(re.findall(r"\{ id:'[A-Za-z0-9]+', ico:'", html)) >= 40)
-tools = re.findall(r"\{ id:'([A-Za-z0-9]+)', ico:'([^']+)', k:'([A-Za-z0-9_]+)', g:'(air|food|move|prep)' \}", html)
+check('서랍 도구 목록 — v306 7개 그룹(안전·스캠 / 공항·출입국 / 출발 준비 / 식사·쇼핑 / 이동·숙소 / 날씨·가이드 / 환율·번역 도구) · 49개 도구',
+      all(x in html for x in ["g:'safe'", "g:'air'", "g:'food'", "g:'move'", "g:'prep'", "g:'weather'", "g:'fx'",
+                                "v234GSafe:{ko:'🛡️ 안전·스캠'", "v234GAir:{ko:'✈️ 공항·출입국'",
+                                "v234GFood:{ko:'🍽️ 식사·쇼핑'", "v234GMove:{ko:'🚇 이동·숙소'", "v234GPrep:{ko:'🧳 출발 준비'",
+                                "v234GWeather:{ko:'🌤️ 날씨·가이드'", "v234GFx:{ko:'💱 환율·번역 도구'", "v306QrName:{ko:'QR 안전 스캔'"])
+      and html.count("{ id:'") >= 49 and len(re.findall(r"\{ id:'[A-Za-z0-9]+', ico:'", html)) >= 49)
+tools = re.findall(r"\{ id:'([A-Za-z0-9]+)', ico:'([^']+)', k:'([A-Za-z0-9_]+)', g:'(safe|air|prep|food|move|weather|fx)' \}", html)
 ids = [t[0] for t in tools]
 check('서랍 도구 — air/food/move/prep 그룹에 골고루 · 필수 도구(택시·환율·비자·SOS·흡연실·공항 혼잡도·위젯·공지·설명서) 포함',
       len(tools) >= 40 and all(i in ids for i in ['airport', 'transfer', 'smoke', 'lounge', 'immStrict', 'visa', 'delivery', 'michelin', 'aiShop',
                                                   'webTr', 'taxi', 'lastTrain', 'hotelTop5', 'course', 'fx', 'pack', 'pharmNum', 'atm', 'plug',
                                                   'wxClothes', 'ytStudy', 'vault', 'sos', 'live', 'cam', 'album', 'offline', 'map'])
-      and all(len([t for t in tools if t[3] == g]) >= 5 for g in ['air', 'food', 'move', 'prep']), str(len(tools)))
+      and len(tools) == 49 and all(len([t for t in tools if t[3] == g]) >= 5 for g in ['safe', 'air', 'prep', 'food', 'move', 'weather', 'fx']), str(len(tools)))
 keys234 = ['q_drawer', 'q_airport', 'q_docent', 'v234Title', 'v234SearchPh', 'v234Fav', 'v234FavEdit', 'v234FavDone', 'v234FavHint',
            'v234FavFull', 'v234Search', 'v234Empty', 'v234Foot', 'v234More', 'v234Fold', 'v234GAir', 'v234GFood', 'v234GMove', 'v234GPrep',
            'v234Sos', 'v234Live', 'v234Cam', 'v234Album', 'v234Notice', 'v234Widget', 'v234Help', 'v234Lang', 'v234Settings', 'v234Offline',

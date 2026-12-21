@@ -1015,6 +1015,23 @@
     return '';
   }
   function v305DropCls(el, cls){ try{ if(el && el.classList){ for(var i = 0; i < cls.length; i++) el.classList.remove(cls[i]); } }catch(e){} }
+  /* v306 P0: DOM 을 실제로 바꿀 때만 쓰는 가드 — 같은 값을 다시 쓰면 MutationObserver 가 끝없이 재호출된다 */
+  function v305SetText(el, tx){ if(!el) return false; tx = String(tx == null ? '' : tx); if(el.textContent === tx) return false; el.textContent = tx; return true; }
+  function v305SetHidden(el, on){ if(!el) return false; on = !!on; if(!!el.hidden === on) return false; el.hidden = on; return true; }
+  function v305SetDisabled(el, off){ if(!el) return false; off = !!off; if(!!el.disabled === off) return false; el.disabled = off; return true; }
+  function v305SetVerdictCls(el, cls){
+    try{
+      if(!el || !el.classList) return false;
+      var all = ['v305ok','v305high','v305rip'], want = cls ? ('v305' + cls) : '';
+      var ch = false;
+      for(var i = 0; i < all.length; i++){
+        var has = el.classList.contains(all[i]);
+        if(all[i] === want){ if(!has){ el.classList.add(all[i]); ch = true; } }
+        else if(has){ el.classList.remove(all[i]); ch = true; }
+      }
+      return ch;
+    }catch(e){ return false; }
+  }
   function v305RipoffColors(){
     var doc = document;
     var r = null;
@@ -1024,13 +1041,12 @@
     for(var i = 0; i < rows.length; i++){
       var li = rows[i], bd = li.querySelector ? li.querySelector('.v210nb') : null;
       if(!bd) continue;
-      v305DropCls(li, ['v305ok','v305high','v305rip']);
       var vb = '';
       try{ vb = (String(bd.className || '').indexOf('rip') >= 0) ? 'rip' : ((String(bd.className || '').indexOf('high') >= 0) ? 'high' : ((String(bd.className || '').indexOf('ok') >= 0) ? 'ok' : '')); }catch(e1){ vb = ''; }
       var n = map[String(li.getAttribute('data-i'))];
-      if(bd.hidden || !vb){ continue; }
-      li.classList.add('v305' + vb);
-      bd.textContent = v305BadgeLab(vb) + v305RangeTx(n, cur);
+      if(bd.hidden || !vb){ v305SetVerdictCls(li, ''); continue; }
+      v305SetVerdictCls(li, vb);
+      v305SetText(bd, v305BadgeLab(vb) + v305RangeTx(n, cur));
     }
     // 영수증 합계 줄 색
     var rtot = 0;
@@ -1048,8 +1064,7 @@
     for(var q = 0; q < rlis.length; q++){
       var ql = rlis[q];
       if(ql.getAttribute && ql.getAttribute('data-i') != null) continue;
-      v305DropCls(ql, ['v305ok','v305high','v305rip']);
-      if(rtot === 1) ql.classList.add('v305ok'); else if(rtot === 2) ql.classList.add('v305high'); else if(rtot === 3) ql.classList.add('v305rip');
+      v305SetVerdictCls(ql, rtot === 1 ? 'ok' : (rtot === 2 ? 'high' : (rtot === 3 ? 'rip' : '')));
     }
     // 주문 메뉴 줄 색 — 캐시에서 이름으로 맞춘다
     var nmMap = v305NormAllNames();
@@ -1061,18 +1076,17 @@
       var hitv = '';
       if(nmTx && nmMap[nmTx]) hitv = nmMap[nmTx].v;
       if(!hitv && nmTx){ for(var key in nmMap){ if(Object.prototype.hasOwnProperty.call(nmMap, key) && (key.indexOf(nmTx) >= 0 || nmTx.indexOf(key) >= 0)){ hitv = nmMap[key].v; break; } } }
-      v305DropCls(ml, ['v305ok','v305high','v305rip']);
       var mb = ml.querySelector ? ml.querySelector('.v305mb') : null;
       if(hitv && hitv !== 'na'){
-        ml.classList.add('v305' + hitv);
+        v305SetVerdictCls(ml, hitv);
         if(!mb && document.createElement){ mb = document.createElement('span'); mb.className = 'v305mb v305nb'; ml.appendChild(mb); }
-        if(mb) mb.textContent = v305BadgeLab(hitv);
-      } else if(mb && mb.parentNode){ mb.parentNode.removeChild(mb); }
+        if(mb) v305SetText(mb, v305BadgeLab(hitv));
+      } else { v305SetVerdictCls(ml, ''); if(mb && mb.parentNode){ mb.parentNode.removeChild(mb); } }
     }
     // 주문 합계 색 — 항목 판정 합으로
     var mtot = doc.getElementById('v186MenuTot');
     if(mtot){
-      v305DropCls(mtot, ['v305ok','v305high','v305rip']);
+      var mtgt = '';
       var m = null; try{ m = JSON.parse(localStorage.getItem('jb_last_menu_order_v1') || 'null'); }catch(e2){ m = null; }
       if(m && nmMap && v305Num(m.total) > 0){
         var lS = 0, hS = 0, cN = 0;
@@ -1083,9 +1097,10 @@
         }
         if(cN){
           var tv = v305Num(m.total);
-          mtot.classList.add((tv <= hS * 1.05) ? 'v305ok' : ((tv <= hS * 1.35) ? 'v305high' : 'v305rip'));
+          mtgt = (tv <= hS * 1.05) ? 'ok' : ((tv <= hS * 1.35) ? 'high' : 'rip');
         }
       }
+      v305SetVerdictCls(mtot, mtgt);
     }
     return true;
   }
@@ -1122,11 +1137,11 @@
   }
   function v305RipoffLabels(){
     var map = { v305GuideT:'guideTitle', v305GuideOk:'guideOk', v305GuideHigh:'guideHigh', v305GuideRip:'guideRip', v305ExLab:'exLab', v305SampLab:'sampLab', v305SampBody:'sampBody' };
-    for(var id in map){ if(Object.prototype.hasOwnProperty.call(map, id)){ var e = v305El(id); if(e) e.textContent = v305T(map[id]); } }
-    var lb = v305El('v305LensBtn'); if(lb) lb.textContent = v305T('lensBtn');
+    for(var id in map){ if(Object.prototype.hasOwnProperty.call(map, id)){ var e = v305El(id); if(e) v305SetText(e, v305T(map[id])); } }
+    var lb = v305El('v305LensBtn'); if(lb) v305SetText(lb, v305T('lensBtn'));
     var chips = v305El('v305Chips');
     if(chips && chips.children){
-      for(var i = 0; i < chips.children.length; i++){ var c = chips.children[i]; if(c && c.getAttribute && c.getAttribute('data-v305-ex')) c.textContent = v305T('ex' + c.getAttribute('data-v305-ex')); }
+      for(var i = 0; i < chips.children.length; i++){ var c = chips.children[i]; if(c && c.getAttribute && c.getAttribute('data-v305-ex')) v305SetText(c, v305T('ex' + c.getAttribute('data-v305-ex'))); }
     }
   }
   var v305RipoffBusy = false;
@@ -1144,12 +1159,12 @@
       var imgOn = !!(img && !img.hidden && img.src);
       var hasAnswer = vdOn || (ansTx !== '' && !running);
       var empty = v305El('v305Empty');
-      if(empty) empty.hidden = !!(vdOn || ansTx !== '' || imgOn || running);
+      if(empty) v305SetHidden(empty, !!(vdOn || ansTx !== '' || imgOn || running));
       var sp = v305El('ripoffSpeakBtn'), st = v305El('ripoffStopBtn');
-      if(sp){ sp.hidden = !hasAnswer; sp.disabled = !hasAnswer; }
-      if(st){ st.hidden = !hasAnswer; st.disabled = !hasAnswer; }
+      if(sp){ v305SetHidden(sp, !hasAnswer); v305SetDisabled(sp, !hasAnswer); }
+      if(st){ v305SetHidden(st, !hasAnswer); v305SetDisabled(st, !hasAnswer); }
       var lens = v305El('v305LensBtn');
-      if(lens){ try{ lens.className = 'v305lens' + (imgOn ? ' on' : ''); }catch(e0){} }
+      if(lens){ try{ var v305lcls = 'v305lens' + (imgOn ? ' on' : ''); if(lens.className !== v305lcls) lens.className = v305lcls; }catch(e0){} }
       v305RipoffColors();
       return true;
     } finally { v305RipoffBusy = false; }
@@ -1338,20 +1353,45 @@
     try{ (document.head || document.documentElement).appendChild(st); }catch(e){ return false; }
     return true;
   }
+  /* v306 P0: v305Observer 무한 MutationObserver 루프 수정 —
+       v305RipoffPaint() 가 DOM 을 고치면 finally 에서 v305RipoffBusy 가 먼저 풀린 뒤 콜백이 다시 불려
+       첫 프레임을 그리기 전에 마이크로태스크가 끝없이 돌며 화면이 멈추던 문제.
+       → 콜백에서 disconnect() 로 관찰을 먼저 끊고, setTimeout 디바운스로 paint 한 번만 돌린 뒤 finally 에서 다시 연결한다. */
+  var v305ObsMo = null, v305ObsTargets = null, v305ObsOpts = null, v305ObsTimer = 0, v305ObsOn = false;
+  function v305ObsConnect(){
+    if(!v305ObsMo || !v305ObsTargets) return false;
+    try{
+      for(var i = 0; i < v305ObsTargets.length; i++) v305ObsMo.observe(v305ObsTargets[i], v305ObsOpts[i]);
+      v305ObsOn = true;
+      return true;
+    }catch(e){ v305ObsOn = false; return false; }
+  }
   function v305Observer(){
     try{
       if(typeof MutationObserver !== 'function' || typeof document === 'undefined') return false;
+      if(v305ObsMo) return true;
       var root = document.getElementById('aiModal') ? document.getElementById('aiModal').parentNode : document.body;
       if(!root) return false;
-      var mo = new MutationObserver(function(){
-        if(v305RipoffBusy) return;
-        try{ v305RipoffPaint(); }catch(e){}
-      });
       var targets = ['ripoffModal', 'v186RipoffPane', 'ripoffPanePrice', 'ripoffAns', 'ripoffVerdict', 'ripoffImg', 'v186RcpRows', 'v186MenuRows'];
+      v305ObsTargets = []; v305ObsOpts = [];
       for(var i = 0; i < targets.length; i++){
         var el = document.getElementById(targets[i]);
-        if(el) mo.observe(el, { attributes:true, attributeFilter:['hidden','class','style'], childList:true, subtree:(targets[i] === 'ripoffPanePrice' || targets[i] === 'v186RcpRows' || targets[i] === 'v186MenuRows') });
+        if(el){
+          v305ObsTargets.push(el);
+          v305ObsOpts.push({ attributes:true, attributeFilter:['hidden','class','style'], childList:true, subtree:(targets[i] === 'ripoffPanePrice' || targets[i] === 'v186RcpRows' || targets[i] === 'v186MenuRows') });
+        }
       }
+      if(!v305ObsTargets.length) return false;
+      v305ObsMo = new MutationObserver(function(){
+        try{ if(v305ObsMo && v305ObsOn){ v305ObsMo.disconnect(); v305ObsOn = false; } }catch(e0){}
+        if(v305ObsTimer) return;
+        v305ObsTimer = setTimeout(function(){
+          v305ObsTimer = 0;
+          try{ if(!v305RipoffBusy) v305RipoffPaint(); }catch(e1){}
+          try{ v305ObsConnect(); }catch(e2){}
+        }, 16);
+      });
+      v305ObsConnect();
       return true;
     }catch(e){ return false; }
   }
@@ -1381,6 +1421,8 @@
       window.v305Toast = v305Toast;
       window.v305ApplyLang = function(){ try{ v305RipoffPaint(); }catch(e){} try{ v305BuildSteps(); }catch(e2){} try{ v305RipoffLabels(); }catch(e3){} return true; };
       window.v305 = {
+        observer:function(){ return { on:v305ObsOn, pending:!!v305ObsTimer, targets:v305ObsTargets ? v305ObsTargets.length : 0, mo:!!v305ObsMo }; },
+        observerRun:function(){ if(v305ObsTimer){ clearTimeout(v305ObsTimer); v305ObsTimer = 0; } try{ if(!v305RipoffBusy) v305RipoffPaint(); }catch(e){} try{ v305ObsConnect(); }catch(e2){} return true; },
         screens:V305_SCREENS, stepOf:v305StepOf, activate:v305Activate, slideTo:v305SlideTo, slideFrom:v305SlideFrom, slideGate:v305SlideGate,
         swipeIgnore:v305SwipeIgnore, startIgnored:v305StartIgnored, paintSteps:v305PaintSteps, menuGuard:v305MenuGuard,
         curWarn:v305CurWarn, fixKrw:v305FixKrw, saveEdit:v305SaveEdit, ledgerRow:v305LedgerRow, convert:v305Convert,
@@ -1390,6 +1432,697 @@
       };
     }
   }catch(eW){}
+})();
+
+  /* =====================================================================
+     v306 🤝 동행·번개 실시간 채팅 · 📷 QR 안전 스캔 퀵앱 · 🗣️ AI 튜터 유니코드/음성인식
+       · 🤝 동행·번개 — v286 준비 패키지(meet-chat.js + chat.html) 실시간 채팅
+           · 앱: #v276IcoMeet 클릭을 가로채 실시간 채팅 패널(#v306MeetModal)을 연다 ("준비 중" 배지 숨김)
+           · 방 목록 GET /meet/rooms?city=&kind= · 방 만들기/입장은 https://june-bee.pages.dev/chat
+           · 도시 자동: window.v291.commFilterCity() (📍 GPS / ✈️ 호텔·항공권 도시 / 🌐 전체)
+       · 📷 QR 안전 스캔 — 식당 메뉴판·전자입국·티켓 QR 검사 · 결제용 이체 QR 은 검사 대상 제외 안내
+           · http(s) QR → v279 주소 판독(공식·대행·피싱·단축) 모달
+           · 000201… (EMVCo) · promptpay/khqr/paynow/duitnow/qris/upi → 💸 결제·이체용 QR 주의
+           · WIFI: · tel: · sms: · javascript: · 일반 글자(티켓·입국 QR) → 안내 카드
+       · 🗣️ AI 튜터 — window.v306Unesc(\uXXXX 디코더) + 음성인식 칩(✨ 정밀 음성인식 / 🎤 기본 음성인식)
+     tests/v306_meet_qr_drawer_photo_tutor.py 가 이 블록을 그대로 실행해 검사한다.
+     ===================================================================== */
+(function(){
+  'use strict';
+  var LANGS = ['ko','en','ja','zh','th','vi','es'];
+  function v306Lang(){
+    var l = 'ko';
+    try{ l = String(localStorage.getItem('ui_lang_v1') || 'ko'); }catch(e){}
+    if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
+    if(LANGS.indexOf(l) < 0) l = 'ko';
+    return l;
+  }
+  var V306_I18N = {
+    meetTitle:{ko:'🤝 동행·번개 실시간 채팅', en:'🤝 Meetups · live chat', ja:'🤝 同行・出会い リアルタイムチャット', zh:'🤝 同行·约伴 实时聊天', th:'🤝 เดินทางด้วยกัน · แชทสด', vi:'🤝 Đồng hành · trò chuyện trực tiếp', es:'🤝 Compañeros · chat en vivo'},
+    meetLead:{ko:'같은 도시 여행자와 실시간으로 이야기해요 · 방은 24시간 뒤 자동 삭제', en:'Chat live with travelers in the same city · rooms are deleted automatically after 24 hours', ja:'同じ都市の旅行者とリアルタイムで話せます · 部屋は24時間後に自動削除', zh:'与同一城市的旅行者实时聊天 · 房间24小时后自动删除', th:'คุยกับนักเดินทางในเมืองเดียวกันแบบเรียลไทม์ · ห้องจะถูกลบอัตโนมัติหลัง 24 ชั่วโมง', vi:'Trò chuyện trực tiếp với du khách cùng thành phố · phòng tự động xóa sau 24 giờ', es:'Chatea en vivo con viajeros de la misma ciudad · las salas se borran solas a las 24 horas'},
+    meetRule:{ko:'⚠️ 전화번호·카톡·계좌 금지 · 사람 많은 공공장소에서 만나세요', en:'⚠️ No phone numbers, KakaoTalk or bank accounts · meet in busy public places', ja:'⚠️ 電話番号・KakaoTalk・口座は禁止 · 人の多い公共の場所で会いましょう', zh:'⚠️ 禁止电话号码、KakaoTalk、银行账号 · 请在人多公共场所见面', th:'⚠️ ห้ามใส่เบอร์โทร · KakaoTalk · เลขบัญชี · นัดพบในที่สาธารณะที่มีคนเยอะ', vi:'⚠️ Không ghi số điện thoại, KakaoTalk hay số tài khoản · hãy gặp ở nơi công cộng đông người', es:'⚠️ Nada de teléfonos, KakaoTalk ni cuentas bancarias · queda en lugares públicos concurridos'},
+    meetCityNow:{ko:'📍 지금 보기: {c}', en:'📍 Showing: {c}', ja:'📍 表示中: {c}', zh:'📍 当前：{c}', th:'📍 กำลังดู: {c}', vi:'📍 Đang xem: {c}', es:'📍 Viendo: {c}'},
+    meetCityAll:{ko:'🌐 전체 도시', en:'🌐 All cities', ja:'🌐 すべての都市', zh:'🌐 全部城市', th:'🌐 ทุกเมือง', vi:'🌐 Tất cả thành phố', es:'🌐 Todas las ciudades'},
+    meetCityAuto:{ko:'📍 내 도시', en:'📍 My city', ja:'📍 自分の都市', zh:'📍 我的城市', th:'📍 เมืองของฉัน', vi:'📍 Thành phố của tôi', es:'📍 Mi ciudad'},
+    meetRefresh:{ko:'🔄 새로고침', en:'🔄 Refresh', ja:'🔄 更新', zh:'🔄 刷新', th:'🔄 รีเฟรช', vi:'🔄 Làm mới', es:'🔄 Actualizar'},
+    meetCreate:{ko:'＋ 방 만들기', en:'＋ Create room', ja:'＋ 部屋を作る', zh:'＋ 创建房间', th:'＋ สร้างห้อง', vi:'＋ Tạo phòng', es:'＋ Crear sala'},
+    meetKindAll:{ko:'전체', en:'All', ja:'すべて', zh:'全部', th:'ทั้งหมด', vi:'Tất cả', es:'Todos'},
+    meetKindMeet:{ko:'🤝 동행', en:'🤝 Meetup', ja:'🤝 同行', zh:'🤝 同行', th:'🤝 เดินทางด้วยกัน', vi:'🤝 Đồng hành', es:'🤝 Compañero'},
+    meetKindFlash:{ko:'⚡ 번개', en:'⚡ Flash', ja:'⚡ 即会い', zh:'⚡ 闪约', th:'⚡ นัดด่วน', vi:'⚡ Gặp gấp', es:'⚡ Quedada rápida'},
+    meetEmpty:{ko:'아직 열린 방이 없어요 · 첫 방을 만들어 보세요', en:'No open rooms yet · create the first one', ja:'まだ開いている部屋はありません · 最初の部屋を作ってみましょう', zh:'还没有开放的房间 · 来创建第一个吧', th:'ยังไม่มีห้องที่เปิดอยู่ · ลองสร้างห้องแรกดู', vi:'Chưa có phòng nào · hãy tạo phòng đầu tiên', es:'Aún no hay salas abiertas · crea la primera'},
+    meetLoading:{ko:'방을 불러오는 중…', en:'Loading rooms…', ja:'部屋を読み込み中…', zh:'正在加载房间…', th:'กำลังโหลดห้อง…', vi:'Đang tải phòng…', es:'Cargando salas…'},
+    meetErr:{ko:'방 목록을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', en:'Could not load rooms · please try again shortly', ja:'部屋リストを読み込めません · しばらくしてから再試行してください', zh:'无法加载房间列表 · 请稍后重试', th:'โหลดรายการห้องไม่ได้ · โปรดลองใหม่ภายหลัง', vi:'Không tải được danh sách phòng · hãy thử lại sau', es:'No se pudieron cargar las salas · inténtalo de nuevo en un momento'},
+    meetLeft:{ko:'⏳ {t} 뒤 삭제', en:'⏳ Deletes in {t}', ja:'⏳ {t}後に削除', zh:'⏳ {t}后删除', th:'⏳ ลบในอีก {t}', vi:'⏳ Xóa sau {t}', es:'⏳ Se borra en {t}'},
+    meetLeftH:{ko:'{h}시간', en:'{h}h', ja:'{h}時間', zh:'{h}小时', th:'{h} ชม.', vi:'{h} giờ', es:'{h} h'},
+    meetLeftM:{ko:'{m}분', en:'{m}m', ja:'{m}分', zh:'{m}分钟', th:'{m} นาที', vi:'{m} phút', es:'{m} min'},
+    meetGenderAll:{ko:'누구나', en:'Everyone', ja:'誰でも', zh:'所有人', th:'ทุกคน', vi:'Mọi người', es:'Todos'},
+    meetGenderFemale:{ko:'👩 여성만', en:'👩 Women only', ja:'👩 女性のみ', zh:'👩 仅女性', th:'👩 เฉพาะผู้หญิง', vi:'👩 Chỉ nữ', es:'👩 Solo mujeres'},
+    meetGenderMale:{ko:'👨 남성만', en:'👨 Men only', ja:'👨 男性のみ', zh:'👨 仅男性', th:'👨 เฉพาะผู้ชาย', vi:'👨 Chỉ nam', es:'👨 Solo hombres'},
+    meetNote:{ko:'방을 만들거나 들어가면 실시간 채팅 화면이 열려요 · 닉네임·성별·사진은 그 화면에서 정해요', en:'Create or enter a room and the live chat opens · set your nickname, gender and photo there', ja:'部屋を作るか入るとリアルタイムチャットが開きます · ニックネーム・性別・写真はそこで設定', zh:'创建或进入房间后会打开实时聊天 · 昵称、性别、照片在那里设置', th:'สร้างหรือเข้าห้องแล้วหน้าจอแชทสดจะเปิดขึ้น · ตั้งชื่อเล่น เพศ และรูปภาพได้ที่นั่น', vi:'Tạo hoặc vào phòng để mở màn hình trò chuyện trực tiếp · đặt biệt danh, giới tính, ảnh tại đó', es:'Al crear o entrar en una sala se abre el chat en vivo · elige allí tu apodo, sexo y foto'},
+    meetClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    meetAria:{ko:'동행·번개 실시간 채팅', en:'Meetups live chat', ja:'同行・出会い リアルタイムチャット', zh:'同行·约伴 实时聊天', th:'แชทสดเดินทางด้วยกัน', vi:'Trò chuyện trực tiếp đồng hành', es:'Chat en vivo de compañeros'},
+    meetOpenRoom:{ko:'이 방에 들어가 채팅하기', en:'Enter this room and chat', ja:'この部屋に入ってチャットする', zh:'进入这个房间聊天', th:'เข้าห้องนี้แล้วแชท', vi:'Vào phòng này và trò chuyện', es:'Entrar en esta sala y chatear'},
+    qrTitle:{ko:'📷 QR 안전 스캔', en:'📷 QR safety scan', ja:'📷 QR安全スキャン', zh:'📷 QR安全扫描', th:'📷 สแกน QR อย่างปลอดภัย', vi:'📷 Quét QR an toàn', es:'📷 Escaneo QR seguro'},
+    qrLead:{ko:'식당 메뉴판·전자입국·티켓 QR을 검사해요 · 결제용 이체 QR은 검사 대상이 아니에요', en:'Checks restaurant menu, e-arrival and ticket QR codes · payment/transfer QR codes are excluded', ja:'レストランのメニュー・電子入国・チケットのQRを検査します · 決済用の送金QRは対象外です', zh:'检查餐厅菜单、电子入境、门票二维码 · 支付转账二维码不在检查范围', th:'ตรวจ QR เมนูร้านอาหาร · เข้าเมืองอิเล็กทรอนิกส์ · ตั๋ว · QR ชำระเงิน/โอนเงินไม่อยู่ในขอบเขตการตรวจ', vi:'Kiểm tra QR thực đơn nhà hàng, nhập cảnh điện tử, vé · QR thanh toán/chuyển khoản không thuộc phạm vi kiểm tra', es:'Revisa códigos QR de menús de restaurante, e-llegada y billetes · los QR de pago/transferencia quedan fuera'},
+    qrCam:{ko:'📷 카메라로 QR 찍기', en:'📷 Take a QR photo', ja:'📷 カメラでQRを撮る', zh:'📷 用相机拍QR', th:'📷 ถ่ายรูป QR ด้วยกล้อง', vi:'📷 Chụp ảnh QR', es:'📷 Tomar foto del QR'},
+    qrAlbum:{ko:'🖼️ 앨범에서 QR 사진 고르기', en:'🖼️ Pick a QR photo from album', ja:'🖼️ アルバムからQR写真を選ぶ', zh:'🖼️ 从相册选择QR照片', th:'🖼️ เลือกรูป QR จากอัลบั้ม', vi:'🖼️ Chọn ảnh QR từ thư viện', es:'🖼️ Elegir foto de QR del álbum'},
+    qrPastePh:{ko:'QR 내용을 직접 붙여넣어 검사', en:'Paste QR content to check directly', ja:'QRの内容を貼り付けて検査', zh:'直接粘贴QR内容检查', th:'วางเนื้อหา QR เพื่อตรวจสอบโดยตรง', vi:'Dán nội dung QR để kiểm tra trực tiếp', es:'Pega el contenido del QR para comprobarlo'},
+    qrPasteBtn:{ko:'🔍 검사', en:'🔍 Check', ja:'🔍 検査', zh:'🔍 检测', th:'🔍 ตรวจ', vi:'🔍 Kiểm tra', es:'🔍 Revisar'},
+    qrScanning:{ko:'QR을 읽는 중…', en:'Reading the QR…', ja:'QRを読み取り中…', zh:'正在读取QR…', th:'กำลังอ่าน QR…', vi:'Đang đọc QR…', es:'Leyendo el QR…'},
+    qrNoQr:{ko:'QR을 찾지 못했어요 · QR이 크게 보이게 다시 찍어 주세요', en:'No QR found · take the photo again with the QR large and clear', ja:'QRが見つかりません · QRが大きく映るように撮り直してください', zh:'没有识别到QR · 请让QR更大更清楚地重拍', th:'ไม่พบ QR · ถ่ายใหม่ให้ QR ใหญ่และชัดขึ้น', vi:'Không tìm thấy QR · hãy chụp lại cho QR to và rõ hơn', es:'No se encontró ningún QR · repite la foto con el QR grande y nítido'},
+    qrNoScan:{ko:'이 기기에서는 QR 사진 읽기를 쓸 수 없어요 · QR 내용을 직접 붙여넣어 주세요', en:'QR photo reading is unavailable on this device · paste the QR content instead', ja:'この端末ではQR写真の読み取りが使えません · QRの内容を貼り付けてください', zh:'此设备无法读取QR照片 · 请粘贴QR内容', th:'อุปกรณ์นี้ไม่สามารถอ่าน QR จากรูปได้ · กรุณาวางเนื้อหา QR', vi:'Thiết bị này không đọc được QR từ ảnh · hãy dán nội dung QR', es:'En este dispositivo no se pueden leer QR de fotos · pega el contenido del QR'},
+    qrResUrl:{ko:'🔗 주소(URL) QR이에요 — 주소 판독 결과를 확인하세요', en:'🔗 This is a web address (URL) QR — check the link verdict', ja:'🔗 URLのQRです — 住所判定の結果を確認してください', zh:'🔗 这是网址(URL) QR — 请查看地址检测结果', th:'🔗 นี่คือ QR ที่อยู่ (URL) — โปรดดูผลตรวจลิงก์', vi:'🔗 Đây là QR địa chỉ (URL) — hãy xem kết quả kiểm tra liên kết', es:'🔗 Es un QR de dirección (URL) · consulta el resultado del enlace'},
+    qrResPayment:{ko:'💸 결제·이체용 QR로 보여요', en:'💸 Looks like a payment/transfer QR', ja:'💸 決済・送金用のQRのようです', zh:'💸 看起来是支付·转账用的QR', th:'💸 ดูเหมือนเป็น QR สำหรับชำระเงิน/โอนเงิน', vi:'💸 Có vẻ là QR thanh toán/chuyển khoản', es:'💸 Parece un QR de pago/transferencia'},
+    qrAdvPayment:{ko:'이 QR은 검사 대상에서 제외되는 결제·이체용 QR이에요. 돈을 보내기 전에 받는 사람과 금액을 꼭 확인하고, 모르는 사람이 보낸 QR은 절대 결제하지 마세요.', en:'This is a payment/transfer QR and is excluded from the scan check. Always confirm the recipient and amount before paying, and never pay a QR sent by a stranger.', ja:'これは検査対象外の決済・送金用QRです。送金前に受取人と金額を必ず確認し、知らない人から送られたQRでは絶対に支払わないでください。', zh:'这是不在检查范围内的支付·转账二维码。付款前务必确认收款人和金额，绝对不要给陌生人发来的二维码付款。', th:'นี่คือ QR สำหรับชำระเงิน/โอนเงินซึ่งไม่อยู่ในขอบเขตการตรวจ ตรวจสอบผู้รับและจำนวนเงินก่อนโอน และอย่าจ่ายเงินให้ QR ที่คนแปลกหน้าส่งมาเด็ดขาด', vi:'Đây là QR thanh toán/chuyển khoản, không thuộc phạm vi kiểm tra. Hãy luôn xác nhận người nhận và số tiền trước khi trả, và tuyệt đối không thanh toán QR do người lạ gửi.', es:'Es un QR de pago/transferencia y queda fuera de la comprobación. Confirma siempre el destinatario y el importe antes de pagar y nunca pagues un QR enviado por un desconocido.'},
+    qrResWifi:{ko:'📶 Wi-Fi 연결 QR이에요', en:'📶 This is a Wi-Fi connection QR', ja:'📶 Wi-Fi接続のQRです', zh:'📶 这是Wi-Fi连接QR', th:'📶 นี่คือ QR เชื่อมต่อ Wi-Fi', vi:'📶 Đây là QR kết nối Wi-Fi', es:'📶 Es un QR de conexión Wi-Fi'},
+    qrAdvWifi:{ko:'인터넷 주소가 아니라 검사할 링크가 없어요. 공식 매장·숙소의 Wi-Fi인지 먼저 확인하세요.', en:'It is not a web address, so there is no link to check. Confirm it is the Wi-Fi of the official shop or accommodation first.', ja:'ウェブ住所ではないため検査するリンクがありません。公式の店・宿のWi-Fiか先に確認してください。', zh:'不是网址，没有可检测的链接。请先确认是否为正式店铺·住宿的Wi-Fi。', th:'ไม่ใช่ที่อยู่เว็บจึงไม่มีลิงก์ให้ตรวจ ตรวจสอบก่อนว่าเป็น Wi-Fi ของร้านหรือที่พักทางการ', vi:'Đây không phải địa chỉ web nên không có liên kết để kiểm tra. Hãy xác nhận đây là Wi-Fi của cửa hàng hoặc chỗ ở chính thức.', es:'No es una dirección web, así que no hay enlace que comprobar. Confirma primero que es el Wi-Fi del comercio o alojamiento oficial.'},
+    qrResScheme:{ko:'⚠️ 앱 전용 주소예요', en:'⚠️ This is an app-only address', ja:'⚠️ アプリ専用の住所です', zh:'⚠️ 这是应用专用地址', th:'⚠️ นี่คือที่อยู่สำหรับแอปโดยเฉพาะ', vi:'⚠️ Đây là địa chỉ riêng cho ứng dụng', es:'⚠️ Es una dirección solo para apps'},
+    qrAdvScheme:{ko:'http·https 웹 주소가 아니라 앱을 여는 주소예요 — 신뢰할 수 있는 곳이 아니면 열지 마세요.', en:'It is not an http/https web address but an address that opens an app — do not open it unless you trust the source.', ja:'http・httpsのウェブ住所ではなくアプリを開く住所です — 信頼できる出所でなければ開かないでください。', zh:'不是 http/https 网址，而是打开应用的地址 — 来源不可信就不要打开。', th:'ไม่ใช่ที่อยู่เว็บ http/https แต่เป็นที่อยู่ที่เปิดแอป — อย่าเปิดหากไม่ใช่แหล่งที่เชื่อถือได้', vi:'Không phải địa chỉ web http/https mà là địa chỉ mở ứng dụng — đừng mở nếu không tin nguồn.', es:'No es una dirección web http/https, sino una que abre una app: no la abras si no confías en el origen.'},
+    qrResDanger:{ko:'🚨 위험한 QR이에요', en:'🚨 Dangerous QR', ja:'🚨 危険なQRです', zh:'🚨 危险的QR', th:'🚨 QR อันตราย', vi:'🚨 QR nguy hiểm', es:'🚨 QR peligroso'},
+    qrAdvDanger:{ko:'javascript·data 같은 위험한 주소예요 — 열지 마세요.', en:'It is a dangerous address such as javascript or data — do not open it.', ja:'javascript・data などの危険な住所です — 開かないでください。', zh:'这是 javascript、data 等危险地址 — 请勿打开。', th:'เป็นที่อยู่อันตราย seperti javascript หรือ data — อย่าเปิด', vi:'Đây là địa chỉ nguy hiểm như javascript hoặc data — đừng mở.', es:'Es una dirección peligrosa como javascript o data: no la abras.'},
+    qrResText:{ko:'✅ 안내·티켓·메뉴판 QR로 보여요', en:'✅ Looks like an info, ticket or menu QR', ja:'✅ 案内・チケット・メニューのQRのようです', zh:'✅ 看起来是说明·门票·菜单QR', th:'✅ ดูเหมือนเป็น QR ข้อมูล · ตั๋ว · เมนู', vi:'✅ Có vẻ là QR thông tin, vé hoặc thực đơn', es:'✅ Parece un QR de información, billete o menú'},
+    qrAdvText:{ko:'인터넷 주소가 아니라 검사할 링크가 없어요. 내용이 맞는지만 확인하고, 개인정보가 담겨 있으면 남에게 공유하지 마세요.', en:'It is not a web address, so there is no link to check. Just confirm the content is right, and do not share it if it contains personal data.', ja:'ウェブ住所ではないため検査するリンクがありません。内容が合っているかだけ確認し、個人情報が入っていれば他人に共有しないでください。', zh:'不是网址，没有可检测的链接。只需确认内容是否正确，若含个人信息请不要分享给他人。', th:'ไม่ใช่ที่อยู่เว็บจึงไม่มีลิงก์ให้ตรวจ เพียงตรวจสอบว่าเนื้อหาถูกต้อง และหากมีข้อมูลส่วนตัวอย่าแชร์ให้ผู้อื่น', vi:'Đây không phải địa chỉ web nên không có liên kết để kiểm tra. Chỉ cần xác nhận nội dung đúng, và đừng chia sẻ nếu chứa thông tin cá nhân.', es:'No es una dirección web, así que no hay enlace que comprobar. Solo confirma que el contenido es correcto y no lo compartas si contiene datos personales.'},
+    qrContent:{ko:'QR 내용', en:'QR content', ja:'QRの内容', zh:'QR内容', th:'เนื้อหา QR', vi:'Nội dung QR', es:'Contenido del QR'},
+    qrClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    tutorPrecise:{ko:'✨ 정밀 음성인식', en:'✨ Precision voice', ja:'✨ 精密音声認識', zh:'✨ 精准语音识别', th:'✨ การรู้จำเสียงความแม่นยำสูง', vi:'✨ Nhận dạng giọng nói chính xác', es:'✨ Voz de precisión'},
+    tutorBasic:{ko:'🎤 기본 음성인식', en:'🎤 Basic voice', ja:'🎤 基本音声認識', zh:'🎤 基本语音识别', th:'🎤 การรู้จำเสียงพื้นฐาน', vi:'🎤 Nhận dạng giọng nói cơ bản', es:'🎤 Voz básica'},
+    tutorAria:{ko:'음성인식 방식', en:'Voice recognition mode', ja:'音声認識の方式', zh:'语音识别方式', th:'โหมดการรู้จำเสียง', vi:'Chế độ nhận dạng giọng nói', es:'Modo de reconocimiento de voz'}
+  };
+  function v306T(k, vars){
+    var row = V306_I18N[k] || {}, l = v306Lang(), s = row[l];
+    if(s == null || s === '') s = row.ko;
+    if(s == null) s = String(k);
+    if(vars){ for(var p in vars){ if(Object.prototype.hasOwnProperty.call(vars, p)) s = s.split('{' + p + '}').join(String(vars[p])); } }
+    return s;
+  }
+  function v306Esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function v306El(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function v306Toast(m){
+    try{ if(typeof window.v234Toast === 'function'){ window.v234Toast(m); return true; } }catch(e0){}
+    try{ if(typeof toast === 'function'){ toast(m); return true; } }catch(e1){}
+    return false;
+  }
+
+  /* ===== \uXXXX 유니코드 디코더 (`\ud55c\uad6d\uc5b4` → 한국어) — AI 튜터 응답·프롬프트·화면 공용 ===== */
+  function v306Unesc(s){
+    var t = String(s == null ? '' : s);
+    for(var i = 0; i < 3 && t.indexOf('\\u') >= 0; i++){
+      var n = t.replace(/\\u([0-9a-fA-F]{4})/g, function(m, h){ return String.fromCharCode(parseInt(h, 16)); });
+      if(n === t) break;
+      t = n;
+    }
+    return t;
+  }
+  try{ if(typeof window !== 'undefined') window.v306Unesc = v306Unesc; }catch(eUn){}
+
+  /* ===== 🤝 동행·번개 실시간 채팅 ===== */
+  var V306_MEET_API = 'https://june-bee-ai.junseongwon544.workers.dev/meet';
+  var V306_WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
+  var V306_CHAT_URL = 'https://june-bee.pages.dev/chat';
+  function v306MeetCity(){
+    try{ if(window.v291 && typeof window.v291.commFilterCity === 'function') return String(window.v291.commFilterCity() || '').trim(); }catch(e){}
+    return '';
+  }
+  function v306MeetNick(){
+    try{ if(window.jb276 && typeof window.jb276.nickLoad === 'function') return String(window.jb276.nickLoad() || '').trim(); }catch(e){}
+    return '';
+  }
+  function v306ChatUrl(o){
+    o = o || {};
+    var p = [];
+    if(o.room) p.push('room=' + encodeURIComponent(String(o.room)));
+    p.push('lang=' + encodeURIComponent(String(o.lang || v306Lang())));
+    if(o.city) p.push('city=' + encodeURIComponent(String(o.city)));
+    if(o.nickname) p.push('nickname=' + encodeURIComponent(String(o.nickname)));
+    return V306_CHAT_URL + '?' + p.join('&');
+  }
+  function v306OpenUrl(u){
+    u = String(u || ''); if(!u) return false;
+    try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ if(window.jb215.openUrl(u)) return true; } }catch(e0){}
+    try{ var A = window.AndroidNative; if(A && typeof A.openInAppBrowser === 'function'){ if(A.openInAppBrowser(u, '')) return true; } }catch(e1){}
+    try{ var A2 = window.AndroidNative; if(A2 && typeof A2.openExternalUrl === 'function'){ if(A2.openExternalUrl(u)) return true; } }catch(e2){}
+    try{ if(typeof window !== 'undefined' && window.open){ if(window.open(u, '_blank')) return true; } }catch(e3){}
+    try{ location.href = u; return true; }catch(e4){}
+    return false;
+  }
+  var meetState = { open:false, city:'', cityMode:'auto', kind:'', items:[], loading:false, err:false, seq:0 };
+  function v306MeetRoomHtml(r){
+    if(!r || !r.id) return '';
+    var kind = (r.kind === 'flash') ? 'flash' : 'meet';
+    var kindLab = kind === 'flash' ? v306T('meetKindFlash') : v306T('meetKindMeet');
+    var gkey = (r.genderFilter === 'female') ? 'meetGenderFemale' : (r.genderFilter === 'male' ? 'meetGenderMale' : 'meetGenderAll');
+    var ms = Math.max(0, (Number(r.expiresAt) || 0) - Date.now());
+    var mins = Math.round(ms / 60000);
+    var left = (mins >= 60) ? v306T('meetLeftH', { h: Math.floor(mins / 60) }) : v306T('meetLeftM', { m: Math.max(1, mins) });
+    var av = String(r.avatarUrl || '');
+    var avHtml = '<span class="v306av" aria-hidden="true">🐝</span>';
+    if(/^https:\/\/[^\s"'<>]{8,500}$/i.test(av) || /^\/meet\/avatar\/[a-f0-9]{8}$/i.test(av)){
+      var src = av.indexOf('/') === 0 ? (V306_WORKER + av) : av;
+      avHtml = '<span class="v306av"><img src="' + v306Esc(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'"></span>';
+    }
+    return '<div class="v306room" role="button" tabindex="0" data-v306-room="' + v306Esc(String(r.id)) + '" aria-label="' + v306Esc(v306T('meetOpenRoom')) + '">'
+      + '<div class="v306rtop"><span class="v306tag ' + kind + '">' + v306Esc(kindLab) + '</span>'
+      + '<span class="v306tag">📍 ' + v306Esc(String(r.city || '')) + '</span>'
+      + '<span class="v306tag">' + v306Esc(v306T(gkey)) + '</span>'
+      + '<span class="v306left">' + v306Esc(v306T('meetLeft', { t:left })) + '</span></div>'
+      + '<b class="v306rtitle">' + v306Esc(String(r.title || '')) + '</b>'
+      + '<div class="v306rmeta">' + avHtml + '<span class="v306rnick">' + v306Esc(String(r.nickname || '')) + '</span>'
+      + (r.meetAt ? '<span class="v306dot">·</span><span>🕒 ' + v306Esc(String(r.meetAt)) + '</span>' : '')
+      + (r.place ? '<span class="v306dot">·</span><span>' + v306Esc(String(r.place)) + '</span>' : '')
+      + '</div></div>';
+  }
+  function v306MeetEnsure(){
+    var m = v306El('v306MeetModal'); if(m) return m;
+    if(typeof document === 'undefined' || !document.body) return null;
+    m = document.createElement('div');
+    m.id = 'v306MeetModal'; m.className = 'v306m'; m.hidden = true; m.setAttribute('data-lang', v306Lang());
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', v306T('meetAria'));
+    m.innerHTML = '<div class="v306card" id="v306MeetCard" role="document">'
+      + '<div class="v306head"><h3 class="v306title" id="v306MeetTitle">' + v306Esc(v306T('meetTitle')) + '</h3>'
+      + '<button type="button" class="v306x" data-v306-act="meet-close" aria-label="' + v306Esc(v306T('meetClose')) + '">✕</button></div>'
+      + '<p class="v306lead">' + v306Esc(v306T('meetLead')) + '</p>'
+      + '<p class="v306rule">' + v306Esc(v306T('meetRule')) + '</p>'
+      + '<div class="v306row"><span class="v306city" id="v306MeetCity"></span>'
+      + '<button type="button" class="v306btn sm" data-v306-act="meet-city">' + v306Esc(v306T('meetCityAll')) + '</button>'
+      + '<button type="button" class="v306btn sm" data-v306-act="meet-refresh">' + v306Esc(v306T('meetRefresh')) + '</button></div>'
+      + '<div class="v306chips" id="v306MeetKinds">'
+      + '<button type="button" class="v306chip on" data-v306-kind="">' + v306Esc(v306T('meetKindAll')) + '</button>'
+      + '<button type="button" class="v306chip" data-v306-kind="meet">' + v306Esc(v306T('meetKindMeet')) + '</button>'
+      + '<button type="button" class="v306chip" data-v306-kind="flash">' + v306Esc(v306T('meetKindFlash')) + '</button>'
+      + '</div>'
+      + '<button type="button" class="v306btn pri big" data-v306-act="meet-create">' + v306Esc(v306T('meetCreate')) + '</button>'
+      + '<div class="v306list" id="v306MeetList"></div>'
+      + '<p class="v306hint">' + v306Esc(v306T('meetNote')) + '</p>'
+      + '</div>';
+    try{ document.body.appendChild(m); }catch(e){ return null; }
+    return m;
+  }
+  function v306MeetPaint(){
+    var m = v306El('v306MeetModal'); if(!m) return false;
+    var cityEl = v306El('v306MeetCity');
+    if(cityEl){
+      if(meetState.cityMode === 'all' || !meetState.city) cityEl.textContent = v306T('meetCityAll');
+      else cityEl.textContent = v306T('meetCityNow', { c: meetState.city });
+    }
+    var cb = m.querySelector ? m.querySelector('[data-v306-act="meet-city"]') : null;
+    if(cb) cb.textContent = (meetState.cityMode === 'all' && meetState.city) ? v306T('meetCityAuto') : v306T('meetCityAll');
+    try{
+      var chips = m.querySelectorAll ? m.querySelectorAll('[data-v306-kind]') : [];
+      for(var i = 0; i < chips.length; i++){
+        var k = String(chips[i].getAttribute('data-v306-kind') || '');
+        if(k === meetState.kind){ if(chips[i].classList) chips[i].classList.add('on'); } else { if(chips[i].classList) chips[i].classList.remove('on'); }
+      }
+    }catch(e0){}
+    var list = v306El('v306MeetList'); if(!list) return false;
+    if(meetState.loading){ list.innerHTML = '<p class="v306state">' + v306Esc(v306T('meetLoading')) + '</p>'; return true; }
+    if(meetState.err){ list.innerHTML = '<p class="v306state err">' + v306Esc(v306T('meetErr')) + '</p>'; return true; }
+    if(!meetState.items || !meetState.items.length){ list.innerHTML = '<p class="v306state">' + v306Esc(v306T('meetEmpty')) + '</p>'; return true; }
+    var h = '';
+    for(var j = 0; j < meetState.items.length; j++) h += v306MeetRoomHtml(meetState.items[j]);
+    list.innerHTML = h;
+    return true;
+  }
+  function v306MeetFetch(cb){
+    var seq = ++meetState.seq;
+    var city = (meetState.cityMode === 'all') ? '' : meetState.city;
+    var url = V306_MEET_API + '/rooms';
+    var q = [];
+    if(city) q.push('city=' + encodeURIComponent(city));
+    if(meetState.kind) q.push('kind=' + encodeURIComponent(meetState.kind));
+    if(q.length) url += '?' + q.join('&');
+    meetState.loading = true; meetState.err = false;
+    try{ v306MeetPaint(); }catch(e0){}
+    if(typeof fetch !== 'function'){ meetState.loading = false; meetState.err = true; v306MeetPaint(); if(cb) cb(false); return false; }
+    var hdrs = { 'Accept':'application/json' };
+    try{ if(typeof window.jb283WorkerHeaders === 'function') hdrs = window.jb283WorkerHeaders(url, hdrs); }catch(e1){}
+    the_fetch(url, hdrs);
+    function the_fetch(u, h){
+      fetch(u, { method:'GET', headers:h }).then(function(r){ return r.json(); }).then(function(j){
+        if(seq !== meetState.seq) return;
+        meetState.loading = false;
+        if(j && j.ok && Object.prototype.toString.call(j.items) === '[object Array]'){ meetState.items = j.items; meetState.err = false; }
+        else { meetState.items = []; meetState.err = true; }
+        try{ v306MeetPaint(); }catch(e2){}
+        if(typeof cb === 'function') cb(!meetState.err);
+      }, function(){
+        if(seq !== meetState.seq) return;
+        meetState.loading = false; meetState.err = true; meetState.items = [];
+        try{ v306MeetPaint(); }catch(e3){}
+        if(typeof cb === 'function') cb(false);
+      });
+    }
+    return true;
+  }
+  function v306MeetOpen(){
+    try{ var ex = v306El('v306MeetModal'); if(ex && String(ex.getAttribute('data-lang') || '') !== v306Lang() && ex.parentNode){ ex.parentNode.removeChild(ex); } }catch(eL){}
+    var m = v306MeetEnsure(); if(!m) return false;
+    if(!meetState.open){
+      meetState.open = true;
+      meetState.city = v306MeetCity();
+      meetState.cityMode = meetState.city ? 'auto' : 'all';
+      meetState.kind = '';
+      m.hidden = false;
+      try{ v306MeetPaint(); }catch(e0){}
+      v306MeetFetch();
+    } else {
+      m.hidden = false;
+      v306MeetFetch();
+    }
+    return true;
+  }
+  function v306MeetClose(){
+    var m = v306El('v306MeetModal'); if(m) m.hidden = true;
+    meetState.open = false;
+    return true;
+  }
+  function v306MeetGoRoom(id){
+    var room = String(id || '').trim();
+    if(!room) return false;
+    var city = (meetState.cityMode === 'all') ? '' : meetState.city;
+    var url = v306ChatUrl({ room:room, city:city, lang:v306Lang(), nickname:v306MeetNick() });
+    v306MeetClose();
+    return v306OpenUrl(url);
+  }
+  function v306MeetCreate(){
+    var city = (meetState.cityMode === 'all') ? '' : meetState.city;
+    var url = v306ChatUrl({ city:city, lang:v306Lang(), nickname:v306MeetNick() });
+    v306MeetClose();
+    return v306OpenUrl(url);
+  }
+  /* ===== 📷 QR 안전 스캔 ===== */
+  var V306_QR_PAY_RE = /^(?:000201|promptpay:|ppay:|khqr:|aba:|paynow:|duitnow:|qris:|upi:|truemoney:|rabbitlinepay:)/i;
+  var V306_QR_PAY_TXT = /(?:promptpay|khqr|paynow|duitnow|qris|upi:\/\/|bank\s*transfer|โอนเงิน|พร้อมเพย์|บัญชี|transfer\s+to|account\s*(?:no|number)|iban|acct|收款|转账|銀行口座|振込)/i;
+  var V306_QR_SCHEME_RE = /^(?:tel:|sms:|smsto:|mailto:|geo:|market:|tg:|whatsapp:|line:|kakaotalk:|kakaoplus:|weixin:|wechat:)/i;
+  var V306_QR_DANGER_RE = /^(?:javascript:|data:|vbscript:|file:|intent:|jar:|blob:)/i;
+  function v306QrClassify(raw){
+    var t = String(raw == null ? '' : raw).trim();
+    if(!t) return { kind:'empty', url:'', scheme:'', raw:'' };
+    if(/^https?:\/\//i.test(t)) return { kind:'url', url:t, scheme:'', raw:t };
+    if(V306_QR_DANGER_RE.test(t)) return { kind:'danger', url:'', scheme:t.slice(0, t.indexOf(':')), raw:t };
+    if(/^wifi:/i.test(t)) return { kind:'wifi', url:'', scheme:'wifi', raw:t };
+    if(V306_QR_PAY_RE.test(t)) return { kind:'payment', url:'', scheme:'', raw:t };
+    if(V306_QR_SCHEME_RE.test(t)) return { kind:'scheme', url:'', scheme:t.slice(0, t.indexOf(':')), raw:t };
+    if(V306_QR_PAY_TXT.test(t)) return { kind:'payment', url:'', scheme:'', raw:t };
+    return { kind:'text', url:'', scheme:'', raw:t };
+  }
+  function v306QrDescribe(text, lang){
+    var c = v306QrClassify(text);
+    var l = lang || v306Lang();
+    var out = { kind:c.kind, title:'', advice:'', raw:c.raw, url:c.url, inspect:null };
+    if(c.kind === 'url'){
+      out.title = v306T('qrResUrl');
+      try{ var jb = (typeof window !== 'undefined' && window.jb279) ? window.jb279 : null; if(jb && typeof jb.inspectUrl === 'function') out.inspect = jb.inspectUrl(c.url, l); }catch(e){}
+      return out;
+    }
+    if(c.kind === 'payment'){ out.title = v306T('qrResPayment'); out.advice = v306T('qrAdvPayment'); return out; }
+    if(c.kind === 'wifi'){ out.title = v306T('qrResWifi'); out.advice = v306T('qrAdvWifi'); return out; }
+    if(c.kind === 'danger'){ out.title = v306T('qrResDanger'); out.advice = v306T('qrAdvDanger'); return out; }
+    if(c.kind === 'scheme'){ out.title = v306T('qrResScheme'); out.advice = v306T('qrAdvScheme'); return out; }
+    if(c.kind === 'empty'){ out.title = v306T('qrNoQr'); out.advice = ''; return out; }
+    out.title = v306T('qrResText'); out.advice = v306T('qrAdvText');
+    return out;
+  }
+  function v306QrStatus(msg){
+    var st = v306El('v306QrStatus'); if(!st) return false;
+    if(!msg){ st.hidden = true; st.textContent = ''; return true; }
+    st.hidden = false; st.textContent = String(msg);
+    return true;
+  }
+  function v306QrEnsure(){
+    var m = v306El('v306QrModal'); if(m) return m;
+    if(typeof document === 'undefined' || !document.body) return null;
+    m = document.createElement('div');
+    m.id = 'v306QrModal'; m.className = 'v306m'; m.hidden = true;
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', v306T('qrTitle'));
+    m.innerHTML = '<div class="v306card" role="document">'
+      + '<div class="v306head"><h3 class="v306title" id="v306QrTitle">' + v306Esc(v306T('qrTitle')) + '</h3>'
+      + '<button type="button" class="v306x" data-v306-act="qr-close" aria-label="' + v306Esc(v306T('qrClose')) + '">✕</button></div>'
+      + '<p class="v306lead">' + v306Esc(v306T('qrLead')) + '</p>'
+      + '<div class="v306row2">'
+      + '<button type="button" class="v306btn pri big" id="v306QrCam">' + v306Esc(v306T('qrCam')) + '</button>'
+      + '<button type="button" class="v306btn big" id="v306QrAlbum">' + v306Esc(v306T('qrAlbum')) + '</button>'
+      + '</div>'
+      + '<input type="file" id="v306QrCamInput" accept="image/*" capture="environment" hidden>'
+      + '<input type="file" id="v306QrAlbumInput" accept="image/*" hidden>'
+      + '<div class="v306row" style="margin-top:10px">'
+      + '<input type="text" id="v306QrPaste" class="v306inp" placeholder="' + v306Esc(v306T('qrPastePh')) + '" autocomplete="off" autocapitalize="off" spellcheck="false">'
+      + '<button type="button" class="v306btn" data-v306-act="qr-paste">' + v306Esc(v306T('qrPasteBtn')) + '</button>'
+      + '</div>'
+      + '<p class="v306state" id="v306QrStatus" hidden></p>'
+      + '<div id="v306QrResult"></div>'
+      + '</div>';
+    try{ document.body.appendChild(m); }catch(e){ return null; }
+    var ci = v306El('v306QrCamInput'), ai = v306El('v306QrAlbumInput');
+    function onPick(ev){ var f = ev && ev.target && ev.target.files && ev.target.files[0]; try{ ev.target.value = ''; }catch(e0){} if(f) v306QrReadFile(f); }
+    if(ci && ci.addEventListener) ci.addEventListener('change', onPick);
+    if(ai && ai.addEventListener) ai.addEventListener('change', onPick);
+    var cb = v306El('v306QrCam'); if(cb && cb.addEventListener) cb.addEventListener('click', function(){ if(ci) try{ ci.click(); }catch(e1){} });
+    var ab = v306El('v306QrAlbum'); if(ab && ab.addEventListener) ab.addEventListener('click', function(){ if(ai) try{ ai.click(); }catch(e2){} });
+    return m;
+  }
+  function v306QrOpen(){
+    var m = v306QrEnsure(); if(!m) return false;
+    var res = v306El('v306QrResult'); if(res) res.innerHTML = '';
+    v306QrStatus('');
+    m.hidden = false;
+    return true;
+  }
+  function v306QrClose(){
+    var m = v306El('v306QrModal'); if(m) m.hidden = true;
+    return true;
+  }
+  function v306QrReadFile(f){
+    if(!f) return false;
+    try{
+      if(typeof FileReader !== 'function'){ v306QrStatus(v306T('qrNoScan')); return false; }
+      var fr = new FileReader();
+      fr.onload = function(){ v306QrScan(String(fr.result || '')); };
+      fr.onerror = function(){ v306QrStatus(v306T('qrNoQr')); };
+      fr.readAsDataURL(f);
+      return true;
+    }catch(e){ v306QrStatus(v306T('qrNoQr')); return false; }
+  }
+  var qrSeq = 0;
+  function v306QrScan(dataUrl){
+    var seq = ++qrSeq;
+    v306QrStatus(v306T('qrScanning'));
+    var tried = false;
+    function done(v){ if(seq !== qrSeq) return; v306QrDone(String(v || '')); }
+    try{
+      var N = (typeof window !== 'undefined' && window.AndroidNative) ? window.AndroidNative : null;
+      if(N && typeof N.scanQr === 'function'){
+        tried = true;
+        var p = N.scanQr(String(dataUrl));
+        if(p && typeof p.then === 'function') p.then(done, function(){ done(''); }); else done('');
+      }
+    }catch(e0){ tried = false; }
+    if(!tried){
+      try{
+        var jb = (typeof window !== 'undefined' && window.jb279) ? window.jb279 : null;
+        if(jb && typeof jb.webQrDetect === 'function'){ tried = true; jb.webQrDetect(String(dataUrl), done); }
+      }catch(e1){}
+    }
+    if(!tried){ v306QrStatus(v306T('qrNoScan')); return false; }
+    try{
+      setTimeout(function(){
+        if(seq !== qrSeq) return;
+        var st = v306El('v306QrStatus');
+        if(st && !st.hidden && st.textContent === v306T('qrScanning')) v306QrStatus(v306T('qrNoQr'));
+      }, 8000);
+    }catch(e2){}
+    return true;
+  }
+  function v306QrDone(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s){ v306QrStatus(v306T('qrNoQr')); return false; }
+    v306QrStatus('');
+    return v306QrShow(s);
+  }
+  function v306QrShow(text){
+    var res = v306QrDescribe(text, v306Lang());
+    if(res.kind === 'url'){
+      try{
+        var jb = (typeof window !== 'undefined' && window.jb279) ? window.jb279 : null;
+        if(jb && typeof jb.showVerdict === 'function'){
+          v306QrClose();
+          if(jb.showVerdict(res.url, { source:'qr' })) return true;
+        }
+      }catch(e0){}
+    }
+    var box = v306El('v306QrResult'); if(!box) return false;
+    var cls = (res.kind === 'payment' || res.kind === 'danger') ? 'warn' : ((res.kind === 'wifi' || res.kind === 'scheme' || res.kind === 'empty') ? 'mid' : 'ok');
+    var raw = res.raw.length > 200 ? (res.raw.slice(0, 200) + '…') : res.raw;
+    var h = '<div class="v306qrres ' + cls + '">'
+      + '<b class="v306qrt">' + v306Esc(res.title) + '</b>'
+      + (res.advice ? '<p class="v306qra">' + v306Esc(res.advice) + '</p>' : '');
+    if(res.inspect){
+      try{
+        var jb2 = (typeof window !== 'undefined' && window.jb279) ? window.jb279 : null;
+        if(jb2 && typeof jb2.resultCard === 'function') h += jb2.resultCard(res.inspect);
+        else if(res.inspect.title) h += '<p class="v306qra">' + v306Esc(String(res.inspect.title)) + ' · ' + v306Esc(String(res.inspect.advice || '')) + '</p>';
+      }catch(e1){}
+    }
+    if(res.raw && res.kind !== 'empty'){
+      h += '<p class="v306qrl">' + v306Esc(v306T('qrContent')) + '</p><code class="v306qrc">' + v306Esc(raw) + '</code>';
+    }
+    h += '</div>';
+    box.innerHTML = h;
+    return true;
+  }
+  function v306QrPaste(){
+    var inp = v306El('v306QrPaste');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if(!v){ v306Toast(v306T('qrNoQr')); return false; }
+    return v306QrShow(v);
+  }
+
+  /* ===== 🗣️ AI 튜터 — 음성인식 방식 칩 (✨ 정밀 / 🎤 기본) ===== */
+  function v306TutorEngineActive(){
+    try{
+      if(typeof AND === 'undefined' || !AND) return 'basic';
+      if(typeof AND.hasOwnDeepgramKey === 'function' && AND.hasOwnDeepgramKey()
+         && typeof AND.hasDeepgramKey === 'function' && AND.hasDeepgramKey()) return 'precise';
+    }catch(e){}
+    return 'basic';
+  }
+  function v306TutorEngineLabel(mode){ return mode === 'precise' ? v306T('tutorPrecise') : v306T('tutorBasic'); }
+  function v306TutorPaint(){
+    var m = v306El('v265CallModal'); if(!m) return false;
+    var card = v306El('v265CallCard'); if(!card) return false;
+    var chip = v306El('v306TutorEngine');
+    if(!chip){
+      chip = document.createElement('div');
+      chip.id = 'v306TutorEngine'; chip.className = 'v306tEngine';
+      chip.setAttribute('role', 'status');
+      var ref = v306El('v286CallLangRow') || v306El('v283TutorHint') || v306El('v265CallTimer');
+      try{ if(ref && ref.parentNode) ref.parentNode.insertBefore(chip, ref.nextSibling); else card.appendChild(chip); }catch(e0){ return false; }
+    }
+    var mode = v306TutorEngineActive();
+    var lab = v306TutorEngineLabel(mode);
+    chip.textContent = lab;
+    chip.setAttribute('data-mode', mode);
+    chip.setAttribute('aria-label', v306T('tutorAria') + ' · ' + lab);
+    return true;
+  }
+
+  /* ===== 🖼️ 파일 선택(input[type=file]) 클릭 보강 (P0 후속) =====
+     v305 실기기 제보: 메뉴주문 📷 사진 추가 · 🖼️ 앨범에서 추가 · 영수증 · 앨범 번역 버튼을 눌러도
+     선택 창이 열리지 않음. hidden / display:none 인 <input type=file> 은 일부 WebView 에서 .click() 이
+     무시되므로, 누르기 직전에 화면 밖(1px)으로 잠깐 드러냈다가 원래대로 되돌린다 — 모든 사진·앨범 버튼 공통 경로.
+     (v306FileClick 은 HTMLInputElement.prototype.click 한 곳만 감싸서 메뉴주문·영수증·앨범 번역·일기·바가지 등 전부에 적용) */
+  function v306FileClickWith(el, orig){
+    var wasHidden = !!el.hidden, st = el.style;
+    var sd = st ? st.display : '', sp = st ? st.position : '';
+    try{
+      if(st){ st.position = 'fixed'; st.left = '-9999px'; st.top = '0'; st.width = '1px'; st.height = '1px'; st.opacity = '0'; st.display = 'block'; }
+      if(el.hidden) el.hidden = false;
+    }catch(e0){}
+    var restore = function(){
+      try{
+        if(wasHidden) el.hidden = true;
+        if(st){ st.display = sd; st.position = sp; st.left = ''; st.top = ''; st.width = ''; st.height = ''; st.opacity = ''; }
+      }catch(e1){}
+    };
+    var out;
+    try{ out = orig.apply(el, []); }catch(e2){ restore(); return false; }
+    try{ setTimeout(restore, 2500); }catch(e3){ restore(); }
+    return out;
+  }
+  function v306FileClickPatch(){
+    try{
+      if(typeof HTMLInputElement === 'undefined' || !HTMLInputElement.prototype) return false;
+      var P = HTMLInputElement.prototype;
+      if(P.__v306fileClick) return true;
+      var orig = P.click;
+      if(typeof orig !== 'function') return false;
+      P.__v306fileClick = true;
+      P.click = function(){
+        try{
+          if(this && String(this.type || '').toLowerCase() === 'file' && (this.hidden || (this.style && this.style.display === 'none'))){
+            return v306FileClickWith(this, orig);
+          }
+        }catch(e0){}
+        return orig.apply(this, arguments);
+      };
+      return true;
+    }catch(e){ return false; }
+  }
+  try{ v306FileClickPatch(); }catch(eFP){}
+
+  /* ===== 스타일 · 연결 ===== */
+  function v306Style(){
+    try{
+      if(typeof document === 'undefined' || v306El('v306Style')) return false;
+      var css = ''
+        + '#v276SoonBadge1{display:none !important}\n'
+        + '.v306m{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,12,5,.5)}\n'
+        + '.v306m[hidden]{display:none !important}\n'
+        + '.v306card{width:100%;max-width:540px;max-height:88vh;overflow:auto;background:#fffdf6;color:#1e1c17;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);font-family:inherit}\n'
+        + '.v306head{display:flex;align-items:center;gap:8px;margin-bottom:6px}\n'
+        + '.v306title{flex:1 1 auto;min-width:0;margin:0;font-size:17px;font-weight:900;line-height:1.3}\n'
+        + '.v306x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #e6dcc4;background:#fff;color:#5b5240;font-size:16px;font-weight:900;cursor:pointer}\n'
+        + '.v306lead{margin:0 0 6px;font-size:12.5px;font-weight:700;color:#6b6148;line-height:1.5}\n'
+        + '.v306rule{margin:0 0 10px;font-size:12px;font-weight:800;color:#b45309;background:#fff3d6;border:1px solid #f2cf85;border-radius:10px;padding:7px 9px;line-height:1.45}\n'
+        + '.v306row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}\n'
+        + '.v306row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n'
+        + '.v306city{flex:1 1 auto;min-width:110px;font-size:12.5px;font-weight:900;color:#8a5a00}\n'
+        + '.v306btn{flex:0 0 auto;border:1px solid #e6dcc4;background:#fff;color:#3c3424;font-family:inherit;font-size:13px;font-weight:900;border-radius:12px;padding:9px 12px;cursor:pointer}\n'
+        + '.v306btn.sm{font-size:12px;padding:6px 9px;border-radius:999px}\n'
+        + '.v306btn.big{width:100%;padding:12px 12px;font-size:14px}\n'
+        + '.v306btn.pri{background:linear-gradient(135deg,#ffb300,#ffcf40);border-color:#ffb300;color:#231c00}\n'
+        + '.v306chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}\n'
+        + '.v306chip{flex:0 0 auto;border:1px solid #e6dcc4;background:#fff;color:#3c3424;font-family:inherit;font-size:12.5px;font-weight:900;border-radius:999px;padding:6px 11px;cursor:pointer}\n'
+        + '.v306chip.on{background:#ffb300;border-color:#ffb300;color:#231c00}\n'
+        + '.v306list{margin-top:8px}\n'
+        + '.v306state{margin:10px 0;font-size:13px;font-weight:800;color:#7a715a;text-align:center}\n'
+        + '.v306state.err{color:#b91c1c}\n'
+        + '.v306hint{margin:10px 0 0;font-size:11.5px;color:#8a8068;line-height:1.5}\n'
+        + '.v306room{border:1px solid #ecdfc0;background:#fff;border-radius:16px;padding:11px 12px;margin:8px 0;cursor:pointer}\n'
+        + '.v306rtop{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n'
+        + '.v306tag{font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;background:#fff4d6;border:1px solid #f0d595;color:#7a5600;white-space:nowrap}\n'
+        + '.v306tag.flash{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}\n'
+        + '.v306left{margin-left:auto;font-size:11px;font-weight:800;color:#8a8068;white-space:nowrap}\n'
+        + '.v306rtitle{display:block;margin:6px 0 4px;font-size:15px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}\n'
+        + '.v306rmeta{display:flex;align-items:center;gap:5px;font-size:12px;color:#6b6148;flex-wrap:wrap}\n'
+        + '.v306av{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#ffd54f;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px}\n'
+        + '.v306av img{width:100%;height:100%;object-fit:cover}\n'
+        + '.v306dot{opacity:.5}\n'
+        + '.v306inp{flex:1 1 150px;min-width:0;border:1px solid #e6dcc4;border-radius:12px;padding:9px 10px;font-family:inherit;font-size:13px;background:#fff;color:#1e1c17}\n'
+        + '.v306qrres{border-radius:14px;padding:11px 12px;margin-top:10px;border:1px solid #e6dcc4;background:#fff}\n'
+        + '.v306qrres.ok{background:#f0fdf4;border-color:#86efac}\n'
+        + '.v306qrres.mid{background:#fffbeb;border-color:#fcd34d}\n'
+        + '.v306qrres.warn{background:#fef2f2;border-color:#fca5a5}\n'
+        + '.v306qrt{display:block;font-size:14px;font-weight:900;margin-bottom:4px}\n'
+        + '.v306qra{margin:4px 0;font-size:12.5px;font-weight:700;line-height:1.55;color:#3c3424}\n'
+        + '.v306qrl{margin:8px 0 2px;font-size:11px;font-weight:900;color:#8a8068}\n'
+        + '.v306qrc{display:block;white-space:pre-wrap;word-break:break-all;font-size:11.5px;background:#f7f2e4;border-radius:8px;padding:6px 8px;color:#3c3424}\n'
+        + '.v306tEngine{display:inline-flex;align-items:center;gap:4px;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#f3e8ff;border:1px solid #d8b4fe;color:#6b21a8;font-size:11.5px;font-weight:900}\n'
+        + '.v306tEngine[data-mode="basic"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985}\n'
+        + 'html[data-theme="dark"] .v306card{background:#1b1811;color:#f4efe2}\n'
+        + 'html[data-theme="dark"] .v306lead,html[data-theme="dark"] .v306rmeta,html[data-theme="dark"] .v306left,html[data-theme="dark"] .v306hint,html[data-theme="dark"] .v306state{color:#c9bd9f}\n'
+        + 'html[data-theme="dark"] .v306x,html[data-theme="dark"] .v306btn,html[data-theme="dark"] .v306chip,html[data-theme="dark"] .v306room,html[data-theme="dark"] .v306inp,html[data-theme="dark"] .v306qrres{background:#26221a;border-color:#453a24;color:#f4efe2}\n'
+        + 'html[data-theme="dark"] .v306btn.pri,html[data-theme="dark"] .v306chip.on{background:linear-gradient(135deg,#ffb300,#ffcf40);color:#231c00}\n'
+        + 'html[data-theme="dark"] .v306rule{background:#3a2a10;border-color:#7a5a1f;color:#fcd34d}\n'
+        + 'html[data-theme="dark"] .v306qrc{background:#2c2619;color:#f4efe2}\n'
+        + 'html[data-theme="dark"] .v306qrres.ok{background:#12291a;border-color:#166534}\n'
+        + 'html[data-theme="dark"] .v306qrres.mid{background:#2e2410;border-color:#785a15}\n'
+        + 'html[data-theme="dark"] .v306qrres.warn{background:#331414;border-color:#7f1d1d}\n';
+      var st = document.createElement('style'); st.id = 'v306Style'; st.textContent = css;
+      (document.head || document.documentElement || document.body).appendChild(st);
+      return true;
+    }catch(e){ return false; }
+  }
+  var v306MeetHooked = false, v306TutorHooked = false;
+  function v306MeetHook(){
+    try{
+      var jb = window.jb276;
+      if(jb && typeof jb.panelOpen === 'function' && !jb.__v306meet){
+        var orig = jb.panelOpen;
+        jb.panelOpen = function(name){ if(String(name) === 'meet') return v306MeetOpen(); return orig.apply(this, arguments); };
+        jb.__v306meet = true;
+      }
+    }catch(e0){}
+    if(!v306MeetHooked && typeof document !== 'undefined' && document && document.addEventListener){
+      v306MeetHooked = true;
+      document.addEventListener('click', function(ev){
+        var n = ev && ev.target, d = 0;
+        while(n && d < 8){
+          try{ if(n.id === 'v276IcoMeet'){ if(ev.preventDefault) ev.preventDefault(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(ev.stopPropagation) ev.stopPropagation(); v306MeetOpen(); return; } }catch(e1){}
+          n = n.parentNode; d++;
+        }
+      }, true);
+    }
+    return true;
+  }
+  function v306TutorHook(){
+    if(v306TutorHooked) return true;
+    v306TutorHooked = true;
+    try{
+      var btn = v306El('v265CallBtn');
+      if(btn && btn.addEventListener) btn.addEventListener('click', function(){ setTimeout(v306TutorPaint, 80); setTimeout(v306TutorPaint, 500); });
+      var m = v306El('v265CallModal');
+      if(m && typeof MutationObserver === 'function'){
+        var mo = new MutationObserver(function(){ try{ if(!m.hidden) v306TutorPaint(); }catch(e0){} });
+        mo.observe(m, { attributes:true, attributeFilter:['hidden','class','style'] });
+      }
+    }catch(e1){}
+    return true;
+  }
+  function v306ApplyLang(){
+    try{
+      var qm = v306El('v306QrModal');
+      if(qm && !qm.hidden){
+        try{ qm.parentNode.removeChild(qm); }catch(e0){}
+        v306QrOpen();
+      }
+    }catch(e1){}
+    try{ v306TutorPaint(); }catch(e2){}
+    return true;
+  }
+  function v306DocClick(ev){
+    var n = ev && ev.target, d = 0, act = '', room = '', kind = null;
+    while(n && d < 10){
+      try{
+        if(n.getAttribute){
+          var a = n.getAttribute('data-v306-act'); if(a){ act = String(a); break; }
+          var r = n.getAttribute('data-v306-room'); if(r){ room = String(r); break; }
+          var k = n.getAttribute('data-v306-kind'); if(k !== null && n.parentNode && n.parentNode.id === 'v306MeetKinds'){ kind = String(k); break; }
+        }
+      }catch(e0){}
+      n = n.parentNode; d++;
+    }
+    if(act){
+      if(ev && ev.preventDefault) ev.preventDefault();
+      if(act === 'meet-close'){ v306MeetClose(); return; }
+      if(act === 'meet-refresh'){ v306MeetFetch(); return; }
+      if(act === 'meet-create'){ v306MeetCreate(); return; }
+      if(act === 'meet-city'){
+        if(meetState.city && meetState.cityMode !== 'all'){ meetState.cityMode = 'all'; }
+        else if(meetState.city){ meetState.cityMode = 'auto'; }
+        else { meetState.cityMode = 'all'; }
+        v306MeetPaint(); v306MeetFetch(); return;
+      }
+      if(act === 'qr-close'){ v306QrClose(); return; }
+      if(act === 'qr-paste'){ v306QrPaste(); return; }
+      return;
+    }
+    if(kind !== null){
+      meetState.kind = kind;
+      v306MeetPaint(); v306MeetFetch(); return;
+    }
+    if(room){ v306MeetGoRoom(room); return; }
+    if(ev && ev.target === v306El('v306MeetModal')){ v306MeetClose(); return; }
+    if(ev && ev.target === v306El('v306QrModal')){ v306QrClose(); return; }
+  }
+  (function v306Init(){
+    try{ v306Style(); }catch(e0){}
+    try{ v306MeetHook(); }catch(e1){}
+    try{ v306TutorHook(); }catch(e2){}
+    try{ if(typeof document !== 'undefined' && document && document.addEventListener){
+      document.addEventListener('click', v306DocClick, false);
+      document.addEventListener('keydown', function(e){ try{ if(e && (e.key === 'Escape' || e.keyCode === 27)){ v306MeetClose(); v306QrClose(); } }catch(e3){} }, false);
+      document.addEventListener('change', function(e){ try{ if(e && e.target && e.target.id === 'uiLangSel'){ v306ApplyLang(); } }catch(e4){} }, true);
+    } }catch(e5){}
+    try{ setTimeout(v306MeetHook, 700); setTimeout(v306MeetHook, 2200); }catch(e6){}
+  })();
+
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb306QrOpen = v306QrOpen;
+      window.jb306QrClassify = v306QrClassify;
+      window.jb306QrDescribe = v306QrDescribe;
+      window.v306Unesc = v306Unesc;
+      window.v306TutorPaint = v306TutorPaint;
+      window.jb306 = {
+        unesc:v306Unesc, chatUrl:v306ChatUrl, meetOpen:v306MeetOpen, meetClose:v306MeetClose,
+        meetGoRoom:v306MeetGoRoom, meetCreate:v306MeetCreate, meetFetch:v306MeetFetch, meetRoomHtml:v306MeetRoomHtml,
+        meetHook:v306MeetHook, qrOpen:v306QrOpen, qrClassify:v306QrClassify, qrDescribe:v306QrDescribe, qrShow:v306QrShow,
+        qrPaste:v306QrPaste, tutorPaint:v306TutorPaint, tutorEngine:v306TutorEngineActive,
+        fileClickPatch:v306FileClickPatch, applyLang:v306ApplyLang, state:function(){ return meetState; }, i18n:V306_I18N, t:v306T, lang:v306Lang,
+        CHAT_URL:V306_CHAT_URL, MEET_API:V306_MEET_API
+      };
+    }
+  }catch(eW306){}
 })();
 
 try{ if(typeof window !== "undefined"){ window.jb290Loaded && window.jb290Loaded("hub"); } }catch(e){}

@@ -36,7 +36,12 @@
       v234GAir:{ko:'✈️ 공항·출입국', en:'✈️ Airport·immigration', ja:'✈️ 空港・出入国', zh:'✈️ 机场·出入境', th:'✈️ สนามบิน·ตรวจคนเข้าเมือง', vi:'✈️ Sân bay·nhập cảnh', es:'✈️ Aeropuerto·inmigración'},
       v234GFood:{ko:'🍽️ 식사·쇼핑', en:'🍽️ Food·shopping', ja:'🍽️ 食事・ショッピング', zh:'🍽️ 餐饮·购物', th:'🍽️ อาหาร·ช้อปปิ้ง', vi:'🍽️ Ăn uống·mua sắm', es:'🍽️ Comida·compras'},
       v234GMove:{ko:'🚇 이동·숙소', en:'🚇 Transport·stay', ja:'🚇 移動・宿泊', zh:'🚇 交通·住宿', th:'🚇 เดินทาง·ที่พัก', vi:'🚇 Di chuyển·lưu trú', es:'🚇 Transporte·alojamiento'},
-      v234GPrep:{ko:'🧳 준비·안전', en:'🧳 Prep·safety', ja:'🧳 準備・安全', zh:'🧳 准备·安全', th:'🧳 เตรียมตัว·ความปลอดภัย', vi:'🧳 Chuẩn bị·an toàn', es:'🧳 Preparar·seguridad'},
+      v234GPrep:{ko:'🧳 출발 준비', en:'🧳 Departure prep', ja:'🧳 出発準備', zh:'🧳 出发准备', th:'🧳 เตรียมออกเดินทาง', vi:'🧳 Chuẩn bị khởi hành', es:'🧳 Preparación de salida'},
+      /* v306: 7개 폴더 재정리 — 🛡️ 안전·스캠 · 🌤️ 날씨·가이드 · 💱 환율·번역 도구 + 📷 QR 안전 스캔 */
+      v234GSafe:{ko:'🛡️ 안전·스캠', en:'🛡️ Safety·scams', ja:'🛡️ 安全・詐欺', zh:'🛡️ 安全·诈骗', th:'🛡️ ปลอดภัย·มิจฉาชีพ', vi:'🛡️ An toàn·lừa đảo', es:'🛡️ Seguridad·estafas'},
+      v234GWeather:{ko:'🌤️ 날씨·가이드', en:'🌤️ Weather·guide', ja:'🌤️ 天気・ガイド', zh:'🌤️ 天气·指南', th:'🌤️ อากาศ·ไกด์', vi:'🌤️ Thời tiết·hướng dẫn', es:'🌤️ Tiempo·guía'},
+      v234GFx:{ko:'💱 환율·번역 도구', en:'💱 Currency·translation tools', ja:'💱 両替・翻訳ツール', zh:'💱 汇率·翻译工具', th:'💱 อัตราแลกเปลี่ยน·เครื่องมือแปล', vi:'💱 Tỷ giá·công cụ dịch', es:'💱 Cambio·herramientas de traducción'},
+      v306QrName:{ko:'QR 안전 스캔', en:'QR safety scan', ja:'QR安全スキャン', zh:'QR安全扫描', th:'สแกน QR อย่างปลอดภัย', vi:'Quét QR an toàn', es:'Escaneo QR seguro'},
       v234Sos:{ko:'긴급 SOS', en:'Emergency SOS', ja:'緊急SOS', zh:'紧急SOS', th:'SOS ฉุกเฉิน', vi:'SOS khẩn cấp', es:'SOS de emergencia'},
       v234Live:{ko:'🎥 라이브 번역', en:'🎥 Live translate', ja:'🎥 ライブ翻訳', zh:'🎥 实时翻译', th:'🎥 แปลสด', vi:'🎥 Dịch trực tiếp', es:'🎥 Traducción en vivo'},
       v234Cam:{ko:'카메라 번역', en:'Camera Translate', ja:'カメラ翻訳', zh:'拍照翻译', th:'แปลกล้อง', vi:'Dịch camera', es:'Traducir cámara'},
@@ -122,12 +127,24 @@
 
   /* ---- 도구 목록 (그룹 · 아이콘 · 이름) ---- */
   var G = {
-    air:  { key:'air',  title:'v234GAir',  bg:'#e0f2fe', ink:'#0369a1' },
-    food: { key:'food', title:'v234GFood', bg:'#ffedd5', ink:'#c2410c' },
-    move: { key:'move', title:'v234GMove', bg:'#dcfce7', ink:'#15803d' },
-    prep: { key:'prep', title:'v234GPrep', bg:'#ede9fe', ink:'#6d28d9' }
+    /* v306: 4개 폴더 → 7개 폴더 (안전·스캠 / 공항·출입국 / 출발 준비 / 식사·쇼핑 / 이동·숙소 / 날씨·가이드 / 환율·번역 도구) */
+    safe:    { key:'safe',    title:'v234GSafe',    bg:'#fee2e2', ink:'#b91c1c' },
+    air:     { key:'air',     title:'v234GAir',     bg:'#e0f2fe', ink:'#0369a1' },
+    prep:    { key:'prep',    title:'v234GPrep',    bg:'#ede9fe', ink:'#6d28d9' },
+    food:    { key:'food',    title:'v234GFood',    bg:'#ffedd5', ink:'#c2410c' },
+    move:    { key:'move',    title:'v234GMove',    bg:'#dcfce7', ink:'#15803d' },
+    weather: { key:'weather', title:'v234GWeather', bg:'#fef9c3', ink:'#a16207' },
+    fx:      { key:'fx',      title:'v234GFx',      bg:'#cffafe', ink:'#0e7490' }
   };
   var TOOLS = [
+    /* v306: 📷 QR 안전 스캔 — 🛡️ 안전·스캠 폴더 맨 위 전용 퀵앱 (식당 메뉴판·전자입국·티켓 QR 검사 · 결제용 이체 QR 제외 안내) */
+    { id:'qrSafe', ico:'📷', k:'v306QrName', g:'safe' },
+    { id:'scamHub', ico:'🛡️', k:'v281HubName', g:'safe' },
+    { id:'sos', ico:'🆘', k:'v234Sos', g:'safe' },
+    { id:'allergyScan', ico:'⚠️', k:'q_allergyScan', g:'safe' },
+    { id:'vault', ico:'🔒', k:'q_vault', g:'safe' },
+    { id:'pharmNum', ico:'🏥', k:'q_pharmNum', g:'safe' },
+
     { id:'airport', ico:'🛫', k:'q_airport', g:'air' },
     { id:'transfer', ico:'🔄', k:'q_transfer', g:'air' },
     { id:'smoke', ico:'🚬', k:'q_smoke', g:'air' },
@@ -139,6 +156,14 @@
     { id:'lostbag', ico:'🧳', k:'q_lostbag', g:'air' },
     { id:'cheapFlight', ico:'💸', k:'q_cheapFlight', g:'air' },
 
+    { id:'prepDocs', ico:'🧳', k:'v274PrepDocs', g:'prep' },
+    { id:'pack', ico:'✅', k:'q_pack', g:'prep' },
+    { id:'plug', ico:'🔌', k:'q_plug', g:'prep' },
+    { id:'offline', ico:'📥', k:'v234Offline', g:'prep' },
+    { id:'card', ico:'💳', k:'q_card', g:'prep' },
+    { id:'rent', ico:'🚗', k:'q_rent', g:'prep' },
+    { id:'course', ico:'🗺️', k:'q_course', g:'prep' },
+
     { id:'delivery', ico:'🛵', k:'q_delivery', g:'food' },
     { id:'restNearby', ico:'🍽️', k:'q_restNearby', g:'food' },
     { id:'michelin', ico:'⭐', k:'q_michelin', g:'food' },
@@ -146,39 +171,28 @@
     { id:'aiPrice', ico:'🏷️', k:'q_aiPrice', g:'food' },
     { id:'aiPharm', ico:'💊', k:'q_aiPharm', g:'food' },
     { id:'ledger', ico:'🧾', k:'q_ledger', g:'food' },
-    { id:'allergyScan', ico:'⚠️', k:'q_allergyScan', g:'food' },
-    { id:'webTr', ico:'🌐', k:'q_webTr', g:'food' },
 
     { id:'taxi', ico:'🚕', k:'q_taxi', g:'move' },
     { id:'lastTrain', ico:'🚇', k:'q_lastTrain', g:'move' },
-    { id:'card', ico:'💳', k:'q_card', g:'move' },
     { id:'kick', ico:'🛴', k:'q_kick', g:'move' },
-    { id:'rent', ico:'🚗', k:'q_rent', g:'move' },
-    { id:'course', ico:'🗺️', k:'q_course', g:'move' },
     { id:'hotelTop5', ico:'🏨', k:'q_hotelTop5', g:'move' },
-    { id:'parcel', ico:'📦', k:'q_parcel', g:'move' },
     { id:'taxiHotel', ico:'🏨', k:'q_taxiHotel', g:'move' },
+    { id:'parcel', ico:'📦', k:'q_parcel', g:'move' },
+    { id:'map', ico:'🗺️', k:'v234Map', g:'move' },
 
-    { id:'scamHub', ico:'🛡️', k:'v281HubName', g:'prep' },
-    { id:'prepDocs', ico:'🧳', k:'v274PrepDocs', g:'prep' },
-    { id:'fx', ico:'💱', k:'q_fx', g:'prep' },
-    { id:'pack', ico:'✅', k:'q_pack', g:'prep' },
-    { id:'pharmNum', ico:'🏥', k:'q_pharmNum', g:'prep' },
-    { id:'plug', ico:'🔌', k:'q_plug', g:'prep' },
-    { id:'atm', ico:'🏧', k:'q_atm', g:'prep' },
-    { id:'mySpots', ico:'🎯', k:'q_mySpots', g:'prep' },
-    { id:'wxClothes', ico:'👕', k:'q_wxClothes', g:'prep' },
-    { id:'wxUv', ico:'☀️', k:'q_wxUv', g:'prep' },
-    { id:'wxRain', ico:'☔', k:'q_wxRain', g:'prep' },
-    { id:'docent', ico:'🏛️', k:'q_docent', g:'prep' },
-    { id:'ytStudy', ico:'🎓', k:'q_ytStudy', g:'prep' },
-    { id:'vault', ico:'🔒', k:'q_vault', g:'prep' },
-    { id:'sos', ico:'🆘', k:'v234Sos', g:'prep' },
-    { id:'live', ico:'🎥', k:'v234Live', g:'prep' },
-    { id:'cam', ico:'📷', k:'v234Cam', g:'prep' },
-    { id:'album', ico:'🖼️', k:'v234Album', g:'prep' },
-    { id:'offline', ico:'📥', k:'v234Offline', g:'prep' },
-    { id:'map', ico:'🗺️', k:'v234Map', g:'prep' }
+    { id:'wxClothes', ico:'👕', k:'q_wxClothes', g:'weather' },
+    { id:'wxUv', ico:'☀️', k:'q_wxUv', g:'weather' },
+    { id:'wxRain', ico:'☔', k:'q_wxRain', g:'weather' },
+    { id:'ytStudy', ico:'🎓', k:'q_ytStudy', g:'weather' },
+    { id:'docent', ico:'🏛️', k:'q_docent', g:'weather' },
+    { id:'mySpots', ico:'🎯', k:'q_mySpots', g:'weather' },
+
+    { id:'fx', ico:'💱', k:'q_fx', g:'fx' },
+    { id:'atm', ico:'🏧', k:'q_atm', g:'fx' },
+    { id:'webTr', ico:'🌐', k:'q_webTr', g:'fx' },
+    { id:'live', ico:'🎥', k:'v234Live', g:'fx' },
+    { id:'cam', ico:'📷', k:'v234Cam', g:'fx' },
+    { id:'album', ico:'🖼️', k:'v234Album', g:'fx' },
   ];
   var BY_ID = {}; TOOLS.forEach(function(t){ BY_ID[t.id] = t; });
   /* v264: 🎓 유튜브 학습 노출 잠금 — 도구 정의(TOOLS)는 그대로 두고 목록·즐겨찾기·검색에서만 뺀다 (플래그 true 면 원래대로) */
@@ -229,7 +243,7 @@
   }
   function renderFolders(){
     var box = document.getElementById('v234Folders'); if(!box) return;
-    var order = ['air', 'food', 'move', 'prep'];
+    var order = ['safe', 'air', 'prep', 'food', 'move', 'weather', 'fx'];   /* v306: 7개 폴더 */
     var h = '';
     for(var oi = 0; oi < order.length; oi++){
       var gk = order[oi], meta = G[gk];
@@ -270,6 +284,7 @@
     for(var i = 0; i < TOOLS.length; i++){
       var t = TOOLS[i], hay = (toolLabel(t) + ' ' + t.id + ' ' + t.ico).toLowerCase();
       if(t.id === 'scamHub') hay += ' 스캠 바가지 사이트 qr 피싱 공식 공식사이트 대행 주의보 위치 스캠주의보 통합 판독기 rip-off scam phishing official';   /* v281: 서랍 검색어 보강 */
+      if(t.id === 'qrSafe') hay += ' qr QR 스캔 안전 메뉴판 전자입국 티켓 이체 결제 사기 피싱 스캠 scan menu ticket arrival payment';   /* v306: QR 안전 스캔 검색어 */
       if(ytStudyHidden(t.id)) continue;   /* v264: 검색 결과에서도 유튜브 학습 제외 */
       if(hay.indexOf(q) >= 0) hits.push(t);
     }
@@ -291,6 +306,8 @@
   function runTool(id){
     var t = String(id || '');
     if(ytStudyHidden(t)) return false;   /* v264: 숨김 도구는 직접 호출해도 실행하지 않는다 */
+    /* v306: 📷 QR 안전 스캔 전용 퀵앱 → 허브(v281-hub.js)의 v306QrOpen */
+    if(t === 'qrSafe'){ try{ if(typeof window.jb306QrOpen === 'function') return !!window.jb306QrOpen(); if(typeof window.jb290Ensure === 'function'){ window.jb290Ensure('hub', function(ok){ if(ok) try{ window.jb306QrOpen && window.jb306QrOpen(); }catch(eQrB){} }); return true; } }catch(eQr){} return false; }
     if(t === 'scamHub'){ try{ if(typeof window.jb281Open === 'function') return !!window.jb281Open(''); if(typeof window.jb290Ensure === 'function'){ window.jb290Ensure('hub', function(ok){ if(ok) try{ window.jb281Open && window.jb281Open(''); }catch(e281b){} }); return true; } }catch(e281){ } return false; }
     try{ if(t === 'airport'){ var hub = window.jbTravelHub; if(hub && typeof hub.apOpenModal === 'function'){ hub.apOpenModal(''); return true; } } }catch(eA){}
     if(t === 'prepDocs'){ try{ window.v234DrawerClose(); if(window.jb273 && typeof window.jb273.openPrep === 'function') return !!window.jb273.openPrep(); }catch(ePD){} return false; }

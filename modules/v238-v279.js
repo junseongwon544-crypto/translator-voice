@@ -1727,7 +1727,7 @@
         v305VisaTag(id2, (mode === 'qr' ? '🔲 ' : '') + title);
       }
       toast238(tr305('visaDocSaved'));
-      try{ if(window.jb290SavedToast) window.jb290SavedToast(); }catch(eS){}
+      try{ if(window.v290SavedToast) window.v290SavedToast(); }catch(eS){}
       try{ if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }catch(e1){}
       try{ v238PaintInline(); }catch(e2){}
       if(typeof window !== 'undefined' && window.console && console.log){ try{ console.log('v305 visa linked', title); }catch(e3){} }

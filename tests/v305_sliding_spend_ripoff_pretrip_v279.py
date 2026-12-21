@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v305 검사 — June bee v305 (1.0.105) 🍽️ 비서 하단 5개 메뉴 슬라이딩 · 🧾 지출 통화 보호 ·
+"""v305 검사 — June bee v305 (1.0.106) 🍽️ 비서 하단 5개 메뉴 슬라이딩 · 🧾 지출 통화 보호 ·
      📋 총주문↔🧾 영수증↔🧾 지출 합산 연동 · 🎙️ 음성 간편 입력 · 💸 바가지 판독기 리뉴얼 ·
      📋 여행 전 필수 등록 개선 · 🛡️ v279 IIFE 스코프 P1 수정
 
-  ① 버전 305 / 1.0.105 · v305 공지 7개 국어 맨 위 · assets SHA · esprima · index.html ≤ 4.29MB · 7개 국어
+  ① 버전 305 / 1.0.106 · v305 공지 7개 국어 맨 위 · assets SHA · esprima · index.html ≤ 4.29MB · 7개 국어
   ② 비서 하단 5개 메뉴 좌우 슬라이딩 (1 메뉴주문 ↔ 2 총주문 ↔ 3 영수증 ↔ 4 지출 합산 ↔ 5 바가지 판독기)
      · 점 표시 1/5~5/5 · 양 끝 HARD BOUNDARY STOP · 입력칸·버튼·가로 스크롤러 스와이프 무시 · |dx|≥56 & >1.4|dy|
   ③ P1 — 🧾 지출 합산 숙소 통화 오인식: fxParsePrice "KRW 128,893" · v193HotelExpense 원/바트/엔/달러 보존
@@ -41,7 +41,7 @@ ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 GRADLE_TXT = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.105'
+VER = '1.0.106'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -92,13 +92,13 @@ V305_BLK = HUB[HUB.find('/* ====================================================
                 HUB.find('\ntry{ if(typeof window !== "undefined"){ window.jb290Loaded && window.jb290Loaded("hub"); } }catch(e){}')]
 
 # ======================================================================
-print('\n[① 버전 305 / 1.0.105 · v305 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 305 / 1.0.106 · v305 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 305 · versionName 1.0.105', vc is not None and int(vc.group(1)) == 305 and vn is not None and vn.group(1) == VER)
-check('1.0.105 정확히 9군데 · 1.0.104 잔존 0 · 폴백/상수 305', html.count(VER) == 9 and html.count('1.0.104') == 0
-      and "ver = '1.0.' + '105'" in html and "var V265_VERSION = '1.0.' + '105', V265_VERSION_CODE = 305;" in html,
+check('gradle versionCode 306 · versionName 1.0.106', vc is not None and int(vc.group(1)) == 306 and vn is not None and vn.group(1) == VER)
+check('1.0.106 정확히 9군데 · 1.0.104 잔존 0 · 폴백/상수 305', html.count(VER) == 9 and html.count('1.0.104') == 0
+      and "ver = '1.0.' + '106'" in html and "var V265_VERSION = '1.0.' + '106', V265_VERSION_CODE = 306;" in html,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하', size_b <= 4290000, str(size_b))
@@ -128,8 +128,8 @@ check('v305 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 5개 
       and all(k in cards[0] for k in ['5개 메뉴', '1/5~5/5', 'KRW→THB', '⚠️ 통화 확인', 'KRW로 바꾸기', '지출 합산에 넣기',
                                       '음성 간편 입력', '구글 렌즈', '비자', 'IIFE']), str(len(cards)))
 check('v305 카드가 각 언어 noticeBody 맨 위 · 순서 v305 < v304 < v303',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v305 " % lg) in html for lg in LANGS)
-      and html.find('✨ June bee v305 ') < html.find('✨ June bee v304 ') < html.find('✨ June bee v303 '))
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v306 " % lg) in html for lg in LANGS)
+      and html.find('✨ June bee v306 ') < html.find('✨ June bee v304 ') < html.find('✨ June bee v303 '))
 
 print('\n[② 5개 메뉴 좌우 슬라이딩 — 순서·점 표시·양 끝 HARD STOP·무시 규칙]')
 check('V305_SCREENS 순서 1 menuFullModal → 2 totalOrderModal → 3 receiptModal → 4 ledgerModal → 5 ripoffModal',
@@ -498,12 +498,12 @@ check('💸 빈 화면 기본 상태 — 3색 안내 카드 · 예시 칩 4개(�
       and "if(n.getAttribute){ var ex := n.getAttribute('data-v305-ex');" not in V305_BLK
       and "var ex = n.getAttribute('data-v305-ex');" in V305_BLK and "window.jbRipoff.run(tx)" in V305_BLK)
 check('💸 빈 화면일 때 다시 듣기/멈추기 숨김+비활성 · 예시 칩 누르면 #ripoffText 채우고 판정 실행',
-      'sp.hidden = !hasAnswer; sp.disabled = !hasAnswer;' in V305_BLK and 'st.hidden = !hasAnswer; st.disabled = !hasAnswer;' in V305_BLK
+      'v305SetHidden(sp, !hasAnswer); v305SetDisabled(sp, !hasAnswer);' in V305_BLK and 'v305SetHidden(st, !hasAnswer); v305SetDisabled(st, !hasAnswer);' in V305_BLK
       and "var tx = v305T('ex' + ex)" in V305_BLK)
 check('🔎 구글 렌즈 기본 버튼 — #v305LensBtn (🔎 구글 렌즈로 같은 제품 찾기) · v299LensFind/openLensImage 연결 · 사진 없으면 안내',
       'v305LensBtn' in V305_BLK and "lensBtn:{ko:'🔎 구글 렌즈로 같은 제품 찾기'" in V305_BLK
       and 'window.v299LensFind' in V305_BLK and 'window.__jb299LastImg = u' in V305_BLK and 'openLensImage' in V305_BLK
-      and "v305Toast(v305T('lensNeed'))" in V305_BLK and "lens.className = 'v305lens' + (imgOn ? ' on' : '')" in V305_BLK)
+      and "v305Toast(v305T('lensNeed'))" in V305_BLK and "var v305lcls = 'v305lens' + (imgOn ? ' on' : '')" in V305_BLK)
 check('index v186PaintAll · v210NormPaint → window.v305RipoffPaint 훅', 'window.v305RipoffPaint === \'function\'' in func_src(raw_html, 'v186PaintAll')
       and 'window.v305RipoffPaint' in func_src(raw_html, 'v210NormPaint'))
 check('V305_I18N 7개 국어 완비 · 비한국어 한글 0건',
