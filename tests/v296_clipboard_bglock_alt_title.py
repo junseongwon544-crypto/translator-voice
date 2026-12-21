@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v296 검사 — June bee v296 (1.0.97) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
+"""v296 검사 — June bee v296 (1.0.98) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
 
   준 실기기 제보(2026-12-21) 3건 + 추가 요청 2건:
   ① API 키 📋 붙여넣기 실패 — 입력칸을 길게 눌러 붙여넣으면 실제 키가 들어감
@@ -23,7 +23,7 @@
   ④ 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭(#v291CommTrTab) 제거 — 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 탭 전환 유지
   ⑤ 비서 모드 ON — 마지막 번역기 화면 오른쪽 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail) 숨김 (html.jbAsstMode CSS + v178AssistOpen 가드)
 
-  · 버전 296 / 1.0.97 · v296 공지 7개 국어 · esprima · assets SHA-256
+  · 버전 296 / 1.0.98 · v296 공지 7개 국어 · esprima · assets SHA-256
   python3 tests/v296_clipboard_bglock_alt_title.py
 """
 import hashlib
@@ -108,17 +108,17 @@ def i18n_row(r238, key):
 
 
 # ======================================================================
-print('[① 버전 296 / 1.0.97 · v296 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 296 / 1.0.98 · v296 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 297 · versionName 1.0.97',
-      vc is not None and int(vc.group(1)) == 297 and vn is not None and vn.group(1) == '1.0.97')
-check('1.0.97 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
-      html.count('1.0.97') == 9 and html.count('1.0.95') == 0
-      and "ver = '1.0.' + '97'" in html
-      and "var V265_VERSION = '1.0.' + '97', V265_VERSION_CODE = 297;" in html
-      and "June bee Version 1.0.97" in html, str(html.count('1.0.97')))
+check('gradle versionCode 298 · versionName 1.0.98',
+      vc is not None and int(vc.group(1)) == 298 and vn is not None and vn.group(1) == '1.0.98')
+check('1.0.98 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
+      html.count('1.0.98') == 9 and html.count('1.0.95') == 0
+      and "ver = '1.0.' + '98'" in html
+      and "var V265_VERSION = '1.0.' + '98', V265_VERSION_CODE = 298;" in html
+      and "June bee Version 1.0.98" in html, str(html.count('1.0.98')))
 cards = re.findall(r'✨ June bee v296 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['클립보드', '스크롤', '2안', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -127,7 +127,7 @@ check('v296 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       str(len(cards)) + ' missing=' + str(missing))
 check('v296 카드 7개 국어 유지 (맨 위 v297 카드 아래 · v295·v294·v293 위)',
       all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v296 " in html) for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 업데이트" in html
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v294 ') < html.find('✨ June bee v293 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''
@@ -417,14 +417,15 @@ check('quickjs: 2안 제목 — indoor & relaxed/2nd plan title/빈 값 → "실
       and qa.get('g') == 'Pattaya Cafe Route' and qa.get('h') == '실내·여유 코스', str(qa))
 
 # ======================================================================
-print('\n[⑤ 🧹 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭 제거 — 왼쪽 🧳 비서 · 상단 탭 유지]')
+print('\n[⑤ 🧹 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭 제거 — 왼쪽 🧳 비서 · 상단 [✕] 유지 · v298: 상단 2개 탭 삭제]')
 # ======================================================================
 check('CSS — #v276CommModal #v291CommTrTab{display:none !important; pointer-events:none !important}',
       '#v276CommModal #v291CommTrTab{display:none !important; pointer-events:none !important}' in raw_html)
-check('유지 — 커뮤니티 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 [✕]·[🧳 여행 비서]/[🌏 커뮤니티] 탭 · 번역기 왼쪽 🌏 커뮤니티 탭(#v291TrCommTab)',
+check('유지 — 커뮤니티 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 ✕ 닫기 — v298: 여행비서/커뮤니티 2개 탭(#v276TabTrip·#v276TabComm·#v276AiTabs) 삭제 · 번역기 왼쪽 🌏 커뮤니티 탭(#v291TrCommTab)',
       'class="v283commtab left triptab" id="v291CommTripTab"' in raw_html
       and 'id="v291CommTripTab"' in raw_html and 'id="v291CommTrTab"' in raw_html
-      and 'id="v276CommClose"' in raw_html and 'id="v276TabTrip"' in raw_html and 'id="v276TabComm"' in raw_html
+      and 'id="v276CommClose"' in raw_html and 'id="v276TabTrip"' not in raw_html and 'id="v276TabComm"' not in raw_html
+      and 'id="v276AiTabs"' not in raw_html
       and 'class="v283commtab left" id="v291TrCommTab"' in raw_html)
 check('숨김 규칙은 커뮤니티 오른쪽 탭에만 — 왼쪽 비서 탭/번역기 커뮤니티 탭/상단 탭을 숨기는 규칙 없음',
       '#v276CommModal #v291CommTripTab' not in raw_html and '#v276CommModal #v291TrCommTab' not in raw_html

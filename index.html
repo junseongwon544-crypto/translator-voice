@@ -7218,7 +7218,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.97</div>
+    <div class="footver">June bee Version 1.0.98</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8215,11 +8215,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" class="aiicon" id="v265BgBtn" title="🎨 여행 비서 배경" aria-label="🎨 여행 비서 배경">🎨</button>
       <button type="button" class="aiicon" id="aiSettingsBtn" title="AI 설정" aria-label="AI 설정">⚙️</button>
     </div>
-    <!-- ==== v276 🌏 챕터 탭 — 스와이프를 몰라도 🧳 여행 비서 ↔ 🌏 커뮤니티를 오갈 수 있는 작은 탭 ==== -->
-    <div class="v276tabs" id="v276AiTabs" role="tablist" aria-label="챕터">
-      <button type="button" class="v276tab on" id="v276AiTabTrip" role="tab" aria-selected="true" data-v276-k="v276TabTrip">🧳 여행 비서</button>
-      <button type="button" class="v276tab" id="v276AiTabComm" role="tab" aria-selected="false" data-v276-k="v276TabComm">🌏 커뮤니티</button>
-    </div>
+    <!-- ==== v298: 화면 위쪽 여행비서 / 커뮤니티 2개 탭(#v276AiTabs) 삭제 — 가장자리 알약 탭(#v283CommTab · #v291*탭)과 스와이프로 이동 ==== -->
     <p id="aiContext">원터치 또는 꾹 누르기</p>
     <!-- ==== v220 📡 실시간 위치 추적 중 배너 (여행 비서 상단) — 추적 중일 때만 표시 ==== -->
     <div id="v220TrackBannerAi" class="v220trackbar" hidden>
@@ -8427,7 +8423,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.97</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.98</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -8524,11 +8520,7 @@ window.addEventListener('unhandledrejection', function(e){
       <h3 id="v276CommTitle" data-v276-k="v276Title">🌏 여행자 커뮤니티</h3>
       <button type="button" class="v276hdbtn" id="v276CommClose" aria-label="닫기" title="닫기">✕</button>
     </div>
-    <!-- 챕터 탭 -->
-    <div class="v276tabs" role="tablist" aria-label="챕터">
-      <button type="button" class="v276tab" id="v276TabTrip" role="tab" aria-selected="false" data-v276-k="v276TabTrip">🧳 여행 비서</button>
-      <button type="button" class="v276tab on" id="v276TabComm" role="tab" aria-selected="true" data-v276-k="v276TabComm">🌏 커뮤니티</button>
-    </div>
+    <!-- ==== v298: 화면 위쪽 여행비서 / 커뮤니티 2개 탭 삭제 — 왼쪽 🧳 비서 알약 탭(#v291CommTripTab) · ✕ 닫기 · 스와이프로 이동 ==== -->
     <p id="v276CommSub" class="v276sub" data-v276-k="v276Sub">여행자들과 자유롭게 나누고 물어보세요 · 개인정보는 적지 마세요</p>
     <!-- ==== v291 🏨 오늘의 숙소 도시 기준 필터 바 (호텔 / 내 위치 / 전체) ==== -->
     <div id="v291CommBaseBar" class="v291commbar"></div>
@@ -20836,7 +20828,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '97';
+    if(!ver) ver = '1.0.' + '98';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -23451,6 +23443,8 @@ window.addEventListener('unhandledrejection', function(e){
     aiVoicePaintPause();
     return false;
   }
+  /* v298: 🎙️ AI 대화(› 대화) 모델 — gemini-2.5-flash 우선, 실패·과부하 시 기존 목록으로 폴백 */
+  var V298_AI_CHAT_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
   // 들은 말 → AI 답 → 읽어 주기 → 다시 듣기 (번역 파이프라인으로는 가지 않는다)
   function aiVoiceHandleUserSpeech(text){
     var said = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
@@ -23472,7 +23466,8 @@ window.addEventListener('unhandledrejection', function(e){
     try{ name = langDisplayName(code, 'en') || ''; }catch(e){ name = ''; }
     var prompt = aiVoicePrompt(said, aiVoiceHistory.slice(0, aiVoiceHistory.length - 1), name || 'Korean');
     var req = null;
-    try{ req = callAiProvider(prompt, '', { maxTokens: AI_VOICE_MAX_TOKENS }); }catch(e){ req = null; }
+    /* v298: AI 대화는 gemini-2.5-flash 우선 (실패하면 기존 모델 목록으로 폴백) */
+    try{ req = callAiProvider(prompt, '', { maxTokens: AI_VOICE_MAX_TOKENS, models: V298_AI_CHAT_MODELS }); }catch(e){ req = null; }
     if(!req || typeof req.then !== 'function') return aiVoiceFail(new Error('no_ai'));
     req.then(function(ans){
       aiVoiceBusy = false;
@@ -27818,6 +27813,17 @@ window.addEventListener('unhandledrejection', function(e){
       try{ toast(v205T('v209CartOrdered')); }catch(eT3){}
       return true;
     }
+    /* v298: 📋 주문(오른쪽 파란 동그라미 #v212StageOrderBtn) — 장바구니에 담은 메뉴가 있으면 ✅ 주문하기(v209CartOrder)와
+       똑같이 총주문에 담고 전체화면 총주문을 연다. 장바구니가 비어 있으면 예전처럼 총주문만 연다.
+       (v212 이후 📋 주문 → v205TotalOpen 만 불러 장바구니에 담은 메뉴가 총주문에 연결되지 않던 오류 수정) */
+    function v298StageOrder(){
+      try{ if(!v209CartReady) v209CartLoad(); }catch(e0){}
+      if(v209Cart && v209Cart.length){
+        try{ if(v209CartOrder()) return true; }catch(e1){}
+      }
+      try{ if(typeof window.v205TotalOpen === 'function'){ window.v205TotalOpen(); return true; } }catch(e2){}
+      return false;
+    }
     function v209CartBtnLabel(){
       var T = (typeof v205T === 'function') ? v205T : function(k){ return k; };
       return String(T('v209CartBtn')).split('{n}').join(String(v209CartCount()));
@@ -28003,7 +28009,8 @@ window.addEventListener('unhandledrejection', function(e){
       var dcb = q('v212DockCartBtn'); if(dcb) dcb.addEventListener('click', function(){ v209CartOpen(); });
       var dtb = q('v212DockTotalBtn'); if(dtb) dtb.addEventListener('click', function(){ try{ if(typeof window.v205TotalOpen === 'function') window.v205TotalOpen(); }catch(e0){} });
       var ca = q('v209CartAddBtn'); if(ca) ca.addEventListener('click', function(){ v209CartAdd(); });
-      var fob = q('v212StageOrderBtn'); if(fob) fob.addEventListener('click', function(){ try{ if(typeof window.v205TotalOpen === 'function') window.v205TotalOpen(); }catch(e1){} });
+      /* v298: 📋 주문 — 장바구니에 담은 메뉴를 총주문으로 연결한 뒤 연다 (v298StageOrder) */
+      var fob = q('v212StageOrderBtn'); if(fob) fob.addEventListener('click', function(){ v298StageOrder(); });
       // v225: 전체화면 메뉴 위 검정 동그라미 ✕ 닫기 — 메뉴 오버레이만 닫고 주문 상태는 그대로 둔다
       var mcb = q('v225MenuCloseFab'); if(mcb) mcb.addEventListener('click', menuFullClose);
       var cp = q('v209CartPrevBtn'); if(cp) cp.addEventListener('click', function(){ v209CartPrev(); });
@@ -28315,7 +28322,7 @@ window.addEventListener('unhandledrejection', function(e){
                              newRestaurant:v205NewRestaurant, syncTotal:v205SyncTotalFromModal, paint:menuFullPaint,
                              pages:v205PaintPages, bookLoad:v205BookLoad, bookSave:v205BookSave, flatten:v205Flatten,
                              lang:function(){ try{ v205PaintMenuLabels(); }catch(e0){} try{ v205PaintPages(); v205PaintEmpty(); }catch(e1){} try{ mfuPaintHead(); }catch(e2){} try{ v193QuickPaint(); }catch(e3){} try{ v202OrderPaint(); }catch(e4){} try{ if(window.jb196 && typeof window.jb196.paint === 'function') window.jb196.paint(); }catch(e5){} return true; },
-                             cart:v209Cart, cartAdd:v209CartAdd, cartOpen:v209CartOpen, cartOrder:v209CartOrder,
+                             cart:v209Cart, cartAdd:v209CartAdd, cartOpen:v209CartOpen, cartOrder:v209CartOrder, orderNow:v298StageOrder,
                              cartQty:v209CartQty, cartDelete:v209CartDelete, cartClear:v209CartClear, cartLoad:v209CartLoad,
                              stageOpen:v209StageOpen, stageGo:v209StageGo, view:v209MenuSetView,
                              state:function(){ return { pages:v205Pages.length, cur:v205Cur, items:menuItems.length, round:v202RoundItems.length, cart:v209Cart.length, view:v209MenuView }; } }; }catch(e205){}
@@ -38392,14 +38399,93 @@ window.addEventListener('unhandledrejection', function(e){
     if(a >= 0 && b > a) s = s.slice(a, b + 1);
     try{ var o = JSON.parse(s); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
   }
-  function v171DateISO(v){
+  function v171DateISO(v, refYear){
     var s = String(v == null ? '' : v).trim();
     if(!s) return '';
     var m = s.match(/(\d{4})[-\/.년]\s*(\d{1,2})[-\/.월]\s*(\d{1,2})/);
     if(m){ var y = m[1], mo = ('0' + m[2]).slice(-2), d = ('0' + m[3]).slice(-2); return y + '-' + mo + '-' + d; }
     var m2 = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
     if(m2){ var mm = ('0' + m2[1]).slice(-2), dd = ('0' + m2[2]).slice(-2); return m2[3] + '-' + mm + '-' + dd; }
+    /* v298: 연도 없는 날짜 — 아고다 상단 날짜 막대("3월 2일", "3/2", "2 Mar", "Mar 2", "03-02")도 인식.
+       연도는 기준 연도(인자) 또는 오늘 이후 가장 가까운 같은 날짜의 해로 채운다 (3월 2일 → 2027-03-02) */
+    var mo3 = 0, d3 = 0;
+    var m3 = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    if(m3){ mo3 = parseInt(m3[1], 10); d3 = parseInt(m3[2], 10); }
+    if(!mo3){
+      var mon = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+      var eng1 = s.match(/([A-Za-z]{3,9})\.?\s*(\d{1,2})/);
+      if(eng1 && mon[String(eng1[1]).slice(0, 3).toLowerCase()]){ mo3 = mon[String(eng1[1]).slice(0, 3).toLowerCase()]; d3 = parseInt(eng1[2], 10); }
+      if(!mo3){
+        var eng2 = s.match(/(\d{1,2})\s+([A-Za-z]{3,9})\.?/);
+        if(eng2 && mon[String(eng2[2]).slice(0, 3).toLowerCase()]){ mo3 = mon[String(eng2[2]).slice(0, 3).toLowerCase()]; d3 = parseInt(eng2[1], 10); }
+      }
+    }
+    if(!mo3){
+      var m4 = s.match(/^(\d{1,2})\s*[-/.]\s*(\d{1,2})$/);
+      if(m4){ mo3 = parseInt(m4[1], 10); d3 = parseInt(m4[2], 10); }
+    }
+    if(mo3 >= 1 && mo3 <= 12 && d3 >= 1 && d3 <= 31){
+      var ry = parseInt(refYear, 10);
+      if(!(ry >= 2000 && ry <= 2100)){
+        var nowD = new Date(), ty = nowD.getFullYear();
+        ry = (mo3 > (nowD.getMonth() + 1) || (mo3 === (nowD.getMonth() + 1) && d3 >= nowD.getDate())) ? ty : ty + 1;
+      }
+      return ry + '-' + ('0' + mo3).slice(-2) + '-' + ('0' + d3).slice(-2);
+    }
     return '';
+  }
+  /* v298: 🏨 아고다 등 숙소 예약 화면 사진 — 메인 읽기에서 상단 날짜(체크인·체크아웃)를 못 잡았을 때
+     사진 위쪽 30% 띠만 잘라 한 번 더 AI 에게 물어 날짜를 채운다 (상단 날짜 막대 전용 2차 OCR) */
+  var V298_TOP_BAND_FRAC = 0.3;
+  function v298TopBandCrop(dataUrl, frac){
+    return new Promise(function(resolve){
+      try{
+        var s = String(dataUrl || ''); if(!s) return resolve('');
+        var im = new Image();
+        im.onload = function(){
+          try{
+            var w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0;
+            if(!w || !h) return resolve('');
+            var f = Number(frac); if(!(f > 0)) f = V298_TOP_BAND_FRAC;
+            var ch = Math.max(8, Math.round(h * f)); if(ch > h) ch = h;
+            var c = document.createElement('canvas');
+            c.width = w; c.height = ch;
+            var cx = c.getContext('2d');
+            if(!cx) return resolve('');
+            cx.drawImage(im, 0, 0, w, ch, 0, 0, w, ch);
+            var out = String(c.toDataURL('image/jpeg', 0.9) || '');
+            try{ c.width = 1; c.height = 1; }catch(e0){}
+            resolve(out);
+          }catch(e1){ resolve(''); }
+        };
+        im.onerror = function(){ resolve(''); };
+        im.src = s;
+      }catch(e2){ resolve(''); }
+    });
+  }
+  function v298TopBandDates(dataUrl, cb){
+    try{
+      if(typeof callAiProvider !== 'function' || !dataUrl){ try{ if(cb) cb(null); }catch(e00){} return false; }
+      v298TopBandCrop(dataUrl, V298_TOP_BAND_FRAC).then(function(topUrl){
+        if(!topUrl){ try{ if(cb) cb(null); }catch(e0){} return; }
+        var prompt = 'This is the TOP strip of a hotel booking screenshot (Agoda / Booking.com / Trip.com).'
+          + ' Read ONLY the check-in and check-out dates in this top strip — usually a date bar at the very top, like "3월 2일 - 3월 3일", "3/2 - 3/3", "Mar 2 - Mar 3" or "2 Mar - 3 Mar".'
+          + ' Answer with ONLY one JSON object, no markdown: {"checkin":"YYYY-MM-DD or the date text shown","checkout":"YYYY-MM-DD or the date text shown"}'
+          + ' If a date has no year, return the month and day as shown (e.g. "3월 2일" or "03-02") — do not leave it empty.'
+          + ' If no date is visible, return empty strings. Do not invent anything.';
+        try{
+          callAiProvider(prompt, topUrl, { maxTokens: 120, timeoutMs: (typeof V291_OCR_TIMEOUT_MS !== 'undefined') ? V291_OCR_TIMEOUT_MS : 25000 }).then(function(raw){
+            var o = v171ParseJson(raw), ci = '', co = '';
+            if(o && typeof o === 'object'){
+              ci = v171DateISO(o.checkin || o.check_in || o.checkinDate || o.check_in_date || '');
+              co = v171DateISO(o.checkout || o.check_out || o.checkoutDate || o.checkout_date || o.checkOut || '');
+            }
+            try{ if(cb) cb((ci || co) ? { checkin:ci, checkout:co } : null); }catch(e1){}
+          }, function(){ try{ if(cb) cb(null); }catch(e2){} });
+        }catch(e3){ try{ if(cb) cb(null); }catch(e4){} }
+      }, function(){ try{ if(cb) cb(null); }catch(e5){} });
+      return true;
+    }catch(e6){ try{ if(cb) cb(null); }catch(e7){} return false; }
   }
   function v171ReadPhoto(file, cb){
     /* v291: 사진 업로드 시 캔버스로 적정 해상도(최대 1600px · JPEG 0.82)로 리사이즈·압축해 전송 속도를 높인다 */
@@ -38425,6 +38511,8 @@ window.addEventListener('unhandledrejection', function(e){
       + ' Answer with ONLY one JSON object, no markdown, no code fence:'
       + ' {"name":"hotel name in English","addr":"full street address in English","phone":"phone number exactly as printed","checkin":"check-in date as YYYY-MM-DD, or empty string if not shown","checkout":"check-out date as YYYY-MM-DD, or empty string if not shown","price":"total paid amount with currency code, e.g. THB 2,450, or empty","currency":"3-letter currency code or empty","amount":"number only or empty","photo":{"x":0,"y":0,"w":0,"h":0}}'
       + ' Rules: name and addr must be in English letters (transliterate if the voucher shows another script).'
+      + ' On Agoda / Booking.com app screenshots the check-in and check-out dates are often in the TOP date bar (e.g. "3월 2일 - 3월 3일", "3/2 - 3/3", "Mar 2 – Mar 3"). Check the top bar carefully too.'
+      + ' Write the dates as YYYY-MM-DD; when only month and day are visible, return them as printed (e.g. "3월 2일" or "03-02") instead of leaving it empty.'
       + ' If the check-in or check-out date is not clearly visible, return an empty string for it — never guess.'
       + ' Take the total paid amount shown on the voucher. Do not invent anything.'
       // v194: 숙소 사진만 잘라 쓰기 — 약속 캡처 안의 '호텔 사진' 영역을 0~1 비율로 (x,y = 왼쪽 위, w,h = 크기)
@@ -38452,6 +38540,19 @@ window.addEventListener('unhandledrejection', function(e){
           // v194: 캡처 안 호텔 사진 영역 (없으면 null → 바우처 사진 전체를 네모로 잘라 쓴다)
           photoBox:(typeof v194NormBox === 'function') ? v194NormBox(o.photo) : null
         };
+        /* v298: 상단 날짜(체크인·체크아웃)가 비었으면 사진 위쪽 띠만 잘라 한 번 더 읽어 보완 */
+        if(typeof v298TopBandDates === 'function' && (!info.checkin || !info.checkout)){
+          try{
+            var v298first = v291isMulti ? String((dataUrl && dataUrl[0]) || '') : String(dataUrl || '');
+            if(v298first){
+              v298TopBandDates(v298first, function(d2){
+                if(d2){ if(!info.checkin && d2.checkin) info.checkin = d2.checkin; if(!info.checkout && d2.checkout) info.checkout = d2.checkout; }
+                if(cb) cb(info, 'ok');
+              });
+              return;
+            }
+          }catch(e298top){}
+        }
         if(cb) cb(info, 'ok');
       }, function(err){
         var reason = '';
@@ -59355,7 +59456,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '97', V265_VERSION_CODE = 297;
+  var V265_VERSION = '1.0.' + '98', V265_VERSION_CODE = 298;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -65049,7 +65150,8 @@ try{ v206ApplyLang(); }catch(e206L){}
       return (new Date()).getTime();
     }
     function isOn(){
-      try{ var raw = localStorage.getItem(KEY); if(raw === null) return true; return !(raw === '0' || raw === 'false' || raw === 'off'); }catch(e){ return true; }
+      /* v298: ⏱ 성능 로그 배지 기본 꺼짐 — 켜려면 v293Perf.setEnabled(true) (localStorage jb293_perf_on='1') · 길게 누르면 끄기 그대로 */
+      try{ var raw = localStorage.getItem(KEY); if(raw === null) return false; return !(raw === '0' || raw === 'false' || raw === 'off'); }catch(e){ return false; }
     }
     function byId(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
     function pad2(n){ return (n < 10 ? '0' : '') + n; }

@@ -71,15 +71,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 297 · versionName 1.0.97',
-      vc is not None and int(vc.group(1)) == 297 and vn is not None and vn.group(1) == '1.0.97')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.97 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.97</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.97<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.97'[^}]*es:'June bee Version 1\.0\.97'\}", html) is not None
-      and html.count('1.0.97') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.97')))
-check('버전 폴백 1.0.97 · V265_VERSION 1.0.97 / versionCode 297',
-      "ver = '1.0.' + '97'" in html and "var V265_VERSION = '1.0.' + '97', V265_VERSION_CODE = 297;" in html)
+check('gradle versionCode 298 · versionName 1.0.98',
+      vc is not None and int(vc.group(1)) == 298 and vn is not None and vn.group(1) == '1.0.98')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.98 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.98</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None
+      and html.count('1.0.98') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.98')))
+check('버전 폴백 1.0.98 · V265_VERSION 1.0.98 / versionCode 298',
+      "ver = '1.0.' + '98'" in html and "var V265_VERSION = '1.0.' + '98', V265_VERSION_CODE = 298;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -90,8 +90,8 @@ check('v278 공지가 각 언어 맨 위 (그 아래 v277·v276·v275·v274·v27
       and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 업데이트') < html.find('✨ June bee v275 ')
       < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 " % lg) in html
-               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 업데이트" in html))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 " % lg) in html
+               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 업데이트" in html))
               for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -109,15 +109,16 @@ else:
 
 print('\n[② 챕터 2 마크업 · CSS · 다크 테마]')
 comm = cut('<div class="promodal" id="v276CommModal" hidden>', '<!-- ==== v136 📋 주문표 카드', html)
-check('#v276CommModal — .promodal hidden · 여행 비서(#aiModal) 바로 뒤 · 헤더 「🌏 여행자 커뮤니티」 + ✕ 닫기 · 챕터 탭 2개(🧳 여행 비서 | 🌏 커뮤니티)',
+check('#v276CommModal — .promodal hidden · 여행 비서(#aiModal) 바로 뒤 · 헤더 「🌏 여행자 커뮤니티」 + ✕ 닫기 · v298: 상단 챕터 탭 2개 삭제 · 왼쪽 🧳 비서 알약 탭 유지',
       'id="v276CommModal"' in comm and 'class="promodal" id="v276CommModal" hidden' in html
       and html.find('id="aiModal"') < html.find('id="v276CommModal"')
       and '<h3 id="v276CommTitle" data-v276-k="v276Title">🌏 여행자 커뮤니티</h3>' in comm
-      and 'id="v276CommClose"' in comm and 'id="v276TabTrip"' in comm and 'id="v276TabComm"' in comm)
-aihead_tabs = cut('<!-- ==== v276 🌏 챕터 탭', '<p id="aiContext">', html)
-check('여행 비서 헤더 아래에도 같은 챕터 탭(#v276AiTabs: 🧳 여행 비서 | 🌏 커뮤니티) · .aihead 바깥 · aiContext 앞',
-      'id="v276AiTabs"' in aihead_tabs and 'id="v276AiTabTrip"' in aihead_tabs and 'id="v276AiTabComm"' in aihead_tabs
-      and '</div>\n    <!-- ==== v276 🌏 챕터 탭' in html and aihead_tabs.find('v276AiTabs') >= 0 and len(aihead_tabs) > 200)
+      and 'id="v276CommClose"' in comm and 'id="v276TabTrip"' not in comm and 'id="v276TabComm"' not in comm
+      and 'id="v291CommTripTab"' in html)
+check('v298: 여행 비서 헤더 아래 챕터 탭(#v276AiTabs: 🧳 여행 비서 | 🌏 커뮤니티) 삭제 — aiContext 는 그대로 · 오른쪽 🌏 커뮤니티 알약 탭(#v283CommTab) 유지',
+      'id="v276AiTabs"' not in html and 'id="v276AiTabTrip"' not in html and 'id="v276AiTabComm"' not in html
+      and 'id="aiContext"' in html and 'id="v283CommTab"' in html
+      and '<!-- ==== v298: 화면 위쪽 여행비서 / 커뮤니티 2개 탭(#v276AiTabs) 삭제' in html)
 check('원형 아이콘 6개 — 📖 책자 공유 · 🗺️ 여행자 보드 · 💬 현지 Q&A · 🤝 동행·번개 · 🏆 베스트 여행기 · 🎁 제휴 특가(준비 중 배지 3개)',
       all(('id="v276Ico' + k + '"') in comm for k in ['Book', 'Board', 'Qa', 'Meet', 'Best', 'Deals'])
       and all(('class="v276ico v276ico' + k + '"') in comm for k in ['Book', 'Board', 'Qa', 'Meet', 'Best', 'Deals'])

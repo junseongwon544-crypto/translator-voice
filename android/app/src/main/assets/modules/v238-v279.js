@@ -440,6 +440,9 @@
     var n = parseInt(step, 10) || v290StepOfModal(v290CurrentModalId()) || 1;
     /* #stayModal 은 2(항공권) · 3(숙소) 두 단계가 같이 쓴다 — 지금이 숙소 단계면 다음은 입국 QR */
     var sm = gid('stayModal');
+    /* v298: #stayModal(항공권·숙소 한 창)에서는 [다음 →] 첫 탭에 바로 다음 창(입국 QR)으로 —
+       항공권(2)·숙소(3)가 같은 창 안이라 한 번 더 눌러야 넘어가던 문제 수정 (숙소 모달 한정) */
+    if(sm && !sm.hidden && (n === 2 || n === 3)) n = 3;
     if(n === 2 && sm && !sm.hidden && v290PrepStep === 3) n = 3;
     if(n === 1){ v290PrepStep = 2; openTicket(); }
     else if(n === 2){ v290PrepStep = 3; openHotel(); }

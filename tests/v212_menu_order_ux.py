@@ -134,12 +134,12 @@ print('v212 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 297', vc is not None and int(vc.group(1)) == 297, vc.group(1) if vc else '')
-check('gradle versionName 1.0.97', vn is not None and vn.group(1) == '1.0.97', vn.group(1) if vn else '')
-check('푸터 1.0.97', '<div class="footver">June bee Version 1.0.97</div>' in html)
-check('여행비서 버전 표기 1.0.97', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.97<', html) is not None)
-check('appVersion 7개 국어 = 1.0.97',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.97'[^}]*es:'June bee Version 1\.0\.97'\}", html) is not None)
+check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
+check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
+check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
+check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
+check('appVersion 7개 국어 = 1.0.98',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None)
 check('v212 공지 카드 7개 국어', html.count('✨ June bee v212') == 7, str(html.count('✨ June bee v212')))
 cards = re.findall(r'✨ June bee v212 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v212 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -343,9 +343,11 @@ check('js v205PaintMenuLabels — v212AddShort · v212OrderShort · totalBtn · 
       "T('v212AddShort')" in func_src(html, 'v205PaintMenuLabels') and "T('v212OrderShort')" in func_src(html, 'v205PaintMenuLabels')
       and "T('totalBtn')" in func_src(html, 'v205PaintMenuLabels') and "T('v209CartAdd')" in func_src(html, 'v205PaintMenuLabels'))
 wire = func_src(V209_JS, 'v209MenuWire')
-check('js v209MenuWire — 📋 주문 · 도크 총주문 → v205TotalOpen · 도크 장바구니 → v209CartOpen',
-      "q('v212StageOrderBtn')" in wire and "q('v212DockTotalBtn')" in wire and 'window.v205TotalOpen()' in wire
-      and "q('v212DockCartBtn')" in wire and 'v209CartOpen()' in wire)
+so = func_src(V209_JS, 'v298StageOrder')
+check('js v209MenuWire — 📋 주문 → v298StageOrder(장바구니를 총주문에 연결) · 도크 총주문 → v205TotalOpen · 도크 장바구니 → v209CartOpen · v298StageOrder = 장바구니 있으면 v209CartOrder · 비면 v205TotalOpen',
+      "q('v212StageOrderBtn')" in wire and 'v298StageOrder()' in wire and "q('v212DockTotalBtn')" in wire and 'window.v205TotalOpen()' in wire
+      and "q('v212DockCartBtn')" in wire and 'v209CartOpen()' in wire
+      and 'v209CartOrder()' in so and 'window.v205TotalOpen()' in so and 'v209Cart.length' in so)
 check('js v212DockSync — 주문 금액이 보이면 v212SumOn 클래스로 가운데 끼워 넣기',
       'function v212DockSync(){' in V209_JS and "dock.classList.add('v212SumOn')" in func_src(V209_JS, 'v212DockSync')
       and "dock.classList.remove('v212SumOn')" in func_src(V209_JS, 'v212DockSync'))
@@ -425,6 +427,9 @@ MENU_BODY = ''.join([
     'var v209Cart = [], v209CartReady = true, v209MenuView = \'pages\';\n',
     func_src(V209_JS, 'v209CartOpen'), func_src(V209_JS, 'v209CartPrev'), func_src(V209_JS, 'v209CartPaint'),
     func_src(V209_JS, 'v209CartLoad'), func_src(V209_JS, 'v209CartSave'),
+    # v298: 📋 주문(장바구니 → 총주문 연결)
+    func_src(V209_JS, 'v209CartOptsText'), func_src(V209_JS, 'v209CartToOrderItems'), func_src(V209_JS, 'v209CartOptsUnion'),
+    func_src(V209_JS, 'v209CartOrder'), func_src(V209_JS, 'v298StageOrder'),
 ])
 MENU_TAIL = r"""
 var r = {};
@@ -462,6 +467,9 @@ r.total_opened = __totalOpened;
 v209Cart = [ { ko:'팟타이', native:'ผัดไทย', qty:2, opts:[], price:90, priceText:'90' } ];
 v209CartButtonPaint();
 r.cart_labels = [ __el.v209CartBtn.textContent, __el.v212DockCartBtn.textContent ];
+// v298: 장바구니에 담긴 메뉴가 있으면 📋 주문 → 총주문에 담고 연다 (v209CartOrder)
+__el.v212StageOrderBtn._l.click();
+r.order_from_cart = [ v202RoundOn, v202RoundItems.length, v209Cart.length, __totalOpened, v202RoundItems.length ? v202RoundItems[0].ko : '' ];
 // 도크 금액 줄 표시 ↔ 숨김
 __el.menuFullOrderSum.hidden = true; v212DockSync(); r.dock_off = __el.v212StageDock.classList.contains('v212SumOn');
 __el.menuFullOrderSum.hidden = false; v212DockSync(); r.dock_on = __el.v212StageDock.classList.contains('v212SumOn');
@@ -485,6 +493,8 @@ try:
           and mo['after_stage_right'] == ['stage', 0, '1/3'], str([mo.get('after_stage_left'), mo.get('after_stage_right')]))
     check('run 첫 장에서 오른쪽 스와이프 → 그대로 1/3 (창 유지)', mo['stage_oob'] == ['stage', 0, '1/3'], str(mo.get('stage_oob')))
     check('run 📋 주문 · 도크 총주문 → 전체화면 총주문 열림 (2회)', mo['total_opened'] == 2, str(mo.get('total_opened')))
+    check('run v298: 장바구니에 담은 메뉴가 있으면 📋 주문 → v209CartOrder 로 총주문에 담고 열기 (라운드 1 · 장바구니 비움 · 총주문 열림 3회)',
+          mo.get('order_from_cart') == [True, 1, 0, 3, '팟타이'], str(mo.get('order_from_cart')))
     check('run 🛒 장바구니 (N) 라벨 — 상단·도크 모두 갱신', mo['cart_labels'] == ['🛒 장바구니 (2)', '🛒 장바구니 (2)'],
           str(mo.get('cart_labels')))
     check('run 도크 v212SumOn — 금액 줄 숨김↔표시에 따라', mo['dock_off'] is False and mo['dock_on'] is True,
@@ -1262,12 +1272,12 @@ check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모
 check('mk #v210AiFooter — 브랜드(🐝 Travel Voice) + 문구 + 링크 + 버전 표기 4줄 (v214)',
       'id="v210AiFooter"' in AIFOOT
       and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
-      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.97<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.98<' in AIFOOT
       and 'class="footline"' in AIFOOT and 'class="footlinks"' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer'))
-check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.97',
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.98',
       'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
-      and 'class="footver">June bee Version 1.0.97<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.98<' in MAINFOOT
       and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
 check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',

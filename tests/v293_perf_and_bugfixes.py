@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v293 검사 — June bee v293 (1.0.97) 🚀 전환 성능 로그 + v290 실기기 버그 5건
+"""v293 검사 — June bee v293 (1.0.98) 🚀 전환 성능 로그 + v290 실기기 버그 5건
 
   원원성 님 2026-12-21 요청 (v293)
    ① 번역기 → 비서 전환 구간별 ms 진단 배지 (performance.now · 구간별 ms · 탭 접힘 · 📋 최근 10회 원탭 복사 · jb293_perf_on 기본 ON)
@@ -14,7 +14,7 @@
    ⑤ 저장 토스트 z-index/누락 — .toast 최상위(z-index:999999) · body 직속 보장 · 코스 저장(#v261BookSave) 포함 전 저장 버튼 v290SavedToast
    ⑥ 📤 커뮤니티에 업로드 서버 반영 — v276DiaryPublish 가 diaryServer 플래그와 무관하게 server==='on' 이면 POST (/status 확인 포함) ·
       실패 사유(daily_limit/filtered/pii/ad/서버 오류) 토스트 · 서버 연결 불가일 때만 로컬 폴백 + 「로컬에만 저장했어요」
-   ⑦ 버전 293 / 1.0.97 · v293 공지 7개 국어 · 문법 · assets SHA-256 일치
+   ⑦ 버전 293 / 1.0.98 · v293 공지 7개 국어 · 문법 · assets SHA-256 일치
 
   python3 tests/v293_perf_and_bugfixes.py
 """
@@ -101,17 +101,17 @@ def drain(ctx):
 
 
 # ======================================================================
-print('[① 버전 293 / 1.0.97 · v293 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 293 / 1.0.98 · v293 공지 7개 국어 · 문법 · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 297 · versionName 1.0.97',
-      vc is not None and int(vc.group(1)) == 297 and vn is not None and vn.group(1) == '1.0.97')
-check('1.0.97 정확히 9군데(푸터 2 + appVersion 7) · 1.0.92/1.0.91 잔존 0 · 폴백/상수 293',
-      html.count('1.0.97') == 9 and html.count('1.0.92') == 0 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '97'" in html
-      and "var V265_VERSION = '1.0.' + '97', V265_VERSION_CODE = 297;" in html
-      and "June bee Version 1.0.97" in html, str(html.count('1.0.97')))
+check('gradle versionCode 298 · versionName 1.0.98',
+      vc is not None and int(vc.group(1)) == 298 and vn is not None and vn.group(1) == '1.0.98')
+check('1.0.98 정확히 9군데(푸터 2 + appVersion 7) · 1.0.92/1.0.91 잔존 0 · 폴백/상수 293',
+      html.count('1.0.98') == 9 and html.count('1.0.92') == 0 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '98'" in html
+      and "var V265_VERSION = '1.0.' + '98', V265_VERSION_CODE = 298;" in html
+      and "June bee Version 1.0.98" in html, str(html.count('1.0.98')))
 cards = re.findall(r'✨ June bee v293 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['ms', '진단 배지', '원탭 복사', '✕ 닫기', '다음 →', '비자 카드', '지도로 보기', '토스트', '커뮤니티 업로드']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -119,8 +119,8 @@ check('v293 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v296 카드가 각 언어 noticeBody 맨 위 (그 아래 v295·v293·v291·v290 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v293 ') < html.find('✨ June bee v291 ') < html.find('✨ June bee v290 ')
       < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -179,11 +179,15 @@ check('closeAiModal → v293Perf.hide() · 스와이프/핸들 시작 훅(aiSwip
       and "window.v293Perf.start('handle')" in func_src(raw_html, 'v178AssistBegin')
       and "window.v293Perf.start('handle-drag')" in raw_html)
 v293src = cut('  /* ==== v293 🚀 번역기 → 비서 전환 구간별 ms 진단 로그', '  /* ==== /v293 ==== */', raw_html)
-check('v293Perf — performance.now · jb293_perf_on 기본 ON · 최근 10회 · 원탭 복사(AND.copyText 우선) · 길게 눌러 끄기 · 탭 접힘',
+check('v293Perf — performance.now · v298: jb293_perf_on 기본 OFF · 최근 10회 · 원탭 복사(AND.copyText 우선) · 길게 눌러 끄기 · 탭 접힘 · setEnabled(true) 로 다시 켜기',
       "var KEY = 'jb293_perf_on'" in v293src and 'performance.now' in v293src
+      and 'if(raw === null) return false;' in v293src and 'catch(e){ return false; }' in v293src
       and 'var MAX = 10;' in v293src and 'AND.copyText' in v293src
       and 'toggleCollapsed' in v293src and 'setEnabled(false)' in v293src
       and 'recs.shift()' in v293src and 'v293PerfCopy' in v293src)
+check('v298: ⏱ 성능 로그 배지 기본 숨김 — #v293PerfBadge 는 .on 일 때만 표시 · 다시 켜는 토글(v293Perf.setEnabled · window.v293PerfEnable) 유지',
+      '#v293PerfBadge{position:fixed;' in raw_html and '#v293PerfBadge.on{display:inline-flex}' in raw_html
+      and 'window.v293PerfEnable' in v293src)
 
 PERF_H = r'''
 var __ls = {};
@@ -217,6 +221,16 @@ var out = {};
 out.defaultOn = v293Perf.enabled();
 out.key = v293Perf.key;
 __get('aiModal').hidden = false;
+/* v298: 기본 OFF — 아무것도 켜지 않았으면 기록·배지 없음 */
+v293Perf.start('swipe');
+__now = 1004; v293Perf.mark('enter');
+out.defaultRecs = v293Perf.records().length;
+out.defaultBadge = __get('v293PerfBadge').classList.contains('on');
+/* 다시 켜기(기존 토글) */
+v293Perf.setEnabled(true);
+out.enableFlag = __ls['jb293_perf_on'];
+out.enabledAfter = v293Perf.enabled();
+__now = 1000;
 v293Perf.start('swipe');
 __now = 1004; v293Perf.mark('enter');
 __now = 124; __now = 1004 + 120; v293Perf.mark('stop');
@@ -249,8 +263,10 @@ JSON.stringify(out);
 except Exception as exc:  # noqa: BLE001
     q = {}
     print('  quickjs(v293Perf) 오류:', str(exc)[:400])
-check('quickjs: 기본 ON(jb293_perf_on) · start→enter→stop→dom→paint→late 구간별 ms 기록 · total 816 · paint*410 최장 구간 표시',
-      q.get('defaultOn') is True and q.get('key') == 'jb293_perf_on'
+check('quickjs: v298 기본 OFF(jb293_perf_on 없음 → 기록·배지 없음) · setEnabled(true) 로 켜면 start→enter→stop→dom→paint→late 구간별 ms 기록 · total 816 · paint*410 최장 구간 표시',
+      q.get('defaultOn') is False and q.get('key') == 'jb293_perf_on'
+      and q.get('defaultRecs') == 0 and q.get('defaultBadge') is False
+      and q.get('enableFlag') == '1' and q.get('enabledAfter') is True
       and q.get('rec', {}).get('total') == 816 and q.get('rec', {}).get('start') == 4
       and q.get('rec', {}).get('stop') == 120 and q.get('rec', {}).get('dom') == 230
       and q.get('rec', {}).get('paint') == 410 and q.get('rec', {}).get('late') == 52
@@ -323,43 +339,54 @@ out.calls1 = __calls.slice();
 out.stayOpen1 = __els.stayModal.hidden === false;
 out.next2 = __els.v290NextStay ? __els.v290NextStay.getAttribute('data-v290-next') : 'none';
 __calls.length = 0;
+/* v298: #stayModal(항공권·숙소 한 창) — 스와이프 한 번에 바로 입국 QR(entryOpen) */
 out.s2 = window.v290SwipeNext('stayModal');
 out.calls2 = __calls.slice();
-out.next3 = __els.v290NextStay ? __els.v290NextStay.getAttribute('data-v290-next') : 'none';
+out.stayClosed2 = __els.stayModal.hidden === true;
+out.entryOpen2 = __els.entryModal.hidden === false;
 __calls.length = 0;
-out.s3 = window.v290SwipeNext('stayModal');
+out.s3 = window.v290SwipeNext('entryModal');
 out.calls3 = __calls.slice();
-out.entryOpen = __els.entryModal.hidden === false;
-__calls.length = 0;
-out.s4 = window.v290SwipeNext('entryModal');
-out.calls4 = __calls.slice();
 out.visaBarShown = __els.v215Tool.hidden === false;
 __calls.length = 0;
-out.s5 = window.v290SwipeNext('v215Tool');
-out.calls5 = __calls.slice();
+out.s4 = window.v290SwipeNext('v215Tool');
+out.calls4 = __calls.slice();
 out.doneVisa = !!(__pt && __pt.visa && __pt.visa.done === true);
 /* 직접 도구 메뉴에서 연 비자(v290PrepStep 0) — 스와이프 다음 단계 아님(false → 전역 닫기) */
 window.v290OnToolClosed();
 __els.v215Tool.hidden = false;
 out.directVisaSwipe = window.v290SwipeNext('v215Tool');
-/* 버튼 클릭 경로: data-v290-next 1 → 다음 단계 */
+/* v298: 버튼 클릭 경로 — #stayModal 열려 있을 때 [다음 →](data-v290-next 2) 첫 탭 → 입국 QR 로 바로 */
+window.v290OnToolClosed();
+__els.vaultModal.hidden = true; __els.stayModal.hidden = false; __els.entryModal.hidden = true; __els.v215Tool.hidden = true;
+__calls.length = 0;
+out.btnNextStay = window.v290PrepNext(2);
+out.callsBtn = __calls.slice();
+out.btnEntryOpen = __els.entryModal.hidden === false;
+out.btnStayClosed = __els.stayModal.hidden === true;
+/* 버튼 클릭 경로: data-v290-next 1 → 항공권(stayModal) */
+__els.stayModal.hidden = true; __els.entryModal.hidden = true; __calls.length = 0;
 out.btnNext1 = window.v290PrepNext(1);
+out.btnStayOpen1 = __els.stayModal.hidden === false;
 JSON.stringify(out);
 ''')
     pr = json.loads(rctx.eval('JSON.stringify(out)'))
 except Exception as exc:  # noqa: BLE001
     pr = {}
     print('  quickjs(v290 prep) 오류:', str(exc)[:400])
-check('quickjs: 여권(vaultModal) 스와이프 → 항공권(stayOpen · data-v290-next 2) → 숙소(fold hotel · data-v290-next 3)',
+check('quickjs: 여권(vaultModal) 스와이프 → 항공권(stayOpen · data-v290-next 2) → v298: #stayModal 스와이프 한 번에 입국 QR(entryOpen · stayModal 닫힘)',
       pr.get('s1') is True and 'stayOpen' in pr.get('calls1', []) and 'click:vaultCloseBtn' in pr.get('calls1', [])
-      and pr.get('next2') == '2' and pr.get('s2') is True and 'fold:hotel:true' in pr.get('calls2', [])
-      and pr.get('next3') == '3', str(pr.get('calls1', [])[:4]) + ' next=' + str(pr.get('next2')) + '/' + str(pr.get('next3')))
-check('quickjs: 숙소→입국 QR(entryOpen) → 비자(visaRun:visa) → [완료](done true · savedToast · 도구 닫힘) · 도구에서 바로 연 비자는 스와이프 false',
-      pr.get('s3') is True and 'entryOpen' in pr.get('calls3', []) and pr.get('entryOpen') is True
-      and pr.get('s4') is True and 'visaRun:visa' in pr.get('calls4', []) and pr.get('visaBarShown') is True
-      and pr.get('s5') is True and pr.get('doneVisa') is True and 'savedToast' in pr.get('calls5', [])
-      and pr.get('directVisaSwipe') is False and pr.get('btnNext1') is True,
-      str([pr.get('s3'), pr.get('s4'), pr.get('s5'), pr.get('directVisaSwipe')]))
+      and pr.get('next2') == '2' and pr.get('s2') is True and pr.get('stayClosed2') is True
+      and 'entryOpen' in pr.get('calls2', []) and pr.get('entryOpen2') is True
+      and 'fold:hotel:true' not in pr.get('calls2', []),
+      str(pr.get('calls1', [])[:4]) + ' next=' + str(pr.get('next2')) + ' calls2=' + str(pr.get('calls2')))
+check('quickjs: 입국 QR→비자(visaRun:visa) → [완료](done true · savedToast · 도구 닫힘) · 도구에서 바로 연 비자는 스와이프 false · v298: #stayModal [다음 →](2) 첫 탭 → 입국 QR · [다음 →](1) → 항공권',
+      pr.get('s3') is True and 'visaRun:visa' in pr.get('calls3', []) and pr.get('visaBarShown') is True
+      and pr.get('s4') is True and pr.get('doneVisa') is True and 'savedToast' in pr.get('calls4', [])
+      and pr.get('directVisaSwipe') is False
+      and pr.get('btnNextStay') is True and 'entryOpen' in pr.get('callsBtn', []) and pr.get('btnEntryOpen') is True and pr.get('btnStayClosed') is True
+      and pr.get('btnNext1') is True and pr.get('btnStayOpen1') is True,
+      str([pr.get('s3'), pr.get('s4'), pr.get('directVisaSwipe'), pr.get('callsBtn')]))
 
 # ======================================================================
 print('\n[④ 5번 🌐 비자 카드 잘림 근본 수정 — #v205PrepPanel 형제 선택자]')

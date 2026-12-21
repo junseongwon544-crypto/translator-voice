@@ -137,20 +137,20 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 297', vc is not None and int(vc.group(1)) == 297, vc.group(1) if vc else '')
-check('gradle versionName 1.0.97', vn is not None and vn.group(1) == '1.0.97', vn.group(1) if vn else '')
-check('푸터 1.0.97', '<div class="footver">June bee Version 1.0.97</div>' in html)
-check('여행비서 버전 표기 1.0.97', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.97<', html) is not None)
-check('appVersion 7개 국어 = 1.0.97 · 1.0.97 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.97'[^}]*es:'June bee Version 1\.0\.97'\}", html) is not None
-      and html.count('1.0.97') == 9, str(html.count('1.0.97')))
-check('1.0.58 잔존 0 · 버전 폴백 1.0.97', html.count('1.0.58') == 0 and "ver = '1.0.' + '97'" in html)
+check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
+check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
+check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
+check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
+check('appVersion 7개 국어 = 1.0.98 · 1.0.98 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None
+      and html.count('1.0.98') == 9, str(html.count('1.0.98')))
+check('1.0.58 잔존 0 · 버전 폴백 1.0.98', html.count('1.0.58') == 0 and "ver = '1.0.' + '98'" in html)
 cards = re.findall(r'✨ June bee v262 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v262 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 맨 위 · v263 → v262(유튜브 Gemini 키) → v261(책자 대개편) → v260(헤더 정리) → v259(AI 고품질 번역) → v258 카드 순서 · 7개 국어 모두',
       html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7 and html.count('✨ June bee v261 ') == 7 and html.count('✨ June bee v260 ') == 7 and html.count('✨ June bee v259 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ') < html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v297 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 " % lg) in html for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v263 " in html) for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " in html) for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v261 " in html) for lg in LANGS)
