@@ -3652,7 +3652,6 @@ window.addEventListener('unhandledrejection', function(e){
   #v214IconGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start;max-width:440px;margin:0 auto 10px}
   #v214IconGrid > #v205FolderHub,#v214IconGrid > #aiPhotoGrid{display:contents}
   #v214IconPanels{grid-column:1 / -1;order:10;margin:-8px 0 0;min-width:0}
-  /* v244: 직접 자식 선택자(>)는 display:contents 감싸개(#v205FolderHub·#aiPhotoGrid) 안의 아이콘에 닿지 않았다 → 자손 선택자로 고침 */
   #v214IconGrid .v214cell{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     -webkit-tap-highlight-color:transparent}
   #v214IconGrid .v214cell.v214pressing{transform:scale(.97)}
@@ -4171,7 +4170,6 @@ window.addEventListener('unhandledrejection', function(e){
   #v220PinCancelBtn{border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}
   /* ==== /v220 ==== */
   /* ==== v228 🏧 공항 ATM · 🔌 전압 콘센트 · 💱 양방향 환율 · 👑 PRO 배지 ==== */
-  /* v233: 환율 계산기 From ⇄ To — 3칸 grid 로 카드 안에 딱 맞춘다 · 라벨은 한 줄(nowrap + …) · select 는 width:100%/min-width:0 으로 밀림 없음 */
   .v228fxrow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:end;margin:0 0 8px}
   .v228fxlab{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .v228fxlab > span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4879,7 +4877,6 @@ window.addEventListener('unhandledrejection', function(e){
   }
   /* 🆘 가 맨 아래 내용·푸터를 가리지 않도록 여행 비서 스크롤 아래 여백을 넉넉히 */
   #aiModal .procard{padding-bottom:max(124px, env(safe-area-inset-bottom) + 108px)}
-  /* 격자로 꺼낸 아이콘(기본 order 8·9·10… · 사용자가 끌면 0…)이 열린 패널(#v214IconPanels order:10) · 펼친 🌤️ 줄(order:20)보다 항상 위에 오도록 */
   #v214IconGrid > #v214IconPanels{order:100}
   #v214IconGrid #aiTripRow3.v210fork > #v210HubMore{order:200 !important}
   /* ==== /v245 ==== */
@@ -6535,7 +6532,6 @@ window.addEventListener('unhandledrejection', function(e){
   #v293PerfBadge.collapsed .v293pfDetail{display:none}
   #v293PerfBadge .v293pfCopy{flex:0 0 auto;border:0;border-radius:999px;padding:2px 5px;background:rgba(255,255,255,.16);color:#fff;font-family:inherit;font-size:10px;font-weight:900;line-height:1.2;cursor:pointer}
   #v293PerfBadge .v293pfCopy:active{filter:brightness(1.3)}
-  /* ② v215 옛 숨김 규칙(#vaultCloseBtn·#stayCloseBtn·#entryCloseBtn · .p168bar display:none !important) 되살리기 — 이 3개 모달 안에서만 */
   #vaultModal .p168bar,#stayModal .p168bar,#entryModal .p168bar{display:flex !important}
   #vaultModal #vaultCloseBtn,#stayModal #stayCloseBtn,#entryModal #entryCloseBtn{display:inline-flex !important;align-items:center;justify-content:center}
   #vaultModal .p168bar button.v290ghost,#stayModal .p168bar button.v290ghost,#entryModal .p168bar button.v290ghost{display:inline-flex !important;align-items:center;justify-content:center}
@@ -6660,7 +6656,6 @@ window.addEventListener('unhandledrejection', function(e){
   .v222mgmtrow #v221EarBtn.on .v297EarModes{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
   .v222mgmtrow #v221EarBtn.on .v297EarMode.on{background:#fff;color:#374151}
   @media (prefers-reduced-motion:reduce){.v297EarMode{transition:none}}
-  /* ③ 비서 모드 ON 의 여행 비서(#aiModal · z-index 90) 첫 화면 왼쪽에도 › 대화 탭이 보이게 — 다른 창이 열리면 paintSwipeHints 가 hidden 으로 숨긴다 */
   html.jbAsstMode #swipeHintLeft{z-index:91}
   /* ==== /v297 ==== */
 </style>
@@ -7270,7 +7265,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.101</div>
+    <div class="footver">June bee Version 1.0.102</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8476,7 +8471,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.101</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.102</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -10441,7 +10436,6 @@ window.addEventListener('unhandledrejection', function(e){
      · 결과는 window.jb232YtAudioEvent(kind) · window.jb232YtPauseNow() · window.jb232YtOnSentence(text, lang) */
   try{
     if(typeof B.startYtAudioCapture === 'function'){
-      /* v244 🐛 Kotlin @JavascriptInterface 가 v236 부터 (lang, gemKey, toLang) 3인자 — 1인자로 부르던 옛 래퍼는 WebView 가 인자 수 불일치로 던져 「화면·소리 공유」 허용 창도 못 열고 곧바로 'error' 가 됐다 */
       Native.startYtAudioCapture = function(lang, gemKey, toLang){ try{ return String(B.startYtAudioCapture(String(lang || 'auto'), String(gemKey == null ? '' : gemKey), String(toLang == null ? '' : toLang)) || ''); }catch(e){ return 'error'; } };
       Native.stopYtAudioCapture = function(){ try{ return !!B.stopYtAudioCapture(); }catch(e){ return false; } };
       Native.isYtAudioCapturing = function(){ try{ return !!B.isYtAudioCapturing(); }catch(e){ return false; } };
@@ -10765,7 +10759,6 @@ window.addEventListener('unhandledrejection', function(e){
     try { if(B && typeof B.setEarphoneTune === 'function') return !!B.setEarphoneTune(Number(gain), !!gateOn, Number(floorDb), Math.round(Number(endpointMs))); } catch(e){}
     return false;
   };
-  /* v239 🎧 이어폰 마이크로 듣기 (v256: 👖 주머니 모드 = 이어폰 마이크 SCO) — 블루투스 이어폰 마이크(SCO) 경로를 이어폰 모드에서만 되살린다 (기본 OFF) */
   Native.setEarphoneBtMic = function(on){
     try { if(B && typeof B.setEarphoneBtMic === 'function') return !!B.setEarphoneBtMic(!!on); } catch(e){}
     return false;
@@ -11532,11 +11525,17 @@ window.addEventListener('unhandledrejection', function(e){
     return 'ko';
   }
   function v300T(k, dflt){
-    var row = V300_T[k];
-    if(!row) return (dflt == null) ? String(k) : dflt;
-    var l = v300UiLang();
-    var v = row[l]; if(v == null || v === '') v = row.ko;
-    return (v == null) ? ((dflt == null) ? String(k) : dflt) : v;
+    var l = v300UiLang(), row = null;
+    try{ if(typeof V300_T !== 'undefined' && V300_T) row = V300_T[k] || null; }catch(e0){}
+    /* v302: V300_T 에 키가 없으면 V160_T · v160T 로 안전 폴백 (원문 키가 화면에 새지 않게) */
+    if(!row){ try{ if(typeof V160_T !== 'undefined' && V160_T) row = V160_T[k] || null; }catch(e1){} }
+    if(row){
+      var v = row[l]; if(v == null || v === '') v = row.ko;
+      if(v != null && v !== '') return v;
+    }
+    try{ if(typeof v160T === 'function'){ var fb = v160T(k, ''); if(fb && fb !== k) return fb; } }catch(e2){}
+    if(dflt != null && dflt !== '') return dflt;
+    return '';
   }
   /* v301: ML Kit 오프라인 번역(59개 언어) — 앱 언어 목록(mm)을 ML Kit 코드로 정규화.
      ML Kit 에는 중국어가 'zh'(간체) 하나뿐이라 zh-CN·zh-TW 를 모두 'zh' 로 보낸다(번체는 간체 모델 사용).
@@ -11587,6 +11586,9 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(eML){}
     setT('v269PadItem', 'padHandle'); setTip('v269PadItem', 'padHandleTitle');
     setT('v269RecItem', 'recHandle'); setTip('v269RecItem', 'recHandleTitle');
+    /* v302: 비한국어 UI 한국어 잔존 정리 — 카메라 번역 바 aria-label · 오류 로그 보내기 title/aria-label */
+    try{ var _cb302 = el('v269CamBar'); if(_cb302) _cb302.setAttribute('aria-label', v300T('camBarAria')); }catch(eCB302){}
+    setTip('v256ErrMailBtn', 'v256ErrMailTip');
     try{ var padi = el('padHandle'); if(padi){ padi.title = v160T('padHandleTitle'); try{ padi.setAttribute('aria-label', padi.title); }catch(eP1){} } }catch(eP0){}
     try{ var reci = el('recHandle'); if(reci){ reci.title = v160T('recHandleTitle'); try{ reci.setAttribute('aria-label', reci.title); }catch(eR1){} } }catch(eR0){}
     setTip('v287MapBtn', 'mapBtn');
@@ -12319,7 +12321,6 @@ window.addEventListener('unhandledrejection', function(e){
   // 첫 실행 시각 — 한 번만 적고, 그 뒤에는 적어 둔 값을 그대로 쓴다 (기기에도 같이)
   var JB_TRIAL_DEVICE_KEY = 'june_bee_device_id';
   var JB_TRIAL_DEVICE_HASH = 'june_bee_trial_device';
-  // 기기 ID — 앱이면 MainActivity.getAndroidId() (Settings.Secure.ANDROID_ID, 앱 데이터를 지워도 유지), 웹이면 한 번 만든 웹 ID
   var jbDeviceIdCache = '';
   function jbDeviceId(){
     var id = '';
@@ -13514,7 +13515,7 @@ window.addEventListener('unhandledrejection', function(e){
         detectTag.textContent = flipped
           ? langInfo(from).name + ' → 한국어'
           : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
-        outLang.textContent = langInfo(to).name;
+        outLang.textContent = langLabel(to);   /* v302: 화면 언어(uiLang) 기준 언어명 */
         pushRecent(q, text, from, to);
         showEnglish(q, from, to, enReq);
         /* v259 ✨ 구글 결과가 먼저 뜬 뒤 Gemini 가 다르면 화면 글씨만 바꿔치기 (다시 읽지 않음 · 막지 않음) */
@@ -13535,6 +13536,14 @@ window.addEventListener('unhandledrejection', function(e){
           : (em301 === 'quota')
           ? '오늘 무료 번역량을 다 썼어요. 내일 다시 되거나, 앱 안 번역기를 써 주세요.'
           : '번역을 못 했어요. 인터넷 연결을 확인해 주세요.';
+        /* v302: 오프라인 가드·실패 뒤 #detectTag 에 「번역 중…」 이 남지 않게 — 오프라인은 현지어 안내로 교체, 그 밖은 비움 */
+        try{
+          if(typeof detectTag !== 'undefined' && detectTag){
+            detectTag.textContent = (em301 === 'offline')
+              ? ((typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요')
+              : '';
+          }
+        }catch(eDT302){}
       });
   }
 
@@ -14125,10 +14134,9 @@ window.addEventListener('unhandledrejection', function(e){
     var text = out.textContent || '';
     if(!text || !canSpeak) return;
     // 'auto' 를 넘기면 엉뚱한 목소리로 읽으니, 마지막으로 번역한 목표 언어를 쓴다
-    var code = last.to || ((outLang.textContent === '한국어') ? 'ko' : effectiveForeign());
-    if(!code || code === 'auto'){
-      code = (outLang.textContent === '한국어') ? 'ko' : effectiveForeign();
-    }
+    /* v302: #outLang 이 화면 언어로 표시되어 '한국어' 문자열 비교를 쓸 수 없다 — 코드로 판단 */
+    var code = last.to || bottomLang();
+    if(!code || code === 'auto') code = bottomLang();
     if(code === 'auto') code = 'en';
     speaking = true;                       // 읽는 동안은 ⏹️ 정지 버튼이 켜진다
     paintStopBtns();
@@ -15038,7 +15046,7 @@ window.addEventListener('unhandledrejection', function(e){
     {ko:"포장 돼요?", en:"Can I get it to go?", ja:"持ち帰りできますか？", zh:"可以打包吗？", th:"ห่อกลับบ้านได้ไหมครับ", vi:"Có mang về được không?", es:"¿Se puede pedir para llevar?", cat:"food",alias:["포장 돼여","포장 돼요","포장 되나요","포장 되여","테이크아웃 돼요","포장 되나여"]},
     {ko:"숟가락 하나 주세요", en:"Could I get a spoon?", ja:"スプーンを一つください", zh:"请给我一个勺子", th:"ขอช้อนหนึ่งคันครับ", vi:"Cho tôi một cái thìa", es:"¿Me da una cuchara?", cat:"food"},
     {ko:"젓가락 주세요", en:"Could I get chopsticks?", ja:"お箸をください", zh:"请给我筷子", th:"ขอตะเกียบหน่อยครับ", vi:"Cho tôi đôi đũa", es:"¿Me da palillos?", cat:"food"},
-    {ko:"계산서 주세요", en:"The check, please", ja:"お会計をお願いします", zh:"请给我账单", th:"ขอเช็กบิลครับ", vi:"Cho tôi xin hóa đơn", es:"La cuenta, por favor", cat:"food"},
+    {ko:"계산서 주세요", en:"The check, please", ja:"お会計をお願いします", zh:"请给我账单", th:"ขอเช็กบิลครับ", vi:"Cho tôi xin hóa đơn tính tiền", es:"La cuenta, por favor", cat:"food"},
     {ko:"음료 뭐 있어요?", en:"What drinks do you have?", ja:"飲み物は何がありますか？", zh:"有什么饮料？", th:"มีเครื่องดื่มอะไรบ้างครับ", vi:"Có đồ uống gì?", es:"¿Qué bebidas tienen?", cat:"food"},
     {ko:"맥주 한 병 주세요", en:"A bottle of beer, please", ja:"ビールを一本ください", zh:"请给我一瓶啤酒", th:"เบียร์หนึ่งขวดครับ", vi:"Cho tôi một chai bia", es:"Una cerveza, por favor", cat:"food"},
     {ko:"얼음 좀 주세요", en:"Could I get some ice?", ja:"氷をください", zh:"请给我冰块", th:"ขอน้ำแข็งหน่อยครับ", vi:"Cho tôi xin ít đá", es:"¿Me da hielo?", cat:"food"},
@@ -15213,14 +15221,14 @@ window.addEventListener('unhandledrejection', function(e){
       "需要加收10%服务费":"10% 서비스 요금이 추가돼요",
       "请稍等一下":"잠시만 기다려 주세요",
       "这个很辣":"이거 아주 매워요",
-      "一共多少钱？":"모두 얼마예요?",
-      "可以刷卡吗？":"카드로 긁어도 되나요?"
+      "一共多少钱？":"전부 얼마예요?",
+      "可以刷卡吗？":"카드 되나요?"
     },
     th:{
       "ไม่มีทอน":"거스름돈이 없어요",
       "ใส่ผักชีไหมครับ":"고수 넣어 드릴까요?",
       "เผ็ดไหมครับ":"매워요?",
-      "รอสักครู่ครับ":"잠시만 기다려 주세요",
+      "รอสักครู่ครับ":"잠깐만요",
       "คิดค่าบริการเพิ่ม 10%":"서비스 요금 10%가 추가돼요",
       "ไปสนามบินกี่บาท":"공항까지 몇 바트예요?"
     },
@@ -15229,7 +15237,8 @@ window.addEventListener('unhandledrejection', function(e){
       "Bao nhiêu tiền?":"얼마예요?",
       "Đợi một chút":"잠깐만 기다려 주세요",
       "Món này cay không?":"이 음식 매워요?",
-      "Cho tôi xem thực đơn":"메뉴판 좀 보여 주세요",
+      "Cho tôi xem thực đơn":"메뉴판 주세요",
+      "Cho tôi xin hóa đơn":"영수증 주세요",
       "Có thêm phí phục vụ không?":"서비스 요금이 추가로 있나요?"
     },
     es:{
@@ -15580,7 +15589,7 @@ window.addEventListener('unhandledrejection', function(e){
         var curTxt = (baseText + (interim.trim() ? (baseText ? ' ' : '') + interim.trim() : '')).trim();
         if(w === 'tgt'){
           tgtSpeechBuf = curTxt;
-          outLang.textContent = langInfo(bottomLang()).name;
+          outLang.textContent = langLabel(bottomLang());   /* v302: 화면 언어 기준 */
           out.textContent = curTxt || v164T('micHoldLab', '듣는 중…');
           out.classList.remove('empty');
         }else{
@@ -15715,7 +15724,7 @@ window.addEventListener('unhandledrejection', function(e){
       var v234TgtCode = fCode;
       var topLang = (sl === 'auto') ? (fCode === 'ko' ? effectiveForeign() : 'ko') : sl;
       if(topLang === fCode) topLang = (fCode === 'ko') ? effectiveForeign() : 'ko';
-      outLang.textContent = langInfo(fCode).name;
+      outLang.textContent = langLabel(fCode);   /* v302: 화면 언어 기준 */
       out.textContent = foreignSaid;
       out.classList.remove('empty');
       // v118: 다듬은 상대 말을 화면 아래에 보이고, 그 문장을 위 언어로 번역한다
@@ -17131,7 +17140,7 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250dd){}
         out.textContent = text;
         shownSay = text;
-        outLang.textContent = langInfo(to).name;
+        outLang.textContent = langLabel(to);   /* v302: 화면 언어 기준 */
         detectTag.textContent = langInfo(from).name + ' → ' + langInfo(to).name;
         last.q = say; last.text = text; last.to = to;
         pushRecent(say, text, from, to);
@@ -17162,6 +17171,7 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250de){}
         out.textContent = say; errEl.hidden = false;
         errEl.textContent = '번역을 못 했어요. 연결을 확인해 주세요.';
+        try{ if(typeof detectTag !== 'undefined' && detectTag) detectTag.textContent = ''; }catch(eDT302b){}   /* v302 */
         if(dialogOn){
           clearTimeout(restartTimer);
           restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
@@ -20934,7 +20944,6 @@ window.addEventListener('unhandledrejection', function(e){
     /* v283: 워커(june-bee-ai)로 가는 요청이면 X-JB-App-Token 헤더를 붙인다 (fetch·네이티브 POST 둘 다 같은 headers) */
     try{ if(typeof jb283WorkerHeaders === 'function') headers = jb283WorkerHeaders(url, headers); }catch(e283h){}
     var left = (typeof tries === 'number') ? tries : AI_POST_RETRIES;
-    /* v291: 타임아웃 AbortController signal — callAiProvider(opts.timeoutMs) 가 abort 하면 재시도·네이티브 폴백 없이 바로 끝낸다 */
     var v291fOpt = { method:'POST', headers: headers, body: bodyText };
     if(fetchOpts && fetchOpts.signal) v291fOpt.signal = fetchOpts.signal;
     return fetch(url, v291fOpt).then(function(res){
@@ -21061,7 +21070,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '101';
+    if(!ver) ver = '1.0.' + '102';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -21096,6 +21105,11 @@ window.addEventListener('unhandledrejection', function(e){
     if(b){
       var t = v215T('v256ErrMailBtn');
       if(t && t !== 'v256ErrMailBtn') b.textContent = t;
+      /* v302: title·aria-label 도 화면 언어로 (7개 국어) */
+      var tip = '';
+      try{ if(typeof v300T === 'function') tip = v300T('v256ErrMailTip'); }catch(e1){}
+      if(!tip){ try{ var r2 = (typeof V215_I18N !== 'undefined' && V215_I18N) ? V215_I18N.v256ErrMailTip : null; if(r2) tip = r2[v215UiLang()] || r2.ko || ''; }catch(e2){} }
+      if(tip && tip !== 'v256ErrMailTip'){ try{ b.title = tip; }catch(e3){} try{ b.setAttribute('aria-label', tip); }catch(e4){} }
     }
     return true;
   }
@@ -23824,7 +23838,6 @@ window.addEventListener('unhandledrejection', function(e){
   var AI_SWIPE_EDGE = 16;             // 화면 맨 좌우 끝 이 폭(px)에서는 시작해도 무시 (v131: 28 → 16)
   // v131: TEXTAREA·INPUT 을 뺐다 — 가운데 흰 입력칸 위에서 손가락으로 밀어도 열리게
   var AI_SWIPE_BLOCK_TAGS = { SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
-  /* v263: 'recent'(방금 한 말 · 세로 목록)는 뺐다 — 메인 화면 아무 곳을 밀어도 AI 대화가 열리게. 가로 스크롤 영역은 aiSwipeScrollableX 가 따로 거른다 */
   var AI_SWIPE_BLOCK_CLASSES = ['topacts', 'langgrid', 'langall', 'langpanel', 'langsearch', 'chips'];
   function aiSwipeModalIds(){
     /* v283: v276CommModal(챕터 2 커뮤니티) 포함 — 커뮤니티가 열린 동안 이 스와이프 핸들러가 비서를 닫아 버리지 않게 */
@@ -24166,7 +24179,6 @@ window.addEventListener('unhandledrejection', function(e){
     var hide = swipeHintsHidden();
     try{
       setSwipeHintHidden(swipeHintEl('transit'), hide);
-      /* v297: › 대화(#swipeHintLeft) — 모드별 첫 화면 왼쪽에만 (비서 모드 ON 의 번역기 화면은 🌏 커뮤니티 탭 자리라 숨김 · 여행 비서 첫 화면에서는 표시) */
       setSwipeHintHidden(swipeHintEl('left'), v297LeftHintHide(hide));
       /* v292: #swipeHintRight(비서 탭)는 v291SyncEdgeTabs 가 비서 모드까지 반영해 최종값을 한 번에 쓴다.
          여기서 hide 만 쓰면 비서 모드 ON 일 때 false→true 왕복이 생겨 MutationObserver 가
@@ -39886,7 +39898,6 @@ window.addEventListener('unhandledrejection', function(e){
   function v175HomeModeSetRaw(mode){
     var m = (mode === 'assistant') ? 'assistant' : 'translator';
     try{ localStorage.setItem(JB175_HOME_KEY, m); }catch(e){}
-    /* v289: 앱 업데이트로 WebView localStorage 가 비워져도 '비서 모드'가 유지되게 기기 SharedPreferences 에도 적는다 (jbPrefRestore 가 부팅 때 되살림) */
     try{ if(typeof aiPrefNative === 'function') aiPrefNative(JB175_HOME_KEY, m); }catch(e2){}
     return m;
   }
@@ -41400,7 +41411,6 @@ window.addEventListener('unhandledrejection', function(e){
       if(!e) return;
       try{ e.style.order = String(i); }catch(eS){}
       if(e.id === 'v210HubBtn'){
-        /* 🌤️: #aiTripRow3.v210fork > #v210HubBtn{order:0 !important} 를 이기도록 v244 CSS 가 order:var(--v244o,0) !important 를 쓴다 */
         try{ if(e.style.setProperty) e.style.setProperty('--v244o', String(i)); }catch(eV){}
       }
     }
@@ -46375,7 +46385,6 @@ function v205ApplyLang(){
       var t = e && e.changedTouches && e.changedTouches[0]; if(!t) return;
       var dx = (Number(t.clientX) || 0) - sx, dy = (Number(t.clientY) || 0) - sy;
       if(Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
-      // v267: 오른쪽→왼쪽(dx < 0)으로 밀면 창을 닫지 않고 🧾 지출 합산으로 (왼쪽→오른쪽 dx > 0 닫기는 전역 v178SwipeEnd 의 v178CloseLayer 가 맡는다)
       if(dx < 0){ try{ if(typeof window !== 'undefined' && typeof window.v267ReceiptToLedger === 'function') window.v267ReceiptToLedger(); }catch(e267){} }
     }, false);
     rm.addEventListener('touchcancel', function(){ st = false; }, false);
@@ -47089,7 +47098,6 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   /* v214 드래그 IIFE 가 부른다 — 꾹 누르면 드래그 대신 부채꼴을 먼저 편다 */
   function v215FanOpen(el, id){
-    /* v245: 격자에 꺼내 둔 아이콘을 꾹 누르면 — 부채꼴 대신 「↩ 퀵 메뉴로 다시 넣기」 시트 (v244 드래그 엔진은 true 를 '열림'으로 보고 끌면 드래그로 전환한다) */
     try{ if(typeof v245OpenReturnSheet === 'function' && v245OpenReturnSheet(el, id)) return true; }catch(eR245){}
     var def = v215FanDefById(id);
     if(!def || !el) return false;
@@ -47236,12 +47244,10 @@ try{ v206ApplyLang(); }catch(e206L){}
       }
       return ok;
     }
-    /* v287 ⚙️ 꾹 누르기 부채꼴 — 🧳 비서 모드 ON/OFF 는 무료 스위치(v285ModeToggle)로 즉시 전환, 설정 창의 여행비서 기본과 같은 저장값(jb175_home_mode_v1)을 쓴다 */
     if(a === 'modeToggle'){
       try{ if(typeof v285ModeToggle === 'function'){ var v287mo = v285ModeToggle(); try{ if(typeof v287SyncFanMode === 'function') v287SyncFanMode(); }catch(eM2){} return !!v287mo; } }catch(eM1){}
       return false;
     }
-    /* v260 ⚙️ 꾹 누르기 부채꼴 — 🚕 택시는 바로 위 taxi 분기가 taxiOpen() 을 연다 · 🌙 다크 모드는 숨긴 같은 버튼(#themeBtn)을 눌러 준다 (🗺️ 지도는 v287 부터 맨 아래 바 고정 버튼) */
     if(a === 'themeToggle'){
       try{
         var setFanId = 'themeBtn';
@@ -47856,7 +47862,6 @@ try{ v206ApplyLang(); }catch(e206L){}
       + '<p class="v215row"><span class="v215num">3</span><span>' + v215Esc(v215T('rentT3')) + '</span></p>'
       + '<p class="v215row"><span class="v215num">4</span><span>' + v215Esc(v215T('rentT4')) + '</span></p></div>'
       + '<div class="v215card"><h4>📱 ' + v215Esc(v215T('appList')) + '</h4>';
-    /* v291: 오늘의 숙소 국가에 맞는 렌터카 링크를 위로 — 한국=SOCAR/Green Car · 일본=Times/ORIX · 미국·유럽=Turo/Getaround/Share Now */
     var v291rentOrder = [];
     for(var i = 0; i < V215_RENT_LINKS.length; i++) v291rentOrder.push(V215_RENT_LINKS[i]);
     try{
@@ -49443,7 +49448,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(el){ el.hidden = true; el.innerHTML = ''; }
     return true;
   }
-  /* v231: 쇼핑 응답이 JSON 이 아니거나 product/query 가 비었을 때 — 설명 첫 문장에서 상품명/검색어를 뽑는다 (직전 질문은 v217LiveTake 가 마저 쓴다) */
   function v217LiveKeyword(clean){
     var t = String(clean == null ? '' : clean).replace(/\s+/g, ' ').trim();
     if(!t) return '';
@@ -53058,7 +53062,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ v221EarStopTimers(); }catch(eP256b){}
     try{ v221EarStopRecog(); }catch(eP256c){}
     var pair = v221Pair();
-    /* v251 🔒 언어 방향 고정 ON 이면 자동 감지 없이 위에서 고른 쌍(pair[0] → pair[1], who='me') 그대로 — OFF 면 종전대로 v221DetectLang */
     var dir = v251EarDir(t, pair);
     var from = dir.from, to = dir.to, who = dir.who;
     /* v254 🔔 방향 고정 ON 이어도 차례 알림음은 실제로 감지한 언어로 화자를 가른다
@@ -53078,14 +53081,14 @@ try{ v206ApplyLang(); }catch(e206L){}
     /* v250 ⚡ 실시간 중간 번역 — 문장 확정: 대기 중 미리보기·미리 번역을 취소하고 정식 번역을 그대로 탄다 */
     try{ if(typeof v250PartialFinalStart === 'function') v250PartialFinalStart(); }catch(eP250efs){}
     var p;
-    try{ p = trFn ? trFn() : Promise.resolve(t); }catch(eT0){ try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250et0){} v256EarSetBusy(false); if(v221EarOn) v221EarKick(120); return false; }
+    try{ p = trFn ? trFn() : Promise.resolve(t); }catch(eT0){ try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250et0){} try{ if(typeof detectTag !== 'undefined' && detectTag) detectTag.textContent = ''; }catch(eDT302c){} v256EarSetBusy(false); if(v221EarOn) v221EarKick(120); return false; }
     return Promise.resolve(p).then(function(translated){
       try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250etd){}
       var tx = String(translated == null ? '' : translated);
       try{
         if(typeof out !== 'undefined' && out) out.textContent = tx;
         shownTx = tx;
-        if(typeof outLang !== 'undefined' && outLang) outLang.textContent = (typeof langInfo === 'function') ? langInfo(to).name : to;
+        if(typeof outLang !== 'undefined' && outLang) outLang.textContent = (typeof langLabel === 'function') ? langLabel(to) : ((typeof langInfo === 'function') ? langInfo(to).name : to);   /* v302 */
         if(typeof detectTag !== 'undefined' && detectTag) detectTag.textContent = ((typeof langInfo === 'function') ? langInfo(from).name : from) + ' → ' + ((typeof langInfo === 'function') ? langInfo(to).name : to);
         if(typeof last !== 'undefined' && last){ last.q = t; last.text = tx; last.to = to; }
         if(typeof pushRecent === 'function') pushRecent(t, tx, from, to);
@@ -53096,7 +53099,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(!tx){ v256EarSetBusy(false); if(v221EarOn) v221EarKick(80); return false; }
       v221EarSpeak(tx, to, who);
       return true;
-    }, function(){ try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250ete){} v256EarSetBusy(false); if(v221EarOn) v221EarKick(120); return false; });
+    }, function(){ try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250ete){} try{ if(typeof detectTag !== 'undefined' && detectTag) detectTag.textContent = ''; }catch(eDT302d){} v256EarSetBusy(false); if(v221EarOn) v221EarKick(120); return false; });
   }
   function v221SpeakPlan(speaker){
     if(v221OutMode() === 'split'){
@@ -55817,7 +55820,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     V223_YT.replay = null;
     var box = v215El('v223YtCurBox'); if(box) box.hidden = false;
     try{ if(typeof v249YtTextPaint === 'function') v249YtTextPaint(); }catch(eT249a){}
-    /* v236: 원문 문장 — 단어별 뜻이 있으면 각 단어 바로 아래 작은 회색 글씨(ruby/Flex 스택)로 붙는다 (번역 보기 ON일 때만 · Whisper 폴백은 원문만) */
     try{ if(typeof v236YtOrigPaint === 'function') v236YtOrigPaint(text, wl, V223_YT.trOn); }catch(eW3){}
     var tr = v215El('v223YtTrans');
     if(tr){ tr.hidden = true; tr.textContent = ''; }
@@ -56286,11 +56288,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     MY:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/my/food/' },
          { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.my/' } ],
     CN:[ { n:'Meituan (美团)', pkg:'com.sankuai.meituan', web:'https://www.meituan.com/' },
-         /* v232: me.ele 는 중국 전용으로 Play 404 — 2025-12 饿了么 → 淘宝闪购 리브랜딩, Play 공식 Taobao 앱(com.taobao.taobao, 200 확인) 안의 淘宝闪购 진입 */
          { n:'淘宝闪购 (Taobao)', pkg:'com.taobao.taobao', web:'https://www.ele.me/' } ],
     AU:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/au' },
          { n:'DoorDash', pkg:'com.dd.doordash', web:'https://www.doordash.com/' },
-         /* v232: au.com.menulog.m 은 2025-11 Menulog 호주 서비스 종료 + Play 404 → 호주 아시안 배달 HungryPanda(com.hungrypanda.waimai, 200 확인) */
          { n:'HungryPanda', pkg:'com.hungrypanda.waimai', web:'https://www.hungrypanda.co/au/' } ]
   };
   var v229DelCc = '', v229ParCc = '';
@@ -59730,7 +59730,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '101', V265_VERSION_CODE = 301;
+  var V265_VERSION = '1.0.' + '102', V265_VERSION_CODE = 302;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -61402,11 +61402,28 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v269Esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function v269Item(id){ for(var i = 0; i < V269_ITEMS.length; i++){ if(V269_ITEMS[i].id === id) return V269_ITEMS[i]; } return null; }
   function v269T(k, d){ try{ var t = v215T(k); if(t && t !== k) return t; }catch(e){} return d || k; }
+  /* v302: 첫 부팅 때 V273_T 병합·q_airport 정의보다 먼저 v269Render 가 돌아 raw id(airport·prep)가 나오던 문제 —
+     라벨을 미리 보장하고(V215_I18N 직접 조회) 병합 뒤 다시 렌더한다 */
+  function v269EnsureShortcutI18n(){
+    try{
+      if(typeof V215_I18N === 'undefined' || !V215_I18N) return false;
+      if(!V215_I18N.q_airport) V215_I18N.q_airport = {ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'};
+      if(!V215_I18N.v273PrepLab) V215_I18N.v273PrepLab = {ko:'출국준비서류', en:'Departure documents', ja:'出国準備書類', zh:'出境准备文件', th:'เอกสารเตรียมออกเดินทาง', vi:'Giấy tờ chuẩn bị xuất cảnh', es:'Documentos para la salida'};
+      return true;
+    }catch(e0){ return false; }
+  }
   function v269Lab(it){
+    if(!it) return '';
+    var l = 'ko';
+    try{ l = (typeof v160UiLang === 'function') ? v160UiLang() : ((typeof uiLang === 'string' && uiLang) ? uiLang : 'ko'); }catch(eU){ l = 'ko'; }
+    try{
+      var row = (typeof V215_I18N !== 'undefined' && V215_I18N) ? V215_I18N[it.k] : null;
+      if(row){ var rv = row[l]; if(rv == null || rv === '') rv = row.ko; if(rv) return String(rv); }
+    }catch(e1){}
     try{ if(typeof v160T === 'function'){ var a = v160T(it.k, ''); if(a && a !== it.k) return a; } }catch(e0){}
     try{ var t = v215T(it.k, null, ''); if(t && t !== it.k) return t; }catch(e){}
-    try{ if(typeof window.v234T === 'function'){ var x = window.v234T(it.k); if(x && x !== it.k) return x; } }catch(e1){}
-    return it.id;
+    try{ if(typeof window.v234T === 'function'){ var x = window.v234T(it.k); if(x && x !== it.k) return x; } }catch(e2){}
+    return it.id || '';
   }
   function v269Load(){
     try{
@@ -61420,6 +61437,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v269Save(arr){ try{ localStorage.setItem(V269_KEY, JSON.stringify(arr)); }catch(e){} }
   function v269Render(){
     var row = $('v269QuickRow'); if(!row) return false;
+    try{ v269EnsureShortcutI18n(); }catch(eEn269){}
     var arr = v269Load(), h = '';
     for(var i = 0; i < arr.length; i++){
       var it = v269Item(arr[i]); if(!it) continue;
@@ -61435,6 +61453,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v269PickerPaint(){
     var grid = $('v269PickerGrid'); if(!grid) return false;
+    try{ v269EnsureShortcutI18n(); }catch(eEn269b){}
     var arr = v269Load(), h = '';
     for(var i = 0; i < V269_ITEMS.length; i++){
       var it = V269_ITEMS[i], on = arr.indexOf(it.id) >= 0, full = !on && arr.length >= V269_MAX;
@@ -61593,6 +61612,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   };
   (function(){ for(var k in V273_T){ if(Object.prototype.hasOwnProperty.call(V273_T, k) && V215_I18N && !V215_I18N[k]) V215_I18N[k] = V273_T[k]; } })();
   try{ if(typeof V215_I18N !== 'undefined' && V215_I18N && !V215_I18N.q_airport) V215_I18N.q_airport = {ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'}; }catch(eQAir300){}
+  /* v302: V273_T 병합 직후 하단 바로가기 라벨을 다시 그린다 (첫 부팅 raw id 방지) */
+  try{ if(typeof v269EnsureShortcutI18n === 'function') v269EnsureShortcutI18n(); if(typeof v269Render === 'function') v269Render(); }catch(e269V302){}
   function v273T(k, d){ try{ var t = v215T(k); if(t && t !== k) return t; }catch(e){} return d || k; }
   function v273Pad2(n){ return (n < 10 ? '0' : '') + n; }
   function v273DayStr(now){ var d = new Date(now); return d.getFullYear() + '-' + v273Pad2(d.getMonth() + 1) + '-' + v273Pad2(d.getDate()); }
@@ -61667,7 +61688,6 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v273SetHintShow(){
     var wrap = $('v273SetWrap');
     if(!wrap) return false;
-    /* v273: #v273SetHint 는 position:fixed — 헤더(.brandline overflow:hidden) 밖으로 삐꼼 나오게 ⚙️ 중심 좌표를 재서 놓는다 */
     try{ var sb = $('setBtn'), sh = $('v273SetHint'); if(sb && sh && sb.getBoundingClientRect){ var sr = sb.getBoundingClientRect(); if(sr && sr.width){ sh.style.left = Math.round(sr.left + sr.width / 2) + 'px'; sh.style.top = Math.round(sr.top + sr.height / 2) + 'px'; } } }catch(eS0){}
     try{ wrap.classList.remove('v273hintOn'); void wrap.offsetWidth; wrap.classList.add('v273hintOn'); }catch(e){ try{ wrap.classList.add('v273hintOn'); }catch(e2){} }
     try{ clearTimeout(v273SetHintTimer); }catch(e3){}
@@ -65375,7 +65395,6 @@ try{ v206ApplyLang(); }catch(e206L){}
       return (new Date()).getTime();
     }
     function isOn(){
-      /* v298: ⏱ 성능 로그 배지 기본 꺼짐 — 켜려면 v293Perf.setEnabled(true) (localStorage jb293_perf_on='1') · 길게 누르면 끄기 그대로 */
       try{ var raw = localStorage.getItem(KEY); if(raw === null) return false; return !(raw === '0' || raw === 'false' || raw === 'off'); }catch(e){ return false; }
     }
     function byId(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

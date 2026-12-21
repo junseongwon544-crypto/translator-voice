@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.101', en:'June bee Version 1.0.101', ja:'June bee Version 1.0.101', zh:'June bee Version 1.0.101', th:'June bee Version 1.0.101', vi:'June bee Version 1.0.101', es:'June bee Version 1.0.101'},
+    appVersion:{ko:'June bee Version 1.0.102', en:'June bee Version 1.0.102', ja:'June bee Version 1.0.102', zh:'June bee Version 1.0.102', th:'June bee Version 1.0.102', vi:'June bee Version 1.0.102', es:'June bee Version 1.0.102'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -1113,7 +1113,15 @@
     proTrialToast:{ko:'🎁 지금은 30일 무료 체험 중이에요 · 아래에서 요금제와 혜택을 볼 수 있어요', en:'🎁 Your 30-day free trial is active · see plans and benefits below', ja:'🎁 今は30日無料体験中です · 下で料金プランと特典を確認できます', zh:'🎁 现在处于30天免费试用中 · 可在下方查看方案和权益', th:'🎁 ตอนนี้ทดลองใช้ฟรี 30 วันอยู่ · ดูแพ็กเกจและสิทธิประโยชน์ด้านล่างได้เลย', vi:'🎁 Bạn đang dùng thử miễn phí 30 ngày · xem gói và quyền lợi bên dưới', es:'🎁 Estás en la prueba gratuita de 30 días · mira los planes y beneficios abajo'},
     qAirport:{ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'},
     autoTurnOn:{ko:'🔁 턴 자동교대 켜짐 · 말이 끝나면 상대 언어로 넘어가요', en:'🔁 Auto turn-taking on · switches to the other language when you finish speaking', ja:'🔁 ターン自動切替オン · 話し終えると相手の言語に切り替わります', zh:'🔁 自动轮换开启 · 说完会自动切换到对方语言', th:'🔁 สลับเทิร์นอัตโนมัติเปิดอยู่ · พูดจบแล้วจะสลับไปภาษาอีกฝ่าย', vi:'🔁 Tự động đổi lượt đang bật · nói xong sẽ chuyển sang ngôn ngữ kia', es:'🔁 Cambio automático activado · al terminar de hablar pasa al otro idioma'},
-    autoTurnOff:{ko:'🔁 턴 자동교대 고정 · 지금 언어로 계속 들어요', en:'🔁 Auto turn-taking fixed · keeps listening in the current language', ja:'🔁 ターン自動切替を固定 · 今の言語のまま聞き続けます', zh:'🔁 自动轮换已固定 · 继续听当前语言', th:'🔁 ตรึงการสลับเทิร์นอัตโนมัติ · ฟังภาษาปัจจุบันต่อ', vi:'🔁 Cố định đổi lượt tự động · tiếp tục nghe ngôn ngữ hiện tại', es:'🔁 Cambio automático fijado · sigue escuchando en el idioma actual'}
+    autoTurnOff:{ko:'🔁 턴 자동교대 고정 · 지금 언어로 계속 들어요', en:'🔁 Auto turn-taking fixed · keeps listening in the current language', ja:'🔁 ターン自動切替を固定 · 今の言語のまま聞き続けます', zh:'🔁 自动轮换已固定 · 继续听当前语言', th:'🔁 ตรึงการสลับเทิร์นอัตโนมัติ · ฟังภาษาปัจจุบันต่อ', vi:'🔁 Cố định đổi lượt tự động · tiếp tục nghe ngôn ngữ hiện tại', es:'🔁 Cambio automático fijado · sigue escuchando en el idioma actual'},
+    /* v302: v300 회귀 복구 — 카메라 미니 퀵메뉴 ✏️ 낙서장 · 🎙️ 녹음기 (V160_T 와 동일 문구) */
+    padHandle:{ko:'✏️ 낙서장', en:'✏️ Notepad', ja:'✏️ 手書きメモ', zh:'✏️ 手写便签', th:'✏️ กระดาษทด', vi:'✏️ Sổ tay', es:'✏️ Bloc de notas'},
+    padHandleTitle:{ko:'위로 밀거나 눌러서 낙서장 열기', en:'Swipe up or tap to open the notepad', ja:'上にスワイプかタップで手書きメモを開く', zh:'上滑或点击打开手写便签', th:'ปัดขึ้นหรือแตะเพื่อเปิดกระดาษทด', vi:'Vuốt lên hoặc chạm để mở sổ tay', es:'Desliza hacia arriba o toca para abrir el bloc'},
+    recHandle:{ko:'🎙️ 녹음기', en:'🎙️ Recorder', ja:'🎙️ ボイスメモ', zh:'🎙️ 录音机', th:'🎙️ เครื่องอัดเสียง', vi:'🎙️ Máy ghi âm', es:'🎙️ Grabadora'},
+    recHandleTitle:{ko:'인터넷 없이 녹음하는 녹음기 열기', en:'Open the recorder that works without internet', ja:'インターネットなしで録音するボイスメモを開く', zh:'打开无需网络的录音机', th:'เปิดเครื่องอัดเสียงที่ใช้ได้โดยไม่ต้องมีเน็ต', vi:'Mở máy ghi âm dùng được khi không có mạng', es:'Abre la grabadora que funciona sin internet'},
+    /* v302: 비한국어 UI 한국어 잔존 정리 — #v269CamBar aria-label · #v256ErrMailBtn title/aria-label */
+    camBarAria:{ko:'카메라 번역 · 앨범 번역 · 낙서장 · 녹음기', en:'Camera Translate · Photo Translate · Notepad · Recorder', ja:'カメラ翻訳・写真翻訳・メモ・録音', zh:'拍照翻译·相册翻译·记事·录音', th:'แปลกล้อง · แปลรูป · สมุดบันทึก · เครื่องบันทึกเสียง', vi:'Dịch camera · Dịch ảnh · Sổ ghi chú · Máy ghi âm', es:'Traducir cámara · Traducir foto · Notas · Grabadora'},
+    v256ErrMailTip:{ko:'최근 오류 로그를 메일로 보내요', en:'Email the recent error log', ja:'最近のエラーログをメールで送ります', zh:'将最近的错误日志发送到邮箱', th:'ส่งบันทึกข้อผิดพลาดล่าสุดทางอีเมล', vi:'Gửi nhật ký lỗi gần đây qua email', es:'Enviar por correo el registro de errores reciente'},
   };
   var V300_PAGE_TITLE = {
     ko:'June bee 🐝 준비된 해외여행 · 말하면 바로 번역',
