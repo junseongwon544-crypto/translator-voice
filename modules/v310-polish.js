@@ -1359,6 +1359,11 @@
   function v310DirectionTick(){
     try{
       if(typeof v313Hidden === 'function' && v313Hidden('v310DirectionTick')) return false;
+      /* v314 ⇄ 자동 대화 모드 — 방향은 지금 듣는 차례(listenLang → 상대)가 기준이다.
+         글씨 체계로 거꾸로 고치면 화면 속보와 엇갈리므로 v314AutoDirPaint 에 맡긴다 */
+      if(typeof window.dialogOn !== 'undefined' && window.dialogOn && typeof window.v314AutoDirPaint === 'function'){
+        return !!window.v314AutoDirPaint();
+      }
       var ai0 = v310El('aiModal'); if(ai0 && !ai0.hidden) return false;
       var inp = v310El('input'), out = v310El('out'), tag = v310El('detectTag'), ol = v310El('outLang');
       if(!inp || !out || !tag) return false;

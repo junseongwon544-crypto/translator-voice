@@ -347,6 +347,8 @@ class MainActivity : Activity() {
     //      v180: 1초로 늘리고, 방금 읽은 문장과 같은 말이 마이크로 들어오면 에코로 보고 버린다(2중 필터)
     @Volatile private var autoQuiet = false          // 자동 대화 모드 = 비프음 억제
     @Volatile private var ttsBusy = false            // 지금 읽어 주는 중 (마이크를 열지 않는다)
+    /** v314 🔊 자동 대화 TTS 보호 — autoQuiet(자동모드)에서 시작한 읽기가 재생 중인지. 이 동안 중간 stopSpeaking() 을 무시한다 (사용자 정지는 stopSpeakingForce) */
+    @Volatile private var autoTtsActive = false
     @Volatile private var ttsEndedAt = 0L            // 마지막 읽기가 끝난 시각 (SystemClock.uptimeMillis)
     @Volatile private var ttsEchoText = ""           // v180: 방금 읽어 준 문장(공백·문장부호 제거·소문자)
     @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
@@ -4661,6 +4663,7 @@ class MainActivity : Activity() {
             val stopAt = speakStopSeq.get()
             // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
             ttsBusy = true
+            autoTtsActive = autoQuiet   // v314: 자동 대화 모드에서 시작한 읽기 — 중간 끊기 보호 대상
             // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 6초(v198) 안에 같은 말이
             //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
             ttsEchoText = ttsEchoNorm(text)
@@ -4680,8 +4683,25 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun stopSpeaking() {
+            /* v314 🔊 자동 대화 TTS 보호 — 자동모드에서 읽는 중에는 자동 흐름이 보내는 중간 stopSpeaking() 을 무시한다.
+               읽기가 끝까지 맺어지게 하고, 사용자가 ⏹ 정지를 눌렀을 때만 stopSpeakingForce() 로 끊는다 */
+            if (autoQuiet && ttsBusy && autoTtsActive) {
+                Log.i(TAG, "v314 자동모드 TTS 보호 — 재생 중 중간 stopSpeaking 무시")
+                return
+            }
+            stopSpeakingNow()
+        }
+
+        /** v314: 사용자가 직접 정지(⏹)했을 때 — 자동모드 TTS 보호를 건너뛰고 바로 끊는다 */
+        @JavascriptInterface
+        fun stopSpeakingForce() {
+            stopSpeakingNow()
+        }
+
+        private fun stopSpeakingNow() {
             speakStopSeq.incrementAndGet()
             ttsBusy = false
+            autoTtsActive = false
             ttsEndedAt = SystemClock.uptimeMillis()
             ttsEchoAt = ttsEndedAt          // v180: 손으로 끊어도 그 문장은 잠깐 에코 후보로 남는다
             ui.post {
@@ -4724,6 +4744,12 @@ class MainActivity : Activity() {
                 }
                 earphoneMode = on
                 earphoneNoise = noise
+                /* v314 👖 주머니 모드 격리 — 핸즈프리 모드를 끄면 주머니(SCO) 토글도 내린다 · 켤 때도 블루투스 이어폰이 실제로 붙어 있을 때만 유지 */
+                if (!on) earphoneBtMicTest = false
+                if (on && !btHeadphonesConnected()) {
+                    earphoneBtMicTest = false
+                    try { deepgramSpeech?.setEarphoneBtMicTest(false) } catch (t: Throwable) { }
+                }
                 earphoneOutMode = out
                 earphoneMonitor = monitor
                 cancelEarphoneWatchdog()
@@ -4820,6 +4846,14 @@ class MainActivity : Activity() {
         fun setEarphoneBtMic(on: Boolean): Boolean {
             return try {
                 val was = earphoneBtMicTest
+                /* v314 👖 주머니 모드 격리 — 핸즈프리 모드 ON + 블루투스 이어폰 실제 연결일 때만 켠다 (그 밖은 거부·안내는 JS 가 토스트) */
+                if (on && (!earphoneMode || !btHeadphonesConnected())) {
+                    earphoneBtMicTest = false
+                    try { deepgramSpeech?.setEarphoneBtMicTest(false) } catch (t: Throwable) { }
+                    ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                    Log.i(TAG, "v314 주머니 모드 거부 — earphoneMode=$earphoneMode bt=${btHeadphonesConnected()}")
+                    return false
+                }
                 earphoneBtMicTest = on
                 if (on) {
                     scoBlockedUntil = 0L          // v241: 다시 켜면 이어폰 마이크(SCO)부터 다시 시도
@@ -4870,18 +4904,7 @@ class MainActivity : Activity() {
         /** v254 🔔 자동 대화 + 블루투스 헤드셋 차례 알림음 — 블루투스 이어폰·헤드셋이 연결돼 있는지 (A2DP·SCO·BLE 출력 또는 SCO 입력) */
         @JavascriptInterface
         fun isBluetoothHeadphoneOn(): Boolean {
-            return try {
-                if (!bluetoothEnabled()) return false
-                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-                if (hasBluetoothCommDevice(am)) return true
-                val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                outs.any {
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
-                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
-                }
-            } catch (t: Throwable) { false }
+            return btHeadphonesConnected()
         }
 
         /** v248 🔒 켜놓기 모드로 듣는 중인지 — JS startListen 이 켜놓기일 때만 true, 그 밖(누르고 말하기·자동 대화)은 false 로 알려 준다 */
@@ -5075,6 +5098,7 @@ class MainActivity : Activity() {
             val id = "st" + uttSeq.incrementAndGet()
             val stopAt = speakStopSeq.get()
             ttsBusy = true
+            autoTtsActive = autoQuiet   // v314: 자동모드 스테레오 읽기도 중간 끊기 보호
             ttsEchoText = ttsEchoNorm(text)
             ttsEchoAt = 0L
             val lv = leftVol.toFloat().coerceIn(0f, 1f)
@@ -6024,6 +6048,26 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * v314 👖 주머니 모드 격리 — 실제 블루투스 이어폰·헤드셋이 붙어 있을 때만 true (블루투스 꺼짐·미연결이면 false).
+     *  · 주머니 모드(SCO 마이크 · -26dB 문턱)는 핸즈프리 모드(earphoneMode) + 이 함수 true 일 때만 켠다
+     *  · JS 브리지 isBluetoothHeadphoneOn() 도 이 함수를 그대로 쓴다
+     */
+    private fun btHeadphonesConnected(): Boolean {
+        return try {
+            if (!bluetoothEnabled()) return false
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+            if (hasBluetoothCommDevice(am)) return true
+            val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            outs.any {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
+            }
+        } catch (t: Throwable) { false }
+    }
+
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
         // v177: 읽는 동안은 마이크를 닫아 둔다 — 스피커 소리를 다시 먹어 두 번 말하지 않게
         startTtsSession()
@@ -6530,6 +6574,7 @@ class MainActivity : Activity() {
         val seq = listenReqSeq
         cancelEarphoneWatchdog()          // v230: 새 듣기 요청이 들어왔으니 워치독을 끈다
         if (ttsBusy) {
+            /* v314 🔊 자동모드 TTS 보호 — autoQuiet(자동 대화)에서는 읽기가 끝(ttsDone/ttsError)나고 잔향 간격(TTS_MIC_GAP_MS)이 지나기 전에는 마이크/Deepgram 을 절대 열지 않는다 (250ms 재시도) */
             if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
@@ -6713,9 +6758,8 @@ class MainActivity : Activity() {
         /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기 세션만 1,500ms 최소값을 건너뛴다 (이어폰·자동 대화는 종전 그대로) */
         val keepTestMs = keepSilenceMs.coerceIn(500, 2500)
         try { ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs) } catch (t: Throwable) { }
-        /* v309 ⚡ 수동(누르고 말하기)만 세션 시작 즉시 WebSocket 연결 — 켜놓기·자동 대화·AI 튜터·이어폰(핸즈프리)은 v284 지연 연결 유지
-           · 자동 대화는 JS(v177SyncQuiet)가 setAutoQuiet(true) 를 넘긴다 → autoQuiet=true 이면 수동이 아니다 */
-        val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet
+        /* v314 ⚡ 자동 대화도 0초 즉시 연결 — v309 수동 전용 게이트에서 !autoQuiet 를 떼어 자동모드(자동 대화)까지 즉시 WebSocket 연결 (켜놓기·AI 튜터·핸즈프리는 지연 연결 유지 · TTS 재생 중에는 JS(modules/v314-voice.js)가 다음 듣기를 ttsDone+잔향 뒤로 미룬다) */
+        val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
         val silenceMs = if (earphoneMode) {
@@ -7481,6 +7525,7 @@ class MainActivity : Activity() {
     /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS(1.5초, v198) 만큼 쉬었다가 마이크를 연다 */
     private fun endTtsSession() {
         ttsBusy = false
+        autoTtsActive = false
         ttsEndedAt = SystemClock.uptimeMillis()
         ttsEchoAt = ttsEndedAt          // v180: 이 순간부터(6초, v198) 방금 읽은 문장을 에코로 본다
     }
@@ -8975,6 +9020,13 @@ class MainActivity : Activity() {
            이어폰 모드에서 토글을 켰을 때만 v232~v234 의 SCO 경로를 그대로 되살린다 (주머니 모드 — 폰 본체 마이크가 먹먹할 때).
            그 밖(수동·🔒 켜놓기·자동 대화·이어폰 모드 기본)은 아래 v235 규칙 그대로 폰 본체 마이크로만 듣는다. */
         if (earphoneMode && earphoneBtMicTest) {
+            /* v314 👖 주머니 모드 격리 — 블루투스 이어폰·헤드셋이 실제로 붙어 있을 때만 SCO 로 듣는다 */
+            if (!btHeadphonesConnected()) {
+                earphoneBtMicTest = false
+                WhisperSpeech.bluetoothMic = false
+                try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                return false
+            }
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (am == null) return false
             /* v241: 방금 SCO 가 무음이라 자동 폴백된 직후(SCO_FALLBACK_MS)에는 폰 본체 마이크로 듣는다 (코드 S2) */

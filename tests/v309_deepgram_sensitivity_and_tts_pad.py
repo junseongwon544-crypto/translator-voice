@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v309 검사 — June bee v309 (1.0.113) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
+"""v309 검사 — June bee v309 (1.0.114) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
 
-  ① 버전 309 / 1.0.113 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
+  ① 버전 309 / 1.0.114 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
   ② DeepgramSpeech.kt — 수동(누르고 말하기) 즉시 WebSocket 연결(manual=true → 0초)
      · 자동 대화·켜놓기·핸즈프리: WARMUP_MS 220→60 · LAZY_PREROLL_FRAMES 20→50(1,000ms)
      · 문턱 완화 NOISE_GATE_MARGIN_DB 12→6 · NORMAL_FLOOR_DB -38→-48 · EAR_FLOOR_DB_DEFAULT -42→-48
@@ -41,7 +41,7 @@ KT = open(os.path.join(JAVA, 'MainActivity.kt'), encoding='utf-8').read()
 DG_KT = open(os.path.join(JAVA, 'DeepgramSpeech.kt'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.113'
+VER = '1.0.114'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js', 'v307-polish.js', 'v308-fix.js']
 fails = []
@@ -125,18 +125,18 @@ V308 = mod('v308-fix.js')
 NOTICES = mod('notices.js')
 
 # ======================================================================
-print('\n[① 버전 309 / 1.0.113 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 309 / 1.0.114 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 313 · versionName 1.0.113',
-      vc is not None and int(vc.group(1)) == 313 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 314 · versionName 1.0.114',
+      vc is not None and int(vc.group(1)) == 314 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.113 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
+check('1.0.114 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
       html.count(VER) == 9 and html.count('1.0.108') == 0
-      and "ver = '1.0.' + '113'" in html
-      and "var V265_VERSION = '1.0.' + '113', V265_VERSION_CODE = 313;" in html
-      and 'June bee Version 1.0.113' in html and mod('v160-i18n.js').count('1.0.113') == 7,
+      and "ver = '1.0.' + '114'" in html
+      and "var V265_VERSION = '1.0.' + '114', V265_VERSION_CODE = 314;" in html
+      and 'June bee Version 1.0.114' in html and mod('v160-i18n.js').count('1.0.114') == 7,
       str(html.count(VER)))
 check('index.html ≤ 4,290,000B (한도 4.3MB)', len(raw_html.encode('utf-8')) <= 4290000, str(len(raw_html.encode('utf-8'))))
 bad_mod = [m for m in MODULES if not os.path.exists(os.path.join(ASSETS, 'modules', m))
@@ -160,7 +160,7 @@ nb = ctx.eval("Object.keys(window.JB290_NOTICES.noticeBody).length")
 check('quickjs: notices.js 실행 OK · noticeBody 7개 언어', nb == 7, str(nb))
 check('v310·v309 공지 카드 7개 국어 맨 위 · v308·v307 순서 유지',
       NOTICES.count('✨ June bee v309 업데이트') == 7 and NOTICES.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v313 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v311 업데이트') < NOTICES.find('✨ June bee v309 업데이트')
       < NOTICES.find('✨ June bee v308 업데이트') < NOTICES.find('✨ June bee v307 업데이트'))
 cards = re.findall(r'✨ June bee v309 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
@@ -244,15 +244,16 @@ check('콜백 15종·이어폰 듀얼·SCO·확신도·피치 그대로',
 print('\n[③ MainActivity.kt — manualTurn · 짧은 단어 TTS 0.25초 무음 패딩]')
 # ======================================================================
 SD = KT[KT.find('private fun startDeepgram(gen: Int, langTag: String)'):KT.find('ds.start(key, langTag')]
-check('manualTurn — 수동(누르고 말하기)만 true: !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet',
-      'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet' in SD)
+check('manualTurn — v314: 자동 대화까지 즉시 연결(!autoQuiet 제거): !earphoneMode && !keepListenActive && !tutorListenActive',
+      'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive' in SD
+      and 'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet' not in SD)
 check('ds.start(...) 호출부에 manualTurn 전달 · 기존 Callback 인자는 그대로',
       'ds.start(key, langTag, object : DeepgramSpeech.Callback' in KT
       and '}, silenceMs, DeepgramSpeech.DEFAULT_MAX_MS, manualTurn)' in KT)
-check('TTS 상수 — TTS_PAD_MS 250 · TTS_PAD_SHORT_LEN 15 (v313: 폰 스피커에는 쓰지 않음)',
+check('TTS 상수 — TTS_PAD_MS 250 · TTS_PAD_SHORT_LEN 15 (v314: 폰 스피커에는 쓰지 않음)',
       'const val TTS_PAD_MS = 250' in KT and 'const val TTS_PAD_SHORT_LEN = 15' in KT)
 DOSP = kt_fun(KT, 'doSpeak')
-check('doSpeak — v313 padNeeded(earphoneMode · 블루투스 출력만) · 폰 스피커는 짧은 단어도 무음 패딩 없이 바로 speak',
+check('doSpeak — v314 padNeeded(earphoneMode · 블루투스 출력만) · 폰 스피커는 짧은 단어도 무음 패딩 없이 바로 speak',
       'val padNeeded = earphoneMode || hasBluetoothAudioOutput()' in DOSP
       and 'text.trim().length <= TTS_PAD_SHORT_LEN' not in DOSP)
 check('doSpeak — playSilentUtterance(250ms, QUEUE_FLUSH, "pad_$id") 뒤 본문 speak QUEUE_ADD',

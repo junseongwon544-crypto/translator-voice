@@ -661,6 +661,8 @@ class DeepgramSpeech(private val context: Context) {
      */
     private fun useBluetoothInput(s: Session): Boolean {
         if (!(s.earphone && earBtMicTestOn)) return false
+        /* v314 👖 주머니 모드 격리 — 핸즈프리 모드(earphoneMode)일 때만 SCO 마이크 · 자동 대화·수동·켜놓기는 무조건 폰 마이크 */
+        if (!earphoneMode) return false
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         /* v244 🎧 통신 장치(communicationDevice) 판정 — 어떤 기기는 SCO 가 열려 있는데도 null/다른 형식으로 나온다
            (준 실기기 v243: 이어폰 마이크로 듣기 · 이어폰 마이크만 사용 ON 인데 dB 가 -80~-82 = 폰 마이크 수준 → AGC 가 안 돌았다)
@@ -692,7 +694,8 @@ class DeepgramSpeech(private val context: Context) {
      * @param silenceMs 말이 끝난 뒤 조용해야 하는 시간 (서버 endpointing 으로도 넘긴다)
      * @param maxMs    최대 녹음 길이
      * @param manual   v309 ⚡ 수동(누르고 말하기) 턴 — true 면 지연 연결을 건너뛰고 세션 시작 즉시(0초) WebSocket 연결
-     *                 (켜놓기·자동 대화·AI 튜터·이어폰(핸즈프리)은 false → v284 지연 연결 유지)
+     *                 v314 ⚡ 자동 대화(autoQuiet)도 manual=true 로 넘어와 0초 즉시 연결한다 (첫 음절 잘림·체감 지연 없음)
+     *                 (켜놓기·AI 튜터·이어폰(핸즈프리)은 false → v284 지연 연결 유지)
      */
     fun start(
         apiKey: String,

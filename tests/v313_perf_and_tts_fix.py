@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v313 검사 — June bee v313 (1.0.113 / versionCode 313) ⚡ 성능 대청소 + 폰 스피커 TTS 버벅임 수정
+"""v313 검사 — June bee v313 (1.0.114 / versionCode 314) ⚡ 성능 대청소 + 폰 스피커 TTS 버벅임 수정
 
   P1  폰 스피커 TTS 무음 패딩 제거 — padNeeded = earphoneMode || hasBluetoothAudioOutput()
       · 폰 스피커(!earphoneMode && !hasBluetoothAudioOutput)는 짧은 단어도 패딩 없이 speak(QUEUE_FLUSH)
@@ -10,7 +10,7 @@
       · 상시 setInterval 숨은 화면 skip · wrapLater/v290PrepDone 감시 폴링 1회성 종료
       · v294BgLock body 관찰자 120ms 마이크로 배치(매 프레임 rAF 방지)
       · v312 일기 모달 중복 관찰자 제거 · v312Init 첫 DOM 패치 requestIdleCallback 분산
-  P4  버전 313 / 1.0.113 · v313 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  P4  버전 314 / 1.0.114 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   P5  quickjs 시뮬레이션 — v313Hidden/v313Skip · v313Debounce · v313Idle/fallback · TTS 패딩 정책
 
   python3 tests/v313_perf_and_tts_fix.py
@@ -116,19 +116,19 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 313 / 1.0.113 · v313 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 313 / 1.0.114 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 313 · versionName "1.0.113"',
-      re.search(r'versionCode\s*=\s*313\b', GRADLE_TXT) is not None and 'versionName = "1.0.113"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.113 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 313 · 1.0.112 잔존 0',
-      html.count('June bee Version 1.0.113') == 2 and html.count("'1.0.' + '113'") == 2
-      and 'V265_VERSION_CODE = 313' in html and '1.0.112' not in html, str(html.count('1.0.113')))
-check('v160-i18n appVersion 7개 국어 1.0.113 · 1.0.112 잔존 0',
-      V160.count('June bee Version 1.0.113') == 7 and '1.0.112' not in V160)
+check('build.gradle.kts versionCode 314 · versionName "1.0.114"',
+      re.search(r'versionCode\s*=\s*314\b', GRADLE_TXT) is not None and 'versionName = "1.0.114"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.114 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 314 · 1.0.113 잔존 0',
+      html.count('June bee Version 1.0.114') == 2 and html.count("'1.0.' + '114'") == 2
+      and 'V265_VERSION_CODE = 314' in html and '1.0.113' not in html, str(html.count('1.0.114')))
+check('v160-i18n appVersion 7개 국어 1.0.114 · 1.0.113 잔존 0',
+      V160.count('June bee Version 1.0.114') == 7 and '1.0.113' not in V160)
 check('v313 공지 카드 7개 국어 noticeBody 맨 위 · v312 아래',
       NOTICES.count('✨ June bee v313 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v313 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v313 업데이트') < NOTICES.find('✨ June bee v312 업데이트'))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v314 업데이트') < NOTICES.find('✨ June bee v313 업데이트') < NOTICES.find('✨ June bee v312 업데이트'))
 cards = re.findall(r'✨ June bee v313 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v313 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 폰 스피커·무음·패딩·성능·감지·다시 그리기',
       len(cards) == 7
@@ -184,7 +184,8 @@ check('hasBluetoothAudioOutput — A2DP·SCO·BLE 출력 판별 그대로',
 check('TTS_PAD_MS 250 유지 · UtteranceProgressListener pad_ 필터 3곳 유지',
       'const val TTS_PAD_MS = 250' in KT and KT.count('utteranceId.startsWith("pad_")') == 3)
 check('v309 문턱/지연 연결 코드는 건드리지 않음 — manualTurn · CONNECT_FULL_PCM_MS 유지',
-      'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet' in KT
+      'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive' in KT
+      and 'val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive && !autoQuiet' not in KT
       and 'connectHoldUntilMs = elapsedMs + CONNECT_FULL_PCM_MS' in DG_KT)
 
 
