@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.89 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.90 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -29,6 +29,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -103,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
-      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90 · 1.0.90 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None
+      and html.count('1.0.90') == 9, str(html.count('1.0.90')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

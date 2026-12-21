@@ -24,6 +24,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -102,22 +107,22 @@ def func_src(src, name):
     return brace_from(src, i) if i >= 0 else ''
 
 
-print('[① 버전 278 / 1.0.89 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.90 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289 · versionName 1.0.89', vc is not None and int(vc.group(1)) == 289 and vn is not None and vn.group(1) == '1.0.89',
+check('gradle versionCode 290 · versionName 1.0.90', vc is not None and int(vc.group(1)) == 290 and vn is not None and vn.group(1) == '1.0.90',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.89 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.89') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '89'" in html and "var V265_VERSION = '1.0.' + '89', V265_VERSION_CODE = 289;" in html,
-      str(html.count('1.0.89')))
+check('1.0.90 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.90') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '90'" in html and "var V265_VERSION = '1.0.' + '90', V265_VERSION_CODE = 290;" in html,
+      str(html.count('1.0.90')))
 cards = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v277 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 오른쪽/왼쪽/5.8초/부채꼴/🚕/🛂',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['오른쪽', '왼쪽', '5.8초', '부채꼴', '🚕', '🛂', '✕', '설명 닫기']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275 < v274 < v273',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')

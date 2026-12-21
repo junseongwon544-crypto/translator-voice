@@ -17,6 +17,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -47,14 +52,14 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289 · versionName 1.0.89', vc is not None and int(vc.group(1)) == 289 and vn is not None and vn.group(1) == '1.0.89')
+check('gradle versionCode 290 · versionName 1.0.90', vc is not None and int(vc.group(1)) == 290 and vn is not None and vn.group(1) == '1.0.90')
 cards = re.findall(r'✨ June bee v268 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v268 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 내려와/위/✕ 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['내려와', '위 ✕', '3시간']), str(len(cards)))
 check('v269 공지가 각 언어 맨 위 (그 아래 v268 카드)', html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 
 print('\n[② 구조 — 윗줄에 🔔 아이콘 + ✕ · 아래 #v265FirstBody 안에 박스와 API 버튼]')
 first = cut('id="v265First" role="dialog"', '<!-- ==== v152', html)
@@ -89,7 +94,7 @@ check('v266FirstSwipe 제거 · 안내 쪽 touchmove 리스너 없음 · v265Fir
       and 'v265FirstMark(); v265FirstHide();' in cut('function v265FirstClose', 'function ', html))
 
 if os.path.exists(ASSETS):
-    check('index.html == android/app/src/main/assets/index.html 바이트 일치', open(ASSETS, encoding='utf-8').read() == html)
+    check('index.html == android/app/src/main/assets/index.html 바이트 일치', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 
 print('\n[⑤ 표시 일정 — 첫째 날 1번 · 둘째 날 2번 · 셋째 날부터 3시간마다]')
 import json as _json

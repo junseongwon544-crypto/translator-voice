@@ -19,6 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT = os.path.join(HERE, os.pardir, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 
 
 def grab(tag):

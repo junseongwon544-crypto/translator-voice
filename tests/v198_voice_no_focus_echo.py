@@ -24,6 +24,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -379,7 +384,7 @@ check('공지: v198 카드 7개 국어', html.count('✨ June bee v198') >= 7
 check('공지 문구: 볼륨 바 · 두 번 읽기 · 1.5초',
       '삼성 음량 막대' in html and '같은 말을 두 번 읽던' in html and '1.5초' in html)
 if os.path.exists(ASSETS):
-    check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets/index.html 과 바이트 동일', False, 'assets/index.html 없음')
 

@@ -48,6 +48,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -145,20 +150,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
-      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90 · 1.0.90 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None
+      and html.count('1.0.90') == 9, str(html.count('1.0.90')))
 cards = re.findall(r'✨ June bee v250 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v250 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v250 공지가 각 언어에 있고 v249 카드보다 앞 (v251 카드가 그 위에 붙는다 · lang:\'<div class="ncard">…v251)',
       html.count('✨ June bee v250 ') == 7
       and html.find('✨ June bee v250 ') < html.find('✨ June bee v249 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v250 공지 한국어 — 블루투스 껐다 켜도 · 이어폰 모드 · 상태 리셋 · SCO · 0.8초 · 실시간 중간 번역 · 기울임 · 자동 대화 · 이어폰 모드 · 켜놓기',
       all(k in ko_card for k in ['블루투스 껐다 켜도', '이어폰 모드', '상태 리셋', 'SCO', '0.8초', '실시간 중간 번역', '기울임', '자동 대화', '이어폰 모드', '켜놓기']),

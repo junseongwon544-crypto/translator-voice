@@ -37,6 +37,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 JAVA = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'junseongwon', 'translatorvoice')
@@ -247,7 +252,7 @@ check('versionCode 190+', re.search(r'versionCode\s*=\s*(19[0-9]|2\d\d)\b', g) i
 check('versionName 1.9.0+', re.search(r'versionName = "1\.9\.[0-9]+"', g) is not None)
 check('화면 버전 표기 1.9.0+', re.search(r'June bee Version 1\.9\.[0-9]+', html) is not None and 'June bee Version 1.8.9' not in html)
 if os.path.exists(ASSETS):
-    check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets 동일', False, 'assets/index.html 없음')
 

@@ -10,7 +10,7 @@
   · #v214IconGrid 한 줄 4개 (repeat(4,minmax(0,1fr))) · 원 78px(좁은 화면 70px) · 긴 라벨 줄바꿈
   · 💎 Pro 업그레이드 링크 — 번역기 헤더(#v240TrProLink) · 여행 비서 헤더(#v240AiProLink) → proSubOpen('upgrade') · 7개 국어
   · 🎓 유튜브 학습 캡처 실패 안내 5종 — 「스피커 듣기」 표현 제거 · 7개 국어 · 쉬운 말
-  · versionCode 248 / versionName 1.0.89 · 1.0.89 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.90 · 1.0.90 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
 
   python3 tests/v240_fan_restore_grid4_drawer_icon.py [index.html 경로]
 """
@@ -27,6 +27,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -118,13 +123,13 @@ print('\n[① 버전 · 파일 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None)
-check('1.0.89 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None)
+check('1.0.90 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.90') == 9, str(html.count('1.0.90')))
 check('1.0.39 잔재 없음', html.count('1.0.39') == 0, str(html.count('1.0.39')))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -149,7 +154,7 @@ badc = [c[:24] for idx, c in enumerate(cards) if idx > 0 and HANGUL.search(c)]
 check('v240 공지 비한국어 6장 한국어 0건', len(cards) == 7 and not badc, str(badc[:3]))
 check('v240 공지가 각 언어 맨 위(v239 카드보다 앞)',
       len(cards) == 7 and html.find('✨ June bee v240 ') < html.find('✨ June bee v239 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v240 공지 한국어 — 퀵 메뉴 복원 · 전체 도구 아이콘 · 4개씩 · 크게 · Pro 업그레이드 링크 · 유튜브 학습 오류 안내',
       all(k in ko_card for k in ['퀵 메뉴', '복원', '전체 도구', '4개', '크게', 'Pro 업그레이드', '유튜브 학습 오류']),

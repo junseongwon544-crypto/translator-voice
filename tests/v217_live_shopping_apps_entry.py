@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.89 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.90 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -27,6 +27,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -103,13 +108,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None)
-check('1.0.89 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None)
+check('1.0.90 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.90') == 9, str(html.count('1.0.90')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

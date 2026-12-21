@@ -24,6 +24,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -516,7 +521,7 @@ check('v204 공지가 v202 공지보다 맨 위에 있다 (한국어)',
 check('이전 공지 카드(v201·v202·v203 아님) 유지', '✨ June bee v201 업데이트' in html
       and '✨ June bee v202 업데이트' in html)
 if os.path.exists(ASSETS):
-    check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets/index.html 과 바이트 동일', False, '없음')
 

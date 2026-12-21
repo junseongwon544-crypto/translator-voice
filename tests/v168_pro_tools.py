@@ -20,6 +20,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 CSS = html[html.index('<style>'):html.index('</style>')]
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 
@@ -437,7 +442,7 @@ for i, js in enumerate(src_js):
         ok = False
         print('   esprima block', i, e)
 check('esprima', ok, '스크립트 문법 통과 (%d블록)' % len(src_js))
-check('same_asset', open(ASSETS, encoding='utf-8').read() == html, 'index.html == assets/index.html')
+check('same_asset', open(ASSETS, 'rb').read() == open(path, 'rb').read(), 'index.html == assets/index.html')
 
 print('\n%d개 검사 · 실패 %d%s' % (checks[0], len(fails), (' — ' + ', '.join(fails)) if fails else ''))
 if fails:

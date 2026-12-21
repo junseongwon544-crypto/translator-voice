@@ -34,6 +34,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 KT_PATH = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'junseongwon',
@@ -324,7 +329,7 @@ check('ver_footer', 'June bee Version 1.8.4' in html, '푸터 1.8.4')
 check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.4<' in html, '여행비서 버전 표기')
 d = langs_of('appVersion')
 check('ver_dict', all(d[L] == 'June bee Version 1.8.4' for L in LANGS), 'appVersion 7개 국어')
-check('assets_same', open(ASSETS, encoding='utf-8').read() == html, 'assets/index.html 과 바이트 동일')
+check('assets_same', open(ASSETS, 'rb').read() == open(path, 'rb').read(), 'assets/index.html 과 바이트 동일')
 ok = 0
 try:
     for src in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html, re.S):

@@ -32,6 +32,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -369,7 +374,7 @@ NB = block("noticeBody:{ko:'", "', en:'")
 check('공지 본문 첫 카드가 v193', 0 <= NB.find('June bee v193') < NB.find('June bee v192'))
 check('공지: 다시 사진을 넣어 주세요', '다시 사진을 넣어 주세요' in NB)
 if os.path.exists(ASSETS):
-    check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets 동일', False, 'assets/index.html 없음')
 

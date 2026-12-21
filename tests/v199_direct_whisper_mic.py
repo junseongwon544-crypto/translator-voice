@@ -29,6 +29,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -386,7 +391,7 @@ check('공지 문구: 무음 직접 마이크 · 설정에서 켜기/끄기 · �
 check('공지 문구: v198 카드(볼륨 바·두 번 읽기)도 남아 있다',
       '✨ June bee v198' in html and '삼성 음량 막대' in html)
 if os.path.exists(ASSETS):
-    check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets/index.html 과 바이트 동일', False, 'assets/index.html 없음')
 

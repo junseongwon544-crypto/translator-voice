@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v245 검사 — 🪭 퀵 메뉴 ↔ 격자 꺼내기/다시 넣기 · 빈 화면 눌러 열린 메뉴 닫기 · 🆘 오른쪽 아래 고정 + 🎧 이어폰 마이크 후속(S1 · 재열기)
 
-  ① 버전: versionCode 248 / versionName 1.0.89 · 1.0.89 9군데 · v245 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.90 · 1.0.90 9군데 · v245 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🪭 퀵 메뉴 ↔ 격자 꺼내기 (index.html v245 블록)
      · 부채꼴 항목을 꾹 누르면(350ms) #v245Sheet 「📌 격자로 꺼내기」 → #v245FanOutWrap 격자 칸(.v245outcell.v214cell)으로
        · 원래 부채꼴 목록(v245FanItems)에서 빠진다 · localStorage jb245_fan_out_v1 · v244 드래그 엔진 addCell/removeCell/reload
@@ -35,6 +35,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -109,20 +114,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
-      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90 · 1.0.90 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None
+      and html.count('1.0.90') == 9, str(html.count('1.0.90')))
 cards = re.findall(r'✨ June bee v245 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v245 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v245 공지가 각 언어 맨 위 (v244 카드보다 앞)',
       html.count('✨ June bee v245 ') == 7
       and html.find('✨ June bee v245 ') < html.find('✨ June bee v244 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v245 공지 한국어 — 퀵 메뉴↔격자 꺼내기·다시 넣기 · 빈 화면 눌러 닫기 · SOS 오른쪽 아래 고정 · S1 · 1.8초',
       all(k in ko_card for k in ['퀵 메뉴', '격자로 꺼내기', '퀵 메뉴로 다시 넣기', '빈 화면', '오른쪽 아래', '고정', '라우팅 실패(S1)', '1.8초']),

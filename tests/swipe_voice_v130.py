@@ -33,6 +33,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 
 ASSETS = os.path.join(ROOT, 'android/app/src/main/assets/index.html')
 GRADLE = os.path.join(ROOT, 'android/app/build.gradle.kts')

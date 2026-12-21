@@ -31,6 +31,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -129,12 +134,12 @@ print('v212 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None)
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None)
 check('v212 공지 카드 7개 국어', html.count('✨ June bee v212') == 7, str(html.count('✨ June bee v212')))
 cards = re.findall(r'✨ June bee v212 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v212 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -1091,8 +1096,8 @@ check('css 복사 버튼 — 기존 .p168copy 재사용 · 뷰어용 .v171copy �
       '.p168copy,.p168ghost{flex:0 0 auto;min-height:44px;border:1.5px solid var(--accent);border-radius:12px' in CSS
       and '.v171copy{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0' in CSS)
 check('js 여권 사진 저장(v169ImgTaken) → 여권이면 ✅ 저장되었어요 토스트',
-      "if(k === JB169_PASS) v169Toast(v169T('v212SavedToast', '✅ 저장되었어요'));" in func_src(html, 'v169ImgTaken'))
-check('js 여권 정보 저장 버튼 → ✅ 저장되었어요 토스트', "v173bToast(v173bT('v212SavedToast', '✅ 저장되었어요'));" in html)
+      "if(typeof v290SavedToast === 'function') v290SavedToast(); else v169Toast(v169T('v212SavedToast', '✅ 저장되었어요'));" in func_src(html, 'v169ImgTaken'))
+check('js 여권 정보 저장 버튼 → ✅ 저장되었어요 토스트', "if(typeof v290SavedToast === 'function') v290SavedToast(); else v173bToast(v173bT('v212SavedToast', '✅ 저장되었어요'));" in html)
 check('js 신분증 저장(v202IdSave) → ✅ 저장되었어요 토스트',
       "__T('v212SavedToast', '✅ 저장되었어요')" in func_src(html, 'v202IdSave'))
 COPY_SRC = brace_src(html, 'function v212CopyPassportNo(){')
@@ -1257,12 +1262,12 @@ check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모
 check('mk #v210AiFooter — 브랜드(🐝 Travel Voice) + 문구 + 링크 + 버전 표기 4줄 (v214)',
       'id="v210AiFooter"' in AIFOOT
       and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
-      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.89<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.90<' in AIFOOT
       and 'class="footline"' in AIFOOT and 'class="footlinks"' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer'))
-check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.89',
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.90',
       'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
-      and 'class="footver">June bee Version 1.0.89<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.90<' in MAINFOOT
       and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
 check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',

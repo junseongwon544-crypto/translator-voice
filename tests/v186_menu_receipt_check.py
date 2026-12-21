@@ -30,6 +30,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 
@@ -493,7 +498,7 @@ _vn = re.search(r'versionName\s*=\s*"([\d.]+)"', g)
 check('versionName ≥1.8.6', _vn is not None and tuple(int(x) for x in _vn.group(1).split('.')) >= (1, 8, 6),
       _vn.group(1) if _vn else '')
 if os.path.exists(ASSETS):
-    check('assets 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets 동일', False, 'assets/index.html 없음')
 

@@ -28,6 +28,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 ANDROID = os.path.join(ROOT, 'android')
 GRADLE = os.path.join(ANDROID, 'app', 'build.gradle.kts')
@@ -688,7 +693,7 @@ check('공지 v202 카드 7개 국어', all(('✨ June bee v202 %s' % w) in html
 check('공지 문구 — 접기·상세·세금·위젯', '영수증 사진 보기' in html and '자세히 보기' in html
       and '주문 내역 저장 단추가 한 줄로 넓게' in html and '카메라 번역 · ✈️ 공항 두 단추가 반반' in html)
 if os.path.exists(ASSETS):
-    check('assets/index.html 과 바이트 동일', open(ASSETS, encoding='utf-8').read() == html)
+    check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('assets/index.html 과 바이트 동일', False, '없음')
 

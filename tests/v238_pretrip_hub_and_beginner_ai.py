@@ -2,7 +2,7 @@
 """v238 검사 — 📋 여행 전 필수 등록 5종 통합 허브 + 🔰 초보자용 AI 연결 화면
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.89 · 푸터·여행비서·appVersion 7개 국어 · 1.0.89 정확히 9군데
+    - versionCode 248 / versionName 1.0.90 · 푸터·여행비서·appVersion 7개 국어 · 1.0.90 정확히 9군데
     - v238 공지 카드 7개 국어(비한국어 한글 0) · 각 언어 맨 위(v237 카드보다 앞)
     - V238_I18N 전 키 × 7개 국어(비한국어 한글 0) · jb215.i18n 에 합쳐짐
  ② 📋 여행 전 필수 등록 — 진입 위치
@@ -32,6 +32,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -114,20 +119,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
-      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90 · 1.0.90 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None
+      and html.count('1.0.90') == 9, str(html.count('1.0.90')))
 cards = re.findall(r'✨ June bee v238 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v238 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v238 공지가 v237 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v238 ') < html.find('✨ June bee v237 ')
       and html.count('✨ June bee v238 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 check('v238 공지 한국어 — 여행 전 필수 등록 · 여권 · 항공권 · 숙소 · 입국 QR · 비자 · 3일 무료 체험 · 구글 무료 AI · 고급 설정',
       len(cards) == 7 and all(k in cards[0] for k in ['여행 전 필수 등록', '여권', '항공권', '숙소', '입국 QR', '비자', '3일 무료 체험', '구글 무료 AI', '고급 설정']),
       (cards[0][:90] if cards else ''))
@@ -439,7 +444,7 @@ out.count = O.v238PreTripCount.textContent;
 out.bar = O.v238PreTripBarFill.style.width;
 out.doneBadges = (h.split('v238badge done').length - 1);
 out.todoBadges = (h.split('v238badge todo').length - 1);
-out.hasPassSum = (h.indexOf('🇰🇷') >= 0 && h.indexOf('M12345678') >= 0 && h.indexOf('2030-01-01') >= 0);
+out.hasPassSum = (h.indexOf('🇰🇷') >= 0 && h.indexOf('M123****') >= 0 && h.indexOf('M12345678') < 0 && h.indexOf('2030-01-01') >= 0);
 out.hasTickSum = (h.indexOf('KE660') >= 0 && h.indexOf('KE661') >= 0 && h.indexOf('2027-03-01') >= 0);
 out.hasHotelSum = (h.indexOf('Bangkok Riverside Hotel') >= 0 && h.indexOf('2027-03-01') >= 0);
 out.hasEntrySum = (h.indexOf('Thailand TDAC QR') >= 0);
@@ -467,9 +472,9 @@ JSON.stringify(out);
 d2 = json.loads(ctx.eval(S2))
 check('저장소 연동 — 여권 · 항공권(왕복) · 숙소 · 입국 QR 4개 완료로 인식 (비자 제외)',
       d2['done'] == {'passport': True, 'ticket': True, 'hotel': True, 'entry': True, 'visa': False} and d2['doneCount'] == 4, str(d2['done']))
-check('요약 한 줄 — 여권 "🇰🇷 · 여권번호 M12345678 · 만료 2030-01-01" · 항공권 🛫 KE660 / 🛬 KE661 · 숙소 이름 · 입국 QR 은 QR 문서 제목',
+check('요약 한 줄 — 여권 "🇰🇷 · 여권번호 M123**** · 만료 2030-01-01" (v290 마스킹 · 전체 번호 M12345678 비노출) · 항공권 🛫 KE660 / 🛬 KE661 · 숙소 이름 · 입국 QR 은 QR 문서 제목',
       d2['hasPassSum'] and d2['hasTickSum'] and d2['hasHotelSum'] and d2['hasEntrySum']
-      and '🇰🇷' in d2['sums']['passport'] and 'M12345678' in d2['sums']['passport'] and '2030-01-01' in d2['sums']['passport']
+      and '🇰🇷' in d2['sums']['passport'] and 'M123****' in d2['sums']['passport'] and 'M12345678' not in d2['sums']['passport'] and '2030-01-01' in d2['sums']['passport']
       and '🛫 KE660' in d2['sums']['ticket'] and '🛬 KE661' in d2['sums']['ticket']
       and 'Bangkok Riverside Hotel' in d2['sums']['hotel'] and 'Thailand TDAC QR' in d2['sums']['entry'], d2['sums']['passport'])
 check('비자 요약 — 여권 국적 연동 (🇰🇷) · 미확인 안내 문구',

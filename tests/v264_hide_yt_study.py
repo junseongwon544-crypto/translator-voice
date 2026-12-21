@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v264 검사 — 🙈 June bee v264 (1.0.89) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
+"""v264 검사 — 🙈 June bee v264 (1.0.90) Google Play 출시용 🎓 유튜브 학습 화면 노출 숨김 (코드·화면은 그대로 유지)
 
 합의 (2026-12-20):
   · 이번 Google Play 출시 버전에서는 🎓 유튜브 학습만 화면에서 잠시 숨긴다
@@ -38,6 +38,11 @@ ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 DEFAULT = os.path.join(ROOT, 'index.html')
 path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
 html = open(path, encoding='utf-8').read()
+try:
+    import v290_testlib as _v290tl
+    html = _v290tl.inline_modules(html)
+except Exception:
+    pass
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'index.html')
 GRADLE = os.path.join(ROOT, 'android', 'app', 'build.gradle.kts')
 GRADLE_TXT = open(GRADLE, encoding='utf-8').read() if os.path.exists(GRADLE) else ''
@@ -121,14 +126,14 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 289', vc is not None and int(vc.group(1)) == 289, vc.group(1) if vc else '')
-check('gradle versionName 1.0.89', vn is not None and vn.group(1) == '1.0.89', vn.group(1) if vn else '')
-check('푸터 1.0.89', '<div class="footver">June bee Version 1.0.89</div>' in html)
-check('여행비서 버전 표기 1.0.89', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.89<', html) is not None)
-check('appVersion 7개 국어 = 1.0.89 · 1.0.89 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.89'[^}]*es:'June bee Version 1\.0\.89'\}", html) is not None
-      and html.count('1.0.89') == 9, str(html.count('1.0.89')))
-check('1.0.63 잔존 0 · 버전 폴백 1.0.89', html.count('1.0.63') == 0 and "ver = '1.0.' + '89'" in html)
+check('gradle versionCode 290', vc is not None and int(vc.group(1)) == 290, vc.group(1) if vc else '')
+check('gradle versionName 1.0.90', vn is not None and vn.group(1) == '1.0.90', vn.group(1) if vn else '')
+check('푸터 1.0.90', '<div class="footver">June bee Version 1.0.90</div>' in html)
+check('여행비서 버전 표기 1.0.90', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.90<', html) is not None)
+check('appVersion 7개 국어 = 1.0.90 · 1.0.90 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.90'[^}]*es:'June bee Version 1\.0\.90'\}", html) is not None
+      and html.count('1.0.90') == 9, str(html.count('1.0.90')))
+check('1.0.63 잔존 0 · 버전 폴백 1.0.90', html.count('1.0.63') == 0 and "ver = '1.0.' + '90'" in html)
 
 cards = re.findall(r'✨ June bee v264 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v264 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -139,7 +144,7 @@ check('v264 공지 한국어 — v269: 출시 준비 다듬기 · 일부 기능 
 check('v264 공지가 각 언어 맨 위 · v263 다음 v262 카드 순서 · 7개 국어 모두',
       html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v289 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v290 " % lg) in html for lg in LANGS))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -153,7 +158,7 @@ for bi, b in enumerate(blocks_js):
 check('esprima — 모든 <script> 문법 통과 (%d블록)' % len(blocks_js), ok_js, err)
 if os.path.exists(ASSETS):
     check('index.html == android/app/src/main/assets/index.html 바이트 일치',
-          open(ASSETS, encoding='utf-8').read() == html)
+          open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:
     check('android/app/src/main/assets/index.html 존재', False, '없음')
 
