@@ -62,15 +62,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 285 · versionName 1.0.85',
-      vc is not None and int(vc.group(1)) == 285 and vn is not None and vn.group(1) == '1.0.85')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.85 · 정확히 9군데 · 1.0.73 잔존 0',
-      '<div class="footver">June bee Version 1.0.85</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None
-      and html.count('1.0.85') == 9 and html.count('1.0.73') == 0, str(html.count('1.0.85')))
-check('버전 폴백 1.0.85 · V265_VERSION 1.0.85 / versionCode 285',
-      "ver = '1.0.' + '85'" in html and "var V265_VERSION = '1.0.' + '85', V265_VERSION_CODE = 285;" in html)
+check('gradle versionCode 286 · versionName 1.0.86',
+      vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.86 · 정확히 9군데 · 1.0.73 잔존 0',
+      '<div class="footver">June bee Version 1.0.86</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
+      and html.count('1.0.86') == 9 and html.count('1.0.73') == 0, str(html.count('1.0.86')))
+check('버전 폴백 1.0.86 · V265_VERSION 1.0.86 / versionCode 286',
+      "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html)
 cards = re.findall(r'✨ June bee v274 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v274 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 빈 배경/꾹 누르면/배경 화면 설정/AI 설정/4칸/⌄/⌃',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -78,7 +78,7 @@ check('v274 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 빈 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272) · v274 카드 유지 · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):
@@ -377,15 +377,15 @@ check('contextmenu — 입력칸(INPUT)은 기본 메뉴 허용(pd 0) · 빈 배
 print('\n[⑤ 하단 바 — 4칸 균등 배치 · 세로 정중앙 · ⌄ 숨기기 / ⌃ 펼치기]')
 bar = cut('<div class="btools" id="bottomToolsBar">', '<div class="toolmodal" id="padModal"', html)
 check('4칸 균등 배치 CSS — .btools width 100% · justify-content:space-evenly · align-items:center · box-sizing:border-box · padding 2px · min-height 46px(+safe) · gap 0 (v276 아이콘 확대)',
-      '.btools{padding:2px 8px calc(2px + env(safe-area-inset-bottom));gap:0;min-height:calc(46px + env(safe-area-inset-bottom));' in v274css
+      '.btools{padding:2px 8px calc(2px + env(safe-area-inset-bottom));gap:0;min-height:calc(58px + env(safe-area-inset-bottom));' in v274css
       and 'justify-content:space-evenly;align-items:center;box-sizing:border-box;' in v274css
       and 'position:fixed;left:0;right:0;bottom:0' in cut('.btools{', '}', html))
 check('네 슬롯이 같은 너비 — #v269QuickRow display:contents 로 바로가기 3개가 바의 직계 flex 항목 · #v269CamBar 와 .v269qbtn 모두 flex:1 1 0 · 가운데 정렬',
       '#bottomToolsBar #v269QuickRow{display:contents}' in v274css
-      and '#bottomToolsBar > #v269CamBar,' in v274css and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:46px;margin:0;' in v274css
+      and '#bottomToolsBar > #v269CamBar,' in v274css and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:56px;margin:0;' in v274css
       and 'display:flex;align-items:center;justify-content:center}' in v274css)
 check('아이콘 크기 — .v269qbtn 높이 46px · .v269qico 42px · 21px (v276 확대 — 흰색 바탕에 꽉 차게 · 위로 튀어나오지 않음)',
-      '#bottomToolsBar .v269qbtn .v269qico{width:42px;height:42px;font-size:21px}' in v274css)
+      '#bottomToolsBar .v269qbtn .v269qico{width:52px;height:52px;font-size:26px}' in v274css)
 check('카메라 폴더 펼칠 때 — 바로가기 버튼 숨김(display:none) · #v269CamBar 가 한 줄 전체(flex:1 1 100%) · #v269CamFolder.on max-width min(280px, 100vw-64px) 로 잘리지 않게',
       '#bottomToolsBar.v273camopen #v269QuickRow .v269qbtn{display:none}' in v274css
       and '#bottomToolsBar.v273camopen > #v269CamBar{flex:1 1 100%}' in v274css
@@ -472,7 +472,7 @@ check('quickjs: barShow → 숨김 해제(body 포함) · ⌃ 탭 다시 hidden 
 print('\n[⑥ 보존 — v273 하단 한 줄 · 힌트 · v272 설명서 스와이프 차단 · v265 배경]')
 check('v273 유지 — jb279_quick_row_v1(v279 분리) · 카메라 폴더 4개 · 2일 힌트 · 설정 퀵 · 다크 모드 · v272 스와이프 차단 · v265 배경 함수',
       "var V273_FIRST_KEY = 'jb273_first_v1';" in html and 'v273SetHintTry' in html and 'v273AsHintTry' in html
-      and "var V269_KEY = 'jb279_quick_row_v1';" in html and 'v272TrM' in html
+      and "var V269_KEY = 'jb286_quick_row_v1';" in html and 'v272TrM' in html
       and 'function v265BgOpen()' in html and 'html[data-theme="dark"]' in html
       and 'id="v265BgModal"' in html and 'id="v273AsHint"' in html)
 

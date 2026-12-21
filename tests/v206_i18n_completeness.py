@@ -8,7 +8,7 @@
      - 여권 정보 (#vaultModal, 신분증 저장하기 · 잠금) · 메뉴주문 Common extras (물·음료수·맥주·소주·양주 이중 표기 제거) · v205 신규 UI
   ② 설정 모달(#setModal): 마이크 토글 3개(⚡ Deepgram · 🔇 무음 직접 마이크 · 📱 기기 내 음성인식 우선)를 UI에서 제거, 🔗 AI 연결 버튼은 유지
   ③ 공항 혼잡도 모달 상단에 ✕ 로 닫는 안내 배너(#v206AirNotice) + 7개 국어 i18n (닫힘 localStorage 저장)
-  ④ versionCode 248 / versionName 1.0.85 (v206 기능 검사는 v209 에서도 통과) · index.html == assets/index.html
+  ④ versionCode 248 / versionName 1.0.86 (v206 기능 검사는 v209 에서도 통과) · index.html == assets/index.html
 
   python3 tests/v206_i18n_completeness.py [index.html 경로]
 """
@@ -121,11 +121,11 @@ print('v206 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
-check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
-check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
-check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
-check('appVersion 7개 국어 = 1.0.85', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None)
+check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
+check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
+check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
+check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
+check('appVersion 7개 국어 = 1.0.86', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None)
 check('v206 공지 카드 7개 국어', html.count('✨ June bee v206') == 7, str(html.count('✨ June bee v206')))
 check('v205 공지 카드 유지 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):

@@ -111,13 +111,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
-check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
-check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
-check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
-check('appVersion 7개 국어 = 1.0.85',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None)
-check('1.0.85 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.85') == 9, str(html.count('1.0.85')))
+check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
+check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
+check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
+check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
+check('appVersion 7개 국어 = 1.0.86',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None)
+check('1.0.86 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.86') == 9, str(html.count('1.0.86')))
 check('1.0.23 잔재 0', html.count('1.0.23') == 0, str(html.count('1.0.23')))
 check('v224 공지 카드 7개 국어', html.count('✨ June bee v224 ') == 7, str(html.count('✨ June bee v224 ')))
 cards = re.findall(r'✨ June bee v224 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -228,9 +228,9 @@ check('낮은 화면(500·420) 포함 — 비서는 110~화면 아래 84 · AI �
 # ======================================================================
 print('\n[③ 🎥 라이브 카메라 자막 — 하단 버튼 바로 위 다크 글래스 카드 · 페이드 인]')
 # ======================================================================
-check('라이브 자막 카드 CSS — rgba(15,23,42,.72) · blur(14px) · 1px rgba(255,255,255,.14) · 16px · padding 12px 16px · shadow 0 8px 24px rgba(0,0,0,.35)',
+check('라이브 자막 카드 CSS — rgba(15,23,42,.72) · blur(4px) · 1px rgba(255,255,255,.14) · 16px · padding 12px 16px · shadow 0 8px 24px rgba(0,0,0,.35)',
       '#liveFullModal #liveFullText{margin:0;padding:12px 16px;border-radius:16px;' in V224CSS
-      and 'background:rgba(15,23,42,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);' in V224CSS
+      and 'background:rgba(15,23,42,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);' in V224CSS
       and 'border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.35);' in V224CSS)
 check('라이브 자막 줄간격·글자 — line-height:1.55 · 16px · 700 · text-shadow:none (촌스럽던 검은 그림자 제거)',
       'font-size:16px;font-weight:700;line-height:1.55' in V224CSS and 'text-shadow:none' in V224CSS)

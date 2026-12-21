@@ -282,6 +282,9 @@ class MainActivity : Activity() {
     //   · 켜놓기 세션만 Deepgram endpointing 최소 1,500ms 를 건너뛰고 이 값을 그대로 쓴다 (자동 대화·수동은 종전 그대로)
     @Volatile private var keepListenActive = false
     @Volatile private var keepSilenceMs = 1300
+    /* v286 ✨ AI 튜터 음성인식 — DeepgramSpeech 를 튜터용 1.4초 말 끝 대기로 쓰는 중인지 */
+    @Volatile private var tutorListenActive = false
+    @Volatile private var tutorSilenceMs = 1400
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
@@ -4543,6 +4546,22 @@ class MainActivity : Activity() {
             return true
         }
 
+        /**
+         * v286 ✨ AI 튜터 음성인식 — DeepgramSpeech 연결 (v284 지연 연결·무음 대기 과금 0원).
+         *   · on=true 이면 다음 startListenNow 부터 Deepgram 을 먼저 쓰고, 말 끝 대기(silence)를 1.3~1.5초로 둔다
+         *   · 키가 없거나 오프라인이면 기존 startListenNow 폴백(SpeechRecognizer) 이 그대로 동작한다
+         */
+        @JavascriptInterface
+        fun setTutorListen(on: Boolean, silenceMs: Int): Boolean {
+            tutorListenActive = on
+            tutorSilenceMs = if (on) silenceMs.coerceIn(1300, 1500) else 1400
+            Log.i(TAG, "v286 AI 튜터 듣기 on=$on silence=${tutorSilenceMs}ms")
+            return true
+        }
+
+        @JavascriptInterface
+        fun isTutorListen(): Boolean = tutorListenActive
+
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
 
@@ -6160,7 +6179,7 @@ class MainActivity : Activity() {
         //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
         //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
         //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
-        if (deepgramFirstOn() && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+        if ((deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return
         }
@@ -6284,6 +6303,9 @@ class MainActivity : Activity() {
         val silenceMs = if (earphoneMode) {
             // v230 🎧 이어폰 모드 — 문장 중간 짧은 쉼표에서 끊기지 않도록 endpointing 최소 1,450ms · 최대 2,500ms
             maxOf(EARPHONE_MIN_SILENCE_MS, whisperSilenceMs.toLong()).coerceIn(EARPHONE_MIN_SILENCE_MS, EARPHONE_MAX_SILENCE_MS).toInt()
+        } else if (tutorListenActive) {
+            // v286 ✨ AI 튜터 — 1.3~1.5초 말 끝 대기 (중간 숨쉼에 반쪽 문장을 보내지 않는다)
+            tutorSilenceMs.coerceIn(1300, 1500)
         } else if (keepListenActive) {
             // v248 🔒 켜놓기 전용 테스트 대기시간 — DeepgramSpeech.runSession 이 500~2,500ms 그대로 쓴다 (최소 1,500ms 클램프 없음)
             keepTestMs

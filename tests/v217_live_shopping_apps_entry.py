@@ -10,7 +10,7 @@
   · 📱 MainActivity openExternalUrl: FLAG_ACTIVITY_REQUIRE_NON_BROWSER(API 30+) / PackageManager(API 24~29) → 전용 앱 우선, 실패 시 기본 브라우저 폴백
   · 💳 v215HtmlCard: 나라별 결제·교통 앱(태국 GLN·Grab·트래블월렛 / 일본 모바일 Suica·PayPay·Google Maps / 한국 삼성페이·카카오페이·카카오T / 미국·유럽 Uber·Google Wallet)
   · 💸 🛫 공항 부채꼴 5번째 항공권 싼 시기 · 🛂 🪪 입국심사 부채꼴 4번째 까다로운 입국 대비(ESTA·K-ETA·태국·호주)
-  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.85 · v217 공지 7개 국어 · 7개 국어 한글 0건
+  · 5개 부채꼴 겹침 없음(간격·각도·반지름 탐색 + 밀어내기) · versionCode 248 / versionName 1.0.86 · v217 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v217_live_shopping_apps_entry.py
 """
@@ -103,13 +103,13 @@ print('v217 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 285', vc is not None and int(vc.group(1)) == 285, vc.group(1) if vc else '')
-check('gradle versionName 1.0.85', vn is not None and vn.group(1) == '1.0.85', vn.group(1) if vn else '')
-check('푸터 1.0.85', '<div class="footver">June bee Version 1.0.85</div>' in html)
-check('여행비서 버전 표기 1.0.85', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None)
-check('appVersion 7개 국어 = 1.0.85',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None)
-check('1.0.85 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.85') == 9, str(html.count('1.0.85')))
+check('gradle versionCode 286', vc is not None and int(vc.group(1)) == 286, vc.group(1) if vc else '')
+check('gradle versionName 1.0.86', vn is not None and vn.group(1) == '1.0.86', vn.group(1) if vn else '')
+check('푸터 1.0.86', '<div class="footver">June bee Version 1.0.86</div>' in html)
+check('여행비서 버전 표기 1.0.86', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None)
+check('appVersion 7개 국어 = 1.0.86',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None)
+check('1.0.86 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.86') == 9, str(html.count('1.0.86')))
 check('v217 공지 카드 7개 국어', html.count('✨ June bee v217 ') == 7, str(html.count('✨ June bee v217 ')))
 cards = re.findall(r'✨ June bee v217 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v217 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -156,7 +156,7 @@ check('CSS — 타이핑 입력칸(#liveFullAskRow) 숨김 · ✕ 끄기(#liveFu
       and 'id="liveFullAskRow"' in LIVE_MK and 'id="liveFullCloseBtn"' in LIVE_MK)
 check('CSS — 반투명 토스트(글래스 rgba·blur) · opacity/transform .28s · .show 로 표시 · hidden 숨김',
       '#v217LiveToast{position:absolute;left:50%;bottom:calc(100% + 8px)' in v217css
-      and 'background:rgba(15,23,42,.66)' in v217css and 'backdrop-filter:blur(12px)' in v217css
+      and 'background:rgba(15,23,42,.66)' in v217css and 'backdrop-filter:blur(4px)' in v217css
       and 'opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s ease' in v217css
       and '#v217LiveToast.show{opacity:1;transform:translate(-50%,0)}' in v217css
       and '#v217LiveToast[hidden]{display:none}' in v217css)

@@ -50,14 +50,14 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 285 · versionName 1.0.85', vc is not None and int(vc.group(1)) == 285 and vn is not None and vn.group(1) == '1.0.85')
+check('gradle versionCode 286 · versionName 1.0.86', vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86')
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v270 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 카메라/바로가기/최대 4개',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['하위 폴더', '바로가기', '최대 4개']), str(len(cards)))
 check('v270 공지가 각 언어 맨 위', html.count('✨ June bee v270 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS))
 
 print('\n[② 자리 — v273: 맨 아래 한 줄 통합 — 왼쪽 고정 📷 카메라 폴더 + 비서 모양 작은 바로가기]')
 check('큰 사진 줄 숨김 — #v178PhotoRow{display:none !important} · 요소(#v178CamBtn·#v178AlbumBtn)는 남겨 둔다(전체 도구가 누른다)',
@@ -86,8 +86,8 @@ check('하위 폴더 항목 = 카메라 · 앨범 · 낙서장 · 녹음기 → 
       and 'clickId(target); close();' in html and "btn.setAttribute('aria-expanded', on ? 'true' : 'false');" in html)
 v273css = cut('/* ==== v273', '/* ==== /v273 ==== */', html)
 qbtn = cut('.v269qbtn{', '}', v273css); qico = cut('.v269qbtn .v269qico{', '}', v273css)
-check('v276 하단 바 아이콘 확대 — .v269qbtn 46px · .v269qico 42px 원(21px) · 펼침 하위 38px/11.5px · v273 바 min-height 30px 규칙 유지(v274 가 46px 로 덮음)',
-      'width:46px;height:46px' in qbtn and 'width:42px;height:42px' in qico and 'border-radius:50%' in qico and 'font-size:21px' in qico
+check('v276·v286 하단 바 아이콘 확대 — .v269qbtn 56px · .v269qico 52px 원(26px) · 펼침 하위 38px/11.5px · v273 바 min-height 30px 규칙 유지(v274 가 58px 로 덮음)',
+      'width:56px;height:56px' in qbtn and 'width:52px;height:52px' in qico and 'border-radius:50%' in qico and 'font-size:26px' in qico
       and '--v273c1' in v273css and '.v269qico.v273i-alltools{' in html and '--v273c1:#fff7ed' in v273css and 'html[data-theme="dark"] .v269qico.v273i-alltools{' in html
       and '#v269CamFolder .btbtn{flex:0 0 auto;min-height:38px;padding:4px 8px;font-size:11.5px;' in html
       and 'min-height:calc(30px + env(safe-area-inset-bottom))' in html and '.btools .btgrip{display:none}' in html)
@@ -95,9 +95,9 @@ check('<section id="v269QuickRow"> · 고르기 창 #v269Picker · #v269PickerGr
       'id="v269Picker"' in html and 'id="v269PickerGrid"' in html and 'id="v269PickerClose"' in html and 'id="v269PickerTitle"' in html)
 
 print('\n[③ 기능 — v279: 최대 5개(고정 📷 포함 총 6칸) · 기본 전체 메뉴·공항·출국준비서류·택시·환율 · ＋ 추가 · 꾹 눌러 끌어내면 빠짐]')
-check('V269_MAX 5 · V269_KEY jb279_quick_row_v1 · 기본 5개 = alltools·airport·prep·taxi·fx',
-      "var V269_KEY = 'jb279_quick_row_v1';" in html and 'var V269_MAX = 5;' in html
-      and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi', 'fx'];" in html
+check('v286 — V269_MAX 4 · V269_KEY jb286_quick_row_v1 · 기본 4개 = alltools·airport·prep·taxi',
+      "var V269_KEY = 'jb286_quick_row_v1';" in html and 'var V269_MAX = 4;' in html
+      and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi'];" in html
       and "{ id:'prep',     ico:'🧳', k:'v273PrepLab',  run:function(){ try{ if(typeof v273OpenPrep === 'function') v273OpenPrep(); }catch(e){} } }" in html)
 items = re.findall(r"\{ id:'(\w+)',\s+ico:'([^']+)',\s+k:'(\w+)'", cut('var V269_ITEMS = [', '];', html))
 check('비서 기능 후보 13개 — alltools·airport·prep·live·diary·call·viewer·transit·taxi·fx·sos·nearby·michelin (아이콘·i18n 키)',
@@ -159,17 +159,17 @@ try:
 except Exception as exc:  # noqa: BLE001
     q = {}
     print('  quickjs(v269) 오류:', str(exc)[:300])
-check('기본값 — 저장이 없으면 기본 5개 [alltools, airport, prep, taxi, fx] · prep 아이콘 🧳',
-      q.get('def') == ['alltools', 'airport', 'prep', 'taxi', 'fx'] and q.get('ico') == '🧳', str(q.get('def')))
-check('5개일 때 ＋ 추가(toggle live) → 안 들어가고 「5개까지」 토스트',
-      q.get('t1') is False and '5개까지' in (q.get('fullToast') or ''), str(q.get('fullToast')))
-check('꾹 눌러 끌어내기(remove prep) → 4개 · 그 뒤 toggle live → 5개 [alltools,airport,taxi,fx,live]',
-      q.get('r1') is True and q.get('afterR1') == ['alltools', 'airport', 'taxi', 'fx'] and q.get('t2') is True
-      and q.get('afterT2') == ['alltools', 'airport', 'taxi', 'fx', 'live'], str(q.get('afterT2')))
-check('이미 있는 live 를 다시 toggle → 빠진다(4개) · 없는 id remove → false',
-      q.get('t3') is True and q.get('afterT3') == ['alltools', 'airport', 'taxi', 'fx'] and q.get('r2') is False, str(q.get('afterT3')))
-check('저장된 목록 정리 — 모르는 id·중복은 버리고 최대 5개만 ([live, diary, call, viewer, taxi])',
-      q.get('clean') == ['live', 'diary', 'call', 'viewer', 'taxi'], str(q.get('clean')))
+check('기본값 — 저장이 없으면 기본 4개 [alltools, airport, prep, taxi] · prep 아이콘 🧳',
+      q.get('def') == ['alltools', 'airport', 'prep', 'taxi'] and q.get('ico') == '🧳', str(q.get('def')))
+check('4개일 때 ＋ 추가(toggle live) → 안 들어가고 「4개까지」 토스트',
+      q.get('t1') is False and '4개까지' in (q.get('fullToast') or ''), str(q.get('fullToast')))
+check('꾹 눌러 끌어내기(remove prep) → 3개 · 그 뒤 toggle live → 4개 [alltools,airport,taxi,live]',
+      q.get('r1') is True and q.get('afterR1') == ['alltools', 'airport', 'taxi'] and q.get('t2') is True
+      and q.get('afterT2') == ['alltools', 'airport', 'taxi', 'live'], str(q.get('afterT2')))
+check('이미 있는 live 를 다시 toggle → 빠진다(3개) · 없는 id remove → false',
+      q.get('t3') is True and q.get('afterT3') == ['alltools', 'airport', 'taxi'] and q.get('r2') is False, str(q.get('afterT3')))
+check('저장된 목록 정리 — 모르는 id·중복은 버리고 최대 4개만 ([live, diary, call, viewer])',
+      q.get('clean') == ['live', 'diary', 'call', 'viewer'], str(q.get('clean')))
 
 if os.path.exists(ASSETS):
     check('index.html == android/app/src/main/assets/index.html 바이트 일치', open(ASSETS, encoding='utf-8').read() == html)

@@ -11,7 +11,7 @@
     — 기존 3개(전체 메뉴 · 공항 혼잡도 · 출국준비서류) + 여행 중 자주 쓰는 택시 · 환율
   · 7개 국어 v269PickHint · v269Full 최대 5개 · v269Toggle 폴백 토스트 5개까지
   · CSS 6칸 균등(flex:1 1 0 · min-width:0 · #v269QuickRow display:contents) · 42px 원형 유지 + ≤330px 보정
-  · 버전 279 / 1.0.85 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
+  · 버전 279 / 1.0.86 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
 
   python3 tests/v279_quick_bar_6slots.py
 """
@@ -65,22 +65,22 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 279 / 1.0.85 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 279 / 1.0.86 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 285 · versionName 1.0.85',
-      vc is not None and int(vc.group(1)) == 285 and vn is not None and vn.group(1) == '1.0.85',
+check('gradle versionCode 286 · versionName 1.0.86',
+      vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.85 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.85') == 9 and html.count('1.0.78') == 0
-      and "ver = '1.0.' + '85'" in html and "var V265_VERSION = '1.0.' + '85', V265_VERSION_CODE = 285;" in html,
-      str(html.count('1.0.85')))
+check('1.0.86 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.86') == 9 and html.count('1.0.78') == 0
+      and "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html,
+      str(html.count('1.0.86')))
 cards = re.findall(r'✨ June bee v279 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v279 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 5개/6칸/택시/환율/카메라',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['5개', '6칸', '택시', '환율', '카메라']), str(len(cards)))
 check('v280 공지가 각 언어 맨 위 · 그 아래 v279·v278·v277 카드 그대로 7개 국어 · 순서 v280 < v279 < v278 < v277',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html for lg in LANGS)
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트'))
@@ -100,12 +100,12 @@ else:
     check('android/app/src/main/assets/index.html 존재', False, '없음')
 
 print('\n[② 설정 — V269_KEY · V269_MAX 5 · 기본 5개(alltools·airport·prep·taxi·fx)]')
-check('V269_KEY jb279_quick_row_v1 (jb273 키에서 분리) · V269_MAX 5 · V269_DEF 5개',
-      "var V269_KEY = 'jb279_quick_row_v1';" in html and 'var V269_MAX = 5;' in html
-      and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi', 'fx'];" in html,
+check('v286 — V269_KEY jb286_quick_row_v1 · V269_MAX 4 · V269_DEF 4개',
+      "var V269_KEY = 'jb286_quick_row_v1';" in html and 'var V269_MAX = 4;' in html
+      and "var V269_DEF = ['alltools', 'airport', 'prep', 'taxi'];" in html,
       'key/max/def')
-check('jb273_quick_row_v1 은 V269_KEY 선언에 더 이상 없음 (새 기본 5개가 바로 적용)',
-      "var V269_KEY = 'jb273_quick_row_v1'" not in html and "jb279_quick_row_v1" in html)
+check('예전 키 jb273·jb279 는 V269_KEY 선언에 없음 (v286 새 기본 4개가 바로 적용)',
+      "var V269_KEY = 'jb273_quick_row_v1'" not in html and "var V269_KEY = 'jb279_quick_row_v1'" not in html and "jb286_quick_row_v1" in html)
 items = re.findall(r"\{ id:'(\w+)',\s+ico:'([^']+)',\s+k:'(\w+)'", cut('var V269_ITEMS = [', '];', html))
 check('후보 13개 그대로 — taxi 는 v234RunTool(\'taxi\') · fx 는 v234RunTool(\'fx\') · cam/album 없음(고정 📷 폴더)',
       len(items) == 13 and [x[0] for x in items] == ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'taxi', 'fx', 'sos', 'nearby', 'michelin']
@@ -117,17 +117,17 @@ check('V269_ITEMS taxi·fx 아이콘 = 🚕·💱',
       any(x[0] == 'taxi' and x[1] == '🚕' for x in items) and any(x[0] == 'fx' and x[1] == '💱' for x in items))
 
 print('\n[③ 7개 국어 안내 문구 — 최대 5개 · 3 잔존 없음]')
-for k, must in [('v269PickHint', '최대 5개'), ('v269Full', '5개까지')]:
+for k, must in [('v269PickHint', '최대 4개'), ('v269Full', '4개까지')]:
     row = cut('    ' + k + ':{', '},', html)
     langs = re.findall(r"(?:^|[{,\s])(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", row)
     d = dict(langs)
     ok = set(d.keys()) == set(LANGS) and all(d.get(l) for l in LANGS)
     check('%s — 7개 국어 · 비한국어 한글 0' % k, ok and not any(HANGUL.search(d[l]) for l in LANGS[1:]), str(len(d)))
     check('%s — 모든 언어에 5 반영 · 3 잔존 없음 (한국어에 「%s」)' % (k, must),
-          all('5' in d[l] for l in LANGS if d.get(l)) and not any('3' in d[l] for l in LANGS if d.get(l))
-          and must in d.get('ko', ''), str([d[l] for l in LANGS if d.get(l) and '5' not in d[l]]))
-check('v269Toggle 전체 토스트 폴백도 5개까지 (3개까지 잔존 0)',
-      "toast(v269T('v269Full', '바로가기는 5개까지 넣을 수 있어요'))" in html and '3개까지' not in html)
+          all('4' in d[l] for l in LANGS if d.get(l)) and not any('3' in d[l] for l in LANGS if d.get(l))
+          and must in d.get('ko', ''), str([d[l] for l in LANGS if d.get(l) and '4' not in d[l]]))
+check('v269Toggle 전체 토스트 폴백도 4개까지 (3개까지 잔존 0)',
+      "toast(v269T('v269Full', '바로가기는 4개까지 넣을 수 있어요'))" in html and '3개까지' not in html)
 
 print('\n[④ quickjs — 기본 5개 렌더 · 6번째 추가 거부 · 1개 빼면 ＋ 표시 · 최대 5개 정리]')
 block = html[html.find('  var V269_KEY'):html.find('  var V269_T = {')]
@@ -176,46 +176,46 @@ try:
 except Exception as exc:  # noqa: BLE001
     q = {}
     print('  quickjs(v279) 오류:', str(exc)[:300])
-check('V269_MAX 5 · V269_KEY jb279_quick_row_v1 · 저장 없으면 기본 5개 [alltools, airport, prep, taxi, fx]',
-      q.get('max') == 5 and q.get('key') == 'jb279_quick_row_v1'
-      and q.get('def') == ['alltools', 'airport', 'prep', 'taxi', 'fx'], str(q.get('def')))
+check('V269_MAX 4 · V269_KEY jb286_quick_row_v1 · 저장 없으면 기본 4개 [alltools, airport, prep, taxi]',
+      q.get('max') == 4 and q.get('key') == 'jb286_quick_row_v1'
+      and q.get('def') == ['alltools', 'airport', 'prep', 'taxi'], str(q.get('def')))
 h0 = q.get('html0') or ''
 runs0 = re.findall(r'data-v269-run="(\w+)"', h0)
-check('기본 렌더 — 5개 버튼(alltools·airport·prep·taxi·fx) · ＋ 버튼 없음 · taxi·fx 아이콘 스타일 클래스',
-      runs0 == ['alltools', 'airport', 'prep', 'taxi', 'fx'] and 'v269AddBtn' not in h0
-      and 'v273i-taxi' in h0 and 'v273i-fx' in h0, str(runs0))
-check('가득 찬 5개에서 6번째 추가(toggle live) 거부 → false · 「5개까지」 토스트 · 목록 그대로 5개',
-      q.get('fullT1') is False and '5개까지' in (q.get('fullToast') or '')
-      and q.get('afterFull') == ['alltools', 'airport', 'prep', 'taxi', 'fx'], str(q.get('fullToast')))
+check('기본 렌더 — 4개 버튼(alltools·airport·prep·taxi) · ＋ 버튼 없음 · taxi 아이콘 스타일 클래스',
+      runs0 == ['alltools', 'airport', 'prep', 'taxi'] and 'v269AddBtn' not in h0
+      and 'v273i-taxi' in h0, str(runs0))
+check('가득 찬 4개에서 5번째 추가(toggle live) 거부 → false · 「4개까지」 토스트 · 목록 그대로 4개',
+      q.get('fullT1') is False and '4개까지' in (q.get('fullToast') or '')
+      and q.get('afterFull') == ['alltools', 'airport', 'prep', 'taxi'], str(q.get('fullToast')))
 h1 = q.get('htmlAfterR1') or ''
 runs1 = re.findall(r'data-v269-run="(\w+)"', h1)
-check('1개 빼면(remove prep) → 4개 [alltools, airport, taxi, fx] · ＋ 버튼(#v269AddBtn) 표시',
-      q.get('r1') is True and q.get('afterR1') == ['alltools', 'airport', 'taxi', 'fx']
-      and runs1 == ['alltools', 'airport', 'taxi', 'fx'] and 'id="v269AddBtn"' in h1, str(q.get('afterR1')))
+check('1개 빼면(remove prep) → 3개 [alltools, airport, taxi] · ＋ 버튼(#v269AddBtn) 표시',
+      q.get('r1') is True and q.get('afterR1') == ['alltools', 'airport', 'taxi']
+      and runs1 == ['alltools', 'airport', 'taxi'] and 'id="v269AddBtn"' in h1, str(q.get('afterR1')))
 h2 = q.get('htmlAfterT2') or ''
 runs2 = re.findall(r'data-v269-run="(\w+)"', h2)
-check('다시 toggle live → 5개로 채워지고 ＋ 버튼 사라짐 [alltools, airport, taxi, fx, live]',
-      q.get('t2') is True and q.get('afterT2') == ['alltools', 'airport', 'taxi', 'fx', 'live']
-      and runs2 == ['alltools', 'airport', 'taxi', 'fx', 'live'] and 'v269AddBtn' not in h2, str(q.get('afterT2')))
-check('이미 있는 live 를 다시 toggle → 빠짐(4개) · 없는 id remove → false',
-      q.get('t3') is True and q.get('afterT3') == ['alltools', 'airport', 'taxi', 'fx']
+check('다시 toggle live → 4개로 채워지고 ＋ 버튼 사라짐 [alltools, airport, taxi, live]',
+      q.get('t2') is True and q.get('afterT2') == ['alltools', 'airport', 'taxi', 'live']
+      and runs2 == ['alltools', 'airport', 'taxi', 'live'] and 'v269AddBtn' not in h2, str(q.get('afterT2')))
+check('이미 있는 live 를 다시 toggle → 빠짐(3개) · 없는 id remove → false',
+      q.get('t3') is True and q.get('afterT3') == ['alltools', 'airport', 'taxi']
       and q.get('r2') is False, str(q.get('afterT3')))
-check('저장 목록 정리 — 모르는 id·중복 버리고 최대 5개만 ([live, diary, call, viewer, taxi])',
-      q.get('clean') == ['live', 'diary', 'call', 'viewer', 'taxi'], str(q.get('clean')))
-check('예전 저장 키 jb273_quick_row_v1 은 무시하고 새 기본 5개를 쓴다',
-      q.get('oldKeyIgnored') == ['alltools', 'airport', 'prep', 'taxi', 'fx'], str(q.get('oldKeyIgnored')))
+check('저장 목록 정리 — 모르는 id·중복 버리고 최대 4개만 ([live, diary, call, viewer])',
+      q.get('clean') == ['live', 'diary', 'call', 'viewer'], str(q.get('clean')))
+check('예전 저장 키 jb273_quick_row_v1 은 무시하고 새 기본 4개를 쓴다',
+      q.get('oldKeyIgnored') == ['alltools', 'airport', 'prep', 'taxi'], str(q.get('oldKeyIgnored')))
 
 print('\n[⑤ CSS · 마크업 — 6칸 균등 배치 · 42px 원형 · 카메라 폴더 · 택시/환율 아이콘]')
 check('6칸 균등 — #v269QuickRow display:contents · #v269CamBar 와 .v269qbtn 모두 flex:1 1 0 · min-width:0',
       '#bottomToolsBar #v269QuickRow{display:contents}' in html
       and '#bottomToolsBar > #v269CamBar,' in html
-      and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:46px;margin:0;' in html
+      and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:56px;margin:0;' in html
       and cut('#bottomToolsBar > #v269CamBar,', '}', html).endswith('display:flex;align-items:center;justify-content:center'))
-check('기본 42px 원형 유지(42×6=252px + padding 16px ≤ 360px 여유 92px) · ≤330px 에서만 38px 보정',
-      '#bottomToolsBar .v269qbtn .v269qico{width:42px;height:42px;font-size:21px}' in html
-      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--v273b,#d7d3c8);font-size:21px;' in html
-      and '@media (max-width:330px){#bottomToolsBar .v269qbtn .v269qico{width:38px;height:38px;font-size:19px}}' in html
-      and 6 * 42 + 16 <= 360)
+check('v286 52px 원형 확대(52×5=260px + padding 16px ≤ 360px 여유 84px) · ≤330px 에서만 46px 보정',
+      '#bottomToolsBar .v269qbtn .v269qico{width:52px;height:52px;font-size:26px}' in html
+      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--v273b,#d7d3c8);font-size:26px;' in html
+      and '@media (max-width:330px){#bottomToolsBar .v269qbtn .v269qico{width:46px;height:46px;font-size:23px}}' in html
+      and 5 * 52 + 16 <= 360)
 v279css = cut('/* ==== v279 🧩', '/* ==== /v279 ==== */', html)
 check('v279 CSS 블록 존재', len(v279css) > 100 and '6칸 균등' in v279css, str(len(v279css)))
 check('택시·환율 비서 아이콘 스타일 — 라이트/다크 모두 존재 (.v273i-taxi · .v273i-fx)',

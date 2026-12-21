@@ -66,15 +66,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 285 · versionName 1.0.85',
-      vc is not None and int(vc.group(1)) == 285 and vn is not None and vn.group(1) == '1.0.85')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.85 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.85</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.85<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.85'[^}]*es:'June bee Version 1\.0\.85'\}", html) is not None
-      and html.count('1.0.85') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.85')))
-check('버전 폴백 1.0.85 · V265_VERSION 1.0.85 / versionCode 285',
-      "ver = '1.0.' + '85'" in html and "var V265_VERSION = '1.0.' + '85', V265_VERSION_CODE = 285;" in html)
+check('gradle versionCode 286 · versionName 1.0.86',
+      vc is not None and int(vc.group(1)) == 286 and vn is not None and vn.group(1) == '1.0.86')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.86 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.86</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.86<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.86'[^}]*es:'June bee Version 1\.0\.86'\}", html) is not None
+      and html.count('1.0.86') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.86')))
+check('버전 폴백 1.0.86 · V265_VERSION 1.0.86 / versionCode 286',
+      "ver = '1.0.' + '86'" in html and "var V265_VERSION = '1.0.' + '86', V265_VERSION_CODE = 286;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -85,8 +85,8 @@ check('v278 공지가 각 언어 맨 위 (그 아래 v277·v276·v275·v274·v27
       and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 업데이트') < html.find('✨ June bee v275 ')
       < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 " % lg) in html
-               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">🍽️ June bee v285 업데이트" in html))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 " % lg) in html
+               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v286 업데이트" in html))
               for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -214,16 +214,16 @@ qbtn = cut('.v269qbtn{', '}', cut('/* ==== v273', '/* ==== /v273 ==== */', html)
 qico = cut('.v269qbtn .v269qico{', '}', cut('/* ==== v273', '/* ==== /v273 ==== */', html))
 v274css = cut('/* ==== v274 ', '/* ==== /v274 ==== */', html)
 check('.v269qbtn 46px · .v269qico 42px 원 · 21px · .v269qico[class*="v273i-"] 42px/21px · ＋ 버튼 21px',
-      'width:46px;height:46px' in qbtn and 'width:42px;height:42px' in qico and 'border-radius:50%' in qico and 'font-size:21px' in qico
-      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--v273b,#d7d3c8);font-size:21px;' in html
+      'width:56px;height:56px' in qbtn and 'width:52px;height:52px' in qico and 'border-radius:50%' in qico and 'font-size:26px' in qico
+      and '.v269qico[class*="v273i-"]{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--v273b,#d7d3c8);font-size:26px;' in html
       and '.v269qico.v273i-add{border:1.5px dashed var(--line);background:transparent;color:var(--sub);font-weight:800;font-size:21px;box-shadow:none}' in html
       and '#v269AddBtn .v269qico{border:1.5px dashed var(--line);background:transparent;color:var(--sub);font-weight:800;font-size:21px;box-shadow:none}' in html)
 check('하단 바(v274 CSS) — .btools padding 2px · min-height 46px(+safe) · 4칸 균등(space-evenly) · 버튼 높이 46px · #bottomToolsBar .v269qico 42px/21px',
-      '.btools{padding:2px 8px calc(2px + env(safe-area-inset-bottom));gap:0;min-height:calc(46px + env(safe-area-inset-bottom));' in v274css
+      '.btools{padding:2px 8px calc(2px + env(safe-area-inset-bottom));gap:0;min-height:calc(58px + env(safe-area-inset-bottom));' in v274css
       and 'justify-content:space-evenly;align-items:center;box-sizing:border-box;' in v274css
       and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:46px;height:46px;margin:0;' not in v274css
-      and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:46px;margin:0;' in v274css
-      and '#bottomToolsBar .v269qbtn .v269qico{width:42px;height:42px;font-size:21px}' in v274css)
+      and '#bottomToolsBar > #v269QuickRow > .v269qbtn{flex:1 1 0;min-width:0;width:auto;height:56px;margin:0;' in v274css
+      and '#bottomToolsBar .v269qbtn .v269qico{width:52px;height:52px;font-size:26px}' in v274css)
 check('펼침 하위 4개(📷 카메라 · 🖼️ 앨범 · ✏️ 낙서장 · 🎙️ 녹음기) — .btbtn min-height 38px · 11.5px · gap 3px · 좁은 화면 10.5px · 폴더 max-width 300px',
       '#v269CamFolder .btbtn{flex:0 0 auto;min-height:38px;padding:4px 8px;font-size:11.5px;line-height:1;border-radius:999px;white-space:nowrap;gap:3px}' in html
       and '#v269CamFolder.on{max-width:min(300px,calc(100vw - 64px));opacity:1;margin-left:0}' in html

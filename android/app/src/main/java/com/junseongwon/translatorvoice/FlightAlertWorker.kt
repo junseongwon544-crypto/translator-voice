@@ -55,6 +55,11 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
         const val WORK_NAME = "jb_flight_alert_work"
         // v202: 채널 ID 를 새로 (기존 채널의 소리는 한 번 만들면 바꿀 수 없다) — 귀여운 '준~비~' 소리 전용
         const val CHANNEL_ID = "jb_flight_alert_cute_v1"
+        /* v286: 상태별 공항 안내음 4종 — 결항 / 지연 / 게이트 변경 / 회항 (채널마다 소리를 따로 가진다) */
+        const val CHANNEL_CANCEL = "jb_flight_alert_cancel_v286"
+        const val CHANNEL_DELAY = "jb_flight_alert_delay_v286"
+        const val CHANNEL_GATE = "jb_flight_alert_gate_v286"
+        const val CHANNEL_DIVERT = "jb_flight_alert_divert_v286"
         const val NOTIF_ID = 17903
         const val API = "https://june-bee-ai.junseongwon544.workers.dev/?flight="
 
@@ -91,6 +96,39 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
             val arr = try { JSONArray(json) } catch (e: Exception) { JSONArray() }
             p.edit().putString(KEY_LIST, arr.toString()).putString(KEY_MODE, mode).apply()
             if (arr.length() > 0) schedule(context) else cancel(context)
+        }
+
+        /** v286: 알림 상태 → 채널 ID (결항 > 회항 > 게이트 변경 > 지연) */
+        fun channelIdFor(cancelled: Boolean, diverted: Boolean, gate: String, terminal: String): String = when {
+            cancelled -> CHANNEL_CANCEL
+            diverted -> CHANNEL_DIVERT
+            gate.isNotEmpty() || terminal.isNotEmpty() -> CHANNEL_GATE
+            else -> CHANNEL_DELAY
+        }
+
+        /** v286: 알림 상태 → 공항 안내음 (res/raw/flight_*_chime.mp3) */
+        fun soundResFor(cancelled: Boolean, diverted: Boolean, gate: String, terminal: String): Int = when {
+            cancelled -> R.raw.flight_cancelled_chime
+            diverted -> R.raw.flight_diverted_chime
+            gate.isNotEmpty() || terminal.isNotEmpty() -> R.raw.flight_gate_chime
+            else -> R.raw.flight_delayed_chime
+        }
+
+        /** v286: 채널 이름 — 알림 설정 화면에 상태별로 보인다 */
+        fun channelNameFor(channelId: String): String = when (channelId) {
+            CHANNEL_CANCEL -> "항공편 결항"
+            CHANNEL_DIVERT -> "항공편 회항"
+            CHANNEL_GATE -> "항공편 게이트 변경"
+            CHANNEL_DELAY -> "항공편 지연"
+            else -> "항공편 지연 · 결항"
+        }
+
+        fun channelDescFor(channelId: String): String = when (channelId) {
+            CHANNEL_CANCEL -> "출발 당일 항공편 결항 공항 안내음"
+            CHANNEL_DIVERT -> "출발 당일 항공편 회항 공항 안내음"
+            CHANNEL_GATE -> "출발 당일 항공편 게이트 · 터미널 변경 안내음"
+            CHANNEL_DELAY -> "출발 당일 항공편 출도착 시각 지연 안내음"
+            else -> "출발 당일 항공편 지연·결항·게이트 변경 알림"
         }
 
         private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -210,13 +248,16 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
         }
         try {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            // v202: IMPORTANCE_HIGH + 귀여운 '준~비~' 알림음(res/raw/flight_alert.mp3) + 진동
-            //   · 소리는 채널을 처음 만들 때만 정해진다 → 새 채널 ID(jb_flight_alert_cute_v1)로 만든다
-            val cute = Uri.parse("android.resource://" + ctx.packageName + "/" + R.raw.flight_alert)
-            val sound = if (cute != null) cute else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            /* v286: 상태별 공항 안내음 4종 — 결항 · 지연 · 게이트 변경 · 회항을 각각 다른 채널과 소리로 보낸다
+               · 채널마다 소리는 처음 만들 때 정해진다 → 상태별 새 채널 ID(jb_flight_alert_*_v286)로 만든다
+               · 기존 채널(jb_flight_alert_cute_v1 · R.raw.flight_alert)은 다른 상태의 폴백으로 남겨 둔다 */
+            val chId = channelIdFor(cancelled, diverted, gate, terminal)
+            val sndRes = soundResFor(cancelled, diverted, gate, terminal)
+            val sndUri = Uri.parse("android.resource://" + ctx.packageName + "/" + sndRes)
+            val sound = if (sndUri != null) sndUri else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             if (Build.VERSION.SDK_INT >= 26) {
-                val ch = NotificationChannel(CHANNEL_ID, "항공편 지연 · 결항", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "출발 당일 항공편 지연·결항·게이트 변경 알림"
+                val ch = NotificationChannel(chId, channelNameFor(chId), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = channelDescFor(chId)
                     importance = NotificationManager.IMPORTANCE_HIGH
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 350, 200, 350)
@@ -240,7 +281,7 @@ class FlightAlertWorker(context: Context, params: WorkerParameters) : Worker(con
                 ctx, NOTIF_ID, open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
+            val n = NotificationCompat.Builder(ctx, chId)
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentTitle(title)
                 .setContentText(text)
