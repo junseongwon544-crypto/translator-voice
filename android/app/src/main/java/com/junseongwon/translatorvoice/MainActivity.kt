@@ -3340,6 +3340,50 @@ class MainActivity : Activity() {
             }
         }
 
+        /**
+         * v307 📤 여행 사진 일기 포스트카드 PNG 공유 — data:image/png;base64,… 를 캐시에 저장하고
+         *   FileProvider URI 로 ACTION_SEND(image/png) 공유 시트를 연다.
+         *   반환: "ok" | "noimg" | "failed"
+         */
+        @JavascriptInterface
+        fun shareImage(dataUrl: String?, text: String?): String {
+            val raw = (dataUrl ?: "").trim()
+            if (raw.isEmpty()) return "noimg"
+            val comma = raw.indexOf(',')
+            val b64 = if (raw.startsWith("data:") && comma > 0) raw.substring(comma + 1) else raw
+            if (b64.isEmpty()) return "noimg"
+            val bytes = try { Base64.decode(b64, Base64.DEFAULT) } catch (t: Throwable) { return "noimg" }
+            if (bytes.isEmpty()) return "noimg"
+            val uri = try {
+                val dir = File(cacheDir, "cam")
+                if (!dir.exists()) dir.mkdirs()
+                val shot = File(dir, "share_diary.png")
+                FileOutputStream(shot).use { out -> out.write(bytes) }
+                FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", shot)
+            } catch (t: Throwable) {
+                Log.w(TAG, "v307 공유 이미지 저장 실패: ${t.message}")
+                return "failed"
+            }
+            return try {
+                val flag = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    val tx = (text ?: "").trim()
+                    if (tx.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, tx)
+                    clipData = android.content.ClipData.newRawUri("diary", uri)
+                    addFlags(flag)
+                }
+                ui.post {
+                    try { startActivity(Intent.createChooser(send, "Share")) } catch (t: Throwable) { Log.w(TAG, "v307 공유 시트 실패: ${t.message}") }
+                }
+                "ok"
+            } catch (t: Throwable) {
+                Log.w(TAG, "v307 공유 실패: ${t.message}")
+                "failed"
+            }
+        }
+
         @JavascriptInterface
         fun version(): Int = 4
 

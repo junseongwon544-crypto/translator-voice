@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.106 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.107 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -108,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
-check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
-check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
-check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
-check('appVersion 7개 국어 = 1.0.106 · 1.0.106 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
-      and html.count('1.0.106') == 9, str(html.count('1.0.106')))
+check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
+check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
+check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
+check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
+check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
+      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -279,8 +279,8 @@ check('프롬프트 — 5슬롯(morning·lunch·afternoon·dinner·night) · 점
 check('프롬프트 — 저장된 항공편(v179Tickets)·일자별 숙소(v169MetaGet)·도시(v218PlaceName) 자동 포함 · 추가 요청(Revision request) 포함',
       'v179Tickets()' in func_src(html, 'v229CourseCtxLines') and 'v169MetaGet()' in func_src(html, 'v229CourseCtxLines')
       and 'v218PlaceName()' in func_src(html, 'v229CourseDest') and 'Revision request' in prompt and 'Previous itinerary JSON' in prompt)
-check('생성 호출 — callAiProvider(prompt, null, { maxTokens: 8192 }) · v218GeminiGround(prompt, ownKey, 8192) (v261) · 실패/무료체험 만료 안내',
-      'callAiProvider(prompt, null, { maxTokens: 8192 })' in func_src(html, 'v229CourseGo')
+check("생성 호출 — callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'] }) · v218GeminiGround(prompt, ownKey, 8192) (v261·v307 45초 가드) · 실패/무료체험 만료 안내",
+      "callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'] })" in func_src(html, 'v229CourseGo')
       and 'v218GeminiGround(prompt, ownKey, 8192)' in func_src(html, 'v229CourseGo')
       and 'ai_trial_expired' in func_src(html, 'v229CourseGo') and "c229NoAi" in func_src(html, 'v229CourseGo'))
 check('파서 — 슬롯 정렬(morning→lunch→afternoon→dinner→night) · options 2~3곳 · meal 은 name 없어도 options 로 유효',

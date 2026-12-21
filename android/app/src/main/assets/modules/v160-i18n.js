@@ -152,7 +152,7 @@
     rpStop:{ko:'🔇 멈추기', en:'🔇 Stop', ja:'🔇 停止', zh:'🔇 停止', th:'🔇 หยุด', vi:'🔇 Dừng', es:'🔇 Detener'},
     rpOk:{ko:'🟢 적정', en:'🟢 Fair price', ja:'🟢 適正', zh:'🟢 价格合适', th:'🟢 ราคาเหมาะสม', vi:'🟢 Giá hợp lý', es:'🟢 Precio justo'},
     rpHigh:{ko:'🟡 약간 비쌈', en:'🟡 A bit pricey', ja:'🟡 やや高い', zh:'🟡 略贵', th:'🟡 แพงไปนิด', vi:'🟡 Hơi đắt', es:'🟡 Algo caro'},
-    rpRip:{ko:'🔴 바가지 주의', en:'🔴 Rip-off warning', ja:'🔴 ぼったくり注意', zh:'🔴 小心宰客', th:'🔴 ระวังโดนโก่ง', vi:'🔴 Cảnh báo giá hớ', es:'🔴 Cuidado, abuso'},
+    rpRip:{ko:'🔴 평균보다 많이 비쌈', en:'🔴 Well above average', ja:'🔴 平均よりかなり高い', zh:'🔴 比平均贵很多', th:'🔴 แพงกว่าค่าเฉลี่ยมาก', vi:'🔴 Đắt hơn mức trung bình nhiều', es:'🔴 Bastante por encima de la media'},
     taxiTitle:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシーを呼ぶ', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir un taxi'},
     taxiHintHere:{ko:'📍 지금 있는 나라는 {c} 이에요 · 다른 나라를 누르면 그 나라 앱으로 바뀌어요', en:'📍 You are in {c} · tap another country to switch apps', ja:'📍 今いる国は {c} です · 他の国を押すとその国のアプリに変わります', zh:'📍 你现在在{c} · 点其他国家就会换成那里的应用', th:'📍 ตอนนี้คุณอยู่ที่ {c} · แตะประเทศอื่นเพื่อเปลี่ยนแอป', vi:'📍 Bạn đang ở {c} · chạm nước khác để đổi ứng dụng', es:'📍 Estás en {c} · toca otro país para cambiar de app'},
     taxiHintNoGeo:{ko:'GPS 로 지금 나라를 못 찾았어요 · 아래에서 나라를 골라 주세요', en:'GPS could not find your country · pick one below', ja:'GPS で今の国が見つかりません · 下から国を選んでください', zh:'GPS 没找到所在国家 · 请在下面选择国家', th:'GPS หาประเทศปัจจุบันไม่พบ · เลือกประเทศด้านล่าง', vi:'GPS không tìm ra nước hiện tại · chọn nước bên dưới', es:'El GPS no encontró tu país · elige uno abajo'},
@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.106', en:'June bee Version 1.0.106', ja:'June bee Version 1.0.106', zh:'June bee Version 1.0.106', th:'June bee Version 1.0.106', vi:'June bee Version 1.0.106', es:'June bee Version 1.0.106'},
+    appVersion:{ko:'June bee Version 1.0.107', en:'June bee Version 1.0.107', ja:'June bee Version 1.0.107', zh:'June bee Version 1.0.107', th:'June bee Version 1.0.107', vi:'June bee Version 1.0.107', es:'June bee Version 1.0.107'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -1181,5 +1181,7 @@
     fComm3:{ko:'🌧️ 비 올 때 실내 추천', en:'🌧️ Indoor picks for rainy days', ja:'🌧️ 雨の日の屋内おすすめ', zh:'🌧️ 下雨天室内推荐', th:'🌧️ แนะนำที่เที่ยวในร่มวันฝนตก', vi:'🌧️ Gợi ý chỗ trong nhà khi trời mưa', es:'🌧️ Recomendaciones bajo techo para días de lluvia'},
     fComm4:{ko:'🔒 여권 폰 안 단독 저장', en:'🔒 Passport stored only on your phone', ja:'🔒 パスポートはスマホ内だけに保存', zh:'🔒 护照仅保存在手机内', th:'🔒 เก็บหนังสือเดินทางไว้ในมือถือเท่านั้น', vi:'🔒 Hộ chiếu chỉ lưu trên điện thoại', es:'🔒 Pasaporte guardado solo en tu móvil'},
     fComm5:{ko:'🔄 비서 기본 화면', en:'🔄 Default start screen', ja:'🔄 アシスタントを起動画面に', zh:'🔄 默认启动界面', th:'🔄 หน้าจอเริ่มต้นเป็นผู้ช่วย', vi:'🔄 Màn hình mặc định là trợ lý', es:'🔄 Pantalla de inicio del asistente'}
-  };
+  ,
+    v307RainNow:{ko:'🌧️ 지금 비가 오고 있어요 — 우산 챙기세요', en:'🌧️ It is raining right now — grab an umbrella', ja:'🌧️ 今、雨が降っています — 傘を持って出かけましょう', zh:'🌧️ 正在下雨 — 记得带伞', th:'🌧️ ตอนนี้ฝนกำลังตกอยู่ — อย่าลืมพกร่ม', vi:'🌧️ Trời đang mưa — nhớ mang theo ô', es:'🌧️ Está lloviendo ahora — lleva paraguas'},
+    v307SnowNow:{ko:'❄️ 지금 눈이 오고 있어요 — 따뜻하게 입으세요', en:'❄️ It is snowing right now — dress warmly', ja:'❄️ 今、雪が降っています — 暖かくして出かけましょう', zh:'❄️ 正在下雪 — 请注意保暖', th:'❄️ ตอนนี้หิมะกำลังตกอยู่ — ใส่เสื้อผ้าอบอุ่น', vi:'❄️ Trời đang có tuyết — mặc ấm nhé', es:'❄️ Está nevando ahora — abrígate bien'}};
   /* ==== /v304 ==== */

@@ -85,21 +85,21 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.106 9군데 · v261 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.107 9군데 · v261 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
-check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
-check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
-check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
-check('appVersion 7개 국어 = 1.0.106 · 1.0.106 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
-      and html.count('1.0.106') == 9, str(html.count('1.0.106')))
-check('v260ErrMailSubject 폴백 1.0.106', "'1.0.' + '106'" in html)
+check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
+check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
+check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
+check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
+check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
+      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
+check('v260ErrMailSubject 폴백 1.0.107', "'1.0.' + '107'" in html)
 check('v261 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v260 카드보다 앞)',
       html.count('✨ June bee v261 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v306 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v307 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v263 ') < html.find('✨ June bee v261 ') < html.find('✨ June bee v260 '))
 cards = re.findall(r'✨ June bee v261 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v261 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -125,9 +125,9 @@ i_redo = html.find('function v229CourseRedoDay(', i_go)
 i_conf = html.find('function v229CourseConfirm(', i_redo)
 go_src = html[i_go:i_redo] if i_go >= 0 and i_redo > i_go else ''
 redo_src = html[i_redo:i_conf] if i_redo >= 0 and i_conf > i_redo else ''
-check('v229CourseGo — callAiProvider(prompt, null, { maxTokens: 8192 }) · v218GeminiGround(prompt, ownKey, 8192) · 4096 없음',
-      'callAiProvider(prompt, null, { maxTokens: 8192 })' in go_src
-      and 'v218GeminiGround(prompt, ownKey, 8192)' in go_src and '4096' not in go_src, len(go_src))
+check('v307 v229CourseGo — callAiProvider maxTokens 4096 · models [gemini-2.5-flash] · v300WithTimeout(ground,45000) · 55000ms',
+      "callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'] }), 55000)" in go_src
+      and 'v300WithTimeout(v218GeminiGround(prompt, ownKey, 8192), 45000)' in go_src, len(go_src))
 check('v229CourseRedoDay — callAiProvider(prompt, null, { maxTokens: 8192 }) · v218GeminiGround(prompt, ownKey, 8192) · 4096 없음',
       'callAiProvider(prompt, null, { maxTokens: 8192 })' in redo_src
       and 'v218GeminiGround(prompt, ownKey, 8192)' in redo_src and '4096' not in redo_src, len(redo_src))
@@ -434,8 +434,9 @@ __o.toolNoIntro = toolH.indexOf('여행 스타일과 일정을 고르면') < 0;
 __o.lsTitle = (JSON.parse(localStorage.getItem('jb229_course_v1') || '{}').title) || '';
 JSON.stringify(__o);
 ''')
-check('quickjs: 코스 짜기 → callAiProvider maxTokens 8192 · 프롬프트 간결 지시 · 코스 저장',
-      r1.get('go') is True and (r2.get('cap') or {}).get('opts', {}).get('maxTokens') == 8192
+check('quickjs: 코스 짜기 → callAiProvider maxTokens 4096 · models [gemini-2.5-flash] · 프롬프트 간결 지시 · 코스 저장',
+      r1.get('go') is True and (r2.get('cap') or {}).get('opts', {}).get('maxTokens') == 4096
+      and (r2.get('cap') or {}).get('opts', {}).get('models') == ['gemini-2.5-flash']
       and 'Keep the JSON compact' in ((r2.get('cap') or {}).get('prompt') or '') and r2.get('lsTitle') == '방콕 힐링 여행 2', str(r2.get('cap', {}).get('opts')))
 check('quickjs: 코스 짜기 성공 → 결과 화면 없이 바로 책자(#v256BookOverlay) 열림 · 뒤 입력 화면엔 안내문단·결과·원문 없음',
       r2.get('busy') is False and r2.get('overlayShown') is True and r2.get('bookHasTitle') is True

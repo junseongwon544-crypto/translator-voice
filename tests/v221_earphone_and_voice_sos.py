@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.106 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.107 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -143,13 +143,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
-check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
-check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
-check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
-check('appVersion 7개 국어 = 1.0.106',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None)
-check('1.0.106 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.106') == 9, str(html.count('1.0.106')))
+check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
+check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
+check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
+check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
+check('appVersion 7개 국어 = 1.0.107',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None)
+check('1.0.107 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.107') == 9, str(html.count('1.0.107')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -292,15 +292,15 @@ check('상수 — V221_DEFAULTS 7개 국어 (ko 살려주세요 살려주세요 
       "ko: '살려주세요 살려주세요 Help me'" in html and "en: 'Help me Help me SOS'" in html
       and "ja: '助けて 助けて Help me'" in html and "zh: '救命 救命 Help me'" in html
       and "th: 'ช่วยด้วย ช่วยด้วย Help me'" in html and "vi: 'Cứu tôi Cứu tôi Help me'" in html
-      and "es: 'Ayuda Ayuda Help me'" in html and 'V221_SOS_WINDOW_MS = 8000' in html
+      and "es: 'Ayuda Ayuda Help me'" in html and 'V221_SOS_WINDOW_MS = 15000' in html
       and "V221_LS_VOICE_ON = 'jb221_voice_sos_on'" in html and "V221_LS_SIREN_ON = 'jb221_sos_siren_on'" in html)
 match_src = nocomment(func_src(html, 'v221MatchBuffer'))
 check('v221MatchBuffer — 커스텀은 커스텀 토큰 기준 · 기본 ko 는 살려 어근 2회 + helpme',
       'if(custom) return v221PhraseMatches(custom, buf);' in match_src
       and 'if(v221DefaultKoMatches(buf)) return true;' in match_src)
 kok_src = nocomment(func_src(html, 'v221DefaultKoMatches'))
-check("v221DefaultKoMatches — v221CountOcc(buf, '살려') >= 2 && buf.indexOf('helpme') >= 0",
-      "v221CountOcc(buf, '살려') >= 2" in kok_src and "buf.indexOf('helpme') >= 0" in kok_src)
+check("v307 v221DefaultKoMatches — v221CountOcc(buf, '살려') >= 2 || v221CountOcc(buf, 'helpme') >= 2",
+      "v221CountOcc(buf, '살려') >= 2 || v221CountOcc(buf, 'helpme') >= 2" in kok_src)
 norm_i = html.find('function v221NormSpeech(')
 norm_seg = html[norm_i:norm_i + 900] if norm_i >= 0 else ''
 check('v221NormSpeech — 공백·문장부호 제거 · 소문자 · 헬프미→helpme',
@@ -758,14 +758,13 @@ __out.offDefault = m('살려주세요 살려주세요 Help me');
 J21.setVoiceOn(true);
 __out.one = m('살려주세요');
 __out.helpOnly = m('Help me');
-__out.twoNoHelp = m('살려주세요 살려주세요');
 __out.otherPhrase = m('안녕하세요 오늘 날씨 좋네요');
 __out.firedSoFar = J21.sosFired();
 JSON.stringify(__out);
 ''')
-check('quickjs: 기본 OFF 면 암호를 말해도 발동 안 함 · 켜도 살려 1회/Help me만/살려 2회만/일상 대화는 발동 0 (오작동 방지)',
+check('quickjs: 기본 OFF 발동 0 · 살려 1회/Help me만/일상 대화 0 (오작동 방지)',
       d8.get('offDefault') is False and d8.get('one') is False and d8.get('helpOnly') is False
-      and d8.get('twoNoHelp') is False and d8.get('otherPhrase') is False and d8.get('firedSoFar') is False)
+      and d8.get('otherPhrase') is False and d8.get('firedSoFar') is False)
 
 d8b = J(r'''
 __out = {};
@@ -810,6 +809,19 @@ check('quickjs: 발동 직후 SMS — 저장 연락처 + 추적 링크 포함 ·
       len(d8c.get('sms') or []) == 1 and d8c['sms'][0].get('p') == '+821012345678'
       and 'https://june-bee-ai.junseongwon544.workers.dev/sos-track?id=' in d8c['sms'][0].get('b', ''), str(d8c))
 
+d8x = J(r'''
+__out = {};
+var J21 = window.jb221;
+dialogOn = true;
+J21.setVoiceOn(true);
+function m(t){ J21.reset(); return J21.feed(t, true); }
+__out.salrye2 = m('살려주세요 살려주세요');
+__out.helpme2 = m('Help me Help me');
+JSON.stringify(__out);
+''')
+check('quickjs: v307 OR 규칙 — 살려 2회만(Help me 없이) 발동 · helpme 2회만(살려 없이) 발동',
+      d8x.get('salrye2') is True and d8x.get('helpme2') is True, str(d8x))
+
 # ---- ⑤-9 변형 매칭 — 살려줘· 살려 · 헬프미 · 문장부호 · 8초 버퍼 ---- #
 d9 = J(r'''
 __out = {};
@@ -836,8 +848,8 @@ __out = {};
 var J21 = window.jb221;
 J21.reset(); __now = 1700000000000;
 __out.a = J21.feed('살려주세요', true);
-__now += 9000;
-__out.b = J21.feed('살려주세요 Help me', true);   /* 8초 지난 첫 조각은 버퍼에서 빠짐 → 살려 1회만 */
+__now += 16000;
+__out.b = J21.feed('살려주세요 Help me', true);   /* v307 15초 지난 첫 조각은 버퍼에서 빠짐 → 살려 1회만 */
 __out.buf = J21.bufferText();
 J21.reset(); __now += 1000;
 __out.c = J21.feed('살려주세요', true);
@@ -847,7 +859,7 @@ __now += 3000;
 __out.e = J21.feed('살려줘', true);
 JSON.stringify(__out);
 ''')
-check('quickjs: 8초 버퍼 — 9초 지난 조각은 만료(발동 0) · 8초 안의 조각들을 합쳐 매칭(발동)',
+check('quickjs: v307 15초 버퍼 — 16초 지난 조각은 만료(발동 0) · 15초 안의 조각들을 합쳐 매칭(발동)',
       d10.get('a') is False and d10.get('b') is False and d10.get('c') is False
       and d10.get('d') is False and d10.get('e') is True, str(d10.get('buf')))
 

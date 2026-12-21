@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.106 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.107 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
-check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
-check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
-check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
-check('appVersion 7개 국어 = 1.0.106 · 1.0.106 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
-      and html.count('1.0.106') == 9, str(html.count('1.0.106')))
+check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
+check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
+check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
+check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
+check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
+      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -311,7 +311,7 @@ check('파서 — distKm · returnKm · rating 파싱 (장소·맛집 옵션) ·
       and 'rating:v229RatingText' in func_src(html, 'v229ParseCourseFromJson') and 'saved:!!d.saved' in func_src(html, 'v229ParseCourseFromJson'))
 check('v230CourseGo — 내 Gemini 키 있으면 v218GeminiGround 그라운딩으로 실제 구글 평점 우선 반영',
       'v218GeminiGround' in func_src(html, 'v229CourseGo') and 'v218OwnGeminiKey' in func_src(html, 'v229CourseGo')
-      and 'callAiProvider(prompt, null, { maxTokens: 8192 })' in func_src(html, 'v229CourseGo'))
+      and "callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'] })" in func_src(html, 'v229CourseGo'))
 check('카드 제목 옆 ⭐ 4.x 배지(별점 있을 때만) + ⭐ 구글 리뷰 링크 (v229RatingHtml·v229GoogleReviewUrl·c229ReviewBtn)',
       'function v229RatingHtml(v)' in CO and 'if(!r) return' in func_src(html, 'v229RatingHtml')
       and "class=\"v229rate\">⭐ '" in func_src(html, 'v229RatingHtml') and 'function v229GoogleReviewUrl(' in CO

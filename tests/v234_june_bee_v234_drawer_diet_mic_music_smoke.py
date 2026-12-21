@@ -113,13 +113,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 306', vc is not None and int(vc.group(1)) == 306, vc.group(1) if vc else '')
-check('gradle versionName 1.0.106', vn is not None and vn.group(1) == '1.0.106', vn.group(1) if vn else '')
-check('푸터 1.0.106', '<div class="footver">June bee Version 1.0.106</div>' in html)
-check('여행비서 버전 표기 1.0.106', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.106<', html) is not None)
-check('appVersion 7개 국어 = 1.0.106 · 1.0.106 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.106'[^}]*es:'June bee Version 1\.0\.106'\}", html) is not None
-      and html.count('1.0.106') == 9, str(html.count('1.0.106')))
+check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
+check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
+check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
+check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
+check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
+      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -336,14 +336,15 @@ print('\n[⑦ 🚬 공항 흡연실 — 공항 공식 확인 구역만 (수완�
 # ======================================================================
 air = cut('  var V215_AIRPORTS = [', '\n  ];', html)
 bkk = cut("name:'방콕 수완나품 BKK'", "name:'방콕 돈므앙 DMK'", air)
-check('BKK — 4층 출국장 출입구 1·10 바깥 냉방 흡연실 (2025년 6월 1일 공식 개장)',
-      "fl:'4F', zone:'land', gates:'Door 1 · Door 10'" in bkk and '2025년 6월 1일 공식 개장' in bkk and 'air-conditioned smoking rooms outside Doors 1 and 10 (officially opened 1 June 2025)' in bkk)
-check('BKK — 2층 입국장 출입구 1·10 바깥 냉방 흡연실 + 1층 공항 공식 야외 4곳(경찰서 앞·Magic Food Court·주차빌딩 Zone 2·3)',
-      "fl:'2F', zone:'land', gates:'Door 1 · Door 10'" in bkk and '도착층 2층 출입구 1·10 바깥 냉방 흡연실' in bkk
-      and "fl:'1F', zone:'land'" in bkk and 'Magic Food Court' in bkk and 'Zone 2·3' in bkk)
-check('BKK — 비공식·제보 정보(D구역 버거킹·B구역·SAT-1) 삭제 · 출국심사 후는 공식 발표 없음으로 안내 · 7개 국어',
+check('v307 BKK 정정 — 실내 흡연실 2019-02-03 폐쇄 · 2025-06 냉방 흡연실·2025-06-01 개장 문구 제거 · official 링크',
+      '2019년 2월 3일부터 실내 흡연실 전면 폐쇄' in bkk and '2019' in bkk and '2025년 6월 1일' not in bkk
+      and 'air-conditioned smoking rooms' not in bkk and "fl:'4F'" not in bkk and "fl:'2F'" not in bkk)
+check('v307 BKK — 1층 공항 공식 야외 4곳(경찰서 앞·Magic Food Court·주차빌딩 Zone 2·3)만 · 7개 국어',
+      "fl:'1F', zone:'land'" in bkk and 'Magic Food Court' in bkk and 'Zone 2' in bkk and 'Zone 3' in bkk
+      and '공식 지정 야외 흡연구역 4곳' in bkk)
+check('v307 BKK — 비공식·제보 정보(버거킹·B구역·SAT-1) 없음 · 출국심사 후(면세구역) 흡연실 없음 · official https',
       'Burger King' not in bkk and '버거킹' not in bkk and 'SAT-1' not in bkk and '제보' not in bkk
-      and '출국심사 후(면세구역) 공식 흡연실 없음' in bkk and 'official' in bkk.lower())
+      and '출국심사 후(면세구역) 흡연실 없음' in bkk and "official:'https://suvarnabhumi.airportthai.co.th/service/facility/detail/822'" in bkk)
 dmk = cut("name:'방콕 돈므앙 DMK'", "name:'푸켓 Phuket 국제선'", air)
 check('DMK — 실내·보안검색 후 없음(전면 금연) · 보안검색 전 1F 실외 2곳(T1 주차장 사이 · T2 끝)만 · 불확실한 Door 8/Door 10/게이트 15 문구 제거',
       "zone:'none'" in dmk and '전면 금연' in dmk and '터미널 1과 주차빌딩 사이' in dmk and '터미널 2 끝 주차장 쪽' in dmk

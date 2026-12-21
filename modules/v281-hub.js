@@ -355,7 +355,7 @@
     guideTitle:{ko:'💸 가격 판정 안내', en:'💸 How the verdict works', ja:'💸 価格判定の目安', zh:'💸 价格判断说明', th:'💸 คำอธิบายผลตัดสินราคา', vi:'💸 Cách đọc kết quả giá', es:'💸 Cómo leer el veredicto'},
     guideOk:{ko:'🟢 적정가 — 현지 보통 가격이에요', en:'🟢 Fair price — the normal local price', ja:'🟢 適正価格 — 現地の普通の値段', zh:'🟢 合理价 — 当地正常价格', th:'🟢 ราคาเหมาะสม — ราคาปกติของท้องถิ่น', vi:'🟢 Giá hợp lý — giá bình thường tại địa phương', es:'🟢 Precio justo — el precio normal local'},
     guideHigh:{ko:'🟡 약간 비쌈 — 조금 더 비싸요', en:'🟡 A bit high — a little above the usual', ja:'🟡 やや高い — 相場より少し高い', zh:'🟡 略贵 — 比通常稍贵', th:'🟡 แพงไปหน่อย — สูงกว่าปกติเล็กน้อย', vi:'🟡 Hơi cao — cao hơn giá thường một chút', es:'🟡 Algo caro — un poco por encima de lo habitual'},
-    guideRip:{ko:'🔴 바가지 주의 — 관광객 가격이에요', en:'🔴 Rip-off warning — tourist price', ja:'🔴 ぼったくり注意 — 観光客価格', zh:'🔴 宰客警告 — 游客价', th:'🔴 ระวังโดนโก่ง — ราคาสำหรับนักท่องเที่ยว', vi:'🔴 Cảnh báo giá hớ — giá dành cho khách du lịch', es:'🔴 Cuidado, abuso — precio para turistas'},
+    guideRip:{ko:'🔴 평균보다 많이 비쌈 — 보통 시세보다 꽤 비싸요', en:'🔴 Well above average — quite pricey vs. the usual rate', ja:'🔴 平均よりかなり高い — 相場よりだいぶ高い', zh:'🔴 比平均贵很多 — 明显高于通常价格', th:'🔴 แพงกว่าค่าเฉลี่ยมาก — แพงกว่าปกติอยู่มาก', vi:'🔴 Đắt hơn mức trung bình nhiều — cao hơn giá thường khá nhiều', es:'🔴 Bastante por encima de la media — mucho más caro de lo habitual'},
     exLab:{ko:'👆 눌러서 바로 판정해 보기', en:'👆 Tap to try a verdict right away', ja:'👆 押してすぐ判定してみる', zh:'👆 点一下立即试试判断', th:'👆 แตะเพื่อลองตัดสินทันที', vi:'👆 Nhấn để thử phán giá ngay', es:'👆 Toca para probar un veredicto al instante'},
     ex1:{ko:'망고 120밧', en:'Mango 120 baht', ja:'マンゴー 120バーツ', zh:'芒果 120铢', th:'มะม่วง 120 บาท', vi:'Xoài 120 baht', es:'Mango 120 baht'},
     ex2:{ko:'툭툭 10분 300밧', en:'Tuk-tuk 10 min 300 baht', ja:'トゥクトゥク 10分 300バーツ', zh:'嘟嘟车 10分钟 300铢', th:'ตุ๊กตุ๊ก 10 นาที 300 บาท', vi:'Tuk-tuk 10 phút 300 baht', es:'Tuk-tuk 10 min 300 baht'},
@@ -366,7 +366,7 @@
     sampBody:{ko:'보통 60~100밧 · 흥정하거나 다른 곳을 보세요', en:'Usually 60–100 baht · bargain or try elsewhere', ja:'相場 60〜100バーツ · 交渉するか別の店へ', zh:'通常 60~100铢 · 请讲价或换一家', th:'ปกติ 60–100 บาท · ต่อราคาหรือลองที่อื่น', vi:'Thường 60–100 baht · hãy mặc cả hoặc qua chỗ khác', es:'Habitual 60–100 baht · regatea o prueba otro sitio'},
     okBadge:{ko:'🟢 적정가', en:'🟢 Fair price', ja:'🟢 適正価格', zh:'🟢 合理价', th:'🟢 ราคาเหมาะสม', vi:'🟢 Giá hợp lý', es:'🟢 Precio justo'},
     highBadge:{ko:'🟡 약간 비쌈', en:'🟡 A bit high', ja:'🟡 やや高い', zh:'🟡 略贵', th:'🟡 แพงไปหน่อย', vi:'🟡 Hơi cao', es:'🟡 Algo caro'},
-    ripBadge:{ko:'🔴 바가지 주의', en:'🔴 Rip-off warning', ja:'🔴 ぼったくり注意', zh:'🔴 宰客警告', th:'🔴 ระวังโดนโก่ง', vi:'🔴 Cảnh báo giá hớ', es:'🔴 Cuidado, abuso'},
+    ripBadge:{ko:'🔴 평균보다 많이 비쌈', en:'🔴 Well above average', ja:'🔴 平均よりかなり高い', zh:'🔴 比平均贵很多', th:'🔴 แพงกว่าค่าเฉลี่ยมาก', vi:'🔴 Đắt hơn mức trung bình nhiều', es:'🔴 Bastante por encima de la media'},
     usual:{ko:'보통', en:'Usual', ja:'相場', zh:'通常', th:'ปกติ', vi:'Bình thường', es:'Habitual'}
   };
   function v305Lang(){
@@ -1558,6 +1558,10 @@
   }
   function v306OpenUrl(u){
     u = String(u || ''); if(!u) return false;
+    /* v307: 채팅(chat · chat.html)은 인앱 브라우저 대신 외부 브라우저·앱으로 — 마이크·알림 권한이 살아 있게 */
+    if(/^https?:\/\/june-bee\.pages\.dev\/chat(\.html)?(\?|#|$)/i.test(u)){
+      try{ var A307 = window.AndroidNative; if(A307 && typeof A307.openExternalUrl === 'function'){ if(A307.openExternalUrl(u)) return true; } }catch(e307c){}
+    }
     try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ if(window.jb215.openUrl(u)) return true; } }catch(e0){}
     try{ var A = window.AndroidNative; if(A && typeof A.openInAppBrowser === 'function'){ if(A.openInAppBrowser(u, '')) return true; } }catch(e1){}
     try{ var A2 = window.AndroidNative; if(A2 && typeof A2.openExternalUrl === 'function'){ if(A2.openExternalUrl(u)) return true; } }catch(e2){}
