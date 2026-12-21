@@ -87,9 +87,14 @@
   function pocketSaved(){
     try{ return (typeof localStorage !== 'undefined' && localStorage.getItem('jb239_ear_btmic_v1') === '1'); }catch(e){ return false; }
   }
+  var _inPaintPocket = false, _inPocketWatch = false;
   function v314PaintPocket(){
-    try{ if(typeof window.v256PaintMicMode === 'function') window.v256PaintMicMode(); }catch(e){}
-    try{ if(typeof window.v297PaintEarMode === 'function') window.v297PaintEarMode(); }catch(e2){}
+    if(_inPaintPocket) return;
+    _inPaintPocket = true;
+    try{
+      try{ if(typeof window.v256PaintMicMode === 'function') window.v256PaintMicMode(); }catch(e){}
+      try{ if(typeof window.v297PaintEarMode === 'function') window.v297PaintEarMode(); }catch(e2){}
+    }finally{ _inPaintPocket = false; }
   }
   var origBtMicOn = window.v239BtMicOn;
   var origSetBtMic = window.v239SetBtMic;
@@ -136,14 +141,19 @@
     return true;
   }
   function v314PocketWatch(){
-    var e = earOn(), b = btOn();
-    var raw = pocketSaved();
-    if(raw && !(e && b)){
-      var notify = !!(pocketPrev.ear && e && !b);   // 핸즈프리는 켜져 있는데 BT 가 끊긴 경우 안내
-      v314PocketRevert(notify);
-    }
-    pocketPrev.ear = e; pocketPrev.bt = b;
-    return raw;
+    if(_inPocketWatch) return false;
+    _inPocketWatch = true;
+    try{
+      var e = earOn(), b = btOn();
+      var raw = pocketSaved();
+      if(raw && !(e && b)){
+        var notify = !!(pocketPrev.ear && e && !b);   // 핸즈프리는 켜져 있는데 BT 가 끊긴 경우 안내
+        v314PocketRevert(notify);
+      }
+      pocketPrev.ear = e; pocketPrev.bt = b;
+      return raw;
+    }catch(err){ return false; }
+    finally{ _inPocketWatch = false; }
   }
 
   /* ===================== Q1 🔊 자동모드 TTS 보호 ===================== */
@@ -271,8 +281,11 @@
     catch(e2){ to = (from === 'ko' ? 'en' : 'ko'); }
     return { from:from, to:to, fromName:langNameSafe(from), toName:langNameSafe(to) };
   }
+  var _inDirPaint = false, _origDialogLabel = null;
   /* 자동모드의 모든 방향 표시를 현재 듣는 차례(dirNow)로 맞춘다 */
   function v314AutoDirPaint(){
+    if(_inDirPaint) return false;
+    _inDirPaint = true;
     try{
       if(!isAuto()) return false;
       var d = dirNow();
@@ -292,10 +305,11 @@
       var db = byId('dialogBtn');
       var dbt = db ? String(db.textContent || '') : '';
       if(db && dbt.indexOf(d.fromName) < 0 && dbt.indexOf(d.toName) < 0){
-        try{ if(typeof window.dialogLabel === 'function') window.dialogLabel(); }catch(e1){}
+        try{ if(typeof _origDialogLabel === 'function') _origDialogLabel(); }catch(e1){}
       }
       return true;
     }catch(e){ return false; }
+    finally{ _inDirPaint = false; }
   }
   /* 턴이 넘어가면 지난 턴 글씨를 비우고 새 방향으로 칠한다 (지난 턴 글씨가 새 방향과 엇갈리지 않게) */
   function v314ClearStaleTurn(){
@@ -331,6 +345,7 @@
   function wrapDialogLabel(){
     var od = window.dialogLabel;
     if(typeof od !== 'function') return;
+    _origDialogLabel = od;
     window.dialogLabel = function(){
       var r = od.apply(this, arguments);
       if(isAuto()) v314AutoDirPaint();
@@ -368,7 +383,7 @@
         if(isAuto()) v314AutoDirPaint();
       }, 900);
     }catch(e7){}
-    try{ v314PocketWatch(); v314PaintPocket(); }catch(e8){}
+    try{ setTimeout(function(){ try{ v314PocketWatch(); v314PaintPocket(); }catch(e8a){} }, 1800); }catch(e8){}
   }
   function v314Init(){
     try{ wrapStopProtection(); }catch(e1){}

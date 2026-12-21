@@ -1381,7 +1381,7 @@
       var box = v311El('v291CommBaseBar');
       if(box && typeof MutationObserver === 'function' && !box.__v311obs){
         box.__v311obs = true;
-        var mo = new MutationObserver(function(){ try{ v311HideCommBaseBar(); }catch(e){} });
+        var cmt = 0; var mo = new MutationObserver(function(){ if(cmt) return; cmt = setTimeout(function(){ cmt = 0; try{ mo.disconnect(); }catch(eD){} try{ v311HideCommBaseBar(); }catch(e){} try{ mo.observe(box, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] }); }catch(eO){} }, 120); });
         mo.observe(box, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] });
       }
       var cm = v311El('v276CommModal');
@@ -1409,21 +1409,30 @@
     out.eff = out.pref && out.perm;
     return out;
   }
+  var V311_BUBBLE_PAINTING = false;
   function v311BubblePaint(){
+    if(V311_BUBBLE_PAINTING) return '';
     var b = v311El('floatingBubbleBtn'); if(!b) return '';
     var st = v311BubbleState(); if(!st.avail) return '';
-    var mode = !st.pref ? 'off' : (st.perm ? 'on' : 'perm');
+    V311_BUBBLE_PAINTING = true;
     try{
-      b.classList.remove('v311bubbleNeed');
-      if(mode === 'on') b.classList.add('on'); else b.classList.remove('on');
-      if(mode === 'perm') b.classList.add('v311bubbleNeed');
-    }catch(e){}
-    var txt = mode === 'on' ? v311T('bubbleOn') : (mode === 'perm' ? v311T('bubblePerm') : v311T('bubbleOff'));
-    if(b.textContent !== txt) b.textContent = txt;
-    var desc = v311El('floatingBubbleDesc');
-    if(desc){ var d2 = mode === 'perm' ? v311T('bubbleDescPerm') : v311T('bubbleDesc'); if(desc.textContent !== d2) desc.textContent = d2; }
-    try{ b.setAttribute('data-v311-bubble', mode); b.setAttribute('aria-pressed', mode === 'on' ? 'true' : 'false'); }catch(e2){}
-    return mode;
+      var mode = !st.pref ? 'off' : (st.perm ? 'on' : 'perm');
+      try{
+        var wantOn = (mode === 'on'), wantNeed = (mode === 'perm');
+        if(b.classList.contains('on') !== wantOn) b.classList.toggle('on', wantOn);
+        if(b.classList.contains('v311bubbleNeed') !== wantNeed) b.classList.toggle('v311bubbleNeed', wantNeed);
+      }catch(e){}
+      var txt = mode === 'on' ? v311T('bubbleOn') : (mode === 'perm' ? v311T('bubblePerm') : v311T('bubbleOff'));
+      if(b.textContent !== txt) b.textContent = txt;
+      var desc = v311El('floatingBubbleDesc');
+      if(desc){ var d2 = mode === 'perm' ? v311T('bubbleDescPerm') : v311T('bubbleDesc'); if(desc.textContent !== d2) desc.textContent = d2; }
+      try{
+        if(b.getAttribute('data-v311-bubble') !== mode) b.setAttribute('data-v311-bubble', mode);
+        var ap = mode === 'on' ? 'true' : 'false';
+        if(b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap);
+      }catch(e2){}
+      return mode;
+    }finally{ V311_BUBBLE_PAINTING = false; }
   }
   function v311BubbleToggle(ev){
     if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e0){} }
@@ -1465,7 +1474,16 @@
         b.__v311bobs = true;
         v311BubblePaint();
         if(typeof MutationObserver === 'function'){
-          var mo = new MutationObserver(function(){ try{ v311BubblePaint(); }catch(e){} });
+          var bTmr = 0;
+          var mo = new MutationObserver(function(){
+            if(V311_BUBBLE_PAINTING || bTmr) return;
+            bTmr = setTimeout(function(){
+              bTmr = 0;
+              try{ mo.disconnect(); }catch(eD){}
+              try{ v311BubblePaint(); }catch(e){}
+              try{ mo.observe(b, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class'] }); }catch(eO){}
+            }, 80);
+          });
           mo.observe(b, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class'] });
         }
       }

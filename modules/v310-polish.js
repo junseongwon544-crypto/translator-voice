@@ -1770,7 +1770,7 @@
         b.textContent = v310T('allView');
         m.appendChild(b);
       }
-      if(m.querySelector('.v310AllViewBtn')){ var ab = m.querySelector('.v310AllViewBtn'); ab.textContent = v310T('allView'); }
+      var ab = m.querySelector('.v310AllViewBtn'); if(ab){ var abt = v310T('allView'); if(ab.textContent !== abt) ab.textContent = abt; }
       if(!m.querySelector('.v310VisaHint')){
         var done = false;
         try{
@@ -1808,7 +1808,7 @@
     try{
       var a = v310El('v238PreTripList'), b = v310El('v205PrepSteps');
       if(typeof MutationObserver === 'function'){
-        [a, b].forEach(function(r){ if(!r) return; var mo = new MutationObserver(tick); mo.observe(r, { childList:true, subtree:true }); });
+        [a, b].forEach(function(r){ if(!r) return; var pt = 0; var mo = new MutationObserver(function(){ if(pt) return; pt = setTimeout(function(){ pt = 0; try{ mo.disconnect(); }catch(eD){} tick(); try{ mo.observe(r, { childList:true, subtree:true }); }catch(eO){} }, 120); }); mo.observe(r, { childList:true, subtree:true }); });
       }
     }catch(e3){}
     setInterval(function(){ if(anyPrepVisible()) tick(); }, 1500);
