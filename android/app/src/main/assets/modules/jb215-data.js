@@ -1,3 +1,13 @@
+  /* v300: jb215-data.js 가 별도 모듈로 실행될 때 index.html 안의 V227_SM 이 보이지 않아
+     ReferenceError(V227_SM is not defined @16) 로 모듈 전체가 멈추던 문제 — 모듈 안에 직접 정의한다.
+     인라인 테스트(v290_testlib)에서는 이미 V227_SM 이 있으므로 그대로 둔다. */
+  if(typeof V227_SM === 'undefined'){
+    var V227_SM = {
+    noneAfter:{ko:'출국심사 후(면세구역) 흡연실 없음 — 보안검색 전 실외에서만', en:'No smoking room after immigration (airside) — outdoor areas before security only', ja:'出国審査後（制限エリア）の喫煙所なし — 保安検査前の屋外のみ', zh:'出境审查后（免税区）无吸烟室 — 仅限安检前室外', th:'ไม่มีห้องสูบบุหรี่หลังตรวจคนเข้าเมือง — ใช้ได้เฉพาะพื้นที่กลางแจ้งก่อนด่านตรวจ', vi:'Không có phòng hút thuốc sau xuất cảnh — chỉ khu ngoài trời trước kiểm tra an ninh', es:'Sin sala de fumadores tras inmigración — solo zonas exteriores antes del control'},
+    noneDom:{ko:'국내선은 보안검색 후 흡연실 없음 — 바깥 실외에서만', en:'Domestic: no smoking room after security — outdoor areas outside only', ja:'国内線は保安検査後の喫煙所なし — 屋外のみ', zh:'国内线安检后无吸烟室 — 仅限室外', th:'เที่ยวในประเทศไม่มีห้องสูบบุหรี่หลังด่านตรวจ — ใช้ได้เฉพาะกลางแจ้ง', vi:'Nội địa: không có phòng hút thuốc sau kiểm tra an ninh — chỉ ngoài trời', es:'Nacional: sin sala de fumadores tras el control — solo zonas exteriores'},
+    noOutside:{ko:'터미널 밖 실외 포함 전 구역 금연 — 지정된 바깥 구역만', en:'Smoke-free everywhere including outside — only marked outdoor zones', ja:'ターミナル外も含め全面禁煙 — 指定の屋外エリアのみ', zh:'包括航站楼外均禁烟 — 仅限指定室外区域', th:'ห้ามสูบทุกที่รวมทั้งนอกอาคาร — ใช้ได้เฉพาะพื้นที่กลางแจ้งที่กำหนด', vi:'Cấm khắp nơi kể cả ngoài trời — chỉ khu vực ngoài trời được chỉ định', es:'Libre de humo en todas partes, también fuera — solo zonas exteriores señaladas'}
+  };;
+  }
   var V215_AIRPORTS = [
     { code:'ICN', cc:'KR', flag:'🇰🇷', name:'인천 Incheon T1', q:'Incheon Airport T1 smoking area', spots:[
       { t:'T1', fl:'3F', zone:'air', gates:'9 · 12 · 15 · 40 · 45', note:{ko:'면세구역 3층 게이트 옆 5곳 · 전자담배 라운지는 30번 게이트 옆 (24시간)', en:'5 rooms in the 3F duty-free area beside the gates · e-cigarette lounge beside Gate 30 (24h)', ja:'免税エリア3階の搭乗口横に5か所 · 電子タバコ専用ラウンジは30番ゲート横（24時間）', zh:'免税区3楼登机口旁5处 · 电子烟专用休息室在30号登机口旁（24小时）', th:'ห้องสูบบุหรี่ 5 แห่งในพื้นที่ปลอดภาษีชั้น 3 ข้างเกต · เลานจ์บุหรี่ไฟฟ้าข้างเกต 30 (24 ชม.)', vi:'5 phòng ở khu miễn thuế tầng 3 cạnh cửa ra máy bay · phòng thuốc lá điện tử cạnh cổng 30 (24h)', es:'5 salas en la zona duty-free de la planta 3 junto a las puertas · salón de cigarrillos electrónicos junto a la puerta 30 (24 h)'} },

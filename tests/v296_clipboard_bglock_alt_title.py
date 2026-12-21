@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v296 검사 — June bee v296 (1.0.99) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
+"""v296 검사 — June bee v296 (1.0.100) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
 
   준 실기기 제보(2026-12-21) 3건 + 추가 요청 2건:
   ① API 키 📋 붙여넣기 실패 — 입력칸을 길게 눌러 붙여넣으면 실제 키가 들어감
@@ -23,7 +23,7 @@
   ④ 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭(#v291CommTrTab) 제거 — 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 탭 전환 유지
   ⑤ 비서 모드 ON — 마지막 번역기 화면 오른쪽 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail) 숨김 (html.jbAsstMode CSS + v178AssistOpen 가드)
 
-  · 버전 296 / 1.0.99 · v296 공지 7개 국어 · esprima · assets SHA-256
+  · 버전 296 / 1.0.100 · v296 공지 7개 국어 · esprima · assets SHA-256
   python3 tests/v296_clipboard_bglock_alt_title.py
 """
 import hashlib
@@ -108,17 +108,17 @@ def i18n_row(r238, key):
 
 
 # ======================================================================
-print('[① 버전 296 / 1.0.99 · v296 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 296 / 1.0.100 · v296 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 299 · versionName 1.0.99',
-      vc is not None and int(vc.group(1)) == 299 and vn is not None and vn.group(1) == '1.0.99')
-check('1.0.99 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
-      html.count('1.0.99') == 9 and html.count('1.0.95') == 0
-      and "ver = '1.0.' + '99'" in html
-      and "var V265_VERSION = '1.0.' + '99', V265_VERSION_CODE = 299;" in html
-      and "June bee Version 1.0.99" in html, str(html.count('1.0.99')))
+check('gradle versionCode 300 · versionName 1.0.100',
+      vc is not None and int(vc.group(1)) == 300 and vn is not None and vn.group(1) == '1.0.100')
+check('1.0.100 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
+      html.count('1.0.100') == 9 and html.count('1.0.95') == 0
+      and "ver = '1.0.' + '100'" in html
+      and "var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;" in html
+      and "June bee Version 1.0.100" in html, str(html.count('1.0.100')))
 cards = re.findall(r'✨ June bee v296 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['클립보드', '스크롤', '2안', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -127,7 +127,7 @@ check('v296 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       str(len(cards)) + ' missing=' + str(missing))
 check('v296 카드 7개 국어 유지 (맨 위 v297 카드 아래 · v295·v294·v293 위)',
       all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v296 " in html) for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v299 업데이트" in html
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v294 ') < html.find('✨ June bee v293 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''
@@ -308,11 +308,12 @@ check('v294BgLockApply — 잠글 때 html/body 둘 다 class 토글 · window.s
       and "htmlEl.classList.remove('jbBgLock')" in applyf and "bodyEl.classList.remove('jbBgLock')" in applyf
       and 'v294BgLockWinY' in applyf and 'v294BgLockDocTop' in applyf and 'v294BgLockBodyTop' in applyf
       and 'v294BgLockTop = v294BgLockEl.scrollTop' in applyf)
-check('v294BgLockApply — 풀 때 procard · body/html scrollTop · window.scrollTo 복원 · 최상위 aiModal/메인만일 때는 미적용',
+check('v300 v294BgLockApply — 풀 때 procard · body/html scrollTop · window.scrollTo 복원 · aiModal 숨김과 무관하게 번역기 화면 모달도 잠금',
       'pc.scrollTop = v294BgLockTop' in applyf
       and 'bodyEl.scrollTop = v294BgLockBodyTop' in applyf and 'htmlEl.scrollTop = v294BgLockDocTop' in applyf
       and 'window.scrollTo(0, v294BgLockWinY)' in applyf
-      and "if(!ai || ai.hidden) return false;" in func_src(raw_html, 'v294BgLockNeeded'))
+      and "if(!ai || ai.hidden) return false;" not in func_src(raw_html, 'v294BgLockNeeded')
+      and 'proModal' in func_src(raw_html, 'v294BgLockNeeded'))
 
 bg_code = cut('  /* ---- v294 공통 스크롤 잠금(jbBgLock)', '  /* ---- v294 책자 스크롤', raw_html)
 BG_H = r'''
@@ -373,9 +374,9 @@ check('quickjs: 2안 오버레이 위에서 잠금 → html·body 클래스 모�
       and qb.get('need2') is False and qb.get('unlockHtml2') is False and qb.get('unlockBody2') is False
       and qb.get('restoredPc') == 55 and qb.get('restoredHtml') == 120 and qb.get('restoredBody') == 40
       and qb.get('scrollTo') == [0, 120], str({k: qb.get(k) for k in ['need1', 'need2', 'restoredPc', 'restoredHtml', 'restoredBody', 'scrollTo']}))
-check('quickjs: aiModal 단독 · aiModal 숨김+오버레이 · 메인 번역기만 → jbBgLock 붙지 않음 (정상 스크롤)',
+check('quickjs: v300 aiModal 단독 미적용 · aiModal 숨김+오버레이(번역기 화면 모달)는 잠금 적용 · 메인 번역기만 미적용',
       qb.get('need3') is False and qb.get('onlyAiHtml') is False and qb.get('onlyAiBody') is False
-      and qb.get('need4') is False and qb.get('hiddenAiHtml') is False
+      and qb.get('need4') is True and qb.get('hiddenAiHtml') is True
       and qb.get('need5') is False and qb.get('mainHtml') is False, str({k: qb.get(k) for k in ['need3', 'need4', 'need5']}))
 
 # ======================================================================

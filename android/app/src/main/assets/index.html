@@ -439,6 +439,7 @@ window.addEventListener('unhandledrejection', function(e){
   .promodal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;
     align-items:center;justify-content:center;padding:20px}
   .promodal[hidden]{display:none}
+  #proModal{z-index:1600}
   .procard{width:100%;max-width:380px;background:var(--card);border-radius:20px;padding:20px;
     box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line)}
   .procard h3{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}
@@ -3872,6 +3873,9 @@ window.addEventListener('unhandledrejection', function(e){
   #ripoffCloseBtn,#entryCloseBtn,#stayCloseBtn,#ltCloseBtn,#indoorCloseBtn,#vaultCloseBtn,#vaultAllCloseBtn,#placesCloseBtn,
   #menuFullCloseBtn,#taxiCloseBtn,#sosCloseBtn,#weatherCloseBtn,#tipCloseBtn,#airportCloseBtn{display:none !important}
   #taxiBar,#sosBar,#tipBar,#airportBar,.p168bar{display:none !important}
+  @media (hover:hover) and (pointer:fine){
+    #airportCloseTop,#v171ViewClose{display:inline-block !important}
+  }
   /* ==== v216 ⭐ 미슐랭 가이드 인앱 카드 · 하단 🌤️/🆘 원형 아이콘 크기 통일 ==== */
   .v216miCard{border-color:rgba(217,119,6,.35)}
   .v216miTop{display:flex;align-items:center;gap:6px;margin:0 0 4px}
@@ -7028,7 +7032,7 @@ window.addEventListener('unhandledrejection', function(e){
           <option value="ja">日本語</option>
           <option value="zh">中文</option>
           <option value="vi">Tiếng Việt</option>
-          <option value="ru">Русский</option>
+          <option value="es">Español</option>
         </select>
         <button type="button" class="mapbtn" id="mapToggleBtn" aria-label="지도" title="지도">🗺️</button>
         <button type="button" class="mapbtn" id="themeBtn" aria-label="다크모드" title="다크모드">🌙</button>
@@ -7266,7 +7270,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.99</div>
+    <div class="footver">June bee Version 1.0.100</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -7531,7 +7535,7 @@ window.addEventListener('unhandledrejection', function(e){
           <option value="ja">日本語</option>
           <option value="zh">中文</option>
           <option value="vi">Tiếng Việt</option>
-          <option value="ru">Русский</option>
+          <option value="es">Español</option>
         </select>
       </div>
       <div class="v234setrow">
@@ -8472,7 +8476,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.99</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.100</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -11523,6 +11527,71 @@ window.addEventListener('unhandledrejection', function(e){
     }
     return s;
   }
+  function v300UiLang(){
+    try{ if(typeof v160LangCode === 'function') return v160LangCode((typeof uiLang === 'string') ? uiLang : 'ko'); }catch(e){}
+    return 'ko';
+  }
+  function v300T(k, dflt){
+    var row = V300_T[k];
+    if(!row) return (dflt == null) ? String(k) : dflt;
+    var l = v300UiLang();
+    var v = row[l]; if(v == null || v === '') v = row.ko;
+    return (v == null) ? ((dflt == null) ? String(k) : dflt) : v;
+  }
+  function v300LangHtml(code){
+    var c = String(code == null ? '' : code).toLowerCase();
+    if(c.indexOf('zh') === 0) return 'zh-CN';
+    if(c === 'ko' || c === 'en' || c === 'ja' || c === 'th' || c === 'vi' || c === 'es') return c;
+    return 'en';
+  }
+  function v300PageTitle(code){
+    var k = v300LangHtml(code).slice(0, 2);
+    return V300_PAGE_TITLE[k] || V300_PAGE_TITLE.ko;
+  }
+  function v300ApplyLang(){
+    function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+    function setT(id, k){ var e = el(id); if(!e) return; var x = v300T(k); try{ if(e.textContent !== x) e.textContent = x; }catch(e0){} }
+    function setTip(id, k){ var e = el(id); if(!e) return; var x = v300T(k); try{ e.title = x; }catch(e0){} try{ if(e.setAttribute) e.setAttribute('aria-label', x); }catch(e1){} }
+    setT('bigShowBtn', 'bigShow'); setTip('bigShowBtn', 'bigShowTitle');
+    setT('orderCardBigBtn', 'bigShow'); setTip('orderCardBigBtn', 'bigShowTitle');
+    setT('stopSpeakBtn', 'stop'); setTip('stopSpeakBtn', 'stopTitle');
+    setTip('setBtn', 'setAria');
+    try{ var _tn = el('topNoticeBtn'); if(_tn){ _tn.title = v160T('noticeTitle'); _tn.setAttribute('aria-label', v160T('noticeAria')); } }catch(eTN){}
+    try{ if(typeof paintTurnAuto === 'function') paintTurnAuto(); }catch(eA){}
+    setTip('micLockBtn', 'micLockTitle'); setTip('micLockBtn2', 'micLockTitle');
+    try{
+      var lk1 = el('micLockBtn'), lk2 = el('micLockBtn2');
+      var lockWord = (typeof uiT === 'function') ? (uiT('lock') || '🔒 켜놓기') : '🔒 켜놓기';
+      if(el('micLockLabel')) el('micLockLabel').textContent = (lk1 && lk1.classList && lk1.classList.contains('on')) ? v300T('micLockStop') : lockWord;
+      if(el('micLockLabel2')) el('micLockLabel2').textContent = (lk2 && lk2.classList && lk2.classList.contains('on')) ? v300T('micLockStop') : lockWord;
+      if(lk1 && !el('micLockLabel') && lk1.classList && lk1.classList.contains('on')) lk1.textContent = v300T('micLockStop');
+      if(lk2 && !el('micLockLabel2') && lk2.classList && lk2.classList.contains('on')) lk2.textContent = v300T('micLockStop');
+    }catch(eML){}
+    setT('v269PadItem', 'padHandle'); setTip('v269PadItem', 'padHandleTitle');
+    setT('v269RecItem', 'recHandle'); setTip('v269RecItem', 'recHandleTitle');
+    try{ var padi = el('padHandle'); if(padi){ padi.title = v160T('padHandleTitle'); try{ padi.setAttribute('aria-label', padi.title); }catch(eP1){} } }catch(eP0){}
+    try{ var reci = el('recHandle'); if(reci){ reci.title = v160T('recHandleTitle'); try{ reci.setAttribute('aria-label', reci.title); }catch(eR1){} } }catch(eR0){}
+    setTip('v287MapBtn', 'mapBtn');
+    setTip('v274BarHideBtn', 'barHide'); setTip('v274BarShowBtn', 'barShow');
+    try{ var vk = el('v269CamBtn'); if(vk) vk.setAttribute('aria-label', v273T('v273CamFolder')); }catch(eC0){}
+    try{ var qr = el('v269QuickRow'); if(qr) qr.setAttribute('aria-label', v300T('shortcuts')); }catch(eQ){}
+    try{ if(typeof v273ApplyLang === 'function') v273ApplyLang(); }catch(e27){}
+    try{ if(typeof v269Render === 'function') v269Render(); }catch(eR2){}
+    try{ if(typeof v269PickerPaint === 'function') v269PickerPaint(); }catch(eP2){}
+    try{
+      if(typeof document !== 'undefined'){
+        if(document.documentElement) document.documentElement.lang = v300LangHtml(uiLang);
+        document.title = v300PageTitle(uiLang);
+      }
+    }catch(eD){}
+    return true;
+  }
+  try{
+    if(typeof window !== 'undefined'){
+      window.V300_T = V300_T; window.v300T = v300T; window.v300ApplyLang = v300ApplyLang;
+      window.v300LangHtml = v300LangHtml; window.v300PageTitle = v300PageTitle;
+    }
+  }catch(eW300){}
   /* v295: v160ApplyExtraUi() 가 마지막으로 적용한 화면 언어 — openAiModal 전환 때 같은 언어면 통째로 다시 칠하지 않는다 */
   var _v295ExtraUiLang = '';
   function v160ApplyExtraUi(){
@@ -12017,7 +12086,8 @@ window.addEventListener('unhandledrejection', function(e){
                    'taxiCopyRepaint', 'v163WeatherRepaint', 'v163TipRepaint', 'v163AirportRepaint',
                    'v166FlightRepaint',
                    'aiKeyRowPaint', 'aiSyncAutoStatus', 'photoFullSourceLabel', 'v171ApplyLang', 'v175Paint',
-                   'v176ApplyLang', 'v178ApplyLang', 'v186Lang', 'v205ApplyLang', 'v206ApplyLang', 'v276ApplyLang'];
+                   'v176ApplyLang', 'v178ApplyLang', 'v186Lang', 'v205ApplyLang', 'v206ApplyLang', 'v276ApplyLang',
+                   'jb136ApplyLang', 'v300ApplyLang'];
     for(var i = 0; i < repaint.length; i++){
       try{
         var fn = (typeof window !== 'undefined') ? window[repaint[i]] : null;
@@ -12840,13 +12910,34 @@ window.addEventListener('unhandledrejection', function(e){
       }, GTX_FIRST_WAIT_MS);
     });
   }
+  function v300IsUntranslatable(q){
+    var s = String(q == null ? '' : q).trim();
+    if(!s) return true;
+    var t = s.replace(/[0-9\s.,;:!?'"`~^_+\-*/\\|()[\]{}<>%$#@&=₩฿¥€£₫₱₹₽₺₴₦]+/g, '');
+    t = t.replace(/[\u2000-\u27BF\uFE00-\uFE0F\uD800-\uDFFF]/g, '');
+    return t.length === 0;
+  }
   function gtxTranslate(q, from, to){
-    var text = String(q).replace(/\s*\n+\s*/g, ' ').trim();
+    var raw = String(q == null ? '' : q).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    if(raw.indexOf('\n') >= 0){
+      var lines = raw.split('\n');
+      var tasks = lines.map(function(ln){
+        var t = String(ln == null ? '' : ln).trim();
+        if(!t) return Promise.resolve('');
+        if(v300IsUntranslatable(t)) return Promise.resolve(t);
+        return gtxTranslate(t, from, to);
+      });
+      return Promise.all(tasks).then(function(arr){ return arr.join('\n'); });
+    }
+    var text = raw.trim();
+    if(v300IsUntranslatable(text)) return Promise.resolve(text);
+    if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return Promise.reject(new Error('offline'));
     var qs = '&sl=' + encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(text);
     return gtxRace(gtxEndpoints(qs));
   }
 
   function mmTranslate(q, from, to){
+    if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return Promise.reject(new Error('offline'));
     var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) +
               '&langpair=' + encodeURIComponent(from + '|' + to);
     return fetch(url).then(function(r){ return r.json(); }).then(function(d){
@@ -13246,6 +13337,23 @@ window.addEventListener('unhandledrejection', function(e){
   // allowAi 없는 호출(화면 문구·사용설명서 번역, 영어 덧붙임)은 AI 를 쓰지 않는다.
   function translateQ(q, from, to, allowAi, onUpgrade){
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
+    try{
+      if(typeof v300IsUntranslatable === 'function' && v300IsUntranslatable(q)) return Promise.resolve(String(q == null ? '' : q).trim());
+    }catch(eU300){}
+    try{
+      var _qraw = String(q == null ? '' : q);
+      if(/[\r\n]/.test(_qraw)){
+        var _qls = _qraw.replace(/\r\n?/g, '\n').split('\n'), _qloc = true, _qout = [];
+        for(var _qi = 0; _qi < _qls.length; _qi++){
+          var _qtr = String(_qls[_qi] == null ? '' : _qls[_qi]).trim();
+          if(!_qtr){ _qout.push(''); continue; }
+          if(v300IsUntranslatable(_qtr)){ _qout.push(_qtr); continue; }
+          var _qhit = ''; try{ if(typeof v278PhraseLookup === 'function') _qhit = v278PhraseLookup(_qtr, from, to) || ''; }catch(eQL){}
+          if(_qhit) _qout.push(_qhit); else { _qloc = false; break; }
+        }
+        if(_qloc) return Promise.resolve(_qout.join('\n'));
+      }
+    }catch(eM300){}
     /* v278 🗣️ 여행 필수 구어체 로컬 사전 — 한국어 → en/ja/zh/th/vi/es 즉시 매칭 (0.01초 · 오프라인·ML Kit·온라인 공통 앞단) */
     try{
       if(typeof v278PhraseLookup === 'function'){
@@ -13278,9 +13386,9 @@ window.addEventListener('unhandledrejection', function(e){
     // v250: 기기 번역이 먼저 이기면 onUpgrade(웹 번역) 로 화면 글씨만 나중에 바꿔 준다
     var web = function(){ return raceSlowDevice(webTranslateQ(q, from, to), deviceTranslate, onUpgrade); };
     if(!online){
-      // 오프라인: ML Kit 언어팩 번역 (없으면 구글 번역으로)
-      if(deviceTranslate) return deviceTranslate().catch(function(){ return webTranslateQ(q, from, to); });
-      return webTranslateQ(q, from, to);
+        if(deviceTranslate) return deviceTranslate().catch(function(){ throw new Error('offline'); });
+      try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOff0){}
+      return Promise.reject(new Error('offline'));
     }
     if(allowAi){
       if(aiTranslateReady()){
@@ -13391,7 +13499,9 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof v250PartialFinalDone === 'function') v250PartialFinalDone(); }catch(eP250rc){}
         if(mySeq !== seq) return;
         out.textContent = q; errEl.hidden = false;
-        errEl.textContent = (e && e.message === 'quota')
+        errEl.textContent = (e && e.message === 'offline')
+          ? ((typeof v164OfflineText === 'function') ? v164OfflineText() : '📡 인터넷 연결을 확인해 주세요')
+          : (e && e.message === 'quota')
           ? '오늘 무료 번역량을 다 썼어요. 내일 다시 되거나, 앱 안 번역기를 써 주세요.'
           : '번역을 못 했어요. 인터넷 연결을 확인해 주세요.';
       });
@@ -13424,7 +13534,7 @@ window.addEventListener('unhandledrejection', function(e){
       var a = document.createElement('span'); a.className='rq'; a.textContent = item.q;
       var b = document.createElement('span'); b.className='rt'; b.textContent = item.t;
       var x = document.createElement('button'); x.type='button'; x.className='recentdel';
-      x.textContent = '✕'; x.setAttribute('aria-label', item.q + ' 기록 지우기');
+      x.textContent = '✕'; x.setAttribute('aria-label', item.q + ' ' + ((typeof v300T === 'function') ? v300T('recDel') : '기록 지우기'));
       x.addEventListener('click', function(e){
         e.stopPropagation();
         removeRecent(item.q);
@@ -14721,9 +14831,15 @@ window.addEventListener('unhandledrejection', function(e){
   var V278_NI_EXEMPT_RE = /(?:언니|어머니|할머니|아버지|이모|고모|아니|그니|저니)$/;
   /* v280: 의문사가 있어도 질문이 아닌 표현 — 「얼마 안 남았어요」「뭐든지 다 있어요」「어떻게든 해 볼게요」「몇 가지 물어볼게요」 */
   var V278_QWORD_EXEMPT_RE = /(?:얼마든지|뭐든지|어떻게든|몇\s*가지|얼마\s*안|무슨\s*일이든|누구든지|어디든지|언제든지)/;
+  var V278_STATEMENT_PATTERN_RE = /(?:^|\s)(?:열(?:이|도|은|이\s*좀)?\s*나요|열이나요|뭐(?:\s*좀|\s*뭘)?\s*먹었어(?:요)?|뭘\s*먹었어(?:요)?)(?:$|[\s.])/;
+  function v278IsStatementPattern(text){
+    var t = String(text == null ? '' : text).replace(/[\s?!.,。？！~…]+$/g, '');
+    return V278_STATEMENT_PATTERN_RE.test(t);
+  }
   function v278IsQuestionByText(text){
     var t = String(text == null ? '' : text).replace(/[\s?!.,。？！~…]+$/g, '');
     if(!t) return false;
+    if(v278IsStatementPattern(t)) return false;
     if(V278_Q_END_RE.test(t)) return true;
     /* ~니 / ~냐 (먹었니 · 갈 거냐) — 명사 언니·어머니 등은 제외 */
     if(/(?:니|냐)$/.test(t) && t.length >= 2 && !V278_NI_EXEMPT_RE.test(t)) return true;
@@ -15031,7 +15147,21 @@ window.addEventListener('unhandledrejection', function(e){
     {ko:"수완나품 공항까지 미터기로 가 주세요", en:"Please use the meter to Suvarnabhumi Airport", ja:"スワンナプーム空港までメーターでお願いします", zh:"请打表去素万那普机场", th:"ใช้มิเตอร์ไปสนามบินสุวรรณภูมิ", vi:"Đi bằng đồng hồ tính tiền đến Sân bay Suvarnabhumi", es:"Con taxímetro a Suvarnabhumi, por favor", cat:"dir", alias:["미터기로 가 주세요","수완나품 공항까지 미터기로 가줘요","공항까지 미터기로 가 주세요"]},
     {ko:"카드 써도 돼요?", en:"Can I use a card?", ja:"カードを使ってもいいですか？", zh:"可以用卡吗？", th:"ใช้บัตรได้ไหม", vi:"Tôi dùng thẻ được không?", es:"¿Puedo usar tarjeta?", cat:"pay", alias:["카드 써도 돼여","카드 사용해도 돼요"]},
     {ko:"여기 앉아도 돼요?", en:"May I sit here?", ja:"ここに座ってもいいですか？", zh:"我可以坐这里吗？", th:"ขอนั่งตรงนี้ได้ไหม", vi:"Tôi ngồi đây được không?", es:"¿Puedo sentarme aquí?", cat:"place", alias:["여기 앉아도 돼여","여기 앉아도 되나요"]},
-    {ko:"사진 찍어도 돼요?", en:"May I take a photo?", ja:"写真を撮ってもいいですか？", zh:"可以拍照吗？", th:"ขอถ่ายรูปได้ไหม", vi:"Tôi chụp ảnh được không?", es:"¿Puedo hacer una foto?", cat:"place", alias:["사진 찍어도 돼여","사진 찍어도 되나요"]}
+    {ko:"사진 찍어도 돼요?", en:"May I take a photo?", ja:"写真を撮ってもいいですか？", zh:"可以拍照吗？", th:"ขอถ่ายรูปได้ไหม", vi:"Tôi chụp ảnh được không?", es:"¿Puedo hacer una foto?", cat:"place", alias:["사진 찍어도 돼여","사진 찍어도 되나요"]},
+      {ko:"땅콩은 빼 주세요", en:"Please leave out the peanuts", ja:"ピーナッツは抜いてください", zh:"请不要放花生", th:"กรุณาไม่ใส่ถั่วลิสง", vi:"Xin đừng cho đậu phộng", es:"Sin cacahuetes, por favor", cat:"allergy", alias:["땅콩은 빼주세요","땅콩은 빼 주세여","땅콩은 빼줘요","땅콩은 빼줘","땅콩은 빼고 주세요","땅콩은 빼고 주세여"]},
+    {ko:"고기 빼고 채소만 더 주세요", en:"Please leave out the meat and give me more vegetables only", ja:"肉を抜いて野菜だけもっとください", zh:"不要肉，请只多给我一些蔬菜", th:"กรุณาไม่ใส่เนื้อ ขอผักเพิ่มอย่างเดียวครับ", vi:"Xin đừng cho thịt, chỉ cho thêm rau thôi", es:"Sin carne, por favor; solo más verduras", cat:"food", alias:["고기 빼고 채소만 주세요","고기 빼고 야채만 더 주세요","고기 빼고 채소만 더","고기 빼고 채소만 더 주세여","고기 빼고 채소만 더줘요"]},
+    {ko:"3명 예약", en:"Reservation for 3 people", ja:"3名で予約", zh:"预订3人", th:"จอง 3 คน", vi:"Đặt chỗ cho 3 người", es:"Reserva para 3 personas", cat:"food", alias:["3명 예약해 주세요","3명 예약하고 싶어요","3명 예약 좀 해 주세요","3명 예약해줘요","세 명 예약","3인 예약","3명 예약할게요"]},
+    {ko:"여기서 내려 주세요", en:"Please let me off here.", ja:"ここで降ろしてください", zh:"请让我在这里下车", th:"กรุณาให้ฉันลงที่นี่ครับ", vi:"Làm ơn cho tôi xuống ở đây", es:"Déjeme bajar aquí, por favor", cat:"dir", alias:["여기서 내려 주세여","여기서 내려줘요","여기서 내려줘","여기서 내려 주세요.","여기서 내려주세요","여기서 좀 내려 주세요"]},
+    {ko:"열이 나요", en:"I have a fever.", ja:"熱があります", zh:"我发烧了", th:"ฉันมีไข้ครับ", vi:"Tôi bị sốt.", es:"Tengo fiebre.", cat:"emerg", alias:["열이나요","열이 나요.","열이 나","열이나","열이 좀 나요","열이 있어요"]},
+    {ko:"뭐 좀 먹었어요", en:"I ate something.", ja:"何か食べました", zh:"吃了点东西", th:"ฉันกินอะไรมาแล้วครับ", vi:"Tôi đã ăn gì đó rồi", es:"Comí algo.", cat:"emerg", alias:["뭐 좀 먹었어","뭐 먹었어요","뭐 먹었어","뭘 좀 먹었어요","뭘 먹었어요","뭘 먹었어","뭐 좀 먹었어요.","뭐 먹었어요?"]},
+    {ko:"배탈이 났어요", en:"I have an upset stomach", ja:"お腹を壊しました", zh:"我吃坏肚子了", th:"ฉันท้องเสียครับ", vi:"Tôi bị đau bụng", es:"Tengo malestar estomacal", cat:"emerg", alias:["배탈 났어요","배탈이 났어","배탈 났어","배탈이에요","배탈이 났어요.","배탈 나요"]},
+    {ko:"지갑을 도둑맞았어요", en:"My wallet was stolen", ja:"財布を盗まれました", zh:"我的钱包被偷了", th:"กระเป๋าเงินของฉันถูกขโมยไป", vi:"Ví của tôi bị trộm", es:"Me han robado la cartera", cat:"emerg", alias:["지갑 도둑맞았어요","지갑을 도둑맞았어","지갑 도둑맞았어","지갑을 도둑 맞았어요","소매치기 당했어요"]},
+    {ko:"이거 덜 달게 해 주세요", en:"Less sweet, please", ja:"甘さ控えめにしてください", zh:"请少放糖", th:"ขอหวานน้อยหน่อยครับ", vi:"Làm ơn bớt ngọt", es:"Menos dulce, por favor", cat:"food", alias:["이거 덜 달게 해줘요","이거 덜 달게 해줘","이거 덜 달게 해 주세여","이거 덜 달게 해 주실 수 있어요","이거 덜 달게 해 주실 수 있나요","이거 덜 달게","이거 덜달게 해 주세요"]},
+    {ko:"예약 확인해 주세요", en:"Please check the reservation", ja:"予約を確認してください", zh:"请确认预约", th:"กรุณาตรวจสอบการจองครับ", vi:"Làm ơn kiểm tra đặt phòng", es:"Confirme la reserva, por favor", cat:"hotel", alias:["예약 확인 좀 해 주세요","예약 확인해줘요","예약 확인해 주세여","예약 확인 부탁해요","예약 확인"]},
+    {ko:"짐 좀 맡겨도 돼요?", en:"Can I leave my luggage here?", ja:"荷物を預けてもいいですか？", zh:"可以寄存行李吗？", th:"ฝากกระเป๋าไว้ได้ไหมครับ", vi:"Tôi có thể gửi hành lý không?", es:"¿Puedo dejar el equipaje?", cat:"hotel", alias:["짐 맡겨도 돼요?","짐 좀 맡아도 돼요?","짐 맡길 수 있어요?","짐 좀 맡길 수 있어요?","짐 좀 맡겨도 돼여","짐 맡겨도 돼여"]},
+    {ko:"비자 필요해요?", en:"Do I need a visa?", ja:"ビザは必要ですか？", zh:"需要签证吗？", th:"ต้องใช้วีซ่าหรือไม่", vi:"Có cần visa không?", es:"¿Necesito visado?", cat:"place", alias:["비자 필요해요","비자가 필요해요?","비자 필요 있나요?","비자 있어야 해요?","비자 필요해여","비자 필요하나요?"]},
+    {ko:"피자 한 판 주세요", en:"One whole pizza, please", ja:"ピザを一枚ください", zh:"请给我一个整张披萨", th:"ขอพิซซ่าถาดหนึ่งครับ", vi:"Cho tôi một chiếc pizza", es:"Una pizza entera, por favor", cat:"food", alias:["피자 한판 주세요","피자 한 판","피자 한판","피자 하나 주세요","피자 한 판 주세여"]},
+    {ko:"미터기 켜 주세요", en:"Please turn on the meter", ja:"メーターを回してください", zh:"请打表", th:"ช่วยเปิดมิเตอร์ด้วยครับ", vi:"Làm ơn bật đồng hồ tính tiền", es:"Ponga el taxímetro, por favor", cat:"dir", alias:["미터기 켜줘요","미터기 좀 켜 주세요","미터 켜 주세요","미터기 켜 주세여","미터기 켜줘","택시 미터기 좀 켜 주세요"]},
   ];
 
   var V278_PHRASE_MAP = null, V280_REV_MAP = null;
@@ -16603,15 +16733,15 @@ window.addEventListener('unhandledrejection', function(e){
     var fixed = !!dialogOn && !autoTurn;
     swapBtnEl.classList.toggle('fixed', fixed);
     swapBtnEl.title = dialogOn
-      ? (autoTurn ? '턴 자동교대 켜짐 · 누르면 고정' : '턴 자동교대 꺼짐 · 누르면 자동')
-      : '좌우 언어 바꾸기';
+      ? (autoTurn ? v300T('swapAutoOn') : v300T('swapAutoOff'))
+      : v300T('swapAria');
     swapBtnEl.setAttribute('aria-label', swapBtnEl.title);
   }
   function toggleAutoTurn(){
     autoTurn = !autoTurn;
     try{ localStorage.setItem('autoturn_v1', autoTurn ? '1' : '0'); }catch(e){}
     paintTurnAuto();
-    toast(autoTurn ? '🔁 턴 자동교대 켜짐 · 말이 끝나면 상대 언어로 넘어가요' : '🔁 턴 자동교대 고정 · 지금 언어로 계속 들어요');
+    toast(autoTurn ? v300T('autoTurnOn') : v300T('autoTurnOff'));
   }
   paintTurnAuto();
 
@@ -17367,6 +17497,7 @@ window.addEventListener('unhandledrejection', function(e){
   function applyUiLang(code){
     if(code) uiLang = code;
     try{ localStorage.setItem('ui_lang_v1', uiLang); }catch(e){}
+    try{ if(typeof v300ApplyLang === 'function') v300ApplyLang(); }catch(e300al){}
     if($('uiLangSel')) $('uiLangSel').value = uiLang;
     if(typeof fitLangSelect === 'function'){ try{ fitLangSelect(); }catch(e){} }  // v125: 지금 고른 언어 이름 폭에 맞춘다
     if(!UI_I18N[uiLang]){
@@ -17857,9 +17988,14 @@ window.addEventListener('unhandledrejection', function(e){
     proPlanPaint(proPlanSaved());
     m.hidden = false;
     if(reason === 'pack' && typeof toast === 'function'){
-      toast(jbPlayApp()
-        ? v164T('proPlayEndedToast', '⏰ 무료 체험이 끝났어요')
-        : '⏰ Pro 무료 체험이 끝났어요 · 아래 요금제에서 Pro를 계속 써 보세요');
+      var _pact = (typeof jbProTrialActive === 'function') ? !!jbProTrialActive() : false;
+      if(jbPlayApp()){
+        toast(_pact ? v164T('proPlayTrialToast', '🎁 지금은 오픈 기념 한 달(30일) 무료 체험 중이에요')
+                    : v164T('proPlayEndedToast', '⏰ 무료 체험이 끝났어요'));
+      } else {
+        toast(_pact ? v300T('proTrialToast')
+                    : v164T('proLockedToast', '⏰ Pro 무료 체험이 끝났어요 · 아래 요금제에서 Pro를 계속 써 보세요'));
+      }
     }
     return true;
   }
@@ -18178,9 +18314,22 @@ window.addEventListener('unhandledrejection', function(e){
     var v240TrProLink = $('v240TrProLink'), v240AiProLink = $('v240AiProLink');
     if(v240TrProLink) v240TrProLink.addEventListener('click', function(){ if(proSubOpen('upgrade')) return; if(proModal) proModal.hidden = false; });
     if(v240AiProLink) v240AiProLink.addEventListener('click', function(){ if(proSubOpen('upgrade')) return; if(proModal) proModal.hidden = false; });
-    if(proCloseBtn) proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; });
-    if(proModal) proModal.addEventListener('click', function(e){ if(e.target === proModal) proModal.hidden = true; });
+    if(proCloseBtn) proCloseBtn.addEventListener('click', function(){ proModal.hidden = true; try{ if(typeof v294BgLockSchedule === 'function') v294BgLockSchedule(); }catch(eC300){} });
+    if(proModal) proModal.addEventListener('click', function(e){ if(e.target === proModal){ proModal.hidden = true; try{ if(typeof v294BgLockSchedule === 'function') v294BgLockSchedule(); }catch(eC301){} } });
   }
+  try{
+    document.addEventListener('keydown', function(ev){
+      if(!ev) return;
+      var k = ev.key || '';
+      if(k !== 'Escape' && k !== 'Esc' && ev.keyCode !== 27) return;
+      var pm = document.getElementById('proModal');
+      if(pm && !pm.hidden){ pm.hidden = true; try{ if(typeof v294BgLockSchedule === 'function') v294BgLockSchedule(); }catch(eC302){} }
+    });
+    document.addEventListener('click', function(ev){
+      var pm = document.getElementById('proModal');
+      if(pm && !pm.hidden && ev && ev.target === pm){ pm.hidden = true; try{ if(typeof v294BgLockSchedule === 'function') v294BgLockSchedule(); }catch(eC303){} }
+    });
+  }catch(eProEsc300){}
 
   // ---- 카메라 / 사진 글자 인식 번역 (파파고식) ----
   var camBtn = $('camBtn'), imgBtn = $('imgBtn'),
@@ -20671,6 +20820,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(m === 'no_key') return v164T('aiErrNoKey', 'API 키가 비어 있어요');
     if(m === 'no_ai') return v164T('aiErrNoAi', 'AI 기능을 불러오지 못했어요');
     if(m === 'ai_empty') return v164T('aiErrEmpty', 'AI가 빈 답을 보냈어요');
+    if(m === 'offline') return v164T('netOffline', '📡 인터넷 연결을 확인해 주세요');
     // v127: Cloudflare 는 Meta 라이선스에 한 번 동의해야 그 모델이 답한다 — 버튼을 꺼내 둔다
     if(err.licenseNeeded){
       try{ if($('aiCfLicenseBtn')) $('aiCfLicenseBtn').hidden = false; }catch(e){}
@@ -20860,7 +21010,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '99';
+    if(!ver) ver = '1.0.' + '100';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -21141,6 +21291,10 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v286 ⚡ 라이브 스트리밍 helpers ==== */
 
   function callAiProvider(prompt, imageB64, opts){
+    if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false){
+      try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOffC){}
+      return Promise.reject(new Error('offline'));
+    }
     // opts.maxTokens — 답 길이 상한 (v118 말 고치기는 300, 기본 900)
     var maxTok = (opts && opts.maxTokens) ? opts.maxTokens : 900;
     var prov = getAiProvider();
@@ -25364,15 +25518,20 @@ window.addEventListener('unhandledrejection', function(e){
     return (FX_SYM[c] || (c + ' ')) + num;
   }
   var FX_WORD = {
-    ko: { manual:'수동 환율', rough:'대략', open:'환율 설정' },
-    en: { manual:'manual rate', rough:'approx.', open:'Rate settings' },
-    ja: { manual:'手動レート', rough:'概算', open:'為替設定' },
-    zh: { manual:'手动汇率', rough:'大约', open:'汇率设置' },
-    'zh-TW': { manual:'手動匯率', rough:'大約', open:'匯率設定' },
-    th: { manual:'อัตราที่ตั้งเอง', rough:'ประมาณ', open:'ตั้งค่าอัตรา' },
-    vi: { manual:'tỷ giá tự nhập', rough:'ước tính', open:'Cài đặt tỷ giá' },
-    ru: { manual:'ручной курс', rough:'примерно', open:'Настройки курса' }
+    ko: { manual:'수동 환율', rough:'대략', open:'환율 설정', offline:'오프라인' },
+    en: { manual:'manual rate', rough:'approx.', open:'Rate settings', offline:'offline' },
+    ja: { manual:'手動レート', rough:'概算', open:'為替設定', offline:'オフライン' },
+    zh: { manual:'手动汇率', rough:'大约', open:'汇率设置', offline:'离线' },
+    'zh-TW': { manual:'手動匯率', rough:'大約', open:'匯率設定', offline:'離線' },
+    th: { manual:'อัตราที่ตั้งเอง', rough:'ประมาณ', open:'ตั้งค่าอัตรา', offline:'ออฟไลน์' },
+    vi: { manual:'tỷ giá tự nhập', rough:'ước tính', open:'Cài đặt tỷ giá', offline:'ngoại tuyến' },
+    es: { manual:'tipo de cambio manual', rough:'aprox.', open:'Ajustes de cambio', offline:'sin conexión' },
+    ru: { manual:'ручной курс', rough:'примерно', open:'Настройки курса', offline:'офлайн' }
   };
+  function fxOfflineWord(ui){
+    var w = FX_WORD[ui] || FX_WORD.en;
+    return w.offline || FX_WORD.en.offline || '';
+  }
   function fxWord(ui, key){
     var w = FX_WORD[ui] || FX_WORD.en;
     return w[key] || FX_WORD.en[key] || '';
@@ -25423,7 +25582,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     if(arr.length === 1 && !arr[0].manual){
       var tail = '1 ' + arr[0].cur + ' = ' + fxMoney(arr[0].rate, homeCur, ui);
-      if(o.offline) tail += ' (' + fxWord(ui, 'rough') + ')';
+      if(o.offline) tail += ' (' + fxWord(ui, 'rough') + (o.netOffline ? ' · ' + fxWord(ui, 'offline') : '') + ')';
       parts.push('<span class="fxr">· ' + tail + '</span>');
     }
     return '💱 ' + parts.join(' ');
@@ -25638,7 +25797,7 @@ window.addEventListener('unhandledrejection', function(e){
     FX_COUNTRY_CUR:FX_COUNTRY_CUR,
     FX_UNIT_MAP:FX_UNIT_MAP,
     fxNum:fxNum, fxGroup:fxGroup, fxConvert:fxConvert, fxMoney:fxMoney, fxAmtLabel:fxAmtLabel,
-    fxDetect:fxDetect, fxBadgeHtml:fxBadgeHtml, fxParsePrice:fxParsePrice,
+    fxDetect:fxDetect, fxBadgeHtml:fxBadgeHtml, fxParsePrice:fxParsePrice, fxOfflineWord:fxOfflineWord, FX_WORD:FX_WORD,
     fxPlausible:fxPlausible, fxPriceCtx:fxPriceCtx, fxWord:fxWord, fxApproxMark:fxApproxMark,
     menuParseJson:menuParseJson, menuOrderText:menuOrderText, menuTotal:menuTotal,
     v157BagFlag:v157BagFlag, v157BagText:v157BagText, v157BagClass:v157BagClass,
@@ -25901,7 +26060,20 @@ window.addEventListener('unhandledrejection', function(e){
             menuNote:'Giá hiển thị đúng như trên thực đơn', orderTitle:'📋 Phiếu gọi món', orderMake:'📋 Xem phiếu thật lớn',
             total:'Tổng', optmild:'Ít cay', optcilantro:'Không rau mùi', optice:'Ít đá', opttakeout:'Mang về',
             mcTax:'Thuế', mcTip:'Tip', mcSay:'Hãy nói thế này', mcCur:'Tiền của tôi',
-            aiClear:'✕ Xoá ảnh·thực đơn', aiClearDone:'Đã xoá ảnh và thực đơn' }
+            aiClear:'✕ Xoá ảnh·thực đơn', aiClearDone:'Đã xoá ảnh và thực đơn' },
+      es: { bigLabel:'📺 Pantalla completa', bigEmpty:'Escribe primero lo que quieres traducir', bigHint:'Toca el botón de cerrar para volver a la pantalla anterior',
+            lockLabel:'Fijar', lockStop:'Detener', close:'Cerrar', speak:'🔊 Leer en voz alta', back:'← Volver al menú',
+            rate:'💱 Tipo de cambio · Moneda', home:'Mi moneda', local:'Moneda local', auto:'📍 Automático (GPS · destino)',
+            manualPh:'Tipo de cambio manual', save:'Guardar', official:'Tipo de cambio oficial', manualOn:'Usando el tipo manual',
+            manualBad:'Introduce el tipo de cambio como número', manualSaved:'Convirtiendo con tu tipo de cambio manual', manualOff:'De vuelta al tipo oficial',
+            noRate:'Obteniendo el tipo oficial…', justNow:'ahora mismo', hoursAgo:'h antes', daysAgo:'d antes',
+            menuBtn:'🍽️ Pedir del menú', menuNeedPhoto:'Haz una foto del menú · se lee al instante',
+            menuReading:'🍽️ Leyendo el menú…', menuFail:'No se pudo leer el menú · vuelve a intentarlo con una foto más nítida',
+            menuPick:'Marca primero los platos que quieres pedir', menuHead:'Marca los platos y elige cantidad y opciones',
+            menuNote:'Los precios se muestran tal como aparecen en el menú', orderTitle:'📋 Comanda', orderMake:'📋 Ver la comanda en grande',
+            total:'Total', optmild:'Menos picante', optcilantro:'Sin cilantro', optice:'Menos hielo', opttakeout:'Para llevar',
+            mcTax:'Impuesto', mcTip:'Propina', mcSay:'Di esto', mcCur:'Mi moneda',
+            aiClear:'✕ Borrar foto y menú', aiClearDone:'Foto y menú borrados' }
     };
     function txt(key){
       var pack = T[uiLang] || T.en;
@@ -26211,7 +26383,8 @@ window.addEventListener('unhandledrejection', function(e){
       }catch(e){ dets = []; }
       if(!dets.length){ el.hidden = true; el.textContent = ''; return; }
       var html = '';
-      try{ html = JB136.fxBadgeHtml(dets, { homeCur: home, ui: uiLang, offline: !fxRatesFresh() }); }catch(e){ html = ''; }
+      var _netOff = false; try{ _netOff = (typeof navigator !== 'undefined' && navigator && navigator.onLine === false); }catch(eNO){}
+      try{ html = JB136.fxBadgeHtml(dets, { homeCur: home, ui: uiLang, offline: (!fxRatesFresh() || _netOff), netOffline: _netOff }); }catch(e){ html = ''; }
       if(!html){ el.hidden = true; return; }
       el.innerHTML = html;
       el.hidden = false;
@@ -26279,7 +26452,9 @@ window.addEventListener('unhandledrejection', function(e){
           var conv = JB136.fxConvert(1, local, home, fxRatesNow(), null);
           var c = fxReadRates();
           var s = '1 ' + local + ' = ' + (conv ? JB136.fxMoney(conv.amount, home, uiLang) : '?');
-          note.textContent = s + ' · ' + (c && c.ts ? fxAgo(c.ts) : txt('noRate'));
+          var _offN = '';
+          try{ if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false) _offN = ' · ' + (JB136.fxOfflineWord ? JB136.fxOfflineWord(uiLang) : 'offline'); }catch(eON){}
+          note.textContent = s + ' · ' + (c && c.ts ? fxAgo(c.ts) : txt('noRate')) + _offN;
         }
       }
     }
@@ -26598,6 +26773,7 @@ window.addEventListener('unhandledrejection', function(e){
     fxPaintSettings();
     fxPaintFx();
     fxLoadRates(false);
+    window.jb136ApplyLang = function(){ try{ paintV136Labels(); }catch(e0){} try{ fxPaintSettings(); }catch(e1){} try{ fxPaintFx(); }catch(e2){} return true; };
     setTimeout(function(){ try{ fxDetectGeo(0); }catch(e){} }, 1800);
 
     /* ==== v142 menu fullscreen — tests/menu_fullscreen_v142.py 가 이 블록을 그대로 실행해 검사한다 ====
@@ -32666,6 +32842,13 @@ window.addEventListener('unhandledrejection', function(e){
   if($('airportCloseTop')) jbWireEl($('airportCloseTop'), 'click', v163ApClose);
   if($('airportCloseBtn')) jbWireEl($('airportCloseBtn'), 'click', v163ApClose);
   if($('airportModal')) jbWireEl($('airportModal'), 'click', function(e){ if(e && e.target === $('airportModal')) v163ApClose(); });
+  try{
+    document.addEventListener('keydown', function(ev){
+      if(!ev) return; var k = ev.key || '';
+      if(k !== 'Escape' && k !== 'Esc' && ev.keyCode !== 27) return;
+      var m = $('airportModal'); if(m && !m.hidden) v163ApClose();
+    });
+  }catch(eApEsc300){}
   if($('airportShotInput')) jbWireEl($('airportShotInput'), 'change', function(){
     if(this.files && this.files[0]) v163ApAttach(this.files[0]);
   });
@@ -34099,7 +34282,11 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(eR){}
     var pl = [];
     if(p.name) pl.push(p.name);
-    if(p.no) pl.push('🪪 ' + p.no);
+    if(p.no){
+      var _pno = String(p.no).replace(/\s+/g, '');
+      var _pmask = (_pno.length > 4) ? (_pno.slice(0, 4) + '****') : (_pno.slice(0, Math.min(2, _pno.length)) + '****');
+      pl.push('🪪 ' + _pmask);
+    }
     if(p.birth) pl.push('🎂 ' + p.birth);
     if(p.nat) pl.push('🌐 ' + p.nat);
     if(p.exp) pl.push('⏳ ' + p.exp);
@@ -39285,10 +39472,12 @@ window.addEventListener('unhandledrejection', function(e){
     }
     try{
       document.addEventListener('keydown', function(ev){
-        if(!v171ViewerIsOpen || !ev) return;
+        if(!ev) return;
+        var _vm = null; try{ _vm = v171El('v171Viewer'); }catch(eVM300){}
+        if(!v171ViewerIsOpen && !(_vm && !_vm.hidden)) return;
         if(ev.key === 'ArrowLeft'){ v171ViewerGo(-1); }
         else if(ev.key === 'ArrowRight'){ v171ViewerGo(1); }
-        else if(ev.key === 'Escape'){ v171ViewerClose(); }
+        else if(ev.key === 'Escape' || ev.key === 'Esc' || ev.keyCode === 27){ v171ViewerClose(); }
       });
     }catch(e){}
     // ⛈️ 비 원형 아이콘 — 드래그 · 화면 밖으로 빼기 · 탭하면 시트
@@ -40297,7 +40486,7 @@ window.addEventListener('unhandledrejection', function(e){
     { id:'noticeModal',   close:function(){ try{ noticeClose(); }catch(e){} } },
     { id:'helpModal',     close:function(){} },
     { id:'setModal',      close:function(){ try{ v175CloseSettings(); }catch(e){} } },
-    { id:'proModal',      close:function(){} },
+    { id:'proModal',      close:function(){ var pm = document.getElementById('proModal'); if(pm) pm.hidden = true; } },
     { id:'v228ProModal',  close:function(){ try{ v228ProClose(); }catch(e){} } },
     { id:'packModal',     close:function(){} },
     { id:'aiConnectModal',close:function(){ try{ aiConnectClose(); }catch(e){} } },
@@ -50021,6 +50210,10 @@ try{ v206ApplyLang(); }catch(e206L){}
      · gemini-2.5 모델에는 thinkingConfig:{thinkingBudget:0} — 이 필드를 모르는 모델(400 thinking…)이면 빼고 한 번 더
      · 429·5xx·네트워크 일시 실패는 같은 모델로 0.7초 뒤 1회만 다시 시도 → 다음 모델 → v218AskStructured 가 일반 호출로 폴백 */
   function v218GeminiGround(prompt, key, maxTokens){
+    if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false){
+      try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOffG){}
+      return Promise.reject(new Error('offline'));
+    }
     var models = (typeof GEMINI_MODELS !== 'undefined' && GEMINI_MODELS && GEMINI_MODELS.length) ? GEMINI_MODELS : ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
     var outTok = Math.max(Number(maxTokens) || 0, 4096);
     function attempt(idx, noThink, retried){
@@ -51546,6 +51739,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     return out;
   }
   function v228EarLangName(code){
+    try{ if(typeof langDisplayName === 'function'){ var nm = langDisplayName(code, v215UiLang()); if(nm) return nm; } }catch(e0){}
     try{ if(typeof langInfo === 'function'){ var li = langInfo(code); if(li && li.name) return li.name; } }catch(e){}
     return String(code || '').toUpperCase();
   }
@@ -56877,6 +57071,19 @@ try{ v206ApplyLang(); }catch(e206L){}
     parsed.updatedAt = Date.now();
     parsed.confirmed = false;
   }
+  function v300WithTimeout(p, ms){
+    return new Promise(function(resolve, reject){
+      var done = false, t = setTimeout(function(){
+        if(done) return; done = true;
+        var e = new Error('timeout'); e.timeout = true; e.apiMessage = 'timeout'; e.status = 0;
+        reject(e);
+      }, Math.max(1000, Number(ms) || 90000));
+      try{
+        Promise.resolve(p).then(function(v){ if(done) return; done = true; try{ clearTimeout(t); }catch(e0){} resolve(v); },
+                                function(e){ if(done) return; done = true; try{ clearTimeout(t); }catch(e1){} reject(e); });
+      }catch(e2){ if(!done){ done = true; try{ clearTimeout(t); }catch(e3){} reject(e2); } }
+    });
+  }
   function v229CourseGo(revise){
     if(v229CourseBusy) return false;
     var inp = v215El('v229CourseIn');
@@ -56898,6 +57105,12 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(!text){ v215Toast(v215T('c229NeedText')); return false; }
     }
     if(typeof callAiProvider !== 'function'){ v229CourseErr = 'c229Fail'; v229CoursePaint(true); return false; }
+    if(typeof navigator !== 'undefined' && navigator && navigator.onLine === false){
+      v229CourseErr = 'c229Offline';
+      try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOffCourse){}
+      try{ v229CoursePaint(true); }catch(ePaintOff){}
+      return false;
+    }
     v229CourseBusy = true; v229CourseErr = ''; v229CourseRaw = '';
     v229CourseSeq++;
     var mySeq = v229CourseSeq;
@@ -56940,11 +57153,16 @@ try{ v206ApplyLang(); }catch(e206L){}
     function failFromErr(err){
       var msg = String((err && (err.message || err)) || '');
       if(msg.indexOf('ai_trial_expired') >= 0 || msg.indexOf('no_key') >= 0) done(null, '', 'c229NoAi');
+      else if(err && (err.timeout || msg === 'timeout')) done(null, '', 'c229Timeout');
+      else if(msg === 'offline' || /failed to fetch|load failed|networkerror|network request failed/i.test(msg)){
+        try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOF2){}
+        done(null, '', 'c229Offline');
+      }
       else done(null, '', 'c229Fail');
     }
     function plainCall(){
       try{
-        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192 })).then(function(ans){
+        Promise.resolve(v300WithTimeout(callAiProvider(prompt, null, { maxTokens: 8192 }), 90000)).then(function(ans){
           var parsed = v229ParseCourse(ans);
           done(parsed, parsed ? '' : String(ans == null ? '' : ans).slice(0, 4000), '');
         }, failFromErr);
@@ -58528,9 +58746,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   var v294BgLockWinY = null, v294BgLockDocTop = null, v294BgLockBodyTop = null;
   function v294BgLockNeeded(){
     if(typeof document === 'undefined') return false;
-    var ai = null; try{ ai = document.getElementById('aiModal'); }catch(e0){}
-    if(!ai || ai.hidden) return false;
-    var ids = ['v265First','v271AsstManual','v271TrManual','v265BgModal','v265CallModal','v265DiaryModal','v234DrawerModal','v245Sheet','v269Picker',
+    var ids = ['proModal','v228ProModal','packModal','v265First','v271AsstManual','v271TrManual','v265BgModal','v265CallModal','v265DiaryModal','v234DrawerModal','v245Sheet','v269Picker',
       'v256BookOverlay','v261DetailOverlay','v261SavedOverlay','v256EditSheet','v294AltOverlay','v294AffSheet','v294Lightbox','v215Tool','v223YtModal',
       'v221EarSheet','v238PreTripModal','v285FoodModal','v288CourseShareModal','v276CommModal'];
     for(var i = 0; i < ids.length; i++){
@@ -59502,7 +59718,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '99', V265_VERSION_CODE = 299;
+  var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -61186,7 +61402,12 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v269Esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function v269Item(id){ for(var i = 0; i < V269_ITEMS.length; i++){ if(V269_ITEMS[i].id === id) return V269_ITEMS[i]; } return null; }
   function v269T(k, d){ try{ var t = v215T(k); if(t && t !== k) return t; }catch(e){} return d || k; }
-  function v269Lab(it){ try{ var t = v234T(it.k); if(t && t !== it.k) return t; }catch(e){} return it.id; }
+  function v269Lab(it){
+    try{ if(typeof v160T === 'function'){ var a = v160T(it.k, ''); if(a && a !== it.k) return a; } }catch(e0){}
+    try{ var t = v215T(it.k, null, ''); if(t && t !== it.k) return t; }catch(e){}
+    try{ if(typeof window.v234T === 'function'){ var x = window.v234T(it.k); if(x && x !== it.k) return x; } }catch(e1){}
+    return it.id;
+  }
   function v269Load(){
     try{
       var raw = localStorage.getItem(V269_KEY);
@@ -61371,6 +61592,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v273AlbumItemTr:{ko:'🖼️ 앨범 번역', en:'🖼️ Photo Translate', ja:'🖼️ 写真翻訳', zh:'🖼️ 相册翻译', th:'🖼️ แปลรูป', vi:'🖼️ Dịch ảnh', es:'🖼️ Traducir foto'}
   };
   (function(){ for(var k in V273_T){ if(Object.prototype.hasOwnProperty.call(V273_T, k) && V215_I18N && !V215_I18N[k]) V215_I18N[k] = V273_T[k]; } })();
+  try{ if(typeof V215_I18N !== 'undefined' && V215_I18N && !V215_I18N.q_airport) V215_I18N.q_airport = {ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'}; }catch(eQAir300){}
   function v273T(k, d){ try{ var t = v215T(k); if(t && t !== k) return t; }catch(e){} return d || k; }
   function v273Pad2(n){ return (n < 10 ? '0' : '') + n; }
   function v273DayStr(now){ var d = new Date(now); return d.getFullYear() + '-' + v273Pad2(d.getMonth() + 1) + '-' + v273Pad2(d.getDate()); }

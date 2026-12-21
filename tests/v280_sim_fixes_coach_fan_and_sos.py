@@ -116,22 +116,22 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 282 / 1.0.99 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 282 / 1.0.100 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 299 · versionName 1.0.99',
-      vc is not None and int(vc.group(1)) == 299 and vn is not None and vn.group(1) == '1.0.99',
+check('gradle versionCode 300 · versionName 1.0.100',
+      vc is not None and int(vc.group(1)) == 300 and vn is not None and vn.group(1) == '1.0.100',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.99 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.99') == 9 and html.count('1.0.80') == 0
-      and "ver = '1.0.' + '99'" in html and "var V265_VERSION = '1.0.' + '99', V265_VERSION_CODE = 299;" in html,
-      str(html.count('1.0.99')))
+check('1.0.100 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.100') == 9 and html.count('1.0.80') == 0
+      and "ver = '1.0.' + '100'" in html and "var V265_VERSION = '1.0.' + '100', V265_VERSION_CODE = 300;" in html,
+      str(html.count('1.0.100')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비서 모드·맛집 후기·[취소]/[확인]·설명서 방향 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['비서 모드', '무료', 'ON/OFF', '맛집 후기', 'GPS', '800px', '[취소]', '[확인]', '오른쪽→왼쪽']), str(len(cards)))
 check('v284 공지가 각 언어 맨 위 · 그 아래 v281·v280·v279 카드 그대로 7개 국어 · 순서 v282 < v281 < v280 < v279',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v299 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v300 " % lg) in html for lg in LANGS)
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v281 ') == 7 and html.count('✨ June bee v280 업데이트') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v281 ') < html.find('✨ June bee v280 업데이트') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트'))
@@ -223,8 +223,8 @@ try:
 except Exception as exc:  # noqa: BLE001
     q1 = {}
     print('  quickjs(v280 phrasebook) 오류:', str(exc)[:400])
-check('사전 161문장 (152 → 161) · 모든 문장 6개 언어 존재 · 비한국어 한글 0 · 키 중복/정규화 충돌 0 · 태국어 / 0건',
-      q1.get('cnt') == 161 and q1.get('badLang') == 0 and q1.get('badKey') == 0 and q1.get('hangul') == 0 and q1.get('thSlash') == 0,
+check('사전 175문장 (152 → 161 → 175) · 모든 문장 6개 언어 존재 · 비한국어 한글 0 · 키 중복/정규화 충돌 0 · 태국어 / 0건',
+      q1.get('cnt') == 175 and q1.get('badLang') == 0 and q1.get('badKey') == 0 and q1.get('hangul') == 0 and q1.get('thSlash') == 0,
       str({k: q1.get(k) for k in ['cnt', 'badLang', 'badKey', 'hangul', 'thSlash']}))
 check('많이 맵지 않아요? — 부정 의문문 교정 (en Isn\'t it very spicy? · ja 辛すぎませんか？ · es ¿No es muy picante?)',
       q1.get('m1') == "Isn't it very spicy?" and q1.get('m2') == '辛すぎませんか？' and q1.get('m3') == '¿No es muy picante?',

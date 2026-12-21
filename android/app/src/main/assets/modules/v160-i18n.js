@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.99', en:'June bee Version 1.0.99', ja:'June bee Version 1.0.99', zh:'June bee Version 1.0.99', th:'June bee Version 1.0.99', vi:'June bee Version 1.0.99', es:'June bee Version 1.0.99'},
+    appVersion:{ko:'June bee Version 1.0.100', en:'June bee Version 1.0.100', ja:'June bee Version 1.0.100', zh:'June bee Version 1.0.100', th:'June bee Version 1.0.100', vi:'June bee Version 1.0.100', es:'June bee Version 1.0.100'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -1092,3 +1092,35 @@
 
   };
   var V160_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
+
+  /* v300: 공용 웹·i18n 보강용 7개 국어 사전 (index.html 용량 절약을 위해 모듈로 이동) */
+  var V300_T = {
+    bigShow:{ko:'📺 전체화면', en:'📺 Full screen', ja:'📺 全画面', zh:'📺 全屏', th:'📺 เต็มจอ', vi:'📺 Toàn màn hình', es:'📺 Pantalla completa'},
+    bigShowTitle:{ko:'번역문을 전체화면으로 크게 보여 주기', en:'Show the translation full screen in large text', ja:'翻訳文を全画面で大きく表示', zh:'全屏大字显示译文', th:'แสดงคำแปลเต็มจอตัวใหญ่', vi:'Hiện bản dịch toàn màn hình cỡ lớn', es:'Mostrar la traducción a pantalla completa en grande'},
+    stop:{ko:'⏹️ 정지', en:'⏹️ Stop', ja:'⏹️ 停止', zh:'⏹️ 停止', th:'⏹️ หยุด', vi:'⏹️ Dừng', es:'⏹️ Detener'},
+    stopTitle:{ko:'읽기를 멈추고 화면을 리셋', en:'Stop reading and reset the screen', ja:'読み上げを止めて画面をリセット', zh:'停止朗读并重置画面', th:'หยุดอ่านและรีเซ็ตหน้าจอ', vi:'Dừng đọc và đặt lại màn hình', es:'Detener la lectura y restablecer la pantalla'},
+    setAria:{ko:'설정', en:'Settings', ja:'設定', zh:'设置', th:'ตั้งค่า', vi:'Cài đặt', es:'Ajustes'},
+    swapAria:{ko:'좌우 언어 바꾸기', en:'Swap languages', ja:'左右の言語を入れ替え', zh:'切换左右语言', th:'สลับภาษาซ้ายขวา', vi:'Đổi ngôn ngữ hai bên', es:'Cambiar idiomas'},
+    swapAutoOn:{ko:'턴 자동교대 켜짐 · 누르면 고정', en:'Auto turn-taking is on · tap to fix', ja:'ターン自動切替オン · タップで固定', zh:'自动轮换开启 · 点击固定', th:'สลับเทิร์นอัตโนมัติเปิดอยู่ · แตะเพื่อตรึง', vi:'Tự động đổi lượt đang bật · nhấn để cố định', es:'Cambio automático activado · toca para fijar'},
+    swapAutoOff:{ko:'턴 자동교대 꺼짐 · 누르면 자동', en:'Auto turn-taking is off · tap for auto', ja:'ターン自動切替オフ · タップで自動', zh:'自动轮换关闭 · 点击开启自动', th:'สลับเทิร์นอัตโนมัติปิดอยู่ · แตะเพื่ออัตโนมัติ', vi:'Tự động đổi lượt đang tắt · nhấn để tự động', es:'Cambio automático desactivado · toca para automático'},
+    micLockTitle:{ko:'한 번 누르면 계속 켜져 있어요', en:'Tap once to keep listening', ja:'一度押すと聞き取りを継続します', zh:'点一次就会一直保持开启', th:'แตะครั้งเดียวเพื่อเปิดค้างไว้', vi:'Nhấn một lần để giữ bật liên tục', es:'Toca una vez para mantenerlo encendido'},
+    micLockStop:{ko:'⏹ 멈추기', en:'⏹ Stop', ja:'⏹ 停止', zh:'⏹ 停止', th:'⏹ หยุด', vi:'⏹ Dừng', es:'⏹ Detener'},
+    recDel:{ko:'기록 지우기', en:'Delete history', ja:'履歴を削除', zh:'删除记录', th:'ลบประวัติ', vi:'Xóa lịch sử', es:'Borrar historial'},
+    mapBtn:{ko:'🗺️ 지도', en:'🗺️ Map', ja:'🗺️ 地図', zh:'🗺️ 地图', th:'🗺️ แผนที่', vi:'🗺️ Bản đồ', es:'🗺️ Mapa'},
+    barHide:{ko:'하단 바 숨기기', en:'Hide bottom bar', ja:'下部バーを隠す', zh:'隐藏底栏', th:'ซ่อนแถบล่าง', vi:'Ẩn thanh dưới', es:'Ocultar barra inferior'},
+    barShow:{ko:'하단 바 펼치기', en:'Show bottom bar', ja:'下部バーを表示', zh:'展开底栏', th:'แสดงแถบล่าง', vi:'Hiện thanh dưới', es:'Mostrar barra inferior'},
+    shortcuts:{ko:'바로가기', en:'Shortcuts', ja:'ショートカット', zh:'快捷方式', th:'ทางลัด', vi:'Lối tắt', es:'Accesos directos'},
+    proTrialToast:{ko:'🎁 지금은 30일 무료 체험 중이에요 · 아래에서 요금제와 혜택을 볼 수 있어요', en:'🎁 Your 30-day free trial is active · see plans and benefits below', ja:'🎁 今は30日無料体験中です · 下で料金プランと特典を確認できます', zh:'🎁 现在处于30天免费试用中 · 可在下方查看方案和权益', th:'🎁 ตอนนี้ทดลองใช้ฟรี 30 วันอยู่ · ดูแพ็กเกจและสิทธิประโยชน์ด้านล่างได้เลย', vi:'🎁 Bạn đang dùng thử miễn phí 30 ngày · xem gói và quyền lợi bên dưới', es:'🎁 Estás en la prueba gratuita de 30 días · mira los planes y beneficios abajo'},
+    qAirport:{ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'},
+    autoTurnOn:{ko:'🔁 턴 자동교대 켜짐 · 말이 끝나면 상대 언어로 넘어가요', en:'🔁 Auto turn-taking on · switches to the other language when you finish speaking', ja:'🔁 ターン自動切替オン · 話し終えると相手の言語に切り替わります', zh:'🔁 自动轮换开启 · 说完会自动切换到对方语言', th:'🔁 สลับเทิร์นอัตโนมัติเปิดอยู่ · พูดจบแล้วจะสลับไปภาษาอีกฝ่าย', vi:'🔁 Tự động đổi lượt đang bật · nói xong sẽ chuyển sang ngôn ngữ kia', es:'🔁 Cambio automático activado · al terminar de hablar pasa al otro idioma'},
+    autoTurnOff:{ko:'🔁 턴 자동교대 고정 · 지금 언어로 계속 들어요', en:'🔁 Auto turn-taking fixed · keeps listening in the current language', ja:'🔁 ターン自動切替を固定 · 今の言語のまま聞き続けます', zh:'🔁 自动轮换已固定 · 继续听当前语言', th:'🔁 ตรึงการสลับเทิร์นอัตโนมัติ · ฟังภาษาปัจจุบันต่อ', vi:'🔁 Cố định đổi lượt tự động · tiếp tục nghe ngôn ngữ hiện tại', es:'🔁 Cambio automático fijado · sigue escuchando en el idioma actual'}
+  };
+  var V300_PAGE_TITLE = {
+    ko:'June bee 🐝 준비된 해외여행 · 말하면 바로 번역',
+    en:'June bee 🐝 Travel translator · speak to translate',
+    ja:'June bee 🐝 海外旅行の翻訳 · 話せばすぐ翻訳',
+    zh:'June bee 🐝 出境旅行翻译 · 开口即译',
+    th:'June bee 🐝 แปลภาษาเที่ยวต่างประเทศ · พูดแล้วแปลทันที',
+    vi:'June bee 🐝 Dịch cho chuyến du lịch · nói là dịch ngay',
+    es:'June bee 🐝 Traductor de viaje · habla y traduce'
+  };
