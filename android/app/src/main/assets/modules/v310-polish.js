@@ -471,6 +471,9 @@
   /* ===================== A3 번역기 위·아래 칸 1:1 높이 ===================== */
   function v310EqualPanes(){
     try{
+      /* v313 ⚡ 숨은 화면/비서(전체화면)가 덮고 있을 때는 레이아웃 실측(getBoundingClientRect) skip */
+      if(typeof v313Hidden === 'function' && v313Hidden('v310EqualPanes')) return false;
+      var ai0 = v310El('aiModal'); if(ai0 && !ai0.hidden) return false;
       var panel = document.querySelector ? document.querySelector('.panel') : null;
       var bubble = v310El('outBubble');
       if(!panel || !bubble) return false;
@@ -755,12 +758,13 @@
     }, true);
     /* 모임 창이 그려질 때마다 도시 잠금 배지·도시 필터Dom 적용 */
     var iv2 = setInterval(function(){
+      if(typeof v313Hidden === 'function' && v313Hidden('v310MeetPoll')) return;
       var m = v310El('v306MeetModal');
       if(m && !m.hidden){ v310MeetDecorate(); v310MeetFilterDom(); }
     }, 1500);
     try{ window.addEventListener('beforeunload', function(){ try{ clearInterval(iv2); }catch(e){} }); }catch(e4){}
     /* ?sos=1 같은 다른 기능과 렬이 선 것처럼, 유효 입장권이 24시간 지나면 자동 삭제 */
-    var iv3 = setInterval(function(){ try{ var o = JSON.parse(localStorage.getItem(V310_MEET_TICKET) || 'null'); if(o && Number(o.exp) <= Date.now()) localStorage.removeItem(V310_MEET_TICKET); }catch(e){} }, 60000);
+    var iv3 = setInterval(function(){ try{ if(typeof v313Hidden === 'function' && v313Hidden('v310TicketPoll')) return; var o = JSON.parse(localStorage.getItem(V310_MEET_TICKET) || 'null'); if(o && Number(o.exp) <= Date.now()) localStorage.removeItem(V310_MEET_TICKET); }catch(e){} }, 60000);
     try{ window.addEventListener('beforeunload', function(){ try{ clearInterval(iv3); }catch(e){} }); }catch(e5){}
   }
   /* 창을 닫으면 창 안에 있던 유효 입장권은 그대로 남는다 (24시간) */
@@ -811,18 +815,31 @@
   function v310StartCommunitySync(){
     try{
       v310PatchCommunityI18n();
+      /* v313 ⚡ 커뮤니티 모달 안 변경만 100ms 한 번으로 합치고, 모달이 닫혀 있으면 건너뛴다 */
+      var commTmr = 0;
+      function commSoon(){
+        if(typeof v313Hidden === 'function' && v313Hidden('v310CommObs')) return;
+        if(commTmr) clearTimeout(commTmr);
+        commTmr = setTimeout(function(){ commTmr = 0; try{ v310SyncCommBar(); }catch(e0){} }, 100);
+      }
       var box = v310El('v291CommBaseBar');
       if(box && typeof MutationObserver === 'function'){
-        var mo = new MutationObserver(function(){ v310SyncCommBar(); });
+        var mo = new MutationObserver(commSoon);
         mo.observe(box, { childList:true, subtree:true });
       }
       var cm = v310El('v276CommModal');
       if(cm && typeof MutationObserver === 'function'){
-        var mo2 = new MutationObserver(function(){ v310SyncCommBar(); });
+        var mo2 = new MutationObserver(commSoon);
         mo2.observe(cm, { attributes:true, subtree:true, attributeFilter:['hidden'], childList:true });
       }
       v310SyncCommBar();
-      setInterval(function(){ v310PatchCommunityI18n(); v310SyncCommBar(); }, 1600);
+      setInterval(function(){
+        try{
+          if(typeof v313Hidden === 'function' && v313Hidden('v310CommPoll')) return;
+          var cm1 = v310El('v276CommModal'); if(!cm1 || cm1.hidden) return;
+          v310PatchCommunityI18n(); v310SyncCommBar();
+        }catch(e0){}
+      }, 1600);
     }catch(e){}
   }
 
@@ -1341,6 +1358,8 @@
   var v310DirSig = '';
   function v310DirectionTick(){
     try{
+      if(typeof v313Hidden === 'function' && v313Hidden('v310DirectionTick')) return false;
+      var ai0 = v310El('aiModal'); if(ai0 && !ai0.hidden) return false;
       var inp = v310El('input'), out = v310El('out'), tag = v310El('detectTag'), ol = v310El('outLang');
       if(!inp || !out || !tag) return false;
       var inTx = String(inp.value || '').trim(), outTx = String(out.textContent || '').trim();
@@ -1367,11 +1386,16 @@
     }catch(e){ return false; }
   }
   function v310StartDirectionFix(){
-    try{ setInterval(v310DirectionTick, 350); }catch(e){}
+    try{ setInterval(v310DirectionTick, 700); }catch(e){}
     try{
       var out = v310El('out');
       if(out && typeof MutationObserver === 'function'){
-        var mo = new MutationObserver(function(){ v310DirectionTick(); });
+        /* v313 ⚡ 번역문 스트리밍 변경마다 즉시 실행하지 않고 120ms 한 번으로 합친다 */
+        var dirTmr = 0;
+        var mo = new MutationObserver(function(){
+          if(dirTmr) return;
+          dirTmr = setTimeout(function(){ dirTmr = 0; try{ v310DirectionTick(); }catch(e0){} }, 120);
+        });
         mo.observe(out, { childList:true, characterData:true, subtree:true });
       }
     }catch(e2){}
@@ -1441,7 +1465,14 @@
   }
   function v310StartIdExtract(){
     v310IdEnsure();
-    setInterval(function(){ try{ v310IdEnsure(); }catch(e){} }, 1800);
+    setInterval(function(){
+      try{
+        /* v313 ⚡ 여권·신분증 보관함(#vaultModal)이 열려 있을 때만 DOM 보정 · 숨은 화면 skip */
+        if(typeof v313Hidden === 'function' && v313Hidden('v310IdEnsure')) return;
+        var vm = v310El('vaultModal'); if(!vm || vm.hidden) return;
+        v310IdEnsure();
+      }catch(e){}
+    }, 1800);
   }
 
   /* ===================== B5/B6/B12 서류 업로드 검증 · 입국 QR 크롭 제거 · 비자 서류 ===================== */
@@ -1627,6 +1658,7 @@
   function v310StartVisaUpload(){
     setInterval(function(){
       try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v310VisaPoll')) return;
         var tool = v310El('v215Tool'); if(!tool || tool.hidden) return;
         var cur = ''; try{ cur = window.jb215 && jb215.toolCur ? String(jb215.toolCur() || '') : ''; }catch(e0){}
         if(cur !== 'visa') return;
@@ -1660,17 +1692,22 @@
       }
     }catch(e4){}
     /* 비자 서류를 올리면(직접 등록) 확인 완료로 처리 — 단, 자동 처리 금지이므로 사용자가 올릴 때만 */
+    var v310VisaWrapTmr = 0;
     function wrapLater(){
+      var didWrap = false;
       try{
         var handle = window.v305VisaHandle;
-        if(typeof handle === 'function' && !handle.__v310visa){
-          var wh = function(){
-            var r = handle.apply(this, arguments);
-            setTimeout(function(){ try{ if(window.v238MarkVisa) window.v238MarkVisa(true, true); if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }catch(e0){} }, 350);
-            return r;
-          };
-          wh.__v310visa = true;
-          window.v305VisaHandle = wh;
+        if(typeof handle === 'function'){
+          didWrap = true;
+          if(!handle.__v310visa){
+            var wh = function(){
+              var r = handle.apply(this, arguments);
+              setTimeout(function(){ try{ if(window.v238MarkVisa) window.v238MarkVisa(true, true); if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }catch(e0){} }, 350);
+              return r;
+            };
+            wh.__v310visa = true;
+            window.v305VisaHandle = wh;
+          }
         }
       }catch(e5){}
       try{
@@ -1681,13 +1718,20 @@
           if(!(pt.visa && pt.visa.done) && window.v238MarkVisa){ window.v238MarkVisa(true, true); if(window.v238PreTripRefresh) window.v238PreTripRefresh(); }
         }
       }catch(e6){}
+      /* v313 ⚡ 래퍼를 한 번 거는 즉시 끝나는 일 — 1.8초 폴링을 계속 돌리지 않는다 */
+      if(didWrap && v310VisaWrapTmr){ try{ clearInterval(v310VisaWrapTmr); }catch(e7){} v310VisaWrapTmr = 0; }
     }
     wrapLater();
-    setInterval(wrapLater, 1800);
+    v310VisaWrapTmr = setInterval(function(){
+      if(typeof v313Hidden === 'function' && v313Hidden('v310VisaWrap')) return;
+      wrapLater();
+    }, 1800);
     /* v290PrepDone 이 늦게 뜨는 경우에도 B9 래퍼를 건다 */
     try{
+      if(!(typeof window.v290PrepDone === 'function' && window.v290PrepDone.__v310nove)){
       var vp = setInterval(function(){
         var origDone = window.v290PrepDone;
+        if(typeof origDone === 'function' && origDone.__v310nove){ try{ clearInterval(vp); }catch(e0v){} return; }
         if(typeof origDone === 'function' && !origDone.__v310nove){
           var wrapped2 = function(){
             var prev = null; try{ prev = JSON.parse(localStorage.getItem('jb238_pretrip_v1') || 'null'); }catch(e0){ prev = null; }
@@ -1702,9 +1746,11 @@
           };
           wrapped2.__v310nove = true;
           window.v290PrepDone = wrapped2;
+          try{ clearInterval(vp); }catch(e1v){}
         }
       }, 900);
       try{ window.addEventListener('beforeunload', function(){ try{ clearInterval(vp); }catch(e){} }); }catch(e7){}
+      }
     }catch(e8){}
   }
 
@@ -1741,6 +1787,18 @@
       try{ v310PrepEnhance(v310El('v238PreTripList')); }catch(e){}
       try{ v310PrepEnhance(v310El('v205PrepSteps')); }catch(e2){}
     }
+    /* v313 ⚡ 여행 전 준비 화면(모달/패널)이 보일 때만 1.5초 보정을 돌린다 */
+    function anyPrepVisible(){
+      try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v310PrepPoll')) return false;
+        var a = v310El('v238PreTripList'), am = v310El('v238PreTripModal');
+        if(a && am && !am.hidden) return true;
+        var pf = v310El('v205PrepFolder'), pp = v310El('v205PrepPanel');
+        if(pf && pf.classList && pf.classList.contains('open')) return true;
+        if(pp && pp.classList && pp.classList.contains('open')) return true;
+      }catch(e0){}
+      return false;
+    }
     tick();
     try{
       var a = v310El('v238PreTripList'), b = v310El('v205PrepSteps');
@@ -1748,7 +1806,7 @@
         [a, b].forEach(function(r){ if(!r) return; var mo = new MutationObserver(tick); mo.observe(r, { childList:true, subtree:true }); });
       }
     }catch(e3){}
-    setInterval(tick, 1500);
+    setInterval(function(){ if(anyPrepVisible()) tick(); }, 1500);
     v310On(document, 'click', function(ev){
       var b = v310Closest(ev && ev.target, '[data-v310-allview]'); if(!b) return;
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e0){}
@@ -2013,6 +2071,7 @@
     var idxLast = -1;
     setInterval(function(){
       try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v310ViewerPoll')) return;
         var vv = v310El('v171Viewer'); if(!vv || vv.hidden) return;
         var idx = Number((window.jb171 && jb171.viewerIdx) ? jb171.viewerIdx() : 0) || 0;
         if(idx !== idxLast){ idxLast = idx; v310ZoomReset(); }
@@ -2236,7 +2295,12 @@
         if(total) mo.observe(total, { attributes:true, attributeFilter:['hidden'] });
       }
     }catch(e2){}
-    setInterval(function(){ try{ v310FixCartOrderNow(); }catch(e3){} }, 700);
+    setInterval(function(){
+      try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v310CartPoll')) return;
+        v310FixCartOrderNow();
+      }catch(e3){}
+    }, 700);
   }
 
   /* ===================== 초기화 ===================== */
@@ -2274,6 +2338,7 @@
     var lastLang = v310Lang();
     setInterval(function(){
       try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v310LangPoll')) return;
         if(v310Lang() !== lastLang){
           lastLang = v310Lang();
           v310SetupWidgetBtn();

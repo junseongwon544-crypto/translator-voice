@@ -13,7 +13,7 @@
   · 스팟 카드: 이름 · 평점/특징 · 추천 포인트 · ⭐ 구글 리뷰 확인 · 🗺️ 지도 열기 (설치 앱 우선 openExternalUrl)
   · 숙소 TOP 5: 💕 커플 · 👨‍👩‍👧 가족 · 🎒 나홀로 · 💰 최저가 가성비 · 정확히 5개 · 가격 유저 통화 병기
     · 🏨 아고다 · 🌐 부킹닷컴 · ✈️ 트립닷컴 · 🗺️ 지도·리뷰
-  · versionCode 248 / versionName 1.0.112 · v218 공지 7개 국어 · 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.113 · v218 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v218_interests_and_hotels.py
 """
@@ -100,13 +100,13 @@ print('v218 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 312', vc is not None and int(vc.group(1)) == 312, vc.group(1) if vc else '')
-check('gradle versionName 1.0.112', vn is not None and vn.group(1) == '1.0.112', vn.group(1) if vn else '')
-check('푸터 1.0.112', '<div class="footver">June bee Version 1.0.112</div>' in html)
-check('여행비서 버전 표기 1.0.112', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.112<', html) is not None)
-check('appVersion 7개 국어 = 1.0.112',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.112'[^}]*es:'June bee Version 1\.0\.112'\}", html) is not None)
-check('1.0.112 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.112') == 9, str(html.count('1.0.112')))
+check('gradle versionCode 313', vc is not None and int(vc.group(1)) == 313, vc.group(1) if vc else '')
+check('gradle versionName 1.0.113', vn is not None and vn.group(1) == '1.0.113', vn.group(1) if vn else '')
+check('푸터 1.0.113', '<div class="footver">June bee Version 1.0.113</div>' in html)
+check('여행비서 버전 표기 1.0.113', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.113<', html) is not None)
+check('appVersion 7개 국어 = 1.0.113',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.113'[^}]*es:'June bee Version 1\.0\.113'\}", html) is not None)
+check('1.0.113 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.113') == 9, str(html.count('1.0.113')))
 check('v218 공지 카드 7개 국어', html.count('✨ June bee v218 ') == 7, str(html.count('✨ June bee v218 ')))
 cards = re.findall(r'✨ June bee v218 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v218 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

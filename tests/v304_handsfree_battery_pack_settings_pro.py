@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v304 검사 — June bee v304 (1.0.112) 🎧 핸즈프리 단일 버튼+상태등 · 🔋 배터리 안내 스왑 · 📥 오프라인 팩 정리 · ⚙️ 설정 번호 · 💎 Pro 리뉴얼 + 📋 클립보드 P1 수정
+"""v304 검사 — June bee v304 (1.0.113) 🎧 핸즈프리 단일 버튼+상태등 · 🔋 배터리 안내 스왑 · 📥 오프라인 팩 정리 · ⚙️ 설정 번호 · 💎 Pro 리뉴얼 + 📋 클립보드 P1 수정
 
-  ① 버전 304 / 1.0.112 · v304 공지 7개 국어 맨 위 · assets SHA · esprima · index.html ≤ 4.29MB
+  ① 버전 304 / 1.0.113 · v304 공지 7개 국어 맨 위 · assets SHA · esprima · index.html ≤ 4.29MB
   ② 🎧 핸즈프리 모드 — v297 알약 제거, 단일 버튼 + 옆 상태등(일반=초록 · 주머니=주황) 원터치 토글 · ⚙️ 설정 양방향 · 7개 국어
   ③ 🎧 핸즈프리 PRO 설정 — 🔋 배터리 칸 맨 위 「켜야 사용 가능해요」 큰 안내 + ⚙️ 배터리 설정 열기/지금 상태 ↔ 🔋 절전 제외 설정 자리 맞바꿈
   ④ 📥 오프라인 팩 — 카드·배지(설치됨 ✅ / 미설치 / 🚫 오프라인 팩 미지원)·진행률 막대·버튼 위계 (v301 다운로드/미지원 34개 언어 로직 그대로)
@@ -36,7 +36,7 @@ ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 GRADLE_TXT = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.112'
+VER = '1.0.113'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -104,18 +104,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('\n[① 버전 304 / 1.0.112 · v304 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 304 / 1.0.113 · v304 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 312 · versionName 1.0.112',
-      vc is not None and int(vc.group(1)) == 312 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 313 · versionName 1.0.113',
+      vc is not None and int(vc.group(1)) == 313 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.112 정확히 9군데(푸터 2 + appVersion 7) · 1.0.103 잔존 0 · 폴백/상수 305',
+check('1.0.113 정확히 9군데(푸터 2 + appVersion 7) · 1.0.103 잔존 0 · 폴백/상수 305',
       html.count(VER) == 9 and html.count('1.0.103') == 0
-      and "ver = '1.0.' + '112'" in html
-      and "var V265_VERSION = '1.0.' + '112', V265_VERSION_CODE = 312;" in html
-      and 'June bee Version 1.0.112' in html and mod('v160-i18n.js').count('1.0.112') == 7,
+      and "ver = '1.0.' + '113'" in html
+      and "var V265_VERSION = '1.0.' + '113', V265_VERSION_CODE = 313;" in html
+      and 'June bee Version 1.0.113' in html and mod('v160-i18n.js').count('1.0.113') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하', size_b <= 4290000, str(size_b))

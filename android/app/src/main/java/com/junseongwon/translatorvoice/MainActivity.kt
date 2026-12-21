@@ -783,7 +783,7 @@ class MainActivity : Activity() {
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
         // v309 🔇 짧은 단어 TTS 씹힘 방지 — 앞 250ms 무음 패딩(블루투스 A2DP/출력이 깨어나기 전에 발음이 끝나 안 들리던 현상)
-        //   · text.trim().length <= TTS_PAD_SHORT_LEN 또는 earphoneMode / 블루투스 출력일 때 적용
+        //   · v313: 폰 스피커에서는 쓰지 않는다 — earphoneMode / 블루투스 출력일 때만 패딩(짧은 단어 길이 조건 제거)
         const val TTS_PAD_MS = 250
         const val TTS_PAD_SHORT_LEN = 15
         const val APP_HOST = "appassets.androidplatform.net"
@@ -6066,10 +6066,13 @@ class MainActivity : Activity() {
             val params = Bundle()
             params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
             params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)   // v148: 목소리 음량 최대
-            /* v309 🔇 짧은 단어(Support.·Yes. 등)나 이어폰·블루투스 출력은 앞 250ms 무음을 먼저 재생한다 —
-               A2DP/오디오 출력이 깨어나기 전에 발음이 끝나 소리가 씹히던 현상 방지.
+            /* v313 🔊 폰 스피커에서는 무음 패딩을 쓰지 않는다 — v309 는 짧은 단어면 폰 스피커에서도
+               playSilentUtterance(250ms) → QUEUE_ADD 본문 재생을 태워 엔진이 무음→본문 전환에서 앞 음절을
+               끊고 버벅였다(준 실기기 제보 "폰스피커야. 읽어주는 소리가 버벅돼").
+               · 폰 스피커(!earphoneMode && !hasBluetoothAudioOutput()): 곧바로 speak(QUEUE_FLUSH) 로 재생한다.
+               · 블루투스/이어폰 출력일 때만 A2DP 깨어나기 전 발음 씹힘 방지용 250ms 무음 패딩을 유지한다.
                무음 패딩은 pad_<$id> 로 보내고 UtteranceProgressListener 의 ttsDone/ttsError 에서는 거른다 */
-            val padNeeded = text.trim().length <= TTS_PAD_SHORT_LEN || earphoneMode || hasBluetoothAudioOutput()
+            val padNeeded = earphoneMode || hasBluetoothAudioOutput()
             val r = if (padNeeded) {
                 engine.playSilentUtterance(TTS_PAD_MS.toLong(), TextToSpeech.QUEUE_FLUSH, "pad_$id")
                 engine.speak(text, TextToSpeech.QUEUE_ADD, params, id)

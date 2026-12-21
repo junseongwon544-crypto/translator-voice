@@ -2,7 +2,7 @@
 """v223 검사 — 🏛️ AI 여행 도슨트 · 🎓 유튜브 학습(공유 인텐트 · 한 문장 병합 · 문장별 자동 멈춤 · 문장 노트) ·
 ⚠️ 알레르기 스캔 · 🆘 꾹~ 주의 배지 + 주의 문구
 
-  ① 버전: versionCode 248 / versionName 1.0.112 · 1.0.112 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.113 · 1.0.113 9군데 · v223 공지 7개 국어 맨 위 · esprima · assets 일치
   ② 🏛️ AI 여행 도슨트: #v215LiveModes 5칩(일반·AI 쇼핑·약국·화장품·가격·면세·🏛️ 도슨트) 한 줄 컴팩트 CSS ·
        v215LiveModeSet('docent') · 라이브 안내 문구 · 토스트("박물관·유적지·작품을 찍으면 10초 오디오 도슨트 해설을 들려줘요") ·
        aiTravelPhotoPrompt 도슨트 분기(이름/시대 · 핵심 역사 · 감상 포인트 · 10초 해설) · i18n 7개 국어
@@ -89,13 +89,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 312', vc is not None and int(vc.group(1)) == 312, vc.group(1) if vc else '')
-check('gradle versionName 1.0.112', vn is not None and vn.group(1) == '1.0.112', vn.group(1) if vn else '')
-check('푸터 1.0.112', '<div class="footver">June bee Version 1.0.112</div>' in html)
-check('여행비서 버전 표기 1.0.112', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.112<', html) is not None)
-check('appVersion 7개 국어 = 1.0.112',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.112'[^}]*es:'June bee Version 1\.0\.112'\}", html) is not None)
-check('1.0.112 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.112') == 9, str(html.count('1.0.112')))
+check('gradle versionCode 313', vc is not None and int(vc.group(1)) == 313, vc.group(1) if vc else '')
+check('gradle versionName 1.0.113', vn is not None and vn.group(1) == '1.0.113', vn.group(1) if vn else '')
+check('푸터 1.0.113', '<div class="footver">June bee Version 1.0.113</div>' in html)
+check('여행비서 버전 표기 1.0.113', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.113<', html) is not None)
+check('appVersion 7개 국어 = 1.0.113',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.113'[^}]*es:'June bee Version 1\.0\.113'\}", html) is not None)
+check('1.0.113 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.113') == 9, str(html.count('1.0.113')))
 check('1.0.22 잔재 0', html.count('1.0.22') == 0, str(html.count('1.0.22')))
 check('v223 공지 카드 7개 국어', html.count('✨ June bee v223 ') == 7, str(html.count('✨ June bee v223 ')))
 cards = re.findall(r'✨ June bee v223 [^<]*</b><span class="ntx">([^<]*)</span>', html)

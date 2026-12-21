@@ -731,11 +731,13 @@
   /* ===================== C10 괄호 중복 정리 — 일기 모달 옵저버 ===================== */
   function v307StartDiaryObserver(){
     var modal = v307El('v265DiaryModal'); if(!modal || typeof MutationObserver !== 'function') return;
-    var busy = false;
+    /* v313 ⚡ 다이어 본문 변경 폭주 → 90ms 디바운스 · 숨은 모달/화면은 즉시 skip */
+    var tmr = 0;
     var mo = new MutationObserver(function(){
-      if(busy) return; busy = true;
-      try{ v307DedupeDiaryDom(); v307DecorateDiarySaved(); }catch(e){}
-      setTimeout(function(){ busy = false; }, 30);
+      try{ if(modal.hidden) return; }catch(eH){}
+      if(typeof v313Hidden === 'function' && v313Hidden('v307DiaryObs')) return;
+      if(tmr) clearTimeout(tmr);
+      tmr = setTimeout(function(){ tmr = 0; try{ v307DedupeDiaryDom(); v307DecorateDiarySaved(); }catch(e){} }, 90);
     });
     try{ mo.observe(modal, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] }); }catch(e){}
   }
@@ -1091,17 +1093,20 @@
   function v307StartCommunityObserver(){
     if(typeof MutationObserver !== 'function') return;
     var lists = ['v276DiaryList', 'v276BoardList', 'v276QaList', 'v276BestList'];
-    var busy = false;
+    /* v313 ⚡ 커뮤니티 모달 DOM 변경은 90ms 디바운스로 한 번만 · 숨은 모달/화면 skip */
+    var mutTmr = 0;
     function onMut(){
-      if(busy) return; busy = true;
-      setTimeout(function(){
+      try{ var cm0 = v307El('v276CommModal'); if(cm0 && cm0.hidden) return; }catch(eH){}
+      if(typeof v313Hidden === 'function' && v313Hidden('v307CommObs')) return;
+      if(mutTmr) clearTimeout(mutTmr);
+      mutTmr = setTimeout(function(){
+        mutTmr = 0;
         try{
           for(var i = 0; i < lists.length; i++){ var l = v307El(lists[i]); if(l) v307DecorateFeed(l); }
           v307SetupComposers();
           try{ v307PaintBudgetChips(); }catch(e0){}
         }catch(e){}
-        busy = false;
-      }, 20);
+      }, 90);
     }
     var mo = new MutationObserver(onMut);
     try{
@@ -1128,6 +1133,7 @@
     /* Q&A 패널이 보이면 cityFilterOff=true 로 전체 */
     setInterval(function(){
       try{
+        if(typeof v313Hidden === 'function' && v313Hidden('v307QaPoll')) return;
         var q = v307El('v276QaPanel');
         if(q && !q.hidden){ v307QaSetAll(); if(v307QaCity === '') v307ApplyQaFilter(); }
       }catch(e){}
@@ -1206,13 +1212,13 @@
   function v307StartToolObserver(){
     if(typeof MutationObserver !== 'function') return;
     var sc = v307El('v215ToolScroll'); if(!sc) return;
-    var busy = false;
+    /* v313 ⚡ 도구 스크롤 변경 90ms 디바운스 · 숨은 도구/화면 skip */
+    var tmr = 0;
     var mo = new MutationObserver(function(){
-      if(busy) return; busy = true;
-      setTimeout(function(){
-        try{ v307AfterToolPaint(); }catch(e){}
-        busy = false;
-      }, 30);
+      try{ var tool0 = v307El('v215Tool'); if(tool0 && tool0.hidden) return; }catch(eH){}
+      if(typeof v313Hidden === 'function' && v313Hidden('v307ToolObs')) return;
+      if(tmr) clearTimeout(tmr);
+      tmr = setTimeout(function(){ tmr = 0; try{ v307AfterToolPaint(); }catch(e){} }, 90);
     });
     try{ mo.observe(sc, { childList:true, subtree:true }); }catch(e){}
     v307AfterToolPaint();
@@ -1598,13 +1604,13 @@
   function v307StartBookObserver(){
     if(typeof MutationObserver !== 'function') return;
     var pg = v307El('v256BookPage'); if(!pg) return;
-    var busy = false;
+    /* v313 ⚡ 책자 페이지 변경 100ms 디바운스 · 숨은 책자/화면 skip */
+    var tmr = 0;
     var mo = new MutationObserver(function(){
-      if(busy) return; busy = true;
-      setTimeout(function(){
-        try{ v307DecorateBook(); }catch(e){}
-        busy = false;
-      }, 60);
+      try{ var ov0 = v307El('v256BookOverlay'); if(ov0 && ov0.hidden) return; }catch(eH){}
+      if(typeof v313Hidden === 'function' && v313Hidden('v307BookObs')) return;
+      if(tmr) clearTimeout(tmr);
+      tmr = setTimeout(function(){ tmr = 0; try{ v307DecorateBook(); }catch(e){} }, 100);
     });
     try{ mo.observe(pg, { childList:true, subtree:true }); }catch(e){}
     var ov = v307El('v256BookOverlay');
@@ -1734,9 +1740,12 @@
       v307PaintRipNote();
     }
     if(typeof MutationObserver === 'function'){
+      var tmr = 0;
       var mo = new MutationObserver(function(){
-        if(busy) return; busy = true;
-        setTimeout(function(){ try{ fix(); }catch(e){} busy = false; }, 50);
+        try{ if(m.hidden) return; }catch(eH){}
+        if(typeof v313Hidden === 'function' && v313Hidden('v307RipoffObs')) return;
+        if(tmr) clearTimeout(tmr);
+        tmr = setTimeout(function(){ tmr = 0; try{ fix(); }catch(e){} }, 80);
       });
       try{ mo.observe(m, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] }); }catch(e){}
     }
@@ -1789,10 +1798,12 @@
   function v307StartPillObserver(){
     var row = v307El('v222ModeRow');
     if(row && typeof MutationObserver === 'function'){
-      var busy = false;
+      /* v313 ⚡ 모드 행 변경 60ms 디바운스 · 숨은 화면 skip */
+      var tmr = 0;
       var mo = new MutationObserver(function(){
-        if(busy) return; busy = true;
-        setTimeout(function(){ try{ v307CompactPill(); }catch(e){} busy = false; }, 20);
+        if(typeof v313Hidden === 'function' && v313Hidden('v307PillObs')) return;
+        if(tmr) clearTimeout(tmr);
+        tmr = setTimeout(function(){ tmr = 0; try{ v307CompactPill(); }catch(e){} }, 60);
       });
       try{ mo.observe(row, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['class'] }); }catch(e0){}
     }
@@ -1986,8 +1997,8 @@
     try{ v307StartDialogGuard(); }catch(e8){}
     try{ v307StartGlobalDelegates(); }catch(e9){}
     try{ v307ApplyLang(); }catch(e10){}
-    /* 언어 변경 감시 (가벼운 폴링) */
-    try{ setInterval(function(){ var l = v307Lang(); if(l !== v307CurLang) v307ApplyLang(); }, 1200); }catch(e11){}
+    /* 언어 변경 감시 (가벼운 폴링 · v313 숨은 화면 skip) */
+    try{ setInterval(function(){ if(typeof v313Hidden === 'function' && v313Hidden('v307LangPoll')) return; var l = v307Lang(); if(l !== v307CurLang) v307ApplyLang(); }, 1200); }catch(e11){}
     /* ⚠️ language/lang 변경 시 일부 목록 다시 그리기 */
     try{ window.v307 = { wikiFetch:v307WikiFetch, ripoffPrompt:v307RipoffPrompt, hotelsPromptExtra:v307HotelsPromptExtra, cleanParens:v307CleanParens, postcardOpen:v307PostcardOpen, postcardClose:v307PostcardClose, deletePost:v307DeletePost, syncBtMic:v307SyncBtMic, T:v307T, budget:function(){ return v307Budget; } }; }catch(e12){}
   }

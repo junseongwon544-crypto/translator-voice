@@ -1121,7 +1121,12 @@
     var card = v311El('v217LiveCard');
     if(card && typeof MutationObserver === 'function' && !card.__v311obs){
       card.__v311obs = true;
-      var mo = new MutationObserver(function(){ try{ if(!V311_SHOP.busy) v311ShopPolishCard(); }catch(e){} });
+      var liveCardTmr = 0;
+      var mo = new MutationObserver(function(){
+        if(typeof v313Hidden === 'function' && v313Hidden('v311LiveCard')) return;
+        if(liveCardTmr) clearTimeout(liveCardTmr);
+        liveCardTmr = setTimeout(function(){ liveCardTmr = 0; try{ if(!V311_SHOP.busy) v311ShopPolishCard(); }catch(e){} }, 80);
+      });
       mo.observe(card, { childList:true, subtree:true });
     }
     /* 라이브 끄기/새 라이브 시작 → 스냅샷 정리 + 모듈 카메라 스트림 정지 */
@@ -1520,6 +1525,7 @@
     var lastLang = v311Lang();
     try{
       setInterval(function(){
+        if(typeof v313Hidden === 'function' && v313Hidden('v311Poll')) return;
         try{
           if(v311Lang() !== lastLang){ lastLang = v311Lang(); v311ApplyLangAll(); }
           if(v311El('v293PerfBadge')) v311HidePerf();

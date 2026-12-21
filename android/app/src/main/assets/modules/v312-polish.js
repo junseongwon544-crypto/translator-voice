@@ -1155,7 +1155,9 @@
   /* ===================== 관찰자 · 초기화 ===================== */
   var v312Busy = false, v312DetailObs = false, v312DiaryObs = false, v312PcObs = false;
   function v312Tick(){
-    if(v312Busy) return; v312Busy = true;
+    if(v312Busy) return;
+    if(typeof v313Hidden === 'function' && v313Hidden('v312Tick')) return;
+    v312Busy = true;
     try{
       v312InjectDiaryPhotoUi();
       v312InjectTools();
@@ -1169,17 +1171,39 @@
       else v312DedupeBadges();
       if(detail && !v312DetailObs && typeof MutationObserver === 'function'){
         v312DetailObs = true;
-        try{ new MutationObserver(function(){ if(v312El('v307PostDetail') && !v312El('v307PostDetail').hidden) v312DecorateComm(); }).observe(detail, { childList:true, subtree:true }); }catch(e0){}
+        try{
+          var detailTmr = 0;
+          new MutationObserver(function(){
+            if(typeof v313Hidden === 'function' && v313Hidden('v312DetailObs')) return;
+            if(detailTmr) clearTimeout(detailTmr);
+            detailTmr = setTimeout(function(){ detailTmr = 0; try{ var dt = v312El('v307PostDetail'); if(dt && !dt.hidden) v312DecorateComm(); }catch(e0){} }, 100);
+          }).observe(detail, { childList:true, subtree:true });
+        }catch(e0){}
       }
       var dm = v312El('v265DiaryModal');
       if(dm && !v312DiaryObs && typeof MutationObserver === 'function'){
         v312DiaryObs = true;
-        try{ new MutationObserver(function(){ v312CleanDiaryDom(); }).observe(dm, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] }); }catch(e1){}
+        try{
+          var diaryTmr = 0;
+          new MutationObserver(function(){
+            try{ if(dm.hidden) return; }catch(eh){}
+            if(typeof v313Hidden === 'function' && v313Hidden('v312DiaryObs')) return;
+            if(diaryTmr) clearTimeout(diaryTmr);
+            diaryTmr = setTimeout(function(){ diaryTmr = 0; try{ v312CleanDiaryDom(); }catch(e0){} }, 90);
+          }).observe(dm, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
+        }catch(e1){}
       }
       var pco = v312El('v307Postcard');
       if(pco && !v312PcObs && typeof MutationObserver === 'function'){
         v312PcObs = true;
-        try{ new MutationObserver(function(){ v312CleanDiaryDom(); }).observe(pco, { childList:true, subtree:true }); }catch(e2){}
+        try{
+          var pcTmr = 0;
+          new MutationObserver(function(){
+            if(typeof v313Hidden === 'function' && v313Hidden('v312PcObs')) return;
+            if(pcTmr) clearTimeout(pcTmr);
+            pcTmr = setTimeout(function(){ pcTmr = 0; try{ v312CleanDiaryDom(); }catch(e0){} }, 90);
+          }).observe(pco, { childList:true, subtree:true });
+        }catch(e2){}
       }
     }catch(e){}
     v312Busy = false;
@@ -1189,7 +1213,14 @@
       if(typeof MutationObserver === 'function'){
         var cm = v312El('v276CommModal');
         if(cm){
-          var mo = new MutationObserver(function(){ setTimeout(v312Tick, 20); });
+          /* v313 ⚡ 커뮤니티 모달 변경(childList·class·style)은 120ms 한 번으로 합치고 숨은 화면은 skip —
+             기존에는 변동마다 setTimeout(v312Tick, 20) 이 쌓였고, v307·v310 관측자와 겹쳐 3중 패치가 됐다 */
+          var commTickTmr = 0;
+          var mo = new MutationObserver(function(){
+            if(typeof v313Hidden === 'function' && v313Hidden('v312CommObs')) return;
+            if(commTickTmr) clearTimeout(commTickTmr);
+            commTickTmr = setTimeout(function(){ commTickTmr = 0; try{ v312Tick(); }catch(e0){} }, 120);
+          });
           try{ mo.observe(cm, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'class', 'style'] }); }catch(e0){}
         }
         var bp = v312El('v276BoardPanel');
@@ -1199,32 +1230,31 @@
               if(!bp.hidden){ v312BoardOnOpen(); }
               else { v312BoardResetToFeed(true); v312CloseDetail(); }
             }catch(e1){}
-            setTimeout(v312Tick, 20);
+            setTimeout(v312Tick, 60);
           });
           try{ mo2.observe(bp, { attributes:true, attributeFilter:['hidden', 'class'] }); }catch(e2){}
         }
         var sh = v312El('v276SharePanel');
         if(sh){
-          var mo3 = new MutationObserver(function(){ v312BoardEnsureDate(); setTimeout(v312Tick, 20); });
+          var mo3 = new MutationObserver(function(){ v312BoardEnsureDate(); setTimeout(v312Tick, 60); });
           try{ mo3.observe(sh, { attributes:true, attributeFilter:['hidden', 'class'] }); }catch(e3){}
         }
-        var dm0 = v312El('v265DiaryModal');
-        if(dm0){
-          var mo4 = new MutationObserver(function(){ v312CleanDiaryDom(); });
-          try{ mo4.observe(dm0, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] }); }catch(e4){}
-        }
+        /* v313: 일기 모달 관측자는 v312Tick 이 한 번만 만든다 (여기 dm0 중복 관측자 삭제) */
       }
-      setInterval(v312Tick, 900);
+      setInterval(v312Tick, 1200);
     }catch(e){}
   }
   function v312Init(){
     try{
       v312InjectCss();
-      v312InjectDiaryPhotoUi();
-      v312InjectTools();
       v312BindEvents();
       v312StartObservers();
-      v312Tick();
+      /* v313 ⚡ 숨은 커뮤니티 패널 주입·첫 DOM 패치는 유휴 시간(requestIdleCallback)으로 미뤄
+         첫 화면(번역기)이 그려지는 시간을 줄인다. 400ms 뒤 기존 타이머가 한 번 더 보정한다 */
+      var first = function(){
+        try{ v312InjectDiaryPhotoUi(); v312InjectTools(); v312PatchDiaryParser(); v312Tick(); }catch(e0){}
+      };
+      try{ if(typeof v313Idle === 'function'){ v313Idle(first, 1400); } else first(); }catch(e1){ first(); }
       setTimeout(v312Tick, 400);
       setTimeout(v312Tick, 1500);
     }catch(e){}
