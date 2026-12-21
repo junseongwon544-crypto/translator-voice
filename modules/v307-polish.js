@@ -1643,6 +1643,25 @@
     var settled = false;
     function restore(){ if(btn){ try{ btn.disabled = false; btn.textContent = oldTxt || '📤'; }catch(e6){} } }
     function fail(msg){ if(settled) return; settled = true; restore(); v307Toast(msg || v307T('uploadFail')); }
+    function localOnly(){
+      /* 워커가 아직 kind:'diary' 를 모르거나(bad_kind) 서버 연결이 안 되면 기존 v288 처럼 로컬 일기로 저장 */
+      if(settled) return;
+      var lr = null;
+      try{ lr = (j && typeof j.localAddPost === 'function') ? j.localAddPost('diary', f) : null; }catch(eL0){ lr = null; }
+      if(lr && lr.ok){
+        settled = true;
+        try{ var st = j.state(); st.diaryServer = false; }catch(eL1){}
+        restore();
+        try{ if(window.jb288 && window.jb288.courseShareClose) window.jb288.courseShareClose(); }catch(eL2){}
+        var msg = v307T('uploadDone');
+        try{ var loc = j.i18n && j.i18n.v288LocalOnly; if(loc){ msg = loc[v307Lang()] || loc.ko || msg; } }catch(eL3){}
+        v307Toast(msg);
+        try{ if(j.paintFeed) j.paintFeed('diary'); if(j.bestPaint) j.bestPaint(); }catch(eL4){}
+        return true;
+      }
+      fail((lr && lr.err) ? (function(){ try{ var m2 = j.i18n && j.i18n[lr.err]; return m2 ? (m2[v307Lang()] || m2.ko) : ''; }catch(eL5){ return ''; } })() : v307T('uploadFail'));
+      return false;
+    }
     var tmr = setTimeout(function(){ fail(v307T('uploadFail')); }, 15000);
     try{
       fetch(url, { method:'POST', headers:headers, body:JSON.stringify(payload) }).then(function(r){
@@ -1665,10 +1684,11 @@
           return;
         }
         var err = (res && res.json && res.json.error) || '';
+        if(err === 'bad_kind'){ try{ clearTimeout(tmr); }catch(eBk0){} settled = false; localOnly(); return; }
         if(err === 'daily_limit'){ try{ v307Toast(window.jb215.t('v276DailyLimit')); }catch(e12){ fail(); } restore(); settled = true; return; }
         if(err === 'pii' || err === 'filtered' || err === 'ad'){ fail(v307T('uploadFail')); return; }
         fail(v307T('uploadFail'));
-      }, function(){ try{ clearTimeout(tmr); }catch(e13){} fail(v307T('uploadFail')); });
+      }, function(){ try{ clearTimeout(tmr); }catch(e13){} settled = false; if(!localOnly()) fail(v307T('uploadFail')); });
     }catch(e14){ try{ clearTimeout(tmr); }catch(e15){} fail(v307T('uploadFail')); }
     return true;
   }

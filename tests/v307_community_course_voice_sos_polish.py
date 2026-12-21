@@ -231,7 +231,8 @@ check('상단 미니 폴라로이드 칩 — .v307polaChip · rotate(-4/3/-2/4/-
 check('#v288CourseShareModal — z-index 2200(책자 1700 위) · 업로드 중… · 성공 시에만 courseShareClose · 실패 시 유지',
       '#v288CourseShareModal{z-index:2200 !important}' in V307
       and 'uploadNow' in V307 and 'window.jb288.courseShareClose' in V307 and 'v288CourseShareOk' in V307  # capture
-      and 'validatePost' in V307 and 'fail(v307T(\'uploadFail\'))' in V307)
+      and 'validatePost' in V307 and 'fail(v307T(\'uploadFail\'))' in V307
+      and "err === 'bad_kind'" in V307 and 'localAddPost(' in V307 and 'v288LocalOnly' in V307)
 check('화면 캡처로 #v288CourseShareOk 클릭 가로채기(캡처 단계 · stopImmediatePropagation)',
       "v307Closest(t, '#v288CourseShareOk')" in V307 and 'v307CourseShareSubmit' in V307
       and "querySelector('#v288CourseShareOk')" in V307 or 'v288CourseShareOk' in V307)
