@@ -330,7 +330,7 @@ object WhisperEngine {
             "iw" -> code = "he"
             "in" -> code = "id"
             "ji" -> code = "yi"
-            "jw" -> code = "jw"
+            "jw", "jv" -> code = "jw"          // v308: speak 태그 jv-ID · 자바어 자동감지 jv 모두 Whisper 코드 jw 로
             "nb", "nn" -> code = "no"
             "pt" -> code = "pt"
         }

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v301 검사 — June bee v301 (1.0.107) 🇨🇳 네이티브 오프라인 zh 정규화 · 🎙️ Whisper 인사말 환각 필터 · 🚫 오프라인 미지원 34개 언어 안내
+"""v301 검사 — June bee v301 (1.0.108) 🇨🇳 네이티브 오프라인 zh 정규화 · 🎙️ Whisper 인사말 환각 필터 · 🚫 오프라인 미지원 34개 언어 안내
 
-  ① 버전 301 / 1.0.107 · v301 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
+  ① 버전 301 / 1.0.108 · v301 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
   ② MainActivity.kt — mlkitLangCode(z h·zh-* → zh) 헬퍼 · downloadModel·checkPackStatus·prepareModel·translate
      전부 정규화 코드 사용 · checkPackStatus 미지원 → translate "unsupported" · 직접 fromLanguageTag 호출은 헬퍼 안에만
   ③ whisper_jni.cpp — is_noise_text 에서 정상 인사말(감사합니다·고맙습니다·Thank you) 제거 ·
@@ -45,7 +45,7 @@ KT = open(KT_PATH, encoding='utf-8').read()
 CPP = open(CPP_PATH, encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.107'
+VER = '1.0.108'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -106,18 +106,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('\n[① 버전 301 / 1.0.107 · v301 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 301 / 1.0.108 · v301 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 307 · versionName 1.0.107',
-      vc is not None and int(vc.group(1)) == 307 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 308 · versionName 1.0.108',
+      vc is not None and int(vc.group(1)) == 308 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.107 정확히 9군데(푸터 2 + appVersion 7) · 1.0.100 잔존 0 · 폴백/상수 301',
+check('1.0.108 정확히 9군데(푸터 2 + appVersion 7) · 1.0.100 잔존 0 · 폴백/상수 301',
       html.count(VER) == 9 and html.count('1.0.100') == 0
-      and "ver = '1.0.' + '107'" in html
-      and "var V265_VERSION = '1.0.' + '107', V265_VERSION_CODE = 307;" in html
-      and 'June bee Version 1.0.107' in html and mod('v160-i18n.js').count('1.0.107') == 7,
+      and "ver = '1.0.' + '108'" in html
+      and "var V265_VERSION = '1.0.' + '108', V265_VERSION_CODE = 308;" in html
+      and 'June bee Version 1.0.108' in html and mod('v160-i18n.js').count('1.0.108') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하 · 4.3MB 이하', size_b <= 4300000 and size_b <= 4290000, str(size_b))
@@ -150,9 +150,9 @@ check('v301 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 zh·W
       and all(k in cards[0] for k in ['중국어', 'zh', '음성인식', '감사합니다', '34개', '오프라인 팩 미지원', '7개 국어']),
       str(len(cards)))
 check('v301 카드가 각 언어 noticeBody 맨 위 · 순서 v301 < v300 < v299',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v307 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v307 업데이트" in html
-      and html.find('✨ June bee v307 ') < html.find('✨ June bee v300 ') < html.find('✨ June bee v299 '))
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 업데이트" in html
+      and html.find('✨ June bee v308 ') < html.find('✨ June bee v300 ') < html.find('✨ June bee v299 '))
 
 # ======================================================================
 print('\n[② MainActivity.kt — ML Kit zh 정규화 헬퍼 · 호출부 전반 적용]')
@@ -336,9 +336,9 @@ check('팩 모달 — 미지원 언어 배지·버튼 잠금·안내(v301T packU
       "var mk = v301MlkitCode(mm);" in pack and "trBtn.disabled = true" in pack
       and "v301T('packUnsupported')" in pack and "v301T('packUnsupportedNote')" in pack
       and "return (v301MlkitCode(it.mm) ? base : base + ' · ' + v301T('packUnsupported'));" in pack)
-check('팩 모달 — d.translate === "unsupported" 도 미지원 처리 · checkPackStatus(mk || mm) 정규화 코드',
+check('팩 모달 — d.translate === "unsupported" 도 미지원 처리 · checkPackStatus(mm) 앱 언어 코드 그대로(Kotlin ttsStateFor 가 zh-TW·tl·pt 처리)',
       "var trUnsup = (!mk) || d.translate === 'unsupported';" in pack
-      and 'AND.checkPackStatus(mk || mm).then(function(d){' in pack)
+      and 'AND.checkPackStatus(mm).then(function(d){' in pack)
 check('팩 모달 — zh-TW는 간체(zh) 모델 안내(v301T zhTwModel) · 다운로드 chosenMk · ko 는 그대로',
       "if(mm === 'zh-TW') trTxt += ' · ' + v301T('zhTwModel');" in pack
       and 'var chosenMk = v301MlkitCode(chosenMm);' in pack

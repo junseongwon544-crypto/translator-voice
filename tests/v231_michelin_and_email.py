@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.107 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.108 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
-check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
-check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
-check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
-check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
-      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
+check('gradle versionCode 308', vc is not None and int(vc.group(1)) == 308, vc.group(1) if vc else '')
+check('gradle versionName 1.0.108', vn is not None and vn.group(1) == '1.0.108', vn.group(1) if vn else '')
+check('푸터 1.0.108', '<div class="footver">June bee Version 1.0.108</div>' in html)
+check('여행비서 버전 표기 1.0.108', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.108<', html) is not None)
+check('appVersion 7개 국어 = 1.0.108 · 1.0.108 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.108'[^}]*es:'June bee Version 1\.0\.108'\}", html) is not None
+      and html.count('1.0.108') == 9, str(html.count('1.0.108')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -368,18 +368,22 @@ print('\n[⑥ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID]')
 # ======================================================================
 PRC = cut('  var V229_PARCEL_APPS = {', '  function v215HtmlParcel()', html)
 prc_need = ['com.cjkoreaexpress', 'kr.go.epost.app.findZip', 'com.hanjintransportation.oneclick',
-            'jp.co.kuronekoyamato.KuronekoyamatoOfficialApp', 'kerry.express.th.mobile.tracking', 'com.flashexpress.express',
-            'com.viettel.ViettelPost', 'vn.giaohangtietkiem.ghtk_pro', 'com.usps.app', 'com.sf.iapp',
-            'com.kakao.taxi', 'jp.co.sagawa.SagawaOfficialApp', 'jp.jppost.pfapp', 'com.grabtaxi.passenger',
-            'hk.easyvan.app.client', 'th.co.thailandpost.superapp', 'com.lomrt.blackcat', 'com.ups.mobile.android',
-            'com.fedex.ida.android', 'com.dhl.exp.dhlmobile', 'com.dpd.yourdpd', 'com.gojek.app']
+            'com.usps.app', 'com.sf.iapp', 'com.kakao.taxi', 'com.grabtaxi.passenger',
+            'hk.easyvan.app.client', 'com.ups.mobile.android', 'com.fedex.ida.android',
+            'com.dhl.exp.dhlmobile', 'com.dpd.yourdpd', 'com.gojek.app']
 miss_prc = [p for p in prc_need if ("pkg:'%s'" % p) not in PRC]
-check('V229_PARCEL_APPS — 실제 확인된 패키지 ID 22개 모두 반영', not miss_prc, str(miss_prc[:4]))
+check('V229_PARCEL_APPS — 여행자가 쓸 수 있는 앱 13개 패키지 ID 반영 (v308 로컬 전용 9개 제거)', not miss_prc, str(miss_prc[:4]))
+prc_removed = ['jp.co.kuronekoyamato.KuronekoyamatoOfficialApp', 'jp.co.sagawa.SagawaOfficialApp', 'jp.jppost.pfapp',
+               'kerry.express.th.mobile.tracking', 'com.flashexpress.express', 'th.co.thailandpost.superapp',
+               'com.viettel.ViettelPost', 'vn.giaohangtietkiem.ghtk_pro', 'com.lomrt.blackcat']
+check('v308 — 현지 번호·신분증 필요한 로컬 전용 택배 앱 9개 V229_PARCEL_APPS 에서 제거', not [p for p in prc_removed if ("pkg:'%s'" % p) in PRC], str([p for p in prc_removed if ("pkg:'%s'" % p) in PRC][:4]))
+V308P = open(os.path.join(ROOT, 'modules', 'v308-fix.js'), encoding='utf-8').read() if os.path.exists(os.path.join(ROOT, 'modules', 'v308-fix.js')) else ''
+check('v308-fix.js — 일본 여행자용 4개 서비스 웹 주소', all(u in V308P for u in ['https://airporter.co.jp/', 'https://bounce.com/', 'https://luggagent.com/japan', 'https://www.global-yamato.com/en/hands-free-travel/']))
 old_bad = [p for p in ['com.cjlogistics.mobile', 'kr.go.epost.app\'', 'com.hanjin.app', 'jp.co.kuronekoyamato.kuroneko_members',
                        'com.kerryexpress.th', 'com.flashexpress.th', 'com.viettel.viettelpost', 'vn.ghtk.app',
                        "com.usps'", 'com.sf.activity'] if p in PRC]
 check('기존 오류 패키지 ID 잔재 0', not old_bad, str(old_bad[:4]))
-check('모든 택배 앱에 track(공식 추적 웹) · Play 스토어 링크는 v224StoreUrl(A.pkg) 재사용', PRC.count('track:') >= 20 and 'v224StoreUrl(A.pkg)' in func_src(html, 'v215HtmlParcel'))
+check('모든 택배 앱에 track(공식 추적 웹) · Play 스토어 링크는 v224StoreUrl(A.pkg) 재사용', PRC.count('track:') >= 12 and 'v224StoreUrl(A.pkg)' in func_src(html, 'v215HtmlParcel'))
 
 # ======================================================================
 print('\n[⑦ quickjs — 링 · 미슐랭 · 이메일]')

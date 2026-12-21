@@ -86,7 +86,7 @@
     var l = 'ko';
     try{ l = String(localStorage.getItem('ui_lang_v1') || 'ko'); }catch(e){}
     if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
-    if(LANGS.indexOf(l) < 0) l = 'ko';
+    if(LANGS.indexOf(l) < 0) l = 'en';   /* v308: 내장 7개 국어 밖이면 영어로 */
     return l;
   }
   function v307T(k, vars){
@@ -361,7 +361,7 @@
       + 'Compare the price in the photo, or the price the traveler wrote, with what ordinary local restaurants, shops and markets normally charge for the same thing here in ' + yr + '.\\n'
       + 'Important: prices have risen recently. Do NOT compare against the cheapest street-stall or wholesale low-end price — use the typical price at a normal, ordinary local restaurant or store.\\n'
       + 'Answer in ' + langName + '.\\n'
-      + 'Start with exactly one of these three verdicts, word for word: 🟢 적정 / 🟡 약간 비쌈 / 🔴 평균보다 많이 비쌈\\n'
+      + 'Start your answer with exactly one of these three verdicts as a single emoji: 🟢 (fair price) / 🟡 (a bit pricey) / 🔴 (well above average)\\n'
       + 'Then in at most 2 short lines: the usual local price range in the local currency, and one line on what to do (buy, bargain or walk away).\\n'
       + 'No greeting, no markdown, no code fence. Never invent a price you cannot see — if the price is missing, ask for it in one line instead of a verdict.';
     var t = String(q == null ? '' : q).trim();
@@ -1244,7 +1244,9 @@
     yamato:'0120-01-9625', sagawa:'0120-00-7000', japanpost:'0570-046-111',
     kerry:'1217', flash:'080-094-9000', thaipost:'1545', viettelpost:'1900 8095', ghtk:'1900 6092',
     blackcat:'0800-024-564', ups:'1588-4810', fedex:'080-023-8000', usps:'1-800-275-8777',
-    dhl:'1588-0000', dpd:'', sf:'95338'
+    dhl:'1588-0000', dpd:'', sf:'95338',
+    /* v308: 일본 여행자용 — 야마토 핸즈프리 영문 고객센터(8:00~21:00 · 영어) */
+    airporter:'', bounce:'', luggagent:'', yamatohf:'+81368347503'
   };
   function v307DecorateParcel(){
     var sc = v307El('v215ToolScroll'); if(!sc || !sc.querySelectorAll) return;
@@ -1274,10 +1276,23 @@
         var t = String(b.textContent || '');
         if(b.getAttribute('data-v215-act') === 'url' && (t.indexOf('배송') >= 0 || t.indexOf('조회') >= 0 || /track/i.test(t))){ track = String(b.getAttribute('data-v215-val') || ''); }
       }
-      var webBtn = document.createElement('button'); webBtn.type = 'button'; webBtn.className = 'v215btn sm pri v307parcelWeb';
-      webBtn.textContent = v307T('parcelWeb');
-      webBtn.setAttribute('data-v215-act', 'url'); webBtn.setAttribute('data-v215-val', track || '');
-      if(track && btns.insertBefore) btns.insertBefore(webBtn, btns.firstChild); else btns.appendChild(webBtn);
+      var hasAppBtn = false;
+      for(var kA = 0; kA < children.length; kA++){ if(children[kA].getAttribute('data-v215-act') === 'app'){ hasAppBtn = true; break; } }
+      if(hasAppBtn){
+        var webBtn = document.createElement('button'); webBtn.type = 'button'; webBtn.className = 'v215btn sm pri v307parcelWeb';
+        webBtn.textContent = v307T('parcelWeb');
+        webBtn.setAttribute('data-v215-act', 'url'); webBtn.setAttribute('data-v215-val', track || '');
+        if(track && btns.insertBefore) btns.insertBefore(webBtn, btns.firstChild); else btns.appendChild(webBtn);
+      } else {
+        /* v308: 웹 전용 여행자 서비스 — 기존 웹 버튼을 1순위 '공식 웹 배송 조회'로 바꾼다 */
+        for(var kW = 0; kW < children.length; kW++){
+          var bW = children[kW];
+          if(bW.getAttribute('data-v215-act') === 'url'){
+            try{ bW.className = 'v215btn sm pri v307parcelWeb'; bW.textContent = v307T('parcelWeb'); }catch(eWp){}
+            break;
+          }
+        }
+      }
       /* Play 스토어 버튼은 보조(ghost)로 내림 */
       for(var k2 = 0; k2 < children.length; k2++){
         var b2 = children[k2];

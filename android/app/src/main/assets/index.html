@@ -7309,7 +7309,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.107</div>
+    <div class="footver">June bee Version 1.0.108</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8491,7 +8491,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.107</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.108</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -12795,16 +12795,9 @@ window.addEventListener('unhandledrejection', function(e){
 
   // ---- 문자 모양으로 언어 알아보기 ----
   function detect(text){
+    if(typeof window !== 'undefined' && window.v308Detect) return window.v308Detect(text || '');
     var s = text || '';
-    if(/[\u0E00-\u0E7F]/.test(s)) return 'th';
-    if(/[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(s)) return 'ko';
-    if(/[\u3040-\u309F\u30A0-\u30FF]/.test(s)) return 'ja';
-    if(/[\u4E00-\u9FFF]/.test(s)) return 'zh';
-    if(/[\u0400-\u04FF]/.test(s)) return 'ru';
-    if(/[\u0600-\u06FF]/.test(s)) return 'ar';
-    if(/[\u0E80-\u0EFF]/.test(s)) return 'lo';
-    var viet = /[ăâđêôơưĂÂĐÊÔƠƯáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;
-    if(viet.test(s)) return 'vi';
+    if(/[\uAC00-\uD7AF]/.test(s)) return 'ko';
     return 'en';
   }
 
@@ -13499,8 +13492,8 @@ window.addEventListener('unhandledrejection', function(e){
         shownText = text;
         last.q = q; last.text = text; last.to = to;
         detectTag.textContent = flipped
-          ? langInfo(from).name + ' → 한국어'
-          : (sl === 'auto' ? '감지: ' + langInfo(from).name : '');
+          ? langLabel(from) + ' → ' + langLabel('ko')
+          : (sl === 'auto' ? (from === 'auto' ? '' : '감지: ' + langLabel(from)) : '');
         outLang.textContent = langLabel(to);   /* v302: 화면 언어(uiLang) 기준 언어명 */
         pushRecent(q, text, from, to);
         showEnglish(q, from, to, enReq);
@@ -15291,6 +15284,7 @@ window.addEventListener('unhandledrejection', function(e){
   /* 한국어 구어체 → en/ja/zh/th/vi/es 즉시 매칭 · 외국어 → 한국어 역방향 즉시 매칭. 없으면 '' */
   function v278PhraseLookup(q, from, to){
     try{
+      if(typeof window !== 'undefined' && window.v308PhraseLookup){ var v308h = window.v308PhraseLookup(q, from, to); if(v308h) return v308h; }
       var src = String(from == null ? '' : from).toLowerCase().slice(0, 2);
       var tgt = String(to == null ? '' : to).toLowerCase().slice(0, 2);
       var SUP = { en:1, ja:1, zh:1, th:1, vi:1, es:1 };
@@ -17454,15 +17448,13 @@ window.addEventListener('unhandledrejection', function(e){
   // ---- 전체 앱 화면 언어 (다국어 UI) ----
   (function fillUiLangSel(){
     var s = $('uiLangSel'); if(!s) return;
-    var all = LANGS.concat(ALL_LANGS), seen = {};
+    /* v308: 화면 UI 는 내장 7개 국어만 — 나머지 85개는 일부 모듈만 기계번역·한국어로 섞여 보였다 */
+    var all = ['ko','en','th','ja','zh','vi','es'];
     s.innerHTML = '';
     for(var i=0;i<all.length;i++){
-      var item = all[i];
-      if(!item || seen[item.code]) continue;
-      seen[item.code] = true;
       var opt = document.createElement('option');
-      opt.value = item.code;
-      opt.textContent = '🌐 ' + nativeLangName(item.code);
+      opt.value = all[i];
+      opt.textContent = '🌐 ' + nativeLangName(all[i]);
       s.appendChild(opt);
     }
   })();
@@ -18280,7 +18272,7 @@ window.addEventListener('unhandledrejection', function(e){
       setPackBadge('pstWhisper', null, '⏳ Whisper 음성인식 확인 중…', v304T('packChecking'));
       setPackBadge('pstTts', null, '⏳ 음성읽기(TTS) 확인 중…', v304T('packChecking'));
       v304PackSetProg(mk ? 0 : 0, v304T('packChecking') + '…');
-      AND.checkPackStatus(mk || mm).then(function(d){
+      AND.checkPackStatus(mm).then(function(d){
         if(mySeq !== packStatusSeq || !d) return;
         var tr = d.translate === 'ready', wh = d.whisper === 'ready', tt = d.tts === 'ready';
         var trUnsup = (!mk) || d.translate === 'unsupported';
@@ -21102,7 +21094,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '107';
+    if(!ver) ver = '1.0.' + '108';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -29619,7 +29611,7 @@ window.addEventListener('unhandledrejection', function(e){
   function ripoffBodyOf(text){
     var s = String(text == null ? '' : text).trim();
     s = s.replace(/^(🟢|🟡|🔴)\s*/, '');
-    s = s.replace(/^(적정|약간 비쌈|바가지 주의)\s*[-–—:·]?\s*/, '');
+    s = s.replace(/^(적정|약간 비쌈|바가지 주의|평균보다 많이 비쌈|Fair(?: price)?|A bit pricey|Slightly pricey|Well above average|Much more expensive than average|平均よりかなり高い|比平均贵很多|แพงกว่าค่าเฉลี่ยมาก|Đắt hơn mức trung bình nhiều|Bastante por encima de la media)\s*[-–—:·\n]?\s*/i, '');
     return s.trim();
   }
   function ripoffPaintVerdict(v){
@@ -49127,7 +49119,7 @@ try{ v206ApplyLang(); }catch(e206L){}
         liveMode:v215LiveModeSet, liveModeNow:function(){ return V215_LIVE_MODE; }, fxPaint:v215FxPaint, packGet:v215PackGet, packPaint:v215PackPaint,
         applyLang:v215ApplyLang, onToolClick:v215OnToolClick, holdAttach:v215HoldAttach, t:v215T, i18n:V215_I18N, pack:V215_PACK, airports:V215_AIRPORTS,
         v228:{ earSupported:v228EarSupported, earCode:v228EarCode, plugFind:v228PlugFind, plugHtml:v215HtmlPlug, plugSearch:v228PlugSearch, plugRepaint:v228PlugRepaint, plugTypes:V228_PLUG_TYPES, plugs:V228_PLUGS, atmCountry:v228AtmCountry, atmCcNow:v228AtmCcNow, atmHtml:v215HtmlAtm, atmPaint:v228AtmPaint, fxCur:v215FxCur, fxSet:v228FxSet, fxSwap:v228FxSwap, fxList:V228_FX_LIST, proOpen:v228ProOpen },
-        v229:{ delCcNow:v229DelCcNow, parCcNow:v229ParCcNow, deliveryOrder:V229_DELIVERY_ORDER, delivery:V229_DELIVERY, parcelOrder:V229_PARCEL_ORDER, parcel:V229_PARCEL, parcelApps:V229_PARCEL_APPS, deliveryHtml:v215HtmlDelivery, parcelHtml:v215HtmlParcel, loungeHtml:v215HtmlLounge, loungeApps:V229_LOUNGE_APPS, courseHtml:v215HtmlCourse, courseGo:v229CourseGo, courseConfirm:v229CourseConfirm, courseClear:v229CourseClear, coursePaint:v229CoursePaint, courseCompose:v229CourseCompose, courseParse:v229ParseCourse, courseBusy:function(){ return v229CourseBusy; }, courseData:function(){ return v229CourseData; }, courseText:function(){ return v229CourseText; }, courseTaxi:v229CourseTaxi, courseDayMapUrl:v229CourseDayMapUrl, courseTransitUrl:v229CourseTransitUrl, courseMapUrl:v229CourseMapUrl, coursePrompt:v229CoursePrompt, courseDur:v229CourseDur, courseStyles:v229CourseStyles, key:V229_COURSE_KEY, slots:V229_SLOTS, coursePace:function(){ return v229CoursePace; }, courseStart:function(){ return v229CourseStart; }, courseEnd:function(){ return v229CourseEnd; }, courseSelDay:function(){ return v229CourseSelDay; }, courseRemove:v229CourseRemoveStop, courseAdd:v229CourseAdd, courseSaveDay:v229CourseSaveDayToggle, courseRedoDay:v229CourseRedoDay, courseSelectDay:v229CourseSelectDay, courseStayBase:v229CourseBase, courseDayKm:v229DayKm, courseTripTotalKm:v229TripTotalKm, courseBaseBadge:v229CourseBaseBadgeText, courseLt:v229CourseLt, paceOpts:V229_PACE_OPTS, startTimes:V229_START_TIMES, endTimes:V229_END_TIMES },
+        v229:{ delCcNow:v229DelCcNow, parCcNow:v229ParCcNow, deliveryOrder:V229_DELIVERY_ORDER, delivery:V229_DELIVERY, parcelOrder:V229_PARCEL_ORDER, get parcel(){ return V229_PARCEL; }, get parcelApps(){ return V229_PARCEL_APPS; }, deliveryHtml:v215HtmlDelivery, parcelHtml:v215HtmlParcel, loungeHtml:v215HtmlLounge, loungeApps:V229_LOUNGE_APPS, courseHtml:v215HtmlCourse, courseGo:v229CourseGo, courseConfirm:v229CourseConfirm, courseClear:v229CourseClear, coursePaint:v229CoursePaint, courseCompose:v229CourseCompose, courseParse:v229ParseCourse, courseBusy:function(){ return v229CourseBusy; }, courseData:function(){ return v229CourseData; }, courseText:function(){ return v229CourseText; }, courseTaxi:v229CourseTaxi, courseDayMapUrl:v229CourseDayMapUrl, courseTransitUrl:v229CourseTransitUrl, courseMapUrl:v229CourseMapUrl, coursePrompt:v229CoursePrompt, courseDur:v229CourseDur, courseStyles:v229CourseStyles, key:V229_COURSE_KEY, slots:V229_SLOTS, coursePace:function(){ return v229CoursePace; }, courseStart:function(){ return v229CourseStart; }, courseEnd:function(){ return v229CourseEnd; }, courseSelDay:function(){ return v229CourseSelDay; }, courseRemove:v229CourseRemoveStop, courseAdd:v229CourseAdd, courseSaveDay:v229CourseSaveDayToggle, courseRedoDay:v229CourseRedoDay, courseSelectDay:v229CourseSelectDay, courseStayBase:v229CourseBase, courseDayKm:v229DayKm, courseTripTotalKm:v229TripTotalKm, courseBaseBadge:v229CourseBaseBadgeText, courseLt:v229CourseLt, paceOpts:V229_PACE_OPTS, startTimes:V229_START_TIMES, endTimes:V229_END_TIMES },
         v256:{ bookOpen:v256BookOpen, bookClose:v256BookClose, bookStep:v256BookStep, bookPaint:v256BookPaint, bookPageHtml:v256BookPageHtml, bookClick:v256BookClick,
           nextStop:v256NextStop, nextBannerHtml:v256NextBannerHtml, nextStopText:v256NextStopText, markVisited:v256MarkVisited,
           editOpen:v256EditOpen, editSave:v256EditSave, editDelete:v256EditDelete, editMove:v256EditMove, editClose:v256EditClose,
@@ -56401,17 +56393,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     epost:{ n:'우체국택배', pkg:'kr.go.epost.app.findZip', web:'https://www.epost.go.kr/', track:'https://service.epost.go.kr/trace.RetrieveDomRcptTrace.parcel' },
     hanjin:{ n:'한진택배', pkg:'com.hanjintransportation.oneclick', web:'https://www.hanjin.com/', track:'https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do' },
     kakaot:{ n:'카카오T 퀵', pkg:'com.kakao.taxi', web:'https://www.kakaomobility.com/', track:'https://www.kakaomobility.com/' },
-    yamato:{ n:'Yamato Transport (쿠로네코)', pkg:'jp.co.kuronekoyamato.KuronekoyamatoOfficialApp', web:'https://www.kuronekoyamato.co.jp/', track:'https://toi.kuronekoyamato.co.jp/cgi-bin/tneko' },
-    sagawa:{ n:'Sagawa Express', pkg:'jp.co.sagawa.SagawaOfficialApp', web:'https://www.sagawa-exp.co.jp/', track:'https://tracking.sagawa-exp.co.jp/' },
-    japanpost:{ n:'Japan Post (우체국)', pkg:'jp.jppost.pfapp', web:'https://www.post.japanpost.jp/', track:'https://trackings.post.japanpost.jp/services/srv/search/input' },
+    /* v308: 현지 휴대폰 번호·신분증이 필요한 로컬 전용 앱(야마토·사가와·일본우체국·케리·플래시·태국우체국·비엣텔·GHTK·블랙캣)은 제거.
+       일본은 여행자가 바로 예약·이용하는 Airporter · Bounce · LuggAgent · Yamato Hands-Free Travel(영문) 로 교체 (데이터는 modules/v308-fix.js) */
     grabex:{ n:'GrabExpress', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/th/express/', track:'https://www.grab.com/th/express/' },
     lalamove:{ n:'Lalamove', pkg:'hk.easyvan.app.client', web:'https://www.lalamove.com/', track:'https://www.lalamove.com/' },
-    kerry:{ n:'Kerry Express', pkg:'kerry.express.th.mobile.tracking', web:'https://www.kerryexpress.com/th/', track:'https://th.kerryexpress.com/th/track/' },
-    flash:{ n:'Flash Express', pkg:'com.flashexpress.express', web:'https://www.flashexpress.co.th/', track:'https://www.flashexpress.co.th/tracking/' },
-    thaipost:{ n:'Thailand Post', pkg:'th.co.thailandpost.superapp', web:'https://www.thailandpost.co.th/', track:'https://track.thailandpost.co.th/' },
-    viettelpost:{ n:'Viettel Post', pkg:'com.viettel.ViettelPost', web:'https://viettelpost.com.vn/', track:'https://viettelpost.com.vn/tra-cuu-hanh-trinh-don/' },
-    ghtk:{ n:'Giao Hàng Tiết Kiệm', pkg:'vn.giaohangtietkiem.ghtk_pro', web:'https://giaohangtietkiem.vn/', track:'https://i.ghtk.vn/' },
-    blackcat:{ n:'黑貓宅急便 (Black Cat)', pkg:'com.lomrt.blackcat', web:'https://www.t-cat.com.tw/', track:'https://www.t-cat.com.tw/Inquire/Trace.aspx' },
     ups:{ n:'UPS', pkg:'com.ups.mobile.android', web:'https://www.ups.com/', track:'https://www.ups.com/track' },
     fedex:{ n:'FedEx', pkg:'com.fedex.ida.android', web:'https://www.fedex.com/', track:'https://www.fedex.com/fedextrack/' },
     usps:{ n:'USPS', pkg:'com.usps.app', web:'https://www.usps.com/', track:'https://tools.usps.com/go/TrackConfirmAction_input' },
@@ -56422,10 +56407,10 @@ try{ v206ApplyLang(); }catch(e206L){}
   };
   var V229_PARCEL = {
     KR:['cj','epost','hanjin','kakaot'],
-    JP:['yamato','sagawa','japanpost'],
-    TH:['grabex','lalamove','kerry','flash','thaipost'],
-    VN:['grabex','lalamove','viettelpost','ghtk'],
-    TW:['blackcat','lalamove'],
+    JP:['airporter','bounce','luggagent','yamatohf'],
+    TH:['grabex','lalamove'],
+    VN:['grabex','lalamove'],
+    TW:['lalamove'],
     US:['ups','fedex','usps'],
     EU:['dhl','dpd','ups','fedex'],
     SG:['lalamove','grabex'],
@@ -56457,6 +56442,13 @@ try{ v206ApplyLang(); }catch(e206L){}
     for(i = 0; i < ids.length; i++){
       var A = V229_PARCEL_APPS[ids[i]]; if(!A) continue;
       var track = A.track || A.web || '';
+      if(!A.pkg){
+        /* v308: 웹 전용 여행자 서비스 — 공식 웹 버튼만 (v307 데코레이터가 1순위 '공식 웹 배송 조회'로 바꾼다) */
+        h += '<div class="v229appCard"><div class="v229appName"><b>' + (i + 1) + '.</b> ' + v215Esc(A.n) + '</div><div class="v229appBtns">'
+          + (track ? '<button type="button" class="v215btn sm pri" data-v215-act="url" data-v215-val="' + v215Esc(track) + '">' + v215Esc(v215T('prcTrackBtn')) + '</button>' : '')
+          + '</div></div>';
+        continue;
+      }
       h += '<div class="v229appCard"><div class="v229appName"><b>' + (i + 1) + '.</b> ' + v215Esc(A.n) + '</div><div class="v229appBtns">'
         + '<button type="button" class="v215btn sm" data-v215-act="app" data-v215-pkg="' + v215Esc(A.pkg) + '" data-v215-val="' + v215Esc(A.web || '') + '">' + v215Esc(v215T('v227OpenApp')) + '</button>'
         + '<button type="button" class="v215btn sm ghost" data-v215-act="url" data-v215-val="' + v215Esc(v224StoreUrl(A.pkg)) + '">' + v215Esc(v215T('v227PlayStore')) + '</button>'
@@ -59777,7 +59769,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '107', V265_VERSION_CODE = 307;
+  var V265_VERSION = '1.0.' + '108', V265_VERSION_CODE = 308;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -65628,6 +65620,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script type="text/plain" data-jb290-src="modules/v281-hub.js"></script>
 <script type="text/plain" data-jb290-src="modules/v238-v279.js"></script>
 <script src="modules/v307-polish.js"></script>
+<script src="modules/v308-fix.js"></script>
 </body>
 
 </html>

@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.107 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.108 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -108,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 307', vc is not None and int(vc.group(1)) == 307, vc.group(1) if vc else '')
-check('gradle versionName 1.0.107', vn is not None and vn.group(1) == '1.0.107', vn.group(1) if vn else '')
-check('푸터 1.0.107', '<div class="footver">June bee Version 1.0.107</div>' in html)
-check('여행비서 버전 표기 1.0.107', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.107<', html) is not None)
-check('appVersion 7개 국어 = 1.0.107 · 1.0.107 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.107'[^}]*es:'June bee Version 1\.0\.107'\}", html) is not None
-      and html.count('1.0.107') == 9, str(html.count('1.0.107')))
+check('gradle versionCode 308', vc is not None and int(vc.group(1)) == 308, vc.group(1) if vc else '')
+check('gradle versionName 1.0.108', vn is not None and vn.group(1) == '1.0.108', vn.group(1) if vn else '')
+check('푸터 1.0.108', '<div class="footver">June bee Version 1.0.108</div>' in html)
+check('여행비서 버전 표기 1.0.108', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.108<', html) is not None)
+check('appVersion 7개 국어 = 1.0.108 · 1.0.108 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.108'[^}]*es:'June bee Version 1\.0\.108'\}", html) is not None
+      and html.count('1.0.108') == 9, str(html.count('1.0.108')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -204,17 +204,26 @@ check('v215HtmlDelivery — 오늘의 숙소 주소 카드 · 나라 칩(data-v2
 
 PRC = cut('  var V229_PARCEL_APPS = {', '  function v215HtmlParcel()', html)
 need_prc = [('KR', 'com.cjkoreaexpress'), ('KR', 'kr.go.epost.app.findZip'), ('KR', 'com.hanjintransportation.oneclick'), ('KR', 'com.kakao.taxi'),
-            ('JP', 'jp.co.kuronekoyamato.KuronekoyamatoOfficialApp'),
-            ('TH', 'com.grabtaxi.passenger'), ('TH', 'hk.easyvan.app.client'), ('TH', 'kerry.express.th.mobile.tracking'),
-            ('TH', 'com.flashexpress.express'),
-            ('VN', 'com.viettel.ViettelPost'), ('VN', 'vn.giaohangtietkiem.ghtk_pro'),
+            ('TH', 'com.grabtaxi.passenger'), ('TH', 'hk.easyvan.app.client'),
             ('US', 'com.ups.mobile.android'), ('US', 'com.fedex.ida.android'), ('US', 'com.usps.app'),
             ('EU', 'com.dhl.exp.dhlmobile'), ('CN', 'com.sf.iapp')]
 missp = [pk for cc, pk in need_prc if pk not in PRC]
-check('V229_PARCEL_APPS — 한국·일본·태국·베트남·대만·미국·유럽·동남아·중국 패키지명 (브리프 15개) 모두 포함', not missp, str(missp[:5]))
+check('V229_PARCEL_APPS — 여행자가 쓸 수 있는 한국·태국·미국·유럽·중국 앱 패키지명 포함', not missp, str(missp[:5]))
+old_local = ['jp.co.kuronekoyamato.KuronekoyamatoOfficialApp', 'jp.co.sagawa.SagawaOfficialApp', 'jp.jppost.pfapp',
+             'kerry.express.th.mobile.tracking', 'com.flashexpress.express', 'th.co.thailandpost.superapp',
+             'com.viettel.ViettelPost', 'vn.giaohangtietkiem.ghtk_pro', 'com.lomrt.blackcat']
+check('V229_PARCEL_APPS — 현지 번호·신분증이 필요한 로컬 전용 앱 9개 제거(v308)', not [p for p in old_local if p in PRC], str([p for p in old_local if p in PRC]))
+V308MOD = open(os.path.join(ROOT, 'modules', 'v308-fix.js'), encoding='utf-8').read() if os.path.exists(os.path.join(ROOT, 'modules', 'v308-fix.js')) else ''
+check('v308-fix.js — 일본 여행자용 Airporter · Bounce · LuggAgent · Yamato Hands-Free(영문 웹) + JP/TH/VN/TW 목록',
+      all(k in V308MOD for k in ['Airporter', 'Bounce', 'LuggAgent', 'Yamato Hands-Free', 'airporter.co.jp', 'bounce.com', 'luggagent.com/japan', 'global-yamato.com/en/hands-free-travel'])
+      and "PC.JP = ['airporter','bounce','luggagent','yamatohf'];" in V308MOD
+      and "PC.TH = ['grabex','lalamove'];" in V308MOD and "PC.VN = ['grabex','lalamove'];" in V308MOD and "PC.TW = ['lalamove'];" in V308MOD)
+check('V229_PARCEL — JP 는 여행자용 4개 웹 서비스, TH/VN 은 Grab·Lalamove, TW 는 Lalamove',
+      "JP:['airporter','bounce','luggagent','yamatohf']" in html and "TH:['grabex','lalamove']" in html
+      and "VN:['grabex','lalamove']" in html and "TW:['lalamove']" in html)
 check('V229_PARCEL_ORDER 13개국 · GPS 현재 국가 기본 · 택배/빠른배송 앱 + track(배송조회/예약 웹)',
       "var V229_PARCEL_ORDER = ['KR','JP','TH','VN','TW','US','EU','SG','HK','MY','PH','ID','CN'];" in html
-      and "return c || 'TH';" in func_src(html, 'v229ParCcNow') and PRC.count('track:') >= 15)
+      and "return c || 'TH';" in func_src(html, 'v229ParCcNow') and PRC.count('track:') >= 12)
 check('v215HtmlParcel — 나라 칩(data-v229-parcc) · 📱 앱 열기 · ▶️ Play 스토어 · 🔎 배송조회/예약 웹(prcTrackBtn)',
       "data-v229-parcc=\"" in func_src(html, 'v215HtmlParcel') and "prcTrackBtn" in func_src(html, 'v215HtmlParcel')
       and "v215T('v227PlayStore')" in func_src(html, 'v215HtmlParcel') and "v215T('v227OpenApp')" in func_src(html, 'v215HtmlParcel'))
@@ -415,7 +424,7 @@ var HUB_PLUGS = { TH:{v:220,hz:50,types:'A/B/C/O',verdict:'ok'}, JP:{v:110,hz:50
 var JB136 = { fxConvert:function(v, from, to, rates, man){ return null; }, fxMoney:function(n){ return String(n); }, FX_FALLBACK:{} };
 window.jbFx = { home:function(){ return 'KRW'; }, local:function(){ return 'THB'; }, rates:function(){ return {}; }, manual:function(){ return null; } };
 '''
-S1 = PRE_JS + V215_JS + r'''
+S1 = PRE_JS + V215_JS + "\n" + open(os.path.join(ROOT, 'modules', 'v308-fix.js'), encoding='utf-8').read() + r'''
 var __out = {};
 window.jb215.toolOpen('delivery');
 var h = __els['v215ToolScroll'].innerHTML;
@@ -431,9 +440,9 @@ var h2 = __els['v215ToolScroll'].innerHTML;
 __out.dlvTh = h2.indexOf('GrabFood') >= 0 && h2.indexOf('com.linecorp.linemanth') >= 0 && h2.indexOf('foodpanda') >= 0 && h2.indexOf('com.grabtaxi.passenger') >= 0;
 window.jb215.toolOpen('parcel');
 var p1 = __els['v215ToolScroll'].innerHTML;
-__out.parJp = p1.indexOf('Yamato') >= 0 && p1.indexOf('Sagawa') >= 0 && p1.indexOf('Japan Post') >= 0
-  && p1.indexOf('jp.co.kuronekoyamato.KuronekoyamatoOfficialApp') >= 0 && p1.indexOf('data-v215-act="app"') >= 0 && p1.indexOf('toi.kuronekoyamato') >= 0;
-__out.parPkg = p1.indexOf('play.google.com/store/apps/details?id=jp.jppost.pfapp') >= 0;
+__out.parJp = p1.indexOf('Airporter') >= 0 && p1.indexOf('Bounce') >= 0 && p1.indexOf('LuggAgent') >= 0 && p1.indexOf('Yamato Hands-Free') >= 0
+  && p1.indexOf('https://airporter.co.jp/') >= 0 && p1.indexOf('data-v215-act="url"') >= 0 && p1.indexOf('Yamato Transport') < 0 && p1.indexOf('Sagawa') < 0 && p1.indexOf('Japan Post') < 0;
+__out.parPkg = p1.indexOf('data-v215-act="app"') < 0 && p1.indexOf('play.google.com/store') < 0;
 window.jb215.onToolClick({ target:{ getAttribute:function(k){ return k === 'data-v229-parcc' ? 'KR' : null; } } });
 var p2 = __els['v215ToolScroll'].innerHTML;
 __out.parKr = p2.indexOf('CJ대한통운') >= 0 && p2.indexOf('com.cjkoreaexpress') >= 0 && p2.indexOf('kr.go.epost.app.findZip') >= 0 && p2.indexOf('com.hanjintransportation.oneclick') >= 0 && p2.indexOf('com.kakao.taxi') >= 0 && p2.indexOf('cjlogistics.com/ko/tool/parcel/tracking') >= 0;
@@ -519,7 +528,7 @@ o.update(o2)
 
 check('quickjs: 🛵 배달 앱 — GPS(JP) 기본 → Uber Eats·Demae-can·Wolt · 패키지명·Play 스토어 URL · 앱 열기 · 주소 복사 버튼 3개', o.get('dlvJp') is True and o.get('dlvStore') is True and o.get('dlvCopyBtns') == 3 and o.get('dlvCopyVal') is True and o.get('dlvTitle') == '🛵 현지 배달 앱', '%s/%s' % (o.get('dlvCopyBtns'), o.get('dlvTitle')))
 check('quickjs: 🛵 나라 칩 14개 · TH 선택 → GrabFood·LINE MAN·foodpanda', o.get('dlvChips') == 14 and o.get('dlvTh') is True, str(o.get('dlvChips')))
-check('quickjs: 📦 택배 앱 — GPS(JP) 기본 → Yamato·Sagawa·Japan Post · 배송조회 웹 · KR 선택 → CJ대한통운·우체국·한진·카카오T 퀵', o.get('parJp') is True and o.get('parPkg') is True and o.get('parKr') is True)
+check('quickjs: 📦 택배 앱 — GPS(JP) 기본 → 여행자용 Airporter·Bounce·LuggAgent·Yamato Hands-Free 웹(앱/Play 버튼 없음) · KR 선택 → CJ대한통운·우체국·한진·카카오T 퀵', o.get('parJp') is True and o.get('parPkg') is True and o.get('parKr') is True)
 check('quickjs: 🛋️ 공항 라운지 — 무료 카드 꿀팁 · 출발 2~3일 전 체크 · 앱 3종(더 라운지·Priority Pass·클룩) · LoungeKey/DragonPass', o.get('lounge') is True)
 check('quickjs: 🗺️ 코스 뷰 — 입력칸·일정/스타일 칩·음성 입력 · 저장된 항공편(LJ001)·숙소(시암 호텔) 자동 표시', o.get('course0') is True)
 check('quickjs: 칩 선택(3박4일·힐링·마사지·맛집·야시장) → 완성 멘트 "BKK 3박 4일, 힐링·마사지, 맛집·야시장 위주로 …" 자동 입력 · 선택 칩 on', o.get('composedInHtml') is True and o.get('durOn') is True and o.get('styOn') is True and (o.get('composed') or '').startswith('방콕 3박 4일, 힐링·마사지, 맛집·야시장 위주로'), str(o.get('composed'))[:60])

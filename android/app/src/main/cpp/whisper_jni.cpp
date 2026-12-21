@@ -49,6 +49,9 @@ static std::string norm_text(const std::string & in) {
     return out;
 }
 
+// v308: UTF-8 글자 단위 판정에 쓴다 (정의는 아래 utf8_split)
+static std::vector<std::string> utf8_split(const std::string & s);
+
 static bool is_noise_text(const std::string & t) {
     static const char * noise[] = {
             "[BLANK_AUDIO]", "(silence)", "[silence]", "(무음)", "[음악]", "[Music]",
@@ -61,16 +64,14 @@ static bool is_noise_text(const std::string & t) {
             "Thanks for watching.", "Thanks for watching!",
             "Thank you for watching.", "Please subscribe.", "Subtitles by the Amara.org community",
             // 무음·잡음에서 Whisper 가 자주 지어내는 방송·유튜브 상투구 (v107)
-            "MBC", "KBS", "SBS", "YTN", "MBN", "JTBC", "EBS",
             "MBC 뉴스", "KBS 뉴스", "SBS 뉴스", "YTN 뉴스", "MBN 뉴스", "JTBC 뉴스",
             "MBC뉴스", "KBS뉴스", "SBS뉴스", "YTN뉴스", "MBN뉴스", "JTBC뉴스",
-            "구독", "구독과 좋아요", "좋아요와 구독", "구독 좋아요", "좋아요", "알림", "알림 설정",
-            "알림설정", "수고하셨습니다", "수고 하셨습니다", "영상", "자막", "방송", "시청",
+            "구독과 좋아요", "좋아요와 구독", "구독 좋아요",
             "다음 영상에서 만나요", "다음 영상에서 만나요.", "오늘도 시청해 주셔서 감사합니다",
             "영상 시청해 주셔서 감사합니다", "영상 시청해주셔서 감사합니다",
             "구독과 좋아요 부탁드립니다.", "구독과 좋아요 눌러 주세요", "좋아요와 구독 부탁드립니다",
             "MBC 뉴스 김성현입니다", "KBS 뉴스입니다", "SBS 뉴스입니다", "YTN입니다",
-            "Subscribe", "Like and subscribe", "Thanks for watching", "Please like and subscribe",
+            "Like and subscribe", "Thanks for watching", "Please like and subscribe",
             "Don't forget to subscribe", "See you in the next video", "Subtitles by",
     };
     const std::string n = norm_text(t);
@@ -79,17 +80,56 @@ static bool is_noise_text(const std::string & t) {
         if (t == s) return true;
         if (n == norm_text(s)) return true;
     }
-    // 같은 짧은 토막이 계속 반복되는 환각 ("감사합니다 감사합니다 감사합니다 …") 도 버린다
-    // 공백 없이 이어 붙인 글자가 같은 2~8글자 덩어리의 반복이면 환각으로 본다.
-    if (n.size() >= 6) {
-        for (size_t len = 2; len <= 8 && len * 2 <= n.size(); len++) {
-            if (n.size() % len != 0) continue;
-            bool same = true;
-            for (size_t i = len; i < n.size() && same; i++) {
-                if (n[i] != n[i % len]) same = false;
+    // v308: 반복 환각 판정은 UTF-8 '글자' 단위로 한다.
+    //   예전에는 바이트 수(6~8) 기준이라 3바이트 한자 2개("谢谢" = 6바이트)도 반복으로 보고
+    //   통째로 지웠다(P0 — 84개 언어 정상 발화 192건 중 28건 삭제).
+    //   이제는 공백으로 나눈 토막 안에서 같은 글자가 4번 이상 연속인 경우만 환각으로 본다.
+    //   ("aaaa" · "아아아아" · "ㅋㅋㅋㅋ" 는 걸러지고 "Oo oo" · "Hello hello" · "네네" · "ありがとう" 는 통과)
+    //   한자(CJK)는 "谢谢谢谢" 같은 정상 겹말이 있어 6번 이상 연속일 때만 버린다.
+    {
+        std::vector<std::string> toks;
+        std::string cur;
+        for (char c : t) {
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                if (!cur.empty()) { toks.push_back(cur); cur.clear(); }
+            } else {
+                cur += c;
             }
-            if (same) return true;
         }
+        if (!cur.empty()) toks.push_back(cur);
+        for (const std::string & tok : toks) {
+            const std::vector<std::string> tc = utf8_split(tok);
+            size_t run = 1;
+            for (size_t i = 1; i < tc.size(); i++) {
+                if (norm_text(tc[i]) == norm_text(tc[i - 1])) {
+                    run++;
+                    if (run >= 4) {
+                        const unsigned char c0 = (unsigned char) tc[i][0];
+                        const bool cjk = (tc[i].size() == 3 && c0 >= 0xE4 && c0 <= 0xE9);
+                        if (!cjk || run >= 6) return true;
+                    }
+                } else {
+                    run = 1;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// v308: 한 단어짜리 방송·구독·유튜브 상투어는 정상 여행 회화로도 나올 수 있어
+//   무조건 버리지 않고, 모델이 '말소리 아님'으로 봤거나(no_speech_prob 높음) 오디오가 너무 짧을 때만 버린다.
+static bool is_weak_noise_text(const std::string & t) {
+    static const char * weak[] = {
+            "MBC", "KBS", "SBS", "YTN", "MBN", "JTBC", "EBS",
+            "구독", "좋아요", "알림", "알림 설정", "알림설정",
+            "수고하셨습니다", "수고 하셨습니다", "영상", "자막", "방송", "시청",
+            "Subscribe",
+    };
+    const std::string n = norm_text(t);
+    if (n.empty()) return false;
+    for (const char * s : weak) {
+        if (t == s || n == norm_text(s)) return true;
     }
     return false;
 }
@@ -116,13 +156,15 @@ static bool is_greeting_text(const std::string & t) {
 
 // 정규화한 글자가 같은 토막의 반복인지 확인 ("감사합니다감사합니다" 같은 되풀이 환각)
 static bool is_repeat_token_text(const std::string & t) {
-    const std::string n = norm_text(t);
-    if (n.size() < 4) return false;
-    for (size_t len = 2; len <= 8 && len * 2 <= n.size(); len++) {
-        if (n.size() % len != 0) continue;
+    // v308: UTF-8 글자 단위 · 같은 토막이 3번 이상 반복될 때만 되풀이 환각으로 본다
+    //   ("Thank you thank you" 처럼 한 번 되풀이한 정상 발화는 greeting gate 에서 살린다)
+    const std::vector<std::string> ch = utf8_split(norm_text(t));
+    if (ch.size() < 6) return false;
+    for (size_t len = 2; len <= 12 && len * 3 <= ch.size(); len++) {
+        if (ch.size() % len != 0) continue;
         bool same = true;
-        for (size_t i = len; i < n.size() && same; i++) {
-            if (n[i] != n[i % len]) same = false;
+        for (size_t i = len; i < ch.size() && same; i++) {
+            if (ch[i] != ch[i % len]) same = false;
         }
         if (same) return true;
     }
@@ -444,6 +486,11 @@ Java_com_junseongwon_translatorvoice_WhisperEngine_nativeTranscribe(
              (long long) (clock() * 1000 / CLOCKS_PER_SEC) - t0);
 
         if (is_noise_text(out)) return env->NewStringUTF("");
+        // v308: 약한 상투어(좋아요·영상·Subscribe 등)는 저신뢰(무음 확률 높음·0.6초 미만)일 때만 버린다
+        if (is_weak_noise_text(out) && (max_no_speech > 0.30f || audio_ms < 600)) {
+            LOGI("weak noise dropped: no_speech=%.2f audio_ms=%d", max_no_speech, audio_ms);
+            return env->NewStringUTF("");
+        }
         // v301: 정상 인사말(감사합니다 · 고맙습니다 · Thank you)은 실제 말이면 그대로 돌려준다.
         //   무음 환각은 ① 모델이 말소리가 아니라고 본 확률이 높거나(no_speech_prob > 0.30)
         //              ② 들린 구간이 너무 짧거나(audio_ms < 600 · voicedMs<600 대리값)

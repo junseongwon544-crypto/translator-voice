@@ -373,7 +373,7 @@
     var l = 'ko';
     try{ l = String(localStorage.getItem('ui_lang_v1') || 'ko'); }catch(e){}
     if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
-    if(LANGS.indexOf(l) < 0) l = 'ko';
+    if(LANGS.indexOf(l) < 0) l = 'en';   /* v308: 내장 7개 국어 밖이면 영어로 */
     return l;
   }
   function v305T(k, vars){
@@ -1454,7 +1454,7 @@
     var l = 'ko';
     try{ l = String(localStorage.getItem('ui_lang_v1') || 'ko'); }catch(e){}
     if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
-    if(LANGS.indexOf(l) < 0) l = 'ko';
+    if(LANGS.indexOf(l) < 0) l = 'en';   /* v308: 내장 7개 국어 밖이면 영어로 */
     return l;
   }
   var V306_I18N = {

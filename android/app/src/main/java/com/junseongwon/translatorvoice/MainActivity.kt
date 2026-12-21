@@ -4530,15 +4530,22 @@ class MainActivity : Activity() {
             }
         }
 
-        /** 그 언어의 음성읽기(TTS) 데이터가 준비되었는지 */
+        /** 그 언어의 음성읽기(TTS) 데이터가 준비되었는지 (v308: 지역 코드·speak 태그 기준) */
         private fun ttsStateFor(lang: String): String {
             val t = tts ?: return "missing"
             return try {
-                val tag = lang.replace('_', '-')
-                val loc = when (tag) {
-                    "zh" -> Locale.SIMPLIFIED_CHINESE
-                    "zh-TW" -> Locale.TRADITIONAL_CHINESE
-                    "pt" -> Locale("pt", "BR")
+                val tag = (lang ?: "").trim().replace('_', '-')
+                val low = tag.lowercase(Locale.ROOT)
+                val loc = when {
+                    low == "zh" || low == "zh-cn" || low == "zh-hans" -> Locale.SIMPLIFIED_CHINESE
+                    low == "zh-tw" || low == "zh-hk" || low == "zh-hant" || low == "zh-mo" -> Locale.TRADITIONAL_CHINESE
+                    low == "tl" || low == "fil" || low.startsWith("fil-") -> Locale("fil", "PH")
+                    low == "pt" || low == "pt-pt" -> Locale("pt", "PT")
+                    low == "pt-br" -> Locale("pt", "BR")
+                    low == "jw" || low == "jv" || low == "jv-id" -> Locale("jv", "ID")
+                    low == "no" || low == "nb" || low == "nn" || low == "nb-no" -> Locale("nb", "NO")
+                    low == "he" || low == "iw" -> Locale("he", "IL")
+                    low == "id" || low == "in" -> Locale("id", "ID")
                     else -> {
                         val p = tag.split("-")
                         if (p.size >= 2) Locale(p[0], p[1]) else Locale(p[0])
