@@ -5,9 +5,9 @@
   · 여행 비서(#aiModal)에서 오른쪽→왼쪽 스와이프(또는 헤더 챕터 탭) → 챕터 2 #v276CommModal 스르륵 열림
     챕터 2에서 왼쪽→오른쪽 스와이프(또는 뒤로 가기/닫기) → 여행 비서 복귀
   · 원형 아이콘 6개: 📖 책자 공유 · 🗺️ 여행자 보드 · 💬 현지 Q&A · 🤝 동행·번개 · 🏆 베스트 여행기 · 🎁 제휴 특가(준비 중)
-  · 📖 책자 공유: jb261_saved_courses_v1 코스 → LZSS 압축 + base64url(JB276-…) 공유 코드 왕복 · 서버 없이 100%
+  · 📔 일기·코스 공유(v288 개편): jb261_saved_courses_v1 코스 → LZSS 압축 + base64url(JB276-…) 공유 코드 왕복 · 서버 없이 100%
   · 🗺️ 여행자 보드 · 💬 현지 Q&A: 워커 /community (없으면 로컬 미리보기 모드 jb276_comm_local_v1)
-    익명 기기 ID jb276_comm_uid_v1 · 자동 닉네임 jb276_comm_nick_v1 · PII 안내 · 필터 · 신고 3회 숨김 · 차단 · 하루 5글
+    익명 기기 ID jb276_comm_uid_v1 · 자동 닉네임 jb276_comm_nick_v1 · PII 안내 · 필터 · 신고 3회 숨김 · 차단 · 하루 3글(v288)
   · 추가 요청(19:59): 하단 바 4칸 아이콘을 42px 원 · 46px 버튼 · 21px 이모지로 키워 흰색 바에 꽉 차게
   · 7개 국어 · 다크 테마 · v275 이하 기능 보존
 
@@ -66,15 +66,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 287 · versionName 1.0.87',
-      vc is not None and int(vc.group(1)) == 287 and vn is not None and vn.group(1) == '1.0.87')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.87 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.87</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
-      and html.count('1.0.87') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.87')))
-check('버전 폴백 1.0.87 · V265_VERSION 1.0.87 / versionCode 287',
-      "ver = '1.0.' + '87'" in html and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html)
+check('gradle versionCode 288 · versionName 1.0.88',
+      vc is not None and int(vc.group(1)) == 288 and vn is not None and vn.group(1) == '1.0.88')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.88 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.88</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.88<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.88'[^}]*es:'June bee Version 1\.0\.88'\}", html) is not None
+      and html.count('1.0.88') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.88')))
+check('버전 폴백 1.0.88 · V265_VERSION 1.0.88 / versionCode 288',
+      "ver = '1.0.' + '88'" in html and "var V265_VERSION = '1.0.' + '88', V265_VERSION_CODE = 288;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -85,8 +85,8 @@ check('v278 공지가 각 언어 맨 위 (그 아래 v277·v276·v275·v274·v27
       and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 업데이트') < html.find('✨ June bee v275 ')
       < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html
-               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 업데이트" in html))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v288 " % lg) in html
+               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v288 업데이트" in html))
               for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -116,8 +116,8 @@ check('여행 비서 헤더 아래에도 같은 챕터 탭(#v276AiTabs: 🧳 여
 check('원형 아이콘 6개 — 📖 책자 공유 · 🗺️ 여행자 보드 · 💬 현지 Q&A · 🤝 동행·번개 · 🏆 베스트 여행기 · 🎁 제휴 특가(준비 중 배지 3개)',
       all(('id="v276Ico' + k + '"') in comm for k in ['Book', 'Board', 'Qa', 'Meet', 'Best', 'Deals'])
       and all(('class="v276ico v276ico' + k + '"') in comm for k in ['Book', 'Board', 'Qa', 'Meet', 'Best', 'Deals'])
-      and comm.count('class="v276soonBadge"') == 3
-      and '>📖</span>' in comm and '>🗺️</span>' in comm and '>💬</span>' in comm
+      and comm.count('class="v276soonBadge"') == 2
+      and '>📔</span>' in comm and '>🗺️</span>' in comm and '>💬</span>' in comm
       and '>🤝</span>' in comm and '>🏆</span>' in comm and '>🎁</span>' in comm)
 check('카드 패널 4개 — 📖 책자 공유(#v276SharePanel) · 🗺️ 여행자 보드(#v276BoardPanel) · 💬 현지 Q&A(#v276QaPanel) · 준비 중(#v276SoonPanel) 모두 hidden',
       all(('id="%s" class="v276panel" hidden' % pid) in comm
@@ -126,7 +126,7 @@ check('책자 공유 UI — 코스 고르기 목록 · 공유 코드 만들기 �
       all(x in comm for x in ['id="v276ShareList"', 'id="v276ShareMake"', 'id="v276ShareOut" readonly', 'id="v276ShareCopy"',
                               'id="v276ShareIn"', 'id="v276SharePreview" hidden', 'id="v276ShareAddBtn"']))
 check('여행자 보드 · Q&A 안전 안내 — 개인정보(전화번호·주소·계좌·여권번호) 입력 금지 문구 · 도시·날짜·제목·내용 · 하루 5글 표시 · 목록',
-      comm.count('data-v276-k="v276WarnPii"') == 2
+      comm.count('data-v276-k="v276WarnPii"') == 3
       and '전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요' in comm
       and all(x in comm for x in ['id="v276BoardCity"', 'id="v276BoardRoom"', 'id="v276BoardTitle"', 'id="v276BoardBody"',
                                   'id="v276BoardPost"', 'id="v276BoardDaily"', 'id="v276BoardList"',
@@ -183,7 +183,7 @@ print('\n[④ 7개 국어 사전 · data-v276-k 모두 사전에 존재]')
 _v276i0 = html.find('  var V276_COMM_URL')
 v276blk = html[_v276i0:html.find('  /* ==== /v276 ==== */', _v276i0)]
 tbl = cut('  var V276_T = {', '\n  };', v276blk)
-rows = re.findall(r'\n    (v276[A-Za-z0-9]+):\{((?:[^\n]*))\}', tbl)
+rows = re.findall(r'\n    (v2(?:76|88)[A-Za-z0-9]+):\{((?:[^\n]*))\}', tbl)
 T = {}
 for k, body in rows:
     cells = dict(re.findall(r"(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", body))
@@ -203,7 +203,7 @@ check('상수 — V276_COMM_URL 워커 /community · V276_UID_KEY jb276_comm_uid
       and "var V276_NICK_KEY = 'jb276_comm_nick_v1';" in v276blk
       and "var V276_LOCAL_KEY = 'jb276_comm_local_v1';" in v276blk
       and "var V276_SAVED_KEY = 'jb261_saved_courses_v1';" in v276blk
-      and 'var V276_DAILY_MAX = 5, V276_REPORT_HIDE = 3;' in v276blk)
+      and 'var V276_DAILY_MAX = 3, V288_MEET_DAILY_MAX = 2, V276_REPORT_HIDE = 3;' in v276blk)
 check('준비 중 카드 3종 — 🤝 동행·번개 / 🏆 베스트 여행기 / 🎁 제휴 특가 (결제 중개 없음 · 공식 제휴 링크만 예정 문구)',
       all(x in T for x in ['v276SoonMeet', 'v276SoonBest', 'v276SoonDeals'])
       and '공식 제휴 링크로만' in T['v276SoonDeals']['ko'] and '결제하지 않아요' in T['v276SoonDeals']['ko']
@@ -328,7 +328,7 @@ v276OpenCommunity('left');
 v276PanelOpen('meet');
 out.soon_meet = __get('v276SoonPanel').hidden === false && __get('v276SoonTitle').textContent === '🤝 동행·번개'
   && __get('v276SoonIco').textContent === '🤝' && __get('v276SoonDesc').textContent.indexOf('같은 도시') >= 0;
-v276PanelBack(); v276PanelOpen('best'); out.soon_best = __get('v276SoonTitle').textContent === '🏆 베스트 여행기';
+v276PanelBack(); v276PanelOpen('best'); out.soon_best = __get('v276BestPanel').hidden === false && v276State.panel === 'best';
 v276PanelBack(); v276PanelOpen('deals'); out.soon_deals = __get('v276SoonTitle').textContent === '🎁 제휴 특가';
 v276CommBack();
 
@@ -387,7 +387,7 @@ out.local_mode = v276State.server === 'off' && __get('v276HubMode').textContent.
   && __get('v276HubMode').hidden === false;
 v276OpenCommunity('left'); v276PanelOpen('board');
 out.seed_board = __get('v276BoardList').innerHTML.indexOf('여행자 보드 사용법') >= 0 && __get('v276BoardList').innerHTML.indexOf('seed-board-1') >= 0;
-out.daily_text0 = __get('v276BoardDaily').textContent === '오늘 0/5개 작성 · 하루 5개까지';
+out.daily_text0 = __get('v276BoardDaily').textContent === '오늘 0/3개 작성 · 하루 3개까지';
 /* 입력 검증 */
 out.v_city = v276ValidatePost('board', { city:'', room:'x', title:'t', body:'b' }) === 'v276NeedCity';
 out.v_room = v276ValidatePost('board', { city:'c', room:'', title:'t', body:'b' }) === 'v276NeedRoom';
@@ -408,7 +408,7 @@ v276PaintFeed('board');
 out.post1_html = __get('v276BoardList').innerHTML.indexOf('첫 글 &lt;b&gt;제목&lt;/b&gt;') >= 0
   && __get('v276BoardList').innerHTML.indexOf('안녕하세요 &amp; 반가워요') >= 0
   && __get('v276BoardList').innerHTML.indexOf('<b>제목</b>') < 0;
-out.daily_text1 = __get('v276BoardDaily').textContent === '오늘 1/5개 작성 · 하루 5개까지';
+out.daily_text1 = __get('v276BoardDaily').textContent === '오늘 1/3개 작성 · 하루 3개까지';
 var r1bad = v276LocalAddPost('board', { city:'방콕', room:'x', title:'광고', body:'https://spam.example' });
 out.post_bad = r1bad.ok === false && r1bad.err === 'v276FilterAd';
 /* 댓글 */
@@ -446,16 +446,16 @@ var blk = v276Block('5eed0001');
 out.block_ok = blk === true && v276LocalLoad().blocked.indexOf('5eed0001') >= 0;
 v276PaintFeed('board');
 out.block_hidden_html = __get('v276BoardList').innerHTML.indexOf('seed-board-1') < 0;
-/* 하루 5글 제한 — 지금까지 2글(r1·r2) → 3글 더 */
+/* 하루 3글 제한(v288) — 지금까지 2글(r1·r2) → 1글 더 */
 var added = 0;
-for(var i = 0; i < 3; i++){ var ok1 = v276LocalAddPost('qa', { title:'질문 ' + i, body:'내용 ' + i }); if(ok1.ok) added++; }
-out.daily_after_fill = v276DailyCount(v276LocalLoad()) === 5;
-var r6 = v276LocalAddPost('qa', { title:'여섯번째', body:'안될거야' });
+for(var i = 0; i < 1; i++){ var ok1 = v276LocalAddPost('qa', { title:'질문 ' + i, body:'내용 ' + i }); if(ok1.ok) added++; }
+out.daily_after_fill = v276DailyCount(v276LocalLoad()) === 3;
+var r6 = v276LocalAddPost('qa', { title:'네번째', body:'안될거야' });
 out.daily_limit = r6.ok === false && r6.err === 'v276DailyLimit';
 v276PaintFeed('qa');
-out.daily_text_full = __get('v276QaDaily').textContent === '오늘 5/5개 작성 · 하루 5개까지';
+out.daily_text_full = __get('v276QaDaily').textContent === '오늘 3/3개 작성 · 하루 3개까지';
 /* 다음 날이 되면 다시 작성 가능 */
-var lo4 = v276LocalLoad(); lo4.daily = { date:'2000-01-01', count:5 }; v276LocalSave(lo4);
+var lo4 = v276LocalLoad(); lo4.daily = { date:'2000-01-01', count:3 }; v276LocalSave(lo4);
 out.daily_next_day = v276DailyCount(v276LocalLoad()) === 0 && v276LocalAddPost('qa', { title:'내일 질문', body:'다시 시작' }).ok === true;
 /* Q&A 패널 */
 v276PanelBack(); v276PanelOpen('qa');
@@ -519,14 +519,14 @@ check('quickjs: 가져오기 — 문구 속 코드 추출 → 미리보기(제�
       q.get('preview') is True and q.get('added') is True and q.get('added_list') is True and q.get('added_reset') is True
       and q.get('added_toast') == '📚 저장한 코스에 추가했어요' and q.get('share_empty') is True,
       str({k: q.get(k) for k in ['preview', 'added_list', 'added_toast']}))
-check('quickjs: 워커 미배포 폴백 — 상태 off · 「🧪 서버 연결 준비 중이에요 (로컬 미리보기 모드)」 배너 · 로컬 시드 글 표시 · 하루 0/5 표시',
+check('quickjs: 워커 미배포 폴백 — 상태 off · 「🧪 서버 연결 준비 중이에요 (로컬 미리보기 모드)」 배너 · 로컬 시드 글 표시 · 하루 0/3 표시',
       q.get('local_mode') is True and q.get('seed_board') is True and q.get('daily_text0') is True and q.get('daily_after_fill') is True)
 check('quickjs: 글 검증(도시·날짜·제목·내용) · 필터(욕설·전화/여권/계좌 → PII · URL/카톡 → 광고 · 정상 통과)',
       q.get('v_city') is True and q.get('v_room') is True and q.get('v_title') is True and q.get('v_body') is True
       and q.get('f_bad') is True and q.get('f_pii') is True and q.get('f_ad') is True and q.get('f_ok') is True
       and q.get('v_pii_post') is True and q.get('post_bad') is True,
       str({k: q.get(k) for k in ['f_bad', 'f_pii', 'f_ad', 'f_ok', 'post_bad']}))
-check('quickjs: 로컬 글 작성 — jb276_comm_local_v1 저장 · 닉네임·ah · HTML 이스케이프(<b>→&lt;b&gt;, &→&amp;) · 오늘 1/5 표시',
+check('quickjs: 로컬 글 작성 — jb276_comm_local_v1 저장 · 닉네임·ah · HTML 이스케이프(<b>→&lt;b&gt;, &→&amp;) · 오늘 1/3 표시',
       q.get('post1') is True and q.get('post1_daily') is True and q.get('post1_html') is True and q.get('daily_text1') is True,
       str({k: q.get(k) for k in ['post1', 'post1_html', 'daily_text1']}))
 check('quickjs: 댓글 등록 · 욕설 거부 · 없는 글 거부 · 좋아요 토글(글 1→0, 댓글 1)',
@@ -538,7 +538,7 @@ check('quickjs: 신고 — 같은 기기 1회만(v276ReportDone) · 누적 3회�
       str({k: q.get(k) for k in ['report_once', 'report_hide3', 'report_hidden_html']}))
 check('quickjs: 기기 차단 — 로컬 차단 목록에 추가하고 그 글쓴이 글을 즉시 숨김',
       q.get('block_ok') is True and q.get('block_hidden_html') is True)
-check('quickjs: 하루 5글 제한 — 5개 채우면 6번째 v276DailyLimit · 오늘 5/5 표시 · 날짜가 바뀌면 다시 작성 가능',
+check('quickjs: 하루 3글 제한(v288) — 3개 채우면 4번째 v276DailyLimit · 오늘 3/3 표시 · 날짜가 바뀌면 다시 작성 가능',
       q.get('daily_limit') is True and q.get('daily_text_full') is True and q.get('daily_next_day') is True,
       str({k: q.get(k) for k in ['daily_limit', 'daily_text_full', 'daily_next_day']}))
 check('quickjs: Q&A 시드 · UID/로컬 저장 키 확인', q.get('qa_seed') is True and q.get('uid_key') is True and q.get('local_key') is True)

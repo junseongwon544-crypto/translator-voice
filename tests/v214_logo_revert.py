@@ -4,7 +4,7 @@
   · v213 에서 </style> 직전에 덧붙인 .jbword / .jbword::after 3D CSS 블록을 제거해
     v212 때의 원래 깔끔한 워드마크(.jbword) 스타일로 되돌린다
   · 🐝 아이콘(.jbmark) · 상단 마크업 · 나머지 기능은 그대로
-  · versionCode 248 / versionName 1.0.87 · 7개 국어 appVersion · v214 공지 카드 7개 국어
+  · versionCode 248 / versionName 1.0.88 · 7개 국어 appVersion · v214 공지 카드 7개 국어
   · index.html == assets/index.html 바이트 일치 · esprima 문법 검사
 
   python3 tests/v214_logo_revert.py [index.html 경로]
@@ -68,13 +68,13 @@ print('v214 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
-check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
-check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
-check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
-check('appVersion 7개 국어 = 1.0.87',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None)
-check('1.0.87 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.87') == 9, str(html.count('1.0.87')))
+check('gradle versionCode 288', vc is not None and int(vc.group(1)) == 288, vc.group(1) if vc else '')
+check('gradle versionName 1.0.88', vn is not None and vn.group(1) == '1.0.88', vn.group(1) if vn else '')
+check('푸터 1.0.88', '<div class="footver">June bee Version 1.0.88</div>' in html)
+check('여행비서 버전 표기 1.0.88', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.88<', html) is not None)
+check('appVersion 7개 국어 = 1.0.88',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.88'[^}]*es:'June bee Version 1\.0\.88'\}", html) is not None)
+check('1.0.88 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.88') == 9, str(html.count('1.0.88')))
 check('v214 공지 카드 7개 국어', html.count('✨ June bee v214 ') == 7, str(html.count('✨ June bee v214 ')))
 cards = re.findall(r'✨ June bee v214 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v214 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -162,7 +162,7 @@ check('#v210AiFooter = 메인 .appfoot 과 같은 4줄 구조 (브랜드 → 문
       and 'class="foottag">Travel Voice<' in AIFOOT
       and 'class="footline" id="v287FootAs">내 손안의 든든한 여행 비서<' in AIFOOT
       and 'class="footlinks"' in AIFOOT and 'id="aiTripAdSlot"' in AIFOOT and 'id="aiTripProBtn"' in AIFOOT
-      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.87<' in AIFOOT
+      and 'class="footver aitripver" id="aiTripVer">June bee Version 1.0.88<' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer')
       and AIFOOT.count('class="footbrand') == 1 and AIFOOT.count('class="footline"') == 1
       and AIFOOT.count('class="footlinks"') == 1 and AIFOOT.count('id="aiTripVer"') == 1)

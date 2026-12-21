@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v269 검사 — 🛠️ June bee v269 (1.0.87) v264 모바일 시뮬레이션 발견 수정 · 라이브 쇼핑 쿠팡 파트너스 변환 훅 · 영수증 스와이프 확정안
+"""v269 검사 — 🛠️ June bee v269 (1.0.88) v264 모바일 시뮬레이션 발견 수정 · 라이브 쇼핑 쿠팡 파트너스 변환 훅 · 영수증 스와이프 확정안
 
- ① 버전 269 / 1.0.87 (9군데) · 공지 v269 카드 7개 국어 맨 위 · v268/v267 유지 · v264 카드 「일부 기능 정비 중」 · esprima · assets 일치
+ ① 버전 269 / 1.0.88 (9군데) · 공지 v269 카드 7개 국어 맨 위 · v268/v267 유지 · v264 카드 「일부 기능 정비 중」 · esprima · assets 일치
  ② 🍽️ 메뉴주문 위 AI 안내 배너(#aiGlassBanner) 겹침 — body.menuFullOpen 일 때 배너 숨김
      (원준성 님 지시: 메뉴주문의 첫 화면 닫기 버튼 #menuFullTopClose 숨김·스와이프 닫기는 그대로 유지)
  ③ 🆘 sosOpen — 열 때마다 #sosScroll.scrollTop = 0 (맨 위 빠른 버튼 4개가 가려지지 않게)
@@ -121,16 +121,16 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 287', vc is not None and int(vc.group(1)) == 287, vc.group(1) if vc else '')
-check('gradle versionName 1.0.87', vn is not None and vn.group(1) == '1.0.87', vn.group(1) if vn else '')
-check('푸터 1.0.87', '<div class="footver">June bee Version 1.0.87</div>' in html)
-check('여행비서 버전 표기 1.0.87', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.87<', html) is not None)
-check('appVersion 7개 국어 = 1.0.87 · 1.0.87 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.87'[^}]*es:'June bee Version 1\.0\.87'\}", html) is not None
-      and html.count('1.0.87') == 9, str(html.count('1.0.87')))
-check('1.0.68 잔존 0 · 버전 폴백 1.0.87 · errlog 버전 상수 1.0.87 / 269',
-      html.count('1.0.68') == 0 and "ver = '1.0.' + '87'" in html
-      and "var V265_VERSION = '1.0.' + '87', V265_VERSION_CODE = 287;" in html)
+check('gradle versionCode 288', vc is not None and int(vc.group(1)) == 288, vc.group(1) if vc else '')
+check('gradle versionName 1.0.88', vn is not None and vn.group(1) == '1.0.88', vn.group(1) if vn else '')
+check('푸터 1.0.88', '<div class="footver">June bee Version 1.0.88</div>' in html)
+check('여행비서 버전 표기 1.0.88', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.88<', html) is not None)
+check('appVersion 7개 국어 = 1.0.88 · 1.0.88 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.88'[^}]*es:'June bee Version 1\.0\.88'\}", html) is not None
+      and html.count('1.0.88') == 9, str(html.count('1.0.88')))
+check('1.0.68 잔존 0 · 버전 폴백 1.0.88 · errlog 버전 상수 1.0.88 / 269',
+      html.count('1.0.68') == 0 and "ver = '1.0.' + '88'" in html
+      and "var V265_VERSION = '1.0.' + '88', V265_VERSION_CODE = 288;" in html)
 
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v269 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -140,7 +140,7 @@ check('v269 공지 한국어 — 메뉴주문 AI 안내 배너 · 빠른 버튼 
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · 7개 국어 모두 (준 님 v268·v267 유지)',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v287 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v288 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요' in html
       and 'jb268_notice_sched_v1' in html and 'v266Drop' in html)
 
@@ -268,6 +268,7 @@ var h1 = __els.noticeBody.innerHTML;
 r.cards1 = (h1.match(/<div class="ncard">/g) || []).length;
 var head1 = h1.split('id="noticeMoreBtn"')[0];
 r.headCards = (head1.match(/<div class="ncard">/g) || []).length;
+r.headHas288 = head1.indexOf('✨ June bee v288') >= 0;
 r.headHas287 = head1.indexOf('✨ June bee v287') >= 0;
 r.headHas286 = head1.indexOf('✨ June bee v286') >= 0;
 r.headHas284 = head1.indexOf('🍽️ June bee v285') >= 0;
@@ -312,8 +313,8 @@ try:
 except Exception as exc:
     no = {}
     print('  quickjs(공지 접기) 오류:', str(exc)[:300])
-check('quickjs: 공지 100개 → 첫 5개(v287·v286·v285·v284·v283)만 보이고 나머지는 #noticeOldWrap[hidden] 안으로 (전체 ncard 유지)',
-      no.get('first') is True and no.get('headCards') == 5 and no.get('headHas287') is True and no.get('headHas286') is True and no.get('headHas284') is True and no.get('headHas283') is True and no.get('headHas282') is False and no.get('headHas281') is False and no.get('headHas280') is False and no.get('headHas279') is False and no.get('headHas278') is False and no.get('headHas277') is False
+check('quickjs: 공지 100개 → 첫 5개(v288·v287·v286·v285·v284)만 보이고 나머지는 #noticeOldWrap[hidden] 안으로 (전체 ncard 유지)',
+      no.get('first') is True and no.get('headCards') == 5 and no.get('headHas288') is True and no.get('headHas287') is True and no.get('headHas286') is True and no.get('headHas284') is True and no.get('headHas283') is False and no.get('headHas282') is False and no.get('headHas281') is False and no.get('headHas280') is False and no.get('headHas279') is False and no.get('headHas278') is False and no.get('headHas277') is False
       and no.get('headHas276') is False and no.get('headHas275') is False and no.get('headHas274') is False and no.get('headHas273') is False and no.get('headHas272') is False and no.get('headHas271') is False and no.get('headHas269') is False and no.get('headHas268') is False and no.get('headHas267') is False and no.get('headHas266') is False and no.get('collapsed') is True
       and no.get('cards1') == no.get('total') and no.get('total', 0) >= 80
       and no.get('aria1') is True and no.get('label1') is True and no.get('isOpen0') is False, str(no)[:200])
