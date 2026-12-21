@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.98 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.99 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
-check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
-check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
-check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
-check('appVersion 7개 국어 = 1.0.98 · 1.0.98 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None
-      and html.count('1.0.98') == 9, str(html.count('1.0.98')))
+check('gradle versionCode 299', vc is not None and int(vc.group(1)) == 299, vc.group(1) if vc else '')
+check('gradle versionName 1.0.99', vn is not None and vn.group(1) == '1.0.99', vn.group(1) if vn else '')
+check('푸터 1.0.99', '<div class="footver">June bee Version 1.0.99</div>' in html)
+check('여행비서 버전 표기 1.0.99', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.99<', html) is not None)
+check('appVersion 7개 국어 = 1.0.99 · 1.0.99 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.99'[^}]*es:'June bee Version 1\.0\.99'\}", html) is not None
+      and html.count('1.0.99') == 9, str(html.count('1.0.99')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -201,10 +201,11 @@ check('미슐랭 가이드 찾는 중... 문구', "miSearching:{ko:'미슐랭 �
 # ======================================================================
 print('\n[③ 맨 아래 💬 수다방 → ✉️ 문의 이메일]')
 # ======================================================================
-check('#hubChatBtn 라벨·아이콘 ✉️ 문의 이메일 (title/aria-label) · 💬 수다방 라벨 제거',
+check('#hubChatBtn 라벨·아이콘 ✉️ 문의 이메일 (title/aria-label) · 💬 수다방 라벨 제거 — v299: TRAVEL VOICE 푸터 알약 버튼(앱에서도 보인다)',
       'id="hubChatBtn"' in html and 'title="✉️ 문의 이메일 · junseongwon544@gmail.com"' in html
       and 'aria-label="✉️ 문의 이메일 · junseongwon544@gmail.com"' in html
-      and '<span class="v205bico" aria-hidden="true">✉️</span></button>' in html)
+      and 'class="footlink footmail" id="hubChatBtn"' in html and '✉️ 문의 이메일</button>' in html
+      and html.find('id="v210AiFooter"') < html.find('id="hubChatBtn"'))
 hub_labels = {
     'ko': '✉️ 문의 이메일', 'en': '✉️ Contact', 'ja': '✉️ お問い合わせ', 'zh': '✉️ 联系邮箱',
     'th': '✉️ อีเมลติดต่อ', 'vi': '✉️ Email', 'es': '✉️ Correo'
@@ -240,8 +241,9 @@ check('#hubChatBtn 클릭 → v231ContactMail() · v215Run(\'reviews\') → v285
       "if($('hubChatBtn')) jbWireEl($('hubChatBtn'), 'click', function(){ v231ContactMail(); });" in html
       and "if(a === 'reviews'){ try{ if(typeof v285FoodOpen === 'function'){ return v285FoodOpen(); } }catch(e2){}" in html
       and "id=\"v285FoodMailBtn\"" in html)
-check('v210HubBtn 펼치기 안내(v210ForkTitle)도 문의 이메일로 (수다방 라벨 제거)',
-      "v210ForkTitle:{ko:'🌤️ 날씨 · 맛집 · 팁 · 문의 이메일 펼치기'" in html)
+check('v210HubBtn 펼치기 안내(v210ForkTitle) — v299: 문의 이메일은 부채꼴에서 빠져 날씨·맛집·팁만',
+      "v210ForkTitle:{ko:'🌤️ 날씨 · 맛집 · 팁 펼치기'" in html
+      and 'id="hubChatBtn"' not in html[html.find('<div id="v210HubMore">'):html.find('</div>', html.find('<div id="v210HubMore">'))])
 
 # ======================================================================
 print('\n[④ 🛵 현지 배달 앱 = 🍽️ 레스토랑 부채꼴 index 0]')

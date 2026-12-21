@@ -832,6 +832,45 @@ class MainActivity : Activity() {
      * WebView 안쪽 여백을 준다. Android 11(API 30)+ 는 WindowInsets 로 정확히 재고,
      * 그 아래 기기는 예전 applyStatusBarInsetNow() 가 상태바만 처리한다.
      */
+    /**
+     * v299 📐 하단 여백 균일화 — rootFrame 이 내비게이션 바·키보드 높이만큼 WebView 바깥 여백을 주므로
+     *   페이지 CSS 의 env(safe-area-inset-bottom) 까지 더해지면 기기마다(갤럭시 제스처 내비 ↔ 샤오미 3버튼 등)
+     *   아래 여백이 달라진다. html.jb-native-insets 를 붙여 페이지의 safe-area 가산을 끄고,
+     *   재어 둔 인셋(dp)을 --jb-nav-* 로 넘긴다.
+     */
+    private var lastInsetCssKey = ""
+    private fun pushNativeInsetCss(left: Int, top: Int, right: Int, bottom: Int) {
+        try {
+            val d = resources.displayMetrics.density
+            if (d <= 0f) return
+            val key = "$left/$top/$right/$bottom"
+            if (key == lastInsetCssKey) return
+            lastInsetCssKey = key
+            val dpL = Math.round(left / d)
+            val dpT = Math.round(top / d)
+            val dpR = Math.round(right / d)
+            val dpB = Math.round(bottom / d)
+            val js = "(function(){try{var r=document.documentElement;if(!r)return;" +
+                "r.classList.add('jb-native-insets');" +
+                "r.style.setProperty('--jb-nav-b','" + dpB + "px');" +
+                "r.style.setProperty('--jb-nav-t','" + dpT + "px');" +
+                "r.style.setProperty('--jb-nav-l','" + dpL + "px');" +
+                "r.style.setProperty('--jb-nav-r','" + dpR + "px');}catch(e){}})()"
+            ui.post { try { webView.evaluateJavascript(js, null) } catch (t: Throwable) { } }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v299 inset css 실패: ${t.message}")
+        }
+    }
+
+    /** 페이지가 새로 뜬 뒤(rootFrame 에 재어 둔 여백)에도 같은 인셋 CSS 를 다시 넣는다 */
+    private fun pushInsetCssFromHost() {
+        try {
+            val host: View = if (::rootFrame.isInitialized) rootFrame else webView
+            lastInsetCssKey = ""
+            pushNativeInsetCss(host.paddingLeft, host.paddingTop, host.paddingRight, host.paddingBottom)
+        } catch (t: Throwable) { }
+    }
+
     private fun applyEdgeToEdgeInsets() {
         val host: View = if (::rootFrame.isInitialized) rootFrame else webView
         try {
@@ -869,6 +908,8 @@ class MainActivity : Activity() {
                 ) {
                     v.setPadding(left, top, right, bottom)
                 }
+                /* v299: 페이지에도 html.jb-native-insets + --jb-nav-b(dp) 를 넣어 CSS 이중 가산을 끈다 */
+                pushNativeInsetCss(left, top, right, bottom)
                 insets
             }
             host.requestApplyInsets()
@@ -1061,6 +1102,8 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 pageLoaded = true
                 Log.i(TAG, "페이지 로드 완료: ${url}")
+                // v299: 페이지가 새로 뜨면 html.jb-native-insets · --jb-nav-b 를 다시 넣는다 (하단 여백 균일화)
+                ui.postDelayed({ pushInsetCssFromHost() }, 120)
                 // 로드가 끝난 뒤 다리가 정말 붙었는지 한 번 본다 (안 붙었으면 다시 붙인다)
                 ui.postDelayed({ verifyBridge("page_finished") }, 700)
                 // v165: 위젯에서 넘어온 수동 모드 마이크 요청을 페이지에 전한다
@@ -3167,6 +3210,91 @@ class MainActivity : Activity() {
         /** v283 🔐 워커 june-bee-ai 공유 앱 토큰 — 페이지가 AndroidNative.appToken() 으로 읽어 X-JB-App-Token 헤더에 넣는다 */
         @JavascriptInterface
         fun appToken(): String = try { BuildConfig.JB_APP_TOKEN } catch (t: Throwable) { "" }
+
+        /**
+         * v299 📷 사진 모양으로 똑같은 제품 찾기 (구글 렌즈) — 마지막 촬영·선택 사진(data:image/jpeg;base64,…)을
+         *   캐시 cam/lens_shot.jpg 로 저장하고 FileProvider URI 로 연다.
+         *   ① Google Lens 앱(com.google.ar.lens) ② Google 앱(com.google.android.googlequicksearchbox)
+         *   ③ ACTION_SEND image/jpeg (공유/이미지 검색 앱 선택) 순서로 시도.
+         *   돌려주는 값: "lens" | "google" | "send" | "noimg" | "failed"
+         */
+        @JavascriptInterface
+        fun openLensImage(dataUrl: String?): String {
+            val raw = (dataUrl ?: "").trim()
+            if (raw.isEmpty()) return "noimg"
+            val comma = raw.indexOf(',')
+            val b64 = if (raw.startsWith("data:") && comma > 0) raw.substring(comma + 1) else raw
+            if (b64.isEmpty()) return "noimg"
+            val bytes = try {
+                Base64.decode(b64, Base64.DEFAULT)
+            } catch (t: Throwable) {
+                return "noimg"
+            }
+            if (bytes.isEmpty()) return "noimg"
+            val uri = try {
+                val dir = File(cacheDir, "cam")
+                if (!dir.exists()) dir.mkdirs()
+                val shot = File(dir, "lens_shot.jpg")
+                FileOutputStream(shot).use { out -> out.write(bytes) }
+                FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", shot)
+            } catch (t: Throwable) {
+                Log.w(TAG, "v299 렌즈 사진 저장 실패: ${t.message}")
+                return "failed"
+            }
+            val flag = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            // ① 구글 렌즈 앱 — com.google.ar.lens
+            try {
+                val lens = Intent("com.google.ar.lens").apply {
+                    setPackage("com.google.ar.lens")
+                    putExtra("uri", uri)
+                    setDataAndType(uri, "image/jpeg")
+                    addFlags(flag or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (lens.resolveActivity(packageManager) != null) {
+                    ui.post { try { startActivity(lens) } catch (t: Throwable) { Log.w(TAG, "v299 lens 앱 열기 실패: ${t.message}") } }
+                    return "lens"
+                }
+                val lensView = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "image/jpeg")
+                    setPackage("com.google.ar.lens")
+                    addFlags(flag or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (lensView.resolveActivity(packageManager) != null) {
+                    ui.post { try { startActivity(lensView) } catch (t: Throwable) { Log.w(TAG, "v299 lens view 실패: ${t.message}") } }
+                    return "lens"
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "v299 lens 시도 실패: ${t.message}")
+            }
+            // ② 구글 앱 — 이미지 공유로 렌즈 검색
+            try {
+                val g = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/jpeg"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    setPackage("com.google.android.googlequicksearchbox")
+                    addFlags(flag)
+                }
+                if (g.resolveActivity(packageManager) != null) {
+                    ui.post { try { startActivity(g) } catch (t: Throwable) { Log.w(TAG, "v299 google 앱 실패: ${t.message}") } }
+                    return "google"
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "v299 google 시도 실패: ${t.message}")
+            }
+            // ③ 공유 시트 — ACTION_SEND image/jpeg
+            try {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/jpeg"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(flag)
+                }
+                ui.post { try { startActivity(Intent.createChooser(send, "Lens")) } catch (t: Throwable) { Log.w(TAG, "v299 send 실패: ${t.message}") } }
+                return "send"
+            } catch (t: Throwable) {
+                Log.w(TAG, "v299 렌즈 열기 실패: ${t.message}")
+                return "failed"
+            }
+        }
 
         @JavascriptInterface
         fun version(): Int = 4

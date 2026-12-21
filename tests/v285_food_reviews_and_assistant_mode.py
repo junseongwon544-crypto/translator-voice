@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v285 검사 — June bee v285 (1.0.98) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
+"""v285 검사 — June bee v285 (1.0.99) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
 
-  ① 버전 285 / 1.0.98 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 285 / 1.0.99 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧳 비서 모드 무료 ON/OFF 스위치 — 번역기 맨 위(#v285ModeSwitch) · v175 PRO 잠금 해제(다른 PRO 는 그대로)
      · 탭 전환 v175Switch(next, true) + 토스트 + v175Paint 동기화 (quickjs)
   ③ 3단 순환 스와이프 — OFF: 번역기→여행 비서→커뮤니티→번역기 · ON: 여행 비서→커뮤니티→번역기→여행 비서
@@ -124,17 +124,17 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 285 / 1.0.98 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 285 / 1.0.99 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 298 · versionName 1.0.98',
-      vc is not None and int(vc.group(1)) == 298 and vn is not None and vn.group(1) == '1.0.98',
+check('gradle versionCode 299 · versionName 1.0.99',
+      vc is not None and int(vc.group(1)) == 299 and vn is not None and vn.group(1) == '1.0.99',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.98 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
-      html.count('1.0.98') == 9 and html.count('1.0.84') == 0
-      and "ver = '1.0.' + '98'" in html and "var V265_VERSION = '1.0.' + '98', V265_VERSION_CODE = 298;" in html,
-      str(html.count('1.0.98')))
+check('1.0.99 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
+      html.count('1.0.99') == 9 and html.count('1.0.84') == 0
+      and "ver = '1.0.' + '99'" in html and "var V265_VERSION = '1.0.' + '99', V265_VERSION_CODE = 299;" in html,
+      str(html.count('1.0.99')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_keys = ['비서 모드', '무료', 'ON/OFF', '여행 비서', '커뮤니티', '번역기', '맛집 후기', 'GPS', '항공권', '도착 도시',
            '별점', '#혼밥', '#가성비', '#한국어메뉴', '#카드가능', '#웨이팅', '구글맵', '도움됐어요', '800px', '로컬 미리보기',
@@ -144,8 +144,8 @@ check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:5]))
 check('v285 공지가 각 언어 맨 위 · 그 아래 v284·v283 유지 · 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v298 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v299 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v299 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 ') < html.find('✨ June bee v283 '))
 cards277 = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -593,9 +593,9 @@ except Exception as exc:  # noqa: BLE001
 print('\n[⑤ 보충 수정 — 「어떻게 시작할까요?」 [취소]/[확인] · 첫 실행 설명서 스와이프 방향]')
 # ======================================================================
 aibox = cut('<div class="ai238getBtns v283firstBtns">', '</div>', html)
-check('「어떻게 시작할까요?」 #ai238KeyPane — 옛 주황 단일 버튼 제거 · [취소] #ai238GetKeyCancel + [확인] #ai238GetKeyBtn 나란히',
+check('「어떻게 시작할까요?」 #ai238KeyPane — 옛 주황 단일 버튼 제거 · [취소] #ai238GetKeyCancel + v299 [받기] #ai238GetKeyBtn 나란히',
       'id="ai238GetKeyCancel" class="v283firstCancel">취소</button>' in aibox
-      and 'id="ai238GetKeyBtn" class="v283firstOk">확인</button>' in aibox
+      and 'id="ai238GetKeyBtn" class="v283firstOk">받기</button>' in aibox
       and aibox.find('id="ai238GetKeyCancel"') < aibox.find('id="ai238GetKeyBtn"')
       and '🔗 구글 무료 키 받으러 가기 (1분)</button>' not in html)
 check('확인 → openKeyPage238() (https://aistudio.google.com/app/apikey) · 취소 → ai238Cancel() (모달 자체를 닫는다) · aiConnectClose/aiShowMain 브리지 노출',
@@ -605,8 +605,9 @@ check('확인 → openKeyPage238() (https://aistudio.google.com/app/apikey) · �
       and "window.aiConnectClose(true); return true;" in func_src(html, 'ai238Cancel')
       and "window.aiShowMain" in func_src(html, 'ai238Cancel')
       and 'window.aiConnectClose = aiConnectClose; window.aiShowMain = aiShowMain;' in html)
-check('ai238ApplyLang — 취소(ai238Cancel)/확인(ai238Ok) 7개 국어 · V238_I18N ai238Cancel/ai238Ok 추가',
-      "setText('ai238GetKeyCancel', tr('ai238Cancel'));" in html and "setText('ai238GetKeyBtn', tr('ai238Ok'));" in html
+check('ai238ApplyLang — 취소(ai238Cancel) · v299 받기(ai286Get) 7개 국어 · V238_I18N ai238Cancel/ai238Ok/ai286Get 추가',
+      "setText('ai238GetKeyCancel', tr('ai238Cancel'));" in html and "setText('ai238GetKeyBtn', tr('ai286Get'));" in html
+      and "ai286Get:{ko:'받기', en:'Get', ja:'取得', zh:'获取', th:'รับ', vi:'Nhận', es:'Obtener'}," in html
       and "ai238Cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'}," in html
       and "ai238Ok:{ko:'확인', en:'OK', ja:'確認', zh:'确认', th:'ตกลง', vi:'OK', es:'Aceptar'}," in html)
 ms = func_src(html, 'v271ManualSwipe')

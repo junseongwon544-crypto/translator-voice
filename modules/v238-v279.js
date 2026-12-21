@@ -67,6 +67,8 @@
     /* v285: [취소] / [확인] 두 버튼 */
     ai238Cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'},
     ai238Ok:{ko:'확인', en:'OK', ja:'確認', zh:'确认', th:'ตกลง', vi:'OK', es:'Aceptar'},
+    /* v299: 「1. 무료 키 받기」 옆 [확인] → [받기] */
+    ai286Get:{ko:'받기', en:'Get', ja:'取得', zh:'获取', th:'รับ', vi:'Nhận', es:'Obtener'},
     /* v286: 「어떻게 시작할까요?」 #ai238KeyPane 단계 헤더 — 1. 무료 키 받기 · 2. 붙여넣기 */
     ai286SecGet:{ko:'1. 무료 키 받기', en:'1. Get free key', ja:'1. 無料キーを取得', zh:'1. 领取免费密钥', th:'1. รับคีย์ฟรี', vi:'1. Nhận khóa miễn phí', es:'1. Obtener clave gratis'},
     ai286SecPaste:{ko:'2. 붙여넣기', en:'2. Paste', ja:'2. 貼り付け', zh:'2. 粘贴', th:'2. วาง', vi:'2. Dán', es:'2. Pegar'},
@@ -372,7 +374,8 @@
     try{ var em = gid('entryModal'); if(em && !em.hidden) v290CloseModal('entryModal'); }catch(eP1){}
     var ok = false;
     try{ if(window.jb174 && typeof window.jb174.stayOpen === 'function') ok = !!window.jb174.stayOpen(); }catch(e){}
-    try{ if(window.jb176 && typeof window.jb176.foldSet === 'function') window.jb176.foldSet('hotel', true); }catch(e){}
+    /* v299: 숙소 「직접 입력 / 수정」 위 칸은 처음 열 때 기본 접힘 */
+    try{ if(window.jb176 && typeof window.jb176.foldSet === 'function') window.jb176.foldSet('hotel', false); }catch(e){}
     try{ var c = gid('vaultCardHotel'); if(c && c.scrollIntoView) c.scrollIntoView({ block:'start' }); }catch(e){}
     try{ v290SyncBars(); }catch(e0){}
     return ok;
@@ -555,7 +558,8 @@
     setText('ai238KeyT', tr('ai238KeyT'));
     setText('ai238KeyD', tr('ai238KeyD'));
     setText('ai238GetKeyCancel', tr('ai238Cancel'));
-    setText('ai238GetKeyBtn', tr('ai238Ok'));
+    /* v299: 「1. 무료 키 받기」 옆 버튼은 [받기] — 7개 국어 */
+    setText('ai238GetKeyBtn', tr('ai286Get'));
     /* v286: 1. 무료 키 받기 · 2. 붙여넣기 단계 헤더와 📋 붙여넣기 버튼 라벨 (7개 국어) */
     setText('v286KeyGetHead', tr('ai286SecGet'));
     setText('v286KeyPasteHead', tr('ai286SecPaste'));

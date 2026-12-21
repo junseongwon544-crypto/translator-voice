@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.98 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.99 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -143,13 +143,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
-check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
-check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
-check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
-check('appVersion 7개 국어 = 1.0.98',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None)
-check('1.0.98 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.98') == 9, str(html.count('1.0.98')))
+check('gradle versionCode 299', vc is not None and int(vc.group(1)) == 299, vc.group(1) if vc else '')
+check('gradle versionName 1.0.99', vn is not None and vn.group(1) == '1.0.99', vn.group(1) if vn else '')
+check('푸터 1.0.99', '<div class="footver">June bee Version 1.0.99</div>' in html)
+check('여행비서 버전 표기 1.0.99', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.99<', html) is not None)
+check('appVersion 7개 국어 = 1.0.99',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.99'[^}]*es:'June bee Version 1\.0\.99'\}", html) is not None)
+check('1.0.99 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.99') == 9, str(html.count('1.0.99')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -249,7 +249,7 @@ v221box = cut('<div id="v221VoiceSosBox">', '    <p id="sosHint">', sos_m)
 check('#v219SosEmerCard 안 #v221VoiceSosBox — 🎙️ 음성 SOS 감지 · 🚨 경보 사이렌(checked) · 암호 입력칸 + ↺ 기본값',
       'id="v221VoiceSosBox"' in em and em.find('id="v220SosTrackBox"') < em.find('id="v221VoiceSosBox"')
       and 'id="v221VoiceSosOn"' in v221box and 'type="checkbox"' in v221box
-      and re.search(r'id="v221VoiceSosOn"', v221box) is not None and re.search(r'id="v221VoiceSosOn"[^>]*checked', v221box) is None
+      and re.search(r'id="v221VoiceSosOn"', v221box) is not None and re.search(r'id="v221VoiceSosOn"[^>]*checked', v221box) is not None
       and 'id="v221SirenOn"' in v221box and re.search(r'id="v221SirenOn"[^>]*checked', v221box) is not None
       and 'id="v221VosPhrase"' in v221box and 'placeholder="살려주세요 살려주세요 Help me"' in v221box
       and 'id="v221VosResetBtn"' in v221box and '↺ 기본값' in v221box
@@ -530,13 +530,13 @@ __out.taPh = __els['v221VosPhrase'].placeholder;
 __out.voiceChk = __els['v221VoiceSosOn'].checked; __out.sirenChk = __els['v221SirenOn'].checked;
 JSON.stringify(__out);
 ''')
-check('quickjs: 초기 — 이어폰 OFF · 음성 SOS OFF · 사이렌 설정 ON · 출력 both · 잡음 억제 ON · 모니터 ON',
-      d0.get('has') is True and d0.get('voice0') is False and d0.get('sirenSetting0') is True and d0.get('siren0') is False
+check('quickjs: 초기 — 이어폰 OFF · v299: 음성 SOS 기본 ON · 사이렌 설정 ON · 출력 both · 잡음 억제 ON · 모니터 ON',
+      d0.get('has') is True and d0.get('voice0') is True and d0.get('sirenSetting0') is True and d0.get('siren0') is False
       and d0.get('ear0') is False and d0.get('out0') == 'both' and d0.get('noise0') is True and d0.get('mon0') is True
       and d0.get('btnTx') == '🎧 핸즈프리 모드' and d0.get('voiceLab') == '🎙️ 음성 SOS 감지'
       and d0.get('sirenLab') == '🚨 음성 SOS 시 경보 사이렌 울리기'
       and d0.get('taVal') == '살려주세요 살려주세요 Help me' and d0.get('taPh') == '살려주세요 살려주세요 Help me'
-      and d0.get('voiceChk') is False and d0.get('sirenChk') is True)
+      and d0.get('voiceChk') is True and d0.get('sirenChk') is True)
 check('quickjs: 기본 암호 7개 국어 — ko 살려주세요 살려주세요 Help me 포함',
       d0.get('phrases', {}).get('ko') == '살려주세요 살려주세요 Help me'
       and d0.get('phrases', {}).get('en') == 'Help me Help me SOS'

@@ -10,7 +10,7 @@
   · 추천 카드 아래 🛍️ 쿠팡 · 💚 네이버 쇼핑 · 🖤 무신사 버튼(data-v215-act="url" → v215OpenUrl → AND.openExternalUrl)
   · 🎒 짐 체크리스트 카드: 📶 eSIM·유심(유심사·Airalo·말톡) · 🛡️ 여행자 보험(마이뱅크·카카오페이손해보험·어시스트카드) · 🧳 짐 보관(Bounce)
   · 🎒 짐 체크리스트 카드 아래: eSIM·보험·짐 보관 / 🛫 공항 혼잡도 창 아래: 🎫 공항 픽업·투어(클룩·마이리얼트립) — v229에서 🛋️ 공항 라운지는 ✈️ 공항 부채꼴로 이동
-  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 248 / versionName 1.0.98 · v219 공지 7개 국어 · 7개 국어 한글 0건
+  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 248 / versionName 1.0.99 · v219 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v219_travel_weather_gear.py
 """
@@ -97,13 +97,13 @@ print('v219 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
-check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
-check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
-check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
-check('appVersion 7개 국어 = 1.0.98',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.98'[^}]*es:'June bee Version 1\.0\.98'\}", html) is not None)
-check('1.0.98 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.98') == 9, str(html.count('1.0.98')))
+check('gradle versionCode 299', vc is not None and int(vc.group(1)) == 299, vc.group(1) if vc else '')
+check('gradle versionName 1.0.99', vn is not None and vn.group(1) == '1.0.99', vn.group(1) if vn else '')
+check('푸터 1.0.99', '<div class="footver">June bee Version 1.0.99</div>' in html)
+check('여행비서 버전 표기 1.0.99', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.99<', html) is not None)
+check('appVersion 7개 국어 = 1.0.99',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.99'[^}]*es:'June bee Version 1\.0\.99'\}", html) is not None)
+check('1.0.99 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.99') == 9, str(html.count('1.0.99')))
 check('v219 공지 카드 7개 국어', html.count('✨ June bee v219 ') == 7, str(html.count('✨ June bee v219 ')))
 cards = re.findall(r'✨ June bee v219 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v219 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -496,10 +496,11 @@ check('quickjs: 🎒 짐 체크리스트 카드 — 📶 해외 eSIM·유심(유
       all(k in pk for k in ['🧳 여행 준비 알짜 서비스', '📶 해외 eSIM · 유심', '유심사', 'Airalo', '말톡', '🛡️ 여행자 보험', '마이뱅크', '카카오페이손해보험', '어시스트카드', '🧳 짐 보관', 'Bounce(바운스)'])
       and d1.get('packBtns') == 7 and 'id="v219Svc_pack"' in pk and 'https://www.usimsa.com/' in pk and 'https://bounce.com/' in pk,
       str(d1.get('packBtns')))
-check('quickjs: 🛫 공항 혼잡도 카드 — v229에서 🛋️ 공항 라운지 제거 · 🎫 공항 픽업·투어(클룩(Klook)·마이리얼트립)만',
-      all(k in ai for k in ['🛫 알짜 공항 서비스', '🎫 공항 픽업 · 투어', '클룩(Klook)', '마이리얼트립'])
+check('quickjs: 🛫 공항 혼잡도 카드 — v229 🛋️ 공항 라운지 제거 · v299 트립닷컴(Trip.com)·KKday·Airalo 추가(클룩·마이리얼트립·트립닷컴·KKday·Airalo 5곳) + 둥근 앱 아이콘 SVG',
+      all(k in ai for k in ['🛫 알짜 공항 서비스', '🎫 공항 픽업 · 투어', '클룩(Klook)', '마이리얼트립', '트립닷컴(Trip.com)', 'KKday', 'Airalo'])
       and '🛋️ 공항 라운지' not in ai and 'https://www.theloungemembers.com/' not in ai
-      and d1.get('airBtns') == 2 and 'id="v219Svc_air"' in ai,
+      and d1.get('airBtns') == 5 and 'id="v219Svc_air"' in ai
+      and ai.count('v219appsvg') == 5 and 'https://www.trip.com/' in ai and 'https://www.kkday.com/ko/' in ai,
       str(d1.get('airBtns')))
 check('quickjs: 모든 카드 버튼 data-v215-act="url" · v215HtmlPack 에 카드 포함 · v219AirSvcPaint 가 #v219AirSvc 채움',
       'data-v215-act="url"' in pk and 'data-v215-act="url"' in ai

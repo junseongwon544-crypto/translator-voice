@@ -216,9 +216,10 @@ check('mk 한 줄 그릇 #aiTripRow3.v210fork', 'id="aiTripRow3" class="v210fork
 check('mk 왼쪽 🌤️ 허브 단추 #v210HubBtn', 'id="v210HubBtn"' in FORK and '🌤️' in FORK
       and 'aria-expanded="false"' in FORK and 'aria-controls="v210HubMore"' in FORK)
 check('mk 오른쪽 🆘 단추 #aiSosBtn', 'id="aiSosBtn"' in FORK and '🆘' in FORK)
-check('mk 펼침 상자 #v210HubMore 안 3칸 = 🌤️ 날씨 · 💵 팁 · 💬 수다방 (v229: 🍽️ 맛집은 🍽️ 레스토랑 부채꼴로 이동)',
+check('mk 펼침 상자 #v210HubMore 안 = 🌤️ 날씨 · 💵 팁 (v229: 🍽️ 맛집은 🍽️ 레스토랑 부채꼴 · v299: ✉️ 문의 이메일은 TRAVEL VOICE 푸터 알약 버튼으로 이동)',
       'id="v210HubMore"' in FORK
-      and [x for x in re.findall(r'id="(hub\w+Btn)"', FORK)] == ['hubWeatherBtn', 'hubTipBtn', 'hubChatBtn'])
+      and [x for x in re.findall(r'id="(hub\w+Btn)"', FORK)] == ['hubWeatherBtn', 'hubTipBtn']
+      and 'class="footlink footmail" id="hubChatBtn"' in html)
 check('mk 기본은 허브·긴급만 보이게 — 펼침 상자는 폭 0', '#v210HubMore{display:flex' in CSS
       and 'max-width:0' in CSS)
 check('mk 허브가 맨 앞 · 긴급이 맨 뒤(오른쪽 자동)', FORK.find('id="v210HubBtn"') < FORK.find('id="v210HubMore"')
@@ -240,9 +241,9 @@ check('js 🌤️ 누르면 토글 배선', "getElementById('v210HubBtn')" in _w
       and "addEventListener('click'" in _wire and 'v210ForkSet()' in _wire)
 check('js 허브 이름 7개 국어 (v210ForkTitle)', 'v210ForkTitle:' in V160_SRC
       and "tip('v210HubBtn', 'v210ForkTitle')" in html)
-check('js 아이콘 단추를 글자로 덮지 않는다 (txt → tip)', "txt('aiSosBtn'" not in html
+check('js 아이콘 단추를 글자로 덮지 않는다 (txt → tip) — v299: #hubChatBtn 은 글씨 있는 푸터 알약 버튼이라 txt 로 7개 국어', "txt('aiSosBtn'" not in html
       and "tip('aiSosBtn'" in html and "txt('hubWeatherBtn'" not in html
-      and "txt('hubTipBtn'" not in html and "txt('hubChatBtn'" not in html)
+      and "txt('hubTipBtn'" not in html and "txt('hubChatBtn', 'hubChatBtn')" in html)
 
 # ======================================================================
 # ⑤ quickjs — JSON 파싱 · 배지 글자 · 펼침 토글

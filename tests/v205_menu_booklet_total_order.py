@@ -138,12 +138,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 298', vc is not None and int(vc.group(1)) == 298, vc.group(1) if vc else '')
-check('gradle versionName 1.0.98', vn is not None and vn.group(1) == '1.0.98', vn.group(1) if vn else '')
-check('푸터 1.0.98', '<div class="footver">June bee Version 1.0.98</div>' in html)
-check('여행비서 버전 표기 1.0.98', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.98<', html) is not None)
-check('appVersion 7개 국어 = 1.0.98', len(re.findall(r"appVersion:\{[^}]*1\.0\.98[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.98" in html) for _ in [0]))
+check('gradle versionCode 299', vc is not None and int(vc.group(1)) == 299, vc.group(1) if vc else '')
+check('gradle versionName 1.0.99', vn is not None and vn.group(1) == '1.0.99', vn.group(1) if vn else '')
+check('푸터 1.0.99', '<div class="footver">June bee Version 1.0.99</div>' in html)
+check('여행비서 버전 표기 1.0.99', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.99<', html) is not None)
+check('appVersion 7개 국어 = 1.0.99', len(re.findall(r"appVersion:\{[^}]*1\.0\.99[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.99" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
@@ -228,26 +228,29 @@ print('\n[③-2 하단 5버튼 아이콘만 한 줄]')
 BOTTOM = html[html.find('<div id="aiTripRow3"'):html.find('<!-- ==== v164', html.find('<div id="aiTripRow3"'))]
 # v210: 맨 아래 줄은 🌤️ 허브 + 🆘 둘만 보이고, 🌤️ 를 누르면 4칸이 쭈룩 펼쳐진다
 check('v210 #aiTripRow3 한 줄 클래스(v210fork)', 'id="aiTripRow3" class="v210fork"' in html)
-check('v229 순서: 🌤️ 허브 → (🌤️ 날씨 · 💵 팁 · 💬 수다방) → 🆘 긴급(맨 오른쪽) — 🍽️ 주변 맛집은 🍽️ 레스토랑 부채꼴로 이동',
+check('v229 순서: 🌤️ 허브 → (🌤️ 날씨 · 💵 팁) → 🆘 긴급(맨 오른쪽) — v299: ✉️ 문의 이메일은 TRAVEL VOICE 푸터로 이동 · 🍽️ 주변 맛집은 🍽️ 레스토랑 부채꼴',
       BOTTOM.find('id="v210HubBtn"') < BOTTOM.find('id="hubWeatherBtn"')
-      < BOTTOM.find('id="hubTipBtn"') < BOTTOM.find('id="hubChatBtn"') < BOTTOM.find('id="aiSosBtn"')
-      and 'id="hubPlacesBtn"' not in BOTTOM)
+      < BOTTOM.find('id="hubTipBtn"') < BOTTOM.find('id="aiSosBtn"')
+      and 'id="hubPlacesBtn"' not in BOTTOM and 'id="hubChatBtn"' not in BOTTOM)
 ID_ORDER = re.findall(r'id="(v210HubBtn|hubWeatherBtn|hubPlacesBtn|hubTipBtn|hubChatBtn|aiSosBtn)"', BOTTOM)
-check('v229 단추 5개(허브+3칸+긴급) 모두 있고 순서 맞음',
-      ID_ORDER == ['v210HubBtn', 'hubWeatherBtn', 'hubTipBtn', 'hubChatBtn', 'aiSosBtn'], str(ID_ORDER))
+check('v299 단추 4개(허브+2칸+긴급) 모두 있고 순서 맞음 · ✉️ 문의 이메일은 #v210AiFooter footlinks 알약 버튼',
+      ID_ORDER == ['v210HubBtn', 'hubWeatherBtn', 'hubTipBtn', 'aiSosBtn'], str(ID_ORDER))
+check('v299 ✉️ 문의 이메일 알약 버튼 #hubChatBtn — TRAVEL VOICE 푸터(💎 Pro 마크 옆) · 앱에서도 보인다',
+      'class="footlink footmail" id="hubChatBtn"' in html and '✉️ 문의 이메일</button>' in html
+      and html.find('id="v210AiFooter"') < html.find('id="hubChatBtn"') < html.find('id="aiTripProBtn"'))
 check('글씨 없이 아이콘만(.v205bico span) — 버튼 안에 한글 라벨 없음',
-      BOTTOM.count('class="v205bico"') == 5 and '지금 여기 날씨' not in re.sub(r'title="[^"]*"|aria-label="[^"]*"', '', BOTTOM)
+      BOTTOM.count('class="v205bico"') == 4 and '지금 여기 날씨' not in re.sub(r'title="[^"]*"|aria-label="[^"]*"', '', BOTTOM)
       and '주변 맛집' not in re.sub(r'title="[^"]*"|aria-label="[^"]*"', '', BOTTOM))
 check('접근성: 단추 모두 title · aria-label 유지',
-      len(re.findall(r'<button[^>]*id="(?:v210HubBtn|hubWeatherBtn|hubPlacesBtn|hubTipBtn|hubChatBtn|aiSosBtn)"[^>]*title="[^"]+"', BOTTOM)) == 5
-      and len(re.findall(r'<button[^>]*id="(?:v210HubBtn|hubWeatherBtn|hubPlacesBtn|hubTipBtn|hubChatBtn|aiSosBtn)"[^>]*aria-label="[^"]+"', BOTTOM)) == 5)
+      len(re.findall(r'<button[^>]*id="(?:v210HubBtn|hubWeatherBtn|hubPlacesBtn|hubTipBtn|aiSosBtn)"[^>]*title="[^"]+"', BOTTOM)) == 4
+      and len(re.findall(r'<button[^>]*id="(?:v210HubBtn|hubWeatherBtn|hubPlacesBtn|hubTipBtn|aiSosBtn)"[^>]*aria-label="[^"]+"', BOTTOM)) == 4)
 check('CSS: 기본은 2개(폭 0 상자) · 펼치면 한 줄 · 아이콘 27px · 글씨 0px',
       '#aiTripRow3.v210fork{display:flex' in html and 'max-width:0' in html
       and '#aiTripRow3.v210fork.open #v210HubMore{max-width:calc(100% - 168px);opacity:1' in html
       and 'font-size:0 !important' in html and '#v210HubMore > button .v205bico{display:block;font-size:36px' in html)
 check('JS: v205BottomRowPaint — 아이콘만 다시 칠하고 title/aria-label 유지 · v205ApplyLang 에서 호출',
       'function v205BottomRowPaint(){' in V205_JS and 'v205BottomRowPaint();' in func_src(V205_JS, 'v205ApplyLang')
-      and "['hubWeatherBtn', '🌤️'], ['hubTipBtn', '💵'], ['hubChatBtn', '✉️'], ['aiSosBtn', '🆘']" in V205_JS)
+      and "['hubWeatherBtn', '🌤️'], ['hubTipBtn', '💵'], ['aiSosBtn', '🆘']" in V205_JS)
 
 # ======================================================================
 # ④ 책자형 메뉴주문 — 여러 장 페이지 · 상태 유지 · TTS/영수증찍기 삭제

@@ -84,6 +84,9 @@
             <data android:scheme="mailto" />
         </intent>
         <!-- 브라우저 · 구글 지도 · 카카오톡 · 텔레그램 (수다방·맛집 링크를 받는 앱) -->
+        <!-- v299 📷 구글 렌즈(사진 모양으로 똑같은 제품 찾기) — 패키지 가시성: 구글 렌즈 앱 · 구글 앱 · 이미지 공유 -->
+        <package android:name="com.google.ar.lens" />
+        <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.android.chrome" />
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.kakao.talk" />
