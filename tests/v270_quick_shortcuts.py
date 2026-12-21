@@ -55,14 +55,14 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 291 · versionName 1.0.91', vc is not None and int(vc.group(1)) == 291 and vn is not None and vn.group(1) == '1.0.91')
+check('gradle versionCode 292 · versionName 1.0.92', vc is not None and int(vc.group(1)) == 292 and vn is not None and vn.group(1) == '1.0.92')
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v270 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 카메라/바로가기/최대 4개',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['하위 폴더', '바로가기', '최대 4개']), str(len(cards)))
 check('v270 공지가 각 언어 맨 위', html.count('✨ June bee v270 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v291 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v292 " % lg) in html for lg in LANGS))
 
 print('\n[② 자리 — v273: 맨 아래 한 줄 통합 — 왼쪽 고정 📷 카메라 폴더 + 비서 모양 작은 바로가기]')
 check('큰 사진 줄 숨김 — #v178PhotoRow{display:none !important} · 요소(#v178CamBtn·#v178AlbumBtn)는 남겨 둔다(전체 도구가 누른다)',

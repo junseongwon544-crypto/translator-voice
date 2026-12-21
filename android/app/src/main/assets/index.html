@@ -7081,7 +7081,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.91</div>
+    <div class="footver">June bee Version 1.0.92</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8285,7 +8285,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.91</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.92</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -20629,7 +20629,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '91';
+    if(!ver) ver = '1.0.' + '92';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -23683,18 +23683,36 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(!!el.hidden !== !!hide){ el.hidden = !!hide; return true; } }catch(e){}
     return false;
   }
+  /* v292: MutationObserver 콜백 안에서 paintSwipeHints 가 자기 자신의 DOM 변경으로 다시 불려
+     무한 루프가 되지 않게 하는 재진입 가드 */
+  var _v292Painting = false;
+  function v292EdgeAsstMode(){
+    try{
+      if(typeof v285SwipeMode === 'function') return v285SwipeMode() === 'assistant';
+      return (typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant');
+    }catch(e){ return false; }
+  }
   // 지금 상태를 반영한다 — 숨겼으면 true
   function paintSwipeHints(){
+    if(_v292Painting) return swipeHintsHidden();
+    _v292Painting = true;
     var hide = swipeHintsHidden();
-    setSwipeHintHidden(swipeHintEl('transit'), hide);
-    setSwipeHintHidden(swipeHintEl('left'), hide);
-    setSwipeHintHidden(swipeHintEl('right'), hide);
-    // v224: 오른쪽 엣지 슬라이더 레일도 두 핸들과 함께 숨긴다
-    var rail = null;
-    try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }
-    setSwipeHintHidden(rail, hide);
-    /* v291: 번역기 오른쪽 비서 탭 ↔ 왼쪽 커뮤니티 알약 탭을 모드에 맞게 (비서 모드 ON = 비서 탭 숨김 · 커뮤니티 탭 표시) */
-    try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(hide); }catch(eSync291){}
+    try{
+      setSwipeHintHidden(swipeHintEl('transit'), hide);
+      setSwipeHintHidden(swipeHintEl('left'), hide);
+      /* v292: #swipeHintRight(비서 탭)는 v291SyncEdgeTabs 가 비서 모드까지 반영해 최종값을 한 번에 쓴다.
+         여기서 hide 만 쓰면 비서 모드 ON 일 때 false→true 왕복이 생겨 MutationObserver 가
+         매 마이크로태스크마다 paintSwipeHints 를 다시 불러 100% CPU 무한 루프(앱 정지)가 났다. */
+      if(typeof v291SyncEdgeTabs !== 'function') setSwipeHintHidden(swipeHintEl('right'), hide || v292EdgeAsstMode());
+      // v224: 오른쪽 엣지 슬라이더 레일도 두 핸들과 함께 숨긴다
+      var rail = null;
+      try{ rail = (typeof $ === 'function') ? $('v224EdgeRail') : null; }catch(eRail){ rail = null; }
+      setSwipeHintHidden(rail, hide);
+      /* v291: 번역기 오른쪽 비서 탭 ↔ 왼쪽 커뮤니티 알약 탭을 모드에 맞게 (비서 모드 ON = 비서 탭 숨김 · 커뮤니티 탭 표시) */
+      try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(hide); }catch(eSync291){}
+    } finally {
+      _v292Painting = false;
+    }
     return hide;
   }
   // 탭을 눌렀을 때 — 'transit' | 'voice' | 'assistant' | '' (창이 열려 있으면 아무 것도 하지 않는다)
@@ -23784,7 +23802,24 @@ window.addEventListener('unhandledrejection', function(e){
       if(typeof MutationObserver === 'undefined') return false;
       var body = document.body;
       if(!body || !body.nodeType) return false;
-      var obs = new MutationObserver(function(){ try{ paintSwipeHints(); }catch(e){} });
+      /* v292: paintSwipeHints 가 직접 바꾸는 엣지 탭(#swipeHintRight · #v291TrCommTab 등)의 hidden 변화는
+         다시 반영할 필요가 없다 — 진짜 모달 hidden 변화만 따라가고, 자기 변경으로 다시 불리면 무시한다 */
+      var v292Own = { swipeHintTransit:1, swipeHintLeft:1, swipeHintRight:1, v224EdgeRail:1, v291TrCommTab:1 };
+      var obs = new MutationObserver(function(recs){
+        if(_v292Painting) return;
+        try{
+          if(recs && recs.length){
+            var v292Need = false;
+            for(var i = 0; i < recs.length; i++){
+              var t = recs[i] && recs[i].target;
+              var tid = (t && t.id) ? String(t.id) : '';
+              if(!v292Own[tid]){ v292Need = true; break; }
+            }
+            if(!v292Need) return;
+          }
+        }catch(eRec){}
+        try{ paintSwipeHints(); }catch(e){}
+      });
       obs.observe(body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
       return true;
     }catch(e){ return false; }
@@ -58053,7 +58088,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '91', V265_VERSION_CODE = 291;
+  var V265_VERSION = '1.0.' + '92', V265_VERSION_CODE = 292;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
