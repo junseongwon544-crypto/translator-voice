@@ -3436,11 +3436,92 @@ class MainActivity : Activity() {
                 }
             }
             try {
-                latch.await(800, java.util.concurrent.TimeUnit.MILLISECONDS)
+                if (!latch.await(1200, TimeUnit.MILLISECONDS)) out = ""
             } catch (e: Exception) {
                 // 시간이 지나면 빈 값으로 넘긴다
             }
             return out
+        }
+
+        /**
+         * v296: 클립보드 읽기 진단 JSON — {"ok":true,"text":"...","reason":"ok"}
+         * reason: ok | empty | no_clip | timeout | exception | no_focus
+         * · 웹뷰의 AndroidNative.readClipboardInfo() 로 readClipboard() 결과가 빈 이유를 구분한다.
+         * · 기존 readClipboard(): String 시그니처는 그대로 호환 유지한다.
+         */
+        @JavascriptInterface
+        fun readClipboardInfo(): String {
+            if (Looper.myLooper() == Looper.getMainLooper()) return readClipboardInfoNow()
+            val latch = CountDownLatch(1)
+            var out = ""
+            ui.post {
+                try {
+                    out = readClipboardInfoNow()
+                } catch (t: Throwable) {
+                    out = clipboardInfoJson(false, "", "exception")
+                } finally {
+                    latch.countDown()
+                }
+            }
+            return try {
+                if (latch.await(1200, TimeUnit.MILLISECONDS)) out else clipboardInfoJson(false, "", "timeout")
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                clipboardInfoJson(false, "", "timeout")
+            } catch (e: Exception) {
+                clipboardInfoJson(false, "", "timeout")
+            }
+        }
+
+        private fun clipboardInfoJson(ok: Boolean, text: String, reason: String): String = try {
+            JSONObject().put("ok", ok).put("text", text).put("reason", reason).toString()
+        } catch (t: Throwable) {
+            if (ok) "{\"ok\":true,\"text\":\"\",\"reason\":\"ok\"}" else "{\"ok\":false,\"text\":\"\",\"reason\":\"exception\"}"
+        }
+
+        /** v296: clip.itemCount 전체를 돌며 item.text → coerceToText → htmlText(태그 제거) 순으로 읽는다 */
+        private fun readClipboardText(clip: ClipData): String {
+            val count = clip.itemCount
+            for (i in 0 until count) {
+                val item = try { clip.getItemAt(i) } catch (t: Throwable) { null } ?: continue
+                val plain = try { item.text?.toString()?.trim().orEmpty() } catch (t: Throwable) { "" }
+                if (plain.isNotEmpty()) return plain
+                val coerced = try { item.coerceToText(this@MainActivity)?.toString()?.trim().orEmpty() } catch (t: Throwable) { "" }
+                if (coerced.isNotEmpty()) return coerced
+                val html = try { item.htmlText?.toString().orEmpty() } catch (t: Throwable) { "" }
+                if (html.isNotEmpty()) {
+                    val stripped = html
+                        .replace(Regex("<[^>]*>"), " ")
+                        .replace("&nbsp;", " ")
+                        .replace("&amp;", "&")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .replace("&quot;", "\"")
+                        .replace("&#39;", "'")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                    if (stripped.isNotEmpty()) return stripped
+                }
+            }
+            return ""
+        }
+
+        private fun readClipboardInfoNow(): String {
+            return try {
+                if (!hasWindowFocus()) return clipboardInfoJson(false, "", "no_focus")
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = cm.primaryClip ?: return clipboardInfoJson(false, "", "no_clip")
+                if (clip.itemCount <= 0) return clipboardInfoJson(false, "", "no_clip")
+                val text = readClipboardText(clip)
+                if (text.isNotEmpty()) clipboardInfoJson(true, text, "ok")
+                else clipboardInfoJson(false, "", "empty")
+            } catch (e: SecurityException) {
+                Log.w(TAG, "readClipboardInfo SecurityException: ${e.message}")
+                clipboardInfoJson(false, "", "exception")
+            } catch (e: Exception) {
+                Log.w(TAG, "readClipboardInfo 실패: ${e.message}")
+                clipboardInfoJson(false, "", "exception")
+            }
         }
 
         /**
@@ -3479,8 +3560,7 @@ class MainActivity : Activity() {
         private fun readClipboardNow(): String = try {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clip = cm.primaryClip
-            val item = if (clip != null && clip.itemCount > 0) clip.getItemAt(0) else null
-            item?.coerceToText(this@MainActivity)?.toString()?.trim() ?: ""
+            if (clip == null || clip.itemCount <= 0) "" else readClipboardText(clip)
         } catch (e: Exception) {
             ""
         }

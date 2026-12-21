@@ -87,6 +87,10 @@
     /* v291: 📋 붙여넣기 — 빈 클립보드 / 키 형식 아님 구분 안내 */
     v291ClipEmpty:{ko:'📋 클립보드가 비어 있어요 · 키를 복사한 뒤 다시 눌러 주세요', en:'📋 The clipboard is empty · copy the key and tap again', ja:'📋 クリップボードが空です · キーをコピーしてからもう一度押してください', zh:'📋 剪贴板是空的 · 请复制密钥后再点一次', th:'📋 คลิปบอร์ดว่างอยู่ · คัดลอกคีย์แล้วแตะใหม่อีกครั้ง', vi:'📋 Bảng nhớ tạm đang trống · hãy sao chép khóa rồi bấm lại', es:'📋 El portapapeles está vacío · copia la clave y pulsa de nuevo'},
     v291ClipNotKey:{ko:'📋 클립보드에 있는 글자가 키 형식이 아니에요 · Gemini API 키(AIza…)를 복사해 주세요', en:'📋 The clipboard text is not a key · copy the Gemini API key (AIza…)', ja:'📋 クリップボードの文字はキーの形式ではありません · Gemini API キー（AIza…）をコピーしてください', zh:'📋 剪贴板里的文字不是密钥格式 · 请复制 Gemini API 密钥（AIza…）', th:'📋 ข้อความในคลิปบอร์ดไม่ใช่รูปแบบคีย์ · คัดลอกคีย์ Gemini API (AIza…)', vi:'📋 Văn bản trong bảng nhớ tạm không đúng định dạng khóa · hãy sao chép khóa Gemini API (AIza…)', es:'📋 El texto del portapapeles no tiene formato de clave · copia la clave de Gemini API (AIza…)'},
+    /* v296: 📋 붙여넣기 읽기 실패 원인별 안내 — 포커스 없음 / 타임아웃 / 오류 (모두 길게 눌러 붙여넣기 안내 포함) */
+    v291ClipNoFocus:{ko:'📋 지금은 클립보드를 읽을 수 없어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Cannot read the clipboard right now · press and hold the input field to paste', ja:'📋 今はクリップボードを読めません · 入力欄を長押しして貼り付けてください', zh:'📋 现在无法读取剪贴板 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดไม่ได้ในตอนนี้ · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Không thể đọc bảng nhớ tạm lúc này · nhấn giữ ô nhập để dán', es:'📋 No se puede leer el portapapeles ahora · mantén pulsado el campo para pegar'},
+    v291ClipTimeout:{ko:'📋 클립보드를 읽는 데 시간이 너무 걸렸어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Reading the clipboard took too long · press and hold the input field to paste', ja:'📋 クリップボードの読み込みに時間がかかりすぎました · 入力欄を長押しして貼り付けてください', zh:'📋 读取剪贴板超时 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดใช้เวลานานเกินไป · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Đọc bảng nhớ tạm quá lâu · nhấn giữ ô nhập để dán', es:'📋 La lectura del portapapeles tardó demasiado · mantén pulsado el campo para pegar'},
+    v291ClipError:{ko:'📋 클립보드를 읽지 못했어요 · 입력칸을 길게 눌러 붙여넣어 주세요', en:'📋 Could not read the clipboard · press and hold the input field to paste', ja:'📋 クリップボードを読めませんでした · 入力欄を長押しして貼り付けてください', zh:'📋 无法读取剪贴板 · 请长按输入框粘贴', th:'📋 อ่านคลิปบอร์ดไม่สำเร็จ · กดค้างที่ช่องกรอกเพื่อวาง', vi:'📋 Không đọc được bảng nhớ tạm · nhấn giữ ô nhập để dán', es:'📋 No se pudo leer el portapapeles · mantén pulsado el campo para pegar'},
   };
   /* jb215 사전에 합친다 — 부채꼴 라벨(v215T) · 서랍(v234T)에서도 같은 키를 찾는다 */
   try{
@@ -637,11 +641,20 @@
   }
   /* v286: 📋 붙여넣기 — 클립보드에서 키를 읽어 #aiKeyInput 에 자동 입력 (실패 시 길게 눌러 붙여넣기 안내)
      v291: 안드로이드 AND.readClipboard() 를 1순위로 — 웹 navigator.clipboard.readText() 가 빈 문자열을
-           돌려줘도 바로 네이티브로 읽는다. 빈 클립보드 / 키 형식 아님을 구분해 안내. */
+           돌려줘도 바로 네이티브로 읽는다. 빈 클립보드 / 키 형식 아님을 구분해 안내.
+     v296: AND.readClipboardInfo() 우선 — {ok,text,reason} 으로 비어 있음 / 포커스 없음 / 타임아웃 / 오류를
+           구분 안내하고, 읽기 실패 원인이면 "입력칸을 길게 눌러 붙여넣어 주세요" 를 함께 보여 준다.
+           구형 브리지(정보 API 없음)는 기존 AND.readClipboard() → navigator.clipboard.readText() 폴백. */
   function v286KeyPaste(){
     var inp = gid('aiKeyInput');
     function v291PasteToast(k, dflt){
       try{ var msg = (typeof window.v291T === 'function' && window.v291T(k)) ? window.v291T(k) : dflt; toast238(msg); return msg; }catch(e){ try{ toast238(dflt); }catch(e2){} return dflt; }
+    }
+    function v296ReasonToast(reason){
+      if(reason === 'no_focus'){ v291PasteToast('v291ClipNoFocus', '📋 지금은 클립보드를 읽을 수 없어요 · 입력칸을 길게 눌러 붙여넣어 주세요'); return; }
+      if(reason === 'timeout'){ v291PasteToast('v291ClipTimeout', '📋 클립보드를 읽는 데 시간이 너무 걸렸어요 · 입력칸을 길게 눌러 붙여넣어 주세요'); return; }
+      if(reason === 'exception'){ v291PasteToast('v291ClipError', '📋 클립보드를 읽지 못했어요 · 입력칸을 길게 눌러 붙여넣어 주세요'); return; }
+      v291PasteToast('v291ClipEmpty', '📋 클립보드가 비어 있어요 · 키를 복사한 뒤 다시 눌러 주세요');
     }
     function applyText(t){
       var raw = String(t == null ? '' : t).trim();
@@ -658,9 +671,26 @@
       toast238(aiUiText('aiConnectPasted', '📋 붙여넣었어요 · 연결 확인을 눌러 주세요'));
       return true;
     }
-    /* 1순위: 안드로이드 네이티브 클립보드 */
-    var nativeText = '';
-    try{ if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function') nativeText = String(AND.readClipboard() || ''); }catch(eN){ nativeText = ''; }
+    /* 1순위: 안드로이드 네이티브 클립보드 — v296 readClipboardInfo() 로 원인까지 구분 */
+    var nativeText = '', nativeReason = '', infoUsed = false;
+    try{
+      if(typeof AND !== 'undefined' && AND && typeof AND.readClipboardInfo === 'function'){
+        infoUsed = true;
+        var rawInfo = AND.readClipboardInfo();
+        var info = rawInfo;
+        if(typeof rawInfo === 'string' && rawInfo.indexOf('{') >= 0){
+          try{ info = JSON.parse(rawInfo); }catch(eJP){ info = null; }
+        }
+        if(info && typeof info === 'object'){
+          nativeReason = String(info.reason || '').trim();
+          if(info.ok && info.text) nativeText = String(info.text || '');
+          if(!nativeText && info.ok && !nativeReason) nativeReason = 'empty';
+        }
+      }
+    }catch(eI){ nativeReason = 'exception'; }
+    if(!nativeText && !infoUsed){
+      try{ if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function') nativeText = String(AND.readClipboard() || ''); }catch(eN){ nativeText = ''; }
+    }
     var nativeKey = '';
     try{ nativeKey = (typeof v265KeyExtract === 'function') ? v265KeyExtract(nativeText) : String(nativeText || '').trim(); }catch(eNK){ nativeKey = ''; }
     if(nativeKey){ applyText(nativeText); return true; }
@@ -675,7 +705,7 @@
           return applyText(t);
         }, function(){
           if(nativeText) v291PasteToast('v291ClipNotKey', '📋 클립보드에 있는 글자가 키 형식이 아니에요 · Gemini API 키(AIza…)를 복사해 주세요');
-          else v291PasteToast('v291ClipEmpty', '📋 클립보드가 비어 있어요 · 키를 복사한 뒤 다시 눌러 주세요');
+          else v296ReasonToast(nativeReason);
           return false;
         });
       }
@@ -685,7 +715,7 @@
       v291PasteToast('v291ClipNotKey', '📋 클립보드에 있는 글자가 키 형식이 아니에요 · Gemini API 키(AIza…)를 복사해 주세요');
       return false;
     }
-    v291PasteToast('v291ClipEmpty', '📋 클립보드가 비어 있어요 · 키를 복사한 뒤 다시 눌러 주세요');
+    v296ReasonToast(nativeReason);
     return false;
   }
   try{ if(typeof window !== 'undefined'){ window.openKeyPage238 = openKeyPage238; window.ai238Cancel = ai238Cancel; window.v286KeyPaste = v286KeyPaste; } }catch(eW238){}

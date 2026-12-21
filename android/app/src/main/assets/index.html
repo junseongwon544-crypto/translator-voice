@@ -6564,9 +6564,35 @@ window.addEventListener('unhandledrejection', function(e){
   /* v294 공통 스크롤 잠금 — 책자·도구·준비 모달·커뮤니티·일기·설명서 등 어떤 오버레이든 떠 있으면 뒤 비서 화면 스크롤 잠금 */
   body.jbBgLock #aiModal .procard{overflow-y:hidden !important; touch-action:none; overscroll-behavior:contain}
   body.jbBgLock #aiModal{overscroll-behavior:contain}
+  /* v296: html/body(본체 번역기 화면)까지 전체 잠금 — 오버레이 내부 스크롤 영역은 계속 스크롤·가로 스와이프 가능 */
+  html.jbBgLock, body.jbBgLock{overflow:hidden !important; overscroll-behavior:none !important; touch-action:none !important}
+  html.jbBgLock .p168scroll, body.jbBgLock .p168scroll,
+  html.jbBgLock #v256BookPage, body.jbBgLock #v256BookPage,
+  html.jbBgLock #v261DetailBody, body.jbBgLock #v261DetailBody,
+  html.jbBgLock #v261SavedList, body.jbBgLock #v261SavedList,
+  html.jbBgLock #v294AltOverlay, body.jbBgLock #v294AltOverlay,
+  html.jbBgLock #v294AltCard, body.jbBgLock #v294AltCard,
+  html.jbBgLock #v294AltBody, body.jbBgLock #v294AltBody,
+  html.jbBgLock #v294AltCards, body.jbBgLock #v294AltCards,
+  html.jbBgLock .v294altRow, body.jbBgLock .v294altRow,
+  html.jbBgLock #v276CommModal .v276scroll, body.jbBgLock #v276CommModal .v276scroll,
+  html.jbBgLock #v285FoodModal, body.jbBgLock #v285FoodModal,
+  html.jbBgLock #v285FoodModal .p168scroll, body.jbBgLock #v285FoodModal .p168scroll,
+  html.jbBgLock .promodal .procard, body.jbBgLock .promodal .procard,
+  html.jbBgLock #v256BookOverlay, body.jbBgLock #v256BookOverlay,
+  html.jbBgLock #v261DetailOverlay, body.jbBgLock #v261DetailOverlay,
+  html.jbBgLock #v261SavedOverlay, body.jbBgLock #v261SavedOverlay,
+  html.jbBgLock #v294AffSheet, body.jbBgLock #v294AffSheet,
+  html.jbBgLock #v294AffCard, body.jbBgLock #v294AffCard,
+  html.jbBgLock #v294Lightbox, body.jbBgLock #v294Lightbox
+    {touch-action:pan-y pan-x !important; overscroll-behavior:contain !important; -webkit-overflow-scrolling:touch}
   #v256BookOverlay{overscroll-behavior:contain}
   #v256BookPage{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
   #v256BookPage .v256stop, #v256BookPage .v261sketchCard{overscroll-behavior:contain}
+  /* v296: 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭 제거 — 왼쪽 🧳 비서 탭과 상단 탭 전환은 그대로 */
+  #v276CommModal #v291CommTrTab{display:none !important; pointer-events:none !important}
+  /* v296: 비서 모드 ON — 마지막 번역기 화면 오른쪽의 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail)를 CSS 로도 확실히 숨김 */
+  html.jbAsstMode #swipeHintRight, html.jbAsstMode #v224EdgeRail{display:none !important; pointer-events:none !important}
   /* ==== /v294 ==== */
 </style>
 <!-- v283 📸 여행 사진 일기 손글씨 느낌 웹폰트 (없으면 시스템 필기체로 대체) -->
@@ -7175,7 +7201,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.95</div>
+    <div class="footver">June bee Version 1.0.96</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8381,7 +8407,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.95</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.96</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -10926,6 +10952,11 @@ window.addEventListener('unhandledrejection', function(e){
   // v119: 클립보드 글자 읽기 (무료 Gemini 키 붙여넣기) — 웹뷰 navigator.clipboard 가 막혔을 때 쓴다
   Native.readClipboard = function(){
     try { if(B.readClipboard) return String(B.readClipboard() || ''); } catch(e){}
+    return '';
+  };
+  // v296: 클립보드 읽기 진단 JSON ({ok,text,reason}) — 원인별 안내용. 구형 앱에서는 빈 문자열
+  Native.readClipboardInfo = function(){
+    try { if(B.readClipboardInfo) return String(B.readClipboardInfo() || ''); } catch(e){}
     return '';
   };
   // v161: 클립보드에 넣기 — 택시 예약 캡처에서 읽은 호텔명·주소를 AI 가 혼자 복사할 때 쓴다
@@ -20310,6 +20341,29 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   try{ if(typeof window !== 'undefined') window.v291ScrollAiTop = v291ScrollAiTop; }catch(eWTop){}
+  /* v296: #v286KeyPaste 위임 안전망 — prep 모듈이 아직 안 왔으면 먼저 불러온 뒤 v286KeyPaste 실행
+     (모듈이 이미 로드돼 window.v286KeyPaste 가 있으면 모듈의 직접 리스너가 처리하도록 통과) */
+  try{
+    if(typeof document !== 'undefined' && document.addEventListener){
+      document.addEventListener('click', function(ev){
+        var n = ev && ev.target, d = 0, hit = false;
+        while(n && d < 6){
+          try{ if(n.id === 'v286KeyPaste'){ hit = true; break; } }catch(e0){}
+          n = n.parentNode; d++;
+        }
+        if(!hit) return;
+        if(typeof window !== 'undefined' && typeof window.v286KeyPaste === 'function') return;
+        try{
+          if(typeof window !== 'undefined' && typeof window.jb290Ensure === 'function'){
+            window.jb290Ensure('prep', function(ok){
+              if(ok && typeof window.v286KeyPaste === 'function'){ try{ window.v286KeyPaste(); }catch(e2){} }
+            });
+          }
+        }catch(e3){}
+      }, true);
+    }
+  }catch(eV296Paste){}
+
   if($('aiSettingsBtn') && $('aiSettingsBox')){
     $('aiSettingsBtn').addEventListener('click', function(){
       var box = $('aiSettingsBox');
@@ -20318,7 +20372,7 @@ window.addEventListener('unhandledrejection', function(e){
       if($('aiMainBox')) $('aiMainBox').hidden = opening;
       if($('aiSetupHint')) $('aiSetupHint').hidden = !opening;
       if(opening){ syncAiProviderUi(); aiSyncAutoStatus(); try{ if(typeof paintAiTrialBanner === 'function') paintAiTrialBanner(); }catch(e){} }
-      if(opening){ try{ if(typeof window.ai238Init === 'function') window.ai238Init(); }catch(e238a){} try{ v291ScrollAiTop(); }catch(eTop1){} }
+      if(opening){ try{ if(typeof jbAiEnsurePrep === 'function') jbAiEnsurePrep(); }catch(ePrepA){} try{ if(typeof window.ai238Init === 'function') window.ai238Init(); }catch(e238a){} try{ v291ScrollAiTop(); }catch(eTop1){} }
       else if(!aiHasKey()){ /* 다시 입력 */ }
     });
   }
@@ -20394,6 +20448,7 @@ window.addEventListener('unhandledrejection', function(e){
     if($('aiMainBox')) $('aiMainBox').hidden = true;
     if($('aiSetupHint')) $('aiSetupHint').hidden = false;
     if($('aiKeyInput')){ try{ $('aiKeyInput').focus(); }catch(e){} }
+    try{ if(typeof jbAiEnsurePrep === 'function') jbAiEnsurePrep(); }catch(ePrepS){}
     try{ v291ScrollAiTop(); }catch(eTop2){}
     return true;
   }
@@ -20761,7 +20816,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '95';
+    if(!ver) ver = '1.0.' + '96';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -21469,7 +21524,21 @@ window.addEventListener('unhandledrejection', function(e){
     try{ return !!(h && b && b.parentNode && b.parentNode === h); }catch(e){ return false; }
   }
   try{ if(typeof window !== 'undefined'){ window.aiConnectBoxInModal = aiConnectBoxInModal; window.aiConnectOpen = aiConnectOpen; window.aiConnectClose = aiConnectClose; window.aiShowMain = aiShowMain; } }catch(e246w){}
+  /* v296: AI 연결 창(#aiConnectModal / #ai238KeyPane)을 열 때 prep 모듈(modules/v238-v279.js)을 보장 로드
+     — 지연 로딩이라 아직 안 왔으면 #v286KeyPaste 리스너·ai238Init 이 없다. 로드 후 ai238Init(true) 로 다시 맞춘다 */
+  function jbAiEnsurePrep(){
+    try{
+      if(typeof window === 'undefined' || typeof window.jb290Ensure !== 'function') return false;
+      if(typeof window.jb290IsLoaded === 'function' && window.jb290IsLoaded('prep')) return true;
+      window.jb290Ensure('prep', function(ok){
+        if(ok){ try{ if(typeof window.ai238Init === 'function') window.ai238Init(true); }catch(eP0){} }
+      });
+      return true;
+    }catch(eP){ return false; }
+  }
+  try{ if(typeof window !== 'undefined') window.jbAiEnsurePrep = jbAiEnsurePrep; }catch(eWPrep){}
   function aiConnectShow238(){
+    try{ jbAiEnsurePrep(); }catch(eP238){}
     var box = aiEl('aiSettingsBox'), host = aiEl('aiConnectHost'), leg = aiEl('aiConnectLegacy');
     if(!box || !host || typeof host.appendChild !== 'function' || !box.parentNode) return false;
     if(!aiConnectBoxInModal()) aiConnectBoxHome = { parent: box.parentNode, next: box.nextSibling || null, hidden: !!box.hidden };
@@ -40390,6 +40459,8 @@ window.addEventListener('unhandledrejection', function(e){
   /* ---------- ② 오른쪽 비서 책갈피 — 누르면 안 열리고, 잡아서 왼쪽으로 밀어야 열린다 ---------- */
   var v178AssistDrag = null;
   function v178AssistOpen(){
+    /* v296: 비서 모드 ON 이면 마지막(번역기) 화면에서 비서로 돌아가는 오른쪽 슬라이더를 동작시키지 않는다 */
+    try{ if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant') return false; }catch(eAsstO){}
     try{
       if(typeof aiSwipeOpenAssistant === 'function') return !!aiSwipeOpenAssistant();
     }catch(e){}
@@ -58203,6 +58274,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   /* ---- v294 공통 스크롤 잠금(jbBgLock) — 어떤 모달/오버레이가 비서 위에 떠 있으면 뒤 .procard 스크롤 잠금 + scrollTop 저장·복원 ---- */
   var v294BgLockOn = false, v294BgLockTop = null, v294BgLockEl = null, v294BgLockScheduled = false, v294BgLockMo = null;
+  var v294BgLockWinY = null, v294BgLockDocTop = null, v294BgLockBodyTop = null;
   function v294BgLockNeeded(){
     if(typeof document === 'undefined') return false;
     var ai = null; try{ ai = document.getElementById('aiModal'); }catch(e0){}
@@ -58242,23 +58314,39 @@ try{ v206ApplyLang(); }catch(e206L){}
     v294BgLockScheduled = false;
     var need = false;
     try{ need = v294BgLockNeeded(); }catch(e0){ need = false; }
+    var htmlEl = null, bodyEl = null;
+    try{ htmlEl = (typeof document !== 'undefined') ? document.documentElement : null; bodyEl = (typeof document !== 'undefined') ? document.body : null; }catch(eD){}
     if(need){
       if(!v294BgLockOn){
         v294BgLockOn = true;
         try{ v294BgLockEl = document.querySelector('#aiModal .procard'); if(v294BgLockEl) v294BgLockTop = v294BgLockEl.scrollTop || 0; }catch(e1){}
+        try{
+          v294BgLockWinY = (typeof window !== 'undefined') ? (Number(window.scrollY != null ? window.scrollY : (window.pageYOffset || 0)) || 0) : 0;
+          v294BgLockDocTop = htmlEl ? (htmlEl.scrollTop || 0) : 0;
+          v294BgLockBodyTop = bodyEl ? (bodyEl.scrollTop || 0) : 0;
+        }catch(eW){ v294BgLockWinY = 0; v294BgLockDocTop = 0; v294BgLockBodyTop = 0; }
       }
-      try{ if(document.body && document.body.classList) document.body.classList.add('jbBgLock'); }catch(e2){}
+      try{ if(htmlEl && htmlEl.classList) htmlEl.classList.add('jbBgLock'); }catch(e2h){}
+      try{ if(bodyEl && bodyEl.classList) bodyEl.classList.add('jbBgLock'); }catch(e2){}
     } else {
       if(v294BgLockOn){
         v294BgLockOn = false;
-        try{ if(document.body && document.body.classList) document.body.classList.remove('jbBgLock'); }catch(e3){}
+        try{ if(htmlEl && htmlEl.classList) htmlEl.classList.remove('jbBgLock'); }catch(e3h){}
+        try{ if(bodyEl && bodyEl.classList) bodyEl.classList.remove('jbBgLock'); }catch(e3){}
         try{
           var pc = v294BgLockEl || document.querySelector('#aiModal .procard');
           if(pc && v294BgLockTop != null) pc.scrollTop = v294BgLockTop;
         }catch(e4){}
+        try{
+          if(bodyEl && v294BgLockBodyTop != null) bodyEl.scrollTop = v294BgLockBodyTop;
+          if(htmlEl && v294BgLockDocTop != null) htmlEl.scrollTop = v294BgLockDocTop;
+          if(typeof window !== 'undefined' && typeof window.scrollTo === 'function' && v294BgLockWinY != null) window.scrollTo(0, v294BgLockWinY);
+        }catch(e5){}
         v294BgLockEl = null; v294BgLockTop = null;
+        v294BgLockWinY = null; v294BgLockDocTop = null; v294BgLockBodyTop = null;
       } else {
-        try{ if(document.body && document.body.classList) document.body.classList.remove('jbBgLock'); }catch(e5){}
+        try{ if(htmlEl && htmlEl.classList) htmlEl.classList.remove('jbBgLock'); }catch(e6h){}
+        try{ if(bodyEl && bodyEl.classList) bodyEl.classList.remove('jbBgLock'); }catch(e5){}
       }
     }
     return need;
@@ -58489,6 +58577,23 @@ try{ v206ApplyLang(); }catch(e206L){}
     v294AltPaint();
     return true;
   }
+  /* v296: 2안 카드 제목 — LLM 이 theme 에 그대로 넣는 영어 "indoor & relaxed" 를 현재 UI 언어 제목으로 바꾼다 */
+  function v294AltTitleText(alt){
+    function isGenericPlan2(v){
+      var s = String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if(!s) return true;
+      if(/^(indoor|indoors)\s*(and|n)?\s*(relaxed|relax)\s*(plan|course|route|trip|itinerary)?$/.test(s)) return true;
+      if(/^relaxed\s*(and|n)?\s*(indoor|indoors)\s*(plan|course|route|trip|itinerary)?$/.test(s)) return true;
+      if(/^(2nd|second)\s*(plan|course|route|option)\s*(title)?$/.test(s)) return true;
+      if(/^(plan|course|route)\s*(2|b)$/.test(s)) return true;
+      return false;
+    }
+    var title = String((alt && alt.title) || '').trim();
+    var theme = String((alt && alt.theme) || '').trim();
+    if(title && !(isGenericPlan2(title) && /^[\x00-\x7F]*$/.test(title))) return title;
+    if(theme && !(isGenericPlan2(theme) && /^[\x00-\x7F]*$/.test(theme))) return theme;
+    return v215T('v294AltTheme');
+  }
   function v294AltSketchFor(dayLike, dest){
     try{ if(typeof v261SketchSvg === 'function') return v261SketchSvg(dayLike, dest); }catch(e0){}
     return '';
@@ -58514,7 +58619,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       + '<span class="v294altPickBtn">' + v215Esc(v215T('v294AltPickA')) + '</span></button>';
     h += '<button type="button" class="v294altOpt" data-v294-alt="b">'
       + '<span class="v294altTag b">' + v215Esc(v215T('v294AltB')) + '</span>'
-      + '<span class="v294altName">' + v215Esc(String((cur.alt && cur.alt.theme) || (cur.alt && cur.alt.title) || v215T('v294AltTheme'))) + '</span>'
+      + '<span class="v294altName">' + v215Esc(v294AltTitleText(cur.alt)) + '</span>'
       + '<span class="v294altMeta">' + v215Esc(v215T('v261Days', { n:String(altDays.length || 1) })) + ' · ' + bCount + ' ' + v215Esc(v215T('v294AltStops')) + '</span>'
       + '<span class="v294altSvg">' + v294AltSketchFor(bDay, dest) + '</span>'
       + '<span class="v294altPickBtn">' + v215Esc(v215T('v294AltPickB')) + '</span></button>';
@@ -59155,7 +59260,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '95', V265_VERSION_CODE = 295;
+  var V265_VERSION = '1.0.' + '96', V265_VERSION_CODE = 296;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -64514,6 +64619,13 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(hide === null){ try{ hide = (typeof swipeHintsHidden === 'function') ? !!swipeHintsHidden() : false; }catch(e0){ hide = false; } }
       var mode = 'translator';
       try{ mode = (typeof v285SwipeMode === 'function') ? v285SwipeMode() : 'translator'; }catch(e1){}
+      try{
+        var deA = document.documentElement;
+        if(deA && deA.classList){
+          if(mode === 'assistant') deA.classList.add('jbAsstMode');
+          else deA.classList.remove('jbAsstMode');
+        }
+      }catch(eAsst){}
       var assist = document.getElementById('swipeHintRight');
       var trcomm = document.getElementById('v291TrCommTab');
       if(assist){

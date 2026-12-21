@@ -134,12 +134,12 @@ print('v212 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 295', vc is not None and int(vc.group(1)) == 295, vc.group(1) if vc else '')
-check('gradle versionName 1.0.95', vn is not None and vn.group(1) == '1.0.95', vn.group(1) if vn else '')
-check('푸터 1.0.95', '<div class="footver">June bee Version 1.0.95</div>' in html)
-check('여행비서 버전 표기 1.0.95', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.95<', html) is not None)
-check('appVersion 7개 국어 = 1.0.95',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.95'[^}]*es:'June bee Version 1\.0\.95'\}", html) is not None)
+check('gradle versionCode 296', vc is not None and int(vc.group(1)) == 296, vc.group(1) if vc else '')
+check('gradle versionName 1.0.96', vn is not None and vn.group(1) == '1.0.96', vn.group(1) if vn else '')
+check('푸터 1.0.96', '<div class="footver">June bee Version 1.0.96</div>' in html)
+check('여행비서 버전 표기 1.0.96', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.96<', html) is not None)
+check('appVersion 7개 국어 = 1.0.96',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.96'[^}]*es:'June bee Version 1\.0\.96'\}", html) is not None)
 check('v212 공지 카드 7개 국어', html.count('✨ June bee v212') == 7, str(html.count('✨ June bee v212')))
 cards = re.findall(r'✨ June bee v212 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v212 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -1262,12 +1262,12 @@ check('여행자 소녀 애니메이션 완전 제거 — 마크업·CSS·JS 모
 check('mk #v210AiFooter — 브랜드(🐝 Travel Voice) + 문구 + 링크 + 버전 표기 4줄 (v214)',
       'id="v210AiFooter"' in AIFOOT
       and 'class="footbrand aitripbrand"' in AIFOOT and 'class="footmark">🐝<' in AIFOOT
-      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.95<' in AIFOOT
+      and 'class="foottag">Travel Voice<' in AIFOOT and 'id="aiTripVer">June bee Version 1.0.96<' in AIFOOT
       and 'class="footline"' in AIFOOT and 'class="footlinks"' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('footline') < AIFOOT.find('footlinks') < AIFOOT.find('aiTripVer'))
-check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.95',
+check('메인 번역기 푸터와 똑같은 형식 — footbrand(footmark+foottag) · footver · Version 1.0.96',
       'class="footbrand"' in MAINFOOT and 'class="foottag">Travel Voice<' in MAINFOOT
-      and 'class="footver">June bee Version 1.0.95<' in MAINFOOT
+      and 'class="footver">June bee Version 1.0.96<' in MAINFOOT
       and 'footbrand' in AIFOOT and 'foottag' in AIFOOT and 'footver' in AIFOOT
       and AIFOOT.find('footbrand') < AIFOOT.find('id="aiTripVer"'))
 check('css 여행 비서 푸터 — 메인 footver 와 같은 작은 글씨(9.5px·letter-spacing .6px) · 가운데 정렬',
