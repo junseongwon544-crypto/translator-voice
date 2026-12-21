@@ -6499,6 +6499,75 @@ window.addEventListener('unhandledrejection', function(e){
   /* ④ 저장 토스트 — 어떤 모달(#v256BookOverlay 1700 · #aiModal 90 · v238PreTripModal 1520 등)보다 위 */
   .toast{z-index:999999 !important}
   /* ==== /v293 ==== */
+  /* ==== v294 🎡 AI 여행 코스 대업그레이드 — 스타일 직접 입력 · 실내/야외 배지 · 제휴 버튼 · 2안 비교 · 사진 뷰어 ==== */
+  .v294styleCustom{margin:10px 0 0}
+  .v294styleCustom label{display:block;margin:0 0 4px;font-size:12px;font-weight:900;color:var(--ink)}
+  .v294styleCustom input{width:100%;box-sizing:border-box}
+  .v294badge{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:900;line-height:1.55;white-space:nowrap;vertical-align:middle}
+  .v294badge.in{background:#dbeafe;color:#1d4ed8}
+  .v294badge.out{background:#ffedd5;color:#c2410c}
+  html[data-theme="dark"] .v294badge.in{background:rgba(59,130,246,.24);color:#bfdbfe}
+  html[data-theme="dark"] .v294badge.out{background:rgba(249,115,22,.24);color:#fed7aa}
+  .v294indoorBtn,.v294affBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:4px 4px 0 0;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .v294indoorBtn{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+  html[data-theme="dark"] .v294indoorBtn{border-color:rgba(147,197,253,.5);background:rgba(30,64,175,.32);color:#dbeafe}
+  .v294affBtn{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+  html[data-theme="dark"] .v294affBtn{border-color:rgba(252,211,77,.45);background:rgba(120,53,15,.35);color:#fde68a}
+  .v294extra{margin-top:6px;display:flex;flex-wrap:wrap;gap:2px}
+  .v294stopFoot{display:flex;flex-wrap:wrap;gap:0;margin-top:2px}
+  .v294stopFoot .v294indoorBtn,.v294stopFoot .v294affBtn{font-size:10px;padding:3px 7px;margin:3px 4px 0 0}
+  .v294affBlock{margin-top:8px}
+  .v294affNote{margin-top:8px;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.45;word-break:keep-all}
+  .v294affSmall{display:block;margin-top:2px;font-size:9.5px;font-weight:700;color:var(--sub);opacity:.78}
+  #v294AltOverlay{position:fixed;inset:0;z-index:1790;display:flex;align-items:stretch;justify-content:center;background:rgba(10,14,24,.64);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+  #v294AltOverlay[hidden]{display:none}
+  #v294AltCard{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:100%;background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 22px 60px rgba(8,12,22,.45)}
+  #v294AltTop{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
+  #v294AltTitle{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v294AltClose{flex:0 0 auto;width:36px;height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:900;cursor:pointer}
+  #v294AltHint{margin:0 14px 8px;font-size:12px;font-weight:800;color:var(--sub);line-height:1.4}
+  #v294AltBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 12px 14px;box-sizing:border-box}
+  .v294altRow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 8px}
+  .v294altOpt{flex:0 0 88%;max-width:420px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .v294altOpt:active{filter:brightness(1.05)}
+  .v294altTag{align-self:flex-start;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:900;color:#fff}
+  .v294altTag.a{background:#2563eb}
+  .v294altTag.b{background:#0d9488}
+  .v294altName{font-size:14px;font-weight:900;line-height:1.35;word-break:keep-all}
+  .v294altMeta{font-size:11px;font-weight:800;color:var(--sub)}
+  .v294altSvg{display:block;margin-top:2px}
+  .v294altSvg svg{width:100%;height:auto;display:block}
+  .v294altPickBtn{margin-top:4px;padding:10px 10px;border-radius:13px;background:var(--accent);color:#fff;font-size:13px;font-weight:900;text-align:center}
+  #v294AffSheet{position:fixed;inset:0;z-index:1810;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,24,.55);padding:10px 8px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+  #v294AffSheet[hidden]{display:none}
+  #v294AffCard{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(8,12,22,.42);padding:12px 14px 14px;box-sizing:border-box}
+  #v294AffTop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  #v294AffTitle{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;color:var(--ink)}
+  #v294AffClose{flex:0 0 auto;width:34px;height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:900;cursor:pointer}
+  .v294affSpotName{font-size:13px;font-weight:900;color:var(--ink);margin:0 0 8px;line-height:1.4;word-break:keep-all}
+  .v294affLinks{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+  .v294affPartner{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:900;text-align:left;cursor:pointer}
+  .v294affPIco{font-size:17px;line-height:1}
+  .v294affKinds{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .v294affKind{padding:6px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}
+  .v294affKind.on{border-color:var(--accent);background:var(--soft, #eef2ff);color:var(--accent-ink, #3730a3)}
+  .v294affPick{width:100%;padding:13px 12px;border-radius:14px;border:0;background:var(--accent);color:#fff;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+  .v294affPickHint{margin:6px 0 2px;font-size:11px;font-weight:800;color:var(--sub);line-height:1.45;text-align:center;word-break:keep-all}
+  #v294Lightbox{position:fixed;inset:0;z-index:1820;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(3,6,12,.95);padding:16px;box-sizing:border-box;cursor:zoom-out}
+  #v294Lightbox[hidden]{display:none}
+  #v294LightImg{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+  #v294LightCap{font-size:13px;font-weight:900;color:#f8fafc;text-align:center;line-height:1.4;word-break:keep-all}
+  .v294zoom{cursor:zoom-in}
+  .v294photoImg{background:#e5e7eb}
+  /* v294 스크롤 체이닝 수정 — 책자 열려 있는 동안 뒤 비서 화면 스크롤 잠금 · 책자 안 스크롤은 그대로 */
+  body.v256BookOpen #aiModal .procard{overflow-y:hidden !important; touch-action:none; overscroll-behavior:contain}
+  /* v294 공통 스크롤 잠금 — 책자·도구·준비 모달·커뮤니티·일기·설명서 등 어떤 오버레이든 떠 있으면 뒤 비서 화면 스크롤 잠금 */
+  body.jbBgLock #aiModal .procard{overflow-y:hidden !important; touch-action:none; overscroll-behavior:contain}
+  body.jbBgLock #aiModal{overscroll-behavior:contain}
+  #v256BookOverlay{overscroll-behavior:contain}
+  #v256BookPage{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  #v256BookPage .v256stop, #v256BookPage .v261sketchCard{overscroll-behavior:contain}
+  /* ==== /v294 ==== */
 </style>
 <!-- v283 📸 여행 사진 일기 손글씨 느낌 웹폰트 (없으면 시스템 필기체로 대체) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7106,7 +7175,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.93</div>
+    <div class="footver">June bee Version 1.0.94</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8312,7 +8381,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.93</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.94</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -9657,6 +9726,30 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div id="v261SavedList"></div>
   </div>
+</div>
+<!-- ==== v294 🎡 AI 여행 코스 — 2안 비교 선택 · 제휴 예약 시트 · 스팟 사진 전체 화면 뷰어 ==== -->
+<div id="v294AltOverlay" hidden>
+  <div id="v294AltCard" role="dialog" aria-modal="true" aria-labelledby="v294AltTitle">
+    <div id="v294AltTop">
+      <div id="v294AltTitle">🎡 코스 2안 비교</div>
+      <button type="button" id="v294AltClose">✕</button>
+    </div>
+    <p id="v294AltHint"></p>
+    <div id="v294AltBody"></div>
+  </div>
+</div>
+<div id="v294AffSheet" hidden>
+  <div id="v294AffCard" role="dialog" aria-modal="true" aria-labelledby="v294AffTitle">
+    <div id="v294AffTop">
+      <div id="v294AffTitle"></div>
+      <button type="button" id="v294AffClose">✕</button>
+    </div>
+    <div id="v294AffBody"></div>
+  </div>
+</div>
+<div id="v294Lightbox" hidden>
+  <img id="v294LightImg" src="" alt="">
+  <div id="v294LightCap"></div>
 </div>
 <!-- ==== v288 📤 AI 여행 코스 → 커뮤니티 일기·코스 공유 업로드 시트 (제목 + 짧은 후기) ==== -->
 <div class="promodal" id="v288CourseShareModal" hidden>
@@ -20656,7 +20749,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '93';
+    if(!ver) ver = '1.0.' + '94';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -22886,22 +22979,30 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('stop'); }catch(eP293c){}
     if(aiModal){
       aiModal.hidden = false;
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('hidden'); }catch(eP293s1){}
       try{ if(typeof v276ResetOnOpen === 'function') v276ResetOnOpen(); }catch(e276o){}
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('reset'); }catch(eP293s2){}
       /* v288: 번역기 → 비서 전환 랙 완화 — 화면·필수 상태를 먼저 그리고 무거운 부가 UI 는 한 박자(60ms) 뒤로 미룬다 */
       // AI 키가 아직 없으면 먼저 ⚙️ 설정(모델 · 키) 화면을 열어 준다
       if(aiHasKey()) aiShowMain(); else aiShowSettings();
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('showmain'); }catch(eP293s3){}
       // 사진을 올리기 전에는 카메라 · 앨범 · 라이브 3개 버튼만 보인다
       if($('aiResultBox')) $('aiResultBox').hidden = true;
       if(aiThumb){ aiThumb.hidden = true; }
       if($('aiAns')){ $('aiAns').dataset.empty = '1'; }
       paintAiMapBtn('');            // v115: 지도 버튼도 초기화
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('mapbtn'); }catch(eP293s4){}
       applyAiLangUi(uiLang || 'ko');
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('langui'); }catch(eP293s5){}
       /* v266: 번역기 → 비서 화면으로 처음 넘어오면 무료 API 연결 안내를 띄운다 (첫 화면에는 띄우지 않음) */
       try{ if(typeof v265FirstShow === 'function') v265FirstShow(); }catch(eF1){}
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('first'); }catch(eP293s6){}
       /* v271: #v265First 가 떴으면 닫거나 API 연결을 마친 뒤, 안 떴으면 바로 핵심 기능 설명서를 1회 띄운다 */
       try{ var _v271nf = $('v265First'); if(typeof v271OnAssistantOpen === 'function') v271OnAssistantOpen(!!(_v271nf && !_v271nf.hidden)); }catch(eF2){}
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('manual'); }catch(eP293s7){}
       /* v273: 처음 2일 동안 비서 대표 아이콘(🧳) 삐꼼 힌트 — 설명서·첫 안내가 보이면 그게 닿을 때까지 잠시 기다렸다 보여 준다 */
       try{ if(typeof v273OnAssistantOpen === 'function') v273OnAssistantOpen(); }catch(eF273){}
+      try{ if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('coach'); }catch(eP293s8){}
       /* v293: 전환 성능 로그 — DOM 표시 완료(dom) → 두 프레임 뒤 첫 페인트(paint) → 60ms 지연 작업 완료(late) */
       try{
         if(typeof window !== 'undefined' && window.v293Perf) window.v293Perf.mark('dom');
@@ -47918,6 +48019,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(act === 'packReset'){ v215PackSave({}); v215PackPaint(); return; }
     if(act === 'v229CourseGo'){ v229CourseGo(false); return; }
     if(act === 'v229CourseRevise'){ v229CourseGo(true); return; }
+    if(act === 'v294IndoorSwap'){ v294IndoorSwap(String(n.getAttribute('data-v294-key') || '')); return; }
+    if(act === 'v294AffOpen'){ v294AffOpen(String(n.getAttribute('data-v294-key') || ''), String(n.getAttribute('data-v294-kind') || ''), String(n.getAttribute('data-v294-opt') == null ? '' : n.getAttribute('data-v294-opt'))); return; }
     if(act === 'v229CourseConfirm'){ v229CourseConfirm(); return; }
     if(act === 'v229CourseClear'){ v229CourseClear(); return; }
     if(act === 'v229CourseVoice'){ v229CourseVoice(); return; }
@@ -48411,7 +48514,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     on('v225ToolBack', 'click', v215ToolClose);
     on('v215Tool', 'click', function(e){ if(e && e.target === v215El('v215Tool')) v215ToolClose(); });
     on('v215ToolScroll', 'click', v215OnToolClick);
-    on('v215ToolScroll', 'input', function(e){ var t = e && e.target; if(!t) return; if(t.id === 'v215FxIn') v215FxPaint(); else if(t.id === 'v228PlugQ') v228PlugSearch(t.value); else if(t.id === 'v229CourseIn') v229CourseText = String(t.value == null ? '' : t.value); else if(t.id === 'v229CourseMod') v229CourseModText = String(t.value == null ? '' : t.value); else if(t.id === 'v229CourseAddName') v229CourseAddName = String(t.value == null ? '' : t.value); });
+    on('v215ToolScroll', 'input', function(e){ var t = e && e.target; if(!t) return; if(t.id === 'v215FxIn') v215FxPaint(); else if(t.id === 'v228PlugQ') v228PlugSearch(t.value); else if(t.id === 'v229CourseIn') v229CourseText = String(t.value == null ? '' : t.value); else if(t.id === 'v229CourseMod') v229CourseModText = String(t.value == null ? '' : t.value); else if(t.id === 'v229CourseAddName') v229CourseAddName = String(t.value == null ? '' : t.value); else if(t.id === 'v294StyleCustom') v229CourseStyleCustom = String(t.value == null ? '' : t.value); });
     on('v215ToolScroll', 'change', function(e){ var t = e && e.target; if(!t) return; if(t.id === 'v215FxFromSel') v228FxSet('from', t.value); else if(t.id === 'v215FxToSel') v228FxSet('to', t.value); else if(t.id === 'v229CourseStart'){ v229CourseStart = String(t.value || '09:30'); v229CourseCompose(); v229CoursePaint(true); } else if(t.id === 'v229CourseEnd'){ v229CourseEnd = String(t.value || '21:30'); v229CourseCompose(); v229CoursePaint(true); } else if(t.id === 'v229CourseAddSlot'){ v229CourseAddSlot = v229SlotKey(t.value) || 'morning'; } });
     on('v215ToolScroll', 'keydown', function(e){ var t = e && e.target; if(!t || !t.id) return; var ent = (e.key === 'Enter' || e.keyCode === 13); if(t.id === 'v216MichCity' && ent){ try{ if(e.preventDefault) e.preventDefault(); }catch(e0){} var city1 = String(t.value || '').trim(); if(!city1){ v215Toast(v215T('miCityNeed')); return; } v216MichLoad(city1); return; } if((t.id === 'v218SpotCity' || t.id === 'v218HotelCity') && ent){ try{ if(e.preventDefault) e.preventDefault(); }catch(e0v){} var actK = (t.id === 'v218SpotCity') ? 'v218SpotSearch' : 'v218HotelSearch'; v215OnToolClick({ target:{ getAttribute:function(k){ return k === 'data-v215-act' ? actK : null; } } }); return; } if(t.id === 'v218AddInp' && ent){ try{ if(e.preventDefault) e.preventDefault(); }catch(e1v){} var nidK = v218AddCustom(String(t.value || '')); if(nidK){ try{ t.value = ''; }catch(e2v){} } return; } if(t.id === 'v229CourseMod' && ent){ try{ if(e.preventDefault) e.preventDefault(); }catch(e3v){} v229CourseGo(true); return; } });
     on('v215EmerSaveBtn', 'click', v215OnEmerSave);
@@ -55813,7 +55916,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     { id:'family', ico:'👨‍👩‍👧', k:'c229StyFamily' },
     { id:'rain',   ico:'☔', k:'c229StyRain' }
   ];
-  var V229_SLOTS = ['morning', 'lunch', 'afternoon', 'dinner', 'night'];
+  /* v294: 하루 7~8곳 — 점심·저녁 식후 ☕ 카페/디저트 슬롯(lunchcafe/dinnercafe) 확장. 기존 5슬롯 저장 코스는 그대로 유효 */
+  var V229_SLOTS = ['morning', 'lunch', 'lunchcafe', 'afternoon', 'dinner', 'dinnercafe', 'night'];
   /* v231: 🐢 여유롭게 / ⚡ 알차게 + 활동 시간(숙소 출발 07:00~13:00 · 숙소 복귀 18:00~24:00) */
   var V229_PACE_OPTS = [
     { id:'relaxed', k:'c229PaceRelaxed' },
@@ -55825,6 +55929,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   var v229CourseText = '', v229CourseModText = '', v229CourseDur = '', v229CourseStyles = [];
   var v229CoursePace = 'relaxed', v229CourseStart = '09:30', v229CourseEnd = '21:30', v229CourseSelDay = 0;
   var v229CourseAddOpen = false, v229CourseAddSlot = 'morning', v229CourseAddName = '';
+  var v229CourseStyleCustom = ''; /* v294: ✏️ 스타일 직접 입력 */
   var v229CourseRaw = '', v229CourseRecog = null, v229CourseSeq = 0;
   function v229SlotLabel(k){
     var key = 'c229Slot' + String(k || 'morning').charAt(0).toUpperCase() + String(k || 'morning').slice(1);
@@ -56060,18 +56165,34 @@ try{ v206ApplyLang(); }catch(e206L){}
     var dest = v229CourseDest();
     if(dest) body = dest + ' ' + body;
     body += v215T('c229TimePhrase', { start:v229CourseStart, end:v229CourseEnd });
+    if(v229CourseStyleCustom) body += ' / Style: ' + v229CourseStyleCustom;
     v229CourseText = body;
     return body;
   }
   function v229SlotKey(s){
     var x = String(s == null ? '' : s).toLowerCase();
     if(!x) return '';
+    /* v294: ☕ 점심·저녁 식후 카페/디저트 슬롯 — lunchcafe / dinnercafe (cafe 가 lunch·dinner 보다 먼저!) */
+    if(x.indexOf('cafe') >= 0 || x.indexOf('카페') >= 0 || x.indexOf('디저트') >= 0 || x.indexOf('dessert') >= 0 || x.indexOf('coffee') >= 0 || x.indexOf('커피') >= 0 || x.indexOf('tea time') >= 0 || x.indexOf('afternoon tea') >= 0 || x.indexOf('tiramisu') >= 0){
+      if(x.indexOf('dinner') >= 0 || x.indexOf('저녁') >= 0 || x.indexOf('夕食') >= 0 || x.indexOf('晚餐') >= 0 || x.indexOf('晚饭') >= 0 || x.indexOf('晚上') >= 0 || x.indexOf('เย็น') >= 0 || x.indexOf('tối') >= 0 || x.indexOf('cena') >= 0 || x.indexOf('night') >= 0 || x.indexOf('야경') >= 0 || x.indexOf('야시장') >= 0) return 'dinnercafe';
+      return 'lunchcafe';
+    }
     if(x.indexOf('lunch') >= 0 || x.indexOf('점심') >= 0 || x.indexOf('午餐') >= 0 || x.indexOf('午饭') >= 0 || x.indexOf('昼食') >= 0 || x.indexOf('เที่ยง') >= 0 || x.indexOf('trưa') >= 0 || x.indexOf('almuerzo') >= 0) return 'lunch';
     if(x.indexOf('dinner') >= 0 || x.indexOf('저녁') >= 0 || x.indexOf('夕食') >= 0 || x.indexOf('晚餐') >= 0 || x.indexOf('晚饭') >= 0 || x.indexOf('เย็น') >= 0 || x.indexOf('tối') >= 0 || x.indexOf('cena') >= 0) return 'dinner';
     if(x.indexOf('afternoon') >= 0 || x.indexOf('오후') >= 0 || x.indexOf('午後') >= 0 || x.indexOf('下午') >= 0 || x.indexOf('บ่าย') >= 0 || x.indexOf('chiều') >= 0 || x.indexOf('tarde') >= 0) return 'afternoon';
     if(x.indexOf('night') >= 0 || x.indexOf('밤') >= 0 || x.indexOf('夜') >= 0 || x.indexOf('晚上') >= 0 || x.indexOf('กลางคืน') >= 0 || x.indexOf('đêm') >= 0 || x.indexOf('noche') >= 0) return 'night';
     if(x.indexOf('morning') >= 0 || x.indexOf('오전') >= 0 || x.indexOf('午前') >= 0 || x.indexOf('朝') >= 0 || x.indexOf('上午') >= 0 || x.indexOf('เช้า') >= 0 || x.indexOf('sáng') >= 0 || x.indexOf('mañana') >= 0) return 'morning';
     return '';
+  }
+  /* v294: indoor 값 해석 — true(실내)/false(야외)/null(모름) */
+  function v229IndoorVal(o){
+    if(!o || typeof o !== 'object') return null;
+    var v = (o.indoor !== undefined && o.indoor !== null) ? o.indoor : ((o.isIndoor !== undefined && o.isIndoor !== null) ? o.isIndoor : ((o.inside !== undefined && o.inside !== null) ? o.inside : null));
+    if(v === true || v === 1 || v === '1' || v === 'true' || v === 'TRUE' || v === 'yes' || v === 'indoor' || v === 'in' || v === '실내') return true;
+    if(v === false || v === 0 || v === '0' || v === 'false' || v === 'FALSE' || v === 'no' || v === 'outdoor' || v === 'out' || v === '야외') return false;
+    var e = String(o.env || o.environment || o.weatherType || '').toLowerCase();
+    if(e){ if(e.indexOf('indoor') >= 0 || e.indexOf('실내') >= 0 || e === 'in') return true; if(e.indexOf('outdoor') >= 0 || e.indexOf('야외') >= 0 || e === 'out') return false; }
+    return null;
   }
   function v229ParseCourseFromJson(j){
       if(j === null || j === undefined) return null;
@@ -56108,7 +56229,7 @@ try{ v206ApplyLang(); }catch(e206L){}
                 addr:String(q.addr || q.address || '').trim(),
                 photo:String(q.photo || q.image || q.photoUrl || q.img || '').trim(),
                 distKm:v229NumOrNull(q.distKm != null ? q.distKm : (q.distanceKm != null ? q.distanceKm : (q.distance_km != null ? q.distance_km : q.km))),
-                rating:v229RatingText(q.rating != null ? q.rating : (q.googleRating != null ? q.googleRating : q.google_rating)) });
+                rating:v229RatingText(q.rating != null ? q.rating : (q.googleRating != null ? q.googleRating : q.google_rating)), indoor:v229IndoorVal(q) });
             }
           }
           if(!sk2) sk2 = V229_SLOTS[Math.min(used, 4)];
@@ -56125,6 +56246,7 @@ try{ v206ApplyLang(); }catch(e206L){}
             move:String(o.move || o.transit || o.travel || o.access || '').trim(),
             distKm:v229NumOrNull(o.distKm != null ? o.distKm : (o.distanceKm != null ? o.distanceKm : (o.distance_km != null ? o.distance_km : (o.distance != null ? o.distance : o.km)))),
             rating:v229RatingText(o.rating != null ? o.rating : (o.googleRating != null ? o.googleRating : (o.google_rating != null ? o.google_rating : o.score))),
+            indoor:v229IndoorVal(o),
             options:opts });
           used++;
         }
@@ -56139,7 +56261,40 @@ try{ v206ApplyLang(); }catch(e206L){}
           stops:stops.slice(0, 8) });
       }
       if(!out.length) return null;
-      return { title:title, days:out };
+      return { title:title, days:out, alt:v229ParseAltFromJson(j) };
+    }
+    /* v294: 🎡 코스 2안 요약(핵심 동선만 — 이름·슬롯·시간·실내여부) 파싱 */
+    function v229ParseAltFromJson(j){
+      try{
+        var raw = (j && typeof j === 'object') ? (j.alt || j.planB || j.alt_plan || j.altPlan || null) : null;
+        if(!raw || typeof raw !== 'object') return null;
+        var arr = raw.days || raw.itinerary || (raw.stops ? [raw] : null);
+        if(!arr || typeof arr.length !== 'number' || !arr.length) return null;
+        var adays = [];
+        for(var ai = 0; ai < arr.length && adays.length < 15; ai++){
+          var ad = arr[ai] || {};
+          var ast = ad.stops || ad.items || ad.places || ad.schedule || null;
+          if(!ast || typeof ast.length !== 'number') continue;
+          var so = [];
+          for(var si = 0; si < ast.length && so.length < 12; si++){
+            var x = ast[si] || {};
+            var nm = String(x.name || x.place || x.title || x.spot || '').trim();
+            if(!nm) continue;
+            var sk = v229SlotKey(x.slot || x.period || x.time || x.when || '');
+            if(!sk) sk = V229_SLOTS[Math.min(so.length, V229_SLOTS.length - 1)] || 'morning';
+            so.push({ slot:sk, time:String(x.time || x.hours || '').trim(), name:nm,
+              indoor:v229IndoorVal(x),
+              distKm:v229NumOrNull(x.distKm != null ? x.distKm : (x.distanceKm != null ? x.distanceKm : x.distance_km)) });
+          }
+          if(!so.length) continue;
+          so.sort(function(p, q){ return V229_SLOTS.indexOf(p.slot) - V229_SLOTS.indexOf(q.slot); });
+          adays.push({ day:Number(ad.day || ad.n) || (adays.length + 1), title:String(ad.title || ad.theme || '').trim(),
+            area:String(ad.area || ad.region || ad.zone || '').trim(), stops:so });
+        }
+        if(!adays.length) return null;
+        return { title:String(raw.title || '').trim(), theme:String(raw.theme || raw.title || '').trim(),
+          days:adays, stops:(adays[0] ? adays[0].stops : []) };
+      }catch(eAlt){ return null; }
     }
     /* v261: 답이 중간에 잘렸을 때 — 끊긴 문자열·열린 괄호를 닫아서 최대한 읽는다.
        예: {"title":...,"days":[{"day":1,... "stops":[{...},{"slot":"lunch",...,"options":[{"name":"Eggslut","menu":"Fairfax Sandwich","tip":"줄 서서…(끊김)
@@ -56269,37 +56424,48 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(base.city) baseLine += ' · ' + base.city;
     }
     return 'Rules:\n'
-      + '1. Every day MUST have exactly 5 stops in this order: morning, lunch, afternoon, dinner, night.\n'
-      + '2. For lunch and dinner DO NOT give only one restaurant. Give 2 to 3 real nearby restaurants in "options". Work out the meal time from the day flow and choose restaurants within a 5 to 10 minute walk or short ride from the morning or afternoon stop. Each option needs name (real restaurant name), menu (signature dish), tip (atmosphere or price level in one short line), addr, distKm and rating.\n'
-      + '3. Group each day around ONE neighborhood or adjacent area on Google Maps so the route does not zig-zag. List the stops in the real travel order from morning to night. Different days should cover different neighborhoods.\n'
-      + '4. Use ONLY real, existing places that can be searched on Google Maps. Never invent places or restaurants. Every name must be searchable on Google Maps as-is. Omit anything you are not sure exists.\n'
-      + '5. TRIP BASE: ' + (baseLine ? ('The traveler stays at the saved lodging ' + baseLine + '. ALWAYS use this saved lodging as the base: each day starts and ends at this lodging, and every place must be chosen around it. NEVER use the traveler current GPS location.') : 'No saved lodging — group each day around the trip city.') + '\n'
-      + '6. PACE: ' + paceWord + ' — ' + (v229CoursePace === 'packed' ? 'fit more stops and shorter breaks, keep moves short.' : 'fewer rushed moves, longer breaks and relaxed timing.') + '\n'
-      + '7. ACTIVE HOURS: leave the lodging at ' + v229CourseStart + ' and MUST arrive back at the lodging by ' + v229CourseEnd + '. The first stop time MUST start at ' + v229CourseStart + ' and the last (night) stop time MUST end at ' + v229CourseEnd + '. Compress or stretch the 5 slots to fit between ' + v229CourseStart + ' and ' + v229CourseEnd + '. If the return time is early, keep the night slot close to the lodging.\n'
-      + '8. DISTANCE: give "distKm" (number, one decimal) for every stop and every lunch/dinner option = approximate road distance in km from the previous stop (or from the lodging for the first stop of the day). Give day-level "returnKm" = distance in km from the last stop back to the lodging. Be realistic for the city.\n'
-      + '9. RATING: give "rating" (Google rating as a string such as "4.6") for every real place and restaurant when you know it from Google Search or Google Maps. Never invent a rating; omit it if unsure.\n'
-      + '10. Keep every desc and tip very short (desc max 14 words, tip max 10 words) for a phone screen, and keep the whole JSON compact — no extra text.\n'
-      + '11. If flights and lodging are provided, match the number of days and dates.\n'
-      + '12. TRAFFIC (v286): Use Google Search to check the roads on the way to each stop for the planned day and time — rush-hour congestion, known road works, road closures or big events. When a delay is likely on the move from the lodging or the previous stop to this stop, add "trafficNote" (short reason in ' + langName + ', max 12 words, e.g. about 20 minutes delay during evening rush hour) to that stop. Omit trafficNote when traffic is normal. Also add a day-level "trafficNote" when the whole area has a known event or road work. Only note what you know from Google Search or Google Maps; never invent road works.\n';
+      + '1. DENSITY (v294): every day MUST be a FULL day of 7 to 8 stops in real travel order from morning to night — the traveler removes the ones they do not want. Use these slots in order: morning (1 to 2 stops), lunch (1 meal slot with 2 to 3 restaurant options), lunchcafe (one cafe or dessert stop right after lunch), afternoon (1 to 2 stops), dinner (1 meal slot with 2 to 3 restaurant options), dinnercafe (one cafe, dessert or night-view stop right after dinner), night (1 stop). The legacy 5 slots morning, lunch, afternoon, dinner, night are all included. Never skip morning, lunch, afternoon, dinner or night. If the active hours are very short, keep at least 6 stops.\n'
+      + '2. MEALS: For lunch and dinner DO NOT give only one restaurant. Give 2 to 3 real nearby restaurants in "options". Work out the meal time from the day flow and choose restaurants within a 5 to 10 minute walk or short ride from the morning or afternoon stop. Each option needs name (real restaurant name), menu (signature dish), tip (atmosphere or price level in one short line), addr, distKm and rating.\n'
+      + '3. CAFES (v294): after lunch add a real "lunchcafe" stop and after dinner add a real "dinnercafe" stop — a stylish cafe, bakery, dessert shop or coffee place with a good vibe and a high rating (or a rooftop / night view cafe after dinner). In hot midday choose an air-conditioned indoor cafe. Each cafe stop needs name, addr, distKm, rating, desc, tip and indoor:true.\n'
+      + '4. Group each day around ONE neighborhood or adjacent area on Google Maps so the route does not zig-zag. List the stops in the real travel order from morning to night. Different days should cover different neighborhoods.\n'
+      + '5. Use ONLY real, existing places that can be searched on Google Maps. Never invent places or restaurants. Every name must be searchable on Google Maps as-is. Omit anything you are not sure exists.\n'
+      + '6. TRIP BASE: ' + (baseLine ? ('The traveler stays at the saved lodging ' + baseLine + '. ALWAYS use this saved lodging as the base: each day starts and ends at this lodging, and every place must be chosen around it. NEVER use the traveler current GPS location.') : 'No saved lodging — group each day around the trip city.') + '\n'
+      + '7. PACE: ' + paceWord + ' — ' + (v229CoursePace === 'packed' ? 'fit more stops and shorter breaks, keep moves short.' : 'fewer rushed moves, longer breaks and relaxed timing.') + '\n'
+      + '8. ACTIVE HOURS: leave the lodging at ' + v229CourseStart + ' and MUST arrive back at the lodging by ' + v229CourseEnd + '. The first stop time MUST start at ' + v229CourseStart + ' and the last (night) stop time MUST end at ' + v229CourseEnd + '. Compress or stretch the 7 to 8 stops to fit between ' + v229CourseStart + ' and ' + v229CourseEnd + '. If the return time is early, keep the dinnercafe and night stops close to the lodging.\n'
+      + '9. DISTANCE: give "distKm" (number, one decimal) for every stop and every lunch/dinner option = approximate road distance in km from the previous stop (or from the lodging for the first stop of the day). Give day-level "returnKm" = distance in km from the last stop back to the lodging. Be realistic for the city.\n'
+      + '10. RATING: give "rating" (Google rating as a string such as "4.6") for every real place and restaurant when you know it from Google Search or Google Maps. Never invent a rating; omit it if unsure.\n'
+      + '11. Keep every desc and tip very short (desc max 14 words, tip max 10 words) for a phone screen, and keep the whole JSON compact — no extra text.\n'
+      + '12. If flights and lodging are provided, match the number of days and dates.\n'
+      + '12. TRAFFIC (v286): Use Google Search to check the roads on the way to each stop for the planned day and time — rush-hour congestion, known road works, road closures or big events. When a delay is likely on the move from the lodging or the previous stop to this stop, add "trafficNote" (short reason in ' + langName + ', max 12 words, e.g. about 20 minutes delay during evening rush hour) to that stop. Omit trafficNote when traffic is normal. Also add a day-level "trafficNote" when the whole area has a known event or road work. Only note what you know from Google Search or Google Maps; never invent road works.\n'
+      + '14. WEATHER & INDOOR (v294, free rule-based scheduling): for EVERY stop output "indoor": true or false — true = air-conditioned mall, cafe, museum, spa, onsen, covered market, indoor observatory, restaurant; false = temple, street, park, market, viewpoint, cruise, walking street. Plan around the destination climate and the travel dates:\n'
+      + '  - HOT destination (30°C+ / Southeast Asia / summer): 12:00 to 16:00 = INDOOR first (mall, cafe, spa, museum) with "indoor":true; morning, sunset and night = OUTDOOR (temples or parks early morning, night market or riverside at night) with "indoor":false.\n'
+      + '  - COLD destination (5°C or below / winter): warm midday 11:00 to 15:00 = OUTDOOR (plaza, landmark, walk) with "indoor":false; from 16:00 to night = INDOOR first (museum, mall, underground arcade, onsen, warm cafe, indoor observatory) with "indoor":true; keep outdoor walks short and add warm breaks (warm cafe, hot soup, onsen).\n'
+      + '  - Mild weather: mix naturally and set indoor true/false honestly for each place.\n'
+      + '15. PLAN B (v294, for the comparison screen): ALSO return a top-level "alt" object — a shorter, indoor-friendly, relaxed alternative of the SAME trip as a compact summary only: {"title":"...","theme":"indoor & relaxed","days":[{"day":1,"title":"theme","area":"area","stops":[{"slot":"morning","time":"09:00","name":"real place","indoor":false}]}]} with 5 to 6 stops per day (no options, no desc, no tips). It must differ meaningfully from the main plan (more indoor places, cafes, shorter walks, relaxed pace) while staying in the same city and areas. Put the FULL detailed 7 to 8 stop plan in "days" and only the 5 to 6 stop summary in "alt".\n';
   }
   function v229CoursePrompt(langName, styleText, prev, mod){
     var p = 'You are a local travel planner inside the June Bee travel app. Plan a realistic day-by-day trip and answer with STRICT JSON only (no markdown, no explanation, no code fence).\n'
       + 'Write all text in ' + langName + '.\n' + 'Keep the JSON compact: desc max 14 words, tip max 10 words. Return ONLY the JSON object — no markdown, no code fence, no extra text.\n'
       + 'JSON schema: {"title":"short trip title","days":[{"day":1,"date":"YYYY-MM-DD or empty","title":"theme of the day","area":"neighborhood name","returnKm":1.2,"stops":['
-      + '{"slot":"morning","time":"' + v229CourseStart + '~HH:MM","name":"real place name","addr":"short street address if known","distKm":2.5,"rating":"4.6","desc":"what to do (max 14 words)","tip":"short practical tip"},'
+      + '{"slot":"morning","time":"' + v229CourseStart + '~HH:MM","name":"real place name","addr":"short street address if known","distKm":2.5,"rating":"4.6","indoor":false,"desc":"what to do (max 14 words)","tip":"short practical tip"},'
+      + '{"slot":"morning","time":"HH:MM~HH:MM","name":"second morning place","addr":"short address","distKm":1.1,"rating":"4.5","indoor":true,"desc":"what to do","tip":"short tip"},'
       + '{"slot":"lunch","time":"12:00~13:30","area":"near the morning stop","distKm":1.1,"options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe or price level, one short line","addr":"short address","rating":"4.5","distKm":0.8},{"name":"second real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.4","distKm":0.9}]},'
-      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"real place name","addr":"short address","distKm":2.0,"rating":"4.7","desc":"what to do","tip":"short tip"},'
+      + '{"slot":"lunchcafe","time":"13:40~14:30","name":"real cafe or dessert shop","addr":"short address","distKm":0.6,"rating":"4.6","indoor":true,"desc":"coffee or dessert (max 14 words)","tip":"short tip"},'
+      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"real place name","addr":"short address","distKm":2.0,"rating":"4.7","indoor":true,"desc":"what to do","tip":"short tip"},'
+      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"second afternoon place","addr":"short address","distKm":0.9,"rating":"4.5","indoor":false,"desc":"what to do","tip":"short tip"},'
       + '{"slot":"dinner","time":"18:00~19:30","area":"near the afternoon stop","distKm":1.4,"options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.6","distKm":0.6},{"name":"second real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.3","distKm":0.7}]},'
-      + '{"slot":"night","time":"HH:MM~' + v229CourseEnd + '","name":"real place name","addr":"short address","distKm":1.8,"rating":"4.5","desc":"what to do","tip":"short tip"}]}]}\n'
+      + '{"slot":"dinnercafe","time":"19:45~20:40","name":"real cafe, dessert or night view place","addr":"short address","distKm":0.5,"rating":"4.6","indoor":true,"desc":"dessert or night view (max 14 words)","tip":"short tip"},'
+      + '{"slot":"night","time":"HH:MM~' + v229CourseEnd + '","name":"real place name","addr":"short address","distKm":1.8,"rating":"4.5","indoor":false,"desc":"what to do","tip":"short tip"}]}],'
+      + '"alt":{"title":"2nd plan title","theme":"indoor & relaxed","days":[{"day":1,"title":"theme","area":"area","stops":[{"slot":"morning","time":"' + v229CourseStart + '","name":"real place","indoor":false},{"slot":"lunchcafe","time":"13:30","name":"indoor cafe","indoor":true},{"slot":"afternoon","time":"14:30","name":"indoor place","indoor":true},{"slot":"dinner","time":"18:00","name":"real restaurant","indoor":true},{"slot":"night","time":"20:00","name":"easy night spot","indoor":false}]}]}}\n'
       + v229CourseRulesText(langName)
-      + '\nImportant reminders: 5 stops every day (morning, lunch, afternoon, dinner, night); lunch around 12:00~13:30 and dinner around 18:00~19:30 — shift them to fit the active hours above; for lunch and dinner give 2 to 3 real nearby restaurants in options; group each day by neighborhood on Google Maps; Never invent places; check traffic with Google Search and add "trafficNote" to stops where a delay is likely.\n';
+      + '\nImportant reminders: 7 to 8 stops every day (morning 1-2, lunch, lunchcafe, afternoon 1-2, dinner, dinnercafe, night); lunch around 12:00~13:30 and dinner around 18:00~19:30 — shift them to fit the active hours above; for lunch and dinner give 2 to 3 real nearby restaurants in options; after lunch and dinner add a cozy cafe/dessert stop (lunchcafe / dinnercafe); set indoor true/false on every stop and follow the hot/cold weather rule; group each day by neighborhood on Google Maps; Never invent places; check traffic with Google Search and add "trafficNote" to stops where a delay is likely; also fill "alt" with a 5 to 6 stop per day indoor relaxed summary.\n';
     var ctx = v229CourseCtxLines();
     p += '\nTraveler request: ' + String(styleText || '').trim() + '\n';
     if(ctx.length) p += 'Trip context from the app (use it):\n- ' + ctx.join('\n- ') + '\n';
     if(prev && prev.days && prev.days.length){
       p += '\nPrevious itinerary JSON:\n' + JSON.stringify({ title:prev.title || '', days:prev.days }) + '\n';
       p += 'Revision request: ' + String(mod || '').trim() + '\n';
-      p += 'Revise the previous itinerary to satisfy the revision request. Keep good geographic grouping, 2 to 3 lunch and dinner options per meal, and all 5 slots per day. Keep any day marked "saved":true exactly as it is. Return the FULL updated JSON in the same schema.\n';
+      p += 'Revise the previous itinerary to satisfy the revision request. Keep good geographic grouping, 2 to 3 lunch and dinner options per meal, 7 to 8 stops per day (morning, lunch, lunchcafe, afternoon, dinner, dinnercafe, night), indoor flags on every stop, and the alt summary. Keep any day marked "saved":true exactly as it is. Return the FULL updated JSON in the same schema.\n';
     }
     return p;
   }
@@ -56308,11 +56474,15 @@ try{ v206ApplyLang(); }catch(e206L){}
     var p = 'You are a local travel planner inside the June Bee travel app. Re-plan ONLY day ' + dayNo + ' of this trip and answer with STRICT JSON only (no markdown, no explanation, no code fence).\n'
       + 'Write all text in ' + langName + '.\n' + 'Keep the JSON compact: desc max 14 words, tip max 10 words. Return ONLY the JSON object — no markdown, no code fence, no extra text.\n'
       + 'JSON schema: {"day":' + dayNo + ',"title":"theme of the day","area":"neighborhood name","returnKm":1.2,"stops":['
-      + '{"slot":"morning","time":"' + v229CourseStart + '~HH:MM","name":"real place name","addr":"short street address if known","distKm":2.5,"rating":"4.6","desc":"what to do (max 14 words)","tip":"short practical tip"},'
+      + '{"slot":"morning","time":"' + v229CourseStart + '~HH:MM","name":"real place name","addr":"short street address if known","distKm":2.5,"rating":"4.6","indoor":false,"desc":"what to do (max 14 words)","tip":"short practical tip"},'
+      + '{"slot":"morning","time":"HH:MM~HH:MM","name":"second morning place","addr":"short address","distKm":1.0,"rating":"4.5","indoor":true,"desc":"what to do","tip":"short tip"},'
       + '{"slot":"lunch","time":"HH:MM~HH:MM","area":"near the morning stop","distKm":1.1,"options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe or price level, one short line","addr":"short address","rating":"4.5","distKm":0.8},{"name":"second real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.4","distKm":0.9}]},'
-      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"real place name","addr":"short address","distKm":2.0,"rating":"4.7","desc":"what to do","tip":"short tip"},'
+      + '{"slot":"lunchcafe","time":"HH:MM~HH:MM","name":"real cafe or dessert shop","addr":"short address","distKm":0.6,"rating":"4.6","indoor":true,"desc":"coffee or dessert","tip":"short tip"},'
+      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"real place name","addr":"short address","distKm":2.0,"rating":"4.7","indoor":true,"desc":"what to do","tip":"short tip"},'
+      + '{"slot":"afternoon","time":"HH:MM~HH:MM","name":"second afternoon place","addr":"short address","distKm":0.9,"rating":"4.5","indoor":false,"desc":"what to do","tip":"short tip"},'
       + '{"slot":"dinner","time":"HH:MM~HH:MM","area":"near the afternoon stop","distKm":1.4,"options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.6","distKm":0.6},{"name":"second real restaurant","menu":"signature dish","tip":"vibe or price level","addr":"short address","rating":"4.3","distKm":0.7}]},'
-      + '{"slot":"night","time":"HH:MM~' + v229CourseEnd + '","name":"real place name","addr":"short address","distKm":1.8,"rating":"4.5","desc":"what to do","tip":"short tip"}]}\n'
+      + '{"slot":"dinnercafe","time":"HH:MM~HH:MM","name":"real cafe, dessert or night view place","addr":"short address","distKm":0.5,"rating":"4.6","indoor":true,"desc":"dessert or night view","tip":"short tip"},'
+      + '{"slot":"night","time":"HH:MM~' + v229CourseEnd + '","name":"real place name","addr":"short address","distKm":1.8,"rating":"4.5","indoor":false,"desc":"what to do","tip":"short tip"}]}\n'
       + v229CourseRulesText(langName);
     var ctx = v229CourseCtxLines();
     p += '\nTraveler request: ' + String(styleText || '').trim() + '\n';
@@ -56320,7 +56490,22 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(day && day.stops && day.stops.length){
       p += '\nPrevious version of this day (you may improve it):\n' + JSON.stringify({ day:dayNo, title:day.title || '', area:day.area || '', stops:day.stops }) + '\n';
     }
-    p += '\nReturn ONLY the single day JSON object for day ' + dayNo + '.\n';
+    p += '\nReturn ONLY the single day JSON object for day ' + dayNo + '. Give 7 to 8 stops (morning, lunch, lunchcafe, afternoon, dinner, dinnercafe, night) with indoor true/false on every stop.\n';
+    return p;
+  }
+  /* v294: 🎡 2안(실내·여유) 선택 시 그때 풀 일정으로 펼치는 두 번째 호출 프롬프트 — 2안 요약을 힌트로 준다 */
+  function v294AltPrompt(cur, langName){
+    var alt = (cur && cur.alt) ? cur.alt : {};
+    var altJson = JSON.stringify({ title:alt.title || '', theme:alt.theme || '', days:alt.days || [] });
+    var p = 'You are a local travel planner inside the June Bee travel app. The traveler CHOSE plan 2 (indoor friendly, relaxed) from the comparison screen. Expand the plan-2 summary below into a full day-by-day itinerary and answer with STRICT JSON only (no markdown, no explanation, no code fence).\n'
+      + 'Write all text in ' + langName + '.\n'
+      + 'JSON schema: {"title":"short trip title","days":[{"day":1,"date":"YYYY-MM-DD or empty","title":"theme of the day","area":"neighborhood name","returnKm":1.2,"stops":[{"slot":"morning","time":"09:00~10:00","name":"real place name","addr":"address","distKm":2.5,"rating":"4.6","indoor":false,"desc":"what to do","tip":"short tip"},{"slot":"lunch","time":"12:00~13:30","options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe","addr":"address","rating":"4.5","distKm":0.8}]},{"slot":"lunchcafe","time":"13:40~14:30","name":"real cafe","addr":"address","distKm":0.6,"rating":"4.6","indoor":true,"desc":"coffee","tip":"short tip"},{"slot":"afternoon","time":"15:00~16:30","name":"indoor place","addr":"address","distKm":1.0,"rating":"4.6","indoor":true,"desc":"what to do","tip":"short tip"},{"slot":"dinner","time":"18:00~19:30","options":[{"name":"real restaurant","menu":"signature dish","tip":"vibe","addr":"address","rating":"4.5","distKm":0.8}]},{"slot":"dinnercafe","time":"19:45~20:40","name":"real cafe","addr":"address","distKm":0.5,"rating":"4.6","indoor":true,"desc":"dessert","tip":"short tip"},{"slot":"night","time":"20:50~21:30","name":"easy night spot","addr":"address","distKm":1.2,"rating":"4.5","indoor":false,"desc":"what to do","tip":"short tip"}]}]}\n'
+      + v229CourseRulesText(langName)
+      + '\nImportant: keep the plan-2 theme (indoor friendly, relaxed, shorter walks, more cafes) but give the full detailed 7 to 8 stops per day with 2 to 3 options for lunch and dinner, indoor true/false on every stop and real places only. Return ONLY the JSON object for the full trip.\n'
+      + '\nPlan 2 summary (hint — expand it, do not copy the summary format):\n' + altJson + '\n'
+      + '\nTraveler request: ' + String((cur && cur.style) || '').trim() + '\n';
+    var ctx = v229CourseCtxLines();
+    if(ctx.length) p += '\nTrip context from the app (use it):\n- ' + ctx.join('\n- ') + '\n';
     return p;
   }
   function v229ApplyOptsToParsed(parsed, text, base){
@@ -56340,6 +56525,11 @@ try{ v206ApplyLang(); }catch(e206L){}
     var text = inp ? String(inp.value == null ? '' : inp.value).trim() : String(v229CourseText || '').trim();
     var modInp = v215El('v229CourseMod');
     var mod = modInp ? String(modInp.value == null ? '' : modInp.value).trim() : String(v229CourseModText || '').trim();
+    /* v294: ✏️ 스타일 직접 입력 칸 내용을 요청에 반영 */
+    var custInp = v215El('v294StyleCustom');
+    var custStyle = custInp ? String(custInp.value == null ? '' : custInp.value).replace(/\s+/g, ' ').trim() : String(v229CourseStyleCustom || '').trim();
+    if(custStyle) v229CourseStyleCustom = custStyle;
+    if(!revise && custStyle && text.indexOf(custStyle) < 0) text = (text ? (text + ' / ') : '') + 'Style: ' + custStyle;
     var cur = v229CourseGet();
     if(revise){
       if(!cur || !cur.days || !cur.days.length){ v215Toast(v215T('c229NeedFirst')); return false; }
@@ -56374,8 +56564,13 @@ try{ v206ApplyLang(); }catch(e206L){}
         v229ApplyOptsToParsed(parsed, text, v229CourseBase());
         v229CourseData = parsed; v229CourseSave(parsed); v229CourseModText = ''; v229CourseErr = ''; v229CourseRaw = '';
         if(!revise) v229CourseSelDay = 0;
+        try{ if(typeof v294AfterGo === 'function') v294AfterGo(parsed, revise); }catch(e294c){}
         /* v261: 결과 화면 없이 바로 📖 책자로 넘어간다 */
-        try{ if(typeof v256BookOpen === 'function') v256BookOpen(0); }catch(eB){}
+        /* v294: 🎡 2안 요약(alt)이 있으면 먼저 1안·2안 동선 비교 화면을 띄운다 */
+        var v294Cmp = false;
+        try{ if(!revise && typeof v294AltHas === 'function' && v294AltHas(parsed.alt)) v294Cmp = true; }catch(e294a){}
+        if(v294Cmp){ try{ if(typeof v294AltOpen === 'function') v294AltOpen(); }catch(e294b){} }
+        else { try{ if(typeof v256BookOpen === 'function') v256BookOpen(0); }catch(eB){} }
       } else if(raw){
         v229CourseErr = 'c229Fail'; v229CourseRaw = '';
       } else {
@@ -56490,7 +56685,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v229CourseClear(){
     try{ localStorage.removeItem(V229_COURSE_KEY); }catch(e0){}
     v229CourseData = null; v229CourseLoaded = true; v229CourseErr = ''; v229CourseRaw = ''; v229CourseModText = '';
-    v229CourseDur = ''; v229CourseStyles = []; v229CourseText = ''; v229CourseSelDay = 0;
+    v229CourseDur = ''; v229CourseStyles = []; v229CourseText = ''; v229CourseSelDay = 0; v229CourseStyleCustom = '';
     v229CoursePaint(false);
     v215Toast(v215T('c229Cleared'));
     return true;
@@ -56703,9 +56898,12 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(s.tip) h += '<p class="v215sub" style="margin:0 0 4px">💡 ' + v215Esc(s.tip) + '</p>';
         h += v229StopBtnsHtml(nm, s.addr || '', cur.confirmed, prevAnchor, dest, false, s.rating);
       }
+      /* v294: ❄️ 실내 / ☀️ 야외 배지 + 원탭 실내로 바꾸기 + 제휴 예약 버튼 (보조) */
+      try{ h += v294ResultExtraHtml(s, di + ':' + j); }catch(e294x){}
       h += '</div>';
       if(anchor) prevAnchor = anchor;
     }
+    try{ h += v294AffNoticeHtml(); }catch(e294n){}
     var dayU = v229CourseDayMapUrl(day, dest);
     if(dayU) h += '<button type="button" class="v215btn sm pri" style="margin-top:6px" data-v215-act="url" data-v215-val="' + v215Esc(dayU) + '">' + v215Esc(v215T('c229DayMap')) + '</button>';
     /* v231: ➕ 이 날에 장소 추가 (숙소 복귀 위) */
@@ -56793,7 +56991,10 @@ try{ v206ApplyLang(); }catch(e206L){}
       sh += '<button type="button" class="v215chip' + (on ? ' on' : '') + '" data-v229-sty="' + st.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + st.ico + ' ' + v215Esc(v215T(st.k)) + '</button>';
     }
     h += '<div class="v215card accent"><h4>' + v215Esc(v215T('c229DurH')) + '</h4><div class="v215chips" style="margin:0 0 10px">' + dh + '</div>'
-      + '<h4>' + v215Esc(v215T('c229StyleH')) + '</h4><div class="v215chips" style="margin:0">' + sh + '</div></div>';
+      + '<h4>' + v215Esc(v215T('c229StyleH')) + '</h4><div class="v215chips" style="margin:0">' + sh + '</div>'
+      /* v294: ✏️ 스타일 직접 입력 칸 */
+      + '<div class="v294styleCustom"><label for="v294StyleCustom">' + v215Esc(v215T('v294StyleCustomH')) + '</label>'
+      + '<input id="v294StyleCustom" class="v215inp" type="text" autocomplete="off" maxlength="120" placeholder="' + v215Esc(v215T('v294StyleCustomPh')) + '" aria-label="' + v215Esc(v215T('v294StyleCustomH')) + '" value="' + v215Esc(v229CourseStyleCustom) + '"></div></div>';
     /* v231: 🐢 여유롭게 / ⚡ 알차게 · 숙소 출발 ~ 숙소 복귀 시각 선택 */
     var ph = '';
     for(i = 0; i < V229_PACE_OPTS.length; i++){
@@ -56930,12 +57131,14 @@ try{ v206ApplyLang(); }catch(e206L){}
          모두 v229CourseData(jb229_course_v1)에 저장하고 결과 화면·책자 다시 그리기
      · ✅ 다음 코스 — 아직 안 간 첫 장소를 책자 위·결과 화면 위에 「다음 코스 ▸ 14:00 ○○」 배너로 보여 주고
          「✅ 다녔어요」 버튼(s.visited = true 저장 · 책자는 그 장소의 날로 넘어감)으로 다음 장소로 진행 */
-  var V256_BOOK_EMOJI = { morning:'🌅', lunch:'🍜', afternoon:'☀️', dinner:'🍽️', night:'🌙' };
+  var V256_BOOK_EMOJI = { morning:'🌅', lunch:'🍜', lunchcafe:'☕', afternoon:'☀️', dinner:'🍽️', dinnercafe:'☕', night:'🌙' };
   var V256_BOOK_GRAD = {
     morning:'linear-gradient(140deg,#fbbf24 0%,#fb923c 55%,#f43f5e 100%)',
     lunch:'linear-gradient(140deg,#34d399 0%,#0ea5e9 55%,#1d4ed8 100%)',
     afternoon:'linear-gradient(140deg,#38bdf8 0%,#2563eb 55%,#7c3aed 100%)',
     dinner:'linear-gradient(140deg,#fb7185 0%,#e11d48 55%,#7c2d12 100%)',
+    lunchcafe:'linear-gradient(140deg,#a16207 0%,#d97706 55%,#f59e0b 100%)',
+    dinnercafe:'linear-gradient(140deg,#78350f 0%,#b45309 55%,#f59e0b 100%)',
     night:'linear-gradient(140deg,#312e81 0%,#6d28d9 55%,#db2777 100%)'
   };
   var v256BookDay = 0;
@@ -57060,17 +57263,20 @@ try{ v206ApplyLang(); }catch(e206L){}
           + '<span class="v256dot" aria-hidden="true">' + (s.visited ? '✅' : v256SlotEmoji(s.slot)) + '</span>'
           + '<span class="v256body">'
           + '<span class="v256meta"><span class="v256slot">' + v215Esc(v229SlotLabel(s.slot)) + '</span>'
-          + (s.time ? '<span class="v256time">⏰ ' + v215Esc(s.time) + '</span>' : '') + '</span>'
+          + (s.time ? '<span class="v256time">⏰ ' + v215Esc(s.time) + '</span>' : '') + v294IndoorBadgeHtml(s) + '</span>'
           + '<span class="v256name">' + v215Esc(nm || '—') + '</span>'
           + (note ? '<span class="v256note">' + v215Esc(note) + '</span>' : '')
+          + v294BookStopExtraHtml(s, key)
           + '</span>'
           + '<span class="v261right">'
           + '<button type="button" class="v261editBtn" data-v256-act="edit" data-v256-key="' + key + '" aria-label="' + v215Esc(v215T('v256Edit')) + '" title="' + v215Esc(v215T('v256Edit')) + '">✏️</button>'
-          + '<span class="v261thumb' + (ph ? ' hasImg' : '') + '" aria-hidden="true">'
+          + '<span class="v261thumb' + (ph ? ' hasImg' : '') + '" aria-hidden="true"' + (ph ? '' : ' data-v294-ph="' + v215Esc(key) + '"') + '>'
           + (ph ? '<img class="v261thumbImg" src="' + v215Esc(ph) + '" alt=""  onerror="try{if(window.jb265ErrSend)window.jb265ErrSend(\'B1\',\'thumb_photo_fail\')}catch(e){}" loading="lazy">' : '<span class="v261thumbIco">' + v256SlotEmoji(s.slot) + '</span>')
           + '</span></span></div>';
       }
       h += '</div>';
+      /* v294: 제휴 링크 안내 문구 (스팟 카드 하단 공통 · 작게) */
+      try{ h += v294AffNoticeHtml(); }catch(e294bn){}
     }
     var rkm = v229NumOrNull(day.returnKm);
     if(rkm != null) h += '<div class="v256ret">🏨 ' + v215Esc(v215T('v256ReturnKm', { km:v256KmText(rkm) })) + '</div>';
@@ -57080,6 +57286,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v256BookPaint(){
     var ov = v215El('v256BookOverlay'); if(!ov) return false;
+    /* v294 perf: 숨은 책자는 다시 그리지 않는다 — v215ApplyLang 이 매 전환마다 불러 SVG·HTML 파싱이 7초를 먹던 원인 */
+    if(ov.hidden) return false;
     var cur = v229CourseGet();
     var days = (cur && cur.days) ? cur.days : [];
     var ttl = v215El('v256BookTitle');
@@ -57095,6 +57303,8 @@ try{ v206ApplyLang(); }catch(e206L){}
       var psc = 0; try{ psc = pg.scrollTop || 0; }catch(eP0){}
       pg.innerHTML = days.length ? v256BookPageHtml(cur, i) : '<p class="v256empty">' + v215Esc(v215T('v256NoCourse')) + '</p>';
       try{ pg.scrollTop = psc; }catch(eP1){}
+      /* v294: 무료 Wikimedia 스팟 사진 썸네일 지연 로드 (캐시 · 실패 시 기존 아이콘 유지) */
+      try{ if(typeof v294PhotoHydrate === 'function') v294PhotoHydrate(pg); }catch(eP2){}
     }
     var ind = v215El('v256BookDayInd');
     if(ind) ind.textContent = days.length ? (v256BookDayLabel(days, i) + ' / ' + v256BookDayLabel(days, days.length - 1)) : '';
@@ -57115,11 +57325,15 @@ try{ v206ApplyLang(); }catch(e206L){}
     v256BookDay = n;
     var ov = v215El('v256BookOverlay'); if(ov){ try{ ov.hidden = false; }catch(e0){} }
     try{ if(document.body && document.body.classList) document.body.classList.add('v256BookOpen'); }catch(e1){}
+    /* v294: 책자 열림 — 뒤 비서 화면 스크롤 잠금 + scrollTop 저장 */
+    try{ if(typeof v294BookLockScroll === 'function') v294BookLockScroll(); }catch(e1s){}
     return v256BookPaint();
   }
   function v256BookClose(){
     var ov = v215El('v256BookOverlay'); if(ov){ try{ ov.hidden = true; }catch(e0){} }
     try{ if(document.body && document.body.classList) document.body.classList.remove('v256BookOpen'); }catch(e1){}
+    /* v294: 책자 닫힘 — 뒤 비서 화면 스크롤 잠금 해제 + 저장한 scrollTop 복원 */
+    try{ if(typeof v294BookUnlockScroll === 'function') v294BookUnlockScroll(); }catch(e1u){}
     try{ if(typeof v215ToolCur !== 'undefined' && v215ToolCur === 'course' && typeof v229CoursePaint === 'function') v229CoursePaint(true); }catch(e2){}
     return true;
   }
@@ -57253,6 +57467,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(act === 'seg') return v261SegToggle(String(n.getAttribute('data-v261-key') || ''));
     if(act === 'segPick') return v261SegPickMode(String(n.getAttribute('data-v261-key') || ''), String(n.getAttribute('data-v261-mode') || ''));
     if(act === 'maps') return v261OpenDayMaps();
+    /* v294: 책자 스팟 카드 — ❄️ 실내로 바꾸기 · 제휴 예약 시트 */
+    if(act === 'indoor') return v294IndoorSwap(String(n.getAttribute('data-v294-key') || ''));
+    if(act === 'aff') return v294AffOpen(String(n.getAttribute('data-v294-key') || ''), String(n.getAttribute('data-v294-kind') || ''), String(n.getAttribute('data-v294-opt') == null ? '' : n.getAttribute('data-v294-opt')));
     if(act === 'traffic'){ var v286U = String(n.getAttribute('data-v286-url') || ''); if(v286U){ try{ if(typeof v215OpenUrl === 'function') v215OpenUrl(v286U); else window.open(v286U, '_blank'); }catch(eTr){} return true; } return false; }
     if(act === 'diary'){ try{ if(typeof v265DiaryOpen === 'function'){ v256BookClose(); return v265DiaryOpen(); } }catch(eD265){} return false; }
     if(act === 'visited') return v256MarkVisited();
@@ -57396,6 +57613,8 @@ try{ v206ApplyLang(); }catch(e206L){}
       + '</div>';
   }
   function v261SavedPaint(){
+    /* v294 perf: 숨은 목록은 다시 그리지 않는다 */
+    var ovS = v215El('v261SavedOverlay'); if(ovS && ovS.hidden) return false;
     var tt = v215El('v261SavedTitle'); if(tt) tt.textContent = v215T('v261SavedTitle');
     var rd = v215El('v261SavedRedo'); if(rd) rd.textContent = v215T('v261SavedRedo');
     var cl = v215El('v261SavedClose');
@@ -57410,8 +57629,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     return true;
   }
   function v261SavedOpenOverlay(){
-    v261SavedPaint();
     var ov = v215El('v261SavedOverlay'); if(ov){ try{ ov.hidden = false; }catch(e0){} }
+    v261SavedPaint();
     return true;
   }
   function v261SavedClose(){
@@ -57467,14 +57686,16 @@ try{ v206ApplyLang(); }catch(e206L){}
     var ph = v261StopPhoto(s);
     var slot = s.slot || 'morning';
     var grad = V256_BOOK_GRAD[slot] || V256_BOOK_GRAD.morning;
-    var h = '<div class="v261dHero" style="background:' + grad + '">';
-    if(ph) h += '<img class="v261dHeroImg" src="' + v215Esc(ph) + '" alt="">';
+    var dKey = di + ':' + si;
+    /* v294: 큰 사진 — 명시적 사진이 있으면 탭해 전체 화면 라이트박스, 없으면 Wikimedia 사진을 지연 로드 */
+    var h = '<div class="v261dHero" style="background:' + grad + '"' + (ph ? '' : ' data-v294-hero="' + v215Esc(dKey) + '"') + '>';
+    if(ph) h += '<img class="v261dHeroImg v294zoom" src="' + v215Esc(ph) + '" alt="' + v215Esc(nm) + '" data-v261-photo-view="' + v215Esc(ph) + '" data-v261-photo-name="' + v215Esc(nm) + '">';
     else h += '<span class="v261dHeroIco" aria-hidden="true">' + v256SlotEmoji(slot) + '</span>';
     h += '</div><div class="v261dBody">';
     var rt = v229RatingText(s.rating);
     h += '<div class="v261dMeta"><span class="v261dSlot">' + v215Esc(v229SlotLabel(slot)) + '</span>'
       + (s.time ? '<span class="v261dTime">⏰ ' + v215Esc(v256Str(s.time)) + '</span>' : '')
-      + (rt ? '<span class="v261dRate">⭐ ' + v215Esc(rt) + '</span>' : '') + '</div>';
+      + (rt ? '<span class="v261dRate">⭐ ' + v215Esc(rt) + '</span>' : '') + v294IndoorBadgeHtml(s) + '</div>';
     h += '<h2 class="v261dName">' + v215Esc(nm) + '</h2>';
     var ds = v261StopDesc(s), tp = v261StopTip(s);
     if(ds) h += '<p class="v261dDesc">' + v215Esc(ds) + '</p>';
@@ -57484,6 +57705,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(ad) h += '<p class="v261dRow">🏠 ' + v215Esc(ad) + '</p>';
     var km = v261StopDist(s);
     if(km != null) h += '<p class="v261dRow">📏 ' + v215Esc(v215T('v261DetailDist', { km:v256KmText(km) })) + '</p>';
+    h += v294SwapBtnHtml(s, dKey, 'v261');
     if(s.options && s.options.length){
       h += '<div class="v261dOptsH">🍽️ ' + v215Esc(v215T('v261DetailOpts')) + '</div>';
       for(var i = 0; i < s.options.length; i++){
@@ -57491,30 +57713,37 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(!onm) continue;
         var ort = v229RatingText(op.rating);
         h += '<div class="v261dOpt"><div class="v261dOptName">' + (i + 1) + '. ' + v215Esc(onm)
-          + (ort ? ' <span class="v229rate">⭐ ' + v215Esc(ort) + '</span>' : '') + '</div>'
+          + (ort ? ' <span class="v229rate">⭐ ' + v215Esc(ort) + '</span>' : '') + v294IndoorBadgeHtml(op) + '</div>'
           + (op.menu ? '<div class="v261dOptLine">🍽️ ' + v215Esc(v256Str(op.menu)) + '</div>' : '')
           + (op.tip ? '<div class="v261dOptLine">💡 ' + v215Esc(v256Str(op.tip)) + '</div>' : '')
           + (op.addr ? '<div class="v261dOptLine">🏠 ' + v215Esc(v256Str(op.addr)) + '</div>' : '')
           + (v229NumOrNull(op.distKm) != null ? '<div class="v261dOptLine">📏 ' + v215Esc(v215T('v261DetailDist', { km:v256KmText(op.distKm) })) + '</div>' : '')
+          + v294AffBtnHtml(op, dKey, 'food', 'v261', i)
           + '</div>';
       }
     }
     var mapU = '';
     try{ if(typeof v229CourseMapUrl === 'function') mapU = v229CourseMapUrl(nm, v256Str(cur && cur.dest).trim()); }catch(eM){}
     if(mapU) h += '<button type="button" class="v261dMapBtn" data-v261-detail-map="' + v215Esc(mapU) + '">' + v215Esc(v215T('c229Map')) + '</button>';
+    /* v294: 제휴 예약 링크 (보조 버튼 · 스팟 카드 하단) + 확정 문구 */
+    h += '<div class="v294affBlock">' + v294AffBtnHtml(s, dKey, v294AffKind(s), 'v261', '') + v294AffNoticeHtml() + '</div>';
     h += '</div>';
     return h;
   }
   function v261DetailPaint(){
+    var ov = v215El('v261DetailOverlay');
+    /* v294 perf: 숨은 상세 화면은 다시 그리지 않는다 (v215ApplyLang 매 전환마다 호출) */
+    if(ov && ov.hidden) return false;
     var tt = v215El('v261DetailTitle'); if(tt) tt.textContent = v215T('v261DetailTitle');
     var cl = v215El('v261DetailClose');
     if(cl){ var c = v215T('close'); try{ cl.setAttribute('aria-label', c); cl.title = c; }catch(e0){} }
     var bd = v215El('v261DetailBody');
-    var ov = v215El('v261DetailOverlay');
     if(bd){
       if(v261DetailKey){
         var parts = v256Str(v261DetailKey).split(':');
         bd.innerHTML = v261DetailHtml(parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0);
+        /* v294: 무료 Wikimedia 사진 + 배지/제휴 버튼 재연결 */
+        try{ if(typeof v294DetailPhotos === 'function') v294DetailPhotos(bd); }catch(e294dp){}
       } else if(!ov || ov.hidden) bd.innerHTML = '';
     }
     return true;
@@ -57527,8 +57756,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     var day = cur.days[di];
     if(!day.stops || !day.stops[si]) return false;
     v261DetailKey = di + ':' + si;
-    v261DetailPaint();
     var ov = v215El('v261DetailOverlay'); if(ov){ try{ ov.hidden = false; }catch(e0){} }
+    v261DetailPaint();
     return true;
   }
   function v261DetailClose(){
@@ -57665,6 +57894,37 @@ try{ v206ApplyLang(); }catch(e206L){}
     return false;
   }
   /* ---- 🖍️ 오늘 동선 — 손그림 느낌 SVG ---- */
+  /* v294: 손그림 동선 라벨 두 줄 분할 — 단어 경계 우선, 두 줄을 넘으면 뒤를 … (예: Pattaya Fl... → Pattaya / Floating M…) */
+  function v294SplitLabel(label, maxChars){
+    var t = v256Str(label).replace(/\s+/g, ' ').trim();
+    var mc = Math.max(4, Math.floor(Number(maxChars) || 10));
+    if(!t) return [];
+    if(t.length <= mc) return [t];
+    var words = t.split(' '), l1 = '', l2 = '';
+    if(words.length > 1){
+      for(var i = 0; i < words.length; i++){
+        var w = words[i];
+        if(!l1){
+          if(w.length <= mc) l1 = w;
+          else { l1 = w.slice(0, mc - 1) + '…'; l2 = w.slice(mc - 1); }
+        } else if(!l2){
+          if((l1 + ' ' + w).length <= mc) l1 += ' ' + w;
+          else l2 = w;
+        } else {
+          l2 += ' ' + w;
+        }
+      }
+      if(l2.length > mc){
+        if(l2.charAt(mc) === ' ') l2 = l2.slice(0, mc).trim() + '…';
+        else l2 = l2.slice(0, mc - 1) + '…';
+      }
+      return l2 ? [l1, l2] : [l1];
+    }
+    var first = t.slice(0, mc);
+    var rest = t.slice(mc);
+    if(rest.length > mc - 1) rest = rest.slice(0, mc - 2) + '…';
+    return [first, rest];
+  }
   function v261SketchSvg(day, dest){
     var stops = (day && day.stops) ? day.stops : [];
     if(!stops.length) return '';
@@ -57679,18 +57939,20 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
     if(hasStay && rk != null) nodes.push({ type:'stay', label:v215T('v261Stay'), km:rk });
     var n = nodes.length;
-    var W = 340, padX = 36;
-    var rows = (n > 4) ? 2 : 1;
+    var W = 340, padX = 30;
+    /* v294: 7~8곳(숙소 2곳 포함 최대 10노드)까지 겹치지 않게 1·2·3줄 배치 + 두 줄 라벨 */
+    var rows = (n <= 4) ? 1 : (n <= 8 ? 2 : 3);
     var cols = Math.ceil(n / rows);
-    var H = (rows === 1) ? 132 : 196;
-    var yTop = (rows === 1) ? 66 : 56, yBot = 142;
     var step = cols > 1 ? (W - padX * 2) / (cols - 1) : 0;
+    var y0 = (rows === 1) ? 46 : 54;
+    var rowGap = 102;
+    var H = (rows === 1) ? 132 : (y0 + (rows - 1) * rowGap + 62);
     for(var k = 0; k < n; k++){
       var row = Math.floor(k / cols), col = k % cols;
-      var x = (rows === 1) ? (padX + col * step) : (row === 0 ? (padX + col * step) : (W - padX - col * step));
-      var y = (rows === 1) ? yTop : (row === 0 ? yTop : yBot);
-      x += ((k * 37) % 11) - 5;
-      y += ((k * 53) % 9) - 4;
+      var x = (rows === 1) ? (padX + col * step) : ((row % 2 === 0) ? (padX + col * step) : (W - padX - col * step));
+      var y = (rows === 1) ? y0 : (y0 + row * rowGap);
+      x += ((k * 37) % 7) - 3;
+      y += ((k * 53) % 5) - 2;
       nodes[k].x = Math.round(x); nodes[k].y = Math.round(y);
     }
     var defs = '<defs><filter id="v261Wob" x="-12%" y="-12%" width="124%" height="124%">'
@@ -57732,11 +57994,21 @@ try{ v206ApplyLang(); }catch(e206L){}
       }
       circles += '</g>';
       var lab = v256Str(nd.label).trim();
-      if(lab && lab.length > 11) lab = lab.slice(0, 10) + '…';
       if(lab){
-        var ly2 = (nd.y > (rows === 1 ? 80 : 100)) ? (nd.y + 28) : (nd.y - 22);
-        var lfs = nd.type === 'stay' ? 8.5 : 9.5;
-        circles += '<text x="' + nd.x + '" y="' + ly2 + '" text-anchor="middle" font-size="' + lfs + '" font-weight="800" fill="' + (nd.type === 'stay' ? '#92400e' : '#1f2937') + '" font-family="' + FONT + '" transform="rotate(' + (((q * 31) % 7) - 3) + ' ' + nd.x + ' ' + ly2 + ')">' + v215Esc(lab) + '</text>';
+        var lfs = nd.type === 'stay' ? 8.4 : (n > 8 ? 8.5 : 9.2);
+        var maxC = Math.max(5, Math.min(18, Math.floor((Math.max(step, 70) - 2) / (lfs * 0.9))));
+        var lines = v294SplitLabel(lab, maxC);
+        if(lines.length){
+          var rowOf = Math.floor(q / cols);
+          var below = (rows === 1) || (rowOf === rows - 1);
+          var startY = below ? (nd.y + 30) : (nd.y - 19 - (lines.length - 1) * 10);
+          var rot = ((q * 31) % 7) - 3;
+          var tsp = '';
+          for(var li = 0; li < lines.length; li++){
+            tsp += '<tspan x="' + nd.x + '"' + (li === 0 ? '' : ' dy="10"') + '>' + v215Esc(lines[li]) + '</tspan>';
+          }
+          circles += '<text x="' + nd.x + '" y="' + startY + '" text-anchor="middle" font-size="' + lfs + '" font-weight="800" fill="' + (nd.type === 'stay' ? '#92400e' : '#1f2937') + '" font-family="' + FONT + '" transform="rotate(' + rot + ' ' + nd.x + ' ' + startY + ')">' + tsp + '</text>';
+        }
       }
     }
     return '<svg class="v261sketchSvg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + v215Esc(v215T('v261SketchAria')) + '">'
@@ -57757,10 +58029,16 @@ try{ v206ApplyLang(); }catch(e206L){}
     on('v261DetailBody', 'click', function(ev){
       try{
         var n = ev && ev.target, d = 0;
-        while(n && d < 8){
+        while(n && d < 10){
           if(n.getAttribute){
             var u = n.getAttribute('data-v261-detail-map');
             if(u){ if(typeof v215OpenUrl === 'function') v215OpenUrl(u); return; }
+            /* v294: 원탭 실내로 바꾸기 · 제휴 예약 시트 · 큰 사진 라이트박스 */
+            var act294 = n.getAttribute('data-v261-act');
+            if(act294 === 'indoor'){ try{ v294IndoorSwap(String(n.getAttribute('data-v294-key') || '')); }catch(e294i){} return; }
+            if(act294 === 'aff'){ try{ v294AffOpen(String(n.getAttribute('data-v294-key') || ''), String(n.getAttribute('data-v294-kind') || ''), String(n.getAttribute('data-v294-opt') == null ? '' : n.getAttribute('data-v294-opt'))); }catch(e294a){} return; }
+            var pv294 = n.getAttribute('data-v261-photo-view');
+            if(pv294){ try{ if(typeof v294LightOpen === 'function') v294LightOpen(pv294, String(n.getAttribute('data-v261-photo-name') || '')); }catch(e294p){} return; }
           }
           n = n.parentNode; d++;
         }
@@ -57802,6 +58080,718 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
   }catch(eW){}
   /* ==== /v261 ==== */
+
+  /* ==== v294 🎡 AI 여행 코스 대업그레이드 — 7~8곳·식후 카페·2안 비교·실내/야외·Wikimedia 사진·제휴 예약·재코스 ====
+     · 준 요청(2026-12-21 12:57~13:33): ① 하루 7~8곳 + 점심·저녁 식후 ☕ 카페/디저트 + ✏️ 스타일 직접 입력
+       ② 오늘 동선 두 줄 라벨 · ③ 무료 Wikimedia 스팟 사진 + 크게 보기 · ④ 날씨 자동 실내/야외 배치 + ❄️ 실내로 바꾸기
+       ⑤ 코스 2안(1안 핵심 빽빽 vs 2안 실내·여유) 동선 비교 후 선택 · ⑥ 제휴 예약 링크(보조 버튼)
+       ⑦ 🎟️ 이거 넣을래 → 그 시간대 고정 + 남은 스팟 거리순 재배치 (LLM 재호출 없이 무료·즉시)
+     전부 무료 경로 — 추가 API 키·유료 호출 없음. 기존 5슬롯 저장 코스·공유 인코딩과 호환. */
+  function v294StopIndoor(s){
+    if(!s) return null;
+    if(s.indoor === true || s.indoor === false) return s.indoor;
+    try{ var v = (typeof v229IndoorVal === 'function') ? v229IndoorVal(s) : null; if(v === true || v === false) return v; }catch(e0){}
+    if(s.slot === 'lunchcafe' || s.slot === 'dinnercafe') return true;
+    return null;
+  }
+  function v294IndoorBadgeHtml(s){
+    var v = v294StopIndoor(s);
+    if(v === true) return '<span class="v294badge in">' + v215Esc(v215T('v294Indoor')) + '</span>';
+    if(v === false) return '<span class="v294badge out">' + v215Esc(v215T('v294Outdoor')) + '</span>';
+    return '';
+  }
+  function v294SwapBtnHtml(s, key, tag){
+    if(!s || v294StopIndoor(s) !== false) return '';
+    var a = (tag === 'v215') ? 'data-v215-act="v294IndoorSwap"' : ((tag === 'v256') ? 'data-v256-act="indoor"' : 'data-v261-act="indoor"');
+    return '<button type="button" class="v294indoorBtn v294indoorBtn_' + v215Esc(String(tag || 'v261')) + '" ' + a + ' data-v294-key="' + v215Esc(key) + '">' + v215Esc(v215T('v294IndoorSwap')) + '</button>';
+  }
+  /* ---- 제휴/예약 링크 — 지금은 일반 검색 URL, 제휴 ID 훅(window.JB_AFF 또는 localStorage jb294_aff_v1)만 미리 심어 둠 ---- */
+  var V294_AFF_KEY = 'jb294_aff_v1';
+  function v294AffCfg(){
+    var c = { klook:'', kkday:'', myrealtrip:'', agoda:'' };
+    try{
+      var raw = localStorage.getItem(V294_AFF_KEY);
+      if(raw){ var j = JSON.parse(raw); for(var k in c){ if(Object.prototype.hasOwnProperty.call(c, k) && j && j[k]) c[k] = String(j[k]); } }
+    }catch(e0){}
+    try{
+      if(typeof window !== 'undefined' && window.JB_AFF && typeof window.JB_AFF === 'object'){
+        for(var k2 in c){ if(Object.prototype.hasOwnProperty.call(c, k2) && window.JB_AFF[k2]) c[k2] = String(window.JB_AFF[k2]); }
+      }
+    }catch(e1){}
+    return c;
+  }
+  function v294AffLink(partner, q){
+    var id = '';
+    try{ id = v294AffCfg()[String(partner || '').toLowerCase()] || ''; }catch(e0){}
+    var e = encodeURIComponent(String(q == null ? '' : q).trim());
+    var p = String(partner || '').toLowerCase();
+    var u = '';
+    if(p === 'kkday') u = 'https://www.kkday.com/ko/product/search?keyword=' + e + (id ? '&aff=' + encodeURIComponent(id) : '');
+    else if(p === 'myrealtrip') u = 'https://www.myrealtrip.com/offers?keyword=' + e + (id ? '&aff=' + encodeURIComponent(id) : '');
+    else if(p === 'agoda') u = 'https://www.agoda.com/ko-kr/search?textSearch=' + e + (id ? '&cid=' + encodeURIComponent(id) : '');
+    else u = 'https://www.klook.com/ko/search/result/?query=' + e + (id ? '&aid=' + encodeURIComponent(id) : '');
+    return u;
+  }
+  function v294AffQuery(name, dest){
+    var q = String(name == null ? '' : name).trim();
+    if(!q) return '';
+    var d = String(dest == null ? '' : dest).trim();
+    if(d && q.toLowerCase().indexOf(d.toLowerCase()) < 0) q += ' ' + d;
+    return q;
+  }
+  function v294AffKind(s, forceOpt){
+    if(forceOpt) return 'food';
+    if(!s) return 'ticket';
+    var slot = s.slot || '';
+    if(slot === 'lunch' || slot === 'dinner' || (s.options && s.options.length)) return 'food';
+    var nm = '';
+    try{ nm = String((typeof v229StopAnchorName === 'function') ? v229StopAnchorName(s) : ''); }catch(e0){}
+    if(!nm) nm = String(s.name || '');
+    nm = nm.toLowerCase();
+    if(nm.indexOf('massage') >= 0 || nm.indexOf('마사지') >= 0 || nm.indexOf('spa') >= 0 || nm.indexOf('스파') >= 0 || nm.indexOf('按摩') >= 0 || nm.indexOf('นวด') >= 0) return 'massage';
+    if(nm.indexOf('hotel') >= 0 || nm.indexOf('호텔') >= 0 || nm.indexOf('resort') >= 0 || nm.indexOf('리조트') >= 0 || nm.indexOf('hostel') >= 0 || nm.indexOf('ryokan') >= 0) return 'hotel';
+    return 'ticket';
+  }
+  function v294AffLabelKey(kind){ return kind === 'food' ? 'v294AffFood' : (kind === 'massage' ? 'v294AffMassage' : (kind === 'hotel' ? 'v294AffHotel' : 'v294AffTicket')); }
+  function v294AffBtnHtml(s, key, kind, tag, opt){
+    if(!s) return '';
+    var hasOpt = (opt !== '' && opt != null);
+    var k = kind || v294AffKind(s, hasOpt);
+    var a = (tag === 'v215') ? 'data-v215-act="v294AffOpen"' : ((tag === 'v256') ? 'data-v256-act="aff"' : 'data-v261-act="aff"');
+    var optAttr = hasOpt ? ' data-v294-opt="' + v215Esc(String(opt)) + '"' : '';
+    return '<button type="button" class="v294affBtn v294affBtn_' + v215Esc(String(tag || 'v215')) + '" ' + a + ' data-v294-key="' + v215Esc(key) + '" data-v294-kind="' + v215Esc(k) + '"' + optAttr + '>' + v215Esc(v215T(v294AffLabelKey(k))) + '</button>';
+  }
+  function v294AffNoticeHtml(){
+    return '<div class="v294affNote">' + v215Esc(v215T('v294AffNotice')) + '<span class="v294affSmall">' + v215Esc(v215T('v294AffSmall')) + '</span></div>';
+  }
+  function v294ResultExtraHtml(s, key){
+    var sw = v294SwapBtnHtml(s, key, 'v215');
+    var af = v294AffBtnHtml(s, key, v294AffKind(s), 'v215', '');
+    if(!sw && !af) return '';
+    return '<div class="v294extra">' + sw + af + '</div>';
+  }
+  function v294BookStopExtraHtml(s, key){
+    var sw = v294SwapBtnHtml(s, key, 'v256');
+    var af = v294AffBtnHtml(s, key, v294AffKind(s), 'v256', '');
+    if(!sw && !af) return '';
+    return '<span class="v294stopFoot">' + sw + af + '</span>';
+  }
+  /* ---- v294 공통 스크롤 잠금(jbBgLock) — 어떤 모달/오버레이가 비서 위에 떠 있으면 뒤 .procard 스크롤 잠금 + scrollTop 저장·복원 ---- */
+  var v294BgLockOn = false, v294BgLockTop = null, v294BgLockEl = null, v294BgLockScheduled = false, v294BgLockMo = null;
+  function v294BgLockNeeded(){
+    if(typeof document === 'undefined') return false;
+    var ai = null; try{ ai = document.getElementById('aiModal'); }catch(e0){}
+    if(!ai || ai.hidden) return false;
+    var ids = ['v265First','v271AsstManual','v271TrManual','v265BgModal','v265CallModal','v265DiaryModal','v234DrawerModal','v245Sheet','v269Picker',
+      'v256BookOverlay','v261DetailOverlay','v261SavedOverlay','v256EditSheet','v294AltOverlay','v294AffSheet','v294Lightbox','v215Tool','v223YtModal',
+      'v221EarSheet','v238PreTripModal','v285FoodModal','v288CourseShareModal','v276CommModal'];
+    for(var i = 0; i < ids.length; i++){
+      var el = null; try{ el = document.getElementById(ids[i]); }catch(e1){}
+      if(el && !el.hidden) return true;
+    }
+    try{ var fan = document.getElementById('v215Fan'); if(fan && fan.classList && fan.classList.contains('on')) return true; }catch(e2){}
+    try{
+      if(typeof V178_LAYERS !== 'undefined' && V178_LAYERS && V178_LAYERS.length){
+        for(var L = 0; L < V178_LAYERS.length; L++){
+          var id = V178_LAYERS[L] && V178_LAYERS[L].id;
+          if(!id || id === 'aiModal' || id === 'aiVoiceModal') continue;
+          var e2 = document.getElementById(id);
+          if(e2 && !e2.hidden) return true;
+        }
+      }
+    }catch(e3){}
+    try{
+      if(typeof document.querySelectorAll === 'function'){
+        var mods = document.querySelectorAll('.promodal, .p168modal');
+        for(var j = 0; j < mods.length; j++){
+          var m = mods[j];
+          if(!m || m.hidden) continue;
+          if(m.id === 'aiModal' || m.id === 'aiVoiceModal') continue;
+          return true;
+        }
+      }
+    }catch(e4){}
+    return false;
+  }
+  function v294BgLockApply(){
+    v294BgLockScheduled = false;
+    var need = false;
+    try{ need = v294BgLockNeeded(); }catch(e0){ need = false; }
+    if(need){
+      if(!v294BgLockOn){
+        v294BgLockOn = true;
+        try{ v294BgLockEl = document.querySelector('#aiModal .procard'); if(v294BgLockEl) v294BgLockTop = v294BgLockEl.scrollTop || 0; }catch(e1){}
+      }
+      try{ if(document.body && document.body.classList) document.body.classList.add('jbBgLock'); }catch(e2){}
+    } else {
+      if(v294BgLockOn){
+        v294BgLockOn = false;
+        try{ if(document.body && document.body.classList) document.body.classList.remove('jbBgLock'); }catch(e3){}
+        try{
+          var pc = v294BgLockEl || document.querySelector('#aiModal .procard');
+          if(pc && v294BgLockTop != null) pc.scrollTop = v294BgLockTop;
+        }catch(e4){}
+        v294BgLockEl = null; v294BgLockTop = null;
+      } else {
+        try{ if(document.body && document.body.classList) document.body.classList.remove('jbBgLock'); }catch(e5){}
+      }
+    }
+    return need;
+  }
+  function v294BgLockSchedule(){
+    if(v294BgLockScheduled) return;
+    v294BgLockScheduled = true;
+    try{
+      if(typeof requestAnimationFrame === 'function'){ requestAnimationFrame(function(){ v294BgLockApply(); }); }
+      else if(typeof setTimeout === 'function'){ setTimeout(function(){ v294BgLockApply(); }, 0); }
+      else { v294BgLockApply(); }
+    }catch(e0){ v294BgLockScheduled = false; v294BgLockApply(); }
+  }
+  function v294BgLockInit(){
+    try{
+      if(typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.body){
+        v294BgLockMo = new MutationObserver(function(){ v294BgLockSchedule(); });
+        v294BgLockMo.observe(document.body, { attributes:true, attributeFilter:['hidden','class'], subtree:true });
+      }
+    }catch(e0){}
+    v294BgLockSchedule();
+    return !!v294BgLockMo;
+  }
+  /* ---- v294 책자 스크롤 체이닝 수정 — 뒤 비서 화면(.procard) scrollTop 저장·잠금·복원 ---- */
+  var v294BookScrollEl = null, v294BookScrollTop = null;
+  function v294BookLockScroll(){
+    try{
+      var pc = (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('#aiModal .procard') : null;
+      if(pc){
+        if(v294BookScrollEl !== pc || v294BookScrollTop == null){ v294BookScrollEl = pc; v294BookScrollTop = pc.scrollTop || 0; }
+        try{ pc.style.overflowY = 'hidden'; pc.style.touchAction = 'none'; }catch(e0){}
+      }
+      if(typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.add('v256BookOpen');
+    }catch(e1){}
+    return true;
+  }
+  function v294BookUnlockScroll(){
+    try{
+      if(typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.remove('v256BookOpen');
+      var pc = v294BookScrollEl || ((typeof document !== 'undefined' && document.querySelector) ? document.querySelector('#aiModal .procard') : null);
+      if(pc){
+        try{ pc.style.overflowY = ''; pc.style.touchAction = ''; }catch(e2){}
+        if(v294BookScrollTop != null){ try{ pc.scrollTop = v294BookScrollTop; }catch(e3){} }
+      }
+    }catch(e4){}
+    v294BookScrollEl = null; v294BookScrollTop = null;
+    return true;
+  }
+  /* ---- ④ 원탭 ❄️ 실내로 바꾸기 — 기존 다시 짜기(v229CourseGo(true)) 흐름 재사용 ---- */
+  var v294SwapPending = false;
+  function v294IndoorSwap(key){
+    var parts = String(key == null ? '' : key).split(':');
+    var di = parseInt(parts[0], 10), si = parseInt(parts[1], 10);
+    var cur = v229CourseGet();
+    if(!cur || !cur.days || !cur.days[di] || !cur.days[di].stops || !cur.days[di].stops[si]) return false;
+    var day = cur.days[di], s = day.stops[si];
+    if(day.saved){ try{ v215Toast(v215T('c231DayLocked')); }catch(e0){} return false; }
+    if(v229CourseBusy) return false;
+    var nm = '';
+    try{ nm = v256StopName(s); }catch(e1){}
+    if(!nm) nm = String(s.name || '').trim();
+    var dayNo = (day.day != null && day.day !== '') ? day.day : (di + 1);
+    var mod = 'Day ' + dayNo + ': replace the outdoor stop "' + nm + '" (' + String(s.slot || '') + (s.time ? ' ' + s.time : '') + ') with a nearby INDOOR place in the same area (air-conditioned mall, cafe, spa, museum or indoor market) at the same time slot. Set "indoor": true for the replacement and keep all other stops, times and order as they are.';
+    v229CourseModText = mod;
+    try{ v229CourseText = String(cur.style || v229CourseText || ''); }catch(e2){}
+    v294SwapPending = true;
+    try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294IndoorSwapWait')); }catch(e3){}
+    var ok = false;
+    try{ ok = v229CourseGo(true); }catch(e4){ ok = false; }
+    if(!ok){
+      v294SwapPending = false;
+      try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294IndoorSwapFail')); }catch(e5){}
+    }
+    return ok;
+  }
+  function v294AfterGo(parsed, revise){
+    if(v294SwapPending){
+      v294SwapPending = false;
+      try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294IndoorSwapped')); }catch(e0){}
+    }
+    return true;
+  }
+  /* ---- ⑦ 제휴 반영 재코스 — 고르기 = 다시 짜기 (LLM 없이 0원·즉시 · 그 시간대 고정 + 남은 스팟 거리순) ---- */
+  function v294RecourseSort(stops, pinIdx){
+    if(!stops || !stops.length) return [];
+    var pin = (pinIdx >= 0 && pinIdx < stops.length) ? stops[pinIdx] : null;
+    function slotOrd(s){ var k = V229_SLOTS.indexOf(s && s.slot); return k < 0 ? 99 : k; }
+    function distOf(s){
+      if(!s) return null;
+      var d = v229NumOrNull(s.distKm);
+      if(d == null && s.options && s.options.length) d = v229NumOrNull((s.options[0] || {}).distKm);
+      return d;
+    }
+    var rest = [];
+    for(var i = 0; i < stops.length; i++){ if(i !== pinIdx) rest.push({ s:stops[i], i:i }); }
+    rest.sort(function(a, b){
+      var sa = slotOrd(a.s), sb = slotOrd(b.s);
+      if(sa !== sb) return sa - sb;
+      var da = distOf(a.s), db = distOf(b.s);
+      if(da == null) da = 999;
+      if(db == null) db = 999;
+      if(da !== db) return da - db;
+      return a.i - b.i;
+    });
+    var out = [];
+    for(var j = 0; j < rest.length; j++) out.push(rest[j].s);
+    if(pin){
+      var ps = slotOrd(pin), ins = out.length;
+      for(var k = 0; k < out.length; k++){ if(slotOrd(out[k]) >= ps){ ins = k; break; } }
+      out.splice(ins, 0, pin);
+    }
+    return out;
+  }
+  function v294RecoursePick(di, si, opt){
+    var d = parseInt(di, 10), s0 = parseInt(si, 10);
+    var cur = v229CourseGet();
+    if(!cur || !cur.days || !cur.days[d] || !cur.days[d].stops || !cur.days[d].stops[s0]) return false;
+    var day = cur.days[d], pin = day.stops[s0];
+    if(opt !== '' && opt != null && pin.options && pin.options.length){
+      var oi = parseInt(opt, 10);
+      if(isFinite(oi) && oi > 0 && oi < pin.options.length){ var ch = pin.options.splice(oi, 1)[0]; pin.options.unshift(ch); }
+    }
+    pin.affPick = true; pin.pinned = true;
+    var sorted = v294RecourseSort(day.stops, s0);
+    var newIdx = sorted.indexOf(pin);
+    day.stops = sorted;
+    if(day.saved) day.saved = false;
+    cur.confirmed = false; cur.updatedAt = Date.now();
+    v229CourseData = cur;
+    try{ v229CourseSave(cur); }catch(e0){}
+    try{ v294AffClose(); }catch(e1){}
+    try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294AffPicked')); }catch(e2){}
+    try{
+      if(typeof v261DetailKey !== 'undefined' && v261DetailKey){
+        var pp = v256Str(v261DetailKey).split(':');
+        if(parseInt(pp[0], 10) === d){
+          v261DetailKey = d + ':' + (newIdx >= 0 ? newIdx : s0);
+          if(typeof v261DetailPaint === 'function') v261DetailPaint();
+        }
+      }
+    }catch(e3){}
+    try{
+      var ov = v215El('v256BookOverlay');
+      if(ov && !ov.hidden){ if(typeof v256BookPaint === 'function') v256BookPaint(); }
+      else if(typeof v215ToolCur !== 'undefined' && v215ToolCur === 'course' && typeof v229CoursePaint === 'function') v229CoursePaint(true);
+    }catch(e4){}
+    return true;
+  }
+  /* ---- ⑥ 제휴 예약 시트 ---- */
+  var v294AffState = null;
+  function v294AffOpen(key, kind, opt){
+    var parts = String(key == null ? '' : key).split(':');
+    var di = parseInt(parts[0], 10), si = parseInt(parts[1], 10);
+    var cur = v229CourseGet();
+    if(!cur || !cur.days || !cur.days[di] || !cur.days[di].stops || !cur.days[di].stops[si]) return false;
+    var s = cur.days[di].stops[si];
+    var optIdx = (opt !== '' && opt != null) ? parseInt(opt, 10) : -1;
+    var nm = '';
+    if(optIdx >= 0 && s.options && s.options[optIdx]) nm = String(s.options[optIdx].name || '').trim();
+    else {
+      try{ nm = v256StopName(s); }catch(e0){}
+      if(!nm) nm = String(s.name || '').trim();
+    }
+    if(!nm) return false;
+    var k = String(kind || '') || v294AffKind(s, optIdx >= 0);
+    if(k !== 'ticket' && k !== 'food' && k !== 'massage' && k !== 'hotel') k = v294AffKind(s, optIdx >= 0);
+    var dest = String(cur.dest || v229CourseDest() || '').trim();
+    v294AffState = { di:di, si:si, opt:optIdx, kind:k, name:nm, dest:dest };
+    v294AffPaint();
+    var sh = v215El('v294AffSheet'); if(sh){ try{ sh.hidden = false; }catch(e1){} }
+    return true;
+  }
+  function v294AffPaint(){
+    var st = v294AffState; if(!st) return false;
+    var tt = v215El('v294AffTitle'); if(tt) tt.textContent = v215T(v294AffLabelKey(st.kind));
+    var body = v215El('v294AffBody'); if(!body) return false;
+    var q = v294AffQuery(st.name, st.dest);
+    var partners;
+    if(st.kind === 'hotel') partners = [ { id:'agoda', ico:'🏨', k:'v294AffPartnerAgoda' }, { id:'myrealtrip', ico:'🎫', k:'v294AffPartnerMrt' }, { id:'klook', ico:'🎟️', k:'v294AffPartnerKlook' } ];
+    else if(st.kind === 'food') partners = [ { id:'myrealtrip', ico:'🍽️', k:'v294AffPartnerMrt' }, { id:'klook', ico:'🎟️', k:'v294AffPartnerKlook' }, { id:'kkday', ico:'🎫', k:'v294AffPartnerKkday' } ];
+    else if(st.kind === 'massage') partners = [ { id:'klook', ico:'💆', k:'v294AffPartnerKlook' }, { id:'kkday', ico:'🎫', k:'v294AffPartnerKkday' }, { id:'myrealtrip', ico:'🍽️', k:'v294AffPartnerMrt' } ];
+    else partners = [ { id:'klook', ico:'🎟️', k:'v294AffPartnerKlook' }, { id:'kkday', ico:'🎫', k:'v294AffPartnerKkday' }, { id:'myrealtrip', ico:'🍽️', k:'v294AffPartnerMrt' } ];
+    var h = '<div class="v294affSpotName">📍 ' + v215Esc(st.name) + (st.dest ? ' · ' + v215Esc(st.dest) : '') + '</div>';
+    h += '<div class="v294affLinks">';
+    for(var i = 0; i < partners.length; i++){
+      var p = partners[i], u = v294AffLink(p.id, q);
+      h += '<button type="button" class="v294affPartner" data-v294-url="' + v215Esc(u) + '"><span class="v294affPIco">' + p.ico + '</span>' + v215Esc(v215T(p.k)) + ' ↗</button>';
+    }
+    h += '</div><div class="v294affKinds">';
+    var kinds = [ { k:'ticket', lab:'v294AffTicket' }, { k:'food', lab:'v294AffFood' }, { k:'massage', lab:'v294AffMassage' }, { k:'hotel', lab:'v294AffHotel' } ];
+    for(var ki = 0; ki < kinds.length; ki++){
+      var kk = kinds[ki], on = (kk.k === st.kind);
+      h += '<button type="button" class="v294affKind' + (on ? ' on' : '') + '" data-v294-kind="' + kk.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + v215Esc(v215T(kk.lab)) + '</button>';
+    }
+    h += '</div>';
+    h += '<button type="button" class="v294affPick" data-v294-pick="1">' + v215Esc(v215T('v294AffPick')) + '</button>';
+    h += '<div class="v294affPickHint">' + v215Esc(v215T('v294AffPickHint')) + '</div>';
+    h += '<div class="v294affNote">' + v215Esc(v215T('v294AffNotice')) + '<span class="v294affSmall">' + v215Esc(v215T('v294AffSmall')) + '</span></div>';
+    body.innerHTML = h;
+    return true;
+  }
+  function v294AffClose(){ var sh = v215El('v294AffSheet'); if(sh){ try{ sh.hidden = true; }catch(e0){} } return true; }
+  function v294AffKindSwitch(kind){
+    if(!v294AffState) return false;
+    var k = String(kind || '');
+    if(k !== 'ticket' && k !== 'food' && k !== 'massage' && k !== 'hotel') return false;
+    v294AffState.kind = k;
+    return v294AffPaint();
+  }
+  /* ---- ⑤ 🎡 코스 2안 비교 선택 ---- */
+  function v294AltHas(alt){
+    if(!alt) return false;
+    if(alt.days && alt.days.length){
+      for(var i = 0; i < alt.days.length; i++){ if(alt.days[i] && alt.days[i].stops && alt.days[i].stops.length) return true; }
+    }
+    return !!(alt.stops && alt.stops.length);
+  }
+  function v294AltDaysOf(alt){
+    if(!alt) return [];
+    if(alt.days && alt.days.length) return alt.days;
+    if(alt.stops && alt.stops.length) return [{ day:1, title:alt.title || '', area:'', stops:alt.stops }];
+    return [];
+  }
+  function v294AltOpen(){
+    var cur = v229CourseGet();
+    if(!cur || !cur.days || !cur.days.length || !v294AltHas(cur.alt)) return false;
+    var ov = v215El('v294AltOverlay'); if(ov){ try{ ov.hidden = false; }catch(e0){} }
+    v294AltPaint();
+    return true;
+  }
+  function v294AltSketchFor(dayLike, dest){
+    try{ if(typeof v261SketchSvg === 'function') return v261SketchSvg(dayLike, dest); }catch(e0){}
+    return '';
+  }
+  function v294AltPaint(){
+    var cur = v229CourseGet(); if(!cur || !cur.days || !cur.days.length) return false;
+    var tt = v215El('v294AltTitle'); if(tt) tt.textContent = v215T('v294AltTitle');
+    var hint = v215El('v294AltHint'); if(hint) hint.textContent = v215T('v294AltTap');
+    var body = v215El('v294AltBody'); if(!body) return false;
+    var dest = String(cur.dest || v229CourseDest() || '').trim();
+    var aDay = cur.days[0] || {};
+    var altDays = v294AltDaysOf(cur.alt);
+    var bDay = altDays[0] || {};
+    var aCount = 0, bCount = 0;
+    for(var i = 0; i < cur.days.length; i++) aCount += ((cur.days[i] && cur.days[i].stops) ? cur.days[i].stops.length : 0);
+    for(var j = 0; j < altDays.length; j++) bCount += ((altDays[j] && altDays[j].stops) ? altDays[j].stops.length : 0);
+    var h = '<div class="v294altRow">';
+    h += '<button type="button" class="v294altOpt" data-v294-alt="a">'
+      + '<span class="v294altTag a">' + v215Esc(v215T('v294AltA')) + '</span>'
+      + '<span class="v294altName">' + v215Esc(String(cur.title || v215T('tCourse'))) + '</span>'
+      + '<span class="v294altMeta">' + v215Esc(v215T('v261Days', { n:String(cur.days.length) })) + ' · ' + aCount + ' ' + v215Esc(v215T('v294AltStops')) + '</span>'
+      + '<span class="v294altSvg">' + v294AltSketchFor(aDay, dest) + '</span>'
+      + '<span class="v294altPickBtn">' + v215Esc(v215T('v294AltPickA')) + '</span></button>';
+    h += '<button type="button" class="v294altOpt" data-v294-alt="b">'
+      + '<span class="v294altTag b">' + v215Esc(v215T('v294AltB')) + '</span>'
+      + '<span class="v294altName">' + v215Esc(String((cur.alt && cur.alt.theme) || (cur.alt && cur.alt.title) || v215T('v294AltTheme'))) + '</span>'
+      + '<span class="v294altMeta">' + v215Esc(v215T('v261Days', { n:String(altDays.length || 1) })) + ' · ' + bCount + ' ' + v215Esc(v215T('v294AltStops')) + '</span>'
+      + '<span class="v294altSvg">' + v294AltSketchFor(bDay, dest) + '</span>'
+      + '<span class="v294altPickBtn">' + v215Esc(v215T('v294AltPickB')) + '</span></button>';
+    h += '</div>';
+    body.innerHTML = h;
+    return true;
+  }
+  function v294AltClose(){
+    var ov = v215El('v294AltOverlay'); if(ov){ try{ ov.hidden = true; }catch(e0){} }
+    var cur = v229CourseGet();
+    if(cur && cur.days && cur.days.length){ try{ if(typeof v256BookOpen === 'function') v256BookOpen(0); }catch(e1){} }
+    return true;
+  }
+  var v294AltBusy = false;
+  function v294AltChoose(which){
+    var w = String(which || '').toLowerCase();
+    var cur = v229CourseGet();
+    if(!cur || !cur.days || !cur.days.length) return false;
+    if(w === 'a'){
+      cur.altPicked = 'a'; cur.updatedAt = Date.now();
+      v229CourseData = cur; try{ v229CourseSave(cur); }catch(e0){}
+      return v294AltClose();
+    }
+    if(w !== 'b') return false;
+    if(v294AltBusy) return false;
+    if(!v294AltHas(cur.alt)) return v294AltChoose('a');
+    if(typeof callAiProvider !== 'function'){
+      try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294AltFail')); }catch(e1){}
+      return v294AltClose();
+    }
+    v294AltBusy = true;
+    try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294AltBusy')); }catch(e2){}
+    var langName = 'English';
+    try{ if(typeof langDisplayName === 'function') langName = langDisplayName(v215UiLang(), 'en') || 'English'; }catch(e3){}
+    var prompt = v294AltPrompt(cur, langName);
+    var doneAlt = function(parsed, errKey){
+      v294AltBusy = false;
+      if(parsed && parsed.days && parsed.days.length){
+        var altKeep = cur.alt;
+        var keepStyle = cur.style || '';
+        v229ApplyOptsToParsed(parsed, keepStyle, v229CourseBase());
+        parsed.altPicked = 'b';
+        if(!parsed.alt && altKeep) parsed.alt = altKeep;
+        v229CourseData = parsed; try{ v229CourseSave(parsed); }catch(e4){}
+        v229CourseSelDay = 0;
+        try{ if(typeof v215Toast === 'function') v215Toast(v215T('v294AltOpened')); }catch(e5){}
+        v294AltClose();
+        return true;
+      }
+      try{ if(typeof v215Toast === 'function') v215Toast(v215T(errKey || 'v294AltFail')); }catch(e6){}
+      v294AltClose();
+      return false;
+    };
+    function failAlt(err){
+      var msg = String((err && (err.message || err)) || '');
+      doneAlt(null, (msg.indexOf('ai_trial_expired') >= 0 || msg.indexOf('no_key') >= 0) ? 'c229NoAi' : 'v294AltFail');
+    }
+    function plainAlt(){
+      try{
+        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192 })).then(function(ans){
+          doneAlt(v229ParseCourse(ans), 'v294AltFail');
+        }, failAlt);
+      }catch(e7){ doneAlt(null, 'v294AltFail'); }
+    }
+    var ownKey = '';
+    try{ ownKey = (typeof v218OwnGeminiKey === 'function') ? v218OwnGeminiKey() : ''; }catch(e8){}
+    if(ownKey && typeof v218GeminiGround === 'function'){
+      try{
+        Promise.resolve(v218GeminiGround(prompt, ownKey, 8192)).then(function(g){
+          var txt = g && g.text ? g.text : '';
+          var parsed = v229ParseCourse(txt);
+          if(parsed && parsed.days && parsed.days.length){ doneAlt(parsed, ''); return; }
+          plainAlt();
+        }, function(){ plainAlt(); });
+      }catch(e9){ plainAlt(); }
+    } else { plainAlt(); }
+    return true;
+  }
+  /* ---- ③ 무료 Wikimedia/Wikipedia 스팟 사진 (키 불필요 · 5초 타임아웃 · localStorage 캐시 · 실패 시 아이콘 유지) ---- */
+  var V294_PHOTO_KEY = 'jb294_wiki_photo_v1';
+  var v294PhotoMem = null;
+  var V294_PHOTO_TTL = 30 * 24 * 3600 * 1000;
+  function v294PhotoStoreLoad(){
+    if(v294PhotoMem) return v294PhotoMem;
+    v294PhotoMem = {};
+    try{ var raw = localStorage.getItem(V294_PHOTO_KEY); if(raw){ var j = JSON.parse(raw); if(j && typeof j === 'object') v294PhotoMem = j; } }catch(e0){}
+    return v294PhotoMem;
+  }
+  function v294PhotoCacheGet(key){
+    try{
+      var st = v294PhotoStoreLoad(), e = st[key];
+      if(!e) return undefined;
+      if(e.ts && (Date.now() - e.ts) > V294_PHOTO_TTL) return undefined;
+      return String(e.u == null ? '' : e.u);
+    }catch(e0){ return undefined; }
+  }
+  function v294PhotoCacheSet(key, url){
+    try{
+      var st = v294PhotoStoreLoad();
+      st[key] = { u:String(url || ''), ts:Date.now() };
+      var ks = Object.keys(st);
+      if(ks.length > 300){ ks.sort(function(a, b){ return (st[a].ts || 0) - (st[b].ts || 0); }); for(var i = 0; i < ks.length - 300; i++) delete st[ks[i]]; }
+      localStorage.setItem(V294_PHOTO_KEY, JSON.stringify(st));
+    }catch(e0){}
+    return true;
+  }
+  function v294PhotoKey(name, dest){
+    return String(name == null ? '' : name).trim().toLowerCase() + '|' + String(dest == null ? '' : dest).trim().toLowerCase();
+  }
+  function v294WikiApiUrl(name, dest){
+    var q = String(name == null ? '' : name).trim();
+    if(!q) return '';
+    var d = String(dest == null ? '' : dest).trim();
+    if(d && q.toLowerCase().indexOf(d.toLowerCase()) < 0) q += ' ' + d;
+    return 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q) + '&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
+  }
+  function v294WikiFetch(name, dest, cb){
+    var key = v294PhotoKey(name, dest);
+    var hit = v294PhotoCacheGet(key);
+    if(hit !== undefined){ try{ cb(hit, true); }catch(e0){} return false; }
+    if(typeof fetch !== 'function'){ try{ cb('', false); }catch(e1){} return false; }
+    var u = v294WikiApiUrl(name, dest);
+    if(!u){ try{ cb('', false); }catch(e2){} return false; }
+    var done = false, tmr = null, ctrl = null;
+    function finish(val){
+      if(done) return;
+      done = true;
+      try{ if(tmr){ clearTimeout(tmr); tmr = null; } }catch(e3){}
+      var out = String(val || '');
+      v294PhotoCacheSet(key, out);
+      try{ cb(out, false); }catch(e4){}
+    }
+    try{
+      if(typeof AbortController !== 'undefined'){ ctrl = new AbortController(); tmr = setTimeout(function(){ try{ ctrl.abort(); }catch(e5){} finish(''); }, 5000); }
+      else tmr = setTimeout(function(){ finish(''); }, 5000);
+    }catch(e6){ tmr = setTimeout(function(){ finish(''); }, 5000); }
+    try{
+      var opts = { method:'GET', headers:{ 'Accept':'application/json' } };
+      if(ctrl) opts.signal = ctrl.signal;
+      Promise.resolve(fetch(u, opts)).then(function(r){ return (r && r.ok) ? r.json() : null; }).then(function(j){
+        var url = '';
+        try{
+          var pg = j && j.query && j.query.pages;
+          if(pg){ var ks = Object.keys(pg); if(ks.length){ var p = pg[ks[0]]; url = (p && p.thumbnail && p.thumbnail.source) ? String(p.thumbnail.source) : ''; } }
+        }catch(e7){}
+        finish(url);
+      }, function(){ finish(''); });
+    }catch(e8){ finish(''); }
+    return true;
+  }
+  function v294StopPhotoName(s){
+    if(!s) return '';
+    try{ if(typeof v229StopAnchorName === 'function'){ var a = v229StopAnchorName(s); if(a) return a; } }catch(e0){}
+    try{ if(typeof v256StopName === 'function'){ var b = v256StopName(s); if(b) return b; } }catch(e1){}
+    return String(s.name || '').trim();
+  }
+  function v294PhotoHydrate(root){
+    if(!root || typeof root.querySelectorAll !== 'function') return 0;
+    var cur = null; try{ cur = v229CourseGet(); }catch(e0){}
+    if(!cur || !cur.days) return 0;
+    var dest = '';
+    try{ dest = String(cur.dest || v229CourseDest() || '').trim(); }catch(e1){}
+    var els = [];
+    try{ els = root.querySelectorAll('[data-v294-ph]'); }catch(e2){ return 0; }
+    var n = 0;
+    function one(el){
+      try{
+        if(el.getAttribute('data-v294-ph-done') === '1') return;
+        var key = String(el.getAttribute('data-v294-ph') || '');
+        var pp = key.split(':'), di = parseInt(pp[0], 10), si = parseInt(pp[1], 10);
+        var day = cur.days[di]; var s = (day && day.stops) ? day.stops[si] : null;
+        if(!s) return;
+        var nm = v294StopPhotoName(s);
+        if(!nm) return;
+        el.setAttribute('data-v294-ph-done', '1');
+        n++;
+        v294WikiFetch(nm, dest, function(url){
+          if(!url) return;
+          try{
+            var holder = null;
+            try{ holder = root.querySelector('[data-v294-ph="' + key + '"]'); }catch(e3){}
+            if(!holder) holder = el;
+            if(!holder) return;
+            holder.className = 'v261thumb hasImg';
+            holder.innerHTML = '<img class="v261thumbImg v294photoImg" src="' + v215Esc(url) + '" alt="' + v215Esc(nm) + '" loading="lazy">';
+          }catch(e4){}
+        });
+      }catch(e5){}
+    }
+    for(var i = 0; i < els.length; i++) one(els[i]);
+    return n;
+  }
+  function v294DetailPhotos(root){
+    if(!root || typeof root.querySelectorAll !== 'function') return 0;
+    var cur = null; try{ cur = v229CourseGet(); }catch(e0){}
+    if(!cur || !cur.days) return 0;
+    var dest = '';
+    try{ dest = String(cur.dest || v229CourseDest() || '').trim(); }catch(e1){}
+    var hero = null;
+    try{ hero = root.querySelector('[data-v294-hero]'); }catch(e2){}
+    if(!hero) return 0;
+    var key = String(hero.getAttribute('data-v294-hero') || '');
+    var pp = key.split(':'), di = parseInt(pp[0], 10), si = parseInt(pp[1], 10);
+    var day = cur.days[di]; var s = (day && day.stops) ? day.stops[si] : null;
+    if(!s) return 0;
+    var nm = v294StopPhotoName(s);
+    if(!nm) return 0;
+    v294WikiFetch(nm, dest, function(url){
+      if(!url) return;
+      try{
+        var hv = root.querySelector('[data-v294-hero]'); if(!hv) return;
+        if(hv.getAttribute('data-v294-hero-done') === '1') return;
+        hv.setAttribute('data-v294-hero-done', '1');
+        var ico = null; try{ ico = hv.querySelector('.v261dHeroIco'); }catch(e3){}
+        if(ico){ try{ ico.hidden = true; ico.style.display = 'none'; }catch(e4){} }
+        var img = null; try{ img = hv.querySelector('.v261dHeroImg'); }catch(e5){}
+        if(!img && typeof document !== 'undefined' && document.createElement){
+          img = document.createElement('img');
+          img.className = 'v261dHeroImg v294zoom';
+          hv.appendChild(img);
+        }
+        if(img){ img.src = url; img.alt = nm; img.setAttribute('data-v261-photo-view', url); img.setAttribute('data-v261-photo-name', nm); }
+      }catch(e6){}
+    });
+    return 1;
+  }
+  /* ---- 📷 스팟 사진 전체 화면 라이트박스 (탭하면 닫기) ---- */
+  function v294LightOpen(url, name){
+    var u = String(url || '').trim();
+    if(!u) return false;
+    var ov = v215El('v294Lightbox'), img = v215El('v294LightImg'), cap = v215El('v294LightCap');
+    if(img){ img.src = u; img.alt = String(name || ''); }
+    if(cap) cap.textContent = String(name || '');
+    if(ov){ try{ ov.hidden = false; }catch(e0){} }
+    return true;
+  }
+  function v294LightClose(){
+    var ov = v215El('v294Lightbox'); if(ov){ try{ ov.hidden = true; }catch(e0){} }
+    var img = v215El('v294LightImg'); if(img){ try{ img.removeAttribute('src'); }catch(e1){} }
+    return true;
+  }
+  (function v294Wire(){
+    function on(id, ev, fn){ var e = v215El(id); if(e && e.addEventListener) e.addEventListener(ev, fn); return e; }
+    on('v294AltBody', 'click', function(ev){
+      try{
+        var n = ev && ev.target, d = 0;
+        while(n && d < 12){
+          if(n.getAttribute){ var v = n.getAttribute('data-v294-alt'); if(v){ v294AltChoose(v); return; } }
+          n = n.parentNode; d++;
+        }
+      }catch(e0){}
+    });
+    on('v294AltClose', 'click', function(){ v294AltClose(); });
+    on('v294AltOverlay', 'click', function(ev){ try{ if(ev && ev.target === v215El('v294AltOverlay')) v294AltClose(); }catch(e0){} });
+    on('v294AffClose', 'click', v294AffClose);
+    on('v294AffSheet', 'click', function(ev){
+      try{
+        var t = ev && ev.target;
+        if(t === v215El('v294AffSheet')){ v294AffClose(); return; }
+        var n = t, d = 0;
+        while(n && d < 10){
+          if(n.getAttribute){
+            var url = n.getAttribute('data-v294-url');
+            if(url){ if(typeof v215OpenUrl === 'function') v215OpenUrl(url); else window.open(url, '_blank'); return; }
+            var kk = n.getAttribute('data-v294-kind');
+            if(kk && n.className && String(n.className).indexOf('v294affKind') >= 0){ v294AffKindSwitch(kk); return; }
+            if(n.getAttribute('data-v294-pick') != null){
+              var st = v294AffState;
+              if(st) v294RecoursePick(st.di, st.si, st.opt >= 0 ? st.opt : '');
+              return;
+            }
+            if(n.getAttribute('data-v294-close') != null){ v294AffClose(); return; }
+          }
+          n = n.parentNode; d++;
+        }
+      }catch(e1){}
+    });
+    on('v294Lightbox', 'click', v294LightClose);
+  })();
+  try{ v294BgLockInit(); }catch(e294bg0){}
+  try{
+    if(typeof window !== 'undefined' && window.jb215){
+      window.jb215.v294 = {
+        stopIndoor:v294StopIndoor, indoorBadgeHtml:v294IndoorBadgeHtml, swapBtnHtml:v294SwapBtnHtml,
+        indoorSwap:v294IndoorSwap, recourseSort:v294RecourseSort, recoursePick:v294RecoursePick,
+        affKind:v294AffKind, affCfg:v294AffCfg, affLink:v294AffLink, affQuery:v294AffQuery, affBtnHtml:v294AffBtnHtml,
+        affNoticeHtml:v294AffNoticeHtml, affOpen:v294AffOpen, affPaint:v294AffPaint, affClose:v294AffClose, affKindSwitch:v294AffKindSwitch,
+        affState:function(){ return v294AffState; }, affKey:V294_AFF_KEY,
+        altHas:v294AltHas, altDaysOf:v294AltDaysOf, altOpen:v294AltOpen, altPaint:v294AltPaint, altChoose:v294AltChoose, altClose:v294AltClose,
+        altPrompt:v294AltPrompt, altBusy:function(){ return v294AltBusy; },
+        wikiApiUrl:v294WikiApiUrl, photoKey:v294PhotoKey, photoCacheGet:v294PhotoCacheGet, photoCacheSet:v294PhotoCacheSet,
+        wikiFetch:v294WikiFetch, photoHydrate:v294PhotoHydrate, detailPhotos:v294DetailPhotos,
+        lightOpen:v294LightOpen, lightClose:v294LightClose, splitLabel:v294SplitLabel,
+        bookLockScroll:v294BookLockScroll, bookUnlockScroll:v294BookUnlockScroll,
+        bookScrollState:function(){ return { el:v294BookScrollEl, top:v294BookScrollTop }; },
+        bgLockNeeded:v294BgLockNeeded, bgLockApply:v294BgLockApply, bgLockSchedule:v294BgLockSchedule, bgLockInit:v294BgLockInit,
+        bgLockState:function(){ return { on:v294BgLockOn, top:v294BgLockTop }; },
+        affPartners:{ klook:'aid', kkday:'aff', myrealtrip:'aff', agoda:'cid' }
+      };
+    }
+  }catch(eW294){}
+  /* ==== /v294 ==== */
 
   /* ==== /v215 ==== */
 
@@ -58140,7 +59130,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '93', V265_VERSION_CODE = 293;
+  var V265_VERSION = '1.0.' + '94', V265_VERSION_CODE = 294;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -58292,8 +59282,12 @@ try{ v206ApplyLang(); }catch(e206L){}
     var gb = $('v265BgBtn'); if(gb){ gb.title = v215T('v265BgBtnTip'); try{ gb.setAttribute('aria-label', v215T('v265BgBtnTip')); }catch(e3){} }
     var bd = $('v265BgModal');
     if(bd && !bd.hidden){ try{ v265BgPaintPresets(); }catch(e4){} }
-    try{ if(v265Diary.days.length) v265DiaryRender(); }catch(e5){}
-    try{ v265DiaryRenderSaved(); }catch(e6){}
+    /* v294 perf: 여행 일기 창이 숨겨져 있으면 다시 그리지 않는다 (열 때 v265DiaryOpen 이 그린다) */
+    var v294dm = $('v265DiaryModal');
+    if(v294dm && !v294dm.hidden){
+      try{ if(v265Diary.days.length) v265DiaryRender(); }catch(e5){}
+      try{ v265DiaryRenderSaved(); }catch(e6){}
+    }
     try{ if(typeof v271ApplyLang === 'function') v271ApplyLang(); }catch(e271L){}
     return true;
   }
@@ -59061,10 +60055,10 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v265DiaryOpen(){
     var m = $('v265DiaryModal'); if(!m) return false;
+    m.hidden = false;
     try{ v265ApplyLang(); }catch(e){}
     v265DiaryRenderSaved();
     v265DiaryRender();
-    m.hidden = false;
     return true;
   }
   function v265DiaryClose(){ try{ v283LightboxClose(); }catch(e0){} var m = $('v265DiaryModal'); if(m) m.hidden = true; return true; }
@@ -60910,7 +61904,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
 
   /* ---- 📖 책자 공유 — LZSS + base64url (서버 없이 100% 왕복) ---- */
-  var V276_SLOTS = ['morning', 'lunch', 'afternoon', 'dinner', 'night'];
+  /* v294: 기존 공유 코드 인덱스 0~4 는 그대로 두고 새 슬롯은 뒤에 추가(하위 호환) */
+  var V276_SLOTS = ['morning', 'lunch', 'afternoon', 'dinner', 'night', 'lunchcafe', 'dinnercafe'];
   var V276_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function v276Utf8Bytes(str){
     str = String(str == null ? '' : str);
@@ -61038,6 +62033,8 @@ try{ v206ApplyLang(); }catch(e206L){}
       }
     }
     if(opts.length) row.push(opts);
+    /* v294: indoor 배지 공유용 — 기존 9칸 앞은 그대로, 10번째 칸에만 추가 */
+    if(st.indoor === true) row[9] = '1'; else if(st.indoor === false) row[9] = '0';
     return row;
   }
   function v276UnpackStop(row){
@@ -61050,6 +62047,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(row[5]) st.rating = String(row[5]);
     if(row[6]) st.desc = String(row[6]);
     if(row[7]) st.tip = String(row[7]);
+    if(row[9] === '1' || row[9] === true) st.indoor = true; else if(row[9] === '0' || row[9] === false) st.indoor = false;
     var opts = row[8];
     if(v276IsArr(opts) && opts.length){
       st.options = [];
@@ -61653,19 +62651,24 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v276ApplyLang(){
     v276PaintLabels();
-    try{ if(v276State.panel === 'share'){ v276SharePaint(); v276PaintFeed('diary'); } }catch(e288l1){}
-    try{ if(v276State.panel === 'best') v276BestPaint(); }catch(e288l2){}
+    var v294cm = v276El('v276CommModal');
+    var v294commVis = !!(v294cm && !v294cm.hidden);
     try{
       var v283ct = v276El('v283CommTab'), v283cl = v276El('v283CommTabLab');
       if(v283cl) v283cl.textContent = v215T('v283CommTabLabel');
       if(v283ct){ var v283ca = v215T('v283CommTabAria'); v283ct.setAttribute('aria-label', v283ca); v283ct.title = v283ca; }
     }catch(e283l){}
-    v276SharePaint();
-    if(v276State.panel === 'board' || v276State.panel === 'qa') v276PaintFeed(v276State.panel);
-    if(v276State.panel === 'soon') v276SoonPaint();
-    try{ if(typeof v279PaintAlert === 'function') v279PaintAlert(); }catch(e279a3){}
-    v276PaintMode();
-    try{ if(typeof v291PaintCommBar === 'function') v291PaintCommBar(); }catch(eB291){}
+    /* v294 perf: 커뮤니티 창이 숨겨져 있으면 무거운 목록·공유 다시 그리기는 건너뛴다 (열 때 v276ShowPanel 이 그린다) */
+    if(v294commVis){
+      try{ if(v276State.panel === 'share'){ v276SharePaint(); v276PaintFeed('diary'); } }catch(e288l1){}
+      try{ if(v276State.panel === 'best') v276BestPaint(); }catch(e288l2){}
+      v276SharePaint();
+      if(v276State.panel === 'board' || v276State.panel === 'qa') v276PaintFeed(v276State.panel);
+      if(v276State.panel === 'soon') v276SoonPaint();
+      try{ if(typeof v279PaintAlert === 'function') v279PaintAlert(); }catch(e279a3){}
+      v276PaintMode();
+      try{ if(typeof v291PaintCommBar === 'function') v291PaintCommBar(); }catch(eB291){}
+    }
     try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(eS291c){}
     return true;
   }
@@ -63807,6 +64810,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     var recs = [];
     var cur = null;
     var collapsed = false;
+    /* v294: dom 구간 세분화 sub-mark (숨김·초기화·메인·지도버튼·언어재칠·첫안내·설명서·코치마크) */
+    var SUBK = { hidden:'hid', reset:'rst', showmain:'main', mapbtn:'map', langui:'lang', first:'first', manual:'manual', coach:'coach' };
     function nowMs(){
       try{ if(typeof performance !== 'undefined' && performance && typeof performance.now === 'function') return performance.now(); }catch(e){}
       return (new Date()).getTime();
@@ -63825,11 +64830,17 @@ try{ v206ApplyLang(); }catch(e206L){}
       for(var i = 0; i < keys.length; i++){ if(rec[keys[i]] > bv){ bv = rec[keys[i]]; best = keys[i]; } }
       return best;
     }
+    function subPart(rec){
+      if(!rec || !rec.subs || !rec.subs.length) return '';
+      var ss = [];
+      for(var i = 0; i < rec.subs.length; i++){ var s = rec.subs[i]; ss.push((SUBK[s.k] || s.k) + ' ' + s.ms); }
+      return ' [' + ss.join(' · ') + ']';
+    }
     function recLine(rec, idx){
       var slow = slowKey(rec);
       function one(k){ return k + (slow === k ? '*' : '') + ' ' + rec[k]; }
       return '#' + idx + ' ' + clock(rec.at) + ' · ' + rec.kind + ' · total ' + rec.total + 'ms · enter ' + rec.start
-        + ' · ' + one('stop') + ' · ' + one('dom') + ' · ' + one('paint') + ' · ' + one('late');
+        + ' · ' + one('stop') + ' · ' + one('dom') + subPart(rec) + ' · ' + one('paint') + ' · ' + one('late');
     }
     function render(rec){
       if(!rec) return false;
@@ -63838,7 +64849,9 @@ try{ v206ApplyLang(); }catch(e206L){}
       if(main) main.textContent = '⏱ ' + rec.total + 'ms';
       if(det){
         var slow = slowKey(rec);
-        det.textContent = ' · stop' + (slow === 'stop' ? '*' : '') + ' ' + rec.stop + ' · dom' + (slow === 'dom' ? '*' : '') + ' ' + rec.dom
+        var domTx = 'dom' + (slow === 'dom' ? '*' : '') + ' ' + rec.dom;
+        if(rec.subMax > 0) domTx += '·' + (SUBK[rec.subMaxKey] || rec.subMaxKey) + ' ' + rec.subMax;
+        det.textContent = ' · stop' + (slow === 'stop' ? '*' : '') + ' ' + rec.stop + ' · ' + domTx
           + ' · paint' + (slow === 'paint' ? '*' : '') + ' ' + rec.paint + ' · late' + (slow === 'late' ? '*' : '') + ' ' + rec.late;
       }
       try{ b.title = recLine(rec, recs.length); }catch(e){}
@@ -63854,23 +64867,32 @@ try{ v206ApplyLang(); }catch(e206L){}
       var total = Math.max(0, endT - c.t0);
       var rec = { at:(new Date()).getTime(), kind:c.kind || 'open', total:Math.round(total),
         start:Math.round(seg(c.t0, c.enter)), stop:Math.round(seg(c.enter, c.stop)), dom:Math.round(seg(c.stop, c.dom)),
-        paint:Math.round(seg(c.dom, c.paint)), late:Math.round(seg(c.paint, c.late)) };
+        paint:Math.round(seg(c.dom, c.paint)), late:Math.round(seg(c.paint, c.late)), subs:[], subMax:0, subMaxKey:'' };
+      var pv = c.stop || 0;
+      if(c.subs && c.subs.length){
+        for(var si = 0; si < c.subs.length; si++){
+          var sm = Math.round(seg(pv, c.subs[si].t)); pv = c.subs[si].t;
+          rec.subs.push({ k:c.subs[si].k, ms:sm });
+          if(sm > rec.subMax){ rec.subMax = sm; rec.subMaxKey = c.subs[si].k; }
+        }
+      }
       recs.push(rec); if(recs.length > MAX) recs.shift();
       render(rec);
       return rec;
     }
     function start(kind){
       if(!isOn()) return;
-      cur = { kind:String(kind || 'open'), t0:nowMs(), enter:0, stop:0, dom:0, paint:0, late:0 };
+      cur = { kind:String(kind || 'open'), t0:nowMs(), enter:0, stop:0, dom:0, paint:0, late:0, subs:[] };
     }
     function mark(name){
       if(!isOn()) return;
       var t = nowMs();
       if(name === 'enter'){
-        if(!cur) cur = { kind:'open', t0:t };
+        if(!cur) cur = { kind:'open', t0:t, subs:[] };
         cur.enter = t; return;
       }
       if(!cur) return;
+      if(SUBK[name]){ if(!cur.subs) cur.subs = []; cur.subs.push({ k:name, t:t }); return; }
       if(name === 'stop' || name === 'dom' || name === 'paint'){ cur[name] = t; return; }
       if(name === 'late'){ cur.late = t; finish(); }
     }
