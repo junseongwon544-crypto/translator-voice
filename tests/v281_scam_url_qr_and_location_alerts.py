@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v281 검사 — 🛡️ 공식 사이트 · 사설 대행 바가지 · 피싱 판독 엔진 + 위치 기반 스캠 주의보 + 🧳 준비 · 안전 통합 판독기
 
-  ① 버전 281 / 1.0.103 · 최상단 v281 공지 7개 국어 · 문법 · assets
+  ① 버전 281 / 1.0.104 · 최상단 v281 공지 7개 국어 · 문법 · assets
   ② v281 블록 — 공식 도메인 19개 + 일반 정부 도메인(.gov/.go.kr/.go.jp/.go.th) · 대행 키워드 10종 · 피싱(브랜드·퓨니코드·IP·의심 TLD·http) · 단축 URL
   ③ quickjs — v281InspectUrl 4단계 판독 (official / agency / phishing / shortener / unknown) · 7개 국어
   ④ 위치 기반 스캠 주의보 — 세계 25개 스팟 × 7개 국어(비한국어 한글 0건) · GPS/도시/나라 매칭 · 1초 제보 카운트
@@ -68,23 +68,23 @@ def cut(a, b, src=None, start=0):
     return src[i:j] if j >= 0 else src[i:]
 
 
-print('[① 버전 282 / 1.0.103 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 282 / 1.0.104 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303 · versionName 1.0.103', vc is not None and int(vc.group(1)) == 303 and vn is not None and vn.group(1) == '1.0.103',
+check('gradle versionCode 304 · versionName 1.0.104', vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.103 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.103') == 9 and html.count('1.0.80') == 0
-      and "ver = '1.0.' + '103'" in html and "var V265_VERSION = '1.0.' + '103', V265_VERSION_CODE = 303;" in html,
-      str(html.count('1.0.103')))
+check('1.0.104 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.104') == 9 and html.count('1.0.80') == 0
+      and "ver = '1.0.' + '104'" in html and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html,
+      str(html.count('1.0.104')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비서 모드·맛집 후기·[취소]/[확인]·설명서 방향 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['비서 모드', '무료', 'ON/OFF', '맛집 후기', 'GPS', '800px', '[취소]', '[확인]', '오른쪽→왼쪽']),
       str(len(cards)))
 check('v284 공지가 각 언어 맨 위 · 그 아래 v281·v280·v279 카드 그대로 7개 국어 · 순서 v282 < v281 < v280 < v279 < v278 < v277 < v276 < v275',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v281 ') == 7 and html.count('✨ June bee v280 업데이트') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v281 ') < html.find('✨ June bee v280 업데이트') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트')
@@ -526,8 +526,8 @@ check('① v215OnToolClick — v279Inspect → v279VisaInspectClipboard · v279O
       "=== 'v279Inspect'){ try{ v279VisaInspectClipboard(); }catch(eV279i){} return; }" in oc
       and "=== 'v279Open'){ try{ v215OpenUrl(String(n.getAttribute('data-v215-val') || '')); }catch(eV279o){} return; }" in oc)
 clip = cut('  function v279VisaInspectClipboard(){', '  /* ---- 판독 모달', html)
-check('① 복사한 주소 검사 — AND.readClipboard → 없으면 navigator.clipboard.readText → 둘 다 없으면 입력칸 값으로 검사',
-      'AND.readClipboard()' in clip and 'navigator.clipboard.readText()' in clip and 'return v279VisaInspectFromInput();' in clip)
+check('v304 ① 복사한 주소 검사 — window.AndroidNative(AND_REF).readClipboard → 없으면 navigator.clipboard.readText → 둘 다 없으면 입력칸 값으로 검사',
+      'window.AndroidNative' in clip and 'AND_REF.readClipboard()' in clip and 'navigator.clipboard.readText()' in clip and 'return v279VisaInspectFromInput();' in clip)
 check('① 7개 국어 라벨 — v279BarTitle(🛡️ 공식 사이트 · 대행 바가지 판독기) · v279BarBtn(📋 복사한 주소 검사) · v279BarHint',
       '"🛡️ 공식 사이트 · 대행 바가지 판독기"' in V279 and '"📋 복사한 주소 검사"' in V279 and 'v279BarHint' in V279)
 
@@ -542,7 +542,7 @@ check('② 카메라 — handlePhotoFile 이 사진 번역(runFullPhotoTranslate
 qrg = cut('  function v279QrGate(myPhoto, dataUrl){', '  /* ---- ③ 공유(ACTION_SEND)', html)
 check('② QR 게이트 — http/https 일 때만 closePhotoBox 후 v279ShowVerdict(s, {source:"qr"}) → true(번역 건너뜀) · 그 외 false · Android AND.scanQr / 웹 BarcodeDetector(qr_code) · 6초 타임아웃',
       "if(/^https?:\\/\\//i.test(s)){" in qrg and "v279ShowVerdict(s, { source:'qr' });" in qrg
-      and 'closePhotoBox()' in qrg and "AND.scanQr(String(dataUrl || ''))" in qrg
+      and 'closePhotoBox()' in qrg and "AND_QR.scanQr(String(dataUrl || ''))" in qrg and 'window.AndroidNative' in qrg
       and "new window.BarcodeDetector({ formats:['qr_code'] })" in V279 and "setTimeout(function(){ done(''); }, 6000);" in qrg)
 check('② QR 게이트 — 사진 번역보다 앞선 위치 (handlePhotoFile 체인에서 v279QrGate 가 runFullPhotoTranslate 보다 먼저)',
       hp.find('v279QrGate(myPhoto') >= 0 and hp.find('v279QrGate(myPhoto') < hp.find('if(!handled) runFullPhotoTranslate(myPhoto);'))
@@ -838,7 +838,7 @@ check('#v238PreTripModal 스크롤 아래 여유 — padding-bottom calc(104px +
       and '#v238PreTripModal .v238step:last-child{margin-bottom:18px}' in html
       and '#v238PreTripModal .p168scroll{flex:1 1 auto' not in html)
 check('설정 더보기 마크업 — #v234SetMoreHead(더보기) · #v234LangLab(앱 언어) · #v234FontLab(번역 글씨 크기) · #v234RateLab(읽기속도) id 추가 · 기존 id 유지',
-      'id="v234SetMoreHead">🗂️ 더보기</div>' in html and 'id="v234LangLab">🌐 앱 언어</label>' in html
+      'id="v234SetMoreHead">5. 🗂️ 더보기</div>' in html and 'id="v234LangLab">🌐 앱 언어</label>' in html
       and 'id="v234FontLab">🔤 번역 글씨 크기</span>' in html and 'id="v234RateLab">⏱️ 읽기속도</label>' in html
       and 'id="v234SetWidget">📱 홈 화면 위젯</button>' in html and 'id="v234SetNotice">📢 공지사항</button>' in html
       and 'id="v234SetHelp">📖 사용설명서</button>' in html and 'id="v234SetLangLabel">🌐 언어 바꾸기</button>' in html
@@ -850,7 +850,7 @@ rows = {k: i18n_row(k) for k in expected_keys}
 badrows = [k for k, r in rows.items() if not r or any(not r.get(l) for l in LANGS) or any(HANGUL.search(r.get(l, '')) for l in LANGS[1:])]
 check('설정 더보기·푸터 7개 국어 키 %d개 — V160_T 추가 · 모두 7개 언어 존재 · 비한국어 한글 0건' % len(expected_keys), not badrows, str(badrows[:5]))
 check('문구 확인 — 더보기 More / 앱 언어 App language / 번역 글씨 크기 / 가- → A- · 가+ → A+ / 읽기속도 Reading speed / 언어 바꾸기 Change language / 최근 오류 로그 복사 Copy recent error log / 푸터 문구·광고 문의',
-      rows['v281MoreHead']['en'] == '🗂️ More' and rows['v281AppLang']['en'] == '🌐 App language'
+      rows['v281MoreHead']['en'] == '5. 🗂️ More' and rows['v281AppLang']['en'] == '🌐 App language'
       and rows['v281FontSize']['en'] == '🔤 Translation text size' and rows['v281FontDown']['en'] == 'A-' and rows['v281FontUp']['en'] == 'A+'
       and rows['v281FontDown']['ko'] == '가-' and rows['v281FontUp']['ko'] == '가+'
       and rows['v281Rate']['en'] == '⏱️ Reading speed' and rows['v281LangSwitch']['en'] == '🌐 Change language'
@@ -909,7 +909,7 @@ except Exception as exc:
     S28 = {}
     print('  quickjs(v281SettingsLang) 오류:', str(exc)[:300])
 check('quickjs(en) — 설정 더보기 라벨·버튼·오류 로그·푸터 문구·광고 문의가 영어로 바뀐다 (한글 0건)',
-      S28.get('more') == '🗂️ More' and S28.get('lang') == '🌐 App language' and S28.get('fontLab') == '🔤 Translation text size'
+      S28.get('more') == '5. 🗂️ More' and S28.get('lang') == '🌐 App language' and S28.get('fontLab') == '🔤 Translation text size'
       and S28.get('fdown') == 'A-' and S28.get('fup') == 'A+' and S28.get('fdownAria') == 'Smaller text' and S28.get('fupAria') == 'Larger text'
       and S28.get('rate') == '⏱️ Reading speed' and S28.get('widget') == '📱 Home widget' and S28.get('notice') == '📢 Notices'
       and S28.get('help') == '📖 User guide' and S28.get('langSw') == '🌐 Change language' and S28.get('offline') == '📥 Offline pack'

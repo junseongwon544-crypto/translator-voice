@@ -127,20 +127,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.103 9군데 · v260 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.104 9군데 · v260 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303', vc is not None and int(vc.group(1)) == 303, vc.group(1) if vc else '')
-check('gradle versionName 1.0.103', vn is not None and vn.group(1) == '1.0.103', vn.group(1) if vn else '')
-check('푸터 1.0.103', '<div class="footver">June bee Version 1.0.103</div>' in html)
-check('여행비서 버전 표기 1.0.103', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.103<', html) is not None)
-check('appVersion 7개 국어 = 1.0.103 · 1.0.103 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.103'[^}]*es:'June bee Version 1\.0\.103'\}", html) is not None
-      and html.count('1.0.103') == 9, str(html.count('1.0.103')))
+check('gradle versionCode 304', vc is not None and int(vc.group(1)) == 304, vc.group(1) if vc else '')
+check('gradle versionName 1.0.104', vn is not None and vn.group(1) == '1.0.104', vn.group(1) if vn else '')
+check('푸터 1.0.104', '<div class="footver">June bee Version 1.0.104</div>' in html)
+check('여행비서 버전 표기 1.0.104', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.104<', html) is not None)
+check('appVersion 7개 국어 = 1.0.104 · 1.0.104 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.104'[^}]*es:'June bee Version 1\.0\.104'\}", html) is not None
+      and html.count('1.0.104') == 9, str(html.count('1.0.104')))
 check('v260 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v259 카드보다 앞)',
       html.count('✨ June bee v260 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 '))
 cards = re.findall(r'✨ June bee v260 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v260 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -223,8 +223,9 @@ check('v215Run — 🚕 택시(taxi)는 taxiOpen(\'\') · 🧳 비서 모드(mod
       and 'offlinePack' not in run_src and "'proBtn'" not in run_src)
 check('taxiOpen 함수는 그대로 있다 (부채꼴 🚕 택시가 부른다) · #taxiModal 마크업 유지',
       'function taxiOpen(' in html and 'id="taxiModal"' in html)
-check('⚙️ 설정 원클릭 버튼 그대로 — #v258SetOffline · #v258SetMap · #v258SetTheme (setModal 안) · v258SetRun 이 설정 창을 닫고 대신 누른다',
-      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>', 'id="v258SetTheme">🌙 다크</button>'])
+check('v304 ⚙️ 설정 원클릭 버튼 — #v258SetOffline · 숨긴 #v258SetMap (setModal 안) · 🌙 다크 중복 #v258SetTheme 제거 · v258SetRun 이 설정 창을 닫고 대신 누른다',
+      all(x in html for x in ['id="v258SetOffline">📥 오프라인팩</button>', 'id="v258SetMap">🗺️ 지도</button>'])
+      and 'id="v258SetTheme">🌙 다크</button>' not in html
       and "function v258SetRun(id){" in html
       and "on('v258SetOffline', 'click', function(){ v258SetRun('proBtn'); });" in html
       and "on('v258SetMap', 'click', function(){ v258SetRun('mapToggleBtn'); });" in html

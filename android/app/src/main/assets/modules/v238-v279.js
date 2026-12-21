@@ -654,8 +654,15 @@
            구형 브리지(정보 API 없음)는 기존 AND.readClipboard() → navigator.clipboard.readText() 폴백. */
   function v286KeyPaste(){
     var inp = gid('aiKeyInput');
+    /* v304 P1: AND 는 index.html IIFE 안의 지역변수라 모듈에서는 항상 undefined 였다 → window.AndroidNative 를 먼저 본다 */
+    var AND_REF = (typeof window !== 'undefined' && window.AndroidNative) ? window.AndroidNative : ((typeof AND !== 'undefined') ? AND : null);
     function v291PasteToast(k, dflt){
-      try{ var msg = (typeof window.v291T === 'function' && window.v291T(k)) ? window.v291T(k) : dflt; toast238(msg); return msg; }catch(e){ try{ toast238(dflt); }catch(e2){} return dflt; }
+      var msg = '';
+      try{ if(typeof window.v291T === 'function') msg = String(window.v291T(k) || ''); }catch(e0){ msg = ''; }
+      /* v304: 번역 키가 없어 원문 키가 그대로 나오는 일 방지 — 키 문자열이면 dflt 로 */
+      if(!msg || msg === k) msg = dflt;
+      try{ toast238(msg); }catch(e){ try{ toast238(dflt); }catch(e2){} return dflt; }
+      return msg;
     }
     function v296ReasonToast(reason){
       if(reason === 'no_focus'){ v291PasteToast('v291ClipNoFocus', '📋 지금은 클립보드를 읽을 수 없어요 · 입력칸을 길게 눌러 붙여넣어 주세요'); return; }
@@ -681,9 +688,9 @@
     /* 1순위: 안드로이드 네이티브 클립보드 — v296 readClipboardInfo() 로 원인까지 구분 */
     var nativeText = '', nativeReason = '', infoUsed = false;
     try{
-      if(typeof AND !== 'undefined' && AND && typeof AND.readClipboardInfo === 'function'){
+      if(AND_REF && typeof AND_REF.readClipboardInfo === 'function'){
         infoUsed = true;
-        var rawInfo = AND.readClipboardInfo();
+        var rawInfo = AND_REF.readClipboardInfo();
         var info = rawInfo;
         if(typeof rawInfo === 'string' && rawInfo.indexOf('{') >= 0){
           try{ info = JSON.parse(rawInfo); }catch(eJP){ info = null; }
@@ -696,7 +703,7 @@
       }
     }catch(eI){ nativeReason = 'exception'; }
     if(!nativeText && !infoUsed){
-      try{ if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function') nativeText = String(AND.readClipboard() || ''); }catch(eN){ nativeText = ''; }
+      try{ if(AND_REF && typeof AND_REF.readClipboard === 'function') nativeText = String(AND_REF.readClipboard() || ''); }catch(eN){ nativeText = ''; }
     }
     var nativeKey = '';
     try{ nativeKey = (typeof v265KeyExtract === 'function') ? v265KeyExtract(nativeText) : String(nativeText || '').trim(); }catch(eNK){ nativeKey = ''; }
@@ -1122,8 +1129,9 @@
       return v279VisaInspectFromInput();
     };
     try{
-      if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function'){
-        var t0 = AND.readClipboard();
+      var AND_REF = (typeof window !== 'undefined' && window.AndroidNative) ? window.AndroidNative : ((typeof AND !== 'undefined') ? AND : null);
+      if(AND_REF && typeof AND_REF.readClipboard === 'function'){
+        var t0 = AND_REF.readClipboard();
         if(t0 && String(t0).trim()) return use(t0);
       }
     }catch(eC){}
@@ -1411,9 +1419,10 @@
       };
       var tried = false;
       try{
-        if(typeof AND !== 'undefined' && AND && typeof AND.scanQr === 'function'){
+        var AND_QR = (typeof window !== 'undefined' && window.AndroidNative) ? window.AndroidNative : ((typeof AND !== 'undefined') ? AND : null);
+        if(AND_QR && typeof AND_QR.scanQr === 'function'){
           tried = true;
-          AND.scanQr(String(dataUrl || '')).then(function(v){ done(v); }, function(){ done(''); });
+          AND_QR.scanQr(String(dataUrl || '')).then(function(v){ done(v); }, function(){ done(''); });
         }
       }catch(e1){ tried = false; }
       if(!tried){

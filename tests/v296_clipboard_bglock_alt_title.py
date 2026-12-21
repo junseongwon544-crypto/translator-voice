@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v296 검사 — June bee v296 (1.0.103) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
+"""v296 검사 — June bee v296 (1.0.104) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
 
   준 실기기 제보(2026-12-21) 3건 + 추가 요청 2건:
   ① API 키 📋 붙여넣기 실패 — 입력칸을 길게 눌러 붙여넣으면 실제 키가 들어감
@@ -23,7 +23,7 @@
   ④ 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭(#v291CommTrTab) 제거 — 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 탭 전환 유지
   ⑤ 비서 모드 ON — 마지막 번역기 화면 오른쪽 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail) 숨김 (html.jbAsstMode CSS + v178AssistOpen 가드)
 
-  · 버전 296 / 1.0.103 · v296 공지 7개 국어 · esprima · assets SHA-256
+  · 버전 296 / 1.0.104 · v296 공지 7개 국어 · esprima · assets SHA-256
   python3 tests/v296_clipboard_bglock_alt_title.py
 """
 import hashlib
@@ -108,17 +108,17 @@ def i18n_row(r238, key):
 
 
 # ======================================================================
-print('[① 버전 296 / 1.0.103 · v296 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 296 / 1.0.104 · v296 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303 · versionName 1.0.103',
-      vc is not None and int(vc.group(1)) == 303 and vn is not None and vn.group(1) == '1.0.103')
-check('1.0.103 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
-      html.count('1.0.103') == 9 and html.count('1.0.95') == 0
-      and "ver = '1.0.' + '103'" in html
-      and "var V265_VERSION = '1.0.' + '103', V265_VERSION_CODE = 303;" in html
-      and "June bee Version 1.0.103" in html, str(html.count('1.0.103')))
+check('gradle versionCode 304 · versionName 1.0.104',
+      vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104')
+check('1.0.104 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
+      html.count('1.0.104') == 9 and html.count('1.0.95') == 0
+      and "ver = '1.0.' + '104'" in html
+      and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html
+      and "June bee Version 1.0.104" in html, str(html.count('1.0.104')))
 cards = re.findall(r'✨ June bee v296 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['클립보드', '스크롤', '2안', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -127,7 +127,7 @@ check('v296 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       str(len(cards)) + ' missing=' + str(missing))
 check('v296 카드 7개 국어 유지 (맨 위 v297 카드 아래 · v295·v294·v293 위)',
       all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v296 " in html) for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 업데이트" in html
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v294 ') < html.find('✨ June bee v293 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''
@@ -182,11 +182,11 @@ check('7개 국어 — v291ClipNoFocus/Timeout/Error 신규 + Empty/NotKey 유�
       and all('길게 눌러 붙여넣' in rows[k]['ko'] for k in new_keys)
       and all(rows[k]['en'] for k in new_keys))
 kp = func_src(r238, 'v286KeyPaste')
-i_info = kp.find('AND.readClipboardInfo')
-i_and = kp.find('AND.readClipboard()')
+i_info = kp.find('AND_REF.readClipboardInfo')
+i_and = kp.find('AND_REF.readClipboard()')
 i_web = kp.find('navigator.clipboard.readText()')
-check('v286KeyPaste — AND.readClipboardInfo 우선 → 구형 AND.readClipboard() → 웹 readText() 순서 · 원인별 키 호출',
-      i_info > 0 and i_and > i_info and i_web > i_and
+check('v304 v286KeyPaste — window.AndroidNative(AND_REF).readClipboardInfo 우선 → 구형 readClipboard() → 웹 readText() 순서 · 원인별 키 호출',
+      'window.AndroidNative' in kp and i_info > 0 and i_and > i_info and i_web > i_and
       and all(x in kp for x in ['v291ClipNoFocus', 'v291ClipTimeout', 'v291ClipError', 'v291ClipEmpty', 'v291ClipNotKey'])
       and "toast238(tr('aiConnectPasteFail'))" in kp and 'v265KeyExtract(t)' in kp and 'inp.value = k;' in kp)
 check('prep 지연 로딩 보장 — jbAiEnsurePrep() → jb290Ensure(\'prep\') · aiConnectShow238/aiShowSettings/설정 열기 호출 · #v286KeyPaste 위임 안전망',
@@ -251,10 +251,12 @@ check('quickjs: 붙여넣기 — readClipboardInfo ok 키면 legacy/web 호출 0
       qk.get('r1') is True and qk.get('v1') == 'AIzaSyFROMINFO1234567890'
       and qk.get('c1', {}).get('info') == 1 and qk.get('c1', {}).get('legacy') == 0 and qk.get('c1', {}).get('web') == 0,
       str(qk.get('c1')) + ' ' + str(qk.get('v1'))[:40])
-check('quickjs: 원인별 안내 — no_focus→NoFocus · timeout→Timeout · exception→Error · empty/no_clip→ClipEmpty · 키 아님→NotKey',
-      'v291ClipNoFocus' in qk.get('t2', []) and 'v291ClipTimeout' in qk.get('t3', [])
-      and 'v291ClipError' in qk.get('t4', []) and 'v291ClipEmpty' in qk.get('t5', [])
-      and 'v291ClipEmpty' in qk.get('t6', []) and 'v291ClipNotKey' in qk.get('t7', []),
+def _tq(k): return ''.join(qk.get(k) or [])
+check('v304 quickjs: 원인별 안내 — 원문 키가 아니라 dflt 안내문(포커스 없음/시간 초과/오류/비어 있음/키 형식 아님)을 보여 준다',
+      '클립보드를 읽을 수 없어요' in _tq('t2') and '시간이 너무 걸렸어요' in _tq('t3')
+      and '읽지 못했어요' in _tq('t4') and '비어 있어요' in _tq('t5')
+      and '비어 있어요' in _tq('t6') and '키 형식이 아니에요' in _tq('t7')
+      and 'v291Clip' not in ''.join(_tq(k) for k in ['t2','t3','t4','t5','t6','t7']),
       str({k: qk.get(k) for k in ['t2', 't3', 't4', 't5', 't6', 't7']})[:220])
 check('quickjs: 구형 브리지 폴백 — readClipboardInfo 가 없으면 AND.readClipboard() 로 키 입력',
       qk.get('r8') is True and qk.get('v8') == 'AIzaSyFROMLEGACY1234567890' and qk.get('c8', {}).get('legacy') == 1,

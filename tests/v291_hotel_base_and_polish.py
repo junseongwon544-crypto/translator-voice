@@ -92,16 +92,16 @@ def var_line(name):
     return m.group(0) if m else ''
 
 
-print('[① 버전 292 / 1.0.103 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.104 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303 · versionName 1.0.103',
-      vc is not None and int(vc.group(1)) == 303 and vn is not None and vn.group(1) == '1.0.103')
-check('1.0.103 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.103') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '103'" in html
-      and "var V265_VERSION = '1.0.' + '103', V265_VERSION_CODE = 303;" in html
-      and "June bee Version 1.0.103" in html, str(html.count('1.0.103')))
+check('gradle versionCode 304 · versionName 1.0.104',
+      vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104')
+check('1.0.104 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.104') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '104'" in html
+      and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html
+      and "June bee Version 1.0.104" in html, str(html.count('1.0.104')))
 cards = re.findall(r'✨ June bee v291 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['퀵 메뉴', '배터리 제한 없음', '일직선', '알약 탭', '붙여넣기', '정오', '오늘의 숙소 기준', '3장', '90%']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -370,10 +370,10 @@ check('⑤ 2. 붙여넣기 배치 — 입력칸(#aiKeyInput)이 위 한 줄 전�
       and 0 <= i_in < i_btn < i_paste < i_ok
       and '#v291KeyBtns button{flex:1 1 50%' in html and '#aiKeyRow.v291keyrow input{width:100%' in html)
 kp = func_src(html, 'v286KeyPaste')
-i_and = kp.find('AND.readClipboard()')
+i_and = kp.find('AND_REF.readClipboard()')
 i_web = kp.find('navigator.clipboard.readText()')
-check('⑤ v286KeyPaste — AND.readClipboard() 를 1순위(코드 앞쪽) · 웹 navigator.clipboard.readText() 는 2순위 폴백',
-      i_and > 0 and i_web > i_and and "v291PasteToast('v291ClipEmpty'" in kp and "v291PasteToast('v291ClipNotKey'" in kp
+check('⑤ v286KeyPaste — v304: window.AndroidNative(AND_REF).readClipboardInfo/readClipboard 1순위 · 웹 navigator.clipboard.readText() 2순위 폴백',
+      'window.AndroidNative' in kp and i_and > 0 and i_web > i_and and "v291PasteToast('v291ClipEmpty'" in kp and "v291PasteToast('v291ClipNotKey'" in kp
       and "v265KeyExtract(t)" in kp and "inp.value = k;" in kp)
 r238 = mod('v238-v279.js')
 clip_rows = re.findall(r"(v291ClipEmpty|v291ClipNotKey):\{([^}]*)\}", r238)
@@ -417,9 +417,10 @@ except Exception as exc:  # noqa: BLE001
 check('quickjs: ⑤ v286KeyPaste — 웹이 빈 문자열이어도 AND.readClipboard() 키를 먼저 넣는다(버그 해결) · AND 비면 웹 폴백',
       qk.get('r1') is True and qk.get('v1') == 'AIzaSyFROMAND1234567890'
       and qk.get('r2') is True and qk.get('v2') == 'AIzaSyFROMWEB1234567890', str(qk)[:220])
-check('quickjs: ⑤ 빈 클립보드 → v291ClipEmpty 안내 · 키 형식 아닌 글자 → v291ClipNotKey 안내',
-      'v291ClipEmpty' in qk.get('t3', [])
-      and 'v291ClipNotKey' in qk.get('t4', []), str({k: qk.get(k) for k in ['r3','t3','r4','t4']}))
+check('quickjs: ⑤ v304: v291T 가 원문 키를 돌려줘도 원문 키가 아니라 dflt 안내문(빈 클립보드·키 형식 아님)을 토스트로 보여 준다',
+      'v291ClipEmpty' not in ''.join(qk.get('t3', [])) and '클립보드가 비어' in ''.join(qk.get('t3', []))
+      and 'v291ClipNotKey' not in ''.join(qk.get('t4', [])) and '키 형식' in ''.join(qk.get('t4', [])),
+      str({k: qk.get(k) for k in ['r3','t3','r4','t4']}))
 scroll_src = func_src(html, 'v291ScrollAiTop')
 btn_handler = cut("if($('aiSettingsBtn') && $('aiSettingsBox')){", '});\n  }', html)
 check('⑤ ⚙️ 설정/키 설정을 열면 맨 위로 — v291ScrollAiTop(스크롤 컨테이너 scrollTop=0) · aiSettingsBtn·aiShowSettings·aiConnectOpen 에서 호출',

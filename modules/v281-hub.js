@@ -116,8 +116,9 @@
       return v281InspectFromInput();
     };
     try{
-      if(typeof AND !== 'undefined' && AND && typeof AND.readClipboard === 'function'){
-        var t0 = AND.readClipboard(); if(t0 && String(t0).trim()) return use(t0);
+      var AND_REF = (typeof window !== 'undefined' && window.AndroidNative) ? window.AndroidNative : ((typeof AND !== 'undefined') ? AND : null);
+      if(AND_REF && typeof AND_REF.readClipboard === 'function'){
+        var t0 = AND_REF.readClipboard(); if(t0 && String(t0).trim()) return use(t0);
       }
     }catch(eC){}
     try{

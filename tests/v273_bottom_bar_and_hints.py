@@ -67,14 +67,14 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303 · versionName 1.0.103', vc is not None and int(vc.group(1)) == 303 and vn is not None and vn.group(1) == '1.0.103')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.103 · 정확히 9군데 · 1.0.72 잔존 0',
-      '<div class="footver">June bee Version 1.0.103</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.103<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.103'[^}]*es:'June bee Version 1\.0\.103'\}", html) is not None
-      and html.count('1.0.103') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.103')))
-check('버전 폴백 1.0.103 · V265_VERSION 1.0.103 / versionCode 303',
-      "ver = '1.0.' + '103'" in html and "var V265_VERSION = '1.0.' + '103', V265_VERSION_CODE = 303;" in html)
+check('gradle versionCode 304 · versionName 1.0.104', vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.104 · 정확히 9군데 · 1.0.72 잔존 0',
+      '<div class="footver">June bee Version 1.0.104</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.104<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.104'[^}]*es:'June bee Version 1\.0\.104'\}", html) is not None
+      and html.count('1.0.104') == 9 and html.count('1.0.72') == 0, str(html.count('1.0.104')))
+check('버전 폴백 1.0.104 · V265_VERSION 1.0.104 / versionCode 304',
+      "ver = '1.0.' + '104'" in html and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html)
 cards = re.findall(r'✨ June bee v273 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 줄/카메라/바로가기/최대 3개/꾹 누르면 메뉴가 있어요/밝은 모드',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -82,7 +82,7 @@ check('v273 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 한 �
 check('v275 공지가 각 언어 맨 위 (그 아래 v274·v273·v272·v271) · 7개 국어 모두',
       html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7 and html.count('✨ June bee v271 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ') < html.find('✨ June bee v271 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 " % lg) in html for lg in LANGS))
 check('v272 보존 — 설명서 좌우 스와이프 차단(v178SwipeBlocked · v271TrManual·v271AsstManual) · .v271Close 38px 고대비',
       'v272TrM' in html and 'v272AsM' in html and '.v271Close{' in html and "html[data-theme=\"dark\"] .v271Close{background:#FF7B32" in html)
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -269,15 +269,14 @@ check('v273OpenPrep — 비서가 잠겨 안 열리면 false (prep 안 건드림
 print('\n[⑤ 설정 맨 위 퀵 메뉴 · 팁 · 밝은/다크 모드 (기본 밝은 모드)]')
 setm = cut('<div class="promodal" id="setModal" hidden>', '<!-- v119: 🔗 무료 AI 연결', html)
 quick = cut('<div id="v273SetQuick"', '<div id="v273ThemeBox"', setm)
-check('설정 맨 위 — #v273SetQuick(🚕 택시 · 🗺️ 지도 · 🌙 다크) 가 제목·리드 바로 아래 · 플로팅 아이콘 설정보다 앞',
+check('v304 설정 맨 위 — #v273SetQuick 은 숨긴 호환 버튼만 · 🌙 다크 중복 버튼(#v258SetTheme)과 #v273SetTip 줄 제거 · 1. 화면 모드(#v273ThemeBox)가 맨 위',
       'id="v273SetQuick"' in setm and 'id="setLead"' in setm
-      and setm.find('id="setLead"') < setm.find('id="v273SetQuick"') < setm.find('id="floatingBubbleBtn"')
-      and 'id="v273SetTaxi">🚕 택시</button>' in quick and 'id="v258SetMap">🗺️ 지도</button>' in quick and 'id="v258SetTheme">🌙 다크</button>' in quick
-      and quick.find('id="v273SetTaxi"') < quick.find('id="v258SetMap"') < quick.find('id="v258SetTheme"'))
-check('바로 아래 팁 한 줄 — #v273SetTip 「⚙️ 꾹 누르면 메뉴가 있어요」 (7개 국어)',
-      '<p id="v273SetTip">⚙️ 꾹 누르면 메뉴가 있어요</p>' in setm
-      and setm.find('id="v273SetQuick"') < setm.find('id="v273SetTip"') < setm.find('id="v273ThemeBox"')
-      and "v273SetTip:{ko:'⚙️ 꾹 누르면 메뉴가 있어요'" in html)
+      and setm.find('id="setLead"') < setm.find('id="v273SetQuick"') < setm.find('id="v273ThemeBox"') < setm.find('id="floatingBubbleBtn"')
+      and 'id="v273SetTaxi">🚕 택시</button>' in quick and 'id="v258SetMap">🗺️ 지도</button>' in quick
+      and quick.find('id="v273SetTaxi"') < quick.find('id="v258SetMap"')
+      and 'id="v258SetTheme">🌙 다크</button>' not in setm
+      and 'id="v273SetTip"' not in setm and '<p id="v273SetTip">' not in setm
+      and 'id="v273ThemeLab">1. 화면 모드</span>' in setm)
 check('다크 모드 / 밝은 모드 전환 — #v273ThemeBox 안 ☀️ 밝은 모드 · 🌙 다크 모드 두 버튼(명확히 보이게) · 기본 밝은 모드(.on)',
       all(x in setm for x in ['id="v273ThemeBox"', 'id="v273ThemeLight"', 'id="v273ThemeDark"'])
       and '<button type="button" class="v273thm on" id="v273ThemeLight" data-v273-theme="light" aria-pressed="true">☀️ 밝은 모드</button>' in setm

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v297 검사 — June bee v297 (1.0.103) 🧹 설정 정리 · 🎧 핸즈프리 일반|주머니 알약 · 🤖 AI 대화 첫 화면 왼쪽 고정
+"""v297 검사 — June bee v297 (1.0.104) 🧹 설정 정리 · 🎧 핸즈프리 일반|주머니 알약 · 🤖 AI 대화 첫 화면 왼쪽 고정
 
   원준성 님 요청 5건 (2026-12-21):
    ① AI 대화(#swipeHintLeft · › 대화) 첫 화면 왼쪽 고정
@@ -12,7 +12,7 @@
    ④ 설정(#setModal) — 🚕 택시(#v273SetTaxi) · 🗺️ 지도(#v258SetMap) 제거 (바깥 ⚙️ 꾹 누르기 부채꼴 · 하단 🗺️ 고정 버튼은 유지)
    ⑤ 🎧 핸즈프리 모드 버튼(#v221EarBtn) 안에 📱 일반 | 👖 주머니 모드 통합
       · 기본값 일반 · 두 모드가 버튼만 보고 보이고 원터치 전환 · ⚙️ 핸즈프리 설정과 양방향 동기화 · 7개 국어 · 이벤트 분리
-  + 버전 297 / 1.0.103 · v297 공지 7개 국어 맨 위 · esprima · assets SHA-256
+  + 버전 297 / 1.0.104 · v297 공지 7개 국어 맨 위 · esprima · assets SHA-256
 
   python3 tests/v297_ui_cleanup_and_handsfree_pill.py
 """
@@ -89,18 +89,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 297 / 1.0.103 · v297 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 297 / 1.0.104 · v297 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 303 · versionName 1.0.103',
-      vc is not None and int(vc.group(1)) == 303 and vn is not None and vn.group(1) == '1.0.103',
+check('gradle versionCode 304 · versionName 1.0.104',
+      vc is not None and int(vc.group(1)) == 304 and vn is not None and vn.group(1) == '1.0.104',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.103 정확히 9군데(푸터 2 + appVersion 7) · 1.0.96 잔존 0 · 폴백/상수 297',
-      html.count('1.0.103') == 9 and html.count('1.0.96') == 0
-      and "ver = '1.0.' + '103'" in html
-      and "var V265_VERSION = '1.0.' + '103', V265_VERSION_CODE = 303;" in html
-      and "June bee Version 1.0.103" in html, str(html.count('1.0.103')))
+check('1.0.104 정확히 9군데(푸터 2 + appVersion 7) · 1.0.96 잔존 0 · 폴백/상수 297',
+      html.count('1.0.104') == 9 and html.count('1.0.96') == 0
+      and "ver = '1.0.' + '104'" in html
+      and "var V265_VERSION = '1.0.' + '104', V265_VERSION_CODE = 304;" in html
+      and "June bee Version 1.0.104" in html, str(html.count('1.0.104')))
 cards = re.findall(r'✨ June bee v297 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['AI 대화', '설정', '홈 화면 위젯', '핸즈프리', '주머니']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -108,8 +108,8 @@ check('v297 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v297 카드가 각 언어 noticeBody 맨 위 (그 아래 v296·v295·v294·v293 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v303 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v304 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ')
       < html.find('✨ June bee v294 ') < html.find('✨ June bee v293 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
@@ -311,14 +311,14 @@ check('③ 4칸 배치 CSS — .v234setgrid 2열(2×2) · 숨긴 #v234SetWidget 
       and '.v234setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}' in html)
 
 # ======================================================================
-print('\n[④ 설정 정리 — 🚕 택시 · 🗺️ 지도 제거 (바깥 퀵 메뉴 · 하단 바로가기 바는 유지)]')
+print('\n[④ 설정 정리 — 🌙 다크 중복 버튼 · 꾹 누르기 안내 제거 (바깥 퀵 메뉴 · 하단 바로가기 바는 유지)]')
 # ======================================================================
 quick = cut('<div id="v273SetQuick"', '<div id="v273ThemeBox"', setm)
-check('④ #v273SetQuick 안 — 🚕 택시(#v273SetTaxi) · 🗺️ 지도(#v258SetMap) hidden · 🌙 다크(#v258SetTheme)는 그대로 보임',
+check('v304 ④ #v273SetQuick 안 — 🚕 택시(#v273SetTaxi) · 🗺️ 지도(#v258SetMap) hidden 호환 유지 · 🌙 다크(#v258SetTheme) 버튼과 #v273SetTip 줄 제거',
       re.search(r'<button type="button" class="v273sqbtn" hidden id="v273SetTaxi">🚕 택시</button>', quick) is not None
       and re.search(r'<button type="button" class="v273sqbtn" hidden id="v258SetMap">🗺️ 지도</button>', quick) is not None
-      and re.search(r'<button type="button" class="v273sqbtn" id="v258SetTheme">🌙 다크</button>', quick) is not None
-      and quick.find('id="v273SetTaxi"') < quick.find('id="v258SetMap"') < quick.find('id="v258SetTheme"'))
+      and quick.find('id="v273SetTaxi"') < quick.find('id="v258SetMap"')
+      and 'id="v258SetTheme"' not in setm and 'id="v273SetTip"' not in setm)
 check('④ #v273SetQuick 1열로 정리 · 숨긴 두 버튼 display:none !important · 기존 배선(id 클릭 핸들러)은 호환 유지',
       '#v273SetQuick{grid-template-columns:repeat(1,minmax(0,1fr))}' in html
       and '#v273SetTaxi[hidden], #v258SetMap[hidden], .v273sqbtn[hidden]{display:none !important}' in html
@@ -332,22 +332,24 @@ check('④ 하단 바로가기 바 🗺️ 지도 고정 버튼(#v287MapBtn) · 
       and 'function v287ApplyLang' in html and "getElementById('v287MapBtn')" in html)
 
 # ======================================================================
-print('\n[⑤ 🎧 핸즈프리 모드 버튼 안 📱 일반 | 👖 주머니 모드 통합 — 기본 일반 · 원터치 · 양방향 동기화 · 7개 국어]')
+print('\n[⑤ 🎧 v304 핸즈프리 단일 버튼 + 상태등 토글 — 기본 일반(초록 불) · 원터치 주머니(주황 불) · 양방향 동기화 · 7개 국어]')
 # ======================================================================
 ebtn = cut('<button type="button" class="dlg v222ear" id="v221EarBtn"', '</button>', html)
-check('⑤ 알약 버튼(#v221EarBtn) 안에 #v297EarModes(role=group) · #v297EarModePhone(📱 일반 · on · aria-pressed=true · data-v297-mic=phone) · #v297EarModePocket(👖 주머니 · aria-pressed=false · data-v297-mic=pocket)',
-      'id="v297EarModes"' in ebtn and 'role="group"' in ebtn
-      and re.search(r'class="v297EarMode on" id="v297EarModePhone" role="button" tabindex="0" aria-pressed="true" data-v297-mic="phone">📱 일반<', ebtn) is not None
-      and re.search(r'class="v297EarMode" id="v297EarModePocket" role="button" tabindex="0" aria-pressed="false" data-v297-mic="pocket">👖 주머니<', ebtn) is not None
-      and all(x in ebtn for x in ['id="v256EarLab"', 'id="v256EarState"', 'id="v256EarLive"', 'class="v256EarSw"']))
-check('⑤ 기존 버튼 글씨/상태/듣는중/PRO 배지/ON·OFF 토글 그대로 — 새 모드 선택은 <span> 만(중첩 <button> 없음)',
-      ebtn.count('<button') == 1 and ebtn.startswith('<button type="button" class="dlg v222ear" id="v221EarBtn"')
+check('v304 ⑤ 핸즈프리 버튼(#v221EarBtn)은 다시 단일 버튼 — v297 알약(#v297EarModes) 제거 · 기존 글씨/상태/듣는중/토글 스위치 유지',
+      'id="v297EarModes"' not in ebtn and 'v297EarMode' not in ebtn
+      and ebtn.count('<button') == 1
+      and all(x in ebtn for x in ['id="v256EarLab"', 'id="v256EarState"', 'id="v256EarLive"', 'class="v256EarSw"'])
       and 'id="v221EarBtn" aria-pressed="false"><span class="v256EarIn"><span class="v256EarLab" id="v256EarLab">🎧 핸즈프리 모드</span>' in html)
-check('⑤ CSS — 알약 버튼 flex-wrap 두 줄 · .v297EarModes flex:1 0 100%/order:9 둘째 줄 · .v297EarMode 선택 색(.on)',
-      '.v222mgmtrow #v221EarBtn{flex-wrap:wrap !important;' in html
-      and '.v297EarModes{flex:1 0 100%;order:9;display:inline-flex;' in html
-      and '.v297EarMode{' in html and '.v297EarMode.on{background:linear-gradient(135deg,#ffe7a3,#f4c95d);' in html
-      and '.v222mgmtrow #v221EarBtn.on .v297EarMode.on{background:#fff;color:#374151}' in html)
+mbtn = cut('<button type="button" class="v304EarMode" id="v304EarModeBtn"', '</button>', html)
+check('v304 ⑤ 버튼 옆 상태등 모드 토글(#v304EarModeBtn) — <i class="v304EarLight"> + 라벨 #v304EarModeLab 📱 일반 · aria-pressed=false · data-v304-mic=phone · 중첩 버튼 없음',
+      mbtn.startswith('<button type="button" class="v304EarMode" id="v304EarModeBtn" aria-pressed="false" data-v304-mic="phone"')
+      and '<i class="v304EarLight" id="v304EarLight" aria-hidden="true"></i>' in mbtn
+      and '<span class="v304EarModeLab" id="v304EarModeLab">📱 일반</span>' in mbtn
+      and mbtn.count('<button') == 1)
+check('v304 ⑤ CSS — 일반 = 초록 불(#22c55e) · 주머니(.pocket) = 주황 불(#f59e0b) 로 바뀌는 상태등',
+      '.v304EarLight{' in html and 'background:#22c55e' in html
+      and '#v304EarModeBtn.pocket .v304EarLight{' in html and 'background:#f59e0b' in html
+      and '#v304EarModeBtn.pocket{' in html)
 i18n = mod('jb215-i18n.js')
 
 
@@ -366,21 +368,21 @@ check('⑤ 7개 국어 라벨 — v297EarModePhone(📱 일반) · v297EarModePo
       and all(rows['v297EarModePhone'][l] != rows['v297EarModePocket'][l] for l in LANGS),
       '; '.join('%s:%s' % (k, len(rows[k])) for k in rows))
 pm = func_src(html, 'v256PaintMicMode')
-check('⑤ 양방향 동기화 — v256PaintMicMode 끝에서 v297PaintEarMode() 호출(⚙️ 설정 카드 → 알약) · v297SetEarMode → v256SetMicMode(알약 → ⚙️ 설정 카드)',
+check('⑤ 양방향 동기화 — v256PaintMicMode 끝에서 v297PaintEarMode() 호출(⚙️ 설정 카드 → 상태등 버튼) · v297SetEarMode → v256SetMicMode(상태등 버튼 → ⚙️ 설정 카드)',
       "if(typeof v297PaintEarMode === 'function') v297PaintEarMode();" in pm
       and 'function v297SetEarMode(mode){' in html
       and 'if(typeof v256SetMicMode === \'function\') v256SetMicMode(want);' in html)
-wire = cut('(function v297EarModeWire(){', '})();', html)
+wire = cut('(function v304EarModeWire(){', '})();', html)
 assert wire.strip()
-check('⑤ 이벤트 분리 — 모드 선택은 box(#v297EarModes) 에서 data-v297-mic 만 읽어 preventDefault+stopPropagation 후 모드 전환(버튼 ON/OFF 토글 v221EarToggle 에 안 닿음) · Enter/Space 키 지원',
-      'box.addEventListener(\'click\'' in wire and 'box.addEventListener(\'keydown\'' in wire
-      and wire.count('ev.preventDefault') >= 2 and wire.count('ev.stopPropagation') >= 2
-      and "getAttribute('data-v297-mic')" in func_src(html, 'v297EarModeFromEvent')
+check('⑤ 토글 배선 — #v304EarModeBtn 클릭 → 지금 모드의 반대로 v297SetEarMode(phone↔pocket) · preventDefault+stopPropagation · v221EarToggle 에 안 닿음',
+      "v215El('v304EarModeBtn')" in wire and "btn.addEventListener('click'" in wire
+      and wire.count('ev.preventDefault') >= 1 and wire.count('ev.stopPropagation') >= 1
+      and "v297SetEarMode(cur === 'pocket' ? 'phone' : 'pocket');" in wire
       and 'v221EarToggle' not in wire
       and "on('v221EarBtn', 'click', v221EarToggle);" in html)
 
 H_PILL = r'''
-var __store = {}, __native = [], __toasts = [], __perm = 0, __uiLang = 'ko', __touched = [];
+var __store = {}, __native = [], __toasts = [], __perm = 0, __uiLang = 'ko';
 var localStorage = { getItem:function(k){ return Object.prototype.hasOwnProperty.call(__store,k) ? __store[k] : null; },
   setItem:function(k,v){ __store[k] = String(v); }, removeItem:function(k){ delete __store[k]; } };
 var AND = { setEarphoneBtMic:function(on){ __native.push(!!on); return true; } };
@@ -392,13 +394,12 @@ function __mkEl(id){
   var e = { id:id, textContent:'', title:'', className:'', hidden:false,
     classList:{ add:function(c){ cls[c]=1; }, remove:function(c){ delete cls[c]; }, contains:function(c){ return !!cls[c]; } },
     setAttribute:function(k,v){ attrs[k]=String(v); }, getAttribute:function(k){ return Object.prototype.hasOwnProperty.call(attrs,k) ? attrs[k] : null; },
-    addEventListener:function(ev,fn){ (ls[ev] || (ls[ev]=[])).push(fn); }, __ls:ls, __attrs:attrs,
-    parentNode:null };
+    addEventListener:function(ev,fn){ (ls[ev] || (ls[ev]=[])).push(fn); }, __ls:ls, __attrs:attrs };
   __els[id] = e; return e;
 }
 var __els = {};
 ['v256MicPhone','v256MicPocket','v256MicPhoneSub','v256MicPocketSub','v256MicPhoneLab','v256MicPocketLab',
- 'v297EarModePhone','v297EarModePocket','v297EarModes'].forEach(__mkEl);
+ 'v304EarModeBtn','v304EarModeLab'].forEach(__mkEl);
 function __sel(id){ return __els[id]; }
 function v215El(id){ return __els[id] || null; }
 function v215UiLang(){ return __uiLang; }
@@ -413,56 +414,44 @@ var v263MicOpen = '';
 ''' + func_src(html, 'v239BtMicOn') + func_src(html, 'v256MicMode') + func_src(html, 'v239SyncNativeBtMic') \
     + func_src(html, 'v263MicSetOpen') + func_src(html, 'v256PaintMicMode') + func_src(html, 'v239SetBtMic') \
     + func_src(html, 'v256SetMicMode') + func_src(html, 'v256OnMicPhone') + func_src(html, 'v256OnMicPocket') \
-    + func_src(html, 'v297PaintEarMode') + func_src(html, 'v297SetEarMode') + func_src(html, 'v297EarModeFromEvent') \
+    + func_src(html, 'v304EarModeNow') + func_src(html, 'v297PaintEarMode') + func_src(html, 'v297SetEarMode') \
     + wire + '})();' + r'''
-__sel('v297EarModePhone').setAttribute('data-v297-mic','phone');
-__sel('v297EarModePocket').setAttribute('data-v297-mic','pocket');
-__sel('v297EarModePhone').parentNode = __sel('v297EarModes');
-__sel('v297EarModePocket').parentNode = __sel('v297EarModes');
 function __snap(){
   return {
     store:Object.prototype.hasOwnProperty.call(__store,'jb239_ear_btmic_v1') ? __store['jb239_ear_btmic_v1'] : null,
     native:__native.slice(),
-    phoneOn:__sel('v297EarModePhone').classList.contains('on'), pocketOn:__sel('v297EarModePocket').classList.contains('on'),
-    phonePressed:__sel('v297EarModePhone').getAttribute('aria-pressed'), pocketPressed:__sel('v297EarModePocket').getAttribute('aria-pressed'),
-    phoneLab:__sel('v297EarModePhone').textContent, pocketLab:__sel('v297EarModePocket').textContent,
+    pocketCls:__sel('v304EarModeBtn').classList.contains('pocket'),
+    pressed:__sel('v304EarModeBtn').getAttribute('aria-pressed'),
+    lab:__sel('v304EarModeLab').textContent,
+    mic:__sel('v304EarModeBtn').getAttribute('data-v304-mic'),
     inPhoneOn:__sel('v256MicPhone').classList.contains('on'), inPocketOn:__sel('v256MicPocket').classList.contains('on'),
     inPhoneChk:__sel('v256MicPhone').getAttribute('aria-checked'), inPocketChk:__sel('v256MicPocket').getAttribute('aria-checked')
   };
+}
+function __click(){
+  var ev = { pd:0, sp:0, preventDefault:function(){ this.pd++; }, stopPropagation:function(){ this.sp++; } };
+  __sel('v304EarModeBtn').__ls.click[0](ev); return ev;
 }
 var out = {};
 /* A. 기본값 = 일반 모드 (저장값 없음) */
 out.A_mode = v256MicMode();
 v256PaintMicMode(); out.A = __snap();
-/* B. ⚙️ 설정 카드에서 주머니 선택 (안쪽 → 알약 동기화) */
+/* B. ⚙️ 설정 카드에서 주머니 선택 (안쪽 → 상태등 버튼 동기화) */
 v256OnMicPocket(); out.B = __snap(); out.B_toast = __toasts[__toasts.length - 1]; out.B_perm = __perm;
-/* C. 알약에서 일반 탭 (바깥 → ⚙️ 설정 카드 동기화) */
-v297SetEarMode('phone'); out.C = __snap(); out.C_toast = __toasts[__toasts.length - 1];
-/* D. 알약에서 주머니 탭 */
-v297SetEarMode('pocket'); out.D = __snap();
+/* C. 버튼 한 번 탭 → 일반으로 전환 (바깥 → ⚙️ 설정 카드 동기화) */
+var evC = __click(); out.C = __snap(); out.C_ev = evC;
+/* D. 다시 탭 → 주머니로 */
+__click(); out.D = __snap();
 /* E. 이미 주머니인데 주머니를 한 번 더 → 같은 값 유지(토스트 추가 없음) */
 var tlen0 = __toasts.length; v297SetEarMode('pocket'); out.E_same = __snap(); out.E_toastAdded = __toasts.length - tlen0;
-/* F. click 이벤트 분리 — box click 핸들러에 data-v297-mic=phone span 이벤트를 넣으면 preventDefault+stopPropagation + phone 전환 */
-var box = __sel('v297EarModes');
-var spanPhone = __sel('v297EarModePhone'); spanPhone.parentNode = box;
-var ev = { target:spanPhone, pd:0, sp:0, preventDefault:function(){ this.pd++; }, stopPropagation:function(){ this.sp++; } };
-box.__ls.click[0](ev);
-out.F = __snap(); out.F_pd = ev.pd; out.F_sp = ev.sp;
-/* G. keydown Enter — 주머니 span 으로 전환 · 다른 키는 무시 */
-var spanPocket = __sel('v297EarModePocket'); spanPocket.parentNode = box;
-var ek = { target:spanPocket, key:'Enter', pd:0, sp:0, preventDefault:function(){ this.pd++; }, stopPropagation:function(){ this.sp++; } };
-box.__ls.keydown[0](ek);
-out.G = __snap(); out.G_pd = ek.pd; out.G_sp = ek.sp;
-var ek2 = { target:spanPhone, key:'a', pd:0, sp:0, preventDefault:function(){ this.pd++; }, stopPropagation:function(){ this.sp++; } };
-box.__ls.keydown[0](ek2);
-out.G2_pd = ek2.pd; out.G2_sp = ek2.sp; out.G2_mode = v256MicMode();
 /* H. 잘못된 인자 → 일반 */
-v297SetEarMode('xxx'); out.H_mode = v256MicMode();
-/* I. 7개 국어 라벨 — 비한국어 한글 0건 · 일반/주머니 라벨 서로 다름 */
+v297SetEarMode('xxx'); out.H_mode = v256MicMode(); out.H = __snap();
+/* I. 7개 국어 라벨 — 일반/주머니 라벨이 화면 언어를 따라감 */
 out.I = {};
 ['ko','en','ja','zh','th','vi','es'].forEach(function(l){
-  __uiLang = l; v297PaintEarMode();
-  out.I[l] = [__sel('v297EarModePhone').textContent, __sel('v297EarModePocket').textContent, __sel('v297EarModes').getAttribute('aria-label')];
+  __uiLang = l; v297SetEarMode('phone'); var a = __sel('v304EarModeLab').textContent;
+  v297SetEarMode('pocket'); var b = __sel('v304EarModeLab').textContent;
+  out.I[l] = [a, b, __sel('v304EarModeBtn').getAttribute('aria-label')];
 });
 JSON.stringify(out);
 '''
@@ -472,40 +461,32 @@ try:
 except Exception as exc:  # noqa: BLE001
     print('  quickjs(pill) 오류:', str(exc)[:400])
     qp = {}
-check('quickjs: A 기본값 일반 모드 — 저장값 없음 · 알약 📱 일반 .on/aria-pressed=true · 👖 주머니 off · ⚙️ 설정 카드 📱 일반 on/aria-checked=true',
-      qp.get('A_mode') == 'phone' and qp.get('A', {}).get('phoneOn') is True and qp.get('A', {}).get('pocketOn') is False
-      and qp.get('A', {}).get('phonePressed') == 'true' and qp.get('A', {}).get('pocketPressed') == 'false'
-      and qp.get('A', {}).get('phoneLab') == '📱 일반' and qp.get('A', {}).get('pocketLab') == '👖 주머니'
+check('quickjs: A 기본값 일반 — 저장값 없음 · 상태등 버튼 .pocket 없음 · aria-pressed=false · 라벨 📱 일반 · data-v304-mic=phone · ⚙️ 설정 카드 일반 on',
+      qp.get('A_mode') == 'phone' and qp.get('A', {}).get('pocketCls') is False and qp.get('A', {}).get('pressed') == 'false'
+      and qp.get('A', {}).get('lab') == '📱 일반' and qp.get('A', {}).get('mic') == 'phone'
       and qp.get('A', {}).get('inPhoneOn') is True and qp.get('A', {}).get('inPocketOn') is False
       and qp.get('A', {}).get('inPhoneChk') == 'true' and qp.get('A', {}).get('inPocketChk') == 'false',
       str(qp.get('A')))
-check('quickjs: B 안쪽 ⚙️ 설정에서 주머니 선택 → 알약 👖 주머니 .on · 📱 일반 off · 저장값 "1" · native setEarphoneBtMic(true) · 안쪽 카드 동기화 · 권한 흐름 호출',
+check('quickjs: B ⚙️ 설정에서 주머니 선택 → 상태등 버튼 .pocket · aria-pressed=true · 라벨 👖 주머니 · 저장값 "1" · native setEarphoneBtMic(true) · 권한 흐름 호출',
       qp.get('B', {}).get('store') == '1' and qp.get('B', {}).get('native', [])[-1] is True
-      and qp.get('B', {}).get('pocketOn') is True and qp.get('B', {}).get('phoneOn') is False
-      and qp.get('B', {}).get('pocketPressed') == 'true' and qp.get('B', {}).get('phonePressed') == 'false'
+      and qp.get('B', {}).get('pocketCls') is True and qp.get('B', {}).get('pressed') == 'true'
+      and qp.get('B', {}).get('lab') == '👖 주머니' and qp.get('B', {}).get('mic') == 'pocket'
       and qp.get('B', {}).get('inPocketOn') is True and qp.get('B', {}).get('inPhoneOn') is False
-      and qp.get('B', {}).get('inPocketChk') == 'true' and qp.get('B_perm') == 1,
-      str({k: qp.get('B', {}).get(k) for k in ['store', 'phoneOn', 'pocketOn', 'inPhoneOn', 'inPocketOn']}))
-check('quickjs: C 알약에서 📱 일반 탭 → ⚙️ 설정 카드도 📱 일반 on/aria-checked=true · 저장값 "0" · native false (양방향)',
-      qp.get('C', {}).get('store') == '0' and qp.get('C', {}).get('native', [])[-1] is False
-      and qp.get('C', {}).get('phoneOn') is True and qp.get('C', {}).get('pocketOn') is False
-      and qp.get('C', {}).get('inPhoneOn') is True and qp.get('C', {}).get('inPocketOn') is False
-      and qp.get('C', {}).get('inPhoneChk') == 'true',
-      str({k: qp.get('C', {}).get(k) for k in ['store', 'phoneOn', 'pocketOn', 'inPhoneOn', 'inPocketOn']}))
-check('quickjs: D 알약에서 👖 주머니 탭 → 주머니 전환 · E 이미 주머니면 다시 눌러도 토스트·저장 추가 없음',
-      qp.get('D', {}).get('store') == '1' and qp.get('D', {}).get('pocketOn') is True and qp.get('D', {}).get('inPocketOn') is True
-      and qp.get('E_same', {}).get('store') == '1' and qp.get('E_toastAdded') == 0,
-      str({k: qp.get('D', {}).get(k) for k in ['store', 'pocketOn', 'inPocketOn']}) + ' toast+' + str(qp.get('E_toastAdded')))
-check('quickjs: F 클릭 이벤트 분리 — 👖 주머니 상태에서 모드 span(📱 일반) 클릭 → preventDefault+stopPropagation 호출 · 📱 일반으로 전환',
-      qp.get('F_pd', 0) == 1 and qp.get('F_sp', 0) == 1 and qp.get('F', {}).get('phoneOn') is True and qp.get('F', {}).get('store') == '0',
-      'pd=' + str(qp.get('F_pd')) + ' sp=' + str(qp.get('F_sp')) + ' mode=' + str(qp.get('F', {}).get('store')))
-check('quickjs: G 키보드 Enter/Space 로 모드 전환(주머니) · preventDefault+stopPropagation · 일반 키(a)는 무시 · H 잘못된 인자 → 일반',
-      qp.get('G_pd', 0) == 1 and qp.get('G_sp', 0) == 1 and qp.get('G', {}).get('pocketOn') is True
-      and qp.get('G2_pd', 1) == 0 and qp.get('G2_sp', 1) == 0 and qp.get('G2_mode') == 'pocket'
-      and qp.get('H_mode') == 'phone',
-      str(qp.get('G', {}).get('store')) + ' G2_pd=' + str(qp.get('G2_pd')))
+      and qp.get('B_perm') == 1,
+      str({k: qp.get('B', {}).get(k) for k in ['store', 'pocketCls', 'lab', 'inPocketOn']}))
+check('quickjs: C 버튼 한 번 탭 → 일반 복귀(preventDefault+stopPropagation) · ⚙️ 설정 카드도 일반 · 저장값 "0" · native false · D 다시 탭 → 주머니',
+      qp.get('C_ev', {}).get('pd') == 1 and qp.get('C_ev', {}).get('sp') == 1
+      and qp.get('C', {}).get('store') == '0' and qp.get('C', {}).get('pocketCls') is False
+      and qp.get('C', {}).get('pressed') == 'false' and qp.get('C', {}).get('lab') == '📱 일반'
+      and qp.get('C', {}).get('inPhoneOn') is True and qp.get('C', {}).get('inPhoneChk') == 'true'
+      and qp.get('D', {}).get('store') == '1' and qp.get('D', {}).get('pocketCls') is True and qp.get('D', {}).get('pressed') == 'true',
+      str(qp.get('C'))[:200])
+check('quickjs: E 이미 주머니면 다시 눌러도 토스트·저장 추가 없음 · H 잘못된 인자 → 일반 · H 라벨 📱 일반',
+      qp.get('E_same', {}).get('store') == '1' and qp.get('E_toastAdded') == 0
+      and qp.get('H_mode') == 'phone' and qp.get('H', {}).get('lab') == '📱 일반',
+      'toast+' + str(qp.get('E_toastAdded')) + ' mode=' + str(qp.get('H_mode')))
 il = qp.get('I', {})
-check('quickjs: I 7개 국어 — 알약 라벨이 화면 언어를 따라감 · 비한국어 6개 국어 한글 0건 · ko 일반/주머니 · 두 라벨 서로 다름',
+check('quickjs: I 7개 국어 — 상태등 라벨이 화면 언어를 따라감 · 비한국어 6개 국어 한글 0건 · ko 일반/주머니 · 두 라벨 서로 다름',
       all(isinstance(il.get(l), list) and len(il[l]) == 3 and all(il[l]) for l in LANGS)
       and not any(HANGUL.search(' '.join(il[l])) for l in LANGS[1:])
       and '일반' in il['ko'][0] and '주머니' in il['ko'][1]
