@@ -47,6 +47,12 @@ import kotlin.math.sqrt
  *     AudioRecord 읽기 + WARMUP_MS 방 소음 측정 + 프리롤(최대 400ms) 저장만 하다가, 실제 말소리가 감지되는
  *     순간(openStreamsNow)에 비로소 단일/듀얼 스트림을 연다. 말 없이 기다리거나 cancel()/maxMs 로 끝나면
  *     연결 0건 = 과금 0원. 연결 뒤에는 기존 v232~v254 이어폰 인식·프리롤·게이트·SCO 폴백·워치독 그대로.
+ *   · v309: ⚡ 인식 속도·첫 음절 복원 (준·원준성 실기기 제보: v284 뒤 짧은 단어 첫 음절 손실·체감 속도 저하)
+ *     - 수동 모드(누르고 말하기, manual=true): 버튼을 직접 누른 턴이라 지연 연결을 건너뛰고 세션 시작 즉시(0초) WebSocket 연결
+ *       (v283 이전 동작 · 무음 대기 과금 위험 없음 · 워밍업 중에도 실제 PCM 그대로 전송)
+ *     - 자동 대화·켜놓기·핸즈프리: 지연 연결 유지 + WARMUP_MS 220→60ms · LAZY_PREROLL_FRAMES 20→50(1,000ms)
+ *       · 게이트 문턱 완화(NOISE_GATE_MARGIN_DB 12→6 · NORMAL_FLOOR_DB -38→-48 · 이어폰 기본 -42→-48)
+ *       · 연결 직후 CONNECT_FULL_PCM_MS(1,200ms) 동안 loudNow 가 떨어져도 0 PCM 으로 덮지 않고 실제 PCM 전송
  *   · v230: 🎧 이어폰 모드 문장 절단·오인식 수정
  *     - 게이트가 닫혀 있던 직전 300ms(15프레임)를 **프리롤 링버퍼**에 모아 두었다가 게이트가 열리는 순간 먼저 전송
  *     - 게이트가 닫혀 있어도 **무음(0) PCM** 을 흘려보내 Deepgram 오디오 클럭이 끊기지 않게
@@ -116,8 +122,8 @@ class DeepgramSpeech(private val context: Context) {
         const val DEFAULT_MAX_MS = 35_000L
         /** 말이 한 마디도 안 나올 때 이만큼에서 끝낸다 (켜놓기·자동모드가 35초를 기다리지 않게) */
         private const val NO_SPEECH_MAX_MS = 8_000L
-        /** 시작 직후 이만큼은 방 소음만 재는 워밍업 */
-        private const val WARMUP_MS = 220L
+        /** 시작 직후 이만큼은 방 소음만 재는 워밍업 — v309: 220 → 60ms (말 시작 즉시 연결·인식) */
+        private const val WARMUP_MS = 60L
         /** v135 규칙 그대로: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 */
         private const val BT_LINK_WAIT_MS = 600L
         /** v241→v242 🎧 이어폰 마이크(SCO) 무음 감시 — 벽시계로 이만큼 지나도 소리(db > SCO_HEARD_DB)가 한 번도 안 들어오면 폰 본체 마이크로 전환 */
@@ -154,13 +160,13 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
-        /** v256 🎙️ 이어폰 모드 기본(📱 폰 마이크) 값 — 원래 쓰던 값 그대로: 증폭 1.8배 · 문턱 -42dB · 말 끝 대기 1,300ms
+        /** v256 🎙️ 이어폰 모드 기본(📱 폰 마이크) 값 — 원래 쓰던 값 그대로: 증폭 1.8배 · 문턱 -48dB · 말 끝 대기 1,300ms
          *  (v237 테스트 슬라이더는 v256 에서 제거 — 폰 마이크 경로는 이 기본값을 그대로 쓴다) */
         private const val EAR_GAIN_DEFAULT = 1.8f
         private const val EAR_GAIN_MIN = 1.0f
         private const val EAR_GAIN_MAX = 3.5f
-        /** v237 🎛️ 소음 차단 문턱 — 절대 최소 음량 기본 -42dB · 범위 -56~-26dB (2dB 단위 슬라이더) */
-        private const val EAR_FLOOR_DB_DEFAULT = -42.0
+        /** v237 🎛️ 소음 차단 문턱 — 절대 최소 음량 기본 -48dB · 범위 -56~-26dB (2dB 단위 슬라이더) */
+        private const val EAR_FLOOR_DB_DEFAULT = -48.0
         private const val EAR_FLOOR_DB_MIN = -56.0
         private const val EAR_FLOOR_DB_MAX = -26.0
         /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,300ms · 범위 700~2,000ms */
@@ -169,7 +175,7 @@ class DeepgramSpeech(private val context: Context) {
         private const val EAR_ENDPOINT_MAX_MS = 2000
         /** v256 👖 주머니 모드(이어폰 마이크 SCO = btInput) 전용 고정값 — 준 실측(2026-12-20 03:41 · 자동 증폭 끄고 테스트):
          *  증폭 1.0x · 소음 차단 문턱 -26dB · 말 끝 대기 700ms (소음 차단 켜기 · SCO 자동 증폭 끄기는 고정)
-         *  폰 마이크(이어폰 모드 기본)는 위의 기존 값(1.8x · -42dB · 1,300ms) 그대로다 */
+         *  폰 마이크(이어폰 모드 기본)는 위의 기존 값(1.8x · -48dB · 1,300ms) 그대로다 · v309: -42→-48dB */
         private const val SCO_FIXED_GAIN = 1.0f
         private const val SCO_FIXED_FLOOR_DB = -26.0
         private const val SCO_FIXED_ENDPOINT_MS = 700
@@ -187,13 +193,14 @@ class DeepgramSpeech(private val context: Context) {
          *   부드러운 이어폰 음성이 잘려 무반응·부분 인식이 잦았다) */
         /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 — 다시 켠다 (이어폰에서는 사용 안 함) */
         private const val NOISE_GATE_ENABLED = true
-        /** v235 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 (v234 8dB → 12dB, 멀리서 나는 소리 컷) */
-        private const val NOISE_GATE_MARGIN_DB = 12.0
+        /** v235 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 (v234 8dB → 12dB)
+         *  v309: 12 → 6dB — 조용한 목소리·짧은 단어가 게이트에 막혀 연결이 안 열리던 문제 완화 */
+        private const val NOISE_GATE_MARGIN_DB = 6.0
         /** v235: 일반 모드 절대 최소 음량 — 이보다 조용한 프레임은 Deepgram 에 보내지 않는다.
          *  방이 조용하면 소음 바닥이 -50dB 로 고정돼 게이트 문턱이 -38dB 까지 내려가는데,
          *  TV·옆방·길거리처럼 멀리서 들리는 소리가 그 위로 올라와 다 받아 적히던 문제를 막는다.
          *  (핸드폰을 들고 20~30cm 에서 말하는 목소리는 보통 -30~-12dB 라 넉넉히 통과한다) */
-        private const val NORMAL_FLOOR_DB = -38.0
+        private const val NORMAL_FLOOR_DB = -48.0
         /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — 너무 빨리 번역으로 넘어가지 않게 넉넉히 (이어폰은 별도 1,300~2,500ms) */
         const val NORMAL_MIN_ENDPOINTING_MS = 1500L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
@@ -206,12 +213,21 @@ class DeepgramSpeech(private val context: Context) {
         private const val LOW_CONF_HALLUCINATION = 0.55
         /** v230: 게이트가 닫혀 있는 동안 모아 두는 프리롤 링버퍼 — 15프레임 × 20ms = 300ms */
         private const val PREROLL_FRAMES = 15
-        /** v284 ⚡ 지연 WebSocket 연결(Lazy Connect) 전에 쌓아 두는 프리롤 링버퍼 — 20프레임 × 20ms = 400ms (기존 300ms 이상 · 첫 음절 보존) */
-        private const val LAZY_PREROLL_FRAMES = 20
+        /** v284 ⚡ 지연 WebSocket 연결(Lazy Connect) 전에 쌓아 두는 프리롤 링버퍼 — v309: 20프레임(400ms) → 50프레임 × 20ms = 1,000ms
+         *  (말 시작 직전 1초를 통째로 보존해 첫 음절/단어 「재원확보」·「빛나는」 손실 방지) */
+        private const val LAZY_PREROLL_FRAMES = 50
         private const val LAZY_PREROLL_MS = LAZY_PREROLL_FRAMES * 20
         /** v284: 이어폰 모드에서 소프트 게이트를 끈 경우(!softGateOn)에도 연결을 여는 최소 로컬 음량 문턱 — 배경 소음 +4dB · 바닥 -54dB */
         private const val LAZY_EAR_MARGIN_DB = 4.0
         private const val LAZY_EAR_FLOOR_DB = -54.0
+        /** v309 ⚡ 연결 직후 이 시간(ms) 동안은 loudNow 가 잠깐 떨어져도 0 PCM 으로 덮지 않고 실제 PCM 그대로 전송
+         *  (WebSocket 핸드셰이크·첫 interim 사이 약 0.5초에 문장 중간이 0 PCM 으로 잘리던 문제 방지) */
+        private const val CONNECT_FULL_PCM_MS = 1_200L
+        /** v309: 일반/자동 모드 lazyTriggerDb 상한 — 주변 소음이 커져도 이보다 높게 올라가 말을 아예 못 여는 일을 막는다
+         *  (👖 주머니 SCO -26dB · 사용자가 직접 고른 이어폰 감도는 그대로 존중) */
+        private const val LAZY_TRIGGER_CEIL_DB = -44.0
+        /** v309: 이어폰 !softGateOn lazyTriggerDb 상한 */
+        private const val LAZY_EAR_CEIL_DB = -40.0
         /** v230: 프리롤 링버퍼가 담는 시간(ms) — v232 부터는 게이트를 쓰지 않아 참고용으로만 남긴다 */
         private const val PREROLL_MS = PREROLL_FRAMES * 20
         /** v230: 게이트가 열린 뒤 말이 잦아들어도 어미·자음이 잘리지 않게 더 열어 두는 행오버(ms) */
@@ -484,7 +500,9 @@ class DeepgramSpeech(private val context: Context) {
         val maxMs: Long,
         val earphone: Boolean = false,
         val noiseGate: Boolean = false,
-        val keepMode: Boolean = false
+        val keepMode: Boolean = false,
+        /** v309 ⚡ 수동(누르고 말하기) 턴 — 지연 연결을 건너뛰고 세션 시작 즉시 WebSocket 을 연다 */
+        val manual: Boolean = false
     ) {
         /** v221: AudioRecord 오디오 세션에 건 소음 억제·에코 제거 효과 (기기 미지원이면 null) */
         var ns: NoiseSuppressor? = null
@@ -529,7 +547,7 @@ class DeepgramSpeech(private val context: Context) {
     /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
     @Volatile private var earphoneBtMic = false
 
-    /* v237 🎛️ 이어폰 모드(📱 폰 마이크 기본) 값 — 기본은 기존 값(1.8x · -42dB · 1,300ms) 그대로.
+    /* v237 🎛️ 이어폰 모드(📱 폰 마이크 기본) 값 — 기본은 기존 값(1.8x · -48dB · 1,300ms) 그대로 · v309: -42→-48dB.
        v256: 테스트 슬라이더 제거 · 이어폰 마이크(SCO = 👖 주머니 모드)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
     @Volatile private var earGain = EAR_GAIN_DEFAULT
     @Volatile private var earGateOn = true
@@ -673,18 +691,21 @@ class DeepgramSpeech(private val context: Context) {
      * @param langTag  화면의 언어 태그 (ko-KR 등)
      * @param silenceMs 말이 끝난 뒤 조용해야 하는 시간 (서버 endpointing 으로도 넘긴다)
      * @param maxMs    최대 녹음 길이
+     * @param manual   v309 ⚡ 수동(누르고 말하기) 턴 — true 면 지연 연결을 건너뛰고 세션 시작 즉시(0초) WebSocket 연결
+     *                 (켜놓기·자동 대화·AI 튜터·이어폰(핸즈프리)은 false → v284 지연 연결 유지)
      */
     fun start(
         apiKey: String,
         langTag: String,
         callback: Callback,
         silenceMs: Int = DEFAULT_SILENCE_MS,
-        maxMs: Long = DEFAULT_MAX_MS
+        maxMs: Long = DEFAULT_MAX_MS,
+        manual: Boolean = false
     ) {
         cancel()
         val s = Session(apiKey.trim(), langTag, callback, silenceMs.toLong(), maxMs,
             earphone = earphoneMode, noiseGate = earphoneMode && earphoneNoise,
-            keepMode = keepListenOn && !earphoneMode)
+            keepMode = keepListenOn && !earphoneMode, manual = manual)
         session = s
         worker = Thread({
             runSession(s)
@@ -792,7 +813,7 @@ class DeepgramSpeech(private val context: Context) {
         //   핸드셰이크가 끝나기 전에 읽은 PCM 은 pending 에 잠깐 모아 두었다가 onOpen 에서 순서대로 흘려보낸다
         // v226: 이어폰 모드는 두 언어(sl·tl)를 각각 별도 스트림으로 연다 (language=multi 제거 — 한국어 미지원)
         val dgLangs: List<String> = if (s.earphone) earphoneStreamLangs(s.langTag) else listOf(langFor(s.langTag))
-        /* v256 🎚️ 이어폰 값 — 폰 마이크(이어폰 모드 기본)는 기존 값(1.8x · -42dB · 1,300ms) 그대로,
+        /* v256 🎚️ 이어폰 값 — 폰 마이크(이어폰 모드 기본)는 기존 값(1.8x · -48dB · 1,300ms) 그대로 · v309: -42→-48dB,
            이어폰 마이크(SCO = 👖 주머니 모드, btInput) 로 들을 때만 고정값(1.0x · -26dB · 700ms · 소음 차단 ON · 자동 증폭 끄기)을 쓴다
            · v241: SCO 입력은 작게 들어오므로 증폭은 최소 2.4배(SCO_GAIN_MIN)로 올린다 */
         val scoPocket = btInput
@@ -854,6 +875,19 @@ class DeepgramSpeech(private val context: Context) {
         }
         var streamsOpened = false      // v284: 말소리가 처음 감지돼 WebSocket 을 연 뒤 true
         var connectStarted = 0L        // v284: 핸드셰이크 타임아웃 기준 시각 — 지연 연결한 순간부터 잰다
+        var connectHoldUntilMs = 0L    // v309: 연결 직후 실제 PCM 유지 마감(ms) — 이 안에는 loudNow 가 떨어져도 0 PCM 으로 덮지 않는다
+        /* v309 ⚡ 수동 모드(누르고 말하기) — 사용자가 버튼을 직접 누른 턴이므로 v284 지연 연결을 건너뛰고
+           세션 시작 즉시(0초) WebSocket 을 연다 (v283 이전과 동일 · 무음 대기 과금 위험 없음 · 첫 음절·핸드셰이크 지연 0) */
+        if (s.manual) {
+            streamsOpened = true
+            connectStarted = System.currentTimeMillis()
+            connectHoldUntilMs = CONNECT_FULL_PCM_MS
+            val created = openStreamsNow()
+            if (created == 0) {
+                Log.w(TAG, "WebSocket 을 하나도 열지 못함 — ${s.firstFailMessage()}")
+            }
+            Log.i(TAG, "실시간 스트리밍 시작(수동 즉시 연결): lang=${dgLangs.joinToString("+")} endpointing=${endpointingMs}ms max=${s.maxMs}ms")
+        }
 
         var noiseDb = -62.0
         var noiseSeeded = false
@@ -1122,21 +1156,24 @@ class DeepgramSpeech(private val context: Context) {
                 val gateFloorDb = if (s.earphone) earFloorCfg
                                   else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
                 val loudNow = db > gateFloorDb
+                /* v309: lazyTriggerDb — 일반/자동은 max(noiseDb+6, -48) 에 상한 -44 · 이어폰 소프트 게이트는 설정 문턱(기본 -48 · SCO -26 존중)
+                   · !softGateOn 은 max(noiseDb+4, -54) 에 상한 -40 — 주변 소음이 커도 말을 아예 못 여는 일을 막는다 */
                 val lazyTriggerDb = when {
-                    forceRaw -> maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
-                    softGateOn -> gateFloorDb
-                    s.earphone -> maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB)
-                    else -> gateFloorDb
+                    forceRaw -> minOf(maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB), LAZY_TRIGGER_CEIL_DB)
+                    softGateOn -> if (s.earphone) gateFloorDb else minOf(gateFloorDb, LAZY_TRIGGER_CEIL_DB)
+                    s.earphone -> minOf(maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB), LAZY_EAR_CEIL_DB)
+                    else -> minOf(gateFloorDb, LAZY_TRIGGER_CEIL_DB)
                 }
                 if (!streamsOpened) {
                     if (!warmedUp || db <= lazyTriggerDb) {
-                        // 아직 말소리 없음 — WebSocket 을 열지 않고 최근 400ms 만 프리롤에 쌓아 둔다 (과금 0원)
+                        // 아직 말소리 없음 — WebSocket 을 열지 않고 최근 1,000ms(50프레임) 만 프리롤에 쌓아 둔다 (과금 0원)
                         while (preRoll.size >= LAZY_PREROLL_FRAMES) preRoll.removeFirst()
                         preRoll.addLast(bytes)
                     } else {
                         // 말소리 첫 감지 → 이 순간 WebSocket(단일 또는 듀얼 스트림)을 연다
                         streamsOpened = true
                         connectStarted = System.currentTimeMillis()
+                        connectHoldUntilMs = elapsedMs + CONNECT_FULL_PCM_MS
                         val created = openStreamsNow()
                         if (created == 0) {
                             Log.w(TAG, "WebSocket 을 하나도 열지 못함 — ${s.firstFailMessage()}")
@@ -1163,16 +1200,27 @@ class DeepgramSpeech(private val context: Context) {
                         for (st in streams) sendAudio(s, st, bytes)
                     } else if (!warmedUp) {
                         // v284: 워밍업(방 소음 측정) 중에는 WebSocket 을 열지 않는다 — 프리롤에만 모아 둔다
-                        while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()
-                        preRoll.addLast(bytes)
+                        // v309: 수동 즉시 연결 모드는 워밍업 60ms 프레임도 실제 PCM 그대로 보낸다 (v283 이전 동작 · 첫 음절 보존)
+                        if (s.manual) {
+                            while (preRoll.isNotEmpty()) {
+                                val chunk = preRoll.removeFirst()
+                                for (st in streams) sendAudio(s, st, chunk)
+                            }
+                            for (st in streams) sendAudio(s, st, bytes)
+                        } else {
+                            while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()
+                            preRoll.addLast(bytes)
+                        }
                     } else {
                         // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                         //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
                         /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 */
                         /* v237 이어폰 모드 — 소음 차단 문턱(earFloorCfg)을 절대 최소 음량 문턱으로 적용
-                           (폰 마이크 기본 -42dB · 👖 주머니 모드(SCO) 고정 -26dB · 300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
+                           (폰 마이크 기본 -48dB · 👖 주머니 모드(SCO) 고정 -26dB · 300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
                         if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
-                        val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
+                        /* v309: 연결 직후 CONNECT_FULL_PCM_MS(1,200ms) 동안은 loudNow 가 떨어져도 실제 PCM 그대로 전송
+                           — 핸드셰이크·첫 interim 수신 사이 0 PCM 무음으로 문장 중간이 잘리지 않게 */
+                        val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs || elapsedMs <= connectHoldUntilMs
                         if (gateOpen) {
                             while (preRoll.isNotEmpty()) {
                                 val chunk = preRoll.removeFirst()

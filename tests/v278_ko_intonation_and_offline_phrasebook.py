@@ -10,7 +10,7 @@
        웹 AudioContext PCM(v278WebPitchStart/Read) · 앱 PitchTail.kt(AudioRecord/Whisper/Deepgram → srPitch 이벤트)
   ② 오프라인(ML Kit) 번역 전 문장 자동 다듬기 — 얼마에여→얼마예요? · 화장실 어디→화장실이 어디예요? · 안맵게→안 맵게 해 주세요. …
   ③ 여행 필수 구어체 로컬 사전 — 한국어 152문장 × en/ja/zh/th/vi/es 즉시 매칭(0.01초) · 사전에 없으면 다듬기·? 보정 후 ML Kit/온라인
-  ④ 버전 278 / 1.0.108 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
+  ④ 버전 278 / 1.0.109 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
 
   python3 tests/v278_ko_intonation_and_offline_phrasebook.py
 """
@@ -75,22 +75,22 @@ def find_lt(html):
     return html.find('✨ June bee v278 업데이트')
 
 
-print('[① 버전 278 / 1.0.108 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.109 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 308 · versionName 1.0.108', vc is not None and int(vc.group(1)) == 308 and vn is not None and vn.group(1) == '1.0.108',
+check('gradle versionCode 309 · versionName 1.0.109', vc is not None and int(vc.group(1)) == 309 and vn is not None and vn.group(1) == '1.0.109',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.108 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.108') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '108'" in html and "var V265_VERSION = '1.0.' + '108', V265_VERSION_CODE = 308;" in html,
-      str(html.count('1.0.108')))
+check('1.0.109 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.109') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '109'" in html and "var V265_VERSION = '1.0.' + '109', V265_VERSION_CODE = 309;" in html,
+      str(html.count('1.0.109')))
 cards = re.findall(r'✨ June bee v278 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v278 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 억양/12%/?/얼마에여/안 맵게 해 주세요/152/6개 언어/0.01초',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['억양', '12%', '?', '얼마에여', '안 맵게 해 주세요', '152', '6개 언어', '0.01초']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v309 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v309 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')
       < html.find('✨ June bee v275 '))

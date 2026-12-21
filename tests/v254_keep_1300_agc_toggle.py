@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v254 검사 — June bee v254 (1.0.108)
+"""v254 검사 — June bee v254 (1.0.109)
 
 준 요청 (2026-12-20 03:40~04:24 KST)
   A) 🔒 켜놓기 대기시간 1,300ms 고정 + v248 테스트 슬라이더 제거 — "그냥 1.3초로 줄여봐줄래? 버튼 없애버리고"
@@ -138,20 +138,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 308', vc is not None and int(vc.group(1)) == 308, vc.group(1) if vc else '')
-check('gradle versionName 1.0.108', vn is not None and vn.group(1) == '1.0.108', vn.group(1) if vn else '')
-check('푸터 1.0.108', '<div class="footver">June bee Version 1.0.108</div>' in html)
-check('여행비서 버전 표기 1.0.108', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.108<', html) is not None)
-check('appVersion 7개 국어 = 1.0.108 · 1.0.108 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.108'[^}]*es:'June bee Version 1\.0\.108'\}", html) is not None
-      and html.count('1.0.108') == 9, str(html.count('1.0.108')))
+check('gradle versionCode 309', vc is not None and int(vc.group(1)) == 309, vc.group(1) if vc else '')
+check('gradle versionName 1.0.109', vn is not None and vn.group(1) == '1.0.109', vn.group(1) if vn else '')
+check('푸터 1.0.109', '<div class="footver">June bee Version 1.0.109</div>' in html)
+check('여행비서 버전 표기 1.0.109', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.109<', html) is not None)
+check('appVersion 7개 국어 = 1.0.109 · 1.0.109 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.109'[^}]*es:'June bee Version 1\.0\.109'\}", html) is not None
+      and html.count('1.0.109') == 9, str(html.count('1.0.109')))
 cards = re.findall(r'✨ June bee v254 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v254 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v254 공지가 각 언어 맨 위 (v252 카드보다 앞)',
       html.count('✨ June bee v254 ') == 7
       and html.find('✨ June bee v254 ') < html.find('✨ June bee v252 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v309 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v254 공지 한국어 — 1.3초 · 자동 증폭 · 끊기 · 한국어 → 한국어 · L/R 분리 · 블루투스',
       all(k in ko_card for k in ['1.3초', '자동 증폭', '끊기', '한국어 → 한국어', 'L/R 분리', '블루투스']), ko_card[:70])
@@ -217,14 +217,14 @@ check('runSession — 게이트 문턱은 이어폰이면 earFloorCfg · 게이�
       'val gateFloorDb = if (s.earphone) earFloorCfg' in rs
       and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in rs
       and 'var forceRaw = false' in rs and 'forceRaw = true' in rs)
-check('DeepgramSpeech v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · EAR_GAIN_DEFAULT 1.8f / EAR_FLOOR_DB_DEFAULT -42.0 / EAR_ENDPOINT_DEFAULT_MS 1300 그대로',
+check('DeepgramSpeech v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · EAR_GAIN_DEFAULT 1.8f / EAR_FLOOR_DB_DEFAULT -48.0 / EAR_ENDPOINT_DEFAULT_MS 1300 그대로',
       'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
-      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
       and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
-check('MainActivity — scoAgcOff 필드·setScoAgcOff JsBridge·ds.setScoAgcOff 없음 (v254 토글 제거) · 폰 마이크 기본값 earTuneGain 1.8 · earTuneFloorDb -42.0 · earTuneEndpointMs 1300 그대로',
+check('MainActivity — scoAgcOff 필드·setScoAgcOff JsBridge·ds.setScoAgcOff 없음 (v254 토글 제거) · 폰 마이크 기본값 earTuneGain 1.8 · earTuneFloorDb -48.0 · earTuneEndpointMs 1300 그대로',
       'scoAgcOff' not in MAIN_KT and 'setScoAgcOff' not in MAIN_KT
-      and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneFloorDb = -42.0' in MAIN_KT
+      and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneFloorDb = -48.0' in MAIN_KT
       and 'private var earTuneEndpointMs = 1300' in MAIN_KT)
 check('index.html — Native.setScoAgcOff 래퍼 · V254_LS_SCO_AGC_OFF · v254ScoAgc* 함수 없음 (v254 토글 제거)',
       'Native.setScoAgcOff' not in html and 'V254_LS_SCO_AGC_OFF' not in html and 'v254ScoAgc' not in html and 'jb254_sco_agc_off_v1' not in html)

@@ -124,13 +124,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 308', vc is not None and int(vc.group(1)) == 308, vc.group(1) if vc else '')
-check('gradle versionName 1.0.108', vn is not None and vn.group(1) == '1.0.108', vn.group(1) if vn else '')
-check('푸터 1.0.108', '<div class="footver">June bee Version 1.0.108</div>' in html)
-check('여행비서 버전 표기 1.0.108', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.108<', html) is not None)
-check('appVersion 7개 국어 = 1.0.108 · 1.0.108 정확히 9군데',
-      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.108[^}]*\}", html)) >= 1
-      and html.count('1.0.108') == 9)
+check('gradle versionCode 309', vc is not None and int(vc.group(1)) == 309, vc.group(1) if vc else '')
+check('gradle versionName 1.0.109', vn is not None and vn.group(1) == '1.0.109', vn.group(1) if vn else '')
+check('푸터 1.0.109', '<div class="footver">June bee Version 1.0.109</div>' in html)
+check('여행비서 버전 표기 1.0.109', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.109<', html) is not None)
+check('appVersion 7개 국어 = 1.0.109 · 1.0.109 정확히 9군데',
+      all(("appVersion:" in html) for _ in [0]) and len(re.findall(r"appVersion:\{[^}]*1\.0\.109[^}]*\}", html)) >= 1
+      and html.count('1.0.109') == 9)
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -252,10 +252,10 @@ check('DeepgramSpeech — earBtMicTestOn 기본 false · setEarphoneBtMicTest(on
       and 'fun setEarphoneBtMic(on: Boolean) {' in DG_KT
       and 'if (!(s.earphone && earBtMicTestOn)) return false' in DG_KT and 'val cur = am.communicationDevice' in DG_KT
       and DG_KT.split('private fun useBluetoothInput(s: Session): Boolean {')[1][:400].count('return false') >= 1)
-check('v256 SCO 고정값 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · 폰 마이크 기본값 EAR_GAIN_DEFAULT 1.8f / EAR_FLOOR_DB_DEFAULT -42.0 / EAR_ENDPOINT_DEFAULT_MS 1300 그대로',
+check('v256 SCO 고정값 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · 폰 마이크 기본값 EAR_GAIN_DEFAULT 1.8f / EAR_FLOOR_DB_DEFAULT -48.0 / EAR_ENDPOINT_DEFAULT_MS 1300 그대로',
       'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
-      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
       and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
 
 # ======================================================================

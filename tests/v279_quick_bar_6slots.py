@@ -11,7 +11,7 @@
     — 기존 3개(전체 메뉴 · 공항 혼잡도 · 출국준비서류) + 여행 중 자주 쓰는 택시 · 환율
   · 7개 국어 v269PickHint · v269Full 최대 5개 · v269Toggle 폴백 토스트 5개까지
   · CSS 6칸 균등(flex:1 1 0 · min-width:0 · #v269QuickRow display:contents) · 42px 원형 유지 + ≤330px 보정
-  · 버전 279 / 1.0.108 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
+  · 버전 279 / 1.0.109 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
 
   python3 tests/v279_quick_bar_6slots.py
 """
@@ -70,22 +70,22 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 279 / 1.0.108 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 279 / 1.0.109 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 308 · versionName 1.0.108',
-      vc is not None and int(vc.group(1)) == 308 and vn is not None and vn.group(1) == '1.0.108',
+check('gradle versionCode 309 · versionName 1.0.109',
+      vc is not None and int(vc.group(1)) == 309 and vn is not None and vn.group(1) == '1.0.109',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.108 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.108') == 9 and html.count('1.0.78') == 0
-      and "ver = '1.0.' + '108'" in html and "var V265_VERSION = '1.0.' + '108', V265_VERSION_CODE = 308;" in html,
-      str(html.count('1.0.108')))
+check('1.0.109 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.109') == 9 and html.count('1.0.78') == 0
+      and "ver = '1.0.' + '109'" in html and "var V265_VERSION = '1.0.' + '109', V265_VERSION_CODE = 309;" in html,
+      str(html.count('1.0.109')))
 cards = re.findall(r'✨ June bee v279 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v279 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 5개/6칸/택시/환율/카메라',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['5개', '6칸', '택시', '환율', '카메라']), str(len(cards)))
 check('v280 공지가 각 언어 맨 위 · 그 아래 v279·v278·v277 카드 그대로 7개 국어 · 순서 v280 < v279 < v278 < v277',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v308 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v309 " % lg) in html for lg in LANGS)
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트'))
