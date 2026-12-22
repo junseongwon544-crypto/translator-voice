@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.123', en:'June bee Version 1.0.123', ja:'June bee Version 1.0.123', zh:'June bee Version 1.0.123', th:'June bee Version 1.0.123', vi:'June bee Version 1.0.123', es:'June bee Version 1.0.123'},
+    appVersion:{ko:'June bee Version 1.0.124', en:'June bee Version 1.0.124', ja:'June bee Version 1.0.124', zh:'June bee Version 1.0.124', th:'June bee Version 1.0.124', vi:'June bee Version 1.0.124', es:'June bee Version 1.0.124'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 오픈 기념 Pro 30일 무료 체험 중', en:'🎁 Launch offer: 30-day free Pro trial', ja:'🎁 開設記念 Pro 30日無料体験中', zh:'🎁 开业纪念 Pro 30 天免费试用中', th:'🎁 ฉลองเปิดตัว ทดลอง Pro ฟรี 30 วัน', vi:'🎁 Khai trương · Dùng thử Pro miễn phí 30 ngày', es:'🎁 Lanzamiento: prueba Pro gratis de 30 días'},
@@ -1183,3 +1183,14 @@
     v307RainNow:{ko:'🌧️ 지금 비가 오고 있어요 — 우산 챙기세요', en:'🌧️ It is raining right now — grab an umbrella', ja:'🌧️ 今、雨が降っています — 傘を持って出かけましょう', zh:'🌧️ 正在下雨 — 记得带伞', th:'🌧️ ตอนนี้ฝนกำลังตกอยู่ — อย่าลืมพกร่ม', vi:'🌧️ Trời đang mưa — nhớ mang theo ô', es:'🌧️ Está lloviendo ahora — lleva paraguas'},
     v307SnowNow:{ko:'❄️ 지금 눈이 오고 있어요 — 따뜻하게 입으세요', en:'❄️ It is snowing right now — dress warmly', ja:'❄️ 今、雪が降っています — 暖かくして出かけましょう', zh:'❄️ 正在下雪 — 请注意保暖', th:'❄️ ตอนนี้หิมะกำลังตกอยู่ — ใส่เสื้อผ้าอบอุ่น', vi:'❄️ Trời đang có tuyết — mặc ấm nhé', es:'❄️ Está nevando ahora — abrígate bien'}};
   /* ==== /v304 ==== */
+  /* ==== v324 📶 블루투스 설정 버튼(#btSetBtn) 7개 국어 ==== */
+  (function(){
+    var ADD324 = {
+      v324BtTitle:{ko:'📶 블루투스 설정 · 눌러서 설정 열기', en:'📶 Bluetooth settings · tap to open', ja:'📶 Bluetooth設定 · タップして設定を開く', zh:'📶 蓝牙设置 · 点击打开设置', th:'📶 การตั้งค่าบลูทูธ · แตะเพื่อเปิดการตั้งค่า', vi:'📶 Cài đặt Bluetooth · nhấn để mở cài đặt', es:'📶 Ajustes de Bluetooth · toca para abrir los ajustes'},
+      v324BtToast:{ko:'🎧 블루투스 설정 · 이어폰을 연결해 주세요', en:'🎧 Bluetooth settings · connect your earbuds', ja:'🎧 Bluetooth設定 · イヤホンを接続してください', zh:'🎧 蓝牙设置 · 请连接耳机', th:'🎧 การตั้งค่าบลูทูธ · กรุณาเชื่อมต่อหูฟัง', vi:'🎧 Cài đặt Bluetooth · hãy kết nối tai nghe', es:'🎧 Ajustes de Bluetooth · conecta tus auriculares'},
+      v324BtToastOn:{ko:'🎧 블루투스 설정 · 이어폰을 연결하면 마이크와 소리가 이어폰으로 나가요', en:'🎧 Bluetooth settings · connect earbuds to send mic and sound to them', ja:'🎧 Bluetooth設定 · イヤホンを接続するとマイクと音がイヤホンから出ます', zh:'🎧 蓝牙设置 · 连接耳机后麦克风和声音会走耳机', th:'🎧 การตั้งค่าบลูทูธ · เมื่อเชื่อมต่อหูฟัง ไมค์และเสียงจะออกที่หูฟัง', vi:'🎧 Cài đặt Bluetooth · khi kết nối tai nghe, mic và âm thanh sẽ ra tai nghe', es:'🎧 Ajustes de Bluetooth · al conectar los auriculares, el micrófono y el sonido salen por ellos'},
+      v324BtWeb:{ko:'📶 블루투스 설정은 앱에서만 열 수 있어요', en:'📶 Bluetooth settings can only be opened in the app', ja:'📶 Bluetooth設定はアプリでのみ開けます', zh:'📶 蓝牙设置只能在应用内打开', th:'📶 เปิดการตั้งค่าบลูทูธได้เฉพาะในแอป', vi:'📶 Cài đặt Bluetooth chỉ mở được trong ứng dụng', es:'📶 Los ajustes de Bluetooth solo se pueden abrir en la app'}
+    };
+    for(var k in ADD324){ if(Object.prototype.hasOwnProperty.call(ADD324, k) && !V160_T[k]) V160_T[k] = ADD324[k]; }
+  })();
+  /* ==== /v324 ==== */

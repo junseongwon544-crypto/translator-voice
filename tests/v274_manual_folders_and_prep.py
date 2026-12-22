@@ -69,20 +69,20 @@ def i18n_row(key):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 323 · versionName 1.0.123', vc is not None and int(vc.group(1)) == 323 and vn is not None and vn.group(1) == '1.0.123')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.123 · 정확히 9군데 · 버전 폴백/상수 275',
-      '<div class="footver">June bee Version 1.0.123</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.123<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.123'[^}]*es:'June bee Version 1\.0\.123'\}", html) is not None
-      and html.count('1.0.123') == 9 and html.count('1.0.73') == 0
-      and "ver = '1.0.' + '123'" in html and "var V265_VERSION = '1.0.' + '123', V265_VERSION_CODE = 323;" in html, str(html.count('1.0.123')))
+check('gradle versionCode 324 · versionName 1.0.124', vc is not None and int(vc.group(1)) == 324 and vn is not None and vn.group(1) == '1.0.124')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.124 · 정확히 9군데 · 버전 폴백/상수 275',
+      '<div class="footver">June bee Version 1.0.124</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.124<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.124'[^}]*es:'June bee Version 1\.0\.124'\}", html) is not None
+      and html.count('1.0.124') == 9 and html.count('1.0.73') == 0
+      and "ver = '1.0.' + '124'" in html and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html, str(html.count('1.0.124')))
 cards = re.findall(r'✨ June bee v275 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v275 공지 7개 국어 맨 위 · 비한국어 한글 0건 · 한국어에 설명서/폴더/8단계/출국준비서류/큰 글씨',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['설명서', '폴더', '8단계', '출국준비서류', '큰 글씨'])
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v275 ') < html.find('✨ June bee v273 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v323 " % lg) in html for lg in LANGS), str(len(cards)))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 " % lg) in html for lg in LANGS), str(len(cards)))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
 for bi, b in enumerate(blocks_js):

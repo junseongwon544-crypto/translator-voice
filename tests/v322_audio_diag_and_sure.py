@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v322 검사 — June bee v322 (1.0.123 / versionCode 323) BT/오디오 진단 칩 + Sure 오역 교정
+"""v322 검사 — June bee v322 (1.0.124 / versionCode 324) BT/오디오 진단 칩 + Sure 오역 교정
 
-  ① 버전 322 / 1.0.123 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 322 / 1.0.124 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html Native.getAudioDiag 래퍼 (AndroidBridge.getAudioDiag → JSON · 옛 APK 면 '')
   ③ MainActivity.kt — getAudioDiag @JavascriptInterface (읽기 전용) · cueDiag · stereoDiag · pauseMs
   ④ modules/v318-stereo-tier.js — #v322Diag 1줄 진단 칩 (자동모드 활성 시 · 탭하면 복사) · 7개 국어 문구
@@ -82,22 +82,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 322 / 1.0.123 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 322 / 1.0.124 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 323 · versionName "1.0.123"',
-      re.search(r'versionCode\s*=\s*323\b', GRADLE_TXT) is not None and 'versionName = "1.0.123"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.123 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 322 · 폴백 1.0.123 · 1.0.121 잔존 0',
-      html.count('June bee Version 1.0.123') == 2
-      and "var V265_VERSION = '1.0.' + '123', V265_VERSION_CODE = 323;" in html
-      and "ver = '1.0.' + '123'" in html
+check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
+      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 322 · 폴백 1.0.124 · 1.0.121 잔존 0',
+      html.count('June bee Version 1.0.124') == 2
+      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
+      and "ver = '1.0.' + '124'" in html
       and '1.0.121' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.123 · 1.0.121 잔존 0',
-      V160.count('June bee Version 1.0.123') == 7 and '1.0.121' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.121 잔존 0',
+      V160.count('June bee Version 1.0.124') == 7 and '1.0.121' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 322',
-      'version: 323,' in V318 and 'version: 321,' not in V318 and 'version: 320,' not in V318)
+      'version: 324,' in V318 and 'version: 321,' not in V318 and 'version: 320,' not in V318)
 check('v322 공지 카드 7개 국어 noticeBody 맨 위 · v321 아래',
       NOTICES.count('✨ June bee v322 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v323 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v322 업데이트') < NOTICES.find('✨ June bee v321 업데이트'))
 cards = re.findall(r'✨ June bee v322 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v322 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -371,7 +371,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ version: window.v318.version, boot: boot, active: active, txt0: txt0, copied: copied, afterTap: afterTap, off: off });
 })()"""))
 check('quickjs: 부팅 시 #v322Diag 존재 · 자동모드 꺼짐이면 display none · AndroidNative.getAudioDiag → B.getAudioDiag JSON 그대로',
-      r['version'] == 323 and r['boot']['hasChip'] is True and r['boot']['disp0'] == 'none' and r['boot']['hasFn'] is True
+      r['version'] == 324 and r['boot']['hasChip'] is True and r['boot']['disp0'] == 'none' and r['boot']['hasFn'] is True
       and json.loads(r['boot']['raw'])['route'] == 'A2DP' and json.loads(r['boot']['raw'])['pauseMs'] == 3456, str(r['boot'])[:180])
 check('quickjs: 자동모드 켜면 #v322Diag 1줄 표시 — route=A2DP a2dp1 sco0 w0 ble0',
       r['active']['disp'] == 'block' and 'v323 route=A2DP a2dp1 sco0 w0 ble0 em- bm- noSco1' in r['txt0'], r['active']['txt'][:120])
