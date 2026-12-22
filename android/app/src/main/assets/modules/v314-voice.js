@@ -294,7 +294,8 @@
       if(s && String(s.textContent || '') !== d.fromName) s.textContent = d.fromName;
       if(t && String(t.textContent || '') !== d.toName) t.textContent = d.toName;
       var want = d.fromName + ' → ' + d.toName;
-      if(tag && !isTranslating() && String(tag.textContent || '') !== want) tag.textContent = want;
+      /* v315: "자동 감지 · …" 구분 표기(v315-stt.js)는 덮어쓰지 않는다 */
+      if(tag && !isTranslating() && String(tag.textContent || '') !== want && String(tag.textContent || '').indexOf(' · ') < 0) tag.textContent = want;
       if(ol && String(ol.textContent || '') !== d.toName) ol.textContent = d.toName;
       /* 입력 힌트 · 듣는 중 버튼 문구가 다른 방향이면 다시 칠한다 */
       var hint = byId('micLangHint');

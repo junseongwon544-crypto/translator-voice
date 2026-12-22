@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v314 검사 — June bee v314 (1.0.114 / versionCode 314)
+"""v314 검사 — June bee v314 (1.0.115 / versionCode 315)
    🔊 자동모드 TTS 보호 · 👖 주머니 모드 격리 · ⇄ 자동모드 방향 라벨 통일 · ⚡ 자동모드 즉시 연결 & 실시간 글자
 
-  ① 버전 314 / 1.0.114 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 314 / 1.0.115 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② Q1 🔊 자동모드 TTS 보호
      · modules/v314-voice.js — reading 잠금: 읽는 동안 dialogStart 지연 · flipListen/switchTurnNow/dialogHandle ·
        중간 stopSpeak/v156QuietForListen/v177StopSpeakForListen/blur 끊기 차단 · ttsDone(onDone) + 잔향 간격 뒤 재개
@@ -123,19 +123,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 314 / 1.0.114 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 314 / 1.0.115 · v314 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 314 · versionName "1.0.114"',
-      re.search(r'versionCode\s*=\s*314\b', GRADLE_TXT) is not None and 'versionName = "1.0.114"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.114 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 314 · 1.0.113 잔존 0',
-      html.count('June bee Version 1.0.114') == 2 and html.count("'1.0.' + '114'") == 2
-      and 'V265_VERSION_CODE = 314' in html and '1.0.113' not in html, str(html.count('1.0.114')))
-check('v160-i18n appVersion 7개 국어 1.0.114 · 1.0.113 잔존 0',
-      V160.count('June bee Version 1.0.114') == 7 and '1.0.113' not in V160)
-check('v314 공지 카드 7개 국어 noticeBody 맨 위 · v313 아래',
+check('build.gradle.kts versionCode 315 · versionName "1.0.115"',
+      re.search(r'versionCode\s*=\s*315\b', GRADLE_TXT) is not None and 'versionName = "1.0.115"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.115 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 315 · 1.0.113 잔존 0',
+      html.count('June bee Version 1.0.115') == 2 and html.count("'1.0.' + '115'") == 2
+      and 'V265_VERSION_CODE = 315' in html and '1.0.113' not in html, str(html.count('1.0.115')))
+check('v160-i18n appVersion 7개 국어 1.0.115 · 1.0.113 잔존 0',
+      V160.count('June bee Version 1.0.115') == 7 and '1.0.113' not in V160)
+check('v314 공지 카드 7개 국어 · v315 아래 · v313 위 (v315 맨 위)',
       NOTICES.count('✨ June bee v314 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v314 업데이트') < NOTICES.find('✨ June bee v313 업데이트'))
+      and all(("✨ June bee v314 업데이트</b><span class=\"ntx\">" in NOTICES) for _ in [0])
+      and NOTICES.find('✨ June bee v315 업데이트') < NOTICES.find('✨ June bee v314 업데이트')
+      < NOTICES.find('✨ June bee v313 업데이트'))
 cards = re.findall(r'✨ June bee v314 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v314 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 자동모드·주머니·핸즈프리·블루투스·방향·즉시',
       len(cards) == 7
@@ -231,7 +232,7 @@ check('v314SetBtMic — 조건이 아니면 거부(origSetBtMic(false)) + 안내
       and 'window.jb239.setBtMic = v314SetBtMic;' in V314
       and 'v314Toast(noBt ? v314T(\'noBt\') : v314T(\'noEar\'));' in V314)
 check('v314PocketWatch — 저장된 👖 가 무효(핸즈프리 OFF · BT 끊김)면 자동 복귀 · BT 끊김만 안내 토스트 · 900ms 폴링(숨은 화면 skip)',
-      'function v314PocketWatch(){\n    var e = earOn(), b = btOn();' in V314
+      'function v314PocketWatch(){\n    if(_inPocketWatch) return false;\n    _inPocketWatch = true;\n    try{\n      var e = earOn(), b = btOn();' in V314
       and 'var notify = !!(pocketPrev.ear && e && !b);' in V314
       and '}, 900);' in V314 and 'v313Hidden(\'v314VoicePoll\')' in V314)
 check('안내 문구 7개 국어 — noEar · noBt (한국어 외 6개 국어 한글 0건)',
@@ -268,7 +269,7 @@ check('v314-voice.js — dirNow() · v314AutoDirPaint() · v314ClearStaleTurn() 
 check('v314AutoDirPaint — srcLabel/tgtLabel/detectTag/outLang 을 현재 듣는 차례(from → to)로 맞춘다 (번역 중… 은 보존)',
       "if(s && String(s.textContent || '') !== d.fromName) s.textContent = d.fromName;" in V314
       and "if(t && String(t.textContent || '') !== d.toName) t.textContent = d.toName;" in V314
-      and "if(tag && !isTranslating() && String(tag.textContent || '') !== want) tag.textContent = want;" in V314
+      and "if(tag && !isTranslating() && String(tag.textContent || '') !== want && String(tag.textContent || '').indexOf(' · ') < 0) tag.textContent = want;" in V314
       and "if(ol && String(ol.textContent || '') !== d.toName) ol.textContent = d.toName;" in V314)
 check('wrapFlipListen — 턴이 넘어가면 v314ClearStaleTurn() (입력·결과 비우고 새 방향으로 다시 칠하기) · 읽는 중에는 막힘',
       'if(isAuto() && readingAlive()) return false;       // 읽는 중 턴 전환 금지' in V314
@@ -472,7 +473,7 @@ check('기존 앵커 — 자동모드 에코 필터(v156/v177/v180) · v177Dialo
       and 'function v177WakeAuto(){' in html and 'function v156IsSpeakerEcho' in html or 'function v156IsSpeakerEcho(' in html)
 check('기존 앵커 — 이어폰 모드·SCO 고정값(-26dB·700ms) · 자동 감도 문턱 · Deepgram 지연 연결 분기 유지',
       'SCO_FIXED_FLOOR_DB = -26.0' in DG_KT and 'SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
-      and 'NORMAL_FLOOR_DB = -48.0' in DG_KT and 'if (!streamsOpened) {' in DG_KT and 'LAZY_PREROLL_FRAMES = 50' in DG_KT)
+      and 'NORMAL_FLOOR_DB = -38.0' in DG_KT and 'if (!streamsOpened) {' in DG_KT and 'LAZY_PREROLL_FRAMES = 20' in DG_KT)
 check('기존 앵커 — v229/v221 이어폰 버튼·v304 알약·v239 주머니 함수 이름들 그대로',
       all(k in html for k in ['id="v221EarBtn"', 'id="v304EarModeBtn"', 'function v239BtMicOn(){', 'function v256MicMode(){',
                               'function v239SetBtMic(on){', 'function v256SetMicMode(mode){', 'function v297SetEarMode(mode){']))

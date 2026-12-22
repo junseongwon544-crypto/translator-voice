@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v284 검사 — June bee v284 (1.0.114) ⚡ Deepgram 무음 대기 과금 차단 (Lazy WebSocket Connect)
+"""v284 검사 — June bee v284 (1.0.115) ⚡ Deepgram 무음 대기 과금 차단 (Lazy WebSocket Connect)
 
-  ① 버전 284 / 1.0.114 · 최상단 ⚡ June bee v284 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 284 / 1.0.115 · 최상단 ⚡ June bee v284 공지 7개 국어 · 문법 · assets 바이트 일치
   ② DeepgramSpeech.kt — 지연 WebSocket 연결: 말소리가 감지되기 전에는 openStreamsNow() 를 부르지 않는다
      (WARMUP_MS 방 소음 측정 · preRoll 400ms 저장만 하고 연결 0건 → 무음 대기 과금 0원)
   ③ 첫 음절 보존 — 말소리 감지 순간 연결 + preRoll 플러시 → 현재 프레임 순서로 전송 (pending 큐로 핸드셰이크 중 오디오 보존)
@@ -123,13 +123,13 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 314 · versionName 1.0.114',
-      vc is not None and int(vc.group(1)) == 314 and vn is not None and vn.group(1) == '1.0.114',
+check('gradle versionCode 315 · versionName 1.0.115',
+      vc is not None and int(vc.group(1)) == 315 and vn is not None and vn.group(1) == '1.0.115',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.114 정확히 9군데 · 1.0.83 잔존 0 · 폴백/상수 284',
-      html.count('1.0.114') == 9 and html.count('1.0.83') == 0
-      and "ver = '1.0.' + '114'" in html and "var V265_VERSION = '1.0.' + '114', V265_VERSION_CODE = 314;" in html,
-      str(html.count('1.0.114')))
+check('1.0.115 정확히 9군데 · 1.0.83 잔존 0 · 폴백/상수 284',
+      html.count('1.0.115') == 9 and html.count('1.0.83') == 0
+      and "ver = '1.0.' + '115'" in html and "var V265_VERSION = '1.0.' + '115', V265_VERSION_CODE = 315;" in html,
+      str(html.count('1.0.115')))
 cards = re.findall(r'⚡ June bee v284 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('⚡ v284 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 지연 연결·과금 0원·프리롤·첫 음절·이어폰 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -137,8 +137,8 @@ check('⚡ v284 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 �
                                       '이어폰', '듀얼 스트림', 'SCO', '켜놓기']),
       str(len(cards)))
 check('🍽️ v285 공지가 각 언어 맨 위 · 그 아래 v284·v283·v282 유지 · v285 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v315 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v315 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.count('✨ June bee v282 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 ') < html.find('✨ June bee v283 ') < html.find('✨ June bee v282 '))
@@ -196,24 +196,26 @@ check('커넥트 타임아웃 상수 유지 CONNECT_TIMEOUT_MS = 5000 · allFail
       'private const val CONNECT_TIMEOUT_MS = 5000' in DG_KT
       and 'callback.onError(s.firstFailCode(), s.firstFailMessage())' in RS)
 # constants
-check('프리롤 상수 — LAZY_PREROLL_FRAMES 50 · LAZY_PREROLL_MS = LAZY_PREROLL_FRAMES * 20 (=1,000ms ≥ 350ms ≥ 기존 300ms) [v309: 20→50]',
-      'private const val LAZY_PREROLL_FRAMES = 50' in DG_KT
+check('프리롤 상수 — LAZY_PREROLL_FRAMES 20 · LAZY_PREROLL_MS = LAZY_PREROLL_FRAMES * 20 (=400ms ≥ 350ms ≥ 기존 300ms) [v315: v309 50 원복]',
+      'private const val LAZY_PREROLL_FRAMES = 20' in DG_KT
       and 'private const val LAZY_PREROLL_MS = LAZY_PREROLL_FRAMES * 20' in DG_KT
       and 'private const val PREROLL_FRAMES = 15' in DG_KT
-      and 50 * 20 >= 350 and 50 >= 15)
+      and 20 * 20 >= 350 and 20 >= 15)
 check('이어폰 !softGateOn 최소 로컬 문턱 상수 — LAZY_EAR_MARGIN_DB 4.0 · LAZY_EAR_FLOOR_DB -54.0',
       'private const val LAZY_EAR_MARGIN_DB = 4.0' in DG_KT
       and 'private const val LAZY_EAR_FLOOR_DB = -54.0' in DG_KT)
 check('감지 문턱 — gateFloorDb = 이어폰 earFloorCfg / 일반 max(noiseDb+12, -38) · loudNow = db > gateFloorDb',
       'val gateFloorDb = if (s.earphone) earFloorCfg\n                                  else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in RS
       and 'val loudNow = db > gateFloorDb' in RS)
-check('lazyTriggerDb — v309 forceRaw/일반 상한(LAZY_TRIGGER_CEIL_DB) · softGateOn 이어폰 설정 문턱 그대로 · !softGateOn 상한(LAZY_EAR_CEIL_DB)',
+check('lazyTriggerDb — v315: v309 완화 상한 제거 · forceRaw/일반 gateFloorDb · softGateOn gateFloorDb · !softGateOn max(noiseDb+4,-54)',
       'val lazyTriggerDb = when {' in RS
-      and 'forceRaw -> minOf(maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB), LAZY_TRIGGER_CEIL_DB)' in RS
-      and 'softGateOn -> if (s.earphone) gateFloorDb else minOf(gateFloorDb, LAZY_TRIGGER_CEIL_DB)' in RS
-      and 's.earphone -> minOf(maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB), LAZY_EAR_CEIL_DB)' in RS)
-check('WARMUP_MS 60ms(v309: 220→60) 방 소음 측정 뒤 연결 · 워밍업 중에는 (수동 제외) 연결하지 않는다 (lazyTrigger 는 warmedUp 뒤에만)',
-      'private const val WARMUP_MS = 60L' in DG_KT
+      and 'forceRaw -> maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in RS
+      and 'softGateOn -> gateFloorDb' in RS
+      and 's.earphone -> maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB)' in RS
+      and 'else -> gateFloorDb' in RS
+      and 'private const val LAZY_TRIGGER_CEIL_DB' not in DG_KT and 'private const val LAZY_EAR_CEIL_DB' not in DG_KT)
+check('WARMUP_MS 220ms(v315: v309 60 원복) 방 소음 측정 뒤 연결 · 워밍업 중에는 (수동 포함) 연결하지 않는다 (lazyTrigger 는 warmedUp 뒤에만)',
+      'private const val WARMUP_MS = 220L' in DG_KT
       and 'if (!warmedUp || db <= lazyTriggerDb) {' in RS
       and 'warmedUp = true' in RS)
 check('무음 8초(NO_SPEECH_MAX_MS 8000) 종료 → 소켓 없이 onNoSpeech·onEnd (cancel() 도 ws null 안전)',
@@ -256,11 +258,11 @@ check('forceRaw (SCO 무음 폴백 뒤) 분기 — 프리롤 플러시 뒤 실�
       and sec_raw.find('while (preRoll.isNotEmpty())') < sec_raw.find('for (st in streams) sendAudio(s, st, bytes)')
       and 'for (st in streams) sendAudio(s, st, bytes)' in sec_raw)
 _warm = RS[RS.find('} else if (!warmedUp) {'):RS.find('} else {\n                        // v234')]
-check('워밍업 중에는 수동(즉시 연결)만 실제 PCM 전송 · 자동/켜놓기/핸즈프리는 프리롤에만 모은다 (v309)',
+check('워밍업 중에는 수동(즉시 연결) 포함 모두 프리롤에만 모은다 (v315: v309 수동 워밍업 PCM 전송 원복)',
       '} else if (!warmedUp) {' in RS
-      and 'if (s.manual) {' in _warm
-      and _warm.find('if (s.manual) {') < _warm.find('for (st in streams) sendAudio(s, st, bytes)')
-      and 'while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()' in _warm.split('} else {')[1])
+      and 'if (s.manual) {' not in _warm
+      and 'while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()' in _warm
+      and 'for (st in streams) sendAudio(s, st, bytes)' not in _warm)
 check('게이트 닫힘 분기 — 프리롤(15프레임 300ms) 보관 + 0 PCM 무음 전송 유지',
       'val silence = ByteArray(bytes.size)' in RS and 'for (st in streams) sendAudio(s, st, silence)' in RS
       and 'while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()' in _gate)
@@ -279,20 +281,18 @@ check('프리롤 최대 400ms — 발화 첫 감지 순간의 직전 20프레임
 # ======================================================================
 print('\n[④ Python 시뮬레이션 — 무음 대기 0연결 · 발화 순간 연결 · 프리롤 순서]')
 # ======================================================================
-WARMUP_MS = 60
+WARMUP_MS = 220
 FRAME_MS = 20
 NO_SPEECH_MAX_MS = 8000
 NOISE_FLOOR_MAX_DB = -50.0
 NOISE_MARGIN_DB = 10.0
-NOISE_GATE_MARGIN_DB = 6.0
-NORMAL_FLOOR_DB = -48.0
+NOISE_GATE_MARGIN_DB = 12.0
+NORMAL_FLOOR_DB = -38.0
 EAR_VOICED_DB = -54.0
 LAZY_EAR_MARGIN_DB = 4.0
 LAZY_EAR_FLOOR_DB = -54.0
-LAZY_PREROLL_FRAMES = 50
-LAZY_TRIGGER_CEIL_DB = -44.0
-LAZY_EAR_CEIL_DB = -40.0
-CONNECT_FULL_PCM_MS = 1200
+LAZY_PREROLL_FRAMES = 20
+CONNECT_FULL_PCM_MS = 0
 PREROLL_FRAMES = 15
 GATE_HANGOVER_MS = 600
 VOICED_DB = -40.0
@@ -327,13 +327,13 @@ def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-42.0, force_
         gate_floor = ear_floor_cfg if earphone else max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
         loud_now = db > gate_floor
         if force_raw:
-            trigger_db = min(max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB), LAZY_TRIGGER_CEIL_DB)
+            trigger_db = max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
         elif soft_gate_on:
-            trigger_db = gate_floor if earphone else min(gate_floor, LAZY_TRIGGER_CEIL_DB)
+            trigger_db = gate_floor
         elif earphone:
-            trigger_db = min(max(noise_db + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB), LAZY_EAR_CEIL_DB)
+            trigger_db = max(noise_db + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB)
         else:
-            trigger_db = min(gate_floor, LAZY_TRIGGER_CEIL_DB)
+            trigger_db = gate_floor
         # --- v284 lazy connect ---
         if not streams_opened:
             if (not warmed_up) or db <= trigger_db:
@@ -432,8 +432,8 @@ check('시뮬: 연결 순간 프리롤(직전 프레임들)을 먼저 보내고 
 # ⑤ 발화가 1.2초 뒤 시작 → 프리롤은 최대 20프레임(400ms)만 유지, 연결은 발화 순간
 dbs = [-62.0] * 60 + [-25.0] * 60 + [-62.0] * 100
 r = simulate(dbs)
-check('시뮬: 1.2초 침묵 뒤 발화 → 그 순간(60번)에 연결 · 프리롤은 최근 1,000ms(50프레임, 10..59)만 보관 후 전송 (v309)',
-      r['connections'] == 1 and r['opened_frame'] == 60 and r['sent'][0] == 10 and r['sent'][:51] == list(range(10, 61)),
+check('시뮬: 1.2초 침묵 뒤 발화 → 그 순간(60번)에 연결 · 프리롤은 최근 400ms(20프레임, 40..59)만 보관 후 전송 (v315)',
+      r['connections'] == 1 and r['opened_frame'] == 60 and r['sent'][0] == 40 and r['sent'][:21] == list(range(40, 61)),
       'opened=%s first=%s' % (r['opened_frame'], r['sent'][:2]))
 # ⑥ 이어폰 모드 + 소프트 게이트 OFF(!softGateOn) → 최소 로컬 문턱(noiseDb+4, -54)으로 감지
 dbs = [-62.0] * 11 + [-40.0] * 60 + [-62.0] * 100

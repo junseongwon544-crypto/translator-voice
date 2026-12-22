@@ -2,7 +2,7 @@
 """v237 검사 — 🎛️ 이어폰 모드 실시간 테스트 튜닝(출시 전 제거용) + 📞 전화 통화 시 자동 일시정지 → 통화 종료 후 자동 재개
 
  ① 버전·공지·i18n·esprima·assets
-    - versionCode 248 / versionName 1.0.114 · 푸터·여행비서·appVersion 7개 국어 · 1.0.114 정확히 9군데
+    - versionCode 248 / versionName 1.0.115 · 푸터·여행비서·appVersion 7개 국어 · 1.0.115 정확히 9군데
     - v237 공지 카드 7개 국어(비한국어 한글 0) · v236 카드보다 앞(v239 카드가 위) · §
     - v237 i18n 키 7개 국어
  ② 이어폰 설정 시트 안 🎛️ 테스트 튜닝 패널 UI
@@ -139,20 +139,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 314', vc is not None and int(vc.group(1)) == 314, vc.group(1) if vc else '')
-check('gradle versionName 1.0.114', vn is not None and vn.group(1) == '1.0.114', vn.group(1) if vn else '')
-check('푸터 1.0.114', '<div class="footver">June bee Version 1.0.114</div>' in html)
-check('여행비서 버전 표기 1.0.114', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.114<', html) is not None)
-check('appVersion 7개 국어 = 1.0.114 · 1.0.114 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.114'[^}]*es:'June bee Version 1\.0\.114'\}", html) is not None
-      and html.count('1.0.114') == 9, str(html.count('1.0.114')))
+check('gradle versionCode 315', vc is not None and int(vc.group(1)) == 315, vc.group(1) if vc else '')
+check('gradle versionName 1.0.115', vn is not None and vn.group(1) == '1.0.115', vn.group(1) if vn else '')
+check('푸터 1.0.115', '<div class="footver">June bee Version 1.0.115</div>' in html)
+check('여행비서 버전 표기 1.0.115', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.115<', html) is not None)
+check('appVersion 7개 국어 = 1.0.115 · 1.0.115 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.115'[^}]*es:'June bee Version 1\.0\.115'\}", html) is not None
+      and html.count('1.0.115') == 9, str(html.count('1.0.115')))
 cards = re.findall(r'✨ June bee v237 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v237 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)],
       str(len(cards)))
 check('v237 공지가 v236 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v237 ') < html.find('✨ June bee v236 ')
       and html.count('✨ June bee v237 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v315 " % lg) in html for lg in LANGS))
 check('v237 공지 한국어 — 테스트 튜닝 · 마이크 증폭 · 소음 차단 · 말 끝 대기 · 기본값 복원 · 전화 일시정지 · 자동 재개',
       len(cards) == 7 and all(k in cards[0] for k in ['테스트 튜닝', '마이크 증폭', '소음 차단', '말 끝 대기', '기본값 복원', '전화', '일시', '재개']),
       (cards[0][:100] if cards else ''))
@@ -334,9 +334,9 @@ check('resumeEarphoneAfterCall — 600ms 안정화(earCallStableSince) 뒤 호�
 # ======================================================================
 print('\n[⑤ DeepgramSpeech.kt — earGain · earGateOn · earFloorDb · earEndpointMs]')
 # ======================================================================
-check('기본값 상수 — EAR_GAIN_DEFAULT 1.8f(1.0~3.5) · EAR_FLOOR_DB_DEFAULT -48.0(-56~-26) · EAR_ENDPOINT_DEFAULT_MS 1300(700~2000)',
+check('기본값 상수 — EAR_GAIN_DEFAULT 1.8f(1.0~3.5) · EAR_FLOOR_DB_DEFAULT -42.0(-56~-26) · EAR_ENDPOINT_DEFAULT_MS 1300(700~2000)',
       'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_GAIN_MIN = 1.0f' in DG_KT
-      and 'private const val EAR_GAIN_MAX = 3.5f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
+      and 'private const val EAR_GAIN_MAX = 3.5f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
       and 'private const val EAR_FLOOR_DB_MIN = -56.0' in DG_KT and 'private const val EAR_FLOOR_DB_MAX = -26.0' in DG_KT
       and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT and 'private const val EAR_ENDPOINT_MIN_MS = 700' in DG_KT
       and 'private const val EAR_ENDPOINT_MAX_MS = 2000' in DG_KT)
@@ -360,7 +360,7 @@ check('듣기 턴 스냅샷 — v256: 폰 마이크(기본)는 기존 값 그대
 check('v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700 · 폰 마이크 기본 상수는 기존 그대로(1.8f / -42.0 / 1300)',
       'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
-      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
       and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
 check('이어폰 게인 — if (s.earphone) applyBluetoothGain(copy, earGainCfg) else if (btTuned) applyBluetoothGain(copy, BT_GAIN)',
       'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT

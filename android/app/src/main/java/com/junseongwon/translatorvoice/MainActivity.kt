@@ -779,6 +779,9 @@ class MainActivity : Activity() {
         //   켜져 있고 키가 있으면 구글 SpeechRecognizer 를 아예 걸지 않고 AudioRecord 로 받아
         //   Deepgram 에 한 번 올려 받아 적는다 (삼성 '띠리띡'·OS 음량 바 없음 · 인터넷이 있어야 한다)
         const val KEY_DEEPGRAM_FIRST = "deepgram_first_v201"
+        // v315 🎤 말 인식 엔진 — "native"(폰 내장 실시간 SpeechRecognizer · 기본 · 무료) | "deepgram"(⚡ 정밀 Deepgram)
+        //   · 기본값은 "native" — Deepgram WebSocket 을 타지 않고 폰 내장 인식기로 실시간 받아쓴다 (서버비 0원)
+        const val KEY_STT_ENGINE = "stt_engine_v315"
         // v201: 사용자가 직접 넣은 Deepgram 키 (없으면 BuildConfig.DEEPGRAM_API_KEY 를 쓴다)
         const val KEY_DEEPGRAM_KEY = "deepgram_api_key"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
@@ -4000,6 +4003,25 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isDeepgramFirst(): Boolean = deepgramFirstOn()
 
+        /* ---- v315 🎤 말 인식 엔진 스위치 — 📱 기본(폰 내장 SpeechRecognizer · 무료) ↔ ⚡ 정밀(Deepgram) ----
+           · mode 값은 "native" | "deepgram" 둘 중 하나로 정규화해 jb_ai_prefs 에 남긴다 (기본값 "native")
+           · 화면(modules/v315-stt.js)이 1탭 토글에서 부르고, 로드 때마다 localStorage 값과 맞춘다 */
+        @JavascriptInterface
+        fun setSttEngine(mode: String): String {
+            val m = normalizeSttEngine(mode)
+            return try {
+                if (sttEngineMode() != m) aiPrefs.edit().putString(KEY_STT_ENGINE, m).apply()
+                Log.i(TAG, "v315 sttEngine = $m")
+                m
+            } catch (e: Exception) {
+                Log.w(TAG, "v315 sttEngine 저장 실패: ${e.message}")
+                m
+            }
+        }
+
+        @JavascriptInterface
+        fun getSttEngine(): String = sttEngineMode()
+
         /** Deepgram 키가 있는지 (사용자가 넣은 키 → BuildConfig 순서) — 화면이 '키 없음' 안내에 쓴다 */
         @JavascriptInterface
         fun hasDeepgramKey(): Boolean = activeDeepgramKey().isNotBlank()
@@ -6634,12 +6656,14 @@ class MainActivity : Activity() {
         emit("srStart")
         srActive = true          // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 닫는다)
 
-        // ==== v201 ⚡ 무음 고성능 마이크(Deepgram Nova-3) 우선 — tests/v201_deepgram_mic.py 가 이 순서를 검사한다 ====
-        //  준 요청(2026-12-18): "삼성에서 '띠리띡' 소리·음량 바 없이, 여러 나라 말을 빠르고 정확하게"
-        //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
-        //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
-        //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
-        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+        // ==== v315 🎤 기본 말 인식 = 폰 내장 실시간 SpeechRecognizer (서버비 0원) · ⚡ 정밀 = Deepgram ====
+        //  · 엔진 설정(getSttEngine)이 "native"(기본)이면 Deepgram WebSocket 을 타지 않고 아래 SpeechRecognizer 경로로 듣는다
+        //    (EXTRA_PARTIAL_RESULTS=true 로 말하는 대로 실시간 글자 — listenWithRecognizer 안에서 native 엔진일 때 강제)
+        //  · "deepgram"(⚡ 정밀)이면 기존 Deepgram Nova-3 경로(v315 에서 v309 문턱 완화를 원복한 버전)
+        //  · 🎧 핸즈프리 모드(earphoneMode)에서는 엔진 설정과 무관하게 기존 Deepgram 경로 유지 — BT/SCO·듀얼 스트림·주머니 정책 보호
+        //  · AI 튜터(tutorListenActive) · 오프라인 Whisper · 키 없음/네트워크 없음 폴백은 종전 그대로
+        val engineAllowsDeepgram = (sttEngineMode() != "native") || earphoneMode || tutorListenActive
+        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && engineAllowsDeepgram && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return
         }
@@ -6963,7 +6987,8 @@ class MainActivity : Activity() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
+            // v315 🎤 기본(native) 엔진 — 말하는 대로 실시간 글자(interim)를 항상 받는다
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing || ((sttEngineMode() != "deepgram") && !earphoneMode))
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
@@ -7139,6 +7164,19 @@ class MainActivity : Activity() {
         true
     } catch (e: Exception) {
         true
+    }
+
+    /** v315 🎤 말 인식 엔진 값 정규화 — "deepgram" 만 정밀(Deepgram), 그 밖은 전부 "native"(폰 내장 SpeechRecognizer) */
+    private fun normalizeSttEngine(mode: String?): String {
+        val m = (mode ?: "").trim().lowercase()
+        return if (m == "deepgram") "deepgram" else "native"
+    }
+
+    /** v315 🎤 지금 말 인식 엔진 — jb_ai_prefs, 기본값 "native" (폰 내장 실시간 SpeechRecognizer · 무료) */
+    private fun sttEngineMode(): String = try {
+        normalizeSttEngine(aiPrefs.getString(KEY_STT_ENGINE, "native"))
+    } catch (e: Exception) {
+        "native"
     }
 
     /**

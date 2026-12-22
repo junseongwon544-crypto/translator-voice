@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v309 검사 — June bee v309 (1.0.114) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
+"""v309 검사 — June bee v309 (1.0.115) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
 
-  ① 버전 309 / 1.0.114 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
+  ① 버전 309 / 1.0.115 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
   ② DeepgramSpeech.kt — 수동(누르고 말하기) 즉시 WebSocket 연결(manual=true → 0초)
      · 자동 대화·켜놓기·핸즈프리: WARMUP_MS 220→60 · LAZY_PREROLL_FRAMES 20→50(1,000ms)
      · 문턱 완화 NOISE_GATE_MARGIN_DB 12→6 · NORMAL_FLOOR_DB -38→-48 · EAR_FLOOR_DB_DEFAULT -42→-48
@@ -41,7 +41,7 @@ KT = open(os.path.join(JAVA, 'MainActivity.kt'), encoding='utf-8').read()
 DG_KT = open(os.path.join(JAVA, 'DeepgramSpeech.kt'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.114'
+VER = '1.0.115'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js', 'v307-polish.js', 'v308-fix.js']
 fails = []
@@ -125,18 +125,18 @@ V308 = mod('v308-fix.js')
 NOTICES = mod('notices.js')
 
 # ======================================================================
-print('\n[① 버전 309 / 1.0.114 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 309 / 1.0.115 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 314 · versionName 1.0.114',
-      vc is not None and int(vc.group(1)) == 314 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 315 · versionName 1.0.115',
+      vc is not None and int(vc.group(1)) == 315 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.114 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
+check('1.0.115 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
       html.count(VER) == 9 and html.count('1.0.108') == 0
-      and "ver = '1.0.' + '114'" in html
-      and "var V265_VERSION = '1.0.' + '114', V265_VERSION_CODE = 314;" in html
-      and 'June bee Version 1.0.114' in html and mod('v160-i18n.js').count('1.0.114') == 7,
+      and "ver = '1.0.' + '115'" in html
+      and "var V265_VERSION = '1.0.' + '115', V265_VERSION_CODE = 315;" in html
+      and 'June bee Version 1.0.115' in html and mod('v160-i18n.js').count('1.0.115') == 7,
       str(html.count(VER)))
 check('index.html ≤ 4,290,000B (한도 4.3MB)', len(raw_html.encode('utf-8')) <= 4290000, str(len(raw_html.encode('utf-8'))))
 bad_mod = [m for m in MODULES if not os.path.exists(os.path.join(ASSETS, 'modules', m))
@@ -160,7 +160,7 @@ nb = ctx.eval("Object.keys(window.JB290_NOTICES.noticeBody).length")
 check('quickjs: notices.js 실행 OK · noticeBody 7개 언어', nb == 7, str(nb))
 check('v310·v309 공지 카드 7개 국어 맨 위 · v308·v307 순서 유지',
       NOTICES.count('✨ June bee v309 업데이트') == 7 and NOTICES.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v315 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v311 업데이트') < NOTICES.find('✨ June bee v309 업데이트')
       < NOTICES.find('✨ June bee v308 업데이트') < NOTICES.find('✨ June bee v307 업데이트'))
 cards = re.findall(r'✨ June bee v309 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
@@ -189,33 +189,33 @@ _man_log = RS.find('수동 즉시 연결', _man_open)
 check('수동 즉시 연결은 세션 시작 직후(루프 전) — openStreamsNow() 가 루프·lazyTrigger 분기보다 앞',
       0 <= _man < _man_open < _man_log < RS.find('while (true)'),
       '%d,%d,%d' % (_man, _man_open, _man_log))
-check('상수 — WARMUP_MS 60L · LAZY_PREROLL_FRAMES 50(1,000ms) · NOISE_GATE_MARGIN_DB 6.0 · NORMAL_FLOOR_DB -48.0',
-      'private const val WARMUP_MS = 60L' in DG_KT
-      and 'private const val LAZY_PREROLL_FRAMES = 50' in DG_KT
+check('[v315 원복] 상수 — WARMUP_MS 220L · LAZY_PREROLL_FRAMES 20(400ms) · NOISE_GATE_MARGIN_DB 12.0 · NORMAL_FLOOR_DB -38.0',
+      'private const val WARMUP_MS = 220L' in DG_KT
+      and 'private const val LAZY_PREROLL_FRAMES = 20' in DG_KT
       and 'private const val LAZY_PREROLL_MS = LAZY_PREROLL_FRAMES * 20' in DG_KT
-      and 'private const val NOISE_GATE_MARGIN_DB = 6.0' in DG_KT
-      and 'private const val NORMAL_FLOOR_DB = -48.0' in DG_KT
-      and 'private const val WARMUP_MS = 220L' not in DG_KT
-      and 'private const val LAZY_PREROLL_FRAMES = 20' not in DG_KT)
-check('이어폰 기본 문턱 -48 · SCO -26 고정값은 그대로 존중',
-      'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
+      and 'private const val NOISE_GATE_MARGIN_DB = 12.0' in DG_KT
+      and 'private const val NORMAL_FLOOR_DB = -38.0' in DG_KT
+      and 'private const val WARMUP_MS = 60L' not in DG_KT
+      and 'private const val LAZY_PREROLL_FRAMES = 50' not in DG_KT)
+check('[v315 원복] 이어폰 기본 문턱 -42 · SCO -26 고정값은 그대로 존중',
+      'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
       and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
       and 'private const val LAZY_EAR_MARGIN_DB = 4.0' in DG_KT
       and 'private const val LAZY_EAR_FLOOR_DB = -54.0' in DG_KT)
-check('상한 상수 — LAZY_TRIGGER_CEIL_DB -44.0 · LAZY_EAR_CEIL_DB -40.0 · CONNECT_FULL_PCM_MS 1_200L',
-      'private const val LAZY_TRIGGER_CEIL_DB = -44.0' in DG_KT
-      and 'private const val LAZY_EAR_CEIL_DB = -40.0' in DG_KT
-      and 'private const val CONNECT_FULL_PCM_MS = 1_200L' in DG_KT)
-check('gateFloorDb — 이어폰 earFloorCfg / 일반 max(noiseDb+6, -48) · loudNow = db > gateFloorDb 유지',
+check('[v315 원복] 상한 상수 제거(LAZY_TRIGGER_CEIL_DB · LAZY_EAR_CEIL_DB) · CONNECT_FULL_PCM_MS 0L',
+      'private const val LAZY_TRIGGER_CEIL_DB' not in DG_KT
+      and 'private const val LAZY_EAR_CEIL_DB' not in DG_KT
+      and 'private const val CONNECT_FULL_PCM_MS = 0L' in DG_KT)
+check('gateFloorDb — 이어폰 earFloorCfg / 일반 max(noiseDb+12, -38) · loudNow = db > gateFloorDb 유지 (v315 원복)',
       'val gateFloorDb = if (s.earphone) earFloorCfg\n                                  else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in RS
       and 'val loudNow = db > gateFloorDb' in RS)
-check('lazyTriggerDb — forceRaw 상한 · softGateOn 이어폰은 설정 문턱 그대로 · 일반 상한 · !softGateOn 상한',
+check('[v315 원복] lazyTriggerDb — forceRaw/일반 gateFloorDb · softGateOn gateFloorDb · s.earphone max(noiseDb+4,-54) · else gateFloorDb',
       'val lazyTriggerDb = when {' in RS
-      and 'forceRaw -> minOf(maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB), LAZY_TRIGGER_CEIL_DB)' in RS
-      and 'softGateOn -> if (s.earphone) gateFloorDb else minOf(gateFloorDb, LAZY_TRIGGER_CEIL_DB)' in RS
-      and 's.earphone -> minOf(maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB), LAZY_EAR_CEIL_DB)' in RS
-      and 'else -> minOf(gateFloorDb, LAZY_TRIGGER_CEIL_DB)' in RS)
-check('지연 연결 분기 유지 — if (!streamsOpened) { if (!warmedUp || db <= lazyTriggerDb) { 프리롤(50프레임) } else { 연결 } }',
+      and 'forceRaw -> maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)' in RS
+      and 'softGateOn -> gateFloorDb' in RS
+      and 's.earphone -> maxOf(noiseDb + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB)' in RS
+      and 'else -> gateFloorDb' in RS)
+check('지연 연결 분기 유지 — if (!streamsOpened) { if (!warmedUp || db <= lazyTriggerDb) { 프리롤(20프레임) } else { 연결 } }',
       'if (!streamsOpened) {' in RS
       and 'if (!warmedUp || db <= lazyTriggerDb) {' in RS
       and 'while (preRoll.size >= LAZY_PREROLL_FRAMES) preRoll.removeFirst()' in RS)
@@ -223,9 +223,10 @@ check('연결 순간 connectHoldUntilMs = elapsedMs + CONNECT_FULL_PCM_MS 설정
       'connectHoldUntilMs = elapsedMs + CONNECT_FULL_PCM_MS' in RS)
 check('gateOpen 조건에 연결 직후 실제 PCM 유지(elapsedMs <= connectHoldUntilMs) 추가',
       'val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs || elapsedMs <= connectHoldUntilMs' in RS)
-check('수동 모드는 워밍업 중에도 실제 PCM 그대로 전송 (v283 이전 동작) — !warmedUp 안 s.manual 분기',
-      'if (s.manual) {' in RS
-      and 'v309: 수동 즉시 연결 모드는 워밍업 60ms 프레임도 실제 PCM 그대로 보낸다' in RS)
+check('[v315 원복] 수동 즉시 연결은 유지하되 워밍업 중에는 프리롤에만 모은다 — !warmedUp 안 s.manual 분기 없음',
+      'if (s.manual) {\n            streamsOpened = true' in RS
+      and 'while (preRoll.size >= PREROLL_FRAMES) preRoll.removeFirst()' in RS[RS.find('} else if (!warmedUp) {'):RS.find('} else {\n                        // v234')]
+      and 'if (s.manual) {' not in RS[RS.find('} else if (!warmedUp) {'):RS.find('} else {\n                        // v234')])
 check('endpointing·무음 대기 확인 — DEFAULT_SILENCE_MS 700 · NORMAL_MIN 1500 · KEEP 1300 · EAR 1300~1600 유지',
       'const val DEFAULT_SILENCE_MS = 700' in DG_KT
       and 'const val NORMAL_MIN_ENDPOINTING_MS = 1500L' in DG_KT
@@ -279,27 +280,25 @@ check('playStereoWav — WAV PCM 앞 250ms 무음 패딩(padFrames = sampleRate 
 # ======================================================================
 print('\n[④ Python 시뮬레이션 — v309 지연 연결·문턱·프리롤·연결 직후 PCM 유지]')
 # ======================================================================
-WARMUP_MS = 60
+WARMUP_MS = 220
 FRAME_MS = 20
 NO_SPEECH_MAX_MS = 8000
 NOISE_FLOOR_MAX_DB = -50.0
 NOISE_MARGIN_DB = 10.0
-NOISE_GATE_MARGIN_DB = 6.0
-NORMAL_FLOOR_DB = -48.0
+NOISE_GATE_MARGIN_DB = 12.0
+NORMAL_FLOOR_DB = -38.0
 EAR_VOICED_DB = -54.0
 LAZY_EAR_MARGIN_DB = 4.0
 LAZY_EAR_FLOOR_DB = -54.0
-LAZY_PREROLL_FRAMES = 50
+LAZY_PREROLL_FRAMES = 20
 PREROLL_FRAMES = 15
 GATE_HANGOVER_MS = 600
-CONNECT_FULL_PCM_MS = 1200
-LAZY_TRIGGER_CEIL_DB = -44.0
-LAZY_EAR_CEIL_DB = -40.0
+CONNECT_FULL_PCM_MS = 0
 VOICED_DB = -40.0
 NOISE_CLAMP_UNTIL_MS = WARMUP_MS + 1500
 
 
-def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-48.0, force_raw=False,
+def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-42.0, force_raw=False,
              manual=False, stop_at=None):
     """DeepgramSpeech.kt v309 runSession 지연 연결·게이트를 그대로 옮긴 모델."""
     elapsed = 0
@@ -331,13 +330,13 @@ def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-48.0, force_
         gate_floor = ear_floor_cfg if earphone else max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
         loud_now = db > gate_floor
         if force_raw:
-            trigger_db = min(max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB), LAZY_TRIGGER_CEIL_DB)
+            trigger_db = max(noise_db + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
         elif soft_gate_on:
-            trigger_db = gate_floor if earphone else min(gate_floor, LAZY_TRIGGER_CEIL_DB)
+            trigger_db = gate_floor
         elif earphone:
-            trigger_db = min(max(noise_db + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB), LAZY_EAR_CEIL_DB)
+            trigger_db = max(noise_db + LAZY_EAR_MARGIN_DB, LAZY_EAR_FLOOR_DB)
         else:
-            trigger_db = min(gate_floor, LAZY_TRIGGER_CEIL_DB)
+            trigger_db = gate_floor
         if not streams_opened:
             if (not warmed_up) or db <= trigger_db:
                 while len(pre_roll) >= LAZY_PREROLL_FRAMES:
@@ -360,15 +359,9 @@ def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-48.0, force_
                     pre_roll.clear()
                 sent.append(idx)
             elif not warmed_up:
-                if manual:
-                    if pre_roll:
-                        sent.extend(pre_roll)
-                        pre_roll.clear()
-                    sent.append(idx)
-                else:
-                    while len(pre_roll) >= PREROLL_FRAMES:
-                        pre_roll.pop(0)
-                    pre_roll.append(idx)
+                while len(pre_roll) >= PREROLL_FRAMES:
+                    pre_roll.pop(0)
+                pre_roll.append(idx)
             else:
                 if loud_now:
                     gate_hold = elapsed + GATE_HANGOVER_MS
@@ -421,60 +414,64 @@ def simulate(dbs, earphone=False, soft_gate_on=True, ear_floor_cfg=-48.0, force_
 r = simulate([-62.0] * (8000 // 20))
 check('시뮬: 무음 8초 대기 → WebSocket 연결 0건 · onNoSpeech (과금 0원 유지)',
       r['connections'] == 0 and r['opened_frame'] is None and r['result'] == 'no_speech', str(r['result']))
-# ② 조용한 목소리(-46dB) — v284(-38dB 문턱)에서는 못 열었다
+# ② [v315 원복] 조용한 목소리(-46dB) — v315 문턱(-38dB) 아래라 연결하지 않는다 (v309 -48dB 완화 원복)
 r = simulate([-62.0] * 10 + [-46.0] * 60 + [-62.0] * 100)
-check('시뮬: 조용한 목소리 -46dB — v309 문턱(-48dB)에 연결·전송 (v284 -38dB 에선 0건이던 케이스)',
-      r['connections'] == 1 and r['opened_frame'] == 10 and r['sent'][:11] == list(range(11)),
-      'opened=%s' % r['opened_frame'])
-# ③ 첫 발화 순간 연결 + 1초 프리롤
+check('시뮬: 조용한 목소리 -46dB — v315 문턱(-38dB) 아래로 연결 0건 (v309 완화 원복)', r['connections'] == 0, 'conn=%s' % r['connections'])
+r = simulate([-62.0] * 11 + [-30.0] * 60 + [-62.0] * 100)
+check('시뮬: -30dB 말소리는 v315 문턱(-38dB)을 넘어 발화 순간(11번) 연결', r['connections'] == 1 and r['opened_frame'] == 11, 'opened=%s' % r['opened_frame'])
+# ③ 첫 발화 순간 연결 + 400ms 프리롤
 dbs = [-62.0] * 80 + [-25.0] * 60 + [-62.0] * 100
 r = simulate(dbs)
-check('시뮬: 1.6초 침묵 뒤 발화 — 발화 순간(80번) 연결 · 프리롤 최근 50프레임(30..79, 1,000ms) 전송',
-      r['connections'] == 1 and r['opened_frame'] == 80 and r['sent'][0] == 30
-      and r['sent'][:51] == list(range(30, 81)) and len(r['sent']) == len(set(r['sent'])),
+check('시뮬: 1.6초 침묵 뒤 발화 — 발화 순간(80번) 연결 · 프리롤 최근 20프레임(60..79, 400ms) 전송',
+      r['connections'] == 1 and r['opened_frame'] == 80 and r['sent'][0] == 60
+      and r['sent'][:21] == list(range(60, 81)) and len(r['sent']) == len(set(r['sent'])),
       'opened=%s first=%s n=%d' % (r['opened_frame'], r['sent'][0] if r['sent'] else None, len(r['sent'])))
-check('시뮬: 워밍업(60ms = 3프레임) 뒤 첫 발화 시 즉시 연결 — 프리롤도 처음부터 보존',
-      simulate([-62.0] * 3 + [-25.0] * 60 + [-62.0] * 100)['opened_frame'] == 3
-      and simulate([-62.0] * 3 + [-25.0] * 60 + [-62.0] * 100)['sent'][:4] == [0, 1, 2, 3])
-# ④ 연결 직후 1.2초 안에 소리가 떨어져도 실제 PCM 유지 (0 PCM 덮어쓰기 없음)
-dbs = [-62.0] * 10 + [-25.0] * 5 + [-62.0] * 20 + [-62.0] * 100  # 발화 5프레임(100ms) 뒤 바로 조용
+check('시뮬: 워밍업(220ms = 11프레임) 뒤 첫 발화 시 즉시 연결 — 프리롤도 처음부터 보존',
+      simulate([-62.0] * 11 + [-25.0] * 60 + [-62.0] * 100)['opened_frame'] == 11
+      and simulate([-62.0] * 11 + [-25.0] * 60 + [-62.0] * 100)['sent'][:12] == list(range(12)))
+# ④ [v315 원복] 연결 직후 강제 개방(1.2초) 없음 — CONNECT_FULL_PCM_MS 0L · 소리가 떨어지면 행오버(600ms) 뒤 게이트가 닫힌다
+dbs = [-62.0] * 11 + [-25.0] * 2 + [-62.0] * 100   # 발화 2프레임(40ms) 뒤 조용 (speech_found 전)
 r = simulate(dbs)
-conn_sent = [i for i in r['sent'] if i >= r['opened_frame']]
-check('시뮬: 연결 직후 1.2초(60프레임) 안에는 loudNow 가 떨어져도 실제 PCM 전송 — 0 PCM 덮어쓰기 없음',
-      r['opened_frame'] == 10 and all(i in conn_sent for i in range(10, 10 + 60)),
-      'opened=%s sent_count_after=%d' % (r['opened_frame'], len(conn_sent)))
-# ⑤ 수동 모드 — 세션 시작 즉시(0초) 연결 · 워밍업 중에도 실제 PCM 전송
+check('시뮬: 연결 직후에도 강제 개방 없음 — 행오버(600ms)가 끝나면 게이트가 닫힌다 (v309 1.2초 강제 전송 원복)',
+      r['connections'] == 1 and r['opened_frame'] == 11 and 42 in r['sent'] and 43 not in r['sent'],
+      'opened=%s last=%s' % (r['opened_frame'], r['sent'][-1] if r['sent'] else None))
+# ⑤ [v315 원복] 수동 모드 — 세션 시작 즉시(0초) 연결은 유지 · 워밍업 중에는 프리롤에만 모으고 게이트(-38dB/12dB) 적용
 dbs = [-62.0] * 100 + [-25.0] * 60 + [-62.0] * 100
 r = simulate(dbs, manual=True)
-check('시뮬: 수동(누르고 말하기) — 0프레임에서 즉시 연결(connections=1) · 침묵 프레임도 PCM 그대로 전송',
-      r['connections'] == 1 and r['opened_frame'] == 0 and r['sent'][:3] == [0, 1, 2],
-      'opened=%s sent[:3]=%s' % (r['opened_frame'], r['sent'][:3]))
-# ⑥ 이어폰 일반 기본 -48dB — -46dB 연결, -50dB 무음 8초 0건
-r = simulate([-62.0] * 10 + [-46.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-48.0)
-check('시뮬: 이어폰 일반(기본 -48dB) — -46dB 말소리에 연결', r['connections'] == 1 and r['opened_frame'] == 10)
+check('시뮬: 수동(누르고 말하기) — 0프레임 즉시 연결 유지 · 침묵은 보내지 않고 발화 순간 프리롤(15프레임 85..99)+현재 전송',
+      r['connections'] == 1 and r['opened_frame'] == 0 and r['sent'][0] == 85
+      and r['sent'][:16] == list(range(85, 101)) and 0 not in r['sent'],
+      'opened=%s first=%s' % (r['opened_frame'], r['sent'][0] if r['sent'] else None))
+# ⑥ 이어폰 일반 기본 -42dB — -46dB 연결 안 됨, -40dB 연결
+r = simulate([-62.0] * 11 + [-46.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-42.0)
+check('시뮬: 이어폰 일반(기본 -42dB) — -46dB 는 문턱 아래로 연결 안 됨', r['connections'] == 0)
+r = simulate([-62.0] * 11 + [-40.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-42.0)
+check('시뮬: 이어폰 일반(기본 -42dB) — -40dB 말소리에 연결', r['connections'] == 1 and r['opened_frame'] == 11)
 r = simulate([-62.0] * (8000 // 20), earphone=True, soft_gate_on=False)
 check('시뮬: 이어폰 !softGateOn 무음 8초 → 연결 0건', r['connections'] == 0 and r['result'] == 'no_speech')
-r = simulate([-62.0] * 10 + [-40.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=False)
-check('시뮬: 이어폰 !softGateOn — -40dB 작은 목소리에 연결', r['connections'] == 1 and r['opened_frame'] == 10)
+r = simulate([-62.0] * 11 + [-40.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=False)
+check('시뮬: 이어폰 !softGateOn — -40dB 작은 목소리에 연결', r['connections'] == 1 and r['opened_frame'] == 11)
 # ⑦ SCO 주머니 -26dB 존중
-r = simulate([-62.0] * 10 + [-30.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-26.0)
+r = simulate([-62.0] * 11 + [-30.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-26.0)
 check('시뮬: 👖 SCO 주머니 모드(-26dB) — -30dB 는 문턱 아래로 연결 안 됨 (설정 존중)', r['connections'] == 0)
-r = simulate([-62.0] * 10 + [-20.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-26.0)
-check('시뮬: 👖 SCO 주머니 모드(-26dB) — -20dB 에 연결', r['connections'] == 1 and r['opened_frame'] == 10)
-# ⑧ 시끄러운 길(-45dB)에서도 lazyTriggerDb 상한(-44dB)으로 -42dB 말을 열 수 있다
+r = simulate([-62.0] * 11 + [-20.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True, ear_floor_cfg=-26.0)
+check('시뮬: 👖 SCO 주머니 모드(-26dB) — -20dB 에 연결', r['connections'] == 1 and r['opened_frame'] == 11)
+# ⑧ [v315 원복] 시끄러운 길(-45dB) — 완화 상한(-44dB) 제거로 문턱(-38dB) 위 소리만 열린다
 r = simulate([-45.0] * 300 + [-42.0] * 60 + [-45.0] * 100, earphone=False, soft_gate_on=True)
-check('시뮬: 주변 소음 -45dB(문턱 -39dB)에서도 일반 lazyTriggerDb 상한 -44dB 덕분에 -42dB 말에 연결',
-      r['connections'] == 1 and r['opened_frame'] == 300, 'opened=%s' % r['opened_frame'])
+check('시뮬: 주변 소음 -45dB → 문턱 -38dB · -42dB 말은 열리지 않는다 (v309 상한 -44dB 원복)', r['connections'] == 0)
+r = simulate([-45.0] * 300 + [-30.0] * 60 + [-45.0] * 100, earphone=False, soft_gate_on=True)
+check('시뮬: 주변 소음 -45dB 에서도 -30dB 말소리는 문턱(-38dB)을 넘어 연결', r['connections'] == 1 and r['opened_frame'] == 300,
+      'opened=%s' % r['opened_frame'])
 # ⑨ cancel — 무음 중 3초 종료 0건 (자동/켜놓기), 수동은 즉시 연결 후 cancel 도 정상
 r = simulate([-62.0] * 400, stop_at=150)
 check('시뮬: 자동/켜놓기 무음 대기 중 cancel(3초) → 연결 0건', r['connections'] == 0 and r['result'] == 'cancelled')
 r = simulate([-62.0] * 400, manual=True, stop_at=150)
 check('시뮬: 수동 즉시 연결 뒤 cancel(3초) → 연결 1건 후 cancelled', r['connections'] == 1 and r['result'] == 'cancelled')
 # ⑩ SCO 무음 폴백 뒤 forceRaw — 폰 마이크 문턱
-r = simulate([-62.0] * 10 + [-30.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True,
+r = simulate([-62.0] * 11 + [-30.0] * 60 + [-62.0] * 100, earphone=True, soft_gate_on=True,
              ear_floor_cfg=-26.0, force_raw=True)
 check('시뮬: SCO 무음 폴백 뒤(forceRaw) — 폰 마이크 문턱으로 -30dB 말소리에 연결',
-      r['connections'] == 1 and r['opened_frame'] == 10)
+      r['connections'] == 1 and r['opened_frame'] == 11)
 
 print('\n' + '=' * 70)
 if fails:
