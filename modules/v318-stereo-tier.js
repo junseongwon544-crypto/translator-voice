@@ -9,6 +9,11 @@
       · 큐 소리가 끝나기 전에는 dialogStart 가 마이크를 열지 않는다 (window.jb325CueRemain)
    v326 🔇 대기 안내·Speak 큐 무음 수정 (네이티브 MediaPlayer 전환) — JS 훅·문구는 v325 그대로
       · speakCueDiag / pauseGuideDiag 에 played(실제 재생 길이 ms) 를 함께 받아 진단 칩 sp/pg 에 표시
+   v327 ⏱️ 자동 대화 + 이어폰(A2DP/유선 · noSco1) TTS→마이크 갭 단축 — 1500ms → 600ms (index.html v327Gap · Native AUTO_EAR_TTS_MIC_GAP_MS)
+      · Speak 큐(「차례」/「Turn」 0.44~0.48s)가 끝나는 무렵에 마이크가 바로 열린다 · 스피커 자동 대화 1500ms 유지
+      · 진단 칩 끝에 gap=<ms>(네이티브 ttsGap: noSco 600 · 핸즈프리 250 · 스피커 1500) 표시
+      · 다른 앱에서 돌아오면 자동 대화 모드는 꺼진 상태 디폴트(onAppResume 자동 재시작 제거 · index.html)
+      · ⏸ 대기 소리(멜로디·안내)는 이어폰 연결 시에만 — 스피커에서는 무음(정리만) · 대기 중 화면 중앙 배너(#v327PauseBanner) + 화면 아무 곳 터치 → 재개
 
    ① 🎧 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거 · v325: 모노 — L/R 패닝·배지 없음)
       · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 소리는 양쪽 귀 공통(모노)
@@ -45,6 +50,10 @@
     pauseBtn:{ko:'⏸ 대기',en:'⏸ Pause',ja:'⏸ 待機',zh:'⏸ 暂停',th:'⏸ พัก',vi:'⏸ Tạm dừng',es:'⏸ Pausar'},
     resumeBtn:{ko:'▶ 재개',en:'▶ Resume',ja:'▶ 再開',zh:'▶ 继续',th:'▶ เล่นต่อ',vi:'▶ Tiếp tục',es:'▶ Reanudar'},
     pausedToast:{ko:'⏸ 잠시 대기 중 — 이어폰 버튼을 한 번 누르거나 ▶ 재개를 누르세요',en:'⏸ Paused — press your earbud once or tap ▶ Resume',ja:'⏸ 待機中 — イヤホンのボタンを1回押すか ▶ 再開をタップ',zh:'⏸ 已暂停 — 按一下耳机按钮或点 ▶ 继续',th:'⏸ พักอยู่ — กดปุ่มหูฟังหนึ่งครั้งหรือแตะ ▶ เล่นต่อ',vi:'⏸ Đang tạm dừng — nhấn nút tai nghe một lần hoặc chạm ▶ Tiếp tục',es:'⏸ En pausa — pulsa el botón del auricular una vez o toca ▶ Reanudar'},
+    /* v327 ⏸ 대기 중앙 배너(스피커 포함 공통) · 스피커는 대기 소리 없음 */
+    pauseBannerTitle:{ko:'잠시 쉬는 중이에요',en:'Taking a short pause',ja:'少し休んでいます',zh:'正在稍作休息',th:'พักสักครู่',vi:'Đang tạm nghỉ một chút',es:'En pausa corta'},
+    pauseBannerSub:{ko:'화면을 터치하면 다시 시작해요.',en:'Tap the screen to start again.',ja:'画面をタッチすると再開します。',zh:'轻触屏幕即可重新开始。',th:'แตะหน้าจอเพื่อเริ่มอีกครั้ง',vi:'Chạm vào màn hình để bắt đầu lại.',es:'Toca la pantalla para empezar de nuevo.'},
+    pauseToastNoEar:{ko:'⏸ 잠시 쉬는 중이에요 — 화면을 터치하거나 ▶ 재개를 누르면 다시 시작돼요',en:'⏸ Paused — tap the screen or press ▶ Resume to start again',ja:'⏸ 待機中 — 画面をタッチするか ▶ 再開を押すと再開します',zh:'⏸ 已暂停 — 轻触屏幕或点 ▶ 继续即可重新开始',th:'⏸ พักอยู่ — แตะหน้าจอหรือกด ▶ เล่นต่อเพื่อเริ่มอีกครั้ง',vi:'⏸ Đang tạm dừng — chạm màn hình hoặc nhấn ▶ Tiếp tục để bắt đầu lại',es:'⏸ En pausa — toca la pantalla o pulsa ▶ Reanudar para empezar de nuevo'},
     resumedToast:{ko:'▶ 다시 듣는 중',en:'▶ Listening again',ja:'▶ また聞いています',zh:'▶ 重新开始聆听',th:'▶ กำลังฟังอีกครั้ง',vi:'▶ Đang nghe lại',es:'▶ Escuchando de nuevo'},
     pauseGuide:{
       ko:'대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.',
@@ -414,13 +423,20 @@
     if(diagSt.pauseAt > 0){ diagSt.pauseJs = Math.max(0, nowMs() - diagSt.pauseAt); diagSt.pauseAt = 0; }
     paintButtons(s);
     paintDiag();
-    /* v325 🎵 대기 중 음악 + 대기 안내 — 양쪽 귀 공통(모노) · 차례(다음에 말할 사람) 언어로 안내 */
-    if(s.earOn){
-      pauseAudioStart(langNow());
-    } else if(s.dialogOn){
-      pauseAudioStart(s.listenLang || langNow());
+    /* v327 🔇 대기 소리(멜로디·안내)는 이어폰 연결 시에만 — 스피커(이어폰 없음)에서는 아무 소리도 내지 않는다 (정리만) */
+    try{ queryRoute(); }catch(eQ327){}
+    var earNow = earbudConnected();
+    if(earNow){
+      /* v325 🎵 대기 중 음악 + 대기 안내 — 양쪽 귀 공통(모노) · 차례(다음에 말할 사람) 언어로 안내 */
+      if(s.earOn){
+        pauseAudioStart(langNow());
+      } else if(s.dialogOn){
+        pauseAudioStart(s.listenLang || langNow());
+      }
+    } else {
+      stopAudioAll();   /* v327 🔇 스피커 대기 — 멜로디·안내 없음 (pauseEnd·voice clip 정리만) */
     }
-    toast(t('pausedToast'));
+    toast(earNow ? t('pausedToast') : t('pauseToastNoEar'));
     try{ if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('jb318:pause', { detail:{ manual:!!manual, reason:String(reason || '') } })); }catch(eEv){}
     return true;
   }
@@ -566,7 +582,14 @@
         'html{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         'body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         /* v322 🔬 자동모드 활성 시 화면 아래 1줄 진단 칩 — 탭하면 클립보드 복사 */
-        '#v322Diag{position:fixed;left:6px;right:6px;bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 4px);z-index:99999;display:none;padding:3px 8px;border-radius:8px;background:rgba(17,24,39,.86);color:#f9fafb;font:9.5px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;-webkit-user-select:text;user-select:text;box-shadow:0 1px 6px rgba(0,0,0,.35)}';
+        '#v322Diag{position:fixed;left:6px;right:6px;bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 4px);z-index:99999;display:none;padding:3px 8px;border-radius:8px;background:rgba(17,24,39,.86);color:#f9fafb;font:9.5px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;-webkit-user-select:text;user-select:text;box-shadow:0 1px 6px rgba(0,0,0,.35)}' +
+        /* v327 ⏸ 대기 중앙 알림 배너 — 다크 반투명 · 둥근 모서리 · 아이콘 블록 + 굵은 제목 + 작은 안내 2줄 */
+        '#v327PauseBanner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100000;display:none;align-items:center;gap:14px;max-width:calc(100vw - 44px);box-sizing:border-box;padding:16px 18px;border-radius:26px;background:rgba(18,18,22,0.86);color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;font-family:inherit}' +
+        '#v327PauseBanner.on{display:flex}' +
+        '#v327PauseBanner .v327pbIco{flex:0 0 auto;width:46px;height:46px;border-radius:18px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}' +
+        '#v327PauseBanner .v327pbTx{min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}' +
+        '#v327PauseBanner .v327pbTtl{font-size:16px;font-weight:900;line-height:1.3;white-space:normal}' +
+        '#v327PauseBanner .v327pbSub{font-size:12.5px;font-weight:600;line-height:1.4;opacity:.86;white-space:normal}';
       (document.head || document.body).appendChild(stEl);
     }catch(e){}
   }
@@ -688,6 +711,54 @@
       }
     }catch(e){}
   }
+  /* ---------- v327 ⏸ 대기 중앙 배너 + 화면 아무 곳 터치 → 재개 ---------- */
+  var pauseDocBound = false;
+  function pauseDocClick(ev){
+    if(!paused) return;
+    /* 대기 중 화면 어디든 터치하면 재개 — 캡처하지 않고 다른 버튼 조작을 막지 않는다 */
+    try{ if(ev && ev.target && ev.target.closest && ev.target.closest('#v316PauseBtn')) return; }catch(e0){}
+    resume();
+  }
+  function paintPauseBanner(){
+    try{
+      var b = el('v327PauseBanner');
+      if(!paused){ if(b && b.classList) b.classList.remove('on'); return false; }
+      var ttl = t('pauseBannerTitle'), sub = t('pauseBannerSub');
+      if(!b){
+        if(typeof document === 'undefined' || !document || !document.body || !document.createElement) return false;
+        b = document.createElement('div');
+        b.id = 'v327PauseBanner';
+        b.className = 'v327pb';
+        b.setAttribute('role', 'button');
+        var ico = document.createElement('div'); ico.className = 'v327pbIco'; ico.textContent = '⏸';
+        var tx = document.createElement('div'); tx.className = 'v327pbTx';
+        var ttlEl = document.createElement('b'); ttlEl.className = 'v327pbTtl'; ttlEl.textContent = ttl;
+        var subEl = document.createElement('span'); subEl.className = 'v327pbSub'; subEl.textContent = sub;
+        tx.appendChild(ttlEl); tx.appendChild(subEl); b.appendChild(ico); b.appendChild(tx);
+        b.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e1){} resume(); });
+        document.body.appendChild(b);
+      } else {
+        try{
+          var ch = b.children || [];
+          for(var i = 0; i < ch.length; i++){
+            if(ch[i] && ch[i].className === 'v327pbTx'){
+              var g = ch[i].children || [];
+              if(g[0] && g[0].textContent !== ttl) g[0].textContent = ttl;
+              if(g[1] && g[1].textContent !== sub) g[1].textContent = sub;
+            }
+          }
+        }catch(e2){}
+      }
+      try{ b.setAttribute('aria-label', ttl + ' · ' + sub); }catch(e3){}
+      if(b.classList) b.classList.add('on');
+      if(!pauseDocBound && typeof document !== 'undefined' && document && document.addEventListener){
+        pauseDocBound = true;
+        try{ document.addEventListener('click', pauseDocClick, false); }catch(e4){}
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+
   function paintButtons(s){
     try{
       s = s || st();
@@ -702,6 +773,7 @@
         if(pb.classList){ if(paused) pb.classList.add('on'); else pb.classList.remove('on'); }
       }
       paintPocketToggle();
+      paintPauseBanner();   /* v327 ⏸ 대기 중에만 중앙 배너 표시 */
     }catch(e){}
   }
   function paintAll(){
@@ -770,13 +842,14 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    return 'v326 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v327 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
       + ' | ' + stTxt
       + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-')
       + ' | ' + spTxt + ' | ' + pgTxt + ' | ' + amTxt + ' | ' + cutTxt;
+    return dgTxt + (nd.ttsGap != null ? (' | gap=' + nd.ttsGap) : '');
   }
   function diagCopyText(){
     var txt = '';
@@ -1005,7 +1078,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 326,
+    version: 327,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1036,9 +1109,10 @@
     SPEAK: V325_SPEAK,
     setNow: function(v){ testNow = Number(v) || 0; },
     tick: tick,
-    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; diagSt.cut = { w:'', lang:'', ms:-1, n:0 }; window.__jb326FinalWhy = ''; },
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; diagSt.cut = { w:'', lang:'', ms:-1, n:0 }; window.__jb326FinalWhy = ''; try{ paintPauseBanner(); }catch(ePR){} },
     enterPause: enterPause,
     resume: resume,
+    paintPause: paintPauseBanner,
     onStereoClick: onStereoClick,
     onPauseClick: onPauseClick,
     paintPocket: paintPocketToggle,

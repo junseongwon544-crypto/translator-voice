@@ -6201,24 +6201,24 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== v282 🫧 쪽지·팝업·시트 카드 반투명 유리 배경 + 🐝 PRO 배지 겹침 수정 ====
      준 요청(2026-12-20): "지금 이렇게 나오는 쪽지 형태의 페이지들은 모두 다 배경을 반투명으로 바꿔 줄래? 흰색에서 반투명."
        · 여행 비서·번역기 위에 뜨는 쪽지·팝업·시트 카드의 단색 흰 배경(--card)을 은은한 반투명 유리(blur 16px → v286: 4px)로 바꾼다.
-       · 밝은 모드: rgba(255,255,255,.92) · 밝은 테두리 rgba(255,255,255,.55) · 부드러운 그림자 (v286: 발열·버벅임 1차 다이어트 — 불투명도를 올리고 blur 를 4px 로 줄임)
-       · 다크 모드: rgba(24,26,34,.92) · 테두리 rgba(255,255,255,.14) (html[data-theme="dark"] · prefers-color-scheme:dark 둘 다)
+       · 밝은 모드: rgba(255,255,255,.62) · 밝은 테두리 rgba(255,255,255,.55) · 부드러운 그림자 (v327: 다시 반투명 — blur 4px → 10px)
+       · 다크 모드: rgba(24,26,34,.66) · 테두리 rgba(255,255,255,.14) (html[data-theme="dark"] · prefers-color-scheme:dark 둘 다)
        · 전체화면 페이지(#aiModal .procard · #v276CommModal .procard · #v265CallModal .v265cCard)는 기존 투명 배경을 그대로 둔다
          (ID 가 붙은 기존 선택자가 더 세므로 이 블록의 클래스 선택자보다 우선한다).
        · 카드 안의 버튼·입력칸·본문 조각은 기존 --card/--bg 를 그대로 써서 글씨 가독성과 버튼 대비를 유지한다. */
   :root{
-    --v282-glass-bg:rgba(255,255,255,.92);
+    --v282-glass-bg:rgba(255,255,255,.62);
     --v282-glass-border:rgba(255,255,255,.55);
     --v282-glass-shadow:0 20px 50px rgba(15,23,42,.20),0 2px 10px rgba(15,23,42,.06);
   }
   html[data-theme="dark"]{
-    --v282-glass-bg:rgba(24,26,34,.92);
+    --v282-glass-bg:rgba(24,26,34,.66);
     --v282-glass-border:rgba(255,255,255,.14);
     --v282-glass-shadow:0 20px 50px rgba(0,0,0,.50),0 2px 10px rgba(0,0,0,.30);
   }
   @media (prefers-color-scheme:dark){
     :root:not([data-theme="light"]){
-      --v282-glass-bg:rgba(24,26,34,.92);
+      --v282-glass-bg:rgba(24,26,34,.66);
       --v282-glass-border:rgba(255,255,255,.14);
       --v282-glass-shadow:0 20px 50px rgba(0,0,0,.50),0 2px 10px rgba(0,0,0,.30);
     }
@@ -6242,8 +6242,8 @@ window.addEventListener('unhandledrejection', function(e){
   #v279VerdictCard,
   #v281HubCard{
     background:var(--v282-glass-bg);
-    -webkit-backdrop-filter:blur(4px);
-    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
     border:1px solid var(--v282-glass-border);
     box-shadow:var(--v282-glass-shadow);
   }
@@ -7275,7 +7275,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.126</div>
+    <div class="footver">June bee Version 1.0.127</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8457,7 +8457,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.126</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.127</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -15990,6 +15990,11 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ==== v156 echo guard + hold tail — tests/ui_echo_map_v156.py 가 이 블록을 그대로 실행해 검사한다 ==== */
   var V156_SPEAK_GAP_MS = 1000;       // 읽기가 끝난 뒤 마이크를 다시 열기까지 쉬는 시간 (v180: 450 → 1000)
+  /* v327 🎧 자동 대화+이어폰: TTS→마이크 갭 600ms (스피커·핸즈프리 그대로) */
+  function v327Gap(base){
+    try{ if(typeof dialogOn !== 'undefined' && dialogOn && typeof window !== 'undefined' && window.v318 && typeof window.v318.earbudConnected === 'function' && window.v318.earbudConnected()) return Math.min(base, 600); }catch(e327){}
+    return base;
+  }
   var V156_HOLD_TAIL_MS = 250;        // 손을 뗀 뒤에도 마이크를 더 열어 두는 꼬리
   var V156_HOLD_FINAL_MAX_MS = 450;   // 꼬리 뒤 마무리(srFinal)를 더 기다리는 상한
   var holdTailTimer = null, holdFinalTimer = null, holdTailWhich = null;
@@ -16009,7 +16014,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v156DeferDialog(keepText){
     if(typeof dialogOn !== 'undefined' && !dialogOn) return false;
     clearTimeout(restartTimer);
-    restartTimer = setTimeout(function(){ dialogStart(keepText); }, V156_SPEAK_GAP_MS);
+    restartTimer = setTimeout(function(){ dialogStart(keepText); }, v327Gap(V156_SPEAK_GAP_MS));
     return true;
   }
   // 손을 뗀 꼬리·마무리 대기 타이머를 모두 정리한다 (새 듣기를 시작할 때도 부른다)
@@ -16144,7 +16149,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ return !!(typeof AND !== 'undefined' && AND && typeof AND.isBluetoothEnabled === 'function' && AND.isBluetoothEnabled()); }
     catch(e){ return false; }
   }
-  function v177GapMs(){ return v177BtOn() ? V177_ECHO_GAP_BT_MS : V177_ECHO_GAP_MS; }
+  function v177GapMs(){ var b = v177BtOn() ? V177_ECHO_GAP_BT_MS : V177_ECHO_GAP_MS; try{ if(typeof v327Gap === 'function') b = v327Gap(b); }catch(e327g){} return b; }
   // 읽은 뒤 잔향 대기 중인가
   function v177Cooling(now){
     if(!(v177SpeakUntil >= 0)) return false;
@@ -17060,7 +17065,7 @@ window.addEventListener('unhandledrejection', function(e){
        || (typeof v177IsEcho === 'function' && v177IsEcho(q))){
       try{ if(typeof v250PartialCancel === 'function') v250PartialCancel(); }catch(eP250de1){}
       clearTimeout(restartTimer);
-      if(dialogOn) restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
+      if(dialogOn) restartTimer = setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS));
       return;
     }
     // 무음 속에서 Whisper 가 같은 문장을 지어내 수십 번 되풀이하던 문제:
@@ -17105,7 +17110,7 @@ window.addEventListener('unhandledrejection', function(e){
           if(dialogOn){
             if(autoTurn) flipListen();
             clearTimeout(restartTimer);
-            restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);   // v156: 마이크를 열기 전 450ms 여유
+            restartTimer = setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS));   // v156: 마이크를 열기 전 450ms 여유
           }
           return;
         }
@@ -17118,7 +17123,7 @@ window.addEventListener('unhandledrejection', function(e){
             if(autoTurn) flipListen();
             clearTimeout(restartTimer);
             // v156: 읽기가 끝난 그 순간 바로 열지 않는다 — 스피커 잔향을 받아 적던 에코 방지(450ms)
-            restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
+            restartTimer = setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS));
           }
         });
       }).catch(function(){
@@ -17128,7 +17133,7 @@ window.addEventListener('unhandledrejection', function(e){
         try{ if(typeof detectTag !== 'undefined' && detectTag) detectTag.textContent = ''; }catch(eDT302b){}   /* v302 */
         if(dialogOn){
           clearTimeout(restartTimer);
-          restartTimer = setTimeout(dialogStart, V156_SPEAK_GAP_MS);
+          restartTimer = setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS));
         }
       });
     };
@@ -21040,7 +21045,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '126';
+    if(!ver) ver = '1.0.' + '127';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -25159,10 +25164,9 @@ window.addEventListener('unhandledrejection', function(e){
     if(!appPaused) return;
     appPaused = false;
     try{ tripTrackNow(); }catch(e){}               // v139: 앱으로 돌아오면 지금 위치를 오늘 동선에
-    if(wasDialogOnBeforePause && !dialogOn && !(typeof v221EarActive === 'function' && v221EarActive())){
-      wasDialogOnBeforePause = false;
-      try{ dialogBtn.click(); }catch(e){}
-    }
+    /* v327 🔒 다른 앱에서 돌아오면 자동 대화 모드는 꺼진 상태가 디폴트 — 새는 소리·오작동 방지 (비서 화면에서 돌아올 때와 같다)
+       예전에는 wasDialogOnBeforePause 일 때 자동 모드를 다시 켰다 — 이제 돌아와도 자동 재시작하지 않는다 */
+    wasDialogOnBeforePause = false;
   }
   window.__onAppPause = onAppPause;
   window.__onAppResume = onAppResume;
@@ -59706,7 +59710,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;
+  var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {

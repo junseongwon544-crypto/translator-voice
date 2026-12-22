@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v318 검사 — June bee v318 기능 (현재 1.0.126 / versionCode 326)
+"""v318 검사 — June bee v318 기능 (현재 1.0.127 / versionCode 327)
   🎧 이어폰 모드 (L/R 스테레오) + 10초 무음 자동 대기 + 3단 등급 게이트 (무료 광고 0개)
 
-  ① 버전 319 / 1.0.126 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.127 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html 최소 훅 — jbRequirePro(jb318TierCheck) · 일시정지 가드 · speakText 패닝 훅 · flipListen 훅
        · v202SyncFlightAlerts 등급 훅 · v265CallOpen AI 튜터 숨김 가드 · window.jb318 내부 훅
   ③ MainActivity.kt / DeepgramSpeech.kt — AudioDeviceCallback · getAudioRoute · routeClassNow
@@ -155,20 +155,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.126 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.127 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 326 · versionName "1.0.126"',
-      re.search(r'versionCode\s*=\s*326\b', GRADLE_TXT) is not None and 'versionName = "1.0.126"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.126 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.126 · 1.0.117 잔존 0',
-      html.count('June bee Version 1.0.126') == 2
-      and "var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;" in html
-      and "ver = '1.0.' + '126'" in html
+check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
+      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.127 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.127 · 1.0.117 잔존 0',
+      html.count('June bee Version 1.0.127') == 2
+      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
+      and "ver = '1.0.' + '127'" in html
       and '1.0.117' not in html and '1.0.114' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.126 · 1.0.117 잔존 0',
-      V160.count('June bee Version 1.0.126') == 7 and '1.0.117' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.127 · 1.0.117 잔존 0',
+      V160.count('June bee Version 1.0.127') == 7 and '1.0.117' not in V160)
 check('v319·v318 공지 카드 7개 국어 noticeBody 맨 위 · v317 아래',
       NOTICES.count('✨ June bee v318 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
 cards = re.findall(r'✨ June bee v318 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v318 공지 — 비한국어 6개 국어 한글 0건',
@@ -408,7 +408,7 @@ E = lambda js: ctx.eval(js)
 J = lambda js: json.loads(ctx.eval(js))
 
 r = J("JSON.stringify({tier:window.jbGetTier(), ver:window.v318.version})")
-check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 326, str(r))
+check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 327, str(r))
 r = J("window.__proUnlocked = true; JSON.stringify({tier:window.jbGetTier()})")
 check('quickjs: 기본 등급 — jbProUnlocked() (30일 체험 중) → pro (기존 체험 흐름 호환)', r['tier'] == 'pro', str(r))
 r = J("window.__proUnlocked = false; window.v318.setTier('premium'); JSON.stringify({tier:window.jbGetTier()})")
@@ -497,8 +497,8 @@ r = J("window.v318.resetState(); __st.dialogOn=false; __st.earOn=true; __st.list
 check('quickjs: 핸즈프리 10초 무음 — 차례 구분 없이 대기 음악·안내(pauseBegin) 1회 · 띵 없음',
       r['paused'] is True and r['cue'] == [] and len(r['pause']) == 1 and r['pause'][0][0] == 'ko' and r['speakDelta'] == 0, str(r))
 r = J("window.v318.resetState(); __st.earOn=false; __st.dialogOn=true; window.v318.setRoute('SPEAKER',{a2dp:false,bt:false}); window.v318.setNow(400000); window.v318.tick(); window.v318.setNow(410001); var p0=__calls.speak.length; var c0=__calls.cue.length; var p0z=__calls.pause.length; window.v318.tick(); JSON.stringify({paused:window.v318.isPaused(), cueDelta:__calls.cue.length-c0, speakDelta:__calls.speak.length-p0, pause:__calls.pause.slice(p0z)})")
-check('quickjs: 자동모드 + 이어폰 미연결 — 띵 없이 pauseBegin(ko, 미연결 안내) · 차례 언어 유지',
-      r['paused'] is True and r['cueDelta'] == 0 and r['speakDelta'] == 0 and r['pause'] == [['ko', False]], str(r))
+check('quickjs: 자동모드 + 이어폰 미연결(스피커) — 대기 소리 0회(pauseBegin 없음 · v327) · 차례 언어 유지',
+      r['paused'] is True and r['cueDelta'] == 0 and r['speakDelta'] == 0 and r['pause'] == [], str(r))
 r = J("window.v318.resetState(); __st.earOn=false; __st.dialogOn=true; window.v318.setRoute('A2DP',{a2dp:true}); window.v318.setNow(500000); window.v318.tick(); window.v318.tick(); window.__on.srFinal({}); window.v318.setNow(509000); window.v318.tick(); var pA=window.v318.isPaused(); window.v318.setNow(510500); window.v318.tick(); JSON.stringify({pA:pA, pB:window.v318.isPaused()})")
 check('quickjs: 중간에 인식 결과(srFinal)가 오면 10초 무음 타이머가 그 시점부터 다시 센다',
       r['pA'] is False and r['pB'] is True, str(r))

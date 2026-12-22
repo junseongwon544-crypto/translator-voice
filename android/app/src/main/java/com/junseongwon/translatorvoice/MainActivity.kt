@@ -606,6 +606,9 @@ class MainActivity : Activity() {
         // v180: 읽기가 끝난 뒤 마이크를 다시 열기까지 최소 대기 — 스피커 잔향을 받아 적지 않는다
         //   v198: 1000 → 1500ms — 삼성 TTS 스피커 꼬리가 onDone 뒤에도 1초 넘게 남아 두 번 읽혔다
         const val TTS_MIC_GAP_MS = 1500L
+        /** v327 ⏱️ 자동 대화 + 이어폰(폰 마이크 · A2DP 스테레오 — autoStereoNoSco) 은 이어폰 소리가 폰 마이크로 돌아오지 않으므로
+         *   TTS 가 끝난 뒤 마이크를 여는 대기를 600ms 로 줄인다 (스피커 1500 유지 · 준 제보 "Turn 나오고 나서 말해도 입력이 3초 뒤") */
+        const val AUTO_EAR_TTS_MIC_GAP_MS = 600L
         /** v232: 🎧 이어폰 모드는 폰 스피커 울림이 없으므로 TTS 뒤 마이크 대기를 250ms 로 짧게 (문장 간 15초 지연 수정) */
         const val EARPHONE_TTS_MIC_GAP_MS = 250L
         /** v233 🌐 인앱 브라우저 자동 번역 — WebView 안에서 도는 스크립트 (onPageFinished 마다 evaluateJavascript 로 주입).
@@ -5372,6 +5375,8 @@ class MainActivity : Activity() {
                 val scoOn = try { am?.isBluetoothScoOn ?: false } catch (t: Throwable) { false }
                 o.put("scoOn", scoOn)
                 o.put("noSco", autoStereoNoSco)
+                /* v327 ⏱️ 지금 TTS→마이크 갭(ms) — autoStereoNoSco 600 · 핸즈프리 250 · 스피커 1500 (진단 칩 gap=) */
+                o.put("ttsGap", if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else if (autoStereoNoSco) AUTO_EAR_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS)
                 /* v326 🔎 오디오 모드·SCO 변경 추적 — am=모드×3으로바꾼횟수(last=마지막 호출 chg=관찰된 변화수) */
                 try { amObserve(am, "diag") } catch (t: Throwable) { }
                 o.put("amN", amCallN)
@@ -7286,7 +7291,8 @@ class MainActivity : Activity() {
             }, 250L)
             return
         }
-        val ttsGapMs = if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS
+        /* v327 🎧 자동 대화 + 이어폰(autoStereoNoSco) = 600ms · 핸즈프리(earphoneMode) 250ms · 스피커(에코) 1500ms 유지 */
+        val ttsGapMs = if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else if (autoStereoNoSco) AUTO_EAR_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS
         val gapLeft = ttsGapMs - (SystemClock.uptimeMillis() - ttsEndedAt)
         if (gapLeft > 0 && tries < 12) {
             ui.postDelayed({

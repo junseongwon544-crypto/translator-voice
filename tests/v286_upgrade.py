@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v286 검사 — June bee v286 (1.0.126) 🚀 구현 1~11
+"""v286 검사 — June bee v286 (1.0.127) 🚀 구현 1~11
 
-  ① 버전 286 / 1.0.126 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 286 / 1.0.127 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
   ② ✈️ 공항 안내음 4종 — res/raw mp3 4개 크기 · FlightAlertWorker 채널 4개·상태 매핑
   ③ 📖 여행 비서 설명서 2/8 문구 보강(7개 국어) · 제목 중복 이모지 제거
   ④ ⚡ 라이브 AI 스트리밍(:streamGenerateContent?alt=sse) · 모델 우선순위 · 768px/0.70 · 문장 첫 TTS(quickjs)
@@ -84,17 +84,17 @@ def i18n_row(key, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 286 / 1.0.126 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 286 / 1.0.127 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 326 · versionName 1.0.126',
-      vc is not None and int(vc.group(1)) == 326 and vn is not None and vn.group(1) == '1.0.126',
+check('gradle versionCode 327 · versionName 1.0.127',
+      vc is not None and int(vc.group(1)) == 327 and vn is not None and vn.group(1) == '1.0.127',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.126 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
-      html.count('1.0.126') == 9 and html.count('1.0.85') == 0
-      and "ver = '1.0.' + '126'" in html and "var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;" in html,
-      str(html.count('1.0.126')))
+check('1.0.127 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
+      html.count('1.0.127') == 9 and html.count('1.0.85') == 0
+      and "ver = '1.0.' + '127'" in html and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html,
+      str(html.count('1.0.127')))
 cards286 = re.findall(r'✨ June bee v286 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['4종', '스트리밍', 'gemini-2.5-flash-lite', '지연 예상', '실시간 교통', '5칸', '52px', 'Deepgram', '1.4초',
            'blur', 'PRO', 'PREMIUM', '무료 키 받기', '붙여넣기', '슬라이더']
@@ -103,8 +103,8 @@ check('v286 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 1~11 
       len(cards286) == 7 and not [c[:20] for i, c in enumerate(cards286) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards286)) + ' missing=' + str(missing[:4]))
 check('v287 카드가 각 언어 noticeBody 맨 위 (v286·v285·v284 아래로 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" in html
       and html.count('✨ June bee v286 ') == 7
       and html.find('✨ June bee v295 ') < html.find('✨ June bee v286 ') < html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 '))
 check('v286 공지 비한국어 6장 한글 0건',
@@ -366,10 +366,10 @@ check('quickjs: 말할 언어 토글 — 기본 모국어(ko-KR) · 연습으로
 print('\n[⑧ ❄️ 발열·버벅임 1차 다이어트]')
 # ======================================================================
 blurs = [int(x) for x in re.findall(r'backdrop-filter:blur\((\d+)px\)', html)]
-check('backdrop-filter 35곳 모두 blur ≤4px (12~16px 잔존 0)',
-      len(blurs) >= 20 and max(blurs) <= 4, 'n=%d max=%s' % (len(blurs), max(blurs) if blurs else ''))
-check('유리 배경 .92 — --v282-glass-bg 밝은 rgba(255,255,255,.92) · 다크 rgba(24,26,34,.92) 2곳',
-      '--v282-glass-bg:rgba(255,255,255,.92);' in html and html.count('--v282-glass-bg:rgba(24,26,34,.92);') == 2)
+check('backdrop-filter 모두 blur ≤10px (v327 유리 카드만 10px 2곳 · 나머지 ≤4px · 12~16px 잔존 0)',
+      len(blurs) >= 20 and max(blurs) <= 10 and blurs.count(10) == 2, 'n=%d max=%s' % (len(blurs), max(blurs) if blurs else ''))
+check('유리 배경 반투명 (v327) — --v282-glass-bg 밝은 rgba(255,255,255,.62) · 다크 rgba(24,26,34,.66) 2곳',
+      '--v282-glass-bg:rgba(255,255,255,.62);' in html and html.count('--v282-glass-bg:rgba(24,26,34,.66);') == 2)
 guarded = html.count('typeof v286Hidden === \'function\' && v286Hidden()')
 check('상시 setInterval 가드 — v286Hidden 폴링 스킵 %d곳 (photoLive·aiRing·taxiWatch·recTimer·wxClock·ltTimer·rainBanner·v231Ring·v218Key·v242Mic·v265Call)' % guarded,
       guarded >= 11 and 'function v286Hidden(){' in html and 'function v286PollSkip(name){' in html)

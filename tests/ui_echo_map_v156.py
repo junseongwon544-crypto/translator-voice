@@ -400,10 +400,10 @@ check('js_start_hold_abort', 'v156HoldAbortTimers()' in STARTLISTEN, '새 듣기
 check('js_dialog_guard', 'if(typeof v156SpeakHold === \'function\' && v156SpeakHold()){' in DIALOGSTART
       and 'v156DeferDialog(keepText);' in DIALOGSTART, '자동모드는 읽는 중에 마이크를 열지 않는다')
 check('js_defer_gap', 'V156_SPEAK_GAP_MS' in func_src(html, 'v156DeferDialog'), '미룰 때도 450ms')
-check('js_dialoghandle_gap', DIALOGHANDLE.count('setTimeout(dialogStart, V156_SPEAK_GAP_MS)') >= 3
+check('js_dialoghandle_gap', DIALOGHANDLE.count('setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS))') >= 3
       and 'setTimeout(dialogStart, 350)' not in DIALOGHANDLE,
-      '자동모드 다음 턴은 읽기가 끝난 뒤 450ms (%d곳)'
-      % DIALOGHANDLE.count('setTimeout(dialogStart, V156_SPEAK_GAP_MS)'))
+      '자동모드 다음 턴은 읽기가 끝난 뒤 450ms (%d곳 · v327 이어폰 600ms)'
+      % DIALOGHANDLE.count('setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS))'))
 check('js_quiet_fn', 'stopSpeak()' in func_src(html, 'v156QuietForListen'), '읽던 소리를 끊는다')
 
 HARNESS4 = r'''
@@ -497,7 +497,7 @@ check('js_echo_guard', 'v156IsSpeakerEcho(q)' in DIALOGHANDLE
       '자동모드는 반복 검사보다 먼저 에코를 버린다')
 check('js_echo_window', 'var V156_ECHO_WINDOW_MS = 3000;' in V156_FILTER, '읽고 3초 안의 소리만 에코로 본다')
 check('js_echo_sim', 'var V156_ECHO_SIM = 0.82;' in V156_FILTER, '유사도 0.82 이상')
-check('js_echo_retry', 'setTimeout(dialogStart, V156_SPEAK_GAP_MS)' in DIALOGHANDLE, '버린 뒤 다시 듣기만')
+check('js_echo_retry', 'setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS))' in DIALOGHANDLE, '버린 뒤 다시 듣기만')
 
 HARNESS6 = r'''
 var __now = 1000000;
