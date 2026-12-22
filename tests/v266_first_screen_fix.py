@@ -111,12 +111,12 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 318', vc is not None and int(vc.group(1)) == 318, vc.group(1) if vc else '')
-check('gradle versionName 1.0.118', vn is not None and vn.group(1) == '1.0.118', vn.group(1) if vn else '')
-check('1.0.118 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
-      html.count('1.0.118') == 9 and html.count('1.0.65') == 0
-      and "ver = '1.0.' + '118'" in html and "V265_VERSION = '1.0.' + '118', V265_VERSION_CODE = 318;" in html,
-      str(html.count('1.0.118')))
+check('gradle versionCode 319', vc is not None and int(vc.group(1)) == 319, vc.group(1) if vc else '')
+check('gradle versionName 1.0.119', vn is not None and vn.group(1) == '1.0.119', vn.group(1) if vn else '')
+check('1.0.119 9군데 · 1.0.65 잔존 0 · 폴백/상수 분리 표기',
+      html.count('1.0.119') == 9 and html.count('1.0.65') == 0
+      and "ver = '1.0.' + '119'" in html and "V265_VERSION = '1.0.' + '119', V265_VERSION_CODE = 319;" in html,
+      str(html.count('1.0.119')))
 cards = re.findall(r'✨ June bee v266 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국어에 눌리지 않던/구글 API(무료)/차분한 색',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -124,7 +124,7 @@ check('v266 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 한국
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · v267 한국어에 「프로그램을」 문구',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7 and html.count('✨ June bee v266 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ') < html.find('✨ June bee v266 ') < html.find('✨ June bee v265 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v318 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v319 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면' in re.findall(r'✨ June bee v267 [^<]*</b><span class="ntx">([^<]*)</span>', html)[0])
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''

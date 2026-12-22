@@ -485,6 +485,11 @@
         '.dlgrow #v318StereoBtn.on{background:var(--accent);color:#fff}' +
         '.dlgrow #v318StereoBtn.locked{opacity:.65}' +
         '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;padding:0 8px;border-radius:14px;font-size:12px;font-weight:800}' +
+        /* v319 📐 .dlgrow 4버튼(자동·스테레오·국기·대기) 모바일 2줄 정렬 — 360/390px에서 자동 버튼이 찌그러지지 않게
+           활성(자동모드·핸즈프리)일 때만 줄바꿈: 1줄 = 자동 대화 버튼 전체 폭 · 2줄 = 🎧 스테레오 + [⇄ 국기] + [⏸ 대기] */
+        '.dlgrow.v318dlgrow.v318active{flex-wrap:wrap;gap:8px 6px}' +
+        '.dlgrow.v318dlgrow.v318active #dialogBtn{flex:1 1 100%}' +
+        '.dlgrow.v318dlgrow.v318active #dialogSwitch[hidden] + #v316PauseBtn{margin-left:auto}' +
         '.dlgrow #v316PauseBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}' +
         '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}';
       (document.head || document.body).appendChild(stEl);
@@ -549,6 +554,7 @@
         sb.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} onStereoClick(); });
         dialogBtn.parentNode.insertBefore(sb, dialogBtn.nextSibling);
       }
+      try{ if(dialogBtn && dialogBtn.parentNode && dialogBtn.parentNode.classList) dialogBtn.parentNode.classList.add('v318dlgrow'); }catch(eRow){}
       var ds = el('dialogSwitch');
       if(ds && ds.parentNode && !el('v316PauseBtn')){
         var pb = document.createElement('button');
@@ -587,6 +593,12 @@
         var baseTitle = t('stereoBtn') + (locked ? ' · PRO' : '');
         if(sb.title !== baseTitle) sb.title = baseTitle;
         if(sb.textContent !== t('stereoBtn')) sb.textContent = t('stereoBtn');
+      }
+      /* v319 📐 4버튼 활성일 때만 2줄 정렬 (v318active) — 비활성일 때는 자동 + 스테레오 한 줄 그대로 */
+      var row = (sb && sb.parentNode) || (pb && pb.parentNode) || null;
+      if(row && row.classList){
+        if(active && !row.classList.contains('v318active')) row.classList.add('v318active');
+        else if(!active && row.classList.contains('v318active')) row.classList.remove('v318active');
       }
     }catch(e){}
   }
@@ -760,7 +772,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 318,
+    version: 319,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
@@ -833,7 +845,9 @@
     ensureButtons();
     hookEvents();
     wrapOfflineNative();
+    /* v319: 페이지 로드 직후 초기 audioRoute 1회 읽어 반영 — 유선 이어폰을 꽂은 채 앱을 켜도 인식 */
     queryRoute();
+    try{ paintButtons(st()); paintBadges(true); }catch(eR0){}
     paintAll();
     try{ setInterval(tick, 250); }catch(eT){}
     try{ setTimeout(tick, 60); }catch(eT2){}
