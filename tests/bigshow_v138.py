@@ -159,7 +159,7 @@ function speakText(t, c){ __spoke.push(String(t) + '|' + String(c)); }
 
 /* ---------- 화면 요소 만들기 ---------- */
 var IDS = ['bigShowModal','bigShowStage','bigShowWrap','bigShowText','bigShowSrc','bigShowHint','bigShowBtn',
-  'bigShowCloseBtn','bigLangRow','bigCtlRow','bigRotateBtn','bigSrcMicBtn','bigTgtMicBtn','micLockBtn','micLockBtn2',
+  'bigShowCloseBtn','bigLangRow','bigCtlRow','bigRotateBtn','bigSrcMicBtn','bigTgtMicBtn',
   'fxBadge','setModal','setBtn','fxSection','fxTitle','fxHomeLab','fxLocalLab','fxHomeSel','fxLocalSel',
   'fxManualInput','fxManualSave','fxManualReset','fxRateNote',
   'aiModal','aiBtn','aiMainBox','aiResultBox','aiMenuOrderBtn','aiMenuBox','aiMenuHead','aiMenuList',

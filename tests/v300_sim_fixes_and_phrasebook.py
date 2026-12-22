@@ -202,7 +202,7 @@ function v160T(k, d){ return d == null ? k : d; }
 var out = {};
 out.es = v300T('bigShow'); out.enTitle = v300PageTitle('en'); out.esTitle = v300PageTitle('es');
 out.koTitle = v300PageTitle('ko'); out.langHtml = v300LangHtml('zh-CN');
-out.bad = 0; var KS = ['bigShow','bigShowTitle','stop','stopTitle','setAria','swapAria','micLockTitle','recDel','proTrialToast'];
+out.bad = 0; var KS = ['bigShow','bigShowTitle','stop','stopTitle','setAria','swapAria','recDel','proTrialToast'];
 for(var i=0;i<KS.length;i++){ var row=V300_T[KS[i]]; for(var j=0;j<7;j++){ var lg=['ko','en','ja','zh','th','vi','es'][j]; if(!row[lg]) out.bad++; else if(lg!=='ko' && /[\uac00-\ud7af]/.test(row[lg])) out.bad++; } }
 JSON.stringify(out);
 '''
@@ -357,10 +357,10 @@ check('fxBadgeHtml — 오프라인/오래된 환율 배지에 offline/rough 표
       and 'jb136ApplyLang' in raw_html and 'fxPaintSettings();' in raw_html)
 
 print('\n[⑧ P2 i18n 누수 · JA 툴팁 · TH 키릴 문자 · Pro 체험 문구 모순]')
-check('v300ApplyLang — bigShowBtn·stopSpeakBtn·setBtn·micLock·낙서장/녹음기·바로가기·paintTurnAuto·v269Render 갱신',
+check('v300ApplyLang — bigShowBtn·stopSpeakBtn·setBtn·낙서장/녹음기·바로가기·paintTurnAuto·v269Render 갱신 (v317: micLock 제거)',
       all(k in applyf for k in ["setT('bigShowBtn', 'bigShow')", "setTip('bigShowBtn', 'bigShowTitle')",
                                 "setT('stopSpeakBtn', 'stop')", "setTip('setBtn', 'setAria')",
-                                "setTip('micLockBtn', 'micLockTitle')", "setT('v269PadItem', 'padHandle')",
+                                "setT('v269PadItem', 'padHandle')",
                                 "setT('v269RecItem', 'recHandle')", 'paintTurnAuto()', 'v269Render()']))
 check('jb136 T에 es 추가 · jb136ApplyLang 이 paintV136Labels+fxPaintSettings+fxPaintFx 호출 · repaint 목록 포함',
       'es: { bigLabel:' in raw_html and 'window.jb136ApplyLang = function' in raw_html

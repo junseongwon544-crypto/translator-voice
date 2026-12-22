@@ -306,14 +306,15 @@ check('src_dialog_silence', 'AND.setSilenceMs(dialogSilenceMs())' in dlg,
       'dialogStart 가 패널별 대기속도를 넘긴다')
 check('src_dialog_timer', 'armGatherTimer()' in dlg and '}, GATHER_MS);' not in dlg,
       '문장 마감 타이머가 armGatherTimer 를 쓴다')
-check('src_sync_waitsel', 'syncWaitNow();' in wait_handler('waitSel'), '')
-check('src_sync_waitsel2', 'syncWaitNow();' in wait_handler('waitSel2'), '')
+check('src_sync_waitsel', 'id="waitSel"' not in html and 'function syncWaitNow(' in html,
+      'v317: waitSel 선택 박스 삭제 · syncWaitNow 내부 유지')
+check('src_sync_waitsel2', 'id="waitSel2"' not in html, 'v317: waitSel2 선택 박스 삭제')
 check('src_sync_func', 'function syncWaitNow(' in html and 'armGatherTimer();' in html[html.index('function syncWaitNow('):html.index('function syncWaitNow(') + 800],
       '대기속도를 바꾸면 즉시 반영')
 check('src_dialog_ms', 'function dialogSilenceMs(' in html and 'getDialogPair()[0]' in html[html.index('function dialogSilenceMs('):html.index('function dialogSilenceMs(') + 400],
       '자동 모드는 지금 듣는 쪽 패널의 값')
-check('src_lockguard', "closest('.miclockbox')" in html, '켜놓기 박스 탭은 마이크를 건드리지 않는다')
-check('src_zindex', re.search(r'\.miclockbox\{[^}]*z-index:2', html) is not None, '켜놓기 박스가 마이크 위에 온다')
+check('src_lockguard', "closest('.miclockbox')" not in html, 'v317: 켜놓기 박스 삭제')
+check('src_zindex', '.miclockbox' not in html, 'v317: miclockbox CSS 제거')
 check('src_flip', 'AND.setSilenceMs(dialogSilenceMs())' in html[html.index('function flipListen('):html.index('function switchTurnNow(')],
       '듣는 쪽이 바뀌면 그 패널 값으로')
 

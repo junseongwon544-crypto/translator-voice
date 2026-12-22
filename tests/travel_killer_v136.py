@@ -153,7 +153,7 @@ function speakText(t, c){ __spoke.push(String(t) + '|' + String(c)); }
 
 /* ---------- 화면 요소 만들기 ---------- */
 var IDS = ['bigShowModal','bigShowStage','bigShowText','bigShowSrc','bigShowHint','bigShowBtn',
-  'bigShowCloseBtn','bigSrcMicBtn','bigTgtMicBtn','micLockBtn','micLockBtn2',
+  'bigShowCloseBtn','bigSrcMicBtn','bigTgtMicBtn',
   'fxBadge','setModal','setBtn','fxSection','fxTitle','fxHomeLab','fxLocalLab','fxHomeSel','fxLocalSel',
   'fxManualInput','fxManualSave','fxManualReset','fxRateNote',
   'aiModal','aiBtn','aiMainBox','aiResultBox','aiMenuOrderBtn','aiMenuBox','aiMenuHead','aiMenuList',
@@ -195,30 +195,28 @@ __els['bigShowBtn'].click();
 t('bs_empty_toast', toasts.length && toasts[toasts.length - 1]);
 t('bs_empty_closed', __els['bigShowModal'].hidden === true);
 
-/* ==================== ② 언어 버튼 2개 = 켜놓기(출발/도착) ==================== */
+/* ==================== ② 언어 버튼 2개 = 언어 이름 표시 전용 (v317: 켜놓기 삭제) ==================== */
 input.value = '안녕하세요'; out.textContent = 'สวัสดีครับ'; out.classList.remove('empty');
 __els['bigShowBtn'].click();
 t('src_label', __els['bigSrcMicBtn'].textContent);
 t('tgt_label', __els['bigTgtMicBtn'].textContent);
 lockedListen = false; which = null;
 __els['bigSrcMicBtn'].click();
-t('src_lock_on', lockedListen === true && which === 'src');
+t('src_lock_on', lockedListen === false && which === null);
 t('src_btn_on', __els['bigSrcMicBtn'].className);
 t('tgt_btn_off', __els['bigTgtMicBtn'].className);
 __els['bigSrcMicBtn'].click();
 t('src_lock_off', lockedListen === false);
 
 __els['bigTgtMicBtn'].click();
-t('tgt_lock_on', lockedListen === true && which === 'tgt');
+t('tgt_lock_on', lockedListen === false && which === null);
 t('tgt_btn_on', __els['bigTgtMicBtn'].className);
 t('src_btn_off2', __els['bigSrcMicBtn'].className);
 
-/* 닫으면 이 창에서 켠 켜놓기는 풀린다 */
 __els['bigShowCloseBtn'].click();
 t('close_hidden', __els['bigShowModal'].hidden === true);
 t('close_release', lockedListen === false);
 
-/* 원래 켜져 있던 켜놓기는 닫아도 그대로 */
 lockedListen = true; which = 'src';
 __els['bigShowBtn'].click();
 __els['bigShowCloseBtn'].click();
@@ -383,7 +381,7 @@ check('mk_big_close', 'id="bigShowCloseBtn"' in html, '✕ 닫기')
 check('mk_big_src_mic', 'id="bigSrcMicBtn"' in html, '왼쪽 = 출발 언어 버튼')
 check('mk_big_tgt_mic', 'id="bigTgtMicBtn"' in html, '오른쪽 = 도착 언어 버튼')
 check('mk_big_no_lock_word', 'bigShowLockBtn' not in html, '"켜놓기" 글씨 버튼 없음')
-check('css_big_faint', '#bigSrcMicBtn.on,#bigTgtMicBtn.on' in html, '듣는 쪽만 은은한 강조')
+check('css_big_faint', '#bigSrcMicBtn,#bigTgtMicBtn{pointer-events:none}' in html, 'v317: 언어 이름 표시 전용')
 check('css_big_full', '#bigShowModal{position:fixed;inset:0;z-index:1000' in html, '화면 전체 덮기')
 
 check('mk_fx_badge', 'id="fxBadge"' in html, '결과 패널 아래 환산 배지')
@@ -406,8 +404,10 @@ check('mk_order_big', 'id="orderCardBigBtn"' in html, '주문표 🔍 크게')
 # ======================================================================
 check('js_jb136', 'window.JB136 = JB136' in html, 'JB136 창구')
 check('js_toggle_mic', 'function toggleMicLock(' in html, 'toggleMicLock(src|tgt)')
-check('js_big_lock_src', "bsMicClick('src')" in html, '출발 언어 버튼 → src 켜놓기')
-check('js_big_lock_tgt', "bsMicClick('tgt')" in html, '도착 언어 버튼 → tgt 켜놓기')
+check('js_big_lock_src', 'bsMicClick' not in html and "q('bigSrcMicBtn').addEventListener('click'" not in html,
+      'v317: 출발 언어 버튼 → 켜놓기 배선 제거')
+check('js_big_lock_tgt', "q('bigTgtMicBtn').addEventListener('click'" not in html,
+      'v317: 도착 언어 버튼 → 켜놓기 배선 제거')
 check('js_big_no_bg_close', "bigShowStage').addEventListener('click'" not in html, '배경 탭으로 닫지 않음')
 check('js_big_follow', 'function bsFollow(' in html, '켜놓기 번역 → 큰 글씨 갱신')
 check('js_big_close_only', "bigShowCloseBtn').addEventListener('click', closeBigShow)" in html, '✕ 로만 닫기')

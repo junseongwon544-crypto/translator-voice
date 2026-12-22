@@ -113,7 +113,7 @@ check('멈추기 라벨', "'🎙️ ' + v164T('micStopShort', '멈추기')" in L
 check('2.5초 뒤 대체', 'lockReadyTimer = setTimeout(function(){ lockReadyTimer = null; lockLiveLabel(w); }, 2500);' in LOCKH)
 CLEAR = block('  function clearMicLock(){', '  // v156: 전체화면 언어 버튼 색을')
 check('켜놓기 끄면 예약도 취소', 'clearTimeout(lockReadyTimer)' in CLEAR)
-check('켜놓기 버튼 두 곳 그대로', "micLockBtn.addEventListener('click'" in html and "micLockBtn2.addEventListener('click'" in html)
+check('v317: 켜놓기 버튼 삭제 — micLockBtn·micLockBtn2 핸들러 없음', "micLockBtn.addEventListener('click'" not in html and "micLockBtn2.addEventListener('click'" not in html and 'id="micLockBtn"' not in html and 'id="micLockBtn2"' not in html)
 
 # ======================================================================
 # ③ 🚕 사진에서 나라 — 단어 경계

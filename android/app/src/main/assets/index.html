@@ -275,31 +275,7 @@ window.addEventListener('unhandledrejection', function(e){
   .mic:disabled{opacity:.45}
   .microw{display:flex;gap:8px;align-items:stretch;margin:6px 0 4px}
   .microw .mic{flex:1;min-width:0;margin:0}
-  /* v116: 켜놓기 박스를 마이크 버튼 위(z-index)에 두어 탭이 겹쳐 마이크까지 눌리지 않게 한다 */
-  .miclockbox{flex:0 0 auto;position:relative;z-index:2;border:1.5px solid var(--accent);background:var(--card);color:var(--accent-ink);
-    border-radius:15px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-  .miclock{border:0;background:transparent;color:inherit;padding:2px 4px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1.15;width:100%}
-  .miclockbox.on{background:var(--accent);color:#fff;animation:pulse 1.1s ease-in-out infinite}
-  /* 켜놓기(듣는 중): 움직이는 파란 이퀄라이저 + 바깥으로 퍼지는 링 */
-  .miclock .eq{display:none;align-items:flex-end;gap:2px;height:13px;margin-right:2px}
-  .miclockbox.on .eq{display:inline-flex}
-  .miclockbox.on .lockico{display:none}
-  .miclock .eq i{display:block;width:3px;height:4px;border-radius:2px;background:#7cc4ff;animation:eqWave .9s ease-in-out infinite}
-  .miclock .eq i:nth-child(2){animation-delay:.16s;background:#9fd6ff}
-  .miclock .eq i:nth-child(3){animation-delay:.32s;background:#cfe9ff}
-  @keyframes eqWave{0%,100%{height:4px}50%{height:13px}}
-  .miclockbox.on{position:relative;overflow:visible}
-  .miclockbox.on::after{content:"";position:absolute;inset:-4px;border-radius:20px;
-    border:2px solid rgba(124,196,255,.75);animation:lockRing 1.5s ease-out infinite;pointer-events:none}
-  @keyframes lockRing{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}
-  .lockwaitsel[hidden]{display:none}   /* v152: 대기시간 선택 박스는 숨긴다 */
-  .lockwaitsel{border:1px solid rgba(255,106,24,.35);background:var(--soft);color:inherit;border-radius:8px;
-    padding:2px 5px;font-family:inherit;font-size:10.5px;font-weight:800;outline:none;cursor:pointer;text-align:center}
-  .miclockbox.on .lockwaitsel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);color:#fff}
-  .microw2 .miclockbox{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.14);color:#fff}
-  .microw2 .miclockbox.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .microw2 .lockwaitsel{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff}
+  /* v317: 🔒 켜놓기 버튼·박스 삭제 — miclockbox · lockwaitsel CSS 제거 */
   #micBtn, #micBtn2{flex-direction:column;gap:2px;padding:8px 14px}
   /* ==== v182 누르고 말하기 꾹 누르기 방어 — 안드로이드 WebView 가 꾹 누르는 중 스크롤·글자 선택·컨텍스트 메뉴로
      오인해 pointercancel 을 보내 버튼이 바로 풀리는 현상을 막는다 (준 영상 2026-12-17) ==== */
@@ -701,11 +677,11 @@ window.addEventListener('unhandledrejection', function(e){
   #bigShowBar{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
     padding:2px 0 calc(2px + env(safe-area-inset-bottom))}
   #bigLangRow,#bigCtlRow{display:flex;gap:8px}
-  /* 옅은 언어 버튼 2개 — 왼쪽=출발 언어, 오른쪽=도착 언어. 누르면 그 언어로 켜놓기(수동 듣기) 시작/중지 */
+  /* 옅은 언어 버튼 2개 — 왼쪽=출발 언어, 오른쪽=도착 언어. v317: 켜놓기 삭제로 언어 이름 표시 전용 (누르기 동작 없음) */
   #bigShowBar button{flex:1 1 0;min-width:0;border:1px solid rgba(255,255,255,.20);border-radius:14px;
     background:rgba(255,255,255,.06);color:rgba(255,255,255,.80);font-family:inherit;font-size:14px;
     font-weight:800;padding:13px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bigSrcMicBtn.on,#bigTgtMicBtn.on{border-color:rgba(255,106,24,.8);color:#FFD9C2;background:rgba(255,106,24,.16)}
+  #bigSrcMicBtn,#bigTgtMicBtn{pointer-events:none}   /* v317: 켜놓기 버튼 삭제 — 언어 이름 표시 전용 */
   #bigShowCloseBtn{flex:1.1 1 0;background:transparent;color:#fff;font-weight:900;border-color:rgba(255,255,255,.34)}
   /* 🔄 90° — 누를 때마다 0° → 90° → 180° → 270° (글씨만 돌고 이 버튼은 정방향 그대로) */
   #bigRotateBtn{flex:1 1 0;background:rgba(255,106,24,.14);color:#FFD9C2;
@@ -7150,16 +7126,6 @@ window.addEventListener('unhandledrejection', function(e){
     <p id="v251Conf" class="v251conf" hidden></p>
     <div class="microw">
       <button class="mic" id="micBtn"><span class="miclang" id="micLangHint">한국어로</span><span class="micmain"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></span></button>
-      <div class="miclockbox" id="micLockBox">
-        <button type="button" class="miclock" id="micLockBtn" title="한 번 누르면 계속 켜져 있어요"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="micLockLabel">🔒 켜놓기</span></button>
-        <!-- v152: 대기시간은 세 모드 모두 0.7초로 통일 — 이 선택 박스는 화면에서 숨긴다 (id 는 그대로) -->
-        <select class="lockwaitsel" id="waitSel" aria-label="대기속도" hidden>
-          <option value="500">대기 0.5초</option>
-          <option value="700" selected>대기 0.7초</option>
-          <option value="1000">대기 1초</option>
-          <option value="2000">대기 2초</option>
-        </select>
-      </div>
     </div>
     <!-- v115: 카메라·사진 번역 진입점은 숨겼다. 사진은 🧳 여행 비서에서 쓴다.
          (사진 번역 코드는 그대로 살아 있어서 hidden 만 풀면 다시 쓸 수 있다.) -->
@@ -7255,15 +7221,6 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="err" id="err" hidden></div>
     <div class="microw microw2" id="tgtMicRow" hidden>
       <button class="mic" id="micBtn2"><span class="miclang" id="mic2LangHint">영어로 말씀하세요</span><span class="micmain"><span class="ic">🎤</span><span id="mic2Label">누르고 말하기</span></span></button>
-      <div class="miclockbox" id="micLockBox2">
-        <button type="button" class="miclock" id="micLockBtn2" title="한 번 누르면 계속 켜져 있어요"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="micLockLabel2">🔒 켜놓기</span></button>
-        <select class="lockwaitsel" id="waitSel2" aria-label="대기속도" hidden>
-          <option value="500">대기 0.5초</option>
-          <option value="700" selected>대기 0.7초</option>
-          <option value="1000">대기 1초</option>
-          <option value="2000">대기 2초</option>
-        </select>
-      </div>
     </div>
   </section>
 
@@ -7309,7 +7266,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.116</div>
+    <div class="footver">June bee Version 1.0.117</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -7682,8 +7639,8 @@ window.addEventListener('unhandledrejection', function(e){
   <div id="bigShowHint">닫기 버튼을 누르면 원래 화면으로 돌아가요</div>
   <div id="bigShowBar">
     <div id="bigLangRow">
-      <button type="button" id="bigSrcMicBtn">한국어</button>
-      <button type="button" id="bigTgtMicBtn">태국어</button>
+      <button type="button" id="bigSrcMicBtn" aria-disabled="true">한국어</button>
+      <button type="button" id="bigTgtMicBtn" aria-disabled="true">태국어</button>
     </div>
     <div id="bigCtlRow">
       <button type="button" id="bigRotateBtn" title="글씨를 90도씩 돌리기 (0° → 90° → 180° → 270°)" aria-label="글씨 돌리기">🔄 90°</button>
@@ -8491,7 +8448,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.116</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.117</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -11397,21 +11354,21 @@ window.addEventListener('unhandledrejection', function(e){
     window.V224_REFUSE = window.V224_REFUSE || {}; window.V224_VISA = window.V224_VISA || []; window.HELP_PACKS = window.HELP_PACKS || {}; window.HUB_TIPS = window.HUB_TIPS || [];
   }
   var UI_I18N = {
-    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', themeDark:'다크 모드로 바꾸기', themeLight:'라이트 모드로 바꾸기', offline:'오프라인 언어팩', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', lock:'🔒 켜놓기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', speakOn:'🔊 읽는 중', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
+    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', themeDark:'다크 모드로 바꾸기', themeLight:'라이트 모드로 바꾸기', offline:'오프라인 언어팩', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', speakOn:'🔊 읽는 중', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
 },
-    en: {pro:'💎 Upgrade', map:'🗺️ Map', themeDark:'Switch to dark mode', themeLight:'Switch to light mode', offline:'Offline language packs', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', lock:'🔒 Lock', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
+    en: {pro:'💎 Upgrade', map:'🗺️ Map', themeDark:'Switch to dark mode', themeLight:'Switch to light mode', offline:'Offline language packs', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
 },
-    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', themeDark:'สลับเป็นโหมดมืด', themeLight:'สลับเป็นโหมดสว่าง', offline:'ชุดภาษาออฟไลน์', help:'📖', helpLabel:'วิธีใช้', clear:'ล้าง', hold:'กดค้างเพื่อพูด', lock:'🔒 เปิดค้าง', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน', aiConnRow:'🔗 เชื่อม AI', aiConnMine:'ใช้คีย์ของฉัน', aiConnAuto:'เชื่อมต่ออัตโนมัติ', aiConnNeed:'ต้องเชื่อม AI', aiConnectNeed:'🔗 ต้องใช้คีย์', aiConnectNeedToast:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี', aiConnectNote:'แปลได้โดยไม่ต้องมีคีย์ · คีย์เก็บไว้ในเครื่องนี้เท่านั้น', aiConnectHint:'เชื่อมต่อใหม่ได้ทุกเมื่อใน ⚙️ ตั้งค่า', aiConnectTitle:'🔗 เชื่อม AI ฟรี', aiConnectDesc:'ฟีเจอร์ AI ต้องใช้คีย์ Gemini ฟรี ใช้เวลาประมาณ 1 นาที', aiConnectDescApp:'ใส่คีย์ Gemini ของคุณเองเพื่อใช้ AI (ใช้แบบเชื่อมต่ออัตโนมัติก็ได้)', aiConnectStep1:'① แตะ “สร้างคีย์ฟรี” ด้านล่างเพื่อเปิด Google AI Studio', aiConnectStep2:'② แตะ “สร้าง API key” แล้วคัดลอกคีย์', aiConnectStep3:'③ วางที่นี่แล้วแตะ “ตรวจสอบการเชื่อมต่อ”', aiConnectMake:'🔑 สร้างคีย์ฟรี', aiConnectPaste:'📋 วาง', aiConnectCheck:'ตรวจสอบการเชื่อมต่อ', aiConnectLater:'ไว้ทีหลัง', aiConnectClear:'🗑️ ลบคีย์ของฉัน', aiConnectChecking:'⏳ กำลังตรวจสอบคีย์…', aiConnectDone:'✅ เชื่อมต่อแล้ว! ตอนนี้ AI ใช้คีย์ของคุณ', aiConnectNoKey:'กรุณาวางคีย์ก่อน', aiConnectBad:'กรุณาตรวจสอบคีย์', aiConnectOkToast:'เชื่อมต่อแล้ว!', aiConnectPasted:'📋 วางแล้ว · แตะตรวจสอบการเชื่อมต่อ', aiConnectPasteFail:'วางไม่ได้ · กดค้างที่ช่องแล้ววาง', aiConnectCleared:'ลบคีย์แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', aiConnectPh:'วางคีย์ที่นี่'
+    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', themeDark:'สลับเป็นโหมดมืด', themeLight:'สลับเป็นโหมดสว่าง', offline:'ชุดภาษาออฟไลน์', help:'📖', helpLabel:'วิธีใช้', clear:'ล้าง', hold:'กดค้างเพื่อพูด', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน', aiConnRow:'🔗 เชื่อม AI', aiConnMine:'ใช้คีย์ของฉัน', aiConnAuto:'เชื่อมต่ออัตโนมัติ', aiConnNeed:'ต้องเชื่อม AI', aiConnectNeed:'🔗 ต้องใช้คีย์', aiConnectNeedToast:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี', aiConnectNote:'แปลได้โดยไม่ต้องมีคีย์ · คีย์เก็บไว้ในเครื่องนี้เท่านั้น', aiConnectHint:'เชื่อมต่อใหม่ได้ทุกเมื่อใน ⚙️ ตั้งค่า', aiConnectTitle:'🔗 เชื่อม AI ฟรี', aiConnectDesc:'ฟีเจอร์ AI ต้องใช้คีย์ Gemini ฟรี ใช้เวลาประมาณ 1 นาที', aiConnectDescApp:'ใส่คีย์ Gemini ของคุณเองเพื่อใช้ AI (ใช้แบบเชื่อมต่ออัตโนมัติก็ได้)', aiConnectStep1:'① แตะ “สร้างคีย์ฟรี” ด้านล่างเพื่อเปิด Google AI Studio', aiConnectStep2:'② แตะ “สร้าง API key” แล้วคัดลอกคีย์', aiConnectStep3:'③ วางที่นี่แล้วแตะ “ตรวจสอบการเชื่อมต่อ”', aiConnectMake:'🔑 สร้างคีย์ฟรี', aiConnectPaste:'📋 วาง', aiConnectCheck:'ตรวจสอบการเชื่อมต่อ', aiConnectLater:'ไว้ทีหลัง', aiConnectClear:'🗑️ ลบคีย์ของฉัน', aiConnectChecking:'⏳ กำลังตรวจสอบคีย์…', aiConnectDone:'✅ เชื่อมต่อแล้ว! ตอนนี้ AI ใช้คีย์ของคุณ', aiConnectNoKey:'กรุณาวางคีย์ก่อน', aiConnectBad:'กรุณาตรวจสอบคีย์', aiConnectOkToast:'เชื่อมต่อแล้ว!', aiConnectPasted:'📋 วางแล้ว · แตะตรวจสอบการเชื่อมต่อ', aiConnectPasteFail:'วางไม่ได้ · กดค้างที่ช่องแล้ววาง', aiConnectCleared:'ลบคีย์แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', aiConnectPh:'วางคีย์ที่นี่'
 },
-    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', themeDark:'ダークモードに切り替え', themeLight:'ライトモードに切り替え', offline:'オフライン言語パック', help:'📖', helpLabel:'使い方', clear:'消去', hold:'押して話す', lock:'🔒 連続', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ', aiConnRow:'🔗 AI 接続', aiConnMine:'自分のキーで接続中', aiConnAuto:'自動接続', aiConnNeed:'AI 接続が必要', aiConnectNeed:'🔗 キーが必要', aiConnectNeedToast:'AI 機能には無料キーが必要です', aiConnectNote:'翻訳はキーなしでも使えます · キーはこの端末だけに保存されます', aiConnectHint:'いつでも ⚙️ 設定 から再接続できます', aiConnectTitle:'🔗 無料 AI 接続', aiConnectDesc:'AI 機能には無料の Gemini キーが必要です。1分で終わります。', aiConnectDescApp:'自分の Gemini キーを入れると AI を自分のキーで使えます（自動接続も使えます）', aiConnectStep1:'① 下の「無料キーを作る」を押して Google AI Studio を開きます', aiConnectStep2:'② 「API キーを作成」を押してキーをコピーします', aiConnectStep3:'③ ここに貼り付けて「接続確認」を押します', aiConnectMake:'🔑 無料キーを作る', aiConnectPaste:'📋 貼り付け', aiConnectCheck:'接続確認', aiConnectLater:'あとで', aiConnectClear:'🗑️ 自分のキーを削除', aiConnectChecking:'⏳ キーを確認しています…', aiConnectDone:'✅ 接続しました！AI はあなたのキーを使います', aiConnectNoKey:'先にキーを貼り付けてください', aiConnectBad:'キーを確認してください', aiConnectOkToast:'接続しました！', aiConnectPasted:'📋 貼り付けました · 接続確認を押してください', aiConnectPasteFail:'貼り付けできません · 欄を長押しして貼り付けてください', aiConnectCleared:'キーを削除しました · 自動接続で続けます', aiConnectPh:'ここにキーを貼り付けてください'
+    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', themeDark:'ダークモードに切り替え', themeLight:'ライトモードに切り替え', offline:'オフライン言語パック', help:'📖', helpLabel:'使い方', clear:'消去', hold:'押して話す', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ', aiConnRow:'🔗 AI 接続', aiConnMine:'自分のキーで接続中', aiConnAuto:'自動接続', aiConnNeed:'AI 接続が必要', aiConnectNeed:'🔗 キーが必要', aiConnectNeedToast:'AI 機能には無料キーが必要です', aiConnectNote:'翻訳はキーなしでも使えます · キーはこの端末だけに保存されます', aiConnectHint:'いつでも ⚙️ 設定 から再接続できます', aiConnectTitle:'🔗 無料 AI 接続', aiConnectDesc:'AI 機能には無料の Gemini キーが必要です。1分で終わります。', aiConnectDescApp:'自分の Gemini キーを入れると AI を自分のキーで使えます（自動接続も使えます）', aiConnectStep1:'① 下の「無料キーを作る」を押して Google AI Studio を開きます', aiConnectStep2:'② 「API キーを作成」を押してキーをコピーします', aiConnectStep3:'③ ここに貼り付けて「接続確認」を押します', aiConnectMake:'🔑 無料キーを作る', aiConnectPaste:'📋 貼り付け', aiConnectCheck:'接続確認', aiConnectLater:'あとで', aiConnectClear:'🗑️ 自分のキーを削除', aiConnectChecking:'⏳ キーを確認しています…', aiConnectDone:'✅ 接続しました！AI はあなたのキーを使います', aiConnectNoKey:'先にキーを貼り付けてください', aiConnectBad:'キーを確認してください', aiConnectOkToast:'接続しました！', aiConnectPasted:'📋 貼り付けました · 接続確認を押してください', aiConnectPasteFail:'貼り付けできません · 欄を長押しして貼り付けてください', aiConnectCleared:'キーを削除しました · 自動接続で続けます', aiConnectPh:'ここにキーを貼り付けてください'
 },
-    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', themeDark:'切换到深色模式', themeLight:'切换到浅色模式', offline:'离线语言包', help:'📖', helpLabel:'使用说明', clear:'清除', hold:'按住说话', lock:'🔒 锁定', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语', aiConnRow:'🔗 连接 AI', aiConnMine:'正在使用我的密钥', aiConnAuto:'自动连接', aiConnNeed:'需要连接 AI', aiConnectNeed:'🔗 需要密钥', aiConnectNeedToast:'AI 功能需要免费密钥', aiConnectNote:'没有密钥也能翻译 · 密钥只保存在这台手机上', aiConnectHint:'随时可以在 ⚙️ 设置 中重新连接', aiConnectTitle:'🔗 免费连接 AI', aiConnectDesc:'AI 功能需要免费的 Gemini 密钥。大约 1 分钟。', aiConnectDescApp:'填入你自己的 Gemini 密钥即可用你的密钥使用 AI（也可以自动连接）', aiConnectStep1:'① 点下面的“创建免费密钥”打开 Google AI Studio', aiConnectStep2:'② 点“创建 API 密钥”并复制密钥', aiConnectStep3:'③ 粘贴到这里后点“检查连接”', aiConnectMake:'🔑 创建免费密钥', aiConnectPaste:'📋 粘贴', aiConnectCheck:'检查连接', aiConnectLater:'以后再说', aiConnectClear:'🗑️ 删除我的密钥', aiConnectChecking:'⏳ 正在检查密钥…', aiConnectDone:'✅ 已连接！AI 现在使用你的密钥', aiConnectNoKey:'请先粘贴密钥', aiConnectBad:'请检查密钥', aiConnectOkToast:'已连接！', aiConnectPasted:'📋 已粘贴 · 请点检查连接', aiConnectPasteFail:'粘贴失败 · 请长按输入框粘贴', aiConnectCleared:'已删除密钥 · 继续使用自动连接', aiConnectPh:'请把密钥粘贴在这里'
+    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', themeDark:'切换到深色模式', themeLight:'切换到浅色模式', offline:'离线语言包', help:'📖', helpLabel:'使用说明', clear:'清除', hold:'按住说话', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语', aiConnRow:'🔗 连接 AI', aiConnMine:'正在使用我的密钥', aiConnAuto:'自动连接', aiConnNeed:'需要连接 AI', aiConnectNeed:'🔗 需要密钥', aiConnectNeedToast:'AI 功能需要免费密钥', aiConnectNote:'没有密钥也能翻译 · 密钥只保存在这台手机上', aiConnectHint:'随时可以在 ⚙️ 设置 中重新连接', aiConnectTitle:'🔗 免费连接 AI', aiConnectDesc:'AI 功能需要免费的 Gemini 密钥。大约 1 分钟。', aiConnectDescApp:'填入你自己的 Gemini 密钥即可用你的密钥使用 AI（也可以自动连接）', aiConnectStep1:'① 点下面的“创建免费密钥”打开 Google AI Studio', aiConnectStep2:'② 点“创建 API 密钥”并复制密钥', aiConnectStep3:'③ 粘贴到这里后点“检查连接”', aiConnectMake:'🔑 创建免费密钥', aiConnectPaste:'📋 粘贴', aiConnectCheck:'检查连接', aiConnectLater:'以后再说', aiConnectClear:'🗑️ 删除我的密钥', aiConnectChecking:'⏳ 正在检查密钥…', aiConnectDone:'✅ 已连接！AI 现在使用你的密钥', aiConnectNoKey:'请先粘贴密钥', aiConnectBad:'请检查密钥', aiConnectOkToast:'已连接！', aiConnectPasted:'📋 已粘贴 · 请点检查连接', aiConnectPasteFail:'粘贴失败 · 请长按输入框粘贴', aiConnectCleared:'已删除密钥 · 继续使用自动连接', aiConnectPh:'请把密钥粘贴在这里'
 },
-    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', themeDark:'Chuyển sang chế độ tối', themeLight:'Chuyển sang chế độ sáng', offline:'Gói ngôn ngữ ngoại tuyến', help:'📖', helpLabel:'Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', lock:'🔒 Giữ mic', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi', aiConnRow:'🔗 Kết nối AI', aiConnMine:'Đang dùng khóa của tôi', aiConnAuto:'Tự động kết nối', aiConnNeed:'Cần kết nối AI', aiConnectNeed:'🔗 Cần khóa', aiConnectNeedToast:'Tính năng AI cần khóa miễn phí', aiConnectNote:'Dịch vẫn dùng được khi không có khóa · khóa chỉ lưu trên máy này', aiConnectHint:'Có thể kết nối lại bất cứ lúc nào trong ⚙️ Cài đặt', aiConnectTitle:'🔗 Kết nối AI miễn phí', aiConnectDesc:'Tính năng AI cần khóa Gemini miễn phí. Chỉ mất khoảng 1 phút.', aiConnectDescApp:'Nhập khóa Gemini của bạn để dùng AI bằng khóa của mình (vẫn có thể dùng tự động kết nối)', aiConnectStep1:'① Nhấn “Tạo khóa miễn phí” bên dưới để mở Google AI Studio', aiConnectStep2:'② Nhấn “Tạo API key” rồi sao chép khóa', aiConnectStep3:'③ Dán vào đây rồi nhấn “Kiểm tra kết nối”', aiConnectMake:'🔑 Tạo khóa miễn phí', aiConnectPaste:'📋 Dán', aiConnectCheck:'Kiểm tra kết nối', aiConnectLater:'Để sau', aiConnectClear:'🗑️ Xóa khóa của tôi', aiConnectChecking:'⏳ Đang kiểm tra khóa…', aiConnectDone:'✅ Đã kết nối! AI giờ dùng khóa của bạn', aiConnectNoKey:'Hãy dán khóa trước', aiConnectBad:'Vui lòng kiểm tra khóa', aiConnectOkToast:'Đã kết nối!', aiConnectPasted:'📋 Đã dán · hãy nhấn Kiểm tra kết nối', aiConnectPasteFail:'Không dán được · nhấn giữ ô rồi dán', aiConnectCleared:'Đã xóa khóa · tiếp tục dùng tự động kết nối', aiConnectPh:'Dán khóa của bạn ở đây'
+    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', themeDark:'Chuyển sang chế độ tối', themeLight:'Chuyển sang chế độ sáng', offline:'Gói ngôn ngữ ngoại tuyến', help:'📖', helpLabel:'Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi', aiConnRow:'🔗 Kết nối AI', aiConnMine:'Đang dùng khóa của tôi', aiConnAuto:'Tự động kết nối', aiConnNeed:'Cần kết nối AI', aiConnectNeed:'🔗 Cần khóa', aiConnectNeedToast:'Tính năng AI cần khóa miễn phí', aiConnectNote:'Dịch vẫn dùng được khi không có khóa · khóa chỉ lưu trên máy này', aiConnectHint:'Có thể kết nối lại bất cứ lúc nào trong ⚙️ Cài đặt', aiConnectTitle:'🔗 Kết nối AI miễn phí', aiConnectDesc:'Tính năng AI cần khóa Gemini miễn phí. Chỉ mất khoảng 1 phút.', aiConnectDescApp:'Nhập khóa Gemini của bạn để dùng AI bằng khóa của mình (vẫn có thể dùng tự động kết nối)', aiConnectStep1:'① Nhấn “Tạo khóa miễn phí” bên dưới để mở Google AI Studio', aiConnectStep2:'② Nhấn “Tạo API key” rồi sao chép khóa', aiConnectStep3:'③ Dán vào đây rồi nhấn “Kiểm tra kết nối”', aiConnectMake:'🔑 Tạo khóa miễn phí', aiConnectPaste:'📋 Dán', aiConnectCheck:'Kiểm tra kết nối', aiConnectLater:'Để sau', aiConnectClear:'🗑️ Xóa khóa của tôi', aiConnectChecking:'⏳ Đang kiểm tra khóa…', aiConnectDone:'✅ Đã kết nối! AI giờ dùng khóa của bạn', aiConnectNoKey:'Hãy dán khóa trước', aiConnectBad:'Vui lòng kiểm tra khóa', aiConnectOkToast:'Đã kết nối!', aiConnectPasted:'📋 Đã dán · hãy nhấn Kiểm tra kết nối', aiConnectPasteFail:'Không dán được · nhấn giữ ô rồi dán', aiConnectCleared:'Đã xóa khóa · tiếp tục dùng tự động kết nối', aiConnectPh:'Dán khóa của bạn ở đây'
 },
-    es: {pro:'💎 Upgrade', map:'🗺️ Mapa', themeDark:'Cambiar a modo oscuro', themeLight:'Cambiar a modo claro', offline:'Paquetes de idioma sin conexión', help:'📖', helpLabel:'Ayuda', clear:'Borrar', hold:'Mantén para hablar', lock:'🔒 Fijar', cam:'📷 Cámara', img:'🖼️ Traducir foto', ai:'🤖 Guía IA', mid:'🔄 Cambiar turno', speak:'🔊 Leer', speakOn:'🔊 Leyendo', copy:'Copiar', outEmpty:'La traducción aparece aquí', phTitle:'Frases útiles · Toca para traducir', phIn:'Añade tu frase (p. ej. Sin cilantro)', phAdd:'+ Guardar', phClr:'Borrar todo', recTitle:'Reciente', wait:'Espera', spd:'Velocidad', autoOff:'🔁 Diálogo automático (No)', autoOn:'🔁 Automático (Sí) Escuchando', readOn:'🔊 Lectura automática · Sí', readOff:'🔇 Lectura automática no', inPh:'Habla o escribe aquí', autoDet:'Detección automática', pickSrc:'Hablar en...', pickTgt:'Traducir a...', speakSuf:'Habla', manualTag:'(Manual)', travel:'Viaje preparado', offline:'Sin conexión', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurante', catTravel:'🗺️ Lugares', catDaily:'💬 Diario', phCustom:'Mis frases', aiConnRow:'🔗 Conexión IA', aiConnMine:'Usando mi clave', aiConnAuto:'Conexión automática', aiConnNeed:'Falta la clave IA', aiConnectNeed:'🔗 Falta la clave', aiConnectNeedToast:'Las funciones IA necesitan una clave gratis', aiConnectNote:'La traducción funciona sin clave · la clave solo queda en este teléfono', aiConnectHint:'Puedes reconectar cuando quieras en ⚙️ Ajustes', aiConnectTitle:'🔗 Conectar IA gratis', aiConnectDesc:'Las funciones IA necesitan tu clave gratuita de Google Gemini. Tarda un minuto.', aiConnectDescApp:'Añade tu clave de Gemini para usar la IA con ella (la conexión automática también sirve)', aiConnectStep1:'① Toca «Crear una clave gratis» abajo para abrir Google AI Studio', aiConnectStep2:'② Toca «Crear clave de API» y copia la clave', aiConnectStep3:'③ Pégala aquí y toca «Comprobar conexión»', aiConnectMake:'🔑 Crear una clave gratis', aiConnectPaste:'📋 Pegar', aiConnectCheck:'Comprobar conexión', aiConnectLater:'Luego', aiConnectClear:'🗑️ Borrar mi clave', aiConnectChecking:'⏳ Comprobando la clave…', aiConnectDone:'✅ ¡Conectado! La IA usa tu clave', aiConnectNoKey:'Pega tu clave primero', aiConnectBad:'Revisa la clave', aiConnectOkToast:'¡Conectado!', aiConnectPasted:'📋 Pegado · ahora toca Comprobar conexión', aiConnectPasteFail:'No se pudo pegar · mantén pulsado el campo para pegar', aiConnectCleared:'Clave borrada · seguimos con la conexión automática', aiConnectPh:'Pega tu clave aquí'
+    es: {pro:'💎 Upgrade', map:'🗺️ Mapa', themeDark:'Cambiar a modo oscuro', themeLight:'Cambiar a modo claro', offline:'Paquetes de idioma sin conexión', help:'📖', helpLabel:'Ayuda', clear:'Borrar', hold:'Mantén para hablar', cam:'📷 Cámara', img:'🖼️ Traducir foto', ai:'🤖 Guía IA', mid:'🔄 Cambiar turno', speak:'🔊 Leer', speakOn:'🔊 Leyendo', copy:'Copiar', outEmpty:'La traducción aparece aquí', phTitle:'Frases útiles · Toca para traducir', phIn:'Añade tu frase (p. ej. Sin cilantro)', phAdd:'+ Guardar', phClr:'Borrar todo', recTitle:'Reciente', wait:'Espera', spd:'Velocidad', autoOff:'🔁 Diálogo automático (No)', autoOn:'🔁 Automático (Sí) Escuchando', readOn:'🔊 Lectura automática · Sí', readOff:'🔇 Lectura automática no', inPh:'Habla o escribe aquí', autoDet:'Detección automática', pickSrc:'Hablar en...', pickTgt:'Traducir a...', speakSuf:'Habla', manualTag:'(Manual)', travel:'Viaje preparado', offline:'Sin conexión', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurante', catTravel:'🗺️ Lugares', catDaily:'💬 Diario', phCustom:'Mis frases', aiConnRow:'🔗 Conexión IA', aiConnMine:'Usando mi clave', aiConnAuto:'Conexión automática', aiConnNeed:'Falta la clave IA', aiConnectNeed:'🔗 Falta la clave', aiConnectNeedToast:'Las funciones IA necesitan una clave gratis', aiConnectNote:'La traducción funciona sin clave · la clave solo queda en este teléfono', aiConnectHint:'Puedes reconectar cuando quieras en ⚙️ Ajustes', aiConnectTitle:'🔗 Conectar IA gratis', aiConnectDesc:'Las funciones IA necesitan tu clave gratuita de Google Gemini. Tarda un minuto.', aiConnectDescApp:'Añade tu clave de Gemini para usar la IA con ella (la conexión automática también sirve)', aiConnectStep1:'① Toca «Crear una clave gratis» abajo para abrir Google AI Studio', aiConnectStep2:'② Toca «Crear clave de API» y copia la clave', aiConnectStep3:'③ Pégala aquí y toca «Comprobar conexión»', aiConnectMake:'🔑 Crear una clave gratis', aiConnectPaste:'📋 Pegar', aiConnectCheck:'Comprobar conexión', aiConnectLater:'Luego', aiConnectClear:'🗑️ Borrar mi clave', aiConnectChecking:'⏳ Comprobando la clave…', aiConnectDone:'✅ ¡Conectado! La IA usa tu clave', aiConnectNoKey:'Pega tu clave primero', aiConnectBad:'Revisa la clave', aiConnectOkToast:'¡Conectado!', aiConnectPasted:'📋 Pegado · ahora toca Comprobar conexión', aiConnectPasteFail:'No se pudo pegar · mantén pulsado el campo para pegar', aiConnectCleared:'Clave borrada · seguimos con la conexión automática', aiConnectPh:'Pega tu clave aquí'
 },
-    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', themeDark:'Включить тёмную тему', themeLight:'Включить светлую тему', offline:'Офлайн-языковые пакеты', help:'📖', clear:'Очистить', hold:'Удерживайте', lock:'🔒 Фикс.', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
+    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', themeDark:'Включить тёмную тему', themeLight:'Включить светлую тему', offline:'Офлайн-языковые пакеты', help:'📖', clear:'Очистить', hold:'Удерживайте', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
 }
   };
 
@@ -11560,15 +11517,6 @@ window.addEventListener('unhandledrejection', function(e){
     setTip('setBtn', 'setAria');
     try{ var _tn = el('topNoticeBtn'); if(_tn){ _tn.title = v160T('noticeTitle'); _tn.setAttribute('aria-label', v160T('noticeAria')); } }catch(eTN){}
     try{ if(typeof paintTurnAuto === 'function') paintTurnAuto(); }catch(eA){}
-    setTip('micLockBtn', 'micLockTitle'); setTip('micLockBtn2', 'micLockTitle');
-    try{
-      var lk1 = el('micLockBtn'), lk2 = el('micLockBtn2');
-      var lockWord = (typeof uiT === 'function') ? (uiT('lock') || '🔒 켜놓기') : '🔒 켜놓기';
-      if(el('micLockLabel')) el('micLockLabel').textContent = (lk1 && lk1.classList && lk1.classList.contains('on')) ? v300T('micLockStop') : lockWord;
-      if(el('micLockLabel2')) el('micLockLabel2').textContent = (lk2 && lk2.classList && lk2.classList.contains('on')) ? v300T('micLockStop') : lockWord;
-      if(lk1 && !el('micLockLabel') && lk1.classList && lk1.classList.contains('on')) lk1.textContent = v300T('micLockStop');
-      if(lk2 && !el('micLockLabel2') && lk2.classList && lk2.classList.contains('on')) lk2.textContent = v300T('micLockStop');
-    }catch(eML){}
     setT('v269PadItem', 'padHandle'); setTip('v269PadItem', 'padHandleTitle');
     setT('v269RecItem', 'recHandle'); setTip('v269RecItem', 'recHandleTitle');
     /* v302: 비한국어 UI 한국어 잔존 정리 — 카메라 번역 바 aria-label · 오류 로그 보내기 title/aria-label */
@@ -13844,9 +13792,6 @@ window.addEventListener('unhandledrejection', function(e){
     var lockOn = (typeof lockedListen !== 'undefined') && !!lockedListen;
     // ① 자동 대화 모드 — 켜져 있고 지금 읽어 주는 중이 아니면 '듣는 중' 글씨가 뛴다
     jbBeat(dlgStatEl || $('dlgStat'), dlgOn && !speakOn);
-    // ② 🔒 켜놓기 — 켜져 있는 동안 그 라벨
-    jbBeat($('micLockLabel'), !dlgOn && lockOn);
-    jbBeat($('micLockLabel2'), !dlgOn && lockOn);
     // ③ 번역을 읽어 주는 동안 🔊 읽기 버튼 ('읽는 중' 으로 바뀌며 두근두근)
     jbBeat($('speakBtn'), speakOn);
     jbSpeakLabel(speakOn);
@@ -14129,7 +14074,7 @@ window.addEventListener('unhandledrejection', function(e){
   // ---- 누르고 말하기 (진짜 마이크) ----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micBtn=$('micBtn'), micLabel=$('micLabel'), mic2=$('micBtn2'), mic2Label=$('mic2Label'),
-      micLockBtn=$('micLockBtn'), micLockBtn2=$('micLockBtn2'), tgtMicRow=$('tgtMicRow');
+      tgtMicRow=$('tgtMicRow');
   var recog=null, listening=false, which=null, holdTimer=null, baseText='', lockedListen=false, lockSilenceTimer=null;
   var pointerHolding = false;
   // v121: 손으로 누르고 있는 동안(holding)은 무음으로 문장을 끝내지 않는다 —
@@ -14137,31 +14082,12 @@ window.addEventListener('unhandledrejection', function(e){
   // v184: 12초로 여유를 준다 (예전 8초는 긴 문장 중간 쉼에서 끊겼다 · 앱 WhisperSpeech.MAX_MS 35초와 맞춤)
   var HOLD_SILENCE_MS = 12000;
 
-  function updateLockWaitLabel(){
-    var lw = $('micLockWait');
-    var v235w = (typeof V235_LOCK_WAIT_MS === 'number') ? V235_LOCK_WAIT_MS : GATHER_MS;
-    if(lw) lw.textContent = (v235w / 1000) + '초';
-    var lw2 = $('micLockWait2');
-    if(lw2) lw2.textContent = (v235w / 1000) + '초';
-  }
   function clearMicLock(){
     lockedListen = false;
     lockFinalizing = false;          // v117: 확정 중 표시도 함께 푼다
     if(typeof v235LockStop === 'function') v235LockStop();   // v235: 예약된 '다음 문장 듣기'·오류 카운터 정리
     clearTimeout(lockSilenceTimer);
     lockSilenceTimer = null;         // v120: 남은 타이머 표시도 지운다
-    if($('micLockBox')) $('micLockBox').classList.remove('on');
-    if($('micLockBox2')) $('micLockBox2').classList.remove('on');
-    if(micLockBtn){
-      micLockBtn.classList.remove('on');
-      if($('micLockLabel')) $('micLockLabel').textContent = (typeof uiT === 'function') ? uiT('lock') : '🔒 켜놓기';
-      else micLockBtn.textContent = '🔒 켜놓기';
-    }
-    if(micLockBtn2){
-      micLockBtn2.classList.remove('on');
-      if($('micLockLabel2')) $('micLockLabel2').textContent = (typeof uiT === 'function') ? uiT('lock') : '🔒 켜놓기';
-      else micLockBtn2.textContent = '🔒 켜놓기';
-    }
     if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 꺼지면 전체화면 언어 버튼도 주황 → 검정
     if(typeof paintHeartbeat === 'function') paintHeartbeat();   // v151: 🔒 라벨 두근두근도 끈다
     /* v248 🔒 켜놓기가 꺼지면 앱(DeepgramSpeech)에도 일반 모드(자동 대화 최소 1,500ms)로 알린다 */
@@ -14388,8 +14314,9 @@ window.addEventListener('unhandledrejection', function(e){
   }
   /* ==== /v235 lock continue ==== */
 
-  // 🔒 버튼은 한 번에 한쪽만 — 다른 쪽에서 듣고 있던 것(켜놓기·누르고 말하기)을 먼저 정리한다
+  // v317: 🔒 켜놓기 버튼 삭제 — 어떤 UI 경로에서도 켜놓기(lockedListen)를 시작하지 않는다 (내부 코드는 최소 수정 원칙으로 보존)
   function startLockedListen(w){
+    return false;
     var other = (w === 'src') ? 'tgt' : 'src';
     // v124: 누르고 말하기는 한 곳에서 해제한다 (다시 듣기를 걸지 않게)
     var wasHold = holdEnd('lock-start');
@@ -15520,6 +15447,8 @@ window.addEventListener('unhandledrejection', function(e){
   /* ==== /v235 auto-grow throttle ==== */
 
   function startListen(w, isLocked, keepText){
+    /* v317: 🔒 켜놓기 삭제 — 내부 경로에서도 isLocked=true 로는 듣지 않는다 */
+    if(isLocked){ try{ clearMicLock(); }catch(eLk317){} return false; }
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
     if(!SR){ toast(v164T('micNoSupport', '이 브라우저는 음성인식을 지원하지 않아요. 크롬으로 열어 주세요')); clearMicLock(); return; }
     // v177: ④ 손을 이미 뗀 누르고 말하기면 시작하지 않고, ⑤ 읽는 중·읽은 뒤 잔향(700ms·이어폰 1.1초)이면
@@ -15545,15 +15474,6 @@ window.addEventListener('unhandledrejection', function(e){
         lockFinalizing = false;        // v117: 새 문장 — 확정 표시를 풀고 시작
         clearTimeout(lockSilenceTimer);
         lockSilenceTimer = null;
-      }
-      var targetLockBtn = (w === 'src') ? micLockBtn : micLockBtn2;
-      if(targetLockBtn){
-        targetLockBtn.classList.add('on');
-        if(targetLockBtn === micLockBtn && $('micLockBox')) $('micLockBox').classList.add('on');
-        if(targetLockBtn === micLockBtn2 && $('micLockBox2')) $('micLockBox2').classList.add('on');
-        if(targetLockBtn === micLockBtn && $('micLockLabel')) $('micLockLabel').textContent = '⏹ 멈추기';
-        else if(targetLockBtn === micLockBtn2 && $('micLockLabel2')) $('micLockLabel2').textContent = '⏹ 멈추기';
-        else targetLockBtn.textContent = '⏹ 멈추기';
       }
     }
     if(typeof paintBigMicBtnsSafe === 'function') paintBigMicBtnsSafe();   // v156: 켜놓기가 켜지면 전체화면 언어 버튼도 주황
@@ -15915,8 +15835,6 @@ window.addEventListener('unhandledrejection', function(e){
     return true;
   }
   function holdStart(btn, w, e){
-    // v116: 🔒 켜놓기 박스(버튼·대기속도 고르기)를 누른 것이면 마이크는 건드리지 않는다
-    if(e && e.target && e.target.closest && e.target.closest('.miclockbox')) return false;
     if(e && e.preventDefault) e.preventDefault();
     pointerHolding = true;
     holdActive = true;
@@ -16599,32 +16517,7 @@ window.addEventListener('unhandledrejection', function(e){
   }catch(e){}
   /* ==== /v177 auto-ptt-echo ==== */
 
-  if(micLockBtn){
-    micLockBtn.addEventListener('click', function(){
-      if(lockedListen && which === 'src'){      // 이쪽이 켜져 있으면 ⏹ 로 끈다
-        clearMicLock();
-        stopListen();
-        return;
-      }
-      /* v235: 🎧 이어폰 모드 중에 🔒 켜놓기를 누르면 이어폰 모드를 먼저 끄고 켜놓기로 듣는다 */
-      try{ if(typeof v235EarOffForMode === 'function') v235EarOffForMode('mic-lock'); }catch(eEarL1){}
-      stopDialog();
-      startLockedListen('src');      // v117: 아래 패널이 듣고 있으면 먼저 정리하고 이쪽만 켠다
-    });
-  }
-  if(micLockBtn2){
-    micLockBtn2.addEventListener('click', function(){
-      if(lockedListen && which === 'tgt'){      // 이쪽이 켜져 있으면 ⏹ 로 끈다
-        clearMicLock();
-        stopListen();
-        return;
-      }
-      /* v235: 🎧 이어폰 모드 중에 🔒 켜놓기를 누르면 이어폰 모드를 먼저 끄고 켜놓기로 듣는다 */
-      try{ if(typeof v235EarOffForMode === 'function') v235EarOffForMode('mic-lock'); }catch(eEarL2){}
-      stopDialog();
-      startLockedListen('tgt');      // v117: 위 패널이 듣고 있으면 먼저 정리하고 이쪽만 켠다
-    });
-  }
+  /* v317: 🔒 켜놓기 버튼(#micLockBtn · #micLockBtn2) 삭제 — 클릭 핸들러 없음 */
 
   // ---- 자동 대화 모드 (계속 듣고 알아서 번역·읽기) ----
   var dialogOn = false, listenLang = 'ko', speaking = false, restartTimer = null;
@@ -16713,31 +16606,7 @@ window.addEventListener('unhandledrejection', function(e){
     GATHER_MS = jbWaitMs();     // v152: 세 모드 모두 0.7초 하나로 통일 (저장값은 쓰지 않는다)
     GATHER_MS_2 = jbWaitMs();
   }catch(e){}
-  var waitSel = $('waitSel'), waitSel2 = $('waitSel2');
-  if(waitSel){
-    waitSel.value = String(GATHER_MS);
-    updateLockWaitLabel();
-    waitSel.addEventListener('change', function(){
-      // v152: 대기시간 선택 기능은 없앴다 — 늘 0.7초 (숨긴 선택 박스가 남아 있어도 값은 고정)
-      GATHER_MS = jbWaitMs();
-      try{ localStorage.setItem('gather_ms_v1', String(GATHER_MS)); }catch(e){}
-      updateLockWaitLabel();
-      syncWaitNow();
-      toast('말 끝난 뒤 대기 ' + (GATHER_MS / 1000) + '초 · 세 모드 모두 같아요');
-    });
-  }
-  if(waitSel2){
-    waitSel2.value = String(GATHER_MS_2);
-    updateLockWaitLabel();
-    waitSel2.addEventListener('change', function(){
-      // v152: 위와 같다 — 늘 0.7초
-      GATHER_MS_2 = jbWaitMs();
-      try{ localStorage.setItem('gather_ms2_v1', String(GATHER_MS_2)); }catch(e){}
-      updateLockWaitLabel();
-      syncWaitNow();
-      toast('상대 말 끝난 뒤 대기 ' + (GATHER_MS_2 / 1000) + '초 · 세 모드 모두 같아요');
-    });
-  }
+  /* v317: 🔒 켜놓기 전용 숨김 선택 박스(#waitSel · #waitSel2) 삭제 — 대기시간은 늘 0.7초 고정 */
   // v116: 대기속도를 바꾸면 자동 대화 모드에도 그 자리에서 반영한다(다시 시작하지 않아도)
   //   - 앱(Whisper)의 무음 종료 시간을 지금 듣는 쪽 패널의 값으로 바꾸고
   //   - 문장 마감을 기다리는 타이머가 걸려 있으면 새 대기시간으로 다시 건다
@@ -17535,7 +17404,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
     var map = [
       ['proBtn','pro'], ['clearBtn','clear'], ['micLabel','hold'], ['mic2Label','hold'],
-      ['micLockLabel','lock'], ['micLockLabel2','lock'], ['aiBtn','ai'],
+      ['aiBtn','ai'],
       // v115: 카메라·사진 번역 버튼은 화면에서 숨겼다. 다시 살릴 때는 ['camBtn','cam'], ['imgBtn','img'] 를 이 줄에 되돌린다.
       ['midTurnBtn','mid'], ['speakBtn','speak'], ['copyBtn','copy'], ['phraseHeading','phTitle'],
       ['phraseAddBtn','phAdd'], ['phraseClearBtn','phClr'], ['recentHeading','recTitle']
@@ -17576,14 +17445,6 @@ window.addEventListener('unhandledrejection', function(e){
     if($('phraseInput')) $('phraseInput').placeholder = uiT('phIn');
     if($('out') && $('out').classList.contains('empty')) $('out').textContent = uiT('outEmpty');
     if($('input') && (typeof dialogOn === 'undefined' || !dialogOn)) $('input').placeholder = uiT('inPh');
-    ['waitSel','waitSel2'].forEach(function(id){
-      var s = $(id); if(!s) return;
-      var vals = ['0.5s','0.7s','1s','2s'];
-      var koVals = ['0.5초','0.7초','1초','2초'];
-      for(var j=0;j<s.options.length;j++){
-        s.options[j].textContent = uiT('wait') + ' ' + (uiLang === 'ko' ? koVals[j] : vals[j]);
-      }
-    });
     if($('rateSel')){
       var rs = $('rateSel');
       var rVals = ['0.7x','0.9x','1.1x','1.3x'];
@@ -26072,9 +25933,9 @@ window.addEventListener('unhandledrejection', function(e){
           메뉴를 읽어 체크·수량·옵션 → 현지어 주문표 → 🔍 크게  (v138: 두 번 누를 것 없이 한 번에)
      통화: 모국 통화(uiLang 기본, 직접 선택) ↔ 현지 통화(GPS → 도착 언어, 직접 선택) · 공식/수동 환율.
   ==== */
-  /* 🔒 켜놓기 토글 한 곳 — 위/아래 마이크 버튼과 큰 화면의 언어 버튼이 같은 규칙을 쓴다.
-     w = 'src'(내가 말하는 쪽) | 'tgt'(상대가 말하는 쪽) */
+  /* v317: 🔒 켜놓기 버튼 삭제 — 큰 화면의 언어 버튼도 켜놓기를 시작하지 않는다 (함수는 안전 가드로만 남김) */
   function toggleMicLock(w){
+    return false;
     try{
       if(lockedListen && which === w){ clearMicLock(); stopListen(); return; }
       stopDialog();
@@ -26234,16 +26095,6 @@ window.addEventListener('unhandledrejection', function(e){
         }
       }
       paintBigMicBtns();          // v156: 색은 따로 한 곳에서 (듣기가 끝나면 검정으로)
-    }
-    function bsMicClick(w){
-      var was = bsLockSide(w);
-      toggleMicLock(w);
-      setTimeout(function(){
-        var on = bsLockSide(w);
-        if(on && !was) bsLockOwned = w;
-        if(!on && bsLockOwned === w) bsLockOwned = '';
-        bsSyncLock();
-      }, 90);
     }
     function bsFit(){
       return fitBigShowFont();
@@ -26412,10 +26263,7 @@ window.addEventListener('unhandledrejection', function(e){
     });
     if(q('bigRotateBtn')) q('bigRotateBtn').addEventListener('click', function(){ bsRotate(); });   // v138: 🔄 90°
     // 닫기는 ✕ 버튼으로만 — 화면(배경)을 눌러도 닫히지 않는다
-    if(q('bigSrcMicBtn')) q('bigSrcMicBtn').addEventListener('click', function(){ bsMicClick('src'); });
-    if(q('bigTgtMicBtn')) q('bigTgtMicBtn').addEventListener('click', function(){ bsMicClick('tgt'); });
-    if(q('micLockBtn')) q('micLockBtn').addEventListener('click', function(){ setTimeout(bsSyncLock, 120); });
-    if(q('micLockBtn2')) q('micLockBtn2').addEventListener('click', function(){ setTimeout(bsSyncLock, 120); });
+    // v317: 🔒 켜놓기 삭제 — #bigSrcMicBtn·#bigTgtMicBtn 클릭(켜놓기 시작) 배선 제거, 언어 이름 표시 전용
     window.addEventListener('resize', function(){ if(bsModal && !bsModal.hidden) bsApplyRot(); });
 
     /* ================= ② 💱 환산 배지 ================= */
@@ -59762,7 +59610,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '114', V265_VERSION_CODE = 314;
+  var V265_VERSION = '1.0.' + '117', V265_VERSION_CODE = 317;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {

@@ -627,9 +627,9 @@ check('wait_init', 'var gatherTxt = \'\', interimBuf = \'\', gatherTimer = null,
       'GATHER_MS·GATHER_MS_2 = 700')
 check('wait_forced', 'GATHER_MS = jbWaitMs();' in html and 'GATHER_MS_2 = jbWaitMs();' in html, '저장값 무시하고 0.7초')
 check('wait_mig_flag', 'jb_silence_07_v152' in html, '한 번 이행 플래그')
-check('wait_select_hidden', 'id="waitSel" aria-label="대기속도" hidden' in html
-      and 'id="waitSel2" aria-label="대기속도" hidden' in html, '대기시간 선택 박스 숨김 (id 유지)')
-check('wait_select_css', '.lockwaitsel[hidden]{display:none}' in html, '숨김이 스타일을 이긴다')
+check('wait_select_hidden', 'id="waitSel"' not in html and 'id="waitSel2"' not in html,
+      'v317: 켜놓기 전용 숨김 선택 박스 삭제')
+check('wait_select_css', '.lockwaitsel' not in html, 'v317: lockwaitsel CSS 제거')
 check('wait_bridge', 'B.setSilenceMs(parseInt(ms, 10) || 700)' in html, '앱 브리지 기본도 0.7초')
 check('kt_whisper', 'whisperSilenceMs = 700' in kt, 'whisperSilenceMs = 700')
 check('kt_whisper_speech', 'silenceEndMs: Int = 700' in kt_ws, 'WhisperSpeech.silenceEndMs = 700')

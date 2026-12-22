@@ -160,8 +160,8 @@ check('js: v177MicGateAction 이 v184 (userTap 없음)',
 START = func_src(html, 'startListen')
 check('js: startListen 이 게이트를 3개 인자로 부른다',
       'v177MicGateAction(w, isLocked, keepText)) return;' in START)
-check('js: 켜놓기 단추가 곧바로 ⏹ 멈추기 (v184)',
-      "$('micLockLabel').textContent = '⏹ 멈추기'" in START and 'lockPendingLabel' not in START)
+check('js: v317 켜놓기 버튼 삭제 — ⏹ 멈추기 라벨 갱신 없음',
+      "$('micLockLabel').textContent" not in START and 'lockPendingLabel' not in START)
 check('js: 이어 듣기는 앞말을 그대로 이어 쓴다 (v192 keep-base 없음)',
       "(w === 'tgt') ? tgtSpeechBuf.trim() : input.value.trim()" in START and 'v192KeepBase' not in START)
 check('js: 앱 듣기 시작은 B.startListening (v184)',
