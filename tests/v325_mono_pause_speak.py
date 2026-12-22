@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v325 검사 — June bee v325 (1.0.125 / versionCode 325) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
+"""v325 검사 — June bee v325 (1.0.126 / versionCode 326) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
 
-  ① 버전 325 / 1.0.125 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 325 / 1.0.126 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — V234_DIALOG_SILENCE_MIN_MS = 1000 · Native.pauseBegin/pauseEnd/playSpeakCue/stopVoiceClip/preloadVoiceClips
      · 모노: jb318SpeakPan 훅 제거 · playTurnCueSide 래퍼 제거 · dialogStart 의 jb325CueRemain 게이트 · stopDialog stopAudio
      · dialogLabel v325: setAutoStereoMode 를 상태가 바뀔 때만 (v318 syncAutoStereo 위임 — 반복 호출 제거)
@@ -89,22 +89,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 325 / 1.0.125 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 325 / 1.0.126 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
-      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.125 · 1.0.124 잔존 0',
-      html.count('June bee Version 1.0.125') == 2
-      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
-      and "ver = '1.0.' + '125'" in html
+check('build.gradle.kts versionCode 326 · versionName "1.0.126"',
+      re.search(r'versionCode\s*=\s*326\b', GRADLE_TXT) is not None and 'versionName = "1.0.126"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.126 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.126 · 1.0.124 잔존 0',
+      html.count('June bee Version 1.0.126') == 2
+      and "var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;" in html
+      and "ver = '1.0.' + '126'" in html
       and '1.0.124' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.124 잔존 0',
-      V160.count('June bee Version 1.0.125') == 7 and '1.0.124' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 325', 'version: 325,' in V318 and 'version: 324,' not in V318)
-check('v325 공지 카드 7개 국어 noticeBody 맨 위 · v324 아래',
+check('v160-i18n appVersion 7개 국어 1.0.126 · 1.0.124 잔존 0',
+      V160.count('June bee Version 1.0.126') == 7 and '1.0.124' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 326', 'version: 326,' in V318 and 'version: 324,' not in V318)
+check('v325 공지 카드 7개 국어 noticeBody 맨 위(v326 카드 아래) · v324 위',
       NOTICES.count('✨ June bee v325 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트'))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v326 업데이트') < NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트'))
 cards = re.findall(r'✨ June bee v325 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v325 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -178,32 +178,34 @@ i_mus = PB.find('startPauseMusicNow()')
 i_clip = PB.find('v325GuideEarRes(lc)')
 i_no = PB.find('v325GuideNoRes(lc)')
 i_duck = PB.find('duckPauseMusic(true)')
-i_play = PB.find('playVoicePcm(wav, PAUSE_CLIP_GAIN)')
+i_play = PB.find('playVoiceClipNow(res, PAUSE_CLIP_GAIN)')
 i_unduck = PB.find('duckPauseMusic(false)')
-check('pauseBegin — 멜로디 먼저(startPauseMusicNow) → PAUSE_GUIDE_LEAD_MS 예약 안내 WAV → 안내 동안 duck(3.5%) → 끝나면 복귀(9%)',
-      0 < i_stop < i_mus < i_clip and i_no > 0 and 0 < i_duck < i_play < i_unduck
+check('pauseBegin — 멜로디 먼저(startPauseMusicNow) → PAUSE_GUIDE_LEAD_MS 예약 안내 → 안내 동안 duck(3.5%) → 끝나면 복귀(9%) (v326: MediaPlayer 재생 · 준비 실패면 false)',
+      i_clip > 0 and i_no > 0 and 0 < i_stop < i_mus < i_duck < i_play < i_unduck
+      and 'ensureClipPlayer(res) == null' in PB and 'return false' in PB
       and PB.rfind('PAUSE_GUIDE_LEAD_MS') > i_mus
       and 'SystemClock.uptimeMillis() - t0' in PB and 'emit("pauseGuideDiag"' in PB)
 PE = js_fun(KT, 'pauseEnd')
 check('pauseEnd — pauseSeq++ 로 예약된 안내 취소 · stopVoiceClipNow + stopPauseMusicNow', 'pauseSeq++' in PE
       and 'stopVoiceClipNow()' in PE and 'stopPauseMusicNow()' in PE)
 PS = js_fun(KT, 'playSpeakCue')
-check('playSpeakCue — ko 는 「차례」(jb_sc_ko) · 그 밖은 「Turn」(jb_sc_en) · 즉시(ui.post) playVoicePcm · 지연 실측(speakCueDiag latMs) · 길이 ms 반환',
+check('playSpeakCue — ko 는 「차례」(jb_sc_ko) · 그 밖은 「Turn」(jb_sc_en) · 즉시(ui.post) playVoiceClipNow(MediaPlayer) · 지연 실측(speakCueDiag latMs) · 길이 ms 반환',
       'if (v325Lang(langCode) == "ko") "ko" else "en"' in PS and 'v325CueRes(lc)' in PS
-      and 'playVoicePcm(wav, SPEAK_CUE_GAIN, null)' in PS and 'emit("speakCueDiag"' in PS
+      and 'playVoiceClipNow(res, SPEAK_CUE_GAIN, null)' in PS and 'ensureClipPlayer(res) == null' in PS and 'return 0' in PS and 'emit("speakCueDiag"' in PS
       and 'SystemClock.uptimeMillis() - t0' in PS and 'dur.toInt()' in PS and '> 1500L' in PS)
 CR = js_fun(KT, 'v325CueRes')
 check('v325CueRes — ko → R.raw.jb_sc_ko · 그 밖 → R.raw.jb_sc_en (2개 언어만)',
       'if (lc == "ko") R.raw.jb_sc_ko else R.raw.jb_sc_en' in CR)
 PRE = js_fun(KT, 'preloadVoiceClips')
-check('preloadVoiceClips — 백그라운드에서 7개 국어 안내·Speak 큐 클립 미리 읽기 + ensurePauseMusic',
-      'jb325-preload' in PRE and 'clipFor(v325CueRes(lc))' in PRE and 'clipFor(v325GuideEarRes(lc))' in PRE
-      and 'clipFor(v325GuideNoRes(lc))' in PRE and 'ensurePauseMusic()' in PRE)
+check('preloadVoiceClips — 백그라운드에서 7개 국어 안내·Speak 큐 클립 미리 읽기 + v326 Speak 큐 MediaPlayer 미리 준비 + ensurePauseMusic',
+      'jb326-preload' in PRE and 'clipFor(v325CueRes(lc))' in PRE and 'clipFor(v325GuideEarRes(lc))' in PRE
+      and 'clipFor(v325GuideNoRes(lc))' in PRE and 'ensureClipPlayer(R.raw.jb_sc_ko)' in PRE
+      and 'ensureClipPlayer(R.raw.jb_sc_en)' in PRE and 'ensurePauseMusic()' in PRE)
 PV = js_fun(KT, 'playVoicePcm')
-check('playVoicePcm — 모노 WAV 를 양쪽 귀 같은 샘플로 (out[i*2]=v · out[i*2+1]=v) · CHANNEL_OUT_STEREO · MODE_STATIC · USAGE_MEDIA/SPEECH',
-      'out[i * 2] = v' in PV and 'out[i * 2 + 1] = v' in PV and 'AudioFormat.CHANNEL_OUT_STEREO' in PV
-      and 'AudioTrack.MODE_STATIC' in PV and 'AudioAttributes.USAGE_MEDIA' in PV and 'AudioAttributes.CONTENT_TYPE_SPEECH' in PV
-      and 'clearCommAudioForStereo()' in PV and 'durMs + 180L' in PV)
+PC = js_fun(KT, 'playVoiceClipNow')
+check('v326 MediaPlayer 전환 — playVoicePcm(AudioTrack) 제거 · voiceClipTrack 제거 · playVoiceClipNow(setVolume·setOnCompletionListener·seekTo(0)·start)',
+      PV == '' and 'voiceClipTrack' not in KT and 'setVolume(gain, gain)' in PC and 'setOnCompletionListener' in PC
+      and 'mp.seekTo(0)' in PC and 'mp.start()' in PC and 'playVoiceClipNow' in KT)
 EM = js_fun(KT, 'ensurePauseMusic')
 check('ensurePauseMusic — R.raw.jb_pause_jingle · isLooping=true · setVolume(PAUSE_MUSIC_VOL) · 한 번만 준비(캐시)',
       'R.raw.jb_pause_jingle' in EM and 'mp.isLooping = true' in EM and 'mp.setVolume(PAUSE_MUSIC_VOL, PAUSE_MUSIC_VOL)' in EM
@@ -215,8 +217,8 @@ SP = js_fun(KT, 'stopPauseMusicNow')
 check('stopPauseMusicNow — pause() + seekTo(0) + 음량 9% 복귀 (재개·정지하면 즉시 멈춤)', 'mp.pause()' in SP and 'mp.seekTo(0)' in SP
       and 'setVolume(PAUSE_MUSIC_VOL, PAUSE_MUSIC_VOL)' in SP)
 ODEST = KT[KT.find('override fun onDestroy()'):KT.find('override fun onDestroy()') + 2200]
-check('onDestroy — 대기 멜로디·Speak 큐 정리 (stopVoiceClipNow · stopPauseMusicNow · pauseMusic?.release)', 'stopVoiceClipNow()' in ODEST
-      and 'pauseMusic?.release()' in ODEST)
+check('onDestroy — 대기 멜로디·Speak 큐 정리 (stopVoiceClipNow · releaseVoiceClipPlayers · stopPauseMusicNow · pauseMusic?.release)', 'stopVoiceClipNow()' in ODEST
+      and 'releaseVoiceClipPlayers()' in ODEST and 'pauseMusic?.release()' in ODEST)
 ACQ = js_fun(KT, 'acquireBluetoothMic')
 i_guard = ACQ.find('if (autoStereoNoSco) {')
 GUARD = ACQ[i_guard:ACQ.find('/* ==== v239', i_guard)] if i_guard >= 0 else ''
@@ -325,7 +327,7 @@ check('jb316EarKey — 대기 중이면 resume() (재개 + Speak 큐) · 자동�
       'if(paused) return resume();' in KE and "h.switchTurnNow();" in KE and 'jb222EarphoneSwapTurn' in KE)
 DIAG = js_fun(V318, 'diagBuildText')
 check('진단(v322 유지) — v325 prefix · sp(큐 언어/길이/지연) · pg(안내 언어·연결/미연결·lead·길이) 표시 · 이벤트 구독',
-      "'v325 route=' + route" in DIAG and "spTxt = 'sp='" in DIAG and "pgTxt = 'pg='" in DIAG
+      "'v326 route=' + route" in DIAG and "spTxt = 'sp='" in DIAG and "pgTxt = 'pg='" in DIAG
       and "window.__jbOn('speakCueDiag'" in V318 and "window.__jbOn('pauseGuideDiag'" in V318)
 check('autoStereoNoSco(v323) 유지 — syncAutoStereo want = dialogOn && earbudConnected() · lastAutoStereo 가드 · setBluetoothKeep(false) 선행',
       'var want = !!(s && s.dialogOn && earbudConnected());' in V318 and 'if(want === lastAutoStereo) return want;' in V318
@@ -446,7 +448,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ start: start, flip: flip, version: window.v318.version });
 })()"""))
 check('quickjs: 자동모드 시작 — preloadVoiceClips · setAutoMediaSession(true) · L/R 띵·배지 없음(라벨 그대로 한국어/영어) · stereoOn false',
-      r['version'] == 325 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
+      r['version'] == 326 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
       and not [c for c in r['start']['calls'] if c[0] in ('playTurnCue', 'playTurnCueSide', 'speakStereo', 'playSpeakCue')]
       and r['start']['src'] == '한국어' and r['start']['tgt'] == '영어' and r['start']['inT'] == '🎤 한국어'
       and r['start']['stereoOn'] is False, str(r['start'])[:260])
@@ -483,7 +485,7 @@ check('quickjs: 10초 무음 — 5초엔 아님 · 대기 진입 시 pauseBegin(
       and not [c for c in r['calls'] if c[0] in ('playTurnCue', 'playTurnCueSide', 'speakStereo')]
       and r['btn'] == '▶ 재개', str(r['calls'])[:200])
 check('quickjs: 진단 칩 — v325 prefix · sp=ko d440 l14ms · pg=en+ear lead1211 d3250 (Speak 큐·안내 지연 실측)',
-      'v325 route=A2DP' in r['diag'] and 'sp=ko d440 l14ms' in r['diag'] and 'pg=en+ear lead1211 d3250' in r['diag'], r['diag'][-120:])
+      'v326 route=A2DP' in r['diag'] and 'sp=ko d440 l14ms' in r['diag'] and 'pg=en+ear lead1211 d3250' in r['diag'], r['diag'][-120:])
 check('quickjs: 이어폰 연결 대기 멘트(en) = "On standby. Touch your earbud once to start again."',
       r['gEn'] == 'On standby. Touch your earbud once to start again.', r['gEn'])
 

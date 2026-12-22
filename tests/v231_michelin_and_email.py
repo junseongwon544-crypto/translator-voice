@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.125 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.126 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 325', vc is not None and int(vc.group(1)) == 325, vc.group(1) if vc else '')
-check('gradle versionName 1.0.125', vn is not None and vn.group(1) == '1.0.125', vn.group(1) if vn else '')
-check('푸터 1.0.125', '<div class="footver">June bee Version 1.0.125</div>' in html)
-check('여행비서 버전 표기 1.0.125', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.125<', html) is not None)
-check('appVersion 7개 국어 = 1.0.125 · 1.0.125 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.125'[^}]*es:'June bee Version 1\.0\.125'\}", html) is not None
-      and html.count('1.0.125') == 9, str(html.count('1.0.125')))
+check('gradle versionCode 326', vc is not None and int(vc.group(1)) == 326, vc.group(1) if vc else '')
+check('gradle versionName 1.0.126', vn is not None and vn.group(1) == '1.0.126', vn.group(1) if vn else '')
+check('푸터 1.0.126', '<div class="footver">June bee Version 1.0.126</div>' in html)
+check('여행비서 버전 표기 1.0.126', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.126<', html) is not None)
+check('appVersion 7개 국어 = 1.0.126 · 1.0.126 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.126'[^}]*es:'June bee Version 1\.0\.126'\}", html) is not None
+      and html.count('1.0.126') == 9, str(html.count('1.0.126')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)

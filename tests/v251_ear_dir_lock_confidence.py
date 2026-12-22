@@ -150,20 +150,20 @@ print('\n[① 버전 · 공지 · i18n · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 325', vc is not None and int(vc.group(1)) == 325, vc.group(1) if vc else '')
-check('gradle versionName 1.0.125', vn is not None and vn.group(1) == '1.0.125', vn.group(1) if vn else '')
-check('푸터 1.0.125', '<div class="footver">June bee Version 1.0.125</div>' in html)
-check('여행비서 버전 표기 1.0.125', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.125<', html) is not None)
-check('appVersion 7개 국어 = 1.0.125 · 1.0.125 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.125'[^}]*es:'June bee Version 1\.0\.125'\}", html) is not None
-      and html.count('1.0.125') == 9, str(html.count('1.0.125')))
+check('gradle versionCode 326', vc is not None and int(vc.group(1)) == 326, vc.group(1) if vc else '')
+check('gradle versionName 1.0.126', vn is not None and vn.group(1) == '1.0.126', vn.group(1) if vn else '')
+check('푸터 1.0.126', '<div class="footver">June bee Version 1.0.126</div>' in html)
+check('여행비서 버전 표기 1.0.126', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.126<', html) is not None)
+check('appVersion 7개 국어 = 1.0.126 · 1.0.126 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.126'[^}]*es:'June bee Version 1\.0\.126'\}", html) is not None
+      and html.count('1.0.126') == 9, str(html.count('1.0.126')))
 cards = re.findall(r'✨ June bee v251 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v251 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v251 공지가 각 언어 맨 위 (v250 카드보다 앞 · lang:\'<div class="ncard">…v251)',
       html.count('✨ June bee v251 ') == 7
       and html.find('✨ June bee v251 ') < html.find('✨ June bee v250 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v251 공지 한국어 — 언어 방향 고정 · 자동 감지 끄기 · ⚠️ 확신 · 0.70 · 틀렸을 수 있어요',
       all(k in ko_card for k in ['언어 방향 고정', '자동 감지 끄기', '확신', '0.70', '틀렸을 수 있어요', 'TV']), ko_card[:70])
@@ -317,8 +317,8 @@ check('MainActivity startDeepgram — pendingLowWords 선언 · onConfidence(low
       and 'pendingLowWords = lowWords' in sd)
 check('MainActivity onResult — 에코면 pendingLowWords 비우고 버림 · 통과하면 srConf(words JSONArray) 를 srFinal 보다 먼저 emit',
       'if (low.isNotEmpty()) emit("srConf", "words" to org.json.JSONArray(low))' in sd
-      and 'emit("srFinal", "text" to text)' in sd
-      and sd.find('emit("srConf"') < sd.find('emit("srFinal", "text" to text)')
+      and 'emit("srFinal", "text" to text, "why" to ds.lastCutWhy, "info" to ds.lastCutInfo)' in sd
+      and sd.find('emit("srConf"') < sd.find('emit("srFinal", "text" to text, "why" to ds.lastCutWhy')
       and 'echoDropped = true\n                    pendingLowWords = emptyList()' in sd)
 
 # ======================================================================

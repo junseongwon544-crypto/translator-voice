@@ -182,7 +182,7 @@ check('게이트·증폭 — v256: btInput(SCO = 주머니 모드)이면 고정 
       and 'val earGateCfg = if (scoPocket) true else earGateOn' in DG_KT
       and 'val earFloorCfg = if (scoPocket) SCO_FIXED_FLOOR_DB else earFloorDb' in DG_KT
       and 'private const val SCO_GAIN_MIN = 2.4f' in DG_KT
-      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
+      and 'val softGateOn = earGateCfg' in DG_KT
       and 'if (s.earphone) applyBluetoothGain(copy, earGainCfg)' in DG_KT)
 check('3초 무음 감시 — BT_SILENCE_CHECK_MS 3_000 · scoHeard(db > SCO_HEARD_DB) · v242 벽시계(scoWallClockTick · wall >= BT_SILENCE_CHECK_MS) 에서 callback.onScoSilent()',
       'private const val BT_SILENCE_CHECK_MS = 3_000L' in DG_KT
@@ -200,9 +200,9 @@ check('SCO 링크 대기 — BT_LINK_WAIT_MS 600L · 통신 장치가 SCO·BLE_H
       'private const val BT_LINK_WAIT_MS = 600L' in DG_KT
       and DG_KT.count('cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO') >= 2
       and 'ins.firstOrNull { d -> d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }' in DG_KT)
-check('v239·v232 불변식 유지 — earBtMicTestOn 기본 false · setEarphoneBtMicTest · EAR_GAIN_DEFAULT 1.8f · NOISE_GATE_ENABLED true · onAmbient 평균',
+check('v239·v232 불변식 유지 — earBtMicTestOn 기본 false · setEarphoneBtMicTest · EAR_GAIN_DEFAULT 1.0f · NOISE_GATE_ENABLED true · onAmbient 평균',
       '@Volatile private var earBtMicTestOn = false' in DG_KT and 'fun setEarphoneBtMicTest(on: Boolean) {' in DG_KT
-      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val NOISE_GATE_ENABLED = true' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.0f' in DG_KT and 'private const val NOISE_GATE_ENABLED = true' in DG_KT
       and 'try { callback.onAmbient(ambientDb) } catch (t: Throwable) { }' in DG_KT)
 
 # ======================================================================

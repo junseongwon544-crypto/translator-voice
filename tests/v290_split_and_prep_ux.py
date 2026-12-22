@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v290 검사 — June bee v290 (1.0.125) 📦 index.html 6.1MB 분리 다이어트 + 📋 여행 전 필수 등록 UX 4건
+"""v290 검사 — June bee v290 (1.0.126) 📦 index.html 6.1MB 분리 다이어트 + 📋 여행 전 필수 등록 UX 4건
 
   원준성 님 2026-12-21 요청 (v290)
    ① 📋 여행 전 필수 등록 1~5단계 연속 등록
@@ -83,17 +83,17 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 290 / 1.0.125 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 290 / 1.0.126 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 325 · versionName 1.0.125',
-      vc is not None and int(vc.group(1)) == 325 and vn is not None and vn.group(1) == '1.0.125')
-check('1.0.125 정확히 9군데(푸터 2 + appVersion 7) · 1.0.89 잔존 0 · 폴백/상수 290',
-      html.count('1.0.125') == 9 and html.count('1.0.89') == 0
-      and "ver = '1.0.' + '125'" in html
-      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
-      and "June bee Version 1.0.125" in html, str(html.count('1.0.125')))
+check('gradle versionCode 326 · versionName 1.0.126',
+      vc is not None and int(vc.group(1)) == 326 and vn is not None and vn.group(1) == '1.0.126')
+check('1.0.126 정확히 9군데(푸터 2 + appVersion 7) · 1.0.89 잔존 0 · 폴백/상수 290',
+      html.count('1.0.126') == 9 and html.count('1.0.89') == 0
+      and "ver = '1.0.' + '126'" in html
+      and "var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;" in html
+      and "June bee Version 1.0.126" in html, str(html.count('1.0.126')))
 cards = re.findall(r'✨ June bee v290 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['index.html', '분리', '지연', '1→5', '[닫기]', '[다음]', '[완료]', '스와이프', '저장되었습니다',
            '여권번호', '마스킹', '4자리', '****', '비자']
@@ -186,7 +186,7 @@ check('로더가 채우는 전역 자리 + 모듈 footer 가 jb215/jb227/jbTrave
       and 'var V160_T = {' in mod('v160-i18n.js') and 'var V160_LANGS = ' in mod('v160-i18n.js')
       and 'window.V160_T = V160_T' in html
       and 'var V215_I18N = {' in mod('jb215-i18n.js') and 'window.V215_I18N = V215_I18N' in mod('jb215-i18n.js')
-      and 'window.JB290_NOTICES' in mod('notices.js') and '1.0.125' in mod('v160-i18n.js') and mod('v160-i18n.js').count('1.0.125') == 7)
+      and 'window.JB290_NOTICES' in mod('notices.js') and '1.0.126' in mod('v160-i18n.js') and mod('v160-i18n.js').count('1.0.126') == 7)
 
 
 # ======================================================================

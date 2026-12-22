@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.125 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.126 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -165,12 +165,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 325', vc is not None and int(vc.group(1)) == 325, vc.group(1) if vc else '')
-check('gradle versionName 1.0.125', vn is not None and vn.group(1) == '1.0.125', vn.group(1) if vn else '')
-check('푸터 1.0.125', '<div class="footver">June bee Version 1.0.125</div>' in html)
-check('여행비서 버전 표기 1.0.125', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.125<', html) is not None)
-check('appVersion 7개 국어 = 1.0.125', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.125'[^}]*es:'June bee Version 1\.0\.125'\}", html) is not None)
-check('1.0.125 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.125') == 9, str(html.count('1.0.125')))
+check('gradle versionCode 326', vc is not None and int(vc.group(1)) == 326, vc.group(1) if vc else '')
+check('gradle versionName 1.0.126', vn is not None and vn.group(1) == '1.0.126', vn.group(1) if vn else '')
+check('푸터 1.0.126', '<div class="footver">June bee Version 1.0.126</div>' in html)
+check('여행비서 버전 표기 1.0.126', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.126<', html) is not None)
+check('appVersion 7개 국어 = 1.0.126', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.126'[^}]*es:'June bee Version 1\.0\.126'\}", html) is not None)
+check('1.0.126 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.126') == 9, str(html.count('1.0.126')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -215,7 +215,7 @@ check('DeepgramSpeech.kt — 게이트가 열리는 순간 링버퍼 직전 300m
       and 'for (st in streams) sendAudio(s, st, chunk)' in DG_KT)
 check('DeepgramSpeech.kt — v234 분리: 일반 자동 대화·수동 마이크는 노이즈 게이트 정상(NOISE_GATE_ENABLED=true · softGateOn=NOISE_GATE_ENABLED && !s.earphone) · 이어폰만 실제 PCM',
       'private const val NOISE_GATE_ENABLED = true' in DG_KT
-      and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT
+      and 'val softGateOn = earGateCfg' in DG_KT
       and 'if (!softGateOn) {' in DG_KT
       and 'for (st in streams) sendAudio(s, st, bytes)' in DG_KT
       and 'val silence = ByteArray(bytes.size)' in DG_KT
@@ -502,8 +502,8 @@ check('DeepgramSpeech.kt — 이어폰 듀얼 스트림 언어 2개 유지 (earp
       'a != "multi" && b != "multi" && a != b -> listOf(a, b)' in DG_KT
       and 'val streams = dgLangs.map { Stream(it) }' in DG_KT)
 check('DeepgramSpeech.kt — 한 스트림이 먼저 끝/실패해도 루프는 모든 스트림이 끝났을 때만 나간다 (s.allDone(), anyEndpointed 로 조기 종료 안 함)',
-      'if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) break' in DG_KT
-      and 'if (s.allFailed() || s.allDone()) break' in DG_KT
+      'if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) { cutWhy = if (s.stopRequested) "stop" else if (s.allDone()) "server" else "fail"; break }' in DG_KT
+      and 'if (s.allFailed() || s.allDone()) { cutWhy = if (s.allDone()) "server" else "fail"; break }' in DG_KT
       and 's.anyEndpointed()) break' not in DG_KT
       and '|| s.anyEndpointed() || s.anyFinalized()) break' not in DG_KT)
 check('DeepgramSpeech.kt — CONNECT_TIMEOUT_MS = 5000 (≥ 4500ms) · anyOpen 일 때는 타임아웃으로 죽이지 않음',

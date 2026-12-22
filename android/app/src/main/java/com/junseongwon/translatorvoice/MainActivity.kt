@@ -282,16 +282,64 @@ class MainActivity : Activity() {
     //  켜져 있는 동안 earScoKeep() 은 false · canUseBluetoothMic()/acquireBluetoothMic() 는 즉시 탈출 · beginListen 은 SCO 링크 대기를 건너뛴다.
     //  (잔존 earphoneMode·earphoneBtMicTest 플래그가 있어도 자동 모드에서는 SCO/HFP 를 쓰지 않는다 — 자동 모드를 끄면 setAutoStereoMode(false) 로 복구)
     @Volatile private var autoStereoNoSco = false
+    /* v326 🛡️ 자동 모드(noSco1) SCO 안전장치 — noSco1 인데 통화 라우팅(mode=IN_COMMUNICATION · SCO)이 다시 남으면 주기적으로 정리한다
+       (준 제보 2026-12-23: 대기 멜로디가 스테레오↔모노로 왔다 갔다 · 진단값 noSco1 인데 commDev=7 mode=3 scoOn1) */
+    private val autoScoGuardRunnable = object : Runnable {
+        override fun run() {
+            try { if (autoStereoNoSco) autoScoGuardTick("tick") } catch (t: Throwable) { }
+            if (autoStereoNoSco) ui.postDelayed(this, AUTO_SCO_GUARD_MS)
+        }
+    }
+    /* ==== v326 🔎 오디오 모드·SCO 변경 추적 (진단) — 어느 호출이 통화 라우팅을 껐다 켰는지 진단 칩 am= 토큰으로 본다 ====
+       · amCallN3 = 우리 코드가 MODE_IN_COMMUNICATION(3) 으로 바꿈 횟수 · amCallLast = 마지막 호출이름:무엇
+       · amObserve = 실제 am.mode / isBluetoothScoOn 변화 감지 (시스템·다른 앱이 바꿔도 잡힌다) */
+    @Volatile private var amCallN3 = 0
+    @Volatile private var amCallN = 0
+    @Volatile private var amCallSco = 0
+    @Volatile private var amCallLast = ""
+    @Volatile private var amObsMode = -1
+    @Volatile private var amObsSco = false
+    @Volatile private var amChgN = 0
+    @Volatile private var amChgLast = ""
+    private fun amTrack(name: String, what: String) {
+        try {
+            amCallN++
+            if (what == "m3" || what == "m3retry") amCallN3++
+            if (what.startsWith("sco") || what.startsWith("dev")) amCallSco++
+            amCallLast = name + ":" + what
+            Log.i(TAG, "v326 amTrack $name:$what (n=$amCallN m3=$amCallN3 sco=$amCallSco)")
+        } catch (t: Throwable) { }
+    }
+    private fun amObserve(am: AudioManager?, src: String) {
+        if (am == null) return
+        try {
+            val m = am.mode
+            val s = try { am.isBluetoothScoOn } catch (t: Throwable) { false }
+            if (m != amObsMode || s != amObsSco) {
+                if (amObsMode != -1) {
+                    amChgN++
+                    amChgLast = "$src:${amObsMode}→$m" + (if (s != amObsSco) (" sco" + (if (s) 1 else 0)) else "")
+                    Log.i(TAG, "v326 amChange ${amChgLast} (n=$amChgN)")
+                }
+                amObsMode = m
+                amObsSco = s
+            }
+        } catch (t: Throwable) { }
+    }
 
     // ---- v325 🎵 모노 대기 음악 · 대기 안내 · Speak 큐 (양쪽 귀 공통 · 미리 합성한 WAV/MP3) ----
     //  · 대기 진입: 멜로디 9% 루프 시작 → 잠시 뒤(1.2초) 차례 언어 안내(멜로디는 3.5% 로 낮춤) → 끝나면 다시 9%
-    //  · Speak 큐: 한국어 차례 「차례」 · 그 밖 언어 「Turn」 — 미리 합성한 소리를 AudioTrack 으로 즉시 재생 (양쪽 귀 같은 소리)
+    //  · Speak 큐: 한국어 차례 「차례」 · 그 밖 언어 「Turn」 — 미리 합성한 소리를 즉시 재생 (양쪽 귀 같은 소리)
+    //  · v326: 이 폰은 AudioTrack(MODE_STATIC) 재생이 무음이었고 멜로디(MediaPlayer)·TTS 는 잘 들렸다 →
+    //          안내·Speak 큐도 MediaPlayer 로 재생한다 (리소스별 MediaPlayer 를 prepare 상태로 캐시 · 준비 안 되면 즉시 생성)
     @Volatile private var pauseMusic: MediaPlayer? = null
     private val pauseMusicLock = Any()
     @Volatile private var pauseSeq = 0
     private val voiceClipLock = Any()
-    @Volatile private var voiceClipTrack: AudioTrack? = null
+    private val clipPlayers = HashMap<Int, MediaPlayer>()         // v326: resId → prepare 해 둔 MediaPlayer (재사용 · pause + seekTo(0) 로 정지)
+    @Volatile private var voiceClipPlayer: MediaPlayer? = null    // v326: 지금 재생 중인 클립 플레이어
     @Volatile private var voiceClipGen = 0
+    @Volatile private var voiceClipOnEnd: (() -> Unit)? = null
     private val clipCache = HashMap<Int, WavPcm?>()
     private val clipCacheLock = Any()
     @Volatile private var clipsPreloaded = false
@@ -303,11 +351,12 @@ class MainActivity : Activity() {
     @Volatile private var diagPauseGuideDurMs = -1L
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
-    //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
+    //  · v326: 테스트 튜닝 패널(modules/v326-tune-panel.js) 복원 — 자동 대화(폰 마이크)·이어폰(폰 마이크) 공통
+    //    · 기본 증폭 1.0 (준 "증폭은 1이면 될 것 같아") · 기본 문턱 -56dB (준 "문턱 최대로 낮춰줘") · 게이트 ON · 1,300ms
     //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
-    @Volatile private var earTuneGain = 1.8
+    @Volatile private var earTuneGain = 1.0
     @Volatile private var earTuneGateOn = true
-    @Volatile private var earTuneFloorDb = -42.0
+    @Volatile private var earTuneFloorDb = -56.0
     @Volatile private var earTuneEndpointMs = 1300
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false
@@ -534,6 +583,8 @@ class MainActivity : Activity() {
         const val PAUSE_GUIDE_LEAD_MS = 1200L
         const val PAUSE_CLIP_GAIN = 1.0f
         const val SPEAK_CUE_GAIN = 1.0f
+        /** v326 🛡️ 자동 모드(noSco1)에서 통화 라우팅이 다시 켜졌는지 확인하는 간격 — 모노↔스테레오 왔다갔다 방지 */
+        const val AUTO_SCO_GUARD_MS = 1000L
         /** v232 🎧 이어폰 모드 — 항상 폰 본체 마이크 + 고음질 A2DP 스테레오 (SCO 를 아예 안 켜 음질이 왔다갔다하지 않는다) */
         const val EARPHONE_A2DP_SWITCH_MS = 0L
         /** v243: 📴 화면 꺼짐 JS 타이머 정지 우회 — 1.5초마다 window.jb243EarPulse() 펄스 간격 */
@@ -2225,6 +2276,8 @@ class MainActivity : Activity() {
         try { stopStereoPlayback() } catch (e: Exception) { }
         try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
         try { stopVoiceClipNow() } catch (e: Exception) { }
+        try { releaseVoiceClipPlayers() } catch (e: Exception) { }   // v326: 캐시한 클립 MediaPlayer 정리
+        try { ui.removeCallbacks(autoScoGuardRunnable) } catch (e: Exception) { }   // v326 🛡️ noSco 안전장치 정지
         try { stopPauseMusicNow(); pauseMusic?.release(); pauseMusic = null } catch (e: Exception) { }   // v325: 대기 음악·Speak 큐 정리
         try { unregisterAudioRouteCallback() } catch (e: Exception) { }   // v318: AudioDeviceCallback 해제
         try { stopAutoMediaSession() } catch (e: Exception) { }          // v318: 자동모드 MediaSession 해제
@@ -3072,8 +3125,8 @@ class MainActivity : Activity() {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
             if (audioDevCb != null) return
             val cb = object : android.media.AudioDeviceCallback() {
-                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute() }
-                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute() }
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute(); autoScoGuardSoon("device+") }
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute(); autoScoGuardSoon("device-") }
             }
             am.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
             audioDevCb = cb
@@ -3094,6 +3147,7 @@ class MainActivity : Activity() {
     private fun emitAudioRoute() {
         try {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            try { amObserve(am, "route") } catch (t: Throwable) { }
             val outs = try { am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) ?: emptyArray() } catch (t: Throwable) { emptyArray() }
             val a2dp = outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
             val wired = outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
@@ -3246,9 +3300,11 @@ class MainActivity : Activity() {
             try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (am != null) {
+                amTrack("resetBtAudio", "devClr")
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.clearCommunicationDevice()
                 } catch (t: Throwable) { }
+                amTrack("resetBtAudio", "scoOff")
                 try {
                     @Suppress("DEPRECATION")
                     am.stopBluetoothSco()
@@ -3257,6 +3313,7 @@ class MainActivity : Activity() {
                     @Suppress("DEPRECATION")
                     am.isBluetoothScoOn = false
                 } catch (t: Throwable) { }
+                amTrack("resetBtAudio", "m0")
                 try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
             }
             earphonePausedByCall = false
@@ -4914,7 +4971,7 @@ class MainActivity : Activity() {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
                     ds.setEarphoneLangs(earphoneSl, earphoneTl)
-                    /* v237 이어폰 모드(폰 마이크 기본) 값 — 기존 기본값(1.8x · -42dB · 1,300ms) 그대로 넘긴다 (SCO 는 DeepgramSpeech 고정값) */
+                    /* v326 🎛️ 테스트 튜닝값(기본 1.0x · -56dB · 게이트 ON · 1,300ms)을 넘긴다 (SCO 주머니 모드는 DeepgramSpeech 고정값) */
                     ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)
                 } catch (t: Throwable) {
                     Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
@@ -4954,8 +5011,8 @@ class MainActivity : Activity() {
         }
 
         /**
-         * v237 이어폰 모드(📱 폰 마이크 기본) 값 — v256 테스트 슬라이더 제거 뒤로는 기본값(1.8x · true · -42dB · 1,300ms)만 쓴다
-         *   gain 1.0~3.5 · gateOn · floorDb -56~-26 · endpointMs 700~2000 (범위 밖은 잘라 저장)
+         * v237 이어폰 모드·자동 대화 테스트 튜닝값 — v326: 테스트 슬라이더 복원(modules/v326-tune-panel.js) · 자동 대화(폰 마이크) 게이트·증폭에도 함께 쓴다
+         *   gain 1.0~3.5 (기본 1.0) · gateOn · floorDb -56~-26 (기본 -56) · endpointMs 700~2000 (범위 밖은 잘라 저장)
          *   · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값을 따로 쓴다
          */
         @JavascriptInterface
@@ -5315,6 +5372,14 @@ class MainActivity : Activity() {
                 val scoOn = try { am?.isBluetoothScoOn ?: false } catch (t: Throwable) { false }
                 o.put("scoOn", scoOn)
                 o.put("noSco", autoStereoNoSco)
+                /* v326 🔎 오디오 모드·SCO 변경 추적 — am=모드×3으로바꾼횟수(last=마지막 호출 chg=관찰된 변화수) */
+                try { amObserve(am, "diag") } catch (t: Throwable) { }
+                o.put("amN", amCallN)
+                o.put("amN3", amCallN3)
+                o.put("amSco", amCallSco)
+                o.put("amLast", amCallLast)
+                o.put("amChg", amChgN)
+                o.put("amChgLast", amChgLast)
                 o.put("earM", earphoneMode)
                 o.put("btMic", earphoneBtMicTest)
                 o.put("cue", diagCue ?: org.json.JSONObject())
@@ -5352,6 +5417,13 @@ class MainActivity : Activity() {
                     try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
                     try { clearCommAudioForStereo() } catch (t: Throwable) { }
                     Log.i(TAG, "v323 자동모드 스테레오 SCO 차단 ON → 통화 라우팅 정리 (noSco=true)")
+                    /* v326 🛡️ 켜져 있는 동안 1초마다 통화 라우팅이 다시 켜졌는지 보고 바로 정리 */
+                    ui.post {
+                        try { autoScoGuardTick("on") } catch (t: Throwable) { }
+                        try { ui.removeCallbacks(autoScoGuardRunnable); ui.postDelayed(autoScoGuardRunnable, AUTO_SCO_GUARD_MS) } catch (t: Throwable) { }
+                    }
+                } else {
+                    ui.post { try { ui.removeCallbacks(autoScoGuardRunnable) } catch (t: Throwable) { } }
                 }
                 true
             } catch (t: Throwable) {
@@ -5366,38 +5438,46 @@ class MainActivity : Activity() {
         fun pauseBegin(langCode: String, withEar: Boolean): Boolean {
             return try {
                 val lc = v325Lang(langCode)
+                val res = if (withEar) v325GuideEarRes(lc) else v325GuideNoRes(lc)
+                /* v326: 안내 소리도 MediaPlayer — 준비 실패면 false → JS 가 commonGuide(TTS) 로 폴백 */
+                if (ensureClipPlayer(res) == null) {
+                    Log.w(TAG, "v326 pauseBegin 안내 플레이어 준비 실패 lc=$lc ear=$withEar → TTS 폴백")
+                    return false
+                }
                 val seq = ++pauseSeq
                 ui.post {
                     try {
                         if (seq != pauseSeq) return@post
                         stopVoiceClipNow()
                         val t0 = SystemClock.uptimeMillis()
+                        try { autoScoGuardTick("pauseBegin") } catch (t: Throwable) { }   // v326 🛡️ 멜로디 시작 전 통화 라우팅 정리(있으면)
                         startPauseMusicNow()
                         ui.postDelayed({
                             try {
                                 if (seq != pauseSeq) return@postDelayed
                                 val lead = SystemClock.uptimeMillis() - t0
-                                val wav = clipFor(if (withEar) v325GuideEarRes(lc) else v325GuideNoRes(lc))
-                                if (wav != null) {
-                                    duckPauseMusic(true)
-                                    val dur = playVoicePcm(wav, PAUSE_CLIP_GAIN) { if (seq == pauseSeq) duckPauseMusic(false) }
-                                    diagPauseGuideLang = lc
-                                    diagPauseGuideLeadMs = lead
-                                    diagPauseGuideDurMs = dur
-                                    emit("pauseGuideDiag", "lang" to lc, "ear" to withEar, "leadMs" to lead, "durMs" to dur)
-                                }
-                            } catch (t: Throwable) { Log.w(TAG, "v325 pauseGuide 실패: ${t.message}") }
+                                try { autoScoGuardTick("pauseGuide") } catch (t: Throwable) { }   // v326 🛡️ 안내 전에도 확인
+                                duckPauseMusic(true)
+                                val dur = playVoiceClipNow(res, PAUSE_CLIP_GAIN) { if (seq == pauseSeq) duckPauseMusic(false) }
+                                /* v326: 완료 콜백이 오지 않는 경우 대비 — 안내 길이 뒤에는 멜로디 음량을 반드시 9% 로 되돌린다 */
+                                if (dur > 0L) ui.postDelayed({ if (seq == pauseSeq) duckPauseMusic(false) }, dur + 500L)
+                                if (dur <= 0L) duckPauseMusic(false)
+                                diagPauseGuideLang = lc
+                                diagPauseGuideLeadMs = lead
+                                diagPauseGuideDurMs = dur
+                                emit("pauseGuideDiag", "lang" to lc, "ear" to withEar, "leadMs" to lead, "durMs" to dur, "played" to dur, "engine" to "mp")
+                            } catch (t: Throwable) { Log.w(TAG, "v326 pauseGuide 실패: ${t.message}") }
                         }, PAUSE_GUIDE_LEAD_MS)
-                    } catch (t: Throwable) { Log.w(TAG, "v325 pauseBegin 실패: ${t.message}") }
+                    } catch (t: Throwable) { Log.w(TAG, "v326 pauseBegin 실패: ${t.message}") }
                 }
                 true
             } catch (t: Throwable) {
-                Log.w(TAG, "v325 pauseBegin 오류: ${t.message}")
+                Log.w(TAG, "v326 pauseBegin 오류: ${t.message}")
                 false
             }
         }
 
-        /** v325 🎵 대기 종료(재개·정지) — 멜로디·안내를 즉시 멈춘다 */
+        /** v325 🎵 대기 종료(재개·정지) — 멜로디·안내를 즉시 멈춘다 (v326: MediaPlayer pause + seekTo(0)) */
         @JavascriptInterface
         fun pauseEnd(): Boolean {
             pauseSeq++
@@ -5408,28 +5488,35 @@ class MainActivity : Activity() {
             return true
         }
 
-        /** v325 🎤 차례 안내(Speak 큐) — 차례 언어로 짧은 멘트를 양쪽 귀에 즉시 재생. 돌려주는 값 = 길이 ms (0 = 실패/없음) */
+        /** v325 🎤 차례 안내(Speak 큐) — 차례 언어로 짧은 멘트를 양쪽 귀에 즉시 재생. 돌려주는 값 = 길이 ms (0 = 실패/없음)
+         *  · v326: MediaPlayer 로 재생 · 플레이어 준비 실패면 0 → JS 가 TTS(speakText) 폴백 */
         @JavascriptInterface
         fun playSpeakCue(langCode: String): Int {
             val t0 = SystemClock.uptimeMillis()
             return try {
                 val lc = if (v325Lang(langCode) == "ko") "ko" else "en"   /* v325 최종: ko 「차례」 · 그 밖 「Turn」 */
-                val wav = clipFor(v325CueRes(lc)) ?: return 0
+                val res = v325CueRes(lc)
+                val wav = clipFor(res) ?: return 0
                 val dur = framesDurMs(wav)
+                if (ensureClipPlayer(res) == null) {
+                    Log.w(TAG, "v326 playSpeakCue 플레이어 준비 실패 lc=$lc → TTS 폴백")
+                    return 0
+                }
                 ui.post {
                     try {
                         if (SystemClock.uptimeMillis() - t0 > 1500L) return@post   // 늦게 도착한 큐는 버린다
-                        val played = playVoicePcm(wav, SPEAK_CUE_GAIN, null)
+                        try { autoScoGuardTick("speakCue") } catch (t: Throwable) { }   // v326 🛡️ 큐 재생 전 통화 라우팅 정리(있으면)
+                        val played = playVoiceClipNow(res, SPEAK_CUE_GAIN, null)
                         val lat = SystemClock.uptimeMillis() - t0
                         diagSpeakCueLang = lc
                         diagSpeakCueDurMs = dur
                         diagSpeakCueLatMs = lat
-                        emit("speakCueDiag", "lang" to lc, "durMs" to dur, "latMs" to lat, "played" to played)
-                    } catch (t: Throwable) { Log.w(TAG, "v325 playSpeakCue 재생 실패: ${t.message}") }
+                        emit("speakCueDiag", "lang" to lc, "durMs" to dur, "latMs" to lat, "played" to played, "engine" to "mp")
+                    } catch (t: Throwable) { Log.w(TAG, "v326 playSpeakCue 재생 실패: ${t.message}") }
                 }
                 dur.toInt()
             } catch (t: Throwable) {
-                Log.w(TAG, "v325 playSpeakCue 실패: ${t.message}")
+                Log.w(TAG, "v326 playSpeakCue 실패: ${t.message}")
                 0
             }
         }
@@ -5441,7 +5528,8 @@ class MainActivity : Activity() {
             return true
         }
 
-        /** v325 🎵 안내·Speak 큐 소리와 멜로디를 미리 읽어 둔다 (자동 모드 시작 때 한 번) */
+        /** v325 🎵 안내·Speak 큐 소리와 멜로디를 미리 읽어 둔다 (자동 모드 시작 때 한 번)
+         *  · v326: 지연에 민감한 Speak 큐(차례/Turn)는 리소스별 MediaPlayer 를 미리 만들어 준비해 둔다 — 나머지 안내 클립은 처음 쓸 때 생성 */
         @JavascriptInterface
         fun preloadVoiceClips(): Boolean {
             if (clipsPreloaded) return true
@@ -5453,10 +5541,18 @@ class MainActivity : Activity() {
                         clipFor(v325GuideEarRes(lc))
                         clipFor(v325GuideNoRes(lc))
                     }
-                    Log.i(TAG, "v325 안내·Speak 큐 클립 미리 읽기 완료 (${V325_LANGS.size}개 언어)")
-                } catch (t: Throwable) { Log.w(TAG, "v325 preload 실패: ${t.message}") }
-            }, "jb325-preload").start()
-            ui.post { try { ensurePauseMusic() } catch (t: Throwable) { } }
+                    Log.i(TAG, "v326 안내·Speak 큐 클립 미리 읽기 완료 (${V325_LANGS.size}개 언어)")
+                } catch (t: Throwable) { Log.w(TAG, "v326 preload 실패: ${t.message}") }
+            }, "jb326-preload").start()
+            ui.post {
+                try {
+                    val t0 = SystemClock.uptimeMillis()
+                    ensureClipPlayer(R.raw.jb_sc_ko)
+                    ensureClipPlayer(R.raw.jb_sc_en)
+                    Log.i(TAG, "v326 Speak 큐 MediaPlayer 미리 준비 (${SystemClock.uptimeMillis() - t0}ms)")
+                    ensurePauseMusic()
+                } catch (t: Throwable) { Log.w(TAG, "v326 MediaPlayer preload 실패: ${t.message}") }
+            }
             return true
         }
 
@@ -6676,13 +6772,16 @@ class MainActivity : Activity() {
             val scoOpen = isBluetoothCommOpen(am)
             val commMode = am.mode == AudioManager.MODE_IN_COMMUNICATION
             if (!scoOpen && !commMode) return
+            amTrack("clearCommAudio", "devClr")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try { am.clearCommunicationDevice() } catch (t: Throwable) { }
             }
+            amTrack("clearCommAudio", "scoOff")
             @Suppress("DEPRECATION")
             try { am.stopBluetoothSco() } catch (t: Throwable) { }
             @Suppress("DEPRECATION")
             try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
+            amTrack("clearCommAudio", "m0")
             am.mode = AudioManager.MODE_NORMAL
             Log.i(TAG, "v321 스테레오 재생 전 통화(SCO) 장치 정리 → USAGE_MEDIA 재생")
             try { Thread.sleep(40) } catch (t: InterruptedException) { }
@@ -6691,6 +6790,39 @@ class MainActivity : Activity() {
         } finally {
             try { diagLastClearMs = SystemClock.uptimeMillis() - tDiag0 } catch (t: Throwable) { }
         }
+    }
+
+    /** v326 🛡️ 자동 모드(noSco1) 중 통화 라우팅(SCO · MODE_IN_COMMUNICATION)이 다시 켜져 있으면 정리한다
+     *   · 준 제보(2026-12-23): 자동 대화 + A2DP 에서 대기 멜로디가 스테레오↔모노로 왔다 갔다 · 진단값 noSco1 인데 commDev=7 mode=3 scoOn1
+     *   · autoStereoNoSco 가 켜져 있는 동안 1초마다(setAutoStereoMode) + 대기 진입· 안내·Speak 큐·장치 변화 때 확인한다
+     *   · btKeepSession(핸즈프리 주머니 모드 등) · earScoKeep 이면 건드리지 않는다 */
+    @Suppress("DEPRECATION")
+    private fun autoScoGuardTick(reason: String) {
+        if (!autoStereoNoSco) return
+        try {
+            if (btKeepSession || earScoKeep()) return
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            amObserve(am, "guard")
+            val scoOpen = isBluetoothCommOpen(am)
+            val commMode = am.mode == AudioManager.MODE_IN_COMMUNICATION
+            val scoOn = try { am.isBluetoothScoOn } catch (t: Throwable) { false }
+            if (!scoOpen && !commMode && !scoOn) return
+            Log.i(TAG, "v326 autoScoGuard($reason) — noSco1 인데 통화 라우팅 남음(sco=$scoOpen mode=${am.mode} scoOn=$scoOn) → 정리")
+            amTrack("autoScoGuard", "devClr")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try { am.clearCommunicationDevice() } catch (t: Throwable) { }
+            }
+            amTrack("autoScoGuard", "scoOff")
+            try { am.stopBluetoothSco() } catch (t: Throwable) { }
+            try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
+            amTrack("autoScoGuard", "m0")
+            try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
+        } catch (t: Throwable) { }
+    }
+
+    /** v326 🛡️ 장치 변화(AudioDeviceCallback) 때 noSco 안전장치를 UI 스레드에서 한 번 돌린다 */
+    private fun autoScoGuardSoon(reason: String) {
+        try { if (autoStereoNoSco) ui.post { try { autoScoGuardTick(reason) } catch (t: Throwable) { } } } catch (t: Throwable) { }
     }
 
     /** v322 🔬 silencePause → 다음 스테레오 안내 재생(play 직전)까지 걸린 ms — "3초 텀" 정체 확인 */
@@ -6936,94 +7068,102 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { }
     }
     private fun stopVoiceClipNow() {
-        synchronized(voiceClipLock) {
-            voiceClipGen++
-            val t = voiceClipTrack
-            voiceClipTrack = null
-            if (t != null) {
-                try { t.stop() } catch (e: Exception) { }
-                try { t.release() } catch (e: Exception) { }
-            }
+        synchronized(voiceClipLock) { stopVoiceClipLocked() }
+    }
+    /** v326: 재생 중인 안내·Speak 큐 클립을 즉시 멈춘다 — 캐시한 MediaPlayer 는 버리지 않고 pause + 처음 위치로 (다음 재생에 재사용) */
+    private fun stopVoiceClipLocked() {
+        voiceClipGen++
+        voiceClipOnEnd = null
+        val mp = voiceClipPlayer
+        voiceClipPlayer = null
+        if (mp != null) {
+            try { if (mp.isPlaying) mp.pause() } catch (t: Throwable) { }
+            try { mp.seekTo(0) } catch (t: Throwable) { }
         }
     }
-    /** v325 🎤 미리 합성한 WAV(모노)를 양쪽 귀 같은 소리로 즉시 재생. 돌려주는 값 = 길이 ms (0 = 실패) */
-    private fun playVoicePcm(wav: WavPcm, gain: Float, onEnd: (() -> Unit)?): Long {
-        val ch = wav.channels
-        val bytes = wav.pcm
-        val frameBytes = ch * 2
-        val frames = bytes.size / frameBytes
-        if (frames <= 0) return 0L
-        val out = ShortArray(frames * 2)
-        for (i in 0 until frames) {
-            val o = i * frameBytes
-            val s0 = ((bytes[o + 1].toInt() shl 8) or (bytes[o].toInt() and 0xFF)).toShort()
-            val v = if (ch == 2) {
-                val s1 = ((bytes[o + 3].toInt() shl 8) or (bytes[o + 2].toInt() and 0xFF)).toShort()
-                (((s0 + s1) / 2) * gain).toInt().coerceIn(-32768, 32767).toShort()
-            } else {
-                (s0 * gain).toInt().coerceIn(-32768, 32767).toShort()
-            }
-            out[i * 2] = v
-            out[i * 2 + 1] = v
+    /** v326: 앱을 닫을 때 캐시해 둔 클립 MediaPlayer 를 모두 놓는다 */
+    private fun releaseVoiceClipPlayers() {
+        synchronized(voiceClipLock) {
+            voiceClipGen++
+            voiceClipOnEnd = null
+            voiceClipPlayer = null
+            for ((_, mp) in clipPlayers) { try { mp.setOnCompletionListener(null); mp.release() } catch (t: Throwable) { } }
+            clipPlayers.clear()
         }
-        stopVoiceClipNow()
-        val gen: Int
-        synchronized(voiceClipLock) { voiceClipGen++; gen = voiceClipGen }
-        val minBuf = AudioTrack.getMinBufferSize(wav.sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
-        val bufSize = maxOf(minBuf, out.size * 2)
-        val track = try {
-            AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build()
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(wav.sampleRate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                        .build()
-                )
-                .setBufferSizeInBytes(bufSize)
-                .setTransferMode(AudioTrack.MODE_STATIC)
+    }
+    /**
+     * v326 🎤 리소스별 MediaPlayer 를 한 번만 만들어 prepare 상태로 캐시한다 (준비 안 된 리소스는 이때 생성).
+     *  · 이 폰에서 AudioTrack(MODE_STATIC · USAGE_MEDIA) 재생은 무음이었고, 멜로디(MediaPlayer · USAGE_MEDIA) 와 TTS 는 잘 들렸다.
+     *  · 그래서 안내·Speak 큐도 멜로디와 같은 USAGE_MEDIA + CONTENT_TYPE_MUSIC 경로로 재생한다.
+     *  · 준비 실패면 null — playSpeakCue 는 0(→ JS TTS 폴백), pauseBegin 은 false(→ JS commonGuide 폴백).
+     */
+    private fun ensureClipPlayer(resId: Int): MediaPlayer? {
+        synchronized(voiceClipLock) { clipPlayers[resId]?.let { return it } }
+        val mp = try {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
+            MediaPlayer.create(this, resId, attrs, AudioManager.AUDIO_SESSION_ID_GENERATE)
         } catch (t: Throwable) {
-            Log.w(TAG, "v325 Speak 음성 AudioTrack 실패: ${t.message}")
-            return 0L
+            Log.w(TAG, "v326 클립 MediaPlayer 준비 실패 res=$resId: ${t.message}")
+            null
+        } ?: run {
+            Log.w(TAG, "v326 클립 MediaPlayer 준비 실패 res=$resId: null")
+            return null
         }
-        if (track.state != AudioTrack.STATE_INITIALIZED) {
-            try { track.release() } catch (e: Exception) { }
-            return 0L
+        synchronized(voiceClipLock) {
+            val ex = clipPlayers[resId]
+            if (ex != null) { try { mp.release() } catch (t: Throwable) { }; return ex }
+            clipPlayers[resId] = mp
         }
-        val durMs = frames * 1000L / wav.sampleRate
+        val d = try { mp.duration } catch (t: Throwable) { -1 }
+        Log.i(TAG, "v326 클립 MediaPlayer 준비 res=$resId dur=${d}ms")
+        return mp
+    }
+    /** v326 🎤 캐시한 MediaPlayer 로 클립을 즉시 재생. 돌려주는 값 = 길이 ms (0 = 실패) */
+    private fun playVoiceClipNow(resId: Int, gain: Float, onEnd: (() -> Unit)?): Long {
+        val mp = ensureClipPlayer(resId) ?: return 0L
+        val gen = synchronized(voiceClipLock) {
+            stopVoiceClipLocked()                  // 앞 클립이 남아 있으면 pause + 처음으로
+            voiceClipGen++
+            voiceClipPlayer = mp
+            voiceClipOnEnd = onEnd
+            voiceClipGen
+        }
+        val durMp = try { mp.duration.toLong() } catch (t: Throwable) { -1L }
+        val dur = if (durMp > 0L) durMp else (clipFor(resId)?.let { framesDurMs(it) } ?: 0L)
         try {
-            try { track.setVolume(1.0f) } catch (t: Throwable) { }
-            clearCommAudioForStereo()
-            track.write(out, 0, out.size)
-            synchronized(voiceClipLock) { voiceClipTrack = track }
-            track.play()
-            Log.i(TAG, "v325 Speak 음성 재생 (dur=${durMs}ms)")
+            mp.setVolume(gain, gain)
+            mp.setOnCompletionListener { onVoiceClipDone(gen) }
+            mp.setOnErrorListener { _, what, extra ->
+                Log.w(TAG, "v326 클립 MediaPlayer 오류 res=$resId what=$what extra=$extra")
+                onVoiceClipDone(gen)
+                true
+            }
+            try { mp.seekTo(0) } catch (t: Throwable) { }
+            mp.start()
+            Log.i(TAG, "v326 클립 재생(MediaPlayer) res=$resId dur=${dur}ms gain=$gain")
         } catch (t: Throwable) {
-            Log.w(TAG, "v325 Speak 음성 재생 실패: ${t.message}")
-            synchronized(voiceClipLock) { if (voiceClipTrack === track) voiceClipTrack = null }
-            try { track.release() } catch (e: Exception) { }
+            Log.w(TAG, "v326 클립 재생 실패 res=$resId: ${t.message}")
+            synchronized(voiceClipLock) {
+                if (voiceClipPlayer === mp && voiceClipGen == gen) { voiceClipPlayer = null; voiceClipOnEnd = null }
+            }
             return 0L
         }
-        ui.postDelayed({
-            try {
-                synchronized(voiceClipLock) {
-                    if (voiceClipTrack === track) {
-                        voiceClipTrack = null
-                        try { track.stop() } catch (e: Exception) { }
-                        try { track.release() } catch (e: Exception) { }
-                    }
-                }
-                if (gen == voiceClipGen) { try { onEnd?.invoke() } catch (t: Throwable) { } }
-            } catch (t: Throwable) { }
-        }, durMs + 180L)
-        return durMs
+        return dur
+    }
+    /** v326 🎤 클립이 끝났을 때(완료·오류) — 지금 세대일 때만 정리하고 onEnd(멜로디 음량 복귀 등)를 부른다 */
+    private fun onVoiceClipDone(gen: Int) {
+        var cb: (() -> Unit)? = null
+        synchronized(voiceClipLock) {
+            if (gen != voiceClipGen) return
+            voiceClipPlayer = null
+            cb = voiceClipOnEnd
+            voiceClipOnEnd = null
+        }
+        val c = cb ?: return
+        ui.post { try { c.invoke() } catch (t: Throwable) { } }
     }
 
     /** v221: 🚨 SOS 경보 사이렌 — 알람 최대 볼륨, 1900Hz↔2700Hz 고음 반복 (사용자가 PIN 으로 끌 때까지 계속) */
@@ -7312,9 +7452,9 @@ class MainActivity : Activity() {
         // v226 🎧 이어폰 모드 — 화면이 넘긴 두 언어(sl·tl)를 넘겨 두면 Deepgram 듀얼 스트림으로 정확히 인식한다
         if (earphoneMode) {
             try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
-            /* v237 startListen 시에도 폰 마이크 기본값(1.8x · -42dB · 1,300ms)을 DeepgramSpeech 에 적용 (SCO 는 고정값) */
-            try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
         }
+        /* v326 🎛️ 테스트 튜닝값(증폭·문턱·게이트) — 자동 대화(폰 마이크)에도 적용되므로 이어폰 모드가 아니어도 넘긴다 */
+        try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
         try { ds.setEarphoneBtMicTest(earphoneBtMicTest) } catch (t: Throwable) { }
         /* v244 🎧 MainActivity.acquireBluetoothMic 이 SCO 라우팅에 성공했는지(WhisperSpeech.bluetoothMic)를 매번 다시 넘긴다 —
@@ -7437,7 +7577,8 @@ class MainActivity : Activity() {
                 if (low.isNotEmpty()) emit("srConf", "words" to org.json.JSONArray(low))
                 /* v278 🇰🇷 말 끝 억양(피치) — srFinal 직전에 srPitch{dir} 로 넘긴다 */
                 try { emit("srPitch", "dir" to ds.lastPitchDir) } catch (t: Throwable) { }
-                emit("srFinal", "text" to text)
+                /* v326 🔎 끊김 진단 — why(server·local·stop·max·nospeech) · info(한 줄 근거)를 srFinal 과 함께 넘겨 진단 칩 cut= 표시 */
+                emit("srFinal", "text" to text, "why" to ds.lastCutWhy, "info" to ds.lastCutInfo)
             }
 
             override fun onNoSpeech() {
@@ -9647,8 +9788,10 @@ class MainActivity : Activity() {
                             ?: commDevs2?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET }
                         if (dev2 != null) {
                             try {
+                                amTrack("acquireBtMic", "m3")
                                 am.mode = AudioManager.MODE_IN_COMMUNICATION
                                 kickBluetoothSco(am)
+                                amTrack("acquireBtMic", "devSet")
                                 am.setCommunicationDevice(dev2)
                             } catch (t: Throwable) { }
                         }
@@ -9667,9 +9810,11 @@ class MainActivity : Activity() {
                         if (earphoneBtOnly) { try { emit("micStatus", "code" to "S1") } catch (t: Throwable) { } }
                         return false
                     }
+                    amTrack("acquireBtMic", "m3")
                     am.mode = AudioManager.MODE_IN_COMMUNICATION
                     /* v245: 일부 기기는 setCommunicationDevice 만으로 SCO 링크가 안 열려 startBluetoothSco() 로 한 번 밀어 준다 (실패 무시) */
                     kickBluetoothSco(am)
+                    amTrack("acquireBtMic", "devSet")
                     val ok = am.setCommunicationDevice(dev)
                     btSessionActive = ok
                     WhisperSpeech.bluetoothMic = ok
@@ -9680,6 +9825,7 @@ class MainActivity : Activity() {
                            어떤 기기는 첫 setCommunicationDevice 가 false 를 주고 바로 다음 호출에 성공한다 */
                         val okRetry = try {
                             kickBluetoothSco(am)
+                            amTrack("acquireBtMic", "m3retry")
                             am.mode = AudioManager.MODE_IN_COMMUNICATION
                             am.setCommunicationDevice(dev)
                         } catch (t: Throwable) { false }
@@ -9692,6 +9838,7 @@ class MainActivity : Activity() {
                             return true
                         }
                         // v241: 라우팅 실패(코드 S1)
+                        amTrack("acquireBtMic", "m0")
                         try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
                         Log.w(TAG, "이어폰 마이크 켜기 실패(코드 S1): ${dev.productName} set=false")
                         /* v245 📵 이어폰 마이크만 사용 — 라우팅 실패(S1)를 화면에 알린다 (DeepgramSpeech 도 폰 마이크로 듣지 않는다) */
@@ -9709,10 +9856,12 @@ class MainActivity : Activity() {
                     try { deepgramSpeech?.setEarphoneBtMic(true) } catch (t: Throwable) { }
                     return true
                 }
+                amTrack("acquireBtMic", "scoOn")
                 @Suppress("DEPRECATION")
                 am.isBluetoothScoOn = true
                 @Suppress("DEPRECATION")
                 am.startBluetoothSco()
+                amTrack("acquireBtMic", "m3")
                 am.mode = AudioManager.MODE_IN_COMMUNICATION
                 btSessionActive = true
                 WhisperSpeech.bluetoothMic = true
@@ -9767,6 +9916,7 @@ class MainActivity : Activity() {
      *  해제는 releaseBluetoothMic 이 stopBluetoothSco() + isBluetoothScoOn=false 로 한다 */
     @Suppress("DEPRECATION")
     private fun kickBluetoothSco(am: AudioManager) {
+        amTrack("kickBtSco", "scoOn")
         try { am.startBluetoothSco() } catch (t: Throwable) { }
     }
 
@@ -9852,14 +10002,17 @@ class MainActivity : Activity() {
         btSessionActive = false
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
         try {
+            amTrack("releaseBluetoothMic", "devClr")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 am.clearCommunicationDevice()
             }
             // v232: Android 12+ 에서도 stopBluetoothSco() 를 한 번 더 불러 SCO 링크를 확실히 끊는다
+            amTrack("releaseBluetoothMic", "scoOff")
             @Suppress("DEPRECATION")
             try { am.stopBluetoothSco() } catch (t: Throwable) { }
             @Suppress("DEPRECATION")
             try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
+            amTrack("releaseBluetoothMic", "m0")
             am.mode = AudioManager.MODE_NORMAL
             Log.i(TAG, "이어폰 마이크 끔 → 일반 모드 (음악 재생)")
         } catch (e: Exception) {

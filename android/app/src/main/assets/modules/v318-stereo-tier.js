@@ -7,6 +7,8 @@
       · 대기 진입: 멜로디(9%) 먼저 → 차례 언어 대기 안내(멜로디 3.5%) → 멜로디만 계속 루프 (Native.pauseBegin/pauseEnd)
       · Speak 큐: 차례가 바뀌거나 재개할 때 차례 언어로 짧게 (ko 「차례」 · 그 밖 「Turn」) — 양쪽 귀 공통 · 미리 합성한 소리
       · 큐 소리가 끝나기 전에는 dialogStart 가 마이크를 열지 않는다 (window.jb325CueRemain)
+   v326 🔇 대기 안내·Speak 큐 무음 수정 (네이티브 MediaPlayer 전환) — JS 훅·문구는 v325 그대로
+      · speakCueDiag / pauseGuideDiag 에 played(실제 재생 길이 ms) 를 함께 받아 진단 칩 sp/pg 에 표시
 
    ① 🎧 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거 · v325: 모노 — L/R 패닝·배지 없음)
       · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 소리는 양쪽 귀 공통(모노)
@@ -107,7 +109,9 @@
   var routeInfo = { route:'SPEAKER', a2dp:false, wired:false, ble:false, sco:false, bt:false };
   /* v322 🔬 BT/오디오 진단 칩 상태 — 마지막 cueDiag · stereoDiag · silencePause→안내 지연 ms */
   var diagSt = { cue:null, stereo:null, cueCalls:0, pauseAt:0, pauseJs:-1, lastText:'', flashAt:0,
-    sp:{ lang:'', dur:0, lat:-1 }, pg:{ lang:'', ear:0, leadMs:-1, dur:0 } };
+    sp:{ lang:'', dur:0, lat:-1 }, pg:{ lang:'', ear:0, leadMs:-1, dur:0 },
+    /* v326 🔎 마지막으로 문장이 확정된 이유(어느 경로가 끊었는지) — cut=why lang ms n */
+    cut:{ w:'', lang:'', ms:-1, n:0 } };
   /* v325 🎤 Speak 큐·안내 소리가 끝나는 시각 — 그 전에는 마이크를 열지 않는다 (에코 방지) */
   var cueUntil = 0;
   var preloadDone = false;
@@ -756,15 +760,23 @@
     var bm = (nd.btMic != null) ? (nd.btMic ? 1 : 0) : '-';
     var sp = diagSt.sp || {};
     var pg = diagSt.pg || {};
-    var spTxt = 'sp=' + (sp.lang ? (sp.lang + ' d' + (sp.dur || 0) + ' l' + (sp.lat != null ? sp.lat : -1) + 'ms') : '-');
-    var pgTxt = 'pg=' + (pg.lang ? (pg.lang + (pg.ear ? '+ear' : '') + ' lead' + (pg.leadMs != null ? pg.leadMs : -1) + ' d' + (pg.dur || 0)) : '-');
-    return 'v325 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var spTxt = 'sp=' + (sp.lang ? (sp.lang + ' d' + (sp.dur || 0) + ' l' + (sp.lat != null ? sp.lat : -1) + 'ms' + (sp.played != null ? ' p' + sp.played : '')) : '-');
+    var pgTxt = 'pg=' + (pg.lang ? (pg.lang + (pg.ear ? '+ear' : '') + ' lead' + (pg.leadMs != null ? pg.leadMs : -1) + ' d' + (pg.dur || 0) + (pg.played != null ? ' p' + pg.played : '')) : '-');
+    /* v326 🔎 cut= 어느 경로가 마지막 문장을 끊었는지 — srFinal:<why>(서버 speech_final / 로컬 침묵 break / stop / max) · timer(JS 타이머 · armGatherTimer) · srFinal · ? */
+    var ct = diagSt.cut || {};
+    var cutTxt = 'cut=' + (ct.w ? (ct.w + ' ' + (ct.lang || '-') + ' ' + (ct.ms != null ? ct.ms : -1) + 'ms n' + (ct.n || 0)) : '-');
+    /* v326 🔎 am=모드×MODE_IN_COMMUNICATION 으로 바꾼 횟수(last=마지막 호출 chg=관찰된 변화수) — 모노↔스테레오 원인 호출 찾기 */
+    var amN3 = (nd.amN3 != null) ? nd.amN3 : '-';
+    var amLast = nd.amLast ? String(nd.amLast) : '-';
+    var amChg = (nd.amChg != null) ? nd.amChg : '-';
+    var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
+    return 'v326 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
       + ' | ' + stTxt
       + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-')
-      + ' | ' + spTxt + ' | ' + pgTxt;
+      + ' | ' + spTxt + ' | ' + pgTxt + ' | ' + amTxt + ' | ' + cutTxt;
   }
   function diagCopyText(){
     var txt = '';
@@ -951,8 +963,10 @@
     try{
       if(typeof window !== 'undefined' && typeof window.__jbOn === 'function'){
         window.__jbOn('srPartial', function(){ lastActivityAt = nowMs(); });
-        window.__jbOn('srFinal', function(){
+        window.__jbOn('srFinal', function(d){
           lastActivityAt = nowMs();
+          /* v326 🔎 DeepgramSpeech 가 알려 준 끊김 이유(server·local·stop·max·nospeech) — cut 진단에 붙인다 */
+          try{ if(d && d.why) window.__jb326FinalWhy = String(d.why); }catch(eW326){}
           /* 무료 핸즈프리 무료 체험 횟수 — 핸즈프리 중 최종 인식 1회 = 1회 */
           try{
             var sF = st();
@@ -969,9 +983,10 @@
         });
         window.__jbOn('cueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.cue = d; }catch(eCD){} } });
         window.__jbOn('stereoDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.stereo = d; }catch(eSD){} } });
-        /* v325 🎤 Speak 큐·대기 안내 지연 실측 — Native.playSpeakCue/pauseBegin 이 보내는 값 */
-        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1 }; }catch(eSD325){} } });
-        window.__jbOn('pauseGuideDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.pg = { lang:String(d.lang || ''), ear:d.ear ? 1 : 0, leadMs:Number(d.leadMs) || -1, dur:Number(d.durMs) || 0 }; }catch(ePD325){} } });
+        /* v325 🎤 Speak 큐·대기 안내 지연 실측 — Native.playSpeakCue/pauseBegin 이 보내는 값 (v326: played = 실제 재생 길이 ms) */
+        /* v326 🔇 played<=0 = 네이티브 MediaPlayer 재생 실패 → 같은 언어 TTS 로 자동 폴백 (준비 실패는 Native 반환값 0/false 로 이미 폴백) */
+        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0){ var hSD = hooks(); if(hSD && typeof hSD.speakText === 'function'){ var lcSD = d.lang === 'ko' ? 'ko' : 'en'; cueUntil = Date.now() + 900; hSD.speakText(speakCueText(lcSD), lcSD, function(){ lastActivityAt = nowMs(); }, { replay: true }); } } }catch(eSD326){} } });
+        window.__jbOn('pauseGuideDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.pg = { lang:String(d.lang || ''), ear:d.ear ? 1 : 0, leadMs:Number(d.leadMs) || -1, dur:Number(d.durMs) || 0, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0 && paused){ commonGuide(d.lang); } }catch(ePD326){} } });
         window.__jbOn('audioRoute', function(d){
           if(d && d.route){
             setRoute(d.route, d);
@@ -990,7 +1005,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 325,
+    version: 326,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1021,7 +1036,7 @@
     SPEAK: V325_SPEAK,
     setNow: function(v){ testNow = Number(v) || 0; },
     tick: tick,
-    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; },
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; diagSt.cut = { w:'', lang:'', ms:-1, n:0 }; window.__jb326FinalWhy = ''; },
     enterPause: enterPause,
     resume: resume,
     onStereoClick: onStereoClick,
@@ -1046,6 +1061,19 @@
       window.jb318Paused = jb318Paused;
       window.jb318OnFlip = jb318OnFlip;
       window.jb325CueRemain = cueRemain;
+      /* v326 🔎 문장 확정 이유 기록 — index.html dialogCommit 이 부른다 (w: 'timer' | 'final' | '' · n: 글자수 · lang: listenLang · lastSpeechAt: 마지막 발화 시각 ms) */
+      window.jb326Cut = function(w, n, lang, lastSpeechAt){
+        try{
+          var why = String(w || '');
+          if(why === 'final'){ why = window.__jb326FinalWhy ? ('srFinal:' + window.__jb326FinalWhy) : 'srFinal'; }
+          else if(why === 'timer'){ why = 'timer'; }
+          else if(!why){ why = '?'; }
+          var lg = String(lang == null ? '' : lang).toLowerCase().split(/[-_]/)[0];
+          var ms = (lastSpeechAt && lastSpeechAt > 0) ? Math.max(0, nowMs() - lastSpeechAt) : -1;
+          diagSt.cut = { w: why, lang: lg, ms: ms, n: Number(n) || 0 };
+          paintDiag();
+        }catch(eC326){}
+      };
       window.jb318TierCheck = jb318TierCheck;
       window.jb318FlightAllowed = jb318FlightAllowed;
       window.jb316EarKey = jb316EarKey;

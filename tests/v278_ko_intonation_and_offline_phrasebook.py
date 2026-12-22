@@ -10,7 +10,7 @@
        웹 AudioContext PCM(v278WebPitchStart/Read) · 앱 PitchTail.kt(AudioRecord/Whisper/Deepgram → srPitch 이벤트)
   ② 오프라인(ML Kit) 번역 전 문장 자동 다듬기 — 얼마에여→얼마예요? · 화장실 어디→화장실이 어디예요? · 안맵게→안 맵게 해 주세요. …
   ③ 여행 필수 구어체 로컬 사전 — 한국어 152문장 × en/ja/zh/th/vi/es 즉시 매칭(0.01초) · 사전에 없으면 다듬기·? 보정 후 ML Kit/온라인
-  ④ 버전 278 / 1.0.125 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
+  ④ 버전 278 / 1.0.126 · 최상단 v278 공지 7개 국어 · esprima · assets 바이트 일치 · Android PitchTail/Whisper/Deepgram/MainActivity 연결
 
   python3 tests/v278_ko_intonation_and_offline_phrasebook.py
 """
@@ -75,22 +75,22 @@ def find_lt(html):
     return html.find('✨ June bee v278 업데이트')
 
 
-print('[① 버전 278 / 1.0.125 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.126 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 325 · versionName 1.0.125', vc is not None and int(vc.group(1)) == 325 and vn is not None and vn.group(1) == '1.0.125',
+check('gradle versionCode 326 · versionName 1.0.126', vc is not None and int(vc.group(1)) == 326 and vn is not None and vn.group(1) == '1.0.126',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.125 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.125') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '125'" in html and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html,
-      str(html.count('1.0.125')))
+check('1.0.126 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.126') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '126'" in html and "var V265_VERSION = '1.0.' + '126', V265_VERSION_CODE = 326;" in html,
+      str(html.count('1.0.126')))
 cards = re.findall(r'✨ June bee v278 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v278 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 억양/12%/?/얼마에여/안 맵게 해 주세요/152/6개 언어/0.01초',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['억양', '12%', '?', '얼마에여', '안 맵게 해 주세요', '152', '6개 언어', '0.01초']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v326 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')
       < html.find('✨ June bee v275 '))
@@ -185,8 +185,8 @@ check('MainActivity — Whisper onResult: srPitch(dir=ws.lastPitchDir) 를 srFin
       and 'emit("srFinal", "text" to text)' in sw and sw.find('emit("srPitch"') < sw.find('emit("srFinal", "text" to text)'))
 check('MainActivity — Deepgram onResult: srConf 뒤 · srFinal 직전에 srPitch(dir=ds.lastPitchDir) emit',
       'try { emit("srPitch", "dir" to ds.lastPitchDir) } catch (t: Throwable) { }' in sd
-      and 'emit("srFinal", "text" to text)' in sd
-      and sd.find('emit("srConf"') < sd.find('emit("srPitch"') < sd.find('emit("srFinal", "text" to text)'))
+      and 'emit("srFinal", "text" to text, "why" to ds.lastCutWhy, "info" to ds.lastCutInfo)' in sd
+      and sd.find('emit("srConf"') < sd.find('emit("srPitch"') < sd.find('emit("srFinal", "text" to text, "why" to ds.lastCutWhy'))
 
 print('\n[④ quickjs — 한국어 물음표 보정 · 구어체 정규화]')
 HARNESS = "var window = {};\n" + V278 + "\n"

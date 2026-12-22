@@ -69,6 +69,11 @@ class DeepgramSpeech(private val context: Context) {
 
     /** v278 🇰🇷 마지막 인식 문장의 말 끝 억양 — "rising" / "falling" / "flat" (MainActivity 가 srPitch 로 넘긴다) */
     @Volatile var lastPitchDir: String = "flat"
+    /** v326 🔎 마지막 문장이 끊긴 경로 — "server"(서버 speech_final) · "local"(로컬 침묵 break) · "stop"(stop 요청) · "max"(최대 길이) · "nospeech" · "idle10s"
+     *  MainActivity 가 srFinal{why, info} 로 화면에 넘겨 진단 칩 cut= 에 표시한다 */
+    @Volatile var lastCutWhy: String = ""
+    /** v326 🔎 끊김 근거 한 줄 — "silenceBreakMs=… dgQuietFor=… endpointed=… finalized=… elapsed=…ms voicedGap=…ms" */
+    @Volatile var lastCutInfo: String = ""
 
     interface Callback {
         /** v204: 중간 결과 미리보기 (!is_final) — 화면은 srPartial 로 받는다 */
@@ -154,13 +159,15 @@ class DeepgramSpeech(private val context: Context) {
         private const val NOISE_RISE_MAX_DB = 6.0
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
-        /** v256 🎙️ 이어폰 모드 기본(📱 폰 마이크) 값 — 원래 쓰던 값 그대로: 증폭 1.8배 · 문턱 -42dB · 말 끝 대기 1,300ms
-         *  (v237 테스트 슬라이더는 v256 에서 제거 — 폰 마이크 경로는 이 기본값을 그대로 쓴다) */
-        private const val EAR_GAIN_DEFAULT = 1.8f
+        /** v326 🎛️ 폰 마이크 기본값 — 자동 대화(자동 모드)·이어폰 모드(📱 폰 마이크) 공통, 테스트 튜닝 패널(v326-tune-panel.js)로 바로 바뀐다
+         *  · 준 님(2026-12-23 03:10): "증폭은 1이면 될 것 같아" → 증폭 기본 1.0배 (v237 1.8배)
+         *  · 말 끝 대기 1,300ms (v237 그대로) */
+        private const val EAR_GAIN_DEFAULT = 1.0f
         private const val EAR_GAIN_MIN = 1.0f
         private const val EAR_GAIN_MAX = 3.5f
-        /** v237 🎛️ 소음 차단 문턱 — 절대 최소 음량 기본 -42dB · 범위 -56~-26dB (2dB 단위 슬라이더) */
-        private const val EAR_FLOOR_DB_DEFAULT = -42.0
+        /** v326 🎛️ 소음 차단 문턱 기본 — 준 님 "소음 문턱을 얼마로 해놓은 거야? → 낮춰줘 봐 최대로" → 범위의 최저인 -56dB
+         *  (v237 -42dB · 범위 -56~-26dB · 2dB 단위 슬라이더 · 자동 대화·이어폰 공통) */
+        private const val EAR_FLOOR_DB_DEFAULT = -56.0
         private const val EAR_FLOOR_DB_MIN = -56.0
         private const val EAR_FLOOR_DB_MAX = -26.0
         /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,300ms · 범위 700~2,000ms */
@@ -185,15 +192,10 @@ class DeepgramSpeech(private val context: Context) {
          *  (VOICE_COMMUNICATION + NoiseSuppressor/AEC 가 이미 배경 소음을 줄이고, Deepgram Nova-3 의
          *   신경망 VAD 가 작은 음절도 놓치지 않게 한다. 예전에는 게이트가 닫히면 0 PCM 을 보내
          *   부드러운 이어폰 음성이 잘려 무반응·부분 인식이 잦았다) */
-        /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 — 다시 켠다 (이어폰에서는 사용 안 함) */
+        /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 기본값 — v326: 자동 대화도 테스트 튜닝(earGateOn)을 따르므로 기본값으로만 남긴다 */
         private const val NOISE_GATE_ENABLED = true
-        /** v235 일반 게이트 문턱 — 소음 바닥보다 이만큼(dB) 큰 프레임만 통과 (v234 8dB → 12dB, 멀리서 나는 소리 컷) */
-        private const val NOISE_GATE_MARGIN_DB = 12.0
-        /** v235: 일반 모드 절대 최소 음량 — 이보다 조용한 프레임은 Deepgram 에 보내지 않는다.
-         *  방이 조용하면 소음 바닥이 -50dB 로 고정돼 게이트 문턱이 -38dB 까지 내려가는데,
-         *  TV·옆방·길거리처럼 멀리서 들리는 소리가 그 위로 올라와 다 받아 적히던 문제를 막는다.
-         *  (핸드폰을 들고 20~30cm 에서 말하는 목소리는 보통 -30~-12dB 라 넉넉히 통과한다) */
-        private const val NORMAL_FLOOR_DB = -38.0
+        /** v326 🎛️ 자동 대화(폰 마이크) 게이트 문턱 — v235~v315 의 '소음 바닥 + 마진(12dB) / 절대 최소 -38dB' 를 없애고
+         *  이어폰과 같은 튜닝 문턱(earFloorDb · 기본 -56dB) 하나만 쓴다 (준 님 "문턱 최대로 낮춰줘" → 사실상 항상 열림) */
         /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — v325: 1500 → 1000ms (준 확정 번역 대기 1.0초 · 이어폰은 별도 1,300~2,500ms) */
         const val NORMAL_MIN_ENDPOINTING_MS = 1000L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
@@ -525,14 +527,14 @@ class DeepgramSpeech(private val context: Context) {
     /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
     @Volatile private var earphoneBtMic = false
 
-    /* v237 🎛️ 이어폰 모드(📱 폰 마이크 기본) 값 — 기본은 기존 값(1.8x · -42dB · 1,300ms) 그대로.
-       v256: 테스트 슬라이더 제거 · 이어폰 마이크(SCO = 👖 주머니 모드)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
+    /* v237 🎛️ 테스트 튜닝값 — v326 부터 이어폰 모드(📱 폰 마이크) 와 자동 대화 모드(폰 마이크) 게이트·증폭에 함께 쓴다 (기본 1.0x · -56dB · 게이트 ON · 1,300ms).
+       👖 주머니 모드(이어폰 마이크 SCO)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
     @Volatile private var earGain = EAR_GAIN_DEFAULT
-    @Volatile private var earGateOn = true
+    @Volatile private var earGateOn = NOISE_GATE_ENABLED
     @Volatile private var earFloorDb = EAR_FLOOR_DB_DEFAULT
     @Volatile private var earEndpointMs = EAR_ENDPOINT_DEFAULT_MS
 
-    /** v237 🎛️ 이어폰 모드 테스트 튜닝값 설정 — 범위 밖 값은 안전하게 잘라 저장한다 */
+    /** v237 🎛️ 테스트 튜닝값 설정 — v326: 이어폰·자동 대화 공통 · 범위 밖 값은 안전하게 잘라 저장한다 */
     fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpointMs: Int) {
         earGain = gain.toFloat().coerceIn(EAR_GAIN_MIN, EAR_GAIN_MAX)
         earGateOn = gateOn
@@ -866,9 +868,9 @@ class DeepgramSpeech(private val context: Context) {
         val marginDb = if (btTuned) NOISE_MARGIN_DB * BT_VAD_SCALE else NOISE_MARGIN_DB
         val peakMarginDb = if (earTuned) EAR_PEAK_MARGIN_DB else (if (btTuned) PEAK_MARGIN_DB * BT_VAD_SCALE else PEAK_MARGIN_DB)
         val voicedDb = if (earTuned) EAR_VOICED_DB else VOICED_DB
-        /* v237 소프트웨어 노이즈 게이트 — 일반(자동 대화·수동)은 항상 켬(NOISE_GATE_ENABLED),
-           이어폰 모드는 earGateCfg 를 따른다 (폰 마이크 기본 ON · 👖 주머니 모드(SCO) 고정 ON) */
-        val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED
+        /* v326 🎛️ 소프트웨어 노이즈 게이트 — 이어폰 모드와 자동 대화(폰 마이크) 모두 테스트 튜닝값(earGateOn · 기본 ON)을 따른다.
+           👖 주머니 모드(SCO)는 항상 ON(earGateCfg=true) */
+        val softGateOn = earGateCfg
         var speechFound = false
         // v230: 게이트가 닫혀 있던 직전 300ms(15프레임) 프리롤 링버퍼 · 게이트 행오버 마감 시각
         val preRoll = ArrayDeque<ByteArray>()
@@ -1019,9 +1021,12 @@ class DeepgramSpeech(private val context: Context) {
             }
         }
 
+        /* v326 🔎 문장이 끊긴 경로(cutWhy)와 마지막 침묵 측정값 — 아래 break 마다 기록 */
+        var cutWhy = ""
+        var lastDgQuietFor = -1L
         try {
             while (true) {
-                if (s.cancelled || s.allFailed()) break
+                if (s.cancelled || s.allFailed()) { cutWhy = "fail"; break }
                 val n = try {
                     // v242: SCO 세션은 논블로킹 read — 소리가 안 들어와도 read 가 영원히 멈추지 않아 아래 벽시계 감시가 돌 수 있다
                     if (btInput) rec.read(shorts, 0, FRAME, AudioRecord.READ_NON_BLOCKING)
@@ -1031,7 +1036,7 @@ class DeepgramSpeech(private val context: Context) {
                 }
                 if (n <= 0) {
                     // v230: 한 스트림이 먼저 끝(endpointed)나도 듣기는 계속 — 모든 스트림이 끝났을 때만 나간다
-                    if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) break
+                    if (s.stopRequested || s.cancelled || s.allFailed() || s.allDone()) { cutWhy = if (s.stopRequested) "stop" else if (s.allDone()) "server" else "fail"; break }
                     // v242: 프레임이 안 들어와도 벽시계로 SCO 무음 감시 (1.2초 MIC 재시도 · 3초 폰 마이크 전환)
                     scoWallClockTick()
                     /* v246 🎧 프레임이 0 이어도 0.5초마다 실제 입력 장치(routedDevice)를 확인해 보낸다 */
@@ -1055,9 +1060,10 @@ class DeepgramSpeech(private val context: Context) {
                 if (btInput) scoGotFrame = true
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
-                /* v237 이어폰 모드 게인 — 폰 마이크는 earGain(기본 1.8배), 👖 주머니 모드(SCO)는 SCO_FIXED_GAIN(1.0x → 최소 2.4배) */
+                /* v326 🎛️ 게인 — 이어폰 모드·자동 대화(폰 마이크) 모두 튜닝값 earGain (기본 1.0배 = 그대로) · SCO 입력은 BT_GAIN */
                 if (s.earphone) applyBluetoothGain(copy, earGainCfg)
                 else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
+                else applyBluetoothGain(copy, earGain)
                 /* v278 🇰🇷 말 끝 억양용 최근 PCM — 마지막 ~1.4초만 남긴다 */
                 try {
                     recentPcm.addLast(copy)
@@ -1124,11 +1130,10 @@ class DeepgramSpeech(private val context: Context) {
                 } else {
                     // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                     //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
-                    /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 */
-                    /* v237 이어폰 모드 — 소음 차단 문턱(earFloorCfg)을 절대 최소 음량 문턱으로 적용
-                       (폰 마이크 기본 -42dB · 👖 주머니 모드(SCO) 고정 -26dB · 300ms 프리롤 PREROLL_FRAMES · 600ms 행오버 GATE_HANGOVER_MS 는 기존 그대로) */
-                    val gateFloorDb = if (s.earphone) earFloorCfg
-                                      else maxOf(noiseDb + NOISE_GATE_MARGIN_DB, NORMAL_FLOOR_DB)
+                    /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 (v326: 아래 문턱으로 대체됨) */
+                    /* v326 🎛️ 문턱 — 이어폰 모드는 earFloorCfg(SCO 고정 -26dB), 자동 대화(폰 마이크)는 튜닝 문턱 earFloorDb(기본 -56dB).
+                       v235~v315 의 '소음 바닥 + 12dB 마진, 절대 최소 -38dB' 항은 없앴다 (준 님 "문턱 최대로 낮춰줘") */
+                    val gateFloorDb = if (s.earphone) earFloorCfg else earFloorDb
                     val loudNow = db > gateFloorDb
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
                     val gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs
@@ -1162,8 +1167,8 @@ class DeepgramSpeech(private val context: Context) {
                         try { callback.onAmbient(ambientDb) } catch (t: Throwable) { }
                         if (noiseDb > NOISE_FLOOR_MAX_DB) noiseDb = NOISE_FLOOR_MAX_DB
                     }
-                    if (s.cancelled || s.stopRequested || s.allFailed()) break
-                    if (elapsedMs >= NO_SPEECH_MAX_MS) break
+                    if (s.cancelled || s.stopRequested || s.allFailed()) { cutWhy = if (s.stopRequested) "stop" else "fail"; break }
+                    if (elapsedMs >= NO_SPEECH_MAX_MS) { cutWhy = "nospeech"; break }
                     continue
                 }
 
@@ -1201,19 +1206,20 @@ class DeepgramSpeech(private val context: Context) {
                     }
                 }
 
-                if (s.cancelled || s.stopRequested) break
+                if (s.cancelled || s.stopRequested) { cutWhy = if (s.stopRequested) "stop" else "cancel"; break }
                 /* v318 🎧 10초 무음 자동 대기 — 발화(db > voicedDb)나 인식 결과가 없이 10초가 지나면 세션을 멈추고 onSilencePause 로 알린다 */
                 val nowAct = SystemClock.uptimeMillis()
                 if (db > voicedDb) lastActivityWall = nowAct
                 if (s.lastResultAtMs > lastResultSeen) { lastResultSeen = s.lastResultAtMs; lastActivityWall = nowAct }
                 if (nowAct - lastActivityWall >= SILENCE_PAUSE_MS) {
                     s.silencePaused = true
+                    cutWhy = "idle10s"
                     break
                 }
                 // v230: 서버가 말 끝(speech_final)을 알려 왔거나 Finalize 결과가 오면 — 모든 스트림이 끝났을 때만 나간다
                 //   (이어폰 듀얼 스트림에서 한쪽이 먼저 endpointed 되거나 실패해도 다른 스트림은 계속 듣는다)
-                if (s.allFailed() || s.allDone()) break
-                if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) break
+                if (s.allFailed() || s.allDone()) { cutWhy = if (s.allDone()) "server" else "fail"; break }
+                if (!speechFound && elapsedMs >= NO_SPEECH_MAX_MS) { cutWhy = "nospeech"; break }
                 // v233: 이어폰 모드는 서버 endpointing 과 같은 1.6초 기준으로 로컬 침묵을 판정한다 (950ms 에서 먼저 끊기지 않게)
                 /* v234: 이어폰 = endpointing(1.6초) · 일반 자동 대화·수동 = 넉넉한 최소 1.5초 기준 — 서로 섞이지 않게 */
                 if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) {
@@ -1222,9 +1228,10 @@ class DeepgramSpeech(private val context: Context) {
                        진짜로 말이 멈추면 Deepgram endpointing(speech_final) 또는 결과가 silenceBreakMs 동안 없을 때 세션이 끝난다 */
                     val dgLast = s.lastResultAtMs
                     val dgQuietFor = if (dgLast > 0L) SystemClock.uptimeMillis() - dgLast else Long.MAX_VALUE
-                    if (dgQuietFor >= silenceBreakMs) break
+                    lastDgQuietFor = dgQuietFor
+                    if (dgQuietFor >= silenceBreakMs) { cutWhy = "local"; break }
                 }
-                if (elapsedMs >= s.maxMs) break
+                if (elapsedMs >= s.maxMs) { cutWhy = "max"; break }
             }
         } finally {
             releaseAudioEffects(s)
@@ -1314,6 +1321,11 @@ class DeepgramSpeech(private val context: Context) {
             return
         }
         Log.i(TAG, "인식 끝(스트리밍): \"$text\" (${picked?.first?.dgLang ?: "-"})")
+        /* v326 🔎 끊긴 경로와 근거를 남긴다 — MainActivity 가 srFinal{why, info} 로 화면 cut= 진단에 보여 준다 */
+        val cutInfo = "silenceBreakMs=${silenceBreakMs} dgQuietFor=$lastDgQuietFor endpointed=${try { s.streams.count { it.endpointed } } catch (t: Throwable) { -1 }} finalized=${try { s.streams.count { it.finalized } } catch (t: Throwable) { -1 }} elapsed=${elapsedMs}ms voicedGap=${elapsedMs - lastVoicedMs}ms"
+        lastCutWhy = if (cutWhy.isBlank()) "server" else cutWhy
+        lastCutInfo = cutInfo
+        Log.i(TAG, "v326 cut why=$lastCutWhy $cutInfo len=${text.length}")
         /* v251 ⚠️ 고른 스트림의 최종 결과에서 확신도가 낮은 단어만 — 있으면 onResult 직전에 onConfidence 로 넘긴다 */
         val lowWords: List<String> = if (picked != null) {
             synchronized(s.lock) { lowConfWords(picked.first.finalWords) }
