@@ -57,6 +57,7 @@
     earbudNeeded:{ko:'🎧 이어폰을 연결해 주세요',en:'🎧 Connect your earbuds first',ja:'🎧 イヤホンを接続してください',zh:'🎧 请先连接耳机',th:'🎧 กรุณาเชื่อมหูฟังก่อน',vi:'🎧 Hãy kết nối tai nghe trước',es:'🎧 Conecta primero los auriculares'},
     stereoOn:{ko:'🎧 이어폰 모드 (L/R 스테레오) 켰어요',en:'🎧 Earbud L/R stereo mode on',ja:'🎧 イヤホン L/Rステレオモードをオン',zh:'🎧 已开启耳机 L/R 立体声模式',th:'🎧 เปิดโหมดหูฟัง L/R สเตอริโอแล้ว',vi:'🎧 Đã bật chế độ tai nghe L/R stereo',es:'🎧 Modo auriculares estéreo L/R activado'},
     stereoOff:{ko:'🎧 이어폰 모드 (L/R 스테레오) 껐어요',en:'🎧 Earbud L/R stereo mode off',ja:'🎧 イヤホン L/Rステレオモードをオフ',zh:'🎧 已关闭耳机 L/R 立体声模式',th:'🎧 ปิดโหมดหูฟัง L/R สเตอริโอแล้ว',vi:'🎧 Đã tắt chế độ tai nghe L/R stereo',es:'🎧 Modo auriculares estéreo L/R desactivado'},
+    prevTurn:{ko:'지난 턴',en:'Last turn',ja:'前のターン',zh:'上一轮',th:'รอบก่อน',vi:'Lượt trước',es:'Turno anterior'},
     needMode:{ko:'먼저 자동 모드나 핸즈프리 모드를 켜 주세요',en:'Turn on Auto mode or Hands-free mode first',ja:'先に自動モードかハンズフリーモードをオンにしてください',zh:'请先开启自动模式或免提模式',th:'กรุณาเปิดโหมดอัตโนมัติหรือโหมดแฮนด์ฟรีก่อน',vi:'Hãy bật chế độ tự động hoặc rảnh tay trước',es:'Activa primero el modo automático o manos libres'},
     proLocked:{ko:'⏰ Pro 무료 체험이 끝났어요 · 아래 요금제에서 Pro를 계속 써 보세요',en:'⏰ Your free Pro trial has ended · continue with Pro below',ja:'⏰ Pro無料体験が終わりました · 下の料金プランから続けましょう',zh:'⏰ Pro 免费体验已结束 · 请在下方方案中继续使用',th:'⏰ สิทธิ์ทดลอง Pro ฟรีหมดแล้ว · ใช้ Pro ต่อได้จากแพ็กเกจด้านล่าง',vi:'⏰ Hết thời gian dùng thử Pro miễn phí · tiếp tục với Pro bên dưới',es:'⏰ Tu prueba gratis de Pro terminó · continúa con Pro abajo'}
   };
@@ -249,9 +250,11 @@
   }
   function earbudConnected(){
     var r = routeInfo.route;
-    return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);
+    /* v320: route==='SCO' 도 이어폰 연결로 인정 — earbudConnected/stereoRoute 불일치 제거 */
+    return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || r === 'SCO' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);
   }
-  function stereoRoute(){ var r = routeInfo.route; return r === 'A2DP' || r === 'WIRED' || r === 'BLE'; }
+  /* v320: Android 13 BT 이어폰이 route:'SCO' 로 내려와도 실제 A2DP/WIRED/BLE 출력 플래그가 있으면 스테레오 가능 */
+  function stereoRoute(){ var r = routeInfo.route; return !!(routeInfo.a2dp || routeInfo.wired || routeInfo.ble) || r === 'A2DP' || r === 'WIRED' || r === 'BLE'; }
 
   /* ---------- L/R 매핑 (pair[0] → L · pair[1] → R) ---------- */
   function sideOf(langCode, pair){
@@ -447,6 +450,27 @@
     return false;
   }
 
+  /* v320: 방금 끝난 턴의 카드(detectTag)가 새로 듣는 방향과 다르면 '지난 턴 · ' 접두어로 구분해 혼동을 막는다 */
+  function markPrevTurn(tagEl, nextLang, pair){
+    try{
+      if(!tagEl) return false;
+      var tag = String(tagEl.textContent || '').trim();
+      if(!tag || tag.indexOf('→') < 0) return false;
+      var pref = t('prevTurn') + ' · ';
+      if(tag.indexOf(pref) === 0) return true;
+      var p = pair || st().pair || ['ko', 'en'];
+      var next = base(nextLang || p[0]);
+      var other = (next === base(p[0])) ? p[1] : p[0];
+      var h = hooks();
+      var dirs = [];
+      try{ if(h && typeof h.langLabel === 'function') dirs.push(h.langLabel(next) + ' → ' + h.langLabel(other)); }catch(e1){}
+      try{ if(h && typeof h.langInfo === 'function') dirs.push(h.langInfo(next).name + ' → ' + h.langInfo(other).name); }catch(e2){}
+      for(var i = 0; i < dirs.length; i++){ if(dirs[i] && tag === dirs[i]) return false; }
+      tagEl.textContent = pref + tag;
+      return true;
+    }catch(e){ return false; }
+  }
+
   /* ---------- 차례 넘어감 훅 (index.html flipListen 끝) ---------- */
   function jb318OnFlip(nextLang){
     var s = st();
@@ -458,6 +482,8 @@
       }
     }
     lastActivityAt = nowMs();
+    /* v320: 지난 턴 라벨 구분 — 이어폰 여부와 상관없이 자동모드 차례 전환에서 항상 */
+    try{ markPrevTurn(el('detectTag'), nextLang, s.pair); }catch(ePT){}
     if(!earbudConnected() || !stereoRoute()) return false;
     var side = sideOf(nextLang, s.pair);
     var kind = cueKindOf(nextLang, s.pair);
@@ -491,7 +517,16 @@
         '.dlgrow.v318dlgrow.v318active #dialogBtn{flex:1 1 100%}' +
         '.dlgrow.v318dlgrow.v318active #dialogSwitch[hidden] + #v316PauseBtn{margin-left:auto}' +
         '.dlgrow #v316PauseBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}' +
-        '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}';
+        '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}' +
+        /* v320 🎨 핸즈프리 캡슐 — 노란 PREMIUM 테두리가 오른쪽 '📱 일반' 직전에서 끊겨 보이지 않게 두 버튼을 한 테두리로 잇는다 */
+        '#v222ModeRow #v221EarBtn{border-right:0 !important}' +
+        '#v222ModeRow #v304EarModeBtn{border-radius:0 12px 12px 0 !important;border:1.5px solid #e7c877 !important;border-left:0 !important;box-sizing:border-box !important;background:linear-gradient(135deg,#17161c 0%,#2c2416 52%,#14131a 100%) !important;color:#f7e3a3 !important}' +
+        '#v222ModeRow #v221EarBtn.on + #v304EarModeBtn:not(.pocket){border-color:#e5e7eb !important;background:linear-gradient(135deg,#9aa5b1 0%,#6b7684 48%,#4b5563 100%) !important;color:#fff !important}' +
+        '#v222ModeRow #v304EarModeBtn.pocket{border-color:#f59e0b !important;background:var(--soft) !important;color:var(--accent-ink) !important}' +
+        /* v320 📐 '방금 한 말' 첫 줄이 하단 ∨ 탭·바에 가리지 않게 작은 여백과 스크롤 여유 확보 */
+        '#recentWrap{padding-top:8px;padding-bottom:10px;scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
+        'html{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
+        'body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}';
       (document.head || document.body).appendChild(stEl);
     }catch(e){}
   }
@@ -772,7 +807,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 319,
+    version: 320,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,

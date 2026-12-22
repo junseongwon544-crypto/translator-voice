@@ -3010,14 +3010,16 @@ class MainActivity : Activity() {
     }
 
     /** v318 🎧 지금 오디오 출력 경로 분류 — 자동모드 L/R 스테레오 패닝 가드 */
+    /** v320: A2DP/WIRED/BLE 실제 출력을 SCO 통신 장치보다 먼저 판정 — Android 13 BT 이어폰에서
+     *   routeClassNow 가 SCO 를 반환해 L/R 스테레오·차례 띵이 통째로 꺼지던 문제 수정 (출력 목록 기준) */
     private fun routeClassNow(): String {
         return try {
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return "SPEAKER"
-            if (isBluetoothCommOpen(am)) return "SCO"
             val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             if (outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }) return "A2DP"
             if (outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }) return "WIRED"
             if (Build.VERSION.SDK_INT >= 31 && outs.any { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER }) return "BLE"
+            if (isBluetoothCommOpen(am)) return "SCO"
             "SPEAKER"
         } catch (t: Throwable) { "SPEAKER" }
     }
@@ -6360,14 +6362,14 @@ class MainActivity : Activity() {
         val rv = rightVol.coerceIn(0f, 1f)
         // v226: 소프트 게인 1.35배(클리핑 클램프) — 예전에는 WAV 원음 그대로라 일반 TTS 보다 작게 들렸다
         val gain = STEREO_SOFT_GAIN
-        // 원음 그대로 좌우 스테레오로 펼친다 — 볼륨은 AudioTrack.setStereoVolume(lv, rv) 로 건다
-        //   (setStereoVolume 이 실패하는 기기에서만 PCM 에 직접 좌우 볼륨을 곱한다 — 두 번 곱해 0.3 이 0.09 로 줄지 않게)
+        // v320: setStereoVolume() 반환값만 믿지 않고 PCM 16bit 스테레오 L/R 샘플에 gain 을 직접 곱한다
+        //   (setStereoVolume 이 SUCCESS 여도 실제로는 좌우를 안 가르는 기기 — Xiaomi Android 13 — 에서 L/R 분리 유지)
         for (i in 0 until frames) {
             val o = i * frameBytes
             val s0 = ((bytes[o + 1].toInt() shl 8) or (bytes[o].toInt() and 0xFF)).toShort()
             val s1 = if (ch == 2) ((bytes[o + 3].toInt() shl 8) or (bytes[o + 2].toInt() and 0xFF)).toShort() else s0
-            out[i * 2] = (s0 * gain).toInt().coerceIn(-32768, 32767).toShort()
-            out[i * 2 + 1] = (s1 * gain).toInt().coerceIn(-32768, 32767).toShort()
+            out[i * 2] = (s0 * gain * lv).toInt().coerceIn(-32768, 32767).toShort()
+            out[i * 2 + 1] = (s1 * gain * rv).toInt().coerceIn(-32768, 32767).toShort()
         }
         val minBuf = AudioTrack.getMinBufferSize(wav.sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         val bufSize = maxOf(minBuf, out.size * 2)
@@ -6412,14 +6414,8 @@ class MainActivity : Activity() {
                     } catch (t: Throwable) { }
                 }
             }
-            val sv = try { track.setStereoVolume(lv, rv) } catch (t: Throwable) { AudioTrack.ERROR }
-            if (sv != AudioTrack.SUCCESS) {
-                // setStereoVolume 미지원 기기 — PCM 에 좌우 볼륨을 직접 적용
-                for (i in 0 until frames) {
-                    out[i * 2] = (out[i * 2] * lv).toInt().coerceIn(-32768, 32767).toShort()
-                    out[i * 2 + 1] = (out[i * 2 + 1] * rv).toInt().coerceIn(-32768, 32767).toShort()
-                }
-            }
+            // v320: 좌우 볼륨은 위 PCM 루프에서 이미 L/R 샘플에 직접 곱했다 — setStereoVolume 에 기대지 않는다
+            //   (AudioTrack 기본 좌우는 1.0 — setStereoVolume 을 따로 걸면 두 번 곱해질 수 있어 부르지 않음)
             track.write(out, 0, out.size)
             track.play()
             val durMs = frames * 1000L / wav.sampleRate
@@ -6519,14 +6515,32 @@ class MainActivity : Activity() {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
                 if (t.state != AudioTrack.STATE_INITIALIZED) {
+                    Log.w(TAG, "v320 턴 알림음 AudioTrack 초기화 실패 (state=${t.state}, side=$side)")
+                    emit("cueDiag", "ok" to false, "stage" to "init", "state" to t.state, "side" to side)
                     try { t.release() } catch (e: Exception) { }
                     return@Thread
                 }
                 track = t
                 earCueTrack = t
                 try { t.setVolume(1.0f) } catch (e: Exception) { }
-                t.write(pcm, 0, pcm.size)
-                t.play()
+                val wr = try { t.write(pcm, 0, pcm.size) } catch (e: Exception) {
+                    Log.w(TAG, "v320 턴 알림음 write 예외: ${e.message}")
+                    emit("cueDiag", "ok" to false, "stage" to "write", "side" to side, "err" to (e.message ?: ""))
+                    -1
+                }
+                if (wr < 0) {
+                    Log.w(TAG, "v320 턴 알림음 write 실패 (wr=$wr, side=$side)")
+                    emit("cueDiag", "ok" to false, "stage" to "write", "wr" to wr, "side" to side)
+                    return@Thread
+                }
+                try {
+                    t.play()
+                } catch (e: Exception) {
+                    Log.w(TAG, "v320 턴 알림음 play 예외: ${e.message}")
+                    emit("cueDiag", "ok" to false, "stage" to "play", "side" to side, "err" to (e.message ?: ""))
+                    return@Thread
+                }
+                Log.i(TAG, "v320 턴 알림음 재생 시작 (side=$side, other=$otherTurn)")
                 val durMs = total * 1000L / rate + 80L
                 val end = SystemClock.uptimeMillis() + durMs
                 while (earCuePlaying && SystemClock.uptimeMillis() < end) {
