@@ -267,7 +267,7 @@ class MainActivity : Activity() {
     @Volatile private var earCueGen = 0
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
-    //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -48dB · 1,300ms)
+    //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
     //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
     @Volatile private var earTuneGain = 1.8
     @Volatile private var earTuneGateOn = true
@@ -347,8 +347,6 @@ class MainActivity : Activity() {
     //      v180: 1초로 늘리고, 방금 읽은 문장과 같은 말이 마이크로 들어오면 에코로 보고 버린다(2중 필터)
     @Volatile private var autoQuiet = false          // 자동 대화 모드 = 비프음 억제
     @Volatile private var ttsBusy = false            // 지금 읽어 주는 중 (마이크를 열지 않는다)
-    /** v314 🔊 자동 대화 TTS 보호 — autoQuiet(자동모드)에서 시작한 읽기가 재생 중인지. 이 동안 중간 stopSpeaking() 을 무시한다 (사용자 정지는 stopSpeakingForce) */
-    @Volatile private var autoTtsActive = false
     @Volatile private var ttsEndedAt = 0L            // 마지막 읽기가 끝난 시각 (SystemClock.uptimeMillis)
     @Volatile private var ttsEchoText = ""           // v180: 방금 읽어 준 문장(공백·문장부호 제거·소문자)
     @Volatile private var ttsEchoAt = 0L             // v180: 그 읽기가 끝난 시각
@@ -779,18 +777,11 @@ class MainActivity : Activity() {
         //   켜져 있고 키가 있으면 구글 SpeechRecognizer 를 아예 걸지 않고 AudioRecord 로 받아
         //   Deepgram 에 한 번 올려 받아 적는다 (삼성 '띠리띡'·OS 음량 바 없음 · 인터넷이 있어야 한다)
         const val KEY_DEEPGRAM_FIRST = "deepgram_first_v201"
-        // v315 🎤 말 인식 엔진 — "native"(폰 내장 실시간 SpeechRecognizer · 기본 · 무료) | "deepgram"(⚡ 정밀 Deepgram)
-        //   · 기본값은 "native" — Deepgram WebSocket 을 타지 않고 폰 내장 인식기로 실시간 받아쓴다 (서버비 0원)
-        const val KEY_STT_ENGINE = "stt_engine_v315"
         // v201: 사용자가 직접 넣은 Deepgram 키 (없으면 BuildConfig.DEEPGRAM_API_KEY 를 쓴다)
         const val KEY_DEEPGRAM_KEY = "deepgram_api_key"
         // v148: 번역기 목소리(TTS) 증폭 — LoudnessEnhancer 목표 이득(mB). 1000 = +10dB
         //   이어폰으로 듣는 음악을 줄이지 않고 '번역기 목소리만' 크게 들리게 하는 안전한 범위(900~1200)
         const val TTS_BOOST_MB = 1000
-        // v309 🔇 짧은 단어 TTS 씹힘 방지 — 앞 250ms 무음 패딩(블루투스 A2DP/출력이 깨어나기 전에 발음이 끝나 안 들리던 현상)
-        //   · v313: 폰 스피커에서는 쓰지 않는다 — earphoneMode / 블루투스 출력일 때만 패딩(짧은 단어 길이 조건 제거)
-        const val TTS_PAD_MS = 250
-        const val TTS_PAD_SHORT_LEN = 15
         const val APP_HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://appassets.androidplatform.net/assets/index.html"
         // v280 🆘 SOS 홈 화면 바로가기 — ShortcutManager.requestPinShortcut (Android 8.0+) · junebee://sos?sos=1 딥링크
@@ -4003,25 +3994,6 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isDeepgramFirst(): Boolean = deepgramFirstOn()
 
-        /* ---- v315 🎤 말 인식 엔진 스위치 — 📱 기본(폰 내장 SpeechRecognizer · 무료) ↔ ⚡ 정밀(Deepgram) ----
-           · mode 값은 "native" | "deepgram" 둘 중 하나로 정규화해 jb_ai_prefs 에 남긴다 (기본값 "native")
-           · 화면(modules/v315-stt.js)이 1탭 토글에서 부르고, 로드 때마다 localStorage 값과 맞춘다 */
-        @JavascriptInterface
-        fun setSttEngine(mode: String): String {
-            val m = normalizeSttEngine(mode)
-            return try {
-                if (sttEngineMode() != m) aiPrefs.edit().putString(KEY_STT_ENGINE, m).apply()
-                Log.i(TAG, "v315 sttEngine = $m")
-                m
-            } catch (e: Exception) {
-                Log.w(TAG, "v315 sttEngine 저장 실패: ${e.message}")
-                m
-            }
-        }
-
-        @JavascriptInterface
-        fun getSttEngine(): String = sttEngineMode()
-
         /** Deepgram 키가 있는지 (사용자가 넣은 키 → BuildConfig 순서) — 화면이 '키 없음' 안내에 쓴다 */
         @JavascriptInterface
         fun hasDeepgramKey(): Boolean = activeDeepgramKey().isNotBlank()
@@ -4685,7 +4657,6 @@ class MainActivity : Activity() {
             val stopAt = speakStopSeq.get()
             // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
             ttsBusy = true
-            autoTtsActive = autoQuiet   // v314: 자동 대화 모드에서 시작한 읽기 — 중간 끊기 보호 대상
             // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 6초(v198) 안에 같은 말이
             //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
             ttsEchoText = ttsEchoNorm(text)
@@ -4705,25 +4676,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun stopSpeaking() {
-            /* v314 🔊 자동 대화 TTS 보호 — 자동모드에서 읽는 중에는 자동 흐름이 보내는 중간 stopSpeaking() 을 무시한다.
-               읽기가 끝까지 맺어지게 하고, 사용자가 ⏹ 정지를 눌렀을 때만 stopSpeakingForce() 로 끊는다 */
-            if (autoQuiet && ttsBusy && autoTtsActive) {
-                Log.i(TAG, "v314 자동모드 TTS 보호 — 재생 중 중간 stopSpeaking 무시")
-                return
-            }
-            stopSpeakingNow()
-        }
-
-        /** v314: 사용자가 직접 정지(⏹)했을 때 — 자동모드 TTS 보호를 건너뛰고 바로 끊는다 */
-        @JavascriptInterface
-        fun stopSpeakingForce() {
-            stopSpeakingNow()
-        }
-
-        private fun stopSpeakingNow() {
             speakStopSeq.incrementAndGet()
             ttsBusy = false
-            autoTtsActive = false
             ttsEndedAt = SystemClock.uptimeMillis()
             ttsEchoAt = ttsEndedAt          // v180: 손으로 끊어도 그 문장은 잠깐 에코 후보로 남는다
             ui.post {
@@ -4766,12 +4720,6 @@ class MainActivity : Activity() {
                 }
                 earphoneMode = on
                 earphoneNoise = noise
-                /* v314 👖 주머니 모드 격리 — 핸즈프리 모드를 끄면 주머니(SCO) 토글도 내린다 · 켤 때도 블루투스 이어폰이 실제로 붙어 있을 때만 유지 */
-                if (!on) earphoneBtMicTest = false
-                if (on && !btHeadphonesConnected()) {
-                    earphoneBtMicTest = false
-                    try { deepgramSpeech?.setEarphoneBtMicTest(false) } catch (t: Throwable) { }
-                }
                 earphoneOutMode = out
                 earphoneMonitor = monitor
                 cancelEarphoneWatchdog()
@@ -4799,7 +4747,7 @@ class MainActivity : Activity() {
                     val ds = deepgramSpeech ?: DeepgramSpeech(this@MainActivity).also { deepgramSpeech = it }
                     ds.setEarphoneMode(on, on && noise)
                     ds.setEarphoneLangs(earphoneSl, earphoneTl)
-                    /* v237 이어폰 모드(폰 마이크 기본) 값 — 기존 기본값(1.8x · -48dB · 1,300ms) 그대로 넘긴다 (SCO 는 DeepgramSpeech 고정값) */
+                    /* v237 이어폰 모드(폰 마이크 기본) 값 — 기존 기본값(1.8x · -42dB · 1,300ms) 그대로 넘긴다 (SCO 는 DeepgramSpeech 고정값) */
                     ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)
                 } catch (t: Throwable) {
                     Log.w(TAG, "deepgram earphone 설정 실패: ${t.message}")
@@ -4839,7 +4787,7 @@ class MainActivity : Activity() {
         }
 
         /**
-         * v237 이어폰 모드(📱 폰 마이크 기본) 값 — v256 테스트 슬라이더 제거 뒤로는 기본값(1.8x · true · -48dB · 1,300ms)만 쓴다 · v309: 문턱 -42→-48dB
+         * v237 이어폰 모드(📱 폰 마이크 기본) 값 — v256 테스트 슬라이더 제거 뒤로는 기본값(1.8x · true · -42dB · 1,300ms)만 쓴다
          *   gain 1.0~3.5 · gateOn · floorDb -56~-26 · endpointMs 700~2000 (범위 밖은 잘라 저장)
          *   · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값을 따로 쓴다
          */
@@ -4868,14 +4816,6 @@ class MainActivity : Activity() {
         fun setEarphoneBtMic(on: Boolean): Boolean {
             return try {
                 val was = earphoneBtMicTest
-                /* v314 👖 주머니 모드 격리 — 핸즈프리 모드 ON + 블루투스 이어폰 실제 연결일 때만 켠다 (그 밖은 거부·안내는 JS 가 토스트) */
-                if (on && (!earphoneMode || !btHeadphonesConnected())) {
-                    earphoneBtMicTest = false
-                    try { deepgramSpeech?.setEarphoneBtMicTest(false) } catch (t: Throwable) { }
-                    ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
-                    Log.i(TAG, "v314 주머니 모드 거부 — earphoneMode=$earphoneMode bt=${btHeadphonesConnected()}")
-                    return false
-                }
                 earphoneBtMicTest = on
                 if (on) {
                     scoBlockedUntil = 0L          // v241: 다시 켜면 이어폰 마이크(SCO)부터 다시 시도
@@ -4926,7 +4866,18 @@ class MainActivity : Activity() {
         /** v254 🔔 자동 대화 + 블루투스 헤드셋 차례 알림음 — 블루투스 이어폰·헤드셋이 연결돼 있는지 (A2DP·SCO·BLE 출력 또는 SCO 입력) */
         @JavascriptInterface
         fun isBluetoothHeadphoneOn(): Boolean {
-            return btHeadphonesConnected()
+            return try {
+                if (!bluetoothEnabled()) return false
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+                if (hasBluetoothCommDevice(am)) return true
+                val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                outs.any {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
+                }
+            } catch (t: Throwable) { false }
         }
 
         /** v248 🔒 켜놓기 모드로 듣는 중인지 — JS startListen 이 켜놓기일 때만 true, 그 밖(누르고 말하기·자동 대화)은 false 로 알려 준다 */
@@ -5120,7 +5071,6 @@ class MainActivity : Activity() {
             val id = "st" + uttSeq.incrementAndGet()
             val stopAt = speakStopSeq.get()
             ttsBusy = true
-            autoTtsActive = autoQuiet   // v314: 자동모드 스테레오 읽기도 중간 끊기 보호
             ttsEchoText = ttsEchoNorm(text)
             ttsEchoAt = 0L
             val lv = leftVol.toFloat().coerceIn(0f, 1f)
@@ -5962,8 +5912,8 @@ class MainActivity : Activity() {
                             }
 
                             override fun onDone(utteranceId: String?) {
-                                // v221: synthesizeToFile 합성 완료 신호(syn_...)·v309 무음 패딩(pad_...)은 실제 재생이 아니라서 화면에 알리지 않는다
-                                if (utteranceId != null && (utteranceId.startsWith("syn_") || utteranceId.startsWith("pad_"))) return
+                                // v221: synthesizeToFile 합성 완료 신호(syn_...)는 실제 재생이 아니라서 화면에 알리지 않는다
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()          // v148: 다 읽었으면 배경 음악 음량을 되돌린다
                                 endTtsSession()             // v177: 읽기 끝 — 잠시 뒤 마이크를 열어도 된다
                                 emit("ttsDone", "id" to utteranceId)
@@ -5972,7 +5922,7 @@ class MainActivity : Activity() {
 
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
-                                if (utteranceId != null && (utteranceId.startsWith("syn_") || utteranceId.startsWith("pad_"))) return
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to -1)
@@ -5980,7 +5930,7 @@ class MainActivity : Activity() {
                             }
 
                             override fun onError(utteranceId: String?, errorCode: Int) {
-                                if (utteranceId != null && (utteranceId.startsWith("syn_") || utteranceId.startsWith("pad_"))) return
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
                                 abandonDuckFocus()
                                 endTtsSession()
                                 emit("ttsError", "id" to utteranceId, "code" to errorCode)
@@ -6051,45 +6001,6 @@ class MainActivity : Activity() {
         // v197: 음량을 건드리지 않는다 (미디어·시스템·알림 스트림 모두 그대로)
     }
 
-    /**
-     * v309 🔇 짧은 단어 TTS 무음 씹힘 방지 — 블루투스 이어폰·헤드셋(A2DP·SCO·BLE) 출력이 붙어 있는지.
-     *   출력이 깨어나기 전에 짧은 발음이 끝나 소리가 안 들리는 현상을 막기 위해 패딩 여부를 고르는 데 쓴다.
-     */
-    private fun hasBluetoothAudioOutput(): Boolean {
-        return try {
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-            val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            outs.any {
-                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
-            }
-        } catch (t: Throwable) {
-            false
-        }
-    }
-
-    /**
-     * v314 👖 주머니 모드 격리 — 실제 블루투스 이어폰·헤드셋이 붙어 있을 때만 true (블루투스 꺼짐·미연결이면 false).
-     *  · 주머니 모드(SCO 마이크 · -26dB 문턱)는 핸즈프리 모드(earphoneMode) + 이 함수 true 일 때만 켠다
-     *  · JS 브리지 isBluetoothHeadphoneOn() 도 이 함수를 그대로 쓴다
-     */
-    private fun btHeadphonesConnected(): Boolean {
-        return try {
-            if (!bluetoothEnabled()) return false
-            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
-            if (hasBluetoothCommDevice(am)) return true
-            val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            outs.any {
-                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
-            }
-        } catch (t: Throwable) { false }
-    }
-
     private fun doSpeak(text: String, langTag: String, id: String, duck: Boolean = false) {
         // v177: 읽는 동안은 마이크를 닫아 둔다 — 스피커 소리를 다시 먹어 두 번 말하지 않게
         startTtsSession()
@@ -6132,19 +6043,7 @@ class MainActivity : Activity() {
             val params = Bundle()
             params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
             params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)   // v148: 목소리 음량 최대
-            /* v313 🔊 폰 스피커에서는 무음 패딩을 쓰지 않는다 — v309 는 짧은 단어면 폰 스피커에서도
-               playSilentUtterance(250ms) → QUEUE_ADD 본문 재생을 태워 엔진이 무음→본문 전환에서 앞 음절을
-               끊고 버벅였다(준 실기기 제보 "폰스피커야. 읽어주는 소리가 버벅돼").
-               · 폰 스피커(!earphoneMode && !hasBluetoothAudioOutput()): 곧바로 speak(QUEUE_FLUSH) 로 재생한다.
-               · 블루투스/이어폰 출력일 때만 A2DP 깨어나기 전 발음 씹힘 방지용 250ms 무음 패딩을 유지한다.
-               무음 패딩은 pad_<$id> 로 보내고 UtteranceProgressListener 의 ttsDone/ttsError 에서는 거른다 */
-            val padNeeded = earphoneMode || hasBluetoothAudioOutput()
-            val r = if (padNeeded) {
-                engine.playSilentUtterance(TTS_PAD_MS.toLong(), TextToSpeech.QUEUE_FLUSH, "pad_$id")
-                engine.speak(text, TextToSpeech.QUEUE_ADD, params, id)
-            } else {
-                engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
-            }
+            val r = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
             if (r != TextToSpeech.SUCCESS) {
                 abandonDuckFocus()
                 endTtsSession()
@@ -6297,9 +6196,7 @@ class MainActivity : Activity() {
         val frameBytes = ch * 2
         val frames = bytes.size / frameBytes
         if (frames <= 0) return false
-        /* v309 🔇 앞 250ms 무음 패딩 — 짧은 단어도 A2DP/오디오 출력이 깨어난 뒤에 발음되게 */
-        val padFrames = wav.sampleRate * TTS_PAD_MS / 1000
-        val out = ShortArray((frames + padFrames) * 2)
+        val out = ShortArray(frames * 2)
         val lv = leftVol.coerceIn(0f, 1f)
         val rv = rightVol.coerceIn(0f, 1f)
         // v226: 소프트 게인 1.35배(클리핑 클램프) — 예전에는 WAV 원음 그대로라 일반 TTS 보다 작게 들렸다
@@ -6310,9 +6207,8 @@ class MainActivity : Activity() {
             val o = i * frameBytes
             val s0 = ((bytes[o + 1].toInt() shl 8) or (bytes[o].toInt() and 0xFF)).toShort()
             val s1 = if (ch == 2) ((bytes[o + 3].toInt() shl 8) or (bytes[o + 2].toInt() and 0xFF)).toShort() else s0
-            val di = (i + padFrames) * 2
-            out[di] = (s0 * gain).toInt().coerceIn(-32768, 32767).toShort()
-            out[di + 1] = (s1 * gain).toInt().coerceIn(-32768, 32767).toShort()
+            out[i * 2] = (s0 * gain).toInt().coerceIn(-32768, 32767).toShort()
+            out[i * 2 + 1] = (s1 * gain).toInt().coerceIn(-32768, 32767).toShort()
         }
         val minBuf = AudioTrack.getMinBufferSize(wav.sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         val bufSize = maxOf(minBuf, out.size * 2)
@@ -6596,7 +6492,6 @@ class MainActivity : Activity() {
         val seq = listenReqSeq
         cancelEarphoneWatchdog()          // v230: 새 듣기 요청이 들어왔으니 워치독을 끈다
         if (ttsBusy) {
-            /* v314 🔊 자동모드 TTS 보호 — autoQuiet(자동 대화)에서는 읽기가 끝(ttsDone/ttsError)나고 잔향 간격(TTS_MIC_GAP_MS)이 지나기 전에는 마이크/Deepgram 을 절대 열지 않는다 (250ms 재시도) */
             if (tries >= 40) return          // 10초 넘게 읽는 중이면 이번 요청은 버린다 (읽는 중에 마이크를 열지 않는다)
             ui.postDelayed({
                 if (seq == listenReqSeq) beginListen(langTag, continuing, wantInterim, tries + 1)
@@ -6656,14 +6551,12 @@ class MainActivity : Activity() {
         emit("srStart")
         srActive = true          // v177: 지금 듣기가 실제로 걸려 있는지 (읽기가 시작되면 닫는다)
 
-        // ==== v315 🎤 기본 말 인식 = 폰 내장 실시간 SpeechRecognizer (서버비 0원) · ⚡ 정밀 = Deepgram ====
-        //  · 엔진 설정(getSttEngine)이 "native"(기본)이면 Deepgram WebSocket 을 타지 않고 아래 SpeechRecognizer 경로로 듣는다
-        //    (EXTRA_PARTIAL_RESULTS=true 로 말하는 대로 실시간 글자 — listenWithRecognizer 안에서 native 엔진일 때 강제)
-        //  · "deepgram"(⚡ 정밀)이면 기존 Deepgram Nova-3 경로(v315 에서 v309 문턱 완화를 원복한 버전)
-        //  · 🎧 핸즈프리 모드(earphoneMode)에서는 엔진 설정과 무관하게 기존 Deepgram 경로 유지 — BT/SCO·듀얼 스트림·주머니 정책 보호
-        //  · AI 튜터(tutorListenActive) · 오프라인 Whisper · 키 없음/네트워크 없음 폴백은 종전 그대로
-        val engineAllowsDeepgram = (sttEngineMode() != "native") || earphoneMode || tutorListenActive
-        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && engineAllowsDeepgram && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+        // ==== v201 ⚡ 무음 고성능 마이크(Deepgram Nova-3) 우선 — tests/v201_deepgram_mic.py 가 이 순서를 검사한다 ====
+        //  준 요청(2026-12-18): "삼성에서 '띠리띡' 소리·음량 바 없이, 여러 나라 말을 빠르고 정확하게"
+        //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
+        //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
+        //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
+        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return
         }
@@ -6769,7 +6662,7 @@ class MainActivity : Activity() {
         // v226 🎧 이어폰 모드 — 화면이 넘긴 두 언어(sl·tl)를 넘겨 두면 Deepgram 듀얼 스트림으로 정확히 인식한다
         if (earphoneMode) {
             try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }
-            /* v237 startListen 시에도 폰 마이크 기본값(1.8x · -48dB · 1,300ms)을 DeepgramSpeech 에 적용 (SCO 는 고정값) */
+            /* v237 startListen 시에도 폰 마이크 기본값(1.8x · -42dB · 1,300ms)을 DeepgramSpeech 에 적용 (SCO 는 고정값) */
             try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
         }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
@@ -6782,8 +6675,6 @@ class MainActivity : Activity() {
         /* v248 🔒 켜놓기 전용 대기시간 (테스트) — 켜놓기 세션만 1,500ms 최소값을 건너뛴다 (이어폰·자동 대화는 종전 그대로) */
         val keepTestMs = keepSilenceMs.coerceIn(500, 2500)
         try { ds.setKeepSilence(keepListenActive && !earphoneMode, keepTestMs) } catch (t: Throwable) { }
-        /* v314 ⚡ 자동 대화도 0초 즉시 연결 — v309 수동 전용 게이트에서 !autoQuiet 를 떼어 자동모드(자동 대화)까지 즉시 WebSocket 연결 (켜놓기·AI 튜터·핸즈프리는 지연 연결 유지 · TTS 재생 중에는 JS(modules/v314-voice.js)가 다음 듣기를 ttsDone+잔향 뒤로 미룬다) */
-        val manualTurn = !earphoneMode && !keepListenActive && !tutorListenActive
         // 말이 끝난 걸 빨리 알아채도록 — 화면의 대기속도(0.5·0.7·1·2초)를 그대로 쓴다
         //   (이어폰(통화) 마이크는 말 끝을 잡는 시간이 그대로 체감 지연 — 상한 1.2초 · 최소 0.45초)
         val silenceMs = if (earphoneMode) {
@@ -6942,7 +6833,7 @@ class MainActivity : Activity() {
                 releaseBluetoothMic()
                 srFinish()
             }
-        }, silenceMs, DeepgramSpeech.DEFAULT_MAX_MS, manualTurn)
+        }, silenceMs, DeepgramSpeech.DEFAULT_MAX_MS)
     }
 
     /** 구글 인식기 — 인터넷이 될 때 1순위. 인터넷이 없으면 기기 내 오프라인 팩을 쓴다. */
@@ -6987,8 +6878,7 @@ class MainActivity : Activity() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
-            // v315 🎤 기본(native) 엔진 — 말하는 대로 실시간 글자(interim)를 항상 받는다
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing || ((sttEngineMode() != "deepgram") && !earphoneMode))
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, wantInterim || continuing)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
@@ -7164,19 +7054,6 @@ class MainActivity : Activity() {
         true
     } catch (e: Exception) {
         true
-    }
-
-    /** v315 🎤 말 인식 엔진 값 정규화 — "deepgram" 만 정밀(Deepgram), 그 밖은 전부 "native"(폰 내장 SpeechRecognizer) */
-    private fun normalizeSttEngine(mode: String?): String {
-        val m = (mode ?: "").trim().lowercase()
-        return if (m == "deepgram") "deepgram" else "native"
-    }
-
-    /** v315 🎤 지금 말 인식 엔진 — jb_ai_prefs, 기본값 "native" (폰 내장 실시간 SpeechRecognizer · 무료) */
-    private fun sttEngineMode(): String = try {
-        normalizeSttEngine(aiPrefs.getString(KEY_STT_ENGINE, "native"))
-    } catch (e: Exception) {
-        "native"
     }
 
     /**
@@ -7563,7 +7440,6 @@ class MainActivity : Activity() {
     /** v177: 읽기 끝(정상·오류·멈추기) — 여기서부터 TTS_MIC_GAP_MS(1.5초, v198) 만큼 쉬었다가 마이크를 연다 */
     private fun endTtsSession() {
         ttsBusy = false
-        autoTtsActive = false
         ttsEndedAt = SystemClock.uptimeMillis()
         ttsEchoAt = ttsEndedAt          // v180: 이 순간부터(6초, v198) 방금 읽은 문장을 에코로 본다
     }
@@ -9058,13 +8934,6 @@ class MainActivity : Activity() {
            이어폰 모드에서 토글을 켰을 때만 v232~v234 의 SCO 경로를 그대로 되살린다 (주머니 모드 — 폰 본체 마이크가 먹먹할 때).
            그 밖(수동·🔒 켜놓기·자동 대화·이어폰 모드 기본)은 아래 v235 규칙 그대로 폰 본체 마이크로만 듣는다. */
         if (earphoneMode && earphoneBtMicTest) {
-            /* v314 👖 주머니 모드 격리 — 블루투스 이어폰·헤드셋이 실제로 붙어 있을 때만 SCO 로 듣는다 */
-            if (!btHeadphonesConnected()) {
-                earphoneBtMicTest = false
-                WhisperSpeech.bluetoothMic = false
-                try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
-                return false
-            }
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (am == null) return false
             /* v241: 방금 SCO 가 무음이라 자동 폴백된 직후(SCO_FALLBACK_MS)에는 폰 본체 마이크로 듣는다 (코드 S2) */

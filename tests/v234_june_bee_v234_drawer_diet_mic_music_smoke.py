@@ -113,13 +113,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 315', vc is not None and int(vc.group(1)) == 315, vc.group(1) if vc else '')
-check('gradle versionName 1.0.115', vn is not None and vn.group(1) == '1.0.115', vn.group(1) if vn else '')
-check('푸터 1.0.115', '<div class="footver">June bee Version 1.0.115</div>' in html)
-check('여행비서 버전 표기 1.0.115', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.115<', html) is not None)
-check('appVersion 7개 국어 = 1.0.115 · 1.0.115 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.115'[^}]*es:'June bee Version 1\.0\.115'\}", html) is not None
-      and html.count('1.0.115') == 9, str(html.count('1.0.115')))
+check('gradle versionCode 314', vc is not None and int(vc.group(1)) == 314, vc.group(1) if vc else '')
+check('gradle versionName 1.0.114', vn is not None and vn.group(1) == '1.0.114', vn.group(1) if vn else '')
+check('푸터 1.0.114', '<div class="footver">June bee Version 1.0.114</div>' in html)
+check('여행비서 버전 표기 1.0.114', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.114<', html) is not None)
+check('appVersion 7개 국어 = 1.0.114 · 1.0.114 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.114'[^}]*es:'June bee Version 1\.0\.114'\}", html) is not None
+      and html.count('1.0.114') == 9, str(html.count('1.0.114')))
 cards = re.findall(r'✨ June bee v234 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v234 공지 카드 7개 국어 · 비한국어 6장 한국어 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v234 공지 7개 국어 · v233 카드보다 앞 (v235 카드가 그 위에 붙는다)',
@@ -383,7 +383,7 @@ check('공항 흡연실 데이터 31곳 · 모든 note/zt 7개 국어 완비 · 
 print('\n[⑧ 🎧 자동 대화 모드 · 수동 마이크 · 이어폰 모드 분리 (v234 긴급 복구)')
 # ======================================================================
 check('DeepgramSpeech — 일반(!s.earphone)은 노이즈 게이트 정상 동작(NOISE_GATE_ENABLED=true · softGateOn=NOISE_GATE_ENABLED && !s.earphone · 조용하면 0 PCM) · 이어폰만 실제 PCM',
-      'private const val NOISE_GATE_ENABLED = true' in DG_KT and 'private const val NOISE_GATE_MARGIN_DB = 12.0' in DG_KT
+      'private const val NOISE_GATE_ENABLED = true' in DG_KT and 'private const val NOISE_GATE_MARGIN_DB = 6.0' in DG_KT
       and 'val softGateOn = if (s.earphone) earGateCfg else NOISE_GATE_ENABLED' in DG_KT and 'if (!softGateOn) {' in DG_KT
       and 'val silence = ByteArray(bytes.size)' in DG_KT and 'for (st in streams) sendAudio(s, st, silence)' in DG_KT)
 check('DeepgramSpeech — 완화 기준(EAR_VOICED_DB -54 · EAR_PEAK_MARGIN_DB 8 · dgHeard)은 s.earphone 에만 · 일반은 v231 이전 그대로(BT_GAIN 2.0 · strictSpeechOk)',

@@ -139,20 +139,20 @@ print('\n[① 버전 · 공지 · assets · esprima]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 315', vc is not None and int(vc.group(1)) == 315, vc.group(1) if vc else '')
-check('gradle versionName 1.0.115', vn is not None and vn.group(1) == '1.0.115', vn.group(1) if vn else '')
-check('푸터 1.0.115', '<div class="footver">June bee Version 1.0.115</div>' in html)
-check('여행비서 버전 표기 1.0.115', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.115<', html) is not None)
-check('appVersion 7개 국어 = 1.0.115 · 1.0.115 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.115'[^}]*es:'June bee Version 1\.0\.115'\}", html) is not None
-      and html.count('1.0.115') == 9, str(html.count('1.0.115')))
+check('gradle versionCode 314', vc is not None and int(vc.group(1)) == 314, vc.group(1) if vc else '')
+check('gradle versionName 1.0.114', vn is not None and vn.group(1) == '1.0.114', vn.group(1) if vn else '')
+check('푸터 1.0.114', '<div class="footver">June bee Version 1.0.114</div>' in html)
+check('여행비서 버전 표기 1.0.114', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.114<', html) is not None)
+check('appVersion 7개 국어 = 1.0.114 · 1.0.114 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.114'[^}]*es:'June bee Version 1\.0\.114'\}", html) is not None
+      and html.count('1.0.114') == 9, str(html.count('1.0.114')))
 cards = re.findall(r'✨ June bee v242 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v242 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v242 공지가 각 언어 맨 위 (v241 카드보다 앞 · lang:\'<div class="ncard">…v242)',
       html.count('✨ June bee v242 ') == 7
       and html.find('✨ June bee v242 ') < html.find('✨ June bee v241 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v315 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v314 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v242 공지 한국어 — SCO 1.2초 MIC 재시도 · 3초 폰 마이크 · dB 표시 · 말 보정 칩/AI 보정 제거 · 주머니 모드 3.2x·-56dB·1100ms',
       all(k in ko_card for k in ['이어폰 마이크', '1.2초', 'MIC', '3초', '폰 본체 마이크', 'dB', '말 보정 칩', 'AI 말 보정', '주머니 모드', '3.2x', '-56dB', '1100ms']),
@@ -420,9 +420,9 @@ check('v256 고정값 — V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: 
       'var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };' in html
       and 'function v256FixedTune(){' in html
       and 'V239_EAR_PRESETS' not in html and 'V239_AUTO_POCKET_DB' not in html)
-check('폰 마이크(기본) 기본값은 그대로 — DeepgramSpeech EAR_GAIN_DEFAULT 1.8f · EAR_FLOOR_DB_DEFAULT -42.0 · EAR_ENDPOINT_DEFAULT_MS 1300 · SCO 고정값 SCO_FIXED_FLOOR_DB -26.0 / SCO_FIXED_ENDPOINT_MS 700',
+check('폰 마이크(기본) 기본값은 그대로 — DeepgramSpeech EAR_GAIN_DEFAULT 1.8f · EAR_FLOOR_DB_DEFAULT -48.0 · EAR_ENDPOINT_DEFAULT_MS 1300 · SCO 고정값 SCO_FIXED_FLOOR_DB -26.0 / SCO_FIXED_ENDPOINT_MS 700',
       'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT
-      and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
+      and 'private const val EAR_FLOOR_DB_DEFAULT = -48.0' in DG_KT
       and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG_KT
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT)
 

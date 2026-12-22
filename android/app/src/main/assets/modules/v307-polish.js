@@ -1760,8 +1760,8 @@
       if(!btn) return;
       var pocket = false;
       try{ pocket = !!(window.jb239 && window.jb239.btMicOn && window.jb239.btMicOn()); }catch(e0){}
-      var want = pocket ? '👖' : '📱';
-      if(lab && String(lab.textContent || '') !== want) lab.textContent = want;
+      /* v283core: 알약 글씨(📱 일반 / 👖 주머니)는 index.html v297PaintEarMode 한 곳만 그린다 —
+         여기서 '📱'/'👖' 로 덮어쓰면 두 그리기 주기가 번갈아 글씨가 깜빡인다 */
       var aria = v307T('modeAria');
       if(btn.getAttribute('data-v307-aria') !== aria){ try{ btn.setAttribute('aria-label', aria); btn.title = aria; btn.setAttribute('data-v307-aria', aria); }catch(e1){} }
     }catch(e){}
