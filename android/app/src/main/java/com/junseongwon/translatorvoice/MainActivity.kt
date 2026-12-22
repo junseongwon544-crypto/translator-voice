@@ -268,6 +268,15 @@ class MainActivity : Activity() {
     // ---- v318 🎧 L/R 스테레오 패닝 · AudioDeviceCallback · 자동모드 MediaSession · 10초 무음 대기 ----
     @Volatile private var audioDevCb: android.media.AudioDeviceCallback? = null
     private var autoMediaSession: android.media.session.MediaSession? = null
+    // ---- v322 🔬 BT/오디오 진단 — 마지막 cueDiag · stereoDiag · pauseMs (읽기 전용 · 기존 오디오 동작 무영향) ----
+    @Volatile private var diagCueCount = 0
+    @Volatile private var diagCue: org.json.JSONObject? = null
+    @Volatile private var diagStereo: org.json.JSONObject? = null
+    @Volatile private var diagSilencePauseAt = 0L
+    @Volatile private var diagPauseDelayMs = -1L
+    @Volatile private var diagLastClearMs = -1L
+    @Volatile private var diagSpeakT0 = 0L
+    @Volatile private var diagPlayMs = -1L
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
@@ -5254,6 +5263,35 @@ class MainActivity : Activity() {
             }
         }
 
+        /** v322 🔬 BT/오디오 진단 JSON (읽기 전용) — route · a2dp/sco/wired/ble · commDev · mode · scoOn · cue · stereo · pauseMs */
+        @JavascriptInterface
+        fun getAudioDiag(): String {
+            return try {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                val outs = try { am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) ?: emptyArray() } catch (t: Throwable) { emptyArray() }
+                val o = org.json.JSONObject()
+                o.put("v", 322)
+                o.put("route", routeClassNow())
+                o.put("a2dp", outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP })
+                o.put("wired", outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET })
+                o.put("ble", Build.VERSION.SDK_INT >= 31 && outs.any { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER })
+                o.put("sco", am != null && isBluetoothCommOpen(am))
+                o.put("bt", bluetoothEnabled())
+                val cd = try { am?.communicationDevice } catch (t: Throwable) { null }
+                o.put("commDev", cd?.type ?: -1)
+                o.put("mode", am?.mode ?: -1)
+                val scoOn = try { am?.isBluetoothScoOn ?: false } catch (t: Throwable) { false }
+                o.put("scoOn", scoOn)
+                o.put("cue", diagCue ?: org.json.JSONObject())
+                o.put("cueCount", diagCueCount)
+                o.put("stereo", diagStereo ?: org.json.JSONObject())
+                o.put("pauseMs", diagPauseDelayMs)
+                o.toString()
+            } catch (t: Throwable) {
+                "{}"
+            }
+        }
+
         /** v318 🎧 자동모드 이어폰 원터치용 Activity MediaSession 켜기/끄기 (JS 가 자동모드일 때만 true) */
         @JavascriptInterface
         fun setAutoMediaSession(on: Boolean): Boolean {
@@ -5945,6 +5983,17 @@ class MainActivity : Activity() {
     // =====================================================================
 
     private fun emit(event: String, vararg data: Pair<String, Any?>) {
+        /* v322 🔬 진단용 마지막 값 저장 — cueDiag 내용 · silencePause 시각 (읽기 전용) */
+        try {
+            if (event == "cueDiag") {
+                val d = org.json.JSONObject()
+                for (p in data) if (p.second != null) d.put(p.first, p.second)
+                d.put("n", diagCueCount)
+                diagCue = d
+            } else if (event == "silencePause") {
+                diagSilencePauseAt = SystemClock.uptimeMillis()
+            }
+        } catch (t: Throwable) { }
         val o = JSONObject()
         try {
             o.put("event", event)
@@ -6279,6 +6328,9 @@ class MainActivity : Activity() {
     }
 
     private fun doSpeakStereo(text: String, langTag: String, id: String, leftVol: Float, rightVol: Float, stopAt: Int) {
+        val tDiag0 = SystemClock.uptimeMillis()
+        diagSpeakT0 = tDiag0
+        diagPlayMs = -1L
         startTtsSession()
         val engine = tts
         if (engine == null || !ttsReady) {
@@ -6311,13 +6363,16 @@ class MainActivity : Activity() {
             val r = engine.synthesizeToFile(text, params, f, synId)
             if (r != TextToSpeech.SUCCESS) {
                 Log.w(TAG, "synthesizeToFile 실패($r) → 일반 TTS 폴백")
+                emitStereoDiag(false, leftVol, rightVol, SystemClock.uptimeMillis() - tDiag0, -1L)
                 doSpeak(text, tag, id, false)
                 return
             }
             Thread({
                 val bytes = waitForWavFile(f, 3500L)
+                val synthMs = SystemClock.uptimeMillis() - tDiag0
                 val wav = if (bytes != null) parseWav(bytes) else null
                 val ok = if (wav != null && speakStopSeq.get() == stopAt) playStereoWav(wav, leftVol, rightVol, stopAt) else false
+                emitStereoDiag(ok, leftVol, rightVol, synthMs, diagPlayMs)
                 try { if (f.exists()) f.delete() } catch (e: Exception) { }
                 ui.post {
                     if (ok) {
@@ -6419,6 +6474,8 @@ class MainActivity : Activity() {
             // v320: 좌우 볼륨은 위 PCM 루프에서 이미 L/R 샘플에 직접 곱했다 — setStereoVolume 에 기대지 않는다
             //   (AudioTrack 기본 좌우는 1.0 — setStereoVolume 을 따로 걸면 두 번 곱해질 수 있어 부르지 않음)
             track.write(out, 0, out.size)
+            diagNotePauseDelay()
+            if (diagSpeakT0 > 0L) diagPlayMs = SystemClock.uptimeMillis() - diagSpeakT0
             track.play()
             val durMs = frames * 1000L / wav.sampleRate
             val end = SystemClock.uptimeMillis() + durMs + 250L
@@ -6451,6 +6508,7 @@ class MainActivity : Activity() {
      *  · btKeepSession(AI 음성 대화) · earScoKeep(핸즈프리 주머니 모드 SCO 마이크)는 스스로 SCO 를 쓰므로 건드리지 않는다.
      */
     private fun clearCommAudioForStereo() {
+        val tDiag0 = SystemClock.uptimeMillis()
         try {
             if (btKeepSession || earScoKeep()) return
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
@@ -6469,7 +6527,36 @@ class MainActivity : Activity() {
             try { Thread.sleep(40) } catch (t: InterruptedException) { }
         } catch (e: Exception) {
             Log.w(TAG, "v321 통화 장치 정리 실패: ${e.message}")
+        } finally {
+            try { diagLastClearMs = SystemClock.uptimeMillis() - tDiag0 } catch (t: Throwable) { }
         }
+    }
+
+    /** v322 🔬 silencePause → 다음 스테레오 안내 재생(play 직전)까지 걸린 ms — "3초 텀" 정체 확인 */
+    private fun diagNotePauseDelay() {
+        try {
+            val at = diagSilencePauseAt
+            if (at <= 0L) return
+            diagSilencePauseAt = 0L
+            val d = SystemClock.uptimeMillis() - at
+            if (d >= 0L && d <= 20000L) diagPauseDelayMs = d
+        } catch (t: Throwable) { }
+    }
+
+    /** v322 🔬 마지막 stereoDiag 저장·전달 — ok · mode · gain · lv · rv · ms(재생 직전까지) · synthMs(synthesizeToFile~WAV) · clearMs */
+    private fun emitStereoDiag(ok: Boolean, lv: Float, rv: Float, synthMs: Long, playMs: Long) {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val modeNow = am?.mode ?: -1
+            val o = org.json.JSONObject()
+            o.put("ok", ok).put("mode", modeNow).put("gain", STEREO_SOFT_GAIN.toDouble())
+            o.put("lv", lv.toDouble()).put("rv", rv.toDouble())
+            o.put("ms", playMs).put("synthMs", synthMs).put("clearMs", diagLastClearMs)
+            o.put("route", routeClassNow())
+            diagStereo = o
+            emit("stereoDiag", "ok" to ok, "mode" to modeNow, "gain" to STEREO_SOFT_GAIN.toDouble(),
+                "lv" to lv.toDouble(), "rv" to rv.toDouble(), "ms" to playMs, "synthMs" to synthMs, "clearMs" to diagLastClearMs)
+        } catch (t: Throwable) { }
     }
 
     /* ==== v230 🔔 이어폰 턴 알림음 — 화면을 보지 않아도 차례를 귀로 구분한다 ====
@@ -6486,6 +6573,7 @@ class MainActivity : Activity() {
 
     private fun playEarCue(otherTurn: Boolean, side: String = "both") {
         stopEarCue()
+        diagCueCount++
         /* v321: 자동 스테레오 재생 직전 남아 있는 통화(SCO) 장치를 정리 → USAGE_MEDIA 로 깔끔하게 재생 (주머니 모드는 유지) */
         clearCommAudioForStereo()
         val myGen = earCueGen
@@ -6573,6 +6661,7 @@ class MainActivity : Activity() {
                     return@Thread
                 }
                 Log.i(TAG, "v320 턴 알림음 재생 시작 (side=$side, other=$otherTurn)")
+                emit("cueDiag", "ok" to true, "side" to side)
                 val durMs = total * 1000L / rate + 80L
                 val end = SystemClock.uptimeMillis() + durMs
                 while (earCuePlaying && SystemClock.uptimeMillis() < end) {

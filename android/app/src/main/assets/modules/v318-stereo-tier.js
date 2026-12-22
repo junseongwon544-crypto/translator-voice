@@ -1,5 +1,6 @@
 /* =====================================================================
    v318 🎧 이어폰 모드 (L/R 스테레오) · 10초 무음 자동 대기 · 3단 등급 게이트
+   v322 🔬 자동모드 활성 시 1줄 BT/오디오 진단 칩(#v322Diag, 탭하면 복사) — Native.getAudioDiag()
 
    ① 🎧 이어폰 L/R 스테레오 — 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거)
       · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 자동 L/R 스테레오 패닝 (별도 켜기 버튼 없음)
@@ -31,6 +32,8 @@
     stereoBtn:{ko:'🎧 이어폰 (L/R 스테레오)',en:'🎧 Earbud (L/R stereo)',ja:'🎧 イヤホン (L/Rステレオ)',zh:'🎧 耳机 (L/R 立体声)',th:'🎧 หูฟัง (L/R สเตอริโอ)',vi:'🎧 Tai nghe (L/R stereo)',es:'🎧 Auriculares (estéreo L/R)'},
     pocketBtn:{ko:'👖 주머니 모드',en:'👖 Pocket mode',ja:'👖 ポケットモード',zh:'👖 口袋模式',th:'👖 โหมดกระเป๋า',vi:'👖 Chế độ túi',es:'👖 Modo bolsillo'},
     pocketAria:{ko:'주머니 모드 켜기/끄기 — 이어폰 마이크로 듣기',en:'Pocket mode on/off — listen with the earbud mic',ja:'ポケットモードのオン/オフ — イヤホンマイクで聞く',zh:'口袋模式 开/关 — 用耳机麦克风收听',th:'เปิด/ปิดโหมดกระเป๋า — ฟังด้วยไมค์หูฟัง',vi:'Bật/tắt chế độ túi — nghe bằng mic tai nghe',es:'Modo bolsillo sí/no — escuchar con el micrófono del auricular'},
+    diagAria:{ko:'BT 오디오 진단 칩 — 탭하면 복사',en:'BT audio diagnostics — tap to copy',ja:'BTオーディオ診断チップ — タップでコピー',zh:'蓝牙音频诊断条 — 点按复制',th:'แถบวินิจฉัยเสียงบลูทูธ — แตะเพื่อคัดลอก',vi:'Thanh chẩn đoán âm thanh BT — chạm để sao chép',es:'Chip de diagnóstico de audio BT — toca para copiar'},
+    diagCopied:{ko:'📋 복사됨',en:'📋 Copied',ja:'📋 コピーしました',zh:'📋 已复制',th:'📋 คัดลอกแล้ว',vi:'📋 Đã sao chép',es:'📋 Copiado'},
     pauseBtn:{ko:'⏸ 대기',en:'⏸ Pause',ja:'⏸ 待機',zh:'⏸ 暂停',th:'⏸ พัก',vi:'⏸ Tạm dừng',es:'⏸ Pausar'},
     resumeBtn:{ko:'▶ 재개',en:'▶ Resume',ja:'▶ 再開',zh:'▶ 继续',th:'▶ เล่นต่อ',vi:'▶ Tiếp tục',es:'▶ Reanudar'},
     pausedToast:{ko:'⏸ 잠시 대기 중 — 이어폰 버튼을 한 번 누르거나 ▶ 재개를 누르세요',en:'⏸ Paused — press your earbud once or tap ▶ Resume',ja:'⏸ 待機中 — イヤホンのボタンを1回押すか ▶ 再開をタップ',zh:'⏸ 已暂停 — 按一下耳机按钮或点 ▶ 继续',th:'⏸ พักอยู่ — กดปุ่มหูฟังหนึ่งครั้งหรือแตะ ▶ เล่นต่อ',vi:'⏸ Đang tạm dừng — nhấn nút tai nghe một lần hoặc chạm ▶ Tiếp tục',es:'⏸ En pausa — pulsa el botón del auricular una vez o toca ▶ Reanudar'},
@@ -95,6 +98,8 @@
   var testNow = 0;
   var routeOverride = false;
   var routeInfo = { route:'SPEAKER', a2dp:false, wired:false, ble:false, sco:false, bt:false };
+  /* v322 🔬 BT/오디오 진단 칩 상태 — 마지막 cueDiag · stereoDiag · silencePause→안내 지연 ms */
+  var diagSt = { cue:null, stereo:null, cueCalls:0, pauseAt:0, pauseJs:-1, lastText:'', flashAt:0 };
 
   /* 광고 0개 확정 — 보상형 광고 트리거 비활성 */
   try{ if(typeof window !== 'undefined') window.JB318_ADS_ENABLED = false; }catch(eAd){}
@@ -283,12 +288,14 @@
 
   /* ---------- 소리: 띵 · 안내 ---------- */
   function playSideCue(kind, side){
+    diagSt.cueCalls++;
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
     if(A && typeof A.playTurnCueSide === 'function'){ try{ return !!A.playTurnCueSide(String(kind), String(side)); }catch(e){} }
     if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
     return false;
   }
   function playBothCue(kind){
+    diagSt.cueCalls++;
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
     if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
     return false;
@@ -409,7 +416,10 @@
     paused = true;
     lastActivityAt = nowMs();
     stopListeningNow(s);
+    /* v322 🔬 silencePause 수신 → 대기 안내 호출까지의 JS 지연 ms */
+    if(diagSt.pauseAt > 0){ diagSt.pauseJs = Math.max(0, nowMs() - diagSt.pauseAt); diagSt.pauseAt = 0; }
     paintButtons(s);
+    paintDiag();
     /* 모드별 대기 안내 */
     if(s.earOn){
       /* 핸즈프리 — 차례 구분 없음: 양쪽 귀 공용 신호음 1회 + 공용 안내 */
@@ -555,7 +565,9 @@
         /* v320 📐 '방금 한 말' 첫 줄이 하단 ∨ 탭·바에 가리지 않게 작은 여백과 스크롤 여유 확보 */
         '#recentWrap{padding-top:8px;padding-bottom:10px;scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         'html{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
-        'body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}';
+        'body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
+        /* v322 🔬 자동모드 활성 시 화면 아래 1줄 진단 칩 — 탭하면 클립보드 복사 */
+        '#v322Diag{position:fixed;left:6px;right:6px;bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 4px);z-index:99999;display:none;padding:3px 8px;border-radius:8px;background:rgba(17,24,39,.86);color:#f9fafb;font:9.5px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;-webkit-user-select:text;user-select:text;box-shadow:0 1px 6px rgba(0,0,0,.35)}';
       (document.head || document.body).appendChild(stEl);
     }catch(e){}
   }
@@ -698,6 +710,111 @@
     try{ if(typeof window !== 'undefined' && window.JB_TUTOR_ENABLED !== true){ var tc = el('v265CallCell'); if(tc && tc.style) tc.style.display = 'none'; var tb = el('v265CallBtn'); if(tb && tb.style) tb.style.display = 'none'; } }catch(eTu){}
     paintButtons(st());
     paintBadges(true);
+    paintDiag();
+  }
+
+  /* ---------- v322 🔬 BT/오디오 진단 칩 (자동모드 활성 시 1줄 · 탭하면 복사) ---------- */
+  function diagNative(){
+    try{
+      var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(A && typeof A.getAudioDiag === 'function'){
+        var raw = A.getAudioDiag();
+        if(raw){
+          var o = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+          if(o && typeof o === 'object') return o;
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function diagF(v){ return (v == null || v === '') ? '-' : String(v); }
+  function diagBuildText(){
+    var nd = diagNative() || {};
+    var r = routeInfo || {};
+    var route = nd.route || r.route || 'SPEAKER';
+    var a2 = (nd.a2dp != null) ? !!nd.a2dp : !!r.a2dp;
+    var wd = (nd.wired != null) ? !!nd.wired : !!r.wired;
+    var bl = (nd.ble != null) ? !!nd.ble : !!r.ble;
+    var sc = (nd.sco != null) ? !!nd.sco : !!r.sco;
+    var cue = (nd.cue && typeof nd.cue === 'object' && nd.cue.ok != null) ? nd.cue : (diagSt.cue || {});
+    var cueN = (cue.n != null) ? cue.n : ((nd.cueCount != null) ? nd.cueCount : diagSt.cueCalls);
+    var cueTxt = 'cue#' + cueN + (cue.ok == null ? ' -' : (' ok' + (cue.ok ? 1 : 0)));
+    if(cue.side) cueTxt += ' ' + cue.side;
+    if(cue.stage) cueTxt += ' stage=' + cue.stage;
+    if(cue.state != null) cueTxt += ' state=' + cue.state;
+    if(cue.wr != null) cueTxt += ' wr=' + cue.wr;
+    if(cue.err) cueTxt += ' err=' + String(cue.err).slice(0, 24);
+    var stg = (nd.stereo && typeof nd.stereo === 'object' && nd.stereo.ok != null) ? nd.stereo : (diagSt.stereo || {});
+    var stTxt = (stg.ok == null) ? 'stereo -'
+      : ('stereo ok' + (stg.ok ? 1 : 0) + ' m=' + diagF(stg.mode) + ' g=' + diagF(stg.gain) + ' lv=' + diagF(stg.lv) + ' rv=' + diagF(stg.rv)
+         + ' ms=' + diagF(stg.ms) + ' synth=' + diagF(stg.synthMs) + ' clear=' + diagF(stg.clearMs));
+    var pauseMs = -1;
+    if(nd.pauseMs != null && Number(nd.pauseMs) >= 0) pauseMs = Number(nd.pauseMs);
+    else if(diagSt.pauseJs >= 0) pauseMs = diagSt.pauseJs;
+    var comm = (nd.commDev != null) ? nd.commDev : '-';
+    var mode = (nd.mode != null) ? nd.mode : '-';
+    var scoOn = (nd.scoOn != null) ? nd.scoOn : r.sco;
+    return 'v322 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+      + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
+      + ' | ' + cueTxt
+      + ' | ' + stTxt
+      + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-');
+  }
+  function diagCopyText(){
+    var txt = '';
+    try{ txt = diagBuildText(); }catch(e){ txt = diagSt.lastText || ''; }
+    diagSt.lastText = txt;
+    var ok = false;
+    try{ if(typeof window !== 'undefined' && typeof window.copyToClipboard === 'function') ok = !!window.copyToClipboard(txt); }catch(e0){}
+    if(!ok){
+      try{ var A = (typeof window !== 'undefined') ? window.AndroidNative : null; if(A && typeof A.copyText === 'function' && A.copyText(txt)) ok = true; }catch(e1){}
+    }
+    if(!ok){
+      try{ if(typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){ navigator.clipboard.writeText(txt); ok = true; } }catch(e2){}
+    }
+    if(!ok){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        try{ ta.select(); }catch(e3){}
+        try{ ok = !!(document.execCommand && document.execCommand('copy')); }catch(e4){ ok = false; }
+        try{ document.body.removeChild(ta); }catch(e5){}
+      }catch(e6){}
+    }
+    var chip = el('v322Diag');
+    if(chip && ok){
+      try{
+        chip.textContent = t('diagCopied') + ' · ' + txt;
+        diagSt.flashAt = nowMs();
+        setTimeout(function(){ paintDiag(true); }, 1200);
+      }catch(e7){}
+    }
+    return ok;
+  }
+  function paintDiag(force){
+    try{
+      var s = st();
+      var chip = el('v322Diag');
+      if(!chip){
+        if(typeof document === 'undefined' || !document || !document.body || !document.body.appendChild) return false;
+        chip = document.createElement('div');
+        chip.id = 'v322Diag';
+        try{ chip.setAttribute('role', 'button'); chip.setAttribute('aria-label', t('diagAria')); }catch(e0){}
+        try{ chip.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e1){} diagCopyText(); }); }catch(e2){}
+        document.body.appendChild(chip);
+      }
+      var show = !!s.dialogOn;
+      try{ chip.style.display = show ? 'block' : 'none'; }catch(e3){}
+      if(!show) return false;
+      if(!force && diagSt.flashAt > 0 && (nowMs() - diagSt.flashAt) < 1200) return true;
+      diagSt.flashAt = 0;
+      var txt = diagBuildText();
+      diagSt.lastText = txt;
+      if(chip.textContent !== txt) chip.textContent = txt;
+      return true;
+    }catch(e){ return false; }
   }
 
   /* ---------- 등급 게이트 클릭 가로채기 (window capture — 모듈 documentary capture 보다 먼저) ---------- */
@@ -818,6 +935,7 @@
       syncMediaSession(s);
       queryRoute();
       paintButtons(s);
+      paintDiag();
       var nowSig = (badgeEligible() ? 'on' : 'off');
       if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
       else if(lastPaintedSig.indexOf('on') === 0 && nowSig === 'off') paintBadges(true);
@@ -842,8 +960,11 @@
           }catch(eET){}
         });
         window.__jbOn('silencePause', function(){
+          diagSt.pauseAt = nowMs();
           if(activeMode() && !paused) enterPause(false, 'native');
         });
+        window.__jbOn('cueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.cue = d; }catch(eCD){} } });
+        window.__jbOn('stereoDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.stereo = d; }catch(eSD){} } });
         window.__jbOn('audioRoute', function(d){
           if(d && d.route){
             setRoute(d.route, d);
@@ -863,7 +984,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 321,
+    version: 322,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
@@ -897,6 +1018,9 @@
     paintPocket: paintPocketToggle,
     pocketOn: pocketOnNow,
     guideText: function(lg){ return guideTextFor(lg); },
+    diagText: function(){ return diagBuildText(); },
+    diagCopy: diagCopyText,
+    paintDiag: paintDiag,
     onFlip: jb318OnFlip,
     speakPan: jb318SpeakPan,
     tierCheck: jb318TierCheck,

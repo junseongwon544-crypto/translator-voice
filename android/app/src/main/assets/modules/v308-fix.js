@@ -93,12 +93,25 @@
       }
     }
   })();
+  /* v322 ✍️ 영어 단독 "Sure." — 구글 번역의 어색한 직역 「확신하는.」 대신 「네, 물론이죠.」 */
+  function v322SureEnKo(q){
+    var s = String(q == null ? '' : q).replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim().toLowerCase();
+    if(!s) return '';
+    s = s.replace(/[\s.!?~…]+$/g, '');
+    return s === 'sure' ? '네, 물론이죠.' : '';
+  }
   function v308PhraseLookup(q, from, to){
     try{
-      var src = String(from == null ? '' : from).toLowerCase().slice(0, 2);
-      if(src !== 'ko') return '';
+      var srcRaw = String(from == null ? '' : from).toLowerCase();
+      var src = srcRaw.slice(0, 2);
       var tgt = String(to == null ? '' : to).toLowerCase().replace('_', '-');
       if(tgt === 'zh-tw' || tgt === 'zh-cn') tgt = 'zh';
+      /* v322: 영어 → 한국어 단독 "Sure." 교정 */
+      if((src === 'en' || srcRaw === 'auto') && (tgt === 'ko' || tgt.indexOf('ko-') === 0)){
+        var v322sure = v322SureEnKo(q);
+        if(v322sure) return v322sure;
+      }
+      if(src !== 'ko') return '';
       var k = v308Key(q);
       if(!k) return '';
       var row = V308_MAP[k];
@@ -128,5 +141,5 @@
     }catch(e5){ return false; }
   }
   v308PatchParcel();
-  try{ window.v308 = { detect:v308Detect, phraseLookup:v308PhraseLookup, patchParcel:v308PatchParcel, safeCount:Object.keys(V308_MAP).length }; }catch(e6){}
+  try{ window.v308 = { detect:v308Detect, phraseLookup:v308PhraseLookup, patchParcel:v308PatchParcel, sureEnKo:v322SureEnKo, safeCount:Object.keys(V308_MAP).length }; }catch(e6){}
 })();
