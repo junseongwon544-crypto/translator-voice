@@ -271,7 +271,7 @@ class MainActivity : Activity() {
     //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
     @Volatile private var earTuneGain = 1.8
     @Volatile private var earTuneGateOn = true
-    @Volatile private var earTuneFloorDb = -48.0
+    @Volatile private var earTuneFloorDb = -42.0
     @Volatile private var earTuneEndpointMs = 1300
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false

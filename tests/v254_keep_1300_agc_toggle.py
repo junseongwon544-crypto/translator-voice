@@ -222,9 +222,9 @@ check('DeepgramSpeech v256 SCO 고정 상수 — SCO_FIXED_GAIN 1.0f · SCO_FIXE
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG_KT
       and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG_KT
       and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG_KT)
-check('MainActivity — scoAgcOff 필드·setScoAgcOff JsBridge·ds.setScoAgcOff 없음 (v254 토글 제거) · 폰 마이크 기본값 earTuneGain 1.8 · earTuneFloorDb -48.0 · earTuneEndpointMs 1300 그대로',
+check('MainActivity — scoAgcOff 필드·setScoAgcOff JsBridge·ds.setScoAgcOff 없음 (v254 토글 제거) · 폰 마이크 기본값 earTuneGain 1.8 · earTuneFloorDb -42.0 · earTuneEndpointMs 1300 그대로',
       'scoAgcOff' not in MAIN_KT and 'setScoAgcOff' not in MAIN_KT
-      and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneFloorDb = -48.0' in MAIN_KT
+      and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneFloorDb = -42.0' in MAIN_KT
       and 'private var earTuneEndpointMs = 1300' in MAIN_KT)
 check('index.html — Native.setScoAgcOff 래퍼 · V254_LS_SCO_AGC_OFF · v254ScoAgc* 함수 없음 (v254 토글 제거)',
       'Native.setScoAgcOff' not in html and 'V254_LS_SCO_AGC_OFF' not in html and 'v254ScoAgc' not in html and 'jb254_sco_agc_off_v1' not in html)

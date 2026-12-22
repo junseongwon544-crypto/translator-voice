@@ -205,6 +205,9 @@ check('워밍업 중에는 수동 포함 프리롤에만 모은다 — !warmedUp
       and 'for (st in streams) sendAudio(s, st, bytes)' not in warm_blk
       and 'gateOpen = speechFound || loudNow || elapsedMs <= gateHoldUntilMs || elapsedMs <= connectHoldUntilMs' in RS
       and 'connectHoldUntilMs = elapsedMs + CONNECT_FULL_PCM_MS' in RS)
+check('MainActivity earTuneFloorDb -42.0 원복 (v309 문턱 완화 -48.0 원복 · 이어폰 폰 마이크 기본 문턱)',
+      '@Volatile private var earTuneFloorDb = -42.0' in KT
+      and '@Volatile private var earTuneFloorDb = -48.0' not in KT)
 check('헤더 주석 v315 원복 명시 · 기존 v284 Lazy Connect 설명 유지',
       'v315: 🔁 v309 문턱 완화 원복' in DG_KT
       and 'v284: ⚡ 무음 대기 과금 차단 (Lazy WebSocket Connect)' in DG_KT

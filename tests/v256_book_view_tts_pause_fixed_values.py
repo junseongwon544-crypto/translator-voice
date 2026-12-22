@@ -249,10 +249,10 @@ check('endpointing 클램프 — earEndpointCfg.coerceIn(EAR_ENDPOINT_MIN_MS.toL
 check('SCO 자동 증폭(AGC) 영구 끔 — scoAgcOffOn · setScoAgcOff · scoAgcGain · goalDb · SCO_AGC_TARGET_DB · SCO_AGC_NOISE_CAP_DB · SCO_AGC_MAX_GAIN 없음 · scoHeardNow 계산은 유지',
       all(x not in DG_KT for x in ['scoAgcOffOn', 'fun setScoAgcOff(', 'scoAgcGain', 'goalDb', 'SCO_AGC_TARGET_DB', 'SCO_AGC_NOISE_CAP_DB', 'SCO_AGC_MAX_GAIN'])
       and 'scoHeardNow = (dbIn > SCO_HEARD_DB && (dbIn - scoNoiseDb) >= SCO_AGC_SPEECH_MARGIN_DB)' in rs)
-check('MainActivity — scoAgcOff/setScoAgcOff 없음 · 폰 마이크 기본값 earTuneGain 1.8 · earTuneGateOn true · earTuneFloorDb -48.0 · earTuneEndpointMs 1300 그대로 · setEarphoneTune 브리지 유지',
+check('MainActivity — scoAgcOff/setScoAgcOff 없음 · 폰 마이크 기본값 earTuneGain 1.8 · earTuneGateOn true · earTuneFloorDb -42.0 · earTuneEndpointMs 1300 그대로 · setEarphoneTune 브리지 유지',
       'scoAgcOff' not in MAIN_KT and 'setScoAgcOff' not in MAIN_KT
       and 'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneGateOn = true' in MAIN_KT
-      and 'private var earTuneFloorDb = -48.0' in MAIN_KT and 'private var earTuneEndpointMs = 1300' in MAIN_KT
+      and 'private var earTuneFloorDb = -42.0' in MAIN_KT and 'private var earTuneEndpointMs = 1300' in MAIN_KT
       and 'fun setEarphoneTune(gain: Double' in MAIN_KT)
 check('index.html — V256_FIXED_TUNE {1.0, true, -26, 700} · v256FixedTune() · v256PaintMicMode/#v256MicPhone/#v256MicPocket · 📱 폰 마이크 / 👖 주머니 모드 카드 두 장 (맨 위 #v228EarSupportNote 아래)',
       'var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };' in html

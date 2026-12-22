@@ -285,9 +285,9 @@ tune_block = cut('fun setEarphoneTune(gain: Double', 'fun isEarphoneMode()', MAI
 check('setEarphoneTune — gain 1.0~3.5 · floorDb -56~-26 · endpointMs 700~2000 로 잘라 저장 + deepgramSpeech.setEarphoneTune 전달',
       'gain.coerceIn(1.0, 3.5)' in tune_block and 'floorDb.coerceIn(-56.0, -26.0)' in tune_block
       and 'endpointMs.coerceIn(700, 2000)' in tune_block and 'deepgramSpeech?.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)' in tune_block)
-check('기본 튜닝 필드 — earTuneGain 1.8 · earTuneGateOn true · earTuneFloorDb -48.0 · earTuneEndpointMs 1300',
+check('기본 튜닝 필드 — earTuneGain 1.8 · earTuneGateOn true · earTuneFloorDb -42.0 · earTuneEndpointMs 1300',
       'private var earTuneGain = 1.8' in MAIN_KT and 'private var earTuneGateOn = true' in MAIN_KT
-      and 'private var earTuneFloorDb = -48.0' in MAIN_KT and 'private var earTuneEndpointMs = 1300' in MAIN_KT)
+      and 'private var earTuneFloorDb = -42.0' in MAIN_KT and 'private var earTuneEndpointMs = 1300' in MAIN_KT)
 setear = cut('fun setEarphoneMode(on: Boolean, optsJson: String)', 'fun setEarphoneLangs(', MAIN_KT)
 check('setEarphoneMode — ds.setEarphoneTune 적용 · 켜면 startEarphoneCallWatch() · 끄면 stopEarphoneCallWatch() · 일시정지 초기화',
       'ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs)' in setear
