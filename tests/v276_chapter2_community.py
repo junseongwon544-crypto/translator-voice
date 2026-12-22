@@ -71,15 +71,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 331 · versionName 1.0.131',
-      vc is not None and int(vc.group(1)) == 331 and vn is not None and vn.group(1) == '1.0.131')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.131 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.131</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.131<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.131'[^}]*es:'June bee Version 1\.0\.131'\}", html) is not None
-      and html.count('1.0.131') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.131')))
-check('버전 폴백 1.0.131 · V265_VERSION 1.0.131 / versionCode 331',
-      "ver = '1.0.' + '131'" in html and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html)
+check('gradle versionCode 332 · versionName 1.0.132',
+      vc is not None and int(vc.group(1)) == 332 and vn is not None and vn.group(1) == '1.0.132')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.132 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.132</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.132<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.132'[^}]*es:'June bee Version 1\.0\.132'\}", html) is not None
+      and html.count('1.0.132') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.132')))
+check('버전 폴백 1.0.132 · V265_VERSION 1.0.132 / versionCode 332',
+      "ver = '1.0.' + '132'" in html and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -90,8 +90,8 @@ check('v278 공지가 각 언어 맨 위 (그 아래 v277·v276·v275·v274·v27
       and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 업데이트') < html.find('✨ June bee v275 ')
       < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 " % lg) in html
-               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" in html))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 " % lg) in html
+               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" in html))
               for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -311,11 +311,11 @@ out.ah_len = v276Ah().length === 8;
 resetHidden();
 out.can_open = v276CanOpenFromAssistant() === true;
 var blk1, blk2, blk3, blk4;
-__get('v265First').hidden = false; blk1 = v276CanOpenFromAssistant(); __get('v265First').hidden = true;
+__get('v265First').hidden = false; blk1 = v276CanOpenFromAssistant(); out.noticeHid = __get('v265First').hidden === true; __get('v265First').hidden = true;
 __get('v274BgCtxMenu').className = 'v274open'; __get('v274BgCtxMenu').hidden = false; blk2 = v276CanOpenFromAssistant(); __get('v274BgCtxMenu').className = ''; __get('v274BgCtxMenu').hidden = true;
 __topLayer = { id:'airportModal' }; blk3 = v276CanOpenFromAssistant(); __topLayer = { id:'aiModal' };
 __get('aiSettingsBox').hidden = false; blk4 = v276CanOpenFromAssistant(); __get('aiSettingsBox').hidden = true;
-out.blocked = (blk1 === false && blk2 === false && blk3 === false && blk4 === false);
+out.blocked = (blk1 === true && out.noticeHid === true && blk2 === false && blk3 === false && blk4 === false);
 out.open = v276OpenCommunity('left') === true;
 out.cm_shown = __get('v276CommModal').hidden === false && __get('v276CommModal').classList.contains('v276slidein');
 out.tab_on = __get('v276AiTabComm').classList.contains('on') && __get('v276AiTabComm').getAttribute('aria-selected') === 'true'
@@ -509,7 +509,7 @@ check('quickjs: 자동 기기 ID(16 hex · jb276_comm_uid_v1 재사용) · 자�
       q.get('uid_same') is True and q.get('uid_stored') is True and q.get('nick_auto') is True
       and q.get('nick_change') is True and q.get('nick_short') is True and q.get('nick_bad') is True and q.get('ah_len') is True,
       str({k: q.get(k) for k in ['uid_same', 'nick_auto', 'nick_change', 'nick_short', 'nick_bad']}))
-check('quickjs: 여행 비서 → 챕터 2 열기 — 첫 안내·배경 메뉴·다른 창·비서 하위 화면이면 차단 · 열면 .v276slidein · 탭 🌏 커뮤니티 on',
+check('quickjs: 여행 비서 → 챕터 2 열기 — v332 첫 안내(#v265First)는 숨기고 허용 · 배경 메뉴·다른 창·비서 하위 화면이면 차단 · 열면 .v276slidein · 탭 🌏 커뮤니티 on',
       q.get('can_open') is True and q.get('blocked') is True and q.get('open') is True
       and q.get('cm_shown') is True and q.get('tab_on') is True and q.get('hub_visible') is True,
       str({k: q.get(k) for k in ['can_open', 'blocked', 'open', 'cm_shown', 'tab_on']}))

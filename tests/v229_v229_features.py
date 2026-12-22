@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.131 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.132 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -108,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 331', vc is not None and int(vc.group(1)) == 331, vc.group(1) if vc else '')
-check('gradle versionName 1.0.131', vn is not None and vn.group(1) == '1.0.131', vn.group(1) if vn else '')
-check('푸터 1.0.131', '<div class="footver">June bee Version 1.0.131</div>' in html)
-check('여행비서 버전 표기 1.0.131', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.131<', html) is not None)
-check('appVersion 7개 국어 = 1.0.131 · 1.0.131 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.131'[^}]*es:'June bee Version 1\.0\.131'\}", html) is not None
-      and html.count('1.0.131') == 9, str(html.count('1.0.131')))
+check('gradle versionCode 332', vc is not None and int(vc.group(1)) == 332, vc.group(1) if vc else '')
+check('gradle versionName 1.0.132', vn is not None and vn.group(1) == '1.0.132', vn.group(1) if vn else '')
+check('푸터 1.0.132', '<div class="footver">June bee Version 1.0.132</div>' in html)
+check('여행비서 버전 표기 1.0.132', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.132<', html) is not None)
+check('appVersion 7개 국어 = 1.0.132 · 1.0.132 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.132'[^}]*es:'June bee Version 1\.0\.132'\}", html) is not None
+      and html.count('1.0.132') == 9, str(html.count('1.0.132')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -169,7 +169,7 @@ print('\n[③ 🛵 현지 배달 앱 데이터 · 📦 현지 택배 데이터 �
 DLV = cut('  var V229_DELIVERY = {', '  var v229DelCc = ', html)
 need_dlv = {
     'TH': ['com.grabtaxi.passenger', 'com.global.foodpanda.android'],
-    'JP': ['com.ubercab.eats', 'com.wolt.android'],
+    'JP': ['com.ubercab.eats'],
     'VN': ['com.grabtaxi.passenger', 'com.deliverynow', 'xyz.be.customer'],
     'TW': ['com.global.foodpanda.android', 'com.ubercab.eats'],
     'KR': ['com.sampleapp', 'com.coupang.mobile.eats', 'com.fineapp.yogiyo'],
@@ -429,8 +429,8 @@ var __out = {};
 window.jb215.toolOpen('delivery');
 var h = __els['v215ToolScroll'].innerHTML;
 __out.dlvTitle = __els['v215ToolTitle'].textContent;
-__out.dlvJp = h.indexOf('Uber Eats') >= 0 && h.indexOf('Wolt') >= 0 && h.indexOf('Demae-can') < 0 && h.indexOf('123 Sukhumvit Rd') >= 0
-  && h.indexOf('com.ubercab.eats') >= 0 && h.indexOf('data-v215-act="app"') >= 0 && h.indexOf('com.wolt.android') >= 0;
+__out.dlvJp = h.indexOf('Uber Eats') >= 0 && h.indexOf('Wolt') < 0 && h.indexOf('Demae-can') < 0 && h.indexOf('123 Sukhumvit Rd') >= 0
+  && h.indexOf('com.ubercab.eats') >= 0 && h.indexOf('data-v215-act="app"') >= 0 && h.indexOf('com.wolt.android') < 0;
 __out.dlvStore = h.indexOf('https://play.google.com/store/apps/details?id=com.ubercab.eats') >= 0;
 __out.dlvCopyBtns = h.split('data-v215-act="copy"').length - 1;
 __out.dlvCopyVal = h.indexOf('data-v215-val="123 Sukhumvit Rd"') >= 0;
@@ -526,7 +526,7 @@ except Exception as e:
     o2 = {}
 o.update(o2)
 
-check('quickjs: 🛵 배달 앱 — GPS(JP) 기본 → Uber Eats·Wolt(v329 Demae-can 제거) · 패키지명·Play 스토어 URL · 앱 열기 · 주소 복사 버튼 2개', o.get('dlvJp') is True and o.get('dlvStore') is True and o.get('dlvCopyBtns') == 2 and o.get('dlvCopyVal') is True and o.get('dlvTitle') == '🛵 현지 배달 앱', '%s/%s' % (o.get('dlvCopyBtns'), o.get('dlvTitle')))
+check('quickjs: 🛵 배달 앱 — GPS(JP) 기본 → Uber Eats 1개 (v332 Wolt 일본 서비스 종료 제거 · Demae-can 제거) · 패키지명·Play 스토어 URL · 앱 열기 · 주소 복사 버튼 1개', o.get('dlvJp') is True and o.get('dlvStore') is True and o.get('dlvCopyBtns') == 1 and o.get('dlvCopyVal') is True and o.get('dlvTitle') == '🛵 현지 배달 앱', '%s/%s' % (o.get('dlvCopyBtns'), o.get('dlvTitle')))
 check('quickjs: 🛵 나라 칩 14개 · TH 선택 → GrabFood·foodpanda(v329 LINE MAN 제거)', o.get('dlvChips') == 14 and o.get('dlvTh') is True, str(o.get('dlvChips')))
 check('quickjs: 📦 택배 앱 — GPS(JP) 기본 → 여행자용 Airporter·Bounce·LuggAgent·Yamato Hands-Free 웹(앱/Play 버튼 없음) · KR 선택 → CJ대한통운·우체국·한진·카카오T 퀵', o.get('parJp') is True and o.get('parPkg') is True and o.get('parKr') is True)
 check('quickjs: 🛋️ 공항 라운지 — 무료 카드 꿀팁 · 출발 2~3일 전 체크 · 앱 3종(더 라운지·Priority Pass·클룩) · LoungeKey/DragonPass', o.get('lounge') is True)

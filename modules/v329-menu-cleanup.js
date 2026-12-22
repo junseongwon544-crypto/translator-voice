@@ -71,6 +71,9 @@
         /* 행(네이버 카페형) — 왼쪽 제목 2줄 → 작성자·날짜·도시 → ♡·💬 / 오른쪽 정사각 둥근 썸네일 */
         '.v329board .v276feed{display:block !important}' +
         '.v329board article.v276post.v307row{display:grid !important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl thumb" "meta thumb" "act thumb";column-gap:10px;row-gap:3px;align-items:start;padding:12px 2px !important;margin:0 !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}' +
+        /* v332 🔴 v329 회귀 수정 — v312 검색·내 글 필터가 인라인 style="display: none" 로 숨긴 글을 grid !important 가 덮어쓰지 않게 */
+        '.v329board article.v276post.v307row[style*="display: none"]{display:none !important}' +
+        '.v329board article.v276post.v307row[hidden]{display:none !important}' +
         '.v329board article.v276post.v307row .v276postTtl{grid-area:ttl;margin:0 !important;font-size:14.5px !important;font-weight:900 !important;line-height:1.36 !important;color:var(--ink) !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}' +
         '.v329board article.v276post.v307row .v276postTop{display:none !important}' +
         '.v329board article.v276post.v307row .v307rowMeta{grid-area:meta;display:flex !important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 !important;font-size:11px !important;font-weight:800 !important;color:var(--sub) !important;line-height:1.35}' +
@@ -128,7 +131,7 @@
   var BOARDS = [['v276SharePanel', 'diary', 'v276DiaryList'], ['v276BoardPanel', 'board', 'v276BoardList'], ['v276QaPanel', 'qa', 'v276QaList']];
   function openComposer(kind){
     try{
-      var wb = el('v307WriteBtn-' + kind);
+      var wb = el('v307WriteBtn-' + (kind === 'diary' ? 'share' : kind));   /* v332: 일기 칸 버튼 id 는 v307WriteBtn-share */
       if(wb){ if(!(wb.classList && wb.classList.contains('on'))){ try{ wb.click(); }catch(e0){} } }
       var pid = kind === 'diary' ? 'v276SharePanel' : (kind === 'qa' ? 'v276QaPanel' : 'v276BoardPanel');
       var p = el(pid); if(p && p.scrollIntoView) try{ p.scrollIntoView({ block:'start' }); }catch(e1){}
@@ -183,7 +186,7 @@
       var panel = el(panelId); if(!panel) return;
       if(!panel.classList.contains('v329board')) panel.classList.add('v329board');
       var ph = qs('.v276ph', panel);
-      var wb = el('v307WriteBtn-' + kind);
+      var wb = el('v307WriteBtn-' + (kind === 'diary' ? 'share' : kind));   /* v332: 일기 칸 버튼 id 는 v307WriteBtn-share — [📝 내 글][✏️ 글쓰기] 순서 통일 */
       var myBtn = ph ? qs('.v328MyBtn', ph) : null;
       if(myBtn){
         var mt = T('myPostsShort');
@@ -271,6 +274,8 @@
         var mt2 = T('myPostsShort'), wt2 = T('writeFab');
         if(mb && mb.textContent !== mt2) mb.textContent = mt2;
         if(wb2 && wb2.textContent !== wt2 && false){ wb2.textContent = wt2; }
+        /* v332: [📝 내 글][✏️ 글쓰기] 순서로 통일 */
+        if(mb && wb2 && mb.nextElementSibling !== wb2){ try{ bar.insertBefore(wb2, mb.nextSibling); }catch(eOrd){} }
       }
       /* 내 글 토글(v328MeetMine) 은 v328 자체 토글이라 그대로 둔다 */
       var row = qs('.v306row', m);

@@ -213,10 +213,14 @@ class EarphoneForegroundService : Service() {
                 override fun onSkipToNext() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_NEXT) }
                 override fun onSkipToPrevious() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
                 override fun onStop() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+                /* v332 👆 이어폰 양쪽 터치 보강 — 되감기·빨리감기(양쪽 터치·길게)도 한 번 터치로 받는다 */
+                override fun onRewind() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_REWIND) }
+                override fun onFastForward() { MainActivity.dispatchEarphoneOneTouch(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) }
             }, Handler(Looper.getMainLooper()))
             val actions = PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or
                 PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
-                PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP
+                PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP or
+                PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD
             val state = PlaybackState.Builder()
                 .setActions(actions)
                 .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
@@ -256,7 +260,9 @@ class EarphoneForegroundService : Service() {
     private fun isOneTouchKey(code: Int): Boolean {
         return code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY ||
             code == KeyEvent.KEYCODE_MEDIA_PAUSE || code == KeyEvent.KEYCODE_HEADSETHOOK ||
-            code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            code == KeyEvent.KEYCODE_MEDIA_NEXT || code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
+            /* v332 👆 되감기(89)·빨리감기(90) — 이어폰 양쪽 터치·길게 누르기 신호 */
+            code == KeyEvent.KEYCODE_MEDIA_REWIND || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD
     }
 
     override fun onDestroy() {

@@ -357,11 +357,12 @@ class MainActivity : Activity() {
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · v326: 테스트 튜닝 패널(modules/v326-tune-panel.js) 복원 — 자동 대화(폰 마이크)·이어폰(폰 마이크) 공통
     //    · v330: 옛 v256 기본값 복원 — 증폭 1.8x · 문턱 -42dB · 게이트 ON · 1,300ms (v326 의 1.0x · -56dB 에서 되돌림)
+    //    · v332: 조기 확정 완화 — 증폭 3.2x · 문턱 -46dB · 게이트 ON · 1,000ms (준 님 08:00 확정)
     //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
-    @Volatile private var earTuneGain = 1.8
+    @Volatile private var earTuneGain = 3.2
     @Volatile private var earTuneGateOn = true
-    @Volatile private var earTuneFloorDb = -42.0
-    @Volatile private var earTuneEndpointMs = 1300
+    @Volatile private var earTuneFloorDb = -46.0
+    @Volatile private var earTuneEndpointMs = 1000
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false
     // v243 📵 이어폰 마이크만 사용 (기본 OFF) — SCO 가 3초 무음이어도 폰 본체 마이크로 넘어가지 않는다 (주머니 모드에서 폰 마이크 입력 차단)
@@ -584,7 +585,7 @@ class MainActivity : Activity() {
         /* v325 🎵 모노 대기 음악 — 최대의 8~10% 로 작게 · 안내 멘트 동안은 살짝 낮춘다 (3.5%) */
         const val PAUSE_MUSIC_VOL = 0.09f
         const val PAUSE_MUSIC_DUCK = 0.035f
-        const val PAUSE_GUIDE_LEAD_MS = 1200L
+        const val PAUSE_GUIDE_LEAD_MS = 0L   // v332: 1.2초 텀 제거 — 마이크가 닫힌 직후 바로 대기 안내 멘트
         const val PAUSE_CLIP_GAIN = 1.0f
         const val SPEAK_CUE_GAIN = 1.0f
         /** v326 🛡️ 자동 모드(noSco1)에서 통화 라우팅이 다시 켜졌는지 확인하는 간격 — 모노↔스테레오 왔다갔다 방지 */
@@ -616,6 +617,8 @@ class MainActivity : Activity() {
         const val AUTO_EAR_TTS_MIC_GAP_MS = 1000L
         /** v232: 🎧 이어폰 모드는 폰 스피커 울림이 없으므로 TTS 뒤 마이크 대기를 250ms 로 짧게 (문장 간 15초 지연 수정) */
         const val EARPHONE_TTS_MIC_GAP_MS = 250L
+        /** v332 🔇 TTS 재생 직후 최소 에코 꼬리 가드(ms) — 이 동안 PCM 을 Deepgram 으로 보내지 않는다 (핸즈프리 자체 에코 차단) */
+        const val EARPHONE_TTS_ECHO_TAIL_MS = 350L
         /** v233 🌐 인앱 브라우저 자동 번역 — WebView 안에서 도는 스크립트 (onPageFinished 마다 evaluateJavascript 로 주입).
          *  · TreeWalker 로 화면의 텍스트 노드를 모아 8개씩 JbTrBridge.translateBatch(JSON, tl) 로 번역 → nodeValue 치환
          *  · 원문은 노드의 __jbTrSrc · 부모의 data-jb-orig 에 기억해 두고, OFF 로 바꾸면 그대로 되돌린다
@@ -3205,10 +3208,14 @@ class MainActivity : Activity() {
                 override fun onSkipToNext() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
                 override fun onSkipToPrevious() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
                 override fun onStop() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+                /* v332 👆 이어폰 양쪽 터치 보강 — 되감기·빨리감기(양쪽 터치·길게)도 한 번 터치로 받는다 */
+                override fun onRewind() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_REWIND) }
+                override fun onFastForward() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) }
             }, Handler(Looper.getMainLooper()))
             val actions = android.media.session.PlaybackState.ACTION_PLAY_PAUSE or android.media.session.PlaybackState.ACTION_PLAY or
                 android.media.session.PlaybackState.ACTION_PAUSE or android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT or
-                android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS or android.media.session.PlaybackState.ACTION_STOP
+                android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS or android.media.session.PlaybackState.ACTION_STOP or
+                android.media.session.PlaybackState.ACTION_REWIND or android.media.session.PlaybackState.ACTION_FAST_FORWARD
             val state = android.media.session.PlaybackState.Builder()
                 .setActions(actions)
                 .setState(android.media.session.PlaybackState.STATE_PLAYING, android.media.session.PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
@@ -3244,7 +3251,9 @@ class MainActivity : Activity() {
     private fun isEarOneTouchKey(code: Int): Boolean {
         return code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY ||
             code == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE || code == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
-            code == android.view.KeyEvent.KEYCODE_MEDIA_NEXT || code == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            code == android.view.KeyEvent.KEYCODE_MEDIA_NEXT || code == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
+            /* v332 👆 되감기(89)·빨리감기(90) — 이어폰 양쪽 터치·길게 누르기 신호 */
+            code == android.view.KeyEvent.KEYCODE_MEDIA_REWIND || code == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD
     }
 
     /** 페이지에 지금 블루투스 상태를 알려 준다 → window.__onBtState(true/false) */
@@ -4910,6 +4919,8 @@ class MainActivity : Activity() {
             val stopAt = speakStopSeq.get()
             // v177: 줄을 서는 순간부터 '읽는 중'이다 — 그사이 마이크를 열려는 요청은 미룬다
             ttsBusy = true
+            // v332 🔇 읽는 동안·직후 꼬리 구간에는 PCM 을 Deepgram 으로 보내지 않는다
+            try { deepgramSpeech?.setTtsSuppress(true) } catch (e: Exception) { }
             // v180: 이 문장을 '에코 후보'로 기록해 둔다 — 읽기가 끝난 뒤 6초(v198) 안에 같은 말이
             //   마이크로 되돌아오면 번역하지 않고 버린다 ("집에 가고 싶어요" 무한 재번역 차단)
             ttsEchoText = ttsEchoNorm(text)
@@ -4933,6 +4944,7 @@ class MainActivity : Activity() {
             ttsBusy = false
             ttsEndedAt = SystemClock.uptimeMillis()
             ttsEchoAt = ttsEndedAt          // v180: 손으로 끊어도 그 문장은 잠깐 에코 후보로 남는다
+            try { deepgramSpeech?.setTtsSuppress(false, EARPHONE_TTS_ECHO_TAIL_MS) } catch (e: Exception) { }   // v332 꼬리 가드
             ui.post {
                 try {
                     tts?.stop()
@@ -5324,6 +5336,7 @@ class MainActivity : Activity() {
             val id = "st" + uttSeq.incrementAndGet()
             val stopAt = speakStopSeq.get()
             ttsBusy = true
+            try { deepgramSpeech?.setTtsSuppress(true) } catch (e: Exception) { }   // v332
             ttsEchoText = ttsEchoNorm(text)
             ttsEchoAt = 0L
             val lv = leftVol.toFloat().coerceIn(0f, 1f)
@@ -5475,7 +5488,7 @@ class MainActivity : Activity() {
             }
         }
 
-        /** v325 🎵 대기 진입 — 멜로디 루프(양쪽 귀 9%) 시작 → 1.2초 뒤 차례 언어 대기 안내(멜로디 3.5%로 낮춤) → 끝나면 다시 9%
+        /** v325 🎵 대기 진입 — 멜로디 루프(양쪽 귀 9%) 시작 → (v332: 텀 0ms) 바로 차례 언어 대기 안내(멜로디 3.5%로 낮춤) → 끝나면 다시 9%
          *  · withEar=true 면 "이어폰을 한 번 터치하면…", false 면 "재개 버튼을 누르면…" 안내 (미리 합성한 WAV · 앞 200ms 무음 패딩으로 BT시작 잘림 방지) */
         @JavascriptInterface
         fun pauseBegin(langCode: String, withEar: Boolean): Boolean {
@@ -8254,6 +8267,7 @@ class MainActivity : Activity() {
             try { stopStereoPlayback() } catch (t: Throwable) { }
             ttsBusy = false
             ttsEndedAt = SystemClock.uptimeMillis()
+            try { deepgramSpeech?.setTtsSuppress(false, 0L) } catch (t: Throwable) { }
             srGeneration++
             listenReqSeq++
             srActive = false
@@ -8287,6 +8301,7 @@ class MainActivity : Activity() {
      */
     private fun startTtsSession() {
         ttsBusy = true
+        try { deepgramSpeech?.setTtsSuppress(true) } catch (e: Exception) { }   // v332 TTS 재생 중 전송 억제
         if (!srActive) return
         srGeneration++          // 늦게 도착하는 인식 결과는 모두 버린다
         listenReqSeq++          // 읽기 때문에 미뤄 둔 듣기 요청도 버린다
@@ -8311,6 +8326,7 @@ class MainActivity : Activity() {
         ttsBusy = false
         ttsEndedAt = SystemClock.uptimeMillis()
         ttsEchoAt = ttsEndedAt          // v180: 이 순간부터(6초, v198) 방금 읽은 문장을 에코로 본다
+        try { deepgramSpeech?.setTtsSuppress(false, EARPHONE_TTS_ECHO_TAIL_MS) } catch (e: Exception) { }   // v332 재생 직후 최소 에코 꼬리 가드
     }
 
     /** v198: 낱말 조각 — 소문자 글자·숫자 덩어리로 나눈다 (공백·문장부호는 구분자) */

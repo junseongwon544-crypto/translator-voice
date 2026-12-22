@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v330 검사 — June bee v330 (1.0.131 / versionCode 331) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
+"""v330 검사 — June bee v330 (1.0.132 / versionCode 332) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
 
   ① [P0] 자동 대화 + 이어폰 MediaSession 오디오 포커스 — startAutoMediaSession 이 requestAudioFocus(3)·setPlaybackToLocal(STREAM_MUSIC)
      · stopAutoMediaSession 이 abandonAudioFocus(kindOnly = 3) · focusKind 3 은 setBluetoothKeep(false) 가 못 뺏는다
@@ -120,22 +120,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 331 / 1.0.131 · v331 공지 7개 국어 맨 위 · v330 공지 그 아래 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 331 / 1.0.132 · v331 공지 7개 국어 맨 위 · v330 공지 그 아래 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 331 · 폴백 1.0.131 · 1.0.130 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 331 · 폴백 1.0.132 · 1.0.130 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.130' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.130 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.130' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.130 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.130' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 331 · v330 잔존 0',
-      'version: 331,' in V318 and 'version: 330,' not in V318)
+      'version: 332,' in V318 and 'version: 330,' not in V318)
 check('v330 공지 카드 7개 국어 (v331 아래 · v329 위)',
       NOTICES.count('✨ June bee v330 업데이트') == 7
-      and NOTICES.find('✨ June bee v331 업데이트') < NOTICES.find('✨ June bee v330 업데이트') < NOTICES.find('✨ June bee v329 업데이트'))
+      and NOTICES.find('✨ June bee v332 업데이트') < NOTICES.find('✨ June bee v330 업데이트') < NOTICES.find('✨ June bee v329 업데이트'))
 cards = re.findall(r'✨ June bee v330 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v330 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -229,21 +229,22 @@ check('getAudioDiag 읽기 전용 유지 — stopBluetoothSco/clearCommunication
       'stopBluetoothSco' not in GAD and 'clearCommunicationDevice' not in GAD and 'am.mode =' not in GAD
       and 'startBluetoothSco' not in GAD and 'setCommunicationDevice' not in GAD and 'setBluetoothKeep' not in GAD)
 DBT = js_fun(V318, 'diagBuildText')
-check("diagBuildText — 'v331 route=' + route · v327 prefix 잔존 0",
-      "'v331 route=' + route" in DBT and "'v327 route='" not in V318)
-check('diagBuildText — earKey=n:code (수신 없으면 earKey=0) · amScoSrc 있으면 scoFrom= · 칩 끝에 붙임',
+check("diagBuildText — 'v332 route=' + route · v327 prefix 잔존 0",
+      "'v332 route=' + route" in DBT and "'v327 route='" not in V318)
+check('diagBuildText — earKey=n:code · earKeyEv=n:code(v332) · amScoSrc 있으면 scoFrom= · 칩 끝에 붙임',
       'var ekN = (nd.earKeyN != null) ? Number(nd.earKeyN) : 0;' in DBT
       and "ekTxt = (ekN > 0) ? ('earKey=' + ekN + ':' + ((nd.earKeyCode != null) ? Number(nd.earKeyCode) : 0)) : 'earKey=0'" in DBT
+      and "ekEvTxt = (ekEvN > 0) ? ('earKeyEv=' + ekEvN + ':' + ((nd.earKeyEvCode != null) ? Number(nd.earKeyEvCode) : 0)) : 'earKeyEv=0'" in DBT
       and "var scoFrom = nd.amScoSrc ? String(nd.amScoSrc) : '';" in DBT
-      and "+ ' | ' + ekTxt + (scoFrom ? (' | scoFrom=' + scoFrom) : '')" in DBT)
+      and "+ ' | ' + ekTxt + ' ' + ekEvTxt + (scoFrom ? (' | scoFrom=' + scoFrom) : '')" in DBT)
 
 # ======================================================================
 print('\n[③ 기본값 복원 — -42dB · 1.8x · 1.3초 + localStorage 1회 마이그레이션]')
 # ======================================================================
-check('DeepgramSpeech — EAR_GAIN_DEFAULT 1.8f · EAR_FLOOR_DB_DEFAULT -42.0 · EAR_ENDPOINT_DEFAULT_MS 1300 (v326 의 1.0f/-56.0 제거)',
-      'private const val EAR_GAIN_DEFAULT = 1.8f' in DG and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG
-      and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1300' in DG
-      and 'EAR_GAIN_DEFAULT = 1.0f' not in DG and 'EAR_FLOOR_DB_DEFAULT = -56.0' not in DG)
+check('DeepgramSpeech — v332: EAR_GAIN_DEFAULT 3.2f · EAR_FLOOR_DB_DEFAULT -46.0 · EAR_ENDPOINT_DEFAULT_MS 1000',
+      'private const val EAR_GAIN_DEFAULT = 3.2f' in DG and 'private const val EAR_FLOOR_DB_DEFAULT = -46.0' in DG
+      and 'private const val EAR_ENDPOINT_DEFAULT_MS = 1000' in DG
+      and 'EAR_GAIN_DEFAULT = 1.8f' not in DG and 'EAR_FLOOR_DB_DEFAULT = -42.0' not in DG and 'EAR_ENDPOINT_DEFAULT_MS = 1300' not in DG)
 check('DeepgramSpeech SCO 주머니 모드 고정값 불변 — SCO_FIXED_GAIN 1.0f · SCO_FIXED_FLOOR_DB -26.0 · SCO_FIXED_ENDPOINT_MS 700',
       'private const val SCO_FIXED_GAIN = 1.0f' in DG and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG
@@ -254,13 +255,13 @@ check('자동 대화(폰 마이크)에도 튜닝값 적용 — softGateOn = earG
       'val softGateOn = earGateCfg' in DG
       and 'val gateFloorDb = if (s.earphone) earFloorCfg else earFloorDb' in DG
       and 'else applyBluetoothGain(copy, earGain)' in DG)
-check('MainActivity 튜닝 기본값 — earTuneGain 1.8 · earTuneGateOn true · earTuneFloorDb -42.0 · earTuneEndpointMs 1300',
-      'private var earTuneGain = 1.8' in KT and 'private var earTuneGateOn = true' in KT
-      and 'private var earTuneFloorDb = -42.0' in KT and 'private var earTuneEndpointMs = 1300' in KT
-      and 'earTuneGain = 1.0' not in KT and 'earTuneFloorDb = -56.0' not in KT)
-check("v326-tune-panel.js — DEF { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 } · DEF_MARK 330 · clean 에 def: DEF_MARK",
-      "var DEF = { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 };" in V326T
-      and 'var DEF_MARK = 330;' in V326T
+check('MainActivity 튜닝 기본값 — v332: earTuneGain 3.2 · earTuneGateOn true · earTuneFloorDb -46.0 · earTuneEndpointMs 1000',
+      'private var earTuneGain = 3.2' in KT and 'private var earTuneGateOn = true' in KT
+      and 'private var earTuneFloorDb = -46.0' in KT and 'private var earTuneEndpointMs = 1000' in KT
+      and 'earTuneGain = 1.8' not in KT and 'earTuneFloorDb = -42.0' not in KT)
+check("v326-tune-panel.js — v332 DEF { gain: 3.2, gateOn: true, floorDb: -46, endpointMs: 1000 } · DEF_MARK 332 · clean 에 def: DEF_MARK",
+      "var DEF = { gain: 3.2, gateOn: true, floorDb: -46, endpointMs: 1000 };" in V326T
+      and 'var DEF_MARK = 332;' in V326T
       and 'def: DEF_MARK' in V326T and 'DEF_MARK: DEF_MARK' in V326T)
 LOADFN = js_fun(V326T, 'load')
 check('v326-tune-panel load — def 마커 없으면 새 기본값으로 1회 리셋·저장 · gateOn 은 유지 (lsSet(LS, JSON.stringify(t)))',
@@ -268,8 +269,8 @@ check('v326-tune-panel load — def 마커 없으면 새 기본값으로 1회 �
       and 'var g = (o.gateOn === undefined || o.gateOn === null) ? DEF.gateOn : !!o.gateOn;' in LOADFN
       and 'clean({ gain: DEF.gain, gateOn: g, floorDb: DEF.floorDb, endpointMs: DEF.endpointMs })' in LOADFN
       and 'lsSet(LS, JSON.stringify(t));' in LOADFN)
-check('index.html 대기 상수 그대로 — V234_DIALOG_SILENCE_MIN_MS 1500 · V326_EN_SILENCE_MIN_MS 1700 · SCO V256_FIXED_TUNE {1.0,true,-26,700}',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V326_EN_SILENCE_MIN_MS = 1700;' in html
+check('index.html 대기 상수 — v332: V234_DIALOG_SILENCE_MIN_MS 1300 · V326_EN_SILENCE_MIN_MS 1400 · SCO V256_FIXED_TUNE {1.0,true,-26,700}',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1300;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html
       and 'var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };' in html)
 
 # ======================================================================
@@ -277,10 +278,10 @@ print('\n[④ JS 확정 타이머 +300ms — armGatherTimer 가 null 을 넘긴�
 # ======================================================================
 AGT = js_fun(html, 'armGatherTimer')
 ADS = js_fun(html, 'armDialogSilence')
-check('armGatherTimer — armDialogSilence(null, dialogSpokenText()) 로 +300ms 분기를 실제로 태운다 · 예전 dialogSilenceMs() 직접 전달 제거',
+check('armGatherTimer — armDialogSilence(null, dialogSpokenText()) 그대로 · 예전 dialogSilenceMs() 직접 전달 제거',
       'armDialogSilence(null, dialogSpokenText());' in AGT and 'armDialogSilence(dialogSilenceMs()' not in AGT)
-check('armDialogSilence — delayMs == null 이면 dialogSilenceMs() + 300 · 명시하면 그대로',
-      'var ms = dialogSilenceLeftMs((delayMs == null) ? (dialogSilenceMs() + 300) : delayMs);' in ADS)
+check('armDialogSilence — v332: delayMs == null 이면 dialogSilenceMs() 그대로 (ko 1300·en 1400) · 명시하면 그대로',
+      'var ms = dialogSilenceLeftMs((delayMs == null) ? dialogSilenceMs() : delayMs);' in ADS)
 check('index.html 안 armDialogSilence( 호출은 정의 1곳 + armGatherTimer 1곳뿐 (다른 함정 호출부 없음)',
       html.count('armDialogSilence(') == 2)
 
@@ -444,12 +445,12 @@ r = json.loads(ctx.eval("""(() => {
   var off = __bcalls.filter(function(c){ return c[0] === 'setAutoMediaSession'; }).map(function(c){ return c[1]; });
   return JSON.stringify({ ver: window.v318.version, t1: t1, t2: t2, off: off });
 })()"""))
-check('quickjs: v318 module version 331 · 칩이 v331 prefix 로 시작', r['ver'] == 331 and r['t1'].startswith('v331 route=A2DP'), str(r['ver']))
-check('quickjs: 진단 칩 침 끝 — gap=1000 | earKey=3:85 | scoFrom=acquireBtMic:m3 · am= 토큰 유지',
-      r['t1'].endswith(' | gap=1000 | earKey=3:85 | scoFrom=acquireBtMic:m3')
+check('quickjs: v318 module version 332 · 칩이 v332 prefix 로 시작', r['ver'] == 332 and r['t1'].startswith('v332 route=A2DP'), str(r['ver']))
+check('quickjs: 진단 칩 끝 — gap=1000 | earKey=3:85 earKeyEv=4:85 | scoFrom=acquireBtMic:m3 · am= 토큰 유지',
+      r['t1'].endswith(' | gap=1000 | earKey=3:85 earKeyEv=4:85 | scoFrom=acquireBtMic:m3')
       and 'am=0×0(last=autoScoGuard:m0 chg32 guard:3→0 sco1)' in r['t1'], r['t1'][-110:])
-check('quickjs: earKey 필드 없는 진단(옛 APK/이벤트 0) → 칩 끝이 | earKey=0 (scoFrom 없음) · 자동 모드 종료 시 setAutoMediaSession(false)',
-      r['t2'].endswith(' | gap=1000 | earKey=0') and r['off'] == [True, False], str(r['off']))
+check('quickjs: earKey 필드 없는 진단(옛 APK/이벤트 0) → 칩 끝이 | earKey=0 earKeyEv=0 (scoFrom 없음) · 자동 모드 종료 시 setAutoMediaSession(false)',
+      r['t2'].endswith(' | gap=1000 | earKey=0 earKeyEv=0') and r['off'] == [True, False], str(r['off']))
 
 # --- v326 튜닝 패널 — 새 기본값 · 1회 마이그레이션 ---
 PANEL_STUB = r'''
@@ -495,34 +496,40 @@ def panel_ctx(saved=None):
 
 
 r = json.loads(panel_ctx().eval(PANEL_READ))
-check('quickjs: 빈 저장소 부팅 — 새 기본값(-42dB · 1.8x · 1300ms) · setEarphoneTune(1.8, true, -42, 1300) · 저장 안 함',
-      r['floorVal'] == '-42dB' and r['gainVal'] == '1.8x' and r['epVal'] == '1300ms'
-      and r['calls'][-1:] == [[1.8, True, -42, 1300]] and r['ls'] is None, str(r)[:200])
-check('quickjs: v326Tune.DEF — gain 1.8 · gateOn true · floorDb -42 · endpointMs 1300 · DEF_MARK 330',
-      r['def'] == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300} and r['mark'] == 330, str(r['def']))
+check('quickjs: 빈 저장소 부팅 — v332 기본값(-46dB · 3.2x · 1000ms) · setEarphoneTune(3.2, true, -46, 1000) · 저장 안 함',
+      r['floorVal'] == '-46dB' and r['gainVal'] == '3.2x' and r['epVal'] == '1000ms'
+      and r['calls'][-1:] == [[3.2, True, -46, 1000]] and r['ls'] is None, str(r)[:200])
+check('quickjs: v326Tune.DEF — gain 3.2 · gateOn true · floorDb -46 · endpointMs 1000 · DEF_MARK 332',
+      r['def'] == {'gain': 3.2, 'gateOn': True, 'floorDb': -46, 'endpointMs': 1000} and r['mark'] == 332, str(r['def']))
 
 r = json.loads(panel_ctx({'gain': 1.0, 'gateOn': False, 'floorDb': -56, 'endpointMs': 1300}).eval(PANEL_READ))
 mig = json.loads(r['ls']) if r['ls'] else {}
-check('quickjs: 옛 기본값(-56dB/1.0x · gateOn false) 1회 마이그레이션 — 새 기본값 -42dB/1.8x, gateOn false 유지, def: 330 저장 · setEarphoneTune(1.8, false, -42, 1300)',
-      mig == {'gain': 1.8, 'gateOn': False, 'floorDb': -42, 'endpointMs': 1300, 'def': 330}
-      and r['floorVal'] == '-42dB' and r['gainVal'] == '1.8x' and r['gate'] is False
-      and r['calls'][-1:] == [[1.8, False, -42, 1300]], str(r)[:220])
+check('quickjs: 옛 값(gateOn false) 1회 마이그레이션 — v332 기본값 -46dB/3.2x/1000ms, gateOn false 유지, def: 332 저장 · setEarphoneTune(3.2, false, -46, 1000)',
+      mig == {'gain': 3.2, 'gateOn': False, 'floorDb': -46, 'endpointMs': 1000, 'def': 332}
+      and r['floorVal'] == '-46dB' and r['gainVal'] == '3.2x' and r['gate'] is False
+      and r['calls'][-1:] == [[3.2, False, -46, 1000]], str(r)[:220])
 
 r = json.loads(panel_ctx({'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1800}).eval(PANEL_READ))
 mig2 = json.loads(r['ls']) if r['ls'] else {}
 check('quickjs: 마커 없는 옛 저장값(사용자 조절 포함)도 새 기본값으로 리셋·저장 (1회)',
-      mig2 == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300, 'def': 330}
-      and r['calls'][-1:] == [[1.8, True, -42, 1300]], str(mig2))
+      mig2 == {'gain': 3.2, 'gateOn': True, 'floorDb': -46, 'endpointMs': 1000, 'def': 332}
+      and r['calls'][-1:] == [[3.2, True, -46, 1000]], str(mig2))
 
 keep_ctx = panel_ctx({'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1800, 'def': 330})
 r = json.loads(keep_ctx.eval(PANEL_READ))
-check('quickjs: def: 330 저장값은 그대로 유지 — 2.5x · -30dB · 1800ms · setEarphoneTune(2.5, true, -30, 1800)',
-      r['floorVal'] == '-30dB' and r['gainVal'] == '2.5x' and r['epVal'] == '1800ms'
-      and r['calls'][-1:] == [[2.5, True, -30, 1800]]
-      and json.loads(r['ls']) == {'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1800, 'def': 330}, str(r)[:200])
+check('quickjs: 옛 def: 330 저장값도 v332 새 기본값으로 1회 이전 — -46dB · 3.2x · 1000ms · def: 332',
+      r['floorVal'] == '-46dB' and r['gainVal'] == '3.2x' and r['epVal'] == '1000ms'
+      and r['calls'][-1:] == [[3.2, True, -46, 1000]]
+      and json.loads(r['ls']) == {'gain': 3.2, 'gateOn': True, 'floorDb': -46, 'endpointMs': 1000, 'def': 332}, str(r)[:200])
 r2 = json.loads(keep_ctx.eval("window.v326Tune.save({ endpointMs: 1900 }); " + PANEL_READ))
-check('quickjs: 마이그레이션 뒤 저장해도 def: 330 유지 · endpointMs 1900 반영',
-      json.loads(r2['ls']) == {'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1900, 'def': 330}, str(r2['ls']))
+keep_def = panel_ctx({'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1800, 'def': 332})
+rk = json.loads(keep_def.eval(PANEL_READ))
+check('quickjs: def: 332 저장값은 그대로 유지 — 2.5x · -30dB · 1800ms · setEarphoneTune(2.5, true, -30, 1800) · 저장해도 def: 332',
+      rk['floorVal'] == '-30dB' and rk['gainVal'] == '2.5x' and rk['epVal'] == '1800ms'
+      and rk['calls'][-1:] == [[2.5, True, -30, 1800]]
+      and json.loads(rk['ls']) == {'gain': 2.5, 'gateOn': True, 'floorDb': -30, 'endpointMs': 1800, 'def': 332}, str(rk)[:200])
+check('quickjs: def: 332 뒤 저장해도 def: 332 유지 · endpointMs 1900 반영',
+      json.loads(r2['ls']) == {'gain': 3.2, 'gateOn': True, 'floorDb': -46, 'endpointMs': 1900, 'def': 332}, str(r2['ls']))
 
 # --- armGatherTimer +300ms 실동작 ---
 DSM = js_fun(html, 'dialogSilenceMs')
@@ -533,7 +540,7 @@ gctx = quickjs.Context()
 gctx.eval(r'''
 var gatherTimer = null, dialogPendingText = '', dialogLastSpeechAt = -1, gatherTxt = 'hello', interimBuf = '';
 var listenLang = 'ko', GATHER_MS = 700, GATHER_MS_2 = 700;
-var V234_DIALOG_SILENCE_MIN_MS = 1500, V326_EN_SILENCE_MIN_MS = 1700, v221EarOn = false;
+var V234_DIALOG_SILENCE_MIN_MS = 1300, V326_EN_SILENCE_MIN_MS = 1400, v221EarOn = false;
 var __wait = 700, __last = null;
 function getDialogPair(){ return ['ko','en']; }
 function dialogWaitMs(){ return __wait; }
@@ -553,8 +560,8 @@ function dialogSentenceEnd(){}
 })();
 ''')
 r = json.loads(gctx.eval('globalThis.__o'))
-check('quickjs: armGatherTimer — ko 1800ms · en 2000ms · ja 2000ms · 명시 delayMs 1200 그대로 · 이어폰 v(700)+300=1000',
-      r == {'ko': 1800, 'en': 2000, 'ja': 2000, 'explicit': 1200, 'ear': 1000}, str(r))
+check('quickjs: armGatherTimer — v332 ko 1300ms · en 1400ms · ja 1400ms · 명시 delayMs 1200 그대로 · 이어폰 v(700) 그대로',
+      r == {'ko': 1300, 'en': 1400, 'ja': 1400, 'explicit': 1200, 'ear': 700}, str(r))
 
 print('\n' + '=' * 70)
 if fails:

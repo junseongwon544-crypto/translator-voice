@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v328 검사 — June bee v328 (1.0.131 / versionCode 331) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
+"""v328 검사 — June bee v328 (1.0.132 / versionCode 332) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
 
-  ① 버전 328 / 1.0.131 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.132 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② 3화면 스와이프 순서 — OFF [community, translator, assistant] 순환 · ON [community, assistant, translator] 일직선 · AI 대화 스와이프 제거(버튼만)
   ③ 전체 메뉴 8번째 폴더 🌏 커뮤니티(7개 퀵앱) · v311 하단 바로가기 커뮤니티 아이콘 + 꾹 눌러 순서 이동 · 전체 메뉴 열림 중 스와이프 잠금
   ④ 커뮤니티 6패널 ✏️ 글쓰기 · 📝 내가 쓴 글 보기 · 🎁 제휴 특가 📍 내 여행지(항공권 도착지 자동)
@@ -91,21 +91,21 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 328 / 1.0.131 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.132 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.131 · 1.0.127 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.132 · 1.0.127 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.127' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.127 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.127' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 331', 'version: 331,' in V318 and 'version: 327,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.127 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.127' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332', 'version: 332,' in V318 and 'version: 327,' not in V318)
 check('v328 공지 카드 7개 국어 noticeBody 맨 위 · v327 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v327 업데이트'))
 cards = re.findall(r'✨ June bee v328 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v328 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7
@@ -331,21 +331,21 @@ check('quickjs: T() — ko write ✏️ 글쓰기 · en ✏️ Write (7개 국�
 # ======================================================================
 print('\n[⑤ 조정값 — 말 끝 대기 · TTS→마이크 갭 · JS 확정 타이머 여유 · Speak 큐 여유]')
 # ======================================================================
-check('index.html — V234_DIALOG_SILENCE_MIN_MS 1500 · V326_EN_SILENCE_MIN_MS 1700 (v328 승인)',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V326_EN_SILENCE_MIN_MS = 1700;' in html)
+check('index.html — v332: V234_DIALOG_SILENCE_MIN_MS 1300 · V326_EN_SILENCE_MIN_MS 1400',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1300;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html)
 dsm = js_fun(html, 'dialogSilenceMs')
-check('dialogSilenceMs — ko → 1500 · en/그 밖 → 1700 · Math.max(koTurn ? V234 : V326, v) 유지',
+check('dialogSilenceMs — ko → 1300 · en/그 밖 → 1400 · Math.max(koTurn ? V234 : V326, v) 유지',
       'return Math.max(koTurn ? V234_DIALOG_SILENCE_MIN_MS : V326_EN_SILENCE_MIN_MS, v);' in dsm)
 ads = js_fun(html, 'armDialogSilence')
-check('armDialogSilence — JS 확정 타이머에만 +300ms 여유 (dialogSilenceMs() + 300), delayMs 명시 시 그대로',
-      'dialogSilenceMs() + 300' in ads and 'delayMs == null' in ads)
+check('armDialogSilence — v332: delayMs == null 이면 dialogSilenceMs() 그대로 (+300 제거 · ko 1300/en 1400), delayMs 명시 시 그대로',
+      'dialogSilenceMs() + 300' not in ads and '(delayMs == null) ? dialogSilenceMs() : delayMs' in ads)
 check('MainActivity — AUTO_EAR_TTS_MIC_GAP_MS = 1000L (v328) · TTS_MIC_GAP_MS 1500L · EARPHONE_TTS_MIC_GAP_MS 250L 유지',
       'const val AUTO_EAR_TTS_MIC_GAP_MS = 1000L' in KT and 'const val TTS_MIC_GAP_MS = 1500L' in KT
       and 'const val EARPHONE_TTS_MIC_GAP_MS = 250L' in KT)
 gapfn = js_fun(html, 'v327Gap')
 check('v327Gap — 이어폰+자동 대화 Math.min(base, 1000) · 아니면 base', 'Math.min(base, 1000)' in gapfn and 'return base;' in gapfn)
-check('v318 Speak 큐 여유 +250ms — speakCue cueUntil = Date.now() + ms + 250 · speakCueDiag 보정도 +250',
-      'cueUntil = Date.now() + ms + 250;' in V318 and '+ Number(d.durMs) + 250' in V318)
+check('v332 Speak 큐 여유 0ms — speakCue cueUntil = Date.now() + ms · speakCueDiag 보정도 +250 없음',
+      'cueUntil = Date.now() + ms;' in V318 and 'Date.now() + ms + 250' not in V318 and '+ Number(d.durMs) + 250' not in V318)
 
 # ======================================================================
 print('\n[⑥ 대기 배너 유리 투명 · 다른 앱 복귀 배너 · 재개 큐 · noSco MIC 가드]')

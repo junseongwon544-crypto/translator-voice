@@ -98,6 +98,7 @@
   var LS_TIER = 'jb318_tier';
   var LS_FREE_TURNS = 'jb318_free_auto_turns';
   var LS_FREE_EAR_TURNS = 'jb318_free_ear_turns';
+  var LS_PRO_EAR_TURNS = 'jb318_pro_ear_turns';   /* v332: PRO 핸즈프리 20회 체험 카운터를 free 와 따로 센다 */
   var LS_STEREO = 'jb318_stereo_on';
   var FREE_AUTO_MAX = 10;
   var FREE_EAR_MAX = 20;
@@ -193,12 +194,13 @@
   }
   function freeBump(){ var n = freeTurns() + 1; lsSet(LS_FREE_TURNS, String(n)); return n; }
   function freeReset(){ lsSet(LS_FREE_TURNS, '0'); freeEndShown = false; return 0; }
+  function earTurnsKey(){ return jbGetTier() === 'pro' ? LS_PRO_EAR_TURNS : LS_FREE_EAR_TURNS; }   /* v332: free·pro 등급별 카운터 분리 */
   function earTurns(){
-    var n = parseInt(lsGet(LS_FREE_EAR_TURNS) || '0', 10);
+    var n = parseInt(lsGet(earTurnsKey()) || '0', 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
-  function earBump(){ var n = earTurns() + 1; lsSet(LS_FREE_EAR_TURNS, String(n)); return n; }
-  function earReset(){ lsSet(LS_FREE_EAR_TURNS, '0'); return 0; }
+  function earBump(){ var k = earTurnsKey(); var n = earTurns() + 1; lsSet(k, String(n)); return n; }
+  function earReset(){ lsSet(earTurnsKey(), '0'); return 0; }
 
   function showProModal(){
     try{ var h = hooks(); if(h && typeof h.proModal === 'function') return !!h.proModal(); }catch(e){}
@@ -320,7 +322,7 @@
       var ms = 0;
       try{ ms = Number(A.playSpeakCue(lc)) || 0; }catch(e){ ms = 0; }
       if(ms > 0){
-        cueUntil = Date.now() + ms + 250;   /* v328 여유 60→250ms — 재개·턴 전환에서 큐 끝소리가 마이크 열림과 겹치지 않게 */
+        cueUntil = Date.now() + ms;   /* v332: +250 여유 제거 — 큐 재생과 동시에 마이크를 연다 (대기 텀 0ms) */
         cuePending = Date.now() + 1500;   /* v328: speakCueDiag(재생 시작 시각·durMs) 를 기다리는 유예 */
         return true;
       }
@@ -894,7 +896,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v331 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v332 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -904,8 +906,11 @@
     /* v330 🔎 이어폰 버튼(MediaSession) 수신 진단 — dispatch 횟수:마지막 keyCode (수신 없으면 earKey=0) · SCO 되살아난 호출원 scoFrom */
     var ekN = (nd.earKeyN != null) ? Number(nd.earKeyN) : 0;
     var ekTxt = (ekN > 0) ? ('earKey=' + ekN + ':' + ((nd.earKeyCode != null) ? Number(nd.earKeyCode) : 0)) : 'earKey=0';
+    /* v332 🔎 수신 원시 이벤트 진단 — dispatch 없이 들어온 키코드(earKeyEv=n:code)도 함께 보여 미처리 키를 즉시 판별 */
+    var ekEvN = (nd.earKeyEv != null) ? Number(nd.earKeyEv) : 0;
+    var ekEvTxt = (ekEvN > 0) ? ('earKeyEv=' + ekEvN + ':' + ((nd.earKeyEvCode != null) ? Number(nd.earKeyEvCode) : 0)) : 'earKeyEv=0';
     var scoFrom = nd.amScoSrc ? String(nd.amScoSrc) : '';
-    return dgTxt + (nd.ttsGap != null ? (' | gap=' + nd.ttsGap) : '') + ' | ' + ekTxt + (scoFrom ? (' | scoFrom=' + scoFrom) : '');
+    return dgTxt + (nd.ttsGap != null ? (' | gap=' + nd.ttsGap) : '') + ' | ' + ekTxt + ' ' + ekEvTxt + (scoFrom ? (' | scoFrom=' + scoFrom) : '');
   }
   function diagCopyText(){
     var txt = '';
@@ -1119,7 +1124,7 @@
         window.__jbOn('stereoDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.stereo = d; }catch(eSD){} } });
         /* v325 🎤 Speak 큐·대기 안내 지연 실측 — Native.playSpeakCue/pauseBegin 이 보내는 값 (v326: played = 실제 재생 길이 ms) */
         /* v326 🔇 played<=0 = 네이티브 MediaPlayer 재생 실패 → 같은 언어 TTS 로 자동 폴백 (준비 실패는 Native 반환값 0/false 로 이미 폴백) */
-        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0){ cuePending = 0; var hSD = hooks(); if(hSD && typeof hSD.speakText === 'function'){ var lcSD = d.lang === 'ko' ? 'ko' : 'en'; cueUntil = Date.now() + 900; hSD.speakText(speakCueText(lcSD), lcSD, function(){ lastActivityAt = nowMs(); }, { replay: true }); } } else if(Number(d.durMs) > 0){ /* v328: 실제 재생 시작 시각 기준으로 큐 끝을 다시 잡는다 (재개 경로 「차」 잘림 방지) */ cuePending = 0; cueUntil = Math.max(cueUntil, Date.now() + Number(d.durMs) + 250); } }catch(eSD326){} } });
+        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0){ cuePending = 0; var hSD = hooks(); if(hSD && typeof hSD.speakText === 'function'){ var lcSD = d.lang === 'ko' ? 'ko' : 'en'; cueUntil = Date.now() + 900; hSD.speakText(speakCueText(lcSD), lcSD, function(){ lastActivityAt = nowMs(); }, { replay: true }); } } else if(Number(d.durMs) > 0){ /* v328: 실제 재생 시작 시각 기준으로 큐 끝을 다시 잡는다 (재개 경로 「차」 잘림 방지) */ cuePending = 0; cueUntil = Math.max(cueUntil, Date.now() + Number(d.durMs)); } }catch(eSD326){} } });
         window.__jbOn('pauseGuideDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.pg = { lang:String(d.lang || ''), ear:d.ear ? 1 : 0, leadMs:Number(d.leadMs) || -1, dur:Number(d.durMs) || 0, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0 && paused){ commonGuide(d.lang); } }catch(ePD326){} } });
         window.__jbOn('audioRoute', function(d){
           if(d && d.route){
@@ -1139,7 +1144,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 331,
+    version: 332,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

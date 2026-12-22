@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v325 검사 — June bee v325 (1.0.131 / versionCode 331) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
+"""v325 검사 — June bee v325 (1.0.132 / versionCode 332) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
 
-  ① 버전 325 / 1.0.131 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 325 / 1.0.132 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — V234_DIALOG_SILENCE_MIN_MS = 1000 · Native.pauseBegin/pauseEnd/playSpeakCue/stopVoiceClip/preloadVoiceClips
      · 모노: jb318SpeakPan 훅 제거 · playTurnCueSide 래퍼 제거 · dialogStart 의 jb325CueRemain 게이트 · stopDialog stopAudio
      · dialogLabel v325: setAutoStereoMode 를 상태가 바뀔 때만 (v318 syncAutoStereo 위임 — 반복 호출 제거)
@@ -89,21 +89,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 325 / 1.0.131 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 325 / 1.0.132 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.131 · 1.0.124 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.132 · 1.0.124 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.124' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.124 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.124' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 331', 'version: 331,' in V318 and 'version: 324,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.124 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.124' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332', 'version: 332,' in V318 and 'version: 324,' not in V318)
 check('v325 공지 카드 7개 국어 noticeBody 맨 위(v326 카드 아래) · v324 위',
       NOTICES.count('✨ June bee v325 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트'))
 cards = re.findall(r'✨ June bee v325 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v325 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -137,8 +137,8 @@ check('esprima — v318 module · notices · v160 문법 통과', not bad_m, str
 # ======================================================================
 print('\n[② index.html — 1.0초 · v325 Native 래퍼 · 모노(패닝 제거·Speak 큐 게이트·autoStereo 가드)]')
 # ======================================================================
-check('V234_DIALOG_SILENCE_MIN_MS = 1500 (v328 복귀 · V326_EN_SILENCE_MIN_MS 1700) · PAUSE_SILENCE_MS 10000 유지',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V234_DIALOG_SILENCE_MIN_MS = 1000;' not in html
+check('V234_DIALOG_SILENCE_MIN_MS = 1300 (v332 · V326_EN_SILENCE_MIN_MS 1400) · PAUSE_SILENCE_MS 10000 유지',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1300;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html
       and 'var PAUSE_SILENCE_MS = 10000;' in V318)
 for fn, arg in [('Native.pauseBegin = function(lang, withEar){', 'B.pauseBegin(String(lang == null ? \'\' : lang), !!withEar)'),
                 ('Native.pauseEnd = function(){', 'B.pauseEnd()'),
@@ -151,8 +151,8 @@ st = js_fun(html, 'speakText')
 check('speakText — L/R 패닝 훅(jb318SpeakPan) 없음 · 일반 TTS 경로', 'jb318SpeakPan' not in html and 'if(AND && AND.tts){' in st)
 dg = js_fun(html, 'dialogStart')
 i_gate = dg.find('window.jb325CueRemain')
-check('dialogStart — Speak 큐가 끝나기 전에는 마이크를 열지 않는다 (jb325CueRemain → __cr + 30 재예약)',
-      0 < i_gate < dg.find('if(!SR)') and '__cr + 30' in dg and 'dialogStart(keepText);' in dg)
+check('dialogStart — v332 Speak 큐와 동시에 즉시 마이크를 연다 (jb325CueRemain 는 읽기만 · 대기 텀 0ms)',
+      0 < i_gate < dg.find('if(!SR)') and 'var __cr = window.jb325CueRemain();' in dg and 'Math.min(__cr, 150)' not in dg and 'setTimeout(function(){ dialogStart(keepText); }' not in dg)
 sd = js_fun(html, 'stopDialog')
 check('stopDialog — v318.stopAudio() 호출 (대기 음악·Speak 큐 즉시 정지)', 'window.v318.stopAudio' in sd)
 DLG = js_fun(html, 'dialogLabel')
@@ -167,9 +167,9 @@ check('dialogLabel v325 — 직접 호출 폴백도 btKeep(false) → Native.set
 # ======================================================================
 print('\n[③ MainActivity.kt / DeepgramSpeech.kt — 대기 음악 · Speak 큐 · 1.0초 endpointing]')
 # ======================================================================
-check('상수 — PAUSE_MUSIC_VOL 0.09f(8~10%) · PAUSE_MUSIC_DUCK 0.035f · PAUSE_GUIDE_LEAD_MS 1200L',
+check('상수 — PAUSE_MUSIC_VOL 0.09f(8~10%) · PAUSE_MUSIC_DUCK 0.035f · v332 PAUSE_GUIDE_LEAD_MS 0L (텀 0ms)',
       'const val PAUSE_MUSIC_VOL = 0.09f' in KT and 'const val PAUSE_MUSIC_DUCK = 0.035f' in KT
-      and 'const val PAUSE_GUIDE_LEAD_MS = 1200L' in KT)
+      and 'const val PAUSE_GUIDE_LEAD_MS = 0L' in KT)
 for fn in ['pauseBegin', 'pauseEnd', 'playSpeakCue', 'stopVoiceClip', 'preloadVoiceClips']:
     check('@JavascriptInterface fun %s 존재' % fn, ('@JavascriptInterface\n        fun ' + fn + '(') in KT)
 PB = js_fun(KT, 'pauseBegin')
@@ -284,8 +284,8 @@ check('Speak 큐 표 — V325_SPEAK {ko:차례, en:Turn} · speakCueLang(ko 만 
       and "function speakCueLang(langCode){ return base(langCode) === 'ko' ? 'ko' : 'en'; }" in V318
       and '말씀하세요' not in V318 and 'Speak, please' not in V318)
 SC = js_fun(V318, 'speakCue')
-check('speakCue — Native.playSpeakCue(lc) → 길이 ms · cueUntil = now + ms + 250 (v328 여유) · 실패/옛 APK 면 speakText 폴백(900ms 게이트)',
-      'A.playSpeakCue(lc)' in SC and 'Date.now() + ms + 250' in SC and 'Date.now() + 900' in SC
+check('speakCue — Native.playSpeakCue(lc) → 길이 ms · v332 cueUntil = now + ms (여유 0ms · 대기 텀 제거) · 실패/옛 APK 면 speakText 폴백(900ms 게이트)',
+      'A.playSpeakCue(lc)' in SC and 'Date.now() + ms;' in SC and 'Date.now() + ms + 250' not in SC and 'Date.now() + 900' in SC
       and "h.speakText(speakCueText(lc), lc" in SC)
 CRN = js_fun(V318, 'cueRemain')
 check('cueRemain — cueUntil - Date.now() > 0 이면 그 ms · window.jb325CueRemain 노출',
@@ -327,7 +327,7 @@ check('jb316EarKey — 대기 중이면 resume() (재개 + Speak 큐) · 자동�
       'if(paused) return resume();' in KE and "h.switchTurnNow();" in KE and 'jb222EarphoneSwapTurn' in KE)
 DIAG = js_fun(V318, 'diagBuildText')
 check('진단(v322 유지) — v325 prefix · sp(큐 언어/길이/지연) · pg(안내 언어·연결/미연결·lead·길이) 표시 · 이벤트 구독',
-      "'v331 route=' + route" in DIAG and "spTxt = 'sp='" in DIAG and "pgTxt = 'pg='" in DIAG
+      "'v332 route=' + route" in DIAG and "spTxt = 'sp='" in DIAG and "pgTxt = 'pg='" in DIAG
       and "window.__jbOn('speakCueDiag'" in V318 and "window.__jbOn('pauseGuideDiag'" in V318)
 check('autoStereoNoSco(v323) 유지 — syncAutoStereo want = dialogOn && earbudConnected() · lastAutoStereo 가드 · setBluetoothKeep(false) 선행',
       'var want = !!(s && s.dialogOn && earbudConnected());' in V318 and 'if(want === lastAutoStereo) return want;' in V318
@@ -448,7 +448,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ start: start, flip: flip, version: window.v318.version });
 })()"""))
 check('quickjs: 자동모드 시작 — preloadVoiceClips · setAutoMediaSession(true) · L/R 띵·배지 없음(라벨 그대로 한국어/영어) · stereoOn false',
-      r['version'] == 331 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
+      r['version'] == 332 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
       and not [c for c in r['start']['calls'] if c[0] in ('playTurnCue', 'playTurnCueSide', 'speakStereo', 'playSpeakCue')]
       and r['start']['src'] == '한국어' and r['start']['tgt'] == '영어' and r['start']['inT'] == '🎤 한국어'
       and r['start']['stereoOn'] is False, str(r['start'])[:260])
@@ -464,8 +464,8 @@ r = json.loads(ctx.eval("""(() => {
   Date.now = rd;
   return JSON.stringify({ g0: g0, g1: g1, g2: g2, tKo: window.v318.speakCueText('ko'), tEn: window.v318.speakCueText('en'), tJa: window.v318.speakCueText('ja') });
 })()"""))
-check('quickjs: cueRemain — 큐 길이+250ms 동안 > 0 · 지난 뒤(pending 유예 포함) 0 · 문구 ko 「차례」 / en·ja 「Turn」(폴백)',
-      r['g0'] > 600 and r['g1'] <= 60 and r['g2'] == 0 and r['tKo'] == '차례' and r['tEn'] == 'Turn' and r['tJa'] == 'Turn', str(r))
+check('quickjs: cueRemain — v332 큐 길이(ms) 동안 > 0 (여유 0ms) · 지난 뒤(pending 유예 포함) 0 · 문구 ko 「차례」 / en·ja 「Turn」(폴백)',
+      400 <= r['g0'] <= 700 and r['g1'] <= 60 and r['g2'] == 0 and r['tKo'] == '차례' and r['tEn'] == 'Turn' and r['tJa'] == 'Turn', str(r))
 
 # --- 2) 10초 무음 → pauseBegin(차례 언어 · 이어폰 연결) · 띵/패닝 없음 · diag 실측 표시 ---
 r = json.loads(ctx.eval("""(() => {
@@ -487,7 +487,7 @@ check('quickjs: 10초 무음 — 5초엔 아님 · 대기 진입 시 pauseBegin(
       and not [c for c in r['calls'] if c[0] in ('playTurnCue', 'playTurnCueSide', 'speakStereo')]
       and r['btn'] == '▶ 재개', str(r['calls'])[:200])
 check('quickjs: 진단 칩 — v325 prefix · sp=ko d440 l14ms · pg=en+ear lead1211 d3250 (Speak 큐·안내 지연 실측)',
-      'v331 route=A2DP' in r['diag'] and 'sp=ko d440 l14ms' in r['diag'] and 'pg=en+ear lead1211 d3250' in r['diag'], r['diag'][-120:])
+      'v332 route=A2DP' in r['diag'] and 'sp=ko d440 l14ms' in r['diag'] and 'pg=en+ear lead1211 d3250' in r['diag'], r['diag'][-120:])
 check('quickjs: 이어폰 연결 대기 멘트(en) = "On standby. Touch your earbud once to start again."',
       r['gEn'] == 'On standby. Touch your earbud once to start again.', r['gEn'])
 

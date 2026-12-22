@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v318 검사 — June bee v318 기능 (현재 1.0.131 / versionCode 331)
+"""v318 검사 — June bee v318 기능 (현재 1.0.132 / versionCode 332)
   🎧 이어폰 모드 (L/R 스테레오) + 10초 무음 자동 대기 + 3단 등급 게이트 (무료 광고 0개)
 
-  ① 버전 319 / 1.0.131 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.132 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html 최소 훅 — jbRequirePro(jb318TierCheck) · 일시정지 가드 · speakText 패닝 훅 · flipListen 훅
        · v202SyncFlightAlerts 등급 훅 · v265CallOpen AI 튜터 숨김 가드 · window.jb318 내부 훅
   ③ MainActivity.kt / DeepgramSpeech.kt — AudioDeviceCallback · getAudioRoute · routeClassNow
@@ -155,20 +155,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.131 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.132 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.131 · 1.0.117 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.132 · 1.0.117 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.117' not in html and '1.0.114' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.117 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.117' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.117 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.117' not in V160)
 check('v319·v318 공지 카드 7개 국어 noticeBody 맨 위 · v317 아래',
       NOTICES.count('✨ June bee v318 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
 cards = re.findall(r'✨ June bee v318 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v318 공지 — 비한국어 6개 국어 한글 0건',
@@ -219,8 +219,8 @@ st = func_src(html, 'speakText')
 check('speakText — v325 모노: L/R 패닝 훅 없음 · 일반 TTS 경로 그대로 (양쪽 귀 공통)',
       'jb318SpeakPan' not in st and 'if(AND && AND.tts){' in st)
 dg325 = func_src(html, 'dialogStart')
-check('dialogStart — v325 Speak 큐 게이트 (jb325CueRemain > 0 이면 마이크 열기 미룸)',
-      'window.jb325CueRemain' in dg325 and '__cr + 30' in dg325)
+check('dialogStart — v332 Speak 큐와 동시에 즉시 마이크 열기 (jb325CueRemain 읽기만 · 대기 텀 0ms)',
+      'window.jb325CueRemain' in dg325 and 'Math.min(__cr, 150)' not in dg325 and 'setTimeout(function(){ dialogStart(keepText); }' not in dg325)
 fl = func_src(html, 'flipListen')
 check('flipListen — 차례 전환 끝에 jb318OnFlip(next) 훅', 'window.jb318OnFlip(next)' in fl)
 fa = func_src(html, 'v202SyncFlightAlerts')
@@ -408,7 +408,7 @@ E = lambda js: ctx.eval(js)
 J = lambda js: json.loads(ctx.eval(js))
 
 r = J("JSON.stringify({tier:window.jbGetTier(), ver:window.v318.version})")
-check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 331, str(r))
+check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 332, str(r))
 r = J("window.__proUnlocked = true; JSON.stringify({tier:window.jbGetTier()})")
 check('quickjs: 기본 등급 — jbProUnlocked() (30일 체험 중) → pro (기존 체험 흐름 호환)', r['tier'] == 'pro', str(r))
 r = J("window.__proUnlocked = false; window.v318.setTier('premium'); JSON.stringify({tier:window.jbGetTier()})")
@@ -436,8 +436,10 @@ check('quickjs: free 핸즈프리 20회째 → tick 이 핸즈프리 종료(프�
       r['earStop'] is True and r['earOn'] is False, str(r))
 r = J("window.v318.setTier('pro'); window.v318.earReset(); __st.earOn=false; window.v318.setNow(54000); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); JSON.stringify({blocked:!!ev.prevented, gate:window.v318.tierCheck('dialog')})")
 check('quickjs: pro 핸즈프리 — v329: 20회 무료 체험 허용(0회 즉시 차단 버그 수정) + 게이트 허용', r['blocked'] is False and r['gate'] is True, str(r))
-r = J("window.v318.setTier('pro'); localStorage.setItem('jb318_free_ear_turns','20'); __st.earOn=false; window.v318.setNow(54500); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); window.v318.earReset(); JSON.stringify({blocked:!!ev.prevented})")
-check('quickjs: pro 핸즈프리 20회 소진 → 차단 + 프리미엄 안내 (free 와 동일 · 카운터 초기화)', r['blocked'] is True, str(r))
+r = J("window.v318.setTier('pro'); localStorage.setItem('jb318_free_ear_turns','20'); localStorage.setItem('jb318_pro_ear_turns','0'); __st.earOn=false; window.v318.setNow(54500); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); JSON.stringify({blocked:!!ev.prevented, turns:window.v318.earTurns()})")
+check('quickjs: v332 등급별 카운터 분리 — free 20회 소진 뒤 PRO 로 바뀌면 pro 카운터 0회로 허용', r['blocked'] is False and r['turns'] == 0, str(r))
+r = J("window.v318.setTier('pro'); localStorage.setItem('jb318_pro_ear_turns','20'); __st.earOn=false; window.v318.setNow(54600); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); window.v318.earReset(); JSON.stringify({blocked:!!ev.prevented})")
+check('quickjs: pro 핸즈프리 20회 소진 → 차단 + 프리미엄 안내 (pro 카운터 기준 · 초기화)', r['blocked'] is True, str(r))
 r = J("window.v318.setTier('premium'); __st.earOn=false; window.v318.setNow(56000); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); JSON.stringify({blocked:!!ev.prevented, gate:window.v318.tierCheck('dialog')})")
 check('quickjs: premium 핸즈프리 — 허용 + 게이트 허용', r['blocked'] is False and r['gate'] is True, str(r))
 r = J("window.v318.setTier('free'); var ev={target:{id:'v304EarModeBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); JSON.stringify({blocked:!!ev.prevented})")

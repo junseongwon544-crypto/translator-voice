@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v326 검사 — June bee v326 (1.0.131 / versionCode 331) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
+"""v326 검사 — June bee v326 (1.0.132 / versionCode 332) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
 
   준 님 v325 실기기 진단: 멜로디(MediaPlayer)는 들리는데 대기 안내(playVoicePcm)는 dur=0(AudioTrack 초기화 실패),
   Speak 큐도 무음 → AudioTrack(MODE_STATIC) 재생 경로를 MediaPlayer 로 바꾼 핫픽스.
-  ① 버전 326 / 1.0.131 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 326 / 1.0.132 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — 리소스별 MediaPlayer 캐시(ensureClipPlayer) · playVoiceClipNow(setVolume·완료 리스너·seekTo(0)·start)
      · stopVoiceClipLocked(pause + seekTo(0) · 재사용) · releaseVoiceClipPlayers(onDestroy) · playVoicePcm(AudioTrack) 제거
      · pauseBegin 준비 실패 → false(JS TTS 폴백) · playSpeakCue 준비 실패 → 0(JS TTS 폴백) · diag played/engine mp
@@ -109,21 +109,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 326 / 1.0.131 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 326 / 1.0.132 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.131 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.132 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 331', 'version: 331,' in V318 and 'version: 325,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332', 'version: 332,' in V318 and 'version: 325,' not in V318)
 check('v327 공지 카드 7개 국어 noticeBody 맨 위 · v326 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v326 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v326 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -264,9 +264,9 @@ check('preloadVoiceClips — jb326-preload 백그라운드 WAV 파싱 · ui.post
       and 'clipFor(v325GuideNoRes(lc))' in PRE and 'ensureClipPlayer(R.raw.jb_sc_ko)' in PRE
       and 'ensureClipPlayer(R.raw.jb_sc_en)' in PRE and 'ensurePauseMusic()' in PRE and PRE.find('ui.post') > PRE.find('jb326-preload'))
 
-check('볼륨 상수 그대로 — PAUSE_MUSIC_VOL 0.09f · PAUSE_MUSIC_DUCK 0.035f · PAUSE_GUIDE_LEAD_MS 1200L · PAUSE_CLIP_GAIN 1.0f · SPEAK_CUE_GAIN 1.0f',
+check('볼륨 상수 그대로 — PAUSE_MUSIC_VOL 0.09f · PAUSE_MUSIC_DUCK 0.035f · v332 PAUSE_GUIDE_LEAD_MS 0L · PAUSE_CLIP_GAIN 1.0f · SPEAK_CUE_GAIN 1.0f',
       'const val PAUSE_MUSIC_VOL = 0.09f' in KT and 'const val PAUSE_MUSIC_DUCK = 0.035f' in KT
-      and 'const val PAUSE_GUIDE_LEAD_MS = 1200L' in KT and 'const val PAUSE_CLIP_GAIN = 1.0f' in KT
+      and 'const val PAUSE_GUIDE_LEAD_MS = 0L' in KT and 'const val PAUSE_CLIP_GAIN = 1.0f' in KT
       and 'const val SPEAK_CUE_GAIN = 1.0f' in KT)
 EM = kt_fun(KT, 'ensurePauseMusic')
 check('ensurePauseMusic(대기 멜로디) 유지 — MediaPlayer.create(R.raw.jb_pause_jingle) · isLooping · 9% 음량',
@@ -280,8 +280,8 @@ check('v326 전환 후에도 @JavascriptInterface 5종(pauseBegin/pauseEnd/playS
 print('\n[③ modules/v318-stereo-tier.js — 진단 prefix v326 · played 표시 · played<=0 TTS 폴백]')
 # ======================================================================
 DBT = js_fun(V318, 'diagBuildText')
-check("진단 prefix — 'v331 route=' + route · v326 prefix 잔존 0",
-      "'v331 route=' + route" in DBT and "'v326 route='" not in V318)
+check("진단 prefix — 'v332 route=' + route · v326 prefix 잔존 0",
+      "'v332 route=' + route" in DBT and "'v326 route='" not in V318)
 check("sp/pg 진단 — played 있으면 ' p<ms>' 붙임 (없으면 기존 형식 그대로)",
       "(sp.played != null ? ' p' + sp.played : '')" in DBT and "(pg.played != null ? ' p' + pg.played : '')" in DBT
       and "spTxt = 'sp='" in DBT and "pgTxt = 'pg='" in DBT)
@@ -410,9 +410,9 @@ r = json.loads(ctx.eval("""(() => {
   window.v318.paintDiag(true);
   return JSON.stringify({ ver: window.v318.version, sp: window.__speakText.slice(), diag: document.getElementById('v322Diag').textContent });
 })()"""))
-check('quickjs: v327 module version 329 · played>0 이면 TTS 폴백 없음', r['ver'] == 331 and r['sp'] == [], str(r)[:160])
+check('quickjs: v327 module version 329 · played>0 이면 TTS 폴백 없음', r['ver'] == 332 and r['sp'] == [], str(r)[:160])
 check("quickjs: 진단 칩 — v327 prefix · sp=ko d440 l27ms p440 · pg=ko+ear lead1210 d3210 p3210",
-      'v331 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
+      'v332 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
       r['diag'][-140:])
 
 # --- 2) played=0 (시작 실패) → speakCueDiag → speakText 「차례」 폴백 / pauseGuideDiag → commonGuide(대기 멘트) 폴백 ---
@@ -496,11 +496,11 @@ check('quickjs: v325 흐름 유지 — 차례 넘김 speakCue(en) · 대기 paus
 print('\n[⑤ 자동 대화 문턱·증폭 · 테스트 튜닝 패널 단말 · 차례 언어별 대기시간(ko 1.0s / 그 밖 1.4s)]')
 # ======================================================================
 V326T = open(os.path.join(MOD_DIR, 'v326-tune-panel.js'), encoding='utf-8').read()
-check('DeepgramSpeech 상수 — v330: 증폭 기본 1.8배 (EAR_GAIN_DEFAULT 1.8f · 1.0~3.5) · 문턱 기본 -42dB (EAR_FLOOR_DB_DEFAULT -42.0 · -56~-26)',
-      'private const val EAR_GAIN_DEFAULT = 1.8f' in DG and 'private const val EAR_GAIN_MIN = 1.0f' in DG
-      and 'private const val EAR_GAIN_MAX = 3.5f' in DG and 'private const val EAR_FLOOR_DB_DEFAULT = -42.0' in DG
+check('DeepgramSpeech 상수 — v332: 증폭 기본 3.2배 (EAR_GAIN_DEFAULT 3.2f · 1.0~3.5) · 문턱 기본 -46dB (EAR_FLOOR_DB_DEFAULT -46.0 · -56~-26)',
+      'private const val EAR_GAIN_DEFAULT = 3.2f' in DG and 'private const val EAR_GAIN_MIN = 1.0f' in DG
+      and 'private const val EAR_GAIN_MAX = 3.5f' in DG and 'private const val EAR_FLOOR_DB_DEFAULT = -46.0' in DG
       and 'private const val EAR_FLOOR_DB_MIN = -56.0' in DG and 'private const val EAR_FLOOR_DB_MAX = -26.0' in DG
-      and 'EAR_GAIN_DEFAULT = 1.0f' not in DG and 'EAR_FLOOR_DB_DEFAULT = -56.0' not in DG)
+      and 'EAR_GAIN_DEFAULT = 1.8f' not in DG and 'EAR_FLOOR_DB_DEFAULT = -42.0' not in DG)
 check('DeepgramSpeech 게이트 — 자동 대화(폰 마이크)도 튜닝 게이트(earGateCfg · 기본 ON) · SCO 주머니 모드만 항상 ON 유지',
       'val softGateOn = earGateCfg' in DG and 'val earGateCfg = if (scoPocket) true else earGateOn' in DG)
 check('DeepgramSpeech 문턱 — 자동 대화도 earFloorDb(기본 -42dB) 하나만 사용 · 소음 바닥+12dB 마진/절대 최소 -38dB 항 제거',
@@ -509,10 +509,10 @@ check('DeepgramSpeech 문턱 — 자동 대화도 earFloorDb(기본 -42dB) 하�
 check('DeepgramSpeech 증폭 — 자동 대화(폰 마이크) else 경로도 tunable earGain (v330 기본 1.8배) · SCO 고정값(-26dB/700ms) 유지',
       'else applyBluetoothGain(copy, earGain)' in DG and 'private const val SCO_FIXED_FLOOR_DB = -26.0' in DG
       and 'private const val SCO_FIXED_ENDPOINT_MS = 700' in DG)
-check('MainActivity 튜닝 기본값 — v330: gain 1.8 · gateOn true · floorDb -42.0 · endpointMs 1300 (옛 v256 복원)',
-      'private var earTuneGain = 1.8' in KT and 'private var earTuneGateOn = true' in KT
-      and 'private var earTuneFloorDb = -42.0' in KT and 'private var earTuneEndpointMs = 1300' in KT
-      and 'earTuneGain = 1.0' not in KT and 'earTuneFloorDb = -56.0' not in KT)
+check('MainActivity 튜닝 기본값 — v332: gain 3.2 · gateOn true · floorDb -46.0 · endpointMs 1000',
+      'private var earTuneGain = 3.2' in KT and 'private var earTuneGateOn = true' in KT
+      and 'private var earTuneFloorDb = -46.0' in KT and 'private var earTuneEndpointMs = 1000' in KT
+      and 'earTuneGain = 1.8' not in KT and 'earTuneFloorDb = -42.0' not in KT)
 check('MainActivity setEarphoneTune 브리지 유지 — gain 1.0~3.5 · floorDb -56~-26 클램프 · deepgramSpeech 에 즉시 전달',
       '@JavascriptInterface\n        fun setEarphoneTune(' in KT and 'earTuneGain = gain.coerceIn(1.0, 3.5)' in KT
       and 'earTuneFloorDb = floorDb.coerceIn(-56.0, -26.0)' in KT
@@ -520,10 +520,10 @@ check('MainActivity setEarphoneTune 브리지 유지 — gain 1.0~3.5 · floorDb
 check('MainActivity startListen — 튜닝값을 이어폰 모드가 아니어도(자동 대화) 매번 DeepgramSpeech 에 전달',
       'if (earphoneMode) {\n            try { ds.setEarphoneLangs(earphoneSl, earphoneTl) } catch (t: Throwable) { }\n        }\n        /* v326 🎛️ 테스트 튜닝값' in KT
       and '/* v326 🎛️ 테스트 튜닝값(증폭·문턱·게이트) — 자동 대화(폰 마이크)에도 적용되므로 이어폰 모드가 아니어도 넘긴다 */\n        try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }' in KT)
-check('v326-tune-panel.js — v330 정의값 { gain 1.8 · gateOn true · floorDb -42 · endpointMs 1300 } · def: 330 마커 · localStorage jb326_tune_v1',
+check('v326-tune-panel.js — v332 정의값 { gain 3.2 · gateOn true · floorDb -46 · endpointMs 1000 } · def: 332 마커 · localStorage jb326_tune_v1',
       'var LS = \'jb326_tune_v1\';' in V326T
-      and 'var DEF = { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 };' in V326T
-      and 'var DEF_MARK = 330;' in V326T)
+      and 'var DEF = { gain: 3.2, gateOn: true, floorDb: -46, endpointMs: 1000 };' in V326T
+      and 'var DEF_MARK = 332;' in V326T)
 check('v326-tune-panel — 설정 시트 #v221EarCard 안에 #v326TuneBox 를 만든다 (index.html 에 raw HTML 추가 없음)',
       'getElementById(\'v221EarCard\')' in V326T and 'mk(\'div\', \'v326TuneBox\'' in V326T
       and 'card.appendChild(box)' in V326T)
@@ -540,8 +540,8 @@ TBLK = V326T[V326T.find('var T = {'):V326T.find('};', V326T.find('var T = {'))]
 check('v326-tune-panel 문구 7개 국어 — 비한국어 한글 0건 · 모든 키에 ko/en 존재',
       all((k + ': {') in TBLK for k in ['head', 'hint', 'floor', 'gain', 'gate', 'reset', 'resetDone'])
       and not [m for m in re.findall(r"(?:en|ja|zh|th|vi|es): '([^']*)'", TBLK) if HANGUL.search(m)])
-check('index.html 대기시간 상수 — v328: V234_DIALOG_SILENCE_MIN_MS 1500 · V326_EN_SILENCE_MIN_MS 1700',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V326_EN_SILENCE_MIN_MS = 1700;' in html)
+check('index.html 대기시간 상수 — v332: V234_DIALOG_SILENCE_MIN_MS 1300 · V326_EN_SILENCE_MIN_MS 1400',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1300;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html)
 DSM = js_fun(html, 'dialogSilenceMs')
 check('dialogSilenceMs — listenLang 이 ko 면 1000 · 그 밖(en 등)은 1400 · 이어폰 모드는 기존 v 반환 유지',
       "var koTurn = String(listenLang || '').toLowerCase().split(/[-_]/)[0] === 'ko';" in DSM
@@ -607,12 +607,12 @@ r = json.loads(pctx.eval("""(() => {
     gainVal: all['v326GainVal'] ? all['v326GainVal'].textContent : '', epVal: all['v326EndpointVal'] ? all['v326EndpointVal'].textContent : '', head: all['v326TuneHead'] ? all['v326TuneHead'].textContent : '',
     ls: localStorage.getItem('jb326_tune_v1') });
 })()"""))
-check('quickjs: 패널 생성 — #v221EarCard 안 #v326TuneBox · 슬라이더/값/체크/버튼 id 존재 · v330 기본값 표시(-42dB · 1.8x · 1300ms)',
+check('quickjs: 패널 생성 — #v221EarCard 안 #v326TuneBox · 슬라이더/값/체크/버튼 id 존재 · v332 기본값 표시(-46dB · 3.2x · 1000ms)',
       r['hasBox'] is True and r['cardChild'] >= 1
       and all(k in r['ids'] for k in ['v326Floor', 'v326FloorVal', 'v326Gain', 'v326GainVal', 'v326Endpoint', 'v326EndpointVal', 'v326GateChk', 'v326TuneReset', 'v326TuneHead'])
-      and r['floorVal'] == '-42dB' and r['gainVal'] == '1.8x' and r['epVal'] == '1300ms' and r['head'] == '🎛️ 테스트 튜닝', str(r)[:220])
-check('quickjs: 부팅 시 기본값을 네이티브로 전달 — setEarphoneTune(1.8, true, -42, 1300) · 저장된 값이 없으면 기본값으로 동작',
-      r['calls'][-1:] == [[1.8, True, -42, 1300]] and r['ls'] is None, str(r['calls']))
+      and r['floorVal'] == '-46dB' and r['gainVal'] == '3.2x' and r['epVal'] == '1000ms' and r['head'] == '🎛️ 테스트 튜닝', str(r)[:220])
+check('quickjs: 부팅 시 기본값을 네이티브로 전달 — setEarphoneTune(3.2, true, -46, 1000) · 저장된 값이 없으면 기본값으로 동작',
+      r['calls'][-1:] == [[3.2, True, -46, 1000]] and r['ls'] is None, str(r['calls']))
 r = json.loads(pctx.eval("""(() => {
   var all = {}; (function walk(n){ if(!n) return; if(n.id) all[n.id] = n; for(var j=0;j<(n.children||[]).length;j++) walk(n.children[j]); })(document.getElementById('v326TuneBox'));
   window.__tuneCalls.length = 0;
@@ -626,12 +626,12 @@ r = json.loads(pctx.eval("""(() => {
   var afterGate = { calls: window.__tuneCalls.slice() };
   return JSON.stringify({ a: afterFloor, b: afterGain, c: afterGate, ls: localStorage.getItem('jb326_tune_v1'), api: !!window.v326Tune });
 })()"""))
-check('quickjs: 문턱 슬라이더 -30 → setEarphoneTune(1.8, true, -30, 1300) · 표시 "-30dB"',
-      r['a']['calls'] == [[1.8, True, -30, 1300]] and r['a']['val'] == '-30dB', str(r['a']))
-check('quickjs: 증폭 슬라이더 2.5 → setEarphoneTune(2.5, true, -30, 1300) · 표시 "2.5x"',
-      r['b']['calls'] == [[2.5, True, -30, 1300]] and r['b']['val'] == '2.5x', str(r['b']))
-check('quickjs: 소음 차단 체크 해제 → setEarphoneTune(2.5, false, -30, 1300) · localStorage 반영 · window.v326Tune API',
-      r['c']["calls"] == [[2.5, False, -30, 1300]] and json.loads(r['ls'])["gateOn"] is False and r['api'] is True, str(r['c']))
+check('quickjs: 문턱 슬라이더 -30 → setEarphoneTune(3.2, true, -30, 1000) · 표시 "-30dB"',
+      r['a']['calls'] == [[3.2, True, -30, 1000]] and r['a']['val'] == '-30dB', str(r['a']))
+check('quickjs: 증폭 슬라이더 2.5 → setEarphoneTune(2.5, true, -30, 1000) · 표시 "2.5x"',
+      r['b']['calls'] == [[2.5, True, -30, 1000]] and r['b']['val'] == '2.5x', str(r['b']))
+check('quickjs: 소음 차단 체크 해제 → setEarphoneTune(2.5, false, -30, 1000) · localStorage 반영 · window.v326Tune API',
+      r['c']["calls"] == [[2.5, False, -30, 1000]] and json.loads(r['ls'])["gateOn"] is False and r['api'] is True, str(r['c']))
 r = json.loads(pctx.eval("""(() => {
   var all = {}; (function walk(n){ if(!n) return; if(n.id) all[n.id] = n; for(var j=0;j<(n.children||[]).length;j++) walk(n.children[j]); })(document.getElementById('v326TuneBox'));
   window.__tuneCalls.length = 0;
@@ -639,9 +639,9 @@ r = json.loads(pctx.eval("""(() => {
   return JSON.stringify({ calls: window.__tuneCalls.slice(), floorVal: all['v326FloorVal'].textContent, gainVal: all['v326GainVal'].textContent,
     gate: all['v326GateChk'].checked, ls: localStorage.getItem('jb326_tune_v1'), toast: window.__toast });
 })()"""))
-check('quickjs: ↺ 기본값 — setEarphoneTune(1.8, true, -42, 1300) · 표시/체크/저장 초기화 · def: 330 마커 · 토스트',
-      r['calls'] == [[1.8, True, -42, 1300]] and r['floorVal'] == '-42dB' and r['gainVal'] == '1.8x'
-      and r['gate'] is True and json.loads(r['ls']) == {'gain': 1.8, 'gateOn': True, 'floorDb': -42, 'endpointMs': 1300, 'def': 330}
+check('quickjs: ↺ 기본값 — setEarphoneTune(3.2, true, -46, 1000) · 표시/체크/저장 초기화 · def: 332 마커 · 토스트',
+      r['calls'] == [[3.2, True, -46, 1000]] and r['floorVal'] == '-46dB' and r['gainVal'] == '3.2x'
+      and r['gate'] is True and json.loads(r['ls']) == {'gain': 3.2, 'gateOn': True, 'floorDb': -46, 'endpointMs': 1000, 'def': 332}
       and r['toast'] == '튜닝값을 기본값으로 되돌렸어요', str(r)[:200])
 
 
@@ -652,8 +652,8 @@ r = json.loads(pctx.eval("""(() => {
   all['v326Endpoint'].value = '1800'; all['v326Endpoint'].fire('input');
   return JSON.stringify({ calls: window.__tuneCalls.slice(), val: all['v326EndpointVal'].textContent, ls: localStorage.getItem('jb326_tune_v1') });
 })()"""))
-check('quickjs: 대기시간 슬라이더 1800 → setEarphoneTune(1.8, true, -42, 1800) · 표시 "1800ms" · 저장', 
-      r['calls'] == [[1.8, True, -42, 1800]] and r['val'] == '1800ms' and json.loads(r['ls'])['endpointMs'] == 1800, str(r))
+check('quickjs: 대기시간 슬라이더 1800 → setEarphoneTune(3.2, true, -46, 1800) · 표시 "1800ms" · 저장', 
+      r['calls'] == [[3.2, True, -46, 1800]] and r['val'] == '1800ms' and json.loads(r['ls'])['endpointMs'] == 1800, str(r))
 pctx.eval("window.v326Tune.reset();")
 
 # ======================================================================
@@ -709,8 +709,8 @@ r = json.loads(ctx.eval("""(() => {
 check('quickjs: srFinal(why=local) 뒤 확정 → cut=srFinal:local en ~1500ms n12 (칩에 표시)',
       'cut=srFinal:local en ' in r['d1'] and 'ms n12' in r['d1'], r['d1'][-90:])
 check('quickjs: JS 타이머 확정 → cut=timer ko ~400ms n5', 'cut=timer ko ' in r['d2'] and 'ms n5' in r['d2'], r['d2'][-90:])
-check('quickjs: 서버 speech_final 확정 → cut=srFinal:server en … n10 · 초기 상태는 cut=- (v331: 칩 끝에 earKey=0)', 
-      'cut=srFinal:server en ' in r['d3'] and 'ms n10' in r['d3'] and 'cut=-' in r['d0'] and r['d0'].rstrip().endswith('earKey=0'), (r['d3'][-60:], r['d0'][-40:]))
+check('quickjs: 서버 speech_final 확정 → cut=srFinal:server en … n10 · 초기 상태는 cut=- (v332: 칩 끝에 earKey=0 earKeyEv=0)', 
+      'cut=srFinal:server en ' in r['d3'] and 'ms n10' in r['d3'] and 'cut=-' in r['d0'] and r['d0'].rstrip().endswith('earKey=0 earKeyEv=0'), (r['d3'][-60:], r['d0'][-40:]))
 
 # ======================================================================
 print('\n[⑧ noSco1 통화 라우팅 안전장치 — 모노↔스테레오 왔다갔다 방지 (1초 감시 · pause/큐/장치 변화 때 정리)]')

@@ -35,7 +35,7 @@ v249 고침
        (원문 clamp(24px,7.6vw,34px) + 단어 뜻(v236ytw) · 번역 clamp(20px,6.4vw,28px) · 가운데 정렬 · 46vh 채움)
      · 문장이 없으면 #v249YtBigHint 「📖 문장을 기다리는 중…」 · 있으면 마지막 문장(V223_YT.cur / V232_YT_CAP.last / 노트)
      · 새 문장(v232YtHandleSentence) · 번역 완료(v223YtTranslate) · 노트 이동(v223YtShowNoteBox) 때 자동 갱신
-  ⑤ versionCode 263 / versionName 1.0.131 (9군데) · v249 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ⑤ versionCode 263 / versionName 1.0.132 (9군데) · v249 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v249_yt_textonly_empty_sentence.py [index.html 경로]
 """
@@ -161,20 +161,20 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 331', vc is not None and int(vc.group(1)) == 331, vc.group(1) if vc else '')
-check('gradle versionName 1.0.131', vn is not None and vn.group(1) == '1.0.131', vn.group(1) if vn else '')
-check('푸터 1.0.131', '<div class="footver">June bee Version 1.0.131</div>' in html)
-check('여행비서 버전 표기 1.0.131', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.131<', html) is not None)
-check('appVersion 7개 국어 = 1.0.131 · 1.0.131 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.131'[^}]*es:'June bee Version 1\.0\.131'\}", html) is not None
-      and html.count('1.0.131') == 9, str(html.count('1.0.131')))
+check('gradle versionCode 332', vc is not None and int(vc.group(1)) == 332, vc.group(1) if vc else '')
+check('gradle versionName 1.0.132', vn is not None and vn.group(1) == '1.0.132', vn.group(1) if vn else '')
+check('푸터 1.0.132', '<div class="footver">June bee Version 1.0.132</div>' in html)
+check('여행비서 버전 표기 1.0.132', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.132<', html) is not None)
+check('appVersion 7개 국어 = 1.0.132 · 1.0.132 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.132'[^}]*es:'June bee Version 1\.0\.132'\}", html) is not None
+      and html.count('1.0.132') == 9, str(html.count('1.0.132')))
 cards = re.findall(r'✨ June bee v249 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v249 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v249 공지가 각 언어 맨 위 (v248 카드보다 앞 · lang:\'<div class="ncard">…v249)',
       html.count('✨ June bee v249 ') == 7
       and html.find('✨ June bee v249 ') < html.find('✨ June bee v248 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v249 공지 한국어 — 글자만 크게 보기 · 영상 숨기고 · 큰 글씨 · 빈 전사 · E14 · 1.2초 · 다시 재생',
       all(k in ko_card for k in ['글자만 크게 보기', '영상을 숨기고', '큰 글씨', '빈 전사', 'E14', '1.2초', '다시 재생']),

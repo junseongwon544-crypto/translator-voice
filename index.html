@@ -7271,7 +7271,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.131</div>
+    <div class="footver">June bee Version 1.0.132</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8453,7 +8453,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.131</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.132</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -12993,13 +12993,7 @@ window.addEventListener('unhandledrejection', function(e){
     return aiReady();
   }
 
-  // v148: 웹 번역이 GTX_DEVICE_LANE_MS 안에 안 끝나면 기기 안 번역(ML Kit — 언어팩은 받아 둔 상태라
-  //   보통 수십 ms)도 같이 달리게 해 '먼저 온 쪽'을 쓴다. 웹이 정상 속도면 예전처럼 웹 번역만 쓴다(품질 유지).
-  // v150: 기다리는 시간을 0.9초 → 0.35초로 좁혔다. 인식이 끝난 뒤 번역이 뜨기까지 걸리던 체감 지연을
-  //   줄이려는 준 요청(2026-12-16) — 웹이 0.35초 안에 안 오면 기기 안 번역이 즉시 먼저 뜨고,
-  //   웹 번역이 더 빨리 오면 예전처럼 웹 번역을 쓴다.
-  //   · 웹이 그 전에 실패하면 기다리지 않고 바로 알린다 (상위 체인이 기기 안 번역으로 넘어간다)
-  //   · 웹과 기기 번역이 둘 다 실패했을 때만 실패
+  // v148/v150: 웹 번역이 0.35초 안에 안 오면 기기 안 번역(ML Kit)을 먼저 쓴다 — 웹이 더 빨리 오면 웹 번역 유지
   /* v250 ⚡ 기기 번역(ML Ki */
   function raceSlowDevice(webP, deviceFactory, onUpgrade){
     if(typeof deviceFactory !== 'function') return webP;
@@ -16734,9 +16728,9 @@ window.addEventListener('unhandledrejection', function(e){
 
   // v116: 자동 대화 모드도 화면의 대기속도를 쓴다 — 지금 듣는 쪽 패널의 값
   //   위 패널( pair[0] )로 들을 때는 #waitSel, 아래 패널로 들을 때는 #waitSel2
-  /* v234 자동 대화 말 끝 대기 최소 — v328: ko 1.5초 · 그 밖(en 등) 1.7초 (v221EarOn 이면 v 그대로) */
-  var V234_DIALOG_SILENCE_MIN_MS = 1500;
-  var V326_EN_SILENCE_MIN_MS = 1700; /* v328: ko 1.5s / other(en 등) 1.7s */
+  /* v234 자동 대화 말 끝 대기 최소 — v332: ko 1.3초 · 그 밖(en 등) 1.4초 (Deepgram endpointing 1.0초가 먼저 끊을 여유) */
+  var V234_DIALOG_SILENCE_MIN_MS = 1300;
+  var V326_EN_SILENCE_MIN_MS = 1400; /* v332: ko 1.3s / other(en 등) 1.4s */
   function dialogSilenceMs(){
     var v = dialogWaitMs(String(listenLang) === String(getDialogPair()[0]), GATHER_MS, GATHER_MS_2);
     try{ if(typeof v221EarOn !== 'undefined' && v221EarOn) return v; }catch(eE){}
@@ -16776,8 +16770,8 @@ window.addEventListener('unhandledrejection', function(e){
   function armDialogSilence(delayMs, text){
     clearTimeout(gatherTimer);
     dialogPendingText = String(text == null ? '' : text).trim() || dialogSpokenText();
-    /* v328: JS 확정 타이머에 +300ms 여유 — Deepgram endpointing(srFinal)이 먼저 문장을 끊을 기회를 준다 */
-    var ms = dialogSilenceLeftMs((delayMs == null) ? (dialogSilenceMs() + 300) : delayMs);
+    /* v332: JS 확정 타이머를 ko 1300·en 1400ms 로 줄임 — Deepgram endpointing(1000ms)이 먼저 끊을 여유 */
+    var ms = dialogSilenceLeftMs((delayMs == null) ? dialogSilenceMs() : delayMs);
     gatherTimer = setTimeout(dialogSentenceEnd, ms);
   }
   // 확정 대기만 정리한다 (누적 텍스트는 그대로 — 이어 듣기에서 쓴다)
@@ -16885,8 +16879,8 @@ window.addEventListener('unhandledrejection', function(e){
   function dialogStart(keepText){
     /* v318 ⏸ 10초 무음 자동 대기 — 대기 중에는 다시 듣지 않는다 */
     if(typeof window !== 'undefined' && window.jb318Paused && window.jb318Paused()) return;
-    /* v325 🎤 Speak 큐 소리가 끝나기 전에는 마이크를 열지 않는다 (큐 소리가 마이크로 되돌아오는 것 방지) */
-    if(typeof window !== 'undefined' && typeof window.jb325CueRemain === 'function'){ var __cr = window.jb325CueRemain(); if(__cr > 0){ clearTimeout(restartTimer); restartTimer = setTimeout(function(){ dialogStart(keepText); }, __cr + 30); return; } }
+    /* v332 🎤 큐 소리와 동시에 마이크를 연다 — 큐가 남아 있어도 대기 텀 0ms (재개·차례전환·Speak 큐 공통 · 원준성 08:10) */
+    if(typeof window !== 'undefined' && typeof window.jb325CueRemain === 'function'){ var __cr = window.jb325CueRemain(); }
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
     // v226: 이어폰 모드가 켜져 있으면 자동 대화 모드를 시작하지 않는다 (이어폰 모드를 끄고 돌아간다 — 동시에 켜짐 방지)
     if(typeof v221EarOn !== 'undefined' && v221EarOn){ try{ if(typeof v221EarStop === 'function') v221EarStop(); }catch(eEar1){} return; }
@@ -17200,7 +17194,7 @@ window.addEventListener('unhandledrejection', function(e){
     flipListen();
     stopRecog();
     clearTimeout(restartTimer);
-    restartTimer = setTimeout(dialogStart, 350);
+    restartTimer = setTimeout(dialogStart, 0);   /* v332: 350ms 텀 제거 — 차례 전환 직후 바로 듣기 */
     if(!(window.v307TurnToastBlock && window.v307TurnToastBlock())) toast(langInfo(listenLang).name + '로 듣기 시작');
   }
   dialogSwitch.addEventListener('click', switchTurnNow);
@@ -21038,7 +21032,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '131';
+    if(!ver) ver = '1.0.' + '132';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -21542,11 +21536,7 @@ window.addEventListener('unhandledrejection', function(e){
         return t;
       });
     }
-    // v119: 앱(Pro)에서 내 키가 401·403·429(키 오류·권한·한도)로 막히면 딱 한 번 중계 서버로 넘어간다
-    //       (키가 틀렸거나 무료 한도를 다 써도 앱이 멈추지 않게).
-    //       웹(무료)에서는 넘어가지 않는다 — 아무 키나 넣어 중계를 공짜로 쓰는 길을 막는다.
-    // v147: 사진 요청은 그 자체가 실패하면(모델이 이미지를 못 받거나 형식·크기 문제) 앱에서만 중계로 넘어간다.
-    //       중계 서버는 사진을 그대로 받아 답하는 것을 확인했다 — 카메라·앨범·라이브·메뉴판이 멈추지 않게.
+    // v119/v147: 앱에서 내 키 실패(401·403·429)나 사진 요청 실패면 중계 서버로 한 번 넘어간다 (웹은 안 넘어감)
     if(!useProxy && AI_PROXY_URL && aiIsApp()){
       req = req.catch(function(err){
         // v167: 무료 AI 체험이 끝났으면 내 키 실패 시에도 기본 프록시로 넘어가지 않는다
@@ -52038,6 +52028,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ speakNow = (typeof speaking !== 'undefined' && speaking); }catch(e0){}
     /* v256 🔇 읽는 중·번역 중에는 듣지 않는다 — done() 이 busy 를 풀고 v221EarKick 으로 다시 부른다 */
     if(speakNow || v256EarBusyNow()){ v221EarKick(250); return false; }
+    /* v332 🔇 핸즈프리 자체 에코 차단 — TTS 재생 직후 최소 꼬리 구간에는 마이크를 열지 않는다 */
+    if(typeof window !== 'undefined' && typeof window.jb332EarHold === 'function' && window.jb332EarHold()){ v221EarKick(120); return false; }
     /* v250 ⚡ 실시간 중간 번역 — 새 듣기 턴: 지난 미리보기·미리 번역 요청을 초기화한다 */
     try{ if(typeof v250PartialReset === 'function') v250PartialReset('ear-turn'); }catch(eP250er){}
     var r = null;
@@ -53008,6 +53000,8 @@ try{ v206ApplyLang(); }catch(e206L){}
          (typeof v180IsTtsEcho === 'function' && v180IsTtsEcho(t)) ||
          (typeof v177IsEcho === 'function' && v177IsEcho(t))){ try{ if(typeof v250PartialCancel === 'function') v250PartialCancel(); }catch(eP250ec0){} return false; }
     }catch(eE){}
+    /* v332 🔇 핸즈프리 자체 에코 — 방금 읽은 내 TTS 의 꼬리로 보이면 버린다 */
+    try{ if(typeof window.jb332EarDrop === 'function' && window.jb332EarDrop(t)){ try{ if(typeof v250PartialCancel === 'function') v250PartialCancel(); }catch(eP250ec1){} return false; } }catch(eE2){}
     /* v256 🔇 읽는 중(또는 번역 중)에 들어온 새 말은 무시한다 — 읽기가 끝나야 다시 듣는다 */
     if(v256EarBusyNow() || v256EarSpeaking()){ try{ if(typeof v250PartialCancel === 'function') v250PartialCancel(); }catch(eP256a){} return false; }
     v256EarSetBusy(true);
@@ -53017,6 +53011,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     var pair = v221Pair();
     var dir = v251EarDir(t, pair);
     var from = dir.from, to = dir.to, who = dir.who;
+    /* v332 🏷️ 상단 카드 배지를 실제 인식된 원문 언어로 맞춘다 */
+    try{ if(typeof window.jb332Badge === 'function') window.jb332Badge(from); }catch(eBg){}
     /* v254 🔔 방향 고정 ON 이어도 차례 알림음은 실제로 감지한 언어로 화자를 가른다
        (고정이면 from 이 늘 내 언어라 who 가 안 바뀌어 알림음이 첫 한 번만 울리던 것 수정) */
     var cueLang254 = dir.locked ? v221DetectLang(t) : from;
@@ -53068,14 +53064,16 @@ try{ v206ApplyLang(); }catch(e206L){}
     var plan = v221SpeakPlan(speaker);
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
     v221SetSpeaking(true);
+    try{ if(typeof window.jb332EarTts === 'function') window.jb332EarTts(true, tx); }catch(eEs){}
     var finished = false;
     var done = function(){
       if(finished) return; finished = true;
       try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm2){}
       v221SetSpeaking(false);
+      try{ if(typeof window.jb332EarTts === 'function') window.jb332EarTts(false, tx); }catch(eEe){}
       /* v256 🔇 다 읽었다 — 이제 다시 듣는다 */
       v256EarSetBusy(false);
-      if(v221EarOn) v221EarKick(80);
+      if(v221EarOn) v221EarKick((typeof window.jb332EarTailMs === 'function') ? window.jb332EarTailMs() : 80);
     };
     // v226: 양쪽 모두(기본)는 스테레오를 거치지 않고 일반 speakText 경로 그대로 — 최대 선명 음량
     //       L/R 분리일 때만 네이티브 스테레오(speakStereo · 소프트 게인 1.35배 · setVolume 1.0)
@@ -56202,8 +56200,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   var V229_DELIVERY = {
     TH:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/th/food/' },
          { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.co.th/' } ],
-    JP:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/jp' },
-         { n:'Wolt', pkg:'com.wolt.android', web:'https://wolt.com/ja/jpn' } ],
+    JP:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/jp' } ],
     VN:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/vn/food/' },
          { n:'ShopeeFood', pkg:'com.deliverynow', web:'https://shopeefood.vn/' },
          { n:'Be', pkg:'xyz.be.customer', web:'https://be.com.vn/' } ],
@@ -56216,7 +56213,7 @@ try{ v206ApplyLang(); }catch(e206L){}
          { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.sg/' } ],
     HK:[ { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.hk/' },
          /* v232: com.sankuai.keeta 는 Play 404 → Keeta 공식 글로벌 패키지(200 확인) */
-         { n:'Keeta', pkg:'com.sankuai.sailor.afooddelivery', web:'https://www.keeta.com/hk' } ],
+         { n:'Keeta', pkg:'com.sankuai.sailor.afooddelivery', web:'https://www.keeta-global.com/HK/zh-HK' } ],
     US:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/' },
          { n:'DoorDash', pkg:'com.dd.doordash', web:'https://www.doordash.com/' },
          { n:'Grubhub', pkg:'com.grubhub.android', web:'https://www.grubhub.com/' } ],
@@ -56234,7 +56231,7 @@ try{ v206ApplyLang(); }catch(e206L){}
          { n:'淘宝闪购 (Taobao)', pkg:'com.taobao.taobao', web:'https://www.ele.me/' } ],
     AU:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/au' },
          { n:'DoorDash', pkg:'com.dd.doordash', web:'https://www.doordash.com/' },
-         { n:'HungryPanda', pkg:'com.hungrypanda.waimai', web:'https://www.hungrypanda.co/au/' } ]
+         { n:'HungryPanda', pkg:'com.hungrypanda.waimai', web:'https://www.hungrypanda.co/' } ]
   };
   var v229DelCc = '', v229ParCc = '';
   function v229DelCcNow(){
@@ -59681,7 +59678,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;
+  var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -63159,7 +63156,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       var cm = v276El('v276CommModal'); if(cm && !cm.hidden) return false;
       if(typeof v178TopLayer === 'function'){ var L = v178TopLayer(); if(!L || L.id !== 'aiModal') return false; }
       var chk = ['jbSplash', 'v265First', 'v271TrManual', 'v271AsstManual', 'aiConnectModal'];
-      for(var i = 0; i < chk.length; i++){ var e = v276El(chk[i]); if(e && !e.hidden) return false; }
+      for(var i = 0; i < chk.length; i++){ var e = v276El(chk[i]); if(e && !e.hidden){ if(chk[i] === 'v265First'){ e.hidden = true; continue; }   /* v332: 스와이프로 커뮤니티를 열 때 공지가 가로채지 않게 */ return false; } }
       var menu = v276El('v274BgCtxMenu'); if(menu && String(menu.className || '').indexOf('v274open') >= 0) return false;
       var inner = ['aiSettingsBox', 'aiMenuBox', 'aiLiveBox', 'aiResultBox'];
       for(var j = 0; j < inner.length; j++){ var b = v276El(inner[j]); if(b && !b.hidden) return false; }
@@ -63198,6 +63195,17 @@ try{ v206ApplyLang(); }catch(e206L){}
     var sub = v276El('v276CommSub'); if(sub) sub.hidden = false;
     v276State.panel = ''; v276State.soon = '';
     cm.hidden = true;
+    /* v332: 번역기에서 스와이프로 들어온 커뮤니티는 닫을 때 비서가 아니라 번역기로 돌아간다 */
+    if(v276State.origin === 'translator' && (typeof v285SwipeMode !== 'function' || v285SwipeMode() !== 'assistant')){
+      v276State.origin = '';
+      try{ if(typeof closeAiModal === 'function') closeAiModal(); }catch(eO){}
+      v276PaintTabs(false);
+      v276PaintMode();
+      try{ if(typeof v291SyncEdgeTabs === 'function') v291SyncEdgeTabs(); }catch(eS291a){}
+      try{ if(typeof paintSwipeHints === 'function') paintSwipeHints(); }catch(eS291b){}
+      return true;
+    }
+    v276State.origin = '';
     try{ var ai = v276El('aiModal'); if(ai) ai.hidden = false; }catch(e1){}
     v276PaintTabs(false);
     v276PaintMode();
@@ -65004,7 +65012,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       var ai = v285El('aiModal');
       if(!ai || ai.hidden) return false;
       if(typeof v276CanOpenFromAssistant === 'function' && !v276CanOpenFromAssistant()) return false;
-      if(typeof v276OpenCommunity === 'function' && v276OpenCommunity('right')) return true;
+      if(typeof v276OpenCommunity === 'function' && v276OpenCommunity('right')){ try{ v276State.origin = 'translator'; }catch(eOr){} return true; }   /* v332: 닫으면 번역기로 복귀 */
     }catch(e){}
     return false;
   }
@@ -65565,6 +65573,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script src="modules/v328-screens.js"></script>
 <script src="modules/v329-menu-cleanup.js"></script>
 <script src="modules/v331-ui.js"></script>
+<script src="modules/v332-fix.js"></script>
 </body>
 
 </html>

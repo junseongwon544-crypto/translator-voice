@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v329 검사 — June bee v329 (1.0.131 / versionCode 331) 🧹 메뉴·커뮤니티 6건 정리
+"""v329 검사 — June bee v329 (1.0.132 / versionCode 332) 🧹 메뉴·커뮤니티 6건 정리
 
-  ① 버전 329 / 1.0.131 · v329 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 329 / 1.0.132 · v329 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② 🛵 현지 배달 앱 정리 — LINE MAN(태국 전용 Play)·Demae-can(일본 전용)·Deliveroo SG(2026-03-04 종료) 제거 · EU Deliveroo 유지
   ③ 🧭 번역기 상단 — [🐝 June bee][📥 오프라인팩] … [💎 Pro][ᛒ 블루투스][🐝 플로팅][⚙️ 설정] 순 · 360px 컴팩트 CSS
   ④ 🎧 주머니 모드 2줄 캡슐 — 👖 아이콘·초록 점 제거 · 「주머니 모드」 + ON/OFF 색 구분
@@ -61,21 +61,21 @@ def cut(a, b, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 329 / 1.0.131 · v329 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 329 / 1.0.132 · v329 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
-      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 330 · 폴백 1.0.131 · 1.0.128 잔존 0',
-      html.count('June bee Version 1.0.131') == 2
-      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
-      and "ver = '1.0.' + '131'" in html
+check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
+      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 330 · 폴백 1.0.132 · 1.0.128 잔존 0',
+      html.count('June bee Version 1.0.132') == 2
+      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
+      and "ver = '1.0.' + '132'" in html
       and '1.0.128' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.128 잔존 0',
-      V160.count('June bee Version 1.0.131') == 7 and '1.0.128' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 331', 'version: 331,' in V318 and 'version: 328,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.128 잔존 0',
+      V160.count('June bee Version 1.0.132') == 7 and '1.0.128' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332', 'version: 332,' in V318 and 'version: 328,' not in V318)
 check('v329 공지 카드 7개 국어 (v330 아래 · v328 위)',
       NOTICES.count('✨ June bee v329 업데이트') == 7
-      and NOTICES.find('✨ June bee v331 업데이트') < NOTICES.find('✨ June bee v329 업데이트') < NOTICES.find('✨ June bee v328 업데이트'))
+      and NOTICES.find('✨ June bee v332 업데이트') < NOTICES.find('✨ June bee v329 업데이트') < NOTICES.find('✨ June bee v328 업데이트'))
 cards = re.findall(r'✨ June bee v329 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v329 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -121,9 +121,9 @@ EU = cut('    EU:[', '],', DLV)
 check('TH — LINE MAN(com.linecorp.linemanth, 태국 전용 Play 배포) 제거 · GrabFood·foodpanda 유지',
       'com.linecorp.linemanth' not in TH and 'LINE MAN' not in TH
       and 'GrabFood' in TH and 'foodpanda' in TH)
-check('JP — Demae-can(出前館, com.demaecan.androidapp, 일본 전용) 제거 · Uber Eats·Wolt 유지',
+check('JP — v332: Demae-can 제거 · Wolt 일본 서비스 종료(2026-03-04) 제거 · Uber Eats 유지',
       'com.demaecan.androidapp' not in JP and 'Demae-can' not in JP
-      and 'com.ubercab.eats' in JP and 'com.wolt.android' in JP)
+      and 'com.ubercab.eats' in JP and 'com.wolt.android' not in JP and 'wolt.com/ja/jpn' not in JP)
 check('SG — Deliveroo(com.deliveroo.orderapp, 2026-03-04 싱가포르 서비스 종료) 제거 · GrabFood·foodpanda 유지',
       'com.deliveroo.orderapp' not in SG and 'Deliveroo' not in SG
       and 'GrabFood' in SG and 'foodpanda' in SG)

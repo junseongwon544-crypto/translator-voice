@@ -160,17 +160,18 @@ class DeepgramSpeech(private val context: Context) {
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
         /** v326 🎛️ 폰 마이크 기본값 — 자동 대화(자동 모드)·이어폰 모드(📱 폰 마이크) 공통, 테스트 튜닝 패널(v326-tune-panel.js)로 바로 바뀐다
-         *  · v330: 옛 v256 기본값 복원 — 증폭 1.8배 (v326 의 1.0배에서 되돌림) · 말 끝 대기 1,300ms 그대로 */
-        private const val EAR_GAIN_DEFAULT = 1.8f
+         *  · v330: 옛 v256 기본값 복원 — 증폭 1.8배 · 말 끝 대기 1,300ms
+         *  · v332: 조기 확정 완화(준 님 08:00 확정) — 증폭 3.2배 · 문턱 -46dB · 말 끝 대기 1,000ms */
+        private const val EAR_GAIN_DEFAULT = 3.2f
         private const val EAR_GAIN_MIN = 1.0f
         private const val EAR_GAIN_MAX = 3.5f
-        /** v326 🎛️ 소음 차단 문턱 기본 — v330: 옛 v256 기본값 -42dB 복원 (v326 의 -56dB 에서 되돌림)
+        /** v326 🎛️ 소음 차단 문턱 기본 — v330: -42dB · v332: -46dB (조기 컷 완화 · 준 님 확정)
          *  (범위 -56~-26dB · 2dB 단위 슬라이더 · 자동 대화·이어폰 공통) */
-        private const val EAR_FLOOR_DB_DEFAULT = -42.0
+        private const val EAR_FLOOR_DB_DEFAULT = -46.0
         private const val EAR_FLOOR_DB_MIN = -56.0
         private const val EAR_FLOOR_DB_MAX = -26.0
-        /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,300ms · 범위 700~2,000ms */
-        private const val EAR_ENDPOINT_DEFAULT_MS = 1300
+        /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,000ms (v332: 1,300→1,000) · 범위 700~2,000ms */
+        private const val EAR_ENDPOINT_DEFAULT_MS = 1000
         private const val EAR_ENDPOINT_MIN_MS = 700
         private const val EAR_ENDPOINT_MAX_MS = 2000
         /** v256 👖 주머니 모드(이어폰 마이크 SCO = btInput) 전용 고정값 — 준 실측(2026-12-20 03:41 · 자동 증폭 끄고 테스트):
@@ -535,6 +536,14 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var earGateOn = NOISE_GATE_ENABLED
     @Volatile private var earFloorDb = EAR_FLOOR_DB_DEFAULT
     @Volatile private var earEndpointMs = EAR_ENDPOINT_DEFAULT_MS
+    /* v332 🔇 자체 에코 차단 — TTS 읽는 동안·직후 꼬리 구간에는 PCM 을 Deepgram 으로 보내지 않고 0-무음만 흘린다 */
+    @Volatile private var ttsSuppressOn = false
+    @Volatile private var ttsSuppressUntil = 0L
+    fun setTtsSuppress(on: Boolean, tailMs: Long = 0L) {
+        ttsSuppressOn = on
+        ttsSuppressUntil = if (on) 0L else SystemClock.uptimeMillis() + tailMs.coerceAtLeast(0L)
+    }
+    private fun ttsSuppressedNow(): Boolean = ttsSuppressOn || SystemClock.uptimeMillis() < ttsSuppressUntil
 
     /** v237 🎛️ 테스트 튜닝값 설정 — v326: 이어폰·자동 대화 공통 · 범위 밖 값은 안전하게 잘라 저장한다 */
     fun setEarphoneTune(gain: Double, gateOn: Boolean, floorDb: Double, endpointMs: Int) {
@@ -1115,6 +1124,13 @@ class DeepgramSpeech(private val context: Context) {
                 }
                 /* v242: 프레임이 들어오는 중에도 벽시계 SCO 무음 감시 (소리가 아주 작아 scoHeard 가 안 될 수 있다) */
                 scoWallClockTick()
+
+                /* v332 🔇 TTS 재생 중·직후 꼬리 구간 — 소리를 보내지 않고 0-무음만 흘려 자기 목소리를 받아 적지 않게 */
+                if (ttsSuppressedNow()) {
+                    val zeroSil = ByteArray(bytes.size)
+                    for (st in streams) sendAudio(s, st, zeroSil)
+                    continue
+                }
 
                 // ★ v204: 읽는 즉시 linear16 바이너리 프레임으로 전송한다 (20ms = 640바이트)
                 // ★ v232: 🎧 소프트웨어 0-무음 게이트 비활성화 — 녹음된 실제 PCM 을 그대로 Deepgram 으로 보낸다

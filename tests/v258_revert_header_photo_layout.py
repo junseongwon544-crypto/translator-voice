@@ -133,20 +133,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.131 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.132 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 331', vc is not None and int(vc.group(1)) == 331, vc.group(1) if vc else '')
-check('gradle versionName 1.0.131', vn is not None and vn.group(1) == '1.0.131', vn.group(1) if vn else '')
-check('푸터 1.0.131', '<div class="footver">June bee Version 1.0.131</div>' in html)
-check('여행비서 버전 표기 1.0.131', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.131<', html) is not None)
-check('appVersion 7개 국어 = 1.0.131 · 1.0.131 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.131'[^}]*es:'June bee Version 1\.0\.131'\}", html) is not None
-      and html.count('1.0.131') == 9, str(html.count('1.0.131')))
+check('gradle versionCode 332', vc is not None and int(vc.group(1)) == 332, vc.group(1) if vc else '')
+check('gradle versionName 1.0.132', vn is not None and vn.group(1) == '1.0.132', vn.group(1) if vn else '')
+check('푸터 1.0.132', '<div class="footver">June bee Version 1.0.132</div>' in html)
+check('여행비서 버전 표기 1.0.132', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.132<', html) is not None)
+check('appVersion 7개 국어 = 1.0.132 · 1.0.132 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.132'[^}]*es:'June bee Version 1\.0\.132'\}", html) is not None
+      and html.count('1.0.132') == 9, str(html.count('1.0.132')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -234,10 +234,10 @@ check('A 📖 책자 보기 — #v256BookOverlay · v256BookOpen · v256NextBann
 check('B 🔇 TTS 읽는 중 듣기 멈춤 — V256_EAR_BUSY_MAX_MS 20000 · v256EarBusyNow · v256EarSetBusy (유지)',
       'var V256_EAR_BUSY_MAX_MS = 20000;' in html and 'function v256EarBusyNow(' in html and 'function v256EarSetBusy(' in html
       and 'if(speakNow || v256EarBusyNow()){ v221EarKick(250); return false; }' in func_src(html, 'v221EarListen'))
-check('C 🎚️ 이어폰 고정값 — V256_FIXED_TUNE {1.0, true, -26, 700} · v256MicModeBox · SCO_FIXED_GAIN 1.0f · v330 폰 마이크 1.8f',
+check('C 🎚️ 이어폰 고정값 — V256_FIXED_TUNE {1.0, true, -26, 700} · v256MicModeBox · SCO_FIXED_GAIN 1.0f · v332 폰 마이크 3.2f',
       'var V256_FIXED_TUNE = { gain: 1.0, gateOn: true, floorDb: -26, endpointMs: 700 };' in html
       and all(x in html for x in ['id="v256MicModeBox"', 'id="v256MicPhone"', 'id="v256MicPocket"'])
-      and 'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT)
+      and 'private const val SCO_FIXED_GAIN = 1.0f' in DG_KT and 'private const val EAR_GAIN_DEFAULT = 3.2f' in DG_KT)
 check('D 🐛 오류 코드 trace — jbTraceJs(\'yt:error\' …) · ear:error S1/S4 (유지)',
       "jbTraceJs('yt:error E1" not in html and "jbTraceJs('yt:' + kind" in func_src(html, 'v232YtAudioEvent')
       and "jbTraceJs('ear:error ' + String(code || 'other')" in func_src(html, 'v221EarListen'))
