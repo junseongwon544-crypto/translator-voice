@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v330 검사 — June bee v330 (1.0.130 / versionCode 330) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
+"""v330 검사 — June bee v330 (1.0.131 / versionCode 331) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
 
   ① [P0] 자동 대화 + 이어폰 MediaSession 오디오 포커스 — startAutoMediaSession 이 requestAudioFocus(3)·setPlaybackToLocal(STREAM_MUSIC)
      · stopAutoMediaSession 이 abandonAudioFocus(kindOnly = 3) · focusKind 3 은 setBluetoothKeep(false) 가 못 뺏는다
@@ -9,7 +9,7 @@
      · localStorage jb326_tune_v1 1회 마이그레이션(def: 330 마커 없으면 새 기본값으로 리셋·저장, gateOn 유지) · SCO 주머니 모드 고정값 불변
   ③ JS 확정 타이머 +300ms — armGatherTimer 가 null 을 넘겨 ko 1800ms / en 2000ms (명시 delayMs 는 그대로)
   ④ 자동 대화(noSco1) SCO 잔존 정리 — kickBluetoothSco 가드 · autoScoGuardTick 2패스 재시도 · amScoSrc 호출원 기록 · 주머니/이어폰 경로 보존
-  ⑤ 진단 칩 버전 접두어 v330 · ver 330 · notices v330 7개 국어 맨 위 · 버전/자산 SHA/esprima/4.29MB
+  ⑤ 진단 칩 버전 접두어 v331 · ver 331 · notices v330 7개 국어 (v331 아래) · 버전/자산 SHA/esprima/4.29MB
 
   python3 tests/v330_earbud_focus_tune.py
 """
@@ -120,23 +120,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 330 / 1.0.130 · v330 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 331 / 1.0.131 · v331 공지 7개 국어 맨 위 · v330 공지 그 아래 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 330 · versionName "1.0.130"',
-      re.search(r'versionCode\s*=\s*330\b', GRADLE_TXT) is not None and 'versionName = "1.0.130"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.130 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 330 · 폴백 1.0.130 · 1.0.129 잔존 0',
-      html.count('June bee Version 1.0.130') == 2
-      and "var V265_VERSION = '1.0.' + '130', V265_VERSION_CODE = 330;" in html
-      and "ver = '1.0.' + '130'" in html
-      and '1.0.129' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.130 · 1.0.129 잔존 0',
-      V160.count('June bee Version 1.0.130') == 7 and '1.0.129' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 330 · v329 잔존 0',
-      'version: 330,' in V318 and 'version: 329,' not in V318)
-check('v330 공지 카드 7개 국어 noticeBody 맨 위 · v329 아래',
+check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
+      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 331 · 폴백 1.0.131 · 1.0.130 잔존 0',
+      html.count('June bee Version 1.0.131') == 2
+      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
+      and "ver = '1.0.' + '131'" in html
+      and '1.0.130' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.130 잔존 0',
+      V160.count('June bee Version 1.0.131') == 7 and '1.0.130' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 331 · v330 잔존 0',
+      'version: 331,' in V318 and 'version: 330,' not in V318)
+check('v330 공지 카드 7개 국어 (v331 아래 · v329 위)',
       NOTICES.count('✨ June bee v330 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v330 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v330 업데이트') < NOTICES.find('✨ June bee v329 업데이트'))
+      and NOTICES.find('✨ June bee v331 업데이트') < NOTICES.find('✨ June bee v330 업데이트') < NOTICES.find('✨ June bee v329 업데이트'))
 cards = re.findall(r'✨ June bee v330 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v330 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -230,8 +229,8 @@ check('getAudioDiag 읽기 전용 유지 — stopBluetoothSco/clearCommunication
       'stopBluetoothSco' not in GAD and 'clearCommunicationDevice' not in GAD and 'am.mode =' not in GAD
       and 'startBluetoothSco' not in GAD and 'setCommunicationDevice' not in GAD and 'setBluetoothKeep' not in GAD)
 DBT = js_fun(V318, 'diagBuildText')
-check("diagBuildText — 'v330 route=' + route · v327 prefix 잔존 0",
-      "'v330 route=' + route" in DBT and "'v327 route='" not in V318)
+check("diagBuildText — 'v331 route=' + route · v327 prefix 잔존 0",
+      "'v331 route=' + route" in DBT and "'v327 route='" not in V318)
 check('diagBuildText — earKey=n:code (수신 없으면 earKey=0) · amScoSrc 있으면 scoFrom= · 칩 끝에 붙임',
       'var ekN = (nd.earKeyN != null) ? Number(nd.earKeyN) : 0;' in DBT
       and "ekTxt = (ekN > 0) ? ('earKey=' + ekN + ':' + ((nd.earKeyCode != null) ? Number(nd.earKeyCode) : 0)) : 'earKey=0'" in DBT
@@ -445,7 +444,7 @@ r = json.loads(ctx.eval("""(() => {
   var off = __bcalls.filter(function(c){ return c[0] === 'setAutoMediaSession'; }).map(function(c){ return c[1]; });
   return JSON.stringify({ ver: window.v318.version, t1: t1, t2: t2, off: off });
 })()"""))
-check('quickjs: v318 module version 330 · 칩이 v330 prefix 로 시작', r['ver'] == 330 and r['t1'].startswith('v330 route=A2DP'), str(r['ver']))
+check('quickjs: v318 module version 331 · 칩이 v331 prefix 로 시작', r['ver'] == 331 and r['t1'].startswith('v331 route=A2DP'), str(r['ver']))
 check('quickjs: 진단 칩 침 끝 — gap=1000 | earKey=3:85 | scoFrom=acquireBtMic:m3 · am= 토큰 유지',
       r['t1'].endswith(' | gap=1000 | earKey=3:85 | scoFrom=acquireBtMic:m3')
       and 'am=0×0(last=autoScoGuard:m0 chg32 guard:3→0 sco1)' in r['t1'], r['t1'][-110:])

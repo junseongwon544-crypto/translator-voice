@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v326 검사 — June bee v326 (1.0.130 / versionCode 330) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
+"""v326 검사 — June bee v326 (1.0.131 / versionCode 331) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
 
   준 님 v325 실기기 진단: 멜로디(MediaPlayer)는 들리는데 대기 안내(playVoicePcm)는 dur=0(AudioTrack 초기화 실패),
   Speak 큐도 무음 → AudioTrack(MODE_STATIC) 재생 경로를 MediaPlayer 로 바꾼 핫픽스.
-  ① 버전 326 / 1.0.130 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 326 / 1.0.131 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — 리소스별 MediaPlayer 캐시(ensureClipPlayer) · playVoiceClipNow(setVolume·완료 리스너·seekTo(0)·start)
      · stopVoiceClipLocked(pause + seekTo(0) · 재사용) · releaseVoiceClipPlayers(onDestroy) · playVoicePcm(AudioTrack) 제거
      · pauseBegin 준비 실패 → false(JS TTS 폴백) · playSpeakCue 준비 실패 → 0(JS TTS 폴백) · diag played/engine mp
@@ -109,21 +109,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 326 / 1.0.130 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 326 / 1.0.131 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 330 · versionName "1.0.130"',
-      re.search(r'versionCode\s*=\s*330\b', GRADLE_TXT) is not None and 'versionName = "1.0.130"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.130 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.130 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.130') == 2
-      and "var V265_VERSION = '1.0.' + '130', V265_VERSION_CODE = 330;" in html
-      and "ver = '1.0.' + '130'" in html
+check('build.gradle.kts versionCode 331 · versionName "1.0.131"',
+      re.search(r'versionCode\s*=\s*331\b', GRADLE_TXT) is not None and 'versionName = "1.0.131"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.131 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.131 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.131') == 2
+      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
+      and "ver = '1.0.' + '131'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.130 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.130') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 330', 'version: 330,' in V318 and 'version: 325,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.131 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.131') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 331', 'version: 331,' in V318 and 'version: 325,' not in V318)
 check('v327 공지 카드 7개 국어 noticeBody 맨 위 · v326 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v330 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v331 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v326 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v326 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -280,8 +280,8 @@ check('v326 전환 후에도 @JavascriptInterface 5종(pauseBegin/pauseEnd/playS
 print('\n[③ modules/v318-stereo-tier.js — 진단 prefix v326 · played 표시 · played<=0 TTS 폴백]')
 # ======================================================================
 DBT = js_fun(V318, 'diagBuildText')
-check("진단 prefix — 'v330 route=' + route · v326 prefix 잔존 0",
-      "'v330 route=' + route" in DBT and "'v326 route='" not in V318)
+check("진단 prefix — 'v331 route=' + route · v326 prefix 잔존 0",
+      "'v331 route=' + route" in DBT and "'v326 route='" not in V318)
 check("sp/pg 진단 — played 있으면 ' p<ms>' 붙임 (없으면 기존 형식 그대로)",
       "(sp.played != null ? ' p' + sp.played : '')" in DBT and "(pg.played != null ? ' p' + pg.played : '')" in DBT
       and "spTxt = 'sp='" in DBT and "pgTxt = 'pg='" in DBT)
@@ -410,9 +410,9 @@ r = json.loads(ctx.eval("""(() => {
   window.v318.paintDiag(true);
   return JSON.stringify({ ver: window.v318.version, sp: window.__speakText.slice(), diag: document.getElementById('v322Diag').textContent });
 })()"""))
-check('quickjs: v327 module version 329 · played>0 이면 TTS 폴백 없음', r['ver'] == 330 and r['sp'] == [], str(r)[:160])
+check('quickjs: v327 module version 329 · played>0 이면 TTS 폴백 없음', r['ver'] == 331 and r['sp'] == [], str(r)[:160])
 check("quickjs: 진단 칩 — v327 prefix · sp=ko d440 l27ms p440 · pg=ko+ear lead1210 d3210 p3210",
-      'v330 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
+      'v331 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
       r['diag'][-140:])
 
 # --- 2) played=0 (시작 실패) → speakCueDiag → speakText 「차례」 폴백 / pauseGuideDiag → commonGuide(대기 멘트) 폴백 ---
@@ -709,7 +709,7 @@ r = json.loads(ctx.eval("""(() => {
 check('quickjs: srFinal(why=local) 뒤 확정 → cut=srFinal:local en ~1500ms n12 (칩에 표시)',
       'cut=srFinal:local en ' in r['d1'] and 'ms n12' in r['d1'], r['d1'][-90:])
 check('quickjs: JS 타이머 확정 → cut=timer ko ~400ms n5', 'cut=timer ko ' in r['d2'] and 'ms n5' in r['d2'], r['d2'][-90:])
-check('quickjs: 서버 speech_final 확정 → cut=srFinal:server en … n10 · 초기 상태는 cut=- (v330: 칩 끝에 earKey=0)', 
+check('quickjs: 서버 speech_final 확정 → cut=srFinal:server en … n10 · 초기 상태는 cut=- (v331: 칩 끝에 earKey=0)', 
       'cut=srFinal:server en ' in r['d3'] and 'ms n10' in r['d3'] and 'cut=-' in r['d0'] and r['d0'].rstrip().endswith('earKey=0'), (r['d3'][-60:], r['d0'][-40:]))
 
 # ======================================================================

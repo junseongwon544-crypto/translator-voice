@@ -92,16 +92,16 @@ def var_line(name):
     return m.group(0) if m else ''
 
 
-print('[① 버전 292 / 1.0.130 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.131 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 330 · versionName 1.0.130',
-      vc is not None and int(vc.group(1)) == 330 and vn is not None and vn.group(1) == '1.0.130')
-check('1.0.130 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.130') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '130'" in html
-      and "var V265_VERSION = '1.0.' + '130', V265_VERSION_CODE = 330;" in html
-      and "June bee Version 1.0.130" in html, str(html.count('1.0.130')))
+check('gradle versionCode 331 · versionName 1.0.131',
+      vc is not None and int(vc.group(1)) == 331 and vn is not None and vn.group(1) == '1.0.131')
+check('1.0.131 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.131') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '131'" in html
+      and "var V265_VERSION = '1.0.' + '131', V265_VERSION_CODE = 331;" in html
+      and "June bee Version 1.0.131" in html, str(html.count('1.0.131')))
 cards = re.findall(r'✨ June bee v291 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['퀵 메뉴', '배터리 제한 없음', '일직선', '알약 탭', '붙여넣기', '정오', '오늘의 숙소 기준', '3장', '90%']
 missing = [k for k in ko_need if not cards or k not in cards[0]]

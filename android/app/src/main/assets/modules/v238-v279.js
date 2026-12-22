@@ -550,6 +550,19 @@
     try{ if(String(localStorage.getItem('ai_key_cloudflare') || '').trim() && String(localStorage.getItem('ai_cf_account_v1') || '').trim()) return true; }catch(e2){}
     return false;
   }
+  /* v331 (#8): 지금 골라 둔 AI(Gemini / Cloudflare)에 키가 이미 있는지 — 화면의 #aiProviderSel 기준 */
+  function ai238ProviderKeyed(){
+    var p = 'gemini';
+    try{
+      var sel = gid('aiProviderSel');
+      if(sel && sel.value) p = String(sel.value);
+      else p = String(localStorage.getItem('ai_provider_v1') || 'gemini');
+    }catch(e){}
+    try{
+      if(p === 'cloudflare') return !!(String(localStorage.getItem('ai_key_cloudflare') || '').trim() && String(localStorage.getItem('ai_cf_account_v1') || '').trim());
+      return !!(String(localStorage.getItem('ai_key_gemini') || localStorage.getItem('gemini_key_v1') || '').trim());
+    }catch(e2){ return false; }
+  }
   function ai238TrialLocked(){
     try{ if(typeof window.jb238TrialLocked === 'function') return !!window.jb238TrialLocked(); }catch(e){}
     return false;
@@ -565,8 +578,19 @@
       try{ keyCard.classList.toggle('on', ai238Mode === 'key'); keyCard.setAttribute('aria-pressed', ai238Mode === 'key' ? 'true' : 'false'); }catch(e2){}
     }
     var pane = gid('ai238KeyPane'); if(pane) pane.hidden = (ai238Mode !== 'key');
+    /* v331 (#8): 지금 고른 AI 에 키가 이미 연결돼 있으면 「1. 무료 키 받기」·「2. 붙여넣기」 단계는 숨긴다
+       · 키가 없을 때의 기존 흐름(카드 2장 → 1·2단계)은 그대로 · 새 키는 🗑️ 내 키 지우기 / ⚙️ 설정 으로 */
+    var keyed = ai238ProviderKeyed();
+    var secGet = gid('v286KeySecGet'); if(secGet) secGet.hidden = keyed;
+    var secPaste = gid('v286KeySecPaste'); if(secPaste) secPaste.hidden = keyed;
     /* v265: 키를 넣는 단계에서는 「확인」 한 번으로 저장·연결·닫기까지 끝난다 — 별도 「이 설정으로 시작하기」 단계는 숨긴다 */
     var doneBtn = gid('aiSettingsDoneBtn'); if(doneBtn) doneBtn.hidden = (ai238Mode === 'key');
+    /* v331: 키가 이미 연결돼 1·2단계를 숨긴 상태에서는 닫기 길로 「✓ 이 설정으로 시작하기」를 보여 준다 */
+    if(doneBtn && keyed && ai238Mode === 'key') doneBtn.hidden = false;
+    /* v331: 초록 배너는 #aiKeyMine 한 개만 — 키 모드에서는 #aiConnStatus 의 같은 문구를 숨긴다 (중복 방지) */
+    var conn = gid('aiConnStatus');
+    if(conn && keyed && ai238Mode === 'key') conn.hidden = true;
+    if(keyed){ try{ if(typeof window.aiSyncAutoStatus === 'function') window.aiSyncAutoStatus(); }catch(e331s){} }
     var adv = gid('ai238AdvBox'); if(adv) adv.hidden = !ai238AdvOpen;
     var tg = gid('ai238AdvToggle');
     if(tg){

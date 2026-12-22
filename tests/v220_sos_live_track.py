@@ -14,7 +14,7 @@
       - ⏹️ 추적 중지 → 지문/생체인증(BiometricPrompt · passportUnlock · vaultOpen · v202LockGate) 0회 · 오직 4자리 PIN(#v220PinModal)
       - PIN 미설정 시 토글을 켤 때 4자리 PIN을 먼저 설정 · 여권 PIN(jb202_pass_pin_v1) 있으면 공유
       - /sos-stop + 루프 중지 + 배너 숨김 · 서버 409(stopped) 면 로컬 루프 종료
-  · versionCode 248 / versionName 1.0.130 · v220 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.131 · v220 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v220_sos_live_track.py
 """
@@ -140,13 +140,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 330', vc is not None and int(vc.group(1)) == 330, vc.group(1) if vc else '')
-check('gradle versionName 1.0.130', vn is not None and vn.group(1) == '1.0.130', vn.group(1) if vn else '')
-check('푸터 1.0.130', '<div class="footver">June bee Version 1.0.130</div>' in html)
-check('여행비서 버전 표기 1.0.130', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.130<', html) is not None)
-check('appVersion 7개 국어 = 1.0.130',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.130'[^}]*es:'June bee Version 1\.0\.130'\}", html) is not None)
-check('1.0.130 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.130') == 9, str(html.count('1.0.130')))
+check('gradle versionCode 331', vc is not None and int(vc.group(1)) == 331, vc.group(1) if vc else '')
+check('gradle versionName 1.0.131', vn is not None and vn.group(1) == '1.0.131', vn.group(1) if vn else '')
+check('푸터 1.0.131', '<div class="footver">June bee Version 1.0.131</div>' in html)
+check('여행비서 버전 표기 1.0.131', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.131<', html) is not None)
+check('appVersion 7개 국어 = 1.0.131',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.131'[^}]*es:'June bee Version 1\.0\.131'\}", html) is not None)
+check('1.0.131 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.131') == 9, str(html.count('1.0.131')))
 check('1.0.19 잔재 0', html.count('1.0.19') == 0, str(html.count('1.0.19')))
 check('v220 공지 카드 7개 국어', html.count('✨ June bee v220 ') == 7, str(html.count('✨ June bee v220 ')))
 cards = re.findall(r'✨ June bee v220 [^<]*</b><span class="ntx">([^<]*)</span>', html)
