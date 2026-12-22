@@ -7020,7 +7020,8 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="brand">
       <div class="brandline">
         <span class="jblogo"><span class="jbmark">🐝</span><span class="jbword">June <i>bee</i></span></span>
-        <!-- v287: 📥 오프라인팩(#proBtn)은 💎 Pro · 🐝 PRO 옆 글씨 버튼으로 옮겼다 -->
+        <!-- v329: 📥 오프라인팩(#proBtn)은 June bee(준비) 바로 옆으로 · 오른쪽 끝은 [ᛒ 블루투스][🐝 플로팅][⚙️ 설정] 순 -->
+        <button type="button" class="v256hicon v287packbtn" id="proBtn" aria-label="📥 오프라인팩" title="📥 오프라인팩"><span id="proBtnLab">📥 오프라인팩</span></button>
         <span class="jbtag v234moved">Travel Voice</span>
         <!-- ==== v260 🚕 택시 — 맨 위 헤더 줄에서 ⚙️ 설정 꾹 누르기 부채꼴(V215_SET_FAN)로 옮겼다 (v158 의 맨 위 알약 버튼은 없앰) ==== -->
         <!-- ==== v243 💎 Pro 업그레이드 — v240에는 둘째 줄 아래 따로 선 줄(.v240probar)이었는데, 준 요청(2026-12-19)
@@ -7038,12 +7039,10 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- v234: ⚙️ 설정을 맨 위 줄(로고 · 🚕 택시 · 🐝 PRO 다음)으로 -->
         <!-- v234: 웹·미지원 기기에서는 앱 안 플로팅 🐝 PRO(#v178FloatBtn)가 숨겨지므로, 같은 자리에 🐝 PRO 버튼을 보여 준다 (앱에서는 #v178FloatBtn 이 보이면 자동 숨김) -->
         <button type="button" class="v234toppro" id="v234TopPro" aria-label="🐝 PRO 혜택과 요금제 보기" title="🐝 PRO · 혜택과 요금제 보기"><span class="v234tpemoji">🐝</span><span class="v234tppro">PRO</span></button>
-        <!-- ==== v287 📥 오프라인팩 — 💎 Pro · 🐝 PRO 옆 글씨 버튼 (7개 국어 · 누르면 지금처럼 오프라인 언어팩) ==== -->
-        <button type="button" class="v256hicon v287packbtn" id="proBtn" aria-label="📥 오프라인팩" title="📥 오프라인팩"><span id="proBtnLab">📥 오프라인팩</span></button>
+        <!-- v324 📶 블루투스 설정 바로가기 — v329: 🐝 플로팅 · ⚙️ 설정 왼쪽 자리 -->
+        <button type="button" id="btSetBtn" aria-label="📶 블루투스 설정 · 눌러서 설정 열기" title="📶 블루투스 설정 · 눌러서 설정 열기">ᛒ</button>
         <!-- ==== v273 🐝 설정 첫 2일 삐꼼 힌트 — ⚙️ 버튼에서 🚕🗺️🌙 미니 부채꼴이 살짝 나왔다 들어간다 ==== -->
         <span class="v273setwrap" id="v273SetWrap"><span id="v273SetHint" aria-hidden="true"><i>🚕</i><i>🗺️</i><i>🌙</i></span><button type="button" class="mapbtn v234setbtn" id="setBtn" aria-label="설정" title="설정">⚙️</button></span>
-        <!-- v324 📶 블루투스 설정 바로가기 — ⚙️ 옆 작은 ᛒ 버튼 (폰의 블루투스 설정 화면을 연다) -->
-        <button type="button" id="btSetBtn" aria-label="📶 블루투스 설정 · 눌러서 설정 열기" title="📶 블루투스 설정 · 눌러서 설정 열기">ᛒ</button>
         <!-- v168: 그 옆 공지 아이콘 (📢) — 누르면 공지사항 모달(#noticeModal) · v234: ⚙️ 설정 안내로 이동 -->
         <button type="button" class="jbnotice v234moved" id="topNoticeBtn" title="📢 공지사항 · 새 소식" aria-label="📢 공지사항">📢</button>
         <span class="jbtail v234moved" id="jbTail">준비된 해외여행</span>
@@ -7272,7 +7271,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.128</div>
+    <div class="footver">June bee Version 1.0.129</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8454,7 +8453,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.128</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.129</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -21034,7 +21033,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '128';
+    if(!ver) ver = '1.0.' + '129';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -56197,10 +56196,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   var V229_DELIVERY_ORDER = ['TH','JP','VN','TW','KR','SG','HK','US','EU','PH','ID','MY','CN','AU'];
   var V229_DELIVERY = {
     TH:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/th/food/' },
-         { n:'LINE MAN', pkg:'com.linecorp.linemanth', web:'https://lineman.line.me/' },
          { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.co.th/' } ],
     JP:[ { n:'Uber Eats', pkg:'com.ubercab.eats', web:'https://www.ubereats.com/jp' },
-         { n:'Demae-can (出前館)', pkg:'com.demaecan.androidapp', web:'https://demae-can.com/' },
          { n:'Wolt', pkg:'com.wolt.android', web:'https://wolt.com/ja/jpn' } ],
     VN:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/vn/food/' },
          { n:'ShopeeFood', pkg:'com.deliverynow', web:'https://shopeefood.vn/' },
@@ -56211,8 +56208,7 @@ try{ v206ApplyLang(); }catch(e206L){}
          { n:'쿠팡이츠', pkg:'com.coupang.mobile.eats', web:'https://www.coupangeats.com/' },
          { n:'요기요', pkg:'com.fineapp.yogiyo', web:'https://www.yogiyo.co.kr/' } ],
     SG:[ { n:'GrabFood', pkg:'com.grabtaxi.passenger', web:'https://www.grab.com/sg/food/' },
-         { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.sg/' },
-         { n:'Deliveroo', pkg:'com.deliveroo.orderapp', web:'https://deliveroo.com.sg/' } ],
+         { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.sg/' } ],
     HK:[ { n:'foodpanda', pkg:'com.global.foodpanda.android', web:'https://www.foodpanda.hk/' },
          /* v232: com.sankuai.keeta 는 Play 404 → Keeta 공식 글로벌 패키지(200 확인) */
          { n:'Keeta', pkg:'com.sankuai.sailor.afooddelivery', web:'https://www.keeta.com/hk' } ],
@@ -59680,7 +59676,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;
+  var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -65562,6 +65558,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script src="modules/v318-stereo-tier.js"></script>
 <script src="modules/v326-tune-panel.js"></script>
 <script src="modules/v328-screens.js"></script>
+<script src="modules/v329-menu-cleanup.js"></script>
 </body>
 
 </html>

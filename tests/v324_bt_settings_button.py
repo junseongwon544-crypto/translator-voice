@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v324 검사 — June bee v324 (1.0.128 / versionCode 328) 📶 블루투스 설정 버튼(#btSetBtn)
+"""v324 검사 — June bee v324 (1.0.129 / versionCode 329) 📶 블루투스 설정 버튼(#btSetBtn)
 
-  ① 버전 324 / 1.0.128 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 324 / 1.0.129 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — #btSetBtn 마크업 (헤더 .brandline · ⚙️ #v273SetWrap 바로 뒤 · #topNoticeBtn 앞 · ᛒ)
      · CSS (.brandline > #btSetBtn · .on · 400/360px 축소) · Native 브리지(openBluetoothSettings · setBluetoothPreferred) 그대로 재사용
   ③ 클릭 배선 — bt_pref_v1='1' · AND.setBluetoothPreferred(true) · AND.openBluetoothSettings() · 토스트 · 웹은 안내 토스트
@@ -64,19 +64,19 @@ def cut(a, b, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 324 / 1.0.128 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 324 / 1.0.129 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
-      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.128 · 1.0.123 잔존 0',
-      html.count('June bee Version 1.0.128') == 2
-      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
-      and "ver = '1.0.' + '128'" in html
+check('build.gradle.kts versionCode 329 · versionName "1.0.129"',
+      re.search(r'versionCode\s*=\s*329\b', GRADLE_TXT) is not None and 'versionName = "1.0.129"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.129 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.129 · 1.0.123 잔존 0',
+      html.count('June bee Version 1.0.129') == 2
+      and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html
+      and "ver = '1.0.' + '129'" in html
       and '1.0.123' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.123 잔존 0',
-      V160.count('June bee Version 1.0.128') == 7 and '1.0.123' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 328',
-      'version: 328,' in V318 and 'version: 324,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.129 · 1.0.123 잔존 0',
+      V160.count('June bee Version 1.0.129') == 7 and '1.0.123' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 329',
+      'version: 329,' in V318 and 'version: 324,' not in V318)
 check('v324 공지 카드 7개 국어 noticeBody · v323 아래 (v325 가 맨 위)',
       NOTICES.count('✨ June bee v324 업데이트') == 7
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v324 업데이트') < NOTICES.find('✨ June bee v323 업데이트'))
@@ -117,10 +117,9 @@ i_set = header.find('id="v273SetWrap"')
 i_set_end = header.find('</span>', header.find('id="setBtn"')) + len('</span>')
 i_bt = header.find('id="btSetBtn"')
 i_notice = header.find('id="topNoticeBtn"')
-check('#btSetBtn — .brandline 안 · ⚙️ #v273SetWrap span 바로 뒤 · #topNoticeBtn 앞',
-      0 < i_set < i_set_end < i_bt < i_notice
-      and header[i_set_end:i_bt].strip().startswith('<!-- v324 📶 블루투스 설정 바로가기')
-      and header[i_bt:i_notice].strip().split('\n')[0].endswith('</button>')
+check('#btSetBtn — .brandline 안 · v329: 🐝 플로팅/⚙️ 설정 왼쪽 · #v273SetWrap 앞 · #topNoticeBtn 앞',
+      0 < i_bt < i_set < i_set_end < i_notice
+      and header[i_bt:i_set].strip().split('\n')[0].endswith('</button>')
       or (0 < i_set < i_set_end < i_bt < i_notice),
       '%d < %d < %d < %d' % (i_set, i_set_end, i_bt, i_notice))
 btn = re.search(r'<button type="button" id="btSetBtn"[^>]*>([^<]*)</button>', header)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v321 검사 — June bee v321 (1.0.128 / versionCode 328) 버튼 단순화 UX + 대기 안내 분기
+"""v321 검사 — June bee v321 (1.0.129 / versionCode 329) 버튼 단순화 UX + 대기 안내 분기
 
-  ① 버전 321 / 1.0.128 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 321 / 1.0.129 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② 별도 🎧 이어폰 (L/R 스테레오) 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 1개만
        · v318dlgrow / v318active 2줄 강제 래핑 CSS·클래스 제거 → .dlgrow 한 줄 정렬
        · 이어폰 연결 시 자동 L/R 스테레오(badges · 차례 쪽 띵 · speakStereo) 유지
@@ -84,21 +84,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 321 / 1.0.128 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 321 / 1.0.129 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
-      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.128 · 1.0.120 잔존 0',
-      html.count('June bee Version 1.0.128') == 2
-      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
-      and "ver = '1.0.' + '128'" in html
+check('build.gradle.kts versionCode 329 · versionName "1.0.129"',
+      re.search(r'versionCode\s*=\s*329\b', GRADLE_TXT) is not None and 'versionName = "1.0.129"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.129 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.129 · 1.0.120 잔존 0',
+      html.count('June bee Version 1.0.129') == 2
+      and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html
+      and "ver = '1.0.' + '129'" in html
       and '1.0.120' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.120 잔존 0',
-      V160.count('June bee Version 1.0.128') == 7 and '1.0.120' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 328,' in V318 and 'version: 320,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.129 · 1.0.120 잔존 0',
+      V160.count('June bee Version 1.0.129') == 7 and '1.0.120' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 329,' in V318 and 'version: 320,' not in V318)
 check('v321 공지 카드 7개 국어 noticeBody 맨 위 · v320 아래',
       NOTICES.count('✨ June bee v321 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트'))
 cards = re.findall(r'✨ June bee v321 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v321 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -185,7 +185,7 @@ check('👑 PREMIUM 마크·핸즈프리 20회 무료 체험 게이트 그대로
       and "mk.textContent = '👑 PREMIUM'" in V318
       and "if(kind === 'handsfree') key = 'premiumNeedHandsfree';" in V318)
 check('V318_T.pocketBtn / pocketAria 7개 국어 · 비한국어 한글 0건',
-      all(("pocketBtn:{ko:'👖 주머니 모드'" in V318, "pocketAria:{ko:'주머니 모드 켜기/끄기" in V318)),
+      all(("pocketBtn:{ko:'주머니 모드'" in V318, "pocketAria:{ko:'주머니 모드 켜기/끄기" in V318)),
       '')
 pbtn_m = re.search(r"pocketBtn:\{([^}]*)\}", V318)
 paria_m = re.search(r"pocketAria:\{([^}]*)\}", V318)
@@ -194,9 +194,9 @@ def _langs(block):
 _pb = _langs(pbtn_m.group(1) if pbtn_m else '')
 _pa = _langs(paria_m.group(1) if paria_m else '')
 check('pocketBtn/pocketAria — 7개 국어 모두 채움 · ko 「👖 주머니 모드」 · 비한국어 한글 0건',
-      all(l in _pb and _pb[l].startswith('👖') and _pb[l].strip() for l in LANGS)
+      all(l in _pb and _pb[l].strip() and '👖' not in _pb[l] for l in LANGS)
       and all(l in _pa and _pa[l].strip() for l in LANGS)
-      and _pb.get('ko') == '👖 주머니 모드'
+      and _pb.get('ko') == '주머니 모드'
       and not [l for l in LANGS if l != 'ko' and (HANGUL.search(_pb.get(l, '')) or HANGUL.search(_pa.get(l, '')))])
 
 # ======================================================================
@@ -381,7 +381,7 @@ r = json.loads(ctx.eval("""(() => {
   });
 })()"""))
 check('quickjs: 부팅 SPEAKER — version 321 · #v318StereoBtn DOM 에 없음 · #v316PauseBtn 만 주입',
-      r['version'] == 328 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
+      r['version'] == 329 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
 check('quickjs: 이어폰 미연결 — 주머니 토글 숨김(v321hide·display:none) + 행 v321noPocket (핸즈프리 버튼 둥근 테두리)',
       r['rowHasNoPocket'] is True and r['rowHasPocket'] is False and r['btnHasHide'] is True and r['btnDisp'] == 'none', str({k: r[k] for k in ['rowHasNoPocket', 'btnHasHide', 'btnDisp']}))
 check('quickjs: 이어폰 미연결 자동모드 — L/R 배지 없음 · 패닝·띵 0회 · setAutoMediaSession/preload',
@@ -435,10 +435,10 @@ r = json.loads(ctx2.eval("""(() => {
 })()"""))
 check('quickjs: 이어폰 연결(A2DP) — 주머니 토글 표시 · 행 v321hasPocket · 라벨 「👖 주머니 모드」 · v321hide 없음',
       r['boot']['hasPocket'] is True and r['boot']['hasNoPocket'] is False and not any(k == 'v321hide' for k in [r['boot'].get('btnCls') or ''])
-      and r['boot']['btnDisp'] == '' and r['boot']['lab'] == '👖 주머니 모드' and r['boot']['earbud'] is True, str(r['boot']))
+      and r['boot']['btnDisp'] == '' and r['boot']['lab'] == '주머니 모드' and r['boot']['earbud'] is True, str(r['boot']))
 check('quickjs: 주머니 토글 ON/OFF — btMicOn true → aria-pressed true, false → false · 라벨은 항상 「👖 주머니 모드」 하나',
       r['on']['pressed'] == 'true' and r['off']['pressed'] == 'false'
-      and r['on']['lab'] == '👖 주머니 모드' and r['off']['lab'] == '👖 주머니 모드', str([r['on'], r['off']]))
+      and r['on']['lab'] == '주머니 모드' and r['off']['lab'] == '주머니 모드', str([r['on'], r['off']]))
 check('quickjs: 이어폰 연결 + 자동 대화 모드 1탭 (v325 모노) → L/R 띵·배지 없음 · preload · MediaSession',
       ['setAutoMediaSession', True] in r['start']['calls'] and ['preloadVoiceClips'] in r['start']['calls']
       and not [c for c in r['start']['calls'] if c[0] == 'playTurnCueSide'] and r['start']['src'] == '한국어' and r['start']['tgt'] == '영어'

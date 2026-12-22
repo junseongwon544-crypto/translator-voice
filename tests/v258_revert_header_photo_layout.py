@@ -133,20 +133,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.128 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.129 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
-check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
-check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
-check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
-check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
-      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
+check('gradle versionCode 329', vc is not None and int(vc.group(1)) == 329, vc.group(1) if vc else '')
+check('gradle versionName 1.0.129', vn is not None and vn.group(1) == '1.0.129', vn.group(1) if vn else '')
+check('푸터 1.0.129', '<div class="footver">June bee Version 1.0.129</div>' in html)
+check('여행비서 버전 표기 1.0.129', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.129<', html) is not None)
+check('appVersion 7개 국어 = 1.0.129 · 1.0.129 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.129'[^}]*es:'June bee Version 1\.0\.129'\}", html) is not None
+      and html.count('1.0.129') == 9, str(html.count('1.0.129')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -176,7 +176,7 @@ check('v287 헤더 brandline — 💎 Pro · 🐝 PRO 옆 📥 오프라인팩(#
       and 'id="v240TrProLink"' in brand and '>💎 Pro</button>' in brand
       and 'id="v178FloatBtn"' in brand and 'id="setBtn"' in brand
       and 'id="mapToggleBtn"' not in brand and 'id="themeBtn"' not in brand
-      and brand.find('id="v240TrProLink"') < brand.find('id="proBtn"') < brand.find('id="setBtn"'))
+      and brand.find('class="jblogo"') < brand.find('id="proBtn"') < brand.find('id="v240TrProLink"') < brand.find('id="setBtn"'))  # v329: 오프라인팩은 June bee 옆
 check('.topacts (숨긴 줄) — 🗺️ 지도(#mapToggleBtn) · 🌙 다크(#themeBtn) 를 품고 CSS 로 숨긴다(.topacts{display:none!important}) · 📥 오프라인팩(#proBtn)은 헤더로 나감 · 기능 배선(id) 유지',
       all(x in topacts for x in ['id="mapToggleBtn"', 'id="themeBtn"']) and 'id="proBtn"' not in topacts
       and 'class="mapbtn v234moved" id="uiLangSel"' in topacts and 'class="mapbtn v234moved" id="helpBtn"' in topacts

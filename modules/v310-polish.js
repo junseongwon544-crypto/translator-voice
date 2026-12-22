@@ -283,11 +283,19 @@
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a * toR) * Math.cos(c * toR) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
   }
+  /* v329 🚧 임시: 한국 GPS 차단 해제 플래그 — 원준성 님 테스트용. 출시 전 반드시 false(또는 이 플래그·분기 삭제)로 원복! */
+  var JB_ALLOW_KR_MEET_TEMP = true;
+  function v310KrMeetKind(la, lo){
+    /* v329 임시: 한국 좌표여도 가장 가까운 국내 도시(서울·부산·대구·제주·인천)로 통과 */
+    var kb = null, kbKm = 1e9;
+    for(var i = 0; i < V310_CITIES.length; i++){ var kc = V310_CITIES[i]; if(kc.cc !== 'KR') continue; var kk = v310CityDistKm(la, lo, kc.lat, kc.lon); if(kk < kbKm){ kbKm = kk; kb = kc; } }
+    return { city:(kb ? kb.city : 'Seoul'), cc:'KR', blocked:false, km:kbKm, aliases:(kb && kb.aliases ? kb.aliases.slice() : ['seoul']) };
+  }
   function v310NearestCity(lat, lon, radiusKm){
     var la = Number(lat), lo = Number(lon);
     if(!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
-    /* 국내(대한민국 영역)면 도시와 무관하게 완전 잠금 */
-    if(la >= 33.0 && la <= 38.9 && lo >= 124.0 && lo <= 132.0) return { city:'', cc:'KR', blocked:true, km:0, aliases:[] };
+    /* 국내(대한민국 영역)면 도시와 무관하게 완전 잠금 — v329 임시 해제 플래그면 통과 */
+    if(la >= 33.0 && la <= 38.9 && lo >= 124.0 && lo <= 132.0){ if(JB_ALLOW_KR_MEET_TEMP) return v310KrMeetKind(la, lo); return { city:'', cc:'KR', blocked:true, km:0, aliases:[] }; }
     var r = (radiusKm == null) ? 50 : Number(radiusKm);
     var best = null, bestKm = 1e9;
     for(var i = 0; i < V310_CITIES.length; i++){
@@ -296,7 +304,7 @@
       if(km < bestKm){ bestKm = km; best = c; }
     }
     if(!best || bestKm > r) return null;
-    if(best.cc === 'KR') return { city:'', cc:'KR', blocked:true, km:bestKm, aliases:[] };
+    if(best.cc === 'KR'){ if(JB_ALLOW_KR_MEET_TEMP) return { city:best.city, cc:'KR', blocked:false, km:bestKm, aliases:best.aliases.slice() }; return { city:'', cc:'KR', blocked:true, km:bestKm, aliases:[] }; }
     return { city:best.city, cc:best.cc, blocked:false, km:bestKm, aliases:best.aliases.slice() };
   }
   /* B5: 서류 분류 텍스트 휴리스틱 */

@@ -43,7 +43,7 @@
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var V318_T = {
     stereoBtn:{ko:'🎧 이어폰 (L/R 스테레오)',en:'🎧 Earbud (L/R stereo)',ja:'🎧 イヤホン (L/Rステレオ)',zh:'🎧 耳机 (L/R 立体声)',th:'🎧 หูฟัง (L/R สเตอริโอ)',vi:'🎧 Tai nghe (L/R stereo)',es:'🎧 Auriculares (estéreo L/R)'},
-    pocketBtn:{ko:'👖 주머니 모드',en:'👖 Pocket mode',ja:'👖 ポケットモード',zh:'👖 口袋模式',th:'👖 โหมดกระเป๋า',vi:'👖 Chế độ túi',es:'👖 Modo bolsillo'},
+    pocketBtn:{ko:'주머니 모드',en:'Pocket mode',ja:'ポケットモード',zh:'口袋模式',th:'โหมดกระเป๋า',vi:'Chế độ túi',es:'Modo bolsillo'},
     pocketAria:{ko:'주머니 모드 켜기/끄기 — 이어폰 마이크로 듣기',en:'Pocket mode on/off — listen with the earbud mic',ja:'ポケットモードのオン/オフ — イヤホンマイクで聞く',zh:'口袋模式 开/关 — 用耳机麦克风收听',th:'เปิด/ปิดโหมดกระเป๋า — ฟังด้วยไมค์หูฟัง',vi:'Bật/tắt chế độ túi — nghe bằng mic tai nghe',es:'Modo bolsillo sí/no — escuchar con el micrófono del auricular'},
     diagAria:{ko:'BT 오디오 진단 칩 — 탭하면 복사',en:'BT audio diagnostics — tap to copy',ja:'BTオーディオ診断チップ — タップでコピー',zh:'蓝牙音频诊断条 — 点按复制',th:'แถบวินิจฉัยเสียงบลูทูธ — แตะเพื่อคัดลอก',vi:'Thanh chẩn đoán âm thanh BT — chạm để sao chép',es:'Chip de diagnóstico de audio BT — toca para copiar'},
     diagCopied:{ko:'📋 복사됨',en:'📋 Copied',ja:'📋 コピーしました',zh:'📋 已复制',th:'📋 คัดลอกแล้ว',vi:'📋 Đã sao chép',es:'📋 Copiado'},
@@ -234,7 +234,7 @@
       /* 핸즈프리 시작(v221EarStart) 안에서 불린 경우 — 핸즈프리 게이트를 따른다 */
       if(nowMs() < earGateUntil){
         if(tier === 'premium') return true;
-        if(tier === 'free') return earTurns() < FREE_EAR_MAX;
+        if(tier === 'free' || tier === 'pro') return earTurns() < FREE_EAR_MAX;   /* v329: PRO(체험·개인 Gemini 키 연결)도 핸즈프리 20회 무료 체험 — 0회 즉시 차단 버그 수정 */
         return false;
       }
       /* 자동 모드: free 는 10회 왕복 맛보기까지, pro/premium 은 무제한 (안내는 버튼 클릭 가로채기에서) */
@@ -583,6 +583,18 @@
         '#v222ModeRow.v321hasPocket #v304EarModeBtn{margin-left:-8px !important;padding:5px 4px !important;gap:2px !important;min-width:0 !important}' +
         '#v222ModeRow.v321hasPocket #v304EarModeLab{font-size:10px !important}' +
         '#v222ModeRow.v321hasPocket #v304EarLight{width:8px !important;height:8px !important}' +
+        /* v329 👖 주머니 모드 2줄 캡슐 버튼 — 초록 점·바지 아이콘 없이 위 「주머니 모드」 + 아래 ON/OFF(색 구분) */
+        '#v222ModeRow #v304EarLight{display:none !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2{flex-direction:column !important;justify-content:center !important;align-items:center !important;gap:0 !important;min-width:64px !important;padding:3px 8px !important;border-radius:999px !important;line-height:1.15 !important;border:1.5px solid var(--line) !important;background:var(--card) !important;color:var(--ink) !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2.pocket{border-color:#f59e0b !important;background:var(--soft) !important;color:var(--accent-ink) !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2 #v304EarModeLab{display:block !important;font-size:11px !important;font-weight:900 !important;letter-spacing:-.2px !important;max-width:76px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2 .v329pkState{display:block !important;font-size:9px !important;font-weight:900 !important;letter-spacing:.4px !important;line-height:1.1 !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2 .v329pkState.on{color:#15803d !important}' +
+        '#v222ModeRow #v304EarModeBtn.v329pk2 .v329pkState.off{color:#9ca3af !important}' +
+        'html[data-theme="dark"] #v222ModeRow #v304EarModeBtn.v329pk2 .v329pkState.on{color:#4ade80 !important}' +
+        'html[data-theme="dark"] #v222ModeRow #v304EarModeBtn.v329pk2 .v329pkState.off{color:#9ca3af !important}' +
+        '#v222ModeRow.v321hasPocket #v304EarModeBtn.v329pk2{padding:3px 7px !important;margin-left:-6px !important}' +
+        '#v222ModeRow.v321hasPocket #v304EarModeBtn.v329pk2 #v304EarModeLab{font-size:10.5px !important}' +
         /* v320 📐 '방금 한 말' 첫 줄이 하단 ∨ 탭·바에 가리지 않게 작은 여백과 스크롤 여유 확보 */
         '#recentWrap{padding-top:8px;padding-bottom:10px;scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         'html{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
@@ -692,9 +704,17 @@
         }
       }catch(e2){}
       if(conn){
-        /* v321: 라벨은 항상 「👖 주머니 모드」 하나 — 켜짐(.pocket)·꺼짐은 상태등·aria-pressed 로 구분 */
+        /* v321: 라벨은 항상 「주머니 모드」 하나 — v329: 2줄 캡슐(아래 ON/OFF 색 구분) */
         var pt = t('pocketBtn');
         if(lab && lab.textContent !== pt) lab.textContent = pt;
+        try{ if(btn.classList) btn.classList.add('v329pk2'); }catch(ePk0){}
+        var pkSt2 = el('v329PocketState');
+        if(!pkSt2 && btn.appendChild){
+          pkSt2 = document.createElement('span'); pkSt2.id = 'v329PocketState'; pkSt2.className = 'v329pkState'; pkSt2.setAttribute('aria-hidden', 'true');
+          btn.appendChild(pkSt2);
+        }
+        var onPk = pocketOnNow();
+        if(pkSt2){ var pkTxt = onPk ? 'ON' : 'OFF'; if(pkSt2.textContent !== pkTxt) pkSt2.textContent = pkTxt; try{ pkSt2.className = 'v329pkState ' + (onPk ? 'on' : 'off'); }catch(ePk1){} }
         var aria = t('pocketAria');
         if(btn.getAttribute && btn.getAttribute('aria-label') !== aria){
           try{ btn.setAttribute('aria-label', aria); btn.title = aria; }catch(e3){}
@@ -976,7 +996,8 @@
           /* 이미 켜져 있을 때의 끄는 탭은 항상 허용 */
         } else if(tier === 'premium'){
           earGateUntil = nowMs() + 1500;
-        } else if(tier === 'free'){
+        } else if(tier === 'free' || tier === 'pro'){
+          /* v329: PRO 도 무료처럼 핸즈프리 20회 맛보기 체험 — 예전에는 pro 가 0회로 차단됨 */
           if(earTurns() >= FREE_EAR_MAX){ block = true; guidePremium('handsfree'); }
           else {
             earGateUntil = nowMs() + 1500;
@@ -1047,8 +1068,8 @@
           try{ var h = hooks(); if(h && typeof h.stopDialog === 'function') h.stopDialog(); }catch(e){}
           guidePro('autoTurns');
         }
-        /* 무료 등급 — 핸즈프리 왕복 20회 무료 체험 완료 → 프리미엄 안내/잠금 */
-        if(!paused && jbGetTier() === 'free' && s.earOn && earTurns() >= FREE_EAR_MAX){
+        /* 무료·PRO 등급 — 핸즈프리 왕복 20회 무료 체험 완료 → 프리미엄 안내/잠금 (v329: pro 도 포함) */
+        if(!paused && (jbGetTier() === 'free' || jbGetTier() === 'pro') && s.earOn && earTurns() >= FREE_EAR_MAX){
           try{ var hE = hooks(); if(hE && typeof hE.v221EarStop === 'function') hE.v221EarStop(); }catch(eE){}
           guidePremium('earTurns');
         }
@@ -1079,7 +1100,7 @@
           /* 무료 핸즈프리 무료 체험 횟수 — 핸즈프리 중 최종 인식 1회 = 1회 */
           try{
             var sF = st();
-            if(sF.earOn && jbGetTier() === 'free'){
+            if(sF.earOn && (jbGetTier() === 'free' || jbGetTier() === 'pro')){
               var nE = earBump();
               var leftE = FREE_EAR_MAX - nE;
               if(leftE > 0 && leftE <= 5){ try{ toast(t('freeEarTurnsLeft', { n: leftE })); }catch(eELt){} }
@@ -1114,7 +1135,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 328,
+    version: 329,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

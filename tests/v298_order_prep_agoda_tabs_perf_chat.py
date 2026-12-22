@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v298 검사 — June bee v298 (1.0.128) 🔧 공용 버그 6건 수정
+"""v298 검사 — June bee v298 (1.0.129) 🔧 공용 버그 6건 수정
 
   v297 실기기 테스트 중 나온 6건 (2026-12-21):
    ① 📋 메뉴판 `📋 주문` 장바구니 연결 오류 — `#v212StageOrderBtn` 이 `v205TotalOpen` 만 불러
@@ -15,7 +15,7 @@
    ⑤ `⏱` 성능 로그 배지 기본 숨김 — `jb293_perf_on` 기본값 OFF. `v293Perf.setEnabled(true)` / `v293PerfEnable()` 로 다시 켤 수 있는 토글 유지.
    ⑥ `AI 대화` `gemini-2.5-flash` 우선 적용 — `V298_AI_CHAT_MODELS` 를 `aiVoiceHandleUserSpeech` 의
       `callAiProvider(..., { maxTokens, models })` 에 전달.
-  + 버전 298 / 1.0.128 · v298 공지 7개 국어 맨 위 · esprima · assets SHA-256
+  + 버전 298 / 1.0.129 · v298 공지 7개 국어 맨 위 · esprima · assets SHA-256
 
   python3 tests/v298_order_prep_agoda_tabs_perf_chat.py
 """
@@ -104,18 +104,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 298 / 1.0.128 · v298 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 298 / 1.0.129 · v298 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 328 · versionName 1.0.128',
-      vc is not None and int(vc.group(1)) == 328 and vn is not None and vn.group(1) == '1.0.128',
+check('gradle versionCode 329 · versionName 1.0.129',
+      vc is not None and int(vc.group(1)) == 329 and vn is not None and vn.group(1) == '1.0.129',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.128 정확히 9군데(푸터 2 + appVersion 7) · 1.0.97 잔존 0 · 폴백/상수 298',
-      html.count('1.0.128') == 9 and html.count('1.0.97') == 0
-      and "ver = '1.0.' + '128'" in html
-      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
-      and "June bee Version 1.0.128" in html, str(html.count('1.0.128')))
+check('1.0.129 정확히 9군데(푸터 2 + appVersion 7) · 1.0.97 잔존 0 · 폴백/상수 298',
+      html.count('1.0.129') == 9 and html.count('1.0.97') == 0
+      and "ver = '1.0.' + '129'" in html
+      and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html
+      and "June bee Version 1.0.129" in html, str(html.count('1.0.129')))
 cards = re.findall(r'✨ June bee v298 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['주문', '장바구니', '다음', '아고다', '탭', '성능', 'gemini-2.5-flash']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -123,8 +123,8 @@ check('v298 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v299 카드가 각 언어 noticeBody 맨 위 (그 아래 v298·v297·v296 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 업데이트" in html
       and html.find('✨ June bee v311 ') < html.find('✨ June bee v298 ') < html.find('✨ June bee v297 ') < html.find('✨ June bee v296 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''

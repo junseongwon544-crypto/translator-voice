@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v310 검사 — June bee v310 (1.0.128) 웹·모듈 통합 (A1~A11 · B1~B13)
+"""v310 검사 — June bee v310 (1.0.129) 웹·모듈 통합 (A1~A11 · B1~B13)
 
   A. 준 요청 — A1 설정 내 📱 홈 화면 위젯 추가 · A2 3. 💱 환율·통화 번호 ·
      A3 번역기 위·아래 칸 1:1 높이 · A4 June bee 옆 VOICE 라벨 ·
@@ -57,16 +57,16 @@ notices = open(os.path.join(ROOT, 'modules', 'notices.js'), encoding='utf-8').re
 v160 = open(os.path.join(ROOT, 'modules', 'v160-i18n.js'), encoding='utf-8').read()
 
 # ======================================================================
-print('\n[① 버전 310 / 1.0.128 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
-check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
-      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.128 푸터 2곳 + 1.0.128 상수 2곳 + V265_VERSION_CODE = 328',
-      html.count('June bee Version 1.0.128') == 2 and html.count("'1.0.' + '128'") == 2
-      and 'V265_VERSION_CODE = 328' in html and '1.0.109' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.128',
-      v160.count('June bee Version 1.0.128') == 7 and '1.0.109' not in v160)
+print('\n[① 버전 310 / 1.0.129 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+check('build.gradle.kts versionCode 329 · versionName "1.0.129"',
+      re.search(r'versionCode\s*=\s*329\b', GRADLE_TXT) is not None and 'versionName = "1.0.129"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.129 푸터 2곳 + 1.0.129 상수 2곳 + V265_VERSION_CODE = 329',
+      html.count('June bee Version 1.0.129') == 2 and html.count("'1.0.' + '129'") == 2
+      and 'V265_VERSION_CODE = 329' in html and '1.0.109' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.129',
+      v160.count('June bee Version 1.0.129') == 7 and '1.0.109' not in v160)
 check('v311·v310 공지 카드 7개 국어 noticeBody 맨 위', notices.count('✨ June bee v310 업데이트') == 7 and notices.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in notices for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 업데이트" % lg) in notices for lg in LANGS)
       and notices.find('✨ June bee v311 업데이트') < notices.find('✨ June bee v310 업데이트'))
 cards = re.findall(r'✨ June bee v310 업데이트</b><span class="ntx">([^<]*)</span>', notices)
 check('v310 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 위젯·환율·GPS·SOS·신분증·비자·QR',
@@ -133,9 +133,9 @@ try:
     c3 = json.loads(pc.eval('JSON.stringify(window.v310Pure.nearestCity(0,0))'))
     c4 = json.loads(pc.eval('JSON.stringify(window.v310Pure.nearestCity(13.75,100.50, 50))'))
     c5 = json.loads(pc.eval('JSON.stringify(window.v310Pure.nearestCity(13.75,100.50, 0.1))'))
-    check('A5 도시 판정: 방콕 좌표 → Bangkok · 50km 밖 → null · 대구 → 국내 blocked · 해외 밖 → null',
-          c1['city'] == 'Bangkok' and c1['blocked'] is False and c2['blocked'] is True
-          and c3 is None and c4['city'] == 'Bangkok' and c5 is None, str((c1, c2, c3, c5)))
+    check('A5 도시 판정: 방콕 좌표 → Bangkok · 50km 밖 → null · 대구 → v329 임시 해제(JB_ALLOW_KR_MEET_TEMP)로 Daegu 통과 · 해외 밖 → null',
+          c1['city'] == 'Bangkok' and c1['blocked'] is False and c2['blocked'] is False and c2['city'] == 'Daegu' and c2['cc'] == 'KR'
+          and c3 is None and c4['city'] == 'Bangkok' and c5 is None and 'var JB_ALLOW_KR_MEET_TEMP = true;' in open(MOD, encoding='utf-8').read(), str((c1, c2, c3, c5)))
     check('B5 서류 분류 텍스트: 항공권 ticket · 입국 QR entry_qr · 무관 other',
           pc.eval('window.v310Pure.classifyDocText("BOARDING PASS KE660 seat 12A gate 5")') == 'ticket'
           and pc.eval('window.v310Pure.classifyDocText("Thailand TDAC QR arrival card")') == 'entry_qr'
@@ -245,7 +245,7 @@ for f in os.listdir(os.path.join(ROOT, 'tests')):
         continue
     if '1.0.109' in t or 'V265_VERSION_CODE = 309' in t or 'versionCode 309' in t:
         old_hits.append(f)
-check('기존 테스트 1.0.109 / 309 앵커 잔존 없음 (버전 앵커 v310/1.0.128 갱신)', not old_hits, str(old_hits[:5]))
+check('기존 테스트 1.0.109 / 309 앵커 잔존 없음 (버전 앵커 v310/1.0.129 갱신)', not old_hits, str(old_hits[:5]))
 
 # ======================================================================
 print('\n======================================================================')

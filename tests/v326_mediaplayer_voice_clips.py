@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v326 검사 — June bee v326 (1.0.128 / versionCode 328) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
+"""v326 검사 — June bee v326 (1.0.129 / versionCode 329) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
 
   준 님 v325 실기기 진단: 멜로디(MediaPlayer)는 들리는데 대기 안내(playVoicePcm)는 dur=0(AudioTrack 초기화 실패),
   Speak 큐도 무음 → AudioTrack(MODE_STATIC) 재생 경로를 MediaPlayer 로 바꾼 핫픽스.
-  ① 버전 326 / 1.0.128 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 326 / 1.0.129 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — 리소스별 MediaPlayer 캐시(ensureClipPlayer) · playVoiceClipNow(setVolume·완료 리스너·seekTo(0)·start)
      · stopVoiceClipLocked(pause + seekTo(0) · 재사용) · releaseVoiceClipPlayers(onDestroy) · playVoicePcm(AudioTrack) 제거
      · pauseBegin 준비 실패 → false(JS TTS 폴백) · playSpeakCue 준비 실패 → 0(JS TTS 폴백) · diag played/engine mp
@@ -109,21 +109,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 326 / 1.0.128 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 326 / 1.0.129 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
-      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.128 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.128') == 2
-      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
-      and "ver = '1.0.' + '128'" in html
+check('build.gradle.kts versionCode 329 · versionName "1.0.129"',
+      re.search(r'versionCode\s*=\s*329\b', GRADLE_TXT) is not None and 'versionName = "1.0.129"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.129 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.129 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.129') == 2
+      and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html
+      and "ver = '1.0.' + '129'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.128') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 328', 'version: 328,' in V318 and 'version: 325,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.129 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.129') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 329', 'version: 329,' in V318 and 'version: 325,' not in V318)
 check('v327 공지 카드 7개 국어 noticeBody 맨 위 · v326 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v326 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v326 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -410,7 +410,7 @@ r = json.loads(ctx.eval("""(() => {
   window.v318.paintDiag(true);
   return JSON.stringify({ ver: window.v318.version, sp: window.__speakText.slice(), diag: document.getElementById('v322Diag').textContent });
 })()"""))
-check('quickjs: v327 module version 328 · played>0 이면 TTS 폴백 없음', r['ver'] == 328 and r['sp'] == [], str(r)[:160])
+check('quickjs: v327 module version 329 · played>0 이면 TTS 폴백 없음', r['ver'] == 329 and r['sp'] == [], str(r)[:160])
 check("quickjs: 진단 칩 — v327 prefix · sp=ko d440 l27ms p440 · pg=ko+ear lead1210 d3210 p3210",
       'v327 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
       r['diag'][-140:])
