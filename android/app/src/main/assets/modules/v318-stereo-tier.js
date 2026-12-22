@@ -1,15 +1,17 @@
 /* =====================================================================
    v318 🎧 이어폰 모드 (L/R 스테레오) · 10초 무음 자동 대기 · 3단 등급 게이트
 
-   ① 🎧 이어폰 모드 (L/R 스테레오) — #dialogBtn 옆 #v318StereoBtn (순서 교대 단일 스트림 1× · 1탭 켜기/끄기)
-      · 자동모드 + 이어폰(A2DP/유선) 연결 → 자동 L/R 스테레오 패닝
+   ① 🎧 이어폰 L/R 스테레오 — 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거)
+      · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 자동 L/R 스테레오 패닝 (별도 켜기 버튼 없음)
           - 차례 쪽 귀(L/R)에만 띵 (AndroidNative.playTurnCueSide → playEarCue 인터리브 스테레오 PCM)
           - 번역 읽기·대기 안내도 차례 쪽 귀에만 (speakStereo / playStereoWav 재사용)
           - AudioDeviceCallback(audioRoute 이벤트) + getAudioRoute() 폴링 → L/R 배지 자동 표시/복귀
       · 핸즈프리 모드(차례 구분 없음) → 양쪽 귀 공용 신호음 1회
+      · v321 📱 일반 칩 제거 → 이어폰이 연결됐을 때만 #v304EarModeBtn 이 「👖 주머니 모드」 ON/OFF 토글 1개로 보인다
    ② 10초 무음 자동 대기
       · .dlgrow #dialogSwitch 옆 #v316PauseBtn (⏸ 대기 ↔ ▶ 재개)
       · 자동모드/핸즈프리에서 10초 무음이면 자동 대기 진입 + 차례 쪽 귀(핸즈프리는 공용) 안내 음성
+      · v321: 이어폰 미연결이면 안내도 「재개 버튼을 누르면 대화가 시작돼요」 로 분기 (pauseGuideNoEar)
       · 이어폰 버튼 1번(MediaSession → window.jb316EarKey) → 즉시 재개 (차례 유지 · flipListen 금지)
    ③ 3단 등급 게이트 (무료 광고 0개 확정)
       · window.jbGetTier() → 'free' | 'pro' | 'premium' (localStorage.jb318_tier 개발/테스트 전환)
@@ -27,6 +29,8 @@
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var V318_T = {
     stereoBtn:{ko:'🎧 이어폰 (L/R 스테레오)',en:'🎧 Earbud (L/R stereo)',ja:'🎧 イヤホン (L/Rステレオ)',zh:'🎧 耳机 (L/R 立体声)',th:'🎧 หูฟัง (L/R สเตอริโอ)',vi:'🎧 Tai nghe (L/R stereo)',es:'🎧 Auriculares (estéreo L/R)'},
+    pocketBtn:{ko:'👖 주머니 모드',en:'👖 Pocket mode',ja:'👖 ポケットモード',zh:'👖 口袋模式',th:'👖 โหมดกระเป๋า',vi:'👖 Chế độ túi',es:'👖 Modo bolsillo'},
+    pocketAria:{ko:'주머니 모드 켜기/끄기 — 이어폰 마이크로 듣기',en:'Pocket mode on/off — listen with the earbud mic',ja:'ポケットモードのオン/オフ — イヤホンマイクで聞く',zh:'口袋模式 开/关 — 用耳机麦克风收听',th:'เปิด/ปิดโหมดกระเป๋า — ฟังด้วยไมค์หูฟัง',vi:'Bật/tắt chế độ túi — nghe bằng mic tai nghe',es:'Modo bolsillo sí/no — escuchar con el micrófono del auricular'},
     pauseBtn:{ko:'⏸ 대기',en:'⏸ Pause',ja:'⏸ 待機',zh:'⏸ 暂停',th:'⏸ พัก',vi:'⏸ Tạm dừng',es:'⏸ Pausar'},
     resumeBtn:{ko:'▶ 재개',en:'▶ Resume',ja:'▶ 再開',zh:'▶ 继续',th:'▶ เล่นต่อ',vi:'▶ Tiếp tục',es:'▶ Reanudar'},
     pausedToast:{ko:'⏸ 잠시 대기 중 — 이어폰 버튼을 한 번 누르거나 ▶ 재개를 누르세요',en:'⏸ Paused — press your earbud once or tap ▶ Resume',ja:'⏸ 待機中 — イヤホンのボタンを1回押すか ▶ 再開をタップ',zh:'⏸ 已暂停 — 按一下耳机按钮或点 ▶ 继续',th:'⏸ พักอยู่ — กดปุ่มหูฟังหนึ่งครั้งหรือแตะ ▶ เล่นต่อ',vi:'⏸ Đang tạm dừng — nhấn nút tai nghe một lần hoặc chạm ▶ Tiếp tục',es:'⏸ En pausa — pulsa el botón del auricular una vez o toca ▶ Reanudar'},
@@ -39,6 +43,15 @@
       th:'กำลังพักอยู่ กดปุ่มหูฟังหนึ่งครั้งเพื่อเล่นต่อ',
       vi:'Đang tạm nghỉ. Nhấn nút tai nghe một lần để tiếp tục.',
       es:'En pausa. Pulsa el botón del auricular una vez para continuar.'
+    },
+    pauseGuideNoEar:{
+      ko:'대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.',
+      en:'Waiting. Tap the Resume button to start the conversation again.',
+      ja:'待機中です。再開ボタンを押すと会話が始まります。',
+      zh:'正在等待。按下“继续”按钮即可重新开始对话。',
+      th:'กำลังรออยู่ แตะปุ่มเล่นต่อเพื่อเริ่มสนทนาอีกครั้ง',
+      vi:'Đang chờ. Nhấn nút Tiếp tục để bắt đầu cuộc trò chuyện lại.',
+      es:'En espera. Pulsa el botón Reanudar para iniciar la conversación de nuevo.'
     },
     proNeed:{ko:'💎 PRO 기능이에요',en:'💎 This is a PRO feature',ja:'💎 PRO機能です',zh:'💎 这是 PRO 功能',th:'💎 ฟีเจอร์ PRO',vi:'💎 Tính năng PRO',es:'💎 Función PRO'},
     proNeedStereo:{ko:'🎧 이어폰 L/R 스테레오 모드는 PRO 기능이에요',en:'🎧 L/R stereo earbud mode is a PRO feature',ja:'🎧 イヤホン L/RステレオモードはPRO機能です',zh:'🎧 耳机 L/R 立体声模式是 PRO 功能',th:'🎧 โหมดหูฟัง L/R สเตอริโอเป็นฟีเจอร์ PRO',vi:'🎧 Chế độ tai nghe L/R stereo là tính năng PRO',es:'🎧 El modo auriculares estéreo L/R es una función PRO'},
@@ -283,10 +296,12 @@
   function guideTextFor(langCode){
     var c = String(langCode == null ? '' : langCode);
     var cLow = c.toLowerCase();
-    if(V318_T.pauseGuide[cLow]) return V318_T.pauseGuide[cLow];
+    /* v321: 이어폰이 연결되지 않았으면 「재개 버튼을 누르면 대화가 시작돼요」 로 안내 */
+    var table = earbudConnected() ? V318_T.pauseGuide : V318_T.pauseGuideNoEar;
+    if(table[cLow]) return table[cLow];
     var b = base(c);
-    if(V318_T.pauseGuide[b]) return V318_T.pauseGuide[b];
-    return V318_T.pauseGuide.en;
+    if(table[b]) return table[b];
+    return table.en;
   }
   function sideGuide(langCode, side){
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
@@ -507,22 +522,36 @@
       var stEl = document.createElement('style');
       stEl.id = 'v318Css';
       stEl.textContent =
-        '.dlgrow #v318StereoBtn{flex:0 0 auto;padding:10px 9px;font-size:12px;border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:14px;font-weight:800;white-space:nowrap}' +
-        '.dlgrow #v318StereoBtn.on{background:var(--accent);color:#fff}' +
-        '.dlgrow #v318StereoBtn.locked{opacity:.65}' +
+        /* v321: 별도 🎧 이어폰 (L/R 스테레오) 버튼 제거 — 자동 대화 모드 1개만 · ⏸ 대기 버튼만 옆에 유지
+           📐 360/390px 한 줄에 [자동 대화 · ⇄ 국기 · ⏸ 대기] 정렬: 활성(dialogBtn.on)일 때 글씨·여백 압축 */
+        '.dlgrow #dialogBtn.on{padding:10px 6px;font-size:12px;line-height:1.25}' +
         '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;padding:0 8px;border-radius:14px;font-size:12px;font-weight:800}' +
-        /* v319 📐 .dlgrow 4버튼(자동·스테레오·국기·대기) 모바일 2줄 정렬 — 360/390px에서 자동 버튼이 찌그러지지 않게
-           활성(자동모드·핸즈프리)일 때만 줄바꿈: 1줄 = 자동 대화 버튼 전체 폭 · 2줄 = 🎧 스테레오 + [⇄ 국기] + [⏸ 대기] */
-        '.dlgrow.v318dlgrow.v318active{flex-wrap:wrap;gap:8px 6px}' +
-        '.dlgrow.v318dlgrow.v318active #dialogBtn{flex:1 1 100%}' +
-        '.dlgrow.v318dlgrow.v318active #dialogSwitch[hidden] + #v316PauseBtn{margin-left:auto}' +
         '.dlgrow #v316PauseBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}' +
         '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}' +
-        /* v320 🎨 핸즈프리 캡슐 — 노란 PREMIUM 테두리가 오른쪽 '📱 일반' 직전에서 끊겨 보이지 않게 두 버튼을 한 테두리로 잇는다 */
+        /* v320 🎨 핸즈프리 캡슐 — 노란 PREMIUM 테두리가 오른쪽 토글 직전에서 끊겨 보이지 않게 두 버튼을 한 테두리로 잇는다 */
         '#v222ModeRow #v221EarBtn{border-right:0 !important}' +
         '#v222ModeRow #v304EarModeBtn{border-radius:0 12px 12px 0 !important;border:1.5px solid #e7c877 !important;border-left:0 !important;box-sizing:border-box !important;background:linear-gradient(135deg,#17161c 0%,#2c2416 52%,#14131a 100%) !important;color:#f7e3a3 !important}' +
         '#v222ModeRow #v221EarBtn.on + #v304EarModeBtn:not(.pocket){border-color:#e5e7eb !important;background:linear-gradient(135deg,#9aa5b1 0%,#6b7684 48%,#4b5563 100%) !important;color:#fff !important}' +
         '#v222ModeRow #v304EarModeBtn.pocket{border-color:#f59e0b !important;background:var(--soft) !important;color:var(--accent-ink) !important}' +
+        /* v321 👖 주머니 모드 토글 — 이어폰 연결 때만 1개 표시 · 미연결이면 숨기고 핸즈프리 버튼은 혼자 둥근 원래 테두리 */
+        '#v222ModeRow #v304EarModeBtn.v321hide{display:none !important}' +
+        '#v222ModeRow.v321noPocket #v221EarBtn{border-right:1.5px solid #e7c877 !important;border-radius:12px !important}' +
+        '#v222ModeRow.v321noPocket #v221EarBtn.on{border-right-color:#ffe08a !important}' +
+        '#v222ModeRow #v304EarModeLab{font-size:13px !important}' +
+        /* v321 📐 이어폰 연결 때만 나타나는 「👖 주머니 모드」 토글 — 360px 한 줄에 깔끔히 다 들어오게 압축 */
+        '#v222ModeRow.v321hasPocket{gap:3px !important}' +
+        '#v222ModeRow.v321hasPocket #autoReadBtn{flex:0 0 38px !important;font-size:17px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarSetBtn{flex:0 0 30px !important;font-size:14px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn{padding:6px 2px !important;font-size:11px !important;gap:2px !important;letter-spacing:-.4px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn::after{margin-left:1px !important;padding:0 2px !important;font-size:6px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn .v256EarSw{width:22px !important;height:13px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn.on .v256EarSw > i{left:11px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn.on{letter-spacing:-.6px !important;font-size:10.5px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn.on .v256EarLive{margin-left:2px !important;padding:1px 3px 1px 2px !important;font-size:8px !important;gap:1px !important}' +
+        '#v222ModeRow.v321hasPocket #v221EarBtn.on .v263EarSquig{width:10px !important;margin-left:0 !important}' +
+        '#v222ModeRow.v321hasPocket #v304EarModeBtn{margin-left:-8px !important;padding:5px 4px !important;gap:2px !important;min-width:0 !important}' +
+        '#v222ModeRow.v321hasPocket #v304EarModeLab{font-size:10px !important}' +
+        '#v222ModeRow.v321hasPocket #v304EarLight{width:8px !important;height:8px !important}' +
         /* v320 📐 '방금 한 말' 첫 줄이 하단 ∨ 탭·바에 가리지 않게 작은 여백과 스크롤 여유 확보 */
         '#recentWrap{padding-top:8px;padding-bottom:10px;scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         'html{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
@@ -577,19 +606,8 @@
         }
       }catch(eMk){}
       var dialogBtn = el('dialogBtn');
-      if(dialogBtn && dialogBtn.parentNode && !el('v318StereoBtn')){
-        var sb = document.createElement('button');
-        sb.type = 'button';
-        sb.id = 'v318StereoBtn';
-        sb.className = 'dlg v318stereo';
-        sb.textContent = t('stereoBtn');
-        sb.title = t('stereoBtn');
-        sb.setAttribute('aria-label', t('stereoBtn'));
-        sb.setAttribute('aria-pressed', 'false');
-        sb.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} onStereoClick(); });
-        dialogBtn.parentNode.insertBefore(sb, dialogBtn.nextSibling);
-      }
-      try{ if(dialogBtn && dialogBtn.parentNode && dialogBtn.parentNode.classList) dialogBtn.parentNode.classList.add('v318dlgrow'); }catch(eRow){}
+      /* v321: 별도 🎧 이어폰 (L/R 스테레오) 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 버튼 1개만 둔다.
+         이어폰이 연결되면 jb318OnFlip / jb318SpeakPan / onDialogStarted 가 stereoOn 과 무관하게 자동으로 L/R 스테레오로 동작한다. */
       var ds = el('dialogSwitch');
       if(ds && ds.parentNode && !el('v316PauseBtn')){
         var pb = document.createElement('button');
@@ -601,6 +619,61 @@
         pb.setAttribute('aria-pressed', 'false');
         pb.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} onPauseClick(); });
         ds.parentNode.insertBefore(pb, ds.nextSibling);
+      }
+    }catch(e){}
+  }
+  /* ---------- v321 👖 주머니 모드 토글 — 이어폰 연결 때만 1개 표시 (미연결이면 숨김) ---------- */
+  function pocketOnNow(){
+    try{ if(typeof window !== 'undefined' && window.jb239 && typeof window.jb239.btMicOn === 'function') return !!window.jb239.btMicOn(); }catch(e){}
+    try{ if(typeof window !== 'undefined' && window.jb297 && typeof window.jb297.earModeNow === 'function') return window.jb297.earModeNow() === 'pocket'; }catch(e2){}
+    return false;
+  }
+  function paintPocketToggle(){
+    try{
+      var btn = el('v304EarModeBtn'), lab = el('v304EarModeLab'), row = el('v222ModeRow');
+      if(!btn) return false;
+      var conn = earbudConnected();
+      try{
+        if(btn.classList){
+          if(conn && btn.classList.contains('v321hide')) btn.classList.remove('v321hide');
+          else if(!conn && !btn.classList.contains('v321hide')) btn.classList.add('v321hide');
+        }
+      }catch(e0){}
+      try{ if(btn.style) btn.style.display = conn ? '' : 'none'; }catch(e1){}
+      try{
+        if(row && row.classList){
+          if(conn && row.classList.contains('v321noPocket')) row.classList.remove('v321noPocket');
+          else if(!conn && !row.classList.contains('v321noPocket')) row.classList.add('v321noPocket');
+          if(conn && !row.classList.contains('v321hasPocket')) row.classList.add('v321hasPocket');
+          else if(!conn && row.classList.contains('v321hasPocket')) row.classList.remove('v321hasPocket');
+        }
+      }catch(e2){}
+      if(conn){
+        /* v321: 라벨은 항상 「👖 주머니 모드」 하나 — 켜짐(.pocket)·꺼짐은 상태등·aria-pressed 로 구분 */
+        var pt = t('pocketBtn');
+        if(lab && lab.textContent !== pt) lab.textContent = pt;
+        var aria = t('pocketAria');
+        if(btn.getAttribute && btn.getAttribute('aria-label') !== aria){
+          try{ btn.setAttribute('aria-label', aria); btn.title = aria; }catch(e3){}
+        }
+        var on = pocketOnNow();
+        var ar = on ? 'true' : 'false';
+        if(btn.getAttribute && btn.getAttribute('aria-pressed') !== ar){
+          try{ btn.setAttribute('aria-pressed', ar); }catch(e4){}
+        }
+      }
+      return conn;
+    }catch(e){ return false; }
+  }
+  /* index.html v297PaintEarMode 이 라벨을 「📱 일반」/「👖 주머니」로 덮어쓰지 않게 뒤에서 다시 그린다 */
+  function wrapEarModePaint(){
+    try{
+      if(typeof window === 'undefined') return;
+      var orig = window.v297PaintEarMode;
+      if(typeof orig === 'function' && !orig.__jb321Wrapped){
+        var w = function(){ var r = orig.apply(this, arguments); try{ paintPocketToggle(); }catch(e){} return r; };
+        w.__jb321Wrapped = true;
+        window.v297PaintEarMode = w;
       }
     }catch(e){}
   }
@@ -617,24 +690,7 @@
         if(pb.getAttribute && pb.getAttribute('aria-pressed') !== paria) pb.setAttribute('aria-pressed', paria);
         if(pb.classList){ if(paused) pb.classList.add('on'); else pb.classList.remove('on'); }
       }
-      var sb = el('v318StereoBtn');
-      if(sb){
-        var on = !!(stereoOn && s.dialogOn);
-        if(sb.classList){ if(on) sb.classList.add('on'); else sb.classList.remove('on'); }
-        var locked = jbGetTier() === 'free';
-        if(sb.classList){ if(locked) sb.classList.add('locked'); else sb.classList.remove('locked'); }
-        var saria = on ? 'true' : 'false';
-        if(sb.getAttribute && sb.getAttribute('aria-pressed') !== saria) sb.setAttribute('aria-pressed', saria);
-        var baseTitle = t('stereoBtn') + (locked ? ' · PRO' : '');
-        if(sb.title !== baseTitle) sb.title = baseTitle;
-        if(sb.textContent !== t('stereoBtn')) sb.textContent = t('stereoBtn');
-      }
-      /* v319 📐 4버튼 활성일 때만 2줄 정렬 (v318active) — 비활성일 때는 자동 + 스테레오 한 줄 그대로 */
-      var row = (sb && sb.parentNode) || (pb && pb.parentNode) || null;
-      if(row && row.classList){
-        if(active && !row.classList.contains('v318active')) row.classList.add('v318active');
-        else if(!active && row.classList.contains('v318active')) row.classList.remove('v318active');
-      }
+      paintPocketToggle();
     }catch(e){}
   }
   function paintAll(){
@@ -688,8 +744,8 @@
           }
         } else { block = true; guidePremium('handsfree'); }
       } else if(id === 'v304EarModeBtn'){
-        /* 📱 일반 ↔ 👖 주머니(핸즈프리 이어폰 모드 · 듀얼 2×) — premium 전용 */
-        if(tier !== 'premium'){ block = true; guidePremium('handsfreeDual'); }
+        /* 👖 주머니 모드 ON/OFF 토글 — 켜는 것은 premium 전용(듀얼 2×), 끄는 탭은 항상 허용 */
+        if(!pocketOnNow() && tier !== 'premium'){ block = true; guidePremium('handsfreeDual'); }
       } else if(id === 'v276IcoMeet'){
         if(!chatMeetAllowed()){ block = true; if(tier === 'free') guidePro('meet'); else guidePremium('meet'); }
       } else if(id === 'v276IcoDeals'){
@@ -760,11 +816,11 @@
         paused = false;
       }
       syncMediaSession(s);
+      queryRoute();
       paintButtons(s);
       var nowSig = (badgeEligible() ? 'on' : 'off');
       if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
       else if(lastPaintedSig.indexOf('on') === 0 && nowSig === 'off') paintBadges(true);
-      queryRoute();
     }catch(e){}
   }
 
@@ -798,7 +854,7 @@
             if(s.dialogOn && earbudConnected() && stereoRoute() && !paused){ /* 이어폰 연결 즉시 차례 쪽 띵 */ playSideCue(cueKindOf(s.listenLang, s.pair), sideOf(s.listenLang, s.pair)); }
           }
         });
-        window.__jbOn('btState', function(){ queryRoute(); paintBadges(true); });
+        window.__jbOn('btState', function(){ queryRoute(); paintBadges(true); paintButtons(st()); });
       }
     }catch(e){}
   }
@@ -807,7 +863,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 320,
+    version: 321,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
@@ -838,6 +894,9 @@
     resume: resume,
     onStereoClick: onStereoClick,
     onPauseClick: onPauseClick,
+    paintPocket: paintPocketToggle,
+    pocketOn: pocketOnNow,
+    guideText: function(lg){ return guideTextFor(lg); },
     onFlip: jb318OnFlip,
     speakPan: jb318SpeakPan,
     tierCheck: jb318TierCheck,
@@ -878,6 +937,7 @@
   function boot(){
     try{ localStorage.removeItem('jb221_ear_out_v1'); }catch(eRm){}   /* 수동 출력 방식 버튼 제거 — 자동 결정(자동모드+이어폰=split · 핸즈프리=both) */
     ensureButtons();
+    wrapEarModePaint();
     hookEvents();
     wrapOfflineNative();
     /* v319: 페이지 로드 직후 초기 audioRoute 1회 읽어 반영 — 유선 이어폰을 꽂은 채 앱을 켜도 인식 */

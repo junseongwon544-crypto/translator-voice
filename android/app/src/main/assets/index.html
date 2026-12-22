@@ -7266,7 +7266,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.120</div>
+    <div class="footver">June bee Version 1.0.121</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8448,7 +8448,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.120</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.121</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -16799,9 +16799,21 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof AND !== 'undefined' && AND && AND.setBluetoothKeep) AND.setBluetoothKeep(!!on); }catch(e){}
     return !!on;
   }
+  /* v321 🎧 BT 유지(통화 SCO/포커스) 판단 — 자동 대화 모드(dialogOn · 폰 마이크 전용)는 false, 핸즈프리 주머니 모드(SCO 이어폰 마이크)만 true */
+  function v321NeedBtKeep(dialogNow){
+    var earOn = false;
+    try{ earOn = (typeof v221EarActive === 'function') && v221EarActive(); }catch(e1){ earOn = false; }
+    if(dialogNow && !earOn) return false;          // 자동 모드 = 폰 마이크 + A2DP(음악) 모드 — SCO 통화 모드를 잡지 않는다
+    var pocket = false;
+    try{ pocket = !!(earOn && typeof v239BtMicOn === 'function' && v239BtMicOn()); }catch(e2){ pocket = false; }
+    return pocket;                                  // 핸즈프리 주머니 모드(SCO 마이크)만 통화 유지
+  }
   function dialogLabel(){
     dialogBtn.classList.toggle('on', dialogOn);
-    btKeep(!!dialogOn);                 // v135: 자동 모드 동안 오디오 포커스·이어폰 마이크 유지
+    /* v321 🎧 자동 대화 모드(폰 마이크)는 btKeep(false) — SCO 통화 모드를 잡지 않고 음악(A2DP) + 폰 마이크 유지.
+       Android 13 BT 이어폰은 통화(SCO/HFP) 모드가 열려 있으면 전 오디오를 모노·저음질로 다운믹스해
+       음성이 깨지고 L/R 스테레오·띵 소리가 사라진다. SCO 가 필요한 주머니 모드만 btKeep(true) 유지 */
+    btKeep(v321NeedBtKeep(!!dialogOn));
     if(tgtMicRow) tgtMicRow.hidden = dialogOn;
     if($('midTurnBtn')) $('midTurnBtn').hidden = !dialogOn;
     if(typeof paintStopBtns === 'function') paintStopBtns();   // 결과 패널 정지 버튼 색도 같이
@@ -20986,7 +20998,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '120';
+    if(!ver) ver = '1.0.' + '121';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -52402,6 +52414,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     on = !!on;
     try{ v221LsSet(V239_LS_EAR_BTMIC, on ? '1' : '0'); }catch(e){}
     v239SyncNativeBtMic(on);
+    /* v321: 핸즈프리 중 주머니 모드(SCO 이어폰 마이크)를 켜고 끄면 btKeep 도 함께 — 켜면 통화 유지(true), 끄면 해제(false) */
+    try{ if(typeof v221EarOn !== 'undefined' && v221EarOn && typeof btKeep === 'function') btKeep(!!(on && (typeof v221EarActive === 'function' && v221EarActive()))); }catch(eBk321){}
     /* v263: 주머니 모드를 처음 고를 때도 필요한 권한(절전 제외 · 근처 기기 · 마이크)을 바로 묻는다 */
     if(on){ try{ v263EarPermFlow(); }catch(ePermP){} }
     try{ v256PaintMicMode(); }catch(e2){}
@@ -59650,7 +59664,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '120', V265_VERSION_CODE = 320;
+  var V265_VERSION = '1.0.' + '121', V265_VERSION_CODE = 321;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {

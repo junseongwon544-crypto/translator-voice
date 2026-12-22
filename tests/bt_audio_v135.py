@@ -212,7 +212,7 @@ check('js_native_calls', 'B.setBluetoothKeep' in html, 'AndroidBridge.setBluetoo
 check('js_btkeep_fn', 'function btKeep(' in html, 'btKeep(on) 도우미')
 
 dlg = body_of(html, 'function dialogLabel()')
-check('js_dialog_keep', 'btKeep(!!dialogOn)' in dlg, '자동 대화 모드에서 btKeep(dialogOn)')
+check('js_dialog_keep', 'btKeep(v321NeedBtKeep(!!dialogOn))' in dlg, 'v321 자동 대화 모드는 btKeep(false) · 주머니 모드만 true')
 
 setf = body_of(html, 'function aiVoiceSetState(')
 check('js_aivoice_keep', 'btLove' not in setf and 'btKeep(' in setf,

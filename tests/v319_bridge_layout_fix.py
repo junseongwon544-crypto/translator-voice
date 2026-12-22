@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v319 검사 — June bee v319 (1.0.120 / versionCode 320) P0 브리지 · P1 레이아웃 핫픽스
+"""v319 검사 — June bee v319 (1.0.121 / versionCode 321) P0 브리지 · P1 레이아웃 핫픽스
 
-  ① 버전 319 / 1.0.120 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.121 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html Native 래퍼 3개 배선 (정적) — playTurnCueSide · getAudioRoute · setAutoMediaSession
   ③ quickjs 실제 Native 래퍼 표면 (index.html 의 Native IIFE 를 그대로 실행)
        · 새 AndroidBridge 메서드가 있으면 그대로 호출 (playTurnCueSide · getAudioRoute · setAutoMediaSession)
@@ -62,22 +62,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.120 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.121 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 320 · versionName "1.0.120"',
-      re.search(r'versionCode\s*=\s*320\b', GRADLE_TXT) is not None and 'versionName = "1.0.120"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.120 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.120 · 1.0.118 잔존 0',
-      html.count('June bee Version 1.0.120') == 2
-      and "var V265_VERSION = '1.0.' + '120', V265_VERSION_CODE = 320;" in html
-      and "ver = '1.0.' + '120'" in html
+check('build.gradle.kts versionCode 321 · versionName "1.0.121"',
+      re.search(r'versionCode\s*=\s*321\b', GRADLE_TXT) is not None and 'versionName = "1.0.121"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.121 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.121 · 1.0.118 잔존 0',
+      html.count('June bee Version 1.0.121') == 2
+      and "var V265_VERSION = '1.0.' + '121', V265_VERSION_CODE = 321;" in html
+      and "ver = '1.0.' + '121'" in html
       and '1.0.118' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.120 · 1.0.118 잔존 0',
-      V160.count('June bee Version 1.0.120') == 7 and '1.0.118' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 320,' in V318 and 'version: 318,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.121 · 1.0.118 잔존 0',
+      V160.count('June bee Version 1.0.121') == 7 and '1.0.118' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 321,' in V318 and 'version: 318,' not in V318)
 check('v320·v319 공지 카드 7개 국어 noticeBody 맨 위 · v318 아래',
       NOTICES.count('✨ June bee v319 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v320 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v319 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v321 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v319 업데이트'))
 cards = re.findall(r'✨ June bee v319 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v319 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v319 공지 한국어 — L/R 스테레오 배선 · 이어폰 버튼 재개 · 유선 인식 · 자동 대화 줄 2줄 정리',
@@ -267,10 +267,10 @@ r = json.loads(ctx2.eval("""JSON.stringify({
   hasStereo: !!document.getElementById('v318StereoBtn'),
   hasPause: !!document.getElementById('v316PauseBtn')
 })"""))
-check('부팅 직후 실제 Native.getAudioRoute() → WIRED 인식 · earbudConnected() true · version 319',
-      r['version'] == 320 and r['route']['route'] == 'WIRED' and r['earbud'] is True, str(r))
-check('부트 버튼 주입 — #v318StereoBtn · #v316PauseBtn · .dlgrow 에 v318dlgrow 클래스 (비활성 땐 v318active 없음)',
-      r['hasStereo'] is True and r['hasPause'] is True and r['rowCls'] is True and r['active0'] is False, str(r))
+check('부팅 직후 실제 Native.getAudioRoute() → WIRED 인식 · earbudConnected() true · version 321',
+      r['version'] == 321 and r['route']['route'] == 'WIRED' and r['earbud'] is True, str(r))
+check('v321 부트 버튼 주입 — 별도 #v318StereoBtn 없음 · #v316PauseBtn 만 · .dlgrow 에 v318dlgrow/v318active 클래스 없음',
+      r['hasStereo'] is False and r['hasPause'] is True and r['rowCls'] is False and r['active0'] is False, str(r))
 r = json.loads(ctx2.eval("""(() => {
   __bcalls.length = 0;
   window.v318.setNow(100000);
@@ -283,9 +283,9 @@ r = json.loads(ctx2.eval("""(() => {
     pauseHidden: document.getElementById('v316PauseBtn').hidden
   });
 })()"""))
-check('자동모드 시작 — 차례 쪽 귀 띵이 실제 Native → B.playTurnCueSide("my","L") · MediaSession B.setAutoMediaSession(true)',
+check('자동모드 시작 — 차례 쪽 귀 띵이 실제 Native → B.playTurnCueSide("my","L") · MediaSession B.setAutoMediaSession(true) · ⏸ 대기 표시',
       ['playTurnCueSide', 'my', 'L'] in r['calls'] and ['setAutoMediaSession', True] in r['calls']
-      and r['active'] is True and r['stereoOn'] is True and r['pauseHidden'] is False, str(r))
+      and r['active'] is False and r['stereoOn'] is True and r['pauseHidden'] is False, str(r))
 r = json.loads(ctx2.eval("""(() => {
   __st.dialogOn = false;
   window.v318.tick();
@@ -294,23 +294,21 @@ r = json.loads(ctx2.eval("""(() => {
     mediaOff: __bcalls.filter(function(c){ return c[0]==='setAutoMediaSession' && c[1]===false; }).length
   });
 })()"""))
-check('자동모드 종료 — v318active 해제 · B.setAutoMediaSession(false) 전달',
+check('자동모드 종료 — B.setAutoMediaSession(false) 전달 · v318active 없음',
       r['active'] is False and r['mediaOff'] >= 1, str(r))
 
 # ======================================================================
-print('\n[⑤ P1 레이아웃 — .dlgrow 4버튼 2줄 정렬 CSS · 클래스 토글]')
+print('\n[⑤ P1 레이아웃 — v321 .dlgrow 한 줄 정렬 CSS (별도 스테레오 버튼·2줄 강제 래핑 제거)]')
 # ======================================================================
-check('CSS — 활성(v318active)일 때 flex-wrap:wrap + gap:8px 6px · #dialogBtn 100% · 국기 숨김 시 대기 우측 정렬',
-      '.dlgrow.v318dlgrow.v318active{flex-wrap:wrap;gap:8px 6px}' in V318
-      and '.dlgrow.v318dlgrow.v318active #dialogBtn{flex:1 1 100%}' in V318
-      and '.dlgrow.v318dlgrow.v318active #dialogSwitch[hidden] + #v316PauseBtn{margin-left:auto}' in V318)
-check('ensureButtons — dialogBtn.parentNode.classList.add(\'v318dlgrow\') · paintButtons — active 로 v318active 토글',
-      "dialogBtn.parentNode.classList.add('v318dlgrow')" in V318
-      and "if(active && !row.classList.contains('v318active')) row.classList.add('v318active');" in V318
-      and "else if(!active && row.classList.contains('v318active')) row.classList.remove('v318active');" in V318)
-check('CSS — 4버튼 폭 유지 (.dlgrow #v318StereoBtn flex:0 0 auto · #v316PauseBtn min-width:66px · #dialogSwitch 54px 유지)',
-      '.dlgrow #v318StereoBtn{flex:0 0 auto;' in V318 and '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;' in V318
-      and '.dlgswitch{flex:0 0 54px;' in html)
+check('CSS — v321 별도 스테레오 버튼·2줄 강제 래핑(v318dlgrow/v318active) 제거 · .dlgrow 기본 flex-wrap 없음',
+      'v318dlgrow' not in V318 and 'v318active' not in V318
+      and '.dlgrow #v318StereoBtn{' not in V318 and 'flex-wrap:wrap' not in V318
+      and '.dlgrow{display:flex;gap:8px;margin-top:10px}' in html)
+check('ensureButtons/paintButtons — v321 v318dlgrow·v318active 클래스 토글 없음 · ⏸ 대기 버튼 페인트 유지',
+      'v318dlgrow' not in V318 and "pb.hidden === active" in V318 and "paintPocketToggle();" in V318)
+check('CSS — .dlgrow 한 줄 정렬 유지 (#v316PauseBtn min-width:66px · .dlgswitch 54px · 활성 dialogBtn 압축)',
+      '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;' in V318 and '.dlgswitch{flex:0 0 54px;' in html
+      and '.dlgrow #dialogBtn.on{padding:10px 6px;font-size:12px;line-height:1.25}' in V318)
 
 print('\n' + '=' * 70)
 if fails:

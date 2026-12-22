@@ -493,7 +493,8 @@ class MainActivity : Activity() {
         const val BT_SCO_WAIT_MS = 850L
         const val BT_SCO_POLL_MS = 50L
         // v226 🎧 이어폰 스테레오 L/R 재생 소프트 게인 — 일반 TTS 와 체감 음량을 맞춘다 (1.35배 · 클리핑 클램프)
-        const val STEREO_SOFT_GAIN = 1.35f
+        // v321: 1.35배는 클리핑·깨짐을 유발해 안전한 1.0배로 조정 (원준성 님 v320 실청감 "음성이 깨져")
+        const val STEREO_SOFT_GAIN = 1.0f
         /** v232 🎧 이어폰 모드 — 항상 폰 본체 마이크 + 고음질 A2DP 스테레오 (SCO 를 아예 안 켜 음질이 왔다갔다하지 않는다) */
         const val EARPHONE_A2DP_SWITCH_MS = 0L
         /** v243: 📴 화면 꺼짐 JS 타이머 정지 우회 — 1.5초마다 window.jb243EarPulse() 펄스 간격 */
@@ -6352,6 +6353,7 @@ class MainActivity : Activity() {
     }
 
     private fun playStereoWav(wav: WavPcm, leftVol: Float, rightVol: Float, stopAt: Int): Boolean {
+        clearCommAudioForStereo()
         val ch = wav.channels
         val bytes = wav.pcm
         val frameBytes = ch * 2
@@ -6442,6 +6444,34 @@ class MainActivity : Activity() {
         try { stereoTrack?.stop() } catch (e: Exception) { }
     }
 
+    /**
+     * v321 🎧 스테레오(USAGE_MEDIA) 재생 직전 — 통신 장치(SCO/BLE)나 MODE_IN_COMMUNICATION 이 남아 있으면 정리한다.
+     *  · Android 13 BT 이어폰은 통화 모드가 열려 있으면 모든 오디오를 모노·저음질(8/16kHz)로 다운믹스해
+     *    음성이 깨지고 L/R 스테레오·띵 알림음이 합쳐진다.
+     *  · btKeepSession(AI 음성 대화) · earScoKeep(핸즈프리 주머니 모드 SCO 마이크)는 스스로 SCO 를 쓰므로 건드리지 않는다.
+     */
+    private fun clearCommAudioForStereo() {
+        try {
+            if (btKeepSession || earScoKeep()) return
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            val scoOpen = isBluetoothCommOpen(am)
+            val commMode = am.mode == AudioManager.MODE_IN_COMMUNICATION
+            if (!scoOpen && !commMode) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try { am.clearCommunicationDevice() } catch (t: Throwable) { }
+            }
+            @Suppress("DEPRECATION")
+            try { am.stopBluetoothSco() } catch (t: Throwable) { }
+            @Suppress("DEPRECATION")
+            try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
+            am.mode = AudioManager.MODE_NORMAL
+            Log.i(TAG, "v321 스테레오 재생 전 통화(SCO) 장치 정리 → USAGE_MEDIA 재생")
+            try { Thread.sleep(40) } catch (t: InterruptedException) { }
+        } catch (e: Exception) {
+            Log.w(TAG, "v321 통화 장치 정리 실패: ${e.message}")
+        }
+    }
+
     /* ==== v230 🔔 이어폰 턴 알림음 — 화면을 보지 않아도 차례를 귀로 구분한다 ====
        · 내 언어(sl) 턴 → 낮고 부드러운 1음 "딩~" (440Hz · 220ms)
        · 상대 언어(tl) 턴 → 밝고 경퀘한 2음 "딩동!" (660Hz → 880Hz)
@@ -6456,6 +6486,8 @@ class MainActivity : Activity() {
 
     private fun playEarCue(otherTurn: Boolean, side: String = "both") {
         stopEarCue()
+        /* v321: 자동 스테레오 재생 직전 남아 있는 통화(SCO) 장치를 정리 → USAGE_MEDIA 로 깔끔하게 재생 (주머니 모드는 유지) */
+        clearCommAudioForStereo()
         val myGen = earCueGen
         earCuePlaying = true
         val th = Thread({
