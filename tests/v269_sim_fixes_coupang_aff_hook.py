@@ -126,16 +126,16 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 329', vc is not None and int(vc.group(1)) == 329, vc.group(1) if vc else '')
-check('gradle versionName 1.0.129', vn is not None and vn.group(1) == '1.0.129', vn.group(1) if vn else '')
-check('푸터 1.0.129', '<div class="footver">June bee Version 1.0.129</div>' in html)
-check('여행비서 버전 표기 1.0.129', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.129<', html) is not None)
-check('appVersion 7개 국어 = 1.0.129 · 1.0.129 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.129'[^}]*es:'June bee Version 1\.0\.129'\}", html) is not None
-      and html.count('1.0.129') == 9, str(html.count('1.0.129')))
-check('1.0.68 잔존 0 · 버전 폴백 1.0.129 · errlog 버전 상수 1.0.129 / 322',
-      html.count('1.0.68') == 0 and "ver = '1.0.' + '129'" in html
-      and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html)
+check('gradle versionCode 330', vc is not None and int(vc.group(1)) == 330, vc.group(1) if vc else '')
+check('gradle versionName 1.0.130', vn is not None and vn.group(1) == '1.0.130', vn.group(1) if vn else '')
+check('푸터 1.0.130', '<div class="footver">June bee Version 1.0.130</div>' in html)
+check('여행비서 버전 표기 1.0.130', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.130<', html) is not None)
+check('appVersion 7개 국어 = 1.0.130 · 1.0.130 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.130'[^}]*es:'June bee Version 1\.0\.130'\}", html) is not None
+      and html.count('1.0.130') == 9, str(html.count('1.0.130')))
+check('1.0.68 잔존 0 · 버전 폴백 1.0.130 · errlog 버전 상수 1.0.130 / 322',
+      html.count('1.0.68') == 0 and "ver = '1.0.' + '130'" in html
+      and "var V265_VERSION = '1.0.' + '130', V265_VERSION_CODE = 330;" in html)
 
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v269 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -145,7 +145,7 @@ check('v269 공지 한국어 — 메뉴주문 AI 안내 배너 · 빠른 버튼 
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · 7개 국어 모두 (준 님 v268·v267 유지)',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v330 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요' in html
       and 'jb268_notice_sched_v1' in html and 'v266Drop' in html)
 
@@ -274,6 +274,7 @@ var h1 = __els.noticeBody.innerHTML;
 r.cards1 = (h1.match(/<div class="ncard">/g) || []).length;
 var head1 = h1.split('id="noticeMoreBtn"')[0];
 r.headCards = (head1.match(/<div class="ncard">/g) || []).length;
+r.headHas330 = head1.indexOf('✨ June bee v330') >= 0;
 r.headHas329 = head1.indexOf('✨ June bee v329') >= 0;
 r.headHas328 = head1.indexOf('✨ June bee v328') >= 0;
 r.headHas327 = head1.indexOf('✨ June bee v327') >= 0;
@@ -359,8 +360,8 @@ try:
 except Exception as exc:
     no = {}
     print('  quickjs(공지 접기) 오류:', str(exc)[:300])
-check('quickjs: 공지 → 첫 5개(v329·v328·v327·v326·v325)만 보이고 나머지는 #noticeOldWrap[hidden] 안으로 (전체 ncard 유지)',
-      no.get('first') is True and no.get('headCards') == 5 and no.get('headHas329') is True and no.get('headHas328') is True and no.get('headHas327') is True and no.get('headHas326') is True and no.get('headHas325') is True and no.get('headHas324') is False and no.get('headHas323') is False and no.get('headHas321') is False and no.get('headHas320') is False and no.get('headHas318') is False and no.get('headHas317') is False and no.get('headHas316') is False and no.get('headHas314') is False and no.get('headHas313') is False and no.get('headHas312') is False and no.get('headHas311') is False and no.get('headHas310') is False and no.get('headHas309') is False and no.get('headHas308') is False and no.get('headHas307') is False and no.get('headHas306') is False and no.get('headHas304') is False and no.get('headHas303') is False and no.get('headHas302') is False and no.get('headHas301') is False and no.get('headHas300') is False and no.get('headHas299') is False and no.get('headHas298') is False and no.get('headHas297') is False and no.get('headHas296') is False and no.get('headHas295') is False and no.get('headHas294') is False and no.get('headHas293') is False and no.get('headHas292') is False and no.get('headHas291') is False and no.get('headHas290') is False and no.get('headHas289') is False and no.get('headHas288') is False and no.get('headHas287') is False and no.get('headHas286') is False and no.get('headHas284') is False and no.get('headHas283') is False and no.get('headHas282') is False and no.get('headHas281') is False and no.get('headHas280') is False and no.get('headHas279') is False and no.get('headHas278') is False and no.get('headHas277') is False
+check('quickjs: 공지 → 첫 5개(v330·v329·v328·v327·v326)만 보이고 나머지는 #noticeOldWrap[hidden] 안으로 (전체 ncard 유지)',
+      no.get('first') is True and no.get('headCards') == 5 and no.get('headHas330') is True and no.get('headHas329') is True and no.get('headHas328') is True and no.get('headHas327') is True and no.get('headHas326') is True and no.get('headHas325') is False and no.get('headHas324') is False and no.get('headHas323') is False and no.get('headHas321') is False and no.get('headHas320') is False and no.get('headHas318') is False and no.get('headHas317') is False and no.get('headHas316') is False and no.get('headHas314') is False and no.get('headHas313') is False and no.get('headHas312') is False and no.get('headHas311') is False and no.get('headHas310') is False and no.get('headHas309') is False and no.get('headHas308') is False and no.get('headHas307') is False and no.get('headHas306') is False and no.get('headHas304') is False and no.get('headHas303') is False and no.get('headHas302') is False and no.get('headHas301') is False and no.get('headHas300') is False and no.get('headHas299') is False and no.get('headHas298') is False and no.get('headHas297') is False and no.get('headHas296') is False and no.get('headHas295') is False and no.get('headHas294') is False and no.get('headHas293') is False and no.get('headHas292') is False and no.get('headHas291') is False and no.get('headHas290') is False and no.get('headHas289') is False and no.get('headHas288') is False and no.get('headHas287') is False and no.get('headHas286') is False and no.get('headHas284') is False and no.get('headHas283') is False and no.get('headHas282') is False and no.get('headHas281') is False and no.get('headHas280') is False and no.get('headHas279') is False and no.get('headHas278') is False and no.get('headHas277') is False
       and no.get('headHas276') is False and no.get('headHas275') is False and no.get('headHas274') is False and no.get('headHas273') is False and no.get('headHas272') is False and no.get('headHas271') is False and no.get('headHas269') is False and no.get('headHas268') is False and no.get('headHas267') is False and no.get('headHas266') is False and no.get('collapsed') is True
       and no.get('cards1') == no.get('total') and no.get('total', 0) >= 80
       and no.get('aria1') is True and no.get('label1') is True and no.get('isOpen0') is False, str(no)[:200])

@@ -894,14 +894,18 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v327 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v330 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
       + ' | ' + stTxt
       + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-')
       + ' | ' + spTxt + ' | ' + pgTxt + ' | ' + amTxt + ' | ' + cutTxt;
-    return dgTxt + (nd.ttsGap != null ? (' | gap=' + nd.ttsGap) : '');
+    /* v330 🔎 이어폰 버튼(MediaSession) 수신 진단 — dispatch 횟수:마지막 keyCode (수신 없으면 earKey=0) · SCO 되살아난 호출원 scoFrom */
+    var ekN = (nd.earKeyN != null) ? Number(nd.earKeyN) : 0;
+    var ekTxt = (ekN > 0) ? ('earKey=' + ekN + ':' + ((nd.earKeyCode != null) ? Number(nd.earKeyCode) : 0)) : 'earKey=0';
+    var scoFrom = nd.amScoSrc ? String(nd.amScoSrc) : '';
+    return dgTxt + (nd.ttsGap != null ? (' | gap=' + nd.ttsGap) : '') + ' | ' + ekTxt + (scoFrom ? (' | scoFrom=' + scoFrom) : '');
   }
   function diagCopyText(){
     var txt = '';
@@ -1135,7 +1139,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 329,
+    version: 330,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

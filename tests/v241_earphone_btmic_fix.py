@@ -200,9 +200,9 @@ check('SCO 링크 대기 — BT_LINK_WAIT_MS 600L · 통신 장치가 SCO·BLE_H
       'private const val BT_LINK_WAIT_MS = 600L' in DG_KT
       and DG_KT.count('cur.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO') >= 2
       and 'ins.firstOrNull { d -> d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }' in DG_KT)
-check('v239·v232 불변식 유지 — earBtMicTestOn 기본 false · setEarphoneBtMicTest · EAR_GAIN_DEFAULT 1.0f · NOISE_GATE_ENABLED true · onAmbient 평균',
+check('v239·v232 불변식 유지 — earBtMicTestOn 기본 false · setEarphoneBtMicTest · v330 EAR_GAIN_DEFAULT 1.8f · NOISE_GATE_ENABLED true · onAmbient 평균',
       '@Volatile private var earBtMicTestOn = false' in DG_KT and 'fun setEarphoneBtMicTest(on: Boolean) {' in DG_KT
-      and 'private const val EAR_GAIN_DEFAULT = 1.0f' in DG_KT and 'private const val NOISE_GATE_ENABLED = true' in DG_KT
+      and 'private const val EAR_GAIN_DEFAULT = 1.8f' in DG_KT and 'private const val NOISE_GATE_ENABLED = true' in DG_KT
       and 'try { callback.onAmbient(ambientDb) } catch (t: Throwable) { }' in DG_KT)
 
 # ======================================================================

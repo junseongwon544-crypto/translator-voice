@@ -301,6 +301,10 @@ class MainActivity : Activity() {
     @Volatile private var amObsSco = false
     @Volatile private var amChgN = 0
     @Volatile private var amChgLast = ""
+    /* v330 🛡️ noSco 가드가 통화 라우팅을 정리한 횟수·같은 틱 재시도 횟수·직전 호출원 */
+    @Volatile private var amScoGuardN = 0
+    @Volatile private var amScoGuardRetry = 0
+    @Volatile private var amScoSrc = ""
     private fun amTrack(name: String, what: String) {
         try {
             amCallN++
@@ -352,11 +356,11 @@ class MainActivity : Activity() {
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · v326: 테스트 튜닝 패널(modules/v326-tune-panel.js) 복원 — 자동 대화(폰 마이크)·이어폰(폰 마이크) 공통
-    //    · 기본 증폭 1.0 (준 "증폭은 1이면 될 것 같아") · 기본 문턱 -56dB (준 "문턱 최대로 낮춰줘") · 게이트 ON · 1,300ms
+    //    · v330: 옛 v256 기본값 복원 — 증폭 1.8x · 문턱 -42dB · 게이트 ON · 1,300ms (v326 의 1.0x · -56dB 에서 되돌림)
     //    · 👖 주머니 모드(이어폰 마이크 SCO)는 DeepgramSpeech 의 SCO_FIXED_* 고정값(1.0x · -26dB · 700ms · AGC 끄기)을 따로 쓴다
-    @Volatile private var earTuneGain = 1.0
+    @Volatile private var earTuneGain = 1.8
     @Volatile private var earTuneGateOn = true
-    @Volatile private var earTuneFloorDb = -56.0
+    @Volatile private var earTuneFloorDb = -42.0
     @Volatile private var earTuneEndpointMs = 1300
     // v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) — 이어폰 모드에서만 SCO(이어폰 마이크)로 듣는다 (주머니 모드용)
     @Volatile private var earphoneBtMicTest = false
@@ -530,7 +534,7 @@ class MainActivity : Activity() {
     //  여행 비서 AI 설명만 AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK 으로 배경 음악을 살짝 숙인다(duckRequest).
     private var focusRequest: AudioFocusRequest? = null
     @Volatile private var focusHeld = false
-    private var focusKind = 0                          // 0 없음 · 2 상시(자동 대화·AI 음성 대화)
+    private var focusKind = 0                          // 0 없음 · 2 상시(자동 대화·AI 음성 대화) · 3 v330 자동+이어폰 MediaSession(이어폰 버튼·음악 제어)
     // v148: 덕킹(살짝 숙임) 포커스 — AI 설명 읽는 동안만
     private var duckRequest: AudioFocusRequest? = null
     @Volatile private var duckHeld = false
@@ -773,18 +777,30 @@ class MainActivity : Activity() {
         @Volatile private var earphoneHostRef: java.lang.ref.WeakReference<MainActivity>? = null
         /** v318: 미디어 버튼 디바운스 시각 — onMediaButtonEvent 와 onPlay/onPause 가 겹쳐 와도 한 번만 JS 로 넘긴다 */
         @Volatile private var lastEarKeyAt = 0L
+        /** v330 🔎 이어폰 버튼(MediaSession) 진단 — onMediaButtonEvent 수신 횟수 · dispatch 횟수 · 마지막 keyCode · JS 반환('1'/'0'/'-') */
+        @Volatile private var earKeyEvN = 0
+        @Volatile private var earKeyEvCode = 0
+        @Volatile private var earKeyN = 0
+        @Volatile private var earKeyCode = 0
+        @Volatile private var earKeyRet = "-"
         /** v318: 이어폰 버튼 1번 → JS window.jb316EarKey(keyCode) 우선 (대기 중이면 재개 · 자동모드면 차례 바꾸기) · 없으면 jb222EarphoneSwapTurn */
         @JvmStatic
         fun dispatchEarphoneOneTouch(keyCode: Int) {
             val nowKey = SystemClock.uptimeMillis()
             if (nowKey - lastEarKeyAt < 320L) return
             lastEarKeyAt = nowKey
+            try { earKeyN++; earKeyCode = keyCode; earKeyRet = "-" } catch (t: Throwable) { }
             val act = earphoneHostRef?.get() ?: return
             act.runOnUiThread {
                 try {
                     act.webView.evaluateJavascript(
                         "(function(){try{if(typeof window.jb316EarKey==='function') return window.jb316EarKey(" + keyCode + ") ? '1' : '0'; return (window.jb222EarphoneSwapTurn && window.jb222EarphoneSwapTurn(" + keyCode + ")) ? '1' : '0';}catch(e){return '0';}})()",
-                        null
+                        android.webkit.ValueCallback<String> { raw ->
+                            try {
+                                val r = (raw ?: "").trim().trim('"')
+                                earKeyRet = if (r == "1" || r == "true") "1" else "0"
+                            } catch (t: Throwable) { }
+                        }
                     )
                 } catch (t: Throwable) {
                     Log.w(TAG, "v222 이어폰 원터치 JS 전달 실패: ${t.message}")
@@ -2261,7 +2277,7 @@ class MainActivity : Activity() {
             // v135: 화면을 벗어나면 이어폰 통화 라우팅과 오디오 포커스를 반드시 풀어 둔다 (음악·통화와 부딪히지 않게)
             releaseBluetoothMic(force = true)
             abandonDuckFocus()          // v148: 덕킹도 함께 돌려준다 (백그라운드에서 음악이 숙인 채로 남지 않게)
-            abandonAudioFocus()
+            abandonAudioFocus(force = true)
         }
         super.onPause()
     }
@@ -2319,7 +2335,7 @@ class MainActivity : Activity() {
         // v135: 창이 닫히면 이어폰 통화 라우팅·오디오 포커스도 함께 정리한다
         releaseBluetoothMic(force = true)
         abandonDuckFocus()
-        abandonAudioFocus()
+        abandonAudioFocus(force = true)
         // v159: 🎙️ 녹음 중에 창이 닫히면 파일을 마무리하고, 듣던 녹음도 놓아준다
         try {
             val r = rec
@@ -3176,6 +3192,8 @@ class MainActivity : Activity() {
                         }
                     } catch (t: Throwable) { null }
                     val code = ev?.keyCode ?: 0
+                    /* v330 🔎 onMediaButtonEvent 수신 횟수·마지막 keyCode 기록 */
+                    try { if (ev != null) { earKeyEvN++; earKeyEvCode = code } } catch (t: Throwable) { }
                     if (ev != null && isEarOneTouchKey(code)) {
                         if (ev.action == android.view.KeyEvent.ACTION_DOWN) dispatchEarphoneOneTouch(code)
                         return true
@@ -3199,8 +3217,13 @@ class MainActivity : Activity() {
             try {
                 ms.setFlags(android.media.session.MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or android.media.session.MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
             } catch (e0: Exception) { }
+            /* v330: 로컬 미디어 세션으로 표시(USAGE_MEDIA · CONTENT_TYPE_SPEECH) — 이어폰 버튼 라우팅을 이 세션 우선으로 */
+            try { ms.setPlaybackToLocal(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()) } catch (e1: Exception) { }
             ms.isActive = true
             autoMediaSession = ms
+            /* v330 🎧 오디오 포커스(AUDIOFOCUS_GAIN) — 배경 음악 앱을 멈춰 이어폰 버튼(미디어 버튼)이 우리 세션으로 오게 한다
+               · 주머니 모드(핸즈프리 SCO)·AI 음성 포커스(kind 2)와 섞이지 않게 kind 3 으로 표시하고 stopAutoMediaSession 에서만 반납 */
+            try { if (!earphoneMode && !btKeepSession) requestAudioFocus(3) } catch (t: Throwable) { }
             Log.i(TAG, "v318 자동모드 MediaSession 활성 — 이어폰 버튼 1번 대기/재개·차례 바꾸기")
         } catch (t: Throwable) {
             Log.w(TAG, "v318 자동모드 MediaSession 시작 실패: ${t.message}")
@@ -3208,6 +3231,8 @@ class MainActivity : Activity() {
     }
 
     private fun stopAutoMediaSession() {
+        /* v330: kind 3(자동+이어폰 MediaSession) 포커스만 반납 — 주머니 모드(kind 2) 포커스는 건드리지 않는다 */
+        try { abandonAudioFocus(kindOnly = 3) } catch (t: Throwable) { }
         val ms = autoMediaSession ?: return
         autoMediaSession = null
         try { ms.isActive = false } catch (e0: Exception) { }
@@ -4147,7 +4172,7 @@ class MainActivity : Activity() {
                 // v250 🎧 다시 켰을 때 바로 쓸 수 있게 SCO 폴백 타이머·cold start 도 초기화
                 scoBlockedUntil = 0L
                 btColdStart = false
-                ui.post { abandonAudioFocus(); releaseBluetoothMic(force = true) }
+                ui.post { abandonAudioFocus(force = true); releaseBluetoothMic(force = true) }
                 return true
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -5388,6 +5413,16 @@ class MainActivity : Activity() {
                 o.put("amChgLast", amChgLast)
                 o.put("earM", earphoneMode)
                 o.put("btMic", earphoneBtMicTest)
+                /* v330 🔎 이어폰 버튼(MediaSession) 수신·전달 진단 · 포커스 종류 · noSco 가드가 정리한 횟수/호출원 */
+                o.put("earKeyEv", earKeyEvN)
+                o.put("earKeyEvCode", earKeyEvCode)
+                o.put("earKeyN", earKeyN)
+                o.put("earKeyCode", earKeyCode)
+                o.put("earKeyRet", earKeyRet)
+                o.put("focusKind", focusKind)
+                o.put("amGuardN", amScoGuardN)
+                o.put("amGuardRetry", amScoGuardRetry)
+                o.put("amScoSrc", amScoSrc)
                 o.put("cue", diagCue ?: org.json.JSONObject())
                 o.put("cueCount", diagCueCount)
                 o.put("stereo", diagStereo ?: org.json.JSONObject())
@@ -6813,6 +6848,12 @@ class MainActivity : Activity() {
         try {
             /* v328: noSco1 인 자동 대화에서는 btKeepSession · earScoKeep 어느 것도 SCO 를 허용하지 않는다 (earScoKeep 는 noSco 면 이미 false) */
             if (earScoKeep()) return
+            /* v330 🎧 자동+이어폰 MediaSession 포커스 재확인 — setBluetoothKeep(false) 등이 반납했거나 시스템이 뺏었으면 다시 잡는다 (통화 중에는 건드리지 않는다) */
+            try {
+                val amF = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                val inCall = earphonePausedByCall || amF?.mode == AudioManager.MODE_IN_CALL || amF?.mode == AudioManager.MODE_IN_COMMUNICATION
+                if (autoMediaSession != null && focusKind != 3 && !earphoneMode && !btKeepSession && !inCall) requestAudioFocus(3)
+            } catch (t: Throwable) { }
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
             amObserve(am, "guard")
             val scoOpen = isBluetoothCommOpen(am)
@@ -6820,16 +6861,29 @@ class MainActivity : Activity() {
             val scoOn = try { am.isBluetoothScoOn } catch (t: Throwable) { false }
             val commDev = try { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.communicationDevice else null } catch (t: Throwable) { null }
             if (!scoOpen && !commMode && !scoOn && commDev == null) return
-            Log.i(TAG, "v326 autoScoGuard($reason) — noSco1 인데 통화 라우팅 남음(sco=$scoOpen mode=${am.mode} scoOn=$scoOn commDev=${commDev?.type}) → 정리")
-            amTrack("autoScoGuard", "devClr")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                try { am.clearCommunicationDevice() } catch (t: Throwable) { }
+            /* v330 🔎 SCO 가 켜진 호출원 기록 — 정리 직전 마지막 호출(amLast)이 가드가 아니면 그 호출을 amScoSrc 로 남긴다 */
+            val srcBefore = amCallLast
+            if (srcBefore.isNotEmpty() && !srcBefore.startsWith("autoScoGuard")) amScoSrc = srcBefore
+            amScoGuardN++
+            Log.i(TAG, "v326 autoScoGuard($reason) — noSco1 인데 통화 라우팅 남음(sco=$scoOpen mode=${am.mode} scoOn=$scoOn commDev=${commDev?.type} src=$srcBefore) → 정리")
+            /* v330: 정리 뒤에도 남아 있으면(시스템이 곧바로 되돌리는 기기) 같은 틱에서 한 번 더 정리한다 */
+            var pass = 0
+            while (pass < 2) {
+                pass++
+                amTrack("autoScoGuard", "devClr")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    try { am.clearCommunicationDevice() } catch (t: Throwable) { }
+                }
+                amTrack("autoScoGuard", "scoOff")
+                try { am.stopBluetoothSco() } catch (t: Throwable) { }
+                try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
+                amTrack("autoScoGuard", "m0")
+                try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
+                val stillSco = try { am.isBluetoothScoOn } catch (t: Throwable) { false }
+                val stillDev = try { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.communicationDevice else null } catch (t: Throwable) { null }
+                if (!stillSco && stillDev == null && am.mode != AudioManager.MODE_IN_COMMUNICATION) break
+                if (pass == 1) amScoGuardRetry++
             }
-            amTrack("autoScoGuard", "scoOff")
-            try { am.stopBluetoothSco() } catch (t: Throwable) { }
-            try { am.isBluetoothScoOn = false } catch (t: Throwable) { }
-            amTrack("autoScoGuard", "m0")
-            try { am.mode = AudioManager.MODE_NORMAL } catch (t: Throwable) { }
         } catch (t: Throwable) { }
     }
 
@@ -9934,6 +9988,8 @@ class MainActivity : Activity() {
      *  해제는 releaseBluetoothMic 이 stopBluetoothSco() + isBluetoothScoOn=false 로 한다 */
     @Suppress("DEPRECATION")
     private fun kickBluetoothSco(am: AudioManager) {
+        /* v330: 자동 모드(noSco1)에서는 SCO 시작 요청 자체를 막는다 */
+        if (autoStereoNoSco) { amTrack("kickBtSco", "blocked"); return }
         amTrack("kickBtSco", "scoOn")
         try { am.startBluetoothSco() } catch (t: Throwable) { }
     }
@@ -10044,9 +10100,9 @@ class MainActivity : Activity() {
      *          (준 요청 2026-12-16: "번역되는 동안에도 음악이 계속 나와도 될 거 같아").
      *  · AUDIOFOCUS_GAIN : 자동 대화·AI 음성 대화. 대화가 끝날 때까지 갖고 있는다 (음악 공존 없음).
      */
-    private fun requestAudioFocus(): Boolean {
-        // 이미 상시 포커스를 갖고 있으면 다시 요청하지 않는다
-        if (focusHeld && focusKind == 2) return true
+    private fun requestAudioFocus(kind: Int = 2): Boolean {
+        // 이미 같은 종류의 포커스를 갖고 있으면 다시 요청하지 않는다
+        if (focusHeld && focusKind == kind) return true
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         val gain = AudioManager.AUDIOFOCUS_GAIN
         val ok = try {
@@ -10073,8 +10129,8 @@ class MainActivity : Activity() {
             false
         }
         focusHeld = ok
-        focusKind = if (ok) 2 else 0
-        Log.i(TAG, "오디오 포커스 GAIN ok=$ok")
+        focusKind = if (ok) kind else 0
+        Log.i(TAG, "오디오 포커스 GAIN ok=$ok kind=$kind")
         return ok
     }
 
@@ -10136,12 +10192,16 @@ class MainActivity : Activity() {
         Log.i(TAG, "덕킹 포커스 반납 → 음악 음량 복귀")
     }
 
-    /** 포커스를 돌려준다 — 다른 앱의 음악이 다시 재생된다. */
-    private fun abandonAudioFocus() {
+    /** 포커스를 돌려준다 — 다른 앱의 음악이 다시 재생된다.
+     *  · v330: kind 3(자동+이어폰 MediaSession) 포커스는 stopAutoMediaSession(kindOnly = 3) 이나 force = true 만 반납한다
+     *    — setBluetoothKeep(false) 가 같은 순간 불려도 이어폰 버튼용 포커스를 뺏지 않게. */
+    private fun abandonAudioFocus(force: Boolean = false, kindOnly: Int = 0) {
         if (!focusHeld) {
             focusKind = 0
             return
         }
+        if (kindOnly != 0 && focusKind != kindOnly) return
+        if (!force && kindOnly == 0 && focusKind == 3) return
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         if (am != null) {
             try {

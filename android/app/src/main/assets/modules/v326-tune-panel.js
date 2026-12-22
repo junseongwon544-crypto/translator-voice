@@ -2,7 +2,8 @@
    v326 🎛️ 테스트 튜닝 패널 (v237 테스트 UI 를 가볍게 복원 — 슬라이더 3개 + 소음 차단 체크 + 기본값)
       · 준 님 요청(2026-12-23 03:10): "소음 문턱 최대로 낮춰줘" · "이어폰 모드 테스트 [버튼]" · "증폭은 1이면 될 것 같아"
       · 들어가는 곳: ⚙️ 핸즈프리 / 자동 대화 설정 시트(#v221EarSheet) 맨 아래 (#v326TuneBox)
-      · 조절 항목: 🔇 소음 문턱(-56~-26dB · 기본 -56) · 🎚️ 증폭(1.0~3.5x · 기본 1.0) · ⏱️ 말 끝 대기(700~2000ms · 기본 1300) · 🚪 소음 차단 켜기/끄기 · ↺ 기본값 복원
+      · 조절 항목: 🔇 소음 문턱(-56~-26dB · 기본 -42) · 🎚️ 증폭(1.0~3.5x · 기본 1.8) · ⏱️ 말 끝 대기(700~2000ms · 기본 1300) · 🚪 소음 차단 켜기/끄기 · ↺ 기본값 복원
+      · v330: 기본값을 옛 v256과 동일하게(-42dB · 1.8x · 1.3초) 복원 · 저장 객체에 def: 330 마커가 없으면 새 기본값으로 1회 마이그레이션(gateOn 은 유지)
       · 값은 localStorage jb326_tune_v1 에 저장하고 AndroidNative.setEarphoneTune(gain, gateOn, floorDb, endpointMs) 로 즉시 넘긴다
       · DeepgramSpeech 는 이 값을 이어폰 모드와 자동 대화 모드(폰 마이크) 게이트·증폭에 함께 쓴다
       · index.html 은 줄이려고 로직·스타일을 모두 이 모듈 안에 둔다
@@ -10,7 +11,8 @@
 (function(){
   'use strict';
   var LS = 'jb326_tune_v1';
-  var DEF = { gain: 1.0, gateOn: true, floorDb: -56, endpointMs: 1300 };
+  var DEF = { gain: 1.8, gateOn: true, floorDb: -42, endpointMs: 1300 };
+  var DEF_MARK = 330;   /* v330: 옛 기본값(-56dB · 1.0x)으로 저장된 값을 새 기본값(-42dB · 1.8x)으로 1회 마이그레이션하는 마커 */
   var RANGE = { gainMin: 1.0, gainMax: 3.5, floorMin: -56, floorMax: -26, epMin: 700, epMax: 2000 };
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
@@ -45,12 +47,20 @@
       gain: Math.round(num(o.gain, DEF.gain, RANGE.gainMin, RANGE.gainMax) * 10) / 10,
       gateOn: (o.gateOn === undefined || o.gateOn === null) ? DEF.gateOn : !!o.gateOn,
       floorDb: Math.round(num(o.floorDb, DEF.floorDb, RANGE.floorMin, RANGE.floorMax) / 2) * 2,
-      endpointMs: Math.round(num(o.endpointMs, DEF.endpointMs, RANGE.epMin, RANGE.epMax) / 100) * 100
+      endpointMs: Math.round(num(o.endpointMs, DEF.endpointMs, RANGE.epMin, RANGE.epMax) / 100) * 100,
+      def: DEF_MARK
     };
   }
   function load(){
     var raw = lsGet(LS), o = null;
     try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    /* v330: 저장 객체에 새 마커(def: 330)가 없으면(예: 예전 기본값 -56dB/1.0x) 새 기본값으로 1회 리셋·저장 — gateOn 은 유지 */
+    if(o && typeof o === 'object' && Number(o.def) !== DEF_MARK){
+      var g = (o.gateOn === undefined || o.gateOn === null) ? DEF.gateOn : !!o.gateOn;
+      var t = clean({ gain: DEF.gain, gateOn: g, floorDb: DEF.floorDb, endpointMs: DEF.endpointMs });
+      lsSet(LS, JSON.stringify(t));
+      return t;
+    }
     return clean(o);
   }
   function sync(t){
@@ -195,7 +205,7 @@
 
   try{
     window.v326Tune = {
-      DEF: DEF, RANGE: RANGE, LS: LS,
+      DEF: DEF, DEF_MARK: DEF_MARK, RANGE: RANGE, LS: LS,
       load: load, save: save, reset: reset, sync: sync, paint: paint, ensureBox: ensureBox,
       text: tr
     };

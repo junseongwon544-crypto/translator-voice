@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v287 검사 — June bee v287 (1.0.129) 🚀 구현 1~4
+"""v287 검사 — June bee v287 (1.0.130) 🚀 구현 1~4
 
-  ① 버전 288 / 1.0.129 · 최상단 v288 공지 7개 국어(그 아래 v287) · 문법 · assets 바이트 일치
+  ① 버전 288 / 1.0.130 · 최상단 v288 공지 7개 국어(그 아래 v287) · 문법 · assets 바이트 일치
   ② 첫 실행 설명서 닫힌 뒤에만 손가락 코치마크(#v275Coach) — 설명서 열림/첫 실행 미완료 동안 차단, 닫은 직후 표시 (quickjs)
   ③ 🧳 비서 모드 무료 개방 — v175HomeModeSafe/v175Boot 의 v175ProUnlocked 조건 제거 · 앱 켜면 여행 비서 → 커뮤니티 → 번역기 순환 (quickjs)
   ④ 헤더 · ⚙️ 부채꼴 · 맨 아래 바 배치 개편 — #v285ModeBar 제거, 부채꼴 🚕·🧳 비서 모드·🌙, 🗺️ 지도 고정 버튼, 📥 오프라인팩 글씨 버튼
@@ -122,19 +122,19 @@ def vrow(key):
 
 
 # ======================================================================
-print('\n[① 버전 288 / 1.0.129 · 최상단 v288 공지 7개 국어(그 아래 v287) · 문법 · assets]')
+print('\n[① 버전 288 / 1.0.130 · 최상단 v288 공지 7개 국어(그 아래 v287) · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 329 · versionName 1.0.129',
-      vc is not None and int(vc.group(1)) == 329 and vn is not None and vn.group(1) == '1.0.129',
+check('gradle versionCode 330 · versionName 1.0.130',
+      vc is not None and int(vc.group(1)) == 330 and vn is not None and vn.group(1) == '1.0.130',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.129 정확히 9군데 · 1.0.86 잔존 0 · 폴백/상수 287',
-      html.count('1.0.129') == 9 and html.count('1.0.86') == 0
-      and "ver = '1.0.' + '129'" in html and "var V265_VERSION = '1.0.' + '129', V265_VERSION_CODE = 329;" in html,
-      str(html.count('1.0.129')))
-check('appVersion 7개 국어 = June bee Version 1.0.129',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.129', en:'June bee Version 1\.0\.129'.*es:'June bee Version 1\.0\.129'\}", html) is not None)
+check('1.0.130 정확히 9군데 · 1.0.86 잔존 0 · 폴백/상수 287',
+      html.count('1.0.130') == 9 and html.count('1.0.86') == 0
+      and "ver = '1.0.' + '130'" in html and "var V265_VERSION = '1.0.' + '130', V265_VERSION_CODE = 330;" in html,
+      str(html.count('1.0.130')))
+check('appVersion 7개 국어 = June bee Version 1.0.130',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.130', en:'June bee Version 1\.0\.130'.*es:'June bee Version 1\.0\.130'\}", html) is not None)
 cards = re.findall(r'✨ June bee v287 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['설명서', '꾹 누르기', '비서 모드', 'ON/OFF', '⚙️', '여행 비서', '커뮤니티', '번역기', '지도', '고정', '오프라인팩', '💎 Pro', '맨 아래', '7개 국어']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -142,8 +142,8 @@ check('v287 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v288 카드가 각 언어 noticeBody 맨 위 (그 아래 v287·v286·v285 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v329 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v330 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v330 업데이트" in html
       and html.find('✨ June bee v295 ') < html.find('✨ June bee v287 ') < html.find('✨ June bee v286 ') < html.find('🍽️ June bee v285 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 syntax_ok, err = True, ''
@@ -336,13 +336,13 @@ print('\n[⑤ 3개 화면 맨 아래 푸터 문구 + 버전 통일 (7개 국어)
 mainfoot = cut('<footer class="appfoot" id="appFooter">', '</footer>', html)
 aifoot = cut('<div id="v210AiFooter">', '</div><!-- /#v210AiFooter -->', html)
 commfoot = cut('<footer class="appfoot v287commfoot" id="v287CommFoot">', '</footer>', html)
-check('번역기 푸터 — 「말이 통하면 즐거워요」(#v287FootTr) + June bee Version 1.0.129 (.footver)',
+check('번역기 푸터 — 「말이 통하면 즐거워요」(#v287FootTr) + June bee Version 1.0.130 (.footver)',
       '<p class="footline" id="v287FootTr">말이 통하면 즐거워요</p>' in mainfoot
-      and '<div class="footver">June bee Version 1.0.129</div>' in mainfoot
+      and '<div class="footver">June bee Version 1.0.130</div>' in mainfoot
       and mainfoot.find('v287FootTr') < mainfoot.find('class="footver"'))
-check('여행 비서 푸터 — 「내 손안의 든든한 여행 비서」(#v287FootAs) + June bee Version 1.0.129 (#aiTripVer)',
+check('여행 비서 푸터 — 「내 손안의 든든한 여행 비서」(#v287FootAs) + June bee Version 1.0.130 (#aiTripVer)',
       '<p class="footline" id="v287FootAs">내 손안의 든든한 여행 비서</p>' in aifoot
-      and 'id="aiTripVer">June bee Version 1.0.129<' in aifoot
+      and 'id="aiTripVer">June bee Version 1.0.130<' in aifoot
       and aifoot.find('v287FootAs') < aifoot.find('id="aiTripVer"'))
 comm_modal = cut('<div class="promodal" id="v276CommModal"', '<!-- ==== v285 🍽️ 맛집 후기 게시판', html)
 check('🌏 커뮤니티 푸터 — #v276CommModal 맨 아래에 「함께하면 즐거워요」(#v287FootComm) + 버전(#v287CommVer · appVersion 으로 채움) — 같은 .appfoot/.footbrand/.footline/.footver 형식',

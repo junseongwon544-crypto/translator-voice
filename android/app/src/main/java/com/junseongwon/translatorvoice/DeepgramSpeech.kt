@@ -160,14 +160,13 @@ class DeepgramSpeech(private val context: Context) {
         /** v234: 일반 모드(자동 대화·수동 마이크) 블루투스 마이크 게인 — v146 그대로 2.0배 */
         private const val BT_GAIN = 2.0f
         /** v326 🎛️ 폰 마이크 기본값 — 자동 대화(자동 모드)·이어폰 모드(📱 폰 마이크) 공통, 테스트 튜닝 패널(v326-tune-panel.js)로 바로 바뀐다
-         *  · 준 님(2026-12-23 03:10): "증폭은 1이면 될 것 같아" → 증폭 기본 1.0배 (v237 1.8배)
-         *  · 말 끝 대기 1,300ms (v237 그대로) */
-        private const val EAR_GAIN_DEFAULT = 1.0f
+         *  · v330: 옛 v256 기본값 복원 — 증폭 1.8배 (v326 의 1.0배에서 되돌림) · 말 끝 대기 1,300ms 그대로 */
+        private const val EAR_GAIN_DEFAULT = 1.8f
         private const val EAR_GAIN_MIN = 1.0f
         private const val EAR_GAIN_MAX = 3.5f
-        /** v326 🎛️ 소음 차단 문턱 기본 — 준 님 "소음 문턱을 얼마로 해놓은 거야? → 낮춰줘 봐 최대로" → 범위의 최저인 -56dB
-         *  (v237 -42dB · 범위 -56~-26dB · 2dB 단위 슬라이더 · 자동 대화·이어폰 공통) */
-        private const val EAR_FLOOR_DB_DEFAULT = -56.0
+        /** v326 🎛️ 소음 차단 문턱 기본 — v330: 옛 v256 기본값 -42dB 복원 (v326 의 -56dB 에서 되돌림)
+         *  (범위 -56~-26dB · 2dB 단위 슬라이더 · 자동 대화·이어폰 공통) */
+        private const val EAR_FLOOR_DB_DEFAULT = -42.0
         private const val EAR_FLOOR_DB_MIN = -56.0
         private const val EAR_FLOOR_DB_MAX = -26.0
         /** v237 🎛️ 말 끝 대기 시간(Deepgram endpointing + 로컬 침묵 판정) — 폰 마이크 기본 1,300ms · 범위 700~2,000ms */
@@ -195,7 +194,7 @@ class DeepgramSpeech(private val context: Context) {
         /** v234: 일반 자동 대화 모드·수동 마이크의 소프트웨어 노이즈 게이트 기본값 — v326: 자동 대화도 테스트 튜닝(earGateOn)을 따르므로 기본값으로만 남긴다 */
         private const val NOISE_GATE_ENABLED = true
         /** v326 🎛️ 자동 대화(폰 마이크) 게이트 문턱 — v235~v315 의 '소음 바닥 + 마진(12dB) / 절대 최소 -38dB' 를 없애고
-         *  이어폰과 같은 튜닝 문턱(earFloorDb · 기본 -56dB) 하나만 쓴다 (준 님 "문턱 최대로 낮춰줘" → 사실상 항상 열림) */
+         *  이어폰과 같은 튜닝 문턱(earFloorDb · 기본 -42dB) 하나만 쓴다 */
         /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — v325: 1500 → 1000ms (준 확정 번역 대기 1.0초 · 이어폰은 별도 1,300~2,500ms) */
         const val NORMAL_MIN_ENDPOINTING_MS = 1000L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
@@ -530,7 +529,7 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var noScoMode = false
     fun setNoScoMode(on: Boolean) { noScoMode = on }
 
-    /* v237 🎛️ 테스트 튜닝값 — v326 부터 이어폰 모드(📱 폰 마이크) 와 자동 대화 모드(폰 마이크) 게이트·증폭에 함께 쓴다 (기본 1.0x · -56dB · 게이트 ON · 1,300ms).
+    /* v237 🎛️ 테스트 튜닝값 — v326 부터 이어폰 모드(📱 폰 마이크) 와 자동 대화 모드(폰 마이크) 게이트·증폭에 함께 쓴다 (v330 기본 1.8x · -42dB · 게이트 ON · 1,300ms).
        👖 주머니 모드(이어폰 마이크 SCO)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
     @Volatile private var earGain = EAR_GAIN_DEFAULT
     @Volatile private var earGateOn = NOISE_GATE_ENABLED
@@ -1063,7 +1062,7 @@ class DeepgramSpeech(private val context: Context) {
                 if (btInput) scoGotFrame = true
                 val copy = ShortArray(n)
                 System.arraycopy(shorts, 0, copy, 0, n)
-                /* v326 🎛️ 게인 — 이어폰 모드·자동 대화(폰 마이크) 모두 튜닝값 earGain (기본 1.0배 = 그대로) · SCO 입력은 BT_GAIN */
+                /* v326 🎛️ 게인 — 이어폰 모드·자동 대화(폰 마이크) 모두 튜닝값 earGain (v330 기본 1.8배) · SCO 입력은 BT_GAIN */
                 if (s.earphone) applyBluetoothGain(copy, earGainCfg)
                 else if (btTuned) applyBluetoothGain(copy, BT_GAIN)
                 else applyBluetoothGain(copy, earGain)
@@ -1134,8 +1133,8 @@ class DeepgramSpeech(private val context: Context) {
                     // v234 일반 자동 대화 모드·수동 마이크: v230 노이즈 게이트 그대로 —
                     //   소음 바닥보다 큰 말소리만 통과, 조용할 때는 0 PCM 을 흘려 Deepgram 이 배경 소음에 반응하지 않게
                     /* v235: 소음 바닥 + 마진 과 절대 최소 음량 중 큰 쪽을 넘어야 통과 — TV 등 먼 소리 차단 (v326: 아래 문턱으로 대체됨) */
-                    /* v326 🎛️ 문턱 — 이어폰 모드는 earFloorCfg(SCO 고정 -26dB), 자동 대화(폰 마이크)는 튜닝 문턱 earFloorDb(기본 -56dB).
-                       v235~v315 의 '소음 바닥 + 12dB 마진, 절대 최소 -38dB' 항은 없앴다 (준 님 "문턱 최대로 낮춰줘") */
+                    /* v326 🎛️ 문턱 — 이어폰 모드는 earFloorCfg(SCO 고정 -26dB), 자동 대화(폰 마이크)는 튜닝 문턱 earFloorDb(기본 -42dB).
+                       v235~v315 의 '소음 바닥 + 12dB 마진, 절대 최소 -38dB' 항은 없앴다 */
                     val gateFloorDb = if (s.earphone) earFloorCfg else earFloorDb
                     val loudNow = db > gateFloorDb
                     if (loudNow) gateHoldUntilMs = elapsedMs + GATE_HANGOVER_MS
