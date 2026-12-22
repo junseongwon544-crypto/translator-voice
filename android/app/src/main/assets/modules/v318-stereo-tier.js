@@ -1,6 +1,7 @@
 /* =====================================================================
    v318 🎧 이어폰 모드 (L/R 스테레오) · 10초 무음 자동 대기 · 3단 등급 게이트
    v322 🔬 자동모드 활성 시 1줄 BT/오디오 진단 칩(#v322Diag, 탭하면 복사) — Native.getAudioDiag()
+   v323 🎧 자동 모드 SCO 완전 차단 — dialogOn + 이어폰 연결이면 Native.setAutoStereoMode(true) (autoStereoNoSco · noSco1/0)
 
    ① 🎧 이어폰 L/R 스테레오 — 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거)
       · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 자동 L/R 스테레오 패닝 (별도 켜기 버튼 없음)
@@ -95,6 +96,7 @@
   var lastPaintedSig = '';
   var freeEndShown = false;
   var lastMediaSessionOn = false;
+  var lastAutoStereo = false;   /* v323 🎧 자동 모드 SCO 차단(autoStereoNoSco) 마지막 상태 */
   var testNow = 0;
   var routeOverride = false;
   var routeInfo = { route:'SPEAKER', a2dp:false, wired:false, ble:false, sco:false, bt:false };
@@ -525,6 +527,23 @@
     try{ var A = window.AndroidNative; if(A && typeof A.setAutoMediaSession === 'function') A.setAutoMediaSession(want); }catch(e){}
   }
 
+  /* ---------- v323 🎧 자동 모드 SCO 완전 차단 — dialogOn + 이어폰 연결일 때만 Native.setAutoStereoMode(true) ----------
+     · true 로 바뀔 때 btKeep(false) 를 먼저 보장해 autoStereoNoSco 와 함께 SCO/HFP 통화 라우팅이 남지 않게 한다
+     · !dialogOn 이거나 이어폰이 없으면 false 로 내린다 (핸즈프리 주머니 모드는 그대로) */
+  function syncAutoStereo(s){
+    var want = !!(s && s.dialogOn && earbudConnected());
+    if(want === lastAutoStereo) return want;
+    lastAutoStereo = want;
+    try{
+      var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(A && typeof A.setAutoStereoMode === 'function'){
+        if(want){ try{ if(typeof A.setBluetoothKeep === 'function') A.setBluetoothKeep(false); }catch(e0){} }
+        A.setAutoStereoMode(want);
+      }
+    }catch(e){}
+    return want;
+  }
+
   /* ---------- 버튼 주입 · 페인트 ---------- */
   function injectCss(){
     try{
@@ -754,7 +773,13 @@
     var comm = (nd.commDev != null) ? nd.commDev : '-';
     var mode = (nd.mode != null) ? nd.mode : '-';
     var scoOn = (nd.scoOn != null) ? nd.scoOn : r.sco;
-    return 'v322 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    /* v323 🎧 자동 모드 SCO 차단 플래그 — Native noSco 우선 · 옛 APK 면 지금 화면 상태(dialogOn+이어폰)로 폴백 */
+    var noSco = (nd.noSco != null) ? !!nd.noSco : !!(st().dialogOn && earbudConnected());
+    /* v323: 잔존 이어폰 플래그 — earphoneMode(em) · earphoneBtMicTest(bm) 도 함께 (실기기 한눈 검증: em0 bm0 noSco1) */
+    var em = (nd.earM != null) ? (nd.earM ? 1 : 0) : '-';
+    var bm = (nd.btMic != null) ? (nd.btMic ? 1 : 0) : '-';
+    return 'v323 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+      + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
       + ' | ' + stTxt
@@ -936,6 +961,7 @@
       queryRoute();
       paintButtons(s);
       paintDiag();
+      syncAutoStereo(s);
       var nowSig = (badgeEligible() ? 'on' : 'off');
       if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
       else if(lastPaintedSig.indexOf('on') === 0 && nowSig === 'off') paintBadges(true);
@@ -984,7 +1010,8 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 322,
+    version: 323,
+    syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
@@ -1010,7 +1037,7 @@
     badgeEligible: badgeEligible,
     setNow: function(v){ testNow = Number(v) || 0; },
     tick: tick,
-    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastActivityAt = 0; },
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; },
     enterPause: enterPause,
     resume: resume,
     onStereoClick: onStereoClick,

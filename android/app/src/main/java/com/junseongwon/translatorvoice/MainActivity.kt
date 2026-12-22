@@ -277,6 +277,11 @@ class MainActivity : Activity() {
     @Volatile private var diagLastClearMs = -1L
     @Volatile private var diagSpeakT0 = 0L
     @Volatile private var diagPlayMs = -1L
+    // ---- v323 🎧 자동 모드(A2DP 스테레오) — SCO/HFP 통화 라우팅 완전 차단 (최우선) ----
+    //  자동 대화 모드(dialogOn) + 이어폰 연결이면 JS dialogLabel 이 setAutoStereoMode(true) 로 알려 준다.
+    //  켜져 있는 동안 earScoKeep() 은 false · canUseBluetoothMic()/acquireBluetoothMic() 는 즉시 탈출 · beginListen 은 SCO 링크 대기를 건너뛴다.
+    //  (잔존 earphoneMode·earphoneBtMicTest 플래그가 있어도 자동 모드에서는 SCO/HFP 를 쓰지 않는다 — 자동 모드를 끄면 setAutoStereoMode(false) 로 복구)
+    @Volatile private var autoStereoNoSco = false
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
@@ -5270,7 +5275,7 @@ class MainActivity : Activity() {
                 val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
                 val outs = try { am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) ?: emptyArray() } catch (t: Throwable) { emptyArray() }
                 val o = org.json.JSONObject()
-                o.put("v", 322)
+                o.put("v", 323)
                 o.put("route", routeClassNow())
                 o.put("a2dp", outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP })
                 o.put("wired", outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET })
@@ -5282,6 +5287,9 @@ class MainActivity : Activity() {
                 o.put("mode", am?.mode ?: -1)
                 val scoOn = try { am?.isBluetoothScoOn ?: false } catch (t: Throwable) { false }
                 o.put("scoOn", scoOn)
+                o.put("noSco", autoStereoNoSco)
+                o.put("earM", earphoneMode)
+                o.put("btMic", earphoneBtMicTest)
                 o.put("cue", diagCue ?: org.json.JSONObject())
                 o.put("cueCount", diagCueCount)
                 o.put("stereo", diagStereo ?: org.json.JSONObject())
@@ -5297,6 +5305,32 @@ class MainActivity : Activity() {
         fun setAutoMediaSession(on: Boolean): Boolean {
             ui.post { if (on) startAutoMediaSession() else stopAutoMediaSession() }
             return true
+        }
+
+        /** v323 🎧 자동 모드(A2DP 스테레오) SCO 완전 차단 — JS dialogLabel 이 dialogOn + 이어폰 연결일 때 true, 끄면 false 로 알려 준다
+         *   · 켜질 때: earScoKeep() 조건 없이 무조건 남아 있는 통화(SCO) 장치·MODE_IN_COMMUNICATION 을 정리한다 (mode=0 · commDev≠7 · scoOn=0)
+         *   · autoStereoNoSco 가 켜져 있는 동안 earScoKeep() 은 false — 잔존 earphoneMode·earphoneBtMicTest 플래그를 무시한다
+         *   · 켜져 있는 동안 canUseBluetoothMic() · acquireBluetoothMic() · beginListen 은 SCO/HFP 로 절대 들어가지 않는다
+         *   · 핸즈프리 주머니 모드는 자동 모드를 끈 뒤(dialogOn=false → setAutoStereoMode(false)) 정상 동작한다 */
+        @JavascriptInterface
+        fun setAutoStereoMode(on: Boolean): Boolean {
+            return try {
+                autoStereoNoSco = on
+                /* v323: on 이면 earScoKeep() 조건 없이 무조건 정리 — 잔존 earphoneMode·earphoneBtMicTest 플래그가 있어도
+                   mode=0 · commDev≠7 · scoOn=0 으로 강제 정리한다 (주머니 모드 재시작 시 JS 가 setAutoStereoMode(false) 먼저) */
+                if (on) {
+                    btColdStart = false
+                    WhisperSpeech.bluetoothMic = false
+                    try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                    try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                    try { clearCommAudioForStereo() } catch (t: Throwable) { }
+                    Log.i(TAG, "v323 자동모드 스테레오 SCO 차단 ON → 통화 라우팅 정리 (noSco=true)")
+                }
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v323 setAutoStereoMode 실패: ${t.message}")
+                false
+            }
         }
 
         @JavascriptInterface
@@ -6816,6 +6850,8 @@ class MainActivity : Activity() {
         srLangTag = if (langTag.isBlank()) "ko-KR" else langTag
         // v135: 이어폰 마이크는 '듣는 동안'에만 켠다 — 여기서 라우팅을 걸고(MODE_IN_COMMUNICATION + SCO),
         //   듣기가 끝나면 onEnd/onError/cancelListening 에서 바로 풀어(MODE_NORMAL) 이어폰 음악이 다시 나온다.
+        /* v323 🎧 자동 모드(A2DP 스테레오) — SCO 를 전혀 쓰지 않으므로 SCO 링크 대기(waitForBluetoothCommLink)도 건너뛰고 즉시 폰 마이크로 듣는다 */
+        val autoNoScoNow = autoStereoNoSco
         acquireBluetoothMic()
         // v148: 수동 모드에서는 오디오 포커스를 잡지 않는다 — 예전에는 듣는 동안 '일시 전용(EXCLUSIVE)' 포커스로
         //   로 음악을 멈줔는데, 준 요청(2026-12-16)으로 "번역하는 동안 음악이 계속 나오게" 바꿨다.
@@ -6824,7 +6860,7 @@ class MainActivity : Activity() {
         // v143: 이번에 이어폰 마이크를 '새로' 켰으면(cold start) 실제 블루투스 통화(SCO) 링크가
         //   열릴 때까지 기다린 뒤에 '듣는 중'을 켠다. 예전에는 링크가 열리기 전에 듣기를 걸어
         //   이어폰에서 앞 소리 몇 단어가 잘려 나갔다. 이미 열려 있던 턴(자동 대화 이어 듣기)은 기다리지 않는다.
-        if (btColdStart && WhisperSpeech.bluetoothMic) {
+        if (!autoNoScoNow && btColdStart && WhisperSpeech.bluetoothMic) {
             Log.i(TAG, "이어폰 마이크 새로 켬 → SCO 링크를 기다린 뒤 듣기 시작")
             Thread({
                 waitForBluetoothCommLink(BT_SCO_WAIT_MS)
@@ -9179,6 +9215,8 @@ class MainActivity : Activity() {
      *   이 조건이 아닐 때는 오디오 포커스(USAGE_VOICE_COMMUNICATION)도, MODE_IN_COMMUNICATION 도 걸지 않는다.
      */
     private fun canUseBluetoothMic(): Boolean {
+        /* v323 🎧 자동 모드 + 이어폰 = 폰 마이크 + 순수 A2DP 스테레오 — autoStereoNoSco 가 최우선 (주머니 모드라도 자동 모드에선 SCO/HFP 금지) */
+        if (autoStereoNoSco) { btColdStart = false; return false }
         if (!btPreferred || !bluetoothEnabled()) return false
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         return hasBluetoothCommDevice(am)
@@ -9239,6 +9277,13 @@ class MainActivity : Activity() {
 
     private fun acquireBluetoothMic(): Boolean {
         btColdStart = false
+        /* v323 🎧 자동 모드 = SCO 완전 차단 — autoStereoNoSco 가 최우선 (잔존 earphoneMode·earphoneBtMicTest 플래그라도 즉시 탈출) */
+        if (autoStereoNoSco) {
+            WhisperSpeech.bluetoothMic = false
+            try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+            try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+            return false
+        }
         /* ==== v239 🎧 이어폰 마이크로 듣기 (테스트 · 기본 OFF) ====
            이어폰 모드에서 토글을 켰을 때만 v232~v234 의 SCO 경로를 그대로 되살린다 (주머니 모드 — 폰 본체 마이크가 먹먹할 때).
            그 밖(수동·🔒 켜놓기·자동 대화·이어폰 모드 기본)은 아래 v235 규칙 그대로 폰 본체 마이크로만 듣는다. */
@@ -9453,9 +9498,13 @@ class MainActivity : Activity() {
      *   · 턴마다 onEnd → releaseBluetoothMic() 가 SCO 를 풀어 버려, 다음 턴에 setCommunicationDevice 를 새로 잡다가
      *     성공(실제 소리)과 실패(S1 · -90 dB)가 번갈아 나던 문제 → 이 모드에서는 btKeepSession 처럼 턴 사이에 유지한다
      *   · SCO 가 막힌 상태(scoBlockedNow) 이거나 블루투스가 꺼졌으면 유지하지 않는다 (다음 턴에 다시 잡는다) */
-    private fun earScoKeep(): Boolean = try {
-        earphoneMode && earphoneBtMicTest && !scoBlockedNow() && bluetoothEnabled()
-    } catch (t: Throwable) { false }
+    private fun earScoKeep(): Boolean {
+        /* v323 🎧 자동 모드(autoStereoNoSco)가 최우선 — 잔존 earphoneMode·earphoneBtMicTest 플래그가 있어도 SCO 를 유지하지 않는다 */
+        if (autoStereoNoSco) return false
+        return try {
+            earphoneMode && earphoneBtMicTest && !scoBlockedNow() && bluetoothEnabled()
+        } catch (t: Throwable) { false }
+    }
 
     /** v247 🎧 API 31+ 에서 communicationDevice 가 null 로 읽히는 기기인지 (이 기기에서도 SCO 가 열려 있을 때 null 이 나온다) */
     private fun communicationDeviceNull(am: AudioManager): Boolean = try {

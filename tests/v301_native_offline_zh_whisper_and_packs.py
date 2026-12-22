@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v301 검사 — June bee v301 (1.0.122) 🇨🇳 네이티브 오프라인 zh 정규화 · 🎙️ Whisper 인사말 환각 필터 · 🚫 오프라인 미지원 34개 언어 안내
+"""v301 검사 — June bee v301 (1.0.123) 🇨🇳 네이티브 오프라인 zh 정규화 · 🎙️ Whisper 인사말 환각 필터 · 🚫 오프라인 미지원 34개 언어 안내
 
-  ① 버전 301 / 1.0.122 · v301 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
+  ① 버전 301 / 1.0.123 · v301 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
   ② MainActivity.kt — mlkitLangCode(z h·zh-* → zh) 헬퍼 · downloadModel·checkPackStatus·prepareModel·translate
      전부 정규화 코드 사용 · checkPackStatus 미지원 → translate "unsupported" · 직접 fromLanguageTag 호출은 헬퍼 안에만
   ③ whisper_jni.cpp — is_noise_text 에서 정상 인사말(감사합니다·고맙습니다·Thank you) 제거 ·
@@ -45,7 +45,7 @@ KT = open(KT_PATH, encoding='utf-8').read()
 CPP = open(CPP_PATH, encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.122'
+VER = '1.0.123'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -106,18 +106,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('\n[① 버전 301 / 1.0.122 · v301 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 301 / 1.0.123 · v301 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 322 · versionName 1.0.122',
-      vc is not None and int(vc.group(1)) == 322 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 323 · versionName 1.0.123',
+      vc is not None and int(vc.group(1)) == 323 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.122 정확히 9군데(푸터 2 + appVersion 7) · 1.0.100 잔존 0 · 폴백/상수 301',
+check('1.0.123 정확히 9군데(푸터 2 + appVersion 7) · 1.0.100 잔존 0 · 폴백/상수 301',
       html.count(VER) == 9 and html.count('1.0.100') == 0
-      and "ver = '1.0.' + '122'" in html
-      and "var V265_VERSION = '1.0.' + '122', V265_VERSION_CODE = 322;" in html
-      and 'June bee Version 1.0.122' in html and mod('v160-i18n.js').count('1.0.122') == 7,
+      and "ver = '1.0.' + '123'" in html
+      and "var V265_VERSION = '1.0.' + '123', V265_VERSION_CODE = 323;" in html
+      and 'June bee Version 1.0.123' in html and mod('v160-i18n.js').count('1.0.123') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하 · 4.3MB 이하', size_b <= 4300000 and size_b <= 4290000, str(size_b))
@@ -150,8 +150,8 @@ check('v301 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 zh·W
       and all(k in cards[0] for k in ['중국어', 'zh', '음성인식', '감사합니다', '34개', '오프라인 팩 미지원', '7개 국어']),
       str(len(cards)))
 check('v301 카드가 각 언어 noticeBody 맨 위 · 순서 v301 < v300 < v299',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v322 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v322 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v323 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v323 업데이트" in html
       and html.find('✨ June bee v311 ') < html.find('✨ June bee v300 ') < html.find('✨ June bee v299 '))
 
 # ======================================================================
