@@ -265,6 +265,9 @@ class MainActivity : Activity() {
     private var earCueThread: Thread? = null
     /** v254: 알림음 세대 번호 — 새 알림음이 이전 스레드를 멈출 때 이전 스레드의 finally 가 새 알림음의 earCuePlaying 을 꺼 버리지 않게 */
     @Volatile private var earCueGen = 0
+    // ---- v318 🎧 L/R 스테레오 패닝 · AudioDeviceCallback · 자동모드 MediaSession · 10초 무음 대기 ----
+    @Volatile private var audioDevCb: android.media.AudioDeviceCallback? = null
+    private var autoMediaSession: android.media.session.MediaSession? = null
 
     // ---- v237 📱 이어폰 모드(폰 마이크 기본) 값 + 📞 통화 시 자동 일시정지 → 통화 종료 후 자동 재개 ----
     //  · v256: 테스트 슬라이더 제거 — 여기 값은 원래 쓰던 폰 마이크 기본값 그대로(1.8x · -42dB · 1,300ms)
@@ -673,14 +676,19 @@ class MainActivity : Activity() {
         const val TAG = "TranslatorVoice"
         // v222 👆 이어폰 원터치 차례 바꾸기 — 현재 MainActivity(WebView) 약한 참조
         @Volatile private var earphoneHostRef: java.lang.ref.WeakReference<MainActivity>? = null
-        /** EarphoneForegroundService MediaSession 미디어 버튼 → 페이지 JS window.jb222EarphoneSwapTurn(keyCode) */
+        /** v318: 미디어 버튼 디바운스 시각 — onMediaButtonEvent 와 onPlay/onPause 가 겹쳐 와도 한 번만 JS 로 넘긴다 */
+        @Volatile private var lastEarKeyAt = 0L
+        /** v318: 이어폰 버튼 1번 → JS window.jb316EarKey(keyCode) 우선 (대기 중이면 재개 · 자동모드면 차례 바꾸기) · 없으면 jb222EarphoneSwapTurn */
         @JvmStatic
         fun dispatchEarphoneOneTouch(keyCode: Int) {
+            val nowKey = SystemClock.uptimeMillis()
+            if (nowKey - lastEarKeyAt < 320L) return
+            lastEarKeyAt = nowKey
             val act = earphoneHostRef?.get() ?: return
             act.runOnUiThread {
                 try {
                     act.webView.evaluateJavascript(
-                        "(function(){try{return (window.jb222EarphoneSwapTurn && window.jb222EarphoneSwapTurn(" + keyCode + ")) ? '1' : '0';}catch(e){return '0';}})()",
+                        "(function(){try{if(typeof window.jb316EarKey==='function') return window.jb316EarKey(" + keyCode + ") ? '1' : '0'; return (window.jb222EarphoneSwapTurn && window.jb222EarphoneSwapTurn(" + keyCode + ")) ? '1' : '0';}catch(e){return '0';}})()",
                         null
                     )
                 } catch (t: Throwable) {
@@ -966,6 +974,8 @@ class MainActivity : Activity() {
 
         // v222 👆 이어폰 원터치 — EarphoneForegroundService 의 MediaSession 미디어 버튼을 이 Activity 로 넘긴다
         earphoneHostRef = java.lang.ref.WeakReference(this)
+        // v318 🎧 이어폰 연결/해제를 즉시 감지 → audioRoute 이벤트 (자동모드 L/R 배지·패닝)
+        registerAudioRouteCallback()
 
         // v188: 마지막으로 앱이 꺼진 이유를 filesDir/last_crash.txt 에 남긴다 (제보가 오면 바로 원인을 본다)
         installCrashLog()
@@ -2174,6 +2184,8 @@ class MainActivity : Activity() {
         try { sirenStop() } catch (e: Exception) { }
         try { stopStereoPlayback() } catch (e: Exception) { }
         try { stopEarCue() } catch (e: Exception) { }     // v230: 턴 알림음 정리
+        try { unregisterAudioRouteCallback() } catch (e: Exception) { }   // v318: AudioDeviceCallback 해제
+        try { stopAutoMediaSession() } catch (e: Exception) { }          // v318: 자동모드 MediaSession 해제
         cancelEarphoneWatchdog()
         stopEarphoneCallWatch()                             // v237 📞 통화 감시 정리
         stopEarphonePulse()                                 // v243 📴 화면 꺼짐 펄스 정리
@@ -2995,6 +3007,117 @@ class MainActivity : Activity() {
             Log.w(TAG, "블루투스 상태 확인 실패: ${t.message}")
             false
         }
+    }
+
+    /** v318 🎧 지금 오디오 출력 경로 분류 — 자동모드 L/R 스테레오 패닝 가드 */
+    private fun routeClassNow(): String {
+        return try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return "SPEAKER"
+            if (isBluetoothCommOpen(am)) return "SCO"
+            val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            if (outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }) return "A2DP"
+            if (outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }) return "WIRED"
+            if (Build.VERSION.SDK_INT >= 31 && outs.any { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER }) return "BLE"
+            "SPEAKER"
+        } catch (t: Throwable) { "SPEAKER" }
+    }
+
+    /** v318 🎧 이어폰 연결/해제 즉시 감지 — AudioDeviceCallback 으로 audioRoute 이벤트를 페이지에 보낸다 */
+    private fun registerAudioRouteCallback() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (audioDevCb != null) return
+            val cb = object : android.media.AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute() }
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) { emitAudioRoute() }
+            }
+            am.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
+            audioDevCb = cb
+        } catch (t: Throwable) {
+            Log.w(TAG, "v318 AudioDeviceCallback 등록 실패: ${t.message}")
+        }
+    }
+
+    private fun unregisterAudioRouteCallback() {
+        val cb = audioDevCb ?: return
+        audioDevCb = null
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            am?.unregisterAudioDeviceCallback(cb)
+        } catch (t: Throwable) { }
+    }
+
+    private fun emitAudioRoute() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val outs = try { am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) ?: emptyArray() } catch (t: Throwable) { emptyArray() }
+            val a2dp = outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+            val wired = outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+            val ble = Build.VERSION.SDK_INT >= 31 && outs.any { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER }
+            val sco = am != null && isBluetoothCommOpen(am)
+            emit("audioRoute", "route" to routeClassNow(), "a2dp" to a2dp, "wired" to wired, "ble" to ble, "sco" to sco, "bt" to bluetoothEnabled())
+        } catch (t: Throwable) { }
+    }
+
+    /** v318 🎧 자동모드 이어폰 버튼 1번 — Activity MediaSession (핸즈프리 FGS 세션과 별개 · 자동모드일 때만 활성) */
+    private fun startAutoMediaSession() {
+        try {
+            if (autoMediaSession != null) return
+            val ms = android.media.session.MediaSession(this, "JuneBeeAutoEar")
+            ms.setCallback(object : android.media.session.MediaSession.Callback() {
+                override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                    val ev = try {
+                        if (Build.VERSION.SDK_INT >= 33) mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, android.view.KeyEvent::class.java)
+                        else {
+                            @Suppress("DEPRECATION")
+                            mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+                        }
+                    } catch (t: Throwable) { null }
+                    val code = ev?.keyCode ?: 0
+                    if (ev != null && isEarOneTouchKey(code)) {
+                        if (ev.action == android.view.KeyEvent.ACTION_DOWN) dispatchEarphoneOneTouch(code)
+                        return true
+                    }
+                    return super.onMediaButtonEvent(mediaButtonIntent)
+                }
+                override fun onPlay() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PLAY) }
+                override fun onPause() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE) }
+                override fun onSkipToNext() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_NEXT) }
+                override fun onSkipToPrevious() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+                override fun onStop() { dispatchEarphoneOneTouch(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }
+            }, Handler(Looper.getMainLooper()))
+            val actions = android.media.session.PlaybackState.ACTION_PLAY_PAUSE or android.media.session.PlaybackState.ACTION_PLAY or
+                android.media.session.PlaybackState.ACTION_PAUSE or android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT or
+                android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS or android.media.session.PlaybackState.ACTION_STOP
+            val state = android.media.session.PlaybackState.Builder()
+                .setActions(actions)
+                .setState(android.media.session.PlaybackState.STATE_PLAYING, android.media.session.PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build()
+            ms.setPlaybackState(state)
+            try {
+                ms.setFlags(android.media.session.MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or android.media.session.MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
+            } catch (e0: Exception) { }
+            ms.isActive = true
+            autoMediaSession = ms
+            Log.i(TAG, "v318 자동모드 MediaSession 활성 — 이어폰 버튼 1번 대기/재개·차례 바꾸기")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v318 자동모드 MediaSession 시작 실패: ${t.message}")
+        }
+    }
+
+    private fun stopAutoMediaSession() {
+        val ms = autoMediaSession ?: return
+        autoMediaSession = null
+        try { ms.isActive = false } catch (e0: Exception) { }
+        try { ms.setCallback(null) } catch (e1: Exception) { }
+        try { ms.release() } catch (e2: Exception) { }
+        Log.i(TAG, "v318 자동모드 MediaSession 해제")
+    }
+
+    private fun isEarOneTouchKey(code: Int): Boolean {
+        return code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY ||
+            code == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE || code == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+            code == android.view.KeyEvent.KEYCODE_MEDIA_NEXT || code == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
     }
 
     /** 페이지에 지금 블루투스 상태를 알려 준다 → window.__onBtState(true/false) */
@@ -5095,7 +5218,43 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun playTurnCue(kind: String): Boolean {
             val other = (kind == "other" || kind == "tl")
-            ui.post { playEarCue(other) }
+            ui.post { playEarCue(other, "both") }
+            return true
+        }
+
+        /** v318 🎧 차례 쪽 귀에만 띵 — side: "L" | "R" | "both" (인터리브 스테레오 PCM · CHANNEL_OUT_STEREO) */
+        @JavascriptInterface
+        fun playTurnCueSide(kind: String, side: String): Boolean {
+            val other = (kind == "other" || kind == "tl")
+            val sd = when (side) {
+                "L", "l", "left" -> "L"
+                "R", "r", "right" -> "R"
+                else -> "both"
+            }
+            ui.post { playEarCue(other, sd) }
+            return true
+        }
+
+        /** v318 🎧 현재 오디오 출력 경로 — {"route":"A2DP|WIRED|BLE|SCO|SPEAKER","a2dp":true,"wired":false,"ble":false,"sco":false,"bt":true} */
+        @JavascriptInterface
+        fun getAudioRoute(): String {
+            return try {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                val outs = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS) ?: emptyArray()
+                val a2dp = outs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+                val wired = outs.any { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+                val ble = Build.VERSION.SDK_INT >= 31 && outs.any { it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER }
+                val sco = am != null && isBluetoothCommOpen(am)
+                org.json.JSONObject().put("route", routeClassNow()).put("a2dp", a2dp).put("wired", wired).put("ble", ble).put("sco", sco).put("bt", bluetoothEnabled()).toString()
+            } catch (t: Throwable) {
+                "{\"route\":\"SPEAKER\",\"a2dp\":false,\"wired\":false,\"ble\":false,\"sco\":false,\"bt\":false}"
+            }
+        }
+
+        /** v318 🎧 자동모드 이어폰 원터치용 Activity MediaSession 켜기/끄기 (JS 가 자동모드일 때만 true) */
+        @JavascriptInterface
+        fun setAutoMediaSession(on: Boolean): Boolean {
+            ui.post { if (on) startAutoMediaSession() else stopAutoMediaSession() }
             return true
         }
 
@@ -6299,7 +6458,7 @@ class MainActivity : Activity() {
         earCueThread = null
     }
 
-    private fun playEarCue(otherTurn: Boolean) {
+    private fun playEarCue(otherTurn: Boolean, side: String = "both") {
         stopEarCue()
         val myGen = earCueGen
         earCuePlaying = true
@@ -6310,7 +6469,7 @@ class MainActivity : Activity() {
             else
                 listOf(440.0 to 220)
             val total = parts.sumOf { it.second } * rate / 1000
-            val pcm = ShortArray(total)
+            val mono = ShortArray(total)
             var pos = 0
             for ((freq, ms) in parts) {
                 val n = ms * rate / 1000
@@ -6324,14 +6483,23 @@ class MainActivity : Activity() {
                             else -> 1.0
                         }
                         val v = Math.sin(2.0 * Math.PI * freq * i / rate) * amp * env * 32767.0
-                        pcm[pos + i] = v.toInt().coerceIn(-32768, 32767).toShort()
+                        mono[pos + i] = v.toInt().coerceIn(-32768, 32767).toShort()
                     }
                 }
                 pos += n
             }
+            /* v318 🎧 L/R 패닝 — 차례 쪽 귀에만: L 이면 왼쪽만 · R 이면 오른쪽만 · both 면 양쪽 같은 소리 (인터리브 스테레오 PCM) */
+            val pcm = ShortArray(total * 2)
+            val useL = (side != "R")
+            val useR = (side != "L")
+            for (i in 0 until total) {
+                val v = mono[i]
+                pcm[i * 2] = if (useL) v else 0
+                pcm[i * 2 + 1] = if (useR) v else 0
+            }
             var track: AudioTrack? = null
             try {
-                val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
                 val bufSize = maxOf(minBuf, pcm.size * 2)
                 val t = AudioTrack.Builder()
                     .setAudioAttributes(
@@ -6344,7 +6512,7 @@ class MainActivity : Activity() {
                         AudioFormat.Builder()
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                             .setSampleRate(rate)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                             .build()
                     )
                     .setBufferSizeInBytes(bufSize)
@@ -6796,6 +6964,12 @@ class MainActivity : Activity() {
                 // "잘 안 들렸어요" 안내와 자동 대화 재시작이 예전과 똑같이 동작한다
                 emit("srNoSpeech", "code" to "no-speech")
                 emit("srError", "code" to "no-speech")
+            }
+
+            // v318 🎧 10초 무음 자동 대기 — DeepgramSpeech 가 세션 안에서 10초 무음을 감지하면 알린다
+            override fun onSilencePause() {
+                if (gen != srGeneration) return
+                emit("silencePause", "lang" to langTag)
             }
 
             override fun onError(code: String, message: String) {

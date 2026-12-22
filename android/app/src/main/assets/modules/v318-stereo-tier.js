@@ -1,0 +1,848 @@
+/* =====================================================================
+   v318 🎧 이어폰 모드 (L/R 스테레오) · 10초 무음 자동 대기 · 3단 등급 게이트
+
+   ① 🎧 이어폰 모드 (L/R 스테레오) — #dialogBtn 옆 #v318StereoBtn (순서 교대 단일 스트림 1× · 1탭 켜기/끄기)
+      · 자동모드 + 이어폰(A2DP/유선) 연결 → 자동 L/R 스테레오 패닝
+          - 차례 쪽 귀(L/R)에만 띵 (AndroidNative.playTurnCueSide → playEarCue 인터리브 스테레오 PCM)
+          - 번역 읽기·대기 안내도 차례 쪽 귀에만 (speakStereo / playStereoWav 재사용)
+          - AudioDeviceCallback(audioRoute 이벤트) + getAudioRoute() 폴링 → L/R 배지 자동 표시/복귀
+      · 핸즈프리 모드(차례 구분 없음) → 양쪽 귀 공용 신호음 1회
+   ② 10초 무음 자동 대기
+      · .dlgrow #dialogSwitch 옆 #v316PauseBtn (⏸ 대기 ↔ ▶ 재개)
+      · 자동모드/핸즈프리에서 10초 무음이면 자동 대기 진입 + 차례 쪽 귀(핸즈프리는 공용) 안내 음성
+      · 이어폰 버튼 1번(MediaSession → window.jb316EarKey) → 즉시 재개 (차례 유지 · flipListen 금지)
+   ③ 3단 등급 게이트 (무료 광고 0개 확정)
+      · window.jbGetTier() → 'free' | 'pro' | 'premium' (localStorage.jb318_tier 개발/테스트 전환)
+        - 기본값: 기존 30일 체험 흐름과 호환 (jbProUnlocked() 이면 'pro', 아니면 'free')
+      · free   : 눌러서/누르고 말하기 O · 자동 모드 10회 왕복 맛보기 후 PRO 안내
+                 L/R 스테레오 · 핸즈프리 · 항공 지연 · 공항 귀국 · 동행·번개 잠금/안내
+      · pro    : 자동 모드 무제한 · L/R 스테레오(1×) · 항공 지연 알림 · 공항 혼잡도 전체(출발+귀국)
+                 핸즈프리 · 핸즈프리 이어폰(듀얼 2×) · 동행·번개 · 땡처리 = 프리미엄 잠금/안내
+      · premium: 전부 + 핸즈프리 · 핸즈프리 이어폰(듀얼 2×) · 🤝 동행·번개 · 🔥 땡처리 선착순
+      · 🎓 AI 튜터: 출시 숨김 유지 (window.JB_TUTOR_ENABLED=false · 코드 보존)
+      · 보상형 광고 트리거 없음 (window.JB318_ADS_ENABLED = false)
+   ===================================================================== */
+(function(){
+  'use strict';
+  var LANGS = ['ko','en','ja','zh','th','vi','es'];
+  var V318_T = {
+    stereoBtn:{ko:'🎧 이어폰 (L/R 스테레오)',en:'🎧 Earbud (L/R stereo)',ja:'🎧 イヤホン (L/Rステレオ)',zh:'🎧 耳机 (L/R 立体声)',th:'🎧 หูฟัง (L/R สเตอริโอ)',vi:'🎧 Tai nghe (L/R stereo)',es:'🎧 Auriculares (estéreo L/R)'},
+    pauseBtn:{ko:'⏸ 대기',en:'⏸ Pause',ja:'⏸ 待機',zh:'⏸ 暂停',th:'⏸ พัก',vi:'⏸ Tạm dừng',es:'⏸ Pausar'},
+    resumeBtn:{ko:'▶ 재개',en:'▶ Resume',ja:'▶ 再開',zh:'▶ 继续',th:'▶ เล่นต่อ',vi:'▶ Tiếp tục',es:'▶ Reanudar'},
+    pausedToast:{ko:'⏸ 잠시 대기 중 — 이어폰 버튼을 한 번 누르거나 ▶ 재개를 누르세요',en:'⏸ Paused — press your earbud once or tap ▶ Resume',ja:'⏸ 待機中 — イヤホンのボタンを1回押すか ▶ 再開をタップ',zh:'⏸ 已暂停 — 按一下耳机按钮或点 ▶ 继续',th:'⏸ พักอยู่ — กดปุ่มหูฟังหนึ่งครั้งหรือแตะ ▶ เล่นต่อ',vi:'⏸ Đang tạm dừng — nhấn nút tai nghe một lần hoặc chạm ▶ Tiếp tục',es:'⏸ En pausa — pulsa el botón del auricular una vez o toca ▶ Reanudar'},
+    resumedToast:{ko:'▶ 다시 듣는 중',en:'▶ Listening again',ja:'▶ また聞いています',zh:'▶ 重新开始聆听',th:'▶ กำลังฟังอีกครั้ง',vi:'▶ Đang nghe lại',es:'▶ Escuchando de nuevo'},
+    pauseGuide:{
+      ko:'잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.',
+      en:'Taking a break. Press your earbud button once to continue.',
+      ja:'少し休んでいます。イヤホンのボタンを1回押すと再開します。',
+      zh:'正在暂停。按一下耳机按钮即可继续。',
+      th:'กำลังพักอยู่ กดปุ่มหูฟังหนึ่งครั้งเพื่อเล่นต่อ',
+      vi:'Đang tạm nghỉ. Nhấn nút tai nghe một lần để tiếp tục.',
+      es:'En pausa. Pulsa el botón del auricular una vez para continuar.'
+    },
+    proNeed:{ko:'💎 PRO 기능이에요',en:'💎 This is a PRO feature',ja:'💎 PRO機能です',zh:'💎 这是 PRO 功能',th:'💎 ฟีเจอร์ PRO',vi:'💎 Tính năng PRO',es:'💎 Función PRO'},
+    proNeedStereo:{ko:'🎧 이어폰 L/R 스테레오 모드는 PRO 기능이에요',en:'🎧 L/R stereo earbud mode is a PRO feature',ja:'🎧 イヤホン L/RステレオモードはPRO機能です',zh:'🎧 耳机 L/R 立体声模式是 PRO 功能',th:'🎧 โหมดหูฟัง L/R สเตอริโอเป็นฟีเจอร์ PRO',vi:'🎧 Chế độ tai nghe L/R stereo là tính năng PRO',es:'🎧 El modo auriculares estéreo L/R es una función PRO'},
+    proNeedFlight:{ko:'⏰ 항공 지연 알림은 PRO 기능이에요',en:'⏰ Flight delay alerts are a PRO feature',ja:'⏰ フライト遅延通知はPRO機能です',zh:'⏰ 航班延误提醒是 PRO 功能',th:'⏰ การแจ้งเตือนเที่ยวบินล่าช้าเป็นฟีเจอร์ PRO',vi:'⏰ Thông báo chuyến bay trễ là tính năng PRO',es:'⏰ Las alertas de retraso de vuelo son una función PRO'},
+    proNeedAirportRet:{ko:'🛬 공항 귀국 모드는 PRO 기능이에요',en:'🛬 Airport return mode is a PRO feature',ja:'🛬 空港・帰国モードはPRO機能です',zh:'🛬 机场回国模式是 PRO 功能',th:'🛬 โหมดสนามบินขากลับเป็นฟีเจอร์ PRO',vi:'🛬 Chế độ sân bay chiều về là tính năng PRO',es:'🛬 El modo regreso de aeropuerto es una función PRO'},
+    premiumNeed:{ko:'👑 프리미엄 기능이에요',en:'👑 This is a PREMIUM feature',ja:'👑 プレミアム機能です',zh:'👑 这是高级功能',th:'👑 ฟีเจอร์พรีเมียม',vi:'👑 Tính năng PREMIUM',es:'👑 Función PREMIUM'},
+    premiumNeedHandsfree:{ko:'👑 핸즈프리 모드는 프리미엄 기능이에요',en:'👑 Hands-free mode is a PREMIUM feature',ja:'👑 ハンズフリーモードはプレミアム機能です',zh:'👑 免提模式是高级功能',th:'👑 โหมดแฮนด์ฟรีเป็นฟีเจอร์พรีเมียม',vi:'👑 Chế độ rảnh tay là tính năng PREMIUM',es:'👑 El modo manos libres es una función PREMIUM'},
+    premiumNeedEarDual:{ko:'👑 핸즈프리 이어폰 모드(듀얼 2×)는 프리미엄 기능이에요',en:'👑 Hands-free earbud mode (dual 2×) is a PREMIUM feature',ja:'👑 ハンズフリーイヤホンモード(デュアル2×)はプレミアム機能です',zh:'👑 免提耳机模式（双路 2×）是高级功能',th:'👑 โหมดหูฟังแฮนด์ฟรี (ดูอัล 2×) เป็นฟีเจอร์พรีเมียม',vi:'👑 Chế độ tai nghe rảnh tay (kép 2×) là tính năng PREMIUM',es:'👑 El modo auriculares manos libres (doble 2×) es una función PREMIUM'},
+    freeEarTurnsEnd:{ko:'핸즈프리 무료 체험 20회를 다 썼어요 · 프리미엄에서 계속 써 보세요',en:'You used all 20 free hands-free turns · continue with PREMIUM',ja:'ハンズフリーの無料体験20回を使い切りました · プレミアムで続けましょう',zh:'免提免费体验 20 次已用完 · 用高级版继续',th:'ใช้สิทธิ์ทดลองโหมดแฮนด์ฟรี 20 ครั้งครบแล้ว · ใช้ต่อด้วยพรีเมียม',vi:'Đã dùng hết 20 lượt rảnh tay miễn phí · tiếp tục với PREMIUM',es:'Agotaste las 20 pruebas gratis de manos libres · continúa con PREMIUM'},
+    freeEarTurnsLeft:{ko:'핸즈프리 무료 체험 {n}회 남았어요',en:'{n} free hands-free turns left',ja:'ハンズフリー無料体験 残り {n}回',zh:'免提免费体验还剩 {n} 次',th:'เหลือสิทธิ์ทดลองแฮนด์ฟรี {n} ครั้ง',vi:'Còn {n} lượt rảnh tay miễn phí',es:'Quedan {n} turnos gratis de manos libres'},
+    proNeedOffline:{ko:'📥 오프라인 팩은 PRO 기능이에요 · 무료에서는 온라인 눌러서/누르고 말하기를 쓰세요',en:'📥 Offline packs are a PRO feature · free uses online tap/hold-to-talk',ja:'📥 オフラインパックはPRO機能です · 無料ではオンラインのタップ/押して話すを使います',zh:'📥 离线包是 PRO 功能 · 免费版请使用在线点按/按住说话',th:'📥 แพ็กออฟไลน์เป็นฟีเจอร์ PRO · รุ่นฟรีใช้การแตะ/กดค้างพูดออนไลน์',vi:'📥 Gói ngoại tuyến là tính năng PRO · bản miễn phí dùng chạm/giữ để nói trực tuyến',es:'📥 Los paquetes offline son una función PRO · la versión gratis usa tocar/mantener para hablar en línea'},
+    premiumNeedMeet:{ko:'👑 동행·번개 실시간 채팅은 프리미엄 기능이에요',en:'👑 Meetup live chat is a PREMIUM feature',ja:'👑 同行・掲示板のリアルタイムチャットはプレミアム機能です',zh:'👑 结伴·拼玩实时聊天是高级功能',th:'👑 แชทกิจกรรมพบปะเป็นฟีเจอร์พรีเมียม',vi:'👑 Chat đồng hành·kết bạn là tính năng PREMIUM',es:'👑 El chat de quedadas·encuentros es una función PREMIUM'},
+    premiumNeedDeals:{ko:'👑 땡처리 선착순은 프리미엄 기능이에요',en:'👑 Last-minute deals are a PREMIUM feature',ja:'👑 直前セールはプレミアム機能です',zh:'👑 限时特价是高级功能',th:'👑 ดีลนาทีสุดท้ายเป็นฟีเจอร์พรีเมียม',vi:'👑 Deal chớp nhoáng là tính năng PREMIUM',es:'👑 Las ofertas de última hora son una función PREMIUM'},
+    freeTurnsEnd:{ko:'무료 10회 맛보기를 다 썼어요 · PRO에서 자동 대화를 계속 써 보세요',en:'You used all 10 free auto-mode turns · continue with PRO',ja:'無料の自動モード10回体験を使い切りました · PROで続けましょう',zh:'免费自动模式 10 次体验已用完 · 用 PRO 继续',th:'ใช้สิทธิ์ทดลองโหมดอัตโนมัติ 10 ครั้งครบแล้ว · ใช้ต่อด้วย PRO',vi:'Đã dùng hết 10 lượt chế độ tự động miễn phí · tiếp tục với PRO',es:'Agotaste las 10 pruebas gratis del modo automático · continúa con PRO'},
+    freeTurnsLeft:{ko:'무료 맛보기 {n}회 남았어요',en:'{n} free auto-mode turns left',ja:'無料体験 残り {n}回',zh:'免费体验还剩 {n} 次',th:'เหลือสิทธิ์ทดลองฟรี {n} ครั้ง',vi:'Còn {n} lượt dùng thử miễn phí',es:'Quedan {n} turnos gratuitos'},
+    earbudNeeded:{ko:'🎧 이어폰을 연결해 주세요',en:'🎧 Connect your earbuds first',ja:'🎧 イヤホンを接続してください',zh:'🎧 请先连接耳机',th:'🎧 กรุณาเชื่อมหูฟังก่อน',vi:'🎧 Hãy kết nối tai nghe trước',es:'🎧 Conecta primero los auriculares'},
+    stereoOn:{ko:'🎧 이어폰 모드 (L/R 스테레오) 켰어요',en:'🎧 Earbud L/R stereo mode on',ja:'🎧 イヤホン L/Rステレオモードをオン',zh:'🎧 已开启耳机 L/R 立体声模式',th:'🎧 เปิดโหมดหูฟัง L/R สเตอริโอแล้ว',vi:'🎧 Đã bật chế độ tai nghe L/R stereo',es:'🎧 Modo auriculares estéreo L/R activado'},
+    stereoOff:{ko:'🎧 이어폰 모드 (L/R 스테레오) 껐어요',en:'🎧 Earbud L/R stereo mode off',ja:'🎧 イヤホン L/Rステレオモードをオフ',zh:'🎧 已关闭耳机 L/R 立体声模式',th:'🎧 ปิดโหมดหูฟัง L/R สเตอริโอแล้ว',vi:'🎧 Đã tắt chế độ tai nghe L/R stereo',es:'🎧 Modo auriculares estéreo L/R desactivado'},
+    needMode:{ko:'먼저 자동 모드나 핸즈프리 모드를 켜 주세요',en:'Turn on Auto mode or Hands-free mode first',ja:'先に自動モードかハンズフリーモードをオンにしてください',zh:'请先开启自动模式或免提模式',th:'กรุณาเปิดโหมดอัตโนมัติหรือโหมดแฮนด์ฟรีก่อน',vi:'Hãy bật chế độ tự động hoặc rảnh tay trước',es:'Activa primero el modo automático o manos libres'},
+    proLocked:{ko:'⏰ Pro 무료 체험이 끝났어요 · 아래 요금제에서 Pro를 계속 써 보세요',en:'⏰ Your free Pro trial has ended · continue with Pro below',ja:'⏰ Pro無料体験が終わりました · 下の料金プランから続けましょう',zh:'⏰ Pro 免费体验已结束 · 请在下方方案中继续使用',th:'⏰ สิทธิ์ทดลอง Pro ฟรีหมดแล้ว · ใช้ Pro ต่อได้จากแพ็กเกจด้านล่าง',vi:'⏰ Hết thời gian dùng thử Pro miễn phí · tiếp tục với Pro bên dưới',es:'⏰ Tu prueba gratis de Pro terminó · continúa con Pro abajo'}
+  };
+
+  var LS_TIER = 'jb318_tier';
+  var LS_FREE_TURNS = 'jb318_free_auto_turns';
+  var LS_FREE_EAR_TURNS = 'jb318_free_ear_turns';
+  var LS_STEREO = 'jb318_stereo_on';
+  var FREE_AUTO_MAX = 10;
+  var FREE_EAR_MAX = 20;
+  var PAUSE_SILENCE_MS = 10000;
+  var earGateUntil = 0;
+
+  var paused = false;
+  var stereoOn = false;
+  var lastActivityAt = 0;
+  var prevDialogOn = false;
+  var prevEarOn = false;
+  var lastPaintedSig = '';
+  var freeEndShown = false;
+  var lastMediaSessionOn = false;
+  var testNow = 0;
+  var routeOverride = false;
+  var routeInfo = { route:'SPEAKER', a2dp:false, wired:false, ble:false, sco:false, bt:false };
+
+  /* 광고 0개 확정 — 보상형 광고 트리거 비활성 */
+  try{ if(typeof window !== 'undefined') window.JB318_ADS_ENABLED = false; }catch(eAd){}
+  /* 🤝 동행·번개 실시간 채팅 — 지금은 전 등급 무료 개방(PRO/프리미엄 마크 표시). false 로 바꾸면 premium 전용 잠금 */
+  try{ if(typeof window !== 'undefined' && window.JB_CHAT_OPEN_BETA === undefined) window.JB_CHAT_OPEN_BETA = true; }catch(eCh){}
+  /* 🎓 AI 튜터 출시 숨김 유지 (코드 보존 · window.JB_TUTOR_ENABLED === true 일 때만 열림) */
+  try{ if(typeof window !== 'undefined' && window.JB_TUTOR_ENABLED === undefined) window.JB_TUTOR_ENABLED = false; }catch(eTu){}
+
+  /* ---------- helpers ---------- */
+  function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
+  function nowMs(){ return testNow > 0 ? testNow : Date.now(); }
+  function el(id){ try{ return (typeof document !== 'undefined' && document && document.getElementById) ? document.getElementById(id) : null; }catch(e){ return null; } }
+  function hooks(){ try{ return (typeof window !== 'undefined' && window.jb318) ? window.jb318 : null; }catch(e){ return null; } }
+  function base(code){ return String(code == null ? '' : code).toLowerCase().split(/[-_]/)[0]; }
+  function langNow(){
+    var l = 'ko';
+    try{ l = String(lsGet('ui_lang_v1') || 'ko'); }catch(e){}
+    if(l === 'zh-TW' || l === 'zh-CN' || l === 'zh_CN') l = 'zh';
+    if(LANGS.indexOf(l) < 0) l = 'en';
+    return l;
+  }
+  function t(k, vars){
+    var e = V318_T[k];
+    var s = '';
+    if(typeof e === 'string') s = e;
+    else if(e){
+      var lg = langNow();
+      s = e[lg] || e.ko || e.en || '';
+    }
+    if(vars){
+      for(var v in vars){ if(Object.prototype.hasOwnProperty.call(vars, v)) s = s.split('{' + v + '}').join(String(vars[v])); }
+    }
+    return s;
+  }
+  function toast(msg){
+    try{ var h = hooks(); if(h && typeof h.toast === 'function'){ h.toast(msg); return true; } }catch(e){}
+    try{ if(typeof window.toast === 'function'){ window.toast(msg); return true; } }catch(e1){}
+    try{ if(typeof window.v215Toast === 'function'){ window.v215Toast(msg); return true; } }catch(e2){}
+    try{ if(typeof window.v234Toast === 'function'){ window.v234Toast(msg); return true; } }catch(e3){}
+    return false;
+  }
+  function st(){
+    try{ var h = hooks(); if(h && typeof h.st === 'function'){ var s = h.st(); if(s) return s; } }catch(e){}
+    return { dialogOn:false, earOn:false, listenLang:'ko', pair:['ko','en'], sl:'ko', tl:'en', speaking:false };
+  }
+
+  /* ---------- 3단 등급 ---------- */
+  function jbGetTier(){
+    var dev = String(lsGet(LS_TIER) || '').toLowerCase();
+    if(dev === 'free' || dev === 'pro' || dev === 'premium') return dev;
+    /* 기본값: 기존 30일 체험 흐름과 호환 — 체험 중이면 PRO 등급, 아니면 무료 */
+    try{ var h = hooks(); if(h && typeof h.proUnlocked === 'function' && h.proUnlocked()) return 'pro'; }catch(e){}
+    return 'free';
+  }
+  function jbSetTier(v){
+    v = String(v || '').toLowerCase();
+    if(v !== 'free' && v !== 'pro' && v !== 'premium') return jbGetTier();
+    lsSet(LS_TIER, v);
+    freeEndShown = false;
+    paintAll();
+    return v;
+  }
+  function freeTurns(){
+    var n = parseInt(lsGet(LS_FREE_TURNS) || '0', 10);
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function freeBump(){ var n = freeTurns() + 1; lsSet(LS_FREE_TURNS, String(n)); return n; }
+  function freeReset(){ lsSet(LS_FREE_TURNS, '0'); freeEndShown = false; return 0; }
+  function earTurns(){
+    var n = parseInt(lsGet(LS_FREE_EAR_TURNS) || '0', 10);
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function earBump(){ var n = earTurns() + 1; lsSet(LS_FREE_EAR_TURNS, String(n)); return n; }
+  function earReset(){ lsSet(LS_FREE_EAR_TURNS, '0'); return 0; }
+
+  function showProModal(){
+    try{ var h = hooks(); if(h && typeof h.proModal === 'function') return !!h.proModal(); }catch(e){}
+    return false;
+  }
+  function guidePro(kind){
+    showProModal();
+    var key = 'proNeed';
+    if(kind === 'stereo') key = 'proNeedStereo';
+    else if(kind === 'flightAlert') key = 'proNeedFlight';
+    else if(kind === 'airportRet') key = 'proNeedAirportRet';
+    else if(kind === 'autoTurns') key = 'freeTurnsEnd';
+    else if(kind === 'offline') key = 'proNeedOffline';
+    toast(t(key));
+    return false;
+  }
+  function guidePremium(kind){
+    showProModal();
+    var key = 'premiumNeed';
+    if(kind === 'handsfree') key = 'premiumNeedHandsfree';
+    else if(kind === 'handsfreeDual') key = 'premiumNeedEarDual';
+    else if(kind === 'meet') key = 'premiumNeedMeet';
+    else if(kind === 'deals') key = 'premiumNeedDeals';
+    else if(kind === 'earTurns') key = 'freeEarTurnsEnd';
+    toast(t(key));
+    return false;
+  }
+
+  /* ★ index.html jbRequirePro() 첫 줄 훅 — 3단 등급 게이트 */
+  function jb318TierCheck(feature){
+    if(feature === 'dialog'){
+      var tier = jbGetTier();
+      /* 핸즈프리 시작(v221EarStart) 안에서 불린 경우 — 핸즈프리 게이트를 따른다 */
+      if(nowMs() < earGateUntil){
+        if(tier === 'premium') return true;
+        if(tier === 'free') return earTurns() < FREE_EAR_MAX;
+        return false;
+      }
+      /* 자동 모드: free 는 10회 왕복 맛보기까지, pro/premium 은 무제한 (안내는 버튼 클릭 가로채기에서) */
+      if(tier === 'free') return freeTurns() < FREE_AUTO_MAX;
+      return true;
+    }
+    if(feature === 'airport'){
+      /* 🛫 공항 출발 모드: 무료 체험 개방 — 🛬 귀국 모드는 v210RetModeBtn 클릭 가로채기에서 PRO 안내 */
+      return true;
+    }
+    /* 그 밖의 기존 30일 체험 게이트(taxi·stay·entry·lasttrain·indoor·vault) — 기존 동작 유지 */
+    var unlocked = false;
+    try{ var h = hooks(); if(h && typeof h.proUnlocked === 'function') unlocked = !!h.proUnlocked(); }catch(e){}
+    if(unlocked) return true;
+    showProModal();
+    toast(t('proLocked'));
+    return false;
+  }
+  function jb318FlightAllowed(){ return jbGetTier() !== 'free'; }
+  /* 📥 오프라인 팩 — pro 이상만 허용 */
+  function jb318OfflineAllowed(){ return jbGetTier() !== 'free'; }
+  /* 🤝 동행·번개 실시간 채팅 — JB_CHAT_OPEN_BETA === true 이면 전 등급 무료 개방(마크는 👑 프리미엄), false 면 premium 전용 */
+  function chatMeetOpen(){ try{ return window.JB_CHAT_OPEN_BETA === true; }catch(e){ return false; } }
+  function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() === 'premium'); }
+
+  /* ---------- 오디오 경로 / 이어폰 연결 ---------- */
+  function setRoute(route, opts){
+    opts = opts || {};
+    var r = String(route || 'SPEAKER').toUpperCase();
+    routeInfo = {
+      route: r,
+      a2dp: (opts.a2dp != null) ? !!opts.a2dp : (r === 'A2DP'),
+      wired: (opts.wired != null) ? !!opts.wired : (r === 'WIRED'),
+      ble: (opts.ble != null) ? !!opts.ble : (r === 'BLE'),
+      sco: (opts.sco != null) ? !!opts.sco : (r === 'SCO'),
+      bt: (opts.bt != null) ? !!opts.bt : (r === 'A2DP' || r === 'SCO' || r === 'BLE')
+    };
+    return routeInfo;
+  }
+  function parseRoute(raw){
+    try{
+      var o = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+      if(o && o.route){ setRoute(o.route, o); return true; }
+    }catch(e){}
+    return false;
+  }
+  function queryRoute(){
+    if(routeOverride) return routeInfo;
+    try{
+      var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(A && typeof A.getAudioRoute === 'function'){ if(parseRoute(A.getAudioRoute())) return routeInfo; }
+      if(A && typeof A.isBluetoothHeadphoneOn === 'function' && A.isBluetoothHeadphoneOn()){ setRoute('A2DP', { bt:true }); return routeInfo; }
+    }catch(e){}
+    return routeInfo;
+  }
+  function earbudConnected(){
+    var r = routeInfo.route;
+    return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);
+  }
+  function stereoRoute(){ var r = routeInfo.route; return r === 'A2DP' || r === 'WIRED' || r === 'BLE'; }
+
+  /* ---------- L/R 매핑 (pair[0] → L · pair[1] → R) ---------- */
+  function sideOf(langCode, pair){
+    var p = pair || st().pair || ['ko', 'en'];
+    var c = base(langCode);
+    if(c && base(p[0]) === c) return 'L';
+    if(c && base(p[1]) === c) return 'R';
+    return 'L';
+  }
+  function cueKindOf(langCode, pair){
+    return sideOf(langCode, pair) === 'R' ? 'other' : 'my';
+  }
+
+  /* ---------- 소리: 띵 · 안내 ---------- */
+  function playSideCue(kind, side){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.playTurnCueSide === 'function'){ try{ return !!A.playTurnCueSide(String(kind), String(side)); }catch(e){} }
+    if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
+    return false;
+  }
+  function playBothCue(kind){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
+    return false;
+  }
+  function guideTextFor(langCode){
+    var c = String(langCode == null ? '' : langCode);
+    var cLow = c.toLowerCase();
+    if(V318_T.pauseGuide[cLow]) return V318_T.pauseGuide[cLow];
+    var b = base(c);
+    if(V318_T.pauseGuide[b]) return V318_T.pauseGuide[b];
+    return V318_T.pauseGuide.en;
+  }
+  function sideGuide(langCode, side){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(!A || typeof A.speakStereo !== 'function') return false;
+    var h = hooks();
+    var tag = (h && typeof h.langSpeak === 'function') ? h.langSpeak(langCode) : (base(langCode) === 'ko' ? 'ko-KR' : 'en-US');
+    var lv = (side === 'L') ? 1.0 : 0;
+    var rv = (side === 'R') ? 1.0 : 0;
+    try{ A.speakStereo(guideTextFor(langCode), tag, lv, rv, function(){ lastActivityAt = nowMs(); }); return true; }catch(e){ return false; }
+  }
+  function commonGuide(){
+    try{
+      var h = hooks();
+      var lg = langNow();
+      if(h && typeof h.speakText === 'function'){
+        h.speakText(guideTextFor(lg), lg, function(){ lastActivityAt = nowMs(); });
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+
+  /* ---------- L/R 배지 (자동모드 + 이어폰 연결일 때만) ---------- */
+  var BADGE_RE = /^(L|R) · /;
+  function badgeEligible(){
+    var s = st();
+    return !!(s.dialogOn && earbudConnected());
+  }
+  function paintBadges(force){
+    try{
+      var on = badgeEligible();
+      var srcL = el('srcLabel'), tgtL = el('tgtLabel'), inT = el('inTurnLang');
+      if(!on){
+        if(lastPaintedSig.indexOf('on') === 0 || force){
+          if(srcL && BADGE_RE.test(String(srcL.textContent || ''))) srcL.textContent = String(srcL.textContent).replace(BADGE_RE, '');
+          if(tgtL && BADGE_RE.test(String(tgtL.textContent || ''))) tgtL.textContent = String(tgtL.textContent).replace(BADGE_RE, '');
+          if(inT){ var s0 = String(inT.textContent || ''); if(/^🎤 (L|R) · /.test(s0)) inT.textContent = s0.replace(/^🎤 (L|R) · /, '🎤 '); }
+        }
+        lastPaintedSig = 'off';
+        return false;
+      }
+      var s = st();
+      var h = hooks();
+      var pair = s.pair || ['ko', 'en'];
+      var sl = s.sl || pair[0] || 'ko';
+      var tl = s.tl || pair[1] || 'en';
+      var nameSL = (h && typeof h.langLabel === 'function') ? h.langLabel(sl) : String(sl);
+      var nameTL = (h && typeof h.langLabel === 'function') ? h.langLabel(tl) : String(tl);
+      var wantS = sideOf(sl, pair) + ' · ' + nameSL;
+      var wantT = sideOf(tl, pair) + ' · ' + nameTL;
+      if(srcL && srcL.textContent !== wantS) srcL.textContent = wantS;
+      if(tgtL && tgtL.textContent !== wantT) tgtL.textContent = wantT;
+      if(inT){
+        var cur = String(inT.textContent || '');
+        cur = cur.replace(/^🎤 (L|R) · /, '🎤 ');
+        var ll = s.listenLang || sl;
+        var sd = sideOf(ll, pair);
+        var rest = cur.replace(/^🎤\s*/, '');
+        var wantIn = '🎤 ' + sd + ' · ' + rest;
+        if(inT.textContent !== wantIn) inT.textContent = wantIn;
+      }
+      lastPaintedSig = 'on|' + wantS + '|' + wantT;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- 자동모드 번역 읽기 L/R 패닝 훅 (index.html speakText 안에서 호출) ---------- */
+  function jb318SpeakPan(text, code, done, duck){
+    var s = st();
+    if(!s.dialogOn) return false;
+    if(!earbudConnected() || !stereoRoute()) return false;
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(!A || typeof A.speakStereo !== 'function') return false;
+    var h = hooks();
+    var pair = s.pair || ['ko', 'en'];
+    var ll = s.listenLang || pair[0];
+    var speaker = (base(ll) === base(pair[0])) ? 'me' : 'other';
+    /* me(내가 말함) → 상대(R)가 번역을 듣는다 · other(상대가 말함) → 내(L)가 번역을 듣는다 */
+    var left = (speaker === 'me') ? 0.3 : 1.0;
+    var right = (speaker === 'me') ? 1.0 : 0;
+    var tag = (h && typeof h.langSpeak === 'function') ? h.langSpeak(code) : 'ko-KR';
+    try{ A.speakStereo(String(text == null ? '' : text), tag, left, right, done); return true; }catch(e){ return false; }
+  }
+
+  /* ---------- 10초 무음 자동 대기 ---------- */
+  function activeMode(){ var s = st(); return !!(s.dialogOn || s.earOn); }
+  function jb318Paused(){ return !!paused; }
+
+  function stopListeningNow(s){
+    try{
+      var h = hooks();
+      if(h){
+        if(typeof h.stopRecog === 'function') h.stopRecog();
+        if(typeof h.v221EarStopTimers === 'function') h.v221EarStopTimers();
+        if(typeof h.v221EarStopRecog === 'function') h.v221EarStopRecog();
+      }
+    }catch(e){}
+    try{ var A = window.AndroidNative; if(A && typeof A.cancelListening === 'function') A.cancelListening(); }catch(e0){}
+  }
+
+  function enterPause(manual, reason){
+    if(paused) return false;
+    var s = st();
+    if(!(s.dialogOn || s.earOn)) return false;
+    paused = true;
+    lastActivityAt = nowMs();
+    stopListeningNow(s);
+    paintButtons(s);
+    /* 모드별 대기 안내 */
+    if(s.earOn){
+      /* 핸즈프리 — 차례 구분 없음: 양쪽 귀 공용 신호음 1회 + 공용 안내 */
+      playBothCue('my');
+      commonGuide();
+    } else if(s.dialogOn){
+      if(earbudConnected() && stereoRoute()){
+        /* 자동모드 + 이어폰: 차례 쪽 귀에만 띵 + 그 사람 언어로 안내 */
+        var side = sideOf(s.listenLang, s.pair);
+        var kind = cueKindOf(s.listenLang, s.pair);
+        playSideCue(kind, side);
+        sideGuide(s.listenLang, side);
+      } else {
+        /* 자동모드 + 폰 스피커: 패닝 없이 공용 안내 */
+        commonGuide();
+      }
+    }
+    toast(t('pausedToast'));
+    try{ if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('jb318:pause', { detail:{ manual:!!manual, reason:String(reason || '') } })); }catch(eEv){}
+    return true;
+  }
+
+  function resume(){
+    if(!paused) return false;
+    var s = st();
+    paused = false;
+    if(!(s.dialogOn || s.earOn)){ paintButtons(s); return false; }
+    lastActivityAt = nowMs();
+    try{
+      var h = hooks();
+      if(h){
+        if(s.dialogOn && typeof h.dialogStart === 'function') h.dialogStart(false);   /* 차례(listenLang) 유지 — flipListen 금지 */
+        else if(s.earOn && typeof h.v221EarKick === 'function') h.v221EarKick(0);
+      }
+    }catch(e){}
+    paintButtons(s);
+    toast(t('resumedToast'));
+    try{ if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('jb318:resume', { detail:{} })); }catch(eEv){}
+    return true;
+  }
+
+  /* ---------- 이어폰 버튼 1번 (MediaSession → MainActivity → JS) ---------- */
+  function jb316EarKey(keyCode){
+    if(paused) return resume();
+    var s = st();
+    if(s.dialogOn){
+      try{ var h = hooks(); if(h && typeof h.switchTurnNow === 'function') h.switchTurnNow(); }catch(e){}
+      return true;
+    }
+    if(typeof window !== 'undefined' && typeof window.jb222EarphoneSwapTurn === 'function'){
+      try{ return !!window.jb222EarphoneSwapTurn(keyCode); }catch(e1){}
+    }
+    return false;
+  }
+
+  /* ---------- 차례 넘어감 훅 (index.html flipListen 끝) ---------- */
+  function jb318OnFlip(nextLang){
+    var s = st();
+    if(!s.dialogOn) return false;
+    if(jbGetTier() === 'free'){
+      var n = freeBump();
+      if(n < FREE_AUTO_MAX){
+        try{ toast(t('freeTurnsLeft', { n: FREE_AUTO_MAX - n })); }catch(eFT){}
+      }
+    }
+    lastActivityAt = nowMs();
+    if(!earbudConnected() || !stereoRoute()) return false;
+    var side = sideOf(nextLang, s.pair);
+    var kind = cueKindOf(nextLang, s.pair);
+    playSideCue(kind, side);
+    paintBadges(true);
+    return true;
+  }
+
+  /* ---------- MediaSession (자동모드일 때만 · 핸즈프리는 FGS 세션 유지) ---------- */
+  function syncMediaSession(s){
+    var want = !!(s.dialogOn && !s.earOn && earbudConnected());
+    if(want === lastMediaSessionOn) return;
+    lastMediaSessionOn = want;
+    try{ var A = window.AndroidNative; if(A && typeof A.setAutoMediaSession === 'function') A.setAutoMediaSession(want); }catch(e){}
+  }
+
+  /* ---------- 버튼 주입 · 페인트 ---------- */
+  function injectCss(){
+    try{
+      if(el('v318Css')) return;
+      var stEl = document.createElement('style');
+      stEl.id = 'v318Css';
+      stEl.textContent =
+        '.dlgrow #v318StereoBtn{flex:0 0 auto;padding:10px 9px;font-size:12px;border:1px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:14px;font-weight:800;white-space:nowrap}' +
+        '.dlgrow #v318StereoBtn.on{background:var(--accent);color:#fff}' +
+        '.dlgrow #v318StereoBtn.locked{opacity:.65}' +
+        '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;padding:0 8px;border-radius:14px;font-size:12px;font-weight:800}' +
+        '.dlgrow #v316PauseBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}' +
+        '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}';
+      (document.head || document.body).appendChild(stEl);
+    }catch(e){}
+  }
+  function onStereoClick(){
+    if(jbGetTier() === 'free'){ guidePro('stereo'); return false; }
+    if(!earbudConnected()){ toast(t('earbudNeeded')); return false; }
+    var s = st();
+    if(s.earOn){ try{ var h0 = hooks(); if(h0 && typeof h0.v221EarStop === 'function') h0.v221EarStop(); }catch(e0){} s = st(); }
+    if(stereoOn && s.dialogOn){
+      stereoOn = false;
+      lsSet(LS_STEREO, '0');
+      try{ var h1 = hooks(); if(h1 && typeof h1.stopDialog === 'function') h1.stopDialog(); }catch(e1){}
+      paintButtons(st());
+      toast(t('stereoOff'));
+      return true;
+    }
+    if(!s.dialogOn){
+      stereoOn = true;
+      lsSet(LS_STEREO, '1');
+      var db = el('dialogBtn');
+      if(db && typeof db.click === 'function'){ try{ db.click(); }catch(e2){} }
+      else { try{ var h2 = hooks(); if(h2 && typeof h2.dialogStart === 'function') h2.dialogStart(false); }catch(e3){} }
+    } else {
+      stereoOn = true;
+      lsSet(LS_STEREO, '1');
+    }
+    paintButtons(st());
+    toast(t('stereoOn'));
+    return true;
+  }
+  function onPauseClick(){
+    if(paused){ return resume(); }
+    if(!activeMode()){ toast(t('needMode')); return false; }
+    return enterPause(true, 'button');
+  }
+  function ensureButtons(){
+    try{
+      injectCss();
+      /* 🤝 동행·번개 — 👑 프리미엄 마크 표시 (지금은 JB_CHAT_OPEN_BETA 로 전 등급 오픈) */
+      try{
+        var meetBtn = el('v276IcoMeet');
+        if(meetBtn && !el('v318MeetPremMark')){
+          var mk = document.createElement('span');
+          mk.id = 'v318MeetPremMark';
+          mk.className = 'v318premmark';
+          mk.textContent = '👑 PREMIUM';
+          meetBtn.appendChild(mk);
+        }
+      }catch(eMk){}
+      var dialogBtn = el('dialogBtn');
+      if(dialogBtn && dialogBtn.parentNode && !el('v318StereoBtn')){
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.id = 'v318StereoBtn';
+        sb.className = 'dlg v318stereo';
+        sb.textContent = t('stereoBtn');
+        sb.title = t('stereoBtn');
+        sb.setAttribute('aria-label', t('stereoBtn'));
+        sb.setAttribute('aria-pressed', 'false');
+        sb.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} onStereoClick(); });
+        dialogBtn.parentNode.insertBefore(sb, dialogBtn.nextSibling);
+      }
+      var ds = el('dialogSwitch');
+      if(ds && ds.parentNode && !el('v316PauseBtn')){
+        var pb = document.createElement('button');
+        pb.type = 'button';
+        pb.id = 'v316PauseBtn';
+        pb.className = 'dlgswitch v316pause';
+        pb.hidden = true;
+        pb.textContent = t('pauseBtn');
+        pb.setAttribute('aria-pressed', 'false');
+        pb.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e){} onPauseClick(); });
+        ds.parentNode.insertBefore(pb, ds.nextSibling);
+      }
+    }catch(e){}
+  }
+  function paintButtons(s){
+    try{
+      s = s || st();
+      var active = !!(s.dialogOn || s.earOn);
+      var pb = el('v316PauseBtn');
+      if(pb){
+        if(pb.hidden === active) pb.hidden = !active;
+        var ptx = paused ? t('resumeBtn') : t('pauseBtn');
+        if(pb.textContent !== ptx) pb.textContent = ptx;
+        var paria = paused ? 'true' : 'false';
+        if(pb.getAttribute && pb.getAttribute('aria-pressed') !== paria) pb.setAttribute('aria-pressed', paria);
+        if(pb.classList){ if(paused) pb.classList.add('on'); else pb.classList.remove('on'); }
+      }
+      var sb = el('v318StereoBtn');
+      if(sb){
+        var on = !!(stereoOn && s.dialogOn);
+        if(sb.classList){ if(on) sb.classList.add('on'); else sb.classList.remove('on'); }
+        var locked = jbGetTier() === 'free';
+        if(sb.classList){ if(locked) sb.classList.add('locked'); else sb.classList.remove('locked'); }
+        var saria = on ? 'true' : 'false';
+        if(sb.getAttribute && sb.getAttribute('aria-pressed') !== saria) sb.setAttribute('aria-pressed', saria);
+        var baseTitle = t('stereoBtn') + (locked ? ' · PRO' : '');
+        if(sb.title !== baseTitle) sb.title = baseTitle;
+        if(sb.textContent !== t('stereoBtn')) sb.textContent = t('stereoBtn');
+      }
+    }catch(e){}
+  }
+  function paintAll(){
+    ensureButtons();
+    try{ if(typeof window !== 'undefined' && window.JB_TUTOR_ENABLED !== true){ var tc = el('v265CallCell'); if(tc && tc.style) tc.style.display = 'none'; var tb = el('v265CallBtn'); if(tb && tb.style) tb.style.display = 'none'; } }catch(eTu){}
+    paintButtons(st());
+    paintBadges(true);
+  }
+
+  /* ---------- 등급 게이트 클릭 가로채기 (window capture — 모듈 documentary capture 보다 먼저) ---------- */
+  var BLOCK_IDS = { v221EarBtn:1, v304EarModeBtn:1, v276IcoMeet:1, v276IcoDeals:1, v210RetModeBtn:1, v203FlightSave:1, v202QuickTicketSave:1, dialogBtn:1,
+    v258SetOffline:1, packTranslate:1, packSpeech:1, packTts:1, offpackToggle:1, mPackTranslate:1, mPackSpeech:1, mPackTts:1, mPackAskSpeech:1, mPackAskTts:1, helpProBtn:1 };
+  function inOfflineBox(node){
+    var d = 0;
+    while(node && d < 8){
+      try{
+        if(node.id === 'offpack' || node.id === 'packModal') return true;
+        if(node.classList && node.classList.contains && node.classList.contains('offpack')) return true;
+      }catch(e){}
+      node = node.parentNode; d++;
+    }
+    return false;
+  }
+  function findBlockId(node){
+    if(inOfflineBox(node)) return '__offline';
+    var d = 0;
+    while(node && d < 8){
+      try{ if(node.id && BLOCK_IDS[node.id]) return node.id; }catch(e){}
+      node = node.parentNode; d++;
+    }
+    return '';
+  }
+  function onWindowClickCapture(ev){
+    try{
+      var id = findBlockId(ev && ev.target);
+      if(!id) return;
+      var tier = jbGetTier();
+      var block = false;
+      if(id === 'v221EarBtn'){
+        /* 핸즈프리 모드 — free: 왕복 20회 무료 체험 후 프리미엄 안내 · pro: 프리미엄 잠금 · premium: 허용 */
+        var sEar = st();
+        if(sEar.earOn){
+          /* 이미 켜져 있을 때의 끄는 탭은 항상 허용 */
+        } else if(tier === 'premium'){
+          earGateUntil = nowMs() + 1500;
+        } else if(tier === 'free'){
+          if(earTurns() >= FREE_EAR_MAX){ block = true; guidePremium('handsfree'); }
+          else {
+            earGateUntil = nowMs() + 1500;
+            try{ toast(t('freeEarTurnsLeft', { n: FREE_EAR_MAX - earTurns() })); }catch(eEL){}
+          }
+        } else { block = true; guidePremium('handsfree'); }
+      } else if(id === 'v304EarModeBtn'){
+        /* 📱 일반 ↔ 👖 주머니(핸즈프리 이어폰 모드 · 듀얼 2×) — premium 전용 */
+        if(tier !== 'premium'){ block = true; guidePremium('handsfreeDual'); }
+      } else if(id === 'v276IcoMeet'){
+        if(!chatMeetAllowed()){ block = true; if(tier === 'free') guidePro('meet'); else guidePremium('meet'); }
+      } else if(id === 'v276IcoDeals'){
+        if(tier !== 'premium'){ block = true; if(tier === 'free') guidePro('deals'); else guidePremium('deals'); }
+      } else if(id === 'v210RetModeBtn'){
+        if(tier === 'free'){ block = true; guidePro('airportRet'); }
+      } else if(id === 'v203FlightSave' || id === 'v202QuickTicketSave'){
+        if(tier === 'free'){ block = true; guidePro('flightAlert'); }
+      } else if(id === 'dialogBtn'){
+        if(tier === 'free' && freeTurns() >= FREE_AUTO_MAX){ block = true; freeEndShown = true; guidePro('autoTurns'); }
+      } else if(id === '__offline' || id === 'v258SetOffline' || id === 'helpProBtn' || id === 'packTranslate' || id === 'packSpeech' || id === 'packTts' || id === 'offpackToggle' || id === 'mPackTranslate' || id === 'mPackSpeech' || id === 'mPackTts' || id === 'mPackAskSpeech' || id === 'mPackAskTts'){
+        /* 📥 오프라인 팩 다운로드/사용 — pro 이상 */
+        if(tier === 'free'){ block = true; guidePro('offline'); }
+      }
+      if(block){
+        if(ev.preventDefault) ev.preventDefault();
+        if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        if(ev.stopPropagation) ev.stopPropagation();
+      }
+    }catch(e){}
+  }
+
+  /* ---------- 상태 전환 · 주기 tick ---------- */
+  function onDialogStarted(s){
+    lastActivityAt = nowMs();
+    freeEndShown = false;
+    if(earbudConnected() && stereoRoute()){
+      stereoOn = true;
+      playSideCue(cueKindOf(s.listenLang, s.pair), sideOf(s.listenLang, s.pair));
+    } else {
+      stereoOn = false;
+    }
+  }
+  function onDialogStopped(){
+    paused = false;
+    stereoOn = false;
+    lsSet(LS_STEREO, '0');
+  }
+  function onEarStarted(){ lastActivityAt = nowMs(); }
+  function onEarStopped(){ paused = false; }
+
+  function tick(){
+    try{
+      var s = st();
+      if(s.dialogOn && !prevDialogOn) onDialogStarted(s);
+      if(!s.dialogOn && prevDialogOn) onDialogStopped();
+      if(s.earOn && !prevEarOn) onEarStarted(s);
+      if(!s.earOn && prevEarOn) onEarStopped();
+      prevDialogOn = !!s.dialogOn;
+      prevEarOn = !!s.earOn;
+
+      var active = !!(s.dialogOn || s.earOn);
+      if(active){
+        if(s.speaking) lastActivityAt = nowMs();
+        if(!paused && (nowMs() - lastActivityAt) >= PAUSE_SILENCE_MS) enterPause(false, 'silence');
+        /* 무료 등급 — 자동 모드 10회 왕복 맛보기 완료 */
+        if(!paused && jbGetTier() === 'free' && s.dialogOn && freeTurns() >= FREE_AUTO_MAX && !freeEndShown){
+          freeEndShown = true;
+          try{ var h = hooks(); if(h && typeof h.stopDialog === 'function') h.stopDialog(); }catch(e){}
+          guidePro('autoTurns');
+        }
+        /* 무료 등급 — 핸즈프리 왕복 20회 무료 체험 완료 → 프리미엄 안내/잠금 */
+        if(!paused && jbGetTier() === 'free' && s.earOn && earTurns() >= FREE_EAR_MAX){
+          try{ var hE = hooks(); if(hE && typeof hE.v221EarStop === 'function') hE.v221EarStop(); }catch(eE){}
+          guidePremium('earTurns');
+        }
+      } else if(paused){
+        paused = false;
+      }
+      syncMediaSession(s);
+      paintButtons(s);
+      var nowSig = (badgeEligible() ? 'on' : 'off');
+      if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
+      else if(lastPaintedSig.indexOf('on') === 0 && nowSig === 'off') paintBadges(true);
+      queryRoute();
+    }catch(e){}
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  function hookEvents(){
+    try{
+      if(typeof window !== 'undefined' && typeof window.__jbOn === 'function'){
+        window.__jbOn('srPartial', function(){ lastActivityAt = nowMs(); });
+        window.__jbOn('srFinal', function(){
+          lastActivityAt = nowMs();
+          /* 무료 핸즈프리 무료 체험 횟수 — 핸즈프리 중 최종 인식 1회 = 1회 */
+          try{
+            var sF = st();
+            if(sF.earOn && jbGetTier() === 'free'){
+              var nE = earBump();
+              var leftE = FREE_EAR_MAX - nE;
+              if(leftE > 0 && leftE <= 5){ try{ toast(t('freeEarTurnsLeft', { n: leftE })); }catch(eELt){} }
+            }
+          }catch(eET){}
+        });
+        window.__jbOn('silencePause', function(){
+          if(activeMode() && !paused) enterPause(false, 'native');
+        });
+        window.__jbOn('audioRoute', function(d){
+          if(d && d.route){
+            setRoute(d.route, d);
+            paintBadges(true);
+            paintButtons(st());
+            var s = st();
+            syncMediaSession(s);
+            if(s.dialogOn && earbudConnected() && stereoRoute() && !paused){ /* 이어폰 연결 즉시 차례 쪽 띵 */ playSideCue(cueKindOf(s.listenLang, s.pair), sideOf(s.listenLang, s.pair)); }
+          }
+        });
+        window.__jbOn('btState', function(){ queryRoute(); paintBadges(true); });
+      }
+    }catch(e){}
+  }
+  function ebudConnected(){ return earbudConnected(); }
+
+
+  /* ---------- 진단 API ---------- */
+  var api = {
+    version: 318,
+    FREE_AUTO_MAX: FREE_AUTO_MAX,
+    FREE_EAR_MAX: FREE_EAR_MAX,
+    PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
+    tier: jbGetTier,
+    setTier: jbSetTier,
+    freeTurns: freeTurns,
+    freeReset: freeReset,
+    earTurns: earTurns,
+    earReset: earReset,
+    offlineAllowed: jb318OfflineAllowed,
+    chatMeetOpen: chatMeetOpen,
+    chatMeetAllowed: chatMeetAllowed,
+    clickCapture: onWindowClickCapture,
+    isPaused: function(){ return !!paused; },
+    isStereoOn: function(){ return !!stereoOn; },
+    route: function(){ return routeInfo; },
+    setRoute: function(route, opts){ routeOverride = true; return setRoute(route, opts); },
+    clearRouteOverride: function(){ routeOverride = false; },
+    queryRoute: queryRoute,
+    sideOf: sideOf,
+    cueKindOf: cueKindOf,
+    earbudConnected: earbudConnected,
+    badgeEligible: badgeEligible,
+    setNow: function(v){ testNow = Number(v) || 0; },
+    tick: tick,
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastActivityAt = 0; },
+    enterPause: enterPause,
+    resume: resume,
+    onStereoClick: onStereoClick,
+    onPauseClick: onPauseClick,
+    onFlip: jb318OnFlip,
+    speakPan: jb318SpeakPan,
+    tierCheck: jb318TierCheck,
+    flightAllowed: jb318FlightAllowed,
+    earKey: jb316EarKey,
+    T: V318_T
+  };
+
+  try{
+    if(typeof window !== 'undefined'){
+      window.v318 = api;
+      window.jbGetTier = jbGetTier;
+      window.jb318Paused = jb318Paused;
+      window.jb318OnFlip = jb318OnFlip;
+      window.jb318SpeakPan = jb318SpeakPan;
+      window.jb318TierCheck = jb318TierCheck;
+      window.jb318FlightAllowed = jb318FlightAllowed;
+      window.jb316EarKey = jb316EarKey;
+      try{ window.addEventListener('click', onWindowClickCapture, true); }catch(eL){}
+    }
+  }catch(eW){}
+
+  /* ---------- 부팅 ---------- */
+  function wrapOfflineNative(){
+    try{
+      var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(!A || A.__jb318Wrapped) return;
+      A.__jb318Wrapped = true;
+      if(typeof A.downloadModel === 'function'){
+        var origDl = A.downloadModel;
+        A.downloadModel = function(lang){
+          if(!jb318OfflineAllowed()){ try{ guidePro('offline'); }catch(e){ } return; }
+          return origDl.apply(this, arguments);
+        };
+      }
+    }catch(e){}
+  }
+  function boot(){
+    try{ localStorage.removeItem('jb221_ear_out_v1'); }catch(eRm){}   /* 수동 출력 방식 버튼 제거 — 자동 결정(자동모드+이어폰=split · 핸즈프리=both) */
+    ensureButtons();
+    hookEvents();
+    wrapOfflineNative();
+    queryRoute();
+    paintAll();
+    try{ setInterval(tick, 250); }catch(eT){}
+    try{ setTimeout(tick, 60); }catch(eT2){}
+    /* 저장된 stereoOn 은 무시 (세션마다 새로) */
+    try{ lsSet(LS_STEREO, '0'); }catch(eT3){}
+  }
+  if(typeof document !== 'undefined' && document && document.readyState && document.readyState === 'loading'){
+    try{ document.addEventListener('DOMContentLoaded', boot); }catch(eD){ boot(); }
+  } else {
+    boot();
+  }
+})();

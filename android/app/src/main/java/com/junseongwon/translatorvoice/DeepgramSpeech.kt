@@ -100,6 +100,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onConfidence(lowWords: List<String>) {}
         /** v278 🇰🇷 말 끝 억양 — onResult 직전에 "rising" / "falling" / "flat" (기본 구현은 아무 일도 안 함) */
         fun onPitch(dir: String) {}
+        /** v318 🎧 10초 무음 자동 대기 — 세션 안에서 마지막 발화·인식 결과 이후 10초 조용하면 불린다 (기본 구현은 아무 일도 안 함) */
+        fun onSilencePause() {}
     }
 
     companion object {
@@ -112,6 +114,8 @@ class DeepgramSpeech(private val context: Context) {
         const val DEFAULT_MAX_MS = 35_000L
         /** 말이 한 마디도 안 나올 때 이만큼에서 끝낸다 (켜놓기·자동모드가 35초를 기다리지 않게) */
         private const val NO_SPEECH_MAX_MS = 8_000L
+        /** v318 🎧 10초 무음 자동 대기 — 마지막 발화·인식 결과 이후 이만큼 조용하면 onSilencePause 로 알린다 */
+        const val SILENCE_PAUSE_MS = 10_000L
         /** 시작 직후 이만큼은 방 소음만 재는 워밍업 */
         private const val WARMUP_MS = 220L
         /** v135 규칙 그대로: 이어폰(SCO) 링크가 실제로 열릴 때까지 녹음을 붙잡지 않는다 */
@@ -490,6 +494,8 @@ class DeepgramSpeech(private val context: Context) {
         /** v254 🐛 말하는 도중 끊김 방지 — 마지막으로 Deepgram 에서 글자(interim·final)가 온 벽시계 시각(SystemClock.uptimeMillis).
          *  이게 silenceBreakMs 안이면 아직 Deepgram 이 듣고 있다는 뜻 → 로컬 voicedFrame 침묵으로 세션을 끊지 않는다 */
         @Volatile var lastResultAtMs = 0L
+        /** v318 🎧 10초 무음 자동 대기 — 세션이 10초 무음으로 멈췄다 (종료 분기에서 onSilencePause) */
+        @Volatile var silencePaused = false
 
         fun anyOpen(): Boolean = synchronized(lock) { streams.any { it.socketOpen } }
         fun allFailed(): Boolean = synchronized(lock) { streams.isNotEmpty() && streams.all { it.failed } }
@@ -890,6 +896,9 @@ class DeepgramSpeech(private val context: Context) {
         var scoStaleDone = !btInput
         var forceRaw = false   // v256: SCO(주머니 모드)도 문턱 게이트를 쓴다 — 3초 무음 폴백(scoFallbackToPhone) 뒤에만 true
         var lastLevelWall = 0L
+        /* v318 🎧 10초 무음 자동 대기 — 마지막 발화·인식 결과 벽시계 (루프 안에서 갱신) */
+        var lastActivityWall = SystemClock.uptimeMillis()
+        var lastResultSeen = 0L
         /* v246 🎧 실제 입력 장치 마지막 확인 시각 — 0.5초에 한 번 (프레임이 안 들어오는 SCO 대기 중에도) */
         var lastRouteWall = 0L
         /* v243 🎧 이어폰(SCO) 소음 바닥 추정값 — 첫 프레임으로 초기화 · scoHeardNow(3초 무음 폴백) 판정용 (v256: AGC 게인은 끔) */
@@ -1193,6 +1202,14 @@ class DeepgramSpeech(private val context: Context) {
                 }
 
                 if (s.cancelled || s.stopRequested) break
+                /* v318 🎧 10초 무음 자동 대기 — 발화(db > voicedDb)나 인식 결과가 없이 10초가 지나면 세션을 멈추고 onSilencePause 로 알린다 */
+                val nowAct = SystemClock.uptimeMillis()
+                if (db > voicedDb) lastActivityWall = nowAct
+                if (s.lastResultAtMs > lastResultSeen) { lastResultSeen = s.lastResultAtMs; lastActivityWall = nowAct }
+                if (nowAct - lastActivityWall >= SILENCE_PAUSE_MS) {
+                    s.silencePaused = true
+                    break
+                }
                 // v230: 서버가 말 끝(speech_final)을 알려 왔거나 Finalize 결과가 오면 — 모든 스트림이 끝났을 때만 나간다
                 //   (이어폰 듀얼 스트림에서 한쪽이 먼저 endpointed 되거나 실패해도 다른 스트림은 계속 듣는다)
                 if (s.allFailed() || s.allDone()) break
@@ -1215,6 +1232,14 @@ class DeepgramSpeech(private val context: Context) {
             if (record === rec) record = null
         }
 
+        /* v318 🎧 10초 무음 자동 대기로 멈춘 세션 — 일반 no-speech 와 구분해 onSilencePause 로 알린다 */
+        if (s.silencePaused && !s.cancelled && !s.stopRequested) {
+            closeWebSocket(s, abort = true)
+            Log.i(TAG, "v318 10초 무음 자동 대기 — 세션 멈춤")
+            callback.onSilencePause()
+            callback.onEnd()
+            return
+        }
         if (s.allFailed()) {
             // 네트워크·WebSocket·인증 오류 → 조용히 구글 인식기로 폴백 (onError → listenWithRecognizer)
             closeWebSocket(s, abort = !s.anyOpen())

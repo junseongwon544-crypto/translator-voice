@@ -33,7 +33,7 @@
      - MainActivity startListening / setSilenceMs / startDeepgram / listenWithRecognizer / startWhisper:
        earphoneMode 면 silenceMs 최소 950ms (v232: EARPHONE_MIN_SILENCE_MS 950 · 이어폰 TTS 뒤 마이크 대기 250ms)
      - v221DetectLang 언어 쌍(ko↔en 등) 스크립트 판별 보강
-  ⑦ versionCode 248 / versionName 1.0.114 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.118 · v230 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v230_earphone_fixes.py
 """
@@ -165,12 +165,12 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 314', vc is not None and int(vc.group(1)) == 314, vc.group(1) if vc else '')
-check('gradle versionName 1.0.114', vn is not None and vn.group(1) == '1.0.114', vn.group(1) if vn else '')
-check('푸터 1.0.114', '<div class="footver">June bee Version 1.0.114</div>' in html)
-check('여행비서 버전 표기 1.0.114', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.114<', html) is not None)
-check('appVersion 7개 국어 = 1.0.114', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.114'[^}]*es:'June bee Version 1\.0\.114'\}", html) is not None)
-check('1.0.114 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.114') == 9, str(html.count('1.0.114')))
+check('gradle versionCode 318', vc is not None and int(vc.group(1)) == 318, vc.group(1) if vc else '')
+check('gradle versionName 1.0.118', vn is not None and vn.group(1) == '1.0.118', vn.group(1) if vn else '')
+check('푸터 1.0.118', '<div class="footver">June bee Version 1.0.118</div>' in html)
+check('여행비서 버전 표기 1.0.118', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.118<', html) is not None)
+check('appVersion 7개 국어 = 1.0.118', re.search(r"appVersion:\{ko:'June bee Version 1\.0\.118'[^}]*es:'June bee Version 1\.0\.118'\}", html) is not None)
+check('1.0.118 은 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.118') == 9, str(html.count('1.0.118')))
 check('v230 공지 카드 7개 국어', html.count('✨ June bee v230 ') == 7, str(html.count('✨ June bee v230 ')))
 cards = re.findall(r'✨ June bee v230 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v230 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -379,9 +379,9 @@ check('Native.playTurnCue 다리 (1번 스크립트) · MainActivity @Javascript
       'Native.playTurnCue = function(kind)' in html and 'B.playTurnCue(String(kind' in html
       and 'fun playTurnCue(kind: String): Boolean' in MAIN_KT
       and 'val other = (kind == "other" || kind == "tl")' in MAIN_KT
-      and 'ui.post { playEarCue(other) }' in MAIN_KT)
+      and 'ui.post { playEarCue(other, "both") }' in MAIN_KT)
 check('MainActivity playEarCue — 낮고 부드러운 1음 440Hz 220ms · 밝고 경쾌한 2음 660Hz 120ms + 880Hz 170ms · AudioTrack USAGE_MEDIA/CONTENT_TYPE_SONIFICATION',
-      'private fun playEarCue(otherTurn: Boolean)' in MAIN_KT
+      'private fun playEarCue(otherTurn: Boolean, side: String = "both")' in MAIN_KT
       and 'listOf(440.0 to 220)' in MAIN_KT
       and 'listOf(660.0 to 120, 0.0 to 60, 880.0 to 170)' in MAIN_KT
       and 'AudioAttributes.USAGE_MEDIA' in MAIN_KT and 'AudioAttributes.CONTENT_TYPE_SONIFICATION' in MAIN_KT

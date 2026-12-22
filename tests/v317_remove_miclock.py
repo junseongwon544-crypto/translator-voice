@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v317 검사 — June bee v317 (1.0.117 / versionCode 317) 🧹 🔒 켜놓기 버튼 완전 삭제
+"""v317 검사 — June bee v317 (1.0.118 / versionCode 318) 🧹 🔒 켜놓기 버튼 완전 삭제
 
 배경: v317-jsfix 실험 뒤 준 님·노라 결정으로 🔒 켜놓기 버튼을 아예 삭제.
   · #micLockBox / #micLockBtn / #micLockLabel · #micLockBox2 / #micLockBtn2 / #micLockLabel2 삭제
@@ -98,20 +98,20 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 317 / 1.0.117 · v317 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 317 / 1.0.118 · v317 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 317 · versionName "1.0.117"',
-      re.search(r'versionCode\s*=\s*317\b', GRADLE_TXT) is not None and 'versionName = "1.0.117"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.117 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 317 · 1.0.116 잔존 0',
-      html.count('June bee Version 1.0.117') == 2
-      and "var V265_VERSION = '1.0.' + '117', V265_VERSION_CODE = 317;" in html
-      and '1.0.116' not in html and '1.0.117' in html)
-check('v160-i18n appVersion 7개 국어 1.0.117 · 1.0.116 잔존 0',
-      V160.count('June bee Version 1.0.117') == 7 and '1.0.116' not in V160)
+check('build.gradle.kts versionCode 318 · versionName "1.0.118"',
+      re.search(r'versionCode\s*=\s*318\b', GRADLE_TXT) is not None and 'versionName = "1.0.118"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.118 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 317 · 1.0.116 잔존 0',
+      html.count('June bee Version 1.0.118') == 2
+      and "var V265_VERSION = '1.0.' + '118', V265_VERSION_CODE = 318;" in html
+      and '1.0.116' not in html and '1.0.118' in html)
+check('v160-i18n appVersion 7개 국어 1.0.118 · 1.0.116 잔존 0',
+      V160.count('June bee Version 1.0.118') == 7 and '1.0.116' not in V160)
 check('v317 공지 카드 7개 국어 noticeBody 맨 위 · v316 아래',
       NOTICES.count('✨ June bee v317 업데이트') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v317 업데이트" % lg) in NOTICES) for lg in LANGS)
-      and NOTICES.find('✨ June bee v317 업데이트') < NOTICES.find('✨ June bee v316 업데이트'))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v318 업데이트" % lg) in NOTICES) for lg in LANGS)
+      and NOTICES.find('✨ June bee v318 업데이트') < NOTICES.find('✨ June bee v317 업데이트') < NOTICES.find('✨ June bee v316 업데이트'))
 cards = re.findall(r'✨ June bee v317 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v317 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 켜놓기 버튼 제거 안내',
       len(cards) == 7
@@ -237,8 +237,8 @@ check('v317 공지 한국어 한 줄 — 🔒 켜놓기 버튼 제거 + 대체 �
       all(k in cards[0] for k in ['🔒 켜놓기 버튼을 없앴어요', '누르고 말하기', '자동 대화 모드', '핸즈프리 모드']))
 check('v309 공지의 "자동 대화·켜놓기·핸즈프리" 문구 정리',
       '자동 대화·켜놓기·핸즈프리' not in NOTICES)
-check('INDEX_VERSION 상수 = 317 · 포맷 1.0.117',
-      'V265_VERSION_CODE = 317' in html and "'1.0.' + '117'" in html)
+check('INDEX_VERSION 상수 = 317 · 포맷 1.0.118',
+      'V265_VERSION_CODE = 318' in html and "'1.0.' + '118'" in html)
 
 print('\n' + '=' * 70)
 if fails:
