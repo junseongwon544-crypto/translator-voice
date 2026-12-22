@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v322 검사 — June bee v322 (1.0.124 / versionCode 324) BT/오디오 진단 칩 + Sure 오역 교정
+"""v322 검사 — June bee v322 (1.0.125 / versionCode 325) BT/오디오 진단 칩 + Sure 오역 교정
 
-  ① 버전 322 / 1.0.124 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 322 / 1.0.125 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html Native.getAudioDiag 래퍼 (AndroidBridge.getAudioDiag → JSON · 옛 APK 면 '')
   ③ MainActivity.kt — getAudioDiag @JavascriptInterface (읽기 전용) · cueDiag · stereoDiag · pauseMs
   ④ modules/v318-stereo-tier.js — #v322Diag 1줄 진단 칩 (자동모드 활성 시 · 탭하면 복사) · 7개 국어 문구
@@ -82,22 +82,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 322 / 1.0.124 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 322 / 1.0.125 · v322 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 322 · 폴백 1.0.124 · 1.0.121 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 322 · 폴백 1.0.125 · 1.0.121 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.121' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.121 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.121' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.121 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.121' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 322',
-      'version: 324,' in V318 and 'version: 321,' not in V318 and 'version: 320,' not in V318)
+      'version: 325,' in V318 and 'version: 321,' not in V318 and 'version: 320,' not in V318)
 check('v322 공지 카드 7개 국어 noticeBody 맨 위 · v321 아래',
       NOTICES.count('✨ June bee v322 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v322 업데이트') < NOTICES.find('✨ June bee v321 업데이트'))
 cards = re.findall(r'✨ June bee v322 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v322 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -205,9 +205,10 @@ print('\n[④ modules/v318-stereo-tier.js — #v322Diag 1줄 진단 칩 (자동�
 check('CSS #v322Diag — position:fixed · 1줄 nowrap/ellipsis · 9.5px 모노 · display:none 기본',
       '#v322Diag{position:fixed;' in V318 and 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' in V318
       and 'font:9.5px/1.35 ui-monospace' in V318 and 'display:none' in V318 and 'bottom:calc(var(--jb-barh,60px)' in V318)
-check('diagSt 상태 · playSideCue/playBothCue 호출 횟수 증가',
+check('diagSt 상태 — v325 sp(Speak 큐)·pg(대기 안내) 실측 필드 추가 · speakCueDiag·pauseGuideDiag 구독',
       'var diagSt = { cue:null, stereo:null, cueCalls:0,' in V318
-      and V318.count('diagSt.cueCalls++;') >= 2)
+      and "sp:{ lang:'', dur:0, lat:-1 }, pg:{ lang:'', ear:0, leadMs:-1, dur:0 }" in V318
+      and "window.__jbOn('speakCueDiag'" in V318 and "window.__jbOn('pauseGuideDiag'" in V318)
 DBT = js_fun(V318, 'diagBuildText')
 check('diagBuildText — route + a2dp/sco/wired/ble 플래그', "route=' + route + ' a2dp'" in DBT and "sco'" in DBT and "' w'" in DBT and "' ble'" in DBT)
 check('diagBuildText — commDev · mode · scoOn', "' | commDev=' + comm" in DBT and "' mode=' + mode" in DBT and "' scoOn'" in DBT)
@@ -371,10 +372,10 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ version: window.v318.version, boot: boot, active: active, txt0: txt0, copied: copied, afterTap: afterTap, off: off });
 })()"""))
 check('quickjs: 부팅 시 #v322Diag 존재 · 자동모드 꺼짐이면 display none · AndroidNative.getAudioDiag → B.getAudioDiag JSON 그대로',
-      r['version'] == 324 and r['boot']['hasChip'] is True and r['boot']['disp0'] == 'none' and r['boot']['hasFn'] is True
+      r['version'] == 325 and r['boot']['hasChip'] is True and r['boot']['disp0'] == 'none' and r['boot']['hasFn'] is True
       and json.loads(r['boot']['raw'])['route'] == 'A2DP' and json.loads(r['boot']['raw'])['pauseMs'] == 3456, str(r['boot'])[:180])
-check('quickjs: 자동모드 켜면 #v322Diag 1줄 표시 — route=A2DP a2dp1 sco0 w0 ble0',
-      r['active']['disp'] == 'block' and 'v323 route=A2DP a2dp1 sco0 w0 ble0 em- bm- noSco1' in r['txt0'], r['active']['txt'][:120])
+check('quickjs: 자동모드 켜면 #v322Diag 1줄 표시 — v325 route=A2DP a2dp1 sco0 w0 ble0',
+      r['active']['disp'] == 'block' and 'v325 route=A2DP a2dp1 sco0 w0 ble0 em- bm- noSco1' in r['txt0'], r['active']['txt'][:120])
 check('quickjs: commDev=7 mode=0 scoOn0', 'commDev=7 mode=0 scoOn0' in r['txt0'], r['active']['txt'][:160])
 check('quickjs: cue#3 ok1 L · stereo ok1 m=0 g=1 lv=1 rv=0 ms=412 synth=380 clear=12 · pause=3456ms',
       'cue#3 ok1 L' in r['txt0'] and 'stereo ok1 m=0 g=1 lv=1 rv=0 ms=412 synth=380 clear=12' in r['txt0']
@@ -403,7 +404,7 @@ r = json.loads(ctx2.eval("""(() => {
   return JSON.stringify({ start: start, afterEv: afterEv, afterPause: afterPause });
 })()"""))
 check('quickjs: 옛 APK(Native.getAudioDiag \'\') → routeInfo 폴백 · {route:SCO, a2dp:true} → route=SCO a2dp1 sco1 · 자동모드 시작 시 cue 호출 수 증가',
-      r['start']['raw'] == '' and r['start']['disp'] == 'block' and 'v323 route=SCO a2dp1 sco1 w0 ble0 em- bm- noSco1' in r['start']['txt']
+      r['start']['raw'] == '' and r['start']['disp'] == 'block' and 'v325 route=SCO a2dp1 sco1 w0 ble0 em- bm- noSco1' in r['start']['txt']
       and re.search(r'cue#\d+ ', r['start']['txt']) is not None, r['start']['txt'][:140])
 check('quickjs: cueDiag 실패 이벤트 → ok0 L stage=init state=-2 표시', 'ok0 L stage=init state=-2' in r['afterEv'], r['afterEv'][:200])
 check('quickjs: stereoDiag 실패 이벤트 → stereo ok0 m=3 g=1 lv=1 rv=0 ms=-1 synth=3500 clear=41 표시',

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v320 검사 — June bee v320 (1.0.124 / versionCode 324) 스테레오·띵소리 핫픽스
+"""v320 검사 — June bee v320 (1.0.125 / versionCode 325) 스테레오·띵소리 핫픽스
 
-  ① 버전 320 / 1.0.124 · v320 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 320 / 1.0.125 · v320 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② modules/v318-stereo-tier.js — stereoRoute/earbudConnected SCO 허용 · 지난 턴 라벨 · UI CSS 2곳
   ③ MainActivity.kt — routeClassNow A2DP/WIRED/BLE 우선 · playStereoWav PCM 직접 L/R gain · playEarCue cueDiag
   ④ quickjs 실제 Native 래퍼 표면 + 모듈 — {route:"SCO", a2dp:true} 에서 playTurnCueSide · speakStereo 모두 호출!
@@ -81,21 +81,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 320 / 1.0.124 · v320 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 320 / 1.0.125 · v320 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 320 · 폴백 1.0.124 · 1.0.119 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 320 · 폴백 1.0.125 · 1.0.119 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.119' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.119 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.119' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 324,' in V318 and 'version: 319,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.119 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.119' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 325,' in V318 and 'version: 319,' not in V318)
 check('v321 공지 카드 7개 국어 noticeBody 맨 위 · v320 아래 (v320 카드 유지)',
       NOTICES.count('✨ June bee v320 업데이트') == 7 and NOTICES.count('✨ June bee v321 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v319 업데이트'))
 cards = re.findall(r'✨ June bee v320 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v320 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -130,8 +130,7 @@ print('\n[② modules/v318-stereo-tier.js — SCO 허용 · 지난 턴 라벨 ·
 # ======================================================================
 check('earbudConnected — route===\'SCO\' 포함 (routeInfo.a2dp/wired/ble 와 함께)',
       "r === 'SCO' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble" in V318)
-check('stereoRoute — 실제 a2dp/wired/ble 플래그 우선 || A2DP/WIRED/BLE 문자열 (SCO여도 A2DP 출력 있으면 true)',
-      'function stereoRoute(){ var r = routeInfo.route; return !!(routeInfo.a2dp || routeInfo.wired || routeInfo.ble) || r === \'A2DP\' || r === \'WIRED\' || r === \'BLE\'; }' in V318)
+check('v325 모노 — stereoRoute 제거 (L/R 패닝 없음) · earbudConnected 유지', 'function stereoRoute(' not in V318 and 'function earbudConnected(){' in V318)
 check('V318_T.prevTurn — 7개 국어 (지난 턴/Last turn/前のターン/上一轮/รอบก่อน/Lượt trước/Turno anterior)',
       all(("prevTurn:{ko:'지난 턴',en:'Last turn',ja:'前のターン',zh:'上一轮',th:'รอบก่อน',vi:'Lượt trước',es:'Turno anterior'}") in V318 for _ in [0]))
 check('markPrevTurn — detectTag 가 새 듣는 방향과 다르면 "지난 턴 · " 접두어 · 이미 붙었으면 유지 · 모두 맞으면 그대로',
@@ -139,9 +138,10 @@ check('markPrevTurn — detectTag 가 새 듣는 방향과 다르면 "지난 턴
       and "var pref = t('prevTurn') + ' · ';" in V318
       and "tagEl.textContent = pref + tag;" in V318
       and 'dirs.push(h.langLabel(next)' in V318 and 'dirs.push(h.langInfo(next).name' in V318)
-check('jb318OnFlip — 이어폰 여부와 무관하게 markPrevTurn(el(\'detectTag\'), nextLang, s.pair) 호출',
+check('jb318OnFlip — 이어폰 여부와 무관하게 markPrevTurn 호출 · 곧바로 speakCue(nextLang) (모노)',
       "try{ markPrevTurn(el('detectTag'), nextLang, s.pair); }catch(ePT){}" in V318
-      and V318.find("markPrevTurn(el('detectTag')") < V318.find("if(!earbudConnected() || !stereoRoute()) return false;\n    var side = sideOf(nextLang, s.pair);"))
+      and 0 < V318.find("markPrevTurn(el('detectTag')") < V318.find('speakCue(nextLang);')
+      and 'stereoRoute()' not in V318)
 check('CSS — 핸즈프리 캡슐 테두리 연결 (#v221EarBtn border-right:0 · #v304EarModeBtn 금색 테두리·둥근 오른쪽)',
       '#v222ModeRow #v221EarBtn{border-right:0 !important}' in V318
       and '#v222ModeRow #v304EarModeBtn{border-radius:0 12px 12px 0 !important;border:1.5px solid #e7c877 !important;border-left:0 !important' in V318
@@ -245,7 +245,11 @@ def make_ctx(route_json):
 window.AndroidBridge = {
   ping: function(){ return 'ok'; }, ttsAvailable: function(){ return true; }, speechAvailable: function(){ return true; }, translateAvailable: function(){ return true; },
   playTurnCue: function(k){ __bcalls.push(['playTurnCue', String(k)]); return true; },
-  playTurnCueSide: function(k, s){ __bcalls.push(['playTurnCueSide', String(k), String(s)]); return true; },
+  pauseBegin: function(l, e){ __bcalls.push(['pauseBegin', String(l), !!e]); return true; },
+  pauseEnd: function(){ __bcalls.push(['pauseEnd']); return true; },
+  playSpeakCue: function(l){ __bcalls.push(['playSpeakCue', String(l)]); return 440; },
+  stopVoiceClip: function(){ return true; },
+  preloadVoiceClips: function(){ __bcalls.push(['preloadVoiceClips']); return true; },
   speakStereo: function(t, lg, l, r, done){ __bcalls.push(['speakStereo', String(t).slice(0,8), String(lg), Number(l), Number(r)]); return 'sid' + __bcalls.length; },
   getAudioRoute: function(){ return JSON.stringify(window.__route); },
   setAutoMediaSession: function(on){ __bcalls.push(['setAutoMediaSession', !!on]); return true; },
@@ -275,7 +279,7 @@ r = json.loads(ctx.eval("""(() => {
   window.jb318OnFlip('ko');
   var afterFlip = __bcalls.slice();
   __bcalls.length = 0;
-  var pan = window.jb318SpeakPan('안녕하세요', 'ko', function(){}, false);
+  var pan = window.v318.speakCue('ko');
   var afterPan = __bcalls.slice();
   return JSON.stringify({ boot: boot, afterStart: afterStart, afterFlip: afterFlip, pan: pan, afterPan: afterPan,
     tag: document.getElementById('detectTag').textContent,
@@ -283,12 +287,14 @@ r = json.loads(ctx.eval("""(() => {
 })()"""))
 check('quickjs: 부팅 — route "SCO"+a2dp:true → earbudConnected() true (배지·이어폰 인식)',
       r['boot']['route']['route'] == 'SCO' and r['boot']['route']['a2dp'] is True and r['boot']['earbud'] is True, str(r['boot']))
-check('quickjs: {route:"SCO", a2dp:true} 자동모드 시작 → playTurnCueSide("other","R") + setAutoMediaSession(true) 호출',
-      ['playTurnCueSide', 'other', 'R'] in r['afterStart'] and ['setAutoMediaSession', True] in r['afterStart'], str(r['afterStart']))
-check('quickjs: {route:"SCO", a2dp:true} 자동모드 차례 넘김(한국어로) → playTurnCueSide("my","L") 호출',
-      ['playTurnCueSide', 'my', 'L'] in r['afterFlip'], str(r['afterFlip']))
-check('quickjs: {route:"SCO", a2dp:true} SpeakPan("안녕하세요","ko") → speakStereo("안녕하세요","ko-KR",1,0) 호출 (L/R 분리!)',
-      r['pan'] is True and any(c[0] == 'speakStereo' and c[1].startswith('안녕하세요') and c[2] == 'ko-KR' and c[3] == 1 and c[4] == 0 for c in r['afterPan']), str(r['afterPan']))
+check('quickjs: {route:"SCO", a2dp:true} 자동모드 시작 (v325 모노) — L/R 띵 없음 · preloadVoiceClips + setAutoMediaSession(true)',
+      ['setAutoMediaSession', True] in r['afterStart'] and ['preloadVoiceClips'] in r['afterStart']
+      and not [c for c in r['afterStart'] if c[0] == 'playTurnCueSide'], str(r['afterStart']))
+check('quickjs: {route:"SCO", a2dp:true} 자동모드 차례 넘김(한국어로) → Speak 큐 playSpeakCue("ko") · L/R 띵 없음',
+      ['playSpeakCue', 'ko'] in r['afterFlip'] and not [c for c in r['afterFlip'] if c[0] == 'playTurnCueSide'], str(r['afterFlip']))
+check('quickjs: {route:"SCO", a2dp:true} speakCue("ko") → playSpeakCue(ko) · speakStereo(L/R 패닝) 0회',
+      r['pan'] is True and ['playSpeakCue', 'ko'] in r['afterPan']
+      and not any(c[0] == 'speakStereo' for c in r['afterPan']), str(r['afterPan']))
 check('quickjs: {route:"SCO", a2dp:true} flip(ko) 직후 detectTag "한국어 → 영어" → 새 방향(한→영)과 일치하므로 접두어 없음',
       r['tag'] == '한국어 → 영어', repr(r['tag']))
 
@@ -325,11 +331,11 @@ r = json.loads(ctx3.eval("""(() => {
   var earbud = window.v318.earbudConnected();
   __st.dialogOn = true; __st.listenLang = 'ko'; window.v318.setNow(100000); window.v318.tick();
   window.jb318OnFlip('en');
-  var pan = window.jb318SpeakPan('Hello', 'en', function(){}, false);
-  return JSON.stringify({ earbud: earbud, cueCalls: __bcalls.filter(function(c){ return c[0] === 'playTurnCueSide' || c[0] === 'playTurnCue'; }).length, stereoCalls: __bcalls.filter(function(c){ return c[0] === 'speakStereo'; }).length, pan: pan });
+  var pan = window.v318.speakCue('en');
+  return JSON.stringify({ earbud: earbud, cueCalls: __bcalls.filter(function(c){ return c[0] === 'playTurnCueSide' || c[0] === 'playTurnCue'; }).length, stereoCalls: __bcalls.filter(function(c){ return c[0] === 'speakStereo'; }).length, pan: pan, speakCue: __bcalls.filter(function(c){ return c[0] === 'playSpeakCue'; }).length });
 })()"""))
-check('quickjs: {route:"SCO", a2dp:false} → earbudConnected true 이지만 stereoRoute false · 띵 0회 · speakStereo 0회',
-      r['earbud'] is True and r['cueCalls'] == 0 and r['stereoCalls'] == 0 and r['pan'] is False, str(r))
+check('quickjs: {route:"SCO", a2dp:false} → earbudConnected true · 띵 0회 · speakStereo 0회 · Speak 큐는 playSpeakCue 로 (모노)',
+      r['earbud'] is True and r['cueCalls'] == 0 and r['stereoCalls'] == 0 and r['pan'] is True and r['speakCue'] >= 1, str(r))
 
 print('\n' + '=' * 70)
 if fails:

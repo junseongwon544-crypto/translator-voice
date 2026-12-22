@@ -194,8 +194,8 @@ class DeepgramSpeech(private val context: Context) {
          *  TV·옆방·길거리처럼 멀리서 들리는 소리가 그 위로 올라와 다 받아 적히던 문제를 막는다.
          *  (핸드폰을 들고 20~30cm 에서 말하는 목소리는 보통 -30~-12dB 라 넉넉히 통과한다) */
         private const val NORMAL_FLOOR_DB = -38.0
-        /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — 너무 빨리 번역으로 넘어가지 않게 넉넉히 (이어폰은 별도 1,300~2,500ms) */
-        const val NORMAL_MIN_ENDPOINTING_MS = 1500L
+        /** v234: 일반 자동 대화 모드·수동 마이크의 최소 말 끝 대기 — v325: 1500 → 1000ms (준 확정 번역 대기 1.0초 · 이어폰은 별도 1,300~2,500ms) */
+        const val NORMAL_MIN_ENDPOINTING_MS = 1000L
         /** v226: 두 스트림 후보의 confidence 차이가 이보다 크면 높은 쪽을 고른다 */
         private const val CONFIDENCE_MARGIN = 0.05
         /** v251 ⚠️ 단어 확신도(Deepgram words[].confidence)가 이보다 낮으면 「틀렸을 수 있어요」로 표시한다 — v254: 0.70 → 0.60 (경고 남발 줄임) */

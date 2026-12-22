@@ -1,13 +1,18 @@
 /* =====================================================================
-   v318 🎧 이어폰 모드 (L/R 스테레오) · 10초 무음 자동 대기 · 3단 등급 게이트
+   v318 🎧 이어폰 모드 · 10초 무음 자동 대기 · 3단 등급 게이트
    v322 🔬 자동모드 활성 시 1줄 BT/오디오 진단 칩(#v322Diag, 탭하면 복사) — Native.getAudioDiag()
    v323 🎧 자동 모드 SCO 완전 차단 — dialogOn + 이어폰 연결이면 Native.setAutoStereoMode(true) (autoStereoNoSco · noSco1/0)
+   v325 🎵 모노 전환 + 대기 중 음악 + Speak 큐
+      · 스테레오 L/R 패닝·귀 분리 띵·L/R 배지 접음 — 소리는 양쪽 귀 공통(모노)
+      · 대기 진입: 멜로디(9%) 먼저 → 차례 언어 대기 안내(멜로디 3.5%) → 멜로디만 계속 루프 (Native.pauseBegin/pauseEnd)
+      · Speak 큐: 차례가 바뀌거나 재개할 때 차례 언어로 짧게 (ko 「차례」 · 그 밖 「Turn」) — 양쪽 귀 공통 · 미리 합성한 소리
+      · 큐 소리가 끝나기 전에는 dialogStart 가 마이크를 열지 않는다 (window.jb325CueRemain)
 
-   ① 🎧 이어폰 L/R 스테레오 — 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거)
-      · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 자동 L/R 스테레오 패닝 (별도 켜기 버튼 없음)
-          - 차례 쪽 귀(L/R)에만 띵 (AndroidNative.playTurnCueSide → playEarCue 인터리브 스테레오 PCM)
-          - 번역 읽기·대기 안내도 차례 쪽 귀에만 (speakStereo / playStereoWav 재사용)
-          - AudioDeviceCallback(audioRoute 이벤트) + getAudioRoute() 폴링 → L/R 배지 자동 표시/복귀
+   ① 🎧 자동 대화 모드 1개만 (v321: 별도 #v318StereoBtn 버튼 제거 · v325: 모노 — L/R 패닝·배지 없음)
+      · 자동모드 + 이어폰(A2DP/유선/BLE) 연결 → 소리는 양쪽 귀 공통(모노)
+          - 차례가 바뀌면 차례 언어로 짧은 Speak 큐 (ko 「차례」 · 그 밖 「Turn」 · 미리 합성한 소리)
+          - 번역 읽기는 일반 TTS 경로 그대로 (패닝 없음)
+          - AudioDeviceCallback(audioRoute 이벤트) + getAudioRoute() 폴링
       · 핸즈프리 모드(차례 구분 없음) → 양쪽 귀 공용 신호음 1회
       · v321 📱 일반 칩 제거 → 이어폰이 연결됐을 때만 #v304EarModeBtn 이 「👖 주머니 모드」 ON/OFF 토글 1개로 보인다
    ② 10초 무음 자동 대기
@@ -40,22 +45,22 @@
     pausedToast:{ko:'⏸ 잠시 대기 중 — 이어폰 버튼을 한 번 누르거나 ▶ 재개를 누르세요',en:'⏸ Paused — press your earbud once or tap ▶ Resume',ja:'⏸ 待機中 — イヤホンのボタンを1回押すか ▶ 再開をタップ',zh:'⏸ 已暂停 — 按一下耳机按钮或点 ▶ 继续',th:'⏸ พักอยู่ — กดปุ่มหูฟังหนึ่งครั้งหรือแตะ ▶ เล่นต่อ',vi:'⏸ Đang tạm dừng — nhấn nút tai nghe một lần hoặc chạm ▶ Tiếp tục',es:'⏸ En pausa — pulsa el botón del auricular una vez o toca ▶ Reanudar'},
     resumedToast:{ko:'▶ 다시 듣는 중',en:'▶ Listening again',ja:'▶ また聞いています',zh:'▶ 重新开始聆听',th:'▶ กำลังฟังอีกครั้ง',vi:'▶ Đang nghe lại',es:'▶ Escuchando de nuevo'},
     pauseGuide:{
-      ko:'잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.',
-      en:'Taking a break. Press your earbud button once to continue.',
-      ja:'少し休んでいます。イヤホンのボタンを1回押すと再開します。',
-      zh:'正在暂停。按一下耳机按钮即可继续。',
-      th:'กำลังพักอยู่ กดปุ่มหูฟังหนึ่งครั้งเพื่อเล่นต่อ',
-      vi:'Đang tạm nghỉ. Nhấn nút tai nghe một lần để tiếp tục.',
-      es:'En pausa. Pulsa el botón del auricular una vez para continuar.'
+      ko:'대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.',
+      en:'On standby. Touch your earbud once to start again.',
+      ja:'待機中です。イヤホンを1回タッチすると再開します。',
+      zh:'正在等待。轻触一下耳机即可重新开始。',
+      th:'กำลังรออยู่ แตะหูฟังหนึ่งครั้งเพื่อเริ่มอีกครั้ง',
+      vi:'Đang chờ. Chạm tai nghe một lần để bắt đầu lại.',
+      es:'En espera. Toca el auricular una vez para empezar de nuevo.'
     },
     pauseGuideNoEar:{
-      ko:'대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.',
-      en:'Waiting. Tap the Resume button to start the conversation again.',
-      ja:'待機中です。再開ボタンを押すと会話が始まります。',
-      zh:'正在等待。按下“继续”按钮即可重新开始对话。',
-      th:'กำลังรออยู่ แตะปุ่มเล่นต่อเพื่อเริ่มสนทนาอีกครั้ง',
-      vi:'Đang chờ. Nhấn nút Tiếp tục để bắt đầu cuộc trò chuyện lại.',
-      es:'En espera. Pulsa el botón Reanudar para iniciar la conversación de nuevo.'
+      ko:'대기 중이에요. 재개 버튼을 누르면 다시 시작해요.',
+      en:'On standby. Tap the Resume button to start again.',
+      ja:'待機中です。再開ボタンを押すと再開します。',
+      zh:'正在等待。点击“继续”按钮即可重新开始。',
+      th:'กำลังรออยู่ แตะปุ่มเล่นต่อเพื่อเริ่มอีกครั้ง',
+      vi:'Đang chờ. Nhấn nút Tiếp tục để bắt đầu lại.',
+      es:'En espera. Pulsa el botón Reanudar para empezar de nuevo.'
     },
     proNeed:{ko:'💎 PRO 기능이에요',en:'💎 This is a PRO feature',ja:'💎 PRO機能です',zh:'💎 这是 PRO 功能',th:'💎 ฟีเจอร์ PRO',vi:'💎 Tính năng PRO',es:'💎 Función PRO'},
     proNeedStereo:{ko:'🎧 이어폰 L/R 스테레오 모드는 PRO 기능이에요',en:'🎧 L/R stereo earbud mode is a PRO feature',ja:'🎧 イヤホン L/RステレオモードはPRO機能です',zh:'🎧 耳机 L/R 立体声模式是 PRO 功能',th:'🎧 โหมดหูฟัง L/R สเตอริโอเป็นฟีเจอร์ PRO',vi:'🎧 Chế độ tai nghe L/R stereo là tính năng PRO',es:'🎧 El modo auriculares estéreo L/R es una función PRO'},
@@ -101,7 +106,11 @@
   var routeOverride = false;
   var routeInfo = { route:'SPEAKER', a2dp:false, wired:false, ble:false, sco:false, bt:false };
   /* v322 🔬 BT/오디오 진단 칩 상태 — 마지막 cueDiag · stereoDiag · silencePause→안내 지연 ms */
-  var diagSt = { cue:null, stereo:null, cueCalls:0, pauseAt:0, pauseJs:-1, lastText:'', flashAt:0 };
+  var diagSt = { cue:null, stereo:null, cueCalls:0, pauseAt:0, pauseJs:-1, lastText:'', flashAt:0,
+    sp:{ lang:'', dur:0, lat:-1 }, pg:{ lang:'', ear:0, leadMs:-1, dur:0 } };
+  /* v325 🎤 Speak 큐·안내 소리가 끝나는 시각 — 그 전에는 마이크를 열지 않는다 (에코 방지) */
+  var cueUntil = 0;
+  var preloadDone = false;
 
   /* 광고 0개 확정 — 보상형 광고 트리거 비활성 */
   try{ if(typeof window !== 'undefined') window.JB318_ADS_ENABLED = false; }catch(eAd){}
@@ -270,61 +279,62 @@
   }
   function earbudConnected(){
     var r = routeInfo.route;
-    /* v320: route==='SCO' 도 이어폰 연결로 인정 — earbudConnected/stereoRoute 불일치 제거 */
+    /* v320: route==='SCO' 도 이어폰 연결로 인정 (v325: 모노 — 귀 분리 판정 없음) */
     return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || r === 'SCO' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);
   }
-  /* v320: Android 13 BT 이어폰이 route:'SCO' 로 내려와도 실제 A2DP/WIRED/BLE 출력 플래그가 있으면 스테레오 가능 */
-  function stereoRoute(){ var r = routeInfo.route; return !!(routeInfo.a2dp || routeInfo.wired || routeInfo.ble) || r === 'A2DP' || r === 'WIRED' || r === 'BLE'; }
 
-  /* ---------- L/R 매핑 (pair[0] → L · pair[1] → R) ---------- */
-  function sideOf(langCode, pair){
-    var p = pair || st().pair || ['ko', 'en'];
-    var c = base(langCode);
-    if(c && base(p[0]) === c) return 'L';
-    if(c && base(p[1]) === c) return 'R';
-    return 'L';
+  /* ---------- v325 🎤 Speak 큐 (차례 안내 · 양쪽 귀 공통 모노) — 짧게: 한국어 '차례' · 그 밖 'Turn' ---------- */
+  var V325_SPEAK = { ko:'차례', en:'Turn' };
+  function speakCueLang(langCode){ return base(langCode) === 'ko' ? 'ko' : 'en'; }
+  function speakCueText(langCode){
+    return V325_SPEAK[speakCueLang(langCode)] || V325_SPEAK.en;
   }
-  function cueKindOf(langCode, pair){
-    return sideOf(langCode, pair) === 'R' ? 'other' : 'my';
+  /* Speak 큐가 남은 시간(ms) — index.html dialogStart 가 이 시간만큼 마이크 열기를 미룬다 */
+  function cueRemain(){
+    var r = cueUntil - Date.now();
+    return r > 0 ? Math.round(r) : 0;
   }
-
-  /* ---------- 소리: 띵 · 안내 ---------- */
-  function playSideCue(kind, side){
-    diagSt.cueCalls++;
+  function stopCueGate(){ cueUntil = 0; }
+  /* v325: 차례 언어로 짧은 Speak 큐를 양쪽 귀에 재생. 미리 합성한 소리(Native.playSpeakCue) → 즉시(0.1~0.2초) 재생 */
+  function speakCue(langCode){
+    var lc = speakCueLang(langCode);
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
-    if(A && typeof A.playTurnCueSide === 'function'){ try{ return !!A.playTurnCueSide(String(kind), String(side)); }catch(e){} }
-    if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
+    if(A && typeof A.playSpeakCue === 'function'){
+      var ms = 0;
+      try{ ms = Number(A.playSpeakCue(lc)) || 0; }catch(e){ ms = 0; }
+      if(ms > 0){
+        cueUntil = Date.now() + ms + 60;
+        return true;
+      }
+    }
+    /* 옛 APK·웹 폴백 — TTS 로 짧게 (양쪽 귀 공통) */
+    try{
+      var h = hooks();
+      if(h && typeof h.speakText === 'function'){
+        cueUntil = Date.now() + 900;
+        h.speakText(speakCueText(lc), lc, function(){ lastActivityAt = nowMs(); }, { replay: true });
+        return true;
+      }
+    }catch(e2){}
     return false;
   }
-  function playBothCue(kind){
-    diagSt.cueCalls++;
-    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
-    if(A && typeof A.playTurnCue === 'function'){ try{ return !!A.playTurnCue(String(kind)); }catch(e){} }
-    return false;
-  }
+
+  /* ---------- v325 소리: 대기 안내 (양쪽 귀 공통 모노 · L/R 패닝 없음) ---------- */
   function guideTextFor(langCode){
     var c = String(langCode == null ? '' : langCode);
     var cLow = c.toLowerCase();
-    /* v321: 이어폰이 연결되지 않았으면 「재개 버튼을 누르면 대화가 시작돼요」 로 안내 */
+    /* v321: 이어폰이 연결되지 않았으면 「재개 버튼을 누르면 다시 시작해요」 로 안내 */
     var table = earbudConnected() ? V318_T.pauseGuide : V318_T.pauseGuideNoEar;
     if(table[cLow]) return table[cLow];
     var b = base(c);
     if(table[b]) return table[b];
     return table.en;
   }
-  function sideGuide(langCode, side){
-    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
-    if(!A || typeof A.speakStereo !== 'function') return false;
-    var h = hooks();
-    var tag = (h && typeof h.langSpeak === 'function') ? h.langSpeak(langCode) : (base(langCode) === 'ko' ? 'ko-KR' : 'en-US');
-    var lv = (side === 'L') ? 1.0 : 0;
-    var rv = (side === 'R') ? 1.0 : 0;
-    try{ A.speakStereo(guideTextFor(langCode), tag, lv, rv, function(){ lastActivityAt = nowMs(); }); return true; }catch(e){ return false; }
-  }
-  function commonGuide(){
+  /* 옛 APK·웹 폴백 — 미리 합성한 소리가 없을 때만 TTS 로 안내 */
+  function commonGuide(langCode){
     try{
       var h = hooks();
-      var lg = langNow();
+      var lg = langCode || langNow();
       if(h && typeof h.speakText === 'function'){
         h.speakText(guideTextFor(lg), lg, function(){ lastActivityAt = nowMs(); });
         return true;
@@ -332,67 +342,45 @@
     }catch(e){}
     return false;
   }
-
-  /* ---------- L/R 배지 (자동모드 + 이어폰 연결일 때만) ---------- */
-  var BADGE_RE = /^(L|R) · /;
-  function badgeEligible(){
-    var s = st();
-    return !!(s.dialogOn && earbudConnected());
+  /* v325 🎵 대기 진입 — 멜로디(9%) 먼저 → 차례 언어 안내(멜로디 3.5%) → 멜로디 루프 (Native.pauseBegin) */
+  function pauseAudioStart(langCode){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.pauseBegin === 'function'){
+      var ok = false;
+      try{ ok = !!A.pauseBegin(base(langCode) || langNow(), earbudConnected()); }catch(e){ ok = false; }
+      if(ok) return true;
+    }
+    return commonGuide(langCode);
   }
+  function pauseAudioStop(){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.pauseEnd === 'function'){ try{ A.pauseEnd(); }catch(e){} }
+    stopCueGate();
+  }
+  function stopAudioAll(){
+    pauseAudioStop();
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.stopVoiceClip === 'function'){ try{ A.stopVoiceClip(); }catch(e2){} }
+  }
+  function preloadAudio(){
+    if(preloadDone) return;
+    preloadDone = true;
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    if(A && typeof A.preloadVoiceClips === 'function'){ try{ A.preloadVoiceClips(); }catch(e){} }
+  }
+
+  /* ---------- v325 L/R 배지 없음 (모노) — 예전 배지 접두어가 남아 있으면 떼어 낸다 ---------- */
+  var BADGE_RE = /^(L|R) · /;
+  function badgeEligible(){ return false; }
   function paintBadges(force){
     try{
-      var on = badgeEligible();
       var srcL = el('srcLabel'), tgtL = el('tgtLabel'), inT = el('inTurnLang');
-      if(!on){
-        if(lastPaintedSig.indexOf('on') === 0 || force){
-          if(srcL && BADGE_RE.test(String(srcL.textContent || ''))) srcL.textContent = String(srcL.textContent).replace(BADGE_RE, '');
-          if(tgtL && BADGE_RE.test(String(tgtL.textContent || ''))) tgtL.textContent = String(tgtL.textContent).replace(BADGE_RE, '');
-          if(inT){ var s0 = String(inT.textContent || ''); if(/^🎤 (L|R) · /.test(s0)) inT.textContent = s0.replace(/^🎤 (L|R) · /, '🎤 '); }
-        }
-        lastPaintedSig = 'off';
-        return false;
-      }
-      var s = st();
-      var h = hooks();
-      var pair = s.pair || ['ko', 'en'];
-      var sl = s.sl || pair[0] || 'ko';
-      var tl = s.tl || pair[1] || 'en';
-      var nameSL = (h && typeof h.langLabel === 'function') ? h.langLabel(sl) : String(sl);
-      var nameTL = (h && typeof h.langLabel === 'function') ? h.langLabel(tl) : String(tl);
-      var wantS = sideOf(sl, pair) + ' · ' + nameSL;
-      var wantT = sideOf(tl, pair) + ' · ' + nameTL;
-      if(srcL && srcL.textContent !== wantS) srcL.textContent = wantS;
-      if(tgtL && tgtL.textContent !== wantT) tgtL.textContent = wantT;
-      if(inT){
-        var cur = String(inT.textContent || '');
-        cur = cur.replace(/^🎤 (L|R) · /, '🎤 ');
-        var ll = s.listenLang || sl;
-        var sd = sideOf(ll, pair);
-        var rest = cur.replace(/^🎤\s*/, '');
-        var wantIn = '🎤 ' + sd + ' · ' + rest;
-        if(inT.textContent !== wantIn) inT.textContent = wantIn;
-      }
-      lastPaintedSig = 'on|' + wantS + '|' + wantT;
-      return true;
+      if(srcL && BADGE_RE.test(String(srcL.textContent || ''))) srcL.textContent = String(srcL.textContent).replace(BADGE_RE, '');
+      if(tgtL && BADGE_RE.test(String(tgtL.textContent || ''))) tgtL.textContent = String(tgtL.textContent).replace(BADGE_RE, '');
+      if(inT){ var s0 = String(inT.textContent || ''); if(/^🎤 (L|R) · /.test(s0)) inT.textContent = s0.replace(/^🎤 (L|R) · /, '🎤 '); }
+      lastPaintedSig = 'off';
+      return false;
     }catch(e){ return false; }
-  }
-
-  /* ---------- 자동모드 번역 읽기 L/R 패닝 훅 (index.html speakText 안에서 호출) ---------- */
-  function jb318SpeakPan(text, code, done, duck){
-    var s = st();
-    if(!s.dialogOn) return false;
-    if(!earbudConnected() || !stereoRoute()) return false;
-    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
-    if(!A || typeof A.speakStereo !== 'function') return false;
-    var h = hooks();
-    var pair = s.pair || ['ko', 'en'];
-    var ll = s.listenLang || pair[0];
-    var speaker = (base(ll) === base(pair[0])) ? 'me' : 'other';
-    /* me(내가 말함) → 상대(R)가 번역을 듣는다 · other(상대가 말함) → 내(L)가 번역을 듣는다 */
-    var left = (speaker === 'me') ? 0.3 : 1.0;
-    var right = (speaker === 'me') ? 1.0 : 0;
-    var tag = (h && typeof h.langSpeak === 'function') ? h.langSpeak(code) : 'ko-KR';
-    try{ A.speakStereo(String(text == null ? '' : text), tag, left, right, done); return true; }catch(e){ return false; }
   }
 
   /* ---------- 10초 무음 자동 대기 ---------- */
@@ -422,22 +410,11 @@
     if(diagSt.pauseAt > 0){ diagSt.pauseJs = Math.max(0, nowMs() - diagSt.pauseAt); diagSt.pauseAt = 0; }
     paintButtons(s);
     paintDiag();
-    /* 모드별 대기 안내 */
+    /* v325 🎵 대기 중 음악 + 대기 안내 — 양쪽 귀 공통(모노) · 차례(다음에 말할 사람) 언어로 안내 */
     if(s.earOn){
-      /* 핸즈프리 — 차례 구분 없음: 양쪽 귀 공용 신호음 1회 + 공용 안내 */
-      playBothCue('my');
-      commonGuide();
+      pauseAudioStart(langNow());
     } else if(s.dialogOn){
-      if(earbudConnected() && stereoRoute()){
-        /* 자동모드 + 이어폰: 차례 쪽 귀에만 띵 + 그 사람 언어로 안내 */
-        var side = sideOf(s.listenLang, s.pair);
-        var kind = cueKindOf(s.listenLang, s.pair);
-        playSideCue(kind, side);
-        sideGuide(s.listenLang, side);
-      } else {
-        /* 자동모드 + 폰 스피커: 패닝 없이 공용 안내 */
-        commonGuide();
-      }
+      pauseAudioStart(s.listenLang || langNow());
     }
     toast(t('pausedToast'));
     try{ if(typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('jb318:pause', { detail:{ manual:!!manual, reason:String(reason || '') } })); }catch(eEv){}
@@ -450,6 +427,8 @@
     paused = false;
     if(!(s.dialogOn || s.earOn)){ paintButtons(s); return false; }
     lastActivityAt = nowMs();
+    pauseAudioStop();   /* v325 🎵 재개하면 멜로디·안내 즉시 멈춤 */
+    if(s.dialogOn) speakCue(s.listenLang);   /* v325 🎤 재개 — 차례 유지 + Speak 큐 (양쪽 귀 공통) */
     try{
       var h = hooks();
       if(h){
@@ -511,11 +490,8 @@
     lastActivityAt = nowMs();
     /* v320: 지난 턴 라벨 구분 — 이어폰 여부와 상관없이 자동모드 차례 전환에서 항상 */
     try{ markPrevTurn(el('detectTag'), nextLang, s.pair); }catch(ePT){}
-    if(!earbudConnected() || !stereoRoute()) return false;
-    var side = sideOf(nextLang, s.pair);
-    var kind = cueKindOf(nextLang, s.pair);
-    playSideCue(kind, side);
-    paintBadges(true);
+    /* v325 🎤 차례가 바뀌면 그 차례 언어로 Speak 큐 — 양쪽 귀 공통(모노) · 차례 쪽 귀 띵 없음 */
+    speakCue(nextLang);
     return true;
   }
 
@@ -637,8 +613,8 @@
         }
       }catch(eMk){}
       var dialogBtn = el('dialogBtn');
-      /* v321: 별도 🎧 이어폰 (L/R 스테레오) 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 버튼 1개만 둔다.
-         이어폰이 연결되면 jb318OnFlip / jb318SpeakPan / onDialogStarted 가 stereoOn 과 무관하게 자동으로 L/R 스테레오로 동작한다. */
+      /* v321: 별도 이어폰 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 버튼 1개만 둔다.
+         v325: 모노 — 차례가 바뀌면 jb318OnFlip 이 Speak 큐(차례/Turn)를 양쪽 귀에 재생한다. */
       var ds = el('dialogSwitch');
       if(ds && ds.parentNode && !el('v316PauseBtn')){
         var pb = document.createElement('button');
@@ -778,12 +754,17 @@
     /* v323: 잔존 이어폰 플래그 — earphoneMode(em) · earphoneBtMicTest(bm) 도 함께 (실기기 한눈 검증: em0 bm0 noSco1) */
     var em = (nd.earM != null) ? (nd.earM ? 1 : 0) : '-';
     var bm = (nd.btMic != null) ? (nd.btMic ? 1 : 0) : '-';
-    return 'v323 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var sp = diagSt.sp || {};
+    var pg = diagSt.pg || {};
+    var spTxt = 'sp=' + (sp.lang ? (sp.lang + ' d' + (sp.dur || 0) + ' l' + (sp.lat != null ? sp.lat : -1) + 'ms') : '-');
+    var pgTxt = 'pg=' + (pg.lang ? (pg.lang + (pg.ear ? '+ear' : '') + ' lead' + (pg.leadMs != null ? pg.leadMs : -1) + ' d' + (pg.dur || 0)) : '-');
+    return 'v325 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
       + ' | ' + stTxt
-      + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-');
+      + ' | pause=' + (pauseMs >= 0 ? (Math.round(pauseMs) + 'ms') : '-')
+      + ' | ' + spTxt + ' | ' + pgTxt;
   }
   function diagCopyText(){
     var txt = '';
@@ -914,20 +895,16 @@
   function onDialogStarted(s){
     lastActivityAt = nowMs();
     freeEndShown = false;
-    if(earbudConnected() && stereoRoute()){
-      stereoOn = true;
-      playSideCue(cueKindOf(s.listenLang, s.pair), sideOf(s.listenLang, s.pair));
-    } else {
-      stereoOn = false;
-    }
+    stereoOn = false;
+    preloadAudio();   /* v325 🎵 안내·Speak 큐 소리와 대기 멜로디를 미리 읽어 둔다 */
   }
   function onDialogStopped(){
     paused = false;
     stereoOn = false;
-    lsSet(LS_STEREO, '0');
+    stopAudioAll();   /* v325: 자동 모드를 끄면 대기 음악·Speak 큐를 즉시 멈춘다 */
   }
   function onEarStarted(){ lastActivityAt = nowMs(); }
-  function onEarStopped(){ paused = false; }
+  function onEarStopped(){ paused = false; stopAudioAll(); }
 
   function tick(){
     try{
@@ -956,6 +933,7 @@
         }
       } else if(paused){
         paused = false;
+        stopAudioAll();
       }
       syncMediaSession(s);
       queryRoute();
@@ -991,6 +969,9 @@
         });
         window.__jbOn('cueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.cue = d; }catch(eCD){} } });
         window.__jbOn('stereoDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.stereo = d; }catch(eSD){} } });
+        /* v325 🎤 Speak 큐·대기 안내 지연 실측 — Native.playSpeakCue/pauseBegin 이 보내는 값 */
+        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1 }; }catch(eSD325){} } });
+        window.__jbOn('pauseGuideDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.pg = { lang:String(d.lang || ''), ear:d.ear ? 1 : 0, leadMs:Number(d.leadMs) || -1, dur:Number(d.durMs) || 0 }; }catch(ePD325){} } });
         window.__jbOn('audioRoute', function(d){
           if(d && d.route){
             setRoute(d.route, d);
@@ -998,7 +979,6 @@
             paintButtons(st());
             var s = st();
             syncMediaSession(s);
-            if(s.dialogOn && earbudConnected() && stereoRoute() && !paused){ /* 이어폰 연결 즉시 차례 쪽 띵 */ playSideCue(cueKindOf(s.listenLang, s.pair), sideOf(s.listenLang, s.pair)); }
           }
         });
         window.__jbOn('btState', function(){ queryRoute(); paintBadges(true); paintButtons(st()); });
@@ -1010,7 +990,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 324,
+    version: 325,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1031,13 +1011,17 @@
     setRoute: function(route, opts){ routeOverride = true; return setRoute(route, opts); },
     clearRouteOverride: function(){ routeOverride = false; },
     queryRoute: queryRoute,
-    sideOf: sideOf,
-    cueKindOf: cueKindOf,
     earbudConnected: earbudConnected,
     badgeEligible: badgeEligible,
+    speakCue: speakCue,
+    speakCueText: speakCueText,
+    cueRemain: cueRemain,
+    pauseAudioStart: pauseAudioStart,
+    stopAudio: stopAudioAll,
+    SPEAK: V325_SPEAK,
     setNow: function(v){ testNow = Number(v) || 0; },
     tick: tick,
-    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; },
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; },
     enterPause: enterPause,
     resume: resume,
     onStereoClick: onStereoClick,
@@ -1049,7 +1033,6 @@
     diagCopy: diagCopyText,
     paintDiag: paintDiag,
     onFlip: jb318OnFlip,
-    speakPan: jb318SpeakPan,
     tierCheck: jb318TierCheck,
     flightAllowed: jb318FlightAllowed,
     earKey: jb316EarKey,
@@ -1062,7 +1045,7 @@
       window.jbGetTier = jbGetTier;
       window.jb318Paused = jb318Paused;
       window.jb318OnFlip = jb318OnFlip;
-      window.jb318SpeakPan = jb318SpeakPan;
+      window.jb325CueRemain = cueRemain;
       window.jb318TierCheck = jb318TierCheck;
       window.jb318FlightAllowed = jb318FlightAllowed;
       window.jb316EarKey = jb316EarKey;

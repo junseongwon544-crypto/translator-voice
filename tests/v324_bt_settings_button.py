@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v324 검사 — June bee v324 (1.0.124 / versionCode 324) 📶 블루투스 설정 버튼(#btSetBtn)
+"""v324 검사 — June bee v324 (1.0.125 / versionCode 325) 📶 블루투스 설정 버튼(#btSetBtn)
 
-  ① 버전 324 / 1.0.124 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 324 / 1.0.125 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — #btSetBtn 마크업 (헤더 .brandline · ⚙️ #v273SetWrap 바로 뒤 · #topNoticeBtn 앞 · ᛒ)
      · CSS (.brandline > #btSetBtn · .on · 400/360px 축소) · Native 브리지(openBluetoothSettings · setBluetoothPreferred) 그대로 재사용
   ③ 클릭 배선 — bt_pref_v1='1' · AND.setBluetoothPreferred(true) · AND.openBluetoothSettings() · 토스트 · 웹은 안내 토스트
@@ -64,23 +64,22 @@ def cut(a, b, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 324 / 1.0.124 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 324 / 1.0.125 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 324 · 폴백 1.0.124 · 1.0.123 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.125 · 1.0.123 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.123' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.123 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.123' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 324',
-      'version: 324,' in V318 and 'version: 323,' not in V318)
-check('v324 공지 카드 7개 국어 noticeBody 맨 위 · v323 아래',
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.123 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.123' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 325',
+      'version: 325,' in V318 and 'version: 324,' not in V318)
+check('v324 공지 카드 7개 국어 noticeBody · v323 아래 (v325 가 맨 위)',
       NOTICES.count('✨ June bee v324 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v324 업데이트') < NOTICES.find('✨ June bee v323 업데이트'))
+      and NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트') < NOTICES.find('✨ June bee v323 업데이트'))
 cards = re.findall(r'✨ June bee v324 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v324 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -329,8 +328,8 @@ check('MainActivity.kt — autoStereoNoSco · setAutoStereoMode · getAudioDiag(
       and 'o.put("noSco", autoStereoNoSco)' in KT and 'o.put("v", 323)' in KT)
 check('DeepgramSpeech.kt — SILENCE_PAUSE_MS 10_000L · silencePaused 그대로 (변경 없음)',
       'SILENCE_PAUSE_MS = 10_000L' in DG and 'var silencePaused = false' in DG)
-check('v318-stereo-tier.js — 진단 문구 v323 prefix 그대로 · autoStereoNoSco(syncAutoStereo) 그대로',
-      "'v323 route=' + route" in V318 and 'function syncAutoStereo(' in V318 and 'var lastAutoStereo = false;' in V318)
+check('v318-stereo-tier.js — 진단 문구 v325 prefix · autoStereoNoSco(syncAutoStereo) 그대로',
+      "'v325 route=' + route" in V318 and 'function syncAutoStereo(' in V318 and 'var lastAutoStereo = false;' in V318)
 
 print('\n======================================================================')
 if fails:

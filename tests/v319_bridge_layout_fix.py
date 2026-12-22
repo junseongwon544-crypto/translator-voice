@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v319 검사 — June bee v319 (1.0.124 / versionCode 324) P0 브리지 · P1 레이아웃 핫픽스
+"""v319 검사 — June bee v319 (1.0.125 / versionCode 325) P0 브리지 · P1 레이아웃 핫픽스
 
-  ① 버전 319 / 1.0.124 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.125 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html Native 래퍼 3개 배선 (정적) — playTurnCueSide · getAudioRoute · setAutoMediaSession
   ③ quickjs 실제 Native 래퍼 표면 (index.html 의 Native IIFE 를 그대로 실행)
        · 새 AndroidBridge 메서드가 있으면 그대로 호출 (playTurnCueSide · getAudioRoute · setAutoMediaSession)
@@ -62,21 +62,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.124 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.125 · v319 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.124 · 1.0.118 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.125 · 1.0.118 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.118' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.118 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.118' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 324,' in V318 and 'version: 318,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.118 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.118' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 320', 'version: 325,' in V318 and 'version: 318,' not in V318)
 check('v320·v319 공지 카드 7개 국어 noticeBody 맨 위 · v318 아래',
       NOTICES.count('✨ June bee v319 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v319 업데이트'))
 cards = re.findall(r'✨ June bee v319 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v319 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -109,10 +109,12 @@ check('esprima — v318 module · notices · v160 문법 통과', not bad_m, str
 # ======================================================================
 print('\n[② index.html Native 래퍼 3개 배선 (정적)]')
 # ======================================================================
-check('Native.playTurnCueSide = function(kind, side) — B.playTurnCueSide 호출 · 없으면 B.playTurnCue 폴백',
-      'Native.playTurnCueSide = function(kind, side){' in NATIVE
-      and "typeof B.playTurnCueSide === 'function') return !!B.playTurnCueSide(k, sd);" in NATIVE
-      and "typeof B.playTurnCue === 'function') return !!B.playTurnCue(k);" in NATIVE)
+check('v325 모노 — Native.playTurnCueSide 제거 · pauseBegin/pauseEnd/playSpeakCue/stopVoiceClip/preloadVoiceClips 래퍼',
+      'Native.playTurnCueSide' not in NATIVE
+      and 'Native.pauseBegin = function(lang, withEar){' in NATIVE and '!!B.pauseBegin(' in NATIVE
+      and 'Native.pauseEnd = function(){' in NATIVE and 'Native.playSpeakCue = function(lang){' in NATIVE
+      and 'Number(B.playSpeakCue(' in NATIVE and 'Native.stopVoiceClip = function(){' in NATIVE
+      and 'Native.preloadVoiceClips = function(){' in NATIVE)
 check('Native.getAudioRoute = function() — B.getAudioRoute() String 반환 · 없으면 ""',
       'Native.getAudioRoute = function(){' in NATIVE
       and "typeof B.getAudioRoute === 'function') return String(B.getAudioRoute() || '');" in NATIVE
@@ -120,12 +122,13 @@ check('Native.getAudioRoute = function() — B.getAudioRoute() String 반환 · 
 check('Native.setAutoMediaSession = function(on) — 가드 + !!B.setAutoMediaSession(!!on) · 없으면 false',
       'Native.setAutoMediaSession = function(on){' in NATIVE
       and "typeof B.setAutoMediaSession === 'function') return !!B.setAutoMediaSession(!!on);" in NATIVE)
-check('배선 위치 — Native.playTurnCue 바로 뒤 · 사진 글자 인식 앞 · window.AndroidNative = Native 유지',
-      NATIVE.find('Native.playTurnCue = function(kind)') < NATIVE.find('Native.playTurnCueSide = function(kind, side)')
+check('배선 위치 — Native.playTurnCue 뒤 · pauseBegin/playSpeakCue 래퍼 · 사진 글자 인식 앞 · window.AndroidNative = Native 유지',
+      NATIVE.find('Native.playTurnCue = function(kind)') < NATIVE.find('Native.pauseBegin = function(lang, withEar){')
+      < NATIVE.find('Native.playSpeakCue = function(lang){')
       < NATIVE.find('/* ---------- 사진 글자 인식 (ML Kit) ---------- */')
       and 'window.AndroidNative = Native;' in NATIVE)
-check('modules/v318-stereo-tier.js 가 부르는 이름과 일치 — AndroidNative.playTurnCueSide · getAudioRoute · setAutoMediaSession',
-      all(k in V318 for k in ['A.playTurnCueSide(String(kind), String(side))', 'A.getAudioRoute()', 'A.setAutoMediaSession(want)']))
+check('modules/v318-stereo-tier.js 가 부르는 이름과 일치 — AndroidNative.pauseBegin · playSpeakCue · getAudioRoute · setAutoMediaSession',
+      all(k in V318 for k in ['A.pauseBegin(', 'A.playSpeakCue(lc)', 'A.getAudioRoute()', 'A.setAutoMediaSession(want)']))
 check('Kotlin JsBridge 3개 @JavascriptInterface — playTurnCueSide · getAudioRoute · setAutoMediaSession',
       'fun playTurnCueSide(kind: String, side: String): Boolean' in open(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt'), encoding='utf-8').read()
       and 'fun getAudioRoute(): String' in open(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt'), encoding='utf-8').read()
@@ -175,7 +178,11 @@ window.AndroidBridge = {
 '''
     if with_new_bridge:
         bjs += r'''
-window.AndroidBridge.playTurnCueSide = function(k, s){ __bcalls.push(['playTurnCueSide', String(k), String(s)]); return true; };
+window.AndroidBridge.pauseBegin = function(l, e){ __bcalls.push(['pauseBegin', String(l), !!e]); return true; };
+window.AndroidBridge.pauseEnd = function(){ __bcalls.push(['pauseEnd']); return true; };
+window.AndroidBridge.playSpeakCue = function(l){ __bcalls.push(['playSpeakCue', String(l)]); return 440; };
+window.AndroidBridge.stopVoiceClip = function(){ __bcalls.push(['stopVoiceClip']); return true; };
+window.AndroidBridge.preloadVoiceClips = function(){ __bcalls.push(['preloadVoiceClips']); return true; };
 window.AndroidBridge.getAudioRoute = function(){ return JSON.stringify({route:'WIRED', a2dp:false, wired:true, ble:false, sco:false, bt:false}); };
 window.AndroidBridge.setAutoMediaSession = function(on){ __bcalls.push(['setAutoMediaSession', !!on]); return true; };
 '''
@@ -186,36 +193,41 @@ window.AndroidBridge.setAutoMediaSession = function(on){ __bcalls.push(['setAuto
 
 ctx = run_real_native(True)
 r = json.loads(ctx.eval("""JSON.stringify({
+  cue325: typeof window.AndroidNative.playSpeakCue,
+  pause: typeof window.AndroidNative.pauseBegin,
   side: typeof window.AndroidNative.playTurnCueSide,
   route: typeof window.AndroidNative.getAudioRoute,
   media: typeof window.AndroidNative.setAutoMediaSession,
   cue: typeof window.AndroidNative.playTurnCue,
   ok: window.AndroidNative.ok
 })"""))
-check('실제 Native 표면 — playTurnCueSide · getAudioRoute · setAutoMediaSession 모두 function (ok=true)',
-      r['side'] == 'function' and r['route'] == 'function' and r['media'] == 'function' and r['cue'] == 'function' and r['ok'] is True, str(r))
+check('실제 Native 표면 — playSpeakCue · pauseBegin · getAudioRoute · setAutoMediaSession 모두 function (playTurnCueSide 없음 · ok=true)',
+      r['cue325'] == 'function' and r['pause'] == 'function' and r['route'] == 'function' and r['media'] == 'function'
+      and r['cue'] == 'function' and r['side'] == 'undefined' and r['ok'] is True, str(r))
 r = json.loads(ctx.eval("""(() => {
   __bcalls.length = 0;
-  var a = window.AndroidNative.playTurnCueSide('other', 'R');
+  var a = window.AndroidNative.playSpeakCue('ko');
+  var p = window.AndroidNative.pauseBegin('ko', true);
   var b = window.AndroidNative.getAudioRoute();
   var c = window.AndroidNative.setAutoMediaSession(1);
   var d = window.AndroidNative.setAutoMediaSession(0);
-  return JSON.stringify({a:a, b:b, c:c, d:d, calls:__bcalls.slice()});
+  return JSON.stringify({a:a, p:p, b:b, c:c, d:d, calls:__bcalls.slice()});
 })()"""))
-check('실제 Native 호출 → AndroidBridge 로 전달 (playTurnCueSide other/R · getAudioRoute WIRED JSON · setAutoMediaSession true/false)',
-      r['a'] is True and '"route":"WIRED"' in r['b'] and r['c'] is True and r['d'] is True
-      and r['calls'] == [['playTurnCueSide', 'other', 'R'], ['setAutoMediaSession', True], ['setAutoMediaSession', False]], str(r))
+check('실제 Native 호출 → AndroidBridge 로 전달 (playSpeakCue ko → 440 · pauseBegin ko,true · getAudioRoute WIRED JSON · setAutoMediaSession true/false)',
+      r['a'] == 440 and r['p'] is True and '"route":"WIRED"' in r['b'] and r['c'] is True and r['d'] is True
+      and r['calls'] == [['playSpeakCue', 'ko'], ['pauseBegin', 'ko', True], ['setAutoMediaSession', True], ['setAutoMediaSession', False]], str(r))
 
 ctx_old = run_real_native(False)
 r = json.loads(ctx_old.eval("""(() => {
   __bcalls.length = 0;
-  var a = window.AndroidNative.playTurnCueSide('my', 'L');
+  var a = window.AndroidNative.playSpeakCue('ko');
+  var p = window.AndroidNative.pauseBegin('ko', true);
   var b = window.AndroidNative.getAudioRoute();
   var c = window.AndroidNative.setAutoMediaSession(true);
-  return JSON.stringify({a:a, b:b, c:c, calls:__bcalls.slice()});
+  return JSON.stringify({a:a, p:p, b:b, c:c, calls:__bcalls.slice()});
 })()"""))
-check('옛 APK 폴백 — playTurnCueSide → B.playTurnCue(kind) · getAudioRoute "" · setAutoMediaSession false',
-      r['a'] is True and r['b'] == '' and r['c'] is False and r['calls'] == [['playTurnCue', 'my']], str(r))
+check('옛 APK 폴백 — playSpeakCue 0(TTS 폴백) · pauseBegin false · getAudioRoute "" · setAutoMediaSession false',
+      r['a'] == 0 and r['p'] is False and r['b'] == '' and r['c'] is False and r['calls'] == [], str(r))
 
 # ======================================================================
 print('\n[④ quickjs 실제 Native 표면 위에서 v318 모듈 실동작 — 부팅 WIRED 인식 · 띵/MediaSession 전달]')
@@ -268,7 +280,7 @@ r = json.loads(ctx2.eval("""JSON.stringify({
   hasPause: !!document.getElementById('v316PauseBtn')
 })"""))
 check('부팅 직후 실제 Native.getAudioRoute() → WIRED 인식 · earbudConnected() true · version 321',
-      r['version'] == 324 and r['route']['route'] == 'WIRED' and r['earbud'] is True, str(r))
+      r['version'] == 325 and r['route']['route'] == 'WIRED' and r['earbud'] is True, str(r))
 check('v321 부트 버튼 주입 — 별도 #v318StereoBtn 없음 · #v316PauseBtn 만 · .dlgrow 에 v318dlgrow/v318active 클래스 없음',
       r['hasStereo'] is False and r['hasPause'] is True and r['rowCls'] is False and r['active0'] is False, str(r))
 r = json.loads(ctx2.eval("""(() => {
@@ -283,9 +295,10 @@ r = json.loads(ctx2.eval("""(() => {
     pauseHidden: document.getElementById('v316PauseBtn').hidden
   });
 })()"""))
-check('자동모드 시작 — 차례 쪽 귀 띵이 실제 Native → B.playTurnCueSide("my","L") · MediaSession B.setAutoMediaSession(true) · ⏸ 대기 표시',
-      ['playTurnCueSide', 'my', 'L'] in r['calls'] and ['setAutoMediaSession', True] in r['calls']
-      and r['active'] is False and r['stereoOn'] is True and r['pauseHidden'] is False, str(r))
+check('자동모드 시작 (v325 모노) — L/R 띵 없음 · preloadVoiceClips · MediaSession B.setAutoMediaSession(true) · ⏸ 대기 표시',
+      ['setAutoMediaSession', True] in r['calls'] and ['preloadVoiceClips'] in r['calls']
+      and not [c for c in r['calls'] if c[0] == 'playTurnCueSide'] and r['active'] is False
+      and r['stereoOn'] is False and r['pauseHidden'] is False, str(r))
 r = json.loads(ctx2.eval("""(() => {
   __st.dialogOn = false;
   window.v318.tick();

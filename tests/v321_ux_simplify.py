@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v321 검사 — June bee v321 (1.0.124 / versionCode 324) 버튼 단순화 UX + 대기 안내 분기
+"""v321 검사 — June bee v321 (1.0.125 / versionCode 325) 버튼 단순화 UX + 대기 안내 분기
 
-  ① 버전 321 / 1.0.124 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 321 / 1.0.125 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② 별도 🎧 이어폰 (L/R 스테레오) 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 1개만
        · v318dlgrow / v318active 2줄 강제 래핑 CSS·클래스 제거 → .dlgrow 한 줄 정렬
        · 이어폰 연결 시 자동 L/R 스테레오(badges · 차례 쪽 띵 · speakStereo) 유지
@@ -84,21 +84,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 321 / 1.0.124 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 321 / 1.0.125 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.124 · 1.0.120 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.125 · 1.0.120 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.120' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.120 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.120' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 324,' in V318 and 'version: 320,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.120 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.120' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 325,' in V318 and 'version: 320,' not in V318)
 check('v321 공지 카드 7개 국어 noticeBody 맨 위 · v320 아래',
       NOTICES.count('✨ June bee v321 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트'))
 cards = re.findall(r'✨ June bee v321 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v321 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -145,13 +145,12 @@ check('CSS .dlgrow 한 줄 정렬 — 기본 .dlgrow flex-wrap 없음 · #v316Pa
       and '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;' in V318
       and '.dlgrow #dialogBtn.on{padding:10px 6px;font-size:12px;line-height:1.25}' in V318
       and '.dlgswitch{flex:0 0 54px;' in html)
-check('자동 L/R 스테레오 유지 — onDialogStarted/jb318OnFlip/jb318SpeakPan 이 earbudConnected()+stereoRoute() 로 동작(버튼·stereoOn 무관)',
-      "if(earbudConnected() && stereoRoute()){\n      stereoOn = true;" in V318
-      and 'if(!earbudConnected() || !stereoRoute()) return false;' in V318
-      and "if(!earbudConnected() || !stereoRoute()) return false;\n    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;" in V318)
-check('stereoRoute/earbudConnected v320 핫픽스 앵커 유지 (SCO + 실제 a2dp/wired/ble 플래그)',
-      "return !!(routeInfo.a2dp || routeInfo.wired || routeInfo.ble) || r === 'A2DP' || r === 'WIRED' || r === 'BLE';" in V318
-      and "return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || r === 'SCO' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);" in V318)
+check('v325 모노 — L/R 패닝 없음 · 서버/귀 분리 분기 제거 (onDialogStarted · jb318OnFlip)',
+      'stereoRoute()' not in V318 and 'jb318SpeakPan' not in V318
+      and "speakCue(nextLang);" in V318 and 'preloadAudio();' in V318)
+check('earbudConnected v320 핫픽스 앵커 유지 (route SCO 포함 · 실제 a2dp/wired/ble 플래그) — stereoRoute 는 v325 제거',
+      "return !!(r === 'A2DP' || r === 'WIRED' || r === 'BLE' || r === 'SCO' || routeInfo.a2dp || routeInfo.wired || routeInfo.ble);" in V318
+      and 'function stereoRoute(' not in V318)
 
 # ======================================================================
 print('\n[③ 핸즈프리 📱 일반 칩 제거 → 이어폰 연결 때만 「👖 주머니 모드」 ON/OFF 토글 1개]')
@@ -203,17 +202,17 @@ check('pocketBtn/pocketAria — 7개 국어 모두 채움 · ko 「👖 주머�
 # ======================================================================
 print('\n[④ 10초 무음 자동 대기 안내 — 이어폰 미연결이면 「재개 버튼」 분기 (7개 국어)]')
 # ======================================================================
-check('V318_T.pauseGuideNoEar — 7개 국어 · ko 「대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.」',
-      all(("pauseGuideNoEar:{" in V318, "ko:'대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.'" in V318)))
+check('V318_T.pauseGuideNoEar — 7개 국어 · ko 「대기 중이에요. 재개 버튼을 누르면 다시 시작해요.」(v325)',
+      all(("pauseGuideNoEar:{" in V318, "ko:'대기 중이에요. 재개 버튼을 누르면 다시 시작해요.'" in V318)))
 pg = _langs((re.search(r"pauseGuide:\{([^}]*)\}", V318) or [None, ''])[1])
 pgn = _langs((re.search(r"pauseGuideNoEar:\{([^}]*)\}", V318) or [None, ''])[1])
-check('pauseGuide(연결) 7개 국어 유지 — ko 「잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.」 · 재개버튼 문구 0',
+check('pauseGuide(연결) 7개 국어 — v325 ko 「대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.」 · 재개버튼 문구 0',
       all(l in pg and pg[l].strip() for l in LANGS)
-      and pg.get('ko') == '잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.'
+      and pg.get('ko') == '대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.'
       and not [l for l in LANGS if '재개' in pg.get(l, '')])
-check('pauseGuideNoEar(미연결) 7개 국어 모두 채움 · 연결판과 전부 다름 · 비한국어 한글 0건 · ko 에 「재개 버튼」·「대화가 시작」',
+check('pauseGuideNoEar(미연결) 7개 국어 모두 채움 · 연결판과 전부 다름 · 비한국어 한글 0건 · ko 에 「재개 버튼」',
       all(l in pgn and pgn[l].strip() and pgn[l] != pg.get(l) for l in LANGS)
-      and all(k in pgn.get('ko', '') for k in ['재개 버튼', '대화가 시작'])
+      and all(k in pgn.get('ko', '') for k in ['재개 버튼', '다시 시작'])
       and not [l for l in LANGS if l != 'ko' and HANGUL.search(pgn.get(l, ''))])
 check('guideTextFor — earbudConnected() 로 pauseGuide / pauseGuideNoEar 분기',
       "var table = earbudConnected() ? V318_T.pauseGuide : V318_T.pauseGuideNoEar;" in V318
@@ -334,7 +333,11 @@ def make_ctx(route_json):
 window.AndroidBridge = {
   ping: function(){ return 'ok'; }, ttsAvailable: function(){ return true; }, speechAvailable: function(){ return true; }, translateAvailable: function(){ return true; },
   playTurnCue: function(k){ __bcalls.push(['playTurnCue', String(k)]); return true; },
-  playTurnCueSide: function(k, s){ __bcalls.push(['playTurnCueSide', String(k), String(s)]); return true; },
+  pauseBegin: function(l, e){ __bcalls.push(['pauseBegin', String(l), !!e]); return true; },
+  pauseEnd: function(){ __bcalls.push(['pauseEnd']); return true; },
+  playSpeakCue: function(l){ __bcalls.push(['playSpeakCue', String(l)]); return 440; },
+  stopVoiceClip: function(){ return true; },
+  preloadVoiceClips: function(){ __bcalls.push(['preloadVoiceClips']); return true; },
   speakStereo: function(t, lg, l, r, done){ __bcalls.push(['speakStereo', String(t), String(lg), Number(l), Number(r)]); return 'sid' + __bcalls.length; },
   getAudioRoute: function(){ return JSON.stringify(window.__route); },
   setAutoMediaSession: function(on){ __bcalls.push(['setAutoMediaSession', !!on]); return true; },
@@ -378,18 +381,18 @@ r = json.loads(ctx.eval("""(() => {
   });
 })()"""))
 check('quickjs: 부팅 SPEAKER — version 321 · #v318StereoBtn DOM 에 없음 · #v316PauseBtn 만 주입',
-      r['version'] == 324 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
+      r['version'] == 325 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
 check('quickjs: 이어폰 미연결 — 주머니 토글 숨김(v321hide·display:none) + 행 v321noPocket (핸즈프리 버튼 둥근 테두리)',
       r['rowHasNoPocket'] is True and r['rowHasPocket'] is False and r['btnHasHide'] is True and r['btnDisp'] == 'none', str({k: r[k] for k in ['rowHasNoPocket', 'btnHasHide', 'btnDisp']}))
-check('quickjs: 이어폰 미연결 자동모드 — L/R 배지 없음(평범한 라벨) · speakStereo 0회 · 차례 쪽 띵 0회',
+check('quickjs: 이어폰 미연결 자동모드 — L/R 배지 없음 · 패닝·띵 0회 · setAutoMediaSession/preload',
       r['afterStart']['src'] == '한국어' and r['afterStart']['tgt'] == '영어' and r['afterStart']['stereoOn'] is False
       and not [c for c in r['afterStart']['calls'] if c[0] in ('speakStereo', 'playTurnCueSide', 'playTurnCue')], str(r['afterStart']))
-check('quickjs: 이어폰 미연결 10초 무음 → 안내가 「대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.」(ko) · speakStereo 0회',
-      r['paused'] is True and r['gKo'] == '대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.'
-      and r['pauseSpeech'] and r['pauseSpeech'][-1][0] == '대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.'
-      and not [c for c in r['pauseCue'] if c[0] == 'speakStereo'], str(r['pauseSpeech'])[:160])
-check('quickjs: 이어폰 미연결 guideText(en) = "Waiting. Tap the Resume button to start the conversation again."',
-      r['gEn'] == 'Waiting. Tap the Resume button to start the conversation again.', str(r['gEn']))
+check('quickjs: 이어폰 미연결 10초 무음 → pauseBegin(ko, 미연결 안내) · 안내 문구 「대기 중이에요. 재개 버튼을 누르면 다시 시작해요.」 · speakStereo 0회',
+      r['paused'] is True and r['gKo'] == '대기 중이에요. 재개 버튼을 누르면 다시 시작해요.'
+      and ['pauseBegin', 'ko', False] in r['pauseCue']
+      and not [c for c in r['pauseCue'] if c[0] == 'speakStereo'], str(r['pauseCue'])[:200])
+check('quickjs: 이어폰 미연결 guideText(en) = "On standby. Tap the Resume button to start again."',
+      r['gEn'] == 'On standby. Tap the Resume button to start again.', str(r['gEn']))
 
 # --- 2) SPEAKER 상태에서 핸즈프리(earOn) 10초 무음도 같은 재개 버튼 안내 ---
 r = json.loads(ctx.eval("""(() => {
@@ -398,9 +401,8 @@ r = json.loads(ctx.eval("""(() => {
   window.v318.setNow(210001); window.v318.tick();
   return JSON.stringify({ paused: window.v318.isPaused(), sp: window.__speakText.slice(), cue: __bcalls.slice() });
 })()"""))
-check('quickjs: 이어폰 미연결 핸즈프리 10초 무음 → 공용 안내도 「재개 버튼…」 문구 · 양쪽 공용 띵 1회',
-      r['paused'] is True and r['sp'] and r['sp'][-1][0] == '대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.'
-      and ['playTurnCue', 'my'] in r['cue'], str(r['sp'])[:160])
+check('quickjs: 이어폰 미연결 핸즈프리 10초 무음 → pauseBegin(ko) 대기 음악·안내 1회 · 띵 없음',
+      r['paused'] is True and ['pauseBegin', 'ko', False] in r['cue'] and not r['sp'], str(r['cue'])[:160])
 
 # --- 3) A2DP(이어폰 연결) 부팅: 주머니 토글 표시 · 라벨 「👖 주머니 모드」 · 자동 L/R 스테레오(버튼 없이) ---
 ctx2 = make_ctx("{route:'A2DP',a2dp:true,wired:false,ble:false,sco:false,bt:true}")
@@ -422,7 +424,7 @@ r = json.loads(ctx2.eval("""(() => {
   window.jb318OnFlip('en');
   var flip = __bcalls.slice();
   __bcalls.length = 0;
-  var pan = window.jb318SpeakPan('안녕하세요', 'ko', function(){}, false);
+  var pan = window.v318.speakCue('ko');
   var panCalls = __bcalls.slice();
   var gKo = window.v318.guideText('ko');
   __bcalls.length = 0; window.__speakText.length = 0;
@@ -437,15 +439,16 @@ check('quickjs: 이어폰 연결(A2DP) — 주머니 토글 표시 · 행 v321ha
 check('quickjs: 주머니 토글 ON/OFF — btMicOn true → aria-pressed true, false → false · 라벨은 항상 「👖 주머니 모드」 하나',
       r['on']['pressed'] == 'true' and r['off']['pressed'] == 'false'
       and r['on']['lab'] == '👖 주머니 모드' and r['off']['lab'] == '👖 주머니 모드', str([r['on'], r['off']]))
-check('quickjs: 이어폰 연결 + 자동 대화 모드 1탭(별도 스테레오 버튼 없이) → 자동 L/R — 차례 쪽 띵(my,L) · MediaSession · 배지 L · 한국어 / R · 영어',
-      ['playTurnCueSide', 'my', 'L'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
-      and r['start']['src'] == 'L · 한국어' and r['start']['tgt'] == 'R · 영어' and r['start']['stereoOn'] is True, str(r['start']))
-check('quickjs: 차례 넘김(en) → playTurnCueSide(other,R) · SpeakPan(ko) → speakStereo(안녕하세요, ko-KR, 1, 0) L/R 분리',
-      ['playTurnCueSide', 'other', 'R'] in r['flip'] and r['pan'] is True
-      and any(c[0] == 'speakStereo' and c[1] == '안녕하세요' and c[2] == 'ko-KR' and c[3] == 1 and c[4] == 0 for c in r['panCalls']), str(r['panCalls']))
-check('quickjs: 이어폰 연결 10초 무음 → 기존 안내 「잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.」 가 차례 쪽 귀(L) speakStereo 로',
-      r['gKo'] == '잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.' and r['paused'] is True
-      and any(c[0] == 'speakStereo' and c[1] == '잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.' and c[3] == 1 and c[4] == 0 for c in r['pauseCue']),
+check('quickjs: 이어폰 연결 + 자동 대화 모드 1탭 (v325 모노) → L/R 띵·배지 없음 · preload · MediaSession',
+      ['setAutoMediaSession', True] in r['start']['calls'] and ['preloadVoiceClips'] in r['start']['calls']
+      and not [c for c in r['start']['calls'] if c[0] == 'playTurnCueSide'] and r['start']['src'] == '한국어' and r['start']['tgt'] == '영어'
+      and r['start']['stereoOn'] is False, str(r['start']))
+check('quickjs: 차례 넘김(영어) → playSpeakCue(en) · Speak 큐(ko) → playSpeakCue(ko) · speakStereo(L/R 패닝) 0회',
+      ['playSpeakCue', 'en'] in r['flip'] and r['pan'] is True and ['playSpeakCue', 'ko'] in r['panCalls']
+      and not any(c[0] == 'speakStereo' for c in r['panCalls']), str(r['panCalls']))
+check('quickjs: 이어폰 연결 10초 무음 → pauseBegin(ko, 이어폰) · 안내 「대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.」 · speakStereo 0회',
+      r['gKo'] == '대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.' and r['paused'] is True
+      and ['pauseBegin', 'ko', True] in r['pauseCue'] and not any(c[0] == 'speakStereo' for c in r['pauseCue']),
       str(r['pauseCue'])[:220])
 
 # --- 4) v320 핫픽스 유지: {route:"SCO", a2dp:true} (실기기 안드로이드 13 BT) ---
@@ -457,28 +460,27 @@ r = json.loads(ctx3.eval("""(() => {
   var start = __bcalls.slice(); __bcalls.length = 0;
   window.jb318OnFlip('ko');
   var flip = __bcalls.slice(); __bcalls.length = 0;
-  var pan = window.jb318SpeakPan('안녕하세요', 'ko', function(){}, false);
+  var pan = window.v318.speakCue('ko');
   var pocketShown = !document.getElementById('v304EarModeBtn').classList.contains('v321hide');
   return JSON.stringify({ earbud: window.v318.earbudConnected(), stereoRoute: window.v318.route(), start: start, flip: flip, pan: pan, panCalls: __bcalls.slice(), pocketShown: pocketShown });
 })()"""))
-check('quickjs: {route:"SCO", a2dp:true} — earbudConnected 유지 · 띵(my/other) · speakStereo L/R 모두 호출 · 주머니 토글도 표시',
-      r['earbud'] is True and ['playTurnCueSide', 'other', 'R'] in r['start'] and ['playTurnCueSide', 'my', 'L'] in r['flip']
-      and r['pan'] is True and any(c[0] == 'speakStereo' and c[2] == 'ko-KR' and c[3] == 1 and c[4] == 0 for c in r['panCalls'])
-      and r['pocketShown'] is True, str(r['panCalls']))
+check('quickjs: {route:"SCO", a2dp:true} — earbudConnected 유지 · 차례 넘김 playSpeakCue(ko) · speakCue(ko) · speakStereo 0회 · 주머니 토글 표시',
+      r['earbud'] is True and ['playSpeakCue', 'ko'] in r['flip'] and r['pan'] is True and ['playSpeakCue', 'ko'] in r['panCalls']
+      and not any(c[0] == 'speakStereo' for c in r['panCalls']) and r['pocketShown'] is True, str(r['panCalls']))
 ctx4 = make_ctx("{route:'SCO',a2dp:false,wired:false,ble:false,sco:true,bt:true}")
 r = json.loads(ctx4.eval("""(() => {
   __bcalls.length = 0; window.v318.setNow(500000);
   __st.dialogOn = true; __st.listenLang = 'ko'; __st.sl = 'ko'; __st.tl = 'en'; __st.pair = ['ko','en']; window.v318.tick();
   window.jb318OnFlip('en');
-  var pan = window.jb318SpeakPan('Hello', 'en', function(){}, false);
+  var pan = window.v318.speakCue('en');
   var gKo = window.v318.guideText('ko');
   return JSON.stringify({ earbud: window.v318.earbudConnected(), cues: __bcalls.filter(function(c){ return c[0] === 'playTurnCueSide' || c[0] === 'playTurnCue'; }).length,
     stereo: __bcalls.filter(function(c){ return c[0] === 'speakStereo'; }).length, pan: pan, gKo: gKo,
     pocketShown: !document.getElementById('v304EarModeBtn').classList.contains('v321hide') });
 })()"""))
-check('quickjs: {route:"SCO", a2dp:false} — earbudConnected true 지만 stereoRoute false → 띵 0·speakStereo 0 · 안내는 이어폰 연결판',
-      r['earbud'] is True and r['cues'] == 0 and r['stereo'] == 0 and r['pan'] is False
-      and r['gKo'] == '잠시 쉬는 중이에요. 이어폰 버튼을 한 번 누르면 다시 시작해요.' and r['pocketShown'] is True, str(r))
+check('quickjs: {route:"SCO", a2dp:false} — earbudConnected true · 띵 0·speakStereo 0 · Speak 큐 playSpeakCue(모노) · 안내는 이어폰 연결판',
+      r['earbud'] is True and r['cues'] == 0 and r['stereo'] == 0 and r['pan'] is True
+      and r['gKo'] == '대기 중이에요. 이어폰을 한 번 터치하면 다시 시작해요.' and r['pocketShown'] is True, str(r))
 
 # --- 5) 주머니 모드 클릭 가로채기 — premium 켜기 허용 / free 꺼짐 차단 · 켜져 있으면 끄기 허용 ---
 r = json.loads(ctx2.eval("""(() => {
@@ -510,7 +512,7 @@ r = json.loads(ctx2.eval("""(() => {
 HANGUL_PY = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 check('quickjs: guideText 7개 국어 — 미연결 ≠ 연결 · 미연결 ko 「재개 버튼…」/ ja·zh·th·vi·es 비한국어 한글 0건',
       all(r[l]['noEar'] and r[l]['ear'] and r[l]['noEar'] != r[l]['ear'] for l in LANGS)
-      and r['ko']['noEar'] == '대기 중이에요. 재개 버튼을 누르면 대화가 시작돼요.'
+      and r['ko']['noEar'] == '대기 중이에요. 재개 버튼을 누르면 다시 시작해요.'
       and not [l for l in LANGS if l != 'ko' and HANGUL_PY.search(r[l]['noEar'])])
 
 # --- 7) btKeep 판단 — 자동 모드(dialogOn) btKeep(false) vs 주머니 모드 btKeep(true) ---

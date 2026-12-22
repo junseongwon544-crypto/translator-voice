@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v318 검사 — June bee v318 기능 (현재 1.0.124 / versionCode 324)
+"""v318 검사 — June bee v318 기능 (현재 1.0.125 / versionCode 325)
   🎧 이어폰 모드 (L/R 스테레오) + 10초 무음 자동 대기 + 3단 등급 게이트 (무료 광고 0개)
 
-  ① 버전 319 / 1.0.124 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.125 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html 최소 훅 — jbRequirePro(jb318TierCheck) · 일시정지 가드 · speakText 패닝 훅 · flipListen 훅
        · v202SyncFlightAlerts 등급 훅 · v265CallOpen AI 튜터 숨김 가드 · window.jb318 내부 훅
   ③ MainActivity.kt / DeepgramSpeech.kt — AudioDeviceCallback · getAudioRoute · routeClassNow
@@ -155,20 +155,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.124 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.125 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 324 · versionName "1.0.124"',
-      re.search(r'versionCode\s*=\s*324\b', GRADLE_TXT) is not None and 'versionName = "1.0.124"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.124 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.124 · 1.0.117 잔존 0',
-      html.count('June bee Version 1.0.124') == 2
-      and "var V265_VERSION = '1.0.' + '124', V265_VERSION_CODE = 324;" in html
-      and "ver = '1.0.' + '124'" in html
+check('build.gradle.kts versionCode 325 · versionName "1.0.125"',
+      re.search(r'versionCode\s*=\s*325\b', GRADLE_TXT) is not None and 'versionName = "1.0.125"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.125 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.125 · 1.0.117 잔존 0',
+      html.count('June bee Version 1.0.125') == 2
+      and "var V265_VERSION = '1.0.' + '125', V265_VERSION_CODE = 325;" in html
+      and "ver = '1.0.' + '125'" in html
       and '1.0.117' not in html and '1.0.114' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.124 · 1.0.117 잔존 0',
-      V160.count('June bee Version 1.0.124') == 7 and '1.0.117' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.125 · 1.0.117 잔존 0',
+      V160.count('June bee Version 1.0.125') == 7 and '1.0.117' not in V160)
 check('v319·v318 공지 카드 7개 국어 noticeBody 맨 위 · v317 아래',
       NOTICES.count('✨ June bee v318 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v324 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v325 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
 cards = re.findall(r'✨ June bee v318 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v318 공지 — 비한국어 6개 국어 한글 0건',
@@ -216,9 +216,11 @@ for fn, ret in [('dialogStart', 'return;'), ('flipListen', 'return;'), ('switchT
     check('%s — 10초 무음 대기 가드 (jb318Paused → 조기 반환)' % fn,
           guard in head and ret in head)
 st = func_src(html, 'speakText')
-check('speakText — 자동모드 L/R 패닝 훅 (jb318SpeakPan → beatDone, AND.tts 앞)',
-      'window.jb318SpeakPan(text, code, function(){ beatDone(); }, duck)' in st
-      and st.find('jb318SpeakPan') < st.find('if(AND && AND.tts){'))
+check('speakText — v325 모노: L/R 패닝 훅 없음 · 일반 TTS 경로 그대로 (양쪽 귀 공통)',
+      'jb318SpeakPan' not in st and 'if(AND && AND.tts){' in st)
+dg325 = func_src(html, 'dialogStart')
+check('dialogStart — v325 Speak 큐 게이트 (jb325CueRemain > 0 이면 마이크 열기 미룸)',
+      'window.jb325CueRemain' in dg325 and '__cr + 30' in dg325)
 fl = func_src(html, 'flipListen')
 check('flipListen — 차례 전환 끝에 jb318OnFlip(next) 훅', 'window.jb318OnFlip(next)' in fl)
 fa = func_src(html, 'v202SyncFlightAlerts')
@@ -314,26 +316,27 @@ check('🤝 동행·번개 — JB_CHAT_OPEN_BETA = true 플래그 · 지금 전 
 check('🎓 AI 튜터 출시 숨김 유지 (JB_TUTOR_ENABLED=false · #v265CallCell/#v265CallBtn 숨김) · 광고 0개 (JB318_ADS_ENABLED=false)',
       'window.JB_TUTOR_ENABLED = false' in V318 and "el('v265CallCell')" in V318 and "el('v265CallBtn')" in V318
       and 'window.JB318_ADS_ENABLED = false' in V318)
-check('L/R 매핑 — pair[0] → L · pair[1] → R · cueKindOf(R)=other / L=my',
-      'function sideOf(langCode, pair)' in V318 and "if(c && base(p[0]) === c) return 'L';" in V318
-      and "if(c && base(p[1]) === c) return 'R';" in V318
-      and "function cueKindOf(langCode, pair){\n    return sideOf(langCode, pair) === 'R' ? 'other' : 'my';" in V318.replace('\r', ''))
-check('소리 — playSideCue(playTurnCueSide → playTurnCue 폴백) · sideGuide(AndroidNative.speakStereo) · commonGuide(speakText) · playBothCue',
-      "A.playTurnCueSide(String(kind), String(side))" in V318 and "A.playTurnCue(String(kind))" in V318
-      and "A.speakStereo(guideTextFor(langCode), tag, lv, rv" in V318 and "h.speakText(guideTextFor(lg), lg" in V318)
-check('L/R 배지 — srcLabel/tgtLabel 앞에 "L · "/"R · " · #inTurnLang "🎤 L · " · 이어폰 해제 시 복귀',
-      'function paintBadges(force)' in V318 and "var wantS = sideOf(sl, pair) + ' · ' + nameSL;" in V318
-      and "var wantIn = '🎤 ' + sd + ' · ' + rest;" in V318 and "replace(BADGE_RE, '')" in V318)
-check('패닝 볼륨 — me(내가 말함) {left 0.3 · right 1.0} · other {left 1.0 · right 0}',
-      "var left = (speaker === 'me') ? 0.3 : 1.0;" in V318 and "var right = (speaker === 'me') ? 1.0 : 0;" in V318)
+check('Speak 큐 — ko 「차례」 · 그 밖 「Turn」 폴백 · speakCueLang(ko→ko, 그 밖→en)',
+      "var V325_SPEAK = { ko:'차례', en:'Turn' };" in V318
+      and "function speakCueLang(langCode){ return base(langCode) === 'ko' ? 'ko' : 'en'; }" in V318
+      and "return V325_SPEAK[speakCueLang(langCode)] || V325_SPEAK.en;" in V318)
+check('소리 — pauseAudioStart(Native.pauseBegin · 폴백 commonGuide speakText) · speakCue(Native.playSpeakCue → speakText 폴백)',
+      "A.pauseBegin(base(langCode) || langNow(), earbudConnected())" in V318
+      and "h.speakText(guideTextFor(lg), lg" in V318
+      and "A.playSpeakCue(lc)" in V318 and "h.speakText(speakCueText(lc), lc" in V318)
+check('L/R 배지 없음 (v325 모노) — paintBadges 는 남은 접두어만 제거 · badgeEligible false',
+      'function badgeEligible(){ return false; }' in V318 and "replace(BADGE_RE, '')" in V318
+      and 'sideOf' not in V318)
+check('패닝 없음 — sideOf · cueKindOf · jb318SpeakPan · stereoRoute · playSideCue 제거 (양쪽 귀 공통 모노)',
+      all(k not in V318 for k in ['function sideOf(', 'function cueKindOf(', 'function jb318SpeakPan', 'function stereoRoute(', 'function playSideCue(']))
 check('이어폰 버튼 1번 — jb316EarKey: 대기 중이면 resume(차례 유지) 아니면 자동모드 switchTurnNow · 핸즈프리는 jb222EarphoneSwapTurn',
       'function jb316EarKey(keyCode)' in V318 and 'if(paused) return resume();' in V318
       and "if(h && typeof h.switchTurnNow === 'function') h.switchTurnNow();" in V318
       and 'window.jb222EarphoneSwapTurn(keyCode)' in V318)
-check('일시정지 가드 함수 노출 — window.jb318Paused · window.jb318OnFlip · window.jb318SpeakPan · window.jb318TierCheck · window.jb316EarKey',
+check('일시정지 가드 함수 노출 — window.jb318Paused · window.jb318OnFlip · window.jb325CueRemain · window.jb318TierCheck · window.jb316EarKey',
       all(k in V318 for k in ['window.jb318Paused = jb318Paused;', 'window.jb318OnFlip = jb318OnFlip;',
-                               'window.jb318SpeakPan = jb318SpeakPan;', 'window.jb318TierCheck = jb318TierCheck;',
-                               'window.jb316EarKey = jb316EarKey;']))
+                               'window.jb325CueRemain = cueRemain;', 'window.jb318TierCheck = jb318TierCheck;',
+                               'window.jb316EarKey = jb316EarKey;']) and 'window.jb318SpeakPan' not in V318)
 check('오프라인 팩 클릭 가로채기 — #offpack/#packModal · v258SetOffline · packTranslate 등 free 잠금 · downloadModel 래퍼',
       "v258SetOffline:1" in V318 and "inOfflineBox" in V318 and 'wrapOfflineNative' in V318 and "A.downloadModel = function(lang){" in V318)
 check('모듈 자체 문구 7개 국어 (V318_T) — L/R 스테레오 버튼·⏸ 대기/▶ 재개·안내·등급 안내',
@@ -371,11 +374,16 @@ var window = globalThis;
 window.localStorage = localStorage; window.document = document;
 window.addEventListener = function(ev,fn){ window.__winClick = fn; }; window.dispatchEvent = function(){};
 window.__jbOn = function(ev, fn){ (window.__on = window.__on||{})[ev]=fn; };
-var __calls = { cue: [], stereo: [], speak: [], swap: 0, switchTurn: 0, stopDialog: 0, dialogStart: 0, earKick: 0, cancel: 0, media: [], toast:'', dialogBtnClick:0, earStop:0, dl:0 };
+var __calls = { cue: [], stereo: [], speak: [], pause: [], pauseEnd: 0, speakCue: [], preload: 0, swap: 0, switchTurn: 0, stopDialog: 0, dialogStart: 0, earKick: 0, cancel: 0, media: [], toast:'', dialogBtnClick:0, earStop:0, dl:0 };
 window.AndroidNative = {
   getAudioRoute: function(){ return JSON.stringify(window.__route || {route:'SPEAKER',a2dp:false,wired:false,ble:false,sco:false,bt:false}); },
   playTurnCueSide: function(k,s){ __calls.cue.push([k,s]); return true; },
   playTurnCue: function(k){ __calls.cue.push([k,'both']); return true; },
+  pauseBegin: function(lang, ear){ __calls.pause.push([String(lang), !!ear]); return true; },
+  pauseEnd: function(){ __calls.pauseEnd++; return true; },
+  playSpeakCue: function(lang){ __calls.speakCue.push(String(lang)); return 440; },
+  stopVoiceClip: function(){ return true; },
+  preloadVoiceClips: function(){ __calls.preload++; return true; },
   speakStereo: function(t,lang,l,r,done){ __calls.stereo.push([String(t).slice(0,12),lang,l,r]); if(done) done(); return 'id1'; },
   setAutoMediaSession: function(on){ __calls.media.push(on); return true; },
   cancelListening: function(){ __calls.cancel++; return true; },
@@ -400,7 +408,7 @@ E = lambda js: ctx.eval(js)
 J = lambda js: json.loads(ctx.eval(js))
 
 r = J("JSON.stringify({tier:window.jbGetTier(), ver:window.v318.version})")
-check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 324, str(r))
+check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 325, str(r))
 r = J("window.__proUnlocked = true; JSON.stringify({tier:window.jbGetTier()})")
 check('quickjs: 기본 등급 — jbProUnlocked() (30일 체험 중) → pro (기존 체험 흐름 호환)', r['tier'] == 'pro', str(r))
 r = J("window.__proUnlocked = false; window.v318.setTier('premium'); JSON.stringify({tier:window.jbGetTier()})")
@@ -460,36 +468,37 @@ r = E("document.getElementById('v276IcoMeet').children.length ? document.getElem
 check('quickjs: 동행·번개 버튼에 👑 PREMIUM 마크 표시 (PRO 아님)', r == '👑 PREMIUM', str(r))
 
 # --- L/R 스테레오 · 배지 · 패닝 ---
-r = J("window.v318.resetState(); window.v318.setTier('pro'); __st.dialogOn=false; __st.earOn=false; window.v318.setNow(100000); window.__route={route:'A2DP',a2dp:true}; window.v318.clearRouteOverride(); window.v318.queryRoute(); __st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; __st.pair=['ko','en']; var c0=__calls.cue.length; __st.dialogOn=true; window.v318.tick(); JSON.stringify({cue:__calls.cue.slice(c0), src:document.getElementById('srcLabel').textContent, tgt:document.getElementById('tgtLabel').textContent, stereoOn:window.v318.isStereoOn(), media:__calls.media})")
-check('quickjs: 자동모드 시작 + A2DP — 차례 쪽(L) 띵 · srcLabel "L · 한국어" · tgtLabel "R · 영어" · 자동모드 MediaSession 켜짐',
-      r['cue'] == [['my', 'L']] and r['src'] == 'L · 한국어' and r['tgt'] == 'R · 영어' and r['stereoOn'] is True and r['media'][-1:] == [True], str(r))
-r = J("__st.listenLang='en'; __st.sl='en'; __st.tl='ko'; var c0=__calls.cue.length; window.jb318OnFlip('en'); JSON.stringify({cue:__calls.cue.slice(c0), src:document.getElementById('srcLabel').textContent, tgt:document.getElementById('tgtLabel').textContent, inT:document.getElementById('inTurnLang').textContent})")
-check('quickjs: 차례가 R(영어)로 넘어감 — 띵 other/R · 배지 "R · 영어" / "L · 한국어" · inTurnLang "🎤 R · "',
-      r['cue'] == [['other', 'R']] and r['src'] == 'R · 영어' and r['tgt'] == 'L · 한국어' and r['inT'].startswith('🎤 R · '), str(r))
-r = J("var s0=__calls.stereo.length; window.jb318SpeakPan('안녕하세요','ko',function(){},false); JSON.stringify(__calls.stereo.slice(s0))")
-check('quickjs: 상대(영어)가 말함 → 번역(한국어)은 내 귀(L)에만 [ko-KR, 1, 0]', r == [['안녕하세요', 'ko-KR', 1, 0]], str(r))
-r = J("__st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; var s1=__calls.stereo.length; window.jb318SpeakPan('Hello','en',function(){},false); JSON.stringify(__calls.stereo.slice(s1))")
-check('quickjs: 내가(한국어) 말함 → 번역(영어)은 상대 귀(R)에만 + 내 모니터 0.3 [en-US, 0.3, 1]', r == [['Hello', 'en-US', 0.3, 1]], str(r))
+r = J("window.v318.resetState(); window.v318.setTier('pro'); __st.dialogOn=false; __st.earOn=false; window.v318.setNow(100000); window.__route={route:'A2DP',a2dp:true}; window.v318.clearRouteOverride(); window.v318.queryRoute(); __st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; __st.pair=['ko','en']; var c0=__calls.cue.length; var s0=__calls.stereo.length; var p0=__calls.preload; __st.dialogOn=true; window.v318.tick(); JSON.stringify({cue:__calls.cue.slice(c0), stereo:__calls.stereo.length-s0, src:document.getElementById('srcLabel').textContent, tgt:document.getElementById('tgtLabel').textContent, stereoOn:window.v318.isStereoOn(), media:__calls.media, preload:__calls.preload-p0})")
+check('quickjs: 자동모드 시작 + A2DP — 띵·패닝 없음(모노) · L/R 배지 없음 · 자동모드 MediaSession 켜짐 · 클립 미리읽기',
+      r['cue'] == [] and r['stereo'] == 0 and r['src'] == '' and r['tgt'] == '' and r['stereoOn'] is False and r['media'][-1:] == [True] and r['preload'] >= 1, str(r))
+r = J("__st.listenLang='en'; __st.sl='en'; __st.tl='ko'; var c0=__calls.cue.length; var q0=__calls.speakCue.length; window.jb318OnFlip('en'); JSON.stringify({cue:__calls.cue.slice(c0), speakCue:__calls.speakCue.slice(q0), src:document.getElementById('srcLabel').textContent, inT:document.getElementById('inTurnLang').textContent, gate:window.v318.cueRemain()})")
+check('quickjs: 차례가 영어로 넘어감 — L/R 띵 없음 · Speak 큐 Turn(en) · L/R 배지 없음 · 큐 게이트 남은 시간 > 0',
+      r['cue'] == [] and r['speakCue'] == ['en'] and r['src'] == '' and r['inT'] == '' and r['gate'] > 0, str(r))
+r = J("var q0=__calls.speakCue.length; var rr=window.v318.speakCue('ko'); JSON.stringify({rr:rr, cue:__calls.speakCue.slice(q0), text:window.v318.speakCueText('ko'), gate:window.v318.cueRemain()})")
+check('quickjs: speakCue(ko) → Native.playSpeakCue(ko) · 문구 「차례」 · 게이트 남음', r['rr'] is True and r['cue'] == ['ko'] and r['text'] == '차례' and r['gate'] > 0, str(r))
+r = J("var q0=__calls.speakCue.length; window.v318.speakCue('ja'); window.v318.speakCue('th'); JSON.stringify({cue:__calls.speakCue.slice(q0), en:window.v318.speakCueText('es')})")
+check('quickjs: 그 밖 언어(ja·th) → Speak 큐는 Turn(en) 폴백 · 문구 Turn', r['cue'] == ['en', 'en'] and r['en'] == 'Turn', str(r))
 r = J("var ev={target:{id:'__none', parentNode:null}}; __st.dialogOn=false; window.v318.tick(); __st.dialogOn=true; __st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; window.v318.tick(); window.__route={route:'SPEAKER',a2dp:false,bt:false}; window.v318.setRoute('SPEAKER',{a2dp:false,bt:false}); window.v318.tick(); JSON.stringify({src:document.getElementById('srcLabel').textContent, tgt:document.getElementById('tgtLabel').textContent, badge:window.v318.badgeEligible()})")
-check('quickjs: 이어폰 해제(SPEAKER) → L/R 배지 원래 라벨로 복귀 · badgeEligible=false',
-      r['badge'] is False and r['src'] == '한국어' and r['tgt'] == '영어', str(r))
+check('quickjs: 이어폰 해제(SPEAKER) → L/R 배지 없음 · badgeEligible=false',
+      r['badge'] is False and ' · ' not in r['src'] and ' · ' not in r['tgt'], str(r))
 
 # --- 10초 무음 자동 대기 · 재개 ---
-r = J("window.v318.resetState(); window.v318.setTier('pro'); window.v318.setRoute('A2DP',{a2dp:true}); window.v318.setNow(200000); __st.dialogOn=false; window.v318.tick(); __st.dialogOn=true; __st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; __st.pair=['ko','en']; __st.speaking=false; window.v318.tick(); window.v318.setNow(205000); window.v318.tick(); var p5=window.v318.isPaused(); window.v318.setNow(210001); var c0=__calls.cue.length; window.v318.tick(); JSON.stringify({p5:p5, paused:window.v318.isPaused(), cue:__calls.cue.slice(c0), stereo:__calls.stereo.slice(-1), pauseBtn:document.getElementById('v316PauseBtn').textContent, cancel:__calls.cancel>0})")
-check('quickjs: 10초 무음 — 5초엔 아님 · 10초에 자동 대기 진입 + 차례 쪽(L) 띵 · L 귀 전용 안내 음성 + ⏸→▶ 재개',
-      r['p5'] is False and r['paused'] is True and r['cue'] == [['my', 'L']]
-      and r['stereo'][0][1:] == ['ko-KR', 1, 0] and r['pauseBtn'] == '▶ 재개' and r['cancel'] is True, str(r))
-r = J("var ds0=__calls.dialogStart; var r1=window.jb316EarKey(126); JSON.stringify({r1:r1, paused:window.v318.isPaused(), dialogStartDelta:__calls.dialogStart-ds0, pauseBtn:document.getElementById('v316PauseBtn').textContent, inT:document.getElementById('inTurnLang').textContent})")
-check('quickjs: 이어폰 버튼 1번(대기 중) → 즉시 재개(dialogStart · 차례 유지 · flip 없음) · 버튼 ⏸ 대기',
-      r['r1'] is True and r['paused'] is False and r['dialogStartDelta'] == 1 and r['pauseBtn'] == '⏸ 대기', str(r))
+r = J("window.v318.resetState(); window.v318.setTier('pro'); window.v318.setRoute('A2DP',{a2dp:true}); window.v318.setNow(200000); __st.dialogOn=false; window.v318.tick(); __st.dialogOn=true; __st.listenLang='ko'; __st.sl='ko'; __st.tl='en'; __st.pair=['ko','en']; __st.speaking=false; window.v318.tick(); window.v318.setNow(205000); window.v318.tick(); var p5=window.v318.isPaused(); var c0=__calls.cue.length; var pz0=__calls.pause.length; var s0=__calls.stereo.length; window.v318.setNow(210001); window.v318.tick(); JSON.stringify({p5:p5, paused:window.v318.isPaused(), cue:__calls.cue.slice(c0), pause:__calls.pause.slice(pz0), stereo:__calls.stereo.length-s0, pauseBtn:document.getElementById('v316PauseBtn').textContent, cancel:__calls.cancel>0})")
+check('quickjs: 10초 무음 — 5초엔 아님 · 10초에 자동 대기 진입 + 대기 멜로디·안내(pauseBegin ko, 이어폰) · 띵·패닝 없음 · ⏸→▶ 재개',
+      r['p5'] is False and r['paused'] is True and r['cue'] == [] and r['stereo'] == 0
+      and r['pause'] == [['ko', True]] and r['pauseBtn'] == '▶ 재개' and r['cancel'] is True, str(r))
+r = J("var ds0=__calls.dialogStart; var pe0=__calls.pauseEnd; var q0=__calls.speakCue.length; var r1=window.jb316EarKey(126); JSON.stringify({r1:r1, paused:window.v318.isPaused(), dialogStartDelta:__calls.dialogStart-ds0, pauseEndDelta:__calls.pauseEnd-pe0, speakCue:__calls.speakCue.slice(q0), pauseBtn:document.getElementById('v316PauseBtn').textContent, inT:document.getElementById('inTurnLang').textContent})")
+check('quickjs: 이어폰 버튼 1번(대기 중) → 즉시 재개(pauseEnd · Speak 큐 차례 유지 ko · dialogStart · flip 없음) · 버튼 ⏸ 대기',
+      r['r1'] is True and r['paused'] is False and r['dialogStartDelta'] == 1 and r['pauseEndDelta'] == 1
+      and r['speakCue'] == ['ko'] and r['pauseBtn'] == '⏸ 대기', str(r))
 r = J("var sw0=__calls.switchTurn; var r2=window.jb316EarKey(126); JSON.stringify({r2:r2, switchDelta:__calls.switchTurn-sw0})")
 check('quickjs: 이어폰 버튼 1번(대기 아님 · 자동모드) → 차례 바꾸기(switchTurnNow)', r['r2'] is True and r['switchDelta'] == 1, str(r))
-r = J("window.v318.resetState(); __st.dialogOn=false; __st.earOn=true; __st.listenLang='ko'; window.v318.setNow(300000); window.v318.tick(); window.v318.setNow(310001); var c0=__calls.cue.length; var p0=__calls.speak.length; window.v318.tick(); JSON.stringify({paused:window.v318.isPaused(), cue:__calls.cue.slice(c0), speak:__calls.speak.slice(p0)})")
-check('quickjs: 핸즈프리 10초 무음 — 차례 구분 없이 양쪽 공용 신호음 1회 + 공용 안내(패닝 없음)',
-      r['paused'] is True and r['cue'] == [['my', 'both']] and len(r['speak']) == 1, str(r))
-r = J("window.v318.resetState(); __st.earOn=false; __st.dialogOn=true; window.v318.setRoute('SPEAKER',{a2dp:false,bt:false}); window.v318.setNow(400000); window.v318.tick(); window.v318.setNow(410001); var p0=__calls.speak.length; var c0=__calls.cue.length; window.v318.tick(); JSON.stringify({paused:window.v318.isPaused(), cueDelta:__calls.cue.length-c0, speakDelta:__calls.speak.length-p0})")
-check('quickjs: 자동모드 + 이어폰 미연결 — 패닝 띵 없이 폰 스피커 공용 안내만',
-      r['paused'] is True and r['cueDelta'] == 0 and r['speakDelta'] == 1, str(r))
+r = J("window.v318.resetState(); __st.dialogOn=false; __st.earOn=true; __st.listenLang='ko'; window.v318.setNow(300000); window.v318.tick(); window.v318.setNow(310001); var c0=__calls.cue.length; var p0=__calls.pause.length; var p0s=__calls.speak.length; window.v318.tick(); JSON.stringify({paused:window.v318.isPaused(), cue:__calls.cue.slice(c0), pause:__calls.pause.slice(p0), speakDelta:__calls.speak.length-p0s})")
+check('quickjs: 핸즈프리 10초 무음 — 차례 구분 없이 대기 음악·안내(pauseBegin) 1회 · 띵 없음',
+      r['paused'] is True and r['cue'] == [] and len(r['pause']) == 1 and r['pause'][0][0] == 'ko' and r['speakDelta'] == 0, str(r))
+r = J("window.v318.resetState(); __st.earOn=false; __st.dialogOn=true; window.v318.setRoute('SPEAKER',{a2dp:false,bt:false}); window.v318.setNow(400000); window.v318.tick(); window.v318.setNow(410001); var p0=__calls.speak.length; var c0=__calls.cue.length; var p0z=__calls.pause.length; window.v318.tick(); JSON.stringify({paused:window.v318.isPaused(), cueDelta:__calls.cue.length-c0, speakDelta:__calls.speak.length-p0, pause:__calls.pause.slice(p0z)})")
+check('quickjs: 자동모드 + 이어폰 미연결 — 띵 없이 pauseBegin(ko, 미연결 안내) · 차례 언어 유지',
+      r['paused'] is True and r['cueDelta'] == 0 and r['speakDelta'] == 0 and r['pause'] == [['ko', False]], str(r))
 r = J("window.v318.resetState(); __st.earOn=false; __st.dialogOn=true; window.v318.setRoute('A2DP',{a2dp:true}); window.v318.setNow(500000); window.v318.tick(); window.v318.tick(); window.__on.srFinal({}); window.v318.setNow(509000); window.v318.tick(); var pA=window.v318.isPaused(); window.v318.setNow(510500); window.v318.tick(); JSON.stringify({pA:pA, pB:window.v318.isPaused()})")
 check('quickjs: 중간에 인식 결과(srFinal)가 오면 10초 무음 타이머가 그 시점부터 다시 센다',
       r['pA'] is False and r['pB'] is True, str(r))
