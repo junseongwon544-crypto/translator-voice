@@ -526,6 +526,9 @@ class DeepgramSpeech(private val context: Context) {
     @Volatile private var earphoneTl = ""
     /** v230: 이어폰 모드에서 블루투스 이어폰 마이크(SCO)로 듣는 중인지 — MainActivity.acquireBluetoothMic 이 알려 준다 */
     @Volatile private var earphoneBtMic = false
+    /** v328 🎧 자동 모드(noSco1 — 폰 마이크 + A2DP) — 통화 소스 대신 MIC + 내장 마이크 고정 (BT 이어폰 SCO 방지) */
+    @Volatile private var noScoMode = false
+    fun setNoScoMode(on: Boolean) { noScoMode = on }
 
     /* v237 🎛️ 테스트 튜닝값 — v326 부터 이어폰 모드(📱 폰 마이크) 와 자동 대화 모드(폰 마이크) 게이트·증폭에 함께 쓴다 (기본 1.0x · -56dB · 게이트 ON · 1,300ms).
        👖 주머니 모드(이어폰 마이크 SCO)는 아래 SCO_FIXED_* 고정값을 따로 쓴다 */
@@ -1620,6 +1623,7 @@ class DeepgramSpeech(private val context: Context) {
                 // v242: source > 0 이면 그 소스로 (SCO 소리 없음 → MIC 소스 재시도)
                 when {
                     source > 0 -> source
+                    noScoMode && !btInput && !s.earphone -> MediaRecorder.AudioSource.MIC
                     btInput || s.earphone || s.noiseGate -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
                     else -> MediaRecorder.AudioSource.VOICE_RECOGNITION
                 },
@@ -1638,7 +1642,19 @@ class DeepgramSpeech(private val context: Context) {
             lastRecordError = "record_not_initialized"
             return null
         }
+        if (noScoMode && !btInput && !s.earphone) preferBuiltinMic(rec)
         return rec
+    }
+
+    /** v328 🎤 자동 모드(noSco1) — 입력을 폰 본체 마이크(TYPE_BUILTIN_MIC)로 고정한다 (시스템이 BT 이어폰을 SCO 로 돌리지 않게) */
+    private fun preferBuiltinMic(rec: AudioRecord) {
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            val dev = am.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC
+            } ?: return
+            rec.setPreferredDevice(dev)
+        } catch (t: Throwable) { }
     }
 
     /** v246 🎧 실제 입력 장치 읽기 — AudioRecord.getRoutedDevice() (API 24+) 의 productName · type. 없으면 null */

@@ -154,19 +154,19 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
-check('버전 폴백 1.0.127', html.count('1.0.62') == 0 and "ver = '1.0.' + '127'" in html)
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
+check('버전 폴백 1.0.128', html.count('1.0.62') == 0 and "ver = '1.0.' + '128'" in html)
 cards = re.findall(r'✨ June bee v263 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v263 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 각 언어 맨 위 · v263 카드 다음 자리 · v263 카드 7개 국어 유지', html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v263 공지 한국어 — 핸즈프리 모드 · 일반모드/주머니 모드 · 펼치기 · 그레이/파형 · 스와이프 AI 대화 · 구글 지도 언어 · 권한 · 도슨트/웹 번역/택스 리펀드',
       all(k in ko_card for k in ['핸즈프리 모드', '일반모드', '주머니 모드', '펼치기', '그레이', '파형', 'AI 대화', '구글 지도', '권한', 'AI 도슨트', '웹 번역', '택스 리펀드']), ko_card[:80])
@@ -301,9 +301,14 @@ check("AI_SWIPE_BLOCK_CLASSES — 'recent' 제거 (메인 아무 곳이나 밀�
 check('슬라이더 id #swipeHintLeft 가 왼쪽 가장자리에 그대로 (left:0)', '#swipeHintLeft{left:0;right:auto;top:50%;' in html)
 
 SW_PRE = r"""
-var __calls = { voice:0, close:0 };
+var __calls = { voice:0, close:0, comm:0 };
 function openAiVoiceModal(){ __calls.voice++; }
 function closeAiModal(){ __calls.close++; }
+function v276OpenCommunity(dir){ __calls.comm++; return true; }
+function v276CanOpenFromAssistant(){ return true; }
+function v285OpenCommunityFromTranslator(){ __calls.comm++; return true; }
+function paintSwipeHints(){ return false; }
+function v291HintTapBlocked(){ return false; }
 var __els = {};
 function __mk(id){ return { id:id, hidden:true, className:'', textContent:'', classList:{ add:function(){}, remove:function(){} },
   setAttribute:function(){}, addEventListener:function(){} }; }
@@ -313,7 +318,7 @@ var document = { getElementById:function(id){ return __els[id] || null; }, addEv
 SW_JS = ''
 for fname in ['aiSwipeModalIds', 'aiSwipeOnlyAssistantOpen', 'aiSwipeScrollableX', 'aiSwipeInputBlocked', 'aiSwipeHasClass',
               'aiSwipeBlockedByTarget', 'aiSwipeEdgeBlocked', 'aiSwipeHandleTarget', 'aiSwipeEdgeOkForOpen', 'aiSwipeTimeOk',
-              'aiSwipeDirection', 'aiSwipeModalOpen', 'aiSwipeOpenVoice', 'aiSwipeTouchPoint', 'aiSwipeBegin', 'aiSwipeFire',
+              'aiSwipeDirection', 'aiSwipeModalOpen', 'aiSwipeOpenVoice', 'aiSwipeTouchPoint', 'aiSwipeBegin', 'aiSwipeFire', 'swipeHintTap',
               'aiSwipeMove', 'aiSwipeEnd']:
     src_fn = func_src(html, fname)
     SW_JS += re.sub(r'function\s+' + re.escape(fname) + r'\s*\(', 'function ' + fname + '(', src_fn, count=1) + '\n'
@@ -327,36 +332,38 @@ __out = {};
 var panel = node('DIV', 'panel', node('DIV', 'wrap', node('BODY')));
 var handle = node('DIV', 'swipehint left', node('BODY'), 'swipeHintLeft');
 var handleArrow = node('SPAN', 'sharrow', handle);
-/* 1) 왼쪽 › AI 대화 슬라이더(0~16px) 위에서 시작 → 이제 열린다 (v263 수정) */
+/* 1) v328: › AI 대화 슬라이더에서 시작해도 왼쪽→오른쪽 스와이프는 커뮤니티 (AI 대화는 버튼 탭으로만) */
 aiSwipeBegin(ev(handleArrow, 3, 400));
 __out.armedHandle = aiSwipeArmed === true;
 aiSwipeMove({ touches:[{ clientX:75, clientY:402 }], changedTouches:[{ clientX:75, clientY:402 }] });
-__out.handleOpen = __calls.voice === 1;
+__out.handleOpen = __calls.comm === 1 && __calls.voice === 0;
 aiSwipeEnd(upEv(handle, 75, 402));
-__out.handleOnce = __calls.voice === 1;
-/* 2) 화면 왼쪽 가장자리(4px) 일반 패널 위에서 시작 → 열린다 */
+__out.handleOnce = __calls.comm === 1 && __calls.voice === 0;
+/* 1b) › 버튼 탭 → AI 대화 (버튼 경로만) */
+__out.tapVoice = swipeHintTap('left') === 'voice' && __calls.voice === 1;
+/* 2) 화면 왼쪽 가장자리(4px) 일반 패널 위에서 시작 → 커뮤니티 */
 aiSwipeBegin(ev(panel, 4, 400));
 aiSwipeEnd(upEv(panel, 120, 402));
-__out.leftEdgeOpen = __calls.voice === 2;
+__out.leftEdgeOpen = __calls.comm === 2;
 /* 3) 오른쪽 끝(350/360)에서 왼쪽으로 → 메인에서는 아무것도 열지 않음 */
 aiSwipeBegin(ev(panel, 350, 400));
 aiSwipeEnd(upEv(panel, 200, 402));
-__out.rightEdgeLeft = __calls.voice === 2;
+__out.rightEdgeLeft = __calls.comm === 2;
 /* 4) 오른쪽 끝에서 시작한 왼→오른쪽도 막힌다 (‹ 비서 슬라이더 자리) */
 aiSwipeBegin(ev(panel, 352, 400));
 __out.rightEdgeArmed = aiSwipeArmed === true;
-/* 5) 방금 한 말(.recent) 위에서 시작 → 이제 열린다 */
+/* 5) 방금 한 말(.recent) 위에서 시작 → 커뮤니티 */
 aiSwipeBegin(ev(node('SPAN', 'chip', node('DIV', 'recent', node('DIV', 'wrap'))), 60, 400));
 aiSwipeEnd(upEv(panel, 200, 400));
-__out.recentOpen = __calls.voice === 3;
+__out.recentOpen = __calls.comm === 3;
 /* 6) 버튼 위에서는 여전히 막힌다 */
 aiSwipeBegin(ev(node('BUTTON', '', panel), 60, 400));
 __out.btnArmed = aiSwipeArmed === true;
-/* 7) 여행 비서만 열려 있으면 왼쪽 스와이프로 닫힘 (v252 그대로) */
+/* 7) 여행 비서만 열려 있으면 왼쪽 스와이프 → 커뮤니티 (v328 OFF ring) */
 __els['aiModal'] = __mk('aiModal'); __els['aiModal'].hidden = false;
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 100, 400));
-__out.modalCloseLeft = __calls.close === 1 && __calls.voice === 3;
+__out.modalCommLeft = __calls.comm === 4 && __calls.close === 0 && __calls.voice === 1;
 __els['aiModal'].hidden = true;
 JSON.stringify(__out);
 """
@@ -367,10 +374,10 @@ try:
     res_sw = json.loads(ctx.eval('__out && JSON.stringify(__out)'))
 except Exception as e:  # noqa: BLE001
     print('  (swipe eval 실패: %s)' % str(e)[:200])
-check('quickjs: › AI 대화 슬라이더(3px)에서 시작해 75px 밀면 열린다 (예전엔 16px 검사에 막힘)', res_sw.get('armedHandle') is True and res_sw.get('handleOpen') is True and res_sw.get('handleOnce') is True, str(res_sw)[:160])
-check('quickjs: 화면 왼쪽 가장자리 4px 에서 시작해도 열린다 · 오른쪽 끝 16px · 버튼 위는 여전히 제외', res_sw.get('leftEdgeOpen') is True and res_sw.get('rightEdgeLeft') is True
+check('quickjs: v328 — › 슬라이더(3px)에서 시작해 75px 밀면 커뮤니티(왼쪽→오른쪽) · › 버튼 탭 → AI 대화(버튼 경로만)', res_sw.get('armedHandle') is True and res_sw.get('handleOpen') is True and res_sw.get('handleOnce') is True and res_sw.get('tapVoice') is True, str(res_sw)[:200])
+check('quickjs: 화면 왼쪽 가장자리 4px 에서 시작해도 커뮤니티 · 오른쪽 끝 16px · 버튼 위는 여전히 제외', res_sw.get('leftEdgeOpen') is True and res_sw.get('rightEdgeLeft') is True
       and res_sw.get('rightEdgeArmed') is False and res_sw.get('btnArmed') is False, str(res_sw)[:200])
-check('quickjs: 방금 한 말(.recent) 위에서도 열린다 · 여행 비서만 열려 있으면 왼쪽 스와이프로 닫힘', res_sw.get('recentOpen') is True and res_sw.get('modalCloseLeft') is True, str(res_sw)[:200])
+check('quickjs: 방금 한 말(.recent) 위에서도 커뮤니티 · 여행 비서만 열려 있으면 왼쪽 스와이프 → 커뮤니티', res_sw.get('recentOpen') is True and res_sw.get('modalCommLeft') is True, str(res_sw)[:200])
 
 # ======================================================================
 print('\n[⑤ C) 🗺️ 지도 — 유저 언어 구글 지도 임베드]')

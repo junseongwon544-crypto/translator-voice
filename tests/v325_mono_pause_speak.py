@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v325 검사 — June bee v325 (1.0.127 / versionCode 327) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
+"""v325 검사 — June bee v325 (1.0.128 / versionCode 328) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
 
-  ① 버전 325 / 1.0.127 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 325 / 1.0.128 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — V234_DIALOG_SILENCE_MIN_MS = 1000 · Native.pauseBegin/pauseEnd/playSpeakCue/stopVoiceClip/preloadVoiceClips
      · 모노: jb318SpeakPan 훅 제거 · playTurnCueSide 래퍼 제거 · dialogStart 의 jb325CueRemain 게이트 · stopDialog stopAudio
      · dialogLabel v325: setAutoStereoMode 를 상태가 바뀔 때만 (v318 syncAutoStereo 위임 — 반복 호출 제거)
@@ -89,22 +89,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 325 / 1.0.127 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 325 / 1.0.128 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
-      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.127 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.127 · 1.0.124 잔존 0',
-      html.count('June bee Version 1.0.127') == 2
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "ver = '1.0.' + '127'" in html
+check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
+      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.128 · 1.0.124 잔존 0',
+      html.count('June bee Version 1.0.128') == 2
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "ver = '1.0.' + '128'" in html
       and '1.0.124' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.127 · 1.0.124 잔존 0',
-      V160.count('June bee Version 1.0.127') == 7 and '1.0.124' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 327', 'version: 327,' in V318 and 'version: 324,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.124 잔존 0',
+      V160.count('June bee Version 1.0.128') == 7 and '1.0.124' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 328', 'version: 328,' in V318 and 'version: 324,' not in V318)
 check('v325 공지 카드 7개 국어 noticeBody 맨 위(v326 카드 아래) · v324 위',
       NOTICES.count('✨ June bee v325 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v327 업데이트') < NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트'))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v325 업데이트') < NOTICES.find('✨ June bee v324 업데이트'))
 cards = re.findall(r'✨ June bee v325 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v325 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -137,8 +137,8 @@ check('esprima — v318 module · notices · v160 문법 통과', not bad_m, str
 # ======================================================================
 print('\n[② index.html — 1.0초 · v325 Native 래퍼 · 모노(패닝 제거·Speak 큐 게이트·autoStereo 가드)]')
 # ======================================================================
-check('V234_DIALOG_SILENCE_MIN_MS = 1000 (1500 잔존 0) · PAUSE_SILENCE_MS 10000 유지',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1000;' in html and 'var V234_DIALOG_SILENCE_MIN_MS = 1500;' not in html
+check('V234_DIALOG_SILENCE_MIN_MS = 1500 (v328 복귀 · V326_EN_SILENCE_MIN_MS 1700) · PAUSE_SILENCE_MS 10000 유지',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V234_DIALOG_SILENCE_MIN_MS = 1000;' not in html
       and 'var PAUSE_SILENCE_MS = 10000;' in V318)
 for fn, arg in [('Native.pauseBegin = function(lang, withEar){', 'B.pauseBegin(String(lang == null ? \'\' : lang), !!withEar)'),
                 ('Native.pauseEnd = function(){', 'B.pauseEnd()'),
@@ -186,8 +186,8 @@ check('pauseBegin — 멜로디 먼저(startPauseMusicNow) → PAUSE_GUIDE_LEAD_
       and PB.rfind('PAUSE_GUIDE_LEAD_MS') > i_mus
       and 'SystemClock.uptimeMillis() - t0' in PB and 'emit("pauseGuideDiag"' in PB)
 PE = js_fun(KT, 'pauseEnd')
-check('pauseEnd — pauseSeq++ 로 예약된 안내 취소 · stopVoiceClipNow + stopPauseMusicNow', 'pauseSeq++' in PE
-      and 'stopVoiceClipNow()' in PE and 'stopPauseMusicNow()' in PE)
+check('pauseEnd — pauseSeq++ 로 예약된 안내 취소 · stopPauseMusicNow 만 (v328: stopVoiceClipNow 제거 — 재개 Speak 큐 「차」 잘림 방지)', 'pauseSeq++' in PE
+      and 'stopVoiceClipNow()' not in PE and 'stopPauseMusicNow()' in PE)
 PS = js_fun(KT, 'playSpeakCue')
 check('playSpeakCue — ko 는 「차례」(jb_sc_ko) · 그 밖은 「Turn」(jb_sc_en) · 즉시(ui.post) playVoiceClipNow(MediaPlayer) · 지연 실측(speakCueDiag latMs) · 길이 ms 반환',
       'if (v325Lang(langCode) == "ko") "ko" else "en"' in PS and 'v325CueRes(lc)' in PS
@@ -284,8 +284,8 @@ check('Speak 큐 표 — V325_SPEAK {ko:차례, en:Turn} · speakCueLang(ko 만 
       and "function speakCueLang(langCode){ return base(langCode) === 'ko' ? 'ko' : 'en'; }" in V318
       and '말씀하세요' not in V318 and 'Speak, please' not in V318)
 SC = js_fun(V318, 'speakCue')
-check('speakCue — Native.playSpeakCue(lc) → 길이 ms · cueUntil = now + ms + 60 · 실패/옛 APK 면 speakText 폴백(900ms 게이트)',
-      'A.playSpeakCue(lc)' in SC and 'Date.now() + ms + 60' in SC and 'Date.now() + 900' in SC
+check('speakCue — Native.playSpeakCue(lc) → 길이 ms · cueUntil = now + ms + 250 (v328 여유) · 실패/옛 APK 면 speakText 폴백(900ms 게이트)',
+      'A.playSpeakCue(lc)' in SC and 'Date.now() + ms + 250' in SC and 'Date.now() + 900' in SC
       and "h.speakText(speakCueText(lc), lc" in SC)
 CRN = js_fun(V318, 'cueRemain')
 check('cueRemain — cueUntil - Date.now() > 0 이면 그 ms · window.jb325CueRemain 노출',
@@ -448,7 +448,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ start: start, flip: flip, version: window.v318.version });
 })()"""))
 check('quickjs: 자동모드 시작 — preloadVoiceClips · setAutoMediaSession(true) · L/R 띵·배지 없음(라벨 그대로 한국어/영어) · stereoOn false',
-      r['version'] == 327 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
+      r['version'] == 328 and ['preloadVoiceClips'] in r['start']['calls'] and ['setAutoMediaSession', True] in r['start']['calls']
       and not [c for c in r['start']['calls'] if c[0] in ('playTurnCue', 'playTurnCueSide', 'speakStereo', 'playSpeakCue')]
       and r['start']['src'] == '한국어' and r['start']['tgt'] == '영어' and r['start']['inT'] == '🎤 한국어'
       and r['start']['stereoOn'] is False, str(r['start'])[:260])
@@ -459,11 +459,13 @@ r = json.loads(ctx.eval("""(() => {
   var g0 = window.v318.cueRemain();
   var rd = Date.now; Date.now = function(){ return rd() + 1000; };
   var g1 = window.v318.cueRemain();
+  Date.now = function(){ return rd() + 3000; };
+  var g2 = window.v318.cueRemain();
   Date.now = rd;
-  return JSON.stringify({ g0: g0, g1: g1, tKo: window.v318.speakCueText('ko'), tEn: window.v318.speakCueText('en'), tJa: window.v318.speakCueText('ja') });
+  return JSON.stringify({ g0: g0, g1: g1, g2: g2, tKo: window.v318.speakCueText('ko'), tEn: window.v318.speakCueText('en'), tJa: window.v318.speakCueText('ja') });
 })()"""))
-check('quickjs: cueRemain — 큐 길이+60ms 동안 > 0 · 지난 뒤 0 · 문구 ko 「차례」 / en·ja 「Turn」(폴백)',
-      r['g0'] > 400 and r['g1'] == 0 and r['tKo'] == '차례' and r['tEn'] == 'Turn' and r['tJa'] == 'Turn', str(r))
+check('quickjs: cueRemain — 큐 길이+250ms 동안 > 0 · 지난 뒤(pending 유예 포함) 0 · 문구 ko 「차례」 / en·ja 「Turn」(폴백)',
+      r['g0'] > 600 and r['g1'] <= 60 and r['g2'] == 0 and r['tKo'] == '차례' and r['tEn'] == 'Turn' and r['tJa'] == 'Turn', str(r))
 
 # --- 2) 10초 무음 → pauseBegin(차례 언어 · 이어폰 연결) · 띵/패닝 없음 · diag 실측 표시 ---
 r = json.loads(ctx.eval("""(() => {

@@ -71,15 +71,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327 · versionName 1.0.127',
-      vc is not None and int(vc.group(1)) == 327 and vn is not None and vn.group(1) == '1.0.127')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.127 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.127</div>' in html
-      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None
-      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.127')))
-check('버전 폴백 1.0.127 · V265_VERSION 1.0.127 / versionCode 327',
-      "ver = '1.0.' + '127'" in html and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html)
+check('gradle versionCode 328 · versionName 1.0.128',
+      vc is not None and int(vc.group(1)) == 328 and vn is not None and vn.group(1) == '1.0.128')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.128 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.128</div>' in html
+      and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None
+      and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.128')))
+check('버전 폴백 1.0.128 · V265_VERSION 1.0.128 / versionCode 328',
+      "ver = '1.0.' + '128'" in html and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -90,8 +90,8 @@ check('v278 공지가 각 언어 맨 위 (그 아래 v277·v276·v275·v274·v27
       and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7 and html.count('✨ June bee v272 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 업데이트') < html.find('✨ June bee v275 ')
       < html.find('✨ June bee v274 ') < html.find('✨ June bee v273 ') < html.find('✨ June bee v272 ')
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html
-               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" in html))
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html
+               if lg != 'ko' else ("noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" in html))
               for lg in LANGS))
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err = True, ''
@@ -176,9 +176,11 @@ check('v178SwipeBlocked — #v265First·#v274BgCtxMenu(v274open)·INPUT/TEXTAREA
       and "var v276m = v178El('v274BgCtxMenu'); if(v276m && String(v276m.className || '').indexOf('v274open') >= 0) return true;" in html
       and "if(v276t === 'INPUT' || v276t === 'TEXTAREA' || v276t === 'SELECT') return true;" in html
       and 'if(v276n.isContentEditable) return true;' in html)
-check('v178SwipeEnd — aiModal dx<0 → v276CanOpenFromAssistant 확인 후 v276OpenCommunity · v276CommModal dx>0 → 패널 닫기 또는 v276CommBack · dx<0은 무시',
-      "if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity('left')) return 'left'; } }catch(e276s){}" in html
-      and "if(L.id === 'v276CommModal'){\n          if(dx > 0){\n            try{\n              if(typeof v276PanelBack === 'function' && v276PanelBack()) return '';\n              if(typeof v276CommBack === 'function'){ v276CommBack(); return 'right'; }" in html)
+check('v178SwipeEnd — v328 ring: aiModal community 타깃 → v276CanOpenFromAssistant 확인 후 v276OpenCommunity · v276CommModal dx>0 → 패널 닫기 또는 assistant 타깃일 때 v276CommBack',
+      "if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity(dx < 0 ? 'left' : 'right')) return (dx < 0) ? 'left' : 'right'; } }catch(e276s){}" in html
+      and "if(L.id === 'v276CommModal'){" in html
+      and "if(typeof v276PanelBack === 'function' && v276PanelBack()) return ''; }catch(e276p){}" in html
+      and "if(v328cmT === 'assistant'){\n              try{ if(typeof v276CommBack === 'function'){ v276CommBack(); return 'right'; } }catch(e276c){}" in html)
 check('열기/닫기 훅 — openAiModal → v276ResetOnOpen · closeAiModal → v276ResetOnClose · v215ApplyLang → v276ApplyLang · repaint 목록 포함',
       "try{ if(typeof v276ResetOnOpen === 'function') v276ResetOnOpen(); }catch(e276o){}" in html
       and "try{ if(typeof v276ResetOnClose === 'function') v276ResetOnClose(); }catch(e276c){}" in html

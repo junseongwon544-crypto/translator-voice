@@ -35,10 +35,11 @@
     shopReturned:{ko:'🛍️ AI 쇼핑 화면으로 돌아왔어요', en:'🛍️ Back to your AI shopping result', ja:'🛍️ AI ショッピング画面に戻りました', zh:'🛍️ 已回到 AI 购物画面', th:'🛍️ กลับมาที่หน้าผลลัพธ์ AI ช้อปปิ้งแล้ว', vi:'🛍️ Đã trở lại màn hình AI mua sắm', es:'🛍️ De vuelta a tu compra IA'},
     micCredit:{ko:'📷 Wikimedia Commons', en:'📷 Wikimedia Commons', ja:'📷 Wikimedia Commons', zh:'📷 Wikimedia Commons', th:'📷 Wikimedia Commons', vi:'📷 Wikimedia Commons', es:'📷 Wikimedia Commons'},
     dockPickTitle:{ko:'⚡ 바로가기 2칸 고르기', en:'⚡ Choose 2 shortcuts', ja:'⚡ ショートカット2枠を選ぶ', zh:'⚡ 选择 2 个快捷方式', th:'⚡ เลือกทางลัด 2 ช่อง', vi:'⚡ Chọn 2 ô lối tắt', es:'⚡ Elige 2 accesos directos'},
-    dockPickHint:{ko:'🚕 택시는 고정이에요 · 나머지 2칸만 넣거나 뺄 수 있어요 (넣은 걸 누르면 빠져요)', en:'🚕 Taxi is fixed · only the other 2 slots can be added or removed (tap an added one to remove)', ja:'🚕 タクシーは固定 · 残り2枠だけ追加・削除できます（入れたものを押すと外れます）', zh:'🚕 出租车为固定 · 只有其余 2 格可以添加或移除（点已添加的可移除）', th:'🚕 แท็กซี่เป็นช่องตายตัว · อีก 2 ช่องเพิ่ม/ลบได้ (แตะที่ใส่แล้วเพื่อเอาออก)', vi:'🚕 Taxi là cố định · chỉ 2 ô còn lại được thêm/bỏ (chạm mục đã thêm để bỏ)', es:'🚕 El taxi es fijo · solo los otros 2 huecos se pueden añadir o quitar (toca uno añadido para quitarlo)'},
+    dockPickHint:{ko:'🚕 택시는 고정이에요 · 나머지 2칸만 넣거나 뺄 수 있어요 (넣은 걸 누르면 빠져요) · 🌏 커뮤니티 아이콘도 넣을 수 있고 꾹 눌러 끌면 순서가 바뀌어요', en:'🚕 Taxi is fixed · only the other 2 slots can be added or removed (tap an added one to remove) · 🌏 community icons can be added too; long-press and drag to reorder', ja:'🚕 タクシーは固定 · 残り2枠だけ追加・削除できます（入れたものを押すと外れます）· 🌏 コミュニティアイコンも追加でき、長押しドラッグで順番を変えられます', zh:'🚕 出租车为固定 · 只有其余 2 格可以添加或移除（点已添加的可移除）· 🌏 也可添加社区图标，长按拖动可调整顺序', th:'🚕 แท็กซี่เป็นช่องตายตัว · อีก 2 ช่องเพิ่ม/ลบได้ (แตะที่ใส่แล้วเพื่อเอาออก) · 🌏 เพิ่มไอคอนชุมชนได้ กดค้างแล้วลากเพื่อสลับลำดับ', vi:'🚕 Taxi là cố định · chỉ 2 ô còn lại được thêm/bỏ (chạm mục đã thêm để bỏ) · 🌏 thêm được biểu tượng cộng đồng, nhấn giữ và kéo để đổi thứ tự', es:'🚕 El taxi es fijo · solo los otros 2 huecos se pueden añadir o quitar (toca uno añadido para quitarlo) · 🌏 también puedes añadir iconos de comunidad; mantén pulsado y arrastra para reordenar'},
     dockFixed:{ko:'🚕 택시 부르기 (고정)', en:'🚕 Call a taxi (fixed)', ja:'🚕 タクシー呼出（固定）', zh:'🚕 叫出租车（固定）', th:'🚕 เรียกแท็กซี่ (ตายตัว)', vi:'🚕 Gọi taxi (cố định)', es:'🚕 Pedir taxi (fijo)'},
     dockFull:{ko:'바로가기는 2칸까지 넣을 수 있어요', en:'You can add up to 2 shortcuts', ja:'ショートカットは2枠までです', zh:'快捷方式最多 2 格', th:'ทางลัดเพิ่มได้สูงสุด 2 ช่อง', vi:'Tối đa 2 ô lối tắt', es:'Máximo 2 accesos directos'},
     dockRemoved:{ko:'바로가기에서 뺐어요', en:'Removed from shortcuts', ja:'ショートカットから外しました', zh:'已从快捷方式移除', th:'เอาออกจากทางลัดแล้ว', vi:'Đã bỏ khỏi lối tắt', es:'Quitado de los accesos directos'},
+    dockMoved:{ko:'📍 위치를 옮겼어요', en:'📍 Moved', ja:'📍 位置を移動しました', zh:'📍 已移动位置', th:'📍 ย้ายตำแหน่งแล้ว', vi:'📍 Đã di chuyển', es:'📍 Movido'},
     dockTaxiLocked:{ko:'🚕 택시는 고정이라 뺄 수 없어요', en:'🚕 Taxi is fixed and cannot be removed', ja:'🚕 タクシーは固定なので外せません', zh:'🚕 出租车固定，无法移除', th:'🚕 แท็กซี่ตายตัว ลบไม่ได้', vi:'🚕 Taxi cố định không thể bỏ', es:'🚕 El taxi es fijo y no se puede quitar'},
     dockTaxi:{ko:'🚕 택시 부르기', en:'🚕 Call a taxi', ja:'🚕 タクシー呼出', zh:'🚕 叫出租车', th:'🚕 เรียกแท็กซี่', vi:'🚕 Gọi taxi', es:'🚕 Pedir taxi'},
     bubbleOn:{ko:'🫧 플로팅 대기 아이콘 (다른 앱 위에서도 띄우기) · 켜짐', en:'🫧 Floating waiting icon (show over other apps) · ON', ja:'🫧 フローティング待機アイコン（他のアプリの上にも表示） · オン', zh:'🫧 悬浮待机图标（在其他应用上也显示） · 已开启', th:'🫧 ไอคอนลอยรอ (แสดงเหนือแอปอื่น) · เปิด', vi:'🫧 Biểu tượng nổi chờ (hiện trên ứng dụng khác) · Bật', es:'🫧 Icono flotante de espera (sobre otras apps) · Activado'},
@@ -351,7 +352,9 @@
   var V311_DOCK_FIXED = ['taxi'];
   var V311_DOCK_MAX = 2;
   var V311_DOCK_DEF = ['alltools', 'airport'];
-  var V311_DOCK_IDS = ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin'];
+  var V311_DOCK_IDS = ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin',
+    /* v328: 🌏 커뮤니티 아이콘 7개를 바로가기 ＋ 목록에도 추가 */
+    'cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood'];
   function v311DockValid(id){ return V311_DOCK_IDS.indexOf(String(id || '')) >= 0; }
   function v311DockNormalize(arr, rawExists){
     if(!rawExists) return V311_DOCK_DEF.slice();
@@ -1156,9 +1159,12 @@
     alltools:{ico:'🧰', k:'v240AllTools'}, airport:{ico:'🛫', k:'q_airport'}, prep:{ico:'🧳', k:'v273PrepLab'},
     live:{ico:'🎥', k:'v234Live'}, diary:{ico:'📸', k:'v265DiaryLab'}, call:{ico:'🗣️', k:'v265CallLab'},
     viewer:{ico:'🪪', k:'v180ViewLab'}, transit:{ico:'🚇', k:'v210Transit'}, fx:{ico:'💱', k:'q_fx'},
-    sos:{ico:'🆘', k:'v234Sos'}, nearby:{ico:'🍽️', k:'q_restNearby'}, michelin:{ico:'⭐', k:'q_michelin'}
+    sos:{ico:'🆘', k:'v234Sos'}, nearby:{ico:'🍽️', k:'q_restNearby'}, michelin:{ico:'⭐', k:'q_michelin'},
+    /* v328: 🌏 커뮤니티 퀵앱 — ＋ 목록에 넣고 누르면 커뮤니티 패널을 연다 (v328 모듈) */
+    cShare:{ico:'📔', k:'v276Book'}, cBoard:{ico:'🗺️', k:'v276Board'}, cQa:{ico:'💬', k:'v276Qa'}, cMeet:{ico:'🤝', k:'v276Meet'},
+    cBest:{ico:'🏆', k:'v276Best'}, cDeals:{ico:'🎁', k:'v276Deals'}, cFood:{ico:'🍽️', k:'v285FoodTitle'}
   };
-  var V311_DOCK_ITEM_ORDER = ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin'];
+  var V311_DOCK_ITEM_ORDER = ['cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood', 'alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin'];
   var V311_DOCK_BUSY = false;
   function v311DockLabel(id){
     if(id === 'taxi') return v311T('dockTaxi');
@@ -1177,7 +1183,14 @@
       fx:{ko:'환율',en:'Currency',ja:'為替',zh:'汇率',th:'อัตราแลกเปลี่ยน',vi:'Tỷ giá',es:'Divisa'},
       sos:{ko:'SOS',en:'SOS',ja:'SOS',zh:'SOS',th:'SOS',vi:'SOS',es:'SOS'},
       nearby:{ko:'주변 맛집',en:'Nearby food',ja:'近くのグルメ',zh:'附近美食',th:'ร้านอร่อยใกล้ๆ',vi:'Quán gần đây',es:'Comida cercana'},
-      michelin:{ko:'미슐랭 가이드',en:'Michelin Guide',ja:'ミシュランガイド',zh:'米其林指南',th:'Michelin Guide',vi:'Michelin Guide',es:'Guía Michelin'} };
+      michelin:{ko:'미슐랭 가이드',en:'Michelin Guide',ja:'ミシュランガイド',zh:'米其林指南',th:'Michelin Guide',vi:'Michelin Guide',es:'Guía Michelin'},
+      cShare:{ko:'일기·코스 공유',en:'Diary & course share',ja:'日記・コース共有',zh:'日记·路线分享',th:'แชร์ไดอารี่·เส้นทาง',vi:'Chia sẻ nhật ký·lộ trình',es:'Diario·rutas'},
+      cBoard:{ko:'여행자 보드',en:'Traveler board',ja:'旅行者ボード',zh:'旅行者看板',th:'กระดานนักเดินทาง',vi:'Bảng du khách',es:'Tablón de viajeros'},
+      cQa:{ko:'현지 Q&A',en:'Local Q&A',ja:'現地Q&A',zh:'当地问答',th:'ถาม-ตอบในพื้นที่',vi:'Hỏi đáp địa phương',es:'Preguntas locales'},
+      cMeet:{ko:'동행·번개',en:'Meetups',ja:'同行・出会い',zh:'同行·约伴',th:'เดินทางด้วยกัน',vi:'Đồng hành',es:'Compañeros'},
+      cBest:{ko:'베스트 여행기',en:'Best trip logs',ja:'ベスト旅行記',zh:'精选游记',th:'บันทึกทริปยอดนิยม',vi:'Nhật ký hay nhất',es:'Mejores diarios'},
+      cDeals:{ko:'제휴 특가',en:'Partner deals',ja:'提携お得情報',zh:'合作优惠',th:'ดีลพาร์ตเนอร์',vi:'Ưu đãi đối tác',es:'Ofertas aliadas'},
+      cFood:{ko:'맛집 후기',en:'Food reviews',ja:'グルメ口コミ',zh:'美食评价',th:'รีวิวร้านอร่อย',vi:'Đánh giá quán ngon',es:'Reseñas de comida'} };
     var row = fb[id] || {}; return row[v311Lang()] || row.en || row.ko || id;
   }
   function v311DockSave(arr){ try{ localStorage.setItem(V311_DOCK_KEY, JSON.stringify(arr || [])); }catch(e){} }
@@ -1315,9 +1328,30 @@
         if(d0.fixed) return;
         if(d0.armed && d0.moved){
           V311_DOCK_SUPPRESS_UNTIL = (new Date()).getTime() + 420;
-          var dx = ((ev && ev.clientX != null) ? Number(ev.clientX) : d0.x) - d0.x;
-          var dy = ((ev && ev.clientY != null) ? Number(ev.clientY) : d0.y) - d0.y;
-          if(Math.abs(dx) >= 24 || Math.abs(dy) >= 24) v311DockRemove(d0.id);
+          var endX = ((ev && ev.clientX != null) ? Number(ev.clientX) : d0.x);
+          var endY = ((ev && ev.clientY != null) ? Number(ev.clientY) : d0.y);
+          /* v328: 꾹 눌러 끌면 순서를 자유롭게 이동(가장 가까운 슬롯) · 바로가기 바 위·아래로 크게 벗어나면 빼기 */
+          var rr = (row && row.getBoundingClientRect) ? row.getBoundingClientRect() : null;
+          var outY = rr ? (endY < rr.top - 34 || endY > rr.bottom + 34) : (Math.abs(endY - d0.y) >= 90);
+          if(outY){ v311DockRemove(d0.id); return; }
+          var arr = v311DockLoad();
+          var from = arr.indexOf(d0.id);
+          if(from >= 0){
+            var btns = row.querySelectorAll ? row.querySelectorAll('.v269qbtn[data-v311-custom]') : [];
+            var target = from, bestD = Infinity;
+            for(var bi = 0; bi < btns.length; bi++){
+              var br = btns[bi].getBoundingClientRect ? btns[bi].getBoundingClientRect() : null; if(!br) continue;
+              var dist = Math.abs(endX - (br.left + br.width / 2)) + Math.abs(endY - (br.top + br.height / 2)) * 0.25;
+              if(dist < bestD){ bestD = dist; target = arr.indexOf(String(btns[bi].getAttribute('data-v269-run') || '')); }
+            }
+            if(target >= 0 && target !== from){
+              arr.splice(from, 1);
+              arr.splice(target, 0, d0.id);
+              v311DockSave(arr);
+              v311DockRender();
+              v311Toast(v311T('dockMoved'));
+            }
+          }
         }
       }
       window.addEventListener('pointerup', dockEnd);

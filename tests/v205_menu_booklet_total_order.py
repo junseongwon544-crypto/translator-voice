@@ -138,12 +138,12 @@ print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
 # v210: 버전이 1.0.12(v210)으로 올라가도 v205 기능 검사는 그대로 통과해야 한다
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127', len(re.findall(r"appVersion:\{[^}]*1\.0\.127[^}]*\}", html)) >= 1
-      and all(("June bee Version 1.0.127" in html) for _ in [0]))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128', len(re.findall(r"appVersion:\{[^}]*1\.0\.128[^}]*\}", html)) >= 1
+      and all(("June bee Version 1.0.128" in html) for _ in [0]))
 check('v205 공지 카드 7개 국어', html.count('✨ June bee v205') == 7)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())

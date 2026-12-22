@@ -92,16 +92,16 @@ def var_line(name):
     return m.group(0) if m else ''
 
 
-print('[① 버전 292 / 1.0.127 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.128 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327 · versionName 1.0.127',
-      vc is not None and int(vc.group(1)) == 327 and vn is not None and vn.group(1) == '1.0.127')
-check('1.0.127 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.127') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '127'" in html
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "June bee Version 1.0.127" in html, str(html.count('1.0.127')))
+check('gradle versionCode 328 · versionName 1.0.128',
+      vc is not None and int(vc.group(1)) == 328 and vn is not None and vn.group(1) == '1.0.128')
+check('1.0.128 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.128') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '128'" in html
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "June bee Version 1.0.128" in html, str(html.count('1.0.128')))
 cards = re.findall(r'✨ June bee v291 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['퀵 메뉴', '배터리 제한 없음', '일직선', '알약 탭', '붙여넣기', '정오', '오늘의 숙소 기준', '3장', '90%']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -249,13 +249,16 @@ swend = func_src(html, 'v178SwipeEnd')
 check('③ v285SwipeTarget — 비서 모드 ON 일직선(범위 벗어나면 \'\') · OFF 는 기존 순환 유지',
       "if(v285SwipeMode() === 'assistant'){" in sw_t and "if(ni < 0 || ni >= ring.length) return '';" in sw_t
       and 'ring[(i + step + ring.length) % ring.length]' in sw_t)
-check('③ aiSwipeFire — 비서 모드 ON: 번역기 right→커뮤니티 유지 · 번역기 left 차단(\'\') · 비서만 열림 right(왼쪽→오른쪽) 차단(\'\') · 왼쪽→커뮤니티 유지',
-      "if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant') return '';" in fire
-      and "if(v291swMode === 'assistant') return '';" in fire
-      and 'v285OpenCommunityFromTranslator()' in fire and "return 'community'" in fire)
-check('③ v178SwipeEnd — aiModal 왼쪽→오른쪽(dx>0) 비서 모드 ON 이면 차단 · dx<0 커뮤니티 열기 유지',
-      "if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant'){" in swend
-      and 'return \'\';' in swend and "if(dx < 0){" in swend and "v291MarkSwipeFire" in swend)
+check('③ aiSwipeFire — v328 ring 인라인(ON [community, assistant, translator] · OFF [community, translator, assistant]) · v285OpenCommunityFromTranslator · assistant 타깃 aiSwipeOpenAssistant · AI 대화 스와이프 제거',
+      "if(typeof v285SwipeMode === 'function') v328mode = v285SwipeMode();" in fire
+      and "['community', 'assistant', 'translator']" in fire and "['community', 'translator', 'assistant']" in fire
+      and "(v328mode === 'assistant') ? ''" in fire
+      and 'v285OpenCommunityFromTranslator()' in fire and "return 'community'" in fire
+      and 'aiSwipeOpenVoice' not in fire)
+check('③ v178SwipeEnd — v328: aiModal 은 ring(v328amRing)으로 community/translator 타깃 계산 · v291MarkSwipeFire · ON 이면 left→translator(closeAiModal) · right→community',
+      'v285SwipeMode' in swend and 'v291MarkSwipeFire' in swend
+      and "['community', 'assistant', 'translator']" in swend and "if(v328amT === 'community')" in swend
+      and "return (dx < 0) ? 'left' : 'right';" in swend)
 wire_h = func_src(html, 'wireSwipeHints')
 paint_h = func_src(html, 'paintSwipeHints')
 check('③ #swipeHintLeft 탭 전용 — click 에서 v291HintTapBlocked 검사 · touchstart/move/end 가로 스와이프 기록 · paintSwipeHints 가 v291SyncEdgeTabs 호출',
@@ -276,9 +279,10 @@ check('④ CSS — .v283commtab.left 거울 알약 · triptab/trcomm 색 · #swi
       and '#swipeHintRight{height:96px !important' in css291 and 'border-radius:14px 0 0 14px' in cut('#swipeHintRight{', '}', css291))
 sync_src = func_src(html, 'v291SyncEdgeTabs')
 edge_wire = cut('(function v291EdgeTabWire(){', '})();', html)
-check('④ v291SyncEdgeTabs — 비서 모드 ON 이면 #swipeHintRight(비서 탭) 숨김 · #v291TrCommTab 표시 / OFF 반대 · 라벨 7개 국어',
+check('④ v291SyncEdgeTabs — 비서 모드 ON 이면 #swipeHintRight(비서 탭) 숨김 · #v291TrCommTab 표시 / OFF 반대 · 라벨 7개 국어 · v328 알약 라벨 ON/OFF 전환',
       'mode === \'assistant\'' in sync_src and 'swipeHintRight' in sync_src and 'v291TrCommTab' in sync_src
-      and 'v291T(\'tabCommunity\')' in sync_src and 'v291T(\'tabTrip\')' in sync_src and 'v291T(\'tabTranslator\')' in sync_src)
+      and "'tabCommunity'" in sync_src and "'tabTrip'" in sync_src and "'tabTranslator'" in sync_src
+      and 'v283CommTabLab' in sync_src and 'v328pbShort' not in sync_src)
 check('④ v291EdgeTabWire — 커뮤니티 비서 탭(오른쪽 스와이프=복귀) · 번역기 탭(왼쪽 스와이프=v283CommToTranslator) · 번역기 커뮤니티 탭(v285OpenCommunityFromTranslator)',
       "wireTab('v291CommTripTab', 'right'" in edge_wire and 'v276CommBack' in edge_wire
       and "wireTab('v291CommTrTab', 'left'" in edge_wire and 'v283CommToTranslator' in edge_wire
@@ -299,8 +303,8 @@ JSON.stringify(out);
     qs = json.loads(quickjs.Context().eval(S_H))
 except Exception as exc:  # noqa: BLE001
     print('  quickjs(swipe) 오류:', str(exc)[:200]); qs = {}
-check('quickjs: ③ 비서 모드 ON 일직선 [비서→커뮤니티→번역기] 양 끝 \'\' 차단 · OFF 는 3단 순환 양방향 유지',
-      qs.get('onL') == ['community', 'translator', ''] and qs.get('onR') == ['', 'assistant', 'community']
+check('quickjs: ③ v328 비서 모드 ON 일직선 [커뮤니티→비서→번역기] 양 끝 \'\' 차단 · OFF 는 [커뮤니티→번역기→비서] 순환 양방향 유지',
+      qs.get('onL') == ['translator', 'assistant', ''] and qs.get('onR') == ['community', '', 'assistant']
       and qs.get('offL') == ['assistant', 'community', 'translator'] and qs.get('offR') == ['community', 'translator', 'assistant'], str(qs))
 
 # aiSwipeFire quickjs
@@ -334,12 +338,13 @@ try:
     qf = json.loads(quickjs.Context().eval(F_H))
 except Exception as exc:  # noqa: BLE001
     print('  quickjs(aiSwipeFire) 오류:', str(exc)[:200]); qf = {}
-check('quickjs: ③ aiSwipeFire 비서 모드 ON — 번역기 right→community · translator left→\'\' 차단 · 비서 close left→community · 비서 close right→\'\' 차단 · OFF 는 left→assistant 유지',
-      qf.get('onR', {}).get('r') == 'community' and qf.get('onR', {}).get('calls') == ['openAi', 'comm:right']
+check('quickjs: ③ v328 aiSwipeFire — ON: 번역기 right→assistant(asst) · left→\'\' · 비서 close left→번역기(close-assistant) · close right→community · OFF: right→community(openAi+comm:right) · left→assistant',
+      qf.get('onR', {}).get('r') == 'assistant' and qf.get('onR', {}).get('calls') == ['asst']
       and qf.get('onL', {}).get('r') == '' and qf.get('onL', {}).get('calls') == []
-      and qf.get('onCloseL', {}).get('r') == 'community'
-      and qf.get('onCloseR', {}).get('r') == '' and qf.get('onCloseR', {}).get('calls') == []
-      and qf.get('offR', {}).get('r') == 'right' and qf.get('offL', {}).get('r') == 'assistant', str(qf))
+      and qf.get('onCloseL', {}).get('r') == 'close-assistant'
+      and qf.get('onCloseR', {}).get('r') == 'community' and qf.get('onCloseR', {}).get('calls') == ['comm:right']
+      and qf.get('offR', {}).get('r') == 'community' and qf.get('offR', {}).get('calls') == ['openAi', 'comm:right']
+      and qf.get('offL', {}).get('r') == 'assistant', str(qf))
 try:
     ht_h = r'''
 var v291SwipeFireAt = 0, v291HintSwipeAt = 0, v291HintMoved = false;

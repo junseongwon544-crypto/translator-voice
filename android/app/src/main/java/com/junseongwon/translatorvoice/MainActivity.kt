@@ -584,7 +584,8 @@ class MainActivity : Activity() {
         const val PAUSE_CLIP_GAIN = 1.0f
         const val SPEAK_CUE_GAIN = 1.0f
         /** v326 🛡️ 자동 모드(noSco1)에서 통화 라우팅이 다시 켜졌는지 확인하는 간격 — 모노↔스테레오 왔다갔다 방지 */
-        const val AUTO_SCO_GUARD_MS = 1000L
+        /* v328: 반복 가드 1000 → 400ms (시스템이 SCO/통화 모드를 다시 켜는 걸 더 빨리 정리) */
+        const val AUTO_SCO_GUARD_MS = 400L
         /** v232 🎧 이어폰 모드 — 항상 폰 본체 마이크 + 고음질 A2DP 스테레오 (SCO 를 아예 안 켜 음질이 왔다갔다하지 않는다) */
         const val EARPHONE_A2DP_SWITCH_MS = 0L
         /** v243: 📴 화면 꺼짐 JS 타이머 정지 우회 — 1.5초마다 window.jb243EarPulse() 펄스 간격 */
@@ -607,8 +608,8 @@ class MainActivity : Activity() {
         //   v198: 1000 → 1500ms — 삼성 TTS 스피커 꼬리가 onDone 뒤에도 1초 넘게 남아 두 번 읽혔다
         const val TTS_MIC_GAP_MS = 1500L
         /** v327 ⏱️ 자동 대화 + 이어폰(폰 마이크 · A2DP 스테레오 — autoStereoNoSco) 은 이어폰 소리가 폰 마이크로 돌아오지 않으므로
-         *   TTS 가 끝난 뒤 마이크를 여는 대기를 600ms 로 줄인다 (스피커 1500 유지 · 준 제보 "Turn 나오고 나서 말해도 입력이 3초 뒤") */
-        const val AUTO_EAR_TTS_MIC_GAP_MS = 600L
+         *   TTS 가 끝난 뒤 마이크를 여는 대기를 줄인다 (스피커 1500 유지 · v328: 600→1000ms "순서 바뀜이 너무 빨라졌어. 숨 돌릴 여유가 없어.") */
+        const val AUTO_EAR_TTS_MIC_GAP_MS = 1000L
         /** v232: 🎧 이어폰 모드는 폰 스피커 울림이 없으므로 TTS 뒤 마이크 대기를 250ms 로 짧게 (문장 간 15초 지연 수정) */
         const val EARPHONE_TTS_MIC_GAP_MS = 250L
         /** v233 🌐 인앱 브라우저 자동 번역 — WebView 안에서 도는 스크립트 (onPageFinished 마다 evaluateJavascript 로 주입).
@@ -5419,6 +5420,7 @@ class MainActivity : Activity() {
                     btColdStart = false
                     WhisperSpeech.bluetoothMic = false
                     try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }
+                    try { deepgramSpeech?.setNoScoMode(true) } catch (t: Throwable) { }
                     try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
                     try { clearCommAudioForStereo() } catch (t: Throwable) { }
                     Log.i(TAG, "v323 자동모드 스테레오 SCO 차단 ON → 통화 라우팅 정리 (noSco=true)")
@@ -5428,6 +5430,7 @@ class MainActivity : Activity() {
                         try { ui.removeCallbacks(autoScoGuardRunnable); ui.postDelayed(autoScoGuardRunnable, AUTO_SCO_GUARD_MS) } catch (t: Throwable) { }
                     }
                 } else {
+                    try { deepgramSpeech?.setNoScoMode(false) } catch (t: Throwable) { }
                     ui.post { try { ui.removeCallbacks(autoScoGuardRunnable) } catch (t: Throwable) { } }
                 }
                 true
@@ -5482,12 +5485,15 @@ class MainActivity : Activity() {
             }
         }
 
-        /** v325 🎵 대기 종료(재개·정지) — 멜로디·안내를 즉시 멈춘다 (v326: MediaPlayer pause + seekTo(0)) */
+        /** v325 🎵 대기 종료(재개·정지) — 멜로디를 즉시 멈춘다 (v326: MediaPlayer pause + seekTo(0))
+         *  · v328: 여기서 stopVoiceClipNow() 를 부르지 않는다 — 재개 순간 pauseEnd 의 ui.post{stopVoiceClipNow} 가
+         *    바로 뒤 playSpeakCue 의 playVoiceClipNow 보다 늦게 실행되면 Speak 큐(「차례」)가 첫 음절에서 잘렸다.
+         *    안내·큐 클립 정지는 stopAudioAll 쪽 JS 의 stopVoiceClip() 이 맡고, 재개 때는 playVoiceClipNow 가
+         *    재생 직전에 stopVoiceClipLocked() 로 앞 클립을 한 번에 바꿔 단다. */
         @JavascriptInterface
         fun pauseEnd(): Boolean {
             pauseSeq++
             ui.post {
-                try { stopVoiceClipNow() } catch (t: Throwable) { }
                 try { stopPauseMusicNow() } catch (t: Throwable) { }
             }
             return true
@@ -6805,14 +6811,16 @@ class MainActivity : Activity() {
     private fun autoScoGuardTick(reason: String) {
         if (!autoStereoNoSco) return
         try {
-            if (btKeepSession || earScoKeep()) return
+            /* v328: noSco1 인 자동 대화에서는 btKeepSession · earScoKeep 어느 것도 SCO 를 허용하지 않는다 (earScoKeep 는 noSco 면 이미 false) */
+            if (earScoKeep()) return
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
             amObserve(am, "guard")
             val scoOpen = isBluetoothCommOpen(am)
             val commMode = am.mode == AudioManager.MODE_IN_COMMUNICATION
             val scoOn = try { am.isBluetoothScoOn } catch (t: Throwable) { false }
-            if (!scoOpen && !commMode && !scoOn) return
-            Log.i(TAG, "v326 autoScoGuard($reason) — noSco1 인데 통화 라우팅 남음(sco=$scoOpen mode=${am.mode} scoOn=$scoOn) → 정리")
+            val commDev = try { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.communicationDevice else null } catch (t: Throwable) { null }
+            if (!scoOpen && !commMode && !scoOn && commDev == null) return
+            Log.i(TAG, "v326 autoScoGuard($reason) — noSco1 인데 통화 라우팅 남음(sco=$scoOpen mode=${am.mode} scoOn=$scoOn commDev=${commDev?.type}) → 정리")
             amTrack("autoScoGuard", "devClr")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try { am.clearCommunicationDevice() } catch (t: Throwable) { }
@@ -7271,6 +7279,8 @@ class MainActivity : Activity() {
     // =====================================================================
 
     private fun beginListen(langTag: String, continuing: Boolean, wantInterim: Boolean, tries: Int = 0) {
+        // v328 🛡️ 자동 모드(noSco1) — 듣기 시작 전에 남아 있는 통화 라우팅(SCO·모드3)을 한 번 더 정리
+        if (autoStereoNoSco) { try { autoScoGuardSoon("beginListen") } catch (t: Throwable) { } }
         // v237 📞 통화 중에는 이어폰 모드 듣기를 시작하지 않는다
         if (earphoneMode && earphonePausedByCall) return
         if (!hasMic()) {
@@ -7461,6 +7471,8 @@ class MainActivity : Activity() {
         }
         /* v326 🎛️ 테스트 튜닝값(증폭·문턱·게이트) — 자동 대화(폰 마이크)에도 적용되므로 이어폰 모드가 아니어도 넘긴다 */
         try { ds.setEarphoneTune(earTuneGain, earTuneGateOn, earTuneFloorDb, earTuneEndpointMs) } catch (t: Throwable) { }
+        /* v328: 자동 모드(noSco1) 는 폰 본체 마이크(MIC 소스 + 내장 마이크 선호)로만 녹음 — 시스템이 BT 이어폰 SCO 로 돌리지 않게 */
+        try { ds.setNoScoMode(autoStereoNoSco) } catch (t: Throwable) { }
         /* v239 🎧 이어폰 마이크로 듣기 (테스트) 토글도 함께 넘긴다 */
         try { ds.setEarphoneBtMicTest(earphoneBtMicTest) } catch (t: Throwable) { }
         /* v244 🎧 MainActivity.acquireBluetoothMic 이 SCO 라우팅에 성공했는지(WhisperSpeech.bluetoothMic)를 매번 다시 넘긴다 —

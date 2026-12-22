@@ -114,13 +114,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
 check('v233 공지 카드 7개 국어', html.count('✨ June bee v233 ') == 7, str(html.count('✨ June bee v233 ')))
 cards = re.findall(r'✨ June bee v233 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v233 공지 카드 7장 추출 · 비한국어 6장 한국어 0건',
@@ -161,9 +161,9 @@ check('DeepgramSpeech — v234 로컬 침묵 판정: 이어폰은 endpointingMs(
       and 'if (speechFound && elapsedMs - lastVoicedMs >= silenceBreakMs) {' in DG_KT
       and 'if (dgQuietFor >= silenceBreakMs) { cutWhy = "local"; break }' in DG_KT   # v254 Deepgram 이 아직 듣는 중이면 끊지 않는다
       and 'const val NORMAL_MIN_ENDPOINTING_MS = 1000L' in DG_KT)
-check('TTS 뒤 마이크 재개 속도 유지 — MainActivity EARPHONE_TTS_MIC_GAP_MS 250L · AUTO_EAR_TTS_MIC_GAP_MS 600L · 일반 1500L',
+check('TTS 뒤 마이크 재개 속도 유지 — MainActivity EARPHONE_TTS_MIC_GAP_MS 250L · AUTO_EAR_TTS_MIC_GAP_MS 1000L · 일반 1500L',
       'const val EARPHONE_TTS_MIC_GAP_MS = 250L' in MAIN_KT and 'const val TTS_MIC_GAP_MS = 1500L' in MAIN_KT
-      and 'const val AUTO_EAR_TTS_MIC_GAP_MS = 600L' in MAIN_KT
+      and 'const val AUTO_EAR_TTS_MIC_GAP_MS = 1000L' in MAIN_KT
       and 'val ttsGapMs = if (earphoneMode) EARPHONE_TTS_MIC_GAP_MS else if (autoStereoNoSco) AUTO_EAR_TTS_MIC_GAP_MS else TTS_MIC_GAP_MS' in MAIN_KT)
 check('index — v221EarTimer 220ms 유지 · v221EarKick(80) 유지',
       '}, 220);' in func_src(html, 'v221EarListen') and '}, 650);' not in func_src(html, 'v221EarListen')

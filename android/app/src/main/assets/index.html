@@ -73,10 +73,7 @@ window.addEventListener('unhandledrejection', function(e){
   .brandline{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;overflow:hidden;
     padding:2px 0}
   .brand::-webkit-scrollbar{display:none}
-  /* v121: 상단 컨트롤 한 줄 — 아이콘 위주 컴팩트(여백 최소) · 넘치면 가로 스크롤
-     v123: 여백을 한 번 더 줄이고(좌우 패딩 4px, gap 3px) 📥 는 '팩', 🗺️ 는 '지도' 글자를 같이 보여 준다
-     v125: 360dp(내용 폭 324px)에서 7개가 스크롤 없이 한 줄 — 좌우 패딩 3px, gap 2px, 라벨 10px,
-           언어 선택은 지구 아이콘을 빼고 이름만. 320dp 같은 아주 좁은 폰만 가로 스크롤 폴백. */
+  /* v121: 상단 컨트롤 한 줄 — */
   .topacts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:2px;width:100%;
     overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     scrollbar-width:none;-ms-overflow-style:none;padding:0}
@@ -7275,7 +7272,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.127</div>
+    <div class="footver">June bee Version 1.0.128</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8457,7 +8454,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.127</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.128</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -13004,9 +13001,7 @@ window.addEventListener('unhandledrejection', function(e){
   //   웹 번역이 더 빨리 오면 예전처럼 웹 번역을 쓴다.
   //   · 웹이 그 전에 실패하면 기다리지 않고 바로 알린다 (상위 체인이 기기 안 번역으로 넘어간다)
   //   · 웹과 기기 번역이 둘 다 실패했을 때만 실패
-  /* v250 ⚡ 기기 번역(ML Kit)이 먼저 떠도 구글(웹) 번역이 늦게 도착하면 더 나은 번역으로 바꾼다
-     · onUpgrade(webText) 는 기기 번역이 이겼고(settled) 웹 번역이 나중에 도착했을 때만 부른다
-     · 기기 번역과 같은 글자면 부르지 않는다 · 웹 번역이 먼저 왔거나 실패하면 종전 그대로 */
+  /* v250 ⚡ 기기 번역(ML Ki */
   function raceSlowDevice(webP, deviceFactory, onUpgrade){
     if(typeof deviceFactory !== 'function') return webP;
     return new Promise(function(done, fail){
@@ -13053,9 +13048,7 @@ window.addEventListener('unhandledrejection', function(e){
     });
   }
 
-  /* v250 ⚡ 늦게 도착한 구글 번역으로 화면 글씨만 바꾼다 — 기록·노트·TTS 는 건드리지 않는다
-     · out : 번역 결과 상자 (누르고 말하기 · 자동 대화 · 이어폰 · 켜놓기) — 지금 보이는 글이 바뀌었다면 무시
-     · input : 아래 마이크(상대 말 → 내 언어) 번역이 위 입력칸에 놓이는 경로 */
+  /* v250 ⚡ 늦게 도착한 구글 번 */
   function v250UpgradeOut(oldText, newText){
     try{
       var up = String(newText == null ? '' : newText).trim();
@@ -15632,9 +15625,7 @@ window.addEventListener('unhandledrejection', function(e){
           if(lockFinalizing) return;                       // 확정 중이면 finishLockedTurn 이 이번 문장을 맡는다
           var lockSaid = heard && !!lockSpokenText(w);
           if(lockSaid){
-            /* v235: 말이 있었던 세션 — 남은 대기시간만 확인하고 확정을 기다린다.
-               v234 까지는 여기서 곧바로 다시 듣기를 열어, 확정 직전에 새 마이크를 열었다 닫는 일이 반복됐다
-               (그 사이 Deepgram 세션이 취소되며 '켜놓기가 안 되는' 상태가 됐다). */
+            /* v235: 말이 있었던 세션 —  */
             keepLockSilenceTimer(w);
             return;
           }
@@ -15990,9 +15981,9 @@ window.addEventListener('unhandledrejection', function(e){
 
   /* ==== v156 echo guard + hold tail — tests/ui_echo_map_v156.py 가 이 블록을 그대로 실행해 검사한다 ==== */
   var V156_SPEAK_GAP_MS = 1000;       // 읽기가 끝난 뒤 마이크를 다시 열기까지 쉬는 시간 (v180: 450 → 1000)
-  /* v327 🎧 자동 대화+이어폰: TTS→마이크 갭 600ms (스피커·핸즈프리 그대로) */
+  /* v327 🎧 자동 대화+이어폰: TTS→마이크 갭 (v328: 600→1000ms — 숨 돌릴 여유 · 스피커·핸즈프리 그대로) */
   function v327Gap(base){
-    try{ if(typeof dialogOn !== 'undefined' && dialogOn && typeof window !== 'undefined' && window.v318 && typeof window.v318.earbudConnected === 'function' && window.v318.earbudConnected()) return Math.min(base, 600); }catch(e327){}
+    try{ if(typeof dialogOn !== 'undefined' && dialogOn && typeof window !== 'undefined' && window.v318 && typeof window.v318.earbudConnected === 'function' && window.v318.earbudConnected()) return Math.min(base, 1000); }catch(e327){}
     return base;
   }
   var V156_HOLD_TAIL_MS = 250;        // 손을 뗀 뒤에도 마이크를 더 열어 두는 꼬리
@@ -16225,10 +16216,7 @@ window.addEventListener('unhandledrejection', function(e){
     while(i < n && a.charAt(i) === b.charAt(i)) i++;
     return (i / n) >= 0.7;
   }
-  /* v180: 방금 TTS로 읽어 준 문장이 마이크로 되돌아온 것인가 (6초 · 70% 규칙 + v198 낱말 겹침)
-     · 같거나, 한쪽이 다른 쪽을 품고 있거나(짧은 쪽이 긴 쪽의 절반 이상), 글자 유사도 70% 이상 → 에코
-     · v198: 낱말 겹침 50% 이상 또는 앞머리 70% 이상 같아도 에코 (6초 창 안)
-     · 4글자보다 짧은 말("네"·"예")은 사용자의 대답일 수 있어 버리지 않는다 */
+  /* v180: 방금 TTS로 읽어 준 */
   function v180IsTtsEcho(q, now){
     var t = '';
     try{ t = (typeof cleanNorm === 'function') ? cleanNorm(q) : String(q == null ? '' : q).toLowerCase().replace(/\s+/g, ''); }catch(e){ t = ''; }
@@ -16747,9 +16735,9 @@ window.addEventListener('unhandledrejection', function(e){
 
   // v116: 자동 대화 모드도 화면의 대기속도를 쓴다 — 지금 듣는 쪽 패널의 값
   //   위 패널( pair[0] )로 들을 때는 #waitSel, 아래 패널로 들을 때는 #waitSel2
-  /* v234: 자동 대화 말 끝 대기 최소 — v325: 1.0초 · v326: ko 차례 1.0초 / 그 밖(en 등) 1.4초 (v221EarOn 이면 v 그대로) */
-  var V234_DIALOG_SILENCE_MIN_MS = 1000;
-  var V326_EN_SILENCE_MIN_MS = 1400; /* v326: ko 1.0s / other 1.4s */
+  /* v234 자동 대화 말 끝 대기 최소 — v328: ko 1.5초 · 그 밖(en 등) 1.7초 (v221EarOn 이면 v 그대로) */
+  var V234_DIALOG_SILENCE_MIN_MS = 1500;
+  var V326_EN_SILENCE_MIN_MS = 1700; /* v328: ko 1.5s / other(en 등) 1.7s */
   function dialogSilenceMs(){
     var v = dialogWaitMs(String(listenLang) === String(getDialogPair()[0]), GATHER_MS, GATHER_MS_2);
     try{ if(typeof v221EarOn !== 'undefined' && v221EarOn) return v; }catch(eE){}
@@ -16789,7 +16777,8 @@ window.addEventListener('unhandledrejection', function(e){
   function armDialogSilence(delayMs, text){
     clearTimeout(gatherTimer);
     dialogPendingText = String(text == null ? '' : text).trim() || dialogSpokenText();
-    var ms = dialogSilenceLeftMs((delayMs == null) ? dialogSilenceMs() : delayMs);
+    /* v328: JS 확정 타이머에 +300ms 여유 — Deepgram endpointing(srFinal)이 먼저 문장을 끊을 기회를 준다 */
+    var ms = dialogSilenceLeftMs((delayMs == null) ? (dialogSilenceMs() + 300) : delayMs);
     gatherTimer = setTimeout(dialogSentenceEnd, ms);
   }
   // 확정 대기만 정리한다 (누적 텍스트는 그대로 — 이어 듣기에서 쓴다)
@@ -21045,7 +21034,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '127';
+    if(!ver) ver = '1.0.' + '128';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -23827,8 +23816,8 @@ window.addEventListener('unhandledrejection', function(e){
   var AI_SWIPE_BLOCK_TAGS = { SELECT:1, OPTION:1, BUTTON:1, VIDEO:1, IFRAME:1 };
   var AI_SWIPE_BLOCK_CLASSES = ['topacts', 'langgrid', 'langall', 'langpanel', 'langsearch', 'chips'];
   function aiSwipeModalIds(){
-    /* v283: v276CommModal(챕터 2 커뮤니티) 포함 — 커뮤니티가 열린 동안 이 스와이프 핸들러가 비서를 닫아 버리지 않게 */
-    return ['aiModal', 'v276CommModal', 'aiVoiceModal', 'v285FoodModal', 'transitModal', 'setModal', 'helpModal', 'noticeModal', 'langPanel', 'mapDrawer', 'mapModal',
+    /* v283: v276CommModal(챕터 2 커뮤니티) 포함 · v328: 🧰 전체 메뉴(#v234DrawerModal)가 열려 있으면 스와이프로 화면 전환 금지 */
+    return ['aiModal', 'v276CommModal', 'v234DrawerModal', 'aiVoiceModal', 'v285FoodModal', 'transitModal', 'setModal', 'helpModal', 'noticeModal', 'langPanel', 'mapDrawer', 'mapModal',
             'onboardModal', 'proModal', 'v228ProModal', 'packModal', 'aiConnectModal', 'aiGuideZoom', 'photoBox',
             'taxiModal', 'sosModal', 'weatherModal', 'tipModal', 'airportModal', 'ledgerModal', 'ripoffModal', 'bigShowModal'];
   }
@@ -24024,60 +24013,38 @@ window.addEventListener('unhandledrejection', function(e){
     }catch(err){ aiSwipeArmed = false; return false; }
   }
   // 화면은 한 번만 연다 (touchmove 에서 먼저 열었으면 touchend 에서 또 열지 않는다)
-  // v258: 메인 화면 스와이프 방향 (준 요청 2026-12-20)
-  //   · 메인 화면(아무것도 안 열림): 왼쪽→오른쪽('right')으로 밀면 AI 대화(#aiVoiceModal)가 열린다.
-  //     v283: 오른쪽→왼쪽('left')으로 밀면 여행 비서(#aiModal)가 열린다 (3단 순환: 번역기 → 비서 → 커뮤니티 → 번역기)
-  //   · 여행 비서만 열려 있을 때: 오른쪽→왼쪽('left')은 🌏 커뮤니티(챕터 2)를 열고, 왼쪽→오른쪽('right')은 닫는다 (v283)
-  //   · AI 대화가 열려 있을 때: v178 창 스와이프 스택(V178_LAYERS 의 aiVoiceModal)이 오른쪽→왼쪽으로 닫는다 (v258)
+  // v328: 3화면 스와이프 순서 — 번역기 모드 [커뮤니티-번역기-비서] 순환 · 비서 모드 [커뮤니티-비서-번역기] 일직선
+  //   · right(왼쪽→오른쪽)=이전 · left(오른쪽→왼쪽)=다음 · 목표는 v285SwipeTarget 이 정한다
+  //   · 번역기에서 왼쪽→오른쪽 스와이프 = 이제 🌏 커뮤니티 (AI 대화 #aiVoiceModal 은 버튼 #swipeHintLeft 로만 연다)
   function aiSwipeFire(dir){
     if(!dir || aiSwipeFired) return '';
     aiSwipeFired = true;
     aiSwipeArmed = false;
     try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291){}
-    /* v283: 3단 순환 스와이프 — 번역기 → 여행 비서 → 🌏 커뮤니티(챕터 2) → 번역기
-       · 오른쪽→왼쪽(dir 'left'): 번역기 → 여행 비서 → 커뮤니티 → 번역기
-       · 왼쪽→오른쪽(dir 'right'): 커뮤니티 → 여행 비서 → 번역기 (번역기에서는 기존대로 AI 음성 대화) */
-    if(aiSwipeMode === 'close'){
-      if(dir === 'left'){
-        try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity('left')) return 'community'; } }catch(e283c){}
-        if(typeof closeAiModal === 'function'){ closeAiModal(); return 'close-assistant'; }
+    var v328mode = 'translator';
+    try{ if(typeof v285SwipeMode === 'function') v328mode = v285SwipeMode(); else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v328mode = 'assistant'; }catch(e328m){}
+    var v328ring = (v328mode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
+    var v328from = (aiSwipeMode === 'close') ? 'assistant' : 'translator';
+    var v328fi = v328ring.indexOf(v328from), v328ni = v328fi + (dir === 'right' ? -1 : 1), tgt = '';
+    if(v328ni < 0 || v328ni >= v328ring.length) tgt = (v328mode === 'assistant') ? '' : v328ring[(v328ni + v328ring.length) % v328ring.length];
+    else tgt = v328ring[v328ni];
+    if(tgt === 'community'){
+      if(aiSwipeMode === 'close'){
+        try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity(dir)) return 'community'; } }catch(e328c){}
         return '';
       }
-      if(dir === 'right'){
-        /* v291: 비서 모드 ON 은 여행 비서가 맨 왼쪽 끝 — 왼쪽→오른쪽('right')으로는 넘어가지 않는다(차단) */
-        try{ if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant') return ''; }catch(e291b){}
-        if(typeof closeAiModal === 'function'){ closeAiModal(); return 'close-assistant'; }
-      }
+      try{ if(typeof v285OpenCommunityFromTranslator === 'function' && v285OpenCommunityFromTranslator()) return 'community'; }catch(e328c2){}
       return '';
     }
-    if(dir === 'right'){
-      /* v285: 비서 모드 ON 순환(여행 비서 → 커뮤니티 → 번역기 → 여행 비서)이면
-         번역기에서 왼쪽→오른쪽(prev) 스와이프 = 커뮤니티 · OFF 는 기존대로 AI 음성 대화 */
-      var v285swMode = 'translator';
-      try{
-        if(typeof v285SwipeMode === 'function') v285swMode = v285SwipeMode();
-        else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v285swMode = 'assistant';
-      }catch(e285m){}
-      if(v285swMode === 'assistant'){
-        try{
-          if(typeof v285OpenCommunityFromTranslator === 'function' && v285OpenCommunityFromTranslator()) return 'community';
-        }catch(e285c){}
-      }
-      if(typeof aiSwipeOpenVoice === 'function'){ aiSwipeOpenVoice(); return 'right'; }
-      if(typeof openAiVoiceModal === 'function'){ openAiVoiceModal(); return 'right'; }
+    if(tgt === 'translator'){
+      if(aiSwipeMode === 'close'){ try{ if(typeof closeAiModal === 'function'){ closeAiModal(); return 'close-assistant'; } }catch(e328t){} }
       return '';
     }
-    if(dir === 'left'){
-      /* v291: 비서 모드 ON 은 번역기가 맨 오른쪽 끝 — 오른쪽→왼쪽('left')으로는 넘어가지 않는다(차단) */
-      try{
-        var v291swMode = 'translator';
-        if(typeof v285SwipeMode === 'function') v291swMode = v285SwipeMode();
-        else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v291swMode = 'assistant';
-        if(v291swMode === 'assistant') return '';
-      }catch(e291c){}
-      /* v283: 번역기 첫 화면에서 오른쪽→왼쪽으로 밀면 여행 비서가 열린다 (비서 모드 OFF) */
-      try{ if(typeof aiSwipeOpenAssistant === 'function' && aiSwipeOpenAssistant()) return 'assistant'; }catch(e283a){}
-      try{ if(typeof openAiModal === 'function'){ openAiModal(); return 'assistant'; } }catch(e283b){}
+    if(tgt === 'assistant'){
+      if(aiSwipeMode !== 'close'){
+        try{ if(typeof aiSwipeOpenAssistant === 'function' && aiSwipeOpenAssistant()) return 'assistant'; }catch(e328a){}
+        try{ if(typeof openAiModal === 'function'){ openAiModal(); return 'assistant'; } }catch(e328b){}
+      }
     }
     return '';
   }
@@ -37240,9 +37207,7 @@ window.addEventListener('unhandledrejection', function(e){
         }
       }
       if(v291slotHit) return { hotel:v291slotHit, why:v291slotWhy };
-      /* ② 항공권 도착일·시간 기준 — 도착일 A 가 1일차(00:00~05:59 새벽 도착도 그 새벽부터 1일차)
-            · 다음 일차 전환은 A+k일 12:00 정오 — 그 날짜 숙소의 다음 날 12:00 이 지나면 다음 일차로
-            · 숙소에 체크인 날짜가 없으면 항공권 도착일 + (day-1) 일 기준 */
+      /* ② 항공권 도착일·시간 기준 —  */
       if(v291arr && v291arr.date){
         var v291dayNo = 0;
         try{ v291dayNo = (typeof v291FlightDayNo === 'function') ? v291FlightDayNo(v291arr, v291now) : 0; }catch(eD291){ v291dayNo = 0; }
@@ -40474,9 +40439,7 @@ window.addEventListener('unhandledrejection', function(e){
   })();
 
   /* ---------- ③ 뒤로 가기 · ② 밀어서 닫기 — 열린 창 목록 ---------- */
-  /* 위에서부터(가장 위에 떠 있는 것부터) 닫는다. 같은 목록을 뒤로 가기 버튼과 좌우 스와이프가 함께 쓴다.
-     close 는 그 창의 원래 닫기 함수(없는 이름이면 try/catch 로 조용히 넘어가고 hidden 만 내린다),
-     body 는 그 창이 열릴 때 붙는 body class (닫을 때 같이 뗀다). */
+  /* 위에서부터(가장 위에 떠 있는 것 */
   var V178_LAYERS = [
     // v234: 🧰 전체 여행 도구 서랍 — 뒤로 가기로 가장 먼저 닫는다
     { id:'v234DrawerModal', close:function(){ try{ if(typeof window.v234DrawerClose === 'function') window.v234DrawerClose(); }catch(e){} } },
@@ -40718,31 +40681,43 @@ window.addEventListener('unhandledrejection', function(e){
         // v252: 여행 비서(#aiModal) — v180 의 「오른쪽으로만 닫힘」을 풀고 좌우 어느 쪽으로 밀어도 닫는다.
             if(L.id === 'aiModal'){
           try{ if(v178AiInnerClose()) return (dx < 0) ? 'left' : 'right'; }catch(eIC){}
-          /* v291: 비서 모드 ON 은 여행 비서가 맨 왼쪽 끝 — 왼쪽→오른쪽(dx > 0)으로는 넘어가지 않는다(차단) */
-          if(dx > 0){
-            try{
-              if(typeof v285SwipeMode === 'function' && v285SwipeMode() === 'assistant'){
-                try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291a){}
-                return '';
-              }
-            }catch(eM291b){}
+          try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291a){}
+          /* v328: 비서 화면 스와이프 목표 — OFF right=번역기 · left=커뮤니티 / ON right=커뮤니티 · left=번역기 */
+          var v328amMode = 'translator';
+          try{ if(typeof v285SwipeMode === 'function') v328amMode = v285SwipeMode(); else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v328amMode = 'assistant'; }catch(e328sm){}
+          var v328amRing = (v328amMode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
+          var v328amNi = v328amRing.indexOf('assistant') + (dx < 0 ? 1 : -1), v328amT = '';
+          if(v328amNi < 0 || v328amNi >= v328amRing.length) v328amT = (v328amMode === 'assistant') ? '' : v328amRing[(v328amNi + v328amRing.length) % v328amRing.length];
+          else v328amT = v328amRing[v328amNi];
+          if(v328amT === 'community'){
+            try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity(dx < 0 ? 'left' : 'right')) return (dx < 0) ? 'left' : 'right'; } }catch(e276s){}
+            return '';
           }
-          /* v276: 여행 비서 첫 화면에서 오른쪽→왼쪽(dx < 0)으로 밀면 챕터 2 🌏 여행자 커뮤니티가 스르륵 열린다 */
-          if(dx < 0){
-            try{ if(typeof v291MarkSwipeFire === 'function') v291MarkSwipeFire(); }catch(eM291c){}
-            try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity('left')) return 'left'; } }catch(e276s){}
+          if(v328amT === 'translator'){
+            try{ if(typeof closeAiModal === 'function') closeAiModal(); }catch(e328ct){}
+            return (dx < 0) ? 'left' : 'right';
           }
+          return '';
         }
-        /* v276: 챕터 2 커뮤니티 — 왼쪽→오른쪽(dx > 0)으로 밀면 안쪽 패널을 닫거나 여행 비서로 복귀한다 */
+        /* v328: 챕터 2 커뮤니티 — OFF right=비서 · left=번역기 / ON left=비서(오른쪽→왼쪽) · right=막힘(패널만 닫기) */
         if(L.id === 'v276CommModal'){
+          var v328cmMode = 'translator';
+          try{ if(typeof v285SwipeMode === 'function') v328cmMode = v285SwipeMode(); else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v328cmMode = 'assistant'; }catch(e328sm2){}
+          var v328cmRing = (v328cmMode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
+          var v328cmNi = (dx < 0 ? 1 : -1), v328cmT = '';
+          if(v328cmNi < 0 || v328cmNi >= v328cmRing.length) v328cmT = (v328cmMode === 'assistant') ? '' : v328cmRing[(v328cmNi + v328cmRing.length) % v328cmRing.length];
+          else v328cmT = v328cmRing[v328cmNi];
           if(dx > 0){
-            try{
-              if(typeof v276PanelBack === 'function' && v276PanelBack()) return '';
-              if(typeof v276CommBack === 'function'){ v276CommBack(); return 'right'; }
-            }catch(e276c){}
-          } else if(dx < 0){
-            /* v283: 챕터 2 → 번역기 (3단 순환: 커뮤니티 → 번역기) */
+            try{ if(typeof v276PanelBack === 'function' && v276PanelBack()) return ''; }catch(e276p){}
+            if(v328cmT === 'assistant'){
+              try{ if(typeof v276CommBack === 'function'){ v276CommBack(); return 'right'; } }catch(e276c){}
+            }
+            return '';
+          }
+          if(v328cmT === 'translator'){
             try{ if(typeof v283CommToTranslator === 'function' && v283CommToTranslator()) return 'left'; }catch(e283w){}
+          } else if(v328cmT === 'assistant'){
+            try{ if(typeof v276CommBack === 'function'){ v276CommBack(); return 'left'; } }catch(e276c2){}
           }
           return '';
         }
@@ -40896,10 +40871,7 @@ window.addEventListener('unhandledrejection', function(e){
     var ms = Date.parse(t);
     return isFinite(ms) ? ms : 0;
   }
-  /* 15분 단위 예보에서 '비가 시작하는 시각'을 찾아 몇 분 뒤인지 계산한다.
-     · 지금 비가 오고 있으면 raining=true (아이콘은 바로 사라진다)
-     · 30분보다 멀면 minutes > 30 (아직 아이콘을 띄우지 않는다)
-     · 비 예보가 없으면 minutes = -1 */
+  /* 15분 단위 예보에서 '비가 시작 */
   function v178RainWindow(d, nowMs){
     var now = Number(nowMs) || 0;
     var c = (d && d.current) || {};
@@ -46950,9 +46922,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     var size = narrow ? 68 : 74, R = narrow ? 100 : 120, pad = size / 2 + 4;   /* v240: 부채꼴 항목 66→74 · 좁은 화면 60→68 */
     var n = def.items.length;
     if(n >= 3){   /* v240: 3개(날씨) 부채꼴도 커진 항목(74/68px)에 맞춰 겹침 없는 배치 */
-      /* v217: 5개 이상 부채꼴 — 이웃이 겹치지 않도록 (간격·각도·반지름)을 함께 찾는다.
-         각도 간격 24~40° · 최소 반지름 = (아이콘+2px)/(2 sin(간격/2)) · 화면 밖으로 나가면 기준 방향(base)을 4°씩 틀어 본다.
-         그래도 자리가 없으면 경계 clamp 후 겹친 쌍을 밀어내는 반복으로 겹침을 없앤다. */
+      /* v217: 5개 이상 부채꼴 —  */
       var gap = size + 2;
       var base0 = Math.atan2(vh / 2 - cy, vw / 2 - cx);
       var best = null, bestCost = 1e12;
@@ -59710,7 +59680,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;
+  var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -63019,6 +62989,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ tab = document.getElementById('v283CommTab'); }catch(e0){}
     if(!tab || !tab.addEventListener) return;
     function openTab(){
+      /* v328: 비서 모드 ON 이면 번역기 화면의 다음(left)은 막힘 — 오른쪽 알약은 '번역기(다음)' → 번역기로 */
+      try{ if(typeof v285SwipeTarget === 'function' && v285SwipeTarget('assistant', 'left') === 'translator'){ if(typeof v283CommToTranslator === 'function') return !!v283CommToTranslator(); } }catch(e328v){}
       try{
         if(typeof v276CanOpenFromAssistant === 'function' && !v276CanOpenFromAssistant()) return false;
         if(typeof v276OpenCommunity === 'function' && v276OpenCommunity('left')) return true;
@@ -63098,6 +63070,8 @@ try{ v206ApplyLang(); }catch(e206L){}
     });
     /* 번역기 왼쪽 🌏 커뮤니티 (비서 모드 ON) — 커뮤니티로 이동 (탭 또는 왼쪽→오른쪽 스와이프) */
     wireTab('v291TrCommTab', 'right', function(){
+      /* v328: 번역기 왼쪽 알약 — ON 이면 비서(이전) · OFF 는 기존대로 커뮤니티 */
+      try{ if(typeof v285SwipeTarget === 'function' && v285SwipeTarget('translator', 'right') === 'assistant'){ if(typeof openAiModal === 'function'){ openAiModal(); return true; } } }catch(e328t){}
       try{ if(typeof v285OpenCommunityFromTranslator === 'function' && v285OpenCommunityFromTranslator()) return true; }catch(e0){}
       try{ if(typeof openAiModal === 'function') openAiModal(); if(typeof v276OpenCommunity === 'function') v276OpenCommunity('right'); }catch(e1){}
       return true;
@@ -65006,9 +64980,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     return 'translator';
   }
   function v285SwipeRing(){
-    /* 비서 모드 OFF: 번역기 → 여행 비서 → 커뮤니티 → 번역기
-       비서 모드 ON : 여행 비서 → 커뮤니티 → 번역기 → 여행 비서 (앱 시작 화면 = 여행 비서, 번역기가 맨 뒤) */
-    return (v285SwipeMode() === 'assistant') ? ['assistant', 'community', 'translator'] : ['translator', 'assistant', 'community'];
+    /* v328 가운데 = 그 모드의 메인 — 비서 모드 OFF: 커뮤니티 - 번역기 - 비서 (순환)
+       비서 모드 ON : 커뮤니티 - 비서 - 번역기 (일직선 · 앱 시작 화면 = 여행 비서) */
+    return (v285SwipeMode() === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
   }
   function v285SwipeTarget(from, dir){
     var ring = v285SwipeRing(), i = ring.indexOf(String(from == null ? '' : from));
@@ -65077,12 +65051,17 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(trcomm.hidden !== tHide){ try{ trcomm.hidden = tHide; }catch(e4){} }
         if(trcomm.style){ try{ trcomm.style.display = tHide ? 'none' : ''; }catch(e5){} }
       }
-      var lbl = document.getElementById('v291TrCommTabLab'); if(lbl){ var s0 = v291T('tabCommunity'); if(lbl.textContent !== s0) lbl.textContent = s0; }
+      var lbl = document.getElementById('v291TrCommTabLab'); if(lbl){ var s0 = v291T(mode === 'assistant' ? 'tabTrip' : 'tabCommunity'); if(lbl.textContent !== s0) lbl.textContent = s0; }
       var l1 = document.getElementById('v291CommTripTabLab'); if(l1){ var s1 = v291T('tabTrip'); if(l1.textContent !== s1) l1.textContent = s1; }
       var l2 = document.getElementById('v291CommTrTabLab'); if(l2){ var s2 = v291T('tabTranslator'); if(l2.textContent !== s2) l2.textContent = s2; }
+      /* v328: 번역기 왼쪽 알약 = ON 일 때 비서(이전) · 비서 오른쪽 알약 = ON 일 때 번역기(다음) · OFF 는 둘 다 커뮤니티 */
+      var l3 = document.getElementById('v283CommTabLab'); var s3 = v291T(mode === 'assistant' ? 'tabTranslator' : 'tabCommunity'); if(l3 && l3.textContent !== s3) l3.textContent = s3;
+      var ic3 = document.querySelector ? document.querySelector('#v283CommTab .v283commtabIco') : null; if(ic3){ var g3 = mode === 'assistant' ? '🎙️' : '🌏'; if(ic3.textContent !== g3) ic3.textContent = g3; }
+      var ic4 = document.querySelector ? document.querySelector('#v291TrCommTab .v283commtabIco') : null; if(ic4){ var g4 = mode === 'assistant' ? '🧳' : '🌏'; if(ic4.textContent !== g4) ic4.textContent = g4; }
       var a1 = document.getElementById('v291CommTripTab'); if(a1){ try{ a1.setAttribute('aria-label', v291T('tabTripAria')); a1.title = v291T('tabTripAria'); }catch(e6){} }
       var a2 = document.getElementById('v291CommTrTab'); if(a2){ try{ a2.setAttribute('aria-label', v291T('tabTrAria')); a2.title = v291T('tabTrAria'); }catch(e7){} }
-      var a3 = document.getElementById('v291TrCommTab'); if(a3){ try{ a3.setAttribute('aria-label', v291T('tabCommAria')); a3.title = v291T('tabCommAria'); }catch(e8){} }
+      var a3 = document.getElementById('v291TrCommTab'); if(a3){ try{ var t3 = v291T(mode === 'assistant' ? 'tabTripAria' : 'tabCommAria'); a3.setAttribute('aria-label', t3); a3.title = t3; }catch(e8){} }
+      var a4 = document.getElementById('v283CommTab'); if(a4){ try{ var t4 = v291T(mode === 'assistant' ? 'tabTrAria' : 'tabCommAria'); a4.setAttribute('aria-label', t4); a4.title = t4; }catch(e81){} }
     }catch(e9){ return false; }
     return true;
   }
@@ -65582,6 +65561,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script src="modules/v313-perf.js"></script>
 <script src="modules/v318-stereo-tier.js"></script>
 <script src="modules/v326-tune-panel.js"></script>
+<script src="modules/v328-screens.js"></script>
 </body>
 
 </html>

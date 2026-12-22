@@ -23,7 +23,7 @@
      · 하루 끝 🏨 숙소 복귀 · 예상 도착 {시각} + returnKm + 🚕 택시로 숙소 가기 / 🚇 대중교통 / 🌙 막차
      · 맨 아래 📊 오늘 총 거리·활동 시간 + 🧳 전체 여행 총 이동 요약
   ⑤ 📦 V229_PARCEL_APPS 실제 Play 패키지 ID — 한국 3사·일본 야마토·태국 케리·플래시·베트남 비엣텔·GHTK·USPS·SF
-  ⑥ versionCode 248 / versionName 1.0.127 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑥ versionCode 248 / versionName 1.0.128 · v231 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v231_michelin_and_email.py
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
 check('1.0.30 잔재 0', html.count('1.0.30') == 0)
 check('v231 공지 카드 7개 국어', html.count('✨ June bee v231 ') == 7, str(html.count('✨ June bee v231 ')))
 cards = re.findall(r'✨ June bee v231 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -655,7 +655,7 @@ __els['v215ToolScroll']._l['change'][0]({ target:{ id:'v229CourseEnd', value:'21
 var COURSE = JSON.stringify({ title:'방콕 힐링 여행', days:[
   { day:1, title:'올드시티', area:'라차나다', returnKm:2.4, stops:[
     { slot:'morning', time:'09:30~11:30', name:'왓 아룬', addr:'158 Wang Doem Rd', distKm:4.5, rating:'4.8', desc:'아침 사원', tip:'이른 시간' },
-    { slot:'lunch', time:'12:00~13:30', distKm:1.2, options:[ { name:'탐나하우스', menu:'똠얌꿍', tip:'강가', addr:'1 Maharat Rd', rating:'4.5', distKm:0.6 }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'327 Maha Chai Rd', rating:'4.4', distKm:0.8 } ] },
+    { slot:'lunch', time:'12:00~13:30', distKm:1.2, options:[ { name:'탐나하우스', menu:'똠얌꿍', tip:'강가', addr:'1 Maharat Rd', rating:'4.5', distKm:0.6 }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'328 Maha Chai Rd', rating:'4.4', distKm:0.8 } ] },
     { slot:'afternoon', time:'14:00~17:00', name:'왓 포', distKm:2.1, rating:'4.7', desc:'대불', tip:'편한 신발' },
     { slot:'dinner', time:'18:00~19:30', distKm:1.5, options:[ { name:'Somtum Der', menu:'솜땀', tip:'현지인', addr:'5 Sala Daeng', rating:'4.6', distKm:0.7 } ] },
     { slot:'night', time:'20:00~21:30', name:'아시아티크', distKm:3.6, rating:'4.6', desc:'야시장', tip:'보트' } ] },

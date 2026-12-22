@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v323 검사 — June bee v323 (1.0.127 / versionCode 327) 자동 모드 SCO 완전 차단 핫픽스
+"""v323 검사 — June bee v323 (1.0.128 / versionCode 328) 자동 모드 SCO 완전 차단 핫픽스
 
-  ① 버전 323 / 1.0.127 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 323 / 1.0.128 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — Native.setAutoStereoMode 래퍼 · dialogLabel 자동 모드 SCO 차단 호출 (btKeep(false) 보장)
   ③ MainActivity.kt — autoStereoNoSco 필드 · setAutoStereoMode @JavascriptInterface (즉시 정리 · 주머니 모드 유지)
      · canUseBluetoothMic()/acquireBluetoothMic()/beginListen(waitForBluetoothCommLink 스킵) 가드 · getAudioDiag().noSco
@@ -85,22 +85,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 323 / 1.0.127 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 323 / 1.0.128 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
-      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.127 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 323 · 폴백 1.0.127 · 1.0.122 잔존 0',
-      html.count('June bee Version 1.0.127') == 2
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "ver = '1.0.' + '127'" in html
+check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
+      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 323 · 폴백 1.0.128 · 1.0.122 잔존 0',
+      html.count('June bee Version 1.0.128') == 2
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "ver = '1.0.' + '128'" in html
       and '1.0.122' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.127 · 1.0.122 잔존 0',
-      V160.count('June bee Version 1.0.127') == 7 and '1.0.122' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.122 잔존 0',
+      V160.count('June bee Version 1.0.128') == 7 and '1.0.122' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 323',
-      'version: 327,' in V318 and 'version: 322,' not in V318 and 'version: 321,' not in V318)
+      'version: 328,' in V318 and 'version: 322,' not in V318 and 'version: 321,' not in V318)
 check('v323 공지 카드 7개 국어 noticeBody 맨 위 · v322 아래',
       NOTICES.count('✨ June bee v323 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v323 업데이트') < NOTICES.find('✨ June bee v322 업데이트'))
 cards = re.findall(r'✨ June bee v323 업데이트</b><span class=\"ntx\">([^<]*)</span>', NOTICES)
 check('v323 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -373,7 +373,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ version: window.v318.version, on: on, keep: keep, off: off, again: again });
 })()"""))
 check('quickjs: 부팅 후 자동 모드 진입 tick → setAutoStereoMode(true) 1회 · btKeep(false) 가 그보다 먼저 호출',
-      r['version'] == 327 and r['on']['calls'] == [['setBluetoothKeep', False], ['setAutoStereoMode', True]],
+      r['version'] == 328 and r['on']['calls'] == [['setBluetoothKeep', False], ['setAutoStereoMode', True]],
       str(r['on']['calls']))
 check('quickjs: 자동 모드 유지 tick 반복 → setAutoStereoMode 중복 호출 없음 ([true] 1개)', r['keep'] == [True], str(r['keep']))
 check('quickjs: 자동 모드 종료 → setAutoStereoMode(false) · #v322Diag 숨김', r['off']['calls'] == [True, False] and r['off']['disp'] == 'none', str(r['off']))

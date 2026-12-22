@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v311 검사 — June bee v311 (1.0.127 / versionCode 327)
+"""v311 검사 — June bee v311 (1.0.128 / versionCode 328)
 
   ① 메뉴판 사진 번역 속도 — 실시간 스트리밍(onDelta) · thinkingBudget 0 · 640px · 프롬프트 경량화
   ② 🍽️ 맛집 후기 — 0원 가게 정보 자동 채우기 (OpenStreetMap/Nominatim + 구글 지도 공유 붙여넣기)
@@ -58,17 +58,17 @@ notices = open(os.path.join(ROOT, 'modules', 'notices.js'), encoding='utf-8').re
 v160 = open(os.path.join(ROOT, 'modules', 'v160-i18n.js'), encoding='utf-8').read()
 
 # ======================================================================
-print('\n[① 버전 312 / 1.0.127 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
-check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
-      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.127 푸터 2곳 + 1.0.127 상수 2곳 + V265_VERSION_CODE = 327',
-      html.count('June bee Version 1.0.127') == 2 and html.count("'1.0.' + '127'") == 2
-      and 'V265_VERSION_CODE = 327' in html and '1.0.110' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.127',
-      v160.count('June bee Version 1.0.127') == 7 and '1.0.110' not in v160)
+print('\n[① 버전 312 / 1.0.128 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
+      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.128 푸터 2곳 + 1.0.128 상수 2곳 + V265_VERSION_CODE = 328',
+      html.count('June bee Version 1.0.128') == 2 and html.count("'1.0.' + '128'") == 2
+      and 'V265_VERSION_CODE = 328' in html and '1.0.110' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.128',
+      v160.count('June bee Version 1.0.128') == 7 and '1.0.110' not in v160)
 check('v311 공지 카드 7개 국어 noticeBody 맨 위 · v310 아래',
       notices.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in notices for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in notices for lg in LANGS)
       and notices.find('✨ June bee v311 업데이트') < notices.find('✨ June bee v310 업데이트'))
 cards = re.findall(r'✨ June bee v311 업데이트</b><span class="ntx">([^<]*)</span>', notices)
 check('v311 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 메뉴판·맛집·미슐랭·주변 맛집·AI 쇼핑·택시·커뮤니티',
@@ -335,7 +335,10 @@ check('module — 택시 빼기/교체 차단(remove/toggle → dockTaxiLocked �
 check('module — 2칸만 넣기(v311DockToggle max 2 → dockFull) · ＋ 버튼은 우리 피커(v311DockPickerOpen) · 길게 눌러 끌어 빼기는 커스텀만',
       'if(arr.length >= V311_DOCK_MAX){ v311Toast(v311T(\'dockFull\')); return false; }' in mod
       and 'v311DockPickerOpen(); return;' in mod
-      and 'if(isFixed){' in mod and 'if(Math.abs(dx) >= 24 || Math.abs(dy) >= 24) v311DockRemove(d0.id);' in mod)
+      and 'if(isFixed){' in mod
+      and 'if(outY){ v311DockRemove(d0.id); return; }' in mod
+      and 'arr.splice(target, 0, d0.id);' in mod and "v311Toast(v311T('dockMoved'))" in mod
+      and "cShare:{ico:'📔'" in mod and "'cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood'" in mod)
 check('module — 내부 v269Render 가 덮어써도 MutationObserver 로 우리 도크 렌더 유지 · index 원래 V269_MAX=3 코드 보존',
       'new MutationObserver(function(){ try{ if(!V311_DOCK_BUSY) v311DockRender(); }catch(e){} })' in mod
       and 'var V269_MAX = 3;' in html and "var V269_DEF = ['alltools', 'airport', 'prep'];" in html)

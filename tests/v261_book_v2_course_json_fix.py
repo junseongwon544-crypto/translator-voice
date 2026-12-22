@@ -85,21 +85,21 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.127 9군데 · v261 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.128 9군데 · v261 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
-check('v260ErrMailSubject 폴백 1.0.127', "'1.0.' + '127'" in html)
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
+check('v260ErrMailSubject 폴백 1.0.128', "'1.0.' + '128'" in html)
 check('v261 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 맨 위 (v260 카드보다 앞)',
       html.count('✨ June bee v261 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v263 ') < html.find('✨ June bee v261 ') < html.find('✨ June bee v260 '))
 cards = re.findall(r'✨ June bee v261 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v261 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -316,7 +316,7 @@ var __course0 = {
     { day:1, date:'2027-03-05', title:'왕궁과 왓아룬', area:'짜오프라야', returnKm:2.4,
       stops:[
         { slot:'morning', time:'09:30', name:'왓 아룬', desc:'새벽 사원', tip:'이른 시간', addr:'158 Wang Doem Rd', rating:'4.7', distKm:1.2, visited:false, options:[{ name:'왓 아룬', photo:'https://img.example/arun.jpg' }] },
-        { slot:'lunch', time:'12:00', name:'쩜보', desc:'카오산 길', tip:'분위기 좋아요', distKm:0.8, rating:'4.4', visited:false, options:[{ name:'쩜보', menu:'팟타이', addr:'Khao San Rd', rating:'4.4', distKm:0.8 }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'327 Maha Chai Rd', rating:'4.5', distKm:0.9 }] },
+        { slot:'lunch', time:'12:00', name:'쩜보', desc:'카오산 길', tip:'분위기 좋아요', distKm:0.8, rating:'4.4', visited:false, options:[{ name:'쩜보', menu:'팟타이', addr:'Khao San Rd', rating:'4.4', distKm:0.8 }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'328 Maha Chai Rd', rating:'4.5', distKm:0.9 }] },
         { slot:'afternoon', time:'14:00', name:'왓 포', desc:'대불', distKm:3.2, visited:false, options:[] },
         { slot:'night', time:'20:00', name:'아시아티크', desc:'야시장', distKm:9.8, visited:false, options:[] }
       ]

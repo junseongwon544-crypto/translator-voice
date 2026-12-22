@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v285 검사 — June bee v285 (1.0.127) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
+"""v285 검사 — June bee v285 (1.0.128) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
 
-  ① 버전 285 / 1.0.127 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 285 / 1.0.128 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧳 비서 모드 무료 ON/OFF 스위치 — 번역기 맨 위(#v285ModeSwitch) · v175 PRO 잠금 해제(다른 PRO 는 그대로)
      · 탭 전환 v175Switch(next, true) + 토스트 + v175Paint 동기화 (quickjs)
   ③ 3단 순환 스와이프 — OFF: 번역기→여행 비서→커뮤니티→번역기 · ON: 여행 비서→커뮤니티→번역기→여행 비서
@@ -124,17 +124,17 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 285 / 1.0.127 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 285 / 1.0.128 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327 · versionName 1.0.127',
-      vc is not None and int(vc.group(1)) == 327 and vn is not None and vn.group(1) == '1.0.127',
+check('gradle versionCode 328 · versionName 1.0.128',
+      vc is not None and int(vc.group(1)) == 328 and vn is not None and vn.group(1) == '1.0.128',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.127 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
-      html.count('1.0.127') == 9 and html.count('1.0.84') == 0
-      and "ver = '1.0.' + '127'" in html and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html,
-      str(html.count('1.0.127')))
+check('1.0.128 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
+      html.count('1.0.128') == 9 and html.count('1.0.84') == 0
+      and "ver = '1.0.' + '128'" in html and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html,
+      str(html.count('1.0.128')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_keys = ['비서 모드', '무료', 'ON/OFF', '여행 비서', '커뮤니티', '번역기', '맛집 후기', 'GPS', '항공권', '도착 도시',
            '별점', '#혼밥', '#가성비', '#한국어메뉴', '#카드가능', '#웨이팅', '구글맵', '도움됐어요', '800px', '로컬 미리보기',
@@ -144,8 +144,8 @@ check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:5]))
 check('v285 공지가 각 언어 맨 위 · 그 아래 v284·v283 유지 · 7개',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" in html
       and html.count('🍽️ June bee v285 ') == 7 and html.count('⚡ June bee v284 ') == 7 and html.count('✨ June bee v283 ') == 7
       and html.find('🍽️ June bee v285 ') < html.find('⚡ June bee v284 ') < html.find('✨ June bee v283 '))
 cards277 = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -283,16 +283,15 @@ except Exception as exc:  # noqa: BLE001
 # ======================================================================
 print('\n[③ 3단 순환 스와이프 — OFF 번역기→여행 비서→커뮤니티→번역기 · ON 여행 비서→커뮤니티→번역기→여행 비서]')
 # ======================================================================
-check('v285SwipeRing/Target — 주석 순서 · 비서 모드 ON 은 [assistant, community, translator] · OFF 는 [translator, assistant, community]',
-      "return (v285SwipeMode() === 'assistant') ? ['assistant', 'community', 'translator'] : ['translator', 'assistant', 'community'];" in html
-      and '비서 모드 OFF: 번역기 → 여행 비서 → 커뮤니티 → 번역기' in html
-      and '비서 모드 ON : 여행 비서 → 커뮤니티 → 번역기 → 여행 비서' in html)
+check('v285SwipeRing/Target — v328: 가운데 = 그 모드의 메인 · 비서 모드 ON 은 [community, assistant, translator] · OFF 는 [community, translator, assistant]',
+      "return (v285SwipeMode() === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];" in html
+      and 'v328 가운데 = 그 모드의 메인' in html)
 fire = func_src(html, 'aiSwipeFire')
-check('aiSwipeFire — v283 필수 문자열 유지 · 비서 모드 ON 이면 right 스와이프에서 v285OpenCommunityFromTranslator() → community',
+check('aiSwipeFire — v328: ring 인라인 계산(community/translator/assistant) · community 타깃 v285OpenCommunityFromTranslator/v276OpenCommunity · assistant 타깃 aiSwipeOpenAssistant · AI 대화 스와이프 없음',
       "if(aiSwipeMode === 'close')" in fire and 'v276OpenCommunity' in fire and "return 'community'" in fire
-      and 'aiSwipeOpenAssistant' in fire and "return 'assistant'" in fire and 'aiSwipeOpenVoice()' in fire
+      and 'aiSwipeOpenAssistant' in fire and "return 'assistant'" in fire and 'aiSwipeOpenVoice' not in fire
       and "v285SwipeMode()" in fire and "v285OpenCommunityFromTranslator()" in fire
-      and "v285SwipeTarget('translator', 'right')" not in fire)
+      and "['community', 'assistant', 'translator']" in fire and "['community', 'translator', 'assistant']" in fire)
 check('v285OpenCommunityFromTranslator — openAiModal → #aiModal 열림 확인 → v276CanOpenFromAssistant → v276OpenCommunity(\'right\')',
       "openAiModal()" in func_src(html, 'v285OpenCommunityFromTranslator')
       and "v276CanOpenFromAssistant" in func_src(html, 'v285OpenCommunityFromTranslator')
@@ -359,25 +358,26 @@ try:
       out.onRight = [v285SwipeTarget('assistant','right'), v285SwipeTarget('community','right'), v285SwipeTarget('translator','right')];
       return JSON.stringify(out);
     })()'''))
-    check('quickjs: v285SwipeRing/Target — OFF 순환 양방향 · ON 일직선 [비서↔커뮤니티↔번역기] 양 끝 차단(번역기 left→'' · 비서 right→'')',
-          q3b.get('offRing') == ['translator', 'assistant', 'community']
+    check('quickjs: v285SwipeRing/Target — v328 OFF [커뮤니티-번역기-비서] 순환 양방향 · ON [커뮤니티-비서-번역기] 일직선 양 끝 차단(커뮤니티 right→\'\' · 번역기 left→\'\')',
+          q3b.get('offRing') == ['community', 'translator', 'assistant']
           and q3b.get('offLeft') == ['assistant', 'community', 'translator']
           and q3b.get('offRight') == ['community', 'translator', 'assistant']
-          and q3b.get('onRing') == ['assistant', 'community', 'translator']
-          and q3b.get('onLeft') == ['community', 'translator', '']
-          and q3b.get('onRight') == ['', 'assistant', 'community'],
+          and q3b.get('onRing') == ['community', 'assistant', 'translator']
+          and q3b.get('onLeft') == ['translator', 'assistant', '']
+          and q3b.get('onRight') == ['community', '', 'assistant'],
           str(q3b))
 except Exception as exc:  # noqa: BLE001
     check('quickjs: v285SwipeRing/Target 실행', False, str(exc)[:300])
-check('quickjs: aiSwipeFire — OFF: left→assistant · right→voice · close left→community · close right→close-assistant',
-      q3.get('offL', {}).get('r') == 'assistant' and q3.get('offR', {}).get('r') == 'right' and 'voice' in q3.get('offR', {}).get('calls', [])
+check('quickjs: aiSwipeFire — v328 OFF: left→assistant · right→community(openAiModal+v276OpenCommunity right) · close left→community · close right→close-assistant',
+      q3.get('offL', {}).get('r') == 'assistant' and q3.get('offR', {}).get('r') == 'community'
+      and q3.get('offR', {}).get('calls') == ['openAi', 'comm:right']
       and q3.get('offCloseL', {}).get('r') == 'community' and q3.get('offCloseR', {}).get('r') == 'close-assistant',
-      str({k: q3.get(k, {}).get('r') for k in ['offL','offR','offCloseL','offCloseR']}))
-check('quickjs: aiSwipeFire — ON(비서 모드): 번역기 right→community(openAiModal+v276OpenCommunity right) · 번역기 left 차단('') · 비서 close left→community · 비서 close right 차단('')',
-      q3.get('onR', {}).get('r') == 'community' and q3.get('onR', {}).get('calls') == ['openAi', 'comm:right']
+      str({k: q3.get(k, {}) for k in ['offL','offR','offCloseL','offCloseR']}))
+check('quickjs: aiSwipeFire — v328 ON(비서 모드): 번역기 right→assistant(aiSwipeOpenAssistant) · 번역기 left 차단('') · 비서 close left→번역기(close-assistant) · 비서 close right→community(openAiModal+v276OpenCommunity right)',
+      q3.get('onR', {}).get('r') == 'assistant' and q3.get('onR', {}).get('calls') == ['asst']
       and q3.get('onL', {}).get('r') == '' and not q3.get('onL', {}).get('calls')
-      and q3.get('onCloseL', {}).get('r') == 'community'
-      and q3.get('onCloseR', {}).get('r') == '' and not q3.get('onCloseR', {}).get('calls'),
+      and q3.get('onCloseL', {}).get('r') == 'close-assistant'
+      and q3.get('onCloseR', {}).get('r') == 'community' and q3.get('onCloseR', {}).get('calls') == ['comm:right'],
       str({k: q3.get(k, {}) for k in ['onR','onL','onCloseL','onCloseR']}))
 
 # ======================================================================
@@ -411,7 +411,7 @@ check('사진 첨부 UI — input type=file accept=image/* hidden · 📷 사진
       and '📷 사진 1장 첨부' in fmodal and '✕ 사진 빼기' in fmodal and 'v285FoodPhotoImg' in fmodal and 'v285FoodPhotoInfo' in fmodal)
 check('v178 레이어 · aiSwipeModalIds · v215ApplyLang — v285FoodModal 이 aiModal 보다 위(먼저) · aiSwipeModalIds 에 포함 · v285ApplyLang 호출',
       html.find("{ id:'v285FoodModal'") > 0 and html.find("{ id:'v285FoodModal'") < html.find("{ id:'aiModal'")
-      and "'aiModal', 'v276CommModal', 'aiVoiceModal', 'v285FoodModal'" in html
+      and "'aiModal', 'v276CommModal', 'v234DrawerModal', 'aiVoiceModal', 'v285FoodModal'" in html
       and "if(typeof v285ApplyLang === 'function') v285ApplyLang();" in html)
 css285 = cut('/* ==== v285 🧳 비서 모드 무료 스위치 + 🍽️ 맛집 후기 게시판 ==== */', '/* ==== /v285 ==== */', html)
 check('CSS v285 — #v285FoodModal z-index:1525 · .v285FoodCard · 스타/태그/사진/피드 클래스 · 다크 모드(html[data-theme=dark] + prefers-color-scheme) · v282 유리 .procard 상속',

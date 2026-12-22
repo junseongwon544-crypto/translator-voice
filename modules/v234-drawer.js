@@ -41,6 +41,15 @@
       v234GSafe:{ko:'🛡️ 안전·스캠', en:'🛡️ Safety·scams', ja:'🛡️ 安全・詐欺', zh:'🛡️ 安全·诈骗', th:'🛡️ ปลอดภัย·มิจฉาชีพ', vi:'🛡️ An toàn·lừa đảo', es:'🛡️ Seguridad·estafas'},
       v234GWeather:{ko:'🌤️ 날씨·가이드', en:'🌤️ Weather·guide', ja:'🌤️ 天気・ガイド', zh:'🌤️ 天气·指南', th:'🌤️ อากาศ·ไกด์', vi:'🌤️ Thời tiết·hướng dẫn', es:'🌤️ Tiempo·guía'},
       v234GFx:{ko:'💱 환율·번역 도구', en:'💱 Currency·translation tools', ja:'💱 両替・翻訳ツール', zh:'💱 汇率·翻译工具', th:'💱 อัตราแลกเปลี่ยน·เครื่องมือแปล', vi:'💱 Tỷ giá·công cụ dịch', es:'💱 Cambio·herramientas de traducción'},
+      /* v328: 8번째 폴더 🌏 커뮤니티 + 7개 퀵앱 라벨 */
+      v234GComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
+      v328Share:{ko:'📔 일기·코스 공유', en:'📔 Diary & course share', ja:'📔 日記・コース共有', zh:'📔 日记·路线分享', th:'📔 แชร์ไดอารี่·เส้นทาง', vi:'📔 Chia sẻ nhật ký·lộ trình', es:'📔 Diario·rutas compartidas'},
+      v328Board:{ko:'🗺️ 여행자 보드', en:'🗺️ Traveler board', ja:'🗺️ 旅行者ボード', zh:'🗺️ 旅行者看板', th:'🗺️ กระดานนักเดินทาง', vi:'🗺️ Bảng du khách', es:'🗺️ Tablón de viajeros'},
+      v328Qa:{ko:'💬 현지 Q&A', en:'💬 Local Q&A', ja:'💬 現地Q&A', zh:'💬 当地问答', th:'💬 ถาม-ตอบในพื้นที่', vi:'💬 Hỏi đáp địa phương', es:'💬 Preguntas locales'},
+      v328Meet:{ko:'🤝 동행·번개', en:'🤝 Meetups', ja:'🤝 同行・出会い', zh:'🤝 同行·约伴', th:'🤝 เดินทางด้วยกัน', vi:'🤝 Đồng hành', es:'🤝 Compañeros'},
+      v328Best:{ko:'🏆 베스트 여행기', en:'🏆 Best trip logs', ja:'🏆 ベスト旅行記', zh:'🏆 精选游记', th:'🏆 บันทึกทริปยอดนิยม', vi:'🏆 Nhật ký hay nhất', es:'🏆 Mejores diarios'},
+      v328Deals:{ko:'🎁 제휴 특가', en:'🎁 Partner deals', ja:'🎁 提携お得情報', zh:'🎁 合作优惠', th:'🎁 ดีลพาร์ตเนอร์', vi:'🎁 Ưu đãi đối tác', es:'🎁 Ofertas aliadas'},
+      v328Food:{ko:'🍽️ 맛집 후기', en:'🍽️ Food reviews', ja:'🍽️ グルメ口コミ', zh:'🍽️ 美食评价', th:'🍽️ รีวิวร้านอร่อย', vi:'🍽️ Đánh giá quán ngon', es:'🍽️ Reseñas de comida'},
       v306QrName:{ko:'QR 안전 스캔', en:'QR safety scan', ja:'QR安全スキャン', zh:'QR安全扫描', th:'สแกน QR อย่างปลอดภัย', vi:'Quét QR an toàn', es:'Escaneo QR seguro'},
       v234Sos:{ko:'긴급 SOS', en:'Emergency SOS', ja:'緊急SOS', zh:'紧急SOS', th:'SOS ฉุกเฉิน', vi:'SOS khẩn cấp', es:'SOS de emergencia'},
       v234Live:{ko:'🎥 라이브 번역', en:'🎥 Live translate', ja:'🎥 ライブ翻訳', zh:'🎥 实时翻译', th:'🎥 แปลสด', vi:'🎥 Dịch trực tiếp', es:'🎥 Traducción en vivo'},
@@ -126,6 +135,7 @@
   };
 
   /* ---- 도구 목록 (그룹 · 아이콘 · 이름) ---- */
+  /* v306: 7개 폴더 · v328: 🌏 커뮤니티 8번째 폴더 추가 */
   var G = {
     /* v306: 4개 폴더 → 7개 폴더 (안전·스캠 / 공항·출입국 / 출발 준비 / 식사·쇼핑 / 이동·숙소 / 날씨·가이드 / 환율·번역 도구) */
     safe:    { key:'safe',    title:'v234GSafe',    bg:'#fee2e2', ink:'#b91c1c' },
@@ -134,7 +144,8 @@
     food:    { key:'food',    title:'v234GFood',    bg:'#ffedd5', ink:'#c2410c' },
     move:    { key:'move',    title:'v234GMove',    bg:'#dcfce7', ink:'#15803d' },
     weather: { key:'weather', title:'v234GWeather', bg:'#fef9c3', ink:'#a16207' },
-    fx:      { key:'fx',      title:'v234GFx',      bg:'#cffafe', ink:'#0e7490' }
+    fx:      { key:'fx',      title:'v234GFx',      bg:'#cffafe', ink:'#0e7490' },
+    community:{ key:'community', title:'v234GComm', bg:'#dcfce7', ink:'#166534' }   /* v328: 8번째 폴더 🌏 커뮤니티 */
   };
   var TOOLS = [
     /* v306: 📷 QR 안전 스캔 — 🛡️ 안전·스캠 폴더 맨 위 전용 퀵앱 (식당 메뉴판·전자입국·티켓 QR 검사 · 결제용 이체 QR 제외 안내) */
@@ -193,6 +204,15 @@
     { id:'live', ico:'🎥', k:'v234Live', g:'fx' },
     { id:'cam', ico:'📷', k:'v234Cam', g:'fx' },
     { id:'album', ico:'🖼️', k:'v234Album', g:'fx' },
+
+    /* v328: 🌏 커뮤니티 폴더 — 커뮤니티 6개 퀵앱 + 🍽️ 맛집 후기 (window.jb328.openTool 이 연다) */
+    { id:'cShare', ico:'📔', k:'v328Share', g:'community' },
+    { id:'cBoard', ico:'🗺️', k:'v328Board', g:'community' },
+    { id:'cQa', ico:'💬', k:'v328Qa', g:'community' },
+    { id:'cMeet', ico:'🤝', k:'v328Meet', g:'community' },
+    { id:'cBest', ico:'🏆', k:'v328Best', g:'community' },
+    { id:'cDeals', ico:'🎁', k:'v328Deals', g:'community' },
+    { id:'cFood', ico:'🍽️', k:'v328Food', g:'community' },
   ];
   var BY_ID = {}; TOOLS.forEach(function(t){ BY_ID[t.id] = t; });
   /* v264: 🎓 유튜브 학습 노출 잠금 — 도구 정의(TOOLS)는 그대로 두고 목록·즐겨찾기·검색에서만 뺀다 (플래그 true 면 원래대로) */
@@ -243,7 +263,7 @@
   }
   function renderFolders(){
     var box = document.getElementById('v234Folders'); if(!box) return;
-    var order = ['safe', 'air', 'prep', 'food', 'move', 'weather', 'fx'];   /* v306: 7개 폴더 */
+    var order = ['safe', 'air', 'prep', 'food', 'move', 'weather', 'fx', 'community'];   /* v328: 8개 폴더 */
     var h = '';
     for(var oi = 0; oi < order.length; oi++){
       var gk = order[oi], meta = G[gk];
@@ -306,6 +326,8 @@
   function runTool(id){
     var t = String(id || '');
     if(ytStudyHidden(t)) return false;   /* v264: 숨김 도구는 직접 호출해도 실행하지 않는다 */
+    /* v328: 🌏 커뮤니티 퀵앱 7개 → v328 모듈이 커뮤니티 패널·맛집 후기를 연다 */
+    if(t.indexOf('c') === 0 && typeof window.jb328 === 'object' && window.jb328 && typeof window.jb328.openTool === 'function'){ try{ if(window.jb328.openTool(t)) return true; }catch(e328c){} }
     /* v306: 📷 QR 안전 스캔 전용 퀵앱 → 허브(v281-hub.js)의 v306QrOpen */
     if(t === 'qrSafe'){ try{ if(typeof window.jb306QrOpen === 'function') return !!window.jb306QrOpen(); if(typeof window.jb290Ensure === 'function'){ window.jb290Ensure('hub', function(ok){ if(ok) try{ window.jb306QrOpen && window.jb306QrOpen(); }catch(eQrB){} }); return true; } }catch(eQr){} return false; }
     if(t === 'scamHub'){ try{ if(typeof window.jb281Open === 'function') return !!window.jb281Open(''); if(typeof window.jb290Ensure === 'function'){ window.jb290Ensure('hub', function(ok){ if(ok) try{ window.jb281Open && window.jb281Open(''); }catch(e281b){} }); return true; } }catch(e281){ } return false; }

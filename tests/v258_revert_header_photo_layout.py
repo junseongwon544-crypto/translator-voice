@@ -133,20 +133,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.127 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.128 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -282,9 +282,10 @@ check('v304 ⚙️ 설정 더보기 — #v258SetOffline 📥 오프라인팩 유
       and "on('v258SetTheme', 'click'" in html and "window.applyTheme('dark')" in html
       and "var sm = document.getElementById('setModal');\n      if(sm) sm.hidden = true;\n      clickId(id);" in html)
 fire = nocomment(func_src(html, 'aiSwipeFire'))
-check('왼→오른쪽 스와이프(메인) → aiSwipeOpenVoice() (→ openAiVoiceModal = 🎙️ AI 음성 대화 · AI 대화) · 오른쪽→왼쪽은 여행 비서(v283 3단 순환)',
-      "if(dir === 'right'){" in fire and 'aiSwipeOpenVoice();' in fire
-      and 'aiSwipeOpenAssistant' in fire and 'openTransitModal' not in fire)
+check('v328: 메인 스와이프 — 왼쪽→오른쪽 = 커뮤니티(v285OpenCommunityFromTranslator) · 오른쪽→왼쪽 = 여행 비서(aiSwipeOpenAssistant) · AI 대화(aiSwipeOpenVoice)는 스와이프로 열지 않는다',
+      'aiSwipeOpenVoice' not in fire and 'v285OpenCommunityFromTranslator()' in fire
+      and 'aiSwipeOpenAssistant' in fire and 'openTransitModal' not in fire
+      and "['community', 'translator', 'assistant']" in fire)
 check('AI 대화 닫기 — #aiVoiceModal 은 V178_LAYERS 에 있어 v178 창 스와이프 스택이 오른쪽→왼쪽 스와이프로 닫는다 (closeAiVoiceModal · v178CloseLayer)',
       "{ id:'aiVoiceModal',  close:function(){ try{ closeAiVoiceModal(); }catch(e){} } }" in html
       and 'v178CloseLayer(L); return (dx < 0) ? \'left\' : \'right\';' in html)
@@ -357,20 +358,23 @@ check('quickjs: v215Run(taxi) → taxiOpen() · modeToggle → v285ModeToggle() 
 
 fire_js = """
 var aiSwipeMode = 'open', aiSwipeFired = false, aiSwipeArmed = true;
-var __c = { voice:0, ai:0, close:0 };
+var __c = { voice:0, ai:0, close:0, comm:0 };
 function aiSwipeOpenVoice(){ __c.voice++; return true; }
 function aiSwipeOpenAssistant(){ __c.ai++; return true; }
 function closeAiModal(){ __c.close++; }
+function v285OpenCommunityFromTranslator(){ __c.comm++; return true; }
+function v276CanOpenFromAssistant(){ return true; }
+function v276OpenCommunity(dir){ __c.comm++; return true; }
 """ + 'function aiSwipeFire(dir)' + func_src(html, 'aiSwipeFire') + """
 var o = {};
 o.r1 = aiSwipeFire('right');
-o.v1 = __c.voice; o.a1 = __c.ai;
+o.v1 = __c.voice; o.a1 = __c.ai; o.c1 = __c.comm;
 aiSwipeFired = false; aiSwipeArmed = true;
 o.r2 = aiSwipeFire('left');
-o.v2 = __c.voice;
+o.a2 = __c.ai; o.v2 = __c.voice;
 aiSwipeMode = 'close'; aiSwipeFired = false; aiSwipeArmed = true;
 o.r3 = aiSwipeFire('left');
-o.c3 = __c.close;
+o.c3 = __c.comm; o.cl3 = __c.close;
 JSON.stringify(o);
 """
 try:
@@ -379,10 +383,10 @@ try:
 except Exception as exc:
     q3 = {}
     print('  (aiSwipeFire eval 실패: %s)' % str(exc)[:200])
-check('quickjs: 메인에서 왼쪽→오른쪽 스와이프 = AI 대화 열기(voice +1) · 오른쪽→왼쪽 = 여행 비서 열기(v283 assistant) · 비서만 열려 있을 때는 닫는다',
-      q3.get('r1') == 'right' and q3.get('v1') == 1 and q3.get('a1') == 0
-      and q3.get('r2') == 'assistant' and q3.get('v2') == 1
-      and q3.get('r3') == 'close-assistant' and q3.get('c3') == 1, str(q3)[:200])
+check('quickjs: v328 — 메인 왼쪽→오른쪽 = 커뮤니티(comm +1 · voice 0) · 오른쪽→왼쪽 = 여행 비서(ai +1) · 비서만 열려 있을 때 왼쪽 = 커뮤니티',
+      q3.get('r1') == 'community' and q3.get('v1') == 0 and q3.get('c1') == 1
+      and q3.get('r2') == 'assistant' and q3.get('a2') == 1 and q3.get('v2') == 0
+      and q3.get('r3') == 'community' and q3.get('c3') == 2 and q3.get('cl3') == 0, str(q3)[:220])
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
 if fails:

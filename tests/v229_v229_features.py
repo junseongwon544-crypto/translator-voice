@@ -12,7 +12,7 @@
        · ✅ 확정 · 추가 요청으로 다시 짜기 · localStorage jb229_course_v1 저장
   ⑤ 🏮 전통시장 · 🌃 나이트 마켓 — V218_INTERESTS 10종
   ⑥ 하단 🍽️ 주변 맛집(#hubPlacesBtn) 제거 — 🍽️ 레스토랑 부채꼴 restNearby 로 이동
-  ⑦ versionCode 248 / versionName 1.0.127 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
+  ⑦ versionCode 248 / versionName 1.0.128 · v229 공지 7개 국어 맨 위 · esprima · assets 일치
 
   python3 tests/v229_v229_features.py
 """
@@ -108,13 +108,13 @@ print('\n[① 버전 · 공지 · esprima · assets 일치]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
 check('1.0.28 잔재 0', html.count('1.0.28') == 0)
 cards = re.findall(r'✨ June bee v229 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v229 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))
@@ -465,7 +465,7 @@ __out.styOn = c1.indexOf('class="v215chip on" data-v229-sty="heal"') >= 0 && c1.
 var COURSE = JSON.stringify({ title:'방콕 힐링 여행', days:[
   { day:1, title:'올드시티', area:'라차나다', stops:[
     { slot:'morning', time:'09:30~11:30', name:'왓 아룬', desc:'아침 사원', tip:'이른 시간' },
-    { slot:'lunch', time:'12:00~13:30', options:[ { name:'탐나하우스', menu:'똠얌꿍', tip:'강가 분위기', addr:'1 Maharat Rd' }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'327 Maha Chai Rd' } ] },
+    { slot:'lunch', time:'12:00~13:30', options:[ { name:'탐나하우스', menu:'똠얌꿍', tip:'강가 분위기', addr:'1 Maharat Rd' }, { name:'Jay Fai', menu:'게살 오믈렛', tip:'미슐랭', addr:'328 Maha Chai Rd' } ] },
     { slot:'afternoon', time:'14:00~17:00', name:'왓 포', desc:'대불', tip:'편한 신발' },
     { slot:'dinner', time:'18:00~19:30', options:[ { name:'쭐라롱껀 대학교 야시장', menu:'태국 음식', tip:'저렴', addr:'Chula Soi 9' }, { name:'Somtum Der', menu:'솜땀', tip:'현지인 인기', addr:'5 Sala Daeng' } ] },
     { slot:'night', time:'20:00~22:00', name:'아시아티크', desc:'야시장', tip:'보트 이용' } ] } ] });

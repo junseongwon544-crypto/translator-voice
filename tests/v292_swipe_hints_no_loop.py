@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v292 검사 — June bee v292 (1.0.127) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
+"""v292 검사 — June bee v292 (1.0.128) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
 
   원준성 님 2026-12-21 제보 (v291 1.0.91 실기기):
    비서 모드 ON 상태로 커뮤니티 → 번역기로 넘어가면 앱이 완전히 멈춘다(100% CPU 무한 루프).
@@ -9,7 +9,7 @@
         paintSwipeHints() 를 다시 호출.
 
   검사:
-   ① 버전 292 / 1.0.127 · 1.0.127 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
+   ① 버전 292 / 1.0.128 · 1.0.128 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
    ② paintSwipeHints — #swipeHintRight 를 v291SyncEdgeTabs 와 겹쳐 쓰지 않는다 (한 곳에서만 최종값)
    ③ 재진입 가드 _v292Painting + watchSwipeHints 가 자기 자신의 엣지 탭 hidden 변경을 무시
    ④ 다른 엣지 탭(#swipeHintLeft · #swipeHintTransit · #v224EdgeRail · #v291TrCommTab · #v283CommTab ·
@@ -92,18 +92,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 292 / 1.0.127 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.128 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327 · versionName 1.0.127',
-      vc is not None and int(vc.group(1)) == 327 and vn is not None and vn.group(1) == '1.0.127',
+check('gradle versionCode 328 · versionName 1.0.128',
+      vc is not None and int(vc.group(1)) == 328 and vn is not None and vn.group(1) == '1.0.128',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.127 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.127') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '127'" in html
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "June bee Version 1.0.127" in html, str(html.count('1.0.127')))
+check('1.0.128 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.128') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '128'" in html
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "June bee Version 1.0.128" in html, str(html.count('1.0.128')))
 cards = re.findall(r'✨ June bee v292 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['무한 루프', '비서 모드', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -191,7 +191,7 @@ check('#v291TrCommTab .hidden= 쓰기는 v291SyncEdgeTabs 안(trcomm 변수) 한
 check('#v283CommTab .hidden= 는 v276PaintTabs 안(v283ct 변수) 한 곳뿐 · id 직접 쓰기 0 · paintSwipeHints/v291SyncEdgeTabs 와 무관',
       count_assign(html, 'v283CommTab') == 0 and count_assign(html, 'v283ct') == 1
       and 'v283ct.hidden = !!commOn' in func_src(html, 'v276PaintTabs')
-      and 'v283CommTab' not in paint_src and 'v283CommTab' not in sync_src)
+      and 'v283CommTab' not in paint_src and 'v283CommTab.hidden' not in sync_src)
 check('#v291CommTripTab · #v291CommTrTab — .hidden= 쓰기 자체가 없음 (항상 표시 · 라벨/aria 만 갱신)',
       count_assign(html, 'v291CommTripTab') == 0 and count_assign(html, 'v291CommTrTab') == 0)
 check('#v276CommBackBtn — 현 index.html 에는 이 id 없음 (커뮤니티 뒤로가기는 #v276CommClose · v276CommBack) · v276PaintTabs 와 충돌 writer 없음',

@@ -303,11 +303,15 @@
     return V325_SPEAK[speakCueLang(langCode)] || V325_SPEAK.en;
   }
   /* Speak 큐가 남은 시간(ms) — index.html dialogStart 가 이 시간만큼 마이크 열기를 미룬다 */
+  /* v328: playSpeakCue 가 실제 재생을 시작한 직후 보내는 speakCueDiag(durMs) 로 cueUntil 을 다시 맞춘다
+     (ui.post 지연으로 실제 재생이 늦게 시작됐을 때 마이크가 큐보다 먼저 열리지 않게). 도착 전 짧은 유예 cuePending */
+  var cuePending = 0;
   function cueRemain(){
     var r = cueUntil - Date.now();
+    if(r <= 0 && cuePending && Date.now() < cuePending) r = 60;
     return r > 0 ? Math.round(r) : 0;
   }
-  function stopCueGate(){ cueUntil = 0; }
+  function stopCueGate(){ cueUntil = 0; cuePending = 0; }
   /* v325: 차례 언어로 짧은 Speak 큐를 양쪽 귀에 재생. 미리 합성한 소리(Native.playSpeakCue) → 즉시(0.1~0.2초) 재생 */
   function speakCue(langCode){
     var lc = speakCueLang(langCode);
@@ -316,11 +320,13 @@
       var ms = 0;
       try{ ms = Number(A.playSpeakCue(lc)) || 0; }catch(e){ ms = 0; }
       if(ms > 0){
-        cueUntil = Date.now() + ms + 60;
+        cueUntil = Date.now() + ms + 250;   /* v328 여유 60→250ms — 재개·턴 전환에서 큐 끝소리가 마이크 열림과 겹치지 않게 */
+        cuePending = Date.now() + 1500;   /* v328: speakCueDiag(재생 시작 시각·durMs) 를 기다리는 유예 */
         return true;
       }
     }
     /* 옛 APK·웹 폴백 — TTS 로 짧게 (양쪽 귀 공통) */
+    cuePending = 0;
     try{
       var h = hooks();
       if(h && typeof h.speakText === 'function'){
@@ -583,13 +589,16 @@
         'body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 20px)}' +
         /* v322 🔬 자동모드 활성 시 화면 아래 1줄 진단 칩 — 탭하면 클립보드 복사 */
         '#v322Diag{position:fixed;left:6px;right:6px;bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 4px);z-index:99999;display:none;padding:3px 8px;border-radius:8px;background:rgba(17,24,39,.86);color:#f9fafb;font:9.5px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;-webkit-user-select:text;user-select:text;box-shadow:0 1px 6px rgba(0,0,0,.35)}' +
-        /* v327 ⏸ 대기 중앙 알림 배너 — 다크 반투명 · 둥근 모서리 · 아이콘 블록 + 굵은 제목 + 작은 안내 2줄 */
-        '#v327PauseBanner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100000;display:none;align-items:center;gap:14px;max-width:calc(100vw - 44px);box-sizing:border-box;padding:16px 18px;border-radius:26px;background:rgba(18,18,22,0.86);color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;font-family:inherit}' +
+        /* v328 ⏸ 대기 중앙 알림 배너 — 유리처럼 투명한 다크(0.55 + blur 18px) · 아이콘·제목·안내 세로 중앙 정렬 · 제목 한 줄 */
+        '#v327PauseBanner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100000;display:none;flex-direction:column;align-items:center;gap:12px;text-align:center;width:min(92vw,460px);max-width:92vw;box-sizing:border-box;padding:24px 20px 22px;border-radius:32px;background:rgba(18,18,22,0.55);color:#fff;border:1px solid rgba(255,255,255,0.18);box-shadow:0 18px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);cursor:pointer;font-family:inherit}' +
         '#v327PauseBanner.on{display:flex}' +
-        '#v327PauseBanner .v327pbIco{flex:0 0 auto;width:46px;height:46px;border-radius:18px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}' +
-        '#v327PauseBanner .v327pbTx{min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}' +
-        '#v327PauseBanner .v327pbTtl{font-size:16px;font-weight:900;line-height:1.3;white-space:normal}' +
-        '#v327PauseBanner .v327pbSub{font-size:12.5px;font-weight:600;line-height:1.4;opacity:.86;white-space:normal}';
+        '#v327PauseBanner .v327pbIco{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}' +
+        '#v327PauseBanner .v327pbTx{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}' +
+        '#v327PauseBanner .v327pbTtl{font-size:20px;font-weight:900;line-height:1.25;letter-spacing:-.3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}' +
+        '#v327PauseBanner.v328pbShort .v327pbTtl{white-space:nowrap}' +
+        '#v327PauseBanner .v327pbSub{font-size:14px;font-weight:700;line-height:1.35;opacity:.9;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}' +
+        '#v327PauseBanner.v328pbShort .v327pbSub{white-space:nowrap}';
+
       (document.head || document.body).appendChild(stEl);
     }catch(e){}
   }
@@ -712,8 +721,29 @@
     }catch(e){}
   }
   /* ---------- v327 ⏸ 대기 중앙 배너 + 화면 아무 곳 터치 → 재개 ---------- */
+  /* v328 다른 앱에 갔다가 돌아오면(그사이 자동 대화가 꺼져 있음) 같은 배너로 다시 시작을 안내 — 터치하면 자동 대화 켜기 */
   var pauseDocBound = false;
+  var appReturn = false;        /* v328: 다른 앱 복귀 배너 표시 중 */
+  var lastActiveSeen = false;   /* tick() 이 보는 최근 활성 상태 */
+  var appHiddenHadAuto = false; /* 앱이 숨어질 때 자동/핸즈프리 모드가 켜져 있었나 */
+  function activeModeOn(){ try{ var s = st(); return !!(s.dialogOn || s.earOn); }catch(e){ return false; } }
+  function showAppReturnBanner(){
+    if(paused || activeModeOn()) return false;
+    appReturn = true;
+    paintButtons(st());
+    return true;
+  }
+  function hideAppReturnBanner(){ appReturn = false; try{ paintPauseBanner(); }catch(e){} }
+  function startFromAppReturn(){
+    if(!appReturn) return false;
+    appReturn = false;
+    var b = el('dialogBtn');
+    if(b && b.click) { try{ b.click(); }catch(e0){} }
+    try{ paintButtons(st()); }catch(e1){}
+    return true;
+  }
   function pauseDocClick(ev){
+    if(appReturn && !paused){ startFromAppReturn(); return; }
     if(!paused) return;
     /* 대기 중 화면 어디든 터치하면 재개 — 캡처하지 않고 다른 버튼 조작을 막지 않는다 */
     try{ if(ev && ev.target && ev.target.closest && ev.target.closest('#v316PauseBtn')) return; }catch(e0){}
@@ -722,7 +752,8 @@
   function paintPauseBanner(){
     try{
       var b = el('v327PauseBanner');
-      if(!paused){ if(b && b.classList) b.classList.remove('on'); return false; }
+      var show = !!(paused || appReturn);
+      if(!show){ if(b && b.classList) b.classList.remove('on'); return false; }
       var ttl = t('pauseBannerTitle'), sub = t('pauseBannerSub');
       if(!b){
         if(typeof document === 'undefined' || !document || !document.body || !document.createElement) return false;
@@ -735,7 +766,7 @@
         var ttlEl = document.createElement('b'); ttlEl.className = 'v327pbTtl'; ttlEl.textContent = ttl;
         var subEl = document.createElement('span'); subEl.className = 'v327pbSub'; subEl.textContent = sub;
         tx.appendChild(ttlEl); tx.appendChild(subEl); b.appendChild(ico); b.appendChild(tx);
-        b.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e1){} resume(); });
+        b.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e1){} if(appReturn && !paused){ startFromAppReturn(); return; } resume(); });
         document.body.appendChild(b);
       } else {
         try{
@@ -750,6 +781,7 @@
         }catch(e2){}
       }
       try{ b.setAttribute('aria-label', ttl + ' · ' + sub); }catch(e3){}
+      try{ if(b.classList) b.classList.toggle('v328pbShort', (String(ttl).length <= 12 && String(sub).length <= 28)); }catch(e3b){}
       if(b.classList) b.classList.add('on');
       if(!pauseDocBound && typeof document !== 'undefined' && document && document.addEventListener){
         pauseDocBound = true;
@@ -997,9 +1029,13 @@
       if(s.dialogOn && !prevDialogOn) onDialogStarted(s);
       if(!s.dialogOn && prevDialogOn) onDialogStopped();
       if(s.earOn && !prevEarOn) onEarStarted(s);
-      if(!s.earOn && prevEarOn) onEarStopped();
+      if(!s.earOn && prevEarOn) onEarStopped(s);
       prevDialogOn = !!s.dialogOn;
       prevEarOn = !!s.earOn;
+      /* v328: 다른 앱 복귀 배너 — 자동 대화가 다시 켜지면 배너를 닫는다 · 숨어 있는 동안에는 lastActiveSeen 을 건드리지 않는다 */
+      if((s.dialogOn || s.earOn) && appReturn){ appReturn = false; paintPauseBanner(); }
+      if(!(typeof document !== 'undefined' && document && document.hidden)) lastActiveSeen = !!(s.dialogOn || s.earOn);
+
 
       var active = !!(s.dialogOn || s.earOn);
       if(active){
@@ -1058,7 +1094,7 @@
         window.__jbOn('stereoDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.stereo = d; }catch(eSD){} } });
         /* v325 🎤 Speak 큐·대기 안내 지연 실측 — Native.playSpeakCue/pauseBegin 이 보내는 값 (v326: played = 실제 재생 길이 ms) */
         /* v326 🔇 played<=0 = 네이티브 MediaPlayer 재생 실패 → 같은 언어 TTS 로 자동 폴백 (준비 실패는 Native 반환값 0/false 로 이미 폴백) */
-        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0){ var hSD = hooks(); if(hSD && typeof hSD.speakText === 'function'){ var lcSD = d.lang === 'ko' ? 'ko' : 'en'; cueUntil = Date.now() + 900; hSD.speakText(speakCueText(lcSD), lcSD, function(){ lastActivityAt = nowMs(); }, { replay: true }); } } }catch(eSD326){} } });
+        window.__jbOn('speakCueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.sp = { lang:String(d.lang || ''), dur:Number(d.durMs) || 0, lat:Number(d.latMs) || -1, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0){ cuePending = 0; var hSD = hooks(); if(hSD && typeof hSD.speakText === 'function'){ var lcSD = d.lang === 'ko' ? 'ko' : 'en'; cueUntil = Date.now() + 900; hSD.speakText(speakCueText(lcSD), lcSD, function(){ lastActivityAt = nowMs(); }, { replay: true }); } } else if(Number(d.durMs) > 0){ /* v328: 실제 재생 시작 시각 기준으로 큐 끝을 다시 잡는다 (재개 경로 「차」 잘림 방지) */ cuePending = 0; cueUntil = Math.max(cueUntil, Date.now() + Number(d.durMs) + 250); } }catch(eSD326){} } });
         window.__jbOn('pauseGuideDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.pg = { lang:String(d.lang || ''), ear:d.ear ? 1 : 0, leadMs:Number(d.leadMs) || -1, dur:Number(d.durMs) || 0, played:(d.played != null ? Number(d.played) : null) }; if(d.played != null && Number(d.played) <= 0 && paused){ commonGuide(d.lang); } }catch(ePD326){} } });
         window.__jbOn('audioRoute', function(d){
           if(d && d.route){
@@ -1078,7 +1114,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 327,
+    version: 328,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1125,6 +1161,9 @@
     tierCheck: jb318TierCheck,
     flightAllowed: jb318FlightAllowed,
     earKey: jb316EarKey,
+    appReturn: function(){ return !!appReturn; },
+    showAppReturnBanner: showAppReturnBanner,
+    startFromAppReturn: startFromAppReturn,
     T: V318_T
   };
 
@@ -1180,6 +1219,20 @@
     queryRoute();
     try{ paintButtons(st()); paintBadges(true); }catch(eR0){}
     paintAll();
+    /* v328 🔁 다른 앱에서 돌아왔을 때 — 그사이 자동/핸즈프리 모드가 켜져 있었으면 같은 배너(#v327PauseBanner)를 띄운다 · 아무 곳 터치 → 자동 대화 다시 켜기 */
+    try{
+      if(typeof document !== 'undefined' && document && document.addEventListener){
+        document.addEventListener('visibilitychange', function(){
+          try{
+            if(document.hidden){ appHiddenHadAuto = !!lastActiveSeen; return; }
+            if(appHiddenHadAuto){
+              appHiddenHadAuto = false;
+              if(!paused && !activeModeOn()) showAppReturnBanner();
+            }
+          }catch(eV328){}
+        }, false);
+      }
+    }catch(eVb){}
     try{ setInterval(tick, 250); }catch(eT){}
     try{ setTimeout(tick, 60); }catch(eT2){}
     /* 저장된 stereoOn 은 무시 (세션마다 새로) */

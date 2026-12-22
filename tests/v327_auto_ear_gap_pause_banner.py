@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v327 검사 — June bee v327 (1.0.127 / versionCode 327) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
+"""v327 검사 — June bee v327 (1.0.128 / versionCode 328) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
 
   준 님 제보: "두 번째 턴 마이크가 늦게 열리는 것 같아" · "Turn 나오고 나서 말을 해도 입력이 한 3초 뒤에 되니까."
-  ① 버전 327 / 1.0.127 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.128 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — AUTO_EAR_TTS_MIC_GAP_MS 600L · beginListen ttsGapMs autoStereoNoSco 600 / earphoneMode 250 / 스피커 1500 유지 · getAudioDiag ttsGap
   ③ index.html JS — v327Gap(base) (dialogOn + window.v318.earbudConnected() → Math.min(base,600)) · v177GapMs·V156_SPEAK_GAP_MS 5곳 래핑
      · onAppResume 자동 대화 재시작 제거(다른 앱에서 돌아오면 꺼짐 디폴트 · wasDialogOnBeforePause 유지) · v282 유리 반투명(.62/.66 · blur 10px)
@@ -103,22 +103,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 327 / 1.0.127 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.128 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
-      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.127 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 327 · 폴백 1.0.127 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.127') == 2
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "ver = '1.0.' + '127'" in html
+check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
+      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.128 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.128') == 2
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "ver = '1.0.' + '128'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.127 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.127') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 327', 'version: 327,' in V318 and 'version: 326,' not in V318)
-check('v327 공지 카드 7개 국어 noticeBody 맨 위 · v326 아래',
+check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.128') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 328', 'version: 328,' in V318 and 'version: 326,' not in V318)
+check('v328 공지 카드가 7개 국어 noticeBody 맨 위(각 언어 prefix) · v327 카드 7개는 그 아래 v326 위',
       NOTICES.count('✨ June bee v327 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v327 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v327 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v327 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v327 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -155,8 +155,8 @@ for m, src in [('v318-stereo-tier.js', V318), ('notices.js', NOTICES), ('v160-i1
 # ======================================================================
 print('\n[② MainActivity.kt — AUTO_EAR_TTS_MIC_GAP_MS 600L · beginListen autoStereoNoSco 600 · diag ttsGap]')
 # ======================================================================
-check('상수 — AUTO_EAR_TTS_MIC_GAP_MS = 600L 신설 · TTS_MIC_GAP_MS 1500L · EARPHONE_TTS_MIC_GAP_MS 250L 유지',
-      'const val AUTO_EAR_TTS_MIC_GAP_MS = 600L' in KT
+check('상수 — AUTO_EAR_TTS_MIC_GAP_MS = 1000L (v328 600→1000) · TTS_MIC_GAP_MS 1500L · EARPHONE_TTS_MIC_GAP_MS 250L 유지',
+      'const val AUTO_EAR_TTS_MIC_GAP_MS = 1000L' in KT
       and 'const val TTS_MIC_GAP_MS = 1500L' in KT and 'const val EARPHONE_TTS_MIC_GAP_MS = 250L' in KT)
 BL = kt_fun(KT, 'beginListen')
 check('beginListen — ttsGapMs = if (earphoneMode) 250 else if (autoStereoNoSco) 600 else 1500 · gapLeft 계산 그대로',
@@ -177,9 +177,9 @@ check('v326 MediaPlayer 전환 유지 — playSpeakCue/pauseBegin/ensureClipPlay
 print('\n[③ index.html JS — v327Gap · v177GapMs · V156_SPEAK_GAP_MS 래핑 · onAppResume 자동재시작 제거 · v282 유리 반투명]')
 # ======================================================================
 GAPFN = js_fun(html, 'v327Gap')
-check('v327Gap — dialogOn && window.v318.earbudConnected() 이면 Math.min(base, 600) · 아니면 base',
+check('v327Gap — dialogOn && window.v318.earbudConnected() 이면 Math.min(base, 1000) (v328 600→1000) · 아니면 base',
       "typeof dialogOn !== 'undefined' && dialogOn" in GAPFN and "window.v318.earbudConnected" in GAPFN
-      and "return Math.min(base, 600);" in GAPFN and "return base;" in GAPFN)
+      and "return Math.min(base, 1000);" in GAPFN and "return base;" in GAPFN)
 check('V156_SPEAK_GAP_MS 1000 상수 유지 · v156DeferDialog 와 dialogHandle 4곳 모두 v327Gap(V156_SPEAK_GAP_MS) 로 래핑',
       'var V156_SPEAK_GAP_MS = 1000;' in html
       and 'v327Gap(V156_SPEAK_GAP_MS)' in js_fun(html, 'v156DeferDialog')
@@ -231,11 +231,11 @@ check('paintPauseBanner — paused 일 때만 .on · #v327PauseBanner (role=butt
       and "b.classList.remove('on')" in PB)
 check('pauseDocClick — paused 일 때만 resume() · 캡처 아님 · #v316PauseBtn 은 양보',
       'if(!paused) return;' in PDC and 'resume();' in PDC and "closest('#v316PauseBtn')" in PDC)
-check('paintButtons 가 paintPauseBanner 호출 · 배너 클릭 핸들러 → resume() · CSS 다크 반투명(rgba(18,18,22,0.86) · radius 26px · blur 14px · 아이콘 블록)',
+check('paintButtons 가 paintPauseBanner 호출 · 배너 클릭 핸들러 → resume() · v328 CSS 유리 투명(rgba(18,18,22,0.55) · radius 32px · blur 18px · 아이콘 원형 56px · 제목 20px)',
       'paintPauseBanner();' in js_fun(V318, 'paintButtons')
       and "b.addEventListener('click', function(ev)" in PB and 'resume();' in PB
-      and 'rgba(18,18,22,0.86)' in V318 and 'border-radius:26px' in V318 and 'blur(14px)' in V318
-      and 'rgba(255,255,255,.14)' in V318)
+      and 'rgba(18,18,22,0.55)' in V318 and 'border-radius:32px' in V318 and 'blur(18px)' in V318
+      and 'rgba(255,255,255,.16)' in V318 and 'width:56px;height:56px' in V318 and 'font-size:20px' in V318)
 DBT = js_fun(V318, 'diagBuildText')
 check("diagBuildText — v327 prefix · ttsGap 있으면 끝에 ' | gap=' + nd.ttsGap",
       "'v327 route=' + route" in DBT and "nd.ttsGap != null" in DBT and "' | gap=' + nd.ttsGap" in DBT
@@ -270,10 +270,10 @@ JSON.stringify(cs);
 ''')
 cs = json.loads(ctx.eval('JSON.stringify(cs)'))
 check('quickjs: v327Gap — 이어폰+자동 대화 1000→600 · 1300→600 · 250→250 · 900→600 · 이어폰 없음 1000 그대로',
-      cs['ear_1000'] == 600 and cs['ear_1300'] == 600 and cs['ear_250'] == 250 and cs['ear_900'] == 600
+      cs['ear_1000'] == 1000 and cs['ear_1300'] == 1000 and cs['ear_250'] == 250 and cs['ear_900'] == 900
       and cs['noear_1000'] == 1000, str(cs))
 check('quickjs: v177GapMs — 자동 대화+이어폰 600 · 모드 끄면 1300 · 이어폰 없으면 1300',
-      cs['v177_ear'] == 600 and cs['v177_off'] == 1300 and cs['v177_noear'] == 1300, str(cs))
+      cs['v177_ear'] == 1000 and cs['v177_off'] == 1300 and cs['v177_noear'] == 1300, str(cs))
 
 BASE_STUB = r'''
 var window = globalThis;
@@ -406,7 +406,7 @@ r = json.loads(ctx.eval("""(() => {
 binfo = banner_info(ctx)
 check('quickjs: 이어폰 자동 대화 대기 — pauseBegin(ko, true) 1회 · pauseToast · v327',
       r['ok'] is True and r['paused'] is True and ['pauseBegin', 'ko', True] in r['calls']
-      and r['ver'] == 327 and '이어폰' in r['toast'] and r['docClick'] == 'function', str(r)[:240])
+      and r['ver'] == 328 and '이어폰' in r['toast'] and r['docClick'] == 'function', str(r)[:240])
 check('quickjs: 대기 배너 표시 — #v327PauseBanner .on · 제목 「잠시 쉬는 중이에요」 · 안내 「화면을 터치하면 다시 시작해요.」 · ⏸ 아이콘 · role=button',
       binfo['exists'] is True and binfo['on'] is True and binfo['ttl'] == '잠시 쉬는 중이에요'
       and binfo['sub'] == '화면을 터치하면 다시 시작해요.' and binfo['ico'] == '⏸' and binfo['role'] == 'button', str(binfo))

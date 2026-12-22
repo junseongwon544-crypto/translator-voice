@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v326 검사 — June bee v326 (1.0.127 / versionCode 327) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
+"""v326 검사 — June bee v326 (1.0.128 / versionCode 328) 🔇 대기 안내·Speak 큐 무음 수정 (MediaPlayer 전환)
 
   준 님 v325 실기기 진단: 멜로디(MediaPlayer)는 들리는데 대기 안내(playVoicePcm)는 dur=0(AudioTrack 초기화 실패),
   Speak 큐도 무음 → AudioTrack(MODE_STATIC) 재생 경로를 MediaPlayer 로 바꾼 핫픽스.
-  ① 버전 326 / 1.0.127 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 326 / 1.0.128 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — 리소스별 MediaPlayer 캐시(ensureClipPlayer) · playVoiceClipNow(setVolume·완료 리스너·seekTo(0)·start)
      · stopVoiceClipLocked(pause + seekTo(0) · 재사용) · releaseVoiceClipPlayers(onDestroy) · playVoicePcm(AudioTrack) 제거
      · pauseBegin 준비 실패 → false(JS TTS 폴백) · playSpeakCue 준비 실패 → 0(JS TTS 폴백) · diag played/engine mp
@@ -109,22 +109,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 326 / 1.0.127 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 326 / 1.0.128 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 327 · versionName "1.0.127"',
-      re.search(r'versionCode\s*=\s*327\b', GRADLE_TXT) is not None and 'versionName = "1.0.127"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.127 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 327 · 폴백 1.0.127 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.127') == 2
-      and "var V265_VERSION = '1.0.' + '127', V265_VERSION_CODE = 327;" in html
-      and "ver = '1.0.' + '127'" in html
+check('build.gradle.kts versionCode 328 · versionName "1.0.128"',
+      re.search(r'versionCode\s*=\s*328\b', GRADLE_TXT) is not None and 'versionName = "1.0.128"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.128 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.128 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.128') == 2
+      and "var V265_VERSION = '1.0.' + '128', V265_VERSION_CODE = 328;" in html
+      and "ver = '1.0.' + '128'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.127 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.127') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 327', 'version: 327,' in V318 and 'version: 325,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.128 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.128') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 328', 'version: 328,' in V318 and 'version: 325,' not in V318)
 check('v327 공지 카드 7개 국어 noticeBody 맨 위 · v326 아래',
-      NOTICES.count('✨ June bee v327 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v327 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
+      NOTICES.count('✨ June bee v328 업데이트') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v326 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v326 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
       and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -240,8 +240,8 @@ check('pauseBegin — diag emit pauseGuideDiag 에 played(=dur) · engine mp 포
 check('pauseBegin — AudioTrack 없음 · playVoicePcm 없음', 'AudioTrack' not in PB and 'playVoicePcm' not in PB)
 
 PE = kt_fun(KT, 'pauseEnd')
-check('pauseEnd — pauseSeq++ 로 예약 취소 · stopVoiceClipNow(MediaPlayer pause+seekTo) + stopPauseMusicNow',
-      'pauseSeq++' in PE and 'stopVoiceClipNow()' in PE and 'stopPauseMusicNow()' in PE)
+check('pauseEnd — pauseSeq++ 로 예약 취소 · v328: stopPauseMusicNow 만 (stopVoiceClipNow 제거 — 재개 Speak 큐 「차」 잘림 방지)',
+      'pauseSeq++' in PE and 'stopVoiceClipNow()' not in PE and 'stopPauseMusicNow()' in PE)
 SCL = kt_fun(KT, 'stopVoiceClip')
 check('stopVoiceClip — ui.post stopVoiceClipNow (즉시 정지)', 'ui.post { try { stopVoiceClipNow()' in SCL)
 
@@ -410,7 +410,7 @@ r = json.loads(ctx.eval("""(() => {
   window.v318.paintDiag(true);
   return JSON.stringify({ ver: window.v318.version, sp: window.__speakText.slice(), diag: document.getElementById('v322Diag').textContent });
 })()"""))
-check('quickjs: v327 module version 327 · played>0 이면 TTS 폴백 없음', r['ver'] == 327 and r['sp'] == [], str(r)[:160])
+check('quickjs: v327 module version 328 · played>0 이면 TTS 폴백 없음', r['ver'] == 328 and r['sp'] == [], str(r)[:160])
 check("quickjs: 진단 칩 — v327 prefix · sp=ko d440 l27ms p440 · pg=ko+ear lead1210 d3210 p3210",
       'v327 route=A2DP' in r['diag'] and 'sp=ko d440 l27ms p440' in r['diag'] and 'pg=ko+ear lead1210 d3210 p3210' in r['diag'],
       r['diag'][-140:])
@@ -539,8 +539,8 @@ TBLK = V326T[V326T.find('var T = {'):V326T.find('};', V326T.find('var T = {'))]
 check('v326-tune-panel 문구 7개 국어 — 비한국어 한글 0건 · 모든 키에 ko/en 존재',
       all((k + ': {') in TBLK for k in ['head', 'hint', 'floor', 'gain', 'gate', 'reset', 'resetDone'])
       and not [m for m in re.findall(r"(?:en|ja|zh|th|vi|es): '([^']*)'", TBLK) if HANGUL.search(m)])
-check('index.html 대기시간 상수 — V234_DIALOG_SILENCE_MIN_MS 1000 유지 · V326_EN_SILENCE_MIN_MS 1400 신설',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1000;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html)
+check('index.html 대기시간 상수 — v328: V234_DIALOG_SILENCE_MIN_MS 1500 · V326_EN_SILENCE_MIN_MS 1700',
+      'var V234_DIALOG_SILENCE_MIN_MS = 1500;' in html and 'var V326_EN_SILENCE_MIN_MS = 1700;' in html)
 DSM = js_fun(html, 'dialogSilenceMs')
 check('dialogSilenceMs — listenLang 이 ko 면 1000 · 그 밖(en 등)은 1400 · 이어폰 모드는 기존 v 반환 유지',
       "var koTurn = String(listenLang || '').toLowerCase().split(/[-_]/)[0] === 'ko';" in DSM
@@ -714,12 +714,12 @@ check('quickjs: 서버 speech_final 확정 → cut=srFinal:server en … n10 · 
 # ======================================================================
 print('\n[⑧ noSco1 통화 라우팅 안전장치 — 모노↔스테레오 왔다갔다 방지 (1초 감시 · pause/큐/장치 변화 때 정리)]')
 # ======================================================================
-check('MainActivity — AUTO_SCO_GUARD_MS 1000L · autoScoGuardRunnable(1초마다 autoScoGuardTick) · autoStereoNoSco 일 때만 돔',
-      'const val AUTO_SCO_GUARD_MS = 1000L' in KT and 'private val autoScoGuardRunnable = object : Runnable {' in KT
+check('MainActivity — AUTO_SCO_GUARD_MS 400L (v328 강화) · autoScoGuardRunnable(autoStereoNoSco 일 때만 autoScoGuardTick) · autoStereoNoSco 일 때만 돔',
+      'const val AUTO_SCO_GUARD_MS = 400L' in KT and 'private val autoScoGuardRunnable = object : Runnable {' in KT
       and 'if (autoStereoNoSco) autoScoGuardTick("tick")' in KT and 'ui.postDelayed(this, AUTO_SCO_GUARD_MS)' in KT)
 GS = kt_fun(KT, 'autoScoGuardTick')
-check('autoScoGuardTick — noSco1 아니면/btKeepSession·earScoKeep 이면 탈출 · SCO/commMode/scoOn 남으면 clearCommunicationDevice·stopBluetoothSco·isBluetoothScoOn=false·MODE_NORMAL + 로그',
-      'if (!autoStereoNoSco) return' in GS and 'if (btKeepSession || earScoKeep()) return' in GS
+check('autoScoGuardTick — noSco1 아니면 탈출 · earScoKeep 이면 탈출(v328: noSco 에선 btKeepSession 도 막지 않음) · SCO/commMode/scoOn/commDev 남으면 clearCommunicationDevice·stopBluetoothSco·isBluetoothScoOn=false·MODE_NORMAL + 로그',
+      'if (!autoStereoNoSco) return' in GS and 'if (earScoKeep()) return' in GS
       and 'am.clearCommunicationDevice()' in GS and 'am.stopBluetoothSco()' in GS
       and 'am.isBluetoothScoOn = false' in GS and 'am.mode = AudioManager.MODE_NORMAL' in GS
       and 'v326 autoScoGuard($reason)' in GS)

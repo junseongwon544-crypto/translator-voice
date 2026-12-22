@@ -154,20 +154,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 327', vc is not None and int(vc.group(1)) == 327, vc.group(1) if vc else '')
-check('gradle versionName 1.0.127', vn is not None and vn.group(1) == '1.0.127', vn.group(1) if vn else '')
-check('푸터 1.0.127', '<div class="footver">June bee Version 1.0.127</div>' in html)
-check('여행비서 버전 표기 1.0.127', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.127<', html) is not None)
-check('appVersion 7개 국어 = 1.0.127 · 1.0.127 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.127'[^}]*es:'June bee Version 1\.0\.127'\}", html) is not None
-      and html.count('1.0.127') == 9, str(html.count('1.0.127')))
+check('gradle versionCode 328', vc is not None and int(vc.group(1)) == 328, vc.group(1) if vc else '')
+check('gradle versionName 1.0.128', vn is not None and vn.group(1) == '1.0.128', vn.group(1) if vn else '')
+check('푸터 1.0.128', '<div class="footver">June bee Version 1.0.128</div>' in html)
+check('여행비서 버전 표기 1.0.128', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.128<', html) is not None)
+check('appVersion 7개 국어 = 1.0.128 · 1.0.128 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.128'[^}]*es:'June bee Version 1\.0\.128'\}", html) is not None
+      and html.count('1.0.128') == 9, str(html.count('1.0.128')))
 cards = re.findall(r'✨ June bee v252 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v252 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v252 공지가 각 언어 맨 위 (v251 카드보다 앞 · lang:\'<div class="ncard">…v252)',
       html.count('✨ June bee v252 ') == 7
       and html.find('✨ June bee v252 ') < html.find('✨ June bee v251 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v327 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v328 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v252 공지 한국어 — 여행 비서 스와이프 방향 · 왼쪽→오른쪽 · 하위 페이지 좌우 스와이프 · 꾹 누르면 부채꼴 퀵 메뉴',
       all(k in ko_card for k in ['여행 비서 스와이프 방향', '왼쪽→오른쪽', '하위 페이지', '좌우 스와이프', '꾹 누르면 부채꼴 퀵 메뉴'])
@@ -195,18 +195,21 @@ _g1 = html.find('/* ==== /v130 swipe gesture')
 if _g0 >= 0 and _g1 > _g0:
     SWIPEG = html[_g0:html.find('*/', _g1) + 2]
 fire = nocomment(js_fun(html, 'aiSwipeFire'))
-check('aiSwipeFire — 비서만 열려 있을 때(close) left 는 🌏 커뮤니티(3단 순환 · 없으면 닫기) · right 는 closeAiModal',
-      "if(aiSwipeMode === 'close'){" in fire and "dir === 'left'" in fire and 'v276OpenCommunity' in fire
-      and "dir === 'right'" in fire and "closeAiModal(); return 'close-assistant';" in fire)
-check('aiSwipeFire — v283: 메인(open)에서는 right(왼쪽→오른쪽)으로 AI 대화 · left(오른쪽→왼쪽)로 여행 비서를 연다 (3단 순환: 번역기 → 비서 → 커뮤니티 → 번역기)',
-      "if(dir === 'right'){" in fire and 'aiSwipeOpenVoice();' in fire
-      and 'aiSwipeOpenAssistant' in fire and 'openTransitModal' not in fire
-      and fire.count('aiSwipeOpenVoice()') == 1)
+check('aiSwipeFire — v328: close 에서 community 타깃이면 v276OpenCommunity · translator 타깃이면 closeAiModal (dir 로 목표 결정)',
+      "if(aiSwipeMode === 'close')" in fire and 'v276OpenCommunity' in fire
+      and "closeAiModal(); return 'close-assistant';" in fire and "['community', 'assistant', 'translator']" in fire)
+check('aiSwipeFire — v328: 메인(open) ring [community, translator, assistant] — left=비서 · right=커뮤니티 · AI 대화(aiSwipeOpenVoice)는 스와이프로 열지 않는다',
+      'aiSwipeOpenAssistant' in fire and 'openTransitModal' not in fire
+      and 'aiSwipeOpenVoice' not in fire
+      and "['community', 'translator', 'assistant']" in fire and "if(tgt === 'assistant')" in fire)
 check('화면 맨 위 주석도 v257 방향으로 갱신', '왼쪽 → 오른쪽' in SWIPEG and 'AI 대화' in SWIPEG
       and '좌우 어느 쪽으로 밀어도 닫는다' in SWIPEG and 'v178 창 스와이프 스택' in SWIPEG)
 
 SWIPE_PRE = r"""
-var __calls = { ai: 0, close: 0, voice: 0 };
+var __calls = { ai: 0, close: 0, voice: 0, comm: 0 };
+function v276CanOpenFromAssistant(){ return true; }
+function v276OpenCommunity(dir){ __calls.comm++; return true; }
+function v285OpenCommunityFromTranslator(){ __calls.comm++; return true; }
 function openAiModal(){ __calls.ai++; }
 function openTransitModal(){ __calls.ai++; }
 function aiSwipeOpenAssistant(){ __calls.ai++; return true; }
@@ -239,28 +242,27 @@ __out.main_left_assistant = __calls.ai === 1 && __calls.close === 0 && __calls.v
 /* 메인: 왼쪽→오른쪽(right) = AI 대화 (v257) */
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 260, 397));
-__out.main_right_open = __calls.ai === 1 && __calls.close === 0 && __calls.voice === 1;
+__out.main_right_open = __calls.comm === 1 && __calls.ai === 1 && __calls.close === 0 && __calls.voice === 0;
 /* touchmove 에서 먼저 연다 (v131) */
-var aiB = __calls.voice;
 aiSwipeBegin(ev(panel, 240, 400));
 var midDir = aiSwipeMove({ touches: [{ clientX: 300, clientY: 402 }], changedTouches: [{ clientX: 300, clientY: 402 }] });
 aiSwipeEnd(upEv(panel, 240, 400));
-__out.move_right = midDir === 'right' && __calls.voice === aiB + 1;
+__out.move_right = midDir === 'community' && __calls.comm === 2;
 /* 비서만 열림(close) — 왼쪽으로 밀든 오른쪽으로 밀든 닫힌다 */
 __els['aiModal'] = __mk('aiModal'); __els['aiModal'].hidden = false;
-var c0 = __calls.close, a0 = __calls.ai;
+var c0 = __calls.close, a0 = __calls.ai, m0 = __calls.comm;
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 100, 400));
 var c1 = __calls.close;
 aiSwipeBegin(ev(panel, 60, 400));
 aiSwipeEnd(upEv(panel, 260, 400));
-__out.close_left = c1 === c0 + 1 && __calls.ai === a0;
-__out.close_right = __calls.close === c0 + 2 && __calls.ai === a0;
+__out.close_left = c1 === c0 && __calls.comm === m0 + 1 && __calls.ai === a0;
+__out.close_right = __calls.close === c0 + 1 && __calls.comm === m0 + 1 && __calls.ai === a0;
 __els['aiModal'].hidden = false;
 __els['transitModal'] = __mk('transitModal'); __els['transitModal'].hidden = false;
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 100, 400));
-__out.other_modal_dead = __calls.close === c0 + 2 && aiSwipeArmed === false;
+__out.other_modal_dead = __calls.close === c0 + 1 && __calls.comm === m0 + 1 && aiSwipeArmed === false;
 __els['aiModal'].hidden = true; __els['transitModal'].hidden = true;
 JSON.stringify(__out);
 """
@@ -272,11 +274,11 @@ try:
 except Exception as e:      # noqa: BLE001
     a_got = {}
     print('  (swipe eval 실패: %s)' % e)
-check('quickjs: 메인에서 오른쪽→왼쪽은 여행 비서를 연다 (v283 3단 순환)', a_got.get('main_left_assistant') is True)
-check('quickjs: 메인에서 왼쪽→오른쪽은 AI 대화를 연다 (v257)', a_got.get('main_right_open') is True)
+check('quickjs: 메인에서 오른쪽→왼쪽은 여행 비서를 연다 (v328 OFF ring)', a_got.get('main_left_assistant') is True)
+check('quickjs: 메인에서 왼쪽→오른쪽은 커뮤니티를 연다 (v328)', a_got.get('main_right_open') is True)
 check('quickjs: touchmove 에서 50px 넘으면 그 자리에서 열린다 (right)', a_got.get('move_right') is True)
-check('quickjs: 비서만 열려 있으면 왼쪽 스와이프로 닫힌다', a_got.get('close_left') is True)
-check('quickjs: 비서만 열려 있으면 오른쪽 스와이프로도 닫힌다', a_got.get('close_right') is True)
+check('quickjs: 비서만 열려 있으면 왼쪽 스와이프 → 커뮤니티', a_got.get('close_left') is True)
+check('quickjs: 비서만 열려 있으면 오른쪽 스와이프 → 번역기(closeAiModal)', a_got.get('close_right') is True)
 check('quickjs: 다른 창(transitModal)이 위에 있으면 aiSwipe 는 아무것도 하지 않는다 (v178 이 닫는다)', a_got.get('other_modal_dead') is True)
 
 # ======================================================================
@@ -344,6 +346,11 @@ function v178El(id){ return __els[id] || null; }
 function v178BodyClass(){}
 var __innerClose = false, __innerCalls = 0;
 function v178AiInnerClose(){ __innerCalls++; return __innerClose; }
+function v285SwipeMode(){ return 'translator'; }
+function v276CanOpenFromAssistant(){ return true; }
+var __commDirs = [];
+function v276OpenCommunity(dir){ __commDirs.push(String(dir)); return true; }
+function closeAiModal(){ __els['aiModal'].hidden = true; }
 var window = { __v214DragActive:false,
   getComputedStyle:function(n){ return (n && n._cs) || { overflowX:'visible', overflowY:'visible', overflow:'visible' }; } };
 var document = { addEventListener:function(){}, body:{ classList:{ add:function(){}, remove:function(){} } } };
@@ -371,11 +378,11 @@ show('vaultModal', true);
 out.top_vault = topNow();
 begin(100); out.vault_sw = end(220);
 out.vault_closed = __els.vaultModal.hidden === true && __els.aiModal.hidden === false;
-/* ④ 비서만 열림 — 왼쪽은 막지 않고 닫는다 */
+/* ④ 비서만 열림 — v328 OFF ring: 왼쪽(다음) = 커뮤니티 (v276OpenCommunity) */
 out.top_ai = topNow();
 begin(300); out.ai_left = end(200);
-out.ai_left_closed = __els.aiModal.hidden === true;
-/* ⑤ 비서만 열림 — 오른쪽도 닫는다 */
+out.ai_left_comm = __commDirs.length === 1 && __commDirs[0] === 'left' && __els.aiModal.hidden === false;
+/* ⑤ 비서만 열림 — v328 OFF ring: 오른쪽(이전) = 번역기 (closeAiModal) */
 show('aiModal', true);
 begin(100); out.ai_right = end(220);
 out.ai_right_closed = __els.aiModal.hidden === true;
@@ -464,9 +471,9 @@ check('quickjs: 공항 혼잡도가 맨 위 · 왼쪽 스와이프로 공항만 
 check('quickjs: 나라별 교통이 비서보다 먼저(맨 위) · 왼쪽 스와이프로 교통만 닫힌다',
       sw.get('top_tr') == 'transitModal' and sw.get('tr_sw') == 'left' and sw.get('tr_closed') is True, str(sw.get('top_tr')))
 check('quickjs: 여권·정보 — 오른쪽 스와이프로 닫힌다', sw.get('top_vault') == 'vaultModal' and sw.get('vault_closed') is True)
-check('quickjs: 비서만 열려 있을 때 왼쪽 스와이프로 닫힌다 (v180 「오른쪽만」 해제)',
-      sw.get('top_ai') == 'aiModal' and sw.get('ai_left') == 'left' and sw.get('ai_left_closed') is True)
-check('quickjs: 비서만 열려 있을 때 오른쪽 스와이프로도 닫힌다', sw.get('ai_right') == 'right' and sw.get('ai_right_closed') is True)
+check('quickjs: 비서만 열려 있을 때 왼쪽 스와이프 → 커뮤니티 (v328 OFF ring · v276OpenCommunity left)',
+      sw.get('top_ai') == 'aiModal' and sw.get('ai_left') == 'left' and sw.get('ai_left_comm') is True)
+check('quickjs: 비서만 열려 있을 때 오른쪽 스와이프 → 번역기(closeAiModal)', sw.get('ai_right') == 'right' and sw.get('ai_right_closed') is True)
 check('quickjs: 비서 안쪽 화면(설정·메뉴 결과·라이브 등)이 열려 있으면 비서는 그대로, 안쪽만 닫는다',
       sw.get('ai_inner_kept') is True and sw.get('ai_inner_sw') == 'left')
 check('quickjs: touchmove 마지막 좌표로 — 40px 에선 안 닫고, 60px 에서 그 자리에서 닫는다 (touchcancel · 좌표 없음)',
