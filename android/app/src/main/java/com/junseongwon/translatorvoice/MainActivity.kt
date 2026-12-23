@@ -10128,12 +10128,18 @@ class MainActivity : Activity() {
         if (focusHeld && focusKind == kind) return true
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         val gain = AudioManager.AUDIOFOCUS_GAIN
+        /* v334 🎧 kind 3(자동 대화 + 이어폰 MediaSession)은 USAGE_MEDIA 로 잡는다 —
+           USAGE_VOICE_COMMUNICATION 포커스는 삼성 OneUI 에서 블루투스 SCO(통화) 라우팅을 되살려,
+           noSco1(자동 모드 · A2DP) 인데도 commDev=7 · sco1 이 다시 켜지고(자동 감시가 꺼도 곧바로 되살아남)
+           그 사이 폰 마이크 AudioRecord 가 흔들려 말 중간이 잘렸다 (v333 영상 f_02/f_03 · cut=timer ko 2508ms).
+           kind 2(핸즈프리 주머니 모드 = SCO 마이크)만 USAGE_VOICE_COMMUNICATION 을 유지한다. */
+        val isMediaFocus = (kind == 3)
         val ok = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val req = AudioFocusRequest.Builder(gain)
                     .setAudioAttributes(
                         AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                            .setUsage(if (isMediaFocus) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_VOICE_COMMUNICATION)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build()
                     )
@@ -10144,7 +10150,7 @@ class MainActivity : Activity() {
                 am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
             } else {
                 @Suppress("DEPRECATION")
-                am.requestAudioFocus(focusListener, AudioManager.STREAM_VOICE_CALL, gain) ==
+                am.requestAudioFocus(focusListener, if (isMediaFocus) AudioManager.STREAM_MUSIC else AudioManager.STREAM_VOICE_CALL, gain) ==
                     AudioManager.AUDIOFOCUS_REQUEST_GRANTED
             }
         } catch (e: Exception) {

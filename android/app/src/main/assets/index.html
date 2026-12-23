@@ -7132,8 +7132,6 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="microw">
       <button class="mic" id="micBtn"><span class="miclang" id="micLangHint">한국어로</span><span class="micmain"><span class="ic">🎤</span><span id="micLabel">누르고 말하기</span></span></button>
     </div>
-    <!-- v115: 카메라·사진 번역 진입점은 숨겼다. 사진은 🧳 여행 비서에서 쓴다.
-         (사진 번역 코드는 그대로 살아 있어서 hidden 만 풀면 다시 쓸 수 있다.) -->
     <div class="photorow" id="photorow" hidden>
       <button type="button" class="photobtn" id="aiBtn" hidden>🧳 여행 비서</button>
       <button type="button" class="photobtn" id="camBtn" hidden>📷 카메라 번역</button>
@@ -7271,7 +7269,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.133</div>
+    <div class="footver">June bee Version 1.0.134</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8453,7 +8451,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.133</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.134</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -13439,7 +13437,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
     var mySeq = ++seq;
     var rawQ = input.value.trim();
-    errEl.hidden = true;
+    errEl.hidden = true; roman.textContent='';
     /* v250 ⚡ 실시간 중간 번역 — 정식 번역이 시작되면 미리보기·대기 중인 미리 번역을 취소한다 */
     try{ if(typeof v250PartialFinalStart === 'function') v250PartialFinalStart(); }catch(eP250tr){}
     if(!rawQ){ showEmpty('번역이 여기에 나와요'); detectTag.textContent=''; pendingSpeechClean = false; try{ if(typeof v250PartialReset === 'function') v250PartialReset('empty'); }catch(eP250e0){} try{ if(typeof v251ConfClear === 'function') v251ConfClear(); }catch(eC251tr){} return; }
@@ -15501,7 +15499,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(typeof v156QuietForListen === 'function') v156QuietForListen();
     if(typeof v156HoldAbortTimers === 'function') v156HoldAbortTimers();   // 손 뗀 꼬리 타이머가 새 듣기를 끊지 않게
     stopRecog();
-    pcReset();                       // v150: 새 듣기 — 조각 기록(시각·글자·확정 표시)도 비운다
+    pcReset(); roman.textContent='';                       // v150: 새 듣기 — 조각 기록(시각·글자·확정 표시)도 비운다
     /* v278 🇰🇷 새 듣기 — 억양 값 초기화(이어 듣기 keepText 면 유지) · 웹이면 AudioContext PCM 탭 시작 */
     if(!keepText){ try{ v278ResetPitch(); }catch(e278r){} }
     try{ v278WebPitchStart(); }catch(e278w){}
@@ -15589,7 +15587,7 @@ window.addEventListener('unhandledrejection', function(e){
       };
       r.onerror = function(ev){
         if(recog !== r) return;
-        listening = false; stateOf(w,'idle');
+        listening = false; stateOf(w,'idle'); if(V334W===w)V334Off();
         var code = ev && ev.error;
         if(code === 'not-allowed' || code === 'service-not-allowed'){
           holdForget();
@@ -15612,7 +15610,7 @@ window.addEventListener('unhandledrejection', function(e){
       };
       r.onend = function(){
         if(recog !== r) return;
-        listening = false; stateOf(w,'idle');
+        listening = false; stateOf(w,'idle'); if(V334W===w)V334Off();
         if(lockedListen){
           // v120: onend 로 곧바로 번역하지 않는다 — 대기속도만큼 조용해야 이번 문장을 확정한다
           if(lockFinalizing) return;                       // 확정 중이면 finishLockedTurn 이 이번 문장을 맡는다
@@ -15877,6 +15875,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
   function holdStart(btn, w, e){
     if(e && e.preventDefault) e.preventDefault();
+    V334Off();
     pointerHolding = true;
     holdActive = true;
     holdWhich = w;
@@ -16734,6 +16733,7 @@ window.addEventListener('unhandledrejection', function(e){
   function dialogSilenceMs(){
     var v = dialogWaitMs(String(listenLang) === String(getDialogPair()[0]), GATHER_MS, GATHER_MS_2);
     try{ if(typeof v221EarOn !== 'undefined' && v221EarOn) return v; }catch(eE){}
+    try{ if(dialogOn&&window.v318.earbudConnected())return 3600; }catch(e){}
     var koTurn = String(listenLang || '').toLowerCase().split(/[-_]/)[0] === 'ko';
     return Math.max(koTurn ? V234_DIALOG_SILENCE_MIN_MS : V326_EN_SILENCE_MIN_MS, v);
   }
@@ -16879,6 +16879,7 @@ window.addEventListener('unhandledrejection', function(e){
   function dialogStart(keepText){
     /* v318 ⏸ 10초 무음 자동 대기 — 대기 중에는 다시 듣지 않는다 */
     if(typeof window !== 'undefined' && window.jb318Paused && window.jb318Paused()) return;
+    V334Off();
     /* v332 🎤 큐 소리와 동시에 마이크를 연다 — 큐가 남아 있어도 대기 텀 0ms (재개·차례전환·Speak 큐 공통 · 원준성 08:10) */
     if(typeof window !== 'undefined' && typeof window.jb325CueRemain === 'function'){ var __cr = window.jb325CueRemain(); }
     try{ if(typeof v222BgmDuckTouch === 'function') v222BgmDuckTouch(); }catch(eBgm){}
@@ -17045,7 +17046,8 @@ window.addEventListener('unhandledrejection', function(e){
     // v177: ⑤ 에코 판별을 더 넓게 (읽기 8초 안 · 유사도 0.85 · 읽은 문장 안에 들어 있어도) — 같은 소리를 두 번 말하지 않는다
     if((typeof v156IsSpeakerEcho === 'function' && v156IsSpeakerEcho(q))
        || (typeof v180IsTtsEcho === 'function' && v180IsTtsEcho(q))
-       || (typeof v177IsEcho === 'function' && v177IsEcho(q))){
+       || (typeof v177IsEcho === 'function' && v177IsEcho(q))
+       || (typeof window.jb334Echo === 'function' && window.jb334Echo(q))){
       try{ if(typeof v250PartialCancel === 'function') v250PartialCancel(); }catch(eP250de1){}
       clearTimeout(restartTimer);
       if(dialogOn) restartTimer = setTimeout(dialogStart, v327Gap(V156_SPEAK_GAP_MS));
@@ -21032,7 +21034,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '133';
+    if(!ver) ver = '1.0.' + '134';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -59678,7 +59680,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '133', V265_VERSION_CODE = 333;
+  var V265_VERSION = '1.0.' + '134', V265_VERSION_CODE = 334;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -65545,6 +65547,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     toast: toast, proUnlocked: jbProUnlocked,
     proModal: function(){ try{ if(typeof proSubOpen === 'function' && proSubOpen('pro')) return true; }catch(e0){} try{ if($('proModal')) $('proModal').hidden = false; }catch(e1){} return false; }
   }; } }catch(eW318){}
+  var V334W=null;
+  function V334Off(){V334W=null}
+  function V334Tap(w){if(V334W===w){V334Off();pcCutNow(w)||stopListen();return 0}V334Off();clearMicLock();stopDialog();v235EarOffForMode('mic');v156HoldAbortTimers();V334W=w;startListen(w,false,false);return 1}
+  window.jb334Tap=V334Tap;window.jb334TW=function(){return V334W};
 })();
 </script>
 <script type="text/plain" data-jb290-src="modules/notices.js"></script>
@@ -65575,6 +65581,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script src="modules/v331-ui.js"></script>
 <script src="modules/v332-fix.js"></script>
 <script src="modules/v333-free-stt.js"></script>
+<script src="modules/v334-tap-and-autofix.js"></script>
 </body>
 
 </html>

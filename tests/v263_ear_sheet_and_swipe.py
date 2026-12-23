@@ -154,19 +154,19 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 333', vc is not None and int(vc.group(1)) == 333, vc.group(1) if vc else '')
-check('gradle versionName 1.0.133', vn is not None and vn.group(1) == '1.0.133', vn.group(1) if vn else '')
-check('푸터 1.0.133', '<div class="footver">June bee Version 1.0.133</div>' in html)
-check('여행비서 버전 표기 1.0.133', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.133<', html) is not None)
-check('appVersion 7개 국어 = 1.0.133 · 1.0.133 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.133'[^}]*es:'June bee Version 1\.0\.133'\}", html) is not None
-      and html.count('1.0.133') == 9, str(html.count('1.0.133')))
-check('버전 폴백 1.0.133', html.count('1.0.62') == 0 and "ver = '1.0.' + '133'" in html)
+check('gradle versionCode 334', vc is not None and int(vc.group(1)) == 334, vc.group(1) if vc else '')
+check('gradle versionName 1.0.134', vn is not None and vn.group(1) == '1.0.134', vn.group(1) if vn else '')
+check('푸터 1.0.134', '<div class="footver">June bee Version 1.0.134</div>' in html)
+check('여행비서 버전 표기 1.0.134', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.134<', html) is not None)
+check('appVersion 7개 국어 = 1.0.134 · 1.0.134 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.134'[^}]*es:'June bee Version 1\.0\.134'\}", html) is not None
+      and html.count('1.0.134') == 9, str(html.count('1.0.134')))
+check('버전 폴백 1.0.134', html.count('1.0.62') == 0 and "ver = '1.0.' + '134'" in html)
 cards = re.findall(r'✨ June bee v263 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v263 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 각 언어 맨 위 · v263 카드 다음 자리 · v263 카드 7개 국어 유지', html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v333 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v334 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v263 공지 한국어 — 핸즈프리 모드 · 일반모드/주머니 모드 · 펼치기 · 그레이/파형 · 스와이프 AI 대화 · 구글 지도 언어 · 권한 · 도슨트/웹 번역/택스 리펀드',
       all(k in ko_card for k in ['핸즈프리 모드', '일반모드', '주머니 모드', '펼치기', '그레이', '파형', 'AI 대화', '구글 지도', '권한', 'AI 도슨트', '웹 번역', '택스 리펀드']), ko_card[:80])
