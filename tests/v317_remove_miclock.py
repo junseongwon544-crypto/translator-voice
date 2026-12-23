@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v317 검사 — June bee v317 (1.0.138 / versionCode 338) 🧹 🔒 켜놓기 버튼 완전 삭제
+"""v317 검사 — June bee v317 (1.0.139 / versionCode 339) 🧹 🔒 켜놓기 버튼 완전 삭제
 
 배경: v317-jsfix 실험 뒤 준 님·노라 결정으로 🔒 켜놓기 버튼을 아예 삭제.
   · #micLockBox / #micLockBtn / #micLockLabel · #micLockBox2 / #micLockBtn2 / #micLockLabel2 삭제
@@ -98,19 +98,19 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 317 / 1.0.138 · v317 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 317 / 1.0.139 · v317 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 338 · versionName "1.0.138"',
-      re.search(r'versionCode\s*=\s*338\b', GRADLE_TXT) is not None and 'versionName = "1.0.138"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.138 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 317 · 1.0.116 잔존 0',
-      html.count('June bee Version 1.0.138') == 2
-      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
-      and '1.0.116' not in html and '1.0.138' in html)
-check('v160-i18n appVersion 7개 국어 1.0.138 · 1.0.116 잔존 0',
-      V160.count('June bee Version 1.0.138') == 7 and '1.0.116' not in V160)
+check('build.gradle.kts versionCode 339 · versionName "1.0.139"',
+      re.search(r'versionCode\s*=\s*339\b', GRADLE_TXT) is not None and 'versionName = "1.0.139"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.139 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 317 · 1.0.116 잔존 0',
+      html.count('June bee Version 1.0.139') == 2
+      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
+      and '1.0.116' not in html and '1.0.139' in html)
+check('v160-i18n appVersion 7개 국어 1.0.139 · 1.0.116 잔존 0',
+      V160.count('June bee Version 1.0.139') == 7 and '1.0.116' not in V160)
 check('v317 공지 카드 7개 국어 noticeBody 맨 위 · v316 아래',
       NOTICES.count('✨ June bee v317 업데이트') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 업데이트" % lg) in NOTICES) for lg in LANGS)
       and NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v317 업데이트') < NOTICES.find('✨ June bee v316 업데이트'))
 cards = re.findall(r'✨ June bee v317 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v317 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 켜놓기 버튼 제거 안내',
@@ -163,7 +163,7 @@ check('startLockedListen · toggleMicLock early-return 가드',
       and re.search(r'function toggleMicLock\(w\)\{\s*(?:/\*[^*]*\*/\s*)?return false;', func_src(html, 'toggleMicLock')) is not None)
 sl = func_src(html, 'startListen')
 check('startListen — isLocked=true 조기 반환 가드 (내부 경로로도 켜놓기 시작 불가)',
-      'if(isLocked){ try{ clearMicLock(); }catch(eLk317){} return false; }' in sl
+      "if(isLocked&&!((typeof window!=='undefined')&&window.jb339LockOk)){ try{ clearMicLock(); }catch(eLk317){} return false; }" in sl
       and 'lockedListen = true;' in sl)   # 내부 코드는 최소 수정 원칙으로 보존 (가드 뒤 도달 불가)
 check('v300ApplyLang · applyUiLang · UI_I18N 에 켜놓기 라벨 정리',
       "setTip('micLockBtn'" not in html and "['micLockLabel','lock']" not in html
@@ -237,8 +237,8 @@ check('v317 공지 한국어 한 줄 — 🔒 켜놓기 버튼 제거 + 대체 �
       all(k in cards[0] for k in ['🔒 켜놓기 버튼을 없앴어요', '누르고 말하기', '자동 대화 모드', '핸즈프리 모드']))
 check('v309 공지의 "자동 대화·켜놓기·핸즈프리" 문구 정리',
       '자동 대화·켜놓기·핸즈프리' not in NOTICES)
-check('INDEX_VERSION 상수 = 317 · 포맷 1.0.138',
-      'V265_VERSION_CODE = 338' in html and "'1.0.' + '138'" in html)
+check('INDEX_VERSION 상수 = 317 · 포맷 1.0.139',
+      'V265_VERSION_CODE = 339' in html and "'1.0.' + '139'" in html)
 
 print('\n' + '=' * 70)
 if fails:

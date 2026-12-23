@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v306 검사 — June bee v306 (1.0.138)
+"""v306 검사 — June bee v306 (1.0.139)
    🤝 동행·번개 실시간 채팅 · 🧰 전체 도구 7폴더(49개) + 📷 QR 안전 스캔 퀵앱 ·
    🖼️ Android Photo Picker 다중 선택(ACTION_PICK_IMAGES / EXTRA_ALLOW_MULTIPLE) ·
    🗣️ AI 튜터 한글 \\uXXXX 유니코드 노출 P1 수정 + 비용 방어(무료·본인 키는 폰 내장 SpeechRecognizer 우선) ·
@@ -33,7 +33,7 @@ KT_FILE = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'ju
 KT = open(KT_FILE, encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.138'
+VER = '1.0.139'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -85,18 +85,18 @@ V306_BLK = HUB[HUB.find('/* ====================================================
                 HUB.find('\ntry{ if(typeof window !== "undefined"){ window.jb290Loaded && window.jb290Loaded("hub"); } }catch(e){}')]
 
 # ======================================================================
-print('\n[① 버전 306 / 1.0.138 · v306 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 306 / 1.0.139 · v306 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 338 · versionName 1.0.138',
-      vc is not None and int(vc.group(1)) == 338 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 339 · versionName 1.0.139',
+      vc is not None and int(vc.group(1)) == 339 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.138 정확히 9군데(푸터 2 + appVersion 7) · 1.0.105 잔존 0 · 폴백/상수 306',
+check('1.0.139 정확히 9군데(푸터 2 + appVersion 7) · 1.0.105 잔존 0 · 폴백/상수 306',
       html.count(VER) == 9 and html.count('1.0.105') == 0
-      and "ver = '1.0.' + '138'" in html
-      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
-      and 'June bee Version 1.0.138' in html and mod('v160-i18n.js').count('1.0.138') == 7,
+      and "ver = '1.0.' + '139'" in html
+      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
+      and 'June bee Version 1.0.139' in html and mod('v160-i18n.js').count('1.0.139') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하', size_b <= 4290000, str(size_b))
@@ -129,7 +129,7 @@ check('v306 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 동�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['동행·번개 실시간 채팅', 'QR 안전 스캔', '7개 폴더', '사진 여러 장', 'AI 튜터', '\\uXXXX', '24시간']),
       str(len(cards)))
-top_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES for lg in LANGS)
+top_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 업데이트" % lg) in NOTICES for lg in LANGS)
 check('v307·v306 카드가 7개 국어 noticeBody 맨 위 · v310 < v309 < v307 < v306 < v305 카드', top_ok
       and NOTICES.find('✨ June bee v311 업데이트') < NOTICES.find('✨ June bee v309 업데이트') < NOTICES.find('✨ June bee v306 업데이트') < NOTICES.find('✨ June bee v305 업데이트'))
 

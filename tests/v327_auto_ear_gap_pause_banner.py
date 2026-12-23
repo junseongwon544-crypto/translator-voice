@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v327 검사 — June bee v327 (1.0.138 / versionCode 338) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
+"""v327 검사 — June bee v327 (1.0.139 / versionCode 339) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
 
   준 님 제보: "두 번째 턴 마이크가 늦게 열리는 것 같아" · "Turn 나오고 나서 말을 해도 입력이 한 3초 뒤에 되니까."
-  ① 버전 328 / 1.0.138 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.139 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — AUTO_EAR_TTS_MIC_GAP_MS 600L · beginListen ttsGapMs autoStereoNoSco 600 / earphoneMode 250 / 스피커 1500 유지 · getAudioDiag ttsGap
   ③ index.html JS — v327Gap(base) (dialogOn + window.v318.earbudConnected() → Math.min(base,600)) · v177GapMs·V156_SPEAK_GAP_MS 5곳 래핑
      · onAppResume 자동 대화 재시작 제거(다른 앱에서 돌아오면 꺼짐 디폴트 · wasDialogOnBeforePause 유지) · v282 유리 반투명(.62/.66 · blur 10px)
@@ -103,21 +103,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 328 / 1.0.138 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.139 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 338 · versionName "1.0.138"',
-      re.search(r'versionCode\s*=\s*338\b', GRADLE_TXT) is not None and 'versionName = "1.0.138"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.138 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.138 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.138') == 2
-      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
-      and "ver = '1.0.' + '138'" in html
+check('build.gradle.kts versionCode 339 · versionName "1.0.139"',
+      re.search(r'versionCode\s*=\s*339\b', GRADLE_TXT) is not None and 'versionName = "1.0.139"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.139 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.139 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.139') == 2
+      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
+      and "ver = '1.0.' + '139'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.138 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.138') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 338', 'version: 338,' in V318 and 'version: 326,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.139 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.139') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 339', 'version: 339,' in V318 and 'version: 326,' not in V318)
 check('v328 공지 카드가 7개 국어 noticeBody 맨 위(각 언어 prefix) · v327 카드 7개는 그 아래 v326 위',
       NOTICES.count('✨ June bee v327 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v327 업데이트') < NOTICES.find('✨ June bee v326 업데이트'))
 cards = re.findall(r'✨ June bee v327 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v327 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -238,7 +238,7 @@ check('paintButtons 가 paintPauseBanner 호출 · 배너 클릭 핸들러 → r
       and 'rgba(255,255,255,.16)' in V318 and 'width:56px;height:56px' in V318 and 'font-size:20px' in V318)
 DBT = js_fun(V318, 'diagBuildText')
 check("diagBuildText — v327 prefix · ttsGap 있으면 끝에 ' | gap=' + nd.ttsGap",
-      "'v338 route=' + route" in DBT and "nd.ttsGap != null" in DBT and "' | gap=' + nd.ttsGap" in DBT
+      "'v339 route=' + route" in DBT and "nd.ttsGap != null" in DBT and "' | gap=' + nd.ttsGap" in DBT
       and "'v326 route='" not in V318)
 
 # ======================================================================
@@ -406,7 +406,7 @@ r = json.loads(ctx.eval("""(() => {
 binfo = banner_info(ctx)
 check('quickjs: 이어폰 자동 대화 대기 — pauseBegin(ko, true) 1회 · pauseToast · v327',
       r['ok'] is True and r['paused'] is True and ['pauseBegin', 'ko', True] in r['calls']
-      and r['ver'] == 338 and '이어폰' in r['toast'] and r['docClick'] == 'function', str(r)[:240])
+      and r['ver'] == 339 and '이어폰' in r['toast'] and r['docClick'] == 'function', str(r)[:240])
 check('quickjs: 대기 배너 표시 — #v327PauseBanner .on · 제목 「잠시 쉬는 중이에요」 · 안내 「화면을 터치하면 다시 시작해요.」 · ⏸ 아이콘 · role=button',
       binfo['exists'] is True and binfo['on'] is True and binfo['ttl'] == '잠시 쉬는 중이에요'
       and binfo['sub'] == '화면을 터치하면 다시 시작해요.' and binfo['ico'] == '⏸' and binfo['role'] == 'button', str(binfo))
@@ -485,7 +485,7 @@ r = json.loads(ctx.eval("""(() => {
   return JSON.stringify({ txt: txt });
 })()"""))
 check('quickjs: 진단 칩 — v332 prefix · noSco1 · 끝에 | gap=600 | earKey=0 earKeyEv=0 (v332)',
-      r['txt'].startswith('v338 route=A2DP') and 'noSco1' in r['txt'] and r['txt'].endswith(' | gap=600 | earKey=0 earKeyEv=0'), r['txt'][-120:])
+      r['txt'].startswith('v339 route=A2DP') and 'noSco1' in r['txt'] and r['txt'].endswith(' | gap=600 | earKey=0 earKeyEv=0'), r['txt'][-120:])
 
 # ======================================================================
 print('\n======================================================================')

@@ -493,7 +493,9 @@
   }
   function kaDesired(){
     var s = stNow();
-    return !!(s.dialogOn || s.earOn) && !pausedNow();
+    var lk = false;
+    try{ lk = !!(window.jb339 && typeof window.jb339.lockActive === 'function' && window.jb339.lockActive()); }catch(eLk339){}
+    return !!(s.dialogOn || s.earOn || lk) && !pausedNow();
   }
   function syncKeepAlive(force){
     var want = kaDesired();
@@ -547,7 +549,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 338,
+        version: 339,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,
