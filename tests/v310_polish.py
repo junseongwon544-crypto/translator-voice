@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v310 검사 — June bee v310 (1.0.143) 웹·모듈 통합 (A1~A11 · B1~B13)
+"""v310 검사 — June bee v310 (1.0.144) 웹·모듈 통합 (A1~A11 · B1~B13)
 
   A. 준 요청 — A1 설정 내 📱 홈 화면 위젯 추가 · A2 3. 💱 환율·통화 번호 ·
      A3 번역기 위·아래 칸 1:1 높이 · A4 June bee 옆 VOICE 라벨 ·
@@ -57,16 +57,16 @@ notices = open(os.path.join(ROOT, 'modules', 'notices.js'), encoding='utf-8').re
 v160 = open(os.path.join(ROOT, 'modules', 'v160-i18n.js'), encoding='utf-8').read()
 
 # ======================================================================
-print('\n[① 버전 310 / 1.0.143 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
-check('build.gradle.kts versionCode 343 · versionName "1.0.143"',
-      re.search(r'versionCode\s*=\s*343\b', GRADLE_TXT) is not None and 'versionName = "1.0.143"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.143 푸터 2곳 + 1.0.143 상수 2곳 + V265_VERSION_CODE = 343',
-      html.count('June bee Version 1.0.143') == 2 and html.count("'1.0.' + '143'") == 2
-      and 'V265_VERSION_CODE = 343' in html and '1.0.109' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.143',
-      v160.count('June bee Version 1.0.143') == 7 and '1.0.109' not in v160)
+print('\n[① 버전 310 / 1.0.144 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+check('build.gradle.kts versionCode 344 · versionName "1.0.144"',
+      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.144 푸터 2곳 + 1.0.144 상수 2곳 + V265_VERSION_CODE = 344',
+      html.count('June bee Version 1.0.144') == 2 and html.count("'1.0.' + '144'") == 2
+      and 'V265_VERSION_CODE = 344' in html and '1.0.109' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.144',
+      v160.count('June bee Version 1.0.144') == 7 and '1.0.109' not in v160)
 check('v311·v310 공지 카드 7개 국어 noticeBody 맨 위', notices.count('✨ June bee v310 업데이트') == 7 and notices.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 업데이트" % lg) in notices for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" % lg) in notices for lg in LANGS)
       and notices.find('✨ June bee v311 업데이트') < notices.find('✨ June bee v310 업데이트'))
 cards = re.findall(r'✨ June bee v310 업데이트</b><span class="ntx">([^<]*)</span>', notices)
 check('v310 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 위젯·환율·GPS·SOS·신분증·비자·QR',
@@ -161,8 +161,8 @@ check('A5 동행·번개 현지 도시 GPS — 50km · 24시간 입장권 · 국
       and 'v276IcoMeet' in mod and 'meetHome' in mod and 'v306MeetModal' in mod)
 check('A5 통과 후 그 도시 방만 — 서버 city 파라미터 강제 + 타 도시 방 DOM 필터',
       'st.city = t.city' in mod and 'v310MeetFilterDom' in mod and 'meetOnlyCity' in mod)
-check('A6 커뮤니티 1줄 안내 — 실시간 현지 팁 · 교통 · 날씨 · 스캠 제보 / 내 여행 사진 일기 & AI 코스 후기',
-      '실시간 현지 팁 · 교통 · 날씨 · 스캠 제보' in mod and '내 여행 사진 일기 & AI 코스 후기' in mod
+check('A6 커뮤니티 1줄 안내 — 여행지 이야기부터 일상까지 자유롭게 나눠요(v344 자유게시판) / 내 여행 사진 일기 & AI 코스 후기',
+      '여행지 이야기부터 일상까지 자유롭게 나눠요' in mod and '내 여행 사진 일기 & AI 코스 후기' in mod
       and 'v276BoardHint' in mod and 'v288ShareDesc' in mod)
 check('A7 📍 내 현재 위치 탭 제거(data-v291-src="gps") + 하위 화면(v276SoonPanel·v276BestPanel·v310Deals) 상단 바 숨김',
       'data-v291-src="gps"' in mod and 'v291CommBaseBar' in mod and 'box.hidden = hide' in mod
@@ -245,7 +245,7 @@ for f in os.listdir(os.path.join(ROOT, 'tests')):
         continue
     if '1.0.109' in t or 'V265_VERSION_CODE = 309' in t or 'versionCode 309' in t:
         old_hits.append(f)
-check('기존 테스트 1.0.109 / 309 앵커 잔존 없음 (버전 앵커 v310/1.0.143 갱신)', not old_hits, str(old_hits[:5]))
+check('기존 테스트 1.0.109 / 309 앵커 잔존 없음 (버전 앵커 v310/1.0.144 갱신)', not old_hits, str(old_hits[:5]))
 
 # ======================================================================
 print('\n======================================================================')

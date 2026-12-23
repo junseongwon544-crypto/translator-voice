@@ -841,6 +841,20 @@
     }catch(e){}
     return false;
   }
+  /* v344: 사용설명서(#v271TrManual · #v271AsstManual)를 읽는 동안에는 10초 무음 대기(paused)로 가지 않는다 — 뒤에서 자동 대화가 계속 살아 있게 */
+  function readGuideOpen(){
+    try{
+      if(typeof document === 'undefined' || !document || !document.getElementById) return false;
+      var ids = ['v271TrManual', 'v271AsstManual'];
+      for(var i = 0; i < ids.length; i++){
+        var m = document.getElementById(ids[i]);
+        if(!m || m.hidden) continue;
+        try{ if(m.getClientRects && m.getClientRects().length === 0) continue; }catch(eR){}
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function paintPauseBanner(){
     try{
       var b = el('v327PauseBanner');
@@ -966,7 +980,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v343 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v344 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1149,6 +1163,7 @@
         if(s.speaking) setRealActivity(nowMs());
         /* v336 🎙 말소리가 최근 1.5초 안에 들렸으면 대기 보류 — 말 도중 대기 모드 방지 (v341: 최대 3초까지만 미룬다) */
         if(recentVoice() && voiceHoldAllowed()) lastActivityAt = nowMs();
+        if(readGuideOpen()) lastActivityAt = nowMs();   /* v344 사용설명서 읽는 중에는 대기(paused)하지 않는다 */
         if(!paused && (nowMs() - lastActivityAt) >= PAUSE_SILENCE_MS) enterPause(false, 'silence');
         /* 무료 등급 — 자동 모드 10회 왕복 맛보기 완료 */
         if(!paused && jbGetTier() === 'free' && s.dialogOn && freeTurns() >= FREE_AUTO_MAX && !freeEndShown){
@@ -1209,6 +1224,7 @@
         window.__jbOn('speechStart', function(){ lastVoiceAt = nowMs(); setRealActivity(lastVoiceAt); });   /* v336 */
         window.__jbOn('silencePause', function(){
           diagSt.pauseAt = nowMs();
+          if(readGuideOpen()){ lastActivityAt = nowMs(); return; }   /* v344 사용설명서 읽는 중 — 네이티브 무음 대기도 무시 */
           if(recentVoice() && voiceHoldAllowed()){ lastActivityAt = nowMs(); return; }   /* v336 말하는 중이면 대기 보류 (v341: 최대 3초) */
           if(activeMode() && !paused) enterPause(false, 'native');
         });
@@ -1236,7 +1252,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 343,
+    version: 344,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1252,6 +1268,7 @@
     chatMeetAllowed: chatMeetAllowed,
     clickCapture: onWindowClickCapture,
     isPaused: function(){ return !!paused; },
+    readGuideOpen: readGuideOpen,
     isStereoOn: function(){ return !!stereoOn; },
     route: function(){ return routeInfo; },
     setRoute: function(route, opts){ routeOverride = true; return setRoute(route, opts); },

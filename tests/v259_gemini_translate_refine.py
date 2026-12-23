@@ -135,20 +135,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.143 9군데 · v259 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.144 9군데 · v259 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343', vc is not None and int(vc.group(1)) == 343, vc.group(1) if vc else '')
-check('gradle versionName 1.0.143', vn is not None and vn.group(1) == '1.0.143', vn.group(1) if vn else '')
-check('푸터 1.0.143', '<div class="footver">June bee Version 1.0.143</div>' in html)
-check('여행비서 버전 표기 1.0.143', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.143<', html) is not None)
-check('appVersion 7개 국어 = 1.0.143 · 1.0.143 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.143'[^}]*es:'June bee Version 1\.0\.143'\}", html) is not None
-      and html.count('1.0.143') == 9, str(html.count('1.0.143')))
+check('gradle versionCode 344', vc is not None and int(vc.group(1)) == 344, vc.group(1) if vc else '')
+check('gradle versionName 1.0.144', vn is not None and vn.group(1) == '1.0.144', vn.group(1) if vn else '')
+check('푸터 1.0.144', '<div class="footver">June bee Version 1.0.144</div>' in html)
+check('여행비서 버전 표기 1.0.144', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.144<', html) is not None)
+check('appVersion 7개 국어 = 1.0.144 · 1.0.144 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.144'[^}]*es:'June bee Version 1\.0\.144'\}", html) is not None
+      and html.count('1.0.144') == 9, str(html.count('1.0.144')))
 check('v259 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · 각 언어 최신 카드(v260) 아래에 놓인다 (v258 카드보다 앞)',
       html.count('✨ June bee v259 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') and html.find('✨ June bee v259 ') < html.find('✨ June bee v258 '))
 cards = re.findall(r'✨ June bee v259 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v259 공지 7장 추출 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))

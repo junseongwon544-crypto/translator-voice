@@ -683,7 +683,7 @@
           v312Toast(v312T('delPending')); return;
         }
         v312Toast(v312T('delFail'));
-      }, function(){ v312Toast(v312T('delFail')); });
+      }, function(){ if(localRemoved){ dropAll(); v312Toast(v312T('delDone')); } else v312Toast(v312T('delFail')); });   /* v344: 오프라인·연결 실패 — 이 기기에서 지운 글이면 로컬 삭제 유지 */
       return true;
     }catch(e3){ v312Toast(v312T('delFail')); return false; }
   }
@@ -1225,11 +1225,16 @@
         }
         var bp = v312El('v276BoardPanel');
         if(bp){
-          var mo2 = new MutationObserver(function(){
-            try{
-              if(!bp.hidden){ v312BoardOnOpen(); }
-              else { v312BoardResetToFeed(true); v312CloseDetail(); }
-            }catch(e1){}
+          var mo2 = new MutationObserver(function(recs){
+            /* v344: class 변경(예: v307 글쓰기 v307-open)에는 접힌 폼을 닫지 않는다 — hidden 이 실제로 바뀔 때만 */
+            var hidCh = false;
+            try{ for(var ri = 0; ri < (recs ? recs.length : 0); ri++){ if(recs[ri] && recs[ri].attributeName === 'hidden') hidCh = true; } }catch(eR){}
+            if(hidCh){
+              try{
+                if(!bp.hidden){ v312BoardOnOpen(); }
+                else { v312BoardResetToFeed(true); v312CloseDetail(); }
+              }catch(e1){}
+            }
             setTimeout(v312Tick, 60);
           });
           try{ mo2.observe(bp, { attributes:true, attributeFilter:['hidden', 'class'] }); }catch(e2){}

@@ -15,7 +15,7 @@
   ③ 두 방향 동작 — 오른쪽→왼쪽 = 🚆 나라별 교통·예약(openTransitModal·v141), 왼쪽→오른쪽 = 음성 대화(openAiVoiceModal)
   ④ 음성 대화 — 잠금이면 안 시작 · 시작하면 듣기 · 들은 말은 aiVoiceHandleUserSpeech 로만
      · 프롬프트(최근 6턴·1~3문장 구어체) · 기호 제거 · TTS 후 다시 듣기 · 닫기/일시정지 시 정리
-  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 143 / 1.4.3
+  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 144 / 1.4.3
 
   python3 tests/swipe_voice_v130.py [index.html 경로]
 """
@@ -112,7 +112,7 @@ __out.edge_l = aiSwipeEdgeBlocked(10, 360) === true;
 __out.edge_l15 = aiSwipeEdgeBlocked(15, 360) === true;
 __out.edge_l16 = aiSwipeEdgeBlocked(16, 360) === false;
 __out.edge_r = aiSwipeEdgeBlocked(350, 360) === true;
-__out.edge_r16 = aiSwipeEdgeBlocked(343, 360) === false;
+__out.edge_r16 = aiSwipeEdgeBlocked(344, 360) === false;
 __out.edge_mid = aiSwipeEdgeBlocked(100, 360) === false;
 __out.edge_nan = aiSwipeEdgeBlocked('x', 360) === true;
 // 시간 — 1000ms 까지 (v131: 800 → 1000)

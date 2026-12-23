@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v343 검사 — June bee v343 (1.0.143 / versionCode 343) 핫픽스 & 점검
+"""v344 검사 — June bee v344 (1.0.144 / versionCode 344) 핫픽스 & 점검
 
-  python3 tests/v343_fixes.py
+  python3 tests/v344_fixes.py
 
-  ① 버전 343 / 1.0.143 — index 푸터 2곳 · V265_VERSION 343 · gradle · v160-i18n 7개 국어 · v343 공지 7개 국어 맨 위
-     · v318 진단 접두어 v343 route= · v318/v337/v339/v340/v341-final-fixes/v341-qr-share version 343
+  ① 버전 344 / 1.0.144 — index 푸터 2곳 · V265_VERSION 344 · gradle · v160-i18n 7개 국어 · v344 공지 7개 국어 맨 위
+     · v318 진단 접두어 v344 route= · v318/v337/v339/v340/v341-final-fixes/v341-qr-share version 344
      · index ≤ 4,290,000 B (4,289,991 B) · modules ↔ assets SHA-256 · esprima
   ② #1 BeeChat 런처 — ch3-messenger.js boot() 맨 앞 injectStyle() · Playwright 360/390 실브라우저에서
      앱을 열자마자 오른쪽 아래 노란 고정 알약(#ch3Launcher) · 스타일 주입 확인
@@ -44,7 +44,7 @@ V341F = open(os.path.join(MOD_DIR, 'v341-final-fixes.js'), encoding='utf-8').rea
 V341Q = open(os.path.join(MOD_DIR, 'v341-qr-share.js'), encoding='utf-8').read()
 V310 = open(os.path.join(MOD_DIR, 'v310-polish.js'), encoding='utf-8').read()
 CH3 = open(os.path.join(MOD_DIR, 'ch3-messenger.js'), encoding='utf-8').read()
-SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v343-shots')
+SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v344-shots')
 os.makedirs(SHOTS, exist_ok=True)
 
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
@@ -78,37 +78,37 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 343 / 1.0.143 · v343 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 344 / 1.0.144 · v344 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 343 · versionName "1.0.143"',
-      re.search(r'versionCode\s*=\s*343\b', GRADLE_TXT) is not None and 'versionName = "1.0.143"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.143 푸터 2곳 · V265_VERSION_CODE 343 · 폴백 1.0.143 · 1.0.142 잔존 0',
-      html.count('June bee Version 1.0.143') == 2
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "ver = '1.0.' + '143'" in html
+check('build.gradle.kts versionCode 344 · versionName "1.0.144"',
+      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.144 푸터 2곳 · V265_VERSION_CODE 344 · 폴백 1.0.144 · 1.0.142 잔존 0',
+      html.count('June bee Version 1.0.144') == 2
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "ver = '1.0.' + '144'" in html
       and '1.0.142' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.143 · 1.0.142 잔존 0',
-      V160.count('June bee Version 1.0.143') == 7 and '1.0.142' not in V160)
-check('v318 version 343 · 진단 접두어 v343 route= · v337/v339/v341-final-fixes version 343 · v340/v341-qr-share VERSION 343',
-      'version: 343,' in V318 and "var dgTxt = 'v343 route=' + route" in V318 and 'v342 route=' not in V318
-      and 'version: 343,' in V337 and 'version: 343,' in V339 and 'version: 343,' in V341F
-      and 'var VERSION = 343;' in V340 and 'var VERSION = 343;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.144 · 1.0.142 잔존 0',
+      V160.count('June bee Version 1.0.144') == 7 and '1.0.142' not in V160)
+check('v318 version 344 · 진단 접두어 v344 route= · v337/v339/v341-final-fixes version 344 · v340/v341-qr-share VERSION 344',
+      'version: 344,' in V318 and "var dgTxt = 'v344 route=' + route" in V318 and 'v342 route=' not in V318
+      and 'version: 344,' in V337 and 'version: 344,' in V339 and 'version: 344,' in V341F
+      and 'var VERSION = 344;' in V340 and 'var VERSION = 344;' in V341Q)
 def notice_seg(lg, i):
     a = NOTICES.find(('noticeBody:{%s:' % lg) if i == 0 else (', %s:' % lg))
     b = NOTICES.find((', %s:' % LANGS[i + 1]), a + 1) if i + 1 < len(LANGS) else NOTICES.find('}\n', a + 1)
     return NOTICES[a:b] if a >= 0 and b > a else ''
-seg_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 업데이트" % lg) in notice_seg(lg, i)
-             and 0 <= notice_seg(lg, i).find('✨ June bee v343 업데이트') < notice_seg(lg, i).find('✨ June bee v342 업데이트') < 0x7fffffff
+seg_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" % lg) in notice_seg(lg, i)
+             and 0 <= notice_seg(lg, i).find('✨ June bee v344 업데이트') < notice_seg(lg, i).find('✨ June bee v342 업데이트') < 0x7fffffff
              for i, lg in enumerate(LANGS))
-check('v343 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v342 보다 위',
-      NOTICES.count('✨ June bee v343 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v343 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v343 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·사용설명서·배너·⚙️',
+check('v344 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v342 보다 위',
+      NOTICES.count('✨ June bee v344 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v344 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v344 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 자유게시판·커뮤니티·AI 대화·사용설명서',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['BeeChat', '사용설명서', '배너', '⚙️']), str(len(cards)))
+      and all(k in cards[0] for k in ['자유게시판', '커뮤니티', 'AI 대화', '사용설명서']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
-check('index.html 4,290,000 B 이하 유지 (4,289,991 B · 여유 9 B · v271Emoji 📖 제거로 -4 B)',
-      idx_size <= 4290000 and idx_size == 4289991, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하 유지 (4,289,313 B · 여유 687 B · v344 자유게시판 i18n + 일직선 스와이프 정리)',
+      idx_size <= 4290000 and idx_size == 4289313, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = []
@@ -247,25 +247,28 @@ try:
       o.ret_appReturn = v.appReturn();
       var b = document.getElementById('v327PauseBanner');
       o.ret_bannerOn = !!(b && b.classList.contains('on'));
-      /* 사용설명서가 열린 채 10초 무음 대기 */
+      /* v344: 사용설명서가 열린 채 10초 넘게 읽어도 대기(paused)하지 않는다 */
       v.resetState(); __st.dialogOn = true; v.setNow(2000); v.tick();
       __els['v271TrManual'].hidden = false;
       v.setNow(13000); v.tick();
       o.mod_paused = v.isPaused();
       var b2 = document.getElementById('v327PauseBanner');
       o.mod_bannerOn = !!(b2 && b2.classList.contains('on'));
-      /* 모달이 열려 있는 동안 화면 터치는 재개하지 않는다 */
-      __docClick({ target: {} });
-      o.mod_stillPaused = v.isPaused();
-      /* 모달 닫고 다시 그리면 배너 표시 */
-      __els['v271TrManual'].hidden = true; v.paintPause();
+      v.setNow(24000); v.tick();
+      o.mod_paused2 = v.isPaused();
+      /* 설명서를 닫으면 그때부터 다시 10초를 센다 — 9초 아직 아님, 10초에 대기 + 배너 */
+      __els['v271TrManual'].hidden = true;
+      v.setNow(33000); v.tick();
+      o.closed_after9 = v.isPaused();
+      v.setNow(34000); v.tick();
+      o.closed_paused = v.isPaused();
       b2 = document.getElementById('v327PauseBanner');
       o.closed_bannerOn = !!(b2 && b2.classList.contains('on'));
-      /* 모달 닫힌 상태의 화면 터치 → 재개 */
+      /* 대기 중 화면 터치 → 재개 */
       __docClick({ target: {} });
       o.closed_resumed = !v.isPaused();
       /* 설정 창(setModal)·BeeChat(ch3App)도 차단 */
-      v.setNow(25000); v.tick(); __els['setModal'].hidden = false; v.paintPause();
+      v.setNow(50000); v.tick(); __els['setModal'].hidden = false; v.paintPause();
       b2 = document.getElementById('v327PauseBanner');
       o.set_blocked = !!(b2 && !b2.classList.contains('on'));
       __els['setModal'].hidden = true; __els['ch3App'].hidden = false; v.paintPause();
@@ -284,10 +287,11 @@ try:
     })()'''))
     check('quickjs: 다른 앱 복귀(자동 꺼짐) → appReturn false · 배너 .on 아님 (복귀 배너 안 띄움)',
           rA['ret_appReturn'] is False and rA['ret_bannerOn'] is False, str(rA)[:240])
-    check('quickjs: 사용설명서 열린 채 대기 → paused true 이지만 배너 .on 아님 · 모달 중 터치로 재개 안 됨',
-          rA['mod_paused'] is True and rA['mod_bannerOn'] is False and rA['mod_stillPaused'] is True, str(rA)[:240])
-    check('quickjs: 모달 닫으면 배너 .on → 화면 터치로 재개 · setModal/ch3App 열림 동안도 차단 · 닫으면 표시',
-          rA['closed_bannerOn'] is True and rA['closed_resumed'] is True and rA['set_blocked'] is True
+    check('quickjs v344: 사용설명서 열린 채 10초·22초 넘게 읽어도 paused=false · 배너 .on 아님',
+          rA['mod_paused'] is False and rA['mod_bannerOn'] is False and rA['mod_paused2'] is False, str(rA)[:240])
+    check('quickjs v344: 설명서를 닫으면 9초 아직 대기 아님 → 10초에 paused+배너 .on → 터치로 재개 · setModal/ch3App 차단',
+          rA['closed_after9'] is False and rA['closed_paused'] is True and rA['closed_bannerOn'] is True
+          and rA['closed_resumed'] is True and rA['set_blocked'] is True
           and rA['ch3_blocked'] is True and rA['open_bannerOn'] is True, str(rA)[:240])
     check('quickjs: showAppReturnBanner/startFromAppReturn 직접 API 유지 (모달 없을 때 정상)',
           rA['direct_show'] is True and rA['direct_appReturn'] is True and rA['direct_bannerOn'] is True
@@ -421,23 +425,27 @@ try:
         pg.wait_for_timeout(250)
         A = {}
         A['boot'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-390-boot-tour.png'))
-        # 사용설명서 열린 채 10초 무음 → 대기(배너는 모달에 가려 안 보여야)
-        pg.wait_for_function("() => { try{ return window.v318.isPaused(); }catch(e){ return false; } }", timeout=25000)
-        pg.wait_for_timeout(300)
-        A['pausedInTour'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-390-paused-blocked.png'))
-        # 설명서 닫기 → 140ms 뒤 코치마크 · 1.5초 tick 뒤 대기 배너
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-boot-tour.png'))
+        # v344: 사용설명서 열린 채 10초 넘게 읽어도 자동 대화가 대기(paused)로 가지 않는다
+        pg.wait_for_timeout(11500)
+        A['readInTour'] = st(pg)
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-manual-reading.png'))
+        # 설명서 닫기 → 140ms 뒤 코치마크 (아직 대기 전)
         pg.evaluate("() => { var c = document.getElementById('v271TrClose'); if(c) c.click(); }")
-        pg.wait_for_timeout(1800)
+        pg.wait_for_timeout(450)
         A['afterClose'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-390-coach-and-banner.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-coach.png'))
+        # 설명서를 닫은 뒤 10초 무음 → 대기(paused) + 1.5초 tick 뒤 배너
+        pg.wait_for_function("() => { try{ return window.v318.isPaused(); }catch(e){ return false; } }", timeout=20000)
+        pg.wait_for_timeout(1800)
+        A['pausedAfterClose'] = st(pg)
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-paused-banner.png'))
         # 배너 클릭 → 재개
         pg.evaluate("() => { var b = document.getElementById('v327PauseBanner'); if(b) b.click(); }")
         pg.wait_for_timeout(500)
         A['resumed'] = st(pg)
         # 코치마크 자동 숨김(5.8초) 기다림
-        pg.wait_for_timeout(4200)
+        pg.wait_for_timeout(5200)
         A['coachAutoHidden'] = st(pg)
         # ⚙️ 700ms 꾹 누르기 → 부채꼴 퀵 메뉴
         box = pg.evaluate("() => { var b = document.getElementById('setBtn').getBoundingClientRect(); return {x:b.left+b.width/2, y:b.top+b.height/2}; }")
@@ -445,7 +453,7 @@ try:
         pg.mouse.down()
         pg.wait_for_timeout(450)
         A['fan450'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-390-fan.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-fan.png'))
         pg.wait_for_timeout(320)
         A['hold770'] = st(pg)
         pg.mouse.up()
@@ -460,7 +468,7 @@ try:
         pg.evaluate("() => { window.__fh = false; document.dispatchEvent(new Event('visibilitychange')); }")
         pg.wait_for_timeout(500)
         A['back'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-390-back-no-banner.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-390-back-no-banner.png'))
         A['perrs'] = errs[:5]
         ctx.close()
 
@@ -470,11 +478,11 @@ try:
         pg.wait_for_timeout(250)
         B = {}
         B['boot'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-360-boot-tour.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-360-boot-tour.png'))
         pg.evaluate("() => { var c = document.getElementById('v271TrClose'); if(c) c.click(); }")
         pg.wait_for_timeout(450)
         B['coach'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-360-coach.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-360-coach.png'))
         # 코치마크 터치로 닫기 → ⚙️ 700ms 꾹 누르기
         pg.mouse.click(180, 420)
         pg.wait_for_timeout(250)
@@ -483,7 +491,7 @@ try:
         pg.mouse.down()
         pg.wait_for_timeout(700)
         B['fan700'] = st(pg)
-        pg.screenshot(path=os.path.join(SHOTS, 'v343-360-fan.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v344-360-fan.png'))
         pg.mouse.up()
         pg.wait_for_timeout(200)
         B['perrs'] = errs2[:5]
@@ -517,16 +525,17 @@ try:
           la is not None and la['vis'] is True and la['style'] is True and la['pos'] == 'fixed'
           and la['right'] == 12 and la['bottom'] == 86 and la['h'] == 42 and la['w'] >= 90
           and la['bg'] == 'rgb(255, 212, 59)' and la['z'] == '99980' and la['radius'] == '999px' and 'BeeChat' in la['text'], str(la))
-    p1 = A['pausedInTour']
-    check('PW 390: 사용설명서 열린 채 10초 무음 → paused=true 이지만 대기 배너는 그 위에 덮이지 않음(.on 아님 · 안 보임)',
-          p1['trOpen'] is True and p1['paused'] is True and p1['pauseOn'] is not True and p1['pauseVis'] is False and p1['coachHidden'] is True, str(p1)[:300])
+    p1 = A['readInTour']
+    check('PW 390: 사용설명서 열린 채 10초 넘게 읽어도 paused=false · 대기 배너 없음 (뒤에서 자동 대화가 멈추지 않음)',
+          p1['trOpen'] is True and p1['paused'] is False and p1['pauseOn'] is not True and p1['pauseVis'] is False and p1['coachHidden'] is True, str(p1)[:300])
     p2 = A['afterClose']
-    check('PW 390: 설명서 닫은 직후 #v275Coach 표시 — on·보임·손가락 문구·부채꼴 🚕🧳🌙 · jb273_set_hint n=1 · jb310_coach_n=1',
+    check('PW 390: 설명서 닫은 직후(0.45초) #v275Coach 표시 — on·보임·손가락 문구·부채꼴 🚕🧳🌙 · jb273_set_hint n=1 · jb310_coach_n=1 · 아직 대기 전',
           p2['trOpen'] is False and p2['coachHidden'] is False and 'on' in str(p2['coachCls']) and p2['coachVis'] is True
           and p2['coachBubble'] == '꾹 누르면 숨은 기능이 나와요' and p2['coachFans'] == ['🚕', '🧳', '🌙']
-          and '"n":1' in str(p2['setHint']) and p2['coachN'] == '1', str(p2)[:300])
-    check('PW 390: 모달이 닫히자 대기 배너 표시(.on · 보임, paused 유지)',
-          p2['paused'] is True and p2['pauseOn'] is True and p2['pauseVis'] is True, str(p2)[:200])
+          and '"n":1' in str(p2['setHint']) and p2['coachN'] == '1' and p2['paused'] is False, str(p2)[:300])
+    p2b = A['pausedAfterClose']
+    check('PW 390: 설명서를 닫은 뒤 10초 무음 → 대기(paused) + 배너 표시(.on · 보임)',
+          p2b['paused'] is True and p2b['pauseOn'] is True and p2b['pauseVis'] is True, str(p2b)[:200])
     r = A['resumed']
     check('PW 390: 배너 클릭 → 재개(paused false · 배너 .on 해제)', r['paused'] is False and r['pauseOn'] is False, str(r)[:200])
     ch = A['coachAutoHidden']
@@ -569,7 +578,7 @@ try:
 except Exception as exc:  # noqa: BLE001
     check('PW 실브라우저 섹션 실행', False, '예외: ' + str(exc)[:250])
 
-print('\n=== v343 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
+print('\n=== v344 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
 print('SHOTS: ' + SHOTS)
 if fails:
     print('FAIL 목록: ' + ', '.join(fails))

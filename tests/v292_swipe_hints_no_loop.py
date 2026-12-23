@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v292 검사 — June bee v292 (1.0.143) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
+"""v292 검사 — June bee v292 (1.0.144) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
 
   원준성 님 2026-12-21 제보 (v291 1.0.91 실기기):
    비서 모드 ON 상태로 커뮤니티 → 번역기로 넘어가면 앱이 완전히 멈춘다(100% CPU 무한 루프).
@@ -9,7 +9,7 @@
         paintSwipeHints() 를 다시 호출.
 
   검사:
-   ① 버전 292 / 1.0.143 · 1.0.143 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
+   ① 버전 292 / 1.0.144 · 1.0.144 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
    ② paintSwipeHints — #swipeHintRight 를 v291SyncEdgeTabs 와 겹쳐 쓰지 않는다 (한 곳에서만 최종값)
    ③ 재진입 가드 _v292Painting + watchSwipeHints 가 자기 자신의 엣지 탭 hidden 변경을 무시
    ④ 다른 엣지 탭(#swipeHintLeft · #swipeHintTransit · #v224EdgeRail · #v291TrCommTab · #v283CommTab ·
@@ -92,18 +92,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 292 / 1.0.143 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.144 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343 · versionName 1.0.143',
-      vc is not None and int(vc.group(1)) == 343 and vn is not None and vn.group(1) == '1.0.143',
+check('gradle versionCode 344 · versionName 1.0.144',
+      vc is not None and int(vc.group(1)) == 344 and vn is not None and vn.group(1) == '1.0.144',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.143 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.143') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '143'" in html
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "June bee Version 1.0.143" in html, str(html.count('1.0.143')))
+check('1.0.144 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.144') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '144'" in html
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "June bee Version 1.0.144" in html, str(html.count('1.0.144')))
 cards = re.findall(r'✨ June bee v292 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['무한 루프', '비서 모드', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -313,33 +313,33 @@ try:
 except Exception as exc:  # noqa: BLE001
     print('  quickjs(no-loop) 오류:', str(exc)[:400])
     q = {}
-check('quickjs: ① 비서 모드 ON 번역기 — paint 후 종료(observer 폭주 없음) · #swipeHintRight 숨김 · #v291TrCommTab 표시 · v297 왼쪽 대화 탭은 🌏 탭과 겹치지 않게 숨김',
+check('quickjs v344: ① 비서 모드 ON 번역기(오른쪽 끝) — paint 후 종료(observer 폭주 없음) · #swipeHintRight 숨김 · #v291TrCommTab(🧳 비서) 표시 · 🤖 AI 대화 오른쪽 아래 탭은 표시(모달 없음)',
       q.get('steps1') in (1, 2) and q.get('mut1', 99) <= 3 and q.get('pending1') == 0
-      and q.get('after1') == {'right': True, 'trcomm': False, 'left': True, 'transit': False, 'rail': False}
+      and q.get('after1') == {'right': True, 'trcomm': False, 'left': False, 'transit': False, 'rail': False}
       and q.get('watching') is True, str(q.get('after1')) + ' steps=' + str(q.get('steps1')) + ' mut=' + str(q.get('mut1')))
-check('quickjs: ② 번역기 모드 — #swipeHintRight 표시 · #v291TrCommTab 숨김 · › 대화 왼쪽 탭 다시 표시 · 수렴',
+check('quickjs v344: ② 번역기 모드 — #swipeHintRight 표시 · #v291TrCommTab(🌏 커뮤니티)도 표시 · 🤖 AI 대화 탭 표시 · 수렴',
       q.get('steps2') in (1, 2) and q.get('mut2', 99) <= 3
-      and q.get('after2') == {'right': False, 'trcomm': True, 'left': False, 'transit': False, 'rail': False},
+      and q.get('after2') == {'right': False, 'trcomm': False, 'left': False, 'transit': False, 'rail': False},
       str(q.get('after2')) + ' steps=' + str(q.get('steps2')))
 check('quickjs: ③ 모달 열림 → 다섯 엣지 탭 모두 숨김 · ④ 모달 닫힘 → 번역기 상태 복원 · 수렴',
       q.get('steps3', 99) <= 2 and q.get('after3') == {'right': True, 'trcomm': True, 'left': True, 'transit': True, 'rail': True}
-      and q.get('steps4', 99) <= 2 and q.get('after4') == {'right': False, 'trcomm': True, 'left': False, 'transit': False, 'rail': False},
+      and q.get('steps4', 99) <= 2 and q.get('after4') == {'right': False, 'trcomm': False, 'left': False, 'transit': False, 'rail': False},
       str(q.get('after3')) + ' / ' + str(q.get('after4')))
-check('quickjs: ⑤ 비서 모드 전환(v291SyncEdgeTabs) → right 숨김·trcomm 표시 · ⑥ 같은 상태 재paint 는 왼쪽 대화 탭만 한 번 숨기고 수렴(왕복 0) · ⑦ 자기 엣지 탭 기록만 있으면 observer 가 paint 안 함',
+check('quickjs v344: ⑤ 비서 모드 전환(v291SyncEdgeTabs) → right 숨김·trcomm 표시(같은 값) · ⑥ 같은 상태 재paint 는 쓰기 0(왕복 0) · ⑦ 자기 엣지 탭 기록만 있으면 observer 가 paint 안 함',
       q.get('steps5', 99) <= 2 and q.get('after5') == {'right': True, 'trcomm': False, 'left': False, 'transit': False, 'rail': False}
-      and q.get('steps6', 99) <= 2 and q.get('mut6') == 1
+      and q.get('steps6', 99) <= 2 and q.get('mut6') == 0
       and q.get('steps7') == 1 and q.get('mut7') == 0,
       str({k: q.get(k) for k in ['steps5', 'mut6', 'steps7', 'mut7']}))
-check('quickjs: ⑧ 번역기 복귀 — #swipeHintRight 표시로 돌아오고 수렴 (엣지 탭 3개가 한 번씩만 바뀜 · 왕복 toggle 0)',
+check('quickjs v344: ⑧ 번역기 복귀 — #swipeHintRight 표시로 돌아오고 수렴 (왕복 toggle 0)',
       q.get('steps8', 99) <= 2 and q.get('mut8', 99) <= 3
-      and q.get('after8') == {'right': False, 'trcomm': True, 'left': False, 'transit': False, 'rail': False}
+      and q.get('after8') == {'right': False, 'trcomm': False, 'left': False, 'transit': False, 'rail': False}
       and q.get('steps1', 99) < 60 and q.get('steps8', 99) < 60,
       str(q.get('after8')))
-check('quickjs: ⑨ v297 비서 모드 ON 여행 비서 첫 화면(__onlyAi) — › 대화 왼쪽 탭 표시(숨김 아님) · 다른 엣지 탭은 숨김 · 수렴',
-      q.get('steps9', 99) <= 2 and q.get('mut9', 99) <= 3
-      and q.get('after9') == {'right': True, 'trcomm': True, 'left': False, 'transit': True, 'rail': True},
+check('quickjs v344: ⑨ 비서 모드 ON · 모달 열림 — 엣지 탭 전부 숨김(🤖 AI 대화는 오른쪽 아래 탭 전용이라 모달 위엔 안 뜬다) · 수렴',
+      q.get('steps9', 99) <= 2 and q.get('mut9', 99) <= 5
+      and q.get('after9') == {'right': True, 'trcomm': True, 'left': True, 'transit': True, 'rail': True},
       str(q.get('after9')) + ' steps=' + str(q.get('steps9')))
-check('quickjs: ⑩ v297 비서 모드 ON 커뮤니티·다른 창 위(__onlyAi=false) — › 대화 왼쪽 탭 숨김 유지',
+check('quickjs v344: ⑩ 비서 모드 ON 커뮤니티·다른 창 위 — 엣지 탭 숨김 유지(쓰기 0)',
       q.get('steps10', 99) <= 2 and q.get('after10') == {'right': True, 'trcomm': True, 'left': True, 'transit': True, 'rail': True},
       str(q.get('after10')))
 

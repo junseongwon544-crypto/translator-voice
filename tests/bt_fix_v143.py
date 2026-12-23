@@ -24,7 +24,7 @@
      destroy() → recognizer = null → 220ms 뒤 startNewRecognizer() 로 새 인스턴스.
   ④ onError: ERROR_AUDIO / ERROR_RECOGNIZER_BUSY 면 인식기를 destroy 하고 null 로 비워
      다음 턴이 새 인스턴스로 복구되게 한다.
-  ⑤ 버전 143 / 1.4.3 · index.html == assets/index.html · esprima 문법.
+  ⑤ 버전 144 / 1.4.3 · index.html == assets/index.html · esprima 문법.
 
   python3 tests/bt_fix_v143.py [index.html 경로]
 """
@@ -213,7 +213,7 @@ check('kt_err_keeps_flow', 'emit("srError", "code" to code' in err and 'emit("sr
 # ======================================================================
 # ⑤ 버전 · 파일 동일 · 문법
 # ======================================================================
-check('ver_code', 'versionCode = 184' in gradle, 'versionCode 143')
+check('ver_code', 'versionCode = 184' in gradle, 'versionCode 144')
 check('ver_name', 'versionName = "1.8.4"' in gradle, 'versionName 1.4.3')
 check('ver_code_old', 'versionCode = 142' not in gradle, '예전 142 아님')
 check('ver_name_old', 'versionName = "1.4.2"' not in gradle, '예전 1.4.2 아님')

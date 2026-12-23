@@ -7268,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.143</div>
+    <div class="footver">June bee Version 1.0.144</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8450,7 +8450,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.143</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.144</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -8563,7 +8563,7 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- 원형 아이콘 6개 -->
     <div id="v276Grid">
       <button type="button" class="v276item" id="v276IcoBook"><span class="v276ico v276icoBook" aria-hidden="true">📔</span><span class="v276lab" id="v276LabBook" data-v276-k="v276Book">📔 일기·코스 공유</span></button>
-      <button type="button" class="v276item" id="v276IcoBoard"><span class="v276ico v276icoBoard" aria-hidden="true">🗺️</span><span class="v276lab" id="v276LabBoard" data-v276-k="v276Board">🗺️ 여행자 보드</span></button>
+      <button type="button" class="v276item" id="v276IcoBoard"><span class="v276ico v276icoBoard" aria-hidden="true">🗣️</span><span class="v276lab" id="v276LabBoard" data-v276-k="v276Board">🗣️ 자유게시판</span></button>
       <button type="button" class="v276item" id="v276IcoQa"><span class="v276ico v276icoQa" aria-hidden="true">💬</span><span class="v276lab" id="v276LabQa" data-v276-k="v276Qa">💬 현지 Q&A</span></button>
       <button type="button" class="v276item" id="v276IcoMeet"><span class="v276ico v276icoMeet" aria-hidden="true">🤝</span><span class="v276lab" id="v276LabMeet" data-v276-k="v276Meet">🤝 동행·번개</span><span class="v276soonBadge" id="v276SoonBadge1" data-v276-k="v276SoonBadge">준비 중</span></button>
       <button type="button" class="v276item" id="v276IcoBest"><span class="v276ico v276icoBest" aria-hidden="true">🏆</span><span class="v276lab" id="v276LabBest" data-v276-k="v276Best">🏆 베스트 여행기</span></button>
@@ -8613,8 +8613,8 @@ window.addEventListener('unhandledrejection', function(e){
 
     <!-- 🗺️ 여행자 보드 -->
     <section id="v276BoardPanel" class="v276panel" hidden>
-      <div class="v276ph"><button type="button" class="v276back" id="v276BoardBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BoardTitleH" data-v276-k="v276Board">🗺️ 여행자 보드</h4></div>
-      <p class="v276hint" id="v276BoardHint" data-v276-k="v276BoardHint">도시·날짜 방에 여행 소식을 나눠요</p>
+      <div class="v276ph"><button type="button" class="v276back" id="v276BoardBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BoardTitleH" data-v276-k="v276Board">🗣️ 자유게시판</h4></div>
+      <p class="v276hint" id="v276BoardHint" data-v276-k="v276BoardHint">여행지 이야기부터 일상까지 자유롭게 나눠요</p>
       <p class="v276mode" id="v276BoardMode" hidden></p>
       <p class="v276warn" id="v276BoardWarn" data-v276-k="v276WarnPii">⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
       <div class="v276field"><label data-v276-k="v276CityLab">도시</label><input id="v276BoardCity" type="text" maxlength="40" placeholder="도시 (예: Bangkok, 曼谷)" data-v276-ph="v276CityPh"></div>
@@ -21031,7 +21031,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '143';
+    if(!ver) ver = '1.0.' + '144';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -24019,7 +24019,7 @@ window.addEventListener('unhandledrejection', function(e){
     var v328ring = (v328mode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
     var v328from = (aiSwipeMode === 'close') ? 'assistant' : 'translator';
     var v328fi = v328ring.indexOf(v328from), v328ni = v328fi + (dir === 'right' ? -1 : 1), tgt = '';
-    if(v328ni < 0 || v328ni >= v328ring.length) tgt = (v328mode === 'assistant') ? '' : v328ring[(v328ni + v328ring.length) % v328ring.length];
+    if(v328ni < 0 || v328ni >= v328ring.length) tgt = '';
     else tgt = v328ring[v328ni];
     if(tgt === 'community'){
       if(aiSwipeMode === 'close'){
@@ -24112,12 +24112,8 @@ window.addEventListener('unhandledrejection', function(e){
      · 비서 모드 ON(mode === 'assistant'): 여행 비서(#aiModal)만 열린 첫 화면 왼쪽에 표시.
        번역기 화면(모달 없음) 왼쪽은 🌏 커뮤니티 알약 탭 자리라 숨긴다 · 커뮤니티·다른 창 위에서도 숨김 */
   function v297LeftHintHide(hide){
-    var asst = v292EdgeAsstMode();
-    if(!hide) return asst;                        /* 모달 없음 = 번역기 화면 — 비서 모드 ON 이면 왼쪽 커뮤니티 탭과 겹치므로 숨김 */
-    if(asst){
-      try{ if(typeof aiSwipeOnlyAssistantOpen === 'function' && aiSwipeOnlyAssistantOpen()) return false; }catch(e0){}   /* 여행 비서 첫 화면만 열림 */
-    }
-    return true;
+    /* v344: 🤖 AI 대화는 오른쪽 아래 탭 전용(탭만) — 모달 없는 첫 화면에서만 보인다 */
+    return !!hide;
   }
   // 지금 상태를 반영한다 — 숨겼으면 true
   function paintSwipeHints(){
@@ -40678,7 +40674,7 @@ window.addEventListener('unhandledrejection', function(e){
           try{ if(typeof v285SwipeMode === 'function') v328amMode = v285SwipeMode(); else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v328amMode = 'assistant'; }catch(e328sm){}
           var v328amRing = (v328amMode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
           var v328amNi = v328amRing.indexOf('assistant') + (dx < 0 ? 1 : -1), v328amT = '';
-          if(v328amNi < 0 || v328amNi >= v328amRing.length) v328amT = (v328amMode === 'assistant') ? '' : v328amRing[(v328amNi + v328amRing.length) % v328amRing.length];
+          if(v328amNi < 0 || v328amNi >= v328amRing.length) v328amT = '';
           else v328amT = v328amRing[v328amNi];
           if(v328amT === 'community'){
             try{ if(typeof v276OpenCommunity === 'function' && typeof v276CanOpenFromAssistant === 'function' && v276CanOpenFromAssistant()){ if(v276OpenCommunity(dx < 0 ? 'left' : 'right')) return (dx < 0) ? 'left' : 'right'; } }catch(e276s){}
@@ -40696,13 +40692,10 @@ window.addEventListener('unhandledrejection', function(e){
           try{ if(typeof v285SwipeMode === 'function') v328cmMode = v285SwipeMode(); else if(typeof v175HomeModeSafe === 'function' && v175HomeModeSafe() === 'assistant') v328cmMode = 'assistant'; }catch(e328sm2){}
           var v328cmRing = (v328cmMode === 'assistant') ? ['community', 'assistant', 'translator'] : ['community', 'translator', 'assistant'];
           var v328cmNi = (dx < 0 ? 1 : -1), v328cmT = '';
-          if(v328cmNi < 0 || v328cmNi >= v328cmRing.length) v328cmT = (v328cmMode === 'assistant') ? '' : v328cmRing[(v328cmNi + v328cmRing.length) % v328cmRing.length];
+          if(v328cmNi < 0 || v328cmNi >= v328cmRing.length) v328cmT = '';
           else v328cmT = v328cmRing[v328cmNi];
           if(dx > 0){
             try{ if(typeof v276PanelBack === 'function' && v276PanelBack()) return ''; }catch(e276p){}
-            if(v328cmT === 'assistant'){
-              try{ if(typeof v276CommBack === 'function'){ v276CommBack(); return 'right'; } }catch(e276c){}
-            }
             return '';
           }
           if(v328cmT === 'translator'){
@@ -59675,7 +59668,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;
+  var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
   var V265_T = {
@@ -61890,7 +61883,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276TabComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
     v276Sub:{ko:'여행자들과 자유롭게 나누고 물어보세요 · 개인정보는 적지 마세요', en:'Share and ask freely with travelers · Never post personal info', ja:'旅行者と自由に共有して質問しましょう · 個人情報は書かないでください', zh:'与旅行者自由分享和提问 · 请勿填写个人信息', th:'แชร์และถามกันได้อย่างอิสระ · ห้ามเขียนข้อมูลส่วนตัว', vi:'Chia sẻ và hỏi han thoải mái với du khách · Đừng ghi thông tin cá nhân', es:'Comparte y pregunta con viajeros · No escribas datos personales'},
     v276Book:{ko:'📔 일기·코스 공유', en:'📔 Diary & course share', ja:'📔 日記・コース共有', zh:'📔 日记·路线分享', th:'📔 แชร์ไดอารี่·เส้นทาง', vi:'📔 Chia sẻ nhật ký·lộ trình', es:'📔 Diario·rutas compartidas'},
-    v276Board:{ko:'🗺️ 여행자 보드', en:'🗺️ Traveler board', ja:'🗺️ 旅行者ボード', zh:'🗺️ 旅行者看板', th:'🗺️ กระดานนักเดินทาง', vi:'🗺️ Bảng du khách', es:'🗺️ Tablón de viajeros'},
+    v276Board:{ko:'🗣️ 자유게시판', en:'🗣️ Free board', ja:'🗣️ 自由掲示板', zh:'🗣️ 自由讨论区', th:'🗣️ กระดานพูดคุยเสรี', vi:'🗣️ Bảng tự do', es:'🗣️ Tablón libre'},
     v276Qa:{ko:'💬 현지 Q&A', en:'💬 Local Q&A', ja:'💬 現地Q&A', zh:'💬 当地问答', th:'💬 ถาม-ตอบในพื้นที่', vi:'💬 Hỏi đáp địa phương', es:'💬 Preguntas locales'},
     v276Meet:{ko:'🤝 동행·번개', en:'🤝 Meetups', ja:'🤝 同行・出会い', zh:'🤝 同行·约伴', th:'🤝 เดินทางด้วยกัน', vi:'🤝 Đồng hành', es:'🤝 Compañeros'},
     v276Best:{ko:'🏆 베스트 여행기', en:'🏆 Best trip logs', ja:'🏆 ベスト旅行記', zh:'🏆 精选游记', th:'🏆 บันทึกทริปยอดนิยม', vi:'🏆 Nhật ký hay nhất', es:'🏆 Mejores diarios'},
@@ -61920,7 +61913,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276ShareNoCourseSel:{ko:'코스를 먼저 골라 주세요', en:'Pick a course first', ja:'先にコースを選んでください', zh:'请先选择路线', th:'เลือกรายการก่อน', vi:'Hãy chọn lộ trình trước', es:'Elige una ruta primero'},
     v276ShareUntitled:{ko:'공유된 여행 코스', en:'Shared trip course', ja:'共有された旅行コース', zh:'分享的旅行路线', th:'คอร์สเที่ยวที่แชร์', vi:'Lộ trình được chia sẻ', es:'Ruta compartida'},
     v276ShareMeta:{ko:'{d}일 · 장소 {n}곳', en:'{d} days · {n} places', ja:'{d}日 · 場所 {n}か所', zh:'{d}天 · 地点 {n}处', th:'{d} วัน · {n} แห่ง', vi:'{d} ngày · {n} điểm', es:'{d} días · {n} lugares'},
-    v276BoardHint:{ko:'도시·날짜 방에 여행 소식을 나눠요', en:'Share trip news in city and date rooms', ja:'都市・日程の部屋で旅の情報を共有しましょう', zh:'在城市·日期房间里分享旅行消息', th:'แชร์ข่าวการเดินทางในห้องตามเมืองและวันที่', vi:'Chia sẻ tin du lịch theo phòng thành phố và ngày', es:'Comparte novedades de viaje por ciudad y fechas'},
+    v276BoardHint:{ko:'여행지 이야기부터 일상까지 자유롭게 나눠요', en:'Share anything, from trip tips to daily life', ja:'旅の話から日常まで自由に共有しましょう', zh:'从旅行故事到日常，都可以自由分享', th:'แชร์ได้อิสระตั้งแต่เรื่องเที่ยวจนถึงชีวิตประจำวัน', vi:'Chia sẻ thoải mái từ chuyện du lịch đến đời thường', es:'Comparte libremente desde viajes hasta el día a día'},
     v276QaHint:{ko:'현지에 대해 궁금한 것을 물어보세요', en:'Ask anything about the destination', ja:'現地について知りたいことを聞いてみましょう', zh:'有问题就问问当地吧', th:'ถามเรื่องท้องถิ่นที่อยากรู้ได้เลย', vi:'Hãy hỏi điều bạn muốn biết về địa phương', es:'Pregunta lo que quieras sobre el destino'},
     v276WarnPii:{ko:'⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요', en:'⚠️ Never post personal info such as phone numbers, addresses, bank accounts or passport numbers', ja:'⚠️ 電話番号・住所・口座・パスポート番号などの個人情報は書かないでください', zh:'⚠️ 请勿填写电话号码、地址、银行账户、护照号码等个人信息', th:'⚠️ ห้ามเขียนข้อมูลส่วนตัว เช่น เบอร์โทร ที่อยู่ เลขบัญชี หรือเลขพาสปอร์ต', vi:'⚠️ Đừng ghi thông tin cá nhân như số điện thoại, địa chỉ, tài khoản ngân hàng hay số hộ chiếu', es:'⚠️ No escribas datos personales como teléfono, dirección, cuenta bancaria o número de pasaporte'},
     v276NickHead:{ko:'내 닉네임', en:'My nickname', ja:'私のニックネーム', zh:'我的昵称', th:'ชื่อเล่นของฉัน', vi:'Biệt danh của tôi', es:'Mi apodo'},
@@ -61966,7 +61959,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276SeedNick:{ko:'여행꿀벌 안내', en:'TravelBee Guide', ja:'旅する蜂ガイド', zh:'旅行小蜂提示', th:'คู่มือผึ้งนักเดินทาง', vi:'Hướng dẫn OngDuLich', es:'Guía AbejaViajera'},
     v276SeedBoardCity:{ko:'방콕', en:'Bangkok', ja:'バンコク', zh:'曼谷', th:'กรุงเทพฯ', vi:'Bangkok', es:'Bangkok'},
     v276SeedBoardRoom:{ko:'예시 방', en:'Sample room', ja:'サンプル部屋', zh:'示例房间', th:'ห้องตัวอย่าง', vi:'Phòng mẫu', es:'Sala de ejemplo'},
-    v276SeedBoardT:{ko:'여행자 보드 사용법', en:'How to use the traveler board', ja:'旅行者ボードの使い方', zh:'旅行者看板使用说明', th:'วิธีใช้กระดานนักเดินทาง', vi:'Cách dùng bảng du khách', es:'Cómo usar el tablón'},
+    v276SeedBoardT:{ko:'자유게시판 사용법', en:'How to use the free board', ja:'自由掲示板の使い方', zh:'自由讨论区使用说明', th:'วิธีใช้กระดานพูดคุยเสรี', vi:'Cách dùng bảng tự do', es:'Cómo usar el tablón libre'},
     v276SeedBoardB:{ko:'도시와 날짜를 적고 여행 소식을 나눠 보세요. 개인정보는 적지 마세요!', en:'Add a city and dates and share your trip news. Never post personal info!', ja:'都市と日程を書いて旅の情報を共有しましょう。個人情報は書かないでください！', zh:'填写城市和日期，分享旅行消息吧。请勿填写个人信息！', th:'ใส่เมืองและวันที่แล้วแชร์ข่าวการเดินทาง ห้ามเขียนข้อมูลส่วนตัว!', vi:'Điền thành phố và ngày rồi chia sẻ tin du lịch. Đừng ghi thông tin cá nhân!', es:'Pon ciudad y fechas y comparte novedades. ¡No escribas datos personales!'},
     v276SeedBoardR:{ko:'좋은 정보 감사해요!', en:'Thanks for the tip!', ja:'良い情報をありがとう！', zh:'感谢分享！', th:'ขอบคุณสำหรับข้อมูล!', vi:'Cảm ơn thông tin hữu ích!', es:'¡Gracias por el dato!'},
     v276SeedQaT:{ko:'현지 Q&A 사용법', en:'How to use Local Q&A', ja:'現地Q&Aの使い方', zh:'当地问答使用说明', th:'วิธีใช้ถาม-ตอบในพื้นที่', vi:'Cách dùng Hỏi đáp địa phương', es:'Cómo usar Preguntas locales'},
@@ -64994,14 +64987,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     var ring = v285SwipeRing(), i = ring.indexOf(String(from == null ? '' : from));
     if(i < 0) return '';
     var step = (String(dir) === 'right') ? -1 : 1;   // 오른쪽→왼쪽(left)=다음 · 왼쪽→오른쪽(right)=이전
-    /* v291: 비서 모드 ON 은 일직선 이동(순환하지 않음) —
-       번역기에서 오른쪽→왼쪽('left') / 여행 비서에서 왼쪽→오른쪽('right') 은 '' 로 막는다 */
-    if(v285SwipeMode() === 'assistant'){
-      var ni = i + step;
-      if(ni < 0 || ni >= ring.length) return '';
-      return ring[ni];
-    }
-    return ring[(i + step + ring.length) % ring.length];
+    /* v344: 두 모드 모두 일직선(순환 X) — 양 끝(커뮤니티 왼쪽 · 마지막 화면 오른쪽)에서 더 넘어가지 않는다 */
+    var ni = i + step;
+    if(ni < 0 || ni >= ring.length) return '';
+    return ring[ni];
   }
   function v285OpenCommunityFromTranslator(){
     try{
@@ -65053,7 +65042,7 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(assist.style){ try{ assist.style.display = aHide ? 'none' : ''; }catch(e3){} }
       }
       if(trcomm){
-        var tHide = hide || (mode !== 'assistant');
+        var tHide = hide;   /* v344: 두 모드 모두 왼쪽 🌏 커뮤니티(비서 모드 번역기 화면에선 🧳 비서) 탭 */
         if(trcomm.hidden !== tHide){ try{ trcomm.hidden = tHide; }catch(e4){} }
         if(trcomm.style){ try{ trcomm.style.display = tHide ? 'none' : ''; }catch(e5){} }
       }
@@ -65590,6 +65579,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 <script src="modules/v341-qr-share.js"></script>
 <script src="modules/v341-final-fixes.js"></script>
 <script src="modules/ch3-messenger.js"></script>
+<script src="modules/v344-freeboard.js"></script>
 </body>
 
 </html>

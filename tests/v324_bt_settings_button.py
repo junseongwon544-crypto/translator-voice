@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v324 검사 — June bee v324 (1.0.143 / versionCode 343) 📶 블루투스 설정 버튼(#btSetBtn)
+"""v324 검사 — June bee v324 (1.0.144 / versionCode 344) 📶 블루투스 설정 버튼(#btSetBtn)
 
-  ① 버전 324 / 1.0.143 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 324 / 1.0.144 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — #btSetBtn 마크업 (헤더 .brandline · ⚙️ #v273SetWrap 바로 뒤 · #topNoticeBtn 앞 · ᛒ)
      · CSS (.brandline > #btSetBtn · .on · 400/360px 축소) · Native 브리지(openBluetoothSettings · setBluetoothPreferred) 그대로 재사용
   ③ 클릭 배선 — bt_pref_v1='1' · AND.setBluetoothPreferred(true) · AND.openBluetoothSettings() · 토스트 · 웹은 안내 토스트
@@ -64,19 +64,19 @@ def cut(a, b, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 324 / 1.0.143 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 324 / 1.0.144 · v324 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 343 · versionName "1.0.143"',
-      re.search(r'versionCode\s*=\s*343\b', GRADLE_TXT) is not None and 'versionName = "1.0.143"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.143 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.143 · 1.0.123 잔존 0',
-      html.count('June bee Version 1.0.143') == 2
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "ver = '1.0.' + '143'" in html
+check('build.gradle.kts versionCode 344 · versionName "1.0.144"',
+      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.144 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.144 · 1.0.123 잔존 0',
+      html.count('June bee Version 1.0.144') == 2
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "ver = '1.0.' + '144'" in html
       and '1.0.123' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.143 · 1.0.123 잔존 0',
-      V160.count('June bee Version 1.0.143') == 7 and '1.0.123' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 343',
-      'version: 343,' in V318 and 'version: 324,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.144 · 1.0.123 잔존 0',
+      V160.count('June bee Version 1.0.144') == 7 and '1.0.123' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 344',
+      'version: 344,' in V318 and 'version: 324,' not in V318)
 check('v324 공지 카드 7개 국어 noticeBody · v323 아래 (v325 가 맨 위)',
       NOTICES.count('✨ June bee v324 업데이트') == 7
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v324 업데이트') < NOTICES.find('✨ June bee v323 업데이트'))
@@ -328,7 +328,7 @@ check('MainActivity.kt — autoStereoNoSco · setAutoStereoMode · getAudioDiag(
 check('DeepgramSpeech.kt — SILENCE_PAUSE_MS 10_000L · silencePaused 그대로 (변경 없음)',
       'SILENCE_PAUSE_MS = 10_000L' in DG and 'var silencePaused = false' in DG)
 check('v318-stereo-tier.js — 진단 문구 v325 prefix · autoStereoNoSco(syncAutoStereo) 그대로',
-      "'v343 route=' + route" in V318 and 'function syncAutoStereo(' in V318 and 'var lastAutoStereo = false;' in V318)
+      "'v344 route=' + route" in V318 and 'function syncAutoStereo(' in V318 and 'var lastAutoStereo = false;' in V318)
 
 print('\n======================================================================')
 if fails:

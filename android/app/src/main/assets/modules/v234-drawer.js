@@ -44,7 +44,7 @@
       /* v328: 8번째 폴더 🌏 커뮤니티 + 7개 퀵앱 라벨 */
       v234GComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
       v328Share:{ko:'📔 일기·코스 공유', en:'📔 Diary & course share', ja:'📔 日記・コース共有', zh:'📔 日记·路线分享', th:'📔 แชร์ไดอารี่·เส้นทาง', vi:'📔 Chia sẻ nhật ký·lộ trình', es:'📔 Diario·rutas compartidas'},
-      v328Board:{ko:'🗺️ 여행자 보드', en:'🗺️ Traveler board', ja:'🗺️ 旅行者ボード', zh:'🗺️ 旅行者看板', th:'🗺️ กระดานนักเดินทาง', vi:'🗺️ Bảng du khách', es:'🗺️ Tablón de viajeros'},
+      v328Board:{ko:'🗣️ 자유게시판', en:'🗣️ Free board', ja:'🗣️ 自由掲示板', zh:'🗣️ 自由讨论区', th:'🗣️ กระดานพูดคุยเสรี', vi:'🗣️ Bảng tự do', es:'🗣️ Tablón libre'},
       v328Qa:{ko:'💬 현지 Q&A', en:'💬 Local Q&A', ja:'💬 現地Q&A', zh:'💬 当地问答', th:'💬 ถาม-ตอบในพื้นที่', vi:'💬 Hỏi đáp địa phương', es:'💬 Preguntas locales'},
       v328Meet:{ko:'🤝 동행·번개', en:'🤝 Meetups', ja:'🤝 同行・出会い', zh:'🤝 同行·约伴', th:'🤝 เดินทางด้วยกัน', vi:'🤝 Đồng hành', es:'🤝 Compañeros'},
       v328Best:{ko:'🏆 베스트 여행기', en:'🏆 Best trip logs', ja:'🏆 ベスト旅行記', zh:'🏆 精选游记', th:'🏆 บันทึกทริปยอดนิยม', vi:'🏆 Nhật ký hay nhất', es:'🏆 Mejores diarios'},

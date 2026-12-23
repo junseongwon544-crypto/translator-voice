@@ -1161,7 +1161,7 @@
     viewer:{ico:'🪪', k:'v180ViewLab'}, transit:{ico:'🚇', k:'v210Transit'}, fx:{ico:'💱', k:'q_fx'},
     sos:{ico:'🆘', k:'v234Sos'}, nearby:{ico:'🍽️', k:'q_restNearby'}, michelin:{ico:'⭐', k:'q_michelin'},
     /* v328: 🌏 커뮤니티 퀵앱 — ＋ 목록에 넣고 누르면 커뮤니티 패널을 연다 (v328 모듈) */
-    cShare:{ico:'📔', k:'v276Book'}, cBoard:{ico:'🗺️', k:'v276Board'}, cQa:{ico:'💬', k:'v276Qa'}, cMeet:{ico:'🤝', k:'v276Meet'},
+    cShare:{ico:'📔', k:'v276Book'}, cBoard:{ico:'🗣️', k:'v276Board'}, cQa:{ico:'💬', k:'v276Qa'}, cMeet:{ico:'🤝', k:'v276Meet'},
     cBest:{ico:'🏆', k:'v276Best'}, cDeals:{ico:'🎁', k:'v276Deals'}, cFood:{ico:'🍽️', k:'v285FoodTitle'}
   };
   var V311_DOCK_ITEM_ORDER = ['cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood', 'alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin'];
@@ -1185,7 +1185,7 @@
       nearby:{ko:'주변 맛집',en:'Nearby food',ja:'近くのグルメ',zh:'附近美食',th:'ร้านอร่อยใกล้ๆ',vi:'Quán gần đây',es:'Comida cercana'},
       michelin:{ko:'미슐랭 가이드',en:'Michelin Guide',ja:'ミシュランガイド',zh:'米其林指南',th:'Michelin Guide',vi:'Michelin Guide',es:'Guía Michelin'},
       cShare:{ko:'일기·코스 공유',en:'Diary & course share',ja:'日記・コース共有',zh:'日记·路线分享',th:'แชร์ไดอารี่·เส้นทาง',vi:'Chia sẻ nhật ký·lộ trình',es:'Diario·rutas'},
-      cBoard:{ko:'여행자 보드',en:'Traveler board',ja:'旅行者ボード',zh:'旅行者看板',th:'กระดานนักเดินทาง',vi:'Bảng du khách',es:'Tablón de viajeros'},
+      cBoard:{ko:'자유게시판',en:'Free board',ja:'自由掲示板',zh:'自由讨论区',th:'กระดานพูดคุยเสรี',vi:'Bảng tự do',es:'Tablón libre'},
       cQa:{ko:'현지 Q&A',en:'Local Q&A',ja:'現地Q&A',zh:'当地问答',th:'ถาม-ตอบในพื้นที่',vi:'Hỏi đáp địa phương',es:'Preguntas locales'},
       cMeet:{ko:'동행·번개',en:'Meetups',ja:'同行・出会い',zh:'同行·约伴',th:'เดินทางด้วยกัน',vi:'Đồng hành',es:'Compañeros'},
       cBest:{ko:'베스트 여행기',en:'Best trip logs',ja:'ベスト旅行記',zh:'精选游记',th:'บันทึกทริปยอดนิยม',vi:'Nhật ký hay nhất',es:'Mejores diarios'},

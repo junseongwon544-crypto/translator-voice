@@ -92,16 +92,16 @@ def var_line(name):
     return m.group(0) if m else ''
 
 
-print('[① 버전 292 / 1.0.143 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.144 · v291 공지 7개 국어 · 문법 · assets SHA-256]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343 · versionName 1.0.143',
-      vc is not None and int(vc.group(1)) == 343 and vn is not None and vn.group(1) == '1.0.143')
-check('1.0.143 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.143') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '143'" in html
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "June bee Version 1.0.143" in html, str(html.count('1.0.143')))
+check('gradle versionCode 344 · versionName 1.0.144',
+      vc is not None and int(vc.group(1)) == 344 and vn is not None and vn.group(1) == '1.0.144')
+check('1.0.144 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.144') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '144'" in html
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "June bee Version 1.0.144" in html, str(html.count('1.0.144')))
 cards = re.findall(r'✨ June bee v291 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['퀵 메뉴', '배터리 제한 없음', '일직선', '알약 탭', '붙여넣기', '정오', '오늘의 숙소 기준', '3장', '90%']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -246,13 +246,13 @@ print('\n[③ ③ 비서 모드 일직선 스와이프 · AI 대화 탭 전용 �
 sw_t = func_src(html, 'v285SwipeTarget')
 fire = func_src(html, 'aiSwipeFire')
 swend = func_src(html, 'v178SwipeEnd')
-check('③ v285SwipeTarget — 비서 모드 ON 일직선(범위 벗어나면 \'\') · OFF 는 기존 순환 유지',
-      "if(v285SwipeMode() === 'assistant'){" in sw_t and "if(ni < 0 || ni >= ring.length) return '';" in sw_t
-      and 'ring[(i + step + ring.length) % ring.length]' in sw_t)
-check('③ aiSwipeFire — v328 ring 인라인(ON [community, assistant, translator] · OFF [community, translator, assistant]) · v285OpenCommunityFromTranslator · assistant 타깃 aiSwipeOpenAssistant · AI 대화 스와이프 제거',
+check('③ v285SwipeTarget — v344: 두 모드 모두 일직선(범위 벗어나면 \'\' — 양 끝 잠김 · 순환 % 연산 없음)',
+      "if(ni < 0 || ni >= ring.length) return '';" in sw_t and 'ring[ni];' in sw_t
+      and '% ring.length' not in sw_t and "if(v285SwipeMode() === 'assistant'){" not in sw_t)
+check('③ aiSwipeFire — v344 일직선: ring 인라인(ON [community, assistant, translator] · OFF [community, translator, assistant]) · 범위 밖은 \'\'(순환 없음) · v285OpenCommunityFromTranslator · assistant 타깃 aiSwipeOpenAssistant · AI 대화 스와이프 제거',
       "if(typeof v285SwipeMode === 'function') v328mode = v285SwipeMode();" in fire
       and "['community', 'assistant', 'translator']" in fire and "['community', 'translator', 'assistant']" in fire
-      and "(v328mode === 'assistant') ? ''" in fire
+      and "if(v328ni < 0 || v328ni >= v328ring.length) tgt = '';" in fire and '% v328ring.length' not in fire
       and 'v285OpenCommunityFromTranslator()' in fire and "return 'community'" in fire
       and 'aiSwipeOpenVoice' not in fire)
 check('③ v178SwipeEnd — v328: aiModal 은 ring(v328amRing)으로 community/translator 타깃 계산 · v291MarkSwipeFire · ON 이면 left→translator(closeAiModal) · right→community',
@@ -303,9 +303,9 @@ JSON.stringify(out);
     qs = json.loads(quickjs.Context().eval(S_H))
 except Exception as exc:  # noqa: BLE001
     print('  quickjs(swipe) 오류:', str(exc)[:200]); qs = {}
-check('quickjs: ③ v328 비서 모드 ON 일직선 [커뮤니티→비서→번역기] 양 끝 \'\' 차단 · OFF 는 [커뮤니티→번역기→비서] 순환 양방향 유지',
+check('quickjs: ③ v344 두 모드 모두 일직선 — ON [커뮤니티→비서→번역기] · OFF [커뮤니티→번역기→비서] 양 끝 \'\' 차단(순환 없음)',
       qs.get('onL') == ['translator', 'assistant', ''] and qs.get('onR') == ['community', '', 'assistant']
-      and qs.get('offL') == ['assistant', 'community', 'translator'] and qs.get('offR') == ['community', 'translator', 'assistant'], str(qs))
+      and qs.get('offL') == ['assistant', '', 'translator'] and qs.get('offR') == ['community', 'translator', ''], str(qs))
 
 # aiSwipeFire quickjs
 F_H = r'''

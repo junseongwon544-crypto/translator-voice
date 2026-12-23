@@ -240,7 +240,7 @@
       window.v341KeepScreen = v341KeepScreen;
       window.v341SwapToast = swapToast;
       window.jb341 = {
-        version: 343,
+        version: 344,
         tick: tick, init: init,
         injectCss: injectCss, ensureFlags: ensureFlags, syncFlags: syncFlags, flagFor: flagFor,
         swapToast: swapToast, wireSwap: wireSwap,

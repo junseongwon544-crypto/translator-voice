@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v328 검사 — June bee v328 (1.0.143 / versionCode 343) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
+"""v328 검사 — June bee v328 (1.0.144 / versionCode 344) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
 
-  ① 버전 328 / 1.0.143 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.144 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② 3화면 스와이프 순서 — OFF [community, translator, assistant] 순환 · ON [community, assistant, translator] 일직선 · AI 대화 스와이프 제거(버튼만)
   ③ 전체 메뉴 8번째 폴더 🌏 커뮤니티(7개 퀵앱) · v311 하단 바로가기 커뮤니티 아이콘 + 꾹 눌러 순서 이동 · 전체 메뉴 열림 중 스와이프 잠금
   ④ 커뮤니티 6패널 ✏️ 글쓰기 · 📝 내가 쓴 글 보기 · 🎁 제휴 특가 📍 내 여행지(항공권 도착지 자동)
@@ -91,21 +91,21 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 328 / 1.0.143 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.144 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 343 · versionName "1.0.143"',
-      re.search(r'versionCode\s*=\s*343\b', GRADLE_TXT) is not None and 'versionName = "1.0.143"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.143 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.143 · 1.0.127 잔존 0',
-      html.count('June bee Version 1.0.143') == 2
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "ver = '1.0.' + '143'" in html
+check('build.gradle.kts versionCode 344 · versionName "1.0.144"',
+      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.144 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.144 · 1.0.127 잔존 0',
+      html.count('June bee Version 1.0.144') == 2
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "ver = '1.0.' + '144'" in html
       and '1.0.127' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.143 · 1.0.127 잔존 0',
-      V160.count('June bee Version 1.0.143') == 7 and '1.0.127' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 343', 'version: 343,' in V318 and 'version: 327,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.144 · 1.0.127 잔존 0',
+      V160.count('June bee Version 1.0.144') == 7 and '1.0.127' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 344', 'version: 344,' in V318 and 'version: 327,' not in V318)
 check('v328 공지 카드 7개 국어 noticeBody 맨 위 · v327 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v327 업데이트'))
 cards = re.findall(r'✨ June bee v328 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v328 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7
@@ -178,10 +178,10 @@ try:
 except Exception as exc:  # noqa: BLE001
     q_ring = {}
     print('  (ring eval 실패: %s)' % str(exc)[:200])
-check('quickjs: ring/target — OFF 순환 (커뮤니티→번역기→비서) · ON 일직선 (커뮤니티→비서→번역기 · 양 끝 차단)',
+check('quickjs v344: ring/target — OFF [커뮤니티→번역기→비서] · ON [커뮤니티→비서→번역기] 둘 다 일직선 · 양 끝 차단(순환 없음)',
       q_ring.get('offRing') == ['community', 'translator', 'assistant']
-      and q_ring.get('offL') == ['translator', 'assistant', 'community']
-      and q_ring.get('offR') == ['assistant', 'community', 'translator']
+      and q_ring.get('offL') == ['translator', 'assistant', '']
+      and q_ring.get('offR') == ['', 'community', 'translator']
       and q_ring.get('onRing') == ['community', 'assistant', 'translator']
       and q_ring.get('onL') == ['assistant', 'translator', '']
       and q_ring.get('onR') == ['', 'community', 'assistant'], str(q_ring))
@@ -219,10 +219,10 @@ try:
 except Exception as exc:  # noqa: BLE001
     q_fire = {}
     print('  (fire eval 실패: %s)' % str(exc)[:200])
-check('quickjs: aiSwipeFire — 번역기 right→커뮤니티 · left→비서 · 비서 close left→커뮤니티 · close right→닫기 (OFF) · AI 대화(voice) 0회',
+check('quickjs v344: aiSwipeFire — 번역기 right→커뮤니티 · left→비서 · 비서(오른쪽 끝) close left→잠김(\'\' · 호출 0) · close right→닫기 (OFF) · AI 대화(voice) 0회',
       q_fire.get('offR', {}).get('r') == 'community' and q_fire.get('offR', {}).get('calls') == ['openAi', 'comm:right']
       and q_fire.get('offL', {}).get('r') == 'assistant' and q_fire.get('offL', {}).get('calls') == ['asst']
-      and q_fire.get('offCloseL', {}).get('r') == 'community'
+      and q_fire.get('offCloseL', {}).get('r') == '' and q_fire.get('offCloseL', {}).get('calls') == []
       and q_fire.get('offCloseR', {}).get('r') == 'close-assistant' and q_fire.get('offCloseR', {}).get('calls') == ['closeAi'], str(q_fire)[:240])
 check('quickjs: aiSwipeFire ON — 번역기 right→비서(asst) · left→\'\' 차단 · 비서 close left→번역기(close-assistant) · right→커뮤니티(comm:right)',
       q_fire.get('onR', {}).get('r') == 'assistant' and q_fire.get('onR', {}).get('calls') == ['asst']

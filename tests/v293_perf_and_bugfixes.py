@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v293 검사 — June bee v293 (1.0.143) 🚀 전환 성능 로그 + v290 실기기 버그 5건
+"""v293 검사 — June bee v293 (1.0.144) 🚀 전환 성능 로그 + v290 실기기 버그 5건
 
   원원성 님 2026-12-21 요청 (v293)
    ① 번역기 → 비서 전환 구간별 ms 진단 배지 (performance.now · 구간별 ms · 탭 접힘 · 📋 최근 10회 원탭 복사 · jb293_perf_on 기본 ON)
@@ -14,7 +14,7 @@
    ⑤ 저장 토스트 z-index/누락 — .toast 최상위(z-index:999999) · body 직속 보장 · 코스 저장(#v261BookSave) 포함 전 저장 버튼 v290SavedToast
    ⑥ 📤 커뮤니티에 업로드 서버 반영 — v276DiaryPublish 가 diaryServer 플래그와 무관하게 server==='on' 이면 POST (/status 확인 포함) ·
       실패 사유(daily_limit/filtered/pii/ad/서버 오류) 토스트 · 서버 연결 불가일 때만 로컬 폴백 + 「로컬에만 저장했어요」
-   ⑦ 버전 293 / 1.0.143 · v293 공지 7개 국어 · 문법 · assets SHA-256 일치
+   ⑦ 버전 293 / 1.0.144 · v293 공지 7개 국어 · 문법 · assets SHA-256 일치
 
   python3 tests/v293_perf_and_bugfixes.py
 """
@@ -101,17 +101,17 @@ def drain(ctx):
 
 
 # ======================================================================
-print('[① 버전 293 / 1.0.143 · v293 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 293 / 1.0.144 · v293 공지 7개 국어 · 문법 · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343 · versionName 1.0.143',
-      vc is not None and int(vc.group(1)) == 343 and vn is not None and vn.group(1) == '1.0.143')
-check('1.0.143 정확히 9군데(푸터 2 + appVersion 7) · 1.0.92/1.0.91 잔존 0 · 폴백/상수 293',
-      html.count('1.0.143') == 9 and html.count('1.0.92') == 0 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '143'" in html
-      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
-      and "June bee Version 1.0.143" in html, str(html.count('1.0.143')))
+check('gradle versionCode 344 · versionName 1.0.144',
+      vc is not None and int(vc.group(1)) == 344 and vn is not None and vn.group(1) == '1.0.144')
+check('1.0.144 정확히 9군데(푸터 2 + appVersion 7) · 1.0.92/1.0.91 잔존 0 · 폴백/상수 293',
+      html.count('1.0.144') == 9 and html.count('1.0.92') == 0 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '144'" in html
+      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
+      and "June bee Version 1.0.144" in html, str(html.count('1.0.144')))
 cards = re.findall(r'✨ June bee v293 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['ms', '진단 배지', '원탭 복사', '✕ 닫기', '다음 →', '비자 카드', '지도로 보기', '토스트', '커뮤니티 업로드']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -119,8 +119,8 @@ check('v293 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v296 카드가 각 언어 noticeBody 맨 위 (그 아래 v295·v293·v291·v290 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v293 ') < html.find('✨ June bee v291 ') < html.find('✨ June bee v290 ')
       < html.find('✨ June bee v289 ') < html.find('✨ June bee v288 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)

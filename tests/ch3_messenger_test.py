@@ -48,7 +48,7 @@ check('module has 7 language list', "['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']"
 _i_boot = src.index('function boot() {')
 _j_boot = src.index('window.jbOpenMessenger =', _i_boot)
 _boot_src = src[_i_boot:_j_boot]
-check('v343 boot() calls injectStyle() before ensureLauncher() (launcher styled at app open)',
+check('v344 boot() calls injectStyle() before ensureLauncher() (launcher styled at app open)',
       'injectStyle();' in _boot_src and 0 <= _boot_src.find('injectStyle();') < _boot_src.find('ensureLauncher();'))
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -103,17 +103,17 @@ with sync_playwright() as p:
         launch_kw['env'] = env
     browser = p.chromium.launch(**launch_kw)
 
-    # ================= 0. 부팅 직후 런처 스타일 (v343: boot injectStyle) =================
+    # ================= 0. 부팅 직후 런처 스타일 (v344: boot injectStyle) =================
     ctx = make_ctx(browser, 390, 844)
     pg, errs0 = new_page(ctx)
     pg.goto(DEMO)
     pg.wait_for_timeout(400)
     lst = json.loads(pg.eval_on_selector('#ch3Launcher', "e=>{var c=getComputedStyle(e),r=e.getBoundingClientRect();return JSON.stringify({pos:c.position,bg:c.backgroundColor,z:c.zIndex,right:Math.round(innerWidth-r.right),bottom:Math.round(innerHeight-r.bottom),h:Math.round(r.height),radius:c.borderRadius,style:!!document.getElementById('ch3Style')});}"))
-    check('v343 boot(): launcher styled as fixed yellow pill before opening (injectStyle)',
+    check('v344 boot(): launcher styled as fixed yellow pill before opening (injectStyle)',
           lst['style'] is True and lst['pos'] == 'fixed' and lst['bg'] == 'rgb(255, 212, 59)' and lst['z'] == '99980'
           and lst['right'] == 12 and lst['bottom'] == 86 and lst['h'] == 42 and lst['radius'] == '999px', str(lst))
-    check('v343 boot(): launcher visible without opening BeeChat', pg.eval_on_selector('#ch3Launcher', 'e=>!e.hidden'))
-    check('v343 boot(): no page/console errors', len(errs0) == 0, errs0[:3])
+    check('v344 boot(): launcher visible without opening BeeChat', pg.eval_on_selector('#ch3Launcher', 'e=>!e.hidden'))
+    check('v344 boot(): no page/console errors', len(errs0) == 0, errs0[:3])
     ctx.close()
 
     # ================= 1. 딥링크 ?view=messenger · 기본 화면 =================

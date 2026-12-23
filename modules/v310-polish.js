@@ -783,7 +783,7 @@
     try{
       if(!window.jb276 || !window.jb276.i18n) return false;
       var d = window.jb276.i18n;
-      d.v276BoardHint = { ko:'실시간 현지 팁 · 교통 · 날씨 · 스캠 제보', en:'Live local tips · transport · weather · scam alerts', ja:'リアルタイムの現地のコツ・交通・天気・詐欺情報', zh:'实时本地贴士 · 交通 · 天气 · 诈骗提醒', th:'เคล็ดลับสดในพื้นที่ · การเดินทาง · อากาศ · แจ้งมิจฉาชีพ', vi:'Mẹo thực tế · đi lại · thời tiết · cảnh báo lừa đảo', es:'Consejos en vivo · transporte · clima · alertas de estafas' };
+      d.v276BoardHint = { ko:'여행지 이야기부터 일상까지 자유롭게 나눠요', en:'Share anything, from trip tips to daily life', ja:'旅の話から日常まで自由に共有しましょう', zh:'从旅行故事到日常，都可以自由分享', th:'แชร์ได้อิสระตั้งแต่เรื่องเที่ยวจนถึงชีวิตประจำวัน', vi:'Chia sẻ thoải mái từ chuyện du lịch đến đời thường', es:'Comparte libremente desde viajes hasta el día a día' };
       d.v288ShareDesc = { ko:'내 여행 사진 일기 & AI 코스 후기', en:'My travel photo diary & AI course reviews', ja:'旅の写真日記＆AIコースの感想', zh:'我的旅行照片日记 & AI 路线评价', th:'ไดอารี่ภาพเดินทาง & รีวิวเส้นทาง AI', vi:'Nhật ký ảnh du lịch & đánh giá lộ trình AI', es:'Mi diario de fotos de viaje y reseñas de rutas IA' };
       if(window.jb276.paintLabels) window.jb276.paintLabels();
       return true;

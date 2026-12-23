@@ -154,19 +154,19 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343', vc is not None and int(vc.group(1)) == 343, vc.group(1) if vc else '')
-check('gradle versionName 1.0.143', vn is not None and vn.group(1) == '1.0.143', vn.group(1) if vn else '')
-check('푸터 1.0.143', '<div class="footver">June bee Version 1.0.143</div>' in html)
-check('여행비서 버전 표기 1.0.143', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.143<', html) is not None)
-check('appVersion 7개 국어 = 1.0.143 · 1.0.143 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.143'[^}]*es:'June bee Version 1\.0\.143'\}", html) is not None
-      and html.count('1.0.143') == 9, str(html.count('1.0.143')))
-check('버전 폴백 1.0.143', html.count('1.0.62') == 0 and "ver = '1.0.' + '143'" in html)
+check('gradle versionCode 344', vc is not None and int(vc.group(1)) == 344, vc.group(1) if vc else '')
+check('gradle versionName 1.0.144', vn is not None and vn.group(1) == '1.0.144', vn.group(1) if vn else '')
+check('푸터 1.0.144', '<div class="footver">June bee Version 1.0.144</div>' in html)
+check('여행비서 버전 표기 1.0.144', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.144<', html) is not None)
+check('appVersion 7개 국어 = 1.0.144 · 1.0.144 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.144'[^}]*es:'June bee Version 1\.0\.144'\}", html) is not None
+      and html.count('1.0.144') == 9, str(html.count('1.0.144')))
+check('버전 폴백 1.0.144', html.count('1.0.62') == 0 and "ver = '1.0.' + '144'" in html)
 cards = re.findall(r'✨ June bee v263 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v263 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 각 언어 맨 위 · v263 카드 다음 자리 · v263 카드 7개 국어 유지', html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v263 공지 한국어 — 핸즈프리 모드 · 일반모드/주머니 모드 · 펼치기 · 그레이/파형 · 스와이프 AI 대화 · 구글 지도 언어 · 권한 · 도슨트/웹 번역/택스 리펀드',
       all(k in ko_card for k in ['핸즈프리 모드', '일반모드', '주머니 모드', '펼치기', '그레이', '파형', 'AI 대화', '구글 지도', '권한', 'AI 도슨트', '웹 번역', '택스 리펀드']), ko_card[:80])
@@ -359,11 +359,11 @@ __out.recentOpen = __calls.comm === 3;
 /* 6) 버튼 위에서는 여전히 막힌다 */
 aiSwipeBegin(ev(node('BUTTON', '', panel), 60, 400));
 __out.btnArmed = aiSwipeArmed === true;
-/* 7) 여행 비서만 열려 있으면 왼쪽 스와이프 → 커뮤니티 (v328 OFF ring) */
+/* 7) v344 번역기 기본 모드: 여행 비서(오른쪽 끝)만 열려 있으면 왼쪽 스와이프는 잠김 — 아무 일도 없다 (양 끝 잠김 · 순환 없음) */
 __els['aiModal'] = __mk('aiModal'); __els['aiModal'].hidden = false;
 aiSwipeBegin(ev(panel, 300, 400));
 aiSwipeEnd(upEv(panel, 100, 400));
-__out.modalCommLeft = __calls.comm === 4 && __calls.close === 0 && __calls.voice === 1;
+__out.modalCommLeft = __calls.comm === 3 && __calls.close === 0 && __calls.voice === 1 && aiSwipeArmed === false;
 __els['aiModal'].hidden = true;
 JSON.stringify(__out);
 """
@@ -377,7 +377,7 @@ except Exception as e:  # noqa: BLE001
 check('quickjs: v328 — › 슬라이더(3px)에서 시작해 75px 밀면 커뮤니티(왼쪽→오른쪽) · › 버튼 탭 → AI 대화(버튼 경로만)', res_sw.get('armedHandle') is True and res_sw.get('handleOpen') is True and res_sw.get('handleOnce') is True and res_sw.get('tapVoice') is True, str(res_sw)[:200])
 check('quickjs: 화면 왼쪽 가장자리 4px 에서 시작해도 커뮤니티 · 오른쪽 끝 16px · 버튼 위는 여전히 제외', res_sw.get('leftEdgeOpen') is True and res_sw.get('rightEdgeLeft') is True
       and res_sw.get('rightEdgeArmed') is False and res_sw.get('btnArmed') is False, str(res_sw)[:200])
-check('quickjs: 방금 한 말(.recent) 위에서도 커뮤니티 · 여행 비서만 열려 있으면 왼쪽 스와이프 → 커뮤니티', res_sw.get('recentOpen') is True and res_sw.get('modalCommLeft') is True, str(res_sw)[:200])
+check('quickjs v344: 방금 한 말(.recent) 위에서도 커뮤니티 · 번역기 기본 모드 비서(오른쪽 끝)만 열렸을 때 왼쪽 스와이프는 잠김', res_sw.get('recentOpen') is True and res_sw.get('modalCommLeft') is True, str(res_sw)[:200])
 
 # ======================================================================
 print('\n[⑤ C) 🗺️ 지도 — 유저 언어 구글 지도 임베드]')

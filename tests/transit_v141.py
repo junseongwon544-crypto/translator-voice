@@ -17,7 +17,7 @@
   ④ 링크 — 모두 https 이고 12Go · 아고다 · 그랩 · klOOK 등 실제 사이트 주소
   ⑤ GPS — 이미 잡아 둔 지금 나라(fx_geo_v1 / transit_geo_v1)가 맨 앞 + "📍 지금 여기"
   ⑥ 열기 — 앱에서는 AND.openExternalUrl, 아니면 window.open, http·javascript: 주소는 거부
-  ⑦ 사용설명서 7번 · 버전 143 / 1.4.3 · 하단 표기 · index.html == assets/index.html · esprima
+  ⑦ 사용설명서 7번 · 버전 144 / 1.4.3 · 하단 표기 · index.html == assets/index.html · esprima
 
   python3 tests/transit_v141.py [index.html 경로]
 """

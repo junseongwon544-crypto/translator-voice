@@ -17,7 +17,7 @@
      (부트 미완료 · 부트 중 오류 · 다리 없음 · 무료판 화면 이 네 가지를 각각 확인)
   ③ 2번 블록 끝의 __bootDone 표시 · 배선(jbWire) 안전 가드
   ④ MainActivity.BRIDGE_ALIVE_JS 의 __bootDone 조건
-  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 143 / 1.4.3
+  ⑤ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 144 / 1.4.3
 
   python3 tests/bridge_v129.py [index.html 경로]
 """

@@ -133,20 +133,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.143 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.144 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 343', vc is not None and int(vc.group(1)) == 343, vc.group(1) if vc else '')
-check('gradle versionName 1.0.143', vn is not None and vn.group(1) == '1.0.143', vn.group(1) if vn else '')
-check('푸터 1.0.143', '<div class="footver">June bee Version 1.0.143</div>' in html)
-check('여행비서 버전 표기 1.0.143', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.143<', html) is not None)
-check('appVersion 7개 국어 = 1.0.143 · 1.0.143 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.143'[^}]*es:'June bee Version 1\.0\.143'\}", html) is not None
-      and html.count('1.0.143') == 9, str(html.count('1.0.143')))
+check('gradle versionCode 344', vc is not None and int(vc.group(1)) == 344, vc.group(1) if vc else '')
+check('gradle versionName 1.0.144', vn is not None and vn.group(1) == '1.0.144', vn.group(1) if vn else '')
+check('푸터 1.0.144', '<div class="footver">June bee Version 1.0.144</div>' in html)
+check('여행비서 버전 표기 1.0.144', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.144<', html) is not None)
+check('appVersion 7개 국어 = 1.0.144 · 1.0.144 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.144'[^}]*es:'June bee Version 1\.0\.144'\}", html) is not None
+      and html.count('1.0.144') == 9, str(html.count('1.0.144')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)
@@ -383,10 +383,10 @@ try:
 except Exception as exc:
     q3 = {}
     print('  (aiSwipeFire eval 실패: %s)' % str(exc)[:200])
-check('quickjs: v328 — 메인 왼쪽→오른쪽 = 커뮤니티(comm +1 · voice 0) · 오른쪽→왼쪽 = 여행 비서(ai +1) · 비서만 열려 있을 때 왼쪽 = 커뮤니티',
+check('quickjs v344: 번역기 기본 모드 일직선 — 메인 왼쪽→오른쪽 = 커뮤니티(comm +1 · voice 0) · 오른쪽→왼쪽 = 여행 비서(ai +1) · 비서(오른쪽 끝)만 열렸을 때 왼쪽 = 잠김(아무 일 없음)',
       q3.get('r1') == 'community' and q3.get('v1') == 0 and q3.get('c1') == 1
       and q3.get('r2') == 'assistant' and q3.get('a2') == 1 and q3.get('v2') == 0
-      and q3.get('r3') == 'community' and q3.get('c3') == 2 and q3.get('cl3') == 0, str(q3)[:220])
+      and q3.get('r3') == '' and q3.get('c3') == 1 and q3.get('cl3') == 0, str(q3)[:220])
 
 print('\n결과: %d개 검사 중 %d개 실패' % (checks[0], len(fails)))
 if fails:

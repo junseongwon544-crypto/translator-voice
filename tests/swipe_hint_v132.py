@@ -30,7 +30,7 @@ v137 재디자인(2026-12-15) — 준 요청
     · opacity .82 · 다크 모드 대응). 동작(탭·스와이프·모달 열리면 숨김)은 v132 그대로.
     ③의 CSS 검사를 새 디자인 값으로 갱신했다.
   ④ 상단 줄 — .topacts 가 좌우로 꽉 찬다 (space-between + 각 버튼 flex:1 0 auto)
-  ⑤ index.html = assets/index.html · esprima · 버전 143 / 1.4.3
+  ⑤ index.html = assets/index.html · esprima · 버전 144 / 1.4.3
 
   python3 tests/swipe_hint_v132.py [index.html 경로]
 """

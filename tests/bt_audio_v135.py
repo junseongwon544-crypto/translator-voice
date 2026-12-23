@@ -24,7 +24,7 @@
   ③ index.html
      · `Native.setBluetoothKeep` 다리 + 자동 대화/AI 음성 대화에서 btKeep(true/false) 호출.
      · 하단 표기 `June bee Version 1.4.3`.
-  ④ 버전 143 / 1.4.3 · index.html == assets/index.html · esprima 문법.
+  ④ 버전 144 / 1.4.3 · index.html == assets/index.html · esprima 문법.
 
   python3 tests/bt_audio_v135.py [index.html 경로]
 """

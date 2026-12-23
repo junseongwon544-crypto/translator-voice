@@ -14,7 +14,7 @@
   ② index.html 2번 블록 : 앱 WebView 안인데 AND 가 null 이면 토스트 + 하단 진단 배지
                           웹 무료판(github.io)에서는 절대 뜨지 않는다
   ③ MainActivity.kt     : onResume 확인 · onPageFinished/onRenderProcessGone · 복구 횟수 제한(2회)
-  ④ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 143 / 1.4.3
+  ④ index.html · assets/index.html 바이트 동일 + JS 문법(esprima) + 버전 144 / 1.4.3
 
   python3 tests/bridge_v128.py [index.html 경로]
 """

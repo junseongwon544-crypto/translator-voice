@@ -18,7 +18,7 @@
   ⑤ 설명서 9번(새 항목): 🎧 블루투스 아이콘을 켜 두면 이어폰 연결 시 이어폰 마이크로 인식
   ⑥ #proModal 도 AI 혜택 대신 오프라인 팩 중심 (AI 도우미 · 말 보정은 무료 AI 키로)
   ⑦ 한국어 · 영어 팩 모두 반영 (다른 언어는 영어를 번역해 쓴다)
-  ⑧ 버전 143 / 1.4.3 · index.html = assets/index.html 바이트 동일 · esprima 문법
+  ⑧ 버전 144 / 1.4.3 · index.html = assets/index.html 바이트 동일 · esprima 문법
 
   python3 tests/help_v134.py [index.html 경로]
 """
