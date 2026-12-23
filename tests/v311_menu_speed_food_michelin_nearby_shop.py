@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v311 검사 — June bee v311 (1.0.141 / versionCode 341)
+"""v311 검사 — June bee v311 (1.0.142 / versionCode 342)
 
   ① 메뉴판 사진 번역 속도 — 실시간 스트리밍(onDelta) · thinkingBudget 0 · 640px · 프롬프트 경량화
   ② 🍽️ 맛집 후기 — 0원 가게 정보 자동 채우기 (OpenStreetMap/Nominatim + 구글 지도 공유 붙여넣기)
@@ -58,17 +58,17 @@ notices = open(os.path.join(ROOT, 'modules', 'notices.js'), encoding='utf-8').re
 v160 = open(os.path.join(ROOT, 'modules', 'v160-i18n.js'), encoding='utf-8').read()
 
 # ======================================================================
-print('\n[① 버전 312 / 1.0.141 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
-check('build.gradle.kts versionCode 341 · versionName "1.0.141"',
-      re.search(r'versionCode\s*=\s*341\b', GRADLE_TXT) is not None and 'versionName = "1.0.141"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.141 푸터 2곳 + 1.0.141 상수 2곳 + V265_VERSION_CODE = 341',
-      html.count('June bee Version 1.0.141') == 2 and html.count("'1.0.' + '141'") == 2
-      and 'V265_VERSION_CODE = 341' in html and '1.0.110' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.141',
-      v160.count('June bee Version 1.0.141') == 7 and '1.0.110' not in v160)
+print('\n[① 버전 312 / 1.0.142 · 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+check('build.gradle.kts versionCode 342 · versionName "1.0.142"',
+      re.search(r'versionCode\s*=\s*342\b', GRADLE_TXT) is not None and 'versionName = "1.0.142"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.142 푸터 2곳 + 1.0.142 상수 2곳 + V265_VERSION_CODE = 342',
+      html.count('June bee Version 1.0.142') == 2 and html.count("'1.0.' + '142'") == 2
+      and 'V265_VERSION_CODE = 342' in html and '1.0.110' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.142',
+      v160.count('June bee Version 1.0.142') == 7 and '1.0.110' not in v160)
 check('v311 공지 카드 7개 국어 noticeBody 맨 위 · v310 아래',
       notices.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 업데이트" % lg) in notices for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v342 업데이트" % lg) in notices for lg in LANGS)
       and notices.find('✨ June bee v311 업데이트') < notices.find('✨ June bee v310 업데이트'))
 cards = re.findall(r'✨ June bee v311 업데이트</b><span class="ntx">([^<]*)</span>', notices)
 check('v311 공지 — 비한국어 6개 국어 한글 0건 · 한국어에 메뉴판·맛집·미슐랭·주변 맛집·AI 쇼핑·택시·커뮤니티',

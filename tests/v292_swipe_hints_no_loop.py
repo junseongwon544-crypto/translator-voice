@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v292 검사 — June bee v292 (1.0.141) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
+"""v292 검사 — June bee v292 (1.0.142) 🚨 비서 모드 ON 번역기 전환 무한 루프 핫픽스
 
   원준성 님 2026-12-21 제보 (v291 1.0.91 실기기):
    비서 모드 ON 상태로 커뮤니티 → 번역기로 넘어가면 앱이 완전히 멈춘다(100% CPU 무한 루프).
@@ -9,7 +9,7 @@
         paintSwipeHints() 를 다시 호출.
 
   검사:
-   ① 버전 292 / 1.0.141 · 1.0.141 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
+   ① 버전 292 / 1.0.142 · 1.0.142 정확히 9군데 · v292 핫픽스 공지 7개 국어 맨 위 · esprima · assets SHA-256
    ② paintSwipeHints — #swipeHintRight 를 v291SyncEdgeTabs 와 겹쳐 쓰지 않는다 (한 곳에서만 최종값)
    ③ 재진입 가드 _v292Painting + watchSwipeHints 가 자기 자신의 엣지 탭 hidden 변경을 무시
    ④ 다른 엣지 탭(#swipeHintLeft · #swipeHintTransit · #v224EdgeRail · #v291TrCommTab · #v283CommTab ·
@@ -92,18 +92,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 292 / 1.0.141 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
+print('[① 버전 292 / 1.0.142 · v292 핫픽스 공지 7개 국어 · 문법 · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 341 · versionName 1.0.141',
-      vc is not None and int(vc.group(1)) == 341 and vn is not None and vn.group(1) == '1.0.141',
+check('gradle versionCode 342 · versionName 1.0.142',
+      vc is not None and int(vc.group(1)) == 342 and vn is not None and vn.group(1) == '1.0.142',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.141 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
-      html.count('1.0.141') == 9 and html.count('1.0.91') == 0
-      and "ver = '1.0.' + '141'" in html
-      and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html
-      and "June bee Version 1.0.141" in html, str(html.count('1.0.141')))
+check('1.0.142 정확히 9군데(푸터 2 + appVersion 7) · 1.0.91 잔존 0 · 폴백/상수 292',
+      html.count('1.0.142') == 9 and html.count('1.0.91') == 0
+      and "ver = '1.0.' + '142'" in html
+      and "var V265_VERSION = '1.0.' + '142', V265_VERSION_CODE = 342;" in html
+      and "June bee Version 1.0.142" in html, str(html.count('1.0.142')))
 cards = re.findall(r'✨ June bee v292 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['무한 루프', '비서 모드', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]

@@ -3,7 +3,7 @@
 
   python3 tests/v341_qr_share.py [index.html 경로]
 
-  ① 버전 341 / 1.0.141 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드
+  ① 버전 342 / 1.0.142 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드
   ② modules/v341-qr-share.js 정적 — 상수 · 뱃지 · 5초 pulse(숨으면 정지 · reduced-motion) · 롱프레스 600ms
      · 모달(제목·QR·안내문·링크·닫기) · 밝기 브리지 · flying GIF 애니메이션 · 설정 더보기 항목 · 말풍선 · 내장 qrcode(오프라인)
   ③ quickjs — 실제 모듈을 DOM 스텁에 올려 init/뱃지 클릭/롱프레스/말풍선/닫기/밝기/1회 플래그/i18n 동작 검사
@@ -56,25 +56,25 @@ def sha(p):
 
 
 # ======================================================================
-print('\n[① 버전 341 / 1.0.141 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드]')
+print('\n[① 버전 342 / 1.0.142 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 341 · versionName "1.0.141"',
-      re.search(r'versionCode\s*=\s*341\b', GRADLE_TXT) is not None and 'versionName = "1.0.141"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.141 푸터 2곳 · V265_VERSION_CODE 341 · 폴백 1.0.141 · 1.0.140 잔존 0',
-      html.count('June bee Version 1.0.141') == 2
-      and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html
-      and "ver = '1.0.' + '141'" in html
+check('build.gradle.kts versionCode 342 · versionName "1.0.142"',
+      re.search(r'versionCode\s*=\s*342\b', GRADLE_TXT) is not None and 'versionName = "1.0.142"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.142 푸터 2곳 · V265_VERSION_CODE 342 · 폴백 1.0.142 · 1.0.140 잔존 0',
+      html.count('June bee Version 1.0.142') == 2
+      and "var V265_VERSION = '1.0.' + '142', V265_VERSION_CODE = 342;" in html
+      and "ver = '1.0.' + '142'" in html
       and '1.0.140' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.141 · 1.0.140 잔존 0',
-      V160.count('June bee Version 1.0.141') == 7 and '1.0.140' not in V160)
-check('v318 version 341 · 진단 접두어 v341 route= · v337 · v339 · v340 version 341',
-      'version: 341,' in V318 and "var dgTxt = 'v341 route=' + route" in V318 and 'v340 route=' not in V318
-      and 'version: 341,' in V337 and 'version: 341,' in V339 and 'var VERSION = 341;' in V340)
+check('v160-i18n appVersion 7개 국어 1.0.142 · 1.0.140 잔존 0',
+      V160.count('June bee Version 1.0.142') == 7 and '1.0.140' not in V160)
+check('v318 version 342 · 진단 접두어 v342 route= · v337 · v339 · v340 version 342',
+      'version: 342,' in V318 and "var dgTxt = 'v342 route=' + route" in V318 and 'v340 route=' not in V318
+      and 'version: 342,' in V337 and 'version: 342,' in V339 and 'var VERSION = 342;' in V340)
 check('v341 공지 카드 7개 국어 noticeBody 맨 위 · v340 위 · 비한국어 6개 한글 0건',
-      NOTICES.count('✨ June bee v341 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v341 업데이트') < NOTICES.find('✨ June bee v340 업데이트'))
-cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v342 업데이트') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v342 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v340 업데이트'))
+cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v341 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(QR · 길게/롱프레스/長押し · 5초)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all('QR' in c for c in cards) and '길게' in cards[0] and '5초' in cards[0]
@@ -102,7 +102,7 @@ for nm in all_mods:
         bad_e.append(nm + ':' + str(exc)[:70])
 check('esprima — modules 전체 문법 통과 (v341-qr-share.js 포함)', not bad_e, str(bad_e))
 check('v341-qr-share.js 부트 로드 — v339-keep-and-layout.js 다음 · </body> 바로 앞',
-      '<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html)
+      '<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n</body>' in html)
 check('v341 자산 파일 — modules/v341-qr-bee.gif · modules/v341-qr-face.png 존재(0바이트 아님)',
       os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.gif')) > 100000
       and os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-face.png')) > 10000)
@@ -110,11 +110,11 @@ check('v341 자산 파일 — modules/v341-qr-bee.gif · modules/v341-qr-face.pn
 # ======================================================================
 print('\n[② modules/v341-qr-share.js 정적 — 상수 · 뱃지 · pulse · 롱프레스 · 모달 · 밝기 · 설정 항목 · 말풍선 · 내장 qrcode]')
 # ======================================================================
-check('노출 — window.v341QrShare = API · window.jb341 = API · version 341 · open/close/makeMatrix/draw/ensureBadge/lpDown/lpUp/tryHint/showHint/setBright/t',
+check('노출 — window.v341QrShare = API · window.jb341 = API · version 342 · open/close/makeMatrix/draw/ensureBadge/lpDown/lpUp/tryHint/showHint/setBright/t',
       all(k in V341 for k in ['window.v341QrShare = API;', 'window.jb341 = API;', 'version: VERSION,', 'makeMatrix: makeMatrix,',
                               'draw: drawQr,', 'open: openQr, close: closeQr,', 'ensureBadge: ensureBadge,', 'lpDown: lpDown,',
                               'lpUp: lpUp,', 'tryHint: tryHint, showHint: showHint, hideHint: hideHint,', 'setBright: setBright,',
-                              't: t, T: T, lang: lang,']) and 'var VERSION = 341;' in V341)
+                              't: t, T: T, lang: lang,']) and 'var VERSION = 342;' in V341)
 check('상수 — QR_URL https://june-bee.pages.dev/ · LS_HINT jb341_qr_hint_v1 · LP_MS 600 · MOVE_PX 10 · HINT_MS 6500 · QZ 4 · BACK 660 · ECL H · FACE_R 4.7',
       "var QR_URL = 'https://june-bee.pages.dev/';" in V341 and "var LS_HINT = 'jb341_qr_hint_v1';" in V341
       and 'var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;' in V341

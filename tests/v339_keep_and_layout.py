@@ -3,7 +3,7 @@
 
   python3 tests/v339_keep_and_layout.py [index.html 경로]
 
- ① 버전 339 / 1.0.141 · v339 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v339 모듈 로드
+ ① 버전 339 / 1.0.142 · v339 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v339 모듈 로드
  ② #1 🔒 켜놓기 모드 (시험) — 숨은 테스트 패널(#v338TestPanel) 안에만 · Deepgram 이면 JS 확정 타이머 완전 OFF
         (armLockSilenceTimer 가드 · onend 즉시 확정 · v335Off 래핑 · KeepAlive 활성) · 상단 칩으로 끄기
  ③ #2 핸즈프리 모드 PRO 설정 시트(#v221EarCard) 정리 — 중복 일반/주머니 박스 · 구버전 출력 방식 박스 숨김
@@ -91,26 +91,26 @@ def slice_between(src, a, b):
 
 
 # ======================================================================
-print('\n[① 버전 339 / 1.0.141 · v339 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
+print('\n[① 버전 339 / 1.0.142 · v339 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 341 · versionName "1.0.141"',
-      re.search(r'versionCode\s*=\s*341\b', GRADLE_TXT) is not None and 'versionName = "1.0.141"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.141 푸터 2곳 · V265_VERSION_CODE 339 · 폴백 1.0.141 · 1.0.138 잔존 0',
-      html.count('June bee Version 1.0.141') == 2
-      and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html
-      and "ver = '1.0.' + '141'" in html
+check('build.gradle.kts versionCode 342 · versionName "1.0.142"',
+      re.search(r'versionCode\s*=\s*342\b', GRADLE_TXT) is not None and 'versionName = "1.0.142"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.142 푸터 2곳 · V265_VERSION_CODE 339 · 폴백 1.0.142 · 1.0.138 잔존 0',
+      html.count('June bee Version 1.0.142') == 2
+      and "var V265_VERSION = '1.0.' + '142', V265_VERSION_CODE = 342;" in html
+      and "ver = '1.0.' + '142'" in html
       and '1.0.138' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.141 · 1.0.138 잔존 0',
-      V160.count('June bee Version 1.0.141') == 7 and '1.0.138' not in V160)
-check('v318-stereo-tier.js version: 341 · 진단 접두어 v341 route= (v338 route= 잔존 0)',
-      'version: 341,' in V318 and "var dgTxt = 'v341 route=' + route" in V318 and 'v338 route=' not in V318)
-check('v337-mode-and-keepalive.js version: 341 · kaDesired 가 window.jb339.lockActive() 포함 (켜놓기 시험 KeepAlive)',      'version: 341,' in V337 and 'window.jb339 && typeof window.jb339.lockActive' in V337
+check('v160-i18n appVersion 7개 국어 1.0.142 · 1.0.138 잔존 0',
+      V160.count('June bee Version 1.0.142') == 7 and '1.0.138' not in V160)
+check('v318-stereo-tier.js version: 342 · 진단 접두어 v342 route= (v338 route= 잔존 0)',
+      'version: 342,' in V318 and "var dgTxt = 'v342 route=' + route" in V318 and 'v338 route=' not in V318)
+check('v337-mode-and-keepalive.js version: 342 · kaDesired 가 window.jb339.lockActive() 포함 (켜놓기 시험 KeepAlive)',      'version: 342,' in V337 and 'window.jb339 && typeof window.jb339.lockActive' in V337
       and 'return !!(s.dialogOn || s.earOn || lk) && !pausedNow();' in func_src(V337, 'kaDesired'))
 check('v339 공지 카드 7개 국어 noticeBody 맨 위 · v338 위 · 비한국어 6개 한글 0건',
-      NOTICES.count('✨ June bee v341 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v341 업데이트') < NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v337 업데이트'))
-cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v342 업데이트') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v342 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v337 업데이트'))
+cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v339 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(켜놓기 · 배터리 · 순서)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['QR', '길게', '5초', '언어', '국기', '오프라인팩', '10초', '켜놓기', '핸즈프리']), str(len(cards)))
@@ -144,7 +144,7 @@ for bi, b in enumerate(blocks):
         bad_i.append('block %d: %s' % (bi, str(exc)[:80]))
 check('esprima — index.html 인라인 <script> 문법 통과', not bad_i, str(bad_i))
 check('v339-keep-and-layout.js 부트 로드 — v338 아래 · </body> 앞 · window.jb339 version 339',
-      '<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb339 = {' in V339 and 'version: 341,' in V339)
+      '<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n</body>' in html      and 'window.jb339 = {' in V339 and 'version: 342,' in V339)
 
 # ======================================================================
 print('\n[② #1 🔒 켜놓기 모드 (시험) — 테스트 패널 안에만 · Deepgram 이면 JS 확정 타이머 완전 OFF · KeepAlive]')

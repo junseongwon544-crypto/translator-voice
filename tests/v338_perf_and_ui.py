@@ -3,7 +3,7 @@
 
   python3 tests/v338_perf_and_ui.py [index.html 경로]
 
- ① 버전 338 / 1.0.141 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v338 모듈 로드
+ ① 버전 338 / 1.0.142 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v338 모듈 로드
  ② #1 누수·버벅임 — document.hidden 폴링 휴식(모듈 8개 + v318 + v337 + v338 tick) · TTS onStop/멈춤 보완 · warm 타이머 경합 · speaking 고착 감시(25초)
  ③ #2/#8 ⏹ 번역 정지 삭제 · 중복 ▶ 재개(#v316PauseBtn) 숨김 CSS
  ④ #3 방금 모드 1탭 켜기(#v338QuickLastBtn) — jb338_last_mode · 1탭 시작 · 활성 시 숨김 · 7개 국어
@@ -89,26 +89,26 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 338 / 1.0.141 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
+print('\n[① 버전 338 / 1.0.142 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 341 · versionName "1.0.141"',
-      re.search(r'versionCode\s*=\s*341\b', GRADLE_TXT) is not None and 'versionName = "1.0.141"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.141 푸터 2곳 · V265_VERSION_CODE 338 · 폴백 1.0.141 · 1.0.138 잔존 0',
-      html.count('June bee Version 1.0.141') == 2
-      and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html
-      and "ver = '1.0.' + '141'" in html
+check('build.gradle.kts versionCode 342 · versionName "1.0.142"',
+      re.search(r'versionCode\s*=\s*342\b', GRADLE_TXT) is not None and 'versionName = "1.0.142"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.142 푸터 2곳 · V265_VERSION_CODE 338 · 폴백 1.0.142 · 1.0.138 잔존 0',
+      html.count('June bee Version 1.0.142') == 2
+      and "var V265_VERSION = '1.0.' + '142', V265_VERSION_CODE = 342;" in html
+      and "ver = '1.0.' + '142'" in html
       and '1.0.138' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.141 · 1.0.138 잔존 0',
-      V160.count('June bee Version 1.0.141') == 7 and '1.0.138' not in V160)
-check('v318-stereo-tier.js version: 338 · 진단 접두어 v341 route= (v338 route= 잔존 0)',
-      'version: 341,' in V318 and "var dgTxt = 'v341 route=' + route" in V318 and 'v338 route=' not in V318)
-check('v337-mode-and-keepalive.js version: 341',
-      'version: 341,' in V337)
+check('v160-i18n appVersion 7개 국어 1.0.142 · 1.0.138 잔존 0',
+      V160.count('June bee Version 1.0.142') == 7 and '1.0.138' not in V160)
+check('v318-stereo-tier.js version: 338 · 진단 접두어 v342 route= (v338 route= 잔존 0)',
+      'version: 342,' in V318 and "var dgTxt = 'v342 route=' + route" in V318 and 'v338 route=' not in V318)
+check('v337-mode-and-keepalive.js version: 342',
+      'version: 342,' in V337)
 check('v338 공지 카드 7개 국어 noticeBody 맨 위 · v337 위 · 비한국어 6개 한글 0건',
-      NOTICES.count('✨ June bee v341 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v341 업데이트') < NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v336 업데이트'))
-cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v342 업데이트') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v342 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v336 업데이트'))
+cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v338 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(번역 정지 · 방금 모드 · 운영자)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['QR', '길게', '5초', '언어', '국기', '오프라인팩', '10초', '켜놓기', '핸즈프리']), str(len(cards)))
@@ -132,7 +132,7 @@ for nm in all_mods:
         bad_e.append(nm + ':' + str(exc)[:70])
 check('esprima — modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v338-perf-and-ui.js 부트 로드 — v337 아래 · </body> 앞',
-      '<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb338 = {' in V338 and 'version: 338,' in V338)
+      '<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n</body>' in html      and 'window.jb338 = {' in V338 and 'version: 338,' in V338)
 
 # ======================================================================
 print('\n[② #1 누수·버벅임 — hidden 폴링 휴식 · TTS onStop · warm 경합 · speaking 고착 감시]')
