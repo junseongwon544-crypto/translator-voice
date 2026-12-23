@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v330 검사 — June bee v330 (1.0.136 / versionCode 336) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
+"""v330 검사 — June bee v330 (1.0.137 / versionCode 337) 🎧 이어폰 터치 오디오 포커스 + 튜닝 기본값 복원
 
   ① [P0] 자동 대화 + 이어폰 MediaSession 오디오 포커스 — startAutoMediaSession 이 requestAudioFocus(3)·setPlaybackToLocal(STREAM_MUSIC)
      · stopAutoMediaSession 이 abandonAudioFocus(kindOnly = 3) · focusKind 3 은 setBluetoothKeep(false) 가 못 뺏는다
@@ -120,19 +120,19 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 331 / 1.0.136 · v331 공지 7개 국어 맨 위 · v330 공지 그 아래 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 331 / 1.0.137 · v331 공지 7개 국어 맨 위 · v330 공지 그 아래 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 336 · versionName "1.0.136"',
-      re.search(r'versionCode\s*=\s*336\b', GRADLE_TXT) is not None and 'versionName = "1.0.136"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.136 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 331 · 폴백 1.0.136 · 1.0.130 잔존 0',
-      html.count('June bee Version 1.0.136') == 2
-      and "var V265_VERSION = '1.0.' + '136', V265_VERSION_CODE = 336;" in html
-      and "ver = '1.0.' + '136'" in html
+check('build.gradle.kts versionCode 337 · versionName "1.0.137"',
+      re.search(r'versionCode\s*=\s*337\b', GRADLE_TXT) is not None and 'versionName = "1.0.137"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.137 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 331 · 폴백 1.0.137 · 1.0.130 잔존 0',
+      html.count('June bee Version 1.0.137') == 2
+      and "var V265_VERSION = '1.0.' + '137', V265_VERSION_CODE = 337;" in html
+      and "ver = '1.0.' + '137'" in html
       and '1.0.130' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.136 · 1.0.130 잔존 0',
-      V160.count('June bee Version 1.0.136') == 7 and '1.0.130' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.137 · 1.0.130 잔존 0',
+      V160.count('June bee Version 1.0.137') == 7 and '1.0.130' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 331 · v330 잔존 0',
-      'version: 336,' in V318 and 'version: 330,' not in V318)
+      'version: 337,' in V318 and 'version: 330,' not in V318)
 check('v330 공지 카드 7개 국어 (v331 아래 · v329 위)',
       NOTICES.count('✨ June bee v330 업데이트') == 7
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v330 업데이트') < NOTICES.find('✨ June bee v329 업데이트'))
@@ -229,8 +229,8 @@ check('getAudioDiag 읽기 전용 유지 — stopBluetoothSco/clearCommunication
       'stopBluetoothSco' not in GAD and 'clearCommunicationDevice' not in GAD and 'am.mode =' not in GAD
       and 'startBluetoothSco' not in GAD and 'setCommunicationDevice' not in GAD and 'setBluetoothKeep' not in GAD)
 DBT = js_fun(V318, 'diagBuildText')
-check("diagBuildText — 'v336 route=' + route · v327 prefix 잔존 0",
-      "'v336 route=' + route" in DBT and "'v327 route='" not in V318)
+check("diagBuildText — 'v337 route=' + route · v327 prefix 잔존 0",
+      "'v337 route=' + route" in DBT and "'v327 route='" not in V318)
 check('diagBuildText — earKey=n:code · earKeyEv=n:code(v332) · amScoSrc 있으면 scoFrom= · 칩 끝에 붙임',
       'var ekN = (nd.earKeyN != null) ? Number(nd.earKeyN) : 0;' in DBT
       and "ekTxt = (ekN > 0) ? ('earKey=' + ekN + ':' + ((nd.earKeyCode != null) ? Number(nd.earKeyCode) : 0)) : 'earKey=0'" in DBT
@@ -445,7 +445,7 @@ r = json.loads(ctx.eval("""(() => {
   var off = __bcalls.filter(function(c){ return c[0] === 'setAutoMediaSession'; }).map(function(c){ return c[1]; });
   return JSON.stringify({ ver: window.v318.version, t1: t1, t2: t2, off: off });
 })()"""))
-check('quickjs: v318 module version 332 · 칩이 v332 prefix 로 시작', r['ver'] == 336 and r['t1'].startswith('v336 route=A2DP'), str(r['ver']))
+check('quickjs: v318 module version 332 · 칩이 v332 prefix 로 시작', r['ver'] == 337 and r['t1'].startswith('v337 route=A2DP'), str(r['ver']))
 check('quickjs: 진단 칩 끝 — gap=1000 | earKey=3:85 earKeyEv=4:85 | scoFrom=acquireBtMic:m3 · am= 토큰 유지',
       r['t1'].endswith(' | gap=1000 | earKey=3:85 earKeyEv=4:85 | scoFrom=acquireBtMic:m3')
       and 'am=0×0(last=autoScoGuard:m0 chg32 guard:3→0 sco1)' in r['t1'], r['t1'][-110:])

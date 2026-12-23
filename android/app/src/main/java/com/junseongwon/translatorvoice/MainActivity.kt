@@ -2270,6 +2270,12 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 Log.w(TAG, "onPause deepgram cancel: ${e.message}")
             }
+            /* v337 ⚡ 앱을 벗어나면 warm 선연결도 즉시 닫는다 */
+            try {
+                deepgramSpeech?.setKeepAlive(false)
+            } catch (e: Exception) {
+                Log.w(TAG, "onPause deepgram keepAlive off: ${e.message}")
+            }
             try {
                 webView.onPause()
             } catch (e: Exception) {
@@ -2316,7 +2322,12 @@ class MainActivity : Activity() {
             // 무시
         }
         speech = null
-        // v201: Deepgram 직접 마이크도 함께 놓는다
+        // v201: Deepgram 직접 마이크도 함께 놓는다 (v337: warm 선연결도 닫는다)
+        try {
+            deepgramSpeech?.setKeepAlive(false)
+        } catch (e: Exception) {
+            // 무시
+        }
         try {
             deepgramSpeech?.cancel()
         } catch (e: Exception) {
@@ -4728,6 +4739,19 @@ class MainActivity : Activity() {
             else whisperSilenceMs
         }
 
+        /** v337 ⚡ 대화 중 Deepgram 선연결 유지 — JS(modules/v337-mode-and-keepalive.js)가 대화 활성(자동모드·핸즈프리, 대기 아님)이면 true,
+         *  대기 진입 · 모드 종료면 false 를 보낸다. false 면 warm 풀의 WebSocket 을 CloseStream + close 로 즉시 닫는다 (과금 방어) */
+        @JavascriptInterface
+        fun setDeepgramKeepAlive(on: Boolean): Boolean {
+            return try {
+                deepgramSpeech?.setKeepAlive(on)
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v337 setDeepgramKeepAlive 실패: ${t.message}")
+                false
+            }
+        }
+
         /**
          * v177: 자동 대화 모드의 인식기 '띠' 소리 억제.
          *  · true  → 이제부터 인식기를 걸기 직전에 소리 스트림을 잠깐 0 으로 내렸다 되돌린다
@@ -5506,6 +5530,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun pauseBegin(langCode: String, withEar: Boolean): Boolean {
             return try {
+                /* v337 ⚡ 대기 진입 — Deepgram warm 선연결을 즉시 닫는다 (과금 방어) */
+                try { deepgramSpeech?.setKeepAlive(false) } catch (t: Throwable) { }
                 val lc = v325Lang(langCode)
                 val res = if (withEar) v325GuideEarRes(lc) else v325GuideNoRes(lc)
                 /* v326: 안내 소리도 MediaPlayer — 준비 실패면 false → JS 가 commonGuide(TTS) 로 폴백 */

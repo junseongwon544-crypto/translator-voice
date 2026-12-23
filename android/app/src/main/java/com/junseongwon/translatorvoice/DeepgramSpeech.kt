@@ -233,6 +233,11 @@ class DeepgramSpeech(private val context: Context) {
         /** v204: 핸드셰이크가 끝나기 전까지 모아 두는 오디오 상한 (5초) */
         private const val MAX_PENDING_BYTES = SAMPLE_RATE * 2 * 5
         private const val USER_AGENT = "JuneBee/1.0.4 (Android)"
+        /* v337 ⚡ 대화 중 선연결 유지(warm) — 3초마다 KeepAlive 텍스트 프레임만 보내 연결을 지키고 · 60초 지나면 자동으로 닫는다 (과금 방어) */
+        private const val WARM_PING_MS = 3_000L
+        private const val WARM_TTL_MS = 60_000L
+        private const val WARM_MAX = 3
+        private const val WARM_KEEPALIVE = "{\"type\":\"KeepAlive\"}"
 
         /**
          * v228: Deepgram Nova-3 가 공식 지원하는 30여 개국어 (화면의 v228EarSupported 와 같은 목록).
@@ -451,6 +456,8 @@ class DeepgramSpeech(private val context: Context) {
      *   이어폰 모드에서는 sl 용·tl 용 스트림 2개를 동시에 열어 같은 PCM 을 양쪽에 보낸다.
      */
     private class Stream(val dgLang: String) {
+        /** v337 ⚡ 지금 이 스트림을 쓰고 있는 세션 — 선연결 재사용 때 새 Session 으로 갈아끼운다 */
+        @Volatile var owner: Session? = null
         val pending = ArrayList<ByteArray>()
         var pendingBytes = 0
         @Volatile var ws: WebSocket? = null
@@ -628,6 +635,138 @@ class DeepgramSpeech(private val context: Context) {
     )
 
     val isRunning: Boolean get() = worker?.isAlive == true
+
+    /* ================= v337 ⚡ 대화 중 선연결 유지 (warm WebSocket 풀) =================
+       · 대화 활성(자동모드·핸즈프리, 대기 아님)이면 턴이 끝나고 TTS 를 읽는 동안에도 WebSocket 을 닫지 않는다
+         → 마이크 전송은 멈추고 3초마다 {"type":"KeepAlive"} 텍스트 프레임만 보내 연결을 유지한다 (에코 차단 · 오디오 과금 없음)
+       · 다음 턴 start() 는 같은 설정(언어·endpointing·키)의 warm 스트림을 핸드셰이크 없이 그대로 재사용한다
+         (자동 대화는 두 언어가 번갈아 나오므로 언어별 warm 스트림을 최대 WARM_MAX 개까지 유지)
+       · 대기 모드 진입·모드 종료(setKeepAlive(false)) · 60초 TTL 이면 CloseStream + close 로 즉시 닫는다 (과금 방어)
+       · 네트워크 오류·서버 종료로 warm 스트림이 닫히면 다음 턴은 기존처럼 새로 연결한다 (오프라인 폴백 그대로) */
+    private class WarmEntry(val key: String, val streams: List<Stream>, val at: Long)
+
+    private val warmLock = Any()
+    @Volatile private var keepAliveOn = false
+    private val warmPool = ArrayList<WarmEntry>()
+    @Volatile private var warmTimer: Thread? = null
+
+    /** v337 JS(MainActivity.setDeepgramKeepAlive · pauseBegin) — 대화 활성(대기 아님)이면 true · 대기/모드 종료면 false → warm 풀 즉시 닫기 */
+    fun setKeepAlive(on: Boolean) {
+        keepAliveOn = on
+        if (!on) releaseWarm()
+    }
+
+    private fun closeWarmStreams(list: List<Stream>, why: String) {
+        for (st in list) {
+            try {
+                val ws = st.ws ?: continue
+                if (st.socketOpen && !st.socketClosed) ws.send("{\"type\":\"CloseStream\"}")
+                ws.close(1000, why)
+            } catch (t: Throwable) { }
+        }
+    }
+
+    /** v337 warm 풀 전체를 즉시 닫는다 — 대기 모드 진입 · 모드 종료 · 앱 이탈 · TTL */
+    fun releaseWarm() {
+        val list: List<WarmEntry> = synchronized(warmLock) {
+            val copy = ArrayList(warmPool)
+            warmPool.clear()
+            copy
+        }
+        if (list.isEmpty()) return
+        for (e in list) closeWarmStreams(e.streams, "warm-release")
+        Log.i(TAG, "v337 warm 풀 닫음 (${list.size}개)")
+    }
+
+    private fun warmSignature(s: Session, dgLangs: List<String>, endpointingMs: Long, btInput: Boolean): String {
+        return s.apiKey.hashCode().toString() + "|" + dgLangs.joinToString("+") + "|" + endpointingMs + "|" +
+            s.earphone + "|" + s.noiseGate + "|" + btInput + "|" + earGain + "|" + earGateOn + "|" + earFloorDb + "|" + earEndpointMs + "|" + noScoMode
+    }
+
+    /** v337 턴이 끝난 스트림을 warm 풀에 넣는다 — keepAliveOn 이 false 이거나 닫힌 스트림이면 false (= 기존처럼 닫기) */
+    private fun parkWarm(s: Session, sig: String, streams: List<Stream>): Boolean {
+        if (streams.isEmpty()) return false
+        for (st in streams) {
+            if (!st.socketOpen || st.socketClosed || st.failed || st.ws == null) return false
+        }
+        val drop = ArrayList<List<Stream>>()
+        synchronized(warmLock) {
+            if (!keepAliveOn) return false
+            val it = warmPool.iterator()
+            while (it.hasNext()) {
+                val e = it.next()
+                if (e.key == sig) { drop.add(e.streams); it.remove() }
+            }
+            while (warmPool.size >= WARM_MAX) drop.add(warmPool.removeAt(0).streams)
+            warmPool.add(WarmEntry(sig, streams, SystemClock.uptimeMillis()))
+        }
+        for (l in drop) closeWarmStreams(l, "warm-replace")
+        synchronized(s.lock) {
+            for (st in streams) st.delivered = true
+            s.closeRequested = true
+        }
+        if (session === s) session = null   /* 다음 start() 의 cancel() 이 warm 소켓을 끊지 않게 */
+        Log.i(TAG, "v337 선연결 유지(KeepAlive) — 다음 턴 재사용 대기 (${streams.size}개)")
+        startWarmTimer()
+        return true
+    }
+
+    /** v337 같은 설정의 warm 스트림을 꺼내 온다 — 없거나 닫혔으면 null (기존처럼 새로 연결) */
+    private fun takeWarm(sig: String, dgLangs: List<String>): List<Stream>? {
+        val hit: WarmEntry? = synchronized(warmLock) {
+            val h = warmPool.firstOrNull { it.key == sig }
+            if (h != null) warmPool.remove(h)
+            h
+        }
+        val e = hit ?: return null
+        var ok = e.streams.size == dgLangs.size
+        if (ok) {
+            for (i in e.streams.indices) {
+                val st = e.streams[i]
+                if (st.dgLang != dgLangs[i] || !st.socketOpen || st.socketClosed || st.failed || st.ws == null) { ok = false; break }
+            }
+        }
+        if (!ok) { closeWarmStreams(e.streams, "warm-stale"); return null }
+        return e.streams
+    }
+
+    /** v337 warm 타이머 — 3초마다 KeepAlive 텍스트 프레임 · TTL/닫힘 정리 (warm 풀이 비면 스스로 종료) */
+    private fun startWarmTimer() {
+        val cur = warmTimer
+        if (cur != null && cur.isAlive) return
+        val th = Thread({
+            while (true) {
+                try { Thread.sleep(WARM_PING_MS) } catch (e: InterruptedException) { break }
+                val alive = ArrayList<WarmEntry>()
+                val expired = ArrayList<List<Stream>>()
+                var stop = false
+                synchronized(warmLock) {
+                    if (warmPool.isEmpty() || !keepAliveOn) stop = true
+                    else {
+                        val nowU = SystemClock.uptimeMillis()
+                        val it = warmPool.iterator()
+                        while (it.hasNext()) {
+                            val e = it.next()
+                            if (nowU - e.at > WARM_TTL_MS) { expired.add(e.streams); it.remove() }
+                            else if (e.streams.any { it.socketClosed || it.failed || it.ws == null }) { expired.add(e.streams); it.remove() }
+                            else alive.add(e)
+                        }
+                    }
+                }
+                for (l in expired) closeWarmStreams(l, "warm-expire")
+                if (stop) break
+                if (alive.isEmpty()) break
+                for (e in alive) {
+                    for (st in e.streams) {
+                        try { if (st.socketOpen && !st.socketClosed && !st.failed) st.ws?.send(WARM_KEEPALIVE) } catch (t: Throwable) { }
+                    }
+                }
+            }
+        }, "deepgram-warm")
+        th.isDaemon = true
+        warmTimer = th
+        try { th.start() } catch (t: Throwable) { }
+    }
 
     /** v230: 지금 블루투스 이어폰 입력 장치(SCO·BLE 헤드셋)가 붙어 있는지 (AudioManager 기준) */
     private fun hasBluetoothInputDevice(): Boolean {
@@ -824,36 +963,65 @@ class DeepgramSpeech(private val context: Context) {
         val silenceBreakMs = if (s.earphone) endpointingMs
             else if (s.keepMode) endpointingMs
             else maxOf(s.silenceMs, NORMAL_MIN_ENDPOINTING_MS)
-        val streams = dgLangs.map { Stream(it) }
-        s.streams = streams
+        /* v337 ⚡ 턴 사이 선연결 재사용 — 같은 설정(언어·endpointing·키)의 warm WebSocket 이 있으면 핸드셰이크 없이 바로 이어 듣는다 */
+        val warmSig = warmSignature(s, dgLangs, endpointingMs, btInput)
+        val warmHit = takeWarm(warmSig, dgLangs)
+        val streams: List<Stream>
         var created = 0
-        for (st in streams) {
-            val url = streamUrl(st.dgLang, endpointingMs)
-            val request = Request.Builder()
-                .url(url)
-                .header("Authorization", "Token ${s.apiKey}")
-                .header("User-Agent", USER_AGENT)
-                .build()
-            val ws = try {
-                httpClient.newWebSocket(request, StreamListener(s, st))
-            } catch (t: Throwable) {
-                Log.w(TAG, "WebSocket 생성 실패(${st.dgLang}): ${t.message}")
-                streamFail(s, st, "deepgram-ws", t.message ?: "ws_create")
-                null
-            }
-            if (ws != null) {
+        if (warmHit != null) {
+            streams = warmHit
+            s.streams = streams
+            for (st in streams) {
                 synchronized(s.lock) {
-                    if (s.cancelled) {
-                        try {
-                            ws.cancel()
-                        } catch (t: Throwable) {
-                            // 무시
-                        }
-                    } else {
-                        st.ws = ws
-                    }
+                    st.delivered = true
+                    st.finalSegments.clear()
+                    st.finalWords.clear()
+                    st.interimRaw = ""
+                    st.preview = ""
+                    st.confidence = 0.0
+                    st.endpointed = false
+                    st.finalized = false
+                    st.failed = false
+                    st.pending.clear()
+                    st.pendingBytes = 0
+                    st.owner = s
+                    st.delivered = false
                 }
                 created++
+            }
+            Log.i(TAG, "v337 선연결 재사용: ${dgLangs.joinToString("+")} (${streams.size}개 · 핸드셰이크 생략)")
+        } else {
+            streams = dgLangs.map { Stream(it) }
+            s.streams = streams
+            for (st in streams) {
+                val url = streamUrl(st.dgLang, endpointingMs)
+                val request = Request.Builder()
+                    .url(url)
+                    .header("Authorization", "Token ${s.apiKey}")
+                    .header("User-Agent", USER_AGENT)
+                    .build()
+                val ws = try {
+                    httpClient.newWebSocket(request, StreamListener(s, st))
+                } catch (t: Throwable) {
+                    Log.w(TAG, "WebSocket 생성 실패(${st.dgLang}): ${t.message}")
+                    streamFail(s, st, "deepgram-ws", t.message ?: "ws_create")
+                    null
+                }
+                if (ws != null) {
+                    synchronized(s.lock) {
+                        if (s.cancelled) {
+                            try {
+                                ws.cancel()
+                            } catch (t: Throwable) {
+                                // 무시
+                            }
+                        } else {
+                            st.ws = ws
+                            st.owner = s
+                        }
+                    }
+                    created++
+                }
             }
         }
         if (created == 0) {
@@ -1262,6 +1430,7 @@ class DeepgramSpeech(private val context: Context) {
         /* v318 🎧 10초 무음 자동 대기로 멈춘 세션 — 일반 no-speech 와 구분해 onSilencePause 로 알린다 */
         if (s.silencePaused && !s.cancelled && !s.stopRequested) {
             closeWebSocket(s, abort = true)
+            releaseWarm()   /* v337 ⚡ 대기 진입 — warm 선연결도 즉시 닫는다 (과금 방어) */
             Log.i(TAG, "v318 10초 무음 자동 대기 — 세션 멈춤")
             callback.onSilencePause()
             callback.onEnd()
@@ -1300,7 +1469,9 @@ class DeepgramSpeech(private val context: Context) {
         val speechOk = strictSpeechOk || (s.earphone && dgHeard)
         if (!speechOk) {
             Log.i(TAG, "말이 없음 (voiced=${voicedMs}ms, ${elapsedMs}ms, noise=$noiseDb, peak=$peakDb)")
-            closeWebSocket(s, abort = !s.anyOpen())
+            /* v337 ⚡ 대화 활성 중이면 소켓을 닫지 않고 warm 풀로 — TTS 동안 KeepAlive 만 보내고 다음 턴에 재사용 */
+            val parkedNoSpeech = parkWarm(s, warmSig, streams)
+            if (!parkedNoSpeech) closeWebSocket(s, abort = !s.anyOpen())
             callback.onNoSpeech()
             callback.onEnd()
             return
@@ -1329,7 +1500,9 @@ class DeepgramSpeech(private val context: Context) {
         }
         val text = picked?.second ?: ""
         val failedNow = s.allFailed() && text.isBlank()
-        closeWebSocket(s, abort = !s.anyOpen() || failedNow)
+        /* v337 ⚡ 턴이 끝나도 대화 활성이면 WebSocket 유지 — TTS 읽는 동안 마이크 전송 0 · KeepAlive 만 (대기·모드 종료면 즉시 닫힘) */
+        val parkedFinal = if (failedNow) false else parkWarm(s, warmSig, streams)
+        if (!parkedFinal) closeWebSocket(s, abort = !s.anyOpen() || failedNow)
         if (s.cancelled) {
             callback.onEnd()
             return
@@ -1462,9 +1635,11 @@ class DeepgramSpeech(private val context: Context) {
      *   연결이 끊기거나 실패하면 그 스트림을 failed 로 표시한다 (모든 스트림이 실패하면 오디오 스레드가 onError → 구글 폴백).
      */
     private inner class StreamListener(
-        private val s: Session,
-        private val st: Stream
+        private val s0: Session,
+        val st: Stream
     ) : WebSocketListener() {
+        /* v337 ⚡ 선연결 재사용 — owner 가 있으면 그 세션(다음 턴)으로 메시지를 넘긴다 */
+        private val s: Session get() = st.owner ?: s0
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
             synchronized(s.lock) {

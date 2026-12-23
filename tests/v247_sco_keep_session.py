@@ -21,7 +21,7 @@ v247 고침
      · 360px 폰에서 잘리지 않게 칩 안 둘째 줄 <span class="v247micdev"> 작은 글씨 (CSS display:block) — DOM 이면 innerHTML, 구형/목 DOM 이면 textContent
      · 이벤트 이름 일치: emit("micInputDev") ↔ __jbOn('micInputDev', onInputDev) / android:micInputDev
   ③ index.html — S1 재시도 간격: 400ms → 700ms (연속 3회부터 1000ms) · console.log 로 남김 · 결과가 들어오면 횟수 초기화
-  ④ versionCode 248 / versionName 1.0.136 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ④ versionCode 248 / versionName 1.0.137 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v247_sco_keep_session.py [index.html 경로]
 """
@@ -140,20 +140,20 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 336', vc is not None and int(vc.group(1)) == 336, vc.group(1) if vc else '')
-check('gradle versionName 1.0.136', vn is not None and vn.group(1) == '1.0.136', vn.group(1) if vn else '')
-check('푸터 1.0.136', '<div class="footver">June bee Version 1.0.136</div>' in html)
-check('여행비서 버전 표기 1.0.136', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.136<', html) is not None)
-check('appVersion 7개 국어 = 1.0.136 · 1.0.136 정확히 9군데',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.136'[^}]*es:'June bee Version 1\.0\.136'\}", html) is not None
-      and html.count('1.0.136') == 9, str(html.count('1.0.136')))
+check('gradle versionCode 337', vc is not None and int(vc.group(1)) == 337, vc.group(1) if vc else '')
+check('gradle versionName 1.0.137', vn is not None and vn.group(1) == '1.0.137', vn.group(1) if vn else '')
+check('푸터 1.0.137', '<div class="footver">June bee Version 1.0.137</div>' in html)
+check('여행비서 버전 표기 1.0.137', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.137<', html) is not None)
+check('appVersion 7개 국어 = 1.0.137 · 1.0.137 정확히 9군데',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.137'[^}]*es:'June bee Version 1\.0\.137'\}", html) is not None
+      and html.count('1.0.137') == 9, str(html.count('1.0.137')))
 cards = re.findall(r'✨ June bee v247 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v247 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v247 공지가 각 언어 맨 위 (v246 카드보다 앞 · lang:\'<div class="ncard">…v247)',
       html.count('✨ June bee v247 ') == 7
       and html.find('✨ June bee v247 ') < html.find('✨ June bee v246 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v336 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v337 " % lg) in html for lg in LANGS))
 ko_card = cards[0] if cards else ''
 check('v247 공지 한국어 — SCO 세션 유지 · 턴 사이 · 입력 장치 표시 · OPPO Enco Air2i · S1 700ms · 둘째 줄',
       all(k in ko_card for k in ['SCO', '유지', '턴 사이', '입력', 'OPPO Enco Air2i', '알 수 없음', '700ms', '둘째 줄']),
