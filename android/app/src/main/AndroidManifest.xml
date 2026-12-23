@@ -152,6 +152,15 @@
             </intent-filter>
         </activity>
 
+        <!-- v333 🆓 0원 무료 번역기 — 본 앱 WebView·Deepgram 코어와 분리된 독립 화면(폰 내장 SpeechRecognizer + 무료 번역 + TTS) -->
+        <activity
+            android:name=".FreeTransActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode|density"
+            android:exported="false"
+            android:label="0원 무료 번역기"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
         <!-- 페이지의 <input type="file" capture> 촬영 사진을 카메라 앱과 주고받기 위한 통로 -->
         <provider
             android:name="androidx.core.content.FileProvider"

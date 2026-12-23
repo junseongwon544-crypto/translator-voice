@@ -5957,6 +5957,13 @@ class MainActivity : Activity() {
             }
             return true
         }
+
+        /* v333 🆓 0원 무료 번역기 — 본 앱 WebView·Deepgram 음성 코어와 분리된 독립 FreeTransActivity 를 연다 */
+        @JavascriptInterface
+        fun openFreeTrans(): Boolean {
+            ui.post { try { startActivity(Intent(this@MainActivity, FreeTransActivity::class.java)) } catch (t: Throwable) { Log.w(TAG, "openFreeTrans 실패: ${t.message}") } }
+            return true
+        }
     }
 
     // =====================================================================

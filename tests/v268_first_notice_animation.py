@@ -52,14 +52,14 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 332 · versionName 1.0.132', vc is not None and int(vc.group(1)) == 332 and vn is not None and vn.group(1) == '1.0.132')
+check('gradle versionCode 333 · versionName 1.0.133', vc is not None and int(vc.group(1)) == 333 and vn is not None and vn.group(1) == '1.0.133')
 cards = re.findall(r'✨ June bee v268 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v268 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 내려와/위/✕ 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['내려와', '위 ✕', '3시간']), str(len(cards)))
 check('v269 공지가 각 언어 맨 위 (그 아래 v268 카드)', html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v333 " % lg) in html for lg in LANGS))
 
 print('\n[② 구조 — 윗줄에 🔔 아이콘 + ✕ · 아래 #v265FirstBody 안에 박스와 API 버튼]')
 first = cut('id="v265First" role="dialog"', '<!-- ==== v152', html)

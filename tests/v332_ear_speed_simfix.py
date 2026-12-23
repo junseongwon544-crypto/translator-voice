@@ -3,7 +3,7 @@
 
   python3 tests/v332_ear_speed_simfix.py [index.html 경로]
 
- ① 버전 332 / 1.0.132 · 진단 칩 v332 prefix · v332 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
+ ① 버전 332 / 1.0.133 · 진단 칩 v332 prefix · v333 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
  ② 이어폰 양쪽 터치 보강 — MainActivity·EarphoneForegroundService REWIND(89)/FAST_FORWARD(90) · onRewind/onFastForward · ACTION_REWIND/FAST_FORWARD · 진단 칩 earKeyEv
  ③ 번역 대기 단축 — index ko 1300 / en 1400 (+300 제거) · DeepgramSpeech 1000ms / -46dB / 3.2f · MainActivity earTune 3.2/-46.0/1000 · v326 패널 DEF_MARK 332 마이그레이션
  ④ 큐와 동시에 마이크 오픈(0ms) — dialogStart 게이트 제거 · switchTurnNow 0ms · speakCue +250 제거 · PAUSE_GUIDE_LEAD_MS 0L · PAUSE_SILENCE_MS 10000 유지
@@ -102,23 +102,22 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 332 / 1.0.132 · v332 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 332 / 1.0.133 · v333 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 332 · versionName "1.0.132"',
-      re.search(r'versionCode\s*=\s*332\b', GRADLE_TXT) is not None and 'versionName = "1.0.132"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.132 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.132 · 1.0.131 잔존 0',
-      html.count('June bee Version 1.0.132') == 2
-      and "var V265_VERSION = '1.0.' + '132', V265_VERSION_CODE = 332;" in html
-      and "ver = '1.0.' + '132'" in html
+check('build.gradle.kts versionCode 333 · versionName "1.0.133"',
+      re.search(r'versionCode\s*=\s*333\b', GRADLE_TXT) is not None and 'versionName = "1.0.133"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.133 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.133 · 1.0.131 잔존 0',
+      html.count('June bee Version 1.0.133') == 2
+      and "var V265_VERSION = '1.0.' + '133', V265_VERSION_CODE = 333;" in html
+      and "ver = '1.0.' + '133'" in html
       and '1.0.131' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.132 · 1.0.131 잔존 0',
-      V160.count('June bee Version 1.0.132') == 7 and '1.0.131' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v332 route=',
-      'version: 332,' in V318 and "var dgTxt = 'v332 route=' + route" in V318 and 'v331 route=' not in V318)
-check('v332 공지 카드 7개 국어 noticeBody 맨 위 · v331 아래 · 비한국어 6개 한글 0건',
+check('v160-i18n appVersion 7개 국어 1.0.133 · 1.0.131 잔존 0',
+      V160.count('June bee Version 1.0.133') == 7 and '1.0.131' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v333 route=',
+      'version: 333,' in V318 and "var dgTxt = 'v333 route=' + route" in V318 and 'v331 route=' not in V318)
+check('v332 공지 카드 7개 국어 noticeBody · v333 아래 · v331 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v332 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v332 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v332 업데이트') < NOTICES.find('✨ June bee v331 업데이트'))
+      and NOTICES.find('✨ June bee v333 업데이트') < NOTICES.find('✨ June bee v332 업데이트') < NOTICES.find('✨ June bee v331 업데이트'))
 cards = re.findall(r'✨ June bee v332 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v332 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(양쪽 터치·1.3초·-46dB·3.2배·에코·필터·Wolt)',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
@@ -152,7 +151,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · 변경 모듈 전부 문법 통과', not bad_e, str(bad_e))
 check('v332-fix.js 부트 로드 — v331-ui.js 아래 · </body> 앞 · v331 기능 100% 유지',
-      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n</body>' in open(path, encoding='utf-8').read()
+      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n</body>' in open(path, encoding='utf-8').read()
       and 'window.v331Ui' in V331
       and 'grid-template-areas:"mark word" "mark tag"' in V331)
 
@@ -180,8 +179,8 @@ check('diagBuildText — earKey=n:code 옆에 earKeyEv=n:code 함께 표시 (미
 # ======================================================================
 print('\n[③ 번역 대기 단축 — ko 1300 / en 1400 · Deepgram 1000ms/-46dB/3.2f · DEF_MARK 332]')
 # ======================================================================
-check('index.html 대기 상수 — V234_DIALOG_SILENCE_MIN_MS 1300 · V326_EN_SILENCE_MIN_MS 1400 (1500/1700 잔존 0)',
-      'var V234_DIALOG_SILENCE_MIN_MS = 1300;' in html and 'var V326_EN_SILENCE_MIN_MS = 1400;' in html
+check('index.html 대기 상수 — v333: V234_DIALOG_SILENCE_MIN_MS 2500 · V326_EN_SILENCE_MIN_MS 2500 (1500/1700 잔존 0)',
+      'var V234_DIALOG_SILENCE_MIN_MS = 2500;' in html and 'var V326_EN_SILENCE_MIN_MS = 2500;' in html
       and 'var V234_DIALOG_SILENCE_MIN_MS = 1500;' not in html and 'var V326_EN_SILENCE_MIN_MS = 1700;' not in html)
 ADS = func_src(html, 'armDialogSilence')
 check('armDialogSilence — +300 여유 제거: dialogSilenceLeftMs((delayMs == null) ? dialogSilenceMs() : delayMs) · 명시 delayMs 그대로',
@@ -213,7 +212,7 @@ DSL = func_src(html, 'dialogSilenceLeftMs')
 q = quickjs.Context()
 q.eval(r'''
 var listenLang = 'ko', GATHER_MS = 700, GATHER_MS_2 = 700;
-var V234_DIALOG_SILENCE_MIN_MS = 1300, V326_EN_SILENCE_MIN_MS = 1400, v221EarOn = false;
+var V234_DIALOG_SILENCE_MIN_MS = 2500, V326_EN_SILENCE_MIN_MS = 2500, v221EarOn = false;
 var __wait = 700, __last = null, gatherTimer = null, dialogPendingText = '', dialogLastSpeechAt = -1, gatherTxt = 'x', interimBuf = '';
 function getDialogPair(){ return ['ko', 'en']; }
 function dialogWaitMs(){ return __wait; }
@@ -233,8 +232,8 @@ function dialogSentenceEnd(){}
 })();
 ''')
 r = json.loads(q.eval('globalThis.__o'))
-check('quickjs: armDialogSilence — ko 1300ms · en 1400ms · ja 1400ms · 명시 delayMs 1200 그대로 · 이어폰 v(700) 그대로',
-      r == {'ko': 1300, 'en': 1400, 'ja': 1400, 'explicit': 1200, 'ear': 700}, str(r))
+check('quickjs: armDialogSilence — v333 ko 2500ms · en 2500ms · ja 2500ms · 명시 delayMs 1200 그대로 · 이어폰 v(700) 그대로',
+      r == {'ko': 2500, 'en': 2500, 'ja': 2500, 'explicit': 1200, 'ear': 700}, str(r))
 
 # --- quickjs: v326 패널 마이그레이션 (def 330 → 332) ---
 PANEL_STUB = r'''
