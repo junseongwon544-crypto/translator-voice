@@ -344,6 +344,7 @@ class MainActivity : Activity() {
     @Volatile private var voiceClipPlayer: MediaPlayer? = null    // v326: 지금 재생 중인 클립 플레이어
     @Volatile private var voiceClipGen = 0
     @Volatile private var voiceClipOnEnd: (() -> Unit)? = null
+    @Volatile private var voiceClipPauseGuide = false   // v336: 지금 재생 중인 클립이 pauseBegin 대기 안내인지
     private val clipCache = HashMap<Int, WavPcm?>()
     private val clipCacheLock = Any()
     @Volatile private var clipsPreloaded = false
@@ -5099,7 +5100,19 @@ class MainActivity : Activity() {
                     /* v250 🎧 껐을 때 — 2분 폴백 타이머·cold start 표시도 함께 지워 다시 켰을 때 막히지 않게 */
                     scoBlockedUntil = 0L
                     btColdStart = false
-                    ui.post { try { releaseBluetoothMic(force = true) } catch (t: Throwable) { } }
+                    try { deepgramSpeech?.setEarphoneBtMic(false) } catch (t: Throwable) { }   /* v336: SCO 라우팅 성공 플래그 함께 끔 */
+                    ui.post {
+                        try { releaseBluetoothMic(force = true) } catch (t: Throwable) { }
+                        /* v336 👖 주머니 → 📱 일반 전환 — 듣던 중이면 SCO 스트림을 닫아 JS 가 폰 마이크로 바로 다시 듣는다 */
+                        try {
+                            if (srActive && earphoneMode && !autoStereoNoSco) {
+                                val dgOn = try { deepgramSpeech?.isRunning == true } catch (t: Throwable) { false }
+                                val whOn = try { speech?.isRunning == true } catch (t: Throwable) { false }
+                                if (dgOn) deepgramSpeech?.cancel()
+                                if (whOn) speech?.cancel()
+                            }
+                        } catch (t: Throwable) { }
+                    }
                 }
                 Log.i(TAG, "setEarphoneBtMicTest on=$on (was=$was)")
                 true
@@ -5543,6 +5556,7 @@ class MainActivity : Activity() {
             pauseSeq++
             ui.post {
                 try { stopPauseMusicNow() } catch (t: Throwable) { }
+                try { stopPauseGuideClipNow() } catch (t: Throwable) { }   /* v336 대기 안내 멘트만 정지 — 새 Speak 큐(차례)는 유지 */
             }
             return true
         }
@@ -7157,10 +7171,20 @@ class MainActivity : Activity() {
     private fun stopVoiceClipNow() {
         synchronized(voiceClipLock) { stopVoiceClipLocked() }
     }
+    /** v336: pauseBegin 대기 안내 클립(7개 국어 ear/no)인지 — 재개 때 안내 멘트만 멈추고 Speak 큐(「차례」/「Turn」)는 건드리지 않는다 */
+    private fun isPauseGuideRes(id: Int): Boolean = when (id) {
+        R.raw.jb_pg_ear_ko, R.raw.jb_pg_ear_en, R.raw.jb_pg_ear_ja, R.raw.jb_pg_ear_zh, R.raw.jb_pg_ear_th, R.raw.jb_pg_ear_vi, R.raw.jb_pg_ear_es,
+        R.raw.jb_pg_no_ko, R.raw.jb_pg_no_en, R.raw.jb_pg_no_ja, R.raw.jb_pg_no_zh, R.raw.jb_pg_no_th, R.raw.jb_pg_no_vi, R.raw.jb_pg_no_es -> true
+        else -> false
+    }
+    private fun stopPauseGuideClipNow() {
+        synchronized(voiceClipLock) { if (voiceClipPauseGuide) stopVoiceClipLocked() }
+    }
     /** v326: 재생 중인 안내·Speak 큐 클립을 즉시 멈춘다 — 캐시한 MediaPlayer 는 버리지 않고 pause + 처음 위치로 (다음 재생에 재사용) */
     private fun stopVoiceClipLocked() {
         voiceClipGen++
         voiceClipOnEnd = null
+        voiceClipPauseGuide = false
         val mp = voiceClipPlayer
         voiceClipPlayer = null
         if (mp != null) {
@@ -7173,6 +7197,7 @@ class MainActivity : Activity() {
         synchronized(voiceClipLock) {
             voiceClipGen++
             voiceClipOnEnd = null
+            voiceClipPauseGuide = false
             voiceClipPlayer = null
             for ((_, mp) in clipPlayers) { try { mp.setOnCompletionListener(null); mp.release() } catch (t: Throwable) { } }
             clipPlayers.clear()
@@ -7216,6 +7241,7 @@ class MainActivity : Activity() {
             voiceClipGen++
             voiceClipPlayer = mp
             voiceClipOnEnd = onEnd
+            voiceClipPauseGuide = isPauseGuideRes(resId)   // v336: 대기 안내만 pauseEnd 가 따로 멈출 수 있게
             voiceClipGen
         }
         val durMp = try { mp.duration.toLong() } catch (t: Throwable) { -1L }
@@ -7234,7 +7260,7 @@ class MainActivity : Activity() {
         } catch (t: Throwable) {
             Log.w(TAG, "v326 클립 재생 실패 res=$resId: ${t.message}")
             synchronized(voiceClipLock) {
-                if (voiceClipPlayer === mp && voiceClipGen == gen) { voiceClipPlayer = null; voiceClipOnEnd = null }
+                if (voiceClipPlayer === mp && voiceClipGen == gen) { voiceClipPlayer = null; voiceClipOnEnd = null; voiceClipPauseGuide = false }
             }
             return 0L
         }
@@ -7580,6 +7606,12 @@ class MainActivity : Activity() {
         var echoDropped = false     // 읽어 준 목소리가 되돌아와 버렸는지
         var pendingLowWords: List<String> = emptyList()   // v251 ⚠️ onConfidence 가 넘긴 낮은 확신도 단어 — onResult 에서 srConf 로 보낸다
         ds.start(key, langTag, object : DeepgramSpeech.Callback {
+            // v336 🎙 Deepgram 서버 VAD(SpeechStarted) — 말 시작 즉시 JS 마지막 활동 갱신(말 도중 대기 모드 방지)
+            override fun onSpeechStart() {
+                if (gen != srGeneration) return
+                emit("speechStart")
+            }
+
             // v204: 실시간 스트리밍 중간 결과(!is_final) → 구글 인식기의 onPartialResults 와 같은 화면 계약(srPartial)
             override fun onPartial(text: String) {
                 if (gen != srGeneration) return

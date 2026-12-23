@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v321 검사 — June bee v321 (1.0.135 / versionCode 335) 버튼 단순화 UX + 대기 안내 분기
+"""v321 검사 — June bee v321 (1.0.136 / versionCode 336) 버튼 단순화 UX + 대기 안내 분기
 
-  ① 버전 321 / 1.0.135 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 321 / 1.0.136 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② 별도 🎧 이어폰 (L/R 스테레오) 버튼(#v318StereoBtn) 제거 — 자동 대화 모드 1개만
        · v318dlgrow / v318active 2줄 강제 래핑 CSS·클래스 제거 → .dlgrow 한 줄 정렬
        · 이어폰 연결 시 자동 L/R 스테레오(badges · 차례 쪽 띵 · speakStereo) 유지
@@ -84,21 +84,21 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 321 / 1.0.135 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 321 / 1.0.136 · v321 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 335 · versionName "1.0.135"',
-      re.search(r'versionCode\s*=\s*335\b', GRADLE_TXT) is not None and 'versionName = "1.0.135"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.135 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.135 · 1.0.120 잔존 0',
-      html.count('June bee Version 1.0.135') == 2
-      and "var V265_VERSION = '1.0.' + '135', V265_VERSION_CODE = 335;" in html
-      and "ver = '1.0.' + '135'" in html
+check('build.gradle.kts versionCode 336 · versionName "1.0.136"',
+      re.search(r'versionCode\s*=\s*336\b', GRADLE_TXT) is not None and 'versionName = "1.0.136"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.136 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 321 · 폴백 1.0.136 · 1.0.120 잔존 0',
+      html.count('June bee Version 1.0.136') == 2
+      and "var V265_VERSION = '1.0.' + '136', V265_VERSION_CODE = 336;" in html
+      and "ver = '1.0.' + '136'" in html
       and '1.0.120' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.135 · 1.0.120 잔존 0',
-      V160.count('June bee Version 1.0.135') == 7 and '1.0.120' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 335,' in V318 and 'version: 320,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.136 · 1.0.120 잔존 0',
+      V160.count('June bee Version 1.0.136') == 7 and '1.0.120' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 321', 'version: 336,' in V318 and 'version: 320,' not in V318)
 check('v321 공지 카드 7개 국어 noticeBody 맨 위 · v320 아래',
       NOTICES.count('✨ June bee v321 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v335 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v336 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트'))
 cards = re.findall(r'✨ June bee v321 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v321 공지 — 비한국어 6개 국어 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
@@ -381,7 +381,7 @@ r = json.loads(ctx.eval("""(() => {
   });
 })()"""))
 check('quickjs: 부팅 SPEAKER — version 321 · #v318StereoBtn DOM 에 없음 · #v316PauseBtn 만 주입',
-      r['version'] == 335 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
+      r['version'] == 336 and r['stereoBtn'] is False and r['createdStereo'] == 0 and r['pauseInjected'] is True, str({k: r[k] for k in ['version', 'stereoBtn', 'createdStereo', 'pauseInjected']}))
 check('quickjs: 이어폰 미연결 — 주머니 토글 숨김(v321hide·display:none) + 행 v321noPocket (핸즈프리 버튼 둥근 테두리)',
       r['rowHasNoPocket'] is True and r['rowHasPocket'] is False and r['btnHasHide'] is True and r['btnDisp'] == 'none', str({k: r[k] for k in ['rowHasNoPocket', 'btnHasHide', 'btnDisp']}))
 check('quickjs: 이어폰 미연결 자동모드 — L/R 배지 없음 · 패닝·띵 0회 · setAutoMediaSession/preload',

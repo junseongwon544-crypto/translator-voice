@@ -290,6 +290,7 @@ class FreeTransActivity : Activity(), RecognitionListener {
     }
 
     private fun pickLanguage(which: Int) {
+        if (isFinishing || isDestroyed) return   /* v336 크래시 가드 */
         val labels = LANGS.map { it.flag + " " + it.label }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(if (which == 0) "내 언어 선택" else "상대 언어 선택")

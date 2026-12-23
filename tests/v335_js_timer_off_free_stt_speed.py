@@ -3,12 +3,12 @@
 
   python3 tests/v335_js_timer_off_free_stt_speed.py [index.html 경로]
 
- ① 버전 335 / 1.0.135 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
+ ① 버전 335 / 1.0.136 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
  ② 자동모드 JS 타이머 OFF — Deepgram 연결 중 armDialogSilence 타이머 없음
     · 오프라인/비상/웹 8000ms 안전망 · 네이티브 setSilenceMs(8000) → 1000/1400 보호
     · MainActivity srEngine(deepgram|whisper|google) 알림
  ③ FreeTransActivity(0원 무료 내장 STT) — EXTRA_PARTIAL_RESULTS true · 말 끝 대기 800L/600L
- ④ 진단 바 v335 route= · 에코 가드 창 그대로
+ ④ 진단 바 v336 route= · 에코 가드 창 그대로
 """
 import hashlib
 import json
@@ -92,22 +92,22 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 335 / 1.0.135 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
+print('\n[① 버전 335 / 1.0.136 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 335 · versionName "1.0.135"',
-      re.search(r'versionCode\s*=\s*335\b', GRADLE_TXT) is not None and 'versionName = "1.0.135"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.135 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.135 · 1.0.134 잔존 0',
-      html.count('June bee Version 1.0.135') == 2
-      and "var V265_VERSION = '1.0.' + '135', V265_VERSION_CODE = 335;" in html
-      and "ver = '1.0.' + '135'" in html
+check('build.gradle.kts versionCode 336 · versionName "1.0.136"',
+      re.search(r'versionCode\s*=\s*336\b', GRADLE_TXT) is not None and 'versionName = "1.0.136"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.136 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.136 · 1.0.134 잔존 0',
+      html.count('June bee Version 1.0.136') == 2
+      and "var V265_VERSION = '1.0.' + '136', V265_VERSION_CODE = 336;" in html
+      and "ver = '1.0.' + '136'" in html
       and '1.0.134' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.135 · 1.0.134 잔존 0',
-      V160.count('June bee Version 1.0.135') == 7 and '1.0.134' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v335 route= (v334 route= 잔존 0)',
-      'version: 335,' in V318 and "var dgTxt = 'v335 route=' + route" in V318 and 'v334 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.136 · 1.0.134 잔존 0',
+      V160.count('June bee Version 1.0.136') == 7 and '1.0.134' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v336 route= (v334 route= 잔존 0)',
+      'version: 336,' in V318 and "var dgTxt = 'v336 route=' + route" in V318 and 'v334 route=' not in V318)
 check('v335 공지 카드 7개 국어 noticeBody 맨 위 · v334 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v335 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v335 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v336 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v334 업데이트'))
 cards = re.findall(r'✨ June bee v335 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v335 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(자동모드·JS 타이머·Deepgram·8초·0원 무료 번역기·0.8)',
@@ -142,7 +142,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v335-silence.js 부트 로드 — v334-tap-and-autofix.js 아래 · </body> 앞',
-      '<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n</body>' in html
+      '<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n</body>' in html
       and 'window.v335Ms = function(){ return SAFETY_MS; };' in V335
       and 'window.v335Off = function(){ return isDeepgram(); };' in V335
       and 'window.jb335 = {' in V335 and 'version: 335,' in V335)
@@ -154,11 +154,11 @@ check('v335 모듈 — SAFETY_MS 8000 · DG_PHONE_MS 1000 · DG_EAR_MS 1400 · s
 print('\n[② 자동모드 JS 타이머 OFF(Deepgram) · 8000ms 비상 안전망 · setSilenceMs(8000) → 1000/1400]')
 # ======================================================================
 DSM = func_src(html, 'dialogSilenceMs')
-check('index.html dialogSilenceMs — 핸즈프리(v221EarOn) 다음 · 이어폰 3600 앞에 window.v335Ms 훅 (옛 2500/3600 유지)',
-      "try{ if(dialogOn&&window.v335Ms)return window.v335Ms(); }catch(e335){}" in DSM
+check('index.html dialogSilenceMs — v336: window.v335Ms 훅이 핸즈프리(v221EarOn)보다 먼저 · 이어폰 3600 앞 (옛 2500/3600 유지)',
+      "if((dialogOn||(typeof v221EarOn !== 'undefined' && v221EarOn))&&window.v335Ms)return window.v335Ms();" in DSM
       and "if(typeof v221EarOn !== 'undefined' && v221EarOn) return v;" in DSM
       and "if(dialogOn&&window.v318.earbudConnected())return 3600;" in DSM
-      and DSM.find('v221EarOn') < DSM.find('window.v335Ms') < DSM.find('earbudConnected')
+      and DSM.find('window.v335Ms)return') < DSM.find('if(typeof v221EarOn') < DSM.find('earbudConnected')
       and 'var V234_DIALOG_SILENCE_MIN_MS = 2500;' in html and 'var V326_EN_SILENCE_MIN_MS = 2500;' in html)
 ADS = func_src(html, 'armDialogSilence')
 check('index.html armDialogSilence — window.v335Off() 가 true 면 gatherTimer=null 후 바로 return (타이머 없음)',
@@ -205,9 +205,9 @@ window.v335Off = function(){ return globalThis.__off; };
 })();
 ''')
 r = json.loads(q.eval('globalThis.__o'))
-check('quickjs: dialogSilenceMs — 자동모드 8000(ko/en/ja) · 명시 delayMs 1200 그대로 · 경과 300ms 반영 7700 · 핸즈프리 700',
+check('quickjs: dialogSilenceMs — 자동모드 8000(ko/en/ja) · 명시 delayMs 1200 그대로 · 경과 300ms 반영 7700 · v336 핸즈프리도 8000',
       r['ko'] == 8000 and r['en'] == 8000 and r['ja'] == 8000 and r['explicit'] == 1200
-      and r['left'] == 7700 and r['handfree'] == 700, str(r))
+      and r['left'] == 7700 and r['handfree'] == 8000, str(r))
 check('quickjs: armDialogSilence — Deepgram(v335Off=true) 이면 setTimeout 0회 · gatherTimer null · 오프라인(v335Off=false) 8000ms 안전망',
       r['offN'] == 0 and r['offLast'] == 'none' and r['offGt'] is None
       and r['netN'] == 1 and r['netMs'] == 8000, str(r))
@@ -284,8 +284,8 @@ check('FreeTransActivity — 본 앱 음성 코어(DeepgramSpeech·EarphoneForeg
 print('\n[④ 진단 바 v335 · 에코 가드 창 유지]')
 # ======================================================================
 DBT = func_src(V318, 'diagBuildText')
-check("diagBuildText — 'v335 route=' + route · version 335 · v334 prefix 잔존 0",
-      "'v335 route=' + route" in DBT and 'version: 335,' in V318 and "var dgTxt = 'v334 route='" not in V318)
+check("diagBuildText — 'v336 route=' + route · version 335 · v334 prefix 잔존 0",
+      "'v336 route=' + route" in DBT and 'version: 336,' in V318 and "var dgTxt = 'v334 route='" not in V318)
 check('v334 에코 가드 — ECHO_TAIL_MS 3500 · jb334Echo 유지 (3.6초 타이머 확정으로 창을 넘겼던 문제는 v335 타이머 OFF 로 확정이 1.0~1.4초 안에 온다)',
       'var ECHO_TAIL_MS = 3500;' in V334 and 'window.jb334Echo = echoDrop;' in V334
       and 'window.jb334Echo(q))){' in html)

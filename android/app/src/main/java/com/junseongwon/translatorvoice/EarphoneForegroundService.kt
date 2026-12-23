@@ -73,17 +73,24 @@ class EarphoneForegroundService : Service() {
     private var mediaSession: MediaSession? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            // 알림에서 끄기 — 서비스만 내린다 (사이렌·SOS 추적은 PIN 전용 그대로)
-            stopSelf()
-            return START_NOT_STICKY
+        /* v336 🛡️ startForeground·알림 생성 예외(백그라운드 시작 제한·권한 등)로 앱이 닫히지 않게 전체를 감싼다 */
+        try {
+            if (intent?.action == ACTION_STOP) {
+                // 알림에서 끄기 — 서비스만 내린다 (사이렌·SOS 추적은 PIN 전용 그대로)
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            running = true
+            createChannel()
+            startForegroundCompat()
+            acquireWakeLock()
+            startMediaSession()
+            Log.i(TAG, "이어폰 모드 포그라운드 서비스 시작")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v336 onStartCommand 실패: ${t.message}")
+            running = false
+            try { stopSelf() } catch (t2: Throwable) { }
         }
-        running = true
-        createChannel()
-        startForegroundCompat()
-        acquireWakeLock()
-        startMediaSession()
-        Log.i(TAG, "이어폰 모드 포그라운드 서비스 시작")
         return START_NOT_STICKY
     }
 
@@ -139,7 +146,11 @@ class EarphoneForegroundService : Service() {
     }
 
     private fun startForegroundCompat() {
-        val n = buildNotification()
+        val n = try { buildNotification() } catch (t: Throwable) {
+            Log.w(TAG, "v336 알림 생성 실패: ${t.message}")
+            stopSelf()
+            return
+        }
         if (Build.VERSION.SDK_INT >= 29) {
             try {
                 // v230: 포그라운드 마이크 서비스 — FOREGROUND_SERVICE_TYPE_MICROPHONE 으로 동작 (매니페스트 foregroundServiceType="microphone")

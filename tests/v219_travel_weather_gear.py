@@ -10,7 +10,7 @@
   · 추천 카드 아래 🛍️ 쿠팡 · 💚 네이버 쇼핑 · 🖤 무신사 버튼(data-v215-act="url" → v215OpenUrl → AND.openExternalUrl)
   · 🎒 짐 체크리스트 카드: 📶 eSIM·유심(유심사·Airalo·말톡) · 🛡️ 여행자 보험(마이뱅크·카카오페이손해보험·어시스트카드) · 🧳 짐 보관(Bounce)
   · 🎒 짐 체크리스트 카드 아래: eSIM·보험·짐 보관 / 🛫 공항 혼잡도 창 아래: 🎫 공항 픽업·투어(클룩·마이리얼트립) — v229에서 🛋️ 공항 라운지는 ✈️ 공항 부채꼴로 이동
-  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 248 / versionName 1.0.135 · v219 공지 7개 국어 · 7개 국어 한글 0건
+  · V219_AFFILIATE 구조로 제휴 링크 관리 · versionCode 248 / versionName 1.0.136 · v219 공지 7개 국어 · 7개 국어 한글 0건
 
   python3 tests/v219_travel_weather_gear.py
 """
@@ -97,13 +97,13 @@ print('v219 검사 —', path)
 print('\n[① 버전 · 파일 · 문법 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 335', vc is not None and int(vc.group(1)) == 335, vc.group(1) if vc else '')
-check('gradle versionName 1.0.135', vn is not None and vn.group(1) == '1.0.135', vn.group(1) if vn else '')
-check('푸터 1.0.135', '<div class="footver">June bee Version 1.0.135</div>' in html)
-check('여행비서 버전 표기 1.0.135', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.135<', html) is not None)
-check('appVersion 7개 국어 = 1.0.135',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.135'[^}]*es:'June bee Version 1\.0\.135'\}", html) is not None)
-check('1.0.135 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.135') == 9, str(html.count('1.0.135')))
+check('gradle versionCode 336', vc is not None and int(vc.group(1)) == 336, vc.group(1) if vc else '')
+check('gradle versionName 1.0.136', vn is not None and vn.group(1) == '1.0.136', vn.group(1) if vn else '')
+check('푸터 1.0.136', '<div class="footver">June bee Version 1.0.136</div>' in html)
+check('여행비서 버전 표기 1.0.136', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.136<', html) is not None)
+check('appVersion 7개 국어 = 1.0.136',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.136'[^}]*es:'June bee Version 1\.0\.136'\}", html) is not None)
+check('1.0.136 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.136') == 9, str(html.count('1.0.136')))
 check('v219 공지 카드 7개 국어', html.count('✨ June bee v219 ') == 7, str(html.count('✨ June bee v219 ')))
 cards = re.findall(r'✨ June bee v219 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v219 공지 카드 7장 추출', len(cards) == 7, str(len(cards)))

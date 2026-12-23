@@ -107,6 +107,8 @@ class DeepgramSpeech(private val context: Context) {
         fun onPitch(dir: String) {}
         /** v318 🎧 10초 무음 자동 대기 — 세션 안에서 마지막 발화·인식 결과 이후 10초 조용하면 불린다 (기본 구현은 아무 일도 안 함) */
         fun onSilencePause() {}
+        /** v336 🎙 Deepgram 서버 VAD(SpeechStarted) — 말이 시작된 순간 화면에 알린다 (기본 구현은 아무 일도 안 함) */
+        fun onSpeechStart() {}
     }
 
     companion object {
@@ -1499,7 +1501,7 @@ class DeepgramSpeech(private val context: Context) {
             }
             when (obj.optString("type")) {
                 "Results" -> handleResults(s, st, obj)
-                "SpeechStarted" -> {}                      // vad_events — 서버가 말 시작을 알려 준다
+                "SpeechStarted" -> { try { s.callback.onSpeechStart() } catch (t: Throwable) { } }   // v336 vad_events — 서버가 말 시작을 알려 준다
                 "UtteranceEnd" -> {}                       // vad_events — 최종 결과는 speech_final/CloseStream 으로 온다
                 "Error" -> {
                     val msg = obj.optString("message", obj.optString("err_msg", "error"))

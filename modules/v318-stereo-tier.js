@@ -103,6 +103,10 @@
   var FREE_AUTO_MAX = 10;
   var FREE_EAR_MAX = 20;
   var PAUSE_SILENCE_MS = 10000;
+  /* v336 🎙 음성 레벨(micLevelDb)·speechStart 로 마지막 활동을 즉시 갱신 — 말 도중 대기 모드 방지 */
+  var VOICE_HOLD_MS = 1500;
+  var VOICE_DB_EAR = -50, VOICE_DB_AUTO = -42;
+  var lastVoiceAt = 0;
   var earGateUntil = 0;
 
   var paused = false;
@@ -378,10 +382,13 @@
     if(A && typeof A.pauseEnd === 'function'){ try{ A.pauseEnd(); }catch(e){} }
     stopCueGate();
   }
-  function stopAudioAll(){
-    pauseAudioStop();
+  function stopVoiceClipOnly(){
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
     if(A && typeof A.stopVoiceClip === 'function'){ try{ A.stopVoiceClip(); }catch(e2){} }
+  }
+  function stopAudioAll(){
+    pauseAudioStop();
+    stopVoiceClipOnly();
   }
   function preloadAudio(){
     if(preloadDone) return;
@@ -407,6 +414,19 @@
   /* ---------- 10초 무음 자동 대기 ---------- */
   function activeMode(){ var s = st(); return !!(s.dialogOn || s.earOn); }
   function jb318Paused(){ return !!paused; }
+  function touchActivity(){ lastActivityAt = nowMs(); return true; }
+  /* v336 🎙 실제 말소리 레벨 — 임계치 이상이면 말하는 중으로 보고 마지막 활동·음성 시각을 갱신 */
+  function noteVoiceLevel(db){
+    var v = Number(db);
+    if(!isFinite(v)) return false;
+    var s = st();
+    var th = s.earOn ? VOICE_DB_EAR : VOICE_DB_AUTO;
+    if(v < th) return false;
+    lastVoiceAt = nowMs();
+    lastActivityAt = lastVoiceAt;
+    return true;
+  }
+  function recentVoice(){ return (lastVoiceAt > 0 && (nowMs() - lastVoiceAt) < VOICE_HOLD_MS); }
 
   function stopListeningNow(s){
     try{
@@ -453,13 +473,15 @@
     if(!paused) return false;
     var s = st();
     paused = false;
-    if(!(s.dialogOn || s.earOn)){ paintButtons(s); return false; }
+    if(!(s.dialogOn || s.earOn)){ stopAudioAll(); paintButtons(s); return false; }   /* v336: 모드가 꺼졌어도 멜로디·안내 즉시 정지 */
     lastActivityAt = nowMs();
     pauseAudioStop();   /* v325 🎵 재개하면 멜로디·안내 즉시 멈춤 */
+    stopVoiceClipOnly();   /* v336 🎤 대기 안내 멘트 즉시 정지 — 새 Speak 큐는 아래 speakCue */
     if(s.dialogOn) speakCue(s.listenLang);   /* v325 🎤 재개 — 차례 유지 + Speak 큐 (양쪽 귀 공통) */
     try{
       var h = hooks();
       if(h){
+        if(s.earOn && typeof h.earBusyOff === 'function'){ try{ h.earBusyOff(); }catch(eBO){} }   /* v336 핸즈프리 — TTS 정지로 남은 busy 해제 */
         if(s.dialogOn && typeof h.dialogStart === 'function') h.dialogStart(false);   /* 차례(listenLang) 유지 — flipListen 금지 */
         else if(s.earOn && typeof h.v221EarKick === 'function') h.v221EarKick(0);
       }
@@ -759,6 +781,7 @@
   function startFromAppReturn(){
     if(!appReturn) return false;
     appReturn = false;
+    stopAudioAll();   /* v336 대기 멜로디·안내 즉시 정지 */
     var b = el('dialogBtn');
     if(b && b.click) { try{ b.click(); }catch(e0){} }
     try{ paintButtons(st()); }catch(e1){}
@@ -896,7 +919,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v335 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v336 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1070,6 +1093,8 @@
       var active = !!(s.dialogOn || s.earOn);
       if(active){
         if(s.speaking) lastActivityAt = nowMs();
+        /* v336 🎙 말소리가 최근 1.5초 안에 들렸으면 대기 보류 — 말 도중 대기 모드 방지 */
+        if(recentVoice()) lastActivityAt = nowMs();
         if(!paused && (nowMs() - lastActivityAt) >= PAUSE_SILENCE_MS) enterPause(false, 'silence');
         /* 무료 등급 — 자동 모드 10회 왕복 맛보기 완료 */
         if(!paused && jbGetTier() === 'free' && s.dialogOn && freeTurns() >= FREE_AUTO_MAX && !freeEndShown){
@@ -1116,8 +1141,11 @@
             }
           }catch(eET){}
         });
+        window.__jbOn('micLevelDb', function(d){ if(d && typeof d === 'object') noteVoiceLevel(d.db); });   /* v336 */
+        window.__jbOn('speechStart', function(){ lastVoiceAt = nowMs(); lastActivityAt = lastVoiceAt; });   /* v336 */
         window.__jbOn('silencePause', function(){
           diagSt.pauseAt = nowMs();
+          if(recentVoice()){ lastActivityAt = nowMs(); return; }   /* v336 말하는 중이면 대기 보류 */
           if(activeMode() && !paused) enterPause(false, 'native');
         });
         window.__jbOn('cueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.cue = d; }catch(eCD){} } });
@@ -1144,7 +1172,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 335,
+    version: 336,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1175,9 +1203,17 @@
     SPEAK: V325_SPEAK,
     setNow: function(v){ testNow = Number(v) || 0; },
     tick: tick,
-    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; diagSt.cut = { w:'', lang:'', ms:-1, n:0 }; window.__jb326FinalWhy = ''; try{ paintPauseBanner(); }catch(ePR){} },
+    resetState: function(){ paused = false; stereoOn = false; prevDialogOn = false; prevEarOn = false; lastPaintedSig = ''; freeEndShown = false; lastMediaSessionOn = false; lastAutoStereo = false; lastActivityAt = 0; lastVoiceAt = 0; cueUntil = 0; preloadDone = false; diagSt.sp = { lang:'', dur:0, lat:-1 }; diagSt.pg = { lang:'', ear:0, leadMs:-1, dur:0 }; diagSt.cut = { w:'', lang:'', ms:-1, n:0 }; window.__jb326FinalWhy = ''; try{ paintPauseBanner(); }catch(ePR){} },
     enterPause: enterPause,
     resume: resume,
+    touch: touchActivity,
+    noteVoice: noteVoiceLevel,
+    recentVoice: recentVoice,
+    voiceAt: function(){ return lastVoiceAt; },
+    VOICE_HOLD_MS: VOICE_HOLD_MS,
+    VOICE_DB_EAR: VOICE_DB_EAR,
+    VOICE_DB_AUTO: VOICE_DB_AUTO,
+    stopVoiceClipOnly: stopVoiceClipOnly,
     paintPause: paintPauseBanner,
     onStereoClick: onStereoClick,
     onPauseClick: onPauseClick,
