@@ -549,7 +549,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 340,
+        version: 341,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,

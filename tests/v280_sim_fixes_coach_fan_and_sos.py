@@ -116,22 +116,22 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 282 / 1.0.140 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 282 / 1.0.141 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 340 · versionName 1.0.140',
-      vc is not None and int(vc.group(1)) == 340 and vn is not None and vn.group(1) == '1.0.140',
+check('gradle versionCode 341 · versionName 1.0.141',
+      vc is not None and int(vc.group(1)) == 341 and vn is not None and vn.group(1) == '1.0.141',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.140 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.140') == 9 and html.count('1.0.80') == 0
-      and "ver = '1.0.' + '140'" in html and "var V265_VERSION = '1.0.' + '140', V265_VERSION_CODE = 340;" in html,
-      str(html.count('1.0.140')))
+check('1.0.141 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.141') == 9 and html.count('1.0.80') == 0
+      and "ver = '1.0.' + '141'" in html and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html,
+      str(html.count('1.0.141')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비서 모드·맛집 후기·[취소]/[확인]·설명서 방향 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['비서 모드', '무료', 'ON/OFF', '맛집 후기', 'GPS', '800px', '[취소]', '[확인]', '오른쪽→왼쪽']), str(len(cards)))
 check('v284 공지가 각 언어 맨 위 · 그 아래 v281·v280·v279 카드 그대로 7개 국어 · 순서 v282 < v281 < v280 < v279',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v340 " % lg) in html for lg in LANGS)
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 " % lg) in html for lg in LANGS)
       and html.count('🍽️ June bee v285 ') == 7 and html.count('✨ June bee v281 ') == 7 and html.count('✨ June bee v280 업데이트') == 7 and html.count('✨ June bee v279 업데이트') == 7
       and html.count('✨ June bee v278 업데이트') == 7
       and html.find('🍽️ June bee v285 ') < html.find('✨ June bee v281 ') < html.find('✨ June bee v280 업데이트') < html.find('✨ June bee v279 업데이트') < html.find('✨ June bee v278 업데이트'))

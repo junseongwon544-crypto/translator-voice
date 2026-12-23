@@ -5,7 +5,7 @@
 
   python3 tests/v336_fixes.py [index.html 경로]
 
- ① 버전 336 / 1.0.140 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드
+ ① 버전 336 / 1.0.141 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드
  ② #1 ⏹ 번역 정지 → 핸즈프리 마이크 즉시 재오픈 (earBusyOff · v221EarKick(0) · touch)
  ③ #2 resume()/pauseEnd/배너 경로 → 멜로디·대기 안내 즉시 정지 (새 Speak 큐 유지)
  ④ #3 대기 배너 1탭 재개 (pointerdown/touchstart + click · CTA · 이어폰 설정 무관)
@@ -104,22 +104,22 @@ def cut(a, b, src):
 
 
 # ======================================================================
-print('\n[① 버전 336 / 1.0.140 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드]')
+print('\n[① 버전 336 / 1.0.141 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 340 · versionName "1.0.140"',
-      re.search(r'versionCode\s*=\s*340\b', GRADLE_TXT) is not None and 'versionName = "1.0.140"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.140 푸터 2곳 · V265_VERSION_CODE 336 · 폴백 1.0.140 · 1.0.135 잔존 0',
-      html.count('June bee Version 1.0.140') == 2
-      and "var V265_VERSION = '1.0.' + '140', V265_VERSION_CODE = 340;" in html
-      and "ver = '1.0.' + '140'" in html
+check('build.gradle.kts versionCode 341 · versionName "1.0.141"',
+      re.search(r'versionCode\s*=\s*341\b', GRADLE_TXT) is not None and 'versionName = "1.0.141"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.141 푸터 2곳 · V265_VERSION_CODE 336 · 폴백 1.0.141 · 1.0.135 잔존 0',
+      html.count('June bee Version 1.0.141') == 2
+      and "var V265_VERSION = '1.0.' + '141', V265_VERSION_CODE = 341;" in html
+      and "ver = '1.0.' + '141'" in html
       and '1.0.135' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.140 · 1.0.135 잔존 0',
-      V160.count('June bee Version 1.0.140') == 7 and '1.0.135' not in V160)
-check('v318-stereo-tier.js version: 336 · 진단 접두어 v340 route= (v335 route= 잔존 0)',
-      'version: 340,' in V318 and "var dgTxt = 'v340 route=' + route" in V318 and 'v335 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.141 · 1.0.135 잔존 0',
+      V160.count('June bee Version 1.0.141') == 7 and '1.0.135' not in V160)
+check('v318-stereo-tier.js version: 336 · 진단 접두어 v341 route= (v335 route= 잔존 0)',
+      'version: 341,' in V318 and "var dgTxt = 'v341 route=' + route" in V318 and 'v335 route=' not in V318)
 check('v336 공지 카드 7개 국어 noticeBody 맨 위 · v335 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v336 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v340 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v341 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v336 업데이트') < NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v334 업데이트'))
 cards = re.findall(r'✨ June bee v336 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v336 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(핸즈프리·대기·v336 등)',
@@ -152,7 +152,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v336-fix.js 부트 로드 — v335-silence.js 아래 · </body> 앞',
-      '<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n</body>' in html
+      '<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
       and 'window.jb336 = {' in V336 and 'version: 336,' in V336)
 
 # ======================================================================
