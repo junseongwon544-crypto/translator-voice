@@ -27,6 +27,9 @@
   var LS_MOCK = 'jb_ch3_mock_v1';
   var LS_SESSION = 'jb_ch3_session';
 
+  /* v345 🎨 카톡급 선명화 CSS — 단색 고대비·그림자/이중 테두리 제거·다크 모드 (ch3Style 뒤에 덮어쓴다) */
+  var CRISP_CSS = "/* ===== v345 🎨 BeeChat 카톡급 선명화 — 단색 고대비 · 그림자/이중 테두리 제거 · 다크 모드 ===== */\n#ch3App{--v-bg:#F2F3F5;--v-surface:#FFFFFF;--v-surface2:#F6F7F9;--v-line:#E1E4EA;--v-line2:#CFD3DB;--v-text:#111318;--v-sub:#474E5C;--v-mute:#6E7686;--v-accent:#FFD43B;--v-accent-ink:#171200;--v-on-bg:#FFF0AE;--v-bubble:#FFFFFF;--v-bubble-line:#DFE2E8;--v-mine:#FFE45C;--v-mine-line:#DCC014;--v-mine-ink:#171200;--v-chip:#ECEFF3;--v-danger:#C81E1E;--v-ok:#157347;--v-overlay:rgba(10,12,16,.5);--v-sheet:#FFFFFF;\n  position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--v-bg);color:var(--v-text);\n  font-family:-apple-system,system-ui,BlinkMacSystemFont,\"Roboto\",\"Noto Sans KR\",\"Noto Sans CJK KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Segoe UI\",sans-serif;\n  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;font-size:14px;line-height:1.4;letter-spacing:-.15px;touch-action:manipulation}\nhtml[data-theme=\"dark\"] #ch3App{--v-bg:#0C0E12;--v-surface:#16191F;--v-surface2:#1C2028;--v-line:#292E39;--v-line2:#3B4354;--v-text:#F2F4F8;--v-sub:#BAC2CF;--v-mute:#8C95A6;--v-on-bg:#3B3413;--v-bubble:#212632;--v-bubble-line:#333A4A;--v-mine:#FFD43B;--v-mine-line:#C9A300;--v-mine-ink:#171200;--v-chip:#242933;--v-danger:#FF7066;--v-ok:#4ADE80;--v-overlay:rgba(0,0,0,.66);--v-sheet:#16191F}\n#ch3App[hidden]{display:none !important}\n#ch3App .ch3-ico{display:inline-block;vertical-align:middle;flex:none;width:20px;height:20px;pointer-events:none}\n#ch3App .ch3-icotxt{display:inline-flex;align-items:center;gap:7px;min-width:0}\n#ch3App .ch3-icotxt .ch3-ico{width:17px;height:17px}\n/* 헤더 */\n#ch3App .ch3-header{background:var(--v-surface);border-bottom:1px solid var(--v-line);box-shadow:none;height:54px;padding:0 10px;gap:6px}\n#ch3App .ch3-brandname{color:var(--v-text);font-weight:800;letter-spacing:-.3px;font-size:17px}\n#ch3App .ch3-brandsub{color:var(--v-sub);font-weight:600;letter-spacing:0}\n#ch3App .ch3-bee{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);width:30px;height:30px}\n#ch3App .ch3-bee .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-iconbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text);width:36px;height:36px;font-size:0;line-height:0;border-radius:12px}\n#ch3App .ch3-iconbtn .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-pinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;height:32px;display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;font-weight:800;font-size:10.5px}\n#ch3App .ch3-pinbtn .ch3-icotxt{gap:4px}\n#ch3App .ch3-pinbtn .ch3-ico{width:14px;height:14px}\n/* 본문 · 탭바 */\n#ch3App .ch3-main{background:var(--v-bg);padding:10px 12px 18px}\n#ch3App .ch3-main.ch3-roommain{padding:0}\n#ch3App .ch3-tabs{background:var(--v-surface);border-top:1px solid var(--v-line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:2px}\n#ch3App .ch3-tab{color:var(--v-sub);font-weight:600;font-size:11.5px;letter-spacing:-.25px;gap:3px;height:52px;border-radius:12px;background:transparent}\n#ch3App .ch3-tab i{display:flex;align-items:center;justify-content:center;height:24px;font-size:0;line-height:0}\n#ch3App .ch3-tab .ch3-ico{width:23px;height:23px}\n#ch3App .ch3-tab.on{color:var(--v-text);background:var(--v-on-bg);font-weight:800}\n#ch3App .ch3-tab.on .ch3-ico{stroke-width:2.1}\n#ch3App .ch3-badge{border:1.5px solid var(--v-surface);background:#D92D20;color:#fff;font-weight:800}\n#ch3App .ch3-badge.gray{background:#5B6472}\n/* 섹션 · 카드 · 목록 */\n#ch3App .ch3-section{color:var(--v-sub);font-weight:700;font-size:12px;letter-spacing:-.1px}\n#ch3App .ch3-section small{color:var(--v-mute);font-weight:600}\n#ch3App .ch3-mycard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-mycard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-chip{background:var(--v-chip);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-chip.off{background:var(--v-chip);color:var(--v-mute);border-color:var(--v-line)}\n#ch3App .ch3-edit{color:var(--v-sub);font-weight:700;display:inline-flex;align-items:center}\n#ch3App .ch3-edit .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-av{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-av img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}\n#ch3App .ch3-av.ch3-av-lg{box-shadow:none;border-width:2px;border-color:var(--v-line2)}\n#ch3App .ch3-av.ch3-av-group{background:var(--v-on-bg);border-color:var(--v-line);color:var(--v-text);font-size:0}\n#ch3App .ch3-av.ch3-av-group .ch3-ico{width:58%;height:58%}\n#ch3App .ch3-empty{color:var(--v-mute)}\n#ch3App .ch3-reccard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-reccard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-reclabel{background:var(--v-chip);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-row{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-rowmid small{color:var(--v-sub)}\n#ch3App .ch3-reqwho small{color:var(--v-sub)}\n#ch3App .ch3-room{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-room.ch3-left{background:var(--v-surface2);border-style:dashed}\n#ch3App .ch3-roomsub{color:var(--v-sub)}\n#ch3App .ch3-leftnote{color:#B45309 !important}\nhtml[data-theme=\"dark\"] #ch3App .ch3-leftnote{color:#FBBF77 !important}\n#ch3App .ch3-chev{color:var(--v-mute);font-weight:900}\n#ch3App .ch3-roomtop .ch3-time{color:var(--v-mute)}\n#ch3App .ch3-tag{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-unread{background:#D92D20;color:#fff}\n#ch3App .ch3-newbadge{background:var(--v-text);color:var(--v-surface)}\n#ch3App .ch3-joinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);box-shadow:none;color:var(--v-accent-ink)}\n#ch3App .ch3-bell{background:var(--v-surface);border:1px solid var(--v-line);font-size:0;line-height:0;color:var(--v-sub);width:32px;height:32px}\n#ch3App .ch3-bell .ch3-ico{width:17px;height:17px}\n#ch3App .ch3-bell.off{background:var(--v-chip);color:var(--v-mute);opacity:1}\n/* 버튼 */\n#ch3App .ch3-reqacts button,#ch3App .ch3-mini{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-reqacts .ch3-danger{color:var(--v-danger);border-color:var(--v-line2)}\n#ch3App .ch3-btn{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-btn.ch3-primary{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n#ch3App .ch3-btn.ch3-ghost{background:transparent}\n#ch3App .ch3-reqcard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-reqprev{background:var(--v-surface2);color:var(--v-text)}\n#ch3App .ch3-reqprev span.ch3-reqtime{color:var(--v-mute)}\n/* 대화방 */\n#ch3App .ch3-roomhead{background:var(--v-surface);border-bottom:1px solid var(--v-line)}\n#ch3App .ch3-roomhead .ch3-iconbtn{width:32px;height:32px;border-radius:11px}\n#ch3App .ch3-roomhead .ch3-iconbtn .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-roomtitle small{color:var(--v-sub)}\n#ch3App .ch3-rhbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-rhbtn.danger{color:var(--v-danger)}\n#ch3App .ch3-banner{background:var(--v-on-bg);border-bottom:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-banner button{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-msgs{background:var(--v-bg)}\n#ch3App .ch3-daysep{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-sender{color:var(--v-sub)}\n#ch3App .ch3-bubble{background:var(--v-bubble);border:1px solid var(--v-bubble-line);color:var(--v-text);box-shadow:none;font-weight:500}\n#ch3App .ch3-msg.mine .ch3-bubble{background:var(--v-mine);border-color:var(--v-mine-line);color:var(--v-mine-ink);box-shadow:none;font-weight:600}\n#ch3App .ch3-mtime{color:var(--v-mute) !important}\n#ch3App .ch3-card{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-cardhead small{color:var(--v-sub)}\n#ch3App .ch3-callbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800;display:inline-flex;align-items:center;justify-content:center}\n#ch3App .ch3-callbtn .ch3-icotxt{justify-content:center}\n#ch3App .ch3-cardbtns .ch3-mini{background:var(--v-surface);border:1px solid var(--v-line2);color:var(--v-text);box-shadow:none}\n#ch3App .ch3-tel{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-saved{color:var(--v-ok)}\n#ch3App .ch3-filebubble{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-filebubble small{color:var(--v-sub)}\n#ch3App .ch3-filebubble .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-imgbubble img{border:1px solid var(--v-line)}\n/* 입력줄 */\n#ch3App .ch3-composer{background:var(--v-surface);border-top:1px solid var(--v-line)}\n#ch3App .ch3-plus{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-plus .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-composer textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-weight:500}\n#ch3App .ch3-composer textarea::placeholder{color:var(--v-mute)}\n#ch3App .ch3-send{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n/* 시트 */\n#ch3App .ch3-sheet-wrap{background:var(--v-overlay)}\n#ch3App .ch3-sheet{background:var(--v-sheet);border:1px solid var(--v-line);border-bottom:0;box-shadow:none}\n#ch3App .ch3-sheet-title{color:var(--v-text);gap:7px}\n#ch3App .ch3-sheet-title .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-title .ch3-icotxt .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-x{background:var(--v-chip);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-sheet-x .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-sheetbtn,#ch3App .ch3-callopt{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-sheetbtn small,#ch3App .ch3-callopt small{color:var(--v-sub)}\n#ch3App .ch3-sheetbtn.ghost{background:transparent;border-style:dashed;color:var(--v-sub)}\n#ch3App .ch3-setrow{background:var(--v-surface);border:1px solid var(--v-line)}\n#ch3App .ch3-setrow small{color:var(--v-sub)}\n#ch3App .ch3-switch{background:var(--v-chip);border:1px solid var(--v-line2)}\n#ch3App .ch3-switch i{box-shadow:none;background:#fff}\n#ch3App .ch3-switch.on{background:var(--v-accent);border-color:var(--v-accent-ink)}\n#ch3App .ch3-segbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);display:inline-flex;align-items:center;justify-content:center;gap:3px}\n#ch3App .ch3-segbtn .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-segbtn.on{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-field label{color:var(--v-sub)}\n#ch3App .ch3-field input,#ch3App .ch3-sheet textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-profilecard b{color:var(--v-text)}\n#ch3App .ch3-profilecard span{color:var(--v-sub)}\n#ch3App .ch3-reason{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-reason.on{background:var(--v-on-bg);border-color:var(--v-accent-ink);color:var(--v-text)}\n#ch3App .ch3-reportnote{color:var(--v-sub)}\n#ch3App .ch3-sheet-title span{color:var(--v-sub)}\n#ch3App .ch3-lightbox{background:rgba(0,0,0,.92)}\n/* 단체방 탭 */\n#ch3App .ch3-ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 6px}\n#ch3App .ch3-ghead b{font-size:13px;font-weight:800;color:var(--v-text);letter-spacing:-.2px}\n#ch3App .ch3-prembadge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--v-on-bg);color:var(--v-text);font-size:11px;font-weight:800;border:1px solid var(--v-line);white-space:nowrap}\n#ch3App .ch3-locked{display:flex;flex-direction:column;align-items:center;gap:8px;padding:54px 18px;text-align:center;color:var(--v-text)}\n#ch3App .ch3-locked .ch3-ico{width:38px;height:38px;color:var(--v-mute)}\n#ch3App .ch3-locked b{font-size:14.5px;font-weight:800}\n#ch3App .ch3-locked small{font-size:12px;color:var(--v-sub);font-weight:600}\n/* 토스트 · 런처 */\n#ch3Toast{border-radius:12px;background:#1B1D22;color:#FFFFFF;box-shadow:none;font-weight:700;-webkit-font-smoothing:antialiased}\nhtml[data-theme=\"dark\"] #ch3Toast{background:#F2F4F8;color:#111318}\n#ch3Launcher{background:#FFD43B;color:#111318;border:2px solid #111318;box-shadow:none;font-weight:800}\n#ch3Launcher .ch3-ico{width:17px;height:17px}";
+
   /* 아바타 에셋 경로 — 이 스크립트의 src 기준 (index.html → modules/ch3-avatars/) */
   var ASSET_BASE = 'modules/ch3-avatars/';
   try {
@@ -59,6 +62,14 @@
     tabFriends: { ko: '친구', en: 'Friends', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigos' },
     tabChats: { ko: '채팅', en: 'Chats', ja: 'チャット', zh: '聊天', th: 'แชท', vi: 'Trò chuyện', es: 'Chats' },
     tabRequests: { ko: '요청', en: 'Requests', ja: 'リクエスト', zh: '请求', th: 'คำขอ', vi: 'Yêu cầu', es: 'Solicitudes' },
+    tabGroups: { ko: '단체방', en: 'Groups', ja: 'グループ', zh: '群聊', th: 'กลุ่ม', vi: 'Nhóm', es: 'Grupos' },
+    groupsTitle: { ko: '동행·번개방', en: 'Meetups & groups', ja: '同行・グループ', zh: '结伴·群聊', th: 'กลุ่มเดินทาง·นัดพบ', vi: 'Nhóm đồng hành·hẹn gặp', es: 'Grupos y quedadas' },
+    groupsNote: { ko: '여행 동행·번개 모임 단체방을 1:1 채팅과 따로 모아 보여요', en: 'Group rooms for travel meetups, kept apart from 1:1 chats' },
+    noGroups: { ko: '아직 단체방이 없어요', en: 'No group rooms yet' },
+    groupBadge: { ko: '👑 프리미엄 (오픈 무료)', en: '👑 Premium (open free)', ja: '👑 プレミアム (無料開放中)', zh: '👑 高级 (限时免费开放)', th: '👑 พรีเมียม (เปิดใช้ฟรี)', vi: '👑 Premium (mở miễn phí)', es: '👑 Premium (gratis por apertura)' },
+    groupPremBadge: { ko: '👑 프리미엄', en: '👑 Premium', ja: '👑 プレミアム', zh: '👑 高级', th: '👑 พรีเมียม', vi: '👑 Premium', es: '👑 Premium' },
+    groupPremOnly: { ko: '프리미엄 회원만 사용이 가능해요', en: 'Available to Premium members only', ja: 'プレミアム会員のみご利用いただけます', zh: '仅高级会员可以使用', th: 'ใช้งานได้เฉพาะสมาชิกพรีเมียมเท่านั้น', vi: 'Chỉ thành viên Premium mới sử dụng được', es: 'Solo disponible para miembros Premium' },
+    groupPremNote: { ko: '단체방은 프리미엄 회원 전용이에요', en: 'Group rooms are for Premium members' },
     loading: { ko: '불러오는 중…', en: 'Loading…' },
     toastError: { ko: '잠시 후 다시 시도해 주세요', en: 'Please try again in a moment' },
 
@@ -225,6 +236,47 @@
   function el(tag, id, cls) { var e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; return e; }
   function on(e, ev, fn) { if (e && e.addEventListener) e.addEventListener(ev, fn, false); }
   function nowMs() { return Date.now(); }
+
+  /* ------------------------------------------------------------------ *
+   *  v345 🎨 카톡급 선명화 — 단색 벡터 선 아이콘(24px stroke SVG · currentColor)
+   *  표정 이모지 → 단색 선 SVG 로 교체. 모든 아이콘은 같은 굵기(1.8)로 또렷하게.
+   * ------------------------------------------------------------------ */
+  var ICONS = {
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    tune: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    bee: '<ellipse cx="12" cy="14.2" rx="4.5" ry="6.2"/><path d="M8 11.6h8M8 15h8"/><path d="M7.6 8.6C5.4 6.2 2.8 6.7 2.8 8.7c0 1.9 2.1 2.7 4.9 2.1"/><path d="M16.4 8.6c2.2-2.4 4.8-1.9 4.8.1 0 1.9-2.1 2.7-4.9 2.1"/><path d="M12 8V5.2"/>',
+    pin: '<rect x="7" y="2.6" width="10" height="18.8" rx="2.6"/><path d="M12 8.2v5.6M9.2 11h5.6"/>',
+    users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><path d="M16.2 5.3a3 3 0 0 1 0 5.7"/><path d="M17.4 14.8c2.2.6 3.8 2.3 3.8 5.2"/>',
+    chat: '<path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v6.8a2.6 2.6 0 0 1-2.6 2.6H10l-4.6 4v-4A1.6 1.6 0 0 1 4 14.4z"/><path d="M8.4 10h.01M12 10h.01M15.6 10h.01"/>',
+    groups: '<circle cx="12" cy="7" r="2.9"/><circle cx="5" cy="9.6" r="2.2"/><circle cx="19" cy="9.6" r="2.2"/><path d="M7.6 20c0-3 2-5 4.4-5s4.4 2 4.4 5"/><path d="M2.6 19c0-2 1.2-3.4 3-3.8"/><path d="M21.4 19c0-2-1.2-3.4-3-3.8"/>',
+    inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H9l1 2.5h4l1-2.5h5.5"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.6a2.2 2.2 0 0 0 4 0"/>',
+    bellOff: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.6a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/>',
+    phone: '<path d="M6.4 3.6h2.9l1.4 3.8-2 1.5a12.2 12.2 0 0 0 5.4 5.4l1.5-2 3.8 1.4v2.9a2 2 0 0 1-2.2 2A16.4 16.4 0 0 1 4.4 5.8a2 2 0 0 1 2-2.2z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M4 20l.8-4 11-11a2.1 2.1 0 0 1 3 3l-11 11z"/><path d="M14.5 6.5l3 3"/>',
+    image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17.5l4.5-4 3.5 3 2.5-2 4.5 4"/>',
+    file: '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l9-9a3.4 3.4 0 0 1 4.8 4.8l-9 9a1.8 1.8 0 0 1-2.5-2.5l8.2-8.2"/>',
+    contact: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.6 1.7-2.4 3-2.4s2.5.8 3 2.4"/><path d="M14.5 10h4M14.5 13.5h4"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5z"/>',
+    vibrate: '<rect x="8.5" y="5" width="7" height="14" rx="2"/><path d="M4.5 9v6M2 10.5v3M19.5 9v6M22 10.5v3"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2.2 4.2L17 12.5H5"/>',
+    ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'
+  };
+  function svgIcon(name){
+    var p = ICONS[name];
+    if (!p) return '';
+    return '<svg class="ch3-ico" data-ch3-ico="' + name + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  }
+  /* 앞머리 이모지+공백 제거 (labelIco 로 SVG 아이콘을 앞에 붙일 때) */
+  function stripLead(s){
+    return String(s == null ? '' : s).replace(/^(?:[\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?)+[ \u00A0]*/, '');
+  }
+  function labelIco(key, icon){
+    return '<span class="ch3-icotxt">' + svgIcon(icon) + '<span>' + esc(stripLead(t(key))) + '</span></span>';
+  }
   function initial(name) { var s = String(name || '?').trim(); return s ? s.charAt(0).toUpperCase() : '?'; }
   function fmtTime(ms) {
     try {
@@ -774,6 +826,21 @@
   function api() { return (apiBase()) ? realApi : mockApi; }
   function isMock() { return !apiBase(); }
 
+  /* v345 🤝 단체방 탭 — v318-stereo-tier.js:142 개방 스위치(JB_CHAT_OPEN_BETA)를 그대로 존중한다.
+     true(초기) = 전 등급 오픈 무료 체험 + 👑 프리미엄 (오픈 무료) 배지 · false = premium 전용(무료·PRO 진입 차단 + 토스트) */
+  function chatOpenBeta() {
+    try { if (window.v318 && typeof window.v318.chatMeetOpen === 'function') return !!window.v318.chatMeetOpen(); } catch (e0) {}
+    try { if (window.JB_CHAT_OPEN_BETA === undefined) return true; return window.JB_CHAT_OPEN_BETA === true; } catch (e1) { return true; }
+  }
+  function chatMeetAllowed() {
+    try { if (window.v318 && typeof window.v318.chatMeetAllowed === 'function') return !!window.v318.chatMeetAllowed(); } catch (e0) {}
+    if (chatOpenBeta()) return true;
+    var tr = '';
+    try { tr = (typeof window.jbGetTier === 'function') ? String(window.jbGetTier() || '') : ''; } catch (e1) {}
+    if (!tr) { try { tr = String(localStorage.getItem('jb318_tier') || '').toLowerCase(); } catch (e2) {} }
+    return tr === 'premium';
+  }
+
   /* ------------------------------------------------------------------ *
    *  데이터 로딩
    * ------------------------------------------------------------------ */
@@ -979,6 +1046,11 @@
     ].join('\n');
     var st = el('style', 'ch3Style'); st.textContent = css;
     (document.head || document.documentElement).appendChild(st);
+    /* v345 🎨 카톡급 선명화 레이어 — ch3Style 뒤에 붙어 #ch3App 스코프로 덮어쓴다 */
+    if (!$('ch3CrispStyle')) {
+      var stC = el('style', 'ch3CrispStyle'); stC.textContent = CRISP_CSS;
+      (document.head || document.documentElement).appendChild(stC);
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -1021,26 +1093,29 @@
   }
 
   function headerHtml() {
+    /* v345 🎨 이모지 → 단색 SVG 선 아이콘 (헤더: 닫기 · 벌 로고 · 홈 화면 추가 · 설정) */
     return '<header class="ch3-header">' +
-      '<button type="button" class="ch3-iconbtn" data-act="close" aria-label="' + esc(t('closeAria')) + '">✕</button>' +
-      '<div class="ch3-brand"><span class="ch3-bee" aria-hidden="true">🐝</span>' +
+      '<button type="button" class="ch3-iconbtn" data-act="close" aria-label="' + esc(t('closeAria')) + '">' + svgIcon('x') + '</button>' +
+      '<div class="ch3-brand"><span class="ch3-bee" aria-hidden="true">' + svgIcon('bee') + '</span>' +
       '<span class="ch3-brandtxt"><b class="ch3-brandname">' + APP_NAME + '</b><i class="ch3-brandsub">' + esc(t('appSub')) + '</i></span></div>' +
-      '<button type="button" id="ch3PinShortcutBtn" class="ch3-pinbtn" data-act="pinShortcut" aria-label="' + esc(t('pinShortcut')) + '">' + esc(t('pinShortcut')) + '</button>' +
-      '<button type="button" class="ch3-iconbtn" data-act="openSettings" aria-label="' + esc(t('settings')) + '">⚙️</button>' +
+      '<button type="button" id="ch3PinShortcutBtn" class="ch3-pinbtn" data-act="pinShortcut" aria-label="' + esc(stripLead(t('pinShortcut'))) + '">' + labelIco('pinShortcut', 'pin') + '</button>' +
+      '<button type="button" class="ch3-iconbtn" data-act="openSettings" aria-label="' + esc(t('settings')) + '">' + svgIcon('tune') + '</button>' +
       '</header>';
   }
 
   function tabbarHtml() {
+    /* v345 🎨 탭바 아이콘 = 단색 SVG 선 아이콘 · v345 🤝 채팅 옆에 단체방 탭 추가 */
     function tabBtn(tab, icon, label, badge, red) {
       var on_ = state.tab === tab ? ' on' : '';
       var b = '';
       if (badge > 0) b = '<span class="ch3-badge' + (red ? '' : '') + '">' + (badge > 99 ? '99+' : badge) + '</span>';
-      return '<button type="button" class="ch3-tab' + on_ + '" data-act="tab" data-tab="' + tab + '" role="tab" aria-selected="' + (state.tab === tab) + '"><i>' + icon + '</i>' + esc(label) + b + '</button>';
+      return '<button type="button" class="ch3-tab' + on_ + '" data-act="tab" data-tab="' + tab + '" role="tab" aria-selected="' + (state.tab === tab) + '"><i>' + icon + '</i><span class="ch3-tablab">' + esc(label) + '</span>' + b + '</button>';
     }
     return '<nav class="ch3-tabs" role="tablist">' +
-      tabBtn('friends', '👥', t('tabFriends'), 0, false) +
-      tabBtn('chats', '💬', t('tabChats'), state.counts.unread || 0, false) +
-      tabBtn('requests', '📥', t('tabRequests'), state.counts.requests || 0, true) +
+      tabBtn('friends', svgIcon('users'), t('tabFriends'), 0, false) +
+      tabBtn('chats', svgIcon('chat'), t('tabChats'), state.counts.unread || 0, false) +
+      tabBtn('groups', svgIcon('groups'), t('tabGroups'), 0, false) +
+      tabBtn('requests', svgIcon('inbox'), t('tabRequests'), state.counts.requests || 0, true) +
       '</nav>';
   }
 
@@ -1051,7 +1126,7 @@
       '<span class="ch3-myinfo"><b>' + esc(me.nickname || '') + '</b>' +
       '<span class="ch3-sub">' + esc(countryLabel(me.country) || '🌏') + '</span><br>' +
       '<span class="ch3-chip' + (me.discoverable === false ? ' off' : '') + '">' + esc(t('recommendVisible')) + ' ' + (me.discoverable === false ? 'OFF' : 'ON') + '</span></span>' +
-      '<span class="ch3-edit">✏️ ' + esc(t('editProfile')) + '</span></button>';
+      '<span class="ch3-edit">' + labelIco('editProfile', 'edit') + '</span></button>';
 
     if (state.requests.length) {
       html += '<div class="ch3-section"><span>' + esc(t('friendRequests')) + '</span><small>' + state.requests.length + '</small></div><div class="ch3-list">';
@@ -1091,40 +1166,64 @@
       for (var k = 0; k < state.friends.length; k++) {
         var fr = state.friends[k];
         html += '<button type="button" class="ch3-row" data-act="openProfileCard" data-uid="' + esc(fr.userId) + '">' + avatarHtml(fr.avatar, fr.nickname, '') +
-          '<span class="ch3-rowmid"><b>' + esc(fr.nickname) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span><span style="color:#B7A77E;font-weight:900">›</span></button>';
+          '<span class="ch3-rowmid"><b>' + esc(fr.nickname) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span><span class="ch3-chev">›</span></button>';
       }
       html += '</div>';
     }
     return html;
   }
 
+  /* v345 🤝 단체방 방 카드 — 채팅 탭(1:1)과 단체방 탭이 같은 카드 모양을 쓴다 (아이콘은 단색 SVG) */
+  function roomRowHtml(r) {
+    var av = r.type === 'group' ? '<span class="ch3-av ch3-av-group">' + svgIcon('groups') + '</span>' : avatarHtml(r.avatar || (r.peer && r.peer.avatar), r.name, '');
+    var preview = r.lastMessage ? r.lastMessage.preview : '';
+    if (r.state === 'request' && r.outgoingRequest) preview = '[' + t('outgoingRequest') + '] ' + preview;
+    var time = fmtTime(r.lastAt);
+    var bellOff = r.muted || r.notify === false;
+    var bell = r.left ? '' : '<button type="button" class="ch3-bell' + (bellOff ? ' off' : '') + '" data-act="toggleMute" data-rid="' + esc(r.roomId) + '" aria-label="' + esc(bellOff ? t('notifyOff') : t('notifyOn')) + '">' + (bellOff ? svgIcon('bellOff') : svgIcon('bell')) + '</button>';
+    var badge = '';
+    if (r.left) {
+      badge = '<span class="ch3-newbadge">' + esc(t('newPosts', { n: r.newCount || r.unread || 0 })) + '</span>' +
+        '<button type="button" class="ch3-joinbtn" data-act="joinRoom" data-rid="' + esc(r.roomId) + '">' + esc(t('rejoin')) + '</button>';
+    } else if (r.unread > 0) {
+      badge = '<span class="ch3-unread">' + (r.unread > 99 ? '99+' : r.unread) + '</span>';
+    }
+    var tag = (r.state === 'request' && r.outgoingRequest) ? '<span class="ch3-tag">' + esc(t('outgoingRequest')) + '</span>' : '';
+    return '<div class="ch3-room' + (r.left ? ' ch3-left' : '') + '" data-act="openRoom" data-rid="' + esc(r.roomId) + '" role="button" tabindex="0">' + av +
+      '<div class="ch3-roommid"><div class="ch3-roomtop"><b>' + esc(r.name || '') + '</b>' + tag + '<span class="ch3-time">' + esc(time) + '</span></div>' +
+      '<div class="ch3-roomsub">' + esc(preview || '') + '</div>' + (r.left ? '<div class="ch3-roomsub ch3-leftnote">' + esc(t('leftBanner', { n: r.newCount || 0 })) + '</div>' : '') + '</div>' +
+      '<div class="ch3-roomright">' + bell + badge + '</div></div>';
+  }
+
+  /* v345 💬 채팅 탭 — 1:1 대화만 (동행·번개 단체방은 단체방 탭으로 분리) */
   function chatsHtml() {
-    if (!state.rooms.length) return '<div class="ch3-empty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
-    var items = state.rooms.slice();
+    var items = [];
+    for (var n = 0; n < state.rooms.length; n++) if (state.rooms[n].type !== 'group') items.push(state.rooms[n]);
+    if (!items.length) return '<div class="ch3-empty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
     items.sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
     var html = '';
-    for (var i = 0; i < items.length; i++) {
-      var r = items[i];
-      var av = r.type === 'group' ? '<span class="ch3-av ch3-av-group">👥</span>' : avatarHtml(r.avatar || (r.peer && r.peer.avatar), r.name, '');
-      var preview = r.lastMessage ? r.lastMessage.preview : '';
-      if (r.state === 'request' && r.outgoingRequest) preview = '[' + t('outgoingRequest') + '] ' + preview;
-      var time = fmtTime(r.lastAt);
-      var bellOff = r.muted || r.notify === false;
-      var bell = r.left ? '' : '<button type="button" class="ch3-bell' + (bellOff ? ' off' : '') + '" data-act="toggleMute" data-rid="' + esc(r.roomId) + '" aria-label="' + esc(bellOff ? t('notifyOff') : t('notifyOn')) + '">' + (bellOff ? '🔕' : '🔔') + '</button>';
-      var badge = '';
-      if (r.left) {
-        badge = '<span class="ch3-newbadge">' + esc(t('newPosts', { n: r.newCount || r.unread || 0 })) + '</span>' +
-          '<button type="button" class="ch3-joinbtn" data-act="joinRoom" data-rid="' + esc(r.roomId) + '">' + esc(t('rejoin')) + '</button>';
-      } else if (r.unread > 0) {
-        badge = '<span class="ch3-unread">' + (r.unread > 99 ? '99+' : r.unread) + '</span>';
-      }
-      var tag = (r.state === 'request' && r.outgoingRequest) ? '<span class="ch3-tag">' + esc(t('outgoingRequest')) + '</span>' : '';
-      var subExtra = '';
-      html += '<div class="ch3-room' + (r.left ? ' ch3-left' : '') + '" data-act="openRoom" data-rid="' + esc(r.roomId) + '" role="button" tabindex="0">' + av +
-        '<div class="ch3-roommid"><div class="ch3-roomtop"><b>' + esc(r.name || '') + '</b>' + tag + '<span class="ch3-time">' + esc(time) + '</span></div>' +
-        '<div class="ch3-roomsub">' + esc(preview || '') + '</div>' + (r.left ? '<div class="ch3-roomsub" style="color:#B36A1E">' + esc(t('leftBanner', { n: r.newCount || 0 })) + '</div>' : '') + '</div>' +
-        '<div class="ch3-roomright">' + bell + badge + '</div></div>';
+    for (var i = 0; i < items.length; i++) html += roomRowHtml(items[i]);
+    return html;
+  }
+
+  /* v345 🤝 단체방 탭 — 동행·번개방만 모아 보기. v318 개방 스위치(JB_CHAT_OPEN_BETA)를 그대로 존중 */
+  function groupsHtml() {
+    if (!chatMeetAllowed()) {
+      return '<div class="ch3-locked" id="ch3GroupsLocked">' + svgIcon('lock') +
+        '<b>' + esc(t('groupPremOnly')) + '</b><small>' + esc(t('groupPremNote')) + '</small></div>';
     }
+    var items = [];
+    for (var n = 0; n < state.rooms.length; n++) if (state.rooms[n].type === 'group') items.push(state.rooms[n]);
+    items.sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
+    var open = chatOpenBeta();
+    var badge = open ? t('groupBadge') : t('groupPremBadge');
+    var html = '<div class="ch3-ghead"><b>' + esc(t('groupsTitle')) + '</b>' +
+      '<span class="ch3-prembadge" id="ch3GroupsBadge" data-open="' + (open ? '1' : '0') + '">' + esc(badge) + '</span></div>' +
+      '<div class="ch3-reportnote" style="margin:0 2px 10px">' + esc(t('groupsNote')) + '</div>';
+    if (!items.length) return html + '<div class="ch3-empty">' + esc(t('noGroups')) + '</div>';
+    html += '<div class="ch3-grouplist">';
+    for (var i = 0; i < items.length; i++) html += roomRowHtml(items[i]);
+    html += '</div>';
     return html;
   }
 
@@ -1135,7 +1234,7 @@
       var r = state.rooms[i];
       if (r.state === 'request' && r.requestFor === myId) reqs.push(r);
     }
-    var html = '<div class="ch3-section" style="margin-top:2px"><span>' + esc(t('requestBoxTitle')) + '</span><small>' + reqs.length + '</small></div>' +
+    var html = '<div class="ch3-section" style="margin-top:2px"><span class="ch3-icotxt">' + svgIcon('inbox') + '<span>' + esc(stripLead(t('requestBoxTitle'))) + '</span></span><small>' + reqs.length + '</small></div>' +
       '<div class="ch3-reportnote" style="margin:0 2px 10px">' + esc(t('requestBoxNote')) + '</div>';
     if (!reqs.length) return html + '<div class="ch3-empty">' + esc(t('noRequests')) + '</div>';
     for (var k = 0; k < reqs.length; k++) {
@@ -1162,10 +1261,10 @@
     var title = r.name || '';
     var sub = r.type === 'group' ? t('groupMembers', { n: r.memberCount || 0 }) : '';
     var html = '<div class="ch3-roomhead">' +
-      '<button type="button" class="ch3-iconbtn" data-act="roomBack" aria-label="' + esc(t('backAria')) + '">←</button>' +
+      '<button type="button" class="ch3-iconbtn" data-act="roomBack" aria-label="' + esc(t('backAria')) + '">' + svgIcon('back') + '</button>' +
       '<div class="ch3-roomtitle"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
-      (r.left ? '' : '<button type="button" class="ch3-iconbtn" data-act="roomBell" aria-label="' + esc((r.muted || r.notify === false || r.state === 'request') ? t('notifyOff') : t('notifyOn')) + '">' + ((r.muted || r.notify === false || r.state === 'request') ? '🔕' : '🔔') + '</button>') +
-      '<button type="button" class="ch3-iconbtn" data-act="roomCall" aria-label="' + esc(t('callTitle')) + '">📞</button>' +
+      (r.left ? '' : '<button type="button" class="ch3-iconbtn' + ((r.muted || r.notify === false || r.state === 'request') ? ' off' : '') + '" data-act="roomBell" aria-label="' + esc((r.muted || r.notify === false || r.state === 'request') ? t('notifyOff') : t('notifyOn')) + '">' + ((r.muted || r.notify === false || r.state === 'request') ? svgIcon('bellOff') : svgIcon('bell')) + '</button>') +
+      '<button type="button" class="ch3-iconbtn" data-act="roomCall" aria-label="' + esc(stripLead(t('callTitle'))) + '">' + svgIcon('phone') + '</button>' +
       '<button type="button" class="ch3-rhbtn" data-act="roomReport">' + esc(t('report')) + '</button>' +
       '<button type="button" class="ch3-rhbtn danger" data-act="roomBlock">' + esc(t('block')) + '</button>' +
       '</div>';
@@ -1188,7 +1287,7 @@
     if (!r.left) {
       var draft = state.drafts[r.roomId] || '';
       html += '<div class="ch3-composer">' +
-        '<button type="button" class="ch3-plus" data-act="openAttach" aria-label="' + esc(t('attach')) + '">＋</button>' +
+        '<button type="button" class="ch3-plus" data-act="openAttach" aria-label="' + esc(t('attach')) + '">' + svgIcon('plus') + '</button>' +
         '<textarea id="ch3Input" rows="1" placeholder="' + esc(t('messagePlaceholder')) + '" data-rid="' + esc(r.roomId) + '">' + esc(draft) + '</textarea>' +
         '<button type="button" class="ch3-send" data-act="sendText">' + esc(t('send')) + '</button>' +
         '</div>';
@@ -1205,7 +1304,7 @@
       html += '<div class="ch3-card"><div class="ch3-cardhead">' + avatarHtml(c.avatar, c.displayName, 'ch3-av-sm') +
         '<div><b>' + esc(c.displayName || '') + '</b><small>' + esc(c.revoked ? t('cardRevoked') : (c.phone || c.phoneMasked || t('cardNoPhone'))) + '</small></div></div>' +
         '<div class="ch3-cardbtns">' +
-        '<button type="button" class="ch3-callbtn" data-act="cardCall" data-uid="' + esc(m.from) + '" data-name="' + esc(c.displayName || m.fromName || '') + '">' + esc(t('cardCall')) + '</button>' +
+        '<button type="button" class="ch3-callbtn" data-act="cardCall" data-uid="' + esc(m.from) + '" data-name="' + esc(c.displayName || m.fromName || '') + '">' + labelIco('cardCall', 'phone') + '</button>' +
         (c.phone && !mine && !c.revoked ? '<a class="ch3-tel" href="tel:' + esc(c.phone) + '">' + esc(t('telApp')) + '</a>' : '') +
         (!mine && !c.revoked ? (c.saved ? '<span class="ch3-saved">✓ ' + esc(t('cardSaved')) + '</span>' : '<button type="button" class="ch3-mini" data-act="cardSave" data-note="' + esc(m.id) + '">' + esc(t('cardSave')) + '</button>') : '') +
         (mine && !c.revoked ? '<button type="button" class="ch3-mini" data-act="cardRevoke" data-note="' + esc(m.id) + '">' + esc(t('cardRevoke')) + '</button>' : '') +
@@ -1216,7 +1315,7 @@
         (prev ? '<img src="' + esc(prev) + '" alt="' + esc(m.attach.name || '') + '">' : '<div class="ch3-bubble"><span class="ch3-fileph">🖼️ ' + esc(m.attach.name || '') + '</span></div>') + '</div>';
       if (m.text) html += '<div class="ch3-bubble" style="margin-top:4px">' + esc(m.text) + '</div>';
     } else if (m.type === 'file' && m.attach) {
-      html += '<div class="ch3-filebubble">📎 <b>' + esc(m.attach.name || '') + '</b><small>' + esc(fmtSize(m.attach.size)) + '</small></div>';
+      html += '<div class="ch3-filebubble">' + svgIcon('file') + ' <b>' + esc(m.attach.name || '') + '</b><small>' + esc(fmtSize(m.attach.size)) + '</small></div>';
       if (m.text) html += '<div class="ch3-bubble" style="margin-top:4px">' + esc(m.text) + '</div>';
     } else {
       html += '<div class="ch3-bubble">' + esc(m.text || '') + '</div>';
@@ -1235,25 +1334,25 @@
     var type = s.type;
     if (type === 'settings') {
       var d = state.profile && state.profile.discoverable !== false;
-      var h = '<div class="ch3-sheet-title">⚙️ ' + esc(t('settingsTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>';
+      var h = '<div class="ch3-sheet-title">' + svgIcon('tune') + ' ' + esc(t('settingsTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>';
       if (isMock()) h += '<div class="ch3-reportnote">' + esc(t('demoNote')) + '</div>';
       h += '<div class="ch3-setrow"><div style="flex:1"><b>' + esc(t('recommendVisible')) + '</b><small>' + esc(d ? t('recommendOnDesc') : t('recommendOff')) + '</small></div>' +
         '<button type="button" class="ch3-switch' + (d ? ' on' : '') + '" data-act="toggleDiscoverable" role="switch" aria-checked="' + (d ? 'true' : 'false') + '" aria-label="' + esc(t('recommendVisible')) + '"><i></i></button></div>';
       h += '<div class="ch3-setrow" style="flex-direction:column;align-items:stretch;gap:8px"><div><b>' + esc(t('notifyMode')) + '</b><small>' + esc(t('notifyModeDesc')) + '</small></div>' +
         '<div class="ch3-seg" role="group" aria-label="' + esc(t('notifyMode')) + '">' +
-        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'sound' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="sound" aria-pressed="' + (state.notifyMode === 'sound') + '">' + esc(t('notifySound')) + '</button>' +
-        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'vibrate' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="vibrate" aria-pressed="' + (state.notifyMode === 'vibrate') + '">' + esc(t('notifyVibrate')) + '</button>' +
-        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'silent' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="silent" aria-pressed="' + (state.notifyMode === 'silent') + '">' + esc(t('notifySilent')) + '</button>' +
+        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'sound' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="sound" aria-pressed="' + (state.notifyMode === 'sound') + '">' + labelIco('notifySound', 'bell') + '</button>' +
+        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'vibrate' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="vibrate" aria-pressed="' + (state.notifyMode === 'vibrate') + '">' + labelIco('notifyVibrate', 'vibrate') + '</button>' +
+        '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'silent' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="silent" aria-pressed="' + (state.notifyMode === 'silent') + '">' + labelIco('notifySilent', 'bellOff') + '</button>' +
         '</div></div>';
-      h += '<button type="button" class="ch3-sheetbtn" data-act="previewNotify">' + esc(t('notifyPreview')) + '<small>' + esc(state.notifyMode === 'sound' ? t('notifySound') : (state.notifyMode === 'vibrate' ? t('notifyVibrate') : t('notifySilent'))) + '</small></button>';
-      h += '<button type="button" class="ch3-sheetbtn" data-act="pinShortcut">' + esc(t('pinShortcut')) + '</button>';
+      h += '<button type="button" class="ch3-sheetbtn" data-act="previewNotify">' + labelIco('notifyPreview', 'bell') + '<small>' + esc(stripLead(state.notifyMode === 'sound' ? t('notifySound') : (state.notifyMode === 'vibrate' ? t('notifyVibrate') : t('notifySilent')))) + '</small></button>';
+      h += '<button type="button" class="ch3-sheetbtn" data-act="pinShortcut">' + labelIco('pinShortcut', 'pin') + '</button>';
       if (isMock()) h += '<button type="button" class="ch3-sheetbtn ghost" data-act="resetMock">' + esc(t('resetDemo')) + '</button>';
       h += '<button type="button" class="ch3-sheetbtn ghost" data-act="sheetClose">' + esc(t('close')) + '</button>';
       return sheetWrap(h);
     }
     if (type === 'profileEdit') {
       var p = state.profile || {};
-      return sheetWrap('<div class="ch3-sheet-title">✏️ ' + esc(t('editProfile')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>' +
+      return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('edit') + ' ' + esc(t('editProfile')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         '<div class="ch3-field"><label>' + esc(t('nickname')) + '</label><input id="ch3NickInput" maxlength="24" value="' + esc(p.nickname || '') + '"></div>' +
         '<div class="ch3-field"><label>' + esc(t('country')) + '</label><input id="ch3CountryInput" maxlength="40" value="' + esc(p.country || '') + '" placeholder="KR"></div>' +
         '<div class="ch3-field"><label>' + esc(t('city')) + '</label><input id="ch3CityInput" maxlength="40" value="' + esc(p.city || '') + '"></div>' +
@@ -1266,42 +1365,42 @@
       var isFriend = false;
       for (var i = 0; i < state.friends.length; i++) if (state.friends[i].userId === uid) isFriend = true;
       var isReq = !!state.requested[uid];
-      var h2 = '<div class="ch3-sheet-title">' + esc(t('profileCardTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>' +
+      var h2 = '<div class="ch3-sheet-title">' + esc(t('profileCardTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         '<div class="ch3-profilecard">' + avatarHtml(pr.avatar, pr.nickname, 'ch3-av-lg') + '<b>' + esc(pr.nickname) + '</b><span>' + esc(countryLabel(pr.country) || '🌏') + '</span></div>';
       if (isFriend) {
-        h2 += '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">💬 ' + esc(t('chat1to1')) + '</button>' +
-          '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="dm" data-name="' + esc(pr.nickname) + '">' + esc(t('callNormal')) + '</button>' +
-          '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="interp" data-name="' + esc(pr.nickname) + '">' + esc(t('callInterp')) + '</button>' +
-          '<button type="button" class="ch3-sheetbtn" data-act="cardSendContact" data-uid="' + esc(uid) + '">📇 ' + esc(t('sendContact')) + '</button>';
+        h2 += '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">' + svgIcon('chat') + ' ' + esc(t('chat1to1')) + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="dm" data-name="' + esc(pr.nickname) + '">' + labelIco('callNormal', 'phone') + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="interp" data-name="' + esc(pr.nickname) + '">' + labelIco('callInterp', 'globe') + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="cardSendContact" data-uid="' + esc(uid) + '">' + svgIcon('contact') + ' ' + esc(t('sendContact')) + '</button>';
       } else {
-        h2 += '<button type="button" class="ch3-sheetbtn' + (isReq ? '' : '') + '" data-act="recAdd" data-uid="' + esc(uid) + '"' + (isReq ? ' disabled' : '') + '>➕ ' + esc(isReq ? t('requested') : t('addFriend')) + '</button>' +
-          '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">💬 ' + esc(t('sendNote')) + '</button>';
+        h2 += '<button type="button" class="ch3-sheetbtn' + (isReq ? '' : '') + '" data-act="recAdd" data-uid="' + esc(uid) + '"' + (isReq ? ' disabled' : '') + '>' + svgIcon('plus') + ' ' + esc(isReq ? t('requested') : t('addFriend')) + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">' + svgIcon('chat') + ' ' + esc(t('sendNote')) + '</button>';
       }
       return sheetWrap(h2);
     }
     if (type === 'call') {
       var mode = state.sheetData.mode || 'dm';
       var nm = state.sheetData.name || '';
-      var h3 = '<div class="ch3-sheet-title">' + esc(t('callTitle')) + (nm ? ' <span style="font-size:12px;color:#7A6A42">· ' + esc(nm) + '</span>' : '') + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>';
+      var h3 = '<div class="ch3-sheet-title">' + labelIco('callTitle', 'phone') + (nm ? ' <span style="font-size:12px;color:#7A6A42">· ' + esc(nm) + '</span>' : '') + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>';
       if (mode === 'group') {
-        h3 += '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="group" data-mode="group">' + esc(t('groupCallBtn')) + '<small>' + esc(t('groupCallOnly')) + '</small></button>';
+        h3 += '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="group" data-mode="group">' + labelIco('groupCallBtn', 'phone') + '<small>' + esc(t('groupCallOnly')) + '</small></button>';
       } else {
-        h3 += '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="normal" data-mode="normal" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + esc(t('callNormal')) + '<small>' + esc(t('callNormalDesc')) + '</small></button>' +
-          '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="interp" data-mode="interp" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + esc(t('callInterp')) + '<small>' + esc(t('callInterpDesc')) + '</small></button>' +
+        h3 += '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="normal" data-mode="normal" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + labelIco('callNormal', 'phone') + '<small>' + esc(t('callNormalDesc')) + '</small></button>' +
+          '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="interp" data-mode="interp" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + labelIco('callInterp', 'globe') + '<small>' + esc(t('callInterpDesc')) + '</small></button>' +
           '<div class="ch3-reportnote" style="margin-top:10px">' + esc(t('callNote')) + '</div>';
       }
       return sheetWrap(h3);
     }
     if (type === 'attach') {
-      return sheetWrap('<div class="ch3-sheet-title">＋ ' + esc(t('attachTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>' +
-        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="image">' + esc(t('attachPhoto')) + '</button>' +
-        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="file">' + esc(t('attachFile')) + '</button>' +
-        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="contact">' + esc(t('attachContact')) + '</button>' +
+      return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('plus') + ' ' + esc(t('attachTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
+        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="image">' + labelIco('attachPhoto', 'image') + '</button>' +
+        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="file">' + labelIco('attachFile', 'file') + '</button>' +
+        '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="contact">' + labelIco('attachContact', 'contact') + '</button>' +
         '<div class="ch3-reportnote" style="margin-top:10px">' + esc(t('attachNote')) + '</div>');
     }
     if (type === 'report') {
       var reasons = [['spam', 'reportSpam'], ['abuse', 'reportAbuse'], ['scam', 'reportScam'], ['other', 'reportOther']];
-      var h4 = '<div class="ch3-sheet-title">🚨 ' + esc(t('reportTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div><div class="ch3-reasons">';
+      var h4 = '<div class="ch3-sheet-title">' + svgIcon('flag') + ' ' + esc(t('reportTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div><div class="ch3-reasons">';
       for (var q = 0; q < reasons.length; q++) {
         h4 += '<button type="button" class="ch3-reason' + (state.reportReason === reasons[q][0] ? ' on' : '') + '" data-act="pickReason" data-reason="' + reasons[q][0] + '">' + esc(t(reasons[q][1])) + '</button>';
       }
@@ -1311,7 +1410,7 @@
     }
     if (type === 'block') {
       var bn = state.sheetData.name || '';
-      return sheetWrap('<div class="ch3-sheet-title">🚫 ' + esc(t('blockTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">✕</button></div>' +
+      return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('ban') + ' ' + esc(t('blockTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         (bn ? '<div class="ch3-profilecard" style="padding-top:0"><b>' + esc(bn) + '</b></div>' : '') +
         '<div class="ch3-reportnote">' + esc(t('blockDesc')) + '</div>' +
         '<button type="button" class="ch3-btn" style="width:100%;height:42px;margin-bottom:8px" data-act="sheetClose">' + esc(t('cancel')) + '</button>' +
@@ -1319,7 +1418,7 @@
     }
     if (type === 'lightbox') {
       var src = state.sheetData.src || '';
-      return '<div class="ch3-lightbox" data-act="sheetClose"><img src="' + esc(src) + '" alt=""><button type="button" class="ch3-iconbtn" data-act="sheetClose">✕</button></div>';
+      return '<div class="ch3-lightbox" data-act="sheetClose"><img src="' + esc(src) + '" alt=""><button type="button" class="ch3-iconbtn" data-act="sheetClose">' + svgIcon('x') + '</button></div>';
     }
     return '';
   }
@@ -1327,6 +1426,7 @@
   function mainHtml() {
     if (state.view === 'room') return roomHtml();
     if (state.tab === 'chats') return chatsHtml();
+    if (state.tab === 'groups') return groupsHtml();
     if (state.tab === 'requests') return requestsHtml();
     return friendsHtml();
   }
@@ -1406,7 +1506,10 @@
     state.lang = state.lang || detectLang();
     state.open = true;
     document.body.classList.add('ch3-open');
-    if (opts.tab) state.tab = opts.tab;
+    if (opts.tab) {
+      if (opts.tab === 'groups' && !chatMeetAllowed()) { if (state.tab === 'groups') state.tab = 'friends'; toast(t('groupPremOnly')); }
+      else state.tab = opts.tab;
+    }
     if (opts.roomId) { state.view = 'room'; state.roomId = opts.roomId; } else { state.view = 'tabs'; state.roomId = null; }
     ensureRoot().hidden = false;
     ensureRoot().innerHTML = '<main class="ch3-main"><div class="ch3-empty" style="padding-top:60px">' + esc(t('loading')) + '</div></main>';
@@ -1466,6 +1569,8 @@
   }
 
   async function switchTab(tab) {
+    /* v345 🤝 단체방 — 오픈 스위치가 꺼져 있으면 무료·PRO 는 진입 차단 + 프리미엄 안내 토스트 */
+    if (tab === 'groups' && !chatMeetAllowed()) { toast(t('groupPremOnly')); return; }
     state.tab = tab; state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = [];
     await refreshRooms();
     render();
@@ -1927,7 +2032,7 @@
       if (!launcherEl) {
         launcherEl = el('button', 'ch3Launcher', 'ch3-launcher');
         launcherEl.type = 'button';
-        launcherEl.innerHTML = '💬 ' + APP_NAME;
+        launcherEl.innerHTML = svgIcon('chat') + ' ' + APP_NAME;
         launcherEl.setAttribute('aria-label', APP_NAME + ' ' + t('appSub'));
         document.body.appendChild(launcherEl);
       }
@@ -1946,7 +2051,7 @@
       if (!grid) return false;
       var b = el('button', 'ch3SetRowBtn', 'v234setbtn3');
       b.type = 'button';
-      b.textContent = '💬 ' + APP_NAME;
+      b.innerHTML = svgIcon('chat') + ' ' + APP_NAME;
       b.setAttribute('aria-label', APP_NAME + ' ' + t('appSub'));
       on(b, 'click', function (ev) {
         try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {}
@@ -1976,7 +2081,7 @@
       if (location.search) {
         var p = new URLSearchParams(location.search);
         var tab = String(p.get('tab') || '').toLowerCase();
-        if (tab === 'friends' || tab === 'chats' || tab === 'requests') o.tab = tab;
+        if (tab === 'friends' || tab === 'chats' || tab === 'groups' || tab === 'requests') o.tab = tab;
         var rid = p.get('room');
         if (rid) o.roomId = rid;
       }
@@ -2019,7 +2124,10 @@
     getNotifyMode: function () { return state.notifyMode; },
     languages: LANGS,
     i18nKeys: function () { return Object.keys(T); },
-    t: t
+    t: t,
+    groupsAllowed: chatMeetAllowed,
+    groupsOpenBeta: chatOpenBeta,
+    iconNames: function () { return Object.keys(ICONS); }
   };
 
   if (document.readyState === 'loading') {

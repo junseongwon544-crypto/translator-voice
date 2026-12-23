@@ -91,19 +91,19 @@ def func_src(src, name):
 print('\n[① 버전 334 / 1.0.134 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
 check('build.gradle.kts versionCode 334 · versionName "1.0.134"',
-      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.144 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.144 · 1.0.134 잔존 0',
-      html.count('June bee Version 1.0.144') == 2
-      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
-      and "ver = '1.0.' + '144'" in html
+      re.search(r'versionCode\s*=\s*345\b', GRADLE_TXT) is not None and 'versionName = "1.0.145"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.145 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.145 · 1.0.134 잔존 0',
+      html.count('June bee Version 1.0.145') == 2
+      and "var V265_VERSION = '1.0.' + '145', V265_VERSION_CODE = 345;" in html
+      and "ver = '1.0.' + '145'" in html
       and '1.0.134' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.144 · 1.0.134 잔존 0',
-      V160.count('June bee Version 1.0.144') == 7 and '1.0.134' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v344 route= (v334 route= 잔존 0)',
-      'version: 344,' in V318 and "var dgTxt = 'v344 route=' + route" in V318 and 'v334 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.145 · 1.0.134 잔존 0',
+      V160.count('June bee Version 1.0.145') == 7 and '1.0.134' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v345 route= (v334 route= 잔존 0)',
+      'version: 345,' in V318 and "var dgTxt = 'v345 route=' + route" in V318 and 'v334 route=' not in V318)
 check('v334 공지 카드 7개 국어 · v335 아래 · v333 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v334 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v345 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v334 업데이트') < NOTICES.find('✨ June bee v333 업데이트'))
 cards = re.findall(r'✨ June bee v334 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v334 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(한 번 눌러 말하기·에코·SCO·진단 바·EN)',

@@ -12,7 +12,7 @@
      꾹 누르기(setOnLongClickListener) = 진동 + openLangPicker("left"|"right") → applyLang →
      버튼 국기·이름( ▾ ) + 번역 방향 즉시 변경 + saveMiniLangs
   ③ strings.xml — widget_mini_longpress_hint
-  ④ versionCode 248 / versionName 1.0.144 · 푸터·여행비서·appVersion 7개 국어 · v208 공지 카드 7개 국어
+  ④ versionCode 248 / versionName 1.0.145 · 푸터·여행비서·appVersion 7개 국어 · v208 공지 카드 7개 국어
      · index.html == assets/index.html · esprima 문법
 
   python3 tests/v208_mini_longpress_lang.py [index.html 경로]
@@ -64,13 +64,13 @@ print('v208 검사 —', path)
 print('\n[① 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 344', vc is not None and int(vc.group(1)) == 344, vc.group(1) if vc else '')
-check('gradle versionName 1.0.144', vn is not None and vn.group(1) == '1.0.144', vn.group(1) if vn else '')
-check('푸터 1.0.144', '<div class="footver">June bee Version 1.0.144</div>' in html)
-check('여행비서 버전 표기 1.0.144', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.144<', html) is not None)
-check('appVersion 7개 국어 = 1.0.144',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.144'[^}]*es:'June bee Version 1\.0\.144'\}", html) is not None)
-check('1.0.7 잔존 0 (1.0.144 안의 1.0.7 은 뺀다)', html.replace('1.0.144', '').count('1.0.7') == 0)
+check('gradle versionCode 345', vc is not None and int(vc.group(1)) == 345, vc.group(1) if vc else '')
+check('gradle versionName 1.0.145', vn is not None and vn.group(1) == '1.0.145', vn.group(1) if vn else '')
+check('푸터 1.0.145', '<div class="footver">June bee Version 1.0.145</div>' in html)
+check('여행비서 버전 표기 1.0.145', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.145<', html) is not None)
+check('appVersion 7개 국어 = 1.0.145',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.145'[^}]*es:'June bee Version 1\.0\.145'\}", html) is not None)
+check('1.0.7 잔존 0 (1.0.145 안의 1.0.7 은 뺀다)', html.replace('1.0.145', '').count('1.0.7') == 0)
 check('v208 공지 카드 7개 국어', html.count('✨ June bee v208') == 7, str(html.count('✨ June bee v208')))
 check('v207·v206·v205 공지 카드 유지 7개 국어',
       html.count('✨ June bee v207') == 7 and html.count('✨ June bee v206') == 7 and html.count('✨ June bee v205') == 7)

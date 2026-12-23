@@ -3,12 +3,12 @@
 
   python3 tests/v335_js_timer_off_free_stt_speed.py [index.html 경로]
 
- ① 버전 335 / 1.0.144 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
+ ① 버전 335 / 1.0.145 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
  ② 자동모드 JS 타이머 OFF — Deepgram 연결 중 armDialogSilence 타이머 없음
     · 오프라인/비상/웹 8000ms 안전망 · 네이티브 setSilenceMs(8000) → 1000/1400 보호
     · MainActivity srEngine(deepgram|whisper|google) 알림
  ③ FreeTransActivity(0원 무료 내장 STT) — EXTRA_PARTIAL_RESULTS true · 말 끝 대기 800L/600L
- ④ 진단 바 v344 route= · 에코 가드 창 그대로
+ ④ 진단 바 v345 route= · 에코 가드 창 그대로
 """
 import hashlib
 import json
@@ -92,22 +92,22 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 335 / 1.0.144 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
+print('\n[① 버전 335 / 1.0.145 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 344 · versionName "1.0.144"',
-      re.search(r'versionCode\s*=\s*344\b', GRADLE_TXT) is not None and 'versionName = "1.0.144"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.144 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.144 · 1.0.134 잔존 0',
-      html.count('June bee Version 1.0.144') == 2
-      and "var V265_VERSION = '1.0.' + '144', V265_VERSION_CODE = 344;" in html
-      and "ver = '1.0.' + '144'" in html
+check('build.gradle.kts versionCode 345 · versionName "1.0.145"',
+      re.search(r'versionCode\s*=\s*345\b', GRADLE_TXT) is not None and 'versionName = "1.0.145"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.145 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.145 · 1.0.134 잔존 0',
+      html.count('June bee Version 1.0.145') == 2
+      and "var V265_VERSION = '1.0.' + '145', V265_VERSION_CODE = 345;" in html
+      and "ver = '1.0.' + '145'" in html
       and '1.0.134' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.144 · 1.0.134 잔존 0',
-      V160.count('June bee Version 1.0.144') == 7 and '1.0.134' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v344 route= (v334 route= 잔존 0)',
-      'version: 344,' in V318 and "var dgTxt = 'v344 route=' + route" in V318 and 'v334 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.145 · 1.0.134 잔존 0',
+      V160.count('June bee Version 1.0.145') == 7 and '1.0.134' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v345 route= (v334 route= 잔존 0)',
+      'version: 345,' in V318 and "var dgTxt = 'v345 route=' + route" in V318 and 'v334 route=' not in V318)
 check('v335 공지 카드 7개 국어 noticeBody 맨 위 · v334 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v335 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v344 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v345 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v334 업데이트'))
 cards = re.findall(r'✨ June bee v335 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v335 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(자동모드·JS 타이머·Deepgram·8초·0원 무료 번역기·0.8)',
@@ -283,8 +283,8 @@ check('FreeTransActivity — 본 앱 음성 코어(DeepgramSpeech·EarphoneForeg
 print('\n[④ 진단 바 v335 · 에코 가드 창 유지]')
 # ======================================================================
 DBT = func_src(V318, 'diagBuildText')
-check("diagBuildText — 'v344 route=' + route · version 335 · v334 prefix 잔존 0",
-      "'v344 route=' + route" in DBT and 'version: 344,' in V318 and "var dgTxt = 'v334 route='" not in V318)
+check("diagBuildText — 'v345 route=' + route · version 335 · v334 prefix 잔존 0",
+      "'v345 route=' + route" in DBT and 'version: 345,' in V318 and "var dgTxt = 'v334 route='" not in V318)
 check('v334 에코 가드 — ECHO_TAIL_MS 3500 · jb334Echo 유지 (3.6초 타이머 확정으로 창을 넘겼던 문제는 v335 타이머 OFF 로 확정이 1.0~1.4초 안에 온다)',
       'var ECHO_TAIL_MS = 3500;' in V334 and 'window.jb334Echo = echoDrop;' in V334
       and 'window.jb334Echo(q))){' in html)
