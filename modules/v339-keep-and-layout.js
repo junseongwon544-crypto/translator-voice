@@ -419,6 +419,10 @@
         if(s && s.earOn && typeof window.jb318.v221EarStop === 'function') window.jb318.v221EarStop();
       }
     }catch(e0){}
+    /* v341 🐛 설정창(#setModal)을 닫을 때 v177 이 '자동 대화 모드'를 되살리지 않게 예약을 지운다
+       · 설정 모달도 v177AwayNow() 의 덮개(…Modal)라서, 자동모드 중에 설정을 열면 v177Resume=true → 닫는 순간 dialogStart 가
+         켜놓기 인식기를 stopRecog() 로 끊어 버렸다 (켜놓기가 꺼진 것처럼 무입력) */
+    try{ if(window.jb177 && typeof window.jb177.state === 'function' && window.jb177.state().resume && typeof window.jb177.stopAuto === 'function') window.jb177.stopAuto('v341-lock', false); }catch(eV341){}
     var ok = false;
     try{ if(window.jb318 && typeof window.jb318.lockStart === 'function') ok = !!window.jb318.lockStart('src'); }catch(e1){ ok = false; }
     lockOn = !!ok;
@@ -524,6 +528,11 @@
     var live = lockActive();
     if(lockOn !== live) lockOn = live;
     if(!live && window.jb339LockOk){ try{ window.jb339LockOk = false; }catch(e8){} }
+    /* v341 🐛 켜놓기 중에는 자동 대화 모드가 되살아나거나 예약이 남지 않게 — 설정창 닫기·모드 시트 같은 UI 전환으로 꺼지지 않는다 */
+    try{
+      if(live && window.jb318 && typeof window.jb318.st === 'function' && window.jb318.st().dialogOn && typeof window.jb318.stopDialog === 'function') window.jb318.stopDialog();
+      if(live && window.jb177 && typeof window.jb177.state === 'function' && window.jb177.state().resume && typeof window.jb177.stopAuto === 'function') window.jb177.stopAuto('v341-lock', false);
+    }catch(eV341t){}
     try{ paintTestExtra(); }catch(e9){}
     try{ ensureChip(); }catch(e10){}
     try{ paintChip(); }catch(e11){}

@@ -113,7 +113,7 @@ check('v337 공지 카드 7개 국어 noticeBody 맨 위 · v336 위 · 비한�
 cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v337 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(3칸 선택 · KeepAlive · v337)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['QR', '길게', '5초']), str(len(cards)))
+      and all(k in cards[0] for k in ['QR', '길게', '5초', '언어', '국기', '오프라인팩', '10초', '켜놓기', '핸즈프리']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
 check('index.html 4,290,000 B 이하 유지', idx_size <= 4290000, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
@@ -142,8 +142,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v337-mode-and-keepalive.js 부트 로드 — v336-fix.js 아래 · </body> 앞 (index 변경은 버전+script 1줄)',
-      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.jb337 = {' in V337 and 'version: 341,' in V337)
+      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb337 = {' in V337 and 'version: 341,' in V337)
 
 # ======================================================================
 print('\n[② 3칸 모드 선택 창 — CSS 숨김 · 단일 모드 버튼 · 7개 국어 문구 · 기술 설명 없음]')

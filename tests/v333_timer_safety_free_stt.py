@@ -147,8 +147,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v333-free-stt.js 부트 로드 — v332-fix.js 아래 · </body> 앞 · v331/v332 기능 유지',
-      '<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.v331Ui' in V331 and 'window.jb332' in V332)
+      '<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.v331Ui' in V331 and 'window.jb332' in V332)
 
 # ======================================================================
 print('\n[② JS 타이머 2500ms 비상 안전망 · Deepgram 기본값 유지 · 명시 delayMs/수동 경로 불변 · 네이티브 2500→1000]')

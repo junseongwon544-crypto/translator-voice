@@ -244,6 +244,7 @@ class MainActivity : Activity() {
     // ---- v221 🎧 이어폰 모드 PRO · 스테레오 L/R TTS · 🚨 SOS 사이렌 ----
     //  이어폰 모드가 켜진 동안 화면이 꺼져도 onPause 에서 Deepgram 스트림을 끊지 않고 유지한다.
     @Volatile private var earphoneMode = false
+    @Volatile private var keepScreenOnRequested = false   // v341 자동 대화 중 화면 켜짐 유지 요청
     @Volatile private var earphoneNoise = true
     @Volatile private var earphoneOutMode = "both"     // both | split
     @Volatile private var earphoneMonitor = true
@@ -3539,6 +3540,21 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun ping(): String = "ok"
+
+        /** v341 📺 자동 대화(마주 보고 대화) 중 화면이 꺼지지 않게 — JS(v341-final-fixes)가 모드에 맞춰 켜고 끈다 (FLAG_KEEP_SCREEN_ON) */
+        @JavascriptInterface
+        fun setKeepScreenOn(on: Boolean): Boolean {
+            return try {
+                ui.post {
+                    try {
+                        if (on) this@MainActivity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        else this@MainActivity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } catch (t: Throwable) { }
+                }
+                keepScreenOnRequested = on
+                true
+            } catch (t: Throwable) { false }
+        }
 
         /** v283 🔐 워커 june-bee-ai 공유 앱 토큰 — 페이지가 AndroidNative.appToken() 으로 읽어 X-JB-App-Token 헤더에 넣는다 */
         @JavascriptInterface

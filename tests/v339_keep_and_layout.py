@@ -104,8 +104,7 @@ check('v160-i18n appVersion 7개 국어 1.0.141 · 1.0.138 잔존 0',
       V160.count('June bee Version 1.0.141') == 7 and '1.0.138' not in V160)
 check('v318-stereo-tier.js version: 341 · 진단 접두어 v341 route= (v338 route= 잔존 0)',
       'version: 341,' in V318 and "var dgTxt = 'v341 route=' + route" in V318 and 'v338 route=' not in V318)
-check('v337-mode-and-keepalive.js version: 341 · kaDesired 가 window.jb339.lockActive() 포함 (켜놓기 시험 KeepAlive)',
-      'version: 341,' in V337 and 'window.jb339 && typeof window.jb339.lockActive' in V337
+check('v337-mode-and-keepalive.js version: 341 · kaDesired 가 window.jb339.lockActive() 포함 (켜놓기 시험 KeepAlive)',      'version: 341,' in V337 and 'window.jb339 && typeof window.jb339.lockActive' in V337
       and 'return !!(s.dialogOn || s.earOn || lk) && !pausedNow();' in func_src(V337, 'kaDesired'))
 check('v339 공지 카드 7개 국어 noticeBody 맨 위 · v338 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v341 업데이트') == 7
@@ -114,7 +113,7 @@ check('v339 공지 카드 7개 국어 noticeBody 맨 위 · v338 위 · 비한�
 cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v339 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(켜놓기 · 배터리 · 순서)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['QR', '길게', '5초']), str(len(cards)))
+      and all(k in cards[0] for k in ['QR', '길게', '5초', '언어', '국기', '오프라인팩', '10초', '켜놓기', '핸즈프리']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
 check('index.html 4,290,000 B 이하 유지 (신규 기능은 전부 모듈로)', idx_size <= 4290000, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
@@ -145,8 +144,7 @@ for bi, b in enumerate(blocks):
         bad_i.append('block %d: %s' % (bi, str(exc)[:80]))
 check('esprima — index.html 인라인 <script> 문법 통과', not bad_i, str(bad_i))
 check('v339-keep-and-layout.js 부트 로드 — v338 아래 · </body> 앞 · window.jb339 version 339',
-      '<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.jb339 = {' in V339 and 'version: 341,' in V339)
+      '<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb339 = {' in V339 and 'version: 341,' in V339)
 
 # ======================================================================
 print('\n[② #1 🔒 켜놓기 모드 (시험) — 테스트 패널 안에만 · Deepgram 이면 JS 확정 타이머 완전 OFF · KeepAlive]')

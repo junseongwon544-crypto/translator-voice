@@ -151,8 +151,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · 변경 모듈 전부 문법 통과', not bad_e, str(bad_e))
 check('v332-fix.js 부트 로드 — v331-ui.js 아래 · </body> 앞 · v331 기능 100% 유지',
-      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in open(path, encoding='utf-8').read()
-      and 'window.v331Ui' in V331
+      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in open(path, encoding='utf-8').read()      and 'window.v331Ui' in V331
       and 'grid-template-areas:"mark word" "mark tag"' in V331)
 
 # ======================================================================

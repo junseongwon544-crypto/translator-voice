@@ -102,7 +102,7 @@ for nm in all_mods:
         bad_e.append(nm + ':' + str(exc)[:70])
 check('esprima — modules 전체 문법 통과 (v341-qr-share.js 포함)', not bad_e, str(bad_e))
 check('v341-qr-share.js 부트 로드 — v339-keep-and-layout.js 다음 · </body> 바로 앞',
-      '<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html)
+      '<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html)
 check('v341 자산 파일 — modules/v341-qr-bee.gif · modules/v341-qr-face.png 존재(0바이트 아님)',
       os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.gif')) > 100000
       and os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-face.png')) > 10000)

@@ -152,8 +152,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v336-fix.js 부트 로드 — v335-silence.js 아래 · </body> 앞',
-      '<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.jb336 = {' in V336 and 'version: 336,' in V336)
+      '<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb336 = {' in V336 and 'version: 336,' in V336)
 
 # ======================================================================
 print('\n[② #1 ⏹ 번역 정지 → 핸즈프리 마이크 즉시 재오픈]')
@@ -513,14 +512,16 @@ print('\n[⑨ #8 말 도중 대기 모드 방지 — 음성 레벨/VAD 로 lastA
 NVL = func_src(V318, 'noteVoiceLevel')
 check('v318 — VOICE_HOLD_MS 1500 · VOICE_DB_EAR -50 / VOICE_DB_AUTO -42 · noteVoiceLevel/touchActivity/recentVoice',
       'var VOICE_HOLD_MS = 1500;' in V318 and 'var VOICE_DB_EAR = -50, VOICE_DB_AUTO = -42;' in V318
-      and 'if(v < th) return false;' in NVL and 'lastVoiceAt = nowMs();' in NVL and 'lastActivityAt = lastVoiceAt;' in NVL
-      and 'function touchActivity(){ lastActivityAt = nowMs(); return true; }' in V318
+      and 'if(v < th) return false;' in NVL and 'lastVoiceAt = nowMs();' in NVL and 'lastActivityAt' not in NVL
+      and 'var VOICE_HOLD_MAX_MS = 3000;' in V318   # v341: 소음 보류 상한 3초
+      and 'function setRealActivity(t){ lastActivityAt = t; voiceHoldUntil = t + VOICE_HOLD_MAX_MS; return t; }' in V318
+      and 'function touchActivity(){ return setRealActivity(nowMs()) || true; }' in V318
       and 'function recentVoice(){ return (lastVoiceAt > 0 && (nowMs() - lastVoiceAt) < VOICE_HOLD_MS); }' in V318)
 check('v318 hookEvents — micLevelDb(db) · speechStart 구독 · tick 최근 1.5초 음성 활동이면 대기 보류 · silencePause 도 보류',
       "window.__jbOn('micLevelDb', function(d){ if(d && typeof d === 'object') noteVoiceLevel(d.db); });" in V318
-      and "window.__jbOn('speechStart', function(){ lastVoiceAt = nowMs(); lastActivityAt = lastVoiceAt; });" in V318
-      and 'if(recentVoice()) lastActivityAt = nowMs();' in V318
-      and "if(recentVoice()){ lastActivityAt = nowMs(); return; }" in V318)
+      and "window.__jbOn('speechStart', function(){ lastVoiceAt = nowMs(); setRealActivity(lastVoiceAt); });" in V318
+      and 'if(recentVoice() && voiceHoldAllowed()) lastActivityAt = nowMs();' in V318
+      and "if(recentVoice() && voiceHoldAllowed()){ lastActivityAt = nowMs(); return; }" in V318)
 check('v318 api — touch/noteVoice/recentVoice/voiceAt/VOICE_HOLD_MS 노출 · resetState 에서 lastVoiceAt=0',
       'touch: touchActivity,' in V318 and 'noteVoice: noteVoiceLevel,' in V318 and 'recentVoice: recentVoice,' in V318
       and 'voiceAt: function(){ return lastVoiceAt; },' in V318 and 'lastVoiceAt = 0;' in V318.split('resetState:')[1][:400])
@@ -571,9 +572,9 @@ r4 = json.loads(q4.eval(r'''(function(){
   /* 말하는 중(음성 500ms 뒤) — 대기로 안 떨어지고 lastActivityAt 이 갱신됨 */
   window.v318.setNow(10500); window.v318.tick();
   o.p105 = window.v318.isPaused();
-  /* 말이 끊기고 10초(10500+10000=20500) 뒤 대기 */
-  window.v318.setNow(20499); window.v318.tick(); o.p20499 = window.v318.isPaused();
-  window.v318.setNow(20501); window.v318.tick(); o.p20501 = window.v318.isPaused();
+  /* v341: 소리만(-30dB)으로는 대기 시계를 3초 넘게 못 미룬다 → 1000+10000=11000 에 대기 */
+  window.v318.setNow(10999); window.v318.tick(); o.p20499 = window.v318.isPaused();
+  window.v318.setNow(11001); window.v318.tick(); o.p20501 = window.v318.isPaused();
   /* B) 낮은 배경 소음(-70dB)은 활동으로 치지 않는다 → 1000+10000=11000 에 대기 */
   window.v318.resetState(); __st.dialogOn = true; __st.earOn = false;
   window.v318.setNow(1000); window.v318.tick();
@@ -601,14 +602,14 @@ r4 = json.loads(q4.eval(r'''(function(){
   /* F) native silencePause 도 최근 음성 1.5초 안이면 보류 */
   window.v318.resetState(); __st.dialogOn = true; __st.earOn = false;
   window.v318.setNow(1000); window.v318.tick();
-  window.v318.setNow(5000); window.__fire('micLevelDb', { db:-30, src:'phone' });
+  window.v318.setNow(5000); window.__fire('speechStart', {});   /* v341: 실제 말만 보류(소리 크기만으로는 상한 3초) */
   window.v318.setNow(6000); window.__fire('silencePause', {});
   o.spHold = window.v318.isPaused();
   window.v318.setNow(9000); window.__fire('silencePause', {});
   o.spFire = window.v318.isPaused();
   return JSON.stringify(o);
 })()'''))
-check('quickjs: 9초 무음 후 말소리 시작(dB -30) → 말 도중(10.5초) 대기 진입 안 함 · 음성 끊기고 10초 뒤(20501)에 대기',
+check('quickjs: 9초 무음 뒤 소리(-30dB)만 → 10.5초 미진입 · v341 소음 보류 상한 3초 → 11초(11001)에 대기',
       r4['p9'] is False and r4['p105'] is False and r4['vAt'] == 10000
       and r4['p20499'] is False and r4['p20501'] is True, str(r4))
 check('quickjs: 배경 소음(-70dB)은 무시 → 11001ms 에 대기 · speechStart 신호는 활동으로 인정(10.5초 미진입 · 20501 대기)',

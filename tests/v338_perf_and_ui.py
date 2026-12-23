@@ -111,7 +111,7 @@ check('v338 공지 카드 7개 국어 noticeBody 맨 위 · v337 위 · 비한�
 cards = re.findall(r'✨ June bee v341 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v338 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(번역 정지 · 방금 모드 · 운영자)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['QR', '길게', '5초']), str(len(cards)))
+      and all(k in cards[0] for k in ['QR', '길게', '5초', '언어', '국기', '오프라인팩', '10초', '켜놓기', '핸즈프리']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
 check('index.html 4,290,000 B 이하 유지 (신규 기능은 전부 모듈로)', idx_size <= 4290000, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
@@ -132,8 +132,7 @@ for nm in all_mods:
         bad_e.append(nm + ':' + str(exc)[:70])
 check('esprima — modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v338-perf-and-ui.js 부트 로드 — v337 아래 · </body> 앞',
-      '<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.jb338 = {' in V338 and 'version: 338,' in V338)
+      '<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.jb338 = {' in V338 and 'version: 338,' in V338)
 
 # ======================================================================
 print('\n[② #1 누수·버벅임 — hidden 폴링 휴식 · TTS onStop · warm 경합 · speaking 고착 감시]')

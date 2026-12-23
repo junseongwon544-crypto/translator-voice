@@ -368,8 +368,7 @@ check('워드마크 색·🐝 마크 그대로 — .jbword i var(--accent) · .j
       '.jbword i{font-style:normal;color:var(--accent);font-weight:900}' in html
       and 'linear-gradient(140deg,#FFC24B 0%,#FF8A3D 55%,#FF6A18 100%)' in html and html.count('.jbword{') == 2)
 check('v331-ui.js 부트 로드 — </body> 앞 <script src="modules/v331-ui.js"> (아래 v332-fix.js) · v310 의 VOICE ::after 는 헤더 로고 안에서 끔',
-      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and '.brandline .jblogo > .jbword::after{content:none!important}' in V331)
+      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and '.brandline .jblogo > .jbword::after{content:none!important}' in V331)
 check('v331-ui.js CSS — 2줄 격자(grid-template-areas:"mark word" "mark tag") · .jbtag 아래줄 표시 · 대문자 태그 · 430px 컴팩트',
       'grid-template-areas:"mark word" "mark tag"' in V331
       and '.brandline .jblogo > .jbtag{grid-area:tag;display:inline-flex!important' in V331

@@ -142,8 +142,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v335-silence.js 부트 로드 — v334-tap-and-autofix.js 아래 · </body> 앞',
-      '<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n</body>' in html
-      and 'window.v335Ms = function(){ return SAFETY_MS; };' in V335
+      '<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n</body>' in html      and 'window.v335Ms = function(){ return SAFETY_MS; };' in V335
       and 'window.v335Off = function(){ return isDeepgram(); };' in V335
       and 'window.jb335 = {' in V335 and 'version: 335,' in V335)
 check('v335 모듈 — SAFETY_MS 8000 · DG_PHONE_MS 1000 · DG_EAR_MS 1400 · srEngine 훅',

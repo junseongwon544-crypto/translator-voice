@@ -414,20 +414,92 @@
     if(id === 'pocket') return chooseEar(true);
     return false;
   }
-  /* 1. 마주 보고 대화 — 기존 자동 모드(#dialogBtn) */
-  function chooseFace(){
-    if(modeNow() === 'face'){ closeSheet(); return true; }
-    /* 기존 v318 등급 규칙 그대로 — 무료는 자동 모드 10회 왕복 맛보기, 소진하면 PRO 잠금 */
-    if(tierNow() === 'free' && freeUsed() >= freeMax()){ toast(T('proOnly')); return false; }
+  /* ---------- v341 🔁 모드 전환 인계 — 이전 모드를 먼저 완전히 끄고 250ms 뒤 새 모드를 켠다 ----------
+     · 제보(2026-12-24 01:39~01:42): 핸즈프리 → 자동: 화면만 바뀌고 무입력(핸즈프리 정리 작업이 새 자동 모드의 마이크·화면 켜짐을 덮어 끔)
+       자동 → 핸즈프리: 전환 자체가 안 넘어감 (모드 시트를 v177 이 '화면 이탈'로 보고 닫을 때 자동 대화를 되살려 핸즈프리를 꺼 버림)
+     · chooseFace/chooseEar: 이전 모드 명시적 선행 종료 → HANDOFF_MS(250ms) 인계 대기 → 새 모드 시작 → 화면 켜짐 재확보
+     · 인계 중(switchingNow)에는 새 카드 탭 무시 · 새 탭이 오면 이전 예약을 취소한다 (연타 방어 토큰) */
+  var HANDOFF_MS = 250;
+  var handoffTimer = null, handoffSeq = 0, handoffAt = 0, handoffTo = '';
+  function switchingNow(){ return !!handoffTimer || (nowMs() - handoffAt) < HANDOFF_MS; }
+  /* v177 이 모드 시트를 '화면 이탈'로 보고 자동 대화를 되살리지 않게 예약 해제 (dialogOn 이면 중지까지 — 시작 전에만 부른다) */
+  function clearAwayResume(){
+    try{ if(window.jb177 && typeof window.jb177.stopAuto === 'function') window.jb177.stopAuto('v341-mode', false); }catch(eAR){}
+    return true;
+  }
+  function keepScreenSync(){
+    try{ if(typeof window.v341KeepScreen === 'function') return window.v341KeepScreen(); }catch(eKS){}
+    return false;
+  }
+  function scheduleHandoff(to){
+    if(handoffTimer){ try{ clearTimeout(handoffTimer); }catch(e0){} handoffTimer = null; }
+    var my = ++handoffSeq;
+    handoffTo = to; handoffAt = nowMs();
+    try{
+      handoffTimer = setTimeout(function(){
+        if(my !== handoffSeq) return;
+        handoffTimer = null; handoffAt = nowMs(); handoffTo = '';
+        try{ if(to === 'face') startFaceNow(); else startEarNow(to === 'pocket'); }catch(e){}
+        try{ paintModeBtn(); }catch(e1){}
+        try{ paintSheet(); }catch(e2){}
+        keepScreenSync();
+      }, HANDOFF_MS);
+    }catch(e){ handoffTimer = null; handoffAt = 0; return false; }
+    return true;
+  }
+  function startFaceNow(){
     var db = el('dialogBtn');
     if(db && typeof db.click === 'function'){ try{ db.click(); }catch(e0){} }
     else { try{ if(window.jb318 && typeof window.jb318.dialogStart === 'function') window.jb318.dialogStart(false); }catch(e1){} }
     if(!stNow().dialogOn){ toast(T('proOnly')); return false; }   /* 게이트에 막힘 — 안전망 */
     closeSheet();
+    try{ syncKeepAlive(true); }catch(e2){}
+    keepScreenSync();
     return true;
+  }
+  function startEarNow(withPocket){
+    var pk = pocketNow();
+    /* 꺼져 있음 — 마이크 방식을 먼저 맞추고(프리미엄 확인 끝) 기존 핸즈프리 버튼(#v221EarBtn)을 눌러 켠다
+       → v318 핸즈프리 게이트(20회 체험 토스트) · v291 배터리 안내창 그대로 */
+    if(withPocket !== pk){
+      try{ if(window.jb297 && typeof window.jb297.setEarMode === 'function') window.jb297.setEarMode(withPocket ? 'pocket' : 'phone'); }catch(e1){}
+    }
+    var eb = el('v221EarBtn');
+    if(eb && typeof eb.click === 'function'){ try{ eb.click(); }catch(e2){} }
+    if(!stNow().earOn){
+      var bn = el('v291BattNotice');
+      var battShown = !!(bn && bn.hidden === false);
+      if(!battShown) toast(T('premiumOnly'));   /* 게이트에 막힘 — 짧은 안내 */
+      return false;
+    }
+    try{ clearAwayResume(); }catch(eAR2){}
+    closeSheet();
+    keepScreenSync();
+    return true;
+  }
+  /* 1. 마주 보고 대화 — 기존 자동 모드(#dialogBtn) */
+  function chooseFace(){
+    if(switchingNow()) return false;   /* 인계 중 — 연타 무시 */
+    if(modeNow() === 'face'){ closeSheet(); return true; }
+    /* 기존 v318 등급 규칙 그대로 — 무료는 자동 모드 10회 왕복 맛보기, 소진하면 PRO 잠금 */
+    if(tierNow() === 'free' && freeUsed() >= freeMax()){ toast(T('proOnly')); return false; }
+    var st = stNow();
+    if(st.earOn){
+      /* 핸즈프리 → 마주 보고 대화: 이전 모드를 먼저 끄고 250ms 뒤 자동 모드 시작 */
+      try{ clearAwayResume(); }catch(eAR0){}
+      try{
+        if(window.jb318 && typeof window.jb318.v221EarStop === 'function') window.jb318.v221EarStop();
+        else if(window.jb221 && typeof window.jb221.earStop === 'function') window.jb221.earStop();
+      }catch(e0){}
+      try{ if(window.jb318 && typeof window.jb318.v221EarStopTimers === 'function') window.jb318.v221EarStopTimers(); }catch(eS){}
+      return scheduleHandoff('face');
+    }
+    clearAwayResume();   /* 자동 시작 전 — v177 예약이 남아 있으면 정리 (dialogOn 이면 중지 포함) */
+    return startFaceNow();
   }
   /* 2·3. 핸즈프리 모드(withPocket=false) · 핸즈프리 이어폰 모드(withPocket=true) — 기존 핸즈프리(#v221EarBtn + #v304EarModeBtn) */
   function chooseEar(withPocket){
+    if(switchingNow()) return false;   /* 인계 중 — 연타 무시 */
     var st = stNow();
     var tier = tierNow();
     var pk = pocketNow();
@@ -445,21 +517,14 @@
       closeSheet();
       return true;
     }
-    /* 꺼져 있음 — 마이크 방식을 먼저 맞추고(프리미엄 확인 끝) 기존 핸즈프리 버튼(#v221EarBtn)을 눌러 켠다
-       → v318 핸즈프리 게이트(20회 체험 토스트) · v291 배터리 안내창 그대로 */
-    if(withPocket !== pk){
-      try{ if(window.jb297 && typeof window.jb297.setEarMode === 'function') window.jb297.setEarMode(withPocket ? 'pocket' : 'phone'); }catch(e1){}
+    /* 자동 모드 → 핸즈프리: 자동 모드를 먼저 완전히 끄고(설정 예약도 정리) 250ms 뒤 핸즈프리 시작 */
+    var wasDialog = !!st.dialogOn;
+    clearAwayResume();   /* dialogOn 이면 여기서 stopDialog 까지 된다 */
+    if(wasDialog && stNow().dialogOn){
+      try{ if(window.jb318 && typeof window.jb318.stopDialog === 'function') window.jb318.stopDialog(); }catch(e3){}
     }
-    var eb = el('v221EarBtn');
-    if(eb && typeof eb.click === 'function'){ try{ eb.click(); }catch(e2){} }
-    if(!stNow().earOn){
-      var bn = el('v291BattNotice');
-      var battShown = !!(bn && bn.hidden === false);
-      if(!battShown) toast(T('premiumOnly'));   /* 게이트에 막힘 — 짧은 안내 */
-      return false;
-    }
-    closeSheet();
-    return true;
+    if(wasDialog) return scheduleHandoff(withPocket ? 'pocket' : 'ear');
+    return startEarNow(withPocket);
   }
   /* ⏹ 대화 끄기 — 현재 모드 종료 */
   function turnOff(){
@@ -474,7 +539,9 @@
       try{ if(window.jb318 && typeof window.jb318.stopDialog === 'function') window.jb318.stopDialog(); }catch(e1){}
     }
     closeSheet();
+    try{ clearAwayResume(); }catch(eAR3){}
     try{ syncKeepAlive(true); }catch(e2){}
+    keepScreenSync();
     return true;
   }
 
@@ -561,6 +628,11 @@
         chooseEar: chooseEar,
         turnOff: turnOff,
         modeNow: modeNow,
+        HANDOFF_MS: HANDOFF_MS,
+        switchingNow: switchingNow,
+        startFaceNow: startFaceNow,
+        startEarNow: startEarNow,
+        clearAwayResume: clearAwayResume,
         syncKeepAlive: syncKeepAlive,
         kaForce: kaForce,
         kaDesired: kaDesired,
