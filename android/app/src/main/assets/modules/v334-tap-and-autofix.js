@@ -263,6 +263,7 @@
 
   var tapSide = null, tapAt = 0;
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v334Tick')) return;
     try{ ensureButtons(); }catch(e0){}
     try{ paint(); }catch(e1){}
     try{ wrapSilence(); }catch(e2){}

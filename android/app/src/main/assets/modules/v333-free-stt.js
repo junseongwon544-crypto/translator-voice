@@ -197,6 +197,7 @@
   }
 
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v333Tick')) return;
     try{ wrapSilence(); }catch(e0){}
     try{ syncScrollLock(); }catch(e1){}
     try{ ensureFreeBtn(); }catch(e2){}

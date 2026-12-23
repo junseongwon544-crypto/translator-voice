@@ -149,6 +149,7 @@
   }
 
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v336Tick')) return;
     try{ injectCss(); }catch(e0){}
     try{ ensureBannerCta(); }catch(e1){}
     try{ bindStopTap(); }catch(e2){}

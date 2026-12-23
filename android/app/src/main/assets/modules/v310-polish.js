@@ -504,7 +504,7 @@
     }catch(e){}
     try{ window.addEventListener('resize', function(){ v310EqualPanes(); }); }catch(e2){}
     try{ setTimeout(v310EqualPanes, 500); setTimeout(v310EqualPanes, 1800); }catch(e3){}
-    try{ setInterval(v310EqualPanes, 4000); }catch(e4){}
+    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310EqualPanes')) return; v310EqualPanes(); }, 4000); }catch(e4){}
   }
 
   /* ===================== A9 #v275Coach 최대 3회 · 꾹 누르기 성공 시 영구 종료 ===================== */
@@ -1399,7 +1399,7 @@
     }catch(e){ return false; }
   }
   function v310StartDirectionFix(){
-    try{ setInterval(v310DirectionTick, 700); }catch(e){}
+    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310DirectionTick')) return; v310DirectionTick(); }, 700); }catch(e){}
     try{
       var out = v310El('out');
       if(out && typeof MutationObserver === 'function'){
@@ -1819,7 +1819,7 @@
         [a, b].forEach(function(r){ if(!r) return; var pt = 0; var mo = new MutationObserver(function(){ if(pt) return; pt = setTimeout(function(){ pt = 0; try{ mo.disconnect(); }catch(eD){} tick(); try{ mo.observe(r, { childList:true, subtree:true }); }catch(eO){} }, 120); }); mo.observe(r, { childList:true, subtree:true }); });
       }
     }catch(e3){}
-    setInterval(function(){ if(anyPrepVisible()) tick(); }, 1500);
+    setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310PrepPoll')) return; if(anyPrepVisible()) tick(); }, 1500);
     v310On(document, 'click', function(ev){
       var b = v310Closest(ev && ev.target, '[data-v310-allview]'); if(!b) return;
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e0){}

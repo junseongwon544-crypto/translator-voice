@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v318 검사 — June bee v318 기능 (현재 1.0.137 / versionCode 337)
+"""v318 검사 — June bee v318 기능 (현재 1.0.138 / versionCode 338)
   🎧 이어폰 모드 (L/R 스테레오) + 10초 무음 자동 대기 + 3단 등급 게이트 (무료 광고 0개)
 
-  ① 버전 319 / 1.0.137 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.138 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html 최소 훅 — jbRequirePro(jb318TierCheck) · 일시정지 가드 · speakText 패닝 훅 · flipListen 훅
        · v202SyncFlightAlerts 등급 훅 · v265CallOpen AI 튜터 숨김 가드 · window.jb318 내부 훅
   ③ MainActivity.kt / DeepgramSpeech.kt — AudioDeviceCallback · getAudioRoute · routeClassNow
@@ -155,20 +155,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.137 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.138 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 337 · versionName "1.0.137"',
-      re.search(r'versionCode\s*=\s*337\b', GRADLE_TXT) is not None and 'versionName = "1.0.137"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.137 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.137 · 1.0.117 잔존 0',
-      html.count('June bee Version 1.0.137') == 2
-      and "var V265_VERSION = '1.0.' + '137', V265_VERSION_CODE = 337;" in html
-      and "ver = '1.0.' + '137'" in html
+check('build.gradle.kts versionCode 338 · versionName "1.0.138"',
+      re.search(r'versionCode\s*=\s*338\b', GRADLE_TXT) is not None and 'versionName = "1.0.138"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.138 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.138 · 1.0.117 잔존 0',
+      html.count('June bee Version 1.0.138') == 2
+      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
+      and "ver = '1.0.' + '138'" in html
       and '1.0.117' not in html and '1.0.114' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.137 · 1.0.117 잔존 0',
-      V160.count('June bee Version 1.0.137') == 7 and '1.0.117' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.138 · 1.0.117 잔존 0',
+      V160.count('June bee Version 1.0.138') == 7 and '1.0.117' not in V160)
 check('v319·v318 공지 카드 7개 국어 noticeBody 맨 위 · v317 아래',
       NOTICES.count('✨ June bee v318 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v337 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
 cards = re.findall(r'✨ June bee v318 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v318 공지 — 비한국어 6개 국어 한글 0건',
@@ -273,7 +273,7 @@ check('startAutoMediaSession — onMediaButtonEvent / onPlay·onPause·onSkipToN
 check('JB_CHAT 무관 — 이어폰 버튼 1번 JS 진입점: window.jb316EarKey 우선 · 없으면 jb222EarphoneSwapTurn',
       "typeof window.jb316EarKey==='function'" in KT and 'window.jb316EarKey(' in KT and 'jb222EarphoneSwapTurn' in KT)
 dsp = KT[KT.find('fun dispatchEarphoneOneTouch(keyCode: Int)'):KT.find('fun dispatchEarphoneOneTouch(keyCode: Int)') + 900]
-check('dispatchEarphoneOneTouch — 320ms 디바운스 (lastEarKeyAt)', 'lastEarKeyAt' in dsp and '< 320L' in dsp)
+check('dispatchEarphoneOneTouch — 디바운스 (lastEarKeyAt · v338 150ms 로 완화)', 'lastEarKeyAt' in dsp and '< 150L' in dsp)
 sdg = KT[KT.find('private fun startDeepgram('):]
 check('startDeepgram Callback — onSilencePause → emit("silencePause")',
       'override fun onSilencePause()' in sdg and 'emit("silencePause"' in sdg)
@@ -312,7 +312,7 @@ check('🤝 동행·번개 — JB_CHAT_OPEN_BETA = true 플래그 · 지금 전 
       and 'function chatMeetOpen(){ try{ return window.JB_CHAT_OPEN_BETA === true; }catch(e){ return false; } }' in V318
       and 'function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() === \'premium\'); }' in V318
       and "mk.textContent = '👑 PREMIUM'" in V318 and "mk.id = 'v318MeetPremMark'" in V318
-      and "if(!chatMeetAllowed()){ block = true; if(tier === 'free') guidePro('meet'); else guidePremium('meet'); }" in V318)
+      and "if(!chatMeetAllowed()){ block = true; guidePremium('meet'); }" in V318)
 check('🎓 AI 튜터 출시 숨김 유지 (JB_TUTOR_ENABLED=false · #v265CallCell/#v265CallBtn 숨김) · 광고 0개 (JB318_ADS_ENABLED=false)',
       'window.JB_TUTOR_ENABLED = false' in V318 and "el('v265CallCell')" in V318 and "el('v265CallBtn')" in V318
       and 'window.JB318_ADS_ENABLED = false' in V318)
@@ -329,9 +329,11 @@ check('L/R 배지 없음 (v325 모노) — paintBadges 는 남은 접두어만 �
       and 'sideOf' not in V318)
 check('패닝 없음 — sideOf · cueKindOf · jb318SpeakPan · stereoRoute · playSideCue 제거 (양쪽 귀 공통 모노)',
       all(k not in V318 for k in ['function sideOf(', 'function cueKindOf(', 'function jb318SpeakPan', 'function stereoRoute(', 'function playSideCue(']))
-check('이어폰 버튼 1번 — jb316EarKey: 대기 중이면 resume(차례 유지) 아니면 자동모드 switchTurnNow · 핸즈프리는 jb222EarphoneSwapTurn',
+check('이어폰 버튼 1번 — jb316EarKey: 대기 중이면 resume(차례 유지) 아니면 자동모드 switchTurnNow(실패 시 flipListen 폴백) · 핸즈프리는 jb222EarphoneSwapTurn',
       'function jb316EarKey(keyCode)' in V318 and 'if(paused) return resume();' in V318
-      and "if(h && typeof h.switchTurnNow === 'function') h.switchTurnNow();" in V318
+      and "if(h && typeof h.switchTurnNow === 'function'){ h.switchTurnNow(); called = true; }" in V318
+      and "if(h2 && typeof h2.flipListen === 'function') h2.flipListen();" in V318
+      and "if(h4 && typeof h4.dialogStart === 'function') h4.dialogStart(true);" in V318
       and 'window.jb222EarphoneSwapTurn(keyCode)' in V318)
 check('일시정지 가드 함수 노출 — window.jb318Paused · window.jb318OnFlip · window.jb325CueRemain · window.jb318TierCheck · window.jb316EarKey',
       all(k in V318 for k in ['window.jb318Paused = jb318Paused;', 'window.jb318OnFlip = jb318OnFlip;',
@@ -408,7 +410,7 @@ E = lambda js: ctx.eval(js)
 J = lambda js: json.loads(ctx.eval(js))
 
 r = J("JSON.stringify({tier:window.jbGetTier(), ver:window.v318.version})")
-check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 319', r['tier'] == 'free' and r['ver'] == 337, str(r))
+check('quickjs: 기본 등급 — 체험 아님 → free · window.v318.version = 338', r['tier'] == 'free' and r['ver'] == 338, str(r))
 r = J("window.__proUnlocked = true; JSON.stringify({tier:window.jbGetTier()})")
 check('quickjs: 기본 등급 — jbProUnlocked() (30일 체험 중) → pro (기존 체험 흐름 호환)', r['tier'] == 'pro', str(r))
 r = J("window.__proUnlocked = false; window.v318.setTier('premium'); JSON.stringify({tier:window.jbGetTier()})")
@@ -420,9 +422,9 @@ check('quickjs: free 자동 모드 — 1~10회차 허용 → 10회 후 tierCheck
       r['gates'] == [True] * 10 and r['turns'] == 10 and r['after'] is False, str(r))
 r = J("window.v318.setTier('pro'); JSON.stringify({gate:window.v318.tierCheck('dialog')})")
 check('quickjs: pro 자동 모드 무제한 허용', r['gate'] is True, str(r))
-r = J("window.v318.setTier('free'); __st.dialogOn=true; window.v318.freeReset(); for(var i=0;i<10;i++){ window.jb318OnFlip('en'); } var pm0=(__calls.proModal||0); window.v318.tick(); JSON.stringify({stopped:__calls.stopDialog>0, proModal:(__calls.proModal||0)-pm0, dialogOn:__st.dialogOn})")
-check('quickjs: free 자동 모드 10회 소진 → tick 이 자동모드 종료 + PRO 안내(proModal)',
-      r['stopped'] is True and r['proModal'] >= 1 and r['dialogOn'] is False, str(r))
+r = J("window.v318.setTier('free'); __st.dialogOn=true; window.v318.freeReset(); for(var i=0;i<10;i++){ window.jb318OnFlip('en'); } var pm0=(__calls.proModal||0); __calls.toast=''; window.v318.tick(); JSON.stringify({stopped:__calls.stopDialog>0, proModal:(__calls.proModal||0)-pm0, dialogOn:__st.dialogOn, toast:__calls.toast})")
+check('quickjs: free 자동 모드 10회 소진 → tick 이 자동모드 종료 + 짧은 PRO 토스트(v338 · proModal 없음)',
+      r['stopped'] is True and r['proModal'] == 0 and r['dialogOn'] is False and r['toast'] == 'PRO 회원만 사용이 가능해요', str(r))
 
 # --- 무료 핸즈프리 20회 ---
 r = J("window.v318.setTier('free'); window.v318.earReset(); __st.earOn=false; window.v318.setNow(50000); var ev={target:{id:'v221EarBtn', parentNode:null}, preventDefault:function(){this.prevented=true;}}; window.v318.clickCapture(ev); var g=window.v318.tierCheck('dialog'); JSON.stringify({blocked:!!ev.prevented, gate:g})")

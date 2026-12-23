@@ -345,6 +345,7 @@
 
   /* ---------- tick ---------- */
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v329Tick')) return;
     try{ headerLayout(); }catch(e0){}
     try{ pocketPaint(); }catch(e1){}
     try{

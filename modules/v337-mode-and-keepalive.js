@@ -3,8 +3,8 @@
      ① 첫 화면의 모드 버튼 3개(자동 대화 · 핸즈프리 · 주머니 모드)를 깔끔한 버튼 1개(#v337ModeBtn)로 묶고,
         누르면 「어떻게 대화할까요?」 3칸 선택 창(바텀시트 #v337Sheet)이 뜬다 (7개 국어)
           1. 마주 보고 대화      — 폰만 들고 버튼 없이 번갈아 대화해요        (기존 자동 모드 · #dialogBtn)
-          2. 이어폰 끼고 대화    — 폰을 테이블에 두고 이어폰으로 들으며 대화해요 (핸즈프리 일반 · #v221EarBtn + 폰 마이크)
-          3. 이어폰 주머니 모드  — 폰이 주머니에 있거나 떨어져 있어도 대화해요 (핸즈프리 주머니 · #v221EarBtn + #v304EarModeBtn)
+          2. 핸즈프리 모드(프리미엄) — 폰을 테이블에 두고 이어폰으로 들으며 대화해요 (핸즈프리 일반 · #v221EarBtn + 폰 마이크)
+          3. 핸즈프리 이어폰 모드(프리미엄) — 폰이 주머니에 있거나 떨어져 있어도 대화해요 (핸즈프리 주머니 · #v221EarBtn + #v304EarModeBtn)
         · 기존 버튼(#dialogBtn · #v221EarBtn · #v304EarModeBtn)은 DOM ID·클릭 핸들러 그대로 두고 CSS 로만 감춘 뒤
           카드 클릭을 기존 버튼 클릭으로 위임한다 → v318 등급 게이트 · v291 배터리 안내 · 기존 토스트 로직 그대로
         · 수동 「한 번 눌러 말하기」 · 「누르고 말하기」 버튼은 메인 화면에 그대로 유지 (기술 설명 문구 노출 없음)
@@ -23,9 +23,34 @@
     modeTitle:{ko:'대화 모드', en:'Talk mode', ja:'会話モード', zh:'对话模式', th:'โหมดสนทนา', vi:'Chế độ trò chuyện', es:'Modo de conversación'},
     faceT:{ko:'마주 보고 대화', en:'Talk face to face', ja:'向かい合って会話', zh:'面对面对话', th:'คุยแบบเห็นหน้า', vi:'Nói chuyện trực tiếp', es:'Hablar cara a cara'},
     faceS:{ko:'폰만 들고 버튼 없이 번갈아 대화해요', en:'Just hold your phone and take turns — no buttons needed', ja:'スマホだけ持って、ボタンなしで交互に話します', zh:'只拿着手机，不用按键轮流说话', th:'ถือแค่โทรศัพท์ คุยสลับกันโดยไม่ต้องกดปุ่ม', vi:'Chỉ cầm điện thoại, nói luân phiên không cần bấm nút', es:'Solo con el móvil, sin botones, hablando por turnos'},
-    earT:{ko:'이어폰 끼고 대화', en:'Talk with earbuds', ja:'イヤホンで会話', zh:'戴耳机对话', th:'คุยด้วยหูฟัง', vi:'Nói chuyện bằng tai nghe', es:'Hablar con auriculares'},
+    earT:{ko:'핸즈프리 모드', en:'Hands-free mode', ja:'ハンズフリーモード', zh:'免提模式', th:'โหมดแฮนด์ฟรี', vi:'Chế độ rảnh tay', es:'Modo manos libres'},
     earS:{ko:'폰을 테이블에 두고 이어폰으로 들으며 대화해요', en:'Leave your phone on the table and listen through your earbuds', ja:'スマホをテーブルに置いて、イヤホンで聞きながら話します', zh:'把手机放在桌上，用耳机边听边聊', th:'วางโทรศัพท์ไว้บนโต๊ะ แล้วฟังผ่านหูฟังขณะคุย', vi:'Đặt điện thoại trên bàn và nghe qua tai nghe khi trò chuyện', es:'Deja el móvil en la mesa y escucha por los auriculares'},
-    pocketT:{ko:'이어폰 주머니 모드', en:'Earbud pocket mode', ja:'イヤホン ポケットモード', zh:'耳机口袋模式', th:'โหมดหูฟังในกระเป๋า', vi:'Chế độ túi tai nghe', es:'Modo bolsillo con auriculares'},
+    pocketT:{ko:'핸즈프리 이어폰 모드', en:'Hands-free earbud mode', ja:'ハンズフリーイヤホンモード', zh:'免提耳机模式', th:'โหมดหูฟังแฮนด์ฟรี', vi:'Chế độ tai nghe rảnh tay', es:'Modo auriculares manos libres'},
+    badgePro:{ko:'PRO', en:'PRO', ja:'PRO', zh:'PRO', th:'PRO', vi:'PRO', es:'PRO'},
+    infoTitle:{ko:'모드 자세히 보기', en:'About this mode', ja:'モードの詳細', zh:'模式详情', th:'รายละเอียดโหมด', vi:'Chi tiết chế độ', es:'Detalles del modo'},
+    infoOpen:{ko:'설명 보기', en:'Details', ja:'説明を見る', zh:'查看说明', th:'ดูรายละเอียด', vi:'Xem chi tiết', es:'Ver detalles'},
+    faceI:{ko:'폰만 들고 마주 앉아 번갈아 말할 때 좋아요. 버튼을 누르지 않아도 말이 끝나면 알아서 번역해 읽어 줘요.\n· 폰 마이크로 듣고 폰 스피커로 들려요 (이어폰을 꽂으면 이어폰으로)\n· 이어폰을 꽂아도 마이크는 폰 마이크를 써요\n· 무료 10회 왕복 맛보기 · PRO 무제한',
+      en:'Great when you sit across from someone and take turns. No buttons — it translates and reads aloud when you finish speaking.\n· Listens with your phone mic and plays on the phone speaker (or connected earbuds)\n· Even with earbuds plugged in, it keeps using the phone mic\n· Free: 10 turns · PRO: unlimited',
+      ja:'スマホだけを持って向かい合って交互に話すときにおすすめ。ボタンを押さなくても話し終えると自動で翻訳して読み上げます。\n· スマホのマイクで聞き、スマホのスピーカー（イヤホン接続時はイヤホン）で再生\n· イヤホンを接続してもマイクはスマホのマイクを使います\n· 無料: 10往復体験 · PRO: 無制限',
+      zh:'只拿手机面对面轮流说话时很好用。不用按键，说完就会自动翻译并朗读。\n· 用手机麦克风收音，从手机扬声器（连接耳机时从耳机）播放\n· 插着耳机也仍然使用手机麦克风\n· 免费：10 轮体验 · PRO：无限',
+      th:'เหมาะเวลานั่งคุยกันถือแค่โทรศัพท์ ไม่ต้องกดปุ่ม พอพูดจบจะแปลและอ่านออกเสียงให้เลย\n· ใช้ไมค์โทรศัพท์ฟัง และเล่นผ่านลำโพงโทรศัพท์ (หรือหูฟังเมื่อเสียบไว้)\n· ต่อหูฟังไว้แล้วก็ยังใช้ไมค์โทรศัพท์อยู่\n· ฟรี: ลอง 10 รอบ · PRO: ไม่จำกัด',
+      vi:'Phù hợp khi cầm mỗi điện thoại ngồi đối diện nói luân phiên. Không cần bấm nút — nói xong sẽ tự dịch và đọc lên.\n· Nghe bằng mic điện thoại và phát qua loa điện thoại (hoặc tai nghe nếu có)\n· Cắm tai nghe vẫn dùng mic điện thoại\n· Miễn phí: dùng thử 10 lượt · PRO: không giới hạn',
+      es:'Ideal para sentarse frente a frente con solo el móvil. Sin botones: al terminar de hablar traduce y lo lee en voz alta.\n· Escucha con el micrófono del móvil y suena por el altavoz (o auriculares conectados)\n· Aunque conectes auriculares, sigue usando el micrófono del móvil\n· Gratis: 10 turnos · PRO: ilimitado'},
+    earI:{ko:'폰을 테이블에 두고 양손이 자유로울 때 좋아요. 이어폰을 끼고 있으면 두 사람의 말을 자동으로 구분해 번역해 들려줘요.\n· 폰 마이크로 듣고 이어폰으로 들려요\n· 화면을 꺼 두어도 계속 대화할 수 있어요\n· 💡 이어폰 버튼 1번: 대기 중이면 다시 시작 · 대화 중이면 상대 차례로 전환',
+      en:'Great when your phone sits on the table and both hands are free. With earbuds in, it tells the two speakers apart and translates aloud.\n· Listens with the phone mic and plays through your earbuds\n· Keeps going even with the screen off\n· 💡 One tap on the earbud: resume when paused · switch to the other speaker when talking',
+      ja:'スマホをテーブルに置いて両手を空けたいときにおすすめ。イヤホンを付けていると二人の話を自動で区別して翻訳し読み上げます。\n· スマホのマイクで聞き、イヤホンで再生\n· 画面を消しても会話を続けられます\n· 💡 イヤホンを1回タップ: 待機中は再開 · 会話中は相手の番へ切替',
+      zh:'手机放在桌上、双手想空出来时很好用。戴着耳机时会自动区分两个人的话，翻译并朗读。\n· 用手机麦克风收音，从耳机播放\n· 熄屏后也能继续对话\n· 💡 轻触耳机一次：暂停时继续 · 对话中切到对方',
+      th:'เหมาะเวลาวางโทรศัพท์บนโต๊ะแล้วอยากให้มือว่าง เมื่อใส่หูฟังไว้จะแยกเสียงสองคนและแปลอ่านให้อัตโนมัติ\n· ใช้ไมค์โทรศัพท์ฟัง เล่นผ่านหูฟัง\n· ปิดจออยู่ก็คุยต่อได้\n· 💡 แตะหูฟัง 1 ครั้ง: ตอนพัก = เล่นต่อ · ตอนคุย = สลับไปฝั่งอีกคน',
+      vi:'Phù hợp khi đặt điện thoại trên bàn và muốn rảnh tay. Khi đeo tai nghe, máy tự phân biệt hai người rồi dịch và đọc lên.\n· Nghe bằng mic điện thoại, phát qua tai nghe\n· Tắt màn hình vẫn trò chuyện tiếp được\n· 💡 Chạm tai nghe 1 lần: đang tạm dừng = tiếp tục · đang nói = chuyển lượt người kia',
+      es:'Ideal con el móvil sobre la mesa y las manos libres. Con auriculares puestos, distingue a las dos personas, traduce y lo lee.\n· Escucha con el micrófono del móvil y suena por los auriculares\n· Sigue funcionando con la pantalla apagada\n· 💡 Un toque en el auricular: reanudar en pausa · cambiar al otro hablante'},
+    pocketI:{ko:'폰이 주머니에 있거나 조금 떨어져 있어도 대화하고 싶을 때 좋아요. 이어폰 마이크로 듣고 이어폰으로 들려줘요.\n· 블루투스 이어폰의 통화용 마이크를 사용해요\n· 주변 소음을 줄여 주지만 인식이 조금 떨어질 수 있어요\n· 💡 폰을 가까이 두고, 이어폰 버튼 1번으로 차례를 바꿔 보세요',
+      en:'Great when the phone stays in your pocket or a bit away. It listens with the earbud mic and plays through your earbuds.\n· Uses the Bluetooth earbud call mic\n· Reduces surrounding noise, but recognition can be a bit weaker\n· 💡 Keep the phone fairly close and tap the earbud once to switch speakers',
+      ja:'スマホをポケットに入れたまま、または少し離れていても会話したいときにおすすめ。イヤホンのマイクで聞き、イヤホンで再生します。\n· Bluetoothイヤホンの通話用マイクを使います\n· 周囲の雑音を抑えますが、認識が少し落ちることがあります\n· 💡 スマホを近くに置き、イヤホンを1回タップで相手の番へ',
+      zh:'手机放在口袋里或离得稍远也想对话时很好用。用耳机麦克风收音，从耳机播放。\n· 使用蓝牙耳机的通话麦克风\n· 会降低周围噪音，但识别可能稍差一些\n· 💡 手机尽量放近一些，轻触耳机一次切换对方',
+      th:'เหมาะเวลามือถืออยู่ในกระเป๋าหรือวางห่างออกไปเล็กน้อย ใช้ไมค์หูฟังฟังและเล่นผ่านหูฟัง\n· ใช้ไมค์สนทนาของหูฟังบลูทูธ\n· ช่วยลดเสียงรอบข้าง แต่การรู้จำอาจด้อยลงเล็กน้อย\n· 💡 วางโทรศัพท์ไว้ใกล้ๆ แล้วแตะหูฟัง 1 ครั้งเพื่อสลับฝั่ง',
+      vi:'Phù hợp khi điện thoại trong túi hoặc để hơi xa. Nghe bằng mic tai nghe và phát qua tai nghe.\n· Dùng mic gọi của tai nghe Bluetooth\n· Giảm tiếng ồn xung quanh nhưng nhận dạng có thể yếu hơn chút\n· 💡 Để điện thoại gần một chút và chạm tai nghe 1 lần để đổi lượt',
+      es:'Ideal con el móvil en el bolsillo o un poco lejos. Escucha con el micrófono del auricular y suena por los auriculares.\n· Usa el micrófono de llamadas del auricular Bluetooth\n· Reduce el ruido ambiente, pero el reconocimiento puede ser algo menor\n· 💡 Deja el móvil cerca y toca el auricular una vez para cambiar de hablante'},
+    badgePrem:{ko:'프리미엄', en:'Premium', ja:'プレミアム', zh:'高级', th:'พรีเมียม', vi:'Premium', es:'Premium'}, 
     pocketS:{ko:'폰이 주머니에 있거나 떨어져 있어도 대화해요', en:'Talk even with your phone in your pocket or far away', ja:'スマホがポケットの中や離れた場所にあっても話せます', zh:'手机在口袋里或放在远处也能对话', th:'คุยได้แม้โทรศัพท์อยู่ในกระเป๋าหรืออยู่ไกล', vi:'Vẫn trò chuyện được dù điện thoại trong túi hay ở xa', es:'Habla aunque el móvil esté en el bolsillo o lejos'},
     stop:{ko:'⏹ 대화 끄기', en:'⏹ Turn off', ja:'⏹ 会話をオフ', zh:'⏹ 关闭对话', th:'⏹ ปิดโหมดสนทนา', vi:'⏹ Tắt trò chuyện', es:'⏹ Apagar conversación'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
@@ -131,11 +156,31 @@
         '#v337Sheet .v337card .v337ci{flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1}' +
         '#v337Sheet .v337card .v337ct{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}' +
         '#v337Sheet .v337card .v337cttl{font-size:16px;font-weight:900;line-height:1.25;letter-spacing:-.2px;word-break:keep-all}' +
+        '#v337Sheet .v337card .v337cttlRow{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}' +
+        '#v337Sheet .v337card .v337bdg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:900;line-height:1.5;letter-spacing:.1px;white-space:nowrap}' +
+        '#v337Sheet .v337card .v337bdg.bPro{background:#FFF1E0;color:#D84315;border:1px solid #FFB27A}' +
+        '#v337Sheet .v337card .v337bdg.bPrem{background:linear-gradient(135deg,#FFE082,#FFB300);color:#4A2C00;border:1px solid #E6A200}' +
+        'html[data-theme="dark"] #v337Sheet .v337card .v337bdg.bPro{background:#3a2415;color:#FFCC9A;border-color:#8a4b1d}' +
+        'html[data-theme="dark"] #v337Sheet .v337card .v337bdg.bPrem{background:#4a3706;color:#FFE082;border-color:#B8860B}' +
         '#v337Sheet .v337card .v337csub{font-size:12.5px;font-weight:700;line-height:1.4;color:var(--sub,#666);word-break:keep-all}' +
         '#v337Sheet .v337card .v337ck{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:transparent;box-sizing:border-box}' +
         '#v337Sheet .v337card.on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent) inset}' +
         '#v337Sheet .v337card.on .v337ci{background:var(--accent);color:#fff}' +
         '#v337Sheet .v337card.on .v337ck{border-color:var(--accent);background:var(--accent);color:#fff}' +
+        /* v338: 카드 오른쪽 ? 버튼 → 모드 상세 설명 시트 */
+        '#v337Sheet .v337card .v337rt{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}' +
+        '#v337Sheet .v337card .v337info{flex:0 0 26px;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--sub,#666);font-family:inherit;font-size:13px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '#v337Sheet .v337card .v337info:active{transform:scale(.94)}' +
+        '#v337Info{position:fixed;inset:0;z-index:100070;display:none}' +
+        '#v337Info.on{display:block}' +
+        '#v337Info .v337infBg{position:absolute;inset:0;background:rgba(8,10,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}' +
+        '#v337Info .v337infPn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,420px);max-height:80vh;overflow-y:auto;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border-radius:20px;padding:16px 15px;box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:inherit}' +
+        '#v337Info .v337infHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}' +
+        '#v337Info .v337infIco{flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1}' +
+        '#v337Info .v337infTtl{flex:1 1 auto;min-width:0;font-size:17px;font-weight:900;line-height:1.25;letter-spacing:-.2px}' +
+        '#v337Info .v337infX{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--fill);color:var(--ink);font-size:14px;font-weight:900;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center}' +
+        '#v337Info .v337infBody{font-size:13.5px;font-weight:700;line-height:1.6;white-space:pre-line;word-break:keep-all;color:var(--ink)}' +
+        '#v337Info .v337infClose{display:block;width:100%;margin-top:12px;padding:12px 10px;border-radius:14px;border:0;background:var(--accent,#FF6A18);color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}' +
         '#v337Sheet .v337stop{display:block;width:100%;margin-top:11px;padding:13px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '#v337Sheet .v337stop[hidden]{display:none !important}' +
         /* 360px 좁은 화면 — 카드 여백만 살짝 줄여 줄바꿈·잘림 없이 */
@@ -188,11 +233,13 @@
   }
 
   /* ---------- 3칸 선택 창 ---------- */
-  function cardHtml(id, ico){
-    return '<button type="button" class="v337card" id="v337Card_' + id + '" data-v337-card="' + id + '" aria-pressed="false">' +
+  function cardHtml(id, ico, badge){
+    /* v338: 카드 본체 = 모드 선택(div role=button · 안에 버튼을 못 넣으므로) · 오른쪽 ? 버튼 = 상세 설명(열기/닫기) */
+    return '<div role="button" tabindex="0" class="v337card" id="v337Card_' + id + '" data-v337-card="' + id + '" aria-pressed="false">' +
       '<span class="v337ci" aria-hidden="true">' + ico + '</span>' +
-      '<span class="v337ct"><b class="v337cttl" id="v337CT_' + id + '"></b><span class="v337csub" id="v337CS_' + id + '"></span></span>' +
-      '<span class="v337ck" aria-hidden="true">✓</span></button>';
+      '<span class="v337ct"><span class="v337cttlRow"><b class="v337cttl" id="v337CT_' + id + '"></b><span class="v337bdg ' + (badge === 'pro' ? 'bPro' : 'bPrem') + '" id="v337CB_' + id + '"></span></span><span class="v337csub" id="v337CS_' + id + '"></span></span>' +
+      '<span class="v337rt"><span class="v337ck" aria-hidden="true" id="v337CK_' + id + '">✓</span><button type="button" class="v337info" id="v337InfoBtn_' + id + '" data-v337-info="' + id + '" aria-label="?">?</button></span>' +
+      '</div>';
   }
   function ensureSheet(){
     try{
@@ -204,7 +251,7 @@
         '<div class="v337sheetBg" data-v337-close="1"></div>' +
         '<div class="v337sheet" role="dialog" aria-modal="true" aria-labelledby="v337SheetTitle">' +
           '<div class="v337shHead"><b id="v337SheetTitle" class="v337shTtl"></b><button type="button" class="v337shX" id="v337SheetX" aria-label="">✕</button></div>' +
-          '<div class="v337cards">' + cardHtml('face', '🔁') + cardHtml('ear', '🎧') + cardHtml('pocket', '👖') + '</div>' +
+          '<div class="v337cards">' + cardHtml('face', '🔁', 'pro') + cardHtml('ear', '🎧', 'prem') + cardHtml('pocket', '👖', 'prem') + '</div>' +
           '<button type="button" class="v337stop" id="v337Stop" hidden></button>' +
         '</div>';
       document.body.appendChild(w);
@@ -218,7 +265,15 @@
     w.__v337Bound = true;
     w.addEventListener('click', function(ev){
       var t = ev && ev.target;
-      var card = null, closeBtn = null, stopBtn = null;
+      var card = null, closeBtn = null, stopBtn = null, infoBtn = null;
+      /* v338: ? 버튼은 모드 선택과 분리 — 상세 설명만 연다 (stopPropagation) */
+      try{ infoBtn = (t && t.closest) ? t.closest('[data-v337-info]') : null; }catch(eI){ infoBtn = null; }
+      if(infoBtn){
+        try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(eS0){}
+        try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(eS1){}
+        openInfo(infoBtn.getAttribute ? infoBtn.getAttribute('data-v337-info') : '');
+        return;
+      }
       try{ card = (t && t.closest) ? t.closest('[data-v337-card]') : null; }catch(e0){ card = null; }
       try{ closeBtn = (t && t.closest) ? t.closest('#v337SheetX') : null; }catch(e1){ closeBtn = null; }
       try{ stopBtn = (t && t.closest) ? t.closest('#v337Stop') : null; }catch(e2){ stopBtn = null; }
@@ -227,6 +282,81 @@
       if(closeBtn){ closeSheet(); return; }
       if(stopBtn){ turnOff(); return; }
     });
+    try{
+      w.addEventListener('keydown', function(ev){
+        var t = ev && ev.target;
+        var key = ev && (ev.key || '');
+        if(key !== 'Enter' && key !== ' ' && key !== 'Spacebar') return;
+        var card = null;
+        try{ card = (t && t.closest) ? t.closest('[data-v337-card]') : null; }catch(eK0){ card = null; }
+        var infoBtn = null;
+        try{ infoBtn = (t && t.closest) ? t.closest('[data-v337-info]') : null; }catch(eK1){ infoBtn = null; }
+        if(infoBtn){ try{ ev.preventDefault(); }catch(eK2){} openInfo(infoBtn.getAttribute('data-v337-info')); return; }
+        if(card && t === card){ try{ ev.preventDefault(); }catch(eK3){} onCardTap(card.getAttribute('data-v337-card')); }
+      });
+    }catch(eKB){}
+    return true;
+  }
+
+  /* ---------- v338 ? 버튼 → 모드 상세 설명 시트 (#v337Info) ---------- */
+  var INFO_KEYS = { face:'faceI', ear:'earI', pocket:'pocketI' };
+  function infoName(id){
+    if(id === 'face') return T('faceT');
+    if(id === 'ear') return T('earT');
+    if(id === 'pocket') return T('pocketT');
+    return '';
+  }
+  function infoIco(id){ return id === 'face' ? '🔁' : (id === 'ear' ? '🎧' : (id === 'pocket' ? '👖' : '💬')); }
+  function ensureInfo(){
+    try{
+      if(el('v337Info')) return true;
+      if(typeof document === 'undefined' || !document || !document.body || !document.createElement) return false;
+      var w = document.createElement('div');
+      w.id = 'v337Info'; w.hidden = true;
+      w.innerHTML =
+        '<div class="v337infBg" data-v337-infoclose="1"></div>' +
+        '<div class="v337infPn" role="dialog" aria-modal="true" aria-labelledby="v337InfoTtl">' +
+          '<div class="v337infHead"><span class="v337infIco" id="v337InfoIco" aria-hidden="true"></span><b class="v337infTtl" id="v337InfoTtl"></b><button type="button" class="v337infX" id="v337InfoX" aria-label="">✕</button></div>' +
+          '<div class="v337infBody" id="v337InfoBody"></div>' +
+          '<button type="button" class="v337infClose" id="v337InfoClose"></button>' +
+        '</div>';
+      document.body.appendChild(w);
+      w.addEventListener('click', function(ev){
+        var t = ev && ev.target;
+        var closeHit = null;
+        try{ closeHit = (t && t.closest) ? t.closest('#v337InfoX,#v337InfoClose,[data-v337-infoclose]') : null; }catch(eC){ closeHit = null; }
+        if(closeHit) closeInfo();
+      });
+      return true;
+    }catch(e){ return false; }
+  }
+  var infoCur = '';
+  function openInfo(id){
+    if(!INFO_KEYS[id]) return false;
+    ensureInfo();
+    var w = el('v337Info'); if(!w) return false;
+    infoCur = id;
+    paintInfo();
+    try{ w.hidden = false; }catch(e0){}
+    if(w.classList) w.classList.add('on');
+    return true;
+  }
+  function closeInfo(){
+    var w = el('v337Info'); if(!w) return false;
+    if(w.classList) w.classList.remove('on');
+    try{ w.hidden = true; }catch(e){}
+    infoCur = '';
+    return true;
+  }
+  function paintInfo(){
+    var w = el('v337Info'); if(!w) return false;
+    var id = infoCur || 'face';
+    var tt = el('v337InfoTtl'); if(tt && tt.textContent !== infoName(id)) tt.textContent = infoName(id);
+    var ic = el('v337InfoIco'); if(ic && ic.textContent !== infoIco(id)) ic.textContent = infoIco(id);
+    var bd = el('v337InfoBody'); var btxt = T(INFO_KEYS[id]);
+    if(bd && bd.textContent !== btxt) bd.textContent = btxt;
+    var x = el('v337InfoX'); if(x && x.setAttribute && x.getAttribute('aria-label') !== T('close')) x.setAttribute('aria-label', T('close'));
+    var cl = el('v337InfoClose'); if(cl && cl.textContent !== T('close')) cl.textContent = T('close');
     return true;
   }
   function paintSheet(){
@@ -239,9 +369,13 @@
       var id = ids[i];
       var card = el('v337Card_' + id); if(!card) continue;
       var info = modeInfo(id);
-      var tt = el('v337CT_' + id), ss = el('v337CS_' + id);
+      var tt = el('v337CT_' + id), ss = el('v337CS_' + id), bd = el('v337CB_' + id);
       if(tt && tt.textContent !== info.t) tt.textContent = info.t;
       if(ss && ss.textContent !== info.s) ss.textContent = info.s;
+      var bt = T(id === 'face' ? 'badgePro' : 'badgePrem');
+      if(bd && bd.textContent !== bt) bd.textContent = bt;
+      var ib = el('v337InfoBtn_' + id);
+      if(ib && ib.setAttribute){ var iar = T('infoTitle') + ' — ' + info.t; try{ if(ib.getAttribute('aria-label') !== iar){ ib.setAttribute('aria-label', iar); ib.title = T('infoOpen'); } }catch(eIB){} }
       var on = (m === id);
       if(card.classList){ if(on) card.classList.add('on'); else card.classList.remove('on'); }
       try{ card.setAttribute('aria-pressed', on ? 'true' : 'false'); }catch(e0){}
@@ -258,6 +392,7 @@
   function openSheet(){
     try{ injectCss(); }catch(e0){}
     try{ ensureSheet(); }catch(e1){}
+    try{ closeInfo(); }catch(eI0){}
     var w = el('v337Sheet'); if(!w) return false;
     paintSheet();
     if(w.classList) w.classList.add('on');
@@ -265,6 +400,7 @@
     return true;
   }
   function closeSheet(){
+    try{ closeInfo(); }catch(eIC){}
     var w = el('v337Sheet'); if(!w) return false;
     if(w.classList) w.classList.remove('on');
     try{ w.hidden = true; }catch(e){}
@@ -290,7 +426,7 @@
     closeSheet();
     return true;
   }
-  /* 2·3. 이어폰 끼고 대화(withPocket=false) · 이어폰 주머니 모드(withPocket=true) — 기존 핸즈프리(#v221EarBtn + #v304EarModeBtn) */
+  /* 2·3. 핸즈프리 모드(withPocket=false) · 핸즈프리 이어폰 모드(withPocket=true) — 기존 핸즈프리(#v221EarBtn + #v304EarModeBtn) */
   function chooseEar(withPocket){
     var st = stNow();
     var tier = tierNow();
@@ -388,11 +524,16 @@
   }
 
   function tick(){
-    try{ injectCss(); }catch(e0){}
-    try{ ensureModeBtn(); }catch(e1){}
-    try{ ensureSheet(); }catch(e2){}
-    try{ paintModeBtn(); }catch(e3){}
-    try{ var w = el('v337Sheet'); if(w && w.classList && w.classList.contains('on')) paintSheet(); }catch(e4){}
+    /* v338: 숨은 화면(document.hidden)에서는 UI 를 다시 그리지 않는다 — 선연결(KeepAlive) 동기화만 유지 */
+    var hid = false;
+    try{ hid = !!(typeof document !== 'undefined' && document && document.hidden); }catch(eH){}
+    if(!hid){
+      try{ injectCss(); }catch(e0){}
+      try{ ensureModeBtn(); }catch(e1){}
+      try{ ensureSheet(); }catch(e2){}
+      try{ paintModeBtn(); }catch(e3){}
+      try{ var w = el('v337Sheet'); if(w && w.classList && w.classList.contains('on')) paintSheet(); }catch(e4){}
+    }
     try{ syncKeepAlive(false); }catch(e5){}
   }
   function init(){
@@ -406,13 +547,15 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 337,
+        version: 338,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,
         paintModeBtn: paintModeBtn,
         onCardTap: onCardTap,
         chooseFace: chooseFace,
+        badgeOf: function(id){ return T(id === 'face' ? 'badgePro' : 'badgePrem'); },
+        openInfo: openInfo, closeInfo: closeInfo, paintInfo: paintInfo, infoCur: function(){ return infoCur; }, infoName: infoName,
         chooseEar: chooseEar,
         turnOff: turnOff,
         modeNow: modeNow,

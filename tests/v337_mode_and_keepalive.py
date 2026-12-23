@@ -3,7 +3,7 @@
 
   python3 tests/v337_mode_and_keepalive.py [index.html 경로]
 
- ① 버전 337 / 1.0.137 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드
+ ① 버전 337 / 1.0.138 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드
  ② 3칸 모드 선택 창 — 기존 버튼 CSS 숨김 · 단일 모드 버튼 · 7개 국어 문구 정확 · 기술 설명 문구 없음
  ③ quickjs: 마주 보고 대화 — 무료 체험 소진 → 「PRO 회원만 사용이 가능해요」 · 남으면 dialogBtn 클릭 · 활성 모드면 닫기만
  ④ quickjs: 이어폰 끼고 대화 / 이어폰 주머니 모드 — 등급·체험 규칙 v318 위임 · 잠금 토스트 · 핸즈프리·주머니 버튼 클릭 위임 · 배터리 안내창
@@ -93,27 +93,27 @@ def cut(a, b, src):
 
 
 # ======================================================================
-print('\n[① 버전 337 / 1.0.137 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드]')
+print('\n[① 버전 337 / 1.0.138 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 337 · versionName "1.0.137"',
-      re.search(r'versionCode\s*=\s*337\b', GRADLE_TXT) is not None and 'versionName = "1.0.137"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.137 푸터 2곳 · V265_VERSION_CODE 337 · 폴백 1.0.137 · 1.0.136 잔존 0',
-      html.count('June bee Version 1.0.137') == 2
-      and "var V265_VERSION = '1.0.' + '137', V265_VERSION_CODE = 337;" in html
-      and "ver = '1.0.' + '137'" in html
-      and '1.0.136' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.137 · 1.0.136 잔존 0',
-      V160.count('June bee Version 1.0.137') == 7 and '1.0.136' not in V160)
-check('v318-stereo-tier.js version: 337 · 진단 접두어 v337 route= (v336 route= 잔존 0)',
-      'version: 337,' in V318 and "var dgTxt = 'v337 route=' + route" in V318 and 'v336 route=' not in V318)
+check('build.gradle.kts versionCode 338 · versionName "1.0.138"',
+      re.search(r'versionCode\s*=\s*338\b', GRADLE_TXT) is not None and 'versionName = "1.0.138"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.138 푸터 2곳 · V265_VERSION_CODE 337 · 폴백 1.0.138 · 1.0.137 잔존 0',
+      html.count('June bee Version 1.0.138') == 2
+      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
+      and "ver = '1.0.' + '138'" in html
+      and '1.0.137' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.138 · 1.0.137 잔존 0',
+      V160.count('June bee Version 1.0.138') == 7 and '1.0.137' not in V160)
+check('v318-stereo-tier.js version: 337 · 진단 접두어 v338 route= (v336 route= 잔존 0)',
+      'version: 338,' in V318 and "var dgTxt = 'v338 route=' + route" in V318 and 'v336 route=' not in V318)
 check('v337 공지 카드 7개 국어 noticeBody 맨 위 · v336 위 · 비한국어 6개 한글 0건',
-      NOTICES.count('✨ June bee v337 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v337 업데이트" % lg) in NOTICES for lg in LANGS)
-      and NOTICES.find('✨ June bee v337 업데이트') < NOTICES.find('✨ June bee v336 업데이트') < NOTICES.find('✨ June bee v335 업데이트'))
-cards = re.findall(r'✨ June bee v337 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v338 업데이트') == 7
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES for lg in LANGS)
+      and NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v336 업데이트') < NOTICES.find('✨ June bee v335 업데이트'))
+cards = re.findall(r'✨ June bee v338 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v337 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(3칸 선택 · KeepAlive · v337)',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['3칸 선택', 'KeepAlive', 'v337']), str(len(cards)))
+      and all(k in cards[0] for k in ['번역 정지', '방금 모드', '운영자']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
 check('index.html 4,290,000 B 이하 유지', idx_size <= 4290000, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
@@ -142,8 +142,8 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v337-mode-and-keepalive.js 부트 로드 — v336-fix.js 아래 · </body> 앞 (index 변경은 버전+script 1줄)',
-      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n</body>' in html
-      and 'window.jb337 = {' in V337 and 'version: 337,' in V337)
+      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n</body>' in html
+      and 'window.jb337 = {' in V337 and 'version: 338,' in V337)
 
 # ======================================================================
 print('\n[② 3칸 모드 선택 창 — CSS 숨김 · 단일 모드 버튼 · 7개 국어 문구 · 기술 설명 없음]')
@@ -151,11 +151,11 @@ print('\n[② 3칸 모드 선택 창 — CSS 숨김 · 단일 모드 버튼 · 7
 TT = cut('var V337_T = {', 'var KA_RESEND_MS', V337)
 check('CSS — 기존 모드 버튼 3개(#dialogBtn · #v221EarBtn · #v304EarModeBtn) 시각적 숨김 (DOM·핸들러 유지)',
       '#v222ModeRow.v222mgmtrow #v221EarBtn,#v222ModeRow.v222mgmtrow #v304EarModeBtn,.dlgrow>#dialogBtn{display:none !important}' in V337)
-check('한국어 문구 정확 — 제목 · 카드 3개 제목/설명',
+check('한국어 문구 정확 — 제목 · 카드 3개 제목/설명 (v338 새 이름 · 핸즈프리 모드 / 핸즈프리 이어폰 모드)',
       TT.count("{ko:'어떻게 대화할까요?'") == 1
       and TT.count("ko:'마주 보고 대화'") == 1 and TT.count("ko:'폰만 들고 버튼 없이 번갈아 대화해요'") == 1
-      and TT.count("ko:'이어폰 끼고 대화'") == 1 and TT.count("ko:'폰을 테이블에 두고 이어폰으로 들으며 대화해요'") == 1
-      and TT.count("ko:'이어폰 주머니 모드'") == 1 and TT.count("ko:'폰이 주머니에 있거나 떨어져 있어도 대화해요'") == 1)
+      and TT.count("ko:'핸즈프리 모드'") == 1 and TT.count("ko:'폰을 테이블에 두고 이어폰으로 들으며 대화해요'") == 1
+      and TT.count("ko:'핸즈프리 이어폰 모드'") == 1 and TT.count("ko:'폰이 주머니에 있거나 떨어져 있어도 대화해요'") == 1)
 check('잠금 짧은 토스트 문구 정확 — 「PRO 회원만 사용이 가능해요」 · 「프리미엄 회원만 사용이 가능해요」',
       "proOnly:{ko:'PRO 회원만 사용이 가능해요'" in TT and "premiumOnly:{ko:'프리미엄 회원만 사용이 가능해요'" in TT)
 lang_ok = True
@@ -171,12 +171,13 @@ for k in ['title', 'modeTitle', 'faceT', 'faceS', 'earT', 'earS', 'pocketT', 'po
     if k not in ('ariaOpen',) and HANGUL.search(re.sub(r"ko:'[^']*'", '', row)):
         lang_ok = False
 check('7개 국어 번역 — 13개 키 모두 ko/en/ja/zh/th/vi/es · 비한국어 줄에 한글 0건', lang_ok)
-check('괄호 안 기술 설명 금지 — T 문구에 마이크·괄호 설명 없음',
-      '마이크' not in TT and '폰 마이크' not in TT and '이어폰으로 듣기' not in TT and '(' not in re.sub(r"[a-zA-Z_]", '', TT))
+TTC = TT.split('badgePro')[0]   # v338: 카드 문구 블록만 — 상세 설명(faceI·earI·pocketI)은 줄바꿈·괄호 안내 허용
+check('괄호 안 기술 설명 금지 — 카드 T 문구에 마이크·괄호 설명 없음',
+      '마이크' not in TTC and '폰 마이크' not in TTC and '이어폰으로 듣기' not in TTC and '(' not in re.sub(r"[a-zA-Z_]", '', TTC))
 check('단일 모드 버튼 — #v337ModeBtn 을 #dialogBtn 앞에 삽입 · aria-haspopup=dialog · 시트 #v337Sheet(3칸 카드 face/ear/pocket)',
       "b.id = 'v337ModeBtn'" in V337 and 'db.parentNode.insertBefore(b, db)' in V337
       and "b.setAttribute('aria-haspopup', 'dialog')" in V337
-      and "w.id = 'v337Sheet'" in V337 and "cardHtml('face', '🔁')" in V337 and "cardHtml('ear', '🎧')" in V337 and "cardHtml('pocket', '👖')" in V337)
+      and "w.id = 'v337Sheet'" in V337 and "cardHtml('face', '🔁', 'pro')" in V337 and "cardHtml('ear', '🎧', 'prem')" in V337 and "cardHtml('pocket', '👖', 'prem')" in V337)
 check('시트 — 활성 모드면 현재 모드명을 버튼에 표시(.on) · 시트 안 ⏹ 대화 끄기(#v337Stop) 표시',
       "info.ico" in func_src(V337, 'paintModeBtn') and "b.classList.add('on')" in func_src(V337, 'paintModeBtn')
       and "el('v337Stop')" in func_src(V337, 'paintSheet') and "stp.hidden = !show" in func_src(V337, 'paintSheet'))
@@ -308,8 +309,8 @@ check('quickjs: ⏹ 대화 끄기 → 핸즈프리·자동 모두 종료 · 시�
       r['off'] is True and r['offSt'] == {'ear': False, 'dlg': False} and r['sheetOpen'] is True and r['sheetHidden'] is False
       and r['sheetClosed'] is True, '')
 check('quickjs: 모드 버튼 라벨 — 마주 보고 대화 / 이어폰 끼고 대화 / 이어폰 주머니 모드(활성 .on) · 꺼짐 → 대화 모드',
-      r['labFace'] == '마주 보고 대화' and r['labFaceOn'] is True and r['labEar'] == '이어폰 끼고 대화'
-      and r['labPocket'] == '이어폰 주머니 모드' and r['labIdle'] == '대화 모드' and r['labIdleOn'] is False, '')
+      r['labFace'] == '마주 보고 대화' and r['labFaceOn'] is True and r['labEar'] == '핸즈프리 모드'
+      and r['labPocket'] == '핸즈프리 이어폰 모드' and r['labIdle'] == '대화 모드' and r['labIdleOn'] is False, '')
 
 # ---- ⑥ 선연결 상태 동기화 ----
 q2 = quickjs.Context()

@@ -125,6 +125,7 @@
     }catch(e){ return false; }
   }
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v332Tick')) return;
     try{ fixOrder(); }catch(e0){}
     try{ syncDiagClass(); }catch(e1){}
   }

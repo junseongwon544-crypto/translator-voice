@@ -133,20 +133,20 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('\n[① 버전 · 1.0.137 9군데 · v258 공지 7개 국어 · esprima · assets]')
+print('\n[① 버전 · 1.0.138 9군데 · v258 공지 7개 국어 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 337', vc is not None and int(vc.group(1)) == 337, vc.group(1) if vc else '')
-check('gradle versionName 1.0.137', vn is not None and vn.group(1) == '1.0.137', vn.group(1) if vn else '')
-check('푸터 1.0.137', '<div class="footver">June bee Version 1.0.137</div>' in html)
-check('여행비서 버전 표기 1.0.137', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.137<', html) is not None)
-check('appVersion 7개 국어 = 1.0.137 · 1.0.137 정확히 9군데 (다른 하드코딩 없음)',
-      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.137'[^}]*es:'June bee Version 1\.0\.137'\}", html) is not None
-      and html.count('1.0.137') == 9, str(html.count('1.0.137')))
+check('gradle versionCode 338', vc is not None and int(vc.group(1)) == 338, vc.group(1) if vc else '')
+check('gradle versionName 1.0.138', vn is not None and vn.group(1) == '1.0.138', vn.group(1) if vn else '')
+check('푸터 1.0.138', '<div class="footver">June bee Version 1.0.138</div>' in html)
+check('여행비서 버전 표기 1.0.138', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.138<', html) is not None)
+check('appVersion 7개 국어 = 1.0.138 · 1.0.138 정확히 9군데 (다른 하드코딩 없음)',
+      re.search(r"appVersion:\{ko:'June bee Version 1\.0\.138'[^}]*es:'June bee Version 1\.0\.138'\}", html) is not None
+      and html.count('1.0.138') == 9, str(html.count('1.0.138')))
 check('v258 공지 카드 7개 국어 · 비한국어 6장 한글 0건 · v257·v256 카드보다 앞 (v262 카드가 그 위에 붙는다)',
       html.count('✨ June bee v258 ') == 7
-      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v337 " % lg) in html) for lg in LANGS)
+      and all((("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 " % lg) in html) for lg in LANGS)
       and html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
       and html.find('✨ June bee v258 ') < html.find('✨ June bee v257 ') and html.find('✨ June bee v257 ') < html.find('✨ June bee v256 '))
 cards = re.findall(r'✨ June bee v258 [^<]*</b><span class="ntx">([^<]*)</span>', html)

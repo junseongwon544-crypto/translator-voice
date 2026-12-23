@@ -508,6 +508,7 @@
 
   /* ---------- 주기 점검 (드로어·패널·모달이 동적으로 만들어지므로 가볍게 반복) ---------- */
   function tick(){
+    if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v328Tick')) return;
     try{ decorateCommPanels(); }catch(e0){}
     try{ syncMineBtns(); }catch(e1){}
     try{ dealsTick(); }catch(e2){}

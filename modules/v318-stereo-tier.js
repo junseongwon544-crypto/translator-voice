@@ -74,6 +74,9 @@
       es:'En espera. Pulsa el botón Reanudar para empezar de nuevo.'
     },
     proNeed:{ko:'💎 PRO 기능이에요',en:'💎 This is a PRO feature',ja:'💎 PRO機能です',zh:'💎 这是 PRO 功能',th:'💎 ฟีเจอร์ PRO',vi:'💎 Tính năng PRO',es:'💎 Función PRO'},
+    /* v338 🪙 등급 잠금 짧은 토스트 — 여행 비서 · 커뮤니티 잠금 진입 지점에도 동일하게 (v337 카드 잠금과 같은 문구) */
+    shortPro:{ko:'PRO 회원만 사용이 가능해요', en:'Only PRO members can use this', ja:'PRO会員のみ利用できます', zh:'仅限 PRO 会员使用', th:'ใช้ได้เฉพาะสมาชิก PRO', vi:'Chỉ thành viên PRO mới dùng được', es:'Solo los miembros PRO pueden usar esto'},
+    shortPremium:{ko:'프리미엄 회원만 사용이 가능해요', en:'Only Premium members can use this', ja:'プレミアム会員のみ利用できます', zh:'仅限高级会员使用', th:'ใช้ได้เฉพาะสมาชิกพรีเมียม', vi:'Chỉ thành viên Premium mới dùng được', es:'Solo los miembros Premium pueden usar esto'},
     proNeedStereo:{ko:'🎧 이어폰 L/R 스테레오 모드는 PRO 기능이에요',en:'🎧 L/R stereo earbud mode is a PRO feature',ja:'🎧 イヤホン L/RステレオモードはPRO機能です',zh:'🎧 耳机 L/R 立体声模式是 PRO 功能',th:'🎧 โหมดหูฟัง L/R สเตอริโอเป็นฟีเจอร์ PRO',vi:'🎧 Chế độ tai nghe L/R stereo là tính năng PRO',es:'🎧 El modo auriculares estéreo L/R es una función PRO'},
     proNeedFlight:{ko:'⏰ 항공 지연 알림은 PRO 기능이에요',en:'⏰ Flight delay alerts are a PRO feature',ja:'⏰ フライト遅延通知はPRO機能です',zh:'⏰ 航班延误提醒是 PRO 功能',th:'⏰ การแจ้งเตือนเที่ยวบินล่าช้าเป็นฟีเจอร์ PRO',vi:'⏰ Thông báo chuyến bay trễ là tính năng PRO',es:'⏰ Las alertas de retraso de vuelo son una función PRO'},
     proNeedAirportRet:{ko:'🛬 공항 귀국 모드는 PRO 기능이에요',en:'🛬 Airport return mode is a PRO feature',ja:'🛬 空港・帰国モードはPRO機能です',zh:'🛬 机场回国模式是 PRO 功能',th:'🛬 โหมดสนามบินขากลับเป็นฟีเจอร์ PRO',vi:'🛬 Chế độ sân bay chiều về là tính năng PRO',es:'🛬 El modo regreso de aeropuerto es una función PRO'},
@@ -178,6 +181,8 @@
 
   /* ---------- 3단 등급 ---------- */
   function jbGetTier(){
+    /* v338 🧪 숨은 테스트 전환 — 운영자 모드(premium · 모든 기능 허용) / 무료 유저 모드(free · 실제 무료 화면) · 없으면 일반 정책 */
+    try{ if(typeof window !== 'undefined' && typeof window.v338TierOverride === 'function'){ var __ov = String(window.v338TierOverride() || ''); if(__ov === 'free' || __ov === 'pro' || __ov === 'premium') return __ov; } }catch(eOv338){}
     var dev = String(lsGet(LS_TIER) || '').toLowerCase();
     if(dev === 'free' || dev === 'pro' || dev === 'premium') return dev;
     /* 기본값: 기존 30일 체험 흐름과 호환 — 체험 중이면 PRO 등급, 아니면 무료 */
@@ -211,30 +216,35 @@
     return false;
   }
   function guidePro(kind){
-    showProModal();
+    /* v338 🪙 짧은 토스트 하나 — 「PRO 회원만 사용이 가능해요」 (비서·커뮤니티 잠금도 같은 문구 · 7개 국어)
+       · 요금제 창(#proModal)은 띄우지 않는다 (v337 카드 잠금과 동일한 느낌 — 알림이 떴다 사라지게) */
     var key = 'proNeed';
     if(kind === 'stereo') key = 'proNeedStereo';
     else if(kind === 'flightAlert') key = 'proNeedFlight';
     else if(kind === 'airportRet') key = 'proNeedAirportRet';
     else if(kind === 'autoTurns') key = 'freeTurnsEnd';
     else if(kind === 'offline') key = 'proNeedOffline';
-    toast(t(key));
+    toast(t('shortPro'));
     return false;
   }
   function guidePremium(kind){
-    showProModal();
+    /* v338 🪙 짧은 토스트 하나 — 「프리미엄 회원만 사용이 가능해요」 (비서·커뮤니티 잠금도 같은 문구 · 7개 국어) */
     var key = 'premiumNeed';
     if(kind === 'handsfree') key = 'premiumNeedHandsfree';
     else if(kind === 'handsfreeDual') key = 'premiumNeedEarDual';
     else if(kind === 'meet') key = 'premiumNeedMeet';
     else if(kind === 'deals') key = 'premiumNeedDeals';
     else if(kind === 'earTurns') key = 'freeEarTurnsEnd';
-    toast(t(key));
+    toast(t('shortPremium'));
     return false;
   }
 
+  /* v338: 테스트 오버라이드 원본값(운영자=premium · 무료=free · 그밖 '' ) */
+  function jbGetTierOverride(){ try{ if(typeof window !== 'undefined' && typeof window.v338TierOverride === 'function') return String(window.v338TierOverride() || ''); }catch(e0){} return ''; }
   /* ★ index.html jbRequirePro() 첫 줄 훅 — 3단 등급 게이트 */
   function jb318TierCheck(feature){
+    /* v338 🛠 운영자 모드 — 모든 기능·권한 허용 (기존 30일 체험 게이트까지 전부 우회) */
+    try{ if(typeof jbGetTierOverride === 'function' && jbGetTierOverride() === 'premium') return true; }catch(eOp338){}
     if(feature === 'dialog'){
       var tier = jbGetTier();
       /* 핸즈프리 시작(v221EarStart) 안에서 불린 경우 — 핸즈프리 게이트를 따른다 */
@@ -320,6 +330,10 @@
   function stopCueGate(){ cueUntil = 0; cuePending = 0; }
   /* v325: 차례 언어로 짧은 Speak 큐를 양쪽 귀에 재생. 미리 합성한 소리(Native.playSpeakCue) → 즉시(0.1~0.2초) 재생 */
   function speakCue(langCode){
+    /* v338 🔇 폰 스피커(이어폰 미연결)에서는 「차례」/「Turn」 큐를 재생하지 않는다 — 스피커 소리를 마이크가 되들어
+       무한 핑퐁하던 문제 차단 (이어폰 연결 시에만 정상 재생) */
+    try{ queryRoute(); }catch(eQ338){}
+    if(!earbudConnected()){ cueUntil = 0; cuePending = 0; return false; }
     var lc = speakCueLang(langCode);
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
     if(A && typeof A.playSpeakCue === 'function'){
@@ -497,7 +511,17 @@
     if(paused) return resume();
     var s = st();
     if(s.dialogOn){
-      try{ var h = hooks(); if(h && typeof h.switchTurnNow === 'function') h.switchTurnNow(); }catch(e){}
+      /* v338 🎧 대화 중(재개 직후 포함) 이어폰 버튼 = 반드시 상대방 차례 전환.
+         switchTurnNow 가 다른 가드에 막히거나 차례가 그대로면 직접 flipListen 으로 넘긴다 */
+      var before = String((st() || {}).listenLang || '');
+      var called = false;
+      try{ var h = hooks(); if(h && typeof h.switchTurnNow === 'function'){ h.switchTurnNow(); called = true; } }catch(e){}
+      var after = String((st() || {}).listenLang || '');
+      if(!called || after === before){
+        try{ var h2 = hooks(); if(h2 && typeof h2.flipListen === 'function') h2.flipListen(); }catch(e2){}
+        try{ var h3 = hooks(); if(h3 && typeof h3.stopRecog === 'function') h3.stopRecog(); }catch(e3){}
+        try{ var h4 = hooks(); if(h4 && typeof h4.dialogStart === 'function') h4.dialogStart(true); }catch(e4){}
+      }
       return true;
     }
     if(typeof window !== 'undefined' && typeof window.jb222EarphoneSwapTurn === 'function'){
@@ -919,7 +943,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v337 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v338 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1040,9 +1064,9 @@
         /* 👖 주머니 모드 ON/OFF 토글 — 켜는 것은 premium 전용(듀얼 2×), 끄는 탭은 항상 허용 */
         if(!pocketOnNow() && tier !== 'premium'){ block = true; guidePremium('handsfreeDual'); }
       } else if(id === 'v276IcoMeet'){
-        if(!chatMeetAllowed()){ block = true; if(tier === 'free') guidePro('meet'); else guidePremium('meet'); }
+        if(!chatMeetAllowed()){ block = true; guidePremium('meet'); }
       } else if(id === 'v276IcoDeals'){
-        if(tier !== 'premium'){ block = true; if(tier === 'free') guidePro('deals'); else guidePremium('deals'); }
+        if(tier !== 'premium'){ block = true; guidePremium('deals'); }
       } else if(id === 'v210RetModeBtn'){
         if(tier === 'free'){ block = true; guidePro('airportRet'); }
       } else if(id === 'v203FlightSave' || id === 'v202QuickTicketSave'){
@@ -1113,8 +1137,9 @@
       }
       syncMediaSession(s);
       queryRoute();
-      paintButtons(s);
-      paintDiag();
+      /* v338: 숨은 화면(document.hidden)에서는 화면 그리기를 쉰다 (상태 감지·선연결은 그대로) */
+      var __hid338 = !!(typeof document !== 'undefined' && document && document.hidden);
+      if(!__hid338){ paintButtons(s); paintDiag(); }
       syncAutoStereo(s);
       var nowSig = (badgeEligible() ? 'on' : 'off');
       if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
@@ -1172,7 +1197,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 337,
+    version: 338,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

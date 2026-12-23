@@ -754,8 +754,13 @@ class DeepgramSpeech(private val context: Context) {
                     }
                 }
                 for (l in expired) closeWarmStreams(l, "warm-expire")
-                if (stop) break
-                if (alive.isEmpty()) break
+                /* v338: 종료 직전에 새 warm 항목이 들어왔으면 계속 — parkWarm→startWarmTimer 가 살아 있는 이 스레드를 보고
+                   새 스레드를 만들지 않으므로, 여기서 바로 break 하면 새 항목의 KeepAlive 가 끊긠다 */
+                if (stop || alive.isEmpty()) {
+                    val again = synchronized(warmLock) { warmPool.isNotEmpty() && keepAliveOn }
+                    if (!again) break
+                    continue
+                }
                 for (e in alive) {
                     for (st in e.streams) {
                         try { if (st.socketOpen && !st.socketClosed && !st.failed) st.ws?.send(WARM_KEEPALIVE) } catch (t: Throwable) { }

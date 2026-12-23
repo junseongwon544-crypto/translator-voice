@@ -106,22 +106,22 @@ def v331_row(key, lang):
 
 
 # ======================================================================
-print('\n[① 버전 331 / 1.0.137 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 331 / 1.0.138 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 337 · versionName "1.0.137"',
-      re.search(r'versionCode\s*=\s*337\b', GRADLE_TXT) is not None and 'versionName = "1.0.137"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.137 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.137 · 1.0.131 잔존 0',
-      html.count('June bee Version 1.0.137') == 2
-      and "var V265_VERSION = '1.0.' + '137', V265_VERSION_CODE = 337;" in html
-      and "ver = '1.0.' + '137'" in html
+check('build.gradle.kts versionCode 338 · versionName "1.0.138"',
+      re.search(r'versionCode\s*=\s*338\b', GRADLE_TXT) is not None and 'versionName = "1.0.138"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.138 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.138 · 1.0.131 잔존 0',
+      html.count('June bee Version 1.0.138') == 2
+      and "var V265_VERSION = '1.0.' + '138', V265_VERSION_CODE = 338;" in html
+      and "ver = '1.0.' + '138'" in html
       and '1.0.131' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.137 · 1.0.131 잔존 0',
-      V160.count('June bee Version 1.0.137') == 7 and '1.0.131' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v337 route=',
-      'version: 337,' in V318 and "var dgTxt = 'v337 route='" in V318 and 'v331 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.138 · 1.0.131 잔존 0',
+      V160.count('June bee Version 1.0.138') == 7 and '1.0.131' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v338 route=',
+      'version: 338,' in V318 and "var dgTxt = 'v338 route='" in V318 and 'v331 route=' not in V318)
 check('v334 공지 카드 7개 국어 맨 위 · v331 공지 그 아래 · v330 위',
       NOTICES.count('✨ June bee v335 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v337 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v338 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v331 업데이트') < NOTICES.find('✨ June bee v330 업데이트'))
 cards = re.findall(r'✨ June bee v331 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v331 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건 · AI 연결·2줄 로고 문구',
@@ -368,7 +368,7 @@ check('워드마크 색·🐝 마크 그대로 — .jbword i var(--accent) · .j
       '.jbword i{font-style:normal;color:var(--accent);font-weight:900}' in html
       and 'linear-gradient(140deg,#FFC24B 0%,#FF8A3D 55%,#FF6A18 100%)' in html and html.count('.jbword{') == 2)
 check('v331-ui.js 부트 로드 — </body> 앞 <script src="modules/v331-ui.js"> (아래 v332-fix.js) · v310 의 VOICE ::after 는 헤더 로고 안에서 끔',
-      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n</body>' in html
+      '<script src="modules/v331-ui.js"></script>\n<script src="modules/v332-fix.js"></script>\n<script src="modules/v333-free-stt.js"></script>\n<script src="modules/v334-tap-and-autofix.js"></script>\n<script src="modules/v335-silence.js"></script>\n<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n</body>' in html
       and '.brandline .jblogo > .jbword::after{content:none!important}' in V331)
 check('v331-ui.js CSS — 2줄 격자(grid-template-areas:"mark word" "mark tag") · .jbtag 아래줄 표시 · 대문자 태그 · 430px 컴팩트',
       'grid-template-areas:"mark word" "mark tag"' in V331

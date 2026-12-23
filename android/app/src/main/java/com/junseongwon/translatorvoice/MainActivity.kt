@@ -791,7 +791,8 @@ class MainActivity : Activity() {
         @JvmStatic
         fun dispatchEarphoneOneTouch(keyCode: Int) {
             val nowKey = SystemClock.uptimeMillis()
-            if (nowKey - lastEarKeyAt < 320L) return
+            /* v338: 320 → 150ms — 재개 직후 바로 한 번 더 터치(순서 바꿈)하는 두 번째 입력을 삼키지 않게 */
+            if (nowKey - lastEarKeyAt < 150L) return
             lastEarKeyAt = nowKey
             try { earKeyN++; earKeyCode = keyCode; earKeyRet = "-" } catch (t: Throwable) { }
             val act = earphoneHostRef?.get() ?: return
@@ -3154,6 +3155,13 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { "SPEAKER" }
     }
 
+    /** v338 🎧 지금 이어폰(출력)이 연결돼 있는지 — routeClassNow 와 같은 기준 (A2DP · 유선 · USB · BLE · SCO) */
+    private fun isEarbudConnectedNow(): Boolean {
+        return try {
+            routeClassNow() != "SPEAKER"
+        } catch (t: Throwable) { false }
+    }
+
     /** v318 🎧 이어폰 연결/해제 즉시 감지 — AudioDeviceCallback 으로 audioRoute 이벤트를 페이지에 보낸다 */
     private fun registerAudioRouteCallback() {
         try {
@@ -3210,7 +3218,7 @@ class MainActivity : Activity() {
                     /* v330 🔎 onMediaButtonEvent 수신 횟수·마지막 keyCode 기록 */
                     try { if (ev != null) { earKeyEvN++; earKeyEvCode = code } } catch (t: Throwable) { }
                     if (ev != null && isEarOneTouchKey(code)) {
-                        if (ev.action == android.view.KeyEvent.ACTION_DOWN) dispatchEarphoneOneTouch(code)
+                        if (ev.action == android.view.KeyEvent.ACTION_DOWN && ev.repeatCount == 0) dispatchEarphoneOneTouch(code)
                         return true
                     }
                     return super.onMediaButtonEvent(mediaButtonIntent)
@@ -4952,7 +4960,7 @@ class MainActivity : Activity() {
             ttsEchoAt = 0L
             ui.post {
                 // 줄 서는 동안 멈추기를 눌렀으면 이번 읽기는 시작하지 않는다 (멈췄는데 다시 나오는 일 방지)
-                if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
+                if (speakStopSeq.get() != stopAt) { endTtsSession(); try { emit("ttsDone", "id" to id) } catch (t: Throwable) { }; return@post }
                 if (earphoneMode) {
                     // v232 🎧 이어폰 모드 — SCO 를 쓰지 않으므로 A2DP 대기 없이 바로 고음질 스테레오로 읽는다
                     doSpeak(text, langTag, id, duck)
@@ -5379,7 +5387,7 @@ class MainActivity : Activity() {
             val lv = leftVol.toFloat().coerceIn(0f, 1f)
             val rv = rightVol.toFloat().coerceIn(0f, 1f)
             ui.post {
-                if (speakStopSeq.get() != stopAt) { endTtsSession(); return@post }
+                if (speakStopSeq.get() != stopAt) { endTtsSession(); try { emit("ttsDone", "id" to id) } catch (t: Throwable) { }; return@post }
                 if (earphoneMode) {
                     // v232 🎧 이어폰 모드 — SCO 를 쓰지 않으므로 A2DP 대기 없이 바로 고음질 스테레오로 출력
                     doSpeakStereo(text, langTag, id, lv, rv, stopAt)
@@ -5589,8 +5597,12 @@ class MainActivity : Activity() {
 
         /** v325 🎤 차례 안내(Speak 큐) — 차례 언어로 짧은 멘트를 양쪽 귀에 즉시 재생. 돌려주는 값 = 길이 ms (0 = 실패/없음)
          *  · v326: MediaPlayer 로 재생 · 플레이어 준비 실패면 0 → JS 가 TTS(speakText) 폴백 */
+        /** v338 🔇 차례 안내(Speak 큐) — 이어폰(출력)이 연결됐을 때만 재생한다.
+         *  · 폰 스피커로 「차례」/「Turn」이 나가면 폰 마이크가 되들어 무한 핑퐁(차례↔턴)이 된다 → 미연결이면 0을 돌려주고 재생하지 않는다
+         *  · JS(v318 speakCue)도 earbudConnected() 로 먼저 막는다 (이중 방어) */
         @JavascriptInterface
         fun playSpeakCue(langCode: String): Int {
+            if (!isEarbudConnectedNow()) return 0
             val t0 = SystemClock.uptimeMillis()
             return try {
                 val lc = if (v325Lang(langCode) == "ko") "ko" else "en"   /* v325 최종: ko 「차례」 · 그 밖 「Turn」 */
@@ -6492,6 +6504,16 @@ class MainActivity : Activity() {
                                 endTtsSession()             // v177: 읽기 끝 — 잠시 뒤 마이크를 열어도 된다
                                 emit("ttsDone", "id" to utteranceId)
                                 scheduleEarphoneWatchdog("ttsDone")   // v230: 화면 꺼짐 중 JS 가 다음 듣기를 못 걸면 1.5초 뒤 깨운다
+                            }
+
+                            /* v338 🔇 onStop 누락 보완 — tts.stop()·QUEUE_FLUSH 로 끊긴 발화는 onDone 대신 onStop 만 온다.
+                               그때도 자리를 정리하고 ttsDone 을 보내 JS 의 speaking/jbSpeakBusy 가 4~20초 동안 고착되지 않게 한다 */
+                            @Deprecated("Deprecated in Java")
+                            override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                                if (utteranceId != null && utteranceId.startsWith("syn_")) return
+                                abandonDuckFocus()
+                                endTtsSession()
+                                emit("ttsDone", "id" to utteranceId)
                             }
 
                             @Deprecated("Deprecated in Java")
