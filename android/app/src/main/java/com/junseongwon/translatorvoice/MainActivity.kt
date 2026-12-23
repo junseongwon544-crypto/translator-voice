@@ -7480,6 +7480,7 @@ class MainActivity : Activity() {
 
     /** whisper.cpp 로 한 문장 듣는다 — 말이 끝난 건 소리 크기(VAD)로 스스로 안다. */
     private fun startWhisper(gen: Int, langTag: String) {
+        emit("srEngine", "engine" to "whisper")
         val ws = speech ?: WhisperSpeech(this).also { speech = it }
         if (earphoneMode) {
             // v230: 이어폰 모드에서는 Whisper 대기속도도 최소 1,450ms 이상으로
@@ -7532,6 +7533,8 @@ class MainActivity : Activity() {
      *  · HTTP·네트워크·키 오류면 **조용히** 구글 인식기로 넘어간다 — 인식이 멈추지 않게
      */
     private fun startDeepgram(gen: Int, langTag: String) {
+        /* v335 🎙 이번 듣기의 실제 엔진을 화면에 알린다 — JS 타이머 OFF 판단(자동모드 Deepgram 연결 시) */
+        emit("srEngine", "engine" to "deepgram")
         val key = activeDeepgramKey()
         if (key.isBlank()) {
             // 키가 없으면 Deepgram 을 부르지 않고 기존 경로로 (이론상 startListenNow 에서 걸러진다)
@@ -7745,6 +7748,7 @@ class MainActivity : Activity() {
             return
         }
 
+        emit("srEngine", "engine" to "google")
         val existing = recognizer
         srContinuing = continuing
         srWantInterim = wantInterim
