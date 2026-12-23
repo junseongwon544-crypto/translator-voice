@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v303 검사 — June bee v303 (1.0.139) 🇰🇷 실전 역방향(외국어→한국어) 구문 사전 19문장 보강
+"""v303 검사 — June bee v303 (1.0.140) 🇰🇷 실전 역방향(외국어→한국어) 구문 사전 19문장 보강
 
-  ① 버전 305 / 1.0.139 · v304 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
+  ① 버전 305 / 1.0.140 · v304 공지 7개 국어 맨 위 · 9개 모듈 assets SHA-256 · esprima · index.html ≤ 4.29MB
   ② 역방향 코퍼스 38문장 전부 v278PhraseLookup(외국어, → ko) 즉시 매칭 (19/38 → 38/38)
      · 신규 19문장(영어 5·일본어 2·중국어 4·태국어 3·베트남어 2·스페인어 3) 정본 한국어와 정확히 일치
      · V278_REVERSE 소스에 19개 키·값이 모두 들어 있음
@@ -38,7 +38,7 @@ ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 GRADLE_TXT = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.139'
+VER = '1.0.140'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -137,18 +137,18 @@ def sha(fp):
 
 
 # ======================================================================
-print('\n[① 버전 305 / 1.0.139 · v304 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 305 / 1.0.140 · v304 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 339 · versionName 1.0.139',
-      vc is not None and int(vc.group(1)) == 339 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 340 · versionName 1.0.140',
+      vc is not None and int(vc.group(1)) == 340 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.139 정확히 9군데(푸터 2 + appVersion 7) · 1.0.102 잔존 0 · 폴백/상수 304',
+check('1.0.140 정확히 9군데(푸터 2 + appVersion 7) · 1.0.102 잔존 0 · 폴백/상수 304',
       html.count(VER) == 9 and html.count('1.0.102') == 0
-      and "ver = '1.0.' + '139'" in html
-      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
-      and 'June bee Version 1.0.139' in html and mod('v160-i18n.js').count('1.0.139') == 7,
+      and "ver = '1.0.' + '140'" in html
+      and "var V265_VERSION = '1.0.' + '140', V265_VERSION_CODE = 340;" in html
+      and 'June bee Version 1.0.140' in html and mod('v160-i18n.js').count('1.0.140') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하', size_b <= 4290000, str(size_b))
@@ -181,8 +181,8 @@ check('v303 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       and all(k in cards[0] for k in ['역방향', '19문장', '고수 괜찮으세요?', '몇 분이세요?', '감사합니다', '175문장']),
       str(len(cards)))
 check('v305 카드가 각 언어 noticeBody 맨 위 (그 아래 v303·v302·v301) · 순서 v305 < v304 < v302 < v301',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v340 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v340 업데이트" in html
       and html.find('✨ June bee v311 ') < html.find('✨ June bee v304 ') < html.find('✨ June bee v302 ') < html.find('✨ June bee v301 '))
 
 # ======================================================================

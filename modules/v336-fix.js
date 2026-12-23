@@ -159,7 +159,7 @@
     try{ injectCss(); }catch(e0){}
     try{ bindStopTap(); }catch(e1){}
     tick();
-    try{ setInterval(tick, 150); }catch(e2){}
+    try{ setInterval(tick, 1000); }catch(e2){}
   }
   try{
     if(typeof window !== 'undefined'){

@@ -132,7 +132,7 @@
   function init(){
     try{ injectCss(); }catch(e0){}
     tick();
-    try{ setInterval(tick, 400); }catch(e1){}
+    try{ setInterval(tick, 1500); }catch(e1){}
   }
   try{
     if(typeof window !== 'undefined'){

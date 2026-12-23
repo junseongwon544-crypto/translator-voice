@@ -33,7 +33,8 @@
     opToast: { ko:'🛠 운영자 모드 켬 — 모든 기능·권한 허용', en:'🛠 Operator mode on — everything allowed', ja:'🛠 運営者モードON — 全機能・権限を許可', zh:'🛠 已开启运营者模式 — 允许所有功能和权限', th:'🛠 เปิดโหมดผู้ดูแลแล้ว — อนุญาตทุกอย่าง', vi:'🛠 Đã bật chế độ quản trị — cho phép tất cả', es:'🛠 Modo operador activado — todo permitido' },
     freeToast: { ko:'👤 무료 유저 모드 켬 — 실제 무료 화면·잠금·토스트', en:'👤 Free user mode on — real free screen, locks, toasts', ja:'👤 無料ユーザーモードON — 実際の無料画面・ロック・トースト', zh:'👤 已开启免费用户模式 — 真实的免费界面、锁定和提示', th:'👤 เปิดโหมดผู้ใช้ฟรีแล้ว — หน้าจอ ล็อก และทอสต์จริง', vi:'👤 Đã bật chế độ người dùng miễn phí — giao diện, khóa, thông báo thật', es:'👤 Modo usuario gratis activado — pantalla, bloqueos y avisos reales' },
     offToast: { ko:'↺ 일반 정책으로 되돌렸어요', en:'↺ Back to normal policy', ja:'↺ 通常ポリシーに戻しました', zh:'↺ 已恢复普通策略', th:'↺ กลับเป็นนโยบายปกติแล้ว', vi:'↺ Đã quay về chính sách thường', es:'↺ Vuelta a la política normal' },
-    panelOpen: { ko:'🧪 테스트 패널이 열렸어요 (⚙️ 설정 맨 아래)', en:'🧪 Test panel opened (bottom of ⚙️ Settings)', ja:'🧪 テストパネルを開きました（⚙️ 設定の最下部）', zh:'🧪 已打开测试面板（⚙️ 设置最下方）', th:'🧪 เปิดแผงทดสอบแล้ว (ด้านล่างสุดของ ⚙️ ตั้งค่า)', vi:'🧪 Đã mở bảng thử nghiệm (cuối ⚙️ Cài đặt)', es:'🧪 Panel de prueba abierto (abajo de ⚙️ Ajustes)' }
+    panelOpen: { ko:'🧪 테스트 패널이 열렸어요 (⚙️ 설정 맨 아래)', en:'🧪 Test panel opened (bottom of ⚙️ Settings)', ja:'🧪 テストパネルを開きました（⚙️ 設定の最下部）', zh:'🧪 已打开测试面板（⚙️ 设置最下方）', th:'🧪 เปิดแผงทดสอบแล้ว (ด้านล่างสุดของ ⚙️ ตั้งค่า)', vi:'🧪 Đã mở bảng thử nghiệm (cuối ⚙️ Cài đặt)', es:'🧪 Panel de prueba abierto (abajo de ⚙️ Ajustes)' },
+    tpClose: { ko:'✕ 테스트 패널 닫기', en:'✕ Close test panel', ja:'✕ テストパネルを閉じる', zh:'✕ 关闭测试面板', th:'✕ ปิดแผงทดสอบ', vi:'✕ Đóng bảng thử nghiệm', es:'✕ Cerrar panel de prueba' }
   };
   var LS_LAST = 'jb338_last_mode';
   var LS_TEST_MODE = 'jb338_test_mode';
@@ -116,7 +117,8 @@
         '#v338TestPanel .v338tpHint{margin:0 0 8px;font-size:11px;font-weight:700;color:var(--sub)}' +
         '#v338TestPanel .v338tpBtn{display:block;width:100%;box-sizing:border-box;min-height:38px;margin:0 0 6px;padding:9px 10px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
         '#v338TestPanel .v338tpBtn.on{border-color:#7c3aed;background:#7c3aed;color:#fff}' +
-        '#v338TestPanel .v338tpState{margin:2px 0 0;font-size:11.5px;font-weight:900;color:#7c3aed;overflow-wrap:anywhere}';
+        '#v338TestPanel .v338tpState{margin:2px 0 0;font-size:11.5px;font-weight:900;color:#7c3aed;overflow-wrap:anywhere}' +
+        '#v338TestPanel .v338tpClose{border-style:dashed;color:var(--sub);margin-top:2px}';
       (document.head || document.documentElement || document.body).appendChild(st);
       return true;
     }catch(e){ return false; }
@@ -256,7 +258,9 @@
     return true;
   }
 
-  /* ---------- ⑥ 테스트 등급 오버라이드 (운영자 / 무료 유저) ---------- */
+  /* ---------- ⑥ 테스트 등급 오버라이드 (운영자 / 무료 유저) ----------
+     · 화면·잠금·횟수 판정(jbGetTier)에만 관여한다 — 챕터 3 유료 통화 충전 잔액 같은 별도 저장 키(금액·결제)는 절대 읽거나 바꾸지 않는다.
+     · 패널이 열려 있는지만 세션 저장(sessionStorage)으로 관리하고, 등급 값은 jb338_test_mode 하나뿐이다. ---------- */
   function testMode(){
     var m = '';
     try{ m = String(lsGet(LS_TEST_MODE) || ''); }catch(e){}
@@ -280,7 +284,16 @@
     try{ toast(tr(m === 'operator' ? 'opToast' : (m === 'free' ? 'freeToast' : 'offToast'))); }catch(e2){}
     return m;
   }
-  function panelOpenFlag(){ try{ return lsGet(LS_TEST_PANEL) === '1'; }catch(e){ return false; } }
+  /* v340: 패널 열림 상태는 sessionStorage 우선 — 앱을 다시 열면 자동으로 닫혀 운영자/무료 모드가 영구 유지되지 않는다
+     (sessionStorage 가 없는 환경·시험용 스텁에선 기존처럼 localStorage 로 폴백 · 운영자/무료 '모드' 값 자체는 별개 키(jb338_test_mode)라 그대로 유지) */
+  function panelStore(){
+    try{ if(typeof sessionStorage !== 'undefined' && sessionStorage && typeof sessionStorage.getItem === 'function') return sessionStorage; }catch(e0){}
+    return null;
+  }
+  function panelOpenFlag(){
+    try{ var __ss = panelStore(); if(__ss) return __ss.getItem(LS_TEST_PANEL) === '1'; }catch(e1){}
+    try{ return lsGet(LS_TEST_PANEL) === '1'; }catch(e){ return false; }
+  }
   function ensureTestPanel(){
     try{
       if(el('v338TestPanel')) return true;
@@ -297,7 +310,8 @@
         '<button type="button" class="v338tpBtn" id="v338TestOperator"></button>' +
         '<button type="button" class="v338tpBtn" id="v338TestFree"></button>' +
         '<button type="button" class="v338tpBtn" id="v338TestOff"></button>' +
-        '<p class="v338tpState" id="v338TestState"></p>';
+        '<p class="v338tpState" id="v338TestState"></p>' +
+        '<button type="button" class="v338tpBtn v338tpClose" id="v338TestClose"></button>';
       var close = el('setCloseBtn');
       if(close && close.parentNode === card) card.insertBefore(box, close);
       else card.appendChild(box);
@@ -305,6 +319,8 @@
       if(bo) bo.addEventListener('click', function(ev){ try{ ev && ev.stopPropagation && ev.stopPropagation(); }catch(e0){} setTestMode('operator'); });
       if(bf) bf.addEventListener('click', function(ev){ try{ ev && ev.stopPropagation && ev.stopPropagation(); }catch(e0){} setTestMode('free'); });
       if(bx) bx.addEventListener('click', function(ev){ try{ ev && ev.stopPropagation && ev.stopPropagation(); }catch(e0){} setTestMode(''); });
+      var bc = el('v338TestClose');
+      if(bc) bc.addEventListener('click', function(ev){ try{ ev && ev.stopPropagation && ev.stopPropagation(); }catch(e0){} hideTestPanel(); });
       paintTestPanel();
       return true;
     }catch(e){ return false; }
@@ -326,11 +342,13 @@
       var stl = el('v338TestState');
       var stTxt = tr(m === 'operator' ? 'opState' : (m === 'free' ? 'freeState' : 'normalState'));
       if(stl && stl.textContent !== stTxt) stl.textContent = stTxt;
+      var bcl = el('v338TestClose'); if(bcl && bcl.textContent !== tr('tpClose')) bcl.textContent = tr('tpClose');
       return true;
     }catch(e){ return false; }
   }
   function showTestPanel(silent){
-    lsSet(LS_TEST_PANEL, '1');
+    var __ssS = panelStore();
+    if(__ssS){ try{ __ssS.setItem(LS_TEST_PANEL, '1'); }catch(eS){} } else { lsSet(LS_TEST_PANEL, '1'); }
     ensureTestPanel();
     var box = el('v338TestPanel');
     if(box){ try{ box.hidden = false; }catch(e){} }
@@ -339,6 +357,7 @@
     return true;
   }
   function hideTestPanel(){
+    try{ var __ssH = panelStore(); if(__ssH) __ssH.removeItem(LS_TEST_PANEL); }catch(e0){}
     try{ lsDel(LS_TEST_PANEL); }catch(e){}
     var box = el('v338TestPanel'); if(box){ try{ box.hidden = true; }catch(e2){} }
     return true;
@@ -380,6 +399,8 @@
     try{ wrapModePaint(); }catch(eW0){}
     try{ moveFlagToLangbar(); }catch(e0){}
     try{ if(window.v338DebugParam && !panelOpenFlag()) showTestPanel(true); }catch(eDbg){}
+    /* v340: speaking 고착 감시는 화면이 꺼져 있어도 계속 돌아야 한다 (pollSkip 보다 먼저 · 25초라 DOM 비용 0) */
+    try{ watchSpeak(); }catch(eW0){}
     if(pollSkip('v338Tick')) return false;             /* 숨은 화면 — DOM 작업 없음 */
     try{ injectCss(); }catch(e1){}
     try{ ensureQuickBtn(); }catch(e2){}
@@ -390,7 +411,6 @@
     var m = modeNow();
     var lm = lastFromMode(m);
     if(lm && lm !== getLastMode()) setLastMode(lm);    /* 실제로 쓴 모드를 기억 */
-    try{ watchSpeak(); }catch(e7){}
     return true;
   }
   var tickN = 0;
@@ -400,6 +420,7 @@
       try{ qs = String((typeof location !== 'undefined' && location && location.search) || ''); }catch(e0){ qs = ''; }
       window.v338DebugParam = (qs.indexOf('jbdebug=1') >= 0);
     }catch(e01){}
+    try{ if(panelStore()){ lsDel(LS_TEST_PANEL); } }catch(eS0){}   /* v340: 옛 버전이 localStorage 에 남긴 패널 열림 플래그 정리 */
     try{ injectCss(); }catch(e1){}
     try{ bindVersionTap(); }catch(e2){}
     try{ wrapModePaint(); }catch(e2b){}
@@ -409,7 +430,7 @@
     if(panelOpenFlag() || window.v338DebugParam){ try{ showTestPanel(true); }catch(e6){} }
     try{ tick(); }catch(e7){}
     /* 600ms — 다른 모듈보다 가볍게, 숨으면 아무것도 안 한다 */
-    try{ setInterval(function(){ tickN++; tick(); }, 600); }catch(e8){}
+    try{ setInterval(function(){ tickN++; tick(); }, 1500); }catch(e8){}
   }
   try{
     if(typeof window !== 'undefined'){
@@ -430,6 +451,8 @@
         SPEAK_STUCK_MS: SPEAK_STUCK_MS, TAP_N: TAP_N
       };
       window.v338TierOverride = tierOverride;
+      /* v340 P1: 모듈들이 window.v338PollSkip(fn) 을 직접 확인한다 — jb338.pollSkip 만 있어서 전부 undefined 로 스킵되던 것 수정 */
+      window.v338PollSkip = pollSkip;
     }
   }catch(eW){}
   try{

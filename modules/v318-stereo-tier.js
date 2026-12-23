@@ -943,7 +943,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v339 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v340 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1009,6 +1009,10 @@
       if(!show) return false;
       if(!force && diagSt.flashAt > 0 && (nowMs() - diagSt.flashAt) < 1200) return true;
       diagSt.flashAt = 0;
+      /* v340 ⚡ 진단 바가 실제로 그려지지 않으면 Native.getAudioDiag() 를 부르지 않는다 · 글씨 갱신은 1초에 한 번 */
+      try{ if(!force && chip.getClientRects && chip.getClientRects().length === 0) return true; }catch(eV340){}
+      if(!force && v340DiagAt && (nowMs() - v340DiagAt) < 900) return true;
+      v340DiagAt = nowMs();
       var txt = diagBuildText();
       diagSt.lastText = txt;
       if(chip.textContent !== txt) chip.textContent = txt;
@@ -1100,8 +1104,11 @@
   function onEarStarted(){ lastActivityAt = nowMs(); }
   function onEarStopped(){ paused = false; stopAudioAll(); }
 
+  /* v340 ⚡ 성능 주기 완화용 상태 — 적응형 tick(대화 500ms · 유휴 1500ms) · 경로 조회 완화 · 진단 칩 갱신 완화 */
+  var v340TickSeq = 0, v340DiagAt = 0, v340FastTmr = 0, v340EdgeTmr = 0;
   function tick(){
     try{
+      v340TickSeq++;
       var s = st();
       if(s.dialogOn && !prevDialogOn) onDialogStarted(s);
       if(!s.dialogOn && prevDialogOn) onDialogStopped();
@@ -1136,7 +1143,9 @@
         stopAudioAll();
       }
       syncMediaSession(s);
-      queryRoute();
+      /* v340 ⚡ Native.getAudioRoute() 동기 호출 완화 — 대화 중엔 3번째 tick마다(≈1.5초), 꺼져 있으면 1500ms tick 마다.
+         이어폰 연결/해제는 Native audioRoute 이벤트(subscribeAudioRoute)가 즉시 알려 준다 */
+      if(!active || (v340TickSeq % 3) === 0) queryRoute();
       /* v338: 숨은 화면(document.hidden)에서는 화면 그리기를 쉰다 (상태 감지·선연결은 그대로) */
       var __hid338 = !!(typeof document !== 'undefined' && document && document.hidden);
       if(!__hid338){ paintButtons(s); paintDiag(); }
@@ -1144,6 +1153,13 @@
       var nowSig = (badgeEligible() ? 'on' : 'off');
       if(lastPaintedSig.indexOf('on') !== 0 && nowSig === 'on') paintBadges(true);
       else if(lastPaintedSig.indexOf('on') === 0 && nowSig === 'off') paintBadges(true);
+      /* v340 ⚡ 적응형 주기 — 대화 중 500ms 보조 타이머 · 꺼지면 제거(기본 1500ms) · 10초 대기 경계엔 정확히 그 시각에 한 번 깨어난다 */
+      if(active && !v340FastTmr){ try{ v340FastTmr = setInterval(tick, 500); }catch(eF){} }
+      else if(!active && v340FastTmr){ try{ clearInterval(v340FastTmr); }catch(eC){} v340FastTmr = 0; }
+      if(active && !paused && !v340EdgeTmr){
+        var dueE = PAUSE_SILENCE_MS - (nowMs() - lastActivityAt);
+        if(dueE > 0 && dueE < 520){ try{ v340EdgeTmr = setTimeout(function(){ v340EdgeTmr = 0; try{ tick(); }catch(eE){} }, Math.max(8, dueE)); }catch(eE0){} }
+      }
     }catch(e){}
   }
 
@@ -1197,7 +1213,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 339,
+    version: 340,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1324,7 +1340,7 @@
         }, false);
       }
     }catch(eVb){}
-    try{ setInterval(tick, 250); }catch(eT){}
+    try{ setInterval(tick, 1500); }catch(eT){}   /* v340 ⚡ 250ms 상시 폴링 → 유휴 1500ms · 대화 중엔 tick 이 500ms 보조 타이머를 켠다 */
     try{ setTimeout(tick, 60); }catch(eT2){}
     /* 저장된 stereoOn 은 무시 (세션마다 새로) */
     try{ lsSet(LS_STEREO, '0'); }catch(eT3){}

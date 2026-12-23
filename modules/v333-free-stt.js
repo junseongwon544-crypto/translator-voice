@@ -188,8 +188,10 @@
         else card.insertBefore(b, card.firstChild);
       }
       var show = hasBridge();
-      b.hidden = !show;
-      if(!show){ b.style.display = 'none'; } else { b.style.display = 'flex'; }
+      /* v340 ⚡ 값이 그대로면 DOM 을 다시 쓰지 않는다 */
+      if(!!b.hidden !== !show) b.hidden = !show;
+      var disp = show ? 'flex' : 'none';
+      if(b.style && b.style.display !== disp) b.style.display = disp;
       var tx = T('setBtn');
       if(b.textContent !== tx) b.textContent = tx;
       return true;
@@ -206,7 +208,7 @@
   function init(){
     try{ injectCss(); }catch(e0){}
     tick();
-    try{ setInterval(tick, 400); }catch(e1){}
+    try{ setInterval(tick, 1200); }catch(e1){}
   }
 
   try{

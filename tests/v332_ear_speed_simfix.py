@@ -3,7 +3,7 @@
 
   python3 tests/v332_ear_speed_simfix.py [index.html 경로]
 
- ① 버전 332 / 1.0.139 · 진단 칩 v332 prefix · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
+ ① 버전 332 / 1.0.140 · 진단 칩 v332 prefix · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
  ② 이어폰 양쪽 터치 보강 — MainActivity·EarphoneForegroundService REWIND(89)/FAST_FORWARD(90) · onRewind/onFastForward · ACTION_REWIND/FAST_FORWARD · 진단 칩 earKeyEv
  ③ 번역 대기 단축 — index ko 1300 / en 1400 (+300 제거) · DeepgramSpeech 1000ms / -46dB / 3.2f · MainActivity earTune 3.2/-46.0/1000 · v326 패널 DEF_MARK 332 마이그레이션
  ④ 큐와 동시에 마이크 오픈(0ms) — dialogStart 게이트 제거 · switchTurnNow 0ms · speakCue +250 제거 · PAUSE_GUIDE_LEAD_MS 0L · PAUSE_SILENCE_MS 10000 유지
@@ -102,19 +102,19 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 332 / 1.0.139 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 332 / 1.0.140 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 339 · versionName "1.0.139"',
-      re.search(r'versionCode\s*=\s*339\b', GRADLE_TXT) is not None and 'versionName = "1.0.139"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.139 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.139 · 1.0.131 잔존 0',
-      html.count('June bee Version 1.0.139') == 2
-      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
-      and "ver = '1.0.' + '139'" in html
+check('build.gradle.kts versionCode 340 · versionName "1.0.140"',
+      re.search(r'versionCode\s*=\s*340\b', GRADLE_TXT) is not None and 'versionName = "1.0.140"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.140 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.140 · 1.0.131 잔존 0',
+      html.count('June bee Version 1.0.140') == 2
+      and "var V265_VERSION = '1.0.' + '140', V265_VERSION_CODE = 340;" in html
+      and "ver = '1.0.' + '140'" in html
       and '1.0.131' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.139 · 1.0.131 잔존 0',
-      V160.count('June bee Version 1.0.139') == 7 and '1.0.131' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v339 route=',
-      'version: 339,' in V318 and "var dgTxt = 'v339 route=' + route" in V318 and 'v331 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.140 · 1.0.131 잔존 0',
+      V160.count('June bee Version 1.0.140') == 7 and '1.0.131' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v340 route=',
+      'version: 340,' in V318 and "var dgTxt = 'v340 route=' + route" in V318 and 'v331 route=' not in V318)
 check('v332 공지 카드 7개 국어 noticeBody · v333 아래 · v331 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v332 업데이트') == 7
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v332 업데이트') < NOTICES.find('✨ June bee v331 업데이트'))
@@ -399,7 +399,7 @@ check('v332-fix CSS — 진단 칩(#v322Diag) 표시 중(html.jb332diagon) body 
       'html.jb332diagon body .pad{height:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 54px) !important}' in V332
       and 'html.jb332diagon #recentWrap{scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 74px) !important}' in V332)
 check('v332-fix — v332Style 한 번만 주입(injectCss) · window.jb332.version 332 · tick 400ms',
-      "if(el('v332Style')) return true;" in V332 and 'version: 332' in V332 and 'setInterval(tick, 400)' in V332)
+      "if(el('v332Style')) return true;" in V332 and 'version: 332' in V332 and 'setInterval(tick, 1500)' in V332)
 
 # ======================================================================
 print('\n[⑦ v329 시뮬레이션 버그 일괄 정리]')

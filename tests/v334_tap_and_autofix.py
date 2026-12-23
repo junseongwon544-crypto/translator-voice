@@ -91,19 +91,19 @@ def func_src(src, name):
 print('\n[① 버전 334 / 1.0.134 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
 check('build.gradle.kts versionCode 334 · versionName "1.0.134"',
-      re.search(r'versionCode\s*=\s*339\b', GRADLE_TXT) is not None and 'versionName = "1.0.139"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.139 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.139 · 1.0.134 잔존 0',
-      html.count('June bee Version 1.0.139') == 2
-      and "var V265_VERSION = '1.0.' + '139', V265_VERSION_CODE = 339;" in html
-      and "ver = '1.0.' + '139'" in html
+      re.search(r'versionCode\s*=\s*340\b', GRADLE_TXT) is not None and 'versionName = "1.0.140"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.140 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.140 · 1.0.134 잔존 0',
+      html.count('June bee Version 1.0.140') == 2
+      and "var V265_VERSION = '1.0.' + '140', V265_VERSION_CODE = 340;" in html
+      and "ver = '1.0.' + '140'" in html
       and '1.0.134' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.139 · 1.0.134 잔존 0',
-      V160.count('June bee Version 1.0.139') == 7 and '1.0.134' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v339 route= (v334 route= 잔존 0)',
-      'version: 339,' in V318 and "var dgTxt = 'v339 route=' + route" in V318 and 'v334 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.140 · 1.0.134 잔존 0',
+      V160.count('June bee Version 1.0.140') == 7 and '1.0.134' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v340 route= (v334 route= 잔존 0)',
+      'version: 340,' in V318 and "var dgTxt = 'v340 route=' + route" in V318 and 'v334 route=' not in V318)
 check('v334 공지 카드 7개 국어 · v335 아래 · v333 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v334 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v339 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v340 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v334 업데이트') < NOTICES.find('✨ June bee v333 업데이트'))
 cards = re.findall(r'✨ June bee v334 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v334 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(한 번 눌러 말하기·에코·SCO·진단 바·EN)',
@@ -310,9 +310,9 @@ check('v334 CSS — html.jb334diagon: body .pad +96px · #recentWrap padding-bot
       and 'html.jb334diagon #recentWrap{padding-bottom:34px !important;scroll-margin-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 100px) !important}' in V334
       and 'html.jb334diagon{scroll-padding-bottom:calc(var(--jb-barh,60px) + var(--jb-sab,0px) + 100px) !important}' in V334)
 SYN = func_src(V334, 'syncDiag')
-check('syncDiag — #v322Diag 표시 여부로 html.jb334diagon 동기화 · tick 150ms 에서 매번',
+check('syncDiag — #v322Diag 표시 여부로 html.jb334diagon 동기화 · tick 1000ms(v340 완화)에서 매번',
       "var on = !!(chip && chip.style && chip.style.display && chip.style.display !== 'none');" in SYN
-      and "root.classList.add('jb334diagon')" in SYN and 'setInterval(tick, 150)' in V334)
+      and "root.classList.add('jb334diagon')" in SYN and 'setInterval(tick, 1000)' in V334)
 check('watchRecent — 「방금 한 말」(#recent) 에 항목이 추가되고 화면이 맨 아래 근처면 맨 아래로 따라가 첫 줄이 가리지 않게',
       'var mo = new MutationObserver(' in V334 and 'mo.observe(rec, { childList: true });' in V334
       and 'window.scrollTo(0, Math.max(' in V334 and 'nearBottom = (y >= h - 140);' in V334)

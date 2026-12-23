@@ -1586,7 +1586,7 @@
           var row = v311El('v269QuickRow');
           if(row && !V311_DOCK_BUSY && !v311El('v311NearbyModal')) { var sig = v311DockSig(v311DockLoad()); if(row.getAttribute && row.getAttribute('data-v311-sig') !== sig) v311DockRender(); }
         }catch(e){}
-      }, 1500);
+      }, 2500);
     }catch(e9){}
     try{
       window.v311 = {

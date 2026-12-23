@@ -290,7 +290,7 @@
     }catch(e5){}
     try{ pollTts(); }catch(e6){}
     tick();
-    try{ setInterval(tick, 150); }catch(e7){}
+    try{ setInterval(tick, 1000); }catch(e7){}
   }
   try{
     if(typeof window !== 'undefined'){

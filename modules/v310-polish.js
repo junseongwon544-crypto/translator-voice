@@ -504,7 +504,7 @@
     }catch(e){}
     try{ window.addEventListener('resize', function(){ v310EqualPanes(); }); }catch(e2){}
     try{ setTimeout(v310EqualPanes, 500); setTimeout(v310EqualPanes, 1800); }catch(e3){}
-    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310EqualPanes')) return; v310EqualPanes(); }, 4000); }catch(e4){}
+    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310EqualPanes')) return; v310EqualPanes(); }, 6000); }catch(e4){}
   }
 
   /* ===================== A9 #v275Coach 최대 3회 · 꾹 누르기 성공 시 영구 종료 ===================== */
@@ -769,7 +769,7 @@
       if(typeof v313Hidden === 'function' && v313Hidden('v310MeetPoll')) return;
       var m = v310El('v306MeetModal');
       if(m && !m.hidden){ v310MeetDecorate(); v310MeetFilterDom(); }
-    }, 1500);
+    }, 2500);
     try{ window.addEventListener('beforeunload', function(){ try{ clearInterval(iv2); }catch(e){} }); }catch(e4){}
     /* ?sos=1 같은 다른 기능과 렬이 선 것처럼, 유효 입장권이 24시간 지나면 자동 삭제 */
     var iv3 = setInterval(function(){ try{ if(typeof v313Hidden === 'function' && v313Hidden('v310TicketPoll')) return; var o = JSON.parse(localStorage.getItem(V310_MEET_TICKET) || 'null'); if(o && Number(o.exp) <= Date.now()) localStorage.removeItem(V310_MEET_TICKET); }catch(e){} }, 60000);
@@ -798,7 +798,9 @@
       }
       var soon = v310El('v276SoonPanel'), best = v310El('v276BestPanel'), deals = v310El('v310Deals');
       var hide = !!((soon && !soon.hidden) || (best && !best.hidden) || (deals && !deals.hidden));
-      if(box && box.hidden !== hide) box.hidden = hide;
+      /* v340 ⚡ v311HideCommBaseBar 가 이 박스를 항상 숨긴다 — 여기서 hidden=false 로 되돌리면
+         서로 hidden 을 false↔true 로 계속 뒤집는 무한 왕복(관찰자 연쇄 · 초당 수회 mutation)이 생기므로 숨김만 반영한다 */
+      if(box && hide && !box.hidden) box.hidden = hide;
       /* footer links + version */
       var foot = v310El('v287CommFoot');
       if(foot && !v310El('v310CommFootLinks')){
@@ -847,7 +849,7 @@
           var cm1 = v310El('v276CommModal'); if(!cm1 || cm1.hidden) return;
           v310PatchCommunityI18n(); v310SyncCommBar();
         }catch(e0){}
-      }, 1600);
+      }, 2500);
     }catch(e){}
   }
 
@@ -1485,7 +1487,7 @@
         var vm = v310El('vaultModal'); if(!vm || vm.hidden) return;
         v310IdEnsure();
       }catch(e){}
-    }, 1800);
+    }, 2500);
   }
 
   /* ===================== B5/B6/B12 서류 업로드 검증 · 입국 QR 크롭 제거 · 비자 서류 ===================== */
@@ -1677,7 +1679,7 @@
         if(cur !== 'visa') return;
         var c = v310VisaUploadCard(); if(c){ try{ c.style.display = ''; }catch(e1){} v310VisaUploadCardPaint(); }
       }catch(e){}
-    }, 900);
+    }, 1500);
     /* 올린 비자 서류 미리보기 버튼(시트 안) */
     v310On(document, 'click', function(ev){
       var b = v310Closest(ev && ev.target, '[data-v310-visa-view]'); if(!b) return;
@@ -1738,7 +1740,7 @@
     v310VisaWrapTmr = setInterval(function(){
       if(typeof v313Hidden === 'function' && v313Hidden('v310VisaWrap')) return;
       wrapLater();
-    }, 1800);
+    }, 3000);
     /* v290PrepDone 이 늦게 뜨는 경우에도 B9 래퍼를 건다 */
     try{
       if(!(typeof window.v290PrepDone === 'function' && window.v290PrepDone.__v310nove)){
@@ -1819,7 +1821,7 @@
         [a, b].forEach(function(r){ if(!r) return; var pt = 0; var mo = new MutationObserver(function(){ if(pt) return; pt = setTimeout(function(){ pt = 0; try{ mo.disconnect(); }catch(eD){} tick(); try{ mo.observe(r, { childList:true, subtree:true }); }catch(eO){} }, 120); }); mo.observe(r, { childList:true, subtree:true }); });
       }
     }catch(e3){}
-    setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310PrepPoll')) return; if(anyPrepVisible()) tick(); }, 1500);
+    setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v310PrepPoll')) return; if(anyPrepVisible()) tick(); }, 2500);
     v310On(document, 'click', function(ev){
       var b = v310Closest(ev && ev.target, '[data-v310-allview]'); if(!b) return;
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e0){}
@@ -2092,7 +2094,7 @@
         var hint = v310El('v171ViewHint');
         if(hint && !hint.getAttribute('data-v310')){ hint.setAttribute('data-v310', '1'); hint.textContent = '← 좌우로 밀어 넘기기 · 두 손가락으로 확대 →'; }
       }catch(e){}
-    }, 500);
+    }, 800);
     return true;
   }
 
@@ -2313,7 +2315,7 @@
         if(typeof v313Hidden === 'function' && v313Hidden('v310CartPoll')) return;
         v310FixCartOrderNow();
       }catch(e3){}
-    }, 700);
+    }, 1500);
   }
 
   /* ===================== 초기화 ===================== */
@@ -2360,7 +2362,7 @@
           v310CommSettingsPaint();
         }
       }catch(e18){}
-    }, 1400);
+    }, 2500);
     try{ window.v310 = {
       version:310, T:v310T, lang:v310Lang, t:v310T,
       scriptLang:v310ScriptLang, fixDirection:v310FixDirection, idFilter:v310IdFilter, nearestCity:v310NearestCity, classifyDocText:v310ClassifyDocText,

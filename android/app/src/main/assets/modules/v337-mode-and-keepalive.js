@@ -544,12 +544,12 @@
     try{ ensureSheet(); }catch(e2){}
     try{ hookEvents(); }catch(e3){}
     tick();
-    try{ setInterval(tick, 200); }catch(e4){}
+    try{ setInterval(tick, 1000); }catch(e4){}
   }
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 339,
+        version: 340,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,

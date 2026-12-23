@@ -89,6 +89,6 @@
     if(typeof document !== 'undefined' && document.addEventListener){
       document.addEventListener('DOMContentLoaded', function(){ try{ hook(); wrapSilence(); }catch(e){} });
     }
-    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v335Poll')) return; wrapSilence(); hook(); }, 400); }catch(eI){}
+    try{ setInterval(function(){ if(typeof window.v338PollSkip==='function' && window.v338PollSkip('v335Poll')) return; wrapSilence(); hook(); }, 1500); }catch(eI){}
   }catch(eInit){}
 })();

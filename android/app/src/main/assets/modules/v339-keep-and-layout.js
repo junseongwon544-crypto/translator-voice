@@ -543,7 +543,7 @@
       window.addEventListener('resize', function(){ try{ if(pos) applyPos(); }catch(e){} });
       window.addEventListener('orientationchange', function(){ setTimeout(function(){ try{ if(pos) applyPos(); }catch(e){} }, 120); });
     }catch(e6){}
-    try{ setInterval(function(){ tickN++; tick(); }, 400); }catch(e7){}
+    try{ setInterval(function(){ tickN++; tick(); }, 1200); }catch(e7){}
   }
 
   try{
@@ -551,7 +551,7 @@
       window.v339LockTimerOff = lockTimerOff;
       window.v339LockFinalNow = lockFinalNow;
       window.jb339 = {
-        version: 339,
+        version: 340,
         tick: tick, init: init,
         lockActive: lockActive, startLock: startLock, stopLock: stopLock, toggleLock: toggleLock,
         lockTimerOff: lockTimerOff, lockFinalNow: lockFinalNow, dgOn: dgOn,

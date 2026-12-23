@@ -1137,7 +1137,7 @@
         var q = v307El('v276QaPanel');
         if(q && !q.hidden){ v307QaSetAll(); if(v307QaCity === '') v307ApplyQaFilter(); }
       }catch(e){}
-    }, 1200);
+    }, 2000);
   }
 
   /* ===================== D. v218 스팟 · 호텔 카드 — 무료 사진 · 다시 시도 · 예산 칩 ===================== */
@@ -1998,7 +1998,7 @@
     try{ v307StartGlobalDelegates(); }catch(e9){}
     try{ v307ApplyLang(); }catch(e10){}
     /* 언어 변경 감시 (가벼운 폴링 · v313 숨은 화면 skip) */
-    try{ setInterval(function(){ if(typeof v313Hidden === 'function' && v313Hidden('v307LangPoll')) return; var l = v307Lang(); if(l !== v307CurLang) v307ApplyLang(); }, 1200); }catch(e11){}
+    try{ setInterval(function(){ if(typeof v313Hidden === 'function' && v313Hidden('v307LangPoll')) return; var l = v307Lang(); if(l !== v307CurLang) v307ApplyLang(); }, 2000); }catch(e11){}
     /* ⚠️ language/lang 변경 시 일부 목록 다시 그리기 */
     try{ window.v307 = { wikiFetch:v307WikiFetch, ripoffPrompt:v307RipoffPrompt, hotelsPromptExtra:v307HotelsPromptExtra, cleanParens:v307CleanParens, postcardOpen:v307PostcardOpen, postcardClose:v307PostcardClose, deletePost:v307DeletePost, syncBtMic:v307SyncBtMic, T:v307T, budget:function(){ return v307Budget; } }; }catch(e12){}
   }
