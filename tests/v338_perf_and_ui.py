@@ -3,7 +3,7 @@
 
   python3 tests/v338_perf_and_ui.py [index.html 경로]
 
- ① 버전 338 / 1.0.142 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v338 모듈 로드
+ ① 버전 338 / 1.0.143 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v338 모듈 로드
  ② #1 누수·버벅임 — document.hidden 폴링 휴식(모듈 8개 + v318 + v337 + v338 tick) · TTS onStop/멈춤 보완 · warm 타이머 경합 · speaking 고착 감시(25초)
  ③ #2/#8 ⏹ 번역 정지 삭제 · 중복 ▶ 재개(#v316PauseBtn) 숨김 CSS
  ④ #3 방금 모드 1탭 켜기(#v338QuickLastBtn) — jb338_last_mode · 1탭 시작 · 활성 시 숨김 · 7개 국어
@@ -89,24 +89,24 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 338 / 1.0.142 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
+print('\n[① 버전 338 / 1.0.143 · v338 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 342 · versionName "1.0.142"',
-      re.search(r'versionCode\s*=\s*342\b', GRADLE_TXT) is not None and 'versionName = "1.0.142"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.142 푸터 2곳 · V265_VERSION_CODE 338 · 폴백 1.0.142 · 1.0.138 잔존 0',
-      html.count('June bee Version 1.0.142') == 2
-      and "var V265_VERSION = '1.0.' + '142', V265_VERSION_CODE = 342;" in html
-      and "ver = '1.0.' + '142'" in html
+check('build.gradle.kts versionCode 343 · versionName "1.0.143"',
+      re.search(r'versionCode\s*=\s*343\b', GRADLE_TXT) is not None and 'versionName = "1.0.143"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.143 푸터 2곳 · V265_VERSION_CODE 338 · 폴백 1.0.143 · 1.0.138 잔존 0',
+      html.count('June bee Version 1.0.143') == 2
+      and "var V265_VERSION = '1.0.' + '143', V265_VERSION_CODE = 343;" in html
+      and "ver = '1.0.' + '143'" in html
       and '1.0.138' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.142 · 1.0.138 잔존 0',
-      V160.count('June bee Version 1.0.142') == 7 and '1.0.138' not in V160)
-check('v318-stereo-tier.js version: 338 · 진단 접두어 v342 route= (v338 route= 잔존 0)',
-      'version: 342,' in V318 and "var dgTxt = 'v342 route=' + route" in V318 and 'v338 route=' not in V318)
-check('v337-mode-and-keepalive.js version: 342',
-      'version: 342,' in V337)
+check('v160-i18n appVersion 7개 국어 1.0.143 · 1.0.138 잔존 0',
+      V160.count('June bee Version 1.0.143') == 7 and '1.0.138' not in V160)
+check('v318-stereo-tier.js version: 338 · 진단 접두어 v343 route= (v338 route= 잔존 0)',
+      'version: 343,' in V318 and "var dgTxt = 'v343 route=' + route" in V318 and 'v338 route=' not in V318)
+check('v337-mode-and-keepalive.js version: 343',
+      'version: 343,' in V337)
 check('v338 공지 카드 7개 국어 noticeBody 맨 위 · v337 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v342 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v343 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v338 업데이트') < NOTICES.find('✨ June bee v336 업데이트'))
 cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v338 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(번역 정지 · 방금 모드 · 운영자)',

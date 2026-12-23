@@ -1986,6 +1986,8 @@
 
   function boot() {
     state.lang = detectLang();
+    /* v343: 앱을 열자마자 💬 BeeChat 노란 알약 런처가 제 자리(오른쪽 아래 고정)에 보이도록 스타일을 먼저 주입한다 */
+    try { injectStyle(); } catch (eS0) {}
     loadNotifyMode();
     applyMockMode();
     ensureLauncher();

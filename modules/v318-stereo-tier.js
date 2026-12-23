@@ -819,16 +819,32 @@
     return true;
   }
   function pauseDocClick(ev){
+    if(pauseBannerBlocked()) return;   /* v343: 사용설명서·설정 등 모달이 열려 있으면 대기 배너가 없으므로 터치 재개도 하지 않는다 */
     if(appReturn && !paused){ startFromAppReturn(); return; }
     if(!paused) return;
     /* 대기 중 화면 어디든 터치하면 재개 — 캡처하지 않고 다른 버튼 조작을 막지 않는다 */
     try{ if(ev && ev.target && ev.target.closest && ev.target.closest('#v316PauseBtn')) return; }catch(e0){}
     resume();
   }
+  /* v343: 사용설명서·설정·Pro·BeeChat 등 모달/전체 화면이 열려 있으면 중앙 대기 배너를 그 위에 덮지 않는다 */
+  function pauseBannerBlocked(){
+    try{
+      if(typeof document === 'undefined' || !document || !document.getElementById) return false;
+      var ids = ['v271TrManual', 'v271AsstManual', 'v265First', 'setModal', 'proModal', 'v228ProModal', 'helpModal', 'noticeModal', 'v234DrawerModal', 'ch3App'];
+      for(var i = 0; i < ids.length; i++){
+        var m = document.getElementById(ids[i]);
+        if(!m) continue;
+        if(m.hidden) continue;
+        try{ if(m.getClientRects && m.getClientRects().length === 0) continue; }catch(eR){}
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function paintPauseBanner(){
     try{
       var b = el('v327PauseBanner');
-      var show = !!(paused || appReturn);
+      var show = !!(paused || appReturn) && !pauseBannerBlocked();
       if(!show){ if(b && b.classList) b.classList.remove('on'); return false; }
       var ttl = t('pauseBannerTitle'), sub = t('pauseBannerSub');
       if(!b){
@@ -950,7 +966,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v342 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v343 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1220,7 +1236,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 342,
+    version: 343,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1337,7 +1353,8 @@
     queryRoute();
     try{ paintButtons(st()); paintBadges(true); }catch(eR0){}
     paintAll();
-    /* v328 🔁 다른 앱에서 돌아왔을 때 — 그사이 자동/핸즈프리 모드가 켜져 있었으면 같은 배너(#v327PauseBanner)를 띄운다 · 아무 곳 터치 → 자동 대화 다시 켜기 */
+    /* v328 🔁 다른 앱에서 돌아왔을 때 — 그사이 자동/핸즈프리 모드가 켜져 있었으면 같은 배너(#v327PauseBanner)를 띄운다 · 아무 곳 터치 → 자동 대화 다시 켜기
+       v343: 돌아왔을 때 자동 모드가 꺼져 있으면(디폴트) 복귀 배너를 띄우지 않는다 — 원할 때만 ⚡ 방금 모드 1탭 켜기 */
     try{
       if(typeof document !== 'undefined' && document && document.addEventListener){
         document.addEventListener('visibilitychange', function(){
@@ -1345,7 +1362,7 @@
             if(document.hidden){ appHiddenHadAuto = !!lastActiveSeen; return; }
             if(appHiddenHadAuto){
               appHiddenHadAuto = false;
-              if(!paused && !activeModeOn()) showAppReturnBanner();
+              if(!paused && activeModeOn()) showAppReturnBanner();
             }
           }catch(eV328){}
         }, false);
