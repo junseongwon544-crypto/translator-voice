@@ -17,7 +17,7 @@
 ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 349;
+  var VERSION = 350;
   var QR_URL = 'https://june-bee.pages.dev/';
   var LS_HINT = 'jb341_qr_hint_v1';
   var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;

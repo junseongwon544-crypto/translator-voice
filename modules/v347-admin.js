@@ -59,7 +59,7 @@
     try{ var st = testStore(); return String(st ? st.getItem('jb338_test_mode') : '') === 'operator'; }catch(e){ return false; }
   }
   function adminKey(){
-    try{ var st = testStore(); return String(st ? st.getItem('jb347_admin_key') : ''); }catch(e){ return ''; }
+    try{ var st = testStore(); return String((st && st.getItem('jb347_admin_key')) || ''); }catch(e){ return ''; }
   }
   function workerBase(){
     try{ if(window.JB347_WORKER) return String(window.JB347_WORKER).replace(/\/+$/, ''); }catch(e){}

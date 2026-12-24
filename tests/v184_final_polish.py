@@ -360,12 +360,12 @@ check('s_plain_run', sw['plain_closed'] == 1, '보통 스와이프는 그대로 
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
 GR = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 349' in GR, 'versionCode 349')
-check('ver_name', 'versionName = "1.0.149"' in GR, 'versionName 1.0.149')
-check('ver_footer', 'June bee Version 1.0.149' in html, '푸터 1.0.149')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.149<' in html, '여행비서 버전 표기')
+check('ver_code', 'versionCode = 350' in GR, 'versionCode 350')
+check('ver_name', 'versionName = "1.0.150"' in GR, 'versionName 1.0.150')
+check('ver_footer', 'June bee Version 1.0.150' in html, '푸터 1.0.150')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.150<' in html, '여행비서 버전 표기')
 av = re.search(r'\n    appVersion:\{([^\n]*)\}', html).group(1)
-check('ver_dict', all((L + ":'June bee Version 1.0.149'") in av for L in LANGS), 'appVersion 7개 국어')
+check('ver_dict', all((L + ":'June bee Version 1.0.150'") in av for L in LANGS), 'appVersion 7개 국어')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'assets/index.html 과 바이트 동일')
 ok = 0

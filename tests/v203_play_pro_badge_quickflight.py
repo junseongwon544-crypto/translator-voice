@@ -115,9 +115,9 @@ print('v203 검사 —', path)
 print('\n[① Play 배포판 PRO 마크 유지 · 가격표만 숨김]')
 check('js: jbPlayApp · jbPlayFreePaint 그대로', 'function jbPlayApp(' in html and 'function jbPlayFreePaint(' in html)
 FREE = func_src(html, 'jbPlayFreePaint')
-check('js: 가격표·결제·외부 APK 4칸을 계속 숨긴다',
-      "var ids = ['proPlans', 'proPlanHead', 'proSubPayBtn', 'proDlLink'];" in FREE
-      and FREE.count('el.hidden = true') >= 1, 'proPlans · proPlanHead · proSubPayBtn · proDlLink')
+check('js: 가격표·결제·외부 APK 6칸을 계속 숨긴다 (v350: proChargeNote · proFreeNote 추가)',
+      "var ids = ['proPlans', 'proPlanHead', 'proSubPayBtn', 'proDlLink', 'proChargeNote', 'proFreeNote'];" in FREE
+      and FREE.count('el.hidden = true') >= 1, 'proPlans · proPlanHead · proSubPayBtn · proDlLink · proChargeNote · proFreeNote')
 check('js: PRO 마크를 되살리는 jbPlayProMarksPaint 를 부른다',
       'function jbPlayProMarksPaint(' in html and 'jbPlayProMarksPaint();' in FREE)
 MARKS = func_src(html, 'jbPlayProMarksPaint')
@@ -142,7 +142,8 @@ RUN_PRE = """
 var hidden = {}, marksRevived = 0;
 function fakeEl(id){ return { id:id, hidden:false, style:{display:''}, textContent:'' }; }
 var E = { proPlans:fakeEl('proPlans'), proPlanHead:fakeEl('proPlanHead'),
-          proSubPayBtn:fakeEl('proSubPayBtn'), proDlLink:fakeEl('proDlLink') };
+          proSubPayBtn:fakeEl('proSubPayBtn'), proDlLink:fakeEl('proDlLink'),
+          proChargeNote:fakeEl('proChargeNote'), proFreeNote:fakeEl('proFreeNote') };
 var MARK = fakeEl('mark'); MARK.hidden = true;      // 어딘가에서 숨겨져 있어도 되살아나야 한다
 var document = { querySelectorAll:function(){ return [MARK]; },
                  getElementById:function(id){ return E[id] || null; } };
@@ -156,7 +157,7 @@ var allHidden = true;
 for(var k in E){ if(!E[k].hidden) allHidden = false; }
 out.allHidden = allHidden;
 out.marksRevived = (MARK.hidden === false);
-out.prices = [E.proPlans.hidden, E.proPlanHead.hidden, E.proSubPayBtn.hidden, E.proDlLink.hidden];
+out.prices = [E.proPlans.hidden, E.proPlanHead.hidden, E.proSubPayBtn.hidden, E.proDlLink.hidden, E.proChargeNote.hidden, E.proFreeNote.hidden];
 JSON.stringify(out);
 """
 try:
@@ -164,7 +165,7 @@ try:
     c.eval(RUN_PRE + func_src(html, 'jbPlayApp') + func_src(html, 'jbPlayProMarksPaint')
            + func_src(html, 'jbPlayFreePaint') + RUN_TAIL)
     r = json.loads(c.eval('JSON.stringify(out)'))
-    check('run: 가격표·결제·APK 칸 4개 모두 숨김', r['allHidden'] is True, str(r['prices']))
+    check('run: 가격표·결제·APK·가격 안내 칸 6개 모두 숨김 (v350)', r['allHidden'] is True, str(r['prices']))
     check('run: PRO 배지는 숨기지 않고 되살린다', r['marksRevived'] is True)
 except Exception as e:                              # noqa: BLE001
     check('run: Play 가림 실행', False, str(e)[:160])
@@ -269,10 +270,10 @@ check('🔔 닫힘 저장 그대로', "JB202_FLIGHT_NOTE_KEY = 'jb202_flight_not
 # ======================================================================
 print('\n[④ 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
-check('versionCode 349', vc is not None and int(vc.group(1)) == 349, vc.group(1) if vc else '')
+check('versionCode 350', vc is not None and int(vc.group(1)) == 350, vc.group(1) if vc else '')
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('versionName 1.0.149', vn is not None and vn.group(1) == '1.0.149', vn.group(1) if vn else '')
-check('푸터 1.0.149', '<div class="footver">June bee Version 1.0.149</div>' in html
+check('versionName 1.0.150', vn is not None and vn.group(1) == '1.0.150', vn.group(1) if vn else '')
+check('푸터 1.0.150', '<div class="footver">June bee Version 1.0.150</div>' in html
       and 'June bee Version 1.0.4' not in html)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())

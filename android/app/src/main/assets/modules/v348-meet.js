@@ -243,7 +243,7 @@
     try { return devAllowed() ? localStorage : sessionStorage; } catch (e0) { try { return localStorage; } catch (e1) { return null; } }
   }
   function isOp() { try { var st = testStore(); return String(st ? st.getItem('jb338_test_mode') : '') === 'operator'; } catch (e) { return false; } }
-  function admKey() { try { var st = testStore(); return String(st ? st.getItem('jb347_admin_key') : ''); } catch (e) { return ''; } }
+  function admKey() { try { var st = testStore(); return String((st && st.getItem('jb347_admin_key')) || ''); } catch (e) { return ''; } }
   function appToken() { try { return String(window.JB_APP_TOKEN || ''); } catch (e) { return ''; } }
 
   function api(path, body, method) {

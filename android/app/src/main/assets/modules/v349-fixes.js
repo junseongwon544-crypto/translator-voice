@@ -36,7 +36,19 @@
     sel:{ko:'✓ 선택됨', en:'✓ Selected', ja:'✓ 選択中', zh:'✓ 已选择', th:'✓ เลือกแล้ว', vi:'✓ Đã chọn', es:'✓ Seleccionado'},
     charge:{ko:'☎️ AI 통화 충전 · 60분 1,900원 / 30분 950원', en:'☎️ AI call top-up · 60 min ₩1,900 / 30 min ₩950', ja:'☎️ AI通話チャージ · 60分 1,900ウォン / 30分 950ウォン', zh:'☎️ AI 通话充值 · 60 分钟 1,900 韩元 / 30 分钟 950 韩元', th:'☎️ เติมเวลาสาย AI · 60 นาที 1,900 วอน / 30 นาที 950 วอน', vi:'☎️ Nạp phút gọi AI · 60 phút 1.900 won / 30 phút 950 won', es:'☎️ Recarga de llamada AI · 60 min 1.900 wones / 30 min 950 wones'},
     free:{ko:'🆓 무료 · 0원 내장 STT + 자동 대화 10회 맛보기', en:'🆓 Free · built-in STT at ₩0 + 10 trial auto-dialog turns', ja:'🆓 無料 · 0円内蔵STT + 自動会話10回お試し', zh:'🆓 免费 · 0 元内置 STT + 自动对话 10 次体验', th:'🆓 ฟรี · STT ในเครื่อง 0 วอน + ลองคุยอัตโนมัติ 10 ครั้ง', vi:'🆓 Miễn phí · STT sẵn có 0 won + dùng thử tự động 10 lượt', es:'🆓 Gratis · STT integrado por 0 wones + 10 turnos de prueba de diálogo automático'},
-    verFallback:{ko:'June bee Version 1.0.149', en:'June bee Version 1.0.149', ja:'June bee Version 1.0.149', zh:'June bee Version 1.0.149', th:'June bee Version 1.0.149', vi:'June bee Version 1.0.149', es:'June bee Version 1.0.149'}
+    /* v350 — Pro 창의 레거시 미번역 요소 5개 (비한국어 한글 잔존 0) */
+    proUnlock:{ko:'💎 Pro 잠금 해제 안내', en:'💎 How to unlock Pro', ja:'💎 Pro のロック解除案内', zh:'💎 Pro 解锁说明', th:'💎 วิธีปลดล็อก Pro', vi:'💎 Hướng dẫn mở khóa Pro', es:'💎 Cómo desbloquear Pro'},
+    proNoteP:{ko:'웹 버전은 인터넷이 필요하지만, Pro 앱을 받으면 해외 유심이 없거나 비행기 안에서도 바로 통역할 수 있어요. 여행 비서는 Pro 가 아니라 무료 AI 키(Gemini 등)를 넣으면 내 키로 써요 (첫 3일은 무료 AI 체험으로 자동 연결돼요).',
+      en:'The web version needs the internet, but with the Pro app you can translate right away even without a foreign SIM or on a plane. The travel assistant is not part of Pro: add a free AI key (Gemini, etc.) to use it with your own key (the first 3 days connect automatically as a free AI trial).',
+      ja:'ウェブ版はインターネットが必要ですが、Pro アプリを入れれば海外SIMがなくても飛行機の中でもすぐに通訳できます。旅行アシスタントは Pro ではなく、無料のAIキー（Gemini など）を入れれば自分のキーで使えます（最初の3日間は無料AI体験として自動接続されます）。',
+      zh:'网页版需要联网，但安装 Pro 应用后，即使没有当地 SIM 卡或在飞机上也能立即翻译。旅行助手不属于 Pro，输入免费的 AI 密钥（Gemini 等）即可用我的密钥使用（前 3 天会自动连接免费 AI 体验）。',
+      th:'เวอร์ชันเว็บต้องใช้อินเทอร์เน็ต แต่ถ้าใช้แอป Pro จะแปลได้ทันทีแม้ไม่มีซิมต่างประเทศหรืออยู่บนเครื่องบิน ผู้ช่วยท่องเที่ยวไม่ใช่ Pro แค่ใส่คีย์ AI ฟรี (Gemini ฯลฯ) ก็ใช้ด้วยคีย์ของคุณเองได้ (3 วันแรกเชื่อมต่ออัตโนมัติเป็นการทดลองใช้ AI ฟรี)',
+      vi:'Bản web cần internet, nhưng với ứng dụng Pro bạn có thể dịch ngay cả khi không có SIM nước ngoài hoặc đang ở trên máy bay. Trợ lý du lịch không thuộc Pro — chỉ cần nhập khóa AI miễn phí (Gemini, v.v.) để dùng bằng khóa của riêng bạn (3 ngày đầu tự động kết nối như bản dùng thử AI miễn phí).',
+      es:'La versión web necesita internet, pero con la app Pro puedes traducir al instante aunque no tengas SIM local o estés en el avión. El asistente de viaje no es parte de Pro: solo añade una clave de IA gratis (Gemini, etc.) para usarlo con tu propia clave (los primeros 3 días se conecta automáticamente como prueba gratis de IA).'},
+    proDl:{ko:'📥 오프라인 앱 다운로드 (Android)', en:'📥 Download the offline app (Android)', ja:'📥 オフラインアプリをダウンロード (Android)', zh:'📥 下载离线应用 (Android)', th:'📥 ดาวน์โหลดแอปออฟไลน์ (Android)', vi:'📥 Tải ứng dụng ngoại tuyến (Android)', es:'📥 Descargar la app sin conexión (Android)'},
+    proPreview:{ko:'👀 여행 비서 미리보기 (무료 AI 키로 동작)', en:'👀 Preview the travel assistant (works with a free AI key)', ja:'👀 旅行アシスタントをプレビュー（無料AIキーで動作）', zh:'👀 预览旅行助手（使用免费 AI 密钥运行）', th:'👀 ดูตัวอย่างผู้ช่วยท่องเที่ยว (ใช้ได้ด้วยคีย์ AI ฟรี)', vi:'👀 Xem trước trợ lý du lịch (dùng với khóa AI miễn phí)', es:'👀 Vista previa del asistente de viaje (funciona con una clave de IA gratis)'},
+    proClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    verFallback:{ko:'June bee Version 1.0.150', en:'June bee Version 1.0.150', ja:'June bee Version 1.0.150', zh:'June bee Version 1.0.150', th:'June bee Version 1.0.150', vi:'June bee Version 1.0.150', es:'June bee Version 1.0.150'}
   };
   function t(k){ return L(V349_T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -70,7 +82,19 @@
     }
     setText(el('proChargeNote'), t('charge'));
     setText(el('proFreeNote'), t('free'));
+    setText(el('proSubPayBtn'), t('proUnlock'));
+    setText(el('proDlLink'), t('proDl'));
+    setText(el('proPreviewBtn'), t('proPreview'));
+    setText(el('proCloseBtn'), t('proClose'));
+    var lp = legacyProP(m); if(lp) setText(lp, t('proNoteP'));
     return true;
+  }
+  function legacyProP(m){
+    try{
+      var ps = (m && m.querySelectorAll) ? m.querySelectorAll('p') : null;
+      if(ps){ for(var i = 0; i < ps.length; i++){ var p = ps[i]; if(p && !p.id) return p; } }
+    }catch(e){}
+    return null;
   }
 
   /* ---------- ③ ⚙️ 설정 안 버전 글씨 (#v349SetVer, 7회 탭 입구) ---------- */
@@ -159,6 +183,18 @@
     wrapToastFn('toast');
   }
 
+  /* ---------- v350 요금제 카드 클릭 직후 즉시 번역 — proPlanPaint 의 한국어 '✓ 선택됨' 깜빡임 제거 ----------
+     index.html 의 proPlanPick 은 카드의 click(버블)에서 proPlanPaint 를 부르고 끝난다.
+     #proPlans 에 버블 리스너를 달아 두면 카드 리스너 다음에 같은 클릭 안에서 paintPricing 이 돌아
+     0ms 에 해당 언어의 '✓ Selected / 選択中 / เลือกแล้ว …' 로 바뀐다. */
+  function onPlanClick(){ try{ paintPricing(); }catch(e){} }
+  function wirePlanClicks(){
+    try{
+      var pl = el('proPlans');
+      if(pl && !pl.__v350PickWire){ pl.__v350PickWire = true; if(pl.addEventListener) pl.addEventListener('click', onPlanClick, false); }
+    }catch(e){}
+  }
+
   /* ---------- 주기 점검 ---------- */
   function tick(){
     try{ syncTier(false); }catch(e0){}
@@ -166,6 +202,7 @@
     try{ paintVersion(); }catch(e2){}
     try{ paintPricing(); }catch(e3){}
     try{ wrapToasts(); }catch(e4){}
+    try{ wirePlanClicks(); }catch(e5){}
     return true;
   }
   function watchPro(){
@@ -185,6 +222,7 @@
     try{ paintVersion(); }catch(e2){}
     try{ syncTier(true); }catch(e3){}
     try{ watchPro(); }catch(e4){}
+    try{ wirePlanClicks(); }catch(e4b){}
     try{ paintPricing(); }catch(e5){}
     try{ setInterval(function(){ tick(); }, 900); }catch(e6){}
     try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ syncTier(false); }catch(e7){} try{ paintVersion(); }catch(e8){} } }); }catch(e9){}
@@ -192,9 +230,9 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb349 = {
-        version: 349, T: V349_T, t: t,
+        version: 350, T: V349_T, t: t,
         paintPricing: paintPricing, paintVersion: paintVersion,
-        syncTier: syncTier, maskKey: maskKey,
+        syncTier: syncTier, maskKey: maskKey, wirePlanClicks: wirePlanClicks,
         tick: tick, init: init
       };
     }

@@ -322,8 +322,8 @@ root_html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
 asset_html = open(os.path.join(ROOT, 'android/app/src/main/assets/index.html'), 'rb').read()
 check('same_asset', root_html == asset_html, 'index.html = assets/index.html (%d bytes)' % len(root_html))
 gradle = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
-check('ver_code', 'versionCode = 349' in gradle, 'versionCode 349')
-check('ver_name', 'versionName = "1.0.149"' in gradle, 'versionName 1.0.149')
+check('ver_code', 'versionCode = 350' in gradle, 'versionCode 350')
+check('ver_name', 'versionName = "1.0.150"' in gradle, 'versionName 1.0.150')
 
 print()
 if fails:
