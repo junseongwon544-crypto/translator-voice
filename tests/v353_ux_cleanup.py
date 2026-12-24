@@ -577,23 +577,24 @@ try:
         pg.evaluate("() => { var b = document.getElementById('setBtn'); if(b) b.click(); }")
         pg.wait_for_timeout(700)
         bat = json.loads(pg.evaluate(r"""() => {
+          /* 원본 #v243BattState 를 '지금: 절전 제외됨 ✅'(v243on) 로 — v339 가 그걸 복사한다 */
+          const o = document.getElementById('v243BattState');
+          o.textContent = '지금: 절전 제외됨 ✅'; o.classList.add('v243on');
           const s = document.getElementById('v339SetBattState');
-          const st = document.getElementById('v339SetBatt');
-          const onDisp = () => ({must: getComputedStyle(document.getElementById('v339SetBattMust')).display, go: getComputedStyle(document.getElementById('v339SetBattGo')).display, on: st.classList.contains('v353battOn')});
-          /* 지금: 절전 제외됨 ✅ 상태로 */
           s.textContent = '지금: 절전 제외됨 ✅'; s.classList.add('v243on');
           window.jb353.buildSettingsAccordion();
-          const a = onDisp();
-          return JSON.stringify({before: a});
+          const st = document.getElementById('v339SetBatt');
+          return JSON.stringify({must: getComputedStyle(document.getElementById('v339SetBattMust')).display, go: getComputedStyle(document.getElementById('v339SetBattGo')).display, on: st.classList.contains('v353battOn')});
         }"""))
         pg.wait_for_timeout(700)
         bat2 = json.loads(pg.evaluate(r"""() => {
-          const s = document.getElementById('v339SetBattState'); const st = document.getElementById('v339SetBatt');
-          const r = {must: getComputedStyle(document.getElementById('v339SetBattMust')).display, go: getComputedStyle(document.getElementById('v339SetBattGo')).display, on: st.classList.contains('v353battOn')};
-          s.textContent = '지금: 절전 제외 안 됨'; s.classList.remove('v243on');
-          return JSON.stringify(r);
+          const st = document.getElementById('v339SetBatt');
+          return JSON.stringify({must: getComputedStyle(document.getElementById('v339SetBattMust')).display, go: getComputedStyle(document.getElementById('v339SetBattGo')).display, on: st.classList.contains('v353battOn')});
         }"""))
-        pg.wait_for_timeout(700)
+        # 이제 절전 제외 안 됨 상태로 (원본·사본 모두) → 경고 배너·버튼 다시 표시
+        pg.evaluate(r"""() => { const o = document.getElementById('v243BattState'); o.textContent = '지금: 절전 제외 안 됨'; o.classList.remove('v243on');
+          const s = document.getElementById('v339SetBattState'); s.textContent = '지금: 절전 제외 안 됨'; s.classList.remove('v243on'); }""")
+        pg.wait_for_timeout(900)
         bat3 = json.loads(pg.evaluate(r"""() => { const st = document.getElementById('v339SetBatt');
           return JSON.stringify({must: getComputedStyle(document.getElementById('v339SetBattMust')).display, go: getComputedStyle(document.getElementById('v339SetBattGo')).display, on: st.classList.contains('v353battOn')}); }"""))
         check('PW 360 🔋: "절전 제외됨 ✅"(v243on) 이면 경고 배너·설정 버튼 숨김 (모순 제거)',
