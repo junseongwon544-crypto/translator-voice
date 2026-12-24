@@ -3,7 +3,7 @@
 
   python3 tests/v337_mode_and_keepalive.py [index.html 경로]
 
- ① 버전 337 / 1.0.153 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드
+ ① 버전 337 / 1.0.154 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드
  ② 3칸 모드 선택 창 — 기존 버튼 CSS 숨김 · 단일 모드 버튼 · 7개 국어 문구 정확 · 기술 설명 문구 없음
  ③ quickjs: 마주 보고 대화 — 무료 체험 소진 → 「PRO 회원만 사용이 가능해요」 · 남으면 dialogBtn 클릭 · 활성 모드면 닫기만
  ④ quickjs: 이어폰 끼고 대화 / 이어폰 주머니 모드 — 등급·체험 규칙 v318 위임 · 잠금 토스트 · 핸즈프리·주머니 버튼 클릭 위임 · 배터리 안내창
@@ -93,22 +93,22 @@ def cut(a, b, src):
 
 
 # ======================================================================
-print('\n[① 버전 337 / 1.0.153 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드]')
+print('\n[① 버전 337 / 1.0.154 · v337 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v337 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
-      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.153 푸터 2곳 · V265_VERSION_CODE 337 · 폴백 1.0.153 · 1.0.138 잔존 0',
-      html.count('June bee Version 1.0.153') == 2
-      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
-      and "ver = '1.0.' + '153'" in html
+check('build.gradle.kts versionCode 354 · versionName "1.0.154"',
+      re.search(r'versionCode\s*=\s*354\b', GRADLE_TXT) is not None and 'versionName = "1.0.154"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.154 푸터 2곳 · V265_VERSION_CODE 337 · 폴백 1.0.154 · 1.0.138 잔존 0',
+      html.count('June bee Version 1.0.154') == 2
+      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
+      and "ver = '1.0.' + '154'" in html
       and '1.0.138' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.153 · 1.0.138 잔존 0',
-      V160.count('June bee Version 1.0.153') == 7 and '1.0.138' not in V160)
-check('v318-stereo-tier.js version: 337 · 진단 접두어 v353 route= (v336 route= 잔존 0)',
-      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318 and 'v336 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.154 · 1.0.138 잔존 0',
+      V160.count('June bee Version 1.0.154') == 7 and '1.0.138' not in V160)
+check('v318-stereo-tier.js version: 337 · 진단 접두어 v354 route= (v336 route= 잔존 0)',
+      'version: 354,' in V318 and "var dgTxt = 'v354 route=' + route" in V318 and 'v336 route=' not in V318)
 check('v337 공지 카드 7개 국어 noticeBody 맨 위 · v336 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v353 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v336 업데이트') < NOTICES.find('✨ June bee v335 업데이트'))
 cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v337 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(3칸 선택 · KeepAlive · v337)',
@@ -142,7 +142,7 @@ for bi, b in enumerate(inline_js):
         bad_e.append('index inline#%d: %s' % (bi, str(exc)[:60]))
 check('esprima — index 인라인 스크립트 · modules 전체 문법 통과', not bad_e, str(bad_e))
 check('v337-mode-and-keepalive.js 부트 로드 — v336-fix.js 아래 · </body> 앞 (index 변경은 버전+script 1줄)',
-      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n<script src="modules/v344-freeboard.js"></script>\n</body>' in html      and 'window.jb337 = {' in V337 and 'version: 353,' in V337)
+      '<script src="modules/v336-fix.js"></script>\n<script src="modules/v337-mode-and-keepalive.js"></script>\n<script src="modules/v338-perf-and-ui.js"></script>\n<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n<script src="modules/v344-freeboard.js"></script>\n</body>' in html      and 'window.jb337 = {' in V337 and 'version: 354,' in V337)
 
 # ======================================================================
 print('\n[② 3칸 모드 선택 창 — CSS 숨김 · 단일 모드 버튼 · 7개 국어 문구 · 기술 설명 없음]')

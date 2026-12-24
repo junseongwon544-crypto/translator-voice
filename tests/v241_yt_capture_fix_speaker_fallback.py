@@ -10,7 +10,7 @@
      · 영상은 폰 스피커로 두고 폰 마이크(SpeechRecognition 브리지 = 앱 직접 마이크·Deepgram 스택)로 듣는다
      · 한 문장이 끝나면 v232YtPauseNow → v232YtHandleSentence → 번역·단어 뜻·📝 문장 기록 노트 (내부 캡처와 같은 경로)
      · 앱이 읽어 줄 때(speaking)·멈춘 영상에서는 마이크를 열지 않는다 · ⏱️ 자동 이어보기·▶️ 다음 문장·재생 시작이면 다시 듣는다
-  ⑤ versionCode 248 / versionName 1.0.153 · 1.0.153 9군데 · v241 공지 카드 7개 국어(맨 위) · i18n 7개 국어 · esprima · assets 일치
+  ⑤ versionCode 248 / versionName 1.0.154 · 1.0.154 9군데 · v241 공지 카드 7개 국어(맨 위) · i18n 7개 국어 · esprima · assets 일치
 
   python3 tests/v241_yt_capture_fix_speaker_fallback.py [index.html 경로]
 """
@@ -119,13 +119,13 @@ print('\n[① 버전 · 공지 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 353', vc is not None and int(vc.group(1)) == 353, vc.group(1) if vc else '')
-check('gradle versionName 1.0.153', vn is not None and vn.group(1) == '1.0.153', vn.group(1) if vn else '')
-check('푸터 1.0.153', '<div class="footver">June bee Version 1.0.153</div>' in html)
-check('여행비서 버전 표기 1.0.153', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.153 · 1.0.153 정확히 9군데',
+check('gradle versionCode 354', vc is not None and int(vc.group(1)) == 354, vc.group(1) if vc else '')
+check('gradle versionName 1.0.154', vn is not None and vn.group(1) == '1.0.154', vn.group(1) if vn else '')
+check('푸터 1.0.154', '<div class="footver">June bee Version 1.0.154</div>' in html)
+check('여행비서 버전 표기 1.0.154', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.154 · 1.0.154 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.153') == 9, str(html.count('1.0.153')))
+      and html.count('1.0.154') == 9, str(html.count('1.0.154')))
 check('v241 공지 카드 7개 국어', html.count('✨ June bee v241 ') == 7, str(html.count('✨ June bee v241 ')))
 cards = re.findall(r'✨ June bee v241 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v241 공지 카드 7장 추출 · 비한국어 6장 한글 0건',

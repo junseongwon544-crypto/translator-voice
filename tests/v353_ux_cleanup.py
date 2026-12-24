@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v353 검사 — June bee v353 (1.0.153 / versionCode 353)
+"""v353 검사 — June bee v353 (1.0.154 / versionCode 354)
   🧹 UX 대청소 + v350 실기기 제보 안전 수정 + v353 통일안(단독 2개 · 그룹 6개)
 
-  ① 정적 — 버전 353 / 1.0.153 · index ≤ 4,290,000 B(4,289,996) · assets 미러 · esprima · v353 모듈 로더 등록
-     · v353 공지 7개 국어 맨 위 · 비한국어 한글 0건 · v353 모듈 7개 국어 문구 한글 0건
+  ① 정적 — 버전 354 / 1.0.154 · index ≤ 4,290,000 B(4,289,996) · assets 미러 · esprima · v353 모듈 로더 등록
+     · v354 공지 7개 국어 맨 위 · 비한국어 한글 0건 · v353 모듈 7개 국어 문구 한글 0건
   ② Playwright 360×780 · 412×915
      · ⚙️ 설정 아코디언: 자주 쓰는 항목 위 · 5개 <details> 기본 접힘 · 기존 ID 전부 유지 · PRO 버튼
      · 🧳 비서 홈 3×3 고정 그리드: 9개 아이콘·라벨 모두 왼쪽 엣지 탭과 겹침 0
@@ -62,17 +62,17 @@ def sha(p):
 
 
 # ======================================================================
-print('\n[① 정적 — 버전 353 / 1.0.153 · v353 모듈 · 한도 4,289,996 B · 미러 · esprima · 공지]')
+print('\n[① 정적 — 버전 354 / 1.0.154 · v353 모듈 · 한도 4,289,995 B · 미러 · esprima · 공지]')
 # ======================================================================
-check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
-      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.153 · V265_VERSION_CODE 353 · 1.0.152 잔존 0',
-      html.count('June bee Version 1.0.153') == 2
-      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
-      and "ver = '1.0.' + '153'" in html and '1.0.152' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.153', V160.count('June bee Version 1.0.153') == 7 and '1.0.152' not in V160)
+check('build.gradle.kts versionCode 354 · versionName "1.0.154"',
+      re.search(r'versionCode\s*=\s*354\b', GRADLE_TXT) is not None and 'versionName = "1.0.154"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.154 · V265_VERSION_CODE 353 · 1.0.152 잔존 0',
+      html.count('June bee Version 1.0.154') == 2
+      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
+      and "ver = '1.0.' + '154'" in html and '1.0.152' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.154', V160.count('June bee Version 1.0.154') == 7 and '1.0.152' not in V160)
 size = os.path.getsize(HTML_PATH)
-check('index.html 4,290,000 B 이하 · 4,289,996 B 그대로 (같은 자릿수 버전 치환만)', size == 4289996 and size <= 4290000, '%d B' % size)
+check('index.html 4,290,000 B 이하 · 4,289,995 B 그대로 (같은 자릿수 버전 치환만)', size == 4289995 and size <= 4290000, '%d B' % size)
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
 all_mods = sorted(x for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = [m for m in all_mods if not os.path.exists(os.path.join(ASSETS_DIR, 'modules', m))
@@ -93,13 +93,13 @@ seg_ok = True
 for lg in LANGS:
     a = NOTICES.find(('noticeBody:{%s:' % lg) if lg == LANGS[0] else (', %s:' % lg))
     seg = NOTICES[a:a + 8000]
-    if not ('✨ June bee v353 업데이트' in seg and 0 <= seg.find('✨ June bee v353 업데이트') < seg.find('✨ June bee v352 업데이트') < seg.find('✨ June bee v351 업데이트')):
+    if not ('✨ June bee v354 업데이트' in seg and 0 <= seg.find('✨ June bee v354 업데이트') < seg.find('✨ June bee v352 업데이트') < seg.find('✨ June bee v351 업데이트')):
         seg_ok = False
-check('v353 공지 카드 7개 국어 noticeBody 맨 위 · v352 · v351 보다 위', NOTICES.count('✨ June bee v353 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v353 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v353 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 설정·최근 사용·행사',
+check('v354 공지 카드 7개 국어 noticeBody 맨 위 · v352 · v351 보다 위', NOTICES.count('✨ June bee v354 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v354 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v354 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 설정·최근 사용·행사',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['설정', '최근 사용', '행사']), str(len(cards)))
+      and all(k in cards[0] for k in ['자유게시판', '꿀팁', '여행 일기', '쇼츠', '빠른 번역']), str(len(cards)))
 
 
 def row7(text, key):

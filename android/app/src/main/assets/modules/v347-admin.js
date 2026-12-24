@@ -229,7 +229,7 @@
       try{ if(btn && btn.parentNode) btn.parentNode.removeChild(btn); }catch(e1){}
       try{ var reps = document.querySelectorAll('.v276reply[data-v276-rid="' + rid + '"]'); for(var ri = 0; ri < reps.length; ri++){ if(reps[ri] && reps[ri].parentNode) reps[ri].parentNode.removeChild(reps[ri]); } }catch(e2){}
       try{
-        var st2 = j && j.state ? j.state() : null; if(st2 && st2.items){
+        var st2 = (function(){ try{ var s = j && j.state; if(typeof s === 'function') return s(); if(s && typeof s === 'object') return s; }catch(e){ } return null; })(); if(st2 && st2.items){
           var ks = ['board','qa','diary'];
           for(var ki2 = 0; ki2 < ks.length; ki2++){
             var ar2 = st2.items[ks[ki2]] || [];

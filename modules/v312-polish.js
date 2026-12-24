@@ -85,6 +85,11 @@
   }
   function v312NormAh(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
   function v312jb(){ try{ return window.jb276 || null; }catch(e){ return null; } }
+  /* v354: jb276.state 는 객체인데 함수처럼 불러(j.state()) TypeError → try/catch 가 삼켜 '아무 일도 안 하던' 버그 수정 (객체·함수 둘 다 허용) */
+  function v312St(j){
+    try{ var s = j && j.state; if(typeof s === 'function') return s(); if(s && typeof s === 'object') return s; }catch(e){}
+    return null;
+  }
   function v312V276Text(key){
     try{
       var j = v312jb(); var row = j && j.i18n ? j.i18n[key] : null;
@@ -179,7 +184,7 @@
   function v312FindItem(kind, id){
     try{
       var j = v312jb(); if(!j || !id) return null;
-      var st = j.state ? j.state() : null;
+      var st = v312St(j);
       var srv = (st && st.items && st.items[kind]) ? st.items[kind] : [];
       for(var i = 0; i < srv.length; i++){ if(srv[i] && String(srv[i].id) === String(id)) return srv[i]; }
       var lo = j.localLoad ? j.localLoad() : null;
@@ -220,7 +225,7 @@
         try{ if(list.querySelector('article.v276post[data-v276-post="' + String(id).replace(/"/g, '') + '"]')) return arts[i]; }catch(e){}
       }
     }
-    var j = v312jb(); var pnl = j && j.state ? j.state().panel : '';
+    var j = v312jb(); var stp0 = v312St(j); var pnl = stp0 ? stp0.panel : '';
     if(pnl === 'board' || pnl === 'qa' || pnl === 'share' || pnl === 'best') return pnl === 'board' ? 'board' : (pnl === 'qa' ? 'qa' : 'diary');
     return 'board';
   }
@@ -642,7 +647,7 @@
   }
   function v312DropState(kind, id){
     try{
-      var j = v312jb(); var st = j && j.state ? j.state() : null;
+      var j = v312jb(); var st = v312St(j);
       if(!st || !st.items || !st.items[kind]) return;
       var arr = st.items[kind], out = [];
       for(var i = 0; i < arr.length; i++){ if(arr[i] && String(arr[i].id) !== String(id)) out.push(arr[i]); }
@@ -739,7 +744,7 @@
           var it = res.json.item;
           it.isAiCourse = false; it.courseJson = ''; it.shareCode = '';
           try{
-            var st = j.state();
+            var st = v312St(j);
             st.diaryServer = true;
             if(!st.items) st.items = { board:[], qa:[], diary:[] };
             if(!st.items.diary) st.items.diary = [];
@@ -763,7 +768,7 @@
         v312Toast(v312V276Text('v288UploadFail') || v312T('delFail'));
       }, function(){ finishLocal('v288LocalOnly'); });
     }
-    var st = null; try{ st = j.state ? j.state() : null; }catch(eS){}
+    var st = v312St(j);
     if(typeof fetch === 'function' && (!st || st.server !== 'off')) postServer(true);
     else finishLocal('v288DiaryPosted');
     return true;
@@ -926,7 +931,7 @@
           var it = res.json.item;
           it.isAiCourse = false; it.courseJson = ''; it.shareCode = '';
           try{
-            var st = j.state(); st.diaryServer = true;
+            var st = v312St(j); st.diaryServer = true;
             if(!st.items) st.items = { board:[], qa:[], diary:[] };
             if(!st.items.diary) st.items.diary = [];
             st.items.diary.unshift(it);
@@ -1277,7 +1282,7 @@
       window.v312ExtractDiary = v312ExtractDiary;
       window.v312ShareDiary = v312ShareDiary;
       window.v312SaveClean = v312SaveClean;
-      window.v312 = { t:v312T, isMine:v312IsMine, today:v312TodayStr, boardEnsureDate:v312BoardEnsureDate, boardResetToFeed:v312BoardResetToFeed, dedupeBadges:v312DedupeBadges, applyFilter:v312ApplyFilter, compressPhoto:v312CompressPhoto, extractDiary:v312ExtractDiary, shareDiary:v312ShareDiary, cleanDiaryDom:v312CleanDiaryDom, i18n:V312_T };
+      window.v312 = { t:v312T, isMine:v312IsMine, stOf:v312St, today:v312TodayStr, boardEnsureDate:v312BoardEnsureDate, boardResetToFeed:v312BoardResetToFeed, dedupeBadges:v312DedupeBadges, applyFilter:v312ApplyFilter, compressPhoto:v312CompressPhoto, extractDiary:v312ExtractDiary, shareDiary:v312ShareDiary, cleanDiaryDom:v312CleanDiaryDom, i18n:V312_T };
     }
   }catch(eW){}
   try{

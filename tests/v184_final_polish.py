@@ -360,8 +360,8 @@ check('s_plain_run', sw['plain_closed'] == 1, '보통 스와이프는 그대로 
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
 GR = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 353' in GR, 'versionCode 353')
-check('ver_name', 'versionName = "1.0.153"' in GR, 'versionName 1.0.153')
+check('ver_code', 'versionCode = 354' in GR, 'versionCode 353')
+check('ver_name', 'versionName = "1.0.154"' in GR, 'versionName 1.0.153')
 check('ver_footer', 'June bee Version 1.0.153' in html, '푸터 1.0.153')
 check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.153<' in html, '여행비서 버전 표기')
 av = re.search(r'\n    appVersion:\{([^\n]*)\}', html).group(1)

@@ -744,6 +744,11 @@
 
   /* ===================== B. 커뮤니티 — 블로그 목록 · 글쓰기 · 상세 · 삭제 · Q&A 칩 ===================== */
   function jb276Get(){ try{ return window.jb276 || null; }catch(e){ return null; } }
+  /* v354: jb276.state(객체) 를 함수처럼 부르면 TypeError 가 try/catch 에 삼켜지던 버그 수정 */
+  function jb276St(j){
+    try{ var s = j && j.state; if(typeof s === 'function') return s(); if(s && typeof s === 'object') return s; }catch(e){}
+    return null;
+  }
   function commLocalKey(){ try{ var j = jb276Get(); return (j && j.LOCAL_KEY) || 'jb276_comm_local_v1'; }catch(e){ return 'jb276_comm_local_v1'; } }
   function commKindOfList(el){
     if(!el) return '';
@@ -805,7 +810,7 @@
   /* Q&A 전체 공개 + 지역 필터 칩 */
   var v307QaCity = '';
   function v307QaSetAll(){
-    try{ var j = jb276Get(); if(j && j.state && j.state()){ if(!j.state().cityFilterOff){ j.state().cityFilterOff = true; try{ if(typeof window.v291PaintCommBar === 'function') window.v291PaintCommBar(); }catch(e0){} } } }catch(e){}
+    try{ var j = jb276Get(); var stq = jb276St(j); if(stq){ if(!stq.cityFilterOff){ stq.cityFilterOff = true; try{ if(typeof window.v291PaintCommBar === 'function') window.v291PaintCommBar(); }catch(e0){} } } }catch(e){}
   }
   function v307QaCities(){
     var list = v307El('v276QaList'); var out = [], seen = {};
@@ -1041,7 +1046,7 @@
   }
   function v307DropStateItem(kind, id){
     try{
-      var j = jb276Get(); var st = j && j.state ? j.state() : null;
+      var j = jb276Get(); var st = jb276St(j);
       if(!st || !st.items) return;
       var arr = st.items[kind] || []; var out = [];
       for(var i = 0; i < arr.length; i++){ if(arr[i] && String(arr[i].id) !== String(id)) out.push(arr[i]); }
@@ -1061,7 +1066,7 @@
     var localRemoved = v307RemoveLocalPost(kind, id);
     var j = jb276Get();
     var serverOn = false;
-    try{ var st = j && j.state ? j.state() : null; serverOn = !!(st && (st.server === 'on' || (kind === 'diary' && st.diaryServer))); }catch(e0){}
+    try{ var st = jb276St(j); serverOn = !!(st && (st.server === 'on' || (kind === 'diary' && st.diaryServer))); }catch(e0){}
     if(localRemoved && !serverOn){ v307DropStateItem(kind, id); v307RepaintComm(kind); v307DetailClose(); v307Toast(v307T('delDone')); return true; }
     var base = '';
     try{ base = String(j.URL || ''); }catch(e1){}
@@ -1671,7 +1676,7 @@
       try{ lr = (j && typeof j.localAddPost === 'function') ? j.localAddPost('diary', f) : null; }catch(eL0){ lr = null; }
       if(lr && lr.ok){
         settled = true;
-        try{ var st = j.state(); st.diaryServer = false; }catch(eL1){}
+        try{ var st = jb276St(j); st.diaryServer = false; }catch(eL1){}
         restore();
         try{ if(window.jb288 && window.jb288.courseShareClose) window.jb288.courseShareClose(); }catch(eL2){}
         var msg = v307T('uploadDone');
@@ -1695,7 +1700,7 @@
           var it = res.json.item;
           it.isAiCourse = true; it.courseJson = f.courseJson; it.shareCode = f.shareCode;
           try{
-            var st = j.state(); st.diaryServer = true; if(!st.items.diary) st.items.diary = [];
+            var st = jb276St(j); st.diaryServer = true; if(!st.items.diary) st.items.diary = [];
             st.items.diary.unshift(it);
           }catch(e9){}
           restore();

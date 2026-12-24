@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v344 검사 — June bee v347 (1.0.153 / versionCode 353) 자유게시판 개편 · 3화면 일직선 배치
+"""v344 검사 — June bee v347 (1.0.154 / versionCode 354) 자유게시판 개편 · 3화면 일직선 배치
 
   python3 tests/v344_freeboard_and_tabs.py
 
-  ① 버전 352 / 1.0.153 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v348 공지 7개 국어 맨 위
-     · v318 진단 접두어 v353 route= · v318/v337/v339/v341-final-fixes version 352 · v340/v341-qr-share VERSION 347
+  ① 버전 352 / 1.0.154 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v348 공지 7개 국어 맨 위
+     · v318 진단 접두어 v354 route= · v318/v337/v339/v341-final-fixes version 352 · v340/v341-qr-share VERSION 347
      · index ≤ 4,290,000 B (4,289,770 B) · modules ↔ assets SHA-256 · esprima · v344 스크립트 로드
   ② 자유게시판 i18n — 여행자 보드 → 자유게시판 (index · v234-drawer · v311-polish · v328-screens · v310-polish · v344 모듈) 7개 국어
      · v344 모듈: 도시별 시드 6개(7개 국어 · 비한국어 한글 0) · 나라/도시 필터 칩 · 상세 보기 · 오프라인 안전
@@ -81,21 +81,21 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.153 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 352 / 1.0.154 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
-      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.153 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.153 · 1.0.143 잔존 0',
-      html.count('June bee Version 1.0.153') == 2
-      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
-      and "ver = '1.0.' + '153'" in html
+check('build.gradle.kts versionCode 354 · versionName "1.0.154"',
+      re.search(r'versionCode\s*=\s*354\b', GRADLE_TXT) is not None and 'versionName = "1.0.154"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.154 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.154 · 1.0.143 잔존 0',
+      html.count('June bee Version 1.0.154') == 2
+      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
+      and "ver = '1.0.' + '154'" in html
       and '1.0.143' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.153 · 1.0.143 잔존 0',
-      V160.count('June bee Version 1.0.153') == 7 and '1.0.143' not in V160)
-check('v318 version 352 · 진단 접두어 v353 route= · v337/v339/v341-final-fixes version 352 · v340/v341-qr-share VERSION 347',
-      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318 and 'v343 route=' not in V318
-      and 'version: 353,' in V337 and 'version: 353,' in V339 and 'version: 353,' in V341F
-      and 'var VERSION = 353;' in V340 and 'var VERSION = 353;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.154 · 1.0.143 잔존 0',
+      V160.count('June bee Version 1.0.154') == 7 and '1.0.143' not in V160)
+check('v318 version 352 · 진단 접두어 v354 route= · v337/v339/v341-final-fixes version 352 · v340/v341-qr-share VERSION 347',
+      'version: 354,' in V318 and "var dgTxt = 'v354 route=' + route" in V318 and 'v343 route=' not in V318
+      and 'version: 354,' in V337 and 'version: 354,' in V339 and 'version: 354,' in V341F
+      and 'var VERSION = 354;' in V340 and 'var VERSION = 354;' in V341Q)
 
 
 def notice_seg(lg, i):
@@ -104,18 +104,18 @@ def notice_seg(lg, i):
     return NOTICES[a:b] if a >= 0 and b > a else ''
 
 
-seg_ok = all('<div class="ncard"><b class="nttl">✨ June bee v353 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v353 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
+seg_ok = all('<div class="ncard"><b class="nttl">✨ June bee v354 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v354 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v353 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v353 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v353 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
+      NOTICES.count('✨ June bee v354 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v354 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v354 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['퀵앱', '메인', '날씨', '겹침']), str(len(cards)))
+      and all(k in cards[0] for k in ['자유게시판', '꿀팁', '여행 일기', '쇼츠', '빠른 번역']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
-check('index.html 4,290,000 B 이하 유지 (4,289,996 B · 여유 4 B)',
-      idx_size <= 4290000 and idx_size == 4289996, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하 유지 (4,289,995 B · 여유 5 B)',
+      idx_size <= 4290000 and idx_size == 4289995, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = []
@@ -157,13 +157,15 @@ check('v234-drawer.js · v311-polish.js · v328-screens.js · v310-polish.js —
       and "d.v276BoardHint = { ko:'여행지 이야기부터 일상까지 자유롭게 나눠요'" in V310
       and '여행자 보드' not in V234.split('v328Board:')[1][:200]
       and '여행자 보드' not in V310.split('d.v276BoardHint = ')[1][:200])
-check('v344 모듈 — RENAME(v276Board·v276BoardHint·v276SeedBoardT) + BOARD_ICO 🗣️ · 시드 6개 도시(bangkok·pattaya·tokyo·danang·taipei·singapore)',
+check('v354 모듈 — RENAME(v276Board·v276BoardHint·v276SeedBoardT) + BOARD_ICO 🗣️ · v354 시드 20개(실전 꿀팁 15 + 📔 여행 일기 3 + 🎬 쇼츠 2) · 기존 v344-seed-* 0개',
       "v276Board:{ko:'🗣️ 자유게시판'" in V344 and "var BOARD_ICO = '🗣️';" in V344
-      and all(("city:'%s'" % c) in V344 for c in ['bangkok', 'pattaya', 'tokyo', 'danang', 'taipei', 'singapore'])
-      and V344.count("id:'v344-seed-") == 6)
-seed_rows = re.findall(r"t:\{ko:'([^']*)', en:'([^']*)'[^}]*\},", V344)
-check('v344 시드 글 — 6개 제목 × 7개 국어 · 비한국어 한글 0건',
-      len(seed_rows) >= 6 and sum(1 for r in seed_rows if not HANGUL.search(r[1])) >= 6)
+      and all(("city:'%s'" % c) in V344 for c in ['bangkok', 'pattaya', 'chiangmai', 'phuket', 'tokyo', 'osaka', 'fukuoka', 'danang', 'hanoi', 'taipei', 'singapore', 'bali', 'hongkong', 'cebu'])
+      and V344.count("id:'v354-seed-") == 20 and "id:'v344-seed-" not in V344
+      and V344.count("type:'tip'") == 15 and V344.count("type:'diary'") == 3 and V344.count("type:'shorts'") == 2
+      and "cebu:'ph'" in V344 and "v354Loader" in V344)
+seed_rows = re.findall(r"\n      t:\{ko:'([^']*)', en:'([^']*)'[^}]*\},", V344)
+check('v354 시드 글 — 20개 제목 × 7개 국어 · 비한국어 한글 0건',
+      len(seed_rows) == 20 and sum(1 for r in seed_rows if not HANGUL.search(r[1])) == 20)
 check('v344 모듈 — 도시/나라 표(COUNTRY 15개국 · CITY_COUNTRY 24도시) · 필터 칩(#v344BoardChips) · 쿼리 상태(v344Filter)',
       V344.count("flag:'🇹🇭'") == 1 and "COUNTRY_ORDER = ['th', 'jp', 'kr', 'tw', 'sg', 'vn'" in V344
       and "bangkok:'th'" in V344 and "v344-seed" in V344
@@ -449,7 +451,7 @@ try:
         pg.wait_for_timeout(400)
         A['all'] = board(pg)
         # 시드 글 탭 → 상세 보기
-        pg.evaluate("() => { var t=document.querySelector('#v276BoardList article[data-v276-post=\"v344-seed-bkk\"] .v276postTtl'); if(t) t.click(); }")
+        pg.evaluate("() => { var t=document.querySelector('#v276BoardList article[data-v276-post=\"v354-seed-bkk-transit\"] .v276postTtl'); if(t) t.click(); }")
         pg.wait_for_timeout(700)
         A['detail'] = detail(pg)
         pg.screenshot(path=os.path.join(SHOTS, 'v344-390-light-board-detail.png'))
@@ -547,7 +549,7 @@ try:
         C['afterDel'] = board(pg)
         C['localLeft'] = pg.evaluate("() => { try{ var o=JSON.parse(localStorage.getItem('jb276_comm_local_v1')||'{}'); return (o.board||[]).filter(x=>x.id.indexOf('v344-seed')<0).length; }catch(e){ return -1; } }")
         # 오프라인에서도 시드 상세 보기
-        pg.evaluate("() => { var t=document.querySelector('#v276BoardList article[data-v276-post=\"v344-seed-tyo\"] .v276postTtl'); if(t) t.click(); }")
+        pg.evaluate("() => { var t=document.querySelector('#v276BoardList article[data-v276-post=\"v354-seed-tyo-exit\"] .v276postTtl'); if(t) t.click(); }")
         pg.wait_for_timeout(700)
         C['detail'] = detail(pg)
         C['perrs'] = errs3[:5]
@@ -582,16 +584,18 @@ try:
           and any(c['f'] == 'k:bangkok' and '방콕' in c['t'] for c in b0['chips'])
           and any(c['f'] == 'c:jp' and '일본' in c['t'] for c in b0['chips'])
           and any(c['f'] == 'k:danang' for c in b0['chips']), str(b0['chipCount']))
-    check('PW 390: 도시별 초기 시드 글 6개 — 목록에 표시 · v307/blog 행 장식(v307row) 완료',
-          b0['seedCount'] == 6 and b0['seedDecorated'] == 6, '%s / %s' % (b0['seedCount'], b0['seedDecorated']))
+    check('PW 390: 도시별 초기 시드 글 20개 — 목록에 표시 · v307/blog 행 장식(v307row) 완료',
+          b0['seedCount'] == 20 and b0['seedDecorated'] == 20, '%s / %s' % (b0['seedCount'], b0['seedDecorated']))
+    BKK_SEEDS = {'v354-seed-bkk-transit', 'v354-seed-bkk-scam', 'v354-seed-diary-bkk', 'v354-seed-shorts-bkk'}
+    TH_SEEDS = BKK_SEEDS | {'v354-seed-pty-songthaew', 'v354-seed-cnx-redtruck', 'v354-seed-hkt-taxi'}
     check('PW 390: 칩 필터 — 📍 방콕 → 방콕 시드만 · 🇹🇭 태국 → 태국 글만 · 전체 → 다시 모두',
-          set(A['bkk']['artIds']) == {'v344-seed-bkk'}
-          and 'v344-seed-bkk' in A['th']['artIds'] and 'v344-seed-pty' in A['th']['artIds']
-          and not any(x in A['th']['artIds'] for x in ['v344-seed-tyo', 'v344-seed-dad', 'v344-seed-tpe', 'v344-seed-sin'])
-          and len(A['all']['artIds']) == len(b0['allIds']) and len(A['all']['artIds']) >= 6, '%s | %s | %s' % (A['bkk']['artIds'], A['th']['artIds'], len(A['all']['artIds'])))
+          set(A['bkk']['artIds']) == BKK_SEEDS
+          and all(x in A['th']['artIds'] for x in TH_SEEDS)
+          and not any(x in A['th']['artIds'] for x in ['v354-seed-tyo-exit', 'v354-seed-dad-money', 'v354-seed-tpe-easycard', 'v354-seed-sin-fine', 'v354-seed-ceb-hopping'])
+          and len(A['all']['artIds']) == len(b0['allIds']) and len(A['all']['artIds']) >= 20, '%s | %s | %s' % (A['bkk']['artIds'], A['th']['artIds'], len(A['all']['artIds'])))
     d1 = A['detail']
     check('PW 390: 글을 누르면 상세 보기 — 시드 제목·본문 표시 (data-v307-kind=board) · 닫기 가능',
-          d1['open'] is True and '방콕' in (d1['head'] or '') and '교통' in (d1['body'] or '') and d1['kind'] == 'board', str(d1)[:200])
+          d1['open'] is True and '방콕' in (d1['head'] or '') and '지하철' in (d1['body'] or '') and d1['kind'] == 'board', str(d1)[:200])
     w1 = A['write']
     check('PW 390: 상단 ✏️ 글쓰기 → 작성 폼 열림(제목 입력칸 화면에 보임 · 버튼 「취소」 on) · 날짜 기본값 오늘(YYYY-MM-DD) 자동 채움',
           w1['writeVis'] is True and 0 <= (w1['writeTop'] or -1) <= 800
@@ -636,23 +640,23 @@ try:
         ok_tabs = mm['tabs']['commTab']['vis'] is True and mm['tabs']['aiTab']['vis'] is True and mm['tabs']['trTab']['vis'] is True
         check('PW %s: 첫 화면 탭(🌏 커뮤니티·‹ 비서·AI 대화) · 헤더/사이드/하단 바/런처 겹침 0 · 화면 안' % k,
               ok_tabs and all(x == 0 for x in mm['overlaps'].values()) and mm['inView'] is True and mm['launcher']['vis'] is True, str(mm['overlaps'])[:200])
-        check('PW %s: 자유게시판 — 제목 · 칩 · 시드 6개 · 헤더 버튼이 화면 밖으로 안 넘침' % k,
-              bb['title'] == '🗣️ 자유게시판' and bb['chipCount'] >= 12 and bb['seedCount'] == 6
+        check('PW %s: 자유게시판 — 제목 · 칩 · 시드 20개 · 헤더 버튼이 화면 밖으로 안 넘침' % k,
+              bb['title'] == '🗣️ 자유게시판' and bb['chipCount'] >= 12 and bb['seedCount'] == 20
               and all(x['R']['r'] <= ww and x['R']['l'] >= 0 for x in bb['ph']), str([ (x['id'], x['R']) for x in bb['ph']])[:240])
         check('PW %s: pageerror 0' % k, len(v['errs']) == 0, str(v['errs']))
 
     # ---------- 판정 C (오프라인) ----------
     c0 = C['board']
-    check('PW 390 오프라인: /community 실패해도 시드 6개 + 로컬 내 글 그대로 표시 (옛 seed-board-1 은 정리)',
-          c0['seedCount'] == 6 and len(c0['allIds']) == 7 and 'seed-board-1' not in c0['allIds'],
+    check('PW 390 오프라인: /community 실패해도 시드 20개 + 로컬 내 글 그대로 표시 (옛 seed-board-1 은 정리)',
+          c0['seedCount'] == 20 and len(c0['allIds']) == 21 and 'seed-board-1' not in c0['allIds'],
           str(c0['allIds'])[:260])
     check('PW 390 오프라인: 로컬 글 도시(치앙마이) 칩 포함 · 시드 칩도 그대로',
           any('치앙마이' in c['t'] for c in c0['chips']) and any(c['f'] == 'k:tokyo' for c in c0['chips']) and any(c['f'] == 'all' for c in c0['chips']), str([c['t'] for c in c0['chips']])[:260])
-    check('PW 390 오프라인: 내 글에만 🗑️ 삭제 버튼 노출 (시드에는 없음) · 삭제 확인창 → 삭제 후 로컬·목록에서 사라지고 시드 6개 유지',
+    check('PW 390 오프라인: 내 글에만 🗑️ 삭제 버튼 노출 (시드에는 없음) · 삭제 확인창 → 삭제 후 로컬·목록에서 사라지고 시드 20개 유지',
           len(c0['delBtns']) == 1 and c0['seedDel'] == 0 and C['confirmOpen'] is True and len(C['afterDel']['delBtns']) == 0
-          and C['afterDel']['seedCount'] == 6 and C['localLeft'] == 0 and len(C['afterDel']['allIds']) == 6,
+          and C['afterDel']['seedCount'] == 20 and C['localLeft'] == 0 and len(C['afterDel']['allIds']) == 20,
           'del %s -> %s left %s all %s' % (c0['delBtns'], C['afterDel']['delBtns'], C['localLeft'], C['afterDel']['allIds']))
-    check('PW 390 오프라인: 시드 상세 보기 정상 동작 (도쿄 시드)',
+    check('PW 390 오프라인: 시드 상세 보기 정상 동작 (도쿄 시드 v354-seed-tyo-exit)', 
           C['detail']['open'] is True and '도쿄' in (C['detail']['head'] or '') and '지하철' in (C['detail']['body'] or ''), str(C['detail'])[:200])
     check('PW 390 오프라인: pageerror 0', len(C['perrs']) == 0, str(C['perrs']))
 except Exception as exc:  # noqa: BLE001

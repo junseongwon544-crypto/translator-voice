@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""v308 검사 — June bee v308 (1.0.153)
-   ① 버전 308 / 1.0.153 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
+"""v308 검사 — June bee v308 (1.0.154)
+   ① 버전 308 / 1.0.154 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
    ② whisper_jni.cpp P0 — UTF-8 글자 단위 반복 필터 + 약한 상투어 게이트
       (84개 언어 192개 정상 발화 0 삭제 · "谢谢" 통과 · "aaaa"/"아아아아" 환각만 제거) + Kotlin jv→jw · ttsStateFor
    ③ 자동 언어 감지 v308Detect 확장 + 라틴 문자 auto 위임 · checkPackStatus(mm)
@@ -39,7 +39,7 @@ DG_KT = open(os.path.join(JAVA, 'DeepgramSpeech.kt'), encoding='utf-8').read()
 CPP = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'cpp', 'whisper_jni.cpp'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.153'
+VER = '1.0.154'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js', 'v307-polish.js', 'v308-fix.js']
 fails = []
@@ -72,18 +72,18 @@ V160 = mod('v160-i18n.js')
 NOTICES = mod('notices.js')
 
 # ======================================================================
-print('\n[① 버전 308 / 1.0.153 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 308 / 1.0.154 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 353 · versionName 1.0.153',
-      vc is not None and int(vc.group(1)) == 353 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 354 · versionName 1.0.154',
+      vc is not None and int(vc.group(1)) == 354 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.153 정확히 9군데(푸터 2 + appVersion 7) · 1.0.107 잔존 0 · 폴백/상수 308',
+check('1.0.154 정확히 9군데(푸터 2 + appVersion 7) · 1.0.107 잔존 0 · 폴백/상수 308',
       html.count(VER) == 9 and html.count('1.0.107') == 0
-      and "ver = '1.0.' + '153'" in html
-      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
-      and 'June bee Version 1.0.153' in html and V160.count('1.0.153') == 7,
+      and "ver = '1.0.' + '154'" in html
+      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
+      and 'June bee Version 1.0.154' in html and V160.count('1.0.154') == 7,
       str(html.count(VER)))
 check('index.html ≤ 4,290,000B (한도 4.3MB)', len(raw_html.encode('utf-8')) <= 4290000, str(len(raw_html.encode('utf-8'))))
 check('index.html 이 modules/v308-fix.js 를 읽는다', '<script src="modules/v308-fix.js"></script>' in raw_html)
@@ -102,7 +102,7 @@ for m in MODULES:
 check('esprima — 10개 모듈 문법 통과 (notices.js 는 quickjs 실행)', not bad_m, str(bad_m))
 check('v309·v308 공지 카드 7개 국어 맨 위 · v307·v306·v305 순서 유지',
       NOTICES.count('✨ June bee v308 업데이트') == 7 and NOTICES.count('✨ June bee v309 업데이트') == 7 and NOTICES.count('✨ June bee v311 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v353 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v311 업데이트') < NOTICES.find('✨ June bee v309 업데이트') < NOTICES.find('✨ June bee v308 업데이트')
       < NOTICES.find('✨ June bee v307 업데이트')
       < NOTICES.find('✨ June bee v306 업데이트') < NOTICES.find('✨ June bee v305 업데이트'))

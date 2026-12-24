@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v349 검사 — June bee v349 (1.0.153 / versionCode 353) P0 묶음
+"""v349 검사 — June bee v349 (1.0.154 / versionCode 354) P0 묶음
   python3 tests/v349_p0_bundle.py
 
   ① [8] 출시 요금제 최종안 — PRO 1개월 3,900(정가 4,900) · PRO 1년 19,900(정가 25,000) ·
@@ -14,7 +14,7 @@
   ⑤ [48] chat.html 프로필 취소 → 방 만들기 입력 폼·값 유지
   ⑥ [61] v344freeboard 태국어 시드 제목 한국어 '몇 가지' 제거
   ⑦ [51] #setModal 안 버전 표시 + 7회 탭 입구 바로 보이게(스크롤)
-  ⑧ 버전 1.0.153 / 350 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  ⑧ 버전 1.0.154 / 350 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 """
 import hashlib
 import json
@@ -109,20 +109,20 @@ def grab_fn(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.153 · 공지 v352 7개 국어 · index 4.29MB · 자산 SHA · esprima]')
+print('\n[① 버전 352 / 1.0.154 · 공지 v352 7개 국어 · index 4.29MB · 자산 SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
-      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.153 · V265_VERSION_CODE 350',
-      html.count('June bee Version 1.0.153') == 2
-      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
-      and "ver = '1.0.' + '153'" in html and '1.0.148' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.153', V160.count('June bee Version 1.0.153') == 7 and '1.0.148' not in V160)
-check('모듈 버전 352 · 진단 접두어 v353 route=',
-      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318 and 'v348 route=' not in V318
-      and 'version: 353,' in V337 and 'version: 353,' in V339 and 'version: 353,' in V341F
-      and 'var VERSION = 353;' in V340 and 'var VERSION = 353;' in V341Q
-      and "var VERSION = '1.0.153', VERSION_CODE = 353;" in ERRREP)
+check('build.gradle.kts versionCode 354 · versionName "1.0.154"',
+      re.search(r'versionCode\s*=\s*354\b', GRADLE_TXT) is not None and 'versionName = "1.0.154"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.154 · V265_VERSION_CODE 350',
+      html.count('June bee Version 1.0.154') == 2
+      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
+      and "ver = '1.0.' + '154'" in html and '1.0.148' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.154', V160.count('June bee Version 1.0.154') == 7 and '1.0.148' not in V160)
+check('모듈 버전 352 · 진단 접두어 v354 route=',
+      'version: 354,' in V318 and "var dgTxt = 'v354 route=' + route" in V318 and 'v348 route=' not in V318
+      and 'version: 354,' in V337 and 'version: 354,' in V339 and 'version: 354,' in V341F
+      and 'var VERSION = 354;' in V340 and 'var VERSION = 354;' in V341Q
+      and "var VERSION = '1.0.154', VERSION_CODE = 354;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html · chat.html ↔ assets/chat.html 바이트 동일',
@@ -159,14 +159,14 @@ for i, lg in enumerate(LANGS):
     a = NOTICES.find(('noticeBody:{%s:' % lg) if i == 0 else (', %s:' % lg))
     b = NOTICES.find((', %s:' % LANGS[i + 1]), a + 1) if i + 1 < len(LANGS) else NOTICES.find('}\n', a + 1)
     seg = NOTICES[a:b] if a >= 0 and b > a else ''
-    if not (("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v353 업데이트" % lg) in seg
-            and 0 <= seg.find('✨ June bee v353 업데이트') < seg.find('✨ June bee v349 업데이트') < seg.find('✨ June bee v348 업데이트') < 0x7fffffff):
+    if not (("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 업데이트" % lg) in seg
+            and 0 <= seg.find('✨ June bee v354 업데이트') < seg.find('✨ June bee v349 업데이트') < seg.find('✨ June bee v348 업데이트') < 0x7fffffff):
         seg_ok = False
-check('v353 공지 카드 7개 국어 noticeBody 맨 위 · v349 보다 위', NOTICES.count('✨ June bee v353 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v353 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v353 공지 7장 — 비한국어 6개 한글 0건 · 한국어에 퀵앱·메인·날씨·겹침',
+check('v354 공지 카드 7개 국어 noticeBody 맨 위 · v349 보다 위', NOTICES.count('✨ June bee v354 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v354 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v354 공지 7장 — 비한국어 6개 한글 0건 · 한국어에 퀵앱·메인·날씨·겹침',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['퀵앱', '메인', '날씨', '겹침']),
+      and all(k in cards[0] for k in ['자유게시판', '꿀팁', '여행 일기', '쇼츠', '빠른 번역']),
       str(len(cards)))
 
 # ======================================================================
@@ -281,7 +281,7 @@ var document = {
   head:{ appendChild:function(){} }
 };
 window = globalThis;
-function v160T(k){ return k === 'appVersion' ? 'June bee Version 1.0.153' : k; }
+function v160T(k){ return k === 'appVersion' ? 'June bee Version 1.0.154' : k; }
 function jbGetTier(){ return __tier; }
 var proModal = __mk('proModal'); proModal.hidden = true;
 ['proPlanM1','proPlanY1','proPlanP1'].forEach(function(id){
@@ -290,7 +290,7 @@ var proModal = __mk('proModal'); proModal.hidden = true;
   b.children['.ppbadge'] = { textContent:'' }; b.children['.ppcheck'] = { textContent: id === 'proPlanY1' ? '✓ 선택됨' : '' };
 });
 __mk('proPlanHead', '요금제 고르기'); __mk('proChargeNote', ''); __mk('proFreeNote', '');
-__mk('v349SetVer', ''); __mk('aiTripVer', 'June bee Version 1.0.153');
+__mk('v349SetVer', ''); __mk('aiTripVer', 'June bee Version 1.0.154');
 __els['proPlanY1'].setAttribute('aria-checked', 'true');
 """
 c = quickjs.Context()
@@ -315,7 +315,7 @@ check('quickjs(ja): 요금제 카드 3장·충전·무료 안내가 일본어로
       and not any(HANGUL.search(x) for x in [r['head'], r['m1'][0], r['m1'][1], r['m1'][2], r['y1'][0], r['y1'][1], r['y1'][2], r['y1'][3], r['y1'][4], r['p1'][0], r['p1'][1], r['p1'][2], r['charge'], r['free']]),
       str(r)[:240])
 check('quickjs: #v349SetVer 버전 글씨 채움 + setTier(free) 동기화',
-      r['ver'] == 'June bee Version 1.0.153' and 'free' in r['tier'], (r['ver'], r['tier']))
+      r['ver'] == 'June bee Version 1.0.154' and 'free' in r['tier'], (r['ver'], r['tier']))
 c.eval("localStorage._d.ui_lang_v1='ko'; window.jb349.paintPricing();")
 r2 = json.loads(c.eval("JSON.stringify({m1p: __els.proPlanM1.children['.ppprice'].textContent, y1p: __els.proPlanY1.children['.ppprice'].textContent, p1t: __els.proPlanP1.children['.ppterm'].textContent, c: __els.proChargeNote.textContent})"))
 check('quickjs(ko): 요금제 카드 한국어 최종안', r2['m1p'] == '3,900원' and r2['y1p'] == '19,900원' and '2시간 티켓' in r2['p1t'] and '60분 1,900원' in r2['c'], str(r2))
@@ -493,9 +493,9 @@ seed_blk = grab_block(V344, '  var SEEDS = [', '  ];')
 sct = quickjs.Context()
 sct.eval(seed_blk + '; var __seeds = SEEDS;')
 seeds = json.loads(sct.eval('JSON.stringify(__seeds)'))
-sin = [s for s in seeds if s.get('id') == 'v344-seed-sin']
-check('v344-freeboard 태국어 싱가포르 시드 제목 — 한국어 몇 가지 제거 · ข้อควรระวังในสิงคโปร์',
-      sin and sin[0]['t']['th'] == 'ข้อควรระวังในสิงคโปร์' and not HANGUL.search(sin[0]['t']['th'])
+sin = [s for s in seeds if s.get('id') == 'v354-seed-sin-fine']
+check('v354-freeboard 태국어 싱가포르 시드 제목 — 한글 0건 · สิงคโปร์ค่าปรับหนัก · ใช้บัตรแตะจ่าย',
+      sin and sin[0]['t']['th'] == 'สิงคโปร์ค่าปรับหนัก · ใช้บัตรแตะจ่าย' and not HANGUL.search(sin[0]['t']['th'])
       and "th:'ข้อควรระวัง 몇 가지" not in V344)
 bad_th = [s['id'] for s in seeds if HANGUL.search(s['t']['th'] + s['b']['th'])]
 check('v344-freeboard 모든 시드 태국어 제목·본문 한글 0건', not bad_th, bad_th)
