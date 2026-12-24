@@ -52,6 +52,39 @@
   function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ window.localStorage.setItem(k, String(v)); }catch(e){} }
   function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+  /* v349 🔐 출시(release) 빌드 제한 — 테스트 모드(jb338_test_mode)는 개발/웹에선 localStorage 그대로,
+     release 앱(BuildConfig.DEBUG=false)에선 sessionStorage(앱을 다시 열면 초기화)만 쓰고 옛 localStorage 값은 지운다.
+     · AndroidBridge / AndroidNative.isDebugBuild 신호가 있으면 그것을 따르고,
+       앱 다리는 있는데 신호가 없으면 release 기준(false), 웹(다리 없음)은 유지(true). */
+  function isAppBridge(){
+    try{ if(typeof window !== 'undefined' && (window.AndroidBridge || (window.AndroidNative && window.AndroidNative.ok))) return true; }catch(e0){}
+    return false;
+  }
+  function devAllowed(){
+    try{
+      var b = (typeof window !== 'undefined') ? window.AndroidBridge : null;
+      if(b && typeof b.isDebugBuild === 'function') return !!b.isDebugBuild();
+      var n = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(n && typeof n.isDebugBuild === 'function') return !!n.isDebugBuild();
+    }catch(e0){}
+    return !isAppBridge();
+  }
+  function testStore(){
+    try{ if(devAllowed()) return window.localStorage; }catch(e1){}
+    try{ if(typeof window !== 'undefined' && window.sessionStorage) return window.sessionStorage; }catch(e2){}
+    try{ return window.localStorage; }catch(e3){ return null; }
+  }
+  function tmGet(k){ try{ var st = testStore(); return st ? st.getItem(k) : null; }catch(e){ return null; } }
+  function tmSet(k, v){ try{ var st = testStore(); if(st) st.setItem(k, String(v)); }catch(e){} }
+  function tmDel(k){ try{ var st = testStore(); if(st) st.removeItem(k); }catch(e){} }
+  function cleanupReleaseStore(){
+    if(devAllowed()) return false;
+    try{
+      var ls = window.localStorage;
+      if(ls){ ls.removeItem(LS_TEST_MODE); ls.removeItem(LS_TEST_PANEL); ls.removeItem('jb347_admin_key'); }
+    }catch(e0){}
+    return true;
+  }
   function langNow(){
     var l = 'ko';
     try{ l = String(lsGet('ui_lang_v1') || 'ko'); }catch(e){}
@@ -263,7 +296,7 @@
      · 패널이 열려 있는지만 세션 저장(sessionStorage)으로 관리하고, 등급 값은 jb338_test_mode 하나뿐이다. ---------- */
   function testMode(){
     var m = '';
-    try{ m = String(lsGet(LS_TEST_MODE) || ''); }catch(e){}
+    try{ m = String(tmGet(LS_TEST_MODE) || ''); }catch(e){}
     if(m !== 'operator' && m !== 'free') m = '';
     return m;
   }
@@ -276,7 +309,7 @@
   }
   function setTestMode(m){
     m = (m === 'operator' || m === 'free') ? m : '';
-    if(m) lsSet(LS_TEST_MODE, m); else lsDel(LS_TEST_MODE);
+    if(m) tmSet(LS_TEST_MODE, m); else tmDel(LS_TEST_MODE);
     paintTestPanel();
     /* 등급이 바뀌면 화면·게이트를 바로 다시 판정 */
     try{ if(window.v318 && typeof window.v318.tick === 'function') window.v318.tick(); }catch(e0){}
@@ -353,6 +386,8 @@
     var box = el('v338TestPanel');
     if(box){ try{ box.hidden = false; }catch(e){} }
     paintTestPanel();
+    /* v349: 설정 창 안에서 패널이 스크롤 아래에 있어도 바로 보이게 */
+    try{ if(box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); }catch(eSc){}
     if(!silent) toast(tr('panelOpen'));
     return true;
   }
@@ -421,6 +456,7 @@
       window.v338DebugParam = (qs.indexOf('jbdebug=1') >= 0);
     }catch(e01){}
     try{ if(panelStore()){ lsDel(LS_TEST_PANEL); } }catch(eS0){}   /* v340: 옛 버전이 localStorage 에 남긴 패널 열림 플래그 정리 */
+    try{ cleanupReleaseStore(); }catch(eCR){}   /* v349: release 빌드에선 localStorage 의 테스트 모드·관리자 키 제거 */
     try{ injectCss(); }catch(e1){}
     try{ bindVersionTap(); }catch(e2){}
     try{ wrapModePaint(); }catch(e2b){}
@@ -448,11 +484,15 @@
         speakStuckN: function(){ return speakStuckN; },
         skips: function(){ return pollSkips; },
         T: T, LS_LAST: LS_LAST, LS_TEST_MODE: LS_TEST_MODE, LS_TEST_PANEL: LS_TEST_PANEL,
+        devAllowed: devAllowed, testStore: testStore, cleanupReleaseStore: cleanupReleaseStore,
         SPEAK_STUCK_MS: SPEAK_STUCK_MS, TAP_N: TAP_N
       };
       window.v338TierOverride = tierOverride;
       /* v340 P1: 모듈들이 window.v338PollSkip(fn) 을 직접 확인한다 — jb338.pollSkip 만 있어서 전부 undefined 로 스킵되던 것 수정 */
       window.v338PollSkip = pollSkip;
+      /* v349: 테스트 모드 저장소 판정 공유 (v347-admin · v348-meet · v281-hub) */
+      window.jb349DevAllowed = devAllowed;
+      window.jb349TestStore = testStore;
     }
   }catch(eW){}
   try{

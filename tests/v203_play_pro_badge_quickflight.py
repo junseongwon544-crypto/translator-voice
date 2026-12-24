@@ -133,7 +133,7 @@ check('js: 앱에서만 보인다 (pbadge.hidden = !jbPlayApp())', 'pbadge.hidde
 check('js: 알약 글자는 7개 국어 사전', 'proPlayBadgeTx' in NOTICE
       and all(dict_langs('proPlayBadgeTx').get(l) for l in LANGS), str(sorted(dict_langs('proPlayBadgeTx'))))
 check('가격표 글자는 웹용으로 그대로 남아 있다 (앱 화면에서만 가림)',
-      all(p in html for p in ['3,800원', '9,900원', '14,900원', '30,000원']))
+      all(p in html for p in ['3,900원', '19,900원', '28,000원']))
 check('css: PRO 알약 스타일', '.v203probadge{' in html and '.v203propill{' in html
       and '.v203probadge[hidden]{display:none}' in html)
 
@@ -269,11 +269,11 @@ check('🔔 닫힘 저장 그대로', "JB202_FLIGHT_NOTE_KEY = 'jb202_flight_not
 # ======================================================================
 print('\n[④ 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
-check('versionCode 204', vc is not None and int(vc.group(1)) == 204, vc.group(1) if vc else '')
+check('versionCode 349', vc is not None and int(vc.group(1)) == 349, vc.group(1) if vc else '')
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('versionName 1.0.4', vn is not None and vn.group(1) == '1.0.4', vn.group(1) if vn else '')
-check('푸터 1.0.4', '<div class="footver">June bee Version 1.0.4</div>' in html
-      and 'June bee Version 1.0.3' not in html)
+check('versionName 1.0.149', vn is not None and vn.group(1) == '1.0.149', vn.group(1) if vn else '')
+check('푸터 1.0.149', '<div class="footver">June bee Version 1.0.149</div>' in html
+      and 'June bee Version 1.0.4' not in html)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())
 else:

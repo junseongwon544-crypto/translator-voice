@@ -1547,7 +1547,23 @@
     try{ if(window.jb276 && typeof window.jb276.nickLoad === 'function') return String(window.jb276.nickLoad() || '').trim(); }catch(e){}
     return '';
   }
-  function v347OpMode(){ try{ return String(localStorage.getItem('jb338_test_mode') || '') === 'operator'; }catch(e0){ return false; } }
+  function v347OpMode(){
+    /* v349 🔐 release 빌드에선 sessionStorage 한정 (개발·웹은 localStorage 유지) */
+    try{
+      var st = null;
+      if(typeof window !== 'undefined' && typeof window.jb349TestStore === 'function') st = window.jb349TestStore();
+      else {
+        var b = (typeof window !== 'undefined') ? window.AndroidBridge : null;
+        var n = (typeof window !== 'undefined') ? window.AndroidNative : null;
+        var dev = true;
+        if(b && typeof b.isDebugBuild === 'function') dev = !!b.isDebugBuild();
+        else if(n && typeof n.isDebugBuild === 'function') dev = !!n.isDebugBuild();
+        else if(b || (n && n.ok)) dev = false;
+        st = dev ? localStorage : sessionStorage;
+      }
+      return String(st ? (st.getItem('jb338_test_mode') || '') : '') === 'operator';
+    }catch(e0){ return false; }
+  }
   function v306ChatUrl(o){
     o = o || {};
     var p = [];

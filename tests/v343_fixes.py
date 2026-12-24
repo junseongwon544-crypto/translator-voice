@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v344 검사 — June bee v347 (1.0.148 / versionCode 348) 핫픽스 & 점검
+"""v344 검사 — June bee v347 (1.0.149 / versionCode 349) 핫픽스 & 점검
 
   python3 tests/v344_fixes.py
 
-  ① 버전 347 / 1.0.148 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v348 공지 7개 국어 맨 위
-     · v318 진단 접두어 v348 route= · v318/v337/v339/v340/v341-final-fixes/v341-qr-share version 348
+  ① 버전 349 / 1.0.149 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v348 공지 7개 국어 맨 위
+     · v318 진단 접두어 v349 route= · v318/v337/v339/v340/v341-final-fixes/v341-qr-share version 349
      · index ≤ 4,290,000 B (4,289,991 B) · modules ↔ assets SHA-256 · esprima
   ② #1 BeeChat 런처 — ch3-messenger.js boot() 맨 앞 injectStyle() · Playwright 360/390 실브라우저에서
      앱을 열자마자 오른쪽 아래 노란 고정 알약(#ch3Launcher) · 스타일 주입 확인
@@ -78,37 +78,37 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 347 / 1.0.148 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 349 / 1.0.149 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 348 · versionName "1.0.148"',
-      re.search(r'versionCode\s*=\s*348\b', GRADLE_TXT) is not None and 'versionName = "1.0.148"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.148 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.148 · 1.0.142 잔존 0',
-      html.count('June bee Version 1.0.148') == 2
-      and "var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;" in html
-      and "ver = '1.0.' + '148'" in html
+check('build.gradle.kts versionCode 349 · versionName "1.0.149"',
+      re.search(r'versionCode\s*=\s*349\b', GRADLE_TXT) is not None and 'versionName = "1.0.149"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.149 푸터 2곳 · V265_VERSION_CODE 349 · 폴백 1.0.149 · 1.0.142 잔존 0',
+      html.count('June bee Version 1.0.149') == 2
+      and "var V265_VERSION = '1.0.' + '149', V265_VERSION_CODE = 349;" in html
+      and "ver = '1.0.' + '149'" in html
       and '1.0.142' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.148 · 1.0.142 잔존 0',
-      V160.count('June bee Version 1.0.148') == 7 and '1.0.142' not in V160)
-check('v318 version 348 · 진단 접두어 v348 route= · v337/v339/v341-final-fixes version 348 · v340/v341-qr-share VERSION 347',
-      'version: 348,' in V318 and "var dgTxt = 'v348 route=' + route" in V318 and 'v342 route=' not in V318
-      and 'version: 348,' in V337 and 'version: 348,' in V339 and 'version: 348,' in V341F
-      and 'var VERSION = 348;' in V340 and 'var VERSION = 348;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.149 · 1.0.142 잔존 0',
+      V160.count('June bee Version 1.0.149') == 7 and '1.0.142' not in V160)
+check('v318 version 349 · 진단 접두어 v349 route= · v337/v339/v341-final-fixes version 349 · v340/v341-qr-share VERSION 347',
+      'version: 349,' in V318 and "var dgTxt = 'v349 route=' + route" in V318 and 'v342 route=' not in V318
+      and 'version: 349,' in V337 and 'version: 349,' in V339 and 'version: 349,' in V341F
+      and 'var VERSION = 349;' in V340 and 'var VERSION = 349;' in V341Q)
 def notice_seg(lg, i):
     a = NOTICES.find(('noticeBody:{%s:' % lg) if i == 0 else (', %s:' % lg))
     b = NOTICES.find((', %s:' % LANGS[i + 1]), a + 1) if i + 1 < len(LANGS) else NOTICES.find('}\n', a + 1)
     return NOTICES[a:b] if a >= 0 and b > a else ''
-seg_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v348 업데이트" % lg) in notice_seg(lg, i)
-             and 0 <= notice_seg(lg, i).find('✨ June bee v348 업데이트') < notice_seg(lg, i).find('✨ June bee v347 업데이트') < 0x7fffffff
+seg_ok = all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v349 업데이트" % lg) in notice_seg(lg, i)
+             and 0 <= notice_seg(lg, i).find('✨ June bee v349 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
              for i, lg in enumerate(LANGS))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v348 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v348 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v349 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v349 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v348 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['BeeChat', '단체방', 'PRO', 'Gemini', 'chat.html']), str(len(cards)))
+      and all(k in cards[0] for k in ['3,900', '19,900', '28,000', 'Deepgram', '테스트 모드']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
-check('index.html 4,290,000 B 이하 유지 (4,289,976 B · 여유 24 B · v344 자유게시판 i18n + 일직선 스와이프 정리)',
-      idx_size <= 4290000 and idx_size == 4289976, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하 유지 (4,289,977 B · 여유 23 B · v344 자유게시판 i18n + 일직선 스와이프 정리)',
+      idx_size <= 4290000 and idx_size == 4289977, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = []
@@ -344,7 +344,7 @@ try:
     ping: () => 'ok', ttsAvailable: () => false, speechAvailable: () => true, hasDeepgramKey: () => true,
     translateAvailable: () => false, isOnline: () => true, hasMicPermission: () => true,
     getAudioRoute: () => window.__route || JSON.stringify({route:'SPEAKER',a2dp:false,wired:false,ble:false,sco:false,bt:false}),
-    isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
+    isDebugBuild: () => true, isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
     getAudioDiag: () => '{}', setSilenceMs: () => true, setKeepSilenceMs: () => true,
     setDeepgramKeepAlive: () => true, setAutoStereoMode: () => true, setBluetoothKeep: () => true, setAutoQuiet: () => true,
     setAutoMediaSession: () => true, setKeepListen: () => true, pauseBegin: () => true, pauseEnd: () => true,

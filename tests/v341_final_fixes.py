@@ -3,8 +3,8 @@
 
   python3 tests/v341_final_fixes.py [index.html 경로]
 
-  ① 버전 347 / 1.0.147 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v341 공지 7개 국어 맨 위
-     · v318 진단 접두어 v347 route= · v318/v337/v339/v340 version 347 · index ≤ 4,290,000 B · SHA-256 · esprima · 부트 로드
+  ① 버전 349 / 1.0.149 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v341 공지 7개 국어 맨 위
+     · v318 진단 접두어 v349 route= · v318/v337/v339/v340 version 349 · index ≤ 4,290,000 B · SHA-256 · esprima · 부트 로드
   ② #1 10초 대기 — v318 quickjs: 연속 -30dB 마이크 레벨(주변 소음)만 들어와도 10~13초 안에 paused=true
      · 조용하면 10초 · 실제 발화(speechStart)는 대기 시계를 되돌림 · noteVoiceLevel 은 lastActivityAt 을 건드리지 않음
   ③ #2 켜놓기 — v339 startLock/tick 가 v177 예약('away' 되살림)을 지우고 자동 대화 충돌을 막음 · v341 lockGuard quickjs
@@ -73,23 +73,23 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 347 / 1.0.147 · v341 공지 7개 국어 맨 위 · 자산 SHA · esprima · 부트 로드]')
+print('\n[① 버전 349 / 1.0.149 · v341 공지 7개 국어 맨 위 · 자산 SHA · esprima · 부트 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
-      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.147 · 1.0.140 잔존 0',
-      html.count('June bee Version 1.0.147') == 2
-      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
-      and "ver = '1.0.' + '147'" in html
+check('build.gradle.kts versionCode 349 · versionName "1.0.149"',
+      re.search(r'versionCode\s*=\s*349\b', GRADLE_TXT) is not None and 'versionName = "1.0.149"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.149 푸터 2곳 · V265_VERSION_CODE 349 · 폴백 1.0.149 · 1.0.140 잔존 0',
+      html.count('June bee Version 1.0.149') == 2
+      and "var V265_VERSION = '1.0.' + '149', V265_VERSION_CODE = 349;" in html
+      and "ver = '1.0.' + '149'" in html
       and '1.0.140' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.147 · 1.0.140 잔존 0',
-      V160.count('June bee Version 1.0.147') == 7 and '1.0.140' not in V160)
-check('v318 version 347 · 진단 접두어 v347 route= · v337 version 347 · v339 version 347 · v340 VERSION 347',
-      'version: 347,' in V318 and "var dgTxt = 'v347 route=' + route" in V318 and 'v340 route=' not in V318
-      and 'version: 347,' in V337 and 'version: 347,' in V339 and 'var VERSION = 347;' in V340)
+check('v160-i18n appVersion 7개 국어 1.0.149 · 1.0.140 잔존 0',
+      V160.count('June bee Version 1.0.149') == 7 and '1.0.140' not in V160)
+check('v318 version 349 · 진단 접두어 v349 route= · v337 version 349 · v339 version 349 · v340 VERSION 347',
+      'version: 349,' in V318 and "var dgTxt = 'v349 route=' + route" in V318 and 'v340 route=' not in V318
+      and 'version: 349,' in V337 and 'version: 349,' in V339 and 'var VERSION = 349;' in V340)
 check('v341 공지 카드 7개 국어 noticeBody 맨 위 · v340 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v349 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v340 업데이트'))
 cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v341 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(언어·국기·오프라인팩·10초·켜놓기·핸즈프리)',
@@ -442,7 +442,7 @@ try:
     ping: () => 'ok', ttsAvailable: () => false, speechAvailable: () => true, hasDeepgramKey: () => true,
     translateAvailable: () => false, isOnline: () => true, hasMicPermission: () => true,
     getAudioRoute: () => window.__route || JSON.stringify({route:'SPEAKER',a2dp:false,wired:false,ble:false,sco:false,bt:false}),
-    isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
+    isDebugBuild: () => true, isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
     getAudioDiag: () => '{}', setSilenceMs: () => true, setKeepSilenceMs: () => true,
     setDeepgramKeepAlive: () => true, setAutoStereoMode: () => true, setBluetoothKeep: () => true, setAutoQuiet: () => true,
     setAutoMediaSession: () => true, setKeepListen: () => true, pauseBegin: () => true, pauseEnd: () => true,

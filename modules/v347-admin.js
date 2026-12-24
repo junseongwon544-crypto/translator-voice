@@ -37,11 +37,29 @@
     try{ if(typeof window.v215Toast === 'function'){ window.v215Toast(msg); return; } }catch(e1){}
     try{ if(typeof window.toast === 'function'){ window.toast(msg); return; } }catch(e2){}
   }
+  /* v349 🔐 release 빌드에선 테스트 모드·관리자 키를 sessionStorage 에만 둔다 (앱을 다시 열면 초기화 · 옛 localStorage 값은 init 에서 삭제)
+     · 개발 앱(isDebugBuild=true) · 웹에선 지금처럼 localStorage 유지 */
+  function devAllowed(){
+    try{ if(typeof window !== 'undefined' && typeof window.jb349DevAllowed === 'function') return !!window.jb349DevAllowed(); }catch(e0){}
+    try{
+      var b = (typeof window !== 'undefined') ? window.AndroidBridge : null;
+      if(b && typeof b.isDebugBuild === 'function') return !!b.isDebugBuild();
+      var n = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if(n && typeof n.isDebugBuild === 'function') return !!n.isDebugBuild();
+      if(b || (n && n.ok)) return false;
+    }catch(e1){}
+    return true;
+  }
+  function testStore(){
+    try{ return devAllowed() ? localStorage : sessionStorage; }catch(e0){
+      try{ return localStorage; }catch(e1){ return null; }
+    }
+  }
   function isOp(){
-    try{ return String(localStorage.getItem('jb338_test_mode') || '') === 'operator'; }catch(e){ return false; }
+    try{ var st = testStore(); return String(st ? st.getItem('jb338_test_mode') : '') === 'operator'; }catch(e){ return false; }
   }
   function adminKey(){
-    try{ return String(localStorage.getItem('jb347_admin_key') || ''); }catch(e){ return ''; }
+    try{ var st = testStore(); return String(st ? st.getItem('jb347_admin_key') : ''); }catch(e){ return ''; }
   }
   function workerBase(){
     try{ if(window.JB347_WORKER) return String(window.JB347_WORKER).replace(/\/+$/, ''); }catch(e){}
@@ -359,6 +377,7 @@
     }catch(e3){}
   }
   function init(){
+    try{ if(!devAllowed()){ try{ localStorage.removeItem('jb338_test_mode'); localStorage.removeItem('jb347_admin_key'); localStorage.removeItem('jb338_test_panel'); }catch(eCl){} } }catch(eC0){}
     try{ injectCss(); }catch(e0){}
     try{ wrapFetch(); }catch(e1){}
     try{ wire(); }catch(e2){}
@@ -370,7 +389,7 @@
     if(typeof window !== 'undefined'){
       window.jb347Op = isOp;
       window.jb347Admin = {
-        version: 347, isOp: isOp, adminKey: adminKey, withAdmin: withAdmin,
+        version: 347, isOp: isOp, adminKey: adminKey, devAllowed: devAllowed, testStore: testStore, withAdmin: withAdmin,
         decorate: tick, deleteReply: deleteReply, deleteMeetRoom: deleteMeetRoom, t: t, T: T,
         /* 서버 보안 스펙(문서용) — 클라이언트 값(?op=1·localStorage)은 권한 근거가 아니다 */
         serverSpec: 'X-JB-Admin-Key header === env.ADMIN_KEY (timing-safe) 이고 ADMIN_KEY 가 설정된 경우에만 남의 글/댓글/방 DELETE · 일일 제한 우회 허용'

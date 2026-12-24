@@ -3,7 +3,7 @@
 
   python3 tests/v340_perf_throttle.py [index.html 경로]
 
-  ① 버전 340 / 1.0.147 · v340 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v340 모듈 로드
+  ① 버전 340 / 1.0.149 · v340 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v340 모듈 로드
   ② modules/v340-perf-throttle.js — 전역 DOM 중복 쓰기 가드(setAttribute/removeAttribute/classList/textContent/hidden/title/className) · 헬퍼(v340Vis/v340SetText/v340SetAttr/v340SetHidden/v340PerfStats)
   ③ P1 — window.v338PollSkip = pollSkip 노출(모듈 8곳 + v339Tick 가드가 실제로 동작) · quickjs typeof function
   ④ P2 #1 — watchSpeak() 가 pollSkip 보다 먼저 (숨은 화면에서도 25초 speaking 고착 감시 유지) · quickjs
@@ -58,23 +58,23 @@ def sha(p):
 
 
 # ======================================================================
-print('\n[① 버전 340 / 1.0.147 · v340 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · 부트 로드]')
+print('\n[① 버전 340 / 1.0.149 · v340 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · 부트 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
-      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION_CODE 340 · 폴백 1.0.147 · 1.0.139 잔존 0',
-      html.count('June bee Version 1.0.147') == 2
-      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
-      and "ver = '1.0.' + '147'" in html
+check('build.gradle.kts versionCode 349 · versionName "1.0.149"',
+      re.search(r'versionCode\s*=\s*349\b', GRADLE_TXT) is not None and 'versionName = "1.0.149"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.149 푸터 2곳 · V265_VERSION_CODE 340 · 폴백 1.0.149 · 1.0.139 잔존 0',
+      html.count('June bee Version 1.0.149') == 2
+      and "var V265_VERSION = '1.0.' + '149', V265_VERSION_CODE = 349;" in html
+      and "ver = '1.0.' + '149'" in html
       and '1.0.139' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.147 · 1.0.139 잔존 0',
-      V160.count('June bee Version 1.0.147') == 7 and '1.0.139' not in V160)
-check('v318 version 340 · 진단 접두어 v347 route= · v337 version 340 · v339 version 340',
-      'version: 347,' in V318 and "var dgTxt = 'v347 route=' + route" in V318 and 'v339 route=' not in V318
-      and 'version: 347,' in V337 and 'version: 347,' in V339)
+check('v160-i18n appVersion 7개 국어 1.0.149 · 1.0.139 잔존 0',
+      V160.count('June bee Version 1.0.149') == 7 and '1.0.139' not in V160)
+check('v318 version 340 · 진단 접두어 v349 route= · v337 version 340 · v339 version 340',
+      'version: 349,' in V318 and "var dgTxt = 'v349 route=' + route" in V318 and 'v339 route=' not in V318
+      and 'version: 349,' in V337 and 'version: 349,' in V339)
 check('v340 공지 카드 7개 국어 noticeBody 맨 위 · v339 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v349 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v339 업데이트'))
 cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v340 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(1~2초 · 스크롤 · 10초)',
@@ -109,7 +109,7 @@ print('\n[② modules/v340-perf-throttle.js — 전역 DOM 중복 쓰기 가드 
 check('v340 모듈 — window.v340Vis/v340SetText/v340SetAttr/v340SetHidden/v340PerfStats · window.jb340 version 340 · window.v340PollSkip',
       all(k in V340 for k in ['window.v340Vis = v340Vis;', 'window.v340SetText = v340SetText;', 'window.v340SetAttr = v340SetAttr;',
                               'window.v340SetHidden = v340SetHidden;', 'window.v340PerfStats = v340PerfStats;', 'window.v340PollSkip = v340PollSkip;'])
-      and 'version: VERSION,' in V340 and 'var VERSION = 347;' in V340)
+      and 'version: VERSION,' in V340 and 'var VERSION = 349;' in V340)
 check('가드 7종 — setAttribute · removeAttribute · classList(add/remove/toggle) · textContent · hidden · title · className',
       all(k in V340 for k in ["E.setAttribute = function(name, value){", "E.removeAttribute = function(name){", "var oAdd = D.add, oRem = D.remove, oTog = D.toggle, oHas = D.contains;",
                               "Object.defineProperty(Node.prototype, 'textContent'", "Object.defineProperty(HTMLElement.prototype, 'hidden'",
@@ -180,8 +180,8 @@ check('quickjs 가드 — textContent 같은 글자 1회만 · className 같은 
       r['tc1'] == 1 and r['cls1'] == 1 and r['hiddenAttr'] is True and r['title'] == 'T'
       and r['skipped'].get('textContent', 0) >= 2 and r['skipped'].get('className', 0) == 1
       and r['skipped'].get('hidden', 0) >= 1 and r['skipped'].get('title', 0) >= 1, str(r['skipped']))
-check('quickjs v340PerfStats — version 340 · installed 7종 true · skipped 카운터',
-      r['ver'] == 346 and all(r['installed'].get(k) for k in ['setAttribute', 'removeAttribute', 'classList', 'textContent', 'hidden', 'title', 'className'])
+check('quickjs v340PerfStats — version 349 · installed 7종 true · skipped 카운터',
+      r['ver'] == 349 and all(r['installed'].get(k) for k in ['setAttribute', 'removeAttribute', 'classList', 'textContent', 'hidden', 'title', 'className'])
       and r['skipped'].get('setAttribute', 0) >= 1 and r['skipped'].get('classList.remove', 0) >= 1, str(r['installed']))
 r = json.loads(ctx.eval("""(() => {
   var a = mkEl(); a.id = 'visA'; a.hidden = false; var b = mkEl(); b.id = 'visB'; b.hidden = true;

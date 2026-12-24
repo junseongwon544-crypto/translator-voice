@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v348 검사 — June bee v348 (1.0.148 / versionCode 348)
+"""v348 검사 — June bee v348 (1.0.149 / versionCode 349)
   🤝 동행·번개 × BeeChat 단체방 완전 통합 · PRO부터 개방(지금은 전원 무료) · 🔑 Gemini 키 중복 팝업 수정 ·
   대화 모드 부팅 시 꺼짐이 디폴트 · 네이티브 준비 파일(알림 채널·FCM·바로가기·오류 보내기·WebRTC 스켈레톤)
 
@@ -85,31 +85,31 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 348 / 1.0.148 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 349 / 1.0.149 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 348 · versionName "1.0.148"',
-      re.search(r'versionCode\s*=\s*348\b', GRADLE_TXT) is not None and 'versionName = "1.0.148"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.148 푸터 2곳 · V265_VERSION_CODE 348 · 폴백 1.0.148',
-      html.count('June bee Version 1.0.148') == 2
-      and "var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;" in html
-      and "ver = '1.0.' + '148'" in html and '1.0.147' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.148 · 1.0.147 잔존 0',
-      V160.count('June bee Version 1.0.148') == 7 and '1.0.147' not in V160)
-check('v318/v337/v339/v341-final-fixes version 348 · v348 route= · v340/v341-qr-share VERSION 348',
-      'version: 348,' in V318 and "var dgTxt = 'v348 route=' + route" in V318
-      and 'version: 348,' in V337 and 'version: 348,' in V339 and 'version: 348,' in V341F
-      and 'var VERSION = 348;' in V340 and 'var VERSION = 348;' in V341Q
-      and 'v347 route=' not in V318)
+check('build.gradle.kts versionCode 349 · versionName "1.0.149"',
+      re.search(r'versionCode\s*=\s*349\b', GRADLE_TXT) is not None and 'versionName = "1.0.149"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.149 푸터 2곳 · V265_VERSION_CODE 349 · 폴백 1.0.149',
+      html.count('June bee Version 1.0.149') == 2
+      and "var V265_VERSION = '1.0.' + '149', V265_VERSION_CODE = 349;" in html
+      and "ver = '1.0.' + '149'" in html and '1.0.148' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.149 · 1.0.149 잔존 0',
+      V160.count('June bee Version 1.0.149') == 7 and '1.0.148' not in V160)
+check('v318/v337/v339/v341-final-fixes version 349 · v349 route= · v340/v341-qr-share VERSION 348',
+      'version: 349,' in V318 and "var dgTxt = 'v349 route=' + route" in V318
+      and 'version: 349,' in V337 and 'version: 349,' in V339 and 'version: 349,' in V341F
+      and 'var VERSION = 349;' in V340 and 'var VERSION = 349;' in V341Q
+      and 'v348 route=' not in V318)
 
-seg_ok = all(('✨ June bee v348 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v348 업데이트') < notice_seg(lg, i).find('✨ June bee v347 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v349 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v349 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v348 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v348 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v349 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v349 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v348 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html·자동 대화',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['BeeChat', '단체방', 'PRO', 'Gemini', 'chat.html', '자동 대화']), str(len(cards)))
+      and all(k in cards[0] for k in ['3,900', '19,900', '28,000', 'Deepgram', '테스트 모드']), str(len(cards)))
 
 idx_size = os.path.getsize(HTML_PATH)
 check('index.html ≤ 4,290,000 B 유지 · v348 스크립트 줄 추가 0 (모듈 로더 방식)',
@@ -128,12 +128,12 @@ for nm in all_mods:
     except Exception as exc:  # noqa: BLE001
         bad_e.append(nm + ':' + str(exc)[:60])
 check('esprima — modules 전체 문법 통과 (v348-meet.js 포함)', not bad_e, str(bad_e[:3]))
-check('v348 로더 — v347-gems.js 끝에서 4개 모듈 순서대로 (native-bridge → error-report → meet → fixes · async=false)',
+check('v348 로더 — v347-gems.js 끝에서 5개 모듈 순서대로 (native-bridge → error-report → meet → fixes → v349-fixes · async=false)',
       'v348Loader' in V347G
-      and "['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js']" in V347G
+      and "['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js']" in V347G
       and 'sc.async = false' in V347G and 'v347Loader' in V344)
-check('v342-beechat-error-report VERSION 1.0.148 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
-      "var VERSION = '1.0.148', VERSION_CODE = 348;" in ERRREP and 'window.jb342Report' in ERRREP
+check('v342-beechat-error-report VERSION 1.0.149 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
+      "var VERSION = '1.0.149', VERSION_CODE = 349;" in ERRREP and 'window.jb342Report' in ERRREP
       and 'window.jb342 =' in BRIDGE and 'jb342OpenBeeChatFromShortcut' in BRIDGE)
 gs = []
 for dp, dn, fn in os.walk(ROOT):
@@ -198,7 +198,7 @@ check('v348-meet — BeeChat 기능 적용: 자동번역(v347Ch3 · jb347_auto_t
       and 'LS_NOTIFY = \'jb_ch3_notify_mode\'' in MEET and 'function notifyIncoming(' in MEET
       and 'LS_UID = \'jb_meet_uid_v1\'' in MEET and 'function rzAv(' in MEET and 'function openSheet(' in MEET)
 check('v348-meet — 운영자 삭제: isOp(운영자 테스트) + X-JB-Admin-Key 로 DELETE /meet/rooms/:id · 메시지 · 404/405 시 로컬 제거 안내',
-      'function isOp()' in MEET and "localStorage.getItem('jb347_admin_key')" in MEET
+      'function isOp()' in MEET and "getItem('jb347_admin_key')" in MEET and 'function testStore()' in MEET
       and "'X-JB-Admin-Key': admKey()" in MEET and "method: 'DELETE'" in MEET
       and 'opDelPending' in MEET and 'function deleteRoomOp(rid)' in MEET and 'function deleteMsgOp(mid, btn)' in MEET)
 check('v348-meet — i18n 7개 국어 키 완비(T) · 비한국어 한글 0건 · 안전 안내·면책 문구 7개 국어',
@@ -287,7 +287,7 @@ try:
     ping: () => 'ok', ttsAvailable: () => false, speechAvailable: () => true, hasDeepgramKey: () => true,
     translateAvailable: () => false, isOnline: () => true, hasMicPermission: () => true,
     getAudioRoute: () => JSON.stringify({route:'SPEAKER',a2dp:false,wired:false,ble:false,sco:false,bt:false}),
-    isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
+    isDebugBuild: () => true, isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
     getAudioDiag: () => '{}', startListening: () => true, stopListening: () => true, cancelListening: () => true,
     speak: () => 'x', stopSpeak: () => true, isSpeaking: () => false
   };

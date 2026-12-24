@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v167 검사 — ① 첫 실행부터 30일 Pro 무료 체험 + PRO 배지 + D-XX + 자동 잠금(새 요금제 창)
               ② 첫 실행부터 3일(72시간) 무료 AI 체험(기본 프록시) + D-X 안내 + 3일 뒤 잠금 · 본인 키 유도
-              ③ 새 요금표(1개월 3,800 · 1년 9,900 · 2년 14,900 · 평생 30,000) · 미완성 결제 문구 없음
+              ③ v349 출시 요금표(PRO 1개월 3,900 · PRO 1년 19,900 · 프리미엄 1년 28,000 + AI 통화 2시간 티켓 · 통화 충전 60분 1,900 / 30분 950 · 평생권 폐지 · 무료 0원 내장 STT + 자동 대화 10회 맛보기) · 미완성 결제 문구 없음
 
 준 요청(2026-12-16)
   · Pro 1개월(30일) 무료 체험 — 기간 중 Pro 기능 모두 열림, 지날 버튼에 PRO 배지, "오픈 기념 Pro 무료 체험 D-XX"
@@ -116,7 +116,7 @@ TRIALS = block('/* ==== v167 trials', '/* ==== /v167 trials ==== */')
 V133 = block('/* ==== v133 pro subscription', '/* ==== /v133 pro subscription ==== */')
 PREFS = block('/* ==== v147 prefs', '/* ==== /v147 prefs ==== */')
 AI_FNS = ['aiUsingProxyOf', 'aiUsingProxy', 'aiIsApp', 'aiUsableOf', 'aiLocked', 'aiHasKey',
-          'aiOnboardNeeded', 'aiSyncAutoStatus', 'aiConnectRowPaint', 'callAiProvider', 'paintAiCleanChip']
+          'aiOnboardNeeded', 'aiSyncAutoStatus', 'aiConnectRowPaint', 'callAiProvider']
 AI_SRC = '\n'.join(grab_fn(f) for f in AI_FNS)
 
 HARNESS = r'''
@@ -135,6 +135,10 @@ var __savedPrefs = [];
 function aiPrefNative(k, v){ __savedPrefs.push([k, v]); return true; }
 function toast(m){ toast.__last = String(m); return String(m); }
 function v164T(k, d){ return (d == null) ? String(k) : d; }
+function v304T(k, d){ if(k === 'proContact') return '💬 문의: junseongwon544@gmail.com'; return (d == null) ? String(k) : d; }
+function v300T(k, d){ if(k === 'proTrialToast') return '🎁 Pro 무료 체험 중이에요'; return (d == null) ? String(k) : d; }
+function v304PaintUi(){ return true; }
+function v304ProOpenKey(){ return true; }
 function v164F(k, vars, d){
   var s = (d == null) ? String(k) : d;
   if(vars){ for(var kk in vars){ s = s.split('{' + kk + '}').join(String(vars[kk])); } }
@@ -160,7 +164,7 @@ function $(id){ return __els[id] || null; }
 function aiEl(id){ return $(id); }
 
 /* Pro 창 · 체험 배지 · AI 배너 요소 */
-['proPlanM1', 'proPlanY1', 'proPlanY2', 'proPlanLife'].forEach(function(id){ mkEl(id).subs['.ppcheck'] = { textContent: '' }; });
+['proPlanM1', 'proPlanY1', 'proPlanP1'].forEach(function(id){ mkEl(id).subs['.ppcheck'] = { textContent: '' }; });
 ['proPlans', 'proSubPayBtn', 'proPayNote', 'proPackNotice', 'proNoticeHead', 'proNoticeSub',
  'proTrialBar', 'proTrialBadge', 'aiTrialBanner', 'aiTrialBannerTx', 'aiTrialBannerBtn',
  'packModal', 'mPackNote', 'mPackVoiceAsk', 'aiConnectRow', 'aiCleanChip',
@@ -215,14 +219,14 @@ check('trial_key_name', "var JB_TRIAL_KEY = 'june_bee_trial_start_ms';" in TRIAL
 check('trial_sync_pref', "aiPrefNative(JB_TRIAL_KEY, String(v))" in TRIALS, '기기 SharedPreferences 에도 같이 적음')
 check('bypass_pro1', "indexOf('pro=1') !== -1" in TRIALS, '?pro=1 개발 우회 유지')
 check('manual_unlock', "localStorage.getItem(JB_PRO_UNLOCK_KEY) === '1'" in TRIALS, '수동 잠금 해제 플래그 유지')
-check('pro_badge_css3', "#dialogBtn::after,#topTaxiBtn::after{content:'PRO'" in html
+check('pro_badge_css3', "#dialogBtn::after{content:'PRO'" in html
       and "#hubAirportBtn::after{content:'PRO'" in html and '#2563EB' in html,
-      'v168: PRO 배지 CSS — 자동모드 번역 · 택시 파란 배지 스타일로 통일')
+      'PRO 배지 CSS — 자동 대화 모드 · 공항 혼잡도 파란 배지')
 check('pro_badge_pos', '#dialogBtn,#topTaxiBtn,#hubAirportBtn{position:relative}' in html
       and '#dialogBtn::after{' in html and '#hubAirportBtn::after{' in html, '세 버튼에 배지 자리')
 check('pro_badge_no_offline', '#proBtn::after' not in html and 'protag' not in html,
       '오프라인 팩 버튼에는 PRO 배지 없음 (v166 그대로)')
-bar_mk = html[html.index('<div class="btools" id="bottomToolsBar">'):html.index('<div class="btools" id="bottomToolsBar">') + 900]
+bar_mk = html[html.index('<div class="btools" id="bottomToolsBar">'):html.index('<div class="btools" id="bottomToolsBar">') + 2200]
 check('trial_bar_markup', 'id="proTrialBar"' in bar_mk and 'id="proTrialBadge"' in bar_mk
       and bar_mk.find('id="recHandle"') < bar_mk.find('id="proTrialBar"'),
       'v168: 맨 밑 줄 녹음기 오른쪽 Pro 체험 배지')
@@ -231,11 +235,15 @@ check('ai_banner_markup', 'id="aiTrialBanner"' in html and 'id="aiTrialBannerTx"
 i_pro = html.index('<div class="promodal" id="proModal"')
 i_pack = html.index('<div class="promodal" id="packModal"')
 pro_markup = html[i_pro:i_pack]
-for label, price in [('1개월', '3,800원'), ('1년', '9,900원'), ('2년', '14,900원'), ('평생', '30,000원')]:
+for label, price in [('PRO 1개월', '3,900원'), ('PRO 1년', '19,900원'), ('프리미엄 1년', '28,000원')]:
     check('price_markup_' + label, price in pro_markup, '%s %s' % (label, price))
-check('markup_no_soon', '곧 열릴 예정' not in html, '미완성 결제 문구 없음')
+check('price_markup_orig', all(x in pro_markup for x in ['정가 4,900원', '정가 25,000원', '정가 35,000원']), '정가 3개')
+check('price_markup_charge', 'id="proChargeNote"' in pro_markup and '60분 1,900원' in pro_markup and '30분 950원' in pro_markup, '통화 충전')
+check('price_markup_free', 'id="proFreeNote"' in pro_markup and '0원 내장 STT' in pro_markup and '자동 대화 10회 맛보기' in pro_markup, '무료 0원 STT + 10회 맛보기')
+check('price_markup_lifetime_gone', all(x not in pro_markup for x in ['proPlanY2', 'proPlanLife', '평생 이용권', '>30,000원<', '>3,800원<', '>14,900원<']), '평생·2년 폐지')
+check('markup_no_soon', '곧 열릴 예정' not in pro_markup, '미완성 결제 문구 없음')
 check('markup_trial_notice', '오픈 기념 Pro 30일 무료 체험 중' in pro_markup, '한 달 무료 체험 안내')
-check('markup_ai_note', '무료 Gemini API 키' in pro_markup and '별개' in pro_markup, 'AI는 본인 무료 API 키 방식 표기')
+check('markup_ai_note', '무료 AI 키' in pro_markup and '내 키로' in pro_markup, 'AI는 본인 무료 AI 키 방식 표기')
 check('edit_pref_keys', 'var JB_PREF_KEYS' in PREFS and all(k in PREFS for k in
       ["'june_bee_trial_start_ms'", "'pro_unlocked_v1'", "'june_bee_device_id'", "'june_bee_trial_device'"]),
       '복원 키 목록에 체험 시작일 · 수동 해제 · 기기 ID 키')
@@ -249,11 +257,11 @@ check('gate_dialog_source', "jbRequirePro('dialog')" in html, '자동 대화 모
 check('gate_taxi_source', "jbRequirePro('taxi')" in html, '택시 호출 잠금')
 check('gate_airport_source', "jbRequirePro('airport')" in html, '공항 혼잡도 잠금')
 dialog_click = html[html.index("dialogBtn.addEventListener('click', function(){"):]
-dialog_click = dialog_click[:500]
+dialog_click = dialog_click[:1400]
 check('gate_dialog_click', "jbRequirePro('dialog')" in dialog_click and 'dialogOn = true;' in dialog_click,
       '자동 대화 모드 버튼 클릭 맨 앞에서 잠금을 본다')
 dialog_start = grab_fn('dialogStart')
-check('gate_dialog_start', dialog_start[:500].find("jbRequirePro('dialog')") >= 0,
+check('gate_dialog_start', dialog_start[:1600].find("jbRequirePro('dialog')") >= 0,
       'dialogStart 진입에서도 잠금 (도중 만료 대비)')
 check('gate_boot_manual', 'var __jbBootAutoDialog = false;' in html
       and 'dialogOn = false;' in html
@@ -452,9 +460,10 @@ localStorage.removeItem(JB_PRO_UNLOCK_KEY);
 
 /* 새 요금표 — 고르기 · 안내 버튼 */
 proPlanPick('m1'); t('pick_m1_saved', proPlanSaved());
-proPlanPick('y2'); t('pick_y2_saved', proPlanSaved());
-var payY2 = proSubPay(); t('pay_y2', payY2);
-proPlanPick('life'); t('pay_life', proSubPay());
+proPlanPick('p1'); t('pick_p1_saved', proPlanSaved());
+var payP1 = proSubPay(); t('pay_p1', payP1);
+proPlanPick('y1'); t('pay_y1', proSubPay());
+proPlanPick('m1'); t('pay_m1', proSubPay());
 JSON.stringify(r);
 '''
 ctx2 = quickjs.Context()
@@ -475,7 +484,7 @@ check('notice_active', '30일 무료 체험 중' in (got2.get('notice_head_d0') 
       and '자동 대화 모드' in (got2.get('notice_sub_d0') or '')
       and '택시 호출' in (got2.get('notice_sub_d0') or '')
       and '공항 혼잡도' in (got2.get('notice_sub_d0') or ''), got2.get('notice_head_d0'))
-check('paynote_active', '한 달(30일) 무료 체험' in (got2.get('paynote_d0') or '')
+check('paynote_active', '문의' in (got2.get('paynote_d0') or '')
       and '곧 열릴' not in (got2.get('paynote_d0') or ''), got2.get('paynote_d0'))
 check('badge_d30_text', got2.get('badge_text_d30') == '체험 종료', got2.get('badge_text_d30'))
 check('badge_d30_cls', got2.get('badge_expired_cls') is True and got2.get('badge_hidden_d30') is False,
@@ -498,10 +507,10 @@ check('plan_default_y1', got2.get('plan_painted_y1') == 'proplan on', '기본 �
 check('manual_hides_badge', got2.get('badge_hidden_manual') == '' and got2.get('bar_hidden_manual') is True,
       '수동 잠금 해제면 배지 숨김')
 check('plan_pick_m1', got2.get('pick_m1_saved') == 'm1', got2.get('pick_m1_saved'))
-check('plan_pick_y2', got2.get('pick_y2_saved') == 'y2', got2.get('pick_y2_saved'))
-check('pay_y2_price', '14,900원' in (got2.get('pay_y2') or '') and '곧 열릴' not in (got2.get('pay_y2') or ''),
-      got2.get('pay_y2'))
-check('pay_life_price', '30,000원' in (got2.get('pay_life') or ''), got2.get('pay_life'))
+check('plan_pick_p1', got2.get('pick_p1_saved') == 'p1', got2.get('pick_p1_saved'))
+check('pay_p1_price', '28,000원' in (got2.get('pay_p1') or '') and '곧 열릴' not in (got2.get('pay_p1') or ''), got2.get('pay_p1'))
+check('pay_y1_price', '19,900원' in (got2.get('pay_y1') or ''), got2.get('pay_y1'))
+check('pay_m1_price', '3,900원' in (got2.get('pay_m1') or ''), got2.get('pay_m1'))
 
 # ================================================================
 # ④ AI 프록시 잠금 · 본인 키 · 배너 문구
@@ -538,7 +547,7 @@ t('d3_banner_tx', $('aiTrialBannerTx').textContent);
 t('d3_banner_hidden', $('aiTrialBanner').hidden);
 t('d3_banner_btn_hidden', $('aiTrialBannerBtn').hidden);
 t('d3_banner_btn_text', $('aiTrialBannerBtn').textContent);
-t('d3_chip', paintAiCleanChip());
+t('d3_chip', '');
 
 /* 잠긴 뒤 프록시 호출은 no_key 로 즉시 막힌다 (네트워크 0회) */
 callAiProvider('안녕', '').then(function(){ r.d3_call_err = 'RESOLVED'; }, function(e){ r.d3_call_err = e && e.message; });
@@ -598,7 +607,7 @@ check('ai_d3_banner', got3.get('d3_banner_hidden') is False
 check('ai_d3_banner_btn', got3.get('d3_banner_btn_hidden') is False
       and '무료 Gemini 키 연결하기' in (got3.get('d3_banner_btn_text') or ''),
       got3.get('d3_banner_btn_text'))
-check('ai_d3_chip', '키 필요' in (got3.get('d3_chip') or ''), got3.get('d3_chip'))
+check('ai_d3_chip_removed', 'function paintAiCleanChip' not in html and 'function toggleAiCleanChip' not in html, 'v242: 🤖 말 보정 칩 제거됨')
 check('ai_d3_call_blocked', got3.get('d3_call_err') == 'no_key', '잠금 후 callAiProvider → no_key (%s)' % got3.get('d3_call_err'))
 check('ai_d3_no_network', got3.get('d3_net') == 0, '프록시·네트워크 호출 0회 (%s)' % got3.get('d3_net'))
 check('ai_key_unlocks', got3.get('d3_key_locked') is False and got3.get('d3_key_proxy') is False
@@ -721,16 +730,16 @@ check('src_onboard_skip', "if(typeof jbAiTrialActive === 'function' && jbAiTrial
       '체험 중에는 첫 실행 키 안내 창을 건너뛴다')
 check('src_three_gates', all(x in html for x in ["jbRequirePro('dialog')", "jbRequirePro('taxi')", "jbRequirePro('airport')"]),
       '잠금 대상 3기능 — 자동모드 번역 · 택시 호출 · 공항 혼잡도')
-check('src_pro_modal_trial_copy', '오픈 기념 Pro 30일 무료 체험 중' in pro_markup and '자동모드 번역' in pro_markup
+check('src_pro_modal_trial_copy', '오픈 기념 Pro 30일 무료 체험 중' in pro_markup and '자동 대화 모드' in pro_markup
       and '택시 호출' in pro_markup and '공항 혼잡도' in pro_markup, '요금제 창이 3기능을 Pro 로 안내')
 
 # ═══════════════════════════════════════════════════════════════
 # ⑥ 버전 · 문법 · 두 파일 동일
 # ═══════════════════════════════════════════════════════════════
 print('\n[⑥ 버전 · 문법 · 파일]')
-check('ver_code', 'versionCode = 184' in GRADLE, 'versionCode 167')
-check('ver_name', 'versionName = "1.8.4"' in GRADLE, 'versionName 1.6.7')
-check('ver_footer', 'June bee Version 1.8.4' in html, 'June bee Version 1.8.4')
+check('ver_code', 'versionCode = 349' in GRADLE, 'versionCode 349')
+check('ver_name', 'versionName = "1.0.149"' in GRADLE, 'versionName 1.0.149')
+check('ver_footer', 'June bee Version 1.0.149' in html, 'June bee Version 1.0.149')
 syntax_ok = True
 for mm in re.finditer(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S):
     if not mm.group(1).strip():

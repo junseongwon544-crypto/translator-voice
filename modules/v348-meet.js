@@ -227,8 +227,23 @@
       LD = /https?:\/\/|www\./i;
   function lFil(tx) { return LA.test(tx) ? 'eFil' : LP.test(tx) ? 'ePii' : LD.test(tx) ? 'eAd' : ''; }
 
-  function isOp() { try { return String(localStorage.getItem('jb338_test_mode') || '') === 'operator'; } catch (e) { return false; } }
-  function admKey() { try { return String(localStorage.getItem('jb347_admin_key') || ''); } catch (e) { return ''; } }
+  /* v349 🔐 release 빌드에선 테스트 모드·관리자 키를 sessionStorage 에만 둔다 (앱을 다시 열면 초기화 · 개발 앱·웹은 localStorage 유지) */
+  function devAllowed() {
+    try { if (typeof window !== 'undefined' && typeof window.jb349DevAllowed === 'function') return !!window.jb349DevAllowed(); } catch (e0) {}
+    try {
+      var b = (typeof window !== 'undefined') ? window.AndroidBridge : null;
+      if (b && typeof b.isDebugBuild === 'function') return !!b.isDebugBuild();
+      var n = (typeof window !== 'undefined') ? window.AndroidNative : null;
+      if (n && typeof n.isDebugBuild === 'function') return !!n.isDebugBuild();
+      if (b || (n && n.ok)) return false;
+    } catch (e1) {}
+    return true;
+  }
+  function testStore() {
+    try { return devAllowed() ? localStorage : sessionStorage; } catch (e0) { try { return localStorage; } catch (e1) { return null; } }
+  }
+  function isOp() { try { var st = testStore(); return String(st ? st.getItem('jb338_test_mode') : '') === 'operator'; } catch (e) { return false; } }
+  function admKey() { try { var st = testStore(); return String(st ? st.getItem('jb347_admin_key') : ''); } catch (e) { return ''; } }
   function appToken() { try { return String(window.JB_APP_TOKEN || ''); } catch (e) { return ''; } }
 
   function api(path, body, method) {

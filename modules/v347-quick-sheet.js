@@ -282,7 +282,8 @@
     var fan = fanDefById(def.fan || def.id);
     var items = fanItems(fan);
     var lab = '';
-    try{ var le = def.labId ? el(def.labId) : (def.labSel ? qs(def.labSel) : null); if(le) lab = String(le.textContent || le.getAttribute('aria-label') || '').replace(/^[^\uAC00-\uD7A3A-Za-z0-9]+\s*/, '').trim(); }catch(eL){}
+    /* v349: 앞 이모지만 떼고 일본어·중국어·태국어 등 언어 글자는 살린다 (v347: 비ASCII 통째로 삭제 → ja/zh/th 제목이 이모지만 남던 버그) */
+    try{ var le = def.labId ? el(def.labId) : (def.labSel ? qs(def.labSel) : null); if(le) lab = String(le.textContent || le.getAttribute('aria-label') || '').replace(/^[^0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9D]+/, '').trim(); }catch(eL){}
     var title = lab ? (def.icon + ' ' + lab) : def.icon;
     var sub = t('cols3') + ' · ' + items.length;
     paint(title, sub, def.icon, def.topAction || null, items, null);

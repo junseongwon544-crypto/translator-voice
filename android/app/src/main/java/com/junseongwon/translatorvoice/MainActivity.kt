@@ -467,6 +467,8 @@ class MainActivity : Activity() {
     private var speech: WhisperSpeech? = null
     // v201: ⚡ 직접 마이크 + Deepgram Nova-3 (무음·고성능) — 구글 인식기를 거치지 않는다
     private var deepgramSpeech: DeepgramSpeech? = null
+    // v349 🆓 무료 등급 — JS 가 setTier("free") 로 알려 주면 공용 Deepgram(과금)을 건너뛰고 기기 인식기로 듣는다
+    @Volatile private var freeTierNoDeepgram = false
     private var recognizer: SpeechRecognizer? = null
     // v200: 지금 만든 인식기가 온디바이스 인식기(createOnDeviceSpeechRecognizer)인지
     private var recognizerOnDevice = false
@@ -4462,6 +4464,16 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isDeepgramFirst(): Boolean = deepgramFirstOn()
 
+        /** v349: release 빌드 판별 (BuildConfig.DEBUG) — JS 테스트 모드 저장소 제한(sessionStorage)에 쓴다 */
+        @JavascriptInterface
+        fun isDebugBuild(): Boolean = BuildConfig.DEBUG
+
+        /** v349 🆓 등급 동기화 — 무료 등급이면 공용 Deepgram 과금을 막고 기기 인식기/FreeTransActivity 로 보낸다 */
+        @JavascriptInterface
+        fun setTier(tier: String) {
+            try { freeTierNoDeepgram = tier.trim().lowercase() == "free" } catch (t: Throwable) { }
+        }
+
         /** Deepgram 키가 있는지 (사용자가 넣은 키 → BuildConfig 순서) — 화면이 '키 없음' 안내에 쓴다 */
         @JavascriptInterface
         fun hasDeepgramKey(): Boolean = activeDeepgramKey().isNotBlank()
@@ -7696,7 +7708,8 @@ class MainActivity : Activity() {
         //   · 설정(⚙️)이 켜져 있고 키가 있고 인터넷이 되면 구글 인식기를 **아예 걸지 않고**
         //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
         //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
-        if (!tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
+        /* v349 🆓 무료 등급은 공용 Deepgram(과금)을 건너뛰고 아래 기기 인식기·Whisper 경로로 듣는다 (무료=0원 원칙 · 유료 등급은 그대로) */
+        if (!freeTierNoDeepgram && !tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return
         }

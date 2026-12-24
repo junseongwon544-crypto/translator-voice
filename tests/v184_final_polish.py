@@ -167,8 +167,8 @@ check('lt_note_empty', re.search(r"ltSetPlaceNote\(''\)", lt_resolve) is not Non
 # ② Pro 요금제 창 — 금액 카드 먼저 · 주변 맛집 무료
 # ======================================================================
 print('\n[② 💎 Pro 창 맨 위 요금제 · 🍽️ 주변 맛집 무료]')
-check('pro_plans_block', 'id="proPlans"' in PRO_MK and len(re.findall(r'class="proplan[ "]', PRO_MK)) == 4,
-      '금액 카드 4개')
+check('pro_plans_block', 'id="proPlans"' in PRO_MK and len(re.findall(r'class="proplan[ "]', PRO_MK)) == 3,
+      '금액 카드 3개 (v349: PRO 1개월·PRO 1년·프리미엄 1년 · 평생권 폐지)')
 i_head = PRO_MK.find('요금제 고르기')
 i_plans = PRO_MK.find('id="proPlans"')
 i_pay = PRO_MK.find('id="proSubPayBtn"')
@@ -177,8 +177,11 @@ i_desc = PRO_MK.find('웹 버전은 인터넷이 필요하지만')
 check('pro_order_head', 0 <= i_head < i_plans, '맨 위 = 요금제 고르기')
 check('pro_order_pay', i_plans < i_pay < i_list, '금액 카드 → 결제 버튼 → 기능 목록')
 check('pro_order_desc', i_pay < i_desc or i_desc < 0 or i_desc > i_pay, '기능 설명은 결제 버튼 아래')
-for price in ['3,800원', '9,900원', '14,900원', '30,000원']:
+for price in ['3,900원', '19,900원', '28,000원']:
     check('pro_price_' + price[:2], price in PRO_MK[:i_list], price + ' 이 목록보다 위')
+check('pro_price_charge', '60분 1,900원' in PRO_MK[:i_list] and '30분 950원' in PRO_MK[:i_list], '통화 충전 60분 1,900원 / 30분 950원')
+check('pro_price_free', '0원 내장 STT' in PRO_MK[:i_list] and '자동 대화 10회 맛보기' in PRO_MK[:i_list], '무료 0원 내장 STT + 자동 대화 10회 맛보기')
+check('pro_lifetime_gone', all(x not in PRO_MK for x in ['proPlanY2', 'proPlanLife', '평생 이용권', '>30,000원<']), '평생권 폐지')
 check('pro_list_no_places', '🍽️ 주변 맛집 :' not in PRO_MK, 'Pro 목록에서 🍽️ 주변 맛집 제외')
 check('pro_list_new', '🔄 비서 기본 화면' in PRO_MK and '전자입국신고' in PRO_MK, '비서 기본 화면 · 전자입국신고')
 
@@ -357,12 +360,12 @@ check('s_plain_run', sw['plain_closed'] == 1, '보통 스와이프는 그대로 
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
 GR = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 184' in GR, 'versionCode 184')
-check('ver_name', 'versionName = "1.8.4"' in GR, 'versionName 1.8.4')
-check('ver_footer', 'June bee Version 1.8.4' in html, '푸터 1.8.4')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.8.4<' in html, '여행비서 버전 표기')
+check('ver_code', 'versionCode = 349' in GR, 'versionCode 349')
+check('ver_name', 'versionName = "1.0.149"' in GR, 'versionName 1.0.149')
+check('ver_footer', 'June bee Version 1.0.149' in html, '푸터 1.0.149')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.149<' in html, '여행비서 버전 표기')
 av = re.search(r'\n    appVersion:\{([^\n]*)\}', html).group(1)
-check('ver_dict', all((L + ":'June bee Version 1.8.4'") in av for L in LANGS), 'appVersion 7개 국어')
+check('ver_dict', all((L + ":'June bee Version 1.0.149'") in av for L in LANGS), 'appVersion 7개 국어')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'assets/index.html 과 바이트 동일')
 ok = 0

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v347 검사 — June bee v347 (1.0.148 / versionCode 348)
+"""v347 검사 — June bee v347 (1.0.149 / versionCode 349)
   🧳 바텀시트 퀵앱(2~3열 그리드) · ⚙️ 설정창 좌우 밀림 수정 · 🤝 chat.html 프로필 복귀 ·
   🛠 운영자 전 모드(전 권한) · ⑭~⑱ BeeChat 자동번역 · QR 개인 초대 · 밀기/당기기 · 꿀기능 5장 · 항공권 특가 피드
 
@@ -73,29 +73,29 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 347 / 1.0.148 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 349 / 1.0.149 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 348 · versionName "1.0.148"',
-      re.search(r'versionCode\s*=\s*348\b', GRADLE_TXT) is not None and 'versionName = "1.0.148"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.148 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.148',
-      html.count('June bee Version 1.0.148') == 2
-      and "var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;" in html
-      and "if(!ver) ver = '1.0.' + '148';" in html)
-check('v160-i18n appVersion 7개 국어 1.0.148', V160.count('June bee Version 1.0.148') == 7)
-check('v318/v337/v339/v341-final-fixes version 348 · v348 route= · v340/v341-qr-share VERSION 347',
-      'version: 348,' in V318 and "var dgTxt = 'v348 route=' + route" in V318
-      and 'version: 348,' in V337 and 'version: 348,' in V339 and 'version: 348,' in V341F
-      and 'var VERSION = 348;' in V340 and 'var VERSION = 348;' in V341Q)
+check('build.gradle.kts versionCode 349 · versionName "1.0.149"',
+      re.search(r'versionCode\s*=\s*349\b', GRADLE_TXT) is not None and 'versionName = "1.0.149"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.149 푸터 2곳 · V265_VERSION_CODE 349 · 폴백 1.0.149',
+      html.count('June bee Version 1.0.149') == 2
+      and "var V265_VERSION = '1.0.' + '149', V265_VERSION_CODE = 349;" in html
+      and "if(!ver) ver = '1.0.' + '149';" in html)
+check('v160-i18n appVersion 7개 국어 1.0.149', V160.count('June bee Version 1.0.149') == 7)
+check('v318/v337/v339/v341-final-fixes version 349 · v349 route= · v340/v341-qr-share VERSION 347',
+      'version: 349,' in V318 and "var dgTxt = 'v349 route=' + route" in V318
+      and 'version: 349,' in V337 and 'version: 349,' in V339 and 'version: 349,' in V341F
+      and 'var VERSION = 349;' in V340 and 'var VERSION = 349;' in V341Q)
 
-seg_ok = all(('✨ June bee v348 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v348 업데이트') < notice_seg(lg, i).find('✨ June bee v347 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v349 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v349 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v348 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v348 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+      NOTICES.count('✨ June bee v349 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v349 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v348 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['BeeChat', '단체방', 'PRO', 'Gemini', 'chat.html']), str(len(cards)))
+      and all(k in cards[0] for k in ['3,900', '19,900', '28,000', 'Deepgram', '테스트 모드']), str(len(cards)))
 
 idx_size = os.path.getsize(HTML_PATH)
 check('index.html ≤ 4,290,000 B 유지 · v347 스크립트 줄 추가 0 (모듈 로더 방식)',
@@ -229,7 +229,7 @@ try:
     ping: () => 'ok', ttsAvailable: () => false, speechAvailable: () => true, hasDeepgramKey: () => true,
     translateAvailable: () => false, isOnline: () => true, hasMicPermission: () => true,
     getAudioRoute: () => JSON.stringify({route:'SPEAKER',a2dp:false,wired:false,ble:false,sco:false,bt:false}),
-    isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
+    isDebugBuild: () => true, isDeepgramFirst: () => true, isIgnoringBatteryOptimizations: () => true, isBluetoothHeadphoneOn: () => false,
     getAudioDiag: () => '{}', setSilenceMs: () => true, setKeepSilenceMs: () => true,
     setDeepgramKeepAlive: () => true, setAutoStereoMode: () => true, setBluetoothKeep: () => true, setAutoQuiet: () => true,
     setAutoMediaSession: () => true, setKeepListen: () => true, pauseBegin: () => true, pauseEnd: () => true,

@@ -982,7 +982,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v348 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v349 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1060,7 +1060,7 @@
   }
 
   /* ---------- 등급 게이트 클릭 가로채기 (window capture — 모듈 documentary capture 보다 먼저) ---------- */
-  var BLOCK_IDS = { v221EarBtn:1, v304EarModeBtn:1, v276IcoMeet:1, v276IcoDeals:1, v210RetModeBtn:1, v203FlightSave:1, v202QuickTicketSave:1, dialogBtn:1,
+  var BLOCK_IDS = { v221EarBtn:1, v304EarModeBtn:1, v276IcoMeet:1, v276IcoDeals:1, v210RetModeBtn:1, v203FlightSave:1, v202QuickTicketSave:1, dialogBtn:1, micBtn:1, micBtn2:1,
     v258SetOffline:1, packTranslate:1, packSpeech:1, packTts:1, offpackToggle:1, mPackTranslate:1, mPackSpeech:1, mPackTts:1, mPackAskSpeech:1, mPackAskTts:1, helpProBtn:1 };
   function inOfflineBox(node){
     var d = 0;
@@ -1081,6 +1081,39 @@
       node = node.parentNode; d++;
     }
     return '';
+  }
+  /* v349 🆓 무료 등급 — 메인 마이크(#micBtn·#micBtn2)도 공용 Deepgram(과금) 대신 0원 내장 STT(FreeTransActivity)로 */
+  function hasFreeTransBridge(){
+    try{
+      var b = window.AndroidBridge;
+      if(b && typeof b.openFreeTrans === 'function') return true;
+      var n = window.AndroidNative;
+      if(n && n.ok && typeof n.openFreeTrans === 'function') return true;
+    }catch(e){}
+    return false;
+  }
+  var freeMicAt = 0;
+  function freeMicOpen(){
+    var now = nowMs();
+    if(freeMicAt && (now - freeMicAt) < 900) return true;   /* pointerdown → click 이중 호출 방지 */
+    var ok = false;
+    try{ if(typeof window.jb333OpenFreeTrans === 'function') ok = !!window.jb333OpenFreeTrans(); }catch(e0){}
+    if(!ok) return false;
+    freeMicAt = now;
+    return true;
+  }
+  function onFreeMicPointer(ev){
+    try{
+      if(jbGetTier() !== 'free') return;
+      if(!hasFreeTransBridge()) return;   /* 웹·구 APK → 기기 인식기 그대로 (비용 0) */
+      var n = ev && ev.target, id = '', d = 0;
+      while(n && d < 6){ try{ if(n.id === 'micBtn' || n.id === 'micBtn2'){ id = n.id; break; } }catch(eI){} n = n.parentNode; d++; }
+      if(!id) return;
+      if(ev.preventDefault) ev.preventDefault();
+      if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      if(ev.stopPropagation) ev.stopPropagation();
+      freeMicOpen();
+    }catch(e){}
   }
   function onWindowClickCapture(ev){
     try{
@@ -1114,6 +1147,9 @@
         if(tier === 'free'){ block = true; guidePro('airportRet'); }
       } else if(id === 'v203FlightSave' || id === 'v202QuickTicketSave'){
         if(tier === 'free'){ block = true; guidePro('flightAlert'); }
+      } else if(id === 'micBtn' || id === 'micBtn2'){
+        /* v349 🆓 무료 등급 — 공용 Deepgram 대신 0원 내장 STT(FreeTransActivity). 웹·구 APK 는 block=false 로 기기 인식기 */
+        if(tier === 'free' && hasFreeTransBridge()){ block = true; freeMicOpen(); }
       } else if(id === 'dialogBtn'){
         if(tier === 'free' && freeTurns() >= FREE_AUTO_MAX){ block = true; freeEndShown = true; guidePro('autoTurns'); }
       } else if(id === '__offline' || id === 'v258SetOffline' || id === 'helpProBtn' || id === 'packTranslate' || id === 'packSpeech' || id === 'packTts' || id === 'offpackToggle' || id === 'mPackTranslate' || id === 'mPackSpeech' || id === 'mPackTts' || id === 'mPackAskSpeech' || id === 'mPackAskTts'){
@@ -1254,7 +1290,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 348,
+    version: 349,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
@@ -1311,6 +1347,8 @@
     diagCopy: diagCopyText,
     paintDiag: paintDiag,
     onFlip: jb318OnFlip,
+    hasFreeTransBridge: hasFreeTransBridge,
+    freeMicOpen: freeMicOpen,
     tierCheck: jb318TierCheck,
     flightAllowed: jb318FlightAllowed,
     earKey: jb316EarKey,
@@ -1344,6 +1382,7 @@
       window.jb318FlightAllowed = jb318FlightAllowed;
       window.jb316EarKey = jb316EarKey;
       try{ window.addEventListener('click', onWindowClickCapture, true); }catch(eL){}
+      try{ window.addEventListener('pointerdown', onFreeMicPointer, true); }catch(eP){}
     }
   }catch(eW){}
 
