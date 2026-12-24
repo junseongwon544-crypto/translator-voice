@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v318 검사 — June bee v318 기능 (현재 1.0.150 / versionCode 350)
+"""v318 검사 — June bee v318 기능 (현재 1.0.151 / versionCode 351)
   🎧 이어폰 모드 (L/R 스테레오) + 10초 무음 자동 대기 + 3단 등급 게이트 (무료 광고 0개)
 
-  ① 버전 319 / 1.0.150 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 319 / 1.0.151 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html 최소 훅 — jbRequirePro(jb318TierCheck) · 일시정지 가드 · speakText 패닝 훅 · flipListen 훅
        · v202SyncFlightAlerts 등급 훅 · v265CallOpen AI 튜터 숨김 가드 · window.jb318 내부 훅
   ③ MainActivity.kt / DeepgramSpeech.kt — AudioDeviceCallback · getAudioRoute · routeClassNow
@@ -155,20 +155,20 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 319 / 1.0.150 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 319 / 1.0.151 · v319 공지 맨 위 · v318 공지 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 350 · versionName "1.0.150"',
-      re.search(r'versionCode\s*=\s*350\b', GRADLE_TXT) is not None and 'versionName = "1.0.150"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.150 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.150 · 1.0.117 잔존 0',
-      html.count('June bee Version 1.0.150') == 2
-      and "var V265_VERSION = '1.0.' + '150', V265_VERSION_CODE = 350;" in html
-      and "ver = '1.0.' + '150'" in html
+check('build.gradle.kts versionCode 351 · versionName "1.0.151"',
+      re.search(r'versionCode\s*=\s*351\b', GRADLE_TXT) is not None and 'versionName = "1.0.151"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.151 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 319 · 폴백 1.0.151 · 1.0.117 잔존 0',
+      html.count('June bee Version 1.0.151') == 2
+      and "var V265_VERSION = '1.0.' + '151', V265_VERSION_CODE = 351;" in html
+      and "ver = '1.0.' + '151'" in html
       and '1.0.117' not in html and '1.0.114' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.150 · 1.0.117 잔존 0',
-      V160.count('June bee Version 1.0.150') == 7 and '1.0.117' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.151 · 1.0.117 잔존 0',
+      V160.count('June bee Version 1.0.151') == 7 and '1.0.117' not in V160)
 check('v319·v318 공지 카드 7개 국어 noticeBody 맨 위 · v317 아래',
       NOTICES.count('✨ June bee v318 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v350 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v351 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v321 업데이트') < NOTICES.find('✨ June bee v320 업데이트') < NOTICES.find('✨ June bee v318 업데이트'))
 cards = re.findall(r'✨ June bee v318 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v318 공지 — 비한국어 6개 국어 한글 0건',

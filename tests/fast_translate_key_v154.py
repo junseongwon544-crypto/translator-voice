@@ -96,7 +96,7 @@ check('gate_in_translateQ', 'if(allowAi){\n      if(aiTranslateReady()){' in htm
 check('fast_web_path', 'var web = function(){ return raceSlowDevice(webTranslateQ(q, from, to), deviceTranslate); };' in html,
       'web() = gtxRace(구글 번역) + 0.35초 ML Kit 경주')
 m = re.search(r'var GTX_DEVICE_LANE_MS = (\d+);', html)
-check('device_lane_350', bool(m) and int(m.group(1)) == 350, 'GTX_DEVICE_LANE_MS = %s' % (m.group(1) if m else '?'))
+check('device_lane_350', bool(m) and int(m.group(1)) == 351, 'GTX_DEVICE_LANE_MS = %s' % (m.group(1) if m else '?'))
 m2 = re.search(r'var AI_PROXY_TRANSLATE = (true|false);', html)
 policy = (m2.group(1) == 'true') if m2 else None
 check('policy_off_now', policy is False, '지금 정책 = %s' % m2.group(1) if m2 else '없음')

@@ -24,8 +24,6 @@
     <!-- v221 🎧 이어폰 모드 PRO — 화면이 꺼져도 Deepgram 스트리밍·TTS 가 계속 되도록 포그라운드 마이크 서비스 + PARTIAL_WAKE_LOCK.
          둘 다 설치 시 부여되는 일반 권한이며 RECORD_AUDIO(이미 있음)와 함께 쓴다. 새 런타임/민감 권한은 추가하지 않는다 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <!-- v232 🎧 🎓 유튜브 학습 — 노스피커 내부 오디오 캡처(MediaProjection + AudioPlaybackCapture) 포그라운드 서비스 -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- v263 🔋 배터리 절전 제외 확인 창(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)을 바로 띄우기 위해 필요 -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -238,12 +236,6 @@
             android:name=".EarphoneForegroundService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
-
-        <!-- v232 🎧 내부 오디오 캡처 + 오프라인 Whisper — 스피커 없이(이어폰 낀 채로도) 영상 소리를 받아 한 문장 끝나면 자동 멈춤 -->
-        <service
-            android:name=".YoutubeAudioCaptureService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
 
         <!-- v348 🐝 챕터 3 BeeChat 🔔 FCM 수신 (data 메시지 → 채널 3종 중 선택 · 수신 전화 전체화면) -->
         <service

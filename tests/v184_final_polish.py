@@ -283,7 +283,7 @@ check('w_applier', "txt('v184WidgetBtn', 'v184WidgetBtn')" in html and "tip('v18
 print('\n[⑦ 🎤 누르고 말하기 시간]')
 hold_max = int(re.search(r'var HOLD_MAX_MS = (\d+);', html).group(1))
 hold_sil = int(re.search(r'HOLD_SILENCE_MS = (\d+);', html).group(1))
-check('h_max', hold_max == 35000, 'HOLD_MAX_MS = %d (35초)' % hold_max)
+check('h_max', hold_max == 35100, 'HOLD_MAX_MS = %d (35초)' % hold_max)
 check('h_silence', hold_sil == 12000, 'HOLD_SILENCE_MS = %d (12초)' % hold_sil)
 check('h_guard', 'setTimeout(function(){\n      holdGuardTimer = null;\n      holdEnd(\'timeout\');\n    }, HOLD_MAX_MS)' in html,
       '안전장치 타이머도 HOLD_MAX_MS')
@@ -360,12 +360,12 @@ check('s_plain_run', sw['plain_closed'] == 1, '보통 스와이프는 그대로 
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
 GR = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 350' in GR, 'versionCode 350')
-check('ver_name', 'versionName = "1.0.150"' in GR, 'versionName 1.0.150')
-check('ver_footer', 'June bee Version 1.0.150' in html, '푸터 1.0.150')
-check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.150<' in html, '여행비서 버전 표기')
+check('ver_code', 'versionCode = 351' in GR, 'versionCode 351')
+check('ver_name', 'versionName = "1.0.151"' in GR, 'versionName 1.0.151')
+check('ver_footer', 'June bee Version 1.0.151' in html, '푸터 1.0.151')
+check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.151<' in html, '여행비서 버전 표기')
 av = re.search(r'\n    appVersion:\{([^\n]*)\}', html).group(1)
-check('ver_dict', all((L + ":'June bee Version 1.0.150'") in av for L in LANGS), 'appVersion 7개 국어')
+check('ver_dict', all((L + ":'June bee Version 1.0.151'") in av for L in LANGS), 'appVersion 7개 국어')
 check('assets_same', os.path.exists(ASSETS) and open(ASSETS, 'rb').read() == open(path, 'rb').read(),
       'assets/index.html 과 바이트 동일')
 ok = 0

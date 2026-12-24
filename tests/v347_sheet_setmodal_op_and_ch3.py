@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v347 검사 — June bee v347 (1.0.150 / versionCode 350)
+"""v347 검사 — June bee v347 (1.0.151 / versionCode 351)
   🧳 바텀시트 퀵앱(2~3열 그리드) · ⚙️ 설정창 좌우 밀림 수정 · 🤝 chat.html 프로필 복귀 ·
   🛠 운영자 전 모드(전 권한) · ⑭~⑱ BeeChat 자동번역 · QR 개인 초대 · 밀기/당기기 · 꿀기능 5장 · 항공권 특가 피드
 
@@ -73,29 +73,29 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 350 / 1.0.150 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 351 / 1.0.151 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 350 · versionName "1.0.150"',
-      re.search(r'versionCode\s*=\s*350\b', GRADLE_TXT) is not None and 'versionName = "1.0.150"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.150 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.150',
-      html.count('June bee Version 1.0.150') == 2
-      and "var V265_VERSION = '1.0.' + '150', V265_VERSION_CODE = 350;" in html
-      and "if(!ver) ver = '1.0.' + '150';" in html)
-check('v160-i18n appVersion 7개 국어 1.0.150', V160.count('June bee Version 1.0.150') == 7)
-check('v318/v337/v339/v341-final-fixes version 350 · v350 route= · v340/v341-qr-share VERSION 347',
-      'version: 350,' in V318 and "var dgTxt = 'v350 route=' + route" in V318
-      and 'version: 350,' in V337 and 'version: 350,' in V339 and 'version: 350,' in V341F
-      and 'var VERSION = 350;' in V340 and 'var VERSION = 350;' in V341Q)
+check('build.gradle.kts versionCode 351 · versionName "1.0.151"',
+      re.search(r'versionCode\s*=\s*351\b', GRADLE_TXT) is not None and 'versionName = "1.0.151"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.151 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.151',
+      html.count('June bee Version 1.0.151') == 2
+      and "var V265_VERSION = '1.0.' + '151', V265_VERSION_CODE = 351;" in html
+      and "if(!ver) ver = '1.0.' + '151';" in html)
+check('v160-i18n appVersion 7개 국어 1.0.151', V160.count('June bee Version 1.0.151') == 7)
+check('v318/v337/v339/v341-final-fixes version 351 · v351 route= · v340/v341-qr-share VERSION 347',
+      'version: 351,' in V318 and "var dgTxt = 'v351 route=' + route" in V318
+      and 'version: 351,' in V337 and 'version: 351,' in V339 and 'version: 351,' in V341F
+      and 'var VERSION = 351;' in V340 and 'var VERSION = 351;' in V341Q)
 
-seg_ok = all(('✨ June bee v350 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v350 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v351 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v351 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v350 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v350 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v350 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html',
+      NOTICES.count('✨ June bee v351 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v351 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v351 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['Play', 'Pro', '가격', '선택', '관리자 키']), str(len(cards)))
+      and all(k in cards[0] for k in ['긴급', '유튜브 학습', '권한', '번역기']), str(len(cards)))
 
 idx_size = os.path.getsize(HTML_PATH)
 check('index.html ≤ 4,290,000 B 유지 · v347 스크립트 줄 추가 0 (모듈 로더 방식)',

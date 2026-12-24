@@ -529,7 +529,7 @@ check('m_after', got.get('m_after') == 1, '5초 뒤에도 한 번뿐')
 
 # ---------- 소스 ----------
 hold_block = grab('v124 hold release')
-check('src_hold_max', HOLD_MAX == 35000, 'HOLD_MAX_MS = %d (v184: 15초 → 35초)' % HOLD_MAX)
+check('src_hold_max', HOLD_MAX == 35100, 'HOLD_MAX_MS = %d (v184: 15초 → 35초)' % HOLD_MAX)
 check('src_capture', 'setPointerCapture' in hold_block, 'setPointerCapture 사용')
 check('src_doc_up', "document.addEventListener('pointerup', end, true)" in hold_block,
       'document 레벨 위임으로 pointerup 을 받는다')
