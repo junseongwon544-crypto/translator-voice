@@ -531,3 +531,18 @@
     else init();
   }catch(eInit){}
 })();
+
+/* ==== v346-loader — index.html 스크립트 줄을 늘리지 않고 v346 모듈 4개를 순서대로 불러온다 (async=false 로 순서 보장) ==== */
+(function v346Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v346-polish.js', 'v346-diary.js', 'v346-map-data.js', 'v346-map.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v346-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

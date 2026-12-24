@@ -820,6 +820,8 @@
   }
   function pauseDocClick(ev){
     if(pauseBannerBlocked()) return;   /* v343: 사용설명서·설정 등 모달이 열려 있으면 대기 배너가 없으므로 터치 재개도 하지 않는다 */
+    /* v346 P2-2: 모달 안의 닫기 버튼을 누르면 modal.hidden=true 직후 같은 클릭이 버블링돼 appReturn 자동 대화가 켜지던 버그 — 모달 내부 클릭은 제외 */
+    try{ if(ev && ev.target && ev.target.closest && ev.target.closest('#v271TrManual,#v271AsstManual,#v265First,#setModal,#proModal,#v228ProModal,#helpModal,#noticeModal,#v234DrawerModal,#ch3App,#v276CommModal,#v285FoodModal,#v288CourseShareModal,#v238PreTripModal,#v265DiaryModal,#v346WorldModal,#v306MeetModal,#v283Lightbox,#v215Tool') ) return; }catch(eM346){}
     if(appReturn && !paused){ startFromAppReturn(); return; }
     if(!paused) return;
     /* 대기 중 화면 어디든 터치하면 재개 — 캡처하지 않고 다른 버튼 조작을 막지 않는다 */
@@ -830,7 +832,7 @@
   function pauseBannerBlocked(){
     try{
       if(typeof document === 'undefined' || !document || !document.getElementById) return false;
-      var ids = ['v271TrManual', 'v271AsstManual', 'v265First', 'setModal', 'proModal', 'v228ProModal', 'helpModal', 'noticeModal', 'v234DrawerModal', 'ch3App'];
+      var ids = ['v271TrManual', 'v271AsstManual', 'v265First', 'setModal', 'proModal', 'v228ProModal', 'helpModal', 'noticeModal', 'v234DrawerModal', 'ch3App', 'v276CommModal', 'v285FoodModal', 'v288CourseShareModal', 'v238PreTripModal', 'v265DiaryModal', 'v346WorldModal', 'v306MeetModal', 'v283Lightbox', 'v215Tool'];
       for(var i = 0; i < ids.length; i++){
         var m = document.getElementById(ids[i]);
         if(!m) continue;
@@ -980,7 +982,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v345 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v346 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1252,7 +1254,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 345,
+    version: 346,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

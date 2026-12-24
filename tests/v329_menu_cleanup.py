@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v329 검사 — June bee v329 (1.0.145 / versionCode 345) 🧹 메뉴·커뮤니티 6건 정리
+"""v329 검사 — June bee v329 (1.0.146 / versionCode 346) 🧹 메뉴·커뮤니티 6건 정리
 
-  ① 버전 329 / 1.0.145 · v329 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 329 / 1.0.146 · v329 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② 🛵 현지 배달 앱 정리 — LINE MAN(태국 전용 Play)·Demae-can(일본 전용)·Deliveroo SG(2026-03-04 종료) 제거 · EU Deliveroo 유지
   ③ 🧭 번역기 상단 — [🐝 June bee][📥 오프라인팩] … [💎 Pro][ᛒ 블루투스][🐝 플로팅][⚙️ 설정] 순 · 360px 컴팩트 CSS
   ④ 🎧 주머니 모드 2줄 캡슐 — 👖 아이콘·초록 점 제거 · 「주머니 모드」 + ON/OFF 색 구분
@@ -61,18 +61,18 @@ def cut(a, b, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 329 / 1.0.145 · v329 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 329 / 1.0.146 · v329 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 345 · versionName "1.0.145"',
-      re.search(r'versionCode\s*=\s*345\b', GRADLE_TXT) is not None and 'versionName = "1.0.145"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.145 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 330 · 폴백 1.0.145 · 1.0.128 잔존 0',
-      html.count('June bee Version 1.0.145') == 2
-      and "var V265_VERSION = '1.0.' + '145', V265_VERSION_CODE = 345;" in html
-      and "ver = '1.0.' + '145'" in html
+check('build.gradle.kts versionCode 346 · versionName "1.0.146"',
+      re.search(r'versionCode\s*=\s*346\b', GRADLE_TXT) is not None and 'versionName = "1.0.146"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.146 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 330 · 폴백 1.0.146 · 1.0.128 잔존 0',
+      html.count('June bee Version 1.0.146') == 2
+      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
+      and "ver = '1.0.' + '146'" in html
       and '1.0.128' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.145 · 1.0.128 잔존 0',
-      V160.count('June bee Version 1.0.145') == 7 and '1.0.128' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 345', 'version: 345,' in V318 and 'version: 328,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.146 · 1.0.128 잔존 0',
+      V160.count('June bee Version 1.0.146') == 7 and '1.0.128' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 346,' in V318 and 'version: 328,' not in V318)
 check('v329 공지 카드 7개 국어 (v330 아래 · v328 위)',
       NOTICES.count('✨ June bee v329 업데이트') == 7
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v329 업데이트') < NOTICES.find('✨ June bee v328 업데이트'))

@@ -106,22 +106,22 @@ def v331_row(key, lang):
 
 
 # ======================================================================
-print('\n[① 버전 331 / 1.0.145 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 331 / 1.0.146 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 345 · versionName "1.0.145"',
-      re.search(r'versionCode\s*=\s*345\b', GRADLE_TXT) is not None and 'versionName = "1.0.145"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.145 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.145 · 1.0.131 잔존 0',
-      html.count('June bee Version 1.0.145') == 2
-      and "var V265_VERSION = '1.0.' + '145', V265_VERSION_CODE = 345;" in html
-      and "ver = '1.0.' + '145'" in html
+check('build.gradle.kts versionCode 346 · versionName "1.0.146"',
+      re.search(r'versionCode\s*=\s*346\b', GRADLE_TXT) is not None and 'versionName = "1.0.146"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.146 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 332 · 폴백 1.0.146 · 1.0.131 잔존 0',
+      html.count('June bee Version 1.0.146') == 2
+      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
+      and "ver = '1.0.' + '146'" in html
       and '1.0.131' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.145 · 1.0.131 잔존 0',
-      V160.count('June bee Version 1.0.145') == 7 and '1.0.131' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v345 route=',
-      'version: 345,' in V318 and "var dgTxt = 'v345 route='" in V318 and 'v331 route=' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.146 · 1.0.131 잔존 0',
+      V160.count('June bee Version 1.0.146') == 7 and '1.0.131' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 332 · 진단 칩 접두어 v346 route=',
+      'version: 346,' in V318 and "var dgTxt = 'v346 route='" in V318 and 'v331 route=' not in V318)
 check('v334 공지 카드 7개 국어 맨 위 · v331 공지 그 아래 · v330 위',
       NOTICES.count('✨ June bee v335 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v345 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v331 업데이트') < NOTICES.find('✨ June bee v330 업데이트'))
 cards = re.findall(r'✨ June bee v331 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v331 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건 · AI 연결·2줄 로고 문구',

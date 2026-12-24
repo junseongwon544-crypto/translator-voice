@@ -20,7 +20,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 345;
+  var VERSION = 346;
   var skipped = {};      /* 건너뛴 DOM 쓰기 횟수 (진단용) */
   var installed = { setAttribute:false, removeAttribute:false, classList:false, textContent:false, hidden:false, title:false, className:false };
 

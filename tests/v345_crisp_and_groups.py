@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v345 검사 — June bee v345 (1.0.145 / versionCode 345) 카톡급 선명화 + BeeChat 단체방 탭
+"""v346 검사 — June bee v346 (1.0.146 / versionCode 346) 카톡급 선명화 + BeeChat 단체방 탭
 
   python3 tests/v345_crisp_and_groups.py
 
-  ① 버전 345 / 1.0.145 — index 푸터 2곳 · V265_VERSION 345 · gradle · v160-i18n 7개 국어 · v345 공지 7개 국어 맨 위
-     · v318 진단 접두어 v345 route= · v318/v337/v339/v341-final-fixes/v340/v341-qr-share version 345
-     · index 4,289,313 B 유지(≤ 4,290,000) · modules ↔ assets SHA-256 · esprima · google-services.json 0개
+  ① 버전 346 / 1.0.146 — index 푸터 2곳 · V265_VERSION 346 · gradle · v160-i18n 7개 국어 · v346 공지 7개 국어 맨 위
+     · v318 진단 접두어 v346 route= · v318/v337/v339/v341-final-fixes/v340/v341-qr-share version 346
+     · index 4,289,575 B 유지(≤ 4,290,000) · modules ↔ assets SHA-256 · esprima · google-services.json 0개
   ② 단체방 탭 정적 — 채팅 옆 단체방(4탭) · 1:1/단체방 분리 · v318 개방 스위치 존중(chatMeetOpen/chatMeetAllowed)
      · 👑 프리미엄 (오픈 무료) 배지 · 프리미엄 회원만 사용이 가능해요 7개 국어 토스트
   ③ 선명화 정적 — CRISP_CSS(#ch3App 스코프 · 다크 · 그림자/그라데이션 0 · antialiased) · SVG 선 아이콘 22종
@@ -78,21 +78,21 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 345 / 1.0.145 · v345 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 346 / 1.0.146 · v346 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 345 · versionName "1.0.145"',
-      re.search(r'versionCode\s*=\s*345\b', GRADLE_TXT) is not None and 'versionName = "1.0.145"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.145 푸터 2곳 · V265_VERSION_CODE 345 · 폴백 1.0.145 · 1.0.144 잔존 0',
-      html.count('June bee Version 1.0.145') == 2
-      and "var V265_VERSION = '1.0.' + '145', V265_VERSION_CODE = 345;" in html
-      and "ver = '1.0.' + '145'" in html
+check('build.gradle.kts versionCode 346 · versionName "1.0.146"',
+      re.search(r'versionCode\s*=\s*346\b', GRADLE_TXT) is not None and 'versionName = "1.0.146"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.146 푸터 2곳 · V265_VERSION_CODE 346 · 폴백 1.0.146 · 1.0.144 잔존 0',
+      html.count('June bee Version 1.0.146') == 2
+      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
+      and "ver = '1.0.' + '146'" in html
       and '1.0.144' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.145 · 1.0.144 잔존 0',
-      V160.count('June bee Version 1.0.145') == 7 and '1.0.144' not in V160)
-check('v318 version 345 · 진단 접두어 v345 route= · v337/v339/v341-final-fixes version 345 · v340/v341-qr-share VERSION 345',
-      'version: 345,' in V318 and "var dgTxt = 'v345 route=' + route" in V318 and 'v344 route=' not in V318
-      and 'version: 345,' in V337 and 'version: 345,' in V339 and 'version: 345,' in V341F
-      and 'var VERSION = 345;' in V340 and 'var VERSION = 345;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.146 · 1.0.144 잔존 0',
+      V160.count('June bee Version 1.0.146') == 7 and '1.0.144' not in V160)
+check('v318 version 346 · 진단 접두어 v346 route= · v337/v339/v341-final-fixes version 346 · v340/v341-qr-share VERSION 346',
+      'version: 346,' in V318 and "var dgTxt = 'v346 route=' + route" in V318 and 'v344 route=' not in V318
+      and 'version: 346,' in V337 and 'version: 346,' in V339 and 'version: 346,' in V341F
+      and 'var VERSION = 346;' in V340 and 'var VERSION = 346;' in V341Q)
 
 
 def notice_seg(lg, i):
@@ -101,18 +101,18 @@ def notice_seg(lg, i):
     return NOTICES[a:b] if a >= 0 and b > a else ''
 
 
-seg_ok = all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v345 업데이트" in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v345 업데이트') < notice_seg(lg, i).find('✨ June bee v343 업데이트') < 0x7fffffff
+seg_ok = all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 업데이트" in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v346 업데이트') < notice_seg(lg, i).find('✨ June bee v343 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v345 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v343 보다 위',
-      NOTICES.count('✨ June bee v345 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v345 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v345 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 단체방·선명·SVG·프리미엄',
+check('v346 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v343 보다 위',
+      NOTICES.count('✨ June bee v346 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v346 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v346 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['단체방', '선명', 'SVG', '프리미엄']), str(len(cards)))
+      and all(k in cards[0] for k in ['슬라이딩', '쇼츠', '세계 여행 지도', '사진 GPS']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
-check('index.html 4,290,000 B 이하 유지 (4,289,313 B · 여유 687 B · 스크립트 추가 없이 ch3-messenger.js 안에서 구현)',
-      idx_size <= 4290000 and idx_size == 4289313, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하 유지 (4,289,575 B · 여유 425 B · 스크립트 추가 없이 ch3-messenger.js 안에서 구현)',
+      idx_size <= 4290000 and idx_size == 4289575, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = []
@@ -135,7 +135,7 @@ for nm in all_mods:
         esprima.parseScript(open(os.path.join(MOD_DIR, nm), encoding='utf-8').read())
     except Exception as exc:  # noqa: BLE001
         bad_e.append(nm + ':' + str(exc)[:70])
-check('esprima — modules 전체 문법 통과 (ch3-messenger.js v345 패치 포함)', not bad_e and 'ch3-messenger.js' in all_mods, str(bad_e))
+check('esprima — modules 전체 문법 통과 (ch3-messenger.js v346 패치 포함)', not bad_e and 'ch3-messenger.js' in all_mods, str(bad_e))
 gs = []
 for base in [ROOT, ASSETS_DIR, os.path.join('/workspace/work', 'cf-pages-dist')]:
     for dp, dn, fn in os.walk(base):
@@ -247,29 +247,29 @@ check('아바타 원본 256×256 webp 7장(7~9 KB) · CSS image-rendering:auto �
 print('\n[④ Playwright 데모 하네스 — 탭·아이콘·분리·게이트·실브라우저 계산 스타일]')
 # ======================================================================
 HELP = r"""
-window.__v345 = {
+window.__v346 = {
   el: id => document.getElementById(id),
   vis: e => { if(!e) return false; const c = getComputedStyle(e); const b = e.getBoundingClientRect(); return c.display!=='none' && c.visibility!=='hidden' && !e.hidden && b.width>0 && b.height>0; },
   R: e => { if(!e) return null; const b = e.getBoundingClientRect(); return {l:Math.round(b.left), t:Math.round(b.top), r:Math.round(b.right), b:Math.round(b.bottom), w:Math.round(b.width), h:Math.round(b.height)}; },
   rgb: c => { const m = String(c).match(/[\d.]+/g) || [0,0,0,1]; return {r:+m[0], g:+m[1], b:+m[2], a:m.length>3?+m[3]:1}; },
-  lum: c => { const x = window.__v345.rgb(c); const f = v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }; return 0.2126*f(x.r)+0.7152*f(x.g)+0.0722*f(x.b); },
-  bgOf: e => { let n = e; while(n && n !== document.documentElement){ const c = getComputedStyle(n).backgroundColor; const x = window.__v345.rgb(c); if(x.a > 0.99) return c; n = n.parentElement; } return 'rgb(255,255,255)'; },
-  contrast: (e) => { const cs = getComputedStyle(e); const a = window.__v345.lum(cs.color), b = window.__v345.lum(window.__v345.bgOf(e)); return +(((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)).toFixed(2)); },
-  tabs: () => Array.from(document.querySelectorAll('.ch3-tab')).map(e => ({tab:e.getAttribute('data-tab'), txt:e.innerText.replace(/\s+/g,' ').trim(), svg:e.querySelectorAll('i svg').length, iTxt:(e.querySelector('i')||{}).textContent||'', on:e.classList.contains('on'), R:window.__v345.R(e)})),
+  lum: c => { const x = window.__v346.rgb(c); const f = v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }; return 0.2126*f(x.r)+0.7152*f(x.g)+0.0722*f(x.b); },
+  bgOf: e => { let n = e; while(n && n !== document.documentElement){ const c = getComputedStyle(n).backgroundColor; const x = window.__v346.rgb(c); if(x.a > 0.99) return c; n = n.parentElement; } return 'rgb(255,255,255)'; },
+  contrast: (e) => { const cs = getComputedStyle(e); const a = window.__v346.lum(cs.color), b = window.__v346.lum(window.__v346.bgOf(e)); return +(((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)).toFixed(2)); },
+  tabs: () => Array.from(document.querySelectorAll('.ch3-tab')).map(e => ({tab:e.getAttribute('data-tab'), txt:e.innerText.replace(/\s+/g,' ').trim(), svg:e.querySelectorAll('i svg').length, iTxt:(e.querySelector('i')||{}).textContent||'', on:e.classList.contains('on'), R:window.__v346.R(e)})),
   ov: (a,b) => { if(!a||!b) return -1; const x=Math.max(0, Math.min(a.r,b.r)-Math.max(a.l,b.l)); const y=Math.max(0, Math.min(a.b,b.b)-Math.max(a.t,b.t)); return x*y; }
 };
 """
 
 INIT = r"""
 try{
-  window.JB_LANG = localStorage.getItem('__v345_lang') || 'ko';
-  window.JB_CHAT_OPEN_BETA = localStorage.getItem('__v345_beta') === '0' ? false : (localStorage.getItem('__v345_beta') === '1' ? true : undefined);
+  window.JB_LANG = localStorage.getItem('__v346_lang') || 'ko';
+  window.JB_CHAT_OPEN_BETA = localStorage.getItem('__v346_beta') === '0' ? false : (localStorage.getItem('__v346_beta') === '1' ? true : undefined);
 }catch(e){}
 """
 
 
 def style_probe(pg, sel):
-    return json.loads(pg.eval_on_selector(sel, """e => { const c = getComputedStyle(e); const h = window.__v345;
+    return json.loads(pg.eval_on_selector(sel, """e => { const c = getComputedStyle(e); const h = window.__v346;
       return JSON.stringify({bg:c.backgroundColor, bgImg:c.backgroundImage, shadow:c.boxShadow, border:c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor,
         color:c.color, contrast:h.contrast(e), radius:c.borderRadius, ff:c.fontFamily, fs:c.fontSize, fw:c.fontWeight, ls:c.letterSpacing}); }"""))
 
@@ -288,9 +288,9 @@ try:
             errs = []
             pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:200]))
             pg.add_init_script(HELP)
-            pg.add_init_script("try{ localStorage.setItem('__v345_lang','%s'); %s %s }catch(e){}" % (
+            pg.add_init_script("try{ localStorage.setItem('__v346_lang','%s'); %s %s }catch(e){}" % (
                 lang,
-                ("localStorage.setItem('__v345_beta','%s');" % beta) if beta is not None else '',
+                ("localStorage.setItem('__v346_beta','%s');" % beta) if beta is not None else '',
                 ("localStorage.setItem('jb318_tier','%s');" % tier) if tier is not None else ''))
             pg.add_init_script(INIT)
             pg.goto(DEMO + '?view=messenger')
@@ -303,7 +303,7 @@ try:
 
         # ---------- A. 390 라이트 ko — 4탭·아이콘·분리·게이트 ----------
         ctx, pg, errs = demo('ko', 'light', 390)
-        tabs = pg.evaluate('window.__v345.tabs()')
+        tabs = pg.evaluate('window.__v346.tabs()')
         check('PW 데모 390: 탭 4개 [친구·채팅·단체방·요청] · 각 탭 i 안에 SVG 1개 · i 안에 이모지 텍스트 0',
               [t['tab'] for t in tabs] == ['friends', 'chats', 'groups', 'requests']
               and all(t['svg'] == 1 and t['iTxt'] == '' for t in tabs)
@@ -423,7 +423,7 @@ try:
         d_room = style_probe(pg, '.ch3-room[data-rid="rm_bkk"]')
         d_title = style_probe(pg, '.ch3-room[data-rid="rm_bkk"] .ch3-roomtop b')
         d_sub = style_probe(pg, '.ch3-room[data-rid="rm_bkk"] .ch3-roomsub')
-        d_app = json.loads(pg.eval_on_selector('#ch3App', "e => { const c = getComputedStyle(e); return JSON.stringify({bg:c.backgroundColor, color:c.color, lum:window.__v345.lum(c.backgroundColor)}); }"))
+        d_app = json.loads(pg.eval_on_selector('#ch3App', "e => { const c = getComputedStyle(e); return JSON.stringify({bg:c.backgroundColor, color:c.color, lum:window.__v346.lum(c.backgroundColor)}); }"))
         d_taboff = style_probe(pg, '.ch3-tab[data-tab="friends"]')
         check('PW 데모 390 다크: 앱 배경 어두움(lum<0.05) · 카드 단색 #16191F · 그림자 none · 제목 ≥ 7:1 · 보조 ≥ 4.5:1 · 탭 라벨 ≥ 4.5:1',
               d_app['lum'] < 0.05 and d_room['bg'] == 'rgb(22, 25, 31)' and d_room['bgImg'] == 'none' and d_room['shadow'] == 'none'
@@ -443,18 +443,18 @@ try:
 
         # ---------- D. 360px — 4탭 화면 안 · 겹침 0 · 헤더 화면 안 ----------
         ctx, pg, errs5 = demo('ko', 'light', 360)
-        tabs360 = pg.evaluate('window.__v345.tabs()')
+        tabs360 = pg.evaluate('window.__v346.tabs()')
         ovs = []
         for i in range(len(tabs360)):
             for j in range(i + 1, len(tabs360)):
-                ovs.append(pg.evaluate('([a,b]) => window.__v345.ov(a,b)', [tabs360[i]['R'], tabs360[j]['R']]))
-        hdr_r = json.loads(pg.eval_on_selector('.ch3-header', "e => { const h = window.__v345; return JSON.stringify({R:h.R(e), kids:Array.from(e.children).map(c=>({R:h.R(c), t:(c.innerText||'').trim().slice(0,12)}))}); }"))
+                ovs.append(pg.evaluate('([a,b]) => window.__v346.ov(a,b)', [tabs360[i]['R'], tabs360[j]['R']]))
+        hdr_r = json.loads(pg.eval_on_selector('.ch3-header', "e => { const h = window.__v346; return JSON.stringify({R:h.R(e), kids:Array.from(e.children).map(c=>({R:h.R(c), t:(c.innerText||'').trim().slice(0,12)}))}); }"))
         check('PW 데모 360: 탭 4개 모두 화면 안(0~360) · 서로 겹침 0 · 최소 폭 80px',
               all(t['R']['l'] >= 0 and t['R']['r'] <= 360 and t['R']['w'] >= 80 and t['R']['b'] <= 844 for t in tabs360) and all(v == 0 for v in ovs),
               str([(t['tab'], t['R']['l'], t['R']['r'], t['R']['w']) for t in tabs360])[:260])
         check('PW 데모 360: 헤더 — 닫기·브랜드·홈 화면 추가·설정 모두 화면 안 · 서로 겹침 0',
               all(k['R']['l'] >= 0 and k['R']['r'] <= 360 for k in hdr_r['kids'])
-              and all(pg.evaluate('([a,b]) => window.__v345.ov(a,b)', [hdr_r['kids'][i]['R'], hdr_r['kids'][j]['R']]) == 0 for i in range(len(hdr_r['kids'])) for j in range(i + 1, len(hdr_r['kids']))),
+              and all(pg.evaluate('([a,b]) => window.__v346.ov(a,b)', [hdr_r['kids'][i]['R'], hdr_r['kids'][j]['R']]) == 0 for i in range(len(hdr_r['kids'])) for j in range(i + 1, len(hdr_r['kids']))),
               str([(k['t'], k['R']['l'], k['R']['r']) for k in hdr_r['kids']])[:260])
         pg.screenshot(path=os.path.join(SHOTS, 'v345-demo-360-light-ko-friends.png'))
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
@@ -527,7 +527,7 @@ try:
         pg.wait_for_selector('#ch3App:not([hidden]) .ch3-tabs', timeout=8000)
         pg.wait_for_timeout(500)
         v318_ok = pg.evaluate("() => ({open: (window.v318 && window.v318.chatMeetOpen) ? window.v318.chatMeetOpen() : null, beta: window.JB_CHAT_OPEN_BETA, allowed: (window.v318 && window.v318.chatMeetAllowed) ? window.v318.chatMeetAllowed() : null, tier: window.jbGetTier ? window.jbGetTier() : null})")
-        tabs = pg.evaluate('window.__v345.tabs()')
+        tabs = pg.evaluate('window.__v346.tabs()')
         check('PW 실 index 390: BeeChat 열림 · 탭 4개(SVG) · v318 개방 스위치 초기 true(chatMeetOpen/Allowed) · 무료 등급도 허용',
               [t['tab'] for t in tabs] == ['friends', 'chats', 'groups', 'requests'] and all(t['svg'] == 1 for t in tabs)
               and v318_ok.get('open') is True and v318_ok.get('allowed') is True, json.dumps(v318_ok, ensure_ascii=False))
@@ -566,7 +566,7 @@ try:
                     pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(400)
                     fn = 'v345-%d-%s-%s-groups.png' % (w, theme, lang)
                     pg.screenshot(path=os.path.join(SHOTS, fn))
-                    info = json.loads(pg.eval_on_selector('#ch3App', """e => { const h = window.__v345; const r = h.R(e); const g = document.getElementById('ch3GroupsBadge'); const t = document.querySelector('.ch3-tab[data-tab="groups"]');
+                    info = json.loads(pg.eval_on_selector('#ch3App', """e => { const h = window.__v346; const r = h.R(e); const g = document.getElementById('ch3GroupsBadge'); const t = document.querySelector('.ch3-tab[data-tab="groups"]');
                         return JSON.stringify({bg:getComputedStyle(e).backgroundColor, badge:g?g.textContent:'', tab:(t?t.innerText:'').replace(/\\s+/g,' '), main:(document.getElementById('ch3Main')||{}).innerText||''}); }"""))
                     key = '%d-%s-%s' % (w, theme, lang)
                     cap[key] = {'errs': errs2[:3], 'info': info, 'file': fn}
@@ -591,7 +591,7 @@ try:
 except Exception as exc:  # noqa: BLE001
     check('PW 실 index 섹션 실행', False, '예외: ' + str(exc)[:250])
 
-print('\n=== v345 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
+print('\n=== v346 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
 print('SHOTS: ' + SHOTS)
 if fails:
     print('FAIL 목록: ' + ', '.join(fails))
