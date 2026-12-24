@@ -255,9 +255,10 @@ check('gate_dialog_click', "jbRequirePro('dialog')" in dialog_click and 'dialogO
 dialog_start = grab_fn('dialogStart')
 check('gate_dialog_start', dialog_start[:500].find("jbRequirePro('dialog')") >= 0,
       'dialogStart 진입에서도 잠금 (도중 만료 대비)')
-check('gate_boot_manual', 'var __jbBootAutoDialog = !(typeof jbProUnlocked === \'function\' && !jbProUnlocked());' in html
-      and 'if(__jbBootAutoDialog) setTimeout(dialogStart, 250);' in html,
-      '30일 뒤 부팅은 자동 모드로 자동 시작하지 않고 수동 모드로 시작')
+check('gate_boot_manual', 'var __jbBootAutoDialog = false;' in html
+      and 'dialogOn = false;' in html
+      and 'if(__jbBootAutoDialog) setTimeout(dialogStart, 250);' not in html,
+      'v348: 부팅 시 자동 대화는 꺼짐이 디폴트(자동 시작 없음)')
 check('gate_widget_airport', grab_fn('v166AirportNow').find("jbRequirePro('airport')") >= 0,
       '홈 화면 위젯 공항 진입도 잠금')
 check('no_offline_guards', 'typeof jbProUnlocked === \'function\' && !jbProUnlocked()' not in html.split("if(typeof jbRequirePro")[0],

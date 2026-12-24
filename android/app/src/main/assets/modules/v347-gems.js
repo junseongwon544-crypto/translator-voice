@@ -73,8 +73,13 @@
     closeHelp();
     if(k === 'ear'){
       setTimeout(function(){
+        /* v348: #v304EarModeBtn 은 이어폰 연결 시에만 보인다 — 숨어 있으면 🎧 이어폰 모드 버튼(#v221EarBtn)으로 안내 */
         var b = el('v304EarModeBtn');
         if(b && b.offsetParent !== null){ try{ b.click(); }catch(e0){} }
+        else {
+          var e2 = el('v221EarBtn');
+          if(e2){ try{ e2.click(); }catch(e9){} }
+        }
         toast(t('doneEar'));
       }, 40);
     } else if(k === 'chat'){
@@ -193,4 +198,22 @@
     else if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }catch(eI){}
+})();
+
+/* ==== v348-loader — index.html 스크립트 줄을 늘리지 않고 v348 모듈 3개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v342-beechat-native-bridge.js : AndroidNative.pinMessengerShortcut 등 네이티브 글루 (ch3-messenger 뒤)
+   · v342-beechat-error-report.js  : 🐞 오류 보내기 1탭 (/errlog 재사용)
+   · v348-meet.js                  : 🤝 동행·번개 × BeeChat 단체방 통합 (도시·방 만들기/입장·실시간 대화·자동번역·운영자 삭제) */
+(function v348Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v348-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
 })();

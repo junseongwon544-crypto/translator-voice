@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v347 검사 — June bee v347 (1.0.147 / versionCode 347)
+"""v347 검사 — June bee v347 (1.0.148 / versionCode 348)
   🧳 바텀시트 퀵앱(2~3열 그리드) · ⚙️ 설정창 좌우 밀림 수정 · 🤝 chat.html 프로필 복귀 ·
   🛠 운영자 전 모드(전 권한) · ⑭~⑱ BeeChat 자동번역 · QR 개인 초대 · 밀기/당기기 · 꿀기능 5장 · 항공권 특가 피드
 
@@ -73,29 +73,29 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 347 / 1.0.147 · v347 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 347 / 1.0.148 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
-      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.147',
-      html.count('June bee Version 1.0.147') == 2
-      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
-      and "if(!ver) ver = '1.0.' + '147';" in html)
-check('v160-i18n appVersion 7개 국어 1.0.147', V160.count('June bee Version 1.0.147') == 7)
-check('v318/v337/v339/v341-final-fixes version 347 · v347 route= · v340/v341-qr-share VERSION 347',
-      'version: 347,' in V318 and "var dgTxt = 'v347 route=' + route" in V318
-      and 'version: 347,' in V337 and 'version: 347,' in V339 and 'version: 347,' in V341F
-      and 'var VERSION = 347;' in V340 and 'var VERSION = 347;' in V341Q)
+check('build.gradle.kts versionCode 348 · versionName "1.0.148"',
+      re.search(r'versionCode\s*=\s*348\b', GRADLE_TXT) is not None and 'versionName = "1.0.148"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.148 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.148',
+      html.count('June bee Version 1.0.148') == 2
+      and "var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;" in html
+      and "if(!ver) ver = '1.0.' + '148';" in html)
+check('v160-i18n appVersion 7개 국어 1.0.148', V160.count('June bee Version 1.0.148') == 7)
+check('v318/v337/v339/v341-final-fixes version 348 · v348 route= · v340/v341-qr-share VERSION 347',
+      'version: 348,' in V318 and "var dgTxt = 'v348 route=' + route" in V318
+      and 'version: 348,' in V337 and 'version: 348,' in V339 and 'version: 348,' in V341F
+      and 'var VERSION = 348;' in V340 and 'var VERSION = 348;' in V341Q)
 
-seg_ok = all(('✨ June bee v347 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v347 업데이트') < notice_seg(lg, i).find('✨ June bee v346 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v348 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v348 업데이트') < notice_seg(lg, i).find('✨ June bee v347 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v347 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v346 보다 위',
-      NOTICES.count('✨ June bee v347 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v347 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v347 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 바텀시트·자동번역·초대 QR·꿀기능·항공권·운영자',
+check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
+      NOTICES.count('✨ June bee v348 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v348 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v348 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['바텀시트', '자동번역', '초대 QR', '꿀기능', '항공권', '운영자']), str(len(cards)))
+      and all(k in cards[0] for k in ['BeeChat', '단체방', 'PRO', 'Gemini', 'chat.html']), str(len(cards)))
 
 idx_size = os.path.getsize(HTML_PATH)
 check('index.html ≤ 4,290,000 B 유지 · v347 스크립트 줄 추가 0 (모듈 로더 방식)',
@@ -198,7 +198,7 @@ check('⑭ BeeChat 자동 번역 — 방 상단 자동번역 ON/OFF 토글 · �
 check('⑭ ch3-messenger render() 끝에 v347 afterRender 훅 (원문은 그대로 서버 저장 — sendText payload 미변경)',
       'window.jb347Ch3 && typeof window.jb347Ch3.afterRender' in CH3 and 'sendMessage(state.roomId, { text: text })' in CH3)
 check('⑮ 헤더 QR 개인 초대 — june-bee.pages.dev/r/<내코드> · QR 생성(jb341.makeMatrix) · ?invite/ref/r·/r/코드 파싱 · 친구 연결 안내',
-      'https://june-bee.pages.dev/r/' in BEECHAT and 'makeMatrix' in BEECHAT and 'ch3QrInviteBtn' in BEECHAT
+      'https://june-bee.pages.dev/?invite=' in BEECHAT and 'makeMatrix' in BEECHAT and 'ch3QrInviteBtn' in BEECHAT
       and 'function parseInvite' in BEECHAT and 'function pendingInvite' in BEECHAT and 'v347InviteBanner' in BEECHAT
       and 'inviteJoin' in BEECHAT)
 check('⑯ 밀기(↑)/당기기(↓) 친구 연결 — 제스처 + 버튼 · 60초 대기 안내 · /airdrop/push · /pull',
@@ -415,7 +415,7 @@ try:
         pg.wait_for_timeout(900)
         qr = json.loads(pg.evaluate("() => { const hm=document.getElementById('helpModal'); const m=document.getElementById('v347Modal'); const l=document.getElementById('v347QrLink'); const ch=document.getElementById('ch3App'); return JSON.stringify({helpHidden:!!(hm&&hm.hidden), modal:!!(m&&!m.hidden), link:l?l.textContent:'', code:l?l.getAttribute('data-v347-invite-code'):'', ch3:!!(ch&&!ch.hidden), cv:!!document.getElementById('v347QrCv'), guide:(document.getElementById('v347ModalSub')||{}).textContent||''}); }"))
         check('PW 390: 꿀기능 ④ [바로 해 보기] → BeeChat 열고 QR 개인 초대 모달(pages.dev/r/<내코드> · QR 캔버스 · 안내)',
-              qr['helpHidden'] and qr['modal'] and qr['ch3'] and qr['cv'] and re.match(r'^https://june-bee\.pages\.dev/r/[A-Z0-9]{6}$', qr['link']) is not None
+              qr['helpHidden'] and qr['modal'] and qr['ch3'] and qr['cv'] and re.match(r'^https://june-bee\.pages\.dev/\?invite=[A-Z0-9]{6}$', qr['link']) is not None
               and qr['code'] and re.match(r'^[A-Z0-9]{6}$', qr['code']) is not None and '초대' in qr['guide'], qr)
         pg.screenshot(path=os.path.join(SHOTS, '390_ch3_qr_invite.png'))
         pg.evaluate("() => { document.getElementById('v347QrClose').click(); }")
@@ -673,7 +673,7 @@ try:
         pg.click('#ch3QrInviteBtn'); pg.wait_for_timeout(350)
         qr2 = json.loads(pg.evaluate("() => { const m=document.getElementById('v347Modal'); const l=document.getElementById('v347QrLink'); const cv=document.getElementById('v347QrCv'); return JSON.stringify({open:!!(m&&!m.hidden), link:l?l.textContent:'', code:l?l.getAttribute('data-v347-invite-code'):'', cv:!!cv, title:(document.getElementById('v347ModalTitle')||{}).textContent||'', btns:Array.from(document.querySelectorAll('#v347ModalBtns button')).map(b=>b.textContent)}); }"))
         check('BeeChat ⑮: 헤더 ▦ → QR 개인 초대 모달 (pages.dev/r/<내코드> · 복사/공유 · 7개 국어 안내)',
-              qr2['open'] and re.match(r'^https://june-bee\.pages\.dev/r/[A-Z0-9]{6}$', qr2['link']) is not None and qr2['cv']
+              qr2['open'] and re.match(r'^https://june-bee\.pages\.dev/\?invite=[A-Z0-9]{6}$', qr2['link']) is not None and qr2['cv']
               and 'QR' in qr2['title'] and len(qr2['btns']) == 3, qr2)
         pg.screenshot(path=os.path.join(SHOTS, '390_ch3_qr_modal.png'))
         pg.click('#v347QrClose'); pg.wait_for_timeout(200)

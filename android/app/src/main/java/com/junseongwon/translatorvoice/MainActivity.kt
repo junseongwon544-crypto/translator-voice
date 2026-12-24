@@ -203,6 +203,10 @@ class MainActivity : Activity() {
     // ---- v280 🆘 SOS 홈 화면 바로가기 — junebee://sos?sos=1 또는 extra 로 열리면 SOS 창을 바로 연다 ----
     private var pendingSosShortcut = false  // 아직 페이지에 넘기지 못한 SOS 바로가기 요청
     private var sosShortcutSent = 0         // 늦게 도착한 예전 요청을 버리기 위한 번호
+    // ---- v348 🐝 BeeChat 홈 화면 바로가기 · 딥링크 (junebee://beechat) ----
+    private var pendingMessengerShortcut = false   // 아직 페이지에 넘기지 못한 BeeChat 바로가기/알림 열기 요청
+    private var messengerShortcutQuery = ""        // "open=chat&from=…" 같은 쿼리 (알림 탭이면 open=call&callId=…)
+    private var messengerShortcutSent = 0          // 늦게 도착한 예전 요청 버림
     // ---- v279 🛡️ 공유 → 주소 판독 — 다른 앱에서 주소를 공유하면 window.jb279OnSharedUrl(url) 로 판독 모달 ----
     private var pendingSharedInspect = ""   // 아직 페이지에 넘기지 못한 공유 주소
     private var sharedInspectSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
@@ -913,6 +917,10 @@ class MainActivity : Activity() {
         const val EXTRA_SOS_SHORTCUT = "jb_sos_shortcut"
         const val SOS_SHORTCUT_ID = "jb280_sos_shortcut"
         const val SOS_SHORTCUT_URI = "junebee://sos?sos=1"
+        // v348 🐝 BeeChat 홈 화면 바로가기 (BeeChatShortcut.kt 사용)
+        const val EXTRA_MESSENGER_SHORTCUT = "jb_beechat_shortcut"
+        const val MESSENGER_SHORTCUT_ID = "jb348_beechat_shortcut"
+        const val MESSENGER_SHORTCUT_URI = "junebee://beechat?pin=1"
         const val MAX_BRIDGE_REPAIRS = 2    // v128: 한 화면에서 다리를 다시 붙이는 최대 횟수
         // v128: 페이지가 보는 다리가 진짜 살아 있는지 (bridge + page 쪽 표시까지) 한 번에 확인
         // v129: 거기에 더해 화면 쪽 부트(2번 스크립트)가 끝까지 실행됐는지(window.__bootDone)까지
@@ -1125,6 +1133,8 @@ class MainActivity : Activity() {
         sharedUrlFromIntent(intent)
         // v280: 🆘 SOS 홈 화면 바로가기·딥링크 — 앱이 열리자마자 SOS 창을 띄운다
         sosShortcutFromIntent(intent)
+        // v348: 🐝 BeeChat 홈 화면 바로가기·딥링크 (junebee://beechat)
+        messengerShortcutFromIntent(intent)
 
         // v194: WebView 를 바탕 틀(rootFrame)에 담는다 — 여백은 이 틀에 주고, WebView 는 틀 안쪽으로 줄어든다.
         //   (예전처럼 WebView 에 padding 을 주면 CSS position:fixed; height:100dvh 인 창들이 padding 을 무시해
@@ -1247,6 +1257,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverSharedUrl() }, 650)
                 // v280: 🆘 SOS 홈 화면 바로가기·딥링크
                 ui.postDelayed({ deliverSosShortcut() }, 600)
+                // v348 🐝 BeeChat 바로가기·알림 딥링크
+                if (pendingMessengerShortcut) deliverMessengerShortcut()
                 // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
                 ui.postDelayed({ deliverSharedInspect() }, 650)
                 // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
@@ -1475,6 +1487,9 @@ class MainActivity : Activity() {
         }
 
         webView.addJavascriptInterface(JsBridge(), "AndroidBridge")
+
+        // v348 🐝 BeeChat 알림 채널 3종(소리·진동·무음) — 앱을 열 때 한 번 만들어 둔다
+        try { BeeChatNotifications.ensureChannels(this) } catch (t: Throwable) { Log.w(TAG, "BeeChat 채널 생성 실패: ${t.message}") }
 
         // whisper.cpp 모델(57MB)을 백그라운드에서 미리 열어 둔다 — 첫 인식이 빨라진다
         speech = WhisperSpeech(this)
@@ -1774,6 +1789,7 @@ class MainActivity : Activity() {
         widgetAirportFromIntent(intent)
         sharedUrlFromIntent(intent)
         sosShortcutFromIntent(intent)
+        messengerShortcutFromIntent(intent)      // v348 🐝 BeeChat 바로가기
     }
 
     // =====================================================================
@@ -2026,6 +2042,65 @@ class MainActivity : Activity() {
     }
 
     // =====================================================================
+    //  v348 🐝 BeeChat 바로가기 · 알림 딥링크 (junebee://beechat?…) · FCM 포그라운드 전달
+    // =====================================================================
+
+    /** BeeChat 바로가기/알림으로 열렸는지 확인해 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun messengerShortcutFromIntent(intent: Intent?) {
+        if (intent == null) return
+        if (!BeeChatShortcut.isFromShortcut(intent)) return
+        pendingMessengerShortcut = true
+        messengerShortcutQuery = BeeChatShortcut.queryOf(intent)
+        try { intent.removeExtra(EXTRA_MESSENGER_SHORTCUT) } catch (e: Exception) { }
+        Log.i(TAG, "v348 BeeChat 바로가기 열림 (pageLoaded=$pageLoaded q=$messengerShortcutQuery)")
+        if (pageLoaded) deliverMessengerShortcut()
+    }
+
+    /** 페이지 부팅 뒤 window.jb342OpenBeeChatFromShortcut(query) 를 부른다 (응답 없으면 0.7초 뒤 다시) */
+    private fun deliverMessengerShortcut() {
+        if (!pendingMessengerShortcut) return
+        val token = ++messengerShortcutSent
+        val q = org.json.JSONObject.quote(messengerShortcutQuery)
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb342OpenBeeChatFromShortcut === 'function'){ return window.jb342OpenBeeChatFromShortcut(" + q + ") ? 'ok' : 'no'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != messengerShortcutSent) return@evaluateJavascript
+                Log.i(TAG, "v348 BeeChat 바로가기 전달: $r")
+                if (r != null && r.contains("ok")) {
+                    pendingMessengerShortcut = false
+                } else if (pendingMessengerShortcut) {
+                    ui.postDelayed({ deliverMessengerShortcut() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v348 BeeChat 바로가기 전달 실패: ${t.message}")
+        }
+    }
+
+    /** FCM 이 앱 앞일 때 넘기는 JS: window.jb342OnPush(json) */
+    private fun deliverBeeChatPush(json: String) {
+        ui.post {
+            try {
+                webView.evaluateJavascript(
+                    "window.jb342OnPush && window.jb342OnPush(" + org.json.JSONObject.quote(json) + ");", null
+                )
+            } catch (t: Throwable) { Log.w(TAG, "v348 BeeChat 푸시 전달 실패: ${t.message}") }
+        }
+    }
+
+    /** 로그인/전화/토큰 결과를 JS 로: window.jb342AuthResult(json) */
+    private fun postBeeChatAuthResult(json: String) {
+        ui.post {
+            try {
+                webView.evaluateJavascript(
+                    "window.jb342AuthResult && window.jb342AuthResult(" + org.json.JSONObject.quote(json) + ");", null
+                )
+            } catch (t: Throwable) { Log.w(TAG, "v348 BeeChat 인증 결과 전달 실패: ${t.message}") }
+        }
+    }
+
+    // =====================================================================
     //  v128: 앱 다리(AndroidBridge) 살아 있는지 확인 → 끊겼으면 다시 붙인다
     // =====================================================================
 
@@ -2097,6 +2172,8 @@ class MainActivity : Activity() {
         super.onResume()
         pageResumed = true
         jbTrace("onResume")
+        // v348 🐝 앱이 화면 앞일 때 FCM 을 알림 대신 JS 로 바로 넘긴다
+        try { BeeChatPush.foregroundSink = { json -> deliverBeeChatPush(json) } } catch (t: Throwable) { }
         // v189: 카메라 앱 등에 다녀오는 사이 화면 엔진이 죽어 있었으면 여기서 다시 만든다
         if (rendererDeadPending) {
             rendererDeadPending = false
@@ -2231,6 +2308,8 @@ class MainActivity : Activity() {
     override fun onPause() {
         pageResumed = false
         jbTrace("onPause")
+        // v348 🐝 백그라운드로 가면 BeeChatMessagingService 가 알림으로 띄운다
+        try { BeeChatPush.foregroundSink = null } catch (t: Throwable) { }
         // v282: 다른 앱으로 나가면 🐝 PRO 플로팅 배지를 다시 보여 준다 (앱 안 팝업 위에 겹치지 않게 onResume 에서 숨겼다)
         FloatingBubbleService.notifyAppForeground(this, false)
         // 다른 앱으로 전환할 때 마이크·라이브 카메라를 정리한다 (다른 앱과 부딪히지 않게)
@@ -3722,6 +3801,97 @@ class MainActivity : Activity() {
                 "failed"
             }
         }
+
+        // ─────────────────────────────────────────────────────────────
+        //  v348 🐝 BeeChat (챕터 3) — 바로가기 · 알림 · FCM · 로그인 · 오류 보고
+        //  JS 쪽 글루: modules/v342-beechat-native-bridge.js / v342-beechat-error-report.js
+        // ─────────────────────────────────────────────────────────────
+
+        /** 홈 화면에 BeeChat 바로가기 추가 — 반환 "ok" | "unsupported" | "failed" */
+        @JavascriptInterface
+        fun pinMessengerShortcut(): String = BeeChatShortcut.requestPin(this@MainActivity)
+
+        /** 알림 모드 — "sound" | "vibrate" | "silent" */
+        @JavascriptInterface
+        fun beechatNotifMode(): String = BeeChatNotifications.mode(this@MainActivity)
+
+        @JavascriptInterface
+        fun beechatSetNotifMode(mode: String): String = BeeChatNotifications.setMode(this@MainActivity, mode)
+
+        /** 테스트 알림(모드 비우면 현재 모드) — true/false */
+        @JavascriptInterface
+        fun beechatTestNotification(mode: String): Boolean =
+            try { BeeChatNotifications.showTest(this@MainActivity, if (mode == null) "" else mode) } catch (t: Throwable) { false }
+
+        /** Android 14+ 전체화면 수신 알림 권한 여부 */
+        @JavascriptInterface
+        fun beechatCanFullScreen(): Boolean = BeeChatNotifications.canUseFullScreenIntent(this@MainActivity)
+
+        /** FCM 등록 토큰 (없으면 "") */
+        @JavascriptInterface
+        fun beechatFcmToken(): String = BeeChatPush.token(this@MainActivity)
+
+        /** 앱이 꺼져 있는 동안 쌓인 푸시 JSON 배열을 꺼내 간다 ("[]" 면 없음) */
+        @JavascriptInterface
+        fun beechatPushDrain(): String = BeeChatPush.drain(this@MainActivity)
+
+        /** Google 로그인 — 결과는 window.jb342AuthResult({kind:"google", ok, idToken, email, error}) */
+        @JavascriptInterface
+        fun beechatGoogleSignIn(serverClientId: String) {
+            BeeChatFirebaseAuth.signInWithGoogle(this@MainActivity, serverClientId ?: "") { ok, idToken, email, error ->
+                val o = org.json.JSONObject().put("kind", "google").put("ok", ok).put("error", error ?: "")
+                    .put("idToken", idToken ?: "").put("email", email ?: "")
+                postBeeChatAuthResult(o.toString())
+            }
+        }
+
+        /** 전화 인증 시작 — 결과는 {kind:"phone_start", ok, verificationId, error} · 자동 인증되면 {kind:"phone_verify", ok, idToken} */
+        @JavascriptInterface
+        fun beechatPhoneStart(phone: String) {
+            BeeChatFirebaseAuth.startPhone(this@MainActivity, phone ?: "",
+                onCodeSent = { vid ->
+                    val o = org.json.JSONObject().put("kind", "phone_start").put("ok", true)
+                        .put("verificationId", vid).put("error", "")
+                    postBeeChatAuthResult(o.toString())
+                },
+                onResult = { ok, idToken, error ->
+                    val o = org.json.JSONObject().put("kind", "phone_verify").put("ok", ok)
+                        .put("idToken", idToken ?: "").put("error", error ?: "")
+                    postBeeChatAuthResult(o.toString())
+                })
+        }
+
+        /** 전화 인증 코드 확인 — {kind:"phone_verify", ok, idToken, error} */
+        @JavascriptInterface
+        fun beechatPhoneVerify(code: String) {
+            BeeChatFirebaseAuth.verifyPhoneCode(this@MainActivity, code ?: "") { ok, idToken, error ->
+                val o = org.json.JSONObject().put("kind", "phone_verify").put("ok", ok)
+                    .put("idToken", idToken ?: "").put("error", error ?: "")
+                postBeeChatAuthResult(o.toString())
+            }
+        }
+
+        /** 현재 Firebase ID 토큰 — {kind:"token", ok, idToken, uid, email, error} */
+        @JavascriptInterface
+        fun beechatIdToken(forceRefresh: Boolean) {
+            BeeChatFirebaseAuth.idToken(this@MainActivity, forceRefresh) { ok, idToken, uid, email, error ->
+                val o = org.json.JSONObject().put("kind", "token").put("ok", ok)
+                    .put("idToken", idToken ?: "").put("uid", uid ?: "").put("email", email ?: "").put("error", error ?: "")
+                postBeeChatAuthResult(o.toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun beechatSignOut(): Boolean = BeeChatFirebaseAuth.signOut()
+
+        /** 🐞 오류 보내기 1탭 — 결과는 즉시 문자열 "ok:<id>" | "fail:<reason>" (네트워크는 백그라운드 스레드) */
+        @JavascriptInterface
+        fun beechatSendErrorReport(note: String, jsTrace: String): String =
+            BeeChatErrorReport.sendFromBridge(this@MainActivity, note ?: "", jsTrace ?: "")
+
+        /** 최근 오류 로그 텍스트(기존 🐛 복사 버튼과 같은 것) — JS 가 trace 를 직접 만들 때 사용 */
+        @JavascriptInterface
+        fun beechatCrashBundle(): String = try { crashBundleText() } catch (t: Throwable) { "" }
 
         /**
          * v234 ⚡ 즉각 진동 — 수동 마이크 버튼(위 #micBtn · 아래 #micBtn2)의 pointerdown 0ms 순간에

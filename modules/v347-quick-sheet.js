@@ -131,6 +131,8 @@
           'transform:translate3d(0,100%,0);transition:transform .26s cubic-bezier(.22,.72,.2,1);will-change:transform;' +
           'display:flex;flex-direction:column;pointer-events:auto;touch-action:pan-y;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px))}' +
         '#v347SheetRoot.show #v347Sheet{transform:translate3d(0,0,0)}' +
+        /* v348: 손가락 스와이프로 닫기 — 잡는 손잡이(#v347SheetGrab)·머리(#v347SheetHead)는 touch-action:none 이라야 pointercancel 없이 pointermove 가 온다 (본문은 pan-y 스크롤 유지) */
+        '#v347SheetGrab,#v347SheetHead{touch-action:none}' +
         '#v347Sheet.dragging{transition:none}' +
         'html[data-theme="dark"] #v347Sheet{background:rgba(24,28,36,.90);border-top-color:rgba(255,255,255,.12);box-shadow:0 -12px 40px rgba(0,0,0,.55)}' +
         '#v347SheetGrab{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 2px;cursor:grab}' +
@@ -185,7 +187,10 @@
       var drag = null;
       panelEl.addEventListener('pointerdown', function(ev){
         if(ev.target && ev.target.closest && ev.target.closest('#v347SheetClose')) return;
+        /* v348: 본문 스크롤과 충돌하지 않게 손잡이·머리에서 시작한 터치/드래그만 닫기 제스처로 쓴다 (touch-action:none 인 영역) */
+        if(!(ev.target && ev.target.closest && ev.target.closest('#v347SheetGrab,#v347SheetHead'))) return;
         drag = { y: Number(ev.clientY) || 0, x: Number(ev.clientX) || 0, dy: 0, t: Date.now(), moved: false };
+        try{ if(ev.pointerId !== undefined && panelEl.setPointerCapture){ panelEl.setPointerCapture(ev.pointerId); } }catch(eP){}
       });
       panelEl.addEventListener('pointermove', function(ev){
         if(!drag) return;
@@ -257,12 +262,14 @@
     rootEl.setAttribute('aria-hidden', 'false');
     try{ void rootEl.offsetWidth; }catch(e0){}
     rootEl.classList.add('show');
+    try{ if(document.body && document.body.classList) document.body.classList.add('v348SheetOpen'); }catch(eB0){}
     haptic(8);
     return true;
   }
   function close(){
     if(!opened || !rootEl) return false;
     opened = false; cur = null;
+    try{ if(document.body && document.body.classList) document.body.classList.remove('v348SheetOpen'); }catch(eB1){}
     try{ rootEl.classList.remove('show'); rootEl.setAttribute('aria-hidden', 'true'); }catch(e0){}
     clearTimeout(closingT);
     closingT = setTimeout(function(){

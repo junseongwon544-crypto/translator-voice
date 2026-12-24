@@ -33,7 +33,7 @@
       · free   : 눌러서/누르고 말하기 O · 자동 모드 10회 왕복 맛보기 후 PRO 안내
                  L/R 스테레오 · 핸즈프리 · 항공 지연 · 공항 귀국 · 동행·번개 잠금/안내
       · pro    : 자동 모드 무제한 · L/R 스테레오(1×) · 항공 지연 알림 · 공항 혼잡도 전체(출발+귀국)
-                 핸즈프리 · 핸즈프리 이어폰(듀얼 2×) · 동행·번개 · 땡처리 = 프리미엄 잠금/안내
+                 핸즈프리 · 핸즈프리 이어폰(듀얼 2×) · 땡처리 = 프리미엄 잠금/안내 · 동행·번개 = v348부터 PRO부터 개방
       · premium: 전부 + 핸즈프리 · 핸즈프리 이어폰(듀얼 2×) · 🤝 동행·번개 · 🔥 땡처리 선착순
       · 🎓 AI 튜터: 출시 숨김 유지 (window.JB_TUTOR_ENABLED=false · 코드 보존)
       · 보상형 광고 트리거 없음 (window.JB318_ADS_ENABLED = false)
@@ -86,7 +86,7 @@
     freeEarTurnsEnd:{ko:'핸즈프리 무료 체험 20회를 다 썼어요 · 프리미엄에서 계속 써 보세요',en:'You used all 20 free hands-free turns · continue with PREMIUM',ja:'ハンズフリーの無料体験20回を使い切りました · プレミアムで続けましょう',zh:'免提免费体验 20 次已用完 · 用高级版继续',th:'ใช้สิทธิ์ทดลองโหมดแฮนด์ฟรี 20 ครั้งครบแล้ว · ใช้ต่อด้วยพรีเมียม',vi:'Đã dùng hết 20 lượt rảnh tay miễn phí · tiếp tục với PREMIUM',es:'Agotaste las 20 pruebas gratis de manos libres · continúa con PREMIUM'},
     freeEarTurnsLeft:{ko:'핸즈프리 무료 체험 {n}회 남았어요',en:'{n} free hands-free turns left',ja:'ハンズフリー無料体験 残り {n}回',zh:'免提免费体验还剩 {n} 次',th:'เหลือสิทธิ์ทดลองแฮนด์ฟรี {n} ครั้ง',vi:'Còn {n} lượt rảnh tay miễn phí',es:'Quedan {n} turnos gratis de manos libres'},
     proNeedOffline:{ko:'📥 오프라인 팩은 PRO 기능이에요 · 무료에서는 온라인 눌러서/누르고 말하기를 쓰세요',en:'📥 Offline packs are a PRO feature · free uses online tap/hold-to-talk',ja:'📥 オフラインパックはPRO機能です · 無料ではオンラインのタップ/押して話すを使います',zh:'📥 离线包是 PRO 功能 · 免费版请使用在线点按/按住说话',th:'📥 แพ็กออฟไลน์เป็นฟีเจอร์ PRO · รุ่นฟรีใช้การแตะ/กดค้างพูดออนไลน์',vi:'📥 Gói ngoại tuyến là tính năng PRO · bản miễn phí dùng chạm/giữ để nói trực tuyến',es:'📥 Los paquetes offline son una función PRO · la versión gratis usa tocar/mantener para hablar en línea'},
-    premiumNeedMeet:{ko:'👑 동행·번개 실시간 채팅은 프리미엄 기능이에요',en:'👑 Meetup live chat is a PREMIUM feature',ja:'👑 同行・掲示板のリアルタイムチャットはプレミアム機能です',zh:'👑 结伴·拼玩实时聊天是高级功能',th:'👑 แชทกิจกรรมพบปะเป็นฟีเจอร์พรีเมียม',vi:'👑 Chat đồng hành·kết bạn là tính năng PREMIUM',es:'👑 El chat de quedadas·encuentros es una función PREMIUM'},
+    proNeedMeet:{ko:'👑 동행·번개 실시간 채팅은 PRO 기능이에요',en:'👑 Meetup live chat is a PRO feature',ja:'👑 同行・掲示板のリアルタイムチャットはPRO機能です',zh:'👑 结伴·拼玩实时聊天是 PRO 功能',th:'👑 แชทกิจกรรมพบปะเป็นฟีเจอร์ PRO',vi:'👑 Chat đồng hành·kết bạn là tính năng PRO',es:'👑 El chat de quedadas·encuentros es una función PRO'},
     premiumNeedDeals:{ko:'👑 땡처리 선착순은 프리미엄 기능이에요',en:'👑 Last-minute deals are a PREMIUM feature',ja:'👑 直前セールはプレミアム機能です',zh:'👑 限时特价是高级功能',th:'👑 ดีลนาทีสุดท้ายเป็นฟีเจอร์พรีเมียม',vi:'👑 Deal chớp nhoáng là tính năng PREMIUM',es:'👑 Las ofertas de última hora son una función PREMIUM'},
     freeTurnsEnd:{ko:'무료 10회 맛보기를 다 썼어요 · PRO에서 자동 대화를 계속 써 보세요',en:'You used all 10 free auto-mode turns · continue with PRO',ja:'無料の自動モード10回体験を使い切りました · PROで続けましょう',zh:'免费自动模式 10 次体验已用完 · 用 PRO 继续',th:'ใช้สิทธิ์ทดลองโหมดอัตโนมัติ 10 ครั้งครบแล้ว · ใช้ต่อด้วย PRO',vi:'Đã dùng hết 10 lượt chế độ tự động miễn phí · tiếp tục với PRO',es:'Agotaste las 10 pruebas gratis del modo automático · continúa con PRO'},
     freeTurnsLeft:{ko:'무료 맛보기 {n}회 남았어요',en:'{n} free auto-mode turns left',ja:'無料体験 残り {n}回',zh:'免费体验还剩 {n} 次',th:'เหลือสิทธิ์ทดลองฟรี {n} ครั้ง',vi:'Còn {n} lượt dùng thử miễn phí',es:'Quedan {n} turnos gratuitos'},
@@ -139,7 +139,7 @@
 
   /* 광고 0개 확정 — 보상형 광고 트리거 비활성 */
   try{ if(typeof window !== 'undefined') window.JB318_ADS_ENABLED = false; }catch(eAd){}
-  /* 🤝 동행·번개 실시간 채팅 — 지금은 전 등급 무료 개방(PRO/프리미엄 마크 표시). false 로 바꾸면 premium 전용 잠금 */
+  /* v348 🤝 동행·번개 — 지금은 전원 무료 오픈(PRO 마크 표시). JB_CHAT_OPEN_BETA=false 로 바꾸면 추후 유료 전환 시 PRO부터 개방(무료만 잠금) */
   try{ if(typeof window !== 'undefined' && window.JB_CHAT_OPEN_BETA === undefined) window.JB_CHAT_OPEN_BETA = true; }catch(eCh){}
   /* 🎓 AI 튜터 출시 숨김 유지 (코드 보존 · window.JB_TUTOR_ENABLED === true 일 때만 열림) */
   try{ if(typeof window !== 'undefined' && window.JB_TUTOR_ENABLED === undefined) window.JB_TUTOR_ENABLED = false; }catch(eTu){}
@@ -236,10 +236,10 @@
     var key = 'premiumNeed';
     if(kind === 'handsfree') key = 'premiumNeedHandsfree';
     else if(kind === 'handsfreeDual') key = 'premiumNeedEarDual';
-    else if(kind === 'meet') key = 'premiumNeedMeet';
+    else if(kind === 'meet') key = 'proNeedMeet';
     else if(kind === 'deals') key = 'premiumNeedDeals';
     else if(kind === 'earTurns') key = 'freeEarTurnsEnd';
-    toast(t('shortPremium'));
+    toast(t(kind === 'meet' ? 'shortPro' : 'shortPremium'));
     return false;
   }
 
@@ -276,9 +276,9 @@
   function jb318FlightAllowed(){ return jbGetTier() !== 'free'; }
   /* 📥 오프라인 팩 — pro 이상만 허용 */
   function jb318OfflineAllowed(){ return jbGetTier() !== 'free'; }
-  /* 🤝 동행·번개 실시간 채팅 — JB_CHAT_OPEN_BETA === true 이면 전 등급 무료 개방(마크는 👑 프리미엄), false 면 premium 전용 */
+  /* v348 🤝 동행·번개 실시간 채팅 — JB_CHAT_OPEN_BETA === true 이면 전원 무료 오픈(마크는 👑 PRO), false 면 유료 전환 정책대로 PRO·프리미엄부터 개방(무료만 잠금) */
   function chatMeetOpen(){ try{ return window.JB_CHAT_OPEN_BETA === true; }catch(e){ return false; } }
-  function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() === 'premium'); }
+  function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() !== 'free'); }
 
   /* ---------- 오디오 경로 / 이어폰 연결 ---------- */
   function setRoute(route, opts){
@@ -704,14 +704,14 @@
   function ensureButtons(){
     try{
       injectCss();
-      /* 🤝 동행·번개 — 👑 프리미엄 마크 표시 (지금은 JB_CHAT_OPEN_BETA 로 전 등급 오픈) */
+      /* v348 🤝 동행·번개 — 👑 PRO 마크 표시 (지금은 JB_CHAT_OPEN_BETA 로 전원 무료 오픈) */
       try{
         var meetBtn = el('v276IcoMeet');
         if(meetBtn && !el('v318MeetPremMark')){
           var mk = document.createElement('span');
           mk.id = 'v318MeetPremMark';
           mk.className = 'v318premmark';
-          mk.textContent = '👑 PREMIUM';
+          mk.textContent = '👑 PRO';
           meetBtn.appendChild(mk);
         }
       }catch(eMk){}
@@ -982,7 +982,7 @@
     var amLast = nd.amLast ? String(nd.amLast) : '-';
     var amChg = (nd.amChg != null) ? nd.amChg : '-';
     var amTxt = 'am=' + mode + '×' + amN3 + '(last=' + amLast + ' chg' + amChg + (nd.amChgLast ? (' ' + String(nd.amChgLast)) : '') + ')';
-    var dgTxt = 'v347 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
+    var dgTxt = 'v348 route=' + route + ' a2dp' + (a2 ? 1 : 0) + ' sco' + (sc ? 1 : 0) + ' w' + (wd ? 1 : 0) + ' ble' + (bl ? 1 : 0)
       + ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)
       + ' | commDev=' + comm + ' mode=' + mode + ' scoOn' + (scoOn ? 1 : 0)
       + ' | ' + cueTxt
@@ -1254,7 +1254,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 347,
+    version: 348,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

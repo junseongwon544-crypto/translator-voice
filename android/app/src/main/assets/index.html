@@ -7268,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.147</div>
+    <div class="footver">June bee Version 1.0.148</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8450,7 +8450,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.147</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.148</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -21031,7 +21031,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '147';
+    if(!ver) ver = '1.0.' + '148';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -25182,9 +25182,9 @@ window.addEventListener('unhandledrejection', function(e){
     autoGrow();
     translate();
   }
-  // v167: 자동 대화 모드는 Pro 무료 체험 기능 — 30일 뒤 잠기면 앱을 열어도 자동으로 켜지지 않고 수동 모드로 시작한다
-  var __jbBootAutoDialog = !(typeof jbProUnlocked === 'function' && !jbProUnlocked());
-  dialogOn = __jbBootAutoDialog;
+  // v348: 대화 모드는 꺼짐이 디폴트 — 앱을 열어도 자동으로 켜지지 않는다 (사용자가 버튼을 눌러 켠다 · v167 Pro 체험 잠금은 그대로)
+  var __jbBootAutoDialog = false;
+  dialogOn = false;
   listenLang = getDialogPair()[0];
   dialogLabel();
   // v129: 2번 <script> 가 끝까지 실행됐다는 표시 — 앱(MainActivity)이 이 값으로
@@ -25193,7 +25193,7 @@ window.addEventListener('unhandledrejection', function(e){
   //       그래도 안 되면 아래 v129 자가진단 배지가 화면에 원인을 남긴다.
   window.__jbBootErrCount = (window.__jbErrors && window.__jbErrors.length) || 0;
   window.__bootDone = true;
-  if(__jbBootAutoDialog) setTimeout(dialogStart, 250);
+  /* v348: 부팅 시 자동 대화 자동 시작 없음 (꺼짐이 디폴트) */
 
   /* ==== v136 fx + menu logic ====
      준 요청(2026-12-15): "쓸 수밖에 없는 이유" 3종 — ① 눈앞에 들이미는 큰 화면 ② 가격·숫자 모국 통화 환산 ③ 메뉴판 주문표
@@ -36424,7 +36424,7 @@ window.addEventListener('unhandledrejection', function(e){
       v178RainCheck(function(r){
         var m = Number(r && r.minutes);
         var tx = v168El('rainGlassBannerTx');
-        if(r && r.raining){ if(tx) tx.textContent = v160T(r.snow ? 'v307SnowNow' : 'v307RainNow'); rainBannerShow(5000); return; }
+        if(r && r.raining){ if(tx) tx.textContent = v304T(r.snow ? 'v307SnowNow' : 'v307RainNow'); rainBannerShow(5000); return; }
         if(tx) tx.textContent = v160T('rainBannerTx');
         if(r && !r.raining && isFinite(m) && m >= 0 && m <= 30) rainBannerShow(5000);
       });
@@ -59668,7 +59668,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;
+  var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
@@ -59899,6 +59899,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v268NoticeSave(o){ try{ localStorage.setItem(V268_NOTICE_KEY, JSON.stringify(o)); }catch(e){} }
   /* 지금 안내를 띄워야 하나? → { due, dayNo, n, last, today, first } */
   function v268NoticeDue(now){
+    if(typeof getAiKey==='function'&&getAiKey(getAiProvider()))return{due:false};
     now = (typeof now === 'number') ? now : (new Date()).getTime();
     var today = v268NoticeToday(now);
     var st = v268NoticeLoad();
@@ -59929,6 +59930,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v265FirstHide(){ var m = $('v265First'); if(m) m.hidden = true; return true; }
   function v265FirstShow(){
+    var _cm=$('aiConnectModal'); if(_cm&&!_cm.hidden)return false;
+    if(typeof getAiKey==='function'&&getAiKey(getAiProvider()))return false;
     if(!v265FirstPending()) return false;
     var m = $('v265First'); if(!m) return false;
     try{ v265ApplyLang(); }catch(e){}

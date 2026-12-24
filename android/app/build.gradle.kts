@@ -34,8 +34,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 347
-        versionName = "1.0.147"
+        versionCode = 348
+        versionName = "1.0.148"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
@@ -126,6 +126,8 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // v348: Firebase 33.x/34.x 일부 모듈이 Kotlin 2.x 메타데이터로 컴파일돼 있음 → 1.9.24 에서도 읽도록 검사 완화
+        freeCompilerArgs += listOf("-Xskip-metadata-version-check")
     }
 
     packaging {
@@ -158,4 +160,30 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
     // v194 🛂 입국서류 안의 QR 을 찾아 잘라 낸다 (기기 안 바코드 인식 · 모델을 앱에 품은 버전)
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // ==== v348 챕터 3 BeeChat: Firebase BoM (auth · messaging · crashlytics) ====
+    //   google-services.json 이 없으면 플러그인을 apply 하지 않으므로 런타임 Firebase 초기화만 조용히 건너뛴다
+    //   (모든 Firebase 호출은 try/catch + FirebaseApp.getApps().isNotEmpty() 가드 — work/ch3-native-prep/PLAN.md)
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))   // Kotlin 1.9.24 호환 (35.3.0 은 kotlin-stdlib 2.1.21 → 메타데이터 오류 · PLAN.md 대안)
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-crashlytics")
+
+    // ==== v348 Google 로그인 (Credential Manager · 1.3.0 suspend API → 코루틴) ====
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // ==== v348 홈 화면 바로가기 ShortcutManagerCompat ====
+    implementation("androidx.core:core-ktx:1.13.1")
+
+    // ==== v348 1:1 번역 통화 WebRTC 스켈레톤 (BeeChatCallManager · 통화 UI 는 M2) ====
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
+}
+
+// v348 🐝 Firebase — google-services.json 이 저장소에 있을 때만 플러그인을 적용한다 (실값 커밋 금지 · .gitignore)
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }

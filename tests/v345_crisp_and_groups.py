@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v346 검사 — June bee v347 (1.0.147 / versionCode 347) 카톡급 선명화 + BeeChat 단체방 탭
+"""v346 검사 — June bee v347 (1.0.148 / versionCode 348) 카톡급 선명화 + BeeChat 단체방 탭
 
   python3 tests/v345_crisp_and_groups.py
 
-  ① 버전 347 / 1.0.147 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v347 공지 7개 국어 맨 위
-     · v318 진단 접두어 v347 route= · v318/v337/v339/v341-final-fixes/v340/v341-qr-share version 347
+  ① 버전 347 / 1.0.148 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v348 공지 7개 국어 맨 위
+     · v318 진단 접두어 v348 route= · v318/v337/v339/v341-final-fixes/v340/v341-qr-share version 348
      · index 4,289,770 B 유지(≤ 4,290,000) · modules ↔ assets SHA-256 · esprima · google-services.json 0개
   ② 단체방 탭 정적 — 채팅 옆 단체방(4탭) · 1:1/단체방 분리 · v318 개방 스위치 존중(chatMeetOpen/chatMeetAllowed)
-     · 👑 프리미엄 (오픈 무료) 배지 · 프리미엄 회원만 사용이 가능해요 7개 국어 토스트
+     · 👑 PRO (오픈 무료) 배지 · PRO 회원만 사용이 가능해요 7개 국어 토스트
   ③ 선명화 정적 — CRISP_CSS(#ch3App 스코프 · 다크 · 그림자/그라데이션 0 · antialiased) · SVG 선 아이콘 22종
      · 이모지 → SVG (탭바·헤더·주요 버튼) · 아바타 256×256 원본 확인 · 폰트 스택
   ④ Playwright 데모(390/360 · 라이트/다크 · ko/en) — 탭 4개 · SVG 아이콘 · 그룹 분리 · 게이트 3등급 + 7개 국어 토스트
@@ -78,21 +78,21 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 347 / 1.0.147 · v347 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 347 / 1.0.148 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
-      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.147 · 1.0.144 잔존 0',
-      html.count('June bee Version 1.0.147') == 2
-      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
-      and "ver = '1.0.' + '147'" in html
+check('build.gradle.kts versionCode 348 · versionName "1.0.148"',
+      re.search(r'versionCode\s*=\s*348\b', GRADLE_TXT) is not None and 'versionName = "1.0.148"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.148 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.148 · 1.0.144 잔존 0',
+      html.count('June bee Version 1.0.148') == 2
+      and "var V265_VERSION = '1.0.' + '148', V265_VERSION_CODE = 348;" in html
+      and "ver = '1.0.' + '148'" in html
       and '1.0.144' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.147 · 1.0.144 잔존 0',
-      V160.count('June bee Version 1.0.147') == 7 and '1.0.144' not in V160)
-check('v318 version 347 · 진단 접두어 v347 route= · v337/v339/v341-final-fixes version 347 · v340/v341-qr-share VERSION 347',
-      'version: 347,' in V318 and "var dgTxt = 'v347 route=' + route" in V318 and 'v344 route=' not in V318
-      and 'version: 347,' in V337 and 'version: 347,' in V339 and 'version: 347,' in V341F
-      and 'var VERSION = 347;' in V340 and 'var VERSION = 347;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.148 · 1.0.144 잔존 0',
+      V160.count('June bee Version 1.0.148') == 7 and '1.0.144' not in V160)
+check('v318 version 348 · 진단 접두어 v348 route= · v337/v339/v341-final-fixes version 348 · v340/v341-qr-share VERSION 347',
+      'version: 348,' in V318 and "var dgTxt = 'v348 route=' + route" in V318 and 'v344 route=' not in V318
+      and 'version: 348,' in V337 and 'version: 348,' in V339 and 'version: 348,' in V341F
+      and 'var VERSION = 348;' in V340 and 'var VERSION = 348;' in V341Q)
 
 
 def notice_seg(lg, i):
@@ -101,18 +101,18 @@ def notice_seg(lg, i):
     return NOTICES[a:b] if a >= 0 and b > a else ''
 
 
-seg_ok = all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v347 업데이트') < notice_seg(lg, i).find('✨ June bee v343 업데이트') < 0x7fffffff
+seg_ok = all(("<div class=\"ncard\"><b class=\"nttl\">✨ June bee v348 업데이트" in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v348 업데이트') < notice_seg(lg, i).find('✨ June bee v347 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v347 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v343 보다 위',
-      NOTICES.count('✨ June bee v347 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v347 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v347 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
+check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
+      NOTICES.count('✨ June bee v348 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v348 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v348 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 여행 지도·사진 GPS',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['바텀시트', '자동번역', '초대 QR', '꿀기능', '항공권', '운영자']), str(len(cards)))
+      and all(k in cards[0] for k in ['BeeChat', '단체방', 'PRO', 'Gemini', 'chat.html']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
-check('index.html 4,290,000 B 이하 유지 (4,289,770 B · 여유 425 B · 스크립트 추가 없이 ch3-messenger.js 안에서 구현)',
-      idx_size <= 4290000 and idx_size == 4289770, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하 유지 (4,289,976 B · 여유 24 B · 스크립트 추가 없이 ch3-messenger.js 안에서 구현)',
+      idx_size <= 4290000 and idx_size == 4289976, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(os.path.join(ROOT, 'index.html')) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_m = []
@@ -169,16 +169,16 @@ check('mainHtml — groups 탭 추가 · switchTab/openApp — 게이트 실패 
       "if (state.tab === 'groups') return groupsHtml();" in MAIN
       and "if (tab === 'groups' && !chatMeetAllowed()) { toast(t('groupPremOnly')); return; }" in SWTAB
       and "if (opts.tab === 'groups' && !chatMeetAllowed())" in OPENAPP)
-check('v318 개방 스위치 존중 — window.v318.chatMeetOpen()/chatMeetAllowed() 우선 · JB_CHAT_OPEN_BETA 폴백 · premium 판정',
+check('v318 개방 스위치 존중 — window.v318.chatMeetOpen()/chatMeetAllowed() 우선 · JB_CHAT_OPEN_BETA 폴백 · PRO·프리미엄 판정',
       'window.v318.chatMeetOpen' in BETA and 'window.JB_CHAT_OPEN_BETA === undefined' in BETA
-      and 'window.v318.chatMeetAllowed' in ALLOW and "tr === 'premium'" in ALLOW
+      and 'window.v318.chatMeetAllowed' in ALLOW and "tr === 'pro' || tr === 'premium'" in ALLOW
       and 'window.jbGetTier' in ALLOW and "localStorage.getItem('jb318_tier')" in ALLOW)
 check('v318-stereo-tier.js:142 원본 개방 스위치 유지 — 초기 true(전 등급 오픈 무료) · chatMeetOpen/chatMeetAllowed export',
       "if(typeof window !== 'undefined' && window.JB_CHAT_OPEN_BETA === undefined) window.JB_CHAT_OPEN_BETA = true;" in V318
       and 'function chatMeetOpen(){ try{ return window.JB_CHAT_OPEN_BETA === true; }catch(e){ return false; } }' in V318
-      and 'function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() === \'premium\'); }' in V318
+      and 'function chatMeetAllowed(){ return chatMeetOpen() ? true : (jbGetTier() !== \'free\'); }' in V318
       and 'chatMeetOpen: chatMeetOpen,' in V318 and 'chatMeetAllowed: chatMeetAllowed,' in V318)
-check('groupsHtml — 오픈 배지 👑 프리미엄 (오픈 무료) / 잠금 배지 👑 프리미엄 #ch3GroupsBadge · 잠금 화면 #ch3GroupsLocked(자물쇠 SVG)',
+check('groupsHtml — 오픈 배지 👑 PRO (오픈 무료) / 잠금 배지 👑 PRO #ch3GroupsBadge · 잠금 화면 #ch3GroupsLocked(자물쇠 SVG)',
       "var badge = open ? t('groupBadge') : t('groupPremBadge');" in GROUPS
       and 'id="ch3GroupsBadge"' in GROUPS and "data-open=" in GROUPS
       and "id=\"ch3GroupsLocked\">' + svgIcon('lock')" in GROUPS
@@ -186,8 +186,8 @@ check('groupsHtml — 오픈 배지 👑 프리미엄 (오픈 무료) / 잠금 �
 check('i18n — tabGroups·groupBadge·groupPremOnly 7개 국어 키 완비 · 비한국어 한글 0건',
       all(("    tabGroups: { ko: '단체방', en: 'Groups', ja: 'グループ', zh: '群聊', th: 'กลุ่ม', vi: 'Nhóm', es: 'Grupos' },") == ln
           for ln in CH3.splitlines() if ln.strip().startswith('tabGroups:'))
-      and "groupBadge: { ko: '👑 프리미엄 (오픈 무료)', en: '👑 Premium (open free)'" in CH3
-      and "groupPremOnly: { ko: '프리미엄 회원만 사용이 가능해요', en: 'Available to Premium members only'" in CH3
+      and "groupBadge: { ko: '👑 PRO (오픈 무료)', en: '👑 PRO (open free)'" in CH3
+      and "groupPremOnly: { ko: 'PRO 회원만 사용이 가능해요', en: 'Available to PRO members only'" in CH3
       and not [lg for lg in LANGS[1:] if HANGUL.search(re.search(r", %s: '([^']*)'" % lg, CH3.split('groupPremOnly:')[1].split('},')[0]).group(1))],
       '7 keys')
 check('roomRowHtml — 단체방 아바타 SVG(groups) · 알림 아이콘 bell/bellOff SVG · 나간 방 새 글/들어가기 유지',
@@ -274,13 +274,30 @@ def style_probe(pg, sel):
         color:c.color, contrast:h.contrast(e), radius:c.borderRadius, ff:c.fontFamily, fs:c.fontSize, fw:c.fontWeight, ls:c.letterSpacing}); }"""))
 
 
+def _v345_launch(p):
+    """v348: 다른 테스트와 같은 번들 chrome-headless-shell(_cft) + LD_LIBRARY_PATH 로 실행한다."""
+    exe = os.environ.get('CHROME_BIN', '')
+    if not exe:
+        cand = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
+        if os.path.exists(cand):
+            exe = cand
+    env = dict(os.environ)
+    if '/workspace/work/_cft/root/usr/lib/x86_64-linux-gnu' not in env.get('LD_LIBRARY_PATH', ''):
+        env['LD_LIBRARY_PATH'] = '/workspace/work/_cft/root/usr/lib/x86_64-linux-gnu:' + env.get('LD_LIBRARY_PATH', '')
+    kw = dict(headless=True)
+    if exe:
+        kw['executable_path'] = exe
+        kw['env'] = env
+    return p.chromium.launch(**kw)
+
+
 try:
     from playwright.sync_api import sync_playwright
 
     URL = 'file://' + os.path.join(ROOT, 'index.html')
     DEMO = 'file://' + os.path.join(ROOT, 'tests', 'ch3_demo.html')
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = _v345_launch(p)
 
         def demo(lang='ko', theme='light', w=390, beta=None, tier=None):
             ctx = browser.new_context(viewport={'width': w, 'height': 844})
@@ -326,9 +343,9 @@ try:
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
         gt = pg.inner_text('#ch3Main')
         badge = pg.inner_text('#ch3GroupsBadge')
-        check('PW 데모 390: 단체방 탭 = 동행·번개방만(Bangkok Trip·Daegu Foodies) · 배지 "👑 프리미엄 (오픈 무료)" · data-open=1 · 1:1 0',
+        check('PW 데모 390: 단체방 탭 = 동행·번개방만(Bangkok Trip·Daegu Foodies) · 배지 "👑 PRO (오픈 무료)" · data-open=1 · 1:1 0',
               all(x in gt for x in ['Bangkok Trip', 'Daegu Foodies', '동행·번개방']) and 'Yuki' not in gt and 'Nok' not in gt
-              and badge == '👑 프리미엄 (오픈 무료)' and pg.get_attribute('#ch3GroupsBadge', 'data-open') == '1', badge)
+              and badge == '👑 PRO (오픈 무료)' and pg.get_attribute('#ch3GroupsBadge', 'data-open') == '1', badge)
         check('PW 데모 390: 단체방 카드 — 단체 아바타 SVG(groups) · 벨 SVG(bell/bellOff) · 나간 방 새 글 3 + 들어가기',
               pg.query_selector('.ch3-room[data-rid="rm_bkk"] .ch3-av-group svg[data-ch3-ico="groups"]') is not None
               and pg.query_selector('.ch3-room[data-rid="rm_bkk"] .ch3-bell svg[data-ch3-ico="bell"]') is not None
@@ -365,31 +382,31 @@ try:
         pg.screenshot(path=os.path.join(SHOTS, 'v345-demo-390-light-ko-group-room.png'))
         pg.click('[data-act="roomBack"]'); pg.wait_for_timeout(350)
 
-        # ---------- B. 게이트 — 무료·PRO 차단 + 토스트 · 프리미엄 허용 ----------
+        # ---------- B. 게이트 — 무료 차단 + 토스트 · v348 PRO·프리미엄 허용 ----------
         pg.evaluate("window.JB_CHAT_OPEN_BETA = false; localStorage.setItem('jb318_tier','free');")
         pg.click('.ch3-tab[data-tab="chats"]'); pg.wait_for_timeout(250)
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
         toast_txt = pg.inner_text('#ch3Toast')
-        check('PW 데모: 개방 스위치 false + 무료(free) — 단체방 진입 차단 · 토스트 "프리미엄 회원만 사용이 가능해요" · 채팅 탭 유지',
-              toast_txt == '프리미엄 회원만 사용이 가능해요' and 'on' in (pg.get_attribute('.ch3-tab[data-tab="chats"]', 'class') or '')
+        check('PW 데모: 개방 스위치 false + 무료(free) — 단체방 진입 차단 · 토스트 "PRO 회원만 사용이 가능해요" · 채팅 탭 유지',
+              toast_txt == 'PRO 회원만 사용이 가능해요' and 'on' in (pg.get_attribute('.ch3-tab[data-tab="chats"]', 'class') or '')
               and 'on' not in (pg.get_attribute('.ch3-tab[data-tab="groups"]', 'class') or ''), toast_txt)
         pg.wait_for_timeout(2700)
         pg.evaluate("localStorage.setItem('jb318_tier','pro');")
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
-        check('PW 데모: 개방 스위치 false + PRO — 입구 차단 + 같은 토스트',
-              pg.inner_text('#ch3Toast') == '프리미엄 회원만 사용이 가능해요'
-              and 'on' not in (pg.get_attribute('.ch3-tab[data-tab="groups"]', 'class') or ''))
+        check('PW 데모: 개방 스위치 false + PRO — v348 PRO부터 개방 정책으로 진입 허용 · 배지 "👑 PRO" · data-open=0',
+              'Bangkok Trip' in pg.inner_text('#ch3Main') and pg.inner_text('#ch3GroupsBadge') == '👑 PRO'
+              and pg.get_attribute('#ch3GroupsBadge', 'data-open') == '0', pg.inner_text('#ch3GroupsBadge'))
         pg.wait_for_timeout(2700)
         pg.evaluate("localStorage.setItem('jb318_tier','premium');")
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
-        check('PW 데모: 개방 스위치 false + 프리미엄 — 진입 허용 · 목록 표시 · 배지 "👑 프리미엄" (오픈 무료 아님) · data-open=0',
-              'Bangkok Trip' in pg.inner_text('#ch3Main') and pg.inner_text('#ch3GroupsBadge') == '👑 프리미엄'
+        check('PW 데모: 개방 스위치 false + 프리미엄 — 진입 허용 · 목록 표시 · 배지 "👑 PRO" (오픈 무료 아님) · data-open=0',
+              'Bangkok Trip' in pg.inner_text('#ch3Main') and pg.inner_text('#ch3GroupsBadge') == '👑 PRO'
               and pg.get_attribute('#ch3GroupsBadge', 'data-open') == '0', pg.inner_text('#ch3GroupsBadge'))
         # 직접 열기(jbOpenMessenger) 차단
         pg.evaluate("localStorage.setItem('jb318_tier','free'); window.jbCloseMessenger(); window.jbOpenMessenger({tab:'chats'});"); pg.wait_for_timeout(400)
         pg.evaluate("window.jbOpenMessenger({tab:'groups'});"); pg.wait_for_timeout(400)
         check('PW 데모: jbOpenMessenger({tab:"groups"}) 도 무료 차단 — 채팅 탭 유지 + 안내 토스트',
-              'on' in (pg.get_attribute('.ch3-tab[data-tab="chats"]', 'class') or '') and pg.inner_text('#ch3Toast') == '프리미엄 회원만 사용이 가능해요')
+              'on' in (pg.get_attribute('.ch3-tab[data-tab="chats"]', 'class') or '') and pg.inner_text('#ch3Toast') == 'PRO 회원만 사용이 가능해요')
         pg.evaluate("window.jbCloseMessenger(); localStorage.setItem('jb318_tier','free'); window.jbOpenMessenger({tab:'groups'});"); pg.wait_for_timeout(400)
         pg.evaluate("void 0")
         pg.wait_for_timeout(2700)
@@ -398,8 +415,8 @@ try:
         locked = pg.evaluate("() => { try{ var s = window.JB_CH3_MESSENGER.getState(); window.JB_CHAT_OPEN_BETA=false; s.tab='groups'; window.jbOpenMessenger({}); return 1; }catch(e){ return 0; } }")
         pg.wait_for_timeout(500)
         # openApp 은 opts.tab 없으면 상태 유지 → groupsHtml 잠금 패널
-        lock_ok = pg.query_selector('#ch3GroupsLocked svg[data-ch3-ico="lock"]') is not None and '프리미엄 회원만 사용이 가능해요' in pg.inner_text('#ch3GroupsLocked')
-        check('PW 데모: 잠금 상태에서 단체방 화면 → 자물쇠 SVG + "프리미엄 회원만 사용이 가능해요" 패널 (목록 비노출)',
+        lock_ok = pg.query_selector('#ch3GroupsLocked svg[data-ch3-ico="lock"]') is not None and 'PRO 회원만 사용이 가능해요' in pg.inner_text('#ch3GroupsLocked')
+        check('PW 데모: 잠금 상태에서 단체방 화면 → 자물쇠 SVG + "PRO 회원만 사용이 가능해요" 패널 (목록 비노출)',
               locked == 1 and lock_ok and 'Bangkok Trip' not in pg.inner_text('#ch3Main'))
         pg.screenshot(path=os.path.join(SHOTS, 'v345-demo-390-light-ko-groups-locked.png'))
         check('PW 데모 390 라이트: pageerror 0', len(errs) == 0, errs[:3])
@@ -409,13 +426,13 @@ try:
         ctx, pg, errs2 = demo('en', 'light', 390, beta='0', tier='free')
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
         en_toast = pg.inner_text('#ch3Toast')
-        check('PW 데모 en: 개방 스위치 false + free → 영문 토스트 "Available to Premium members only" · 탭 라벨 Groups',
-              en_toast == 'Available to Premium members only' and 'Groups' in pg.inner_text('.ch3-tabs'), en_toast)
+        check('PW 데모 en: 개방 스위치 false + free → 영문 토스트 "Available to PRO members only" · 탭 라벨 Groups',
+              en_toast == 'Available to PRO members only' and 'Groups' in pg.inner_text('.ch3-tabs'), en_toast)
         ctx.close()
         ctx, pg, errs3 = demo('en', 'light', 390)
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(350)
-        check('PW 데모 en: 기본(오픈 무료) — 단체방 탭 라벨 Groups · 배지 "👑 Premium (open free)" · 목록 표시',
-              'Groups' in pg.inner_text('.ch3-tabs') and pg.inner_text('#ch3GroupsBadge') == '👑 Premium (open free)' and 'Bangkok Trip' in pg.inner_text('#ch3Main'))
+        check('PW 데모 en: 기본(오픈 무료) — 단체방 탭 라벨 Groups · 배지 "👑 PRO (open free)" · 목록 표시',
+              'Groups' in pg.inner_text('.ch3-tabs') and pg.inner_text('#ch3GroupsBadge') == '👑 PRO (open free)' and 'Bangkok Trip' in pg.inner_text('#ch3Main'))
         ctx.close()
 
         ctx, pg, errs4 = demo('ko', 'dark', 390)
@@ -519,7 +536,7 @@ try:
         return ctx, pg, errs
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = _v345_launch(p)
 
         # ---------- 실 index 390 라이트 ko — v318 개방 스위치 연동 ----------
         ctx, pg, errs = fresh(browser, 390, 'light', 'ko')
@@ -532,8 +549,8 @@ try:
               [t['tab'] for t in tabs] == ['friends', 'chats', 'groups', 'requests'] and all(t['svg'] == 1 for t in tabs)
               and v318_ok.get('open') is True and v318_ok.get('allowed') is True, json.dumps(v318_ok, ensure_ascii=False))
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(450)
-        check('PW 실 index 390: 단체방 탭 — 동행·번개방 · 배지 "👑 프리미엄 (오픈 무료)" · 1:1 탭과 분리',
-              pg.inner_text('#ch3GroupsBadge') == '👑 프리미엄 (오픈 무료)' and 'Bangkok Trip' in pg.inner_text('#ch3Main') and 'Yuki' not in pg.inner_text('#ch3Main'))
+        check('PW 실 index 390: 단체방 탭 — 동행·번개방 · 배지 "👑 PRO (오픈 무료)" · 1:1 탭과 분리',
+              pg.inner_text('#ch3GroupsBadge') == '👑 PRO (오픈 무료)' and 'Bangkok Trip' in pg.inner_text('#ch3Main') and 'Yuki' not in pg.inner_text('#ch3Main'))
         pg.screenshot(path=os.path.join(SHOTS, 'v345-index-390-light-ko-groups.png'))
         # v318 스위치 false + 무료 → 차단 토스트
         pg.evaluate("() => { window.JB_CHAT_OPEN_BETA = false; localStorage.setItem('jb318_tier','free'); }")
@@ -541,16 +558,16 @@ try:
         if 'on' not in (pg.get_attribute('.ch3-tab[data-tab="chats"]', 'class') or ''):
             pg.evaluate("() => { var s=window.JB_CH3_MESSENGER.getState(); s.tab='chats'; }")
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(400)
-        check('PW 실 index: JB_CHAT_OPEN_BETA=false + free → v318 chatMeetAllowed false · 진입 차단 + 토스트 "프리미엄 회원만 사용이 가능해요"',
+        check('PW 실 index: JB_CHAT_OPEN_BETA=false + free → v318 chatMeetAllowed false · 진입 차단 + 토스트 "PRO 회원만 사용이 가능해요"',
               pg.evaluate("() => window.v318.chatMeetAllowed()") is False
-              and pg.inner_text('#ch3Toast') == '프리미엄 회원만 사용이 가능해요'
+              and pg.inner_text('#ch3Toast') == 'PRO 회원만 사용이 가능해요'
               and 'on' not in (pg.get_attribute('.ch3-tab[data-tab="groups"]', 'class') or ''), pg.inner_text('#ch3Toast'))
         pg.wait_for_timeout(2700)
         pg.evaluate("() => { localStorage.setItem('jb318_tier','premium'); }")
         pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(450)
-        check('PW 실 index: JB_CHAT_OPEN_BETA=false + premium → v318 chatMeetAllowed true · 단체방 목록 · 배지 "👑 프리미엄"',
+        check('PW 실 index: JB_CHAT_OPEN_BETA=false + premium → v318 chatMeetAllowed true · 단체방 목록 · 배지 "👑 PRO"',
               pg.evaluate("() => window.v318.chatMeetAllowed()") is True
-              and 'Bangkok Trip' in pg.inner_text('#ch3Main') and pg.inner_text('#ch3GroupsBadge') == '👑 프리미엄', pg.inner_text('#ch3GroupsBadge'))
+              and 'Bangkok Trip' in pg.inner_text('#ch3Main') and pg.inner_text('#ch3GroupsBadge') == '👑 PRO', pg.inner_text('#ch3GroupsBadge'))
         check('PW 실 index 390 라이트: pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
@@ -575,7 +592,7 @@ try:
         for key, v in cap.items():
             w, theme, lang = key.split('-')
             info = v['info']
-            want_badge = '👑 프리미엄 (오픈 무료)' if lang == 'ko' else '👑 Premium (open free)'
+            want_badge = '👑 PRO (오픈 무료)' if lang == 'ko' else '👑 PRO (open free)'
             dark_bg = info['bg'] == 'rgb(12, 14, 18)'
             light_bg = info['bg'] == 'rgb(242, 243, 245)'
             ok = (len(v['errs']) == 0 and os.path.exists(os.path.join(SHOTS, v['file'])) and info['badge'] == want_badge

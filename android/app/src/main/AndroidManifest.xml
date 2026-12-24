@@ -33,6 +33,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- v179: 🔔 숙소 막차 출발 1시간 전 알림 (Android 13+ 알림 런타임 권한) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v348 🐝 챕터 3 BeeChat: 잠금 화면 위 수신 전화 화면 (Android 10+ · Play '통화/알람' 앱만 · App content 신고 필요) -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <uses-feature
         android:name="android.hardware.microphone"
@@ -150,6 +152,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="junebee" android:host="sos" />
             </intent-filter>
+            <!-- v348 🐝 BeeChat 홈 화면 바로가기 · 딥링크 — junebee://beechat?pin=1 로 열리면 BeeChat 화면을 바로 연다 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="junebee" android:host="beechat" />
+            </intent-filter>
         </activity>
 
         <!-- v333 🆓 0원 무료 번역기 — 본 앱 WebView·Deepgram 코어와 분리된 독립 화면(폰 내장 SpeechRecognizer + 무료 번역 + TTS) -->
@@ -235,6 +244,32 @@
             android:name=".YoutubeAudioCaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+
+        <!-- v348 🐝 챕터 3 BeeChat 🔔 FCM 수신 (data 메시지 → 채널 3종 중 선택 · 수신 전화 전체화면) -->
+        <service
+            android:name=".BeeChatMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- v348 🐝 챕터 3 BeeChat 📞 통화 포그라운드 서비스 (M2 WebRTC · 화면 꺼져도 통화 유지) -->
+        <service
+            android:name=".BeeChatCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- v348 🐝 FCM 기본 알림 채널 · 아이콘 · 색 (앱이 data 메시지로 직접 채널을 고르므로 시스템이 직접 띄울 때만 쓰인다) -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="beechat_sound" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@android:drawable/ic_dialog_email" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/beechat_honey" />
     </application>
 
 </manifest>

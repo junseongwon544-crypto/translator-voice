@@ -7,7 +7,7 @@
         · 번역 우선순위: 내장 문장표 → window.__jb347Translator(테스트/외부 훅)
           → AndroidNative.mlTranslate(온디바이스 ML Kit 예정) → 없으면 원문 유지
      ⑮ 헤더 QR 개인 초대 (설계 §15)
-        · https://june-bee.pages.dev/r/<내코드> QR 생성 (v341 QR 생성기 재사용)
+        · https://june-bee.pages.dev/?invite=<내코드> QR 생성 (v341 QR 생성기 재사용 · v348: /r/<코드> 는 SPA 폴백으로 부팅 실패해서 쿼리 링크로 변경)
         · ?invite=코드 · #invite=코드 · /r/<코드> 파싱 → 초대 안내 배너 + 친구 연결
      ⑯ 비동시 밀기(↑)/당기기(↓) 친구 연결 (설계 §16)
         · 보내는 사람: 위로 밀어 60초 서버 대기 / 받는 사람: 아래로 당겨 받기
@@ -320,7 +320,7 @@
     try{ localStorage.setItem(LS_INVCODE, out); }catch(e1){}
     return out;
   }
-  function inviteLink(code){ return 'https://june-bee.pages.dev/r/' + encodeURIComponent(String(code || inviteCode())); }
+  function inviteLink(code){ return 'https://june-bee.pages.dev/?invite=' + encodeURIComponent(String(code || inviteCode())); }
   function parseInvite(){
     var code = '';
     try{

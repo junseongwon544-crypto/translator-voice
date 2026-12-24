@@ -616,7 +616,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 347,
+        version: 348,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,
