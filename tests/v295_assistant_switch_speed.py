@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v295 검사 — June bee v295 (1.0.146) ⚡ 번역기 → 여행 비서 전환 속도 최적화 (8.1초 → 0.2초 이하)
+"""v295 검사 — June bee v295 (1.0.147) ⚡ 번역기 → 여행 비서 전환 속도 최적화 (8.1초 → 0.2초 이하)
 
   원준성 님 실기기 v294(#v293PerfBadge) 로그:
     total 9137ms · enter 41 · stop 20 · dom* 8148 [hid 0 · rst 0 · main 0 · map 0 · lang 8148 · first 0 · manual 0 · coach 0] · paint 908 · late 20
@@ -14,7 +14,7 @@
        v160ApplyExtraUi() 안의 noticeBody.innerHTML 재파싱 + jbNoticeApply() 를 건너뛴다.
        공지 창을 열면 noticeOpen → v267NoticeApply 가 현재 언어 HTML 로 다시 그리고 marker 도 갱신한다.
     ③ 기존 v269 호환: html('noticeBody', 'noticeBody'); 다음 줄의 window.jbNoticeApply() 호출 문자열 그대로.
-    ④ 버전 295 / 1.0.146 · v295 공지 7개 국어 · esprima · assets SHA-256 일치
+    ④ 버전 295 / 1.0.147 · v295 공지 7개 국어 · esprima · assets SHA-256 일치
 
   python3 tests/v295_assistant_switch_speed.py
 """
@@ -91,17 +91,17 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 295 / 1.0.146 · v295 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 295 / 1.0.147 · v295 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 346 · versionName 1.0.146',
-      vc is not None and int(vc.group(1)) == 346 and vn is not None and vn.group(1) == '1.0.146')
-check('1.0.146 정확히 9군데(푸터 2 + appVersion 7) · 1.0.94 잔존 0 · 폴백/상수 295',
-      html.count('1.0.146') == 9 and html.count('1.0.94') == 0
-      and "ver = '1.0.' + '146'" in html
-      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
-      and "June bee Version 1.0.146" in html, str(html.count('1.0.146')))
+check('gradle versionCode 347 · versionName 1.0.147',
+      vc is not None and int(vc.group(1)) == 347 and vn is not None and vn.group(1) == '1.0.147')
+check('1.0.147 정확히 9군데(푸터 2 + appVersion 7) · 1.0.94 잔존 0 · 폴백/상수 295',
+      html.count('1.0.147') == 9 and html.count('1.0.94') == 0
+      and "ver = '1.0.' + '147'" in html
+      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
+      and "June bee Version 1.0.147" in html, str(html.count('1.0.147')))
 cards = re.findall(r'✨ June bee v295 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['전환', '8초', '0.2초', '공지', '언어 변경']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -109,8 +109,8 @@ check('v295 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing))
 check('v296 카드가 각 언어 noticeBody 맨 위 (그 아래 v295·v294·v293 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v294 ') < html.find('✨ June bee v293 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''

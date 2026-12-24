@@ -1458,6 +1458,8 @@
       var inp = $('ch3Input');
       if (inp && state.focusInput) { try { inp.focus(); } catch (e) {} state.focusInput = false; }
     }
+    /* v347: 자동 번역 토글·QR 개인 초대·밀기/당기기 친구 연결 확장 훅 (modules/v347-beechat.js) */
+    try { if (window.jb347Ch3 && typeof window.jb347Ch3.afterRender === 'function') window.jb347Ch3.afterRender(); } catch (e347) {}
   }
 
   function scrollRoomToBottom() {

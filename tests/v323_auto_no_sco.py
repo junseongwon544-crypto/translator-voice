@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v323 검사 — June bee v323 (1.0.146 / versionCode 346) 자동 모드 SCO 완전 차단 핫픽스
+"""v323 검사 — June bee v323 (1.0.147 / versionCode 347) 자동 모드 SCO 완전 차단 핫픽스
 
-  ① 버전 323 / 1.0.146 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 323 / 1.0.147 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — Native.setAutoStereoMode 래퍼 · dialogLabel 자동 모드 SCO 차단 호출 (btKeep(false) 보장)
   ③ MainActivity.kt — autoStereoNoSco 필드 · setAutoStereoMode @JavascriptInterface (즉시 정리 · 주머니 모드 유지)
      · canUseBluetoothMic()/acquireBluetoothMic()/beginListen(waitForBluetoothCommLink 스킵) 가드 · getAudioDiag().noSco
@@ -85,22 +85,22 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 323 / 1.0.146 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 323 / 1.0.147 · v323 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 346 · versionName "1.0.146"',
-      re.search(r'versionCode\s*=\s*346\b', GRADLE_TXT) is not None and 'versionName = "1.0.146"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.146 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 323 · 폴백 1.0.146 · 1.0.122 잔존 0',
-      html.count('June bee Version 1.0.146') == 2
-      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
-      and "ver = '1.0.' + '146'" in html
+check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
+      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 323 · 폴백 1.0.147 · 1.0.122 잔존 0',
+      html.count('June bee Version 1.0.147') == 2
+      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
+      and "ver = '1.0.' + '147'" in html
       and '1.0.122' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.146 · 1.0.122 잔존 0',
-      V160.count('June bee Version 1.0.146') == 7 and '1.0.122' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.147 · 1.0.122 잔존 0',
+      V160.count('June bee Version 1.0.147') == 7 and '1.0.122' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 323',
-      'version: 346,' in V318 and 'version: 322,' not in V318 and 'version: 321,' not in V318)
+      'version: 347,' in V318 and 'version: 322,' not in V318 and 'version: 321,' not in V318)
 check('v323 공지 카드 7개 국어 noticeBody 맨 위 · v322 아래',
       NOTICES.count('✨ June bee v323 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v323 업데이트') < NOTICES.find('✨ June bee v322 업데이트'))
 cards = re.findall(r'✨ June bee v323 업데이트</b><span class=\"ntx\">([^<]*)</span>', NOTICES)
 check('v323 공지 — 7개 카드 추출 · 비한국어 6개 국어 한글 0건', len(cards) == 7
@@ -233,7 +233,7 @@ TICK = js_fun(V318, 'tick')
 check('tick — paintDiag(); 뒤에 syncAutoStereo(s); · paintButtons(s); paintDiag(); 순서 유지',
       'if(!__hid338){ paintButtons(s); paintDiag(); }\n      syncAutoStereo(s);' in TICK and 'queryRoute();' in TICK)
 DBT = js_fun(V318, 'diagBuildText')
-check('diagBuildText — v325 prefix + em/bm/noSco 표시 (em0 bm0 noSco1)', "'v346 route=' + route" in DBT
+check('diagBuildText — v325 prefix + em/bm/noSco 표시 (em0 bm0 noSco1)', "'v347 route=' + route" in DBT
       and "+ ' em' + em + ' bm' + bm + ' noSco' + (noSco ? 1 : 0)" in DBT and "' noSco' + (noSco ? 1 : 0)" in DBT)
 check('diagBuildText — noSco 는 Native noSco 우선 · 없으면 화면 상태(dialogOn && earbudConnected) 폴백',
       'var noSco = (nd.noSco != null) ? !!nd.noSco : !!(st().dialogOn && earbudConnected());' in DBT)
@@ -379,7 +379,7 @@ check('quickjs: 자동 모드 유지 tick 반복 → setAutoStereoMode 중복 �
 check('quickjs: 자동 모드 종료 → setAutoStereoMode(false) · #v322Diag 숨김', r['off']['calls'] == [True, False] and r['off']['disp'] == 'none', str(r['off']))
 check('quickjs: 자동 모드 재진입 → setAutoStereoMode(true) 다시 1회', r['again'] == [True, False, True], str(r['again']))
 check('quickjs: 진단 칩 v325 문구 — route=A2DP a2dp1 sco0 w0 ble0 em1 bm1 noSco1 | commDev=-1 mode=0 scoOn0',
-      'v346 route=A2DP a2dp1 sco0 w0 ble0 em1 bm1 noSco1 | commDev=-1 mode=0 scoOn0' in r['on']['txt'], r['on']['txt'][:140])
+      'v347 route=A2DP a2dp1 sco0 w0 ble0 em1 bm1 noSco1 | commDev=-1 mode=0 scoOn0' in r['on']['txt'], r['on']['txt'][:140])
 
 # --- 2) Native noSco=false → noSco0 / 옛 APK(필드 없음) → JS lastAutoStereo 폴백 ---
 d0 = dict(DIAG_323); d0['noSco'] = False
@@ -393,7 +393,7 @@ r2 = json.loads(ctx2.eval("""(() => {
   var t1 = document.getElementById('v322Diag').textContent;
   return JSON.stringify({ t0: t0, t1: t1 });
 })()"""))
-check('quickjs: Native noSco=false → noSco0 표시', 'v346 route=A2DP a2dp1 sco0 w0 ble0 em1 bm1 noSco0 | ' in r2['t0'], r2['t0'][:140])
+check('quickjs: Native noSco=false → noSco0 표시', 'v347 route=A2DP a2dp1 sco0 w0 ble0 em1 bm1 noSco0 | ' in r2['t0'], r2['t0'][:140])
 check('quickjs: 옛 APK(noSco 필드 없음) → JS lastAutoStereo 폴백으로 noSco1 · commDev=7 mode=3 scoOn1 그대로 표시',
       'em- bm- noSco1 | commDev=7 mode=3 scoOn1' in r2['t1'], r2['t1'][:160])
 
@@ -407,7 +407,7 @@ r3 = json.loads(ctx3.eval("""(() => {
   return JSON.stringify({ calls: calls, txt: txt });
 })()"""))
 check('quickjs: 이어폰 미연결 자동 모드 → setAutoStereoMode 미호출 · 칩 noSco0',
-      r3['calls'] == [] and 'v346 route=SPEAKER a2dp0 sco0 w0 ble0 em1 bm1 noSco0 | ' in r3['txt'], str(r3['calls']) + ' ' + r3['txt'][:120])
+      r3['calls'] == [] and 'v347 route=SPEAKER a2dp0 sco0 w0 ble0 em1 bm1 noSco0 | ' in r3['txt'], str(r3['calls']) + ' ' + r3['txt'][:120])
 
 # --- 4) 이어폰 연결(유선/WIRED) 자동 모드 → setAutoStereoMode(true) ---
 ctx4 = make_ctx("{route:'WIRED',a2dp:false,wired:true,ble:false,sco:false,bt:true}", None)

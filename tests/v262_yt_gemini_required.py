@@ -137,20 +137,20 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 346', vc is not None and int(vc.group(1)) == 346, vc.group(1) if vc else '')
-check('gradle versionName 1.0.146', vn is not None and vn.group(1) == '1.0.146', vn.group(1) if vn else '')
-check('푸터 1.0.146', '<div class="footver">June bee Version 1.0.146</div>' in html)
-check('여행비서 버전 표기 1.0.146', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.146<', html) is not None)
-check('appVersion 7개 국어 = 1.0.146 · 1.0.146 정확히 9군데',
+check('gradle versionCode 347', vc is not None and int(vc.group(1)) == 347, vc.group(1) if vc else '')
+check('gradle versionName 1.0.147', vn is not None and vn.group(1) == '1.0.147', vn.group(1) if vn else '')
+check('푸터 1.0.147', '<div class="footver">June bee Version 1.0.147</div>' in html)
+check('여행비서 버전 표기 1.0.147', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.146<', html) is not None)
+check('appVersion 7개 국어 = 1.0.147 · 1.0.147 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.146'[^}]*es:'June bee Version 1\.0\.146'\}", html) is not None
-      and html.count('1.0.146') == 9, str(html.count('1.0.146')))
-check('1.0.58 잔존 0 · 버전 폴백 1.0.146', html.count('1.0.58') == 0 and "ver = '1.0.' + '146'" in html)
+      and html.count('1.0.147') == 9, str(html.count('1.0.147')))
+check('1.0.58 잔존 0 · 버전 폴백 1.0.147', html.count('1.0.58') == 0 and "ver = '1.0.' + '147'" in html)
 cards = re.findall(r'✨ June bee v262 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v262 공지 카드 7개 국어 · 비한국어 6장 한글 0건', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v264 공지가 맨 위 · v263 → v262(유튜브 Gemini 키) → v261(책자 대개편) → v260(헤더 정리) → v259(AI 고품질 번역) → v258 카드 순서 · 7개 국어 모두',
       html.count('✨ June bee v264 ') == 7 and html.count('✨ June bee v263 ') == 7 and html.count('✨ June bee v262 ') == 7 and html.count('✨ June bee v261 ') == 7 and html.count('✨ June bee v260 ') == 7 and html.count('✨ June bee v259 ') == 7
       and html.find('✨ June bee v264 ') < html.find('✨ June bee v263 ') < html.find('✨ June bee v262 ') < html.find('✨ June bee v261 ') < html.find('✨ June bee v260 ') < html.find('✨ June bee v259 ') < html.find('✨ June bee v258 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 " % lg) in html for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v263 " in html) for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v262 " in html) for lg in LANGS)
       and all(("</span></div><div class=\"ncard\"><b class=\"nttl\">✨ June bee v261 " in html) for lg in LANGS)

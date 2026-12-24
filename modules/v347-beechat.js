@@ -1,0 +1,610 @@
+/* =====================================================================
+   v347 ⑭⑮⑯ BeeChat 확장 — 자동 번역 · 헤더 QR 개인 초대 · 밀기(↑)/당기기(↓) 친구 연결
+     ⑭ 메시지 자동 번역 (설계 §14)
+        · 서버에는 발신자가 쓴 원문 그대로 저장한다 (이 모듈은 표시만 바꾼다)
+        · 수신자 폰의 앱 언어 기준(1:1·단체방 공통) — 번역본 크게 + 원문 작게
+        · 방 상단 [자동번역 ON/OFF] 토글 (localStorage jb347_auto_tr · 기본 ON)
+        · 번역 우선순위: 내장 문장표 → window.__jb347Translator(테스트/외부 훅)
+          → AndroidNative.mlTranslate(온디바이스 ML Kit 예정) → 없으면 원문 유지
+     ⑮ 헤더 QR 개인 초대 (설계 §15)
+        · https://june-bee.pages.dev/r/<내코드> QR 생성 (v341 QR 생성기 재사용)
+        · ?invite=코드 · #invite=코드 · /r/<코드> 파싱 → 초대 안내 배너 + 친구 연결
+     ⑯ 비동시 밀기(↑)/당기기(↓) 친구 연결 (설계 §16)
+        · 보내는 사람: 위로 밀어 60초 서버 대기 / 받는 사람: 아래로 당겨 받기
+        · POST /ch3/airdrop/push · /ch3/airdrop/pull (미배포 시 60초 대기 안내로 폴백)
+   ch3-messenger.js render() 끝에서 window.jb347Ch3.afterRender() 를 호출한다.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var LANGS = ['ko','en','ja','zh','th','vi','es'];
+  function normLang(v){
+    var l = String(v || '').toLowerCase().split(/[-_]/)[0];
+    if(l === 'kr') l = 'ko';
+    if(l === 'zh') return 'zh';
+    if(LANGS.indexOf(l) < 0) return 'ko';
+    return l;
+  }
+  function lang(){
+    try{ if(window.JB_LANG) return normLang(window.JB_LANG); }catch(e0){}
+    try{ if(document && document.documentElement && document.documentElement.lang) return normLang(document.documentElement.lang); }catch(e1){}
+    try{ var s = localStorage.getItem('ui_lang_v1') || localStorage.getItem('jb_lang'); if(s) return normLang(s); }catch(e2){}
+    try{ var st = window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState ? window.JB_CH3_MESSENGER.getState() : null; if(st && st.lang) return normLang(st.lang); }catch(e3){}
+    return 'ko';
+  }
+  function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
+  var T = {
+    qrAria:{ko:'QR 개인 초대', en:'QR personal invite', ja:'QR 個人招待', zh:'QR 个人邀请', th:'QR เชิญส่วนตัว', vi:'QR mời cá nhân', es:'QR de invitación personal'},
+    qrTitle:{ko:'▦ QR 개인 초대', en:'▦ QR personal invite', ja:'▦ QR 個人招待', zh:'▦ QR 个人邀请', th:'▦ QR เชิญส่วนตัว', vi:'▦ QR mời cá nhân', es:'▦ QR de invitación personal'},
+    qrGuide:{ko:'친구가 이 QR을 찍으면 내 초대 링크가 열려요 · 설치·가입하면 BeeChat 친구 요청이 자동으로 연결돼요', en:'When a friend scans this QR, your invite link opens · after installing/signing up, the BeeChat friend request connects automatically', ja:'友だちがこのQRを読み取ると招待リンクが開きます · インストール・登録するとBeeChatの友だち申請が自動でつながります', zh:'朋友扫描此二维码即可打开我的邀请链接 · 安装并注册后，BeeChat 好友申请会自动连接', th:'เมื่อเพื่อนสแกน QR นี้ ลิงก์เชิญจะเปิดขึ้น · หลังติดตั้ง/สมัคร BeeChat คำขอเพื่อนจะเชื่อมต่ออัตโนมัติ', vi:'Khi bạn bè quét QR này, liên kết mời của bạn sẽ mở · sau khi cài đặt/đăng ký, lời mời kết bạn BeeChat tự động kết nối', es:'Cuando un amigo escanee este QR se abre tu enlace de invitación · tras instalar/registrarse, la solicitud de amistad de BeeChat se conecta automáticamente'},
+    qrMyLink:{ko:'내 초대 링크', en:'My invite link', ja:'招待リンク', zh:'我的邀请链接', th:'ลิงก์เชิญของฉัน', vi:'Liên kết mời của tôi', es:'Mi enlace de invitación'},
+    copy:{ko:'📋 링크 복사', en:'📋 Copy link', ja:'📋 リンクをコピー', zh:'📋 复制链接', th:'📋 คัดลอกลิงก์', vi:'📋 Sao chép liên kết', es:'📋 Copiar enlace'},
+    copied:{ko:'초대 링크를 복사했어요', en:'Invite link copied', ja:'招待リンクをコピーしました', zh:'已复制邀请链接', th:'คัดลอกลิงก์เชิญแล้ว', vi:'Đã sao chép liên kết mời', es:'Enlace de invitación copiado'},
+    share:{ko:'📤 공유하기', en:'📤 Share', ja:'📤 共有', zh:'📤 分享', th:'📤 แชร์', vi:'📤 Chia sẻ', es:'📤 Compartir'},
+    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    inviteGot:{ko:'🎉 초대장을 받았어요 — 코드 {c}', en:'🎉 Invite received — code {c}', ja:'🎉 招待状が届きました — コード {c}', zh:'🎉 收到邀请 — 代码 {c}', th:'🎉 ได้รับคำเชิญ — รหัส {c}', vi:'🎉 Đã nhận lời mời — mã {c}', es:'🎉 Invitación recibida — código {c}'},
+    inviteJoin:{ko:'친구 연결하기', en:'Connect friend', ja:'友だちとつながる', zh:'连接好友', th:'เชื่อมต่อเพื่อน', vi:'Kết nối bạn bè', es:'Conectar amigo'},
+    inviteDone:{ko:'친구 연결을 보냈어요', en:'Friend connection sent', ja:'友だち申請を送りました', zh:'已发送好友连接', th:'ส่งคำขอเชื่อมต่อเพื่อนแล้ว', vi:'Đã gửi lời kết nối bạn bè', es:'Conexión de amistad enviada'},
+    autoTr:{ko:'자동번역', en:'Auto-translate', ja:'自動翻訳', zh:'自动翻译', th:'แปลอัตโนมัติ', vi:'Tự động dịch', es:'Traducción auto'},
+    trTag:{ko:'🌐 자동번역', en:'🌐 Auto-translated', ja:'🌐 自動翻訳', zh:'🌐 自动翻译', th:'🌐 แปลอัตโนมัติ', vi:'🌐 Tự động dịch', es:'🌐 Traducido automáticamente'},
+    airTitle:{ko:'💨 밀기(↑)·당기기(↓) 명함 건네기', en:'💨 Push(↑) · Pull(↓) contact cards', ja:'💨 押し上げ(↑)・引き下げ(↓) 名刺渡し', zh:'💨 上推(↑)·下拉(↓) 交换名片', th:'💨 ดันขึ้น(↑)·ดึงลง(↓) ส่งนามบัตร', vi:'💨 Đẩy lên(↑)·Kéo xuống(↓) trao danh thiếp', es:'💨 Empujar(↑)·Tirar(↓) tarjetas de contacto'},
+    airSub:{ko:'동시에 안 해도 돼요 · 보내는 사람이 위로 밀어 60초 대기, 받는 사람이 아래로 당기면 같은 동네에서 연결돼요 (블루투스 OFF 가능)', en:'No need to do it at the same time · sender pushes up and waits 60s, receiver pulls down to connect nearby (Bluetooth can be off)', ja:'同時でなくてOK · 送る人が上に押して60秒待ち、受け取る人が下に引くと近くでつながります（Bluetooth OFF可）', zh:'不用同时操作 · 发送者上推并等待60秒，接收者下拉即可在同一地区连接（蓝牙可关闭）', th:'ไม่ต้องทำพร้อมกัน · คนส่งดันขึ้นแล้วรอ 60 วินาที คนรับดึงลงเพื่อเชื่อมต่อในพื้นที่เดียวกัน (ปิดบลูทูธได้)', vi:'Không cần làm cùng lúc · người gửi đẩy lên chờ 60 giây, người nhận kéo xuống để kết nối gần đó (tắt Bluetooth được)', es:'No hace falta a la vez · quien envía empuja y espera 60 s, quien recibe tira para conectar cerca (Bluetooth puede estar apagado)'},
+    airPush:{ko:'↑ 위로 밀어 보내기', en:'↑ Push to send', ja:'↑ 上に押して送る', zh:'↑ 上推发送', th:'↑ ดันขึ้นเพื่อส่ง', vi:'↑ Đẩy lên để gửi', es:'↑ Empujar para enviar'},
+    airPull:{ko:'↓ 아래로 당겨 받기', en:'↓ Pull to receive', ja:'↓ 下に引いて受け取る', zh:'↓ 下拉接收', th:'↓ ดึงลงเพื่อรับ', vi:'↓ Kéo xuống để nhận', es:'↓ Tirar para recibir'},
+    waiting:{ko:'📡 60초 동안 기다리는 중…', en:'📡 Waiting for 60 seconds…', ja:'📡 60秒間待機中…', zh:'📡 正在等待60秒…', th:'📡 กำลังรอ 60 วินาที…', vi:'📡 Đang chờ 60 giây…', es:'📡 Esperando 60 segundos…'},
+    waitDesc:{ko:'상대가 ↓ 당기면 내 명함 카드가 연결돼요 · 남은 시간 {s}초', en:'When they pull ↓ your contact card connects · {s}s left', ja:'相手が↓引くと名刺カードがつながります · 残り {s}秒', zh:'对方下拉 ↓ 后我的名片就会连接 · 剩余 {s} 秒', th:'เมื่ออีกฝ่ายดึง ↓ นามบัตรของคุณจะเชื่อมต่อ · เหลือ {s} วินาที', vi:'Khi họ kéo ↓ danh thiếp của bạn sẽ kết nối · còn {s} giây', es:'Cuando la otra persona tire ↓ tu tarjeta se conecta · quedan {s} s'},
+    waitDone:{ko:'대기 시간이 끝났어요 · 다시 위로 밀어 주세요', en:'Waiting time is over · push up again', ja:'待機時間が終わりました · もう一度上に押してください', zh:'等待时间已结束 · 请再次上推', th:'หมดเวลารอแล้ว · โปรดดันขึ้นอีกครั้ง', vi:'Hết thời gian chờ · hãy đẩy lên lần nữa', es:'Se acabó la espera · empuja de nuevo'},
+    cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'},
+    pulling:{ko:'↓ 당기는 중…', en:'↓ Pulling…', ja:'↓ 引き寄せ中…', zh:'↓ 下拉中…', th:'↓ กำลังดึง…', vi:'↓ Đang kéo…', es:'↓ Tirando…'},
+    pullNone:{ko:'근처에 대기 중인 카드가 없어요 · 상대가 ↑ 밀어 둔 60초 안에 ↓ 당기면 받을 수 있어요', en:'No waiting card nearby · pull ↓ within the 60 seconds after they push ↑', ja:'近くに待機中のカードがありません · 相手が↑押して待っている60秒以内に↓引くと受け取れます', zh:'附近没有等待中的卡片 · 对方上推 ↑ 后 60 秒内下拉 ↓ 即可领取', th:'ไม่มีบัตรที่รออยู่ใกล้ๆ · ดึง ↓ ภายใน 60 วินาทีหลังอีกฝ่ายดัน ↑', vi:'Không có thẻ nào đang chờ gần đây · kéo ↓ trong 60 giây sau khi họ đẩy ↑', es:'No hay tarjeta esperando cerca · tira ↓ dentro de los 60 s tras su empuje ↑'},
+    pullGot:{ko:'🎉 연결됐어요 — {n}님의 명함 카드', en:'🎉 Connected — contact card from {n}', ja:'🎉 つながりました — {n}さんの名刺カード', zh:'🎉 已连接 — {n} 的名片', th:'🎉 เชื่อมต่อแล้ว — นามบัตรของ {n}', vi:'🎉 Đã kết nối — danh thiếp của {n}', es:'🎉 Conectado — tarjeta de {n}'},
+    sendReq:{ko:'친구 요청 보내기', en:'Send friend request', ja:'友だち申請を送る', zh:'发送好友申请', th:'ส่งคำขอเป็นเพื่อน', vi:'Gửi lời mời kết bạn', es:'Enviar solicitud de amistad'},
+    reqSent:{ko:'친구 요청을 보냈어요', en:'Friend request sent', ja:'友だち申請を送りました', zh:'已发送好友申请', th:'ส่งคำขอเป็นเพื่อนแล้ว', vi:'Đã gửi lời mời kết bạn', es:'Solicitud de amistad enviada'},
+    airDemo:{ko:'🧪 서버 준비 중 — 이 기기에서 시연으로 보여 줘요', en:'🧪 Server not live yet — showing a local demo', ja:'🧪 サーバー準備中 — この端末でデモ表示しています', zh:'🧪 服务器准备中 — 正在本机演示', th:'🧪 เซิร์ฟเวอร์ยังไม่พร้อม — แสดงเดโมในเครื่อง', vi:'🧪 Máy chủ chưa sẵn sàng — đang hiển thị bản demo trên máy', es:'🧪 Servidor aún no activo — mostrando una demo local'}
+  };
+  function t(k, vars){
+    var s = L(T[k] || {}) || k;
+    if(vars){ for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); } }
+    return s;
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function byId(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function closest(n, sel){ try{ return n && n.closest ? n.closest(sel) : null; }catch(e){ return null; } }
+  function toast(msg){
+    try{ var te = byId('ch3Toast'); if(te){ te.textContent = msg; te.classList.add('show'); try{ clearTimeout(window.__v347ToastT); }catch(e0){} window.__v347ToastT = setTimeout(function(){ try{ te.classList.remove('show'); }catch(e1){} }, 2400); return; } }catch(e2){}
+    try{ if(window.v234Toast) window.v234Toast(msg); }catch(e3){}
+  }
+  function ch3state(){ try{ return (window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState) ? window.JB_CH3_MESSENGER.getState() : null; }catch(e){ return null; } }
+  function apiBase(){
+    try{ return String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); }catch(e){ return ''; }
+  }
+  function apiToken(){ try{ return String(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session_v1') || ''); }catch(e){ return ''; } }
+
+  /* ===================== CSS ===================== */
+  function injectCss(){
+    try{
+      if(byId('v347Ch3Css')) return;
+      var st = document.createElement('style'); st.id = 'v347Ch3Css';
+      st.textContent =
+        '#v347AutoTrToggle{font-size:10.5px;padding:0 8px;height:28px;border-radius:999px;white-space:nowrap;flex:0 0 auto}' +
+        '#v347AutoTrToggle.off{background:var(--v-chip,#ECEFF3);color:var(--v-mute,#6E7686);border-color:var(--v-line,#E1E4EA)}' +
+        '#v347QrInviteBtn{font-size:16px;font-weight:900;line-height:1}' +
+        '.ch3-bubble.v347translated{display:flex;flex-direction:column;gap:3px}' +
+        '.v347tr-main{font-weight:600;line-height:1.38}' +
+        '.v347tr-orig{font-size:10.5px;font-weight:600;color:var(--v-mute,#6E7686);line-height:1.3;opacity:.85}' +
+        '.v347tr-tag{font-size:9.5px;font-weight:800;color:var(--v-sub,#474E5C);letter-spacing:-.1px}' +
+        '.v347invbanner{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:11px 12px;border-radius:15px;border:1.5px solid #D97706;background:#FFF7E0;color:#7C2D12;font-size:12px;font-weight:800;line-height:1.4}' +
+        'html[data-theme="dark"] .v347invbanner{background:#3A2A12;color:#FDE68A;border-color:#92610C}' +
+        '.v347invbanner button{align-self:flex-start;padding:7px 12px;border-radius:11px;border:0;background:#D97706;color:#fff;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
+        '.v347air{margin:2px 0 10px;padding:11px 12px;border-radius:16px;border:1.5px solid var(--v-line2,#CFD3DB);background:var(--v-surface,#fff);color:var(--v-text,#111318);touch-action:pan-x;user-select:none;-webkit-user-select:none}' +
+        '.v347air b{display:block;font-size:12.5px;font-weight:900;margin:0 0 3px}' +
+        '.v347air p{margin:0 0 8px;font-size:10.5px;font-weight:600;line-height:1.4;color:var(--v-sub,#474E5C);word-break:keep-all}' +
+        '.v347airBtns{display:flex;gap:6px}' +
+        '.v347airBtns button{flex:1 1 0;min-width:0;min-height:38px;padding:7px 6px;border-radius:11px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface2,#F6F7F9);color:var(--v-text,#111318);font-family:inherit;font-size:11px;font-weight:900;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '.v347airHint{margin:6px 0 0;font-size:10px;font-weight:700;color:var(--v-mute,#6E7686);text-align:center;min-height:13px}' +
+        '.v347air.dragup{box-shadow:0 -4px 0 -1px #FFD43B inset}' +
+        '.v347air.dragdown{box-shadow:0 4px 0 -1px #FFD43B inset}' +
+        '#v347Modal{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(10,12,16,.55)}' +
+        '#v347Modal[hidden]{display:none !important}' +
+        '#v347ModalCard{width:100%;max-width:420px;max-height:88dvh;overflow-y:auto;background:var(--v-sheet,#fff);color:var(--v-text,#111318);border-radius:20px;padding:16px 15px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.35);font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif}' +
+        '#v347ModalTitle{margin:0 0 6px;font-size:16px;font-weight:900;line-height:1.25}' +
+        '#v347ModalSub{margin:0 0 10px;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--v-sub,#474E5C);word-break:keep-all}' +
+        '#v347QrCv{display:block;margin:4px auto 10px;width:min(260px,72vw);height:auto;background:#FFF9E8;border-radius:14px}' +
+        '#v347QrLink{display:block;margin:0 0 10px;padding:9px 10px;border-radius:11px;border:1px solid var(--v-line,#E1E4EA);background:var(--v-surface2,#F6F7F9);font-size:11.5px;font-weight:800;word-break:break-all;text-align:center;color:var(--v-text,#111318)}' +
+        '.v347mbtns{display:flex;gap:6px;flex-wrap:wrap}' +
+        '.v347mbtn{flex:1 1 0;min-width:96px;min-height:40px;padding:8px 10px;border-radius:12px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface,#fff);color:var(--v-text,#111318);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}' +
+        '.v347mbtn.pri{background:#FFD43B;border-color:#171200;color:#171200}' +
+        '#v347AirTxt{margin:8px 0 12px;padding:12px;border-radius:14px;border:1.5px dashed var(--v-line2,#CFD3DB);background:var(--v-surface2,#F6F7F9);font-size:12.5px;font-weight:800;line-height:1.5;text-align:center;word-break:keep-all}' +
+        '.v347bigicon{display:block;text-align:center;font-size:38px;line-height:1;margin:2px 0 6px}' +
+        'html[data-theme="dark"] #v347ModalCard{--v-sheet:#16191F;--v-text:#F2F4F8;--v-sub:#BAC2CF;--v-line:#292E39;--v-line2:#3B4354;--v-surface:#16191F;--v-surface2:#1C2028}';
+      (document.head || document.documentElement).appendChild(st);
+    }catch(e){}
+  }
+
+  /* ===================== ⑭ 자동 번역 ===================== */
+  var LS_AUTO = 'jb347_auto_tr';
+  var LS_TRCACHE = 'jb347_tr_cache_v1';
+  var trCache = null;
+  function autoTrOn(){ try{ return localStorage.getItem(LS_AUTO) !== '0'; }catch(e){ return true; } }
+  function setAutoTr(on){ try{ localStorage.setItem(LS_AUTO, on ? '1' : '0'); }catch(e){} }
+  function cacheLoad(){
+    if(trCache) return trCache;
+    trCache = {};
+    try{ var raw = localStorage.getItem(LS_TRCACHE); if(raw){ var o = JSON.parse(raw); if(o && typeof o === 'object') trCache = o; } }catch(e){ trCache = {}; }
+    return trCache;
+  }
+  function cacheSave(){
+    try{
+      var c = cacheLoad(); var keys = Object.keys(c);
+      if(keys.length > 250){ for(var i = 0; i < keys.length - 250; i++) delete c[keys[i]]; }
+      localStorage.setItem(LS_TRCACHE, JSON.stringify(c));
+    }catch(e){}
+  }
+  function detectLangOf(text){
+    var s = String(text || '');
+    if(!s) return '';
+    if(/[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/.test(s)) return 'ko';
+    if(/[\u3040-\u30FF]/.test(s)) return 'ja';
+    if(/[\u4E00-\u9FFF]/.test(s)) return 'zh';
+    if(/[\u0E00-\u0E7F]/.test(s)) return 'th';
+    if(/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(s)) return 'vi';
+    if(/[A-Za-z]/.test(s)) return 'en';
+    return '';
+  }
+  /* 내장 문장표 — 자주 쓰는 여행 인사·일정 문장 (ko → 6개 국어 / en → ko) */
+  var TR_DICT = {
+    '안녕하세요! 번역기 앱에서 보고 왔어요 👋': { en:'Hello! I found you through the translator app 👋', ja:'こんにちは！翻訳アプリで見ました 👋', zh:'你好！我在翻译应用里看到你了 👋', th:'สวัสดี! เห็นคุณจากแอปแปลภาษา 👋', vi:'Xin chào! Tôi thấy bạn qua ứng dụng dịch 👋', es:'¡Hola! Te vi en la app de traducción 👋' },
+    '안녕하세요! 3월에 파타야 가요?': { en:'Hello! Are you going to Pattaya in March?', ja:'こんにちは！3月にパタヤへ行きますか？', zh:'你好！三月份去芭提雅吗？', th:'สวัสดี! มีนาคมจะไปพัทยาไหม?', vi:'Xin chào! Tháng 3 bạn đi Pattaya à?', es:'¡Hola! ¿Vas a Pattaya en marzo?' },
+    '파타야 추천 숙소 알려줄 수 있어요?': { en:'Could you recommend a place to stay in Pattaya?', ja:'パタヤのおすすめの宿を教えてもらえますか？', zh:'能推荐一下芭提雅的住宿吗？', th:'ช่วยแนะนำที่พักในพัทยาได้ไหม?', vi:'Bạn có thể gợi ý chỗ ở ở Pattaya không?', es:'¿Puedes recomendar alojamiento en Pattaya?' },
+    '맑아요 ☀️ 지금 18도!': { en:'It’s clear ☀️ 18°C right now!', ja:'晴れています ☀️ 今18度！', zh:'晴朗 ☀️ 现在18度！', th:'แดดใส ☀️ ตอนนี้ 18 องศา!', vi:'Trời quang ☀️ Giờ 18 độ!', es:'Despejado ☀️ ¡Ahora 18 grados!' },
+    '좋아요! 왓아룬 야경 꼭 가요': { en:'Sounds good! We must see Wat Arun at night', ja:'いいですね！ワット・アルンの夜景は絶対に行きます', zh:'好呀！一定要去看郑王庙夜景', th:'ดีเลย! ต้องไปดูวิวกลางคืนวัดอรุณ', vi:'Hay quá! Nhất định phải đi ngắm Wat Arun ban đêm', es:'¡Genial! Tenemos que ver Wat Arun de noche' },
+    '차이나타운 맛집도 추천할게요': { en:'I’ll also recommend good places in Chinatown', ja:'チャイナタウンのおいしいお店も紹介しますね', zh:'我也会推荐唐人街的美食', th:'จะแนะนำร้านอร่อยในไชน่าทาวน์ด้วย', vi:'Tôi sẽ giới thiệu cả quán ngon ở Phố Tàu', es:'También te recomendaré buenos sitios en Chinatown' },
+    '내일 수상시장 8시 어때요?': { en:'How about the floating market at 8 tomorrow?', ja:'明日の水上マーケット、8時はいかが？', zh:'明天水上市场8点怎么样？', th:'พรุ่งนี้ตลาดน้ำ 8 โมงเป็นยังไง?', vi:'Mai chợ nổi 8 giờ được không?', es:'¿Qué tal el mercado flotante mañana a las 8?' },
+    'Hi Yuki! 오사카 날씨 어때?': { en:'Hi Yuki! How’s the weather in Osaka?', ja:'Hi Yuki! 大阪の天気はどう？', zh:'Hi Yuki! 大阪天气怎么样？', th:'Hi Yuki! อากาศโอซาก้าเป็นยังไง?', vi:'Hi Yuki! Thời tiết Osaka thế nào?', es:'¡Hola Yuki! ¿Qué tiempo hace en Osaka?' },
+    '좋다~ 저녁에 같이 통역 통화 해요': { en:'Nice~ Let’s do an interpreter call together this evening', ja:'いいね〜夜に一緒に通訳通話しよう', zh:'不错～晚上一起打通译电话吧', th:'ดีจัง~ เย็นนี้มาโทรแปลด้วยกัน', vi:'Hay đấy~ Tối nay gọi phiên dịch cùng nhau nhé', es:'Qué bien~ Llamemos con intérprete esta noche' },
+    '수상시장은 아침이 좋대요': { en:'They say the floating market is best in the morning', ja:'水上マーケットは朝がいいそうです', zh:'听说水上市场早上最好', th:'เขาว่าตลาดน้ำตอนเช้าดีที่สุด', vi:'Nghe nói chợ nổi đẹp nhất buổi sáng', es:'Dicen que el mercado flotante es mejor por la mañana' },
+    '방콕 여행 일정 공유해요!': { en:'Sharing the Bangkok trip plan!', ja:'バンコク旅行の予定を共有します！', zh:'分享曼谷旅行行程！', th:'มาแชร์แผนเที่ยวกรุงเทพฯ กัน!', vi:'Cùng chia sẻ lịch trình du lịch Bangkok nhé!', es:'¡Comparto el plan de viaje a Bangkok!' },
+    '그 식당 웨이팅 있대요!': { en:'They say that restaurant has a wait!', ja:'あのお店は待ち時間があるそうです！', zh:'听说那家餐厅要排队！', th:'เขาว่าร้านนั้นมีคิวยาว!', vi:'Nghe nói quán đó phải xếp hàng!', es:'¡Dicen que ese restaurante tiene cola!' },
+    '동성로 떡볶이집 강추': { en:'Highly recommend the tteokbokki place in Dongseong-ro', ja:'東城路のトッポッキ屋さんが超おすすめ', zh:'强烈推荐东城路的炒年糕店', th:'แนะนำร้านต๊อกบกกีที่ดงซองโน่', vi:'Rất nên thử quán tteokbokki ở Dongseong-ro', es:'Muy recomendada la tteokbokki de Dongseong-ro' },
+    '저도 가보고 싶어요': { en:'I want to go too', ja:'私も行ってみたいです', zh:'我也想去看看', th:'ฉันก็อยากไปเหมือนกัน', vi:'Tôi cũng muốn đi thử', es:'Yo también quiero ir' },
+    '토요일 7시 어때요?': { en:'How about Saturday at 7?', ja:'土曜日の7時はいかが？', zh:'周六7点怎么样？', th:'เสาร์นี้ 7 โมงเป็นยังไง?', vi:'Thứ Bảy 7 giờ được không?', es:'¿Qué tal el sábado a las 7?' },
+    '예약은 제가 할게요': { en:'I’ll make the reservation', ja:'予約は私がします', zh:'我来预订', th:'เดี๋ยวฉันจองให้', vi:'Để tôi đặt chỗ', es:'Yo hago la reserva' },
+    '대구 맛집 공유해요': { en:'Sharing great places to eat in Daegu', ja:'大邱のグルメを共有します', zh:'分享大邱美食', th:'มาแชร์ร้านอร่อยในแทกู', vi:'Chia sẻ quán ngon ở Daegu', es:'Comparto sitios ricos en Daegu' },
+    '주말에 가요!': { en:'I’m going this weekend!', ja:'週末に行きます！', zh:'周末去！', th:'ไปเสาร์อาทิตย์นี้!', vi:'Cuối tuần này đi nhé!', es:'¡Voy este fin de semana!' }
+  };
+  function trLookup(text, to){
+    var row = TR_DICT[text];
+    if(row && row[to]) return row[to];
+    return '';
+  }
+  function translate(text, to, cb){
+    var src = String(text || '');
+    var from = detectLangOf(src);
+    if(!src || !from || from === to){ try{ cb(''); }catch(e0){} return; }
+    var key = to + '|' + src;
+    var c = cacheLoad();
+    if(c[key]){ try{ cb(String(c[key])); }catch(e1){} return; }
+    var done = function(val){
+      var v = String(val || '').trim();
+      if(v && v !== src){ c[key] = v; cacheSave(); }
+      try{ cb(v); }catch(e2){}
+    };
+    var dict = trLookup(src, to);
+    if(dict){ done(dict); return; }
+    if(typeof window.__jb347Translator === 'function'){
+      try{
+        var r = window.__jb347Translator(src, from, to);
+        if(r && typeof r.then === 'function'){ r.then(function(v){ done(v); }, function(){ done(''); }); return; }
+        done(r); return;
+      }catch(e3){}
+    }
+    try{
+      var N = window.AndroidNative;
+      if(N && typeof N.mlTranslate === 'function'){
+        var r2 = N.mlTranslate(src, from, to);
+        if(r2 && typeof r2.then === 'function'){ r2.then(function(v){ done(v); }, function(){ done(''); }); return; }
+        if(r2) { done(r2); return; }
+      }
+    }catch(e4){}
+    done('');
+  }
+  function directBubble(msgEl){
+    try{
+      var kids = msgEl.children || [];
+      for(var i = 0; i < kids.length; i++){ if(kids[i].className && String(kids[i].className).split(/\s+/).indexOf('ch3-bubble') >= 0) return kids[i]; }
+    }catch(e){}
+    return null;
+  }
+  function paintRoomTranslations(){
+    try{
+      var msgs = byId('ch3Msgs'); if(!msgs) return;
+      var on = autoTrOn();
+      var to = lang();
+      var nodes = msgs.querySelectorAll('.ch3-msg');
+      for(var i = 0; i < nodes.length; i++){
+        (function(node){
+          if(node.className && String(node.className).indexOf('mine') >= 0) return;
+          var bubble = directBubble(node);
+          if(!bubble) return;
+          var orig = bubble.getAttribute('data-v347-orig');
+          if(orig == null){ orig = String(bubble.textContent || ''); /* 원문 보관 — 서버에는 원문 그대로 저장됨 */
+            bubble.setAttribute('data-v347-orig', orig);
+          }
+          if(!on){
+            if(bubble.getAttribute('data-v347-tr') === '1'){ bubble.textContent = orig; bubble.removeAttribute('data-v347-tr'); bubble.removeAttribute('data-v347-sig'); bubble.classList.remove('v347translated'); }
+            return;
+          }
+          var from = detectLangOf(orig);
+          if(!from || from === to){
+            if(bubble.getAttribute('data-v347-tr') === '1'){ bubble.textContent = orig; bubble.removeAttribute('data-v347-tr'); bubble.removeAttribute('data-v347-sig'); bubble.classList.remove('v347translated'); }
+            return;
+          }
+          var key = to + '|' + orig;
+          var c = cacheLoad();
+          if(c[key]){
+            var tr = String(c[key]);
+            var sig = to + '|' + tr;
+            if(bubble.getAttribute('data-v347-sig') !== sig){
+              bubble.innerHTML = '<span class="v347tr-main">' + esc(tr) + '</span><span class="v347tr-orig">' + esc(orig) + '</span><span class="v347tr-tag">' + esc(t('trTag')) + '</span>';
+              bubble.setAttribute('data-v347-tr', '1'); bubble.setAttribute('data-v347-sig', sig);
+              bubble.classList.add('v347translated');
+            }
+            return;
+          }
+          var want = orig;
+          translate(orig, to, function(val){
+            if(!val) return;
+            try{
+              var cur = msgs.querySelector('.ch3-msg[data-mid="' + (node.getAttribute('data-mid') || '') + '"]') || node;
+              var b2 = directBubble(cur); if(!b2) return;
+              if(!autoTrOn()) return;
+              if(lang() !== to) return;
+              if(String(b2.getAttribute('data-v347-orig') || '') !== want) return;
+              b2.innerHTML = '<span class="v347tr-main">' + esc(val) + '</span><span class="v347tr-orig">' + esc(want) + '</span><span class="v347tr-tag">' + esc(t('trTag')) + '</span>';
+              b2.setAttribute('data-v347-tr', '1'); b2.setAttribute('data-v347-sig', to + '|' + val);
+              b2.classList.add('v347translated');
+            }catch(e5){}
+          });
+        })(nodes[i]);
+      }
+    }catch(e){}
+  }
+  function injectRoomToggle(){
+    try{
+      var head = document.querySelector('#ch3App .ch3-roomhead'); if(!head) return;
+      if(byId('v347AutoTrToggle')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'v347AutoTrToggle'; btn.className = 'ch3-rhbtn';
+      var on = autoTrOn();
+      btn.textContent = '🌐 ' + t('autoTr') + ' ' + (on ? 'ON' : 'OFF');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', t('autoTr') + ' ' + (on ? 'ON' : 'OFF'));
+      if(!on && btn.classList) btn.classList.add('off');
+      btn.addEventListener('click', function(ev){
+        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
+        var now = !autoTrOn(); setAutoTr(now);
+        var on2 = autoTrOn();
+        btn.textContent = '🌐 ' + t('autoTr') + ' ' + (on2 ? 'ON' : 'OFF');
+        btn.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+        try{ if(on2) btn.classList.remove('off'); else btn.classList.add('off'); }catch(e1){}
+        paintRoomTranslations();
+        toast('🌐 ' + t('autoTr') + ' ' + (on2 ? 'ON' : 'OFF'));
+      });
+      var ref = head.querySelector('[data-act="roomCall"]');
+      if(ref && ref.parentNode) ref.parentNode.insertBefore(btn, ref); else head.appendChild(btn);
+    }catch(e){}
+  }
+
+  /* ===================== ⑮ QR 개인 초대 ===================== */
+  var LS_INVCODE = 'jb347_invite_code_v1';
+  var LS_PENDINV = 'jb347_pending_invite';
+  var LS_CLAIMED = 'jb347_invite_claimed_v1';
+  function hashStr(s){
+    var h = 2166136261;
+    for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function inviteCode(){
+    var saved = '';
+    try{ saved = String(localStorage.getItem(LS_INVCODE) || ''); }catch(e){}
+    if(/^[A-Z2-9]{6}$/.test(saved)) return saved;
+    var st = ch3state();
+    var prof = (st && st.profile) || {};
+    var seed = String(prof.userId || prof.nickname || 'junbee') + '|june-bee';
+    var AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var h = hashStr(seed), h2 = hashStr(seed + '#2');
+    var out = '';
+    for(var i = 0; i < 6; i++){
+      var v = (i < 3 ? h : h2) >>> ((i % 3) * 7);
+      out += AL.charAt(v % AL.length);
+    }
+    try{ localStorage.setItem(LS_INVCODE, out); }catch(e1){}
+    return out;
+  }
+  function inviteLink(code){ return 'https://june-bee.pages.dev/r/' + encodeURIComponent(String(code || inviteCode())); }
+  function parseInvite(){
+    var code = '';
+    try{
+      var q = '';
+      try{ q = String(location.search || ''); }catch(e0){}
+      if(q){
+        var parts = q.replace(/^\?/, '').split('&');
+        for(var i = 0; i < parts.length; i++){
+          var kv = parts[i].split('=');
+          var k = decodeURIComponent(kv[0] || '').toLowerCase();
+          if(k === 'invite' || k === 'ref' || k === 'r' || k === 'code'){ code = decodeURIComponent(kv[1] || ''); break; }
+        }
+      }
+      if(!code){
+        var h = String(location.hash || '');
+        var m = /(?:invite|ref|r|code)=([A-Za-z0-9]{4,12})/.exec(h);
+        if(m) code = m[1];
+      }
+      if(!code){
+        var pm = /\/r\/([A-Za-z0-9]{4,12})(?:[\/?#]|$)/.exec(String(location.pathname || ''));
+        if(pm) code = pm[1];
+      }
+    }catch(e1){}
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    if(code.length < 4) return '';
+    return code;
+  }
+  function pendingInvite(){
+    try{
+      var code = parseInvite();
+      if(code){
+        var claimed = String(localStorage.getItem(LS_CLAIMED) || '');
+        if(claimed !== code) localStorage.setItem(LS_PENDINV, code);
+      }
+      var p = String(localStorage.getItem(LS_PENDINV) || '');
+      return /^[A-Z0-9]{4,12}$/.test(p) ? p : '';
+    }catch(e){ return ''; }
+  }
+  function ensureModal(){
+    var m = byId('v347Modal');
+    if(m) return m;
+    m = document.createElement('div'); m.id = 'v347Modal'; m.hidden = true;
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'v347ModalTitle');
+    m.innerHTML = '<div id="v347ModalCard"><h3 id="v347ModalTitle"></h3><p id="v347ModalSub"></p><div id="v347ModalBody"></div><div class="v347mbtns" id="v347ModalBtns"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function(ev){ if(ev && ev.target === m && (Date.now() - (window.__v347ModalAt || 0)) > 300) closeModal(); });
+    return m;
+  }
+  function openModal(){
+    var m = ensureModal(); m.hidden = false; window.__v347ModalAt = Date.now(); return m;
+  }
+  function closeModal(){ try{ var m = byId('v347Modal'); if(m) m.hidden = true; }catch(e){} }
+  function drawQr(cv, text){
+    try{
+      var mk = (window.jb341 && typeof window.jb341.makeMatrix === 'function') ? window.jb341.makeMatrix(text, 'M') : null;
+      if(!mk) return false;
+      var ctx = cv.getContext ? cv.getContext('2d') : null; if(!ctx) return false;
+      var n = mk.n, qz = 3, total = n + qz * 2, S = Number(cv.width) || 520;
+      var cell = Math.floor(S / total), off = Math.floor((S - cell * total) / 2);
+      ctx.fillStyle = '#FFF9E8'; ctx.fillRect(0, 0, S, S);
+      ctx.fillStyle = '#3a2a05';
+      for(var r = 0; r < n; r++){
+        var row = mk.rows[r];
+        for(var c = 0; c < n; c++){ if(row.charAt(c) === '1') ctx.fillRect(off + (c + qz) * cell, off + (r + qz) * cell, cell, cell); }
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+  function openQrInvite(){
+    try{
+      var code = inviteCode();
+      var link = inviteLink(code);
+      var m = ensureModal();
+      byId('v347ModalTitle').textContent = t('qrTitle');
+      byId('v347ModalSub').textContent = t('qrGuide');
+      var body = byId('v347ModalBody');
+      body.innerHTML = '<canvas id="v347QrCv" width="520" height="520" aria-label="' + esc(t('qrTitle')) + '"></canvas>' +
+        '<div id="v347QrLink" data-v347-invite-code="' + esc(code) + '">' + esc(link) + '</div>';
+      var cv = byId('v347QrCv');
+      var ok = drawQr(cv, link);
+      if(!ok && cv && cv.getContext){ try{ var ctx = cv.getContext('2d'); ctx.fillStyle = '#FFF9E8'; ctx.fillRect(0, 0, 520, 520); ctx.fillStyle = '#3a2a05'; ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▦ ' + code, 260, 260); }catch(eD){} }
+      var btns = byId('v347ModalBtns');
+      btns.innerHTML = '<button type="button" class="v347mbtn pri" id="v347QrCopy">' + esc(t('copy')) + '</button><button type="button" class="v347mbtn" id="v347QrShare">' + esc(t('share')) + '</button><button type="button" class="v347mbtn" id="v347QrClose">' + esc(t('close')) + '</button>';
+      byId('v347QrClose').addEventListener('click', function(ev){ try{ ev.stopPropagation(); }catch(e0){} closeModal(); });
+      byId('v347QrCopy').addEventListener('click', function(){
+        try{
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link); }
+          else { var ta = document.createElement('textarea'); ta.value = link; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(eX){} document.body.removeChild(ta); }
+        }catch(e1){}
+        toast(t('copied'));
+      });
+      byId('v347QrShare').addEventListener('click', function(){
+        try{
+          if(navigator.share){ navigator.share({ title: 'June bee BeeChat', text: t('qrTitle'), url: link }); return; }
+        }catch(e2){}
+        try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link); }catch(e3){}
+        toast(t('copied'));
+      });
+      openModal();
+      return true;
+    }catch(e){ return false; }
+  }
+  function injectHeaderQr(){
+    try{
+      var head = document.querySelector('#ch3App .ch3-header'); if(!head) return;
+      if(byId('ch3QrInviteBtn')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'ch3QrInviteBtn'; b.className = 'ch3-iconbtn';
+      b.setAttribute('aria-label', t('qrAria')); b.title = t('qrAria');
+      b.textContent = '▦';
+      b.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} openQrInvite(); });
+      var ref = head.querySelector('[data-act="openSettings"]');
+      if(ref && ref.parentNode) ref.parentNode.insertBefore(b, ref); else head.appendChild(b);
+    }catch(e){}
+  }
+  function claimInvite(code){
+    try{ localStorage.setItem(LS_CLAIMED, code); localStorage.removeItem(LS_PENDINV); }catch(e){}
+    toast(t('inviteDone'));
+    try{ var st = ch3state(); if(st){ st.sheet = null; } }catch(e1){}
+    var bn = byId('v347InviteBanner'); if(bn && bn.parentNode) bn.parentNode.removeChild(bn);
+  }
+  function injectInviteBanner(){
+    try{
+      var code = pendingInvite(); if(!code) return;
+      var main = document.querySelector('#ch3App .ch3-main'); if(!main) return;
+      if(byId('v347InviteBanner')) return;
+      var d = document.createElement('div'); d.id = 'v347InviteBanner'; d.className = 'v347invbanner';
+      d.setAttribute('data-v347-invite-code', code);
+      d.innerHTML = '<span>' + esc(t('inviteGot', { c: code })) + '</span><button type="button" id="v347InviteJoin">' + esc(t('inviteJoin')) + '</button>';
+      var st = ch3state();
+      var after = main.querySelector('.ch3-mycard');
+      if(after && after.parentNode) after.parentNode.insertBefore(d, after.nextSibling); else main.insertBefore(d, main.firstChild);
+      byId('v347InviteJoin').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} claimInvite(code); });
+    }catch(e){}
+  }
+
+  /* ===================== ⑯ 밀기(↑) / 당기기(↓) ===================== */
+  var airTimer = 0, airCountdown = 0;
+  function clearAir(){ if(airTimer){ clearInterval(airTimer); airTimer = 0; } }
+  function airPush(){
+    try{
+      if(apiBase()){
+        try{
+          var hd0 = { 'Content-Type':'application/json' }; var tk0 = apiToken(); if(tk0) hd0['Authorization'] = 'Bearer ' + tk0;
+          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: hd0, body: JSON.stringify({ card: { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }, ttlSec: 60 }) }).catch(function(){});
+        }catch(eF){}
+      }
+    }catch(e){}
+    showAirWait();
+    return true;
+  }
+  function showAirWait(){
+    var m = ensureModal();
+    byId('v347ModalTitle').textContent = t('airTitle');
+    byId('v347ModalSub').textContent = t('airSub');
+    var body = byId('v347ModalBody');
+    body.innerHTML = '<span class="v347bigicon">↑</span><div id="v347AirStatus" data-v347-air-state="waiting">' + esc(t('waiting')) + '</div><div id="v347AirTxt">' + esc(t('waitDesc', { s: 60 })) + '</div>';
+    var btns = byId('v347ModalBtns');
+    btns.innerHTML = '<button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('cancel')) + '</button>';
+    byId('v347AirCancel').addEventListener('click', function(){ clearAir(); closeModal(); });
+    openModal();
+    clearAir();
+    airCountdown = 60;
+    airTimer = setInterval(function(){
+      airCountdown--;
+      var tx = byId('v347AirTxt'); var stt = byId('v347AirStatus');
+      var mm = byId('v347Modal');
+      if(!mm || mm.hidden){ clearAir(); return; }
+      if(airCountdown <= 0){
+        clearAir();
+        if(stt){ stt.textContent = t('waitDone'); stt.setAttribute('data-v347-air-state', 'done'); }
+        if(tx) tx.textContent = '';
+        return;
+      }
+      if(tx) tx.textContent = t('waitDesc', { s: airCountdown });
+    }, 1000);
+  }
+  function airPull(){
+    var m = ensureModal();
+    byId('v347ModalTitle').textContent = t('airTitle');
+    byId('v347ModalSub').textContent = t('airSub');
+    byId('v347ModalBody').innerHTML = '<span class="v347bigicon">↓</span><div id="v347AirStatus" data-v347-air-state="pulling">' + esc(t('pulling')) + '</div>';
+    var btns = byId('v347ModalBtns');
+    btns.innerHTML = '<button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('cancel')) + '</button>';
+    byId('v347AirCancel').addEventListener('click', function(){ closeModal(); });
+    openModal();
+    var finish = function(card){
+      var stt = byId('v347AirStatus');
+      if(!stt || !byId('v347Modal') || byId('v347Modal').hidden) return;
+      if(card){
+        stt.setAttribute('data-v347-air-state', 'got');
+        stt.textContent = t('pullGot', { n: card.nickname || card.name || '?' });
+        var b2 = byId('v347ModalBtns');
+        b2.innerHTML = '<button type="button" class="v347mbtn pri" id="v347AirReq">' + esc(t('sendReq')) + '</button><button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('close')) + '</button>';
+        byId('v347AirReq').addEventListener('click', function(){ toast(t('reqSent')); closeModal(); });
+        byId('v347AirCancel').addEventListener('click', function(){ closeModal(); });
+      } else {
+        stt.setAttribute('data-v347-air-state', 'none');
+        stt.textContent = t('pullNone');
+      }
+    };
+    if(apiBase()){
+      var hd1 = { 'Content-Type':'application/json' }; var tk1 = apiToken(); if(tk1) hd1['Authorization'] = 'Bearer ' + tk1;
+      fetch(apiBase() + '/airdrop/pull', { method:'POST', headers: hd1, body: JSON.stringify({ ttlSec: 60 }) })
+        .then(function(r){ return r.json().catch(function(){ return null; }); })
+        .then(function(j){ if(j && j.ok && (j.card || (j.items && j.items[0]))) finish(j.card || j.items[0]); else finish(null); })
+        .catch(function(){ finish(null); });
+    } else {
+      setTimeout(function(){ finish(null); }, 450);
+    }
+    return true;
+  }
+  function injectAirCard(){
+    try{
+      var main = document.querySelector('#ch3App .ch3-main'); if(!main) return;
+      if(byId('v347AirCard')) return;
+      var card = document.createElement('div'); card.id = 'v347AirCard'; card.className = 'v347air';
+      card.innerHTML = '<b>' + esc(t('airTitle')) + '</b><p>' + esc(t('airSub')) + '</p>' +
+        '<div class="v347airBtns"><button type="button" id="v347AirPushBtn">' + esc(t('airPush')) + '</button><button type="button" id="v347AirPullBtn">' + esc(t('airPull')) + '</button></div>' +
+        '<p class="v347airHint" id="v347AirHint"></p>';
+      var mc = main.querySelector('.ch3-mycard');
+      if(mc && mc.parentNode) mc.parentNode.insertBefore(card, mc.nextSibling); else main.insertBefore(card, main.firstChild);
+      var pushB = byId('v347AirPushBtn'), pullB = byId('v347AirPullBtn');
+      pushB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} airPush(); });
+      pullB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} airPull(); });
+      /* 제스처: 위로 밀면 보내기 / 아래로 당기면 받기 */
+      var g = null;
+      card.addEventListener('pointerdown', function(ev){
+        if(ev.target && closest(ev.target, 'button')) return;
+        g = { y: Number(ev.clientY) || 0, x: Number(ev.clientX) || 0 };
+      });
+      card.addEventListener('pointermove', function(ev){
+        if(!g) return;
+        var dy = (Number(ev.clientY) || 0) - g.y, dx = (Number(ev.clientX) || 0) - g.x;
+        if(Math.abs(dy) < 10 || Math.abs(dx) > Math.abs(dy)) return;
+        try{ card.classList.remove('dragup', 'dragdown'); card.classList.add(dy < 0 ? 'dragup' : 'dragdown'); }catch(e2){}
+        var h = byId('v347AirHint'); if(h) h.textContent = dy < 0 ? '↑' : '↓';
+      });
+      card.addEventListener('pointerup', function(ev){
+        if(!g) return;
+        var dy = (Number(ev.clientY) || 0) - g.y, dx = (Number(ev.clientX) || 0) - g.x;
+        g = null;
+        try{ card.classList.remove('dragup', 'dragdown'); }catch(e3){}
+        var h = byId('v347AirHint'); if(h) h.textContent = '';
+        if(Math.abs(dy) < 44 || Math.abs(dx) > Math.abs(dy)) return;
+        if(dy < 0) airPush(); else airPull();
+      });
+      card.addEventListener('pointercancel', function(){ g = null; try{ card.classList.remove('dragup', 'dragdown'); }catch(e4){} });
+    }catch(e){}
+  }
+
+  /* ===================== afterRender 훅 ===================== */
+  var lastRoomId = '';
+  function afterRender(){
+    try{ injectCss(); }catch(e0){}
+    var st = ch3state();
+    if(!st || !st.open) return;
+    try{ injectHeaderQr(); }catch(e1){}
+    if(st.view === 'room'){
+      try{ injectRoomToggle(); }catch(e2){}
+      try{ paintRoomTranslations(); }catch(e3){}
+    } else if(st.tab === 'friends'){
+      try{ injectInviteBanner(); }catch(e4){}
+      try{ injectAirCard(); }catch(e5){}
+    }
+  }
+  function resetForTest(){ trCache = {}; try{ localStorage.removeItem(LS_TRCACHE); }catch(e){} }
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb347Ch3 = {
+        version: 347, afterRender: afterRender,
+        autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
+        inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
+        openQrInvite: openQrInvite, closeModal: closeModal,
+        airPush: airPush, airPull: airPull,
+        setLang: function(l){ window.JB_LANG = normLang(l); try{ document.documentElement.lang = window.JB_LANG; }catch(e0){} },
+        resetForTest: resetForTest,
+        t: t, T: T, ls: { auto: LS_AUTO, code: LS_INVCODE, pending: LS_PENDINV, claimed: LS_CLAIMED }
+      };
+    }
+  }catch(eW){}
+  try{
+    if(typeof document !== 'undefined' && document.addEventListener){
+      document.addEventListener('keydown', function(ev){ if(ev && (ev.key === 'Escape' || ev.keyCode === 27)){ var m = byId('v347Modal'); if(m && !m.hidden) closeModal(); } });
+    }
+  }catch(eK){}
+})();

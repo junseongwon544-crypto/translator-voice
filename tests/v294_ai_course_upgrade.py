@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v294 검사 — June bee v294 (1.0.146) 🎡 AI 여행 코스 대업그레이드 + ⚡ 전환 dom 최적화
+"""v294 검사 — June bee v294 (1.0.147) 🎡 AI 여행 코스 대업그레이드 + ⚡ 전환 dom 최적화
 
   ① 하루 7~8곳 + 점심·저녁 식후 ☕ 카페/디저트 슬롯(lunchcafe/dinnercafe) + ✏️ 스타일 직접 입력
   ② 🖍️ 오늘 동선 두 줄(tspan) 라벨
@@ -9,7 +9,7 @@
   ⑥ 제휴/예약 링크 (Klook·KKday·MyRealTrip·아고다 · 제휴 ID 훅 · 확정 문구)
   ⑦ 제휴 반영 재코스 (🎟️ 이거 넣을래 → 시간대 고정 + 거리순 재배치 · LLM 없음)
   ⚡ v256BookPaint 등 숨은 오버레이 페인트 스킵 · dom 세부 sub-mark · 책자 스크롤 잠금/복원
-  · 버전 294 / 1.0.146 · v294 공지 7개 국어 · 7개 국어 i18n · assets SHA-256
+  · 버전 294 / 1.0.147 · v294 공지 7개 국어 · 7개 국어 i18n · assets SHA-256
 
   python3 tests/v294_ai_course_upgrade.py
 """
@@ -102,21 +102,21 @@ def i18n_has(key, ko_exact=None):
 
 
 # ======================================================================
-print('[① 버전 294 / 1.0.146 · v294 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 294 / 1.0.147 · v294 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 346 · versionName 1.0.146', vc and int(vc.group(1)) == 346 and vn and vn.group(1) == '1.0.146')
-check('1.0.146 정확히 9군데 · 폴백/상수 294', html.count('1.0.146') == 9 and "ver = '1.0.' + '146'" in html
-      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html, str(html.count('1.0.146')))
+check('gradle versionCode 347 · versionName 1.0.147', vc and int(vc.group(1)) == 347 and vn and vn.group(1) == '1.0.147')
+check('1.0.147 정확히 9군데 · 폴백/상수 294', html.count('1.0.147') == 9 and "ver = '1.0.' + '147'" in html
+      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html, str(html.count('1.0.147')))
 cards = re.findall(r'✨ June bee v294 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['7~8', '카페', '스타일 직접 입력', '두 줄', 'Wikimedia', '실내', '2안', '제휴', '이거 넣을래', 'dom']
 check('v294 공지 7개 국어 · 비한국어 한글 0 · 한국어 핵심어 + 속도 개선 내용',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ko_need), str(len(cards)))
 check('v296 카드가 각 언어 noticeBody 맨 위 (그 아래 v295·v293 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 업데이트" in html
       and html.find('✨ June bee v297 ') < html.find('✨ June bee v296 ') < html.find('✨ June bee v295 ') < html.find('✨ June bee v293 '))
 ok_js, err_js = True, ''
 for b in re.findall(r'<script[^>]*>(.*?)</script>', html, re.S):

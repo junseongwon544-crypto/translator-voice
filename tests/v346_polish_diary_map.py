@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v346 검사 — June bee v346 (1.0.146 / versionCode 346) 일괄 개선 · 여행 일기 · 세계 지도
+"""v346 검사 — June bee v347 (1.0.147 / versionCode 347) 일괄 개선 · 여행 일기 · 세계 지도
 
   python3 tests/v346_polish_diary_map.py
 
-  ① 버전 346 / 1.0.146 — gradle · index 푸터 2곳 · V265_VERSION · v160 7개 국어 · v346 공지 7개 국어 맨 위
-     · 모듈 버전 346 · index ≤ 4,290,000 B · assets SHA-256 · esprima · v346 모듈 4개 로드
+  ① 버전 347 / 1.0.147 — gradle · index 푸터 2곳 · V265_VERSION · v160 7개 국어 · v347 공지 7개 국어 맨 위
+     · 모듈 버전 347 · index ≤ 4,290,000 B · assets SHA-256 · esprima · v346 모듈 4개 로드
   ② 커뮤니티 슬라이드 방향 — v276SlideIn translateX(-100%)→0 · v346 아웃/인 translate3d keyframes
   ③ 좌우 엣지 탭 대칭 CSS · 60fps 슬라이딩(translate3d · 280ms cubic-bezier(.22,.72,.2,1) · will-change 중에만 · reduced-motion)
   ④ v275Coach 차단 · 커뮤니티 상세 [📤 내보내기] 7개 국어 · 7개 국어 번역 폴백 0 (ch3 groups 3키 포함)
@@ -92,21 +92,21 @@ def dict_rows(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 346 / 1.0.146 · v346 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 347 / 1.0.147 · v347 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 346 · versionName "1.0.146"',
-      re.search(r'versionCode\s*=\s*346\b', GRADLE_TXT) is not None and 'versionName = "1.0.146"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.146 푸터 2곳 · V265_VERSION_CODE 346 · 폴백 1.0.146 · 1.0.145 잔존 0',
-      html.count('June bee Version 1.0.146') == 2
-      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html
-      and "ver = '1.0.' + '146'" in html
+check('build.gradle.kts versionCode 347 · versionName "1.0.147"',
+      re.search(r'versionCode\s*=\s*347\b', GRADLE_TXT) is not None and 'versionName = "1.0.147"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.147 푸터 2곳 · V265_VERSION_CODE 347 · 폴백 1.0.147 · 1.0.145 잔존 0',
+      html.count('June bee Version 1.0.147') == 2
+      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html
+      and "ver = '1.0.' + '147'" in html
       and '1.0.145' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.146 · 1.0.145 잔존 0',
-      V160.count('June bee Version 1.0.146') == 7 and '1.0.145' not in V160)
-check('v318 version 346 · 진단 접두어 v346 route= · v337/v339/v341-final-fixes version 346 · v340/v341-qr-share VERSION 346',
-      'version: 346,' in V318 and "var dgTxt = 'v346 route=' + route" in V318 and 'v345 route=' not in V318
-      and 'version: 346,' in V337 and 'version: 346,' in V339 and 'version: 346,' in V341F
-      and 'var VERSION = 346;' in V340 and 'var VERSION = 346;' in V341Q)
+check('v160-i18n appVersion 7개 국어 1.0.147 · 1.0.145 잔존 0',
+      V160.count('June bee Version 1.0.147') == 7 and '1.0.145' not in V160)
+check('v318 version 347 · 진단 접두어 v347 route= · v337/v339/v341-final-fixes version 347 · v340/v341-qr-share VERSION 347',
+      'version: 347,' in V318 and "var dgTxt = 'v347 route=' + route" in V318 and 'v345 route=' not in V318
+      and 'version: 347,' in V337 and 'version: 347,' in V339 and 'version: 347,' in V341F
+      and 'var VERSION = 347;' in V340 and 'var VERSION = 347;' in V341Q)
 
 
 def notice_seg(lg, i):
@@ -115,17 +115,17 @@ def notice_seg(lg, i):
     return NOTICES[a:b] if a >= 0 and b > a else ''
 
 
-seg_ok = all(("✨ June bee v346 업데이트" in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v346 업데이트') < notice_seg(lg, i).find('✨ June bee v345 업데이트') < 0x7fffffff
+seg_ok = all(("✨ June bee v347 업데이트" in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v347 업데이트') < notice_seg(lg, i).find('✨ June bee v345 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v346 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v345 보다 위',
-      NOTICES.count('✨ June bee v346 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v346 업데이트</b><span class=\"ntx\">([^<]*)</span>', NOTICES)
+check('v347 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v345 보다 위',
+      NOTICES.count('✨ June bee v347 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v347 업데이트</b><span class=\"ntx\">([^<]*)</span>', NOTICES)
 if len(cards) != 7:
-    cards = re.findall(r'✨ June bee v346 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v346 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 지도·EXIF',
+    cards = re.findall(r'✨ June bee v347 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v347 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 슬라이딩·쇼츠·세계 지도·EXIF',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['슬라이딩', '쇼츠', '세계 여행 지도', '사진 GPS']), str(len(cards)))
+      and all(k in cards[0] for k in ['바텀시트', '자동번역', '초대 QR', '꿀기능', '항공권', '운영자']), str(len(cards)))
 idx_size = os.path.getsize(os.path.join(ROOT, 'index.html'))
 check('index.html 4,290,000 B 이하 유지 · v346 스크립트 줄 추가 0 (window.__jb346h 훅만 추가)',
       idx_size <= 4290000 and html.count('<script src="modules/v346-') == 0, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
@@ -867,7 +867,7 @@ try:
 except Exception as exc:  # noqa: BLE001
     check('PW 실브라우저 섹션 실행', False, '예외: ' + str(exc)[:300])
 
-print('\n=== v346 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
+print('\n=== v347 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
 print('SHOTS: ' + SHOTS)
 if fails:
     print('FAIL 목록: ' + ', '.join(fails))

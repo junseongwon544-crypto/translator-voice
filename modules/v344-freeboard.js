@@ -546,3 +546,18 @@
     }
   }catch(e){}
 })();
+
+/* ==== v347-loader — index.html 스크립트 줄을 늘리지 않고 v347 모듈 5개를 순서대로 불러온다 (async=false 로 순서 보장) ==== */
+(function v347Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v347-quick-sheet.js', 'v347-flights.js', 'v347-admin.js', 'v347-beechat.js', 'v347-gems.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v347-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

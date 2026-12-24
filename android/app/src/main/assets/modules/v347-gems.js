@@ -1,0 +1,196 @@
+/* =====================================================================
+   v347 ⑰ ? (사용설명서 #helpModal) 안 ✨ 숨은 꿀기능 5장 그림 카드
+     · 기존 사용설명서 3장 카드와 같은 그림 + 1줄 + [바로 해 보기] 버튼
+     · ① 이어폰 핸즈프리 통역 ② BeeChat 자동 번역 톡·통화 ③ 항공 지연·결항 서류 연결
+       ④ 헤더 QR 친구 초대 ⑤ 밀기(↑)·당기기(↓) 명함 건네기
+   ===================================================================== */
+(function(){
+  'use strict';
+  var LANGS = ['ko','en','ja','zh','th','vi','es'];
+  function lang(){
+    var l = 'ko';
+    try{ l = String((typeof localStorage !== 'undefined' && localStorage.getItem('ui_lang_v1')) || 'ko'); }catch(e){}
+    if(l.indexOf('zh') === 0) l = 'zh';
+    if(LANGS.indexOf(l) < 0) l = 'en';
+    return l;
+  }
+  function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
+  var T = {
+    head:{ko:'✨ 숨은 꿀기능 5장', en:'✨ 5 hidden gems', ja:'✨ 隠れた便利機能 5枚', zh:'✨ 5 个隐藏宝藏功能', th:'✨ 5 ฟีเจอร์ลับสุดคุ้ม', vi:'✨ 5 tính năng ẩn hay ho', es:'✨ 5 funciones ocultas'},
+    sub:{ko:'그림을 보고 [바로 해 보기]를 누르면 1초 만에 써 볼 수 있어요', en:'Look at the picture and tap [Try now] to use it in a second', ja:'絵を見て［今すぐ試す］を押せばすぐに使えます', zh:'看图并点按[立即试试]，一秒就能用上', th:'ดูภาพแล้วแตะ [ลองเลย] เพื่อใช้งานได้ทันที', vi:'Xem hình và nhấn [Thử ngay] để dùng thử ngay', es:'Mira la imagen y toca [Probar ahora] para usarlo al instante'},
+    tryBtn:{ko:'바로 해 보기', en:'Try now', ja:'今すぐ試す', zh:'立即试试', th:'ลองเลย', vi:'Thử ngay', es:'Probar ahora'},
+    g1t:{ko:'🎧 이어폰 핸즈프리 통역', en:'🎧 Earphone hands-free interpreting', ja:'🎧 イヤホンハンズフリー通訳', zh:'🎧 耳机免提翻译', th:'🎧 แปลแบบแฮนด์ฟรีด้วยหูฟัง', vi:'🎧 Phiên dịch rảnh tay bằng tai nghe', es:'🎧 Interpretación manos libres con auriculares'},
+    g1d:{ko:'이어폰을 끼고 폰을 주머니에 넣어도 양방향으로 번역하고 읽어 줘요', en:'Put on your earphones, pocket your phone, and it translates both ways', ja:'イヤホンをしてスマホをポケットに入れても双方向で翻訳・読み上げします', zh:'戴上耳机把手机放进口袋，也能双向翻译并朗读', th:'ใส่หูฟังแล้วเก็บมือถือเข้ากระเป๋า ก็แปลและอ่านออกเสียงสองทางได้', vi:'Đeo tai nghe, cất điện thoại vào túi vẫn dịch và đọc hai chiều', es:'Con los auriculares y el móvil en el bolsillo traduce y lee en ambos sentidos'},
+    g2t:{ko:'💬 BeeChat 자동 번역 톡·통화', en:'💬 BeeChat auto-translate chat & call', ja:'💬 BeeChat 自動翻訳チャット・通話', zh:'💬 BeeChat 自动翻译聊天与通话', th:'💬 BeeChat แชท·โทรแปลอัตโนมัติ', vi:'💬 BeeChat chat·gọi tự động dịch', es:'💬 BeeChat chat y llamada con traducción automática'},
+    g2d:{ko:'친구가 보낸 말을 내 앱 언어로 자동 번역해 주고, 통역 통화도 할 수 있어요', en:'Messages from friends are auto-translated into your app language, and you can make interpreter calls', ja:'友だちのメッセージをアプリの言語に自動翻訳し、通訳通話もできます', zh:'朋友发来的消息会自动翻译成我的应用语言，还能打通译电话', th:'ข้อความจากเพื่อนจะแปลเป็นภาษาของแอปอัตโนมัติ พร้อมโทรแปลภาษาได้', vi:'Tin nhắn bạn bè tự động dịch sang ngôn ngữ ứng dụng và có thể gọi phiên dịch', es:'Los mensajes de amigos se traducen solos a tu idioma y puedes hacer llamadas con intérprete'},
+    g3t:{ko:'✈️ 항공 지연·결항 서류 연결', en:'✈️ Flight delay·cancellation documents', ja:'✈️ 航空遅延・欠航の書類連携', zh:'✈️ 航班延误·取消资料关联', th:'✈️ เชื่อมเอกสารเที่ยวบินล่าช้า·ยกเลิก', vi:'✈️ Liên kết giấy tờ khi chuyến bay trễ·hủy', es:'✈️ Documentos por retraso·cancelación de vuelo'},
+    g3d:{ko:'항공권을 등록하면 지연·결항 때 증명서류를 바로 찾아 열어 줘요', en:'Register your ticket and it opens the right proof documents when a flight is delayed or cancelled', ja:'航空券を登録すると、遅延・欠航のときに証明書類をすぐ開けます', zh:'登记机票后，航班延误或取消时会立刻帮你打开证明文件', th:'ลงทะเบียนตั๋วแล้ว เมื่อเที่ยวบินล่าช้าหรือยกเลิก จะเปิดเอกสารรับรองให้ทันที', vi:'Đăng ký vé để khi trễ hoặc hủy chuyến sẽ mở ngay giấy tờ chứng minh', es:'Registra tu billete y abrirá los documentos de prueba si el vuelo se retrasa o cancela'},
+    g4t:{ko:'▦ 헤더 QR 친구 초대', en:'▦ Header QR friend invite', ja:'▦ ヘッダーQRで友だち招待', zh:'▦ 顶部 QR 邀请好友', th:'▦ QR ส่วนหัวเชิญเพื่อน', vi:'▦ QR thanh trên mời bạn bè', es:'▦ QR de enlace en la cabecera para invitar amigos'},
+    g4d:{ko:'BeeChat 헤더 ▦를 누르면 내 초대 링크 QR이 떠요 — 찍으면 친구 연결까지 한 번에', en:'Tap ▦ in the BeeChat header for your personal invite QR — one scan connects you', ja:'BeeChatヘッダーの▦を押すと招待QRが表示 — 読み取るだけで友だちつながります', zh:'点按 BeeChat 顶部的 ▦ 就会出现我的邀请二维码 — 扫一扫即可连接好友', th:'แตะ ▦ ที่ส่วนหัว BeeChat เพื่อดู QR เชิญส่วนตัว — สแกนแล้วเชื่อมต่อเพื่อนทันที', vi:'Nhấn ▦ ở thanh trên BeeChat để hiện QR mời cá nhân — quét là kết nối bạn bè', es:'Toca ▦ en la cabecera de BeeChat para ver tu QR de invitación: un escaneo y conectados'},
+    g5t:{ko:'💨 밀기(↑)·당기기(↓) 명함 건네기', en:'💨 Push(↑)·Pull(↓) contact card', ja:'💨 押し上げ(↑)・引き下げ(↓) 名刺渡し', zh:'💨 上推(↑)·下拉(↓) 交换名片', th:'💨 ดันขึ้น(↑)·ดึงลง(↓) ส่งนามบัตร', vi:'💨 Đẩy lên(↑)·Kéo xuống(↓) trao danh thiếp', es:'💨 Empujar(↑)·Tirar(↓) tarjeta de contacto'},
+    g5d:{ko:'위로 밀어 두면 60초 대기, 상대가 아래로 당기면 가까이서 명함이 연결돼요', en:'Push up to wait 60 seconds; when someone nearby pulls down, your contact card connects', ja:'上に押して60秒待ち、相手が下に引くと近くで名刺がつながります', zh:'上推后等待60秒，对方下拉即可在附近连接名片', th:'ดันขึ้นแล้วรอ 60 วินาที เมื่ออีกฝ่ายดึงลง จะเชื่อมต่อนามบัตรในระยะใกล้', vi:'Đẩy lên chờ 60 giây, người gần đó kéo xuống là danh thiếp kết nối', es:'Empuja y espera 60 s; si alguien cerca tira, tu tarjeta se conecta'},
+    doneEar:{ko:'🎧 핸즈프리 버튼을 누르고 이어폰으로 말해 보세요', en:'🎧 Tap the hands-free button and speak through your earphones', ja:'🎧 ハンズフリーボタンを押してイヤホンで話してみてください', zh:'🎧 点按免提按钮，用耳机说说话吧', th:'🎧 แตะปุ่มแฮนด์ฟรีแล้วพูดผ่านหูฟัง', vi:'🎧 Nhấn nút rảnh tay rồi nói qua tai nghe', es:'🎧 Toca el botón manos libres y habla por los auriculares'},
+    doneDelay:{ko:'✈️ 공항 혼잡도·지연 확인을 열었어요', en:'✈️ Opened airport congestion and delay check', ja:'✈️ 空港混雑度・遅延確認を開きました', zh:'✈️ 已打开机场拥挤度和延误查询', th:'✈️ เปิดหน้าตรวจความแออัดและความล่าช้าแล้ว', vi:'✈️ Đã mở kiểm tra độ đông và trễ chuyến', es:'✈️ Abierto el control de congestión y retrasos'},
+    doneAir:{ko:'💨 친구 탭에서 위로 밀거나 아래로 당겨 보세요', en:'💨 On the Friends tab, push up or pull down', ja:'💨 友だちタブで上に押すか下に引いてみてください', zh:'💨 在好友页上推或下拉试试', th:'💨 ที่แท็บเพื่อน ลองดันขึ้นหรือดึงลง', vi:'💨 Ở tab Bạn bè, hãy đẩy lên hoặc kéo xuống', es:'💨 En la pestaña Amigos, empuja hacia arriba o tira hacia abajo'}
+  };
+  function t(k){ return L(T[k] || {}) || k; }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
+  function toast(msg){
+    try{ if(window.v234Toast){ window.v234Toast(msg); return; } }catch(e0){}
+    try{ if(window.v215Toast){ window.v215Toast(msg); return; } }catch(e1){}
+    try{ if(typeof window.toast === 'function'){ window.toast(msg); return; } }catch(e2){}
+  }
+  function injectCss(){
+    try{
+      if(el('v347GemsCss')) return;
+      var st = document.createElement('style'); st.id = 'v347GemsCss';
+      st.textContent =
+        '#v347Gems{margin:0 0 10px;padding:10px 10px 8px;border-radius:15px;border:1.5px solid var(--line,#e2e8f0);background:var(--soft,#f8fafc)}' +
+        '#v347GemsHead{display:flex;align-items:center;gap:6px;margin:0 0 2px}' +
+        '#v347GemsHead b{font-size:13.5px;font-weight:900;color:var(--ink,#0f172a);line-height:1.25}' +
+        '#v347GemsSub{margin:0 0 8px;font-size:10.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.4;word-break:keep-all}' +
+        '#v347GemsList{display:flex;flex-direction:column;gap:8px}' +
+        '.v347gem{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:13px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff)}' +
+        '.v347gemPic{flex:0 0 58px;width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(150deg,#fff7e0,#ffe8b8);font-size:26px;border:1px solid rgba(245,158,11,.35)}' +
+        'html[data-theme="dark"] .v347gemPic{background:linear-gradient(150deg,#3a2c12,#2a2214)}' +
+        '.v347gemPic i{position:absolute;right:5px;bottom:4px;font-style:normal;font-size:13px;opacity:.9}' +
+        '.v347gemPic em{position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:10px 4px 0 -1px #fb7185;font-style:normal}' +
+        '.v347gemTx{flex:1 1 auto;min-width:0}' +
+        '.v347gemTx b{display:block;font-size:12px;font-weight:900;color:var(--ink,#0f172a);line-height:1.3;word-break:keep-all}' +
+        '.v347gemTx p{margin:2px 0 0;font-size:10.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.42;word-break:keep-all}' +
+        '.v347gemTry{flex:0 0 auto;align-self:center;min-height:34px;padding:6px 9px;border-radius:11px;border:0;background:var(--accent,#f59e0b);color:#111827;font-family:inherit;font-size:10.5px;font-weight:900;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
+        '@media (max-width:360px){.v347gemPic{flex-basis:50px;width:50px;height:50px;font-size:22px}.v347gemTry{padding:6px 7px;font-size:10px}}';
+      (document.head || document.documentElement).appendChild(st);
+    }catch(e){}
+  }
+  function closeHelp(){
+    try{ var hm = el('helpModal'); if(hm) hm.hidden = true; }catch(e){}
+    try{ var m1 = el('v271TrManual'); if(m1) m1.hidden = true; }catch(e1){}
+    try{ var m2 = el('v271AsstManual'); if(m2) m2.hidden = true; }catch(e2){}
+  }
+  function act(k){
+    closeHelp();
+    if(k === 'ear'){
+      setTimeout(function(){
+        var b = el('v304EarModeBtn');
+        if(b && b.offsetParent !== null){ try{ b.click(); }catch(e0){} }
+        toast(t('doneEar'));
+      }, 40);
+    } else if(k === 'chat'){
+      setTimeout(function(){
+        try{ if(window.jbOpenMessenger) window.jbOpenMessenger({ tab:'chats' }); }catch(e1){}
+      }, 40);
+    } else if(k === 'delay'){
+      setTimeout(function(){
+        try{ if(window.jbTravelHub && typeof window.jbTravelHub.apOpenModal === 'function') window.jbTravelHub.apOpenModal(''); }catch(e2){}
+        toast(t('doneDelay'));
+      }, 40);
+    } else if(k === 'qr'){
+      setTimeout(function(){
+        try{ if(window.jbOpenMessenger) window.jbOpenMessenger({}); }catch(e3){}
+        setTimeout(function(){ try{ if(window.jb347Ch3 && window.jb347Ch3.openQrInvite) window.jb347Ch3.openQrInvite(); }catch(e4){} }, 160);
+      }, 40);
+    } else if(k === 'air'){
+      setTimeout(function(){
+        try{ if(window.jbOpenMessenger) window.jbOpenMessenger({ tab:'friends' }); }catch(e5){}
+        setTimeout(function(){
+          var card = el('v347AirCard');
+          if(card && card.scrollIntoView){ try{ card.scrollIntoView({ block:'center' }); }catch(e6){} }
+          toast(t('doneAir'));
+        }, 260);
+      }, 40);
+    }
+  }
+  var GEMS = [
+    { k:'ear', ico:'🎧', sub:'🔊', t:'g1t', d:'g1d' },
+    { k:'chat', ico:'💬', sub:'🌐', t:'g2t', d:'g2d' },
+    { k:'delay', ico:'✈️', sub:'📄', t:'g3t', d:'g3d' },
+    { k:'qr', ico:'▦', sub:'🤝', t:'g4t', d:'g4d' },
+    { k:'air', ico:'💨', sub:'↑↓', t:'g5t', d:'g5d' }
+  ];
+  function html(){
+    var h = '<div id="v347Gems" data-v347-gems="1">' +
+      '<div id="v347GemsHead"><b>' + esc(t('head')) + '</b></div>' +
+      '<p id="v347GemsSub">' + esc(t('sub')) + '</p><div id="v347GemsList">';
+    for(var i = 0; i < GEMS.length; i++){
+      var g = GEMS[i];
+      h += '<div class="v347gem" data-v347-gem="' + g.k + '">' +
+        '<span class="v347gemPic" aria-hidden="true"><em></em>' + g.ico + '<i>' + g.sub + '</i></span>' +
+        '<span class="v347gemTx"><b>' + esc(t(g.t)) + '</b><p>' + esc(t(g.d)) + '</p></span>' +
+        '<button type="button" class="v347gemTry" data-v347-gemtry="' + g.k + '">' + esc(t('tryBtn')) + '</button>' +
+      '</div>';
+    }
+    return h + '</div></div>';
+  }
+  var wired = false;
+  function ensureInjected(){
+    try{
+      var hm = el('helpModal'); if(!hm || hm.hidden) return false;
+      var body = el('helpBody'); if(!body) return false;
+      if(el('v347Gems')) return true;
+      injectCss();
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html();
+      var node = tmp.firstChild;
+      if(!node) return false;
+      body.insertBefore(node, body.firstChild);
+      return true;
+    }catch(e){ return false; }
+  }
+  function wire(){
+    if(wired) return; wired = true;
+    document.addEventListener('click', function(ev){
+      var n = ev && ev.target, d = 0, k = '';
+      while(n && d < 7){ try{ if(n.getAttribute){ k = String(n.getAttribute('data-v347-gemtry') || ''); if(k) break; } }catch(e0){} n = n.parentNode; d++; }
+      if(!k) return;
+      try{ if(ev.preventDefault) ev.preventDefault(); }catch(e1){}
+      try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(e2){}
+      act(k);
+    }, true);
+    /* ? 도움말 버튼을 누르면 잠시 뒤 주입 (helpBody 가 비동기로 다시 그려질 수 있음) */
+    document.addEventListener('click', function(ev){
+      var n = ev && ev.target, d = 0, hit = false;
+      while(n && d < 6){ try{ if(n.id === 'helpBtn' || n.id === 'v288Manual'){ hit = true; break; } }catch(e3){} n = n.parentNode; d++; }
+      if(hit){ setTimeout(ensureInjected, 60); setTimeout(ensureInjected, 400); }
+    }, true);
+  }
+  var mo = null;
+  function observe(){
+    try{
+      var hm = el('helpModal'), body = el('helpBody');
+      if(typeof MutationObserver !== 'function' || !hm || mo) return;
+      mo = new MutationObserver(function(){
+        if(!hm.hidden) setTimeout(ensureInjected, 30);
+      });
+      mo.observe(hm, { attributes:true, attributeFilter:['hidden'] });
+      if(body) mo.observe(body, { childList:true });
+      var hb = el('helpBtn');
+      if(hb) hb.addEventListener('click', function(){ setTimeout(ensureInjected, 60); setTimeout(ensureInjected, 360); });
+    }catch(e){}
+  }
+  function open(){
+    try{
+      var hb = el('helpBtn'); if(hb) hb.click();
+      setTimeout(function(){ ensureInjected(); var g = el('v347Gems'); if(g && g.scrollIntoView){ try{ g.scrollIntoView({ block:'start' }); }catch(e0){} } }, 500);
+      return true;
+    }catch(e){ return false; }
+  }
+  function init(){
+    try{ injectCss(); }catch(e0){}
+    try{ wire(); }catch(e1){}
+    try{ observe(); }catch(e2){}
+    try{ ensureInjected(); }catch(e3){}
+    try{ setInterval(function(){ if(typeof window.v338PollSkip === 'function' && window.v338PollSkip('v347Gems')) return; var hm = el('helpModal'); if(hm && !hm.hidden) ensureInjected(); }, 700); }catch(e4){}
+  }
+  try{
+    if(typeof window !== 'undefined'){
+      window.jb347Gems = { version: 347, open: open, ensure: ensureInjected, act: act, gems: GEMS, t: t, T: T };
+    }
+  }catch(eW){}
+  try{
+    if(typeof document === 'undefined'){ /* 단독 검사 */ }
+    else if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }catch(eI){}
+})();

@@ -145,10 +145,10 @@
       var st = document.createElement('style'); st.id = 'v333Style';
       st.textContent =
         /* ② #v221EarCard 스크롤 허용 목록 추가 (뒤 번역기 화면은 고정 · 카드 내부만 스크롤) */
-        'html.jbBgLock #v221EarCard,body.jbBgLock #v221EarCard{touch-action:pan-y pan-x !important;overscroll-behavior:contain !important;-webkit-overflow-scrolling:touch !important;overflow-y:auto !important}' +
+        'html.jbBgLock #v221EarCard,body.jbBgLock #v221EarCard{touch-action:pan-y !important;overscroll-behavior:contain !important;overscroll-behavior-x:none !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch !important;overflow-y:auto !important}' +
         /* ② #setModal 열림 — 배경 고정 · 설정 카드 내부만 세로 스크롤 */
         'html.jbBgLock #setModal,body.jbBgLock #setModal{touch-action:none !important;overscroll-behavior:contain !important}' +
-        'html.jbBgLock #setModal .procard,body.jbBgLock #setModal .procard{touch-action:pan-y pan-x !important;overscroll-behavior:contain !important;-webkit-overflow-scrolling:touch;overflow-y:auto !important}' +
+        'html.jbBgLock #setModal .procard,body.jbBgLock #setModal .procard{touch-action:pan-y !important;overscroll-behavior:contain !important;overscroll-behavior-x:none !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;overflow-y:auto !important}' +
         /* ③ free 메인 버튼 · 설정 진입 버튼 */
         '#v333FreeTransBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;margin:8px 0 0;padding:9px 12px;min-height:40px;border-radius:13px;border:1.5px dashed var(--accent);background:var(--soft);color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '#v333FreeTransBtn[hidden]{display:none !important}' +

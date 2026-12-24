@@ -126,16 +126,16 @@ print('[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 346', vc is not None and int(vc.group(1)) == 346, vc.group(1) if vc else '')
-check('gradle versionName 1.0.146', vn is not None and vn.group(1) == '1.0.146', vn.group(1) if vn else '')
-check('푸터 1.0.146', '<div class="footver">June bee Version 1.0.146</div>' in html)
-check('여행비서 버전 표기 1.0.146', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.146<', html) is not None)
-check('appVersion 7개 국어 = 1.0.146 · 1.0.146 정확히 9군데',
+check('gradle versionCode 347', vc is not None and int(vc.group(1)) == 347, vc.group(1) if vc else '')
+check('gradle versionName 1.0.147', vn is not None and vn.group(1) == '1.0.147', vn.group(1) if vn else '')
+check('푸터 1.0.147', '<div class="footver">June bee Version 1.0.147</div>' in html)
+check('여행비서 버전 표기 1.0.147', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.146<', html) is not None)
+check('appVersion 7개 국어 = 1.0.147 · 1.0.147 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.146'[^}]*es:'June bee Version 1\.0\.146'\}", html) is not None
-      and html.count('1.0.146') == 9, str(html.count('1.0.146')))
-check('1.0.68 잔존 0 · 버전 폴백 1.0.146 · errlog 버전 상수 1.0.146 / 322',
-      html.count('1.0.68') == 0 and "ver = '1.0.' + '146'" in html
-      and "var V265_VERSION = '1.0.' + '146', V265_VERSION_CODE = 346;" in html)
+      and html.count('1.0.147') == 9, str(html.count('1.0.147')))
+check('1.0.68 잔존 0 · 버전 폴백 1.0.147 · errlog 버전 상수 1.0.147 / 322',
+      html.count('1.0.68') == 0 and "ver = '1.0.' + '147'" in html
+      and "var V265_VERSION = '1.0.' + '147', V265_VERSION_CODE = 347;" in html)
 
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v269 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
@@ -145,7 +145,7 @@ check('v269 공지 한국어 — 메뉴주문 AI 안내 배너 · 빠른 버튼 
 check('v269 공지가 각 언어 맨 위 · v268 카드 다음 자리 · 7개 국어 모두 (준 님 v268·v267 유지)',
       html.count('✨ June bee v270 ') == 7 and html.count('✨ June bee v268 ') == 7 and html.count('✨ June bee v267 ') == 7
       and html.find('✨ June bee v270 ') < html.find('✨ June bee v268 ') < html.find('✨ June bee v267 ')
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v346 " % lg) in html for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v347 " % lg) in html for lg in LANGS)
       and '프로그램을 효율적으로 사용하시려면 구글 API(무료)를 연결하세요' in html
       and 'jb268_notice_sched_v1' in html and 'v266Drop' in html)
 
@@ -274,7 +274,7 @@ var h1 = __els.noticeBody.innerHTML;
 r.cards1 = (h1.match(/<div class="ncard">/g) || []).length;
 var head1 = h1.split('id="noticeMoreBtn"')[0];
 r.headCards = (head1.match(/<div class="ncard">/g) || []).length;
-r.headHas341 = head1.indexOf('✨ June bee v346') >= 0;
+r.headHas341 = head1.indexOf('✨ June bee v347') >= 0;
 r.headHas344 = head1.indexOf('✨ June bee v344') >= 0;
 r.headHas342 = head1.indexOf('✨ June bee v342') >= 0;
 r.headHas340 = head1.indexOf('✨ June bee v340') >= 0;r.headHas341v = head1.indexOf('✨ June bee v341') >= 0;r.headHas339 = head1.indexOf('✨ June bee v339') >= 0;r.headHas343 = head1.indexOf('✨ June bee v343') >= 0;r.headHas345 = head1.indexOf('✨ June bee v345') >= 0;

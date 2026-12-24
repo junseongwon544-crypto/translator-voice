@@ -1547,6 +1547,7 @@
     try{ if(window.jb276 && typeof window.jb276.nickLoad === 'function') return String(window.jb276.nickLoad() || '').trim(); }catch(e){}
     return '';
   }
+  function v347OpMode(){ try{ return String(localStorage.getItem('jb338_test_mode') || '') === 'operator'; }catch(e0){ return false; } }
   function v306ChatUrl(o){
     o = o || {};
     var p = [];
@@ -1554,6 +1555,8 @@
     p.push('lang=' + encodeURIComponent(String(o.lang || v306Lang())));
     if(o.city) p.push('city=' + encodeURIComponent(String(o.city)));
     if(o.nickname) p.push('nickname=' + encodeURIComponent(String(o.nickname)));
+    /* v347: 운영자 테스트 모드면 ?op=1 을 넘겨 chat.html 에 배지·삭제 버튼·일일 제한 UI 해제를 켠다(서버 권한은 X-JB-Admin-Key 로만) */
+    if(v347OpMode()) p.push('op=1');
     return V306_CHAT_URL + '?' + p.join('&');
   }
   function v306OpenUrl(u){
