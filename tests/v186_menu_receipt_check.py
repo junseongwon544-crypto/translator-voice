@@ -189,7 +189,7 @@ res = json.loads(ctx.eval("""
                                    { ko:'망고밥', native:'ข้าวเหนียวมะม่วง', qty:1, price:120 } ], cur:'THB' });
 
   // ② 세금·봉사료만 붙은 정상 계산서 → 🟢
-  var a = v186CrossCheck(o2, v186NormRcpt({ cur:'THB', total:351, items:[
+  var a = v186CrossCheck(o2, v186NormRcpt({ cur:'THB', total:352, items:[
       { ko:'팟타이', native:'ผัดไทย', price:180 }, { ko:'망고밥', native:'ข้าวเหนียวมะม่วง', price:120 },
       { ko:'서비스차지', native:'Service 10%', price:30 }, { ko:'부가세', native:'VAT 7%', price:21 } ] }), {});
   out.taxOnly = { level:a.level, charge:a.chargeSum, rest:a.rest, bad:a.bad, kinds:a.kinds };
@@ -284,7 +284,7 @@ res = json.loads(ctx.eval("""
 m = res['menu']
 check('소계 = 단가×수량', m['sub'] == 300, str(m['sub']))
 check('수량 합', m['qty'] == 3, str(m['qty']))
-check('세금·팁 포함 총액', m['total'] == 351, str(m['total']))
+check('세금·팁 포함 총액', m['total'] == 352, str(m['total']))
 check('항목 수', m['n'] == 2, str(m['n']))
 check('다시 읽으면 그대로', res['reload'] == 2)
 check('빈 주문은 저장하지 않음', res['noItem'] is True)

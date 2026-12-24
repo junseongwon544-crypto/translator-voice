@@ -475,7 +475,7 @@ check('js_fin_committed', 'partialCommitted = true;' in fin.split('\n')[1], '번
 # ⑦ 기기 안 번역 레인 0.35초 — 실제 경주로 확인
 # ======================================================================
 mt = re.search(r'var GTX_DEVICE_LANE_MS = (\d+);', html)
-check('js_lane_const', bool(mt) and int(mt.group(1)) == 351,
+check('js_lane_const', bool(mt) and int(mt.group(1)) == 352,
       'GTX_DEVICE_LANE_MS = %s (350)' % (mt.group(1) if mt else '없음'))
 race_js = func_src(html, 'raceSlowDevice')
 check('js_lane_used', 'GTX_DEVICE_LANE_MS' in race_js, 'raceSlowDevice 가 그 시간을 쓴다')

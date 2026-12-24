@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v328 검사 — June bee v328 (1.0.151 / versionCode 351) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
+"""v328 검사 — June bee v328 (1.0.152 / versionCode 352) 🧭 화면 순서 · 🧰 전체메뉴 🌏 커뮤니티 · ✏️ 글쓰기·📝 내가 쓴 글 · 🎁 제휴 특가 내 여행지
 
-  ① 버전 328 / 1.0.151 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.152 · v328 공지 7개 국어 맨 위(비한국어 본문 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② 3화면 스와이프 순서 — OFF [community, translator, assistant] 순환 · ON [community, assistant, translator] 일직선 · AI 대화 스와이프 제거(버튼만)
   ③ 전체 메뉴 8번째 폴더 🌏 커뮤니티(7개 퀵앱) · v311 하단 바로가기 커뮤니티 아이콘 + 꾹 눌러 순서 이동 · 전체 메뉴 열림 중 스와이프 잠금
   ④ 커뮤니티 6패널 ✏️ 글쓰기 · 📝 내가 쓴 글 보기 · 🎁 제휴 특가 📍 내 여행지(항공권 도착지 자동)
@@ -91,21 +91,21 @@ def kt_fun(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 328 / 1.0.151 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.152 · v328 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 351 · versionName "1.0.151"',
-      re.search(r'versionCode\s*=\s*351\b', GRADLE_TXT) is not None and 'versionName = "1.0.151"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.151 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.151 · 1.0.127 잔존 0',
-      html.count('June bee Version 1.0.151') == 2
-      and "var V265_VERSION = '1.0.' + '151', V265_VERSION_CODE = 351;" in html
-      and "ver = '1.0.' + '151'" in html
+check('build.gradle.kts versionCode 352 · versionName "1.0.152"',
+      re.search(r'versionCode\s*=\s*352\b', GRADLE_TXT) is not None and 'versionName = "1.0.152"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.152 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.152 · 1.0.127 잔존 0',
+      html.count('June bee Version 1.0.152') == 2
+      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
+      and "ver = '1.0.' + '152'" in html
       and '1.0.127' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.151 · 1.0.127 잔존 0',
-      V160.count('June bee Version 1.0.151') == 7 and '1.0.127' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 351,' in V318 and 'version: 327,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.152 · 1.0.127 잔존 0',
+      V160.count('June bee Version 1.0.152') == 7 and '1.0.127' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 352,' in V318 and 'version: 327,' not in V318)
 check('v328 공지 카드 7개 국어 noticeBody 맨 위 · v327 아래',
       NOTICES.count('✨ June bee v328 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v351 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v352 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v328 업데이트') < NOTICES.find('✨ June bee v327 업데이트'))
 cards = re.findall(r'✨ June bee v328 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v328 공지 — 7개 카드 추출 · 비한국어 6개 국어 본문 한글 0건', len(cards) == 7

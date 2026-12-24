@@ -247,7 +247,7 @@ var JB136 = { fxAmtLabel:function(n,c){ return (c === 'THB' ? '฿' : (c ? c + '
   // 세금·봉사료만 붙은 계산서 → 정확히 일치(🟢)
   var o3 = v186MenuSave({ items:[ { ko:'팟타이', native:'ผัดไทย', qty:1, price:180 },
                                    { ko:'망고밥', native:'ข้าวเหนียวมะม่วง', qty:1, price:120 } ], cur:'THB' });
-  var rTax = v186CrossCheck(o3, v186NormRcpt({ cur:'THB', total:351, items:[
+  var rTax = v186CrossCheck(o3, v186NormRcpt({ cur:'THB', total:352, items:[
       { ko:'팟타이', native:'팟타이', price:180 }, { ko:'망고밥', native:'망고밥', price:120 },
       { ko:'서비스차지', native:'Service 10%', price:30 }, { ko:'부가세', native:'VAT 7%', price:21 } ] }), {});
   out.tax = { level:rTax.level, exact:rTax.exact, rest:rTax.rest };

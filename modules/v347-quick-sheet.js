@@ -35,7 +35,17 @@
     openWeather:{ko:'🌤️ 오늘 날씨 열기', en:'🌤️ Open today’s weather', ja:'🌤️ 今日の天気を開く', zh:'🌤️ 打开今日天气', th:'🌤️ เปิดอากาศวันนี้', vi:'🌤️ Mở thời tiết hôm nay', es:'🌤️ Abrir el tiempo de hoy'},
     deals:{ko:'🔥 뚝 떨어진 항공권', en:'🔥 Flight price drops', ja:'🔥 急落した航空券', zh:'🔥 大降价机票', th:'🔥 ตั๋วเครื่องบินราคาตก', vi:'🔥 Vé máy bay giảm sâu', es:'🔥 Billetes que caen'},
     gems:{ko:'✨ 숨은 꿀기능', en:'✨ Hidden gems', ja:'✨ 隠れた便利機能', zh:'✨ 隐藏宝藏功能', th:'✨ ฟีเจอร์ลับสุดคุ้ม', vi:'✨ Tính năng ẩn hay ho', es:'✨ Funciones ocultas'},
-    cols3:{ko:'3열 카드 그리드', en:'3-column grid', ja:'3列カード', zh:'3列卡片', th:'การ์ด 3 คอลัมน์', vi:'Lưới 3 cột', es:'Cuadrícula de 3 columnas'}
+    cols3:{ko:'3열 카드 그리드', en:'3-column grid', ja:'3列カード', zh:'3列卡片', th:'การ์ด 3 คอลัมน์', vi:'Lưới 3 cột', es:'Cuadrícula de 3 columnas'},
+    /* v352 ① 단독 전체 화면형 모달 안 [퀵앱] 알약 · ② 그룹 시트 맨 위 메인 버튼(색상 강조 + 메인 배지) */
+    quickPill:{ko:'퀵앱', en:'Quick', ja:'クイック', zh:'快捷', th:'แอปด่วน', vi:'App nhanh', es:'Apps'},
+    quickPillAria:{ko:'이 그룹의 퀵앱 열기', en:'Open quick apps for this group', ja:'このグループのクイックアプリを開く', zh:'打开这组的快捷应用', th:'เปิดแอปด่วนของกลุ่มนี้', vi:'Mở ứng dụng nhanh của nhóm này', es:'Abrir las apps rápidas de este grupo'},
+    mainBadge:{ko:'메인', en:'Main', ja:'メイン', zh:'主要', th:'หลัก', vi:'Chính', es:'Principal'},
+    openMenu:{ko:'🍽️ 레스토랑 메뉴주문 열기', en:'🍽️ Open restaurant menu order', ja:'🍽️ レストランのメニュー注文を開く', zh:'🍽️ 打开餐厅点餐', th:'🍽️ เปิดสั่งอาหารที่ร้านอาหาร', vi:'🍽️ Mở gọi món nhà hàng', es:'🍽️ Abrir pedido del restaurante'},
+    openPrep:{ko:'📋 여행 전 필수 등록 열기', en:'📋 Open pre-trip checklist', ja:'📋 出発前の必須登録を開く', zh:'📋 打开行前必办登记', th:'📋 เปิดรายการต้องลงทะเบียนก่อนเดินทาง', vi:'📋 Mở danh sách bắt buộc trước chuyến đi', es:'📋 Abrir registro obligatorio antes del viaje'},
+    openAirport:{ko:'🛫 공항 혼잡도 열기', en:'🛫 Open airport congestion', ja:'🛫 空港の混雑状況を開く', zh:'🛫 打开机场拥挤度', th:'🛫 เปิดความแออัดของสนามบิน', vi:'🛫 Mở mức đông sân bay', es:'🛫 Abrir congestión del aeropuerto'},
+    openTransit:{ko:'🚇 대중교통 열기', en:'🚇 Open public transit', ja:'🚇 公共交通を開く', zh:'🚇 打开公共交通', th:'🚇 เปิดขนส่งสาธารณะ', vi:'🚇 Mở giao thông công cộng', es:'🚇 Abrir transporte público'},
+    wxLab:{ko:'날씨', en:'Weather', ja:'天気', zh:'天气', th:'อากาศ', vi:'Thời tiết', es:'Tiempo'},
+    wxAria:{ko:'🌤️ 오늘 날씨 열기', en:'🌤️ Open today’s weather', ja:'🌤️ 今日の天気を開く', zh:'🌤️ 打开今日天气', th:'🌤️ เปิดอากาศวันนี้', vi:'🌤️ Mở thời tiết hôm nay', es:'🌤️ Abrir el tiempo de hoy'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -46,16 +56,27 @@
 
   /* ---- 상위 아이콘 → 부채꼴 정의(V215_FANS 등)를 바텀시트 데이터로 ---- */
   var SHEET_DEFS = {
-    v205RestToggle: { id:'v205RestFolder', key:'rest', icon:'🍽️', labId:'v205RestLab', fan:'v205RestFolder' },
-    v205PrepToggle: { id:'v205PrepFolder', key:'prep', icon:'🧳', labId:'v205PrepLab', fan:'v205PrepFolder' },
-    v210AirToggle:  { id:'v210AirFolder', key:'air', icon:'🛫', labId:'v210AirLab', fan:'v210AirFolder' },
+    /* v352 ② 그룹형 4개 — 바텀시트 맨 위에 본 기능 열기(topAction · 색상 강조 + 메인 배지)를 100% 넣는다 */
+    v205RestToggle: { id:'v205RestFolder', key:'rest', icon:'🍽️', labId:'v205RestLab', fan:'v205RestFolder', topAction:{ id:'aiMenuOrderBtn', labelK:'openMenu' } },
+    v205PrepToggle: { id:'v205PrepFolder', key:'prep', icon:'🧳', labId:'v205PrepLab', fan:'v205PrepFolder', topAction:{ act:'prep', labelK:'openPrep' } },
+    v210AirToggle:  { id:'v210AirFolder', key:'air', icon:'🛫', labId:'v210AirLab', fan:'v210AirFolder', topAction:{ act:'airport', labelK:'openAirport' } },
+    /* v352 ① 단독 전체 화면형 4개 — 홈 아이콘 탭은 본 기능을 바로 열고, 시트는 꾹 누르기·[퀵앱] 알약으로만 */
     aiLiveBtn:      { id:'aiLiveBtn', key:'live', icon:'🎥', labSel:'#aiLiveBtn .aiglab', fan:'aiLiveBtn' },
     hubViewerBtn:   { id:'hubViewerBtn', key:'imm', icon:'🪪', labId:'hubViewerLab', fan:'hubViewerBtn', topAction:{ id:'hubViewerBtn', labelK:'openViewer' } },
-    v210TransitBtn: { id:'v210TransitBtn', key:'transit', icon:'🚇', labId:'v210TransitLab', fan:'v210TransitBtn' },
-    v210HubBtn:     { id:'v210HubBtn', key:'weather', icon:'🌤️', labSel:'#v210HubBtn', fan:'v210HubBtn', topAction:{ id:'v210HubBtn', labelK:'openWeather' } },
+    v210TransitBtn: { id:'v210TransitBtn', key:'transit', icon:'🚇', labId:'v210TransitLab', fan:'v210TransitBtn', topAction:{ id:'v210TransitBtn', labelK:'openTransit' } },
+    v210HubBtn:     { id:'v210HubBtn', key:'weather', icon:'🌤️', labSel:'#v210HubBtn .v352wxlab', fan:'v210HubBtn', topAction:{ act:'weather', labelK:'openWeather' } },
     v265DiaryBtn:   { id:'v265DiaryCell', key:'diary', icon:'📸', labId:'v265DiaryLab', fan:'v265DiaryCell', topAction:{ id:'v265DiaryBtn', labelK:'openDiary' } }
   };
   var TAP_IDS = ['v205RestToggle','v205PrepToggle','v210AirToggle','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsBtn','v265DiaryBtn','v210HubBtn'];
+  /* v352 ① 탭 즉시 본 기능 전체 화면/모달로 여는 단독형 아이콘 (바텀시트는 꾹 누르기와 [퀵앱] 알약으로 연다) */
+  var SINGLE_IDS = ['aiLiveBtn','hubViewerBtn','v265DiaryBtn','v210HubBtn'];
+  /* v352 ① [퀵앱] 알약을 넣을 단독형 전체 화면/모달 */
+  var PILL_DEFS = [
+    { modal:'v171Viewer',      group:'hubViewerBtn', head:'#v171Viewer .v171vtop', closeId:'v171ViewClose' },
+    { modal:'liveFullModal',   group:'aiLiveBtn',    head:'#liveFullModal',           closeId:'liveFullCloseBtn', float:true },
+    { modal:'v265DiaryModal',  group:'v265DiaryBtn', head:'#v265DiaryModal .aihead',  closeId:'v265DiaryClose', beforeId:'v265DiaryClose' },
+    { modal:'weatherModal',    group:'v210HubBtn',   head:'#weatherHead',             closeId:'weatherCloseTop', beforeId:'weatherCloseTop' }
+  ];
   var FAN_TO_TAP = {
     v205RestFolder:'v205RestToggle', v205PrepFolder:'v205PrepToggle', v210AirFolder:'v210AirToggle',
     aiLiveBtn:'aiLiveBtn', hubViewerBtn:'hubViewerBtn', v210TransitBtn:'v210TransitBtn',
@@ -145,7 +166,29 @@
         '#v347SheetClose{flex:0 0 auto;width:34px;height:34px;border-radius:999px;border:1px solid rgba(100,116,139,.3);background:rgba(255,255,255,.7);color:var(--ink,#0f172a);font-family:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         'html[data-theme="dark"] #v347SheetClose{background:rgba(255,255,255,.08)}' +
         '#v347SheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 12px 4px}' +
-        '#v347SheetTopAct{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;min-height:42px;border-radius:13px;border:1.5px solid var(--accent,#f59e0b);background:var(--soft,#fff7e0);color:var(--ink,#0f172a);font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
+        /* v352 ② 본 기능 열기(topAction) — 흰 퀵앱 카드와 한눈에 구분되는 브랜드 골드 그라데이션 + 메인 배지 (상단 고정) */
+        '#v347SheetTopAct{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;min-height:54px;border-radius:16px;border:2px solid #b45309;background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);color:#3b2300;font-family:inherit;font-size:14.5px;font-weight:900;line-height:1.25;letter-spacing:-.2px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(245,158,11,.34),inset 0 1px 0 rgba(255,255,255,.7)}' +
+        '#v347SheetTopAct:active{transform:scale(.985)}' +
+        '#v347SheetTopAct .v352topLab{flex:1 1 auto;min-width:0;text-align:left}' +
+        '#v347SheetTopAct .v352mainbadge{flex:0 0 auto;display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:#7c2d12;color:#fff7e6;font-size:10.5px;font-weight:900;letter-spacing:.2px;line-height:1.1;white-space:nowrap;box-shadow:0 1px 4px rgba(124,45,18,.35)}' +
+        '#v347SheetTopAct .v352topGo{flex:0 0 auto;font-size:18px;font-weight:900;line-height:1}' +
+        'html[data-theme="dark"] #v347SheetTopAct{border-color:#fcd34d;background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff7e6;box-shadow:0 6px 18px rgba(245,158,11,.28),inset 0 1px 0 rgba(255,255,255,.28)}' +
+        'html[data-theme="dark"] #v347SheetTopAct .v352mainbadge{background:#fff7e6;color:#7c2d12}' +
+        /* v352 ① 단독형 모달 안 [퀵앱] 알약 — June bee 골드로 또렷하게, 모달 머리와 어울리는 작은 알약 */
+        '.v352qpill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 12px;box-sizing:border-box;border-radius:999px;border:1.5px solid rgba(180,83,9,.85);background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);color:#3b2300;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(245,158,11,.40),inset 0 1px 0 rgba(255,255,255,.7)}' +
+        '.v352qpill:active{transform:scale(.95)}' +
+        '.v352qpill .v352qico{font-size:13px;line-height:1}' +
+        'html[data-theme="dark"] .v352qpill{border-color:rgba(253,230,138,.8);color:#2a1a00}' +
+        '#liveFullModal > .v352qpill{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));right:10px;z-index:60}' +
+        '#v171Viewer .v171vtop > .v352qpill{min-height:42px}' +
+        /* v352 ③ 9번째 🌤️ 날씨 원형 아이콘 — 아래 '날씨' 라벨 복구 + 그리드 좌우 여백으로 번역기 엣지 탭과 겹치지 않게 */
+        '#v214IconGrid{padding-left:16px;padding-right:16px;box-sizing:border-box}' +
+        '#v214IconGrid #aiTripRow3.v210fork > #v210HubBtn.v352wxcell{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:5px !important;width:100% !important;min-width:0 !important;height:auto !important;min-height:0 !important;padding:2px 0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;font-size:inherit !important;overflow:visible !important}' +
+        '#v214IconGrid #aiTripRow3.v210fork > #v210HubBtn.v352wxcell:active{transform:scale(.96)}' +
+        '#v214IconGrid #aiTripRow3.v210fork > #v210HubBtn.v352wxcell .v205bico{display:flex !important;align-items:center !important;justify-content:center !important;width:78px !important;height:78px !important;box-sizing:border-box !important;border:2.5px solid var(--accent) !important;border-radius:999px !important;background:var(--soft) !important;font-size:36px !important;line-height:1 !important}' +
+        'html[data-theme="dark"] #v214IconGrid #aiTripRow3.v210fork > #v210HubBtn.v352wxcell .v205bico{background:rgba(255,255,255,.07) !important}' +
+        '.v352wxlab{display:block;max-width:100%;text-align:center;font-size:12.5px;font-weight:900;line-height:1.18;color:var(--ink);white-space:nowrap}' +
+        '@media (max-width:380px){#v214IconGrid #aiTripRow3.v210fork > #v210HubBtn.v352wxcell .v205bico{width:70px !important;height:70px !important;font-size:34px !important}.v352wxlab{font-size:11.5px}}' +
         '#v347SheetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}' +
         '#v347SheetGrid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}' +
         '.v347catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin:0 0 4px}' +
@@ -234,7 +277,13 @@
     if(iconEl) iconEl.textContent = icon || '🧰';
     if(closeEl && closeEl.setAttribute) closeEl.setAttribute('aria-label', t('close'));
     var h = '';
-    if(topAct) h += '<button type="button" id="v347SheetTopAct" data-v347-top="' + esc(topAct.id) + '" data-v347-top-label="' + esc(topAct.labelK) + '">' + esc(t(topAct.labelK)) + '</button>';
+    if(topAct){
+      var topId = topAct.id || ('act:' + (topAct.act || ''));
+      h += '<button type="button" id="v347SheetTopAct" data-v347-top="' + esc(topId) + '" data-v347-top-label="' + esc(topAct.labelK) + '" data-v352-top-main="1">' +
+        '<span class="v352topLab">' + esc(t(topAct.labelK)) + '</span>' +
+        '<span class="v352mainbadge">' + esc(t('mainBadge')) + '</span>' +
+        '<span class="v352topGo" aria-hidden="true">›</span></button>';
+    }
     curItems = [];
     if(groups){
       for(var c = 0; c < CAT_ORDER.length; c++){
@@ -279,6 +328,7 @@
   }
   function openFolderDef(def){
     cur = def; curItems = [];
+    try{ applyLang(); }catch(eAL){}
     var fan = fanDefById(def.fan || def.id);
     var items = fanItems(fan);
     var lab = '';
@@ -328,6 +378,26 @@
       if(TAP_IDS.indexOf(id) < 0) return;
       /* 여행 비서 화면 안에서만 동작 */
       try{ var aiM = el('aiModal'); if(!aiM || aiM.hidden) return; }catch(eA){}
+      /* v352 ① 단독 전체 화면형 아이콘 — 탭 즉시 본 기능으로 (시트를 거치지 않는다) */
+      if(SINGLE_IDS.indexOf(id) >= 0){
+        if(opened){
+          /* 꾹 누르기로 시트를 연 직후 올라오는 click 한 번은 삼킨다 (시트를 그대로 두고 본 기능이 덮지 않게) */
+          try{ if(ev.preventDefault) ev.preventDefault(); }catch(eS1){}
+          try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(eS2){}
+          try{ if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(eS3){}
+          return;
+        }
+        if(id === 'v210HubBtn'){
+          /* 🌤️ 날씨 — 탭하면 바로 날씨 창(#weatherModal) */
+          try{ if(ev.preventDefault) ev.preventDefault(); }catch(eW1){}
+          try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(eW2){}
+          try{ if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(eW3){}
+          openWeatherMain();
+          return;
+        }
+        /* 🎥 라이브 · 🪪 입국심사 한꺼번에 보기 · 📸 여행 일기 — 기존 전체 화면/모달 핸들러가 그대로 연다 */
+        return;
+      }
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e1){}
       try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(e2){}
       try{ if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e3){}
@@ -346,12 +416,9 @@
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e1){}
       try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(e2){}
       if(topId){
+        var topActCur = (cur && cur.topAction) ? cur.topAction : null;
         close();
-        setTimeout(function(){
-          bypassClick = true;
-          try{ var b = el(topId); if(b) b.click(); }catch(e3){}
-          setTimeout(function(){ bypassClick = false; }, 80);
-        }, 20);
+        setTimeout(function(){ runTopAction(topActCur, topId); }, 20);
         return;
       }
       for(var i = 0; i < curItems.length; i++){ if(curItems[i] && String(curItems[i].id) === itId){ runItem(curItems[i]); return; } }
@@ -381,22 +448,130 @@
       }
     }catch(e){}
   }
+  function openWeatherMain(){
+    /* v352 ① 🌤️ 날씨 단독 아이콘 — 탭하면 바로 #weatherModal (기존 hubWeatherBtn 핸들러 그대로) */
+    try{ if(window.jb215 && typeof window.jb215.fanClose === 'function') window.jb215.fanClose(); }catch(e0){}
+    try{ var hb = el('hubWeatherBtn'); if(hb && hb.click){ hb.click(); return true; } }catch(e1){}
+    try{ if(window.jbTravelHub && typeof window.jbTravelHub.wxOpen === 'function'){ return !!window.jbTravelHub.wxOpen(''); } }catch(e2){}
+    return false;
+  }
+  function runTopAction(act, topId){
+    /* v352 ② 시트 맨 위 본 기능 열기 버튼 */
+    if(!act) return false;
+    var a = String(act.act || '');
+    try{
+      if(a === 'prep'){
+        try{ if(window.jb215 && typeof window.jb215.run === 'function' && window.jb215.run('pretrip')) return true; }catch(e0){}
+        try{ if(typeof window.v238PreTripOpen === 'function'){ window.v238PreTripOpen(); return true; } }catch(e1){}
+        return false;
+      }
+      if(a === 'airport'){
+        try{ if(window.jbTravelHub && typeof window.jbTravelHub.apOpenModal === 'function' && window.jbTravelHub.apOpenModal('')) return true; }catch(e2){}
+        try{ var dm = el('v210DepModeBtn'); if(dm){ dm.click(); return true; } }catch(e3){}
+        return false;
+      }
+      if(a === 'weather'){ return openWeatherMain(); }
+      bypassClick = true;
+      try{ var b = el(act.id || topId); if(b) b.click(); }catch(e4){}
+      setTimeout(function(){ bypassClick = false; }, 80);
+      return true;
+    }catch(e9){ bypassClick = false; return false; }
+  }
+  /* ---- v352 ① 단독형 모달 안 [퀵앱] 알약 ---- */
+  function applyPillLang(){
+    for(var i = 0; i < PILL_DEFS.length; i++){
+      var pid = 'v352Qpill_' + PILL_DEFS[i].group;
+      var b = el(pid); if(!b) continue;
+      var lab = t('quickPill');
+      b.innerHTML = '<span class="v352qico" aria-hidden="true">⚡</span><span class="v352qlab">' + esc(lab) + '</span>';
+      var aria = t('quickPillAria');
+      try{ b.title = aria; b.setAttribute('aria-label', aria + ' · ' + lab); }catch(e1){}
+    }
+    return true;
+  }
+  function ensurePills(){
+    for(var i = 0; i < PILL_DEFS.length; i++){
+      (function(pd){
+        try{
+          var mod = el(pd.modal); if(!mod) return;
+          var pid = 'v352Qpill_' + pd.group;
+          if(el(pid)) return;
+          var head = qs(pd.head); if(!head) return;
+          var b = document.createElement('button');
+          b.type = 'button'; b.id = pid; b.className = 'v352qpill';
+          b.setAttribute('data-v352-pill', pd.group);
+          b.innerHTML = '<span class="v352qico" aria-hidden="true">⚡</span><span class="v352qlab">' + esc(t('quickPill')) + '</span>';
+          b.addEventListener('click', function(ev){
+            try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e0){}
+            try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e1){}
+            try{ if(ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e2){}
+            var c = el(pd.closeId);
+            if(c && c.click){ try{ c.click(); }catch(e3){} }
+            else if(pd.group === 'v210HubBtn'){ try{ if(window.jbTravelHub && window.jbTravelHub.wxClose) window.jbTravelHub.wxClose(); }catch(e4){} }
+            setTimeout(function(){ openFolder(pd.group); }, 80);
+          });
+          var before = pd.beforeId ? el(pd.beforeId) : null;
+          if(before && before.parentNode === head) head.insertBefore(b, before);
+          else head.appendChild(b);
+        }catch(eP){}
+      })(PILL_DEFS[i]);
+    }
+    try{ applyPillLang(); }catch(eL){}
+    return true;
+  }
+  /* ---- v352 ③ 🌤️ 날씨 원형 아이콘 아래 '날씨' 라벨 복구 ---- */
+  function decorateWeatherCell(){
+    try{
+      var hub = el('v210HubBtn'); if(!hub) return false;
+      try{ if(!hub.classList.contains('v352wxcell')) hub.classList.add('v352wxcell'); }catch(eC){}
+      var lab = hub.querySelector('.v352wxlab');
+      if(!lab){
+        lab = document.createElement('span'); lab.className = 'v352wxlab'; lab.id = 'v352WxLab'; lab.setAttribute('aria-hidden', 'true');
+        hub.appendChild(lab);
+      }
+      var tx = t('wxLab');
+      if(lab.textContent !== tx) lab.textContent = tx;
+      try{ var aria = t('wxAria'); if(aria){ hub.title = aria; hub.setAttribute('aria-label', aria); } }catch(e2){}
+      return true;
+    }catch(e){ return false; }
+  }
+  function applyLang(){
+    try{ decorateWeatherCell(); }catch(e0){}
+    try{ ensurePills(); }catch(e1){}
+    return true;
+  }
+  function hookLang(){
+    /* 앱 언어를 바꿀 때(설정의 언어 선택 change → applyUiLang)도 새 언어로 다시 칠한다 */
+    try{
+      if(document && document.addEventListener && !window.__v352LangWire){
+        window.__v352LangWire = true;
+        document.addEventListener('change', function(e){
+          try{ if(e && e.target && e.target.id === 'uiLangSel') setTimeout(function(){ try{ applyLang(); }catch(e0){} }, 420); }catch(e1){}
+        }, true);
+      }
+    }catch(e){}
+  }
   function init(){
     try{ injectCss(); }catch(e0){}
     try{ ensureDom(); }catch(e1){}
     try{ wireDelegation(); }catch(e2){}
     try{ hookFans(); }catch(e3){}
+    try{ decorateWeatherCell(); }catch(e4){}
+    try{ ensurePills(); }catch(e5){}
+    try{ hookLang(); }catch(e6){}
   }
   try{
     if(typeof window !== 'undefined'){
       window.jb347Sheet = {
-        version: 347,
+        version: 352,
         init: init, open: openFolder, openAll: openAll, openById: openById, close: close,
         isOpen: function(){ return opened; },
         current: function(){ return cur ? cur.id : ''; },
         items: function(){ return curItems.slice(); },
         categories: function(){ return CAT_ORDER.slice(); },
         allToolsGroups: allToolsGroups,
+        applyLang: applyLang, openWeatherMain: openWeatherMain, decorateWeatherCell: decorateWeatherCell,
+        singleIds: SINGLE_IDS.slice(), pillDefs: PILL_DEFS, topAction: function(){ return cur && cur.topAction ? cur.topAction : null; },
         t: t, T: T
       };
     }

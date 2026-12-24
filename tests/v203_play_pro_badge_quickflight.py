@@ -115,7 +115,7 @@ print('v203 검사 —', path)
 print('\n[① Play 배포판 PRO 마크 유지 · 가격표만 숨김]')
 check('js: jbPlayApp · jbPlayFreePaint 그대로', 'function jbPlayApp(' in html and 'function jbPlayFreePaint(' in html)
 FREE = func_src(html, 'jbPlayFreePaint')
-check('js: 가격표·결제·외부 APK 6칸을 계속 숨긴다 (v351: proChargeNote · proFreeNote 추가)',
+check('js: 가격표·결제·외부 APK 6칸을 계속 숨긴다 (v352: proChargeNote · proFreeNote 추가)',
       "var ids = ['proPlans', 'proPlanHead', 'proSubPayBtn', 'proDlLink', 'proChargeNote', 'proFreeNote'];" in FREE
       and FREE.count('el.hidden = true') >= 1, 'proPlans · proPlanHead · proSubPayBtn · proDlLink · proChargeNote · proFreeNote')
 check('js: PRO 마크를 되살리는 jbPlayProMarksPaint 를 부른다',
@@ -165,7 +165,7 @@ try:
     c.eval(RUN_PRE + func_src(html, 'jbPlayApp') + func_src(html, 'jbPlayProMarksPaint')
            + func_src(html, 'jbPlayFreePaint') + RUN_TAIL)
     r = json.loads(c.eval('JSON.stringify(out)'))
-    check('run: 가격표·결제·APK·가격 안내 칸 6개 모두 숨김 (v351)', r['allHidden'] is True, str(r['prices']))
+    check('run: 가격표·결제·APK·가격 안내 칸 6개 모두 숨김 (v352)', r['allHidden'] is True, str(r['prices']))
     check('run: PRO 배지는 숨기지 않고 되살린다', r['marksRevived'] is True)
 except Exception as e:                              # noqa: BLE001
     check('run: Play 가림 실행', False, str(e)[:160])
@@ -270,10 +270,10 @@ check('🔔 닫힘 저장 그대로', "JB202_FLIGHT_NOTE_KEY = 'jb202_flight_not
 # ======================================================================
 print('\n[④ 버전 · 파일]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
-check('versionCode 351', vc is not None and int(vc.group(1)) == 351, vc.group(1) if vc else '')
+check('versionCode 352', vc is not None and int(vc.group(1)) == 352, vc.group(1) if vc else '')
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('versionName 1.0.151', vn is not None and vn.group(1) == '1.0.151', vn.group(1) if vn else '')
-check('푸터 1.0.151', '<div class="footver">June bee Version 1.0.151</div>' in html
+check('versionName 1.0.152', vn is not None and vn.group(1) == '1.0.152', vn.group(1) if vn else '')
+check('푸터 1.0.152', '<div class="footver">June bee Version 1.0.152</div>' in html
       and 'June bee Version 1.0.4' not in html)
 if os.path.exists(ASSETS):
     check('assets/index.html 과 바이트 동일', open(ASSETS, 'rb').read() == open(path, 'rb').read())

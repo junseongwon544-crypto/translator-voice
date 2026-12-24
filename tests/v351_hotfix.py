@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v351 초긴급 핫픽스 검사 — June bee v351 (1.0.151 / versionCode 351)
+"""v352 초긴급 핫픽스 검사 — June bee v352 (1.0.152 / versionCode 352)
   python3 tests/v351_hotfix.py
 
   Play Console alpha 업로드 차단 사유 해소 — AndroidManifest.xml 에서
     · <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" /> 제거
     · <service android:name=".YoutubeAudioCaptureService" ... foregroundServiceType="mediaProjection" /> 제거
-  버전 1.0.151 / 351 · 공지 v351 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  버전 1.0.152 / 352 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
   음성/번역 코어는 건드리지 않음 (v352 분리) — index.html 은 버전 문자열 4곳만 변경.
 """
 import hashlib
@@ -101,21 +101,21 @@ for dp, _dn, fns in os.walk(os.path.join(ROOT, 'android', 'app', 'build')):
                 merged_hits.append(p)
 check('build/ 병합 manifest 잔존 0건', not merged_hits, merged_hits[:2])
 
-print('\n[② 버전 351 / 1.0.151 · 공지 v351 7개 국어 · index 4.29MB · assets SHA · esprima]')
-check('build.gradle.kts versionCode 351 · versionName "1.0.151"',
-      re.search(r'versionCode\s*=\s*351\b', GRADLE_TXT) is not None and 'versionName = "1.0.151"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.151 · V265_VERSION_CODE 351',
-      html.count('June bee Version 1.0.151') == 2
-      and "var V265_VERSION = '1.0.' + '151', V265_VERSION_CODE = 351;" in html
-      and "ver = '1.0.' + '151'" in html and '1.0.150' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.151', V160.count('June bee Version 1.0.151') == 7 and '1.0.150' not in V160)
-check('v349-fixes verFallback 7개 국어 1.0.151 · version: 351',
-      V349.count('June bee Version 1.0.151') == 7 and 'version: 351, T: V349_T' in V349)
-check('모듈 버전 351 · 진단 접두어 v351 route=',
-      'version: 351,' in V318 and "var dgTxt = 'v351 route=' + route" in V318 and 'v350 route=' not in V318
-      and 'version: 351,' in V337 and 'version: 351,' in V339 and 'version: 351,' in V341F
-      and 'var VERSION = 351;' in V340 and 'var VERSION = 351;' in V341Q
-      and "var VERSION = '1.0.151', VERSION_CODE = 351;" in ERRREP)
+print('\n[② 버전 352 / 1.0.152 · 공지 v352 7개 국어 · index 4.29MB · assets SHA · esprima]')
+check('build.gradle.kts versionCode 352 · versionName "1.0.152"',
+      re.search(r'versionCode\s*=\s*352\b', GRADLE_TXT) is not None and 'versionName = "1.0.152"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.152 · V265_VERSION_CODE 352',
+      html.count('June bee Version 1.0.152') == 2
+      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
+      and "ver = '1.0.' + '152'" in html and '1.0.150' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.152', V160.count('June bee Version 1.0.152') == 7 and '1.0.150' not in V160)
+check('v349-fixes verFallback 7개 국어 1.0.152 · version: 352',
+      V349.count('June bee Version 1.0.152') == 7 and 'version: 352, T: V349_T' in V349)
+check('모듈 버전 352 · 진단 접두어 v352 route=',
+      'version: 352,' in V318 and "var dgTxt = 'v352 route=' + route" in V318 and 'v350 route=' not in V318
+      and 'version: 352,' in V337 and 'version: 352,' in V339 and 'version: 352,' in V341F
+      and 'var VERSION = 352;' in V340 and 'var VERSION = 352;' in V341Q
+      and "var VERSION = '1.0.152', VERSION_CODE = 352;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -137,14 +137,14 @@ for i, lg in enumerate(LANGS):
     a = NOTICES.find(('noticeBody:{%s:' % lg) if i == 0 else (', %s:' % lg))
     b = NOTICES.find((', %s:' % LANGS[i + 1]), a + 1) if i + 1 < len(LANGS) else NOTICES.find('}\n', a + 1)
     seg = NOTICES[a:b] if a >= 0 and b > a else ''
-    if not (("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v351 업데이트" % lg) in seg
-            and 0 <= seg.find('✨ June bee v351 업데이트') < seg.find('✨ June bee v350 업데이트') < seg.find('✨ June bee v349 업데이트') < 0x7fffffff):
+    if not (("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v352 업데이트" % lg) in seg
+            and 0 <= seg.find('✨ June bee v352 업데이트') < seg.find('✨ June bee v350 업데이트') < seg.find('✨ June bee v349 업데이트') < 0x7fffffff):
         seg_ok = False
-check('v351 공지 7개 국어 noticeBody 맨 위 · v350 보다 위', NOTICES.count('✨ June bee v351 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v351 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v351 공지 7장 — 비한국어 한글 0 · 한국어에 긴급·유튜브 학습·권한·번역기',
+check('v352 공지 7개 국어 noticeBody 맨 위 · v350 보다 위', NOTICES.count('✨ June bee v352 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v352 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v352 공지 7장 — 비한국어 한글 0 · 한국어에 퀵앱·메인·날씨·겹침',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['긴급', '유튜브 학습', '권한', '번역기']), str(len(cards)))
+      and all(k in cards[0] for k in ['퀵앱', '메인', '날씨', '겹침']), str(len(cards)))
 
 print('\n[③ 음성/번역 코어 무변경 확인]')
 check('index.html 버전 문자열 외 핵심 코어 그대로 (Deepgram · v265 · v283 · v313 · v341 · v349)',
@@ -153,7 +153,7 @@ check('index.html 버전 문자열 외 핵심 코어 그대로 (Deepgram · v265
       (html.count('Deepgram'), html.count('v265'), html.count('v283')))
 check('index.html 4,289,996 B 그대로 (v350 과 동일 — 같은 자릿수 치환만)', size == 4289996, size)
 
-print('\n=== v351 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
+print('\n=== v352 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
 if fails:
     print('FAILED:', ', '.join(fails))
 sys.exit(1 if fails else 0)

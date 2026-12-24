@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v299 검사 — June bee v299 (1.0.151) 📐 하단 여백 균일화 · 📷 미니 퀵메뉴 배지 · 🛫 공항 개선 · 🛍️ 구글 렌즈 · 🪪 항공권 페이지 분리 · ✉️ 푸터 이동
+"""v299 검사 — June bee v299 (1.0.152) 📐 하단 여백 균일화 · 📷 미니 퀵메뉴 배지 · 🛫 공항 개선 · 🛍️ 구글 렌즈 · 🪪 항공권 페이지 분리 · ✉️ 푸터 이동
 
   v299 요구사항 10가지 (모두 7개 국어 ko/en/ja/zh/th/vi/es):
    ① 두 기기(갤럭시/샤오미) 하단 여백 균일화 — --jb-sab / html.jb-native-insets / --jb-barh 60px
@@ -17,7 +17,7 @@
       AndroidNative.openLensImage → MainActivity openLensImage(com.google.ar.lens / com.google.android.googlequicksearchbox / ACTION_SEND image/jpeg) · 웹 폴백
    ⑨ 🪪 항공권 OCR 보강(qrBox · seat · pnr · gate · terminal · time) + #v171Viewer 항공권 페이지 분리(위 QR 크롭+좌석 SEAT / 아래 핵심 정보 · 원본 사진 토글)
    ⑩ 🌤️ 부채꼴 #v210HubMore 에서 #hubChatBtn 제거 → TRAVEL VOICE 푸터(💎 Pro 마크 옆) ✉️ 문의 이메일 알약 버튼(앱에서도 보인다)
-  + 버전 299 / 1.0.151 · v299 공지 7개 국어 맨 위 · esprima · assets SHA-256
+  + 버전 299 / 1.0.152 · v299 공지 7개 국어 맨 위 · esprima · assets SHA-256
 
   python3 tests/v299_airport_lens_ticket_and_polish.py
 """
@@ -128,18 +128,18 @@ def all7(block_txt, key):
 
 
 # ======================================================================
-print('[① 버전 299 / 1.0.151 · v299 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 299 / 1.0.152 · v299 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 351 · versionName 1.0.151',
-      vc is not None and int(vc.group(1)) == 351 and vn is not None and vn.group(1) == '1.0.151',
+check('gradle versionCode 352 · versionName 1.0.152',
+      vc is not None and int(vc.group(1)) == 352 and vn is not None and vn.group(1) == '1.0.152',
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.151 정확히 9군데(푸터 2 + appVersion 7) · 1.0.98 잔존 0 · 폴백/상수 300',
-      html.count('1.0.151') == 9 and html.count('1.0.98') == 0
-      and "ver = '1.0.' + '151'" in html
-      and "var V265_VERSION = '1.0.' + '151', V265_VERSION_CODE = 351;" in html
-      and "June bee Version 1.0.151" in html, str(html.count('1.0.151')))
+check('1.0.152 정확히 9군데(푸터 2 + appVersion 7) · 1.0.98 잔존 0 · 폴백/상수 300',
+      html.count('1.0.152') == 9 and html.count('1.0.98') == 0
+      and "ver = '1.0.' + '152'" in html
+      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
+      and "June bee Version 1.0.152" in html, str(html.count('1.0.152')))
 cards = re.findall(r'✨ June bee v299 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['여백', '미니', '받기', '음성 SOS', '접힘', '공항', '트립닷컴', 'KKday', 'Airalo', '구글 렌즈', 'SEAT', 'TRAVEL VOICE']
 missing = [k for k in ko_need if not cards or k not in cards[0]]
@@ -147,8 +147,8 @@ check('v299 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵�
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)] and not missing,
       str(len(cards)) + ' missing=' + str(missing[:4]))
 check('v299 카드가 각 언어 noticeBody 맨 위 (그 아래 v298·v297·v296 유지)',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v351 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v351 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v352 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v352 업데이트" in html
       and html.find('✨ June bee v311 ') < html.find('✨ June bee v298 ') < html.find('✨ June bee v297 ') < html.find('✨ June bee v296 '))
 blocks = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
 ok_js, err_js = True, ''
