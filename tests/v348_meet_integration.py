@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v348 검사 — June bee v348 (1.0.152 / versionCode 352)
+"""v348 검사 — June bee v348 (1.0.153 / versionCode 353)
   🤝 동행·번개 × BeeChat 단체방 완전 통합 · PRO부터 개방(지금은 전원 무료) · 🔑 Gemini 키 중복 팝업 수정 ·
   대화 모드 부팅 시 꺼짐이 디폴트 · 네이티브 준비 파일(알림 채널·FCM·바로가기·오류 보내기·WebRTC 스켈레톤)
 
@@ -85,29 +85,29 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.152 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 352 / 1.0.153 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 352 · versionName "1.0.152"',
-      re.search(r'versionCode\s*=\s*352\b', GRADLE_TXT) is not None and 'versionName = "1.0.152"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.152 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.152',
-      html.count('June bee Version 1.0.152') == 2
-      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
-      and "ver = '1.0.' + '152'" in html and '1.0.148' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.152 · 1.0.152 잔존 0',
-      V160.count('June bee Version 1.0.152') == 7 and '1.0.148' not in V160)
-check('v318/v337/v339/v341-final-fixes version 352 · v352 route= · v340/v341-qr-share VERSION 348',
-      'version: 352,' in V318 and "var dgTxt = 'v352 route=' + route" in V318
-      and 'version: 352,' in V337 and 'version: 352,' in V339 and 'version: 352,' in V341F
-      and 'var VERSION = 352;' in V340 and 'var VERSION = 352;' in V341Q
+check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
+      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.153 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.153',
+      html.count('June bee Version 1.0.153') == 2
+      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
+      and "ver = '1.0.' + '153'" in html and '1.0.148' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.153 · 1.0.153 잔존 0',
+      V160.count('June bee Version 1.0.153') == 7 and '1.0.148' not in V160)
+check('v318/v337/v339/v341-final-fixes version 352 · v353 route= · v340/v341-qr-share VERSION 348',
+      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318
+      and 'version: 353,' in V337 and 'version: 353,' in V339 and 'version: 353,' in V341F
+      and 'var VERSION = 353;' in V340 and 'var VERSION = 353;' in V341Q
       and 'v348 route=' not in V318)
 
-seg_ok = all(('✨ June bee v352 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v352 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v353 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v353 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
 check('v348 공지 카드 7개 국어 noticeBody 맨 위 · 모든 언어에서 v347 보다 위',
-      NOTICES.count('✨ June bee v352 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v352 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v352 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html·자동 대화',
+      NOTICES.count('✨ June bee v353 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v353 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v353 공지 — 7장 추출 · 비한국어 6개 국어 한글 0건 · 한국어에 BeeChat·단체방·PRO·Gemini·chat.html·자동 대화',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['퀵앱', '메인', '날씨', '겹침']), str(len(cards)))
 
@@ -128,12 +128,12 @@ for nm in all_mods:
     except Exception as exc:  # noqa: BLE001
         bad_e.append(nm + ':' + str(exc)[:60])
 check('esprima — modules 전체 문법 통과 (v348-meet.js 포함)', not bad_e, str(bad_e[:3]))
-check('v348 로더 — v347-gems.js 끝에서 5개 모듈 순서대로 (native-bridge → error-report → meet → fixes → v349-fixes · async=false)',
+check('v348 로더 — v347-gems.js 끝에서 6개 모듈 순서대로 (native-bridge → error-report → meet → fixes → v349-fixes → v353-ux-cleanup · async=false)',
       'v348Loader' in V347G
-      and "['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js']" in V347G
+      and "['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js', 'v353-ux-cleanup.js']" in V347G
       and 'sc.async = false' in V347G and 'v347Loader' in V344)
-check('v342-beechat-error-report VERSION 1.0.152 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
-      "var VERSION = '1.0.152', VERSION_CODE = 352;" in ERRREP and 'window.jb342Report' in ERRREP
+check('v342-beechat-error-report VERSION 1.0.153 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
+      "var VERSION = '1.0.153', VERSION_CODE = 353;" in ERRREP and 'window.jb342Report' in ERRREP
       and 'window.jb342 =' in BRIDGE and 'jb342OpenBeeChatFromShortcut' in BRIDGE)
 gs = []
 for dp, dn, fn in os.walk(ROOT):

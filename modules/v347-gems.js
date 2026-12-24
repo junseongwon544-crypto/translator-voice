@@ -207,7 +207,7 @@
 (function v348Loader(){
   try{
     if(typeof document === 'undefined') return;
-    var files = ['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js'];
+    var files = ['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js', 'v353-ux-cleanup.js'];
     for(var i = 0; i < files.length; i++){
       var sc = document.createElement('script');
       sc.src = 'modules/' + files[i];

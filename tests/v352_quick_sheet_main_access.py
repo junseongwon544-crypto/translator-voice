@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v352 검사 — June bee v352 (1.0.152 / versionCode 352)
-  🧳 여행 비서 퀵앱 바텀시트 — 본 기능 진입 복구 · 단독 전체 화면형 아이콘 바로 열기 · 날씨 라벨/겹침
+"""v352→v353 동기화 검사 — June bee v353 (1.0.153 / versionCode 353)
+  🧳 여행 비서 퀵앱 바텀시트 — v353 통일안 기준 (2026-12-25 준 확정)
 
-  ① 단독 전체 화면형 4개(입국심사 한꺼번에 보기 · 라이브 · 여행 일기 · 날씨)
-     - 홈 원형 아이콘 탭 → 바텀시트 거치지 않고 본 기능 전체 화면/모달이 바로 열린다
-     - 열린 화면 안 [⚡ 퀵앱] 알약 버튼 1개 → 탭하면 그 그룹의 바텀시트
-     - 홈 원형 아이콘 꾹 누르기(350ms) → 같은 바텀시트
-  ② 그룹형 4개(레스토랑 · 출국준비서류 · 공항 혼잡도 · 대중교통)
-     - 바텀시트 맨 위에 색상 강조(골드 그라데이션 + 메인 배지) topAction 이 있고, 누르면 실제 본 기능
-       (메뉴주문 · 여행 전 필수 등록 · 공항 혼잡도 · 대중교통)이 열린다
-  ③ 9번째 🌤️ 날씨 아이콘 — '날씨' 라벨 복구 · 왼쪽 번역기 엣지 탭과 겹치지 않음
-  ④ 7개 국어 라벨 · 버전 1.0.152 / 352 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  ① 단독 원터치 2개(라이브 · 입국심사 한꺼번에 보기)
+     - 홈 원형 아이콘 탭 → 바텀시트·[⚡ 퀵앱] 알약·롱프레스 없이 본 기능 전체 화면이 바로 열린다
+     - 열린 화면에 [⚡ 퀵앱] 알약 0개 · 꾹 누르기(350ms) 로도 시트가 열리지 않는다
+  ② 그룹 폴더 6개 통일(레스토랑 · 출국준비서류 · 공항 혼잡도 · 대중교통 · 여행 일기 · 날씨)
+     - 탭 → 바텀시트 + 맨 위 골드 [본 기능 열기] 버튼(메인 배지·› 없음 · 가운데 정렬) → 실제 본 기능이 열린다
+  ③ 9번째 🌤️ 날씨 아이콘 — '날씨' 라벨 · 왼쪽 번역기 엣지 탭과 겹치지 않음 · 3×3 고정 그리드
+  ④ 7개 국어 라벨 · 버전 1.0.153 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v352_quick_sheet_main_access.py
 """
@@ -82,22 +80,22 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.152 · 공지 v352 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
+print('\n[① 버전 353 / 1.0.153 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 352 · versionName "1.0.152"',
-      re.search(r'versionCode\s*=\s*352\b', GRADLE_TXT) is not None and 'versionName = "1.0.152"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.152 · V265_VERSION_CODE 352 · fallback 1.0.152',
-      html.count('June bee Version 1.0.152') == 2
-      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
-      and "ver = '1.0.' + '152'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.152', V160.count('June bee Version 1.0.152') == 7 and '1.0.151' not in V160)
-check('v349-fixes verFallback 7개 국어 1.0.152 · version: 352',
-      V349.count('June bee Version 1.0.152') == 7 and 'version: 352, T: V349_T' in V349)
-check('모듈 버전 352 · 진단 접두어 v352 route=',
-      'version: 352,' in V318 and "var dgTxt = 'v352 route=' + route" in V318 and 'v351 route=' not in V318
-      and 'version: 352,' in V337 and 'version: 352,' in V339 and 'version: 352,' in V341F
-      and 'var VERSION = 352;' in V340 and 'var VERSION = 352;' in V341Q
-      and "var VERSION = '1.0.152', VERSION_CODE = 352;" in ERRREP)
+check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
+      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.153 · V265_VERSION_CODE 353 · fallback 1.0.153',
+      html.count('June bee Version 1.0.153') == 2
+      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
+      and "ver = '1.0.' + '153'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.153', V160.count('June bee Version 1.0.153') == 7 and '1.0.151' not in V160)
+check('v349-fixes verFallback 7개 국어 1.0.153 · version: 353',
+      V349.count('June bee Version 1.0.153') == 7 and 'version: 353, T: V349_T' in V349)
+check('모듈 버전 353 · 진단 접두어 v353 route=',
+      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318 and 'v352 route=' not in V318
+      and 'version: 353,' in V337 and 'version: 353,' in V339 and 'version: 353,' in V341F
+      and 'var VERSION = 353;' in V340 and 'var VERSION = 353;' in V341Q
+      and "var VERSION = '1.0.153', VERSION_CODE = 353;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -124,56 +122,54 @@ for base in [ROOT, ASSETS_DIR]:
             gs.append(os.path.join(dp, 'google-services.json'))
 check('google-services.json 저장소·assets 안에 0개', len(gs) == 0, str(gs))
 
-seg_ok = all(('✨ June bee v352 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v352 업데이트')
-              < notice_seg(lg, i).find('✨ June bee v351 업데이트')
-              < notice_seg(lg, i).find('✨ June bee v350 업데이트') < 0x7fffffff
+seg_ok = all(('✨ June bee v353 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v353 업데이트')
+              < notice_seg(lg, i).find('✨ June bee v352 업데이트')
+              < notice_seg(lg, i).find('✨ June bee v351 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v352 공지 카드 7개 국어 noticeBody 맨 위 · v351 · v350 보다 위', NOTICES.count('✨ June bee v352 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v352 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v352 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 퀵앱·메인·날씨·겹침',
+check('v353 공지 카드 7개 국어 noticeBody 맨 위 · v352 · v351 보다 위', NOTICES.count('✨ June bee v353 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v353 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v353 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 설정·최근 사용·행사·쇼핑·판독',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['퀵앱', '메인', '날씨', '겹침']), str(len(cards)))
+      and all(k in cards[0] for k in ['설정', '최근 사용', '행사', '쇼핑·판독']), str(len(cards)))
 
 # ======================================================================
 print('\n[② 정적 — 단독형 4개 · 그룹형 topAction 100% · 색상 강조 CSS · 7개 국어 · 날씨 라벨 CSS]')
 # ======================================================================
-check('SINGLE_IDS 4개 = 라이브 · 입국심사 · 여행 일기 · 날씨',
-      "var SINGLE_IDS = ['aiLiveBtn','hubViewerBtn','v265DiaryBtn','v210HubBtn'];" in SHEET)
-check('PILL_DEFS — 4개 모달(v171Viewer · liveFullModal · v265DiaryModal · weatherModal)에 [퀵앱] 알약',
-      all(x in SHEET for x in ["modal:'v171Viewer'", "modal:'liveFullModal'", "modal:'v265DiaryModal'", "modal:'weatherModal'",
-                               "group:'hubViewerBtn'", "group:'aiLiveBtn'", "group:'v265DiaryBtn'", "group:'v210HubBtn'",
-                               "closeId:'v171ViewClose'", "closeId:'liveFullCloseBtn'", "closeId:'v265DiaryClose'"]))
-check('단독형 탭 가로채기 — 바텀시트 대신 본 기능으로 (단독형이면 return · 날씨는 openWeatherMain)',
-      'if(SINGLE_IDS.indexOf(id) >= 0){' in SHEET and 'openWeatherMain();' in SHEET
+check('v353 단독 원터치 2개 — SINGLE_IDS · NO_SHEET_IDS = 라이브 · 입국심사 한꺼번에 보기',
+      "var SINGLE_IDS = ['aiLiveBtn','hubViewerBtn'];" in SHEET and "var NO_SHEET_IDS = ['aiLiveBtn','hubViewerBtn'];" in SHEET
+      and not re.search(r"^\s*(aiLiveBtn|hubViewerBtn)\s*:\s*\{", SHEET, re.M))
+check('v353 [퀵앱] 알약 폐지 — PILL_DEFS 빈 배열 · 남은 알약 치우기',
+      'var PILL_DEFS = [];' in SHEET and "querySelectorAll('.v352qpill')" in SHEET)
+check('v353 단독 2개 탭 가로채기 — 시트를 거치지 않음 · 롱프레스(NO_SHEET_IDS)는 시트 대신 소비',
+      'if(SINGLE_IDS.indexOf(id) >= 0){' in SHEET and 'if(NO_SHEET_IDS.indexOf(id) >= 0) return true;' in SHEET
+      and 'if(NO_SHEET_IDS.indexOf(id) >= 0){ try{ if(window.jb215 && typeof window.jb215.fanClose === \'function\') window.jb215.fanClose(); }catch(eNS){} return true; }' in SHEET
       and 'function openWeatherMain(){' in SHEET and "var hb = el('hubWeatherBtn'); if(hb && hb.click){ hb.click(); return true; }" in SHEET)
 check('꾹 누르기 시트 열린 직후 click 은 시트 유지 (opened 체크)',
-      'if(opened){' in SHEET and '꾹 누르기로 시트를 연 직후' in SHEET)
+      'if(opened){' in SHEET and '시트가 열려 있을 때' in SHEET)
 for key, label, nxt in [
     ('v205RestToggle', "topAction:{ id:'aiMenuOrderBtn', labelK:'openMenu' }", '레스토랑 → 메뉴주문'),
     ('v205PrepToggle', "topAction:{ act:'prep', labelK:'openPrep' }", '출국준비서류 → 여행 전 필수 등록'),
     ('v210AirToggle', "topAction:{ act:'airport', labelK:'openAirport' }", '공항 혼잡도 → 공항 혼잡도 창'),
     ('v210TransitBtn', "topAction:{ id:'v210TransitBtn', labelK:'openTransit' }", '대중교통 → 대중교통 창'),
+    ('v265DiaryBtn', "topAction:{ id:'v265DiaryBtn', labelK:'openDiary' }", '여행 일기 → 일기 모달'),
+    ('v210HubBtn', "topAction:{ act:'weather', labelK:'openWeather' }", '날씨 → 날씨 창'),
 ]:
-    check('그룹형 topAction — %s %s' % (key, nxt), key in SHEET and label in SHEET)
-check('단독형 3개(입국심사 · 여행 일기 · 날씨) 시트에도 본 기능 topAction (라이브는 없음)',
-      "topAction:{ id:'hubViewerBtn', labelK:'openViewer' }" in SHEET
-      and "topAction:{ id:'v265DiaryBtn', labelK:'openDiary' }" in SHEET
-      and "topAction:{ act:'weather', labelK:'openWeather' }" in SHEET)
+    check('그룹 폴더 6개 통일 topAction — %s %s' % (key, nxt), key in SHEET and label in SHEET)
 check('hero topAction 실행기 — runTopAction 이 prep(v238PreTripOpen)·airport(jbTravelHub.apOpenModal)·weather·id click 처리',
       'function runTopAction(act, topId){' in SHEET and "window.jb215.run('pretrip')" in SHEET
       and 'window.v238PreTripOpen' in SHEET and 'window.jbTravelHub.apOpenModal' in SHEET
       and 'bypassClick = true;' in SHEET and "var b = el(act.id || topId); if(b) b.click();" in SHEET)
-check('topAction HTML — 색상 강조 버튼 + 메인 배지 + › (data-v352-top-main)',
+check('topAction HTML — 골드 라벨만 (메인 배지·› 치브론 없음) · data-v352-top-main',
       'data-v352-top-main="1"' in SHEET and '<span class="v352topLab">' in SHEET
-      and '<span class="v352mainbadge">' in SHEET and 'v352topGo' in SHEET)
-check('CSS — topAction 골드 그라데이션·테두리·메인 배지·sticky + 다크 모드 대비',
-      '#v347SheetTopAct{position:sticky;top:0;z-index:4;' in SHEET
+      and '<span class="v352mainbadge">' not in SHEET and 'v352topGo" aria-hidden' not in SHEET)
+check('CSS — topAction 골드 그라데이션·테두리·가운데 정렬·sticky + 다크 모드 대비',
+      '#v347SheetTopAct{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:center;' in SHEET
+      and 'text-align:center;cursor:pointer' in SHEET
+      and '#v347SheetTopAct .v352topLab{flex:1 1 auto;min-width:0;text-align:center}' in SHEET
       and 'background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%)' in SHEET
       and 'border:2px solid #b45309' in SHEET
-      and '#v347SheetTopAct .v352mainbadge{' in SHEET and 'background:#7c2d12;color:#fff7e6' in SHEET
-      and 'html[data-theme="dark"] #v347SheetTopAct{' in SHEET
-      and 'html[data-theme="dark"] #v347SheetTopAct .v352mainbadge{background:#fff7e6;color:#7c2d12}' in SHEET)
+      and 'html[data-theme="dark"] #v347SheetTopAct{' in SHEET)
 check('CSS — [퀵앱] 알약(골드 그라데이션·알약 999px·liveFullModal 우상단 고정) + 다크 모드',
       '.v352qpill{' in SHEET and 'border-radius:999px' in SHEET and 'min-height:34px' in SHEET
       and '#liveFullModal > .v352qpill{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));right:10px;z-index:60}' in SHEET
@@ -326,8 +322,8 @@ try:
         # ---------- A) 390×844 ----------
         ctx, pg, errs = fresh(390, 844)
         s0 = st(pg)
-        check('PW 390: 여행 비서 열림 · 모듈 v352 · [퀵앱] 알약 4개 · 본 기능 topAction 없음(첫 화면)',
-              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 352
+        check('PW 390: 여행 비서 열림 · 모듈 v353 · [퀵앱] 알약 0개 · 시트 닫힘(첫 화면)',
+              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 353
               and len(s0['pill']) == 0 and not s0['sheet'], len(s0['pill']))
         check('PW 390: 9번째 🌤️ 아이콘 아래 "날씨" 라벨 표시 (비어 있지 않고 보임)',
               s0['wxLab'] == '날씨' and s0['wxLabR'] and s0['wxLabR']['w'] > 10 and s0['wxLabR']['h'] > 8, s0['wxLabR'])
@@ -344,50 +340,46 @@ try:
         s1 = st(pg)
         check('PW 390 ①: 🪪 입국심사 한꺼번에 보기 탭 → 바텀시트 없이 #v171Viewer 전체 화면이 바로 열림',
               s1['viewer'] and not s1['sheet'], (s1['viewer'], s1['sheet']))
-        pv = [x for x in s1['pill'] if x['id'] == 'v352Qpill_hubViewerBtn']
-        check('PW 390 ①: 열린 전체 화면 위/오른쪽에 [⚡ 퀵앱] 알약 1개 보임 (문구 "퀵앱")',
-              len(pv) == 1 and '퀵앱' in pv[0]['txt'] and pv[0]['r']['y'] < 100 and pv[0]['r']['x'] > 250, pv)
-        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_viewer_quick_pill.png'))
-        pg.evaluate("() => { document.getElementById('v352Qpill_hubViewerBtn').click(); }")
-        pg.wait_for_timeout(800)
-        s1b = st(pg)
-        check('PW 390 ①: [퀵앱] 알약 탭 → 전체 화면 닫히고 입국심사 그룹 바텀시트 (6개 · 맨 위 본 기능 버튼 + 메인 배지)',
-              s1b['sheet'] and not s1b['viewer'] and s1b['sheetItems'] == ['immStrict', 'visa', 'taxRefund', 'customs', 'taxiHotel', 'vault']
-              and '한꺼번에 보기' in s1b['sheetTop'] and s1b['badge'] == '메인', (s1b['sheetTitle'], s1b['sheetTop']))
+        check('PW 390 ①: 열린 입국심사 전체 화면에 [⚡ 퀵앱] 알약 0개 (v353 단독 원터치)',
+              len(s1['pill']) == 0, s1['pill'])
+        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_viewer_no_pill.png'))
         close_any(pg)
 
         # ① 여행 일기 — 탭 즉시 모달
         pg.click('#v265DiaryBtn')
         pg.wait_for_timeout(600)
         s2 = st(pg)
-        pd_ = [x for x in s2['pill'] if x['id'] == 'v352Qpill_v265DiaryBtn']
-        check('PW 390 ①: 📸 여행 일기 탭 → 바텀시트 없이 일기 모달 바로 열림 + [퀵앱] 알약',
-              s2['diary'] and not s2['sheet'] and len(pd_) == 1 and '퀵앱' in pd_[0]['txt'], (s2['diary'], pd_))
-        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_diary_quick_pill.png'))
-        pg.evaluate("() => { document.getElementById('v352Qpill_v265DiaryBtn').click(); }")
-        pg.wait_for_timeout(800)
+        check('PW 390 ①: 📸 여행 일기 탭 → 그룹 폴더 시트 (일기·코스 공유 · 베스트 여행기) · 맨 위 골드 "여행 일기 열기" (메인 배지 없음)',
+              s2['sheet'] and not s2['diary'] and s2['sheetTitle'] == '📸 여행 일기'
+              and s2['sheetItems'] == ['v288DiaryShare', 'v288BestTrip'] and '여행 일기 열기' in s2['sheetTop']
+              and s2['badge'] == '' and '메인' not in s2['sheetTop'] and len(s2['pill']) == 0,
+              (s2['sheetTitle'], s2['sheetItems'], s2['sheetTop']))
+        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_diary_sheet_main_button.png'))
+        pg.click('#v347SheetTopAct')
+        pg.wait_for_timeout(700)
         s2b = st(pg)
-        check('PW 390 ①: 일기 [퀵앱] 알약 → 일기 닫힘 + 여행 일기 시트 (일기·코스 공유 · 베스트 여행기)',
-              s2b['sheet'] and not s2b['diary'] and s2b['sheetTitle'] == '📸 여행 일기'
-              and s2b['sheetItems'] == ['v288DiaryShare', 'v288BestTrip'], (s2b['sheetTitle'], s2b['sheetItems']))
+        check('PW 390 ①: 여행 일기 시트 맨 위 버튼 → 일기 모달 열림 · 시트 닫힘',
+              s2b['diary'] and not s2b['sheet'], (s2b['diary'], s2b['sheet']))
         close_any(pg)
 
         # ① 날씨 — 탭 즉시 날씨 모달 (가로 펼침 아님)
         pg.click('#v210HubBtn')
         pg.wait_for_timeout(700)
         s3 = st(pg)
-        pw_ = [x for x in s3['pill'] if x['id'] == 'v352Qpill_v210HubBtn']
-        check('PW 390 ①: 🌤️ 날씨 탭 → 바텀시트·가로 펼침 없이 #weatherModal 바로 열림 + [퀵앱] 알약',
-              s3['weather'] and not s3['sheet'] and not s3['forkOpen'] and len(pw_) == 1 and '퀵앱' in pw_[0]['txt'],
-              (s3['weather'], s3['sheet'], s3['forkOpen']))
-        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_weather_quick_pill.png'))
-        pg.evaluate("() => { document.getElementById('v352Qpill_v210HubBtn').click(); }")
+        check('PW 390 ①: 🌤️ 날씨 탭 → 그룹 폴더 시트 ("🌤️ 날씨" · 옷차림·자외선·비 · 맨 위 "오늘 날씨 열기" 골드 버튼) · 가로 펼침 없음',
+              s3['sheet'] and not s3['weather'] and not s3['forkOpen'] and s3['sheetTitle'] == '🌤️ 날씨'
+              and s3['sheetItems'] == ['wxClothes', 'wxUv', 'wxRain'] and '오늘 날씨 열기' in s3['sheetTop']
+              and s3['badge'] == '' and len(s3['pill']) == 0,
+              (s3['sheetTitle'], s3['sheetItems'], s3['sheetTop'], s3['forkOpen']))
+        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_weather_sheet_main_button.png'))
+        pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(800)
         s3b = st(pg)
-        check('PW 390 ①: 날씨 [퀵앱] 알약 → 날씨 닫힘 + "🌤️ 날씨" 시트 (옷차림·자외선·비) · 맨 위 "오늘 날씨 열기"',
-              s3b['sheet'] and not s3b['weather'] and s3b['sheetTitle'] == '🌤️ 날씨'
-              and s3b['sheetItems'] == ['wxClothes', 'wxUv', 'wxRain'] and '오늘 날씨 열기' in s3b['sheetTop'],
-              (s3b['sheetTitle'], s3b['sheetItems'], s3b['sheetTop']))
+        check('PW 390 ①: 날씨 시트 맨 위 버튼 → #weatherModal 열림 (가로 펼침 아님) · 시트 닫힘',
+              s3b['weather'] and not s3b['sheet'] and not s3b['forkOpen'], (s3b['weather'], s3b['sheet'], s3b['forkOpen']))
+        close_any(pg)
+        pg.evaluate("() => { document.getElementById('v210HubBtn').click(); }")
+        pg.wait_for_timeout(600)
         pg.evaluate("() => { document.querySelector('#v347Sheet [data-v347-item=\"wxClothes\"]').click(); }")
         pg.wait_for_timeout(800)
         s3c = st(pg)
@@ -399,17 +391,9 @@ try:
         pg.click('#aiLiveBtn')
         pg.wait_for_timeout(900)
         s4 = st(pg)
-        pl = [x for x in s4['pill'] if x['id'] == 'v352Qpill_aiLiveBtn']
-        check('PW 390 ①: 🎥 라이브 탭 → 바텀시트 없이 #liveFullModal 전체 화면 바로 열림 + [퀵앱] 알약(우상단)',
-              s4['live'] and not s4['sheet'] and len(pl) == 1 and '퀵앱' in pl[0]['txt']
-              and pl[0]['r']['x'] > 250 and 40 < pl[0]['r']['y'] < 120, (s4['live'], pl))
-        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_live_quick_pill.png'))
-        pg.evaluate("() => { document.getElementById('v352Qpill_aiLiveBtn').click(); }")
-        pg.wait_for_timeout(900)
-        s4b = st(pg)
-        check('PW 390 ①: 라이브 [퀵앱] 알약 → 라이브 닫힘 + 라이브 시트 (AI 쇼핑·약국·가격·알레르기·웹 번역)',
-              s4b['sheet'] and not s4b['live'] and s4b['sheetTitle'] == '🎥 라이브'
-              and s4b['sheetItems'] == ['aiShop', 'aiPharm', 'aiPrice', 'allergyScan', 'webTr'], (s4b['sheetTitle'], s4b['sheetItems']))
+        check('PW 390 ①: 🎥 라이브 탭 → 바텀시트 없이 #liveFullModal 전체 화면 바로 열림 · [퀵앱] 알약 0개',
+              s4['live'] and not s4['sheet'] and len(s4['pill']) == 0, (s4['live'], s4['pill']))
+        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_live_no_pill.png'))
         close_any(pg)
 
         # ② 꾹 누르기 → 같은 바텀시트 (본 기능이 덮지 않는다)
@@ -420,9 +404,8 @@ try:
         pg.mouse.up()
         pg.wait_for_timeout(450)
         s5 = st(pg)
-        check('PW 390 ①: 입국심사 아이콘 꾹 누르기(350ms) → 같은 바텀시트 열림 · 전체 화면은 안 열림',
-              s5['sheet'] and not s5['viewer'] and s5['sheetItems'] == ['immStrict', 'visa', 'taxRefund', 'customs', 'taxiHotel', 'vault'],
-              (s5['sheet'], s5['viewer'], s5['sheetItems']))
+        check('PW 390 ①: 입국심사 아이콘 꾹 누르기(350ms) → 시트·전체 화면 모두 안 열림 (v353 단독 원터치)',
+              not s5['sheet'] and not s5['viewer'], (s5['sheet'], s5['viewer']))
         close_any(pg)
         pg.wait_for_timeout(200)
 
@@ -430,9 +413,9 @@ try:
         pg.click('#v205RestToggle')
         pg.wait_for_timeout(600)
         g1 = st(pg)
-        check('PW 390 ②: 🍽️ 레스토랑 탭 → 시트 (기존 5개) · 맨 위 골드 그라데이션 "메뉴주문 열기" + 메인 배지 (sticky)',
+        check('PW 390 ②: 🍽️ 레스토랑 탭 → 시트 (기존 5개) · 맨 위 골드 그라데이션 "메뉴주문 열기" (메인 배지 없음 · sticky)',
               g1['sheet'] and g1['sheetItems'] == ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger']
-              and '레스토랑 메뉴주문 열기' in g1['sheetTop'] and g1['badge'] == '메인'
+              and '레스토랑 메뉴주문 열기' in g1['sheetTop'] and g1['badge'] == '' and '메인' not in g1['sheetTop']
               and 'linear-gradient' in g1['topGrad'] and g1['topPos'] == 'sticky', (g1['sheetTop'], g1['topGrad'][:60], g1['topPos']))
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_rest_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
@@ -446,8 +429,9 @@ try:
         pg.wait_for_timeout(600)
         g2 = st(pg)
         check('PW 390 ②: 🧳 출국준비서류 시트 — 맨 위 "여행 전 필수 등록 열기" 색상 강조 버튼',
-              g2['sheet'] and len(g2['sheetItems']) == 9 and '여행 전 필수 등록 열기' in g2['sheetTop']
-              and g2['badge'] == '메인' and 'linear-gradient' in g2['topGrad'], g2['sheetTop'])
+              g2['sheet'] and g2['sheetItems'] == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course', 'docent', 'visa', 'taxRefund', 'customs', 'vault']
+              and '여행 전 필수 등록 열기' in g2['sheetTop']
+              and g2['badge'] == '' and '메인' not in g2['sheetTop'] and 'linear-gradient' in g2['topGrad'], g2['sheetTop'])
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_prep_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(900)
@@ -460,7 +444,7 @@ try:
         pg.wait_for_timeout(600)
         g3 = st(pg)
         check('PW 390 ②: 🛫 공항 혼잡도 시트 — 맨 위 "공항 혼잡도 열기" 색상 강조 버튼',
-              g3['sheet'] and '공항 혼잡도 열기' in g3['sheetTop'] and g3['badge'] == '메인', g3['sheetTop'])
+              g3['sheet'] and g3['sheetItems'] == ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge', 'immStrict', 'taxiHotel'] and '공항 혼잡도 열기' in g3['sheetTop'] and g3['badge'] == '', g3['sheetTop'])
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_airitaly_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(1000)
@@ -473,7 +457,7 @@ try:
         pg.wait_for_timeout(600)
         g4 = st(pg)
         check('PW 390 ②: 🚇 대중교통 시트 — 맨 위 "대중교통 열기" 색상 강조 버튼',
-              g4['sheet'] and '대중교통 열기' in g4['sheetTop'] and g4['badge'] == '메인', g4['sheetTop'])
+              g4['sheet'] and '대중교통 열기' in g4['sheetTop'] and g4['badge'] == '', g4['sheetTop'])
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_transit_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(900)
@@ -510,26 +494,21 @@ try:
         # ---------- C) English UI — [퀵앱] → Quick · 메인 → Main · 날씨 → Weather ----------
         ctx, pg, errs = fresh(390, 844, lang='en')
         e0 = st(pg)
-        check('PW EN: 날씨 라벨 "Weather" · [Quick] 알약 문구 적용 준비',
-              e0['wxLab'] == 'Weather', e0['wxLab'])
+        check('PW EN: 날씨 라벨 "Weather" · 알약 0개',
+              e0['wxLab'] == 'Weather' and len(e0['pill']) == 0, e0['wxLab'])
         pg.click('#v265DiaryBtn')
         pg.wait_for_timeout(600)
-        ep = [x for x in st(pg)['pill'] if x['id'] == 'v352Qpill_v265DiaryBtn']
-        check('PW EN: 여행 일기 모달 안 알약 문구 "Quick" (7개 국어 라벨)',
-              len(ep) == 1 and 'Quick' in ep[0]['txt'], ep)
-        pg.screenshot(path=os.path.join(SHOTS, 'v352_390_diary_quick_pill_en.png'))
-        pg.evaluate("() => { document.getElementById('v352Qpill_v265DiaryBtn').click(); }")
-        pg.wait_for_timeout(800)
         e1 = st(pg)
-        check('PW EN: 일기 시트 맨 위 본 기능 버튼 "Main" 배지 + 영어 라벨',
-              e1['sheet'] and e1['badge'] == 'Main' and 'Open travel diary' in e1['sheetTop'], (e1['sheetTop'], e1['badge']))
+        check('PW EN: 여행 일기 탭 → 시트 맨 위 골드 버튼 "Open travel diary" (메인 배지 없음 · 알약 없음)',
+              e1['sheet'] and not e1['diary'] and e1['badge'] == '' and 'Open travel diary' in e1['sheetTop']
+              and 'Main' not in e1['sheetTop'] and len(e1['pill']) == 0, (e1['sheetTop'], e1['badge']))
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_diary_sheet_main_button_en.png'))
         close_any(pg)
         pg.evaluate("() => { document.getElementById('v205RestToggle').click(); }")
         pg.wait_for_timeout(600)
         e2 = st(pg)
-        check('PW EN: 레스토랑 시트 — "Open restaurant menu order" + Main 배지',
-              'Open restaurant menu order' in e2['sheetTop'] and e2['badge'] == 'Main', e2['sheetTop'])
+        check('PW EN: 레스토랑 시트 — "Open restaurant menu order" · 메인 배지 없음',
+              'Open restaurant menu order' in e2['sheetTop'] and e2['badge'] == '' and 'Main' not in e2['sheetTop'], e2['sheetTop'])
         close_any(pg)
         check('PW EN: pageerror 0', len(errs) == 0, errs[:4])
         ctx.close()

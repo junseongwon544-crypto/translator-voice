@@ -3,8 +3,8 @@
 
   python3 tests/v341_final_fixes.py [index.html 경로]
 
-  ① 버전 352 / 1.0.152 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v341 공지 7개 국어 맨 위
-     · v318 진단 접두어 v352 route= · v318/v337/v339/v340 version 352 · index ≤ 4,290,000 B · SHA-256 · esprima · 부트 로드
+  ① 버전 352 / 1.0.153 — index 푸터 2곳 · V265_VERSION 347 · gradle · v160-i18n 7개 국어 · v341 공지 7개 국어 맨 위
+     · v318 진단 접두어 v353 route= · v318/v337/v339/v340 version 352 · index ≤ 4,290,000 B · SHA-256 · esprima · 부트 로드
   ② #1 10초 대기 — v318 quickjs: 연속 -30dB 마이크 레벨(주변 소음)만 들어와도 10~13초 안에 paused=true
      · 조용하면 10초 · 실제 발화(speechStart)는 대기 시계를 되돌림 · noteVoiceLevel 은 lastActivityAt 을 건드리지 않음
   ③ #2 켜놓기 — v339 startLock/tick 가 v177 예약('away' 되살림)을 지우고 자동 대화 충돌을 막음 · v341 lockGuard quickjs
@@ -73,23 +73,23 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.152 · v341 공지 7개 국어 맨 위 · 자산 SHA · esprima · 부트 로드]')
+print('\n[① 버전 352 / 1.0.153 · v341 공지 7개 국어 맨 위 · 자산 SHA · esprima · 부트 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 352 · versionName "1.0.152"',
-      re.search(r'versionCode\s*=\s*352\b', GRADLE_TXT) is not None and 'versionName = "1.0.152"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.152 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.152 · 1.0.140 잔존 0',
-      html.count('June bee Version 1.0.152') == 2
-      and "var V265_VERSION = '1.0.' + '152', V265_VERSION_CODE = 352;" in html
-      and "ver = '1.0.' + '152'" in html
+check('build.gradle.kts versionCode 353 · versionName "1.0.153"',
+      re.search(r'versionCode\s*=\s*353\b', GRADLE_TXT) is not None and 'versionName = "1.0.153"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.153 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.153 · 1.0.140 잔존 0',
+      html.count('June bee Version 1.0.153') == 2
+      and "var V265_VERSION = '1.0.' + '153', V265_VERSION_CODE = 353;" in html
+      and "ver = '1.0.' + '153'" in html
       and '1.0.140' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.152 · 1.0.140 잔존 0',
-      V160.count('June bee Version 1.0.152') == 7 and '1.0.140' not in V160)
-check('v318 version 352 · 진단 접두어 v352 route= · v337 version 352 · v339 version 352 · v340 VERSION 347',
-      'version: 352,' in V318 and "var dgTxt = 'v352 route=' + route" in V318 and 'v340 route=' not in V318
-      and 'version: 352,' in V337 and 'version: 352,' in V339 and 'var VERSION = 352;' in V340)
+check('v160-i18n appVersion 7개 국어 1.0.153 · 1.0.140 잔존 0',
+      V160.count('June bee Version 1.0.153') == 7 and '1.0.140' not in V160)
+check('v318 version 352 · 진단 접두어 v353 route= · v337 version 352 · v339 version 352 · v340 VERSION 347',
+      'version: 353,' in V318 and "var dgTxt = 'v353 route=' + route" in V318 and 'v340 route=' not in V318
+      and 'version: 353,' in V337 and 'version: 353,' in V339 and 'var VERSION = 353;' in V340)
 check('v341 공지 카드 7개 국어 noticeBody 맨 위 · v340 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v352 업데이트" % lg) in NOTICES for lg in LANGS)
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v353 업데이트" % lg) in NOTICES for lg in LANGS)
       and NOTICES.find('✨ June bee v342 업데이트') < NOTICES.find('✨ June bee v340 업데이트'))
 cards = re.findall(r'✨ June bee v342 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
 check('v341 공지 — 7장 추출 · 비한국어 한글 0건 · 핵심 문구(언어·국기·오프라인팩·10초·켜놓기·핸즈프리)',

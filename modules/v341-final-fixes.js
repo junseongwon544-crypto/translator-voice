@@ -113,8 +113,17 @@
     try{
       ensureFlags();
       var s = stNow();
-      var fs = flagFor(s ? s.sl : ''), ft = flagFor(s ? s.tl : '');
+      /* v353: 자동 번역 직후 방향 라벨(v310)이 글씨를 바꿔도 국기가 엇갈리지 않게
+         — 국기는 sl·tl 대신 화면에 보이는 라벨 글씨에서 읽는다 (없으면 예전처럼 sl·tl) */
       var a = el('v341SrcFlag'), b = el('v341TgtFlag');
+      var slL = el('srcLabel'), tlL = el('tgtLabel');
+      var fs, ft;
+      if(typeof window.jb353FlagForLabel === 'function'){
+        fs = window.jb353FlagForLabel(slL ? slL.textContent : '', s ? s.sl : '');
+        ft = window.jb353FlagForLabel(tlL ? tlL.textContent : '', s ? s.tl : '');
+      } else {
+        fs = flagFor(s ? s.sl : ''); ft = flagFor(s ? s.tl : '');
+      }
       if(a && a.textContent !== fs) a.textContent = fs;
       if(b && b.textContent !== ft) b.textContent = ft;
       return fs + '|' + ft;
@@ -240,7 +249,7 @@
       window.v341KeepScreen = v341KeepScreen;
       window.v341SwapToast = swapToast;
       window.jb341 = {
-        version: 352,
+        version: 353,
         tick: tick, init: init,
         injectCss: injectCss, ensureFlags: ensureFlags, syncFlags: syncFlags, flagFor: flagFor,
         swapToast: swapToast, wireSwap: wireSwap,

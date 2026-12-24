@@ -15,7 +15,7 @@
       - 최근 8초 버퍼 매칭 · 자동 대화 모드·이어폰 모드에서만 · 일상 대화 오작동 0
       - 발동 → v220 /sos-start + 30초 /sos-ping(중복 시작 안 함) → 비상 연락처 있으면 추적 링크 sms: → 🚨 최대 볼륨 고음 사이렌
       - ⏹️ 중지: 지문 없이 오직 4자리 PIN(#v220PinModal)만 — 사이렌과 추적 동시 중지
-  · versionCode 248 / versionName 1.0.152 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
+  · versionCode 248 / versionName 1.0.153 · v221 공지 7개 국어 맨 위 · 새 문구 7개 국어 한글 0건
 
   python3 tests/v221_earphone_and_voice_sos.py
 """
@@ -143,13 +143,13 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 352', vc is not None and int(vc.group(1)) == 352, vc.group(1) if vc else '')
-check('gradle versionName 1.0.152', vn is not None and vn.group(1) == '1.0.152', vn.group(1) if vn else '')
-check('푸터 1.0.152', '<div class="footver">June bee Version 1.0.152</div>' in html)
-check('여행비서 버전 표기 1.0.152', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.152',
+check('gradle versionCode 353', vc is not None and int(vc.group(1)) == 353, vc.group(1) if vc else '')
+check('gradle versionName 1.0.153', vn is not None and vn.group(1) == '1.0.153', vn.group(1) if vn else '')
+check('푸터 1.0.153', '<div class="footver">June bee Version 1.0.153</div>' in html)
+check('여행비서 버전 표기 1.0.153', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.153',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None)
-check('1.0.152 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.152') == 9, str(html.count('1.0.152')))
+check('1.0.153 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.153') == 9, str(html.count('1.0.153')))
 check('1.0.21 잔재 0', html.count('1.0.21') == 0, str(html.count('1.0.21')))
 check('v221 공지 카드 7개 국어', html.count('✨ June bee v221 ') == 7, str(html.count('✨ June bee v221 ')))
 cards = re.findall(r'✨ June bee v221 [^<]*</b><span class="ntx">([^<]*)</span>', html)
