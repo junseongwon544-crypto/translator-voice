@@ -95,6 +95,8 @@ import android.webkit.WebViewClient
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
+import androidx.activity.ComponentDialog
+import androidx.activity.OnBackPressedCallback
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
@@ -3809,6 +3811,31 @@ class MainActivity : Activity() {
             } catch (t: Throwable) {
                 Log.w(TAG, "v299 렌즈 열기 실패: ${t.message}")
                 return "failed"
+            }
+        }
+
+        /**
+         * v365 (#21) 📤 글·링크 공유 — Android 기본 공유 시트(ACTION_SEND text/plain)로 카톡·문자·라인 등에 보낸다.
+         *   반환: "ok" | "nocontent" | "failed"
+         */
+        @JavascriptInterface
+        fun shareText(text: String?, title: String?): String {
+            val tx = (text ?: "").trim()
+            if (tx.isEmpty()) return "nocontent"
+            return try {
+                val tt = (title ?: "").trim()
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, tx)
+                    if (tt.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, tt)
+                }
+                ui.post {
+                    try { startActivity(Intent.createChooser(send, if (tt.isNotEmpty()) tt else "Share")) } catch (t: Throwable) { Log.w(TAG, "v365 공유 시트 실패: ${t.message}") }
+                }
+                "ok"
+            } catch (t: Throwable) {
+                Log.w(TAG, "v365 글 공유 실패: ${t.message}")
+                "failed"
             }
         }
 
@@ -9367,7 +9394,9 @@ class MainActivity : Activity() {
     private fun showAppBrowser(url: String, title: String, targetLang: String, shop: Boolean) {
         try {
             closeAppBrowser()
-            val dlg = Dialog(this)
+            /* v365 (#16): targetSdk 36 예측형 뒤로 가기에서 KEYCODE_BACK 이 오지 않아 창이 통째로 닫히던 문제 -
+               ComponentDialog + OnBackPressedCallback 으로 뒤로 가기를 받아 wv.canGoBack() 이면 한 칸 뒤로, 더 갈 곳이 없을 때만 닫는다 */
+            val dlg = ComponentDialog(this)
             dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
             appBrowserDialog = dlg
             val root = LinearLayout(this).apply {
@@ -9382,8 +9411,8 @@ class MainActivity : Activity() {
             }
             val wv = WebView(this)
             appBrowserWebView = wv
-            /* v359: 외부 예약 페이지(aviasales 등 제휴 도메인)는 자동 번역 기본 OFF — 사이트 자체 언어 그대로 */
-            var trOn = !v359IsBookingHost(url)
+            /* v365 (#15): 인앱 브라우저 웹 화면 전체(예약·제휴 도메인 포함) 기본 자동 번역 ON — v359 예약 도메인 예외 제거 */
+            var trOn = true
             var trTouched = false
             val trTl = v233TrLang(targetLang)
             val addrEdit = EditText(this).apply {
@@ -9561,12 +9590,9 @@ class MainActivity : Activity() {
                 override fun onPageStarted(view: WebView?, u: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, u, favicon)
                     try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
-                    /* v359: 사용자가 직접 토글하지 않았으면 예약·제휴 도메인에서만 자동 번역 OFF (그 외는 기본 ON) */
+                    /* v365 (#15): 사용자가 직접 토글하지 않았으면 어느 도메인이든 자동 번역 기본 ON 유지 */
                     try {
-                        if (!trTouched) {
-                            val wantOn = !v359IsBookingHost(u ?: "")
-                            if (wantOn != trOn) { trOn = wantOn; v233PaintTr() }
-                        }
+                        if (!trTouched && !trOn) { trOn = true; v233PaintTr() }
                     } catch (e: Exception) { }
                 }
 
@@ -9604,15 +9630,18 @@ class MainActivity : Activity() {
             root.addView(wv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             dlg.setContentView(root)
             dlg.setCanceledOnTouchOutside(false)
-            // 뒤로 가기 한 번 — 페이지 안에 뒤로 갈 기록이 있으면 한 칸 뒤로, 아니면 닫아서 라이브로 복귀
-            dlg.setOnKeyListener { _, keyCode, event ->
-                if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event != null && event.action == android.view.KeyEvent.ACTION_UP) {
-                    try {
-                        val w = appBrowserWebView
-                        if (w != null && w.canGoBack()) { w.goBack(); true } else { closeAppBrowser(); true }
-                    } catch (e: Exception) { closeAppBrowser(); true }
-                } else false
-            }
+            // v365 (#16): 뒤로 가기 — 페이지 안에 뒤로 갈 기록이 있으면 한 칸 뒤로, 없을 때만 닫아서 이전 화면으로 복귀
+            //   (예측형 뒤로 가기에서도 받도록 OnBackPressedCallback 사용 · 예전 KEYCODE_BACK setOnKeyListener 는 제거)
+            try {
+                dlg.onBackPressedDispatcher.addCallback(dlg, object : OnBackPressedCallback(true) {
+                    override fun handleOnBackPressed() {
+                        try {
+                            val w = appBrowserWebView
+                            if (w != null && w.canGoBack()) w.goBack() else closeAppBrowser()
+                        } catch (e: Exception) { closeAppBrowser() }
+                    }
+                })
+            } catch (e: Exception) { Log.w(TAG, "v365 뒤로 가기 콜백 등록 실패: ${e.message}") }
             dlg.setOnDismissListener {
                 try { appBrowserWebView?.stopLoading() } catch (e: Exception) { }
                 try { appBrowserWebView?.destroy() } catch (e: Exception) { }
@@ -9659,16 +9688,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v359: 외부 예약·제휴 사이트(aviasales 등) — 그 사이트 자체 언어로 보여 주려고 앱 자동 번역을 기본 OFF로 연다 */
-    private fun v359IsBookingHost(raw: String): Boolean {
-        val h = try { Uri.parse((raw ?: "").trim()).host?.lowercase(Locale.ROOT) ?: "" } catch (e: Exception) { "" }
-        if (h.isEmpty()) return false
-        val hosts = listOf("aviasales", "jetradar", "hotellook", "agoda", "booking.com", "trip.com", "ctrip", "tripadvisor",
-            "expedia", "hotels.com", "kayak", "skyscanner", "momondo", "airbnb", "priceline", "traveloka", "klook",
-            "tiket.com", "twiket", "onlinetours", "level.travel", "cheaptickets", "tutu.ru", "biletix", "flightnetwork")
-        for (x in hosts) { if (h.contains(x)) return true }
-        return false
-    }
+    /* v365 (#15): v359IsBookingHost() 예약·제휴 도메인 자동 번역 OFF 예외 제거 — 모든 웹 화면 자동 번역 기본 ON */
 
     /** v233: 주소창에 친 글자 → 이동할 URL. http(s) 는 그대로, 도메인이면 https:// 를 붙이고, 그 밖의 검색어는 Google 검색. */
     private fun v233BrowserTarget(raw: String): String {
@@ -9717,15 +9737,12 @@ class MainActivity : Activity() {
         return sb.toString().trim()
     }
 
-    /** v233: 한 덩어리 글을 구글 번역으로 — translate.googleapis.com(gtx) 우선, clients5 두 주소 폴백 */
+    /** v233: 한 덩어리 글을 구글 번역으로
+     *  v365 (#15): translate.googleapis.com(gtx) 봇 차단이 잦아 clients5.google.com/translate_a/t 를 1순위로, gtx · clients5 single 은 폴백 */
     private fun v233TranslateText(text: String, tl: String): String? {
         val enc = Uri.encode(text)
         val lt = Uri.encode(tl)
-        val urls = listOf(
-            "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=$lt&q=$enc",
-            "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=$lt&q=$enc",
-            "https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t&sl=auto&tl=$lt&q=$enc"
-        )
+        val urls = v233TranslateUrls(enc, lt)
         for (u in urls) {
             var conn: HttpURLConnection? = null
             try {
@@ -9748,6 +9765,13 @@ class MainActivity : Activity() {
         }
         return null
     }
+
+    /** v365 (#15): 인앱 브라우저 번역 주소 순서 — 1순위 clients5.google.com/translate_a/t · 2순위 gtx · 3순위 clients5 single */
+    private fun v233TranslateUrls(enc: String, lt: String): List<String> = listOf(
+        "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=$lt&q=$enc",
+        "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=$lt&q=$enc",
+        "https://clients5.google.com/translate_a/single?client=dict-chrome-ex&dt=t&sl=auto&tl=$lt&q=$enc"
+    )
 
     /** v233: 인앱 브라우저 자동 번역 스크립트 — 설치돼 있으면 그대로 두고, 마지막에 jbTrSet(on, tl) 만 부른다 */
     private fun v233TrScript(on: Boolean, tl: String): String {
@@ -9772,7 +9796,8 @@ class MainActivity : Activity() {
                     val key = lang + "|" + s
                     val hit = cache[key]
                     if (hit != null) { out.put(hit); continue }
-                    if (fail >= 2 && ok == 0) { out.put(s); continue }
+                    /* v365 (#15): 조기 포기 완화 — 2건 실패 만에 포기하지 않고 4건까지는 다음 문장으로 계속 시도한다 */
+                    if (fail >= 4 && ok == 0) { out.put(s); continue }
                     val tr = try { v233TranslateText(s, lang) } catch (t: Throwable) { null }
                     if (!tr.isNullOrBlank()) {
                         ok++

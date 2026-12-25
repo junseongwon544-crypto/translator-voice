@@ -22,31 +22,32 @@
   var T = {
     sheetAria:{ko:'하위 퀵앱 바텀시트', en:'Quick app bottom sheet', ja:'クイックアプリのボトムシート', zh:'快捷应用底部面板', th:'แผงแอปด่วนด้านล่าง', vi:'Bảng ứng dụng nhanh dưới màn hình', es:'Panel inferior de accesos rápidos'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    allTitle:{ko:'🧰 전체 도구', en:'🧰 All tools', ja:'🧰 すべてのツール', zh:'🧰 全部工具', th:'🧰 เครื่องมือทั้งหมด', vi:'🧰 Tất cả công cụ', es:'🧰 Todas las herramientas'},
+    allTitle:{ko:'전체 도구', en:'All tools', ja:'すべてのツール', zh:'全部工具', th:'เครื่องมือทั้งหมด', vi:'Tất cả công cụ', es:'Todas las herramientas'},
     allSub:{ko:'카테고리에서 골라 한 번에 · 화면 이동 없이', en:'Pick from categories · without leaving this screen', ja:'カテゴリから選んですぐ · 画面移動なし', zh:'按分类选择 · 不离开当前画面', th:'เลือกตามหมวดหมู่ · ไม่ต้องเปลี่ยนหน้าจอ', vi:'Chọn theo danh mục · không đổi màn hình', es:'Elige por categoría · sin cambiar de pantalla'},
-    catTrans:{ko:'🗣️ 번역', en:'🗣️ Translate', ja:'🗣️ 翻訳', zh:'🗣️ 翻译', th:'🗣️ แปลภาษา', vi:'🗣️ Dịch', es:'🗣️ Traducir'},
-    catMove:{ko:'🚕 이동', en:'🚕 Transport', ja:'🚕 移動', zh:'🚕 出行', th:'🚕 เดินทาง', vi:'🚕 Di chuyển', es:'🚕 Transporte'},
-    catDocs:{ko:'📄 서류', en:'📄 Documents', ja:'📄 書類', zh:'📄 证件资料', th:'📄 เอกสาร', vi:'📄 Giấy tờ', es:'📄 Documentos'},
-    catLife:{ko:'🌤️ 생활', en:'🌤️ Daily life', ja:'🌤️ くらし', zh:'🌤️ 生活', th:'🌤️ ชีวิตประจำวัน', vi:'🌤️ Đời sống', es:'🌤️ Día a día'},
-    catSafe:{ko:'🛡️ 안전', en:'🛡️ Safety', ja:'🛡️ 安全', zh:'🛡️ 安全', th:'🛡️ ปลอดภัย', vi:'🛡️ An toàn', es:'🛡️ Seguridad'},
-    catComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
-    catShop:{ko:'🛍️ 쇼핑·판독', en:'🛍️ Shop & scan', ja:'🛍️ ショッピング・判別', zh:'🛍️ 购物·识别', th:'🛍️ ช้อปและตรวจสอบ', vi:'🛍️ Mua sắm · nhận diện', es:'🛍️ Compras y escaneo'},
-    openViewer:{ko:'🪪 한꺼번에 보기 전체 화면', en:'🪪 Open all-in-one viewer', ja:'🪪 まとめて表示を全画面で開く', zh:'🪪 全屏打开集中查看', th:'🪪 เปิดจอดูทั้งหมดแบบเต็มจอ', vi:'🪪 Mở chế độ xem tất cả toàn màn hình', es:'🪪 Abrir visor conjunto a pantalla completa'},
-    openDiary:{ko:'📸 여행 일기 열기', en:'📸 Open travel diary', ja:'📸 旅行日記を開く', zh:'📸 打开旅行日记', th:'📸 เปิดไดอารี่ท่องเที่ยว', vi:'📸 Mở nhật ký du lịch', es:'📸 Abrir diario de viaje'},
-    openWeather:{ko:'🌤️ 오늘 날씨 열기', en:'🌤️ Open today’s weather', ja:'🌤️ 今日の天気を開く', zh:'🌤️ 打开今日天气', th:'🌤️ เปิดอากาศวันนี้', vi:'🌤️ Mở thời tiết hôm nay', es:'🌤️ Abrir el tiempo de hoy'},
-    deals:{ko:'🔥 뚝 떨어진 항공권', en:'🔥 Flight price drops', ja:'🔥 急落した航空券', zh:'🔥 大降价机票', th:'🔥 ตั๋วเครื่องบินราคาตก', vi:'🔥 Vé máy bay giảm sâu', es:'🔥 Billetes que caen'},
-    gems:{ko:'✨ 숨은 꿀기능', en:'✨ Hidden gems', ja:'✨ 隠れた便利機能', zh:'✨ 隐藏宝藏功能', th:'✨ ฟีเจอร์ลับสุดคุ้ม', vi:'✨ Tính năng ẩn hay ho', es:'✨ Funciones ocultas'},
+    catTrans:{ko:'번역', en:'Translate', ja:'翻訳', zh:'翻译', th:'แปลภาษา', vi:'Dịch', es:'Traducir'},
+    catMove:{ko:'이동', en:'Transport', ja:'移動', zh:'出行', th:'เดินทาง', vi:'Di chuyển', es:'Transporte'},
+    catDocs:{ko:'서류', en:'Documents', ja:'書類', zh:'证件资料', th:'เอกสาร', vi:'Giấy tờ', es:'Documentos'},
+    catLife:{ko:'생활', en:'Daily life', ja:'くらし', zh:'生活', th:'ชีวิตประจำวัน', vi:'Đời sống', es:'Día a día'},
+    catSafe:{ko:'안전', en:'Safety', ja:'安全', zh:'安全', th:'ปลอดภัย', vi:'An toàn', es:'Seguridad'},
+    catComm:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
+    catShop:{ko:'쇼핑·판독', en:'Shop & scan', ja:'ショッピング・判別', zh:'购物·识别', th:'ช้อปและตรวจสอบ', vi:'Mua sắm · nhận diện', es:'Compras y escaneo'},
+    openViewer:{ko:'한꺼번에 보기 전체 화면', en:'Open all-in-one viewer', ja:'まとめて表示を全画面で開く', zh:'全屏打开集中查看', th:'เปิดจอดูทั้งหมดแบบเต็มจอ', vi:'Mở chế độ xem tất cả toàn màn hình', es:'Abrir visor conjunto a pantalla completa'},
+    openDiary:{ko:'여행 일기 열기', en:'Open travel diary', ja:'旅行日記を開く', zh:'打开旅行日记', th:'เปิดไดอารี่ท่องเที่ยว', vi:'Mở nhật ký du lịch', es:'Abrir diario de viaje'},
+    openWeather:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy'},
+    deals:{ko:'뚝 떨어진 항공권', en:'Flight price drops', ja:'急落した航空券', zh:'大降价机票', th:'ตั๋วเครื่องบินราคาตก', vi:'Vé máy bay giảm sâu', es:'Billetes que caen'},
+    gems:{ko:'숨은 꿀기능', en:'Hidden gems', ja:'隠れた便利機能', zh:'隐藏宝藏功能', th:'ฟีเจอร์ลับสุดคุ้ม', vi:'Tính năng ẩn hay ho', es:'Funciones ocultas'},
     cols3:{ko:'3열 카드 그리드', en:'3-column grid', ja:'3列カード', zh:'3列卡片', th:'การ์ด 3 คอลัมน์', vi:'Lưới 3 cột', es:'Cuadrícula de 3 columnas'},
     /* v352 ① 단독 전체 화면형 모달 안 [퀵앱] 알약 · ② 그룹 시트 맨 위 메인 버튼(색상 강조 + 메인 배지) */
     quickPill:{ko:'퀵앱', en:'Quick', ja:'クイック', zh:'快捷', th:'แอปด่วน', vi:'App nhanh', es:'Apps'},
     quickPillAria:{ko:'이 그룹의 퀵앱 열기', en:'Open quick apps for this group', ja:'このグループのクイックアプリを開く', zh:'打开这组的快捷应用', th:'เปิดแอปด่วนของกลุ่มนี้', vi:'Mở ứng dụng nhanh của nhóm này', es:'Abrir las apps rápidas de este grupo'},
     mainBadge:{ko:'메인', en:'Main', ja:'メイン', zh:'主要', th:'หลัก', vi:'Chính', es:'Principal'},
-    openMenu:{ko:'🍽️ 레스토랑 메뉴주문 열기', en:'🍽️ Open restaurant menu order', ja:'🍽️ レストランのメニュー注文を開く', zh:'🍽️ 打开餐厅点餐', th:'🍽️ เปิดสั่งอาหารที่ร้านอาหาร', vi:'🍽️ Mở gọi món nhà hàng', es:'🍽️ Abrir pedido del restaurante'},
-    openPrep:{ko:'📋 여행 전 필수 등록 열기', en:'📋 Open pre-trip checklist', ja:'📋 出発前の必須登録を開く', zh:'📋 打开行前必办登记', th:'📋 เปิดรายการต้องลงทะเบียนก่อนเดินทาง', vi:'📋 Mở danh sách bắt buộc trước chuyến đi', es:'📋 Abrir registro obligatorio antes del viaje'},
-    openAirport:{ko:'🛫 공항 혼잡도 열기', en:'🛫 Open airport congestion', ja:'🛫 空港の混雑状況を開く', zh:'🛫 打开机场拥挤度', th:'🛫 เปิดความแออัดของสนามบิน', vi:'🛫 Mở mức đông sân bay', es:'🛫 Abrir congestión del aeropuerto'},
-    openTransit:{ko:'🚇 대중교통 열기', en:'🚇 Open public transit', ja:'🚇 公共交通を開く', zh:'🚇 打开公共交通', th:'🚇 เปิดขนส่งสาธารณะ', vi:'🚇 Mở giao thông công cộng', es:'🚇 Abrir transporte público'},
+    openMenu:{ko:'레스토랑 메뉴주문 열기', en:'Open restaurant menu order', ja:'レストランのメニュー注文を開く', zh:'打开餐厅点餐', th:'เปิดสั่งอาหารที่ร้านอาหาร', vi:'Mở gọi món nhà hàng', es:'Abrir pedido del restaurante'},
+    /* v365 (#17·#24): 📋 이모지 제거 + 3열 골드 카드에서 2줄을 넘지 않게 짧게 */
+    openPrep:{ko:'여행 전 필수 등록', en:'Pre-trip checklist', ja:'出発前の必須登録', zh:'行前必办登记', th:'รายการก่อนเดินทาง', vi:'Danh sách bắt buộc', es:'Registro obligatorio'},
+    openAirport:{ko:'공항 혼잡도 열기', en:'Open airport congestion', ja:'空港の混雑状況を開く', zh:'打开机场拥挤度', th:'เปิดความแออัดของสนามบิน', vi:'Mở mức đông sân bay', es:'Abrir congestión del aeropuerto'},
+    openTransit:{ko:'대중교통 열기', en:'Open public transit', ja:'公共交通を開く', zh:'打开公共交通', th:'เปิดขนส่งสาธารณะ', vi:'Mở giao thông công cộng', es:'Abrir transporte público'},
     wxLab:{ko:'날씨', en:'Weather', ja:'天気', zh:'天气', th:'อากาศ', vi:'Thời tiết', es:'Tiempo'},
-    wxAria:{ko:'🌤️ 오늘 날씨 열기', en:'🌤️ Open today’s weather', ja:'🌤️ 今日の天気を開く', zh:'🌤️ 打开今日天气', th:'🌤️ เปิดอากาศวันนี้', vi:'🌤️ Mở thời tiết hôm nay', es:'🌤️ Abrir el tiempo de hoy'}
+    wxAria:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -185,12 +186,13 @@
         'html[data-theme="dark"] #v347SheetClose{background:rgba(255,255,255,.08)}' +
         '#v347SheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 12px 4px}' +
         /* v352 ② 본 기능 열기(topAction) — 흰 퀵앱 카드와 한눈에 구분되는 브랜드 골드 그라데이션 + 메인 배지 (상단 고정) */
-        '#v347SheetTopAct{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;min-height:54px;border-radius:16px;border:2px solid #b45309;background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);color:#3b2300;font-family:inherit;font-size:14.5px;font-weight:900;line-height:1.25;letter-spacing:-.2px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(245,158,11,.34),inset 0 1px 0 rgba(255,255,255,.7)}' +
+        '#v347SheetTopAct{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 13px;min-height:54px;border-radius:16px;border:2px solid #b45309;background:linear-gradient(135deg,#ffe97a 0%,#ffd23f 55%,#f6b21b 100%);color:#3a2600;font-family:inherit;font-size:14.5px;font-weight:900;line-height:1.25;letter-spacing:-.2px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(245,158,11,.34),inset 0 1px 0 rgba(255,255,255,.7)}' +
         '#v347SheetTopAct:active{transform:scale(.985)}' +
         '#v347SheetTopAct .v352topLab{flex:1 1 auto;min-width:0;text-align:center}' +
         '#v347SheetTopAct .v352mainbadge{flex:0 0 auto;display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:#7c2d12;color:#fff7e6;font-size:10.5px;font-weight:900;letter-spacing:.2px;line-height:1.1;white-space:nowrap;box-shadow:0 1px 4px rgba(124,45,18,.35)}' +
         '#v347SheetTopAct .v352topGo{flex:0 0 auto;font-size:18px;font-weight:900;line-height:1}' +
-        'html[data-theme="dark"] #v347SheetTopAct{border-color:#fcd34d;background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff7e6;box-shadow:0 6px 18px rgba(245,158,11,.28),inset 0 1px 0 rgba(255,255,255,.28)}' +
+        /* v365 (#25): 밝은 골드 배경 위 흰 글씨 → 진한 다크 브라운(#3a2600)으로 WCAG 대비 확보 (다크도 밝은 골드 + 다크 브라운) */
+        'html[data-theme="dark"] #v347SheetTopAct{border-color:#fcd34d;background:linear-gradient(135deg,#ffe97a 0%,#ffd23f 55%,#f6b21b 100%);color:#3a2600;box-shadow:0 6px 18px rgba(245,158,11,.28),inset 0 1px 0 rgba(255,255,255,.5)}' +
         'html[data-theme="dark"] #v347SheetTopAct .v352mainbadge{background:#fff7e6;color:#7c2d12}' +
         /* v352 ① 단독형 모달 안 [퀵앱] 알약 — June bee 골드로 또렷하게, 모달 머리와 어울리는 작은 알약 */
         '.v352qpill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 12px;box-sizing:border-box;border-radius:999px;border:1.5px solid rgba(180,83,9,.85);background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);color:#3b2300;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(245,158,11,.40),inset 0 1px 0 rgba(255,255,255,.7)}' +
@@ -210,7 +212,7 @@
         '#v347SheetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}' +
         '#v347SheetGrid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}' +
         '.v347catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin:0 0 4px}' +
-        '.v347qcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(148,163,184,.30);background:rgba(255,255,255,.86);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}' +
+        '.v347qcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(148,163,184,.30);background:rgba(255,255,255,.86);color:var(--ink,#0f172a);font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}' +
         '.v347qcard:active{transform:scale(.96)}' +
         'html[data-theme="dark"] .v347qcard{background:rgba(255,255,255,.07);color:#f1f5f9;border-color:rgba(255,255,255,.12)}' +
         '.v347qcard .v347qico{font-size:26px;line-height:1}' +
@@ -590,7 +592,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Sheet = {
-        version: 364,
+        version: 365,
         init: init, open: openFolder, openAll: openAll, openById: openById, close: close, closeAll: closeAll, hist: function(){ return hist.slice(); },
         isOpen: function(){ return opened; },
         current: function(){ return cur ? cur.id : ''; },

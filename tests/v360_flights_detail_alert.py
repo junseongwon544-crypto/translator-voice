@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v360 검사 — June bee v361 (1.0.164 / versionCode 361)
+"""v360 검사 — June bee v361 (1.0.165 / versionCode 361)
   ① 🔥 뚝 떨어진 항공권 카드 — -39% 배지 · 평균가 · 출발/도착 시각(+1) · 소요 시간 · 항공사·편명 · 할인율순/가격순 · 20% 필터 · 빈 상태+새로고침
      · 요청에 locale=<앱 언어> (currency 자동 매핑) · 통화별 표기/기록 분리
   ② ✈️ 노선 상세 시트 — 헤더 `부산 ⇄ 푸꾸옥` · 날짜 칩 가로 스크롤(최저가) · 편 카드(시각/소요/직항·경유/항공사·편명/기간/-39%·평균가/가격)
@@ -120,22 +120,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 361 / 1.0.164 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
+print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
 # ======================================================================
-check('build.gradle.kts versionCode 360 · versionName "1.0.164"',
-      re.search(r'versionCode\s*=\s*364\b', GRADLE_TXT) is not None and 'versionName = "1.0.164"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.164 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 360 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.164') == 2
-      and "var V265_VERSION = '1.0.' + '164', V265_VERSION_CODE = 364;" in html
-      and "ver = '1.0.' + '164'" in html and '1.0.161' not in html)
+check('build.gradle.kts versionCode 360 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*365\b', GRADLE_TXT) is not None and 'versionName = "1.0.165"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 360 · 1.0.160 잔존 0',
+      html.count('June bee Version 1.0.165') == 2
+      and "var V265_VERSION = '1.0.' + '165', V265_VERSION_CODE = 365;" in html
+      and "ver = '1.0.' + '165'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.164 (7개) · v349 verFallback 1.0.164 · v342 오류보고 1.0.164/360',
-      V160.count('June bee Version 1.0.164') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.164' in V349F and "var VERSION = '1.0.164', VERSION_CODE = 364;" in V342B)
+check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/360',
+      V160.count('June bee Version 1.0.165') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.165' in V349F and "var VERSION = '1.0.165', VERSION_CODE = 365;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -146,10 +146,10 @@ for f in sorted(os.listdir(MOD_DIR)):
         bad_syn.append((f, str(exc)[:60]))
 check('esprima 구문 검사 — modules/*.js 전체 OK (신규 v360-flights-detail.js 포함)', bad_syn == [], str(bad_syn)[:200])
 check('모듈 VERSION 361 — v347-flights · v360-flights-detail · v355-deals-banner · v358-* · v356-* · v357 · version: 360',
-      'var VERSION = 364;' in DETAIL and 'version: 364, open: open,' in FLIGHTS
-      and 'var VERSION = 364;' in DEALS and 'var VERSION = 364;' in mod('v358-place-photo.js')
-      and 'var VERSION = 364;' in mod('v356-front.js') and 'version: 364,' in mod('v318-stereo-tier.js')
-      and 'version: 364, T: V349_T' in V349F)
+      'var VERSION = 365;' in DETAIL and 'version: 365, open: open,' in FLIGHTS
+      and 'var VERSION = 365;' in DEALS and 'var VERSION = 365;' in mod('v358-place-photo.js')
+      and 'var VERSION = 365;' in mod('v356-front.js') and 'version: 365,' in mod('v318-stereo-tier.js')
+      and 'version: 365, T: V349_T' in V349F)
 check('v360 로더 — v347-gems.js v360-loader 가 v360-flights-detail.js 로드 · index 스크립트 태그 추가 0',
       "var files = ['v360-flights-detail.js'];" in GEMS and 'function v360Loader()' in GEMS
       and 'v360-flights-detail.js' not in html)
@@ -165,7 +165,7 @@ m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361·v359 카드는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v364 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v365 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb
@@ -174,7 +174,7 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v364'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v365'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]

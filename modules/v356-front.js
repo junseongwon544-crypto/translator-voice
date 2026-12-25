@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -143,8 +143,19 @@
         '#v214IconGrid.v356grid4 .v240allico,#v214IconGrid.v356grid4 .v265ico,#v214IconGrid.v356grid4 .v356addico,' +
         '#v214IconGrid.v356grid4 #aiTripRow3.v210fork > #v210HubBtn.v352wxcell .v205bico{width:66px !important;height:66px !important;font-size:31px !important}' +
         '#v214IconGrid.v356grid4 .v205rflab,#v214IconGrid.v356grid4 .v205pflab,#v214IconGrid.v356grid4 .v205aflab,#v214IconGrid.v356grid4 .v356triplab,#v214IconGrid.v356grid4 .v240alllab,#v214IconGrid.v356grid4 .v265lab,#v214IconGrid.v356grid4 .v352wxlab,#v214IconGrid.v356grid4 .v356addlab,#v214IconGrid.v356grid4 .aiglab{font-size:10.5px !important;line-height:1.16 !important}' +
-        '#v214IconGrid.v356grid4 .v210afpro{right:calc(50% - 41px) !important}' +
-        '#v214IconGrid.v356grid4 .v239prepbadge{right:calc(50% - 41px) !important}' +
+        '#v214IconGrid .v205rflab,#v214IconGrid .v205pflab,#v214IconGrid .v205aflab,.v356triplab,#v214IconGrid .v240alllab,#v214IconGrid .v352wxlab{font-size:13.5px !important;line-height:1.18 !important}' +
+        '@media (max-width:380px){#v214IconGrid .v205rflab,#v214IconGrid .v205pflab,#v214IconGrid .v205aflab,.v356triplab,#v214IconGrid .v240alllab,#v214IconGrid .v352wxlab{font-size:12.2px !important}}' +
+        /* v365 (#24): 커뮤니티 홈 아이콘 라벨 소폭 확대(푸터 크기는 그대로) */
+        '#v276Grid .v276lab{font-size:13.5px}' +
+        '.v276item{font-size:14px}' +
+        '@media (max-width:380px){#v276Grid .v276lab{font-size:12px}}' +
+        '#v214IconGrid.v356grid4 .v210afpro{right:calc(50% - 31px) !important;top:7px !important}' +
+        '#v214IconGrid.v356grid4 .v239prepbadge{right:calc(50% - 31px) !important;top:7px !important}' +
+        /* v365 (#20): PRO 배지 통일 — 원형 아이콘 오른쪽 위 모서리 안쪽으로 (바깥·글자 밑으로 튀어나오지 않게) */
+        '#v214IconGrid .v210afpro{top:8px;right:calc(50% - 37px);font-size:9px;padding:1px 5px}' +
+        '#v214IconGrid .v239prepbadge{top:8px;right:calc(50% - 37px);font-size:9px;padding:1px 5px}' +
+        '#v214IconGrid #hubViewerBtn::after{top:8px !important;right:calc(50% - 37px) !important}' +
+        '@media (max-width:380px){#v214IconGrid .v210afpro,#v214IconGrid .v239prepbadge{top:7px;right:calc(50% - 33px)}#v214IconGrid #hubViewerBtn::after{top:7px !important;right:calc(50% - 33px) !important}}' +
         /* 홈 3축 순서 — 출국 준비 → 공항·혼잡도 → 여행 중 → 나머지 */
         '#v214IconGrid #v205RestFolder{order:4}' +
         '#v214IconGrid #v205PrepFolder{order:1}' +

@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
 
@@ -60,13 +60,14 @@
         '.v269ptile .v269qico,.v269ptile .v269qico[class*="v273i-"]{border-radius:10px !important}' +
         '@media (max-width:330px){#bottomToolsBar .v269qbtn .v269qico,#bottomToolsBar .v269qico[class*="v273i-"]{border-radius:11px !important}}' +
         /* ---------- ⑬ 출국 준비 시트 — 골드 「여행 전 필수 등록 열기」를 첫 번째 3열 카드로 ---------- */
-        '#v347SheetTopAct.v357prepCard{position:relative !important;top:auto !important;z-index:auto !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:6px !important;width:auto !important;min-height:78px !important;margin:0 !important;padding:10px 6px !important;box-sizing:border-box !important;border-radius:16px !important;border:1.5px solid #d97706 !important;background:linear-gradient(140deg,#fffbe6 0%,#ffe89a 26%,#f9c74a 54%,#e58e0c 80%,#b45309 100%) !important;color:#3a2300 !important;box-shadow:0 6px 16px rgba(217,119,6,.40),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 14px rgba(124,45,18,.22) !important;overflow:hidden !important;-webkit-tap-highlight-color:transparent}' +
+        '#v347SheetTopAct.v357prepCard{position:relative !important;top:auto !important;z-index:auto !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:6px !important;width:auto !important;min-height:78px !important;margin:0 !important;padding:10px 6px !important;box-sizing:border-box !important;border-radius:16px !important;border:1.5px solid #d97706 !important;background:linear-gradient(140deg,#fffbe6 0%,#ffec99 26%,#ffd43b 54%,#f7b500 80%,#e09a00 100%) !important;color:#3a2600 !important;box-shadow:0 6px 16px rgba(217,119,6,.40),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 14px rgba(124,45,18,.18) !important;overflow:hidden !important;-webkit-tap-highlight-color:transparent}' +
         '#v347SheetTopAct.v357prepCard::after{content:"";position:absolute;left:-34%;top:-60%;width:80%;height:150%;transform:rotate(24deg);background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}' +
         '#v347SheetTopAct.v357prepCard:active{transform:scale(.96) !important;filter:brightness(.97)}' +
         '#v347SheetTopAct.v357prepCard .v357prepIco{position:relative;z-index:1;font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(120,53,15,.35))}' +
-        '#v347SheetTopAct.v357prepCard .v347qlab{position:relative;z-index:1;display:block;max-width:100%;padding:0 1px;font-size:11.5px;font-weight:900;line-height:1.22;text-align:center;word-break:keep-all;overflow-wrap:anywhere;color:#3a2300;text-shadow:0 1px 0 rgba(255,255,255,.55)}' +
-        'html[data-theme="dark"] #v347SheetTopAct.v357prepCard{border-color:#fcd34d !important;background:linear-gradient(140deg,#7c2d12 0%,#a1400a 30%,#d97706 58%,#f59e0b 86%,#fbbf24 100%) !important;color:#fff7e6 !important;box-shadow:0 6px 18px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -8px 14px rgba(0,0,0,.28) !important}' +
-        'html[data-theme="dark"] #v347SheetTopAct.v357prepCard .v347qlab{color:#fff7e6;text-shadow:0 1px 2px rgba(0,0,0,.45)}' +
+        '#v347SheetTopAct.v357prepCard .v347qlab{position:relative;z-index:1;display:block;max-width:100%;padding:0 1px;font-size:12.5px;font-weight:900;line-height:1.22;text-align:center;word-break:keep-all;overflow-wrap:anywhere;color:#3a2600;text-shadow:0 1px 0 rgba(255,255,255,.55)}' +
+        /* v365 (#25): 다크도 밝은 골드 배경 + 다크 브라운(#3a2600) 글로 대비 확보 */
+        'html[data-theme="dark"] #v347SheetTopAct.v357prepCard{border-color:#fcd34d !important;background:linear-gradient(140deg,#fffbe6 0%,#ffec99 26%,#ffd43b 54%,#f7b500 80%,#e09a00 100%) !important;color:#3a2600 !important;box-shadow:0 6px 16px rgba(245,158,11,.36),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(124,45,18,.16) !important}' +
+        'html[data-theme="dark"] #v347SheetTopAct.v357prepCard .v347qlab{color:#3a2600;text-shadow:0 1px 0 rgba(255,255,255,.55)}' +
         'html[data-theme="dark"] #v347SheetTopAct.v357prepCard::after{background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.30),rgba(255,255,255,0))}';
       (document.head || document.documentElement).appendChild(st);
     }catch(e){}

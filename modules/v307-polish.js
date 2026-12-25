@@ -25,12 +25,12 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V307_T = {
-    write:{ko:'✏️ 글쓰기', en:'✏️ Write', ja:'✏️ 投稿', zh:'✏️ 发帖', th:'✏️ เขียน', vi:'✏️ Viết bài', es:'✏️ Escribir'},
+    write:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir'},
     cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'},
-    del:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Eliminar'},
+    del:{ko:'삭제', en:'Delete', ja:'削除', zh:'删除', th:'ลบ', vi:'Xóa', es:'Eliminar'},
     delConfirmTitle:{ko:'이 글을 삭제할까요?', en:'Delete this post?', ja:'この投稿を削除しますか？', zh:'要删除这篇帖子吗？', th:'ลบโพสต์นี้หรือไม่?', vi:'Xóa bài đăng này?', es:'¿Eliminar esta publicación?'},
     delConfirmBody:{ko:'삭제한 글은 되돌릴 수 없어요.', en:'Deleted posts cannot be restored.', ja:'削除した投稿は元に戻せません。', zh:'删除后无法恢复。', th:'โพสต์ที่ลบแล้วจะกู้คืนไม่ได้', vi:'Bài đã xóa không thể khôi phục.', es:'Las publicaciones eliminadas no se pueden recuperar.'},
-    delDone:{ko:'🗑️ 삭제했어요', en:'🗑️ Deleted', ja:'🗑️ 削除しました', zh:'🗑️ 已删除', th:'🗑️ ลบแล้ว', vi:'🗑️ Đã xóa', es:'🗑️ Eliminado'},
+    delDone:{ko:'삭제했어요', en:'Deleted', ja:'削除しました', zh:'已删除', th:'ลบแล้ว', vi:'Đã xóa', es:'Eliminado'},
     delServerPending:{ko:'서버 삭제 기능은 준비 중이에요 — 내 기기에서만 지웠어요', en:'Server delete is not ready yet — removed on this device only', ja:'サーバー削除は準備中です — この端末からのみ削除しました', zh:'服务器删除功能尚未准备好 — 仅在此设备上移除了', th:'ระบบลบบนเซิร์ฟเวอร์ยังไม่พร้อม — ลบเฉพาะในเครื่องนี้แล้ว', vi:'Tính năng xóa trên máy chủ chưa sẵn sàng — chỉ xóa trên thiết bị này', es:'La opción de borrar en el servidor aún no está lista — se eliminó solo en este dispositivo'},
     delFail:{ko:'삭제하지 못했어요', en:'Could not delete', ja:'削除できませんでした', zh:'删除失败', th:'ลบไม่สำเร็จ', vi:'Không thể xóa', es:'No se pudo eliminar'},
     qaAll:{ko:'전체', en:'All', ja:'すべて', zh:'全部', th:'ทั้งหมด', vi:'Tất cả', es:'Todos'},
@@ -74,7 +74,8 @@
     diaryDeleted:{ko:'🗑️ 일기를 삭제했어요', en:'🗑️ Diary deleted', ja:'🗑️ 日記を削除しました', zh:'🗑️ 已删除日记', th:'🗑️ ลบบันทึกแล้ว', vi:'🗑️ Đã xóa nhật ký', es:'🗑️ Diario eliminado'},
     officialLink:{ko:'🌐 공항 공식 안내 보기', en:'🌐 Official airport guide', ja:'🌐 空港公式案内を見る', zh:'🌐 查看机场官方指南', th:'🌐 ดูประกาศทางการของสนามบิน', vi:'🌐 Xem hướng dẫn chính thức của sân bay', es:'🌐 Guía oficial del aeropuerto'},
     detailBack:{ko:'← 뒤로', en:'← Back', ja:'← 戻る', zh:'← 返回', th:'← กลับ', vi:'← Quay lại', es:'← Atrás'},
-    detailCommentCnt:{ko:'💬 댓글 {n}', en:'💬 Comments {n}', ja:'💬 コメント {n}', zh:'💬 评论 {n}', th:'💬 ความคิดเห็น {n}', vi:'💬 Bình luận {n}', es:'💬 Comentarios {n}'},
+    detailCommentCnt:{ko:'댓글 {n}', en:'Comments {n}', ja:'コメント {n}', zh:'评论 {n}', th:'ความคิดเห็น {n}', vi:'Bình luận {n}', es:'Comentarios {n}'},
+    detailLikeCnt:{ko:'좋아요 {n}', en:'Likes {n}', ja:'いいね {n}', zh:'点赞 {n}', th:'ถูกใจ {n}', vi:'Thích {n}', es:'Me gusta {n}'},
     budgetAll:{ko:'전체', en:'All', ja:'すべて', zh:'全部', th:'ทั้งหมด', vi:'Tất cả', es:'Todos'},
     budget1:{ko:'~3만', en:'≤30k', ja:'~3万', zh:'3万以下', th:'≤30k', vi:'≤30k', es:'≤30 mil'},
     budget2:{ko:'3~5만', en:'30–50k', ja:'3~5万', zh:'3~5万', th:'30–50k', vi:'30–50k', es:'30–50 mil'},
@@ -785,7 +786,7 @@
     var html = '';
     if(badge && badge.outerHTML) html += badge.outerHTML;
     if(nick) html += '<span>' + v307Esc(nick) + '</span>';
-    html += '<span>👍 ' + likes + '</span><span>' + v307Esc(v307T('detailCommentCnt', { n:String(cc) })) + '</span>';
+    html += '<span data-v307-like="1">' + v307Esc(v307T('detailLikeCnt', { n:String(likes) })) + '</span><span data-v307-cmt="1">' + v307Esc(v307T('detailCommentCnt', { n:String(cc) })) + '</span>';   /* v365 (#17): 게시글 메타 앞 이모지(👍·💬) 제거 */
     meta.innerHTML = html;
     var ttl = art.querySelector ? art.querySelector('.v276postTtl') : null;
     if(ttl && ttl.parentNode){ ttl.parentNode.insertBefore(meta, ttl.nextSibling); } else { art.appendChild(meta); }
@@ -841,7 +842,7 @@
     var h = '<button type="button" class="v307qchip' + (!v307QaCity ? ' on' : '') + '" data-v307-qacity="">' + v307Esc(v307T('qaAll')) + '</button>';
     for(var k = 0; k < cities.length && k < 12; k++){
       var c = cities[k]; var on = (c.toLowerCase() === v307QaCity.toLowerCase());
-      h += '<button type="button" class="v307qchip' + (on ? ' on' : '') + '" data-v307-qacity="' + v307Esc(c) + '">📍 ' + v307Esc(c) + '</button>';
+      h += '<button type="button" class="v307qchip' + (on ? ' on' : '') + '" data-v307-qacity="' + v307Esc(c) + '">' + v307Esc(c) + '</button>';   /* v365 (#17): 현지 Q&A 지역 필터 📍 제거 */
     }
     if(box.getAttribute('data-v307-sig') !== h){ box.innerHTML = h; box.setAttribute('data-v307-sig', h); }
   }

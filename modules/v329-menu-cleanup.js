@@ -11,9 +11,9 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V329_T = {
-    myPostsShort:{ko:'📝 내 글', en:'📝 My posts', ja:'📝 自分の投稿', zh:'📝 我的帖子', th:'📝 โพสต์ของฉัน', vi:'📝 Bài của tôi', es:'📝 Mis publicaciones'},
+    myPostsShort:{ko:'내 글', en:'My posts', ja:'自分の投稿', zh:'我的帖子', th:'โพสต์ของฉัน', vi:'Bài của tôi', es:'Mis publicaciones'},
     myPostsAria:{ko:'내가 쓴 글만 보기', en:'Show only my posts', ja:'自分の投稿だけ表示', zh:'只看我的帖子', th:'แสดงเฉพาะโพสต์ของฉัน', vi:'Chỉ xem bài của tôi', es:'Ver solo mis publicaciones'},
-    search:{ko:'🔍 검색', en:'🔍 Search', ja:'🔍 検索', zh:'🔍 搜索', th:'🔍 ค้นหา', vi:'🔍 Tìm kiếm', es:'🔍 Buscar'},
+    search:{ko:'검색', en:'Search', ja:'検索', zh:'搜索', th:'ค้นหา', vi:'Tìm kiếm', es:'Buscar'},
     searchPh:{ko:'제목·내용·닉네임 검색', en:'Search title, text, nickname', ja:'タイトル・本文・ニックネーム検索', zh:'搜索标题·内容·昵称', th:'ค้นหาหัวข้อ เนื้อหา ชื่อเล่น', vi:'Tìm tiêu đề, nội dung, biệt danh', es:'Buscar título, texto, apodo'},
     writeFab:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir'},
     foldOpen:{ko:'▾ 비자·전자허가 자세히 보기', en:'▾ Visa · e-permit details', ja:'▾ ビザ・電子許可の詳細を見る', zh:'▾ 查看签证·电子许可详情', th:'▾ ดูรายละเอียดวีซ่า·e-permit', vi:'▾ Xem chi tiết Visa·e-permit', es:'▾ Ver detalles de Visado·e-permit'},
@@ -58,7 +58,7 @@
         '.v329board .v276hint{display:none !important}' +
         '.v329board .v276mode{display:none !important}' +
         '.v329board .v276ph{flex-wrap:nowrap !important;gap:4px !important}' +
-        '.v329board .v276ph h4{font-size:14px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.v329board .v276ph h4{font-size:15px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.v329board .v276back{min-height:30px !important;padding:4px 7px !important;font-size:11px !important}' +
         '.v329board .v307writeBtn{margin-left:0 !important;min-height:30px !important;padding:4px 8px !important;font-size:11px !important}' +
         '.v329board .v328MyBtn{margin-left:auto !important;min-height:30px !important;padding:4px 7px !important;font-size:11px !important}' +
@@ -74,9 +74,9 @@
         /* v332 🔴 v329 회귀 수정 — v312 검색·내 글 필터가 인라인 style="display: none" 로 숨긴 글을 grid !important 가 덮어쓰지 않게 */
         '.v329board article.v276post.v307row[style*="display: none"]{display:none !important}' +
         '.v329board article.v276post.v307row[hidden]{display:none !important}' +
-        '.v329board article.v276post.v307row .v276postTtl{grid-area:ttl;margin:0 !important;font-size:14.5px !important;font-weight:900 !important;line-height:1.36 !important;color:var(--ink) !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}' +
+        '.v329board article.v276post.v307row .v276postTtl{grid-area:ttl;margin:0 !important;font-size:15.5px !important;font-weight:900 !important;line-height:1.36 !important;color:var(--ink) !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}' +
         '.v329board article.v276post.v307row .v276postTop{display:none !important}' +
-        '.v329board article.v276post.v307row .v307rowMeta{grid-area:meta;display:flex !important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 !important;font-size:11px !important;font-weight:800 !important;color:var(--sub) !important;line-height:1.35}' +
+        '.v329board article.v276post.v307row .v307rowMeta{grid-area:meta;display:flex !important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 !important;font-size:11.5px !important;font-weight:800 !important;color:var(--sub) !important;line-height:1.35;max-height:32px;overflow:hidden}' +
         '.v329board .v329br{flex:0 0 100%;height:0;line-height:0;font-size:0}' +
         '.v329board .v329Count{color:var(--sub);font-weight:800}' +
         '.v329board .v329thumb{grid-area:thumb;width:60px;height:60px;border-radius:11px;overflow:hidden;background:var(--fill);flex:0 0 auto}' +
@@ -89,7 +89,7 @@
         '#v306MeetModal.v329meet #v328MeetBar{margin:0 0 0 auto !important;flex-wrap:nowrap !important;gap:4px !important}' +
         '#v306MeetModal.v329meet #v328MeetBar .v328btn{min-height:30px !important;padding:4px 8px !important;font-size:11px !important}' +
         '#v306MeetModal.v329meet .v306list .v306room{border:0 !important;border-bottom:1px solid #ecdfc0 !important;border-radius:0 !important;background:transparent !important;padding:11px 2px !important;margin:0 !important}' +
-        '#v306MeetModal.v329meet .v306rtitle{display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px !important;line-height:1.36 !important;word-break:keep-all}' +
+        '#v306MeetModal.v329meet .v306rtitle{display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px !important;line-height:1.36 !important;word-break:keep-all}' +
         '#v329MeetSearchWrap{display:flex;gap:4px;align-items:center;margin:4px 0}' +
         '#v329MeetSearch{flex:1 1 auto;min-height:34px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit;font-size:12px}' +
         /* ⑥ 출국 준비 서류 5번 접기 */
@@ -150,8 +150,9 @@
         var kids = meta.children ? Array.prototype.slice.call(meta.children) : [];
         for(var i = 0; i < kids.length; i++){
           var k = kids[i], tx = String(k.textContent || '');
-          if(tx.indexOf('👍') === 0 && !likes) likes = k;
-          else if(tx.indexOf('💬') === 0 && !cmts) cmts = k;
+          /* v365 (#17): 메타 이모지 제거 — 좋아요/댓글 칸은 data 속성으로 구분 */
+          if((k.getAttribute && k.getAttribute('data-v307-like')) || tx.indexOf('👍') === 0 || /^(좋아요|Likes|いいね|点赞|ถูกใจ|Thích|Me gusta)/.test(tx)){ if(!likes) likes = k; }
+          else if((k.getAttribute && k.getAttribute('data-v307-cmt')) || tx.indexOf('💬') === 0 || /^(댓글|Comments|コメント|评论|ความคิดเห็น|Bình luận|Comentarios)/.test(tx)){ if(!cmts) cmts = k; }
           else if(k.className && String(k.className).indexOf('v312RowDel') >= 0) rest.push(k);
           else if(!nick && k.tagName === 'SPAN' && tx.trim()) nick = k;
         }
@@ -172,7 +173,8 @@
         if(cmts) cmts.className = 'v329Count v329Cmts';
       }
       var lkEl = qs('.v329Likes', meta);
-      if(lkEl){ var mm = String(lkEl.textContent || '').match(/[0-9]+/); var nt = '♡ ' + (mm ? mm[0] : '0'); if(lkEl.textContent !== nt) lkEl.textContent = nt; }
+      /* v365 (#17): 좋아요 칸 앞 이모지(👍·♡) 제거 — v307 의 새 라벨(좋아요 N)은 그대로, 예전 '👍 N' 만 숫자로 정리 */
+      if(lkEl){ var curLk = String(lkEl.textContent || ''); if(curLk.indexOf('👍') >= 0 || curLk.indexOf('♡') >= 0){ var mm = curLk.match(/[0-9]+/); var nt = (mm ? mm[0] : '0'); if(lkEl.textContent !== nt) lkEl.textContent = nt; } }
       /* 썸네일(사진 있을 때만) */
       var img = qs('img.v312CommPhoto', art);
       if(img && !img.closest('.v329thumb')){

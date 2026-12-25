@@ -7237,17 +7237,17 @@ window.addEventListener('unhandledrejection', function(e){
   <section>
     <!-- ==== v178 자주 쓰는 말 접기 — 기본은 접힌 채 '💬 자주 쓰는 말 ▾' 버튼만 보인다 ====
   · 버튼을 누르면 호텔·식당·여행지·일상 탭과 문구 목록이 펼쳐진다 (선택은 기억한다) -->
-    <button type="button" class="v178phrasetoggle" id="v178PhraseToggle" aria-expanded="false" aria-controls="v178PhraseBody">💬 자주 쓰는 말 ▾</button>
+    <button type="button" class="v178phrasetoggle" id="v178PhraseToggle" aria-expanded="false" aria-controls="v178PhraseBody">자주 쓰는 말 ▾</button>
     <div class="v178phrasebody" id="v178PhraseBody" hidden>
     <h2 id="phraseHeading">자주 쓰는 말 · 눌러서 바로</h2>
     <div class="phrasecats" id="phraseCats"></div>
     <div class="phraseadd">
       <input id="phraseInput" type="text" placeholder="직접 추가할 말 쓰기 (예: 고수 빼주세요)" autocomplete="off">
       <select id="phraseCatSel" class="phrasecatsel" aria-label="넣을 곳">
-        <option value="hotel">🏨 호텔</option>
-        <option value="food">🍽️ 식당</option>
-        <option value="travel">🗺️ 여행지</option>
-        <option value="daily">💬 일상</option>
+        <option value="hotel">호텔</option>
+        <option value="food">식당</option>
+        <option value="travel">여행지</option>
+        <option value="daily">일상</option>
       </select>
       <button type="button" id="phraseAddBtn">+ 저장</button>
       <button type="button" id="phraseClearBtn" class="phraseclear" title="자주 쓰는 말 전체 비우기">전체 삭제</button>
@@ -7268,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.164</div>
+    <div class="footver">June bee Version 1.0.165</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8248,19 +8248,19 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- v211: 상단 헤더에는 ⚙️ 설정 버튼만 남긴다 — 🎙️ 번역기로(#v175ToTranslator) · ✕ 닫기(#aiCloseBtn) 삭제
          (번역기로 돌아가기는 안드로이드 뒤로 가기 · 왼쪽으로 밀기/오른쪽으로 밀기 스와이프 제스처가 맡는다) -->
     <div class="aihead">
-      <h3 id="aiModalTitle">🧳 여행 비서</h3>
+      <h3 id="aiModalTitle">여행 비서</h3>
       <!-- v240 💎 Pro 업그레이드 링크 — 여행 비서 헤더 ⚙️ 옆에 늘 보이는 금빛 알약 -->
-      <button type="button" class="v240prolink" id="v240AiProLink" aria-label="💎 Pro" title="💎 Pro · 요금제와 혜택 보기">💎 Pro</button>
+      <button type="button" class="v240prolink" id="v240AiProLink" aria-label="Pro" title="Pro · 요금제와 혜택 보기">Pro</button>
       <!-- v265 🎨 여행 비서 배경 바꾸기 — 색 그라데이션 · 내 사진 · 흐림 -->
-      <button type="button" class="aiicon" id="v265BgBtn" title="🎨 여행 비서 배경" aria-label="🎨 여행 비서 배경">🎨</button>
+      <button type="button" class="aiicon" id="v265BgBtn" title="여행 비서 배경" aria-label="여행 비서 배경">🎨</button>
       <button type="button" class="aiicon" id="aiSettingsBtn" title="AI 설정" aria-label="AI 설정">⚙️</button>
     </div>
     <!-- ==== v298: 화면 위쪽 여행비서 / 커뮤니티 2개 탭(#v276AiTabs) 삭제 — 가장자리 알약 탭(#v283CommTab · #v291*탭)과 스와이프로 이동 ==== -->
     <p id="aiContext">원터치 또는 꾹 누르기</p>
     <!-- ==== v220 📡 실시간 위치 추적 중 배너 (여행 비서 상단) — 추적 중일 때만 표시 ==== -->
     <div id="v220TrackBannerAi" class="v220trackbar" hidden>
-      <span class="v220tracktx" id="v220TrackBannerAiTx">📡 실시간 위치 추적 중</span>
-      <button type="button" class="v220stopbtn" id="v220TrackStopBtnAi">⏹️ 추적 중지</button>
+      <span class="v220tracktx" id="v220TrackBannerAiTx">실시간 위치 추적 중</span>
+      <button type="button" class="v220stopbtn" id="v220TrackStopBtnAi">추적 중지</button>
     </div>
     <!-- ==== v167 AI 무료 체험 3일 안내 띠 (화면·설정 상단, 키 없을 때만) ==== -->
     <div id="aiTrialBanner" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:12px;font-weight:800;line-height:1.45;color:var(--accent-ink)">
@@ -8268,7 +8268,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div id="aiTrialBannerTx" style="flex:1 1 auto;min-width:0"></div>
         <button type="button" id="aiTrialBannerClose" aria-label="닫기" style="flex:0 0 auto;border:0;background:transparent;color:inherit;font-family:inherit;font-size:15px;font-weight:900;line-height:1;padding:1px 1px 7px;cursor:pointer">✕</button>
       </div>
-      <button type="button" id="aiTrialBannerBtn" hidden style="margin-top:7px;width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:9px 10px;cursor:pointer">🔑 무료 Gemini 키 연결하기</button>
+      <button type="button" id="aiTrialBannerBtn" hidden style="margin-top:7px;width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:9px 10px;cursor:pointer">무료 Gemini 키 연결하기</button>
     </div>
     <div id="aiSetupHint" hidden style="border:1.5px solid var(--accent);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--accent-ink);line-height:1.45">AI는 자동 연결되어 있어요. 그냥 카메라 · 앨범 · 라이브를 쓰면 돼요. 내 Gemini · Cloudflare 키로 바꾸고 싶을 때만 아래에 키를 넣으세요.</div>
     <div id="aiMainBox">
@@ -8307,36 +8307,36 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="v205RestPanel" class="v209panel" aria-hidden="true">
         <div id="aiTripBtns" class="v205top3">
           <!-- v209: 5개 항목 — 위에서 아래로 순차적으로 튀어나오는 PPT 스타일 세로 목록 -->
-          <button type="button" class="v209item" style="--i:0" id="aiMenuOrderBtn">🍽️ 메뉴주문</button>
-          <button type="button" class="v209item" style="--i:1" id="aiTotalOrderBtn">📋 총주문</button>
-          <button type="button" class="v209item" style="--i:2" id="aiReceiptBtn">🧾 영수증</button>
+          <button type="button" class="v209item" style="--i:0" id="aiMenuOrderBtn">메뉴주문</button>
+          <button type="button" class="v209item" style="--i:1" id="aiTotalOrderBtn">총주문</button>
+          <button type="button" class="v209item" style="--i:2" id="aiReceiptBtn">영수증</button>
         </div>
         <div id="aiTripRow2">
-          <button type="button" class="v209item" style="--i:3" id="aiLedgerBtn">🧾 지출 합산 보기</button>
-          <button type="button" class="v209item" style="--i:4" id="aiRipoffBtn">💸 바가지 판독기</button>
+          <button type="button" class="v209item" style="--i:3" id="aiLedgerBtn">지출 합산 보기</button>
+          <button type="button" class="v209item" style="--i:4" id="aiRipoffBtn">바가지 판독기</button>
         </div>
       </div>
       <div id="v205PrepPanel" class="v209panel" aria-hidden="true">
         <!-- v239 🧳 여행 전 필수 등록 — 타일을 누르면 바로 아래에 5단계(여권·항공권·숙소·입국 QR·비자) 목록이 펼쳐진다
              · v238 통합 허브와 같은 상태(v238State) · 같은 버튼(data-v238-act) · 같은 클릭 처리(v238OnAct)를 쓴다 -->
-        <div id="v205PrepSteps"><div class="v238inhead"><span class="v238intitle">📋 여행 전 필수 등록</span><span class="v238count">0/5</span></div><div class="v238bar"><span class="v238barfill" style="width:0%"></span></div></div>
+        <div id="v205PrepSteps"><div class="v238inhead"><span class="v238intitle">여행 전 필수 등록</span><span class="v238count">0/5</span></div><div class="v238bar"><span class="v238barfill" style="width:0%"></span></div></div>
         <!-- v239: 옛 버튼 3개는 5단계 목록이 대신한다 — 다른 코드가 참조하므로 DOM 에는 남기고 화면에서만 숨긴다 -->
         <div id="aiTripRowV174" style="display:none">
-          <button type="button" class="v174btn" style="--i:0" id="hubEntryBtn" title="🛂 나라별 전자입국신고서 사이트 · 입국신고서 QR·문서 올리기"><span class="p168lab">🛂 전자입국신고</span><span class="p168pro">PRO</span></button>
-          <button type="button" class="v174btn" style="--i:1" id="hubStayBtn" title="🏨 항공권 등록 · 일자별 숙소 등록 (AI 자동인식)"><span class="p168lab">🏨 숙소 · 항공권</span><span class="p168pro">PRO</span></button>
-          <button type="button" class="v174btn" style="--i:2" id="hubVaultBtn" title="🛂 여권 사진·정보를 폰 안에만 저장"><span class="p168lab">🔒 여권 정보</span><span class="p168pro">PRO</span></button>
+          <button type="button" class="v174btn" style="--i:0" id="hubEntryBtn" title="나라별 전자입국신고서 사이트 · 입국신고서 QR·문서 올리기"><span class="p168lab">전자입국신고</span><span class="p168pro">PRO</span></button>
+          <button type="button" class="v174btn" style="--i:1" id="hubStayBtn" title="항공권 등록 · 일자별 숙소 등록 (AI 자동인식)"><span class="p168lab">숙소 · 항공권</span><span class="p168pro">PRO</span></button>
+          <button type="button" class="v174btn" style="--i:2" id="hubVaultBtn" title="여권 사진·정보를 폰 안에만 저장"><span class="p168lab">여권 정보</span><span class="p168pro">PRO</span></button>
         </div>
         <!-- v233 🌐 웹 번역 브라우저 — 타오바오·1688 같은 중국/해외 쇼핑몰과 택배 웹을 앱 안 브라우저로 열고 자동 번역 -->
-        <button type="button" class="v233webbtn" id="v233WebTrBtn" title="🌐 웹 번역 브라우저 · 주소나 검색어를 넣으면 외국 사이트를 자동 번역으로 봐요"><span class="p168lab">🌐 웹 번역 브라우저</span></button>
+        <button type="button" class="v233webbtn" id="v233WebTrBtn" title="웹 번역 브라우저 · 주소나 검색어를 넣으면 외국 사이트를 자동 번역으로 봐요"><span class="p168lab">웹 번역 브라우저</span></button>
       </div>
       <!-- ==== v210 🛫 공항 혼잡도 패널 — 위 원형 아이콘을 누르면 펼쳐진다 ==== -->
       <div id="v210AirPanel" class="v209panel" aria-hidden="true">
         <div id="v210AirRow">
-          <button type="button" class="v210aibtn" style="--i:0" id="v210DepModeBtn" title="🛫 출발 모드">
-            <span class="v210aico" aria-hidden="true">🛫</span><span class="v210ailab">🛫 출발 모드</span>
+          <button type="button" class="v210aibtn" style="--i:0" id="v210DepModeBtn" title="출발 모드">
+            <span class="v210aico" aria-hidden="true">🛫</span><span class="v210ailab">출발 모드</span>
           </button>
-          <button type="button" class="v210aibtn" style="--i:1" id="v210RetModeBtn" title="🛬 귀국 모드">
-            <span class="v210aico" aria-hidden="true">🛬</span><span class="v210ailab">🛬 귀국 모드</span>
+          <button type="button" class="v210aibtn" style="--i:1" id="v210RetModeBtn" title="귀국 모드">
+            <span class="v210aico" aria-hidden="true">🛬</span><span class="v210ailab">귀국 모드</span>
           </button>
         </div>
       </div>
@@ -8345,32 +8345,32 @@ window.addEventListener('unhandledrejection', function(e){
   · 아이콘 26px · 칸 높이 약 104px 로 키우고, 공항은 스카이→네이비 그라데이션 그대로 ==== -->
       <div id="aiPhotoGrid" class="v178liveonly v180core v211circle">
         <button type="button" class="aigridbtn" id="aiLiveBtn"><span class="aigicon">🎥</span><span class="aiglab">라이브</span></button>
-        <button type="button" class="aigridbtn v180view" id="hubViewerBtn" title="🪪 여권 → 입국심사 서류 → 항공권 → 1일차 호텔을 전체화면으로 한꺼번에 봐요">
+        <button type="button" class="aigridbtn v180view" id="hubViewerBtn" title="여권 → 입국심사 서류 → 항공권 → 1일차 호텔을 전체화면으로 한꺼번에 봐요">
           <span class="aigicon" aria-hidden="true">🪪</span><span class="aiglab" id="hubViewerLab">입국심사 한꺼번에 보기</span>
         </button>
         <!-- v210 🚇 대중교통 — 번역기 왼쪽 책갈피에서 여행 비서 3칸으로 옮겼다 -->
-        <button type="button" class="aigridbtn v210transit" id="v210TransitBtn" title="🚇 대중교통 · 나라별 지하철·버스 노선도와 예약 사이트">
+        <button type="button" class="aigridbtn v210transit" id="v210TransitBtn" title="대중교통 · 나라별 지하철·버스 노선도와 예약 사이트">
           <span class="aigicon" aria-hidden="true">🚇</span><span class="aiglab" id="v210TransitLab">대중교통</span>
         </button>
       </div>
       <!-- v240 🧰 전체 도구 — 여행 비서 상위 아이콘 타일 (다른 원형 아이콘과 같은 열, 누르면 v234 전체 여행 도구 서랍) -->
       <div id="v240AllToolsCell">
-        <button type="button" id="v240AllToolsBtn" title="🧰 전체 도구 · 모든 기능 검색" aria-label="🧰 전체 도구" aria-haspopup="dialog">
+        <button type="button" id="v240AllToolsBtn" title="전체 도구 · 모든 기능 검색" aria-label="전체 도구" aria-haspopup="dialog">
           <span class="v240allico" aria-hidden="true">🧰</span><span class="v240alllab" id="v240AllToolsLab">전체 도구</span>
         </button>
       </div>
       <!-- ==== v265 📸 여행 사진 자동 일기 · 🗣️ AI 영어 통화 — 비서 격자 새 아이콘 ==== -->
       <div id="v265DiaryCell" class="v265cell">
-        <button type="button" id="v265DiaryBtn" title="📸 여행 사진 일기" aria-label="📸 여행 사진 일기">
+        <button type="button" id="v265DiaryBtn" title="여행 사진 일기" aria-label="여행 사진 일기">
           <span class="v265ico v265diaryico" aria-hidden="true">📸</span>
           <span class="v265lab" id="v265DiaryLab">여행 일기</span>
         </button>
       </div>
       <div id="v265CallCell" class="v265cell">
-        <button type="button" id="v265CallBtn" title="✨ AI 튜터 · 언어 연습" aria-label="✨ AI 튜터 · 언어 연습">
+        <button type="button" id="v265CallBtn" title="AI 튜터 · 언어 연습" aria-label="AI 튜터 · 언어 연습">
           <span class="v265ico v265callico v283orbIco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><em class="v283orbIcoSpark">✦</em></span>
           <span class="v265lab" id="v265CallLab">AI 튜터</span>
-          <span class="v265pro" id="v265CallPro" aria-hidden="true">💎 PRO</span>
+          <span class="v265pro" id="v265CallPro" aria-hidden="true">PRO</span>
         </button>
       </div>
       <!-- ==== v245 🪭 부채꼴 퀵 메뉴에서 「격자로 꺼내기」한 아이콘들이 들어오는 자리 (display:contents — 격자 한 칸씩) ==== -->
@@ -8387,8 +8387,8 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="aiLiveBox" hidden style="position:relative;margin-bottom:8px;border-radius:12px;overflow:hidden;background:#000">
         <video id="aiLiveVideo" autoplay playsinline muted style="width:100%;max-height:190px;object-fit:cover;display:block"></video>
         <div style="display:flex;gap:6px;padding:6px;background:rgba(13,15,20,.88)">
-          <button type="button" id="aiLiveExplainBtn" style="flex:1;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;cursor:pointer">👀 지금 화면 설명</button>
-          <button type="button" id="aiLiveStopBtn" style="flex:0 0 auto;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-family:inherit;font-size:12px;font-weight:800;padding:8px 10px;cursor:pointer">✕ 끄기</button>
+          <button type="button" id="aiLiveExplainBtn" style="flex:1;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;padding:8px 10px;cursor:pointer">지금 화면 설명</button>
+          <button type="button" id="aiLiveStopBtn" style="flex:0 0 auto;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-family:inherit;font-size:12px;font-weight:800;padding:8px 10px;cursor:pointer">끄기</button>
         </div>
       </div>
       <img id="aiThumb" alt="AI Photo" hidden style="width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#111">
@@ -8396,19 +8396,19 @@ window.addEventListener('unhandledrejection', function(e){
         <!-- ==== v147 green ring — 사진을 AI 가 읽는 동안 초록 동그라미가 채워진다 ==== -->
         <div class="aiRing" id="aiRing" hidden aria-live="polite">
           <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rgBg" cx="22" cy="22" r="18"></circle><circle class="rgFg" id="aiRingFg" cx="22" cy="22" r="18"></circle></svg>
-          <span class="rgTx" id="aiRingTx">📷 사진을 읽고 있어요 · 0%</span>
+          <span class="rgTx" id="aiRingTx">사진을 읽고 있어요 · 0%</span>
         </div>
         <!-- ==== /v147 green ring ==== -->
         <div class="aians" id="aiAns">사진을 올리면 자동으로 설명이 나와요.</div>
         <div id="aiMapRow" hidden style="margin-bottom:10px">
-          <button type="button" id="aiMapBtn" style="width:100%;border:1.5px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:13px;font-weight:900;padding:10px 12px;cursor:pointer">🗺️ 지도에서 보기</button>
+          <button type="button" id="aiMapBtn" style="width:100%;border:1.5px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,.12);color:#1d4ed8;font-family:inherit;font-size:13px;font-weight:900;padding:10px 12px;cursor:pointer">지도에서 보기</button>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:10px">
-          <button type="button" class="proclose" id="aiSpeakBtn" style="flex:1;margin:0">🔊 다시 듣기</button>
-          <button type="button" class="proclose" id="aiStopBtn" style="flex:1;margin:0">🔇 멈추기</button>
+          <button type="button" class="proclose" id="aiSpeakBtn" style="flex:1;margin:0">다시 듣기</button>
+          <button type="button" class="proclose" id="aiStopBtn" style="flex:1;margin:0">멈추기</button>
         </div>
         <div style="margin-bottom:8px">
-          <button type="button" id="aiMicBtn" style="width:100%;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:13px;padding:10px 12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:6px">🎤 음성으로 추가 질문하기</button>
+          <button type="button" id="aiMicBtn" style="width:100%;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:13px;padding:10px 12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:6px">음성으로 추가 질문하기</button>
           <div class="aiask" style="margin-bottom:0">
             <input id="aiInput" type="text" placeholder="궁금한 점을 말하거나 적어 주세요" autocomplete="off">
             <button type="button" id="aiSendBtn">질문</button>
@@ -8425,12 +8425,12 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- ==== v210 맨 아래 줄 — 기본은 🌤️(왼쪽) · 🆘(맨 오른쪽) 둘만 보인다
   아이콘만 보이므로 이름은 title · aria-label 로 남긴다 (7개 국어) ==== -->
       <div id="aiTripRow3" class="v210fork">
-        <button type="button" id="v210HubBtn" aria-expanded="false" aria-controls="v210HubMore" title="🌤️ 날씨 · 맛집 · 팁 펼치기" aria-label="🌤️ 날씨 · 맛집 · 팁 펼치기"><span class="v205bico" aria-hidden="true">🌤️</span></button>
+        <button type="button" id="v210HubBtn" aria-expanded="false" aria-controls="v210HubMore" title="날씨 · 맛집 · 팁 펼치기" aria-label="날씨 · 맛집 · 팁 펼치기"><span class="v205bico" aria-hidden="true">🌤️</span></button>
         <div id="v210HubMore">
-          <button type="button" id="hubWeatherBtn" style="--i:0" title="🌤️ 지금 여기 날씨 · 시차 · 콘센트" aria-label="🌤️ 지금 여기 날씨 · 시차 · 콘센트"><span class="v205bico" aria-hidden="true">🌤️</span></button>
-          <button type="button" id="hubTipBtn" style="--i:2" title="💵 나라별 팁 · 에티켓 · 카드 꿀팁" aria-label="💵 나라별 팁 · 에티켓 · 카드 꿀팁"><span class="v205bico" aria-hidden="true">💵</span></button>
+          <button type="button" id="hubWeatherBtn" style="--i:0" title="지금 여기 날씨 · 시차 · 콘센트" aria-label="지금 여기 날씨 · 시차 · 콘센트"><span class="v205bico" aria-hidden="true">🌤️</span></button>
+          <button type="button" id="hubTipBtn" style="--i:2" title="나라별 팁 · 에티켓 · 카드 꿀팁" aria-label="나라별 팁 · 에티켓 · 카드 꿀팁"><span class="v205bico" aria-hidden="true">💵</span></button>
         </div>
-        <button type="button" id="aiSosBtn" title="🆘 긴급 · 대사관 연락처" aria-label="🆘 긴급 · 대사관 연락처"><span class="v205bico" aria-hidden="true">🆘</span><span id="v223SosHoldBadge" aria-hidden="true">⚠️ 꾹~ 주의</span></button>
+        <button type="button" id="aiSosBtn" title="긴급 · 대사관 연락처" aria-label="긴급 · 대사관 연락처"><span class="v205bico" aria-hidden="true">🆘</span><span id="v223SosHoldBadge" aria-hidden="true">꾹~ 주의</span></button>
       </div>
       <!-- ==== v164 ✨👧🧳 여행자 소녀 — v184: 🆘 긴급·대사관 줄 바로 아래(여행 비서 격자 맨 아래)로 내려왔다 ====
   · 글자는 짧은 다국어 캡션(V160_T walkScene1~3) 하나뿐 — 그림 중심 ==== -->
@@ -8442,11 +8442,11 @@ window.addEventListener('unhandledrejection', function(e){
         <p class="footline" id="v287FootAs">내 손안의 든든한 여행 비서</p>
         <div class="footlinks">
           <!-- v299: ✉️ 문의 이메일 알약 버튼 — 🌤️ 부채꼴에서 빼서 TRAVEL VOICE 푸터(💎 Pro 마크 옆)로 옮겼다 · 앱(APK)에서도 보인다 -->
-          <button type="button" class="footlink footmail" id="hubChatBtn" title="✉️ 문의 이메일 · junseongwon544@gmail.com" aria-label="✉️ 문의 이메일 · junseongwon544@gmail.com">✉️ 문의 이메일</button>
+          <button type="button" class="footlink footmail" id="hubChatBtn" title="문의 이메일 · junseongwon544@gmail.com" aria-label="문의 이메일 · junseongwon544@gmail.com">문의 이메일</button>
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
-          <button type="button" class="footlink footpro" id="aiTripProBtn">💎 Pro</button>
+          <button type="button" class="footlink footpro" id="aiTripProBtn">Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.164</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.165</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -8486,28 +8486,28 @@ window.addEventListener('unhandledrejection', function(e){
           </div>
           <!-- v291: 입력칸 전체 너비 아래에 [📋 붙여넣기] [확인] 반반 나란히 -->
           <div id="v291KeyBtns">
-            <button type="button" id="v286KeyPaste" class="proclose v286keyPasteBtn" aria-label="📋 붙여넣기">📋 붙여넣기</button>
+            <button type="button" id="v286KeyPaste" class="proclose v286keyPasteBtn" aria-label="붙여넣기">붙여넣기</button>
             <button type="button" id="aiKeySave">확인</button>
           </div>
         </div>
         <!-- v127: 키가 이미 있으면 새로 받지 않고 '내 키로 연결 중'만 보여 준다 (잠금 아님 — ⚙️ 설정 → 🔗 AI 연결에서 바꾼다) -->
-        <div id="aiKeyMine" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink)">✅ 내 Gemini 키로 연결 중</div>
-        <button type="button" id="aiKeyClearBtn" hidden style="width:100%;border:1px solid #E24A3B;background:transparent;color:#E24A3B;border-radius:11px;padding:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin:0 0 8px">🗑️ 내 키 지우기</button>
+        <div id="aiKeyMine" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink)">내 Gemini 키로 연결 중</div>
+        <button type="button" id="aiKeyClearBtn" hidden style="width:100%;border:1px solid #E24A3B;background:transparent;color:#E24A3B;border-radius:11px;padding:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin:0 0 8px">내 키 지우기</button>
       </div>
       <div id="aiConnStatus" hidden style="border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--card);border:1px solid var(--line);color:var(--ink)"></div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
         <span id="aiLangTitle" style="font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap">설명 언어</span>
         <select id="aiLangSel" aria-label="AI Language" style="flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 8px;font-family:inherit;font-size:12px;font-weight:800;outline:none"></select>
       </div>
-      <button type="button" class="proclose" id="aiSettingsDoneBtn" style="border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">✓ 이 설정으로 시작하기</button>
+      <button type="button" class="proclose" id="aiSettingsDoneBtn" style="border-color:var(--accent);color:var(--accent-ink);background:var(--soft)">이 설정으로 시작하기</button>
       <!-- ⚙️ 고급 설정 (개발자용) — 눌렀을 때만 펼쳐지는 기존 AI 선택칸 · Cloudflare Account ID / API Token -->
-      <button type="button" id="ai238AdvToggle" class="ai238advtoggle" aria-expanded="false" aria-controls="ai238AdvBox">⚙️ 고급 설정 (개발자용) ▾</button>
+      <button type="button" id="ai238AdvToggle" class="ai238advtoggle" aria-expanded="false" aria-controls="ai238AdvBox">고급 설정 (개발자용) ▾</button>
       <div id="ai238AdvBox" hidden>
         <p id="ai238AdvHint" class="ai238advhint">보통은 안 눌러도 돼요 · 다른 AI(Cloudflare)를 직접 쓸 때만 열어요</p>
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
           <select id="aiProviderSel" aria-label="AI Model" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:9px 10px;font-family:inherit;font-size:12.5px;font-weight:800;outline:none">
-            <option value="gemini">✨ Gemini 3.5 Flash-Lite (자동 연결 · 키 필요 없음)</option>
-            <option value="cloudflare">☁️ Cloudflare Workers AI (내 Account ID · API Token)</option>
+            <option value="gemini">Gemini 3.5 Flash-Lite (자동 연결 · 키 필요 없음)</option>
+            <option value="cloudflare">Cloudflare Workers AI (내 Account ID · API Token)</option>
           </select>
         </div>
         <!-- v127: Cloudflare Workers AI 는 Account ID · API Token 두 개가 필요하다 -->
@@ -8516,7 +8516,7 @@ window.addEventListener('unhandledrejection', function(e){
           <input id="aiCfAccountInput" type="text" placeholder="Cloudflare Account ID" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
         </div>
         <!-- v127: Cloudflare 모델은 Meta 라이선스에 한 번 동의해야 답한다 — 라이선스 오류가 났을 때만 보여 준다 -->
-        <button type="button" id="aiCfLicenseBtn" hidden style="width:100%;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:12px;padding:10px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;margin:0 0 8px">📜 Meta 라이선스에 동의하고 시작</button>
+        <button type="button" id="aiCfLicenseBtn" hidden style="width:100%;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent-ink);border-radius:12px;padding:10px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;margin:0 0 8px">Meta 라이선스에 동의하고 시작</button>
       </div>
     </div>
   </div>
@@ -8540,7 +8540,7 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="promodal" id="v276CommModal" hidden>
   <div class="procard" id="v276CommCard">
     <div class="aihead">
-      <h3 id="v276CommTitle" data-v276-k="v276Title">🌏 여행자 커뮤니티</h3>
+      <h3 id="v276CommTitle" data-v276-k="v276Title">여행자 커뮤니티</h3>
       <button type="button" class="v276hdbtn" id="v276CommClose" aria-label="닫기" title="닫기">✕</button>
     </div>
     <!-- ==== v298: 화면 위쪽 여행비서 / 커뮤니티 2개 탭 삭제 — 왼쪽 🧳 비서 알약 탭(#v291CommTripTab) · ✕ 닫기 · 스와이프로 이동 ==== -->
@@ -8548,9 +8548,9 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- ==== v291 🏨 오늘의 숙소 도시 기준 필터 바 (호텔 / 내 위치 / 전체) ==== -->
     <div id="v291CommBaseBar" class="v291commbar"></div>
     <!-- ==== v279 📍 이 근처 스캠 주의보 — 현재 GPS(V218_PLACE / v215CcNow) 또는 선택 도시 기준 ==== -->
-    <section id="v279ScamAlert" hidden aria-label="📍 이 근처 스캠 주의보">
+    <section id="v279ScamAlert" hidden aria-label="이 근처 스캠 주의보">
       <div class="v279saHead">
-        <b id="v279ScamAlertTitle">📍 이 근처 스캠 주의보</b>
+        <b id="v279ScamAlertTitle">이 근처 스캠 주의보</b>
         <select id="v279ScamCity" aria-label="도시 선택"></select>
       </div>
       <div id="v279ScamAlertBody"></div>
@@ -8558,36 +8558,36 @@ window.addEventListener('unhandledrejection', function(e){
 
     <!-- 원형 아이콘 6개 -->
     <div id="v276Grid">
-      <button type="button" class="v276item" id="v276IcoBook"><span class="v276ico v276icoBook" aria-hidden="true">📔</span><span class="v276lab" id="v276LabBook" data-v276-k="v276Book">📔 일기·코스 공유</span></button>
-      <button type="button" class="v276item" id="v276IcoBoard"><span class="v276ico v276icoBoard" aria-hidden="true">🗣️</span><span class="v276lab" id="v276LabBoard" data-v276-k="v276Board">🗣️ 자유게시판</span></button>
-      <button type="button" class="v276item" id="v276IcoQa"><span class="v276ico v276icoQa" aria-hidden="true">💬</span><span class="v276lab" id="v276LabQa" data-v276-k="v276Qa">💬 현지 Q&A</span></button>
-      <button type="button" class="v276item" id="v276IcoMeet"><span class="v276ico v276icoMeet" aria-hidden="true">🤝</span><span class="v276lab" id="v276LabMeet" data-v276-k="v276Meet">🤝 동행·번개</span><span class="v276soonBadge" id="v276SoonBadge1" data-v276-k="v276SoonBadge">준비 중</span></button>
-      <button type="button" class="v276item" id="v276IcoBest"><span class="v276ico v276icoBest" aria-hidden="true">🏆</span><span class="v276lab" id="v276LabBest" data-v276-k="v276Best">🏆 베스트 여행기</span></button>
-      <button type="button" class="v276item" id="v276IcoDeals"><span class="v276ico v276icoDeals" aria-hidden="true">🎁</span><span class="v276lab" id="v276LabDeals" data-v276-k="v276Deals">🎁 제휴 특가</span><span class="v276soonBadge" id="v276SoonBadge3" data-v276-k="v276SoonBadge">준비 중</span></button>
+      <button type="button" class="v276item" id="v276IcoBook"><span class="v276ico v276icoBook" aria-hidden="true">📔</span><span class="v276lab" id="v276LabBook" data-v276-k="v276Book">일기·코스 공유</span></button>
+      <button type="button" class="v276item" id="v276IcoBoard"><span class="v276ico v276icoBoard" aria-hidden="true">🗣️</span><span class="v276lab" id="v276LabBoard" data-v276-k="v276Board">자유게시판</span></button>
+      <button type="button" class="v276item" id="v276IcoQa"><span class="v276ico v276icoQa" aria-hidden="true">💬</span><span class="v276lab" id="v276LabQa" data-v276-k="v276Qa">현지 Q&A</span></button>
+      <button type="button" class="v276item" id="v276IcoMeet"><span class="v276ico v276icoMeet" aria-hidden="true">🤝</span><span class="v276lab" id="v276LabMeet" data-v276-k="v276Meet">동행·번개</span><span class="v276soonBadge" id="v276SoonBadge1" data-v276-k="v276SoonBadge">준비 중</span></button>
+      <button type="button" class="v276item" id="v276IcoBest"><span class="v276ico v276icoBest" aria-hidden="true">🏆</span><span class="v276lab" id="v276LabBest" data-v276-k="v276Best">베스트 여행기</span></button>
+      <button type="button" class="v276item" id="v276IcoDeals"><span class="v276ico v276icoDeals" aria-hidden="true">🎁</span><span class="v276lab" id="v276LabDeals" data-v276-k="v276Deals">제휴 특가</span><span class="v276soonBadge" id="v276SoonBadge3" data-v276-k="v276SoonBadge">준비 중</span></button>
     </div>
 
     <!-- 익명 닉네임 -->
     <div id="v276HubNickRow">
       <label id="v276HubNickLab" for="v276HubNick" data-v276-k="v276NickHead">내 닉네임</label>
       <input id="v276HubNick" type="text" maxlength="16" autocomplete="off" placeholder="닉네임 (2~16글자)" data-v276-ph="v276NickPh">
-      <button type="button" id="v276HubNickSave" data-v276-k="v276NickEdit">✏️ 닉네임 변경</button>
+      <button type="button" id="v276HubNickSave" data-v276-k="v276NickEdit">닉네임 변경</button>
     </div>
     <p id="v276HubMode" hidden></p>
 
     <!-- 📔 일기·코스 공유 (v288: 📖 책자 공유 개편 — AI 코스 업로드 글 + 직접 쓴 일반 여행 일기 · 공유 코드는 접어 둔 보조 도구) -->
     <section id="v276SharePanel" class="v276panel" hidden>
-      <div class="v276ph"><button type="button" class="v276back" id="v276ShareBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276ShareTitle" data-v276-k="v276Book">📔 일기·코스 공유</h4></div>
+      <div class="v276ph"><button type="button" class="v276back" id="v276ShareBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276ShareTitle" data-v276-k="v276Book">일기·코스 공유</h4></div>
       <p class="v276hint" id="v276ShareDesc" data-v276-k="v288ShareDesc">AI 여행 코스와 직접 쓴 여행 일기를 나눠요 — 마음에 드는 코스는 내 코스에 담을 수 있어요.</p>
       <p class="v276mode" id="v276DiaryMode" hidden></p>
-      <p class="v276warn" id="v276DiaryWarn" data-v276-k="v276WarnPii">⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
+      <p class="v276warn" id="v276DiaryWarn" data-v276-k="v276WarnPii">전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
       <!-- v288: 일반 여행 일기 직접 작성 (isAiCourse:false · 코스 데이터 없음) -->
       <div class="v276field"><label data-v276-k="v276TitleLab">제목</label><input id="v276DiaryTitle" type="text" maxlength="80" placeholder="제목" data-v276-ph="v276TitlePh"></div>
       <div class="v276field"><label data-v276-k="v288DiaryBodyLab">여행 일기</label><textarea id="v276DiaryBody" maxlength="2000" placeholder="오늘의 여행 일기를 적어 주세요" data-v276-ph="v288DiaryBodyPh"></textarea></div>
       <p class="v276daily" id="v276DiaryDaily"></p>
-      <button type="button" class="v276btn" id="v276DiaryPost" data-v276-k="v288DiaryPostBtn">📔 일기 올리기</button>
+      <button type="button" class="v276btn" id="v276DiaryPost" data-v276-k="v288DiaryPostBtn">일기 올리기</button>
       <div class="v276feed" id="v276DiaryList"></div>
       <details class="v288ShareLegacy" id="v276ShareCodeBox">
-        <summary data-v276-k="v288ShareCodeHead2">🔗 공유 코드로 주고받기</summary>
+        <summary data-v276-k="v288ShareCodeHead2">공유 코드로 주고받기</summary>
         <div class="v288ShareLegacyInner">
           <p class="v276hint" id="v276ShareDesc2" data-v276-k="v276ShareDesc">내가 저장한 코스를 공유 코드로 주고받아요 — 서버 없이도 돼요.</p>
           <div class="v276field"><label id="v276SharePickHead" data-v276-k="v276SharePickHead">내보낼 코스 고르기</label><div class="v276savedList" id="v276ShareList"></div></div>
@@ -8596,23 +8596,23 @@ window.addEventListener('unhandledrejection', function(e){
             <label class="v276hint" id="v276ShareCodeHead" data-v276-k="v276ShareCodeHead">이 코드를 복사해 보내세요</label>
             <textarea id="v276ShareOut" readonly rows="3" spellcheck="false"></textarea>
             <p id="v276ShareShortTx" hidden></p>
-            <button type="button" class="v276btn ghost" id="v276ShareCopy" data-v276-k="v276ShareCopy">📋 코드 복사</button>
+            <button type="button" class="v276btn ghost" id="v276ShareCopy" data-v276-k="v276ShareCopy">코드 복사</button>
           </div>
           <div class="v276field"><label id="v276ShareImportHead" data-v276-k="v276ShareImportHead">공유 코드로 가져오기</label>
             <textarea id="v276ShareIn" rows="2" spellcheck="false" placeholder="여기에 공유 코드를 붙여 넣으세요" data-v276-ph="v276ShareImportPh"></textarea>
           </div>
           <p id="v276SharePreview" hidden></p>
-          <button type="button" class="v276btn" id="v276ShareAddBtn" data-v276-k="v276ShareAddBtn">📚 저장한 코스에 추가</button>
+          <button type="button" class="v276btn" id="v276ShareAddBtn" data-v276-k="v276ShareAddBtn">저장한 코스에 추가</button>
         </div>
       </details>
     </section>
 
     <!-- 🗺️ 여행자 보드 -->
     <section id="v276BoardPanel" class="v276panel" hidden>
-      <div class="v276ph"><button type="button" class="v276back" id="v276BoardBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BoardTitleH" data-v276-k="v276Board">🗣️ 자유게시판</h4></div>
+      <div class="v276ph"><button type="button" class="v276back" id="v276BoardBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BoardTitleH" data-v276-k="v276Board">자유게시판</h4></div>
       <p class="v276hint" id="v276BoardHint" data-v276-k="v276BoardHint">여행지 이야기부터 일상까지 자유롭게 나눠요</p>
       <p class="v276mode" id="v276BoardMode" hidden></p>
-      <p class="v276warn" id="v276BoardWarn" data-v276-k="v276WarnPii">⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
+      <p class="v276warn" id="v276BoardWarn" data-v276-k="v276WarnPii">전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
       <div class="v276field"><label data-v276-k="v276CityLab">도시</label><input id="v276BoardCity" type="text" maxlength="40" placeholder="도시 (예: Bangkok, 曼谷)" data-v276-ph="v276CityPh"></div>
       <div class="v276field"><label data-v276-k="v276RoomLab">날짜</label><input id="v276BoardRoom" type="text" maxlength="40" placeholder="날짜 (예: 2027-03-01~05)" data-v276-ph="v276RoomPh"></div>
       <div class="v276field"><label data-v276-k="v276TitleLab">제목</label><input id="v276BoardTitle" type="text" maxlength="80" placeholder="제목" data-v276-ph="v276TitlePh"></div>
@@ -8624,10 +8624,10 @@ window.addEventListener('unhandledrejection', function(e){
 
     <!-- 💬 현지 Q&A -->
     <section id="v276QaPanel" class="v276panel" hidden>
-      <div class="v276ph"><button type="button" class="v276back" id="v276QaBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276QaTitleH" data-v276-k="v276Qa">💬 현지 Q&A</h4></div>
+      <div class="v276ph"><button type="button" class="v276back" id="v276QaBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276QaTitleH" data-v276-k="v276Qa">현지 Q&A</h4></div>
       <p class="v276hint" id="v276QaHint" data-v276-k="v276QaHint">현지에 대해 궁금한 것을 물어보세요</p>
       <p class="v276mode" id="v276QaMode" hidden></p>
-      <p class="v276warn" id="v276QaWarn" data-v276-k="v276WarnPii">⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
+      <p class="v276warn" id="v276QaWarn" data-v276-k="v276WarnPii">전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요</p>
       <div class="v276field"><label data-v276-k="v276CityOptLab">도시 (선택)</label><input id="v276QaCity" type="text" maxlength="40" placeholder="도시 (예: Bangkok, 曼谷)" data-v276-ph="v276CityPh"></div>
       <div class="v276field"><label data-v276-k="v276QuesLab">질문</label><input id="v276QaTitle" type="text" maxlength="80" placeholder="제목" data-v276-ph="v276TitlePh"></div>
       <div class="v276field"><label data-v276-k="v276BodyLab">내용</label><textarea id="v276QaBody" maxlength="2000" placeholder="내용을 적어 주세요" data-v276-ph="v276BodyPh"></textarea></div>
@@ -8638,7 +8638,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     <!-- 🏆 베스트 여행기 (v288: 좋아요가 많은 일기·코스 — 📸 여행 일기 꾹 누르기에서 바로 열림) -->
     <section id="v276BestPanel" class="v276panel" hidden>
-      <div class="v276ph"><button type="button" class="v276back" id="v276BestBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BestTitleH" data-v276-k="v276Best">🏆 베스트 여행기</h4></div>
+      <div class="v276ph"><button type="button" class="v276back" id="v276BestBack" data-v276-k="v276Back">← 돌아가기</button><h4 id="v276BestTitleH" data-v276-k="v276Best">베스트 여행기</h4></div>
       <p class="v276hint" id="v276BestHint" data-v276-k="v288BestHint">여행자들이 많이 공감한 일기와 AI 코스예요.</p>
       <div class="v276feed" id="v276BestList"></div>
     </section>
@@ -11396,21 +11396,21 @@ window.addEventListener('unhandledrejection', function(e){
     window.V224_REFUSE = window.V224_REFUSE || {}; window.V224_VISA = window.V224_VISA || []; window.HELP_PACKS = window.HELP_PACKS || {}; window.HUB_TIPS = window.HUB_TIPS || [];
   }
   var UI_I18N = {
-    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', themeDark:'다크 모드로 바꾸기', themeLight:'라이트 모드로 바꾸기', offline:'오프라인 언어팩', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', speakOn:'🔊 읽는 중', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'🏨 호텔', catFood:'🍽️ 식당', catTravel:'🗺️ 여행지', catDaily:'💬 일상', phCustom:'내 문구', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
+    ko: {pro:'💎 Upgrade', map:'🗺️ 지도', themeDark:'다크 모드로 바꾸기', themeLight:'라이트 모드로 바꾸기', offline:'오프라인 언어팩', help:'📖', helpLabel:'사용법', clear:'지우기', hold:'누르고 말하기', cam:'📷 카메라 번역', img:'🖼️ 사진 번역', ai:'🧳 여행 비서', mid:'🔄 말하기 순서 바꾸기', speak:'🔊 읽기', speakOn:'🔊 읽는 중', copy:'복사', outEmpty:'번역이 여기에 나와요', phTitle:'자주 쓰는 말 · 눌러서 바로', phIn:'직접 추가할 말 쓰기 (예: 고수 빼주세요)', phAdd:'+ 저장', phClr:'전체 삭제', recTitle:'방금 한 말', wait:'대기속도', spd:'읽기속도', autoOff:'🔁 자동 대화 모드 (꺼짐)', autoOn:'🔁 자동모드(켜짐) 듣는중', readOn:'🔊 번역되면 자동으로 읽어 줌 · 켜짐', readOff:'🔇 자동 읽기 꺼짐', inPh:'여기에 말하거나 직접 쓰세요', autoDet:'자동 감지', pickSrc:'어떤 말로 할까요?', pickTgt:'어떤 말로 바꿀까요?', speakSuf:'말씀하세요', manualTag:'(수동모드)', travel:'준비된 해외여행', offline:'오프라인팩', catHotel:'호텔', catFood:'식당', catTravel:'여행지', catDaily:'일상', phCustom:'내 문구', aiConnRow:'🔗 AI 연결', aiConnMine:'내 키로 연결 중', aiConnAuto:'자동 연결', aiConnNeed:'AI 연결 필요', aiConnectNeed:'🔗 키 필요', aiConnectNeedToast:'AI 기능을 쓰려면 무료 키가 필요해요', aiConnectNote:'번역은 키 없이도 그대로 써요 · 키는 이 폰에만 저장돼요', aiConnectHint:'언제든 ⚙️ 설정에서 다시 연결할 수 있어요', aiConnectTitle:'🔗 무료 AI 연결', aiConnectDesc:'AI 기능을 쓰려면 무료 Gemini 키가 필요해요. 1분이면 끝나요.', aiConnectDescApp:'내 Gemini 키를 넣으면 AI 를 내 키로 써요 (지금도 자동 연결로 씀 수 있어요)', aiConnectStep1:'① 아래 무료 키 만들기를 눌러 구글 AI 스튜디오를 열어요', aiConnectStep2:'② API 키 만들기를 눌러 키를 복사해요', aiConnectStep3:'③ 여기 붙여넣고 연결 확인을 눌러요', aiConnectMake:'🔑 무료 키 만들기', aiConnectPaste:'📋 붙여넣기', aiConnectCheck:'연결 확인', aiConnectLater:'나중에', aiConnectClear:'🗑️ 내 키 지우기', aiConnectChecking:'⏳ 키를 확인하고 있어요…', aiConnectDone:'✅ 연결됐어요! 이제 내 키로 AI 를 써요', aiConnectNoKey:'키를 먼저 붙여넣어 주세요', aiConnectBad:'키를 확인해 주세요', aiConnectOkToast:'연결됐어요!', aiConnectPasted:'📋 붙여넣었어요 · 연결 확인을 눌러 주세요', aiConnectPasteFail:'붙여넣기가 안 됐어요 · 키를 길게 눌러 붙여넣어 주세요', aiConnectCleared:'키를 지웠어요 · 자동 연결로 계속 써요', aiConnectPh:'여기에 키를 붙여넣어 주세요'
 },
-    en: {pro:'💎 Upgrade', map:'🗺️ Map', themeDark:'Switch to dark mode', themeLight:'Switch to light mode', offline:'Offline language packs', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurant', catTravel:'🗺️ Sights', catDaily:'💬 Daily', phCustom:'My phrases', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
+    en: {pro:'💎 Upgrade', map:'🗺️ Map', themeDark:'Switch to dark mode', themeLight:'Switch to light mode', offline:'Offline language packs', help:'📖', helpLabel:'Help', clear:'Clear', hold:'Hold to Talk', cam:'📷 Camera', img:'🖼️ Photo Translate', ai:'🤖 AI Guide', mid:'🔄 Switch Turn', speak:'🔊 Speak', speakOn:'🔊 Reading', copy:'Copy', outEmpty:'Translation appears here', phTitle:'Quick Phrases · Tap to translate', phIn:'Add your own phrase (e.g. No cilantro)', phAdd:'+ Save', phClr:'Clear All', recTitle:'Recent', wait:'Wait', spd:'Speed', autoOff:'🔁 Auto Dialog (Off)', autoOn:'🔁 Auto Dialog (On) Listening', readOn:'🔊 Auto-Read · On', readOff:'🔇 Auto-Read Off', inPh:'Speak or type here', autoDet:'Auto Detect', pickSrc:'Speak in...', pickTgt:'Translate to...', speakSuf:'Speak', manualTag:'(Manual)', travel:'Prepared Travel', offline:'Offline', catHotel:'Hotel', catFood:'Restaurant', catTravel:'Sights', catDaily:'Daily', phCustom:'My phrases', aiConnRow:'🔗 AI Connect', aiConnMine:'Using my key', aiConnAuto:'Auto connect', aiConnNeed:'AI key needed', aiConnectNeed:'🔗 Key needed', aiConnectNeedToast:'AI needs a free key to work', aiConnectNote:'Translation works without a key · the key stays on this phone', aiConnectHint:'You can reconnect anytime in ⚙️ Settings', aiConnectTitle:'🔗 Free AI Connect', aiConnectDesc:'AI needs your free Google Gemini key. Takes about a minute.', aiConnectDescApp:'Add your own Gemini key to use AI with it (auto connect works too)', aiConnectStep1:'① Tap “Get a free key” below to open Google AI Studio', aiConnectStep2:'② Tap “Create API key” and copy the key', aiConnectStep3:'③ Paste it here and tap “Check”', aiConnectMake:'🔑 Get a free key', aiConnectPaste:'📋 Paste', aiConnectCheck:'Check', aiConnectLater:'Later', aiConnectClear:'🗑️ Delete my key', aiConnectChecking:'⏳ Checking the key…', aiConnectDone:'✅ Connected! AI now uses your key', aiConnectNoKey:'Paste your key first', aiConnectBad:'Please check the key', aiConnectOkToast:'Connected!', aiConnectPasted:'📋 Pasted · now tap Check', aiConnectPasteFail:'Could not paste · long-press the box to paste', aiConnectCleared:'Key deleted · using auto connect', aiConnectPh:'Paste your key here'
 },
-    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', themeDark:'สลับเป็นโหมดมืด', themeLight:'สลับเป็นโหมดสว่าง', offline:'ชุดภาษาออฟไลน์', help:'📖', helpLabel:'วิธีใช้', clear:'ล้าง', hold:'กดค้างเพื่อพูด', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'🏨 โรงแรม', catFood:'🍽️ ร้านอาหาร', catTravel:'🗺️ สถานที่เที่ยว', catDaily:'💬 ชีวิตประจำวัน', phCustom:'ประโยคของฉัน', aiConnRow:'🔗 เชื่อม AI', aiConnMine:'ใช้คีย์ของฉัน', aiConnAuto:'เชื่อมต่ออัตโนมัติ', aiConnNeed:'ต้องเชื่อม AI', aiConnectNeed:'🔗 ต้องใช้คีย์', aiConnectNeedToast:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี', aiConnectNote:'แปลได้โดยไม่ต้องมีคีย์ · คีย์เก็บไว้ในเครื่องนี้เท่านั้น', aiConnectHint:'เชื่อมต่อใหม่ได้ทุกเมื่อใน ⚙️ ตั้งค่า', aiConnectTitle:'🔗 เชื่อม AI ฟรี', aiConnectDesc:'ฟีเจอร์ AI ต้องใช้คีย์ Gemini ฟรี ใช้เวลาประมาณ 1 นาที', aiConnectDescApp:'ใส่คีย์ Gemini ของคุณเองเพื่อใช้ AI (ใช้แบบเชื่อมต่ออัตโนมัติก็ได้)', aiConnectStep1:'① แตะ “สร้างคีย์ฟรี” ด้านล่างเพื่อเปิด Google AI Studio', aiConnectStep2:'② แตะ “สร้าง API key” แล้วคัดลอกคีย์', aiConnectStep3:'③ วางที่นี่แล้วแตะ “ตรวจสอบการเชื่อมต่อ”', aiConnectMake:'🔑 สร้างคีย์ฟรี', aiConnectPaste:'📋 วาง', aiConnectCheck:'ตรวจสอบการเชื่อมต่อ', aiConnectLater:'ไว้ทีหลัง', aiConnectClear:'🗑️ ลบคีย์ของฉัน', aiConnectChecking:'⏳ กำลังตรวจสอบคีย์…', aiConnectDone:'✅ เชื่อมต่อแล้ว! ตอนนี้ AI ใช้คีย์ของคุณ', aiConnectNoKey:'กรุณาวางคีย์ก่อน', aiConnectBad:'กรุณาตรวจสอบคีย์', aiConnectOkToast:'เชื่อมต่อแล้ว!', aiConnectPasted:'📋 วางแล้ว · แตะตรวจสอบการเชื่อมต่อ', aiConnectPasteFail:'วางไม่ได้ · กดค้างที่ช่องแล้ววาง', aiConnectCleared:'ลบคีย์แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', aiConnectPh:'วางคีย์ที่นี่'
+    th: {pro:'💎 Upgrade', map:'🗺️ แผนที่', themeDark:'สลับเป็นโหมดมืด', themeLight:'สลับเป็นโหมดสว่าง', offline:'ชุดภาษาออฟไลน์', help:'📖', helpLabel:'วิธีใช้', clear:'ล้าง', hold:'กดค้างเพื่อพูด', cam:'📷 กล้องแปล', img:'🖼️ แปลรูปภาพ', ai:'🤖 ผู้ช่วย AI', mid:'🔄 สลับฝั่ง', speak:'🔊 อ่านออกเสียง', speakOn:'🔊 กำลังอ่าน', copy:'คัดลอก', outEmpty:'คำแปลจะแสดงที่นี่', phTitle:'ประโยคที่ใช้บ่อย · แตะเพื่อแปล', phIn:'เพิ่มประโยคเอง', phAdd:'+ บันทึก', phClr:'ลบทั้งหมด', recTitle:'ล่าสุด', wait:'รอ', spd:'ความเร็ว', autoOff:'🔁 โหมดสนทนาอัตโนมัติ (ปิด)', autoOn:'🔁 อัตโนมัติ (เปิด) กำลังฟัง', readOn:'🔊 อ่านออกเสียงอัตโนมัติ · เปิด', readOff:'🔇 ปิดอ่านอัตโนมัติ', inPh:'พูดหรือพิมพ์ที่นี่', autoDet:'ตรวจจับอัตโนมัติ', pickSrc:'พูดภาษาอะไร?', pickTgt:'แปลเป็นภาษาอะไร?', speakSuf:'พูด', manualTag:'(โหมดกำหนดเอง)', travel:'ท่องเที่ยวต่างประเทศ', offline:'ออฟไลน์', catHotel:'โรงแรม', catFood:'ร้านอาหาร', catTravel:'สถานที่เที่ยว', catDaily:'ชีวิตประจำวัน', phCustom:'ประโยคของฉัน', aiConnRow:'🔗 เชื่อม AI', aiConnMine:'ใช้คีย์ของฉัน', aiConnAuto:'เชื่อมต่ออัตโนมัติ', aiConnNeed:'ต้องเชื่อม AI', aiConnectNeed:'🔗 ต้องใช้คีย์', aiConnectNeedToast:'ฟีเจอร์ AI ต้องใช้คีย์ฟรี', aiConnectNote:'แปลได้โดยไม่ต้องมีคีย์ · คีย์เก็บไว้ในเครื่องนี้เท่านั้น', aiConnectHint:'เชื่อมต่อใหม่ได้ทุกเมื่อใน ⚙️ ตั้งค่า', aiConnectTitle:'🔗 เชื่อม AI ฟรี', aiConnectDesc:'ฟีเจอร์ AI ต้องใช้คีย์ Gemini ฟรี ใช้เวลาประมาณ 1 นาที', aiConnectDescApp:'ใส่คีย์ Gemini ของคุณเองเพื่อใช้ AI (ใช้แบบเชื่อมต่ออัตโนมัติก็ได้)', aiConnectStep1:'① แตะ “สร้างคีย์ฟรี” ด้านล่างเพื่อเปิด Google AI Studio', aiConnectStep2:'② แตะ “สร้าง API key” แล้วคัดลอกคีย์', aiConnectStep3:'③ วางที่นี่แล้วแตะ “ตรวจสอบการเชื่อมต่อ”', aiConnectMake:'🔑 สร้างคีย์ฟรี', aiConnectPaste:'📋 วาง', aiConnectCheck:'ตรวจสอบการเชื่อมต่อ', aiConnectLater:'ไว้ทีหลัง', aiConnectClear:'🗑️ ลบคีย์ของฉัน', aiConnectChecking:'⏳ กำลังตรวจสอบคีย์…', aiConnectDone:'✅ เชื่อมต่อแล้ว! ตอนนี้ AI ใช้คีย์ของคุณ', aiConnectNoKey:'กรุณาวางคีย์ก่อน', aiConnectBad:'กรุณาตรวจสอบคีย์', aiConnectOkToast:'เชื่อมต่อแล้ว!', aiConnectPasted:'📋 วางแล้ว · แตะตรวจสอบการเชื่อมต่อ', aiConnectPasteFail:'วางไม่ได้ · กดค้างที่ช่องแล้ววาง', aiConnectCleared:'ลบคีย์แล้ว · ใช้การเชื่อมต่ออัตโนมัติต่อ', aiConnectPh:'วางคีย์ที่นี่'
 },
-    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', themeDark:'ダークモードに切り替え', themeLight:'ライトモードに切り替え', offline:'オフライン言語パック', help:'📖', helpLabel:'使い方', clear:'消去', hold:'押して話す', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'🏨 ホテル', catFood:'🍽️ レストラン', catTravel:'🗺️ 観光地', catDaily:'💬 日常', phCustom:'自分のフレーズ', aiConnRow:'🔗 AI 接続', aiConnMine:'自分のキーで接続中', aiConnAuto:'自動接続', aiConnNeed:'AI 接続が必要', aiConnectNeed:'🔗 キーが必要', aiConnectNeedToast:'AI 機能には無料キーが必要です', aiConnectNote:'翻訳はキーなしでも使えます · キーはこの端末だけに保存されます', aiConnectHint:'いつでも ⚙️ 設定 から再接続できます', aiConnectTitle:'🔗 無料 AI 接続', aiConnectDesc:'AI 機能には無料の Gemini キーが必要です。1分で終わります。', aiConnectDescApp:'自分の Gemini キーを入れると AI を自分のキーで使えます（自動接続も使えます）', aiConnectStep1:'① 下の「無料キーを作る」を押して Google AI Studio を開きます', aiConnectStep2:'② 「API キーを作成」を押してキーをコピーします', aiConnectStep3:'③ ここに貼り付けて「接続確認」を押します', aiConnectMake:'🔑 無料キーを作る', aiConnectPaste:'📋 貼り付け', aiConnectCheck:'接続確認', aiConnectLater:'あとで', aiConnectClear:'🗑️ 自分のキーを削除', aiConnectChecking:'⏳ キーを確認しています…', aiConnectDone:'✅ 接続しました！AI はあなたのキーを使います', aiConnectNoKey:'先にキーを貼り付けてください', aiConnectBad:'キーを確認してください', aiConnectOkToast:'接続しました！', aiConnectPasted:'📋 貼り付けました · 接続確認を押してください', aiConnectPasteFail:'貼り付けできません · 欄を長押しして貼り付けてください', aiConnectCleared:'キーを削除しました · 自動接続で続けます', aiConnectPh:'ここにキーを貼り付けてください'
+    ja: {pro:'💎 Upgrade', map:'🗺️ 地図', themeDark:'ダークモードに切り替え', themeLight:'ライトモードに切り替え', offline:'オフライン言語パック', help:'📖', helpLabel:'使い方', clear:'消去', hold:'押して話す', cam:'📷 カメラ翻訳', img:'🖼️ 写真翻訳', ai:'🤖 AIガイド', mid:'🔄 ターン切替', speak:'🔊 読み上げ', speakOn:'🔊 読み上げ中', copy:'コピー', outEmpty:'翻訳がここに表示されます', phTitle:'よく使うフレーズ', phIn:'フレーズを追加', phAdd:'+ 保存', phClr:'すべて削除', recTitle:'履歴', wait:'待機', spd:'速度', autoOff:'🔁 自動会話モード (オフ)', autoOn:'🔁 自動モード(オン) 聞き取り中', readOn:'🔊 自動読み上げ · オン', readOff:'🔇 自動読み上げオフ', inPh:'話しかけるか入力してください', autoDet:'自動検出', pickSrc:'話す言語', pickTgt:'翻訳先の言語', speakSuf:'話してください', manualTag:'(手動)', travel:'準備された海外旅行', offline:'オフライン', catHotel:'ホテル', catFood:'レストラン', catTravel:'観光地', catDaily:'日常', phCustom:'自分のフレーズ', aiConnRow:'🔗 AI 接続', aiConnMine:'自分のキーで接続中', aiConnAuto:'自動接続', aiConnNeed:'AI 接続が必要', aiConnectNeed:'🔗 キーが必要', aiConnectNeedToast:'AI 機能には無料キーが必要です', aiConnectNote:'翻訳はキーなしでも使えます · キーはこの端末だけに保存されます', aiConnectHint:'いつでも ⚙️ 設定 から再接続できます', aiConnectTitle:'🔗 無料 AI 接続', aiConnectDesc:'AI 機能には無料の Gemini キーが必要です。1分で終わります。', aiConnectDescApp:'自分の Gemini キーを入れると AI を自分のキーで使えます（自動接続も使えます）', aiConnectStep1:'① 下の「無料キーを作る」を押して Google AI Studio を開きます', aiConnectStep2:'② 「API キーを作成」を押してキーをコピーします', aiConnectStep3:'③ ここに貼り付けて「接続確認」を押します', aiConnectMake:'🔑 無料キーを作る', aiConnectPaste:'📋 貼り付け', aiConnectCheck:'接続確認', aiConnectLater:'あとで', aiConnectClear:'🗑️ 自分のキーを削除', aiConnectChecking:'⏳ キーを確認しています…', aiConnectDone:'✅ 接続しました！AI はあなたのキーを使います', aiConnectNoKey:'先にキーを貼り付けてください', aiConnectBad:'キーを確認してください', aiConnectOkToast:'接続しました！', aiConnectPasted:'📋 貼り付けました · 接続確認を押してください', aiConnectPasteFail:'貼り付けできません · 欄を長押しして貼り付けてください', aiConnectCleared:'キーを削除しました · 自動接続で続けます', aiConnectPh:'ここにキーを貼り付けてください'
 },
-    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', themeDark:'切换到深色模式', themeLight:'切换到浅色模式', offline:'离线语言包', help:'📖', helpLabel:'使用说明', clear:'清除', hold:'按住说话', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'🏨 酒店', catFood:'🍽️ 餐厅', catTravel:'🗺️ 景点', catDaily:'💬 日常', phCustom:'我的短语', aiConnRow:'🔗 连接 AI', aiConnMine:'正在使用我的密钥', aiConnAuto:'自动连接', aiConnNeed:'需要连接 AI', aiConnectNeed:'🔗 需要密钥', aiConnectNeedToast:'AI 功能需要免费密钥', aiConnectNote:'没有密钥也能翻译 · 密钥只保存在这台手机上', aiConnectHint:'随时可以在 ⚙️ 设置 中重新连接', aiConnectTitle:'🔗 免费连接 AI', aiConnectDesc:'AI 功能需要免费的 Gemini 密钥。大约 1 分钟。', aiConnectDescApp:'填入你自己的 Gemini 密钥即可用你的密钥使用 AI（也可以自动连接）', aiConnectStep1:'① 点下面的“创建免费密钥”打开 Google AI Studio', aiConnectStep2:'② 点“创建 API 密钥”并复制密钥', aiConnectStep3:'③ 粘贴到这里后点“检查连接”', aiConnectMake:'🔑 创建免费密钥', aiConnectPaste:'📋 粘贴', aiConnectCheck:'检查连接', aiConnectLater:'以后再说', aiConnectClear:'🗑️ 删除我的密钥', aiConnectChecking:'⏳ 正在检查密钥…', aiConnectDone:'✅ 已连接！AI 现在使用你的密钥', aiConnectNoKey:'请先粘贴密钥', aiConnectBad:'请检查密钥', aiConnectOkToast:'已连接！', aiConnectPasted:'📋 已粘贴 · 请点检查连接', aiConnectPasteFail:'粘贴失败 · 请长按输入框粘贴', aiConnectCleared:'已删除密钥 · 继续使用自动连接', aiConnectPh:'请把密钥粘贴在这里'
+    zh: {pro:'💎 Upgrade', map:'🗺️ 地图', themeDark:'切换到深色模式', themeLight:'切换到浅色模式', offline:'离线语言包', help:'📖', helpLabel:'使用说明', clear:'清除', hold:'按住说话', cam:'📷 拍照翻译', img:'🖼️ 照片翻译', ai:'🤖 AI助手', mid:'🔄 切换说话方', speak:'🔊 朗读', speakOn:'🔊 朗读中', copy:'复制', outEmpty:'翻译将显示在这里', phTitle:'常用语 · 点击翻译', phIn:'添加常用语', phAdd:'+ 保存', phClr:'全部清空', recTitle:'最近', wait:'等待', spd:'语速', autoOff:'🔁 自动对话模式 (关闭)', autoOn:'🔁 自动模式(开启) 正在听', readOn:'🔊 自动朗读 · 开启', readOff:'🔇 自动朗读关闭', inPh:'请说话或输入内容', autoDet:'自动检测', pickSrc:'说哪种语言？', pickTgt:'翻译成哪种语言？', speakSuf:'请说', manualTag:'(手动)', travel:'准备好的海外旅行', offline:'离线包', catHotel:'酒店', catFood:'餐厅', catTravel:'景点', catDaily:'日常', phCustom:'我的短语', aiConnRow:'🔗 连接 AI', aiConnMine:'正在使用我的密钥', aiConnAuto:'自动连接', aiConnNeed:'需要连接 AI', aiConnectNeed:'🔗 需要密钥', aiConnectNeedToast:'AI 功能需要免费密钥', aiConnectNote:'没有密钥也能翻译 · 密钥只保存在这台手机上', aiConnectHint:'随时可以在 ⚙️ 设置 中重新连接', aiConnectTitle:'🔗 免费连接 AI', aiConnectDesc:'AI 功能需要免费的 Gemini 密钥。大约 1 分钟。', aiConnectDescApp:'填入你自己的 Gemini 密钥即可用你的密钥使用 AI（也可以自动连接）', aiConnectStep1:'① 点下面的“创建免费密钥”打开 Google AI Studio', aiConnectStep2:'② 点“创建 API 密钥”并复制密钥', aiConnectStep3:'③ 粘贴到这里后点“检查连接”', aiConnectMake:'🔑 创建免费密钥', aiConnectPaste:'📋 粘贴', aiConnectCheck:'检查连接', aiConnectLater:'以后再说', aiConnectClear:'🗑️ 删除我的密钥', aiConnectChecking:'⏳ 正在检查密钥…', aiConnectDone:'✅ 已连接！AI 现在使用你的密钥', aiConnectNoKey:'请先粘贴密钥', aiConnectBad:'请检查密钥', aiConnectOkToast:'已连接！', aiConnectPasted:'📋 已粘贴 · 请点检查连接', aiConnectPasteFail:'粘贴失败 · 请长按输入框粘贴', aiConnectCleared:'已删除密钥 · 继续使用自动连接', aiConnectPh:'请把密钥粘贴在这里'
 },
-    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', themeDark:'Chuyển sang chế độ tối', themeLight:'Chuyển sang chế độ sáng', offline:'Gói ngôn ngữ ngoại tuyến', help:'📖', helpLabel:'Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'🏨 Khách sạn', catFood:'🍽️ Nhà hàng', catTravel:'🗺️ Điểm tham quan', catDaily:'💬 Hằng ngày', phCustom:'Câu của tôi', aiConnRow:'🔗 Kết nối AI', aiConnMine:'Đang dùng khóa của tôi', aiConnAuto:'Tự động kết nối', aiConnNeed:'Cần kết nối AI', aiConnectNeed:'🔗 Cần khóa', aiConnectNeedToast:'Tính năng AI cần khóa miễn phí', aiConnectNote:'Dịch vẫn dùng được khi không có khóa · khóa chỉ lưu trên máy này', aiConnectHint:'Có thể kết nối lại bất cứ lúc nào trong ⚙️ Cài đặt', aiConnectTitle:'🔗 Kết nối AI miễn phí', aiConnectDesc:'Tính năng AI cần khóa Gemini miễn phí. Chỉ mất khoảng 1 phút.', aiConnectDescApp:'Nhập khóa Gemini của bạn để dùng AI bằng khóa của mình (vẫn có thể dùng tự động kết nối)', aiConnectStep1:'① Nhấn “Tạo khóa miễn phí” bên dưới để mở Google AI Studio', aiConnectStep2:'② Nhấn “Tạo API key” rồi sao chép khóa', aiConnectStep3:'③ Dán vào đây rồi nhấn “Kiểm tra kết nối”', aiConnectMake:'🔑 Tạo khóa miễn phí', aiConnectPaste:'📋 Dán', aiConnectCheck:'Kiểm tra kết nối', aiConnectLater:'Để sau', aiConnectClear:'🗑️ Xóa khóa của tôi', aiConnectChecking:'⏳ Đang kiểm tra khóa…', aiConnectDone:'✅ Đã kết nối! AI giờ dùng khóa của bạn', aiConnectNoKey:'Hãy dán khóa trước', aiConnectBad:'Vui lòng kiểm tra khóa', aiConnectOkToast:'Đã kết nối!', aiConnectPasted:'📋 Đã dán · hãy nhấn Kiểm tra kết nối', aiConnectPasteFail:'Không dán được · nhấn giữ ô rồi dán', aiConnectCleared:'Đã xóa khóa · tiếp tục dùng tự động kết nối', aiConnectPh:'Dán khóa của bạn ở đây'
+    vi: {pro:'💎 Upgrade', map:'🗺️ Bản đồ', themeDark:'Chuyển sang chế độ tối', themeLight:'Chuyển sang chế độ sáng', offline:'Gói ngôn ngữ ngoại tuyến', help:'📖', helpLabel:'Hướng dẫn', clear:'Xóa', hold:'Giữ để nói', cam:'📷 Máy ảnh', img:'🖼️ Dịch ảnh', ai:'🤖 Trợ lý AI', mid:'🔄 Đổi lượt', speak:'🔊 Đọc', speakOn:'🔊 Đang đọc', copy:'Sao chép', outEmpty:'Bản dịch hiển thị ở đây', phTitle:'Câu thường dùng', phIn:'Thêm câu của bạn', phAdd:'+ Lưu', phClr:'Xóa hết', recTitle:'Gần đây', wait:'Chờ', spd:'Tốc độ', autoOff:'🔁 Hội thoại tự động (Tắt)', autoOn:'🔁 Tự động (Bật) Đang nghe', readOn:'🔊 Tự động đọc · Bật', readOff:'🔇 Tắt tự động đọc', inPh:'Nói hoặc nhập tại đây', autoDet:'Tự động nhận diện', pickSrc:'Nói ngôn ngữ nào?', pickTgt:'Dịch sang ngôn ngữ nào?', speakSuf:'Hãy nói', manualTag:'(Thủ công)', travel:'Du lịch chuẩn bị', offline:'Ngoại tuyến', catHotel:'Khách sạn', catFood:'Nhà hàng', catTravel:'Điểm tham quan', catDaily:'Hằng ngày', phCustom:'Câu của tôi', aiConnRow:'🔗 Kết nối AI', aiConnMine:'Đang dùng khóa của tôi', aiConnAuto:'Tự động kết nối', aiConnNeed:'Cần kết nối AI', aiConnectNeed:'🔗 Cần khóa', aiConnectNeedToast:'Tính năng AI cần khóa miễn phí', aiConnectNote:'Dịch vẫn dùng được khi không có khóa · khóa chỉ lưu trên máy này', aiConnectHint:'Có thể kết nối lại bất cứ lúc nào trong ⚙️ Cài đặt', aiConnectTitle:'🔗 Kết nối AI miễn phí', aiConnectDesc:'Tính năng AI cần khóa Gemini miễn phí. Chỉ mất khoảng 1 phút.', aiConnectDescApp:'Nhập khóa Gemini của bạn để dùng AI bằng khóa của mình (vẫn có thể dùng tự động kết nối)', aiConnectStep1:'① Nhấn “Tạo khóa miễn phí” bên dưới để mở Google AI Studio', aiConnectStep2:'② Nhấn “Tạo API key” rồi sao chép khóa', aiConnectStep3:'③ Dán vào đây rồi nhấn “Kiểm tra kết nối”', aiConnectMake:'🔑 Tạo khóa miễn phí', aiConnectPaste:'📋 Dán', aiConnectCheck:'Kiểm tra kết nối', aiConnectLater:'Để sau', aiConnectClear:'🗑️ Xóa khóa của tôi', aiConnectChecking:'⏳ Đang kiểm tra khóa…', aiConnectDone:'✅ Đã kết nối! AI giờ dùng khóa của bạn', aiConnectNoKey:'Hãy dán khóa trước', aiConnectBad:'Vui lòng kiểm tra khóa', aiConnectOkToast:'Đã kết nối!', aiConnectPasted:'📋 Đã dán · hãy nhấn Kiểm tra kết nối', aiConnectPasteFail:'Không dán được · nhấn giữ ô rồi dán', aiConnectCleared:'Đã xóa khóa · tiếp tục dùng tự động kết nối', aiConnectPh:'Dán khóa của bạn ở đây'
 },
-    es: {pro:'💎 Upgrade', map:'🗺️ Mapa', themeDark:'Cambiar a modo oscuro', themeLight:'Cambiar a modo claro', offline:'Paquetes de idioma sin conexión', help:'📖', helpLabel:'Ayuda', clear:'Borrar', hold:'Mantén para hablar', cam:'📷 Cámara', img:'🖼️ Traducir foto', ai:'🤖 Guía IA', mid:'🔄 Cambiar turno', speak:'🔊 Leer', speakOn:'🔊 Leyendo', copy:'Copiar', outEmpty:'La traducción aparece aquí', phTitle:'Frases útiles · Toca para traducir', phIn:'Añade tu frase (p. ej. Sin cilantro)', phAdd:'+ Guardar', phClr:'Borrar todo', recTitle:'Reciente', wait:'Espera', spd:'Velocidad', autoOff:'🔁 Diálogo automático (No)', autoOn:'🔁 Automático (Sí) Escuchando', readOn:'🔊 Lectura automática · Sí', readOff:'🔇 Lectura automática no', inPh:'Habla o escribe aquí', autoDet:'Detección automática', pickSrc:'Hablar en...', pickTgt:'Traducir a...', speakSuf:'Habla', manualTag:'(Manual)', travel:'Viaje preparado', offline:'Sin conexión', catHotel:'🏨 Hotel', catFood:'🍽️ Restaurante', catTravel:'🗺️ Lugares', catDaily:'💬 Diario', phCustom:'Mis frases', aiConnRow:'🔗 Conexión IA', aiConnMine:'Usando mi clave', aiConnAuto:'Conexión automática', aiConnNeed:'Falta la clave IA', aiConnectNeed:'🔗 Falta la clave', aiConnectNeedToast:'Las funciones IA necesitan una clave gratis', aiConnectNote:'La traducción funciona sin clave · la clave solo queda en este teléfono', aiConnectHint:'Puedes reconectar cuando quieras en ⚙️ Ajustes', aiConnectTitle:'🔗 Conectar IA gratis', aiConnectDesc:'Las funciones IA necesitan tu clave gratuita de Google Gemini. Tarda un minuto.', aiConnectDescApp:'Añade tu clave de Gemini para usar la IA con ella (la conexión automática también sirve)', aiConnectStep1:'① Toca «Crear una clave gratis» abajo para abrir Google AI Studio', aiConnectStep2:'② Toca «Crear clave de API» y copia la clave', aiConnectStep3:'③ Pégala aquí y toca «Comprobar conexión»', aiConnectMake:'🔑 Crear una clave gratis', aiConnectPaste:'📋 Pegar', aiConnectCheck:'Comprobar conexión', aiConnectLater:'Luego', aiConnectClear:'🗑️ Borrar mi clave', aiConnectChecking:'⏳ Comprobando la clave…', aiConnectDone:'✅ ¡Conectado! La IA usa tu clave', aiConnectNoKey:'Pega tu clave primero', aiConnectBad:'Revisa la clave', aiConnectOkToast:'¡Conectado!', aiConnectPasted:'📋 Pegado · ahora toca Comprobar conexión', aiConnectPasteFail:'No se pudo pegar · mantén pulsado el campo para pegar', aiConnectCleared:'Clave borrada · seguimos con la conexión automática', aiConnectPh:'Pega tu clave aquí'
+    es: {pro:'💎 Upgrade', map:'🗺️ Mapa', themeDark:'Cambiar a modo oscuro', themeLight:'Cambiar a modo claro', offline:'Paquetes de idioma sin conexión', help:'📖', helpLabel:'Ayuda', clear:'Borrar', hold:'Mantén para hablar', cam:'📷 Cámara', img:'🖼️ Traducir foto', ai:'🤖 Guía IA', mid:'🔄 Cambiar turno', speak:'🔊 Leer', speakOn:'🔊 Leyendo', copy:'Copiar', outEmpty:'La traducción aparece aquí', phTitle:'Frases útiles · Toca para traducir', phIn:'Añade tu frase (p. ej. Sin cilantro)', phAdd:'+ Guardar', phClr:'Borrar todo', recTitle:'Reciente', wait:'Espera', spd:'Velocidad', autoOff:'🔁 Diálogo automático (No)', autoOn:'🔁 Automático (Sí) Escuchando', readOn:'🔊 Lectura automática · Sí', readOff:'🔇 Lectura automática no', inPh:'Habla o escribe aquí', autoDet:'Detección automática', pickSrc:'Hablar en...', pickTgt:'Traducir a...', speakSuf:'Habla', manualTag:'(Manual)', travel:'Viaje preparado', offline:'Sin conexión', catHotel:'Hotel', catFood:'Restaurante', catTravel:'Lugares', catDaily:'Diario', phCustom:'Mis frases', aiConnRow:'🔗 Conexión IA', aiConnMine:'Usando mi clave', aiConnAuto:'Conexión automática', aiConnNeed:'Falta la clave IA', aiConnectNeed:'🔗 Falta la clave', aiConnectNeedToast:'Las funciones IA necesitan una clave gratis', aiConnectNote:'La traducción funciona sin clave · la clave solo queda en este teléfono', aiConnectHint:'Puedes reconectar cuando quieras en ⚙️ Ajustes', aiConnectTitle:'🔗 Conectar IA gratis', aiConnectDesc:'Las funciones IA necesitan tu clave gratuita de Google Gemini. Tarda un minuto.', aiConnectDescApp:'Añade tu clave de Gemini para usar la IA con ella (la conexión automática también sirve)', aiConnectStep1:'① Toca «Crear una clave gratis» abajo para abrir Google AI Studio', aiConnectStep2:'② Toca «Crear clave de API» y copia la clave', aiConnectStep3:'③ Pégala aquí y toca «Comprobar conexión»', aiConnectMake:'🔑 Crear una clave gratis', aiConnectPaste:'📋 Pegar', aiConnectCheck:'Comprobar conexión', aiConnectLater:'Luego', aiConnectClear:'🗑️ Borrar mi clave', aiConnectChecking:'⏳ Comprobando la clave…', aiConnectDone:'✅ ¡Conectado! La IA usa tu clave', aiConnectNoKey:'Pega tu clave primero', aiConnectBad:'Revisa la clave', aiConnectOkToast:'¡Conectado!', aiConnectPasted:'📋 Pegado · ahora toca Comprobar conexión', aiConnectPasteFail:'No se pudo pegar · mantén pulsado el campo para pegar', aiConnectCleared:'Clave borrada · seguimos con la conexión automática', aiConnectPh:'Pega tu clave aquí'
 },
-    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', themeDark:'Включить тёмную тему', themeLight:'Включить светлую тему', offline:'Офлайн-языковые пакеты', help:'📖', clear:'Очистить', hold:'Удерживайте', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'🏨 Отель', catFood:'🍽️ Ресторан', catTravel:'🗺️ Места', catDaily:'💬 Быт', phCustom:'Мои фразы'
+    ru: {pro:'💎 Upgrade', map:'🗺️ Карта', themeDark:'Включить тёмную тему', themeLight:'Включить светлую тему', offline:'Офлайн-языковые пакеты', help:'📖', clear:'Очистить', hold:'Удерживайте', cam:'📷 Камера', img:'🖼️ Перевод фото', ai:'🤖 AI Гид', mid:'🔄 Сменить', speak:'🔊 Озвучить', speakOn:'🔊 Читаю', copy:'Копия', outEmpty:'Перевод появится здесь', phTitle:'Частые фразы', phIn:'Добавить фразу', phAdd:'+ Сохр.', phClr:'Удалить всё', recTitle:'Недавние', wait:'Пауза', spd:'Скор.', autoOff:'🔁 Автодиалог (Выкл)', autoOn:'🔁 Авто (Вкл) Слушаю', readOn:'🔊 Автоозвучка · Вкл', readOff:'🔇 Автоозвучка выкл', inPh:'Говорите или введите текст', autoDet:'Автоопределение', pickSrc:'Язык речи', pickTgt:'Язык перевода', speakSuf:'Говорите', manualTag:'(Ручной)', travel:'Готовое путешествие', offline:'Офлайн', catHotel:'Отель', catFood:'Ресторан', catTravel:'Места', catDaily:'Быт', phCustom:'Мои фразы'
 }
   };
 
@@ -12217,10 +12217,10 @@ window.addEventListener('unhandledrejection', function(e){
                     'How much is this?','Thank you','Please speak slowly','Help me','Do you speak English?'];
   // 카테고리: key(저장값) · icon · label(UI_I18N 키) · 기본 이름
   var PHRASE_CATS = [
-    { key:'hotel',  icon:'🏨', label:'catHotel',  fallback:'호텔' },
-    { key:'food',   icon:'🍽️', label:'catFood',   fallback:'식당' },
-    { key:'travel', icon:'🗺️', label:'catTravel', fallback:'여행지' },
-    { key:'daily',  icon:'💬', label:'catDaily',  fallback:'일상' }
+    { key:'hotel',  icon:'', label:'catHotel',  fallback:'호텔' },
+    { key:'food',   icon:'', label:'catFood',   fallback:'식당' },
+    { key:'travel', icon:'', label:'catTravel', fallback:'여행지' },
+    { key:'daily',  icon:'', label:'catDaily',  fallback:'일상' }
   ];
   var PHRASE_PER_CAT = 5;
   var PHRASES_PACKS = { ko: PHRASES, en: PHRASES_EN };
@@ -17255,8 +17255,8 @@ window.addEventListener('unhandledrejection', function(e){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'pcat' + (phraseCat === c.key ? ' on' : '');
-      b.textContent = c.icon + ' ' + phraseCatLabel(c);
-      b.setAttribute('aria-label', c.icon + ' ' + phraseCatLabel(c));
+      b.textContent = phraseCatLabel(c);   /* v365 (#17): 분야 탭 앞 이모지 제거 */
+      b.setAttribute('aria-label', phraseCatLabel(c));
       b.addEventListener('click', function(){
         phraseCat = c.key;
         try{ localStorage.setItem('phrase_cat_v1', phraseCat); }catch(e){}
@@ -17504,7 +17504,7 @@ window.addEventListener('unhandledrejection', function(e){
         var opt = pcs.options[ci];
         if(!opt) continue;
         opt.value = PHRASE_CATS[ci].key;
-        opt.textContent = PHRASE_CATS[ci].icon + ' ' + phraseCatLabel(PHRASE_CATS[ci]);
+        opt.textContent = phraseCatLabel(PHRASE_CATS[ci]);
       }
     }
     if(typeof renderPhrases === 'function') renderPhrases();
@@ -21020,7 +21020,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '164';
+    if(!ver) ver = '1.0.' + '165';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -41169,7 +41169,7 @@ window.addEventListener('unhandledrejection', function(e){
     if(!t) return false;
     var b = v178El('v178PhraseBody');
     var open = !!(b && !b.hidden);
-    var base = v178T('v178PhraseToggle', '💬 자주 쓰는 말');
+    var base = v178T('v178PhraseToggle', '자주 쓰는 말');
     t.textContent = base + (open ? ' ▴' : ' ▾');
     return open;
   }
@@ -46212,10 +46212,10 @@ function v205ApplyLang(){
     try{ v205BottomRowPaint(); }catch(eB0){}
     v205SetTxt('v205RestLab', v205T('restFolder'));
     var tg = v205El('v205RestToggle');
-    if(tg){ try{ tg.setAttribute('aria-label', '🍽️ ' + v205T('restFolder')); }catch(e0){} }
+    if(tg){ try{ tg.setAttribute('aria-label', v205T('restFolder')); }catch(e0){} }
     v205SetTxt('v205PrepLab', v205T('prepFolder'));
     var pg = v205El('v205PrepToggle');
-    if(pg){ try{ pg.setAttribute('aria-label', '🧳 ' + v205T('prepFolder')); }catch(e01){} }
+    if(pg){ try{ pg.setAttribute('aria-label', v205T('prepFolder')); }catch(e01){} }
     try{ if(typeof window !== 'undefined' && window && typeof window.v238PaintPrepBadge === 'function') window.v238PaintPrepBadge(); }catch(eB239){}
     try{ if(window.jb205Menu && typeof window.jb205Menu.lang === 'function') window.jb205Menu.lang(); }catch(e1){}
     // 총주문
@@ -59645,7 +59645,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '164', V265_VERSION_CODE = 364;
+  var V265_VERSION = '1.0.' + '165', V265_VERSION_CODE = 365;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
@@ -59685,7 +59685,7 @@ try{ v206ApplyLang(); }catch(e206L){}
 
     /* D) 여행 일기 */
     v265DiaryLab:{ko:'여행 일기', en:'Photo diary', ja:'旅行日記', zh:'旅行日记', th:'ไดอารี่ทริป', vi:'Nhật ký ảnh', es:'Diario de fotos'},
-    v265DiaryTitle:{ko:'📸 여행 사진 일기', en:'📸 Travel photo diary', ja:'📸 旅行写真の日記', zh:'📸 旅行照片日记', th:'📸 ไดอารี่จากรูปทริป', vi:'📸 Nhật ký ảnh du lịch', es:'📸 Diario de fotos del viaje'},
+    v265DiaryTitle:{ko:'여행 사진 일기', en:'Travel photo diary', ja:'旅行写真の日記', zh:'旅行照片日记', th:'ไดอารี่จากรูปทริป', vi:'Nhật ký ảnh du lịch', es:'Diario de fotos del viaje'},
     v265DiaryLead:{ko:'여행 사진을 여러 장 고르면 날짜별로 동선과 일기를 AI가 써 줘요', en:'Pick several travel photos and AI writes a route and diary for each day', ja:'旅行写真を複数選ぶと、AIが日付ごとに動線と日記を書きます', zh:'选择多张旅行照片，AI 会按日期写出路线和日记', th:'เลือกรูปเที่ยวหลายรูป แล้ว AI จะเขียนเส้นทางและไดอารี่ให้รายวัน', vi:'Chọn nhiều ảnh du lịch, AI sẽ viết lộ trình và nhật ký theo từng ngày', es:'Elige varias fotos del viaje y la IA escribe la ruta y el diario de cada día'},
     v265DiaryPick:{ko:'🖼️ 사진 여러 장 고르기', en:'🖼️ Pick several photos', ja:'🖼️ 写真を複数選ぶ', zh:'🖼️ 选择多张照片', th:'🖼️ เลือกรูปหลายรูป', vi:'🖼️ Chọn nhiều ảnh', es:'🖼️ Elegir varias fotos'},
     v265DiaryReading:{ko:'📷 사진 {n}장을 읽고 있어요… ({i}/{n})', en:'📷 Reading {n} photos… ({i}/{n})', ja:'📷 写真 {n}枚を読み込んでいます… ({i}/{n})', zh:'📷 正在读取 {n} 张照片… ({i}/{n})', th:'📷 กำลังอ่านรูป {n} รูป… ({i}/{n})', vi:'📷 Đang đọc {n} ảnh… ({i}/{n})', es:'📷 Leyendo {n} fotos… ({i}/{n})'},
@@ -61859,16 +61859,16 @@ try{ v206ApplyLang(); }catch(e206L){}
   /* v288: 커뮤니티 하루 글 제한 축소 — 여행자 보드·Q&A(·일기) 하루 3개 · 동행·번개 하루 2개(워커 기본값과 동일) */
   var V276_DAILY_MAX = 3, V288_MEET_DAILY_MAX = 2, V276_REPORT_HIDE = 3;
   var V276_T = {
-    v276Title:{ko:'🌏 여행자 커뮤니티', en:'🌏 Traveler community', ja:'🌏 旅行者コミュニティ', zh:'🌏 旅行者社区', th:'🌏 ชุมชนนักเดินทาง', vi:'🌏 Cộng đồng du khách', es:'🌏 Comunidad viajera'},
+    v276Title:{ko:'여행자 커뮤니티', en:'Traveler community', ja:'旅行者コミュニティ', zh:'旅行者社区', th:'ชุมชนนักเดินทาง', vi:'Cộng đồng du khách', es:'Comunidad viajera'},
     v276TabTrip:{ko:'🧳 여행 비서', en:'🧳 Travel assistant', ja:'🧳 旅行アシスタント', zh:'🧳 旅行助手', th:'🧳 ผู้ช่วยเดินทาง', vi:'🧳 Trợ lý du lịch', es:'🧳 Asistente de viaje'},
     v276TabComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
     v276Sub:{ko:'여행자들과 자유롭게 나누고 물어보세요 · 개인정보는 적지 마세요', en:'Share and ask freely with travelers · Never post personal info', ja:'旅行者と自由に共有して質問しましょう · 個人情報は書かないでください', zh:'与旅行者自由分享和提问 · 请勿填写个人信息', th:'แชร์และถามกันได้อย่างอิสระ · ห้ามเขียนข้อมูลส่วนตัว', vi:'Chia sẻ và hỏi han thoải mái với du khách · Đừng ghi thông tin cá nhân', es:'Comparte y pregunta con viajeros · No escribas datos personales'},
-    v276Book:{ko:'📔 일기·코스 공유', en:'📔 Diary & course share', ja:'📔 日記・コース共有', zh:'📔 日记·路线分享', th:'📔 แชร์ไดอารี่·เส้นทาง', vi:'📔 Chia sẻ nhật ký·lộ trình', es:'📔 Diario·rutas compartidas'},
-    v276Board:{ko:'🗣️ 자유게시판', en:'🗣️ Free board', ja:'🗣️ 自由掲示板', zh:'🗣️ 自由讨论区', th:'🗣️ กระดานพูดคุยเสรี', vi:'🗣️ Bảng tự do', es:'🗣️ Tablón libre'},
-    v276Qa:{ko:'💬 현지 Q&A', en:'💬 Local Q&A', ja:'💬 現地Q&A', zh:'💬 当地问答', th:'💬 ถาม-ตอบในพื้นที่', vi:'💬 Hỏi đáp địa phương', es:'💬 Preguntas locales'},
-    v276Meet:{ko:'🤝 동행·번개', en:'🤝 Meetups', ja:'🤝 同行・出会い', zh:'🤝 同行·约伴', th:'🤝 เดินทางด้วยกัน', vi:'🤝 Đồng hành', es:'🤝 Compañeros'},
-    v276Best:{ko:'🏆 베스트 여행기', en:'🏆 Best trip logs', ja:'🏆 ベスト旅行記', zh:'🏆 精选游记', th:'🏆 บันทึกทริปยอดนิยม', vi:'🏆 Nhật ký hay nhất', es:'🏆 Mejores diarios'},
-    v276Deals:{ko:'🎁 제휴 특가', en:'🎁 Partner deals', ja:'🎁 提携お得情報', zh:'🎁 合作优惠', th:'🎁 ดีลพาร์ตเนอร์', vi:'🎁 Ưu đãi đối tác', es:'🎁 Ofertas aliadas'},
+    v276Book:{ko:'일기·코스 공유', en:'Diary & course share', ja:'日記・コース共有', zh:'日记·路线分享', th:'แชร์ไดอารี่·เส้นทาง', vi:'Chia sẻ nhật ký·lộ trình', es:'Diario·rutas compartidas'},
+    v276Board:{ko:'자유게시판', en:'Free board', ja:'自由掲示板', zh:'自由讨论区', th:'กระดานพูดคุยเสรี', vi:'Bảng tự do', es:'Tablón libre'},
+    v276Qa:{ko:'현지 Q&A', en:'Local Q&A', ja:'現地Q&A', zh:'当地问答', th:'ถาม-ตอบในพื้นที่', vi:'Hỏi đáp địa phương', es:'Preguntas locales'},
+    v276Meet:{ko:'동행·번개', en:'Meetups', ja:'同行・出会い', zh:'同行·约伴', th:'เดินทางด้วยกัน', vi:'Đồng hành', es:'Compañeros'},
+    v276Best:{ko:'베스트 여행기', en:'Best trip logs', ja:'ベスト旅行記', zh:'精选游记', th:'บันทึกทริปยอดนิยม', vi:'Nhật ký hay nhất', es:'Mejores diarios'},
+    v276Deals:{ko:'제휴 특가', en:'Partner deals', ja:'提携お得情報', zh:'合作优惠', th:'ดีลพาร์ตเนอร์', vi:'Ưu đãi đối tác', es:'Ofertas aliadas'},
     v276SoonBadge:{ko:'준비 중', en:'Soon', ja:'準備中', zh:'准备中', th:'เร็วๆ นี้', vi:'Sắp ra mắt', es:'Pronto'},
     v276SoonHead:{ko:'준비 중이에요', en:'Coming soon', ja:'準備中です', zh:'正在准备中', th:'กำลังเตรียมอยู่', vi:'Đang chuẩn bị', es:'En preparación'},
     v276SoonMeet:{ko:'같은 도시·같은 날짜 여행자를 찾아 함께 다니는 기능을 준비하고 있어요.', en:'Finding travelers in the same city and dates to explore together — coming soon.', ja:'同じ都市・同じ日程の旅行者を見つけて一緒に回る機能を準備中です。', zh:'正在准备寻找同一城市、同一日期的旅行者一起出行的功能。', th:'กำลังเตรียมฟีเจอร์ค้นหานักเดินทางในเมืองและวันที่เดียวกันเพื่อไปเที่ยวด้วยกัน', vi:'Đang chuẩn bị tính năng tìm du khách cùng thành phố, cùng ngày để đi chơi chung.', es:'Estamos preparando la función para encontrar viajeros en la misma ciudad y fechas y salir juntos.'},
@@ -61881,13 +61881,13 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276ShareEmpty:{ko:'저장한 코스가 없어요 · 여행 비서의 AI 여행 코스에서 먼저 저장해 주세요.', en:'No saved courses yet · Save one first from the AI trip course in the travel assistant.', ja:'保存したコースがありません · 旅行アシスタントのAI旅行コースから先に保存してください。', zh:'还没有保存的路线 · 请先在旅行助手的AI旅行路线中保存。', th:'ยังไม่มีเส้นทางที่บันทึกไว้ · บันทึกจากคอร์ส AI ในผู้ช่วยเดินทางก่อน', vi:'Chưa có lộ trình đã lưu · Hãy lưu trước từ Lộ trình AI trong trợ lý du lịch.', es:'Aún no hay rutas guardadas · Guarda primero una desde el curso AI del asistente de viaje.'},
     v276ShareMake:{ko:'공유 코드 만들기', en:'Create share code', ja:'共有コードを作る', zh:'生成分享码', th:'สร้างรหัสแชร์', vi:'Tạo mã chia sẻ', es:'Crear código de compartir'},
     v276ShareCodeHead:{ko:'이 코드를 복사해 보내세요', en:'Copy this code and send it', ja:'このコードをコピーして送ってください', zh:'复制此码发送给对方', th:'คัดลอกรหัสนี้แล้วส่งให้เพื่อน', vi:'Sao chép mã này và gửi đi', es:'Copia este código y envíalo'},
-    v276ShareCopy:{ko:'📋 코드 복사', en:'📋 Copy code', ja:'📋 コードをコピー', zh:'📋 复制分享码', th:'📋 คัดลอกรหัส', vi:'📋 Sao chép mã', es:'📋 Copiar código'},
+    v276ShareCopy:{ko:'코드 복사', en:'Copy code', ja:'コードをコピー', zh:'复制分享码', th:'คัดลอกรหัส', vi:'Sao chép mã', es:'Copiar código'},
     v276ShareCopied:{ko:'📋 복사했어요', en:'📋 Copied', ja:'📋 コピーしました', zh:'📋 已复制', th:'📋 คัดลอกแล้ว', vi:'📋 Đã sao chép', es:'📋 Copiado'},
     v276ShareCopyFail:{ko:'복사하지 못했어요 · 길게 눌러 직접 복사해 주세요', en:'Could not copy · press and hold to copy manually', ja:'コピーできませんでした · 長押しでコピーしてください', zh:'复制失败 · 请长按手动复制', th:'คัดลอกไม่สำเร็จ · กดค้างเพื่อคัดลอกเอง', vi:'Không sao chép được · nhấn giữ để sao chép thủ công', es:'No se pudo copiar · mantén pulsado para copiar'},
     v276ShareShortOk:{ko:'⚡ 짧은 코드로 만들었어요: {c}', en:'⚡ Short code ready: {c}', ja:'⚡ 短いコードを作りました: {c}', zh:'⚡ 已生成短码：{c}', th:'⚡ สร้างรหัสสั้นแล้ว: {c}', vi:'⚡ Đã tạo mã ngắn: {c}', es:'⚡ Código corto listo: {c}'},
     v276ShareImportHead:{ko:'공유 코드로 가져오기', en:'Import with a share code', ja:'共有コードで取り込む', zh:'用分享码导入', th:'นำเข้าด้วยรหัสแชร์', vi:'Nhập bằng mã chia sẻ', es:'Importar con código'},
     v276ShareImportPh:{ko:'여기에 공유 코드를 붙여 넣으세요', en:'Paste the share code here', ja:'ここに共有コードを貼り付けてください', zh:'在此粘贴分享码', th:'วางรหัสแชร์ที่นี่', vi:'Dán mã chia sẻ vào đây', es:'Pega aquí el código'},
-    v276ShareAddBtn:{ko:'📚 저장한 코스에 추가', en:'📚 Add to saved courses', ja:'📚 保存したコースに追加', zh:'📚 添加到已保存路线', th:'📚 เพิ่มในเส้นทางที่บันทึก', vi:'📚 Thêm vào lộ trình đã lưu', es:'📚 Añadir a rutas guardadas'},
+    v276ShareAddBtn:{ko:'저장한 코스에 추가', en:'Add to saved courses', ja:'保存したコースに追加', zh:'添加到已保存路线', th:'เพิ่มในเส้นทางที่บันทึก', vi:'Thêm vào lộ trình đã lưu', es:'Añadir a rutas guardadas'},
     v276SharePreviewFmt:{ko:'📖 {t} · {d}일 · 장소 {n}곳', en:'📖 {t} · {d} days · {n} places', ja:'📖 {t} · {d}日 · 場所 {n}か所', zh:'📖 {t} · {d}天 · 地点 {n}处', th:'📖 {t} · {d} วัน · {n} แห่ง', vi:'📖 {t} · {d} ngày · {n} điểm', es:'📖 {t} · {d} días · {n} lugares'},
     v276ShareBadCode:{ko:'공유 코드가 올바르지 않아요', en:'Invalid share code', ja:'共有コードが正しくありません', zh:'分享码无效', th:'รหัสแชร์ไม่ถูกต้อง', vi:'Mã chia sẻ không hợp lệ', es:'Código no válido'},
     v276ShareAdded:{ko:'📚 저장한 코스에 추가했어요', en:'📚 Added to saved courses', ja:'📚 保存したコースに追加しました', zh:'📚 已添加到已保存路线', th:'📚 เพิ่มในเส้นทางที่บันทึกแล้ว', vi:'📚 Đã thêm vào lộ trình đã lưu', es:'📚 Añadido a rutas guardadas'},
@@ -61896,9 +61896,9 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276ShareMeta:{ko:'{d}일 · 장소 {n}곳', en:'{d} days · {n} places', ja:'{d}日 · 場所 {n}か所', zh:'{d}天 · 地点 {n}处', th:'{d} วัน · {n} แห่ง', vi:'{d} ngày · {n} điểm', es:'{d} días · {n} lugares'},
     v276BoardHint:{ko:'여행지 이야기부터 일상까지 자유롭게 나눠요', en:'Share anything, from trip tips to daily life', ja:'旅の話から日常まで自由に共有しましょう', zh:'从旅行故事到日常，都可以自由分享', th:'แชร์ได้อิสระตั้งแต่เรื่องเที่ยวจนถึงชีวิตประจำวัน', vi:'Chia sẻ thoải mái từ chuyện du lịch đến đời thường', es:'Comparte libremente desde viajes hasta el día a día'},
     v276QaHint:{ko:'현지에 대해 궁금한 것을 물어보세요', en:'Ask anything about the destination', ja:'現地について知りたいことを聞いてみましょう', zh:'有问题就问问当地吧', th:'ถามเรื่องท้องถิ่นที่อยากรู้ได้เลย', vi:'Hãy hỏi điều bạn muốn biết về địa phương', es:'Pregunta lo que quieras sobre el destino'},
-    v276WarnPii:{ko:'⚠️ 전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요', en:'⚠️ Never post personal info such as phone numbers, addresses, bank accounts or passport numbers', ja:'⚠️ 電話番号・住所・口座・パスポート番号などの個人情報は書かないでください', zh:'⚠️ 请勿填写电话号码、地址、银行账户、护照号码等个人信息', th:'⚠️ ห้ามเขียนข้อมูลส่วนตัว เช่น เบอร์โทร ที่อยู่ เลขบัญชี หรือเลขพาสปอร์ต', vi:'⚠️ Đừng ghi thông tin cá nhân như số điện thoại, địa chỉ, tài khoản ngân hàng hay số hộ chiếu', es:'⚠️ No escribas datos personales como teléfono, dirección, cuenta bancaria o número de pasaporte'},
+    v276WarnPii:{ko:'전화번호 · 주소 · 계좌 · 여권번호 같은 개인정보는 적지 마세요', en:'Never post personal info such as phone numbers, addresses, bank accounts or passport numbers', ja:'電話番号・住所・口座・パスポート番号などの個人情報は書かないでください', zh:'请勿填写电话号码、地址、银行账户、护照号码等个人信息', th:'ห้ามเขียนข้อมูลส่วนตัว เช่น เบอร์โทร ที่อยู่ เลขบัญชี หรือเลขพาสปอร์ต', vi:'Đừng ghi thông tin cá nhân như số điện thoại, địa chỉ, tài khoản ngân hàng hay số hộ chiếu', es:'No escribas datos personales como teléfono, dirección, cuenta bancaria o número de pasaporte'},
     v276NickHead:{ko:'내 닉네임', en:'My nickname', ja:'私のニックネーム', zh:'我的昵称', th:'ชื่อเล่นของฉัน', vi:'Biệt danh của tôi', es:'Mi apodo'},
-    v276NickEdit:{ko:'✏️ 닉네임 변경', en:'✏️ Change nickname', ja:'✏️ 名前を変更', zh:'✏️ 修改昵称', th:'✏️ เปลี่ยนชื่อเล่น', vi:'✏️ Đổi biệt danh', es:'✏️ Cambiar apodo'},
+    v276NickEdit:{ko:'닉네임 변경', en:'Change nickname', ja:'名前を変更', zh:'修改昵称', th:'เปลี่ยนชื่อเล่น', vi:'Đổi biệt danh', es:'Cambiar apodo'},
     v276NickPh:{ko:'닉네임 (2~16글자)', en:'Nickname (2–16 chars)', ja:'ニックネーム（2〜16文字）', zh:'昵称（2~16个字符）', th:'ชื่อเล่น (2-16 ตัว)', vi:'Biệt danh (2–16 ký tự)', es:'Apodo (2–16 caracteres)'},
     v276NickSaved:{ko:'닉네임을 바꿨어요', en:'Nickname changed', ja:'ニックネームを変更しました', zh:'已修改昵称', th:'เปลี่ยนชื่อเล่นแล้ว', vi:'Đã đổi biệt danh', es:'Apodo cambiado'},
     v276NickBad:{ko:'닉네임은 2~16글자로 정해 주세요', en:'Nickname must be 2–16 characters', ja:'ニックネームは2〜16文字にしてください', zh:'昵称请设为2~16个字符', th:'ตั้งชื่อเล่น 2-16 ตัวอักษร', vi:'Biệt danh phải từ 2–16 ký tự', es:'El apodo debe tener 2–16 caracteres'},
@@ -61925,7 +61925,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     v276FilterAd:{ko:'광고·홍보·링크는 등록할 수 없어요', en:'Ads, promotions or links cannot be posted', ja:'広告・宣伝・リンクは投稿できません', zh:'不能发布广告、推广或链接', th:'ห้ามโพสต์โฆษณา โปรโมชัน หรือลิงก์', vi:'Không được đăng quảng cáo, khuyến mãi hoặc liên kết', es:'No se pueden publicar anuncios, promociones o enlaces'},
     v276Posted:{ko:'등록했어요', en:'Posted', ja:'投稿しました', zh:'已发布', th:'โพสต์แล้ว', vi:'Đã đăng', es:'Publicado'},
     v276LocalMode:{ko:'🧪 서버 연결 준비 중이에요 (로컬 미리보기 모드)', en:'🧪 Server is not ready yet (local preview mode)', ja:'🧪 サーバー接続の準備中です（ローカルプレビューモード）', zh:'🧪 服务器连接准备中（本地预览模式）', th:'🧪 กำลังเตรียมเชื่อมต่อเซิร์ฟเวอร์ (โหมดพรีวิวในเครื่อง)', vi:'🧪 Đang chuẩn bị máy chủ (chế độ xem trước cục bộ)', es:'🧪 Servidor en preparación (modo de vista previa local)'},
-    v276ServerOn:{ko:'🟢 커뮤니티 서버 연결됨', en:'🟢 Community server connected', ja:'🟢 コミュニティサーバーに接続済み', zh:'🟢 已连接社区服务器', th:'🟢 เชื่อมต่อเซิร์ฟเวอร์ชุมชนแล้ว', vi:'🟢 Đã kết nối máy chủ cộng đồng', es:'🟢 Servidor de comunidad conectado'},
+    v276ServerOn:{ko:'커뮤니티 서버 연결됨', en:'Community server connected', ja:'コミュニティサーバーに接続済み', zh:'已连接社区服务器', th:'เชื่อมต่อเซิร์ฟเวอร์ชุมชนแล้ว', vi:'Đã kết nối máy chủ cộng đồng', es:'Servidor de comunidad conectado'},
     v276Empty:{ko:'아직 글이 없어요 · 첫 글을 남겨 보세요', en:'No posts yet · Be the first to share', ja:'まだ投稿がありません · 最初の投稿をしてみましょう', zh:'还没有帖子 · 来发第一条吧', th:'ยังไม่มีโพสต์ · มาเป็นคนแรกกัน', vi:'Chưa có bài đăng · Hãy là người đầu tiên', es:'Aún no hay publicaciones · Sé el primero'},
     v276Report:{ko:'신고', en:'Report', ja:'通報', zh:'举报', th:'รายงาน', vi:'Báo cáo', es:'Reportar'},
     v276Reported:{ko:'🚩 신고했어요 · 신고 3회가 모이면 숨겨져요 ({n}/3)', en:'🚩 Reported · hidden once it reaches 3 reports ({n}/3)', ja:'🚩 通報しました · 通報が3回集まると非表示になります（{n}/3）', zh:'🚩 已举报 · 举报满3次后会隐藏（{n}/3）', th:'🚩 รายงานแล้ว · ซ่อนเมื่อมีรายงานครบ 3 ครั้ง ({n}/3)', vi:'🚩 Đã báo cáo · sẽ ẩn khi đủ 3 báo cáo ({n}/3)', es:'🚩 Reportado · se oculta al llegar a 3 reportes ({n}/3)'},
@@ -61950,23 +61950,23 @@ try{ v206ApplyLang(); }catch(e206L){}
     v288ShareDesc:{ko:'AI 여행 코스와 직접 쓴 여행 일기를 나눠요 — 마음에 드는 코스는 내 코스에 담을 수 있어요.', en:'Share AI travel courses and your own travel diaries — save any course you like to your courses.', ja:'AI旅行コースと自分で書いた旅行日記を共有しましょう — 気に入ったコースはマイコースに保存できます。', zh:'分享 AI 旅行路线和自己写的旅行日记 — 喜欢的路线可以一键保存到我的路线。', th:'แบ่งปันเส้นทาง AI และไดอารี่ทริปที่คุณเขียนเอง — เส้นทางที่ชอบบันทึกไว้ในเส้นทางของฉันได้', vi:'Chia sẻ lộ trình AI và nhật ký du lịch tự viết — lưu lộ trình bạn thích vào lộ trình của tôi.', es:'Comparte rutas IA y tus propios diarios de viaje — guarda en tus rutas cualquier ruta que te guste.'},
     v288DiaryBodyLab:{ko:'여행 일기', en:'Travel diary', ja:'旅行日記', zh:'旅行日记', th:'ไดอารี่ทริป', vi:'Nhật ký du lịch', es:'Diario de viaje'},
     v288DiaryBodyPh:{ko:'오늘의 여행 일기를 적어 주세요', en:'Write your travel diary for today', ja:'今日の旅行日記を書いてください', zh:'写下今天的旅行日记', th:'เขียนไดอารี่ทริปของวันนี้', vi:'Viết nhật ký du lịch hôm nay', es:'Escribe tu diario de viaje de hoy'},
-    v288DiaryPostBtn:{ko:'📔 일기 올리기', en:'📔 Post diary', ja:'📔 日記を投稿', zh:'📔 发布日记', th:'📔 โพสต์ไดอารี่', vi:'📔 Đăng nhật ký', es:'📔 Publicar diario'},
+    v288DiaryPostBtn:{ko:'일기 올리기', en:'Post diary', ja:'日記を投稿', zh:'发布日记', th:'โพสต์ไดอารี่', vi:'Đăng nhật ký', es:'Publicar diario'},
     v288DiaryPosted:{ko:'📔 일기를 올렸어요', en:'📔 Diary posted', ja:'📔 日記を投稿しました', zh:'📔 已发布日记', th:'📔 โพสต์ไดอารี่แล้ว', vi:'📔 Đã đăng nhật ký', es:'📔 Diario publicado'},
     v288DiaryEmpty:{ko:'아직 올라온 일기·코스가 없어요 · 첫 일기를 남겨 보세요', en:'No diaries or courses yet · Share the first one', ja:'まだ日記・コースがありません · 最初の日記を投稿してみましょう', zh:'还没有日记或路线 · 来发第一篇吧', th:'ยังไม่มีไดอารี่หรือเส้นทาง · มาแชร์อันแรกกัน', vi:'Chưa có nhật ký hay lộ trình · Hãy chia sẻ bài đầu tiên', es:'Aún no hay diarios ni rutas · Comparte el primero'},
-    v288AiBadge:{ko:'🤖 AI 코스', en:'🤖 AI course', ja:'🤖 AIコース', zh:'🤖 AI 路线', th:'🤖 เส้นทาง AI', vi:'🤖 Lộ trình AI', es:'🤖 Ruta IA'},
-    v288SaveCourse:{ko:'📥 내 코스에 담기', en:'📥 Add to my courses', ja:'📥 マイコースに追加', zh:'📥 加入我的路线', th:'📥 เก็บในเส้นทางของฉัน', vi:'📥 Lưu vào lộ trình của tôi', es:'📥 Añadir a mis rutas'},
+    v288AiBadge:{ko:'AI 코스', en:'AI course', ja:'AIコース', zh:'AI 路线', th:'เส้นทาง AI', vi:'Lộ trình AI', es:'Ruta IA'},
+    v288SaveCourse:{ko:'내 코스에 담기', en:'Add to my courses', ja:'マイコースに追加', zh:'加入我的路线', th:'เก็บในเส้นทางของฉัน', vi:'Lưu vào lộ trình của tôi', es:'Añadir a mis rutas'},
     v288SaveCourseDone:{ko:'📥 내 코스에 담았어요', en:'📥 Saved to my courses', ja:'📥 マイコースに追加しました', zh:'📥 已加入我的路线', th:'📥 บันทึกในเส้นทางของฉันแล้ว', vi:'📥 Đã lưu vào lộ trình của tôi', es:'📥 Guardado en mis rutas'},
     v288BestHint:{ko:'여행자들이 많이 공감한 일기와 AI 코스예요.', en:'Diaries and AI courses that travelers liked the most.', ja:'旅行者たちが多く共感した日記とAIコースです。', zh:'旅行者们最有共鸣的日记和 AI 路线。', th:'ไดอารี่และเส้นทาง AI ที่นักเดินทางกดถูกใจมากที่สุด', vi:'Nhật ký và lộ trình AI được du khách đồng cảm nhiều nhất.', es:'Diarios y rutas IA que más gustaron a los viajeros.'},
-    v288ShareCodeHead2:{ko:'🔗 공유 코드로 주고받기', en:'🔗 Share codes', ja:'🔗 共有コードでやり取り', zh:'🔗 用分享码互传', th:'🔗 แลกเปลี่ยนด้วยรหัสแชร์', vi:'🔗 Trao đổi bằng mã chia sẻ', es:'🔗 Intercambiar con códigos'},
+    v288ShareCodeHead2:{ko:'공유 코드로 주고받기', en:'Share codes', ja:'共有コードでやり取り', zh:'用分享码互传', th:'แลกเปลี่ยนด้วยรหัสแชร์', vi:'Trao đổi bằng mã chia sẻ', es:'Intercambiar con códigos'},
     v288MeetLimit:{ko:'🤝 동행·번개는 하루 2개까지 올릴 수 있어요', en:'🤝 Meetups allow up to 2 posts a day', ja:'🤝 同行・出会いは1日2件まで投稿できます', zh:'🤝 同行·约伴每天最多发 2 条', th:'🤝 เดินทางด้วยกันโพสต์ได้สูงสุดวันละ 2 รายการ', vi:'🤝 Đồng hành đăng tối đa 2 bài/ngày', es:'🤝 Compañeros permite hasta 2 publicaciones al día'},
-    v288UploadBtn:{ko:'📤 커뮤니티에 업로드', en:'📤 Upload to community', ja:'📤 コミュニティにアップロード', zh:'📤 上传到社区', th:'📤 อัปโหลดขึ้นชุมชน', vi:'📤 Đăng lên cộng đồng', es:'📤 Subir a la comunidad'},
-    v288UploadTitle:{ko:'📤 커뮤니티에 업로드', en:'📤 Upload to community', ja:'📤 コミュニティにアップロード', zh:'📤 上传到社区', th:'📤 อัปโหลดขึ้นชุมชน', vi:'📤 Đăng lên cộng đồng', es:'📤 Subir a la comunidad'},
+    v288UploadBtn:{ko:'커뮤니티에 업로드', en:'Upload to community', ja:'コミュニティにアップロード', zh:'上传到社区', th:'อัปโหลดขึ้นชุมชน', vi:'Đăng lên cộng đồng', es:'Subir a la comunidad'},
+    v288UploadTitle:{ko:'커뮤니티에 업로드', en:'Upload to community', ja:'コミュニティにアップロード', zh:'上传到社区', th:'อัปโหลดขึ้นชุมชน', vi:'Đăng lên cộng đồng', es:'Subir a la comunidad'},
     v288UploadLead:{ko:'코스 일정과 짧은 후기가 커뮤니티 「📔 일기·코스 공유」에 올라가요.', en:'The itinerary and your short review will be posted to 📔 Diary & course share in the community.', ja:'コースの日程と短い感想がコミュニティの「📔 日記・コース共有」に投稿されます。', zh:'路线行程和简短感想会发到社区的「📔 日记·路线分享」。', th:'กำหนดการและรีวิวสั้น ๆ จะถูกโพสต์ใน 📔 แชร์ไดอารี่·เส้นทาง ของชุมชน', vi:'Lịch trình và cảm nhận ngắn sẽ được đăng lên 📔 Chia sẻ nhật ký·lộ trình trong cộng đồng.', es:'El itinerario y tu reseña corta se publicarán en 📔 Diario·rutas compartidas de la comunidad.'},
     v288CourseTtlLab:{ko:'코스 제목', en:'Course title', ja:'コースのタイトル', zh:'路线标题', th:'ชื่อเส้นทาง', vi:'Tiêu đề lộ trình', es:'Título de la ruta'},
     v288ReviewLab:{ko:'짧은 후기', en:'Short review', ja:'短い感想', zh:'简短感想', th:'รีวิวสั้น ๆ', vi:'Cảm nhận ngắn', es:'Reseña corta'},
     v288ReviewPh:{ko:'여행은 어땠나요? 코스 후기를 적어 주세요', en:'How was your trip? Write a short review', ja:'旅はいかがでしたか？コースの感想を書いてください', zh:'旅行怎么样？写下路线感想吧', th:'ทริปเป็นอย่างไรบ้าง เขียนรีวิวเส้นทางหน่อย', vi:'Chuyến đi thế nào? Hãy viết cảm nhận', es:'¿Cómo fue tu viaje? Escribe una reseña corta'},
     v288Cancel:{ko:'취소', en:'Cancel', ja:'キャンセル', zh:'取消', th:'ยกเลิก', vi:'Hủy', es:'Cancelar'},
-    v288Upload:{ko:'📤 업로드', en:'📤 Upload', ja:'📤 アップロード', zh:'📤 上传', th:'📤 อัปโหลด', vi:'📤 Đăng', es:'📤 Subir'},
+    v288Upload:{ko:'업로드', en:'Upload', ja:'アップロード', zh:'上传', th:'อัปโหลด', vi:'Đăng', es:'Subir'},
     v288Uploaded:{ko:'📤 커뮤니티에 올렸어요', en:'📤 Uploaded to the community', ja:'📤 コミュニティに投稿しました', zh:'📤 已上传到社区', th:'📤 อัปโหลดขึ้นชุมชนแล้ว', vi:'📤 Đã đăng lên cộng đồng', es:'📤 Subido a la comunidad'},
     v288UploadNeedTitle:{ko:'제목을 적어 주세요', en:'Please enter a title', ja:'タイトルを入力してください', zh:'请填写标题', th:'กรุณากรอกชื่อเรื่อง', vi:'Hãy nhập tiêu đề', es:'Escribe un título'},
     v288NoCourse:{ko:'올릴 코스가 없어요', en:'No course to upload', ja:'アップロードするコースがありません', zh:'没有可上传的路线', th:'ไม่มีเส้นทางที่จะอัปโหลด', vi:'Không có lộ trình để đăng', es:'No hay ruta para subir'},
@@ -62221,8 +62221,8 @@ try{ v206ApplyLang(); }catch(e206L){}
   }
   function v276PaintMode(){
     var msg = '', on = false, off = false;
-    if(v276State.server === 'on'){ msg = v276T('v276ServerOn'); on = true; }
-    else if(v276State.server === 'off'){ msg = v276T('v276LocalMode'); off = true; }
+    /* v365 (#17): 🟢 커뮤니티 서버 연결됨 배너(·로컬 미리보기 배너) 완전 제거 — 상태 배지를 표시하지 않는다 */
+    msg = '';
     var ids = ['v276HubMode', 'v276BoardMode', 'v276QaMode', 'v276DiaryMode'];
     for(var i = 0; i < ids.length; i++){
       var e = v276El(ids[i]);

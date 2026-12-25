@@ -81,10 +81,11 @@
     try{ if(window.v234Toast) window.v234Toast(msg); }catch(e3){}
   }
   function ch3state(){ try{ return (window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState) ? window.JB_CH3_MESSENGER.getState() : null; }catch(e){ return null; } }
+  /* v365 (#18): 세션 키 통일 — jb_ch3_session (예전 jb_ch3_session_v1 도 읽는다) · 세션이 있을 때만 실제 워커 */
   function apiBase(){
-    try{ return String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); }catch(e){ return ''; }
+    try{ var b = String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); if(!b) return ''; return (window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || '') ? b : ''; }catch(e){ return ''; }
   }
-  function apiToken(){ try{ return String(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session_v1') || ''); }catch(e){ return ''; } }
+  function apiToken(){ try{ return String(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || ''); }catch(e){ return ''; } }
 
   /* ===================== CSS ===================== */
   function injectCss(){

@@ -10,11 +10,11 @@
          · 보조 1탭: 🗺️ Google Maps 열기
      · 위치 권한은 사용자가 📍 위치 공유/내 위치 보내기/지도 보기 를 눌렀을 때만 요청한다 (자동 요청 없음 · 백그라운드 위치 없음)
      · v202 항공 알림 목록(v202FlightAlertList)을 감싸 등록 시 저장된 출발 시각(time)을 함께 넘긴다 (FlightAlertWorker 출발 3시간 전 알림용)
-     · 버전 1.0.164 / 364 · 7개 국어 · 라이트/다크 · index.html 무증가 (v347-gems 로더가 불러온다)
+     · 버전 1.0.165 / 365 · 7개 국어 · 라이트/다크 · index.html 무증가 (v347-gems 로더가 불러온다)
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
 
   function normLang(v){
@@ -475,8 +475,23 @@
     var lf = el('v364LiveLeft');
     if(lf) lf.textContent = fmtLeft(Number(live.until) - Date.now());
   }
+  /* v365 (#18-3): 실시간 공유 중단을 워커에 알린다 — POST /rooms/<roomId>/location/stop (실제 워커 모드일 때만 · 실패해도 조용히) */
+  function stopLiveRemote(roomId){
+    try{
+      var b = ''; var tk = '';
+      try{ b = String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); }catch(e0){}
+      try{ tk = window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || ''; }catch(e1){}
+      if(!b || !tk || !roomId || typeof fetch !== 'function') return false;
+      var h = { 'Content-Type':'application/json', 'Accept':'application/json', 'Authorization':'Bearer ' + tk };
+      try{ if(window.JB_APP_TOKEN) h['X-JB-App-Token'] = window.JB_APP_TOKEN; }catch(e2){}
+      fetch(b + '/rooms/' + encodeURIComponent(roomId) + '/location/stop', { method:'POST', headers:h, body:'{}' }).catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
   function stopLive(silent, auto){
-    var had = !!rawLive();
+    var live0 = rawLive();
+    var had = !!live0;
+    if(had && live0.roomId) stopLiveRemote(live0.roomId);
     liveClear(); clearLiveTimers();
     if(ST.open) paintSheet();
     if(had){
@@ -770,10 +785,32 @@
     paintMapInfo(); drawMap();
     return false;
   }
+  /* v365 (#18-5): 20초 폴링을 GET /rooms/<roomId>/location/live 경량 조회로 — 실제 워커 모드일 때만 (목 모드·목표 토큰 없음이면 기존 getPeer 그대로) */
+  function livePeerFetch(roomId, cb){
+    try{
+      var b = String(window.JB_CH3_API_BASE || '').replace(/\/+$/, '');
+      var tk = window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || '';
+      if(!b || !tk || !roomId || typeof fetch !== 'function' || ST.peerMock) return false;
+      var h = { 'Accept':'application/json', 'Authorization':'Bearer ' + tk };
+      try{ if(window.JB_APP_TOKEN) h['X-JB-App-Token'] = window.JB_APP_TOKEN; }catch(e2){}
+      fetch(b + '/rooms/' + encodeURIComponent(roomId) + '/location/live', { method:'GET', headers:h }).then(function(r){ return r && r.ok ? r.json() : null; }).then(function(j){
+        if(!j || j.ok === false) return;
+        var it = j.location || j.live || (j.items && j.items[0]) || j;
+        var la = Number(it && (it.lat != null ? it.lat : it.latitude)); var ln = Number(it && (it.lng != null ? it.lng : it.longitude));
+        if(isFinite(la) && isFinite(ln) && (la !== 0 || ln !== 0)) cb({ lat:la, lng:ln, name:it.name || it.addr || '' });
+      }).catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
   /* 만남 모드 20초 폴링 훅 — 상대 위치가 바뀌었으면 재계산 판단 */
   function tickMap(){
     var s = ST.map;
     if(!s || !s.open) return false;
+    if(livePeerFetch(s.roomId, function(p){ var cur = ST.map; if(cur && cur.open) maybeReroute(p); })){
+      var p0 = getPeer(s.roomId);
+      if(p0 && (!s.peer || distanceMeters(s.peer, p0) >= 10)) return maybeReroute(p0);
+      return false;
+    }
     var p = getPeer(s.roomId);
     if(!p) return false;
     if(s.peer && distanceMeters(s.peer, p) < 10) return false;
@@ -986,6 +1023,7 @@
         viewFriend: viewFriend, sendToFriend: sendToFriend,
         getRoute: getRoute, distanceMeters: distanceMeters, maybeReroute: maybeReroute,
         setPeer: setPeer, getPeer: getPeer, tick: tick, tickMap: tickMap,
+        stopLiveRemote: stopLiveRemote, livePeerFetch: livePeerFetch,
         computeRoute: computeRoute, mapState: function(){ return ST.map; },
         geoCache: geoCache, reverseGeocode: reverseGeocode,
         wrapFlightAlerts: wrapFlightAlerts, syncLangPref: syncLangPref,

@@ -17,7 +17,7 @@
 ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var QR_URL = 'https://june-bee.pages.dev/';
   var LS_HINT = 'jb341_qr_hint_v1';
   var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;
@@ -55,6 +55,22 @@
     },
     close: {
       ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar'
+    },
+    /* v365 (#21): QR 팝업 공유하기 · 링크 복사 */
+    share: {
+      ko: '공유하기', en: 'Share', ja: '共有', zh: '分享', th: 'แชร์', vi: 'Chia sẻ', es: 'Compartir'
+    },
+    copyLink: {
+      ko: '링크 복사', en: 'Copy link', ja: 'リンクをコピー', zh: '复制链接', th: 'คัดลอกลิงก์', vi: 'Sao chép liên kết', es: 'Copiar enlace'
+    },
+    copied: {
+      ko: '링크를 복사했어요 · 카톡에 붙여넣어 보내세요', en: 'Link copied · paste it into KakaoTalk to send', ja: 'リンクをコピーしました · カカオトークに貼り付けて送ってください', zh: '已复制链接 · 粘贴到聊天里发送吧', th: 'คัดลอกลิงก์แล้ว · วางในแชทเพื่อส่งได้เลย', vi: 'Đã sao chép liên kết · dán vào tin nhắn để gửi', es: 'Enlace copiado · pégalo en un chat para enviar'
+    },
+    copyFail: {
+      ko: '링크를 복사하지 못했어요', en: 'Could not copy the link', ja: 'リンクをコピーできませんでした', zh: '复制链接失败', th: 'คัดลอกลิงก์ไม่สำเร็จ', vi: 'Không sao chép được liên kết', es: 'No se pudo copiar el enlace'
+    },
+    shareMsg: {
+      ko: 'June bee — 여행 통역·번역 비서! 여기서 받아 보세요', en: 'June bee — your travel interpreting & translation assistant! Get it here', ja: 'June bee — 旅行の通訳・翻訳アシスタント！ここからどうぞ', zh: 'June bee — 旅行口译·翻译助手！在这里下载', th: 'June bee — ผู้ช่วยแปลและล่ามสำหรับเดินทาง! รับได้ที่นี่', vi: 'June bee — trợ lý phiên dịch·dịch thuật du lịch! Tải tại đây', es: 'June bee — ¡tu asistente de interpretación y traducción de viaje! Consíguelo aquí'
     },
     setRow: {
       ko: '📤 친구에게 June bee 보내기',
@@ -172,6 +188,11 @@
       '.v341qrLink{display:inline-block;margin:0 0 11px;font-size:13px;font-weight:900;letter-spacing:.1px;color:#b45309;text-decoration:underline;text-underline-offset:2px;word-break:break-all}' +
       '.v341qrClose{display:block;width:100%;height:44px;border:0;border-radius:15px;background:#3a2a05;color:#FFF3D0;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.2px;cursor:pointer}' +
       '.v341qrClose:active{filter:brightness(1.15)}' +
+      /* v365 (#21): 공유하기 · 링크 복사 버튼 (닫기 위) */
+      '.v341qrActs{display:flex;gap:8px;margin:0 0 8px}' +
+      '.v341qrAct{flex:1 1 0;min-width:0;height:44px;padding:0 8px;border-radius:15px;border:1.5px solid #E2C675;background:#FFFDF4;color:#3a2a05;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.v341qrAct.v341qrShare{border-color:#D9A400;background:#FFD43B;color:#2A1C00}' +
+      '.v341qrAct:active{filter:brightness(.95)}' +
       '@media (max-width:380px){.v341qrCard{padding:8px 8px 12px}.v341qrFly,.v341qrBee{width:132px;height:132px}}' +
       '@media (max-height:640px){.v341qrFly,.v341qrBee{width:104px;height:104px}.v341qrCard{padding-top:6px}}' +
       '.v341qrSet{grid-column:1/-1}' +
@@ -300,13 +321,20 @@
       var guide = mk('p', 'v341QrGuide', 'v341qrGuide');
       var link = mk('a', 'v341QrLink', 'v341qrLink'); link.href = QR_URL; link.target = '_blank'; link.rel = 'noopener'; link.textContent = QR_URL;
       var cb = mk('button', 'v341QrClose', 'v341qrClose'); cb.type = 'button';
+      /* v365 (#21): 공유하기(Android 공유 시트·Web Share API) · 링크 복사 */
+      var acts = mk('div', 'v341QrActs', 'v341qrActs');
+      var shb = mk('button', 'v341QrShare', 'v341qrAct v341qrShare'); shb.type = 'button';
+      var cpb = mk('button', 'v341QrCopy', 'v341qrAct v341qrCopy'); cpb.type = 'button';
+      acts.appendChild(shb); acts.appendChild(cpb);
       fly.appendChild(bee); frame.appendChild(cv);
       card.appendChild(xb); card.appendChild(fly); card.appendChild(ttl); card.appendChild(frame);
-      card.appendChild(guide); card.appendChild(link); card.appendChild(cb);
+      card.appendChild(guide); card.appendChild(acts); card.appendChild(link); card.appendChild(cb);
       m.appendChild(card);
       document.body.appendChild(m);
       on(cb, 'click', function(ev){ stop(ev); closeQr(); });
       on(xb, 'click', function(ev){ stop(ev); closeQr(); });
+      on(shb, 'click', function(ev){ stop(ev); shareLink(); });
+      on(cpb, 'click', function(ev){ stop(ev); copyLink(); });
       on(m, 'click', function(ev){ if(ev && ev.target === m && (nowMs() - openedAt) > 450) closeQr(); });
       if(!keyWired){
         keyWired = true;
@@ -323,6 +351,8 @@
       var ti = el('v341QrTitle'); if(ti) ti.textContent = t('title');
       var g = el('v341QrGuide'); if(g) g.textContent = t('guide');
       var c = el('v341QrClose'); if(c) c.textContent = t('close');
+      var sb = el('v341QrShare'); if(sb){ sb.textContent = t('share'); sb.setAttribute('aria-label', t('share')); }
+      var cpb = el('v341QrCopy'); if(cpb){ cpb.textContent = t('copyLink'); cpb.setAttribute('aria-label', t('copyLink')); }
       var cv = el('v341QrCanvas'); if(cv) cv.setAttribute('aria-label', t('aria'));
       var h = el('v341QrHint'); if(h){ h.textContent = t('hint'); h.setAttribute('aria-label', t('hint')); }
       var s = el('v341QrSetBtn'); if(s){ s.textContent = t('setRow'); s.setAttribute('aria-label', t('setRow')); }
@@ -400,6 +430,59 @@
       if(typeof N.setBrightness === 'function'){ N.setBrightness(want ? 100 : -1); brightOn = want; return true; }
     }catch(e){}
     return false;
+  }
+  function qrToast(msg){
+    /* v365 (#21): 전역 토스트 — v234Toast 우선(다른 모듈과 동일) · v215Toast · toast 함수 순 (window.toast 는 #toast 요소라 함수일 때만) */
+    try{ if(typeof window.v234Toast === 'function'){ window.v234Toast(msg); return true; } }catch(e0){}
+    try{ if(typeof window.v215Toast === 'function'){ window.v215Toast(msg); return true; } }catch(e2){}
+    try{ if(typeof window.toast === 'function'){ window.toast(msg); return true; } }catch(e1){}
+    return false;
+  }
+  /* v365 (#21): 링크 복사 — Clipboard API → 옛 복사 방식 순서 */
+  function copyLink(){
+    var txt = QR_URL;
+    function ok(){ qrToast(t('copied')); return true; }
+    function failed(){ qrToast(t('copyFail')); return false; }
+    try{
+      if(typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        navigator.clipboard.writeText(txt).then(ok, function(){ legacyCopy(txt) ? ok() : failed(); });
+        return true;
+      }
+    }catch(e0){}
+    return legacyCopy(txt) ? ok() : failed();
+  }
+  function legacyCopy(txt){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try{ ta.setSelectionRange(0, txt.length); }catch(e0){}
+      var ok = false;
+      try{ ok = !!(document.execCommand && document.execCommand('copy')); }catch(e1){ ok = false; }
+      try{ document.body.removeChild(ta); }catch(e2){}
+      return ok;
+    }catch(e){ return false; }
+  }
+  /* v365 (#21): 공유하기 — Android 기본 공유 시트(AndroidBridge.shareText · Intent.ACTION_SEND) → Web Share API 순서, 둘 다 없으면 링크 복사로 안내 */
+  function shareLink(){
+    var msg = t('shareMsg') + '\n' + QR_URL;
+    try{
+      var AB = (typeof window !== 'undefined') ? (window.AndroidBridge || null) : null;
+      if(AB && typeof AB.shareText === 'function'){
+        var r = '';
+        try{ r = String(AB.shareText(msg, t('title')) || ''); }catch(e0){ r = ''; }
+        if(r === 'ok') return true;
+      }
+    }catch(e1){}
+    try{
+      if(typeof navigator !== 'undefined' && typeof navigator.share === 'function'){
+        navigator.share({ title: t('title'), text: t('shareMsg'), url: QR_URL }).then(function(){}, function(){ /* 취소·실패는 조용히 */ });
+        return true;
+      }
+    }catch(e2){}
+    return copyLink();
   }
   function openQr(src){
     try{
@@ -547,6 +630,7 @@
         wireLogo: wireLogoLongPress, lpDown: lpDown, lpMove: lpMove, lpUp: lpUp, lpCancel: lpCancel,
         tryHint: tryHint, showHint: showHint, hideHint: hideHint, hintBlocked: hintBlocked, positionHint: positionHint,
         setBright: setBright, preloadFace: preloadFace, restartFly: restartFly, drawFaceFallback: drawFaceFallback,
+        shareLink: shareLink, copyLink: copyLink, legacyCopy: legacyCopy,
         t: t, T: T, lang: lang,
         _state: function(){ return { open: openState, lastSrc: lastSrc, inited: inited, brightOn: brightOn, lpDown: lpState.down, lpFired: lpState.fired, faceOk: faceOk }; }
       };

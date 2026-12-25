@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -73,8 +73,9 @@
     try{ if(typeof window.v234Toast === 'function'){ window.v234Toast(msg); return; } }catch(e4){}
     try{ if(typeof window.toast === 'function'){ window.toast(msg); return; } }catch(e5){}
   }
-  function apiBase(){ try{ return String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); }catch(e){ return ''; } }
-  function apiToken(){ try{ return String(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || ''); }catch(e){ return ''; } }
+  /* v365 (#18): 세션 키 통일(jb_ch3_session) · 세션이 있을 때만 실제 워커로 (로그인 전에는 기기 저장 폴백) */
+  function apiToken(){ try{ return String(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || ''); }catch(e){ return ''; } }
+  function apiBase(){ try{ var b = String(window.JB_CH3_API_BASE || '').replace(/\/+$/, ''); if(!b) return ''; return (window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1') || '') ? b : ''; }catch(e){ return ''; } }
   function apiHeaders(){
     var h = { 'Content-Type':'application/json', 'Accept':'application/json' };
     var tk = apiToken(); if(tk) h['Authorization'] = 'Bearer ' + tk;
@@ -605,8 +606,21 @@
     if(base && typeof fetch === 'function'){
       try{
         fetch(base + '/profile/handle', { method:'POST', headers:apiHeaders(), body:JSON.stringify({ handle:h }) }).then(function(r){
-          return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e0){} return { ok:r.ok, j:j }; });
+          return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e0){} return { ok:r.ok, status:r.status, j:j }; });
         }).then(function(res){
+          /* v365 (#18): 403 handle_change_limit — 서버가 1회 변경 제한을 거절하면 idChangeCount/canChange 로 잠금을 반영한다 (기기에 저장하지 않음) */
+          var jj = res && res.j;
+          var isLimit = !!(res && (res.status === 403 || jj && jj.error === 'handle_change_limit') && jj && (jj.error === 'handle_change_limit' || jj.code === 'handle_change_limit'));
+          if(isLimit){
+            var n = serverIdChangeCount(jj);
+            var o = handleStore() || { handle: getMyHandle() || '', everIssued: true };
+            o.changedCount = Math.max(1, n == null ? 1 : n);
+            lsSet(LS_HANDLE, JSON.stringify(o));
+            try{ applyServerIdState(jj); }catch(eS1){}
+            try{ refreshLockUi(); handleStatus('lock', tr('stLocked')); }catch(eL1){}
+            if(cb) cb(false);
+            return;
+          }
           if(res && res.ok && res.j && res.j.ok !== false){
             setMyHandle(h, true);
             try{ applyServerIdState(res.j); }catch(eS){}

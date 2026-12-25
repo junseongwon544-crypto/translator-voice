@@ -331,6 +331,22 @@
   }catch(e){}
 })();
 
+/* ==== v365-loader — index.html 스크립트 줄을 늘리지 않고 v365 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v365-live.js : 🔌 워커 v365 실연동 — JB_CH3_API_BASE(/ch3) · BeeChat 세션 키 통일(jb_ch3_session) */
+(function v365Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v365-live.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v365-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
+
 /* ==== v364-loader — index.html 스크립트 줄을 늘리지 않고 v364 모듈을 불러온다 (async=false 로 순서 보장) ====
    · v364-location.js : 📍 BeeChat 위치 공유(1탭 핀 · 실시간 15분/1시간/오늘 하루 · OSM 타일 + OSRM 도보 경로 미니 지도)
                         + v202 항공 알림 목록에 등록 출발 시각(time) 전달 (FlightAlertWorker 출발 3시간 전 알림) */

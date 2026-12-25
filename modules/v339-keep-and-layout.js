@@ -140,11 +140,12 @@
         '#v339SetBatt #v339SetBattExcl{display:block;width:100%;min-height:42px;border:1.5px solid var(--accent);border-radius:12px;background:var(--card);color:var(--accent-ink);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
         '#v339SetBatt #v339SetBattHint{margin:8px 2px 0;font-size:11.5px;line-height:1.45;color:var(--sub)}' +
         /* ④ 🔄 말하기 순서 바꾸기 2단 — [대화 모드 ▾] 바로 밑 한 줄 + 작은 🔄 도킹 */
-        '#v339SwapRow{display:none;align-items:stretch;gap:6px;width:100%;margin:0 0 8px}' +
+        /* v365 (#22): 주황 바↔파란 바 사이 여백 5px(4~6px) + 파란 바 위 주황색 마름모(.tail:after) 삭제 */
+        '#v339SwapRow{display:none;align-items:stretch;gap:5px;width:100%;margin:5px 0 8px}' +
         '#v339SwapRow.on{display:flex}' +
         '#v339SwapRow>.tail{flex:1 1 auto;min-width:0;min-height:0;padding:0;display:flex;align-items:stretch;justify-content:center}' +
         '#v339SwapRow>.tail>.midturn{flex:1 1 auto;min-width:0;margin:0}' +
-        '#v339SwapRow>.tail:after{left:28px}' +
+        '#v339SwapRow>.tail:after,#v339SwapRow>.tail::after{display:none !important;content:none !important}',
         '#v339MiniSwapBtn{flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#2563eb;color:#fff;font-family:inherit;font-size:20px;font-weight:900;line-height:1;box-shadow:0 3px 10px rgba(37,99,235,.34);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}' +
         '#v339MiniSwapBtn:active{transform:scale(.97);filter:brightness(.94)}' +
         '#v339MiniSwapBtn.v339float{position:fixed;z-index:100055;width:48px;height:48px;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.36);opacity:.96}' +
@@ -589,7 +590,7 @@
       window.v339LockTimerOff = lockTimerOff;
       window.v339LockFinalNow = lockFinalNow;
       window.jb339 = {
-        version: 364,
+        version: 365,
         tick: tick, init: init,
         lockActive: lockActive, startLock: startLock, stopLock: stopLock, toggleLock: toggleLock,
         lockTimerOff: lockTimerOff, lockFinalNow: lockFinalNow, dgOn: dgOn,

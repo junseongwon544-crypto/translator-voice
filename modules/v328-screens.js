@@ -11,9 +11,9 @@
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V328_T = {
     drawerComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
-    write:{ko:'✏️ 글쓰기', en:'✏️ Write', ja:'✏️ 投稿', zh:'✏️ 发帖', th:'✏️ เขียน', vi:'✏️ Viết bài', es:'✏️ Escribir'},
-    ask:{ko:'💬 질문하기', en:'💬 Ask a question', ja:'💬 質問する', zh:'💬 提问', th:'💬 ถามคำถาม', vi:'💬 Đặt câu hỏi', es:'💬 Preguntar'},
-    myPosts:{ko:'📝 내가 쓴 글 보기', en:'📝 My posts', ja:'📝 自分の投稿を見る', zh:'📝 查看我的帖子', th:'📝 ดูโพสต์ของฉัน', vi:'📝 Xem bài của tôi', es:'📝 Ver mis publicaciones'},
+    write:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir'},
+    ask:{ko:'질문하기', en:'Ask a question', ja:'質問する', zh:'提问', th:'ถามคำถาม', vi:'Đặt câu hỏi', es:'Preguntar'},
+    myPosts:{ko:'내가 쓴 글 보기', en:'My posts', ja:'自分の投稿を見る', zh:'查看我的帖子', th:'ดูโพสต์ของฉัน', vi:'Xem bài của tôi', es:'Ver mis publicaciones'},
     myPostsEmpty:{ko:'내가 쓴 글이 아직 없어요', en:'You have not posted anything yet', ja:'まだ自分の投稿がありません', zh:'我还没有发过帖子', th:'ยังไม่มีโพสต์ของฉัน', vi:'Bạn chưa đăng bài nào', es:'Todavía no has publicado nada'},
     dealsWriteNote:{ko:'🎁 제휴 특가 글은 🗣️ 자유게시판에 올라가요', en:'🎁 Partner deal posts go to 🗣️ Free board', ja:'🎁 提携お得情報の投稿は 🗣️ 自由掲示板 に載ります', zh:'🎁 合作优惠帖子会发到 🗣️ 自由讨论区', th:'🎁 โพสต์ดีลพาร์ตเนอร์จะลงที่ 🗣️ กระดานพูดคุยเสรี', vi:'🎁 Bài ưu đãi đối tác sẽ đăng ở 🗣️ Bảng tự do', es:'🎁 Las ofertas aliadas se publican en 🗣️ Tablón libre'},
     tripHead:{ko:'📍 내 여행지', en:'📍 My destination', ja:'📍 私の目的地', zh:'📍 我的目的地', th:'📍 จุดหมายของฉัน', vi:'📍 Điểm đến của tôi', es:'📍 Mi destino'},

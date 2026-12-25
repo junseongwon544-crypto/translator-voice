@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v360 검사 — June bee v361 (1.0.164 / versionCode 361)
+"""v360 검사 — June bee v361 (1.0.165 / versionCode 361)
   ① 🏞️ GPS 명소 사진 카드 소스 개선 (modules/v358-place-photo.js)
      · 1순위 Wikimedia Commons 파일 지오서치(generator=geosearch · ggscoord/ggsradius/ggsnamespace=6/ggslimit=30)
        → 학교·역·관공서·아파트·병원·교회·주유소·가게·도로표지… 제외 키워드 거르기 · 가장 가까운 1장(언어 이름 우선)
@@ -8,7 +8,7 @@
      · 2순위 Wikipedia GeoSearch — pageimage 있는 문서 + 문서 설명 명소 키워드(공원·호수·산·사찰·박물관…) 통과분만
      · 3순위 기본 풍경 4종 · 그라데이션 · 캐시 키에 소스 버전 ':c1' (기존 v358 캐시 자동 무효화)
   ② 🔤 뚝 떨어진 항공권 도시명 — CITY_R 150+ 코드 × 7개 국어 · 모르는 코드는 코드 그대로 · 출발지(SEL→서울)도 도시명 · v355 팝업/1줄 바 공유
-  ③ 버전 1.0.164 / 361 · 공지 v361 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ③ 버전 1.0.165 / 361 · 공지 v361 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v359_place_photo_commons.py
 """
@@ -118,22 +118,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 361 / 1.0.164 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
+print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
 # ======================================================================
-check('build.gradle.kts versionCode 360 · versionName "1.0.164"',
-      re.search(r'versionCode\s*=\s*364\b', GRADLE_TXT) is not None and 'versionName = "1.0.164"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.164 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.164') == 2
-      and "var V265_VERSION = '1.0.' + '164', V265_VERSION_CODE = 364;" in html
-      and "ver = '1.0.' + '164'" in html and '1.0.161' not in html)
+check('build.gradle.kts versionCode 360 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*365\b', GRADLE_TXT) is not None and 'versionName = "1.0.165"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
+      html.count('June bee Version 1.0.165') == 2
+      and "var V265_VERSION = '1.0.' + '165', V265_VERSION_CODE = 365;" in html
+      and "ver = '1.0.' + '165'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.164 (7개) · v349 verFallback 1.0.164 · v342 오류보고 1.0.164/360',
-      V160.count('June bee Version 1.0.164') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.164' in V349F and "var VERSION = '1.0.164', VERSION_CODE = 364;" in V342B)
+check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/360',
+      V160.count('June bee Version 1.0.165') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.165' in V349F and "var VERSION = '1.0.165', VERSION_CODE = 365;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -144,9 +144,9 @@ for f in sorted(os.listdir(MOD_DIR)):
         bad_syn.append((f, str(exc)[:60]))
 check('esprima 구문 검사 — modules/*.js 전체 OK', bad_syn == [], str(bad_syn)[:200])
 check('모듈 VERSION 361 — place-photo·flights·deals-banner·weather-fx·bizcard·v356-* · version: 360 · index 스크립트 태그 추가 0',
-      'var VERSION = 364;' in PLACE and 'var VERSION = 364;' in DEALS and 'var VERSION = 364;' in mod('v358-weather-fx.js')
-      and 'var VERSION = 364;' in mod('v358-bizcard.js') and 'var VERSION = 364;' in mod('v356-front.js')
-      and 'version: 364, open: open,' in FLIGHTS and 'version: 364,' in mod('v318-stereo-tier.js')
+      'var VERSION = 365;' in PLACE and 'var VERSION = 365;' in DEALS and 'var VERSION = 365;' in mod('v358-weather-fx.js')
+      and 'var VERSION = 365;' in mod('v358-bizcard.js') and 'var VERSION = 365;' in mod('v356-front.js')
+      and 'version: 365, open: open,' in FLIGHTS and 'version: 365,' in mod('v318-stereo-tier.js')
       and "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · CALL_PHONE · YoutubeAudioCaptureService',
@@ -157,7 +157,7 @@ m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
 check('notices.js v363 공지 — 한국어 맨 위 ncard (v363 업데이트 · Bee 친구 추가 · QR 카드 · Bee ID · Commons 근처 사진 · 도시명 · v362 아래로)',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v364 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v365 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb and 'Bee 친구 추가' in nb and 'QR 카드' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb
@@ -166,7 +166,7 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v364'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v365'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
@@ -263,10 +263,10 @@ i_gp = html.find('function gtxParse(d){')
 JPG = html[i_gp:html.find('\n  }', i_gp)+4] if i_gp >= 0 else ''
 check('index.html ① — gtxParse 도 d[0] 만 (for(k=0;k<d.length) 전체 순회 제거 → d[7] 언어코드·신뢰도 숫자 안 붙음)',
       'var seg = Array.isArray(d[0]) ? d[0] : [];' in JPG and 'for(var k=0;k<d.length;k++)' not in JPG)
-check('MainActivity ② — 외부 예약·제휴 도메인(aviasales 등)은 인앱 브라우저 자동 번역 기본 OFF (v359IsBookingHost) · 사용자가 토글하면 그 뒤엔 자동 변경 안 함',
-      'private fun v359IsBookingHost(raw: String): Boolean {' in MA_KT and '"aviasales"' in MA_KT and '"booking.com"' in MA_KT and '"agoda"' in MA_KT
-      and 'var trOn = !v359IsBookingHost(url)' in MA_KT and 'var trTouched = false' in MA_KT
-      and 'val wantOn = !v359IsBookingHost(u ?: "")' in MA_KT and 'trTouched = true' in MA_KT)
+check('MainActivity ② — v365 (#15): 예약·제휴 도메인 예외(v359IsBookingHost) 제거 · 인앱 브라우저 모든 웹 화면 자동 번역 기본 ON(trOn = true) · 사용자가 토글하면 그 뒤엔 자동 변경 안 함(trTouched)',
+      'private fun v359IsBookingHost(raw: String): Boolean {' not in MA_KT and '= !v359IsBookingHost' not in MA_KT
+      and 'var trOn = true' in MA_KT and 'var trTouched = false' in MA_KT
+      and 'if (!trTouched && !trOn) { trOn = true; v233PaintTr() }' in MA_KT and 'trTouched = true' in MA_KT)
 
 # ======================================================================
 print('\n[③ Playwright 390·360 · 라이트/다크 실브라우저 검증]')

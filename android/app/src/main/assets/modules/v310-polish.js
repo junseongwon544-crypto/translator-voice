@@ -32,26 +32,26 @@
     meetRetry:{ko:'🔄 다시 확인', en:'🔄 Check again', ja:'🔄 再確認', zh:'🔄 重新确认', th:'🔄 ตรวจอีกครั้ง', vi:'🔄 Kiểm tra lại', es:'🔄 Comprobar de nuevo'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     safe:{ko:'✅ 안전해요', en:'✅ I am safe', ja:'✅ 大丈夫です', zh:'✅ 我没事', th:'✅ ปลอดภัยดี', vi:'✅ Tôi an toàn', es:'✅ Estoy bien'},
-    dealsTitle:{ko:'🎁 제휴 특가', en:'🎁 Partner deals', ja:'🎁 提携お得情報', zh:'🎁 合作优惠', th:'🎁 ดีลพาร์ตเนอร์', vi:'🎁 Ưu đãi đối tác', es:'🎁 Ofertas de socios'},
+    dealsTitle:{ko:'제휴 특가', en:'Partner deals', ja:'提携お得情報', zh:'合作优惠', th:'ดีลพาร์ตเนอร์', vi:'Ưu đãi đối tác', es:'Ofertas de socios'},
     dealsCountry:{ko:'나라 / 도시', en:'Country / city', ja:'国・都市', zh:'国家 / 城市', th:'ประเทศ / เมือง', vi:'Quốc gia / thành phố', es:'País / ciudad'},
     dealsDate:{ko:'날짜', en:'Date', ja:'日付', zh:'日期', th:'วันที่', vi:'Ngày', es:'Fecha'},
     dealsSearchPh:{ko:'검색 (호텔·항공·투어·eSIM…)', en:'Search (hotel · flight · tour · eSIM…)', ja:'検索（ホテル・航空券・ツアー・eSIM…）', zh:'搜索（酒店·机票·行程·eSIM…）', th:'ค้นหา (โรงแรม · ตั๋วเครื่องบิน · ทัวร์ · eSIM…)', vi:'Tìm kiếm (khách sạn · vé máy bay · tour · eSIM…)', es:'Buscar (hotel · vuelo · tour · eSIM…)'},
-    dealsSearchBtn:{ko:'🔍 찾기', en:'🔍 Search', ja:'🔍 探す', zh:'🔍 搜索', th:'🔍 ค้นหา', vi:'🔍 Tìm', es:'🔍 Buscar'},
+    dealsSearchBtn:{ko:'찾기', en:'Search', ja:'探す', zh:'搜索', th:'ค้นหา', vi:'Tìm', es:'Buscar'},
     dealsSponsored:{ko:'📣 협찬', en:'📣 Sponsored', ja:'📣 協賛', zh:'📣 赞助', th:'📣 สปอนเซอร์', vi:'📣 Tài trợ', es:'📣 Patrocinado'},
     dealsNote:{ko:'공식 제휴 링크로만 연결돼요 · 앱에서 결제하지 않아요', en:'Links go only to official partner sites · no payment in the app', ja:'公式提携リンクのみに接続します · アプリ内で支払いません', zh:'仅连接到官方合作链接 · 应用内不支付', th:'เชื่อมเฉพาะลิงก์พาร์ตเนอร์ทางการ · ไม่ชำระเงินในแอป', vi:'Chỉ liên kết đến trang đối tác chính thức · không thanh toán trong ứng dụng', es:'Solo enlaces oficiales de socios · sin pagos en la aplicación'},
     dealsEmpty:{ko:'검색어나 카테고리를 바꿔 보세요 · 공식 제휴 사이트에서 바로 찾아 드려요', en:'Try another keyword or category · opens the official partner site with your search', ja:'検索語やカテゴリを変えてみてください · 公式提携サイトでそのまま探せます', zh:'请更换关键词或分类 · 直接到官方合作网站查找', th:'ลองเปลี่ยนคำค้นหรือหมวด · เปิดเว็บพาร์ตเนอร์ทางการให้ค้นต่อ', vi:'Thử từ khóa hoặc danh mục khác · mở trang đối tác chính thức để tìm', es:'Prueba otra palabra o categoría · abre el sitio oficial del socio con tu búsqueda'},
     catAll:{ko:'전체', en:'All', ja:'すべて', zh:'全部', th:'ทั้งหมด', vi:'Tất cả', es:'Todo'},
-    catHotel:{ko:'🏨 숙소', en:'🏨 Stays', ja:'🏨 宿泊', zh:'🏨 住宿', th:'🏨 ที่พัก', vi:'🏨 Chỗ ở', es:'🏨 Alojamiento'},
-    catFlight:{ko:'✈️ 항공', en:'✈️ Flights', ja:'✈️ 航空', zh:'✈️ 机票', th:'✈️ ตั๋วเครื่องบิน', vi:'✈️ Vé máy bay', es:'✈️ Vuelos'},
-    catFood:{ko:'🍽️ 식당', en:'🍽️ Dining', ja:'🍽️ レストラン', zh:'🍽️ 餐厅', th:'🍽️ ร้านอาหาร', vi:'🍽️ Nhà hàng', es:'🍽️ Restaurantes'},
-    catEsim:{ko:'📶 유심/eSIM', en:'📶 SIM/eSIM', ja:'📶 SIM/eSIM', zh:'📶 SIM/eSIM', th:'📶 ซิม/eSIM', vi:'📶 SIM/eSIM', es:'📶 SIM/eSIM'},
-    catTour:{ko:'🎟️ 투어/티켓', en:'🎟️ Tours/tickets', ja:'🎟️ ツアー・チケット', zh:'🎟️ 行程/门票', th:'🎟️ ทัวร์/ตั๋ว', vi:'🎟️ Tour/vé', es:'🎟️ Tours/entradas'},
-    catTransport:{ko:'🚕 교통', en:'🚕 Transport', ja:'🚕 交通', zh:'🚕 交通', th:'🚕 การเดินทาง', vi:'🚕 Di chuyển', es:'🚕 Transporte'},
-    catInsurance:{ko:'🛡️ 여행자보험', en:'🛡️ Travel insurance', ja:'🛡️ 旅行保険', zh:'🛡️ 旅行保险', th:'🛡️ ประกันการเดินทาง', vi:'🛡️ Bảo hiểm du lịch', es:'🛡️ Seguro de viaje'},
-    catSpa:{ko:'💆 마사지·스파', en:'💆 Massage·spa', ja:'💆 マッサージ・スパ', zh:'💆 按摩·水疗', th:'💆 นวด·สปา', vi:'💆 Massage·spa', es:'💆 Masaje·spa'},
-    catShop:{ko:'🛍️ 쇼핑·쿠폰', en:'🛍️ Shopping·coupons', ja:'🛍️ ショッピング・クーポン', zh:'🛍️ 购物·优惠券', th:'🛍️ ช้อปปิ้ง·คูปอง', vi:'🛍️ Mua sắm·phiếu giảm giá', es:'🛍️ Compras·cupones'},
-    catLounge:{ko:'🧳 라운지·짐보관', en:'🧳 Lounge·luggage', ja:'🧳 ラウンジ・荷物預かり', zh:'🧳 休息室·行李寄存', th:'🧳 เลานจ์·ฝากกระเป๋า', vi:'🧳 Phòng chờ·gửi hành lý', es:'🧳 Sala VIP·consigna'},
-    commSettings:{ko:'⚙️ 커뮤니티 설정', en:'⚙️ Community settings', ja:'⚙️ コミュニティ設定', zh:'⚙️ 社区设置', th:'⚙️ ตั้งค่าชุมชน', vi:'⚙️ Cài đặt cộng đồng', es:'⚙️ Ajustes de comunidad'},
+    catHotel:{ko:'숙소', en:'Stays', ja:'宿泊', zh:'住宿', th:'ที่พัก', vi:'Chỗ ở', es:'Alojamiento'},
+    catFlight:{ko:'항공', en:'Flights', ja:'航空', zh:'机票', th:'ตั๋วเครื่องบิน', vi:'Vé máy bay', es:'Vuelos'},
+    catFood:{ko:'식당', en:'Dining', ja:'レストラン', zh:'餐厅', th:'ร้านอาหาร', vi:'Nhà hàng', es:'Restaurantes'},
+    catEsim:{ko:'유심/eSIM', en:'SIM/eSIM', ja:'SIM/eSIM', zh:'SIM/eSIM', th:'ซิม/eSIM', vi:'SIM/eSIM', es:'SIM/eSIM'},
+    catTour:{ko:'투어/티켓', en:'Tours/tickets', ja:'ツアー・チケット', zh:'行程/门票', th:'ทัวร์/ตั๋ว', vi:'Tour/vé', es:'Tours/entradas'},
+    catTransport:{ko:'교통', en:'Transport', ja:'交通', zh:'交通', th:'การเดินทาง', vi:'Di chuyển', es:'Transporte'},
+    catInsurance:{ko:'여행자보험', en:'Travel insurance', ja:'旅行保険', zh:'旅行保险', th:'ประกันการเดินทาง', vi:'Bảo hiểm du lịch', es:'Seguro de viaje'},
+    catSpa:{ko:'마사지·스파', en:'Massage·spa', ja:'マッサージ・スパ', zh:'按摩·水疗', th:'นวด·สปา', vi:'Massage·spa', es:'Masaje·spa'},
+    catShop:{ko:'쇼핑·쿠폰', en:'Shopping·coupons', ja:'ショッピング・クーポン', zh:'购物·优惠券', th:'ช้อปปิ้ง·คูปอง', vi:'Mua sắm·phiếu giảm giá', es:'Compras·cupones'},
+    catLounge:{ko:'라운지·짐보관', en:'Lounge·luggage', ja:'ラウンジ・荷物預かり', zh:'休息室·行李寄存', th:'เลานจ์·ฝากกระเป๋า', vi:'Phòng chờ·gửi hành lý', es:'Sala VIP·consigna'},
+    commSettings:{ko:'커뮤니티 설정', en:'Community settings', ja:'コミュニティ設定', zh:'社区设置', th:'ตั้งค่าชุมชน', vi:'Cài đặt cộng đồng', es:'Ajustes de comunidad'},
     modeTitle:{ko:'화면 모드', en:'Screen mode', ja:'画面モード', zh:'界面模式', th:'โหมดหน้าจอ', vi:'Chế độ màn hình', es:'Modo de pantalla'},
     modeTranslator:{ko:'🎙️ 번역기 모드', en:'🎙️ Translator mode', ja:'🎙️ 翻訳モード', zh:'🎙️ 翻译模式', th:'🎙️ โหมดนักแปล', vi:'🎙️ Chế độ dịch', es:'🎙️ Modo traductor'},
     modeAssistant:{ko:'🧳 비서 모드', en:'🧳 Assistant mode', ja:'🧳 アシスタントモード', zh:'🧳 助手模式', th:'🧳 โหมดผู้ช่วย', vi:'🧳 Chế độ trợ lý', es:'🧳 Modo asistente'},
@@ -805,9 +805,9 @@
       var foot = v310El('v287CommFoot');
       if(foot && !v310El('v310CommFootLinks')){
         var links = document.createElement('div'); links.className = 'footlinks'; links.id = 'v310CommFootLinks';
-        links.innerHTML = '<button type="button" class="footlink footmail" id="v310CommMail">✉️ 이메일</button>'
+        links.innerHTML = '<button type="button" class="footlink footmail" id="v310CommMail">이메일</button>'
           + '<a class="footlink" id="v310CommAd" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>'
-          + '<button type="button" class="footlink footpro" id="v310CommPro">💎 Pro</button>';
+          + '<button type="button" class="footlink footpro" id="v310CommPro">Pro</button>';
         var ver = v310El('v287CommVer');
         if(ver && ver.parentNode === foot) foot.insertBefore(links, ver); else foot.appendChild(links);
         var mail = v310El('v310CommMail');

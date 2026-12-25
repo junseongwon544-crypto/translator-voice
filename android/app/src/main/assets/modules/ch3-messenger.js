@@ -66,8 +66,8 @@
     groupsTitle: { ko: '동행·번개방', en: 'Meetups & groups', ja: '同行・グループ', zh: '结伴·群聊', th: 'กลุ่มเดินทาง·นัดพบ', vi: 'Nhóm đồng hành·hẹn gặp', es: 'Grupos y quedadas' },
     groupsNote: { ko: '여행 동행·번개 모임 단체방을 1:1 채팅과 따로 모아 보여요', en: 'Group rooms for travel meetups, kept apart from 1:1 chats', ja: '旅行の同行・オフ会グループルームを1:1チャットと分けて表示します', zh: '旅行结伴·临时聚会群聊与1:1聊天分开显示', th: 'ห้องกลุ่มสำหรับนัดรวมตัวเดินทาง แยกจากแชท 1:1', vi: 'Phòng nhóm đồng hành·hẹn gặp được tách riêng khỏi trò chuyện 1:1', es: 'Salas grupales para quedadas y viajes, separadas de los chats 1:1' },
     noGroups: { ko: '아직 단체방이 없어요', en: 'No group rooms yet', ja: 'まだグループルームがありません', zh: '还没有群聊', th: 'ยังไม่มีห้องกลุ่ม', vi: 'Chưa có phòng nhóm nào', es: 'Aún no hay salas grupales' },
-    groupBadge: { ko: '👑 PRO', en: '👑 PRO', ja: '👑 PRO', zh: '👑 PRO', th: '👑 PRO', vi: '👑 PRO', es: '👑 PRO' },   /* v357 ⑫: 괄호 안내 문구 제거 — 👑 PRO 만 */
-    groupPremBadge: { ko: '👑 PRO', en: '👑 PRO', ja: '👑 PRO', zh: '👑 PRO', th: '👑 PRO', vi: '👑 PRO', es: '👑 PRO' },
+    groupBadge: { ko: 'PRO', en: 'PRO', ja: 'PRO', zh: 'PRO', th: 'PRO', vi: 'PRO', es: 'PRO' },   /* v365 (#20): 작은 👑 이모지 제거 — PRO 만 */
+    groupPremBadge: { ko: 'PRO', en: 'PRO', ja: 'PRO', zh: 'PRO', th: 'PRO', vi: 'PRO', es: 'PRO' },
     groupPremOnly: { ko: 'PRO 회원만 사용이 가능해요', en: 'Available to PRO members only', ja: 'PRO会員のみご利用いただけます', zh: '仅PRO会员可以使用', th: 'ใช้งานได้เฉพาะสมาชิก PRO เท่านั้น', vi: 'Chỉ thành viên PRO mới sử dụng được', es: 'Solo disponible para miembros PRO' },
     groupPremNote: { ko: '단체방은 PRO 회원 전용이에요', en: 'Group rooms are for PRO members', ja: 'グループルームはPRO会員専用です', zh: '群聊仅限PRO会员使用', th: 'ห้องกลุ่มสำหรับสมาชิก PRO เท่านั้น', vi: 'Phòng nhóm chỉ dành cho thành viên PRO', es: 'Las salas grupales son solo para miembros PRO' },
     loading: { ko: '불러오는 중…', en: 'Loading…' },
@@ -779,7 +779,7 @@
   }
   function apiToken() {
     var tk = '';
-    try { tk = window.JB_CH3_SESSION || localStorage.getItem(LS_SESSION) || ''; } catch (e) { tk = ''; }
+    try { tk = window.JB_CH3_SESSION || localStorage.getItem(LS_SESSION) || localStorage.getItem('jb_ch3_session_v1') || ''; } catch (e) { tk = ''; }
     return tk;
   }
   async function apiFetch(path, opts) {
@@ -841,8 +841,9 @@
     }
   };
 
-  function api() { return (apiBase()) ? realApi : mockApi; }
-  function isMock() { return !apiBase(); }
+  /* v365 (#18): API 베이스가 있어도 BeeChat 세션이 있을 때만 실제 워커로 — 로그인 전에는 기존 목(mock) 유지 */
+  function api() { return (apiBase() && apiToken()) ? realApi : mockApi; }
+  function isMock() { return !(apiBase() && apiToken()); }
 
   /* v345 🤝 단체방 탭 — v318-stereo-tier.js:142 개방 스위치(JB_CHAT_OPEN_BETA)를 그대로 존중한다.
      v348 등급 정책: true(초기) = 전원 무료 오픈 + 👑 PRO (오픈 무료) 배지 · false = PRO·프리미엄만 개방(무료 진입 차단 + 토스트) */

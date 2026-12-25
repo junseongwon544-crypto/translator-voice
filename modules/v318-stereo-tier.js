@@ -613,6 +613,9 @@
         '.dlgrow #dialogBtn.on{padding:10px 6px;font-size:12px;line-height:1.25}' +
         '.dlgrow #v316PauseBtn{flex:0 0 auto;min-width:66px;padding:0 8px;border-radius:14px;font-size:12px;font-weight:800}' +
         '.dlgrow #v316PauseBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}' +
+        /* v365 (#20): 동행·번개 PRO 배지 — 글자 밑으로 튀어나오지 않게 아이콘(원) 오른쪽 위 모서리 안쪽으로 통일 (👑 이모지 제거) */
+        '#v318MeetPremMark.v318premmark{position:absolute;top:5px;right:calc(50% - 39px);margin-left:0;padding:1px 5px;border-radius:999px;background:linear-gradient(135deg,#3B82F6,#2563EB);border:0;color:#fff;font-size:9px;font-weight:900;line-height:1.3;letter-spacing:.2px;vertical-align:middle;white-space:nowrap;pointer-events:none;box-shadow:0 2px 5px rgba(37,99,235,.35);z-index:2}' +
+        '@media (max-width:380px){#v318MeetPremMark.v318premmark{top:4px;right:calc(50% - 33px)}}' +
         '.v318premmark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:900;line-height:1.35;vertical-align:middle;white-space:nowrap}' +
         /* v320 🎨 핸즈프리 캡슐 — 노란 PREMIUM 테두리가 오른쪽 토글 직전에서 끊겨 보이지 않게 두 버튼을 한 테두리로 잇는다 */
         '#v222ModeRow #v221EarBtn{border-right:0 !important}' +
@@ -711,7 +714,7 @@
           var mk = document.createElement('span');
           mk.id = 'v318MeetPremMark';
           mk.className = 'v318premmark';
-          mk.textContent = '👑 PRO';
+          mk.textContent = 'PRO';   /* v365 (#20): 작은 👑 이모지 제거 · 배지는 아이콘 오른쪽 위 모서리 안쪽으로 */
           meetBtn.appendChild(mk);
         }
       }catch(eMk){}
@@ -1290,7 +1293,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 364,
+    version: 365,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -26,21 +26,21 @@
     back:{ko:'← 돌아가기', en:'← Back', ja:'← 戻る', zh:'← 返回', th:'← กลับ', vi:'← Quay lại', es:'← Volver'},
     foodLab:{ko:'맛집 후기', en:'Food reviews', ja:'グルメ口コミ', zh:'美食评价', th:'รีวิวร้านอร่อย', vi:'Đánh giá quán ăn', es:'Reseñas gastronómicas'},
     aiCourse:{ko:'AI 코스', en:'AI course', ja:'AIコース', zh:'AI 路线', th:'เส้นทาง AI', vi:'Lộ trình AI', es:'Ruta IA'},
-    tabWrite:{ko:'✍️ 직접 쓰기', en:'✍️ Write myself', ja:'✍️ 自分で書く', zh:'✍️ 自己写', th:'✍️ เขียนเอง', vi:'✍️ Tự viết', es:'✍️ Escribir yo'},
-    tabAi:{ko:'✨ AI 작성', en:'✨ Write with AI', ja:'✨ AI で書く', zh:'✨ AI 代写', th:'✨ เขียนด้วย AI', vi:'✨ Viết bằng AI', es:'✨ Escribir con IA'},
+    tabWrite:{ko:'직접 쓰기', en:'Write myself', ja:'自分で書く', zh:'自己写', th:'เขียนเอง', vi:'Tự viết', es:'Escribir yo'},
+    tabAi:{ko:'AI 작성', en:'Write with AI', ja:'AI で書く', zh:'AI 代写', th:'เขียนด้วย AI', vi:'Viết bằng AI', es:'Escribir con IA'},
     aiHint:{ko:'넣고 싶은 문구를 적으면 AI가 일기를 써 줘요 (생성 후 직접 고칠 수 있어요)', en:'Type any phrase you want included and AI writes the diary (you can edit it after)', ja:'入れたい一言を書くと AI が日記を書きます（生成後も直せます）', zh:'写下想加入的语句，AI 会帮你写日记（生成后还能修改）', th:'พิมพ์ข้อความที่อยากใส่มา AI จะเขียนไดอารี่ให้ (แก้ต่อได้)', vi:'Nhập câu bạn muốn đưa vào, AI sẽ viết nhật ký (sửa lại được sau khi tạo)', es:'Escribe la frase que quieras incluir y la IA escribe el diario (puedes editarlo después)'},
-    aiGen:{ko:'✨ AI로 쓰기', en:'✨ Write with AI', ja:'✨ AI で書く', zh:'✨ 让 AI 写', th:'✨ ให้ AI เขียน', vi:'✨ Viết bằng AI', es:'✨ Escribir con IA'},
+    aiGen:{ko:'AI로 쓰기', en:'Write with AI', ja:'AI で書く', zh:'让 AI 写', th:'ให้ AI เขียน', vi:'Viết bằng AI', es:'Escribir con IA'},
     aiPh:{ko:'예: 비 오는 저녁 팟타이를 먹었다', en:'e.g. Pad Thai on a rainy evening', ja:'例：雨の夜にパッタイを食べた', zh:'例：雨夜吃了泰式炒河粉', th:'เช่น: กินผัดไทยคืนฝนตก', vi:'VD: Ăn pad thai tối mưa', es:'Ej.: Pad Thai una noche de lluvia'},
     savePng:{ko:'화면 그대로 PNG로 저장했어요', en:'Saved as an exact PNG of this screen', ja:'画面そのままの PNG で保存しました', zh:'已按画面原样保存为 PNG', th:'บันทึกเป็น PNG ตามหน้าจอแล้ว', vi:'Đã lưu PNG giống hệt màn hình', es:'Guardado como PNG igual a la pantalla'},
     saveFail:{ko:'저장하지 못했어요', en:'Could not save', ja:'保存できませんでした', zh:'保存失败', th:'บันทึกไม่สำเร็จ', vi:'Không lưu được', es:'No se pudo guardar'},
     shortsTtl:{ko:'쇼츠 9:16', en:'Shorts 9:16', ja:'ショート 9:16', zh:'短视频 9:16', th:'ชอร์ต 9:16', vi:'Shorts 9:16', es:'Shorts 9:16'},
     dealsAll:{ko:'전체', en:'All', ja:'すべて', zh:'全部', th:'ทั้งหมด', vi:'Tất cả', es:'Todo'},
-    dealsFlight:{ko:'✈️ 항공', en:'✈️ Flights', ja:'✈️ 航空券', zh:'✈️ 机票', th:'✈️ ตั๋วเครื่องบิน', vi:'✈️ Vé máy bay', es:'✈️ Vuelos'},
-    dealsEs:{ko:'📶 eSIM·유심', en:'📶 eSIM·SIM', ja:'📶 eSIM・SIM', zh:'📶 eSIM·流量卡', th:'📶 eSIM·ซิม', vi:'📶 eSIM·SIM', es:'📶 eSIM·SIM'},
-    dealsHotel:{ko:'🏨 숙소', en:'🏨 Stays', ja:'🏨 宿泊', zh:'🏨 住宿', th:'🏨 ที่พัก', vi:'🏨 Chỗ ở', es:'🏨 Alojamiento'},
-    dealsTour:{ko:'🎫 투어·티켓', en:'🎫 Tours·tickets', ja:'🎫 ツアー・チケット', zh:'🎫 一日游·门票', th:'🎫 ทัวร์·ตั๋ว', vi:'🎫 Tour·vé', es:'🎫 Tours·entradas'},
-    dealsIns:{ko:'🛡️ 여행자 보험', en:'🛡️ Travel insurance', ja:'🛡️ 海外旅行保険', zh:'🛡️ 旅行保险', th:'🛡️ ประกันเดินทาง', vi:'🛡️ Bảo hiểm du lịch', es:'🛡️ Seguro de viaje'},
-    dealsGoods:{ko:'🧳 여행용품', en:'🧳 Travel gear', ja:'🧳 旅行用品', zh:'🧳 旅行用品', th:'🧳 อุปกรณ์เดินทาง', vi:'🧳 Đồ du lịch', es:'🧳 Artículos de viaje'},
+    dealsFlight:{ko:'항공', en:'Flights', ja:'航空券', zh:'机票', th:'ตั๋วเครื่องบิน', vi:'Vé máy bay', es:'Vuelos'},
+    dealsEs:{ko:'eSIM·유심', en:'eSIM·SIM', ja:'eSIM・SIM', zh:'eSIM·流量卡', th:'eSIM·ซิม', vi:'eSIM·SIM', es:'eSIM·SIM'},
+    dealsHotel:{ko:'숙소', en:'Stays', ja:'宿泊', zh:'住宿', th:'ที่พัก', vi:'Chỗ ở', es:'Alojamiento'},
+    dealsTour:{ko:'투어·티켓', en:'Tours·tickets', ja:'ツアー・チケット', zh:'一日游·门票', th:'ทัวร์·ตั๋ว', vi:'Tour·vé', es:'Tours·entradas'},
+    dealsIns:{ko:'여행자 보험', en:'Travel insurance', ja:'海外旅行保険', zh:'旅行保险', th:'ประกันเดินทาง', vi:'Bảo hiểm du lịch', es:'Seguro de viaje'},
+    dealsGoods:{ko:'여행용품', en:'Travel gear', ja:'旅行用品', zh:'旅行用品', th:'อุปกรณ์เดินทาง', vi:'Đồ du lịch', es:'Artículos de viaje'},
     freeNote:{ko:'커미션 0원 · 전원 무료', en:'0% commission · free for everyone', ja:'手数料0円・全員無料', zh:'0 佣金 · 人人免费', th:'ค่าคอม 0 บาท · ฟรีทุกคน', vi:'0% hoa hồng · miễn phí cho mọi người', es:'0 % comisión · gratis para todos'},
     dealsNote:{ko:'항공·eSIM·숙소·투어·보험·여행용품을 한 곳에서 골라 보세요', en:'Pick flights, eSIM, stays, tours, insurance and travel gear in one place', ja:'航空券・eSIM・宿泊・ツアー・保険・旅行用品をまとめて選べます', zh:'机票、eSIM、住宿、一日游、保险、旅行用品一站挑选', th:'เลือกตั๋วเครื่องบิน eSIM ที่พัก ทัวร์ ประกัน และอุปกรณ์เดินทางได้ในที่เดียว', vi:'Chọn vé máy bay, eSIM, chỗ ở, tour, bảo hiểm và đồ du lịch ở một nơi', es:'Elige vuelos, eSIM, alojamiento, tours, seguro y artículos de viaje en un solo lugar'}
   };

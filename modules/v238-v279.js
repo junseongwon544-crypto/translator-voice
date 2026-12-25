@@ -8,11 +8,11 @@
   var V238_I18N = {
     /* ---- 📋 여행 전 필수 등록 (허브 · 배너 · 부채꼴 라벨) ---- */
     v238Pretrip:{ko:'여행 전 필수', en:'Before-trip essentials', ja:'旅行前の必須', zh:'出行前必办', th:'จำเป็นก่อนเดินทาง', vi:'Bắt buộc trước chuyến đi', es:'Esenciales antes del viaje'},
-    v238Banner:{ko:'📋 여행 전 필수 등록 ({n}/5)', en:'📋 Before-trip essentials ({n}/5)', ja:'📋 旅行前の必須登録（{n}/5）', zh:'📋 出行前必办登记（{n}/5）', th:'📋 ลงทะเบียนจำเป็นก่อนเดินทาง ({n}/5)', vi:'📋 Đăng ký bắt buộc trước chuyến đi ({n}/5)', es:'📋 Registro esencial antes del viaje ({n}/5)'},
-    v238BannerDone:{ko:'✅ 여행 준비 완료 (5/5)', en:'✅ Trip prep complete (5/5)', ja:'✅ 旅行の準備完了（5/5）', zh:'✅ 出行准备完成（5/5）', th:'✅ เตรียมพร้อมเดินทางครบแล้ว (5/5)', vi:'✅ Chuẩn bị chuyến đi hoàn tất (5/5)', es:'✅ Preparación del viaje completa (5/5)'},
+    v238Banner:{ko:'여행 전 필수 등록 ({n}/5)', en:'Before-trip essentials ({n}/5)', ja:'旅行前の必須登録（{n}/5）', zh:'出行前必办登记（{n}/5）', th:'ลงทะเบียนจำเป็นก่อนเดินทาง ({n}/5)', vi:'Đăng ký bắt buộc trước chuyến đi ({n}/5)', es:'Registro esencial antes del viaje ({n}/5)'},
+    v238BannerDone:{ko:'여행 준비 완료 (5/5)', en:'Trip prep complete (5/5)', ja:'旅行の準備完了（5/5）', zh:'出行准备完成（5/5）', th:'เตรียมพร้อมเดินทางครบแล้ว (5/5)', vi:'Chuẩn bị chuyến đi hoàn tất (5/5)', es:'Preparación del viaje completa (5/5)'},
     v238BannerSub:{ko:'여권 · 항공권 · 숙소 · 입국 QR · 비자', en:'Passport · Ticket · Hotel · Arrival QR · Visa', ja:'パスポート・航空券・宿・入国QR・ビザ', zh:'护照·机票·住宿·入境QR·签证', th:'พาสปอร์ต · ตั๋วเครื่องบิน · ที่พัก · QR เข้าเมือง · วีซ่า', vi:'Hộ chiếu · Vé máy bay · Khách sạn · QR nhập cảnh · Visa', es:'Pasaporte · Vuelo · Hotel · QR de entrada · Visa'},
     v238BannerSubDone:{ko:'5가지 모두 끝났어요 · 이제 출발만 남았어요!', en:'All five are done · now just go!', ja:'5つすべて完了 · あとは出発だけ！', zh:'5项全部完成 · 只剩出发了！', th:'ครบทั้ง 5 อย่างแล้ว · เหลือแค่เดินทาง!', vi:'Xong cả 5 việc · giờ chỉ còn lên đường!', es:'Las cinco listas · ¡ya solo queda salir!'},
-    v238Title:{ko:'📋 여행 전 필수 등록', en:'📋 Before-trip essentials', ja:'📋 旅行前の必須登録', zh:'📋 出行前必办登记', th:'📋 ลงทะเบียนจำเป็นก่อนเดินทาง', vi:'📋 Đăng ký bắt buộc trước chuyến đi', es:'📋 Registro esencial antes del viaje'},
+    v238Title:{ko:'여행 전 필수 등록', en:'Before-trip essentials', ja:'旅行前の必須登録', zh:'出行前必办登记', th:'ลงทะเบียนจำเป็นก่อนเดินทาง', vi:'Đăng ký bắt buộc trước chuyến đi', es:'Registro esencial antes del viaje'},
     v238Sub:{ko:'여권 · 항공권 · 숙소 · 입국 QR · 비자 — 5가지를 여기서 순서대로 끝내요', en:'Passport · Ticket · Hotel · Arrival QR · Visa — finish all five here in order', ja:'パスポート・航空券・宿・入国QR・ビザ — 5つをここで順番に済ませましょう', zh:'护照·机票·住宿·入境QR·签证 — 在这里按顺序完成这5项', th:'พาสปอร์ต · ตั๋วเครื่องบิน · ที่พัก · QR เข้าเมือง · วีซ่า — ทำครบ 5 อย่างที่นี่ตามลำดับ', vi:'Hộ chiếu · Vé máy bay · Khách sạn · QR nhập cảnh · Visa — hoàn tất cả 5 việc theo thứ tự tại đây', es:'Pasaporte · Vuelo · Hotel · QR de entrada · Visa — completa las cinco aquí en orden'},
     v238Count:{ko:'{n}/5', en:'{n}/5', ja:'{n}/5', zh:'{n}/5', th:'{n}/5', vi:'{n}/5', es:'{n}/5'},
     v238Foot:{ko:'여기서 등록한 내용은 AI 코스 · 택시 · 숙소 막차 · 입국심사와 바로 연동돼요', en:'What you register here links straight to AI courses, taxi, last train and immigration', ja:'ここで登録した内容はAIコース・タクシー・終電・入国審査とそのまま連動します', zh:'在这里登记的内容会直接联动AI路线、打车、末班车和入境审查', th:'ข้อมูลที่ลงทะเบียนที่นี่จะเชื่อมกับการวางแผน AI รถแท็กซี่ รถไฟขากลับ และการตรวจคนเข้าเมืองทันที', vi:'Những gì bạn đăng ký ở đây được liên kết ngay với lộ trình AI, taxi, chuyến cuối và nhập cảnh', es:'Lo que registres aquí se conecta al instante con rutas IA, taxi, último tren e inmigración'},
@@ -24,11 +24,11 @@
     v238EntryDocDefault:{ko:'입국 QR · 문서', en:'Arrival QR · document', ja:'入国QR・書類', zh:'入境QR·文件', th:'QR · เอกสารเข้าเมือง', vi:'QR · giấy tờ nhập cảnh', es:'QR · documento de entrada'},
 
     /* ---- ①~⑤ 단계 이름 ---- */
-    v238Step1Name:{ko:'🔒 여권 정보', en:'🔒 Passport info', ja:'🔒 パスポート情報', zh:'🔒 护照信息', th:'🔒 ข้อมูลพาสปอร์ต', vi:'🔒 Thông tin hộ chiếu', es:'🔒 Datos del pasaporte'},
-    v238Step2Name:{ko:'✈️ 항공권 / 바우처', en:'✈️ Flight ticket / voucher', ja:'✈️ 航空券・バウチャー', zh:'✈️ 机票 / 凭证', th:'✈️ ตั๋วเครื่องบิน / วอเชอร์', vi:'✈️ Vé máy bay / voucher', es:'✈️ Billete / voucher'},
-    v238Step3Name:{ko:'🏨 숙소 등록', en:'🏨 Hotel', ja:'🏨 宿の登録', zh:'🏨 登记住宿', th:'🏨 ลงทะเบียนที่พัก', vi:'🏨 Đăng ký khách sạn', es:'🏨 Registro de hotel'},
-    v238Step4Name:{ko:'📲 입국 QR 등록', en:'📲 Arrival QR', ja:'📲 入国QRの登録', zh:'📲 入境QR登记', th:'📲 ลงทะเบียน QR เข้าเมือง', vi:'📲 Đăng ký QR nhập cảnh', es:'📲 Registro de QR de entrada'},
-    v238Step5Name:{ko:'🌐 비자 · 전자허가', en:'🌐 Visa · e-permit', ja:'🌐 ビザ・電子許可', zh:'🌐 签证·电子许可', th:'🌐 วีซ่า · e-permit', vi:'🌐 Visa · giấy phép điện tử', es:'🌐 Visa · e-permiso'},
+    v238Step1Name:{ko:'여권 정보', en:'Passport info', ja:'パスポート情報', zh:'护照信息', th:'ข้อมูลพาสปอร์ต', vi:'Thông tin hộ chiếu', es:'Datos del pasaporte'},
+    v238Step2Name:{ko:'항공권 / 바우처', en:'Flight ticket / voucher', ja:'航空券・バウチャー', zh:'机票 / 凭证', th:'ตั๋วเครื่องบิน / วอเชอร์', vi:'Vé máy bay / voucher', es:'Billete / voucher'},
+    v238Step3Name:{ko:'숙소 등록', en:'Hotel', ja:'宿の登録', zh:'登记住宿', th:'ลงทะเบียนที่พัก', vi:'Đăng ký khách sạn', es:'Registro de hotel'},
+    v238Step4Name:{ko:'입국 QR 등록', en:'Arrival QR', ja:'入国QRの登録', zh:'入境QR登记', th:'ลงทะเบียน QR เข้าเมือง', vi:'Đăng ký QR nhập cảnh', es:'Registro de QR de entrada'},
+    v238Step5Name:{ko:'비자 · 전자허가', en:'Visa · e-permit', ja:'ビザ・電子許可', zh:'签证·电子许可', th:'วีซ่า · e-permit', vi:'Visa · giấy phép điện tử', es:'Visa · e-permiso'},
 
     /* ---- 아직 등록 전일 때 보여 주는 설명 ---- */
     v238Step1Todo:{ko:'국적 · 여권번호 · 만료일을 등록해 두면 입국서류가 저절로 채워져요', en:'Save nationality, passport number and expiry — arrival forms fill themselves', ja:'国籍・パスポート番号・有効期限を登録すると入国書類が自動で埋まります', zh:'登记国籍、护照号码和有效期，入境文件会自动填好', th:'บันทึกสัญชาติ · เลขพาสปอร์ต · วันหมดอายุ ไว้แล้วเอกสารเข้าเมืองจะกรอกให้เอง', vi:'Đăng ký quốc tịch · số hộ chiếu · ngày hết hạn để tờ khai nhập cảnh tự điền', es:'Guarda nacionalidad, número y caducidad: los formularios se rellenan solos'},
@@ -39,16 +39,16 @@
 
     /* ---- 배지 · 요약 · 버튼 ---- */
     v238DoneBadge:{ko:'✅ 등록됨', en:'✅ Registered', ja:'✅ 登録済み', zh:'✅ 已登记', th:'✅ ลงทะเบียนแล้ว', vi:'✅ Đã đăng ký', es:'✅ Registrado'},
-    v238TodoBadge:{ko:'📝 등록 필요', en:'📝 Register now', ja:'📝 登録が必要', zh:'📝 需要登记', th:'📝 ต้องลงทะเบียน', vi:'📝 Cần đăng ký', es:'📝 Falta registrar'},
+    v238TodoBadge:{ko:'등록 필요', en:'Register now', ja:'登録が必要', zh:'需要登记', th:'ต้องลงทะเบียน', vi:'Cần đăng ký', es:'Falta registrar'},
     v239PrepTileDone:{ko:'✅ 완료', en:'✅ Done', ja:'✅ 完了', zh:'✅ 完成', th:'✅ เสร็จแล้ว', vi:'✅ Xong', es:'✅ Listo'},
     v239PrepTileNeed:{ko:'등록 필요 {n}/5', en:'Register now {n}/5', ja:'登録が必要 {n}/5', zh:'需要登记 {n}/5', th:'ต้องลงทะเบียน {n}/5', vi:'Cần đăng ký {n}/5', es:'Falta registrar {n}/5'},
     v238PassNoLab:{ko:'여권번호 {no}', en:'Passport No. {no}', ja:'パスポート番号 {no}', zh:'护照号码 {no}', th:'เลขพาสปอร์ต {no}', vi:'Số hộ chiếu {no}', es:'Pasaporte n.º {no}'},
     v238PassExpLab:{ko:'만료 {exp}', en:'Expires {exp}', ja:'有効期限 {exp}', zh:'有效期 {exp}', th:'หมดอายุ {exp}', vi:'Hết hạn {exp}', es:'Caduca {exp}'},
-    v238GoPass:{ko:'🔒 여권 등록 · 열기', en:'🔒 Add · open passport', ja:'🔒 パスポート登録・開く', zh:'🔒 登记·打开护照', th:'🔒 ลงทะเบียน · เปิดพาสปอร์ต', vi:'🔒 Đăng ký · mở hộ chiếu', es:'🔒 Registrar · abrir pasaporte'},
-    v238GoTicket:{ko:'✈️ 항공권 등록 · 열기', en:'✈️ Add · open ticket', ja:'✈️ 航空券の登録・開く', zh:'✈️ 登记·打开机票', th:'✈️ ลงทะเบียน · เปิดตั๋ว', vi:'✈️ Đăng ký · mở vé', es:'✈️ Registrar · abrir billete'},
-    v238GoHotel:{ko:'🏨 숙소 등록 · 열기', en:'🏨 Add · open hotel', ja:'🏨 宿の登録・開く', zh:'🏨 登记·打开住宿', th:'🏨 ลงทะเบียน · เปิดที่พัก', vi:'🏨 Đăng ký · mở khách sạn', es:'🏨 Registrar · abrir hotel'},
-    v238GoEntry:{ko:'📲 입국 QR 등록 · 열기', en:'📲 Add · open arrival QR', ja:'📲 入国QRの登録・開く', zh:'📲 登记·打开入境QR', th:'📲 ลงทะเบียน · เปิด QR เข้าเมือง', vi:'📲 Đăng ký · mở QR nhập cảnh', es:'📲 Registrar · abrir QR de entrada'},
-    v238GoVisa:{ko:'🌐 비자 · 전자허가 열기', en:'🌐 Open visa · e-permit', ja:'🌐 ビザ・電子許可を開く', zh:'🌐 打开签证·电子许可', th:'🌐 เปิดวีซ่า · e-permit', vi:'🌐 Mở visa · giấy phép điện tử', es:'🌐 Abrir visa · e-permiso'},
+    v238GoPass:{ko:'여권 등록 · 열기', en:'Add · open passport', ja:'パスポート登録・開く', zh:'登记·打开护照', th:'ลงทะเบียน · เปิดพาสปอร์ต', vi:'Đăng ký · mở hộ chiếu', es:'Registrar · abrir pasaporte'},
+    v238GoTicket:{ko:'항공권 등록 · 열기', en:'Add · open ticket', ja:'航空券の登録・開く', zh:'登记·打开机票', th:'ลงทะเบียน · เปิดตั๋ว', vi:'Đăng ký · mở vé', es:'Registrar · abrir billete'},
+    v238GoHotel:{ko:'숙소 등록 · 열기', en:'Add · open hotel', ja:'宿の登録・開く', zh:'登记·打开住宿', th:'ลงทะเบียน · เปิดที่พัก', vi:'Đăng ký · mở khách sạn', es:'Registrar · abrir hotel'},
+    v238GoEntry:{ko:'입국 QR 등록 · 열기', en:'Add · open arrival QR', ja:'入国QRの登録・開く', zh:'登记·打开入境QR', th:'ลงทะเบียน · เปิด QR เข้าเมือง', vi:'Đăng ký · mở QR nhập cảnh', es:'Registrar · abrir QR de entrada'},
+    v238GoVisa:{ko:'비자 · 전자허가 열기', en:'Open visa · e-permit', ja:'ビザ・電子許可を開く', zh:'打开签证·电子许可', th:'เปิดวีซ่า · e-permit', vi:'Mở visa · giấy phép điện tử', es:'Abrir visa · e-permiso'},
     v238VisaMark:{ko:'✅ 확인 완료로 표시', en:'✅ Mark as checked', ja:'✅ 確認済みにする', zh:'✅ 标记为已确认', th:'✅ ทำเครื่องหมายว่าตรวจแล้ว', vi:'✅ Đánh dấu đã kiểm tra', es:'✅ Marcar como revisado'},
     v238VisaUnmark:{ko:'↺ 확인 완료 해제', en:'↺ Undo checked', ja:'↺ 確認済みを解除', zh:'↺ 取消已确认', th:'↺ ยกเลิกว่าตรวจแล้ว', vi:'↺ Bỏ đánh dấu', es:'↺ Quitar confirmado'},
     v238VisaChecked:{ko:'✅ 확인 완료로 표시했어요', en:'✅ Marked as checked', ja:'✅ 確認済みにしました', zh:'✅ 已标记为确认完成', th:'✅ ทำเครื่องหมายว่าตรวจแล้ว', vi:'✅ Đã đánh dấu kiểm tra xong', es:'✅ Marcado como revisado'},
@@ -303,8 +303,8 @@
     if(tg && tg.setAttribute){
       var label = tr('v238Title').replace(/^📋\s*/, '');
       var stt = done ? tr('v239PrepTileDone') : tr('v239PrepTileNeed', { n:String(st.doneCount) });
-      try{ tg.setAttribute('aria-label', '🧳 ' + label + ' · ' + stt); }catch(e1){}
-      try{ tg.setAttribute('title', '🧳 ' + label + ' · ' + stt); }catch(e2){}
+      try{ tg.setAttribute('aria-label', label + ' · ' + stt); }catch(e1){}   /* v365 (#17): 앞 이모지 제거 */
+      try{ tg.setAttribute('title', label + ' · ' + stt); }catch(e2){}
     }
     return true;
   }

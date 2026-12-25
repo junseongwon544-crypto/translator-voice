@@ -21,7 +21,7 @@
   if (window.jb342) return;
 
   var LS_NOTIF = 'jb_beechat_notif_mode_v1';
-  var LS_SESSION = 'jb_ch3_session_v1';          // (참고) ch3-messenger.js 가 쓰는 키와 다르면 SESSION_GETTER 만 맞추면 된다
+  var LS_SESSION = 'jb_ch3_session';            /* v365 (#18): jb_ch3_session_v1 → jb_ch3_session 통일 */
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var VALID_MODES = { sound: 1, vibrate: 1, silent: 1 };
 

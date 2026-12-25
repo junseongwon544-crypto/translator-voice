@@ -11,7 +11,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 364;
+  var VERSION = 365;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -33,7 +33,7 @@
     if(vars){ for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); } }
     return s;
   }
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;'); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
 
   var LS_CACHE = 'jb358_place_cache_v1';
@@ -51,7 +51,18 @@
     { k:'city', url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Qu%C3%A9bec_city_at_night%2C_view_from_L%C3%A9vis_city.jpg/960px-Qu%C3%A9bec_city_at_night%2C_view_from_L%C3%A9vis_city.jpg' },
     { k:'field', url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Square_plot_of_a_green_paddy_field%2C_hut_and_karst_mountains_under_colorful_clouds_at_sunset%2C_Vang_Vieng%2C_Laos.jpg/960px-Square_plot_of_a_green_paddy_field%2C_hut_and_karst_mountains_under_colorful_clouds_at_sunset%2C_Vang_Vieng%2C_Laos.jpg' }
   ];
-  var STATE = { item:null, coord:'', lat:null, lon:null, src:'', loading:false, seq:0, hidden:false };
+  var STATE = { item:null, coord:'', lat:null, lon:null, src:'', loading:false, seq:0, hidden:false, photos:[], idx:0, front:'a', rotTimer:0, rotBusy:false, failed:{} };
+  var ROTATE_MS = 6000;   /* v365 (#19): 여러 장 사진 자동 크로스페이드 주기(6초) */
+  function prefersReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+  function photosOf(item){
+    var out = [];
+    var ps = (item && item.photos && item.photos.length) ? item.photos : null;
+    if(ps){
+      for(var i = 0; i < ps.length; i++){ if(ps[i] && ps[i].thumb) out.push(ps[i]); }
+    }
+    if(!out.length && item && item.thumb && item.src !== 'gradient') out.push({ thumb:item.thumb, name:item.name || '', lat:item.lat, lon:item.lon });
+    return out;
+  }
 
   function ensureCss(){
     try{
@@ -63,17 +74,19 @@
         '.v358Place[hidden]{display:none !important}' +
         '.v358PlaceBtn{position:relative;display:block;width:100%;height:132px;padding:0;margin:0;border:0;border-radius:20px;overflow:hidden;background:#1b2029;color:#fff;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
         '.v358PlaceBtn:active{filter:brightness(.94)}' +
-        '.v358PlaceImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .5s ease}' +
-        '.v358PlaceBtn:active .v358PlaceImg{transform:scale(1.06)}' +
-        '@media (prefers-reduced-motion: reduce){.v358PlaceImg{transition:none !important;transform:none !important}}' +
-        '.v358PlaceShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,18,.06) 0%,rgba(6,10,18,.32) 48%,rgba(6,10,18,.78) 100%);pointer-events:none}' +
-        'html[data-theme="dark"] .v358PlaceShade{background:linear-gradient(180deg,rgba(4,6,12,.10) 0%,rgba(4,6,12,.42) 46%,rgba(4,6,12,.86) 100%)}' +
-        '.v358PlaceTx{position:absolute;left:14px;right:14px;bottom:11px;display:flex;flex-direction:column;gap:2px;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}' +
+        '.v358PlaceImg,.v358PlaceImgB{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .9s ease,transform .5s ease;transform:scale(1.02)}' +
+        '.v358PlaceImg.on,.v358PlaceImgB.on{opacity:1}' +
+        '.v358PlaceBtn:active .v358PlaceImg.on,.v358PlaceBtn:active .v358PlaceImgB.on{transform:scale(1.06)}' +
+        '@media (prefers-reduced-motion: reduce){.v358PlaceImg,.v358PlaceImgB{transition:none !important;transform:none !important}}' +
+        '.v358PlaceShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,18,.02) 0%,rgba(6,10,18,.10) 60%,rgba(6,10,18,.30) 100%);pointer-events:none}' +
+        'html[data-theme="dark"] .v358PlaceShade{background:linear-gradient(180deg,rgba(4,6,12,.04) 0%,rgba(4,6,12,.14) 62%,rgba(4,6,12,.36) 100%)}' +
+        /* v365 (#19): 사진 위 글씨 전면 제거 — 요소는 호환용으로 남기고 보이지만 않는다 */
+        '.v358PlaceTx{display:none !important}' +
         '.v358PlaceKick{font-size:10.5px;font-weight:900;letter-spacing:.2px;color:#fde68a}' +
         'html[data-theme="light"] .v358PlaceKick{color:#fef3c7}' +
         '.v358PlaceName{font-size:16.5px;font-weight:900;line-height:1.22;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.v358PlaceSub{font-size:11px;font-weight:800;line-height:1.3;color:rgba(255,255,255,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        '.v358Place.noimg .v358PlaceImg{display:none}' +
+        '.v358Place.noimg .v358PlaceImg,.v358Place.noimg .v358PlaceImgB{display:none}' +
         '.v358Place.noimg[data-ftype="mountain"] .v358PlaceBtn{background:linear-gradient(135deg,#2b3a55 0%,#5b6f8c 55%,#c9b18a 100%)}' +
         '.v358Place.noimg[data-ftype="sea"] .v358PlaceBtn{background:linear-gradient(135deg,#0b4f6c 0%,#1a7f9e 55%,#7fd3d9 100%)}' +
         '.v358Place.noimg[data-ftype="city"] .v358PlaceBtn{background:linear-gradient(135deg,#1a1a2e 0%,#3a2e5c 55%,#e0a458 100%)}' +
@@ -86,7 +99,8 @@
   /* ---------- DOM ---------- */
   function bannerHtml(id){
     return '<button type="button" class="v358PlaceBtn" aria-label="' + esc(t('aria')) + '">' +
-      '<img class="v358PlaceImg" alt="" decoding="async" referrerpolicy="no-referrer">' +
+      '<img class="v358PlaceImg v358PlaceImgA" alt="" decoding="async" referrerpolicy="no-referrer">' +
+      '<img class="v358PlaceImgB" alt="" decoding="async" referrerpolicy="no-referrer" aria-hidden="true">' +
       '<span class="v358PlaceShade" aria-hidden="true"></span>' +
       '<span class="v358PlaceTx"><span class="v358PlaceKick"></span><span class="v358PlaceName"></span><span class="v358PlaceSub"></span></span>' +
     '</button>';
@@ -104,6 +118,8 @@
       if(btn) btn.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e0){} openPlace(); });
       var img = d.querySelector('.v358PlaceImg');
       if(img) img.addEventListener('error', function(){ try{ onImgError(d); }catch(e1){} });
+      var imgB = d.querySelector('.v358PlaceImgB');
+      if(imgB) imgB.addEventListener('error', function(){ try{ STATE.rotBusy = false; try{ imgB.removeAttribute('src'); imgB.classList.remove('on'); }catch(e2){} }catch(e1){} });
       return d;
     }catch(e){ return null; }
   }
@@ -113,13 +129,109 @@
     /* 커뮤니티 홈: #v276Grid 바로 아래 빈 공간 */
     ensureBanner('v358PlaceComm', 'v276Grid', false);
   }
+  function imgA(box){ return box ? box.querySelector('.v358PlaceImgA') : null; }
+  function imgB(box){ return box ? box.querySelector('.v358PlaceImgB') : null; }
   function onImgError(box){
     try{
+      if(!box) return;
+      /* v365 (#19): 깨진 사진 — 같은 사진을 다시 걸지 않고(실패 목록) 다음 후보로만 넘긴다 · 남은 후보가 없으면 그라데이션 폴백 */
+      var ph = STATE.photos || [];
+      var curUrl = (ph[STATE.idx] && ph[STATE.idx].thumb) || '';
+      if(curUrl) STATE.failed[curUrl] = 1;
+      var tried = 0;
+      if(ph.length > 1){
+        for(var k = 1; k <= ph.length; k++){
+          var next = (STATE.idx + k) % ph.length;
+          var u = ph[next] && ph[next].thumb;
+          if(!u || STATE.failed[u]){ tried++; continue; }
+          STATE.idx = next;
+          if(showPhoto(box, next, true)) return;
+          tried++; break;
+        }
+      }
+      stopRotate();
       box.classList.add('noimg');
       var it = STATE.item || {};
       box.setAttribute('data-ftype', it.ftype || 'mountain');
-      var img = box.querySelector('.v358PlaceImg'); if(img) img.removeAttribute('src');
+      var a = imgA(box); if(a){ a.classList.remove('on'); a.removeAttribute('src'); }
+      var b = imgB(box); if(b){ b.classList.remove('on'); b.removeAttribute('src'); }
     }catch(e){}
+  }
+  /* v365 (#19): 지정 사진을 앞판에 바로(instant) 또는 뒤판에서 크로스페이드로 바꾼다 */
+  function showPhoto(box, idx, instant){
+    try{
+      var ph = STATE.photos || []; if(!ph.length) return false;
+      idx = ((idx % ph.length) + ph.length) % ph.length;
+      var url = ph[idx] && ph[idx].thumb; if(!url) return false;
+      var a = imgA(box), b = imgB(box); if(!a || !b) return false;
+      if(instant){
+        if(a.getAttribute('src') !== url) a.src = url;
+        a.classList.add('on'); b.classList.remove('on');
+        try{ b.removeAttribute('src'); }catch(e0){}
+        STATE.front = 'a'; STATE.idx = idx; STATE.rotBusy = false;
+        return true;
+      }
+      var frontEl = (STATE.front === 'b') ? b : a;
+      var backEl = (STATE.front === 'b') ? a : b;
+      var backKey = (STATE.front === 'b') ? 'a' : 'b';
+      STATE.rotBusy = true;
+      backEl.onload = function(){
+        try{
+          backEl.onload = null; backEl.onerror = null;
+          backEl.classList.add('on'); frontEl.classList.remove('on');
+          STATE.front = backKey; STATE.rotBusy = false;
+          try{ window.setTimeout(function(){ try{ if((STATE.front === 'b' ? b : a) !== frontEl) frontEl.removeAttribute('src'); }catch(eP){} }, 1100); }catch(eT){}
+        }catch(e1){ STATE.rotBusy = false; }
+      };
+      backEl.onerror = function(){
+        try{ backEl.onerror = null; backEl.onload = null; backEl.removeAttribute('src'); backEl.classList.remove('on'); }catch(e0){}
+        STATE.rotBusy = false;
+        STATE.failed[url] = 1;
+        /* 깨진 사진은 건너뛰고 아직 안 깨진 다음 사진만 시도 */
+        for(var k = 1; k < ph.length; k++){
+          var nx = (idx + k) % ph.length;
+          var nu = ph[nx] && ph[nx].thumb;
+          if(nu && !STATE.failed[nu]){ STATE.idx = nx; showPhoto(box, nx, false); return; }
+        }
+        /* 남은 사진이 없으면 그라데이션 폴백 */
+        stopRotate();
+        box.classList.add('noimg');
+        var a2 = imgA(box); if(a2){ a2.classList.remove('on'); a2.removeAttribute('src'); }
+        var b2 = imgB(box); if(b2){ b2.classList.remove('on'); b2.removeAttribute('src'); }
+      };
+      backEl.src = url;
+      return true;
+    }catch(e){ STATE.rotBusy = false; return false; }
+  }
+  function stopRotate(){ try{ if(STATE.rotTimer){ clearInterval(STATE.rotTimer); STATE.rotTimer = 0; } }catch(e){} }
+  function startRotate(){
+    stopRotate();
+    if(prefersReduced()) return false;
+    if(!STATE.photos || STATE.photos.length < 2) return false;
+    STATE.rotTimer = setInterval(function(){
+      try{
+        if(STATE.hidden || !STATE.item) return;
+        if(typeof document !== 'undefined' && document.hidden) return;
+        if(STATE.rotBusy) return;
+        var ids = ['v358PlaceTrip', 'v358PlaceComm'];
+        for(var i = 0; i < ids.length; i++){
+          var box = el(ids[i]); if(!box || box.hidden) continue;
+          if(box.classList.contains('noimg')) continue;
+          /* 깨졌던 사진은 건너뛰고 다음에 보여 줄 사진을 고른다 */
+          var pick = -1;
+          for(var k = 1; k <= STATE.photos.length; k++){
+            var nx2 = (STATE.idx + k) % STATE.photos.length;
+            var u2 = STATE.photos[nx2] && STATE.photos[nx2].thumb;
+            if(u2 && !STATE.failed[u2]){ pick = nx2; break; }
+          }
+          if(pick < 0) continue;
+          STATE.idx = pick;
+          showPhoto(box, pick, false);
+          break;
+        }
+      }catch(e){}
+    }, ROTATE_MS);
+    return true;
   }
   function paint(){
     try{
@@ -130,18 +242,29 @@
         var btn = box.querySelector('.v358PlaceBtn');
         if(STATE.hidden || !it){ box.hidden = true; continue; }
         box.hidden = false;
-        var kick = box.querySelector('.v358PlaceKick'), nm = box.querySelector('.v358PlaceName'), sub = box.querySelector('.v358PlaceSub'), img = box.querySelector('.v358PlaceImg');
+        var kick = box.querySelector('.v358PlaceKick'), nm = box.querySelector('.v358PlaceName'), sub = box.querySelector('.v358PlaceSub'), a = imgA(box), b = imgB(box);
         if(kick) kick.textContent = t('kick');
         if(nm) nm.textContent = it.name || '';
         if(sub) sub.textContent = it.sub || '';
         if(btn) btn.setAttribute('aria-label', (it.name || t('aria')) + ' · ' + (it.sub || ''));
         box.setAttribute('data-v358-src', it.src || '');
         if(it.ftype) box.setAttribute('data-ftype', it.ftype);
-        if(it.thumb && it.src !== 'gradient'){
-          if(img && img.getAttribute('src') !== it.thumb){ box.classList.remove('noimg'); img.src = it.thumb; }
+        box.setAttribute('data-v358-n', String((it.photos && it.photos.length) || (it.thumb ? 1 : 0)));
+        var first = STATE.photos[0];
+        if(first && it.src !== 'gradient'){
+          if(!STATE.failed[first.thumb]){
+            box.classList.remove('noimg');
+            if(a && a.getAttribute('src') !== first.thumb){ a.src = first.thumb; }
+            if(a) a.classList.add('on');
+            if(b){ b.classList.remove('on'); try{ b.removeAttribute('src'); }catch(eB){} }
+            STATE.front = 'a';
+          } else {
+            box.classList.add('noimg');
+          }
         } else {
           box.classList.add('noimg');
-          if(img) img.removeAttribute('src');
+          if(a){ a.classList.remove('on'); a.removeAttribute('src'); }
+          if(b){ b.classList.remove('on'); b.removeAttribute('src'); }
         }
       }
     }catch(e){}
@@ -309,17 +432,37 @@
     }
     return ok[0];
   }
+  /* v365 (#19): 크로스페이드용 후보 여러 장 — 고른 1장 + 나머지 안 뺈 명소 후보(가까운 순 · 썸네일 큰 것, 최대 4장) */
+  function pickCommonsList(list, lg, first){
+    var out = [], seen = {};
+    function add(c){
+      if(!c || !c.thumb) return;
+      var key = String(c.thumb).split('/').pop() || String(c.thumb);
+      if(seen[key]) return; seen[key] = 1;
+      out.push({ thumb:c.thumb, name:nameOf(c, lg) || cleanName(c.file, lg) || '', lat:c.lat, lon:c.lon, dist:Math.round(c.dist), pageUrl:c.pageUrl || '' });
+    }
+    add(first);
+    if(!list) return out;
+    for(var i = 0; i < list.length && out.length < 4; i++){
+      if(isExcluded(list[i])) continue;
+      if(list[i].w < 320) continue;
+      add(list[i]);
+    }
+    return out;
+  }
   function tryCommons(lat, lon){
     return fetchJson(commonsUrl(lat, lon), FETCH_MS).then(function(json){
-      var c = pickCommons(parseCommons(json, lat, lon), lang());
+      var parsed = parseCommons(json, lat, lon);
+      var c = pickCommons(parsed, lang());
       if(!c) return null;
       var nm = nameOf(c, lang()) || cleanName(c.file, lang());
       var dtx = c.hasGeo ? distText(c.dist) : '';
+      var photos = pickCommonsList(parsed, lang(), c);
       return {
         src: 'commons', name: nm,
         sub: dtx ? t('nearSub', { d: dtx }) : t('tapMap'),
         desc: c.desc || '', thumb: c.thumb, lat: c.lat, lon: c.lon, dist:Math.round(c.dist),
-        w: c.w, pageUrl: c.pageUrl
+        w: c.w, pageUrl: c.pageUrl, photos: photos
       };
     });
   }
@@ -373,7 +516,20 @@
   }
   function tryWiki(wl, lat, lon, radius){
     return fetchJson(wikiUrl(wl, lat, lon, radius), FETCH_MS).then(function(json){
-      return pickWiki(parseWiki(json, lat, lon), radius);
+      var list = parseWiki(json, lat, lon);
+      var best = pickWiki(list, radius);
+      if(best && !best._photos){
+        /* v365 (#19): 명소 문서 중 썸네일 있는 것들을 최대 4장까지 후보로 */
+        var ps = [{ thumb:best.thumb, name:best.title, lat:best.lat, lon:best.lon }], seen = {}; seen[best.thumb] = 1;
+        for(var i = 0; i < list.length && ps.length < 4; i++){
+          var g = list[i];
+          if(!g || !g.thumb || !isGoodDoc(g) || g.w < 320 || seen[g.thumb]) continue;
+          seen[g.thumb] = 1;
+          ps.push({ thumb:g.thumb, name:g.title, lat:g.lat, lon:g.lon });
+        }
+        best._photos = ps;
+      }
+      return best;
     });
   }
   function findWiki(lat, lon){
@@ -394,6 +550,7 @@
           var item = {
             src: 'wiki', wiki: wl, name: name, sub: dtx + (desc ? ' · ' + desc : ' · ' + t('tapMap')),
             desc: desc, thumb: best.thumb, lat: best.lat, lon: best.lon, dist: Math.round(best.dist),
+            photos: best._photos || [{ thumb:best.thumb, name:best.title, lat:best.lat, lon:best.lon }],
             pageUrl: 'https://' + wl + '.wikipedia.org/wiki/' + encodeURIComponent(String(best.title).replace(/ /g, '_'))
           };
           return item;
@@ -415,7 +572,10 @@
   function fallbackItem(lat, lon){
     var seed = Math.abs(Math.round((Number(lat) || 0) * 1000)) + Math.abs(Math.round((Number(lon) || 0) * 1000));
     var f = FALLBACK[seed % FALLBACK.length] || FALLBACK[0];
-    return { src:'fallback', ftype:f.k, name:t('fallbackName'), sub:t('tapMap'), thumb:f.url, lat:Number(lat)||0, lon:Number(lon)||0, dist:0 };
+    /* v365 (#19): 기본 풍경도 4종을 골고루 크로스페이드로 돌린다 */
+    var photos = [];
+    for(var i = 0; i < FALLBACK.length; i++){ var fx = FALLBACK[(seed + i) % FALLBACK.length]; if(fx && fx.url) photos.push({ thumb:fx.url, name:t('fallbackName') }); }
+    return { src:'fallback', ftype:f.k, name:t('fallbackName'), sub:t('tapMap'), thumb:f.url, lat:Number(lat)||0, lon:Number(lon)||0, dist:0, photos:photos };
   }
 
   /* ---------- 위치 ---------- */
@@ -446,8 +606,10 @@
   /* ---------- 불러오기 ---------- */
   function applyItem(item, key){
     STATE.item = item; STATE.hidden = !item;
+    STATE.photos = photosOf(item); STATE.idx = 0; STATE.front = 'a'; STATE.rotBusy = false; STATE.failed = {};
     if(item && key) cachePut(key, item);
     paint();
+    try{ startRotate(); }catch(eR){}
     return item;
   }
   function refresh(){
@@ -523,9 +685,10 @@
         ensureBanners: ensureBanners, refresh: refresh, paint: paint, open: openPlace,
         findPlace: findPlace, findWiki: findWiki, fallbackItem: fallbackItem, distText: distText, haversineM: haversineM,
         coordKey: coordKey, cacheGet: cacheGet, cachePut: cachePut, parseWiki: parseWiki,
-        commonsUrl: commonsUrl, parseCommons: parseCommons, pickCommons: pickCommons, nameOf: nameOf, isExcluded: isExcluded,
+        commonsUrl: commonsUrl, parseCommons: parseCommons, pickCommons: pickCommons, pickCommonsList: pickCommonsList, nameOf: nameOf, isExcluded: isExcluded,
+        photosOf: photosOf, showPhoto: showPhoto, startRotate: startRotate, stopRotate: stopRotate, ROTATE_MS: ROTATE_MS,
         LS_CACHE: LS_CACHE, CACHE_VER: CACHE_VER, TTL: TTL, FETCH_MS: FETCH_MS, FALLBACK: FALLBACK, MIN_DROP: 0,
-        _apply: function(item){ STATE.item = item; paint(); return STATE.item; },
+        _apply: function(item){ STATE.item = item; STATE.photos = photosOf(item); STATE.idx = 0; STATE.front = 'a'; paint(); try{ startRotate(); }catch(eR){} return STATE.item; },
         _hide: function(){ STATE.hidden = true; paint(); }
       };
     }
