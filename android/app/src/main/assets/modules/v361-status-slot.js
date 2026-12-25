@@ -18,7 +18,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 363;
+  var VERSION = 364;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var SLOT_MS = 3000;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';

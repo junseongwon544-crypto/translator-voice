@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v363 검사 — June bee v363 (1.0.163 / versionCode 363) — 👥 Bee 친구 추가 · 명함 QR 카드 · Bee ID
+"""v363 검사 — June bee v363 (1.0.164 / versionCode 363) — 👥 Bee 친구 추가 · 명함 QR 카드 · Bee ID
 
   ① BeeChat 친구 탭 메인 정리 — 밀기·당기기(명함 건네기) 카드는 메인 친구 탭에서 숨김
   ② 헤더 [📲 홈 화면에 추가] · [👤+ 친구 추가] · [⚙️ 설정] 순서(▦ QR 버튼은 친구 추가 안으로 통합)
@@ -10,7 +10,7 @@
   ④ 같은 탭의 ↑ 위로 밀어 보내기 / ↓ 아래로 당겨 받기 — 접지 않고 바로 보이는 2버튼 행 · /ch3/airdrop 동작 유지
   ⑤ Bee ID 탭 — v361 검색·친구 신청 UI 통합(내 ID 미발급 → ID 만들기 → 프로필 편집) · 연락처 자동 매칭 0건
   ⑥ 다크/라이트 · 390/360 겹침·잘림 없음 + 스크린샷(/workspace/work/v363-shots/)
-  ⑦ 7개 국어(비한국어 한글 0) · 버전 1.0.163 / 363 · notices v363 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0
+  ⑦ 7개 국어(비한국어 한글 0) · 버전 1.0.164 / 363 · notices v363 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v363_beechat_add_friend.py
 """
@@ -78,23 +78,23 @@ def rows(text):
 
 
 # ======================================================================
-print('\n[① 버전 363 / 1.0.163 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v363]')
+print('\n[① 버전 363 / 1.0.164 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v363]')
 # ======================================================================
-check('build.gradle.kts versionCode 363 · versionName "1.0.163"',
-      re.search(r'versionCode\s*=\s*363\b', GRADLE_TXT) is not None and 'versionName = "1.0.163"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.163 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.162 잔존 0',
-      html.count('June bee Version 1.0.163') == 2
-      and "var V265_VERSION = '1.0.' + '163', V265_VERSION_CODE = 363;" in html
-      and "if(!ver) ver = '1.0.' + '163';" in html and '1.0.162' not in html)
-check('v160 appVersion 1.0.163 (7개) · v349 verFallback 1.0.163 · v342 오류보고 1.0.163/363',
-      V160.count('June bee Version 1.0.163') == 7 and '1.0.162' not in V160
-      and 'June bee Version 1.0.163' in V349F and "var VERSION = '1.0.163', VERSION_CODE = 363;" in V342B)
+check('build.gradle.kts versionCode 363 · versionName "1.0.164"',
+      re.search(r'versionCode\s*=\s*364\b', GRADLE_TXT) is not None and 'versionName = "1.0.164"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.164 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.162 잔존 0',
+      html.count('June bee Version 1.0.164') == 2
+      and "var V265_VERSION = '1.0.' + '164', V265_VERSION_CODE = 364;" in html
+      and "if(!ver) ver = '1.0.' + '164';" in html and '1.0.162' not in html)
+check('v160 appVersion 1.0.164 (7개) · v349 verFallback 1.0.164 · v342 오류보고 1.0.164/363',
+      V160.count('June bee Version 1.0.164') == 7 and '1.0.162' not in V160
+      and 'June bee Version 1.0.164' in V349F and "var VERSION = '1.0.164', VERSION_CODE = 364;" in V342B)
 check('모듈 VERSION 363 — v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 363;' in BECHAT and 'var VERSION = 363;' in CH3ID and 'var VERSION = 363;' in ADD
-      and 'var VERSION = 363;' in mod('v356-front.js') and 'var VERSION = 363;' in mod('v361-status-slot.js')
-      and 'var VERSION = 363;' in mod('v355-deals-banner.js')
-      and 'version: 363, open: open,' in mod('v347-flights.js') and 'version: 363, T: V349_T' in V349F
-      and 'version: 363,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 364;' in BECHAT and 'var VERSION = 364;' in CH3ID and 'var VERSION = 364;' in ADD
+      and 'var VERSION = 364;' in mod('v356-front.js') and 'var VERSION = 364;' in mod('v361-status-slot.js')
+      and 'var VERSION = 364;' in mod('v355-deals-banner.js')
+      and 'version: 364, open: open,' in mod('v347-flights.js') and 'version: 364, T: V349_T' in V349F
+      and 'version: 364,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.162 · VERSION = 362 · version: 362 잔존 0',
       '1.0.162' not in all_mod_txt and 'VERSION = 362;' not in all_mod_txt and 'version: 362,' not in all_mod_txt and 'version: 362' not in all_mod_txt)
@@ -131,14 +131,15 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · 명함 내보내기 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v363 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v364 업데이트</b>')
+      and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v362 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v363 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v363'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v364'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -146,7 +147,7 @@ for lang in LANGS:
     if lang != 'ko' and HANGUL.search(head):
         ok_notice = False
         det_notice.append(lang + ':hangul')
-check('공지 v363 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드에 한글 0', ok_notice, det_notice)
+check('공지 v364 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드에 한글 0', ok_notice, det_notice)
 
 # ---------- 정적: v363 모듈 ----------
 check('v363-beechat-add — 제목 Bee 친구 추가(7개 국어) · 상단 2칸(QR·명함 · Bee ID) · 추천친구 탭 없음',
@@ -695,7 +696,7 @@ try:
             ctx.close()
 
         # ============================================================
-        # H. ⑦ 7개 국어 — 비한국어 한글 0 · 버전 1.0.163
+        # H. ⑦ 7개 국어 — 비한국어 한글 0 · 버전 1.0.164
         # ============================================================
         for lang in LANGS:
             ctx, pg, errs, cfg = fresh(lang=lang, pre_extra="localStorage.setItem('jb_ch3_mock_v1','1');")
@@ -716,8 +717,8 @@ try:
             all_txt = (H0['bodyTxt'] + ' ' + H0['title'] + ' ' + H0['tbTxt'] + ' ' + H0['airTxt'] + ' ' + H1).replace(H0.get('name') or '\u0000', '')
             ko_leak = bool(HANGUL.search(all_txt)) if lang != 'ko' else False
             if lang == 'ko':
-                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · 탭 [QR·명함, Bee ID] · 푸터 버전 1.0.163 · jb363Add.version 363',
-                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', 'Bee ID'] and 'June bee Version 1.0.163' in H0['ver'] and H0['addVer'] == 363,
+                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · 탭 [QR·명함, Bee ID] · 푸터 버전 1.0.164 · jb363Add.version 363',
+                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', 'Bee ID'] and 'June bee Version 1.0.164' in H0['ver'] and H0['addVer'] == 364,
                       (H0['title'], H0['tabs'], H0['ver']))
             else:
                 check('H[%s] 모달 전체 문구(제목·탭·카드·버튼·밀기·당기기·Bee ID)에 한글 0 · 제목 번역됨' % lang,

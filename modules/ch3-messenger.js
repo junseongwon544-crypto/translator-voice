@@ -151,6 +151,11 @@
     attachPhoto: { ko: '📷 사진 보내기', en: '📷 Send photo' },
     attachFile: { ko: '📎 파일 보내기', en: '📎 Send file' },
     attachContact: { ko: '📇 내 연락처 보내기', en: '📇 Send my contact' },
+    /* v364 📍 위치 공유 — 1:1 채팅방 + (첨부) · 친구 프로필 시트 */
+    attachLoc: { ko: '📍 위치 공유', en: '📍 Share location', ja: '📍 位置を共有', zh: '📍 共享位置', th: '📍 แชร์ตำแหน่ง', vi: '📍 Chia sẻ vị trí', es: '📍 Compartir ubicación' },
+    locView: { ko: '📍 위치 보기', en: '📍 View location', ja: '📍 位置を見る', zh: '📍 查看位置', th: '📍 ดูตำแหน่ง', vi: '📍 Xem vị trí', es: '📍 Ver ubicación' },
+    locSend: { ko: '📍 내 위치 보내기', en: '📍 Send my location', ja: '📍 自分の位置を送る', zh: '📍 发送我的位置', th: '📍 ส่งตำแหน่งของฉัน', vi: '📍 Gửi vị trí của tôi', es: '📍 Enviar mi ubicación' },
+    locPreview: { ko: '📍 위치', en: '📍 Location', ja: '📍 位置', zh: '📍 位置', th: '📍 ตำแหน่ง', vi: '📍 Vị trí', es: '📍 Ubicación' },
     attachNote: { ko: '사진 최대 5MB · 파일은 R2 연결 전까지 KV에 임시 저장(최대 10MB)돼요', en: 'Photos up to 5MB · files are temporarily stored in KV until R2 is enabled (up to 10MB)' },
     photoTooBig: { ko: '사진은 5MB까지 보낼 수 있어요', en: 'Photos can be up to 5MB' },
     fileTooBig: { ko: '파일이 너무 커요 (R2 연결 전 최대 10MB)', en: 'File is too large (up to 10MB until R2 is enabled)' },
@@ -482,6 +487,7 @@
   function mPreview(msg) {
     if (!msg) return '';
     if (msg.type === 'contact_card') return '📇 ' + ((msg.contactCard && msg.contactCard.displayName) || 'Yuki');
+    if (msg.type === 'location') return '📍 ' + ((msg.location && msg.location.name) || '위치');
     if (msg.type === 'image') return '📷 사진';
     if (msg.type === 'file') return '📎 ' + ((msg.attach && msg.attach.name) || '파일');
     return String(msg.text || '').slice(0, 60);
@@ -510,6 +516,7 @@
     var fp = mProf(msg.from);
     var out = { id: msg.id, roomId: room.roomId, from: msg.from, type: msg.type, text: msg.text || '', at: msg.at, seq: msg.seq, fromName: fp.nickname || '', fromAvatar: fp.avatar || null };
     if (msg.attach) out.attach = msg.attach;
+    if (msg.location) out.location = msg.location;
     if (msg.type === 'contact_card') {
       var c = msg.contactCard || {};
       var cc = { displayName: c.displayName || '', avatar: c.avatar || null, phoneMasked: c.phoneMasked || '', revoked: !!c.revoked, saved: (c.savedBy || []).indexOf(viewer) >= 0, mine: msg.from === viewer };
@@ -649,6 +656,17 @@
       }
       if (type === 'contact_card') {
         msg.contactCard = { displayName: s.me.nickname, avatar: s.me.avatar, phone: s.me.phone, phoneMasked: s.me.phoneMasked, revoked: false, savedBy: [] };
+      }
+      /* v364 📍 위치 카드 — localStorage(mock) 메시지 모델에 type:'location' 지원 */
+      if (type === 'location') {
+        var lc = payload.location || {};
+        var la = Number(lc.lat), ln = Number(lc.lng != null ? lc.lng : lc.lon);
+        if (!isFinite(la) || !isFinite(ln)) return { ok: false, error: 'bad_fields', field: 'location' };
+        msg.location = {
+          lat: la, lng: ln,
+          name: String(lc.name || '').slice(0, 120), addr: String(lc.addr || '').slice(0, 200),
+          live: !!lc.live, until: Number(lc.until || 0), at: Number(lc.at || msg.at)
+        };
       }
       room.seq = msg.seq;
       room.messages.push(msg);
@@ -1278,6 +1296,8 @@
     if (r.left) {
       html += '<div class="ch3-banner"><span>' + esc(t('leftBanner', { n: r.newCount || 0 })) + '</span><button type="button" data-act="joinRoom" data-rid="' + esc(r.roomId) + '">' + esc(t('rejoin')) + '</button></div>';
     }
+    /* v364 📍 실시간 위치 공유 중이면 대화방 맨 위에 배너 + 중단 버튼 (modules/v364-location.js) */
+    try { if (window.jb364Loc && typeof window.jb364Loc.bannerHtml === 'function') html += window.jb364Loc.bannerHtml(r.roomId); } catch (e364b) {}
     html += '<div class="ch3-msgs" id="ch3Msgs">';
     if (!state.messages.length) {
       html += '<div class="ch3-empty">' + esc(t('messagePlaceholder')) + '</div>';
@@ -1319,6 +1339,10 @@
     } else if (m.type === 'file' && m.attach) {
       html += '<div class="ch3-filebubble">' + svgIcon('file') + ' <b>' + esc(m.attach.name || '') + '</b><small>' + esc(fmtSize(m.attach.size)) + '</small></div>';
       if (m.text) html += '<div class="ch3-bubble" style="margin-top:4px">' + esc(m.text) + '</div>';
+    } else if (m.type === 'location' && m.location) {
+      /* v364 📍 위치 카드 — 좌표·장소명·지도에서 보기·구글 지도 길찾기 (modules/v364-location.js) */
+      if (window.jb364Loc && typeof window.jb364Loc.cardHtml === 'function') html += window.jb364Loc.cardHtml(m, mine, r);
+      else html += '<div class="ch3-bubble">📍 ' + esc(Number(m.location.lat).toFixed(5) + ', ' + Number(m.location.lng).toFixed(5)) + '</div>';
     } else {
       html += '<div class="ch3-bubble">' + esc(m.text || '') + '</div>';
     }
@@ -1371,6 +1395,9 @@
         '<div class="ch3-profilecard">' + avatarHtml(pr.avatar, pr.nickname, 'ch3-av-lg') + '<b>' + esc(pr.nickname) + '</b><span>' + esc(countryLabel(pr.country) || '🌏') + '</span></div>';
       if (isFriend) {
         h2 += '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">' + svgIcon('chat') + ' ' + esc(t('chat1to1')) + '</button>' +
+          /* v364 📍 친구 위치 보기 / 내 위치 보내기 (modules/v364-location.js) */
+          '<button type="button" class="ch3-sheetbtn" data-act="v364LocView" data-uid="' + esc(uid) + '">' + esc(t('locView')) + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="v364LocSend" data-uid="' + esc(uid) + '">' + esc(t('locSend')) + '</button>' +
           '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="dm" data-name="' + esc(pr.nickname) + '">' + labelIco('callNormal', 'phone') + '</button>' +
           '<button type="button" class="ch3-sheetbtn" data-act="cardCallSheet" data-uid="' + esc(uid) + '" data-mode="interp" data-name="' + esc(pr.nickname) + '">' + labelIco('callInterp', 'globe') + '</button>' +
           '<button type="button" class="ch3-sheetbtn" data-act="cardSendContact" data-uid="' + esc(uid) + '">' + svgIcon('contact') + ' ' + esc(t('sendContact')) + '</button>';
@@ -1394,10 +1421,12 @@
       return sheetWrap(h3);
     }
     if (type === 'attach') {
+      var locBtn = (state.room && state.room.type === 'dm') ? '<button type="button" class="ch3-sheetbtn" data-act="v364LocPick" data-kind="location">' + esc(t('attachLoc')) + '</button>' : '';
       return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('plus') + ' ' + esc(t('attachTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="image">' + labelIco('attachPhoto', 'image') + '</button>' +
         '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="file">' + labelIco('attachFile', 'file') + '</button>' +
         '<button type="button" class="ch3-sheetbtn" data-act="attachPick" data-kind="contact">' + labelIco('attachContact', 'contact') + '</button>' +
+        locBtn +
         '<div class="ch3-reportnote" style="margin-top:10px">' + esc(t('attachNote')) + '</div>');
     }
     if (type === 'report') {
@@ -1466,6 +1495,8 @@
     try { if (window.jb347Ch3 && typeof window.jb347Ch3.afterRender === 'function') window.jb347Ch3.afterRender(); } catch (e347) {}
     /* v348: 🤝 동행·번개 통합(단체방 탭 · 도시 선택 · 방 만들기/입장 · 실시간 대화) 훅 (modules/v348-meet.js) */
     try { if (window.jb348Meet && typeof window.jb348Meet.afterRender === 'function') window.jb348Meet.afterRender(); } catch (e348) {}
+    /* v364: 📍 위치 공유 배너 카운트다운·만료 자동 종료 훅 (modules/v364-location.js) */
+    try { if (window.jb364Loc && typeof window.jb364Loc.afterRender === 'function') window.jb364Loc.afterRender(); } catch (e364) {}
   }
 
   function scrollRoomToBottom() {
@@ -1827,6 +1858,12 @@
     if (act === 'resetMock') { mockReset(); state.sheet = null; state.requested = {}; loadAll().then(function () { render(); toast(t('demoReset')); }); return; }
     if (act === 'openAttach') { state.sheet = { type: 'attach' }; render(); return; }
     if (act === 'attachPick') { attachPick(node.getAttribute('data-kind')); return; }
+    /* v364 📍 위치 공유 — 1:1 첨부 시트 · 친구 프로필 시트 · 위치 카드 · 실시간 공유 중단 (modules/v364-location.js) */
+    if (act === 'v364LocPick') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.openSheet === 'function') { state.sheet = null; render(); window.jb364Loc.openSheet(state.roomId); } return; }
+    if (act === 'v364LocView') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.viewFriend === 'function') window.jb364Loc.viewFriend(node.getAttribute('data-uid')); return; }
+    if (act === 'v364LocSend') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.sendToFriend === 'function') window.jb364Loc.sendToFriend(node.getAttribute('data-uid')); return; }
+    if (act === 'v364LocOpenMap') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.openMapForMessage === 'function') window.jb364Loc.openMapForMessage(node.getAttribute('data-mid')); return; }
+    if (act === 'v364LocLiveStop') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.stopLive === 'function') window.jb364Loc.stopLive(); return; }
     if (act === 'sendText') { ev.preventDefault(); sendTextAction(); return; }
     if (act === 'cardCall') { doCardCall(node.getAttribute('data-uid'), node.getAttribute('data-name')); return; }
     if (act === 'callPick') { doCallPick(node); return; }
@@ -2137,6 +2174,28 @@
     try { openApp(typeof opts === 'object' && opts ? opts : {}); return true; } catch (e) { return false; }
   };
   window.jbCloseMessenger = function () { try { closeApp(); return true; } catch (e) { return false; } };
+  async function sendLocationAction(roomId, loc, extra) {
+    if (!roomId) return { ok: false, error: 'no_room' };
+    var payload = { type: 'location', text: (extra && extra.text) || '', location: loc || {} };
+    try {
+      var res = await api().sendMessage(roomId, payload);
+      if (res && res.ok) { await reloadRoom(false); return res; }
+      return res || { ok: false };
+    } catch (e) {
+      /* v364: 서버 미연결·type:'location' 미지원이어도 화면에는 바로 보이게 로컬(mock) 저장으로 폴백 */
+      try {
+        var lres = await mockApi.sendMessage(roomId, payload);
+        if (lres && lres.ok) {
+          if (!state.messages) state.messages = [];
+          state.messages.push(lres.message);
+          render(); scrollRoomToBottom();
+          return lres;
+        }
+      } catch (e2) {}
+      throw e;
+    }
+  }
+
   window.JB_CH3_MESSENGER = {
     version: VERSION,
     appName: APP_NAME,
@@ -2152,7 +2211,14 @@
     t: t,
     groupsAllowed: chatMeetAllowed,
     groupsOpenBeta: chatOpenBeta,
-    iconNames: function () { return Object.keys(ICONS); }
+    iconNames: function () { return Object.keys(ICONS); },
+    /* v364 (modules/v364-location.js 가 쓴다) */
+    sendLocation: sendLocationAction,
+    render: function () { try { render(); return true; } catch (e) { return false; } },
+    refreshRoom: function (keepScroll) { try { return reloadRoom(!!keepScroll); } catch (e) { return false; } },
+    openRoomById: function (rid) { return openRoom(rid); },
+    openDmWith: function (uid) { return openDmWith(uid); },
+    closeSheet: function () { try { sheetClose(); return true; } catch (e) { return false; } }
   };
 
   if (document.readyState === 'loading') {

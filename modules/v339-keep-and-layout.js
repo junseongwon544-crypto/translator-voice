@@ -589,7 +589,7 @@
       window.v339LockTimerOff = lockTimerOff;
       window.v339LockFinalNow = lockFinalNow;
       window.jb339 = {
-        version: 363,
+        version: 364,
         tick: tick, init: init,
         lockActive: lockActive, startLock: startLock, stopLock: stopLock, toggleLock: toggleLock,
         lockTimerOff: lockTimerOff, lockFinalNow: lockFinalNow, dgOn: dgOn,

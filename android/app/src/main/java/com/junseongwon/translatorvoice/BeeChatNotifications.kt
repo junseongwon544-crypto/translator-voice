@@ -16,7 +16,10 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * 챕터 3 🐝 BeeChat — 알림 채널 3종 + 메시지/수신전화 알림 (초안 · v343 적용용)
  *
- *  · 채널 ID 는 설계 그대로: beechat_sound(소리+진동) / beechat_vibrate(진동만) / beechat_silent(무음)
+ *  · 채널 ID: beechat_sound_v2(소리+진동 · v364) / beechat_vibrate(진동만) / beechat_silent(무음)
+ *    - v364: Android 는 알림 채널을 처음 만든 순간의 소리를 고정한다 → 예전 기본음으로 만들어진 폰에서도
+ *      재설치 없이 "비 챗!"(R.raw.beechat_notif) 가 적용되도록 소리 채널 ID 를 beechat_sound → beechat_sound_v2 로 올렸다
+ *      (구 beechat_sound 는 더 이상 쓰지 않고 조용히 삭제한다)
  *  · 소리: res/raw/beechat_notif.mp3 (= downloads/notif-sounds/final-nora-b.mp3 · "비 챗!" 0.43초)
  *    - NotificationChannel 은 처음 만든 순간의 소리·진동을 고정한다 → 반드시 처음부터 이 설정으로 만든다.
  *      소리를 바꿀 일이 생기면 새 ID(beechat_sound_v2)를 만들어 새 채널을 추가한다.
@@ -27,7 +30,9 @@ import androidx.core.app.NotificationManagerCompat
 object BeeChatNotifications {
     private const val TAG = "BeeChatNotif"
 
-    const val CH_SOUND = "beechat_sound"
+    /* v364: 채널 v2 — 소리 채널 ID 를 새로 파서 기존 폰에서도 "비 챗!" 소리가 적용되게 한다 */
+    const val CH_SOUND = "beechat_sound_v2"
+    const val CH_SOUND_LEGACY = "beechat_sound"   /* v342~v363 쓰던 구 채널 — v364 부터 삭제 */
     const val CH_VIBRATE = "beechat_vibrate"
     const val CH_SILENT = "beechat_silent"
 
@@ -91,10 +96,15 @@ object BeeChatNotifications {
                     enableLights(true)
                     lightColor = Color.parseColor("#FFC107")
                     lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
-                    try { setSound(soundUri(ctx), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound setSound 실패: ${t.message}") }
+                    try { setSound(soundUri(ctx), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound_v2 setSound 실패: ${t.message}") }
                 }
                 nm.createNotificationChannel(ch)
             }
+
+            /* v364: 구 채널(beechat_sound)은 소리가 기본음으로 고정돼 있어 더 이상 쓰지 않는다 — 조용히 삭제 */
+            try {
+                if (nm.getNotificationChannel(CH_SOUND_LEGACY) != null) nm.deleteNotificationChannel(CH_SOUND_LEGACY)
+            } catch (t: Throwable) { Log.w(TAG, "beechat_sound 구 채널 삭제 실패: ${t.message}") }
 
             if (nm.getNotificationChannel(CH_VIBRATE) == null) {
                 val ch = NotificationChannel(CH_VIBRATE, "BeeChat 메시지 (진동만)", NotificationManager.IMPORTANCE_HIGH).apply {

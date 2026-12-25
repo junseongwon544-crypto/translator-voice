@@ -12,11 +12,11 @@
           · [🪪 디지털 명함 편집] — v358 명함 에디터 열기
        ② Bee ID = v361-beechat-id 의 ID 검색·친구 신청 UI 통합(내 ID 미발급 시 「ID 만들기」 → 프로필 편집)
           · 연락처 자동 매칭 없음
-     · 버전 1.0.163 / 363 · 7개 국어 · 라이트/다크 · index.html 무증가(v347-gems 로더가 불러온다)
+     · 버전 1.0.164 / 364 · 7개 국어 · 라이트/다크 · index.html 무증가(v347-gems 로더가 불러온다)
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 363;
+  var VERSION = 364;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
