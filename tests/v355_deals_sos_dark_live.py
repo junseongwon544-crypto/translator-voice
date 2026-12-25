@@ -596,8 +596,8 @@ try:
           json.dumps({'title': pop['title'], 'close': pop['close'], 'mute': pop['mute']}, ensure_ascii=False)[:250])
     check('PW 390 국내 첫 실행: 국가 판별 KR(tz) · 실데이터 특가 3개(오사카 11만 원 최저) · 1줄 바 문구 "🔥 오사카 왕복 11만 원 ›"',
           pop['cc'] == {'cc': 'KR', 'src': 'tz'} and pop['dom'] is True and len(pop['deals']) == 3
-          and pop['deals'][0]['city'].startswith('오사카') and pop['deals'][0]['price'] == '11만 원'
-          and pop['barTxt'] == '🔥 오사카 왕복 11만 원 ›', json.dumps(pop['deals'], ensure_ascii=False)[:200])
+          and '오사카' in pop['deals'][0]['city'] and '5일' in pop['deals'][0]['city'] and pop['deals'][0]['price'] == '11만 원'
+          and pop['barTxt'] == '🔥 오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일 ›', json.dumps(pop['deals'], ensure_ascii=False)[:200])
     check('PW 390 국내 첫 실행: 팝업 동안 얇은 1줄 바·💬 런처 숨김 · v356: 열 때 jb355_deals_pop_v1 미저장(닫기=이번 실행만)',
           st0['barVis'] is False and st0['launcherDisp'] == 'none'
           and st0['popDate'] is None,
@@ -623,7 +623,7 @@ try:
           b1['popVis'] is False and b1['popR'] is not None and b1['barDate'] is None, json.dumps(b1, ensure_ascii=False)[:200])
     check('PW 390 해외: 상단 얇은 1줄 바 — 높이 32px(≤34) · 문구 "🔥 오사카 왕복 11만 원 ›" · 화면 폭 안',
           b1['barVis'] is True and 28 <= b1['barR']['h'] <= 34 and b1['barR']['t'] <= 8
-          and b1['barTxt'] == '🔥 오사카 왕복 11만 원 ›' and b1['barR']['l'] >= 0 and b1['barR']['r'] <= 390,
+          and b1['barTxt'] == '🔥 오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일 ›' and b1['barR']['l'] >= 0 and b1['barR']['r'] <= 390,
           json.dumps({'R': b1['barR'], 'txt': b1['barTxt'], 'cssH': b1['barHeightCss']}, ensure_ascii=False))
     check('PW 390 단일 슬롯: 땡처리 차례(6000) → 땡처리 바만 보이고 행사 바 숨김 (두 줄로 쌓이지 않음)',
           BB['evOk'] is True and b1['visBars'] == [True, False] and b1['bothVis'] is False,
@@ -637,10 +637,10 @@ try:
           BB['b4']['barVis'] is False and bool(re.match(r'^\d{4}-\d{2}-\d{2}$', BB['b4']['barDate'] or '')),
           json.dumps(BB['b4'], ensure_ascii=False)[:200])
     check('PW 360 해외: 1줄 바 높이 ≤34px · 폭 360 안 · 문구 유지', A['B360']['barVis'] is True and 28 <= A['B360']['barR']['h'] <= 34
-          and A['B360']['barR']['r'] <= 360 and A['B360']['barTxt'] == '🔥 오사카 왕복 11만 원 ›',
+          and A['B360']['barR']['r'] <= 360 and A['B360']['barTxt'] == '🔥 오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일 ›',
           json.dumps({'R': A['B360']['barR'], 'txt': A['B360']['barTxt']}, ensure_ascii=False))
     check('PW 390 해외 · 앱 언어 en: 1줄 바 문구에 한글 0건 ("🔥 Osaka round trip ₩110,000 ›")',
-          A['Ben']['barVis'] is True and A['Ben']['barTxt'] == '🔥 Osaka round trip ₩110,000 ›' and not HANGUL.search(A['Ben']['barTxt']),
+          A['Ben']['barVis'] is True and A['Ben']['barTxt'] == '🔥 Osaka Round trip ₩110,000 · 1/12 (Tue) - 1/16 (Sat) 5 days ›' and not HANGUL.search(A['Ben']['barTxt']),
           A['Ben']['barTxt'])
     check('PW 해외: pageerror 0 (B·B2·B3)', len(A['errsB']) == 0 and len(A['errsB2']) == 0 and len(A['errsB3']) == 0,
           str(A['errsB'] + A['errsB2'] + A['errsB3'])[:200])

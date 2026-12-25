@@ -590,7 +590,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Sheet = {
-        version: 357,
+        version: 358,
         init: init, open: openFolder, openAll: openAll, openById: openById, close: close, closeAll: closeAll, hist: function(){ return hist.slice(); },
         isOpen: function(){ return opened; },
         current: function(){ return cur ? cur.id : ''; },

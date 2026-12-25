@@ -256,3 +256,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v358-loader — index.html 스크립트 줄을 늘리지 않고 v358 모듈 3개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v358-place-photo.js : 🏞️ GPS 명소·지형 사진 카드 (Wikipedia GeoSearch + Wikimedia · 여행 비서·커뮤니티 홈)
+   · v358-weather-fx.js  : ❄️ 눈·비 배경 애니메이션 (Canvas · 설정 ON/OFF)
+   · v358-bizcard.js     : 🪪 BeeChat 디지털 명함 카드 + 자동 제작기 */
+(function v358Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v358-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

@@ -90,7 +90,7 @@
   }
   try{
     if(typeof window !== 'undefined'){
-      window.jb354Quick = { version: 357, T: V354Q_T, t: T, ensureBtn: ensureBtn, openFree: openFree, tick: tick };
+      window.jb354Quick = { version: 358, T: V354Q_T, t: T, ensureBtn: ensureBtn, openFree: openFree, tick: tick };
     }
   }catch(eW){}
   try{

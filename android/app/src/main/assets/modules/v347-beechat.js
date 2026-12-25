@@ -103,6 +103,12 @@
         '.v347invbanner button{align-self:flex-start;padding:7px 12px;border-radius:11px;border:0;background:#D97706;color:#fff;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
         '.v347air{margin:2px 0 10px;padding:11px 12px;border-radius:16px;border:1.5px solid var(--v-line2,#CFD3DB);background:var(--v-surface,#fff);color:var(--v-text,#111318);touch-action:pan-x;user-select:none;-webkit-user-select:none}' +
         '.v347air b{display:block;font-size:12.5px;font-weight:900;margin:0 0 3px}' +
+        '.v347air.collapsed{padding:9px 12px}' +
+        '.v347air.collapsed b{margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:24px}' +
+        '.v347air.collapsed p,.v347air.collapsed .v347airBtns,.v347air.collapsed .v347airHint{display:none !important}' +
+        '.v347airHead{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '.v347airChev{margin-left:auto;font-style:normal;font-size:11px;font-weight:900;color:var(--v-mute,#6E7686)}' +
+        '.v347air b{display:flex;align-items:center;gap:6px}' +
         '.v347air p{margin:0 0 8px;font-size:10.5px;font-weight:600;line-height:1.4;color:var(--v-sub,#474E5C);word-break:keep-all}' +
         '.v347airBtns{display:flex;gap:6px}' +
         '.v347airBtns button{flex:1 1 0;min-width:0;min-height:38px;padding:7px 6px;border-radius:11px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface2,#F6F7F9);color:var(--v-text,#111318);font-family:inherit;font-size:11px;font-weight:900;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
@@ -541,6 +547,27 @@
   }
 
   /* ===================== ⑯ 밀기(↑) / 당기기(↓) ===================== */
+  var LS_AIR_OPEN = 'jb358_aircard_open_v1';
+  function airOpen(){ try{ return localStorage.getItem(LS_AIR_OPEN) === '1'; }catch(e){ return false; } }
+  function setAirOpen(v){ try{ localStorage.setItem(LS_AIR_OPEN, v ? '1' : '0'); }catch(e){} }
+  function paintAirCard(){
+    try{
+      var card = byId('v347AirCard'); if(!card) return false;
+      var open = airOpen();
+      if(open) card.classList.remove('collapsed'); else card.classList.add('collapsed');
+      card.setAttribute('data-v358-air', open ? 'open' : 'collapsed');
+      var head = byId('v347AirHead');
+      if(head){ head.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      var chev = card.querySelector('.v347airChev'); if(chev) chev.textContent = open ? '▴' : '▾';
+      return true;
+    }catch(e){ return false; }
+  }
+  function toggleAirCard(force){
+    var next = (force === true || force === false) ? !!force : !airOpen();
+    setAirOpen(next);
+    paintAirCard();
+    return next;
+  }
   var airTimer = 0, airCountdown = 0;
   function clearAir(){ if(airTimer){ clearInterval(airTimer); airTimer = 0; } }
   function airPush(){
@@ -548,7 +575,7 @@
       if(apiBase()){
         try{
           var hd0 = { 'Content-Type':'application/json' }; var tk0 = apiToken(); if(tk0) hd0['Authorization'] = 'Bearer ' + tk0;
-          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: hd0, body: JSON.stringify({ card: { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }, ttlSec: 60 }) }).catch(function(){});
+          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: hd0, body: JSON.stringify({ card: (function(){ try{ var p = (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; if(p) return p; }catch(eP){} return { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }; })(), ttlSec: 60 }) }).catch(function(){});
         }catch(eF){}
       }
     }catch(e){}
@@ -621,7 +648,7 @@
       var main = document.querySelector('#ch3App .ch3-main'); if(!main) return;
       if(byId('v347AirCard')) return;
       var card = document.createElement('div'); card.id = 'v347AirCard'; card.className = 'v347air';
-      card.innerHTML = '<b>' + esc(t('airTitle')) + '</b><p>' + esc(t('airSub')) + '</p>' +
+      card.innerHTML = '<b class="v347airHead" id="v347AirHead" role="button" tabindex="0" aria-expanded="false"><span>' + esc(t('airTitle')) + '</span><i class="v347airChev" aria-hidden="true">▾</i></b><p>' + esc(t('airSub')) + '</p>' +
         '<div class="v347airBtns"><button type="button" id="v347AirPushBtn">' + esc(t('airPush')) + '</button><button type="button" id="v347AirPullBtn">' + esc(t('airPull')) + '</button></div>' +
         '<p class="v347airHint" id="v347AirHint"></p>';
       var mc = main.querySelector('.ch3-mycard');
@@ -629,15 +656,22 @@
       var pushB = byId('v347AirPushBtn'), pullB = byId('v347AirPullBtn');
       pushB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} airPush(); });
       pullB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} airPull(); });
-      /* 제스처: 위로 밀면 보내기 / 아래로 당기면 받기 */
+      var headB = byId('v347AirHead');
+      if(headB){
+        headB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(eH0){} toggleAirCard(); });
+        headB.addEventListener('keydown', function(ev){ try{ if(ev && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); toggleAirCard(); } }catch(eH1){} });
+      }
+      /* 제스처: 위로 밀면 보내기 / 아래로 당기면 받기 (접힌 카드에서는 탭·밀기 모두 펼치기) */
       var g = null;
       card.addEventListener('pointerdown', function(ev){
-        if(ev.target && closest(ev.target, 'button')) return;
-        g = { y: Number(ev.clientY) || 0, x: Number(ev.clientX) || 0 };
+        if(!airOpen() && ev.target && closest(ev.target, 'button')) return;
+        if(airOpen() && ev.target && closest(ev.target, 'button')) return;
+        g = { y: Number(ev.clientY) || 0, x: Number(ev.clientX) || 0, t: Date.now() };
       });
       card.addEventListener('pointermove', function(ev){
         if(!g) return;
         var dy = (Number(ev.clientY) || 0) - g.y, dx = (Number(ev.clientX) || 0) - g.x;
+        if(!airOpen()) return;
         if(Math.abs(dy) < 10 || Math.abs(dx) > Math.abs(dy)) return;
         try{ card.classList.remove('dragup', 'dragdown'); card.classList.add(dy < 0 ? 'dragup' : 'dragdown'); }catch(e2){}
         var h = byId('v347AirHint'); if(h) h.textContent = dy < 0 ? '↑' : '↓';
@@ -645,13 +679,20 @@
       card.addEventListener('pointerup', function(ev){
         if(!g) return;
         var dy = (Number(ev.clientY) || 0) - g.y, dx = (Number(ev.clientX) || 0) - g.x;
+        var dt = Date.now() - g.t;
         g = null;
         try{ card.classList.remove('dragup', 'dragdown'); }catch(e3){}
         var h = byId('v347AirHint'); if(h) h.textContent = '';
+        if(!airOpen()){
+          /* 접힘: 탭이거나 위로 쓸어올리면 펼치기 */
+          if(Math.abs(dx) < 14 && (Math.abs(dy) < 14 || (dy < -24 && Math.abs(dx) < Math.abs(dy)))) toggleAirCard(true);
+          return;
+        }
         if(Math.abs(dy) < 44 || Math.abs(dx) > Math.abs(dy)) return;
         if(dy < 0) airPush(); else airPull();
       });
       card.addEventListener('pointercancel', function(){ g = null; try{ card.classList.remove('dragup', 'dragdown'); }catch(e4){} });
+      paintAirCard();
     }catch(e){}
   }
 
@@ -678,7 +719,8 @@
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
         openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
-        airPush: airPush, airPull: airPull,
+        airPush: airPush, airPull: airPull, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN,
+        airPayload: function(){ try{ return (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; }catch(e){ return null; } },
         setLang: function(l){ window.JB_LANG = normLang(l); try{ document.documentElement.lang = window.JB_LANG; }catch(e0){} },
         resetForTest: resetForTest,
         t: t, T: T, ls: { auto: LS_AUTO, code: LS_INVCODE, pending: LS_PENDINV, claimed: LS_CLAIMED }

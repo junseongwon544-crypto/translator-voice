@@ -339,7 +339,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb354Free = {
-        version: 357, T: V354_T, t: t,
+        version: 358, T: V354_T, t: t,
         restorePrefs: restorePrefs, rememberMyPost: rememberMyPost, forgetMyPost: forgetMyPost,
         isMineId: isMineId, isMineArt: isMineArt, decorate: decorate, ensureListDel: ensureListDel,
         ensureDetailDel: ensureDetailDel, tick: tick

@@ -1,8 +1,12 @@
 /* =====================================================================
    v347 ⑱ 🔥 뚝 떨어진 항공권 — 특가 피드 UI (GET /flights/deals)
-     · 평소 평균가 대비 확 떨어진 확실한 특가 소수만 보여 준다 (신뢰 우선).
-     · 가격·경유·수하물 조건은 예약 화면에서 확인하라는 안내를 함께 표시한다.
-     · 워커 미배포 / 토큰 미설정 / 오프라인 / 응답 오류는 깔끔한 안내 카드로 처리.
+   v358 업데이트:
+     · 기간 표기 `3.2(화) - 3.9(화)` + `8일` (연도 X · 월.일 + 요일 · 7개 국어 요일)
+     · returnDate 없으면 편도 표기(왕복 문구 제거)
+     · dropPct/avgPrice 가 오면 20% 이상만 렌더 + `-24%` 배지 · 0건이면 빈 상태 문구
+       (필드가 없을 때(워커 v359 이전)는 기존처럼 방어 코드로 동작)
+     · 정렬 토글 `↑↓ 할인율순` / `가격순` (기본 할인율순)
+     · 하단 안내문 교체 + `최근 업데이트: 12월 25일 18시 53분` 표시
    ===================================================================== */
 (function(){
   'use strict';
@@ -24,14 +28,25 @@
     offline:{ko:'📶 인터넷에 연결되면 항공권 특가를 불러와요', en:'📶 Connect to the internet to load flight price drops', ja:'📶 インターネットに接続すると航空券の特価を読み込みます', zh:'📶 连接网络后即可加载机票特价', th:'📶 เชื่อมต่ออินเทอร์เน็ตเพื่อโหลดตั๋วราคาพิเศษ', vi:'📶 Kết nối mạng để tải vé giảm giá', es:'📶 Conéctate a internet para cargar las bajadas de vuelos'},
     pending:{ko:'🧩 특가 피드를 준비 중이에요 · 서버가 연결되면 평소보다 싸게 떨어진 항공권만 여기에 보여요', en:'🧩 The deals feed is being prepared · once the server is live, only big flight drops will appear here', ja:'🧩 特価フィードを準備中です · サーバーがつながると普段より大きく下がった航空券だけがここに表示されます', zh:'🧩 特价推送正在准备中 · 服务器连接后将只显示大幅降价的机票', th:'🧩 กำลังเตรียมฟีดดีลพิเศษ · เมื่อเซิร์ฟเวอร์พร้อมจะแสดงเฉพาะตั๋วที่ลดมากกว่าปกติ', vi:'🧩 Đang chuẩn bị bảng vé giảm giá · khi máy chủ sẵn sàng sẽ hiển thị vé giảm sâu', es:'🧩 Preparando el tablón de ofertas · cuando el servidor esté listo verás aquí solo bajadas reales'},
     unavailable:{ko:'⏳ 지금은 항공권 정보를 불러올 수 없어요 · 잠시 후 다시 시도해 주세요', en:'⏳ Could not load flight information now · please try again shortly', ja:'⏳ 今は航空券情報を読み込めません · しばらくしてから再試行してください', zh:'⏳ 暂时无法加载机票信息 · 请稍后重试', th:'⏳ ตอนนี้โหลดข้อมูลตั๋วไม่ได้ · โปรดลองใหม่ภายหลัง', vi:'⏳ Hiện chưa tải được thông tin vé · hãy thử lại sau', es:'⏳ No se pudo cargar la información de vuelos · inténtalo en un momento'},
-    empty:{ko:'지금은 뚝 떨어진 특가가 없어요 · 하루 2~3번 새로 찾아봐요', en:'No big drops right now · we check 2–3 times a day', ja:'今は大きく下がった特価がありません · 1日2〜3回チェックします', zh:'目前没有大幅降价的机票 · 每天会查看2~3次', th:'ตอนนี้ยังไม่มีดีลลดแรง · ตรวจสอบวันละ 2–3 ครั้ง', vi:'Hiện chưa có vé giảm sâu · chúng tôi kiểm tra 2–3 lần/ngày', es:'Ahora no hay grandes bajadas · revisamos 2–3 veces al día'},
+    empty:{ko:'지금은 뚝 떨어진 특가가 없어요', en:'No big flight drops right now', ja:'今は大きく下がった特価がありません', zh:'目前没有大降价的机票', th:'ตอนนี้ยังไม่มีดีลลดแรง', vi:'Hiện chưa có vé giảm sâu', es:'Ahora no hay grandes bajadas'},
     lowest:{ko:'최저가', en:'Lowest', ja:'最安', zh:'最低价', th:'ราคาต่ำสุด', vi:'Rẻ nhất', es:'Mínimo'},
     drop:{ko:'-{p}%', en:'-{p}%', ja:'-{p}%', zh:'-{p}%', th:'-{p}%', vi:'-{p}%', es:'-{p}%'},
     direct:{ko:'직항', en:'Direct', ja:'直行', zh:'直飞', th:'ตรง', vi:'Bay thẳng', es:'Directo'},
     stops:{ko:'경유 {n}회', en:'{n} stop(s)', ja:'乗り継ぎ{n}回', zh:'经停{n}次', th:'ต่อเครื่อง {n} ครั้ง', vi:'Quá cảnh {n}', es:'{n} escala(s)'},
     book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →'},
-    notes:{ko:'※ 항공권 가격은 수시로 변해요 · 수하물·환불 조건을 꼭 확인하세요', en:'※ Fares change often · check baggage and refund rules', ja:'※ 航空券の価格は頻繁に変わります · 荷物・払い戻し条件を確認してください', zh:'※ 机票价格经常变动 · 请务必确认行李和退改条件', th:'※ ราคาตั๋วเปลี่ยนบ่อย · โปรดตรวจสอบเงื่อนไขสัมภาระและการคืนเงิน', vi:'※ Giá vé thay đổi thường xuyên · hãy kiểm tra hành lý và điều kiện hoàn', es:'※ Los Precios cambian a menudo · revisa equipaje y condiciones de reembolso'},
-    updated:{ko:'업데이트 {t}', en:'Updated {t}', ja:'更新 {t}', zh:'更新 {t}', th:'อัปเดต {t}', vi:'Cập nhật {t}', es:'Actualizado {t}'},
+    notice:{ko:'이 화면의 항공권 정보는 여러 예약처의 가격을 모아 비교해 보여 드리는 안내예요. 예약·결제·변경·환불은 각 항공사·예약처에서 진행해요. 가격은 수시로 변할 수 있어요.',
+      en:'Flight information here compares prices gathered from multiple booking sites. Booking, payment, changes and refunds are handled by each airline or booking site. Prices can change at any time.',
+      ja:'この画面の航空券情報は、複数の予約サイトの価格を集めて比較して表示しています。予約・決済・変更・払い戻しは各航空会社・予約サイトで行われます。価格は随時変わることがあります。',
+      zh:'本页面的机票信息汇总比较了多个预订网站的价格。预订、支付、改签和退款由各航空公司或预订网站办理。价格可能会随时变动。',
+      th:'ข้อมูลตั๋วเครื่องบินในหน้านี้รวบรวมและเปรียบเทียบราคาจากหลายเว็บไซต์จอง การจอง ชำระเงิน เปลี่ยนแปลง หรือคืนเงิน ดำเนินการโดยสายการบินหรือเว็บไซต์จองแต่ละแห่ง ราคาอาจเปลี่ยนแปลงได้ตลอดเวลา',
+      vi:'Thông tin vé máy bay trên màn hình này tổng hợp và so sánh giá từ nhiều trang đặt vé. Việc đặt, thanh toán, thay đổi và hoàn vé do từng hãng bay hoặc trang đặt vé thực hiện. Giá có thể thay đổi bất cứ lúc nào.',
+      es:'La información de vuelos de esta pantalla reúne y compara precios de varias webs de reserva. La reserva, el pago, los cambios y los reembolsos los gestiona cada aerolínea o web de reserva. Los precios pueden cambiar en cualquier momento.'},
+    updatedFull:{ko:'최근 업데이트: {m}월 {d}일 {h}시 {mi}분', en:'Last updated: {mon} {d}, {h}:{mi}', ja:'最終更新: {m}月{d}日 {h}時{mi}分', zh:'最近更新: {m}月{d}日 {h}时{mi}分', th:'อัปเดตล่าสุด: {d}/{m} {h}:{mi}', vi:'Cập nhật lúc: {h}:{mi} {d}/{m}', es:'Actualizado: {d}/{m} {h}:{mi}'},
+    sortDrop:{ko:'↑↓ 할인율순', en:'↑↓ Best discount', ja:'↑↓ 割引率順', zh:'↑↓ 折扣率', th:'↑↓ ตามส่วนลด', vi:'↑↓ Theo giảm giá', es:'↑↓ Descuento'},
+    sortPrice:{ko:'가격순', en:'Price', ja:'価格順', zh:'价格', th:'ตามราคา', vi:'Theo giá', es:'Precio'},
+    roundTrip:{ko:'왕복', en:'Round trip', ja:'往復', zh:'往返', th:'ไป-กลับ', vi:'Khứ hồi', es:'Ida y vuelta'},
+    oneWay:{ko:'편도', en:'One way', ja:'片道', zh:'单程', th:'เที่ยวเดียว', vi:'Một chiều', es:'Solo ida'},
+    days:{ko:'{n}일', en:'{n} days', ja:'{n}日', zh:'{n}天', th:'{n} วัน', vi:'{n} ngày', es:'{n} días'},
     via:{ko:'출발', en:'From', ja:'出発', zh:'出发', th:'ออกจาก', vi:'Từ', es:'Desde'}
   };
   function t(k, vars){
@@ -41,12 +56,26 @@
   }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   var ORIGINS = [
-    { code:'PUS', flag:'🇰🇷', ko:'부산·김해' },
-    { code:'ICN', flag:'🇰🇷', ko:'인천' },
-    { code:'TAE', flag:'🇰🇷', ko:'대구' }
+    { code:'PUS', flag:'🇰🇷', ko:'부산·김해', name:{ko:'김해', en:'Gimhae', ja:'金海', zh:'金海', th:'กิมแฮ', vi:'Gimhae', es:'Gimhae'} },
+    { code:'ICN', flag:'🇰🇷', ko:'인천', name:{ko:'인천', en:'Incheon', ja:'仁川', zh:'仁川', th:'อินชอน', vi:'Incheon', es:'Incheon'} },
+    { code:'TAE', flag:'🇰🇷', ko:'대구', name:{ko:'대구', en:'Daegu', ja:'大邱', zh:'大邱', th:'แทกู', vi:'Daegu', es:'Daegu'} }
   ];
   var IATA = { BKK:'방콕', HKT:'푸켓', CNX:'치앙마이', NRT:'도쿄 나리타', HND:'도쿄 하네다', KIX:'오사카', FUK:'후쿠오카', CTS:'삿포로', OKA:'오키나와', TPE:'타이베이', HKG:'홍콩', SIN:'싱가포르', SGN:'호치민', DAD:'다낭', HAN:'하노이', KUL:'쿠알라룸푸르', MNL:'마닐라', CEB:'세부', DPS:'발리', DEL:'델리', SYD:'시드니', GUM:'괌', SAW:'이스탄불', CDG:'파리', FRA:'프랑크푸르트', LAX:'로스앤젤레스', JFK:'뉴욕', KMG:'쿤밍', PEK:'베이징', PVG:'상하이', UBN:'울란바토르', VVO:'블라디보스토크', TAK:'다카마쓰' };
-  var STATE = { origin: 'PUS', loading: false, err: '', deals: [], cachedAt: 0, notice: '', seq: 0, drops: {} };
+  var EN_CITY = { BKK:'Bangkok', HKT:'Phuket', CNX:'Chiang Mai', NRT:'Tokyo Narita', HND:'Tokyo Haneda', KIX:'Osaka', FUK:'Fukuoka', CTS:'Sapporo', OKA:'Okinawa', TPE:'Taipei', HKG:'Hong Kong', SIN:'Singapore', SGN:'Ho Chi Minh', DAD:'Da Nang', HAN:'Hanoi', KUL:'Kuala Lumpur', MNL:'Manila', CEB:'Cebu', DPS:'Bali', DEL:'Delhi', SYD:'Sydney', GUM:'Guam', SAW:'Istanbul', CDG:'Paris', FRA:'Frankfurt', LAX:'Los Angeles', JFK:'New York', KMG:'Kunming', PEK:'Beijing', PVG:'Shanghai', UBN:'Ulaanbaatar', VVO:'Vladivostok', TAK:'Takamatsu' };
+  var DEST_CC = { BKK:'TH', HKT:'TH', CNX:'TH', NRT:'JP', HND:'JP', KIX:'JP', FUK:'JP', CTS:'JP', OKA:'JP', TAK:'JP', TPE:'TW', HKG:'HK', SIN:'SG', SGN:'VN', DAD:'VN', HAN:'VN', KUL:'MY', MNL:'PH', CEB:'PH', DPS:'ID', DEL:'IN', SYD:'AU', GUM:'GU', SAW:'TR', CDG:'FR', FRA:'DE', LAX:'US', JFK:'US', KMG:'CN', PEK:'CN', PVG:'CN', UBN:'MN', VVO:'RU' };
+  var WEEK = {
+    ko:['일','월','화','수','목','금','토'],
+    en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    ja:['日','月','火','水','木','金','土'],
+    zh:['周日','周一','周二','周三','周四','周五','周六'],
+    th:['อา','จ','อ','พ','พฤ','ศ','ส'],
+    vi:['CN','T2','T3','T4','T5','T6','T7'],
+    es:['dom','lun','mar','mié','jue','vie','sáb']
+  };
+  var MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MIN_DROP = 20;   /* v358: 평균 대비 20% 이상 저렴한 카드만 (확정 2026-12-25 19:24) */
+  var LS_SORT = 'jb358_flight_sort_v1';
+  var STATE = { origin: 'PUS', loading: false, err: '', deals: [], cachedAt: 0, notice: '', seq: 0, drops: {}, sort: 'drop', fieldMode: false };
   var modal = null, inited = false;
 
   function workerBase(){
@@ -65,39 +94,105 @@
       '#v347DealsHead h3{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:900;line-height:1.25}' +
       '#v347DealsX{flex:0 0 auto;width:32px;height:32px;border-radius:999px;border:1px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}' +
       '#v347DealsLead{margin:0;padding:0 14px 8px;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--sub,#64748b);word-break:keep-all}' +
-      '#v347DealsChips{display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap}' +
+      '#v347DealsChips{display:flex;gap:6px;padding:0 14px 6px;flex-wrap:wrap;align-items:center}' +
       '.v347dchip{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}' +
       '.v347dchip.on{background:var(--accent,#f59e0b);border-color:var(--accent,#f59e0b);color:#111827}' +
+      '#v347DealsSort{display:flex;gap:6px;padding:0 14px 8px}' +
+      '.v347dsort{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:5px 8px;border-radius:10px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--sub,#64748b);font-family:inherit;font-size:11.5px;font-weight:900;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.v347dsort.on{background:var(--soft,#fffbeb);border-color:var(--accent,#f59e0b);color:var(--accent-ink,#b45309)}' +
       '#v347DealsBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px 10px}' +
       '.v347dnote{margin:8px 0;padding:14px 12px;border-radius:14px;border:1.5px dashed var(--line,#cbd5e1);background:var(--soft,#f8fafc);font-size:12.5px;font-weight:800;line-height:1.5;text-align:center;color:var(--ink,#0f172a);word-break:keep-all}' +
       '.v347ddeal{display:flex;flex-direction:column;gap:5px;width:100%;box-sizing:border-box;text-align:left;margin:0 0 8px;padding:11px 12px;border-radius:15px;border:1px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;cursor:pointer}' +
-      '.v347dtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
-      '.v347ddrop{padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11.5px;font-weight:900}' +
+      '.v347dtop{display:flex;align-items:center;gap:6px;min-width:0}' +
+      '.v347dflag{flex:0 0 auto;font-size:16px;line-height:1}' +
+      '.v347droute{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.v347droute small{font-size:11.5px;font-weight:900;color:var(--accent-ink,#b45309)}' +
+      '.v347ddrop{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:13px;font-weight:900;line-height:1.25;white-space:nowrap}' +
       'html[data-theme="dark"] .v347ddrop{background:#4c1d1d;color:#fecaca}' +
-      '.v347dlow{padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11.5px;font-weight:900}' +
+      '.v347dlow{flex:0 0 auto;padding:2px 7px;border-radius:999px;background:#dcfce7;color:#166534;font-size:10.5px;font-weight:900;white-space:nowrap}' +
       'html[data-theme="dark"] .v347dlow{background:#14351f;color:#86efac}' +
-      '.v347droute{font-size:14.5px;font-weight:900;line-height:1.25}' +
-      '.v347droute small{font-size:11px;font-weight:800;color:var(--sub,#64748b)}' +
-      '.v347dprice{font-size:19px;font-weight:900;letter-spacing:-.3px;margin-left:auto;white-space:nowrap}' +
+      '.v347dprice{flex:0 0 auto;font-size:18px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;margin-left:auto}' +
       '.v347dmeta{font-size:11.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.4}' +
-      '.v347dbook{align-self:flex-end;font-size:11.5px;font-weight:900;color:var(--accent-ink,#b45309)}' +
-      '#v347DealsFoot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#e2e8f0)}' +
-      '#v347DealsFoot small{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.35}' +
-      '#v347DealsRefresh{flex:0 0 auto;padding:8px 11px;border-radius:11px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}';
+      '.v347dbottom{display:flex;align-items:center;gap:6px;min-width:0}' +
+      '.v347dbook{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--accent-ink,#b45309);white-space:nowrap}' +
+      '#v347DealsFoot{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#e2e8f0)}' +
+      '#v347DealsNote{margin:0;font-size:10.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.4;word-break:keep-all}' +
+      '#v347DealsUpd{margin:0;font-size:10.5px;font-weight:800;color:var(--sub,#64748b);line-height:1.35}' +
+      '#v347DealsRefresh{flex:0 0 auto;align-self:flex-end;margin-top:4px;padding:8px 11px;border-radius:11px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}';
     (document.head || document.documentElement).appendChild(st);
   }
   function fmtWon(n){
     var v = Math.round(Number(n) || 0);
+    if(lang() !== 'ko'){
+      try{ return '₩' + v.toLocaleString('en-US'); }catch(e0){ return '₩' + v; }
+    }
     try{ return v.toLocaleString('ko-KR') + '원'; }catch(e){ return String(v) + '원'; }
   }
-  function fmtDate(s){
-    var x = String(s || '');
-    if(/^\d{4}-\d{2}-\d{2}/.test(x)) return x.slice(2, 10).replace(/-/g, '.');
-    return x;
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function parseYmd(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    if(!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(y, mo - 1, d);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return { y:y, m:mo, d:d, wd:dt.getDay(), t:dt.getTime() };
+  }
+  function fmtDay(s){
+    var p = parseYmd(s); if(!p) return String(s || '');
+    var lg = lang(); var w = (WEEK[lg] || WEEK.en)[p.wd];
+    if(lg === 'ko') return p.m + '.' + p.d + '(' + w + ')';
+    return p.m + '/' + p.d + ' (' + w + ')';
+  }
+  function daysOf(d){
+    var a = parseYmd(d && d.departDate), b = parseYmd(d && d.returnDate);
+    if(!a || !b) return 0;
+    var n = Math.round((b.t - a.t) / 86400000) + 1;
+    return n > 0 ? n : 0;
+  }
+  function daysText(n){
+    n = Number(n) || 0; if(n <= 0) return '';
+    if(lang() === 'en' && n === 1) return '1 day';
+    return t('days', { n:n });
+  }
+  function tripLabel(d){ return parseYmd(d && d.returnDate) ? t('roundTrip') : t('oneWay'); }
+  function periodText(d){
+    var a = parseYmd(d && d.departDate), b = parseYmd(d && d.returnDate);
+    if(!a) return '';
+    if(b) return fmtDay(d.departDate) + ' - ' + fmtDay(d.returnDate);
+    return fmtDay(d.departDate);
+  }
+  function updatedFull(ms){
+    var n = Number(ms) || 0; if(!n) return '';
+    var d; try{ d = new Date(n); }catch(e0){ return ''; }
+    if(isNaN(d.getTime())) return '';
+    var m = d.getMonth() + 1, day = d.getDate(), h = d.getHours(), mi = pad2(d.getMinutes());
+    var s = L(T.updatedFull);
+    var vars = { m:m, d:day, h:h, mi:mi, mon:MON_EN[d.getMonth()] };
+    for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); }
+    return s;
+  }
+  function originName(code){
+    var c = String(code || STATE.origin || '').toUpperCase();
+    for(var i = 0; i < ORIGINS.length; i++){ if(ORIGINS[i].code === c) return L(ORIGINS[i].name) || ORIGINS[i].ko; }
+    return c;
+  }
+  function cityName(code){
+    var c = String(code || '').toUpperCase();
+    if(lang() === 'ko') return IATA[c] || c;
+    return EN_CITY[c] || IATA[c] || c;
+  }
+  function flagOf(code){
+    var cc = DEST_CC[String(code || '').toUpperCase()];
+    if(!cc) return '🌏';
+    try{
+      var out = '';
+      for(var i = 0; i < cc.length; i++) out += String.fromCodePoint(0x1F1E6 + cc.charCodeAt(i) - 65);
+      return out;
+    }catch(e){ return '🌏'; }
   }
   function fmtTime(ms){
     var n = Number(ms) || 0; if(!n) return '';
-    try{ var d = new Date(n); var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2); return hh + ':' + mm; }catch(e){ return ''; }
+    try{ var d = new Date(n); var hh = pad2(d.getHours()), mm = pad2(d.getMinutes()); return hh + ':' + mm; }catch(e){ return ''; }
   }
   function histGet(){ try{ return JSON.parse(localStorage.getItem('jb347_flight_hist_v1') || '{}') || {}; }catch(e){ return {}; } }
   function histSet(o){ try{ localStorage.setItem('jb347_flight_hist_v1', JSON.stringify(o)); }catch(e){} }
@@ -115,6 +210,71 @@
     if(STATE.drops && STATE.drops[dest] != null) return Number(STATE.drops[dest]) || 0;
     return dropPctOf(d, hist);
   }
+  /* ---- v358: dropPct/avgPrice 필드 처리 ---- */
+  function hasOwn(o, k){ try{ return Object.prototype.hasOwnProperty.call(o, k); }catch(e){ return false; } }
+  function dropOf(d){
+    if(!d) return null;
+    if(hasOwn(d, 'dropPct')){
+      var v = d.dropPct;
+      if(v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+    return null;
+  }
+  function fieldModeOf(list){
+    for(var i = 0; i < list.length; i++){
+      var d = list[i];
+      if(d && (hasOwn(d, 'dropPct') || hasOwn(d, 'avgPrice'))) return true;
+    }
+    return false;
+  }
+  function filterDeals(list){
+    var arr = list || [];
+    var fm = fieldModeOf(arr);
+    STATE.fieldMode = fm;
+    if(!fm) return arr.slice(0);          /* 워커 v359 이전: 기존처럼 전부 표시 */
+    var out = [];
+    for(var i = 0; i < arr.length; i++){
+      var p = dropOf(arr[i]);
+      if(p !== null && p >= MIN_DROP) out.push(arr[i]);
+    }
+    return out;
+  }
+  function sortDeals(list){
+    var a = (list || []).slice(0);
+    var fm = STATE.fieldMode;
+    if(STATE.sort === 'price' || !fm){
+      a.sort(function(x, y){ return (Number(x.price) || 0) - (Number(y.price) || 0); });
+    } else {
+      a.sort(function(x, y){
+        var dx = dropOf(x), dy = dropOf(y);
+        dx = (dx === null) ? -1 : dx; dy = (dy === null) ? -1 : dy;
+        if(dy !== dx) return dy - dx;
+        return (Number(x.price) || 0) - (Number(y.price) || 0);
+      });
+    }
+    return a;
+  }
+  function visibleDeals(){
+    var out = filterDeals(STATE.deals);
+    return sortDeals(out);
+  }
+  function pctText(p){
+    var n = Number(p) || 0;
+    var r = (Math.abs(n) >= 100) ? Math.round(n) : Math.round(n * 10) / 10;
+    return String(r);
+  }
+  function setSort(s){
+    STATE.sort = (s === 'price') ? 'price' : 'drop';
+    try{ localStorage.setItem(LS_SORT, STATE.sort); }catch(e){}
+    paint();
+    return STATE.sort;
+  }
+  function sortTravel(){
+    try{ var v = localStorage.getItem(LS_SORT); if(v === 'price' || v === 'drop') STATE.sort = v; }catch(e){}
+  }
+  sortTravel();
 
   function ensureDom(){
     if(modal && modal.parentNode) return modal;
@@ -126,8 +286,9 @@
         '<div id="v347DealsHead"><h3 id="v347DealsTtl"></h3><button type="button" id="v347DealsX" aria-label="' + esc(t('close')) + '">✕</button></div>' +
         '<p id="v347DealsLead"></p>' +
         '<div id="v347DealsChips"></div>' +
+        '<div id="v347DealsSort" role="group"></div>' +
         '<div id="v347DealsBody"></div>' +
-        '<div id="v347DealsFoot"><small id="v347DealsNote"></small><button type="button" id="v347DealsRefresh"></button></div>' +
+        '<div id="v347DealsFoot"><p id="v347DealsNote"></p><p id="v347DealsUpd"></p><button type="button" id="v347DealsRefresh"></button></div>' +
       '</div>';
     document.body.appendChild(modal);
     document.getElementById('v347DealsX').addEventListener('click', function(){ close(); });
@@ -137,6 +298,11 @@
     chips.addEventListener('click', function(ev){
       var n = ev && ev.target, d = 0;
       while(n && d < 5){ try{ if(n.getAttribute){ var c = n.getAttribute('data-v347-origin'); if(c){ load(c, false); return; } } }catch(e0){} n = n.parentNode; d++; }
+    });
+    var sortBox = document.getElementById('v347DealsSort');
+    sortBox.addEventListener('click', function(ev){
+      var n = ev && ev.target, d = 0;
+      while(n && d < 5){ try{ if(n.getAttribute){ var s = n.getAttribute('data-v347-sort'); if(s){ setSort(s); return; } } }catch(e0){} n = n.parentNode; d++; }
     });
     var body = document.getElementById('v347DealsBody');
     body.addEventListener('click', function(ev){
@@ -157,34 +323,48 @@
       chips += '<button type="button" class="v347dchip' + (o.code === STATE.origin ? ' on' : '') + '" data-v347-origin="' + o.code + '">' + o.flag + ' ' + esc(o.ko) + ' <small>' + o.code + '</small></button>';
     }
     q('v347DealsChips').innerHTML = chips;
+    var sortHtml = '<button type="button" class="v347dsort' + (STATE.sort === 'drop' ? ' on' : '') + '" data-v347-sort="drop" aria-pressed="' + (STATE.sort === 'drop') + '">' + esc(t('sortDrop')) + '</button>' +
+      '<button type="button" class="v347dsort' + (STATE.sort === 'price' ? ' on' : '') + '" data-v347-sort="price" aria-pressed="' + (STATE.sort === 'price') + '">' + esc(t('sortPrice')) + '</button>';
+    q('v347DealsSort').innerHTML = sortHtml;
     var body = q('v347DealsBody');
+    var vis = visibleDeals();
+    STATE.fieldMode = fieldModeOf(STATE.deals);
     if(STATE.loading){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus">' + esc(t('loading')) + '</div>'; }
     else if(STATE.err){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="' + esc(STATE.err) + '">' + esc(STATE.err) + '</div>'; }
-    else if(!STATE.deals.length){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="empty">' + esc(t('empty')) + '</div>'; }
+    else if(!vis.length){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="empty">' + esc(t('empty')) + '</div>'; }
     else {
       var hist = histGet();
+      var cheapest = null, cheapestPrice = Infinity;
+      for(var c0 = 0; c0 < vis.length; c0++){ var pr = Number(vis[c0].price) || 0; if(pr > 0 && pr < cheapestPrice){ cheapestPrice = pr; cheapest = vis[c0]; } }
       var h = '';
-      for(var j = 0; j < STATE.deals.length; j++){
-        var d = STATE.deals[j] || {};
+      for(var j = 0; j < vis.length; j++){
+        var d = vis[j] || {};
         var dest = String(d.destination || '').toUpperCase();
-        var pct = dropPct(d, hist);
-        var nm = IATA[dest] || dest;
+        var pct = (STATE.fieldMode && dropOf(d) !== null) ? dropOf(d) : dropPct(d, hist);
+        var nm = cityName(dest);
         var stops = Number(d.changes) || 0;
-        var meta = fmtDate(d.departDate) + (d.returnDate ? ' ~ ' + fmtDate(d.returnDate) : '') + ' · ' + t('via') + ' ' + esc(d.origin || STATE.origin);
-        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-link="' + esc(d.link || '') + '">' +
+        var days = daysOf(d);
+        var meta = periodText(d) + (periodText(d) ? ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n: stops }) : t('direct'));
+        var isLow = (cheapest && d === cheapest && Number(d.price) > 0);
+        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-link="' + esc(d.link || '') + '" data-v347-drop="' + (pct != null && pct > 0 ? esc(pctText(pct)) : '') + '">' +
           '<div class="v347dtop">' +
-            (pct > 0 ? '<span class="v347ddrop">' + esc(t('drop', { p: pct })) + '</span>' : '<span class="v347dlow">' + esc(t('lowest')) + '</span>') +
-            '<span class="v347droute">' + esc(nm) + ' <small>' + esc(dest) + '</small></span>' +
-            '<span class="v347dprice">' + esc(fmtWon(d.price)) + '</span>' +
+            '<span class="v347dflag" aria-hidden="true">' + flagOf(dest) + '</span>' +
+            '<span class="v347droute">' + esc(originName(d.origin || STATE.origin)) + ' ↔ ' + esc(nm) + (days ? ' <small class="v347ddays">' + esc(daysText(days)) + '</small>' : '') + '</span>' +
+            (pct != null && pct > 0 ? '<span class="v347ddrop">' + esc(t('drop', { p: pctText(pct) })) + '</span>' : '') +
           '</div>' +
-          '<div class="v347dmeta">' + esc(meta) + ' · ' + esc(stops ? t('stops', { n: stops }) : t('direct')) + '</div>' +
-          '<span class="v347dbook">' + esc(t('book')) + '</span>' +
+          '<div class="v347dmeta">' + esc(meta) + '</div>' +
+          '<div class="v347dbottom">' +
+            (isLow ? '<span class="v347dlow">' + esc(t('lowest')) + '</span>' : '') +
+            '<span class="v347dprice">' + esc(fmtWon(d.price)) + '</span>' +
+            '<span class="v347dbook">' + esc(t('book')) + '</span>' +
+          '</div>' +
         '</button>';
       }
       body.innerHTML = h;
     }
-    var upd = fmtTime(STATE.cachedAt);
-    q('v347DealsNote').textContent = t('notes') + (upd ? ' · ' + t('updated', { t: upd }) : '');
+    q('v347DealsNote').textContent = t('notice');
+    var upd = updatedFull(STATE.cachedAt);
+    q('v347DealsUpd').textContent = upd;
     q('v347DealsRefresh').textContent = t('refresh');
   }
   function load(origin, force){
@@ -250,7 +430,12 @@
   }
   try{
     if(typeof window !== 'undefined'){
-      window.jb347Flights = { version: 347, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase };
+      window.jb347Flights = {
+        version: 358, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        fmtDay: fmtDay, daysOf: daysOf, daysText: daysText, tripLabel: tripLabel, periodText: periodText, updatedFull: updatedFull,
+        originName: originName, cityName: cityName, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,
+        sortDeals: sortDeals, visibleDeals: visibleDeals, pctText: pctText, setSort: setSort, MIN_DROP: MIN_DROP, LS_SORT: LS_SORT
+      };
     }
   }catch(eW){}
   try{

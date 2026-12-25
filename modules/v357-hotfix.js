@@ -1,5 +1,5 @@
 /* =====================================================================
-   v357 🩹 핫픽스 (modules/v357-hotfix.js) — June bee 1.0.157 / 357
+   v357 🩹 핫픽스 (modules/v357-hotfix.js) — June bee 1.0.158 / 358
      ② 비서 홈 기본 9개 3×3 복귀 — 🌤️ 날씨를 홈에서 빼고 여행 비서 헤더
         (💎 Pro · ⚙️ 설정 오른쪽 편)의 작은 🌤️ 아이콘 버튼(#v357WxBtn)으로 이동.
         탭하면 기존과 같이 오늘 날씨 모달(#weatherModal)을 연다.
@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 357;
+  var VERSION = 358;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
 

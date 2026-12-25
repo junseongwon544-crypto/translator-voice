@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 357;
+  var VERSION = 358;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
@@ -123,15 +123,51 @@
     }
     try{ return '₩' + v.toLocaleString('en-US'); }catch(e1){ return '₩' + v; }
   }
+  /* ---------- v358: v347-flights 공통 표기 도우미 (없으면 로컬 폴백) ---------- */
+  function fl(){ try{ return window.jb347Flights || null; }catch(e){ return null; } }
+  function dropOf(d){
+    var f = fl(); if(f && f.dropOf) return f.dropOf(d);
+    try{ if(d && Object.prototype.hasOwnProperty.call(d, 'dropPct')){ if(d.dropPct == null || d.dropPct === '') return null; var n = Number(d.dropPct); return isFinite(n) ? n : null; } }catch(e){}
+    return null;
+  }
+  function fieldModeOf(list){
+    var f = fl(); if(f && f.fieldModeOf) return f.fieldModeOf(list);
+    for(var i = 0; i < (list || []).length; i++){ var d = list[i]; if(d && (Object.prototype.hasOwnProperty.call(d, 'dropPct') || Object.prototype.hasOwnProperty.call(d, 'avgPrice'))) return true; }
+    return false;
+  }
+  function periodText(d){ var f = fl(); return (f && f.periodText) ? f.periodText(d) : ''; }
+  function daysOf(d){ var f = fl(); return (f && f.daysOf) ? f.daysOf(d) : 0; }
+  function daysText(n){ var f = fl(); return (f && f.daysText) ? f.daysText(n) : (n ? n + '일' : ''); }
+  function tripLabel(d){ var f = fl(); return (f && f.tripLabel) ? f.tripLabel(d) : (d && d.returnDate ? '왕복' : '편도'); }
+  function flagOf(code){ var f = fl(); return (f && f.flagOf) ? f.flagOf(code) : '🌏'; }
+  function pctText(p){ var f = fl(); return (f && f.pctText) ? f.pctText(p) : String(Math.round(Number(p) || 0)); }
+  function updatedFull(ms){
+    var f = fl(); if(f && f.updatedFull) return f.updatedFull(ms);
+    return '';
+  }
+  function dropPctTxt(p){ return '-{p}%'.split('{p}').join(pctText(p)); }
   function sortedDeals(){
     var a = STATE.deals.slice(0);
-    a.sort(function(x, y){ return (Number(x.price) || 0) - (Number(y.price) || 0); });
+    var fm = fieldModeOf(a);
+    if(fm){
+      a.sort(function(x, y){
+        var dx = dropOf(x), dy = dropOf(y);
+        dx = (dx === null) ? -1 : dx; dy = (dy === null) ? -1 : dy;
+        if(dy !== dx) return dy - dx;
+        return (Number(x.price) || 0) - (Number(y.price) || 0);
+      });
+    } else {
+      a.sort(function(x, y){ return (Number(x.price) || 0) - (Number(y.price) || 0); });
+    }
     return a;
   }
   function topDeal(){ var a = sortedDeals(); return a.length ? a[0] : null; }
   function barText(){
     var d = topDeal(); if(!d) return '';
-    return '🔥 ' + t('barFmt', { city:cityName(d.destination), price:fmtPrice(d.price) }) + ' ›';
+    var per = periodText(d);
+    if(!per) return '🔥 ' + t('barFmt', { city:cityName(d.destination), price:fmtPrice(d.price) }) + ' ›';
+    var dy = daysText(daysOf(d));
+    return '🔥 ' + cityName(d.destination) + ' ' + tripLabel(d) + ' ' + fmtPrice(d.price) + ' · ' + per + (dy ? ' ' + dy : '') + ' ›';
   }
 
   /* ---------- 데이터 ---------- */
@@ -168,8 +204,10 @@
           if(!d.destination || !(Number(d.price) > 0)) continue;
           arr.push(d);
         }
+        /* v358: dropPct/avgPrice 가 오면 20% 이상만 (워커 v359 이전: 필드 없음 → 기존처럼 전부) */
+        try{ var f3 = fl(); if(f3 && f3.filterDeals) arr = f3.filterDeals(arr); }catch(eF0){}
         STATE.deals = arr.slice(0, 12);
-        STATE.fetchedAt = Date.now();
+        STATE.fetchedAt = Number(res.json.cachedAt) || Date.now();
         STATE.err = STATE.deals.length ? '' : 'empty';
       } else {
         STATE.deals = []; STATE.err = 'empty';
@@ -232,6 +270,10 @@
         '#v355DealsPop .v355dpCity{grid-area:city;font-size:14px;font-weight:900;line-height:1.25}' +
         '#v355DealsPop .v355dpPrice{grid-area:price;font-size:16px;font-weight:900;white-space:nowrap;color:#b91c1c}' +
         'html[data-theme="dark"] #v355DealsPop .v355dpPrice{color:#fca5a5}' +
+        '#v355DealsPop .v355dpDrop{display:inline-block;margin-right:4px;padding:1px 6px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:900;vertical-align:middle}' +
+        'html[data-theme="dark"] #v355DealsPop .v355dpDrop{background:#4c1d1d;color:#fecaca}' +
+        '#v355DealsPop .v355dpUpd{margin:7px 2px 0;font-size:10.5px;font-weight:800;color:var(--sub,#64748b);line-height:1.35}' +
+        '#v355DealsPop .v355dpCity small{font-size:11px;font-weight:900;color:var(--accent-ink,#b45309)}' +
         '#v355DealsPop .v355dpMeta{grid-area:meta;font-size:11px;font-weight:700;color:var(--sub,#64748b);line-height:1.35}' +
         '#v355DealsPop .v355dpBook{grid-area:book;align-self:end;justify-self:end;font-size:11px;font-weight:900;color:var(--accent-ink,#b45309);white-space:nowrap}' +
         '#v355DealsPop .v355dpMore{width:100%;margin:10px 0 0;min-height:40px;border-radius:12px;border:1.5px dashed var(--line,#cbd5e1);background:transparent;color:var(--sub,#64748b);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}' +
@@ -264,6 +306,7 @@
         pop.innerHTML = '<div class="v355dpCard" id="v355DealsCard">' +
             '<div class="v355dpHead"><span class="v355dpIco" aria-hidden="true">🔥</span><h3 id="v355DealsTitle"></h3><span class="v355dpOnly" id="v355DealsOnly"></span></div>' +
             '<p class="v355dpLead" id="v355DealsLead"></p>' +
+            '<p class="v355dpUpd" id="v355DealsUpd"></p>' +
             '<div class="v355dpList" id="v355DealsList"></div>' +
             '<button type="button" class="v355dpMore" id="v355DealsMore"></button>' +
             '<div class="v355dpBtns">' +
@@ -309,10 +352,14 @@
   function dealHtml(d){
     var dest = String(d.destination || '').toUpperCase();
     var stops = Number(d.changes) || 0;
-    var meta = (d.departDate ? fmtDate(d.departDate) : '') + (d.returnDate ? ' ~ ' + fmtDate(d.returnDate) : '') + ' · ' + (stops ? t('stops', { n:stops }) : t('direct'));
+    var days = daysOf(d);
+    var per = periodText(d);
+    var meta = (per ? per + ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n:stops }) : t('direct'));
+    var pct = dropOf(d);
+    var badge = (pct !== null && pct >= 20) ? '<i class="v355dpDrop">' + esc(dropPctTxt(pct)) + '</i>' : '';
     return '<button type="button" class="v355dpDeal" data-v355-link="' + esc(d.link || '') + '">' +
-      '<span class="v355dpCity">' + esc(cityName(dest)) + ' <small>' + esc(dest) + '</small></span>' +
-      '<span class="v355dpPrice">' + esc(fmtPrice(d.price)) + '</span>' +
+      '<span class="v355dpCity">' + flagOf(dest) + ' ' + esc(cityName(dest)) + (days ? ' <small>' + esc(daysText(days)) + '</small>' : '') + '</span>' +
+      '<span class="v355dpPrice">' + badge + esc(fmtPrice(d.price)) + '</span>' +
       '<span class="v355dpMeta">' + esc(meta) + '</span>' +
       '<span class="v355dpBook">' + esc(t('book')) + '</span>' +
     '</button>';
@@ -328,6 +375,7 @@
         for(var i = 0; i < arr.length; i++) h += dealHtml(arr[i]);
         list.innerHTML = h;
       }
+      var updEl = el('v355DealsUpd'); if(updEl){ var ut = updatedFull(STATE.fetchedAt); updEl.textContent = ut; }
       var more = el('v355DealsMore'); if(more) more.textContent = t('more');
       var cl = el('v355DealsClose'); if(cl) cl.textContent = t('closeOnly');
       var mu = el('v355DealsMute'); if(mu) mu.textContent = t('muteToday');
@@ -506,7 +554,7 @@
         barEligible: barEligible, slotTick: slotTick, refresh: loadDeals, render: renderAll,
         barText: barText, fmtPrice: fmtPrice, cityName: cityName, todayStr: todayStr,
         LS: { POP: LS_POP, BAR: LS_BAR, ORIGIN: LS_ORIGIN }, SLOT_MS: SLOT_MS,
-        _setDeals: function(list){ STATE.deals = (list || []).slice(0, 12); STATE.err = STATE.deals.length ? '' : 'empty'; afterDeals(); return STATE.deals.length; }
+        _setDeals: function(list){ var arr = (list || []).slice(0); try{ var f4 = fl(); if(f4 && f4.filterDeals) arr = f4.filterDeals(arr); }catch(eF1){} STATE.deals = arr.slice(0, 12); STATE.fetchedAt = Date.now(); STATE.err = STATE.deals.length ? '' : 'empty'; afterDeals(); return STATE.deals.length; }
       };
     }
   }catch(eW){}
