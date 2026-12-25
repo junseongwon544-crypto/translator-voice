@@ -290,3 +290,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v361-loader — index.html 스크립트 줄을 늘리지 않고 v361 모듈 2개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v361-status-slot.js : ⓪ 🚨 상황 알림 통합 1줄 슬롯 (공항 혼잡 예고 빨강 최우선 · 항공 지연/결항 · 시위/교통 · 날씨 특보 · 행사 · 땡처리 · 3초 순환)
+   · v361-beechat-id.js : 🆔 BeeChat 내 ID(@handle) 발급(프로필 편집 4~12자 영문 소문자·숫자·_) + 🔍 친구 검색(아이디·닉네임 → 친구 신청) */
+(function v361Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v361-status-slot.js', 'v361-beechat-id.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v361-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

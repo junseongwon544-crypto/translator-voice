@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 360;
+  var VERSION = 361;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -203,7 +203,14 @@
     var eb = el('v353EventBar'), db = el('v355DealsBar');
     if(eb && eb.parentNode !== slot) slot.appendChild(eb);
     if(db && db.parentNode !== slot) slot.appendChild(db);
-    var on = !!((eb && !eb.hidden) || (db && !db.hidden));
+    /* v361: 통합 상황 알림 슬롯(#v361StatusSlot)이 있으면 맨 위 1줄 자리는 이 슬롯이 단독으로 쓴다 */
+    var ss = el('v361StatusSlot');
+    if(ss && ss.parentNode !== slot) slot.appendChild(ss);
+    var on;
+    try{
+      if(window.jb361Status && typeof window.jb361Status.enabled === 'function' && window.jb361Status.enabled()) on = !!(ss && !ss.hidden);
+      else on = !!((eb && !eb.hidden) || (db && !db.hidden));
+    }catch(eS361){ on = !!((eb && !eb.hidden) || (db && !db.hidden)); }
     if(on !== slot.classList.contains('on')){ try{ slot.classList.toggle('on', on); }catch(e0){} }
     try{
       var root = document.documentElement;

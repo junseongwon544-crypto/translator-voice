@@ -48,7 +48,7 @@
     proDl:{ko:'📥 오프라인 앱 다운로드 (Android)', en:'📥 Download the offline app (Android)', ja:'📥 オフラインアプリをダウンロード (Android)', zh:'📥 下载离线应用 (Android)', th:'📥 ดาวน์โหลดแอปออฟไลน์ (Android)', vi:'📥 Tải ứng dụng ngoại tuyến (Android)', es:'📥 Descargar la app sin conexión (Android)'},
     proPreview:{ko:'👀 여행 비서 미리보기 (무료 AI 키로 동작)', en:'👀 Preview the travel assistant (works with a free AI key)', ja:'👀 旅行アシスタントをプレビュー（無料AIキーで動作）', zh:'👀 预览旅行助手（使用免费 AI 密钥运行）', th:'👀 ดูตัวอย่างผู้ช่วยท่องเที่ยว (ใช้ได้ด้วยคีย์ AI ฟรี)', vi:'👀 Xem trước trợ lý du lịch (dùng với khóa AI miễn phí)', es:'👀 Vista previa del asistente de viaje (funciona con una clave de IA gratis)'},
     proClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    verFallback:{ko:'June bee Version 1.0.160', en:'June bee Version 1.0.160', ja:'June bee Version 1.0.160', zh:'June bee Version 1.0.160', th:'June bee Version 1.0.160', vi:'June bee Version 1.0.160', es:'June bee Version 1.0.160'}
+    verFallback:{ko:'June bee Version 1.0.161', en:'June bee Version 1.0.161', ja:'June bee Version 1.0.161', zh:'June bee Version 1.0.161', th:'June bee Version 1.0.161', vi:'June bee Version 1.0.161', es:'June bee Version 1.0.161'}
   };
   function t(k){ return L(V349_T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -230,7 +230,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb349 = {
-        version: 360, T: V349_T, t: t,
+        version: 361, T: V349_T, t: t,
         paintPricing: paintPricing, paintVersion: paintVersion,
         syncTier: syncTier, maskKey: maskKey, wirePlanClicks: wirePlanClicks,
         tick: tick, init: init

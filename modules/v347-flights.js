@@ -821,7 +821,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Flights = {
-        version: 360, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        version: 361, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
         fmtMoney: fmtMoney, currencyOf: currencyOf, airlineName: airlineName, airlineText: airlineText, flightTimes: flightTimes, fmtDuration: fmtDuration, histKey: histKey,
         fmtDay: fmtDay, daysOf: daysOf, daysText: daysText, tripLabel: tripLabel, periodText: periodText, updatedFull: updatedFull,
         originName: originName, cityName: cityName, cityMap: CITY_R, linkedUrl: linkedUrl, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,

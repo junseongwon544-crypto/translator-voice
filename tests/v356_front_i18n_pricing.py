@@ -415,14 +415,15 @@ try:
         pg.wait_for_timeout(500)
         pg.evaluate("() => { try{ window.jb355Deals.slotTick(6000); }catch(e){} }")
         pg.wait_for_timeout(500)
-        B = json.loads(pg.evaluate(r"""() => { var slot = document.getElementById('v356TopSlot'); var bar = document.getElementById('v355DealsBar');
+        B = json.loads(pg.evaluate(r"""() => { var slot = document.getElementById('v356TopSlot'); var bar = document.getElementById('v361StatusSlot');
           var wrap = document.querySelector('body > .wrap'); var br = bar ? bar.getBoundingClientRect() : null; var wr = wrap ? wrap.getBoundingClientRect() : null;
+          var dl = (window.jb361Status ? window.jb361Status.alerts() : []).filter(function(a){ return a.type === 'deals'; })[0];
           return JSON.stringify({ slotOn: slot && slot.classList.contains('on'), pos: bar && getComputedStyle(bar).position, parent: bar && bar.parentNode && bar.parentNode.id,
-            t: br && Math.round(br.top), h: br && Math.round(br.height), r: br && Math.round(br.right), wrapT: wr && Math.round(wr.top), topCls: document.documentElement.classList.contains('v356topon') }); }"""))
+            t: br && Math.round(br.top), h: br && Math.round(br.height), r: br && Math.round(br.right), wrapT: wr && Math.round(wr.top), topCls: document.documentElement.classList.contains('v356topon'), deals: !!dl }); }"""))
         pg.screenshot(path=os.path.join(SHOTS, 'v356_390_top_bar_pushdown.png'))
-        check('PW 390 해외: 1줄 바가 #v356TopSlot(flow · position relative) 안 · 높이 32 · top ≤ 8 · .wrap 이 그만큼 아래로 밀림(겹침 0)',
-              B['slotOn'] is True and B['pos'] == 'relative' and B['parent'] == 'v356TopSlot' and 28 <= B['h'] <= 34
-              and B['t'] <= 8 and B['wrapT'] >= B['t'] + B['h'] and B['topCls'] is True, json.dumps(B, ensure_ascii=False)[:200])
+        check('PW 390 해외: 1줄 바(v361 통합 상황 슬롯)가 #v356TopSlot(flow · position relative) 안 · 높이 34 · top ≤ 8 · .wrap 이 그만큼 아래로 밀림(겹침 0)',
+              B['slotOn'] is True and B['pos'] == 'relative' and B['parent'] == 'v356TopSlot' and 28 <= B['h'] <= 40
+              and B['t'] <= 8 and B['wrapT'] >= B['t'] + B['h'] and B['topCls'] is True and B['deals'] is True, json.dumps(B, ensure_ascii=False)[:200])
         check('PW 해외 1줄 바: pageerror 0', len(errs) == 0, str(errs[:2]))
         ctx.close()
 

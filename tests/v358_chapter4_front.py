@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v358 검사 — June bee v358 챕터 4 프론트 (1.0.160 / versionCode 358)
+"""v358 검사 — June bee v358 챕터 4 프론트 (1.0.161 / versionCode 358)
   ① 🔥 뚝 떨어진 항공권 UI 개편 — 기간 `3.2(화) - 3.9(화)` + `8일` · 편도 표기 · `-24%` 배지 ·
      20% 필터/null·미달 제외 · 0건 빈 상태 문구 · 정렬 토글(할인율순/가격순) · 안내문 교체 + 최근 업데이트 시각
   ② 🏞️ GPS 명소·지형 사진 카드 — 여행 비서 홈(3×3 아래 TRAVEL VOICE 위) + 커뮤니티 홈 · Wikipedia GeoSearch +
@@ -10,7 +10,7 @@
   ④ 🪪 BeeChat 디지털 명함 카드 + 자동 제작기 — 친구 탭 내 명함(다크 골드 벌집·금 테두리·벌·QR) · 에디터 ·
      실시간 미리 보기 · 사진으로 저장 · 공유 · airPayload
   ⑤ 📇 밀기·당기기 명함 건네기 카드 기본 접힘 · 펼침 상태 localStorage 기억
-  ⑥ 버전 1.0.160 / 358 · 공지 7개 국어 v358 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ⑥ 버전 1.0.161 / 358 · 공지 7개 국어 v358 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v358_chapter4_front.py
 """
@@ -55,7 +55,7 @@ V160 = mod('v160-i18n.js')
 V349F = mod('v349-fixes.js')
 V342B = mod('v342-beechat-error-report.js')
 V357 = mod('v357-hotfix.js')
-SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v360-shots/reg-v358')
+SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v361-shots/reg-v358')
 os.makedirs(SHOTS, exist_ok=True)
 
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
@@ -124,22 +124,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 358 / 1.0.160 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
+print('\n[① 버전 358 / 1.0.161 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
 # ======================================================================
-check('build.gradle.kts versionCode 358 · versionName "1.0.160"',
-      re.search(r'versionCode\s*=\s*360\b', GRADLE_TXT) is not None and 'versionName = "1.0.160"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.160 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 358 · 1.0.159 잔존 0',
-      html.count('June bee Version 1.0.160') == 2
-      and "var V265_VERSION = '1.0.' + '160', V265_VERSION_CODE = 360;" in html
-      and "ver = '1.0.' + '160'" in html and '1.0.159' not in html)
+check('build.gradle.kts versionCode 358 · versionName "1.0.161"',
+      re.search(r'versionCode\s*=\s*361\b', GRADLE_TXT) is not None and 'versionName = "1.0.161"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.161 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
+      html.count('June bee Version 1.0.161') == 2
+      and "var V265_VERSION = '1.0.' + '161', V265_VERSION_CODE = 361;" in html
+      and "ver = '1.0.' + '161'" in html and '1.0.160' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.160 (7개) · v349 verFallback 1.0.160 · v342 오류보고 1.0.160/358',
-      V160.count('June bee Version 1.0.160') == 7 and '1.0.159' not in V160
-      and 'June bee Version 1.0.160' in V349F and "var VERSION = '1.0.160', VERSION_CODE = 360;" in V342B)
+check('v160 appVersion 1.0.161 (7개) · v349 verFallback 1.0.161 · v342 오류보고 1.0.161/358',
+      V160.count('June bee Version 1.0.161') == 7 and '1.0.160' not in V160
+      and 'June bee Version 1.0.161' in V349F and "var VERSION = '1.0.161', VERSION_CODE = 361;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -153,16 +153,16 @@ check('v358 로더 — v347-gems.js 의 v358-loader 목록에 신규 모듈 3개
       "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html and 'v358-weather-fx.js' not in html and 'v358-bizcard.js' not in html)
 check('모듈 VERSION 358 — v356-* · v357-hotfix · v355-* · v353 · v340 · v318/v337/v339/v341 · v347-flights/v355-deals = 358',
-      'var VERSION = 360;' in mod('v356-front.js') and 'var VERSION = 360;' in mod('v356-community.js')
-      and 'var VERSION = 360;' in mod('v356-beechat.js') and 'var VERSION = 360;' in mod('v356-pricing.js')
-      and 'var VERSION = 360;' in V357 and 'var VERSION = 360;' in mod('v355-deals-banner.js')
-      and 'var VERSION = 360;' in mod('v355-sos-widget.js') and 'var VERSION = 360;' in mod('v355-live-hide.js')
-      and 'var VERSION = 360;' in mod('v353-ux-cleanup.js') and 'var VERSION = 360;' in mod('v340-perf-throttle.js')
-      and 'version: 360,' in mod('v318-stereo-tier.js') and 'version: 360,' in mod('v337-mode-and-keepalive.js')
-      and 'version: 360,' in mod('v339-keep-and-layout.js') and 'version: 360,' in mod('v341-final-fixes.js')
-      and 'version: 360,' in mod('v347-quick-sheet.js') and 'version: 360, T: V349_T' in V349F
-      and 'version: 360, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 360, T: V354Q_T' in mod('v354-quick-translate.js')
-      and 'version: 360,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
+      'var VERSION = 361;' in mod('v356-front.js') and 'var VERSION = 361;' in mod('v356-community.js')
+      and 'var VERSION = 361;' in mod('v356-beechat.js') and 'var VERSION = 361;' in mod('v356-pricing.js')
+      and 'var VERSION = 361;' in V357 and 'var VERSION = 361;' in mod('v355-deals-banner.js')
+      and 'var VERSION = 361;' in mod('v355-sos-widget.js') and 'var VERSION = 361;' in mod('v355-live-hide.js')
+      and 'var VERSION = 361;' in mod('v353-ux-cleanup.js') and 'var VERSION = 361;' in mod('v340-perf-throttle.js')
+      and 'version: 361,' in mod('v318-stereo-tier.js') and 'version: 361,' in mod('v337-mode-and-keepalive.js')
+      and 'version: 361,' in mod('v339-keep-and-layout.js') and 'version: 361,' in mod('v341-final-fixes.js')
+      and 'version: 361,' in mod('v347-quick-sheet.js') and 'version: 361, T: V349_T' in V349F
+      and 'version: 361, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 361, T: V354Q_T' in mod('v354-quick-translate.js')
+      and 'version: 361,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · YoutubeAudioCaptureService · CALL_PHONE',
       re.search(r'uses-permission[^>]*CALL_PHONE', MANIFEST) is None and 'YoutubeAudioCaptureService' not in MANIFEST and 'MEDIA_PROJECTION' not in MANIFEST
       and all('MEDIA_PROJECTION' not in m and 'CALL_PHONE' not in m for m in (PLACE, WX, CARD, FLIGHTS, DEALS, BEECHAT)))
@@ -283,8 +283,8 @@ nb = None
 m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
-check('⑥ notices.js — 한국어 맨 위 ncard = v360 업데이트 (Commons 사진 카드·도시명) · v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v360 업데이트</b>')
+check('⑥ notices.js — 한국어 맨 위 ncard = v361 업데이트 (Commons 사진 카드·도시명) · v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v361 업데이트</b>')
       and 'Commons' in nb and '도시명' in nb
       and '뚝 떨어진 항공권' in nb and '눈·비 배경 애니메이션' in nb
       and '디지털 명함 카드' in nb and '기본 접힘' in nb and 'v357' in nb)
@@ -292,13 +292,13 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v360'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v361'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
     if lg != 'ko' and HANGUL.search(card):
         ok_notice = False; det_notice.append(lg + ':hangul')
-check('⑥ 공지 v360 7개 국어 모두 맨 위 · 비한국어 v360 공지 카드에 한글 0', ok_notice, str(det_notice))
+check('⑥ 공지 v361 7개 국어 모두 맨 위 · 비한국어 v361 공지 카드에 한글 0', ok_notice, str(det_notice))
 
 
 # ======================================================================
@@ -430,7 +430,7 @@ try:
                     "localStorage.setItem('ai_onboard_done_v1','1'); localStorage.setItem('ai_onboard_shown_at', String(Date.now()));"
                     "var __d=new Date(); var __t=__d.getFullYear()+'-'+('0'+(__d.getMonth()+1)).slice(-2)+'-'+('0'+__d.getDate()).slice(-2);"
                     "localStorage.setItem('jb268_notice_sched_v1', JSON.stringify({first:__t, day:__t, n:1, last:Date.now()}));"
-                    "localStorage.setItem('jb355_deals_pop_v1','2026-12-25'); localStorage.setItem('jb355_deals_bar_v1','2026-12-25');")
+                    "localStorage.setItem('jb355_deals_pop_v1',__t); localStorage.setItem('jb355_deals_bar_v1',__t);")
             if geo:
                 pre += "localStorage.setItem('transit_geo_v1', JSON.stringify({cc:'%s', ts:Date.now()}));" % geo
             pre += pre_extra
@@ -786,11 +786,12 @@ try:
         pg.wait_for_timeout(1200)
         pg.evaluate("() => { try{ window.jb355Deals.slotTick(6000); }catch(e){} }")
         pg.wait_for_timeout(250)
-        B2 = json.loads(pg.evaluate(r"""() => { const bar = document.getElementById('v355DealsBar');
+        B2 = json.loads(pg.evaluate(r"""() => { const bar = document.getElementById('v361StatusSlot');
           const vis = !!(bar && !bar.hidden && bar.getBoundingClientRect().height > 0);
-          return JSON.stringify({ vis, txt: (document.getElementById('v355DealsBarTxt')||{}).textContent||'', h: bar ? Math.round(bar.getBoundingClientRect().height) : 0, barTxt: window.jb355Deals.barText(), popVis: (function(){ var p=document.getElementById('v355DealsPop'); return !!(p && !p.hidden); })() }); }"""))
-        check('PW 390 라이트(해외): 1줄 바 — `🔥 오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일 ›` · 높이 32px · 팝업 없음',
-              B2['vis'] and B2['txt'] == '🔥 오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일 ›' and B2['h'] <= 34 and not B2['popVis'], B2)
+          const dl = (window.jb361Status ? window.jb361Status.alerts() : []).filter(function(a){ return a.type === 'deals'; })[0] || {};
+          return JSON.stringify({ vis, txt: dl.text || '', hasDeals: !!dl.key, h: bar ? Math.round(bar.getBoundingClientRect().height) : 0, barTxt: window.jb355Deals.barText(), popVis: (function(){ var p=document.getElementById('v355DealsPop'); return !!(p && !p.hidden); })() }); }"""))
+        check('PW 390 라이트(해외): v361 통합 슬롯 🔥 땡처리 — `오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일` · 높이 ≤40px · 팝업 없음 (v355 1줄 바는 슬롯으로 통합)',
+              B2['vis'] and B2['hasDeals'] and B2['txt'] == '오사카 왕복 11만 원 · 1.12(화) - 1.16(토) 5일' and B2['h'] <= 40 and not B2['popVis'], B2)
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_light_deals_bar.png'))
         check('PW 390 라이트(해외) pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
