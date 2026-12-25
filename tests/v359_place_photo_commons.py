@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v359 검사 — June bee v359 (1.0.159 / versionCode 359)
+"""v360 검사 — June bee v360 (1.0.160 / versionCode 360)
   ① 🏞️ GPS 명소 사진 카드 소스 개선 (modules/v358-place-photo.js)
      · 1순위 Wikimedia Commons 파일 지오서치(generator=geosearch · ggscoord/ggsradius/ggsnamespace=6/ggslimit=30)
        → 학교·역·관공서·아파트·병원·교회·주유소·가게·도로표지… 제외 키워드 거르기 · 가장 가까운 1장(언어 이름 우선)
@@ -8,7 +8,7 @@
      · 2순위 Wikipedia GeoSearch — pageimage 있는 문서 + 문서 설명 명소 키워드(공원·호수·산·사찰·박물관…) 통과분만
      · 3순위 기본 풍경 4종 · 그라데이션 · 캐시 키에 소스 버전 ':c1' (기존 v358 캐시 자동 무효화)
   ② 🔤 뚝 떨어진 항공권 도시명 — CITY_R 150+ 코드 × 7개 국어 · 모르는 코드는 코드 그대로 · 출발지(SEL→서울)도 도시명 · v355 팝업/1줄 바 공유
-  ③ 버전 1.0.159 / 359 · 공지 v359 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ③ 버전 1.0.160 / 360 · 공지 v360 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v359_place_photo_commons.py
 """
@@ -49,7 +49,7 @@ V349F = mod('v349-fixes.js')
 V342B = mod('v342-beechat-error-report.js')
 NOTICES = mod('notices.js')
 GEMS = mod('v347-gems.js')
-SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v359a-shots')
+SHOTS = os.environ.get('SHOT_DIR', '/workspace/work/v360-shots/reg-v359')
 os.makedirs(SHOTS, exist_ok=True)
 
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
@@ -118,22 +118,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 359 / 1.0.159 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v359]')
+print('\n[① 버전 360 / 1.0.160 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v360]')
 # ======================================================================
-check('build.gradle.kts versionCode 359 · versionName "1.0.159"',
-      re.search(r'versionCode\s*=\s*359\b', GRADLE_TXT) is not None and 'versionName = "1.0.159"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.159 푸터 2곳 · V265_VERSION 159 · V265_VERSION_CODE 359 · 1.0.158 잔존 0',
-      html.count('June bee Version 1.0.159') == 2
-      and "var V265_VERSION = '1.0.' + '159', V265_VERSION_CODE = 359;" in html
-      and "ver = '1.0.' + '159'" in html and '1.0.158' not in html)
+check('build.gradle.kts versionCode 360 · versionName "1.0.160"',
+      re.search(r'versionCode\s*=\s*360\b', GRADLE_TXT) is not None and 'versionName = "1.0.160"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.160 푸터 2곳 · V265_VERSION 159 · V265_VERSION_CODE 360 · 1.0.159 잔존 0',
+      html.count('June bee Version 1.0.160') == 2
+      and "var V265_VERSION = '1.0.' + '160', V265_VERSION_CODE = 360;" in html
+      and "ver = '1.0.' + '160'" in html and '1.0.159' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.159 (7개) · v349 verFallback 1.0.159 · v342 오류보고 1.0.159/359',
-      V160.count('June bee Version 1.0.159') == 7 and '1.0.158' not in V160
-      and 'June bee Version 1.0.159' in V349F and "var VERSION = '1.0.159', VERSION_CODE = 359;" in V342B)
+check('v160 appVersion 1.0.160 (7개) · v349 verFallback 1.0.160 · v342 오류보고 1.0.160/360',
+      V160.count('June bee Version 1.0.160') == 7 and '1.0.159' not in V160
+      and 'June bee Version 1.0.160' in V349F and "var VERSION = '1.0.160', VERSION_CODE = 360;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -143,10 +143,10 @@ for f in sorted(os.listdir(MOD_DIR)):
     except Exception as exc:  # noqa: BLE001
         bad_syn.append((f, str(exc)[:60]))
 check('esprima 구문 검사 — modules/*.js 전체 OK', bad_syn == [], str(bad_syn)[:200])
-check('모듈 VERSION 359 — place-photo·flights·deals-banner·weather-fx·bizcard·v356-* · version: 359 · index 스크립트 태그 추가 0',
-      'var VERSION = 359;' in PLACE and 'var VERSION = 359;' in DEALS and 'var VERSION = 359;' in mod('v358-weather-fx.js')
-      and 'var VERSION = 359;' in mod('v358-bizcard.js') and 'var VERSION = 359;' in mod('v356-front.js')
-      and 'version: 359, open: open,' in FLIGHTS and 'version: 359,' in mod('v318-stereo-tier.js')
+check('모듈 VERSION 360 — place-photo·flights·deals-banner·weather-fx·bizcard·v356-* · version: 360 · index 스크립트 태그 추가 0',
+      'var VERSION = 360;' in PLACE and 'var VERSION = 360;' in DEALS and 'var VERSION = 360;' in mod('v358-weather-fx.js')
+      and 'var VERSION = 360;' in mod('v358-bizcard.js') and 'var VERSION = 360;' in mod('v356-front.js')
+      and 'version: 360, open: open,' in FLIGHTS and 'version: 360,' in mod('v318-stereo-tier.js')
       and "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · CALL_PHONE · YoutubeAudioCaptureService',
@@ -156,20 +156,20 @@ nb = None
 m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
-check('notices.js v359 공지 — 한국어 맨 위 ncard (v359 업데이트 · Commons 근처 사진 · 도시명 · v358 아래로)',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v359 업데이트</b>')
+check('notices.js v360 공지 — 한국어 맨 위 ncard (v360 업데이트 · Commons 근처 사진 · 도시명 · v358 아래로)',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v360 업데이트</b>')
       and 'Wikimedia Commons' in nb and '도시명' in nb and '옌지' in nb and 'v358 업데이트' in nb)
 ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v359'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v360'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
     if lg != 'ko' and HANGUL.search(card):
         ok_notice = False; det_notice.append(lg + ':hangul')
-check('공지 v359 7개 국어 모두 맨 위 · 비한국어 v359 공지 카드에 한글 0', ok_notice, str(det_notice))
+check('공지 v360 7개 국어 모두 맨 위 · 비한국어 v360 공지 카드에 한글 0', ok_notice, str(det_notice))
 
 
 # ======================================================================
@@ -479,7 +479,7 @@ try:
         check("PW 390: 캐시 — 키에 소스 버전 '35.87,128.60,ko:c1' · item(src commons) 저장 · 예전 키 '35.87,128.60,ko' 없음",
               '35.87,128.60,ko:c1' in A['cacheKeys'] and '35.87,128.60,ko' not in A['cacheKeys']
               and A['cacheName'] == '국채보상운동기념공원 달구벌대종' and A['cacheSrc'] == 'commons', A['cacheKeys'])
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_390_dark_place_commons.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_place_commons.png'))
         tap = json.loads(pg.evaluate(r"""() => {
           window.__opened = '';
           try{ window.jb215 = window.jb215 || {}; window.jb215.openUrl = function(u){ window.__opened = String(u); }; }catch(e){}
@@ -502,7 +502,7 @@ try:
         check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · 같은 사진(국채보상운동기념공원 달구벌대종) · 겹침/넘침 0',
               C['src'] == 'commons' and C['name'] == '국채보상운동기념공원 달구벌대종' and not C['hidden'] and C['R']['w'] > 0
               and C['R']['t'] >= C['gridB'] - 2 and C['R']['r'] <= 390 and not C['overflow'], C)
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_390_dark_comm_commons.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_comm_commons.png'))
         check('PW 390 사진 카드 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
@@ -529,7 +529,7 @@ try:
         check("PW 360 라이트: 새 캐시 키 ':c1' 24h 재사용 — Commons/Wikipedia 요청 0 · 캐시된 명소 표시 · 배너 폭/넘침 정상",
               B2['name'] == '캐시된 명소' and B2['src'] == 'commons' and len(cfgB2['commons_reqs']) == 0 and len(cfgB2['wiki_reqs']) == 0
               and B2['R']['w'] > 0 and B2['R']['r'] <= 360 and not B2['overflow'], B2)
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_360_light_place_cached.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_360_light_place_cached.png'))
         ctx.close()
 
         # ============ C. Commons 비면 2순위 Wikipedia — pageimage + 명소 키워드 문서만 ============
@@ -558,7 +558,7 @@ try:
               D['src'] == 'fallback' and D['name'] == '오늘의 풍경' and D['sub'] == '탭하면 지도로 열려요'
               and D['ftype'] in ('mountain', 'sea', 'city', 'field') and 'noimg' not in D['cls']
               and 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' in D['imgSrc'] and D['R']['r'] <= 360 and not D['overflow'], D)
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_360_light_place_fallback.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_360_light_place_fallback.png'))
         check('PW 360: 3순위 폴백 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
@@ -568,7 +568,7 @@ try:
         check('PW 390 다크: 기본 풍경 이미지 실패 → 그라데이션(noimg · data-ftype 4종 중 1) · pageerror 0',
               E['src'] == 'fallback' and E['name'] == '오늘의 풍경' and 'noimg' in E['cls'] and E['ftype'] in ('mountain', 'sea', 'city', 'field')
               and len(errs) == 0, (E['cls'], E['ftype']))
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_390_dark_place_fallback_noimg.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_place_fallback_noimg.png'))
         ctx.close()
 
         # ============ F. 🔤 항공권 도시명 — 코드 → 7개 국어 도시명 · 모르는 코드 폴백 ============
@@ -623,7 +623,7 @@ try:
         check('PW 390: 특가 카드 제목이 코드가 아닌 한글 도시명 — "서울 ↔ 옌지 9일" · "서울 ↔ 하이퐁 9일" · "서울 ↔ 칭다오 9일" · "서울 ↔ 도쿄 9일" · 모르는 코드는 "서울 ↔ ZZZ 9일"',
               FC['route'] == ['서울 ↔ 옌지 9일', '서울 ↔ 하이퐁 9일', '서울 ↔ 칭다오 9일', '서울 ↔ 도쿄 9일', '서울 ↔ ZZZ 9일']
               and FC['flag'][0] == '\U0001F1E8\U0001F1F3' and not FC['overflow'], FC['route'])
-        pg.screenshot(path=os.path.join(SHOTS, 'v359_390_dark_flights_citynames.png'))
+        pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_flights_citynames.png'))
         # v355 1줄 바·팝업 도시명도 같은 표 사용
         VB = json.loads(pg.evaluate(r"""() => {
           try{ window.jb355Deals._setDeals([{origin:'SEL', destination:'YNJ', price:150000, departDate:'2027-03-02', returnDate:'2027-03-06', changes:0, dropPct:30, avgPrice:200000, link:'https://x'}]); }catch(e){}
@@ -669,7 +669,7 @@ except Exception as exc:  # noqa: BLE001
     check('Playwright 섹션 실행', False, str(exc)[:300])
 
 # ======================================================================
-print('\n=== v359 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
+print('\n=== v360 checks: %d개 · PASS %d · FAIL %d ===' % (checks[0], checks[0] - len(fails), len(fails)))
 print('SHOTS:', SHOTS)
 if fails:
     print('FAIL 목록:', ', '.join(fails))

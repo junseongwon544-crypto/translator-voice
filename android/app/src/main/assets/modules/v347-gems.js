@@ -274,3 +274,19 @@
     }
   }catch(e){}
 })();
+
+/* ==== v360-loader — index.html 스크립트 줄을 늘리지 않고 v360 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v360-flights-detail.js : ✈️ 항공권 노선 상세 시트(날짜 칩·편 카드·예약하기) · 🔔 가격 알림 모달(목표가 슬라이더) · ⚙️ 설정 켜 둔 알림 목록 */
+(function v360Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v360-flights-detail.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v360-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

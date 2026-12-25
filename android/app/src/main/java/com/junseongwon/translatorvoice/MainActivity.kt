@@ -207,6 +207,12 @@ class MainActivity : Activity() {
     private var pendingMessengerShortcut = false   // 아직 페이지에 넘기지 못한 BeeChat 바로가기/알림 열기 요청
     private var messengerShortcutQuery = ""        // "open=chat&from=…" 같은 쿼리 (알림 탭이면 open=call&callId=…)
     private var messengerShortcutSent = 0          // 늦게 도착한 예전 요청 버림
+    // ---- v360 🔔 항공권 가격 알림 탭 — 알림을 누르면 앱이 열리며 window.jb360OpenFlights(origin, dest, departDate) ----
+    private var pendingOpenFlights = false
+    private var pendingFlightsOrigin = ""
+    private var pendingFlightsDest = ""
+    private var pendingFlightsDepart = ""
+    private var openFlightsSent = 0
     // ---- v279 🛡️ 공유 → 주소 판독 — 다른 앱에서 주소를 공유하면 window.jb279OnSharedUrl(url) 로 판독 모달 ----
     private var pendingSharedInspect = ""   // 아직 페이지에 넘기지 못한 공유 주소
     private var sharedInspectSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
@@ -1137,6 +1143,8 @@ class MainActivity : Activity() {
         sosShortcutFromIntent(intent)
         // v348: 🐝 BeeChat 홈 화면 바로가기·딥링크 (junebee://beechat)
         messengerShortcutFromIntent(intent)
+        // v360: 🔔 항공권 가격 알림 탭 → 특가 목록·노선 상세 열기
+        flightPriceAlertFromIntent(intent)
 
         // v194: WebView 를 바탕 틀(rootFrame)에 담는다 — 여백은 이 틀에 주고, WebView 는 틀 안쪽으로 줄어든다.
         //   (예전처럼 WebView 에 padding 을 주면 CSS position:fixed; height:100dvh 인 창들이 padding 을 무시해
@@ -1261,6 +1269,8 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverSosShortcut() }, 600)
                 // v348 🐝 BeeChat 바로가기·알림 딥링크
                 if (pendingMessengerShortcut) deliverMessengerShortcut()
+                // v360 🔔 항공권 가격 알림 탭 → 특가 목록·노선 상세
+                if (pendingOpenFlights) ui.postDelayed({ deliverOpenFlights() }, 650)
                 // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
                 ui.postDelayed({ deliverSharedInspect() }, 650)
                 // v357: 플로팅 기본 꺼짐 — 앱을 열자마자 권한 안내를 띄우지 않는다(헤더 🐝 PRO·설정 버튼을 눌렀을 때만)
@@ -1791,6 +1801,7 @@ class MainActivity : Activity() {
         sharedUrlFromIntent(intent)
         sosShortcutFromIntent(intent)
         messengerShortcutFromIntent(intent)      // v348 🐝 BeeChat 바로가기
+        flightPriceAlertFromIntent(intent)       // v360 🔔 항공권 가격 알림 탭
     }
 
     // =====================================================================
@@ -2078,6 +2089,53 @@ class MainActivity : Activity() {
             }
         } catch (t: Throwable) {
             Log.w(TAG, "v348 BeeChat 바로가기 전달 실패: ${t.message}")
+        }
+    }
+
+    // =====================================================================
+    //  v360 🔔 항공권 가격 알림 탭 → 특가 목록 + 노선 상세 (FlightPriceAlertWorker)
+    // =====================================================================
+
+    /** 가격 알림을 눌러 열렸는지 확인해 두고, 페이지가 준비됐으면 바로 넘긴다 */
+    private fun flightPriceAlertFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val hit = try { intent.getBooleanExtra(FlightPriceAlertWorker.EXTRA_OPEN_FLIGHTS, false) } catch (e: Exception) { false }
+        if (!hit) return
+        pendingOpenFlights = true
+        pendingFlightsOrigin = try { intent.getStringExtra(FlightPriceAlertWorker.EXTRA_ORIGIN) ?: "PUS" } catch (e: Exception) { "PUS" }
+        pendingFlightsDest = try { intent.getStringExtra(FlightPriceAlertWorker.EXTRA_DEST) ?: "" } catch (e: Exception) { "" }
+        pendingFlightsDepart = try { intent.getStringExtra(FlightPriceAlertWorker.EXTRA_DEPART) ?: "" } catch (e: Exception) { "" }
+        try {
+            intent.removeExtra(FlightPriceAlertWorker.EXTRA_OPEN_FLIGHTS)
+            intent.removeExtra(FlightPriceAlertWorker.EXTRA_ORIGIN)
+            intent.removeExtra(FlightPriceAlertWorker.EXTRA_DEST)
+            intent.removeExtra(FlightPriceAlertWorker.EXTRA_DEPART)
+        } catch (e: Exception) { }
+        Log.i(TAG, "v360 항공권 가격 알림 열림 (pageLoaded=$pageLoaded origin=$pendingFlightsOrigin dest=$pendingFlightsDest)")
+        if (pageLoaded) deliverOpenFlights()
+    }
+
+    /** 페이지 부팅 뒤 window.jb360OpenFlights(origin, dest, departDate) 를 부른다 (응답 없으면 0.7초 뒤 다시) */
+    private fun deliverOpenFlights() {
+        if (!pendingOpenFlights) return
+        val token = ++openFlightsSent
+        val o = org.json.JSONObject.quote(pendingFlightsOrigin)
+        val d = org.json.JSONObject.quote(pendingFlightsDest)
+        val dt = org.json.JSONObject.quote(pendingFlightsDepart)
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb360OpenFlights === 'function'){ window.jb360OpenFlights(" + o + "," + d + "," + dt + "); return 'ok'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != openFlightsSent) return@evaluateJavascript
+                Log.i(TAG, "v360 항공권 가격 알림 전달: $r")
+                if (r != null && r.contains("ok")) {
+                    pendingOpenFlights = false
+                } else if (pendingOpenFlights) {
+                    ui.postDelayed({ deliverOpenFlights() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v360 항공권 가격 알림 전달 실패: ${t.message}")
         }
     }
 
@@ -3611,6 +3669,32 @@ class MainActivity : Activity() {
             } catch (t: Throwable) {
                 Log.w(TAG, "항공권 알림 동기화 실패: ${t.message}")
                 "err"
+            }
+        }
+
+        /**
+         * v360 🔔 항공권 가격 알림 목록을 네이티브에 넘긴다 (FlightPriceAlertWorker · 6시간 주기)
+         *   · 페이지: window.AndroidBridge.setFlightPriceAlerts(JSON.stringify([{origin, destination, target, …}, …]))
+         *   · 빈 목록이면 예약을 취소한다 (켜 둔 가격 알림 없음)
+         */
+        @JavascriptInterface
+        fun setFlightPriceAlerts(json: String?): String {
+            return try {
+                FlightPriceAlertWorker.sync(this@MainActivity, json ?: "[]")
+                "ok"
+            } catch (t: Throwable) {
+                Log.w(TAG, "항공권 가격 알림 동기화 실패: ${t.message}")
+                "err"
+            }
+        }
+
+        /** v360 🔔 켜 둔 가격 알림 목록 (설정 화면 목록 표시용) */
+        @JavascriptInterface
+        fun getFlightPriceAlerts(): String {
+            return try {
+                FlightPriceAlertWorker.load(this@MainActivity)
+            } catch (t: Throwable) {
+                "[]"
             }
         }
 

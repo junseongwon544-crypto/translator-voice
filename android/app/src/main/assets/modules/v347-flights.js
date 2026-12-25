@@ -1,5 +1,11 @@
 /* =====================================================================
    v347 ⑱ 🔥 뚝 떨어진 항공권 — 특가 피드 UI (GET /flights/deals)
+   v360 업데이트:
+     · 카드에 항공사·편명(BX 655 → 에어부산 BX 655) · 출발/도착 시각(+1) · 소요 시간(duration_to) · 평균가(`평균 421,133원`) 표시
+       (departure_at/return_at/duration_to/airline/flight_number/avgPrice 필드가 있을 때만 · 없으면 기존 카드 그대로)
+     · 요청에 locale=<앱 언어> 포함 → 워커가 통화 자동 매핑(ko=krw · en=usd · ja=jpy …) · 응답 currency 로 가격 표기
+     · 통화·언어별로 가격 기록(hist) 키 분리 · 언어 바뀌면 목록 다시 불러오기 · 0건 빈 상태에 새로고침 버튼
+     · 카드 탭 → 노선 상세 시트(modules/v360-flights-detail.js) · 🔔 가격 알림 버튼
    v358 업데이트:
      · 기간 표기 `3.2(화) - 3.9(화)` + `8일` (연도 X · 월.일 + 요일 · 7개 국어 요일)
      · returnDate 없으면 편도 표기(왕복 문구 제거)
@@ -47,7 +53,14 @@
     roundTrip:{ko:'왕복', en:'Round trip', ja:'往復', zh:'往返', th:'ไป-กลับ', vi:'Khứ hồi', es:'Ida y vuelta'},
     oneWay:{ko:'편도', en:'One way', ja:'片道', zh:'单程', th:'เที่ยวเดียว', vi:'Một chiều', es:'Solo ida'},
     days:{ko:'{n}일', en:'{n} days', ja:'{n}日', zh:'{n}天', th:'{n} วัน', vi:'{n} ngày', es:'{n} días'},
-    via:{ko:'출발', en:'From', ja:'出発', zh:'出发', th:'ออกจาก', vi:'Từ', es:'Desde'}
+    via:{ko:'출발', en:'From', ja:'出発', zh:'出发', th:'ออกจาก', vi:'Từ', es:'Desde'},
+    dep:{ko:'출발 {t}', en:'Departs {t}', ja:'出発 {t}', zh:'出发 {t}', th:'ออก {t}', vi:'Khởi hành {t}', es:'Sale {t}'},
+    arr:{ko:'도착 {t}', en:'Arrives {t}', ja:'到着 {t}', zh:'到达 {t}', th:'ถึง {t}', vi:'Đến {t}', es:'Llega {t}'},
+    durHM:{ko:'{h}시간 {m}분', en:'{h}h {m}m', ja:'{h}時間{m}分', zh:'{h}小时{m}分', th:'{h} ชม. {m} น.', vi:'{h} giờ {m} phút', es:'{h} h {m} min'},
+    durH:{ko:'{h}시간', en:'{h}h', ja:'{h}時間', zh:'{h}小时', th:'{h} ชม.', vi:'{h} giờ', es:'{h} h'},
+    durM:{ko:'{m}분', en:'{m}m', ja:'{m}分', zh:'{m}分', th:'{m} น.', vi:'{m} phút', es:'{m} min'},
+    avg:{ko:'평균 {p}', en:'Avg {p}', ja:'平均 {p}', zh:'均价 {p}', th:'เฉลี่ย {p}', vi:'TB {p}', es:'Media {p}'},
+    alertBtn:{ko:'🔔 가격 알림', en:'🔔 Price alert', ja:'🔔 価格アラート', zh:'🔔 价格提醒', th:'🔔 แจ้งเตือนราคา', vi:'🔔 Báo giá', es:'🔔 Alerta de precio'}
   };
   function t(k, vars){
     var s = L(T[k] || {}) || k;
@@ -280,7 +293,7 @@
   var MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var MIN_DROP = 20;   /* v358: 평균 대비 20% 이상 저렴한 카드만 (확정 2026-12-25 19:24) */
   var LS_SORT = 'jb358_flight_sort_v1';
-  var STATE = { origin: 'PUS', loading: false, err: '', deals: [], cachedAt: 0, notice: '', seq: 0, drops: {}, sort: 'drop', fieldMode: false };
+  var STATE = { origin: 'PUS', loading: false, err: '', deals: [], cachedAt: 0, notice: '', seq: 0, drops: {}, sort: 'drop', fieldMode: false, currency: 'krw', locale: 'ko' };
   var modal = null, inited = false;
 
   function workerBase(){
@@ -294,6 +307,7 @@
     st.textContent =
       '#v347DealsModal{position:fixed;inset:0;z-index:2610;display:flex;align-items:center;justify-content:center;padding:12px 12px;box-sizing:border-box;background:rgba(8,12,22,.52)}' +
       '#v347DealsModal[hidden]{display:none !important}' +
+      'body.v360DealsOpen #ch3Launcher{display:none !important}' +
       '#v347DealsCard{width:100%;max-width:440px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.35);overflow:hidden;font-family:inherit}' +
       '#v347DealsHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:14px 14px 8px}' +
       '#v347DealsHead h3{margin:0;flex:1 1 auto;min-width:0;font-size:16px;font-weight:900;line-height:1.25}' +
@@ -323,17 +337,134 @@
       '#v347DealsFoot{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#e2e8f0)}' +
       '#v347DealsNote{margin:0;font-size:10.5px;font-weight:700;color:var(--sub,#64748b);line-height:1.4;word-break:keep-all}' +
       '#v347DealsUpd{margin:0;font-size:10.5px;font-weight:800;color:var(--sub,#64748b);line-height:1.35}' +
-      '#v347DealsRefresh{flex:0 0 auto;align-self:flex-end;margin-top:4px;padding:8px 11px;border-radius:11px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}';
+      '#v347DealsFootRow{display:flex;align-items:center;gap:6px}' +
+      '#v347DealsBell{flex:1 1 auto;min-width:0;padding:8px 11px;border-radius:11px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      'html[data-theme="dark"] #v347DealsBell{background:#172554;border-color:#3b82f6;color:#dbeafe}' +
+      '#v347DealsRefresh{flex:0 0 auto;align-self:flex-end;margin-top:4px;padding:8px 11px;border-radius:11px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
+      '.v347dtimes{font-size:12px;font-weight:900;color:var(--ink,#0f172a);line-height:1.35;word-break:keep-all}' +
+      '.v347dplus{font-size:10.5px;font-weight:900;color:#dc2626}' +
+      'html[data-theme="dark"] .v347dplus{color:#fca5a5}' +
+      '.v347ddur{font-size:11.5px;font-weight:800;color:var(--sub,#64748b)}' +
+      '.v347davg{font-size:11px;font-weight:800;color:var(--sub,#64748b);line-height:1.35}' +
+      '.v347demptyRef{display:block;margin:-2px auto 10px;padding:9px 14px;border-radius:11px;border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}';
     (document.head || document.documentElement).appendChild(st);
   }
-  function fmtWon(n){
+  /* v360: 응답 currency(ko=krw · en=usd · ja=jpy · zh=cny · th=thb · vi=vnd · es=eur)에 맞춰 표기 */
+  var CUR_SYM = { usd:'$', jpy:'¥', cny:'¥', thb:'฿', vnd:'₫', eur:'€' };
+  function currencyOf(){ return String(STATE.currency || 'krw').toLowerCase(); }
+  function fmtMoney(n, cur){
+    cur = String(cur || currencyOf()).toLowerCase();
     var v = Math.round(Number(n) || 0);
-    if(lang() !== 'ko'){
-      try{ return '₩' + v.toLocaleString('en-US'); }catch(e0){ return '₩' + v; }
+    var num; try{ num = v.toLocaleString('en-US'); }catch(e0){ num = String(v); }
+    if(cur === 'krw'){
+      if(lang() === 'ko'){ try{ return v.toLocaleString('ko-KR') + '원'; }catch(e){ return num + '원'; } }
+      return '₩' + num;
     }
-    try{ return v.toLocaleString('ko-KR') + '원'; }catch(e){ return String(v) + '원'; }
+    if(cur === 'vnd') return num + '₫';
+    if(cur === 'usd') return '$' + num;
+    if(cur === 'jpy') return '¥' + num;
+    if(cur === 'cny') return 'CN¥' + num;
+    if(cur === 'thb') return '฿' + num;
+    if(cur === 'eur') return '€' + num;
+    return (CUR_SYM[cur] || '') + num;
   }
+  function fmtWon(n){ return fmtMoney(n, 'krw'); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  /* ---- v360: 항공사 코드 → 이름 (모르는 코드는 코드 그대로 · 비한국어는 영문명) ---- */
+  var AIRLINE_R = {
+    BX:{ko:'에어부산', en:'Air Busan'}, '7C':{ko:'제주항공', en:'Jeju Air'}, LJ:{ko:'진에어', en:'Jin Air'}, TW:{ko:'티웨이항공', en:"T'way Air"},
+    ZE:{ko:'이스타항공', en:'Eastar Jet'}, RS:{ko:'에어서울', en:'Air Seoul'}, KE:{ko:'대한항공', en:'Korean Air'}, OZ:{ko:'아시아나항공', en:'Asiana Airlines'},
+    YP:{ko:'에어프레미아', en:'Air Premia'}, RF:{ko:'에어로케이', en:'Aero K'}, KJ:{ko:'에어인천', en:'Air Incheon'}, '4V':{ko:'플라이강원', en:'Fly Gangwon'},
+    VJ:{ko:'비엣젯항공', en:'VietJet Air'}, VZ:{ko:'타이비엣젯', en:'Thai Vietjet'}, VU:{ko:'비엣트래블', en:'Vietravel Airlines'}, QH:{ko:'뱀부항공', en:'Bamboo Airways'},
+    VN:{ko:'베트남항공', en:'Vietnam Airlines'}, TG:{ko:'타이항공', en:'Thai Airways'}, FD:{ko:'타이 에어아시아', en:'Thai AirAsia'}, DD:{ko:'녹에어', en:'Nok Air'},
+    SL:{ko:'타이 라이온 에어', en:'Thai Lion Air'}, AK:{ko:'에어아시아', en:'AirAsia'}, D7:{ko:'에어아시아 X', en:'AirAsia X'}, MH:{ko:'말레이시아항공', en:'Malaysia Airlines'},
+    SQ:{ko:'싱가포르항공', en:'Singapore Airlines'}, TR:{ko:'스쿠트', en:'Scoot'}, PR:{ko:'필리핀항공', en:'Philippine Airlines'}, '5J':{ko:'세부퍼시픽', en:'Cebu Pacific'},
+    Z2:{ko:'에어아시아 필리핀', en:'AirAsia Philippines'}, CX:{ko:'캐세이퍼시픽', en:'Cathay Pacific'}, HX:{ko:'홍콩항공', en:'Hong Kong Airlines'}, UO:{ko:'홍콩 익스프레스', en:'HK Express'},
+    CI:{ko:'중화항공', en:'China Airlines'}, BR:{ko:'에바항공', en:'EVA Air'}, IT:{ko:'타이거에어 타이완', en:'Tigerair Taiwan'}, MM:{ko:'피치항공', en:'Peach Aviation'},
+    GK:{ko:'젯스타 재팬', en:'Jetstar Japan'}, NH:{ko:'ANA', en:'ANA'}, JL:{ko:'일본항공', en:'Japan Airlines'}, '6J':{ko:'솔라시드', en:'Solaseed Air'},
+    '9C':{ko:'춘추항공', en:'Spring Airlines'}, MU:{ko:'중국동방항공', en:'China Eastern'}, CZ:{ko:'중국남방항공', en:'China Southern'},
+    CA:{ko:'중국국제항공', en:'Air China'}, HU:{ko:'하이난항공', en:'Hainan Airlines'}, '3U':{ko:'쓰촨항공', en:'Sichuan Airlines'}, MF:{ko:'샤먼항공', en:'XiamenAir'},
+    SC:{ko:'산둥항공', en:'Shandong Airlines'}, HO:{ko:'준야오항공', en:'Juneyao Air'}, ZH:{ko:'선전항공', en:'Shenzhen Airlines'}, QW:{ko:'칭다오항공', en:'Qingdao Airlines'},
+    GS:{ko:'톈진항공', en:'Tianjin Airlines'}, '8L':{ko:'럭키 에어', en:'Lucky Air'}, TV:{ko:'티베트항공', en:'Tibet Airlines'},
+    UA:{ko:'유나이티드', en:'United'}, AA:{ko:'아메리칸항공', en:'American Airlines'}, DL:{ko:'델타항공', en:'Delta Air Lines'}, AC:{ko:'에어캐나다', en:'Air Canada'},
+    JQ:{ko:'젯스타', en:'Jetstar'}, VA:{ko:'버진 오스트레일리아', en:'Virgin Australia'}, QF:{ko:'콴타스', en:'Qantas'},
+    AF:{ko:'에어프랑스', en:'Air France'}, KL:{ko:'KLM', en:'KLM'}, LH:{ko:'루프트한자', en:'Lufthansa'}, BA:{ko:'영국항공', en:'British Airways'},
+    TK:{ko:'터키항공', en:'Turkish Airlines'}, EK:{ko:'에미레이트', en:'Emirates'}, QR:{ko:'카타르항공', en:'Qatar Airways'}, EY:{ko:'에티하드', en:'Etihad Airways'},
+    AI:{ko:'에어인디아', en:'Air India'}
+  };
+  function airlineName(code){
+    var c = String(code || '').trim().toUpperCase();
+    if(!c) return '';
+    var r = AIRLINE_R[c];
+    if(!r) return c;
+    return lang() === 'ko' ? (r.ko || r.en || c) : (r.en || r.ko || c);
+  }
+  /* '에어부산 BX 655' — 코드만 있으면 'BX 655' · 둘 다 없으면 '' */
+  function airlineText(d){
+    if(!d) return '';
+    var ac = String(d.airline || '').trim().toUpperCase();
+    var fn = String(d.flight_number == null ? '' : d.flight_number).trim();
+    if(!ac && !fn) return '';
+    var nm = airlineName(ac);
+    var parts = [];
+    if(nm) parts.push(nm);
+    if(ac && fn) parts.push(ac + ' ' + fn);
+    else if(ac) parts.push(ac);
+    else parts.push(fn);
+    return parts.join(' ');
+  }
+  /* ---- v360: ISO 시각(오프셋 포함) → 출도착 로컬 시각 · 소요 시간 · (+1) ---- */
+  function isoInfo(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|([+-])(\d{2}):?(\d{2}))?/.exec(String(v || ''));
+    if(!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], hh = +m[4], mi = +m[5];
+    var offMin = 0;
+    var sg = m[7]; if(sg === '+' || sg === '-') offMin = (sg === '-' ? -1 : 1) * ((+m[8]) * 60 + (+m[9]));
+    var epoch = Date.UTC(y, mo - 1, d, hh, mi) - offMin * 60000;
+    return { y:y, m:mo, d:d, hh:hh, mi:mi, offMin:offMin, epoch:epoch, dayNum: Math.round(Date.UTC(y, mo - 1, d) / 86400000) };
+  }
+  var TZ_BY_CC = { KR:540, JP:540, CN:480, HK:480, MO:480, TW:480, TH:420, VN:420, KH:420, LA:420, MM:390, MY:480, SG:480, BN:480, PH:480, ID:480,
+    IN:330, MV:300, NP:345, LK:330, AE:240, QA:180, TR:180, RU:180, MN:480, GU:600, MP:600, AU:600, NZ:720, GB:0, FR:60, DE:60, ES:60, IT:60, NL:60, CH:60, AT:60, CZ:60, PT:0, SE:60, NO:60, DK:60, FI:120, GR:120, EG:120, CA:-300, US:-300, MX:-360 };
+  function destOffsetMin(dest, fallback){
+    var cc = DEST_CC[String(dest || '').toUpperCase()];
+    if(cc && TZ_BY_CC[cc] != null) return TZ_BY_CC[cc];
+    return fallback;
+  }
+  function dayNumOfUTC(dt){ return Math.round(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()) / 86400000); }
+  function flightTimes(d){
+    if(!d) return null;
+    var dep = isoInfo(d.departure_at || d.departureAt);
+    var to = Number(d.duration_to != null ? d.duration_to : d.durationTo);
+    if(!dep || !(to > 0)) return null;
+    var ret = isoInfo(d.return_at || d.returnAt);
+    var destOff = ret ? ret.offMin : destOffsetMin(d.destination, dep.offMin);
+    var arrD = new Date(dep.epoch + to * 60000 + destOff * 60000);
+    var plus = dayNumOfUTC(arrD) - dep.dayNum;
+    var back = null;
+    var db = Number(d.duration_back != null ? d.duration_back : d.durationBack);
+    if(ret && db > 0){
+      var bd = new Date(ret.epoch + db * 60000 + dep.offMin * 60000);
+      var bp = dayNumOfUTC(bd) - ret.dayNum;
+      back = { dep: pad2(ret.hh) + ':' + pad2(ret.mi), arr: pad2(bd.getUTCHours()) + ':' + pad2(bd.getUTCMinutes()), plus: bp > 0 ? bp : 0, dur: db };
+    }
+    return { dep: pad2(dep.hh) + ':' + pad2(dep.mi), arr: pad2(arrD.getUTCHours()) + ':' + pad2(arrD.getUTCMinutes()), plus: plus > 0 ? plus : 0, dur: to, back: back };
+  }
+  function fmtDuration(min){
+    var n = Math.max(0, Math.round(Number(min) || 0));
+    if(!n) return '';
+    var h = Math.floor(n / 60), m = n % 60;
+    if(h > 0 && m > 0) return t('durHM', { h:h, m:m });
+    if(h > 0) return t('durH', { h:h });
+    return t('durM', { m:m });
+  }
+  /* v360: 가격 기록(hist)은 통화가 섞이지 않게 언어별 키 분리 (ko 는 기존 키 그대로) */
+  function histKey(origin, dest){
+    var lg = lang();
+    var o = String(origin || STATE.origin || '').toUpperCase();
+    var dd = String(dest || '').toUpperCase();
+    return (lg === 'ko' ? '' : lg + ':') + o + ':' + dd;
+  }
   function parseYmd(s){
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
     if(!m) return null;
@@ -405,7 +536,7 @@
   function histGet(){ try{ return JSON.parse(localStorage.getItem('jb347_flight_hist_v1') || '{}') || {}; }catch(e){ return {}; } }
   function histSet(o){ try{ localStorage.setItem('jb347_flight_hist_v1', JSON.stringify(o)); }catch(e){} }
   function dropPctOf(d, hist){
-    var key = STATE.origin + ':' + String(d.destination || '').toUpperCase();
+    var key = histKey(d.origin || STATE.origin, d.destination);
     var prev = hist[key] ? Number(hist[key].price) : 0;
     if(prev > 0 && Number(d.price) > 0 && prev > Number(d.price)){
       var p = Math.round((prev - Number(d.price)) / prev * 100);
@@ -496,12 +627,20 @@
         '<div id="v347DealsChips"></div>' +
         '<div id="v347DealsSort" role="group"></div>' +
         '<div id="v347DealsBody"></div>' +
-        '<div id="v347DealsFoot"><p id="v347DealsNote"></p><p id="v347DealsUpd"></p><button type="button" id="v347DealsRefresh"></button></div>' +
+        '<div id="v347DealsFoot"><p id="v347DealsNote"></p><p id="v347DealsUpd"></p><div id="v347DealsFootRow"><button type="button" id="v347DealsBell"></button><button type="button" id="v347DealsRefresh"></button></div></div>' +
       '</div>';
     document.body.appendChild(modal);
     document.getElementById('v347DealsX').addEventListener('click', function(){ close(); });
     modal.addEventListener('click', function(ev){ if(ev && ev.target === modal) close(); });
     document.getElementById('v347DealsRefresh').addEventListener('click', function(){ load(STATE.origin, true); });
+    document.getElementById('v347DealsBell').addEventListener('click', function(){
+      try{
+        var arr = visibleDeals(); if(!arr.length) return;
+        var best = null, bp = Infinity;
+        for(var bi = 0; bi < arr.length; bi++){ var pv = Number(arr[bi].price) || 0; if(pv > 0 && pv < bp){ bp = pv; best = arr[bi]; } }
+        if(best && window.jb360FlightsDetail && typeof window.jb360FlightsDetail.openAlert === 'function'){ window.jb360FlightsDetail.openAlert(best); }
+      }catch(eB){}
+    });
     var chips = document.getElementById('v347DealsChips');
     chips.addEventListener('click', function(ev){
       var n = ev && ev.target, d = 0;
@@ -515,7 +654,22 @@
     var body = document.getElementById('v347DealsBody');
     body.addEventListener('click', function(ev){
       var n = ev && ev.target, d = 0;
-      while(n && d < 6){ try{ if(n.getAttribute){ var u = n.getAttribute('data-v347-link'); if(u){ try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); } else { window.open(u, '_blank'); } }catch(e1){ try{ window.open(u, '_blank'); }catch(e2){} } return; } } }catch(e0){} n = n.parentNode; d++; }
+      while(n && d < 8){
+        try{
+          if(n.getAttribute){
+            if(n.getAttribute('data-v347-refresh')){ load(STATE.origin, true); return; }
+            var ix = n.getAttribute('data-v347-idx');
+            if(ix !== null && ix !== ''){
+              var dd = STATE.deals[Number(ix)];
+              /* v360: 카드 탭 → 노선 상세 시트 (모듈이 없으면 예약 링크로 폴백) */
+              if(dd && window.jb360FlightsDetail && typeof window.jb360FlightsDetail.open === 'function' && window.jb360FlightsDetail.open(dd)) return;
+            }
+            var u = n.getAttribute('data-v347-link');
+            if(u){ try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); } else { window.open(u, '_blank'); } }catch(e1){ try{ window.open(u, '_blank'); }catch(e2){} } return; }
+          }
+        }catch(e0){}
+        n = n.parentNode; d++;
+      }
     });
     return modal;
   }
@@ -539,7 +693,7 @@
     STATE.fieldMode = fieldModeOf(STATE.deals);
     if(STATE.loading){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus">' + esc(t('loading')) + '</div>'; }
     else if(STATE.err){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="' + esc(STATE.err) + '">' + esc(STATE.err) + '</div>'; }
-    else if(!vis.length){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="empty">' + esc(t('empty')) + '</div>'; }
+    else if(!vis.length){ body.innerHTML = '<div class="v347dnote" id="v347DealsStatus" data-v347-err="empty">' + esc(t('empty')) + '</div><button type="button" class="v347demptyRef" id="v347DealsEmptyRefresh" data-v347-refresh="1">' + esc(t('refresh')) + '</button>'; }
     else {
       var hist = histGet();
       var cheapest = null, cheapestPrice = Infinity;
@@ -552,18 +706,31 @@
         var nm = cityName(dest);
         var stops = Number(d.changes) || 0;
         var days = daysOf(d);
-        var meta = periodText(d) + (periodText(d) ? ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n: stops }) : t('direct'));
+        var ft = flightTimes(d);
+        var airTxt = airlineText(d);
+        var meta = periodText(d) + (periodText(d) ? ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n: stops }) : t('direct')) + (airTxt ? ' · ' + airTxt : '');
+        var avgN = Number(d.avgPrice);
+        var hasAvg = hasOwn(d, 'avgPrice') && d.avgPrice != null && isFinite(avgN) && avgN > 0;
         var isLow = (cheapest && d === cheapest && Number(d.price) > 0);
-        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-link="' + esc(linkedUrl(d.link)) + '" data-v347-drop="' + (pct != null && pct > 0 ? esc(pctText(pct)) : '') + '">' +
+        var timesRow = '';
+        if(ft){
+          timesRow = '<div class="v347dtimes">' + esc(t('dep', { t: ft.dep })) + ' → ' + esc(t('arr', { t: ft.arr })) +
+            (ft.plus > 0 ? '<small class="v347dplus">(+' + ft.plus + ')</small>' : '') +
+            ' <span class="v347ddur">· ' + esc(fmtDuration(ft.dur)) + '</span></div>';
+        }
+        var avgRow = hasAvg ? '<div class="v347davg">' + esc(t('avg', { p: fmtMoney(avgN) })) + '</div>' : '';
+        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-idx="' + STATE.deals.indexOf(d) + '" data-v347-link="' + esc(linkedUrl(d.link)) + '" data-v347-drop="' + (pct != null && pct > 0 ? esc(pctText(pct)) : '') + '">' +
           '<div class="v347dtop">' +
             '<span class="v347dflag" aria-hidden="true">' + flagOf(dest) + '</span>' +
             '<span class="v347droute">' + esc(originName(d.origin || STATE.origin)) + ' ↔ ' + esc(nm) + (days ? ' <small class="v347ddays">' + esc(daysText(days)) + '</small>' : '') + '</span>' +
             (pct != null && pct > 0 ? '<span class="v347ddrop">' + esc(t('drop', { p: pctText(pct) })) + '</span>' : '') +
           '</div>' +
+          timesRow +
           '<div class="v347dmeta">' + esc(meta) + '</div>' +
+          avgRow +
           '<div class="v347dbottom">' +
             (isLow ? '<span class="v347dlow">' + esc(t('lowest')) + '</span>' : '') +
-            '<span class="v347dprice">' + esc(fmtWon(d.price)) + '</span>' +
+            '<span class="v347dprice">' + esc(fmtMoney(d.price)) + '</span>' +
             '<span class="v347dbook">' + esc(t('book')) + '</span>' +
           '</div>' +
         '</button>';
@@ -574,6 +741,8 @@
     var upd = updatedFull(STATE.cachedAt);
     q('v347DealsUpd').textContent = upd;
     q('v347DealsRefresh').textContent = t('refresh');
+    var bell = q('v347DealsBell');
+    if(bell){ bell.textContent = t('alertBtn'); bell.style.display = vis.length ? '' : 'none'; }
   }
   function load(origin, force){
     if(origin) STATE.origin = String(origin).toUpperCase();
@@ -581,7 +750,8 @@
     STATE.loading = true; STATE.err = ''; STATE.deals = []; STATE.notice = ''; STATE.cachedAt = 0; STATE.drops = {};
     paint();
     if(typeof fetch !== 'function'){ STATE.loading = false; STATE.err = t('pending'); if(seq === STATE.seq) paint(); return Promise.resolve(false); }
-    var url = workerBase() + '/flights/deals?origin=' + encodeURIComponent(STATE.origin) + '&currency=krw&limit=12&intlOnly=1' + (force ? '&_=' + Date.now() : '');
+    /* v360: locale=<앱 언어> + 워커가 통화 자동 매핑(ko=krw · en=usd · ja=jpy …) — 서버 KV 캐시도 locale 별로 분리된다 */
+    var url = workerBase() + '/flights/deals?origin=' + encodeURIComponent(STATE.origin) + '&locale=' + encodeURIComponent(lang()) + '&limit=12&intlOnly=1' + (force ? '&_=' + Date.now() : '');
     var to = null;
     var opts = { method: 'GET', headers: { 'Accept': 'application/json' } };
     try{ if(typeof AbortController === 'function'){ var ac = new AbortController(); opts.signal = ac.signal; to = setTimeout(function(){ try{ ac.abort(); }catch(e0){} }, 9000); } }catch(eA){}
@@ -595,10 +765,12 @@
         STATE.deals = res.json.deals || [];
         STATE.cachedAt = Number(res.json.cachedAt) || Date.now();
         STATE.notice = String(res.json.notice || '');
+        STATE.currency = String(res.json.currency || 'krw').toLowerCase();
+        STATE.locale = lang();
         STATE.drops = {};
         if(STATE.deals.length){
           var hist = histGet(); var now = Date.now();
-          for(var i = 0; i < STATE.deals.length; i++){ var d = STATE.deals[i]; if(!d || !d.destination) continue; var dk = String(d.destination).toUpperCase(); STATE.drops[dk] = dropPctOf(d, hist); if(Number(d.price) > 0){ hist[STATE.origin + ':' + dk] = { price: Number(d.price), at: now }; } }
+          for(var i = 0; i < STATE.deals.length; i++){ var d = STATE.deals[i]; if(!d || !d.destination) continue; var dk = String(d.destination).toUpperCase(); STATE.drops[dk] = dropPctOf(d, hist); if(Number(d.price) > 0){ hist[histKey(STATE.origin, dk)] = { price: Number(d.price), at: now }; } }
           histSet(hist);
         }
         paint();
@@ -622,12 +794,16 @@
   function open(origin){
     var m = ensureDom();
     modal.hidden = false;
+    try{ if(document.body && document.body.classList) document.body.classList.add('v360DealsOpen'); }catch(eO){}
+    var lgNow = lang();
+    if(STATE.locale !== lgNow){ STATE.deals = []; STATE.err = ''; STATE.cachedAt = 0; }
     paint();
     load(origin || STATE.origin, false);
     return true;
   }
   function close(){
     if(modal) modal.hidden = true;
+    try{ if(document.body && document.body.classList) document.body.classList.remove('v360DealsOpen'); }catch(eC){}
     return true;
   }
   function init(){
@@ -635,11 +811,18 @@
     try{
       document.addEventListener('keydown', function(ev){ if(modal && !modal.hidden && ev && (ev.key === 'Escape' || ev.keyCode === 27)) close(); });
     }catch(e1){}
+    try{
+      /* v360: 앱 언어가 바뀌면 목록을 비우고 새 locale·통화로 다시 불러온다 */
+      document.addEventListener('change', function(ev){
+        try{ if(ev && ev.target && ev.target.id === 'uiLangSel' && modal && !modal.hidden){ STATE.deals = []; STATE.err = ''; STATE.cachedAt = 0; STATE.locale = lang(); load(STATE.origin, true); } }catch(eL){}
+      }, true);
+    }catch(e2){}
   }
   try{
     if(typeof window !== 'undefined'){
       window.jb347Flights = {
-        version: 359, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        version: 360, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        fmtMoney: fmtMoney, currencyOf: currencyOf, airlineName: airlineName, airlineText: airlineText, flightTimes: flightTimes, fmtDuration: fmtDuration, histKey: histKey,
         fmtDay: fmtDay, daysOf: daysOf, daysText: daysText, tripLabel: tripLabel, periodText: periodText, updatedFull: updatedFull,
         originName: originName, cityName: cityName, cityMap: CITY_R, linkedUrl: linkedUrl, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,
         sortDeals: sortDeals, visibleDeals: visibleDeals, pctText: pctText, setSort: setSort, MIN_DROP: MIN_DROP, LS_SORT: LS_SORT

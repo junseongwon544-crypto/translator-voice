@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.159', en:'June bee Version 1.0.159', ja:'June bee Version 1.0.159', zh:'June bee Version 1.0.159', th:'June bee Version 1.0.159', vi:'June bee Version 1.0.159', es:'June bee Version 1.0.159'},
+    appVersion:{ko:'June bee Version 1.0.160', en:'June bee Version 1.0.160', ja:'June bee Version 1.0.160', zh:'June bee Version 1.0.160', th:'June bee Version 1.0.160', vi:'June bee Version 1.0.160', es:'June bee Version 1.0.160'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 무료 체험 안내', en:'🎁 Free trial details', ja:'🎁 無料体験のご案内', zh:'🎁 免费体验说明', th:'🎁 รายละเอียดทดลองใช้ฟรี', vi:'🎁 Thông tin dùng thử miễn phí', es:'🎁 Detalles de la prueba gratis'},

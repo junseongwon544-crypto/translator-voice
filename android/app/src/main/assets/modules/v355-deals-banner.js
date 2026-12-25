@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 359;
+  var VERSION = 360;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
@@ -56,7 +56,7 @@
   var LS_BAR = 'jb355_deals_bar_v1';
   var LS_ORIGIN = 'jb355_deals_origin_v1';
   var SLOT_MS = 6000;
-  var STATE = { deals:[], loading:false, err:'', origin:'', seq:0, fetchedAt:0, cc:'', src:'', popupOpen:false, popupDone:false, barShown:false, slotYield:false, blockedByManual:false };
+  var STATE = { deals:[], loading:false, err:'', origin:'', seq:0, fetchedAt:0, cc:'', src:'', popupOpen:false, popupDone:false, barShown:false, slotYield:false, blockedByManual:false, currency:'krw', locale:'ko' };
 
   /* ---------- 국가 판별 (위치 캐시 → 타임존 → 앱 언어) ---------- */
   var TZ_CC = {
@@ -124,6 +124,8 @@
       if(v >= 10000) return Math.round(v / 10000) + '만 원';
       try{ return v.toLocaleString('ko-KR') + '원'; }catch(e0){ return String(v) + '원'; }
     }
+    /* v360: 응답 currency(ko=krw · en=usd · ja=jpy …)에 맞춰 표기 */
+    try{ var f0 = fl(); if(f0 && f0.fmtMoney) return f0.fmtMoney(v, STATE.currency || 'krw'); }catch(eM){}
     try{ return '₩' + v.toLocaleString('en-US'); }catch(e1){ return '₩' + v; }
   }
   /* ---------- v358: v347-flights 공통 표기 도우미 (없으면 로컬 폴백) ---------- */
@@ -190,7 +192,8 @@
     if(typeof fetch !== 'function'){ STATE.deals = []; STATE.err = 'offline'; afterDeals(); return Promise.resolve(false); }
     var seq = ++STATE.seq;
     STATE.loading = true;
-    var url = workerBase() + '/flights/deals?origin=' + encodeURIComponent(STATE.origin) + '&currency=krw&limit=12&intlOnly=1';
+    /* v360: locale=<앱 언어> — 워커가 통화 자동 매핑 · 캐시도 locale 별 분리 */
+    var url = workerBase() + '/flights/deals?origin=' + encodeURIComponent(STATE.origin) + '&locale=' + encodeURIComponent(lang()) + '&limit=12&intlOnly=1';
     var opts = { method:'GET', headers:{ 'Accept':'application/json' } };
     var to = null;
     try{ if(typeof AbortController === 'function'){ var ac = new AbortController(); opts.signal = ac.signal; to = setTimeout(function(){ try{ ac.abort(); }catch(e0){} }, 9000); } }catch(eA){}
@@ -211,6 +214,8 @@
         try{ var f3 = fl(); if(f3 && f3.filterDeals) arr = f3.filterDeals(arr); }catch(eF0){}
         STATE.deals = arr.slice(0, 12);
         STATE.fetchedAt = Number(res.json.cachedAt) || Date.now();
+        STATE.currency = String(res.json.currency || 'krw').toLowerCase();
+        STATE.locale = lang();
         STATE.err = STATE.deals.length ? '' : 'empty';
       } else {
         STATE.deals = []; STATE.err = 'empty';
@@ -546,7 +551,7 @@
     }catch(e4){}
     try{
       document.addEventListener('change', function(ev){
-        try{ if(ev && ev.target && ev.target.id === 'uiLangSel'){ setTimeout(function(){ renderAll(); slotTick(); }, 420); } }catch(e0){}
+        try{ if(ev && ev.target && ev.target.id === 'uiLangSel'){ setTimeout(function(){ try{ if(STATE.locale !== lang()) loadDeals(); }catch(eR){} renderAll(); slotTick(); }, 420); } }catch(e0){}
       }, true);
     }catch(e5){}
   }
