@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 361;
+  var VERSION = 362;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -177,24 +177,26 @@
       j.launcherHiddenReason = w;
     }catch(e){}
   }
+  function restoreLauncher(l){
+    if(!l || !l.__v356cyc) return;
+    l.__v356cyc = false;
+    try{ l.removeAttribute('data-v356-mode'); l.classList.remove('v357lcm'); }catch(e0){}
+    if(l.__v356orig != null) try{ l.innerHTML = l.__v356orig; }catch(e1){}
+    try{ if(l.__v356origAria != null) l.setAttribute('aria-label', l.__v356origAria); }catch(e2){}
+    try{ if(l.__v356origTitle != null) l.title = l.__v356origTitle; }catch(e3){}
+  }
   function paintLauncher(){
     var l = el('ch3Launcher'); if(!l) return;
-    if(!isModeCycle()){
-      if(l.__v356cyc){
-        l.__v356cyc = false;
-        try{ l.removeAttribute('data-v356-mode'); l.classList.remove('v357lcm'); }catch(e0){}
-        if(l.__v356orig) try{ l.innerHTML = l.__v356orig; }catch(e1){}
-      }
-      return;
-    }
-    if(!l.__v356orig) try{ l.__v356orig = l.innerHTML; }catch(e2){}
     var comm = el('v276CommModal'); var inComm = !!(comm && !comm.hidden);
     var ch3 = el('ch3App'); var inCh3 = !!(ch3 && !ch3.hidden);
+    /* v362: 두 화면 전환 알약은 여행자 커뮤니티 창 ↔ BeeChat 화면 사이에서만 바뀐다.
+       번역기·비서 화면(둘 다 닫힘)에서는 화면 모드와 상관없이 일반 💬 BeeChat 알약 그대로(모양·문구·클릭). */
+    if(!isModeCycle() || (!inComm && !inCh3)){ restoreLauncher(l); return; }
+    if(l.__v356orig == null){
+      try{ l.__v356orig = l.innerHTML; l.__v356origAria = l.getAttribute('aria-label'); l.__v356origTitle = l.title; }catch(e2){}
+    }
     /* 작은 아이콘 = 지금 큰 화면의 '반대쪽' — 커뮤니티 화면이면 💬 BeeChat, BeeChat 화면이면 🌏 여행자 커뮤니티 */
-    var other;
-    if(inComm) other = 'chat';
-    else if(inCh3) other = 'comm';
-    else other = (screenMode() === 'beechat') ? 'comm' : 'chat';
+    var other = inComm ? 'chat' : 'comm';
     var lab = other === 'chat' ? t('launcherToChat') : t('launcherToComm');
     var ico = other === 'chat' ? '💬' : '🌏';
     var sig = other + '|' + lab;
@@ -256,6 +258,8 @@
         lsSet(LS_SCREENMODE, 'beechat');
         paintModeButtons();
         toast(t('modeBeechatToast'));
+        /* v362: BeeChat 모드 = 비챗이 메인 — 커뮤니티 창이 뒤에 열려 있으면 닫아 두 화면(비챗↔커뮤니티)만 남긴다 */
+        try{ var cmB = el('v276CommModal'); if(cmB && !cmB.hidden) cmB.hidden = true; }catch(eH){}
         try{ openBeechat(); }catch(e1){}
         setTimeout(paintLauncher, 80); setTimeout(paintLauncher, 360);
       });
@@ -269,6 +273,9 @@
         lsSet(LS_SCREENMODE, 'community');
         paintModeButtons();
         toast(t('modeCommunityToast'));
+        /* v362: 커뮤니티 모드 = 여행자 커뮤니티가 메인 — BeeChat 이 열려 있으면 닫고, 이미 커뮤니티가 열려 있으면 그대로 두고 아니면 연다(비서 모드에서도 동일) */
+        try{ var ch3c = el('ch3App'); if(ch3c && !ch3c.hidden){ if(typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); else ch3c.hidden = true; } }catch(eX){}
+        try{ var cm0 = el('v276CommModal'); if(!(cm0 && !cm0.hidden)) openCommunityFromLauncher(); }catch(e1){}
         setTimeout(paintLauncher, 80); setTimeout(paintLauncher, 360);
       });
     }
@@ -438,6 +445,7 @@
         screenMode: screenMode, isBeechatMode: isBeechatMode, isCommunityMode: isCommunityMode, isModeCycle: isModeCycle, LS: { SCREENMODE: LS_SCREENMODE, BG: LS_BG_STANDBY },
         standbyTranslator: standbyTranslator, goTranslatorMain: goTranslatorMain, closeCh3ByApi: closeCh3ByApi,
         ensureModeButton: ensureModeButton, paintLauncher: paintLauncher, paintModeButtons: paintModeButtons, hookLauncherReason: hookLauncherReason,
+        openCommunityFromLauncher: openCommunityFromLauncher, openBeechatDirect: openBeechatDirect,
         ensureGroupLegend: ensureGroupLegend, fixGroupTTL: fixGroupTTL, roomKindOf: roomKindOf,
         closeGroupNotice: closeGroupNotice, groupNoticeClosed: groupNoticeClosed, LS_GROUP_NOTICE: LS_GROUP_NOTICE
       };

@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 361;
+  var VERSION = 362;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -52,7 +52,8 @@
     isFriend:{ko:'친구', en:'Friend', ja:'友だち', zh:'好友', th:'เพื่อน', vi:'Bạn bè', es:'Amigo'},
     friendReqSent:{ko:'친구 신청을 보냈어요', en:'Friend request sent', ja:'友だち申請を送りました', zh:'已发送好友申请', th:'ส่งคำขอเป็นเพื่อนแล้ว', vi:'Đã gửi lời mời kết bạn', es:'Solicitud de amistad enviada'},
     friendReqPending:{ko:'친구 신청을 기기에 저장했어요 · 서버 반영 대기', en:'Friend request saved on device · waiting for server sync', ja:'友だち申請を端末に保存しました · サーバー反映待ち', zh:'好友申请已保存到设备 · 等待服务器同步', th:'บันทึกคำขอเป็นเพื่อนในเครื่องแล้ว · รอซิงก์เซิร์ฟเวอร์', vi:'Đã lưu lời mời kết bạn trên thiết bị · chờ đồng bộ máy chủ', es:'Solicitud guardada en el dispositivo · pendiente de sincronizar'},
-    noHandleYet:{ko:'아직 ID가 없어요', en:'No ID yet', ja:'まだIDがありません', zh:'还没有ID', th:'ยังไม่มี ID', vi:'Chưa có ID', es:'Aún no tienes ID'}
+    noHandleYet:{ko:'아직 ID가 없어요', en:'No ID yet', ja:'まだIDがありません', zh:'还没有ID', th:'ยังไม่มี ID', vi:'Chưa có ID', es:'Aún no tienes ID'},
+    stLocked:{ko:'ID는 한 번만 바꿀 수 있어요', en:'You can change your ID only once', ja:'IDは一度だけ変更できます', zh:'ID只能更改一次', th:'เปลี่ยน ID ได้เพียงครั้งเดียว', vi:'Bạn chỉ có thể đổi ID một lần', es:'Solo puedes cambiar tu ID una vez'}
   };
   function tr(k, vars){
     var s = L(T[k] || {}) || k;
@@ -90,12 +91,49 @@
   var HANDLE_RE = /^[a-z0-9_]{4,12}$/;
   function normHandle(v){ return String(v == null ? '' : v).trim().replace(/^@+/, '').toLowerCase(); }
   function validHandle(h){ return HANDLE_RE.test(String(h || '')); }
-  function getMyHandleObj(){ var o = jparse(lsGet(LS_HANDLE)); return (o && o.handle) ? o : null; }
+  function handleStore(){ var o = jparse(lsGet(LS_HANDLE)); return (o && typeof o === 'object') ? o : null; }
+  function getMyHandleObj(){ var o = handleStore(); return (o && o.handle) ? o : null; }
   function getMyHandle(){ var o = getMyHandleObj(); return o ? String(o.handle) : ''; }
+  /* v362: BeeChat ID(@handle)는 최초 발급 후 1회만 변경 가능 — 서버가 idChangeCount/canChange:false 를 주면 그 값을 우선 */
+  function getChangedCount(){ var o = handleStore(); return o ? Math.max(0, Math.floor(Number(o.changedCount) || 0)) : 0; }
+  function isIdLocked(){ return getChangedCount() >= 1; }
+  function serverIdChangeCount(j){
+    if(!j || typeof j !== 'object') return null;
+    var cands = [j, j.profile, j.handle, j.data, j.result, j.me];
+    for(var i = 0; i < cands.length; i++){
+      var o = cands[i]; if(!o || typeof o !== 'object') continue;
+      var ks = ['idChangeCount', 'changedCount', 'handleChangeCount', 'id_changes'];
+      for(var k = 0; k < ks.length; k++){
+        var vv = o[ks[k]];
+        if(vv !== undefined && vv !== null && vv !== '' && !isNaN(Number(vv))) return Math.max(0, Math.floor(Number(vv)));
+      }
+      if(o.canChange === false || o.canChangeId === false || o.canChangeHandle === false) return 1;
+    }
+    return null;
+  }
+  function applyServerIdState(j){
+    var n = serverIdChangeCount(j);
+    if(n == null) return null;
+    var o = handleStore(); if(!o) return n;
+    o.changedCount = n; lsSet(LS_HANDLE, JSON.stringify(o));
+    return n;
+  }
   function setMyHandle(h, synced){
-    if(!h){ try{ localStorage.removeItem(LS_HANDLE); }catch(e0){} }
-    else lsSet(LS_HANDLE, JSON.stringify({ handle:String(h), synced:!!synced, ts:Date.now() }));
-    var st = ch3state(); if(st && st.profile){ try{ if(h) st.profile.handle = String(h); else delete st.profile.handle; }catch(e1){} }
+    var prev = handleStore() || {};
+    var prevHandle = String(prev.handle || '');
+    var cc = Math.max(0, Math.floor(Number(prev.changedCount) || 0));
+    var ever = !!prevHandle || !!prev.everIssued;
+    if(!h){
+      if(ever) lsSet(LS_HANDLE, JSON.stringify({ handle:'', synced:false, ts:Date.now(), changedCount:cc, everIssued:true }));
+      else { try{ localStorage.removeItem(LS_HANDLE); }catch(e0){} }
+      var st0 = ch3state(); if(st0 && st0.profile){ try{ delete st0.profile.handle; }catch(e1){} }
+      return;
+    }
+    var nh = String(h);
+    /* 최초 발급이 아닌 변경(다른 ID로 바꾸기·삭제 뒤 재발급)이면 변경 1회 사용 */
+    if(ever && nh !== prevHandle && cc < 1) cc = 1;
+    lsSet(LS_HANDLE, JSON.stringify({ handle:nh, synced:!!synced, ts:Date.now(), changedCount:cc, everIssued:true }));
+    var st = ch3state(); if(st && st.profile){ try{ st.profile.handle = nh; }catch(e2){} }
   }
   function handleMapGet(){ var o = jparse(lsGet(LS_HMAP)); return (o && typeof o === 'object') ? o : {}; }
   function handleMapSet(uid, h){ if(!uid || !h) return; try{ var o = handleMapGet(); o[uid] = String(h); lsSet(LS_HMAP, JSON.stringify(o)); }catch(e){} }
@@ -299,6 +337,10 @@
         'html[data-theme="dark"] #v361HandleStatus.ok{color:#4ADE80}' +
         '#v361HandleStatus.err{color:#b91c1c}' +
         'html[data-theme="dark"] #v361HandleStatus.err{color:#FF7066}' +
+        '#v361HandleStatus.lock{color:#b45309}' +
+        'html[data-theme="dark"] #v361HandleStatus.lock{color:#FBBF24}' +
+        '#v361HandleField .v361hfRow input:disabled{opacity:.6}' +
+        '#v361HandleCheck:disabled{opacity:.45;cursor:default}' +
         '#v361HandleField .v361hfRule{margin:2px 2px 0;font-size:10px;font-weight:700;line-height:1.35;color:var(--v-mute,#6E7686)}' +
         '@media (max-width:360px){#v361SearchBox{padding:8px}#v361SearchInput{font-size:12.5px}.v361srAdd{padding:5px 9px;font-size:11px}}';
       (document.head || document.documentElement).appendChild(st);
@@ -491,8 +533,21 @@
     s.className = 'v361hfSt' + (kind ? (' ' + kind) : '');
     s.textContent = text || '';
   }
+  /* v362: 잠김(1회 변경 사용) — 입력칸·확인 버튼을 막고 현재 ID 를 그대로 유지 */
+  function refreshLockUi(){
+    var inp = el('v361HandleInput'), ck = el('v361HandleCheck');
+    var locked = isIdLocked();
+    if(inp){
+      if(!!inp.disabled !== locked) inp.disabled = locked;
+      if(locked){ var mh = getMyHandle(); if(mh && String(inp.value || '') !== mh) inp.value = mh; }
+    }
+    if(ck && !!ck.disabled !== locked) ck.disabled = locked;
+    return locked;
+  }
   function refreshCheckUi(){
     var inp = el('v361HandleInput'); if(!inp) return;
+    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', tr('stLocked')); return; }
+    refreshLockUi();
     var v = normHandle(inp.value);
     var mine = getMyHandle();
     if(!v){ handleStatus('', ''); return; }
@@ -503,6 +558,7 @@
   }
   function checkHandle(cb){
     var inp = el('v361HandleInput'); if(!inp) return false;
+    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', tr('stLocked')); if(cb) cb(false); return false; }
     var v = normHandle(inp.value);
     if(v !== inp.value) inp.value = v;
     if(!validHandle(v)){ handleStatus('err', tr('stInvalid')); if(cb) cb(false); return false; }
@@ -527,6 +583,10 @@
           try{ clearTimeout(guard); }catch(e2){}
           if(CHECK.busy && CHECK.h === v){
             var j = res && res.j;
+            if(res && res.ok && j){
+              applyServerIdState(j);
+              if(isIdLocked()){ CHECK.busy = false; refreshLockUi(); handleStatus('lock', tr('stLocked')); if(cb) cb(false); return; }
+            }
             if(res && res.ok && j && j.ok !== false && (j.available === true || j.available === false)) done(j.available !== false, 'server');
             else { CHECK.busy = false; localCheck(); }
           }
@@ -549,6 +609,8 @@
         }).then(function(res){
           if(res && res.ok && res.j && res.j.ok !== false){
             setMyHandle(h, true);
+            try{ applyServerIdState(res.j); }catch(eS){}
+            try{ refreshLockUi(); }catch(eL){}
             try{ setTimeout(function(){ try{ ch3Toast(tr('saveDone')); }catch(eT){} }, 420); }catch(e0){ ch3Toast(tr('saveDone')); }
             if(cb) cb(true);
           } else localStore();
@@ -560,6 +622,7 @@
   function injectProfileEdit(app, st){
     try{
       var sheet = app.querySelector('.ch3-sheet'); if(!sheet) return false;
+      try{ if(st && st.profile) applyServerIdState(st.profile); }catch(eS0){}
       var saveBtn = sheet.querySelector('[data-act="profileSave"]');
       if(!el('v361HandleField')){
         var field = document.createElement('div');
@@ -594,6 +657,16 @@
             var inp2 = el('v361HandleInput'); if(!inp2) return;
             var v = normHandle(inp2.value);
             if(inp2.value !== v) inp2.value = v;
+            var mineLock = getMyHandle();
+            if(isIdLocked()){
+              /* v362: 1회 변경을 마쳤으면 새 ID 저장을 막는다(다른 프로필 항목 저장은 그대로 통과) */
+              if(v !== mineLock){
+                try{ ev.preventDefault(); ev.stopPropagation(); }catch(eL0){}
+                refreshLockUi(); handleStatus('lock', tr('stLocked'));
+                return;
+              }
+              return;
+            }
             if(!v){
               /* 빈 칸 = ID 없음(지우기) — 비우고 저장 진행 */
               if(getMyHandle()) setMyHandle('', false);
@@ -626,6 +699,7 @@
         };
         saveBtn.addEventListener('click', SAVE_HANDLER, true);
       }
+      try{ if(refreshLockUi()) handleStatus('lock', tr('stLocked')); }catch(eLk){}
       return true;
     }catch(e){ return false; }
   }
@@ -687,6 +761,7 @@
       window.jb361Ch3 = {
         version: VERSION, T: T, t: tr, _norm: normHandle, _valid: validHandle,
         getMyHandle: getMyHandle, getMyHandleObj: getMyHandleObj, setMyHandle: setMyHandle,
+        isIdLocked: isIdLocked, getChangedCount: getChangedCount,
         checkHandleLocal: localHandleTaken, searchLocal: localSearch, doSearch: doSearch, doRequest: doRequest,
         inject: injectAll, _search: function(){ return SEARCH; }, _check: function(){ return CHECK; },
         LS: { HANDLE: LS_HANDLE, REQ: LS_REQ, HMAP: LS_HMAP }, SAMPLE_DIR: SAMPLE_DIR,
