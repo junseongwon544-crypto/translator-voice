@@ -9298,7 +9298,9 @@ class MainActivity : Activity() {
             }
             val wv = WebView(this)
             appBrowserWebView = wv
-            var trOn = true
+            /* v359: 외부 예약 페이지(aviasales 등 제휴 도메인)는 자동 번역 기본 OFF — 사이트 자체 언어 그대로 */
+            var trOn = !v359IsBookingHost(url)
+            var trTouched = false
             val trTl = v233TrLang(targetLang)
             val addrEdit = EditText(this).apply {
                 setTextColor(Color.WHITE)
@@ -9387,6 +9389,7 @@ class MainActivity : Activity() {
             v233PaintTr()
             trBtn.setOnClickListener {
                 trOn = !trOn
+                trTouched = true
                 v233PaintTr()
                 try { wv.evaluateJavascript(v233TrScript(trOn, trTl), null) } catch (e: Exception) { }
             }
@@ -9474,6 +9477,13 @@ class MainActivity : Activity() {
                 override fun onPageStarted(view: WebView?, u: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, u, favicon)
                     try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
+                    /* v359: 사용자가 직접 토글하지 않았으면 예약·제휴 도메인에서만 자동 번역 OFF (그 외는 기본 ON) */
+                    try {
+                        if (!trTouched) {
+                            val wantOn = !v359IsBookingHost(u ?: "")
+                            if (wantOn != trOn) { trOn = wantOn; v233PaintTr() }
+                        }
+                    } catch (e: Exception) { }
                 }
 
                 override fun doUpdateVisitedHistory(view: WebView?, u: String?, isReload: Boolean) {
@@ -9565,6 +9575,17 @@ class MainActivity : Activity() {
         }
     }
 
+    /** v359: 외부 예약·제휴 사이트(aviasales 등) — 그 사이트 자체 언어로 보여 주려고 앱 자동 번역을 기본 OFF로 연다 */
+    private fun v359IsBookingHost(raw: String): Boolean {
+        val h = try { Uri.parse((raw ?: "").trim()).host?.lowercase(Locale.ROOT) ?: "" } catch (e: Exception) { "" }
+        if (h.isEmpty()) return false
+        val hosts = listOf("aviasales", "jetradar", "hotellook", "agoda", "booking.com", "trip.com", "ctrip", "tripadvisor",
+            "expedia", "hotels.com", "kayak", "skyscanner", "momondo", "airbnb", "priceline", "traveloka", "klook",
+            "tiket.com", "twiket", "onlinetours", "level.travel", "cheaptickets", "tutu.ru", "biletix", "flightnetwork")
+        for (x in hosts) { if (h.contains(x)) return true }
+        return false
+    }
+
     /** v233: 주소창에 친 글자 → 이동할 URL. http(s) 는 그대로, 도메인이면 https:// 를 붙이고, 그 밖의 검색어는 Google 검색. */
     private fun v233BrowserTarget(raw: String): String {
         val s = (raw ?: "").trim()
@@ -9583,7 +9604,10 @@ class MainActivity : Activity() {
         return "https://www.google.com/search?q=" + Uri.encode(s)
     }
 
-    /** v233: 구글 번역 응답(gtx·clients5)을 한 덩어리 번역문으로 — index.html gtxParse 와 같은 모양 처리 */
+    /** v233: 구글 번역 응답(gtx·clients5)을 한 덩어리 번역문으로 — index.html gtxParse 와 같은 모양 처리
+     *  v359 수정: gtx 응답은 [[["번역문","원문",...], ...], null, "en", null, null, null, 0.94, null, [["en"],[0.94],["en"]]]
+     *  처럼 번역문이 a[0] 에만 있다. 예전에는 a 전체를 돌아 a[7] 의 언어 코드·신뢰도 숫자까지 붙었다("부산en0.94626474en").
+     *  이제는 a[0] 의 각 문장 항목에서 0번(번역문) 문자열만 꺼낸다. */
     private fun v233ParseGtx(a: JSONArray): String {
         if (a.length() == 0) return ""
         var flat = true
@@ -9594,12 +9618,13 @@ class MainActivity : Activity() {
             return sb.toString().trim()
         }
         val sb = StringBuilder()
-        for (k in 0 until a.length()) {
-            val seg = a.optJSONArray(k) ?: continue
+        val seg = a.optJSONArray(0)
+        if (seg != null) {
             if (seg.length() > 0 && seg.opt(0) is JSONArray) {
                 for (j in 0 until seg.length()) {
                     val s = seg.optJSONArray(j) ?: continue
-                    sb.append(s.optString(0, ""))
+                    val t = s.optString(0, "")
+                    if (t.isNotEmpty()) sb.append(t)
                 }
             } else if (seg.opt(0) is String) {
                 sb.append(seg.optString(0, ""))

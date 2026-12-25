@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 358;
+  var VERSION = 359;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
@@ -112,9 +112,12 @@
   var EN_CITY = { BKK:'Bangkok', HKT:'Phuket', CNX:'Chiang Mai', NRT:'Tokyo Narita', HND:'Tokyo Haneda', KIX:'Osaka', FUK:'Fukuoka', CTS:'Sapporo', OKA:'Okinawa', TPE:'Taipei', HKG:'Hong Kong', SIN:'Singapore', SGN:'Ho Chi Minh', DAD:'Da Nang', HAN:'Hanoi', KUL:'Kuala Lumpur', MNL:'Manila', CEB:'Cebu', DPS:'Bali', DEL:'Delhi', SYD:'Sydney', GUM:'Guam', SAW:'Istanbul', CDG:'Paris', FRA:'Frankfurt', LAX:'Los Angeles', JFK:'New York', KMG:'Kunming', PEK:'Beijing', PVG:'Shanghai', UBN:'Ulaanbaatar', VVO:'Vladivostok' };
   function cityName(code){
     var c = String(code || '').toUpperCase();
-    try{ if(lang() === 'ko' && window.jb347Flights && window.jb347Flights.iata && window.jb347Flights.iata[c]) return String(window.jb347Flights.iata[c]); }catch(e0){}
+    /* v359: v347-flights 의 7개 국어 도시명 표를 그대로 쓴다 (SEL·YNJ·HPH·TAO·TYO …) */
+    try{ var f = fl(); if(f && typeof f.cityName === 'function'){ var v = f.cityName(c); if(v && v !== c) return String(v); } }catch(e0){}
+    try{ if(window.jb347Flights && window.jb347Flights.iata && window.jb347Flights.iata[c]) return String(window.jb347Flights.iata[c]); }catch(e1){}
     return EN_CITY[c] || c;
   }
+  function linkOf(u){ try{ var f = fl(); if(f && typeof f.linkedUrl === 'function') return f.linkedUrl(u); }catch(e){} return String(u || ''); }
   function fmtPrice(n){
     var v = Math.round(Number(n) || 0);
     if(lang() === 'ko'){
@@ -339,6 +342,8 @@
   }
   function openLink(u){
     try{ if(!u) return false; }catch(e0){}
+    /* v359: 예약 링크에 앱 언어 locale·currency 붙이기 (v347-flights.linkedUrl) */
+    try{ var fL = fl(); if(fL && typeof fL.linkedUrl === 'function') u = fL.linkedUrl(u); }catch(eL){}
     try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); return true; } }catch(e1){}
     try{ window.open(u, '_blank'); return true; }catch(e2){}
     return false;
@@ -357,7 +362,7 @@
     var meta = (per ? per + ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n:stops }) : t('direct'));
     var pct = dropOf(d);
     var badge = (pct !== null && pct >= 20) ? '<i class="v355dpDrop">' + esc(dropPctTxt(pct)) + '</i>' : '';
-    return '<button type="button" class="v355dpDeal" data-v355-link="' + esc(d.link || '') + '">' +
+    return '<button type="button" class="v355dpDeal" data-v355-link="' + esc(linkOf(d.link)) + '">' +
       '<span class="v355dpCity">' + flagOf(dest) + ' ' + esc(cityName(dest)) + (days ? ' <small>' + esc(daysText(days)) + '</small>' : '') + '</span>' +
       '<span class="v355dpPrice">' + badge + esc(fmtPrice(d.price)) + '</span>' +
       '<span class="v355dpMeta">' + esc(meta) + '</span>' +

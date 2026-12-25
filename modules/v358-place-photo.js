@@ -1,17 +1,17 @@
 /* =====================================================================
-   v358 🏞️ GPS 기반 명소·지형 사진 카드 (modules/v358-place-photo.js)
+   v359 🏞️ GPS 기반 명소·지형 사진 카드 (modules/v358-place-photo.js)
      · 자리: 여행 비서 홈(3×3 아래 · TRAVEL VOICE 위) + 커뮤니티 홈 빈 공간 — 둥근 와이드 배너 1장씩
-     · 1순위: 무료 Wikipedia GeoSearch + pageimages(Wikimedia Commons · 키 불필요 · CC)
-       → 현재 위치(GPS · window.jb169.geolocate = 날씨 위치 브리지와 같은 GPS) 반경 명소 사진 + 한 줄 이름
-       (한국어 우선, 없으면 원어) · 탭 → Google Maps
-     · 2순위 폴백: 근처 명소 없음/오프라인/위치 권한 없음 → 기본 풍경 4종(산악·바다·도시·들판 · Wikimedia 고정 URL)
-       이미지마저 실패하면 그라데이션 플레이스홀더
-     · 캐시: 위치 좌표 해시 + 24h TTL localStorage (jb358_place_cache_v1)
+     · 1순위(v359): Wikimedia Commons 파일 지오서치 (generator=geosearch · ggsnamespace=6 · ggsradius=10000 · ggslimit=30)
+       → 파일 좌표가 찍힌 근처 사진 후보 중 학교·역·관공서·병원·교회·주유소·가게·도로표지 같은 것 제외
+       → 가장 가까운 1장(앱 언어 이름이 있으면 우선) · 960px 썸네일 · extmetadata ImageDescription/ObjectName 으로 한 줄 이름
+     · 2순위: Wikipedia GeoSearch 중 pageimage 있는 문서만 + 문서 설명 키워드(공원·호수·산·사찰·박물관·해변…) 통과분
+     · 3순위: 기본 풍경 4종(산악·바다·도시·들판 · Wikimedia 고정 URL) · 이미지마저 실패하면 그라데이션
+     · 캐시: 위치 좌표 해시 + 언어 + 소스 버전(':c1') · 24h TTL localStorage (jb358_place_cache_v1) — v358 캐시 자동 무효화
      · 실패 시 조용히 숨김(에러 토스트 X) · timeout 2.5초 · pointer-events / 터치 방해 0 · prefers-reduced-motion 존중
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 358;
+  var VERSION = 359;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -33,14 +33,18 @@
     if(vars){ for(var x in vars){ if(Object.prototype.hasOwnProperty.call(vars, x)) s = s.split('{' + x + '}').join(String(vars[x])); } }
     return s;
   }
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;'); }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
 
   var LS_CACHE = 'jb358_place_cache_v1';
+  var CACHE_VER = ':c1';   /* v359: 소스 버전 — 예전 v358 캐시('35.87,128.60,ko')는 자동으로 안 쓰이게 된다 */
   var TTL = 24 * 3600 * 1000;
   var FETCH_MS = 2500;
   var WIKI_LANGS = { ko:'ko', en:'en', ja:'ja', zh:'zh', th:'th', vi:'vi', es:'es' };
-  /* 2순위 폴백 기본 풍경 4종 — Wikimedia Commons 고정 URL (CC · 키 불필요) */
+  var COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+  var COMMONS_RADIUS = 10000;
+  var COMMONS_LIMIT = 30;
+  /* 3순위 폴백 기본 풍경 4종 — Wikimedia Commons 고정 URL (CC · 키 불필요) */
   var FALLBACK = [
     { k:'mountain', url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Barn_on_Mastl%C3%A9_mountain_Gherd%C3%ABina.jpg/960px-Barn_on_Mastl%C3%A9_mountain_Gherd%C3%ABina.jpg' },
     { k:'sea', url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Malapascua_%28island%29%2C_Bounty_Beach_with_palms%2C_Philippines.jpg/960px-Malapascua_%28island%29%2C_Bounty_Beach_with_palms%2C_Philippines.jpg' },
@@ -175,13 +179,15 @@
     return (Math.round(n / 100) / 10) + 'km';
   }
 
-  /* ---------- Wikipedia GeoSearch + pageimages ---------- */
-  function wikiUrl(wl, lat, lon, radius){
-    return 'https://' + wl + '.wikipedia.org/w/api.php?action=query&generator=geosearch' +
+  /* ---------- Wikimedia Commons 파일 지오서치 (v359 1순위) ---------- */
+  /* 주의: generator=geosearch 는 목록형(list=geosearch)과 달리 파라미터 앞에 g 를 하나 더 붙인다(ggscoord/ggsradius/ggsnamespace/ggslimit) */
+  function commonsUrl(lat, lon){
+    return COMMONS_API + '?action=query&generator=geosearch' +
       '&ggscoord=' + encodeURIComponent(Number(lat).toFixed(5) + '|' + Number(lon).toFixed(5)) +
-      '&ggsradius=' + radius + '&ggslimit=12&ggsnamespace=0' +
-      '&prop=pageimages|coordinates|description&piprop=thumbnail&pithumbsize=960&pilimit=12&colimit=12' +
-      '&format=json&origin=*';
+      '&ggsradius=' + COMMONS_RADIUS + '&ggsnamespace=6&ggslimit=' + COMMONS_LIMIT +
+      '&prop=imageinfo|coordinates&iiprop=url|extmetadata' +
+      '&iiextmetadatafilter=ImageDescription|ObjectName|Categories|GPSLatitude|GPSLongitude' +
+      '&iiurlwidth=960&format=json&origin=*';
   }
   function fetchJson(url, ms){
     if(typeof fetch !== 'function') return Promise.reject(new Error('no-fetch'));
@@ -192,6 +198,139 @@
       if(!r || !r.ok) throw new Error('http');
       return r.json();
     }, function(err){ if(to) clearTimeout(to); throw err; });
+  }
+  function metaVal(em, key){
+    try{ var o = em && em[key]; if(!o) return ''; return (typeof o === 'object') ? String(o.value || '') : String(o); }catch(e){ return ''; }
+  }
+  function cleanMeta(s){
+    try{
+      var x = String(s == null ? '' : s);
+      x = x.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ');
+      x = x.replace(/&nbsp;/gi, ' ').replace(/&quot;/g, '"').replace(/&#0*39;|&apos;|&#x27;/gi, "'")
+           .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      x = x.replace(/&#(\d+);/g, function(m, d){ var n = Number(d); return (n > 31 && n < 65536) ? String.fromCharCode(n) : ' '; });
+      x = x.replace(/\s+/g, ' ').trim();
+      return x;
+    }catch(e){ return ''; }
+  }
+  function cleanName(s, lg){
+    var x = cleanMeta(s);
+    if(!x) return '';
+    x = x.replace(/^File:/i, '');
+    x = x.replace(/\s*[-–—]\s*panoramio(\s*\(\d+\))?\s*$/i, '').trim();
+    if(/\.(jpe?g|png|gif|webp|tiff?|svg)$/i.test(x)) x = x.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ');
+    if(lg === 'ko' && /[가-힣]/.test(x)){
+      /* 한글 이름 뒤에 붙은 영문 지명 꼬리("수성못 오리떼 Taegu Korea") 정리 */
+      var trimmed = x.replace(/\s+(?:[A-Za-z][A-Za-z.'’(),-]*\s*)+$/, '').trim();
+      if(trimmed) x = trimmed;
+    }
+    if(x.length > 48) x = x.slice(0, 46).replace(/\s+\S*$/, '') + '…';
+    return x;
+  }
+  /* 제외 키워드 — 학교·역·관공서·아파트·병원·교회·주유소·가게·도로표지·집회 등 (영/한/일/중) */
+  var EXCLUDE_RE = /\b(school|elementary|middle school|high school|university|college|campus|academy|station|subway|metro|stn|railway|railroad|platform|turnstile|ticket gate|office|city hall|apartment|apt|villa|officetel|condo|hospital|clinic|pharmacy|church|cathedral|chapel|gas station|gasoline|petrol|lpg|store|mart|shop|mall|market|hotel|motel|inn|resort|restaurant|cafe|coffee|bakery|convenience|road sign|traffic sign|street sign|signage|signpost|parking|toilet|restroom|bank|post office|police|fire station|protest|rally|demonstration|billboard|banner|bus stop|bus|taxi|construction|map|diagram|logo|flag|poster|screenshot|chart|document|manuscript|specimen)\b/i;
+  var EXCLUDE_WORDS = [
+    '초등학교','중학교','고등학교','대학교','학교','병원','의원','약국','교회','성당','대성당','아파트','빌라','주유소','편의점','마트','상점','가게','호텔','여관','모텔','식당','카페','커피','베이커리','주차장','표지판','안내판','이정표','안내도','현수막','집회','시위','시청','구청','주민센터','우체국','은행','경찰서','소방서','정류장','역명판','승강장','개찰구','지하철','전철','기차역','산후조리원','공사','리조트',
+    '学校','小学校','中学校','高等学校','大学','駅','病院','教会','コンビニ','ホテル','ガソリンスタンド','駐車場','標識',
+    '學校','中學','大學','車站','醫院','教堂','酒店','便利店','加油站','商店','路牌','停車'
+  ];
+  function isExcluded(c){
+    var hay = ((c && c.title || '') + ' ' + (c && c.desc || '') + ' ' + (c && c.obj || '') + ' ' + (c && c.cats || '')).toLowerCase();
+    if(EXCLUDE_RE.test(hay)) return true;
+    for(var i = 0; i < EXCLUDE_WORDS.length; i++){
+      if(hay.indexOf(EXCLUDE_WORDS[i]) >= 0) return true;
+    }
+    return false;
+  }
+  function parseCommons(json, lat, lon){
+    var pages = (json && json.query && json.query.pages) || {};
+    var list = [];
+    for(var k in pages){
+      if(!Object.prototype.hasOwnProperty.call(pages, k)) continue;
+      var p = pages[k] || {}; if(!p.title) continue;
+      var ii = (p.imageinfo && p.imageinfo[0]) || {};
+      var em = ii.extmetadata || {};
+      var thumb = ii.thumburl || ii.url || '';
+      if(!thumb) continue;
+      var co = (p.coordinates && p.coordinates[0]) || {};
+      var gla = Number(metaVal(em, 'GPSLatitude')), glo = Number(metaVal(em, 'GPSLongitude'));
+      if(!isFinite(gla) || !isFinite(glo) || (gla === 0 && glo === 0)){ gla = Number(co.lat); glo = Number(co.lon); }
+      var hasGeo = isFinite(gla) && isFinite(glo) && (gla !== 0 || glo !== 0);
+      var dist = hasGeo ? haversineM(lat, lon, gla, glo) : 999999;
+      var idx = (typeof p.index === 'number') ? p.index : 999;
+      list.push({
+        title: String(p.title), file: String(p.title).replace(/^File:/i, ''),
+        desc: cleanMeta(metaVal(em, 'ImageDescription')),
+        obj: cleanMeta(metaVal(em, 'ObjectName')),
+        cats: cleanMeta(metaVal(em, 'Categories')),
+        thumb: thumb, w: Number(ii.thumbwidth) || 0,
+        lat: hasGeo ? gla : Number(lat), lon: hasGeo ? glo : Number(lon),
+        hasGeo: hasGeo, dist: dist, idx: idx, pageUrl: ii.descriptionurl || ''
+      });
+    }
+    /* 가까운 순 — 좌표가 있으면 실제 거리, 없으면 API 색인 순서(index) */
+    list.sort(function(a, b){
+      if(a.hasGeo && b.hasGeo) return a.dist - b.dist;
+      if(a.hasGeo !== b.hasGeo) return a.hasGeo ? -1 : 1;
+      return a.idx - b.idx;
+    });
+    return list;
+  }
+  /* 현재 언어 글자 판별 — 한국어면 한글 이름 후보를 우선 */
+  var SCRIPT = { ko:/[가-힣]/, ja:/[\u3040-\u30ff\u4e00-\u9fff]/, zh:/[\u4e00-\u9fff]/, th:/[\u0e00-\u0e7f]/ };
+  function nameOf(c, lg){
+    lg = lg || lang();
+    var nativeFirst = !!SCRIPT[lg];
+    var vals = nativeFirst ? [c.desc, c.obj, c.file] : [c.obj, c.desc, c.file];
+    var re = SCRIPT[lg];
+    if(re){
+      for(var i = 0; i < vals.length; i++){ var v = cleanName(vals[i], lg); if(v && re.test(v)) return v; }
+    }
+    for(var j = 0; j < vals.length; j++){ var w = cleanName(vals[j], lg); if(w) return w; }
+    return '';
+  }
+  function pickCommons(list, lg){
+    if(!list || !list.length) return null;
+    lg = lg || lang();
+    var ok = [];
+    for(var i = 0; i < list.length; i++){ if(!isExcluded(list[i])) ok.push(list[i]); }
+    if(!ok.length) return null;
+    var re = SCRIPT[lg] || null;
+    for(var ti = 0; ti < 4; ti++){
+      for(var j = 0; j < ok.length; j++){
+        var c = ok[j], nm = nameOf(c, lg); if(!nm) continue;
+        var big = c.w >= 320;
+        var mine = re ? re.test(nm) : true;
+        if(ti === 0 && big && mine) return c;
+        if(ti === 1 && big) return c;
+        if(ti === 2 && mine) return c;
+        if(ti === 3) return c;
+      }
+    }
+    return ok[0];
+  }
+  function tryCommons(lat, lon){
+    return fetchJson(commonsUrl(lat, lon), FETCH_MS).then(function(json){
+      var c = pickCommons(parseCommons(json, lat, lon), lang());
+      if(!c) return null;
+      var nm = nameOf(c, lang()) || cleanName(c.file, lang());
+      var dtx = c.hasGeo ? distText(c.dist) : '';
+      return {
+        src: 'commons', name: nm,
+        sub: dtx ? t('nearSub', { d: dtx }) : t('tapMap'),
+        desc: c.desc || '', thumb: c.thumb, lat: c.lat, lon: c.lon, dist:Math.round(c.dist),
+        w: c.w, pageUrl: c.pageUrl
+      };
+    });
+  }
+
+  /* ---------- 2순위: Wikipedia GeoSearch + pageimages (명소 문서만) ---------- */
+  function wikiUrl(wl, lat, lon, radius){
+    return 'https://' + wl + '.wikipedia.org/w/api.php?action=query&generator=geosearch' +
+      '&ggscoord=' + encodeURIComponent(Number(lat).toFixed(5) + '|' + Number(lon).toFixed(5)) +
+      '&ggsradius=' + radius + '&ggslimit=12&ggsnamespace=0' +
+      '&prop=pageimages|coordinates|description&piprop=thumbnail&pithumbsize=960&pilimit=12&colimit=12' +
+      '&format=json&origin=*';
   }
   function parseWiki(json, lat, lon){
     var pages = (json && json.query && json.query.pages) || {};
@@ -206,15 +345,29 @@
     list.sort(function(a, b){ return a.dist - b.dist; });
     return list;
   }
+  /* 문서 설명/제목이 명소 키워드에 걸리는 문서만 (학교·회사·아파트 같은 문서 거르기) */
+  var GOOD_RE = /\b(park|mountain|peak|beach|lake|pond|palace|temple|shrine|museum|gallery|landmark|garden|waterfall|valley|island|tower|observatory|plaza|square|bridge|fortress|ruins|monument|memorial|zoo|aquarium|forest|harbor|harbour|river|bay|coast|seaside|hot spring|viewpoint|lookout)\b/i;
+  var GOOD_WORDS = [
+    '공원','호수','저수지','해변','해수욕장','바다','궁궐','사찰','박물관','미술관','유적','문화재','기념관','폭포','계곡','섬','정원','타워','전망대','광장','유원지','동물원','수족관','온천','휴양림','수목원','성지','서원','향교','성곽','산성','왕릉','고분','한옥마을','관광','명소','기념공원','못',
+    '公園','名所','滝','渓谷','島','庭園','温泉',
+    '公园','景点','名胜','瀑布','园林'
+  ];
+  function isGoodDoc(p){
+    var hay = (String(p && p.title || '') + ' ' + String(p && p.desc || '')).toLowerCase();
+    if(GOOD_RE.test(hay)) return true;
+    for(var i = 0; i < GOOD_WORDS.length; i++){ if(hay.indexOf(GOOD_WORDS[i].toLowerCase()) >= 0) return true; }
+    if(/(?:^|[\s(,])산(?=$|[\s),.은는이가의을를에])/.test(hay)) return true;   /* '산' 한 글자는 낱말일 때만(부산·울산·산업 오인 방지) */
+    return false;
+  }
   function pickWiki(list, radius){
     if(!list || !list.length) return null;
+    var good = [];
+    for(var i = 0; i < list.length; i++){ if(isGoodDoc(list[i])) good.push(list[i]); }
+    if(!good.length) return null;
     var best = null;
-    for(var i = 0; i < list.length; i++){ if(list[i].w >= 320){ best = list[i]; break; } }
-    if(!best){
-      /* 큰 사진이 없으면 — 가까운 곳에서 1장 (해상도가 낮아도 배너는 채운다) */
-      for(var j = 0; j < list.length; j++){ if(list[j].w >= 200){ best = list[j]; break; } }
-    }
-    if(!best) best = list[0];
+    for(var a = 0; a < good.length; a++){ if(good[a].w >= 320){ best = good[a]; break; } }
+    if(!best){ for(var b = 0; b < good.length; b++){ if(good[b].w >= 200){ best = good[b]; break; } } }
+    if(!best) best = good[0];
     best._radius = radius;
     return best;
   }
@@ -223,7 +376,7 @@
       return pickWiki(parseWiki(json, lat, lon), radius);
     });
   }
-  function findPlace(lat, lon){
+  function findWiki(lat, lon){
     var lg = lang();
     var order = [];
     var first = WIKI_LANGS[lg] || 'en';
@@ -251,6 +404,13 @@
       }, function(){ /* 이 위키 실패 → 다음 */ idx++; ridx = 0; return next(); });
     }
     return next();
+  }
+  /* 1순위 Commons → 2순위 Wikipedia(명소 문서) → null(→ 기본 풍경) */
+  function findPlace(lat, lon){
+    return tryCommons(lat, lon).then(function(item){
+      if(item) return item;
+      return findWiki(lat, lon);
+    }, function(){ return findWiki(lat, lon); });
   }
   function fallbackItem(lat, lon){
     var seed = Math.abs(Math.round((Number(lat) || 0) * 1000)) + Math.abs(Math.round((Number(lon) || 0) * 1000));
@@ -308,7 +468,8 @@
         return;
       }
       STATE.lat = pos.lat; STATE.lon = pos.lon;
-      var key = coordKey(pos.lat, pos.lon); STATE.coord = key;
+      /* v359: 캐시 키에 소스 버전을 붙여 v358 캐시(좌표,언어)를 자동 무효화 */
+      var key = coordKey(pos.lat, pos.lon) + CACHE_VER; STATE.coord = key;
       var cached = cacheGet(key);
       if(cached){ STATE.loading = false; applyItem(cached, key); return; }
       findPlace(pos.lat, pos.lon).then(function(item){
@@ -332,7 +493,7 @@
       var lat = isFinite(Number(it.lat)) && Number(it.lat) !== 0 ? Number(it.lat) : STATE.lat;
       var lon = isFinite(Number(it.lon)) && Number(it.lon) !== 0 ? Number(it.lon) : STATE.lon;
       if(!isFinite(Number(lat)) || lat == null) return false;
-      var q = encodeURIComponent((it.src === 'wiki' && it.name ? it.name + ' ' : '') + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5));
+      var q = encodeURIComponent(((it.src === 'wiki' || it.src === 'commons') && it.name ? it.name + ' ' : '') + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5));
       var url = 'https://www.google.com/maps/search/?api=1&query=' + q;
       return openUrl(url);
     }catch(e){ return false; }
@@ -360,9 +521,10 @@
       window.jb358Place = {
         version: VERSION, T: T, t: t, state: function(){ return STATE; },
         ensureBanners: ensureBanners, refresh: refresh, paint: paint, open: openPlace,
-        findPlace: findPlace, fallbackItem: fallbackItem, distText: distText, haversineM: haversineM,
+        findPlace: findPlace, findWiki: findWiki, fallbackItem: fallbackItem, distText: distText, haversineM: haversineM,
         coordKey: coordKey, cacheGet: cacheGet, cachePut: cachePut, parseWiki: parseWiki,
-        LS_CACHE: LS_CACHE, TTL: TTL, FETCH_MS: FETCH_MS, FALLBACK: FALLBACK, MIN_DROP: 0,
+        commonsUrl: commonsUrl, parseCommons: parseCommons, pickCommons: pickCommons, nameOf: nameOf, isExcluded: isExcluded,
+        LS_CACHE: LS_CACHE, CACHE_VER: CACHE_VER, TTL: TTL, FETCH_MS: FETCH_MS, FALLBACK: FALLBACK, MIN_DROP: 0,
         _apply: function(item){ STATE.item = item; paint(); return STATE.item; },
         _hide: function(){ STATE.hidden = true; paint(); }
       };

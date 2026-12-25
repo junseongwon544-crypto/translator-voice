@@ -55,14 +55,219 @@
     return s;
   }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  /* v359: 예약 링크 언어·통화 자동 매칭 — 앱 언어에 맞춰 locale·currency 파라미터 (기존 값은 덮어쓰기) */
+  var LOC_CUR = { ko:['ko','krw'], en:['en','usd'], ja:['ja','jpy'], zh:['zh','cny'], th:['th','thb'], vi:['vi','vnd'], es:['es','eur'] };
+  function linkedUrl(u){
+    try{
+      var s = String(u || ''); if(!s) return '';
+      var lc = LOC_CUR[lang()] || LOC_CUR.en;
+      var loc = lc[0], cur = lc[1];
+      var out = s, hash = '';
+      var hi = out.indexOf('#');
+      if(hi >= 0){ hash = out.slice(hi); out = out.slice(0, hi); }
+      var hadLoc = /([?&])locale=/i.test(out), hadCur = /([?&])currency=/i.test(out);
+      if(hadLoc) out = out.replace(/([?&])locale=[^&#]*/i, '$1locale=' + loc);
+      if(hadCur) out = out.replace(/([?&])currency=[^&#]*/i, '$1currency=' + cur);
+      var add = '';
+      if(!hadLoc) add += 'locale=' + loc;
+      if(!hadCur) add += (add ? '&' : '') + 'currency=' + cur;
+      if(add) out += (out.indexOf('?') >= 0 ? '&' : '?') + add;
+      return out + hash;
+    }catch(e){ return String(u || ''); }
+  }
   var ORIGINS = [
     { code:'PUS', flag:'🇰🇷', ko:'부산·김해', name:{ko:'김해', en:'Gimhae', ja:'金海', zh:'金海', th:'กิมแฮ', vi:'Gimhae', es:'Gimhae'} },
     { code:'ICN', flag:'🇰🇷', ko:'인천', name:{ko:'인천', en:'Incheon', ja:'仁川', zh:'仁川', th:'อินชอน', vi:'Incheon', es:'Incheon'} },
     { code:'TAE', flag:'🇰🇷', ko:'대구', name:{ko:'대구', en:'Daegu', ja:'大邱', zh:'大邱', th:'แทกู', vi:'Daegu', es:'Daegu'} }
   ];
-  var IATA = { BKK:'방콕', HKT:'푸켓', CNX:'치앙마이', NRT:'도쿄 나리타', HND:'도쿄 하네다', KIX:'오사카', FUK:'후쿠오카', CTS:'삿포로', OKA:'오키나와', TPE:'타이베이', HKG:'홍콩', SIN:'싱가포르', SGN:'호치민', DAD:'다낭', HAN:'하노이', KUL:'쿠알라룸푸르', MNL:'마닐라', CEB:'세부', DPS:'발리', DEL:'델리', SYD:'시드니', GUM:'괌', SAW:'이스탄불', CDG:'파리', FRA:'프랑크푸르트', LAX:'로스앤젤레스', JFK:'뉴욕', KMG:'쿤밍', PEK:'베이징', PVG:'상하이', UBN:'울란바토르', VVO:'블라디보스토크', TAK:'다카마쓰' };
-  var EN_CITY = { BKK:'Bangkok', HKT:'Phuket', CNX:'Chiang Mai', NRT:'Tokyo Narita', HND:'Tokyo Haneda', KIX:'Osaka', FUK:'Fukuoka', CTS:'Sapporo', OKA:'Okinawa', TPE:'Taipei', HKG:'Hong Kong', SIN:'Singapore', SGN:'Ho Chi Minh', DAD:'Da Nang', HAN:'Hanoi', KUL:'Kuala Lumpur', MNL:'Manila', CEB:'Cebu', DPS:'Bali', DEL:'Delhi', SYD:'Sydney', GUM:'Guam', SAW:'Istanbul', CDG:'Paris', FRA:'Frankfurt', LAX:'Los Angeles', JFK:'New York', KMG:'Kunming', PEK:'Beijing', PVG:'Shanghai', UBN:'Ulaanbaatar', VVO:'Vladivostok', TAK:'Takamatsu' };
-  var DEST_CC = { BKK:'TH', HKT:'TH', CNX:'TH', NRT:'JP', HND:'JP', KIX:'JP', FUK:'JP', CTS:'JP', OKA:'JP', TAK:'JP', TPE:'TW', HKG:'HK', SIN:'SG', SGN:'VN', DAD:'VN', HAN:'VN', KUL:'MY', MNL:'PH', CEB:'PH', DPS:'ID', DEL:'IN', SYD:'AU', GUM:'GU', SAW:'TR', CDG:'FR', FRA:'DE', LAX:'US', JFK:'US', KMG:'CN', PEK:'CN', PVG:'CN', UBN:'MN', VVO:'RU' };
+  /* v359: 도시/공항 코드 → 7개 국어 도시명 [ko, en, ja, zh, th, vi, es, 국가코드] (Travelpayouts IATA 코드 · 모르면 코드 그대로) */
+  var CITY_R = {
+    /* 🇰🇷 한국 */
+    SEL:['서울','Seoul','ソウル','首尔','โซล','Seoul','Seúl','KR'],
+    ICN:['인천','Incheon','仁川','仁川','อินชอน','Incheon','Incheon','KR'],
+    GMP:['김포','Gimpo','金浦','金浦','กิมโป','Gimpo','Gimpo','KR'],
+    PUS:['부산','Busan','釜山','釜山','ปูซาน','Busan','Busan','KR'],
+    TAE:['대구','Daegu','大邱','大邱','แทกู','Daegu','Daegu','KR'],
+    CJU:['제주','Jeju','済州','济州','เชจู','Jeju','Jeju','KR'],
+    CJJ:['청주','Cheongju','清州','清州','ชองจู','Cheongju','Cheongju','KR'],
+    KWJ:['광주','Gwangju','光州','光州','กวางจู','Gwangju','Gwangju','KR'],
+    YNY:['양양','Yangyang','襄陽','襄阳','ยังยัง','Yangyang','Yangyang','KR'],
+    USN:['울산','Ulsan','蔚山','蔚山','อัลซาน','Ulsan','Ulsan','KR'],
+    WJU:['원주','Wonju','原州','原州','วอนจู','Wonju','Wonju','KR'],
+    KPO:['포항','Pohang','浦項','浦项','โพฮัง','Pohang','Pohang','KR'],
+    RSU:['여수','Yeosu','麗水','丽水','ยอซู','Yeosu','Yeosu','KR'],
+    /* 🇯🇵 일본 */
+    TYO:['도쿄','Tokyo','東京','东京','โตเกียว','Tokyo','Tokio','JP'],
+    NRT:['도쿄 나리타','Tokyo Narita','東京 成田','东京 成田','โตเกียว นาริตะ','Tokyo Narita','Tokio Narita','JP'],
+    HND:['도쿄 하네다','Tokyo Haneda','東京 羽田','东京 羽田','โตเกียว ฮาเนดะ','Tokyo Haneda','Tokio Haneda','JP'],
+    OSA:['오사카','Osaka','大阪','大阪','โอซาก้า','Osaka','Osaka','JP'],
+    KIX:['오사카','Osaka','大阪','大阪','โอซาก้า','Osaka','Osaka','JP'],
+    ITM:['오사카 이타미','Osaka Itami','大阪 伊丹','大阪 伊丹','โอซาก้า อิตามิ','Osaka Itami','Osaka Itami','JP'],
+    FUK:['후쿠오카','Fukuoka','福岡','福冈','ฟุกุโอกะ','Fukuoka','Fukuoka','JP'],
+    CTS:['삿포로','Sapporo','札幌','札幌','ซัปโปโร','Sapporo','Sapporo','JP'],
+    OKA:['오키나와','Okinawa','沖縄','冲绳','โอกินาวา','Okinawa','Okinawa','JP'],
+    TAK:['다카마쓰','Takamatsu','高松','高松','ทากามัตสึ','Takamatsu','Takamatsu','JP'],
+    KOJ:['가고시마','Kagoshima','鹿児島','鹿儿岛','คาโกชิมา','Kagoshima','Kagoshima','JP'],
+    KMJ:['구마모토','Kumamoto','熊本','熊本','คุมาโมโตะ','Kumamoto','Kumamoto','JP'],
+    NGS:['나가사키','Nagasaki','長崎','长崎','นางาซากิ','Nagasaki','Nagasaki','JP'],
+    MYJ:['마쓰야마','Matsuyama','松山','松山','มัตสึยามะ','Matsuyama','Matsuyama','JP'],
+    HIJ:['히로시마','Hiroshima','広島','广岛','ฮิโรชิมา','Hiroshima','Hiroshima','JP'],
+    OKJ:['오카야마','Okayama','岡山','冈山','โอกายามะ','Okayama','Okayama','JP'],
+    SDJ:['센다이','Sendai','仙台','仙台','เซ็นได','Sendai','Sendai','JP'],
+    HKD:['하코다테','Hakodate','函館','函馆','ฮาโกดาเตะ','Hakodate','Hakodate','JP'],
+    AOJ:['아오모리','Aomori','青森','青森','อาโอโมริ','Aomori','Aomori','JP'],
+    ISG:['이시가키','Ishigaki','石垣','石垣','อิชิกากิ','Ishigaki','Ishigaki','JP'],
+    MMY:['미야코지마','Miyakojima','宮古島','宫古岛','มิยาโกจิมะ','Miyakojima','Miyakojima','JP'],
+    ASJ:['아마미','Amami','奄美','奄美','อามามิ','Amami','Amami','JP'],
+    /* 🇨🇳 중국 */
+    PEK:['베이징','Beijing','北京','北京','ปักกิ่ง','Bắc Kinh','Pekín','CN'],
+    BJS:['베이징','Beijing','北京','北京','ปักกิ่ง','Bắc Kinh','Pekín','CN'],
+    PKX:['베이징 다싱','Beijing Daxing','北京大興','北京大兴','ปักกิ่งต้าซิง','Bắc Kinh Đại Hưng','Pekín Daxing','CN'],
+    PVG:['상하이','Shanghai','上海','上海','เซี่ยงไฮ้','Thượng Hải','Shanghái','CN'],
+    SHA:['상하이 훙차오','Shanghai Hongqiao','上海虹橋','上海虹桥','เซี่ยงไฮ้หงเฉียว','Thượng Hải Hồng Kiều','Shanghái Hongqiao','CN'],
+    TAO:['칭다오','Qingdao','青島','青岛','ชิงเต่า','Thanh Đảo','Qingdao','CN'],
+    YNJ:['옌지','Yanji','延吉','延吉','หยานจี๋','Diên Cát','Yanji','CN'],
+    CAN:['광저우','Guangzhou','広州','广州','กว่างโจว','Quảng Châu','Cantón','CN'],
+    SZX:['선전','Shenzhen','深セン','深圳','เซินเจิ้น','Thâm Quyến','Shenzhen','CN'],
+    CTU:['청두','Chengdu','成都','成都','เฉิงตู','Thành Đô','Chengdu','CN'],
+    CKG:['충칭','Chongqing','重慶','重庆','ฉงชิ่ง','Trùng Khánh','Chongqing','CN'],
+    XIY:['시안','Xi\'an','西安','西安','ซีอาน','Tây An','Xi\'an','CN'],
+    HGH:['항저우','Hangzhou','杭州','杭州','หางโจว','Hàng Châu','Hangzhou','CN'],
+    NKG:['난징','Nanjing','南京','南京','หนานจิง','Nam Kinh','Nankín','CN'],
+    WUH:['우한','Wuhan','武漢','武汉','อู่ฮั่น','Vũ Hán','Wuhan','CN'],
+    CSX:['창사','Changsha','長沙','长沙','ฉางซา','Trường Sa','Changsha','CN'],
+    KMG:['쿤밍','Kunming','昆明','昆明','คุนหมิง','Côn Minh','Kunming','CN'],
+    HAK:['하이커우','Haikou','海口','海口','ไหโข่ว','Hải Khẩu','Haikou','CN'],
+    SYX:['싼야','Sanya','三亜','三亚','ซานย่า','Tam Á','Sanya','CN'],
+    HRB:['하얼빈','Harbin','ハルビン','哈尔滨','ฮาร์บิน','Cáp Nhĩ Tân','Harbin','CN'],
+    SHE:['선양','Shenyang','瀋陽','沈阳','เฉินหยาง','Thẩm Dương','Shenyang','CN'],
+    DLC:['다롄','Dalian','大連','大连','ต้าเหลียน','Đại Liên','Dalian','CN'],
+    TSN:['톈진','Tianjin','天津','天津','เทียนจิน','Thiên Tân','Tianjin','CN'],
+    TYN:['타이위안','Taiyuan','太原','太原','ไท่หยวน','Thái Nguyên','Taiyuan','CN'],
+    LHW:['란저우','Lanzhou','蘭州','兰州','หลานโจว','Lan Châu','Lanzhou','CN'],
+    URC:['우루무치','Urumqi','ウルムチ','乌鲁木齐','อุรุมชี','Ürümqi','Urumqi','CN'],
+    /* 🇭🇰 홍콩 · 🇲🇴 마카오 · 🇹🇼 대만 */
+    HKG:['홍콩','Hong Kong','香港','香港','ฮ่องกง','Hồng Kông','Hong Kong','HK'],
+    MFM:['마카오','Macau','マカオ','澳门','มาเก๊า','Ma Cao','Macao','MO'],
+    TPE:['타이베이','Taipei','台北','台北','ไทเป','Đài Bắc','Taipéi','TW'],
+    TSA:['타이베이 쑹산','Taipei Songshan','台北松山','台北松山','ไทเปซงซาน','Đài Bắc Tùng Sơn','Taipéi Songshan','TW'],
+    KHH:['가오슝','Kaohsiung','高雄','高雄','เกาสง','Cao Hùng','Kaohsiung','TW'],
+    TNN:['타이난','Tainan','台南','台南','ไถหนาน','Đài Nam','Tainan','TW'],
+    RMQ:['타이중','Taichung','台中','台中','ไถจง','Đài Trung','Taichung','TW'],
+    /* 🇹🇭 태국 */
+    BKK:['방콕','Bangkok','バンコク','曼谷','กรุงเทพฯ','Bangkok','Bangkok','TH'],
+    DMK:['방콕 돈므앙','Bangkok Don Mueang','ドンムアン','廊曼','ดอนเมือง','Bangkok Don Mueang','Bangkok Don Mueang','TH'],
+    CNX:['치앙마이','Chiang Mai','チェンマイ','清迈','เชียงใหม่','Chiang Mai','Chiang Mai','TH'],
+    CEI:['치앙라이','Chiang Rai','チェンライ','清莱','เชียงราย','Chiang Rai','Chiang Rai','TH'],
+    HKT:['푸켓','Phuket','プーケット','普吉岛','ภูเก็ต','Phuket','Phuket','TH'],
+    USM:['꼬사무이','Koh Samui','サムイ島','苏梅岛','เกาะสมุย','Koh Samui','Koh Samui','TH'],
+    KBV:['끄라비','Krabi','クラビ','甲米','กระบี่','Krabi','Krabi','TH'],
+    HDY:['핫야이','Hat Yai','ハートヤイ','合艾','หาดใหญ่','Hat Yai','Hat Yai','TH'],
+    UTP:['파타야','Pattaya','パタヤ','芭堤雅','พัทยา','Pattaya','Pattaya','TH'],
+    /* 🇻🇳 베트남 */
+    SGN:['호치민','Ho Chi Minh','ホーチミン','胡志明市','โฮจิมินห์','TP. Hồ Chí Minh','Ciudad Ho Chi Minh','VN'],
+    HAN:['하노이','Hanoi','ハノイ','河内','ฮานอย','Hà Nội','Hanói','VN'],
+    DAD:['다낭','Da Nang','ダナン','岘港','ดานัง','Đà Nẵng','Da Nang','VN'],
+    HPH:['하이퐁','Hai Phong','ハイフォン','海防','ไฮฟอง','Hải Phòng','Haiphong','VN'],
+    CXR:['냐짱','Nha Trang','ニャチャン','芽庄','ญาจาง','Nha Trang','Nha Trang','VN'],
+    PQC:['푸꾸옥','Phu Quoc','フーコック','富国岛','ฟูก๊วก','Phú Quốc','Phu Quoc','VN'],
+    DLI:['달랏','Da Lat','ダラット','大叻','ดาลัด','Đà Lạt','Da Lat','VN'],
+    HUI:['후에','Hue','フエ','顺化','เว้','Huế','Hue','VN'],
+    /* 🇰🇭 캄보디아 · 🇱🇦 라오스 · 🇲🇲 미얀마 */
+    PNH:['프놈펜','Phnom Penh','プノンペン','金边','พนมเปญ','Phnom Penh','Nom Pen','KH'],
+    REP:['씨엠립','Siem Reap','シェムリアップ','暹粒','เสียมเรียบ','Siem Reap','Siem Reap','KH'],
+    SAI:['씨엠립','Siem Reap','シェムリアップ','暹粒','เสียมเรียบ','Siem Reap','Siem Reap','KH'],
+    VTE:['비엔티안','Vientiane','ビエンチャン','万象','เวียงจันทน์','Viêng Chăn','Vientián','LA'],
+    LPQ:['루앙프라방','Luang Prabang','ルアンパバーン','琅勃拉邦','หลวงพระบาง','Luang Prabang','Luang Prabang','LA'],
+    RGN:['양곤','Yangon','ヤンゴン','仰光','ย่างกุ้ง','Yangon','Yangón','MM'],
+    MDL:['만달레이','Mandalay','マンダレー','曼德勒','มัณฑะเลย์','Mandalay','Mandalay','MM'],
+    /* 🇲🇾 말레이시아 · 🇸🇬 싱가포르 · 🇧🇳 브루나이 */
+    KUL:['쿠알라룸푸르','Kuala Lumpur','クアラルンプール','吉隆坡','กัวลาลัมเปอร์','Kuala Lumpur','Kuala Lumpur','MY'],
+    PEN:['페낭','Penang','ペナン','槟城','ปีนัง','Penang','Penang','MY'],
+    BKI:['코타키나발루','Kota Kinabalu','コタキナバル','亚庇','โคตากินาบาลู','Kota Kinabalu','Kota Kinabalu','MY'],
+    KCH:['쿠칭','Kuching','クチン','古晋','กูชิง','Kuching','Kuching','MY'],
+    JHB:['조호르바루','Johor Bahru','ジョホールバル','新山','ยอโฮร์บาห์รู','Johor Bahru','Johor Bahru','MY'],
+    SIN:['싱가포르','Singapore','シンガポール','新加坡','สิงคโปร์','Singapore','Singapur','SG'],
+    BWN:['반다르스리브가완','Bandar Seri Begawan','バンダルスリブガワン','斯里巴加湾','บันดาร์เสรีเบกาวัน','Bandar Seri Begawan','Bandar Seri Begawan','BN'],
+    /* 🇵🇭 필리핀 */
+    MNL:['마닐라','Manila','マニラ','马尼拉','มะนิลา','Manila','Manila','PH'],
+    CEB:['세부','Cebu','セブ','宿务','เซบู','Cebu','Cebú','PH'],
+    DVO:['다바오','Davao','ダバオ','达沃','ดาเวา','Davao','Davao','PH'],
+    ILO:['일로일로','Iloilo','イロイロ','伊洛伊洛','อิโลอิโล','Iloilo','Iloilo','PH'],
+    KLO:['칼리보','Kalibo','カリボ','卡利博','กาลิโบ','Kalibo','Kalibo','PH'],
+    /* 🇮🇩 인도네시아 */
+    CGK:['자카르타','Jakarta','ジャカルタ','雅加达','จาการ์ตา','Jakarta','Yakarta','ID'],
+    DPS:['발리','Bali','バリ島','巴厘岛','บาหลี','Bali','Bali','ID'],
+    SUB:['수라바야','Surabaya','スラバヤ','泗水','ซูราบายา','Surabaya','Surabaya','ID'],
+    /* 🇮🇳 인도 · 🇲🇻 몰디브 · 🇳🇵 네팔 · 🇱🇰 스리랑카 */
+    DEL:['델리','Delhi','デリー','德里','เดลี','Delhi','Delhi','IN'],
+    BOM:['뭄바이','Mumbai','ムンバイ','孟买','มุมไบ','Mumbai','Bombay','IN'],
+    BLR:['벵갈루루','Bengaluru','ベンガルール','班加罗尔','เบงกาลูรู','Bengaluru','Bangalore','IN'],
+    MLE:['말레','Malé','マレ','马累','มาเล','Malé','Malé','MV'],
+    KTM:['카트만두','Kathmandu','カトマンズ','加德满都','กาฐมาณฑุ','Kathmandu','Katmandú','NP'],
+    CMB:['콜롬보','Colombo','コロンボ','科伦坡','โคลัมโบ','Colombo','Colombo','LK'],
+    /* 🇦🇪 중동 · 🇹🇷 튀르키예 · 🇷🇺 러시아 · 🇲🇳 몽골 */
+    DXB:['두바이','Dubai','ドバイ','迪拜','ดูไบ','Dubai','Dubái','AE'],
+    AUH:['아부다비','Abu Dhabi','アブダビ','阿布扎比','อาบูดาบี','Abu Dhabi','Abu Dabi','AE'],
+    DOH:['도하','Doha','ドーハ','多哈','โดฮา','Doha','Doha','QA'],
+    IST:['이스탄불','Istanbul','イスタンブール','伊斯坦布尔','อิสตันบูล','Istanbul','Estambul','TR'],
+    SAW:['이스탄불','Istanbul','イスタンブール','伊斯坦布尔','อิสตันบูล','Istanbul','Estambul','TR'],
+    SVO:['모스크바','Moscow','モスクワ','莫斯科','มอสโก','Moskva','Moscú','RU'],
+    VVO:['블라디보스토크','Vladivostok','ウラジオストク','符拉迪沃斯托克','วลาดิวอสต็อก','Vladivostok','Vladivostok','RU'],
+    UBN:['울란바토르','Ulaanbaatar','ウランバートル','乌兰巴托','อูลานบาตอร์','Ulaanbaatar','Ulán Bator','MN'],
+    ULN:['울란바토르','Ulaanbaatar','ウランバートル','乌兰巴托','อูลานบาตอร์','Ulaanbaatar','Ulán Bator','MN'],
+    /* 🇬🇺 괌 · 🇲🇵 사이판 · 🇺🇸 미국 · 🇨🇦 캐나다 · 🇲🇽 멕시코 */
+    GUM:['괌','Guam','グアム','关岛','กวม','Guam','Guam','GU'],
+    SPN:['사이판','Saipan','サイパン','塞班岛','ไซปัน','Saipan','Saipán','MP'],
+    HNL:['호놀룰루','Honolulu','ホノルル','檀香山','โฮโนลูลู','Honolulu','Honolulu','US'],
+    LAX:['로스앤젤레스','Los Angeles','ロサンゼルス','洛杉矶','ลอสแอนเจลิส','Los Angeles','Los Ángeles','US'],
+    JFK:['뉴욕','New York','ニューヨーク','纽约','นิวยอร์ก','New York','Nueva York','US'],
+    EWR:['뉴어크','Newark','ニューアーク','纽瓦克','นูอาร์ก','Newark','Newark','US'],
+    ORD:['시카고','Chicago','シカゴ','芝加哥','ชิคาโก','Chicago','Chicago','US'],
+    SFO:['샌프란시스코','San Francisco','サンフランシスコ','旧金山','ซานฟรานซิสโก','San Francisco','San Francisco','US'],
+    SEA:['시애틀','Seattle','シアトル','西雅图','ซีแอตเทิล','Seattle','Seattle','US'],
+    DFW:['댈러스','Dallas','ダラス','达拉斯','ดัลลัส','Dallas','Dallas','US'],
+    ATL:['애틀랜타','Atlanta','アトランタ','亚特兰大','แอตแลนตา','Atlanta','Atlanta','US'],
+    IAD:['워싱턴','Washington','ワシントン','华盛顿','วอชิงตัน','Washington','Washington','US'],
+    BOS:['보스턴','Boston','ボストン','波士顿','บอสตัน','Boston','Boston','US'],
+    LAS:['라스베이거스','Las Vegas','ラスベガス','拉斯维加斯','ลาสเวกัส','Las Vegas','Las Vegas','US'],
+    MIA:['마이애미','Miami','マイアミ','迈阿密','ไมอามี','Miami','Miami','US'],
+    YVR:['밴쿠버','Vancouver','バンクーバー','温哥华','แวนคูเวอร์','Vancouver','Vancouver','CA'],
+    YYZ:['토론토','Toronto','トロント','多伦多','โทรอนโต','Toronto','Toronto','CA'],
+    MEX:['멕시코시티','Mexico City','メキシコシティ','墨西哥城','เม็กซิโกซิตี้','Mexico City','Ciudad de México','MX'],
+    /* 🇦🇺 호주 · 🇳🇿 뉴질랜드 */
+    SYD:['시드니','Sydney','シドニー','悉尼','ซิดนีย์','Sydney','Sídney','AU'],
+    MEL:['멜버른','Melbourne','メルボルン','墨尔本','เมลเบิร์น','Melbourne','Melbourne','AU'],
+    BNE:['브리즈번','Brisbane','ブリスベン','布里斯班','บริสเบน','Brisbane','Brisbane','AU'],
+    PER:['퍼스','Perth','パース','珀斯','เพิร์ธ','Perth','Perth','AU'],
+    AKL:['오클랜드','Auckland','オークランド','奥克兰','โอ๊คแลนด์','Auckland','Auckland','NZ'],
+    /* 🇪🇺 유럽 · 🇪🇬 이집트 */
+    CDG:['파리','Paris','パリ','巴黎','ปารีส','Paris','París','FR'],
+    FRA:['프랑크푸르트','Frankfurt','フランクフルト','法兰克福','แฟรงก์เฟิร์ต','Frankfurt','Fráncfort','DE'],
+    MUC:['뮌헨','Munich','ミュンヘン','慕尼黑','มิวนิก','Munich','Múnich','DE'],
+    LHR:['런던','London','ロンドン','伦敦','ลอนดอน','London','Londres','GB'],
+    AMS:['암스테르담','Amsterdam','アムステルダム','阿姆斯特丹','อัมสเตอร์ดัม','Amsterdam','Ámsterdam','NL'],
+    FCO:['로마','Rome','ローマ','罗马','โรม','Rome','Roma','IT'],
+    MAD:['마드리드','Madrid','マドリード','马德里','มาดริด','Madrid','Madrid','ES'],
+    BCN:['바르셀로나','Barcelona','バルセロナ','巴塞罗那','บาร์เซโลนา','Barcelona','Barcelona','ES'],
+    VIE:['빈','Vienna','ウィーン','维也纳','เวียนนา','Vienna','Viena','AT'],
+    PRG:['프라하','Prague','プラハ','布拉格','ปราก','Prague','Praga','CZ'],
+    ZRH:['취리히','Zurich','チューリッヒ','苏黎世','ซูริก','Zurich','Zúrich','CH'],
+    CPH:['코펜하겐','Copenhagen','コペンハーゲン','哥本哈根','โคเปนเฮเกน','Copenhagen','Copenhague','DK'],
+    HEL:['헬싱키','Helsinki','ヘルシンキ','赫尔辛基','เฮลซิงกิ','Helsinki','Helsinki','FI'],
+    ARN:['스톡홀름','Stockholm','ストックホルム','斯德哥尔摩','สตอกโฮล์ม','Stockholm','Estocolmo','SE'],
+    LIS:['리스본','Lisbon','リスボン','里斯本','ลิสบอน','Lisbon','Lisboa','PT'],
+    CAI:['카이로','Cairo','カイロ','开罗','ไคโร','Cairo','El Cairo','EG']
+  };
+  var LANG_I = { ko:0, en:1, ja:2, zh:3, th:4, vi:5, es:6 };
+  var IATA = {}, EN_CITY = {}, DEST_CC = {};
+  (function(){
+    for(var c in CITY_R){
+      if(!Object.prototype.hasOwnProperty.call(CITY_R, c)) continue;
+      var r = CITY_R[c];
+      IATA[c] = r[0]; EN_CITY[c] = r[1]; DEST_CC[c] = r[7];
+    }
+  })();
   var WEEK = {
     ko:['일','월','화','수','목','금','토'],
     en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
@@ -174,12 +379,15 @@
   function originName(code){
     var c = String(code || STATE.origin || '').toUpperCase();
     for(var i = 0; i < ORIGINS.length; i++){ if(ORIGINS[i].code === c) return L(ORIGINS[i].name) || ORIGINS[i].ko; }
-    return c;
+    return cityName(c);   /* 표에 없던 출발지 코드(SEL 등)도 도시명으로 */
   }
   function cityName(code){
     var c = String(code || '').toUpperCase();
-    if(lang() === 'ko') return IATA[c] || c;
-    return EN_CITY[c] || IATA[c] || c;
+    var r = CITY_R[c];
+    if(!r) return c;   /* 모르는 코드는 기존처럼 코드 그대로 */
+    var i = LANG_I[lang()];
+    if(i == null) i = 1;
+    return r[i] || r[1] || r[0] || c;
   }
   function flagOf(code){
     var cc = DEST_CC[String(code || '').toUpperCase()];
@@ -346,7 +554,7 @@
         var days = daysOf(d);
         var meta = periodText(d) + (periodText(d) ? ' · ' : '') + tripLabel(d) + ' · ' + (stops ? t('stops', { n: stops }) : t('direct'));
         var isLow = (cheapest && d === cheapest && Number(d.price) > 0);
-        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-link="' + esc(d.link || '') + '" data-v347-drop="' + (pct != null && pct > 0 ? esc(pctText(pct)) : '') + '">' +
+        h += '<button type="button" class="v347ddeal" data-v347-deal="' + esc(dest) + '" data-v347-link="' + esc(linkedUrl(d.link)) + '" data-v347-drop="' + (pct != null && pct > 0 ? esc(pctText(pct)) : '') + '">' +
           '<div class="v347dtop">' +
             '<span class="v347dflag" aria-hidden="true">' + flagOf(dest) + '</span>' +
             '<span class="v347droute">' + esc(originName(d.origin || STATE.origin)) + ' ↔ ' + esc(nm) + (days ? ' <small class="v347ddays">' + esc(daysText(days)) + '</small>' : '') + '</span>' +
@@ -431,9 +639,9 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Flights = {
-        version: 358, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        version: 359, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
         fmtDay: fmtDay, daysOf: daysOf, daysText: daysText, tripLabel: tripLabel, periodText: periodText, updatedFull: updatedFull,
-        originName: originName, cityName: cityName, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,
+        originName: originName, cityName: cityName, cityMap: CITY_R, linkedUrl: linkedUrl, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,
         sortDeals: sortDeals, visibleDeals: visibleDeals, pctText: pctText, setSort: setSort, MIN_DROP: MIN_DROP, LS_SORT: LS_SORT
       };
     }
