@@ -107,22 +107,22 @@ def func_src(src, name):
     return brace_from(src, i) if i >= 0 else ''
 
 
-print('[① 버전 278 / 1.0.154 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 278 / 1.0.155 · 최상단 v278 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 354 · versionName 1.0.154', vc is not None and int(vc.group(1)) == 354 and vn is not None and vn.group(1) == '1.0.154',
+check('gradle versionCode 355 · versionName 1.0.155', vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == '1.0.155',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.154 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.154') == 9 and html.count('1.0.77') == 0
-      and "ver = '1.0.' + '154'" in html and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html,
-      str(html.count('1.0.154')))
+check('1.0.155 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.77 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.155') == 9 and html.count('1.0.77') == 0
+      and "ver = '1.0.' + '155'" in html and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html,
+      str(html.count('1.0.155')))
 cards = re.findall(r'✨ June bee v277 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v277 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 오른쪽/왼쪽/5.8초/부채꼴/🚕/🛂',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['오른쪽', '왼쪽', '5.8초', '부채꼴', '🚕', '🛂', '✕', '설명 닫기']), str(len(cards)))
 check('v278 공지가 각 언어 맨 위 · 그 아래 v277 카드 그대로 7개 국어 · 순서 v278 < v277 < v276 < v275 < v274 < v273',
-      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 " % lg) in html for lg in LANGS[1:])
-      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 업데이트" in html
+      all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 " % lg) in html for lg in LANGS[1:])
+      and "noticeBody:{ko:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" in html
       and html.count('✨ June bee v278 업데이트') == 7 and html.count('✨ June bee v277 업데이트') == 7 and html.count('✨ June bee v276 ') == 7
       and html.count('✨ June bee v275 ') == 7 and html.count('✨ June bee v274 ') == 7 and html.count('✨ June bee v273 ') == 7
       and html.find('✨ June bee v278 업데이트') < html.find('✨ June bee v277 업데이트') < html.find('✨ June bee v276 ')

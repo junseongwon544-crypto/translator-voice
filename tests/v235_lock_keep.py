@@ -116,19 +116,19 @@ print('\n[① 버전 · 파일 · 문법 · 공지]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 354', vc is not None and int(vc.group(1)) == 354, vc.group(1) if vc else '')
-check('gradle versionName 1.0.154', vn is not None and vn.group(1) == '1.0.154', vn.group(1) if vn else '')
-check('푸터 1.0.154', '<div class="footver">June bee Version 1.0.154</div>' in html)
-check('여행비서 버전 표기 1.0.154', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.154 · 1.0.154 정확히 9군데',
+check('gradle versionCode 355', vc is not None and int(vc.group(1)) == 355, vc.group(1) if vc else '')
+check('gradle versionName 1.0.155', vn is not None and vn.group(1) == '1.0.155', vn.group(1) if vn else '')
+check('푸터 1.0.155', '<div class="footver">June bee Version 1.0.155</div>' in html)
+check('여행비서 버전 표기 1.0.155', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.155 · 1.0.155 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.154') == 9, str(html.count('1.0.154')))
+      and html.count('1.0.155') == 9, str(html.count('1.0.155')))
 cards = re.findall(r'✨ June bee v235 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v235 공지 카드 7개 국어 · 비한국어 6장 한국어 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
 check('v235 공지가 v234 카드보다 앞 · 7개 국어 (v239 카드가 그 위에 붙는다)',
       html.find('✨ June bee v235 ') < html.find('✨ June bee v234 ') and html.count('✨ June bee v235 ') == 7
-      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v354 " % lg) in html for lg in LANGS))
+      and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 " % lg) in html for lg in LANGS))
 check('v235 공지 한국어 — 켜놓기 계속 · 1.6초 · 감도(먼 소리 컷)',
       len(cards) == 7 and all(k in cards[0] for k in ['켜놓기', '계속', '1.6초', '감도', 'TV']),
       (cards[0][:90] if cards else ''))

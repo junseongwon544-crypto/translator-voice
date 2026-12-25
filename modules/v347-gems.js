@@ -217,3 +217,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v355-loader — index.html 스크립트 줄을 늘리지 않고 v355 모듈 3개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v355-deals-banner.js : 번역기 화면 🔥 오늘 땡처리 (국내 첫 실행 카드 · 해외 1줄 바 · v353 행사 바 단일 슬롯)
+   · v355-sos-widget.js   : 🚨 가족 SOS 홈 화면 위젯 설정(가족·지인 번호 전용 · 119/112/911 차단) + 홈 화면에 위젯 추가
+   · v355-live-hide.js    : 🎥 라이브 전체 화면(#liveFullModal) 동안 #ch3Launcher 자동 숨김·복귀 */
+(function v355Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v355-deals-banner.js', 'v355-sos-widget.js', 'v355-live-hide.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v355-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

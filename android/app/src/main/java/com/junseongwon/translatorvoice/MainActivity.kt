@@ -1812,9 +1812,11 @@ class MainActivity : Activity() {
         }
         // v205: 위젯 하단 3버튼 — 🍽️ 메뉴주문 · 🪪 출국심사
         // v215: 🚕 택시 → 🆘 SOS (여권 정보 비상 연락처·위치·문구로 긴급 문자 발송)
+        // v355: 🚨 가족 SOS 위젯 — 번호가 비었을 때 탭하면 앱 설정의 가족 SOS 위젯 칸을 연다("soswidget")
         if (act == QuickTranslateWidget.WIDGET_ACTION_MENU ||
             act == QuickTranslateWidget.WIDGET_ACTION_SOS ||
-            act == QuickTranslateWidget.WIDGET_ACTION_EXAM
+            act == QuickTranslateWidget.WIDGET_ACTION_EXAM ||
+            act == SosWidgetProvider.WIDGET_ACTION_SOS_SETTINGS
         ) {
             pendingWidgetPageAction = act
             try { intent.removeExtra(QuickTranslateWidget.EXTRA_WIDGET_ACTION) } catch (e: Exception) { }
@@ -4931,6 +4933,50 @@ class MainActivity : Activity() {
                 Log.w(TAG, "위젯 추가 실패: ${t.message}")
                 "failed"
             }
+        }
+
+        /* ==== v355 🚨 가족 SOS 홈 화면 위젯 ====
+           · requestPinSosWidget(): AppWidgetManager.requestPinAppWidget (Android 8.0+) 로 SOS 위젯을 홈 화면에 추가
+             돌려주는 값: "requested" 팝업이 떴다 · "pinned" 이미 놓여 있다 · "unsupported" 미지원 · "failed" 예외
+           · setSosWidget(name1, num1, name2, num2, confirm2tap): 가족·지인 이름·번호 저장 → 위젯 다시 그리기
+             119·112·911 등 공공 긴급번호는 저장하지 않고 "blocked" 를 돌려준다
+           · getSosWidget(): 저장된 값 JSON · sosWidgetCount(): 홈 화면에 놓인 SOS 위젯 개수 */
+        @JavascriptInterface
+        fun requestPinSosWidget(): String {
+            return try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "unsupported"
+                val mgr = AppWidgetManager.getInstance(this@MainActivity)
+                if (mgr == null || !mgr.isRequestPinAppWidgetSupported) return "unsupported"
+                val provider = ComponentName(this@MainActivity, SosWidgetProvider::class.java)
+                val ids = try { mgr.getAppWidgetIds(provider) } catch (t: Throwable) { null }
+                if (ids != null && ids.isNotEmpty()) return "pinned"
+                val ok = mgr.requestPinAppWidget(provider, null, SosWidgetProvider.pinSuccessPendingIntent(this@MainActivity))
+                Log.i(TAG, "requestPinSosWidget -> ${if (ok) "requested" else "failed"}")
+                if (ok) "requested" else "failed"
+            } catch (t: Throwable) {
+                Log.w(TAG, "SOS 위젯 추가 실패: ${t.message}")
+                "failed"
+            }
+        }
+
+        @JavascriptInterface
+        fun setSosWidget(name1: String?, num1: String?, name2: String?, num2: String?, confirm2tap: Boolean): String {
+            return try {
+                SosWidgetProvider.save(this@MainActivity, name1, num1, name2, num2, confirm2tap)
+            } catch (t: Throwable) {
+                Log.w(TAG, "setSosWidget 실패: ${t.message}")
+                "failed"
+            }
+        }
+
+        @JavascriptInterface
+        fun getSosWidget(): String {
+            return try { SosWidgetProvider.contactsJson(this@MainActivity) } catch (t: Throwable) { "" }
+        }
+
+        @JavascriptInterface
+        fun sosWidgetCount(): Int {
+            return try { SosWidgetProvider.widgetCount(this@MainActivity) } catch (t: Throwable) { 0 }
         }
 
         /** 음성인식 대기(무음) 시간을 Whisper 에 맞춘다 (0.5·0.7·1·2초).

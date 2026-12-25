@@ -47,4 +47,13 @@
     <string name="widget_mini_tgt_ph">번역이 여기에 나와요</string>
     <!-- v208: 🎤 언어 버튼을 꾹~ 누르면 그 버튼의 언어를 바꿀 수 있다는 아주 작은 안내 -->
     <string name="widget_mini_longpress_hint">꾹~ 누르면 언어를 바꿀 수 있어요</string>
+    <!-- v355 🚨 가족 SOS 홈 화면 위젯 (기본 2×2 · 고대비 빨간 카드 · 가족·지인 번호 전용 · 119/112/911 차단) -->
+    <string name="widget_family_sos_pick">🚨 가족 SOS</string>
+    <string name="widget_family_sos_title">🚨 SOS</string>
+    <string name="widget_family_sos_desc">홈 화면 2×2 큰 빨간 SOS 카드 — 가족·지인 이름·번호를 누르면 전화 걸기 화면이 열려요 (119·112·911 등 공공 긴급번호는 저장되지 않아요)</string>
+    <string name="widget_family_sos_unset">가족 번호 넣기</string>
+    <string name="widget_family_sos_unset_hint">탭해서 설정에서 가족 번호 넣기</string>
+    <string name="widget_family_sos_hint">누르면 전화 걸기 화면이 열려요</string>
+    <string name="widget_family_sos_confirm_hint">2초 안에 한 번 더 누르세요</string>
+    <string name="widget_family_sos_confirm_label">한 번 더 누르세요!</string>
 </resources>

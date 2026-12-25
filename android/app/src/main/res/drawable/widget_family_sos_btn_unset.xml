@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v355 🚨 가족 SOS 위젯 — 번호가 비었을 때 「가족 번호 넣기」 버튼 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#33FFFFFF" />
+    <stroke android:width="1.5dp" android:color="#FFCCCCCC" android:dashWidth="4dp" android:dashGap="3dp" />
+    <corners android:radius="10dp" />
+</shape>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v352→v353 동기화 검사 — June bee v353 (1.0.154 / versionCode 354)
+"""v352→v353 동기화 검사 — June bee v353 (1.0.155 / versionCode 355)
   🧳 여행 비서 퀵앱 바텀시트 — v353 통일안 기준 (2026-12-25 준 확정)
 
   ① 단독 원터치 2개(라이브 · 입국심사 한꺼번에 보기)
@@ -9,7 +9,7 @@
   ② 그룹 폴더 6개 통일(레스토랑 · 출국준비서류 · 공항 혼잡도 · 대중교통 · 여행 일기 · 날씨)
      - 탭 → 바텀시트 + 맨 위 골드 [본 기능 열기] 버튼(메인 배지·› 없음 · 가운데 정렬) → 실제 본 기능이 열린다
   ③ 9번째 🌤️ 날씨 아이콘 — '날씨' 라벨 · 왼쪽 번역기 엣지 탭과 겹치지 않음 · 3×3 고정 그리드
-  ④ 7개 국어 라벨 · 버전 1.0.154 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  ④ 7개 국어 라벨 · 버전 1.0.155 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v352_quick_sheet_main_access.py
 """
@@ -80,22 +80,22 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 354 / 1.0.154 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
+print('\n[① 버전 354 / 1.0.155 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 354 · versionName "1.0.154"',
-      re.search(r'versionCode\s*=\s*354\b', GRADLE_TXT) is not None and 'versionName = "1.0.154"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.154 · V265_VERSION_CODE 353 · fallback 1.0.154',
-      html.count('June bee Version 1.0.154') == 2
-      and "var V265_VERSION = '1.0.' + '154', V265_VERSION_CODE = 354;" in html
-      and "ver = '1.0.' + '154'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.154', V160.count('June bee Version 1.0.154') == 7 and '1.0.151' not in V160)
-check('v349-fixes verFallback 7개 국어 1.0.154 · version: 354',
-      V349.count('June bee Version 1.0.154') == 7 and 'version: 354, T: V349_T' in V349)
-check('모듈 버전 354 · 진단 접두어 v354 route=',
-      'version: 354,' in V318 and "var dgTxt = 'v354 route=' + route" in V318 and 'v352 route=' not in V318
-      and 'version: 354,' in V337 and 'version: 354,' in V339 and 'version: 354,' in V341F
-      and 'var VERSION = 354;' in V340 and 'var VERSION = 354;' in V341Q
-      and "var VERSION = '1.0.154', VERSION_CODE = 354;" in ERRREP)
+check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
+      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.155 · V265_VERSION_CODE 353 · fallback 1.0.155',
+      html.count('June bee Version 1.0.155') == 2
+      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
+      and "ver = '1.0.' + '155'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.155', V160.count('June bee Version 1.0.155') == 7 and '1.0.151' not in V160)
+check('v349-fixes verFallback 7개 국어 1.0.155 · version: 354',
+      V349.count('June bee Version 1.0.155') == 7 and 'version: 355, T: V349_T' in V349)
+check('모듈 버전 354 · 진단 접두어 v355 route=',
+      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v352 route=' not in V318
+      and 'version: 355,' in V337 and 'version: 355,' in V339 and 'version: 355,' in V341F
+      and 'var VERSION = 355;' in V340 and 'var VERSION = 355;' in V341Q
+      and "var VERSION = '1.0.155', VERSION_CODE = 355;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -122,16 +122,16 @@ for base in [ROOT, ASSETS_DIR]:
             gs.append(os.path.join(dp, 'google-services.json'))
 check('google-services.json 저장소·assets 안에 0개', len(gs) == 0, str(gs))
 
-seg_ok = all(('✨ June bee v354 업데이트' in notice_seg(lg, i)
-              and 0 <= notice_seg(lg, i).find('✨ June bee v354 업데이트')
+seg_ok = all(('✨ June bee v355 업데이트' in notice_seg(lg, i)
+              and 0 <= notice_seg(lg, i).find('✨ June bee v355 업데이트')
               < notice_seg(lg, i).find('✨ June bee v352 업데이트')
               < notice_seg(lg, i).find('✨ June bee v351 업데이트') < 0x7fffffff
               for i, lg in enumerate(LANGS)))
-check('v354 공지 카드 7개 국어 noticeBody 맨 위 · v352 · v351 보다 위', NOTICES.count('✨ June bee v354 업데이트') == 7 and seg_ok)
-cards = re.findall(r'✨ June bee v354 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
-check('v354 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 설정·최근 사용·행사·쇼핑·판독',
+check('v355 공지 카드 7개 국어 noticeBody 맨 위 · v352 · v351 보다 위', NOTICES.count('✨ June bee v355 업데이트') == 7 and seg_ok)
+cards = re.findall(r'✨ June bee v355 업데이트</b><span class="ntx">([^<]*)</span>', NOTICES)
+check('v355 공지 7장 — 비한국어 6개 국어 한글 0건 · 한국어에 설정·최근 사용·행사·쇼핑·판독',
       len(cards) == 7 and not [c[:24] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
-      and all(k in cards[0] for k in ['자유게시판', '꿀팁', '여행 일기', '쇼츠', '빠른 번역']), str(len(cards)))
+      and all(k in cards[0] for k in ['오늘 땡처리', 'SOS', '다크', '라이브', 'BeeChat']), str(len(cards)))
 
 # ======================================================================
 print('\n[② 정적 — 단독형 4개 · 그룹형 topAction 100% · 색상 강조 CSS · 7개 국어 · 날씨 라벨 CSS]')
@@ -323,7 +323,7 @@ try:
         ctx, pg, errs = fresh(390, 844)
         s0 = st(pg)
         check('PW 390: 여행 비서 열림 · 모듈 v353 · [퀵앱] 알약 0개 · 시트 닫힘(첫 화면)',
-              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 354
+              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 355
               and len(s0['pill']) == 0 and not s0['sheet'], len(s0['pill']))
         check('PW 390: 9번째 🌤️ 아이콘 아래 "날씨" 라벨 표시 (비어 있지 않고 보임)',
               s0['wxLab'] == '날씨' and s0['wxLabR'] and s0['wxLabR']['w'] > 10 and s0['wxLabR']['h'] > 8, s0['wxLabR'])

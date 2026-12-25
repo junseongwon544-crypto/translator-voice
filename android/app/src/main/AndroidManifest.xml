@@ -206,6 +206,25 @@
                 android:resource="@xml/quick_translate_widget_info" />
         </receiver>
 
+        <!-- v355 🚨 가족 SOS 홈 화면 위젯 (기본 2×2 · 가로·세로 리사이즈 · 고대비 빨간 카드 · 가족·지인 번호 전용)
+             · 119·112·911 등 공공 긴급번호는 넣을 수 없다 · 기본 동작 ACTION_DIAL (CALL_PHONE 권한 없음 · Play 심사 안전) -->
+        <receiver
+            android:name=".SosWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_family_sos_pick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/family_sos_widget_info" />
+        </receiver>
+
+        <!-- v355 🚨 SOS 위젯 「2초 안에 두 번 누르기」(confirm2tap) 첫 탭 수신 — 앱 안에서만(exported=false) -->
+        <receiver
+            android:name=".SosWidgetTapReceiver"
+            android:exported="false" />
+
         <!-- v179 🔔 숙소 막차 출발 1시간 전 알림 — AlarmManager 가 이 리시버를 깨워 NotificationCompat 알림을 띄운다 -->
         <receiver
             android:name=".LastTrainAlarmReceiver"

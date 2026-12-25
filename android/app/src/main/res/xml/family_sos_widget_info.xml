@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v355 🚨 가족 SOS 홈 화면 위젯 정보
+     · 기본 2×2 (minWidth/minHeight 110dp · targetCellWidth/Height 2) · 가로·세로 리사이즈 가능
+     · updatePeriodMillis 0 — 스스로 갱신하지 않는다 (설정을 저장할 때 앱이 바로 다시 그린다) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_family_sos_desc"
+    android:initialLayout="@layout/widget_family_sos"
+    android:previewLayout="@layout/widget_family_sos"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="70dp"
+    android:minResizeHeight="60dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />
