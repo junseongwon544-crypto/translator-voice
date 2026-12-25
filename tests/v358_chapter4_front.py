@@ -448,6 +448,8 @@ try:
 
         # ============ A. ② GPS 사진 카드 — 여행 비서(390 다크) + 커뮤니티 ============
         ctx, pg, errs, cfg = fresh(390, 'ko', 'dark')
+        pg.evaluate("() => { var a = document.getElementById('aiModal'); if(a) a.hidden = false; }")
+        pg.wait_for_timeout(800)
         A = json.loads(pg.evaluate(r"""() => {
           const box = document.getElementById('v358PlaceTrip'); const foot = document.getElementById('v210AiFooter');
           const gf = document.getElementById('v214IconGrid');
@@ -464,7 +466,7 @@ try:
               A['trip'] and A['src'] == 'wiki' and A['name'] == '수성못' and '5.2km' in A['sub'] and '호수' in A['sub']
               and '근처 명소' in A['kick'] and A['imgSrc'].startswith('https://upload.wikimedia.org/'), A)
         check('PW 390: 배너 자리 — 3×3 격자 아래 · TRAVEL VOICE(#v210AiFooter) 위 (겹침 0 · 화면 밖 없음 · 가로 넘침 0)',
-              A['R'] and A['footR'] and A['R']['t'] > A['gridR']['b'] - 5 and A['R']['b'] <= A['footR']['t'] + 1
+              A['R'] and A['R']['w'] > 0 and A['R']['h'] > 0 and A['footR'] and A['R']['t'] > A['gridR']['b'] - 5 and A['R']['b'] <= A['footR']['t'] + 1
               and A['R']['l'] >= 0 and A['R']['r'] <= 390 and not A['overflow'], A['R'])
         check('PW 390: Wikipedia GeoSearch 요청 — 좌표/반경 10000/namespace 0/pageimages/pithumbsize 960/origin=*',
               len(cfg['wiki_reqs']) >= 1 and 'ggscoord=35.87140%7C128.60140' in cfg['wiki_reqs'][0] and 'ggsradius=10000' in cfg['wiki_reqs'][0]
@@ -494,7 +496,7 @@ try:
             overflow: document.documentElement.scrollWidth > window.innerWidth, hidden: box.hidden });
         }"""))
         check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · 같은 명소(수성못) · 겹침/넘침 0',
-              C['src'] == 'wiki' and C['name'] == '수성못' and not C['hidden'] and C['R']['t'] >= C['gridB'] - 2
+              C['src'] == 'wiki' and C['name'] == '수성못' and not C['hidden'] and C['R']['w'] > 0 and C['R']['t'] >= C['gridB'] - 2
               and C['R']['r'] <= 390 and not C['overflow'], C)
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_comm_gps_card.png'))
         check('PW 390 사진 카드 pageerror 0', len(errs) == 0, errs[:3])
