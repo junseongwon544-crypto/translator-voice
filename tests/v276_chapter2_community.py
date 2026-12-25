@@ -71,15 +71,15 @@ def func_src(src, name):
 print('[① 버전 · 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155',
-      vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == '1.0.155')
-check('푸터/여행비서/appVersion 7개 국어 = 1.0.155 · 정확히 9군데 · 1.0.77 잔존 0',
-      '<div class="footver">June bee Version 1.0.155</div>' in html
+check('gradle versionCode 356 · versionName 1.0.156',
+      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
+check('푸터/여행비서/appVersion 7개 국어 = 1.0.156 · 정확히 9군데 · 1.0.77 잔존 0',
+      '<div class="footver">June bee Version 1.0.156</div>' in html
       and re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None
       and re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.155') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.155')))
-check('버전 폴백 1.0.155 · V265_VERSION 1.0.155 / versionCode 355',
-      "ver = '1.0.' + '155'" in html and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html)
+      and html.count('1.0.156') == 9 and html.count('1.0.77') == 0, str(html.count('1.0.156')))
+check('버전 폴백 1.0.156 · V265_VERSION 1.0.156 / versionCode 356',
+      "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html)
 cards = re.findall(r'✨ June bee v276 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v276 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 챕터 2/여행자 커뮤니티/📖 책자 공유/여행자 보드/현지 Q&A/준비 중/42px',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

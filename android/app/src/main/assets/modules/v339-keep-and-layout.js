@@ -247,6 +247,7 @@
     var dx = p.x - drag.sx, dy = p.y - drag.sy;
     if(!drag.moved && Math.abs(dx) < THRESH && Math.abs(dy) < THRESH) return false;   /* 8px 임계값 — 탭과 드래그 구분 */
     drag.moved = true;
+    drag.lx = p.x; drag.ly = p.y;
     var c = clampPos(drag.ox + dx, drag.oy + dy);
     pos = c;
     var b = el('v339MiniSwapBtn');
@@ -256,9 +257,37 @@
     try{ if(ev && ev.cancelable && ev.preventDefault) ev.preventDefault(); }catch(e2){}
     return true;
   }
+  /* v356: 말하기 순서 바꾸기 바(#v339SwapRow / #midTurnBtn) 근처에 놓으면 원위치로 자석 도킹 */
+  var MAGNET_DIST = 72;
+  function nearDockTarget(x, y){
+    try{
+      var ids = ['v339SwapRow', 'midTurnBtn'], i;
+      for(i = 0; i < ids.length; i++){
+        var e = el(ids[i]); if(!e || !e.getBoundingClientRect) continue;
+        if(e.hidden) continue;
+        var r = e.getBoundingClientRect(); if(!(r.width > 0 && r.height > 0)) continue;
+        var dx = x < r.left ? (r.left - x) : (x > r.right ? x - r.right : 0);
+        var dy = y < r.top ? (r.top - y) : (y > r.bottom ? y - r.bottom : 0);
+        if(Math.sqrt(dx * dx + dy * dy) <= MAGNET_DIST) return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function dragUp(ev){
     if(!drag || !drag.on) return false;
     var moved = drag.moved;
+    var ux = drag.sx, uy = drag.sy;
+    try{
+      if(ev){
+        if(typeof ev.clientX === 'number' && ev.clientX > 0){ ux = ev.clientX; uy = ev.clientY; }
+        else if(ev.changedTouches && ev.changedTouches[0]){ ux = ev.changedTouches[0].clientX; uy = ev.changedTouches[0].clientY; }
+      }
+    }catch(eP){}
+    if(moved && pos && nearDockTarget(ux, uy)){
+      drag.on = false; lastPointerUpAt = nowMs();
+      resetSwapPos();
+      return true;
+    }
     drag.on = false;
     lastPointerUpAt = nowMs();
     if(moved){
@@ -560,13 +589,13 @@
       window.v339LockTimerOff = lockTimerOff;
       window.v339LockFinalNow = lockFinalNow;
       window.jb339 = {
-        version: 355,
+        version: 356,
         tick: tick, init: init,
         lockActive: lockActive, startLock: startLock, stopLock: stopLock, toggleLock: toggleLock,
         lockTimerOff: lockTimerOff, lockFinalNow: lockFinalNow, dgOn: dgOn,
         wrapV335Off: wrapV335Off, moveReadBtn: moveReadBtn, ensureSwapRow: ensureSwapRow, ensureMini: ensureMini, paintSwap: paintSwap,
         clampPos: clampPos, ptOf: ptOf, dragDown: dragDown, dragMove: dragMove, dragUp: dragUp,
-        resetSwapPos: resetSwapPos, switchNow: switchNow,
+        resetSwapPos: resetSwapPos, switchNow: switchNow, nearDockTarget: nearDockTarget, MAGNET_DIST: MAGNET_DIST,
         ensureSetBatt: ensureSetBatt, paintSetBatt: paintSetBatt, openBattSettings: openBattSettings, toggleBattHint: toggleBattHint,
         ensureTestExtra: ensureTestExtra, paintTestExtra: paintTestExtra, ensureChip: ensureChip, paintChip: paintChip,
         paintAll: paintAll,

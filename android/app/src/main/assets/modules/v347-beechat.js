@@ -430,7 +430,8 @@
       var b = document.createElement('button');
       b.type = 'button'; b.id = 'ch3QrInviteBtn'; b.className = 'ch3-iconbtn';
       b.setAttribute('aria-label', t('qrAria')); b.title = t('qrAria');
-      b.textContent = '▦';
+      /* v356: ch3-iconbtn 은 font-size:0 이라 ▦ 글자가 안 보여 빈 네모만 남았다 → 선명한 QR SVG 아이콘으로 */
+      b.innerHTML = '<svg class="ch3-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>';
       b.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} openQrInvite(); });
       var ref = head.querySelector('[data-act="openSettings"]');
       if(ref && ref.parentNode) ref.parentNode.insertBefore(b, ref); else head.appendChild(b);

@@ -3,7 +3,7 @@
 
   python3 tests/v335_js_timer_off_free_stt_speed.py [index.html 경로]
 
- ① 버전 335 / 1.0.155 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
+ ① 버전 335 / 1.0.156 · 진단 칩 v335 prefix · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB
  ② 자동모드 JS 타이머 OFF — Deepgram 연결 중 armDialogSilence 타이머 없음
     · 오프라인/비상/웹 8000ms 안전망 · 네이티브 setSilenceMs(8000) → 1000/1400 보호
     · MainActivity srEngine(deepgram|whisper|google) 알림
@@ -92,19 +92,19 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 335 / 1.0.155 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
+print('\n[① 버전 335 / 1.0.156 · v335 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.155 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.155 · 1.0.134 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 335 · 폴백 1.0.156 · 1.0.134 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html
       and '1.0.134' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155 · 1.0.134 잔존 0',
-      V160.count('June bee Version 1.0.155') == 7 and '1.0.134' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.134 잔존 0',
+      V160.count('June bee Version 1.0.156') == 7 and '1.0.134' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 335 · 진단 칩 접두어 v355 route= (v334 route= 잔존 0)',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v334 route=' not in V318)
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v334 route=' not in V318)
 check('v335 공지 카드 7개 국어 noticeBody 맨 위 · v334 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v335 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in NOTICES for lg in LANGS)
@@ -284,7 +284,7 @@ print('\n[④ 진단 바 v335 · 에코 가드 창 유지]')
 # ======================================================================
 DBT = func_src(V318, 'diagBuildText')
 check("diagBuildText — 'v355 route=' + route · version 335 · v334 prefix 잔존 0",
-      "'v355 route=' + route" in DBT and 'version: 355,' in V318 and "var dgTxt = 'v334 route='" not in V318)
+      "'v355 route=' + route" in DBT and 'version: 356,' in V318 and "var dgTxt = 'v334 route='" not in V318)
 check('v334 에코 가드 — ECHO_TAIL_MS 3500 · jb334Echo 유지 (3.6초 타이머 확정으로 창을 넘겼던 문제는 v335 타이머 OFF 로 확정이 1.0~1.4초 안에 온다)',
       'var ECHO_TAIL_MS = 3500;' in V334 and 'window.jb334Echo = echoDrop;' in V334
       and 'window.jb334Echo(q))){' in html)

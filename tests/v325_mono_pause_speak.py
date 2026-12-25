@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v325 검사 — June bee v325 (1.0.155 / versionCode 355) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
+"""v325 검사 — June bee v325 (1.0.156 / versionCode 356) 🎵 모노 전환 + 대기 중 음악 + Speak 큐 + 번역 대기 1.0초
 
-  ① 버전 325 / 1.0.155 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 325 / 1.0.156 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB 이하
   ② index.html — V234_DIALOG_SILENCE_MIN_MS = 1000 · Native.pauseBegin/pauseEnd/playSpeakCue/stopVoiceClip/preloadVoiceClips
      · 모노: jb318SpeakPan 훅 제거 · playTurnCueSide 래퍼 제거 · dialogStart 의 jb325CueRemain 게이트 · stopDialog stopAudio
      · dialogLabel v325: setAutoStereoMode 를 상태가 바뀔 때만 (v318 syncAutoStereo 위임 — 반복 호출 제거)
@@ -89,18 +89,18 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 325 / 1.0.155 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 325 / 1.0.156 · v325 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.155 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.155 · 1.0.124 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 325 · 폴백 1.0.156 · 1.0.124 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html
       and '1.0.124' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155 · 1.0.124 잔존 0',
-      V160.count('June bee Version 1.0.155') == 7 and '1.0.124' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 355,' in V318 and 'version: 324,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.124 잔존 0',
+      V160.count('June bee Version 1.0.156') == 7 and '1.0.124' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 356,' in V318 and 'version: 324,' not in V318)
 check('v325 공지 카드 7개 국어 noticeBody 맨 위(v326 카드 아래) · v324 위',
       NOTICES.count('✨ June bee v325 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in NOTICES for lg in LANGS)

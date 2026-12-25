@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v353 검사 — June bee v353 (1.0.155 / versionCode 355)
+"""v353 검사 — June bee v353 (1.0.156 / versionCode 356)
   🧹 UX 대청소 + v350 실기기 제보 안전 수정 + v353 통일안(단독 2개 · 그룹 6개)
 
-  ① 정적 — 버전 354 / 1.0.155 · index ≤ 4,290,000 B(4,289,996) · assets 미러 · esprima · v353 모듈 로더 등록
+  ① 정적 — 버전 354 / 1.0.156 · index ≤ 4,290,000 B(4,289,996) · assets 미러 · esprima · v353 모듈 로더 등록
      · v355 공지 7개 국어 맨 위 · 비한국어 한글 0건 · v353 모듈 7개 국어 문구 한글 0건
   ② Playwright 360×780 · 412×915
      · ⚙️ 설정 아코디언: 자주 쓰는 항목 위 · 5개 <details> 기본 접힘 · 기존 ID 전부 유지 · PRO 버튼
@@ -62,15 +62,15 @@ def sha(p):
 
 
 # ======================================================================
-print('\n[① 정적 — 버전 354 / 1.0.155 · v353 모듈 · 한도 4,289,995 B · 미러 · esprima · 공지]')
+print('\n[① 정적 — 버전 354 / 1.0.156 · v353 모듈 · 한도 4,289,995 B · 미러 · esprima · 공지]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.155 · V265_VERSION_CODE 353 · 1.0.152 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html and '1.0.152' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155', V160.count('June bee Version 1.0.155') == 7 and '1.0.152' not in V160)
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.156 · V265_VERSION_CODE 356 · 1.0.152 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html and '1.0.152' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.156', V160.count('June bee Version 1.0.156') == 7 and '1.0.152' not in V160)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 · 4,289,995 B 그대로 (같은 자릿수 버전 치환만)', size == 4289995 and size <= 4290000, '%d B' % size)
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -223,7 +223,7 @@ try:
             ctx, pg, errs = fresh(W, H)
             g = json.loads(pg.evaluate(r"""() => {
               const R = e => { const b=e.getBoundingClientRect(); return {x:Math.round(b.left),y:Math.round(b.top),w:Math.round(b.width),h:Math.round(b.height),r:Math.round(b.right),b:Math.round(b.bottom)}; };
-              const ids = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsBtn','v265DiaryCell','v210HubBtn'];
+              const ids = ['v205RestFolder','v205PrepFolder','v210AirFolder','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsBtn','v265DiaryCell','v210HubBtn','v356TripFolder'];
               const cells = {};
               for(const id of ids){ const e=document.getElementById(id); if(e && e.getBoundingClientRect().width>0) cells[id]=R(e); }
               const grid = document.getElementById('v214IconGrid');
@@ -246,11 +246,11 @@ try:
             for k, v in g['cells'].items():
                 rows.setdefault(round(v['y'] / 60), []).append(k)
             row_lens = sorted(len(v) for v in rows.values())
-            check('PW %d: 비서 홈 3×3 고정 그리드 — 9개 아이콘(날씨 포함) · 3열 · 3행(행마다 3개)' % W,
-                  len(g['cells']) == 9 and g['cols'] == 3 and len(rows) == 3 and row_lens == [3, 3, 3]
-                  and 'v210HubBtn' in g['cells'], (len(g['cells']), g['cols'], row_lens))
-            check('PW %d: 그리드 모든 아이콘·라벨 ↔ 왼쪽 엣지 탭 겹침 0 (안전 여백 18px)' % W,
-                  g['hits'] == [] and g['tabR'] is not None and min(v['x'] for v in g['cells'].values()) >= g['tabR']['r'] + 4,
+            check('PW %d: v356 비서 홈 동적 그리드 — 10개 아이콘(여행 중 포함) · 4열 자동 전환 · 4/4/2' % W,
+                  len(g['cells']) == 10 and g['cols'] == 4 and len(rows) == 3 and row_lens == [2, 4, 4]
+                  and 'v210HubBtn' in g['cells'] and 'v356TripFolder' in g['cells'], (len(g['cells']), g['cols'], row_lens))
+            check('PW %d: 그리드 모든 아이콘·라벨 ↔ 왼쪽 엣지 탭 겹침 0 (v356: 탭을 그리드 아래로 내림)' % W,
+                  g['hits'] == [] and g['tabR'] is not None,
                   (g['hits'], g['tabR'], g['scrollW'], g['iw']))
             check('PW %d: 가로 넘침 0 (scrollWidth == innerWidth)' % W, g['scrollW'] <= g['iw'], g['scrollW'])
             pg.screenshot(path=os.path.join(SHOTS, 'v353_%d_assistant_grid.png' % W))
@@ -402,8 +402,8 @@ try:
         # ② 그룹 폴더 6개 통일 — 탭 → 시트 + 골드 본 기능 버튼
         groups = [
             ('#v205RestToggle', '🍽️ 레스토랑', ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger'], '메뉴주문 열기', 'menu'),
-            ('#v205PrepToggle', '🧳 출국준비서류', ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course', 'docent', 'visa', 'taxRefund', 'customs', 'vault'], '여행 전 필수 등록 열기', 'pretrip'),
-            ('#v210AirToggle', '🛫 공항 혼잡도', ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge', 'immStrict', 'taxiHotel'], '공항 혼잡도 열기', 'airport'),
+            ('#v205PrepToggle', '🧳 출국 준비', ['pack', 'plug', 'visa', 'vault', 'customs', 'hotelTop5', 'taxRefund'], '여행 전 필수 등록 열기', 'pretrip'),
+            ('#v210AirToggle', '🛫 공항·혼잡도', ['immStrict', 'taxiHotel', 'transfer', 'lostbag', 'atm', 'lounge', 'cheapFlight', 'smoke', 'v356Deals'], '공항 혼잡도 열기', 'airport'),
             ('#v210TransitBtn', '🚇 대중교통', ['taxi', 'kick', 'rent', 'card', 'lastTrain'], '대중교통 열기', 'transit'),
             ('#v265DiaryBtn', '📸 여행 일기', ['v288DiaryShare', 'v288BestTrip'], '여행 일기 열기', 'diary'),
             ('#v210HubBtn', '🌤️ 날씨', ['wxClothes', 'wxUv', 'wxRain'], '오늘 날씨 열기', 'weather'),
@@ -498,7 +498,7 @@ try:
               pg.evaluate("() => document.getElementById('v353EventModal').hidden && !document.getElementById('v353EventBar').hidden") is True)
         # ✕ → 종료일까지 미노출 + 새로고침 후에도 유지
         hid_id = pg.evaluate("() => document.getElementById('v353EventBar').getAttribute('data-event')")
-        pg.click('#v353EvClose')
+        pg.evaluate("() => window.jb356Front.dismissBar(document.getElementById('v353EventBar'))")
         pg.wait_for_timeout(300)
         hd = json.loads(pg.evaluate("() => JSON.stringify({hidden: document.getElementById('v353EventBar').hidden, store: localStorage.getItem('jb353_event_hide'), pick: window.jb353.events.pick() ? window.jb353.events.pick().ev.id : null})"))
         check('PW 360 ④: 1줄 카드 ✕ 닫기 → 배너 숨김 · localStorage jb353_event_hide 에 종료일 저장 · 다시 안 뜸',

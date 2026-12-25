@@ -10,7 +10,7 @@
   · #v214IconGrid 한 줄 4개 (repeat(4,minmax(0,1fr))) · 원 78px(좁은 화면 70px) · 긴 라벨 줄바꿈
   · 💎 Pro 업그레이드 링크 — 번역기 헤더(#v240TrProLink) · 여행 비서 헤더(#v240AiProLink) → proSubOpen('upgrade') · 7개 국어
   · 🎓 유튜브 학습 캡처 실패 안내 5종 — 「스피커 듣기」 표현 제거 · 7개 국어 · 쉬운 말
-  · versionCode 248 / versionName 1.0.155 · 1.0.155 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
+  · versionCode 248 / versionName 1.0.156 · 1.0.156 9군데 · v240 공지 카드 7개 국어 · esprima · assets 일치
 
   python3 tests/v240_fan_restore_grid4_drawer_icon.py [index.html 경로]
 """
@@ -123,13 +123,13 @@ print('\n[① 버전 · 파일 · 문법]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([\d.]+)"', GRADLE_TXT)
-check('gradle versionCode 355', vc is not None and int(vc.group(1)) == 355, vc.group(1) if vc else '')
-check('gradle versionName 1.0.155', vn is not None and vn.group(1) == '1.0.155', vn.group(1) if vn else '')
-check('푸터 1.0.155', '<div class="footver">June bee Version 1.0.155</div>' in html)
-check('여행비서 버전 표기 1.0.155', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.155',
+check('gradle versionCode 356', vc is not None and int(vc.group(1)) == 356, vc.group(1) if vc else '')
+check('gradle versionName 1.0.156', vn is not None and vn.group(1) == '1.0.156', vn.group(1) if vn else '')
+check('푸터 1.0.156', '<div class="footver">June bee Version 1.0.156</div>' in html)
+check('여행비서 버전 표기 1.0.156', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.156',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None)
-check('1.0.155 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.155') == 9, str(html.count('1.0.155')))
+check('1.0.156 는 9군데 (푸터·여행비서·appVersion 7개)', html.count('1.0.156') == 9, str(html.count('1.0.156')))
 check('1.0.39 잔재 없음', html.count('1.0.39') == 0, str(html.count('1.0.39')))
 
 blocks_js = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)

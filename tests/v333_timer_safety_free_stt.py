@@ -3,7 +3,7 @@
 
   python3 tests/v333_timer_safety_free_stt.py [index.html 경로]
 
- ① 버전 333 / 1.0.155 · 진단 칩 v333 prefix · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드
+ ① 버전 333 / 1.0.156 · 진단 칩 v333 prefix · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드
  ② JS 확정 타이머 → 2500ms 비상 안전망 (Deepgram 1.0초 기본값 유지 · 명시 delayMs/수동 경로 불변 · 네이티브 setSilenceMs 2500→1000 분리)
  ③ 스크롤 뚫림 수정 — html.jbBgLock 허용 목록 #v221EarCard · #setModal 즉시 잠금 + 카드 내부만 스크롤
  ④ 0원 무료 번역기 — FreeTransActivity.kt(내장 SpeechRecognizer · gtx→MyMemory 무료 번역 · TTS · 1:1 회전 분할 · 큰 눌러 말하기)
@@ -94,19 +94,19 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 333 / 1.0.155 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
+print('\n[① 버전 333 / 1.0.156 · v334 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.155 푸터 2곳 · V265_VERSION_CODE 333 · 폴백 1.0.155 · 1.0.132 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 333 · 폴백 1.0.156 · 1.0.132 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html
       and '1.0.132' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155 · 1.0.132 잔존 0',
-      V160.count('June bee Version 1.0.155') == 7 and '1.0.132' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.132 잔존 0',
+      V160.count('June bee Version 1.0.156') == 7 and '1.0.132' not in V160)
 check('v318-stereo-tier.js 버전 상수 version: 334 · 진단 칩 접두어 v355 route= (v332 route= 잔존 0)',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v332 route=' not in V318)
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v332 route=' not in V318)
 check('v333 공지 카드 7개 국어 noticeBody · v334 아래 · v332 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v333 업데이트') == 7
       and NOTICES.find('✨ June bee v335 업데이트') < NOTICES.find('✨ June bee v333 업데이트') < NOTICES.find('✨ June bee v332 업데이트'))

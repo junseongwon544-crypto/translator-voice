@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v281 검사 — 🛡️ 공식 사이트 · 사설 대행 바가지 · 피싱 판독 엔진 + 위치 기반 스캠 주의보 + 🧳 준비 · 안전 통합 판독기
 
-  ① 버전 281 / 1.0.155 · 최상단 v281 공지 7개 국어 · 문법 · assets
+  ① 버전 281 / 1.0.156 · 최상단 v281 공지 7개 국어 · 문법 · assets
   ② v281 블록 — 공식 도메인 19개 + 일반 정부 도메인(.gov/.go.kr/.go.jp/.go.th) · 대행 키워드 10종 · 피싱(브랜드·퓨니코드·IP·의심 TLD·http) · 단축 URL
   ③ quickjs — v281InspectUrl 4단계 판독 (official / agency / phishing / shortener / unknown) · 7개 국어
   ④ 위치 기반 스캠 주의보 — 세계 25개 스팟 × 7개 국어(비한국어 한글 0건) · GPS/도시/나라 매칭 · 1초 제보 카운트
@@ -68,15 +68,15 @@ def cut(a, b, src=None, start=0):
     return src[i:j] if j >= 0 else src[i:]
 
 
-print('[① 버전 282 / 1.0.155 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 282 / 1.0.156 · 최상단 v282 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155', vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == '1.0.155',
+check('gradle versionCode 356 · versionName 1.0.156', vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.155 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.155') == 9 and html.count('1.0.80') == 0
-      and "ver = '1.0.' + '155'" in html and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html,
-      str(html.count('1.0.155')))
+check('1.0.156 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.80 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.156') == 9 and html.count('1.0.80') == 0
+      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
+      str(html.count('1.0.156')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v285 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 비서 모드·맛집 후기·[취소]/[확인]·설명서 방향 안내',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

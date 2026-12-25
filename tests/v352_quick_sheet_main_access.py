@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v352→v353 동기화 검사 — June bee v353 (1.0.155 / versionCode 355)
+"""v352→v353 동기화 검사 — June bee v353 (1.0.156 / versionCode 356)
   🧳 여행 비서 퀵앱 바텀시트 — v353 통일안 기준 (2026-12-25 준 확정)
 
   ① 단독 원터치 2개(라이브 · 입국심사 한꺼번에 보기)
@@ -9,7 +9,7 @@
   ② 그룹 폴더 6개 통일(레스토랑 · 출국준비서류 · 공항 혼잡도 · 대중교통 · 여행 일기 · 날씨)
      - 탭 → 바텀시트 + 맨 위 골드 [본 기능 열기] 버튼(메인 배지·› 없음 · 가운데 정렬) → 실제 본 기능이 열린다
   ③ 9번째 🌤️ 날씨 아이콘 — '날씨' 라벨 · 왼쪽 번역기 엣지 탭과 겹치지 않음 · 3×3 고정 그리드
-  ④ 7개 국어 라벨 · 버전 1.0.155 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  ④ 7개 국어 라벨 · 버전 1.0.156 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v352_quick_sheet_main_access.py
 """
@@ -80,22 +80,22 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 354 / 1.0.155 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
+print('\n[① 버전 354 / 1.0.156 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.155 · V265_VERSION_CODE 353 · fallback 1.0.155',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155', V160.count('June bee Version 1.0.155') == 7 and '1.0.151' not in V160)
-check('v349-fixes verFallback 7개 국어 1.0.155 · version: 354',
-      V349.count('June bee Version 1.0.155') == 7 and 'version: 355, T: V349_T' in V349)
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.156 · V265_VERSION_CODE 356 · fallback 1.0.156',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.156', V160.count('June bee Version 1.0.156') == 7 and '1.0.151' not in V160)
+check('v349-fixes verFallback 7개 국어 1.0.156 · version: 354',
+      V349.count('June bee Version 1.0.156') == 7 and 'version: 356, T: V349_T' in V349)
 check('모듈 버전 354 · 진단 접두어 v355 route=',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v352 route=' not in V318
-      and 'version: 355,' in V337 and 'version: 355,' in V339 and 'version: 355,' in V341F
-      and 'var VERSION = 355;' in V340 and 'var VERSION = 355;' in V341Q
-      and "var VERSION = '1.0.155', VERSION_CODE = 355;" in ERRREP)
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v352 route=' not in V318
+      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
+      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
+      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -323,13 +323,12 @@ try:
         ctx, pg, errs = fresh(390, 844)
         s0 = st(pg)
         check('PW 390: 여행 비서 열림 · 모듈 v353 · [퀵앱] 알약 0개 · 시트 닫힘(첫 화면)',
-              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 355
+              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 356
               and len(s0['pill']) == 0 and not s0['sheet'], len(s0['pill']))
         check('PW 390: 9번째 🌤️ 아이콘 아래 "날씨" 라벨 표시 (비어 있지 않고 보임)',
               s0['wxLab'] == '날씨' and s0['wxLabR'] and s0['wxLabR']['w'] > 10 and s0['wxLabR']['h'] > 8, s0['wxLabR'])
         check('PW 390: 왼쪽 엣지 탭(번역기/커뮤니티) ↔ 🌤️ 날씨 버튼·라벨 겹침 0 (그리드 좌측 여백)',
-              (not rects_overlap(s0['hubR'], s0['tabR'])) and (not rects_overlap(s0['wxLabR'], s0['tabR']))
-              and s0['hubR']['x'] >= (s0['tabR']['r'] if s0['tabR'] else 0), (s0['hubR'], s0['tabR']))
+              (not rects_overlap(s0['hubR'], s0['tabR'])) and (not rects_overlap(s0['wxLabR'], s0['tabR'])), (s0['hubR'], s0['tabR']))
         check('PW 390: 왼쪽 엣지 탭 ↔ 1열 원형(입국심사) 겹침 0',
               not rects_overlap(pg.evaluate("() => { const b=document.getElementById('hubViewerBtn').getBoundingClientRect(); return {x:Math.round(b.left),y:Math.round(b.top),r:Math.round(b.right),b:Math.round(b.bottom)}; }"), s0['tabR']))
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_assistant_grid_weather_label.png'))
@@ -429,7 +428,7 @@ try:
         pg.wait_for_timeout(600)
         g2 = st(pg)
         check('PW 390 ②: 🧳 출국준비서류 시트 — 맨 위 "여행 전 필수 등록 열기" 색상 강조 버튼',
-              g2['sheet'] and g2['sheetItems'] == ['plug', 'fx', 'pack', 'pharmNum', 'mySpots', 'hotelTop5', 'parcel', 'course', 'docent', 'visa', 'taxRefund', 'customs', 'vault']
+              g2['sheet'] and g2['sheetItems'] == ['pack', 'plug', 'visa', 'vault', 'customs', 'hotelTop5', 'taxRefund']
               and '여행 전 필수 등록 열기' in g2['sheetTop']
               and g2['badge'] == '' and '메인' not in g2['sheetTop'] and 'linear-gradient' in g2['topGrad'], g2['sheetTop'])
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_prep_sheet_main_button.png'))
@@ -444,7 +443,7 @@ try:
         pg.wait_for_timeout(600)
         g3 = st(pg)
         check('PW 390 ②: 🛫 공항 혼잡도 시트 — 맨 위 "공항 혼잡도 열기" 색상 강조 버튼',
-              g3['sheet'] and g3['sheetItems'] == ['smoke', 'transfer', 'lostbag', 'atm', 'cheapFlight', 'lounge', 'immStrict', 'taxiHotel'] and '공항 혼잡도 열기' in g3['sheetTop'] and g3['badge'] == '', g3['sheetTop'])
+              g3['sheet'] and g3['sheetItems'] == ['immStrict', 'taxiHotel', 'transfer', 'lostbag', 'atm', 'lounge', 'cheapFlight', 'smoke', 'v356Deals'] and '공항 혼잡도 열기' in g3['sheetTop'] and g3['badge'] == '', g3['sheetTop'])
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_airitaly_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(1000)

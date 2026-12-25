@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v355 검사 — June bee v355 (1.0.155 / versionCode 355)
+"""v355 검사 — June bee v355 (1.0.156 / versionCode 356)
   ① 🔥 오늘 땡처리 — 번역기 화면 국가별 노출 (국내 첫 실행 카드 · 해외 1줄 바 · v353 행사 바 단일 슬롯 · 오프라인/0건 숨김)
   ② 🚨 가족 SOS 홈 화면 위젯 (네이티브 2×2 · 고대비 빨간 카드 · 가족·지인 번호 전용 · 119/112/911 차단 · ACTION_DIAL)
   ③ 🌙 다크 모드 기본값 (첫 실행 다크 · 저장된 기존 선택 존중 · 설정 라이트 전환 유지)
@@ -110,24 +110,24 @@ def all_rows_ok(text, keys):
 
 
 # ======================================================================
-print('\n[① 버전 355 / 1.0.155 · index 4,289,995 B · assets 미러 · esprima · v355 로더]')
+print('\n[① 버전 355 / 1.0.156 · index 4,289,995 B · assets 미러 · esprima · v355 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.155 푸터 2곳 · V265_VERSION 155 · V265_VERSION_CODE 355 · 폴백 1.0.155 · 1.0.154 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html and '1.0.154' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155 · 1.0.154 잔존 0',
-      V160.count('June bee Version 1.0.155') == 7 and '1.0.154' not in V160)
-check('모듈 버전 355 — v318(진단 v355 route=) · v337 · v339 · v341F · v340/v341Q VERSION 355 · v347-quick-sheet · v349 · v353 · v342 오류보고 · v354 모듈',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v354 route=' not in V318
-      and 'version: 355,' in V337 and 'version: 355,' in V339 and 'version: 355,' in V341F
-      and 'var VERSION = 355;' in V340 and 'var VERSION = 355;' in V341Q
-      and 'version: 355,' in V347Q and 'version: 355, T: V349_T' in V349
-      and "June bee Version 1.0.155" in V349 and 'var VERSION = 355;' in V353
-      and "var VERSION = '1.0.155', VERSION_CODE = 355;" in ERRREP
-      and 'version: 355, T: V354_T' in V354F and 'version: 355, T: V354Q_T' in V354Q)
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.156 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 356 · 폴백 1.0.156 · 1.0.154 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html and '1.0.154' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.154 잔존 0',
+      V160.count('June bee Version 1.0.156') == 7 and '1.0.154' not in V160)
+check('모듈 버전 355 — v318(진단 v355 route=) · v337 · v339 · v341F · v340/v341Q VERSION 356 · v347-quick-sheet · v349 · v353 · v342 오류보고 · v354 모듈',
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v354 route=' not in V318
+      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
+      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
+      and 'version: 356,' in V347Q and 'version: 356, T: V349_T' in V349
+      and "June bee Version 1.0.156" in V349 and 'var VERSION = 356;' in V353
+      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP
+      and 'version: 356, T: V354_T' in V354F and 'version: 356, T: V354Q_T' in V354Q)
 idx_size = os.path.getsize(path)
 check('index.html 4,290,000 B 이하 (4,289,995 B · 여유 5 B · 같은 자릿수 치환만)',
       idx_size <= 4290000 and idx_size == 4289995, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
@@ -176,9 +176,9 @@ check('실데이터 재사용 — GET /flights/deals (origin·currency=krw·limi
 check('국가 판별 — 위치 캐시(transit_geo_v1 · fx_geo_v1) → 타임존(Intl · TZ_CC) → 앱 언어(LANG_CC) 폴백',
       'transit_geo_v1' in DEALS and 'fx_geo_v1' in DEALS and 'Intl.DateTimeFormat().resolvedOptions()' in DEALS
       and "'Asia/Seoul':'KR'" in DEALS and "ko:'KR'" in DEALS and "function detectCc(){" in DEALS and 'function isDomestic(){' in DEALS)
-check('국내 첫 실행 카드 — localStorage 날짜 키(jb355_deals_pop_v1 · jb355_deals_bar_v1) · ✕ 바로 번역기 · 오늘 그만 보기',
+check('국내 첫 실행 카드 — localStorage 날짜 키(jb355_deals_pop_v1 · jb355_deals_bar_v1) · [닫기]=이번 실행만(v356) · 오늘 그만 보기',
       "var LS_POP = 'jb355_deals_pop_v1';" in DEALS and "var LS_BAR = 'jb355_deals_bar_v1';" in DEALS
-      and "lsSet(LS_POP, todayStr())" in DEALS and "closeTrans:{ko:'✕ 바로 번역기'" in DEALS and "muteToday:{ko:'오늘 그만 보기'" in DEALS
+      and "lsSet(LS_POP, todayStr())" in DEALS and "closeOnly:{ko:'닫기'" in DEALS and "muteToday:{ko:'오늘 그만 보기'" in DEALS
       and 'function tryShowPopup(){' in DEALS and 'function muteToday(){' in DEALS)
 check('해외 1줄 바 — 높이 ≤ 34px(32px) · fixed 상단 3px · ✕ 당일 숨김 · 탭 → v347-flights 목록',
       "height:32px;max-height:34px" in DEALS and 'top:calc(env(safe-area-inset-top,0px) + 3px)' in DEALS
@@ -589,31 +589,31 @@ try:
     check('PW 390 국내(ko + Asia/Seoul · theme_v1 없음): 첫 화면 다크 모드 기본값 (data-theme=dark)',
           st0['theme'] == 'dark' and st0['themeLs'] is None, json.dumps(st0, ensure_ascii=False)[:200])
     pop = A['pop']
-    check('PW 390 국내 첫 실행: 특가 카드/시트 자동 오픈 — 🔥 오늘 땡처리 · 큰 [✕ 바로 번역기]·[오늘 그만 보기] 버튼 (높이 ≥46)',
+    check('PW 390 국내 첫 실행: 특가 카드/시트 자동 오픈 — 🔥 오늘 땡처리 · 큰 [닫기](v356)·[오늘 그만 보기] 버튼 (높이 ≥46)',
           st0['popVis'] is True and pop['title'] == '🔥 오늘 땡처리'
-          and pop['close']['txt'] == '✕ 바로 번역기' and pop['mute']['txt'] == '오늘 그만 보기'
+          and pop['close']['txt'] == '닫기' and pop['mute']['txt'] == '오늘 그만 보기'
           and pop['close']['R']['h'] >= 46 and pop['mute']['R']['h'] >= 46 and pop['inView'] is True,
           json.dumps({'title': pop['title'], 'close': pop['close'], 'mute': pop['mute']}, ensure_ascii=False)[:250])
     check('PW 390 국내 첫 실행: 국가 판별 KR(tz) · 실데이터 특가 3개(오사카 11만 원 최저) · 1줄 바 문구 "🔥 오사카 왕복 11만 원 ›"',
           pop['cc'] == {'cc': 'KR', 'src': 'tz'} and pop['dom'] is True and len(pop['deals']) == 3
           and pop['deals'][0]['city'].startswith('오사카') and pop['deals'][0]['price'] == '11만 원'
           and pop['barTxt'] == '🔥 오사카 왕복 11만 원 ›', json.dumps(pop['deals'], ensure_ascii=False)[:200])
-    check('PW 390 국내 첫 실행: 팝업 동안 얇은 1줄 바·💬 런처 숨김 · localStorage 날짜 키(jb355_deals_pop_v1) 오늘로 기록',
+    check('PW 390 국내 첫 실행: 팝업 동안 얇은 1줄 바·💬 런처 숨김 · v356: 열 때 jb355_deals_pop_v1 미저장(닫기=이번 실행만)',
           st0['barVis'] is False and st0['launcherDisp'] == 'none'
-          and bool(re.match(r'^\d{4}-\d{2}-\d{2}$', st0['popDate'] or '')),
+          and st0['popDate'] is None,
           json.dumps({'barVis': st0['barVis'], 'launcherDisp': st0['launcherDisp'], 'popDate': st0['popDate']}, ensure_ascii=False))
     check('PW 390 국내: [오늘 그만 보기] → 팝업 닫힘 · 당일 숨김 키(jb355_deals_bar_v1) 기록 · 1줄 바 숨김',
           A['afterMute']['popVis'] is False and A['afterMute']['barVis'] is False
-          and bool(re.match(r'^\d{4}-\d{2}-\d{2}$', A['afterMute']['barDate'] or '')) and A['afterMute']['barDate'] == st0['popDate'],
+          and bool(re.match(r'^\d{4}-\d{2}-\d{2}$', A['afterMute']['barDate'] or '')) and A['afterMute']['popDate'] == A['afterMute']['barDate'],
           json.dumps(A['afterMute'], ensure_ascii=False)[:200])
     check('PW 390 국내: 같은 날 재실행(새로고침) → 팝업 다시 안 뜸 · 1줄 바도 안 뜸',
           A['reload']['popVis'] is False and A['reload']['barVis'] is False and A['reload']['theme'] == 'dark',
           json.dumps(A['reload'], ensure_ascii=False)[:200])
-    check('PW 390 국내: [✕ 바로 번역기] → 팝업만 닫고 번역기 화면 바로 · 당일 숨김 키는 안 적음',
+    check('PW 390 국내: [닫기] → 팝업만 닫고 번역기 화면 바로 · 당일 숨김 키는 안 적음',
           A['afterClose']['popVis'] is False and A['afterClose']['barDate'] is None and A['translatorTop'] and A['translatorTop']['w'] == 390,
           json.dumps({'afterClose': A['afterClose'], 'tr': A['translatorTop']}, ensure_ascii=False)[:200])
-    check('PW 390 국내: [✕ 바로 번역기] 뒤 같은 날 재실행 → 팝업 다시 안 뜸(하루 1회)',
-          A['reload2']['popVis'] is False and A['reload2']['barDate'] is None, json.dumps(A['reload2'], ensure_ascii=False)[:200])
+    check('PW 390 국내: [닫기] 뒤 같은 날 재실행 → v356 닫기=이번 실행만이라 팝업이 다시 뜸',
+          A['reload2']['popVis'] is True and A['reload2']['barDate'] is None, json.dumps(A['reload2'], ensure_ascii=False)[:200])
     check('PW 390 국내: pageerror 0 (A·A2)', len(A['errsA']) == 0 and len(A['errsA2']) == 0, str(A['errsA'] + A['errsA2'])[:200])
 
     # ---------- 판정 B ----------

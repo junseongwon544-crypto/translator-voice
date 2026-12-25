@@ -64,7 +64,9 @@
     v210AirToggle:  { id:'v210AirFolder', key:'air', icon:'🛫', labId:'v210AirLab', fan:'v210AirFolder', topAction:{ act:'airport', labelK:'openAirport' } },
     v210TransitBtn: { id:'v210TransitBtn', key:'transit', icon:'🚇', labId:'v210TransitLab', fan:'v210TransitBtn', topAction:{ id:'v210TransitBtn', labelK:'openTransit' } },
     v210HubBtn:     { id:'v210HubBtn', key:'weather', icon:'🌤️', labSel:'#v210HubBtn .v352wxlab', fan:'v210HubBtn', topAction:{ act:'weather', labelK:'openWeather' } },
-    v265DiaryBtn:   { id:'v265DiaryCell', key:'diary', icon:'📸', labId:'v265DiaryLab', fan:'v265DiaryCell', topAction:{ id:'v265DiaryBtn', labelK:'openDiary' } }
+    v265DiaryBtn:   { id:'v265DiaryCell', key:'diary', icon:'📸', labId:'v265DiaryLab', fan:'v265DiaryCell', topAction:{ id:'v265DiaryBtn', labelK:'openDiary' } },
+    /* v356 — 🗺️ 여행 중(신규 폴더 · 6): 환율 · 병원·약국 번호 · 내 스팟 · 현지 택배·퀵 · AI 여행 코스 · AI 도슨트 */
+    v356TripFolder: { id:'v356TripFolder', key:'trip', icon:'🗺️', labId:'v356TripLab', fan:'v356TripFolder' }
   };
   var TAP_IDS = ['v205RestToggle','v205PrepToggle','v210AirToggle','aiLiveBtn','hubViewerBtn','v210TransitBtn','v240AllToolsBtn','v265DiaryBtn','v210HubBtn'];
   /* v353 ① 100% 단독 원터치 2개 — 탭 즉시 전체 화면 (시트·[퀵앱] 알약·롱프레스 없음) */
@@ -99,6 +101,11 @@
     cShare:'comm', cBoard:'comm', cQa:'comm', cMeet:'comm', cBest:'comm', cDeals:'comm', cFood:'comm'
   };
 
+  function defById(id){
+    if(SHEET_DEFS[id]) return SHEET_DEFS[id];
+    for(var k in SHEET_DEFS){ if(Object.prototype.hasOwnProperty.call(SHEET_DEFS, k) && SHEET_DEFS[k] && SHEET_DEFS[k].id === id) return SHEET_DEFS[k]; }
+    return null;
+  }
   function fanDefById(fid){
     try{
       var jb = window.jb215 || {};
@@ -112,6 +119,8 @@
     return null;
   }
   function fanItems(def){
+    /* v356: 3축 폴더(출국 준비 · 공항·혼잡도 · 여행 중)는 jb356SheetItems 가 항목 목록을 덮어쓴다 */
+    try{ if(def && typeof window.jb356SheetItems === 'function'){ var ov = window.jb356SheetItems(def.id); if(ov && ov.length) return ov.slice(); } }catch(e356){}
     if(!def || !def.items) return [];
     var out = [];
     for(var i = 0; i < def.items.length; i++){
@@ -216,6 +225,9 @@
   }
   var rootEl = null, panelEl = null, bodyEl = null, titleEl = null, subEl = null, iconEl = null, gridEl = null, closeEl = null;
   var opened = false, closingT = 0, cur = null, bypassClick = false;
+  /* v356: 바텀시트 히스토리 스택 — 하위 화면을 열었다가 닫으면 비서 홈이 아니라 직전 바텀시트로 복귀 */
+  var hist = [];
+  function closeAll(){ hist.length = 0; return close(true); }
   function ensureDom(){
     if(rootEl && rootEl.parentNode) return true;
     try{
@@ -323,8 +335,15 @@
     haptic(8);
     return true;
   }
-  function close(){
+  function close(force){
     if(!opened || !rootEl) return false;
+    if(!force && hist.length){
+      var prev = hist.pop();
+      if(prev === 'alltools'){ openAll(true); return true; }
+      var pv = defById(prev);
+      if(pv){ openFolderDef(pv, true); return true; }
+    }
+    hist.length = 0;
     opened = false; cur = null;
     try{ if(document.body && document.body.classList) document.body.classList.remove('v348SheetOpen'); }catch(eB1){}
     try{ rootEl.classList.remove('show'); rootEl.setAttribute('aria-hidden', 'true'); }catch(e0){}
@@ -334,11 +353,12 @@
     }, 300);
     return true;
   }
-  function openFolderDef(def){
+  function openFolderDef(def, fromHist){
+    if(!fromHist && cur && cur.id && cur.id !== 'alltools' && cur.id !== def.id){ hist.push(cur.id); if(hist.length > 8) hist.shift(); }
     cur = def; curItems = [];
     try{ applyLang(); }catch(eAL){}
     var fan = fanDefById(def.fan || def.id);
-    var items = fanItems(fan);
+    var items = fanItems(fan || { id:(def.fan || def.id), items:[] });
     var lab = '';
     /* v349: 앞 이모지만 떼고 일본어·중국어·태국어 등 언어 글자는 살린다 (v347: 비ASCII 통째로 삭제 → ja/zh/th 제목이 이모지만 남던 버그) */
     try{ var le = def.labId ? el(def.labId) : (def.labSel ? qs(def.labSel) : null); if(le) lab = String(le.textContent || le.getAttribute('aria-label') || '').replace(/^[^0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9D]+/, '').trim(); }catch(eL){}
@@ -350,11 +370,12 @@
   function openFolder(id){
     if(id === 'v240AllToolsBtn') return openAll();
     if(NO_SHEET_IDS.indexOf(id) >= 0) return false;   /* v353 ① 라이브·입국심사 — 단독 원터치, 시트 없음 */
-    var def = SHEET_DEFS[id];
+    var def = defById(id);
     if(!def) return false;
     return openFolderDef(def);
   }
-  function openAll(){
+  function openAll(fromHist){
+    if(!fromHist && cur && cur.id && cur.id !== 'alltools'){ hist.push(cur.id); if(hist.length > 8) hist.shift(); }
     cur = { id:'alltools' }; curItems = [];
     var groups = allToolsGroups();
     paint(t('allTitle'), t('allSub'), '🧰', null, null, groups);
@@ -366,7 +387,7 @@
   }
   function runItem(it){
     if(!it) return;
-    close();
+    closeAll();
     try{ if(typeof it.run === 'function') setTimeout(function(){ try{ it.run(); }catch(e0){} }, 30); }catch(e){}
   }
   function wireDelegation(){
@@ -419,7 +440,7 @@
       try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(e2){}
       if(topId){
         var topActCur = (cur && cur.topAction) ? cur.topAction : null;
-        close();
+        closeAll();
         setTimeout(function(){ runTopAction(topActCur, topId); }, 20);
         return;
       }
@@ -569,8 +590,8 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Sheet = {
-        version: 355,
-        init: init, open: openFolder, openAll: openAll, openById: openById, close: close,
+        version: 356,
+        init: init, open: openFolder, openAll: openAll, openById: openById, close: close, closeAll: closeAll, hist: function(){ return hist.slice(); },
         isOpen: function(){ return opened; },
         current: function(){ return cur ? cur.id : ''; },
         items: function(){ return curItems.slice(); },

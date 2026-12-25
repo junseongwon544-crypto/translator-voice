@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v295 검사 — June bee v295 (1.0.155) ⚡ 번역기 → 여행 비서 전환 속도 최적화 (8.1초 → 0.2초 이하)
+"""v295 검사 — June bee v295 (1.0.156) ⚡ 번역기 → 여행 비서 전환 속도 최적화 (8.1초 → 0.2초 이하)
 
   원준성 님 실기기 v294(#v293PerfBadge) 로그:
     total 9137ms · enter 41 · stop 20 · dom* 8148 [hid 0 · rst 0 · main 0 · map 0 · lang 8148 · first 0 · manual 0 · coach 0] · paint 908 · late 20
@@ -14,7 +14,7 @@
        v160ApplyExtraUi() 안의 noticeBody.innerHTML 재파싱 + jbNoticeApply() 를 건너뛴다.
        공지 창을 열면 noticeOpen → v267NoticeApply 가 현재 언어 HTML 로 다시 그리고 marker 도 갱신한다.
     ③ 기존 v269 호환: html('noticeBody', 'noticeBody'); 다음 줄의 window.jbNoticeApply() 호출 문자열 그대로.
-    ④ 버전 295 / 1.0.155 · v295 공지 7개 국어 · esprima · assets SHA-256 일치
+    ④ 버전 295 / 1.0.156 · v295 공지 7개 국어 · esprima · assets SHA-256 일치
 
   python3 tests/v295_assistant_switch_speed.py
 """
@@ -91,17 +91,17 @@ def sha(fp):
 
 
 # ======================================================================
-print('[① 버전 295 / 1.0.155 · v295 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 295 / 1.0.156 · v295 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155',
-      vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == '1.0.155')
-check('1.0.155 정확히 9군데(푸터 2 + appVersion 7) · 1.0.94 잔존 0 · 폴백/상수 295',
-      html.count('1.0.155') == 9 and html.count('1.0.94') == 0
-      and "ver = '1.0.' + '155'" in html
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "June bee Version 1.0.155" in html, str(html.count('1.0.155')))
+check('gradle versionCode 356 · versionName 1.0.156',
+      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
+check('1.0.156 정확히 9군데(푸터 2 + appVersion 7) · 1.0.94 잔존 0 · 폴백/상수 295',
+      html.count('1.0.156') == 9 and html.count('1.0.94') == 0
+      and "ver = '1.0.' + '156'" in html
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "June bee Version 1.0.156" in html, str(html.count('1.0.156')))
 cards = re.findall(r'✨ June bee v295 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['전환', '8초', '0.2초', '공지', '언어 변경']
 missing = [k for k in ko_need if not cards or k not in cards[0]]

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""v308 검사 — June bee v308 (1.0.155)
-   ① 버전 308 / 1.0.155 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
+"""v308 검사 — June bee v308 (1.0.156)
+   ① 버전 308 / 1.0.156 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
    ② whisper_jni.cpp P0 — UTF-8 글자 단위 반복 필터 + 약한 상투어 게이트
       (84개 언어 192개 정상 발화 0 삭제 · "谢谢" 통과 · "aaaa"/"아아아아" 환각만 제거) + Kotlin jv→jw · ttsStateFor
    ③ 자동 언어 감지 v308Detect 확장 + 라틴 문자 auto 위임 · checkPackStatus(mm)
@@ -39,7 +39,7 @@ DG_KT = open(os.path.join(JAVA, 'DeepgramSpeech.kt'), encoding='utf-8').read()
 CPP = open(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'cpp', 'whisper_jni.cpp'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.155'
+VER = '1.0.156'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js', 'v307-polish.js', 'v308-fix.js']
 fails = []
@@ -72,18 +72,18 @@ V160 = mod('v160-i18n.js')
 NOTICES = mod('notices.js')
 
 # ======================================================================
-print('\n[① 버전 308 / 1.0.155 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 308 / 1.0.156 · v308 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155',
-      vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 356 · versionName 1.0.156',
+      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.155 정확히 9군데(푸터 2 + appVersion 7) · 1.0.107 잔존 0 · 폴백/상수 308',
+check('1.0.156 정확히 9군데(푸터 2 + appVersion 7) · 1.0.107 잔존 0 · 폴백/상수 308',
       html.count(VER) == 9 and html.count('1.0.107') == 0
-      and "ver = '1.0.' + '155'" in html
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and 'June bee Version 1.0.155' in html and V160.count('1.0.155') == 7,
+      and "ver = '1.0.' + '156'" in html
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and 'June bee Version 1.0.156' in html and V160.count('1.0.156') == 7,
       str(html.count(VER)))
 check('index.html ≤ 4,290,000B (한도 4.3MB)', len(raw_html.encode('utf-8')) <= 4290000, str(len(raw_html.encode('utf-8'))))
 check('index.html 이 modules/v308-fix.js 를 읽는다', '<script src="modules/v308-fix.js"></script>' in raw_html)

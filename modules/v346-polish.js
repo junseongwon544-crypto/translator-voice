@@ -57,7 +57,7 @@
       var st = document.createElement('style'); st.id = 'v346Css';
       st.textContent =
         '.v283commtab,#swipeHintRight,#v291TrCommTab,#v283CommTab,#v291CommTripTab,#v291CommTrTab,#v344AiLeftTab{' +
-          'position:fixed !important;top:46% !important;bottom:auto !important;transform:translateY(-50%) !important;' +
+          'position:fixed !important;top:58% !important;bottom:auto !important;transform:translateY(-50%) !important;' +
           'height:88px !important;min-height:88px !important;max-height:88px !important;box-sizing:border-box !important;' +
           'padding:12px 2px 12px 4px !important;gap:5px !important;min-width:26px !important;' +
           'align-items:center !important;justify-content:center !important}' +

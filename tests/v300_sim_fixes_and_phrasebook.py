@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v300 검사 — June bee v300 (1.0.155) 🛠️ 웹·공용JS·7개국어 사전 수정
+"""v300 검사 — June bee v300 (1.0.156) 🛠️ 웹·공용JS·7개국어 사전 수정
 
   python3 tests/v300_sim_fixes_and_phrasebook.py
 """
@@ -28,7 +28,7 @@ ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 GRADLE_TXT = open(os.path.join(ROOT, 'android', 'app', 'build.gradle.kts'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.155'
+VER = '1.0.156'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -88,17 +88,17 @@ def sha(fp):
     return hashlib.sha256(open(fp, 'rb').read()).hexdigest()
 
 
-print('\n[① 버전 300 / 1.0.155 · 자산 SHA · esprima · v300 공지]')
+print('\n[① 버전 300 / 1.0.156 · 자산 SHA · esprima · v300 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155',
-      vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 356 · versionName 1.0.156',
+      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.155 정확히 9군데 · 1.0.99 잔존 0 · 폴백/상수 301',
+check('1.0.156 정확히 9군데 · 1.0.99 잔존 0 · 폴백/상수 301',
       html.count(VER) == 9 and html.count('1.0.99') == 0
-      and "ver = '1.0.' + '155'" in html
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and 'June bee Version 1.0.155' in html, str(html.count(VER)))
+      and "ver = '1.0.' + '156'" in html
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and 'June bee Version 1.0.156' in html, str(html.count(VER)))
 check('index.html 4.3MB 이하', len(open(path, 'rb').read()) <= 4300000, str(len(open(path, 'rb').read())))
 check('assets/index.html SHA 일치', os.path.exists(os.path.join(ASSETS, 'index.html'))
       and sha(path) == sha(os.path.join(ASSETS, 'index.html')))

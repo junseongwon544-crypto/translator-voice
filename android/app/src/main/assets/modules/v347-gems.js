@@ -235,3 +235,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v356-loader — index.html 스크립트 줄을 늘리지 않고 v356 모듈 4개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v356-front.js     : 비서 홈 3축·동적 그리드·라벨 4종·전체 도구 꾹 누르기 홈 꺼내기·상단 1줄 바 push-down·엣지 탭 통일·
+                         어떻게 대화할까요? 3단 등급 컬러·낙서장 타이핑+저장 분리
+   · v356-community.js : 커뮤니티 헤더/설정 정리·아이콘 순서·제휴 특가 통합 필터·여행 일기 회귀 수정·2탭·화면 동일 PNG·쇼츠 9:16
+   · v356-beechat.js   : BeeChat → 번역기 복귀 규칙·화면 모드 3번째 BeeChat 모드·단체방 유지 기간 3분리
+   · v356-pricing.js   : 요금제 전면 수정안 (30일 체험 제거 · 프리미엄/PRO 핵심 · 무료 이동 · 땡처리 제외) */
+(function v356Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v356-front.js', 'v356-community.js', 'v356-beechat.js', 'v356-pricing.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v356-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

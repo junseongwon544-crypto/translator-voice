@@ -11,7 +11,7 @@
     — 기존 3개(전체 메뉴 · 공항 혼잡도 · 출국준비서류) + 여행 중 자주 쓰는 택시 · 환율
   · 7개 국어 v269PickHint · v269Full 최대 5개 · v269Toggle 폴백 토스트 5개까지
   · CSS 6칸 균등(flex:1 1 0 · min-width:0 · #v269QuickRow display:contents) · 42px 원형 유지 + ≤330px 보정
-  · 버전 279 / 1.0.155 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
+  · 버전 279 / 1.0.156 · 최상단 v279 공지 7개 국어 · esprima · assets 바이트 일치
 
   python3 tests/v279_quick_bar_6slots.py
 """
@@ -70,16 +70,16 @@ def func_src(name):
     return html[i:min(ends)]
 
 
-print('[① 버전 279 / 1.0.155 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 279 / 1.0.156 · 최상단 v279 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355 · versionName 1.0.155',
-      vc is not None and int(vc.group(1)) == 355 and vn is not None and vn.group(1) == '1.0.155',
+check('gradle versionCode 356 · versionName 1.0.156',
+      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.155 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.155') == 9 and html.count('1.0.78') == 0
-      and "ver = '1.0.' + '155'" in html and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html,
-      str(html.count('1.0.155')))
+check('1.0.156 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.78 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.156') == 9 and html.count('1.0.78') == 0
+      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
+      str(html.count('1.0.156')))
 cards = re.findall(r'✨ June bee v279 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v279 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 5개/6칸/택시/환율/카메라',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

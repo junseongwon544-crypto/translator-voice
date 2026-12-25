@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""v257 검사 — 🔧 June bee v257 (1.0.155) 유튜브 학습 화면 자막 OCR 제거 · 어제(오디오 캡처) 모드 복구
+"""v257 검사 — 🔧 June bee v257 (1.0.156) 유튜브 학습 화면 자막 OCR 제거 · 어제(오디오 캡처) 모드 복구
 
 v255 에서 넣은 화면 속 자막(하드 자막) OCR 이 앱 화면 아래 번역 카드까지 다시 읽어
 무한히 카드를 만들던 문제 → OCR 파이프라인만 제거하고 v256 기능은 그대로 둔다.
 
- ① 버전 257 / 1.0.155 · v257 공지 카드 7개 국어(비한국어 한글 0) · esprima · assets
+ ① 버전 257 / 1.0.156 · v257 공지 카드 7개 국어(비한국어 한글 0) · esprima · assets
  ② Kotlin — YoutubeAudioCaptureService: VirtualDisplay · ImageReader · ML Kit OCR 루프 · setOcrEnabled 제거 (v254 오디오 캡처 전용)
             MainActivity: setYtScreenOcr · dispatchYtAudioOcr 제거 · MediaProjectionConfig('전체 화면' 기본 유도)는 유지
  ③ index.html — OCR JS/UI(v255YtOnOcrSentence · v255YtSetScreenOcr · jb255YtOnOcrSentence · v255YtOcrOn …) 제거 · 훅 제거
@@ -123,13 +123,13 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355', vc is not None and int(vc.group(1)) == 355, vc.group(1) if vc else '')
-check('gradle versionName 1.0.155', vn is not None and vn.group(1) == '1.0.155', vn.group(1) if vn else '')
-check('푸터 1.0.155', '<div class="footver">June bee Version 1.0.155</div>' in html)
-check('여행비서 버전 표기 1.0.155', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.155 · 1.0.155 정확히 9군데',
+check('gradle versionCode 356', vc is not None and int(vc.group(1)) == 356, vc.group(1) if vc else '')
+check('gradle versionName 1.0.156', vn is not None and vn.group(1) == '1.0.156', vn.group(1) if vn else '')
+check('푸터 1.0.156', '<div class="footver">June bee Version 1.0.156</div>' in html)
+check('여행비서 버전 표기 1.0.156', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.156 · 1.0.156 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.155') == 9, str(html.count('1.0.155')))
+      and html.count('1.0.156') == 9, str(html.count('1.0.156')))
 cards = re.findall(r'✨ June bee v257 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v257 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))

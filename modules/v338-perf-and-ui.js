@@ -20,7 +20,7 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
-    quick: { ko:'방금 모드 1탭 켜기', en:'1-tap last mode', ja:'前回のモードを1タップ', zh:'一键上次模式', th:'เปิดโหมดล่าสุด 1 แตะ', vi:'Bật lại chế độ cũ 1 chạm', es:'Último modo en 1 toque' },
+    quick: { ko:'방금 모드', en:'Last mode', ja:'直前モード', zh:'上次模式', th:'โหมดล่าสุด', vi:'Chế độ vừa dùng', es:'Último modo' },
     quickAria: { ko:'방금 모드 1탭 켜기 — 바로 시작', en:'Start last mode in one tap', ja:'前回のモードを1タップで開始', zh:'一键开始上次模式', th:'เริ่มโหมดล่าสุดใน 1 แตะ', vi:'Bật lại chế độ trước trong 1 chạm', es:'Iniciar el último modo en un toque' },
     tpHead: { ko:'🧪 테스트 등급 전환', en:'🧪 Test tier switch', ja:'🧪 テスト区分切替', zh:'🧪 测试等级切换', th:'🧪 สลับระดับทดสอบ', vi:'🧪 Chuyển cấp thử nghiệm', es:'🧪 Cambio de nivel de prueba' },
     tpHint: { ko:'일반 유저에게는 숨겨진 테스트용이에요 · 기본은 항상 일반 정책', en:'Hidden test tool · default is always the normal policy', ja:'一般ユーザーには非表示のテスト用 · 既定は常に通常ポリシー', zh:'对普通用户隐藏的测试工具 · 默认始终为普通策略', th:'เครื่องมือทดสอบที่ซ่อนจากผู้ใช้ทั่วไป · ค่าเริ่มต้นเป็นนโยบายปกติเสมอ', vi:'Công cụ thử ẩn với người dùng thường · mặc định luôn là chính sách thường', es:'Herramienta de prueba oculta · por defecto siempre la política normal' },

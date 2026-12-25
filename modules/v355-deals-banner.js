@@ -12,12 +12,14 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 355;
+  var VERSION = 356;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
     lead:{ko:'오늘 가장 싸게 떨어진 항공권만 모았어요 · 가격·경유·수하물은 예약 전에 꼭 확인하세요', en:'Only the biggest flight price drops of today · check price, stops and baggage before booking', ja:'今日いちばん安くなった航空券だけ · 価格・乗り継ぎ・荷物は予約前に確認してください', zh:'只收集今天降价最多的机票 · 预订前请确认价格、经停和行李', th:'รวมเฉพาะตั๋วเครื่องบินที่ราคาลดมากที่สุดของวันนี้ · ตรวจสอบราคา จุดต่อเครื่อง และสัมภาระก่อนจอง', vi:'Chỉ gồm vé máy bay giảm giá mạnh nhất hôm nay · kiểm tra giá, quá cảnh và hành lý trước khi đặt', es:'Solo los billetes que más bajaron hoy · comprueba precio, escalas y equipaje antes de reservar'},
     closeTrans:{ko:'✕ 바로 번역기', en:'✕ Straight to translator', ja:'✕ 翻訳に戻る', zh:'✕ 直接去翻译', th:'✕ ไปที่ตัวแปลเลย', vi:'✕ Vào dịch ngay', es:'✕ Ir al traductor'},
+    closeOnly:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
+    airOnly:{ko:'✈️ 항공만', en:'✈️ Flights only', ja:'✈️ 航空券のみ', zh:'✈️ 仅机票', th:'✈️ เฉพาะตั๋วเครื่องบิน', vi:'✈️ Chỉ vé máy bay', es:'✈️ Solo vuelos'},
     muteToday:{ko:'오늘 그만 보기', en:'Do not show today', ja:'今日はもう見ない', zh:'今天不再显示', th:'วันนี้ไม่ต้องแสดงอีก', vi:'Không hiện nữa hôm nay', es:'No mostrar hoy'},
     more:{ko:'전체 특가 보기 →', en:'See all deals →', ja:'特価をすべて見る →', zh:'查看全部特价 →', th:'ดูดีลทั้งหมด →', vi:'Xem tất cả deal →', es:'Ver todas las ofertas →'},
     book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →'},
@@ -221,6 +223,8 @@
         '#v355DealsPop .v355dpIco{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(150deg,#fee2e2,#fecaca);border:1px solid rgba(220,38,38,.35)}' +
         'html[data-theme="dark"] #v355DealsPop .v355dpIco{background:linear-gradient(150deg,#7f1d1d,#991b1b)}' +
         '#v355DealsPop #v355DealsTitle{margin:0;font-size:17px;font-weight:900;line-height:1.25;letter-spacing:-.2px}' +
+        '#v355DealsPop .v355dpOnly{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;border:1px solid rgba(220,38,38,.45);background:rgba(254,226,226,.85);color:#991b1b;font-size:10.5px;font-weight:900;white-space:nowrap}' +
+        'html[data-theme="dark"] #v355DealsPop .v355dpOnly{background:rgba(127,29,29,.65);color:#fecaca;border-color:#fca5a5}' +
         '#v355DealsPop .v355dpLead{margin:7px 2px 10px;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--sub,#64748b);word-break:keep-all}' +
         '#v355DealsPop .v355dpList{display:flex;flex-direction:column;gap:7px}' +
         '#v355DealsPop .v355dpDeal{display:grid;grid-template-columns:1fr auto;grid-template-areas:"city price" "meta book";gap:2px 8px;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border-radius:15px;border:1px solid var(--line,#e2e8f0);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
@@ -258,7 +262,7 @@
         pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'v355DealsTitle');
         pop.setAttribute('data-v355-deals', 'pop');
         pop.innerHTML = '<div class="v355dpCard" id="v355DealsCard">' +
-            '<div class="v355dpHead"><span class="v355dpIco" aria-hidden="true">🔥</span><h3 id="v355DealsTitle"></h3></div>' +
+            '<div class="v355dpHead"><span class="v355dpIco" aria-hidden="true">🔥</span><h3 id="v355DealsTitle"></h3><span class="v355dpOnly" id="v355DealsOnly"></span></div>' +
             '<p class="v355dpLead" id="v355DealsLead"></p>' +
             '<div class="v355dpList" id="v355DealsList"></div>' +
             '<button type="button" class="v355dpMore" id="v355DealsMore"></button>' +
@@ -325,8 +329,9 @@
         list.innerHTML = h;
       }
       var more = el('v355DealsMore'); if(more) more.textContent = t('more');
-      var cl = el('v355DealsClose'); if(cl) cl.textContent = t('closeTrans');
+      var cl = el('v355DealsClose'); if(cl) cl.textContent = t('closeOnly');
       var mu = el('v355DealsMute'); if(mu) mu.textContent = t('muteToday');
+      var only = el('v355DealsOnly'); if(only) only.textContent = t('airOnly');
       var bc = el('v355DealsBarClose'); if(bc) bc.setAttribute('aria-label', t('barMuteAria'));
       return true;
     }catch(e){ return false; }
@@ -384,7 +389,7 @@
     var pop = el('v355DealsPop'); if(!pop) return false;
     pop.hidden = false;
     STATE.popupOpen = true; STATE.popupDone = true;
-    lsSet(LS_POP, todayStr());
+    /* v356: 닫기 = 이번 실행만 닫기 — 열 때는 jb355_deals_pop_v1 을 저장하지 않는다 (오늘 그만 보기에서만 저장) */
     try{ document.documentElement.classList.add('jb355popopen'); }catch(e0){}
     setBarVisible(false);
     return true;
@@ -399,6 +404,7 @@
   }
   function muteToday(){
     lsSet(LS_BAR, todayStr());
+    lsSet(LS_POP, todayStr());
     closePopup(true);
     setBarVisible(false);
     toast(t('mutedToast'));

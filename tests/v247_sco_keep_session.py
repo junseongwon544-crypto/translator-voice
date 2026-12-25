@@ -21,7 +21,7 @@ v247 고침
      · 360px 폰에서 잘리지 않게 칩 안 둘째 줄 <span class="v247micdev"> 작은 글씨 (CSS display:block) — DOM 이면 innerHTML, 구형/목 DOM 이면 textContent
      · 이벤트 이름 일치: emit("micInputDev") ↔ __jbOn('micInputDev', onInputDev) / android:micInputDev
   ③ index.html — S1 재시도 간격: 400ms → 700ms (연속 3회부터 1000ms) · console.log 로 남김 · 결과가 들어오면 횟수 초기화
-  ④ versionCode 248 / versionName 1.0.155 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
+  ④ versionCode 248 / versionName 1.0.156 (9군데) · v247 공지 7개 국어 맨 위 · assets 바이트 동일 · esprima
 
   python3 tests/v247_sco_keep_session.py [index.html 경로]
 """
@@ -140,13 +140,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 355', vc is not None and int(vc.group(1)) == 355, vc.group(1) if vc else '')
-check('gradle versionName 1.0.155', vn is not None and vn.group(1) == '1.0.155', vn.group(1) if vn else '')
-check('푸터 1.0.155', '<div class="footver">June bee Version 1.0.155</div>' in html)
-check('여행비서 버전 표기 1.0.155', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.155 · 1.0.155 정확히 9군데',
+check('gradle versionCode 356', vc is not None and int(vc.group(1)) == 356, vc.group(1) if vc else '')
+check('gradle versionName 1.0.156', vn is not None and vn.group(1) == '1.0.156', vn.group(1) if vn else '')
+check('푸터 1.0.156', '<div class="footver">June bee Version 1.0.156</div>' in html)
+check('여행비서 버전 표기 1.0.156', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.156 · 1.0.156 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.155') == 9, str(html.count('1.0.155')))
+      and html.count('1.0.156') == 9, str(html.count('1.0.156')))
 cards = re.findall(r'✨ June bee v247 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v247 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))

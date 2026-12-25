@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v347 검사 — June bee v347 (1.0.155 / versionCode 355)
+"""v347 검사 — June bee v347 (1.0.156 / versionCode 356)
   🧳 바텀시트 퀵앱(2~3열 그리드) · ⚙️ 설정창 좌우 밀림 수정 · 🤝 chat.html 프로필 복귀 ·
   🛠 운영자 전 모드(전 권한) · ⑭~⑱ BeeChat 자동번역 · QR 개인 초대 · 밀기/당기기 · 꿀기능 5장 · 항공권 특가 피드
 
@@ -73,19 +73,19 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.155 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 352 / 1.0.156 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.155 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.155',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "if(!ver) ver = '1.0.' + '155';" in html)
-check('v160-i18n appVersion 7개 국어 1.0.155', V160.count('June bee Version 1.0.155') == 7)
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.156',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "if(!ver) ver = '1.0.' + '156';" in html)
+check('v160-i18n appVersion 7개 국어 1.0.156', V160.count('June bee Version 1.0.156') == 7)
 check('v318/v337/v339/v341-final-fixes version 352 · v355 route= · v340/v341-qr-share VERSION 347',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318
-      and 'version: 355,' in V337 and 'version: 355,' in V339 and 'version: 355,' in V341F
-      and 'var VERSION = 355;' in V340 and 'var VERSION = 355;' in V341Q)
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318
+      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
+      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q)
 
 seg_ok = all(('✨ June bee v355 업데이트' in notice_seg(lg, i)
               and 0 <= notice_seg(lg, i).find('✨ June bee v355 업데이트') < notice_seg(lg, i).find('✨ June bee v348 업데이트') < 0x7fffffff
@@ -338,7 +338,7 @@ try:
         pg.evaluate("() => { document.getElementById('v205PrepToggle').click(); }")
         pg.wait_for_timeout(400)
         s2 = json.loads(pg.evaluate(SHEET_STATE))
-        check('PW 390: 🧳 출국준비서류 탭 → 13개 항목 3열 그리드 (v353: 입국심사 하위 4개 이동)', s2.get('on') and len(s2['items']) == 13 and s2.get('cols') == 3, s2['items'])
+        check('PW 390: 🧳 출국 준비 탭 → v356 7개 항목 3열 그리드 (짐·전압·비자·여권·세관·호텔·택스)', s2.get('on') and len(s2['items']) == 7 and s2.get('cols') == 3 and s2['items'] == ['pack', 'plug', 'visa', 'vault', 'customs', 'hotelTop5', 'taxRefund'], s2['items'])
         pg.evaluate("() => { document.getElementById('v347SheetClose').click(); }")
         pg.wait_for_timeout(450)
         s2b = json.loads(pg.evaluate(SHEET_STATE))

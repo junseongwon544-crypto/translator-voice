@@ -15,8 +15,8 @@
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V334_T = {
     tap: {
-      ko: '한 번 눌러 말하기', en: 'Tap once to talk', ja: '1回タップで話す', zh: '点一下说话',
-      th: 'แตะครั้งเดียวเพื่อพูด', vi: 'Chạm một lần để nói', es: 'Toca una vez para hablar'
+      ko: '원터치 말하기', en: 'One-touch talk', ja: 'ワンタッチで話す', zh: '一键说话',
+      th: 'พูดแตะเดียว', vi: 'Nói một chạm', es: 'Hablar con un toque'
     },
     tapSub: {
       ko: '1탭 · 자동으로 끝', en: '1-tap · auto stop', ja: '1タップ・自動停止', zh: '单击 · 自动停止',
@@ -31,10 +31,10 @@
       th: '■ แตะเพื่อหยุด', vi: '■ chạm để dừng', es: '■ toca para parar'
     },
     tapAria: {
-      ko: '한 번 눌러 말하기 — 말이 끝나면 자동으로 번역해요', en: 'Tap once to talk — stops by itself when you finish',
-      ja: '1回タップで話す — 話し終わると自動で翻訳', zh: '点一下说话 — 说完自动翻译',
-      th: 'แตะครั้งเดียวเพื่อพูด — พูดจบแล้วแปลอัตโนมัติ', vi: 'Chạm một lần để nói — nói xong tự động dịch',
-      es: 'Toca una vez para hablar — al terminar traduce solo'
+      ko: '원터치 말하기 — 말이 끝나면 자동으로 번역해요', en: 'One-touch talk — stops by itself when you finish',
+      ja: 'ワンタッチで話す — 話し終わると自動で翻訳', zh: '一键说话 — 说完自动翻译',
+      th: 'พูดแตะเดียว — พูดจบแล้วแปลอัตโนมัติ', vi: 'Nói một chạm — nói xong tự động dịch',
+      es: 'Hablar con un toque — al terminar traduce solo'
     },
     tapOnAria: {
       ko: '듣고 있습니다 — 다시 누르면 지금까지 들은 말로 번역해요', en: 'Listening — tap again to stop and translate',

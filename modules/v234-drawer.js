@@ -205,11 +205,11 @@
     { id:'cam', ico:'📷', k:'v234Cam', g:'fx' },
     { id:'album', ico:'🖼️', k:'v234Album', g:'fx' },
 
-    /* v328: 🌏 커뮤니티 폴더 — 커뮤니티 6개 퀵앱 + 🍽️ 맛집 후기 (window.jb328.openTool 이 연다) */
-    { id:'cShare', ico:'📔', k:'v328Share', g:'community' },
+    /* v356 기본 순서: 자유게시판 · 현지 Q&A · 동행·번개 · 일기·코스 공유 · 베스트 여행기 · 제휴 특가 · 맛집 후기 */
     { id:'cBoard', ico:'🗺️', k:'v328Board', g:'community' },
     { id:'cQa', ico:'💬', k:'v328Qa', g:'community' },
     { id:'cMeet', ico:'🤝', k:'v328Meet', g:'community' },
+    { id:'cShare', ico:'📔', k:'v328Share', g:'community' },
     { id:'cBest', ico:'🏆', k:'v328Best', g:'community' },
     { id:'cDeals', ico:'🎁', k:'v328Deals', g:'community' },
     { id:'cFood', ico:'🍽️', k:'v328Food', g:'community' },

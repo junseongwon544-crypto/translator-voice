@@ -85,23 +85,23 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 354 / 1.0.155 · index 4,289,995 B · assets 미러 · esprima · v354 로더]')
+print('\n[① 버전 354 / 1.0.156 · index 4,289,995 B · assets 미러 · esprima · v354 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 355 · versionName "1.0.155"',
-      re.search(r'versionCode\s*=\s*355\b', GRADLE_TXT) is not None and 'versionName = "1.0.155"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.155 푸터 2곳 · V265_VERSION 154 · V265_VERSION_CODE 354 · 폴백 1.0.155 · 1.0.153 잔존 0',
-      html.count('June bee Version 1.0.155') == 2
-      and "var V265_VERSION = '1.0.' + '155', V265_VERSION_CODE = 355;" in html
-      and "ver = '1.0.' + '155'" in html and '1.0.153' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.155 · 1.0.153 잔존 0',
-      V160.count('June bee Version 1.0.155') == 7 and '1.0.153' not in V160)
+check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
+      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.156 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 356 · 폴백 1.0.156 · 1.0.153 잔존 0',
+      html.count('June bee Version 1.0.156') == 2
+      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
+      and "ver = '1.0.' + '156'" in html and '1.0.153' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.153 잔존 0',
+      V160.count('June bee Version 1.0.156') == 7 and '1.0.153' not in V160)
 check('모듈 버전 354 — v318(진단 v355 route=) · v337 · v339 · v341F · v340/v341Q VERSION 354 · v347-quick-sheet · v349 · v353 · BeeChat 오류보고',
-      'version: 355,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v353 route=' not in V318
-      and 'version: 355,' in V337 and 'version: 355,' in V339 and 'version: 355,' in V341F
-      and 'var VERSION = 355;' in V340 and 'var VERSION = 355;' in V341Q
-      and 'version: 355,' in V347Q and 'version: 355, T: V349_T' in V349
-      and "June bee Version 1.0.155" in V349 and 'var VERSION = 355;' in V353
-      and "var VERSION = '1.0.155', VERSION_CODE = 355;" in ERRREP)
+      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v353 route=' not in V318
+      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
+      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
+      and 'version: 356,' in V347Q and 'version: 356, T: V349_T' in V349
+      and "June bee Version 1.0.156" in V349 and 'var VERSION = 356;' in V353
+      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP)
 idx_size = os.path.getsize(path)
 check('index.html 4,290,000 B 이하 (4,289,995 B · 여유 5 B)',
       idx_size <= 4290000 and idx_size == 4289995, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))

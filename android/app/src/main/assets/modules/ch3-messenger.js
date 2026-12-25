@@ -1583,13 +1583,30 @@
   }
 
   function onPinShortcut() {
+    /* v356 P0: jb342.pinMessengerShortcut() → AndroidBridge.pinMessengerShortcut() → AndroidNative 순서로 연결 */
     var called = false;
     try {
-      if (window.AndroidNative && typeof window.AndroidNative.pinMessengerShortcut === 'function') {
-        window.AndroidNative.pinMessengerShortcut();
-        called = true;
+      if (window.jb342 && typeof window.jb342.pinMessengerShortcut === 'function') {
+        var r342 = window.jb342.pinMessengerShortcut();
+        if (r342 !== false && r342 !== 'unavailable' && r342 !== 'web' && r342 !== 'failed' && r342 !== '') called = true;
       }
-    } catch (e) { called = false; }
+    } catch (e342) { called = false; }
+    if (!called) {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.pinMessengerShortcut === 'function') {
+          var rB = window.AndroidBridge.pinMessengerShortcut();
+          if (rB !== '' && rB !== 'unavailable' && rB != null) called = true;
+        }
+      } catch (eB) { called = false; }
+    }
+    if (!called) {
+      try {
+        if (window.AndroidNative && typeof window.AndroidNative.pinMessengerShortcut === 'function') {
+          window.AndroidNative.pinMessengerShortcut();
+          called = true;
+        }
+      } catch (e) { called = false; }
+    }
     if (called) toast(t('pinRequested'));
     else toast(t('pinUnavailable'));
   }
