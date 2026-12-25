@@ -94,12 +94,18 @@
     } else if(k === 'qr'){
       setTimeout(function(){
         try{ if(window.jbOpenMessenger) window.jbOpenMessenger({}); }catch(e3){}
-        setTimeout(function(){ try{ if(window.jb347Ch3 && window.jb347Ch3.openQrInvite) window.jb347Ch3.openQrInvite(); }catch(e4){} }, 160);
+        setTimeout(function(){
+          /* v363: QR 은 새 Bee 친구 추가(QR·명함 탭)로 통합 */
+          try{ if(window.jb363Add && typeof window.jb363Add.open === 'function'){ window.jb363Add.open('qr'); return; } }catch(e3b){}
+          try{ if(window.jb347Ch3 && window.jb347Ch3.openQrInvite) window.jb347Ch3.openQrInvite(); }catch(e4){}
+        }, 160);
       }, 40);
     } else if(k === 'air'){
       setTimeout(function(){
         try{ if(window.jbOpenMessenger) window.jbOpenMessenger({ tab:'friends' }); }catch(e5){}
         setTimeout(function(){
+          /* v363: 밀기·당기기 카드는 Bee 친구 추가(QR·명함) 안으로 이동 */
+          try{ if(window.jb363Add && typeof window.jb363Add.open === 'function') window.jb363Add.open('qr'); }catch(e5b){}
           var card = el('v347AirCard');
           if(card && card.scrollIntoView){ try{ card.scrollIntoView({ block:'center' }); }catch(e6){} }
           toast(t('doneAir'));
@@ -303,6 +309,23 @@
       sc.src = 'modules/' + files[i];
       sc.async = false;
       sc.setAttribute('data-v361-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
+
+/* ==== v363-loader — index.html 스크립트 줄을 늘리지 않고 v363 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v363-beechat-add.js : 👥 Bee 친구 추가 화면 — 카톡 스타일 명함·QR 카드(공유/내보내기 · QR 찍기 · 링크 복사)
+                           + 밀기·당기기(친구 탭 메인에서 이동) + Bee ID 검색·친구 신청 통합 + 디지털 명함 편집 링크 */
+(function v363Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v363-beechat-add.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v363-mod', files[i]);
       (document.body || document.documentElement).appendChild(sc);
     }
   }catch(e){}

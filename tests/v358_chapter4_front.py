@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v358 검사 — June bee v358 챕터 4 프론트 (1.0.162 / versionCode 358)
+"""v358 검사 — June bee v358 챕터 4 프론트 (1.0.163 / versionCode 358)
   ① 🔥 뚝 떨어진 항공권 UI 개편 — 기간 `3.2(화) - 3.9(화)` + `8일` · 편도 표기 · `-24%` 배지 ·
      20% 필터/null·미달 제외 · 0건 빈 상태 문구 · 정렬 토글(할인율순/가격순) · 안내문 교체 + 최근 업데이트 시각
   ② 🏞️ GPS 명소·지형 사진 카드 — 여행 비서 홈(3×3 아래 TRAVEL VOICE 위) + 커뮤니티 홈 · Wikipedia GeoSearch +
@@ -10,7 +10,7 @@
   ④ 🪪 BeeChat 디지털 명함 카드 + 자동 제작기 — 친구 탭 내 명함(다크 골드 벌집·금 테두리·벌·QR) · 에디터 ·
      실시간 미리 보기 · 사진으로 저장 · 공유 · airPayload
   ⑤ 📇 밀기·당기기 명함 건네기 카드 기본 접힘 · 펼침 상태 localStorage 기억
-  ⑥ 버전 1.0.162 / 358 · 공지 7개 국어 v358 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ⑥ 버전 1.0.163 / 358 · 공지 7개 국어 v358 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v358_chapter4_front.py
 """
@@ -124,22 +124,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 358 / 1.0.162 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
+print('\n[① 버전 358 / 1.0.163 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
 # ======================================================================
-check('build.gradle.kts versionCode 358 · versionName "1.0.162"',
-      re.search(r'versionCode\s*=\s*362\b', GRADLE_TXT) is not None and 'versionName = "1.0.162"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.162 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.162') == 2
-      and "var V265_VERSION = '1.0.' + '162', V265_VERSION_CODE = 362;" in html
-      and "ver = '1.0.' + '162'" in html and '1.0.161' not in html)
+check('build.gradle.kts versionCode 358 · versionName "1.0.163"',
+      re.search(r'versionCode\s*=\s*363\b', GRADLE_TXT) is not None and 'versionName = "1.0.163"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.163 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
+      html.count('June bee Version 1.0.163') == 2
+      and "var V265_VERSION = '1.0.' + '163', V265_VERSION_CODE = 363;" in html
+      and "ver = '1.0.' + '163'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.162 (7개) · v349 verFallback 1.0.162 · v342 오류보고 1.0.162/358',
-      V160.count('June bee Version 1.0.162') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.162' in V349F and "var VERSION = '1.0.162', VERSION_CODE = 362;" in V342B)
+check('v160 appVersion 1.0.163 (7개) · v349 verFallback 1.0.163 · v342 오류보고 1.0.163/358',
+      V160.count('June bee Version 1.0.163') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.163' in V349F and "var VERSION = '1.0.163', VERSION_CODE = 363;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -153,16 +153,16 @@ check('v358 로더 — v347-gems.js 의 v358-loader 목록에 신규 모듈 3개
       "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html and 'v358-weather-fx.js' not in html and 'v358-bizcard.js' not in html)
 check('모듈 VERSION 358 — v356-* · v357-hotfix · v355-* · v353 · v340 · v318/v337/v339/v341 · v347-flights/v355-deals = 358',
-      'var VERSION = 362;' in mod('v356-front.js') and 'var VERSION = 362;' in mod('v356-community.js')
-      and 'var VERSION = 362;' in mod('v356-beechat.js') and 'var VERSION = 362;' in mod('v356-pricing.js')
-      and 'var VERSION = 362;' in V357 and 'var VERSION = 362;' in mod('v355-deals-banner.js')
-      and 'var VERSION = 362;' in mod('v355-sos-widget.js') and 'var VERSION = 362;' in mod('v355-live-hide.js')
-      and 'var VERSION = 362;' in mod('v353-ux-cleanup.js') and 'var VERSION = 362;' in mod('v340-perf-throttle.js')
-      and 'version: 362,' in mod('v318-stereo-tier.js') and 'version: 362,' in mod('v337-mode-and-keepalive.js')
-      and 'version: 362,' in mod('v339-keep-and-layout.js') and 'version: 362,' in mod('v341-final-fixes.js')
-      and 'version: 362,' in mod('v347-quick-sheet.js') and 'version: 362, T: V349_T' in V349F
-      and 'version: 362, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 362, T: V354Q_T' in mod('v354-quick-translate.js')
-      and 'version: 362,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
+      'var VERSION = 363;' in mod('v356-front.js') and 'var VERSION = 363;' in mod('v356-community.js')
+      and 'var VERSION = 363;' in mod('v356-beechat.js') and 'var VERSION = 363;' in mod('v356-pricing.js')
+      and 'var VERSION = 363;' in V357 and 'var VERSION = 363;' in mod('v355-deals-banner.js')
+      and 'var VERSION = 363;' in mod('v355-sos-widget.js') and 'var VERSION = 363;' in mod('v355-live-hide.js')
+      and 'var VERSION = 363;' in mod('v353-ux-cleanup.js') and 'var VERSION = 363;' in mod('v340-perf-throttle.js')
+      and 'version: 363,' in mod('v318-stereo-tier.js') and 'version: 363,' in mod('v337-mode-and-keepalive.js')
+      and 'version: 363,' in mod('v339-keep-and-layout.js') and 'version: 363,' in mod('v341-final-fixes.js')
+      and 'version: 363,' in mod('v347-quick-sheet.js') and 'version: 363, T: V349_T' in V349F
+      and 'version: 363, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 363, T: V354Q_T' in mod('v354-quick-translate.js')
+      and 'version: 363,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · YoutubeAudioCaptureService · CALL_PHONE',
       re.search(r'uses-permission[^>]*CALL_PHONE', MANIFEST) is None and 'YoutubeAudioCaptureService' not in MANIFEST and 'MEDIA_PROJECTION' not in MANIFEST
       and all('MEDIA_PROJECTION' not in m and 'CALL_PHONE' not in m for m in (PLACE, WX, CARD, FLIGHTS, DEALS, BEECHAT)))
@@ -272,34 +272,36 @@ check('④ bizcard — 7개 국어 문구 완비 · 비한국어 한글 0건 (�
       all(row7(CARD, k) is not None for k in ['myCard', 'cardTitle', 'edit', 'name', 'tagline', 'city', 'country', 'contacts', 'savePng', 'share', 'close', 'saved', 'shareCopy']))
 
 # --- v358 ⑤ 밀기·당기기 카드 기본 접힘 ---
-check('⑤ v347-beechat — LS jb358_aircard_open_v1 · 기본 접힘(.collapsed, 버튼/안내문 숨김) · 헤더 탭/포인터 탭으로 펼침 · 상태 기억',
+check('⑤ v347-beechat — (v363: 친구 탭 메인→Bee 친구 추가 QR·명함 탭으로 이동) LS jb358_aircard_open_v1 · 접힘 CSS 유지 · injectAirCard(container) 필수 · compact(data-v363-compact=1) 는 접지 않고 두 버튼 바로 표시',
       "var LS_AIR_OPEN = 'jb358_aircard_open_v1';" in BEECHAT and 'function airOpen()' in BEECHAT and 'function setAirOpen(v)' in BEECHAT
       and 'function paintAirCard()' in BEECHAT and 'function toggleAirCard(force)' in BEECHAT
       and '.v347air.collapsed p,.v347air.collapsed .v347airBtns,.v347air.collapsed .v347airHint{display:none !important}' in BEECHAT
-      and "id=\"v347AirHead\"" in BEECHAT and 'toggleAirCard(true)' in BEECHAT and 'paintAirCard();' in BEECHAT)
+      and "id=\"v347AirHead\"" in BEECHAT and 'toggleAirCard(true)' in BEECHAT and 'paintAirCard();' in BEECHAT
+      and 'function injectAirCard(container){' in BEECHAT and 'var main = container || null; if(!main) return false;' in BEECHAT
+      and "card.setAttribute('data-v363-compact', '1')" in BEECHAT and "if(card.getAttribute('data-v363-compact') === '1'){" in BEECHAT)
 
 # --- ⑥ 공지 ---
 nb = None
 m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
-check('⑥ notices.js — 한국어 맨 위 ncard = v362 업데이트 (화면 모드 범위 · 알약 💬 BeeChat · ID 1회 변경) · v361·v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v362 업데이트</b>')
-      and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb
-      and 'Commons' in nb and '도시명' in nb
+check('⑥ notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361·v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v363 업데이트</b>')
+      and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
+      and '화면 모드' in nb and '1회만 변경' in nb and 'Commons' in nb and '도시명' in nb
       and '뚝 떨어진 항공권' in nb and '눈·비 배경 애니메이션' in nb
-      and '디지털 명함 카드' in nb and '기본 접힘' in nb and 'v357' in nb)
+      and '디지털 명함 카드' in nb and '기본 접힘' in nb and 'v362 업데이트' in nb and 'v357' in nb)
 ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v362'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v363'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
     if lg != 'ko' and HANGUL.search(card):
         ok_notice = False; det_notice.append(lg + ':hangul')
-check('⑥ 공지 v362 7개 국어 모두 맨 위 · 비한국어 v362 공지 카드에 한글 0', ok_notice, str(det_notice))
+check('⑥ 공지 v363 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드에 한글 0', ok_notice, str(det_notice))
 
 
 # ======================================================================
@@ -827,21 +829,21 @@ try:
         check('PW 390: BeeChat 친구 탭 — 내 명함 카드(#v358MyCard · 캔버스 그림 있음 · 프로필 편집) · 기존 .ch3-mycard 숨김',
               C1['ch3'] and C1['wrap'] and C1['cv'] and C1['painted'] and 'v358hidden' in C1['oldCls']
               and '프로필 편집' in C1['editTxt'] and '내 명함' in C1['lab'] and C1['wrapR']['w'] <= 390 and not C1['overflow'], C1)
-        check('PW 390: 📇 밀기·당기기 카드 기본 접힘 — .collapsed · 밀기/받기 버튼 숨김(높이 0) · 헤더 1줄',
-              C1['air'] and 'collapsed' in C1['airCls'] and C1['airHead'] and not C1['pushVis'], C1['airCls'])
+        check('PW 390 (v363): 친구 탭 메인에는 밀기·당기기 카드 없음 — 새 Bee 친구 추가(QR·명함) 안으로 이동', not C1['air'], C1['airCls'])
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_beechat_mycard_collapsed.png'))
-        # 헤더 탭 → 펼침 · 상태 저장
-        pg.evaluate("() => { document.getElementById('v347AirHead').click(); }")
-        pg.wait_for_timeout(350)
-        C2 = json.loads(pg.evaluate(r"""() => { const c = document.getElementById('v347AirCard'); const b = document.getElementById('v347AirPushBtn'); const r = b.getBoundingClientRect();
-          return JSON.stringify({ cls: c.className, ls: localStorage.getItem('jb358_aircard_open_v1'), pushVis: r.width > 0 && r.height > 0,
-            desc: c.querySelector('p').textContent || '', btns: c.querySelectorAll('.v347airBtns button').length }); }"""))
-        check('PW 390: 접힌 카드 탭 → 펼침(안내문·위로 밀어 보내기/아래로 당겨 받기 버튼 보임) · 펼침 상태 localStorage(1)',
-              'collapsed' not in C2['cls'] and C2['ls'] == '1' and C2['pushVis'] and '60' in C2['desc'] and C2['btns'] == 2, C2['ls'])
-        pg.evaluate("() => { document.getElementById('v347AirHead').click(); }")
-        pg.wait_for_timeout(300)
-        C3 = json.loads(pg.evaluate("() => JSON.stringify({ cls: document.getElementById('v347AirCard').className, ls: localStorage.getItem('jb358_aircard_open_v1'), vis: document.getElementById('v347AirPushBtn').getBoundingClientRect().height > 0 })"))
-        check('PW 390: 헤더 다시 탭 → 접힘 · 상태 localStorage(0)', 'collapsed' in C3['cls'] and C3['ls'] == '0' and not C3['vis'], C3)
+        # v363: 밀기·당기기 카드는 헤더 👤+ → Bee 친구 추가(QR·명함) 안에, 접힘 없이 두 버튼이 바로 보인다
+        pg.evaluate("() => { document.getElementById('ch3AddFriendBtn').click(); }")
+        pg.wait_for_timeout(600)
+        C2 = json.loads(pg.evaluate(r"""() => { const c = document.getElementById('v347AirCard'); const b = document.getElementById('v347AirPushBtn'); const r = b ? b.getBoundingClientRect() : null;
+          return JSON.stringify({ inHost: !!(c && document.getElementById('v363AirHost') && document.getElementById('v363AirHost').contains(c)),
+            cls: c ? c.className : '', state: c ? c.getAttribute('data-v358-air') : '', compact: c ? c.getAttribute('data-v363-compact') : '',
+            pushVis: !!(r && r.width > 0 && r.height > 0),
+            desc: c ? (c.querySelector('p') || {}).textContent || '' : '', btns: c ? c.querySelectorAll('.v347airBtns button').length : 0 }); }"""))
+        check('PW 390 (v363): Bee 친구 추가 → QR·명함 탭 안에 밀기·당기기 카드 · 접힘 없음(compact · 두 버튼 바로 보임) · 안내문에 60초 · 버튼 2개',
+              C2['inHost'] and 'collapsed' not in C2['cls'] and C2['state'] == 'open' and C2['compact'] == '1'
+              and C2['pushVis'] and '60' in C2['desc'] and C2['btns'] == 2, C2)
+        pg.evaluate("() => { const x = document.getElementById('v363AddClose'); if(x) x.click(); }")
+        pg.wait_for_timeout(400)
         # 에디터 열기
         pg.evaluate("() => { document.getElementById('v358MyCardEdit').click(); }")
         pg.wait_for_timeout(500)
@@ -919,14 +921,19 @@ try:
         """)
         pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
         pg.wait_for_timeout(1600)
+        pg.evaluate("() => { document.getElementById('ch3AddFriendBtn').click(); }")
+        pg.wait_for_timeout(600)
         C5 = json.loads(pg.evaluate(r"""() => { const c = document.getElementById('v347AirCard'); const b = document.getElementById('v347AirPushBtn'); const r = b ? b.getBoundingClientRect() : null;
           const w = document.getElementById('v358MyCard'); const wr = w ? w.getBoundingClientRect() : null;
           return JSON.stringify({ cls: c ? c.className : '', open: window.jb347Ch3.airOpen(), btnVis: !!(r && r.height > 0),
+            inHost: !!(c && document.getElementById('v363AirHost') && document.getElementById('v363AirHost').contains(c)),
             cardW: wr ? Math.round(wr.width) : 0, cardR: wr ? Math.round(wr.right) : 0, overflow: document.documentElement.scrollWidth > window.innerWidth,
             edit: !!document.getElementById('v358MyCardEdit'), painted: (function(){ const cv=document.getElementById('v358MyCardCanvas'); if(!cv) return false; const d=cv.getContext('2d').getImageData(0,0,cv.width||900,cv.height||1180).data; let s=0; for(let i=0;i<d.length;i+=4000) s+=d[i]+d[i+1]+d[i+2]; return s>0; })() }); }"""))
-        check('PW 360 라이트: 펼침 상태 localStorage 기억 → 새로 열어도 펼쳐진 채 · 카드 폭/넘침 0 · 내 명함 그려짐',
-              'collapsed' not in C5['cls'] and C5['open'] is True and C5['btnVis'] and C5['cardR'] <= 360 and not C5['overflow'] and C5['edit'] and C5['painted'], C5)
+        check('PW 360 라이트 (v363): Bee 친구 추가 안 밀기·당기기 카드 — 접힘 없음 · 두 버튼 보임 · 카드 폭/넘침 0 · 내 명함 그려짐',
+              'collapsed' not in C5['cls'] and C5['btnVis'] and C5['inHost'] and C5['cardR'] <= 360 and not C5['overflow'] and C5['edit'] and C5['painted'], C5)
         pg.screenshot(path=os.path.join(SHOTS, 'v358_360_light_beechat_friends.png'))
+        pg.evaluate("() => { const x = document.getElementById('v363AddClose'); if(x) x.click(); }")
+        pg.wait_for_timeout(400)
         pg.evaluate("() => { document.getElementById('v358MyCardEdit').click(); }")
         pg.wait_for_timeout(500)
         C6 = json.loads(pg.evaluate("() => { const r = document.getElementById('v358cmCard').getBoundingClientRect(); return JSON.stringify({ w: Math.round(r.width), h: Math.round(r.height), open: !document.getElementById('v358CardModal').hidden, overflow: document.documentElement.scrollWidth > window.innerWidth, name: document.getElementById('v358cmName').value, kOn: document.getElementById('v358cmOn_kakao').textContent, iOn: document.getElementById('v358cmOn_insta').textContent }); }"))

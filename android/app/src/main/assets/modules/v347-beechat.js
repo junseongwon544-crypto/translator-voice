@@ -34,6 +34,7 @@
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
     qrAria:{ko:'QR 개인 초대', en:'QR personal invite', ja:'QR 個人招待', zh:'QR 个人邀请', th:'QR เชิญส่วนตัว', vi:'QR mời cá nhân', es:'QR de invitación personal'},
+    addAria:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
     qrTitle:{ko:'▦ QR 개인 초대', en:'▦ QR personal invite', ja:'▦ QR 個人招待', zh:'▦ QR 个人邀请', th:'▦ QR เชิญส่วนตัว', vi:'▦ QR mời cá nhân', es:'▦ QR de invitación personal'},
     qrGuide:{ko:'친구가 이 QR을 찍으면 내 초대 링크가 열려요 · 설치·가입하면 BeeChat 친구 요청이 자동으로 연결돼요', en:'When a friend scans this QR, your invite link opens · after installing/signing up, the BeeChat friend request connects automatically', ja:'友だちがこのQRを読み取ると招待リンクが開きます · インストール・登録するとBeeChatの友だち申請が自動でつながります', zh:'朋友扫描此二维码即可打开我的邀请链接 · 安装并注册后，BeeChat 好友申请会自动连接', th:'เมื่อเพื่อนสแกน QR นี้ ลิงก์เชิญจะเปิดขึ้น · หลังติดตั้ง/สมัคร BeeChat คำขอเพื่อนจะเชื่อมต่ออัตโนมัติ', vi:'Khi bạn bè quét QR này, liên kết mời của bạn sẽ mở · sau khi cài đặt/đăng ký, lời mời kết bạn BeeChat tự động kết nối', es:'Cuando un amigo escanee este QR se abre tu enlace de invitación · tras instalar/registrarse, la solicitud de amistad de BeeChat se conecta automáticamente'},
     qrMyLink:{ko:'내 초대 링크', en:'My invite link', ja:'招待リンク', zh:'我的邀请链接', th:'ลิงก์เชิญของฉัน', vi:'Liên kết mời của tôi', es:'Mi enlace de invitación'},
@@ -514,13 +515,17 @@
   function injectHeaderQr(){
     try{
       var head = document.querySelector('#ch3App .ch3-header'); if(!head) return;
-      if(byId('ch3QrInviteBtn')) return;
+      if(byId('ch3AddFriendBtn')) return;
+      /* v363: 헤더 ▦ QR 버튼은 새 「Bee 친구 추가」(QR·명함 탭) 안으로 통합 — 자리는 👤+ 친구 추가 버튼(설정 바로 왼쪽) */
       var b = document.createElement('button');
-      b.type = 'button'; b.id = 'ch3QrInviteBtn'; b.className = 'ch3-iconbtn';
-      b.setAttribute('aria-label', t('qrAria')); b.title = t('qrAria');
-      /* v356: ch3-iconbtn 은 font-size:0 이라 ▦ 글자가 안 보여 빈 네모만 남았다 → 선명한 QR SVG 아이콘으로 */
-      b.innerHTML = '<svg class="ch3-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>';
-      b.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} openQrInvite(); });
+      b.type = 'button'; b.id = 'ch3AddFriendBtn'; b.className = 'ch3-iconbtn';
+      b.setAttribute('aria-label', t('addAria')); b.title = t('addAria');
+      b.innerHTML = '<svg class="ch3-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.6 19c.6-3.1 3-4.7 5.9-4.7s5.3 1.6 5.9 4.7"/><path d="M18.6 7.5v5.2M16 10.1h5.2"/></svg>';
+      b.addEventListener('click', function(ev){
+        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
+        if(window.jb363Add && typeof window.jb363Add.open === 'function'){ window.jb363Add.open('qr'); }
+        else openQrInvite();
+      });
       var ref = head.querySelector('[data-act="openSettings"]');
       if(ref && ref.parentNode) ref.parentNode.insertBefore(b, ref); else head.appendChild(b);
     }catch(e){}
@@ -553,6 +558,14 @@
   function paintAirCard(){
     try{
       var card = byId('v347AirCard'); if(!card) return false;
+      if(card.getAttribute('data-v363-compact') === '1'){
+        /* v363: Bee 친구 추가(QR·명함) 안에서는 접지 않고 밀기·당기기 두 버튼을 바로 보여 준다 */
+        card.classList.remove('collapsed');
+        card.setAttribute('data-v358-air', 'open');
+        var h0 = byId('v347AirHead'); if(h0) h0.setAttribute('aria-expanded', 'true');
+        var c0 = card.querySelector('.v347airChev'); if(c0) c0.style.display = 'none';
+        return true;
+      }
       var open = airOpen();
       if(open) card.classList.remove('collapsed'); else card.classList.add('collapsed');
       card.setAttribute('data-v358-air', open ? 'open' : 'collapsed');
@@ -643,16 +656,22 @@
     }
     return true;
   }
-  function injectAirCard(){
+  function injectAirCard(container){
     try{
-      var main = document.querySelector('#ch3App .ch3-main'); if(!main) return;
-      if(byId('v347AirCard')) return;
+      /* v363: 메인 친구 탭에서는 숨기고, 새 Bee 친구 추가(QR·명함) 탭 안에만 붙인다 (container 필수) */
+      var main = container || null; if(!main) return false;
+      var old = byId('v347AirCard');
+      if(old){
+        if(old.parentNode !== main) main.appendChild(old);
+        return true;
+      }
+      var compact = !!container;
       var card = document.createElement('div'); card.id = 'v347AirCard'; card.className = 'v347air';
-      card.innerHTML = '<b class="v347airHead" id="v347AirHead" role="button" tabindex="0" aria-expanded="false"><span>' + esc(t('airTitle')) + '</span><i class="v347airChev" aria-hidden="true">▾</i></b><p>' + esc(t('airSub')) + '</p>' +
+      if(compact) card.setAttribute('data-v363-compact', '1');
+      card.innerHTML = '<b class="v347airHead" id="v347AirHead" role="button" tabindex="0" aria-expanded="true"><span>' + esc(t('airTitle')) + '</span><i class="v347airChev" aria-hidden="true">▾</i></b><p>' + esc(t('airSub')) + '</p>' +
         '<div class="v347airBtns"><button type="button" id="v347AirPushBtn">' + esc(t('airPush')) + '</button><button type="button" id="v347AirPullBtn">' + esc(t('airPull')) + '</button></div>' +
         '<p class="v347airHint" id="v347AirHint"></p>';
-      var mc = main.querySelector('.ch3-mycard');
-      if(mc && mc.parentNode) mc.parentNode.insertBefore(card, mc.nextSibling); else main.insertBefore(card, main.firstChild);
+      main.appendChild(card);
       var pushB = byId('v347AirPushBtn'), pullB = byId('v347AirPullBtn');
       pushB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} airPush(); });
       pullB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} airPull(); });
@@ -662,16 +681,16 @@
         headB.addEventListener('keydown', function(ev){ try{ if(ev && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); toggleAirCard(); } }catch(eH1){} });
       }
       /* 제스처: 위로 밀면 보내기 / 아래로 당기면 받기 (접힌 카드에서는 탭·밀기 모두 펼치기) */
+      function airShown(){ return airOpen() || card.getAttribute('data-v363-compact') === '1'; }
       var g = null;
       card.addEventListener('pointerdown', function(ev){
-        if(!airOpen() && ev.target && closest(ev.target, 'button')) return;
-        if(airOpen() && ev.target && closest(ev.target, 'button')) return;
+        if(airShown() && ev.target && closest(ev.target, 'button')) return;
         g = { y: Number(ev.clientY) || 0, x: Number(ev.clientX) || 0, t: Date.now() };
       });
       card.addEventListener('pointermove', function(ev){
         if(!g) return;
         var dy = (Number(ev.clientY) || 0) - g.y, dx = (Number(ev.clientX) || 0) - g.x;
-        if(!airOpen()) return;
+        if(!airShown()) return;
         if(Math.abs(dy) < 10 || Math.abs(dx) > Math.abs(dy)) return;
         try{ card.classList.remove('dragup', 'dragdown'); card.classList.add(dy < 0 ? 'dragup' : 'dragdown'); }catch(e2){}
         var h = byId('v347AirHint'); if(h) h.textContent = dy < 0 ? '↑' : '↓';
@@ -683,7 +702,7 @@
         g = null;
         try{ card.classList.remove('dragup', 'dragdown'); }catch(e3){}
         var h = byId('v347AirHint'); if(h) h.textContent = '';
-        if(!airOpen()){
+        if(!airShown()){
           /* 접힘: 탭이거나 위로 쓸어올리면 펼치기 */
           if(Math.abs(dx) < 14 && (Math.abs(dy) < 14 || (dy < -24 && Math.abs(dx) < Math.abs(dy)))) toggleAirCard(true);
           return;
@@ -708,7 +727,7 @@
       try{ paintRoomTranslations(); }catch(e3){}
     } else if(st.tab === 'friends'){
       try{ injectInviteBanner(); }catch(e4){}
-      try{ injectAirCard(); }catch(e5){}
+      /* v363: 밀기·당기기 카드는 메인 친구 탭에서 숨기고 새 Bee 친구 추가(QR·명함) 안에만 그린다 */
     }
   }
   function resetForTest(){ trCache = {}; try{ localStorage.removeItem(LS_TRCACHE); }catch(e){} }
@@ -719,7 +738,7 @@
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
         openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
-        airPush: airPush, airPull: airPull, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN,
+        airPush: airPush, airPull: airPull, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN, injectAirCard: injectAirCard,
         airPayload: function(){ try{ return (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; }catch(e){ return null; } },
         setLang: function(l){ window.JB_LANG = normLang(l); try{ document.documentElement.lang = window.JB_LANG; }catch(e0){} },
         resetForTest: resetForTest,

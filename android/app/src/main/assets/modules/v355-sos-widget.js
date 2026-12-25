@@ -9,7 +9,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 362;
+  var VERSION = 363;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355S_T = {
     head:{ko:'🚨 가족 SOS 위젯', en:'🚨 Family SOS widget', ja:'🚨 家族 SOS ウィジェット', zh:'🚨 家人 SOS 小组件', th:'🚨 วิดเจ็ต SOS ครอบครัว', vi:'🚨 Tiện ích SOS gia đình', es:'🚨 Widget SOS familiar'},

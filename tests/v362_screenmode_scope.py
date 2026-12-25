@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v362 검사 — June bee v362 (1.0.162 / versionCode 362)
+"""v362 검사 — June bee v362 (1.0.163 / versionCode 363)
   ① 화면 모드(BeeChat 모드 ↔ 커뮤니티 모드)의 두 화면 전환은 여행자 커뮤니티 창 ↔ BeeChat 화면 사이에서만
      · 번역기·비서 화면(둘 다 닫힘)에서는 모드와 무관하게 알약 = 일반 💬 BeeChat 그대로(모양·문구·클릭 동일)
      · 커뮤니티 창 = 💬 BeeChat → BeeChat 열림 · BeeChat 화면 = 🌏 여행자 커뮤니티 → 커뮤니티 열림
@@ -9,7 +9,7 @@
      · BeeChat ✕ 닫기 → 번역기 복귀 · 알약 💬 BeeChat · resize/orientation 불변(모드·모달·알약)
   ③ BeeChat ID(@handle) 1회 변경 제한 — 발급 후 1회 변경하면 입력칸·[확인]·저장 잠금 + 7개 국어 안내
      · 서버 응답 idChangeCount/canChange:false 우선 · 워커 미배포(404/mock)는 localStorage 같은 제한
-  ④ 버전 1.0.162 / 362 · notices v362 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ④ 버전 1.0.163 / 362 · notices v362 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v362_screenmode_scope.py
 """
@@ -79,22 +79,22 @@ def rows(text):
 
 
 # ======================================================================
-print('\n[① 버전 362 / 1.0.162 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v362]')
+print('\n[① 버전 362 / 1.0.163 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v362]')
 # ======================================================================
-check('build.gradle.kts versionCode 362 · versionName "1.0.162"',
-      re.search(r'versionCode\s*=\s*362\b', GRADLE_TXT) is not None and 'versionName = "1.0.162"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.162 푸터 2곳 · V265_VERSION 162 · V265_VERSION_CODE 362 · 1.0.161 잔존 0',
-      html.count('June bee Version 1.0.162') == 2
-      and "var V265_VERSION = '1.0.' + '162', V265_VERSION_CODE = 362;" in html
-      and "ver = '1.0.' + '162'" in html and '1.0.161' not in html)
-check('v160 appVersion 1.0.162 (7개) · v349 verFallback 1.0.162 · v342 오류보고 1.0.162/362',
-      V160.count('June bee Version 1.0.162') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.162' in V349F and "var VERSION = '1.0.162', VERSION_CODE = 362;" in V342B)
+check('build.gradle.kts versionCode 363 · versionName "1.0.163"',
+      re.search(r'versionCode\s*=\s*363\b', GRADLE_TXT) is not None and 'versionName = "1.0.163"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.163 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.161 잔존 0',
+      html.count('June bee Version 1.0.163') == 2
+      and "var V265_VERSION = '1.0.' + '163', V265_VERSION_CODE = 363;" in html
+      and "ver = '1.0.' + '163'" in html and '1.0.161' not in html)
+check('v160 appVersion 1.0.163 (7개) · v349 verFallback 1.0.163 · v342 오류보고 1.0.163/362',
+      V160.count('June bee Version 1.0.163') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.163' in V349F and "var VERSION = '1.0.163', VERSION_CODE = 363;" in V342B)
 check('모듈 VERSION 362 — v356-beechat · v361-beechat-id · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 362;' in BECHAT and 'var VERSION = 362;' in CH3ID and 'var VERSION = 362;' in FRONT
-      and 'var VERSION = 362;' in SLOT and 'var VERSION = 362;' in DEALS
-      and 'version: 362, open: open,' in FLIGHTS and 'version: 362, T: V349_T' in V349F
-      and 'version: 362,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 363;' in BECHAT and 'var VERSION = 363;' in CH3ID and 'var VERSION = 363;' in FRONT
+      and 'var VERSION = 363;' in SLOT and 'var VERSION = 363;' in DEALS
+      and 'version: 363, open: open,' in FLIGHTS and 'version: 363, T: V349_T' in V349F
+      and 'version: 363,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.161 · VERSION = 361 · version: 361 잔존 0', '1.0.161' not in all_mod_txt and 'VERSION = 361;' not in all_mod_txt and 'version: 361,' not in all_mod_txt)
 idx_size = os.path.getsize(path)
@@ -141,15 +141,16 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v362 업데이트 (화면 모드 범위 · 알약 💬 BeeChat · 메인 비챗 · ID 1회 변경) · v361 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v362 업데이트</b>')
-      and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '💬 BeeChat 그대로' in nb and '비챗' in nb and '1회만 변경' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v361 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v363 업데이트</b>')
+      and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v362 업데이트</b>')
+      and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v362'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v363'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -157,7 +158,7 @@ for lang in LANGS:
     if lang != 'ko' and HANGUL.search(head):
         ok_notice = False
         det_notice.append(lang + ':hangul')
-check('공지 v362 7개 국어 모두 맨 위 · 비한국어 v362 공지 카드에 한글 0', ok_notice, det_notice)
+check('공지 v363 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드에 한글 0', ok_notice, det_notice)
 
 # ---------- 정적: 화면 모드 범위 (v356-beechat) ----------
 check('v356-beechat — paintLauncher: 닫힘(번역기·비서)이면 모드와 무관하게 restoreLauncher 후 return · 열림일 때만 other = inComm ? chat : comm',

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v360 검사 — June bee v361 (1.0.162 / versionCode 361)
+"""v360 검사 — June bee v361 (1.0.163 / versionCode 361)
   ① 🏞️ GPS 명소 사진 카드 소스 개선 (modules/v358-place-photo.js)
      · 1순위 Wikimedia Commons 파일 지오서치(generator=geosearch · ggscoord/ggsradius/ggsnamespace=6/ggslimit=30)
        → 학교·역·관공서·아파트·병원·교회·주유소·가게·도로표지… 제외 키워드 거르기 · 가장 가까운 1장(언어 이름 우선)
@@ -8,7 +8,7 @@
      · 2순위 Wikipedia GeoSearch — pageimage 있는 문서 + 문서 설명 명소 키워드(공원·호수·산·사찰·박물관…) 통과분만
      · 3순위 기본 풍경 4종 · 그라데이션 · 캐시 키에 소스 버전 ':c1' (기존 v358 캐시 자동 무효화)
   ② 🔤 뚝 떨어진 항공권 도시명 — CITY_R 150+ 코드 × 7개 국어 · 모르는 코드는 코드 그대로 · 출발지(SEL→서울)도 도시명 · v355 팝업/1줄 바 공유
-  ③ 버전 1.0.162 / 361 · 공지 v361 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
+  ③ 버전 1.0.163 / 361 · 공지 v361 7개 국어 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v359_place_photo_commons.py
 """
@@ -118,22 +118,22 @@ def row7(text, key):
 
 
 # ======================================================================
-print('\n[① 버전 361 / 1.0.162 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
+print('\n[① 버전 361 / 1.0.163 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
 # ======================================================================
-check('build.gradle.kts versionCode 360 · versionName "1.0.162"',
-      re.search(r'versionCode\s*=\s*362\b', GRADLE_TXT) is not None and 'versionName = "1.0.162"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.162 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.162') == 2
-      and "var V265_VERSION = '1.0.' + '162', V265_VERSION_CODE = 362;" in html
-      and "ver = '1.0.' + '162'" in html and '1.0.161' not in html)
+check('build.gradle.kts versionCode 360 · versionName "1.0.163"',
+      re.search(r'versionCode\s*=\s*363\b', GRADLE_TXT) is not None and 'versionName = "1.0.163"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.163 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
+      html.count('June bee Version 1.0.163') == 2
+      and "var V265_VERSION = '1.0.' + '163', V265_VERSION_CODE = 363;" in html
+      and "ver = '1.0.' + '163'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
-check('v160 appVersion 1.0.162 (7개) · v349 verFallback 1.0.162 · v342 오류보고 1.0.162/360',
-      V160.count('June bee Version 1.0.162') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.162' in V349F and "var VERSION = '1.0.162', VERSION_CODE = 362;" in V342B)
+check('v160 appVersion 1.0.163 (7개) · v349 verFallback 1.0.163 · v342 오류보고 1.0.163/360',
+      V160.count('June bee Version 1.0.163') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.163' in V349F and "var VERSION = '1.0.163', VERSION_CODE = 363;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -144,9 +144,9 @@ for f in sorted(os.listdir(MOD_DIR)):
         bad_syn.append((f, str(exc)[:60]))
 check('esprima 구문 검사 — modules/*.js 전체 OK', bad_syn == [], str(bad_syn)[:200])
 check('모듈 VERSION 361 — place-photo·flights·deals-banner·weather-fx·bizcard·v356-* · version: 360 · index 스크립트 태그 추가 0',
-      'var VERSION = 362;' in PLACE and 'var VERSION = 362;' in DEALS and 'var VERSION = 362;' in mod('v358-weather-fx.js')
-      and 'var VERSION = 362;' in mod('v358-bizcard.js') and 'var VERSION = 362;' in mod('v356-front.js')
-      and 'version: 362, open: open,' in FLIGHTS and 'version: 362,' in mod('v318-stereo-tier.js')
+      'var VERSION = 363;' in PLACE and 'var VERSION = 363;' in DEALS and 'var VERSION = 363;' in mod('v358-weather-fx.js')
+      and 'var VERSION = 363;' in mod('v358-bizcard.js') and 'var VERSION = 363;' in mod('v356-front.js')
+      and 'version: 363, open: open,' in FLIGHTS and 'version: 363,' in mod('v318-stereo-tier.js')
       and "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · CALL_PHONE · YoutubeAudioCaptureService',
@@ -156,21 +156,22 @@ nb = None
 m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
-check('notices.js v362 공지 — 한국어 맨 위 ncard (v362 업데이트 · 화면 모드 범위 · ID 1회 변경 · Commons 근처 사진 · 도시명 · v358 아래로)',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v362 업데이트</b>')
-      and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb
-      and 'Wikimedia Commons' in nb and '도시명' in nb and '옌지' in nb and 'v358 업데이트' in nb)
+check('notices.js v363 공지 — 한국어 맨 위 ncard (v363 업데이트 · Bee 친구 추가 · QR 카드 · Bee ID · Commons 근처 사진 · 도시명 · v362 아래로)',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v363 업데이트</b>')
+      and 'Bee 친구 추가' in nb and 'QR 카드' in nb and 'Bee ID' in nb
+      and '화면 모드' in nb and '1회만 변경' in nb
+      and 'Wikimedia Commons' in nb and '도시명' in nb and '옌지' in nb and 'v362 업데이트' in nb and 'v358 업데이트' in nb)
 ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v362'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v363'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
     if lg != 'ko' and HANGUL.search(card):
         ok_notice = False; det_notice.append(lg + ':hangul')
-check('공지 v362 7개 국어 모두 맨 위 · 비한국어 v362 공지 카드에 한글 0', ok_notice, str(det_notice))
+check('공지 v363 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드에 한글 0', ok_notice, str(det_notice))
 
 
 # ======================================================================
