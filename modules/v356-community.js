@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 356;
+  var VERSION = 357;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -91,6 +91,7 @@
         /* C4 — 여행 일기 · 일기·코스 공유 노트+펜 SVG 아이콘 */
         '.v356diaryIco{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%}' +
         '.v356diaryIco svg{width:56%;height:56%;display:block}' +
+        '.v356diaryIco img{width:64%;height:auto;max-height:68%;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none}' +
         /* C5 — 여행 일기 레이아웃 개편 */
         '#v265DiaryRoute,#v265DiaryMapBox,#v283ZoomHint{display:none !important}' +
         '#v265DiaryModal{z-index:1700 !important}' +
@@ -136,10 +137,9 @@
   /* =====================================================================
      C4 — 노트 + 펜 SVG 아이콘
      ===================================================================== */
+  /* v357 ③: 2D 선 SVG → 3D 렌더 책자 PNG (diary-3d.png · 레포 루트 · assets 미러) */
   function diarySvg(){
-    return '<span class="v356diaryIco" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M8 12c5-2 10-2 15 0v24c-5-2-10-2-15 0V12z"/><path d="M23 12c5-2 10-2 15 0v24c-5-2-10-2-15 0V12z"/>' +
-      '<path d="M32 6l7 2-3 7-8 14-5 2 1-5L32 6z" fill="currentColor" stroke="none"/></svg></span>';
+    return '<span class="v356diaryIco" aria-hidden="true"><img src="diary-3d.png" alt="" draggable="false"></span>';
   }
   function applyDiaryIcons(){
     try{
@@ -177,6 +177,18 @@
       var m = tx.match(EMOJI_LEAD);
       if(m && m[0].length < tx.length){ node.textContent = tx.slice(m[0].length); }
     }catch(e){}
+  }
+  /* v357 ①: jb276.paintLabels 를 감싸 — 원본이 이모지 포함 라벨을 덮어쓴 직후 같은 틱에 tidyLabels 로 지운다 */
+  function wrapPaintLabels(){
+    try{
+      var j = window.jb276;
+      if(!j || typeof j.paintLabels !== 'function' || j.paintLabels.__v357tidy) return false;
+      var orig = j.paintLabels;
+      var wrapped = function(){ var r = orig.apply(this, arguments); try{ tidyLabels(); }catch(e){} return r; };
+      wrapped.__v357tidy = true; wrapped.__orig = orig;
+      j.paintLabels = wrapped;
+      return true;
+    }catch(e){ return false; }
   }
   function tidyLabels(){
     var ids = ['v276LabBook', 'v276LabBoard', 'v276LabQa', 'v276LabMeet', 'v276LabBest', 'v276LabDeals', 'v276LabFood'];
@@ -588,9 +600,11 @@
   function init(){
     try{ injectCss(); }catch(e0){}
     try{ wireDiarySave(); wireDiarySharePhoto(); }catch(e1){}
+    try{ wrapPaintLabels(); }catch(eW0){}
     try{
       setInterval(function(){
         try{ if(typeof window.v338PollSkip === 'function' && window.v338PollSkip('v356Comm')) return; }catch(eP){}
+        try{ wrapPaintLabels(); }catch(eW1){}
         var cm = el('v276CommModal');
         if(cm && !cm.hidden){
           try{ ensureFoodButton(); }catch(e2){}
@@ -615,7 +629,7 @@
     if(typeof window !== 'undefined'){
       window.jb356Comm = {
         version: VERSION, T: T, t: t, injectCss: injectCss, diarySvg: diarySvg,
-        applyDiaryIcons: applyDiaryIcons, ensureFoodButton: ensureFoodButton, tidyLabels: tidyLabels,
+        applyDiaryIcons: applyDiaryIcons, ensureFoodButton: ensureFoodButton, tidyLabels: tidyLabels, wrapPaintLabels: wrapPaintLabels,
         ensureCommBack: ensureCommBack, commSettingsTick: commSettingsTick, ensureDealsFilter: ensureDealsFilter,
         DEALS_FILTERS: DEALS_FILTERS, diaryPhotoFix: diaryPhotoFix, ensureDiaryTabs: ensureDiaryTabs,
         setDiaryTab: setDiaryTab, diaryAiWrite: diaryAiWrite, diarySameSave: diarySameSave,

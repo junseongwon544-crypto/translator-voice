@@ -241,11 +241,12 @@
                          어떻게 대화할까요? 3단 등급 컬러·낙서장 타이핑+저장 분리
    · v356-community.js : 커뮤니티 헤더/설정 정리·아이콘 순서·제휴 특가 통합 필터·여행 일기 회귀 수정·2탭·화면 동일 PNG·쇼츠 9:16
    · v356-beechat.js   : BeeChat → 번역기 복귀 규칙·화면 모드 3번째 BeeChat 모드·단체방 유지 기간 3분리
-   · v356-pricing.js   : 요금제 전면 수정안 (30일 체험 제거 · 프리미엄/PRO 핵심 · 무료 이동 · 땡처리 제외) */
+   · v356-pricing.js   : 요금제 전면 수정안 (30일 체험 제거 · 프리미엄/PRO 핵심 · 무료 이동 · 땡처리 제외)
+   · v357-hotfix.js    : v357 핫픽스 — 헤더 🌤️ 날씨 아이콘 · 엣지 탭 28px/순서/모서리/3D 아이콘 · 바텀시트 골드 카드 · 바로가기 둥근 사각형 */
 (function v356Loader(){
   try{
     if(typeof document === 'undefined') return;
-    var files = ['v356-front.js', 'v356-community.js', 'v356-beechat.js', 'v356-pricing.js'];
+    var files = ['v356-front.js', 'v356-community.js', 'v356-beechat.js', 'v356-pricing.js', 'v357-hotfix.js'];
     for(var i = 0; i < files.length; i++){
       var sc = document.createElement('script');
       sc.src = 'modules/' + files[i];

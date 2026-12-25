@@ -55,7 +55,7 @@ def cut(a, b, src=None):
 print('[① 버전 · 공지]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156', vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
+check('gradle versionCode 357 · versionName 1.0.157', vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157')
 cards = re.findall(r'✨ June bee v270 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v270 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 카메라/바로가기/최대 4개',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

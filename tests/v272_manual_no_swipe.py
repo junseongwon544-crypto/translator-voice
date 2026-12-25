@@ -12,7 +12,7 @@
     · 뒤로 가기(V178_LAYERS · v271BackFirst)와 ✕ · 「설명 닫기」 · 그림 클릭 다음 스텝은 그대로.
  ② 그림 영역(#v271TrStage · #v271AsStage)을 좌우로 12px 넘게 끌었을 때는 클릭(다음 스텝)으로 오인하지 않는다.
  ③ 상단 ✕(.v271Close) — 38px 원형 배지, 라이트 다크 모두 고대비(라이트 검정+흰 ✕ / 다크 주황+검은 ✕).
- ④ 버전 272 / 1.0.156 · 최상단 v272 공지 카드 7개 국어 · assets 바이트 일치.
+ ④ 버전 272 / 1.0.157 · 최상단 v272 공지 카드 7개 국어 · assets 바이트 일치.
 
   python3 tests/v272_manual_no_swipe.py
 """
@@ -115,12 +115,12 @@ def func_src(src, name):
 print('[① 버전 · 최상단 v272 공지 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156', vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156',
+check('gradle versionCode 357 · versionName 1.0.157', vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.156 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
-      html.count('1.0.156') == 9 and html.count('1.0.71') == 0
-      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
-      str(html.count('1.0.156')))
+check('1.0.157 정확히 9군데 (푸터·여행비서·appVersion 7) · 1.0.71 잔존 0 · 버전 폴백/상수 분리',
+      html.count('1.0.157') == 9 and html.count('1.0.71') == 0
+      and "ver = '1.0.' + '157'" in html and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html,
+      str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v272 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v272 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 좌우로 밀어도/✕/설명 닫기/오른쪽', len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]
       and all(k in cards[0] for k in ['좌우로 밀어도', '✕', '설명 닫기', '오른쪽']), str(len(cards)))

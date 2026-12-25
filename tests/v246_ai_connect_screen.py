@@ -2,7 +2,7 @@
 """v246 검사 — 🔗 AI 연결 화면을 v238 「어떻게 시작할까요?」 화면(#aiSettingsBox)으로 통일
                + 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한 안내(S0) · S1 catch 보강
 
-  ① 버전: versionCode 248 / versionName 1.0.156 · 1.0.156 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.157 · 1.0.157 9군데 · v246 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 🔗 AI 연결 화면 통일 (index.html)
      · #aiConnectModal 안: 예전 화면 #aiConnectLegacy(hidden) + #aiConnectHost(hidden) — v238 #aiSettingsBox 가 열 때 여기로 옮겨 온다
      · #aiSettingsBox 는 #aiModal 안에 그대로 (v238 마크업·ID 그대로 — 중복 ID 없음)
@@ -103,13 +103,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356', vc is not None and int(vc.group(1)) == 356, vc.group(1) if vc else '')
-check('gradle versionName 1.0.156', vn is not None and vn.group(1) == '1.0.156', vn.group(1) if vn else '')
-check('푸터 1.0.156', '<div class="footver">June bee Version 1.0.156</div>' in html)
-check('여행비서 버전 표기 1.0.156', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.156 · 1.0.156 정확히 9군데',
+check('gradle versionCode 357', vc is not None and int(vc.group(1)) == 357, vc.group(1) if vc else '')
+check('gradle versionName 1.0.157', vn is not None and vn.group(1) == '1.0.157', vn.group(1) if vn else '')
+check('푸터 1.0.157', '<div class="footver">June bee Version 1.0.157</div>' in html)
+check('여행비서 버전 표기 1.0.157', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.157 · 1.0.157 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.156') == 9, str(html.count('1.0.156')))
+      and html.count('1.0.157') == 9, str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v246 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v246 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))

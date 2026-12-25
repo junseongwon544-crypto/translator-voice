@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v286 검사 — June bee v286 (1.0.156) 🚀 구현 1~11
+"""v286 검사 — June bee v286 (1.0.157) 🚀 구현 1~11
 
-  ① 버전 286 / 1.0.156 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 286 / 1.0.157 · 최상단 v286 공지 7개 국어 · 문법 · assets 바이트 일치
   ② ✈️ 공항 안내음 4종 — res/raw mp3 4개 크기 · FlightAlertWorker 채널 4개·상태 매핑
   ③ 📖 여행 비서 설명서 2/8 문구 보강(7개 국어) · 제목 중복 이모지 제거
   ④ ⚡ 라이브 AI 스트리밍(:streamGenerateContent?alt=sse) · 모델 우선순위 · 768px/0.70 · 문장 첫 TTS(quickjs)
@@ -84,17 +84,17 @@ def i18n_row(key, src=None):
 
 
 # ======================================================================
-print('\n[① 버전 286 / 1.0.156 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 286 / 1.0.157 · 최상단 v286 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156',
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.156 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
-      html.count('1.0.156') == 9 and html.count('1.0.85') == 0
-      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
-      str(html.count('1.0.156')))
+check('1.0.157 정확히 9군데 · 1.0.85 잔존 0 · 폴백/상수 286',
+      html.count('1.0.157') == 9 and html.count('1.0.85') == 0
+      and "ver = '1.0.' + '157'" in html and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html,
+      str(html.count('1.0.157')))
 cards286 = re.findall(r'✨ June bee v286 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['4종', '스트리밍', 'gemini-2.5-flash-lite', '지연 예상', '실시간 교통', '5칸', '52px', 'Deepgram', '1.4초',
            'blur', 'PRO', 'PREMIUM', '무료 키 받기', '붙여넣기', '슬라이더']

@@ -66,7 +66,7 @@
     groupsTitle: { ko: '동행·번개방', en: 'Meetups & groups', ja: '同行・グループ', zh: '结伴·群聊', th: 'กลุ่มเดินทาง·นัดพบ', vi: 'Nhóm đồng hành·hẹn gặp', es: 'Grupos y quedadas' },
     groupsNote: { ko: '여행 동행·번개 모임 단체방을 1:1 채팅과 따로 모아 보여요', en: 'Group rooms for travel meetups, kept apart from 1:1 chats', ja: '旅行の同行・オフ会グループルームを1:1チャットと分けて表示します', zh: '旅行结伴·临时聚会群聊与1:1聊天分开显示', th: 'ห้องกลุ่มสำหรับนัดรวมตัวเดินทาง แยกจากแชท 1:1', vi: 'Phòng nhóm đồng hành·hẹn gặp được tách riêng khỏi trò chuyện 1:1', es: 'Salas grupales para quedadas y viajes, separadas de los chats 1:1' },
     noGroups: { ko: '아직 단체방이 없어요', en: 'No group rooms yet', ja: 'まだグループルームがありません', zh: '还没有群聊', th: 'ยังไม่มีห้องกลุ่ม', vi: 'Chưa có phòng nhóm nào', es: 'Aún no hay salas grupales' },
-    groupBadge: { ko: '👑 PRO (오픈 무료)', en: '👑 PRO (open free)', ja: '👑 PRO (無料開放中)', zh: '👑 PRO (限时免费开放)', th: '👑 PRO (เปิดใช้ฟรี)', vi: '👑 PRO (mở miễn phí)', es: '👑 PRO (gratis por apertura)' },
+    groupBadge: { ko: '👑 PRO', en: '👑 PRO', ja: '👑 PRO', zh: '👑 PRO', th: '👑 PRO', vi: '👑 PRO', es: '👑 PRO' },   /* v357 ⑫: 괄호 안내 문구 제거 — 👑 PRO 만 */
     groupPremBadge: { ko: '👑 PRO', en: '👑 PRO', ja: '👑 PRO', zh: '👑 PRO', th: '👑 PRO', vi: '👑 PRO', es: '👑 PRO' },
     groupPremOnly: { ko: 'PRO 회원만 사용이 가능해요', en: 'Available to PRO members only', ja: 'PRO会員のみご利用いただけます', zh: '仅PRO会员可以使用', th: 'ใช้งานได้เฉพาะสมาชิก PRO เท่านั้น', vi: 'Chỉ thành viên PRO mới sử dụng được', es: 'Solo disponible para miembros PRO' },
     groupPremNote: { ko: '단체방은 PRO 회원 전용이에요', en: 'Group rooms are for PRO members', ja: 'グループルームはPRO会員専用です', zh: '群聊仅限PRO会员使用', th: 'ห้องกลุ่มสำหรับสมาชิก PRO เท่านั้น', vi: 'Phòng nhóm chỉ dành cho thành viên PRO', es: 'Las salas grupales son solo para miembros PRO' },
@@ -1446,6 +1446,8 @@
     if (prevMain && prevScroll !== null) { /* restore after innerHTML below */ }
     root.innerHTML = html;
     root.hidden = false;
+    /* v357 ⑨: 대화방 맨 위 단체방 유지 기간 알림창 — 다시 그릴 때마다 깜빡이지 않게 여기서 바로 다시 넣는다 */
+    try { if (window.jb356Ch3 && typeof window.jb356Ch3.ensureGroupLegend === 'function') window.jb356Ch3.ensureGroupLegend(); } catch (eGL) {}
     if (prevMain && prevScroll !== null) {
       var nm = $('ch3Msgs'); if (nm) nm.scrollTop = prevScroll;
     }
@@ -1454,7 +1456,7 @@
       scrollRoomToBottom();
     }
     if (state.view === 'tabs' && state.tab === 'chats') lastRenderedRoomId = null;
-    if (launcherEl) launcherEl.hidden = true;
+    if (launcherEl) { var __v357cyc = false; try { __v357cyc = !!(window.jb356Ch3 && typeof window.jb356Ch3.isModeCycle === 'function' && window.jb356Ch3.isModeCycle()); } catch (eCyc) {} if (!__v357cyc) launcherEl.hidden = true; }
     ensurePreviews();
     if (state.view === 'room') {
       var inp = $('ch3Input');
@@ -1522,7 +1524,7 @@
     await loadAll();
     if (state.view === 'room' && state.roomId) await openRoom(state.roomId, true);
     render();
-    if (launcherEl) launcherEl.hidden = true;
+    if (launcherEl) { var __v357cyc2 = false; try { __v357cyc2 = !!(window.jb356Ch3 && typeof window.jb356Ch3.isModeCycle === 'function' && window.jb356Ch3.isModeCycle()); } catch (eCyc2) {} if (!__v357cyc2) launcherEl.hidden = true; }
   }
 
   function closeApp() {
@@ -2063,7 +2065,7 @@
         launcherEl.__ch3bound = true;
         on(launcherEl, 'click', function (ev) { ev.preventDefault(); openApp({}); });
       }
-      if (state.open) launcherEl.hidden = true;
+      if (state.open) { var __v357cyc3 = false; try { __v357cyc3 = !!(window.jb356Ch3 && typeof window.jb356Ch3.isModeCycle === 'function' && window.jb356Ch3.isModeCycle()); } catch (eCyc3) {} if (!__v357cyc3) launcherEl.hidden = true; }
     } catch (e) { /* ignore */ }
   }
 

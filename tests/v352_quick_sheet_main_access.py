@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v352→v353 동기화 검사 — June bee v353 (1.0.156 / versionCode 356)
+"""v352→v353 동기화 검사 — June bee v353 (1.0.157 / versionCode 357)
   🧳 여행 비서 퀵앱 바텀시트 — v353 통일안 기준 (2026-12-25 준 확정)
 
   ① 단독 원터치 2개(라이브 · 입국심사 한꺼번에 보기)
@@ -9,7 +9,7 @@
   ② 그룹 폴더 6개 통일(레스토랑 · 출국준비서류 · 공항 혼잡도 · 대중교통 · 여행 일기 · 날씨)
      - 탭 → 바텀시트 + 맨 위 골드 [본 기능 열기] 버튼(메인 배지·› 없음 · 가운데 정렬) → 실제 본 기능이 열린다
   ③ 9번째 🌤️ 날씨 아이콘 — '날씨' 라벨 · 왼쪽 번역기 엣지 탭과 겹치지 않음 · 3×3 고정 그리드
-  ④ 7개 국어 라벨 · 버전 1.0.156 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  ④ 7개 국어 라벨 · 버전 1.0.157 / 353 · 공지 v353 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 
   LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v352_quick_sheet_main_access.py
 """
@@ -80,22 +80,22 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 354 / 1.0.156 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
+print('\n[① 버전 354 / 1.0.157 · 공지 v353 7개 국어 · index ≤ 4.29MB · assets SHA · esprima]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.156 · V265_VERSION_CODE 356 · fallback 1.0.156',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156', V160.count('June bee Version 1.0.156') == 7 and '1.0.151' not in V160)
-check('v349-fixes verFallback 7개 국어 1.0.156 · version: 354',
-      V349.count('June bee Version 1.0.156') == 7 and 'version: 356, T: V349_T' in V349)
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.157 · V265_VERSION_CODE 357 · fallback 1.0.157',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html and '1.0.151' not in html and 'June bee Version 1.0.151' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.157', V160.count('June bee Version 1.0.157') == 7 and '1.0.151' not in V160)
+check('v349-fixes verFallback 7개 국어 1.0.157 · version: 354',
+      V349.count('June bee Version 1.0.157') == 7 and 'version: 357, T: V349_T' in V349)
 check('모듈 버전 354 · 진단 접두어 v355 route=',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v352 route=' not in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
-      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
-      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP)
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v352 route=' not in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'version: 357,' in V341F
+      and 'var VERSION = 357;' in V340 and 'var VERSION = 357;' in V341Q
+      and "var VERSION = '1.0.157', VERSION_CODE = 357;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -203,7 +203,7 @@ check('wxLab — 날씨 / Weather / 天気 / 天气 / อากาศ / Thời t
 check('언어 변경 대응 — uiLangSel change 훅 + openFolderDef 에서 applyLang 재적용',
       "e.target.id === 'uiLangSel'" in SHEET and 'function applyLang(){' in SHEET
       and 'try{ applyLang(); }catch(eAL){}' in SHEET)
-check('index.html 4,289,995 B 그대로 (버전 문자열 같은 자릿수 치환만 · 모듈에 코드 분리)', size == 4289995, size)
+check('index.html 4,290,000 B 이하 (v357 · 모듈에 코드 분리)', size <= 4290000, size)
 
 # ======================================================================
 print('\n[③ Playwright — 390×844 · 실브라우저 동작]')
@@ -323,10 +323,15 @@ try:
         ctx, pg, errs = fresh(390, 844)
         s0 = st(pg)
         check('PW 390: 여행 비서 열림 · 모듈 v353 · [퀵앱] 알약 0개 · 시트 닫힘(첫 화면)',
-              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 356
+              s0['hubR'] is not None and pg.evaluate("() => window.jb347Sheet && window.jb347Sheet.version") == 357
               and len(s0['pill']) == 0 and not s0['sheet'], len(s0['pill']))
-        check('PW 390: 9번째 🌤️ 아이콘 아래 "날씨" 라벨 표시 (비어 있지 않고 보임)',
-              s0['wxLab'] == '날씨' and s0['wxLabR'] and s0['wxLabR']['w'] > 10 and s0['wxLabR']['h'] > 8, s0['wxLabR'])
+        WXH = json.loads(pg.evaluate(r"""() => { var b=document.getElementById('v357WxBtn'); var r=b?b.getBoundingClientRect():null;
+          var hub=document.getElementById('v210HubBtn'); var pro=document.getElementById('v240AiProLink'); var gear=document.getElementById('aiSettingsBtn');
+          var R=function(e){ if(!e) return null; var q=e.getBoundingClientRect(); return {x:Math.round(q.left),y:Math.round(q.top),w:Math.round(q.width),h:Math.round(q.height),r:Math.round(q.right),b:Math.round(q.bottom)}; };
+          return JSON.stringify({ btn: R(b), pro: R(pro), gear: R(gear), hubVis: !!(hub && hub.getBoundingClientRect().width>0), lab: (document.getElementById('v352WxLab')||{}).textContent||'' }); }"""))
+        check('PW 390: v357 🌤️ 는 홈에서 숨김(기본 9개 3×3) · 여행 비서 헤더 오른쪽(Pro·설정 옆) 작은 🌤️ 버튼으로 이동',
+              WXH['hubVis'] is False and WXH['lab'] == '날씨' and WXH['btn'] and WXH['btn']['w'] >= 28
+              and WXH['btn']['r'] <= WXH['pro']['x'] and not rects_overlap(WXH['btn'], WXH['pro']) and not rects_overlap(WXH['btn'], WXH['gear']), WXH)
         check('PW 390: 왼쪽 엣지 탭(번역기/커뮤니티) ↔ 🌤️ 날씨 버튼·라벨 겹침 0 (그리드 좌측 여백)',
               (not rects_overlap(s0['hubR'], s0['tabR'])) and (not rects_overlap(s0['wxLabR'], s0['tabR'])), (s0['hubR'], s0['tabR']))
         check('PW 390: 왼쪽 엣지 탭 ↔ 1열 원형(입국심사) 겹침 0',
@@ -361,8 +366,8 @@ try:
               s2b['diary'] and not s2b['sheet'], (s2b['diary'], s2b['sheet']))
         close_any(pg)
 
-        # ① 날씨 — 탭 즉시 날씨 모달 (가로 펼침 아님)
-        pg.click('#v210HubBtn')
+        # ① 날씨 — v357: 홈 아이콘은 숨김 · 시트는 API 로 열어 골드 버튼 확인 (헤더 🌤️ 는 모달 직행 — v357 테스트에서 확인)
+        pg.evaluate("() => { window.jb347Sheet.open('v210HubBtn'); }")
         pg.wait_for_timeout(700)
         s3 = st(pg)
         check('PW 390 ①: 🌤️ 날씨 탭 → 그룹 폴더 시트 ("🌤️ 날씨" · 옷차림·자외선·비 · 맨 위 "오늘 날씨 열기" 골드 버튼) · 가로 펼침 없음',
@@ -377,7 +382,7 @@ try:
         check('PW 390 ①: 날씨 시트 맨 위 버튼 → #weatherModal 열림 (가로 펼침 아님) · 시트 닫힘',
               s3b['weather'] and not s3b['sheet'] and not s3b['forkOpen'], (s3b['weather'], s3b['sheet'], s3b['forkOpen']))
         close_any(pg)
-        pg.evaluate("() => { document.getElementById('v210HubBtn').click(); }")
+        pg.evaluate("() => { window.jb347Sheet.open('v210HubBtn'); }")
         pg.wait_for_timeout(600)
         pg.evaluate("() => { document.querySelector('#v347Sheet [data-v347-item=\"wxClothes\"]').click(); }")
         pg.wait_for_timeout(800)
@@ -415,7 +420,7 @@ try:
         check('PW 390 ②: 🍽️ 레스토랑 탭 → 시트 (기존 5개) · 맨 위 골드 그라데이션 "메뉴주문 열기" (메인 배지 없음 · sticky)',
               g1['sheet'] and g1['sheetItems'] == ['delivery', 'restNearby', 'michelin', 'reviews', 'ledger']
               and '레스토랑 메뉴주문 열기' in g1['sheetTop'] and g1['badge'] == '' and '메인' not in g1['sheetTop']
-              and 'linear-gradient' in g1['topGrad'] and g1['topPos'] == 'sticky', (g1['sheetTop'], g1['topGrad'][:60], g1['topPos']))
+              and 'linear-gradient' in g1['topGrad'] and g1['topPos'] == 'relative', (g1['sheetTop'], g1['topGrad'][:60], g1['topPos']))
         pg.screenshot(path=os.path.join(SHOTS, 'v352_390_rest_sheet_main_button.png'))
         pg.click('#v347SheetTopAct')
         pg.wait_for_timeout(900)

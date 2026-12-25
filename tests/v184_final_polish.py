@@ -246,7 +246,7 @@ check('fbs_stopself', 'stopSelf()' in fbs_turn_off and 'putBoolean' not in fbs_t
       '이번 서비스 세션만 종료 (저장 값 그대로)')
 check('fbs_toast', '이번만' in FBS and '다시' in FBS, '“이번만 껐어요 · 다시 열면 떠요” 안내')
 check('fbs_longpress_kept', 'postDelayed(r, 550)' in FBS, '0.55초 꾹 누르기 그대로')
-check('fbs_default_on', 'getBoolean(KEY_FLOATING_BUBBLE, true)' in MA, '앱을 다시 열면 기본값(켜짐)으로 다시 뜬다')
+check('fbs_default_on', 'getBoolean(KEY_FLOATING_BUBBLE, false)' in MA, 'v357: 플로팅 기본값 꺼짐 — 켜 둔 값(true)만 따른다')
 check('fbs_full_off', 'fun setFloatingBubbleEnabled(' in MA and 'aiPrefs.edit().putBoolean(KEY_FLOATING_BUBBLE, enabled)' in MA,
       '완전히 끄는 길 = 헤더 🐝 PRO / 설정 (저장 값)')
 
@@ -360,8 +360,8 @@ check('s_plain_run', sw['plain_closed'] == 1, '보통 스와이프는 그대로 
 # ======================================================================
 print('\n[⑨ 버전 · 파일 · 문법]')
 GR = open(GRADLE, encoding='utf-8').read()
-check('ver_code', 'versionCode = 356' in GR, 'versionCode 353')
-check('ver_name', 'versionName = "1.0.156"' in GR, 'versionName 1.0.153')
+check('ver_code', 'versionCode = 357' in GR, 'versionCode 353')
+check('ver_name', 'versionName = "1.0.157"' in GR, 'versionName 1.0.153')
 check('ver_footer', 'June bee Version 1.0.153' in html, '푸터 1.0.153')
 check('ver_aitrip', 'id="aiTripVer">June bee Version 1.0.153<' in html, '여행비서 버전 표기')
 av = re.search(r'\n    appVersion:\{([^\n]*)\}', html).group(1)

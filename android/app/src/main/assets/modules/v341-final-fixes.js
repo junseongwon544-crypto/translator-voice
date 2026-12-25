@@ -248,16 +248,17 @@
     if(typeof window !== 'undefined'){
       window.v341KeepScreen = v341KeepScreen;
       window.v341SwapToast = swapToast;
-      window.jb341 = {
-        version: 356,
+      /* v357 ⑰: v341-qr-share.js 의 window.jb341(makeMatrix·draw 등)를 덮어쓰지 않게 합친다 — QR 그림이 글자 폴백으로 깨지던 원인 */
+      window.jb341 = Object.assign(window.jb341 || {}, {
+        version: 357,
         tick: tick, init: init,
         injectCss: injectCss, ensureFlags: ensureFlags, syncFlags: syncFlags, flagFor: flagFor,
         swapToast: swapToast, wireSwap: wireSwap,
         keepScreen: v341KeepScreen, keepWant: keepWant, bridgeSetKeep: bridgeSetKeep,
         lockGuard: lockGuard,
         T: T, LANGS: LANGS, KEEP_REASSERT_MS: KEEP_REASSERT_MS,
-        _state: function(){ return { keepLast: keepLast, keepAt: keepAt, tickN: tickN }; }
-      };
+        _stateKeep: function(){ return { keepLast: keepLast, keepAt: keepAt, tickN: tickN }; }
+      });
     }
   }catch(eW){}
 

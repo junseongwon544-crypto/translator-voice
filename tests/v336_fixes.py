@@ -5,7 +5,7 @@
 
   python3 tests/v336_fixes.py [index.html 경로]
 
- ① 버전 336 / 1.0.156 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드
+ ① 버전 336 / 1.0.157 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드
  ② #1 ⏹ 번역 정지 → 핸즈프리 마이크 즉시 재오픈 (earBusyOff · v221EarKick(0) · touch)
  ③ #2 resume()/pauseEnd/배너 경로 → 멜로디·대기 안내 즉시 정지 (새 Speak 큐 유지)
  ④ #3 대기 배너 1탭 재개 (pointerdown/touchstart + click · CTA · 이어폰 설정 무관)
@@ -104,19 +104,19 @@ def cut(a, b, src):
 
 
 # ======================================================================
-print('\n[① 버전 336 / 1.0.156 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드]')
+print('\n[① 버전 336 / 1.0.157 · v336 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB · v336-fix 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 336 · 폴백 1.0.156 · 1.0.135 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 · V265_VERSION_CODE 336 · 폴백 1.0.157 · 1.0.135 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html
       and '1.0.135' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.135 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.135' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.135 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.135' not in V160)
 check('v318-stereo-tier.js version: 336 · 진단 접두어 v355 route= (v335 route= 잔존 0)',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v335 route=' not in V318)
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v335 route=' not in V318)
 check('v336 공지 카드 7개 국어 noticeBody 맨 위 · v335 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v336 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in NOTICES for lg in LANGS)

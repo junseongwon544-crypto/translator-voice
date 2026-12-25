@@ -196,11 +196,11 @@ check('js_banner_gate', 'v178RainCheck(function(r){' in html and 'm <= 30' in ht
 # ⑥ 🫧 플로팅 아이콘
 # =====================================================================
 print('\n[⑥ 플로팅 대기 아이콘]')
-check('kt_bubble_default_on', 'aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)' in KTS,
-      '기본값 = 켜짐')
-check('kt_bubble_pref_only', 'aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)\n            } catch' in KTS
-      or 'return try {\n                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)' in KTS,
-      'isFloatingBubbleEnabled = 켜 두겠다는 뜻')
+check('kt_bubble_default_on', 'aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)' in KTS,
+      'v357: 기본값 = 꺼짐')
+check('kt_bubble_pref_only', 'aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)\n            } catch' in KTS
+      or 'return try {\n                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)' in KTS,
+      'isFloatingBubbleEnabled = 켜 두겠다는 뜻 (v357 기본 false)')
 check('fbs_pro', '"PRO"' in FBS and 'textSize = 7.5f' in FBS, '아이콘 안 PRO 배지')
 check('fbs_longpress', 'scheduleLongPress' in FBS and 'showOffConfirm' in FBS
       and 'postDelayed(r, 550)' in FBS, '꾹 누르면 끄기 확인 (0.55초)')
@@ -213,8 +213,8 @@ check('mk_float_btn', 'id="v178FloatBtn"' in html and 'class="v178fpro">PRO' in 
       '번역기 첫 화면 🫧 PRO 버튼')
 check('js_float_toggle', 'function v178FloatToggle(' in JS178 and 'setFloatingBubbleEnabled' in JS178,
       '눌러서 바로 켜고 끄기')
-check('js_float_perm_hint', 'v178FloatPermHint' in html and 'v178_float_perm_hint' in JS178,
-      '권한이 없으면 한 번만 자연스럽게 안내')
+check('js_float_perm_hint', 'v178_float_perm_hint' not in JS178 and 'v178FloatPermHint' not in JS178,
+      'v357: 앱을 열자마자 자동 권한 안내 없음 — 버튼을 눌렀을 때만')
 
 # =====================================================================
 # ⑦ 자동 대화 모드 — 언어 버튼 두근두근

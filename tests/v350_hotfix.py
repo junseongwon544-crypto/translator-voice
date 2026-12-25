@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v352 핫픽스 검사 — June bee v352 (1.0.156 / versionCode 356)
+"""v352 핫픽스 검사 — June bee v352 (1.0.157 / versionCode 357)
   python3 tests/v351_hotfix.py
 
   P1-1  Play 앱 모드(jbPlayApp) #proModal 가격 노출 차단 — jbPlayFreePaint 숨김 목록에
@@ -8,7 +8,7 @@
   P2-1  비한국어 요금제 카드 클릭 직후 즉시 번역 — modules/v349-fixes.js #proPlans 클릭 위임(0ms)
   P2-2  관리자 키 없음 → adminKey()/admKey() 가 '' (문자열 'null' 금지) · withAdmin 헤더 없음
   P1-1(노라)  #proModal 레거시 5요소 7개 국어 번역 (비한국어 한글 0건)
-  버전 1.0.156 / 350 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
+  버전 1.0.157 / 350 · 공지 v352 7개 국어 · index ≤ 4,290,000 B · assets SHA · esprima
 """
 import hashlib
 import json
@@ -84,19 +84,19 @@ def grab_fn(src, name):
     raise ValueError('괄호가 안 맞음: ' + name)
 
 
-print('\n[① 버전 352 / 1.0.156 · 공지 v352 7개 국어 · index 4.29MB · assets SHA · esprima]')
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 푸터 2곳 1.0.156 · V265_VERSION_CODE 356',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html and '1.0.150' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156', V160.count('June bee Version 1.0.156') == 7 and '1.0.150' not in V160)
+print('\n[① 버전 352 / 1.0.157 · 공지 v352 7개 국어 · index 4.29MB · assets SHA · esprima]')
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 푸터 2곳 1.0.157 · V265_VERSION_CODE 357',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html and '1.0.150' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.157', V160.count('June bee Version 1.0.157') == 7 and '1.0.150' not in V160)
 check('모듈 버전 352 · 진단 접두어 v355 route=',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v349 route=' not in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
-      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
-      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP)
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v349 route=' not in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'version: 357,' in V341F
+      and 'var VERSION = 357;' in V340 and 'var VERSION = 357;' in V341Q
+      and "var VERSION = '1.0.157', VERSION_CODE = 357;" in ERRREP)
 size = os.path.getsize(HTML_PATH)
 check('index.html 4,290,000 B 이하 (여유 ≥ 0)', size <= 4290000, '%d B (여유 %d B)' % (size, 4290000 - size))
 check('index.html ↔ assets/index.html 바이트 동일', sha(HTML_PATH) == sha(os.path.join(ASSETS_DIR, 'index.html')))
@@ -237,7 +237,7 @@ proModal.querySelectorAll = function(sel){ return sel === 'p' ? [{ id:'v304ProKe
 __mk('proPlanHead', '요금제 고르기'); __mk('proChargeNote', ''); __mk('proFreeNote', '');
 __mk('proSubPayBtn', '💎 Pro 잠금 해제 안내'); __mk('proDlLink', '📥 오프라인 앱 다운로드 (Android)');
 __mk('proPreviewBtn', '👀 여행 비서 미리보기 (무료 AI 키로 동작)'); __mk('proCloseBtn', '닫기');
-__mk('v349SetVer', ''); __mk('aiTripVer', 'June bee Version 1.0.156');
+__mk('v349SetVer', ''); __mk('aiTripVer', 'June bee Version 1.0.157');
 __els['proPlanY1'].setAttribute('aria-checked', 'true');
 """
 c4 = quickjs.Context()

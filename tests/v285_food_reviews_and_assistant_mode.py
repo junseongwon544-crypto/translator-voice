@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v285 검사 — June bee v285 (1.0.156) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
+"""v285 검사 — June bee v285 (1.0.157) 🧳 비서 모드 무료 스위치 · 🍽️ 맛집 후기 게시판 · 보충 수정
 
-  ① 버전 285 / 1.0.156 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 285 / 1.0.157 · 최상단 🍽️ June bee v285 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧳 비서 모드 무료 ON/OFF 스위치 — 번역기 맨 위(#v285ModeSwitch) · v175 PRO 잠금 해제(다른 PRO 는 그대로)
      · 탭 전환 v175Switch(next, true) + 토스트 + v175Paint 동기화 (quickjs)
   ③ 3단 순환 스와이프 — OFF: 번역기→여행 비서→커뮤니티→번역기 · ON: 여행 비서→커뮤니티→번역기→여행 비서
@@ -124,17 +124,17 @@ def func_src(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 285 / 1.0.156 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
+print('\n[① 버전 285 / 1.0.157 · 최상단 🍽️ v285 공지 7개 국어 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156',
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157',
       (vc.group(1) if vc else '') + ' / ' + (vn.group(1) if vn else ''))
-check('1.0.156 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
-      html.count('1.0.156') == 9 and html.count('1.0.84') == 0
-      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
-      str(html.count('1.0.156')))
+check('1.0.157 정확히 9군데 · 1.0.84 잔존 0 · 폴백/상수 285',
+      html.count('1.0.157') == 9 and html.count('1.0.84') == 0
+      and "ver = '1.0.' + '157'" in html and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html,
+      str(html.count('1.0.157')))
 cards = re.findall(r'🍽️ June bee v285 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_keys = ['비서 모드', '무료', 'ON/OFF', '여행 비서', '커뮤니티', '번역기', '맛집 후기', 'GPS', '항공권', '도착 도시',
            '별점', '#혼밥', '#가성비', '#한국어메뉴', '#카드가능', '#웨이팅', '구글맵', '도움됐어요', '800px', '로컬 미리보기',

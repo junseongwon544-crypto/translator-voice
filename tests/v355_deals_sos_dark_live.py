@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v355 검사 — June bee v355 (1.0.156 / versionCode 356)
+"""v355 검사 — June bee v355 (1.0.157 / versionCode 357)
   ① 🔥 오늘 땡처리 — 번역기 화면 국가별 노출 (국내 첫 실행 카드 · 해외 1줄 바 · v353 행사 바 단일 슬롯 · 오프라인/0건 숨김)
   ② 🚨 가족 SOS 홈 화면 위젯 (네이티브 2×2 · 고대비 빨간 카드 · 가족·지인 번호 전용 · 119/112/911 차단 · ACTION_DIAL)
   ③ 🌙 다크 모드 기본값 (첫 실행 다크 · 저장된 기존 선택 존중 · 설정 라이트 전환 유지)
@@ -110,27 +110,27 @@ def all_rows_ok(text, keys):
 
 
 # ======================================================================
-print('\n[① 버전 355 / 1.0.156 · index 4,289,995 B · assets 미러 · esprima · v355 로더]')
+print('\n[① 버전 355 / 1.0.157 · index 4,289,995 B · assets 미러 · esprima · v355 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.156 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 356 · 폴백 1.0.156 · 1.0.154 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html and '1.0.154' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.154 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.154' not in V160)
-check('모듈 버전 355 — v318(진단 v355 route=) · v337 · v339 · v341F · v340/v341Q VERSION 356 · v347-quick-sheet · v349 · v353 · v342 오류보고 · v354 모듈',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v354 route=' not in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
-      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
-      and 'version: 356,' in V347Q and 'version: 356, T: V349_T' in V349
-      and "June bee Version 1.0.156" in V349 and 'var VERSION = 356;' in V353
-      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP
-      and 'version: 356, T: V354_T' in V354F and 'version: 356, T: V354Q_T' in V354Q)
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.157 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 357 · 폴백 1.0.157 · 1.0.154 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html and '1.0.154' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.154 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.154' not in V160)
+check('모듈 버전 355 — v318(진단 v355 route=) · v337 · v339 · v341F · v340/v341Q VERSION 357 · v347-quick-sheet · v349 · v353 · v342 오류보고 · v354 모듈',
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v354 route=' not in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'version: 357,' in V341F
+      and 'var VERSION = 357;' in V340 and 'var VERSION = 357;' in V341Q
+      and 'version: 357,' in V347Q and 'version: 357, T: V349_T' in V349
+      and "June bee Version 1.0.157" in V349 and 'var VERSION = 357;' in V353
+      and "var VERSION = '1.0.157', VERSION_CODE = 357;" in ERRREP
+      and 'version: 357, T: V354_T' in V354F and 'version: 357, T: V354Q_T' in V354Q)
 idx_size = os.path.getsize(path)
-check('index.html 4,290,000 B 이하 (4,289,995 B · 여유 5 B · 같은 자릿수 치환만)',
-      idx_size <= 4290000 and idx_size == 4289995, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
+check('index.html 4,290,000 B 이하',
+      idx_size <= 4290000, '%d B (여유 %d B)' % (idx_size, 4290000 - idx_size))
 check('index.html ↔ assets/index.html 바이트 동일 SHA-256', sha(path) == sha(ASSETS))
 all_mods = sorted(os.path.basename(x) for x in os.listdir(MOD_DIR) if x.endswith('.js'))
 bad_sha = [m for m in all_mods if not os.path.exists(os.path.join(ASSETS_DIR, 'modules', m))

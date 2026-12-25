@@ -175,10 +175,10 @@ with sync_playwright() as p:
     check('mute toast', '방 알림 꺼짐' in pg.inner_text('#ch3Toast'))
     pg.click('.ch3-room[data-rid="dm_me_u_yuki"] .ch3-bell'); pg.wait_for_timeout(400)
     check('bell back on', pg.get_attribute('.ch3-room[data-rid="dm_me_u_yuki"] .ch3-bell svg', 'data-ch3-ico') == 'bell')
-    # v346: 단체방 탭 — 동행·번개방만 · 👑 PRO (오픈 무료) 배지 · 나간 방 새 글 3 + 들어가기
+    # v346: 단체방 탭 — 동행·번개방만 · 👑 PRO 배지(v357 괄호 문구 제거) · 나간 방 새 글 3 + 들어가기
     pg.click('.ch3-tab[data-tab="groups"]'); pg.wait_for_timeout(450)
     grp = pg.inner_text('#ch3App')
-    check('v346 groups tab: meetup rooms only + 오픈 무료 PRO badge', all(x in grp for x in ['Bangkok Trip', 'Daegu Foodies', '동행·번개방', '👑 PRO (오픈 무료)']) and 'Yuki' not in grp and 'Nok' not in grp, grp[:160])
+    check('v346 groups tab: meetup rooms only + PRO badge', all(x in grp for x in ['Bangkok Trip', 'Daegu Foodies', '동행·번개방', '👑 PRO']) and 'Yuki' not in grp and 'Nok' not in grp, grp[:160])
     check('left room shows 새 글 3 + 들어가기', '새 글 3' in grp and '들어가기' in grp)
     pg.screenshot(path=str(SHOTS / '390_groups.png'))
     # 나간 방 들어가기 (단체방 탭)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v348 검사 — June bee v348 (1.0.156 / versionCode 356)
+"""v348 검사 — June bee v348 (1.0.157 / versionCode 357)
   🤝 동행·번개 × BeeChat 단체방 완전 통합 · PRO부터 개방(지금은 전원 무료) · 🔑 Gemini 키 중복 팝업 수정 ·
   대화 모드 부팅 시 꺼짐이 디폴트 · 네이티브 준비 파일(알림 채널·FCM·바로가기·오류 보내기·WebRTC 스켈레톤)
 
@@ -85,20 +85,20 @@ def notice_seg(lg, i):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.156 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
+print('\n[① 버전 352 / 1.0.157 · v348 공지 7개 국어 · 자산 SHA · esprima · 4.29MB · 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.156',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html and '1.0.148' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.156 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.148' not in V160)
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.157',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html and '1.0.148' not in html)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.157 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.148' not in V160)
 check('v318/v337/v339/v341-final-fixes version 352 · v355 route= · v340/v341-qr-share VERSION 348',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
-      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'version: 357,' in V341F
+      and 'var VERSION = 357;' in V340 and 'var VERSION = 357;' in V341Q
       and 'v348 route=' not in V318)
 
 seg_ok = all(('✨ June bee v355 업데이트' in notice_seg(lg, i)
@@ -132,8 +132,8 @@ check('v348 로더 — v347-gems.js 끝에서 6개 모듈 순서대로 (native-b
       'v348Loader' in V347G
       and "['v342-beechat-native-bridge.js', 'v342-beechat-error-report.js', 'v348-meet.js', 'v348-fixes.js', 'v349-fixes.js', 'v353-ux-cleanup.js']" in V347G
       and 'sc.async = false' in V347G and 'v347Loader' in V344)
-check('v342-beechat-error-report VERSION 1.0.156 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
-      "var VERSION = '1.0.156', VERSION_CODE = 356;" in ERRREP and 'window.jb342Report' in ERRREP
+check('v342-beechat-error-report VERSION 1.0.157 / 348 · 네이티브 글루 jb342 / jb342Report 노출',
+      "var VERSION = '1.0.157', VERSION_CODE = 357;" in ERRREP and 'window.jb342Report' in ERRREP
       and 'window.jb342 =' in BRIDGE and 'jb342OpenBeeChatFromShortcut' in BRIDGE)
 gs = []
 for dp, dn, fn in os.walk(ROOT):
@@ -150,8 +150,8 @@ print('\n[② v348 기능 정적 — 통합 · PRO 정책 · Gemini 가드 · �
 check('ch3-messenger — groupsHtml 에 #v348MeetBox 통합 영역 · render() 끝에 jb348Meet.afterRender 훅',
       "'<div id=\"v348MeetBox\"></div>'" in CH3
       and "window.jb348Meet && typeof window.jb348Meet.afterRender === 'function'" in CH3)
-check('ch3-messenger PRO 정책 — groupBadge 👑 PRO (오픈 무료) · groupPremBadge 👑 PRO · groupPremOnly/Note PRO 회원',
-      "groupBadge: { ko: '👑 PRO (오픈 무료)', en: '👑 PRO (open free)'" in CH3
+check('ch3-messenger PRO 정책 — groupBadge 👑 PRO(v357) · groupPremBadge 👑 PRO · groupPremOnly/Note PRO 회원',
+      "groupBadge: { ko: '👑 PRO', en: '👑 PRO', ja: '👑 PRO', zh: '👑 PRO', th: '👑 PRO', vi: '👑 PRO', es: '👑 PRO' }" in CH3
       and "groupPremBadge: { ko: '👑 PRO', en: '👑 PRO'" in CH3
       and "groupPremOnly: { ko: 'PRO 회원만 사용이 가능해요', en: 'Available to PRO members only'" in CH3
       and "groupPremNote: { ko: '단체방은 PRO 회원 전용이에요', en: 'Group rooms are for PRO members'" in CH3

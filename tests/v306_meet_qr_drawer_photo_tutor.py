@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v306 검사 — June bee v306 (1.0.156)
+"""v306 검사 — June bee v306 (1.0.157)
    🤝 동행·번개 실시간 채팅 · 🧰 전체 도구 7폴더(49개) + 📷 QR 안전 스캔 퀵앱 ·
    🖼️ Android Photo Picker 다중 선택(ACTION_PICK_IMAGES / EXTRA_ALLOW_MULTIPLE) ·
    🗣️ AI 튜터 한글 \\uXXXX 유니코드 노출 P1 수정 + 비용 방어(무료·본인 키는 폰 내장 SpeechRecognizer 우선) ·
@@ -33,7 +33,7 @@ KT_FILE = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'ju
 KT = open(KT_FILE, encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.156'
+VER = '1.0.157'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js']
 fails = []
@@ -85,18 +85,18 @@ V306_BLK = HUB[HUB.find('/* ====================================================
                 HUB.find('\ntry{ if(typeof window !== "undefined"){ window.jb290Loaded && window.jb290Loaded("hub"); } }catch(e){}')]
 
 # ======================================================================
-print('\n[① 버전 306 / 1.0.156 · v306 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 306 / 1.0.157 · v306 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.156 정확히 9군데(푸터 2 + appVersion 7) · 1.0.105 잔존 0 · 폴백/상수 306',
+check('1.0.157 정확히 9군데(푸터 2 + appVersion 7) · 1.0.105 잔존 0 · 폴백/상수 306',
       html.count(VER) == 9 and html.count('1.0.105') == 0
-      and "ver = '1.0.' + '156'" in html
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and 'June bee Version 1.0.156' in html and mod('v160-i18n.js').count('1.0.156') == 7,
+      and "ver = '1.0.' + '157'" in html
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and 'June bee Version 1.0.157' in html and mod('v160-i18n.js').count('1.0.157') == 7,
       str(html.count(VER)))
 size_b = os.path.getsize(path)
 check('index.html 4.29MB(4,290,000B) 이하', size_b <= 4290000, str(size_b))

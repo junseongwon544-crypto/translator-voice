@@ -3,7 +3,7 @@
 
   python3 tests/v341_qr_share.py [index.html 경로]
 
-  ① 버전 352 / 1.0.156 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드
+  ① 버전 352 / 1.0.157 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드
   ② modules/v341-qr-share.js 정적 — 상수 · 뱃지 · 5초 pulse(숨으면 정지 · reduced-motion) · 롱프레스 600ms
      · 모달(제목·QR·안내문·링크·닫기) · 밝기 브리지 · flying GIF 애니메이션 · 설정 더보기 항목 · 말풍선 · 내장 qrcode(오프라인)
   ③ quickjs — 실제 모듈을 DOM 스텁에 올려 init/뱃지 클릭/롱프레스/말풍선/닫기/밝기/1회 플래그/i18n 동작 검사
@@ -56,20 +56,20 @@ def sha(p):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.156 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드]')
+print('\n[① 버전 352 / 1.0.157 · v341 공지 7개 국어 맨 위 · index ≤ 4,290,000 B · 자산 SHA · esprima · v341 모듈 로드]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.156 · 1.0.140 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.157 · 1.0.140 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html
       and '1.0.140' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.140 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.140' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.140 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.140' not in V160)
 check('v318 version 352 · 진단 접두어 v355 route= · v337 · v339 · v340 version 352',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v340 route=' not in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'var VERSION = 356;' in V340)
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v340 route=' not in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'var VERSION = 357;' in V340)
 check('v341 공지 카드 7개 국어 noticeBody 맨 위 · v340 위 · 비한국어 6개 한글 0건',
       NOTICES.count('✨ June bee v342 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in NOTICES for lg in LANGS)
@@ -114,7 +114,7 @@ check('노출 — window.v341QrShare = API · window.jb341 = API · version 352 
       all(k in V341 for k in ['window.v341QrShare = API;', 'window.jb341 = API;', 'version: VERSION,', 'makeMatrix: makeMatrix,',
                               'draw: drawQr,', 'open: openQr, close: closeQr,', 'ensureBadge: ensureBadge,', 'lpDown: lpDown,',
                               'lpUp: lpUp,', 'tryHint: tryHint, showHint: showHint, hideHint: hideHint,', 'setBright: setBright,',
-                              't: t, T: T, lang: lang,']) and 'var VERSION = 356;' in V341)
+                              't: t, T: T, lang: lang,']) and 'var VERSION = 357;' in V341)
 check('상수 — QR_URL https://june-bee.pages.dev/ · LS_HINT jb341_qr_hint_v1 · LP_MS 600 · MOVE_PX 10 · HINT_MS 6500 · QZ 4 · BACK 660 · ECL H · FACE_R 4.7',
       "var QR_URL = 'https://june-bee.pages.dev/';" in V341 and "var LS_HINT = 'jb341_qr_hint_v1';" in V341
       and 'var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;' in V341

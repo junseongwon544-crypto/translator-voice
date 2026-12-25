@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v309 검사 — June bee v309 (1.0.156) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
+"""v309 검사 — June bee v309 (1.0.157) ⚡ 딥그램 인식 속도·첫 음절 복원 & 짧은 단어 TTS 무음 패딩
 
-  ① 버전 309 / 1.0.156 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
+  ① 버전 309 / 1.0.157 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · index 4.29MB
   ② DeepgramSpeech.kt — 수동(누르고 말하기) 즉시 WebSocket 연결(manual=true → 0초)
      · 자동 대화·켜놓기·핸즈프리: WARMUP_MS 220→60 · LAZY_PREROLL_FRAMES 20→50(1,000ms)
      · 문턱 완화 NOISE_GATE_MARGIN_DB 12→6 · NORMAL_FLOOR_DB -38→-48 · EAR_FLOOR_DB_DEFAULT -42→-48
@@ -41,7 +41,7 @@ KT = open(os.path.join(JAVA, 'MainActivity.kt'), encoding='utf-8').read()
 DG_KT = open(os.path.join(JAVA, 'DeepgramSpeech.kt'), encoding='utf-8').read()
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uac00-\ud7af]')
-VER = '1.0.156'
+VER = '1.0.157'
 MODULES = ['v160-i18n.js', 'jb215-i18n.js', 'notices.js', 'jb215-data.js', 'help.js', 'tips.js',
            'v234-drawer.js', 'v281-hub.js', 'v238-v279.js', 'v307-polish.js', 'v308-fix.js']
 fails = []
@@ -125,18 +125,18 @@ V308 = mod('v308-fix.js')
 NOTICES = mod('notices.js')
 
 # ======================================================================
-print('\n[① 버전 309 / 1.0.156 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 309 / 1.0.157 · v309 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == VER,
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == VER,
       (vc.group(1) if vc else '') + '/' + (vn.group(1) if vn else ''))
-check('1.0.156 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
+check('1.0.157 정확히 9군데(푸터 2 + appVersion 7) · 1.0.108 잔존 0 · 폴백/상수 309',
       html.count(VER) == 9 and html.count('1.0.108') == 0
-      and "ver = '1.0.' + '156'" in html
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and 'June bee Version 1.0.156' in html and mod('v160-i18n.js').count('1.0.156') == 7,
+      and "ver = '1.0.' + '157'" in html
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and 'June bee Version 1.0.157' in html and mod('v160-i18n.js').count('1.0.157') == 7,
       str(html.count(VER)))
 check('index.html ≤ 4,290,000B (한도 4.3MB)', len(raw_html.encode('utf-8')) <= 4290000, str(len(raw_html.encode('utf-8'))))
 bad_mod = [m for m in MODULES if not os.path.exists(os.path.join(ASSETS, 'modules', m))

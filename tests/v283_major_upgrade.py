@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v283 검사 — June bee v283 (1.0.156) 7가지 구현
+"""v283 검사 — June bee v283 (1.0.157) 7가지 구현
 
-  ① 버전 284 / 1.0.156 · 최상단 v283 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 284 / 1.0.157 · 최상단 v283 공지 7개 국어 · 문법 · assets 바이트 일치
   ② #proDlLink → https://june-bee.pages.dev/ · 남은 github.io/translator-voice 링크 0
   ③ 🔐 워커 X-JB-App-Token 헤더 — jb283WorkerHeaders · aiPostFetch + 모든 워커 fetch · Android 브리지/BuildConfig/FlightAlertWorker
   ④ 🔔 첫 안내 창 [취소]/[확인] 두 버튼 — 확인 → 구글 AI Studio 키 페이지 · 취소 → 닫기 (quickjs)
@@ -144,11 +144,11 @@ print('\n[① 버전 · 공지 · 문법 · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156', vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
-check('1.0.156 정확히 9군데 · 1.0.82 잔존 0 · 폴백/상수 283',
-      html.count('1.0.156') == 9 and html.count('1.0.82') == 0
-      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
-      str(html.count('1.0.156')))
+check('gradle versionCode 357 · versionName 1.0.157', vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157')
+check('1.0.157 정확히 9군데 · 1.0.82 잔존 0 · 폴백/상수 283',
+      html.count('1.0.157') == 9 and html.count('1.0.82') == 0
+      and "ver = '1.0.' + '157'" in html and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html,
+      str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v283 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v283 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 7가지 항목 모두',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

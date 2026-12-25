@@ -142,8 +142,8 @@ check('kotlin: 나중에 버튼', 'R.string.overlay_later' in ASK)
 SET = fun_src(KT_TXT, 'openOverlayPermissionSettings')
 check('kotlin: ACTION_MANAGE_OVERLAY_PERMISSION (package:)', 'Settings.ACTION_MANAGE_OVERLAY_PERMISSION' in SET
       and 'package:$packageName' in SET)
-check('kotlin: 첫 화면이 뜨면 한 번 부른다', 'maybeAskOverlayPermission()' in KT_TXT
-      and KT_TXT.count('maybeAskOverlayPermission()') >= 2)
+check('kotlin: v357 첫 화면 자동 권한 안내 제거 — maybeAskOverlayPermission 정의만 남고 자동 호출 0', 'maybeAskOverlayPermission()' in KT_TXT
+      and KT_TXT.count('maybeAskOverlayPermission()') == 1)
 check('문구: 제목·안내·버튼 (strings.xml)', all(('<string name="%s">' % k) in STR_TXT for k in
       ['overlay_title', 'overlay_msg', 'overlay_go', 'overlay_later']))
 check('문구: 다른 앱 위에 표시', '다른 앱 위에 표시' in STR_TXT)

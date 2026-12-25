@@ -1263,8 +1263,7 @@ class MainActivity : Activity() {
                 if (pendingMessengerShortcut) deliverMessengerShortcut()
                 // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
                 ui.postDelayed({ deliverSharedInspect() }, 650)
-                // v194: 설치 뒤 첫 화면이 뜨면 '다른 앱 위에 표시' 권한을 한 번만 물어본다
-                ui.postDelayed({ maybeAskOverlayPermission() }, 1700)
+                // v357: 플로팅 기본 꺼짐 — 앱을 열자마자 권한 안내를 띄우지 않는다(헤더 🐝 PRO·설정 버튼을 눌렀을 때만)
             }
 
             /**
@@ -2237,8 +2236,8 @@ class MainActivity : Activity() {
      *        자동으로 다시 시작해 아이콘이 바로 뜨게 복구한다. 권한이 새로 허용되면 이번 세션 껐던 표시도 푼다. */
     private fun syncFloatingBubble() {
         try {
-            // v178: 플로팅 대기 아이콘은 기본이 켜짐 — 사용자가 끄면 그 값(false)을 그대로 따른다
-            val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
+            // v357: 플로팅 대기 아이콘 기본값은 꺼짐 — 사용자가 직접 켜서 저장한 값(true)만 따른다
+            val want = aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)
             val can = FloatingBubbleService.canDraw(this)
             // v311: 권한이 새로 허용되면(설정 화면에서 돌아옴) 이번만 껐음 표시를 풀고 자동으로 띄운다
             if (can && !overlayWasGranted) FloatingBubbleService.dismissedForSession = false
@@ -2266,6 +2265,7 @@ class MainActivity : Activity() {
          · '나중에' → 그대로 두고, 헤더의 🫧 플로팅 단추를 직접 켜면 그때 설정 화면이 열린다 */
     @Volatile private var overlayPromptDone = false
 
+    @Suppress("unused")   // v357: 자동 호출 제거 — 권한 안내는 유저가 버튼을 눌렀을 때만(setFloatingBubbleEnabled)
     private fun maybeAskOverlayPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         if (overlayPromptDone) return
@@ -4886,12 +4886,11 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isFloatingBubbleEnabled(): Boolean {
-            // v178: '켜 두겠다'는 뜻(pref)만 돌려준다 — 권한이 없어도 켜짐으로 알려 줘야
-            //   첫 화면 버튼과 설정 토글이 '권한을 허용해 주세요' 안내를 할 수 있다
+            // v357: 기본값은 꺼짐(false) — 권한이 없는데 '켜짐'으로 보이던 문제를 없앤다
             return try {
-                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, true)
+                aiPrefs.getBoolean(KEY_FLOATING_BUBBLE, false)
             } catch (e: Exception) {
-                true
+                false
             }
         }
 

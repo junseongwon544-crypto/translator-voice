@@ -40,6 +40,12 @@
     copy:{ko:'📋 링크 복사', en:'📋 Copy link', ja:'📋 リンクをコピー', zh:'📋 复制链接', th:'📋 คัดลอกลิงก์', vi:'📋 Sao chép liên kết', es:'📋 Copiar enlace'},
     copied:{ko:'초대 링크를 복사했어요', en:'Invite link copied', ja:'招待リンクをコピーしました', zh:'已复制邀请链接', th:'คัดลอกลิงก์เชิญแล้ว', vi:'Đã sao chép liên kết mời', es:'Enlace de invitación copiado'},
     share:{ko:'📤 공유하기', en:'📤 Share', ja:'📤 共有', zh:'📤 分享', th:'📤 แชร์', vi:'📤 Chia sẻ', es:'📤 Compartir'},
+    qrScan:{ko:'📷 QR 찍기', en:'📷 Scan QR', ja:'📷 QRを読み取る', zh:'📷 扫二维码', th:'📷 สแกน QR', vi:'📷 Quét QR', es:'📷 Escanear QR'},
+    qrScanTitle:{ko:'📷 친구 QR 찍기', en:'📷 Scan a friend’s QR', ja:'📷 友だちのQRを読み取る', zh:'📷 扫好友的二维码', th:'📷 สแกน QR ของเพื่อน', vi:'📷 Quét QR của bạn bè', es:'📷 Escanear el QR de un amigo'},
+    qrScanGuide:{ko:'친구 화면의 초대 QR을 비춰 주세요', en:'Point the camera at your friend’s invite QR', ja:'友だちの招待QRにカメラを向けてください', zh:'请把相机对准好友的邀请二维码', th:'หันกล้องไปที่ QR เชิญของเพื่อน', vi:'Hướng camera vào QR mời của bạn bè', es:'Apunta la cámara al QR de invitación de tu amigo'},
+    qrNotInvite:{ko:'June bee 초대 QR이 아니에요', en:'That is not a June bee invite QR', ja:'June bee の招待QRではありません', zh:'这不是 June bee 的邀请二维码', th:'ไม่ใช่ QR เชิญของ June bee', vi:'Không phải QR mời của June bee', es:'No es un QR de invitación de June bee'},
+    qrScanFail:{ko:'QR을 읽지 못했어요 · 카메라 권한을 확인해 주세요', en:'Could not read the QR · check camera permission', ja:'QRを読み取れませんでした · カメラの権限を確認してください', zh:'没能读取二维码 · 请检查相机权限', th:'อ่าน QR ไม่ได้ · ตรวจสอบสิทธิ์กล้อง', vi:'Không đọc được QR · hãy kiểm tra quyền camera', es:'No se pudo leer el QR · revisa el permiso de cámara'},
+    qrScanWeb:{ko:'QR 찍기는 카메라가 있는 앱·브라우저에서 쓸 수 있어요', en:'QR scanning needs a device with a camera', ja:'QR読み取りにはカメラが必要です', zh:'扫描二维码需要带摄像头的设备', th:'การสแกน QR ต้องมีกล้อง', vi:'Quét QR cần thiết bị có camera', es:'Escanear QR necesita un dispositivo con cámara'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     inviteGot:{ko:'🎉 초대장을 받았어요 — 코드 {c}', en:'🎉 Invite received — code {c}', ja:'🎉 招待状が届きました — コード {c}', zh:'🎉 收到邀请 — 代码 {c}', th:'🎉 ได้รับคำเชิญ — รหัส {c}', vi:'🎉 Đã nhận lời mời — mã {c}', es:'🎉 Invitación recibida — código {c}'},
     inviteJoin:{ko:'친구 연결하기', en:'Connect friend', ja:'友だちとつながる', zh:'连接好友', th:'เชื่อมต่อเพื่อน', vi:'Kết nối bạn bè', es:'Conectar amigo'},
@@ -110,8 +116,14 @@
         '#v347ModalSub{margin:0 0 10px;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--v-sub,#474E5C);word-break:keep-all}' +
         '#v347QrCv{display:block;margin:4px auto 10px;width:min(260px,72vw);height:auto;background:#FFF9E8;border-radius:14px}' +
         '#v347QrLink{display:block;margin:0 0 10px;padding:9px 10px;border-radius:11px;border:1px solid var(--v-line,#E1E4EA);background:var(--v-surface2,#F6F7F9);font-size:11.5px;font-weight:800;word-break:break-all;text-align:center;color:var(--v-text,#111318)}' +
-        '.v347mbtns{display:flex;gap:6px;flex-wrap:wrap}' +
-        '.v347mbtn{flex:1 1 0;min-width:96px;min-height:40px;padding:8px 10px;border-radius:12px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface,#fff);color:var(--v-text,#111318);font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}' +
+        '.v347mbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
+        '.v347mbtn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;padding:8px 6px;border-radius:12px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface,#fff);color:var(--v-text,#111318);font-family:inherit;font-size:12px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box}' +
+        '@media (max-width:360px){.v347mbtn{font-size:11px;padding:8px 4px}}' +
+        '#v357QrScan{position:fixed;inset:0;z-index:100050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box;background:rgba(8,10,14,.92);color:#fff;font-family:inherit}' +
+        '#v357QrScan[hidden]{display:none !important}' +
+        '#v357QrScan video{width:min(320px,86vw);height:min(320px,86vw);object-fit:cover;border-radius:16px;background:#000;border:1.5px solid rgba(255,255,255,.35)}' +
+        '#v357QrScan p{margin:0;font-size:13px;font-weight:900;text-align:center}' +
+        '#v357QrScan button{min-height:42px;padding:8px 18px;border-radius:12px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
         '.v347mbtn.pri{background:#FFD43B;border-color:#171200;color:#171200}' +
         '#v347AirTxt{margin:8px 0 12px;padding:12px;border-radius:14px;border:1.5px dashed var(--v-line2,#CFD3DB);background:var(--v-surface2,#F6F7F9);font-size:12.5px;font-weight:800;line-height:1.5;text-align:center;word-break:keep-all}' +
         '.v347bigicon{display:block;text-align:center;font-size:38px;line-height:1;margin:2px 0 6px}' +
@@ -389,8 +401,74 @@
       return true;
     }catch(e){ return false; }
   }
+  /* v357 ⑱: 📷 QR 찍기 — 상대 초대 QR을 읽어 친구 연결 (기존 초대 처리 재사용) */
+  function parseInviteCodeFromText(txt){
+    var s = String(txt || '').trim(); if(!s) return '';
+    var m = /[?&#]invite=([A-Za-z0-9]{4,12})/i.exec(s); if(m) return m[1].toUpperCase();
+    m = /\/r\/([A-Za-z0-9]{4,12})(?:[\/?#]|$)/i.exec(s); if(m) return m[1].toUpperCase();
+    m = /(?:^|\s)invite[=:]([A-Za-z0-9]{4,12})(?:\s|$)/i.exec(s); if(m) return m[1].toUpperCase();
+    return '';
+  }
+  function applyScannedInvite(txt){
+    var code = parseInviteCodeFromText(txt);
+    if(!code){ toast(t('qrNotInvite')); return false; }
+    closeModal();
+    try{ localStorage.setItem(LS_PENDINV, code); }catch(e){}
+    toast(t('inviteGot', { c: code }));
+    try{ if(typeof window.jbOpenMessenger === 'function'){ window.jbOpenMessenger({ tab:'friends' }); } }catch(e1){}
+    setTimeout(function(){ try{ injectInviteBanner(); }catch(e2){} }, 500);
+    setTimeout(function(){ try{ injectInviteBanner(); }catch(e3){} }, 1400);
+    return true;
+  }
+  var qrScanStream = null, qrScanTimer = 0;
+  function stopQrScan(){
+    try{ if(qrScanTimer) clearInterval(qrScanTimer); qrScanTimer = 0; }catch(e0){}
+    try{ if(qrScanStream && qrScanStream.getTracks) qrScanStream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e1){}
+    qrScanStream = null;
+    var ov = byId('v357QrScan'); if(ov){ ov.hidden = true; var v = ov.querySelector('video'); if(v) try{ v.srcObject = null; }catch(e2){} }
+  }
+  function scanInviteQr(){
+    try{
+      var BD = (typeof window.BarcodeDetector === 'function') ? window.BarcodeDetector : null;
+      var md = (navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices : null;
+      if(!BD || !md){ toast(t('qrScanWeb')); return false; }
+      var ov = byId('v357QrScan');
+      if(!ov){
+        ov = document.createElement('div'); ov.id = 'v357QrScan'; ov.hidden = true;
+        ov.innerHTML = '<p id="v357QrScanTtl"></p><video id="v357QrScanVideo" autoplay playsinline muted></video><p id="v357QrScanGuide"></p><button type="button" id="v357QrScanCancel"></button>';
+        document.body.appendChild(ov);
+        byId('v357QrScanCancel').addEventListener('click', function(ev){ try{ ev.preventDefault(); }catch(e0){} stopQrScan(); });
+      }
+      byId('v357QrScanTtl').textContent = t('qrScanTitle');
+      byId('v357QrScanGuide').textContent = t('qrScanGuide');
+      byId('v357QrScanCancel').textContent = t('cancel');
+      ov.hidden = false;
+      var p = md.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      if(!p || !p.then){ stopQrScan(); toast(t('qrScanFail')); return false; }
+      p.then(function(stream){
+        qrScanStream = stream;
+        var v = byId('v357QrScanVideo'); if(!v) return;
+        try{ v.srcObject = stream; }catch(eV){}
+        var det = null; try{ det = new BD({ formats: ['qr_code'] }); }catch(eD){ try{ det = new BD(); }catch(eD2){ det = null; } }
+        if(!det){ stopQrScan(); toast(t('qrScanFail')); return; }
+        qrScanTimer = setInterval(function(){
+          try{
+            if(!qrScanStream) return;
+            det.detect(v).then(function(codes){
+              if(!codes || !codes.length) return;
+              var val = String(codes[0].rawValue || '');
+              var code = parseInviteCodeFromText(val);
+              if(code){ stopQrScan(); applyScannedInvite(val); }
+            }).catch(function(){});
+          }catch(eLoop){}
+        }, 350);
+      }, function(){ stopQrScan(); toast(t('qrScanFail')); });
+      return true;
+    }catch(e){ try{ stopQrScan(); }catch(e0){} toast(t('qrScanFail')); return false; }
+  }
   function openQrInvite(){
     try{
+      try{ injectCss(); }catch(eI){}   /* v357 ⑱: 헤더 클릭 전에 열려도 모달 CSS 보장 */
       var code = inviteCode();
       var link = inviteLink(code);
       var m = ensureModal();
@@ -403,8 +481,12 @@
       var ok = drawQr(cv, link);
       if(!ok && cv && cv.getContext){ try{ var ctx = cv.getContext('2d'); ctx.fillStyle = '#FFF9E8'; ctx.fillRect(0, 0, 520, 520); ctx.fillStyle = '#3a2a05'; ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▦ ' + code, 260, 260); }catch(eD){} }
       var btns = byId('v347ModalBtns');
-      btns.innerHTML = '<button type="button" class="v347mbtn pri" id="v347QrCopy">' + esc(t('copy')) + '</button><button type="button" class="v347mbtn" id="v347QrShare">' + esc(t('share')) + '</button><button type="button" class="v347mbtn" id="v347QrClose">' + esc(t('close')) + '</button>';
+      btns.innerHTML = '<button type="button" class="v347mbtn pri" id="v347QrCopy">' + esc(t('copy')) + '</button>' +
+        '<button type="button" class="v347mbtn" id="v347QrScan">' + esc(t('qrScan')) + '</button>' +
+        '<button type="button" class="v347mbtn" id="v347QrShare">' + esc(t('share')) + '</button>' +
+        '<button type="button" class="v347mbtn" id="v347QrClose">' + esc(t('close')) + '</button>';
       byId('v347QrClose').addEventListener('click', function(ev){ try{ ev.stopPropagation(); }catch(e0){} closeModal(); });
+      byId('v347QrScan').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} scanInviteQr(); });
       byId('v347QrCopy').addEventListener('click', function(){
         try{
           if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link); }
@@ -595,7 +677,7 @@
         version: 347, afterRender: afterRender,
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
-        openQrInvite: openQrInvite, closeModal: closeModal,
+        openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
         airPush: airPush, airPull: airPull,
         setLang: function(l){ window.JB_LANG = normLang(l); try{ document.documentElement.lang = window.JB_LANG; }catch(e0){} },
         resetForTest: resetForTest,

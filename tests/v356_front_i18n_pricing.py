@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v356 검사 — June bee v356 (1.0.156 / versionCode 356)
+"""v356 검사 — June bee v356 (1.0.157 / versionCode 357)
   ① 프론트·UI·UX 전면 수정 (modules/v356-front.js)
      · 비서 홈 3축(출국 준비 7 · 공항·혼잡도 9 · 여행 중 6) · 동적 그리드 3×3 ↔ 4×N
      · 라벨 4종 통일(7개 국어) · 중복 이모지 제거 · AI 렌즈 버튼 슬림
@@ -116,22 +116,22 @@ def rows_ok(text, keys):
 
 
 # ======================================================================
-print('\n[① 버전 356 / 1.0.156 · index 4,290,000 B 이하 · assets 미러 · esprima · v356 로더]')
+print('\n[① 버전 357 / 1.0.157 · index 4,290,000 B 이하 · assets 미러 · esprima · v356 로더]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 — 1.0.156 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 356 · 1.0.155 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html and '1.0.155' not in html)
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 — 1.0.157 푸터 2곳 · V265_VERSION 156 · V265_VERSION_CODE 357 · 1.0.155 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html and '1.0.155' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B (v355 동일 크기 유지 · 같은 자릿수 치환만)', idx_b <= 4290000, '%d B' % idx_b)
 check('assets/index.html 미러 일치 · assets 모듈 4개 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(os.path.exists(os.path.join(ASSETS_DIR, 'modules', f)) and sha(os.path.join(ASSETS_DIR, 'modules', f)) == sha(os.path.join(MOD_DIR, f)) for f in FILES))
-check('v160 appVersion 1.0.156 · v349 verFallback · v342 오류보고 VERSION 1.0.156/356',
-      'June bee Version 1.0.156' in V160 and 'June bee Version 1.0.156' in V349F
-      and "var VERSION = '1.0.156', VERSION_CODE = 356;" in V342B)
+check('v160 appVersion 1.0.157 · v349 verFallback · v342 오류보고 VERSION 1.0.157/357',
+      'June bee Version 1.0.157' in V160 and 'June bee Version 1.0.157' in V349F
+      and "var VERSION = '1.0.157', VERSION_CODE = 357;" in V342B)
 ok_syn = True
 bad_syn = []
 for f in FILES + ['v347-gems.js', 'v347-quick-sheet.js', 'v355-deals-banner.js', 'v339-keep-and-layout.js', 'ch3-messenger.js', 'v347-beechat.js', 'v234-drawer.js', 'v338-perf-and-ui.js', 'v334-tap-and-autofix.js', 'v346-polish.js', 'v160-i18n.js', 'jb215-i18n.js', 'notices.js']:
@@ -140,11 +140,11 @@ for f in FILES + ['v347-gems.js', 'v347-quick-sheet.js', 'v355-deals-banner.js',
     except Exception as exc:  # noqa: BLE001
         ok_syn = False; bad_syn.append((f, str(exc)[:80]))
 check('esprima 구문 검사 — v356 4모듈 + 수정 모듈 전부 OK', ok_syn, str(bad_syn)[:200])
-check('v356 로더 — v347-gems.js 가 v356 4모듈 순서대로 불러옴 (index 스크립트 줄 추가 없음)',
-      "['v356-front.js', 'v356-community.js', 'v356-beechat.js', 'v356-pricing.js']" in V347G and 'v356-loader' in V347G)
-check('version 356 — v318/v337/v339/v341F/v347Q/v349/v354F/v354Q 모듈 버전 필드',
-      all(('version: 356,' in t or 'version: 356,' in t) for t in [V318, V337, V339, V347Q])
-      and 'version: 356, T: V349_T' in V349F)
+check('v356 로더 — v347-gems.js 가 v356 4모듈 + v357-hotfix.js 순서대로 불러옴 (index 스크립트 줄 추가 없음)',
+      "['v356-front.js', 'v356-community.js', 'v356-beechat.js', 'v356-pricing.js', 'v357-hotfix.js']" in V347G and 'v356-loader' in V347G)
+check('version 357 — v318/v337/v339/v341F/v347Q/v349/v354F/v354Q 모듈 버전 필드',
+      all(('version: 357,' in t or 'version: 357,' in t) for t in [V318, V337, V339, V347Q])
+      and 'version: 357, T: V349_T' in V349F)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · YoutubeAudioCaptureService · CALL_PHONE',
       re.search(r'uses-permission[^>]*CALL_PHONE', MANIFEST) is None and 'YoutubeAudioCaptureService' not in MANIFEST and 'MEDIA_PROJECTION' not in MANIFEST
       and 'MEDIA_PROJECTION' not in ''.join(MODS.values()) and 'CALL_PHONE' not in ''.join(MODS.values()))
@@ -255,8 +255,8 @@ check('C2 커뮤니티 아이콘 순서 — v234-drawer cBoard·cQa·cMeet·cSha
 check('C3 제휴 특가 — 전 품목 통합 필터(전체·항공·eSIM·숙소·투어·보험·여행용품 · 커미션 0원 · 전원 무료)',
       "var DEALS_FILTERS = [" in COMM and "{ k:'flight'" in COMM and "{ k:'esim'" in COMM and "{ k:'hotel'" in COMM and "{ k:'tour'" in COMM and "{ k:'ins'" in COMM and "{ k:'goods'" in COMM
       and 'ensureDealsFilter' in COMM)
-check('C4 여행 일기 · 일기·코스 공유 아이콘 통일 — 펼친 노트 위 펜 SVG (diarySvg)',
-      'function diarySvg()' in COMM and '<path d="M8 12c5-2 10-2 15 0v24' in COMM and 'applyDiaryIcons' in COMM
+check('C4 여행 일기 · 일기·코스 공유 아이콘 통일 — v357 3D 책자 PNG (diary-3d.png · diarySvg)',
+      'function diarySvg()' in COMM and '<img src="diary-3d.png"' in COMM and 'applyDiaryIcons' in COMM
       and "c.querySelector('.v265ico, .v276ico')" in COMM)
 check('C5 사진 회귀 수정(raw.photos → day.imgs 썸네일) · 위치/타임라인 알약 제거 · ✕ 가림 수정 · 뒷배경 스와이프 잠금',
       'function diaryPhotoFix()' in COMM and 'function thumbFromFile' in COMM and 'day.imgs = out' in COMM
@@ -444,8 +444,8 @@ try:
             lens: (document.querySelector('#aiLiveBtn .aiglab')||{}).textContent, prep: (document.getElementById('v205PrepLab')||{}).textContent, trip: (document.getElementById('v356TripLab')||{}).textContent });
         }"""))
         pg.screenshot(path=os.path.join(SHOTS, 'v356_390_home_3axis_4col.png'))
-        check('PW 390 비서 홈: 10개 아이콘 → 자동 4열(v356grid4 · data-cols=4) · 줄마다 4/4/2 · 360px 겹침·오버플로 0',
-              'v356grid4' in C['cls'] and C['cnt'] == '10' and C['cols'] == '4' and C['rowCounts'] == [4, 4, 2] and C['overflow'] is False,
+        check('PW 390 비서 홈: v357 기본 9개(🌤️ 헤더로 이동) → 3×3(v356grid3 · data-cols=3) · 줄마다 3/3/3 · 360px 겹침·오버플로 0',
+              'v356grid3' in C['cls'] and 'v356grid4' not in C['cls'] and C['cnt'] == '9' and C['cols'] == '3' and C['rowCounts'] == [3, 3, 3] and C['overflow'] is False,
               json.dumps({'cls': C['cls'], 'cnt': C['cnt'], 'rows': C['rowCounts']}, ensure_ascii=False))
         check('PW 390 비서 홈 3축 순서 — 출국 준비 → 공항·혼잡도 → 여행 중 → 레스토랑 / AI 렌즈 · 입국 패스 …',
               C['order'][:4] == ['v205PrepFolder', 'v210AirFolder', 'v356TripFolder', 'v205RestFolder']
@@ -456,16 +456,16 @@ try:
         pg.wait_for_timeout(500)
         S1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ title: (document.getElementById('v347SheetTitle')||{}).textContent,
           top: (document.getElementById('v347SheetTopAct')||{}).textContent,
-          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
+          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard[data-v347-item]')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
         pg.evaluate("() => { window.jb347Sheet.open('v210AirFolder'); }")
         pg.wait_for_timeout(500)
         S2 = json.loads(pg.evaluate(r"""() => JSON.stringify({ title: (document.getElementById('v347SheetTitle')||{}).textContent,
-          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
+          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard[data-v347-item]')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
         pg.screenshot(path=os.path.join(SHOTS, 'v356_390_sheet_air.png'))
         pg.evaluate("() => { window.jb347Sheet.open('v356TripFolder'); }")
         pg.wait_for_timeout(500)
         S3 = json.loads(pg.evaluate(r"""() => JSON.stringify({ title: (document.getElementById('v347SheetTitle')||{}).textContent,
-          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
+          items: Array.from(document.querySelectorAll('#v347SheetBody .v347qcard[data-v347-item]')).map(function(e){ return (e.querySelector('.v347qlab')||{}).textContent; }) });"""))
         hist1 = pg.evaluate("() => JSON.stringify(window.jb347Sheet.hist())")
         pg.screenshot(path=os.path.join(SHOTS, 'v356_390_sheet_trip.png'))
         pg.evaluate("() => { window.jb347Sheet.close(); }")
@@ -489,8 +489,8 @@ try:
         D = json.loads(pg.evaluate(r"""() => { var g=document.getElementById('v214IconGrid'); var a=document.querySelector('#v245FanOutWrap .v356addbtn');
           return JSON.stringify({ cnt: g.getAttribute('data-v356-count'), cols: g.getAttribute('data-v356-cols'), added: window.jb356Front.homeAdded().length,
             bead: !!a, beadBg: a ? getComputedStyle(a.querySelector('.v356addico')).backgroundImage.slice(0, 30) : '', lS: localStorage.getItem('jb356_home_added_v1') }); }"""))
-        check('PW 전체 도구: 상단 1줄 힌트 · 꾹 누르기로 홈 꺼내기 → 11개(4열 유지) · 입체 유리구슬 동그라미 · localStorage 저장',
-              '꾹 누르면' in H['hint'] and H['cards'] >= 10 and D['cnt'] == '11' and D['cols'] == '4' and D['added'] == 1 and D['bead'] is True and 'gradient' in D['beadBg'], json.dumps(D, ensure_ascii=False)[:200])
+        check('PW 전체 도구: 상단 1줄 힌트 · 꾹 누르기로 홈 꺼내기 → 9+1=10개(4열 전환) · 입체 유리구슬 동그라미 · localStorage 저장',
+              '꾹 누르면' in H['hint'] and H['cards'] >= 10 and D['cnt'] == '10' and D['cols'] == '4' and D['added'] == 1 and D['bead'] is True and 'gradient' in D['beadBg'], json.dumps(D, ensure_ascii=False)[:200])
         pg.screenshot(path=os.path.join(SHOTS, 'v356_390_home_added.png'))
         # 360px 좁은 화면
         pg.set_viewport_size({'width': 360, 'height': 780})

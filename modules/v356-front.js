@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 356;
+  var VERSION = 357;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -394,6 +394,7 @@
           var sub = k.children;
           for(var j = 0; j < sub.length; j++){
             var s = sub[j]; if(!s || s.id === 'v210HubMore' || s.id === 'aiSosBtn') continue;
+            if(s.id === 'v210HubBtn') continue;   /* v357 ②: 🌤️ 날씨는 여행 비서 헤더 아이콘으로 이동 — 홈 개수에서 제외 */
             if(visibleIcon(s)) n++;
           }
           continue;

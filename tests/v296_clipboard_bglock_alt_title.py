@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v296 검사 — June bee v296 (1.0.156) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
+"""v296 검사 — June bee v296 (1.0.157) 📋 클립보드 붙여넣기 · 🔒 배경잠금 · 🎡 2안 제목 · 🧹 커뮤니티/비서모드 중복 엣지 탭
 
   준 실기기 제보(2026-12-21) 3건 + 추가 요청 2건:
   ① API 키 📋 붙여넣기 실패 — 입력칸을 길게 눌러 붙여넣으면 실제 키가 들어감
@@ -23,7 +23,7 @@
   ④ 커뮤니티 화면 오른쪽 🎙️ 번역기 알약 탭(#v291CommTrTab) 제거 — 왼쪽 🧳 비서 탭(#v291CommTripTab) · 상단 탭 전환 유지
   ⑤ 비서 모드 ON — 마지막 번역기 화면 오른쪽 '비서' 슬라이더(#swipeHintRight · #v224EdgeRail) 숨김 (html.jbAsstMode CSS + v178AssistOpen 가드)
 
-  · 버전 296 / 1.0.156 · v296 공지 7개 국어 · esprima · assets SHA-256
+  · 버전 296 / 1.0.157 · v296 공지 7개 국어 · esprima · assets SHA-256
   python3 tests/v296_clipboard_bglock_alt_title.py
 """
 import hashlib
@@ -108,17 +108,17 @@ def i18n_row(r238, key):
 
 
 # ======================================================================
-print('[① 버전 296 / 1.0.156 · v296 공지 7개 국어 · esprima · assets SHA-256]')
+print('[① 버전 296 / 1.0.157 · v296 공지 7개 국어 · esprima · assets SHA-256]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
-check('1.0.156 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
-      html.count('1.0.156') == 9 and html.count('1.0.95') == 0
-      and "ver = '1.0.' + '156'" in html
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "June bee Version 1.0.156" in html, str(html.count('1.0.156')))
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157')
+check('1.0.157 정확히 9군데(푸터 2 + appVersion 7) · 1.0.95 잔존 0 · 폴백/상수 296',
+      html.count('1.0.157') == 9 and html.count('1.0.95') == 0
+      and "ver = '1.0.' + '157'" in html
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "June bee Version 1.0.157" in html, str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v296 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 ko_need = ['클립보드', '스크롤', '2안', '커뮤니티', '번역기']
 missing = [k for k in ko_need if not cards or k not in cards[0]]

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v327 검사 — June bee v327 (1.0.156 / versionCode 356) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
+"""v327 검사 — June bee v327 (1.0.157 / versionCode 357) ⏱️ 이어폰 자동 대화 TTS→마이크 갭 단축 + 대기 배너 + 반투명 복원
 
   준 님 제보: "두 번째 턴 마이크가 늦게 열리는 것 같아" · "Turn 나오고 나서 말을 해도 입력이 한 3초 뒤에 되니까."
-  ① 버전 328 / 1.0.156 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
+  ① 버전 328 / 1.0.157 · v327 공지 7개 국어 맨 위(비한국어 한글 0) · 자산 SHA · esprima · index 4.29MB 이하
   ② MainActivity.kt — AUTO_EAR_TTS_MIC_GAP_MS 600L · beginListen ttsGapMs autoStereoNoSco 600 / earphoneMode 250 / 스피커 1500 유지 · getAudioDiag ttsGap
   ③ index.html JS — v327Gap(base) (dialogOn + window.v318.earbudConnected() → Math.min(base,600)) · v177GapMs·V156_SPEAK_GAP_MS 5곳 래핑
      · onAppResume 자동 대화 재시작 제거(다른 앱에서 돌아오면 꺼짐 디폴트 · wasDialogOnBeforePause 유지) · v282 유리 반투명(.62/.66 · blur 10px)
@@ -103,18 +103,18 @@ def native_block():
 NATIVE = native_block()
 
 # ======================================================================
-print('\n[① 버전 328 / 1.0.156 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 328 / 1.0.157 · v327 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.156 · 1.0.126 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 · V265_VERSION/V265_VERSION_CODE 328 · 폴백 1.0.157 · 1.0.126 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html
       and '1.0.126' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.126 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.126' not in V160)
-check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 356,' in V318 and 'version: 326,' not in V318)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.126 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.126' not in V160)
+check('v318-stereo-tier.js 버전 상수 version: 346', 'version: 357,' in V318 and 'version: 326,' not in V318)
 check('v328 공지 카드가 7개 국어 noticeBody 맨 위(각 언어 prefix) · v327 카드 7개는 그 아래 v326 위',
       NOTICES.count('✨ June bee v327 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in NOTICES for lg in LANGS)

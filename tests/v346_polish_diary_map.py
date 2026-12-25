@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v346 검사 — June bee v347 (1.0.156 / versionCode 356) 일괄 개선 · 여행 일기 · 세계 지도
+"""v346 검사 — June bee v347 (1.0.157 / versionCode 357) 일괄 개선 · 여행 일기 · 세계 지도
 
   python3 tests/v346_polish_diary_map.py
 
-  ① 버전 352 / 1.0.156 — gradle · index 푸터 2곳 · V265_VERSION · v160 7개 국어 · v348 공지 7개 국어 맨 위
+  ① 버전 352 / 1.0.157 — gradle · index 푸터 2곳 · V265_VERSION · v160 7개 국어 · v348 공지 7개 국어 맨 위
      · 모듈 버전 352 · index ≤ 4,290,000 B · assets SHA-256 · esprima · v346 모듈 4개 로드
   ② 커뮤니티 슬라이드 방향 — v276SlideIn translateX(-100%)→0 · v346 아웃/인 translate3d keyframes
   ③ 좌우 엣지 탭 대칭 CSS · 60fps 슬라이딩(translate3d · 280ms cubic-bezier(.22,.72,.2,1) · will-change 중에만 · reduced-motion)
@@ -92,21 +92,21 @@ def dict_rows(src, name):
 
 
 # ======================================================================
-print('\n[① 버전 352 / 1.0.156 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 352 / 1.0.157 · v348 공지 7개 국어 맨 위 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.156 · 1.0.145 잔존 0',
-      html.count('June bee Version 1.0.156') == 2
-      and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html
-      and "ver = '1.0.' + '156'" in html
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 · V265_VERSION_CODE 350 · 폴백 1.0.157 · 1.0.145 잔존 0',
+      html.count('June bee Version 1.0.157') == 2
+      and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html
+      and "ver = '1.0.' + '157'" in html
       and '1.0.145' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156 · 1.0.145 잔존 0',
-      V160.count('June bee Version 1.0.156') == 7 and '1.0.145' not in V160)
+check('v160-i18n appVersion 7개 국어 1.0.157 · 1.0.145 잔존 0',
+      V160.count('June bee Version 1.0.157') == 7 and '1.0.145' not in V160)
 check('v318 version 352 · 진단 접두어 v355 route= · v337/v339/v341-final-fixes version 352 · v340/v341-qr-share VERSION 347',
-      'version: 356,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v345 route=' not in V318
-      and 'version: 356,' in V337 and 'version: 356,' in V339 and 'version: 356,' in V341F
-      and 'var VERSION = 356;' in V340 and 'var VERSION = 356;' in V341Q)
+      'version: 357,' in V318 and "var dgTxt = 'v355 route=' + route" in V318 and 'v345 route=' not in V318
+      and 'version: 357,' in V337 and 'version: 357,' in V339 and 'version: 357,' in V341F
+      and 'var VERSION = 357;' in V340 and 'var VERSION = 357;' in V341Q)
 
 
 def notice_seg(lg, i):

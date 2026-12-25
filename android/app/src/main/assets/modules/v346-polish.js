@@ -623,7 +623,9 @@
           if(visibleEl(p)) return p.id || 'promodal';
         }
       }
-      if(visibleEl(q('ch3App'))) return 'ch3App';
+      /* v357 ⑭: 화면 순환 모드(BeeChat/커뮤니티)에서는 BeeChat 화면 위에서도 작은 전환 아이콘을 숨기지 않는다 */
+      var __v357cyc = false; try{ __v357cyc = !!(window.jb356Ch3 && typeof window.jb356Ch3.isModeCycle === 'function' && window.jb356Ch3.isModeCycle()); }catch(eCyc346){}
+      if(!__v357cyc && visibleEl(q('ch3App'))) return 'ch3App';
       if(activeInputFocused() && !visibleEl(q('v276CommModal'))) return 'input';
     }catch(e){}
     return '';

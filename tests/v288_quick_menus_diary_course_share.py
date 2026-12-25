@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v288 검사 — June bee v288 (1.0.156) 🚀 구현 4건 + ⚡ 전환 랙 완화
+"""v288 검사 — June bee v288 (1.0.157) 🚀 구현 4건 + ⚡ 전환 랙 완화
 
-  ① 버전 288 / 1.0.156 · 최상단 v290 공지 7개 국어 · 문법 · assets 바이트 일치
+  ① 버전 288 / 1.0.157 · 최상단 v290 공지 7개 국어 · 문법 · assets 바이트 일치
   ② 🧰 전체 도구 · 📸 여행 일기 꾹 누르기 부채꼴 퀵 메뉴 (각 2개 · 7개 국어 · v245 격자 꺼내기와 충돌 없음)
   ③ 📔 일기·코스 공유 — 📖 책자 공유 개편 · 📤 AI 코스 업로드 → isAiCourse:true · 🤖 AI 코스 배지 · 📥 내 코스에 담기 · 일반 일기 직접 작성
   ④ 커뮤니티 하루 글 제한 — 여행자 보드·Q&A 3개 · 동행·번개 2개 (7개 국어 문구)
@@ -72,15 +72,15 @@ def i18n_row(key, src=None):
     return dict(re.findall(r"(ko|en|ja|zh|th|vi|es):'((?:[^'\\]|\\.)*)'", m.group(1)))
 
 
-print('[① 버전 288 / 1.0.156 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
+print('[① 버전 288 / 1.0.157 · 최상단 v290 공지 7개 국어 · 문법 · assets]')
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356 · versionName 1.0.156',
-      vc is not None and int(vc.group(1)) == 356 and vn is not None and vn.group(1) == '1.0.156')
-check('1.0.156 정확히 9군데 · 1.0.87 잔존 0 · 폴백/상수 288',
-      html.count('1.0.156') == 9 and html.count('1.0.87') == 0
-      and "ver = '1.0.' + '156'" in html and "var V265_VERSION = '1.0.' + '156', V265_VERSION_CODE = 356;" in html,
-      str(html.count('1.0.156')))
+check('gradle versionCode 357 · versionName 1.0.157',
+      vc is not None and int(vc.group(1)) == 357 and vn is not None and vn.group(1) == '1.0.157')
+check('1.0.157 정확히 9군데 · 1.0.87 잔존 0 · 폴백/상수 288',
+      html.count('1.0.157') == 9 and html.count('1.0.87') == 0
+      and "ver = '1.0.' + '157'" in html and "var V265_VERSION = '1.0.' + '157', V265_VERSION_CODE = 357;" in html,
+      str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v288 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v288 공지 7개 국어 · 비한국어 한글 0건 · 한국어에 핵심어 모두',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)]

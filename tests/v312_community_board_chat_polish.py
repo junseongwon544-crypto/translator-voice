@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v312 검사 — June bee v312 (1.0.156 / versionCode 356)
+"""v312 검사 — June bee v312 (1.0.157 / versionCode 357)
 
   C1  📔 일기·코스 공유 사진 1장 첨부(가로 800px 이하 자동 축소 · 미리보기 · 빼기) + 맛집 후기 사진 점검
   C2  🗺️ 여행자 보드 날짜 기본값 오늘(YYYY-MM-DD)
@@ -61,14 +61,14 @@ def sha(path):
 
 
 # ======================================================================
-print('\n[① 버전 312 / 1.0.156 · notice v312 7개 국어 · 자산 SHA · esprima · 4.29MB]')
+print('\n[① 버전 312 / 1.0.157 · notice v312 7개 국어 · 자산 SHA · esprima · 4.29MB]')
 # ======================================================================
-check('build.gradle.kts versionCode 356 · versionName "1.0.156"',
-      re.search(r'versionCode\s*=\s*356\b', GRADLE_TXT) is not None and 'versionName = "1.0.156"' in GRADLE_TXT)
-check('index.html 버전 표기 — 1.0.156 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 355',
-      html.count('June bee Version 1.0.156') == 2 and html.count("'1.0.' + '156'") == 2
+check('build.gradle.kts versionCode 357 · versionName "1.0.157"',
+      re.search(r'versionCode\s*=\s*357\b', GRADLE_TXT) is not None and 'versionName = "1.0.157"' in GRADLE_TXT)
+check('index.html 버전 표기 — 1.0.157 푸터 2곳 + 상수 2곳 + V265_VERSION_CODE = 355',
+      html.count('June bee Version 1.0.157') == 2 and html.count("'1.0.' + '157'") == 2
       and 'V265_VERSION_CODE = 355' in html and '1.0.111' not in html)
-check('v160-i18n appVersion 7개 국어 1.0.156', v160.count('June bee Version 1.0.156') == 7 and '1.0.111' not in v160)
+check('v160-i18n appVersion 7개 국어 1.0.157', v160.count('June bee Version 1.0.157') == 7 and '1.0.111' not in v160)
 check('v312 공지 카드 7개 국어 noticeBody 맨 위 · v311 아래',
       notices.count('✨ June bee v312 업데이트') == 7
       and all(("%s:'<div class=\"ncard\"><b class=\"nttl\">✨ June bee v355 업데이트" % lg) in notices for lg in LANGS)

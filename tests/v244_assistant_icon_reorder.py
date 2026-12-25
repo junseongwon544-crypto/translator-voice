@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v244 검사 — 🎛️ 여행 비서 아이콘 꾹 눌러 순서 바꾸기 복구 (🆘 빼고 다) + 🎚️ dB 줄에 어느 마이크인지 표시
 
-  ① 버전: versionCode 248 / versionName 1.0.156 · 1.0.156 9군데 · v244 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
+  ① 버전: versionCode 248 / versionName 1.0.157 · 1.0.157 9군데 · v244 공지 7개 국어 맨 위 (+ 비한국어 한글 0) · esprima · assets 일치
   ② 드래그 엔진 (index.html v244 IIFE)
      · IDS = 6개 원형 + 🧰 전체 도구(#v240AllToolsCell) + 🌤️ 날씨(#v210HubBtn) — 🆘(#aiSosBtn) 는 없음
      · 부서진 원인 셋을 고쳤다: CSS 직접 자식 선택자(#v214IconGrid > .v214cell) → 자손 선택자,
@@ -109,13 +109,13 @@ print('\n[① 버전 · 공지 · esprima · assets]')
 # ======================================================================
 vc = re.search(r'versionCode\s*=\s*(\d+)\b', GRADLE_TXT)
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', GRADLE_TXT)
-check('gradle versionCode 356', vc is not None and int(vc.group(1)) == 356, vc.group(1) if vc else '')
-check('gradle versionName 1.0.156', vn is not None and vn.group(1) == '1.0.156', vn.group(1) if vn else '')
-check('푸터 1.0.156', '<div class="footver">June bee Version 1.0.156</div>' in html)
-check('여행비서 버전 표기 1.0.156', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
-check('appVersion 7개 국어 = 1.0.156 · 1.0.156 정확히 9군데',
+check('gradle versionCode 357', vc is not None and int(vc.group(1)) == 357, vc.group(1) if vc else '')
+check('gradle versionName 1.0.157', vn is not None and vn.group(1) == '1.0.157', vn.group(1) if vn else '')
+check('푸터 1.0.157', '<div class="footver">June bee Version 1.0.157</div>' in html)
+check('여행비서 버전 표기 1.0.157', re.search(r'id="aiTripVer"[^>]*>June bee Version 1\.0\.151<', html) is not None)
+check('appVersion 7개 국어 = 1.0.157 · 1.0.157 정확히 9군데',
       re.search(r"appVersion:\{ko:'June bee Version 1\.0\.151'[^}]*es:'June bee Version 1\.0\.151'\}", html) is not None
-      and html.count('1.0.156') == 9, str(html.count('1.0.156')))
+      and html.count('1.0.157') == 9, str(html.count('1.0.157')))
 cards = re.findall(r'✨ June bee v244 [^<]*</b><span class="ntx">([^<]*)</span>', html)
 check('v244 공지 카드 7개 국어 · 비한국어 6장 한글 0건',
       len(cards) == 7 and not [c[:20] for i, c in enumerate(cards) if i > 0 and HANGUL.search(c)], str(len(cards)))
