@@ -127,19 +127,19 @@ def row7(text, key):
 print('\n[① 버전 358 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
 # ======================================================================
 check('build.gradle.kts versionCode 358 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*370\b', GRADLE_TXT) is not None and 'versionName = "1.0.170"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.169') == 2
-      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
-      and "ver = '1.0.' + '169'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.170') == 2
+      and "var V265_VERSION = '1.0.' + '170', V265_VERSION_CODE = 370;" in html
+      and "ver = '1.0.' + '170'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/358',
-      V160.count('June bee Version 1.0.169') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.169' in V349F and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
+      V160.count('June bee Version 1.0.170') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.170' in V349F and "var VERSION = '1.0.170', VERSION_CODE = 370;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -153,16 +153,16 @@ check('v358 로더 — v347-gems.js 의 v358-loader 목록에 신규 모듈 3개
       "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html and 'v358-weather-fx.js' not in html and 'v358-bizcard.js' not in html)
 check('모듈 VERSION 358 — v356-* · v357-hotfix · v355-* · v353 · v340 · v318/v337/v339/v341 · v347-flights/v355-deals = 358',
-      'var VERSION = 369;' in mod('v356-front.js') and 'var VERSION = 369;' in mod('v356-community.js')
-      and 'var VERSION = 369;' in mod('v356-beechat.js') and 'var VERSION = 369;' in mod('v356-pricing.js')
-      and 'var VERSION = 369;' in V357 and 'var VERSION = 369;' in mod('v355-deals-banner.js')
-      and 'var VERSION = 369;' in mod('v355-sos-widget.js') and 'var VERSION = 369;' in mod('v355-live-hide.js')
-      and 'var VERSION = 369;' in mod('v353-ux-cleanup.js') and 'var VERSION = 369;' in mod('v340-perf-throttle.js')
-      and 'version: 369,' in mod('v318-stereo-tier.js') and 'version: 369,' in mod('v337-mode-and-keepalive.js')
-      and 'version: 369,' in mod('v339-keep-and-layout.js') and 'version: 369,' in mod('v341-final-fixes.js')
-      and 'version: 369,' in mod('v347-quick-sheet.js') and 'version: 369, T: V349_T' in V349F
-      and 'version: 369, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 369, T: V354Q_T' in mod('v354-quick-translate.js')
-      and 'version: 369,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
+      'var VERSION = 370;' in mod('v356-front.js') and 'var VERSION = 370;' in mod('v356-community.js')
+      and 'var VERSION = 370;' in mod('v356-beechat.js') and 'var VERSION = 370;' in mod('v356-pricing.js')
+      and 'var VERSION = 370;' in V357 and 'var VERSION = 370;' in mod('v355-deals-banner.js')
+      and 'var VERSION = 370;' in mod('v355-sos-widget.js') and 'var VERSION = 370;' in mod('v355-live-hide.js')
+      and 'var VERSION = 370;' in mod('v353-ux-cleanup.js') and 'var VERSION = 370;' in mod('v340-perf-throttle.js')
+      and 'version: 370,' in mod('v318-stereo-tier.js') and 'version: 370,' in mod('v337-mode-and-keepalive.js')
+      and 'version: 370,' in mod('v339-keep-and-layout.js') and 'version: 370,' in mod('v341-final-fixes.js')
+      and 'version: 370,' in mod('v347-quick-sheet.js') and 'version: 370, T: V349_T' in V349F
+      and 'version: 370, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 370, T: V354Q_T' in mod('v354-quick-translate.js')
+      and 'version: 370,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · YoutubeAudioCaptureService · CALL_PHONE',
       re.search(r'uses-permission[^>]*CALL_PHONE', MANIFEST) is None and 'YoutubeAudioCaptureService' not in MANIFEST and 'MEDIA_PROJECTION' not in MANIFEST
       and all('MEDIA_PROJECTION' not in m and 'CALL_PHONE' not in m for m in (PLACE, WX, CARD, FLIGHTS, DEALS, BEECHAT)))
@@ -286,7 +286,7 @@ m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
 check('⑥ notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361·v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb and 'Commons' in nb and '도시명' in nb
@@ -296,7 +296,7 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v370'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
@@ -835,7 +835,8 @@ try:
         check('PW 390 (v363): 친구 탭 메인에는 밀기·당기기 카드 없음 — 새 Bee 친구 추가(QR·명함) 안으로 이동', not C1['air'], C1['airCls'])
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_beechat_mycard_collapsed.png'))
         # v363: 밀기·당기기 카드는 헤더 👤+ → Bee 친구 추가(QR·명함) 안에, 접힘 없이 두 버튼이 바로 보인다
-        pg.evaluate("() => { document.getElementById('ch3AddFriendBtn').click(); }")
+        # v369: 👤+ 친구 추가는 친구 검색(id) 탭으로 — QR·명함 탭은 헤더 ▦ 버튼(#v366QrBtn)
+        pg.evaluate("() => { var b = document.getElementById('v366QrBtn') || document.getElementById('ch3AddFriendBtn'); if(b) b.click(); }")
         pg.wait_for_timeout(600)
         C2 = json.loads(pg.evaluate(r"""() => { const c = document.getElementById('v347AirCard'); const b = document.getElementById('v347AirPushBtn'); const r = b ? b.getBoundingClientRect() : null;
           return JSON.stringify({ inHost: !!(c && document.getElementById('v363AirHost') && document.getElementById('v363AirHost').contains(c)),
@@ -928,7 +929,8 @@ try:
         """)
         pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
         pg.wait_for_timeout(1600)
-        pg.evaluate("() => { document.getElementById('ch3AddFriendBtn').click(); }")
+        # v369: 👤+ 친구 추가는 친구 검색(id) 탭으로 — QR·명함 탭은 헤더 ▦ 버튼(#v366QrBtn)
+        pg.evaluate("() => { var b = document.getElementById('v366QrBtn') || document.getElementById('ch3AddFriendBtn'); if(b) b.click(); }")
         pg.wait_for_timeout(600)
         C5 = json.loads(pg.evaluate(r"""() => { const c = document.getElementById('v347AirCard'); const b = document.getElementById('v347AirPushBtn'); const r = b ? b.getBoundingClientRect() : null;
           const w = document.getElementById('v358MyCard'); const wr = w ? w.getBoundingClientRect() : null;

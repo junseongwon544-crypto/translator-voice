@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 369;
+  var VERSION = 370;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -111,7 +111,7 @@
   function handleStore(){ var o = jparse(lsGet(LS_HANDLE)); return (o && typeof o === 'object') ? o : null; }
   function getMyHandleObj(){ var o = handleStore(); return (o && o.handle) ? o : null; }
   function getMyHandle(){ var o = getMyHandleObj(); return o ? String(o.handle) : ''; }
-  /* v362: BeeChat ID(@handle) 변경 제한 — v369: 서버가 "변경 후 7일 뒤 다시 가능"(nextChangeAt·canChange 등)을 주면 그 시각까지 잠금,
+  /* v362: BeeChat ID(@handle) 변경 제한 — v369: 서버가 "변경 후 30일 뒤 다시 가능"(nextChangeAt·canChange 등)을 주면 그 시각까지 잠금,
      필드가 없으면 기존처럼 1회 변경 사용(changedCount>=1) 시 잠금 폴백. 서버 값이 변경 시각·잔여 일수·변경 가능 여부를 우선한다. */
   var CHANGE_COOLDOWN_MS = 30 * 24 * 3600 * 1000;   /* 30일 쿨다운 + 이전 @ID 예약(14~30일) — 서버 nextChangeAt 이 우선 */
   function toEpochMs(v){
@@ -770,9 +770,11 @@
     if(CHECK.busy) return false;
     CHECK.busy = true; CHECK.h = v; CHECK.ok = false;
     var base = apiBase();
-    function done(avail, src){
+    function done(avail, src, reason){
       CHECK = { h:v, ok:!!avail, busy:false };
-      handleStatus(avail ? 'ok' : 'err', avail ? tr('stAvail') : tr('stTaken'));
+      /* v370: GET ?check=1 의 reason 이 reserved_prev(최근에 바꾼 내 @ID 예약)면 일반 「이미 사용 중」 대신 예약 문구 */
+      var failTxt = (reason === 'reserved_prev') ? tr('reservedPrev') : tr('stTaken');
+      handleStatus(avail ? 'ok' : 'err', avail ? tr('stAvail') : failTxt);
       if(cb) cb(!!avail);
     }
     function localCheck(){ done(!localHandleTaken(v), 'local'); }
@@ -790,7 +792,7 @@
               applyServerIdState(j);
               if(isIdLocked()){ CHECK.busy = false; refreshLockUi(); handleStatus('lock', lockText()); if(cb) cb(false); return; }
             }
-            if(res && res.ok && j && j.ok !== false && (j.available === true || j.available === false)) done(j.available !== false, 'server');
+            if(res && res.ok && j && j.ok !== false && (j.available === true || j.available === false)) done(j.available !== false, 'server', String(j.reason || ''));
             else { CHECK.busy = false; localCheck(); }
           }
         }).catch(function(){ try{ clearTimeout(guard); }catch(e3){} if(CHECK.busy){ CHECK.busy = false; localCheck(); } });

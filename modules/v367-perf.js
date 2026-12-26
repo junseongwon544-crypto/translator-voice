@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 369;
+  var VERSION = 370;
   var MAX_ERR = 60;
   function capErrors(){
     try{

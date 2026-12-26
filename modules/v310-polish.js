@@ -752,6 +752,8 @@
       try{ if(ev.preventDefault) ev.preventDefault(); }catch(e1){}
       try{ if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e2){}
       try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(e3){}
+      /* v370: 🤝 동행·번개 → 선택 창(🤝 동행 게시글 보드 / ⚡ 번개 BeeChat 번개방) */
+      if(window.jb370Meet && typeof window.jb370Meet.openChooser === 'function'){ window.jb370Meet.openChooser(); return; }
       v310MeetOpenWithTicket();
     }, true);
     /* 주소 버튼(now hidden by CSS)으로 도시를 바꾸는 sock 차단 */

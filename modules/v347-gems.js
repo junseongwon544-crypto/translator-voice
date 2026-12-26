@@ -403,3 +403,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v370-loader — index.html 스크립트 줄을 늘리지 않고 v370 모듈 3개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v370-profile.js : 🪪 프로필 사진 어댑터(영구 아바타 경로) · 친구 찾기 「주변 친구」 자리
+   · v370-meet.js    : 🤝 커뮤니티 「동행·번개」 2섹션 분리(동행 게시글 보드 / 번개 BeeChat) · ⚡ 번개 36시간 제한 · 🐝 커뮤니티 Bearer 로그인
+   · v370-beechat.js : 🎤 BeeChat 음성 타이핑 (입력줄 🎤 토글 · 받아쓴 글 입력창에) */
+(function v370Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v370-profile.js', 'v370-meet.js', 'v370-beechat.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v370-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

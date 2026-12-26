@@ -56,16 +56,16 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
 check('①-1 build.gradle.kts versionCode 367 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*370\b', GRADLE_TXT) is not None and 'versionName = "1.0.170"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.169') == 2
-      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
-      and "if(!ver) ver = '1.0.' + '169';" in html and '1.0.167' not in html)
+      html.count('June bee Version 1.0.170') == 2
+      and "var V265_VERSION = '1.0.' + '170', V265_VERSION_CODE = 370;" in html
+      and "if(!ver) ver = '1.0.' + '170';" in html and '1.0.167' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/367',
-      V160.count('June bee Version 1.0.169') == 7 and 'June bee Version 1.0.169' in V349F
-      and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
+      V160.count('June bee Version 1.0.170') == 7 and 'June bee Version 1.0.170' in V349F
+      and "var VERSION = '1.0.170', VERSION_CODE = 370;" in V342B)
 check('①-4 v367 신규 모듈 2개 모두 version 367 · 기존 모듈 VERSION 367 · 잔존 VERSION = 366 0',
-      all(('var VERSION = 369;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
+      all(('var VERSION = 370;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
       and all(('var VERSION = 366;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 366,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -99,13 +99,13 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else None
 check('①-10 notices.js 한국어 맨 위 = v367 업데이트 (One by One · 풍경 분리 · Google 로그인 · 라멘 힌트 · 느려짐 · 명함) · v366 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>')
       and 'One by One' in nb and '풍경' in nb and 'Google 로그인' in nb and 'ramen' in nb and '느려지지' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v370'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -482,7 +482,7 @@ try:
         }"""))
         check('⑧-8 친구 탭 맨 위 Google 로그인 카드 · 버튼 "Google로 로그인" · 로그인 전(카드 표시) · clientId = AndroidBridge.beechatGoogleClientId()',
               L0['card'] and L0['first'] == 'v367AuthCard' and L0['btn'] == 'Google로 로그인' and L0['logged'] is False
-              and L0['ver'] == 369 and L0['cid'].startswith('cid-test-web-client'), L0)
+              and L0['ver'] == 370 and L0['cid'].startswith('cid-test-web-client'), L0)
         # 카드 버튼 클릭 → 네이티브 Google 로그인 호출 (clientId 전달)
         pg.evaluate("() => { document.querySelector('#v367AuthCard [data-v367-auth=login]').click(); }")
         pg.wait_for_timeout(200)
@@ -601,7 +601,8 @@ try:
         }"""))
         check('⑧-20 친구 탭 메인 — #v358MyCard 숨김(display none) · 내 프로필 1줄·추천 친구가 첫 화면에 그대로',
               B1['has'] and B1['disp'] == 'none' and B1['profVis'], B1)
-        pg.evaluate("() => { var b = document.getElementById('ch3AddFriendBtn'); if(b) b.click(); }")
+        # v369: 👤+ 친구 추가 버튼은 친구 검색(id) 탭으로 — QR·명함 탭은 헤더 ▦ 버튼(#v366QrBtn)이 연다
+        pg.evaluate("() => { var b = document.getElementById('v366QrBtn') || document.getElementById('ch3AddFriendBtn'); if(b) b.click(); }")
         pg.wait_for_timeout(700)
         B2 = json.loads(pg.evaluate(r"""() => {
           const w = document.getElementById('v358MyCard'); const host = document.getElementById('v363CardHost');

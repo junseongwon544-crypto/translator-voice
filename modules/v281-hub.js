@@ -2041,7 +2041,7 @@
       var jb = window.jb276;
       if(jb && typeof jb.panelOpen === 'function' && !jb.__v306meet){
         var orig = jb.panelOpen;
-        jb.panelOpen = function(name){ if(String(name) === 'meet') return v306MeetOpen(); return orig.apply(this, arguments); };
+        jb.panelOpen = function(name){ if(String(name) === 'meet') return (window.jb370Meet && window.jb370Meet.openChooser) ? (window.jb370Meet.openChooser(), true) : v306MeetOpen(); return orig.apply(this, arguments); };
         jb.__v306meet = true;
       }
     }catch(e0){}
@@ -2050,7 +2050,7 @@
       document.addEventListener('click', function(ev){
         var n = ev && ev.target, d = 0;
         while(n && d < 8){
-          try{ if(n.id === 'v276IcoMeet'){ if(ev.preventDefault) ev.preventDefault(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(ev.stopPropagation) ev.stopPropagation(); v306MeetOpen(); return; } }catch(e1){}
+          try{ if(n.id === 'v276IcoMeet'){ if(ev.preventDefault) ev.preventDefault(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(ev.stopPropagation) ev.stopPropagation(); /* v370: 🤝 동행·번개 → 선택 창(🤝 동행 게시글 보드 / ⚡ 번개 BeeChat 번개방) */ if(window.jb370Meet && window.jb370Meet.openChooser) window.jb370Meet.openChooser(); else v306MeetOpen(); return; } }catch(e1){}
           n = n.parentNode; d++;
         }
       }, true);

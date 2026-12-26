@@ -28,7 +28,7 @@
   var LS_SESSION = 'jb_ch3_session';
 
   /* v345 🎨 카톡급 선명화 CSS — 단색 고대비·그림자/이중 테두리 제거·다크 모드 (ch3Style 뒤에 덮어쓴다) */
-  var CRISP_CSS = "/* ===== v345 🎨 BeeChat 카톡급 선명화 — 단색 고대비 · 그림자/이중 테두리 제거 · 다크 모드 ===== */\n#ch3App{--v-bg:#F2F3F5;--v-surface:#FFFFFF;--v-surface2:#F6F7F9;--v-line:#E1E4EA;--v-line2:#CFD3DB;--v-text:#111318;--v-sub:#474E5C;--v-mute:#6E7686;--v-accent:#FFD43B;--v-accent-ink:#171200;--v-on-bg:#FFF0AE;--v-bubble:#FFFFFF;--v-bubble-line:#DFE2E8;--v-mine:#FFE45C;--v-mine-line:#DCC014;--v-mine-ink:#171200;--v-chip:#ECEFF3;--v-danger:#C81E1E;--v-ok:#157347;--v-overlay:rgba(10,12,16,.5);--v-sheet:#FFFFFF;\n  position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--v-bg);color:var(--v-text);\n  font-family:-apple-system,system-ui,BlinkMacSystemFont,\"Roboto\",\"Noto Sans KR\",\"Noto Sans CJK KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Segoe UI\",sans-serif;\n  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;font-size:14px;line-height:1.4;letter-spacing:-.15px;touch-action:manipulation}\nhtml[data-theme=\"dark\"] #ch3App{--v-bg:#0C0E12;--v-surface:#16191F;--v-surface2:#1C2028;--v-line:#292E39;--v-line2:#3B4354;--v-text:#F2F4F8;--v-sub:#BAC2CF;--v-mute:#8C95A6;--v-on-bg:#3B3413;--v-bubble:#212632;--v-bubble-line:#333A4A;--v-mine:#FFD43B;--v-mine-line:#C9A300;--v-mine-ink:#171200;--v-chip:#242933;--v-danger:#FF7066;--v-ok:#4ADE80;--v-overlay:rgba(0,0,0,.66);--v-sheet:#16191F}\n#ch3App[hidden]{display:none !important}\n#ch3App .ch3-ico{display:inline-block;vertical-align:middle;flex:none;width:20px;height:20px;pointer-events:none}\n#ch3App .ch3-icotxt{display:inline-flex;align-items:center;gap:7px;min-width:0}\n#ch3App .ch3-icotxt .ch3-ico{width:17px;height:17px}\n/* 헤더 */\n#ch3App .ch3-header{background:var(--v-surface);border-bottom:1px solid var(--v-line);box-shadow:none;height:54px;padding:0 10px;gap:6px}\n#ch3App .ch3-brandname{color:var(--v-text);font-weight:800;letter-spacing:-.3px;font-size:17px}\n#ch3App .ch3-brandsub{color:var(--v-sub);font-weight:600;letter-spacing:0}\n#ch3App .ch3-bee{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);width:30px;height:30px}\n#ch3App .ch3-bee .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-iconbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text);width:36px;height:36px;font-size:0;line-height:0;border-radius:12px}\n#ch3App .ch3-iconbtn .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-pinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;height:32px;display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;font-weight:800;font-size:10.5px}\n#ch3App .ch3-pinbtn .ch3-icotxt{gap:4px}\n#ch3App .ch3-pinbtn .ch3-ico{width:14px;height:14px}\n/* 본문 · 탭바 */\n#ch3App .ch3-main{background:var(--v-bg);padding:10px 12px 18px}\n#ch3App .ch3-main.ch3-roommain{padding:0}\n#ch3App .ch3-tabs{background:var(--v-surface);border-top:1px solid var(--v-line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:2px}\n#ch3App .ch3-tab{color:var(--v-sub);font-weight:600;font-size:11.5px;letter-spacing:-.25px;gap:3px;height:52px;border-radius:12px;background:transparent}\n#ch3App .ch3-tab i{display:flex;align-items:center;justify-content:center;height:24px;font-size:0;line-height:0}\n#ch3App .ch3-tab .ch3-ico{width:23px;height:23px}\n#ch3App .ch3-tab.on{color:var(--v-text);background:var(--v-on-bg);font-weight:800}\n#ch3App .ch3-tab.on .ch3-ico{stroke-width:2.1}\n#ch3App .ch3-badge{border:1.5px solid var(--v-surface);background:#D92D20;color:#fff;font-weight:800}\n#ch3App .ch3-badge.gray{background:#5B6472}\n/* 섹션 · 카드 · 목록 */\n#ch3App .ch3-section{color:var(--v-sub);font-weight:700;font-size:12px;letter-spacing:-.1px}\n#ch3App .ch3-section small{color:var(--v-mute);font-weight:600}\n#ch3App .ch3-mycard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-mycard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-chip{background:var(--v-chip);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-chip.off{background:var(--v-chip);color:var(--v-mute);border-color:var(--v-line)}\n#ch3App .ch3-edit{color:var(--v-sub);font-weight:700;display:inline-flex;align-items:center}\n#ch3App .ch3-edit .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-av{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-av img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}\n#ch3App .ch3-av.ch3-av-lg{box-shadow:none;border-width:2px;border-color:var(--v-line2)}\n#ch3App .ch3-av.ch3-av-group{background:var(--v-on-bg);border-color:var(--v-line);color:var(--v-text);font-size:0}\n#ch3App .ch3-av.ch3-av-group .ch3-ico{width:58%;height:58%}\n#ch3App .ch3-empty{color:var(--v-mute)}\n#ch3App .ch3-reccard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-reccard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-reclabel{background:var(--v-chip);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-row{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-rowmid small{color:var(--v-sub)}\n#ch3App .ch3-reqwho small{color:var(--v-sub)}\n#ch3App .ch3-room{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-room.ch3-left{background:var(--v-surface2);border-style:dashed}\n#ch3App .ch3-roomsub{color:var(--v-sub)}\n#ch3App .ch3-leftnote{color:#B45309 !important}\nhtml[data-theme=\"dark\"] #ch3App .ch3-leftnote{color:#FBBF77 !important}\n#ch3App .ch3-chev{color:var(--v-mute);font-weight:900}\n#ch3App .ch3-roomtop .ch3-time{color:var(--v-mute)}\n#ch3App .ch3-tag{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-unread{background:#D92D20;color:#fff}\n#ch3App .ch3-newbadge{background:var(--v-text);color:var(--v-surface)}\n#ch3App .ch3-joinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);box-shadow:none;color:var(--v-accent-ink)}\n#ch3App .ch3-bell{background:var(--v-surface);border:1px solid var(--v-line);font-size:0;line-height:0;color:var(--v-sub);width:32px;height:32px}\n#ch3App .ch3-bell .ch3-ico{width:17px;height:17px}\n#ch3App .ch3-bell.off{background:var(--v-chip);color:var(--v-mute);opacity:1}\n/* 버튼 */\n#ch3App .ch3-reqacts button,#ch3App .ch3-mini{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-reqacts .ch3-danger{color:var(--v-danger);border-color:var(--v-line2)}\n#ch3App .ch3-btn{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-btn.ch3-primary{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n#ch3App .ch3-btn.ch3-ghost{background:transparent}\n#ch3App .ch3-reqcard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-reqprev{background:var(--v-surface2);color:var(--v-text)}\n#ch3App .ch3-reqprev span.ch3-reqtime{color:var(--v-mute)}\n/* 대화방 */\n#ch3App .ch3-roomhead{background:var(--v-surface);border-bottom:1px solid var(--v-line)}\n#ch3App .ch3-roomhead .ch3-iconbtn{width:32px;height:32px;border-radius:11px}\n#ch3App .ch3-roomhead .ch3-iconbtn .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-roomtitle small{color:var(--v-sub)}\n#ch3App .ch3-rhbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-rhbtn.danger{color:var(--v-danger)}\n#ch3App .ch3-banner{background:var(--v-on-bg);border-bottom:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-banner button{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-msgs{background:var(--v-bg)}\n#ch3App .ch3-daysep{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-sender{color:var(--v-sub)}\n#ch3App .ch3-bubble{background:var(--v-bubble);border:1px solid var(--v-bubble-line);color:var(--v-text);box-shadow:none;font-weight:500}\n#ch3App .ch3-msg.mine .ch3-bubble{background:var(--v-mine);border-color:var(--v-mine-line);color:var(--v-mine-ink);box-shadow:none;font-weight:600}\n#ch3App .ch3-mtime{color:var(--v-mute) !important}\n#ch3App .ch3-card{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-cardhead small{color:var(--v-sub)}\n#ch3App .ch3-callbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800;display:inline-flex;align-items:center;justify-content:center}\n#ch3App .ch3-callbtn .ch3-icotxt{justify-content:center}\n#ch3App .ch3-cardbtns .ch3-mini{background:var(--v-surface);border:1px solid var(--v-line2);color:var(--v-text);box-shadow:none}\n#ch3App .ch3-tel{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-saved{color:var(--v-ok)}\n#ch3App .ch3-filebubble{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-filebubble small{color:var(--v-sub)}\n#ch3App .ch3-filebubble .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-imgbubble img{border:1px solid var(--v-line)}\n/* 입력줄 */\n#ch3App .ch3-composer{background:var(--v-surface);border-top:1px solid var(--v-line)}\n#ch3App .ch3-plus{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-plus .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-composer textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-weight:500}\n#ch3App .ch3-composer textarea::placeholder{color:var(--v-mute)}\n#ch3App .ch3-send{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n/* 시트 */\n#ch3App .ch3-sheet-wrap{background:var(--v-overlay)}\n#ch3App .ch3-sheet{background:var(--v-sheet);border:1px solid var(--v-line);border-bottom:0;box-shadow:none}\n#ch3App .ch3-sheet-title{color:var(--v-text);gap:7px}\n#ch3App .ch3-sheet-title .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-title .ch3-icotxt .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-x{background:var(--v-chip);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-sheet-x .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-sheetbtn,#ch3App .ch3-callopt{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-sheetbtn small,#ch3App .ch3-callopt small{color:var(--v-sub)}\n#ch3App .ch3-sheetbtn.ghost{background:transparent;border-style:dashed;color:var(--v-sub)}\n#ch3App .ch3-setrow{background:var(--v-surface);border:1px solid var(--v-line)}\n#ch3App .ch3-setrow small{color:var(--v-sub)}\n#ch3App .ch3-switch{background:var(--v-chip);border:1px solid var(--v-line2)}\n#ch3App .ch3-switch i{box-shadow:none;background:#fff}\n#ch3App .ch3-switch.on{background:var(--v-accent);border-color:var(--v-accent-ink)}\n#ch3App .ch3-segbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);display:inline-flex;align-items:center;justify-content:center;gap:3px}\n#ch3App .ch3-segbtn .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-segbtn.on{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-field label{color:var(--v-sub)}\n#ch3App .ch3-field input,#ch3App .ch3-sheet textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-profilecard b{color:var(--v-text)}\n#ch3App .ch3-profilecard span{color:var(--v-sub)}\n#ch3App .ch3-reason{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-reason.on{background:var(--v-on-bg);border-color:var(--v-accent-ink);color:var(--v-text)}\n#ch3App .ch3-reportnote{color:var(--v-sub)}\n#ch3App .ch3-sheet-title span{color:var(--v-sub)}\n#ch3App .ch3-lightbox{background:rgba(0,0,0,.92)}\n/* 단체방 탭 */\n#ch3App .ch3-ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 6px}\n#ch3App .ch3-ghead b{font-size:13px;font-weight:800;color:var(--v-text);letter-spacing:-.2px}\n#ch3App .ch3-prembadge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--v-on-bg);color:var(--v-text);font-size:11px;font-weight:800;border:1px solid var(--v-line);white-space:nowrap}\n#ch3App .ch3-locked{display:flex;flex-direction:column;align-items:center;gap:8px;padding:54px 18px;text-align:center;color:var(--v-text)}\n#ch3App .ch3-locked .ch3-ico{width:38px;height:38px;color:var(--v-mute)}\n#ch3App .ch3-locked b{font-size:14.5px;font-weight:800}\n#ch3App .ch3-locked small{font-size:12px;color:var(--v-sub);font-weight:600}\n/* 토스트 · 런처 */\n#ch3Toast{border-radius:12px;background:#1B1D22;color:#FFFFFF;box-shadow:none;font-weight:700;-webkit-font-smoothing:antialiased}\nhtml[data-theme=\"dark\"] #ch3Toast{background:#F2F4F8;color:#111318}\n#ch3Launcher{background:#FFD43B;color:#111318;border:2px solid #111318;box-shadow:none;font-weight:800}\n#ch3Launcher .ch3-ico{width:17px;height:17px}";
+  var CRISP_CSS = "/* ===== v345 🎨 BeeChat 카톡급 선명화 — 단색 고대비 · 그림자/이중 테두리 제거 · 다크 모드 ===== */\n#ch3App{--v-bg:#F2F3F5;--v-surface:#FFFFFF;--v-surface2:#F6F7F9;--v-line:#E1E4EA;--v-line2:#CFD3DB;--v-text:#111318;--v-sub:#474E5C;--v-mute:#6E7686;--v-accent:#FFD43B;--v-accent-ink:#171200;--v-on-bg:#FFF0AE;--v-bubble:#FFFFFF;--v-bubble-line:#DFE2E8;--v-mine:#FFE45C;--v-mine-line:#DCC014;--v-mine-ink:#171200;--v-chip:#ECEFF3;--v-danger:#C81E1E;--v-ok:#157347;--v-overlay:rgba(10,12,16,.5);--v-sheet:#FFFFFF;\n  position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;background:var(--v-bg);color:var(--v-text);\n  font-family:-apple-system,system-ui,BlinkMacSystemFont,\"Roboto\",\"Noto Sans KR\",\"Noto Sans CJK KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Segoe UI\",sans-serif;\n  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;font-size:14px;line-height:1.4;letter-spacing:-.15px;touch-action:manipulation}\nhtml[data-theme=\"dark\"] #ch3App{--v-bg:#0C0E12;--v-surface:#16191F;--v-surface2:#1C2028;--v-line:#292E39;--v-line2:#3B4354;--v-text:#F2F4F8;--v-sub:#BAC2CF;--v-mute:#8C95A6;--v-on-bg:#3B3413;--v-bubble:#212632;--v-bubble-line:#333A4A;--v-mine:#FFD43B;--v-mine-line:#C9A300;--v-mine-ink:#171200;--v-chip:#242933;--v-danger:#FF7066;--v-ok:#4ADE80;--v-overlay:rgba(0,0,0,.66);--v-sheet:#16191F}\n#ch3App[hidden]{display:none !important}\n#ch3App .ch3-ico{display:inline-block;vertical-align:middle;flex:none;width:20px;height:20px;pointer-events:none}\n#ch3App .ch3-icotxt{display:inline-flex;align-items:center;gap:7px;min-width:0}\n#ch3App .ch3-icotxt .ch3-ico{width:17px;height:17px}\n/* 헤더 */\n#ch3App .ch3-header{background:var(--v-surface);border-bottom:1px solid var(--v-line);box-shadow:none;height:54px;padding:0 10px;gap:6px}\n#ch3App .ch3-brandname{color:var(--v-text);font-weight:800;letter-spacing:-.3px;font-size:17px}\n#ch3App .ch3-brandsub{color:var(--v-sub);font-weight:600;letter-spacing:0}\n#ch3App .ch3-bee{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);width:30px;height:30px}\n#ch3App .ch3-bee .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-iconbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text);width:36px;height:36px;font-size:0;line-height:0;border-radius:12px}\n#ch3App .ch3-iconbtn .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-pinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;height:32px;display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;font-weight:800;font-size:10.5px}\n#ch3App .ch3-pinbtn .ch3-icotxt{gap:4px}\n#ch3App .ch3-pinbtn .ch3-ico{width:14px;height:14px}\n/* 본문 · 탭바 */\n#ch3App .ch3-main{background:var(--v-bg);padding:10px 12px 18px}\n#ch3App .ch3-main.ch3-roommain{padding:0}\n#ch3App .ch3-tabs{background:var(--v-surface);border-top:1px solid var(--v-line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:2px}\n#ch3App .ch3-tab{color:var(--v-sub);font-weight:600;font-size:11.5px;letter-spacing:-.25px;gap:3px;height:52px;border-radius:12px;background:transparent}\n#ch3App .ch3-tab i{display:flex;align-items:center;justify-content:center;height:24px;font-size:0;line-height:0}\n#ch3App .ch3-tab .ch3-ico{width:23px;height:23px}\n#ch3App .ch3-tab.on{color:var(--v-text);background:var(--v-on-bg);font-weight:800}\n#ch3App .ch3-tab.on .ch3-ico{stroke-width:2.1}\n#ch3App .ch3-badge{border:1.5px solid var(--v-surface);background:#D92D20;color:#fff;font-weight:800}\n#ch3App .ch3-badge.gray{background:#5B6472}\n/* 섹션 · 카드 · 목록 */\n#ch3App .ch3-section{color:var(--v-sub);font-weight:700;font-size:12px;letter-spacing:-.1px}\n#ch3App .ch3-section small{color:var(--v-mute);font-weight:600}\n#ch3App .ch3-mycard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-mycard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-chip{background:var(--v-chip);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-chip.off{background:var(--v-chip);color:var(--v-mute);border-color:var(--v-line)}\n#ch3App .ch3-edit{color:var(--v-sub);font-weight:700;display:inline-flex;align-items:center}\n#ch3App .ch3-edit .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-av{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-av img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}\n#ch3App .ch3-av.ch3-av-lg{box-shadow:none;border-width:2px;border-color:var(--v-line2)}\n#ch3App .ch3-av.ch3-av-group{background:var(--v-on-bg);border-color:var(--v-line);color:var(--v-text);font-size:0}\n#ch3App .ch3-av.ch3-av-group .ch3-ico{width:58%;height:58%}\n#ch3App .ch3-empty{color:var(--v-mute)}\n#ch3App .ch3-reccard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-reccard .ch3-sub{color:var(--v-sub)}\n#ch3App .ch3-reclabel{background:var(--v-chip);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-row{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-rowmid small{color:var(--v-sub)}\n#ch3App .ch3-reqwho small{color:var(--v-sub)}\n#ch3App .ch3-room{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none;border-radius:16px}\n#ch3App .ch3-room.ch3-left{background:var(--v-surface2);border-style:dashed}\n#ch3App .ch3-roomsub{color:var(--v-sub)}\n#ch3App .ch3-leftnote{color:#B45309 !important}\nhtml[data-theme=\"dark\"] #ch3App .ch3-leftnote{color:#FBBF77 !important}\n#ch3App .ch3-chev{color:var(--v-mute);font-weight:900}\n#ch3App .ch3-roomtop .ch3-time{color:var(--v-mute)}\n#ch3App .ch3-tag{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-unread{background:#D92D20;color:#fff}\n#ch3App .ch3-newbadge{background:var(--v-text);color:var(--v-surface)}\n#ch3App .ch3-joinbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);box-shadow:none;color:var(--v-accent-ink)}\n#ch3App .ch3-bell{background:var(--v-surface);border:1px solid var(--v-line);font-size:0;line-height:0;color:var(--v-sub);width:32px;height:32px}\n#ch3App .ch3-bell .ch3-ico{width:17px;height:17px}\n#ch3App .ch3-bell.off{background:var(--v-chip);color:var(--v-mute);opacity:1}\n/* 버튼 */\n#ch3App .ch3-reqacts button,#ch3App .ch3-mini{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-reqacts .ch3-danger{color:var(--v-danger);border-color:var(--v-line2)}\n#ch3App .ch3-btn{border:1px solid var(--v-line2);background:var(--v-surface);color:var(--v-text);font-weight:700}\n#ch3App .ch3-btn.ch3-primary{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n#ch3App .ch3-btn.ch3-ghost{background:transparent}\n#ch3App .ch3-reqcard{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-reqprev{background:var(--v-surface2);color:var(--v-text)}\n#ch3App .ch3-reqprev span.ch3-reqtime{color:var(--v-mute)}\n/* 대화방 */\n#ch3App .ch3-roomhead{background:var(--v-surface);border-bottom:1px solid var(--v-line)}\n#ch3App .ch3-roomhead .ch3-iconbtn{width:32px;height:32px;border-radius:11px}\n#ch3App .ch3-roomhead .ch3-iconbtn .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-roomtitle small{color:var(--v-sub)}\n#ch3App .ch3-rhbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);font-weight:700}\n#ch3App .ch3-rhbtn.danger{color:var(--v-danger)}\n#ch3App .ch3-banner{background:var(--v-on-bg);border-bottom:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-banner button{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-msgs{background:var(--v-bg)}\n#ch3App .ch3-daysep{background:var(--v-chip);color:var(--v-sub)}\n#ch3App .ch3-sender{color:var(--v-sub)}\n#ch3App .ch3-bubble{background:var(--v-bubble);border:1px solid var(--v-bubble-line);color:var(--v-text);box-shadow:none;font-weight:500}\n#ch3App .ch3-msg.mine .ch3-bubble{background:var(--v-mine);border-color:var(--v-mine-line);color:var(--v-mine-ink);box-shadow:none;font-weight:600}\n#ch3App .ch3-mtime{color:var(--v-mute) !important}\n#ch3App .ch3-card{background:var(--v-surface);border:1px solid var(--v-line);box-shadow:none}\n#ch3App .ch3-cardhead small{color:var(--v-sub)}\n#ch3App .ch3-callbtn{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800;display:inline-flex;align-items:center;justify-content:center}\n#ch3App .ch3-callbtn .ch3-icotxt{justify-content:center}\n#ch3App .ch3-cardbtns .ch3-mini{background:var(--v-surface);border:1px solid var(--v-line2);color:var(--v-text);box-shadow:none}\n#ch3App .ch3-tel{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-saved{color:var(--v-ok)}\n#ch3App .ch3-filebubble{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-filebubble small{color:var(--v-sub)}\n#ch3App .ch3-filebubble .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-imgbubble img{border:1px solid var(--v-line)}\n/* 입력줄 */\n#ch3App .ch3-composer{background:var(--v-surface);border-top:1px solid var(--v-line)}\n#ch3App .ch3-plus{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-plus .ch3-ico{width:20px;height:20px}\n#ch3App .ch3-composer textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text);font-weight:500}\n#ch3App .ch3-composer textarea::placeholder{color:var(--v-mute)}\n#ch3App .ch3-send{background:var(--v-accent);border:1px solid var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none;font-weight:800}\n/* 시트 */\n#ch3App .ch3-sheet-wrap{background:var(--v-overlay)}\n#ch3App .ch3-sheet{background:var(--v-sheet);border:1px solid var(--v-line);border-bottom:0;box-shadow:none}\n#ch3App .ch3-sheet-title{color:var(--v-text);gap:7px}\n#ch3App .ch3-sheet-title .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-title .ch3-icotxt .ch3-ico{width:18px;height:18px}\n#ch3App .ch3-sheet-x{background:var(--v-chip);color:var(--v-text);font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}\n#ch3App .ch3-sheet-x .ch3-ico{width:15px;height:15px}\n#ch3App .ch3-sheetbtn,#ch3App .ch3-callopt{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-sheetbtn small,#ch3App .ch3-callopt small{color:var(--v-sub)}\n#ch3App .ch3-sheetbtn.ghost{background:transparent;border-style:dashed;color:var(--v-sub)}\n#ch3App .ch3-setrow{background:var(--v-surface);border:1px solid var(--v-line)}\n#ch3App .ch3-setrow small{color:var(--v-sub)}\n#ch3App .ch3-switch{background:var(--v-chip);border:1px solid var(--v-line2)}\n#ch3App .ch3-switch i{box-shadow:none;background:#fff}\n#ch3App .ch3-switch.on{background:var(--v-accent);border-color:var(--v-accent-ink)}\n#ch3App .ch3-segbtn{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub);display:inline-flex;align-items:center;justify-content:center;gap:3px}\n#ch3App .ch3-segbtn .ch3-ico{width:14px;height:14px}\n#ch3App .ch3-segbtn.on{background:var(--v-accent);border-color:var(--v-accent-ink);color:var(--v-accent-ink);box-shadow:none}\n#ch3App .ch3-field label{color:var(--v-sub)}\n#ch3App .ch3-field input,#ch3App .ch3-sheet textarea{background:var(--v-surface2);border:1px solid var(--v-line);color:var(--v-text)}\n#ch3App .ch3-profilecard b{color:var(--v-text)}\n#ch3App .ch3-profilecard span{color:var(--v-sub)}\n#ch3App .ch3-reason{background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-sub)}\n#ch3App .ch3-reason.on{background:var(--v-on-bg);border-color:var(--v-accent-ink);color:var(--v-text)}\n#ch3App .ch3-reportnote{color:var(--v-sub)}\n#ch3App .ch3-sheet-title span{color:var(--v-sub)}\n#ch3App .ch3-lightbox{background:rgba(0,0,0,.92)}\n/* 단체방 탭 */\n#ch3App .ch3-ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 6px}\n#ch3App .ch3-ghead b{font-size:13px;font-weight:800;color:var(--v-text);letter-spacing:-.2px}\n#ch3App .ch3-prembadge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--v-on-bg);color:var(--v-text);font-size:11px;font-weight:800;border:1px solid var(--v-line);white-space:nowrap}\n#ch3App .ch3-locked{display:flex;flex-direction:column;align-items:center;gap:8px;padding:54px 18px;text-align:center;color:var(--v-text)}\n#ch3App .ch3-locked .ch3-ico{width:38px;height:38px;color:var(--v-mute)}\n#ch3App .ch3-locked b{font-size:14.5px;font-weight:800}\n#ch3App .ch3-locked small{font-size:12px;color:var(--v-sub);font-weight:600}\n/* 토스트 · 런처 */\n#ch3Toast{border-radius:12px;background:#1B1D22;color:#FFFFFF;box-shadow:none;font-weight:700;-webkit-font-smoothing:antialiased}\nhtml[data-theme=\"dark\"] #ch3Toast{background:#F2F4F8;color:#111318}\n#ch3Launcher{background:#FFD43B;color:#111318;border:2px solid #111318;box-shadow:none;font-weight:800}\n#ch3Launcher .ch3-ico{width:17px;height:17px}\n/* ===== v370 프로필 편집 — 사진·국가 ===== */\n#ch3App .v370avrow{display:flex;align-items:center;gap:10px}\n#ch3App .v370avprev{display:inline-flex;flex:none}\n#ch3App .v370avbtn{flex:1 1 auto;min-height:42px;padding:0 12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}\n#ch3App .v370avclr{flex:none;width:42px;min-height:42px;padding:0;font-weight:900}\n#ch3App .v370avnote{font-size:11.5px;font-weight:700;color:var(--v-sub);margin-top:6px;min-height:14px}\n#ch3App .v370ctyrow{display:flex;align-items:center;gap:8px}\n#ch3App .v370ctyflag{flex:none;font-size:22px;line-height:1}\n#ch3App .v370ctynote{font-size:11px;font-weight:600;color:var(--v-mute);margin-top:4px}\n#ch3App .v370ctyrow input{flex:1;min-width:0;text-transform:uppercase}";
 
   /* 아바타 에셋 경로 — 이 스크립트의 src 기준 (index.html → modules/ch3-avatars/) */
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -75,6 +75,14 @@
 
     myProfile: { ko: '내 프로필', en: 'My profile' },
     editProfile: { ko: '프로필 편집', en: 'Edit profile' },
+    /* v370: 프로필 편집 창 — 사진(아바타) · 한 줄 상태 · 국가(기본 KR) */
+    profilePhoto: { ko: '프로필 사진', en: 'Profile photo', ja: 'プロフィール写真', zh: '个人资料照片', th: 'รูปโปรไฟล์', vi: 'Ảnh hồ sơ', es: 'Foto de perfil' },
+    choosePhoto: { ko: '사진 고르기', en: 'Choose photo', ja: '写真を選ぶ', zh: '选择照片', th: 'เลือกรูปภาพ', vi: 'Chọn ảnh', es: 'Elegir foto' },
+    photoUploading: { ko: '사진을 올리는 중…', en: 'Uploading photo…', ja: '写真をアップロード中…', zh: '正在上传照片…', th: 'กำลังอัปโหลดรูป…', vi: 'Đang tải ảnh lên…', es: 'Subiendo foto…' },
+    photoPicked: { ko: '사진을 골랐어요 · 저장을 눌러 주세요', en: 'Photo chosen · tap Save to apply', ja: '写真を選びました · 保存を押してください', zh: '已选好照片 · 请点保存', th: 'เลือกรูปแล้ว · กดบันทึกเพื่อใช้', vi: 'Đã chọn ảnh · nhấn Lưu để áp dụng', es: 'Foto elegida · pulsa Guardar' },
+    photoReadFail: { ko: '사진을 읽지 못했어요 · 다시 골라 주세요', en: 'Could not read the photo · please choose again', ja: '写真を読み込めません · もう一度選んでください', zh: '无法读取照片 · 请重新选择', th: 'อ่านรูปไม่ได้ · โปรดเลือกใหม่', vi: 'Không đọc được ảnh · hãy chọn lại', es: 'No se pudo leer la foto · elige otra vez' },
+    countryCodeHint: { ko: '2자리 국가 코드 (예: KR)', en: '2-letter country code (e.g. KR)', ja: '2文字の国コード（例: KR）', zh: '两位国家代码（例：KR）', th: 'รหัสประเทศ 2 ตัว (เช่น KR)', vi: 'Mã quốc gia 2 ký tự (vd: KR)', es: 'Código de país de 2 letras (ej. KR)' },
+    defaultCountryNote: { ko: '비어 있으면 🇰🇷 한국(KR)으로 저장해요', en: 'If empty, saved as 🇰🇷 South Korea (KR)', ja: '空欄なら 🇰🇷 韓国(KR) として保存します', zh: '留空时保存为 🇰🇷 韩国(KR)', th: 'ถ้าว่างจะบันทึกเป็น 🇰🇷 เกาหลีใต้ (KR)', vi: 'Nếu để trống sẽ lưu là 🇰🇷 Hàn Quốc (KR)', es: 'Si está vacío se guarda como 🇰🇷 Corea del Sur (KR)' }, 
     nickname: { ko: '닉네임', en: 'Nickname' },
     country: { ko: '출신국', en: 'Country' },
     city: { ko: '도시 (선택)', en: 'City (optional)' },
@@ -309,19 +317,31 @@
     return (n / 1024 / 1024).toFixed(1) + ' MB';
   }
   function flagOf(code) {
-    var c = String(code || '').toUpperCase();
-    var map = { KR: '🇰🇷', JP: '🇯🇵', CN: '🇨🇳', TH: '🇹🇭', VN: '🇻🇳', ES: '🇪🇸', FR: '🇫🇷', US: '🇺🇸', GB: '🇬🇧', DE: '🇩🇪' };
-    return map[c] || '🌏';
+    /* v370: 두 글자 국가 코드면 모두 국기 이모지로 (🇰🇷·🇹🇭·🇻🇳… 전 세계) — 아니면 🌏 */
+    var c = String(code || '').trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(c)) return '🌏';
+    try { return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65, 0x1F1E6 + c.charCodeAt(1) - 65); } catch (e) { return '🌏'; }
+  }
+  function normCountryCode(v) {
+    var c = String(v == null ? '' : v).trim().toUpperCase().replace(/[^A-Z]/g, '');
+    return c.slice(0, 2);
   }
   function countryLabel(code) {
     var c = String(code || '').toUpperCase();
     if (!c) return '';
     return flagOf(c) + ' ' + c;
   }
+  /* v370: 내 프로필 국가가 비어 있으면 KR(🇰🇷) 기본값으로 — 내 줄·친구 목록·명함 모두 국기로 보이게 */
+  function meCountry(me) {
+    var c = normCountryCode(me && me.country);
+    return c || 'KR';
+  }
   function avatarHtml(av, name, cls) {
     var c = 'ch3-av' + (cls ? ' ' + cls : '');
     if (av && av.type === 'photo' && av.fileId) {
       var prev = state.previews[av.fileId];
+      /* v370: 영구 아바타(av_…)는 공개 주소 GET /ch3/avatars/<avId> 를 바로 <img src> 에 (v370-profile.js) */
+      if (!prev) { try { if (window.jb370Avatar && typeof window.jb370Avatar.srcOf === 'function') prev = String(window.jb370Avatar.srcOf(av) || ''); } catch (eAv0) { } }
       if (prev) return '<span class="' + c + ' ch3-av-photo"><img src="' + esc(prev) + '" alt=""></span>';
       return '<span class="' + c + ' ch3-av-photo" data-avfile="' + esc(av.fileId) + '">' + esc(initial(name)) + '</span>';
     }
@@ -351,7 +371,8 @@
     room: null, messages: [], drafts: {}, previews: {}, profileCache: {},
     sheet: null, sheetData: {}, requested: {}, busy: false, loading: false, mock: false,
     pendingFileKind: 'file', reportReason: 'spam', mockFiles: null, filePreviews: {},
-    notifyMode: 'sound', allNotify: true
+    notifyMode: 'sound', allNotify: true,
+    avatarDraft: null, avatarBusy: false   /* v370: 프로필 편집 창에서 고른 새 사진(저장 전) */
   };
   var LS_NOTIFY = 'jb_ch3_notify_mode';
   /* v366: #27 즐겨찾기·이름 변경 · #28 상단 고정 · #29 전체 알림 · #31 요청 무시 · #33 통화 티켓 · #34 읽음 표시 */
@@ -558,9 +579,13 @@
     async updateProfile(patch) {
       var s = mockLoad();
       if (patch.nickname !== undefined) s.me.nickname = String(patch.nickname).trim().slice(0, 24) || s.me.nickname;
-      if (patch.country !== undefined) s.me.country = String(patch.country).trim().toUpperCase().slice(0, 40);
+      if (patch.country !== undefined) s.me.country = normCountryCode(patch.country) || 'KR';
       if (patch.city !== undefined) s.me.city = String(patch.city).trim().slice(0, 40);
       if (patch.discoverable !== undefined) s.me.discoverable = !!patch.discoverable;
+      /* v370: 프로필 사진 — photoFileId 또는 avatar{type:'photo',fileId} */
+      if (patch.photoFileId) s.me.avatar = { type: 'photo', fileId: String(patch.photoFileId) };
+      else if (patch.avatar && patch.avatar.type === 'photo' && patch.avatar.fileId) s.me.avatar = { type: 'photo', fileId: String(patch.avatar.fileId) };
+      else if (patch.avatar !== undefined && patch.avatar) s.me.avatar = patch.avatar;
       mockPersist();
       return { ok: true, profile: { userId: 'me', nickname: s.me.nickname, country: s.me.country, city: s.me.city, lang: s.me.lang, discoverable: s.me.discoverable, avatar: s.me.avatar }, card: mockPub(s.me) };
     },
@@ -907,6 +932,22 @@
       var p = res[0];
       state.profile = p.profile;
       state.profileCache[p.profile.userId] = p.card || mockPub(p.profile);
+      /* v370: 서버 프로필 country 가 비어 있으면 KR(🇰🇷) 기본값으로 채워 저장·표시 (내 줄·친구 목록·명함) */
+      if (state.profile && !normCountryCode(state.profile.country)) {
+        state.profile.country = 'KR';
+        if (state.profileCache[state.profile.userId]) state.profileCache[state.profile.userId].country = 'KR';
+        try {
+          var pres = await a.updateProfile({ country: 'KR' });
+          if (pres && pres.ok && pres.profile) {
+            var prevAv = state.profile.avatar;
+            state.profile = pres.profile;
+            if (!normCountryCode(state.profile.country)) state.profile.country = 'KR';
+            if (!state.profile.avatar && prevAv) state.profile.avatar = prevAv;
+            state.profileCache[state.profile.userId] = pres.card || mockPub(state.profile);
+            if (state.profileCache[state.profile.userId] && !normCountryCode(state.profileCache[state.profile.userId].country)) state.profileCache[state.profile.userId].country = 'KR';
+          }
+        } catch (eCty) { /* 저장 실패해도 화면 표시는 KR 기본값 유지 */ }
+      }
       state.friends = (res[1] && res[1].items) || [];
       state.requests = (res[2] && res[2].items) || [];
       state.recommended = (res[3] && res[3].items) || [];
@@ -1268,6 +1309,7 @@
     return { ok: true, roomId: rid };
   }
   function openIdEdit(){
+    state.avatarDraft = null;
     state.sheet = { type: 'profileEdit' }; render();
     setTimeout(function(){ try{ var f = $('v361HandleField'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); }catch(e){} }, 240);
   }
@@ -1294,11 +1336,11 @@
     var stTxt = profileStatus();
     html += '<button type="button" class="v366prof" id="v366ProfileLine" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, 'ch3-av-xs') +
       '<b>' + esc(me.nickname || '') + '</b>' +
-      '<span class="v366profsub">' + esc(countryLabel(me.country) || '🌏') + '</span>' +
+      '<span class="v366profsub">' + esc(countryLabel(meCountry(me)) || '🇰🇷 KR') + '</span>' +
       '<span class="v366profstat' + (stTxt ? '' : ' ph') + '">' + esc(stTxt || t('statusPh')) + '</span></button>';
     html += '<button type="button" class="ch3-mycard" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, '') +
       '<span class="ch3-myinfo"><b>' + esc(me.nickname || '') + '</b>' +
-      '<span class="ch3-sub">' + esc(countryLabel(me.country) || '🌏') + '</span><br>' +
+      '<span class="ch3-sub">' + esc(countryLabel(meCountry(me)) || '🇰🇷 KR') + '</span><br>' +
       '<span class="ch3-chip' + (me.discoverable === false ? ' off' : '') + '">' + esc(t('recommendVisible')) + ' ' + (me.discoverable === false ? 'OFF' : 'ON') + '</span></span>' +
       '<span class="ch3-edit">' + labelIco('editProfile', 'edit') + '</span></button>';
 
@@ -1613,9 +1655,17 @@
     }
     if (type === 'profileEdit') {
       var p = state.profile || {};
+      /* v370: 프로필 편집 창 — 사진(아바타) · 이름 · 한 줄 상태 · 국가(기본 KR 🇰🇷) · 도시 */
+      var avCur = state.avatarDraft || p.avatar;
+      var cty0 = normCountryCode(p.country) || 'KR';
       return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('edit') + ' ' + esc(t('editProfile')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
+        '<div class="ch3-field v370avfield"><label>' + esc(t('profilePhoto')) + '</label>' +
+        '<div class="v370avrow"><span class="v370avprev" id="v370AvPrev">' + avatarHtml(avCur, p.nickname, 'ch3-av-lg') + '</span>' +
+        '<button type="button" class="ch3-btn v370avbtn" id="v370AvPick" data-act="pickAvatar">' + esc(t('choosePhoto')) + '</button>' +
+        (state.avatarDraft ? '<button type="button" class="ch3-btn v370avclr" id="v370AvClear" data-act="clearAvatar" aria-label="' + esc(t('cancel')) + '">✕</button>' : '') +
+        '</div><input type="file" id="v370AvFile" accept="image/*" hidden><div class="v370avnote" id="v370AvNote"></div></div>' +
         '<div class="ch3-field"><label>' + esc(t('nickname')) + '</label><input id="ch3NickInput" maxlength="24" value="' + esc(p.nickname || '') + '"></div>' +
-        '<div class="ch3-field"><label>' + esc(t('country')) + '</label><input id="ch3CountryInput" maxlength="40" value="' + esc(p.country || '') + '" placeholder="KR"></div>' +
+        '<div class="ch3-field"><label for="ch3CountryInput">' + esc(t('country')) + '</label><div class="v370ctyrow"><span class="v370ctyflag" id="v370CtyFlag" aria-hidden="true">' + esc(flagOf(cty0)) + '</span><input id="ch3CountryInput" maxlength="2" autocomplete="off" autocapitalize="characters" value="' + esc(cty0) + '" placeholder="KR"></div><div class="v370ctynote">' + esc(t('defaultCountryNote')) + '</div></div>' +
         '<div class="ch3-field"><label>' + esc(t('city')) + '</label><input id="ch3CityInput" maxlength="40" value="' + esc(p.city || '') + '"></div>' +
         /* v366 (#26): 한 줄 상태 메시지 */
         '<div class="ch3-field"><label for="ch3StatusInput">' + esc(t('statusLabel')) + '</label><input id="ch3StatusInput" maxlength="60" autocomplete="off" value="' + esc(profileStatus()) + '" placeholder="' + esc(t('statusPh')) + '"></div>' +
@@ -1763,6 +1813,9 @@
         (function (node) {
           var fid = node.getAttribute('data-avfile');
           if (!fid || state.previews[fid]) return;
+          var directAv = '';
+          try { if (window.jb370Avatar && typeof window.jb370Avatar.srcOf === 'function') directAv = String(window.jb370Avatar.srcOf({ type: 'photo', fileId: fid }) || ''); } catch (eAv1) { }
+          if (directAv) { state.previews[fid] = directAv; var imAv = document.createElement('img'); imAv.src = directAv; node.innerHTML = ''; node.appendChild(imAv); return; }
           api().getFilePreview(fid).then(function (url) { if (!url) return; state.previews[fid] = url; var img = document.createElement('img'); img.src = url; node.innerHTML = ''; node.appendChild(img); }).catch(function () {});
         })(avs[i]);
       }
@@ -2318,7 +2371,7 @@
     if (act === 'settingsEditId') { ev.preventDefault(); openIdEdit(); return; }
     if (act === 'v366RoomMore') { ev.preventDefault(); if (window.jb366UI && typeof window.jb366UI.roomMenu === 'function') window.jb366UI.roomMenu(); return; }
     if (act === 'sheetClose') { ev.preventDefault(); sheetClose(); return; }
-    if (act === 'openMyProfile') { state.sheet = { type: 'profileEdit' }; render(); return; }
+    if (act === 'openMyProfile') { ev.preventDefault(); state.avatarDraft = null; state.sheet = { type: 'profileEdit' }; render(); return; }
     if (act === 'openProfileCard') { openProfileCard(node.getAttribute('data-uid')); return; }
     if (act === 'openRoom') { ev.preventDefault(); openRoom(node.getAttribute('data-rid')); return; }
     if (act === 'roomBack') { ev.preventDefault(); goRoomBack(); return; }
@@ -2372,6 +2425,9 @@
     if (act === 'setNotifyMode') { setNotifyMode(node.getAttribute('data-mode')); return; }
     if (act === 'previewNotify') { previewNotification(); return; }
     if (act === 'profileSave') { saveProfile(); return; }
+    /* v370: 프로필 편집 — 사진 고르기 / 고른 사진 빼기 */
+    if (act === 'pickAvatar') { ev.preventDefault(); pickAvatarFile(); return; }
+    if (act === 'clearAvatar') { ev.preventDefault(); state.avatarDraft = null; render(); return; }
     if (act === 'resetMock') { mockReset(); state.sheet = null; state.requested = {}; loadAll().then(function () { render(); toast(t('demoReset')); }); return; }
     if (act === 'openAttach') { state.sheet = { type: 'attach' }; render(); return; }
     if (act === 'attachPick') { attachPick(node.getAttribute('data-kind')); return; }
@@ -2398,6 +2454,10 @@
     if (tg && tg.id === 'ch3Input') {
       state.drafts[tg.getAttribute('data-rid') || state.roomId] = tg.value;
     }
+    /* v370: 국가 코드를 치면 옆에 국기 이모지를 바로 바꿔 보여 준다 */
+    if (tg && tg.id === 'ch3CountryInput') {
+      var fl = $('v370CtyFlag'); if (fl) fl.textContent = flagOf(normCountryCode(tg.value) || 'KR');
+    }
   }
   function onRootKeydown(ev) {
     var tg = ev.target;
@@ -2413,6 +2473,12 @@
       var kind = state.pendingFileKind || 'file';
       handleFilePicked(f, kind);
       try { tg.value = ''; } catch (e) {}
+    }
+    /* v370: 프로필 사진 — 고른 사진을 256px JPEG 로 줄여 올리고 미리보기 */
+    if (tg && tg.id === 'v370AvFile') {
+      var af = tg.files && tg.files[0];
+      try { tg.value = ''; } catch (eAf) {}
+      if (af) handleAvatarPicked(af);
     }
   }
 
@@ -2492,15 +2558,98 @@
       } else toast(errMsg(res));
     } catch (e) { toast(errMsg(e)); }
   }
+  /* v370: 프로필 사진 고르기 — 입력창(#v370AvFile)을 연다 */
+  function pickAvatarFile() {
+    var inp = $('v370AvFile');
+    if (inp && inp.click) { try { inp.click(); } catch (ePa) {} }
+  }
+  /* v370: 고른 사진을 256px 정사각 JPEG 로 줄여 data URL 로 (프로필 사진은 작게 올린다) */
+  function avatarResize(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var src = String(fr.result || '');
+        if (!src) { cb(''); return; }
+        try {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var S = 256, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+              var cx = cv.getContext('2d');
+              var sw = img.naturalWidth || img.width || S, sh = img.naturalHeight || img.height || S;
+              var side = Math.min(sw, sh);
+              cx.drawImage(img, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, S, S);
+              cb(cv.toDataURL('image/jpeg', 0.86));
+            } catch (eCv) { cb(src); }
+          };
+          img.onerror = function () { cb(src); };
+          img.src = src;
+        } catch (eImg) { cb(src); }
+      };
+      fr.onerror = function () { cb(''); };
+      fr.readAsDataURL(file);
+    } catch (eFr) { cb(''); }
+  }
+  async function handleAvatarPicked(file) {
+    if (!file || state.avatarBusy) return;
+    if (!/^image\//.test(file.type || '')) { toast(t('photoReadFail')); return; }
+    state.avatarBusy = true;
+    var note = $('v370AvNote'); if (note) note.textContent = t('photoUploading');
+    try {
+      var dataUrl = await new Promise(function (resolve) { avatarResize(file, resolve); });
+      if (!dataUrl) { toast(t('photoReadFail')); return; }
+      /* 번역기 앱 어댑터(v370-profile.js) — 워커 v371 영구 아바타 POST /ch3/profile/avatar (로그인 세션이 있을 때만) */
+      var up = null;
+      try { if (!isMock() && window.jb370Avatar && typeof window.jb370Avatar.upload === 'function') up = await window.jb370Avatar.upload(dataUrl, { mime: 'image/jpeg', name: 'avatar.jpg' }); } catch (eAd0) { up = null; }
+      if (!up || up.ok === false) {
+        if (up && up.ok === false && up.status === 401) { toast(t('uploadFail')); return; }
+        if (!up) {
+          try {
+            up = await api().uploadFile({ name: 'avatar.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75), dataUrl: dataUrl, kind: 'image' });
+            if (up && up.ok) up = { ok: true, fileId: (up.photoFileId || up.fileId || (up.file && up.file.id) || '') };
+          } catch (eUp) { up = null; }
+        }
+      }
+      var fid = up && up.ok ? String(up.photoFileId || up.fileId || (up.file && up.file.id) || (up.avatar && up.avatar.fileId) || '') : '';
+      if (!fid) { toast(t('uploadFail')); return; }
+      state.previews[fid] = dataUrl;
+      state.avatarDraft = { type: 'photo', fileId: fid };
+      if (up && up.permanent) state.avatarDraft.permanent = true;
+      if (note) note.textContent = t('photoPicked');
+      /* 미리보기만 바로 바꾸고 시트 전체를 다시 그리지 않는다(입력 중인 이름·상태 유지) */
+      var prev = $('v370AvPrev'); if (prev) prev.innerHTML = avatarHtml(state.avatarDraft, (state.profile && state.profile.nickname) || '', 'ch3-av-lg');
+      if (!$('v370AvClear')) { var row = document.querySelector('.v370avrow'); if (row) { var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ch3-btn v370avclr'; cb.id = 'v370AvClear'; cb.setAttribute('data-act', 'clearAvatar'); cb.textContent = '✕'; row.appendChild(cb); } }
+      toast(t('photoPicked'));
+    } catch (eAv) { toast(t('uploadFail')); }
+    finally { state.avatarBusy = false; }
+  }
   async function saveProfile() {
     var nick = $('ch3NickInput'); var country = $('ch3CountryInput'); var city = $('ch3CityInput');
     var stInp = $('ch3StatusInput');
-    var patch = { nickname: nick ? nick.value : '', country: country ? country.value : '', city: city ? city.value : '' };
+    var cty = normCountryCode(country ? country.value : '') || 'KR';
+    var patch = { nickname: nick ? nick.value : '', country: cty, city: city ? city.value : '' };
+    /* v370: 고른 사진이 있으면 photoFileId 와 avatar{type:'photo',fileId} 를 함께 보낸다 (원문 글은 그대로) */
+    if (state.avatarDraft && state.avatarDraft.fileId) {
+      patch.photoFileId = state.avatarDraft.fileId;
+      patch.avatar = { type: 'photo', fileId: state.avatarDraft.fileId };
+    }
     try {
       var res = await api().updateProfile(patch);
       if (res && res.ok) {
         if (stInp) { try { v366Set(LS_V366_STATUS, String(stInp.value || '').trim().slice(0, 60)); } catch (eSt) {} }
         state.profile = res.profile;
+        if (state.profile && !normCountryCode(state.profile.country)) state.profile.country = cty;
+        /* 서버가 프로필 응답에 새 사진을 아직 안 실어 주면 방금 고른 사진을 그대로 유지 */
+        if (state.avatarDraft && state.profile && (!state.profile.avatar || state.profile.avatar.type !== 'photo')) {
+          state.profile.avatar = { type: 'photo', fileId: state.avatarDraft.fileId };
+          if (state.avatarDraft.permanent) state.profile.avatar.permanent = true;
+        }
+        /* v370: 영구 아바타(av_…)는 저장 뒤 공개 주소 GET /ch3/avatars/<avId> 로 그리게 — 방금 고른 data URL 미리보기를 지운다 */
+        var __permFid = (state.avatarDraft && state.avatarDraft.permanent) ? state.avatarDraft.fileId : '';
+        if (__permFid && state.profile && state.profile.avatar && String(state.profile.avatar.fileId) === String(__permFid)) {
+          try { delete state.previews[__permFid]; } catch (ePv0) { }
+        }
+        state.avatarDraft = null;
         state.sheet = null;
         toast(t('profileSaved'));
         await loadAll();

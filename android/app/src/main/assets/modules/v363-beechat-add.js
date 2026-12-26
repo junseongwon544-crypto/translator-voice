@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 369;
+  var VERSION = 370;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';

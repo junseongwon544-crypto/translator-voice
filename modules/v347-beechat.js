@@ -5,7 +5,7 @@
         · 수신자 폰의 앱 언어 기준(1:1·단체방 공통) — 번역본 크게 + 원문 작게
         · 방 상단 [자동번역 ON/OFF] 토글 (localStorage jb347_auto_tr · 기본 ON)
         · 번역 우선순위: 내장 문장표 → window.__jb347Translator(테스트/외부 훅)
-          → AndroidNative.mlTranslate(온디바이스 ML Kit 예정) → 없으면 원문 유지
+          → v370 번역기 앱 API(window.jbTranslateQ) → 구글 번역 웹(gtx) → AndroidNative.mlTranslate → 없으면 원문 유지
      ⑮ 헤더 QR 개인 초대 (설계 §15)
         · https://june-bee.pages.dev/?invite=<내코드> QR 생성 (v341 QR 생성기 재사용 · v348: /r/<코드> 는 SPA 폴백으로 부팅 실패해서 쿼리 링크로 변경)
         · ?invite=코드 · #invite=코드 · /r/<코드> 파싱 → 초대 안내 배너 + 친구 연결
@@ -228,6 +228,26 @@
         done(r); return;
       }catch(e3){}
     }
+    /* v370: 번역기 앱이 이미 쓰는 번역 API(웹 호출 경로 — window.jbTranslateQ = translateQ)로 말풍선 번역.
+       원문은 서버에 그대로 저장돼 있고, 여기서는 화면에 보여 줄 번역문만 받는다. */
+    try{
+      if(typeof window.jbTranslateQ === 'function'){
+        var P = window.jbTranslateQ(src, from, to, false);
+        if(P && typeof P.then === 'function'){ P.then(function(v){ done(v); }, function(){ done(''); }); return; }
+      }
+    }catch(e3b){}
+    /* 번역기 앱 함수가 없는 환경(웹·구버전)에서도 같은 구글 번역 웹 경로(gtx)로 직접 받아 온다 */
+    try{
+      if(typeof fetch === 'function'){
+        var gurl = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(src);
+        fetch(gurl, { cache:'no-store' }).then(function(res){ return res && res.ok ? res.text() : ''; }).then(function(raw){
+          var out = '';
+          try{ var d = JSON.parse(raw); if(d && d[0] && d[0].length){ for(var i = 0; i < d[0].length; i++){ if(d[0][i] && d[0][i][0]) out += String(d[0][i][0]); } } }catch(eP){}
+          done(out);
+        }, function(){ done(''); });
+        return;
+      }
+    }catch(e3c){}
     try{
       var N = window.AndroidNative;
       if(N && typeof N.mlTranslate === 'function'){

@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 369;
+  var VERSION = 370;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var AUTH_PATH = '/auth/google';
   var LS_SESSION = 'jb_ch3_session';

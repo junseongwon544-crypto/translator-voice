@@ -9,7 +9,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 369;
+  var VERSION = 370;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function ch3state(){ try{ return window.JB_CH3_MESSENGER.getState(); }catch(e){ return null; } }
   function ch3Open(){ var a = el('ch3App'); return !!(a && !a.hidden); }
