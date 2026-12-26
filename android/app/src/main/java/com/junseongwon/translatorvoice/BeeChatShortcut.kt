@@ -13,7 +13,7 @@ import androidx.core.graphics.drawable.IconCompat
  * 챕터 3 🐝 BeeChat — 홈 화면 바로가기 아이콘 (초안 · v343 적용용)
  *
  *  · 페이지: window.AndroidNative.pinMessengerShortcut()  →  AndroidBridge.pinMessengerShortcut()
- *  · 반환: "ok" | "unsupported" | "failed"
+ *  · 반환: "ok" | "already_pinned" | "unsupported" | "failed"
  *      - "ok" : 홈 화면 추가 요청을 런처에 보냈음 (실제 추가는 사용자가 런처 확인 창을 눌러야 완료)
  *      - "unsupported" : Android 8.0 미만 또는 런처가 바로가기 고정을 지원하지 않음
  *      - "failed" : 예외
@@ -33,6 +33,15 @@ object BeeChatShortcut {
         return try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "unsupported"
             if (!ShortcutManagerCompat.isRequestPinShortcutSupported(activity)) return "unsupported"
+
+            // v372: 이미 홈 화면에 고정돼 있으면 중복으로 만들지 않고 "already_pinned" 를 돌려준다
+            try {
+                val sm = activity.getSystemService(android.content.Context.SHORTCUT_SERVICE) as? android.content.pm.ShortcutManager
+                if (sm != null && sm.pinnedShortcuts.any { it.id == SHORTCUT_ID }) {
+                    Log.i(TAG, "pinMessengerShortcut → already_pinned")
+                    return "already_pinned"
+                }
+            } catch (t: Throwable) { Log.w(TAG, "pinnedShortcuts 확인 실패: ${t.message}") }
 
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SHORTCUT_URI)).apply {
                 setClass(activity, MainActivity::class.java)

@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   if (typeof window !== 'undefined' && window.jb370Profile) return;
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
 
   function normLang(v) {
@@ -135,6 +135,7 @@
     nearBtn: { ko: '📍 주변 친구 찾기', en: '📍 Find friends nearby', ja: '📍 近くの友だちを探す', zh: '📍 查找附近的好友', th: '📍 ค้นหาเพื่อนใกล้เคียง', vi: '📍 Tìm bạn bè gần đây', es: '📍 Buscar amigos cercanos' },
     nearAgain: { ko: '🔄 다시 찾기', en: '🔄 Search again', ja: '🔄 もう一度探す', zh: '🔄 重新查找', th: '🔄 ค้นหาอีกครั้ง', vi: '🔄 Tìm lại', es: '🔄 Buscar de nuevo' },
     nearBusy: { ko: '위치를 확인하는 중…', en: 'Checking your location…', ja: '位置を確認しています…', zh: '正在确认位置…', th: 'กำลังตรวจสอบตำแหน่ง…', vi: 'Đang kiểm tra vị trí…', es: 'Comprobando tu ubicación…' },
+    near10min: { ko: '상대도 최근 10분 내 체크인해야 떠요', en: 'The other person also needs to check in within the last 10 minutes to appear', ja: '相手も最近10分以内にチェックインしないと表示されません', zh: '对方也需要在最近10分钟内签到才会显示', th: 'อีกฝ่ายต้องเช็กอินภายใน 10 นาทีล่าสุดจึงจะแสดง', vi: 'Người kia cũng cần check-in trong 10 phút gần đây mới hiện ra', es: 'La otra persona también debe hacer check-in en los últimos 10 minutos para aparecer' },
     nearEmpty: { ko: '근처에 찾은 친구가 없어요 · 조금 있다 다시 찾아보세요', en: 'No friends found nearby · try again in a little while', ja: '近くに友だちが見つかりません · しばらくしてからもう一度', zh: '附近没有找到好友 · 请稍后再试', th: 'ไม่พบเพื่อนใกล้เคียง · ลองใหม่อีกครั้งภายหลัง', vi: 'Không tìm thấy bạn nào gần đây · hãy thử lại sau', es: 'No se encontraron amigos cerca · inténtalo de nuevo en un rato' },
     nearSame: { ko: '같은 동네', en: 'Same area', ja: '同じエリア', zh: '同一区域', th: 'ย่านเดียวกัน', vi: 'Cùng khu', es: 'Misma zona' },
     nearNear: { ko: '가까운 동네', en: 'Nearby area', ja: '近くのエリア', zh: '附近区域', th: 'ย่านใกล้เคียง', vi: 'Khu gần đó', es: 'Zona cercana' },
@@ -177,7 +178,7 @@
       if (off) off.hidden = !N.on;
       if (N.busy) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearBusy')) + '</div>'; return; }
       if (!N.on) { box.innerHTML = ''; return; }
-      if (!N.items.length) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearEmpty')) + '</div>'; return; }
+      if (!N.items.length) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearEmpty')) + '</div><div class="v363-idempty" id="v372Near10">' + esc(nt('near10min')) + '</div>'; return; }
       var h = '';
       for (var i = 0; i < N.items.length; i++) {
         var p = N.items[i] || {};

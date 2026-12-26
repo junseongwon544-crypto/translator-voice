@@ -18,7 +18,7 @@
 (function () {
   'use strict';
   if (typeof window !== 'undefined' && window.jb370Meet) return;
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var COMM = WORKER + '/community';

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v368 검사 — June bee v368 (1.0.171 / versionCode 368)
+"""v368 검사 — June bee v368 (1.0.172 / versionCode 368)
   A. 밀기(↑)·당기기(↓) 카드의 [친구 요청 보내기] — 실제 POST /ch3/friends/request · card.userId/최상위 userId · @handle 표시 · 성공 「신청함」 · 실패 토스트
   B. 친구 신청 실패 삼킴 제거 — 세션 있으면 기기 저장 금지 · 409 detail·404·401·403·네트워크별 7개 국어 토스트 · 실패 시 state.requested 유지 안 함
   C. 친구 검색 — 세션 있을 때 실패/타임아웃이어도 샘플(SAMPLE_DIR) 미노출 · "서버에 연결하지 못했어요 · 다시 시도" + [다시 시도] · tooShort "2자 이상 입력해 주세요"
@@ -44,19 +44,19 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.171 / 368 · index 용량 · 미러 · 권한 · esprima · 공지]')
+print('\n[⓪ 버전 1.0.172 / 368 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 369 · versionName "1.0.171"',
-      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.171 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 368 · 1.0.167 잔존 0',
-      html.count('June bee Version 1.0.171') == 2
-      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
-      and "if(!ver) ver = '1.0.' + '171';" in html and '1.0.167' not in html)
-check('⓪-3 v160 appVersion 1.0.171 (7개) · v349 verFallback 1.0.171 · v342 오류보고 1.0.171/368',
-      V160.count('June bee Version 1.0.171') == 7 and 'June bee Version 1.0.171' in V349F
-      and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 372 · versionName "1.0.172"',
+      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.172 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 368 · 1.0.167 잔존 0',
+      html.count('June bee Version 1.0.172') == 2
+      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
+      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.167' not in html)
+check('⓪-3 v160 appVersion 1.0.172 (7개) · v349 verFallback 1.0.172 · v342 오류보고 1.0.172/368',
+      V160.count('June bee Version 1.0.172') == 7 and 'June bee Version 1.0.172' in V349F
+      and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
 check('⓪-4 모듈 VERSION 368 — v361-beechat-id · v347-beechat · v363-beechat-add · v367-beechat-auth · 잔존 VERSION = 367 0',
-      'var VERSION = 371;' in CH3ID and 'var VERSION = 371;' in ADD and 'var VERSION = 371;' in AUTH
+      'var VERSION = 372;' in CH3ID and 'var VERSION = 372;' in ADD and 'var VERSION = 372;' in AUTH
       and all(('var VERSION = 367;' not in mod(f)) and ('version: 367,' not in mod(f)) and ('version: 367 ' not in mod(f))
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -85,18 +85,18 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('⓪-9 notices.js 한국어 맨 위 = v369 업데이트 (실시간 · 4초 · 뒤로 · 알림음 · 내비게이션) · v368 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
-      and '실시간' in nb and '4초' in nb and '뒤로' in nb and '알림음' in nb and '내비게이션' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
+      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
         ok_n = False; det_n.append(lg + ':v368not2nd')
 check('⓪-10 notices v369 카드 7개 국어 맨 위 · v368 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 

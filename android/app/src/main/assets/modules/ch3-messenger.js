@@ -58,6 +58,7 @@
     profileCardTitle: { ko: '프로필 카드', en: 'Profile card' },
     pinShortcut: { ko: '📲 홈 화면에 추가', en: '📲 Add to home screen', ja: '📲 ホーム画面に追加', zh: '📲 添加到主屏幕', th: '📲 เพิ่มไปที่หน้าจอหลัก', vi: '📲 Thêm vào màn hình chính', es: '📲 Añadir a la pantalla de inicio' },
     pinRequested: { ko: '홈 화면에 BeeChat 바로가기를 추가하고 있어요', en: 'Adding the BeeChat shortcut to your home screen', ja: 'ホーム画面に BeeChat ショートカットを追加しています', zh: '正在将 BeeChat 快捷方式添加到主屏幕', th: 'กำลังเพิ่มทางลัด BeeChat ไปที่หน้าจอหลัก', vi: 'Đang thêm lối tắt BeeChat vào màn hình chính', es: 'Añadiendo el acceso directo de BeeChat a la pantalla de inicio' },
+    pinAlready: { ko: '이미 홈 화면에 바로가기가 있어요', en: 'A shortcut is already on your home screen', ja: 'ホーム画面にすでにショートカットがあります', zh: '主屏幕上已经有快捷方式了', th: 'มีทางลัดอยู่บนหน้าจอหลักแล้ว', vi: 'Đã có lối tắt trên màn hình chính', es: 'Ya hay un acceso directo en tu pantalla de inicio' },
     pinUnavailable: { ko: '앱 설치 후 홈 화면에 BeeChat 바로가기를 추가할 수 있어요', en: 'After installing the app, you can add a BeeChat shortcut to your home screen', ja: 'アプリをインストールすると、ホーム画面に BeeChat ショートカットを追加できます', zh: '安装应用后，即可将 BeeChat 快捷方式添加到主屏幕', th: 'หลังติดตั้งแอป คุณสามารถเพิ่มทางลัด BeeChat ไปที่หน้าจอหลักได้', vi: 'Sau khi cài ứng dụng, bạn có thể thêm lối tắt BeeChat vào màn hình chính', es: 'Después de instalar la app, puedes añadir un acceso directo de BeeChat a la pantalla de inicio' },
     tabFriends: { ko: '친구', en: 'Friends', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigos' },
     tabChats: { ko: '채팅', en: 'Chats', ja: 'チャット', zh: '聊天', th: 'แชท', vi: 'Trò chuyện', es: 'Chats' },
@@ -924,6 +925,50 @@
     return t('toastError');
   }
 
+  /* v372 ⚡ 전환 속도 — 로컬 캐시로 0ms 선표시 후 백그라운드 갱신 */
+  var LS_CACHE = 'jb372_ch3_cache_v1', LS_ROOMCACHE = 'jb372_ch3_roomcache_v1';
+  var ROOM_CACHE = {};
+  function saveCache(){
+    try{
+      if (isMock()) return;
+      var o = { at: Date.now(), profile: state.profile, rooms: state.rooms, counts: state.counts, friends: state.friends, requests: state.requests };
+      var js = JSON.stringify(o);
+      if (js.length < 120000) localStorage.setItem(LS_CACHE, js);
+    }catch(e){}
+  }
+  function hydrateFromCache(){
+    try{
+      if (isMock()) return !!(state.rooms && state.rooms.length);
+      if (state.__v372Hyd === true) return !!(state.rooms && state.rooms.length) || !!state.profile;
+      state.__v372Hyd = true;
+      var o = JSON.parse(localStorage.getItem(LS_CACHE) || 'null');
+      if (!o || typeof o !== 'object') return !!(state.rooms && state.rooms.length) || !!state.profile;
+      if (!state.profile && o.profile) state.profile = o.profile;
+      if (!(state.rooms && state.rooms.length) && Array.isArray(o.rooms)) state.rooms = o.rooms;
+      if (!state.counts && o.counts) state.counts = o.counts;
+      if (!(state.friends && state.friends.length) && Array.isArray(o.friends)) state.friends = o.friends;
+      if (!(state.requests && state.requests.length) && Array.isArray(o.requests)) state.requests = o.requests;
+      return !!(state.rooms && state.rooms.length) || !!state.profile;
+    }catch(e){ return !!(state.rooms && state.rooms.length) || !!state.profile; }
+  }
+  function saveRoomCache(rid, room, items){
+    try{
+      if (isMock() || !rid || !room) return;
+      var it = (items || []).slice(-60);
+      ROOM_CACHE[rid] = { at: Date.now(), rid: rid, room: room, items: it };
+      try{ localStorage.setItem(LS_ROOMCACHE, JSON.stringify({ at: Date.now(), rid: rid, room: room, items: it.slice(-40) })); }catch(e1){}
+    }catch(e){}
+  }
+  function roomCacheOf(rid){
+    try{
+      if (!rid) return null;
+      if (ROOM_CACHE[rid]) return ROOM_CACHE[rid];
+      var o = JSON.parse(localStorage.getItem(LS_ROOMCACHE) || 'null');
+      if (o && o.rid === rid && o.room){ ROOM_CACHE[rid] = o; return o; }
+    }catch(e){}
+    return null;
+  }
+
   async function loadAll() {
     var a = api();
     state.loading = true;
@@ -959,6 +1004,7 @@
       toast(errMsg(e));
     }
     state.loading = false;
+    try { saveCache(); } catch (eC) {}
   }
 
   async function refreshRooms() {
@@ -1157,6 +1203,20 @@
       on(rootEl, 'input', onRootInput);
       on(rootEl, 'keydown', onRootKeydown);
       on(rootEl, 'change', onRootChange);
+      /* v372 ⚡ 전송 버튼 1탭 즉시 전송 — pointerdown 기본동작을 막아 포커스·키보드를 유지한 채 바로 보낸다 */
+      rootEl.addEventListener('pointerdown', function(ev){
+        try{
+          var tg = ev && ev.target; var sb = (tg && tg.closest) ? tg.closest('.ch3-send') : null;
+          if (!sb) return;
+          ev.preventDefault();
+          if (window.__v372SendAt && (Date.now() - window.__v372SendAt) < 350) return;
+          window.__v372SendAt = Date.now();
+          sendTextAction();
+        }catch(e0){}
+      }, true);
+      rootEl.addEventListener('mousedown', function(ev){
+        try{ var tg = ev && ev.target; if (tg && tg.closest && tg.closest('.ch3-send')) ev.preventDefault(); }catch(e0){}
+      }, true);
     }
     return rootEl;
   }
@@ -1532,8 +1592,29 @@
   }
 
   /* v366 (#34) 말풍선 읽음 표시 — 내 메시지 오른쪽 안 읽은 사람 수 (1:1 1 → 읽으면 사라짐 · 단체방 나 제외 4→3→2→1) */
-  function roomReads(roomId) {
+  function serverReadsOf(rm) {
+    /* v372: 워커가 내려 주는 reads(사용자별 마지막 읽은 seq) / lastReadSeq 필드를 그대로 쓴다 */
     try {
+      if (!rm || typeof rm !== 'object') return null;
+      if (rm.reads && typeof rm.reads === 'object') return rm.reads;
+      if (Array.isArray(rm.reads)) {
+        var o0 = {};
+        for (var i0 = 0; i0 < rm.reads.length; i0++){ var x = rm.reads[i0]; if (x && x.userId) o0[x.userId] = Number(x.lastReadSeq != null ? x.lastReadSeq : x.seq) || 0; }
+        return o0;
+      }
+      if (rm.lastReadSeq != null && rm.lastReadBy) { var o1 = {}; o1[rm.lastReadBy] = Number(rm.lastReadSeq) || 0; return o1; }
+      if (rm.lastReadSeq != null && rm.type !== 'group') { return { __last: Number(rm.lastReadSeq) || 0 }; }
+    } catch (e0) {}
+    return null;
+  }
+  function roomReads(roomId, roomObj) {
+    try {
+      /* ⓪ 넘겨받은 방 객체의 서버 reads 필드 (워커 응답) — 순수 계산·테스트용 */
+      if (roomObj && typeof roomObj === 'object') { var sr0 = serverReadsOf(roomObj); if (sr0) return sr0; }
+      /* ① 지금 열린 방 객체의 서버 reads 필드 (워커 응답) */
+      try { if (state.room && state.room.roomId === roomId) { var sr = serverReadsOf(state.room); if (sr) return sr; } } catch (eS0) {}
+      /* ② 방 목록 요약에 실려 온 reads 필드 */
+      try { for (var ri = 0; ri < (state.rooms || []).length; ri++) { var rr = state.rooms[ri]; if (rr && rr.roomId === roomId) { var sr2 = serverReadsOf(rr); if (sr2) return sr2; } } } catch (eS1) {}
       var all = v366Map(LS_V366_READS); var r = all[roomId];
       if (r && typeof r === 'object') return r;
       if (isMock()) {
@@ -1552,8 +1633,22 @@
         if (mr && mr.members) { for (var i = 0; i < mr.members.length; i++) if (mr.members[i] !== myId) out.push(mr.members[i]); return out; }
       }
     } catch (e) {}
-    var n = Math.max(0, (Number(room.memberCount) || (room.type === 'group' ? 0 : 2)) - 1);
-    if (room.type !== 'group' && n < 1) n = 1;
+    /* v372: 워커 reads(사용자별 읽은 seq)가 있으면 그 키들을 상대 목록으로 쓴다 */
+    try {
+      var rd = roomReads(room.roomId, room);
+      if (rd) {
+        var ks = [];
+        for (var kk in rd) { if (Object.prototype.hasOwnProperty.call(rd, kk) && kk !== '__last' && kk !== myId) ks.push(kk); }
+        if (ks.length) return ks;
+      }
+    } catch (eR) {}
+    if (room.type !== 'group') {
+      if (room.peer && room.peer.userId) return [String(room.peer.userId)];
+      var nDm = Math.max(1, (Number(room.memberCount) || 2) - 1);
+      for (var k0 = 0; k0 < nDm; k0++) out.push('peer' + k0);
+      return out;
+    }
+    var n = Math.max(0, (Number(room.memberCount) || 0) - 1);
     for (var k = 0; k < n; k++) out.push('peer' + k);
     return out;
   }
@@ -1562,14 +1657,22 @@
       if (!room || !m || m.from !== myId) return 0;
       var seq = Number(m.seq) || 0; if (seq <= 0) return 0;
       var others = roomOthers(room, myId); if (!others.length) return 0;
-      var reads = roomReads(room.roomId);
+      var reads = roomReads(room.roomId, room);
       var n = 0;
       if (!reads) {
-        /* 워커 실연동 전 mock UI — 읽음 정보가 없으면 가장 마지막 내 메시지에만 인원수를 보여 준다 */
-        if (seq !== (Number(room.seq) || 0)) return 0;
+        /* v372: 읽음 정보(워커 reads/lastReadSeq)가 아직 없으면 「확실히 아직 안 읽은 상태」로 본다 —
+           내가 보낸 말풍선(seq>0) 모두에 인원수를 보여 준다 (받는 쪽 빨간 배지 N개와 일치) */
         return others.length;
       }
-      for (var i = 0; i < others.length; i++) { var rd = reads[others[i]]; if (rd == null || Number(rd) < seq) n++; }
+      var any = false;
+      for (var i = 0; i < others.length; i++) {
+        var rd = reads[others[i]];
+        if (rd == null && reads.__last != null && others.length === 1) rd = reads.__last;
+        if (rd == null) { any = true; n++; continue; }
+        any = true;
+        if (Number(rd) < seq) n++;
+      }
+      if (!any && reads.__last != null) return (Number(reads.__last) < seq) ? 1 : 0;
       return n;
     } catch (e) { return 0; }
   }
@@ -1856,8 +1959,20 @@
       else state.tab = opts.tab;
     }
     if (opts.roomId) { state.view = 'room'; state.roomId = opts.roomId; } else { state.view = 'tabs'; state.roomId = null; }
-    ensureRoot().hidden = false;
-    ensureRoot().innerHTML = '<main class="ch3-main"><div class="ch3-empty" style="padding-top:60px">' + esc(t('loading')) + '</div></main>';
+    var root0 = ensureRoot();
+    root0.hidden = false;
+    /* v372 ⚡ 캐시 화면을 0ms 에 먼저 그린다 — '불러오는 중…'으로 막지 않는다 */
+    var hasData = false;
+    try { hasData = hydrateFromCache(); } catch (eH0) { hasData = false; }
+    if (hasData) {
+      if (state.view === 'room' && state.roomId && !state.room) {
+        var rc0 = null; try { rc0 = roomCacheOf(state.roomId); } catch (eRC) {}
+        if (rc0 && rc0.room) { state.room = rc0.room; state.messages = (rc0.items || []).slice(); }
+      }
+      render();
+    } else {
+      root0.innerHTML = '<main class="ch3-main"><div class="ch3-empty" style="padding-top:60px">' + esc(t('loading')) + '</div></main>';
+    }
     await loadAll();
     try { v369SeenUnread = unreadSnapshot(); } catch (eU0) {}
     if (state.view === 'room' && state.roomId) await openRoom(state.roomId, true);
@@ -1887,11 +2002,15 @@
     state.sheet = null;
     state.room = null;
     state.messages = [];
-    if (!silent) render();
+    var cached0 = null;
+    try { cached0 = roomCacheOf(roomId); } catch (eRC1) {}
+    if (cached0 && cached0.room) { state.room = cached0.room; state.messages = (cached0.items || []).slice(); }
+    if (!silent || cached0) render();
     try {
       var res = await api().getMessages(roomId);
       state.room = res.room;
       state.messages = res.items || [];
+      try { saveRoomCache(roomId, state.room, state.messages); } catch (eSC) {}
       var myId = (state.profile && state.profile.userId) || 'me';
       if (state.room && state.room.state !== 'request' && !state.room.left) {
         try { await api().readRoom(roomId); state.room.unread = 0; state.messages.forEach(function (m) { if (m.from !== myId) { /* read */ } }); } catch (eR) {}
@@ -1928,7 +2047,7 @@
    *    · 목록·배지: 탭 화면 12초 간격 GET /ch3/rooms · 친구 탭이면 15초 간격 GET /ch3/friends/requests
    *    · 방 닫기 · 앱 닫기 · document.hidden · visibilitychange 에서 타이머 정리 (타이머는 하나만)
    * ------------------------------------------------------------------ */
-  var POLL_ROOM_MS = 4000, POLL_LIST_MS = 12000, POLL_REQ_MS = 15000;
+  var POLL_ROOM_MS = 1500, POLL_LIST_MS = 12000, POLL_REQ_MS = 15000;   /* v372: 대화방 4초 → 1.5초 */
   var roomPollTimer = 0, listPollTimer = 0, reqPollTimer = 0;
   var roomPollBusy = false, listPollBusy = false, reqPollBusy = false;
   var v369SeenUnread = null;
@@ -2162,6 +2281,8 @@
     try {
       if (window.jb342 && typeof window.jb342.pinMessengerShortcut === 'function') {
         var r342 = window.jb342.pinMessengerShortcut();
+        /* v372: 이미 홈 화면에 고정돼 있으면 중복 생성하지 않고 단일 토스트만 */
+        if (r342 === 'already_pinned') { toast(t('pinAlready')); return; }
         if (r342 !== false && r342 !== 'unavailable' && r342 !== 'web' && r342 !== 'failed' && r342 !== '') called = true;
       }
     } catch (e342) { called = false; }
@@ -2190,7 +2311,10 @@
   async function sendTextAction() {
     if (state.busy || !state.roomId || !state.room) return;
     var inp = $('ch3Input');
-    var text = inp ? String(inp.value || '') : (state.drafts[state.roomId] || '');    text = text.trim();
+    /* v372: 한글 IME 조합 중인 글도 inp.value 에 들어 있으므로 value 우선, 비면 초안(state.drafts) 사용 */
+    var text = inp ? String(inp.value || '') : '';
+    if (!text.trim()) text = String(state.drafts[state.roomId] || '');
+    text = text.trim();
     if (!text) return;
     var rid = state.roomId;
     var wasRequest = state.room.state === 'request' && state.room.requestFor === ((state.profile && state.profile.userId) || 'me');
@@ -2232,6 +2356,7 @@
         else state.focusInput = true;
         paintRoomMessages();
         scrollRoomToBottom();
+        try { requestAnimationFrame(scrollRoomToBottom); } catch (eRA) {}
         return;
       } else {
         toast(errMsg(res));
@@ -2437,7 +2562,7 @@
     if (act === 'v364LocSend') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.sendToFriend === 'function') window.jb364Loc.sendToFriend(node.getAttribute('data-uid')); return; }
     if (act === 'v364LocOpenMap') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.openMapForMessage === 'function') window.jb364Loc.openMapForMessage(node.getAttribute('data-mid')); return; }
     if (act === 'v364LocLiveStop') { ev.preventDefault(); if (window.jb364Loc && typeof window.jb364Loc.stopLive === 'function') window.jb364Loc.stopLive(); return; }
-    if (act === 'sendText') { ev.preventDefault(); sendTextAction(); return; }
+    if (act === 'sendText') { ev.preventDefault(); if (window.__v372SendAt && (Date.now() - window.__v372SendAt) < 500) return; sendTextAction(); return; }
     if (act === 'cardCall') { doCardCall(node.getAttribute('data-uid'), node.getAttribute('data-name')); return; }
     if (act === 'callPick') { doCallPick(node); return; }
     if (act === 'cardSave') { doCardSave(node.getAttribute('data-note')); return; }
@@ -2527,8 +2652,21 @@
   }
   function previewNotification() {
     var mode = state.notifyMode || 'sound';
+    /* v372: 앱이면 실제 네이티브 알림(「비 챗!」 R.raw.beechat_notif)을 먼저 재생 — 웹일 때만 WebAudio 폴백 */
+    var nativeDone = false;
+    try {
+      if (window.jb342 && typeof window.jb342.testNotification === 'function') {
+        nativeDone = !!window.jb342.testNotification(mode);
+      }
+    } catch (eN0) { nativeDone = false; }
+    if (!nativeDone) {
+      try {
+        if (window.jb342 && typeof window.jb342.notifyInApp === 'function') nativeDone = !!window.jb342.notifyInApp(mode, 'BeeChat', t('notifyPreviewSound'), 'preview');
+      } catch (eN1) { nativeDone = false; }
+    }
     if (mode === 'sound') {
       toast(t('notifyPreviewSound'));
+      if (nativeDone) return;
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (AC) {
@@ -2541,7 +2679,7 @@
       } catch (e1) { /* sound may be blocked — toast still shows */ }
     } else if (mode === 'vibrate') {
       toast(t('notifyPreviewVibrate'));
-      try { if (navigator.vibrate) navigator.vibrate(220); } catch (e2) { /* ignore */ }
+      if (!nativeDone) { try { if (navigator.vibrate) navigator.vibrate(220); } catch (e2) { /* ignore */ } }
     } else {
       toast(t('notifyPreviewSilent'));
     }
@@ -2920,6 +3058,12 @@
     notifyIncoming: notifyIncoming,
     paintRoomTranslations: function () { try { if (window.jb347Ch3 && typeof window.jb347Ch3.paintRoomTranslations === 'function') window.jb347Ch3.paintRoomTranslations(); } catch (e) {} },
     pollNow: function () { try { if (state.view === 'room' && state.roomId) return pollRoomOnce(); return state.view === 'tabs' ? pollListOnce() : 0; } catch (e) { return 0; } },
+    /* v372 ⚡ 전환 속도 — 유휴 시점 사전 로드(스타일·루트·캐시 미리 준비) */
+    preload: function () { try { injectStyle(); ensureRoot(); ensureToast(); ensureLauncher(); ensureSetRow(); hydrateFromCache(); return true; } catch (e) { return false; } },
+    cache: { hydrate: hydrateFromCache, save: saveCache, room: saveRoomCache, roomOf: roomCacheOf },
+    /* v372: 읽음 계산 내부 함수 — 테스트/검증용 */
+    previewNotification: previewNotification,
+    v372: { serverReadsOf: serverReadsOf, roomOthers: roomOthers, myUnreadFor: myUnreadFor, hydrate: hydrateFromCache, saveRoom: saveRoomCache, roomCacheOf: roomCacheOf },
     v369: {
       POLL_ROOM_MS: POLL_ROOM_MS, POLL_LIST_MS: POLL_LIST_MS, POLL_REQ_MS: POLL_REQ_MS,
       roomPolling: function () { return !!roomPollTimer; }, listPolling: function () { return !!listPollTimer; }, reqPolling: function () { return !!reqPollTimer; },

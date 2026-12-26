@@ -438,3 +438,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v372-loader — index.html 스크립트 줄을 늘리지 않고 v372 모듈 2개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v372-icons.js : 🎨 #39 앱 내부 아이콘 통일 — A안 다크 미니멀(꿀벌 골드+화이트 인라인 SVG)
+   · v372-fixes.js : 🔐 필수 권한 6종 시트 · BeeChat 알림 권한 · 바로가기 BeeChat 직행 · 화면 유지/복원 · 헤더 기준선 정렬 */
+(function v372Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v372-icons.js', 'v372-fixes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v372-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

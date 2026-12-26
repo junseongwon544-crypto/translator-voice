@@ -209,6 +209,10 @@ class MainActivity : Activity() {
     private var pendingMessengerShortcut = false   // 아직 페이지에 넘기지 못한 BeeChat 바로가기/알림 열기 요청
     private var messengerShortcutQuery = ""        // "open=chat&from=…" 같은 쿼리 (알림 탭이면 open=call&callId=…)
     private var messengerShortcutSent = 0          // 늦게 도착한 예전 요청 버림
+    // ---- v372 🧷 화면 유지/복원 — 콜드 스타트(새 실행)에서만 설정된 메인 화면으로 연다 ----
+    private var v372FreshLaunch = true             // onCreate(savedInstanceState == null) 일 때만 true
+    private var v372PageLoadSent = 0
+    @Volatile private var v372FcmToken = ""
     // ---- v360 🔔 항공권 가격 알림 탭 — 알림을 누르면 앱이 열리며 window.jb360OpenFlights(origin, dest, departDate) ----
     private var pendingOpenFlights = false
     private var pendingFlightsOrigin = ""
@@ -787,6 +791,7 @@ class MainActivity : Activity() {
         const val REQ_TAKE_PICTURE = 3002
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
+        const val REQ_V372_PERM = 5201      // v372: 🔐 필수 권한 시트의 1탭 허용(카메라·위치)
         const val REQ_ENTRY_PICK = 3005     // v176: 🛂 입국사이트 안의 파일 선택(여권 사진 등)
         // v176: 입국사이트에서 내려받은 파일을 base64 data URL 로 페이지에 넘기는데,
         //   너무 큰 파일(수십 MB PDF)은 WebView JS 문자열 한계에 걸리므로 12MB 넘으면 저장하지 않는다
@@ -1116,6 +1121,18 @@ class MainActivity : Activity() {
         installCrashLog()
         // v189: 동작 기록의 첫 줄 — 이 줄이 없으면 앱이 아예 새로 뜬 것이다 (프로세스가 통째로 죽었다는 뜻)
         jbTrace("onCreate v=" + appVersionLabel() + " saved=" + (savedInstanceState != null))
+        // v372: 새 실행이면 true — WebView 리로드·액티비티/프로세스 복원(savedInstanceState != null)은 false → 방금 화면 유지
+        v372FreshLaunch = (savedInstanceState == null)
+        // v372: FCM 토큰 능동 조회 — onNewToken 에만 맡기지 않고 앱이 뜰 때마다 한 번 확인해 저장한다
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener { tok ->
+                if (!tok.isNullOrBlank()) {
+                    BeeChatPush.saveToken(applicationContext, tok)
+                    v372FcmToken = tok
+                    ui.post { try { if (pageLoaded) deliverV372FcmToken() } catch (t: Throwable) { } }
+                }
+            }.addOnFailureListener { t -> Log.w(TAG, "v372 FCM 토큰 조회 실패: " + t.message) }
+        } catch (t: Throwable) { Log.w(TAG, "v372 FCM 토큰 조회 예외: " + t.message) }
 
         // v179: 카메라 앱을 다녀오는 사이 Activity 가 다시 만들어져도 cameraOutputUri 를 잃지 않게 되살린다
         try {
@@ -1269,8 +1286,12 @@ class MainActivity : Activity() {
                 ui.postDelayed({ deliverSharedUrl() }, 650)
                 // v280: 🆘 SOS 홈 화면 바로가기·딥링크
                 ui.postDelayed({ deliverSosShortcut() }, 600)
+                // v372: 페이지 로드 모드(콜드 스타트 true / 복원 false) 전달 — 바로가기 딥링크보다 먼저
+                ui.postDelayed({ deliverV372PageLoad() }, 80)
                 // v348 🐝 BeeChat 바로가기·알림 딥링크
                 if (pendingMessengerShortcut) deliverMessengerShortcut()
+                // v372: 능동 조회해 둔 FCM 토큰을 페이지에 알린다
+                ui.postDelayed({ deliverV372FcmToken() }, 900)
                 // v360 🔔 항공권 가격 알림 탭 → 특가 목록·노선 상세
                 if (pendingOpenFlights) ui.postDelayed({ deliverOpenFlights() }, 650)
                 // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
@@ -2072,6 +2093,37 @@ class MainActivity : Activity() {
         if (pageLoaded) deliverMessengerShortcut()
     }
 
+    /** v372: 페이지가 새로 뜰 때 콜드 스타트(설정 메인)인지 복원(방금 화면 유지)인지 전한다 · 응답 없으면 0.7초 뒤 한 번 더 */
+    private fun deliverV372PageLoad() {
+        val fresh = if (v372FreshLaunch) "true" else "false"
+        val token = ++v372PageLoadSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(typeof window.jb372OnPageLoad === 'function'){ return window.jb372OnPageLoad(" + fresh + "); } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != v372PageLoadSent) return@evaluateJavascript
+                Log.i(TAG, "v372 페이지 로드 모드 fresh=$fresh → $r")
+                if (r != null && (r.contains("fresh") || r.contains("restore") || r.contains("deeplink") || r.contains("none"))) {
+                    if (v372FreshLaunch) v372FreshLaunch = false
+                } else {
+                    ui.postDelayed({ deliverV372PageLoad() }, 700)
+                }
+            }
+        } catch (t: Throwable) { Log.w(TAG, "v372 페이지 로드 모드 전달 실패: ${t.message}") }
+    }
+
+    /** v372: 능동 조회한 FCM 토큰을 페이지에 알린다 → JS 가 /ch3/push/register 제출 */
+    private fun deliverV372FcmToken() {
+        val tok = v372FcmToken.ifBlank { BeeChatPush.token(this) }
+        if (tok.isBlank()) return
+        val q = org.json.JSONObject.quote(tok)
+        try {
+            webView.evaluateJavascript("(function(){try{return (window.jb372OnFcmToken && window.jb372OnFcmToken(" + q + ")) ? 'ok' : 'no';}catch(e){return 'err';}})()") { r ->
+                Log.i(TAG, "v372 FCM 토큰 → JS: $r")
+            }
+        } catch (t: Throwable) { Log.w(TAG, "v372 FCM 토큰 전달 실패: ${t.message}") }
+    }
+
     /** 페이지 부팅 뒤 window.jb342OpenBeeChatFromShortcut(query) 를 부른다 (응답 없으면 0.7초 뒤 다시) */
     private fun deliverMessengerShortcut() {
         if (!pendingMessengerShortcut) return
@@ -2648,16 +2700,19 @@ class MainActivity : Activity() {
      *   결과는 onActivityResult(REQ_PICK_FILE) 에서 clipData 를 펼쳐 고른 사진을 모두 넘긴다.
      */
     private fun startPhotoPicker(multiple: Boolean = false): Boolean {
-        if (multiple && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        /* v372: Android 13+ 는 한 장이든 여러 장이든 Photo Picker(ACTION_PICK_IMAGES)를 먼저 연다 —
+           저장소 권한 없이 바로 열리고, 여러 장일 때만 최대 장 수를 붙인다 · 실패하면 예전 선택기로 폴백 */
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
                 val pick = Intent(MediaStore.ACTION_PICK_IMAGES).apply {
-                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit())
+                    type = "image/*"
+                    if (multiple) putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit())
                 }
                 startActivityForResult(pick, REQ_PICK_FILE)
-                Log.i(TAG, "v306 Photo Picker 다중 선택 열기 (ACTION_PICK_IMAGES)")
+                Log.i(TAG, "v372 Photo Picker 열기 (ACTION_PICK_IMAGES · multiple=" + multiple + ")")
                 return true
             } catch (e: Exception) {
-                Log.w(TAG, "v306 Photo Picker 열기 실패 → 문서 선택기로: ${e.message}")
+                Log.w(TAG, "v372 Photo Picker 열기 실패 → 예전 선택기로: ${e.message}")
             }
         }
         return startPhotoPickerLegacy(multiple)
@@ -3022,9 +3077,18 @@ class MainActivity : Activity() {
      *  열지 못하면 false — 페이지는 위치 없이 사진만으로도 설명을 계속한다.
      */
     private fun startAlbumPick(): Boolean {
-        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
-            type = "image/*"
+        /* v372: Android 13+ 는 한 장 고르기도 Photo Picker(ACTION_PICK_IMAGES) 우선 → ACTION_PICK → ACTION_OPEN_DOCUMENT 폴백 */
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            try {
+                val pick = Intent(MediaStore.ACTION_PICK_IMAGES).apply { type = "image/*" }
+                startActivityForResult(pick, REQ_ALBUM)
+                Log.i(TAG, "v372 앨범 Photo Picker 열기 (ACTION_PICK_IMAGES)")
+                return true
+            } catch (e: Exception) {
+                Log.w(TAG, "v372 앨범 Photo Picker 실패 → ACTION_PICK: ${e.message}")
+            }
         }
+        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
         try {
             startActivityForResult(intent, REQ_ALBUM)
             return true
@@ -3925,6 +3989,57 @@ class MainActivity : Activity() {
         /** 홈 화면에 BeeChat 바로가기 추가 — 반환 "ok" | "unsupported" | "failed" */
         @JavascriptInterface
         fun pinMessengerShortcut(): String = BeeChatShortcut.requestPin(this@MainActivity)
+
+        /** v372 🔐 필수 권한 한눈에 보기 — 6종 상태 JSON {notif, battery, mic, cam, bt, loc} */
+        @JavascriptInterface
+        fun v372PermStatus(): String {
+            return try {
+                val o = org.json.JSONObject()
+                o.put("notif", hasNotificationPermission())
+                o.put("battery", isIgnoringBatteryOptimizations())
+                o.put("mic", hasMicPermission())
+                o.put("cam", checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                o.put("bt", hasBtPermission())
+                o.put("loc", hasLocation())
+                o.toString()
+            } catch (t: Throwable) { "" }
+        }
+
+        /** v372 🔐 필수 권한 1탭 허용 / 설정 열기 — 반환 "granted" | "requested" | "settings" | "unsupported" */
+        @JavascriptInterface
+        fun v372PermRequest(id: String): String {
+            return try {
+                when (id) {
+                    "notif" -> if (hasNotificationPermission()) "granted" else { requestNotificationPermission(); "requested" }
+                    "notif_settings" -> { openNotificationSettings(); "settings" }
+                    "battery" -> if (isIgnoringBatteryOptimizations()) "granted" else { requestBatteryExemption(); "requested" }
+                    "mic" -> if (hasMicPermission()) "granted" else { askMicIfNeeded(); "requested" }
+                    "bt" -> if (hasBtPermission()) "granted" else { requestBtPermission(); "requested" }
+                    "cam" -> if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) "granted" else {
+                        ui.post { try { requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_V372_PERM) } catch (t: Throwable) { } }
+                        "requested"
+                    }
+                    "loc" -> if (hasLocation()) "granted" else {
+                        ui.post { try { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_V372_PERM) } catch (t: Throwable) { } }
+                        "requested"
+                    }
+                    else -> "unsupported"
+                }
+            } catch (t: Throwable) { "failed" }
+        }
+
+        /** 알림 설정 화면을 연다 (알림 권한을 한 번 거부해 다시 물을 수 없을 때) */
+        private fun openNotificationSettings() {
+            try {
+                val i = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+            } catch (t: Throwable) {
+                try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (t2: Throwable) { }
+            }
+        }
 
         /** 알림 모드 — "sound" | "vibrate" | "silent" */
         @JavascriptInterface
@@ -9070,6 +9185,10 @@ class MainActivity : Activity() {
                     grantResults[0] == PackageManager.PERMISSION_GRANTED
                 btPermAskedAt = 0L
                 try { emit("micStatus", "code" to (if (btGranted) "" else "S0")) } catch (t: Throwable) { }
+            }
+            REQ_V372_PERM -> {
+                // v372 🔐 필수 권한 시트 — 결과를 페이지에 알려 ✅/⬜ 를 다시 그린다
+                try { webView.evaluateJavascript("(function(){try{window.jb372PermChanged && window.jb372PermChanged();}catch(e){}})()", null) } catch (t: Throwable) { }
             }
             REQ_LOC -> {
                 locDenied = !hasLocation()

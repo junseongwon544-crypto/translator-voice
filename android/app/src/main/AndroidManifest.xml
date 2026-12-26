@@ -274,7 +274,7 @@
         <!-- v348 🐝 FCM 기본 알림 채널 · 아이콘 · 색 (앱이 data 메시지로 직접 채널을 고르므로 시스템이 직접 띄울 때만 쓰인다) -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="beechat_sound" />
+            android:value="beechat_sound_v2" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@android:drawable/ic_dialog_email" />

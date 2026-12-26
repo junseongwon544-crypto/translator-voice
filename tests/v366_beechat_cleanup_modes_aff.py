@@ -72,18 +72,18 @@ EMOJI = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 367 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
+check('①-1 build.gradle.kts versionCode 372 · versionName "1.0.167"',
+      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.171') == 2
-      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
-      and "if(!ver) ver = '1.0.' + '171';" in html and '1.0.165' not in html)
+      html.count('June bee Version 1.0.172') == 2
+      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
+      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.165' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/366',
-      V160.count('June bee Version 1.0.171') == 7 and 'June bee Version 1.0.171' in V349F
-      and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
+      V160.count('June bee Version 1.0.172') == 7 and 'June bee Version 1.0.172' in V349F
+      and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
 v366mods = ['v366-beechat-clean.js', 'v366-groups.js', 'v366-exit.js', 'v366-mode-screens.js', 'v366-settings-modes.js', 'v366-aff-amazon.js', 'v366-inapp-links.js']
 check('①-4 v366 신규 모듈 7개 모두 version 366 · 기존 모듈 VERSION 366 · 잔존 VERSION = 365 0',
-      all(('var VERSION = 371;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
+      all(('var VERSION = 372;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
       and all(('var VERSION = 365;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 365,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -125,14 +125,14 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('①-10 notices.js 한국어 맨 위 = v366 업데이트 (BeeChat 대청소 · 4모드 · 앱 아이콘 · 아마존 · 인앱 브라우저 · 대기 문구/링) · v365 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
-      and 'BeeChat' in nb and '아마존' in nb and '4칸' in nb and '앱 아이콘' in nb and '인앱 브라우저' in nb and '진행 링' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
+      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -234,9 +234,10 @@ check('#27-1 친구 롱프레스 메뉴 5종 — 즐겨찾기 · 이름 변경 �
 check('#27-2 롱프레스 감지(touch+mouse 520ms, 이동 12px 취소, 직후 click 차단) · 이름 변경 입력(#v366AliasInput) · 삭제 확인 팝업',
       'var LP_MS = 520;' in CLEAN and "addEventListener('touchstart'" in CLEAN and "addEventListener('mousedown'" in CLEAN
       and 'v366AliasInput' in CLEAN and "openConfirm('friend'" in CLEAN and 'LP.fired && (Date.now() - LP.at) < 700' in CLEAN)
-check('#28-1 방 목록 롱프레스 메뉴 — 상단 고정 · 알림 끄기/켜기 · 나가기 (+단체방 삭제) · 확인 팝업 후 제거 · 1:1 은 나가기만',
+check('#28-1 방 목록 롱프레스 메뉴 — 상단 고정 · 알림 끄기/켜기 · 나가기 · 삭제(모든 방, v372) · 나간 방은 삭제만 · 확인 팝업 후 제거',
       "row('pin', pinned ? t('unpinTop') : t('pinTop'))" in CLEAN and "row('mute', muted ? t('unmuteRoom') : t('muteRoom'))" in CLEAN
-      and "row('leave', t('leaveChat'))" in CLEAN and "if(r.type === 'group') html += row('delRoom', t('deleteChat'), '', 'danger');" in CLEAN
+      and "row('leave', t('leaveChat'))" in CLEAN and "row('delRoom', t('deleteChat'), '', 'danger');" in CLEAN
+      and "if (r.left) {" in CLEAN and "row('delRoom', t('deleteChat'), '<small>' + esc(t('deleteChatDesc')) + '</small>', 'danger');" in CLEAN
       and "confirmLeave" in CLEAN and "deleteChatTitle" in CLEAN)
 check('#28-2 user-select:none · -webkit-touch-callout:none (채팅방·친구·추천·요청·말풍선) · 방 안 ⋮ 더보기(v366RoomMore → 알림/나가기)',
       '#ch3App .ch3-room,#ch3App .ch3-row,#ch3App .ch3-reccard,#ch3App .ch3-reqcard,#ch3App .ch3-msgbody{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' in CLEAN
@@ -302,7 +303,7 @@ check('#40 AI 렌즈 닫으면 비서 홈 결과·추가 질문 영역 정리 �
       and 'function watchLiveClose()' in EXITJ and 'function resetAiHomeResult()' in EXITJ)
 check('#17 잔존 5갈래 — ① 퀵시트 헤더 제목 def.icon 떼고 lab 만 ② v234 자유게시판 🗣️·v356 hintAdd 👆 제거 ③ v354 삭제 🗑️ 제거 ④ v341 QR 힌트 🐝 제거 ⑤ v238DoneBadge·v239PrepTileDone·diaryDeleted·dealsSponsored·taxiBtn·wxTitle 앞 이모지 제거',
       "var title = lab ? lab : def.icon;" in QS
-      and "v328Board:{ko:'자유게시판'" in V234D and "hintAdd:{ko:'꾹 누르면" in V356F
+      and "v328Board:{ko:'자유게시판'" in V234D and "hintAdd:{ko:'탭하면 바텀시트" in V356F
       and "del:{ko:'삭제'" in V354F and "detailDel:{ko:'이 글 삭제'" in V354F
       and "ko: '로고 길게 누르면" in V341Q and 'fillText(\'🐝\'' in V341Q
       and "v238DoneBadge:{ko:'등록됨'" in V238 and "v239PrepTileDone:{ko:'완료'" in V238
@@ -370,8 +371,8 @@ with sync_playwright() as p:
     # ---- ⑤-A translator 모드 ----
     ctx, pg, errs = fresh()
     J = pg.evaluate
-    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.171') >= 0 ? '1.0.171' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.171') >= 0 ? 368 : 0)})"))
-    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.171' and r['code'] == 368 and errs == [], (r, errs[:3]))
+    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.172') >= 0 ? '1.0.172' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.172') >= 0 ? 368 : 0)})"))
+    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.172' and r['code'] == 368 and errs == [], (r, errs[:3]))
     ml = json.loads(J("() => JSON.stringify(window.jb217.mallLinks('coffee'))"))
     amz = [x for x in ml if x.get('amz')]
     check('⑤A-2 v217MallLinks — 아마존 항목이 tag=junbee20-20 으로 · 네이버·쿠팡은 원본 그대로(제휴 태그 없음)',
@@ -496,8 +497,8 @@ with sync_playwright() as p:
     rb = json.loads(J("() => { var r=document.querySelector('#ch3App .ch3-room[data-rid=\"dm_me_u_yuki\"]'); if(!r) return 'null'; r.scrollIntoView({block:'center'}); var b=r.getBoundingClientRect(); return JSON.stringify({x:b.x+b.width/2,y:b.y+b.height/2}); }"))
     pg.mouse.move(rb['x'], rb['y']); pg.mouse.down(); pg.wait_for_timeout(640); pg.mouse.up(); pg.wait_for_timeout(420)
     R3 = json.loads(J("() => { var s=document.getElementById('v366Sheet'); if(!s || s.hidden) return JSON.stringify({open:false}); return JSON.stringify({open:true, rows:Array.from(s.querySelectorAll('[data-v366-sh] b')).map(function(b){return b.textContent;})}); }"))
-    check('#28 채팅방 롱프레스 메뉴 — 상단 고정 · 알림 끄기 · 나가기 (+취소)',
-          R3.get('open') and R3.get('rows') == ['상단 고정', '알림 끄기', '나가기', '취소'], R3)
+    check('#28 채팅방 롱프레스 메뉴 — 상단 고정 · 알림 끄기 · 나가기 · 삭제(v372 모든 방) · 취소',
+          R3.get('open') and R3.get('rows') == ['상단 고정', '알림 끄기', '나가기', '삭제', '취소'], R3)
     J("() => { var b=document.querySelector('#v366Sheet [data-v366-sh=\"pin\"]'); if(b) b.click(); }"); pg.wait_for_timeout(500)
     R4 = json.loads(J("() => JSON.stringify({pin:JSON.parse(localStorage.getItem('jb366_pin_v1')||'{}'), first:(document.querySelector('#ch3App .ch3-room')||{}).getAttribute ? document.querySelector('#ch3App .ch3-room').getAttribute('data-rid') : '', mark:document.querySelectorAll('#ch3App .v366pinmark').length})"))
     check('#28 상단 고정 → jb366_pin_v1 저장 · 고정 방이 맨 위 · 고정 표시', 'dm_me_u_yuki' in R4['pin'] and R4['first'] == 'dm_me_u_yuki' and R4['mark'] >= 1, R4)

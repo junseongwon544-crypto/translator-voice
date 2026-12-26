@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -132,27 +132,21 @@
         }
       });
     }catch(e1){}
-    /* 폰 홈(○) · 백그라운드 → 대기 전환, 복귀 시 일반 아이콘이면 번역기 메인 */
+    /* v372: 폰 홈(○) · 백그라운드(다른 앱·갤러리 다녀오기) → 화면을 닫지 않는다.
+       복귀하면 방금 쓰던 화면(BeeChat 대화방/탭 포함)을 그대로 유지한다 (준 제보 02:08) */
     try{
       document.addEventListener('visibilitychange', function(){
         try{
-          if(document.hidden){
-            if(ch3Open()){ lsSet(LS_BG_STANDBY, '1'); closeCh3ByApi(); }
-          } else {
-            if(lsGet(LS_BG_STANDBY) === '1'){
-              lsSet(LS_BG_STANDBY, '');
-              var viaShortcut = /(?:^|[?&#])(invite|beechat|ch3)=/.test(String(location.search || '') + String(location.hash || ''));
-              if(!viaShortcut && !ch3Open()) goTranslatorMain();
-            }
-          }
+          if(document.hidden){ lsSet(LS_BG_STANDBY, '0'); }
+          else { lsSet(LS_BG_STANDBY, '0'); }
         }catch(e){}
       });
     }catch(e2){}
-    /* 앱이 백그라운드에서 돌아올 때(네이티브 onPause/onResume 훅이 있으면 함께) */
+    /* 앱이 백그라운드에서 돌아올 때(네이티브 onPause/onResume 훅이 있으면 함께) — v372: 유지 */
     try{
       if(typeof window.jb342 && typeof window.jb342.on === 'function'){
-        window.jb342.on('pause', function(){ if(ch3Open()){ lsSet(LS_BG_STANDBY, '1'); closeCh3ByApi(); } });
-        window.jb342.on('resume', function(){ if(lsGet(LS_BG_STANDBY) === '1'){ lsSet(LS_BG_STANDBY, ''); if(!ch3Open()) goTranslatorMain(); } });
+        window.jb342.on('pause', function(){ /* v372: 화면 유지 */ });
+        window.jb342.on('resume', function(){ /* v372: 화면 유지 */ });
       }
     }catch(e3){}
   }

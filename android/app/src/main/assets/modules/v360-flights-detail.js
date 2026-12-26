@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';

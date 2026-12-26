@@ -214,6 +214,7 @@
   function paintBoardIcon(){
     try{
       var ico = document.querySelector ? document.querySelector('#v276IcoBoard .v276ico') : null;
+      if(ico && ico.getAttribute && ico.getAttribute('data-v372-ico')) return;   /* v372: A안 SVG 아이콘 우선 */
       if(ico && ico.textContent !== BOARD_ICO) ico.textContent = BOARD_ICO;
     }catch(e){}
   }

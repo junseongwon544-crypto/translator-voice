@@ -55,17 +55,17 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 367 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
+check('①-1 build.gradle.kts versionCode 372 · versionName "1.0.167"',
+      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.171') == 2
-      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
-      and "if(!ver) ver = '1.0.' + '171';" in html and '1.0.167' not in html)
+      html.count('June bee Version 1.0.172') == 2
+      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
+      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.167' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/367',
-      V160.count('June bee Version 1.0.171') == 7 and 'June bee Version 1.0.171' in V349F
-      and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
+      V160.count('June bee Version 1.0.172') == 7 and 'June bee Version 1.0.172' in V349F
+      and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
 check('①-4 v367 신규 모듈 2개 모두 version 367 · 기존 모듈 VERSION 367 · 잔존 VERSION = 366 0',
-      all(('var VERSION = 371;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
+      all(('var VERSION = 372;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
       and all(('var VERSION = 366;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 366,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -98,14 +98,14 @@ except ImportError:
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else None
-check('①-10 notices.js 한국어 맨 위 = v367 업데이트 (One by One · 풍경 분리 · Google 로그인 · 라멘 힌트 · 느려짐 · 명함) · v366 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
-      and 'One by One' in nb and '풍경' in nb and 'Google 로그인' in nb and 'ramen' in nb and '느려지지' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
+      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -482,7 +482,7 @@ try:
         }"""))
         check('⑧-8 친구 탭 맨 위 Google 로그인 카드 · 버튼 "Google로 로그인" · 로그인 전(카드 표시) · clientId = AndroidBridge.beechatGoogleClientId()',
               L0['card'] and L0['first'] == 'v367AuthCard' and L0['btn'] == 'Google로 로그인' and L0['logged'] is False
-              and L0['ver'] == 371 and L0['cid'].startswith('cid-test-web-client'), L0)
+              and L0['ver'] == 372 and L0['cid'].startswith('cid-test-web-client'), L0)
         # 카드 버튼 클릭 → 네이티브 Google 로그인 호출 (clientId 전달)
         pg.evaluate("() => { document.querySelector('#v367AuthCard [data-v367-auth=login]').click(); }")
         pg.wait_for_timeout(200)
@@ -613,10 +613,26 @@ try:
             pe: pe ? pe.textContent : '', meta: meta ? meta.textContent : '',
             scan: scan ? scan.textContent : '', copy: copy ? copy.textContent : '', edit: edit ? edit.textContent : '' });
         }"""))
-        check('⑧-21 친구 추가(QR·명함) 화면 안에서 내 명함 카드가 보임 · 프로필 편집 버튼 · 국적/상태 줄(상태 메시지) · 라벨 이모지 0',
-              B2['inHost'] and B2['vis'] and B2['disp'] != 'none' and B2['pe'] == '프로필 편집'
-              and '대구에서 놀러 왔어요' in B2['meta'] and B2['scan'] == 'QR 찍기' and B2['copy'] == '링크 복사' and B2['edit'] == '디지털 명함 편집', B2)
+        # v372: [QR] | [명함] 탭 분리 — QR 탭에서 QR·프로필 편집 확인 → 명함 탭에서 내 명함 카드 확인
+        check('⑧-21a QR 탭 — 프로필 편집 버튼 · 국적/상태 줄(상태 메시지) · QR 찍기 · 링크 복사 · 라벨 이모지 0 (v372 [QR]|[명함] 분리)',
+              B2['pe'] == '프로필 편집'
+              and '대구에서 놀러 왔어요' in B2['meta'] and B2['scan'] == 'QR 찍기' and B2['copy'] == '링크 복사', B2)
         pg.screenshot(path=os.path.join(SHOTS, 'v367_390_dark_add_qr.png'))
+        pg.evaluate("() => { try{ window.jb363Add.setTab('card'); }catch(e){} }")
+        pg.wait_for_timeout(500)
+        B2C = json.loads(pg.evaluate(r"""() => {
+          const w = document.getElementById('v358MyCard'); const host = document.getElementById('v363CardHost'); const edit = document.getElementById('v363CardEdit');
+          const cv = document.getElementById('v358MyCardCanvas');
+          const r = w ? w.getBoundingClientRect() : null; const cr = cv ? cv.getBoundingClientRect() : null;
+          return JSON.stringify({ inHost: !!(w && host && host.contains(w)), vis: !!(r && r.width > 0 && r.height > 0), disp: w ? getComputedStyle(w).display : 'none',
+            edit: edit ? edit.textContent : '', drawn: !!(cv && cv.getAttribute('data-v372-drawn') === '1'), cvW: cr ? Math.round(cr.width) : 0, cvH: cr ? Math.round(cr.height) : 0 });
+        }"""))
+        check('⑧-21b [명함] 탭 — 내 명함 카드가 보임(#v363CardHost 안 · 캔버스 실제 크기 · data-v372-drawn) · 디지털 명함 편집 버튼 · 라벨 이모지 0',
+              B2C['inHost'] and B2C['vis'] and B2C['disp'] != 'none' and B2C['edit'] == '디지털 명함 편집'
+              and B2C['drawn'] is True and B2C['cvW'] > 100 and B2C['cvH'] > 100, B2C)
+        pg.screenshot(path=os.path.join(SHOTS, 'v367_390_dark_add_card.png'))
+        pg.evaluate("() => { try{ window.jb363Add.setTab('qr'); }catch(e){} }")
+        pg.wait_for_timeout(350)
         pg.evaluate("() => { var b = document.getElementById('v363ProfileEditBtn'); if(b) b.click(); }")
         pg.wait_for_timeout(700)
         B3 = json.loads(pg.evaluate("() => JSON.stringify({ addHidden: !!(document.getElementById('v363Add') && document.getElementById('v363Add').hidden), sheet: !!document.querySelector('#ch3App .ch3-sheet'), nick: !!(document.getElementById('ch3NickInput')) })"))

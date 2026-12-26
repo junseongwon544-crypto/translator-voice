@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -390,11 +390,15 @@
   }
 
   /* ---------- 친구 탭 내 명함 카드 ---------- */
-  function paintMyCard(){
+  function paintMyCard(root){
     try{
-      var cv = el('v358MyCardCanvas'); if(!cv) return false;
+      /* v372: 카드가 아직 DOM 밖(buildMyCard 직후)일 때도 그릴 수 있게 root 안에서 canvas 를 찾는다 —
+         QR 모달 「명함」 탭에서 텅 빈 검은 네모로 보이던 버그 수정 */
+      var cv = (root && root.querySelector) ? root.querySelector('#v358MyCardCanvas') : el('v358MyCardCanvas');
+      if(!cv) return false;
       var ctx = cv.getContext ? cv.getContext('2d') : null; if(!ctx) return false;
       drawCard(ctx, cv.width || 900, cv.height || 1180, loadCard());
+      try{ cv.setAttribute('data-v372-drawn', '1'); }catch(e1){}
       return true;
     }catch(e){ return false; }
   }
@@ -411,7 +415,7 @@
     }
     var lab = w.querySelector('#v358MyCardLab'); if(lab) lab.textContent = t('myCard');
     var eb = w.querySelector('#v358MyCardEdit'); if(eb) eb.textContent = t('edit');
-    paintMyCard();
+    paintMyCard(w);
     return w;
   }
   function injectMyCard(){
@@ -441,6 +445,9 @@
       if(!hostEl) return false;
       var w = buildMyCard(); if(!w) return false;
       if(w.parentNode !== hostEl) hostEl.appendChild(w);
+      /* v372: DOM 에 붙인 뒤 다시 그린다 (캔버스 크기·폰트가 화면에 반영된 상태로) */
+      paintMyCard(w);
+      try{ setTimeout(function(){ try{ paintMyCard(w); }catch(e0){} }, 60); }catch(e1){}
       return true;
     }catch(e){ return false; }
   }

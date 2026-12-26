@@ -95,21 +95,21 @@ def contrast(hex1, hex2):
 # ======================================================================
 print('\n[① 버전 365 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v365]')
 # ======================================================================
-check('build.gradle.kts versionCode 365 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
+check('build.gradle.kts versionCode 372 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 165 · V265_VERSION_CODE 365 · 1.0.164 잔존 0',
-      html.count('June bee Version 1.0.171') == 2
-      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
-      and "if(!ver) ver = '1.0.' + '171';" in html and '1.0.164' not in html)
+      html.count('June bee Version 1.0.172') == 2
+      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
+      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.164' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/365',
-      V160.count('June bee Version 1.0.171') == 7 and '1.0.164' not in V160
-      and 'June bee Version 1.0.171' in V349F and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
+      V160.count('June bee Version 1.0.172') == 7 and '1.0.164' not in V160
+      and 'June bee Version 1.0.172' in V349F and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
 mods_v365 = ['v365-live.js', 'v364-location.js', 'v361-beechat-id.js', 'v356-front.js', 'v358-place-photo.js', 'v341-qr-share.js', 'v339-keep-and-layout.js', 'v318-stereo-tier.js', 'v347-quick-sheet.js']
 check('모듈 VERSION 365 — v365-live · v364-location · v361-beechat-id · v356-front · v358-place-photo · v341-qr-share · v318 · v347-quick-sheet',
-      'var VERSION = 371;' in mod('v365-live.js') and 'var VERSION = 371;' in mod('v364-location.js')
-      and 'var VERSION = 371;' in mod('v361-beechat-id.js') and 'var VERSION = 371;' in mod('v356-front.js')
-      and 'var VERSION = 371;' in mod('v358-place-photo.js') and 'var VERSION = 371;' in mod('v341-qr-share.js')
-      and 'version: 371,' in mod('v318-stereo-tier.js') and 'version: 371,' in mod('v339-keep-and-layout.js'))
+      'var VERSION = 372;' in mod('v365-live.js') and 'var VERSION = 372;' in mod('v364-location.js')
+      and 'var VERSION = 372;' in mod('v361-beechat-id.js') and 'var VERSION = 372;' in mod('v356-front.js')
+      and 'var VERSION = 372;' in mod('v358-place-photo.js') and 'var VERSION = 372;' in mod('v341-qr-share.js')
+      and 'version: 372,' in mod('v318-stereo-tier.js') and 'version: 372,' in mod('v339-keep-and-layout.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.164 · VERSION = 364 · version: 364 잔존 0',
       '1.0.164' not in all_mod_txt and 'VERSION = 364;' not in all_mod_txt and 'version: 364' not in all_mod_txt)
@@ -142,15 +142,15 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v365 업데이트 (자동 번역 ON · 뒤로 가기 · 이모지 정리 · 워커 실연동 · 풍경 카드 · 골드 대비) · v364 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
-      and '자동 번역' in nb and '뒤로' in nb and '이모지' in nb and '워커' in nb and '풍경' in nb and '골드' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
+      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -395,7 +395,7 @@ try:
         ctx, pg, errs, calls = mk_ctx(browser, 390, 'dark', 'ko')
         check('#18 런타임 — window.JB_CH3_API_BASE === "https://june-bee-ai.junseongwon544.workers.dev/ch3" · jb365Live.version 365 · 세션 없으면 isLive() false(mock 유지)',
               json.loads(pg.evaluate("() => JSON.stringify({base: window.JB_CH3_API_BASE, ver: window.jb365Live && window.jb365Live.version, live: window.jb365Live && window.jb365Live.isLive(), mock: (window.JB_CH3_MESSENGER && JB_CH3_MESSENGER.isMock) ? JB_CH3_MESSENGER.isMock() : null})"))
-              == {'base': 'https://june-bee-ai.junseongwon544.workers.dev/ch3', 'ver': 371, 'live': False, 'mock': True})
+              == {'base': 'https://june-bee-ai.junseongwon544.workers.dev/ch3', 'ver': 372, 'live': False, 'mock': True})
 
         # 자주 쓰는 말 펼치기
         pg.evaluate("() => { var b = document.getElementById('v178PhraseToggle'); if(b) b.click(); }")

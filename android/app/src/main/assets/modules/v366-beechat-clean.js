@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var LP_MS = 520;
   function lang(){
@@ -341,23 +341,33 @@
     var pinned = !!jmap(LS_PIN)[rid];
     var muted = !!(r.muted || r.notify === false);
     var html = shHead(r.name || '');
-    html += row('pin', pinned ? t('unpinTop') : t('pinTop'));
-    html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
-    html += row('leave', t('leaveChat'));
-    if(r.type === 'group') html += row('delRoom', t('deleteChat'), '', 'danger');
+    if (r.left) {
+      /* v372: 이미 나간 방 — 삭제(목록에서 완전히 지우기)만 보여 준다 */
+      html += row('delRoom', t('deleteChat'), '<small>' + esc(t('deleteChatDesc')) + '</small>', 'danger');
+    } else {
+      html += row('pin', pinned ? t('unpinTop') : t('pinTop'));
+      html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
+      html += row('leave', t('leaveChat'));
+      /* v372: 1:1 방도 나가기 뒤 목록에서 완전히 지우는 삭제 옵션 제공 */
+      html += row('delRoom', t('deleteChat'), '', 'danger');
+    }
     html += '<button type="button" class="v366shRow" data-v366-sh="close"><b>' + esc(t('cancel')) + '</b></button>';
     openSheet(html);
   }
-  /* 방 안 ⋮ 더보기 — 알림 끄기/켜기 · 나가기 */
+  /* 방 안 ⋮ 더보기 — 알림 끄기/켜기 · 나가기 · 삭제 */
   function openRoomMore(){
     var st = ch3state(); if(!st || !st.room) return;
     var r = st.room; var rid = st.roomId || r.roomId;
     CUR = { kind: 'roommore', rid: rid };
     var muted = !!(r.muted || r.notify === false || r.state === 'request');
     var html = shHead(r.name || '');
-    html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
-    html += row('leave', t('leaveChat'));
-    if(r.type === 'group') html += row('delRoom', t('deleteChat'), '', 'danger');
+    if (r.left) {
+      html += row('delRoom', t('deleteChat'), '<small>' + esc(t('deleteChatDesc')) + '</small>', 'danger');
+    } else {
+      html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
+      html += row('leave', t('leaveChat'));
+      html += row('delRoom', t('deleteChat'), '', 'danger');
+    }
     html += '<button type="button" class="v366shRow" data-v366-sh="close"><b>' + esc(t('cancel')) + '</b></button>';
     openSheet(html);
   }
@@ -626,6 +636,8 @@
           var body = String(d.body || d.preview || d.title || '');
           toast('BeeChat · ' + label + (body ? ': ' + body : ''));
           try{ var mm = M(); if(mm && typeof mm.notifyIncoming === 'function') mm.notifyIncoming(rid, 'BeeChat', body || label, String(d.msgId || d.messageId || '')); }catch(eN){}
+          /* v372 ⚡ FCM ch3_message 수신 → 폴링 주기(1.5초)를 기다리지 않고 즉시 messages?since= 1회 fetch */
+          try{ if (ty === 'ch3_msg' || wty === 'ch3_message'){ if (mm && typeof mm.pollNow === 'function'){ setTimeout(function(){ try{ mm.pollNow(); }catch(eP0){} }, 30); } } }catch(eP1){}
           return true;
         }catch(e){ return false; }
       };

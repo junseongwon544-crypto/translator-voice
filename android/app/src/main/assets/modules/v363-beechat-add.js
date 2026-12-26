@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -42,11 +42,12 @@
   var T = {
     addTitle:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
     addAria:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
-    tabQr:{ko:'QR·명함', en:'QR·Card', ja:'QR・名刺', zh:'二维码·名片', th:'QR·นามบัตร', vi:'QR·Danh thiếp', es:'QR·Tarjeta'},
+    tabQr:{ko:'QR', en:'QR', ja:'QR', zh:'QR', th:'QR', vi:'QR', es:'QR'},
+    tabCard:{ko:'명함', en:'Card', ja:'名刺', zh:'名片', th:'นามบัตร', vi:'Danh thiếp', es:'Tarjeta'},
     tabId:{ko:'친구 검색', en:'Friend search', ja:'友だち検索', zh:'好友搜索', th:'ค้นหาเพื่อน', vi:'Tìm bạn bè', es:'Buscar amigos'},
     secFindById:{ko:'ID로 찾기', en:'Search by ID', ja:'IDで探す', zh:'按 ID 搜索', th:'ค้นหาด้วย ID', vi:'Tìm bằng ID', es:'Buscar por ID'},
     secFindNear:{ko:'주변 친구 찾기', en:'Find friends nearby', ja:'近くの友だちを探す', zh:'查找附近的好友', th:'ค้นหาเพื่อนใกล้เคียง', vi:'Tìm bạn bè gần đây', es:'Buscar amigos cercanos'},
-    nearSoon:{ko:'준비 중이에요 · 주변의 BeeChat 친구를 찾아 드릴게요', en:'Coming soon · We will help you find BeeChat friends nearby', ja:'準備中です · 近くの BeeChat の友だちを探してあげます', zh:'准备中 · 将为您查找附近的 BeeChat 好友', th:'กำลังเตรียมการ · จะช่วยค้นหาเพื่อน BeeChat ใกล้เคียงให้', vi:'Sắp ra mắt · Chúng tôi sẽ giúp bạn tìm bạn bè BeeChat gần đây', es:'Próximamente · Te ayudaremos a encontrar amigos de BeeChat cerca'},
+    nearEmptyNote:{ko:'상대도 최근 10분 내 체크인해야 떠요', en:'The other person also needs to check in within the last 10 minutes to appear', ja:'相手も最近10分以内にチェックインしないと表示されません', zh:'对方也需要在最近10分钟内签到才会显示', th:'อีกฝ่ายต้องเช็กอินภายใน 10 นาทีล่าสุดจึงจะแสดง', vi:'Người kia cũng cần check-in trong 10 phút gần đây mới hiện ra', es:'La otra persona también debe hacer check-in en los últimos 10 minutos para aparecer'},
     backAria:{ko:'뒤로', en:'Back', ja:'戻る', zh:'返回', th:'ย้อนกลับ', vi:'Quay lại', es:'Atrás'},
     closeAria:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     qrAria:{ko:'내 BeeChat 명함 QR', en:'My BeeChat card QR', ja:'マイBeeChat名刺QR', zh:'我的 BeeChat 名片二维码', th:'QR นามบัตร BeeChat ของฉัน', vi:'QR danh thiếp BeeChat của tôi', es:'QR de mi tarjeta BeeChat'},
@@ -159,6 +160,8 @@
         '.v363-tabs{flex:none;display:flex;gap:8px;padding:10px 12px 6px;background:var(--v363-bg,#F2F3F5)}' +
         '.v363-tab{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px;border-radius:14px;border:1.5px solid var(--v363-line2,#CFD3DB);background:var(--v363-surf,#fff);color:var(--v363-sub,#474E5C);font-family:inherit;font-size:13px;font-weight:900;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.v363-tab.on{background:#FFD43B;border-color:#2B2110;color:#171200;box-shadow:0 1.5px 0 #2B2110}' +
+        '.v363-tabs[hidden]{display:none !important}' +
+        '.v363-cardpane{display:block;margin:6px 0 0}' +
         'html[data-theme="dark"] .v363-tab.on{border-color:#C9A300;color:#171200;box-shadow:0 1.5px 0 #C9A300}' +
         '.v363-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 12px 16px;overscroll-behavior:contain}' +
         '.v363-pane{display:block}' +
@@ -413,7 +416,12 @@
         '<button type="button" class="v363-subbtn" id="v363CopyBtn">' + esc(t('copyBtn')) + '</button>' +
       '</div>' +
       '<div class="v363-airhost" id="v363AirHost"></div>' +
-      /* v367 (#26 후속): 내 명함 카드(친구 탭 메인에서는 숨김)를 이 화면 안에서 보여 준다 */
+    '</section>';
+  }
+
+  /* ---------- 탭 ② 명함 (v372: QR·명함 → [QR] | [명함] 분리 · 디지털 내 명함 카드 정상 렌더링) ---------- */
+  function cardPaneHtml(){
+    return '<section class="v363-pane v363-cardpane" id="v363PaneCard" role="tabpanel" aria-labelledby="v363TabCard" data-v363-pane="card">' +
       '<div class="v363-cardhost" id="v363CardHost"></div>' +
       '<button type="button" class="v363-cardedit" id="v363CardEdit">' + esc(t('cardEdit')) + '</button>' +
     '</section>';
@@ -441,7 +449,7 @@
       '</div>' +
       '<div class="v363-sec v363-secnear" id="v363SecNear">' +
         '<h3 class="v363-secttl" id="v363SecNearTtl">' + esc(t('secFindNear')) + '</h3>' +
-        '<p class="v363-nearnote" id="v363NearNote">' + esc(t('nearSoon')) + '</p>' +
+        '<p class="v363-nearnote" id="v363NearNote" hidden></p>' +
       '</div>' +
     '</section>';
   }
@@ -574,6 +582,7 @@
       '</header>' +
       '<nav class="v363-tabs" role="tablist">' +
         '<button type="button" class="v363-tab" id="v363TabQr" role="tab" data-v363-tab="qr" aria-selected="false"></button>' +
+        '<button type="button" class="v363-tab" id="v363TabCard" role="tab" data-v363-tab="card" aria-selected="false"></button>' +
         '<button type="button" class="v363-tab" id="v363TabId" role="tab" data-v363-tab="id" aria-selected="false"></button>' +
       '</nav>' +
       '<div class="v363-body" id="v363Body"></div>' +
@@ -585,6 +594,7 @@
     el('v363AddBack').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} closeModal(); });
     el('v363AddClose').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} closeModal(); });
     el('v363TabQr').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} setTab('qr'); });
+    el('v363TabCard').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} setTab('card'); });
     el('v363TabId').addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} setTab('id'); });
     return m;
   }
@@ -598,13 +608,21 @@
       el('v363AddClose').textContent = '✕';
       el('v363AddClose').setAttribute('aria-label', t('closeAria'));
       el('v363AddClose').title = t('closeAria');
+      /* v372: ▦ QR 모달 탭 = [QR] | [명함] 2개 · 👤+ 친구 검색은 탭 없이 id 화면 직행 */
+      el('v363AddTitle').textContent = (ST.tab === 'id') ? t('tabId') : t('addTitle');
       el('v363TabQr').textContent = t('tabQr');
+      el('v363TabCard').textContent = t('tabCard');
       el('v363TabId').textContent = t('tabId');
-      var onQr = ST.tab !== 'id';
-      el('v363TabQr').className = 'v363-tab' + (onQr ? ' on' : '');
-      el('v363TabId').className = 'v363-tab' + (onQr ? '' : ' on');
-      el('v363TabQr').setAttribute('aria-selected', onQr ? 'true' : 'false');
-      el('v363TabId').setAttribute('aria-selected', onQr ? 'false' : 'true');
+      var nav = m.querySelector('.v363-tabs'); if (nav) nav.hidden = (ST.tab === 'id');
+      /* v372: ▦ QR 모달의 상단 탭은 [QR] | [명함] 두 개만 — 친구 검색 탭 버튼은 id 화면 전용(숨김) */
+      try{ el('v363TabId').style.display = (ST.tab === 'id') ? '' : 'none'; }catch(eTid){}
+      var isQr = ST.tab === 'qr', isCard = ST.tab === 'card', isId = ST.tab === 'id';
+      el('v363TabQr').className = 'v363-tab' + (isQr ? ' on' : '');
+      el('v363TabCard').className = 'v363-tab' + (isCard ? ' on' : '');
+      el('v363TabId').className = 'v363-tab' + (isId ? ' on' : '');
+      el('v363TabQr').setAttribute('aria-selected', isQr ? 'true' : 'false');
+      el('v363TabCard').setAttribute('aria-selected', isCard ? 'true' : 'false');
+      el('v363TabId').setAttribute('aria-selected', isId ? 'true' : 'false');
       m.setAttribute('data-v363-tab', ST.tab);
     }catch(e){}
   }
@@ -623,23 +641,29 @@
         try{ closeModal(); }catch(e1){}
         try{ openProfileEditFromId(); }catch(e2){}
       });
-      var ce = el('v363CardEdit');
-      if(ce) ce.addEventListener('click', function(ev){
-        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
-        try{ if(window.jb358Card && typeof window.jb358Card.open === 'function') window.jb358Card.open(); }catch(e1){}
-      });
       var mk = el('v363QrId');
-      if(mk && mk.getAttribute && mk.getAttribute('data-v363-makeid') === '1') mk.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} setTab('id'); });
+      if(mk && mk.getAttribute && mk.getAttribute('data-v363-makeid') === '1') mk.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} openProfileEditFromId(); });
       paintQr();
       /* 밀기·당기기 — v347 카드를 이 탭 안에 붙인다 (친구 탭 메인에서는 숨김) */
       var host = el('v363AirHost');
       if(host && window.jb347Ch3 && typeof window.jb347Ch3.injectAirCard === 'function'){
         window.jb347Ch3.injectAirCard(host);
       }
-      /* v367 (#26 후속): 내 명함 카드도 이 화면 안에 붙인다 (친구 탭 메인에서는 숨김) */
+    }catch(e){}
+  }
+  /* ---------- 탭 ② 명함 — 디지털 내 명함 카드를 붙이고 (다시) 그린다 ---------- */
+  function bindCardPane(){
+    try{
+      var ce = el('v363CardEdit');
+      if(ce) ce.addEventListener('click', function(ev){
+        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
+        try{ if(window.jb358Card && typeof window.jb358Card.open === 'function') window.jb358Card.open(); }catch(e1){}
+      });
       var chost = el('v363CardHost');
       if(chost && window.jb358Card && typeof window.jb358Card.mountInto === 'function'){
         window.jb358Card.mountInto(chost);
+        if (typeof window.jb358Card.paint === 'function'){ try{ window.jb358Card.paint(chost); }catch(eP){} }
+        else if (typeof window.jb358Card.repaint === 'function'){ try{ window.jb358Card.repaint(chost); }catch(eP2){} }
       }
     }catch(e){}
   }
@@ -671,12 +695,13 @@
     try{
       var body = el('v363Body'); if(!body) return;
       stopPoll();
-      body.innerHTML = (ST.tab === 'id') ? idPaneHtml() : qrPaneHtml();
-      if(ST.tab === 'id') bindIdPane(); else bindQrPane();
+      if (ST.tab === 'id'){ body.innerHTML = idPaneHtml(); bindIdPane(); }
+      else if (ST.tab === 'card'){ body.innerHTML = cardPaneHtml(); bindCardPane(); }
+      else { body.innerHTML = qrPaneHtml(); bindQrPane(); }
     }catch(e){}
   }
   function setTab(tab){
-    ST.tab = (tab === 'id') ? 'id' : 'qr';
+    ST.tab = (tab === 'id') ? 'id' : (tab === 'card' ? 'card' : 'qr');
     paintHead();
     renderPane();
     return ST.tab;
@@ -686,7 +711,7 @@
       injectCss();
       var m = ensureModal();
       ST.open = true;
-      ST.tab = (tab === 'id') ? 'id' : 'qr';
+      ST.tab = (tab === 'id') ? 'id' : (tab === 'card' ? 'card' : 'qr');
       window.__v363OpenAt = Date.now();
       paintHead();
       renderPane();

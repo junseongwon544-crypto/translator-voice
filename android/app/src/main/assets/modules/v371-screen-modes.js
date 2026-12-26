@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 371;
+  var VERSION = 372;
   var KEY_MAIN = 'jb371_screen_main_v1';   /* translator | assistant */
   var KEY_LEFT = 'jb371_screen_left_v1';   /* community  | beechat   */
   var OLD_SM = 'jb356_screenmode_v1';      /* 옛 왼쪽 선택: community|beechat|normal */
