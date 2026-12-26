@@ -81,20 +81,20 @@ def rows(text):
 print('\n[① 버전 363 / 1.0.165 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v363]')
 # ======================================================================
 check('build.gradle.kts versionCode 363 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*366\b', GRADLE_TXT) is not None and 'versionName = "1.0.166"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.162 잔존 0',
-      html.count('June bee Version 1.0.166') == 2
-      and "var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;" in html
-      and "if(!ver) ver = '1.0.' + '166';" in html and '1.0.162' not in html)
+      html.count('June bee Version 1.0.167') == 2
+      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
+      and "if(!ver) ver = '1.0.' + '167';" in html and '1.0.162' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/363',
-      V160.count('June bee Version 1.0.166') == 7 and '1.0.162' not in V160
-      and 'June bee Version 1.0.166' in V349F and "var VERSION = '1.0.166', VERSION_CODE = 366;" in V342B)
+      V160.count('June bee Version 1.0.167') == 7 and '1.0.162' not in V160
+      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
 check('모듈 VERSION 363 — v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 366;' in BECHAT and 'var VERSION = 366;' in CH3ID and 'var VERSION = 366;' in ADD
-      and 'var VERSION = 366;' in mod('v356-front.js') and 'var VERSION = 366;' in mod('v361-status-slot.js')
-      and 'var VERSION = 366;' in mod('v355-deals-banner.js')
-      and 'version: 366, open: open,' in mod('v347-flights.js') and 'version: 366, T: V349_T' in V349F
-      and 'version: 366,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 367;' in BECHAT and 'var VERSION = 367;' in CH3ID and 'var VERSION = 367;' in ADD
+      and 'var VERSION = 367;' in mod('v356-front.js') and 'var VERSION = 367;' in mod('v361-status-slot.js')
+      and 'var VERSION = 367;' in mod('v355-deals-banner.js')
+      and 'version: 367, open: open,' in mod('v347-flights.js') and 'version: 367, T: V349_T' in V349F
+      and 'version: 367,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.162 · VERSION = 362 · version: 362 잔존 0',
       '1.0.162' not in all_mod_txt and 'VERSION = 362;' not in all_mod_txt and 'version: 362,' not in all_mod_txt and 'version: 362' not in all_mod_txt)
@@ -131,15 +131,15 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · 명함 내보내기 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v365 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v366'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -334,7 +334,7 @@ try:
               A0['air'] is False and A0['airInMain'] is False and A0['airBtn'] is False, (A0['air'], A0['airInMain']))
         # v366 (#32): 하단 5탭 대칭 — 친구 | 채팅 | 단체방 | 자동 예약(PRO) | 요청
         check('A2 친구 탭 기존 기능 유지 — v361 검색창 맨 위 · 추천 친구 · 친구 목록 · 하단 5탭(친구·채팅·단체방·자동 예약·요청) · BeeChat 런처 알약 유지',
-              A0['searchBoxFirst'] == 'v361SearchBox' and '추천 친구' in A0['mainTxt'] and '친구 목록' in A0['mainTxt']
+              A0['searchBoxFirst'] in ('v361SearchBox', 'v367AuthCard') and '추천 친구' in A0['mainTxt'] and '친구 목록' in A0['mainTxt']
               and len(A0['tabs']) == 5 and A0['tabs'][0] == '친구' and 'BeeChat' in A0['launcher'], (A0['tabs'], A0['launcher']))
         pg.screenshot(path=os.path.join(SHOTS, 'v363_390_dark_friends_main.png'))
 
@@ -379,6 +379,8 @@ try:
             scan: (document.getElementById('v363QrScanBtn')||{}).textContent || '',
             copy: (document.getElementById('v363CopyBtn')||{}).textContent || '',
             edit: (document.getElementById('v363CardEdit')||{}).textContent || '',
+            pe: (document.getElementById('v363ProfileEditBtn')||{}).textContent || '',
+            meta: (document.getElementById('v363QrMeta')||{}).textContent || '',
             shareRect: document.getElementById('v363ShareBtn') ? (function(){ var r=document.getElementById('v363ShareBtn').getBoundingClientRect(); return {w:Math.round(r.width), h:Math.round(r.height), l:Math.round(r.left), r:Math.round(r.right), b:Math.round(r.bottom)}; })() : null,
             overflow: document.documentElement.scrollWidth > window.innerWidth
           }); }"""))
@@ -400,10 +402,11 @@ try:
         except Exception as exc:  # noqa: BLE001
             dec = 'nodecode:' + str(exc)[:40]
         check('C3 그린 QR 을 디코드하면 내 초대 링크(?invite=코드)로 읽힘', dec == C0['info'].get('link') and 'https://june-bee.pages.dev/?invite=' in dec, dec)
-        check('C4 카드에 @ID 미발급 → "ID 만들기" 칩 · 아래 둥근 공유 버튼 "공유 / 내보내기" · 보조 📷 QR 찍기 · 📋 링크 복사 · 🪪 디지털 명함 편집',
-              C0['idTxt'] == 'ID 만들기' and C0['makeIdBtn'] and C0['share'] == '공유 / 내보내기' and C0['scan'] == '📷 QR 찍기'
-              and C0['copy'] == '📋 링크 복사' and C0['edit'] == '🪪 디지털 명함 편집'
-              and C0['shareRect']['w'] <= 330 and C0['shareRect']['h'] >= 44 and C0['shareRect']['l'] >= 0 and C0['shareRect']['r'] <= 390, C0['shareRect'])
+        check('C4 카드에 @ID 미발급 → "ID 만들기" 칩 · 아래 둥근 공유 버튼 "공유 / 내보내기" · 보조 [프로필 편집 · QR 찍기 · 링크 복사] (v367 이모지 제거) · "디지털 명함 편집" · 국적/상태 줄',
+              C0['idTxt'] == 'ID 만들기' and C0['makeIdBtn'] and C0['share'] == '공유 / 내보내기' and C0['scan'] == 'QR 찍기'
+              and C0['copy'] == '링크 복사' and C0['edit'] == '디지털 명함 편집' and C0['pe'] == '프로필 편집'
+              and 'KR' in C0['meta']
+              and C0['shareRect']['w'] <= 330 and C0['shareRect']['h'] >= 44 and C0['shareRect']['l'] >= 0 and C0['shareRect']['r'] <= 390, (C0['shareRect'], C0['meta'], C0['pe']))
         pg.screenshot(path=os.path.join(SHOTS, 'v363_390_dark_add_qr.png'))
 
         # 링크 복사 (clipboard 스텁)
@@ -720,7 +723,7 @@ try:
             ko_leak = bool(HANGUL.search(all_txt)) if lang != 'ko' else False
             if lang == 'ko':
                 check('H[ko] 한국어 — 제목 "Bee 친구 추가" · 탭 [QR·명함, Bee ID] · 푸터 버전 1.0.165 · jb363Add.version 363',
-                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', 'Bee ID'] and 'June bee Version 1.0.166' in H0['ver'] and H0['addVer'] == 366,
+                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', 'Bee ID'] and 'June bee Version 1.0.167' in H0['ver'] and H0['addVer'] == 367,
                       (H0['title'], H0['tabs'], H0['ver']))
             else:
                 check('H[%s] 모달 전체 문구(제목·탭·카드·버튼·밀기·당기기·Bee ID)에 한글 0 · 제목 번역됨' % lang,

@@ -49,7 +49,9 @@ object BeeChatFirebaseAuth {
         serverClientId: String,
         onResult: (ok: Boolean, idToken: String?, email: String?, error: String?) -> Unit
     ) {
-        if (!ready(activity)) { onResult(false, null, null, "not_configured"); return }
+        // v367: 챕터3 워커 POST /ch3/auth/google 은 **Google ID 토큰**을 Google tokeninfo 로 검증한다(aud = Web client ID).
+        //   → FirebaseApp 초기화(google-services.json) 없이도 Credential Manager Google 로그인만으로 동작해야 한다.
+        //   (v343 초안은 FirebaseApp 이 없으면 not_configured 로 막고 Firebase ID 토큰을 돌려줬는데, 워커의 aud 검증과 맞지 않았다)
         if (serverClientId.isBlank()) { onResult(false, null, null, "no_server_client_id"); return }
         try {
             val option = GetGoogleIdOption.Builder()
@@ -71,19 +73,14 @@ object BeeChatFirebaseAuth {
                             cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                             val g = GoogleIdTokenCredential.createFrom(cred.data)
                             val googleIdToken = g.idToken
-                            val fbCred = GoogleAuthProvider.getCredential(googleIdToken, null)
-                            FirebaseAuth.getInstance().signInWithCredential(fbCred)
-                                .addOnCompleteListener(activity) { t ->
-                                    if (!t.isSuccessful) {
-                                        onResult(false, null, null, t.exception?.message ?: "firebase_signin_failed")
-                                        return@addOnCompleteListener
-                                    }
-                                    val u = t.result?.user
-                                    u?.getIdToken(false)?.addOnCompleteListener(activity) { tt ->
-                                        val tok = if (tt.isSuccessful) tt.result?.token else googleIdToken
-                                        onResult(tok != null, tok, u?.email, if (tok == null) "no_token" else null)
-                                    }
+                            val email = g.id
+                            /* 곁가지: Firebase 가 초기화돼 있으면 Firebase 로그인도 해 둔다 — 실패해도 Google ID 토큰 로그인은 성공 */
+                            try {
+                                if (ready(activity)) {
+                                    FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(googleIdToken, null))
                                 }
+                            } catch (t: Throwable) { Log.w(TAG, "Firebase 곁가지 로그인 실패: ${t.message}") }
+                            onResult(true, googleIdToken, email, null)
                         } else {
                             onResult(false, null, null, "unexpected_credential:" + cred.type)
                         }

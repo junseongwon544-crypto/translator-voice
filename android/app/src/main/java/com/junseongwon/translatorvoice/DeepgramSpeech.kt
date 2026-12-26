@@ -404,12 +404,40 @@ class DeepgramSpeech(private val context: Context) {
          *     큰 숫자 10000000000000 로 바꿔 버렸다 (준 제보 2026-12-20 02:26: "건축가구 10000000000000 기술사").
          *     구두점(punctuate)은 그대로 켠다. 다른 언어는 smart_format=true 그대로.
          */
+        /**
+         * v367 🍜 영어 스트림 단어 힌트(keyterm) — 준 제보: 한국어 마이크로는 「라면」을 잘 받아쓰는데
+         *   영어(language=en) 스트림에 한국식 발음 「라멘」이라고 말하면 못 알아듣는다.
+         *   · Deepgram Nova-3 **Keyterm Prompting** (`keyterm` 쿼리 파라미터 · 반복 = 낱말마다 하나 · 가중치(:0.15)·콤마·세미콜론 금지
+         *     · 요청당 500 토큰 한도 · 문서 권장 20~50개 → 40개만 넣는다)
+         *     https://developers.deepgram.com/docs/keyterm
+         *   · nova-3 에서만 동작(우리 MODEL = nova-3) · 한국어(ko)·다국어(multi) 스트림에는 붙이지 않는다
+         *   · 문서 확인(2026-12-26): Nova-3 `language=multi` 는 55개 언어에 한국어(ko)도 포함하지만
+         *     이 앱은 한국어·상대 언어를 각각 별도 스트림(ko · en)으로 열기 때문에 기존 배치를 그대로 둔다.
+         */
+        val KEYTERMS_EN = listOf(
+            "ramen", "udon", "soba", "pho", "pad thai", "tom yum", "sushi", "tempura", "takoyaki", "okonomiyaki",
+            "bibimbap", "kimchi", "tteokbokki", "bulgogi", "naengmyeon", "samgyeopsal", "galbi", "dakgalbi",
+            "dim sum", "xiaolongbao", "hot pot", "jiaozi", "banh mi", "bun cha", "spring roll", "nasi goreng",
+            "satay", "rendang", "biryani", "taco", "burrito", "quesadilla", "paella", "tapas", "croissant",
+            "gelato", "tiramisu", "matcha", "boba", "massage", "hostel"
+        )
+        /** v367: 영어(en) 스트림에만 붙는 `&keyterm=…` 쿼리 조각 — 공백은 + 로 인코딩(문서 허용) · 그 밖 언어는 "" */
+        fun keytermQuery(dgLang: String): String {
+            val l = dgLang.trim().lowercase()
+            if (!(l == "en" || l.startsWith("en-") || l.startsWith("en_"))) return ""
+            val sb = StringBuilder()
+            for (k in KEYTERMS_EN) sb.append("&keyterm=").append(java.net.URLEncoder.encode(k, "UTF-8"))
+            return sb.toString()
+        }
+
         fun streamUrl(dgLang: String, endpointingMs: Long): String {
             val ep = endpointingMs.coerceIn(MIN_ENDPOINTING_MS, MAX_ENDPOINTING_MS)
             val smartFormat = if (dgLang.trim().lowercase().startsWith("ko")) "false" else "true"
+            /* v367: 영어 스트림에는 음식·여행 키텀 부스트(keyterm)를 붙인다 — 한국식 「라멘」 → ramen */
+            val keyterms = keytermQuery(dgLang)
             return "$WS_ENDPOINT?model=$MODEL&language=$dgLang&encoding=linear16" +
                 "&sample_rate=$SAMPLE_RATE&channels=1&interim_results=true" +
-                "&punctuate=true&smart_format=$smartFormat&endpointing=$ep&vad_events=true"
+                "&punctuate=true&smart_format=$smartFormat&endpointing=$ep&vad_events=true" + keyterms
         }
 
         /**

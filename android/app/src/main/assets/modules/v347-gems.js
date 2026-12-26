@@ -385,3 +385,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v367-loader — index.html 스크립트 줄을 늘리지 않고 v367 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v367-beechat-auth.js : 🐝 BeeChat 실서버 로그인 — Google 로그인 → POST /ch3/auth/google → jb_ch3_session → Bearer
+                            (친구 탭 로그인 카드 · 설정 Google 로그인 행 · 401 만료 안내 · 로그아웃)
+   · v367-perf.js        : ⚡ One by One 왕복 뒤 느려짐 점검 — __jbErrors 상한 60 · jb367Perf.snapshot() */
+(function v367Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v367-beechat-auth.js', 'v367-perf.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v367-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

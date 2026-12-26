@@ -188,7 +188,7 @@
     try{ dict = window.jb337 && window.jb337.T; }catch(e){ dict = null; }
     var key = (m === 'ear_phone') ? 'earT' : ((m === 'ear_pocket') ? 'pocketT' : 'faceT');
     try{ var e = dict && dict[key]; if(e) return e[langNow()] || e.ko || e.en || ''; }catch(e2){}
-    return (m === 'ear_phone') ? '핸즈프리 모드' : ((m === 'ear_pocket') ? '핸즈프리 이어폰 모드' : '마주 보고 대화');
+    return (m === 'ear_phone') ? '핸즈프리 모드' : ((m === 'ear_pocket') ? '핸즈프리 이어폰 모드' : 'One by One');
   }
   function ensureQuickBtn(){
     try{

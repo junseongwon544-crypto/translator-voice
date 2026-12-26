@@ -121,19 +121,19 @@ def row7(text, key):
 print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · 공지 v361]')
 # ======================================================================
 check('build.gradle.kts versionCode 360 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*366\b', GRADLE_TXT) is not None and 'versionName = "1.0.166"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.166') == 2
-      and "var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;" in html
-      and "ver = '1.0.' + '166'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.167') == 2
+      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
+      and "ver = '1.0.' + '167'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/360',
-      V160.count('June bee Version 1.0.166') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.166' in V349F and "var VERSION = '1.0.166', VERSION_CODE = 366;" in V342B)
+      V160.count('June bee Version 1.0.167') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -144,9 +144,9 @@ for f in sorted(os.listdir(MOD_DIR)):
         bad_syn.append((f, str(exc)[:60]))
 check('esprima 구문 검사 — modules/*.js 전체 OK', bad_syn == [], str(bad_syn)[:200])
 check('모듈 VERSION 361 — place-photo·flights·deals-banner·weather-fx·bizcard·v356-* · version: 360 · index 스크립트 태그 추가 0',
-      'var VERSION = 366;' in PLACE and 'var VERSION = 366;' in DEALS and 'var VERSION = 366;' in mod('v358-weather-fx.js')
-      and 'var VERSION = 366;' in mod('v358-bizcard.js') and 'var VERSION = 366;' in mod('v356-front.js')
-      and 'version: 366, open: open,' in FLIGHTS and 'version: 366,' in mod('v318-stereo-tier.js')
+      'var VERSION = 367;' in PLACE and 'var VERSION = 367;' in DEALS and 'var VERSION = 367;' in mod('v358-weather-fx.js')
+      and 'var VERSION = 367;' in mod('v358-bizcard.js') and 'var VERSION = 367;' in mod('v356-front.js')
+      and 'version: 367, open: open,' in FLIGHTS and 'version: 367,' in mod('v318-stereo-tier.js')
       and "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · CALL_PHONE · YoutubeAudioCaptureService',
@@ -157,7 +157,7 @@ m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
 check('notices.js v363 공지 — 한국어 맨 위 ncard (v363 업데이트 · Bee 친구 추가 · QR 카드 · Bee ID · Commons 근처 사진 · 도시명 · v362 아래로)',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb and 'Bee 친구 추가' in nb and 'QR 카드' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb
@@ -166,7 +166,7 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v366'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
@@ -213,8 +213,8 @@ check('place-photo — 폴백 4종(산악·바다·도시·들판) + 그라데�
       PLACE.count("k:'mountain'") == 1 and PLACE.count("k:'sea'") == 1 and PLACE.count("k:'city'") == 1 and PLACE.count("k:'field'") == 1
       and 'var FETCH_MS = 2500;' in PLACE and 'v358Place.noimg' in PLACE and 'toast(' not in PLACE
       and 'AbortController' in PLACE and 'function onImgError(box)' in PLACE)
-check("place-photo — 캐시: LS jb358_place_cache_v1 유지 · 24h TTL · 소스 버전 ':c1' (coordKey + CACHE_VER → '35.87,128.60,ko:c1') · jb169.geolocate 유지",
-      "var LS_CACHE = 'jb358_place_cache_v1';" in PLACE and "var CACHE_VER = ':c1';" in PLACE
+check("place-photo — 캐시: LS jb358_place_cache_v1 유지 · 24h TTL · 소스 버전 ':c1' (coordKey + CACHE_VER → '35.87,128.60,ko:c2') · jb169.geolocate 유지",
+      "var LS_CACHE = 'jb358_place_cache_v1';" in PLACE and "var CACHE_VER = ':c2';" in PLACE
       and 'var TTL = 24 * 3600 * 1000;' in PLACE
       and 'function coordKey(lat, lon){ return Number(lat).toFixed(2)' in PLACE
       and 'var key = coordKey(pos.lat, pos.lon) + CACHE_VER;' in PLACE
@@ -442,7 +442,7 @@ try:
           const box = document.getElementById('v358PlaceTrip'); const foot = document.getElementById('v210AiFooter');
           const gf = document.getElementById('v214IconGrid');
           const R = e => { if(!e) return null; const r = e.getBoundingClientRect(); return {l:Math.round(r.left), t:Math.round(r.top), r:Math.round(r.right), b:Math.round(r.bottom), w:Math.round(r.width), h:Math.round(r.height)}; };
-          const img = box ? box.querySelector('.v358PlaceImg') : null;
+          const img = box ? (box.querySelector('.v358PlaceImg.on, .v358PlaceImgB.on') || box.querySelector('.v358PlaceImg')) : null;
           const P = window.jb358Place;
           const exDist = P ? P.distText(P.haversineM(35.8714, 128.6014, 35.86883, 128.60211)) : '';
           let cache = {}; try{ cache = JSON.parse(localStorage.getItem('jb358_place_cache_v1') || '{}'); }catch(e){}
@@ -450,10 +450,10 @@ try:
             src: box ? box.getAttribute('data-v358-src') : '', name: box ? box.querySelector('.v358PlaceName').textContent : '',
             sub: box ? box.querySelector('.v358PlaceSub').textContent : '', kick: box ? box.querySelector('.v358PlaceKick').textContent : '',
             R: R(box), footR: R(foot), gridR: R(gf), cls: box ? box.className : '', ftype: box ? box.getAttribute('data-ftype') : '',
-            imgSrc: img ? img.getAttribute('src') : '', pe: box ? getComputedStyle(box.querySelector('.v358PlaceBtn')).getPropertyValue('touch-action') : '',
+            imgSrc: img ? img.getAttribute('src') : '', photos: (P && P.stateOf) ? ((P.stateOf('v358PlaceTrip').photos) || []).map(x => x.thumb) : [], pe: box ? getComputedStyle(box.querySelector('.v358PlaceBtn')).getPropertyValue('touch-action') : '',
             exDist: exDist, cacheKeys: Object.keys(cache),
-            cacheName: (cache['35.87,128.60,ko:c1'] || {}).item ? cache['35.87,128.60,ko:c1'].item.name : '',
-            cacheSrc: (cache['35.87,128.60,ko:c1'] || {}).item ? cache['35.87,128.60,ko:c1'].item.src : '',
+            cacheName: (cache['35.87,128.60,ko:c2'] || {}).item ? cache['35.87,128.60,ko:c2'].item.name : '',
+            cacheSrc: (cache['35.87,128.60,ko:c2'] || {}).item ? cache['35.87,128.60,ko:c2'].item.src : '',
             overflow: document.documentElement.scrollWidth > window.innerWidth });
         }"""
 
@@ -464,7 +464,7 @@ try:
         A = json.loads(pg.evaluate(PLACE_JS))
         check('PW 390 다크: Commons 1순위 — 이름 "국채보상운동기념공원 달구벌대종" (ImageDescription) · src=commons · kicker · 960 썸네일',
               A['trip'] and A['src'] == 'commons' and A['name'] == '국채보상운동기념공원 달구벌대종'
-              and '근처 명소' in A['kick'] and A['imgSrc'] == THUMB_PARK, A)
+              and '근처 명소' in A['kick'] and A['photos'] and A['photos'][0] == THUMB_PARK and A['imgSrc'] in A['photos'], A)
         check('PW 390: 거리 문구 — haversine 293m + " · 탭하면 지도로" (7개 국어 문구 유지)', A['sub'] == A['exDist'] + ' · 탭하면 지도로', (A['sub'], A['exDist']))
         check('PW 390: 학교 파일 무시 — 가장 가까운 "대구중학교"(school 제외 키워드) 선택 안 함 · 2.28 공원보다 가까운 공원 선택',
               '학교' not in A['name'] and '대구중학교' not in A['name'] and A['name'].startswith('국채보상운동기념공원'), A['name'])
@@ -479,8 +479,8 @@ try:
         check('PW 390: 배너 자리 — 3×3 격자 아래 · TRAVEL VOICE(#v210AiFooter) 위 (겹침 0 · 화면 밖 없음 · 가로 넘침 0)',
               A['R'] and A['R']['w'] > 0 and A['R']['h'] > 0 and A['footR'] and A['R']['t'] > A['gridR']['b'] - 5 and A['R']['b'] <= A['footR']['t'] + 1
               and A['R']['l'] >= 0 and A['R']['r'] <= 390 and not A['overflow'], A['R'])
-        check("PW 390: 캐시 — 키에 소스 버전 '35.87,128.60,ko:c1' · item(src commons) 저장 · 예전 키 '35.87,128.60,ko' 없음",
-              '35.87,128.60,ko:c1' in A['cacheKeys'] and '35.87,128.60,ko' not in A['cacheKeys']
+        check("PW 390: 캐시 — 키에 소스 버전 '35.87,128.60,ko:c2' · item(src commons) 저장 · 예전 키 '35.87,128.60,ko' 없음",
+              '35.87,128.60,ko:c2' in A['cacheKeys'] and '35.87,128.60,ko' not in A['cacheKeys']
               and A['cacheName'] == '국채보상운동기념공원 달구벌대종' and A['cacheSrc'] == 'commons', A['cacheKeys'])
         pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_place_commons.png'))
         tap = json.loads(pg.evaluate(r"""() => {
@@ -502,8 +502,8 @@ try:
             R: R(box), gridB: Math.round(grid.getBoundingClientRect().bottom),
             overflow: document.documentElement.scrollWidth > window.innerWidth, hidden: box.hidden });
         }"""))
-        check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · 같은 사진(국채보상운동기념공원 달구벌대종) · 겹침/넘침 0',
-              C['src'] == 'commons' and C['name'] == '국채보상운동기념공원 달구벌대종' and not C['hidden'] and C['R']['w'] > 0
+        check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · v367(#41) 현지 맛집 메뉴 사진(src food · 여행 비서 풍경과 다른 사진) · 겹침/넘침 0',
+              C['src'] == 'food' and C['name'] and C['name'] != A['name'] and not C['hidden'] and C['R']['w'] > 0
               and C['R']['t'] >= C['gridB'] - 2 and C['R']['r'] <= 390 and not C['overflow'], C)
         pg.screenshot(path=os.path.join(SHOTS, 'v360_390_dark_comm_commons.png'))
         check('PW 390 사진 카드 pageerror 0', len(errs) == 0, errs[:3])
@@ -512,18 +512,25 @@ try:
         # ============ B. 캐시 키 버전 — 예전 v358 캐시('덕화중학교')는 무시 · 새 캐시 키는 재사용 ============
         now_ms = int(time.time() * 1000)
         old_cache_obj = {'35.87,128.60,ko': {'ts': now_ms, 'item': {'src': 'wiki', 'name': '덕화중학교', 'sub': '421m · 대구광역시 수성구에 있는 공립 중학교',
-                                                                  'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/deokhwa.jpg', 'lat': 35.8700, 'lon': 128.6010}}}
+                                                                  'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/deokhwa.jpg', 'lat': 35.8700, 'lon': 128.6010}},
+                         '35.87,128.60,ko:c1': {'ts': now_ms, 'item': {'src': 'commons', 'name': '한 장 캐시(구버전)', 'sub': '1.0km · 탭하면 지도로', 'cv': 1,
+                                                                     'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/old1.jpg', 'lat': 35.87, 'lon': 128.60,
+                                                                     'photos': [{'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/old1.jpg'}]}}}
         ctx, pg, errs, cfgB = fresh(390, 'ko', 'dark', commons=COMMONS_MIX, wiki=WIKI_EMPTY,
                                     pre_extra="localStorage.setItem('jb358_place_cache_v1', JSON.stringify(" + json.dumps(old_cache_obj, ensure_ascii=False) + "));")
         B = json.loads(pg.evaluate(PLACE_JS))
         check("PW 390: 예전 키 '35.87,128.60,ko'(덕화중학교) 캐시는 자동 무효화 — Commons 다시 요청 · 새 사진 표시 · ':c1' 키 저장",
               B['name'] == '국채보상운동기념공원 달구벌대종' and B['src'] == 'commons' and len(cfgB['commons_reqs']) == 1
-              and '35.87,128.60,ko:c1' in B['cacheKeys'], B['name'])
+              and '35.87,128.60,ko:c2' in B['cacheKeys'], B['name'])
         check('PW 390: 캐시 무효화 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
-        new_cache_obj = {'35.87,128.60,ko:c1': {'ts': now_ms, 'item': {'src': 'commons', 'name': '캐시된 명소', 'sub': '1.0km · 탭하면 지도로',
-                                                                      'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached.jpg', 'lat': 35.87, 'lon': 128.60}}}
+        new_cache_obj = {'35.87,128.60,ko:c2': {'ts': now_ms, 'item': {'src': 'commons', 'name': '캐시된 명소', 'sub': '1.0km · 탭하면 지도로', 'cv': 2,
+                                                                      'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached.jpg', 'lat': 35.87, 'lon': 128.60,
+                                                                      'photos': [{'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached.jpg', 'name': '캐시된 명소'},
+                                                                                 {'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached2.jpg', 'name': '캐시된 명소'},
+                                                                                 {'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached3.jpg', 'name': '캐시된 명소'},
+                                                                                 {'thumb': 'https://upload.wikimedia.org/wikipedia/commons/x/cached4.jpg', 'name': '캐시된 명소'}]}}}
         ctx, pg, errs, cfgB2 = fresh(360, 'ko', 'light', commons=COMMONS_MIX, wiki=WIKI_EMPTY,
                                      pre_extra="localStorage.setItem('jb358_place_cache_v1', JSON.stringify(" + json.dumps(new_cache_obj, ensure_ascii=False) + "));")
         pg.evaluate("() => { var a = document.getElementById('aiModal'); if(a) a.hidden = false; }")
@@ -542,13 +549,13 @@ try:
         Cc = json.loads(pg.evaluate(PLACE_JS))
         check('PW 390: Commons 결과 없음 → 2순위 Wikipedia — 덕화중학교(학교 설명) 건너뛰고 "국채보상운동기념공원"(공원 설명) 선택 · 293m · 공원 설명',
               Cc['src'] == 'wiki' and Cc['name'] == '국채보상운동기념공원' and '293m' in Cc['sub'] and '공원' in Cc['sub']
-              and Cc['imgSrc'].endswith('/gukchae.jpg'), Cc)
+              and (Cc['imgSrc'].endswith('/gukchae.jpg') or Cc['imgSrc'] in Cc['photos']), Cc)
         check('PW 390: 2순위 요청 순서 — commons 1회 → ko.wikipedia(generator=geosearch · ggscoord 35.87140|128.60140 · ggsradius=10000 · ggsnamespace=0 · pithumbsize=960)',
               len(cfgC['commons_reqs']) == 1 and len(cfgC['wiki_reqs']) >= 1
               and 'ko.wikipedia.org' in cfgC['wiki_reqs'][0] and 'ggscoord=35.87140%7C128.60140' in cfgC['wiki_reqs'][0].replace('|', '%7C')
               and 'ggsradius=10000' in cfgC['wiki_reqs'][0] and 'ggsnamespace=0' in cfgC['wiki_reqs'][0] and 'pithumbsize=960' in cfgC['wiki_reqs'][0],
               [norm(u)[:160] for u in cfgC['wiki_reqs'][:1]])
-        check('PW 390: 2순위 결과도 캐시 :c1 에 src wiki 로 저장', Cc['cacheSrc'] == 'wiki' and Cc['cacheName'] == '국채보상운동기념공원', Cc['cacheName'])
+        check('PW 390: 2순위 결과도 캐시 :c2 에 src wiki 로 저장', Cc['cacheSrc'] == 'wiki' and Cc['cacheName'] == '국채보상운동기념공원', Cc['cacheName'])
         check('PW 390: 2순위 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 

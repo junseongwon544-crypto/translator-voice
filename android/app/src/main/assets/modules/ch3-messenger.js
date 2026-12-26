@@ -1735,6 +1735,8 @@
     try { if (window.jb348Meet && typeof window.jb348Meet.afterRender === 'function') window.jb348Meet.afterRender(); } catch (e348) {}
     /* v364: 📍 위치 공유 배너 카운트다운·만료 자동 종료 훅 (modules/v364-location.js) */
     try { if (window.jb364Loc && typeof window.jb364Loc.afterRender === 'function') window.jb364Loc.afterRender(); } catch (e364) {}
+    /* v367: 🐝 Google 로그인 카드·설정 행 (modules/v367-beechat-auth.js) */
+    try { if (window.jb367Auth && typeof window.jb367Auth.afterRender === 'function') window.jb367Auth.afterRender(); } catch (e367) {}
   }
 
   function scrollRoomToBottom() {
@@ -2482,6 +2484,8 @@
     recDismissed: recDismissMap, reqDismissed: reqDismissMap,
     myUnreadFor: myUnreadFor, roomReads: roomReads, roomOthers: roomOthers,
     render: function () { try { render(); return true; } catch (e) { return false; } },
+    /* v367: 🐝 Google 로그인 / 로그아웃 뒤 실서버 데이터로 다시 불러오기 (modules/v367-beechat-auth.js) */
+    reload: function () { try { return Promise.resolve(loadAll()).then(function () { render(); return true; }); } catch (e) { return Promise.resolve(false); } },
     refreshRoom: function (keepScroll) { try { return reloadRoom(!!keepScroll); } catch (e) { return false; } },
     openRoomById: function (rid) { return openRoom(rid); },
     openDmWith: function (uid) { return openDmWith(uid); },

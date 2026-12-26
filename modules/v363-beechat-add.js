@@ -6,17 +6,17 @@
        ① QR·명함 = 내 QR이자 내 명함 (카톡 스타일 크림/노랑 둥근 카드)
           · 가운데 카드: 내 닉네임 + @ID(발급 시) + 내 꿀벌 아바타(오른쪽 위) + 실제 QR(window.jb341.makeMatrix 재사용)
           · 카드 아래 둥근 [공유 / 내보내기] → AndroidNative.shareImage/shareText · navigator.share(카드 PNG+링크) · 복사 폴백
-          · 보조 [📷 QR 찍기](v357 스캐너 재사용) · [📋 링크 복사]
+          · 보조 [QR 찍기](v357 스캐너 재사용) · [링크 복사]
           · 같은 탭 아래: [↑ 위로 밀어 보내기] [↓ 아래로 당겨 받기] — 접지 않고 바로 보이는 2버튼 행
             (v347-beechat 의 /ch3/airdrop 호출·60초 대기 폴백 그대로 · 주소창 없으면 로컬 안내 폴백)
-          · [🪪 디지털 명함 편집] — v358 명함 에디터 열기
+          · [디지털 명함 편집] — v358 명함 에디터 열기
        ② Bee ID = v361-beechat-id 의 ID 검색·친구 신청 UI 통합(내 ID 미발급 시 「ID 만들기」 → 프로필 편집)
           · 연락처 자동 매칭 없음
      · 버전 1.0.166 / 366 · 7개 국어 · 라이트/다크 · index.html 무증가(v347-gems 로더가 불러온다)
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 366;
+  var VERSION = 367;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -51,12 +51,14 @@
     qrCap:{ko:'친구가 이 QR을 찍으면 내 초대 링크가 열려요', en:'When a friend scans this QR your invite link opens', ja:'友だちがこのQRを読み取ると招待リンクが開きます', zh:'朋友扫描这个二维码就会打开我的邀请链接', th:'เมื่อเพื่อนสแกน QR นี้ ลิงก์เชิญของคุณจะเปิดขึ้น', vi:'Khi bạn bè quét QR này, liên kết mời của bạn sẽ mở', es:'Cuando un amigo escanee este QR se abre tu enlace de invitación'},
     noIdYet:{ko:'ID 만들기', en:'Create ID', ja:'IDを作る', zh:'创建ID', th:'สร้าง ID', vi:'Tạo ID', es:'Crear ID'},
     shareBtn:{ko:'공유 / 내보내기', en:'Share / Export', ja:'共有 / 書き出し', zh:'分享 / 导出', th:'แชร์ / ส่งออก', vi:'Chia sẻ / Xuất', es:'Compartir / Exportar'},
-    qrScanBtn:{ko:'📷 QR 찍기', en:'📷 Scan QR', ja:'📷 QRを読み取る', zh:'📷 扫二维码', th:'📷 สแกน QR', vi:'📷 Quét QR', es:'📷 Escanear QR'},
-    copyBtn:{ko:'📋 링크 복사', en:'📋 Copy link', ja:'📋 リンクをコピー', zh:'📋 复制链接', th:'📋 คัดลอกลิงก์', vi:'📋 Sao chép liên kết', es:'📋 Copiar enlace'},
+    qrScanBtn:{ko:'QR 찍기', en:'Scan QR', ja:'QRを読み取る', zh:'扫二维码', th:'สแกน QR', vi:'Quét QR', es:'Escanear QR'},
+    copyBtn:{ko:'링크 복사', en:'Copy link', ja:'リンクをコピー', zh:'复制链接', th:'คัดลอกลิงก์', vi:'Sao chép liên kết', es:'Copiar enlace'},
     copied:{ko:'초대 링크를 복사했어요', en:'Invite link copied', ja:'招待リンクをコピーしました', zh:'已复制邀请链接', th:'คัดลอกลิงก์เชิญแล้ว', vi:'Đã sao chép liên kết mời', es:'Enlace de invitación copiado'},
     shared:{ko:'공유 창을 열었어요', en:'Share sheet opened', ja:'共有画面を開きました', zh:'已打开分享窗口', th:'เปิดหน้าต่างแชร์แล้ว', vi:'Đã mở bảng chia sẻ', es:'Se abrió el panel de compartir'},
     shareText:{ko:'{n}님의 June bee BeeChat 명함이에요 · QR을 찍거나 링크로 친구 추가해 줘!', en:'Here is the June bee BeeChat card from {n} · scan the QR or open the link to add me!', ja:'{n}さんのJune bee BeeChat名刺です · QRを読み取るかリンクから友だち追加してください！', zh:'这是 {n} 的 June bee BeeChat 名片 · 扫码或打开链接加我为好友吧！', th:'นี่คือนามบัตร June bee BeeChat ของ {n} · สแกน QR หรือเปิดลิงก์เพื่อเพิ่มเพื่อน', vi:'Đây là danh thiếp June bee BeeChat của {n} · hãy quét QR hoặc mở liên kết để kết bạn!', es:'Esta es la tarjeta June bee BeeChat de {n} · ¡escanea el QR o abre el enlace para agregarme!'},
-    cardEdit:{ko:'🪪 디지털 명함 편집', en:'🪪 Edit digital card', ja:'🪪 デジタル名刺を編集', zh:'🪪 编辑数字名片', th:'🪪 แก้ไขนามบัตรดิจิทัล', vi:'🪪 Sửa danh thiếp số', es:'🪪 Editar tarjeta digital'},
+    cardEdit:{ko:'디지털 명함 편집', en:'Edit digital card', ja:'デジタル名刺を編集', zh:'编辑数字名片', th:'แก้ไขนามบัตรดิจิทัล', vi:'Sửa danh thiếp số', es:'Editar tarjeta digital'},
+    profileEdit:{ko:'프로필 편집', en:'Edit profile', ja:'プロフィール編集', zh:'编辑个人资料', th:'แก้ไขโปรไฟล์', vi:'Sửa hồ sơ', es:'Editar perfil'},
+    statusPh:{ko:'상태 메시지 없음', en:'No status message', ja:'ステータスメッセージなし', zh:'没有状态消息', th:'ไม่มีข้อความสถานะ', vi:'Chưa có trạng thái', es:'Sin mensaje de estado'},
     myId:{ko:'내 Bee ID', en:'My Bee ID', ja:'マイBee ID', zh:'我的 Bee ID', th:'Bee ID ของฉัน', vi:'Bee ID của tôi', es:'Mi Bee ID'},
     makeId:{ko:'ID 만들기', en:'Create ID', ja:'IDを作る', zh:'创建ID', th:'สร้าง ID', vi:'Tạo ID', es:'Crear ID'},
     idHint:{ko:'친구가 내 ID(@)를 검색해 친구 신청을 보낼 수 있어요', en:'Friends can search your ID (@) and send you a friend request', ja:'友だちがあなたのID（@）を検索して友だち申請を送れます', zh:'好友可以搜索你的 ID（@）并发送好友申请', th:'เพื่อนสามารถค้นหา ID (@) ของคุณและส่งคำขอเป็นเพื่อนได้', vi:'Bạn bè có thể tìm ID (@) của bạn và gửi lời mời kết bạn', es:'Tus amigos pueden buscar tu ID (@) y enviarte una solicitud'},
@@ -98,6 +100,26 @@
 
   /* ---------- 상태 ---------- */
   var ST = { open:false, tab:'qr', q:'', busy:false, poll:0 };
+
+  /* v367 (#26 후속): QR·명함 화면의 국적 · 상태 메시지 한 줄 */
+  function profileMetaText(){
+    try{
+      var st = ch3state(); var pr = (st && st.profile) || {};
+      var cc = String(pr.country || '').trim().toUpperCase();
+      var country = '';
+      if(/^[A-Z]{2}$/.test(cc)){
+        var flag = '';
+        try{ flag = String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65) + ' '; }catch(eF){ flag = ''; }
+        country = flag + cc;
+      }
+      var status = '';
+      try{ status = String(localStorage.getItem('jb366_status_v1') || '').trim(); }catch(eS){}
+      var parts = [];
+      if(country) parts.push(country);
+      parts.push(status || t('statusPh'));
+      return parts.join(' · ');
+    }catch(e){ return ''; }
+  }
 
   /* ---------- 내 카드 정보 ---------- */
   function cardInfo(){
@@ -154,6 +176,8 @@
         '.v363-subbtn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 8px;border-radius:999px;border:1.5px solid var(--v363-line2,#CFD3DB);background:var(--v363-surf,#fff);color:var(--v363-text,#111318);font-family:inherit;font-size:12px;font-weight:900;line-height:1.2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         /* 밀기·당기기 (v347 카드가 친구 추가 안으로 이동) */
         '.v363-airhost{width:100%;max-width:320px;margin:0 auto 10px}' +
+        '.v363-qrmeta{margin:0 0 8px;font-size:11.5px;font-weight:800;color:#5A430B;line-height:1.35;word-break:keep-all}' +
+        '.v363-cardhost{width:100%;max-width:320px;margin:0 auto 10px}' +
         '.v363-airhost .v347air{margin:0;touch-action:pan-x}' +
         '.v363-airhost .v347air b{font-size:12px}' +
         '.v363-airhost .v347air[data-v363-compact="1"] .v347airChev{display:none !important}' +
@@ -368,15 +392,21 @@
           '<img class="v363-qrav" id="v363QrAvatar" src="' + esc(info.avatarSrc) + '" alt="" draggable="false"></div>' +
         '<b id="v363QrName">' + esc(info.name) + '</b>' +
         idPart +
+        /* v367 (#26 후속): 국적 · 상태 메시지 한 줄 */
+        '<div class="v363-qrmeta" id="v363QrMeta">' + esc(profileMetaText()) + '</div>' +
         '<div class="v363-qrframe"><canvas id="v363QrCanvas" width="520" height="520" aria-label="' + esc(t('qrAria')) + '"></canvas></div>' +
         '<span class="v363-qrcap" id="v363QrCap">' + esc(t('qrCap')) + '</span>' +
       '</div>' +
       '<button type="button" class="v363-share" id="v363ShareBtn">' + esc(t('shareBtn')) + '</button>' +
       '<div class="v363-subacts">' +
+        /* v367 (#26 후속): 프로필 편집 버튼 */
+        '<button type="button" class="v363-subbtn" id="v363ProfileEditBtn">' + esc(t('profileEdit')) + '</button>' +
         '<button type="button" class="v363-subbtn" id="v363QrScanBtn">' + esc(t('qrScanBtn')) + '</button>' +
         '<button type="button" class="v363-subbtn" id="v363CopyBtn">' + esc(t('copyBtn')) + '</button>' +
       '</div>' +
       '<div class="v363-airhost" id="v363AirHost"></div>' +
+      /* v367 (#26 후속): 내 명함 카드(친구 탭 메인에서는 숨김)를 이 화면 안에서 보여 준다 */
+      '<div class="v363-cardhost" id="v363CardHost"></div>' +
       '<button type="button" class="v363-cardedit" id="v363CardEdit">' + esc(t('cardEdit')) + '</button>' +
     '</section>';
   }
@@ -566,6 +596,13 @@
       if(cp) cp.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} copyLink(); });
       var sc = el('v363QrScanBtn');
       if(sc) sc.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} scanQr(); });
+      var meta = el('v363QrMeta'); if(meta) meta.textContent = profileMetaText();
+      var pe = el('v363ProfileEditBtn');
+      if(pe) pe.addEventListener('click', function(ev){
+        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
+        try{ closeModal(); }catch(e1){}
+        try{ openProfileEditFromId(); }catch(e2){}
+      });
       var ce = el('v363CardEdit');
       if(ce) ce.addEventListener('click', function(ev){
         try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
@@ -578,6 +615,11 @@
       var host = el('v363AirHost');
       if(host && window.jb347Ch3 && typeof window.jb347Ch3.injectAirCard === 'function'){
         window.jb347Ch3.injectAirCard(host);
+      }
+      /* v367 (#26 후속): 내 명함 카드도 이 화면 안에 붙인다 (친구 탭 메인에서는 숨김) */
+      var chost = el('v363CardHost');
+      if(chost && window.jb358Card && typeof window.jb358Card.mountInto === 'function'){
+        window.jb358Card.mountInto(chost);
       }
     }catch(e){}
   }

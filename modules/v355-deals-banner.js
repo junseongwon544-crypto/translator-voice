@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 366;
+  var VERSION = 367;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},

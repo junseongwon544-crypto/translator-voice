@@ -3957,6 +3957,16 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun beechatPushDrain(): String = BeeChatPush.drain(this@MainActivity)
 
+        /** v367: Google 로그인 서버 client ID (Web OAuth client) — google-services.json 의 default_web_client_id → BuildConfig.CH3_GOOGLE_CLIENT_ID 순서, 없으면 "" */
+        @JavascriptInterface
+        fun beechatGoogleClientId(): String {
+            try {
+                val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+                if (id != 0) { val v = getString(id).trim(); if (v.isNotEmpty()) return v }
+            } catch (t: Throwable) { Log.w(TAG, "beechatGoogleClientId 리소스 실패: ${t.message}") }
+            return try { BuildConfig.CH3_GOOGLE_CLIENT_ID.trim() } catch (t2: Throwable) { "" }
+        }
+
         /** Google 로그인 — 결과는 window.jb342AuthResult({kind:"google", ok, idToken, email, error}) */
         @JavascriptInterface
         fun beechatGoogleSignIn(serverClientId: String) {

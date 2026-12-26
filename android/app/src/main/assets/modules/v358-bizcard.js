@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 366;
+  var VERSION = 367;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -346,6 +346,8 @@
       var st = document.createElement('style'); st.id = 'v358CardCss';
       st.textContent =
         '#ch3App .ch3-main .ch3-mycard.v358hidden{display:none !important}' +
+        /* v367 (#26 후속): 내 명함 카드는 친구 탭 메인에서 숨기고 친구 추가(QR·명함) 화면 안에서만 보여 준다 */
+        '#ch3App .ch3-main #v358MyCard{display:none !important}' +
         '#v358MyCard{margin:0 0 10px;border-radius:20px;overflow:hidden;border:1.5px solid rgba(214,174,80,.55);background:#17181c;box-shadow:0 8px 22px rgba(0,0,0,.35)}' +
         '#v358MyCard .v358MyCardBtn{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '#v358MyCardCanvas{display:block;width:100%;height:auto;aspect-ratio:900/1180}' +
@@ -391,6 +393,22 @@
       return true;
     }catch(e){ return false; }
   }
+  /* v367 (#26 후속): 카드 요소를 만들거나(없으면) 갱신해 돌려준다 — 어디에 붙일지는 부르는 쪽이 정한다 */
+  function buildMyCard(){
+    var w = el('v358MyCard');
+    if(!w){
+      w = document.createElement('div'); w.id = 'v358MyCard'; w.setAttribute('data-v358-card', '1');
+      w.innerHTML = '<button type="button" class="v358MyCardBtn" id="v358MyCardOpen" aria-label="' + esc(t('previewAria')) + '"><canvas id="v358MyCardCanvas" width="900" height="1180"></canvas></button>' +
+        '<div class="v358MyCardBar"><span id="v358MyCardLab"></span><button type="button" id="v358MyCardEdit"></button></div>';
+      /* v367: 빌드 직후에는 아직 문서에 안 붙어 있어 document.getElementById 가 못 찾는다 → w 안에서 찾는다 */
+      var openB = w.querySelector('#v358MyCardOpen'); if(openB) openB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} openEditor(); });
+      var editB = w.querySelector('#v358MyCardEdit'); if(editB) editB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e2){} openEditor(); });
+    }
+    var lab = w.querySelector('#v358MyCardLab'); if(lab) lab.textContent = t('myCard');
+    var eb = w.querySelector('#v358MyCardEdit'); if(eb) eb.textContent = t('edit');
+    paintMyCard();
+    return w;
+  }
   function injectMyCard(){
     try{
       injectCss();
@@ -400,20 +418,24 @@
       var main = qs('#ch3App .ch3-main'); if(!main) return false;
       var mc = main.querySelector('.ch3-mycard'); if(!mc) return false;
       try{ mc.classList.add('v358hidden'); }catch(e0){}
-      var w = el('v358MyCard');
-      if(!w){
-        w = document.createElement('div'); w.id = 'v358MyCard'; w.setAttribute('data-v358-card', '1');
-        w.innerHTML = '<button type="button" class="v358MyCardBtn" id="v358MyCardOpen" aria-label="' + esc(t('previewAria')) + '"><canvas id="v358MyCardCanvas" width="900" height="1180"></canvas></button>' +
-          '<div class="v358MyCardBar"><span id="v358MyCardLab"></span><button type="button" id="v358MyCardEdit"></button></div>';
-        if(mc.parentNode) mc.parentNode.insertBefore(w, mc);
-        var openB = el('v358MyCardOpen'); if(openB) openB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} openEditor(); });
-        var editB = el('v358MyCardEdit'); if(editB) editB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e2){} openEditor(); });
-      } else if(w.nextSibling !== mc && mc.parentNode){
-        mc.parentNode.insertBefore(w, mc);
-      }
-      var lab = el('v358MyCardLab'); if(lab) lab.textContent = t('myCard');
-      var eb = el('v358MyCardEdit'); if(eb) eb.textContent = t('edit');
-      paintMyCard();
+      /* v367 (#26 후속): 친구 추가(QR·명함) 화면 안에 붙어 있으면 그대로 둔다 (메인으로 되돌리지 않는다) */
+      var cur = el('v358MyCard');
+      var host = el('v363CardHost');
+      if(host && cur && host.contains && host.contains(cur)) return true;
+      var w = buildMyCard();
+      if(!w) return false;
+      if(mc.parentNode && w.parentNode !== mc.parentNode) mc.parentNode.insertBefore(w, mc);
+      else if(mc.parentNode && w.nextSibling !== mc) mc.parentNode.insertBefore(w, mc);
+      return true;
+    }catch(e){ return false; }
+  }
+  /* v367 (#26 후속): 친구 추가(QR·명함) 화면의 호스트 안에 내 명함 카드를 붙인다 */
+  function mountInto(hostEl){
+    try{
+      injectCss();
+      if(!hostEl) return false;
+      var w = buildMyCard(); if(!w) return false;
+      if(w.parentNode !== hostEl) hostEl.appendChild(w);
       return true;
     }catch(e){ return false; }
   }
@@ -610,7 +632,7 @@
     if(typeof window !== 'undefined'){
       window.jb358Card = {
         version: VERSION, T: T, t: t, load: loadCard, save: saveCard, data: function(){ return loadCard(); }, airPayload: airPayload,
-        normalize: normalize, publicContacts: publicContacts, open: openEditor, close: closeEditor, paint: paintMyCard, inject: injectMyCard,
+        normalize: normalize, publicContacts: publicContacts, open: openEditor, close: closeEditor, paint: paintMyCard, inject: injectMyCard, mountInto: mountInto,
         drawCard: drawCard, renderPng: renderPng, savePng: savePng, share: shareCard, flagOf: flagOf, inviteLink: inviteLink,
         LS_CARD: LS_CARD, CONTACT_KEYS: CONTACT_KEYS,
         _draft: function(){ return DRAFT; }, _hideMyCardRestore: function(){ var mc = qs('#ch3App .ch3-main .ch3-mycard'); if(mc) mc.classList.remove('v358hidden'); }

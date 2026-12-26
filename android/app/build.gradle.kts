@@ -30,17 +30,25 @@ android {
         .replace("\\", "\\\\")
         .replace("\"", "\\\"")
 
+    // ==== v367: 🐝 BeeChat Google 로그인 서버 client ID (Web OAuth client · google-services.json oauth_client client_type=3) ====
+    //   local.properties 의 CH3_GOOGLE_CLIENT_ID=... (git 에 올리지 않는다) · google-services.json 이 있으면 R.string.default_web_client_id 가 우선
+    val ch3GoogleClientId = (dgProperties.getProperty("CH3_GOOGLE_CLIENT_ID") ?: "").trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+
     defaultConfig {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 366
-        versionName = "1.0.166"
+        versionCode = 367
+        versionName = "1.0.167"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
         // v283: 🔐 워커 june-bee-ai 공유 앱 토큰 — 페이지가 AndroidNative.appToken() 으로 읽어 X-JB-App-Token 헤더에 넣는다
         buildConfigField("String", "JB_APP_TOKEN", "\"$jbAppToken\"")
+        // v367: BeeChat Google 로그인 서버 client ID (빈 값이면 JS 가 「로그인 설정이 필요해요」 안내)
+        buildConfigField("String", "CH3_GOOGLE_CLIENT_ID", "\"$ch3GoogleClientId\"")
 
         // whisper.cpp 는 arm64 로만 빌드한다 (갤럭시 S21 등 요즘 폰은 모두 arm64,
         // x86/x86_64 는 에뮬레이터용, armeabi-v7a 는 옛 32비트 폰용이라 뺀다)

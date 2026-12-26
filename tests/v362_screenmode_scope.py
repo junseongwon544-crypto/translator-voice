@@ -82,19 +82,19 @@ def rows(text):
 print('\n[① 버전 362 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v362]')
 # ======================================================================
 check('build.gradle.kts versionCode 363 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*366\b', GRADLE_TXT) is not None and 'versionName = "1.0.166"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.161 잔존 0',
-      html.count('June bee Version 1.0.166') == 2
-      and "var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;" in html
-      and "ver = '1.0.' + '166'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.167') == 2
+      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
+      and "ver = '1.0.' + '167'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/362',
-      V160.count('June bee Version 1.0.166') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.166' in V349F and "var VERSION = '1.0.166', VERSION_CODE = 366;" in V342B)
+      V160.count('June bee Version 1.0.167') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
 check('모듈 VERSION 362 — v356-beechat · v361-beechat-id · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 366;' in BECHAT and 'var VERSION = 366;' in CH3ID and 'var VERSION = 366;' in FRONT
-      and 'var VERSION = 366;' in SLOT and 'var VERSION = 366;' in DEALS
-      and 'version: 366, open: open,' in FLIGHTS and 'version: 366, T: V349_T' in V349F
-      and 'version: 366,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 367;' in BECHAT and 'var VERSION = 367;' in CH3ID and 'var VERSION = 367;' in FRONT
+      and 'var VERSION = 367;' in SLOT and 'var VERSION = 367;' in DEALS
+      and 'version: 367, open: open,' in FLIGHTS and 'version: 367, T: V349_T' in V349F
+      and 'version: 367,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.161 · VERSION = 361 · version: 361 잔존 0', '1.0.161' not in all_mod_txt and 'VERSION = 361;' not in all_mod_txt and 'version: 361,' not in all_mod_txt)
 idx_size = os.path.getsize(path)
@@ -142,16 +142,16 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v365 업데이트</b>')
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
       and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v366'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue

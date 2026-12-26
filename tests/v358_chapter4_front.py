@@ -127,19 +127,19 @@ def row7(text, key):
 print('\n[① 버전 358 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0]')
 # ======================================================================
 check('build.gradle.kts versionCode 358 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*366\b', GRADLE_TXT) is not None and 'versionName = "1.0.166"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 158 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.166') == 2
-      and "var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;" in html
-      and "ver = '1.0.' + '166'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.167') == 2
+      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
+      and "ver = '1.0.' + '167'" in html and '1.0.161' not in html)
 idx_b = os.path.getsize(path)
 check('index.html 크기 ≤ 4,290,000 B', idx_b <= 4290000, '%d B (여유 %d B)' % (idx_b, 4290000 - idx_b))
 check('assets/index.html 미러 일치 · assets/modules 전체 동기화',
       os.path.exists(ASSETS) and sha(ASSETS) == sha(path)
       and all(sha(os.path.join(MOD_DIR, f)) == sha(os.path.join(ASSETS_DIR, 'modules', f)) for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/358',
-      V160.count('June bee Version 1.0.166') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.166' in V349F and "var VERSION = '1.0.166', VERSION_CODE = 366;" in V342B)
+      V160.count('June bee Version 1.0.167') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
 bad_syn = []
 for f in sorted(os.listdir(MOD_DIR)):
     if not f.endswith('.js'):
@@ -153,16 +153,16 @@ check('v358 로더 — v347-gems.js 의 v358-loader 목록에 신규 모듈 3개
       "var files = ['v358-place-photo.js', 'v358-weather-fx.js', 'v358-bizcard.js'];" in GEMS
       and 'v358-place-photo.js' not in html and 'v358-weather-fx.js' not in html and 'v358-bizcard.js' not in html)
 check('모듈 VERSION 358 — v356-* · v357-hotfix · v355-* · v353 · v340 · v318/v337/v339/v341 · v347-flights/v355-deals = 358',
-      'var VERSION = 366;' in mod('v356-front.js') and 'var VERSION = 366;' in mod('v356-community.js')
-      and 'var VERSION = 366;' in mod('v356-beechat.js') and 'var VERSION = 366;' in mod('v356-pricing.js')
-      and 'var VERSION = 366;' in V357 and 'var VERSION = 366;' in mod('v355-deals-banner.js')
-      and 'var VERSION = 366;' in mod('v355-sos-widget.js') and 'var VERSION = 366;' in mod('v355-live-hide.js')
-      and 'var VERSION = 366;' in mod('v353-ux-cleanup.js') and 'var VERSION = 366;' in mod('v340-perf-throttle.js')
-      and 'version: 366,' in mod('v318-stereo-tier.js') and 'version: 366,' in mod('v337-mode-and-keepalive.js')
-      and 'version: 366,' in mod('v339-keep-and-layout.js') and 'version: 366,' in mod('v341-final-fixes.js')
-      and 'version: 366,' in mod('v347-quick-sheet.js') and 'version: 366, T: V349_T' in V349F
-      and 'version: 366, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 366, T: V354Q_T' in mod('v354-quick-translate.js')
-      and 'version: 366,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
+      'var VERSION = 367;' in mod('v356-front.js') and 'var VERSION = 367;' in mod('v356-community.js')
+      and 'var VERSION = 367;' in mod('v356-beechat.js') and 'var VERSION = 367;' in mod('v356-pricing.js')
+      and 'var VERSION = 367;' in V357 and 'var VERSION = 367;' in mod('v355-deals-banner.js')
+      and 'var VERSION = 367;' in mod('v355-sos-widget.js') and 'var VERSION = 367;' in mod('v355-live-hide.js')
+      and 'var VERSION = 367;' in mod('v353-ux-cleanup.js') and 'var VERSION = 367;' in mod('v340-perf-throttle.js')
+      and 'version: 367,' in mod('v318-stereo-tier.js') and 'version: 367,' in mod('v337-mode-and-keepalive.js')
+      and 'version: 367,' in mod('v339-keep-and-layout.js') and 'version: 367,' in mod('v341-final-fixes.js')
+      and 'version: 367,' in mod('v347-quick-sheet.js') and 'version: 367, T: V349_T' in V349F
+      and 'version: 367, T: V354_T' in mod('v354-freeboard-fix.js') and 'version: 367, T: V354Q_T' in mod('v354-quick-translate.js')
+      and 'version: 367,' in FLIGHTS and 'version: VERSION, T: T, t: t' in PLACE and 'version: VERSION, T: T, t: t' in WX and 'version: VERSION, T: T, t: t' in CARD)
 check('금지 권한/API 0건 — MEDIA_PROJECTION · YoutubeAudioCaptureService · CALL_PHONE',
       re.search(r'uses-permission[^>]*CALL_PHONE', MANIFEST) is None and 'YoutubeAudioCaptureService' not in MANIFEST and 'MEDIA_PROJECTION' not in MANIFEST
       and all('MEDIA_PROJECTION' not in m and 'CALL_PHONE' not in m for m in (PLACE, WX, CARD, FLIGHTS, DEALS, BEECHAT)))
@@ -222,10 +222,10 @@ check('② place-photo — 폴백 4종(산악·바다·도시·들판 Wikimedia 
       PLACE.count("k:'mountain'") == 1 and PLACE.count("k:'sea'") == 1 and PLACE.count("k:'city'") == 1 and PLACE.count("k:'field'") == 1
       and 'var FETCH_MS = 2500;' in PLACE and 'v358Place.noimg' in PLACE and 'toast(' not in PLACE
       and 'AbortController' in PLACE and 'function onImgError(box)' in PLACE)
-check('② place-photo — 캐시 좌표 해시(소수 2자리)+언어+소스 버전(:c1) 키 · 24h TTL localStorage jb358_place_cache_v1 (v360)',
+check('② place-photo — 캐시 좌표 해시(소수 2자리)+언어+소스 버전(:c2 · v367) 키 · 24h TTL localStorage jb358_place_cache_v1 (v360)',
       "var LS_CACHE = 'jb358_place_cache_v1';" in PLACE and 'var TTL = 24 * 3600 * 1000;' in PLACE
       and 'function coordKey(lat, lon){ return Number(lat).toFixed(2) + \',\' + Number(lon).toFixed(2) + \',\' + lang(); }' in PLACE
-      and "var CACHE_VER = ':c1';" in PLACE and 'var key = coordKey(pos.lat, pos.lon) + CACHE_VER;' in PLACE
+      and "var CACHE_VER = ':c2';" in PLACE and 'var key = coordKey(pos.lat, pos.lon) + CACHE_VER;' in PLACE
       and 'window.jb169' in PLACE and "geolocate" in PLACE)
 
 # --- v358 ③ 날씨 배경 ---
@@ -286,7 +286,7 @@ m = re.search(r"noticeBody:\{ko:'(.*?)', en:'", NOTICES, flags=re.S)
 if m:
     nb = m.group(1)
 check('⑥ notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361·v358 카드(항공권/사진 카드/눈비/명함/접힘)는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb and 'Commons' in nb and '도시명' in nb
@@ -296,7 +296,7 @@ ok_notice = True
 det_notice = []
 for lg in LANGS:
     mm = re.search(r"(?:noticeBody:\{|, )" + lg + r":'(.*?)'(?=, (?:en|ja|zh|th|vi|es):'|\})", NOTICES, flags=re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v366'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
         ok_notice = False; det_notice.append(lg)
         continue
     card = mm.group(1).split('</div>')[0]
@@ -460,25 +460,25 @@ try:
           const box = document.getElementById('v358PlaceTrip'); const foot = document.getElementById('v210AiFooter');
           const gf = document.getElementById('v214IconGrid');
           const R = e => { if(!e) return null; const r = e.getBoundingClientRect(); return {l:Math.round(r.left), t:Math.round(r.top), r:Math.round(r.right), b:Math.round(r.bottom), w:Math.round(r.width), h:Math.round(r.height)}; };
-          const img = box ? box.querySelector('.v358PlaceImg') : null;
+          const img = box ? (box.querySelector('.v358PlaceImg.on, .v358PlaceImgB.on') || box.querySelector('.v358PlaceImg')) : null;
           return JSON.stringify({ trip: !!box, comm: !!document.getElementById('v358PlaceComm'),
             src: box ? box.getAttribute('data-v358-src') : '', name: box ? box.querySelector('.v358PlaceName').textContent : '',
             sub: box ? box.querySelector('.v358PlaceSub').textContent : '', kick: box ? box.querySelector('.v358PlaceKick').textContent : '',
             R: R(box), footR: R(foot), gridR: R(gf), cls: box ? box.className : '',
-            imgSrc: img ? img.getAttribute('src') : '', pe: box ? getComputedStyle(box.querySelector('.v358PlaceBtn')).getPropertyValue('touch-action') : '',
+            imgSrc: img ? img.getAttribute('src') : '', photos: (window.jb358Place && window.jb358Place.stateOf) ? ((window.jb358Place.stateOf('v358PlaceTrip').photos) || []).map(x => x.thumb) : [], pe: box ? getComputedStyle(box.querySelector('.v358PlaceBtn')).getPropertyValue('touch-action') : '',
             overflow: document.documentElement.scrollWidth > window.innerWidth });
         }"""))
         check('PW 390 다크: 여행 비서 홈 — GPS 명소 사진 배너(와이키) · 이름 "수성못" · 거리/설명 · kicker',
               A['trip'] and A['src'] == 'wiki' and A['name'] == '수성못' and '5.2km' in A['sub'] and '호수' in A['sub']
-              and '근처 명소' in A['kick'] and A['imgSrc'].startswith('https://upload.wikimedia.org/'), A)
+              and '근처 명소' in A['kick'] and A['photos'] and A['photos'][0].startswith('https://upload.wikimedia.org/') and A['imgSrc'] in A['photos'], A)
         check('PW 390: 배너 자리 — 3×3 격자 아래 · TRAVEL VOICE(#v210AiFooter) 위 (겹침 0 · 화면 밖 없음 · 가로 넘침 0)',
               A['R'] and A['R']['w'] > 0 and A['R']['h'] > 0 and A['footR'] and A['R']['t'] > A['gridR']['b'] - 5 and A['R']['b'] <= A['footR']['t'] + 1
               and A['R']['l'] >= 0 and A['R']['r'] <= 390 and not A['overflow'], A['R'])
         check('PW 390: Wikipedia GeoSearch 요청 — 좌표/반경 10000/namespace 0/pageimages/pithumbsize 960/origin=*',
               len(cfg['wiki_reqs']) >= 1 and 'ggscoord=35.87140%7C128.60140' in cfg['wiki_reqs'][0] and 'ggsradius=10000' in cfg['wiki_reqs'][0]
               and 'ggsnamespace=0' in cfg['wiki_reqs'][0] and 'prop=pageimages' in cfg['wiki_reqs'][0] and 'pithumbsize=960' in cfg['wiki_reqs'][0], cfg['wiki_reqs'][:1])
-        check('PW 390: 캐시 저장 — jb358_place_cache_v1 좌표 해시+소스 버전(35.87,128.60,ko:c1) · 24h TTL ts · item(수성못) · background-image 로드',
-              json.loads(pg.evaluate("() => localStorage.getItem('jb358_place_cache_v1') || '{}'")).get('35.87,128.60,ko:c1', {}).get('item', {}).get('name') == '수성못'
+        check('PW 390: 캐시 저장 — jb358_place_cache_v1 좌표 해시+소스 버전(35.87,128.60,ko:c2) · 24h TTL ts · item(수성못) · background-image 로드',
+              json.loads(pg.evaluate("() => localStorage.getItem('jb358_place_cache_v1') || '{}'")).get('35.87,128.60,ko:c2', {}).get('item', {}).get('name') == '수성못'
               and len(cfg['img_reqs']) >= 1, cfg['img_reqs'][:2])
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_assist_gps_card.png'))
         # 탭 → Google Maps
@@ -501,15 +501,15 @@ try:
             R: R(box), gridR: R(grid), gridB: Math.round(grid.getBoundingClientRect().bottom),
             overflow: document.documentElement.scrollWidth > window.innerWidth, hidden: box.hidden });
         }"""))
-        check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · 같은 명소(수성못) · 겹침/넘침 0',
-              C['src'] == 'wiki' and C['name'] == '수성못' and not C['hidden'] and C['R']['w'] > 0 and C['R']['t'] >= C['gridB'] - 2
+        check('PW 390: 커뮤니티 홈 배너 — #v276Grid 아래 · v367(#41) 현지 맛집 메뉴 사진(src food · 여행 비서 풍경과 다른 사진) · 겹침/넘침 0',
+              C['src'] == 'food' and C['name'] and C['name'] != '수성못' and not C['hidden'] and C['R']['w'] > 0 and C['R']['t'] >= C['gridB'] - 2
               and C['R']['r'] <= 390 and not C['overflow'], C)
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_comm_gps_card.png'))
         check('PW 390 사진 카드 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
         # --- A2. 캐시 재사용 (재접속 시 위키 요청 0) + 폴백(빈 결과 → 풍경/그라데이션) + 360 라이트 ---
-        ctx, pg, errs, cfg2 = fresh(360, 'ko', 'light', wiki=WIKI_EMPTY, img_status=404, pre_extra="localStorage.setItem('jb358_place_cache_v1', JSON.stringify({'35.87,128.60,ko:c1':{ts:Date.now(),item:{src:'wiki',name:'캐시된 명소',sub:'1.0km · 설명',thumb:'https://upload.wikimedia.org/x.jpg',lat:35.87,lon:128.60}}}));")
+        ctx, pg, errs, cfg2 = fresh(360, 'ko', 'light', wiki=WIKI_EMPTY, img_status=404, pre_extra="localStorage.setItem('jb358_place_cache_v1', JSON.stringify({'35.87,128.60,ko:c2':{ts:Date.now(),item:{src:'wiki',name:'캐시된 명소',sub:'1.0km · 설명',thumb:'https://upload.wikimedia.org/x.jpg',lat:35.87,lon:128.60,cv:2,photos:[{thumb:'https://upload.wikimedia.org/x.jpg',name:'캐시된 명소'},{thumb:'https://upload.wikimedia.org/x2.jpg',name:'캐시된 명소'},{thumb:'https://upload.wikimedia.org/x3.jpg',name:'캐시된 명소'},{thumb:'https://upload.wikimedia.org/x4.jpg',name:'캐시된 명소'}]}}}));")
         B = json.loads(pg.evaluate(r"""() => {
           const box = document.getElementById('v358PlaceTrip'); const b = box.querySelector('.v358PlaceBtn'); const r = b.getBoundingClientRect();
           return JSON.stringify({ src: box.getAttribute('data-v358-src'), name: box.querySelector('.v358PlaceName').textContent,
@@ -825,10 +825,12 @@ try:
             pushVis: !!(pr && pr.width > 0 && pr.height > 0), editTxt: (document.getElementById('v358MyCardEdit')||{}).textContent || '',
             lab: (document.getElementById('v358MyCardLab')||{}).textContent || '' ,
             wrapR: wrap ? (function(){ const r = wrap.getBoundingClientRect(); return {w:Math.round(r.width), l:Math.round(r.left), r:Math.round(r.right)}; })() : null,
+            wrapDisp: wrap ? getComputedStyle(wrap).display : '',
             overflow: document.documentElement.scrollWidth > window.innerWidth });
         }"""))
-        check('PW 390: BeeChat 친구 탭 — 내 명함 카드(#v358MyCard · 캔버스 그림 있음 · 프로필 편집) · 기존 .ch3-mycard 숨김',
+        check('PW 390: BeeChat 친구 탭 — v367(#26 후속) 내 명함 카드(#v358MyCard)는 친구 탭 메인에서 숨김(display none) · 기존 .ch3-mycard 숨김 · 캔버스 그림 있음',
               C1['ch3'] and C1['wrap'] and C1['cv'] and C1['painted'] and 'v358hidden' in C1['oldCls']
+              and C1['wrapDisp'] == 'none'
               and '프로필 편집' in C1['editTxt'] and '내 명함' in C1['lab'] and C1['wrapR']['w'] <= 390 and not C1['overflow'], C1)
         check('PW 390 (v363): 친구 탭 메인에는 밀기·당기기 카드 없음 — 새 Bee 친구 추가(QR·명함) 안으로 이동', not C1['air'], C1['airCls'])
         pg.screenshot(path=os.path.join(SHOTS, 'v358_390_beechat_mycard_collapsed.png'))
@@ -839,10 +841,14 @@ try:
           return JSON.stringify({ inHost: !!(c && document.getElementById('v363AirHost') && document.getElementById('v363AirHost').contains(c)),
             cls: c ? c.className : '', state: c ? c.getAttribute('data-v358-air') : '', compact: c ? c.getAttribute('data-v363-compact') : '',
             pushVis: !!(r && r.width > 0 && r.height > 0),
-            desc: c ? (c.querySelector('p') || {}).textContent || '' : '', btns: c ? c.querySelectorAll('.v347airBtns button').length : 0 }); }"""))
-        check('PW 390 (v363): Bee 친구 추가 → QR·명함 탭 안에 밀기·당기기 카드 · 접힘 없음(compact · 두 버튼 바로 보임) · 안내문에 60초 · 버튼 2개',
+            desc: c ? (c.querySelector('p') || {}).textContent || '' : '', btns: c ? c.querySelectorAll('.v347airBtns button').length : 0,
+            cardInHost: !!(document.getElementById('v358MyCard') && document.getElementById('v363CardHost') && document.getElementById('v363CardHost').contains(document.getElementById('v358MyCard'))),
+            cardVis: (function(){ const w = document.getElementById('v358MyCard'); if(!w) return false; const rr = w.getBoundingClientRect(); return rr.width > 0 && rr.height > 0; })(),
+            cardDisp: (function(){ const w = document.getElementById('v358MyCard'); return w ? getComputedStyle(w).display : ''; })() }); }"""))
+        check('PW 390 (v363+v367): Bee 친구 추가 → QR·명함 탭 안에 밀기·당기기 카드 · v367(#26 후속) 내 명함 카드도 이 화면 안에 보임(display · 폭>0) · 접힘 없음 · 안내문 60초 · 버튼 2개',
               C2['inHost'] and 'collapsed' not in C2['cls'] and C2['state'] == 'open' and C2['compact'] == '1'
-              and C2['pushVis'] and '60' in C2['desc'] and C2['btns'] == 2, C2)
+              and C2['pushVis'] and '60' in C2['desc'] and C2['btns'] == 2
+              and C2['cardInHost'] and C2['cardVis'] and C2['cardDisp'] != 'none', C2)
         pg.evaluate("() => { const x = document.getElementById('v363AddClose'); if(x) x.click(); }")
         pg.wait_for_timeout(400)
         # 에디터 열기

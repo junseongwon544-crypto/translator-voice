@@ -15,7 +15,7 @@
   if (window.jb342Report) return;
 
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
-  var VERSION = '1.0.166', VERSION_CODE = 366;   // index.html 의 V265_VERSION / V265_VERSION_CODE 와 맞춰 둔다(릴리스마다 갱신)
+  var VERSION = '1.0.167', VERSION_CODE = 367;   // index.html 의 V265_VERSION / V265_VERSION_CODE 와 맞춰 둔다(릴리스마다 갱신)
 
   function B() { try { return window.AndroidBridge || null; } catch (e) { return null; } }
   function toastSafe(msg) {

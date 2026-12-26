@@ -7268,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.166</div>
+    <div class="footver">June bee Version 1.0.167</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8446,7 +8446,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.166</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.167</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -13522,29 +13522,10 @@ window.addEventListener('unhandledrejection', function(e){
   }
   // v178: 방금 한 말은 화면에 최근 2개만 보여 준다 (준 요청 2026-12-17 "방금한말 두개")
   var V178_RECENT_SHOW = 2;
-  function paintRecent(){
-    var list = readRecent().slice(0, V178_RECENT_SHOW);
-    recentWrap.hidden = list.length === 0;
-    recentEl.innerHTML = '';
-    list.forEach(function(item){
-      var row = document.createElement('div');
-      var a = document.createElement('span'); a.className='rq'; a.textContent = item.q;
-      var b = document.createElement('span'); b.className='rt'; b.textContent = item.t;
-      var x = document.createElement('button'); x.type='button'; x.className='recentdel';
-      x.textContent = '✕'; x.setAttribute('aria-label', item.q + ' ' + ((typeof v300T === 'function') ? v300T('recDel') : '기록 지우기'));
-      x.addEventListener('click', function(e){
-        e.stopPropagation();
-        removeRecent(item.q);
-      });
-      row.appendChild(a); row.appendChild(b); row.appendChild(x);
-      row.addEventListener('click', function(){
-        input.value = item.q; autoGrow();
-        if(item.tl && item.tl !== sl){ tl = item.tl; paintLangs(); }   // v254 🐛 최근 기록의 tl 이 지금 sl 과 같으면 덮지 않는다
-        translate(true);
-      });
-      recentEl.appendChild(row);
-    });
-  }
+  function paintRecent(){var list=readRecent().slice(0,V178_RECENT_SHOW);recentWrap.hidden=list.length===0;recentEl.innerHTML='';list.forEach(function(item){var row=document.createElement('div');var a=document.createElement('span');a.className='rq';a.textContent=item.q;var b=document.createElement('span');b.className='rt';b.textContent=item.t;var x=document.createElement('button');x.type='button';x.className='recentdel';x.textContent='✕';x.setAttribute('aria-label',item.q+' '+((typeof v300T==='function')?v300T('recDel'):'기록 지우기'));x.setAttribute('data-v367del','1');row.setAttribute('data-v367q',item.q);row.setAttribute('data-v367tl',item.tl||'');row.appendChild(a);row.appendChild(b);row.appendChild(x);recentEl.appendChild(row);});}
+  /* v367: 최근 기록 클릭 위임 1개 — 턴마다 새 노드에 리스너를 붙이지 않는다 (리스너 증가 0) */
+  if(!recentEl.__v367rec){recentEl.__v367rec=1;recentEl.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.closest)return;var d=t.closest('[data-v367del]');if(d){ev.stopPropagation();removeRecent(d.parentNode.getAttribute('data-v367q'));return;}var row=t.closest('[data-v367q]');if(!row)return;var tls=row.getAttribute('data-v367tl')||'';input.value=row.getAttribute('data-v367q');autoGrow();if(tls&&tls!==sl){tl=tls;paintLangs();}translate(true);});}
+
   function removeRecent(q){
     var list = readRecent().filter(function(x){ return x.q !== q; });
     try{ localStorage.setItem('recent_v1', JSON.stringify(list)); }catch(e){}
@@ -21020,7 +21001,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '166';
+    if(!ver) ver = '1.0.' + '167';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -59664,7 +59645,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;
+  var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */

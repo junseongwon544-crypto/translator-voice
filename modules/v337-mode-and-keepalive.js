@@ -2,14 +2,14 @@
    v337 🗂 3칸 모드 선택 창 + ⚡ Deepgram 대화 중 선연결 유지(KeepAlive)
      ① 첫 화면의 모드 버튼 3개(자동 대화 · 핸즈프리 · 주머니 모드)를 깔끔한 버튼 1개(#v337ModeBtn)로 묶고,
         누르면 「어떻게 대화할까요?」 3칸 선택 창(바텀시트 #v337Sheet)이 뜬다 (7개 국어)
-          1. 마주 보고 대화      — 폰만 들고 버튼 없이 번갈아 대화해요        (기존 자동 모드 · #dialogBtn)
-          2. 핸즈프리 모드(프리미엄) — 폰을 테이블에 두고 이어폰으로 들으며 대화해요 (핸즈프리 일반 · #v221EarBtn + 폰 마이크)
-          3. 핸즈프리 이어폰 모드(프리미엄) — 폰이 주머니에 있거나 떨어져 있어도 대화해요 (핸즈프리 주머니 · #v221EarBtn + #v304EarModeBtn)
+          1. One by One         — 버튼 없이 번갈아 대화해요                   (기존 자동 모드 · #dialogBtn)
+          2. 핸즈프리 모드(프리미엄) — 테이블에 두고 폰 마이크로 대화해요        (핸즈프리 일반 · #v221EarBtn + 폰 마이크)
+          3. 핸즈프리 이어폰 모드(프리미엄) — 이어폰 끼고 폰과 떨어져도 대화해요 (핸즈프리 주머니 · #v221EarBtn + #v304EarModeBtn)
         · 기존 버튼(#dialogBtn · #v221EarBtn · #v304EarModeBtn)은 DOM ID·클릭 핸들러 그대로 두고 CSS 로만 감춘 뒤
           카드 클릭을 기존 버튼 클릭으로 위임한다 → v318 등급 게이트 · v291 배터리 안내 · 기존 토스트 로직 그대로
         · 수동 「한 번 눌러 말하기」 · 「누르고 말하기」 버튼은 메인 화면에 그대로 유지 (기술 설명 문구 노출 없음)
         · 활성 모드가 있으면 버튼에 현재 모드명이 보이고, 시트 아래 「⏹ 대화 끄기」로 쉽게 종료
-        · 무료 체험 소진/잠금 시 짧은 토스트 — 마주 보고 대화 → 「PRO 회원만 사용이 가능해요」
+        · 무료 체험 소진/잠금 시 짧은 토스트 — One by One → 「PRO 회원만 사용이 가능해요」
           이어폰 두 모드 → 「프리미엄 회원만 사용이 가능해요」 (7개 국어 · 기존 v318 등급 규칙에 위임)
      ② ⚡ Deepgram 선연결 유지 — JS 가 대화 활성(자동모드·핸즈프리, 대기 아님)이면
         AndroidBridge.setDeepgramKeepAlive(true), 대기 진입(jb318:pause · silencePause · isPaused) · 모드 종료 · 앱 이탈이면
@@ -21,37 +21,37 @@
   var V337_T = {
     title:{ko:'어떻게 대화할까요?', en:'How would you like to talk?', ja:'どうやって話しますか？', zh:'要怎么对话呢？', th:'จะคุยกันแบบไหนดี?', vi:'Bạn muốn trò chuyện thế nào?', es:'¿Cómo quieres hablar?'},
     modeTitle:{ko:'대화 모드', en:'Talk mode', ja:'会話モード', zh:'对话模式', th:'โหมดสนทนา', vi:'Chế độ trò chuyện', es:'Modo de conversación'},
-    faceT:{ko:'마주 보고 대화', en:'Talk face to face', ja:'向かい合って会話', zh:'面对面对话', th:'คุยแบบเห็นหน้า', vi:'Nói chuyện trực tiếp', es:'Hablar cara a cara'},
-    faceS:{ko:'폰만 들고 버튼 없이 번갈아 대화해요', en:'Just hold your phone and take turns — no buttons needed', ja:'スマホだけ持って、ボタンなしで交互に話します', zh:'只拿着手机，不用按键轮流说话', th:'ถือแค่โทรศัพท์ คุยสลับกันโดยไม่ต้องกดปุ่ม', vi:'Chỉ cầm điện thoại, nói luân phiên không cần bấm nút', es:'Solo con el móvil, sin botones, hablando por turnos'},
+    faceT:{ko:'One by One', en:'One by One', ja:'One by One', zh:'One by One', th:'One by One', vi:'One by One', es:'One by One'},
+    faceS:{ko:'버튼 없이 번갈아 대화해요', en:'Take turns talking — no buttons needed', ja:'ボタンなしで交互に話します', zh:'不用按键，轮流说话', th:'คุยสลับกันโดยไม่ต้องกดปุ่ม', vi:'Nói luân phiên không cần bấm nút', es:'Hablan por turnos sin tocar botones'},
     earT:{ko:'핸즈프리 모드', en:'Hands-free mode', ja:'ハンズフリーモード', zh:'免提模式', th:'โหมดแฮนด์ฟรี', vi:'Chế độ rảnh tay', es:'Modo manos libres'},
-    earS:{ko:'폰을 테이블에 두고 이어폰으로 들으며 대화해요', en:'Leave your phone on the table and listen through your earbuds', ja:'スマホをテーブルに置いて、イヤホンで聞きながら話します', zh:'把手机放在桌上，用耳机边听边聊', th:'วางโทรศัพท์ไว้บนโต๊ะ แล้วฟังผ่านหูฟังขณะคุย', vi:'Đặt điện thoại trên bàn và nghe qua tai nghe khi trò chuyện', es:'Deja el móvil en la mesa y escucha por los auriculares'},
+    earS:{ko:'테이블에 두고 폰 마이크로 대화해요', en:'Put your phone on the table and talk with its mic', ja:'テーブルに置いてスマホのマイクで話します', zh:'把手机放在桌上，用手机麦克风对话', th:'วางโทรศัพท์บนโต๊ะ แล้วคุยผ่านไมค์โทรศัพท์', vi:'Đặt điện thoại trên bàn và trò chuyện bằng mic điện thoại', es:'Deja el móvil en la mesa y habla con su micrófono'},
     pocketT:{ko:'핸즈프리 이어폰 모드', en:'Hands-free earbud mode', ja:'ハンズフリーイヤホンモード', zh:'免提耳机模式', th:'โหมดหูฟังแฮนด์ฟรี', vi:'Chế độ tai nghe rảnh tay', es:'Modo auriculares manos libres'},
     badgePro:{ko:'PRO', en:'PRO', ja:'PRO', zh:'PRO', th:'PRO', vi:'PRO', es:'PRO'},
     infoTitle:{ko:'모드 자세히 보기', en:'About this mode', ja:'モードの詳細', zh:'模式详情', th:'รายละเอียดโหมด', vi:'Chi tiết chế độ', es:'Detalles del modo'},
     infoOpen:{ko:'설명 보기', en:'Details', ja:'説明を見る', zh:'查看说明', th:'ดูรายละเอียด', vi:'Xem chi tiết', es:'Ver detalles'},
-    faceI:{ko:'폰만 들고 마주 앉아 번갈아 말할 때 좋아요. 버튼을 누르지 않아도 말이 끝나면 알아서 번역해 읽어 줘요.\n· 폰 마이크로 듣고 폰 스피커로 들려요 (이어폰을 꽂으면 이어폰으로)\n· 이어폰을 꽂아도 마이크는 폰 마이크를 써요\n· 무료 10회 왕복 맛보기 · PRO 무제한',
-      en:'Great when you sit across from someone and take turns. No buttons — it translates and reads aloud when you finish speaking.\n· Listens with your phone mic and plays on the phone speaker (or connected earbuds)\n· Even with earbuds plugged in, it keeps using the phone mic\n· Free: 10 turns · PRO: unlimited',
-      ja:'スマホだけを持って向かい合って交互に話すときにおすすめ。ボタンを押さなくても話し終えると自動で翻訳して読み上げます。\n· スマホのマイクで聞き、スマホのスピーカー（イヤホン接続時はイヤホン）で再生\n· イヤホンを接続してもマイクはスマホのマイクを使います\n· 無料: 10往復体験 · PRO: 無制限',
-      zh:'只拿手机面对面轮流说话时很好用。不用按键，说完就会自动翻译并朗读。\n· 用手机麦克风收音，从手机扬声器（连接耳机时从耳机）播放\n· 插着耳机也仍然使用手机麦克风\n· 免费：10 轮体验 · PRO：无限',
-      th:'เหมาะเวลานั่งคุยกันถือแค่โทรศัพท์ ไม่ต้องกดปุ่ม พอพูดจบจะแปลและอ่านออกเสียงให้เลย\n· ใช้ไมค์โทรศัพท์ฟัง และเล่นผ่านลำโพงโทรศัพท์ (หรือหูฟังเมื่อเสียบไว้)\n· ต่อหูฟังไว้แล้วก็ยังใช้ไมค์โทรศัพท์อยู่\n· ฟรี: ลอง 10 รอบ · PRO: ไม่จำกัด',
-      vi:'Phù hợp khi cầm mỗi điện thoại ngồi đối diện nói luân phiên. Không cần bấm nút — nói xong sẽ tự dịch và đọc lên.\n· Nghe bằng mic điện thoại và phát qua loa điện thoại (hoặc tai nghe nếu có)\n· Cắm tai nghe vẫn dùng mic điện thoại\n· Miễn phí: dùng thử 10 lượt · PRO: không giới hạn',
-      es:'Ideal para sentarse frente a frente con solo el móvil. Sin botones: al terminar de hablar traduce y lo lee en voz alta.\n· Escucha con el micrófono del móvil y suena por el altavoz (o auriculares conectados)\n· Aunque conectes auriculares, sigue usando el micrófono del móvil\n· Gratis: 10 turnos · PRO: ilimitado'},
-    earI:{ko:'폰을 테이블에 두고 양손이 자유로울 때 좋아요. 이어폰을 끼고 있으면 두 사람의 말을 자동으로 구분해 번역해 들려줘요.\n· 폰 마이크로 듣고 이어폰으로 들려요\n· 화면을 꺼 두어도 계속 대화할 수 있어요\n· 💡 이어폰 버튼 1번: 대기 중이면 다시 시작 · 대화 중이면 상대 차례로 전환',
-      en:'Great when your phone sits on the table and both hands are free. With earbuds in, it tells the two speakers apart and translates aloud.\n· Listens with the phone mic and plays through your earbuds\n· Keeps going even with the screen off\n· 💡 One tap on the earbud: resume when paused · switch to the other speaker when talking',
-      ja:'スマホをテーブルに置いて両手を空けたいときにおすすめ。イヤホンを付けていると二人の話を自動で区別して翻訳し読み上げます。\n· スマホのマイクで聞き、イヤホンで再生\n· 画面を消しても会話を続けられます\n· 💡 イヤホンを1回タップ: 待機中は再開 · 会話中は相手の番へ切替',
-      zh:'手机放在桌上、双手想空出来时很好用。戴着耳机时会自动区分两个人的话，翻译并朗读。\n· 用手机麦克风收音，从耳机播放\n· 熄屏后也能继续对话\n· 💡 轻触耳机一次：暂停时继续 · 对话中切到对方',
-      th:'เหมาะเวลาวางโทรศัพท์บนโต๊ะแล้วอยากให้มือว่าง เมื่อใส่หูฟังไว้จะแยกเสียงสองคนและแปลอ่านให้อัตโนมัติ\n· ใช้ไมค์โทรศัพท์ฟัง เล่นผ่านหูฟัง\n· ปิดจออยู่ก็คุยต่อได้\n· 💡 แตะหูฟัง 1 ครั้ง: ตอนพัก = เล่นต่อ · ตอนคุย = สลับไปฝั่งอีกคน',
-      vi:'Phù hợp khi đặt điện thoại trên bàn và muốn rảnh tay. Khi đeo tai nghe, máy tự phân biệt hai người rồi dịch và đọc lên.\n· Nghe bằng mic điện thoại, phát qua tai nghe\n· Tắt màn hình vẫn trò chuyện tiếp được\n· 💡 Chạm tai nghe 1 lần: đang tạm dừng = tiếp tục · đang nói = chuyển lượt người kia',
-      es:'Ideal con el móvil sobre la mesa y las manos libres. Con auriculares puestos, distingue a las dos personas, traduce y lo lee.\n· Escucha con el micrófono del móvil y suena por los auriculares\n· Sigue funcionando con la pantalla apagada\n· 💡 Un toque en el auricular: reanudar en pausa · cambiar al otro hablante'},
-    pocketI:{ko:'폰이 주머니에 있거나 조금 떨어져 있어도 대화하고 싶을 때 좋아요. 이어폰 마이크로 듣고 이어폰으로 들려줘요.\n· 블루투스 이어폰의 통화용 마이크를 사용해요\n· 주변 소음을 줄여 주지만 인식이 조금 떨어질 수 있어요\n· 💡 폰을 가까이 두고, 이어폰 버튼 1번으로 차례를 바꿔 보세요',
-      en:'Great when the phone stays in your pocket or a bit away. It listens with the earbud mic and plays through your earbuds.\n· Uses the Bluetooth earbud call mic\n· Reduces surrounding noise, but recognition can be a bit weaker\n· 💡 Keep the phone fairly close and tap the earbud once to switch speakers',
-      ja:'スマホをポケットに入れたまま、または少し離れていても会話したいときにおすすめ。イヤホンのマイクで聞き、イヤホンで再生します。\n· Bluetoothイヤホンの通話用マイクを使います\n· 周囲の雑音を抑えますが、認識が少し落ちることがあります\n· 💡 スマホを近くに置き、イヤホンを1回タップで相手の番へ',
-      zh:'手机放在口袋里或离得稍远也想对话时很好用。用耳机麦克风收音，从耳机播放。\n· 使用蓝牙耳机的通话麦克风\n· 会降低周围噪音，但识别可能稍差一些\n· 💡 手机尽量放近一些，轻触耳机一次切换对方',
-      th:'เหมาะเวลามือถืออยู่ในกระเป๋าหรือวางห่างออกไปเล็กน้อย ใช้ไมค์หูฟังฟังและเล่นผ่านหูฟัง\n· ใช้ไมค์สนทนาของหูฟังบลูทูธ\n· ช่วยลดเสียงรอบข้าง แต่การรู้จำอาจด้อยลงเล็กน้อย\n· 💡 วางโทรศัพท์ไว้ใกล้ๆ แล้วแตะหูฟัง 1 ครั้งเพื่อสลับฝั่ง',
-      vi:'Phù hợp khi điện thoại trong túi hoặc để hơi xa. Nghe bằng mic tai nghe và phát qua tai nghe.\n· Dùng mic gọi của tai nghe Bluetooth\n· Giảm tiếng ồn xung quanh nhưng nhận dạng có thể yếu hơn chút\n· 💡 Để điện thoại gần một chút và chạm tai nghe 1 lần để đổi lượt',
-      es:'Ideal con el móvil en el bolsillo o un poco lejos. Escucha con el micrófono del auricular y suena por los auriculares.\n· Usa el micrófono de llamadas del auricular Bluetooth\n· Reduce el ruido ambiente, pero el reconocimiento puede ser algo menor\n· 💡 Deja el móvil cerca y toca el auricular una vez para cambiar de hablante'},
+    faceI:{ko:'마주 앉아 번갈아 말할 때 좋아요. 버튼을 누르지 않아도 말이 끝나면 알아서 번역해 읽어 줘요.\n· 폰 마이크로 듣고 폰 스피커로 들려요 (이어폰을 꽂으면 이어폰으로)\n· 이어폰을 꽂아도 마이크는 폰 마이크를 써요\n· 무료 10회 왕복 맛보기 · PRO 무제한',
+      en:'Great when you sit together and take turns. No buttons — it translates and reads aloud when you finish speaking.\n· Listens with your phone mic and plays on the phone speaker (or connected earbuds)\n· Even with earbuds plugged in, it keeps using the phone mic\n· Free: 10 turns · PRO: unlimited',
+      ja:'向かい合って交互に話すときにおすすめ。ボタンを押さなくても話し終えると自動で翻訳して読み上げます。\n· スマホのマイクで聞き、スマホのスピーカー（イヤホン接続時はイヤホン）で再生\n· イヤホンを接続してもマイクはスマホのマイクを使います\n· 無料: 10往復体験 · PRO: 無制限',
+      zh:'面对面轮流说话时很好用。不用按键，说完就会自动翻译并朗读。\n· 用手机麦克风收音，从手机扬声器（连接耳机时从耳机）播放\n· 插着耳机也仍然使用手机麦克风\n· 免费：10 轮体验 · PRO：无限',
+      th:'เหมาะเวลานั่งคุยกันแล้วผลัดกันพูด ไม่ต้องกดปุ่ม พอพูดจบจะแปลและอ่านออกเสียงให้เลย\n· ใช้ไมค์โทรศัพท์ฟัง และเล่นผ่านลำโพงโทรศัพท์ (หรือหูฟังเมื่อเสียบไว้)\n· ต่อหูฟังไว้แล้วก็ยังใช้ไมค์โทรศัพท์อยู่\n· ฟรี: ลอง 10 รอบ · PRO: ไม่จำกัด',
+      vi:'Phù hợp khi ngồi đối diện nói luân phiên. Không cần bấm nút — nói xong sẽ tự dịch và đọc lên.\n· Nghe bằng mic điện thoại và phát qua loa điện thoại (hoặc tai nghe nếu có)\n· Cắm tai nghe vẫn dùng mic điện thoại\n· Miễn phí: dùng thử 10 lượt · PRO: không giới hạn',
+      es:'Ideal para sentarse frente a frente y hablar por turnos. Sin botones: al terminar de hablar traduce y lo lee en voz alta.\n· Escucha con el micrófono del móvil y suena por el altavoz (o auriculares conectados)\n· Aunque conectes auriculares, sigue usando el micrófono del móvil\n· Gratis: 10 turnos · PRO: ilimitado'},
+    earI:{ko:'폰을 테이블에 두고 폰 마이크로 대화할 때 좋아요. 두 사람의 말을 자동으로 구분해 번역하고 들려줘요.\n· 폰 마이크로 듣고 이어폰이나 폰 스피커로 들려요\n· 화면을 꺼 두어도 계속 대화할 수 있어요\n· 💡 이어폰 버튼 1번: 대기 중이면 다시 시작 · 대화 중이면 상대 차례로 전환',
+      en:'Great when your phone sits on the table and you talk through its mic. It tells the two speakers apart, translates and reads aloud.\n· Listens with the phone mic and plays through earbuds or the phone speaker\n· Keeps going even with the screen off\n· 💡 One tap on the earbud: resume when paused · switch to the other speaker when talking',
+      ja:'スマホをテーブルに置いて、スマホのマイクで話すときにおすすめ。二人の話を自動で区別して翻訳し読み上げます。\n· スマホのマイクで聞き、イヤホンまたはスマホのスピーカーで再生\n· 画面を消しても会話を続けられます\n· 💡 イヤホンを1回タップ: 待機中は再開 · 会話中は相手の番へ切替',
+      zh:'手机放在桌上、用手机麦克风说话时很好用。会自动区分两个人的话，翻译并朗读。\n· 用手机麦克风收音，从耳机或手机扬声器播放\n· 熄屏后也能继续对话\n· 💡 轻触耳机一次：暂停时继续 · 对话中切到对方',
+      th:'เหมาะเวลาวางโทรศัพท์บนโต๊ะแล้วคุยผ่านไมค์โทรศัพท์ จะแยกเสียงสองคนและแปลอ่านให้อัตโนมัติ\n· ใช้ไมค์โทรศัพท์ฟัง เล่นผ่านหูฟังหรือลำโพงโทรศัพท์\n· ปิดจออยู่ก็คุยต่อได้\n· 💡 แตะหูฟัง 1 ครั้ง: ตอนพัก = เล่นต่อ · ตอนคุย = สลับไปฝั่งอีกคน',
+      vi:'Phù hợp khi đặt điện thoại trên bàn và trò chuyện bằng mic điện thoại. Máy tự phân biệt hai người rồi dịch và đọc lên.\n· Nghe bằng mic điện thoại, phát qua tai nghe hoặc loa điện thoại\n· Tắt màn hình vẫn trò chuyện tiếp được\n· 💡 Chạm tai nghe 1 lần: đang tạm dừng = tiếp tục · đang nói = chuyển lượt người kia',
+      es:'Ideal con el móvil sobre la mesa hablando con su micrófono. Distingue a las dos personas, traduce y lo lee.\n· Escucha con el micrófono del móvil y suena por los auriculares o el altavoz\n· Sigue funcionando con la pantalla apagada\n· 💡 Un toque en el auricular: reanudar en pausa · cambiar al otro hablante'},
+    pocketI:{ko:'이어폰을 끼고 폰과 떨어져 있어도 대화하고 싶을 때 좋아요. 이어폰 마이크로 듣고 이어폰으로 들려줘요.\n· 블루투스 이어폰의 통화용 마이크를 사용해요\n· 주변 소음을 줄여 주지만 인식이 조금 떨어질 수 있어요\n· 💡 폰을 가까이 두고, 이어폰 버튼 1번으로 차례를 바꿔 보세요',
+      en:'Great when you wear earbuds and want to talk even away from your phone. It listens with the earbud mic and plays through your earbuds.\n· Uses the Bluetooth earbud call mic\n· Reduces surrounding noise, but recognition can be a bit weaker\n· 💡 Keep the phone fairly close and tap the earbud once to switch speakers',
+      ja:'イヤホンを付けて、スマホから離れていても会話したいときにおすすめ。イヤホンのマイクで聞き、イヤホンで再生します。\n· Bluetoothイヤホンの通話用マイクを使います\n· 周囲の雑音を抑えますが、認識が少し落ちることがあります\n· 💡 スマホを近くに置き、イヤホンを1回タップで相手の番へ',
+      zh:'戴着耳机、离手机远一点也想对话时很好用。用耳机麦克风收音，从耳机播放。\n· 使用蓝牙耳机的通话麦克风\n· 会降低周围噪音，但识别可能稍差一些\n· 💡 手机尽量放近一些，轻触耳机一次切换对方',
+      th:'เหมาะเวลาใส่หูฟังแล้วอยากคุยแม้อยูห่างจากโทรศัพท์ ใช้ไมค์หูฟังฟังและเล่นผ่านหูฟัง\n· ใช้ไมค์สนทนาของหูฟังบลูทูธ\n· ช่วยลดเสียงรอบข้าง แต่การรู้จำอาจด้อยลงเล็กน้อย\n· 💡 วางโทรศัพท์ไว้ใกล้ๆ แล้วแตะหูฟัง 1 ครั้งเพื่อสลับฝั่ง',
+      vi:'Phù hợp khi đeo tai nghe và muốn trò chuyện dù ở xa điện thoại. Nghe bằng mic tai nghe và phát qua tai nghe.\n· Dùng mic gọi của tai nghe Bluetooth\n· Giảm tiếng ồn xung quanh nhưng nhận dạng có thể yếu hơn chút\n· 💡 Để điện thoại gần một chút và chạm tai nghe 1 lần để đổi lượt',
+      es:'Ideal con auriculares si quieres hablar aunque estés lejos del móvil. Escucha con el micrófono del auricular y suena por los auriculares.\n· Usa el micrófono de llamadas del auricular Bluetooth\n· Reduce el ruido ambiente, pero el reconocimiento puede ser algo menor\n· 💡 Deja el móvil cerca y toca el auricular una vez para cambiar de hablante'},
     badgePrem:{ko:'프리미엄', en:'Premium', ja:'プレミアム', zh:'高级', th:'พรีเมียม', vi:'Premium', es:'Premium'}, 
-    pocketS:{ko:'폰이 주머니에 있거나 떨어져 있어도 대화해요', en:'Talk even with your phone in your pocket or far away', ja:'スマホがポケットの中や離れた場所にあっても話せます', zh:'手机在口袋里或放在远处也能对话', th:'คุยได้แม้โทรศัพท์อยู่ในกระเป๋าหรืออยู่ไกล', vi:'Vẫn trò chuyện được dù điện thoại trong túi hay ở xa', es:'Habla aunque el móvil esté en el bolsillo o lejos'},
+    pocketS:{ko:'이어폰 끼고 폰과 떨어져도 대화해요', en:'Wear earbuds and talk even away from your phone', ja:'イヤホンを付けて、スマホから離れても話せます', zh:'戴上耳机，离手机远一点也能对话', th:'ใส่หูฟังแล้วคุยได้แม้อยู่ห่างจากโทรศัพท์', vi:'Đeo tai nghe và trò chuyện dù cách xa điện thoại', es:'Con auriculares, habla aunque estés lejos del móvil'},
     stop:{ko:'⏹ 대화 끄기', en:'⏹ Turn off', ja:'⏹ 会話をオフ', zh:'⏹ 关闭对话', th:'⏹ ปิดโหมดสนทนา', vi:'⏹ Tắt trò chuyện', es:'⏹ Apagar conversación'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     ariaOpen:{ko:'대화 모드 선택 — 누르면 3가지 모드가 열려요', en:'Choose talk mode — opens 3 modes', ja:'会話モード選択 — 押すと3つのモードが開きます', zh:'选择对话模式 — 点按打开 3 种模式', th:'เลือกโหมดสนทนา — แตะเพื่อเปิด 3 โหมด', vi:'Chọn chế độ trò chuyện — chạm để mở 3 chế độ', es:'Elegir modo de conversación — abre 3 modos'},
@@ -477,7 +477,7 @@
     keepScreenSync();
     return true;
   }
-  /* 1. 마주 보고 대화 — 기존 자동 모드(#dialogBtn) */
+  /* 1. One by One — 기존 자동 모드(#dialogBtn) */
   function chooseFace(){
     if(switchingNow()) return false;   /* 인계 중 — 연타 무시 */
     if(modeNow() === 'face'){ closeSheet(); return true; }
@@ -485,7 +485,7 @@
     if(tierNow() === 'free' && freeUsed() >= freeMax()){ toast(T('proOnly')); return false; }
     var st = stNow();
     if(st.earOn){
-      /* 핸즈프리 → 마주 보고 대화: 이전 모드를 먼저 끄고 250ms 뒤 자동 모드 시작 */
+      /* 핸즈프리 → One by One: 이전 모드를 먼저 끄고 250ms 뒤 자동 모드 시작 */
       try{ clearAwayResume(); }catch(eAR0){}
       try{
         if(window.jb318 && typeof window.jb318.v221EarStop === 'function') window.jb318.v221EarStop();
@@ -616,7 +616,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb337 = {
-        version: 366,
+        version: 367,
         openSheet: openSheet,
         closeSheet: closeSheet,
         paintSheet: paintSheet,

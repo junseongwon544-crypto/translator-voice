@@ -96,20 +96,20 @@ def contrast(hex1, hex2):
 print('\n[① 버전 365 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v365]')
 # ======================================================================
 check('build.gradle.kts versionCode 365 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*366\b', GRADLE_TXT) is not None and 'versionName = "1.0.166"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 165 · V265_VERSION_CODE 365 · 1.0.164 잔존 0',
-      html.count('June bee Version 1.0.166') == 2
-      and "var V265_VERSION = '1.0.' + '166', V265_VERSION_CODE = 366;" in html
-      and "if(!ver) ver = '1.0.' + '166';" in html and '1.0.164' not in html)
+      html.count('June bee Version 1.0.167') == 2
+      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
+      and "if(!ver) ver = '1.0.' + '167';" in html and '1.0.164' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/365',
-      V160.count('June bee Version 1.0.166') == 7 and '1.0.164' not in V160
-      and 'June bee Version 1.0.166' in V349F and "var VERSION = '1.0.166', VERSION_CODE = 366;" in V342B)
+      V160.count('June bee Version 1.0.167') == 7 and '1.0.164' not in V160
+      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
 mods_v365 = ['v365-live.js', 'v364-location.js', 'v361-beechat-id.js', 'v356-front.js', 'v358-place-photo.js', 'v341-qr-share.js', 'v339-keep-and-layout.js', 'v318-stereo-tier.js', 'v347-quick-sheet.js']
 check('모듈 VERSION 365 — v365-live · v364-location · v361-beechat-id · v356-front · v358-place-photo · v341-qr-share · v318 · v347-quick-sheet',
-      'var VERSION = 366;' in mod('v365-live.js') and 'var VERSION = 366;' in mod('v364-location.js')
-      and 'var VERSION = 366;' in mod('v361-beechat-id.js') and 'var VERSION = 366;' in mod('v356-front.js')
-      and 'var VERSION = 366;' in mod('v358-place-photo.js') and 'var VERSION = 366;' in mod('v341-qr-share.js')
-      and 'version: 366,' in mod('v318-stereo-tier.js') and 'version: 366,' in mod('v339-keep-and-layout.js'))
+      'var VERSION = 367;' in mod('v365-live.js') and 'var VERSION = 367;' in mod('v364-location.js')
+      and 'var VERSION = 367;' in mod('v361-beechat-id.js') and 'var VERSION = 367;' in mod('v356-front.js')
+      and 'var VERSION = 367;' in mod('v358-place-photo.js') and 'var VERSION = 367;' in mod('v341-qr-share.js')
+      and 'version: 367,' in mod('v318-stereo-tier.js') and 'version: 367,' in mod('v339-keep-and-layout.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.164 · VERSION = 364 · version: 364 잔존 0',
       '1.0.164' not in all_mod_txt and 'VERSION = 364;' not in all_mod_txt and 'version: 364' not in all_mod_txt)
@@ -143,14 +143,14 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v365 업데이트 (자동 번역 ON · 뒤로 가기 · 이모지 정리 · 워커 실연동 · 풍경 카드 · 골드 대비) · v364 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and '자동 번역' in nb and '뒤로' in nb and '이모지' in nb and '워커' in nb and '풍경' in nb and '골드' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v365 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v366'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -249,13 +249,13 @@ check('#17 v310 커뮤니티 푸터 — 이메일·Pro 버튼 이모지 제거 �
 V358P = mod('v358-place-photo.js')
 check('#19 esc() 정규식 수정 — replace(/"/g,\'&quot;\') (이중 백슬래시 오타 제거)',
       ".replace(/\"/g,'&quot;')" in V358P and r'.replace(/\\"/g' not in V358P)
-check('#19 여러 장 크로스페이드 — photosOf · pickCommonsList · showPhoto · startRotate(ROTATE_MS=6000) · v358PlaceImgB · prefers-reduced-motion',
+check('#19 여러 장 크로스페이드 — photosOf · pickCommonsList · showPhoto · startRotate(ROTATE_MS=4500 · v367 4~5초) · v358PlaceImgB · prefers-reduced-motion',
       'function pickCommonsList(' in V358P and 'function photosOf(' in V358P and 'function showPhoto(' in V358P
-      and 'function startRotate(' in V358P and 'ROTATE_MS = 6000' in V358P and 'v358PlaceImgB' in V358P and 'prefers-reduced-motion' in V358P)
+      and 'function startRotate(' in V358P and 'ROTATE_MS = 4500' in V358P and 'v358PlaceImgB' in V358P and 'prefers-reduced-motion' in V358P)
 check('#19 사진 위 글씨 제거 — .v358PlaceTx display:none !important (탭 시 지도 열림 유지 · v359 회귀용 텍스트 노드는 유지)',
       '.v358PlaceTx{display:none !important}' in V358P and 'v358PlaceBtn' in V358P and 'openPlace' in V358P)
-check('#19 실패한 사진은 다시 걸지 않음(실패 목록) — 깨진 사진 무한 재시도 방지',
-      'STATE.failed' in V358P and 'STATE.failed[curUrl] = 1' in V358P)
+check('#19 실패한 사진은 다시 걸지 않음(실패 목록) — 깨진 사진 무한 재시도 방지 (v367: 박스별 S.failed)',
+      'S.failed' in V358P and 'S.failed[curUrl] = 1' in V358P)
 
 V356F = mod('v356-front.js')
 V318 = mod('v318-stereo-tier.js')
@@ -395,7 +395,7 @@ try:
         ctx, pg, errs, calls = mk_ctx(browser, 390, 'dark', 'ko')
         check('#18 런타임 — window.JB_CH3_API_BASE === "https://june-bee-ai.junseongwon544.workers.dev/ch3" · jb365Live.version 365 · 세션 없으면 isLive() false(mock 유지)',
               json.loads(pg.evaluate("() => JSON.stringify({base: window.JB_CH3_API_BASE, ver: window.jb365Live && window.jb365Live.version, live: window.jb365Live && window.jb365Live.isLive(), mock: (window.JB_CH3_MESSENGER && JB_CH3_MESSENGER.isMock) ? JB_CH3_MESSENGER.isMock() : null})"))
-              == {'base': 'https://june-bee-ai.junseongwon544.workers.dev/ch3', 'ver': 366, 'live': False, 'mock': True})
+              == {'base': 'https://june-bee-ai.junseongwon544.workers.dev/ch3', 'ver': 367, 'live': False, 'mock': True})
 
         # 자주 쓰는 말 펼치기
         pg.evaluate("() => { var b = document.getElementById('v178PhraseToggle'); if(b) b.click(); }")
@@ -453,8 +453,8 @@ try:
             btnVis: box ? getComputedStyle(box).display !== 'none' : false,
             imgs, txDisp: tx ? getComputedStyle(tx).display : 'no', txW: tx ? Math.round(tx.getBoundingClientRect().width) : -1});
         }"""))
-        check('#19 오늘의 풍경 카드 — 사진 위 글씨 전부 숨김(.v358PlaceTx display:none · 폭 0) · 후보 사진 여러 장(photos ≥ 2) · ROTATE_MS 6000 · 앞/뒤 img 2장(크로스페이드)',
-              PHOTO['has'] and PHOTO['txDisp'] == 'none' and PHOTO['kickW'] == 0 and PHOTO['photos'] >= 2 and PHOTO['rot'] == 6000 and len(PHOTO['imgs']) == 2, PHOTO)
+        check('#19 오늘의 풍경 카드 — 사진 위 글씨 전부 숨김(.v358PlaceTx display:none · 폭 0) · 후보 사진 여러 장(v367부터 ≥ 4) · ROTATE_MS 4500 · 앞/뒤 img 2장(크로스페이드)',
+              PHOTO['has'] and PHOTO['txDisp'] == 'none' and PHOTO['kickW'] == 0 and PHOTO['photos'] >= 4 and PHOTO['rot'] == 4500 and len(PHOTO['imgs']) == 2, PHOTO)
         # 크로스페이드 동작 — showPhoto(idx=1) 로 뒷장 교체
         SW = json.loads(pg.evaluate("""() => {
           const p = window.jb358Place; const box = document.getElementById('v358PlaceTrip');

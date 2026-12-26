@@ -8,7 +8,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 366;
+  var VERSION = 367;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var CH3_BASE = WORKER + '/ch3';
   var LS_SESSION = 'jb_ch3_session';
