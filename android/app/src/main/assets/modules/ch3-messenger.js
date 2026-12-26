@@ -869,6 +869,7 @@
     async declineFriend(uid) { return await apiFetch('/friends/decline', { method: 'POST', body: { userId: uid } }); },
     async getRooms() { return await apiFetch('/rooms'); },
     async createDm(peerId) { return await apiFetch('/rooms', { method: 'POST', body: { type: 'dm', userId: peerId } }); },
+    async createGroup(name, memberIds) { return await apiFetch('/rooms', { method: 'POST', body: { type: 'group', name: String(name || ''), memberIds: (memberIds || []).slice(0, 50) } }); },
     async getMessages(roomId) { return await apiFetch('/rooms/' + encodeURIComponent(roomId) + '/messages?limit=100'); },
     async getMessagesSince(roomId, since) { return await apiFetch('/rooms/' + encodeURIComponent(roomId) + '/messages?since=' + encodeURIComponent(Number(since) || 0) + '&limit=50'); },
     async sendMessage(roomId, payload) { return await apiFetch('/rooms/' + encodeURIComponent(roomId) + '/messages', { method: 'POST', body: payload }); },
@@ -1351,13 +1352,30 @@
     try{ if (state.counts) state.counts.requests = Math.max(0, (Number(state.counts.requests) || 0) - 1); }catch(e){}
     toast(t('reqDismissedToast')); render();
   }
-  /* v366 (#30): 그룹채팅 만들기 — mock 모드에서만 로컬 그룹방을 만든다 (워커 그룹 생성 API 없음) */
+  /* v373: 그룹채팅 만들기 — 실서버 POST /ch3/rooms { type:'group', name(≤40), memberIds(["ac_…"], 최대 50) }
+     → 200 { ok:true, created:true, room } · 워커 미연결(mock)이면 기존 로컬 그룹방 생성 */
   async function createGroupRoom(name, uids){
     var nm = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 40);
     var ids = [];
     for (var i = 0; i < (uids || []).length; i++){ var u = String(uids[i] || ''); if (u && u !== 'me' && ids.indexOf(u) < 0) ids.push(u); }
     if (nm.length < 2 || !ids.length) return { ok: false, error: 'bad_fields' };
-    if (!isMock()) return { ok: false, error: 'not_supported' };
+    if (ids.length > 50) ids = ids.slice(0, 50);
+    if (!isMock()) {
+      try {
+        var gres = await realApi.createGroup(nm, ids);
+        if (gres && gres.ok !== false) {
+          var groom = gres.room || {};
+          var grid = String(groom.roomId || groom.id || gres.roomId || '');
+          try { await refreshRooms(); } catch (eR) {}
+          if (grid) { try { if (typeof openRoom === 'function') openRoom(grid); } catch (eO) {} }
+          return { ok: true, created: true, roomId: grid, room: groom };
+        }
+        return { ok: false, error: (gres && (gres.error || gres.code)) || 'server_error' };
+      } catch (e) {
+        var code = (e && (e.code || e.message)) || 'network';
+        return { ok: false, error: code, detail: (e && e.detail) || '', status: (e && e.status) || 0 };
+      }
+    }
     var s = mockLoad();
     var rid = 'rm_' + Math.random().toString(16).slice(2, 10);
     var prefs = { me: { state: 'active', mute: false, lastReadSeq: 0, joinedAt: nowMs() } };

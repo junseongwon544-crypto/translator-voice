@@ -11,7 +11,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var LS_TAB = 'jb366_groups_tab_v1';
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
@@ -134,10 +134,19 @@
       M.createGroup(name, uids).then(function(res){
         try{
           if(res && res.ok){ toast(t('makeGroupDone')); }
-          else toast(t('makeGroupSoon'));
+          else {
+            var er = String((res && res.error) || '');
+            if(er === 'bad_fields' || er === 'invalid_name' || er === 'bad_name') toast(t('makeGroupNeedName'));
+            else if(er === 'invalid_members' || er === 'bad_members' || er === 'no_members' || er === 'too_many_members') toast(t('makeGroupNeedFriend'));
+            else if(er === 'unauthorized' || er === 'forbidden') toast(t('makeGroupAuth'));
+            else if(er === 'rate_limited') toast(t('makeGroupRate'));
+            else if(er === 'network' || er === 'http_0') toast(t('makeGroupNetwork'));
+            else if(er === 'not_supported') toast(t('makeGroupSoon'));
+            else toast(t('makeGroupFail'));
+          }
         }catch(e0){}
       });
-    } else toast(t('makeGroupSoon'));
+    } else toast(t('makeGroupFail'));
   }
   function goMeetCreate(){
     var tabBtn = el('v366GTabMeet');

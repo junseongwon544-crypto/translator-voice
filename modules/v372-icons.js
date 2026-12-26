@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   if (typeof window !== 'undefined' && window.jb372Icons) return;
 
   var W = '#F8FAFC', G = '#FFC62E';

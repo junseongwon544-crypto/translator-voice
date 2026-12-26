@@ -9,7 +9,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   if (typeof window !== 'undefined' && window.jb372) return;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var LS_LAST = 'jb372_last_screen_v1';

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v372 검사 — June bee v372 (1.0.172 / versionCode 372)
+"""v372 검사 — June bee v372 (1.0.173 / versionCode 373)
   A. #39 앱 내부 아이콘 통일 — A안 다크 미니멀 (꿀벌 골드 #FFC62E + 화이트 #F8FAFC · #1E293B 둥근 사각)
      범위: 여행 비서 3×3 메인 + 하위 폴더(바텀시트) + 커뮤니티 메인·하위
   B. BeeChat 알림: ① 알림 미리보기 실제 "비 챗!" 소리(네이티브 먼저) ② FCM 토큰 능동 갱신
@@ -12,7 +12,7 @@
   E. ▦ QR 모달 [QR] | [명함] 탭 분리 + 빈 검은 명함 카드 버그(캔버스 미렌더) 수정 · 「준비 중」 제거 + 빈 결과 안내
   F. 실기기 영상 버그 5종 — 음성 타이핑(네이티브 이벤트 직접 감시·stop 후 abort 금지·상태줄·워치독) ·
      나간 방/모든 방 삭제 · 전송 버튼 1탭(pointerdown) · 캐시 0ms 선표시/전환 ms · 폴링 1.5초/FCM 즉시 fetch/읽음
-  G. 버전 1.0.172 / 372 · 공지 7개 국어 · index ≤ 4,290,000 B · 미러 · esprima · 금지 권한 0 · 사진 선택기
+  G. 버전 1.0.173 / 373 · 공지 7개 국어 · index ≤ 4,290,000 B · 미러 · esprima · 금지 권한 0 · 사진 선택기
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v372_icons_notif_shortcut_speed.py
 """
 import hashlib, json, os, re, sys, time
@@ -69,19 +69,19 @@ def has7(d):
     return all(d.get(lg) for lg in LANGS)
 
 # ============================================================
-print('\n[⓪ 버전 1.0.172 / 372 · index 용량 · 미러 · 권한 · esprima · 공지 · v372 로더]')
+print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · 권한 · esprima · 공지 · v372 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 372 · versionName "1.0.172"',
-      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.172 푸터 2곳 · V265_VERSION 172 · V265_VERSION_CODE 372 · 1.0.171 잔존 0',
-      html.count('June bee Version 1.0.172') == 2
-      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
-      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.171' not in html)
-check('⓪-3 v160 appVersion 1.0.172 (7개) · v349 verFallback 1.0.172 · v342 오류보고 1.0.172/372',
-      V160.count('June bee Version 1.0.172') == 7 and 'June bee Version 1.0.172' in V349F
-      and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
-check('⓪-4 모듈 VERSION 372 — var VERSION = 372 / version: 372 · 잔존 371 0 (모듈 전체) · v372-* 372',
-      'var VERSION = 372;' in ICONS and 'var VERSION = 372;' in FIX and 'var VERSION = 372;' in VOICE and 'var VERSION = 372;' in ADD and 'var VERSION = 372;' in CARD
+check('⓪-1 build.gradle.kts versionCode 373 · versionName "1.0.173"',
+      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 173 · V265_VERSION_CODE 373 · 1.0.171 잔존 0',
+      html.count('June bee Version 1.0.173') == 2
+      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
+      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.171' not in html)
+check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/373',
+      V160.count('June bee Version 1.0.173') == 7 and 'June bee Version 1.0.173' in V349F
+      and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
+check('⓪-4 모듈 VERSION 373 — var VERSION = 373 / version: 373 · 잔존 371 0 (모듈 전체) · v372-* 373',
+      'var VERSION = 373;' in ICONS and 'var VERSION = 373;' in FIX and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in CARD
       and all(('var VERSION = 371;' not in mod(f)) and ('version: 371,' not in mod(f)) and ('version: 371 ' not in mod(f))
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -110,18 +110,18 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('⓪-9 notices.js 한국어 맨 위 = v372 업데이트 (A안 아이콘 · 비 챗! · 필수 권한 6종 · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
-      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
+check('⓪-9 notices.js 한국어 맨 위 = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
+      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
         ok_n = False; det_n.append(lg + ':v371not2nd')
 check('⓪-10 notices v372 카드 7개 국어 맨 위 · v371 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v372Loader — v347-gems 에서 v372-icons.js → v372-fixes.js 순서 로드 (async=false) · index 직접 태그 0',

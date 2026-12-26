@@ -18,7 +18,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var SLOT_MS = 3000;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
@@ -260,7 +260,7 @@
   function isRainCode(c){ c = Number(c); return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || (c >= 95 && c <= 99); }
   function wxUrlForecast(loc){
     return 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(loc.lat) + '&longitude=' + encodeURIComponent(loc.lon)
-      + '&current=weather_code,precipitation,temperature_2m&hourly=precipitation_probability,weather_code&daily=weather_code,precipitation_sum,snowfall_sum&timezone=auto&forecast_days=1';
+      + '&current=weather_code,precipitation,temperature_2m&hourly=precipitation_probability,weather_code,snowfall&daily=weather_code,precipitation_sum,snowfall_sum&timezone=auto&forecast_days=1';
   }
   function wxUrlAir(loc){
     return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + encodeURIComponent(loc.lat) + '&longitude=' + encodeURIComponent(loc.lon) + '&current=pm2_5,pm10,european_aqi&timezone=auto';
@@ -269,12 +269,18 @@
     if(!d || !d.current) return null;
     var c = d.current, hl = d.hourly || {}, dl = d.daily || {};
     var curCode = Number(c.weather_code);
-    var hcode = hl.weather_code || [], hprob = hl.precipitation_probability || [];
+    var hcode = hl.weather_code || [], hprob = hl.precipitation_probability || [], hsnow = hl.snowfall || [];
     var probMax = 0, snowHour = false, rainHour = false;
     for(var i = 0; i < hprob.length && i < 12; i++){
       var p = Number(hprob[i] || 0); if(p > probMax) probMax = p;
-      if(isSnowCode(hcode[i])) snowHour = true;
       if(isRainCode(hcode[i])) rainHour = true;
+    }
+    /* v373: 눈 예보 과민 알림 완화 — 눈 코드(71·73·75·77·85·86) 한 시간만 있어도 띄우던 조건을 고쳤다.
+       해당 시간 강수확률 ≥ 50% 이거나 시간당 적설 ≥ 1cm 인 눈 코드가 있을 때만 snowHour = true */
+    for(var j = 0; j < hcode.length; j++){
+      if(!isSnowCode(hcode[j])) continue;
+      var pj = Number(hprob[j] || 0), sj = Number(hsnow[j] || 0);
+      if(pj >= 50 || sj >= 1){ snowHour = true; break; }
     }
     var ac = (air && air.current) || {};
     return {
@@ -397,7 +403,8 @@
     try{
       var w = loadWxCache();
       if(w && (nowMs() - Number(w.ts || 0)) < MAX_STALE){
-        var snow = isSnowCode(w.code) || isSnowCode(w.dailyCode) || (Number(w.snowfall) >= 1) || !!w.snowHour;
+        /* v373: snowfall_sum ≥ 1cm 또는 (눈 코드 + 강수확률 ≥ 50% / 지금 눈) 일 때만 — 과민 알림 완화 */
+        var snow = (Number(w.snowfall) >= 1) || !!w.snowHour || (isSnowCode(w.code) && (Number(w.probMax) >= 50 || Number(w.precipNow) > 0));
         var rain = isRainCode(w.code) || isRainCode(w.dailyCode) || (Number(w.dailyPrecip) >= 20) || (Number(w.probMax) >= 70) || !!w.rainHour;
         var dust = (isFinite(Number(w.pm25)) && Number(w.pm25) >= 36) || (isFinite(Number(w.pm10)) && Number(w.pm10) >= 81);
         if(snow) push({ key:'weather:snow', type:'weather', icon:'🌧️', text:tr('wxSnow'), priority:PRIORITY.weather, color:'weather', src:'open-meteo' });

@@ -455,3 +455,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v373-loader — index.html 스크립트 줄을 늘리지 않고 v373 모듈 2개를 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v373-cardthemes.js : 🪪 명함 디자인 테마 · 밀기/당기기 슬라이드 다운(3버튼) · 명함 지갑 · 종이 명함 OCR · BeeChat 카드 전송
+   · v373-fixes.js      : 🗣️ AI 튜터 Gemini 키 연결 시 자동 오픈 · 비밀리에 피드백 8종 · 공항 흡연실 배지 · 0/3 카운터 */
+(function v373Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v373-cardthemes.js', 'v373-fixes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v373-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

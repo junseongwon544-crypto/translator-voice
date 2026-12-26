@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -320,10 +320,12 @@
     { id:'pack', ico:'✅' }, { id:'plug', ico:'⚡' }, { id:'visa', ico:'🌐' }, { id:'vault', ico:'🔒' },
     { id:'customs', ico:'🛃' }, { id:'hotelTop5', ico:'🏨' }, { id:'taxRefund', ico:'🧾' }
   ];
+  /* v373: 공항·혼잡도 시트 순서 — 출국장·보안검색 혼잡도를 맨 앞으로, 공항 흡연실은 맨 뒤로 */
   var AIR_ITEMS = [
+    { id:'airport', ico:'🛫' },
     { id:'immStrict', ico:'🛂' }, { id:'taxiHotel', ico:'🚕' }, { id:'transfer', ico:'🔄' }, { id:'lostbag', ico:'🧳' },
-    { id:'atm', ico:'🏧' }, { id:'lounge', ico:'🛋️' }, { id:'cheapFlight', ico:'💸' }, { id:'smoke', ico:'🚬' },
-    { id:'v356Deals', ico:'🔥' }
+    { id:'atm', ico:'🏧' }, { id:'lounge', ico:'🛋️' }, { id:'cheapFlight', ico:'💸' },
+    { id:'v356Deals', ico:'🔥' }, { id:'smoke', ico:'🚬' }
   ];
   function buildSheetItems(list){
     var out = [];
@@ -336,7 +338,7 @@
       var lab = t215(it.k || ('q_' + it.id));
       if(!lab || lab === ('q_' + it.id)){
         /* 일부 키 이름이 다르다 (taxRefund · vault 등) */
-        var alt = { taxRefund:'q_taxRefund', vault:'q_vault', immStrict:'q_immStrict', taxiHotel:'q_taxiHotel', cheapFlight:'q_cheapFlight', smoke:'q_smoke', lounge:'q_lounge', atm:'q_atm', lostbag:'q_lostbag', transfer:'q_transfer', parcel:'q_parcel', course:'q_course', docent:'q_docent', mySpots:'q_mySpots', pharmNum:'q_pharmNum', fx:'q_fx', plug:'q_plug', pack:'q_pack', visa:'q_visa', customs:'q_customs', hotelTop5:'q_hotelTop5' };
+        var alt = { airport:'q_airport', taxRefund:'q_taxRefund', vault:'q_vault', immStrict:'q_immStrict', taxiHotel:'q_taxiHotel', cheapFlight:'q_cheapFlight', smoke:'q_smoke', lounge:'q_lounge', atm:'q_atm', lostbag:'q_lostbag', transfer:'q_transfer', parcel:'q_parcel', course:'q_course', docent:'q_docent', mySpots:'q_mySpots', pharmNum:'q_pharmNum', fx:'q_fx', plug:'q_plug', pack:'q_pack', visa:'q_visa', customs:'q_customs', hotelTop5:'q_hotelTop5' };
         lab = t215(alt[it.id] || ('q_' + it.id));
       }
       if(lab.indexOf(it.ico) === 0) lab = lab.slice(String(it.ico).length).replace(/^[ \u00A0]+/, '');

@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var LP_MS = 520;
   function lang(){
@@ -109,7 +109,11 @@
     makeGroupNeedFriend:{ko:'친구를 한 명 이상 골라 주세요', en:'Pick at least one friend', ja:'友だちを1人以上選んでください', zh:'请至少选择一位好友', th:'เลือกเพื่อนอย่างน้อย 1 คน', vi:'Chọn ít nhất một người bạn', es:'Elige al menos un amigo'},
     makeGroupNeedName:{ko:'방 이름을 2글자 이상 적어 주세요', en:'Enter a name of 2+ characters', ja:'部屋の名前を2文字以上入力してください', zh:'请填写 2 个字以上的名称', th:'ใส่ชื่อห้องอย่างน้อย 2 ตัวอักษร', vi:'Nhập tên từ 2 ký tự trở lên', es:'Escribe un nombre de 2 o más caracteres'},
     makeGroupDone:{ko:'그룹채팅을 만들었어요', en:'Group chat created', ja:'グループチャットを作りました', zh:'已创建群聊', th:'สร้างแชทกลุ่มแล้ว', vi:'Đã tạo nhóm chat', es:'Chat grupal creado'},
-    makeGroupSoon:{ko:'그룹채팅 만들기는 서버 연결 후 열려요', en:'Group chat creation opens once the server supports it', ja:'グループチャット作成はサーバー対応後に開きます', zh:'群聊创建将在服务器支持后开放', th:'การสร้างแชทกลุ่มจะเปิดเมื่อเซิร์ฟเวอร์รองรับ', vi:'Tạo nhóm chat sẽ mở khi máy chủ hỗ trợ', es:'Crear chats grupales se abrirá cuando el servidor lo permita'}
+    makeGroupSoon:{ko:'지금은 그룹채팅을 만들 수 없어요', en:'Group chat creation is unavailable right now', ja:'今はグループチャットを作成できません', zh:'现在无法创建群聊', th:'ตอนนี้ไม่สามารถสร้างแชทกลุ่มได้', vi:'Hiện không thể tạo nhóm chat', es:'No se puede crear el chat grupal ahora'},
+    makeGroupFail:{ko:'그룹채팅을 만들지 못했어요 · 잠시 후 다시 시도해 주세요', en:'Could not create the group chat · please try again', ja:'グループチャットを作成できませんでした · 少し後でもう一度お試しください', zh:'未能创建群聊 · 请稍后再试', th:'สร้างแชทกลุ่มไม่สำเร็จ · โปรดลองอีกครั้ง', vi:'Không tạo được nhóm chat · hãy thử lại', es:'No se pudo crear el chat grupal · inténtalo de nuevo'},
+    makeGroupAuth:{ko:'로그인이 필요해요 · Google로 로그인한 뒤 다시 시도해 주세요', en:'Please sign in with Google and try again', ja:'ログインが必要です · Googleでログインしてからお試しください', zh:'需要登录 · 请先用 Google 登录后再试', th:'ต้องเข้าสู่ระบบก่อน · โปรดเข้าสู่ระบบด้วย Google แล้วลองใหม่', vi:'Cần đăng nhập · hãy đăng nhập bằng Google rồi thử lại', es:'Inicia sesión con Google y vuelve a intentarlo'},
+    makeGroupRate:{ko:'잠시 요청이 많아요 · 조금 있다가 다시 시도해 주세요', en:'Too many requests · please try again shortly', ja:'リクエストが多すぎます · 少し後でもう一度お試しください', zh:'请求过多 · 请稍后再试', th:'มีคำขอมากเกินไป · โปรดลองใหม่ในอีกสักครู่', vi:'Quá nhiều yêu cầu · hãy thử lại sau', es:'Demasiadas solicitudes · inténtalo en un momento'},
+    makeGroupNetwork:{ko:'인터넷 연결을 확인한 뒤 다시 시도해 주세요', en:'Check your internet connection and try again', ja:'インターネット接続を確認してもう一度お試しください', zh:'请检查网络连接后再试', th:'โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', vi:'Kiểm tra kết nối mạng rồi thử lại', es:'Revisa la conexión a internet e inténtalo de nuevo'}
   };
   function t(k, vars){
     var s = L(T[k] || {}) || k;

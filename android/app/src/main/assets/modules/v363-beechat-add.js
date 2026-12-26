@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -435,7 +435,7 @@
       ? '<span id="v363IdMine" data-v363-myid="1">@' + esc(h) + '</span>'
       : '<button type="button" id="v363IdMine" class="v363none">' + esc(t('makeId')) + '</button>';
     return '<section class="v363-pane" id="v363PaneId" role="tabpanel" aria-labelledby="v363TabId" data-v363-pane="id">' +
-      /* v369: 두 섹션 — ① ID로 찾기(내 ID 칩·검색·결과) ② 주변 친구 찾기(준비 중 안내) */
+      /* v369: 두 섹션 — ① ID로 찾기(내 ID 칩·검색·결과) ② 주변 친구 찾기(v372: 「준비 중」 문구 제거 · 빈 결과 「상대도 최근 10분 내 체크인해야 떠요」 안내 · v373에서 주석 현행화) */
       '<div class="v363-sec" id="v363SecId">' +
         '<h3 class="v363-secttl" id="v363SecIdTtl">' + esc(t('secFindById')) + '</h3>' +
         '<div class="v363-idmy"><span class="v363-idmylab">' + esc(t('myId')) + '</span>' + mine + '</div>' +

@@ -80,21 +80,21 @@ def rows(text):
 # ======================================================================
 print('\n[① 버전 363 / 1.0.165 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v363]')
 # ======================================================================
-check('build.gradle.kts versionCode 372 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
+check('build.gradle.kts versionCode 373 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.162 잔존 0',
-      html.count('June bee Version 1.0.172') == 2
-      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
-      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.162' not in html)
+      html.count('June bee Version 1.0.173') == 2
+      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
+      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.162' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/363',
-      V160.count('June bee Version 1.0.172') == 7 and '1.0.162' not in V160
-      and 'June bee Version 1.0.172' in V349F and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
+      V160.count('June bee Version 1.0.173') == 7 and '1.0.162' not in V160
+      and 'June bee Version 1.0.173' in V349F and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
 check('모듈 VERSION 363 — v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 372;' in BECHAT and 'var VERSION = 372;' in CH3ID and 'var VERSION = 372;' in ADD
-      and 'var VERSION = 372;' in mod('v356-front.js') and 'var VERSION = 372;' in mod('v361-status-slot.js')
-      and 'var VERSION = 372;' in mod('v355-deals-banner.js')
-      and 'version: 372, open: open,' in mod('v347-flights.js') and 'version: 372, T: V349_T' in V349F
-      and 'version: 372,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 373;' in BECHAT and 'var VERSION = 373;' in CH3ID and 'var VERSION = 373;' in ADD
+      and 'var VERSION = 373;' in mod('v356-front.js') and 'var VERSION = 373;' in mod('v361-status-slot.js')
+      and 'var VERSION = 373;' in mod('v355-deals-banner.js')
+      and 'version: 373, open: open,' in mod('v347-flights.js') and 'version: 373, T: V349_T' in V349F
+      and 'version: 373,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.162 · VERSION = 362 · version: 362 잔존 0',
       '1.0.162' not in all_mod_txt and 'VERSION = 362;' not in all_mod_txt and 'version: 362,' not in all_mod_txt and 'version: 362' not in all_mod_txt)
@@ -130,15 +130,15 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
-      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
+      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -739,8 +739,8 @@ try:
             all_txt = (H0['bodyTxt'] + ' ' + H0['title'] + ' ' + H0['tbTxt'] + ' ' + H0['airTxt'] + ' ' + H1).replace(H0.get('name') or '\u0000', '')
             ko_leak = bool(HANGUL.search(all_txt)) if lang != 'ko' else False
             if lang == 'ko':
-                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · (v372) 탭 [QR, 명함, 친구 검색] · 푸터 버전 · jb363Add.version 372',
-                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR', '명함', '친구 검색'] and 'June bee Version 1.0.172' in H0['ver'] and H0['addVer'] == 372,
+                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · (v372) 탭 [QR, 명함, 친구 검색] · 푸터 버전 · jb363Add.version 373',
+                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR', '명함', '친구 검색'] and 'June bee Version 1.0.173' in H0['ver'] and H0['addVer'] == 373,
                       (H0['title'], H0['tabs'], H0['ver']))
             else:
                 check('H[%s] 모달 전체 문구(제목·탭·카드·버튼·밀기·당기기·Bee ID)에 한글 0 · 제목 번역됨' % lang,

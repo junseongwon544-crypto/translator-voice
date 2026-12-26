@@ -82,21 +82,21 @@ def rows(text):
 # ======================================================================
 print('\n[① 버전 364 / 1.0.165 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v364]')
 # ======================================================================
-check('build.gradle.kts versionCode 372 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
+check('build.gradle.kts versionCode 373 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 164 · V265_VERSION_CODE 365 · 1.0.163 잔존 0',
-      html.count('June bee Version 1.0.172') == 2
-      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
-      and "if(!ver) ver = '1.0.' + '172';" in html and '1.0.163' not in html)
+      html.count('June bee Version 1.0.173') == 2
+      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
+      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.163' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/364',
-      V160.count('June bee Version 1.0.172') == 7 and '1.0.163' not in V160
-      and 'June bee Version 1.0.172' in V349F and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
+      V160.count('June bee Version 1.0.173') == 7 and '1.0.163' not in V160
+      and 'June bee Version 1.0.173' in V349F and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
 check('모듈 VERSION 364 — v364-location · v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 372;' in LOC and 'var VERSION = 372;' in mod('v356-beechat.js') and 'var VERSION = 372;' in mod('v361-beechat-id.js')
-      and 'var VERSION = 372;' in mod('v363-beechat-add.js') and 'var VERSION = 372;' in mod('v356-front.js')
-      and 'var VERSION = 372;' in mod('v361-status-slot.js') and 'var VERSION = 372;' in mod('v355-deals-banner.js')
-      and 'version: 372, open: open,' in mod('v347-flights.js') and 'version: 372, T: V349_T' in V349F
-      and 'version: 372,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 373;' in LOC and 'var VERSION = 373;' in mod('v356-beechat.js') and 'var VERSION = 373;' in mod('v361-beechat-id.js')
+      and 'var VERSION = 373;' in mod('v363-beechat-add.js') and 'var VERSION = 373;' in mod('v356-front.js')
+      and 'var VERSION = 373;' in mod('v361-status-slot.js') and 'var VERSION = 373;' in mod('v355-deals-banner.js')
+      and 'version: 373, open: open,' in mod('v347-flights.js') and 'version: 373, T: V349_T' in V349F
+      and 'version: 373,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.163 · VERSION = 363 · version: 363 잔존 0',
       '1.0.163' not in all_mod_txt and 'VERSION = 363;' not in all_mod_txt and 'version: 363,' not in all_mod_txt and 'version: 363' not in all_mod_txt)
@@ -137,15 +137,15 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
-      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
+      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -158,7 +158,7 @@ check('공지 v364 7개 국어 모두 맨 위 · 비한국어 v364 공지 카드
 # ---------- 정적: v364-location.js ----------
 check('v364-location — 7개 국어 헬퍼(LANGS · normLang · lang) · 라이트/다크(data-theme="dark") · 버전 364',
       "var LANGS = ['ko','en','ja','zh','th','vi','es'];" in LOC and 'function normLang(v)' in LOC and 'ui_lang_v1' in LOC
-      and 'html[data-theme="dark"] #v364LocCard' in LOC and 'html[data-theme="dark"] #v364MapCard' in LOC and 'var VERSION = 372;' in LOC)
+      and 'html[data-theme="dark"] #v364LocCard' in LOC and 'html[data-theme="dark"] #v364MapCard' in LOC and 'var VERSION = 373;' in LOC)
 loc_rows = rows(LOC)
 leak = []
 for name, r in loc_rows.items():
@@ -364,7 +364,7 @@ try:
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb_ch3_mock_v1','1');")
         A0 = json.loads(pg.evaluate("() => JSON.stringify({ mod: !!(window.jb364Loc && window.jb364Loc.version), ver: window.jb364Loc ? window.jb364Loc.version : 0, reroute: window.jb364Loc ? window.jb364Loc.REROUTE_METERS : 0, poll: window.jb364Loc ? window.jb364Loc.POLL_MS : 0 })"))
         check('A0 로드 — jb364Loc(v364) · REROUTE_METERS 40(30~50m) · POLL_MS 20000(10~30초)',
-              A0['mod'] and A0['ver'] == 372 and 30 <= A0['reroute'] <= 50 and 10000 <= A0['poll'] <= 30000, A0)
+              A0['mod'] and A0['ver'] == 373 and 30 <= A0['reroute'] <= 50 and 10000 <= A0['poll'] <= 30000, A0)
         open_friends(pg)
         open_room(pg)
         pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-plus'); if(b) b.click(); }")
@@ -375,8 +375,9 @@ try:
           locationBtnTxt: (document.querySelector('#ch3App [data-act="v364LocPick"]')||{}).textContent || ''
         })"""))
         check('A1 1:1 채팅방 + → 첨부 시트에 기존 3개(사진·파일·연락처) 그대로 + 📍 위치 공유 버튼',
-              len(A1['btns']) == 4 and '📍 위치 공유' in A1['btns'] and A1['btns'][0] == '사진 보내기' and A1['btns'][1] == '파일 보내기'
-              and A1['btns'][2] == '내 연락처 보내기' and A1['locBtn'] and A1['locationBtnTxt'].strip() == '📍 위치 공유', A1['btns'])
+              len(A1['btns']) == 6 and '📍 위치 공유' in A1['btns'] and A1['btns'][0] == '사진 보내기' and A1['btns'][1] == '파일 보내기'
+              and A1['btns'][2] == '내 연락처 보내기' and A1['btns'][3].startswith('🪪 내 명함 보내기') and A1['btns'][4].startswith('🪪 명함 지갑에서 보내기')
+              and A1['locBtn'] and A1['locationBtnTxt'].strip() == '📍 위치 공유', A1['btns'])
         pg.evaluate("() => { document.querySelector('#ch3App [data-act=\"v364LocPick\"]').click(); }")
         pg.wait_for_timeout(450)
         A2 = json.loads(pg.evaluate("""() => {
@@ -407,7 +408,7 @@ try:
         pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-plus'); if(b) b.click(); }")
         pg.wait_for_timeout(300)
         A4 = pg.evaluate("() => ({ pick: !!document.querySelector('#ch3App [data-act=\"v364LocPick\"]'), n: document.querySelectorAll('#ch3App .ch3-sheet .ch3-sheetbtn').length })")
-        check('A4 단체방 + 에는 📍 위치 공유 없음 (1:1 전용) — 기존 첨부 3개만', A4['pick'] is False and A4['n'] == 3, A4)
+        check('A4 단체방 + 에는 📍 위치 공유 없음 (1:1 전용) — 기존 첨부 3개 + v373 명함 2개', A4['pick'] is False and A4['n'] == 5, A4)
         pg.evaluate("() => { window.JB_CH3_MESSENGER.closeSheet(); window.JB_CH3_MESSENGER.getState().view='tabs'; window.JB_CH3_MESSENGER.getState().tab='friends'; window.JB_CH3_MESSENGER.getState().roomId=null; window.JB_CH3_MESSENGER.render(); }")
         pg.wait_for_timeout(500)
         pg.evaluate("() => { var r=document.querySelector('#ch3Main [data-act=\"openProfileCard\"][data-uid=\"u_yuki\"]'); if(r) r.click(); }")
@@ -798,8 +799,8 @@ try:
               opts: ['v364Live15','v364Live60','v364LiveDay'].map(function(id){ var e=document.getElementById(id); return e ? e.textContent.trim() : ''; })
             })"""))
             if lang == 'ko':
-                check('G[ko] 한국어 — 제목 "📍 위치 공유" · 옵션 [15분, 1시간, 오늘 하루] · 푸터 버전 1.0.172 · jb364Loc.version 369',
-                      G0['title'] == '📍 위치 공유' and G0['opts'] == ['15분', '1시간', '오늘 하루'] and 'June bee Version 1.0.172' in G0['ver'] and G0['locVer'] == 372,
+                check('G[ko] 한국어 — 제목 "📍 위치 공유" · 옵션 [15분, 1시간, 오늘 하루] · 푸터 버전 1.0.173 · jb364Loc.version 369',
+                      G0['title'] == '📍 위치 공유' and G0['opts'] == ['15분', '1시간', '오늘 하루'] and 'June bee Version 1.0.173' in G0['ver'] and G0['locVer'] == 373,
                       (G0['title'], G0['opts'], G0['ver']))
             else:
                 check('G[%s] 공유 시트 전체 문구에 한글 0 · 제목·옵션 번역됨' % lang,

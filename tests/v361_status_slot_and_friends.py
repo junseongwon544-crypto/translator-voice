@@ -90,18 +90,18 @@ QUIET = int(datetime.datetime(2026, 6, 15, 12, 0, 0, tzinfo=KST).timestamp() * 1
 # ======================================================================
 print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 로더 · 금지 권한 0]')
 # ======================================================================
-check('build.gradle.kts versionCode 372 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*372\b', GRADLE_TXT) is not None and 'versionName = "1.0.172"' in GRADLE_TXT)
+check('build.gradle.kts versionCode 373 · versionName "1.0.165"',
+      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.172') == 2
-      and "var V265_VERSION = '1.0.' + '172', V265_VERSION_CODE = 372;" in html
-      and "ver = '1.0.' + '172'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.173') == 2
+      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
+      and "ver = '1.0.' + '173'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/361',
-      V160.count('June bee Version 1.0.172') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.172' in V349F and "var VERSION = '1.0.172', VERSION_CODE = 372;" in V342B)
+      V160.count('June bee Version 1.0.173') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.173' in V349F and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
 check('모듈 VERSION 361 — v361-status-slot · v361-beechat-id · v356-front · v355-deals-banner · v347-flights · v349',
-      'var VERSION = 372;' in SLOT and 'var VERSION = 372;' in CH3ID and 'var VERSION = 372;' in FRONT
-      and 'var VERSION = 372;' in DEALS and 'version: 372, open: open,' in FLIGHTS and 'version: 372, T: V349_T' in V349F)
+      'var VERSION = 373;' in SLOT and 'var VERSION = 373;' in CH3ID and 'var VERSION = 373;' in FRONT
+      and 'var VERSION = 373;' in DEALS and 'version: 373, open: open,' in FLIGHTS and 'version: 373, T: V349_T' in V349F)
 idx_size = os.path.getsize(path)
 check('index.html ≤ 4,290,000 B · 신규 모듈 script 태그 0 (v347-gems 로더)',
       idx_size <= 4290000 and 'v361-status-slot.js' not in html and 'v361-beechat-id.js' not in html, '%d B' % idx_size)
@@ -139,15 +139,15 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v372 업데이트 (A안 아이콘 · 필수 권한 6종 · 비 챗! · 바로가기 · QR|명함 · 1.5초 · 화면 유지) · v371 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
-      and '아이콘' in nb and '필수 권한' in nb and '1.5초' in nb and '명함' in nb and '비 챗!' in nb and '바로가기' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
+      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -435,7 +435,7 @@ try:
           hookFn: typeof window.jb361SetAlerts,
           rootCls: document.documentElement.className
         })"""))
-        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 372 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
+        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 373 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
         types = [a[1] for a in A0['alerts']]
         check('A2 우선순위 — 혼잡(100) → 항공(80) → 날씨(60) → 행사(40) → 땡처리(30) 순서 (지금 데이터 기준)',
               types == ['congestion', 'flight', 'weather', 'event', 'deals'] and [a[2] for a in A0['alerts']] == [100, 80, 60, 40, 30], types)

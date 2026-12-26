@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 372;
+  var VERSION = 373;
   var MAP_PLAY = /^https?:\/\/(play\.google\.com|maps\.google\.com|www\.google\.com\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i;
 
   function norm(u){
