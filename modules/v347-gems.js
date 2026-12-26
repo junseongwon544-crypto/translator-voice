@@ -363,3 +363,25 @@
     }
   }catch(e){}
 })();
+
+/* ==== v366-loader — index.html 스크립트 줄을 늘리지 않고 v366 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v366-inapp-links.js      : ✈️ #38 항공권 예약·제휴 링크 → 인앱 브라우저(자동 번역 ON) 통일
+   · v366-aff-amazon.js       : 🛒 C. AI 쇼핑·AI 렌즈 아마존 제휴 링크 + 몰 브랜드 배지
+   · v366-beechat-clean.js    : 🐝 #26~#34 BeeChat 대청소 (헤더 검색·QR · 롱프레스 메뉴 · 읽음 숫자 · 설정 · 커뮤니티 자동예약)
+   · v366-groups.js           : 🤝 #30 단체방 탭 대청소 (1 커뮤니티 / 2 동행·번개방 · + 방 만들기)
+   · v366-exit.js             : 🚪 #37 ✕·◀·스와이프 → 번역기 복귀 · 커뮤니티 버튼 · 오른쪽 번역기 엣지 탭
+   · v366-mode-screens.js     : 🔄 #37 두 모드 3화면 대칭 (번역기 왼쪽 엣지 = BeeChat · 스와이프)
+   · v366-settings-modes.js   : ⚙️ 설정 모드 2×2 4칸 (번역기 · 비서 · 커뮤니티 · BeeChat) */
+(function v366Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v366-inapp-links.js', 'v366-aff-amazon.js', 'v366-beechat-clean.js', 'v366-groups.js', 'v366-exit.js', 'v366-mode-screens.js', 'v366-settings-modes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v366-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

@@ -10,11 +10,11 @@
          · 보조 1탭: 🗺️ Google Maps 열기
      · 위치 권한은 사용자가 📍 위치 공유/내 위치 보내기/지도 보기 를 눌렀을 때만 요청한다 (자동 요청 없음 · 백그라운드 위치 없음)
      · v202 항공 알림 목록(v202FlightAlertList)을 감싸 등록 시 저장된 출발 시각(time)을 함께 넘긴다 (FlightAlertWorker 출발 3시간 전 알림용)
-     · 버전 1.0.165 / 365 · 7개 국어 · 라이트/다크 · index.html 무증가 (v347-gems 로더가 불러온다)
+     · 버전 1.0.166 / 366 · 7개 국어 · 라이트/다크 · index.html 무증가 (v347-gems 로더가 불러온다)
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
 
   function normLang(v){

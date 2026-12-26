@@ -268,7 +268,14 @@
     vibrate: '<rect x="8.5" y="5" width="7" height="14" rx="2"/><path d="M4.5 9v6M2 10.5v3M19.5 9v6M22 10.5v3"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     flag: '<path d="M5 21V4M5 4h12l-2.2 4.2L17 12.5H5"/>',
-    ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'
+    ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+    /* v366: 검색 · QR · 달력(자동 예약) · 더보기 · 티켓 · 나가기 */
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17.2h2"/>',
+    dots: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    ticket: '<path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.1a1.9 1.9 0 0 0 0 3.8v2.1a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.1a1.9 1.9 0 0 0 0-3.8z"/><path d="M14.5 7v10" stroke-dasharray="2 2"/>',
+    leave: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/>'
   };
   function svgIcon(name){
     var p = ICONS[name];
@@ -341,9 +348,16 @@
     room: null, messages: [], drafts: {}, previews: {}, profileCache: {},
     sheet: null, sheetData: {}, requested: {}, busy: false, loading: false, mock: false,
     pendingFileKind: 'file', reportReason: 'spam', mockFiles: null, filePreviews: {},
-    notifyMode: 'sound'
+    notifyMode: 'sound', allNotify: true
   };
   var LS_NOTIFY = 'jb_ch3_notify_mode';
+  /* v366: #27 즐겨찾기·이름 변경 · #28 상단 고정 · #29 전체 알림 · #31 요청 무시 · #33 통화 티켓 · #34 읽음 표시 */
+  var LS_V366_FAV = 'jb366_fav_v1', LS_V366_ALIAS = 'jb366_alias_v1', LS_V366_PIN = 'jb366_pin_v1', LS_V366_ALLNOTI = 'jb366_all_notify_v1';
+  var LS_V366_RECDIS = 'jb366_rec_dismiss_v1', LS_V366_REQDIS = 'jb366_req_dismiss_v1', LS_V366_STATUS = 'jb366_status_v1', LS_V366_READS = 'jb366_reads_v1', LS_V366_TICKETS = 'jb366_call_tickets_v1';
+  function v366Map(k){ try{ var o = JSON.parse(localStorage.getItem(k) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+  function v366MapSet(k, o){ try{ localStorage.setItem(k, JSON.stringify(o || {})); }catch(e){} }
+  function v366Get(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
+  function v366Set(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
   var toastTimer = null;
   var rootEl = null;
   var toastEl = null;
@@ -1123,24 +1137,150 @@
   }
 
   function tabbarHtml() {
-    /* v345 🎨 탭바 아이콘 = 단색 SVG 선 아이콘 · v345 🤝 채팅 옆에 단체방 탭 추가 */
+    /* v345 🎨 탭바 아이콘 = 단색 SVG 선 아이콘 · v345 🤝 채팅 옆에 단체방 탭 추가
+       v366 (#32): 하단 5탭 대칭 — 친구 | 채팅 | 단체방 | 자동 예약(PRO·프리미엄 배지) | 요청 */
     function tabBtn(tab, icon, label, badge, red) {
       var on_ = state.tab === tab ? ' on' : '';
       var b = '';
       if (badge > 0) b = '<span class="ch3-badge' + (red ? '' : '') + '">' + (badge > 99 ? '99+' : badge) + '</span>';
       return '<button type="button" class="ch3-tab' + on_ + '" data-act="tab" data-tab="' + tab + '" role="tab" aria-selected="' + (state.tab === tab) + '"><i>' + icon + '</i><span class="ch3-tablab">' + esc(label) + '</span>' + b + '</button>';
     }
-    return '<nav class="ch3-tabs" role="tablist">' +
+    var reqN = effectiveRequestCount();
+    var arBtn = '<button type="button" class="ch3-tab ch3-tabAuto" data-act="tab" data-tab="autoreserve" role="tab" aria-selected="false" aria-label="' + esc(t('tabAutoReserve')) + '"><i>' + svgIcon('calendar') + '</i><span class="ch3-tablab">' + esc(t('tabAutoReserve')) + '</span><span class="ch3-tabprem" aria-hidden="true">PRO</span></button>';
+    return '<nav class="ch3-tabs" id="ch3Tabs5" role="tablist">' +
       tabBtn('friends', svgIcon('users'), t('tabFriends'), 0, false) +
       tabBtn('chats', svgIcon('chat'), t('tabChats'), state.counts.unread || 0, false) +
       tabBtn('groups', svgIcon('groups'), t('tabGroups'), 0, false) +
-      tabBtn('requests', svgIcon('inbox'), t('tabRequests'), state.counts.requests || 0, true) +
+      arBtn +
+      tabBtn('requests', svgIcon('inbox'), t('tabRequests'), reqN, true) +
       '</nav>';
+  }
+
+  /* v366 (#31): 무시한 쪽지 요청은 목록·빨간 숫자에서 빠진다 */
+  function reqDismissMap(){ return v366Map(LS_V366_REQDIS); }
+  function effectiveRequestCount() {
+    var myId = (state.profile && state.profile.userId) || 'me';
+    var dm = reqDismissMap();
+    var has = false, n = 0;
+    for (var i = 0; i < (state.rooms || []).length; i++) {
+      var r = state.rooms[i];
+      if (r && r.state === 'request' && r.requestFor === myId) { has = true; if (!dm[r.roomId]) n++; }
+    }
+    if (has) return n;
+    return Math.max(0, Number(state.counts && state.counts.requests) || 0);
+  }
+  function recDismissMap(){ return v366Map(LS_V366_RECDIS); }
+  function friendAlias(uid){ var m = v366Map(LS_V366_ALIAS); return String(m[uid] || ''); }
+  function friendFav(uid){ var m = v366Map(LS_V366_FAV); return !!m[uid]; }
+  function friendDisplayName(fr){ var a = friendAlias(fr && fr.userId); return a || String((fr && fr.nickname) || ''); }
+  function profileStatus(){ return String(v366Get(LS_V366_STATUS, '') || ''); }
+
+  /* v366 (#33) 통역 통화 티켓 — 기기에 저장되는 mock 잔액·사용 내역 (가격 문구 없음 · 결제 연동 전) */
+  function ticketLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(LS_V366_TICKETS) || 'null');
+      if (o && typeof o === 'object' && typeof o.minutes === 'number') return { minutes: Math.max(0, Math.floor(o.minutes)), log: (o.log && o.log.length) ? o.log : [] };
+    }catch(e){}
+    var t0 = { minutes: 120, log: [{ at: Date.now(), min: 120, note: 'ticketAdded' }] };
+    try{ localStorage.setItem(LS_V366_TICKETS, JSON.stringify(t0)); }catch(e2){}
+    return t0;
+  }
+  function ticketSave(o){ try{ localStorage.setItem(LS_V366_TICKETS, JSON.stringify(o)); }catch(e){} }
+  function ticketRemainMin(){ try{ return ticketLoad().minutes; }catch(e){ return 0; } }
+  function ticketUse(min, noteKey){
+    var o = ticketLoad();
+    if (o.minutes <= 0) return false;
+    var cut = Math.min(o.minutes, Math.max(1, Math.floor(min || 1)));
+    o.minutes -= cut;
+    o.log = o.log || []; o.log.unshift({ at: Date.now(), min: -cut, note: noteKey || 'ticketUsedCall' });
+    if (o.log.length > 30) o.log.length = 30;
+    ticketSave(o); return true;
+  }
+  function ticketLogHtml(tk){
+    var lg = (tk && tk.log) || [];
+    if (!lg.length) return '<div class="v366tkEmpty">' + esc(t('ticketEmpty')) + '</div>';
+    var h = '';
+    for (var i = 0; i < lg.length; i++){
+      var it = lg[i] || {};
+      var noteKey = String(it.note || 'ticketUsedCall');
+      var note = T[noteKey] ? t(noteKey) : noteKey;
+      var mm = Number(it.min) || 0;
+      h += '<div class="v366tkRow"><span class="v366tkTime">' + esc(fmtTime(it.at)) + '</span><span class="v366tkNote">' + esc(note) + '</span><b class="v366tkDelta' + (mm < 0 ? ' neg' : ' pos') + '">' + (mm > 0 ? '+' : '') + mm + esc(t('ticketMinUnit')) + '</b></div>';
+    }
+    return h;
+  }
+  function syncNotifyToNative(mode){
+    try{ if (window.jb342 && typeof jb342.setNotifMode === 'function'){ jb342.setNotifMode(mode); return; } }catch(e0){}
+    try{ var B = window.AndroidBridge; if (B && typeof B.beechatSetNotifMode === 'function'){ B.beechatSetNotifMode(mode); return; } }catch(e1){}
+    try{ var N = window.AndroidNative; if (N && typeof N.beechatSetNotifMode === 'function') N.beechatSetNotifMode(mode); }catch(e2){}
+  }
+  function toggleAllNotify(){
+    state.allNotify = !(state.allNotify !== false);
+    v366Set(LS_V366_ALLNOTI, state.allNotify ? '1' : '0');
+    var doneA = false;
+    try{ if (window.jb342 && typeof jb342.setAllNotify === 'function'){ jb342.setAllNotify(!!state.allNotify); doneA = true; } }catch(e0){}
+    try{ var B = window.AndroidBridge; if (!doneA && B && typeof B.beechatSetAllNotify === 'function'){ B.beechatSetAllNotify(!!state.allNotify); doneA = true; } }catch(e1){}
+    try{ var N = window.AndroidNative; if (!doneA && N && typeof N.beechatSetAllNotify === 'function') N.beechatSetAllNotify(!!state.allNotify); }catch(e2){}
+    toast(t(state.allNotify ? 'allNotifyOnToast' : 'allNotifyOffToast'));
+    render();
+  }
+  function recDismiss(uid){
+    if (!uid) return;
+    var m = recDismissMap(); m[uid] = Date.now(); v366MapSet(LS_V366_RECDIS, m);
+    toast(t('recDismissedToast')); render();
+  }
+  function dismissRequest(rid){
+    if (!rid) return;
+    var m = reqDismissMap(); m[rid] = Date.now(); v366MapSet(LS_V366_REQDIS, m);
+    try{ if (state.counts) state.counts.requests = Math.max(0, (Number(state.counts.requests) || 0) - 1); }catch(e){}
+    toast(t('reqDismissedToast')); render();
+  }
+  /* v366 (#30): 그룹채팅 만들기 — mock 모드에서만 로컬 그룹방을 만든다 (워커 그룹 생성 API 없음) */
+  async function createGroupRoom(name, uids){
+    var nm = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 40);
+    var ids = [];
+    for (var i = 0; i < (uids || []).length; i++){ var u = String(uids[i] || ''); if (u && u !== 'me' && ids.indexOf(u) < 0) ids.push(u); }
+    if (nm.length < 2 || !ids.length) return { ok: false, error: 'bad_fields' };
+    if (!isMock()) return { ok: false, error: 'not_supported' };
+    var s = mockLoad();
+    var rid = 'rm_' + Math.random().toString(16).slice(2, 10);
+    var prefs = { me: { state: 'active', mute: false, lastReadSeq: 0, joinedAt: nowMs() } };
+    for (var k = 0; k < ids.length; k++) prefs[ids[k]] = { state: 'active', mute: false, lastReadSeq: 0, joinedAt: nowMs() };
+    var room = { roomId: rid, type: 'group', name: nm, owner: 'me', members: ['me'].concat(ids), state: 'accepted', requestFor: null, seq: 0, createdAt: nowMs(), updatedAt: nowMs(), lastAt: nowMs(), lastMessage: null, messages: [], prefs: prefs };
+    s.rooms.push(room); mockPersist();
+    await refreshRooms();
+    openRoom(rid);
+    return { ok: true, roomId: rid };
+  }
+  function openIdEdit(){
+    state.sheet = { type: 'profileEdit' }; render();
+    setTimeout(function(){ try{ var f = $('v361HandleField'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); }catch(e){} }, 240);
+  }
+  /* v366 (#28): 방 나가기(leave) / 삭제(hard) */
+  async function leaveRoomAction(rid, hard){
+    try{
+      var res = await api().leaveRoom(rid, hard);
+      if (res && res.ok) {
+        toast(t(hard ? 'deleteDoneToast' : 'leaveDoneToast'));
+        state.sheet = null;
+        if (state.view === 'room' && state.roomId === rid) { state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = []; }
+        await refreshRooms(); render();
+        return true;
+      }
+      toast(errMsg(res));
+    }catch(e){ toast(errMsg(e)); }
+    return false;
   }
 
   function friendsHtml() {
     var me = state.profile || {};
     var html = '';
+    /* v366 (#26) ① 내 프로필 컴팩트 1줄 — 아바타 · 닉네임 · 국적 · 한 줄 상태 메시지 */
+    var stTxt = profileStatus();
+    html += '<button type="button" class="v366prof" id="v366ProfileLine" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, 'ch3-av-xs') +
+      '<b>' + esc(me.nickname || '') + '</b>' +
+      '<span class="v366profsub">' + esc(countryLabel(me.country) || '🌏') + '</span>' +
+      '<span class="v366profstat' + (stTxt ? '' : ' ph') + '">' + esc(stTxt || t('statusPh')) + '</span></button>';
     html += '<button type="button" class="ch3-mycard" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, '') +
       '<span class="ch3-myinfo"><b>' + esc(me.nickname || '') + '</b>' +
       '<span class="ch3-sub">' + esc(countryLabel(me.country) || '🌏') + '</span><br>' +
@@ -1159,15 +1299,20 @@
       html += '</div>';
     }
 
+    /* v366 (#26) ② 추천 친구 — 각 카드 우상단 ✕ 삭제 버튼 */
+    var recDis = recDismissMap();
+    var recs = [];
+    for (var r0 = 0; r0 < state.recommended.length; r0++) { var rr0 = state.recommended[r0]; if (rr0 && !recDis[rr0.userId]) recs.push(rr0); }
     html += '<div class="ch3-section"><span>' + esc(t('recommended')) + '</span></div>';
-    if (!state.recommended.length) {
+    if (!recs.length) {
       html += '<div class="ch3-empty">' + esc(t('noRecommended')) + '</div>';
     } else {
       html += '<div class="ch3-rec-row">';
-      for (var j = 0; j < state.recommended.length; j++) {
-        var rc = state.recommended[j];
+      for (var j = 0; j < recs.length; j++) {
+        var rc = recs[j];
         var isReq = !!state.requested[rc.userId] || !!rc.requested;
-        html += '<div class="ch3-reccard" data-uid="' + esc(rc.userId) + '">' + avatarHtml(rc.avatar, rc.nickname, '') +
+        html += '<div class="ch3-reccard" data-uid="' + esc(rc.userId) + '">' +
+          '<button type="button" class="ch3-recdismiss" data-act="recDismiss" data-uid="' + esc(rc.userId) + '" aria-label="' + esc(t('recDismissAria')) + '">✕</button>' + avatarHtml(rc.avatar, rc.nickname, '') +
           '<b>' + esc(rc.nickname) + '</b><span class="ch3-sub">' + esc(countryLabel(rc.country)) + '</span>' +
           '<span class="ch3-reclabel">' + esc(t('recLabel')) + '</span>' +
           '<button type="button" class="ch3-btn ch3-mini' + (isReq ? '' : ' ch3-primary') + '" data-act="recAdd" data-uid="' + esc(rc.userId) + '"' + (isReq ? ' disabled' : '') + '>' + esc(isReq ? t('requested') : t('addFriend')) + '</button>' +
@@ -1177,15 +1322,20 @@
       html += '</div>';
     }
 
+    /* v366 (#26·#27) ③ 친구 목록 — 즐겨찾기 먼저 · 이름 변경(별명) 반영 */
+    var favs = [], rest = [];
+    for (var f0 = 0; f0 < state.friends.length; f0++) { if (friendFav(state.friends[f0].userId)) favs.push(state.friends[f0]); else rest.push(state.friends[f0]); }
+    var ordered = favs.concat(rest);
     html += '<div class="ch3-section"><span>' + esc(t('friendsList')) + '</span><small>' + state.friends.length + '</small></div>';
-    if (!state.friends.length) {
+    if (!ordered.length) {
       html += '<div class="ch3-empty">' + esc(t('noFriends')) + '</div>';
     } else {
       html += '<div class="ch3-list">';
-      for (var k = 0; k < state.friends.length; k++) {
-        var fr = state.friends[k];
-        html += '<button type="button" class="ch3-row" data-act="openProfileCard" data-uid="' + esc(fr.userId) + '">' + avatarHtml(fr.avatar, fr.nickname, '') +
-          '<span class="ch3-rowmid"><b>' + esc(fr.nickname) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span><span class="ch3-chev">›</span></button>';
+      for (var k = 0; k < ordered.length; k++) {
+        var fr = ordered[k];
+        var isFav = friendFav(fr.userId);
+        html += '<button type="button" class="ch3-row' + (isFav ? ' v366fav' : '') + '" data-act="openProfileCard" data-uid="' + esc(fr.userId) + '">' + avatarHtml(fr.avatar, fr.nickname, '') +
+          '<span class="ch3-rowmid"><b>' + (isFav ? '<span class="v366star" aria-hidden="true">★</span> ' : '') + esc(friendDisplayName(fr)) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span><span class="ch3-chev">›</span></button>';
       }
       html += '</div>';
     }
@@ -1225,7 +1375,8 @@
     return html;
   }
 
-  /* v345 🤝 단체방 탭 — 동행·번개방만 모아 보기. v318 개방 스위치(JB_CHAT_OPEN_BETA)를 그대로 존중 */
+  /* v366 (#30) 단체방 탭 대청소 — 상단 탭 2개(1. 커뮤니티 무료 / 2. 동행·번개방 PRO) + BeeChat 단체방 리스트만.
+     도시·필터·경고·빈 상태 영역은 v348 #v348MeetBox(동행·번개방 탭)와 + 방 만들기 안으로 옮겼다 (modules/v366-groups.js 가 배선) */
   function groupsHtml() {
     if (!chatMeetAllowed()) {
       return '<div class="ch3-locked" id="ch3GroupsLocked">' + svgIcon('lock') +
@@ -1234,26 +1385,30 @@
     var items = [];
     for (var n = 0; n < state.rooms.length; n++) if (state.rooms[n].type === 'group') items.push(state.rooms[n]);
     items.sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
-    var open = chatOpenBeta();
-    var badge = open ? t('groupBadge') : t('groupPremBadge');
-    var html = '<div class="ch3-ghead"><b>' + esc(t('groupsTitle')) + '</b>' +
-      '<span class="ch3-prembadge" id="ch3GroupsBadge" data-open="' + (open ? '1' : '0') + '">' + esc(badge) + '</span></div>' +
-      '<div class="ch3-reportnote" style="margin:0 2px 10px">' + esc(t('groupsNote')) + '</div>' +
+    var html = '<div id="v366GroupsRoot" class="v366groot">' +
+      '<div id="v366GroupTabs" class="v366gtabs" role="tablist"></div>' +
+      '<div id="v366GroupCommPane" class="v366gpane" data-v366-gpane="comm">';
+    if (!items.length) html += '<div class="ch3-empty v366gempty" style="padding-top:36px">' + esc(t('commEmpty')) + '</div>';
+    else {
+      html += '<div class="ch3-grouplist">';
+      for (var i = 0; i < items.length; i++) html += roomRowHtml(items[i]);
+      html += '</div>';
+    }
+    html += '</div>' +
+      '<div id="v366GroupMeetPane" class="v366gpane" data-v366-gpane="meet" hidden>' +
       /* v348: 🤝 동행·번개(도시 선택·방 만들기·실시간 대화) 통합 영역 — modules/v348-meet.js 가 채운다 */
-      '<div id="v348MeetBox"></div>';
-    if (!items.length) return html + '<div class="ch3-empty">' + esc(t('noGroups')) + '</div>';
-    html += '<div class="ch3-grouplist">';
-    for (var i = 0; i < items.length; i++) html += roomRowHtml(items[i]);
-    html += '</div>';
+      '<div id="v348MeetBox"></div></div>' +
+      '</div>';
     return html;
   }
 
   function requestsHtml() {
     var myId = (state.profile && state.profile.userId) || 'me';
+    var dm = reqDismissMap();
     var reqs = [];
     for (var i = 0; i < state.rooms.length; i++) {
       var r = state.rooms[i];
-      if (r.state === 'request' && r.requestFor === myId) reqs.push(r);
+      if (r.state === 'request' && r.requestFor === myId && !dm[r.roomId]) reqs.push(r);
     }
     var html = '<div class="ch3-section" style="margin-top:2px"><span class="ch3-icotxt">' + svgIcon('inbox') + '<span>' + esc(stripLead(t('requestBoxTitle'))) + '</span></span><small>' + reqs.length + '</small></div>' +
       '<div class="ch3-reportnote" style="margin:0 2px 10px">' + esc(t('requestBoxNote')) + '</div>';
@@ -1266,7 +1421,9 @@
         '<div class="ch3-reqtop"><button type="button" class="ch3-reqwho" data-act="openRoom" data-rid="' + esc(q.roomId) + '">' + avatarHtml(q.avatar, name, 'ch3-av-sm') +
         '<span><b>' + esc(name) + '</b><small>' + esc(countryLabel(q.peer && q.peer.country)) + '</small></span></button>' +
         '<span class="ch3-reqacts"><button type="button" data-act="reqReport" data-rid="' + esc(q.roomId) + '">' + esc(t('report')) + '</button>' +
-        '<button type="button" class="ch3-danger" data-act="reqBlock" data-uid="' + esc(q.peer && q.peer.userId) + '" data-rid="' + esc(q.roomId) + '">' + esc(t('block')) + '</button></span></div>' +
+        '<button type="button" class="ch3-danger" data-act="reqBlock" data-uid="' + esc(q.peer && q.peer.userId) + '" data-rid="' + esc(q.roomId) + '">' + esc(t('block')) + '</button>' +
+        /* v366 (#31): 차단 옆 ✕ 무시·삭제 — 목록에서 빠지고 빨간 숫자도 줄어든다 */
+        '<button type="button" class="ch3-reqx" data-act="reqDismiss" data-rid="' + esc(q.roomId) + '" aria-label="' + esc(t('reqDismiss')) + '" title="' + esc(t('reqDismiss')) + '">✕</button></span></div>' +
         '<button type="button" class="ch3-reqprev" data-act="openRoom" data-rid="' + esc(q.roomId) + '">' + esc(prev) + '<span class="ch3-reqtime">' + esc(fmtTime(q.lastAt)) + '</span>' +
         (q.unread > 0 ? '<span class="ch3-unread">' + q.unread + '</span>' : '') + '</button>' +
         '<div class="ch3-reqbtns"><button type="button" class="ch3-btn" data-act="openRoom" data-rid="' + esc(q.roomId) + '">' + esc(t('reply')) + '</button>' +
@@ -1286,6 +1443,8 @@
       '<div class="ch3-roomtitle"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
       (r.left ? '' : '<button type="button" class="ch3-iconbtn' + ((r.muted || r.notify === false || r.state === 'request') ? ' off' : '') + '" data-act="roomBell" aria-label="' + esc((r.muted || r.notify === false || r.state === 'request') ? t('notifyOff') : t('notifyOn')) + '">' + ((r.muted || r.notify === false || r.state === 'request') ? svgIcon('bellOff') : svgIcon('bell')) + '</button>') +
       '<button type="button" class="ch3-iconbtn" data-act="roomCall" aria-label="' + esc(stripLead(t('callTitle'))) + '">' + svgIcon('phone') + '</button>' +
+      /* v366 (#28): 방 안 더보기(⋮) — 알림 끄기/켜기 · 나가기 · 티켓 */
+      '<button type="button" class="ch3-iconbtn v366rmore" data-act="v366RoomMore" aria-label="' + esc(t('roomMore')) + '" title="' + esc(t('roomMore')) + '">' + svgIcon('dots') + '</button>' +
       '<button type="button" class="ch3-rhbtn" data-act="roomReport">' + esc(t('report')) + '</button>' +
       '<button type="button" class="ch3-rhbtn danger" data-act="roomBlock">' + esc(t('block')) + '</button>' +
       '</div>';
@@ -1318,9 +1477,60 @@
     return html;
   }
 
+  /* v366 (#34) 말풍선 읽음 표시 — 내 메시지 오른쪽 안 읽은 사람 수 (1:1 1 → 읽으면 사라짐 · 단체방 나 제외 4→3→2→1) */
+  function roomReads(roomId) {
+    try {
+      var all = v366Map(LS_V366_READS); var r = all[roomId];
+      if (r && typeof r === 'object') return r;
+      if (isMock()) {
+        var mr = mRoom(roomId);
+        if (mr && mr.prefs) { var o = {}; for (var uid in mr.prefs) { if (Object.prototype.hasOwnProperty.call(mr.prefs, uid)) o[uid] = Number(mr.prefs[uid].lastReadSeq) || 0; } return o; }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function roomOthers(room, myId) {
+    var out = [];
+    if (!room) return out;
+    try {
+      if (isMock()) {
+        var mr = mRoom(room.roomId);
+        if (mr && mr.members) { for (var i = 0; i < mr.members.length; i++) if (mr.members[i] !== myId) out.push(mr.members[i]); return out; }
+      }
+    } catch (e) {}
+    var n = Math.max(0, (Number(room.memberCount) || (room.type === 'group' ? 0 : 2)) - 1);
+    if (room.type !== 'group' && n < 1) n = 1;
+    for (var k = 0; k < n; k++) out.push('peer' + k);
+    return out;
+  }
+  function myUnreadFor(room, m, myId) {
+    try {
+      if (!room || !m || m.from !== myId) return 0;
+      var seq = Number(m.seq) || 0; if (seq <= 0) return 0;
+      var others = roomOthers(room, myId); if (!others.length) return 0;
+      var reads = roomReads(room.roomId);
+      var n = 0;
+      if (!reads) {
+        /* 워커 실연동 전 mock UI — 읽음 정보가 없으면 가장 마지막 내 메시지에만 인원수를 보여 준다 */
+        if (seq !== (Number(room.seq) || 0)) return 0;
+        return others.length;
+      }
+      for (var i = 0; i < others.length; i++) { var rd = reads[others[i]]; if (rd == null || Number(rd) < seq) n++; }
+      return n;
+    } catch (e) { return 0; }
+  }
   function messageHtml(m, r, myId) {
     var mine = m.from === myId;
-    var html = '<div class="ch3-msg' + (mine ? ' mine' : '') + '" data-mid="' + esc(m.id) + '">';
+    var cnt = mine ? myUnreadFor(r, m, myId) : 0;
+    var av = '';
+    if (!mine) {
+      var pav = m.fromAvatar || null;
+      if (!pav && r && r.type === 'dm' && r.peer) pav = r.peer.avatar;
+      if (!pav) { try { var pr = findProfile(m.from); if (pr && pr.avatar) pav = pr.avatar; } catch (eA) {} }
+      av = '<span class="ch3-mavwrap" aria-hidden="true">' + avatarHtml(pav, m.fromName || '', 'ch3-av-xs') + '</span>';
+    }
+    var html = '<div class="ch3-msg' + (mine ? ' mine' : '') + '" data-mid="' + esc(m.id) + '">' + av +
+      '<div class="ch3-msgbody">';
     if (!mine && r.type === 'group') html += '<div class="ch3-sender">' + esc(m.fromName || '') + '</div>';
     if (m.type === 'contact_card') {
       var c = m.contactCard || {};
@@ -1347,7 +1557,10 @@
     } else {
       html += '<div class="ch3-bubble">' + esc(m.text || '') + '</div>';
     }
-    html += '<div class="ch3-mtime">' + esc(fmtTime(m.at)) + '</div></div>';
+    html += '</div>' +
+      '<div class="ch3-msgmeta"><span class="ch3-mtime">' + esc(fmtTime(m.at)) + '</span>' +
+      (cnt > 0 ? '<span class="ch3-unreadnum" data-unread="' + cnt + '" aria-label="' + esc(t('unreadAria', { n: cnt })) + '">' + cnt + '</span>' : '') +
+      '</div></div>';
     return html;
   }
 
@@ -1372,6 +1585,15 @@
         '<button type="button" class="ch3-segbtn' + (state.notifyMode === 'silent' ? ' on' : '') + '" data-act="setNotifyMode" data-mode="silent" aria-pressed="' + (state.notifyMode === 'silent') + '">' + labelIco('notifySilent', 'bellOff') + '</button>' +
         '</div></div>';
       h += '<button type="button" class="ch3-sheetbtn" data-act="previewNotify">' + labelIco('notifyPreview', 'bell') + '<small>' + esc(stripLead(state.notifyMode === 'sound' ? t('notifySound') : (state.notifyMode === 'vibrate' ? t('notifyVibrate') : t('notifySilent')))) + '</small></button>';
+      /* v366 (#29): 전체 알림 ON/OFF 토글 · 내 ID(@handle) 발급·변경 · 통역 통화 잔여 시간 한 줄 */
+      var allOn = state.allNotify !== false;
+      h += '<div class="ch3-setrow"><div style="flex:1"><b>' + esc(t('settingsAllNotify')) + '</b><small>' + esc(allOn ? t('settingsAllNotifyOn') : t('settingsAllNotifyOff')) + '</small></div>' +
+        '<button type="button" class="ch3-switch' + (allOn ? ' on' : '') + '" id="v366AllNotifySw" data-act="toggleAllNotify" role="switch" aria-checked="' + (allOn ? 'true' : 'false') + '" aria-label="' + esc(t('settingsAllNotify')) + '"><i></i></button></div>';
+      var myH0 = ''; try{ myH0 = String((window.jb361Ch3 && window.jb361Ch3.getMyHandle) ? (window.jb361Ch3.getMyHandle() || '') : ''); }catch(eH0){}
+      var idLk = false; try{ idLk = !!(window.jb361Ch3 && jb361Ch3.isIdLocked && jb361Ch3.isIdLocked()); }catch(eL0){}
+      h += '<div class="ch3-setrow v366setid" id="v366SetIdRow"><div style="flex:1"><b>' + esc(t('settingsMyId')) + '</b><small>' + (myH0 ? ('@' + esc(myH0)) : esc(t('myIdMake'))) + (idLk ? ' · ' + esc(t('myIdLockedNote')) : '') + '</small></div>' +
+        '<button type="button" class="v366setidbtn" id="v366SetIdBtn" data-act="settingsEditId">' + esc(myH0 ? t('myIdChange') : t('myIdMake')) + '</button></div>';
+      h += '<button type="button" class="ch3-sheetbtn" id="v366SetTicketRow" data-act="openMyTickets">' + svgIcon('ticket') + ' ' + esc(t('settingsTicket')) + '<small>' + esc(t('ticketMin', { n: ticketRemainMin() })) + '</small></button>';
       h += '<button type="button" class="ch3-sheetbtn" data-act="pinShortcut">' + labelIco('pinShortcut', 'pin') + '</button>';
       if (isMock()) h += '<button type="button" class="ch3-sheetbtn ghost" data-act="resetMock">' + esc(t('resetDemo')) + '</button>';
       h += '<button type="button" class="ch3-sheetbtn ghost" data-act="sheetClose">' + esc(t('close')) + '</button>';
@@ -1383,6 +1605,8 @@
         '<div class="ch3-field"><label>' + esc(t('nickname')) + '</label><input id="ch3NickInput" maxlength="24" value="' + esc(p.nickname || '') + '"></div>' +
         '<div class="ch3-field"><label>' + esc(t('country')) + '</label><input id="ch3CountryInput" maxlength="40" value="' + esc(p.country || '') + '" placeholder="KR"></div>' +
         '<div class="ch3-field"><label>' + esc(t('city')) + '</label><input id="ch3CityInput" maxlength="40" value="' + esc(p.city || '') + '"></div>' +
+        /* v366 (#26): 한 줄 상태 메시지 */
+        '<div class="ch3-field"><label for="ch3StatusInput">' + esc(t('statusLabel')) + '</label><input id="ch3StatusInput" maxlength="60" autocomplete="off" value="' + esc(profileStatus()) + '" placeholder="' + esc(t('statusPh')) + '"></div>' +
         '<button type="button" class="ch3-btn ch3-primary" style="width:100%;height:42px" data-act="profileSave">' + esc(t('save')) + '</button>');
     }
     if (type === 'profileCard') {
@@ -1417,9 +1641,22 @@
       } else {
         h3 += '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="normal" data-mode="normal" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + labelIco('callNormal', 'phone') + '<small>' + esc(t('callNormalDesc')) + '</small></button>' +
           '<button type="button" class="ch3-callopt" data-act="callPick" data-kind="interp" data-mode="interp" data-uid="' + esc(state.sheetData.uid || '') + '" data-name="' + esc(nm) + '">' + labelIco('callInterp', 'globe') + '<small>' + esc(t('callInterpDesc')) + '</small></button>' +
+          /* v366 (#33): 통역 통화 바텀시트 — 내 통화 티켓 · 티켓 구매 (가격 문구는 v350 정책으로 없음) */
+          '<button type="button" class="ch3-sheetbtn" id="v366CallMyTickets" data-act="openMyTickets">' + svgIcon('ticket') + ' ' + esc(t('myTickets')) + '<small>' + esc(t('ticketMin', { n: ticketRemainMin() })) + '</small></button>' +
+          '<button type="button" class="ch3-sheetbtn v366buybtn" id="v366CallTicketBuy" data-act="ticketBuy">' + esc(t('ticketBuy')) + '</button>' +
           '<div class="ch3-reportnote" style="margin-top:10px">' + esc(t('callNote')) + '</div>';
       }
       return sheetWrap(h3);
+    }
+    if (type === 'tickets') {
+      /* v366 (#33): 내 통화 티켓 — 남은 시간 · 사용/차감 내역 · 티켓 구매 */
+      var tk = ticketLoad();
+      var hT = '<div class="ch3-sheet-title">' + svgIcon('ticket') + ' ' + esc(t('myTickets')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
+        '<div class="v366tkCard"><span class="v366tkLab">' + esc(t('ticketRemain')) + '</span><b class="v366tkMin" id="v366TkRemain">' + esc(t('ticketMin', { n: tk.minutes })) + '</b></div>' +
+        '<div class="v366tkHead">' + esc(t('ticketUsage')) + '</div>' +
+        '<div class="v366tkLog" id="v366TkLog">' + ticketLogHtml(tk) + '</div>' +
+        '<button type="button" class="ch3-btn ch3-primary v366buybtn" id="v366TkBuy" data-act="ticketBuy" style="width:100%;height:42px;margin-top:8px">' + esc(t('ticketBuy')) + '</button>';
+      return sheetWrap(hT);
     }
     if (type === 'attach') {
       var locBtn = (state.room && state.room.type === 'dm') ? '<button type="button" class="ch3-sheetbtn" data-act="v364LocPick" data-kind="location">' + esc(t('attachLoc')) + '</button>' : '';
@@ -1609,6 +1846,8 @@
   }
 
   async function switchTab(tab) {
+    /* v366 (#32): 5번째 탭 자동 예약 — 자리만, 누르면 업데이트 예정 안내 */
+    if (tab === 'autoreserve') { try{ toast(t('autoReserveSoon')); }catch(eA0){} return; }
     /* v345 🤝 단체방 — 오픈 스위치가 꺼져 있으면 무료는 진입 차단 + PRO 안내 토스트 */
     if (tab === 'groups' && !chatMeetAllowed()) { toast(t('groupPremOnly')); return; }
     state.tab = tab; state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = [];
@@ -1650,8 +1889,7 @@
   async function sendTextAction() {
     if (state.busy || !state.roomId || !state.room) return;
     var inp = $('ch3Input');
-    var text = inp ? String(inp.value || '') : (state.drafts[state.roomId] || '');
-    text = text.trim();
+    var text = inp ? String(inp.value || '') : (state.drafts[state.roomId] || '');    text = text.trim();
     if (!text) return;
     var wasRequest = state.room.state === 'request' && state.room.requestFor === ((state.profile && state.profile.userId) || 'me');
     state.busy = true;
@@ -1801,6 +2039,14 @@
     if (act === 'openSettings') { ev.preventDefault(); state.sheet = { type: 'settings' }; render(); return; }
     if (act === 'pinShortcut') { ev.preventDefault(); onPinShortcut(); return; }
     if (act === 'tab') { ev.preventDefault(); switchTab(node.getAttribute('data-tab') || 'friends'); return; }
+    /* v366 (#26~#34) */
+    if (act === 'recDismiss') { ev.preventDefault(); ev.stopPropagation(); recDismiss(node.getAttribute('data-uid')); return; }
+    if (act === 'reqDismiss') { ev.preventDefault(); ev.stopPropagation(); dismissRequest(node.getAttribute('data-rid')); return; }
+    if (act === 'toggleAllNotify') { ev.preventDefault(); toggleAllNotify(); return; }
+    if (act === 'openMyTickets') { ev.preventDefault(); state.sheet = { type: 'tickets' }; render(); return; }
+    if (act === 'ticketBuy') { ev.preventDefault(); toast(t('ticketBuySoon')); return; }
+    if (act === 'settingsEditId') { ev.preventDefault(); openIdEdit(); return; }
+    if (act === 'v366RoomMore') { ev.preventDefault(); if (window.jb366UI && typeof window.jb366UI.roomMenu === 'function') window.jb366UI.roomMenu(); return; }
     if (act === 'sheetClose') { ev.preventDefault(); sheetClose(); return; }
     if (act === 'openMyProfile') { state.sheet = { type: 'profileEdit' }; render(); return; }
     if (act === 'openProfileCard') { openProfileCard(node.getAttribute('data-uid')); return; }
@@ -1930,12 +2176,16 @@
     var v = '';
     try { v = lsGet(LS_NOTIFY) || ''; } catch (e) { v = ''; }
     if (v === 'sound' || v === 'vibrate' || v === 'silent') state.notifyMode = v;
+    else { try { if (window.jb342 && typeof jb342.notifMode === 'function'){ var nm = jb342.notifMode(); if (nm === 'sound' || nm === 'vibrate' || nm === 'silent') state.notifyMode = nm; } }catch(eN){} }
+    try { state.allNotify = lsGet(LS_V366_ALLNOTI) !== '0'; } catch (e3) { state.allNotify = true; }
+    try { syncNotifyToNative(state.notifyMode); } catch (e4) {}
     return state.notifyMode;
   }
   function setNotifyMode(mode) {
     if (mode !== 'sound' && mode !== 'vibrate' && mode !== 'silent') return;
     state.notifyMode = mode;
     try { lsSet(LS_NOTIFY, mode); } catch (e) { /* ignore */ }
+    try { syncNotifyToNative(mode); } catch (eS) { /* ignore */ }
     toast(t('notifyModeSaved') + ' · ' + t(mode === 'sound' ? 'notifySound' : (mode === 'vibrate' ? 'notifyVibrate' : 'notifySilent')));
     render();
   }
@@ -1974,10 +2224,12 @@
   }
   async function saveProfile() {
     var nick = $('ch3NickInput'); var country = $('ch3CountryInput'); var city = $('ch3CityInput');
+    var stInp = $('ch3StatusInput');
     var patch = { nickname: nick ? nick.value : '', country: country ? country.value : '', city: city ? city.value : '' };
     try {
       var res = await api().updateProfile(patch);
       if (res && res.ok) {
+        if (stInp) { try { v366Set(LS_V366_STATUS, String(stInp.value || '').trim().slice(0, 60)); } catch (eSt) {} }
         state.profile = res.profile;
         state.sheet = null;
         toast(t('profileSaved'));
@@ -2022,7 +2274,11 @@
     state.sheet = null;
     render();
     if (kind === 'group') { toast(t('callMockNormal')); return; }
-    if (kind === 'interp') { toast(nm ? t('callingName', { name: nm }) : t('callMockInterp')); return; }
+    if (kind === 'interp') {
+      /* v366 (#33): 통역 통화 = 티켓에서 1분 차감 (결제 연동 전 mock) */
+      if (!ticketUse(1, 'ticketUsedCall')) { toast(t('ticketEmpty')); return; }
+      toast(nm ? t('callingName', { name: nm }) : t('callMockInterp')); return;
+    }
     toast(nm ? t('callingName', { name: nm }) : t('callMockNormal'));
   }
   async function doCardSave(noteId) {
@@ -2215,6 +2471,16 @@
     iconNames: function () { return Object.keys(ICONS); },
     /* v364 (modules/v364-location.js 가 쓴다) */
     sendLocation: sendLocationAction,
+    /* v366 (modules/v366-*.js 가 쓴다) */
+    leaveRoom: leaveRoomAction,
+    createGroup: createGroupRoom,
+    addStrings: function (o) { try { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) T[k] = o[k]; } catch (e) { } return true; },
+    toast: toast,
+    recDismiss: recDismiss, dismissRequest: dismissRequest, toggleAllNotify: toggleAllNotify,
+    setNotifyMode: setNotifyMode, syncNotifyToNative: syncNotifyToNative,
+    tickets: function () { return ticketLoad(); }, ticketUse: ticketUse,
+    recDismissed: recDismissMap, reqDismissed: reqDismissMap,
+    myUnreadFor: myUnreadFor, roomReads: roomReads, roomOthers: roomOthers,
     render: function () { try { render(); return true; } catch (e) { return false; } },
     refreshRoom: function (keepScroll) { try { return reloadRoom(!!keepScroll); } catch (e) { return false; } },
     openRoomById: function (rid) { return openRoom(rid); },

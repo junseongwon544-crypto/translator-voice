@@ -4,11 +4,11 @@
          - 세션이 있을 때만 실제 워커(/ch3/*)로 붙고, 로그인 전에는 기존 localStorage 목(mock) 그대로 유지
      · ② BeeChat 세션 키 통일 — jb_ch3_session (v347-beechat·v342-bridge 의 jb_ch3_session_v1 를 합친다 · 예전 값 이전)
      · ③ 위치/ID/알림 등 실연동 보조 상수 · 헬퍼 (jb365Live)
-     · 버전 1.0.165 / 365 · index.html 무증가 (별도 모듈)
+     · 버전 1.0.166 / 366 · index.html 무증가 (별도 모듈)
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var CH3_BASE = WORKER + '/ch3';
   var LS_SESSION = 'jb_ch3_session';

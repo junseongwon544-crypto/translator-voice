@@ -15,7 +15,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -34,7 +34,7 @@
     labAirFolder:{ko:'공항·혼잡도', en:'Airport·Crowd', ja:'空港・混雑', zh:'机场·拥挤度', th:'สนามบิน·ความแออัด', vi:'Sân bay·Đông', es:'Aeropuerto·Afluencia'},
     labTrip:{ko:'여행 중', en:'On the trip', ja:'旅行中', zh:'旅行中', th:'ระหว่างทริป', vi:'Đang đi chơi', es:'En viaje'},
     deals:{ko:'오늘 땡처리', en:'Today’s drops', ja:'今日の激安', zh:'今日特价', th:'ดีลวันนี้', vi:'Deal hôm nay', es:'Ofertas de hoy'},
-    hintAdd:{ko:'👆 꾹 누르면 여행 비서 홈으로 꺼내요 · 홈에서 꾹 누르면 빼요', en:'👆 Press and hold to pull it onto the Travel Assistant home · press and hold on home to remove', ja:'👆 長押しで旅行アシスタントのホームに取り出す・ホームで長押しすると外せる', zh:'👆 长按可放到旅行助手首页 · 在首页长按可移除', th:'👆 กดค้างเพื่อนำไปไว้ที่หน้าหลักผู้ช่วยเดินทาง · กดค้างบนหน้าหลักเพื่อเอาออก', vi:'👆 Nhấn giữ để đưa ra màn hình chính trợ lý du lịch · nhấn giữ ở màn hình chính để bỏ ra', es:'👆 Mantén pulsado para sacarlo a la pantalla de inicio del asistente · mantén pulsado en inicio para quitarlo'},
+    hintAdd:{ko:'꾹 누르면 여행 비서 홈으로 꺼내요 · 홈에서 꾹 누르면 빼요', en:'Press and hold to pull it onto the Travel Assistant home · press and hold on home to remove', ja:'長押しで旅行アシスタントのホームに取り出す・ホームで長押しすると外せる', zh:'长按可放到旅行助手首页 · 在首页长按可移除', th:'กดค้างเพื่อนำไปไว้ที่หน้าหลักผู้ช่วยเดินทาง · กดค้างบนหน้าหลักเพื่อเอาออก', vi:'Nhấn giữ để đưa ra màn hình chính trợ lý du lịch · nhấn giữ ở màn hình chính để bỏ ra', es:'Mantén pulsado para sacarlo a la pantalla de inicio del asistente · mantén pulsado en inicio para quitarlo'},
     addedToast:{ko:'홈에 꺼냈어요 · 꾹 누르면 홈에서 뺄 수 있어요', en:'Added to home · press and hold on home to remove', ja:'ホームに取り出しました・長押しで外せます', zh:'已放到首页 · 长按可移除', th:'นำไปไว้ที่หน้าหลักแล้ว · กดค้างเพื่อเอาออก', vi:'Đã đưa ra màn hình chính · nhấn giữ để bỏ ra', es:'Añadido a inicio · mantén pulsado para quitarlo'},
     removedToast:{ko:'홈에서 뺐어요', en:'Removed from home', ja:'ホームから外しました', zh:'已从首页移除', th:'เอาออกจากหน้าหลักแล้ว', vi:'Đã bỏ khỏi màn hình chính', es:'Quitado de inicio'},
     alreadyToast:{ko:'이미 홈에 있어요', en:'Already on home', ja:'すでにホームにあります', zh:'已经在首页了', th:'อยู่ในหน้าหลักแล้ว', vi:'Đã có ở màn hình chính', es:'Ya está en inicio'},

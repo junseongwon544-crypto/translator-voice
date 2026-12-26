@@ -364,7 +364,8 @@
     var lab = '';
     /* v349: 앞 이모지만 떼고 일본어·중국어·태국어 등 언어 글자는 살린다 (v347: 비ASCII 통째로 삭제 → ja/zh/th 제목이 이모지만 남던 버그) */
     try{ var le = def.labId ? el(def.labId) : (def.labSel ? qs(def.labSel) : null); if(le) lab = String(le.textContent || le.getAttribute('aria-label') || '').replace(/^[^0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9D]+/, '').trim(); }catch(eL){}
-    var title = lab ? (def.icon + ' ' + lab) : def.icon;
+    /* v366 (#17 잔존): 바텀시트 헤더 제목 앞 이모지 제거 — 아이콘은 왼쪽 아이콘 칸(iconEl)에만 */
+    var title = lab ? lab : def.icon;
     var sub = t('cols3') + ' · ' + items.length;
     paint(title, sub, def.icon, def.topAction || null, items, null);
     return show();
@@ -510,7 +511,7 @@
       var pid = 'v352Qpill_' + PILL_DEFS[i].group;
       var b = el(pid); if(!b) continue;
       var lab = t('quickPill');
-      b.innerHTML = '<span class="v352qico" aria-hidden="true">⚡</span><span class="v352qlab">' + esc(lab) + '</span>';
+      b.innerHTML = /* v366: 알약 ⚡ 아이콘 제거(글자만) */ '<span class="v352qlab">' + esc(lab) + '</span>';
       var aria = t('quickPillAria');
       try{ b.title = aria; b.setAttribute('aria-label', aria + ' · ' + lab); }catch(e1){}
     }
@@ -529,7 +530,7 @@
           var b = document.createElement('button');
           b.type = 'button'; b.id = pid; b.className = 'v352qpill';
           b.setAttribute('data-v352-pill', pd.group);
-          b.innerHTML = '<span class="v352qico" aria-hidden="true">⚡</span><span class="v352qlab">' + esc(t('quickPill')) + '</span>';
+          b.innerHTML = '<span class="v352qlab">' + esc(t('quickPill')) + '</span>';
           b.addEventListener('click', function(ev){
             try{ if(ev && ev.preventDefault) ev.preventDefault(); }catch(e0){}
             try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(e1){}
@@ -592,7 +593,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Sheet = {
-        version: 365,
+        version: 366,
         init: init, open: openFolder, openAll: openAll, openById: openById, close: close, closeAll: closeAll, hist: function(){ return hist.slice(); },
         isOpen: function(){ return opened; },
         current: function(){ return cur ? cur.id : ''; },

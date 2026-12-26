@@ -47,6 +47,14 @@
     return (document.documentElement.classList.contains('jbAsstMode') ? 'assistant' : 'translator');
   }
   function isAsstMode(){ return swipeMode() === 'assistant'; }
+  /* v366 (#37 최종): BeeChat 모드의 왼쪽 메인 = BeeChat — 번역기↔비서 3화면 대칭.
+     왼쪽-메인으로 가는 스와이프·엣지 탭은 커뮤니티 대신 BeeChat(v366 모듈)로 보낸다 */
+  function isLeftBeechat(){ try{ return !!(window.jb356Ch3 && typeof window.jb356Ch3.isBeechatMode === 'function' && window.jb356Ch3.isBeechatMode()); }catch(e){} return false; }
+  function openBeechatLeft(side){
+    try{ if(window.jb366Mode && typeof window.jb366Mode.openBeechat === 'function') return window.jb366Mode.openBeechat(side || 'v346inL'); }catch(e){}
+    try{ if(typeof window.jbOpenMessenger === 'function'){ window.jbOpenMessenger({}); return true; } }catch(e2){}
+    return false;
+  }
   function syncTabs(){ try{ if(typeof window.v291SyncEdgeTabs === 'function') window.v291SyncEdgeTabs(); }catch(e){} }
   var dicts = { ui: V346_T };
 
@@ -289,6 +297,7 @@
     if(id === 'v291TrCommTab'){
       stop();
       if(isAsstMode()) openAssistantAnimated('v346inL');   /* 비서 모드: 번역기(오른쪽 끝) → 🧳 비서(왼쪽에서 들어옴) */
+      else if(isLeftBeechat()) openBeechatLeft('v346inL'); /* v366: BeeChat 모드 → 💬 BeeChat */
       else openCommunityFromTranslatorAnimated();           /* 번역기 모드: → 🌏 커뮤니티 */
       return;
     }
@@ -302,6 +311,7 @@
       stop();
       /* 비서 기본 모드에서 비서(가운데) 오른쪽 탭 = 🎙️ 번역기(오른쪽 끝) / 번역기 기본 모드에서는 숨겨져 있다 */
       if(targetOf('assistant', 'left') === 'translator') closeAssistantAnimated('v346outL');
+      else if(isLeftBeechat()) openBeechatLeft('v346inR');   /* v366: BeeChat 모드 → 💬 BeeChat */
       else openCommunityFromAssistantAnimated();
       return;
     }
@@ -368,9 +378,12 @@
     return false;
   }
   function targetOf(from, dir){
-    try{ if(window.jb285 && typeof window.jb285.swipeTarget === 'function') return String(window.jb285.swipeTarget(from, dir) || ''); }catch(e){}
-    try{ if(typeof window.v285SwipeTarget === 'function') return String(window.v285SwipeTarget(from, dir) || ''); }catch(e2){}
-    return '';
+    var r = '';
+    try{ if(window.jb285 && typeof window.jb285.swipeTarget === 'function') r = String(window.jb285.swipeTarget(from, dir) || ''); }catch(e){}
+    if(!r){ try{ if(typeof window.v285SwipeTarget === 'function') r = String(window.v285SwipeTarget(from, dir) || ''); }catch(e2){} }
+    /* v366 (#37 최종): BeeChat 모드에서는 왼쪽 메인으로 가는 목표(community)를 v366 스와이프 핸들러가 맡는다 */
+    if(r === 'community' && isLeftBeechat()) return '';
+    return r;
   }
   function incEl(g){ return g.target === 'community' ? q('v276CommModal') : (g.target === 'assistant' ? q('aiModal') : null); }
   function outEl(g){ return g.from === 'community' ? q('v276CommModal') : (g.from === 'assistant' ? q('aiModal') : null); }

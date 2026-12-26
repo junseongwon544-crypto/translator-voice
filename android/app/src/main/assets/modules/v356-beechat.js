@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -24,10 +24,10 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    modeBeechat:{ko:'💬 BeeChat 모드', en:'💬 BeeChat mode', ja:'💬 BeeChat モード', zh:'💬 BeeChat 模式', th:'💬 โหมด BeeChat', vi:'💬 Chế độ BeeChat', es:'💬 Modo BeeChat'},
-    modeBeechatToast:{ko:'💬 BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'💬 BeeChat mode · chats open first', ja:'💬 BeeChat モード · チャット画面が最初の画面です', zh:'💬 BeeChat 模式 · 打开后直接进入聊天', th:'💬 โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'💬 Chế độ BeeChat · mở là vào màn hình chat', es:'💬 Modo BeeChat · al abrir va al chat'},
-    modeCommunity:{ko:'🌏 커뮤니티 모드', en:'🌏 Community mode', ja:'🌏 コミュニティモード', zh:'🌏 社区模式', th:'🌏 โหมดชุมชน', vi:'🌏 Chế độ cộng đồng', es:'🌏 Modo comunidad'},
-    modeCommunityToast:{ko:'🌏 커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'🌏 Community mode · the Traveler community opens first', ja:'🌏 コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'🌏 社区模式 · 打开后直接进入旅行者社区', th:'🌏 โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'🌏 Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'🌏 Modo comunidad · al abrir va a la Comunidad viajera'},
+    modeBeechat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
+    modeBeechatToast:{ko:'BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'BeeChat mode · chats open first', ja:'BeeChat モード · チャット画面が最初の画面です', zh:'BeeChat 模式 · 打开后直接进入聊天', th:'โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'Chế độ BeeChat · mở là vào màn hình chat', es:'Modo BeeChat · al abrir va al chat'},
+    modeCommunity:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
+    modeCommunityToast:{ko:'커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'Community mode · the Traveler community opens first', ja:'コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'社区模式 · 打开后直接进入旅行者社区', th:'โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'Modo comunidad · al abrir va a la Comunidad viajera'},
     launcherToComm:{ko:'여행자 커뮤니티', en:'Traveler community', ja:'旅行者コミュニティ', zh:'旅行者社区', th:'ชุมชนนักเดินทาง', vi:'Cộng đồng du khách', es:'Comunidad viajera'},
     launcherToChat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
     gLegendHead:{ko:'👥 단체방 유지 기간', en:'👥 Group room lifetime', ja:'👥 グループ部屋の保持期間', zh:'👥 群聊保留期限', th:'👥 ระยะเวลาห้องกลุ่ม', vi:'👥 Thời hạn phòng nhóm', es:'👥 Duración de salas grupales'},
@@ -81,6 +81,8 @@
         var ai = el('aiModal'); if(ai && !ai.hidden) ai.hidden = true;
         var cm = el('v276CommModal'); if(cm && !cm.hidden) cm.hidden = true;
       }
+      /* v366 (#37): 뒤에 깔려 있던 여행자 커뮤니티 모달도 함께 닫는다 — 커뮤니티로 떨어지던 문제 */
+      try{ var cmx = el('v276CommModal'); if(cmx && !cmx.hidden) cmx.hidden = true; }catch(eCx){}
       try{ if(typeof window.v291SyncEdgeTabs === 'function') window.v291SyncEdgeTabs(); }catch(e1){}
       try{ document.documentElement.classList.remove('jb353aiopen'); }catch(e2){}
     }catch(e){}
@@ -247,8 +249,11 @@
     try{ wrap.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; }catch(e0){}
     /* v357 ⑭: 이 설정 줄은 💬 BeeChat 모드 | 🌏 커뮤니티 모드 2칸만 — 번역기·비서 모드 버튼은 여기서 뺀다 */
     var tr0 = el('v310ModeTr'), as0 = el('v310ModeAs');
-    if(tr0 && tr0.parentNode === wrap) try{ wrap.removeChild(tr0); }catch(eR0){}
-    if(as0 && as0.parentNode === wrap) try{ wrap.removeChild(as0); }catch(eR1){}
+    /* v366: 설정 모드 2×2 4칸(번역기·비서·커뮤니티·BeeChat) — v366-settings-modes.js 가 켜지면 두 버튼을 지우지 않는다 */
+    if(!window.__v366FourModes){
+      if(tr0 && tr0.parentNode === wrap) try{ wrap.removeChild(tr0); }catch(eR0){}
+      if(as0 && as0.parentNode === wrap) try{ wrap.removeChild(as0); }catch(eR1){}
+    }
     var b = el('v310ModeCh');
     if(!b){
       b = document.createElement('button'); b.type = 'button'; b.id = 'v310ModeCh';

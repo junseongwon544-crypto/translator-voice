@@ -31,8 +31,8 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var V354_T = {
-    del:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Eliminar'},
-    detailDel:{ko:'🗑️ 이 글 삭제', en:'🗑️ Delete this post', ja:'🗑️ この投稿を削除', zh:'🗑️ 删除这篇帖子', th:'🗑️ ลบโพสต์นี้', vi:'🗑️ Xóa bài này', es:'🗑️ Eliminar esta publicación'},
+    del:{ko:'삭제', en:'Delete', ja:'削除', zh:'删除', th:'ลบ', vi:'Xóa', es:'Eliminar'},
+    detailDel:{ko:'이 글 삭제', en:'Delete this post', ja:'この投稿を削除', zh:'删除这篇帖子', th:'ลบโพสต์นี้', vi:'Xóa bài này', es:'Eliminar esta publicación'},
     mineChip:{ko:'내 글', en:'My post', ja:'自分の投稿', zh:'我的帖子', th:'โพสต์ของฉัน', vi:'Bài của tôi', es:'Mi publicación'}
   };
   function t(k){ return L(V354_T[k] || {}) || k; }
@@ -339,7 +339,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb354Free = {
-        version: 365, T: V354_T, t: t,
+        version: 366, T: V354_T, t: t,
         restorePrefs: restorePrefs, rememberMyPost: rememberMyPost, forgetMyPost: forgetMyPost,
         isMineId: isMineId, isMineArt: isMineArt, decorate: decorate, ensureListDel: ensureListDel,
         ensureDetailDel: ensureDetailDel, tick: tick

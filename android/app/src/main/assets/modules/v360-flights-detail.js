@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -334,6 +334,8 @@
   }
   function openLink(u){
     if(!u) return false;
+    /* v366 (#38): 항공권 예약 링크는 인앱 브라우저(자동 번역 ON)로 먼저 */
+    try{ if(window.jb366Links && typeof window.jb366Links.openInApp === 'function' && window.jb366Links.openInApp(u, '')) return true; }catch(eL){}
     try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); return true; } }catch(e0){}
     try{ if(typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function'){ if(window.AndroidBridge.openExternalUrl(u)) return true; } }catch(e1){}
     try{ if(window.open){ window.open(u, '_blank'); return true; } }catch(e2){}

@@ -350,7 +350,7 @@
     manualCur:{ko:'통화', en:'Currency', ja:'通貨', zh:'货币', th:'สกุลเงิน', vi:'Tiền tệ', es:'Moneda'},
     fromManual:{ko:'✏️ 직접 입력', en:'✏️ Manual', ja:'✏️ 手入力', zh:'✏️ 手动输入', th:'✏️ กรอกเอง', vi:'✏️ Nhập tay', es:'✏️ Manual'},
     fromTotal:{ko:'📋 총주문', en:'📋 All orders', ja:'📋 注文合計', zh:'📋 总订单', th:'📋 ยอดสั่งทั้งหมด', vi:'📋 Tổng đơn', es:'📋 Pedido total'},
-    lensBtn:{ko:'🔎 구글 렌즈로 같은 제품 찾기', en:'🔎 Find the same item with Google Lens', ja:'🔎 Google レンズで同じ商品を探す', zh:'🔎 用谷歌镜头找同款商品', th:'🔎 ค้นหาสินค้าเดียวกันด้วย Google Lens', vi:'🔎 Tìm sản phẩm giống bằng Google Lens', es:'🔎 Buscar el mismo producto con Google Lens'},
+    lensBtn:{ko:'구글 렌즈로 같은 제품 찾기', en:'Find the same item with Google Lens', ja:'Google レンズで同じ商品を探す', zh:'用谷歌镜头找同款商品', th:'ค้นหาสินค้าเดียวกันด้วย Google Lens', vi:'Tìm sản phẩm giống bằng Google Lens', es:'Buscar el mismo producto con Google Lens'},
     lensNeed:{ko:'📷 먼저 물건·가격표 사진을 찍거나 골라 주세요', en:'📷 Take or pick a photo of the item or price tag first', ja:'📷 先に商品・値札の写真を撮るか選んでください', zh:'📷 请先拍下或选择商品·价签照片', th:'📷 ถ่ายหรือเลือกภาพสินค้า/ป้ายราคาก่อน', vi:'📷 Hãy chụp hoặc chọn ảnh món đồ/bảng giá trước', es:'📷 Primero haz o elige una foto del producto o etiqueta'},
     guideTitle:{ko:'💸 가격 판정 안내', en:'💸 How the verdict works', ja:'💸 価格判定の目安', zh:'💸 价格判断说明', th:'💸 คำอธิบายผลตัดสินราคา', vi:'💸 Cách đọc kết quả giá', es:'💸 Cómo leer el veredicto'},
     guideOk:{ko:'🟢 적정가 — 현지 보통 가격이에요', en:'🟢 Fair price — the normal local price', ja:'🟢 適正価格 — 現地の普通の値段', zh:'🟢 合理价 — 当地正常价格', th:'🟢 ราคาเหมาะสม — ราคาปกติของท้องถิ่น', vi:'🟢 Giá hợp lý — giá bình thường tại địa phương', es:'🟢 Precio justo — el precio normal local'},

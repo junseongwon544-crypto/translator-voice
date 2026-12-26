@@ -115,8 +115,8 @@ check('노출 — window.v341QrShare = API · window.jb341 = API · version 352 
                               'draw: drawQr,', 'open: openQr, close: closeQr,', 'ensureBadge: ensureBadge,', 'lpDown: lpDown,',
                               'lpUp: lpUp,', 'tryHint: tryHint, showHint: showHint, hideHint: hideHint,', 'setBright: setBright,',
                               't: t, T: T, lang: lang,']) and 'var VERSION = 357;' in V341)
-check('상수 — QR_URL https://june-bee.pages.dev/ · LS_HINT jb341_qr_hint_v1 · LP_MS 600 · MOVE_PX 10 · HINT_MS 6500 · QZ 4 · BACK 660 · ECL H · FACE_R 4.7',
-      "var QR_URL = 'https://june-bee.pages.dev/';" in V341 and "var LS_HINT = 'jb341_qr_hint_v1';" in V341
+check('상수 — QR_URL https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice (v366) · LS_HINT jb341_qr_hint_v1 · LP_MS 600 · MOVE_PX 10 · HINT_MS 6500 · QZ 4 · BACK 660 · ECL H · FACE_R 4.7',
+      "var QR_URL = 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice';" in V341 and "var LS_HINT = 'jb341_qr_hint_v1';" in V341
       and 'var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;' in V341
       and "var QZ = 4, BACK = 660, ECL = 'H', FACE_R = 4.7;" in V341)
 check('QR 색·자산 — INK #3a2a05 · CREAM #FFF9E8 · modules/v341-qr-face.png · modules/v341-qr-bee.gif',
@@ -437,8 +437,8 @@ check('quickjs: 모달 — hidden true · role dialog · aria-modal true · aria
 check('quickjs: 모달 문구(ko) — 제목 「친구에게 June bee 보내기」 · 안내 「카메라로 찍으면 설치 페이지가 열려요」 · 닫기 「닫기」 · ✕ aria 「닫기」',
       r1['title'] == '친구에게 June bee 보내기' and r1['guide'] == '카메라로 찍으면 설치 페이지가 열려요'
       and r1['close'] == '닫기' and r1['xal'] == '닫기')
-check('quickjs: 링크 — href·표시 모두 https://june-bee.pages.dev/ · 캔버스 660×660 · GIF src modules/v341-qr-bee.gif · 얼굴 PNG 미리 읽기(modules/v341-qr-face.png)',
-      r1['href'] == 'https://june-bee.pages.dev/' and r1['ltxt'] == 'https://june-bee.pages.dev/'
+check('quickjs: 링크 — href·표시 모두 https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice · 캔버스 660×660 · GIF src modules/v341-qr-bee.gif · 얼굴 PNG 미리 읽기(modules/v341-qr-face.png)',
+      r1['href'] == 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice' and r1['ltxt'] == 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice'
       and r1['cw'] == 660 and r1['ch'] == 660 and r1['bee'] == 'modules/v341-qr-bee.gif'
       and r1['imgs'] == 1 and r1['isrc'] == 'modules/v341-qr-face.png')
 check('quickjs: 설정 더보기 — #v341QrSetBtn 「📤 친구에게 June bee 보내기」 · v234setbtn3 v341qrSet · .v234setgrid 자식',
@@ -542,8 +542,8 @@ m_hi = J(qa, "window.v341QrShare.makeMatrix('hello', 'H')")
 m_ko = J(qa, "window.v341QrShare.makeMatrix('안녕 🐝', 'H')")
 check('다른 입력 — 「hello」 H 는 version 1(21×21) · 한글+이모지 「안녕 🐝」 H 는 UTF-8 바이트로 인코딩되어 25~29 모듈',
       m_hi['n'] == 21 and m_hi['version'] == 1 and m_ko['n'] in (25, 29), '%s %s' % (m_hi['n'], m_ko['n']))
-m_m = J(qa, "window.v341QrShare.makeMatrix('https://june-bee.pages.dev/', 'M')")
-check('오류정정 M 직접 지정도 동작 — 29×29(version 3) · rows 존재', m_m is not None and m_m['ecl'] == 'M' and m_m['n'] == 29, str(m_m and m_m['n']))
+m_m = J(qa, "window.v341QrShare.makeMatrix('https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice', 'M')")
+check('오류정정 M 직접 지정도 동작 — 37×37(version 5) · rows 존재', m_m is not None and m_m['ecl'] == 'M' and m_m['n'] == 37, str(m_m and m_m['n']))
 
 try:
     import cv2

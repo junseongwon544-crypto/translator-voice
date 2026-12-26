@@ -1004,7 +1004,11 @@
     for(var i = 0; i < lks.length; i++){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'v217mall';
       b.setAttribute('data-v217-act', 'url'); b.setAttribute('data-v217-url', lks[i].url || lks[i].u || '');
-      var s1 = document.createElement('span'); s1.textContent = (lks[i].ico || '') + ' ' + (lks[i].name || lks[i].n || '');
+      var nm = lks[i].name || lks[i].n || '';
+      var s1 = document.createElement('span');
+      /* v366: 몰 아이콘 이모지 → 브랜드 배지(18px 인라인 SVG · 아마존 a+미소 화살표 등) */
+      try{ if(window.jb366Aff && typeof window.jb366Aff.mallBadge === 'function') s1.innerHTML = window.jb366Aff.mallBadge(nm); }catch(eB){}
+      s1.appendChild(document.createTextNode(nm));
       var s2 = document.createElement('span'); s2.style.marginLeft = 'auto'; s2.style.fontSize = '11px'; s2.textContent = '↗';
       b.appendChild(s1); b.appendChild(s2);
       el.appendChild(b);

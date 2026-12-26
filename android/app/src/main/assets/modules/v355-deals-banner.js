@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
+  var VERSION = 366;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
     title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
@@ -349,6 +349,8 @@
     try{ if(!u) return false; }catch(e0){}
     /* v359: 예약 링크에 앱 언어 locale·currency 붙이기 (v347-flights.linkedUrl) */
     try{ var fL = fl(); if(fL && typeof fL.linkedUrl === 'function') u = fL.linkedUrl(u); }catch(eL){}
+    /* v366 (#38): 항공권 특가 예약 링크는 인앱 브라우저(자동 번역 ON)로 먼저 */
+    try{ if(window.jb366Links && typeof window.jb366Links.openInApp === 'function' && window.jb366Links.openInApp(u, '')) return true; }catch(eL){}
     try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); return true; } }catch(e1){}
     try{ window.open(u, '_blank'); return true; }catch(e2){}
     return false;

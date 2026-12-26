@@ -42,6 +42,8 @@ object BeeChatNotifications {
 
     private const val PREFS = "jb_beechat_prefs"
     private const val KEY_MODE = "notif_mode"
+    /* v366 (#29): 전체 알림 ON/OFF — 꺼 두면 새 메시지·수신전화 알림을 아예 띄우지 않는다 */
+    private const val KEY_ALL_NOTIFY = "all_notify_enabled"
     private val VIBRATION = longArrayOf(0, 350, 200, 350)
 
     /** 알림을 눌렀을 때 MainActivity 가 여는 딥링크 (매니페스트 junebee://beechat intent-filter 와 짝) */
@@ -65,6 +67,15 @@ object BeeChatNotifications {
         val m = if (mode == MODE_VIBRATE || mode == MODE_SILENT) mode else MODE_SOUND
         try { prefs(ctx).edit().putString(KEY_MODE, m).apply() } catch (t: Throwable) { }
         return m
+    }
+
+    fun allEnabled(ctx: Context): Boolean {
+        return try { prefs(ctx).getBoolean(KEY_ALL_NOTIFY, true) } catch (t: Throwable) { true }
+    }
+
+    fun setAllEnabled(ctx: Context, on: Boolean): Boolean {
+        try { prefs(ctx).edit().putBoolean(KEY_ALL_NOTIFY, on).apply() } catch (t: Throwable) { }
+        return on
     }
 
     fun channelIdFor(mode: String): String = when (mode) {
@@ -169,6 +180,7 @@ object BeeChatNotifications {
     fun showMessage(ctx: Context, title: String, body: String, msgId: String, fromName: String = ""): Boolean {
         return try {
             ensureChannels(ctx)
+            if (!allEnabled(ctx)) return false   /* v366 (#29): 전체 알림 OFF */
             val mode = mode(ctx)
             val chId = channelIdFor(mode)
             val id = if (msgId.isNotBlank()) ("m:" + msgId).hashCode() else (System.currentTimeMillis() and 0x7fffffff).toInt()
@@ -199,6 +211,7 @@ object BeeChatNotifications {
     fun showIncomingCall(ctx: Context, callId: String, fromName: String): Boolean {
         return try {
             ensureChannels(ctx)
+            if (!allEnabled(ctx)) return false   /* v366 (#29): 전체 알림 OFF */
             val mode = mode(ctx)
             // 통화 수신은 소리 채널을 재사용하면 "비 챗!" 이 울린다 → 통화는 시스템 알림음이 어울리지만
             // 3채널만 쓰기로 했으므로 우선 mode 에 맞는 채널을 그대로 쓴다(진동만/무음 선택 존중).

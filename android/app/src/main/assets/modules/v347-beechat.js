@@ -231,6 +231,9 @@
     try{
       var kids = msgEl.children || [];
       for(var i = 0; i < kids.length; i++){ if(kids[i].className && String(kids[i].className).split(/\s+/).indexOf('ch3-bubble') >= 0) return kids[i]; }
+      /* v366 (#34): 말풍선 구조([상대 아바타][.ch3-msgbody>말풍선][시간]) — 안쪽 말풍선까지 찾는다 */
+      var q = msgEl.querySelector ? msgEl.querySelector('.ch3-msgbody .ch3-bubble, .ch3-bubble') : null;
+      if(q) return q;
     }catch(e){}
     return null;
   }

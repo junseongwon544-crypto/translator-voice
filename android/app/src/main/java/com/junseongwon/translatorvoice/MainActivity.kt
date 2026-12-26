@@ -3933,6 +3933,13 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun beechatSetNotifMode(mode: String): String = BeeChatNotifications.setMode(this@MainActivity, mode)
 
+        /** v366 (#29): 전체 알림 ON/OFF — 네이티브 푸시·알림 차단 */
+        @JavascriptInterface
+        fun beechatAllNotify(): Boolean = BeeChatNotifications.allEnabled(this@MainActivity)
+
+        @JavascriptInterface
+        fun beechatSetAllNotify(on: Boolean): Boolean = BeeChatNotifications.setAllEnabled(this@MainActivity, on)
+
         /** 테스트 알림(모드 비우면 현재 모드) — true/false */
         @JavascriptInterface
         fun beechatTestNotification(mode: String): Boolean =
@@ -4668,7 +4675,9 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openInAppBrowser(url: String?, title: String?): Boolean {
             val u = (url ?: "").trim()
-            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            /* v366 (#38): 스킴 대소문자(HTTPS://)도 받는다 — 예약 링크가 외부 Chrome 으로 새던 문제 방지 */
+            val lu = u.take(8).lowercase(Locale.ROOT)
+            if (!lu.startsWith("http://") && !lu.startsWith("https://")) return false
             val t = (title ?: "").trim()
             ui.post { showAppBrowser(u, t) }
             return true
@@ -4680,7 +4689,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openInAppBrowserLang(url: String?, title: String?, targetLang: String?): Boolean {
             val u = (url ?: "").trim()
-            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val lu = u.take(8).lowercase(Locale.ROOT)
+            if (!lu.startsWith("http://") && !lu.startsWith("https://")) return false
             val t = (title ?: "").trim()
             val tl = (targetLang ?: "").trim()
             ui.post { showAppBrowser(u, t, tl) }
@@ -4693,7 +4703,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openShopBrowser(url: String?, title: String?, targetLang: String?): Boolean {
             val u = (url ?: "").trim()
-            if (!u.startsWith("http://") && !u.startsWith("https://")) return false
+            val lu = u.take(8).lowercase(Locale.ROOT)
+            if (!lu.startsWith("http://") && !lu.startsWith("https://")) return false
             val t = (title ?: "").trim()
             val tl = (targetLang ?: "").trim()
             ui.post { showAppBrowser(u, t, tl, true) }

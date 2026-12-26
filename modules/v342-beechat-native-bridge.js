@@ -65,6 +65,15 @@
     emit('notifmode', { mode: r || m });
     return r || m;
   }
+  /* v366 (#29): 전체 알림 ON/OFF — AndroidNative.beechatAllNotify / beechatSetAllNotify */
+  function allNotify() {
+    try{ if(has('beechatAllNotify')) return !!B().beechatAllNotify(); }catch(e){}
+    return true;
+  }
+  function setAllNotify(on) {
+    try{ if(has('beechatSetAllNotify')) return !!B().beechatSetAllNotify(!!on); }catch(e){}
+    return !!on;
+  }
   function testNotification(mode) {
     try { if (has('beechatTestNotification')) return !!B().beechatTestNotification(mode == null ? '' : String(mode)); } catch (e) { }
     return false;
@@ -229,6 +238,7 @@
     pinMessengerShortcut: pinMessengerShortcut,
     notifMode: notifMode,
     setNotifMode: setNotifMode,
+    allNotify: allNotify, setAllNotify: setAllNotify,
     testNotification: testNotification,
     canFullScreen: canFullScreen,
     fcmToken: fcmToken,

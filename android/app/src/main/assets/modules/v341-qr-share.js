@@ -6,7 +6,7 @@
     ② 로고(.jblogo) 길게 누르기(~600ms) — 탭은 기존 그대로, 롱프레스면 같은 QR 화면을 연다
        · 10px 넘게 움직이면 취소 · 롱프레스 직후의 click 은 한 번 삼킨다 · contextmenu(글자 선택 메뉴) 막음
     ③ QR 화면 (#v341QrModal) — 제목 「친구에게 June bee 보내기」 · 맨 위 QR 팻말 든 준비가 날아오는 애니메이션(GIF)
-       · 큰 QR(캔버스 660px → 화면 300px 이상) · 안내문 「카메라로 찍으면 설치 페이지가 열려요」 · 링크 https://june-bee.pages.dev/ · 닫기
+       · 큰 QR(캔버스 660px → 화면 300px 이상) · 안내문 「카메라로 찍으면 설치 페이지가 열려요」 · 링크 구글 플레이 https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice (v366) · 닫기
        · 여는 동안 화면 밝기 최대(Android 브리지 setScreenBrightness/setBrightness 가 있으면 사용, 없으면 생략) · 닫으면 원래대로(-1)
        · 여는 곳: 뱃지 탭 · 로고 롱프레스 · ⚙️ 설정 더보기의 「📤 친구에게 June bee 보내기」(#v341QrSetBtn)
     ④ 첫 실행 말풍선 (#v341QrHint) — localStorage jb341_qr_hint_v1 로 딱 한 번
@@ -17,8 +17,8 @@
 ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 365;
-  var QR_URL = 'https://june-bee.pages.dev/';
+  var VERSION = 366;
+  var QR_URL = 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice';   /* v366: 웹 pages.dev 대신 구글 플레이 설치 링크 (QR·링크 복사·공유 모두 같은 상수) */
   var LS_HINT = 'jb341_qr_hint_v1';
   var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;
   var QZ = 4, BACK = 660, ECL = 'H', FACE_R = 4.7;
@@ -82,13 +82,13 @@
       es: '📤 Enviar June bee a un amigo'
     },
     hint: {
-      ko: '🐝 로고 길게 누르면 친구에게 보내는 QR이 떠요',
-      en: '🐝 Long-press the logo to show the QR to send to a friend',
-      ja: '🐝 ロゴを長押しすると友だちに送るQRが出ます',
-      zh: '🐝 长按标志会出现分享给朋友的二维码',
-      th: '🐝 กดโลโก้ค้างไว้จะมี QR สำหรับส่งให้เพื่อน',
-      vi: '🐝 Nhấn giữ logo để hiện mã QR gửi cho bạn bè',
-      es: '🐝 Mantén pulsado el logo para ver el QR y enviarlo a un amigo'
+      ko: '로고 길게 누르면 친구에게 보내는 QR이 떠요',
+      en: 'Long-press the logo to show the QR to send to a friend',
+      ja: 'ロゴを長押しすると友だちに送るQRが出ます',
+      zh: '长按标志会出现分享给朋友的二维码',
+      th: 'กดโลโก้ค้างไว้จะมี QR สำหรับส่งให้เพื่อน',
+      vi: 'Nhấn giữ logo để hiện mã QR gửi cho bạn bè',
+      es: 'Mantén pulsado el logo para ver el QR y enviarlo a un amigo'
     }
   };
 

@@ -665,7 +665,7 @@
               if(dd && window.jb360FlightsDetail && typeof window.jb360FlightsDetail.open === 'function' && window.jb360FlightsDetail.open(dd)) return;
             }
             var u = n.getAttribute('data-v347-link');
-            if(u){ try{ if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); } else { window.open(u, '_blank'); } }catch(e1){ try{ window.open(u, '_blank'); }catch(e2){} } return; }
+            if(u){ try{ if(window.jb366Links && typeof window.jb366Links.openInApp === 'function' && window.jb366Links.openInApp(u)) { /* v366 (#38): 인앱 브라우저 */ } else if(window.jb215 && typeof window.jb215.openUrl === 'function'){ window.jb215.openUrl(u); } else { window.open(u, '_blank'); } }catch(e1){ try{ window.open(u, '_blank'); }catch(e2){} } return; }
           }
         }catch(e0){}
         n = n.parentNode; d++;
@@ -821,7 +821,7 @@
   try{
     if(typeof window !== 'undefined'){
       window.jb347Flights = {
-        version: 365, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
+        version: 366, open: open, close: close, load: load, paint: paint, state: function(){ return STATE; }, origins: ORIGINS, iata: IATA, t: t, T: T, workerBase: workerBase,
         fmtMoney: fmtMoney, currencyOf: currencyOf, airlineName: airlineName, airlineText: airlineText, flightTimes: flightTimes, fmtDuration: fmtDuration, histKey: histKey,
         fmtDay: fmtDay, daysOf: daysOf, daysText: daysText, tripLabel: tripLabel, periodText: periodText, updatedFull: updatedFull,
         originName: originName, cityName: cityName, cityMap: CITY_R, linkedUrl: linkedUrl, flagOf: flagOf, dropOf: dropOf, fieldModeOf: fieldModeOf, filterDeals: filterDeals,
