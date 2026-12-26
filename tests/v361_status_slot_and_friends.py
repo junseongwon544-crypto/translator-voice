@@ -91,17 +91,17 @@ QUIET = int(datetime.datetime(2026, 6, 15, 12, 0, 0, tzinfo=KST).timestamp() * 1
 print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 로더 · 금지 권한 0]')
 # ======================================================================
 check('build.gradle.kts versionCode 361 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.168') == 2
-      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
-      and "ver = '1.0.' + '168'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.169') == 2
+      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
+      and "ver = '1.0.' + '169'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/361',
-      V160.count('June bee Version 1.0.168') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.168' in V349F and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
+      V160.count('June bee Version 1.0.169') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.169' in V349F and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
 check('모듈 VERSION 361 — v361-status-slot · v361-beechat-id · v356-front · v355-deals-banner · v347-flights · v349',
-      'var VERSION = 368;' in SLOT and 'var VERSION = 368;' in CH3ID and 'var VERSION = 368;' in FRONT
-      and 'var VERSION = 368;' in DEALS and 'version: 368, open: open,' in FLIGHTS and 'version: 368, T: V349_T' in V349F)
+      'var VERSION = 369;' in SLOT and 'var VERSION = 369;' in CH3ID and 'var VERSION = 369;' in FRONT
+      and 'var VERSION = 369;' in DEALS and 'version: 369, open: open,' in FLIGHTS and 'version: 369, T: V349_T' in V349F)
 idx_size = os.path.getsize(path)
 check('index.html ≤ 4,290,000 B · 신규 모듈 script 태그 0 (v347-gems 로더)',
       idx_size <= 4290000 and 'v361-status-slot.js' not in html and 'v361-beechat-id.js' not in html, '%d B' % idx_size)
@@ -140,18 +140,18 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361 카드는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb
       and '상황 알림 통합' in nb and '@handle' in nb and '친구 검색' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
       and 'June bee v361' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -439,7 +439,7 @@ try:
           hookFn: typeof window.jb361SetAlerts,
           rootCls: document.documentElement.className
         })"""))
-        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 368 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
+        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 369 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
         types = [a[1] for a in A0['alerts']]
         check('A2 우선순위 — 혼잡(100) → 항공(80) → 날씨(60) → 행사(40) → 땡처리(30) 순서 (지금 데이터 기준)',
               types == ['congestion', 'flight', 'weather', 'event', 'deals'] and [a[2] for a in A0['alerts']] == [100, 80, 60, 40, 30], types)
@@ -554,8 +554,8 @@ try:
         # 새로고침 후에도 숨김 유지
         pg.reload(wait_until='load')
         pg.wait_for_timeout(3000)
-        C2 = json.loads(pg.evaluate(r"""() => JSON.stringify({ hide: localStorage.getItem('jb361_slot_hide_v1'), alerts: window.jb361Status.alerts().map(function(a){ return a.type; }) })"""))
-        check('A16 새로고침 후에도 숨긴 알림은 계속 숨김 · 나머지는 유지', 'congestion' not in C2['alerts'] and 'flight' in C2['alerts'] and 'congestion:departure:ICN' in C2['hide'], C2['alerts'])
+        C2 = json.loads(pg.evaluate(r"""() => JSON.stringify({ hide: localStorage.getItem('jb361_slot_hide_v1'), alerts: window.jb361Status.alerts().map(function(a){ return a.type; }), now: window.__jb361Now || 0, isHid: window.jb361Status.isHidden('congestion:departure:ICN') })"""))
+        check('A16 새로고침 후에도 숨긴 알림은 계속 숨김 · 나머지는 유지', 'congestion' not in C2['alerts'] and 'flight' in C2['alerts'] and 'congestion:departure:ICN' in C2['hide'], C2)
         pg.evaluate("() => window.jb361Status.hideClear()")
         ctx.close()
 
@@ -602,16 +602,27 @@ try:
         pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
         pg.wait_for_timeout(1400)
         B0 = json.loads(pg.evaluate(r"""() => {
-          const main = document.getElementById('ch3Main'); const box = document.getElementById('v361SearchBox');
-          return JSON.stringify({ open: JB_CH3_MESSENGER.getState().open, tab: JB_CH3_MESSENGER.getState().tab,
-            box: !!box, firstChild: main && main.firstElementChild && main.firstElementChild.id, placeholder: (document.getElementById('v361SearchInput')||{}).placeholder || '',
-            btn: (document.getElementById('v361SearchBtn')||{}).textContent || '', myId: (document.getElementById('v361MyIdVal')||{}).textContent || '',
-            cardId: (document.getElementById('v361MyCardId')||{}).textContent || '', cardBar: !!document.querySelector('.v358MyCardBar'), bizcard: !!document.getElementById('v358MyCard') });
+          const main = document.getElementById('ch3Main');
+          const r0 = { open: JB_CH3_MESSENGER.getState().open, tab: JB_CH3_MESSENGER.getState().tab,
+            box: !!document.querySelector('#ch3Main #v361SearchBox'), firstChild: main && main.firstElementChild && main.firstElementChild.id,
+            profLine: !!document.getElementById('v366ProfileLine'), mainTxt: (main || {}).textContent || '',
+            cardId: (document.getElementById('v361MyCardId')||{}).textContent || '',
+            handle: (window.jb361Ch3 && window.jb361Ch3.getMyHandle) ? window.jb361Ch3.getMyHandle() : '' };
+          try{ window.jb363Add.open('id'); }catch(e){}
+          r0.modalBox = !!document.querySelector('#v361SearchBox');
+          r0.placeholder = (document.getElementById('v363IdInput')||{}).placeholder || '';
+          r0.btn = (document.getElementById('v363IdSearchBtn')||{}).textContent || '';
+          r0.myId = (document.getElementById('v363IdMine')||{}).textContent || '';
+          r0.tabLab = (document.getElementById('v363TabId')||{}).textContent || '';
+          return JSON.stringify(r0);
         }"""))
-        check('C1 친구 탭 맨 위 검색창(#v361SearchBox = #ch3Main 첫 칸) · 검색 버튼 · 내 ID 칩(미발급 "ID 만들기") · 명함 바 ID 칩("ID 만들기")',
-              B0['box'] and B0['firstChild'] in ('v361SearchBox', 'v367AuthCard') and '검색' in B0['btn'] and '@ID' in B0['placeholder']
-              and B0['myId'] == 'ID 만들기' and B0['cardId'] == 'ID 만들기' and B0['cardBar'] and B0['bizcard'], B0)
+        check('C1 v369: 친구 탭 메인에 검색 박스 없음(#v361SearchBox 0) · 첫 칸 = 컴팩트 프로필 줄/로그인 카드 · 검색 UI 는 친구 추가 모달 「친구 검색」 탭(placeholder·[검색]·내 ID 칩 "ID 만들기")',
+              B0['box'] is False and B0['modalBox'] is False and B0['firstChild'] in ('v366ProfileLine', 'v367AuthCard') and B0['profLine']
+              and '검색' in B0['btn'] and '@ID' in B0['placeholder']
+              and B0['myId'] == 'ID 만들기' and B0['tabLab'] == '친구 검색', B0)
         pg.screenshot(path=os.path.join(SHOTS, 'v361_390_dark_beechat_friends.png'))
+        pg.evaluate("() => { try{ window.jb363Add.close(); }catch(e){} }")
+        pg.wait_for_timeout(200)
 
         # 프로필 편집 → ID 칸
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
@@ -661,7 +672,7 @@ try:
         pg.wait_for_timeout(1100)
         S1 = json.loads(pg.evaluate(r"""() => JSON.stringify({
           ls: localStorage.getItem('jb361_handle_v1'), sheet: !!document.querySelector('.ch3-sheet'),
-          myId: (document.getElementById('v361MyIdVal')||{}).textContent || '', cardId: (document.getElementById('v361MyCardId')||{}).textContent || '',
+          myId: ((window.jb361Ch3 && window.jb361Ch3.getMyHandle && window.jb361Ch3.getMyHandle()) ? '@' + window.jb361Ch3.getMyHandle() : 'ID 만들기'), cardId: (document.getElementById('v361MyCardId')||{}).textContent || '',
           tag: (document.querySelector('.ch3-mycard .v361idTag')||{}).textContent || '',
           toast: (document.getElementById('ch3Toast')||{}).textContent || '', cardTag: (document.querySelector('.v361MyCardBar .v361idTag')||{}).textContent || '' })"""))
         check('C5 저장 — 로컬 폴백: jb361_handle_v1{handle:jun_kr, synced:false} · 시트 닫힘 · "서버 반영 대기 · 기기에 저장됨" 안내',
@@ -671,52 +682,56 @@ try:
               S1['myId'] == '@jun_kr' and S1['cardId'] == '@jun_kr' and S1['tag'] == '@jun_kr', S1)
         # 프로필 카드에도 표시되는지 (검색 후 카드 확인은 아래에서)
 
-        # 검색 '여행꾼' → 동명이인 2명 (국기·@id 다름)
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='여행꾼'; document.getElementById('v361SearchBtn').click(); }")
+        # 검색 '여행꾼' → 동명이인 2명 (친구 추가 모달의 「친구 검색」 탭 — v369: 친구 탭 메인 검색 박스 제거)
+        pg.evaluate("() => { window.jb363Add.open('id'); }")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='여행꾼'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(500)
         SR = json.loads(pg.evaluate(r"""() => JSON.stringify({
-          cards: Array.from(document.querySelectorAll('#v361SearchResults .v361srCard')).map(function(c){
-            return { uid: c.getAttribute('data-v361-uid'), nick: (c.querySelector('.v361srNick')||{}).textContent||'', flag: (c.querySelector('.v361srFlag')||{}).textContent||'',
-                     handle: (c.querySelector('.v361srHandle')||{}).textContent||'', btn: (c.querySelector('.v361srAdd')||{}).textContent||'',
-                     av: !!c.querySelector('.v361srAv img'), dis: !!(c.querySelector('.v361srAdd')||{}).disabled }; }),
-          note: (document.getElementById('v361SearchNote')||{}).textContent || '', noteHidden: (document.getElementById('v361SearchNote')||{}).hidden })"""))
+          cards: Array.from(document.querySelectorAll('#v363IdResults .v363-idcard')).map(function(c){
+            return { uid: c.getAttribute('data-v363-uid'), nick: (c.querySelector('.v363-idnick')||{}).textContent||'',
+                     sub: (c.querySelector('.v363-idsub')||{}).textContent||'',
+                     handle: (c.querySelector('.v363-idhandle')||{}).textContent||'', btn: (c.querySelector('.v363-idadd')||{}).textContent||'',
+                     av: !!c.querySelector('.v363-idav img'), dis: !!(c.querySelector('.v363-idadd')||{}).disabled }; }),
+          note: (document.getElementById('v363IdNote')||{}).textContent || '', noteHidden: (document.getElementById('v363IdNote')||{}).hidden })"""))
         cards = SR['cards']
         check('C7 검색(닉네임 "여행꾼") — 로컬 폴백 결과 2명(동명이인) · 국기 🇰🇷/🇯🇵 · @travel_kr/@tabi_jp 로 구분 · 아바타 이미지',
               len(cards) == 2 and all(c['nick'] == '여행꾼' for c in cards)
               and cards[0]['handle'] == '@travel_kr' and cards[1]['handle'] == '@tabi_jp'
-              and cards[0]['flag'] == '🇰🇷' and cards[1]['flag'] == '🇯🇵' and all(c['av'] for c in cards), cards)
+              and '🇰🇷' in cards[0]['sub'] and '🇯🇵' in cards[1]['sub'] and all(c['av'] for c in cards), cards)
         check('C7b 폴백 안내 문구 표시 — "서버 검색 준비 중 · 기기 목록에서 찾았어요" · 친구 신청 버튼',
               SR['note'] == '서버 검색 준비 중 · 기기 목록에서 찾았어요' and SR['noteHidden'] is False and all(c['btn'] == '친구 신청' and not c['dis'] for c in cards), SR['note'])
         pg.screenshot(path=os.path.join(SHOTS, 'v361_390_dark_beechat_search_same_name.png'))
 
         # 친구 신청 → 신청함(비활성) + 로컬 저장 + 안내
-        pg.evaluate("() => { document.querySelectorAll('#v361SearchResults .v361srAdd')[0].click(); }")
-        pg.wait_for_timeout(400)
-        RQ = json.loads(pg.evaluate(r"""() => JSON.stringify({ btn: (document.querySelector('#v361SearchResults .v361srAdd')||{}).textContent||'',
-          dis: !!(document.querySelector('#v361SearchResults .v361srAdd')||{}).disabled, req: localStorage.getItem('jb361_friend_req_v1'),
+        pg.evaluate("() => { document.querySelectorAll('#v363IdResults .v363-idadd')[0].click(); }")
+        pg.wait_for_timeout(500)
+        RQ = json.loads(pg.evaluate(r"""() => JSON.stringify({ btn: (document.querySelector('#v363IdResults .v363-idadd')||{}).textContent||'',
+          dis: !!(document.querySelector('#v363IdResults .v363-idadd')||{}).disabled, req: localStorage.getItem('jb361_friend_req_v1'),
           toast: (document.getElementById('ch3Toast')||{}).textContent||'', stateReq: !!(JB_CH3_MESSENGER.getState().requested || {})['u_demo_travelkr'] })"""))
         check('C8 친구 신청(로컬 폴백) → 버튼 "신청함" 비활성 · jb361_friend_req_v1 저장 · "서버 반영 대기" 안내',
               RQ['btn'] == '신청함' and RQ['dis'] is True and 'u_demo_travelkr' in (RQ['req'] or '') and '친구 신청을 기기에 저장했어요' in RQ['toast'] and RQ['stateReq'] is True, RQ)
 
         # @id 검색 + 없는 검색어
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='@tabi_jp'; document.getElementById('v361SearchBtn').click(); }")
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='@tabi_jp'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(400)
-        SR2 = json.loads(pg.evaluate("() => JSON.stringify(Array.from(document.querySelectorAll('#v361SearchResults .v361srCard')).map(function(c){ return (c.querySelector('.v361srHandle')||{}).textContent||''; }))"))
+        SR2 = json.loads(pg.evaluate("() => JSON.stringify(Array.from(document.querySelectorAll('#v363IdResults .v363-idcard')).map(function(c){ return (c.querySelector('.v363-idhandle')||{}).textContent||''; }))"))
         check('C9 @ID 검색("@tabi_jp") → @tabi_jp 한 명만', SR2 == ['@tabi_jp'], SR2)
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='zzzz_nobody'; document.getElementById('v361SearchBtn').click(); }")
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='zzzz_nobody'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(400)
-        SR3 = pg.evaluate("() => (document.querySelector('#v361SearchResults .v361srEmpty')||{}).textContent || ''")
+        SR3 = pg.evaluate("() => (document.querySelector('#v363IdResults .v363-idempty')||{}).textContent || ''")
         check('C9b 결과 없음 → "검색 결과가 없어요"', SR3 == '검색 결과가 없어요', SR3)
 
         # 검색 결과 친구 카드 → 프로필 카드에 @handle 표시
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='travel_kr'; i.dispatchEvent(new Event('input',{bubbles:true})); }")
-        pg.evaluate("() => { document.getElementById('v361SearchBtn').click(); }")
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='travel_kr'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(400)
-        pg.evaluate("() => { document.querySelector('#v361SearchResults .v361srCard .v361srNick').click(); }")
+        pg.evaluate("() => { document.querySelector('#v363IdResults .v363-idcard .v363-idnick').click(); }")
         pg.wait_for_timeout(300)
         # 위 클릭은 아무 동작 없음(카드 자체는 버튼 아님) — 프로필 카드 표시는 핸들맵으로 확인
         H_TAG = pg.evaluate(r"""() => { try{ var c = window.jb361Ch3.handleForUid('u_demo_travelkr'); return c; }catch(e){ return ''; } }""")
         check('C10 동명이인 @handle 매핑 유지(handleForUid) · 검색 결과 카드에 @handle 표시', H_TAG == 'travel_kr', H_TAG)
+        pg.evaluate("() => { try{ window.jb363Add.close(); }catch(e){} }")
+        pg.wait_for_timeout(200)
 
         # 확인 없이 저장 눌러도 자동 확인 후 저장
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
@@ -726,7 +741,7 @@ try:
         set_handle_input('bee_friend')
         pg.evaluate("() => { document.querySelector('[data-act=profileSave]').click(); }")
         pg.wait_for_timeout(1200)
-        S2 = json.loads(pg.evaluate("() => JSON.stringify({ ls: localStorage.getItem('jb361_handle_v1'), sheet: !!document.querySelector('.ch3-sheet'), myId: (document.getElementById('v361MyIdVal')||{}).textContent||'', toast: (document.getElementById('ch3Toast')||{}).textContent||'' })"))
+        S2 = json.loads(pg.evaluate("() => JSON.stringify({ ls: localStorage.getItem('jb361_handle_v1'), sheet: !!document.querySelector('.ch3-sheet'), myId: ((window.jb361Ch3 && window.jb361Ch3.getMyHandle && window.jb361Ch3.getMyHandle()) ? '@' + window.jb361Ch3.getMyHandle() : 'ID 만들기'), toast: (document.getElementById('ch3Toast')||{}).textContent||'' })"))
         check('C12 확인 버튼 없이 저장 → 자동 중복 확인 후 저장(bee_friend) · 시트 닫힘 · @bee_friend 표시',
               '"handle":"bee_friend"' in (S2['ls'] or '') and S2['sheet'] is False and S2['myId'] == '@bee_friend', S2)
 
@@ -735,7 +750,7 @@ try:
         pg.wait_for_timeout(3000)
         pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
         pg.wait_for_timeout(1300)
-        P0 = json.loads(pg.evaluate("() => JSON.stringify({ myId: (document.getElementById('v361MyIdVal')||{}).textContent||'', cardId: (document.getElementById('v361MyCardId')||{}).textContent||'', tag: (document.querySelector('.ch3-mycard .v361idTag')||{}).textContent||'' })"))
+        P0 = json.loads(pg.evaluate("() => JSON.stringify({ myId: ((window.jb361Ch3 && window.jb361Ch3.getMyHandle && window.jb361Ch3.getMyHandle()) ? '@' + window.jb361Ch3.getMyHandle() : 'ID 만들기'), cardId: (document.getElementById('v361MyCardId')||{}).textContent||'', tag: (document.querySelector('.ch3-mycard .v361idTag')||{}).textContent||'' })"))
         check('C13 새로고침 후에도 내 ID 유지(@bee_friend) — 친구 탭 칩 · 명함 바 · 내 프로필 태그',
               P0['myId'] == '@bee_friend' and P0['cardId'] == '@bee_friend' and P0['tag'] == '@bee_friend', P0)
         check('C14 BeeChat ID·검색 pageerror 0', len(errs) == 0, errs[:3])
@@ -752,22 +767,26 @@ try:
         ctx, pg, errs, cfg = fresh(390, 'ko', 'dark', api=True, api_users=API_USERS)
         pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
         pg.wait_for_timeout(1500)
-        # 서버 검색
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='서버여행자'; document.getElementById('v361SearchBtn').click(); }")
+        # 서버 검색 (v369: 친구 추가 모달 「친구 검색」 탭)
+        pg.evaluate("() => { window.jb363Add.open('id'); }")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='서버여행자'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(500)
-        D1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ cards: Array.from(document.querySelectorAll('#v361SearchResults .v361srCard')).map(function(c){ return [(c.querySelector('.v361srHandle')||{}).textContent||'', (c.querySelector('.v361srFlag')||{}).textContent||'']; }),
-          noteHidden: (document.getElementById('v361SearchNote')||{}).hidden, src: window.jb361Ch3._search().src, calls: [] })"""))
+        D1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ cards: Array.from(document.querySelectorAll('#v363IdResults .v363-idcard')).map(function(c){ var sub=(c.querySelector('.v363-idsub')||{}).textContent||''; return [(c.querySelector('.v363-idhandle')||{}).textContent||'', sub.indexOf('🇯🇵')>=0 ? '🇯🇵' : (sub.indexOf('🇹🇭')>=0 ? '🇹🇭' : '')]; }),
+          noteHidden: (document.getElementById('v363IdNote')||{}).hidden, src: window.jb361Ch3._search().src, calls: [] })"""))
         check('D1 서버 검색 — GET /ch3/users/search?q=… 호출 · 서버 결과 2명(같은 닉네임 · 🇯🇵 @srv_travel / 🇹🇭 @srv_trip2) · 로컬 안내 숨김',
               D1['src'] == 'server' and D1['noteHidden'] is True and len(D1['cards']) == 2
               and D1['cards'][0] == ['@srv_travel', '🇯🇵'] and D1['cards'][1] == ['@srv_trip2', '🇹🇭'], D1)
         check('D1b 요청 URL에 /ch3/users/search?q= 포함', any('/ch3/users/search?q=' in c for c in cfg['api_calls']), cfg['api_calls'][-4:])
         # 친구 신청 (서버)
-        pg.evaluate("() => { document.querySelectorAll('#v361SearchResults .v361srAdd')[0].click(); }")
-        pg.wait_for_timeout(400)
-        D2 = json.loads(pg.evaluate("() => JSON.stringify({ btn: (document.querySelector('#v361SearchResults .v361srAdd')||{}).textContent||'', toast: (document.getElementById('ch3Toast')||{}).textContent||'', req: localStorage.getItem('jb361_friend_req_v1') })"))
+        pg.evaluate("() => { document.querySelectorAll('#v363IdResults .v363-idadd')[0].click(); }")
+        pg.wait_for_timeout(500)
+        D2 = json.loads(pg.evaluate("() => JSON.stringify({ btn: (document.querySelector('#v363IdResults .v363-idadd')||{}).textContent||'', toast: (document.getElementById('ch3Toast')||{}).textContent||'', req: localStorage.getItem('jb361_friend_req_v1') })"))
         check('D2 서버 친구 신청 — POST /ch3/friends/request → "친구 신청을 보냈어요" · 신청함(기기 저장 아님)',
               D2['btn'] == '신청함' and D2['toast'] == '친구 신청을 보냈어요' and not (D2['req'] and 'u_srv_1' in D2['req'])
               and any(c.startswith('POST ') and '/ch3/friends/request' in c for c in cfg['api_calls']), D2)
+        pg.evaluate("() => { try{ window.jb363Add.close(); }catch(e){} }")
+        pg.wait_for_timeout(200)
         # 서버 ID 확인·저장
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
         pg.wait_for_timeout(400)
@@ -781,7 +800,7 @@ try:
         D4 = handle_status()
         pg.evaluate("() => { document.querySelector('[data-act=profileSave]').click(); }")
         pg.wait_for_timeout(1200)
-        D5 = json.loads(pg.evaluate("() => JSON.stringify({ ls: localStorage.getItem('jb361_handle_v1'), toast: (document.getElementById('ch3Toast')||{}).textContent||'', sheet: !!document.querySelector('.ch3-sheet'), myId: (document.getElementById('v361MyIdVal')||{}).textContent||'' })"))
+        D5 = json.loads(pg.evaluate("() => JSON.stringify({ ls: localStorage.getItem('jb361_handle_v1'), toast: (document.getElementById('ch3Toast')||{}).textContent||'', sheet: !!document.querySelector('.ch3-sheet'), myId: ((window.jb361Ch3 && window.jb361Ch3.getMyHandle && window.jb361Ch3.getMyHandle()) ? '@' + window.jb361Ch3.getMyHandle() : 'ID 만들기') })"))
         check('D4 서버 ID 저장 — POST /ch3/profile/handle{handle:my_srv_id} → synced:true · "ID를 저장했어요" · @my_srv_id 표시',
               D4['st'] == '사용할 수 있는 ID예요' and '"handle":"my_srv_id"' in (D5['ls'] or '') and '"synced":true' in (D5['ls'] or '')
               and D5['toast'] == 'ID를 저장했어요' and D5['sheet'] is False and D5['myId'] == '@my_srv_id'
@@ -791,16 +810,16 @@ try:
         # 404 모드 → 폴백
         cfg['api_mode'] = '404'
         n_before = len(cfg['api_calls'])
-        pg.evaluate("() => { localStorage.removeItem('jb361_handle_v1'); localStorage.removeItem('jb361_friend_req_v1'); window.jb361Ch3.setMyHandle('', false); }")
-        pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='여행꾼'; document.getElementById('v361SearchBtn').click(); }")
+        pg.evaluate("() => { localStorage.removeItem('jb361_handle_v1'); localStorage.removeItem('jb361_friend_req_v1'); window.jb361Ch3.setMyHandle('', false); window.jb363Add.open('id'); }")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => { var i=document.getElementById('v363IdInput'); i.value='여행꾼'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v363IdSearchBtn').click(); }")
         pg.wait_for_timeout(900)
-        F1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ cards: Array.from(document.querySelectorAll('#v361SearchResults .v361srHandle')).map(function(h){ return h.textContent; }),
-          note: (document.getElementById('v361SearchNote')||{}).textContent||'', src: window.jb361Ch3._search().src,
-          empty: (document.querySelector('#v361SearchResults .v361srEmpty')||{}).textContent||'', err: !!document.querySelector('#v361SearchResults [data-v361-err]'),
-          retry: !!document.querySelector('#v361SearchResults [data-v361-retry]') })"""))
-        # v368: 세션(실서버) 모드에서 검색 실패는 샘플(SAMPLE_DIR)로 폴백하지 않고 오류 안내 + [다시 시도]만 보여 준다
-        check('D5 워커 404(세션) — 검색: /ch3/users/search 시도 후 샘플 미노출 · "서버에 연결하지 못했어요 · 다시 시도해 주세요" + [다시 시도]',
-              F1['src'] == 'error' and len(F1['cards']) == 0 and F1['err'] is True and F1['retry'] is True
+        F1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ cards: Array.from(document.querySelectorAll('#v363IdResults .v363-idhandle')).map(function(h){ return h.textContent; }),
+          note: (document.getElementById('v363IdNote')||{}).textContent||'', src: window.jb361Ch3._search().src,
+          empty: (document.querySelector('#v363IdResults .v363-idempty')||{}).textContent||'', err: !!document.querySelector('#v363IdResults [data-v363-err]') })"""))
+        # v368: 세션(실서버) 모드에서 검색 실패는 샘플(SAMPLE_DIR)로 폴백하지 않고 오류 안내만 보여 준다 (v369: 모달 친구 검색 탭 · [검색] 다시 누르면 재요청)
+        check('D5 워커 404(세션) — 검색: /ch3/users/search 시도 후 샘플 미노출 · "서버에 연결하지 못했어요 · 다시 시도해 주세요"',
+              F1['src'] == 'error' and len(F1['cards']) == 0 and F1['err'] is True
               and '서버에 연결하지 못했어요' in F1['empty'] and '기기 목록' not in F1['empty']
               and any('/ch3/users/search?q=' in c for c in cfg['api_calls'][n_before:]), F1)
         pg.evaluate("() => { window.jb361Ch3.doRequest('u_demo_travelkr'); }")
@@ -810,6 +829,8 @@ try:
         check('D5b 워커 404(세션) — 친구 신청: /ch3/friends/request 시도 후 "계정을 찾을 수 없어요" · 기기 저장 없음 · state.requested 안 생김',
               F2['toast'] == '계정을 찾을 수 없어요' and (F2['req'] or '') == '' and F2['reqState'] is False
               and any('/ch3/friends/request' in c for c in cfg['api_calls'][n_before:]), F2)
+        pg.evaluate("() => { try{ window.jb363Add.close(); }catch(e){} }")
+        pg.wait_for_timeout(200)
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
         pg.wait_for_timeout(400)
         pg.evaluate("() => { var i=document.getElementById('v361HandleInput'); i.value='fallback_id'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('v361HandleCheck').click(); }")
@@ -838,10 +859,15 @@ try:
                 leak_pw.append((lang, 'slot', SL['txt'][:60]))
             pg.evaluate("() => { try{ window.jbOpenMessenger({tab:'friends'}); }catch(e){} }")
             pg.wait_for_timeout(1200)
-            BL = json.loads(pg.evaluate(r"""() => JSON.stringify({ ph: (document.getElementById('v361SearchInput')||{}).placeholder||'', btn: (document.getElementById('v361SearchBtn')||{}).textContent||'',
-              myId: (document.getElementById('v361MyIdVal')||{}).textContent||'', lab: document.getElementById('v361SearchBox') ? document.getElementById('v361SearchBox').textContent : '' })"""))
-            if HANGUL.search(BL['ph'] + BL['btn'] + BL['lab']):
-                leak_pw.append((lang, 'search', BL['ph'] + BL['btn'] + BL['myId']))
+            pg.evaluate("() => { try{ window.jb363Add.open('id'); }catch(e){} }")
+            pg.wait_for_timeout(300)
+            BL = json.loads(pg.evaluate(r"""() => JSON.stringify({ ph: (document.getElementById('v363IdInput')||{}).placeholder||'', btn: (document.getElementById('v363IdSearchBtn')||{}).textContent||'',
+              tab: (document.getElementById('v363TabId')||{}).textContent||'', sec1: (document.getElementById('v363SecIdTtl')||{}).textContent||'', sec2: (document.getElementById('v363SecNearTtl')||{}).textContent||'', near: (document.getElementById('v363NearNote')||{}).textContent||'',
+              mine: (document.getElementById('v363IdMine')||{}).textContent||'', hint: (document.getElementById('v363IdHint')||{}).textContent||'' })"""))
+            if HANGUL.search(BL['ph'] + BL['btn'] + BL['tab'] + BL['sec1'] + BL['sec2'] + BL['near'] + BL['mine'] + BL['hint']):
+                leak_pw.append((lang, 'search', (BL['ph'] + BL['btn'] + BL['tab'] + BL['sec1'] + BL['sec2'] + BL['near'] + BL['mine'] + BL['hint'])[:80]))
+            pg.evaluate("() => { try{ window.jb363Add.close(); }catch(e){} }")
+            pg.wait_for_timeout(200)
             pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
             pg.wait_for_timeout(400)
             pg.evaluate("() => { var i=document.getElementById('v361HandleInput'); i.value='ab'; i.dispatchEvent(new Event('input',{bubbles:true})); }")

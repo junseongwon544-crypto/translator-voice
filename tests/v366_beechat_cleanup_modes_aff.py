@@ -73,17 +73,17 @@ EMOJI = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]')
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
 check('①-1 build.gradle.kts versionCode 367 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
-check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 168 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.168') == 2
-      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
-      and "if(!ver) ver = '1.0.' + '168';" in html and '1.0.165' not in html)
+      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
+check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
+      html.count('June bee Version 1.0.169') == 2
+      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
+      and "if(!ver) ver = '1.0.' + '169';" in html and '1.0.165' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/366',
-      V160.count('June bee Version 1.0.168') == 7 and 'June bee Version 1.0.168' in V349F
-      and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
+      V160.count('June bee Version 1.0.169') == 7 and 'June bee Version 1.0.169' in V349F
+      and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
 v366mods = ['v366-beechat-clean.js', 'v366-groups.js', 'v366-exit.js', 'v366-mode-screens.js', 'v366-settings-modes.js', 'v366-aff-amazon.js', 'v366-inapp-links.js']
 check('①-4 v366 신규 모듈 7개 모두 version 366 · 기존 모듈 VERSION 366 · 잔존 VERSION = 365 0',
-      all(('var VERSION = 368;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
+      all(('var VERSION = 369;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
       and all(('var VERSION = 365;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 365,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -126,13 +126,13 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('①-10 notices.js 한국어 맨 위 = v366 업데이트 (BeeChat 대청소 · 4모드 · 앱 아이콘 · 아마존 · 인앱 브라우저 · 대기 문구/링) · v365 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
       and 'BeeChat' in nb and '아마존' in nb and '4칸' in nb and '앱 아이콘' in nb and '인앱 브라우저' in nb and '진행 링' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -370,8 +370,8 @@ with sync_playwright() as p:
     # ---- ⑤-A translator 모드 ----
     ctx, pg, errs = fresh()
     J = pg.evaluate
-    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.168') >= 0 ? '1.0.168' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.168') >= 0 ? 368 : 0)})"))
-    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.168' and r['code'] == 368 and errs == [], (r, errs[:3]))
+    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.169') >= 0 ? '1.0.169' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.169') >= 0 ? 368 : 0)})"))
+    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.169' and r['code'] == 368 and errs == [], (r, errs[:3]))
     ml = json.loads(J("() => JSON.stringify(window.jb217.mallLinks('coffee'))"))
     amz = [x for x in ml if x.get('amz')]
     check('⑤A-2 v217MallLinks — 아마존 항목이 tag=junbee20-20 으로 · 네이버·쿠팡은 원본 그대로(제휴 태그 없음)',
@@ -414,7 +414,7 @@ with sync_playwright() as p:
     })"""))
     check('⑤B-1 BeeChat 모드 부팅 — 5탭(친구·채팅·단체방·자동 예약·요청) · 헤더 [close·핀·검색·QR·친구추가·설정]',
           B0['ch3'] and B0['tabs'] == ['friends:친구', 'chats:채팅', 'groups:단체방', 'autoreserve:자동 예약', 'requests:요청']
-          and B0['head'] == ['close', 'ch3PinShortcutBtn', 'v366SearchBtn', 'v366QrBtn', 'ch3AddFriendBtn', 'openSettings'], (B0['tabs'], B0['head']))
+          and B0['head'] == ['close', 'ch3PinShortcutBtn', 'v366QrBtn', 'ch3AddFriendBtn', 'openSettings'], (B0['tabs'], B0['head']))
     check('⑤B-2 #37 BeeChat 모드 화면 — 하단 🌏 여행자 커뮤니티 버튼 · 오른쪽 엣지 번역기 탭 표시',
           B0['commBtn'] and '여행자 커뮤니티' in B0['commTxt'] and B0['edge'] and '번역기' in B0['edgeTxt'], (B0['commTxt'], B0['edgeTxt']))
     pg.screenshot(path=os.path.join(SHOTS, 'v366_390_dark_beechat_mode_friends.png'))

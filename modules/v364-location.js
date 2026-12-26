@@ -14,7 +14,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
 
   function normLang(v){
@@ -58,7 +58,7 @@
     sharedLoc:{ko:'공유된 위치', en:'Shared location', ja:'共有された位置', zh:'共享的位置', th:'ตำแหน่งที่แชร์', vi:'Vị trí đã chia sẻ', es:'Ubicación compartida'},
     liveTag:{ko:'실시간', en:'Live', ja:'リアルタイム', zh:'实时', th:'เรียลไทม์', vi:'Trực tiếp', es:'En vivo'},
     openInMap:{ko:'📍 지도에서 보기', en:'📍 View on map', ja:'📍 地図で見る', zh:'📍 在地图上看', th:'📍 ดูบนแผนที่', vi:'📍 Xem trên bản đồ', es:'📍 Ver en el mapa'},
-    gmapDir:{ko:'🗺️ 구글 지도에서 길찾기', en:'🗺️ Directions on Google Maps', ja:'🗺️ Google マップで経路', zh:'🗺️ 在谷歌地图上查找路线', th:'🗺️ นำทางใน Google Maps', vi:'🗺️ Chỉ đường trên Google Maps', es:'🗺️ Indicaciones en Google Maps'},
+    gmapDir:{ko:'🗺️ 길안내 시작', en:'🗺️ Start navigation', ja:'🗺️ ナビを開始', zh:'🗺️ 开始导航', th:'🗺️ เริ่มนำทาง', vi:'🗺️ Bắt đầu chỉ đường', es:'🗺️ Iniciar navegación'},
     gmapOpen:{ko:'🗺️ Google Maps 열기', en:'🗺️ Open Google Maps', ja:'🗺️ Google マップを開く', zh:'🗺️ 打开 Google 地图', th:'🗺️ เปิด Google Maps', vi:'🗺️ Mở Google Maps', es:'🗺️ Abrir Google Maps'},
     mapTitle:{ko:'📍 길 안내', en:'📍 Directions', ja:'📍 道案内', zh:'📍 路线指引', th:'📍 นำทาง', vi:'📍 Chỉ đường', es:'📍 Indicaciones'},
     mePin:{ko:'나', en:'Me', ja:'私', zh:'我', th:'ฉัน', vi:'Tôi', es:'Yo'},
@@ -561,7 +561,8 @@
   function liveState(){ return liveLoad(); }
 
   /* ---------- 위치 카드 (ch3-messenger messageHtml 이 호출) ---------- */
-  function gmapDirUrl(loc){ return 'https://www.google.com/maps/dir/?api=1&destination=' + Number(loc.lat) + ',' + Number(loc.lng); }
+  /* v369: 구글 지도 '길찾기 미리보기'가 아니라 내비게이션 모드로 바로 진입 — 기본 이동수단 자동차(driving) + dir_action=navigate (PIP 축소 가능) */
+  function gmapDirUrl(loc){ return 'https://www.google.com/maps/dir/?api=1&destination=' + Number(loc.lat) + ',' + Number(loc.lng) + '&travelmode=driving&dir_action=navigate'; }
   function cardHtml(m, mine){
     var loc = normPt(m && m.location);
     if(!loc) return '<div class="ch3-bubble">📍</div>';

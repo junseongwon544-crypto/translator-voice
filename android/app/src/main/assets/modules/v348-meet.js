@@ -495,7 +495,7 @@
       '<div class="v348mbar">' +
       '<button type="button" class="v348mcity" id="v348CityBtn" data-v348="cityOpen">📍 <b>' + esc(cityNameNow() || t('cityPick')) + '</b> ▾</button>' +
       '<button type="button" class="v348mprof" id="v348ProfBtn" data-v348="profOpen">' + avHtml(me.av) + '<span>' + esc(me.nick) + '</span></button>' +
-      '<button type="button" class="v348mnew" id="v348CreateBtn" data-v348="createOpen">' + esc(t('create')) + '</button>' +
+      /* v369: 아래 도시줄의 ＋방 만들기(#v348CreateBtn) 제거 — 위 v366-groups 머리줄의 「+ 방 만들기」 하나만 남긴다 */
       '</div>' +
       '<div class="v348mkinds">' +
       kindChip('', t('kindAll')) + kindChip('meet', t('kindMeet')) + kindChip('flash', t('kindFlash')) +

@@ -11,7 +11,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LS_TAB = 'jb366_groups_tab_v1';
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
@@ -143,8 +143,7 @@
     var tabBtn = el('v366GTabMeet');
     if(tabBtn && tabBtn.click){ try{ tabBtn.click(); }catch(e){} }
     setTimeout(function(){
-      var b = el('v348CreateBtn');
-      if(b && b.click){ try{ b.click(); return; }catch(e2){} }
+      /* v369: v348 도시줄의 중복 ＋방 만들기(#v348CreateBtn) 제거 → v348 방 만들기 시트를 직접 연다 */
       try{ if(window.jb348Meet && typeof window.jb348Meet.openSheet === 'function') window.jb348Meet.openSheet('create'); }catch(e3){}
     }, 260);
   }

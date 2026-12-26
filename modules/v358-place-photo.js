@@ -18,7 +18,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';

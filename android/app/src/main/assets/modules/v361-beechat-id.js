@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -35,7 +35,7 @@
     myId:{ko:'내 ID', en:'My ID', ja:'マイID', zh:'我的ID', th:'ID ของฉัน', vi:'ID của tôi', es:'Mi ID'},
     makeId:{ko:'ID 만들기', en:'Create ID', ja:'IDを作る', zh:'创建ID', th:'สร้าง ID', vi:'Tạo ID', es:'Crear ID'},
     handleLabel:{ko:'🆔 ID (@handle)', en:'🆔 ID (@handle)', ja:'🆔 ID (@handle)', zh:'🆔 ID (@handle)', th:'🆔 ID (@handle)', vi:'🆔 ID (@handle)', es:'🆔 ID (@handle)'},
-    handleRule:{ko:'영문 소문자·숫자·밑줄(_) 4~12자', en:'Lowercase letters, digits, underscore (_), 4–12 chars', ja:'英小文字・数字・アンダースコア(_) 4〜12文字', zh:'小写字母、数字、下划线(_) 4~12位', th:'ตัวพิมพ์เล็ก ตัวเลข ขีดล่าง(_) 4–12 ตัว', vi:'Chữ thường, số, gạch dưới (_) 4–12 ký tự', es:'Minúsculas, números y guion bajo (_), 4–12 caracteres'},
+    handleRule:{ko:'4~12자', en:'4–12 characters', ja:'4〜12文字', zh:'4~12位', th:'4–12 ตัวอักษร', vi:'4–12 ký tự', es:'4–12 caracteres'},
     handlePh:{ko:'예: jun_kr', en:'e.g. jun_kr', ja:'例: jun_kr', zh:'例：jun_kr', th:'เช่น jun_kr', vi:'VD: jun_kr', es:'Ej.: jun_kr'},
     checkBtn:{ko:'확인', en:'Check', ja:'確認', zh:'确认', th:'ตรวจสอบ', vi:'Kiểm tra', es:'Comprobar'},
     stInvalid:{ko:'영문 소문자·숫자·밑줄(_) 4~12자로 만들어 주세요', en:'Use lowercase letters, digits and _ (4–12 chars)', ja:'英小文字・数字・_ で4〜12文字にしてください', zh:'请使用小写字母、数字和下划线，4~12位', th:'ใช้ตัวพิมพ์เล็ก ตัวเลข และ _ ความยาว 4–12 ตัว', vi:'Dùng chữ thường, số và dấu _ từ 4–12 ký tự', es:'Usa minúsculas, números y _ (4–12 caracteres)'},
@@ -53,6 +53,9 @@
     friendReqSent:{ko:'친구 신청을 보냈어요', en:'Friend request sent', ja:'友だち申請を送りました', zh:'已发送好友申请', th:'ส่งคำขอเป็นเพื่อนแล้ว', vi:'Đã gửi lời mời kết bạn', es:'Solicitud de amistad enviada'},
     friendReqPending:{ko:'친구 신청을 기기에 저장했어요 · 서버 반영 대기', en:'Friend request saved on device · waiting for server sync', ja:'友だち申請を端末に保存しました · サーバー反映待ち', zh:'好友申请已保存到设备 · 等待服务器同步', th:'บันทึกคำขอเป็นเพื่อนในเครื่องแล้ว · รอซิงก์เซิร์ฟเวอร์', vi:'Đã lưu lời mời kết bạn trên thiết bị · chờ đồng bộ máy chủ', es:'Solicitud guardada en el dispositivo · pendiente de sincronizar'},
     noHandleYet:{ko:'아직 ID가 없어요', en:'No ID yet', ja:'まだIDがありません', zh:'还没有ID', th:'ยังไม่มี ID', vi:'Chưa có ID', es:'Aún no tienes ID'},
+    daysLeft:{ko:'{n}일 남음', en:'{n} days left', ja:'残り{n}日', zh:'还剩 {n} 天', th:'เหลือ {n} วัน', vi:'còn {n} ngày', es:'quedan {n} días'},
+    reservedPrev:{ko:'최근에 바꾼 ID라 예약 기간 중이에요', en:'That ID was recently changed and is reserved for now', ja:'最近変更されたIDのため予約期間中です', zh:'该 ID 最近刚被更改，目前处于保留期', th:'ID นี้เพิ่งถูกเปลี่ยน จึงอยู่ในช่วงสงวน', vi:'ID này vừa được đổi nên đang trong thời gian giữ chỗ', es:'Ese ID se cambió hace poco y está reservado por ahora'},
+    stLockedDays:{ko:'{n}일 뒤에 변경할 수 있어요', en:'You can change it in {n} days', ja:'{n}日後に変更できます', zh:'{n} 天后可以更改', th:'เปลี่ยนได้ในอีก {n} วัน', vi:'Có thể đổi sau {n} ngày', es:'Podrás cambiarlo en {n} días'},
     stLocked:{ko:'ID는 한 번만 바꿀 수 있어요', en:'You can change your ID only once', ja:'IDは一度だけ変更できます', zh:'ID只能更改一次', th:'เปลี่ยน ID ได้เพียงครั้งเดียว', vi:'Bạn chỉ có thể đổi ID một lần', es:'Solo puedes cambiar tu ID una vez'},
     /* v368: 실서버 친구 검색·신청 실패 안내 (로컬 저장으로 삼키지 않는다) */
     searchFail:{ko:'서버에 연결하지 못했어요 · 다시 시도해 주세요', en:'Couldn\'t reach the server · please try again', ja:'サーバーに接続できませんでした · もう一度お試しください', zh:'无法连接服务器 · 请重试', th:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · กรุณาลองอีกครั้ง', vi:'Không kết nối được máy chủ · vui lòng thử lại', es:'No se pudo conectar con el servidor · inténtalo de nuevo'},
@@ -108,9 +111,49 @@
   function handleStore(){ var o = jparse(lsGet(LS_HANDLE)); return (o && typeof o === 'object') ? o : null; }
   function getMyHandleObj(){ var o = handleStore(); return (o && o.handle) ? o : null; }
   function getMyHandle(){ var o = getMyHandleObj(); return o ? String(o.handle) : ''; }
-  /* v362: BeeChat ID(@handle)는 최초 발급 후 1회만 변경 가능 — 서버가 idChangeCount/canChange:false 를 주면 그 값을 우선 */
+  /* v362: BeeChat ID(@handle) 변경 제한 — v369: 서버가 "변경 후 7일 뒤 다시 가능"(nextChangeAt·canChange 등)을 주면 그 시각까지 잠금,
+     필드가 없으면 기존처럼 1회 변경 사용(changedCount>=1) 시 잠금 폴백. 서버 값이 변경 시각·잔여 일수·변경 가능 여부를 우선한다. */
+  var CHANGE_COOLDOWN_MS = 30 * 24 * 3600 * 1000;   /* 30일 쿨다운 + 이전 @ID 예약(14~30일) — 서버 nextChangeAt 이 우선 */
+  function toEpochMs(v){
+    if(v == null || v === '') return 0;
+    if(typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v))){ var n = Number(v); if(!isFinite(n) || n <= 0) return 0; return n < 1000000000000 ? n * 1000 : n; }
+    var d = Date.parse(String(v)); return isFinite(d) ? d : 0;
+  }
+  function serverNextChangeAt(j){
+    if(!j || typeof j !== 'object') return 0;
+    var cands = [j, j.profile, j.handle, j.data, j.result, j.me, j.limits];
+    var ks = ['nextChangeAt', 'nextAllowedAt', 'changeAvailableAt', 'handleChangeAt', 'nextAllowedChangeAt', 'changeAt', 'next_change_at'];
+    for(var i = 0; i < cands.length; i++){
+      var o = cands[i]; if(!o || typeof o !== 'object') continue;
+      for(var k = 0; k < ks.length; k++){ if(o[ks[k]] != null && o[ks[k]] !== ''){ var ms = toEpochMs(o[ks[k]]); if(ms) return ms; } }
+    }
+    return 0;
+  }
+  function serverCanChange(j){
+    if(!j || typeof j !== 'object') return null;
+    var cands = [j, j.profile, j.handle, j.data, j.result, j.me];
+    for(var i = 0; i < cands.length; i++){
+      var o = cands[i]; if(!o || typeof o !== 'object') continue;
+      if(typeof o.canChange === 'boolean') return o.canChange;
+      if(typeof o.canChangeId === 'boolean') return o.canChangeId;
+      if(typeof o.canChangeHandle === 'boolean') return o.canChangeHandle;
+    }
+    return null;
+  }
   function getChangedCount(){ var o = handleStore(); return o ? Math.max(0, Math.floor(Number(o.changedCount) || 0)) : 0; }
-  function isIdLocked(){ return getChangedCount() >= 1; }
+  function isIdLocked(){
+    var o = handleStore(); if(!o) return false;
+    if(o.canChange === true) return false;
+    var nx = Number(o.nextChangeAt || 0);
+    if(nx > 0) return Date.now() < nx;   /* 7일 뒤 다시 가능 — 시간이 지나면 풀린다 */
+    return getChangedCount() >= 1;
+  }
+  function lockText(){
+    /* v369: 큰 카운트다운 없이 작은 한 줄 안내만 — nextChangeAt 기준 남은 일수 (18:07 확정). 만료되면 isIdLocked()=false 로 변경 가능 */
+    var o = handleStore() || {}; var nx = Number(o.nextChangeAt || 0);
+    if(nx > Date.now()){ var days = Math.max(1, Math.ceil((nx - Date.now()) / 86400000)); return tr('stLockedDays', { n: days }); }
+    return tr('stLocked');
+  }
   function serverIdChangeCount(j){
     if(!j || typeof j !== 'object') return null;
     var cands = [j, j.profile, j.handle, j.data, j.result, j.me];
@@ -127,9 +170,24 @@
   }
   function applyServerIdState(j){
     var n = serverIdChangeCount(j);
-    if(n == null) return null;
-    var o = handleStore(); if(!o) return n;
-    o.changedCount = n; lsSet(LS_HANDLE, JSON.stringify(o));
+    var ms = serverNextChangeAt(j);
+    var can = serverCanChange(j);
+    var o = handleStore();
+    if(!o){
+      if(ms || can === false || n != null){
+        var init = { handle:'', synced:false, ts:Date.now(), changedCount: Math.max(0, n == null ? (can === false ? 1 : 0) : n), everIssued:false };
+        if(ms) init.nextChangeAt = ms;
+        if(can === true) init.canChange = true;
+        lsSet(LS_HANDLE, JSON.stringify(init));
+      }
+      return n;
+    }
+    var changed = false;
+    if(n != null && Math.floor(Number(o.changedCount) || 0) !== n){ o.changedCount = n; changed = true; }
+    if(can === true){ if(o.canChange !== true){ o.canChange = true; changed = true; } if(o.nextChangeAt){ delete o.nextChangeAt; changed = true; } }
+    else if(can === false){ if(o.canChange){ delete o.canChange; changed = true; } if(!ms && !(Number(o.changedCount) || 0)){ o.changedCount = 1; changed = true; } }
+    if(ms){ if(Number(o.nextChangeAt || 0) !== ms){ o.nextChangeAt = ms; changed = true; } }
+    if(changed) lsSet(LS_HANDLE, JSON.stringify(o));
     return n;
   }
   function setMyHandle(h, synced){
@@ -145,9 +203,46 @@
     }
     var nh = String(h);
     /* 최초 발급이 아닌 변경(다른 ID로 바꾸기·삭제 뒤 재발급)이면 변경 1회 사용 */
-    if(ever && nh !== prevHandle && cc < 1) cc = 1;
-    lsSet(LS_HANDLE, JSON.stringify({ handle:nh, synced:!!synced, ts:Date.now(), changedCount:cc, everIssued:true }));
+    if(ever && nh !== prevHandle) cc = Math.max(cc, 1);
+    var out = { handle:nh, synced:!!synced, ts:Date.now(), changedCount:cc, everIssued:true };
+    if(ever && nh === prevHandle){ if(prev.nextChangeAt) out.nextChangeAt = prev.nextChangeAt; if(prev.canChange === true) out.canChange = true; }
+    lsSet(LS_HANDLE, JSON.stringify(out));
     var st = ch3state(); if(st && st.profile){ try{ st.profile.handle = nh; }catch(e2){} }
+  }
+  /* v369: 앱 재설치·업데이트로 로컬(jb361_handle_v1)이 비어도 서버 프로필(state.profile.handle · idChangeCount)에서 @ID 를 되살린다.
+     (재발급은 handle_change_limit 로 막히는데 화면이 「ID 만들기」로 보이는 것 방지 — 모든 모드의 칩·QR 카드·@handle 표시에 반영) */
+  var HANDLE_RESTORED = '';
+  function restoreHandleFromProfile(){
+    try{
+      var st = ch3state(); if(!st || !st.open) return false;
+      var p = st.profile; if(!p) return false;
+      var sh = normHandle(p.handle || '');
+      if(!sh || !validHandle(sh)) return false;
+      if(getMyHandle()){ try{ applyServerIdState(p); }catch(eS){} return false; }
+      if(HANDLE_RESTORED === sh) return false;
+      HANDLE_RESTORED = sh;
+      setMyHandle(sh, true);
+      try{ applyServerIdState(p); }catch(eS2){}
+      try{ var chip = el('v361MyIdChip'), val = el('v361MyIdVal'); if(chip && val){ if(chip.classList) chip.classList.remove('v361none'); val.textContent = '@' + sh; } }catch(e3){}
+      try{ injectMyCardBar(); }catch(e4){}
+      return true;
+    }catch(e){ return false; }
+  }
+  /* v369: GET /ch3/profile/handle 응답의 handle 로도 로컬 복원 (프로필 응답에 handle 이 없을 때) */
+  var HANDLE_FETCHED = false;
+  function fetchServerHandle(){
+    try{
+      if(HANDLE_FETCHED || getMyHandle()) return false;
+      var base = apiBase(); if(!base || typeof fetch !== 'function' || !apiToken()) return false;
+      HANDLE_FETCHED = true;
+      fetch(base + '/profile/handle', { method:'GET', headers:apiHeaders() }).then(function(r){ return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e0){} return { ok:r.ok, j:j }; }); }).then(function(res){
+        var j = res && res.j; if(!j || j.ok === false) return;
+        try{ applyServerIdState(j); }catch(e1){}
+        var sh = normHandle(j.handle || '');
+        if(sh && validHandle(sh) && !getMyHandle()){ setMyHandle(sh, true); try{ applyServerIdState(j); }catch(e2){} try{ injectMyCardBar(); }catch(e3){} }
+      }).catch(function(){ HANDLE_FETCHED = false; });
+      return true;
+    }catch(e){ return false; }
   }
   function handleMapGet(){ var o = jparse(lsGet(LS_HMAP)); return (o && typeof o === 'object') ? o : {}; }
   function handleMapSet(uid, h){ if(!uid || !h) return; try{ var o = handleMapGet(); o[uid] = String(h); lsSet(LS_HMAP, JSON.stringify(o)); }catch(e){} }
@@ -654,7 +749,7 @@
   }
   function refreshCheckUi(){
     var inp = el('v361HandleInput'); if(!inp) return;
-    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', tr('stLocked')); return; }
+    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', lockText()); return; }
     refreshLockUi();
     var v = normHandle(inp.value);
     var mine = getMyHandle();
@@ -666,7 +761,7 @@
   }
   function checkHandle(cb){
     var inp = el('v361HandleInput'); if(!inp) return false;
-    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', tr('stLocked')); if(cb) cb(false); return false; }
+    if(isIdLocked()){ refreshLockUi(); handleStatus('lock', lockText()); if(cb) cb(false); return false; }
     var v = normHandle(inp.value);
     if(v !== inp.value) inp.value = v;
     if(!validHandle(v)){ handleStatus('err', tr('stInvalid')); if(cb) cb(false); return false; }
@@ -693,7 +788,7 @@
             var j = res && res.j;
             if(res && res.ok && j){
               applyServerIdState(j);
-              if(isIdLocked()){ CHECK.busy = false; refreshLockUi(); handleStatus('lock', tr('stLocked')); if(cb) cb(false); return; }
+              if(isIdLocked()){ CHECK.busy = false; refreshLockUi(); handleStatus('lock', lockText()); if(cb) cb(false); return; }
             }
             if(res && res.ok && j && j.ok !== false && (j.available === true || j.available === false)) done(j.available !== false, 'server');
             else { CHECK.busy = false; localCheck(); }
@@ -717,14 +812,17 @@
         }).then(function(res){
           /* v365 (#18): 403 handle_change_limit — 서버가 1회 변경 제한을 거절하면 idChangeCount/canChange 로 잠금을 반영한다 (기기에 저장하지 않음) */
           var jj = res && res.j;
-          var isLimit = !!(res && (res.status === 403 || jj && jj.error === 'handle_change_limit') && jj && (jj.error === 'handle_change_limit' || jj.code === 'handle_change_limit'));
+          var isLimit = !!(res && (res.status === 403 || jj && (jj.error === 'handle_change_limit' || jj.error === 'handle_cooldown')) && jj && (jj.error === 'handle_change_limit' || jj.error === 'handle_cooldown' || jj.code === 'handle_change_limit'));
+          /* v369: 30일 쿨다운(403 handle_cooldown) · 예약된 이전 ID(409 handle_reserved) */
+          var isReserved = !!(res && res.status === 409 && jj && (jj.error === 'handle_reserved' || jj.detail === 'reserved_prev'));
+          if(isReserved){ try{ ch3Toast(tr('reservedPrev')); }catch(eR0){} if(cb) cb(false); return; }
           if(isLimit){
             var n = serverIdChangeCount(jj);
             var o = handleStore() || { handle: getMyHandle() || '', everIssued: true };
             o.changedCount = Math.max(1, n == null ? 1 : n);
             lsSet(LS_HANDLE, JSON.stringify(o));
             try{ applyServerIdState(jj); }catch(eS1){}
-            try{ refreshLockUi(); handleStatus('lock', tr('stLocked')); }catch(eL1){}
+            try{ refreshLockUi(); handleStatus('lock', lockText()); }catch(eL1){}
             if(cb) cb(false);
             return;
           }
@@ -783,7 +881,7 @@
               /* v362: 1회 변경을 마쳤으면 새 ID 저장을 막는다(다른 프로필 항목 저장은 그대로 통과) */
               if(v !== mineLock){
                 try{ ev.preventDefault(); ev.stopPropagation(); }catch(eL0){}
-                refreshLockUi(); handleStatus('lock', tr('stLocked'));
+                refreshLockUi(); handleStatus('lock', lockText());
                 return;
               }
               return;
@@ -820,7 +918,7 @@
         };
         saveBtn.addEventListener('click', SAVE_HANDLER, true);
       }
-      try{ if(refreshLockUi()) handleStatus('lock', tr('stLocked')); }catch(eLk){}
+      try{ if(refreshLockUi()) handleStatus('lock', lockText()); }catch(eLk){}
       return true;
     }catch(e){ return false; }
   }
@@ -835,7 +933,14 @@
       var st = ch3state(); if(!st || !st.open) return false;
       var app = el('ch3App'); if(!app || app.hidden) return false;
       injectCss();
-      if(st.view !== 'room' && st.tab === 'friends'){ try{ injectFriendsSearch(app, st); }catch(e0){} }
+      /* v369: 로컬에 @ID 가 없으면 서버 프로필 handle 로 복원 */
+      try{ restoreHandleFromProfile(); }catch(eRes){}
+      try{ if(!getMyHandle()) fetchServerHandle(); }catch(eRes2){}
+      /* v369: 친구 탭 메인 검색 박스(#v361SearchBox) 제거 — 친구 검색은 「친구 추가」 모달의 Bee ID 탭(v363 자체 검색 UI)에만 있다.
+         남아 있는 옛 박스가 있으면 치운다 (검색 함수 doSearch·requestFriend 등은 v363 Bee ID 탭이 그대로 쓴다). */
+      if(st.view !== 'room' && st.tab === 'friends'){
+        try{ var oldBox = el('v361SearchBox'); if(oldBox && oldBox.parentNode && !(oldBox.closest && oldBox.closest('#v363PaneId'))) oldBox.parentNode.removeChild(oldBox); }catch(e0){}
+      }
       try{ injectHandleTags(app, st); }catch(e1){}
       if(st.sheet){
         if(st.sheet.type === 'profileEdit'){ try{ injectProfileEdit(app, st); }catch(e2){} }
@@ -884,6 +989,7 @@
         getMyHandle: getMyHandle, getMyHandleObj: getMyHandleObj, setMyHandle: setMyHandle,
         isIdLocked: isIdLocked, getChangedCount: getChangedCount,
         checkHandleLocal: localHandleTaken, searchLocal: localSearch, doSearch: doSearch, doRequest: doRequest,
+        restoreHandleFromProfile: restoreHandleFromProfile,
         requestFriend: requestFriend, reqReason: reqReason, reqReasonText: reqReasonText, markRequested: markRequested, isRequestedUid: isRequestedUid,
         inject: injectAll, _search: function(){ return SEARCH; }, _check: function(){ return CHECK; },
         LS: { HANDLE: LS_HANDLE, REQ: LS_REQ, HMAP: LS_HMAP }, SAMPLE_DIR: SAMPLE_DIR,

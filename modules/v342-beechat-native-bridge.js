@@ -78,6 +78,14 @@
     try { if (has('beechatTestNotification')) return !!B().beechatTestNotification(mode == null ? '' : String(mode)); } catch (e) { }
     return false;
   }
+  /* v369: 앱이 앞에 있을 때(폴링·포그라운드 푸시로 새 쪽지 감지) 알림음·진동 — AndroidBridge.beechatNotifyInApp(mode, title, body, msgId) */
+  function notifyInApp(mode, title, body, msgId) {
+    var m = VALID_MODES[mode] ? mode : notifMode();
+    var args = [m, String(title == null ? 'BeeChat' : title), String(body == null ? '' : body), String(msgId == null ? '' : msgId)];
+    try { if (has('beechatNotifyInApp')) return !!B().beechatNotifyInApp.apply(B(), args); } catch (e) { }
+    try { var n = N(); if (n && typeof n.beechatNotifyInApp === 'function') return !!n.beechatNotifyInApp.apply(n, args); } catch (e2) { }
+    return false;
+  }
   function canFullScreen() {
     try { if (has('beechatCanFullScreen')) return !!B().beechatCanFullScreen(); } catch (e) { }
     return true;
@@ -119,13 +127,25 @@
       .catch(function (e) { return { ok: false, error: 'network' }; });
   }
 
-  /** MainActivity deliverBeeChatPush → BeeChatMessagingService(포그라운드) */
+  /** MainActivity deliverBeeChatPush → BeeChatMessagingService(포그라운드)
+   *  v369: 워커 FCM data.type — ch3_message · ch3_friend_request · ch3_friend_accept · ch3_request_accepted · ch3_call — 을
+   *  기존 타입(ch3_msg · ch3_note · ch3_accept · ch3_call)으로 맞춘다. 원래 타입은 data.workerType 에 남긴다. */
+  var PUSH_TYPE_MAP = {
+    ch3_message: 'ch3_msg', ch3_msg: 'ch3_msg',
+    ch3_friend_request: 'ch3_note', ch3_note: 'ch3_note',
+    ch3_friend_accept: 'ch3_accept', ch3_request_accepted: 'ch3_accept',
+    ch3_call: 'ch3_call', ch3_test: 'ch3_test'
+  };
+  function normPushType(t) { var s = String(t || ''); return PUSH_TYPE_MAP[s] || s; }
   window.jb342OnPush = function (json) {
     var data = (typeof json === 'string') ? safeJson(json, null) : json;
     if (!data) return false;
     try {
-      if (data.type === 'token') emit('token', { token: data.token || '' });
-      else emit('push', data);
+      if (data.type === 'token') { emit('token', { token: data.token || '' }); return true; }
+      if (data.workerType == null) data.workerType = data.type || '';
+      var nt = normPushType(data.type);
+      if (nt) data.type = nt;
+      emit('push', data);
       if (typeof window.jb342OnPushHook === 'function') { try { window.jb342OnPushHook(data); } catch (e) { } }
       else if (data.type === 'ch3_msg' || data.type === 'ch3_note') {
         // 훅이 없을 때 임시 토스트 (화면 모듈 붙기 전 확인용)
@@ -240,6 +260,8 @@
     setNotifMode: setNotifMode,
     allNotify: allNotify, setAllNotify: setAllNotify,
     testNotification: testNotification,
+    notifyInApp: notifyInApp,
+    pushTypeMap: PUSH_TYPE_MAP,
     canFullScreen: canFullScreen,
     fcmToken: fcmToken,
     drainPush: drainPush,

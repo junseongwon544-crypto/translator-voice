@@ -538,7 +538,8 @@
       b.innerHTML = '<svg class="ch3-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.6 19c.6-3.1 3-4.7 5.9-4.7s5.3 1.6 5.9 4.7"/><path d="M18.6 7.5v5.2M16 10.1h5.2"/></svg>';
       b.addEventListener('click', function(ev){
         try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){}
-        if(window.jb363Add && typeof window.jb363Add.open === 'function'){ window.jb363Add.open('qr'); }
+        /* v369: 👤+ 친구 추가 = 바로 친구 검색(Bee ID) 탭 — 헤더 ▦ QR 버튼은 open('qr') 그대로 */
+        if(window.jb363Add && typeof window.jb363Add.open === 'function'){ window.jb363Add.open('id'); }
         else openQrInvite();
       });
       var ref = head.querySelector('[data-act="openSettings"]');
@@ -823,6 +824,7 @@
       window.jb347Ch3 = {
         version: 347, afterRender: afterRender,
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
+        paintRoomTranslations: paintRoomTranslations,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
         openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
         airPush: airPush, airPull: airPull, airSendRequest: airSendRequest, airHeaders: airHeaders, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN, injectAirCard: injectAirCard,

@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var LP_MS = 520;
   function lang(){
@@ -30,6 +30,8 @@
     tabAutoReserve:{ko:'자동 예약', en:'Auto booking', ja:'自動予約', zh:'自动预订', th:'จองอัตโนมัติ', vi:'Đặt tự động', es:'Reserva auto'},
     autoReserveSoon:{ko:'자동 예약은 업데이트 예정이에요', en:'Auto booking is coming in a future update', ja:'自動予約は今後のアップデートで提供予定です', zh:'自动预订将在下次更新中推出', th:'จองอัตโนมัติจะเปิดในอัปเดตถัดไป', vi:'Đặt tự động sẽ có trong bản cập nhật tới', es:'La reserva automática llegará en una próxima actualización'},
     searchAria:{ko:'친구 검색', en:'Search friends', ja:'友だち検索', zh:'搜索好友', th:'ค้นหาเพื่อน', vi:'Tìm bạn bè', es:'Buscar amigos'},
+    pushFriendRequest:{ko:'새 친구 요청', en:'New friend request', ja:'新しい友だち申請', zh:'新的好友请求', th:'คำขอเป็นเพื่อนใหม่', vi:'Lời mời kết bạn mới', es:'Nueva solicitud de amistad'},
+    pushFriendAccept:{ko:'친구 요청 수락', en:'Friend request accepted', ja:'友だち申請が承認されました', zh:'好友请求已接受', th:'ตอบรับคำขอเป็นเพื่อนแล้ว', vi:'Đã chấp nhận lời mời kết bạn', es:'Solicitud de amistad aceptada'},
     qrAria:{ko:'내 QR·명함', en:'My QR card', ja:'マイQR・名刺', zh:'我的二维码·名片', th:'QR·นามบัตรของฉัน', vi:'QR·Danh thiếp của tôi', es:'Mi QR y tarjeta'},
     settingsAllNotify:{ko:'전체 알림', en:'All notifications', ja:'すべての通知', zh:'全部通知', th:'การแจ้งเตือนทั้งหมด', vi:'Tất cả thông báo', es:'Todas las notificaciones'},
     settingsAllNotifyOn:{ko:'새 메시지 푸시·배너 알림을 받아요', en:'You get push and banner alerts for new messages', ja:'新着メッセージのプッシュ・バナー通知を受け取ります', zh:'接收新消息推送和横幅通知', th:'รับการแจ้งเตือนแบบพุชและแบนเนอร์สำหรับข้อความใหม่', vi:'Nhận thông báo đẩy và biểu ngữ cho tin nhắn mới', es:'Recibes avisos push y de banner de nuevos mensajes'},
@@ -256,12 +258,15 @@
       var st = ch3state(); if(!st || !st.open) return;
       var head = qs('#ch3App .ch3-header'); if(!head) return;
       var add = el('ch3AddFriendBtn');
-      if(!el('v366SearchBtn')){
+      /* v369: 헤더 돋보기(#v366SearchBtn)는 지금 숨김 — 친구 탭 검색 박스 제거로 할 일이 없어졌고, 다른 기능이 v370+ 에 들어올 예정.
+         나중에 다시 켜려면 V370_SEARCH_BTN = true (코드는 그대로 남겨 둔다). */
+      if(V370_SEARCH_BTN && !el('v366SearchBtn')){
         var b1 = document.createElement('button'); b1.type = 'button'; b1.id = 'v366SearchBtn'; b1.className = 'ch3-iconbtn';
         b1.setAttribute('aria-label', t('searchAria')); b1.title = t('searchAria'); b1.innerHTML = SVG_SEARCH;
         b1.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} focusFriendSearch(); });
         if(add && add.parentNode === head) head.insertBefore(b1, add); else head.appendChild(b1);
-      } else { var b1e = el('v366SearchBtn'); b1e.setAttribute('aria-label', t('searchAria')); b1e.title = t('searchAria'); if(add && b1e.nextSibling !== add && add.parentNode === head) head.insertBefore(b1e, add); }
+      } else if(!V370_SEARCH_BTN){ var b1old = el('v366SearchBtn'); if(b1old && b1old.parentNode) b1old.parentNode.removeChild(b1old); }
+      else { var b1e = el('v366SearchBtn'); b1e.setAttribute('aria-label', t('searchAria')); b1e.title = t('searchAria'); if(add && b1e.nextSibling !== add && add.parentNode === head) head.insertBefore(b1e, add); }
       if(!el('v366QrBtn')){
         var b2 = document.createElement('button'); b2.type = 'button'; b2.id = 'v366QrBtn'; b2.className = 'ch3-iconbtn';
         b2.setAttribute('aria-label', t('qrAria')); b2.title = t('qrAria'); b2.innerHTML = SVG_QR;
@@ -598,6 +603,7 @@
   }
 
   /* ---------- #29 푸시 훅 — 전체 알림 OFF · 방 알림 OFF면 배너·소리 차단 ---------- */
+  var V370_SEARCH_BTN = false;   /* v369: 헤더 돋보기 버튼 숨김 (v370+ 다른 기능 예정) */
   function installPushHook(){
     try{
       window.jb342OnPushHook = function(data){
@@ -612,7 +618,14 @@
               if(r && r.roomId === rid && (r.muted || r.notify === false || r.state === 'request')) return false;
             }
           }
-          toast('BeeChat · ' + (d.fromName || 'BeeChat') + ': ' + (d.body || ''));
+          /* v369: 워커 FCM 타입 — ch3_message · ch3_friend_request · ch3_friend_accept · ch3_request_accepted (v342 가 ch3_msg/ch3_note/ch3_accept 로 매핑 · 원래 타입은 workerType) */
+          var ty = String(d.type || ''), wty = String(d.workerType || '');
+          var isAccept = (ty === 'ch3_accept' || wty === 'ch3_friend_accept' || wty === 'ch3_request_accepted');
+          var isReq = (ty === 'ch3_note' || wty === 'ch3_friend_request');
+          var label = isAccept ? t('pushFriendAccept') : (isReq ? t('pushFriendRequest') : (d.fromName || d.from || 'BeeChat'));
+          var body = String(d.body || d.preview || d.title || '');
+          toast('BeeChat · ' + label + (body ? ': ' + body : ''));
+          try{ var mm = M(); if(mm && typeof mm.notifyIncoming === 'function') mm.notifyIncoming(rid, 'BeeChat', body || label, String(d.msgId || d.messageId || '')); }catch(eN){}
           return true;
         }catch(e){ return false; }
       };

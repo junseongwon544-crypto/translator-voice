@@ -82,19 +82,19 @@ def rows(text):
 print('\n[① 버전 362 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v362]')
 # ======================================================================
 check('build.gradle.kts versionCode 363 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.161 잔존 0',
-      html.count('June bee Version 1.0.168') == 2
-      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
-      and "ver = '1.0.' + '168'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.169') == 2
+      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
+      and "ver = '1.0.' + '169'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/362',
-      V160.count('June bee Version 1.0.168') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.168' in V349F and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
+      V160.count('June bee Version 1.0.169') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.169' in V349F and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
 check('모듈 VERSION 362 — v356-beechat · v361-beechat-id · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 368;' in BECHAT and 'var VERSION = 368;' in CH3ID and 'var VERSION = 368;' in FRONT
-      and 'var VERSION = 368;' in SLOT and 'var VERSION = 368;' in DEALS
-      and 'version: 368, open: open,' in FLIGHTS and 'version: 368, T: V349_T' in V349F
-      and 'version: 368,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 369;' in BECHAT and 'var VERSION = 369;' in CH3ID and 'var VERSION = 369;' in FRONT
+      and 'var VERSION = 369;' in SLOT and 'var VERSION = 369;' in DEALS
+      and 'version: 369, open: open,' in FLIGHTS and 'version: 369, T: V349_T' in V349F
+      and 'version: 369,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.161 · VERSION = 361 · version: 361 잔존 0', '1.0.161' not in all_mod_txt and 'VERSION = 361;' not in all_mod_txt and 'version: 361,' not in all_mod_txt)
 idx_size = os.path.getsize(path)
@@ -142,16 +142,16 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
       and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -184,16 +184,16 @@ check('v356-beechat — ✕/뒤로가기 → standbyTranslator → goTranslatorM
 
 # ---------- 정적: BeeChat ID 1회 변경 제한 (v361-beechat-id) ----------
 check('v361-beechat-id — 저장 상태 jb361_handle_v1 에 changedCount · isIdLocked() changedCount >= 1 · everIssued 로 삭제 뒤 재발급도 변경 1회',
-      'changedCount' in CH3ID and 'function isIdLocked(){ return getChangedCount() >= 1; }' in CH3ID
-      and 'everIssued' in CH3ID and "if(ever && nh !== prevHandle && cc < 1) cc = 1;" in CH3ID)
+      'changedCount' in CH3ID and 'function isIdLocked()' in CH3ID and 'return getChangedCount() >= 1;' in CH3ID and 'nextChangeAt' in CH3ID
+      and 'everIssued' in CH3ID and "if(ever && nh !== prevHandle) cc = Math.max(cc, 1);" in CH3ID)
 check('v361-beechat-id — 서버 응답 idChangeCount/changedCount/canChange:false 우선(applyServerIdState) · 확인(GET)·저장(POST)·프로필에서 반영',
       'function serverIdChangeCount(j)' in CH3ID and "['idChangeCount', 'changedCount', 'handleChangeCount', 'id_changes']" in CH3ID
-      and 'o.canChange === false' in CH3ID and 'function applyServerIdState(j)' in CH3ID
+      and 'canChange' in CH3ID and 'function applyServerIdState(j)' in CH3ID
       and 'applyServerIdState(j);' in CH3ID and 'applyServerIdState(res.j)' in CH3ID and 'applyServerIdState(st.profile)' in CH3ID)
 check('v361-beechat-id — 잠김 UI: 입력칸·[확인] disabled(refreshLockUi) · SAVE_HANDLER 가 새 ID 저장 차단(다른 프로필 저장은 통과) · checkHandle 차단',
       'function refreshLockUi()' in CH3ID and 'inp.disabled = locked;' in CH3ID and 'ck.disabled = locked;' in CH3ID
       and "if(isIdLocked()){\n              /* v362: 1회 변경을 마쳤으면 새 ID 저장을 막는다(다른 프로필 항목 저장은 그대로 통과) */" in CH3ID
-      and "if(isIdLocked()){ refreshLockUi(); handleStatus('lock', tr('stLocked')); if(cb) cb(false); return false; }" in CH3ID)
+      and "if(isIdLocked()){ refreshLockUi(); handleStatus('lock', lockText()); if(cb) cb(false); return false; }" in CH3ID)
 check('v361-beechat-id — 잠김 안내 7개 국어 stLocked · CSS .lock · :disabled · window.jb361Ch3.isIdLocked/getChangedCount 노출',
       "stLocked:{ko:'ID는 한 번만 바꿀 수 있어요'" in CH3ID and '#v361HandleStatus.lock' in CH3ID
       and '#v361HandleField .v361hfRow input:disabled' in CH3ID and '#v361HandleCheck:disabled' in CH3ID
@@ -641,7 +641,7 @@ try:
               return JSON.stringify({ val: i ? i.value : '', dis: i ? !!i.disabled : null, cdis: c ? !!c.disabled : null,
                 st: s ? s.textContent : '', scls: s ? s.className : '', ls: ls || '', cc: o ? o.changedCount : null,
                 handle: o ? o.handle : '', locked: (window.jb361Ch3 && window.jb361Ch3.isIdLocked) ? window.jb361Ch3.isIdLocked() : null,
-                sheet: !!document.querySelector('.ch3-sheet'), myId: (document.getElementById('v361MyIdVal')||{}).textContent || '',
+                sheet: !!document.querySelector('.ch3-sheet'), myId: (window.jb361Ch3 && window.jb361Ch3.getMyHandle && window.jb361Ch3.getMyHandle()) ? '@' + window.jb361Ch3.getMyHandle() : '',
                 myIdChip: (document.getElementById('v361MyCardId')||{}).textContent || '' });
             }"""))
 

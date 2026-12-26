@@ -81,20 +81,20 @@ def rows(text):
 print('\n[① 버전 363 / 1.0.165 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v363]')
 # ======================================================================
 check('build.gradle.kts versionCode 363 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.162 잔존 0',
-      html.count('June bee Version 1.0.168') == 2
-      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
-      and "if(!ver) ver = '1.0.' + '168';" in html and '1.0.162' not in html)
+      html.count('June bee Version 1.0.169') == 2
+      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
+      and "if(!ver) ver = '1.0.' + '169';" in html and '1.0.162' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/363',
-      V160.count('June bee Version 1.0.168') == 7 and '1.0.162' not in V160
-      and 'June bee Version 1.0.168' in V349F and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
+      V160.count('June bee Version 1.0.169') == 7 and '1.0.162' not in V160
+      and 'June bee Version 1.0.169' in V349F and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
 check('모듈 VERSION 363 — v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 368;' in BECHAT and 'var VERSION = 368;' in CH3ID and 'var VERSION = 368;' in ADD
-      and 'var VERSION = 368;' in mod('v356-front.js') and 'var VERSION = 368;' in mod('v361-status-slot.js')
-      and 'var VERSION = 368;' in mod('v355-deals-banner.js')
-      and 'version: 368, open: open,' in mod('v347-flights.js') and 'version: 368, T: V349_T' in V349F
-      and 'version: 368,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 369;' in BECHAT and 'var VERSION = 369;' in CH3ID and 'var VERSION = 369;' in ADD
+      and 'var VERSION = 369;' in mod('v356-front.js') and 'var VERSION = 369;' in mod('v361-status-slot.js')
+      and 'var VERSION = 369;' in mod('v355-deals-banner.js')
+      and 'version: 369, open: open,' in mod('v347-flights.js') and 'version: 369, T: V349_T' in V349F
+      and 'version: 369,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.162 · VERSION = 362 · version: 362 잔존 0',
       '1.0.162' not in all_mod_txt and 'VERSION = 362;' not in all_mod_txt and 'version: 362,' not in all_mod_txt and 'version: 362' not in all_mod_txt)
@@ -131,15 +131,15 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · 명함 내보내기 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -151,7 +151,7 @@ check('공지 v364 7개 국어 모두 맨 위 · 비한국어 v363 공지 카드
 
 # ---------- 정적: v363 모듈 ----------
 check('v363-beechat-add — 제목 Bee 친구 추가(7개 국어) · 상단 2칸(QR·명함 · Bee ID) · 추천친구 탭 없음',
-      "addTitle:{ko:'Bee 친구 추가'" in ADD and "tabQr:{ko:'QR·명함'" in ADD and "tabId:{ko:'Bee ID'" in ADD
+      "addTitle:{ko:'Bee 친구 추가'" in ADD and "tabQr:{ko:'QR·명함'" in ADD and "tabId:{ko:'친구 검색'" in ADD
       and "id=\"v363TabQr\"" in ADD and "id=\"v363TabId\"" in ADD and 'v363TabRec' not in ADD and '추천친구' not in ADD)
 check('v363-beechat-add — 카톡 스타일 명함(QR) 카드: 닉네임 · @ID(발급 시) · 꿀벌 아바타 · 실제 QR(jb341.makeMatrix 재사용)',
       'id="v363QrCard"' in ADD and 'id="v363QrName"' in ADD and 'id="v363QrId"' in ADD and 'id="v363QrAvatar"' in ADD
@@ -296,10 +296,11 @@ try:
             pg.wait_for_timeout(1500)
 
         def open_add(pg, tab=None):
+            # v369: 👤+ 친구 추가 버튼은 이제 「친구 검색」(id) 탭을 바로 연다. QR·명함은 open('qr') 또는 탭 클릭으로 연다.
             if tab == 'id':
                 pg.evaluate("() => { window.jb363Add.open('id'); }")
             else:
-                pg.evaluate("() => { var b=document.getElementById('ch3AddFriendBtn'); if(b) b.click(); }")
+                pg.evaluate("() => { window.jb363Add.open('qr'); }")
             pg.wait_for_timeout(600)
 
         def toast_text(pg):
@@ -320,6 +321,7 @@ try:
           addSvg: !!(document.getElementById('ch3AddFriendBtn') && document.getElementById('ch3AddFriendBtn').querySelector('svg')),
           qrBtn: !!(document.getElementById('v366QrBtn') || document.getElementById('ch3QrInviteBtn')),   /* v366 (#26): 헤더 ▦ QR = v366QrBtn */
           searchBoxFirst: (document.getElementById('ch3Main') && document.getElementById('ch3Main').firstChild) ? document.getElementById('ch3Main').firstChild.id : '',
+          boxInMain: !!document.querySelector('#ch3Main #v361SearchBox'),
           mainTxt: (document.getElementById('ch3Main')||{}).textContent || '',
           tabs: Array.from(document.querySelectorAll('#ch3App .ch3-tabs button')).map(function(b){ return b.textContent.replace(/\s+/g, ' ').trim(); }),
           launcher: (function(){ var l=document.getElementById('ch3Launcher'); return l ? String(l.textContent||'').replace(/\s+/g,' ').trim() : ''; })(),
@@ -328,14 +330,14 @@ try:
         })"""))
         # v366 (#26): 헤더에 🔍 검색(v366SearchBtn) · ▦ QR(v366QrBtn) 추가 — close · ch3PinShortcutBtn · 검색 · QR · 친구 추가 · 설정
         check('A0 BeeChat 친구 탭 열림 · 로그인 전 mock · 헤더 버튼 = close · ch3PinShortcutBtn · v366SearchBtn · v366QrBtn · ch3AddFriendBtn · openSettings',
-              A0['ch3'] and A0['headBtns'] == ['close', 'ch3PinShortcutBtn', 'v366SearchBtn', 'v366QrBtn', 'ch3AddFriendBtn', 'openSettings']
+              A0['ch3'] and A0['headBtns'] == ['close', 'ch3PinShortcutBtn', 'v366QrBtn', 'ch3AddFriendBtn', 'openSettings']
               and A0['addAria'] == 'Bee 친구 추가' and A0['addSvg'] and A0['qrBtn'] is True, A0['headBtns'])
         check('A1 ★ 친구 탭 메인에 밀기·당기기 카드 없음(#v347AirCard · #v347AirPushBtn 없음) — 새 친구 추가 안으로 이동',
               A0['air'] is False and A0['airInMain'] is False and A0['airBtn'] is False, (A0['air'], A0['airInMain']))
         # v366 (#32): 하단 5탭 대칭 — 친구 | 채팅 | 단체방 | 자동 예약(PRO) | 요청
-        check('A2 친구 탭 기존 기능 유지 — v361 검색창 맨 위 · 추천 친구 · 친구 목록 · 하단 5탭(친구·채팅·단체방·자동 예약·요청) · BeeChat 런처 알약 유지',
-              A0['searchBoxFirst'] in ('v361SearchBox', 'v367AuthCard') and '추천 친구' in A0['mainTxt'] and '친구 목록' in A0['mainTxt']
-              and len(A0['tabs']) == 5 and A0['tabs'][0] == '친구' and 'BeeChat' in A0['launcher'], (A0['tabs'], A0['launcher']))
+        check('A2 친구 탭 기존 기능 유지 — 컴팩트 프로필 줄 · 추천 친구 · 친구 목록 · 하단 5탭(친구·채팅·단체방·자동 예약·요청) · BeeChat 런처 알약 유지',
+              A0['searchBoxFirst'] in ('v366ProfileLine', 'v367AuthCard') and A0['boxInMain'] is False and '추천 친구' in A0['mainTxt'] and '친구 목록' in A0['mainTxt']
+              and len(A0['tabs']) == 5 and A0['tabs'][0] == '친구' and 'BeeChat' in A0['launcher'], (A0['searchBoxFirst'], A0['tabs'], A0['launcher']))
         pg.screenshot(path=os.path.join(SHOTS, 'v363_390_dark_friends_main.png'))
 
         pg.evaluate("() => { document.getElementById('ch3AddFriendBtn').click(); }")
@@ -351,15 +353,17 @@ try:
             back: (document.getElementById('v363AddBack')||{}).textContent || '', close: (document.getElementById('v363AddClose')||{}).textContent || '',
             backAria: (document.getElementById('v363AddBack')||{}).getAttribute ? document.getElementById('v363AddBack').getAttribute('aria-label') : ''
           }); }"""))
-        check('B1 👤+ 클릭 → 「Bee 친구 추가」 열림 · 제목 "Bee 친구 추가" · 상단 2칸 [QR·명함 · Bee ID] · 기본 활성 = QR·명함',
+        check('B1 👤+ 클릭 → 「Bee 친구 추가」 열림 · 제목 "Bee 친구 추가" · 상단 2칸 [QR·명함 · 친구 검색] · v369: 기본 활성 = 친구 검색(id)',
               A3['open'] and A3['role'] == 'dialog' and A3['title'] == 'Bee 친구 추가'
-              and A3['tabs'] == ['QR·명함', 'Bee ID'] and A3['selected'] == ['QR·명함'] and A3['ariaSel'] == ['true', 'false']
-              and A3['paneQr'] and not A3['paneId'], A3['tabs'])
+              and A3['tabs'] == ['QR·명함', '친구 검색'] and A3['selected'] == ['친구 검색'] and A3['ariaSel'] == ['false', 'true']
+              and A3['paneId'] and not A3['paneQr'], A3['tabs'])
         check('B2 추천친구 탭 없음(2칸만) · 뒤로가기 ← · 닫기 ✕ 버튼', A3['hasRec'] is False and A3['back'] == '←' and A3['close'] == '✕' and A3['backAria'] == '뒤로', (A3['back'], A3['close'], A3['ariaSel']))
 
         # ============================================================
         # C. ③ QR·명함 탭 — 카드 · QR 그림/디코드 · 공유 · 복사 · QR 찍기 · 디지털 명함 편집
         # ============================================================
+        pg.evaluate("() => { document.getElementById('v363TabQr').click(); }")
+        pg.wait_for_timeout(500)
         C0 = json.loads(pg.evaluate(r"""() => {
           var cv = document.getElementById('v363QrCanvas'); var dark = 0, url = '', info = (window.jb363Add.cardInfo ? window.jb363Add.cardInfo() : {});
           if(cv){ try{ var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for(var i = 0; i < d.length; i += 4){ if(d[i] < 80 && d[i+1] < 80 && d[i+2] < 80) dark++; } url = cv.toDataURL('image/png'); }catch(e){} }
@@ -555,8 +559,8 @@ try:
           btn: (document.getElementById('v363IdSearchBtn')||{}).textContent || '',
           txt: (document.getElementById('v363Add')||{}).textContent || ''
         })"""))
-        check('E1 Bee ID 탭 클릭 → Bee ID 패널 표시(활성 탭 Bee ID) · 내 Bee ID 미발급 → "ID 만들기" 버튼 · 안내 · 검색칸("@ID 또는 닉네임으로 검색") · [검색]',
-              E0['tab'] == 'id' and E0['pane'] and not E0['paneQr'] and E0['sel'] == ['Bee ID']
+        check('E1 Bee ID(친구 검색) 탭 클릭 → 패널 표시(활성 탭 친구 검색) · 내 Bee ID 미발급 → "ID 만들기" 버튼 · 안내 · 검색칸("@ID 또는 닉네임으로 검색") · [검색]',
+              E0['tab'] == 'id' and E0['pane'] and not E0['paneQr'] and E0['sel'] == ['친구 검색']
               and E0['mine'] == 'ID 만들기' and E0['mineBtn'] == 'BUTTON' and '검색' in E0['btn']
               and E0['ph'] == '@ID 또는 닉네임으로 검색' and '친구 신청' in E0['hint'], E0)
         check('E2 Bee ID 탭에 연락처 자동 매칭 UI 없음(연락처 동기화·주소록 텍스트 0)',
@@ -729,8 +733,8 @@ try:
             all_txt = (H0['bodyTxt'] + ' ' + H0['title'] + ' ' + H0['tbTxt'] + ' ' + H0['airTxt'] + ' ' + H1).replace(H0.get('name') or '\u0000', '')
             ko_leak = bool(HANGUL.search(all_txt)) if lang != 'ko' else False
             if lang == 'ko':
-                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · 탭 [QR·명함, Bee ID] · 푸터 버전 1.0.165 · jb363Add.version 363',
-                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', 'Bee ID'] and 'June bee Version 1.0.168' in H0['ver'] and H0['addVer'] == 368,
+                check('H[ko] 한국어 — 제목 "Bee 친구 추가" · 탭 [QR·명함, 친구 검색] · 푸터 버전 · jb363Add.version',
+                      H0['title'] == 'Bee 친구 추가' and H0['tabs'] == ['QR·명함', '친구 검색'] and 'June bee Version 1.0.169' in H0['ver'] and H0['addVer'] == 369,
                       (H0['title'], H0['tabs'], H0['ver']))
             else:
                 check('H[%s] 모달 전체 문구(제목·탭·카드·버튼·밀기·당기기·Bee ID)에 한글 0 · 제목 번역됨' % lang,

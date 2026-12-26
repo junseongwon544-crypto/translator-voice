@@ -9,7 +9,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function ch3state(){ try{ return window.JB_CH3_MESSENGER.getState(); }catch(e){ return null; } }
   function ch3Open(){ var a = el('ch3App'); return !!(a && !a.hidden); }
@@ -71,7 +71,44 @@
     }, true);
   }
 
-  /* ---------- ② 폰 ◀ 뒤로 가기 ---------- */
+  /* ---------- ② 폰 ◀ 뒤로 가기 — v369: 뒤로가기는 화면 스택 순서(모달·시트 닫기 → 하위 화면 → 직전 화면 → 비었을 때만 번역기) ---------- */
+  function assistantInnerOpen(){
+    try{
+      var ids = ['aiSettingsBox', 'aiMenuBox', 'aiLiveBox', 'aiResultBox'];
+      for(var i = 0; i < ids.length; i++){ var b = el(ids[i]); if(b && !b.hidden) return true; }
+      var mods = ['setModal', 'proModal', 'v228ProModal', 'helpModal', 'noticeModal', 'menuFullModal', 'totalOrderModal', 'receiptModal', 'ledgerModal', 'v215RipModal', 'v285FoodModal', 'v238PreTripModal', 'v348Sheet', 'v347SheetRoot', 'v271TrManual', 'v271AsstManual', 'v276CommModal'];
+      for(var j = 0; j < mods.length; j++){
+        var m = el(mods[j]); if(!m || m.hidden) continue;
+        if(mods[j] === 'v347SheetRoot'){ if(m.classList && m.classList.contains('on')) return true; continue; }
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function screenMode369(){
+    try{ if(window.jb356Ch3 && typeof window.jb356Ch3.screenMode === 'function') return String(window.jb356Ch3.screenMode() || ''); }catch(e){}
+    try{ return String(localStorage.getItem('jb356_screenmode_v1') || ''); }catch(e2){ return ''; }
+  }
+  /* 비서 화면(#aiModal · 비서 모드)에서 ◀ — 내부 창이 열렸으면 v178 체인이 먼저 닫고(전 단계),
+     비서 메인이면 v366 4모드 규칙의 직전 모드 화면(BeeChat 모드 → BeeChat · 커뮤니티 모드 → 커뮤니티)으로.
+     일반 모드(번역기 기준)면 false → 기존 closeAiModal(번역기 복귀). */
+  function assistantPrevScreen(){
+    try{
+      var ai = el('aiModal'); if(!ai || ai.hidden) return false;
+      if(!document.documentElement.classList.contains('jbAsstMode')) return false;
+      if(assistantInnerOpen()) return false;
+      var mode = screenMode369();
+      if(mode === 'beechat'){
+        try{ if(window.jb175 && typeof window.jb175.closeAssistant === 'function') window.jb175.closeAssistant(); }catch(e0){}
+        try{ if(typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({}); }catch(e1){}
+        return true;
+      }
+      if(mode === 'community'){
+        try{ if(window.jb285 && typeof window.jb285.openCommunityFromTranslator === 'function'){ if(window.jb285.openCommunityFromTranslator()) return true; } }catch(e2){}
+      }
+    }catch(e){}
+    return false;
+  }
   function installBack(){
     try{
       var prev = window.jbHandleBack;
@@ -86,9 +123,13 @@
           if(r347 && r347.classList && r347.classList.contains('on')) return prev.apply(this, arguments);
           if(ch3Open()){
             if(closeCh3Sheet()) return true;
+            /* v369: 대화방이면 번역기가 아니라 목록 탭으로 (JB_CH3_MESSENGER.back = 시트 닫기 · 방→목록) */
+            if(window.JB_CH3_MESSENGER && typeof window.JB_CH3_MESSENGER.back === 'function' && window.JB_CH3_MESSENGER.back()) return true;
             exitToBase();
             return true;
           }
+          /* v369: 비서 화면이 스택 맨 위면 직전 모드 화면으로 (스택이 비었을 때만 번역기) */
+          if(assistantPrevScreen()) return true;
         }catch(e){}
         return prev.apply(this, arguments);
       };

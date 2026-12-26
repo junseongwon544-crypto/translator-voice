@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -39,7 +39,10 @@
     phone:{ko:'전화번호', en:'Phone', ja:'電話番号', zh:'电话号码', th:'เบอร์โทร', vi:'Điện thoại', es:'Teléfono'},
     on:{ko:'공개', en:'ON', ja:'公開', zh:'公开', th:'เปิด', vi:'Công khai', es:'Sí'},
     off:{ko:'비공개', en:'OFF', ja:'非公開', zh:'隐藏', th:'ปิด', vi:'Ẩn', es:'No'},
-    savePng:{ko:'🖼️ 사진으로 저장', en:'🖼️ Save as image', ja:'🖼️ 画像で保存', zh:'🖼️ 保存为图片', th:'🖼️ บันทึกเป็นรูป', vi:'🖼️ Lưu thành ảnh', es:'🖼️ Guardar como imagen'},
+    savePng:{ko:'⬇️ 내려받기', en:'⬇️ Download', ja:'⬇️ ダウンロード', zh:'⬇️ 下载', th:'⬇️ ดาวน์โหลด', vi:'⬇️ Tải xuống', es:'⬇️ Descargar'},
+    saveOnly:{ko:'저장', en:'Save', ja:'保存', zh:'保存', th:'บันทึก', vi:'Lưu', es:'Guardar'},
+    savedCard:{ko:'명함을 저장했어요', en:'Card saved', ja:'名刺を保存しました', zh:'已保存名片', th:'บันทึกนามบัตรแล้ว', vi:'Đã lưu danh thiếp', es:'Tarjeta guardada'},
+    downloaded:{ko:'명함 사진을 내려받았어요', en:'Card image downloaded', ja:'名刺画像をダウンロードしました', zh:'已下载名片图片', th:'ดาวน์โหลดรูปนามบัตรแล้ว', vi:'Đã tải ảnh danh thiếp', es:'Imagen de tarjeta descargada'},
     share:{ko:'📤 공유', en:'📤 Share', ja:'📤 共有', zh:'📤 分享', th:'📤 แชร์', vi:'📤 Chia sẻ', es:'📤 Compartir'},
     close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     saved:{ko:'명함 사진을 저장했어요', en:'Card image saved', ja:'名刺画像を保存しました', zh:'已保存名片图片', th:'บันทึกรูปนามบัตรแล้ว', vi:'Đã lưu ảnh danh thiếp', es:'Imagen de tarjeta guardada'},
@@ -376,10 +379,12 @@
         '#v358CardModal .v358cmOn{flex:0 0 auto;min-width:56px;min-height:34px;padding:5px 8px;border-radius:999px;border:1.5px solid var(--v-line2,#cbd5e1);background:transparent;color:var(--v-sub,#64748b);font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}' +
         '#v358CardModal .v358cmOn.on{border-color:#b45309;background:rgba(245,158,11,.18);color:#92400e}' +
         'html[data-theme="dark"] #v358CardModal .v358cmOn.on{border-color:#fcd34d;background:rgba(245,158,11,.24);color:#fde68a}' +
-        '#v358CardModal .v358cmBtns{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--v-line,#e2e8f0)}' +
-        '#v358CardModal .v358cmBtn{min-height:46px;padding:8px 8px;border-radius:13px;border:1.5px solid var(--v-line2,#cbd5e1);background:transparent;color:inherit;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '#v358CardModal .v358cmBtns{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--v-line,#e2e8f0)}' +
+        '#v358CardModal .v358cmBtn{min-height:46px;padding:8px 4px;border-radius:13px;border:1.5px solid var(--v-line2,#cbd5e1);background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}' +
         '#v358CardModal .v358cmBtn.pri{border-color:#b45309;background:linear-gradient(140deg,#fff3c4,#f2d274 55%,#d8a63a);color:#3a2a08}' +
-        '@media (max-width:360px){#v358CardModal .v358cmCrow .v358cmClab{flex-basis:64px;font-size:10.5px}#v358CardModal .v358cmBtn{font-size:12px}}';
+        '@media (max-width:360px){#v358CardModal .v358cmCrow .v358cmClab{flex-basis:64px;font-size:10.5px}#v358CardModal .v358cmBtn{font-size:10.5px}}' +
+        /* v369: 명함 시트(z-index 100020) 위로 토스가 보이게 */
+        '#ch3Toast{z-index:100030 !important}';
       (document.head || document.documentElement).appendChild(st);
     }catch(e){}
   }
@@ -464,6 +469,7 @@
       '</div>' +
       '<div class="v358cmBtns">' +
         '<button type="button" class="v358cmBtn pri" id="v358cmSavePng"></button>' +
+        '<button type="button" class="v358cmBtn" id="v358cmDownload"></button>' +
         '<button type="button" class="v358cmBtn" id="v358cmShare"></button>' +
         '<button type="button" class="v358cmBtn" id="v358cmClose" style="grid-column:1 / -1;min-height:40px"></button>' +
       '</div>' +
@@ -481,7 +487,8 @@
     var wire = function(id, fn){ var n = el(id); if(n) n.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} fn(ev); }); };
     wire('v358cmX', function(){ closeEditor(); });
     wire('v358cmClose', function(){ closeEditor(); });
-    wire('v358cmSavePng', function(){ savePng(); });
+    wire('v358cmSavePng', function(){ saveCardOnly(); });
+    wire('v358cmDownload', function(){ savePng(); });
     wire('v358cmShare', function(){ shareCard(); });
     m.addEventListener('click', function(ev){ if(ev && ev.target === m) closeEditor(); });
     var inputs = ['v358cmName', 'v358cmTag', 'v358cmCity'];
@@ -535,7 +542,8 @@
         var k2 = CONTACT_KEYS[j];
         var tg = el('v358cmOn_' + k2); if(tg){ var on = !!(DRAFT.contacts[k2] && DRAFT.contacts[k2].on); tg.textContent = on ? t('on') : t('off'); tg.setAttribute('aria-checked', on ? 'true' : 'false'); if(on) tg.classList.add('on'); else tg.classList.remove('on'); }
       }
-      var sp = el('v358cmSavePng'); if(sp) sp.textContent = t('savePng');
+      var sp = el('v358cmSavePng'); if(sp) sp.textContent = t('saveOnly');
+      var dl = el('v358cmDownload'); if(dl) dl.textContent = t('savePng');
       var sh = el('v358cmShare'); if(sh) sh.textContent = t('share');
       var cl = el('v358cmClose'); if(cl) cl.textContent = t('close');
       var x = el('v358cmX'); if(x) x.setAttribute('aria-label', t('close'));
@@ -564,6 +572,14 @@
     var c = loadCard(); var nm = String(c.name || 'june-bee').replace(/[^\w가-힣-]+/g, '').slice(0, 16) || 'june-bee';
     return 'june-bee-card-' + nm + '.png';
   }
+  /* v369: 「저장」 = 앱 안에 명함 저장만 (사진 내보내기는 「⬇️ 내려받기」= savePng) */
+  function saveCardOnly(){
+    try{
+      if(DRAFT) saveCard(DRAFT);
+      toast(t('savedCard'));
+      return true;
+    }catch(e){ toast(t('saveFail')); return false; }
+  }
   function savePng(){
     try{
       if(DRAFT) saveCard(DRAFT);
@@ -580,7 +596,7 @@
           setTimeout(function(){ try{ if(a.parentNode) a.parentNode.removeChild(a); }catch(e0){} }, 500);
         }catch(eB){}
       }
-      toast(t('saved'));
+      toast(t('downloaded'));
       return true;
     }catch(eC){ toast(t('saveFail')); return false; }
   }
@@ -591,6 +607,14 @@
       var text = (function(){ var c = loadCard(); return (c.name || 'June bee') + (c.tagline ? ' · ' + c.tagline : '') + ' · ' + inviteLink(); })();
       var png = renderPng(1080);
       var done = false;
+      /* v369: 앱에서는 AndroidBridge.shareImage(pngDataUrl, text) 먼저 — 카톡·문자 등 다른 앱 공유 시트로 이미지+글 보내기 */
+      try{
+        var B = window.AndroidBridge;
+        if(B && typeof B.shareImage === 'function'){
+          var sr = String(B.shareImage(png, text) || '');
+          if(sr === 'ok'){ toast(t('shared')); return true; }
+        }
+      }catch(eA){}
       try{
         if(navigator && typeof navigator.share === 'function'){
           if(typeof File === 'function' && typeof navigator.canShare === 'function'){
@@ -633,7 +657,7 @@
       window.jb358Card = {
         version: VERSION, T: T, t: t, load: loadCard, save: saveCard, data: function(){ return loadCard(); }, airPayload: airPayload,
         normalize: normalize, publicContacts: publicContacts, open: openEditor, close: closeEditor, paint: paintMyCard, inject: injectMyCard, mountInto: mountInto,
-        drawCard: drawCard, renderPng: renderPng, savePng: savePng, share: shareCard, flagOf: flagOf, inviteLink: inviteLink,
+        drawCard: drawCard, renderPng: renderPng, savePng: savePng, saveCardOnly: saveCardOnly, share: shareCard, flagOf: flagOf, inviteLink: inviteLink,
         LS_CARD: LS_CARD, CONTACT_KEYS: CONTACT_KEYS,
         _draft: function(){ return DRAFT; }, _hideMyCardRestore: function(){ var mc = qs('#ch3App .ch3-main .ch3-mycard'); if(mc) mc.classList.remove('v358hidden'); }
       };

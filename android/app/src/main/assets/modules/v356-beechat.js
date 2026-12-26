@@ -13,7 +13,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   function lang(){
     var l = 'ko';
@@ -97,6 +97,17 @@
     setTimeout(goTranslatorMain, 30);
     return true;
   }
+  /* v369: 폰 ◀ 뒤로가기 한 칸 — 열린 시트·모달을 먼저 닫고, 대화방 안이면 번역기로 나가지 않고 목록 탭으로.
+     처리했으면 true (그 아래에서만 standbyTranslator 로 번역기 복귀). 헤더 ✕ 는 지금처럼 번역기로 복귀. */
+  function ch3BackStep(){
+    try{ if(window.jb363Add && typeof window.jb363Add.isOpen === 'function' && window.jb363Add.isOpen()){ window.jb363Add.close(); return true; } }catch(e0){}
+    try{ var m347 = el('v347Modal'); if(m347 && !m347.hidden && window.jb347Ch3 && typeof window.jb347Ch3.closeModal === 'function'){ window.jb347Ch3.closeModal(); return true; } }catch(e1){}
+    try{ if(window.jb364Loc && typeof window.jb364Loc.isOpen === 'function' && window.jb364Loc.isOpen()){ window.jb364Loc.closeSheet(); return true; } }catch(e2){}
+    try{ var mp = el('v364Map'); if(mp && !mp.hidden && window.jb364Loc && typeof window.jb364Loc.closeMap === 'function'){ window.jb364Loc.closeMap(); return true; } }catch(e3){}
+    try{ if(window.jb366UI && typeof window.jb366UI.isSheetOpen === 'function' && window.jb366UI.isSheetOpen()){ window.jb366UI.closeSheet(); return true; } }catch(e4){}
+    try{ if(window.JB_CH3_MESSENGER && typeof window.JB_CH3_MESSENGER.back === 'function') return !!window.JB_CH3_MESSENGER.back(); }catch(e5){}
+    return false;
+  }
   function wireReturnRules(){
     if(window.__v356Ch3Wire) return; window.__v356Ch3Wire = true;
     /* ✕ · 노란 벌 로고 → 대기 + 번역기 복귀 */
@@ -109,11 +120,12 @@
         }
       }catch(e){}
     }, true);
-    /* 폰 < 뒤로가기 (history popstate) */
+    /* 폰 < 뒤로가기 (history popstate) — v369: 대화방 안이면 번역기로 나가지 않고 목록 탭으로, 시트가 열렸으면 시트를 먼저 닫는다 */
     try{
       window.addEventListener('popstate', function(){
         if(ch3Open()){
           try{ history.pushState({ ch3:1 }, ''); }catch(e0){}
+          if(ch3BackStep()) return;
           standbyTranslator();
         }
       });

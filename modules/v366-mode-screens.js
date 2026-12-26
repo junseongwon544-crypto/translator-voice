@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
   function isBeechatMode(){

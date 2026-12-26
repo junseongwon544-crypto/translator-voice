@@ -7,8 +7,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -244,6 +248,71 @@ object BeeChatNotifications {
         val ok = showMessage(ctx, "🐝 BeeChat", "비 챗! 알림 테스트예요 (" + mode(ctx) + ")", "test-" + System.currentTimeMillis())
         if (mode.isNotBlank()) setMode(ctx, prev)
         return ok
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  v369: 앱이 화면 앞에 있을 때(폴링·포그라운드 푸시로 새 쪽지 감지) 알림음·진동만
+    //    · JS: AndroidBridge.beechatNotifyInApp(mode, title, body, msgId) ← jb342.notifyInApp
+    //    · 시스템 알림은 띄우지 않고(앱 안 토스가 따로 있다) "비 챗!"(R.raw.beechat_notif) 소리·진동만 낸다
+    //    · 전체 알림 OFF · 모드(sound/vibrate/silent) 존중
+    // ─────────────────────────────────────────────────────────────
+    private var inAppPlayer: MediaPlayer? = null
+    fun notifyInApp(ctx: Context, mode: String = "", title: String = "BeeChat", body: String = ""): Boolean {
+        return try {
+            if (!allEnabled(ctx)) return false
+            val m = if (mode == MODE_SOUND || mode == MODE_VIBRATE || mode == MODE_SILENT) mode else mode(ctx)
+            if (m == MODE_SILENT) return true
+            if (m == MODE_SOUND) playNotifSound(ctx)
+            vibrate(ctx, m == MODE_VIBRATE)
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "notifyInApp 실패: ${t.message}"); false
+        }
+    }
+    private fun playNotifSound(ctx: Context) {
+        try {
+            inAppPlayer?.let { try { it.release() } catch (t: Throwable) { } }
+            inAppPlayer = null
+            val mp = MediaPlayer()
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            mp.setAudioAttributes(attrs)
+            val afd = ctx.resources.openRawResourceFd(R.raw.beechat_notif)
+            if (afd != null) {
+                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                afd.close()
+                mp.setOnCompletionListener { p -> try { p.release() } catch (t: Throwable) { }; if (inAppPlayer === p) inAppPlayer = null }
+                mp.prepare()
+                mp.start()
+                inAppPlayer = mp
+            } else {
+                /* 폴백: 리소스 fd 를 못 열면 기본 재생기 */
+                val mp2 = MediaPlayer.create(ctx, R.raw.beechat_notif)
+                mp2?.start()
+                inAppPlayer = mp2
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "알림음 재생 실패: ${t.message}")
+            try { val mp3 = MediaPlayer.create(ctx, R.raw.beechat_notif); mp3?.start(); inAppPlayer = mp3 } catch (t2: Throwable) { }
+        }
+    }
+    private fun vibrate(ctx: Context, strong: Boolean) {
+        try {
+            val vib: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION") (ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)
+            }
+            if (vib == null || !vib.hasVibrator()) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val pat = if (strong) VIBRATION else longArrayOf(0, 120, 80, 120)
+                vib.vibrate(VibrationEffect.createWaveform(pat, -1))
+            } else {
+                @Suppress("DEPRECATION") vib.vibrate(if (strong) 350 else 120)
+            }
+        } catch (t: Throwable) { Log.w(TAG, "진동 실패: ${t.message}") }
     }
 
     /** Android 14+ 전체 화면 수신 알림 권한이 있는지 */

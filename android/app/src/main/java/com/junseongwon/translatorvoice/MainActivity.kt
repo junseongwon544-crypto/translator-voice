@@ -3945,6 +3945,18 @@ class MainActivity : Activity() {
         fun beechatTestNotification(mode: String): Boolean =
             try { BeeChatNotifications.showTest(this@MainActivity, if (mode == null) "" else mode) } catch (t: Throwable) { false }
 
+        /** v369: 앱이 앞에 있을 때 새 쪽지 알림음·진동만 — mode("sound"|"vibrate"|"silent") · 전체 알림 OFF 존중 */
+        @JavascriptInterface
+        fun beechatNotifyInApp(mode: String, title: String, body: String, msgId: String): Boolean =
+            try {
+                BeeChatNotifications.notifyInApp(
+                    this@MainActivity,
+                    if (mode == null) "" else mode,
+                    if (title == null) "BeeChat" else title,
+                    if (body == null) "" else body
+                )
+            } catch (t: Throwable) { false }
+
         /** Android 14+ 전체화면 수신 알림 권한 여부 */
         @JavascriptInterface
         fun beechatCanFullScreen(): Boolean = BeeChatNotifications.canUseFullScreenIntent(this@MainActivity)

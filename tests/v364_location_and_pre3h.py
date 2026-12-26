@@ -83,20 +83,20 @@ def rows(text):
 print('\n[① 버전 364 / 1.0.165 · index ≤ 4,289,940 B · assets 미러 · esprima · 금지 권한 0 · notices v364]')
 # ======================================================================
 check('build.gradle.kts versionCode 365 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*369\b', GRADLE_TXT) is not None and 'versionName = "1.0.169"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 164 · V265_VERSION_CODE 365 · 1.0.163 잔존 0',
-      html.count('June bee Version 1.0.168') == 2
-      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
-      and "if(!ver) ver = '1.0.' + '168';" in html and '1.0.163' not in html)
+      html.count('June bee Version 1.0.169') == 2
+      and "var V265_VERSION = '1.0.' + '169', V265_VERSION_CODE = 369;" in html
+      and "if(!ver) ver = '1.0.' + '169';" in html and '1.0.163' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/364',
-      V160.count('June bee Version 1.0.168') == 7 and '1.0.163' not in V160
-      and 'June bee Version 1.0.168' in V349F and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
+      V160.count('June bee Version 1.0.169') == 7 and '1.0.163' not in V160
+      and 'June bee Version 1.0.169' in V349F and "var VERSION = '1.0.169', VERSION_CODE = 369;" in V342B)
 check('모듈 VERSION 364 — v364-location · v356-beechat · v361-beechat-id · v363-beechat-add · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 368;' in LOC and 'var VERSION = 368;' in mod('v356-beechat.js') and 'var VERSION = 368;' in mod('v361-beechat-id.js')
-      and 'var VERSION = 368;' in mod('v363-beechat-add.js') and 'var VERSION = 368;' in mod('v356-front.js')
-      and 'var VERSION = 368;' in mod('v361-status-slot.js') and 'var VERSION = 368;' in mod('v355-deals-banner.js')
-      and 'version: 368, open: open,' in mod('v347-flights.js') and 'version: 368, T: V349_T' in V349F
-      and 'version: 368,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 369;' in LOC and 'var VERSION = 369;' in mod('v356-beechat.js') and 'var VERSION = 369;' in mod('v361-beechat-id.js')
+      and 'var VERSION = 369;' in mod('v363-beechat-add.js') and 'var VERSION = 369;' in mod('v356-front.js')
+      and 'var VERSION = 369;' in mod('v361-status-slot.js') and 'var VERSION = 369;' in mod('v355-deals-banner.js')
+      and 'version: 369, open: open,' in mod('v347-flights.js') and 'version: 369, T: V349_T' in V349F
+      and 'version: 369,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.163 · VERSION = 363 · version: 363 잔존 0',
       '1.0.163' not in all_mod_txt and 'VERSION = 363;' not in all_mod_txt and 'version: 363,' not in all_mod_txt and 'version: 363' not in all_mod_txt)
@@ -138,15 +138,15 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v364 업데이트 (위치 공유 · 실시간 15분/1시간/오늘 하루 · OSM+OSRM 도보 · 출발 3시간 전 알림 · 알림음 채널) · v363 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
       and '위치 공유' in nb and '실시간' in nb and '15분' in nb and '1시간' in nb and '오늘 하루' in nb
       and 'OpenStreetMap' in nb and 'OSRM' in nb and '출발 3시간 전' in nb and '비 챗!' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>'))
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v369'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -159,7 +159,7 @@ check('공지 v364 7개 국어 모두 맨 위 · 비한국어 v364 공지 카드
 # ---------- 정적: v364-location.js ----------
 check('v364-location — 7개 국어 헬퍼(LANGS · normLang · lang) · 라이트/다크(data-theme="dark") · 버전 364',
       "var LANGS = ['ko','en','ja','zh','th','vi','es'];" in LOC and 'function normLang(v)' in LOC and 'ui_lang_v1' in LOC
-      and 'html[data-theme="dark"] #v364LocCard' in LOC and 'html[data-theme="dark"] #v364MapCard' in LOC and 'var VERSION = 368;' in LOC)
+      and 'html[data-theme="dark"] #v364LocCard' in LOC and 'html[data-theme="dark"] #v364MapCard' in LOC and 'var VERSION = 369;' in LOC)
 loc_rows = rows(LOC)
 leak = []
 for name, r in loc_rows.items():
@@ -176,7 +176,7 @@ check('v364-location — 1탭 보내기: 지금 내 위치 보내기 · navigato
       and 'if(err || !pos){' in LOC and 'locErrorText(err)' in LOC)
 check('v364-location — 위치 카드 HTML: 좌표 표시 · 🗺️ 구글 지도에서 길찾기 링크(https://www.google.com/maps/dir/?api=1&destination=LAT,LNG) · 📍 지도에서 보기',
       'https://www.google.com/maps/dir/?api=1&destination=' in LOC and "Number(loc.lat) + ',' + Number(loc.lng)" in LOC
-      and "gmapDir:{ko:'🗺️ 구글 지도에서 길찾기'" in LOC and "openInMap:{ko:'📍 지도에서 보기'" in LOC
+      and "gmapDir:{ko:'🗺️ 길안내 시작'" in LOC and "openInMap:{ko:'📍 지도에서 보기'" in LOC
       and 'data-v364-loc="1"' in LOC and 'function cardHtml(m, mine)' in LOC)
 check('v364-location — 실시간 공유: 15분/1시간/오늘 하루(기본 OFF · 시작 시에만 liveSave) · 공유 중 배너(bannerHtml · 중단 버튼) · 만료 자동 종료(stopLive(auto)) · 40m 이동 시 갱신',
       "live15:{ko:'15분'" in LOC and "live60:{ko:'1시간'" in LOC and "liveDay:{ko:'오늘 하루'" in LOC
@@ -365,7 +365,7 @@ try:
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb_ch3_mock_v1','1');")
         A0 = json.loads(pg.evaluate("() => JSON.stringify({ mod: !!(window.jb364Loc && window.jb364Loc.version), ver: window.jb364Loc ? window.jb364Loc.version : 0, reroute: window.jb364Loc ? window.jb364Loc.REROUTE_METERS : 0, poll: window.jb364Loc ? window.jb364Loc.POLL_MS : 0 })"))
         check('A0 로드 — jb364Loc(v364) · REROUTE_METERS 40(30~50m) · POLL_MS 20000(10~30초)',
-              A0['mod'] and A0['ver'] == 368 and 30 <= A0['reroute'] <= 50 and 10000 <= A0['poll'] <= 30000, A0)
+              A0['mod'] and A0['ver'] == 369 and 30 <= A0['reroute'] <= 50 and 10000 <= A0['poll'] <= 30000, A0)
         open_friends(pg)
         open_room(pg)
         pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-plus'); if(b) b.click(); }")
@@ -482,7 +482,7 @@ try:
               B0['card'] and B0['coord'] == '35.87140, 128.60140' and B0['lat'] == '35.8714'
               and '수성못' in B0['title'] and '두산동' in B0['addr'], (B0['title'], B0['addr'], B0['coord']))
         check('B2 위치 카드에 🗺️ 구글 지도에서 길찾기 링크 — https://www.google.com/maps/dir/?api=1&destination=35.8714,128.6014 (새 창) · 📍 지도에서 보기 버튼',
-              B0['linkHref'] == 'https://www.google.com/maps/dir/?api=1&destination=35.8714,128.6014' and B0['linkTxt'] == '🗺️ 구글 지도에서 길찾기'
+              B0['linkHref'] == 'https://www.google.com/maps/dir/?api=1&destination=35.8714,128.6014&travelmode=driving&dir_action=navigate' and B0['linkTxt'] == '🗺️ 길안내 시작'
               and B0['linkTarget'] == '_blank' and B0['mapBtn'] == '📍 지도에서 보기', (B0['linkHref'], B0['linkTxt']))
         check('B3 위치 메시지가 localStorage(mock) BeeChat 메시지 모델에도 저장됨(jb_ch3_mock_v1) · Nominatim 주소 조회 1회',
               B0['lsHasLoc'] and cfg['nom'] == 1, (B0['lsHasLoc'], cfg['nom']))
@@ -604,7 +604,7 @@ try:
         D0 = json.loads(pg.evaluate("() => { var cs=document.querySelectorAll('#ch3Msgs .v364-loccard'); var c=cs[cs.length-1]; return JSON.stringify({ n: cs.length, txt: c ? c.innerText.replace(/\\n/g,' | ') : '', link: c ? c.querySelector('.v364-loclink').getAttribute('href') : '' }); }"))
         check('D0 친구가 보낸 위치 카드 표시 — "대구 수성못" · 좌표 · 구글 지도 길찾기 링크(destination=35.874,128.604)',
               D0['n'] == 1 and '대구 수성못' in D0['txt'] and '35.87400, 128.60400' in D0['txt']
-              and D0['link'] == 'https://www.google.com/maps/dir/?api=1&destination=35.874,128.604', D0)
+              and D0['link'] == 'https://www.google.com/maps/dir/?api=1&destination=35.874,128.604&travelmode=driving&dir_action=navigate', D0)
         pg.evaluate("() => { var cs=document.querySelectorAll('.v364-loccard'); cs[cs.length-1].querySelector('.v364-locminibtn').click(); }")
         pg.wait_for_timeout(1400)
         D1 = json.loads(pg.evaluate("""() => {
@@ -641,7 +641,7 @@ try:
         D4b = json.loads(pg.evaluate("""() => { var cv=document.getElementById('v364MapCanvas'); var vis=Array.from(cv.querySelectorAll('.v364-tile')).filter(function(i){ return i.style.display !== 'none'; }).length; return JSON.stringify({ offline: cv.getAttribute('data-v364-offline'), vis: vis, total: cv.querySelectorAll('.v364-tile').length }); }"""))
         check('D4b 타일 모두 실패(404) → 깨진 이미지 숨김(display none) + data-v364-offline="1" 폴백 표시', D4b['offline'] == '1' and D4b['vis'] == 0 and D4b['total'] >= 1, D4b)
         check('D5 보조 1탭 🗺️ Google Maps 열기 버튼 — destination=35.874,128.604 (친구 위치) · 새 창 · 🔄 다시 계산 버튼',
-              D1['googleTxt'] == '🗺️ Google Maps 열기' and D1['google'] == 'https://www.google.com/maps/dir/?api=1&destination=35.874,128.604'
+              D1['googleTxt'] == '🗺️ Google Maps 열기' and D1['google'] == 'https://www.google.com/maps/dir/?api=1&destination=35.874,128.604&travelmode=driving&dir_action=navigate'
               and D1['googleTarget'] == '_blank' and D1['refreshBtn'] == '🔄 다시 계산', (D1['google'], D1['googleTxt']))
         pg.screenshot(path=os.path.join(SHOTS, 'v364_390_dark_map.png'))
         # 재계산 헬퍼 — 20m 이동: 재계산 안 함 / 55m 이동: 재계산
@@ -799,8 +799,8 @@ try:
               opts: ['v364Live15','v364Live60','v364LiveDay'].map(function(id){ var e=document.getElementById(id); return e ? e.textContent.trim() : ''; })
             })"""))
             if lang == 'ko':
-                check('G[ko] 한국어 — 제목 "📍 위치 공유" · 옵션 [15분, 1시간, 오늘 하루] · 푸터 버전 1.0.165 · jb364Loc.version 364',
-                      G0['title'] == '📍 위치 공유' and G0['opts'] == ['15분', '1시간', '오늘 하루'] and 'June bee Version 1.0.168' in G0['ver'] and G0['locVer'] == 368,
+                check('G[ko] 한국어 — 제목 "📍 위치 공유" · 옵션 [15분, 1시간, 오늘 하루] · 푸터 버전 1.0.169 · jb364Loc.version 369',
+                      G0['title'] == '📍 위치 공유' and G0['opts'] == ['15분', '1시간', '오늘 하루'] and 'June bee Version 1.0.169' in G0['ver'] and G0['locVer'] == 369,
                       (G0['title'], G0['opts'], G0['ver']))
             else:
                 check('G[%s] 공유 시트 전체 문구에 한글 0 · 제목·옵션 번역됨' % lang,

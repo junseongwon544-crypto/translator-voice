@@ -115,7 +115,7 @@ class BeeChatMessagingService : FirebaseMessagingService() {
                     val fromName = d["fromName"] ?: d["from"] ?: ""
                     BeeChatNotifications.showIncomingCall(applicationContext, callId, fromName)
                 }
-                "ch3_msg", "ch3_note", "ch3_test" -> {
+                "ch3_msg", "ch3_note", "ch3_test", "ch3_message", "ch3_friend_request", "ch3_friend_accept", "ch3_request_accepted" -> {
                     val title = d["title"]?.takeIf { it.isNotBlank() }
                         ?: (d["fromName"]?.takeIf { it.isNotBlank() } ?: "🐝 BeeChat")
                     val body = d["body"] ?: d["preview"] ?: "새 메시지가 왔어요"

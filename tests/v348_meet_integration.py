@@ -456,13 +456,13 @@ try:
         pg.wait_for_timeout(1600)
         b1 = json.loads(pg.evaluate("""() => { const s=window.JB_CH3_MESSENGER.getState(); const box=document.getElementById('v348MeetBox'); const st=window.jb348Meet.state();
           return JSON.stringify({open:s.open, tab:s.tab, view:s.view, box:!!box, city: st.city, cards: document.querySelectorAll('#v348MeetBox .v348mr').length,
-            cityTxt: (document.getElementById('v348CityBtn')||{}).innerText||'', hasCreate:!!document.getElementById('v348CreateBtn'), hasProf:!!document.getElementById('v348ProfBtn'),
+            cityTxt: (document.getElementById('v348CityBtn')||{}).innerText||'', hasCreate:!!document.getElementById('v366MakeRoomBtn'), dupCreate:!!document.getElementById('v348CreateBtn'), hasProf:!!document.getElementById('v348ProfBtn'),
             tabs:Array.from(document.querySelectorAll('.ch3-tab')).map(x=>x.getAttribute('data-tab')),
             modalHidden: (()=>{ const m=document.getElementById('v306MeetModal'); return !m || m.hidden; })()}); }"""))
         check('PW 390: 커뮤니티 🤝 동행·번개 아이콘 → v306 모달 대신 BeeChat 단체방 탭이 바로 열림',
               b1['open'] and b1['tab'] == 'groups' and b1['view'] == 'tabs' and b1['modalHidden'] and b1['tabs'] == ['friends', 'chats', 'groups', 'requests'], b1)
         check('PW 390: 단체방 탭 안 #v348MeetBox — 도시(방콕) · 방 만들기 · 프로필 · 같은 도시 방 2개(동행·번개) 목록',
-              b1['box'] and b1['city'] == 'bangkok' and '방콕' in b1['cityTxt'] and b1['hasCreate'] and b1['hasProf'] and b1['cards'] == 2, b1)
+              b1['box'] and b1['city'] == 'bangkok' and '방콕' in b1['cityTxt'] and b1['hasCreate'] and b1['dupCreate'] is False and b1['hasProf'] and b1['cards'] == 2, b1)
         pg.screenshot(path=os.path.join(SHOTS, '390_v348_meet_groups.png'))
         # 종류 필터 ⚡ 번개
         pg.evaluate("() => { document.querySelector('#v348MeetBox [data-v348=\"kind\"][data-kind=\"flash\"]').click(); }")
@@ -497,7 +497,7 @@ try:
         check('PW 390: 프로필 시트 — 닉네임·성별 저장(jb_meet_*) · 토스트 · 단체방 프로필 버튼에 반영',
               p1['closed'] and p1['nick'] == '테스트요' and p1['g'] == 'female' and '테스트요' in p1['profTxt'] and '프로필을 저장했어요' in p1['toast'], p1)
         # 방 만들기 시트 → 작성 → POST /meet/rooms → 입장(오버레이)
-        pg.evaluate("() => { document.getElementById('v348CreateBtn').click(); }")
+        pg.evaluate("() => { window.jb348Meet.openSheet('create'); }")
         pg.wait_for_timeout(300)
         cr = json.loads(pg.evaluate("""() => { const sh=document.getElementById('v348Sheet'); return JSON.stringify({open:!!(sh&&!sh.hidden), ct:!!document.getElementById('v348Ct'), ack:!!document.getElementById('v348Cack'),
           gf: document.querySelectorAll('#v348CGf [data-v348=\"cGf\"]').length, kinds: document.querySelectorAll('#v348CKinds [data-v348=\"cKind\"]').length,

@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 368;
+  var VERSION = 369;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -43,7 +43,10 @@
     addTitle:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
     addAria:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
     tabQr:{ko:'QR·명함', en:'QR·Card', ja:'QR・名刺', zh:'二维码·名片', th:'QR·นามบัตร', vi:'QR·Danh thiếp', es:'QR·Tarjeta'},
-    tabId:{ko:'Bee ID', en:'Bee ID', ja:'Bee ID', zh:'Bee ID', th:'Bee ID', vi:'Bee ID', es:'Bee ID'},
+    tabId:{ko:'친구 검색', en:'Friend search', ja:'友だち検索', zh:'好友搜索', th:'ค้นหาเพื่อน', vi:'Tìm bạn bè', es:'Buscar amigos'},
+    secFindById:{ko:'ID로 찾기', en:'Search by ID', ja:'IDで探す', zh:'按 ID 搜索', th:'ค้นหาด้วย ID', vi:'Tìm bằng ID', es:'Buscar por ID'},
+    secFindNear:{ko:'주변 친구 찾기', en:'Find friends nearby', ja:'近くの友だちを探す', zh:'查找附近的好友', th:'ค้นหาเพื่อนใกล้เคียง', vi:'Tìm bạn bè gần đây', es:'Buscar amigos cercanos'},
+    nearSoon:{ko:'준비 중이에요 · 주변의 BeeChat 친구를 찾아 드릴게요', en:'Coming soon · We will help you find BeeChat friends nearby', ja:'準備中です · 近くの BeeChat の友だちを探してあげます', zh:'准备中 · 将为您查找附近的 BeeChat 好友', th:'กำลังเตรียมการ · จะช่วยค้นหาเพื่อน BeeChat ใกล้เคียงให้', vi:'Sắp ra mắt · Chúng tôi sẽ giúp bạn tìm bạn bè BeeChat gần đây', es:'Próximamente · Te ayudaremos a encontrar amigos de BeeChat cerca'},
     backAria:{ko:'뒤로', en:'Back', ja:'戻る', zh:'返回', th:'ย้อนกลับ', vi:'Quay lại', es:'Atrás'},
     closeAria:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     qrAria:{ko:'내 BeeChat 명함 QR', en:'My BeeChat card QR', ja:'マイBeeChat名刺QR', zh:'我的 BeeChat 名片二维码', th:'QR นามบัตร BeeChat ของฉัน', vi:'QR danh thiếp BeeChat của tôi', es:'QR de mi tarjeta BeeChat'},
@@ -209,6 +212,11 @@
         '.v363-idadd{flex:0 0 auto;min-height:34px;padding:5px 11px;border-radius:999px;border:1.5px solid #2B2110;background:#FFD43B;color:#171200;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}' +
         '.v363-idadd[disabled]{background:var(--v363-surf2,#F6F7F9);border-color:var(--v363-line2,#CFD3DB);color:var(--v363-sub,#474E5C);cursor:default}' +
         '.v363-idempty{padding:10px 2px;font-size:11.5px;font-weight:700;color:var(--v363-sub,#474E5C);text-align:center;line-height:1.4}' +
+        /* v369: 친구 검색 탭 2섹션 — ID로 찾기 · 주변 친구 찾기 */
+        '.v363-sec{display:block}' +
+        '.v363-secnear{margin:16px 0 0;padding:12px 12px 13px;border-radius:16px;border:1.5px dashed var(--v363-line2,#CFD3DB);background:var(--v363-surf,#fff)}' +
+        '.v363-secttl{margin:8px 2px 8px;font-size:13px;font-weight:900;letter-spacing:-.2px;color:var(--v363-text,#111318)}' +
+        '.v363-nearnote{margin:0;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--v363-sub,#474E5C);word-break:keep-all}',
         '@media (max-width:360px){#v363Add{padding:6px}.v363-body{padding:4px 10px 14px}.v363-qrcard{padding:14px 12px 12px}#v363QrCanvas{width:min(190px,52vw)}.v363-tab{font-size:12.5px}}' +
         '@media (max-height:640px){#v363AddCard{height:96dvh}}';
       (document.head || document.documentElement).appendChild(st);
@@ -419,14 +427,22 @@
       ? '<span id="v363IdMine" data-v363-myid="1">@' + esc(h) + '</span>'
       : '<button type="button" id="v363IdMine" class="v363none">' + esc(t('makeId')) + '</button>';
     return '<section class="v363-pane" id="v363PaneId" role="tabpanel" aria-labelledby="v363TabId" data-v363-pane="id">' +
-      '<div class="v363-idmy"><span class="v363-idmylab">' + esc(t('myId')) + '</span>' + mine + '</div>' +
-      '<p id="v363IdHint">' + esc(t('idHint')) + '</p>' +
-      '<div class="v363-idrow">' +
-        '<input id="v363IdInput" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" value="' + esc(ST.q || '') + '" placeholder="' + esc(t('searchPh')) + '" aria-label="' + esc(t('searchAria')) + '">' +
-        '<button type="button" id="v363IdSearchBtn">' + esc(t('searchBtn')) + '</button>' +
+      /* v369: 두 섹션 — ① ID로 찾기(내 ID 칩·검색·결과) ② 주변 친구 찾기(준비 중 안내) */
+      '<div class="v363-sec" id="v363SecId">' +
+        '<h3 class="v363-secttl" id="v363SecIdTtl">' + esc(t('secFindById')) + '</h3>' +
+        '<div class="v363-idmy"><span class="v363-idmylab">' + esc(t('myId')) + '</span>' + mine + '</div>' +
+        '<p id="v363IdHint">' + esc(t('idHint')) + '</p>' +
+        '<div class="v363-idrow">' +
+          '<input id="v363IdInput" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" value="' + esc(ST.q || '') + '" placeholder="' + esc(t('searchPh')) + '" aria-label="' + esc(t('searchAria')) + '">' +
+          '<button type="button" id="v363IdSearchBtn">' + esc(t('searchBtn')) + '</button>' +
+        '</div>' +
+        '<div id="v363IdNote" hidden></div>' +
+        '<div id="v363IdResults"></div>' +
       '</div>' +
-      '<div id="v363IdNote" hidden></div>' +
-      '<div id="v363IdResults"></div>' +
+      '<div class="v363-sec v363-secnear" id="v363SecNear">' +
+        '<h3 class="v363-secttl" id="v363SecNearTtl">' + esc(t('secFindNear')) + '</h3>' +
+        '<p class="v363-nearnote" id="v363NearNote">' + esc(t('nearSoon')) + '</p>' +
+      '</div>' +
     '</section>';
   }
   function isFriendUid(uid){
