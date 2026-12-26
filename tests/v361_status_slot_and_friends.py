@@ -91,17 +91,17 @@ QUIET = int(datetime.datetime(2026, 6, 15, 12, 0, 0, tzinfo=KST).timestamp() * 1
 print('\n[① 버전 361 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 로더 · 금지 권한 0]')
 # ======================================================================
 check('build.gradle.kts versionCode 361 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*367\b', GRADLE_TXT) is not None and 'versionName = "1.0.167"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*368\b', GRADLE_TXT) is not None and 'versionName = "1.0.168"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 161 · V265_VERSION_CODE 361 · 1.0.160 잔존 0',
-      html.count('June bee Version 1.0.167') == 2
-      and "var V265_VERSION = '1.0.' + '167', V265_VERSION_CODE = 367;" in html
-      and "ver = '1.0.' + '167'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.168') == 2
+      and "var V265_VERSION = '1.0.' + '168', V265_VERSION_CODE = 368;" in html
+      and "ver = '1.0.' + '168'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/361',
-      V160.count('June bee Version 1.0.167') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.167' in V349F and "var VERSION = '1.0.167', VERSION_CODE = 367;" in V342B)
+      V160.count('June bee Version 1.0.168') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.168' in V349F and "var VERSION = '1.0.168', VERSION_CODE = 368;" in V342B)
 check('모듈 VERSION 361 — v361-status-slot · v361-beechat-id · v356-front · v355-deals-banner · v347-flights · v349',
-      'var VERSION = 367;' in SLOT and 'var VERSION = 367;' in CH3ID and 'var VERSION = 367;' in FRONT
-      and 'var VERSION = 367;' in DEALS and 'version: 367, open: open,' in FLIGHTS and 'version: 367, T: V349_T' in V349F)
+      'var VERSION = 368;' in SLOT and 'var VERSION = 368;' in CH3ID and 'var VERSION = 368;' in FRONT
+      and 'var VERSION = 368;' in DEALS and 'version: 368, open: open,' in FLIGHTS and 'version: 368, T: V349_T' in V349F)
 idx_size = os.path.getsize(path)
 check('index.html ≤ 4,290,000 B · 신규 모듈 script 태그 0 (v347-gems 로더)',
       idx_size <= 4290000 and 'v361-status-slot.js' not in html and 'v361-beechat-id.js' not in html, '%d B' % idx_size)
@@ -140,18 +140,18 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362·v361 카드는 그 아래 유지',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v368 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
       and '화면 모드' in nb and '1회만 변경' in nb
       and '상황 알림 통합' in nb and '@handle' in nb and '친구 검색' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v366 업데이트</b>')
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v367 업데이트</b>')
       and 'June bee v361' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v367'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v368'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -439,7 +439,7 @@ try:
           hookFn: typeof window.jb361SetAlerts,
           rootCls: document.documentElement.className
         })"""))
-        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 367 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
+        check('A1 로드 — jb361Status(v361) · jb361Ch3 · SLOT_MS 3000 · window.jb361SetAlerts 훅', A0['mod'] and A0['ver'] == 368 and A0['slotMs'] == 3000 and A0['hookFn'] == 'function', A0['slotMs'])
         types = [a[1] for a in A0['alerts']]
         check('A2 우선순위 — 혼잡(100) → 항공(80) → 날씨(60) → 행사(40) → 땡처리(30) 순서 (지금 데이터 기준)',
               types == ['congestion', 'flight', 'weather', 'event', 'deals'] and [a[2] for a in A0['alerts']] == [100, 80, 60, 40, 30], types)
@@ -795,15 +795,20 @@ try:
         pg.evaluate("() => { var i=document.getElementById('v361SearchInput'); i.value='여행꾼'; document.getElementById('v361SearchBtn').click(); }")
         pg.wait_for_timeout(900)
         F1 = json.loads(pg.evaluate(r"""() => JSON.stringify({ cards: Array.from(document.querySelectorAll('#v361SearchResults .v361srHandle')).map(function(h){ return h.textContent; }),
-          note: (document.getElementById('v361SearchNote')||{}).textContent||'', src: window.jb361Ch3._search().src })"""))
-        check('D5 워커 404 — 검색: /ch3/users/search 시도 후 로컬 폴백(동명이인 2명) + 기기 목록 안내',
-              F1['src'] == 'local' and len([c for c in F1['cards'] if c in ('@travel_kr', '@tabi_jp')]) == 2 and '기기 목록' in F1['note']
+          note: (document.getElementById('v361SearchNote')||{}).textContent||'', src: window.jb361Ch3._search().src,
+          empty: (document.querySelector('#v361SearchResults .v361srEmpty')||{}).textContent||'', err: !!document.querySelector('#v361SearchResults [data-v361-err]'),
+          retry: !!document.querySelector('#v361SearchResults [data-v361-retry]') })"""))
+        # v368: 세션(실서버) 모드에서 검색 실패는 샘플(SAMPLE_DIR)로 폴백하지 않고 오류 안내 + [다시 시도]만 보여 준다
+        check('D5 워커 404(세션) — 검색: /ch3/users/search 시도 후 샘플 미노출 · "서버에 연결하지 못했어요 · 다시 시도해 주세요" + [다시 시도]',
+              F1['src'] == 'error' and len(F1['cards']) == 0 and F1['err'] is True and F1['retry'] is True
+              and '서버에 연결하지 못했어요' in F1['empty'] and '기기 목록' not in F1['empty']
               and any('/ch3/users/search?q=' in c for c in cfg['api_calls'][n_before:]), F1)
-        pg.evaluate("() => { document.querySelectorAll('#v361SearchResults .v361srAdd')[0].click(); }")
+        pg.evaluate("() => { window.jb361Ch3.doRequest('u_demo_travelkr'); }")
         pg.wait_for_timeout(600)
-        F2 = json.loads(pg.evaluate("() => JSON.stringify({ toast: (document.getElementById('ch3Toast')||{}).textContent||'', req: localStorage.getItem('jb361_friend_req_v1') })"))
-        check('D5b 워커 404 — 친구 신청: /ch3/friends/request 시도 후 기기 저장 폴백 + 안내',
-              'u_demo_travelkr' in (F2['req'] or '') and '서버 반영 대기' in F2['toast']
+        F2 = json.loads(pg.evaluate("() => JSON.stringify({ toast: (document.getElementById('ch3Toast')||{}).textContent||'', req: localStorage.getItem('jb361_friend_req_v1') || '', reqState: !!(JB_CH3_MESSENGER.getState().requested||{})['u_demo_travelkr'] })"))
+        # v368: 세션 모드 친구 신청 404 → 기기 저장으로 삼키지 않고 "계정을 찾을 수 없어요"
+        check('D5b 워커 404(세션) — 친구 신청: /ch3/friends/request 시도 후 "계정을 찾을 수 없어요" · 기기 저장 없음 · state.requested 안 생김',
+              F2['toast'] == '계정을 찾을 수 없어요' and (F2['req'] or '') == '' and F2['reqState'] is False
               and any('/ch3/friends/request' in c for c in cfg['api_calls'][n_before:]), F2)
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
         pg.wait_for_timeout(400)

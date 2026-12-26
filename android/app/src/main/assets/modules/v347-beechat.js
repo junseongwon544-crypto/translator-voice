@@ -66,6 +66,15 @@
     pullGot:{ko:'🎉 연결됐어요 — {n}님의 명함 카드', en:'🎉 Connected — contact card from {n}', ja:'🎉 つながりました — {n}さんの名刺カード', zh:'🎉 已连接 — {n} 的名片', th:'🎉 เชื่อมต่อแล้ว — นามบัตรของ {n}', vi:'🎉 Đã kết nối — danh thiếp của {n}', es:'🎉 Conectado — tarjeta de {n}'},
     sendReq:{ko:'친구 요청 보내기', en:'Send friend request', ja:'友だち申請を送る', zh:'发送好友申请', th:'ส่งคำขอเป็นเพื่อน', vi:'Gửi lời mời kết bạn', es:'Enviar solicitud de amistad'},
     reqSent:{ko:'친구 요청을 보냈어요', en:'Friend request sent', ja:'友だち申請を送りました', zh:'已发送好友申请', th:'ส่งคำขอเป็นเพื่อนแล้ว', vi:'Đã gửi lời mời kết bạn', es:'Solicitud de amistad enviada'},
+    /* v368: 밀기·당기기 카드의 [친구 요청 보내기] — 성공/실패 구분 (서버에 실제로 저장) */
+    reqDone:{ko:'신청함', en:'Requested', ja:'申請済み', zh:'已申请', th:'ส่งคำขอแล้ว', vi:'Đã gửi', es:'Solicitado'},
+    reqFail:{ko:'친구 신청을 보내지 못했어요', en:'Could not send the friend request', ja:'友だち申請を送れませんでした', zh:'好友申请发送失败', th:'ส่งคำขอเป็นเพื่อนไม่สำเร็จ', vi:'Không gửi được lời mời kết bạn', es:'No se pudo enviar la solicitud'},
+    reqNetwork:{ko:'서버에 연결하지 못했어요 · 다시 시도해 주세요', en:'Couldn\'t reach the server · please try again', ja:'サーバーに接続できませんでした · もう一度お試しください', zh:'无法连接服务器 · 请重试', th:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · กรุณาลองอีกครั้ง', vi:'Không kết nối được máy chủ · vui lòng thử lại', es:'No se pudo conectar con el servidor · inténtalo de nuevo'},
+    reqAlreadyFriends:{ko:'이미 친구예요', en:'You\'re already friends', ja:'すでに友だちです', zh:'已经是好友了', th:'เป็นเพื่อนกันอยู่แล้ว', vi:'Đã là bạn bè rồi', es:'Ya son amigos'},
+    reqIncoming:{ko:'상대가 먼저 보낸 요청이 있어요 · 친구 탭에서 수락해 주세요', en:'They already sent you a request · accept it in the Friends tab', ja:'相手から申請が届いています · 友だちタブで承認してください', zh:'对方已向你发送申请 · 请在好友页接受', th:'อีกฝ่ายส่งคำขอมาแล้ว · กรุณารับในแท็บเพื่อน', vi:'Họ đã gửi lời mời trước · hãy chấp nhận ở tab Bạn bè', es:'Ya te enviaron una solicitud · acéptala en la pestaña Amigos'},
+    reqNotFound:{ko:'계정을 찾을 수 없어요', en:'Account not found', ja:'アカウントが見つかりません', zh:'找不到该账号', th:'ไม่พบบัญชีนี้', vi:'Không tìm thấy tài khoản', es:'No se encontró la cuenta'},
+    reqUnauthorized:{ko:'로그인이 만료됐어요 · 다시 로그인해 주세요', en:'Session expired · please sign in again', ja:'ログインの有効期限が切れました · 再度ログインしてください', zh:'登录已过期 · 请重新登录', th:'เซสชันหมดอายุแล้ว · กรุณาเข้าสู่ระบบอีกครั้ง', vi:'Phiên đã hết hạn · hãy đăng nhập lại', es:'La sesión expiró · inicia sesión de nuevo'},
+    reqBlocked:{ko:'친구 신청을 보낼 수 없는 상태예요', en:'Can\'t send a friend request to this account', ja:'このアカウントには友だち申請を送れません', zh:'无法向该账号发送好友申请', th:'ไม่สามารถส่งคำขอเป็นเพื่อนไปยังบัญชีนี้ได้', vi:'Không thể gửi lời mời kết bạn tới tài khoản này', es:'No se puede enviar una solicitud a esta cuenta'},
     airDemo:{ko:'🧪 서버 준비 중 — 이 기기에서 시연으로 보여 줘요', en:'🧪 Server not live yet — showing a local demo', ja:'🧪 サーバー準備中 — この端末でデモ表示しています', zh:'🧪 服务器准备中 — 正在本机演示', th:'🧪 เซิร์ฟเวอร์ยังไม่พร้อม — แสดงเดโมในเครื่อง', vi:'🧪 Máy chủ chưa sẵn sàng — đang hiển thị bản demo trên máy', es:'🧪 Servidor aún no activo — mostrando una demo local'}
   };
   function t(k, vars){
@@ -115,6 +124,8 @@
         '.v347airBtns{display:flex;gap:6px}' +
         '.v347airBtns button{flex:1 1 0;min-width:0;min-height:38px;padding:7px 6px;border-radius:11px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-surface2,#F6F7F9);color:var(--v-text,#111318);font-family:inherit;font-size:11px;font-weight:900;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '.v347airHint{margin:6px 0 0;font-size:10px;font-weight:700;color:var(--v-mute,#6E7686);text-align:center;min-height:13px}' +
+        '.v347airmeta{margin:-2px 0 10px;text-align:center;font-size:11.5px;font-weight:800;color:var(--v-sub,#474E5C);word-break:break-all}' +
+        '.v347airmeta b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:900;color:var(--v-text,#111318)}' +
         '.v347air.dragup{box-shadow:0 -4px 0 -1px #FFD43B inset}' +
         '.v347air.dragdown{box-shadow:0 4px 0 -1px #FFD43B inset}' +
         '#v347Modal{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(10,12,16,.55)}' +
@@ -587,12 +598,17 @@
   }
   var airTimer = 0, airCountdown = 0;
   function clearAir(){ if(airTimer){ clearInterval(airTimer); airTimer = 0; } }
+  function airHeaders(){
+    var h = { 'Content-Type':'application/json', 'Accept':'application/json' };
+    var tk = apiToken(); if(tk) h['Authorization'] = 'Bearer ' + tk;
+    try{ if(window.JB_APP_TOKEN) h['X-JB-App-Token'] = window.JB_APP_TOKEN; }catch(e0){}
+    return h;
+  }
   function airPush(){
     try{
       if(apiBase()){
         try{
-          var hd0 = { 'Content-Type':'application/json' }; var tk0 = apiToken(); if(tk0) hd0['Authorization'] = 'Bearer ' + tk0;
-          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: hd0, body: JSON.stringify({ card: (function(){ try{ var p = (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; if(p) return p; }catch(eP){} return { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }; })(), ttlSec: 60 }) }).catch(function(){});
+          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: airHeaders(), body: JSON.stringify({ card: (function(){ try{ var p = (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; if(p) return p; }catch(eP){} return { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }; })(), ttlSec: 60 }) }).catch(function(){});
         }catch(eF){}
       }
     }catch(e){}
@@ -634,15 +650,30 @@
     btns.innerHTML = '<button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('cancel')) + '</button>';
     byId('v347AirCancel').addEventListener('click', function(){ closeModal(); });
     openModal();
-    var finish = function(card){
+    var finish = function(card, top){
       var stt = byId('v347AirStatus');
       if(!stt || !byId('v347Modal') || byId('v347Modal').hidden) return;
-      if(card){
+      if(card || top){
+        card = card || {};
+        /* v368: 워커 v368 응답 — card.userId(ac_…) · card.handle(있을 때만) · 최상위에도 userId·handle */
+        var uid = String(card.userId || (top && top.userId) || '');
+        var hd = String(card.handle || (top && top.handle) || '');
+        var nick = card.nickname || card.name || '?';
         stt.setAttribute('data-v347-air-state', 'got');
-        stt.textContent = t('pullGot', { n: card.nickname || card.name || '?' });
+        stt.setAttribute('data-v347-uid', uid);
+        stt.textContent = t('pullGot', { n: nick });
+        try{
+          var mb = byId('v347ModalBody');
+          var meta = byId('v347AirMeta');
+          if(!meta && mb){ meta = document.createElement('div'); meta.id = 'v347AirMeta'; meta.className = 'v347airmeta'; mb.appendChild(meta); }
+          if(meta){
+            meta.innerHTML = (hd ? '<b>@' + esc(hd) + '</b>' : '') + (card.country ? (hd ? ' · ' : '') + esc(String(card.country).toUpperCase()) : '');
+            meta.hidden = !(hd || card.country);
+          }
+        }catch(eM){}
         var b2 = byId('v347ModalBtns');
-        b2.innerHTML = '<button type="button" class="v347mbtn pri" id="v347AirReq">' + esc(t('sendReq')) + '</button><button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('close')) + '</button>';
-        byId('v347AirReq').addEventListener('click', function(){ toast(t('reqSent')); closeModal(); });
+        b2.innerHTML = '<button type="button" class="v347mbtn pri" id="v347AirReq"' + (uid ? '' : ' disabled') + '>' + esc(t('sendReq')) + '</button><button type="button" class="v347mbtn" id="v347AirCancel">' + esc(t('close')) + '</button>';
+        byId('v347AirReq').addEventListener('click', function(ev){ try{ ev.preventDefault(); }catch(e0){} airSendRequest(uid); });
         byId('v347AirCancel').addEventListener('click', function(){ closeModal(); });
       } else {
         stt.setAttribute('data-v347-air-state', 'none');
@@ -650,14 +681,66 @@
       }
     };
     if(apiBase()){
-      var hd1 = { 'Content-Type':'application/json' }; var tk1 = apiToken(); if(tk1) hd1['Authorization'] = 'Bearer ' + tk1;
-      fetch(apiBase() + '/airdrop/pull', { method:'POST', headers: hd1, body: JSON.stringify({ ttlSec: 60 }) })
+      fetch(apiBase() + '/airdrop/pull', { method:'POST', headers: airHeaders(), body: JSON.stringify({ ttlSec: 60 }) })
         .then(function(r){ return r.json().catch(function(){ return null; }); })
-        .then(function(j){ if(j && j.ok && (j.card || (j.items && j.items[0]))) finish(j.card || j.items[0]); else finish(null); })
+        .then(function(j){
+          var c = (j && j.ok) ? (j.card || (j.items && j.items[0]) || (j.userId ? j : null)) : null;
+          if(c) finish(c, j); else finish(null);
+        })
         .catch(function(){ finish(null); });
     } else {
       setTimeout(function(){ finish(null); }, 450);
     }
+    return true;
+  }
+  /* v368: [친구 요청 보내기] — 실제 POST /friends/request (v361 공용 구현 우선, 없으면 직접 호출) */
+  function airSendRequest(uid){
+    uid = String(uid || '');
+    var btn = byId('v347AirReq');
+    if(btn && btn.disabled) return false;
+    if(!uid){ toast(t('reqFail')); return false; }
+    function markDone(){ if(btn){ btn.disabled = true; btn.textContent = t('reqDone'); } }
+    function failReason(reason){
+      if(reason === 'already_requested' || reason === 'already_friends'){ markDone(); return; }
+      try{ if(window.jb361Ch3 && typeof window.jb361Ch3.reqReasonText === 'function'){ toast(window.jb361Ch3.reqReasonText(reason)); return; } }catch(eT){}
+      if(reason === 'network') toast(t('reqNetwork'));
+      else if(reason === 'not_found') toast(t('reqNotFound'));
+      else if(reason === 'unauthorized') toast(t('reqUnauthorized'));
+      else if(reason === 'blocked') toast(t('reqBlocked'));
+      else if(reason === 'incoming_request_exists') toast(t('reqIncoming'));
+      else failGeneric();
+    }
+    function failGeneric(){ toast(t('reqFail')); }
+    /* v361-beechat-id.js 의 공용 구현(POST /friends/request · 오류별 토스트 · 409 already_requested → 신청함 · state.requested) */
+    if(window.jb361Ch3 && typeof window.jb361Ch3.requestFriend === 'function'){
+      window.jb361Ch3.requestFriend(uid, function(ok, reason){
+        if(ok){ markDone(); }
+        else failReason(reason || '');
+      });
+      return true;
+    }
+    if(!apiBase()){ failGeneric(); return false; }
+    try{
+      fetch(apiBase() + '/friends/request', { method:'POST', headers: airHeaders(), body: JSON.stringify({ userId: uid }) })
+        .then(function(r){ return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e1){} return { ok:r.ok, status:r.status, j:j }; }); })
+        .then(function(res){
+          var j = res && res.j;
+          if(res && res.ok && j && j.ok !== false){ toast(t('reqSent')); markDone(); return; }
+          var err = (j && (j.error || j.code)) || '';
+          var detail = (j && j.detail) || '';
+          if((res && res.status === 409) || err === 'conflict'){
+            if(detail === 'already_requested'){ toast(t('reqSent')); markDone(); return; }
+            if(detail === 'already_friends'){ toast(t('reqAlreadyFriends')); markDone(); return; }
+            if(detail === 'incoming_request_exists'){ toast(t('reqIncoming')); return; }
+            failGeneric(); return;
+          }
+          if((res && res.status === 404) || err === 'not_found'){ toast(t('reqNotFound')); return; }
+          if((res && res.status === 401) || err === 'unauthorized'){ toast(t('reqUnauthorized')); return; }
+          if((res && res.status === 403) || err === 'blocked'){ toast(t('reqBlocked')); return; }
+          toast(t('reqNetwork'));
+        })
+        .catch(function(){ toast(t('reqNetwork')); });
+    }catch(e2){ toast(t('reqNetwork')); }
     return true;
   }
   function injectAirCard(container){
@@ -742,7 +825,7 @@
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
         openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
-        airPush: airPush, airPull: airPull, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN, injectAirCard: injectAirCard,
+        airPush: airPush, airPull: airPull, airSendRequest: airSendRequest, airHeaders: airHeaders, paintAirCard: paintAirCard, toggleAirCard: toggleAirCard, airOpen: airOpen, LS_AIR_OPEN: LS_AIR_OPEN, injectAirCard: injectAirCard,
         airPayload: function(){ try{ return (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; }catch(e){ return null; } },
         setLang: function(l){ window.JB_LANG = normLang(l); try{ document.documentElement.lang = window.JB_LANG; }catch(e0){} },
         resetForTest: resetForTest,

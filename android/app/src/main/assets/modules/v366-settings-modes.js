@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 367;
+  var VERSION = 368;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -148,6 +148,8 @@
       try{ window.__v366FourModes = true; }catch(e0){}
       paintAll();
       setTimeout(paintAll, 120); setTimeout(paintAll, 400);
+      /* v368: v356-beechat 이 커뮤니티·BeeChat 버튼을 뒤에 붙이는 시점(틱) 뒤에도 한 번 더 순서를 맞춘다 */
+      setTimeout(paintAll, 750); setTimeout(paintAll, 1200);
     };
     document.addEventListener('click', function(ev){
       try{

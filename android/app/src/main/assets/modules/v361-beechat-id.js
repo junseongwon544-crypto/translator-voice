@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 367;
+  var VERSION = 368;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -53,7 +53,20 @@
     friendReqSent:{ko:'친구 신청을 보냈어요', en:'Friend request sent', ja:'友だち申請を送りました', zh:'已发送好友申请', th:'ส่งคำขอเป็นเพื่อนแล้ว', vi:'Đã gửi lời mời kết bạn', es:'Solicitud de amistad enviada'},
     friendReqPending:{ko:'친구 신청을 기기에 저장했어요 · 서버 반영 대기', en:'Friend request saved on device · waiting for server sync', ja:'友だち申請を端末に保存しました · サーバー反映待ち', zh:'好友申请已保存到设备 · 等待服务器同步', th:'บันทึกคำขอเป็นเพื่อนในเครื่องแล้ว · รอซิงก์เซิร์ฟเวอร์', vi:'Đã lưu lời mời kết bạn trên thiết bị · chờ đồng bộ máy chủ', es:'Solicitud guardada en el dispositivo · pendiente de sincronizar'},
     noHandleYet:{ko:'아직 ID가 없어요', en:'No ID yet', ja:'まだIDがありません', zh:'还没有ID', th:'ยังไม่มี ID', vi:'Chưa có ID', es:'Aún no tienes ID'},
-    stLocked:{ko:'ID는 한 번만 바꿀 수 있어요', en:'You can change your ID only once', ja:'IDは一度だけ変更できます', zh:'ID只能更改一次', th:'เปลี่ยน ID ได้เพียงครั้งเดียว', vi:'Bạn chỉ có thể đổi ID một lần', es:'Solo puedes cambiar tu ID una vez'}
+    stLocked:{ko:'ID는 한 번만 바꿀 수 있어요', en:'You can change your ID only once', ja:'IDは一度だけ変更できます', zh:'ID只能更改一次', th:'เปลี่ยน ID ได้เพียงครั้งเดียว', vi:'Bạn chỉ có thể đổi ID một lần', es:'Solo puedes cambiar tu ID una vez'},
+    /* v368: 실서버 친구 검색·신청 실패 안내 (로컬 저장으로 삼키지 않는다) */
+    searchFail:{ko:'서버에 연결하지 못했어요 · 다시 시도해 주세요', en:'Couldn\'t reach the server · please try again', ja:'サーバーに接続できませんでした · もう一度お試しください', zh:'无法连接服务器 · 请重试', th:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · กรุณาลองอีกครั้ง', vi:'Không kết nối được máy chủ · vui lòng thử lại', es:'No se pudo conectar con el servidor · inténtalo de nuevo'},
+    searchRetry:{ko:'다시 시도', en:'Try again', ja:'再試行', zh:'重试', th:'ลองอีกครั้ง', vi:'Thử lại', es:'Reintentar'},
+    searchTooShort:{ko:'2자 이상 입력해 주세요', en:'Enter at least 2 characters', ja:'2文字以上入力してください', zh:'请输入至少2个字符', th:'พิมพ์อย่างน้อย 2 ตัวอักษร', vi:'Nhập ít nhất 2 ký tự', es:'Escribe al menos 2 caracteres'},
+    reqAlreadySent:{ko:'이미 친구 신청을 보낸 상태예요', en:'You\'ve already sent a friend request', ja:'すでに友だち申請を送っています', zh:'已经发送过好友申请', th:'ส่งคำขอเป็นเพื่อนไปแล้ว', vi:'Bạn đã gửi lời mời kết bạn rồi', es:'Ya enviaste una solicitud de amistad'},
+    reqAlreadyFriends:{ko:'이미 친구예요', en:'You\'re already friends', ja:'すでに友だちです', zh:'已经是好友了', th:'เป็นเพื่อนกันอยู่แล้ว', vi:'Đã là bạn bè rồi', es:'Ya son amigos'},
+    reqIncoming:{ko:'상대가 먼저 보낸 요청이 있어요 · 친구 탭에서 수락해 주세요', en:'They already sent you a request · accept it in the Friends tab', ja:'相手から申請が届いています · 友だちタブで承認してください', zh:'对方已向你发送申请 · 请在好友页接受', th:'อีกฝ่ายส่งคำขอมาแล้ว · กรุณารับในแท็บเพื่อน', vi:'Họ đã gửi lời mời trước · hãy chấp nhận ở tab Bạn bè', es:'Ya te enviaron una solicitud · acéptala en la pestaña Amigos'},
+    reqDeclined:{ko:'이전에 거절한 요청이에요', en:'This request was declined before', ja:'以前に拒否された申請です', zh:'之前已拒绝过该申请', th:'คำขอนี้ถูกปฏิเสธไปก่อนหน้าแล้ว', vi:'Lời mời này đã bị từ chối trước đó', es:'Esta solicitud se rechazó antes'},
+    reqNotFound:{ko:'계정을 찾을 수 없어요', en:'Account not found', ja:'アカウントが見つかりません', zh:'找不到该账号', th:'ไม่พบบัญชีนี้', vi:'Không tìm thấy tài khoản', es:'No se encontró la cuenta'},
+    reqUnauthorized:{ko:'로그인이 만료됐어요 · 다시 로그인해 주세요', en:'Session expired · please sign in again', ja:'ログインの有効期限が切れました · 再度ログインしてください', zh:'登录已过期 · 请重新登录', th:'เซสชันหมดอายุแล้ว · กรุณาเข้าสู่ระบบอีกครั้ง', vi:'Phiên đã hết hạn · hãy đăng nhập lại', es:'La sesión expiró · inicia sesión de nuevo'},
+    reqBlocked:{ko:'친구 신청을 보낼 수 없는 상태예요', en:'Can\'t send a friend request to this account', ja:'このアカウントには友だち申請を送れません', zh:'无法向该账号发送好友申请', th:'ไม่สามารถส่งคำขอเป็นเพื่อนไปยังบัญชีนี้ได้', vi:'Không thể gửi lời mời kết bạn tới tài khoản này', es:'No se puede enviar una solicitud a esta cuenta'},
+    reqNetwork:{ko:'서버에 연결하지 못했어요 · 다시 시도해 주세요', en:'Couldn\'t reach the server · please try again', ja:'サーバーに接続できませんでした · もう一度お試しください', zh:'无法连接服务器 · 请重试', th:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · กรุณาลองอีกครั้ง', vi:'Không kết nối được máy chủ · vui lòng thử lại', es:'No se pudo conectar con el servidor · inténtalo de nuevo'},
+    reqFail:{ko:'친구 신청을 보내지 못했어요', en:'Could not send the friend request', ja:'友だち申請を送れませんでした', zh:'好友申请发送失败', th:'ส่งคำขอเป็นเพื่อนไม่สำเร็จ', vi:'Không gửi được lời mời kết bạn', es:'No se pudo enviar la solicitud'}
   };
   function tr(k, vars){
     var s = L(T[k] || {}) || k;
@@ -218,7 +231,14 @@
   function isRequestedUid(uid){
     var st = ch3state();
     if(st && st.requested && st.requested[uid]) return true;
+    /* v368: 세션이 있으면 서버가 기준 — 로그인 전 실패로 기기에 남은 옛 신청 기록(jb361_friend_req_v1)은 무시 */
+    if(apiToken()) return false;
     var o = reqLocalGet(); return !!o[String(uid)];
+  }
+  function markRequested(uid){
+    if(!uid) return;
+    var st = ch3state();
+    if(st){ if(!st.requested) st.requested = {}; try{ st.requested[uid] = true; }catch(e0){} }
   }
 
   /* ---------- 검색 상태 ---------- */
@@ -233,17 +253,32 @@
     var qn = normHandle(q);
     if(!qn){ SEARCH.items = []; SEARCH.done = false; SEARCH.src = ''; SEARCH.note = ''; paintResults(); return; }
     var base = apiBase();
+    var hadSession = !!apiToken();   /* v368: 401 감시가 세션을 지우기 전에 잡아 둔다 */
     function useLocal(){
       SEARCH.items = localSearch(q);
       SEARCH.src = 'local'; SEARCH.done = true;
       SEARCH.note = tr('searchLocalNote');
       paintResults();
     }
+    /* v368: 세션(실서버) 모드에서는 실패해도 샘플(SAMPLE_DIR)로 절대 폴백하지 않는다 — 오류 안내 + [다시 시도] */
+    function useError(){
+      SEARCH.items = []; SEARCH.src = 'error'; SEARCH.done = true;
+      SEARCH.note = tr('searchFail');
+      paintResults();
+    }
+    function useTooShort(){
+      SEARCH.items = []; SEARCH.src = 'server'; SEARCH.done = true;
+      SEARCH.note = tr('searchTooShort');
+      paintResults();
+    }
+    function fail(){ if(hadSession) useError(); else useLocal(); }
+    /* 워커 규칙: @ 제거·소문자 정규화 뒤 2자 미만이면 tooShort */
+    if(hadSession && qn.length < 2){ useTooShort(); return; }
     if(base && typeof fetch === 'function'){
       SEARCH.src = 'loading';
       paintResults();
       var url = base + '/users/search?q=' + encodeURIComponent(q);
-      var guard = setTimeout(function(){ try{ if(SEARCH.src === 'loading') useLocal(); }catch(e0){} }, 8000);
+      var guard = setTimeout(function(){ try{ if(SEARCH.src === 'loading') fail(); }catch(e0){} }, 8000);
       try{
         fetch(url, { method:'GET', headers:apiHeaders() }).then(function(r){
           return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e1){} return { ok:r.ok, status:r.status, j:j }; });
@@ -251,43 +286,111 @@
           try{ clearTimeout(guard); }catch(e2){}
           if(SEARCH.src !== 'loading') return;
           var j = res && res.j;
-          if(res && res.ok && j && j.ok !== false && (j.users || j.items)){
-            var arr = j.users || j.items || [];
-            var out = [];
-            for(var i = 0; i < arr.length; i++){
-              var u = arr[i] || {};
-              var h = String(u.handle || '');
-              if(h){ handleMapSet(u.userId, h); }
-              out.push({ userId:String(u.userId || u.id || ''), nickname:String(u.nickname || u.name || ''), country:String(u.country || ''), avatar:u.avatar || null, handle:h });
+          if(res && res.ok && j && j.ok !== false){
+            if(j.tooShort === true){ useTooShort(); return; }
+            if(j.users || j.items){
+              var arr = j.users || j.items || [];
+              var out = [];
+              for(var i = 0; i < arr.length; i++){
+                var u = arr[i] || {};
+                var h = String(u.handle || '');
+                if(h){ handleMapSet(u.userId, h); }
+                out.push({ userId:String(u.userId || u.id || ''), nickname:String(u.nickname || u.name || ''), country:String(u.country || ''), avatar:u.avatar || null, handle:h });
+              }
+              SEARCH.items = out; SEARCH.src = 'server'; SEARCH.done = true; SEARCH.note = '';
+              paintResults();
+              return;
             }
-            SEARCH.items = out; SEARCH.src = 'server'; SEARCH.done = true; SEARCH.note = '';
-            paintResults();
-          } else useLocal();
-        }).catch(function(){ try{ clearTimeout(guard); }catch(e3){} if(SEARCH.src === 'loading') useLocal(); });
-      }catch(e4){ try{ clearTimeout(guard); }catch(e5){} useLocal(); }
-    } else useLocal();
+          }
+          fail();
+        }).catch(function(){ try{ clearTimeout(guard); }catch(e3){} if(SEARCH.src === 'loading') fail(); });
+      }catch(e4){ try{ clearTimeout(guard); }catch(e5){} fail(); }
+    } else fail();
+  }
+  /* v368: 409 detail · 404 · 401 · 403 · 네트워크를 하나의 이유 코드로 */
+  function reqReason(status, err, detail){
+    if(err === 'conflict' || status === 409){
+      if(detail === 'already_requested') return 'already_requested';
+      if(detail === 'already_friends') return 'already_friends';
+      if(detail === 'incoming_request_exists') return 'incoming_request_exists';
+      if(detail === 'declined_before') return 'declined_before';
+      return 'conflict';
+    }
+    if(status === 404 || err === 'not_found') return 'not_found';
+    if(status === 401 || err === 'unauthorized') return 'unauthorized';
+    if(status === 403 || err === 'blocked') return 'blocked';
+    if(status === 400 || err === 'bad_fields' || err === 'bad_json' || err === 'self_request') return 'bad_fields';
+    return 'network';
+  }
+  function reqReasonText(reason){
+    switch(reason){
+      case 'already_requested': return tr('reqAlreadySent');
+      case 'already_friends': return tr('reqAlreadyFriends');
+      case 'incoming_request_exists': return tr('reqIncoming');
+      case 'declined_before': return tr('reqDeclined');
+      case 'not_found': return tr('reqNotFound');
+      case 'unauthorized': return tr('reqUnauthorized');
+      case 'blocked': return tr('reqBlocked');
+      case 'network': return tr('reqNetwork');
+      default: return tr('reqFail');
+    }
+  }
+  var REQ_BUSY = {};
+  /* v368: 친구 신청 공용 구현 — 세션이 있으면 서버 응답만 믿는다(실패를 기기 저장으로 삼키지 않음)
+     cb(ok, reason, local) · ok=false 여도 reason==='already_requested'|'already_friends'는 이미 신청/친구 상태 */
+  function requestFriend(uid, cb){
+    uid = String(uid || '');
+    function done(ok, reason, local){ try{ if(typeof cb === 'function') cb(!!ok, reason || '', !!local); }catch(e0){} }
+    if(!uid){ done(false, 'not_found'); return; }
+    if(REQ_BUSY[uid]) return;
+    if(isFriendUid(uid)){ ch3Toast(reqReasonText('already_friends')); done(false, 'already_friends'); return; }
+    if(isRequestedUid(uid)){ ch3Toast(reqReasonText('already_requested')); done(false, 'already_requested'); return; }
+    var base = apiBase();
+    var hasSession = !!apiToken();
+    function localSave(){
+      /* 로그인 전(mock)일 때만 기기 저장 폴백 */
+      reqLocalSet(uid); markRequested(uid);
+      ch3Toast(tr('friendReqPending'));
+      paintResults(); paintRows();
+      done(true, 'local', true);
+    }
+    if(!hasSession){ localSave(); return; }
+    if(!(base && typeof fetch === 'function')){ ch3Toast(tr('reqNetwork')); done(false, 'network'); return; }
+    REQ_BUSY[uid] = true;
+    function finish(ok, reason){
+      try{ delete REQ_BUSY[uid]; }catch(eD){}
+      if(ok){
+        markRequested(uid);
+        ch3Toast(tr('friendReqSent'));
+        paintResults(); paintRows();
+      } else if(reason === 'already_requested'){
+        /* 이미 보낸 요청 — 서버 기준으로 '신청함' 상태를 맞춘다 */
+        markRequested(uid);
+        ch3Toast(reqReasonText(reason));
+        paintResults(); paintRows();
+      } else {
+        ch3Toast(reqReasonText(reason));
+        paintResults();
+      }
+      done(ok, reason, false);
+    }
+    try{
+      fetch(base + '/friends/request', { method:'POST', headers:apiHeaders(), body:JSON.stringify({ userId:uid }) })
+        .then(function(r){ return r.text().then(function(tx){ var j = null; try{ j = tx ? JSON.parse(tx) : null; }catch(e1){} return { ok:r.ok, status:r.status, j:j }; }); })
+        .then(function(res){
+          var j = res && res.j;
+          if(res && res.ok && j && j.ok !== false){ finish(true, ''); return; }
+          var err = (j && (j.error || j.code)) || '';
+          var detail = (j && j.detail) || '';
+          finish(false, reqReason(res ? res.status : 0, err, detail));
+        })
+        .catch(function(){ finish(false, 'network'); });
+    }catch(e2){ try{ delete REQ_BUSY[uid]; }catch(eD2){} ch3Toast(tr('reqNetwork')); done(false, 'network'); }
   }
   function doRequest(uid){
-    if(!uid || isRequestedUid(uid) || isFriendUid(uid)) return;
-    var base = apiBase();
-    function localSave(){
-      reqLocalSet(uid);
-      var st = ch3state(); if(st && st.requested){ try{ st.requested[uid] = true; }catch(e0){} }
-      ch3Toast(tr('friendReqPending'));
-      paintResults();
-      paintRows();
-    }
-    if(base && typeof fetch === 'function'){
-      try{
-        fetch(base + '/friends/request', { method:'POST', headers:apiHeaders(), body:JSON.stringify({ userId:uid }) }).then(function(r){ return r.json().catch(function(){ return null; }); }).then(function(j){
-          if(j && j.ok){
-            var st = ch3state(); if(st && st.requested){ try{ st.requested[uid] = true; }catch(e0){} }
-            ch3Toast(tr('friendReqSent'));
-            paintResults(); paintRows();
-          } else localSave();
-        }).catch(function(){ localSave(); });
-      }catch(e1){ localSave(); }
-    } else localSave();
+    uid = String(uid || '');
+    if(!uid) return;
+    requestFriend(uid, null);
   }
 
   /* ---------- CSS ---------- */
@@ -319,6 +422,7 @@
         '.v361srAdd{flex:0 0 auto;min-height:34px;padding:5px 11px;border-radius:999px;border:1.5px solid #2B2110;background:#FFD43B;color:#171200;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '.v361srAdd[disabled]{background:var(--v-chip,#ECEFF3);border-color:var(--v-line2,#CFD3DB);color:var(--v-sub,#474E5C);cursor:default}' +
         '.v361srEmpty{padding:8px 2px;font-size:11.5px;font-weight:700;color:var(--v-sub,#474E5C);text-align:center}' +
+        '.v361srRetry{display:block;margin:7px auto 0;min-height:38px;padding:8px 16px;border-radius:999px;border:1.5px solid #2B2110;background:#FFD43B;color:#171200;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         /* 내 ID 표시 칩 */
         '.v361idTag{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;border:1px solid var(--v-line2,#CFD3DB);background:var(--v-chip,#ECEFF3);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;font-weight:800;font-style:normal;color:var(--v-sub,#474E5C);vertical-align:middle;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
         '.v361idTag.big{font-size:12px;padding:3px 10px;margin:4px 0 0}' +
@@ -361,7 +465,8 @@
   function resultCardsHtml(){
     if(!SEARCH.done && !SEARCH.q) return '';
     if(SEARCH.src === 'loading') return '<div class="v361srEmpty">…</div>';
-    if(!SEARCH.items || !SEARCH.items.length) return SEARCH.done ? '<div class="v361srEmpty">' + esc(tr('resultNone')) + '</div>' : '';
+    if(SEARCH.src === 'error') return '<div class="v361srEmpty" data-v361-err="1">' + esc(tr('searchFail')) + '</div><button type="button" class="v361srRetry" data-v361-retry="1">' + esc(tr('searchRetry')) + '</button>';
+    if(!SEARCH.items || !SEARCH.items.length) return SEARCH.done ? '<div class="v361srEmpty">' + esc((SEARCH.src === 'server' && SEARCH.note) ? SEARCH.note : tr('resultNone')) + '</div>' : '';
     var h = '';
     for(var i = 0; i < SEARCH.items.length; i++){
       var p = SEARCH.items[i];
@@ -425,6 +530,8 @@
       box.__v361b = true;
       box.addEventListener('click', function(ev){
         try{
+          var rt = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v361-retry]') : null;
+          if(rt){ ev.preventDefault(); doSearch(SEARCH.q); return; }
           var b = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v361-add]') : null;
           if(b && !b.disabled){ ev.preventDefault(); doRequest(b.getAttribute('data-v361-add') || ''); }
         }catch(e0){}
@@ -777,6 +884,7 @@
         getMyHandle: getMyHandle, getMyHandleObj: getMyHandleObj, setMyHandle: setMyHandle,
         isIdLocked: isIdLocked, getChangedCount: getChangedCount,
         checkHandleLocal: localHandleTaken, searchLocal: localSearch, doSearch: doSearch, doRequest: doRequest,
+        requestFriend: requestFriend, reqReason: reqReason, reqReasonText: reqReasonText, markRequested: markRequested, isRequestedUid: isRequestedUid,
         inject: injectAll, _search: function(){ return SEARCH; }, _check: function(){ return CHECK; },
         LS: { HANDLE: LS_HANDLE, REQ: LS_REQ, HMAP: LS_HMAP }, SAMPLE_DIR: SAMPLE_DIR,
         handleForUid: handleForUid, handleMap: handleMapGet

@@ -7,7 +7,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 367;
+  var VERSION = 368;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function isLiveOpen(){
     try{

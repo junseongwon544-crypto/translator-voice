@@ -101,7 +101,7 @@
     friendRequests: { ko: '받은 친구 요청', en: 'Friend requests' },
     noFriends: { ko: '아직 친구가 없어요. BeeChat에서 친구를 찾아보세요', en: 'No friends yet — find friends on BeeChat' },
     noRecommended: { ko: '지금은 추천할 친구가 없어요', en: 'No friend recommendations right now' },
-    noFriendRequests: { ko: '받은 친구 요청이 없어요', en: 'No friend requests' },
+    noFriendRequests: { ko: '받은 친구 요청이 없어요', en: 'No friend requests', ja: '届いた友だち申請はありません', zh: '没有收到的好友申请', th: 'ไม่มีคำขอเป็นเพื่อนที่ได้รับ', vi: 'Không có lời mời kết bạn nào', es: 'No hay solicitudes de amistad recibidas' },
     toastFriendRequested: { ko: '친구 요청을 보냈어요', en: 'Friend request sent' },
     toastFriendAccepted: { ko: '친구가 됐어요', en: 'You are now friends' },
     toastFriendDeclined: { ko: '요청을 거절했어요', en: 'Request declined' },
@@ -1287,8 +1287,10 @@
       '<span class="ch3-chip' + (me.discoverable === false ? ' off' : '') + '">' + esc(t('recommendVisible')) + ' ' + (me.discoverable === false ? 'OFF' : 'ON') + '</span></span>' +
       '<span class="ch3-edit">' + labelIco('editProfile', 'edit') + '</span></button>';
 
+    /* v368: 받은 친구 요청 칸은 항상 보여 주고, 비어 있으면 한 줄 안내로 "여기가 요청 오는 자리"임을 알린다 */
+    html += '<div class="ch3-section" data-v368-reqsec="1"><span>' + esc(t('friendRequests')) + '</span><small>' + state.requests.length + '</small></div>';
     if (state.requests.length) {
-      html += '<div class="ch3-section"><span>' + esc(t('friendRequests')) + '</span><small>' + state.requests.length + '</small></div><div class="ch3-list">';
+      html += '<div class="ch3-list">';
       for (var i = 0; i < state.requests.length; i++) {
         var rq = state.requests[i]; var rp = rq.profile || {};
         html += '<div class="ch3-row" style="cursor:default">' + avatarHtml(rp.avatar, rp.nickname, '') +
@@ -1297,6 +1299,8 @@
           '<button type="button" class="ch3-mini" style="background:#FFD43B;border-color:#2B2110" data-act="acceptFriend" data-uid="' + esc(rq.userId) + '">' + esc(t('accept')) + '</button></div>';
       }
       html += '</div>';
+    } else {
+      html += '<div class="ch3-empty" id="v368NoFriendReq">' + esc(t('noFriendRequests')) + '</div>';
     }
 
     /* v366 (#26) ② 추천 친구 — 각 카드 우상단 ✕ 삭제 버튼 */

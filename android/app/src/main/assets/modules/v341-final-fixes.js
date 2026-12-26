@@ -250,7 +250,7 @@
       window.v341SwapToast = swapToast;
       /* v357 ⑰: v341-qr-share.js 의 window.jb341(makeMatrix·draw 등)를 덮어쓰지 않게 합친다 — QR 그림이 글자 폴백으로 깨지던 원인 */
       window.jb341 = Object.assign(window.jb341 || {}, {
-        version: 367,
+        version: 368,
         tick: tick, init: init,
         injectCss: injectCss, ensureFlags: ensureFlags, syncFlags: syncFlags, flagFor: flagFor,
         swapToast: swapToast, wireSwap: wireSwap,

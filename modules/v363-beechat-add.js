@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 367;
+  var VERSION = 368;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var CHARS = ['baseball','coffee','surfing','camera','camping','cycling','music'];
   var ASSET_BASE = 'modules/ch3-avatars/';
@@ -435,6 +435,8 @@
   }
   function isRequestedUid(uid){
     try{ var st = ch3state(); if(st && st.requested && st.requested[uid]) return true; }catch(e0){}
+    /* v368: 세션이 있으면 서버 기준 — 기기에 남은 옛 실패 기록은 무시(jb361-beechat-id 와 같은 규칙) */
+    try{ if(window.JB_CH3_SESSION || localStorage.getItem('jb_ch3_session') || localStorage.getItem('jb_ch3_session_v1')) return false; }catch(eS){}
     try{
       var ls = window.jb361Ch3 && window.jb361Ch3.LS ? window.jb361Ch3.LS.REQ : 'jb361_friend_req_v1';
       var o = JSON.parse(localStorage.getItem(ls) || 'null');
@@ -474,7 +476,9 @@
       if(!S || (!S.done && !S.q)){ box.innerHTML = ''; if(note){ note.hidden = true; note.textContent = ''; } return true; }
       if(S.src === 'loading'){ box.innerHTML = '<div class="v363-idempty">' + esc(t('searching')) + '</div>'; if(note){ note.hidden = true; note.textContent = ''; } return true; }
       var items = S.items || [];
-      if(!items.length){ box.innerHTML = S.done ? '<div class="v363-idempty">' + esc(t('resultNone')) + '</div>' : ''; }
+      /* v368: 실서버 검색 실패는 샘플을 보여 주지 않고 오류 안내만 · tooShort 등은 S.note 문구를 그대로 보여 준다 */
+      if(S.src === 'error'){ box.innerHTML = '<div class="v363-idempty" data-v363-err="1">' + esc(S.note || t('resultNone')) + '</div>'; }
+      else if(!items.length){ box.innerHTML = S.done ? '<div class="v363-idempty">' + esc((S.src === 'server' && S.note) ? S.note : t('resultNone')) + '</div>' : ''; }
       else {
         var h = '';
         for(var i = 0; i < items.length; i++) h += idCardHtml(items[i]);
