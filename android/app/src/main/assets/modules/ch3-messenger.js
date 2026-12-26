@@ -1338,7 +1338,7 @@
       '<b>' + esc(me.nickname || '') + '</b>' +
       '<span class="v366profsub">' + esc(countryLabel(meCountry(me)) || '🇰🇷 KR') + '</span>' +
       '<span class="v366profstat' + (stTxt ? '' : ' ph') + '">' + esc(stTxt || t('statusPh')) + '</span></button>';
-    html += '<button type="button" class="ch3-mycard" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, '') +
+    html += '<button type="button" class="ch3-mycard v358hidden" data-act="openMyProfile">' + avatarHtml(me.avatar, me.nickname, '') +
       '<span class="ch3-myinfo"><b>' + esc(me.nickname || '') + '</b>' +
       '<span class="ch3-sub">' + esc(countryLabel(meCountry(me)) || '🇰🇷 KR') + '</span><br>' +
       '<span class="ch3-chip' + (me.discoverable === false ? ' off' : '') + '">' + esc(t('recommendVisible')) + ' ' + (me.discoverable === false ? 'OFF' : 'ON') + '</span></span>' +

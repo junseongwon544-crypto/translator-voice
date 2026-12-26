@@ -421,3 +421,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v371-loader — index.html 스크립트 줄을 늘리지 않고 v371 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v371-screen-modes.js : 🧭 화면 모드 2선택 재설계(윗줄 번역기/비서 + 아랫줄 커뮤니티/BeeChat · 4조합 일직선 · 끝 닫힘)
+                             · 엣지 탭 화면당 좌/우 각 1개 · 우하단 플로팅 버튼 화면당 1개 · 겹침 4종 수정 */
+(function v371Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v371-screen-modes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v371-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

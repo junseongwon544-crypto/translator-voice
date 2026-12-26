@@ -82,19 +82,19 @@ def rows(text):
 print('\n[① 버전 362 / 1.0.165 · index ≤ 4,290,000 B · assets 미러 · esprima · 금지 권한 0 · notices v362]')
 # ======================================================================
 check('build.gradle.kts versionCode 363 · versionName "1.0.165"',
-      re.search(r'versionCode\s*=\s*370\b', GRADLE_TXT) is not None and 'versionName = "1.0.170"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
 check('index.html 버전 — 1.0.165 푸터 2곳 · V265_VERSION 163 · V265_VERSION_CODE 363 · 1.0.161 잔존 0',
-      html.count('June bee Version 1.0.170') == 2
-      and "var V265_VERSION = '1.0.' + '170', V265_VERSION_CODE = 370;" in html
-      and "ver = '1.0.' + '170'" in html and '1.0.161' not in html)
+      html.count('June bee Version 1.0.171') == 2
+      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
+      and "ver = '1.0.' + '171'" in html and '1.0.161' not in html)
 check('v160 appVersion 1.0.165 (7개) · v349 verFallback 1.0.165 · v342 오류보고 1.0.165/362',
-      V160.count('June bee Version 1.0.170') == 7 and '1.0.161' not in V160
-      and 'June bee Version 1.0.170' in V349F and "var VERSION = '1.0.170', VERSION_CODE = 370;" in V342B)
+      V160.count('June bee Version 1.0.171') == 7 and '1.0.161' not in V160
+      and 'June bee Version 1.0.171' in V349F and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
 check('모듈 VERSION 362 — v356-beechat · v361-beechat-id · v356-front · v361-status-slot · v355-deals-banner · v347-flights · v349 · v318',
-      'var VERSION = 370;' in BECHAT and 'var VERSION = 370;' in CH3ID and 'var VERSION = 370;' in FRONT
-      and 'var VERSION = 370;' in SLOT and 'var VERSION = 370;' in DEALS
-      and 'version: 370, open: open,' in FLIGHTS and 'version: 370, T: V349_T' in V349F
-      and 'version: 370,' in mod('v318-stereo-tier.js'))
+      'var VERSION = 371;' in BECHAT and 'var VERSION = 371;' in CH3ID and 'var VERSION = 371;' in FRONT
+      and 'var VERSION = 371;' in SLOT and 'var VERSION = 371;' in DEALS
+      and 'version: 371, open: open,' in FLIGHTS and 'version: 371, T: V349_T' in V349F
+      and 'version: 371,' in mod('v318-stereo-tier.js'))
 all_mod_txt = '\n'.join(mod(f) for f in sorted(os.listdir(MOD_DIR)) if f.endswith('.js'))
 check('모듈 전체에 1.0.161 · VERSION = 361 · version: 361 잔존 0', '1.0.161' not in all_mod_txt and 'VERSION = 361;' not in all_mod_txt and 'version: 361,' not in all_mod_txt)
 idx_size = os.path.getsize(path)
@@ -142,16 +142,16 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v363 업데이트 (Bee 친구 추가 · QR 카드 · 밀기·당기기 이동 · Bee ID) · v362 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
       and '위치 공유' in nb and '3시간 전' in nb and '비 챗!' in nb and '실시간' in nb
       and 'Bee 친구 추가' in nb and 'QR 카드' in nb and '밀기·당기기' in nb and 'Bee ID' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>')
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>')
       and '화면 모드' in nb and '여행자 커뮤니티 창 안에서만' in nb and '1회만 변경' in nb)
 ok_notice = True
 det_notice = []
 for lang in LANGS:
     mm = re.search(r"(?<![\w])" + lang + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v370'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
         ok_notice = False
         det_notice.append(lang + ':top')
         continue
@@ -252,7 +252,11 @@ try:
         cls: l ? String(l.className || '') : '', mode: l ? String(l.getAttribute('data-v356-mode') || '') : '',
         w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
         sm: localStorage.getItem('jb356_screenmode_v1') || '', asst: document.documentElement.classList.contains('jbAsstMode'),
-        href: location.href, svg: !!(l && l.querySelector('svg')), tx: !!(l && l.querySelector('.v357lTx'))
+        href: location.href, svg: !!(l && l.querySelector('svg')), tx: !!(l && l.querySelector('.v357lTx')),
+        lVis: !!(l && !l.hidden && r && r.width > 2 && getComputedStyle(l).display !== 'none'),
+        cb: (function(){ var c = document.getElementById('v366CommBtn'); if(!c) return false; var cs = getComputedStyle(c); var cr = c.getBoundingClientRect(); return !c.hidden && cs.display !== 'none' && cr.width > 2; })(),
+        cbTxt: (function(){ var c = document.getElementById('v366CommBtn'); return c ? String(c.textContent || '').replace(/\s+/g, ' ').trim() : ''; })(),
+        cbDom: document.querySelectorAll('#v366CommBtn').length
       });
     }"""
 
@@ -260,7 +264,7 @@ try:
         return re.sub(r'\s+', ' ', str(s or '')).strip()
 
     def is_chat_pill(t):
-        return ('💬' in t) and ('BeeChat' in t) and ('여행자 커뮤니티' not in t) and ('🌏' not in t)
+        return ('BeeChat' in t) and ('여행자 커뮤니티' not in t) and ('🌏' not in t)
 
     def is_comm_pill(t):
         return ('🌏' in t) and ('여행자 커뮤니티' in t)
@@ -353,102 +357,107 @@ try:
         ctx.close()
 
         # ============================================================
-        # A. BeeChat 모드 — ① 번역기 화면 알약 = 일반 BeeChat · ② 열림 창의 반대 화면 알약
+        # A. v371 왼쪽 화면 = BeeChat (메인 번역기 + 왼쪽 BeeChat) — 시작은 번역기, 알약으로 BeeChat
         # ============================================================
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb356_screenmode_v1','beechat');")
         A0 = S(pg)
-        check('A1 BeeChat 모드 시작 — BeeChat 이 메인(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티(반대 화면) · v357lcm',
-              A0['sm'] == 'beechat' and A0['ch3'] is True and A0['comm'] is False
-              and is_comm_pill(A0['txt']) and 'v357lcm' in A0['cls'], A0)
-        pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-header [data-act=\"close\"]'); if(b) b.click(); }")
-        pg.wait_for_timeout(1000)
-        A1 = S(pg)
-        check('A2 ★ BeeChat ✕ 닫기 → 번역기 복귀(ch3 False · comm False · ai False) · 알약 = 일반 💬 BeeChat 그대로(여행자 커뮤니티/🌏 아님)',
-              A1['ch3'] is False and A1['comm'] is False and A1['ai'] is False and A1['sm'] == 'beechat'
-              and A1['hidden'] is False and A1['txt'] == 'BeeChat' and '여행자 커뮤니티' not in A1['txt'] and '🌏' not in A1['txt']
-              and A1['svg'] is True and A1['tx'] is False and 'v357lcm' not in A1['cls'] and A1['mode'] == '', A1)
-        check('A2b ★ 번역기 화면 알약 모양·문구·aria 가 정상(normal) 알약과 완전히 같음(원본 innerHTML/aria 복원)',
-              norm_html(A1['html']) == NORMAL_HTML and A1['aria'] == NORMAL_ARIA and A1['w'] > 0 and A1['h'] > 0,
-              (norm_html(A1['html'])[:90], NORMAL_HTML[:90], A1['aria'], NORMAL_ARIA))
-        pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_beechat_closed_translator_pill.png'))
-        # 번역기 화면(닫힘)에서 알약 누르면 BeeChat 열림 (normal 상태와 같은 클릭 동작)
+        check('A1 v371 왼쪽=BeeChat 조합 시작 — 메인 화면은 번역기(ch3 False · comm False · ai False) · 알약 = 일반 💬 BeeChat · 여행자 커뮤니티 버튼 숨김',
+              A0['sm'] == 'beechat' and A0['ch3'] is False and A0['comm'] is False and A0['ai'] is False
+              and A0['lVis'] is True and A0['hidden'] is False and A0['txt'] == 'BeeChat' and A0['svg'] is True
+              and 'v357lcm' not in A0['cls'] and A0['cb'] is False, A0)
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
+        A1 = S(pg)
+        check('A2 번역기 알약 클릭 → BeeChat 화면(ch3 True · comm False) · 알약 숨김 · 여행자 커뮤니티 버튼 1개(🌏)',
+              A1['ch3'] is True and A1['comm'] is False and A1['lVis'] is False and A1['cb'] is True
+              and is_comm_pill(A1['cbTxt']) and A1['cbDom'] == 1, A1)
+        pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-header [data-act=\"close\"]'); if(b) b.click(); }")
+        pg.wait_for_timeout(1000)
         A2 = S(pg)
-        check('A3 번역기 화면(닫힘) 알약 클릭 → BeeChat 열림(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티',
-              A2['ch3'] is True and A2['comm'] is False and is_comm_pill(A2['txt']), A2)
-        # BeeChat 화면 알약 = 🌏 → 누르면 커뮤니티로 (두 화면 전환)
+        check('A3 ★ BeeChat ✕ 닫기 → 메인(번역기) 복귀(ch3 False · comm False · ai False) · sm beechat 유지 · 알약 = 일반 💬 BeeChat 그대로(원본 복원)',
+              A2['ch3'] is False and A2['comm'] is False and A2['ai'] is False and A2['sm'] == 'beechat'
+              and A2['lVis'] is True and A2['txt'] == 'BeeChat' and '여행자 커뮤니티' not in A2['txt'] and '🌏' not in A2['txt']
+              and A2['svg'] is True and A2['tx'] is False and 'v357lcm' not in A2['cls'] and A2['mode'] == '' and A2['cb'] is False, A2)
+        check('A3b ★ 번역기 화면 알약 모양·문구·aria 가 정상(normal) 알약과 완전히 같음(원본 innerHTML/aria 복원)',
+              norm_html(A2['html']) == NORMAL_HTML and A2['aria'] == NORMAL_ARIA and A2['w'] > 0 and A2['h'] > 0,
+              (norm_html(A2['html'])[:90], NORMAL_HTML[:90], A2['aria'], NORMAL_ARIA))
+        pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_beechat_closed_translator_pill.png'))
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
         A3 = S(pg)
-        check('A4 BeeChat 화면 알약(🌏 여행자 커뮤니티) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False) · 알약 💬 BeeChat',
-              A3['comm'] is True and A3['ch3'] is False and is_chat_pill(A3['txt']) and A3['tx'] is True and 'v357lcm' in A3['cls'], A3)
-        pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_beechat_to_community_pill.png'))
-        # 커뮤니티 창 알약 = 💬 BeeChat → 누르면 BeeChat (두 화면 전환)
-        pg.click('#ch3Launcher')
+        check('A4 번역기 화면(닫힘) 알약 클릭 → BeeChat 열림(ch3 True · comm False) · 여행자 커뮤니티 버튼 🌏 1개',
+              A3['ch3'] is True and A3['comm'] is False and A3['lVis'] is False and A3['cb'] is True and is_comm_pill(A3['cbTxt']), A3)
+        pg.click('#v366CommBtn')
         pg.wait_for_timeout(1000)
         A4 = S(pg)
-        check('A5 여행자 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 열림(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티',
-              A4['ch3'] is True and A4['comm'] is False and is_comm_pill(A4['txt']), A4)
-        # 커뮤니티 문구가 언어에 따라 바뀌지 않는지(ko: 여행자 커뮤니티) · 페이지 오류 0
-        check('A6 BeeChat 모드 screenMode = beechat 유지 · pageerror 0', A4['sm'] == 'beechat' and len(errs) == 0, errs[:3])
+        check('A5 BeeChat 화면 여행자 커뮤니티 버튼(🌏) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False · 메인 번역기) · 알약 일반 💬 BeeChat 1개',
+              A4['comm'] is True and A4['ch3'] is False and A4['lVis'] is True and A4['txt'] == 'BeeChat' and A4['svg'] is True
+              and 'v357lcm' not in A4['cls'] and A4['cb'] is False, A4)
+        pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_beechat_to_community_pill.png'))
+        pg.click('#ch3Launcher')
+        pg.wait_for_timeout(1000)
+        A5 = S(pg)
+        check('A6 여행자 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 열림(ch3 True · comm False) · 여행자 커뮤니티 버튼 🌏 1개 · sm beechat 유지 · pageerror 0',
+              A5['ch3'] is True and A5['comm'] is False and A5['cb'] is True and is_comm_pill(A5['cbTxt'])
+              and A5['sm'] == 'beechat' and len(errs) == 0, (A5, errs[:3]))
         ctx.close()
 
         # ============================================================
-        # B. 커뮤니티 모드 — 커뮤니티가 메인 · 알약 💬 BeeChat
+        # B. v371 왼쪽 화면 = 커뮤니티 (메인 번역기 + 왼쪽 커뮤니티) — 시작은 번역기, 왼쪽 엣지 탭으로 커뮤니티
         # ============================================================
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb356_screenmode_v1','community');")
         B0 = S(pg)
-        check('B1 커뮤니티 모드 시작 — 여행자 커뮤니티가 메인(comm True · ch3 False) · 알약 💬 BeeChat',
-              B0['sm'] == 'community' and B0['comm'] is True and B0['ch3'] is False
-              and B0['hidden'] is False and is_chat_pill(B0['txt']) and B0['tx'] is True, B0)
+        check('B1 v371 왼쪽=커뮤니티 조합 시작 — 메인 번역기(comm False · ch3 False · ai False) · 알약 💬 BeeChat 1개',
+              B0['sm'] == 'community' and B0['comm'] is False and B0['ch3'] is False and B0['ai'] is False
+              and B0['lVis'] is True and 'BeeChat' in B0['txt'] and '여행자 커뮤니티' not in B0['txt'] and B0['svg'] is True, B0)
+        pg.click('#v291TrCommTab')
+        pg.wait_for_timeout(1000)
+        B1 = S(pg)
+        check('B2 번역기 왼쪽 엣지 탭(커뮤니티) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False) · 알약 💬 BeeChat 1개',
+              B1['comm'] is True and B1['ch3'] is False and B1['lVis'] is True and 'BeeChat' in B1['txt'] and B1['svg'] is True, B1)
         pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_community_mode_main.png'))
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
-        B1 = S(pg)
-        check('B2 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 화면(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티',
-              B1['ch3'] is True and B1['comm'] is False and is_comm_pill(B1['txt']), B1)
-        pg.click('#ch3Launcher')
-        pg.wait_for_timeout(1000)
         B2 = S(pg)
-        check('B3 🌏 클릭 → 여행자 커뮤니티로 복귀(comm True · ch3 False) · 알약 💬 BeeChat · 두 화면만 전환',
-              B2['comm'] is True and B2['ch3'] is False and is_chat_pill(B2['txt']), B2)
-        check('B4 커뮤니티 모드 pageerror 0', len(errs) == 0, errs[:3])
+        check('B3 커뮤니티 창 알약 클릭 → BeeChat 화면(ch3 True · comm False) · 여행자 커뮤니티 버튼 1개',
+              B2['ch3'] is True and B2['comm'] is False and B2['cb'] is True and is_comm_pill(B2['cbTxt']) and B2['lVis'] is False, B2)
+        pg.click('#v366CommBtn')
+        pg.wait_for_timeout(1000)
+        B3 = S(pg)
+        check('B4 여행자 커뮤니티 버튼 클릭 → 여행자 커뮤니티 복귀(comm True · ch3 False) · 알약 💬 BeeChat · pageerror 0',
+              B3['comm'] is True and B3['ch3'] is False and B3['lVis'] is True and 'BeeChat' in B3['txt'] and len(errs) == 0, (B3, errs[:3]))
         ctx.close()
 
         # ============================================================
-        # C. 설정 🌏 커뮤니티 모드 클릭 → 커뮤니티 열림(메인)
+        # C. 설정 2×2 — 커뮤니티/BeeChat 클릭으로 왼쪽 선택 변경
         # ============================================================
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb356_screenmode_v1','beechat');")
-        pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-header [data-act=\"close\"]'); if(b) b.click(); }")
-        pg.wait_for_timeout(800)
-        # 번역기 → 알약(BeeChat) → 알약(커뮤니티) 도달
-        pg.click('#ch3Launcher')
-        pg.wait_for_timeout(900)
-        pg.click('#ch3Launcher')
+        pg.evaluate("() => { try{ window.jb356Ch3.openCommunityFromLauncher(); }catch(e){} }")
         pg.wait_for_timeout(900)
         C0 = S(pg)
         pg.evaluate("() => { var s=document.getElementById('v276CommSetBtn'); if(s) s.click(); }")
-        pg.wait_for_timeout(600)
-        C1 = json.loads(pg.evaluate(r"""() => {
-          var set = document.getElementById('v310CommSet'); var cm = document.getElementById('v310ModeCm'); var ch = document.getElementById('v310ModeCh');
-          return JSON.stringify({ setVisible: !!(set && !set.hidden), cm: cm ? cm.textContent : '', ch: ch ? ch.textContent : '',
-            btns: Array.from(document.querySelectorAll('#v310CommSet .v310csMode button')).map(function(b){ return b.id; }) });
-        }"""))
-        # v366: 설정 모드 2×2 4칸 — 번역기 · 비서 · 커뮤니티 · BeeChat
-        check('C1 커뮤니티 설정 열림 — 모드 버튼 2×2 4칸: 번역기 | 비서 | 커뮤니티 | BeeChat',
+        pg.wait_for_timeout(1100)
+        C1 = None
+        for _ in range(8):
+            C1 = json.loads(pg.evaluate(r"""() => {
+              var set = document.getElementById('v310CommSet'); var cm = document.getElementById('v310ModeCm'); var ch = document.getElementById('v310ModeCh');
+              return JSON.stringify({ setVisible: !!(set && !set.hidden), cm: cm ? cm.textContent : '', ch: ch ? ch.textContent : '',
+                btns: Array.from(document.querySelectorAll('#v310CommSet .v310csMode button')).map(function(b){ return b.id; }),
+                on: Array.from(document.querySelectorAll('#v310CommSet .v310csMode button.on')).map(function(b){ return b.id; }) });
+            }"""))
+            if C1['btns'] == ['v310ModeTr', 'v310ModeAs', 'v310ModeCm', 'v310ModeCh']: break
+            pg.wait_for_timeout(300)
+        check('C1 커뮤니티 설정 열림 — 모드 버튼 2×2 4칸: 번역기 | 비서 | 커뮤니티 | BeeChat · 동시에 2개 on(번역기+BeeChat)',
               C0['comm'] is True and C1['setVisible'] is True and C1['cm'] == '커뮤니티' and C1['ch'] == 'BeeChat'
-              and C1['btns'] == ['v310ModeTr', 'v310ModeAs', 'v310ModeCm', 'v310ModeCh'], C1)
-        # 커뮤니티가 닫힌 상황을 만들어 🌏 커뮤니티 모드 클릭 → 커뮤니티가 열리는지 확인
+              and C1['btns'] == ['v310ModeTr', 'v310ModeAs', 'v310ModeCm', 'v310ModeCh'] and sorted(C1['on']) == ['v310ModeCh', 'v310ModeTr'], C1)
         pg.evaluate("() => { var c=document.getElementById('v276CommModal'); c.hidden = true; }")
         pg.wait_for_timeout(150)
         pg.evaluate("() => { var b=document.getElementById('v310ModeCm'); if(b) b.click(); }")
         pg.wait_for_timeout(1000)
         C2 = S(pg)
-        check('C2 ★ 🌏 커뮤니티 모드 클릭(커뮤니티 닫힘 상태) → 여행자 커뮤니티가 열림(comm True · ch3 False) · LS community · 알약 💬 BeeChat',
+        check('C2 ★ 🌏 커뮤니티 클릭(커뮤니티 닫힘 상태) → 여행자 커뮤니티가 열림(comm True · ch3 False) · LS community · 알약 💬 BeeChat(원본)',
               C2['comm'] is True and C2['ch3'] is False and C2['sm'] == 'community'
-              and C2['hidden'] is False and is_chat_pill(C2['txt']) and C2['tx'] is True, C2)
-        # 이미 열려 있으면 그대로 (패널 상태를 망가뜨리지 않음)
+              and C2['lVis'] is True and C2['hidden'] is False and 'BeeChat' in C2['txt'] and C2['svg'] is True and C2['tx'] is False, C2)
         pg.evaluate("() => { var s=document.getElementById('v310CommSet'); if(s) s.hidden=false; }")
         pg.wait_for_timeout(150)
         pg.evaluate("() => { var b=document.getElementById('v310ModeCm'); if(b) b.click(); }")
@@ -456,16 +465,14 @@ try:
         C3 = json.loads(pg.evaluate(r"""() => {
           var c=document.getElementById('v276CommModal'); var set=document.getElementById('v310CommSet');
           return JSON.stringify({ comm: !!(c && !c.hidden), set: !!(set && !set.hidden), sm: localStorage.getItem('jb356_screenmode_v1') || '',
-            ch3: !document.getElementById('ch3App').hidden });
+            ch3: !!(document.getElementById('ch3App') && !document.getElementById('ch3App').hidden) });
         }"""))
         check('C3 이미 커뮤니티가 열려 있으면 그대로(comm True · 설정 패널 유지 · ch3 False)', C3['comm'] is True and C3['set'] is True and C3['ch3'] is False and C3['sm'] == 'community', C3)
-        # 💬 BeeChat 모드 클릭 → BeeChat 열림 (기존 동작 유지)
         pg.evaluate("() => { var b=document.getElementById('v310ModeCh'); if(b) b.click(); }")
         pg.wait_for_timeout(1000)
         C4 = S(pg)
-        check('C4 💬 BeeChat 모드 클릭 → BeeChat 열림(ch3 True · comm False) · LS beechat · 알약 🌏 여행자 커뮤니티',
-              C4['ch3'] is True and C4['comm'] is False and C4['sm'] == 'beechat'
-              and is_comm_pill(C4['txt']), C4)
+        check('C4 💬 BeeChat 클릭 → BeeChat 열림(ch3 True · comm False) · LS beechat · 여행자 커뮤니티 버튼 1개(🌏)',
+              C4['ch3'] is True and C4['comm'] is False and C4['sm'] == 'beechat' and C4['cb'] is True and is_comm_pill(C4['cbTxt']), C4)
         check('C5 설정 모드 전환 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
@@ -474,6 +481,8 @@ try:
         # ============================================================
         # D1: 커뮤니티 모드(커뮤니티 열림)
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb356_screenmode_v1','community');")
+        pg.evaluate("() => { document.getElementById('v291TrCommTab').click(); }")
+        pg.wait_for_timeout(1000)
         D0 = S(pg)
         pg.evaluate("() => { window.dispatchEvent(new Event('resize')); }")
         pg.wait_for_timeout(350)
@@ -490,16 +499,18 @@ try:
         D3 = S(pg)
 
         def same_state(a, b):
-            keys = ['href', 'sm', 'comm', 'ch3', 'ai', 'asst', 'hidden', 'txt', 'mode', 'cls', 'svg']
+            keys = ['href', 'sm', 'comm', 'ch3', 'ai', 'asst', 'hidden', 'txt', 'mode', 'cls', 'svg', 'lVis', 'cb']
             return all(a.get(k) == b.get(k) for k in keys)
 
-        check('D1 ★ 커뮤니티 모드 — resize·orientationchange(390↔800 가로) 후 location·화면 모드·모달 상태·알약 라벨 불변',
+        check('D1 ★ 왼쪽=커뮤니티 조합에서 커뮤니티 화면 — resize·orientationchange(390↔800 가로) 후 location·모드·모달 상태·알약 불변',
               same_state(D0, D1) and same_state(D0, D2) and same_state(D0, D3)
-              and D2['sm'] == 'community' and D2['comm'] is True and D2['ch3'] is False and is_chat_pill(D2['txt']), (D0['txt'], D2['txt'], D2['sm'], D2['comm'], D2['ch3']))
+              and D2['sm'] == 'community' and D2['comm'] is True and D2['ch3'] is False and D2['lVis'] is True and is_chat_pill(D2['txt']), (D0['txt'], D2['txt'], D2['sm'], D2['comm'], D2['ch3']))
         ctx.close()
 
         # D2: BeeChat 모드(BeeChat 열림) — 가로로 돌려도 커뮤니티가 열리거나 모드가 바뀌면 안 됨
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb356_screenmode_v1','beechat');")
+        pg.evaluate("() => { document.getElementById('ch3Launcher').click(); }")
+        pg.wait_for_timeout(1100)
         E0 = S(pg)
         pg.set_viewport_size({'width': 800, 'height': 390})
         pg.wait_for_timeout(500)
@@ -511,111 +522,118 @@ try:
         pg.evaluate("() => { window.dispatchEvent(new Event('orientationchange')); window.dispatchEvent(new Event('resize')); }")
         pg.wait_for_timeout(500)
         E2 = S(pg)
-        check('D2 ★ BeeChat 모드(BeeChat 열림) — 가로 회전 후에도 comm False · ch3 True · sm beechat · 알약 🌏 불변 (커뮤니티 안 열림)',
+        check('D2 ★ BeeChat 화면 — 가로 회전 후에도 comm False · ch3 True · sm beechat · 여행자 커뮤니티 버튼 🌏 1개 불변 (커뮤니티 안 열림)',
               same_state(E0, E1) and same_state(E0, E2) and E1['comm'] is False and E1['ch3'] is True
-              and E1['sm'] == 'beechat' and is_comm_pill(E1['txt']) and E1['href'] == E0['href'], (E0['txt'], E1['txt'], E1['sm'], E1['comm']))
+              and E1['sm'] == 'beechat' and E1['cb'] is True and is_comm_pill(E1['cbTxt']) and E1['lVis'] is False
+              and E1['href'] == E0['href'], (E0['cbTxt'], E1['cbTxt'], E1['sm'], E1['comm']))
         check('D3 resize 테스트 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
         # ============================================================
         # E. 비서 모드(html.jbAsstMode · 커뮤니티가 맨 오른쪽) — 같은 규칙
         # ============================================================
-        # E-A: 비서 모드 + BeeChat 모드
+        # E-A: 비서 메인 + 왼쪽 BeeChat (조합 4) — 시작은 비서 화면
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb175_home_mode_v1','assistant'); localStorage.setItem('jb356_screenmode_v1','beechat');", wait=2900)
         reopen_clean(pg)
         EA0 = S(pg)
-        check('E1 비서 모드 + BeeChat 모드 시작 — jbAsstMode · 비서(ai) 위 BeeChat 메인(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티',
-              EA0['asst'] is True and EA0['ai'] is True and EA0['ch3'] is True and EA0['comm'] is False
-              and EA0['hidden'] is False and is_comm_pill(EA0['txt']), EA0)
+        check('E1 v371 비서+BeeChat 조합 시작 — jbAsstMode · 비서 화면(ai True · ch3 False · comm False) · 알약 일반 💬 BeeChat · 여행자 커뮤니티 버튼 숨김',
+              EA0['asst'] is True and EA0['ai'] is True and EA0['ch3'] is False and EA0['comm'] is False
+              and EA0['lVis'] is True and EA0['txt'] == 'BeeChat' and EA0['svg'] is True and EA0['cb'] is False, EA0)
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
         EA1 = S(pg)
-        check('E2 비서 모드 BeeChat 화면 알약(🌏) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False · asst 유지) · 알약 💬 BeeChat',
-              EA1['comm'] is True and EA1['ch3'] is False and EA1['asst'] is True
-              and is_chat_pill(EA1['txt']) and EA1['tx'] is True, EA1)
+        check('E2 비서 화면 알약 클릭 → BeeChat 화면(ch3 True · comm False · asst 유지) · 알약 숨김 · 여행자 커뮤니티 버튼 🌏 1개',
+              EA1['ch3'] is True and EA1['comm'] is False and EA1['asst'] is True and EA1['lVis'] is False
+              and EA1['cb'] is True and is_comm_pill(EA1['cbTxt']), EA1)
+        pg.click('#v366CommBtn')
+        pg.wait_for_timeout(1000)
+        EA2 = S(pg)
+        check('E3 비서+비챗 조합 BeeChat 화면 여행자 커뮤니티 버튼(🌏) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False · asst 유지) · 알약 일반 💬 BeeChat 1개',
+              EA2['comm'] is True and EA2['ch3'] is False and EA2['asst'] is True
+              and EA2['lVis'] is True and EA2['txt'] == 'BeeChat' and EA2['cb'] is False, EA2)
         pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_asst_community_pill.png'))
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
-        EA2 = S(pg)
-        check('E3 비서 모드 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 화면(ch3 True · comm False · asst 유지) · 알약 🌏 여행자 커뮤니티',
-              EA2['ch3'] is True and EA2['comm'] is False and EA2['asst'] is True
-              and is_comm_pill(EA2['txt']), EA2)
-        # BeeChat ✕ 닫기 → 기존대로 번역기 복귀(비서 모드 해제) · 알약 = 일반 💬 BeeChat
+        EA3 = S(pg)
+        check('E4 비서 화면 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 화면(ch3 True · comm False · asst 유지) · 여행자 커뮤니티 버튼 🌏 1개',
+              EA3['ch3'] is True and EA3['comm'] is False and EA3['asst'] is True and EA3['cb'] is True and is_comm_pill(EA3['cbTxt']), EA3)
+        # BeeChat ✕ 닫기 → v371: 메인 화면(비서) 복귀 (asst 유지 · ai True)
         pg.evaluate("() => { var b=document.querySelector('#ch3App .ch3-header [data-act=\"close\"]'); if(b) b.click(); }")
         pg.wait_for_timeout(1100)
-        EA3 = S(pg)
-        check('E4 ★ 비서 모드에서 BeeChat ✕ 닫기 → 번역기 복귀(asst False · ai False · ch3 False · comm False) · 알약 일반 💬 BeeChat(원본 복원)',
-              EA3['asst'] is False and EA3['ai'] is False and EA3['ch3'] is False and EA3['comm'] is False
-              and EA3['sm'] == 'beechat' and EA3['hidden'] is False and EA3['txt'] == 'BeeChat'
-              and '여행자 커뮤니티' not in EA3['txt'] and '🌏' not in EA3['txt'] and EA3['svg'] is True
-              and 'v357lcm' not in EA3['cls'] and EA3['mode'] == '' and norm_html(EA3['html']) == NORMAL_HTML and EA3['aria'] == NORMAL_ARIA, EA3)
+        EA4 = S(pg)
+        check('E5 ★ 비서+비챗 조합에서 BeeChat ✕ 닫기 → 메인(비서) 복귀(asst True · ai True · ch3 False · comm False) · sm beechat 유지 · 알약 일반 💬 BeeChat(원본)',
+              EA4['asst'] is True and EA4['ai'] is True and EA4['ch3'] is False and EA4['comm'] is False
+              and EA4['sm'] == 'beechat' and EA4['lVis'] is True and EA4['txt'] == 'BeeChat'
+              and '여행자 커뮤니티' not in EA4['txt'] and '🌏' not in EA4['txt'] and EA4['svg'] is True
+              and 'v357lcm' not in EA4['cls'] and EA4['mode'] == '' and norm_html(EA4['html']) == NORMAL_HTML and EA4['aria'] == NORMAL_ARIA, EA4)
         pg.screenshot(path=os.path.join(SHOTS, 'v362_390_dark_asst_beechat_closed_pill.png'))
-        check('E5 비서 모드 + BeeChat 모드 pageerror 0', len(errs) == 0, errs[:3])
+        check('E6 비서+비챗 조합 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
-        # E-B: 비서 모드 + 커뮤니티 모드 — 커뮤니티가 맨 오른쪽에 있어도 전환 규칙 동일
+        # E-B: 비서 메인 + 왼쪽 커뮤니티 (조합 3) — 시작은 비서 화면
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb175_home_mode_v1','assistant'); localStorage.setItem('jb356_screenmode_v1','community');", wait=2900)
         reopen_clean(pg)
         EB0 = S(pg)
-        check('E6 비서 모드 + 커뮤니티 모드 시작 — jbAsstMode · 여행자 커뮤니티가 메인(comm True · ch3 False) · 알약 💬 BeeChat',
-              EB0['asst'] is True and EB0['comm'] is True and EB0['ch3'] is False
-              and EB0['hidden'] is False and is_chat_pill(EB0['txt']) and EB0['tx'] is True, EB0)
-        pg.click('#ch3Launcher')
+        check('E7 비서+커뮤니티 조합 시작 — jbAsstMode · 비서 화면(ai True · comm False · ch3 False) · 알약 💬 BeeChat 1개',
+              EB0['asst'] is True and EB0['ai'] is True and EB0['comm'] is False and EB0['ch3'] is False
+              and EB0['lVis'] is True and EB0['txt'] == 'BeeChat' and EB0['svg'] is True, EB0)
+        pg.click('#v344AiLeftTab')
         pg.wait_for_timeout(1000)
         EB1 = S(pg)
-        check('E7 비서 모드 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 화면(ch3 True · comm False · asst 유지) · 알약 🌏 여행자 커뮤니티',
-              EB1['ch3'] is True and EB1['comm'] is False and EB1['asst'] is True
-              and is_comm_pill(EB1['txt']), EB1)
+        check('E8 비서 화면 왼쪽 엣지 탭(커뮤니티) 클릭 → 여행자 커뮤니티 열림(comm True · ch3 False · asst 유지) · 알약 💬 BeeChat 1개',
+              EB1['comm'] is True and EB1['ch3'] is False and EB1['asst'] is True and EB1['lVis'] is True and EB1['txt'] == 'BeeChat', EB1)
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
         EB2 = S(pg)
-        check('E8 비서 모드 BeeChat 화면 알약(🌏) 클릭 → 여행자 커뮤니티 복귀(comm True · ch3 False) · 알약 💬 BeeChat',
-              EB2['comm'] is True and EB2['ch3'] is False and EB2['asst'] is True and is_chat_pill(EB2['txt']), EB2)
-        # 커뮤니티 닫기(뒤로) → 비서 화면(메인) 복귀 · 알약은 일반 💬 BeeChat 그대로
+        check('E9 비서+커뮤니티 조합 커뮤니티 창 알약(💬 BeeChat) 클릭 → BeeChat 화면(ch3 True · comm False · asst 유지) · 여행자 커뮤니티 버튼 🌏 1개',
+              EB2['ch3'] is True and EB2['comm'] is False and EB2['asst'] is True and EB2['cb'] is True and is_comm_pill(EB2['cbTxt']), EB2)
+        pg.click('#v366CommBtn')
+        pg.wait_for_timeout(1000)
+        EB3 = S(pg)
+        check('E10 여행자 커뮤니티 버튼(🌏) 클릭 → 여행자 커뮤니티 복귀(comm True · ch3 False · asst 유지) · 알약 💬 BeeChat',
+              EB3['comm'] is True and EB3['ch3'] is False and EB3['asst'] is True and EB3['lVis'] is True and EB3['txt'] == 'BeeChat', EB3)
         pg.evaluate("() => { try{ window.jb276.commBack(); }catch(e){} }")
         pg.wait_for_timeout(800)
-        EB3 = S(pg)
-        check('E9 ★ 비서 모드에서 커뮤니티 닫기 → 비서 화면 복귀(ai True · asst True · comm False · ch3 False) · 모드는 community 유지 · 알약 = 일반 💬 BeeChat(원본 복원)',
-              EB3['asst'] is True and EB3['ai'] is True and EB3['comm'] is False and EB3['ch3'] is False
-              and EB3['sm'] == 'community' and EB3['hidden'] is False and EB3['txt'] == 'BeeChat'
-              and '여행자 커뮤니티' not in EB3['txt'] and '🌏' not in EB3['txt'] and EB3['svg'] is True
-              and 'v357lcm' not in EB3['cls'] and EB3['mode'] == '' and norm_html(EB3['html']) == NORMAL_HTML and EB3['aria'] == NORMAL_ARIA, EB3)
-        # 비서 화면 알약 클릭 → BeeChat 열림
+        EB4 = S(pg)
+        check('E11 비서+커뮤니티 조합에서 커뮤니티 닫기 → 비서 화면(메인) 복귀(ai True · asst True · comm False · ch3 False) · 모드 community 유지 · 알약 일반 💬 BeeChat(원본)',
+              EB4['asst'] is True and EB4['ai'] is True and EB4['comm'] is False and EB4['ch3'] is False
+              and EB4['sm'] == 'community' and EB4['lVis'] is True and EB4['txt'] == 'BeeChat'
+              and '여행자 커뮤니티' not in EB4['txt'] and '🌏' not in EB4['txt'] and EB4['svg'] is True
+              and 'v357lcm' not in EB4['cls'] and EB4['mode'] == '' and norm_html(EB4['html']) == NORMAL_HTML and EB4['aria'] == NORMAL_ARIA, EB4)
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(1000)
-        EB4 = S(pg)
-        check('E10 비서 화면(닫힘) 알약 클릭 → BeeChat 열림(ch3 True · comm False) · 알약 🌏 여행자 커뮤니티',
-              EB4['ch3'] is True and EB4['comm'] is False and is_comm_pill(EB4['txt']), EB4)
-        # 비서 모드 + 커뮤니티 모드에서 회전해도 불변
+        EB5 = S(pg)
+        check('E12 비서 화면 알약 클릭 → BeeChat 열림(ch3 True · comm False · asst 유지) · 여행자 커뮤니티 버튼 1개',
+              EB5['ch3'] is True and EB5['comm'] is False and EB5['asst'] is True and EB5['cb'] is True and is_comm_pill(EB5['cbTxt']), EB5)
         pg.set_viewport_size({'width': 800, 'height': 390})
         pg.wait_for_timeout(500)
         pg.evaluate("() => { window.dispatchEvent(new Event('orientationchange')); window.dispatchEvent(new Event('resize')); }")
         pg.wait_for_timeout(500)
-        EB5 = S(pg)
+        EB6 = S(pg)
         pg.set_viewport_size({'width': 390, 'height': 800})
         pg.wait_for_timeout(500)
         pg.evaluate("() => { window.dispatchEvent(new Event('orientationchange')); window.dispatchEvent(new Event('resize')); }")
         pg.wait_for_timeout(500)
-        EB6 = S(pg)
-        check('E11 비서 모드 — 회전 후에도 asst True · ch3 True · comm False · sm community · 알약 🌏 불변',
-              EB5['asst'] is True and EB5['ch3'] is True and EB5['comm'] is False and EB5['sm'] == 'community'
-              and is_comm_pill(EB5['txt']) and same_state(EB4, EB5) and same_state(EB4, EB6), (EB5['txt'], EB5['sm'], EB5['comm']))
-        check('E12 비서 모드 + 커뮤니티 모드 pageerror 0', len(errs) == 0, errs[:3])
+        EB7 = S(pg)
+        check('E13 비서+커뮤니티 조합 — 회전 후에도 asst True · ch3 True · comm False · sm community · 여행자 커뮤니티 버튼 🌏 1개 불변',
+              EB6['asst'] is True and EB6['ch3'] is True and EB6['comm'] is False and EB6['sm'] == 'community'
+              and EB6['cb'] is True and is_comm_pill(EB6['cbTxt']) and same_state(EB5, EB6) and same_state(EB5, EB7), (EB6['cbTxt'], EB6['sm'], EB6['comm']))
+        check('E14 비서+커뮤니티 조합 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
         # E-C: 비서 모드 + normal 화면 모드 — 비서 화면에서도 알약 = 일반 💬 BeeChat
         ctx, pg, errs, cfg = fresh(pre_extra="localStorage.setItem('jb175_home_mode_v1','assistant');", wait=2900)
         reopen_clean(pg)
         EC0 = S(pg)
-        check('E13 비서 모드 + normal — 비서 화면(ai True · comm False · ch3 False) · 알약 = 일반 💬 BeeChat(원본과 동일)',
+        check('E15 비서 메인(왼쪽 기본 커뮤니티) — 비서 화면(ai True · comm False · ch3 False) · 알약 = 일반 💬 BeeChat(원본과 동일)',
               EC0['asst'] is True and EC0['ai'] is True and EC0['comm'] is False and EC0['ch3'] is False
-              and EC0['hidden'] is False and EC0['txt'] == 'BeeChat' and '여행자 커뮤니티' not in EC0['txt']
+              and EC0['lVis'] is True and EC0['hidden'] is False and EC0['txt'] == 'BeeChat' and '여행자 커뮤니티' not in EC0['txt']
               and EC0['svg'] is True and 'v357lcm' not in EC0['cls'] and norm_html(EC0['html']) == NORMAL_HTML, EC0)
         pg.click('#ch3Launcher')
         pg.wait_for_timeout(900)
         EC1 = S(pg)
-        check('E14 비서 화면 알약 클릭 → BeeChat 열림(ch3 True · comm False · asst 유지)', EC1['ch3'] is True and EC1['comm'] is False and EC1['asst'] is True, EC1)
-        check('E15 비서 모드 + normal pageerror 0', len(errs) == 0, errs[:3])
+        check('E16 비서 화면 알약 클릭 → BeeChat 열림(ch3 True · comm False · asst 유지) · 여행자 커뮤니티 버튼 1개', EC1['ch3'] is True and EC1['comm'] is False and EC1['asst'] is True and EC1['cb'] is True and is_comm_pill(EC1['cbTxt']), EC1)
+        check('E17 비서 메인 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
         # ============================================================

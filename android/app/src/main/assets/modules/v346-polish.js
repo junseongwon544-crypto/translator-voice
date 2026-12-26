@@ -304,7 +304,11 @@
     if(id === 'swipeHintRight'){ stop(); openAssistantAnimated('v346inR'); return; }
     if(id === 'v344AiLeftTab'){
       stop();
-      if(isAsstMode()) openCommunityFromAssistantAnimated(); else closeAssistantAnimated('v346outR');
+      if(isAsstMode()){
+        /* v371: 비서 메인 모드의 왼쪽 화면 = 커뮤니티 또는 BeeChat */
+        if(isLeftBeechat()) openBeechatLeft('v346inL');
+        else openCommunityFromAssistantAnimated();
+      } else closeAssistantAnimated('v346outR');
       return;
     }
     if(id === 'v283CommTab'){
@@ -455,7 +459,9 @@
     try{ if(g.inc && g.incWasHidden){ g.inc.hidden = true; stripBuiltInAnim(g.inc); } }catch(e2){}
     cleanupDrag(g);
   }
+  var v371SwallowUntil = 0;
   function onTouchStart(ev){
+    if(v371SwallowUntil && (new Date()).getTime() < v371SwallowUntil) return;
     if(G || busy) return;
     if(reduced()) return;
     if(!ev || !ev.touches || ev.touches.length !== 1) return;
@@ -477,6 +483,15 @@
       var dir = dx > 0 ? 'right' : 'left';
       var target = dir === 'right' ? G.tR : G.tL;
       if(!target){ G = null; return; }
+      /* v371: 왼쪽 화면이 BeeChat 이면 끌기 애니메이션 없이 바로 BeeChat 열기 */
+      if(target === 'beechat'){
+        G = null;
+        v371SwallowUntil = (new Date()).getTime() + 900;
+        try{ if(ev.stopPropagation) ev.stopPropagation(); }catch(eB0){}
+        try{ if(ev.cancelable) ev.preventDefault(); }catch(eB1){}
+        try{ openBeechatLeft(dir === 'right' ? 'v346inL' : 'v346inR'); }catch(eB2){}
+        return;
+      }
       G.dir = dir; G.target = target;
       if(!beginDrag(G)){ G = null; return; }
       G.locked = true;
@@ -487,6 +502,11 @@
     applyDrag(G, dx);
   }
   function onTouchEnd(ev){
+    if(v371SwallowUntil && (new Date()).getTime() < v371SwallowUntil){
+      try{ if(ev && ev.stopPropagation) ev.stopPropagation(); }catch(eB3){}
+      try{ if(ev && ev.cancelable) ev.preventDefault(); }catch(eB4){}
+      return;
+    }
     if(!G) return;
     var g = G; G = null;
     if(!g.locked) return;
@@ -636,6 +656,8 @@
           if(visibleEl(p)) return p.id || 'promodal';
         }
       }
+      /* v371: BeeChat 화면에서는 BeeChat 알약을 숨긴다(그 화면의 플로팅 버튼은 🌏 여행자 커뮤니티 1개) */
+      try{ if(window.jb371Modes && typeof window.jb371Modes.isBeechatScreen === 'function' && window.jb371Modes.isBeechatScreen()) return 'ch3App'; }catch(e371l){}
       /* v357 ⑭: 화면 순환 모드(BeeChat/커뮤니티)에서는 BeeChat 화면 위에서도 작은 전환 아이콘을 숨기지 않는다 */
       var __v357cyc = false; try{ __v357cyc = !!(window.jb356Ch3 && typeof window.jb356Ch3.isModeCycle === 'function' && window.jb356Ch3.isModeCycle()); }catch(eCyc346){}
       if(!__v357cyc && visibleEl(q('ch3App'))) return 'ch3App';

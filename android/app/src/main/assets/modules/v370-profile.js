@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   if (typeof window !== 'undefined' && window.jb370Profile) return;
-  var VERSION = 370;
+  var VERSION = 371;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
 
   function normLang(v) {

@@ -17,7 +17,7 @@
 ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   var QR_URL = 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice';   /* v366: 웹 pages.dev 대신 구글 플레이 설치 링크 (QR·링크 복사·공유 모두 같은 상수) */
   var LS_HINT = 'jb341_qr_hint_v1';
   var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;

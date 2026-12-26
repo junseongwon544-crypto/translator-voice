@@ -441,8 +441,15 @@
   }
   function aiLeftAct(){
     if(isAsst()){
-      /* 비서 기본 모드: 비서(가운데) 왼쪽 = 🌏 커뮤니티 */
-      try{ if(window.jb276 && typeof window.jb276.openCommunity === 'function'){ window.jb276.openCommunity('left'); } }catch(e0){}
+      /* v371: 비서 메인 모드의 왼쪽 화면 = 🌏 커뮤니티 또는 💬 BeeChat */
+      var leftBee = false;
+      try{ leftBee = !!(window.jb371Modes && window.jb371Modes.left() === 'beechat'); }catch(eL0){}
+      if(leftBee){
+        try{ if(window.jb366Mode && typeof window.jb366Mode.openBeechat === 'function') window.jb366Mode.openBeechat('v346inL'); else if(typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({}); }catch(eL1){}
+      } else {
+        /* 비서 기본 모드: 비서(가운데) 왼쪽 = 🌏 커뮤니티 */
+        try{ if(window.jb276 && typeof window.jb276.openCommunity === 'function'){ window.jb276.openCommunity('left'); } }catch(e0){}
+      }
     } else {
       /* 번역기 기본 모드: 비서(오른쪽 끝) 왼쪽 = 🎙️ 번역기 (돌아가기) */
       try{ if(window.jb175 && typeof window.jb175.toTranslator === 'function'){ window.jb175.toTranslator(); } }catch(e1){}
@@ -480,6 +487,8 @@
         try{ if(cr.getAttribute('aria-label') !== caria){ cr.setAttribute('aria-label', caria); cr.title = caria; } }catch(e3){}
         try{ if(cr.classList){ if(asst) cr.classList.add('triptab'); else cr.classList.remove('triptab'); } }catch(e4){}
       }
+      /* v371: 라벨·표시는 jb371Modes 규칙(왼쪽 선택 BeeChat 포함)을 마지막에 적용 */
+      try{ if(window.jb371Modes && typeof window.jb371Modes.syncEdges === 'function') window.jb371Modes.syncEdges(); }catch(e371s){}
     }catch(e){}
   }
   function openAssistantTap(){

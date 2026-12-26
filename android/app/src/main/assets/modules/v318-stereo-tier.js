@@ -1293,7 +1293,7 @@
 
   /* ---------- 진단 API ---------- */
   var api = {
-    version: 370,
+    version: 371,
     syncAutoStereo: syncAutoStereo,
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,

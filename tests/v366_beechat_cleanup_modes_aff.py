@@ -73,17 +73,17 @@ EMOJI = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]')
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
 check('①-1 build.gradle.kts versionCode 367 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*370\b', GRADLE_TXT) is not None and 'versionName = "1.0.170"' in GRADLE_TXT)
+      re.search(r'versionCode\s*=\s*371\b', GRADLE_TXT) is not None and 'versionName = "1.0.171"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.170') == 2
-      and "var V265_VERSION = '1.0.' + '170', V265_VERSION_CODE = 370;" in html
-      and "if(!ver) ver = '1.0.' + '170';" in html and '1.0.165' not in html)
+      html.count('June bee Version 1.0.171') == 2
+      and "var V265_VERSION = '1.0.' + '171', V265_VERSION_CODE = 371;" in html
+      and "if(!ver) ver = '1.0.' + '171';" in html and '1.0.165' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/366',
-      V160.count('June bee Version 1.0.170') == 7 and 'June bee Version 1.0.170' in V349F
-      and "var VERSION = '1.0.170', VERSION_CODE = 370;" in V342B)
+      V160.count('June bee Version 1.0.171') == 7 and 'June bee Version 1.0.171' in V349F
+      and "var VERSION = '1.0.171', VERSION_CODE = 371;" in V342B)
 v366mods = ['v366-beechat-clean.js', 'v366-groups.js', 'v366-exit.js', 'v366-mode-screens.js', 'v366-settings-modes.js', 'v366-aff-amazon.js', 'v366-inapp-links.js']
 check('①-4 v366 신규 모듈 7개 모두 version 366 · 기존 모듈 VERSION 366 · 잔존 VERSION = 365 0',
-      all(('var VERSION = 370;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
+      all(('var VERSION = 371;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
       and all(('var VERSION = 365;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 365,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
               for f in os.listdir(MOD_DIR) if f.endswith('.js')))
 size = len(html.encode('utf-8'))
@@ -126,13 +126,13 @@ if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
 check('①-10 notices.js 한국어 맨 위 = v366 업데이트 (BeeChat 대청소 · 4모드 · 앱 아이콘 · 아마존 · 인앱 브라우저 · 대기 문구/링) · v365 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>')
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v371 업데이트</b>')
       and 'BeeChat' in nb and '아마존' in nb and '4칸' in nb and '앱 아이콘' in nb and '인앱 브라우저' in nb and '진행 링' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v369 업데이트</b>'))
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v370 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v370'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v371'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -370,8 +370,8 @@ with sync_playwright() as p:
     # ---- ⑤-A translator 모드 ----
     ctx, pg, errs = fresh()
     J = pg.evaluate
-    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.170') >= 0 ? '1.0.170' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.170') >= 0 ? 368 : 0)})"))
-    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.170' and r['code'] == 368 and errs == [], (r, errs[:3]))
+    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.171') >= 0 ? '1.0.171' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.171') >= 0 ? 368 : 0)})"))
+    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.171' and r['code'] == 368 and errs == [], (r, errs[:3]))
     ml = json.loads(J("() => JSON.stringify(window.jb217.mallLinks('coffee'))"))
     amz = [x for x in ml if x.get('amz')]
     check('⑤A-2 v217MallLinks — 아마존 항목이 tag=junbee20-20 으로 · 네이버·쿠팡은 원본 그대로(제휴 태그 없음)',
@@ -403,8 +403,11 @@ with sync_playwright() as p:
     # ---- ⑤-B BeeChat 모드 ----
     ctx, pg, errs = fresh("localStorage.setItem('jb356_screenmode_v1','beechat');")
     J = pg.evaluate
+    # v371: 앱 시작은 메인(번역기) — 알약으로 BeeChat 화면을 연다
+    J("() => { document.getElementById('ch3Launcher').click(); }")
+    pg.wait_for_timeout(1200)
     B0 = json.loads(J("""() => JSON.stringify({
-      ch3: !document.getElementById('ch3App').hidden,
+      ch3: !!document.getElementById('ch3App') && !document.getElementById('ch3App').hidden,
       tabs: Array.from(document.querySelectorAll('#ch3App .ch3-tabs .ch3-tab')).map(function(b){ return b.getAttribute('data-tab') + ':' + String((b.querySelector('.ch3-tablab')||{}).textContent||''); }),
       head: Array.from(document.querySelectorAll('#ch3App .ch3-header button')).map(function(b){ return b.id || b.getAttribute('data-act'); }),
       commBtn: !!(document.getElementById('v366CommBtn') && !document.getElementById('v366CommBtn').hidden),
@@ -412,7 +415,7 @@ with sync_playwright() as p:
       edge: !!(document.getElementById('v366TrEdge') && !document.getElementById('v366TrEdge').hidden),
       edgeTxt: String((document.getElementById('v366TrEdge')||{}).textContent||'')
     })"""))
-    check('⑤B-1 BeeChat 모드 부팅 — 5탭(친구·채팅·단체방·자동 예약·요청) · 헤더 [close·핀·검색·QR·친구추가·설정]',
+    check('⑤B-1 BeeChat 화면(v371: 번역기 메인 → 알약으로 열기) — 5탭(친구·채팅·단체방·자동 예약·요청) · 헤더 [close·핀·검색·QR·친구추가·설정]',
           B0['ch3'] and B0['tabs'] == ['friends:친구', 'chats:채팅', 'groups:단체방', 'autoreserve:자동 예약', 'requests:요청']
           and B0['head'] == ['close', 'ch3PinShortcutBtn', 'v366QrBtn', 'ch3AddFriendBtn', 'openSettings'], (B0['tabs'], B0['head']))
     check('⑤B-2 #37 BeeChat 모드 화면 — 하단 🌏 여행자 커뮤니티 버튼 · 오른쪽 엣지 번역기 탭 표시',
@@ -569,7 +572,7 @@ with sync_playwright() as p:
     check('#37 폰 ◀ 뒤로 가기 → 번역기 복귀 (ch3·comm·ai false — 커뮤니티로 안 떨어짐)', T2['ch3'] is False and T2['comm'] is False and T2['ai'] is False, T2)
     # 다시 열어서 스와이프 탈출
     J("() => { document.getElementById('v291TrCommTab').click(); }"); pg.wait_for_timeout(800)
-    J("() => { document.getElementById('ch3App').dispatchEvent(new MouseEvent('mousedown', {bubbles:true, clientX:60, clientY:420})); document.dispatchEvent(new MouseEvent('mousemove', {bubbles:true, clientX:200, clientY:422})); document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true, clientX:200, clientY:422})); }"); pg.wait_for_timeout(700)
+    J("() => { document.getElementById('ch3App').dispatchEvent(new MouseEvent('mousedown', {bubbles:true, clientX:220, clientY:420})); document.dispatchEvent(new MouseEvent('mousemove', {bubbles:true, clientX:60, clientY:422})); document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true, clientX:60, clientY:422})); }"); pg.wait_for_timeout(700)
     T3 = json.loads(J("() => JSON.stringify({ch3:!document.getElementById('ch3App').hidden, comm:!document.getElementById('v276CommModal').hidden})"))
     check('#37 BeeChat 화면 위 가로 스와이프 → 번역기 복귀 (모달에 갇히지 않음 · 아래 창 안 닫힘)', T3['ch3'] is False and T3['comm'] is False, T3)
     # 커뮤니티 버튼 → 여행자 커뮤니티
@@ -591,26 +594,26 @@ with sync_playwright() as p:
     for _ in range(8):   # v368: v356 틱이 Ch/Cm 을 붙인 뒤 v366 순서 보정이 돌아올 때까지 잠시 기다린다
         if [x.split(':')[0] for x in MD0['btns']] == ['v310ModeTr', 'v310ModeAs', 'v310ModeCm', 'v310ModeCh']: break
         pg.wait_for_timeout(250); MD0 = json.loads(J(MDQ))
-    check('설정 모드 2×2 4칸 — 번역기 | 비서 | 커뮤니티 | BeeChat · 현재 모드 1개 on · 2열 그리드',
+    check('설정 모드 2×2 4칸 — 번역기 | 비서 | 커뮤니티 | BeeChat · v371 동시에 2개 on(번역기+BeeChat) · 2열 그리드',
           [x.split(':')[0] for x in MD0['btns']] == ['v310ModeTr', 'v310ModeAs', 'v310ModeCm', 'v310ModeCh']
           and MD0['btns'][0].split(':')[1] == '번역기' and MD0['btns'][1].split(':')[1] == '비서' and MD0['btns'][2].split(':')[1] == '커뮤니티' and MD0['btns'][3].split(':')[1] == 'BeeChat'
-          and len([x for x in MD0['btns'] if x.endswith(':on')]) == 1 and len(MD0['cols'].split(' ')) == 2, MD0)
+          and sorted([x.split(':')[0] for x in MD0['btns'] if x.endswith(':on')]) == ['v310ModeCh', 'v310ModeTr'] and len(MD0['cols'].split(' ')) == 2, MD0)
     pg.screenshot(path=os.path.join(SHOTS, 'v366_390_dark_settings_4modes.png'))
     J("() => { document.getElementById('v310ModeAs').click(); }"); pg.wait_for_timeout(900)
     MD1 = json.loads(J("() => JSON.stringify({asst:document.documentElement.classList.contains('jbAsstMode'), ai:!document.getElementById('aiModal').hidden, ch3:!document.getElementById('ch3App').hidden, sm:localStorage.getItem('jb356_screenmode_v1'), on:document.getElementById('v310ModeAs').classList.contains('on')})"))
-    check('설정 비서 모드 → 비서 화면 첫 화면(jbAsstMode · ai 열림 · ch3 닫힘 · LS normal) · 버튼 on', MD1['asst'] is True and MD1['ai'] is True and MD1['ch3'] is False and MD1['sm'] == 'normal' and MD1['on'], MD1)
+    check('설정 비서 클릭 → 메인=비서 · 비서 화면(jbAsstMode · ai 열림 · ch3 닫힘) · 왼쪽 선택 beechat 유지(LS beechat) · 버튼 비서 on', MD1['asst'] is True and MD1['ai'] is True and MD1['ch3'] is False and MD1['sm'] == 'beechat' and MD1['on'] is True, MD1)
     # 비서 모드 3화면 순서 — 커뮤니티(왼쪽) ↔ 비서(가운데) ↔ 번역기(오른쪽)
     AS = json.loads(J("() => JSON.stringify({ring: window.jb285.swipeRing(), tAl: window.jb285.swipeTarget('assistant','left'), tAr: window.jb285.swipeTarget('assistant','right'), tTr: window.jb285.swipeTarget('translator','left'), tCr: window.jb285.swipeTarget('community','right'), leftTab:String((document.getElementById('v344AiLeftTab')||{}).textContent||''), rightTab:String((document.getElementById('v283CommTab')||{}).textContent||''), lv:!!(document.getElementById('v344AiLeftTab')&&!document.getElementById('v344AiLeftTab').hidden), rv:!!(document.getElementById('v283CommTab')&&!document.getElementById('v283CommTab').hidden)})"))
-    check('비서 모드 3화면 순서(원준성 기준) — 커뮤니티(왼쪽) ↔ 비서(가운데) ↔ 번역기(오른쪽) · 비서 왼쪽 탭 🌏 커뮤니티 · 오른쪽 탭 🎙️ 번역기',
-          AS['ring'] == ['community', 'assistant', 'translator'] and AS['tAl'] == 'translator' and AS['tAr'] == 'community' and AS['tTr'] == '' and AS['tCr'] == ''
-          and '커뮤니티' in AS['leftTab'] and '번역기' in AS['rightTab'] and AS['lv'] and AS['rv'], AS)
+    check('v371 비서·비챗 조합 3화면 순서 — BeeChat(왼쪽) ↔ 비서(가운데) ↔ 번역기(오른쪽) · 비서 왼쪽 탭 💬 BeeChat · 오른쪽 탭 🎙️ 번역기 · 양 끝 닫힘',
+          AS['ring'] == ['beechat', 'assistant', 'translator'] and AS['tAl'] == 'translator' and AS['tAr'] == 'beechat' and AS['tTr'] == '' and AS['tCr'] == ''
+          and 'BeeChat' in AS['leftTab'] and '번역기' in AS['rightTab'] and AS['lv'] and AS['rv'], AS)
     pg.screenshot(path=os.path.join(SHOTS, 'v366_390_dark_assistant_mode.png'))
     # 번역기 모드 클릭 → 번역기 첫 화면
     J("() => { window.jb356Ch3.openCommunityFromLauncher(); }"); pg.wait_for_timeout(500)
     J("() => { var s=document.getElementById('v276CommSetBtn'); if(s) s.click(); }"); pg.wait_for_timeout(500)
     J("() => { document.getElementById('v310ModeTr').click(); }"); pg.wait_for_timeout(900)
     MD2 = json.loads(J("() => JSON.stringify({asst:document.documentElement.classList.contains('jbAsstMode'), ai:!document.getElementById('aiModal').hidden, comm:!document.getElementById('v276CommModal').hidden, ch3:!document.getElementById('ch3App').hidden, sm:localStorage.getItem('jb356_screenmode_v1'), on:document.getElementById('v310ModeTr') && document.getElementById('v310ModeTr').classList.contains('on')})"))
-    check('설정 번역기 모드 → 번역기 첫 화면(asst·ai·comm·ch3 모두 닫힘 · LS normal) · 버튼 on', MD2['asst'] is False and MD2['ai'] is False and MD2['comm'] is False and MD2['ch3'] is False and MD2['sm'] == 'normal' and MD2['on'], MD2)
+    check('설정 번역기 클릭 → 메인=번역기 화면(asst·ai·comm·ch3 모두 닫힘 · LS beechat 유지) · 버튼 번역기 on', MD2['asst'] is False and MD2['ai'] is False and MD2['comm'] is False and MD2['ch3'] is False and MD2['sm'] == 'beechat' and MD2['on'] is True, MD2)
     check('⑤B pageerror 0', errs == [], errs[:4])
     ctx.close()
 
@@ -630,8 +633,10 @@ with sync_playwright() as p:
     # ---- ⑤-D 커뮤니티 모드 부팅 ----
     ctx, pg, errs = fresh("localStorage.setItem('jb356_screenmode_v1','community');")
     J = pg.evaluate
+    # v371: 시작은 메인(번역기) — 왼쪽 엣지 탭으로 커뮤니티 열기
+    J("() => { var t=document.getElementById('v291TrCommTab'); if(t) t.click(); }"); pg.wait_for_timeout(1000)
     C01 = json.loads(J("() => JSON.stringify({comm:!(document.getElementById('v276CommModal')||{hidden:true}).hidden, ch3:!(document.getElementById('ch3App')||{hidden:true}).hidden, rightLab:String((document.getElementById('v291CommTrTabLab')||{}).textContent||''), rightVis:!!(document.getElementById('v291CommTrTab')&&!document.getElementById('v291CommTrTab').hidden), launcher:String((document.getElementById('ch3Launcher')||{}).textContent||'').replace(/\\s+/g,' ').trim()})"))
-    check('⑤D-1 커뮤니티 모드 부팅 — 커뮤니티가 첫 화면 · 오른쪽 엣지 탭 = 번역기 · 하단 알약 💬 BeeChat',
+    check('⑤D-1 v371 왼쪽=커뮤니티 조합 — 왼쪽 엣지 탭으로 연 커뮤니티 화면 · 오른쪽 엣지 탭 = 번역기 · 하단 알약 💬 BeeChat',
           C01['comm'] and C01['ch3'] is False and C01['rightLab'] == '번역기' and C01['rightVis'] and 'BeeChat' in C01['launcher'], C01)
     J("() => { document.getElementById('v291CommTrTab').click(); }"); pg.wait_for_timeout(900)
     C02 = json.loads(J("() => JSON.stringify({comm:!document.getElementById('v276CommModal').hidden, ai:!document.getElementById('aiModal').hidden, leftLab:String((document.getElementById('v291TrCommTabLab')||{}).textContent||''), rightLab:String((document.getElementById('swipeHintRight')||{}).textContent||'')})"))

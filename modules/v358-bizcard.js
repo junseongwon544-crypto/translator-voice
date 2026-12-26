@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';

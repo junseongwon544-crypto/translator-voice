@@ -12,7 +12,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var LS_HANDLE = 'jb361_handle_v1';
   var LS_REQ = 'jb361_friend_req_v1';
@@ -145,7 +145,7 @@
     var o = handleStore(); if(!o) return false;
     if(o.canChange === true) return false;
     var nx = Number(o.nextChangeAt || 0);
-    if(nx > 0) return Date.now() < nx;   /* 7일 뒤 다시 가능 — 시간이 지나면 풀린다 */
+    if(nx > 0) return Date.now() < nx;   /* 30일 뒤 다시 가능 — 시간이 지나면 풀린다 */
     return getChangedCount() >= 1;
   }
   function lockText(){

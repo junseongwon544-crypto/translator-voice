@@ -18,7 +18,7 @@
 (function () {
   'use strict';
   if (typeof window !== 'undefined' && window.jb370Meet) return;
-  var VERSION = 370;
+  var VERSION = 371;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var COMM = WORKER + '/community';
@@ -74,7 +74,8 @@
     flashDateLbl: { ko: '날짜 (오늘·내일)', en: 'Date (today · tomorrow)', ja: '日付（今日・明日）', zh: '日期（今天·明天）', th: 'วันที่ (วันนี้·พรุ่งนี้)', vi: 'Ngày (hôm nay · ngày mai)', es: 'Fecha (hoy · mañana)' },
     flashTimeLbl: { ko: '시간 (선택)', en: 'Time (optional)', ja: '時間（任意）', zh: '时间（可选）', th: 'เวลา (ไม่บังคับ)', vi: 'Giờ (không bắt buộc)', es: 'Hora (opcional)' },
     goBoard: { ko: '동행 글로 올리기', en: 'Post on Meetups instead', ja: '同行の投稿にする', zh: '改为同行帖', th: 'โพสต์เป็นเดินทางด้วยกัน', es: 'Publicar en Compañeros' },
-    mineTag: { ko: '내 글', en: 'Mine', ja: '自分の投稿', zh: '我的帖子', th: 'ของฉัน', vi: 'Của tôi', es: 'Mía' }
+    mineTag: { ko: '내 글', en: 'Mine', ja: '自分の投稿', zh: '我的帖子', th: 'ของฉัน', vi: 'Của tôi', es: 'Mía' },
+    dailyLimit: { ko: '오늘은 3개까지 쓸 수 있어요 · 내일 다시 써 주세요', en: 'Up to 3 posts a day · please try again tomorrow', ja: '1日3件まで投稿できます · 明日またお試しください', zh: '每天最多可以发3条 · 请明天再试', th: 'โพสต์ได้สูงสุดวันละ 3 รายการ · โปรดลองอีกครั้งพรุ่งนี้', vi: 'Mỗi ngày tối đa 3 bài · vui lòng thử lại ngày mai', es: 'Hasta 3 publicaciones al día · inténtalo de nuevo mañana' }
   };
   function t(k, vars) {
     var row = T[k], s = row ? String(row[lang()] || row.en || row.ko || k) : k;
@@ -425,7 +426,7 @@
         return;
       }
       var err = (j && j.error) || '';
-      if (err === 'daily_limit') { toast(lang() === 'ko' ? '오늘은 5개까지 쓸 수 있어요 · 내일 다시 써 주세요' : 'Up to 5 posts a day · please try again tomorrow'); return; }
+      if (err === 'daily_limit') { toast(t('dailyLimit')); return; }
       if (err === 'filtered' || err === 'pii' || err === 'ad') { toast(lang() === 'ko' ? '쓸 수 없는 표현이나 개인정보·광고가 들어 있어요' : 'This text is not allowed (personal info or ads)'); return; }
       /* 워커가 아직 kind:'meet' 를 모르면(bad_kind) 이 기기에 저장 */
       localAdd();

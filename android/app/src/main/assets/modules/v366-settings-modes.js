@@ -1,16 +1,14 @@
 /* =====================================================================
-   v366 ⚙️ 설정 화면 모드 2×2 4칸 — modules/v366-settings-modes.js
-     [ 번역기 ] [ 비서 ]
-     [ 커뮤니티 ] [ BeeChat ]
-     · 각 모드 = 앱을 열 때 그 화면이 첫(메인) 화면
-       번역기 → 번역기 화면 · 비서 → 비서 화면(jb175 assistant) · 커뮤니티 → 여행자 커뮤니티 · BeeChat → BeeChat
-     · v357 에서 2칸(BeeChat·커뮤니티)만 남겨 뺐던 번역기·비서 모드를 되살린다 (v310ModeTr · v310ModeAs)
-     · v356 ensureModeButton 은 이 모듈이 켜지면(window.__v366FourModes) 그 두 버튼을 지우지 않는다
-     · index.html 무증가(v347-gems 로더가 불러온다)
+   v371 ⚙️ 설정 화면 모드 2×2 — 두 줄에서 하나씩(동시에 2개 선택) — modules/v366-settings-modes.js
+     [ 번역기 ] [ 비서 ]       ← 윗줄: 메인 화면 (1개 선택)
+     [ 커뮤니티 ] [ BeeChat ]  ← 아랫줄: 왼쪽 화면 (1개 선택)
+     · 실제 저장·전환·하이라이트는 v371-screen-modes.js(jb371Modes)가 맡는다
+       (jb371Modes 가 없으면 옛 1선택 동작으로 안전하게 폴백)
+     · 버튼 순서·id(v310ModeTr · v310ModeAs · v310ModeCm · v310ModeCh) 유지
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   function lang(){
     var l = 'ko';
@@ -46,6 +44,13 @@
     return lsGet('jb175_home_mode_v1') === 'assistant';
   }
   function curMode(){
+    /* v371: 두 선택을 한 줄로 표현 (translator|assistant + community|beechat) */
+    try{
+      if(window.jb371Modes && typeof window.jb371Modes.state === 'function'){
+        var st = window.jb371Modes.state();
+        return st.main === 'assistant' ? 'assistant' : (st.left === 'beechat' ? 'beechat' : 'community');
+      }
+    }catch(e0){}
     var m = lsGet(LS_SM) || 'normal';
     if(m === 'beechat') return 'beechat';
     if(m === 'community') return 'community';
@@ -68,9 +73,9 @@
     return false;
   }
   function syncTabs(){ try{ if(typeof window.v291SyncEdgeTabs === 'function') window.v291SyncEdgeTabs(); }catch(e){} }
-  function paintLauncher(){ try{ if(window.jb356Ch3 && typeof window.jb356Ch3.paintLauncher === 'function'){ window.jb356Ch3.paintLauncher(); setTimeout(window.jb356Ch3.paintLauncher, 120); setTimeout(window.jb356Ch3.paintLauncher, 380); } }catch(e){} }
+  function paintLauncher(){ try{ if(window.jb356Ch3 && typeof window.jb356Ch3.paintLauncher === 'function'){ window.jb356Ch3.paintLauncher(); } }catch(e){} }
 
-  /* 모드 선택 */
+  /* 옛 1선택 모드 (jb371Modes 가 없을 때만) */
   function setMode(mode){
     var m = (mode === 'beechat' || mode === 'community' || mode === 'assistant') ? mode : 'translator';
     if(m === 'translator'){
@@ -92,7 +97,6 @@
       toast(t('modeCommunityToast'));
     } else if(m === 'beechat'){
       lsSet(LS_SM, 'beechat');
-      /* 4모드 배타: 비서 모드였다면 번역기 기준으로 내린 뒤 BeeChat 열기 */
       try{ if(asstModeOn() && window.jb175 && typeof window.jb175.switchMode === 'function') window.jb175.switchMode('translator', true); }catch(e7){}
       try{ var cm2 = el('v276CommModal'); if(cm2 && !cm2.hidden) cm2.hidden = true; }catch(e8){}
       openBeechat();
@@ -101,8 +105,6 @@
     syncTabs();
     paintAll();
     paintLauncher();
-    setTimeout(function(){ syncTabs(); paintAll(); paintLauncher(); }, 150);
-    setTimeout(function(){ syncTabs(); paintAll(); paintLauncher(); }, 520);
     return m;
   }
 
@@ -119,8 +121,12 @@
       if(b.textContent !== label) b.textContent = label;
       return b;
     };
-    var bTr = mk('v310ModeTr', t('modeTranslatorBtn'), function(){ setMode('translator'); });
-    var bAs = mk('v310ModeAs', t('modeAssistantBtn'), function(){ setMode('assistant'); });
+    var modeClick = function(){
+      if(window.jb371Modes) return;   /* v371: 캡처 클릭 핸들러가 처리 */
+      setMode.apply(null, arguments);
+    };
+    var bTr = mk('v310ModeTr', t('modeTranslatorBtn'), function(){ modeClick('translator'); });
+    var bAs = mk('v310ModeAs', t('modeAssistantBtn'), function(){ modeClick('assistant'); });
     var bCm = el('v310ModeCm'); var bCh = el('v310ModeCh');
     /* 2×2 순서: 번역기 | 비서 / 커뮤니티 | BeeChat */
     try{
@@ -134,12 +140,25 @@
     var wrap = box.querySelector('.v310csMode'); if(!wrap) return;
     try{ window.__v366FourModes = true; }catch(e0){}
     ensureButtons();
+    /* v371: 두 줄에서 각각 1개씩 — 동시에 2개 on */
+    try{
+      if(window.jb371Modes && typeof window.jb371Modes.state === 'function'){
+        var st = window.jb371Modes.state();
+        var onMap = { v310ModeTr:(st.main === 'translator'), v310ModeAs:(st.main === 'assistant'), v310ModeCm:(st.left === 'community'), v310ModeCh:(st.left === 'beechat') };
+        for(var id in onMap){
+          if(!Object.prototype.hasOwnProperty.call(onMap, id)) continue;
+          var b = el(id); if(!b) continue;
+          try{ b.classList.toggle('on', !!onMap[id]); b.setAttribute('aria-pressed', onMap[id] ? 'true' : 'false'); }catch(e2){}
+        }
+        return;
+      }
+    }catch(e3){}
     var cur = curMode();
     var bs = { v310ModeTr: 'translator', v310ModeAs: 'assistant', v310ModeCm: 'community', v310ModeCh: 'beechat' };
-    for(var id in bs){
-      if(!Object.prototype.hasOwnProperty.call(bs, id)) continue;
-      var b = el(id); if(!b) continue;
-      try{ b.classList.toggle('on', bs[id] === cur); b.setAttribute('aria-pressed', bs[id] === cur ? 'true' : 'false'); }catch(e1){}
+    for(var id2 in bs){
+      if(!Object.prototype.hasOwnProperty.call(bs, id2)) continue;
+      var b2 = el(id2); if(!b2) continue;
+      try{ b2.classList.toggle('on', bs[id2] === cur); b2.setAttribute('aria-pressed', bs[id2] === cur ? 'true' : 'false'); }catch(e1){}
     }
   }
   function hookOpens(){
@@ -148,7 +167,6 @@
       try{ window.__v366FourModes = true; }catch(e0){}
       paintAll();
       setTimeout(paintAll, 120); setTimeout(paintAll, 400);
-      /* v368: v356-beechat 이 커뮤니티·BeeChat 버튼을 뒤에 붙이는 시점(틱) 뒤에도 한 번 더 순서를 맞춘다 */
       setTimeout(paintAll, 750); setTimeout(paintAll, 1200);
     };
     document.addEventListener('click', function(ev){

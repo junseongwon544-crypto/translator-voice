@@ -9,7 +9,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function ch3state(){ try{ return window.JB_CH3_MESSENGER.getState(); }catch(e){ return null; } }
   function ch3Open(){ var a = el('ch3App'); return !!(a && !a.hidden); }
@@ -167,7 +167,9 @@
     if(!SW || swFired) return;
     try{
       var dx = x - SW.x, dy = y - SW.y;
-      if(Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.35){
+      /* v371: BeeChat 은 왼쪽 끝 화면 — 오른쪽으로 미는 스와이프(이전 화면)는 닫힘(무시),
+         오른쪽→왼쪽(dx <= -60)만 바로 오른쪽 화면(메인 화면)으로 간다 */
+      if(dx <= -60 && Math.abs(dx) > Math.abs(dy) * 1.35){
         swFired = true; SW = null;
         if(closeCh3Sheet()) return;
         exitToBase();
@@ -239,7 +241,11 @@
   }
   function ensureFlanks(){
     try{
-      var need = ch3Open() && isBeechatMode();
+      /* v371: BeeChat 화면이면 왼쪽 선택과 상관없이 🌏 여행자 커뮤니티 버튼 1개 · 오른쪽 엣지 탭 1개
+         — 단, 대화방·바텀시트·모달이 열려 있으면 플로팅 버튼은 숨긴다(jb371Modes.floatingAllowed) */
+      var need = ch3Open();
+      var showCb = need;
+      try{ if(window.jb371Modes && typeof window.jb371Modes.floatingAllowed === 'function') showCb = !!window.jb371Modes.floatingAllowed(); }catch(eFA){}
       var cb = el('v366CommBtn');
       if(need && !cb){
         injectFlanksCss();
@@ -249,13 +255,15 @@
         cb.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e0){} goCommunityFromBeechat(); });
         (document.body || document.documentElement).appendChild(cb);
       }
-      if(cb && cb.hidden !== !need) cb.hidden = !need;
+      if(cb && cb.hidden !== !showCb) cb.hidden = !showCb;
       var ed = el('v366TrEdge');
       if(need && !ed){
         injectFlanksCss();
         ed = document.createElement('button'); ed.type = 'button'; ed.id = 'v366TrEdge';
-        ed.setAttribute('role', 'button'); ed.setAttribute('aria-label', '번역기' + ' · ' + '왼쪽으로 밀거나 눌러서 이동');
-        ed.innerHTML = '<span class="v366TrEdgeIco" aria-hidden="true">🌐</span>' + escHtml('번역기');
+        var _eMeta = null; try{ if(window.jb371Modes && typeof window.jb371Modes.tabMeta === 'function'){ var _st = window.jb371Modes.state(); _eMeta = window.jb371Modes.tabMeta(_st.main); } }catch(eM0){}
+        if(!_eMeta) _eMeta = { ico:'🌐', label:'번역기' };
+        ed.setAttribute('role', 'button'); ed.setAttribute('aria-label', _eMeta.label + ' · ' + '왼쪽으로 밀거나 눌러서 이동');
+        ed.innerHTML = '<span class="v366TrEdgeIco" aria-hidden="true">' + _eMeta.ico + '</span>' + escHtml(_eMeta.label);
         ed.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e0){} exitToBase(); });
         /* 슬라이딩: 탭에서 왼쪽으로 밀어도 번역기 */
         var ex0 = null;
@@ -268,6 +276,8 @@
         (document.body || document.documentElement).appendChild(ed);
       }
       if(ed && ed.hidden !== !need) ed.hidden = !need;
+      /* v371: 라벨(인접 화면 1개)은 jb371Modes 가 맞춘다 */
+      try{ if(window.jb371Modes && typeof window.jb371Modes.syncEdges === 'function') window.jb371Modes.syncEdges(); }catch(eSE){}
       /* 커뮤니티 모달·BeeChat 이 닫히면 플랭크도 숨김 */
     }catch(e){}
   }

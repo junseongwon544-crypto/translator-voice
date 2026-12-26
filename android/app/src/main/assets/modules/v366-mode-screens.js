@@ -10,7 +10,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var VERSION = 370;
+  var VERSION = 371;
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
   function qs(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
   function isBeechatMode(){
@@ -70,6 +70,7 @@
   function swStart(x, y, target){
     SW = null; fired = false;
     try{
+      if(window.jb371Modes) return;   /* v371: jb371Modes·v346 스와이프 엔진이 맡는다 */
       if(!isBeechatMode() || !translatorScreenShowing()) return;
       if(blockedTarget(target)) return;
       SW = { x: x, y: y };
@@ -102,6 +103,7 @@
   /* 왼쪽 엣지 탭(번역기 화면 왼쪽 알약) = BeeChat 모드에서 BeeChat 라벨/아이콘 */
   function patchEdgeLabels(){
     try{
+      if(window.jb371Modes) return;   /* v371: 엣지 탭 라벨은 jb371Modes 가 독점 관리 */
       if(!isBeechatMode() || isAsstMode()) return;
       var l1 = el('v291TrCommTabLab'); if(l1 && l1.textContent !== 'BeeChat') l1.textContent = 'BeeChat';
       var ic1 = qs('#v291TrCommTab .v283commtabIco'); if(ic1 && ic1.textContent !== '💬') ic1.textContent = '💬';
